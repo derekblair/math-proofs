@@ -14,3 +14,5 @@ Run the JavaScript files with Node.js; the Lean companions check supporting iden
 - [Hierarchical low-jump counts](jump-compressed-hierarchical.md): Exact low-jump coefficients on lexicographic substitution DAGs with binary-chain leaves and supplied bounded-cover-width quotient decompositions. Two endpoint flags, fast subset convolution, and exact unexpanded depth-120 replay.
 
 - [Exact fixed-jump order indexing and uniform sampling](jump-compressed-fixed-profile.md): direct required-jump profiles on compressed substitution DAGs, exact conditional counts, and compact deterministic unranking. Includes literal profile, fast-join and exact rank round-trip replays and supporting Lean.
+
+- [Exact jump minimum and compact optimum witness](jump-compressed-modular-minimum.md): output-score-independent evaluation on DAGs with supplied bounded-width quotient covers, building on the classical two-representative lexicographic substitution rule.
