@@ -58,7 +58,9 @@ is already included in these tests.
 
 With one positive component J at order seven and C≥13,
 the port bound forbids a disjoint H-edge and caps each
-external vertex's contacts in J by five. Because K6 in H
+external vertex's contacts in J by five. The isolated
+vertices of H[I] have no H-edge into J, so only the three
+olds can contribute further H-edges. Because K6 in H
 is forbidden, C≤20, and the edge count is at most
 C+3*5≤35. At C=12 the incident-edge identity forces each
 old to have eight exterior H-neighbors and no ambient old
@@ -116,5 +118,5 @@ grep '^FC' /tmp/c8-7left | /tmp/c8-3old 7
 ```
 
 [Exact output](degree8-middle.log). The remaining degree-8
-cases are seven olds, six olds with an interior triangle, and
-four olds. The existing degree-9 theorem is unchanged.
+cases are seven olds and six olds with an interior triangle,
+after the [four-old closure](DEGREE8-FOUR-OLD.md). The existing degree-9 theorem is unchanged.
