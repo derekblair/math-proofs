@@ -1,3 +1,5 @@
+> **SUPERSEDED: do not use the old square argument below.** The Fano flag graph has two cones over an induced square; the previous checker used the wrong cyclic order. Use the [corrected proof and counterexample](../erdos151-corrected-finite-band/README.md). The tight-star reasoning is retained in the corrected proof.
+
 # Completing the K4-free H(n) ≤ 12 band of Erdős #151
 
 **Result.** Every K4-free graph G on 53 vertices has a set avoiding all

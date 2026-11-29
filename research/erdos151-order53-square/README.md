@@ -1,3 +1,5 @@
+> **SUPERSEDED: do not use the old square argument below.** The Fano flag graph has two cones over an induced square; the previous checker used the wrong cyclic order. Use the [corrected proof and counterexample](../erdos151-corrected-finite-band/README.md). The tight-star reasoning is retained in the corrected proof.
+
 # Erdős #151 at 53: the cubic-link square branch
 
 This improves the no-budget-26-star branch of the pinned four-anchor proof,
