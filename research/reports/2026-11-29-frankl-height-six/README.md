@@ -10,3 +10,5 @@ The problem here asks for a strict majority in a finite nonempty union-closed fa
 The combinatorial and Jensen arguments are written proofs; the Lean companions check designated supporting facts rather than the full density or height-six theorem. Run the JavaScript replays here and check each Lean file individually with Lean 4.34.1 and Mathlib. No priority claim.
 
 - [Rank-three trace and overlap restrictions](frankl-height-six-rank-three-traces.md) eliminate the bounded-size missing-pair-plane subcase asymptotically when the missing-pair graph contains a triangle. The exact local trace replay is `node frankl-rank-three-trace-replay.js`.
+
+- [Projection witness screen](frankl-height-six-projection-pair-screen.md) gives an exact pair-closure test, directed support and packing deductions, and an independent small exact replay.
