@@ -1,0 +1,4 @@
+GF4 exact two-bit private-state boundary and conditional uniformity; 640 admissible transcripts; joint fresh/reused controls
+GF8 exact entropy frontier: 0, 1, 2 protected symbols
+GF256 full 64/8/12 geometry: 26 positives, beyond-budget reject and sharpness controls
+wire boundaries: 384 pre-shared; 1472 KEM-768 unframed/bootstrap; +29 or +1117 vs fixed-fault sketch
