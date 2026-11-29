@@ -163,3 +163,10 @@ of large pairs forbid distinct internal edges; the proof also handles
 absent matching slots without treating them as actual edges or vertices.
 Replay with `bash replay-light-pair-saving.sh`. This is a component of
 the one-degree paper improvement, not its end-to-end verification.
+
+[The one-degree reduction](SharpExtremalMinusOne.lean) passes Lean.
+For k ≥ 4 it closes all cases of the Δ ≥ 7(k−1)−1 upper bound except
+orientations with exactly three missing heavy roots. The theorem
+takes that branch as an explicit hypothesis. It is not a proof of
+the complete one-degree improvement. Replay with
+`bash replay-minus-one-reduction.sh`.
