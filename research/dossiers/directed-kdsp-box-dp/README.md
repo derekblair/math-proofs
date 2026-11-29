@@ -30,3 +30,5 @@ collection of verified components, not an end-to-end Lean formalization.
 An [explicit family](FACE-BARRIER.md) shows that a legal cut history can
 retain a quadratic roster. It is not a lower bound on other cut choices or
 on the problem's running time.
+
+[Simultaneous backwards crossings](backward-frontier/BACKWARD-FRONTIER.md) gives a supplied-order width algorithm and a recognizable signed-offset class with a smaller parameter exponent. This is a restricted paper result with exact graph tests, not a general improvement or a Lean proof.
