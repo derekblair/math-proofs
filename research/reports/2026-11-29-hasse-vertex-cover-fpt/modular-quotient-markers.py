@@ -22,7 +22,7 @@ def exact_cover(P):
     ) else set()
 
 
-def by_markers(P, sizes, C, coefficient):
+def by_markers(P, sizes, C, coefficient, distinguished=None, t=1):
     """Count quotient words. Mark absolute first and last of each core type."""
     n = len(P)
     assert all(m > 0 for m in sizes)
@@ -30,12 +30,15 @@ def by_markers(P, sizes, C, coefficient):
     markers = tuple((v, p) for v in sorted(C) for p in range(1 + (sizes[v] > 1)))
     dependency = [(u, v) for u in C for v in C if P[v] >> u & 1]
     total = 0
+    if distinguished is not None:
+        assert distinguished in C and sizes[distinguished] == 1
     for order in permutations(markers):
         position = {a: i for i, a in enumerate(order)}
         left = {v: position[v, 0] for v in C}
         right = {v: position[v, int(sizes[v] > 1)] for v in C}
         if any(left[v] > right[v] for v in C) or any(right[u] >= left[v] for u, v in dependency):
             continue
+        early = position[distinguished, 0] if distinguished is not None else -1
         intervals = {}
         for v, m in enumerate(sizes):
             if v in C:
@@ -52,14 +55,16 @@ def by_markers(P, sizes, C, coefficient):
         else:
             N = tuple(map(sum, intervals.values()))
             if not N:
-                total += 1
+                total += t**max(early,0)
                 continue
-            D = [[int(a <= i <= b) for a, b in intervals]
+            D = [[(t if i <= early else 1)*int(a <= i <= b) for a, b in intervals]
                  for i in range(1 + len(markers))]
             D = [row for row in D if any(row)]
+            if not D:
+                continue
             scale = prod(factorial(sum(ms)) // prod(map(factorial, ms))
                          for ms in intervals.values())
-            total += scale * coefficient(D, N)
+            total += t**max(early,0) * scale * coefficient(D, N)
     assert int(total) == total
     return int(total)
 

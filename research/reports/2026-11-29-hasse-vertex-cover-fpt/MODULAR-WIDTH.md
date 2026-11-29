@@ -196,3 +196,83 @@ bump). The finite replay checks the replacement against literal
 labelled optima and includes strict examples where forcing every
 nonchain module to be contiguous gives a worse answer. It does not
 count optimal orders for this larger modular parameter.
+
+## Exact labelled ranks and pairwise balance
+
+The same parameter also suffices to compute, for any specified label
+x, the distribution of its absolute rank in a uniformly random
+linear extension, and for any pair x,y, the probability that x
+precedes y. Computing all pairs takes only a polynomial factor.
+This calculates the pair probabilities relevant to the 1/3–2/3
+conjecture on this class; it does not prove the conjecture.
+
+### Mark a prescribed occurrence
+
+At one substitution node, split a child type i into a chain of up
+to three subtypes: r−1 positions before the r-th occurrence, a
+singleton distinguished occurrence, and its m_i−r successors. Omit
+empty subtypes. Lift every Hasse arc of the original quotient to the
+corresponding pairs of subtypes and add the intra-type chain arcs.
+Any original comparison is still enforced between all its subtypes.
+A valid quotient word has a unique reading on this refined alphabet.
+Conversely, forgetting the refinements recovers exactly the original
+word with the required occurrence distinguished.
+
+If marking two different types, one can additionally require the
+first singleton to precede the second by adding that single directed
+generator before taking closure. For originally incomparable types
+there is no cycle, since every base generator goes forward in the
+original quotient, or stays within the increasing chain of one type.
+All resulting Hasse arcs are among the generators. The old cover
+minus split types plus all new subtypes covers these arcs; it uses
+at most three additional vertices per split. If old types were
+comparable, the order event is constant and needs no extra generator.
+
+### A polynomial in the marked absolute position
+
+For one distinguished singleton, keep it in the cover so it appears
+once in every extremal marker skeleton. For each skeleton position
+of that singleton, introduce a scalar t. Every ordinary letter in a
+gap before the singleton contributes one factor of t, and every
+earlier skeleton marker contributes another. Thus replacing an early
+gap's row D_g by t D_g and multiplying by t^q, where q counts earlier
+markers, weights a word whose singleton has absolute position p by
+t^(p−1). Equal intervals still merge with the same multinomial since
+the weight is gap-dependent, not type-dependent. The total polynomial
+has degree at most n−1. Evaluate exactly at n distinct nonnegative
+integer t values using the companion coefficient oracle on the
+numerical row matrices and interpolate. Its coefficient of t^(p−1)
+is precisely the conditioned count at position p. At t=0, an empty
+early prefix contributes 1; an early letter contributes zero.
+
+To obtain the true parent-position profile of x, for each possible
+local rank r of x in its child, compute this quotient rank polynomial,
+multiply it by the number of that child's extensions with local rank
+r and by the counts of the other children, and sum over r. At a leaf
+the one count is 1. This is ordinary dynamic programming along the
+ancestor path.
+
+For x and y in separate children of their least common ancestor, sum
+the refined quotient count imposing x before y, weighted by the two
+independent local-rank counts and other children counts. Above that
+node the ratio is unchanged: the internal order of those two labels
+is preserved by all further interleavings, and each extension of
+their common child has the same number of completions. Divide by
+the total count there to give the exact rational probability.
+
+There are polynomially many local-rank pairs and evaluation points.
+Refined quotients, including series or parallel originals, use a
+cover of size h+O(1) at each old prime node. At a parallel node its
+original Hasse cover was empty. At a series node, each child's
+labels occupy one contiguous interval whose position and offsets
+are forced, so no refined quotient counter is needed there. Role
+assumptions about nonempty child modules and explicitly represented
+posets are unchanged. The replay verifies 199 full labelled rank
+profiles and 1,080 ordered-pair counts on 33 legal nested
+substitutions (including ten prime quotient fixtures) against literal enumerations.
+
+The Lean companion checks that the finite marked-word polynomial has
+degree at most length minus one, its coefficients are the literal
+rank counts, and the quotient/local-rank enumeration groups into
+the stated weighted sum. It does not verify the complete inference
+algorithm or its machine bound. No priority claim is made.
