@@ -1,0 +1,4 @@
+'BridgeDefect.tails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BridgeDefect.root_interface' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BridgeDefect.five_side_patterns' does not depend on any axioms
+'BridgeDefect.defect_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
