@@ -1,6 +1,6 @@
 # DRAFT / work in progress: corrected proof of Lemma 4.3 of Cho–Choi–Kim–Park (strong cliques in C₂ₖ-free graphs)
 
-**Status: paper proof only. NOT formally verified; no claim.** The v1 write-up got one fresh adversarial review: PASS-WITH-CHANGES, 0 blocking, 0 major, 6 minor findings. v2 applies those six fixes and has **not** been reviewed again. The Lean formalisation planned in `proof/PLAN.md` has not been built yet. This draft PR is here so the work is not left stranded; it is not ready to merge.
+**Status: paper proof only. NOT formally verified; no claim.** The v1 write-up got one fresh adversarial review: PASS-WITH-CHANGES, 0 blocking, 0 major, 6 minor findings. v2 applies those six fixes. A second fresh, blind adversarial review of v2 (`proof/CORRECTED_PROOF_v2_REVIEW.md`) returned **PASS**: 0 blocking, 0 major, 4 cosmetic minor findings, with M1–M6 confirmed fixed. Two independent paper reviews are still not a formal verification. The Lean formalisation planned in `proof/PLAN.md` has not been built yet. This draft PR is here so the work is not left stranded; it is not ready to merge.
 
 ## What it is
 
@@ -20,6 +20,7 @@ We also give a counterexample showing that the statement fails at k = 2. None of
 |---|---|
 | `proof/CORRECTED_PROOF_v2.md` | current write-up (v2) |
 | `proof/CORRECTED_PROOF.md`, `proof/CORRECTED_PROOF_REVIEW.md` | v1 and its adversarial review |
+| `proof/CORRECTED_PROOF_v2_REVIEW.md` | blind adversarial review of v2 (PASS) |
 | `proof/PLAN.md` | Lean formalisation plan (not built) |
 | `audit/` | defect audits of the preprint and a prior-work survey |
 | `large-delta/LARGE_DELTA_OUTLINE.md` | proof outline (planning document, NOT verified, no claim) for the large-Δ theorem built on Lemma 4.3: the CCKP route at Δ ≥ 11 for k = 3, candidate improvements (Δ₀(3) = 9; a quadratic Δ₀(k)), a Lean lemma table, and ranked bolder targets. Its independent critique `large-delta/LARGE_DELTA_OUTLINE_CRITIQUE.md` returned NEEDS-CHANGES: 0 blocking and 6 major findings; it found the core route sound. |
@@ -30,8 +31,8 @@ Line references to the preprint are to its arXiv TeX source, which is not includ
 
 ## Next steps
 
-1. A fresh review of v2.
-2. The Lean build following `PLAN.md`, with an independent verification.
+1. ~~A fresh review of v2~~ (done: PASS).
+2. The Lean build (started) following `PLAN.md`, with an independent verification.
 3. The large-Δ theorem built on it, which is not attempted here.
 
 We have not contacted the authors. The journal version of the paper was not consulted, so it may already contain fixes.
