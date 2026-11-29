@@ -13,3 +13,5 @@ python3 "$dir/adaptive-tier-replay.py"
 
 python3 "$dir/correlated-frontier-replay.py"
 python3 "$dir/ideal_pad_correlation_replay.py"
+
+python3 "$dir/public-errors-replay.py"

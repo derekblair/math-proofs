@@ -77,3 +77,7 @@ The [correlated-pad extension](CORRELATION-TRADEOFF.md) proves simultaneous shar
 ## Verification and limits
 
 Lean checks that every square selected-column Vandermonde system on distinct field points has a unique affine solution. The independent integer replay checks 200 threshold/error profiles, 65,174 Vandermonde minors and every one of 10,633 small received tuples in a complete error-ball fixture. A separate replay compares exact probabilities across 625 concrete adaptive exposure outcomes and 78,125 ideal two-tier outcomes. Neither these tests nor the Lean module formalize the entire entropy converse, an interactive attack model, a PQ KEM, or deployment security. The separate Lean converse module checks the normalized telescoping inequality given the conditional-Han monotonicity and the layer-gain premises. It does not formalize those entropy premises. The Python files use tiny finite fields only as exact mathematical test fixtures.
+
+## Bounded public word errors and erasures
+
+The [public-error extension](IDEAL-PAD-PUBLIC-ERRORS.md) proves that allowing h public symbol replacements and f erased symbols adds exactly 2h+f symbols to the ideal raw optimum for aligned blocks over a sufficiently large field, even under joint nonlinear decoding. An outer MDS code meets the bound; it is not authentication. The exact replay checks 170,625 combined received words and 6,450 effective-projection ranks.
