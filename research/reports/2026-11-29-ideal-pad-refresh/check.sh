@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+dir="$(cd "$(dirname "$0")" && pwd)"
+repo="$(cd "$1" && pwd)"
+(
+  cd "$repo"
+  lake env lean "$dir/IdealPadMDS.lean"
+  lake env lean "$dir/IdealPadEntropyConverse.lean"
+)
+python3 "$dir/ideal_mobile_pad_bandwidth_replay.py"
+python3 "$dir/adaptive-tier-replay.py"
