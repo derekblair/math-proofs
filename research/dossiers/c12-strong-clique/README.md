@@ -1,4 +1,4 @@
-# C12-free strong cliques: exact caps through five
+# C12-free strong cliques: exact caps 0–5 and 31 onward
 
 | Maximum degree cap | 0 | 1 | 2 | 3 | 4 | 5 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -14,7 +14,7 @@ not an end-to-end Lean proof. Cap four is not a novelty claim:
 [Kumar, Mohar and Pragada, Corollary 1.7](https://arxiv.org/html/2607.02698v1)
 bounds the unrestricted strong clique number at cap four by
 16·2607/1987 < 21. The included finite replay provides a separate check.
-Nothing here claims a first proof or solves the open larger-cap range.
+Nothing here claims priority or settles the missing intermediate caps.
 
 ## Lower bounds
 
@@ -88,33 +88,16 @@ For k≤4 at cap four, Tutte–Berge gives at most 4k+4≤20: only
 components of index at least two can add surplus and each adds at
 most two. The published unrestricted bound already suffices.
 
-## Next substantial target
+## Large-degree continuation
 
-The underlying target is the repaired C12 case of
-[Cames van Batenburg–Kang–Pirot Conjecture 7](https://arxiv.org/html/1903.06087#S1),
-not just the small-cap census. The original boundary cap ten is
-already covered by the separate
+The [sharp large-degree theorem](LARGE-DEGREE.md) proves the maximum
+is 11Δ−55 for every Δ≥31, attained by K11 with private leaves. The
+weighted catalogue isolates high-exterior roots of a maximum
+matching, rather than enumerating all 22 matched endpoints. Paper
+proof and exact replay; the cap threshold is not claimed optimal.
+
+The original boundary at cap ten in
+[Cames van Batenburg–Kang–Pirot Conjecture 7](https://arxiv.org/html/1903.06087#S1)
+is covered by the separate
 [Lean counterexample family](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean#L370).
-The natural large-cap candidate is 11Δ−55, attained by K11 with
-private leaves bringing all core degrees to Δ, for Δ≥11.
-
-[Cho–Choi–Kim–Park, Lemma 4.3](https://arxiv.org/html/2003.10139#S4)
-implies k≤11. For Δ≥55 and k≤10, Tutte–Berge immediately gives
-at most kΔ≤10Δ≤11Δ−55: each component of index j≤10 has
-order at most 2j+1 and at most (2j+1)j≤Δj edges.
-Thus only k=11 needs a structural argument for this range.
-
-A sufficient structural target is that one can choose a paired
-scaffold consisting of K11 with eleven designated spokes. In that
-case, every noncore vertex meets at most one designated pair:
-between two contacts in distinct pairs, a core path of length 10,
-9 or 8 depending on zero, one or two contacted leaves, and the
-required spokes, would close a C12 through that noncore vertex.
-If the vertex is itself a designated leaf, a contact to a second
-pair also closes a C12: a direct leaf-to-other-core edge plus
-its own spoke and a length-ten core path suffice, and a direct
-leaf-to-leaf edge plus their spokes and a length-nine core path
-also suffice. Therefore a selected edge avoiding the core cannot
-meet all eleven matched edges. Summing the core degrees and
-subtracting 55 gives the target. The required rigidity has
-**not** been established.
+Caps 6–30 are not settled by these results.
