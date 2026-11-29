@@ -1,0 +1,2 @@
+'Wallis.table' does not depend on any axioms
+'Wallis.clique_iff_common_colors' depends on axioms: [propext, Classical.choice, Quot.sound]
