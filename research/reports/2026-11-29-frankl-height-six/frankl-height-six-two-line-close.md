@@ -57,3 +57,5 @@ Finally intersect a member of A₁ containing B₁ with a member of A₂ contain
 ## Verification and limits
 
 An interactive Gemini Neon XHigh peer pass proposed the common-plane top-two block argument and cover-product closing step. The complete proof and stronger 173/200 constants were independently audited. The accompanying Lean file verifies decisive constants and the margin comparisons, not the combinatorial geometry. The replay checks 3,279 finite covering pairs, 97,655 reconstruction instances and 50,000 exact parameter tuples. The statement is a structural restriction, not a full proof of Frankl at height six or a priority claim.
+
+**Sharper constants:** the [subsequent corollary](frankl-height-six-exterior-low-plane.md#corollary-two-lines-cannot-cover-858) lowers the two-line upper bound to 85.8% under the same assumptions.

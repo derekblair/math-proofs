@@ -46,3 +46,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Three-line 90% near-cover reduction](frankl-height-six-three-pair-planes.md): any such three lines with closed singleton constituents force three distinct pair planes, and those planes cannot double-cover the ground. Excludes the final exactly-two pair-plane case via a bounded-preimage intersection count.
 
 - [Three-line 90% near-cover exclusion](frankl-height-six-three-pair-planes-final.md): closes the three-distinct-pair-plane case and proves that no such three lines cover 90% at n≥64 million. The proof combines fixed plane traces, exterior marginal concentration, and the singleton count. The full height-six problem remains open.
+
+- [Sharper one- and two-line bounds](frankl-height-six-exterior-low-plane.md): a single line leaves more than 16.7% outside, and two lines cover less than 85.8%, under the same singleton hypotheses at n≥64 million. Includes the low-trace quadratic count, Lean scalar checks, and exact replays.
