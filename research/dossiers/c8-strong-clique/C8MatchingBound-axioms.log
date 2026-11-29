@@ -1,8 +1,10 @@
 Pinned Lean 4.34.1: arm64-apple-darwin24.6.0, Lean commit 5045d0056413266e57c625dcd7c365b10e377c52.
 Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612.
-Independent exact source read-only stdin replay exit 0.
-SHA256 2491144e884c3894dc156a5cb8ab7cdf3df0bc56b9f5cc90b4f30198673e0cec.
+Exact source read-only stdin replay exit 0, 107278 bytes.
+SHA256 6cf1e889f9d86df0cb4f6b52b7c0e899966ced547c4f66a644858af11eb5e7ba.
 C8Skeleton.actual_scaffold: propext, Classical.choice, Quot.sound.
-C8Skeleton.no_strong_matching_eight: propext, Classical.choice, Quot.sound.
-Prior component coverage and geometry prints within file: standard axioms only.
-Only lint/deprecation warnings. No sorryAx or native_decide.
+Hairy7Rigid.unbounded_cover: propext, Classical.choice, Quot.sound.
+C8Skeleton.no_strong_matching_eight: propext, Classical.choice, Quot.sound (unchanged; independently checked on the earlier digest).
+C8CoreCount.card_edges_le: propext, Classical.choice, Quot.sound.
+C8Skeleton.card_edges_le_of_matching_seven: propext, Classical.choice, Quot.sound.
+No sorryAx or native_decide in these claims.

@@ -1408,3 +1408,127 @@ theorem no_strong_matching_eight {V : Type} [Fintype V] [DecidableEq V]
 end C8Skeleton
 
 #print axioms C8Skeleton.no_strong_matching_eight
+
+
+namespace C8CoreCount
+open Finset
+
+/-- A seven-clique covering all edges of H yields the sharp C8 bound by counting
+incident ambient edges, without requiring the seven-clique edges in H. -/
+theorem card_edges_le {V : Type*} [Fintype V] (G H : SimpleGraph V)
+    [DecidableRel G.Adj] [DecidableRel H.Adj]
+    (c : Fin 7 ↪ V) (Δ : ℕ)
+    (sub : H ≤ G)
+    (clique : ∀ i j, i ≠ j → G.Adj (c i) (c j))
+    (cap : ∀ i, G.degree (c i) ≤ Δ)
+    (hd : 6 ≤ Δ)
+    (cover : ∀ ⦃x y⦄, H.Adj x y → (∃ i, x = c i) ∨ (∃ i, y = c i)) :
+    H.edgeFinset.card ≤ 7 * Δ - 21 := by
+  classical
+  let internal := ((univ : Finset (Fin 7)).product univ).filter fun ij => ij.1 < ij.2
+  have h21 : internal.card = 21 := by decide
+  let EI : Finset (Sym2 V) := internal.image fun ij => s(c ij.1, c ij.2)
+  have cardI : EI.card ≤ 21 := Finset.card_image_le.trans_eq h21
+  let outside (i : Fin 7) :=
+    (G.neighborFinset (c i)).filter fun x => ¬ ∃ j, x = c j
+  have countOutside (i : Fin 7) : (outside i).card ≤ Δ - 6 := by
+    let inside := (G.neighborFinset (c i)).filter fun x => ∃ j, x = c j
+    let K := ((univ : Finset (Fin 7)).erase i).map c
+    have Kcard : K.card = 6 := by
+      rw [show K = ((univ : Finset (Fin 7)).erase i).map c from rfl,
+        card_map, card_erase_of_mem (mem_univ i)]
+      simp
+    have Ksub : K ⊆ inside := by
+      intro x hx
+      obtain ⟨j, hj, rfl⟩ := mem_map.mp hx
+      exact mem_filter.mpr ⟨(G.mem_neighborFinset _ _).mpr
+        (clique i j (ne_of_mem_erase hj).symm), ⟨j, rfl⟩⟩
+    have hlow := card_le_card Ksub
+    rw [Kcard] at hlow
+    have hsum : inside.card + (outside i).card = G.degree (c i) :=
+      card_filter_add_card_filter_not (fun x : V => ∃ j, x = c j)
+    have hcap := cap i
+    omega
+  let Q := (univ : Finset (Fin 7)).sigma outside
+  let EO : Finset (Sym2 V) := Q.image fun t => s(c t.1, t.2)
+  have cardO : EO.card ≤ 7 * (Δ - 6) := by
+    apply Finset.card_image_le.trans
+    rw [show Q = (univ : Finset (Fin 7)).sigma outside from rfl, card_sigma]
+    calc
+      _ ≤ ∑ _i : Fin 7, (Δ - 6) := Finset.sum_le_sum fun i _ => countOutside i
+      _ = _ := by simp
+  have dist (x : V) (i : Fin 7) (hx : ¬ ∃ j, x = c j)
+      (h : G.Adj (c i) x) : s(c i,x) ∈ EO := by
+    exact mem_image.mpr ⟨⟨i,x⟩,
+      mem_sigma.mpr ⟨mem_univ _, mem_filter.mpr ⟨(G.mem_neighborFinset _ _).mpr h, hx⟩⟩, rfl⟩
+  have both (i j : Fin 7) (h : G.Adj (c i) (c j)) : s(c i,c j) ∈ EI := by
+    rcases lt_trichotomy i j with hlt | rfl | hgt
+    · exact mem_image.mpr ⟨(i,j), mem_filter.mpr ⟨mem_product.mpr ⟨mem_univ _, mem_univ _⟩, hlt⟩, rfl⟩
+    · exact (h.ne rfl).elim
+    · rw [Sym2.eq_swap]
+      exact mem_image.mpr ⟨(j,i), mem_filter.mpr ⟨mem_product.mpr ⟨mem_univ _, mem_univ _⟩, hgt⟩, rfl⟩
+  have subset : H.edgeFinset ⊆ EI ∪ EO := by
+    intro e
+    induction e using Sym2.inductionOn with
+    | _ x y =>
+      intro he
+      have h := H.mem_edgeSet.mp (SimpleGraph.mem_edgeFinset.mp he)
+      rcases cover h with ⟨i,rfl⟩ | ⟨i,rfl⟩
+      · by_cases hy : ∃ j, y = c j
+        · obtain ⟨j,rfl⟩ := hy
+          exact mem_union.mpr (Or.inl (both i j (sub h)))
+        · exact mem_union.mpr (Or.inr (dist y i hy (sub h)))
+      · by_cases hx : ∃ j, x = c j
+        · obtain ⟨j,rfl⟩ := hx
+          exact mem_union.mpr (Or.inl (both j i (sub h)))
+        · rw [Sym2.eq_swap]
+          exact mem_union.mpr (Or.inr (dist x i hx (sub h).symm))
+  have hs := Finset.card_le_card subset
+  have hu := Finset.card_union_le EI EO
+  omega
+
+#print axioms card_edges_le
+end C8CoreCount
+
+namespace C8Skeleton
+
+theorem card_edges_le_of_matching_seven {V : Type} [Fintype V] [DecidableEq V]
+    (G H : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel H.Adj]
+    (sub : H ≤ G) (strong : StrongEdges G H)
+    (free : ¬ ∃ x : V, ∃ p : G.Walk x x, p.IsCycle ∧ p.length = 8)
+    (endpoint : Fin 7 → Bool → V)
+    (disjoint : Function.Injective (fun e : Fin 7 × Bool => endpoint e.1 e.2))
+    (hedge : ∀ i, H.Adj (endpoint i false) (endpoint i true))
+    (Δ : ℕ) (hd : 6 ≤ Δ) (cap : ∀ v, G.degree v ≤ Δ) :
+    H.edgeFinset.card ≤ 7 * Δ - 21 := by
+  let pair (i : Nat) : Fin 7 × Bool :=
+    (⟨(i/2)%7,Nat.mod_lt _ (by decide)⟩,decide (i%2=1))
+  let s (i : Nat) := endpoint (pair i).1 (pair i).2
+  have inj : InjectiveOnPrefix s 14 := by
+    intro i j hi hj h
+    have he : pair i = pair j := disjoint h
+    have p := congrArg (fun x : Fin 7 × Bool => x.1.val) he
+    have b := congrArg Prod.snd he
+    change (i/2)%7 = (j/2)%7 at p
+    change decide (i%2=1) = decide (j%2=1) at b
+    rw [Nat.mod_eq_of_lt (by omega : i/2<7),Nat.mod_eq_of_lt (by omega : j/2<7)] at p
+    by_cases ai : i%2=1 <;> by_cases aj : j%2=1
+    · omega
+    · simp [ai,aj] at b
+    · simp [ai,aj] at b
+    · omega
+  have sp (j : Nat) (hj : j < 7) : H.Adj (s (2*j)) (s (2*j+1)) := by
+    have a : 2*j/2=j := by omega
+    have b : (2*j+1)/2=j := by omega
+    have c : (2*j)%2=0 := by omega
+    have d : (2*j+1)%2=1 := by omega
+    simpa [s,pair,a,b,c,d,Nat.mod_eq_of_lt hj] using hedge ⟨j,hj⟩
+  obtain ⟨c,l,ci,li,sep,cl,spoke⟩ := actual_scaffold G H s inj sp sub strong free
+  let ce : Fin 7 ↪ V := ⟨c,ci⟩
+  let le : Fin 7 ↪ V := ⟨l,li⟩
+  have cv := Hairy7Rigid.unbounded_cover G H ce le sub sep cl spoke free strong
+  exact C8CoreCount.card_edges_le G H ce Δ sub cl (fun i => cap (ce i)) hd
+    (by intro x y h; exact cv h)
+
+#print axioms card_edges_le_of_matching_seven
+end C8Skeleton

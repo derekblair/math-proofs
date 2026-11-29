@@ -84,3 +84,15 @@ The inputs use only actual graph adjacency, not a preexisting
 scaffold or a conditional certificate. This standalone file is
 [byte-verified on the pinned Lean build](C8MatchingBound-axioms.log).
 The end-to-end sharp edge bound is still not formalized.
+
+## Sharp edge count for seven disjoint strong-clique edges
+
+The same standalone file now proves
+`C8Skeleton.card_edges_le_of_matching_seven`. Given seven actual disjoint
+H-edges, a C8-free ambient G, the strong-clique condition, and an ambient
+degree cap Δ ≥ 6, it proves `H.edgeFinset.card ≤ 7 * Δ - 21`.
+The proof extracts a K7 cover. It counts at most 21 H-edges inside
+and at most 7(Δ−6) going outside. No assumption that the K7 edges
+belong to H is required. The exact combined source replayed with
+only the standard axioms. The sharp full-range theorem for strong
+cliques with a smaller maximum matching is still not verified in Lean.
