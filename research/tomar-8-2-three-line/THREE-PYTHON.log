@@ -1,0 +1,5 @@
+PASS STS(27): 117 triples in 13 parallel classes; every unordered pair of points occurs once
+PASS three concurrent PG lines [[0, 1, 2, 3], [3, 5, 8, 11], [3, 6, 9, 12]]
+PASS 27 auxiliary classes; three compatibility matrices [{0: 27, 1: 54}, {0: 27, 1: 54}, {0: 27, 1: 54}]
+PASS geometric graph component orders [[9, 9, 9], [9, 9, 9], [9, 9, 9]]
+PASS five mutation controls
