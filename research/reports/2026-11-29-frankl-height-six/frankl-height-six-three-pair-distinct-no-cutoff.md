@@ -21,4 +21,4 @@ S ≤ t−J+3e−u.
 ```
 Combining the two bounds on S yields (1−η)R+u≤J+3e≤4e+1. Use R≥u+1, e≤n−u and η≤1 to obtain the stated inequality.
 
-An interactive Gemini 4 Neon XHigh pass independently pointed out the residual line-marginal and outside-closure ideas. The proof here was independently checked, including the need to count only private line points when lines meet. Lean checks the exact scalar implications, not the family theorem. No priority claim.
+An interactive Gemini 4 Neon XHigh pass independently pointed out the residual line-marginal and outside-closure ideas. The proof here was independently checked, including the need to count only private line points when lines meet. The [full Lean companion](./frankl-height-six-three-pair-distinct-no-cutoff-full.lean) kernel-verifies the finite-family theorem, including the closure and incidence steps, with a strictly inclusion-increasing natural-number rank map bounded by five. It assumes the three rank-three pair containers and one unequal pair of planes, and derives the required pair closure property. The exact theorem uses only standard Lean axioms. No priority claim.

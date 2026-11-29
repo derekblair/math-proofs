@@ -57,3 +57,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Universal plane marginal and long-line structure](frankl-height-six-universal-plane.md): each rank-three plane has at most 3t/5+11n/5 containers. Above the separate t/2+11n/4 threshold, six rank-two closed sets cover its exterior. This also bounds superlinear-size families to three linear-sized lines at any fixed size fraction, all coplanar if three are present.
 
 - [Linear family-size bound for minimum height-six counterexamples](frankl-height-six-linear-39.md): at n≥64 million, such a family has at most 78n sets. At most three length-2,001 lines survive the high-size case; then a rank-by-rank exterior marginal argument contradicts the remaining coverage. The linear size regime remains unresolved.
+
+- [Full Lean proof of the no-cutoff three-plane bound](frankl-height-six-three-pair-distinct-no-cutoff-full.lean): kernel-verifies the finite-family theorem, including the rank, trace, incidence and avoidance arguments. This is distinct from the scoped inequality checks for the other reports.
