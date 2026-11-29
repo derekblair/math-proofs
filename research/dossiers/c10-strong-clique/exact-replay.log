@@ -9,7 +9,15 @@ stage 9 2 1
 stage 10 0 0
 total 564155 unique 2793
 total 1431 unique 22
-pairs 7 charts 2793 paired-stock exceptions at 19 [0]
-pairs 8 charts 22 paired-stock exceptions at 19 []
+pairs 7 cap 12 charts 2793 feasible 2791 paired-stock exceptions [0]
+pairs 7 cap 13 charts 2793 feasible 2793 paired-stock exceptions [0]
+pairs 7 cap 14 charts 2793 feasible 2793 paired-stock exceptions [0]
+pairs 7 cap 15 charts 2793 feasible 2793 paired-stock exceptions [0]
+pairs 7 cap 16 charts 2793 feasible 2793 paired-stock exceptions [0]
+pairs 8 cap 12 charts 22 feasible 22 paired-stock exceptions []
+pairs 8 cap 13 charts 22 feasible 22 paired-stock exceptions []
+pairs 8 cap 14 charts 22 feasible 22 paired-stock exceptions []
+pairs 8 cap 15 charts 22 feasible 22 paired-stock exceptions []
+pairs 8 cap 16 charts 22 feasible 22 paired-stock exceptions []
 single-exterior leaf-pair obstructions 21
 leaf-active contact types 14 two-exterior ordered witnesses 196

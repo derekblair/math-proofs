@@ -1,11 +1,11 @@
-# C10-free strong cliques: sharp bound for degree caps at least 19
+# C10-free strong cliques: sharp bound for degree caps at least 12
 
-For degree cap Δ ≥ 19, the largest strong clique in a finite simple
+For degree cap Δ ≥ 12, the largest strong clique in a finite simple
 graph with no ordinary 10-cycle has size 9Δ − 36. This draft supplies a
 paper reduction and an exact replay, **not an end-to-end Lean proof**.
 It concerns the large-degree range of the C10 case of
 [Cames van Batenburg–Kang–Pirot Conjecture 7](https://arxiv.org/html/1903.06087#S1).
-It does not resolve caps 9–18 or the corresponding cases for longer
+It does not resolve caps 9–11 or the corresponding cases for longer
 cycles. At cap 8 the original formula is false, by the separate
 [Lean-verified one-chord family](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean).
 No priority claim.
@@ -33,12 +33,21 @@ endpoints. Take a maximum matching of k edges in H.
    strong to all nine matching edges. All selected edges meet the core,
    so the sum of ambient core degrees less the 36 internal clique edges
    gives the bound.
-3. For k≤6, the elementary bound is kΔ + binom(k,2) + k ≤ 6Δ + 21,
-   which suffices at Δ≥19. Indeed, unmatched vertices are independent
-   in H, and the two ends of a matched edge cannot have distinct
-   selected outside neighbors. Select one endpoint per pair to cover
-   all but at most one exterior edge per pair. At most binom(k,2)
-   internal edges avoid this set of k selected vertices.
+3. For k≤6, take a Tutte–Berge witness S in H. If the components of
+   H−S have orders n_C and j_C = floor(n_C/2), then
+   k = |S| + sum_C j_C. At most Δ|S| edges touch S. For Δ≥13,
+   each component contributes at most binom(n_C,2) ≤ 13j_C ≤ Δj_C.
+   The same bound with 12 in place of 13 applies at Δ=12 unless
+   some component has order 13. In that case j_C=6, so S is empty
+   and all other components are isolated vertices. If the component
+   had at least 73 edges, at most five edges of the complete graph on
+   13 vertices would be missing. A uniformly random unoriented
+   10-cycle in that complete graph contains any fixed edge with
+   probability 10/78, by symmetry. The probability of using any
+   missing edge is at most 50/78<1, so the component would contain
+   a 10-cycle. This is impossible since H is a subgraph of G. Thus
+   |H| ≤ 6Δ ≤ 9Δ−36 for all Δ≥12. This step uses the classical
+   Tutte–Berge formula; it is not checked in Lean here.
 4. For k=7 or 8, add optional edges on the support in sorted order,
    pruning presence if the edge closes a nine-edge path. This gives
    2,793 and 22 ambient charts, respectively. An exterior vertex's
@@ -49,12 +58,15 @@ endpoints. Take a maximum matching of k edges in H.
    edges that can meet all the pairs. For each matching pair, use
    the larger of the two active degree rooms, or two if an admitted
    contact mask can use both ports. This is a valid stock bound by
-   the same augmentation argument. At cap 19 the arithmetic closes
-   all charts except for one seven-pair chart. All masks admit their
-   degree constraints by this cap: the largest support has 16 vertices
-   and any induced row degree is at most 15. With the masks stable
-   thereafter, the bound grows by at most k per unit increase in cap,
-   so every successful comparison propagates.
+   the same augmentation argument. At caps 12 through 16 the
+   exact arithmetic closes every feasible chart except one seven-pair
+   chart. Infeasible charts have an internal degree above the cap;
+   a contact mask must also fit the exterior vertex's degree and
+   leave one degree slot at each contacted support vertex. At cap 16
+   all masks are below or at the degree constraints: the support has
+   at most 16 vertices and any internal row degree is at most 15.
+   The set of admitted masks stays fixed thereafter, so the bound
+   grows by at most k per unit increase in cap.
 5. The exceptional chart consists exactly of the hairy K7 support,
    including the seven matched leaves. An exterior vertex cannot
    see two of these leaves: the Hamilton path in the K7 between their
