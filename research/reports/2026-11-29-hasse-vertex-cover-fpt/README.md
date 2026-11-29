@@ -1,0 +1,202 @@
+# Exact linear-extension counting is FPT by Hasse vertex-cover number
+
+**Theorem.** There is a deterministic exact algorithm for counting the
+linear extensions of an explicit n-element finite poset in time
+f(k) n^O(1), for k the vertex-cover number of its undirected Hasse graph.
+The parameter is the number of vertices covering all **cover relations**,
+not the vertex-cover number of the usually denser comparability graph.
+The result therefore also applies to the comparability graph parameter.
+
+[Eiben, Ganian, Kangas and Ordyniak, ESA 2016 §5](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2016.39)
+explicitly asked about both parameters. Their negative result for the
+treewidth of the Hasse graph is consistent with this stronger promise.
+The proof below uses exact coefficient recurrences from
+[Casale's Class-Oriented Method of Moments](https://www.doc.ic.ac.uk/~gcasale/content/comom-WM-CS-2008-04.pdf)
+and establishes the generic nonsingularity needed to turn them into
+an unconditional algorithm by interpolation. A second proof uses
+hypergeometric contiguity. The full complexity theorem is written
+mathematics, not wholly verified in Lean; no priority claim is made.
+
+## 1. Fix a Hasse vertex cover and its order
+
+Let H be a vertex cover of size h≤2k, found by taking endpoints of a
+maximal matching of the Hasse graph. Constructing the transitive
+reduction/matching takes polynomial time. Enumerate each linear
+extension of the induced order on H (at most h!). Fix one of these
+orders. There are M=h+1 gaps in and around the core sequence; for
+each outside label v the possible gaps form the interval after its
+last H predecessor and before its first H successor, with natural
+endpoint conventions.
+
+The outside labels need not form an antichain in the full poset.
+If a<b are both outside H, the first covering step on a saturated
+chain from a to b goes to some c∈H, and c<b since b is outside.
+Hence every allowed gap for a is strictly earlier than every allowed
+gap for b. Thus the individually allowed intervals already enforce
+all outside-to-outside comparisons. In particular any order of
+labels within each assigned gap is valid.
+
+Group labels with the same allowed interval into R≤M(M+1)/2 types,
+with counts N_r and total N≤n. Let D_{ir} be the 0/1 indicator of
+whether gap i accepts type r. The generating function for ordered
+words of types in all M gaps is
+
+    F_D(z) = ∏_{i=1}^M (1−Σ_r D_{ir} z_r)^(-1).
+
+The extensions with the fixed core order are [z^N] F_D(z) multiplied
+by ∏_r N_r!: the coefficient counts type words, and then each type
+occurrence receives a bijection from the distinct labels of that
+type. Summing over core orders counts every extension once.
+
+## 2. Exact coefficient recurrence
+
+More generally set
+
+    G(m,N) = [z^N] ∏_i (1−D_i·z)^(-m_i)
+
+for positive integer multiplicities m_i. Coefficients with a negative
+population coordinate are zero. Multiplying one replicated factor by
+(1−D_i·z), and differentiating the original product, respectively give
+
+    G(m+e_i,N) = G(m,N)+Σ_r D_ir G(m+e_i,N−e_r),          (CE)
+    N_r G(m,N) = Σ_i m_i D_ir G(m+e_i,N−e_r).            (PC)
+
+These identities also hold under the zero convention on negative
+populations. Work with the last class R active. Hold the first R−1
+populations fixed at their target values. At each active value v,
+retain unreplicated and singly replicated coefficients at offsets
+a∈N^{R−1}, |a|≤M, in the inactive populations. When v>0, PC for R
+computes every unreplicated coefficient from the previous active
+level by division by v. The remaining unknowns g_{i,a} at this
+level are solved by CE for all i and |a|≤M−1 and PC for all inactive
+classes and |a|≤M−1, placing every known coefficient on the right.
+Their counts agree:
+
+    M·binom(M+R−1,R−1) = (M+R−1)·binom(M+R−2,R−1).
+
+To initialize at v=0, evaluate the finitely many offset coefficients
+recursively using R−1 classes, for multiplicities m and m+e_i as
+needed. Multiplicities increase by at most R over the recursion;
+they do not introduce any duplicate rows or increase the number
+of station classes. Negative offsets are simply zero. With no
+classes the coefficient is 1. The only issue is to establish
+invertibility for a parameter-controlled family of matrices.
+
+## 3. Generic nonsingularity via projective star configurations
+
+Say that D is generic if (i) every square submatrix on a set T
+of j columns and j rows is nonsingular, and (ii) every (j+1)×(j+1)
+submatrix on j such columns, another column of ones, and j+1 rows
+is nonsingular. Only feasible minors are required.
+
+Work in the homogeneous kernel of the CE/PC system after all
+unreplicated moments and previous active levels are set to zero.
+Write a in inactive coordinates. CE implies that every g_{i,a}
+is a linear combination of coefficients at offsets of total size
+M, obtained by iterating
+
+    g_{i,a} = Σ_r D_ir g_{i,a+e_r}.
+
+It suffices to show that all terminal coefficients (|a|=M) vanish.
+Induct downward on the support T of such a terminal offset, with
+j=|T| and p=M−j. Assume terminal coefficients of any larger
+support already vanish. For any gamma with support T and total
+M−q, and r∈T, take PC at a=gamma−e_r. The resulting homogeneous
+equation involves g_{i,gamma}; CE expands it into terminal offsets
+gamma+beta with |beta|=q. All these contain T, and terms with
+larger support vanish by induction.
+
+Using factorial-normalized monomial coefficients after subtracting
+one from each coordinate of T, define the degree-p homogeneous
+forms H_i in j variables by the terminal coefficients on T,
+absorbing the nonzero factor m_i. As gamma and q vary, the last
+equations are exactly all coefficients of the j polynomial identities
+
+    Σ_i D_ir H_i(X+tD_i) = 0,  r∈T.
+
+Here D_i is restricted to T. To see the matching, the coefficient of
+t^q X^(gamma−1_T), multiplied by the appropriate factorials,
+is the sum of the CE multinomial contractions with |beta|=q.
+This linear map is square, because
+M binom(M−1,j−1)=j binom(M,j).
+
+Use the dual map in factorial-normalized monomial pairings. Its
+kernel consists of j homogeneous degree-p forms F_r(Z,tau)
+with
+
+    D_i·F(Z, D_i·Z) = 0  for all i.
+
+Indeed substitution X+tD_i is dual to restricting (Z,tau) to
+tau=D_i·Z, which follows by expanding a monomial. Equivalently,
+D_i·F vanishes on each hyperplane L_i=tau−D_i·Z=0. For any
+j-subset I of the rows, their L_i meet in one projective point v_I,
+because their rows D_i are independent. The equations imply F(v_I)=0
+by that same independence. The degree-p forms
+B_I=∏_{i not in I} L_i give a diagonal evaluation matrix at the
+points v_J: B_I(v_J)=0 for J≠I, and B_I(v_I)≠0 by augmented
+genericity. There are binom(M,j) such forms, exactly the dimension
+of all degree-p homogeneous forms in j+1 variables. Thus these
+evaluations are unisolvent, and every F_r is zero. The dual map and
+the original square map are invertible. All terminal coefficients
+on T therefore vanish. This proves generic invertibility, including
+when some of the coefficient offsets happen to represent zero
+populations. The case R=1 has no inactive support and CE directly
+determines the replicated moments.
+
+## 4. Deterministic interpolation and bit complexity
+
+Let B_ir=i^r, using positive distinct integer row indices and
+positive column exponents. Every required minor of B is nonzero:
+a nontrivial linear combination of j positive monomials has at
+most j−1 positive roots by Descartes' rule of signs; add exponent
+zero for augmented minors. For a possibly degenerate 0/1 matrix D,
+put D(t)=D+tB. Each required minor is a nonzero polynomial of
+degree bounded in h (its highest-degree coefficient is the
+corresponding nonzero minor of B). Thus at most f(h) positive
+integers are bad altogether. Check the minors and use N+1 good
+positive integer evaluations t≤N+1+f(h). G(1,N) is a polynomial in
+t of degree at most N, directly from its defining coefficient
+extraction. Exact interpolation at t=0 recovers the desired count.
+
+Each recurrence evaluation uses a number of rational operations
+bounded by f(h)n^O(1). There are O(n) active levels per recursive
+call; initialization has bounded branching in h, and recursion
+depth at most R, also bounded in h. The matrix orders are bounded
+in h and their entries have f(h)polylog(n) bits at the sample points.
+All true coefficient values have bit length bounded by
+f(h)·poly(n): expand the positive integer factors, or count weighted
+words from a fixed parameter-dependent number of factors with at
+most n occurrences and entries at most f(h)poly(n).
+Linear-system solves can use exact Gaussian elimination; their
+determinants have parameter-bounded size times input bit length.
+The interpolation products and sums also have parameter-bounded
+polynomial bit length. Enumerating at most h! core orders preserves
+the same f(k)n^O(1) form because h≤2k. This is an FPT bound, not an
+XP bound with a parameter in the exponent of n.
+
+Lexicographic ranking, unranking and exact uniform sampling can
+invoke the same counter on polynomially many suffixes obtained by
+deleting minimal labels. This suffices because such deletions do
+not create new Hasse edges among remaining vertices, so the
+restricted cover is valid. They do not imply anything about the
+jump histogram or the unrestricted worst-case exponential bound.
+
+## Verification and limits
+
+The exact Python replay includes independently computed coefficients
+via direct truncated formal multiplication and independently
+computed linear-extension counts via subset DP. It tests genuinely
+degenerate matrices, multiplicities, zero and negative population
+offsets, and Hasse-only covers with comparable outside vertices.
+Lean checks the graph separation that makes gap assignments work,
+and the diagonal evaluation identities used in the generic proof.
+The independent analytic proof/replay is included as a cross-check,
+not a dependency of this elementary recurrence proof.
+
+The result answers the stated parameterized algorithm question at
+the level of a written theorem. The full asymptotic algorithm,
+multivariate duality, and bit bounds are not yet wholly formalized
+in Lean. No new theorem is asserted for bounded Hasse treewidth
+alone. Live Google was not accessible; the primary paper and
+indexed related work were examined, so no literature priority is
+claimed.
