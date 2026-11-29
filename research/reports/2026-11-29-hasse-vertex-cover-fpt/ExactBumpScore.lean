@@ -55,6 +55,18 @@ theorem packed_consistency {A : Type*} (slots : List A) (L : ℕ) (hL : 0 < L)
     have := he x hx
     omega
 
+/-- One satisfiable-clause digit has exactly one admissible slack. -/
+theorem unique_clause_slack (s : ℕ) (hs : s ≤ 3) :
+    (∃! slack : ℕ, slack ≤ 2 ∧ s+slack = 3) ↔ 0 < s := by
+  constructor
+  · rintro ⟨q, hq, _⟩
+    omega
+  · intro h
+    refine ⟨3-s, ⟨by omega, by omega⟩, ?_⟩
+    intro t ht
+    omega
+
+#print axioms unique_clause_slack
 #print axioms pack_add
 #print axioms force_all
 #print axioms packed_consistency

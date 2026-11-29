@@ -215,3 +215,48 @@ identity, not the complete parameterized reduction.
 The separate Python replay checks all 4,112 two- and three-color
 graphs with two vertices per color, and 17 exact disjoint-star
 multiplicities using an independent literal extension recurrence.
+
+## ETH exponent lower bound on disjoint stars
+
+A grouped reduction directly from sparse 3-SAT strengthens the
+binary-exact-score lower bound to rule out any
+f(k) n^{o(k)} poly(B) bit-time algorithm on disjoint out-stars,
+assuming the Exponential Time Hypothesis. Here n is the number of
+vertices, k the Hasse vertex-cover number, and B the maximum bit
+length of a weight or the target; using explicit input length in place
+of n gives the same sublinear-exponent consequence. Hardness holds
+even if the eligible extensions must have the minimum unweighted
+jump score.
+
+For a 3-CNF with p variables and m=O(p) clauses, fix an integer g.
+Partition the variables into g groups and the clauses into g groups,
+each as equally as possible. Give each variable group one option for
+each truth assignment in that group. Give each clause group one option
+for each assignment of slack in {0,1,2} to its clauses. Empty groups
+have one empty option. Reserve one base-6 digit per clause. A variable
+option contributes the number of satisfied literal occurrences it
+owns in that clause. A slack option contributes its designated slack
+digit. The target digit is 3 for each clause. Total before carries is
+at most 3+2=5, so addition has no carries. A fixed truth assignment
+can hit every target digit iff it satisfies every clause; in that case
+all slack choices are uniquely determined. This covers clauses of
+length less than three and repeated literals as well.
+
+Use the same large bonus above to force one bump from each of the
+2g stars. The number of leaves is at most
+g·2^{ceil(p/g)} + g·3^{ceil(m/g)}, and the binary lengths are O(m+log g).
+The construction takes polynomial time in its output size, and there
+are exactly 2g cover vertices. By
+[Impagliazzo, Paturi and Zane's sparsification lemma](https://doi.org/10.1006/jcss.2001.1774),
+ETH supplies a positive rate below which sparse 3-SAT cannot be
+solved. Fix g sufficiently large that both the construction exponent
+O(1/g) and the alleged solver exponent o(g)/g are below that rate.
+Its f(2g) factor is constant in p, giving the contradiction.
+For the minimum-jump class on a disjoint union of stars, a
+meet-in-the-middle search choosing one leaf per star gives an
+n^{ceil(k/2)} polynomial-bit upper bound. Thus the order of the
+power of n is tight under ETH, without a claim about its constant.
+
+The grouped-3-CNF replay checks 420 exact small digit encodings,
+12 against actual star extension counts. The exponent argument is
+written mathematics, not an ETH theorem formalized in Lean.

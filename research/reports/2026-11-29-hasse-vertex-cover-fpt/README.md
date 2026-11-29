@@ -260,3 +260,30 @@ Run the separate jump and exact-reward replays with
 `bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check-jump.sh`.
 The standard report check also kernel-checks the jump moment identity,
 cover-slot bound and digit arithmetic used by the hardness proof.
+
+The required minor-product degree is bounded solely by the dimensions;
+`CoMoMParameterDegree` verifies at least N+1 good samples on an explicit
+positive grid and exact interpolation. `HasseFixedCoreCount` checks the
+actual labelled fixed-core/gap equivalence. The companion
+[modular-width report](MODULAR-WIDTH.md) uses two extremal markers per
+core type to extend the same algorithm to weighted prime quotients,
+with supporting Lean and a separate exact replay.
+
+`CoMoMCoefficientGrowth` checks the actual degree bound of the perturbed
+formal coefficient and recovery at the certified sample points.
+`CoMoMActualStep` connects the actual signed CE/PC coefficients to the
+rational square solve at a positive successor, including signed overshoots
+and the non-division convention at zero. The separate `CoMoMActualLoop` checks the complete one-coordinate loop
+and its zero-active base as the true coefficient on the smaller alphabet.
+`CoMoMRecursiveEvaluator` replaces that smaller coefficient by a genuine
+recursive call on a shrinking alphabet and proves the exact value across
+all its recursive initializations under the stated minor hypotheses. Its
+formal evaluator uses noncomputable finite algebra operations. The
+executing machine and its bit-time theorem remain outside this check.
+
+`CoMoMRecursiveGeneric` certifies one nonzero minor-product polynomial
+for every restricted alphabet in the recursion. It proves that exact
+interpolation of the **actual recursive evaluator** on certified positive
+integer points returns the unperturbed coefficient, without assuming
+the input matrix has generic minors. This is correctness of the algebraic
+evaluator, not its executable time complexity or the entire poset algorithm.
