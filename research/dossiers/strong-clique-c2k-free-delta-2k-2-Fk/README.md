@@ -51,8 +51,13 @@ General-k statements are proved by real proofs (no `decide` over unbounded k). N
 ## Prior work
 
 The prior-work search in the companion dossier (`strong-clique-c2k-free-delta-2k-2/audit/PRIOR_WORK.md`: the sources above, versions,
-errata and citing papers) found no counterexample at Δ = 2k − 2; no separate search was run for F_k specifically. "To our knowledge
-new"; no priority claim.
+errata and citing papers) found no counterexample at Δ = 2k − 2. A further F_k-specific web search (`audit/PRIOR_WORK_Fk.md`:
+strong cliques / strong edge-colouring in graphs without long cycles, constructions at Δ = 2k − 2) found nothing that changes this.
+Cranston's survey (2026 revision) still lists the conjecture for Δ ≥ max{4, 2k − 2} without a counterexample. Two context notes:
+F_k is consistent with the proved bound (2k − 1)(Δ − 1) + 2 for {C₂ₖ, C₂ₖ₊₁, C₂ₖ₊₂}-free graphs (Cames van Batenburg–Kang–Pirot,
+Theorem 8(iii)), which F_k satisfies with room to spare; and F_k without its leaves is a subgraph of the classical Kopylov-type
+extremal graph K_{k−1} ∨ (independent set + one edge) for circumference ≤ 2k − 1, so the cycle bound uses a well-known mechanism
+and the idea may be known informally. "To our knowledge new"; no priority claim.
 
 ## Reproduce
 
