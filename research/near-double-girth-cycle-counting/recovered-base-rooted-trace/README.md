@@ -1,0 +1,1 @@
+Run python3 -I replay.py (standard library only) to compute literal exact oracle comparisons through length seven on 45 recovered-base fixtures. The replay checks adjacency-only edge/whole-star restoration, zero padding, and all vertex-rooted trace outputs, not asymptotic performance. Read PROOF.md for assumptions and limits.
