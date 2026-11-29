@@ -211,3 +211,10 @@ The final three-deficit step uses [HeavyThreeStrict.lean](HeavyThreeStrict.lean)
 an equality core forces an ambient cycle of length 2k, recovering
 the last edge in the bound. At k=4 an empty four-root core forces an
 ambient C₈ directly, which gives the required edge instead.
+
+The [equality classification](EQUALITY-STRUCTURE.md) is a written
+companion proof for k ≥ 4 at the same cutoff. Every extremal selected
+edge graph is the same hairy clique. On its support, unselected
+ambient edges are allowed only within individual private-leaf
+groups, which must contain no path on 2k−1 vertices. The
+classification itself is not yet in Lean.
