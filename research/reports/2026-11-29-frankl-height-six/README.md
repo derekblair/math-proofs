@@ -22,3 +22,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Remove the co-singleton assumption](frankl-height-six-short-lines-no-cosingletons.md): every sufficiently large smallest height-six counterexample must have a rank-two complement closure of size at least $c n^{1/9}$, even with missing singleton deletions. General height six remains open.
 
 - [Cube-root lines are necessary](frankl-height-six-cuberoot-lines.md): a fifth-moment refinement increases the lower bound on rank-two complement closure size to $c n^{1/3}$, still without a co-singleton assumption.
+
+- [Long-line near-covers](frankl-height-six-rank-two-near-cover.md) rules out one rank-two line missing at most $\beta\sqrt n$ points for fixed $\beta<\sqrt2$, and two long rank-two lines jointly missing at most $\gamma\sqrt n$ for fixed $\gamma<1$, without a co-singleton assumption in minimum counterexamples.
