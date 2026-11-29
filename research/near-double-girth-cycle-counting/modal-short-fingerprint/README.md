@@ -1,0 +1,1 @@
+Run python3 -B replay.py and diff its line against VERIFY.log. Python standard library only. This checks degree-preserving remote switches, exact modal fingerprints, lack of new short cycles, candidate enumeration and selected exact low-rank propagations against a direct rooted-count oracle. No performance timing or universal novelty claims.

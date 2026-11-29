@@ -1,0 +1,1 @@
+PASS {'abnormal vertices': 48, 'disagreements': 8, 'enumerated candidate bases': 460, 'false candidate predictions': 36, 'fixtures': 4, 'sampled propagated predictions': 40}
