@@ -1,0 +1,4 @@
+Literal deck: 1330 bounded base voltage profiles, no short neutral profile
+Actual literal high/cubic graph: 19,456 degree-four highs, 41,984 cubic sites, no C4/C8
+Every single-site deletion removes the whole 61,440-vertex 3-core
+Unrolled auxiliary: clean interior column rank 15360 order width 3072 private deficit 6144
