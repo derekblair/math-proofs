@@ -22,3 +22,7 @@ These Lean 4.27.0 files use narrow Init imports and no external packages. Run `s
 The row-derivation kernel is not yet wired to HNF/atlas data; the symbolic landmark is one profile, not the whole atlas. The group-to-fiber coordinate reduction, the other marked quotient proofs, construction of the Schreier arm charts, normal 2-subgroup extension and final theorem are not proved in Lean by these files. Graph results here use only Lean's printed standard axioms when listed.
 
 [Written theorem and proof map](../THEOREM-METABELIAN-SCHREIER.md).
+
+## Additional slit construction (Lean 4.33.1)
+
+Run `sh replay-slits-4.33.1.sh /path/to/lean` with Lean 4.33.1. This independent stdin replay builds both physical slit embeddings, explicit simple 4/8/16-cycles when the commuting comparisons fail uniformly, and the composed implication: no such cycle, commuting comparisons, a shared linear map and derived transitivity on the false row force the linear map to be the identity. It assumes the two-row affine input and does not close the translation-only case. It is checked on 4.33.1 only; it is not part of the pinned 4.27.0 replay above. The composed endpoint uses only `propext` and `Quot.sound`.
