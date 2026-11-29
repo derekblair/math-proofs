@@ -14,3 +14,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Projection witness screen](frankl-height-six-projection-pair-screen.md) gives an exact pair-closure test, directed support and packing deductions, and an independent small exact replay.
 
 - [A large pair closure is necessary](frankl-height-six-large-pair-closures.md) excludes bounded pair closures at large ground size with all singleton deletions, without a minimal-counterexample assumption. It proves a cube-root line or square-root plane dichotomy.
+
+- [Short lines force linear family size](frankl-height-six-linear-size.md) proves at most $(10+o(1))n$ members when the longest rank-two line is bounded, and extends to line sizes $o(n^{1/9})$. The large pair-closure note also shows that positive exact-pair density forces a line of linear size.
