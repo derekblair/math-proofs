@@ -1,17 +1,17 @@
 "use strict";
 const assert=require("node:assert/strict");
 let arith=0,paths=0,alternations=0;
-for(let r=800;r<=5500;r+=7){
+for(let r=160;r<=5500;r+=7){
  for(const K of [r*r,(r+1)*(r+1)-1]){
-  const n=2*K+1,goal=Math.floor(r/400);
-  for(let l=2;l<=Math.ceil(r/100)+2;l++){
-   const q=n-l;if(l>=r/100){assert(l*(l-1)/2-6>=l*goal);continue;}
-   const h=16*l,c=50*l,b=q-c,s=l>>1;
-   assert(q-l-2*h-1>=4*Math.floor(q/16));
+  const n=2*K+1,goal=Math.floor(r/80);
+  for(let l=2;l<=Math.ceil(r/20)+2;l++){
+   const q=n-l;if(l>=r/20){assert(l*(l-1)/2-6>=l*goal);continue;}
+   const h=5*l,c=17*l,b=q-c,s=l>>1;
+   assert(q-l-2*h-1>=4*Math.floor(q/5));
    assert(q-h-1>=goal);assert(b-1>=goal);
    assert(b>=4*c+s+10);assert(b>=2*c+4);assert(c<=n-3);
-   assert(q-2.5*c*c-4*c>=K);
-   assert(K>=l*goal);
+   assert(q-2.5*c*c-4*c>=K/8);
+   assert(K/8>=l*goal);
    arith++;
   }
  }

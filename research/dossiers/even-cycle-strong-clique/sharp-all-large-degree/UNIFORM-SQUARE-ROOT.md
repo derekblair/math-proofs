@@ -7,7 +7,7 @@ strong-clique size in finite C₂ₖ-free graphs of degree cap Δ is
 
 whenever
 
-    Δ ≥ 7K − max(1, floor(r/400)).
+    Δ ≥ 7K − max(1, floor(r/80)).
 
 The improvement is unconditional over the graph class. The proof
 below is written mathematics with independent executable controls.
@@ -28,7 +28,7 @@ core and free set.
 
 For ℓ≥2, the original coupled budget at 7K covers the number
 of selected edges avoiding the heavy roots plus the core
-density deficit. We need a saving of ℓ floor(r/400) against
+density deficit. We need a saving of ℓ floor(r/80) against
 that budget. Each improvement of one to e(B)'s upper bound
 saves one edge. Each improvement of one to the per-light-pair
 cost saves one edge per nominal slot after padding to ℓ
@@ -50,23 +50,23 @@ lifting; no parity assumption on the host is needed.
 
 ## Large deficits and the one-deficit case
 
-For r<800 the claim is just the existing 7K−1 bound. Assume
-r≥800. The all-heavy case is unchanged. At ℓ=1 use the
+For r<160 the claim is just the existing 7K−1 bound. Assume
+r≥160. The all-heavy case is unchanged. At ℓ=1 use the
 [4k−2 bound](TWO-DEFICIT-CONTACTS.md), stronger than required.
 
-For ℓ≥r/100, let a be the number of large light pairs and
+For ℓ≥r/20, let a be the number of large light pairs and
 x=ℓ−a. The [refined packing](EQUALITY-STRUCTURE.md) saves
 at least x min(ℓ−2,n−4)+binom(a,2). Since n≥ℓ and ℓ≥8,
 this is at least binom(ℓ,2)+x(x−7)/2 ≥ binom(ℓ,2)−6.
-Per slot this saves at least ℓ/2−2 ≥ r/200−2 ≥ r/400.
+Per slot this saves at least ℓ/2−2 ≥ r/40−2 ≥ r/80.
 This applies also when q≤k, where the starting 7K
 budget used the crude core deficit.
 
 ## Small deficits: remove high missing degrees
 
-Now 2≤ℓ<r/100, so q>k. Let D=floor(q/16) and H be the
+Now 2≤ℓ<r/20, so q>k. Let D=floor(q/5) and H be the
 vertices of B of degree greater than D, with h=|H|.
-The degree sum implies h<16ℓ. Let M be any maximal
+The degree sum implies h<5ℓ. Let M be any maximal
 matching of B on the remaining q−h vertices.
 
 If |M|≥ℓ+h, take any two prescribed vertices outside H.
@@ -76,17 +76,17 @@ The other surviving vertices are singleton blocks. Declare
 two blocks adjacent when *all* cross pairs are ambient edges.
 There are N=q−ℓ−2h+2 blocks, and each block misses at most
 2D others. We have N−3≥4D: indeed q−ℓ−2h−1>
-q−33ℓ−1≥q/4, since q=2K+1−ℓ and r≥800. Thus the block
+q−11ℓ−1≥4q/5, since q=2K+1−ℓ and r≥160. Thus the block
 graph has minimum degree at least (N+1)/2. The
 [prescribed Hamilton-path argument](TWO-DEFICIT-CONTACTS.md)
 gives the path between the two prescribed singleton blocks.
 Expand the blocks. It has q−h vertices and ℓ+h−2 doubled
 steps, so the exact weight is q+ℓ−3=2k−4.
-The saving per light-pair slot is q−h−1>r/400.
+The saving per light-pair slot is q−h−1>r/80.
 
 Otherwise C=H∪V(M) covers all edges of B, since a maximal
 matching covers its induced graph with its endpoints.
-Its size c is less than 50ℓ, hence c<r/2.
+Its size c is less than 17ℓ, hence c<17r/20.
 We treat this remaining case without any restriction on
 degrees in B.
 
@@ -97,7 +97,7 @@ edges. Call c₀∈C *eligible* for a doubled triple if it has
 at least 2c+5 B-neighbors in L. Call it *forced* if it has
 fewer than 2c+5 ambient neighbors in L. All forced vertices
 are eligible: b≥4c+10. In fact b≥4c+floor(ℓ/2)+10, because
-q≥2r²+1−r/100, c<r/2, ℓ<r/100 and r≥800.
+q≥2r²+1−r/20, c<17r/20, ℓ<r/20 and r≥160.
 
 Let s=floor(ℓ/2). There are at most s forced vertices.
 Otherwise take s+1 such vertices in any order. Each adjacent
@@ -117,8 +117,9 @@ vertices, and
     e(B) ≤ (s−1)b + c(2c+4) + binom(c,2).
 
 The loss from ℓq/2 is at least q−(5/2)c²−4c, which is at
-least K: substitute q≥2K+1−r/100 and c≤r/2 with r²≤K and
-r≥800. Since ℓ floor(r/400) < r²/40000, this alone
+least K/8: substitute q≥2K+1−r/20 and c≤17r/20, so the
+loss is at least (31/160)K−(69/20)r+1≥K/8 for r≥160.
+Since ℓ floor(r/80) < r²/1600, this alone
 supplies the required saving.
 
 If the choice succeeds, let t be the number of chosen
@@ -137,7 +138,7 @@ b≥2c+4. When C is empty use the edge between the prescribed
 endpoints as the insertion edge. The result uses q−j vertices
 and exactly 2t doubled steps, so its weight is
 q−j−1+2t=q+ℓ−3=2k−4. The mate-contact saving per slot is
-q−c−1 = b−1 > r/400. This completes the final branch.
+q−c−1 = b−1 > r/80. This completes the final branch.
 
 The unchanged [hairy clique construction](GeneralAttainment.lean)
 attains the bound at every stated degree. Thus this is an exact
