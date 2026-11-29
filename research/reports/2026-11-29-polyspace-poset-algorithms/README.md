@@ -1,6 +1,6 @@
 # Polynomial-space exact algorithms for general posets
 
-On an arbitrary n-element poset, both algorithms use deterministic O*(2.4889^n) bit time and polynomial space:
+On an arbitrary n-element poset, the [antichain-volume method](linear-extensions-volume.md) gives O*(2.478^n) plain counting, ranking and unranking in polynomial space. The earlier general counter and the jump algorithms use O*(2.4889^n) bit time and polynomial space:
 
 - [Count labeled linear extensions](linear-extensions-polyspace.md).
 - [Count extensions of every jump score, and find the exact minimum jump number](jump-hist-polyspace.md).
