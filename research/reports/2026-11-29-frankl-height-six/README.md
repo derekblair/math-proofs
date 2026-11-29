@@ -73,3 +73,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [64 million ground-point cutoff](frankl-plane-cap-64m.md): a new rank-three structural occupancy cap rules out all large planes in the linear-size range. An independently audited written proof, two Lean companions and an exact geometry replay are included. The remaining finite interval is unresolved.
 
 - [1.12 million ground-point cutoff](frankl-1120k-cutoff.md): the universal plane cap reduces the high-mass bridge cost; a rank-three intersection-line incidence bound closes low mass down to the new threshold. The symbolic feedback is Lean-checked. The finite range remains unresolved.
+
+- [990,000 ground-point cutoff](frankl-990k-cutoff.md): a stronger plane cap and high-mass bridge, plus refined line feedback, put any smallest height-six counterexample below one million labels. The finite range remains open.
