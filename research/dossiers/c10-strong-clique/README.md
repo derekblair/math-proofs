@@ -1,4 +1,4 @@
-# C10-free strong cliques: sharp bound for degree caps at least 9
+# C10-free strong cliques: exact profile at every degree cap
 
 For degree cap Δ ≥ 9, the largest strong clique in a finite simple
 graph with no ordinary 10-cycle has size 9Δ − 36. This draft supplies a
@@ -7,10 +7,16 @@ It concerns the large-degree range of the C10 case of
 [Cames van Batenburg–Kang–Pirot Conjecture 7](https://arxiv.org/html/1903.06087#S1).
 It resolves the full range Δ≥9 here, and does not address the corresponding cases for longer cycles. At cap 8 the original formula is false, by the separate
 [Lean-verified one-chord family](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean).
-The [low-degree replay](LOW-DEGREES.md) also gives the exact maxima
-0, 1, 5, 10, 18, 22, 28 at caps 0 through 6, and the
-[degree-seven replay](DEGREE7.md) gives 34. Cap 8 is not settled here.
-No priority claim.
+The exact profile is:
+
+| Maximum degree at most Δ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Δ≥9 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Maximum strong-clique size | 0 | 1 | 5 | 10 | 18 | 22 | 28 | 34 | 39 | 9Δ−36 |
+
+See [caps zero through six](LOW-DEGREES.md), [cap seven](DEGREE7.md),
+and [cap eight](DEGREE8.md). The cap-eight construction and the
+general Δ≥9 construction are verified in Lean; the profile's upper
+proofs are not yet verified end to end in Lean. No priority claim.
 
 Let G be the ambient graph and H the subgraph of selected edges. Every
 pair of edges in H shares a vertex or has an ambient edge joining their
