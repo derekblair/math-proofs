@@ -1,0 +1,3 @@
+PASS 240 sparse-gram factors and rational ranks; 89 rank drops at the first prime
+PASS 52 integrated true C6 runs and both exact arithmetic paths
+PASS targeted primes 2 and 3 both erase true rank one; exact census recovers rank and factors
