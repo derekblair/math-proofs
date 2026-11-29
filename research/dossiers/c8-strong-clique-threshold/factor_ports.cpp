@@ -20,7 +20,7 @@ int main(){
   array<long,22> total{},bad{},badBoth{},maxN{},maxM{},minM{};
   minM.fill(100);
   for(unsigned F=0;F<(1u<<p);F++){
-   int t=p-bc(F);if(t<14||t>16)continue;
+   int t=p-bc(F);if(t<13||t>16)continue;
    unsigned H=(1u<<p)-1-F, end6=0,end7=0;
    array<unsigned,7> AD{};
    for(int x=0;x<n;x++)for(int y=0;y<n;y++)if(H&B[x][y])AD[x]|=1<<y;
@@ -53,7 +53,7 @@ int main(){
    }
    total[t]++;bad[t]+=good;badBoth[t]+=both;
   }
-  assert(total[14]==111030 && total[15]==53592 && total[16]==20307);
-  for(int t=14;t<=16;t++){assert(bad[t]==0);cout<<n<<' '<<t<<' '<<total[t]<<' '<<maxN[t]<<' '<<bad[t]<<' '<<badBoth[t]<<' '<<minM[t]<<' '<<maxM[t]<<'\n';}
+  assert(total[13]==178920 && total[14]==111030 && total[15]==53592 && total[16]==20307);
+  for(int t=13;t<=16;t++){assert(bad[t]==0);cout<<n<<' '<<t<<' '<<total[t]<<' '<<maxN[t]<<' '<<bad[t]<<' '<<badBoth[t]<<' '<<minM[t]<<' '<<maxM[t]<<'\n';}
  }
 }

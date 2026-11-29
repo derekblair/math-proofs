@@ -27,6 +27,7 @@ int main(int argc,char**argv){
   }
  }while(next_permutation(P.begin(),P.end()));
  vector<unsigned char> seen(1<<21,0);
+ vector<pair<unsigned,array<int,7>>> weak;
  array<long long,22> graphs{},bad{},tested{},badG{};
  for(unsigned F=1;F<(1u<<21);F++)if(!seen[F]){
   int m=bc(F);graphs[m]++;
@@ -48,6 +49,7 @@ int main(int argc,char**argv){
      if(ok)return;
     }
     if(!badG[m]||bad[m]<12){cout<<"W "<<m<<' '<<F<<' ';for(int x:e)cout<<x<<',';cout<<'\n';}
+    if(delta==10)weak.push_back({F,e});
     bad[m]++;return;
    }
    for(int i=0;i<=left;i++){e[u]=i;go(u+1,left-i);}
@@ -55,6 +57,20 @@ int main(int argc,char**argv){
   auto prev=bad[m];go(0,m-1);if(bad[m]!=prev)badG[m]++;
  }
  for(int m=1;m<=21;m++)cout<<m<<' '<<graphs[m]<<' '<<tested[m]<<' '<<badG[m]<<' '<<bad[m]<<'\n';
+ if(delta==10){
+  vector<pair<unsigned,array<int,7>>> expected{
+    {16382,{6,6,0,0,0,0,0}},
+    {32703,{0,6,6,0,0,0,1}},{32703,{0,6,6,0,0,1,0}},
+    {32703,{0,6,6,0,1,0,0}},{32703,{0,6,6,1,0,0,0}},
+    {32703,{0,6,7,0,0,0,0}},{32703,{0,7,6,0,0,0,0}},
+    {32703,{1,6,6,0,0,0,0}},
+    {32767,{0,7,7,0,0,0,0}},{32767,{7,0,7,0,0,0,0}},
+    {32767,{7,7,0,0,0,0,0}},
+    {40958,{6,6,0,0,0,0,0}},{259967,{0,0,0,0,5,5,5}}
+  };
+  sort(weak.begin(),weak.end());sort(expected.begin(),expected.end());
+  assert(weak==expected && accumulate(tested.begin(),tested.end(),0LL)==12411811);
+ }
  if(delta==11||delta==12){assert(accumulate(graphs.begin(),graphs.end(),0LL)==1043);assert(accumulate(tested.begin(),tested.end(),0LL)==12411811);assert(accumulate(bad.begin(),bad.end(),0LL)==0);}
  cout<<"totals "<<accumulate(graphs.begin(),graphs.end(),0LL)<<' '<<accumulate(tested.begin(),tested.end(),0LL)<<' '<<accumulate(badG.begin(),badG.end(),0LL)<<' '<<accumulate(bad.begin(),bad.end(),0LL)<<'\n';
 }

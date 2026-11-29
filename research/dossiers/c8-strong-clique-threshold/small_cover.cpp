@@ -84,6 +84,13 @@ long long count(int n,int Delta,int cap,int slackPlus) {
     for(int x=0;x<n;x++)if(d[x]==3 && t[x]==3)lights++;
     assert(lights>=2);
    }
+   if(Delta==10 && slackPlus==0 && n==6){
+    assert(budget==7 && bc(M)==6);
+    array<int,7> z=d,w=t;sort(z.begin(),z.begin()+n);sort(w.begin(),w.begin()+n);
+    assert((z==array<int,7>{0,0,3,3,3,3,0}));
+    assert((w==array<int,7>{0,3,3,3,3,7,0}));
+    for(int x=0;x<n;x++)if(d[x])assert(t[x]==3);
+   }
    if(bad<5 && n<6){cout<<"W "<<n<<' '<<Delta<<' '<<slackPlus<<' '<<M;for(int x=0;x<n;x++)cout<<' '<<t[x];cout<<'\n';}
    bad++;
   };
@@ -99,6 +106,8 @@ long long count(int n,int Delta,int cap,int slackPlus) {
   cout<<"D2_LOWER_EDGE_EXCEPTIONS "<<smallBad<<'\n';
  }
  if(Delta==11 && slackPlus==0 && n==6)assert(tested==10529792 && bad==0);
+
+ if(Delta==10 && slackPlus==0 && n==6)assert(tested==17912832 && bad==30);
  return bad;
 }
 int main(int argc,char**argv){
