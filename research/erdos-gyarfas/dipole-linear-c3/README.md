@@ -35,3 +35,11 @@ The replay regenerates the 61-node rational search certificate byte-for-byte, in
 ## Related work
 
 [The structured-search paper of Ducoffe–Dumitru](https://arxiv.org/abs/2609.28594) gives general lower-order exclusions. [The honeycomb-torus preprint](https://www.researchgate.net/publication/400024915_A_Mechanism_Dichotomy_for_Power-of-Two_Cycles_in_Honeycomb_Toroidal_Graphs_of_Girth_6) gives a distinct girth-six class and its bound. The present proof treats explicitly specified, potentially nonabelian semidirect voltage groups. No priority is inferred from these comparisons.
+
+## Strongest verified results in this PR
+
+- [All regular metabelian cubic dipole covers](metabelian-witness/ALL-METABELIAN.md): sharp uniform bound 32, even for nonsplit groups.
+- [Nonregular abelian-by-C₃ monodromy](NONREGULAR-COVERS.md): sharp bound 32, including nonsplit extensions.
+- [Nonregular abelian-by-C₂, C₅ and C₇ monodromy](prime-cyclic/README.md): sharp bounds 16, 16 and 32 respectively.
+
+These are scoped computer-assisted theorems, not the unrestricted Erdős–Gyárfás conjecture. [Lean checks the finite word-flow certificate](metabelian-witness/lean/Replay.md), not the full group and graph result.
