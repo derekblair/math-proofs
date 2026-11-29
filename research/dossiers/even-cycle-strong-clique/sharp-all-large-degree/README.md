@@ -81,3 +81,11 @@ edge count, degree bound, strong adjacency of all edges, and absence of
 the forbidden cycle for every k ≥ 3 and Δ ≥ 2k−2. In particular the lower
 bound needs no matching-cap premise. Replay with `bash replay-attainment.sh`
 and see [the kernel output](attainment-replay.log).
+
+The [bipartite-fan case of the matching cap](MatchingCapBipartite.lean)
+is now Lean-verified. An endpoint of one matched edge sees at least k
+other matching pairs. If both oriented sides of its fan are independent,
+the pairs admit an alternating path that closes to an actual 2k-cycle.
+Replay with `bash replay-matching-cap-bipartite.sh`. The published steps
+that enforce both independence conditions (Claims 4.4–4.6) remain to be
+formalized, so the global matching cap is still an explicit premise.
