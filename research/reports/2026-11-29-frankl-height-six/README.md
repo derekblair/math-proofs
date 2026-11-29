@@ -42,3 +42,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Two-line near-cover exclusion](frankl-height-six-two-line-close.md): at n≥64 million, no two rank-two lines with closed constituent singletons cover 86.5% of the ground set. Both common-plane and noncoplanar cases, including arbitrary exterior singleton closures, are addressed.
 
 - [Crowded rank-three plane exclusion](frankl-height-six-crowded-plane.md): in a common rank-three plane, the union of all selected rank-two lines of size at least n/48 stays below 86.5% for n≥64 million. It uses a plane marginal cap and the failure of any pair of heavy blocks to cover the exterior.
+
+- [Three-line 90% near-cover reduction](frankl-height-six-three-pair-planes.md): any such three lines with closed singleton constituents force three distinct pair planes, and those planes cannot double-cover the ground. Excludes the final exactly-two pair-plane case via a bounded-preimage intersection count.
