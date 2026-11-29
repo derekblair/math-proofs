@@ -200,3 +200,22 @@ in Lean. No new theorem is asserted for bounded Hasse treewidth
 alone. Live Google was not accessible; the primary paper and
 indexed related work were examined, so no literature priority is
 claimed.
+
+## Formalization status
+
+- `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
+  full linear extensions, the block recovery and prefix-slot reconstruction
+  identities, and the product of factorials for the independent label orders.
+- `VertexCoverMoments.lean` proves the CE and PC coefficient recurrences for
+  multivariate formal power series, including multiplicities, zero
+  initialization and negative-population conventions.
+- `LeonStarUnisolvence.lean` verifies the diagonal basis and evaluation
+  injection, invertible layer equations, and dual-surjectivity step under
+  the stated finite-dimensional geometric hypotheses.
+- `VertexCoverFPTTarget.lean` pins an explicit machine-level FPT proposition
+  for Boolean input relations and exact binary output. It **defines, but
+  does not prove**, that proposition.
+
+All audited Lean statements above passed with only the standard axioms
+`propext`, `Classical.choice`, and `Quot.sound`. The full complexity theorem,
+including the construction of an executing machine, remains unformalized.
