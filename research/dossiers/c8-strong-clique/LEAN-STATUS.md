@@ -142,3 +142,9 @@ The entire fourteen-chart ambient atlas for six disjoint H-edges is now kernel-v
 ## Generic weighted-port and candidate-interior arguments
 
 [C8GenericPorts.lean](C8GenericPorts.lean) generalizes the matching-six chart argument to arbitrary matching size k. It lifts explicit one-exterior-vertex C8 witnesses, forces every H-spoke to a permitted weighted root, and bounds the actual interior edge count by strong candidates. It does not assume anything about how the per-chart path certificate was obtained. The [composed replay](matching-support/replay-generic-ports-lean.sh) passed with the pinned toolchain; [exact digest and axiom log](C8GenericPorts-axioms.log). Separate module compilation has not been tested. Application to the matching-size-four and five atlases remains in progress.
+
+## Matching-five proof components
+
+[C8HairyFive.lean](C8HairyFive.lean) proves the full geometric bound (5Δ-9) for the exact hairy-K5 support configuration. An actual strong H-spoke at an exterior leaf forces all four other core contacts, ruling out a second such edge by explicit eight-cycles. The resulting bound suffices at Δ ≥ 6 for this chart. It does not settle other matching-five charts.
+
+[C8ShardedAtlas.lean](C8ShardedAtlas.lean) permits opaque kernel proofs of small numeric certificate pieces and composes them via graph include/skip rules. The [pilot](C8MatchingFiveAtlasPilot.lean) verifies seed 18: an actual completion of that one five-edge matching skeleton is certified against the 471-chart list. It does not verify the other eighteen seeds or establish the size-five upper bound. The [two exact stdin recipes](matching-support/replay-five-pilot-lean.sh) passed on pinned Lean; [log](C8MatchingFivePilot-axioms.log). Separate module builds were not tested.
