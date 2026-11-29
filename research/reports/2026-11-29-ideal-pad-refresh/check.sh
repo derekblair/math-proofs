@@ -9,3 +9,6 @@ repo="$(cd "$1" && pwd)"
 )
 python3 "$dir/ideal_mobile_pad_bandwidth_replay.py"
 python3 "$dir/adaptive-tier-replay.py"
+
+python3 "$dir/correlated-frontier-replay.py"
+python3 "$dir/ideal_pad_correlation_replay.py"
