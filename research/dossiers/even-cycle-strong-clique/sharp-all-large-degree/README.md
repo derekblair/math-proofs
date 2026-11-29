@@ -103,3 +103,9 @@ repair premise. The [terminal-pair invariant](MatchingPathTerminal.lean)
 and [ambient matching-to-pair-label transfer](MatchingPairRelabel.lean)
 also pass Lean. Replay with `bash replay-matching-path-complete.sh`.
 Claims 4.4–4.6 are still needed for the general matching cap.
+
+The [left-side triangle exclusion for k≥4](MatchingCapLeftLarge.lean)
+now verifies Claim 4.4 in that range, including the exact-length path
+closure and the endpoint contacts forced by symmetry. The k=3 case
+and right-side Claims 4.5–4.6 remain. Replay with
+`bash replay-matching-left-large.sh`.
