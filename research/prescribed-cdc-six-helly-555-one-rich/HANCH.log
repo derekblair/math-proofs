@@ -1,0 +1,12 @@
+initial rich anchors 955 thin side projections 14
+anchor closure 1420 joins 553800
+sat score 1 count 5 transitions 1230 rounds 2
+sat score 2 count 13 transitions 1209 rounds 2
+sat score 3 count 48 transitions 1702 rounds 2
+sat score 4 count 111 transitions 1806 rounds 2
+sat score 5 count 177 transitions 1371 rounds 2
+sat score 6 count 250 transitions 1015 rounds 2
+sat score 7 count 322 transitions 531 rounds 2
+sat score 8 count 355 transitions 189 rounds 2
+sat score 9 count 139 transitions 0 rounds 1
+DONE modes 77 checks 257907 anchor-inclusive 504 cutpossible 433 inherited 433

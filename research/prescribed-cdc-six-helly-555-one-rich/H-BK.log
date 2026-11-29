@@ -1,0 +1,43 @@
+cut-capped minimal stencils 18675
+start 1218 literal 583 canonical targets
+reverse color closure 1557 probes 11092950
+size 165 states 1 rounds 1
+size 160 states 2 rounds 1
+size 155 states 1 rounds 1
+size 150 states 15 rounds 1
+size 145 states 3 rounds 1
+size 140 states 12 rounds 1
+size 135 states 7 rounds 1
+size 130 states 67 rounds 2
+size 125 states 7 rounds 1
+size 120 states 40 rounds 1
+size 110 states 3 rounds 1
+size 105 states 3 rounds 1
+size 100 states 16 rounds 1
+size 95 states 2 rounds 1
+size 90 states 30 rounds 1
+size 85 states 10 rounds 1
+size 80 states 78 rounds 1
+size 75 states 3 rounds 1
+size 40 states 4 rounds 1
+size 35 states 1 rounds 1
+size 30 states 3 rounds 1
+size 25 states 2 rounds 1
+literal births 4973981
+terminal 0 checks 369734 color 0 cut root 0 adv 0 states 0
+terminal 100 checks 13478726 color 0 cut root 0 adv 0 states 0
+terminal 200 checks 23644068 color 0 cut root 0 adv 0 states 0
+terminal 300 checks 34182204 color 0 cut root 0 adv 0 states 0
+terminal 400 checks 43780711 color 0 cut root 0 adv 0 states 0
+terminal 500 checks 51640866 color 0 cut root 0 adv 0 states 0
+terminal 600 checks 67297874 color 0 cut root 0 adv 0 states 0
+terminal 700 checks 84373700 color 0 cut root 0 adv 0 states 0
+terminal 800 checks 109422438 color 0 cut root 0 adv 0 states 0
+terminal 900 checks 149344846 color 0 cut root 0 adv 0 states 0
+terminal 1000 checks 178737000 color 0 cut root 0 adv 0 states 0
+terminal 1100 checks 216916566 color 0 cut root 0 adv 0 states 0
+terminal 1200 checks 254299334 color 0 cut root 0 adv 0 states 0
+terminal 1300 checks 271274685 color 0 cut root 0 adv 0 states 0
+terminal 1400 checks 294919899 color 0 cut root 0 adv 0 states 0
+terminal 1500 checks 308607920 color 0 cut root 0 adv 0 states 0
+DONE states 1557 checks 325857223 color 0 cut root 0 adv 0 states 0

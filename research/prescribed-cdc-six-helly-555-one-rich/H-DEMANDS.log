@@ -1,0 +1,16 @@
+H+V signatures 66190 S3 reps 13418
+i 0 raw 1 eligible 0 test 0 missing H 0 joint masks 0
+i 1000 raw 501501 eligible 230175 test 1137188 missing H 4578 joint masks 30
+i 2000 raw 2003001 eligible 968588 test 4888128 missing H 60762 joint masks 46
+i 3000 raw 4504501 eligible 2269475 test 11150765 missing H 95322 joint masks 51
+i 4000 raw 8006001 eligible 4181132 test 20376678 missing H 108303 joint masks 62
+i 5000 raw 12507501 eligible 6686154 test 32703236 missing H 141733 joint masks 75
+i 6000 raw 18009001 eligible 9837588 test 48163730 missing H 187223 joint masks 75
+i 7000 raw 24510501 eligible 13557176 test 66624453 missing H 187401 joint masks 75
+i 8000 raw 32012001 eligible 17927045 test 88413327 missing H 220708 joint masks 77
+i 9000 raw 40513501 eligible 23197150 test 114620650 missing H 220708 joint masks 77
+i 10000 raw 50015001 eligible 28991526 test 143434563 missing H 220728 joint masks 77
+i 11000 raw 60516501 eligible 35443658 test 175514805 missing H 220728 joint masks 77
+i 12000 raw 72018001 eligible 43400866 test 215243438 missing H 220728 joint masks 77
+i 13000 raw 84519501 eligible 52336707 test 259658778 missing H 220728 joint masks 77
+DONE raw 90028071 eligible 57122319 variants 283425927 nonfull 220728 shapes 77 largest H/V 4/5
