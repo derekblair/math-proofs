@@ -14,3 +14,5 @@ The zero-anchor split follows from the [finite-order result](https://arxiv.org/a
 Use each subdirectory's check.sh to rebuild its exact census. Scripts need Python 3 and a C++20 compiler; no external dependencies or trusted binary data. The Lean 4.34.1 arithmetic modules and boundaries are described with their corresponding proofs. They do not formalize the entire statement or exact completeness of all candidate families.
 
 Current primary sources also include [Aires, Chan, Pak and Panova](https://arxiv.org/abs/2609.30888), who give a small general improvement but do not prove the unrestricted conjecture. A fresh indexed search found no identical integrity-five statement; direct Google results were not accessible. No priority is claimed.
+
+**Next layer (one branch only):** [one anchor with residual components of size five](integrity-six-one-anchor/README.md). The stronger exact prefix-length filter leaves eight terminal families, and Lean kernel-checks every one. All other new integrity-six splits remain separate work.
