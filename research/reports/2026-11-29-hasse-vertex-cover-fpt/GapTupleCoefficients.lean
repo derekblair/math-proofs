@@ -111,11 +111,11 @@ theorem tupleCount_nil (allow : K → T → Bool) (N : Pop T) :
   letI := finiteTuples allow [] N
   rw [Fintype.card_congr (nilEquiv allow N)]
   by_cases h : N = 0
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     letI : Unique {_u : Unit // N = 0} :=
       ⟨⟨⟨(), h⟩⟩, fun _ => Subtype.ext (Subsingleton.elim _ _)⟩
     exact Fintype.card_unique
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     letI : IsEmpty {_u : Unit // N = 0} := ⟨fun x => h x.property⟩
     exact Fintype.card_of_isEmpty
 

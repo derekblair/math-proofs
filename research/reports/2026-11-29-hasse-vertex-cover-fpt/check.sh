@@ -6,7 +6,7 @@ work="$(mktemp -d)"
 trap 'rm -rf -- "${work}"' EXIT
 cd -- "$lean_root"
 lean_path="$work:$(lake env printenv LEAN_PATH)"
-for f in VertexCoverGap VertexCoverFPTTarget VertexCoverMoments LeonStarUnisolvence ConcreteStarForms HasseGapReconstruction TypeWordLabeling CoMoMSupportDescent CoMoMDuality CoMoMExactLoop ExactPerturbation GeneralizedVandermonde CoMoMRestrictionPolynomial CoMoMContraction ConcreteStarDualKernel GapWords HasseSuffixCover CoMoMSectorMatrix CoMoMSectorIndices GapWordCoefficients CoMoMLocalSupport CoMoMDualMatrixKernel GapTupleCoefficients; do
+for f in VertexCoverGap VertexCoverFPTTarget VertexCoverMoments LeonStarUnisolvence ConcreteStarForms HasseGapReconstruction TypeWordLabeling CoMoMSupportDescent CoMoMDuality CoMoMExactLoop ExactPerturbation GeneralizedVandermonde CoMoMRestrictionPolynomial CoMoMContraction ConcreteStarDualKernel GapWords HasseSuffixCover CoMoMSectorMatrix CoMoMSectorIndices GapWordCoefficients CoMoMLocalSupport CoMoMDualMatrixKernel GapTupleCoefficients CoMoMGlobalKernel CoMoMIndexAdapter CoMoMGenericMinors CoMoMSquareSystem JumpMoments ExactBumpScore; do
   lake env env LEAN_PATH="$lean_path" lean --root="$report" -o "$work/$f.olean" "$report/$f.lean"
 done
 python3 "$report/le-vertex-cover-fpt.py"

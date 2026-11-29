@@ -178,8 +178,10 @@ Lexicographic ranking, unranking and exact uniform sampling can
 invoke the same counter on polynomially many suffixes obtained by
 deleting minimal labels. This suffices because such deletions do
 not create new Hasse edges among remaining vertices, so the
-restricted cover is valid. They do not imply anything about the
-jump histogram or the unrestricted worst-case exponential bound.
+restricted cover is valid. The counter alone does not imply anything about the unrestricted
+worst-case exponential bound. The separate [jump-profile reduction](JUMP-PROFILE.md)
+derives exact jump distributions and rank/sampling, signed optimal-score
+counting, and a hardness barrier for exact arbitrary binary scores.
 
 ## Verification and limits
 
@@ -236,9 +238,7 @@ The latest verification bundle checks the actual polynomial restriction
 coefficients and concrete station dual kernel, multinomial CE contraction,
 support filtering and reindexing into every valid shift-matrix row, finite
 sector dimension and index reindexing, single-gap word coefficients,
-and preservation of a cover under suffix restriction. The final
-full-index/support-to-local nonsingularity glue and the machine-level
-algorithm remain to be formalized.
+and preservation of a cover under suffix restriction. The subsequent bundle below connects the full-index and local matrices.
 
 In addition, `CoMoMLocalSupport.lean` connects each ambient shift row to
 its genuine local coordinates by extension by zero. The concrete dual
@@ -246,6 +246,17 @@ coefficient matrix is injective and the primal matrix is bijective under
 the stated nonzero-minor and positive-size hypotheses, as proved in
 `CoMoMDualMatrixKernel.lean`. `GapTupleCoefficients.lean` proves that
 the full product coefficient counts ordered tuples of allowed gap words.
-Unifying the two local matrix index conventions with the global kernel
-recurrence and proving the executing machine and its bit bound remain open
-formalization tasks. No research priority is asserted.
+The next checked chain proves the full homogeneous truncated CE/PC
+kernel is zero under the stated local minors and nonzero station
+weights (`CoMoMGlobalKernel`, `CoMoMIndexAdapter`); the actual square
+coefficient matrix is nonsingular and its rational inverse solves any
+right-hand side (`CoMoMSquareSystem`). `CoMoMGenericMinors` supplies a
+concrete integer matrix with all required minors and proves that bad
+perturbations are exactly the roots of one nonzero rational polynomial.
+The complete executing machine and its end-to-end polynomial bit bound
+remain unformalized. No research priority is asserted.
+
+Run the separate jump and exact-reward replays with
+`bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check-jump.sh`.
+The standard report check also kernel-checks the jump moment identity,
+cover-slot bound and digit arithmetic used by the hardness proof.
