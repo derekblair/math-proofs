@@ -11,3 +11,12 @@ used in DEGREE10.md. The axiom output is included.
 The graph-level sources of the component caps, the subsequent
 graph deductions and finite C++ predicates, and the full
 strong-clique theorem have not been checked in Lean.
+
+GreedyDistinctNeighbors.lean was checked on the same pinned
+Lean version via lean --stdin. It proves the generic greedy
+choice theorem used by the cyclic subdivision replays:
+given a list of duplicate-free candidate rows, with at least
+i+1 entries in zero-indexed row i, choose one from each row
+with no repeated choice. Its axiom log is included. This
+abstract theorem does not verify that a graph's candidate
+sets satisfy the tested lower bounds.

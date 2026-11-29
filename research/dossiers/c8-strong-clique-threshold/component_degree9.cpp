@@ -105,7 +105,7 @@ bool bridges(const G&A,int n){
 int main(int argc,char**argv){
  assert(argc>1);
  const int d=atoi(argv[1]), end=2*d+1;
- assert(d==5||d==6||d==7);
+ assert(4<=d && d<=7);
  auto limit=[&](int n){return d==7 && n>=13 ? 5 : (n-1)/2;};
  int hit[16]{};
  hit[end]=9*d-20;
@@ -142,6 +142,16 @@ int main(int argc,char**argv){
  cout<<7<<' '<<hit[7]<<' '<<tally7<<' '<<L7.size()<<endl;
  cout<<8<<' '<<hit[8]<<' '<<raw8<<' '<<L8.size()<<endl;
  cout<<9<<' '<<hit[9]<<' '<<raw9<<' '<<L9.size()<<endl;
+ if(d==4){
+  array<int,25> counts{};
+  for(const G&A:L9)if(fc(A,9)){
+   int c=ec(A,9);counts[c]++;
+   cout<<"FC "<<c;for(int i=0;i<9;i++)cout<<' '<<A[i];cout<<'\n';
+  }
+  assert(L9.size()==4233 && counts[16]==6 && counts[17]==2 && counts[18]==1);
+  assert(accumulate(counts.begin(),counts.end(),0)==9);
+  return 0;
+ }
  vector<G>L=L9,Q;
  for(int n=10;n<=end;n++){
   set<LL>D;int raw=0;Q.clear();
