@@ -37,8 +37,9 @@ any H petals. The earlier rooted hereditary checker is
 applicable to a connected factor-critical interior chart
 as a restriction of H, where strong adjacency survives.
 
-All 426 chart tests return zero survivors. At degree eight,
-only d=0 and d=1 with an interior triangle remain.
+All 426 chart tests return zero survivors. Before the matching reduction, at degree eight,
+only d=0 and d=1 with an interior triangle remain. The
+[matching reduction](DEGREE8-MATCHING.md) closes both.
 
 ## Replay
 
