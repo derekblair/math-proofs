@@ -12,3 +12,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Rank-three trace and overlap restrictions](frankl-height-six-rank-three-traces.md) eliminate the bounded-size missing-pair-plane subcase asymptotically when the missing-pair graph contains a triangle. The exact local trace replay is `node frankl-rank-three-trace-replay.js`.
 
 - [Projection witness screen](frankl-height-six-projection-pair-screen.md) gives an exact pair-closure test, directed support and packing deductions, and an independent small exact replay.
+
+- [A large pair closure is necessary](frankl-height-six-large-pair-closures.md) excludes bounded pair closures at large ground size with all singleton deletions, without a minimal-counterexample assumption. It proves a cube-root line or square-root plane dichotomy.
