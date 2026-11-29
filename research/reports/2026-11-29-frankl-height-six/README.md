@@ -50,3 +50,6 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Sharper one- and two-line bounds](frankl-height-six-exterior-low-plane.md): a single line leaves more than 16.7% outside, and two lines cover less than 85.8%, under the same singleton hypotheses at n≥64 million. Includes the low-trace quadratic count, Lean scalar checks, and exact replays.
 
 - [Four-line 94% near-cover exclusion](frankl-height-six-four-line-94.md): rules out four such lines covering 94% for n≥64 million. The rank-three pair graph and the exterior trace argument cover both coplanar and noncoplanar patterns. The full height-six problem remains open.
+
+- [Five-line 97% near-cover exclusion](frankl-height-six-five-line-97.md): excludes five such lines covering 97% at n≥64 million, handling every arrangement of coplanar triples.
+- [No-cutoff bound for three distinct pair planes](frankl-height-six-three-pair-distinct-no-cutoff.md): (6−η) times the three-line union size is at most 4n+η, where η is the sum of reciprocals of the private line sizes. In particular, the union is below 67% when each private size is at least 1,000.
