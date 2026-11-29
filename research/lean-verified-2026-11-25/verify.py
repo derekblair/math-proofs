@@ -64,7 +64,9 @@ def main():
     commit = subprocess.check_output(['git', '-C', math, 'rev-parse', 'HEAD'], text=True).strip()
     if commit != PIN:
         p.error(f'expected Mathlib {PIN}, got {commit}')
-    v = subprocess.check_output(['lean', '--version'], text=True)
+    env = dict(os.environ)
+    env.setdefault('ELAN_TOOLCHAIN', 'leanprover/lean4:v4.34.1')
+    v = subprocess.check_output(['lean', '--version'], env=env, text=True)
     if 'version 4.34.1,' not in v:
         p.error('Lean 4.34.1 is required')
     bundles = a.bundle or sorted(d.name for d in ROOT.iterdir() if d.is_dir())
@@ -76,9 +78,11 @@ def main():
             p.error(f'no Lean modules at {b}')
         with tempfile.TemporaryDirectory(prefix='mathproofs-') as tmp:
             d = Path(tmp)
-            env = dict(os.environ)
             deps = [math / '.lake/build/lib/lean',
                     *sorted((math / '.lake/packages').glob('*/.lake/build/lib/lean'))]
+            if math.parent.name == 'packages':
+                deps.extend(path for path in sorted(math.parent.glob('*/.lake/build/lib/lean'))
+                            if path not in deps)
             env['LEAN_PATH'] = os.pathsep.join(map(str, [d, *deps]))
             for f in fs:
                 (d / f.name).write_bytes(f.read_bytes())
