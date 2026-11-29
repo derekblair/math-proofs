@@ -5,7 +5,7 @@ This research drop contains 15 distinct conjectures or posed open questions. Eac
 | Result | Exact Lean entry point |
 | --- | --- |
 | Graffiti.pc #255, counterexample | [WowII255.refutesConjecture](graffiti-255/WowII255.lean) |
-| Graffiti.pc #256, counterexample | [WowII256.refutesConjecture](graffiti-256/WowII256.lean) |
+| Graffiti.pc #256, independent Lean formalization of the 15-vertex counterexample in Tony Newton's earlier refutation (Zenodo, 2026-11-21, [DOI 10.5281/zenodo.24427699](https://doi.org/10.5281/zenodo.24427699)) | [WowII256.refutesConjecture](graffiti-256/WowII256.lean) |
 | Graffiti.pc #268, proof | [Wow268.conjecture268](graffiti-268/Result.lean) |
 | Graffiti.pc #269, counterexample | [Refute269.not_graffiti269](graffiti-269/Answer269.lean) |
 | Graffiti.pc #271, proof | [Wow271.conjecture271](graffiti-271/Answer271.lean) |
