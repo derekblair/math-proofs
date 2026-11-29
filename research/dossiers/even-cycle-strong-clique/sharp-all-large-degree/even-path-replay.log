@@ -1,0 +1,4 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612; exit code 0.
+59780f3f2fa98230de6b4c5dc90dc55003e332d06b2335bbb117984a631d2e93  WeightedEvenPath.lean
+'StrongCliqueWeighted.exists_even_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.exists_even_path_fintype' depends on axioms: [propext, Classical.choice, Quot.sound]
