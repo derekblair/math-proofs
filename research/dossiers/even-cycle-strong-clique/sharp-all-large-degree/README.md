@@ -277,3 +277,10 @@ Their instantiation for rich light ports remains unfinished.
 that very dense missing-neighbor pools force an alternating simple
 path, giving the forced-hub cardinal cap used in the paper linear
 gain. Replay with `bash replay-forced-hubs.sh`.
+
+`RichPortBlocks.lean` checks the physical rich-port paths
+`[a, mate a, r, mate b, b]` for an arbitrary list of distinct ports. It
+allocates all endpoint pairs from their contact pools, shows that no
+vertex is reused across the paths, gives the exact flattened length, and
+keeps the paths disjoint from a specified reserve. This is the rich-port
+part of the cover branch, not the full improved cutoff.
