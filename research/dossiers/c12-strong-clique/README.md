@@ -1,4 +1,4 @@
-# C12-free strong cliques: exact caps 0–5 and 31 onward
+# C12-free strong cliques: exact caps 0–5 and 28 onward
 
 | Maximum degree cap | 0 | 1 | 2 | 3 | 4 | 5 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -91,8 +91,8 @@ most two. The published unrestricted bound already suffices.
 
 ## Large-degree continuation
 
-The [sharp large-degree theorem](LARGE-DEGREE.md) proves the maximum
-is 11Δ−55 for every Δ≥31, attained by K11 with private leaves.
+The [sharp large-degree theorem](DEGREE28.md) proves the maximum
+is 11Δ−55 for every Δ≥28, attained by K11 with private leaves.
 [Lean checks that construction](C12HairyElevenWitness.lean) on actual graphs. The
 weighted catalogue isolates high-exterior roots of a maximum
 matching, rather than enumerating all 22 matched endpoints. Paper
@@ -102,4 +102,4 @@ The original boundary at cap ten in
 [Cames van Batenburg–Kang–Pirot Conjecture 7](https://arxiv.org/html/1903.06087#S1)
 is covered by the separate
 [Lean counterexample family](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean#L370).
-Caps 6–30 are not settled by these results.
+Caps 6–27 are not settled by these results.
