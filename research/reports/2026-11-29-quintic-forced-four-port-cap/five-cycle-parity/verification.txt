@@ -1,0 +1,9 @@
+{
+  graphs: 35332,
+  testerOrders: 423984,
+  parityIdentities: 2119920,
+  positive: 1024712,
+  literal: 540,
+  pure: 133,
+  oddPure: 41
+}
