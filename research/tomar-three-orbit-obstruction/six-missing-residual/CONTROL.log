@@ -1,0 +1,25 @@
+independent extremal matching fixtures: degree2=16 degree3=216
+orbit (0, 1, 2, 3, 4, 5) size 468 degrees [] budget 4096
+abstract witness built in 85 nodes
+exact abstract positive (0, 1, 2, 3, 4, 5) matching {'line': 4, 'anchors': 4, 'degrees': [], 'target_cap': 16, 'tail_cap': 256, 'product_cap': 4096, 'matching_branches': [], 'prefix_states': 1, 'covers': 1, 'answers': 1, 'last_rows': 9} independent nodes 55
+exact abstract positive (0, 1, 2, 3, 4, 5) direct {'line': 4, 'anchors': 4, 'degrees': [], 'target_cap': 16, 'tail_cap': 256, 'product_cap': 4096, 'matching_branches': [], 'prefix_states': 0, 'covers': 1, 'answers': 1, 'last_rows': 9} independent nodes 55
+exact KTS negative (0, 1, 2, 3, 4, 5) matching {'line': 4, 'anchors': 4, 'degrees': [], 'target_cap': 16, 'tail_cap': 256, 'product_cap': 4096, 'matching_branches': [], 'prefix_states': 0, 'covers': 0, 'answers': 0, 'last_rows': 0} independent nodes 2
+exact KTS negative (0, 1, 2, 3, 4, 5) direct {'line': 4, 'anchors': 4, 'degrees': [], 'target_cap': 16, 'tail_cap': 256, 'product_cap': 4096, 'matching_branches': [], 'prefix_states': 0, 'covers': 0, 'answers': 0, 'last_rows': 0} independent nodes 2
+orbit (0, 1, 2, 4, 5, 7) size 936 degrees [2, 2, 2, 2] budget 1048576
+abstract witness built in 132 nodes
+exact abstract positive (0, 1, 2, 4, 5, 7) matching {'line': 0, 'anchors': 2, 'degrees': [2, 2, 2, 2], 'target_cap': 65536, 'tail_cap': 16, 'product_cap': 1048576, 'matching_branches': [8, 1, 1, 1], 'prefix_states': 1, 'covers': 1, 'answers': 1, 'last_rows': 9} independent nodes 55
+exact abstract positive (0, 1, 2, 4, 5, 7) direct {'line': 0, 'anchors': 2, 'degrees': [2, 2, 2, 2], 'target_cap': 65536, 'tail_cap': 16, 'product_cap': 1048576, 'matching_branches': [0, 0, 0, 0], 'prefix_states': 0, 'covers': 1, 'answers': 1, 'last_rows': 9} independent nodes 55
+exact KTS negative (0, 1, 2, 4, 5, 7) matching {'line': 0, 'anchors': 2, 'degrees': [2, 2, 2, 2], 'target_cap': 65536, 'tail_cap': 16, 'product_cap': 1048576, 'matching_branches': [1, 1, 1, 1], 'prefix_states': 1, 'covers': 1, 'answers': 0, 'last_rows': 9} independent nodes 2
+exact KTS negative (0, 1, 2, 4, 5, 7) direct {'line': 0, 'anchors': 2, 'degrees': [2, 2, 2, 2], 'target_cap': 65536, 'tail_cap': 16, 'product_cap': 1048576, 'matching_branches': [0, 0, 0, 0], 'prefix_states': 0, 'covers': 1, 'answers': 0, 'last_rows': 9} independent nodes 2
+orbit (0, 1, 2, 4, 5, 8) size 234 degrees [3] budget 55296
+abstract witness built in 57 nodes
+exact abstract positive (0, 1, 2, 4, 5, 8) matching {'line': 0, 'anchors': 2, 'degrees': [3], 'target_cap': 3456, 'tail_cap': 16, 'product_cap': 55296, 'matching_branches': [1], 'prefix_states': 1, 'covers': 1, 'answers': 1, 'last_rows': 9} independent nodes 55
+exact abstract positive (0, 1, 2, 4, 5, 8) direct {'line': 0, 'anchors': 2, 'degrees': [3], 'target_cap': 3456, 'tail_cap': 16, 'product_cap': 55296, 'matching_branches': [0], 'prefix_states': 0, 'covers': 1, 'answers': 1, 'last_rows': 9} independent nodes 55
+exact KTS negative (0, 1, 2, 4, 5, 8) matching {'line': 0, 'anchors': 2, 'degrees': [3], 'target_cap': 3456, 'tail_cap': 16, 'product_cap': 55296, 'matching_branches': [1], 'prefix_states': 1, 'covers': 1, 'answers': 0, 'last_rows': 9} independent nodes 2
+exact KTS negative (0, 1, 2, 4, 5, 8) direct {'line': 0, 'anchors': 2, 'degrees': [3], 'target_cap': 3456, 'tail_cap': 16, 'product_cap': 55296, 'matching_branches': [0], 'prefix_states': 0, 'covers': 1, 'answers': 0, 'last_rows': 9} independent nodes 2
+orbit (0, 1, 2, 4, 9, 11) size 78 degrees [3, 3] budget 11943936
+abstract witness built in 102 nodes
+exact abstract positive (0, 1, 2, 4, 9, 11) matching {'line': 0, 'anchors': 1, 'degrees': [3, 3], 'target_cap': 746496, 'tail_cap': 16, 'product_cap': 11943936, 'matching_branches': [216, 336], 'prefix_states': 336, 'covers': 1, 'answers': 1, 'last_rows': 9} independent nodes 55
+exact abstract positive (0, 1, 2, 4, 9, 11) direct {'line': 0, 'anchors': 1, 'degrees': [3, 3], 'target_cap': 746496, 'tail_cap': 16, 'product_cap': 11943936, 'matching_branches': [0, 0], 'prefix_states': 0, 'covers': 1, 'answers': 1, 'last_rows': 9} independent nodes 55
+exact KTS negative (0, 1, 2, 4, 9, 11) matching {'line': 0, 'anchors': 1, 'degrees': [3, 3], 'target_cap': 746496, 'tail_cap': 16, 'product_cap': 11943936, 'matching_branches': [45, 95], 'prefix_states': 95, 'covers': 1, 'answers': 0, 'last_rows': 9} independent nodes 2
+exact KTS negative (0, 1, 2, 4, 9, 11) direct {'line': 0, 'anchors': 1, 'degrees': [3, 3], 'target_cap': 746496, 'tail_cap': 16, 'product_cap': 11943936, 'matching_branches': [0, 0], 'prefix_states': 0, 'covers': 1, 'answers': 0, 'last_rows': 9} independent nodes 2
