@@ -3,7 +3,7 @@ set -euo pipefail
 src="$(cd "$(dirname "$0")/.." && pwd)"
 emit() {
   case "$1" in
-    pointwise|two-outside|point-*)
+    pointwise|two-outside|fixed-contact|point-*)
       cat "$src/C8MatchingBound.lean"
       printf '\n'
       tail -n +2 "$src/C8ActualWeightedIncidence.lean"
@@ -14,6 +14,19 @@ emit() {
         two-outside)
           tail -n +2 "$src/C8ActualContactMask.lean"
           tail -n +2 "$src/C8TwoOutsideCycle.lean" ;;
+        fixed-contact)
+          tail -n +2 "$src/C8ActualContactMask.lean"
+          tail -n +3 "$src/C8CapContactTypes.lean"
+          tail -n +2 "$src/C8SingletonCharge.lean"
+          tail -n +3 "$src/C8FixedContactDual.lean"
+          tail -n +2 "$src/C8MatchingFiveContactDualPilot.lean" ;;
+        point-all)
+          tail -n +2 "$src/C8ShardedAtlas.lean"
+          tail -n +2 "$src/C8MatchingFiveAtlasPilot.lean"
+          for range in 2To31 31To101 101To193 193To285 285To377 377To471; do
+            tail -n +3 "$src/C8MatchingFivePointwise$range.lean"
+          done
+          tail -n +7 "$src/C8MatchingFivePointwise.lean" ;;
         point-*)
           case "$1" in
             point-2-31|point-31-101|point-101-193|point-193-285|point-285-377|point-377-471) ;;
