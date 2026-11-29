@@ -1,0 +1,5 @@
+'Pencil.intersect_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pencil.too_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pencil.no_three_completions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pencil.pencil_candidate_bound' does not depend on any axioms
+'Pencil.pencil_prefix_bound' does not depend on any axioms
