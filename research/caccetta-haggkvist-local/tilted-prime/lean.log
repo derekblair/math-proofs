@@ -1,0 +1,4 @@
+'CHTilted.contractRow' depends on axioms: [propext, Quot.sound]
+'CHTilted.deleteRow' depends on axioms: [propext, Quot.sound]
+'CHTilted.blowupRow' depends on axioms: [propext, Quot.sound]
+'CHTilted.fourCycleThrough' does not depend on any axioms
