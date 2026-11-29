@@ -1,0 +1,17 @@
+# Exact pure C5 zero-line reduction, not an exclusion
+
+The five selected planes are labeled by 0 through 4. The pure C5 profile has five zero-depth points, three singleton points for each plane label, one depth-two point for each pair of plane labels, and one depth-three point for each triple. Here a line not contained in a selected plane meets that plane once. An ambient completion with these labels is still open.
+
+Each line through two zeros contains a depth-two point and the complementary depth-three point. This assigns the ten plane-label pairs bijectively to the ten zero-point pairs: repeating an assignment would repeat a join of its two nonzero points. Independently permute the five plane labels and five zeros. The lexicographic orbit enumeration in c5-zero-orbits.cpp checks all 10! assignments; there are 283 orbits. For one zero z, the six plane-label pairs not already on its zero-pair lines must pair into three disjoint-label pairs, filling the unique missing label with a singleton. Also every plane label occurs among the four already used pairs: otherwise the six remaining depth-three points would require four distinct singleton points of that label on their 0113 lines through z. There are only three such singleton points. These necessary conditions leave 44 assignment orbits.
+
+The three disjoint-label pairs at each zero must be distinct across all zeros since a pair of ambient points has just one join. These 15 pairs are exactly the edges of the Petersen graph: its vertices are the ten plane-label pairs and adjacency means disjointness. For each of the 44 representatives, c5-petersen.py enumerates the five induced perfect matchings jointly. Of these representatives, 28 have no choice, 15 have one, and one has two choices which its stabilizer exchanges. There are therefore 16 symmetry classes of the combined zero assignment and five matched-edge sets. The printed chart for each class lists the ten zero-pair assignments followed by the zero color of each of the 15 disjoint plane-pair pairs in lexicographic pair order. This prescribes 10 full lines and 15 three-point partial lines, not the singleton identities of the latter.
+
+Each selected C5 plane also has three singleton points, and each join of two of them is its (1,1,3,3) line. Their two remaining points are uniquely of complementary memberships off that plane; the three joins use all three complementary pairs of triples. We may normalize by permuting the three singleton points independently in each plane (this does not touch any zero-pair assignment). Thus another 15 full lines can be preplaced. Each singleton must appear in exactly one (0,1,2,2) line: it has four internal lines, five external joins through one zero each, and four external lines with no zero. A zero-free external line has form (1,1,1,2), so those four lines use eight of the singleton's twelve other-label singleton partners. The other four such partners occur on four (0,1,1,3) zero lines; the fifth zero line is (0,1,2,2). Thus the selection of singleton identities on the 15 partial lines must use each singleton exactly once.
+
+Replay with GNU C++20 and Python 3.10+:
+
+    g++ -std=c++20 -O3 c5-zero-orbits.cpp -o c5-zero-orbits
+    ./c5-zero-orbits >c5-zerocharts.txt
+    python3 c5-petersen.py c5-zerocharts.txt c5-charts
+
+The exact orbit reduction is independently cross-checked; no ambient-cover exclusion, order-12 plane result, or fully formal Lean proof is claimed here. The mixed chart proof and replay are in README.md.
