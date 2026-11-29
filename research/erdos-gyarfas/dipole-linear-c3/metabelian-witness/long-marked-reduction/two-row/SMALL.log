@@ -1,8 +1,0 @@
-atlas 2148 3 {'C16': 1848, 'C32': 300, 'mix0': 636, 'mix1': 1250, 'mix2': 134, 'mix3': 64, 'mix8': 64}
-3 eligible 128
-3 unit 3648
-5 eligible 64
-5 unit 3584
-7 eligible 64
-7 unit 512
-residual nodes {3: [], 5: [], 7: []}

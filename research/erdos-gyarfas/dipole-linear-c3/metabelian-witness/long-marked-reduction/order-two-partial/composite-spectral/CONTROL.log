@@ -1,6 +1,0 @@
-PASS: exact anti/plus C16 profiles, generic C32 profiles, and all affine augmentation cases.
-PASS: p-primary profiles, all normalized critical mod-five roots, and five exact residual C8s.
-PASS exceptional gap-two group removal: canonical profile bounds [(0, 0, 4), (1, 1, 2), (5, 0, 1)]
-PASS 15 [((1, 15), 'T^2=I'), ((3, 5), 'exceptional gap-two quotient J2'), ((5, 15), 'exceptional gap-two quotient J2'), ((15, 5), 'generic')]
-PASS 21 [((1, 21), 'T^2=I'), ((3, 7), 'exceptional gap-two quotient J2'), ((7, 3), 'order3 gap-three removal then quotient J2'), ((7, 21), 'generic'), ((21, 1), 'T^3=I'), ((21, 7), 'generic')]
-PASS C25 and F5² spectral image ranks: [(1, 25), (5, 25), (25, 1), (25, 25)]

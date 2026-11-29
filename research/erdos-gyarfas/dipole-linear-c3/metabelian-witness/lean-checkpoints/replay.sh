@@ -15,6 +15,6 @@ export LEAN_PATH="$build${LEAN_PATH:+:$LEAN_PATH}"
 for f in AffineInit ReachableSquare ThetaSubstitution PointwiseAffine SlitGeometry FullSlits MarkedDyadicLaps DyadicPeriods; do
   "$lean" -j1 -o "$f".olean "$f".lean
 done
-for f in RowDerivation TapeDemo ImageNineChart AffineNineDemo ReachableSquareTerm ThetaLift FiniteShoreDescent DisplacementHulls TranslationClosure AffineAveraging; do
+for f in RowDerivation TapeDemo ImageNineChart AffineNineDemo ReachableSquareTerm ThetaLift FiniteShoreDescent DisplacementHulls TranslationClosure AffineAveraging BaseOneDerivedAction; do
   "$lean" -j1 "$f.lean"
 done

@@ -19,7 +19,7 @@ These Lean 4.27.0 files use narrow Init imports and no external packages. Run `s
 | FiniteShoreDescent.lean | Arithmetic strict decrease of contracted shore size, finite chain bound, and well-founded lifting through a local transfer; no axioms. |
 | DisplacementHulls.lean | For every add/neg-closed subset, containing the displacement image of T is equivalent to containing both displacement images of T² and T³. No axioms. |
 
-The row-derivation kernel is not yet wired to HNF/atlas data; the symbolic landmark is one profile, not the whole atlas. The group-to-fiber coordinate reduction, the other marked quotient proofs, construction of the Schreier arm charts, normal 2-subgroup extension and final theorem are not proved in Lean by these files. Graph results here use only Lean's printed standard axioms when listed.
+The generic graph/certificate soundness theorem and the finite atlas still need to be assembled; the earlier symbolic landmark is only one fully interpreted profile. The group-to-fiber coordinate reduction, the other marked quotient proofs, construction of the Schreier arm charts, normal 2-subgroup extension and final theorem are not proved in Lean by these files. Graph results here use only Lean's printed standard axioms when listed.
 
 [Written theorem and proof map](../THEOREM-METABELIAN-SCHREIER.md).
 
@@ -42,3 +42,8 @@ The exact optional replay is `sh replay-mathlib.sh /path/to/mathlib4`, with Lean
 - `AbelianTransitiveAction.lean` derives those affine coordinates from a faithful transitive finite abelian 2-group action and a permutation normalizing it through a given automorphism, then transports the dyadic period back to the actual permutation.
 
 The Mathlib replay kernel-checked all three, with only the printed standard axioms. Nonabelian central-orbit induction, formal assembly of the full marked quotient atlas, and the final theorem are not covered here.
+
+## Base one and the nine-image arithmetic layer
+
+- `BaseOneDerivedAction.lean` kernel-checks the exact derived subgroup of a pair of affine permutations with commuting linear parts: it consists precisely of translations by the additive span of the mixed orbit of the primitive commutator displacement. It checks the coefficient-ring evaluation, unit relation, and three nonunit differences under the explicit faithful commutative coefficient-ring interface. The actual coefficient-ring construction, maximal ideals and joint CRT surjectivity are not claimed by this module.
+- The [nine-image kernel arithmetic](image-nine-kernel/README.md) independently derives exact multiplication-by-power-of-two witnesses and checks all 48,956 integer identities plus 10,097 direct nonzero image assertions in Lean. It includes a concrete odd-fiber semantic soundness lemma. It is not an end-to-end checker for the symbolic graph trace, chart normalization, or the atlas DAG.
