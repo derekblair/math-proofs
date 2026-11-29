@@ -1,0 +1,17 @@
+verified prefix 10000000 exact 355958 misses 0 probes 355983 cross 0
+verified prefix 20000000 exact 626062 misses 0 probes 626134 cross 21
+verified prefix 30000000 exact 939972 misses 0 probes 940200 cross 72
+verified prefix 40000000 exact 1531912 misses 0 probes 1532639 cross 183
+verified prefix 50000000 exact 1987197 misses 0 probes 1988058 cross 197
+verified prefix 60000000 exact 2678057 misses 0 probes 2679321 cross 374
+verified prefix 70000000 exact 2913686 misses 0 probes 2914990 cross 385
+verified prefix 80000000 exact 3207144 misses 0 probes 3208521 cross 395
+verified prefix 90000000 exact 3713343 misses 0 probes 3714872 cross 428
+verified prefix 100000000 exact 4386854 misses 0 probes 4388853 cross 527
+verified prefix 110000000 exact 4982925 misses 0 probes 4985317 cross 595
+verified prefix 120000000 exact 5688754 misses 0 probes 5691552 cross 646
+verified prefix 130000000 exact 6411734 misses 0 probes 6414939 cross 831
+verified prefix 140000000 exact 7273997 misses 0 probes 7278222 cross 919
+verified prefix 150000000 exact 8052536 misses 0 probes 8057178 cross 992
+verified prefix 160000000 exact 8690088 misses 0 probes 8694757 cross 994
+verified prefix 170000000 exact 9568558 misses 0 probes 9573842 cross 1181
