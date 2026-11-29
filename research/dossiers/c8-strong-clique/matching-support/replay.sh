@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+src="$(cd "$(dirname "$0")" && pwd)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+# Dump the rows from the existing minimal-skeleton generator.
+python3 - "$src/../seven_matching_skeleton_degree7.cpp" <<'PY'
+import sys
+from pathlib import Path
+s = Path(sys.argv[1]).read_text()
+old = '  L.swap(D);'
+assert s.count(old) == 1
+add = """
+  for (auto const& a : L) {
+    std::cerr << m;
+    for (int i=0;i<2*m;++i) std::cerr << ' ' << a[i];
+    std::cerr << '\\n';
+  }
+"""
+Path('skeleton.cpp').write_text(s.replace(old, old+add))
+PY
+cxx="${CXX:-c++}"
+"$cxx" -std=c++17 -O3 skeleton.cpp -o skeleton
+"$cxx" -std=c++17 -O3 "$src/completions.cpp" -o completions
+"$cxx" -std=c++17 -O3 "$src/dual.cpp" -o dual
+./skeleton > skeleton.log 2> banks.txt
+python3 - <<'PY'
+from collections import Counter
+from pathlib import Path
+rows = [list(map(int, x.split())) for x in Path('banks.txt').read_text().splitlines()]
+assert Counter(x[0] for x in rows) == {2:1,3:4,4:15,5:19,6:3,7:1}
+assert all(len(x) == 2*x[0]+1 for x in rows)
+PY
+for k in 4 5 6; do
+  ./completions "$k" < banks.txt > "c8supportUnique$k.data" 2> "unique$k.log"
+done
+python3 "$src/inside.py" 4 5 6
+for k in 4 5 6; do
+  ./dual "$k" < "c8supportInside$k.data" > "c8supportInside$k.idu" 2> "dual$k.log"
+done
+grep -Fx 'total 103098 unique 2637' unique4.log
+grep -Fx 'total 15590 unique 471' unique5.log
+grep -Fx 'total 268 unique 14' unique6.log
+grep -Fx 'matched 4 charts 2637 binary 2425 one double 44 uncovered 168' dual4.log
+grep -Fx 'matched 5 charts 471 binary 457 one double 9 uncovered 5' dual5.log
+grep -Fx 'matched 6 charts 14 binary 14 one double 0 uncovered 0' dual6.log
+python3 "$src/compatibility.py" 4 5
+python3 - <<'PY'
+from pathlib import Path
+import json
+for k, expected_pass, expected_rest in [(4,4274,141),(5,241,3)]:
+    certs = json.loads(Path(f'c8supportTypes{k}.cert').read_text())
+    rest = json.loads(Path(f'c8supportTypes{k}.rem').read_text())
+    passed = {tuple(c[:2]) for c in certs}
+    failed = {tuple(x[:2]) for x in rest}
+    assert len(certs) == len(passed) == expected_pass
+    assert len(rest) == len(failed) == expected_rest and passed.isdisjoint(failed)
+PY
+python3 "$src/exact_forced.py" 4 5 | tee exact.log
+grep -Fx "4 DONE {'tests': 564, 'calls': 5736} bad 0" exact.log
+grep -Fx "5 DONE {'tests': 33, 'calls': 1618} bad 0" exact.log
+echo 'Matching-support replay passed.'
