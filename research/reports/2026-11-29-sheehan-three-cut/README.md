@@ -8,4 +8,6 @@ This draft concerns marked Hamilton-cycle switches in explicitly Hamilton-decomp
 
 - [Sharp linear fixed-path exchange barrier](sheehan-both-long-linear-exchange.md): in a both-long family, the nearest different marked path with the same fixed endpoints needs `(k+3)/4` new edges. This does not obstruct switching endpoints. The companion replays cover exact attaining constructions and a local parity counterexample.
 
-- [A three-mark theorem across a four-edge cut](sheehan-four-cut-triple-transition.md) proves an exact replacement for one mark inside each arm plus one marked cut edge. The distinct-port two-plus-one internal case is verified only for arms of order at most ten, and the general problem remains open.
+- [A three-mark theorem across a four-edge cut](sheehan-four-cut-triple-transition.md) proves an exact replacement for one mark inside each arm plus one marked cut edge. A separate [aligned-parity theorem](sheehan-four-cut-aligned.md) handles an unbounded two-plus-one subclass, and a finite exact census handles all arms through order ten. The general case remains open.
+
+- [Eight-port completion parity barrier](sheehan-eight-port-parity-barrier.md): gives a finite certificate that even all 1,260 pair-parity constraints on the enlarged port boundary do not by themselves force the missing splice. This is a limitation of the relaxation, not a graph counterexample.
