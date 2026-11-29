@@ -1,0 +1,8 @@
+Cold replay of independently re-read persisted source notes. Shell used set -e -o pipefail, Python -B from stdin and pinned Lean --stdin, exit 0.
+exhaustive reset schedules under arbitrary overlapping interval caps: 11264
+independent closed rolling-window rank controls: 432
+PASS interval optimum, rolling rate and noninterval negative control
+Lean (version 4.27.0, x86_64-unknown-linux-gnu, commit db93fe1608548721853390a10cd40580fe7d22ae, Release)
+'max_difference_closed' depends on axioms: [propext, Quot.sound]
+'stationary_example' does not depend on any axioms
+Matching, shortest paths and exact reset optimum are written only. No sorryAx and no native decision dependency.

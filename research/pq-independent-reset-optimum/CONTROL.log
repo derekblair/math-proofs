@@ -1,0 +1,11 @@
+Cold replay of independently re-read persisted source notes. Shell used set -e -o pipefail, Python -B from stdin and pinned Lean --stdin, exit 0.
+exact reachable-set/suffix fixtures: 36864
+finite-horizon optimality against independent state search: 6187
+phased cyclic schedule fixtures: 2600
+PASS fixed- and variable-budget ideal scheduling checks
+Lean (version 4.27.0, x86_64-unknown-linux-gnu, commit db93fe1608548721853390a10cd40580fe7d22ae, Release)
+'tile_length_bound' depends on axioms: [propext, Quot.sound]
+'tile_number_ceiling' depends on axioms: [propext, Quot.sound]
+'finite_cost_from_tiles' depends on axioms: [propext, Quot.sound]
+'fixture_arithmetic' does not depend on any axioms
+Geometry, privacy and simulator are written only. No sorryAx and no native decision dependency.
