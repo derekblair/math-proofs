@@ -1,0 +1,7 @@
+exact small profiles/cuts 3
+fixed perms 6
+large shapes 2665
+index 0 pairs 1 permitted sizes 1 variants 3 fails 0 full c checks 0 cutpossible 0
+index 1000 pairs 501501 permitted sizes 447843 variants 2423998 fails 0 full c checks 0 cutpossible 0
+index 2000 pairs 2003001 permitted sizes 1605631 variants 8531937 fails 0 full c checks 0 cutpossible 0
+DONE pairs 3552445 sizes 2686945 variants 14247205 fails 0 exact cut 0 possible 0
