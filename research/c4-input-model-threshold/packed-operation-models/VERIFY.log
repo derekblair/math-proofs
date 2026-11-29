@@ -1,0 +1,1 @@
+PASS {'exact duplicate-transcript comparisons': 598, 'raw one-step two-word states': 29543, 'raw rank assignments': 82104, 'unordered sorted placements': 2706}
