@@ -1,6 +1,9 @@
 # Q9 with exactly a prescribed eight-leaf star of even face parities
 
-In this model, an edge has sign + or −. Every square on two leaf directions has an odd number of positive edges; every square on the center direction and a leaf direction has an even number; no square is all positive. The largest possible positive edge count is between **1369 and 1371**, inclusive. This is only one prescribed face-parity model, not a bound on the unrestricted C4-free Q9 problem or a resolution of Erdős #86. The one-edge improvement of the upper bound is an exact computer-assisted proof; the underlying graph upper bound 1372, the 1369 witness, the arithmetic reduction, and the two critical binary syndrome certificates are kernel-checked in Lean. The combinatorial completeness arguments and catalogue searches are not entirely formalized in Lean.
+In this model, an edge has sign + or −. Every square on two leaf directions has an odd number of positive edges; every square on the center direction and a leaf direction has an even number; no square is all positive. The largest possible positive edge count is between **1370 and 1371**, inclusive. This is only one prescribed face-parity model, not a bound on the unrestricted C4-free Q9 problem or a resolution of Erdős #86. The one-edge improvement of the upper bound is an exact computer-assisted proof; the underlying graph upper bound 1372, the earlier 1369 witness, the arithmetic reduction, and the two critical binary syndrome certificates are kernel-checked in Lean. The combinatorial completeness arguments and catalogue searches are not entirely formalized in Lean.
+
+
+The [1370-edge witness](witness-1370/README.md) is independently replayable in Python and kernel-checked in Lean. Its exact leaf translation group is `{0,15}`. The [periodic upper argument](periodic/README.md) rules out 1371 for **every** nontrivial leaf translation group, so **1370 is exact with a nonzero leaf period**. Any remaining 1371 candidate must have no nontrivial leaf period.
 
 ## Upper-bound reduction
 
@@ -47,4 +50,4 @@ For the unrestricted open problem see https://www.erdosproblems.com/86. For the 
 
 Source-only repository replay: the two fixed-k=20 CNFs and LRAT outputs under k20k22/ are regenerated from checked-in sources. A CaDiCaL build supporting --lrat is required; set CADICAL_BIN if needed. The proof checker is independent of that solver. This dossier is standalone and does not import into the repository's primary Lean build.
 
-The optional periodic/ calculation gives exact optimum 1368 when an extra subgroup of at least four leaf translations is prescribed, with two explicit checked witnesses. This does not narrow the unrestricted 1369–1371 interval. It also records finite necessary field profiles, not new exclusions in the unrestricted case.
+The optional periodic/ calculation gives exact optimum 1368 when an extra subgroup of at least four leaf translations is prescribed, with two explicit checked witnesses. This rank-at-least-two result is separate from the current 1370–1371 interval without a period requirement. It also records finite necessary field profiles, not new exclusions in the unrestricted case.
