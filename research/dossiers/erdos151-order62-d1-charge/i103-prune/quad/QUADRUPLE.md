@@ -82,17 +82,20 @@ The verified banks in this packet cover the following scoped charts:
 
 | Chart | Exact contradictory residual rows |
 |---|---:|
+| 7 | 6,864 |
 | 11 | 936 |
 | 13 | 5,568 |
 | 15 | 2,976 |
 | 16 | 0 (projector empty) |
 | 18 | 2,112 |
 | 19 | 2,304 |
+| 20 | 3,792 |
+| 35 | 2,544 |
 | 38 | 2,688 |
-| **Total** | **16,584** |
+| **Total** | **29,784** |
 
-These charts, and only these charts here, therefore force a BASE
-receiver in the stated I104 frame. The same [shared BASE payment
+These ten charts force a BASE receiver in the stated I104 frame.
+Charts 1 and 26 remain outside this verified packet. The same [shared BASE payment
 argument](../fixed/FIXED-TRIPLES.md#one-shared-budget-including-these-base-payments)
 applies: it relies on the actual receiver type and the prior optional
 neighbors' competitor gates, not on I103 versus I104 stock. This is a
