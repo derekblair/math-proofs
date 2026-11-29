@@ -1,0 +1,15 @@
+# Simpler size-five upper check: no exact packing fallback
+
+This alternative to the [matching-support proof](DEGREE7-MATCHING-SUPPORT.md) handles all strong cliques of maximum matching size five at degree six or above. It proves the existing upper estimates, not a stronger claim about the exact size-five extremizers. The small geometric reductions below are combined with an independently audited integer check. Only the hairy-K5 branch is currently verified in Lean.
+
+For Δ at least 18 use (5Delta+inom52+5=5Delta+15le7Delta-21). For caps 6 through 17 reconstruct the 471 ambient support charts from the 19 exhaustive size-five skeletons. For every chart use the simple candidate interior count Z, without needing an interior clique search. For an exterior vertex take its whole ambient contact mask A and all potential true roots P(A). Discard A if its own degree or a support row cap is exceeded. As before discard A if two of its members have a six-edge support path. The resulting endpoint budgets are exactly the feasible masks used below.
+
+The first weight set is simply the union of all P(A). Counting every such row at full capacity covers 5,438 of 5,498 feasible chart/cap pairs. A cap-specific binary or one-doubled integer dual covers 23 more. The hairy K5 row accounts for 12 remaining pairs: [Hairy5Rigid.edge_count](C8HairyFive.lean) gives (5Delta-9). For the final 25 chart/cap pairs, take the maximal cliques of the contact-mask compatibility graph. Permit a one-time deficit for each type whose two copies create an eight-cycle. This gives 74 domains; the same integer dual covers 50.
+
+The other 24 domains need no packing search:
+
+* **Row 31:** Its potential true contacts lie at roots 0, 2, 3, 4, 5, 6, 8. If roots 3 and 5 both have a true exterior spoke, the two exterior vertices have those distinct singleton contact masks. The roots are nonadjacent, so the exterior vertices must be joined. The support path 3,0,2,4,6,5 then gives an eight-cycle. At least one full stock of (Delta-5) is unused; subtract it from (7Delta-20).
+* **Row 54:** The same argument applies to the disjoint pairs (2,5) and (3,4). Use support paths 2,0,3,6,4,5 and 3,0,2,6,5,4. Subtract (2(Delta-5)) from (7Delta-19).
+* **Row 467 at caps six and seven:** Every exterior H-spoke at root 2 has ambient contact set {2,9}; every one at root 8 has set {3,8}. The roots are nonadjacent and neither outside vertex can supply a crossed support contact. Every edge between the two classes of exterior vertices is therefore forced. If both root stocks are filled, each class has at least two vertices. Then (x_1,2,x_2,y_1,8,9,3,y_2,x_1) is an eight-cycle. Thus the raw count (5Delta-6) loses at least one.
+
+In the first two cases the potentially saturated rows of each pair have support degree five and are disjoint. In the last case both have degree four. The replay checks every cited contact mask, path, arithmetic bound, and partition. Run `bash matching-support/replay.sh --matching-five-simplified`. It rebuilds the complete chart bank and uses no solver.

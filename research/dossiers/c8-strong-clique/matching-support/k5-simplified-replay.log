@@ -1,0 +1,11 @@
+total 15590 unique 471
+feasible: 5498
+pointwise residual: 60
+hairy geometry: 12
+fixed dual: 23
+pointwise: 5438
+compatibility cap scopes: 25
+compatible type cliques: 74
+other geometry: 24
+compatibility dual: 50
+Matching-five simplified census and geometry passed.

@@ -11,9 +11,10 @@ def bits(x):
 
 def dedup(xs):return list(dict.fromkeys(xs))
 
-def solve_case(g,lam,delta,ones):
+def solve_case(g,lam,delta,ones,target=None):
  n=len(g);cap=tuple(delta-x.bit_count() for x in g)
- target=7*delta-20
+ if target is None:
+  target=7*delta-20
  old=[(i,j) for i,j in combinations(range(n),2) if (g[i]>>j)&1 and
       all(((g[i]|g[j]|(1<<i)|(1<<j))&(3<<q)) for q in range(0,n,2))]
  Z=len(old);conf=[0]*Z
@@ -98,17 +99,19 @@ def solve_case(g,lam,delta,ones):
  found=search((1<<U)-1,cap,(1<<Z)-1,target,())
  return found,calls,U
 
-for k in map(int,sys.argv[1:]):
- rows=Path(f'c8supportInside{k}.data').read_text().splitlines()
- inp=json.loads(Path(f'c8supportTypes{k}.rem').read_text());bad=[];count=Counter()
- maxD=10 if k==4 else 17
- for jj,(i,S,one,_,z,lo) in enumerate(inp):
-  t,r=rows[i].split(';');_,_,*g=t.split();g=list(map(int,g));T=[tuple(map(int,u.split(':'))) for u in r.split()]
-  indices=list(bits(S));active=[T[a] for a in indices];ones=sum(1<<a for a,b in enumerate(indices) if one>>b&1)
-  for delta in range(lo,maxD+1):
-   res,calls,U=solve_case(g,active,delta,ones)
-   count['tests']+=1;count['calls']+=calls
-   if res is not None:bad.append((i,S,delta,res));print('SURV',k,bad[-1],flush=True)
-  if jj and jj%20==0:print(k,'progress',jj,len(inp),len(bad),flush=True)
- print(k,'DONE',dict(count),'bad',len(bad),flush=True)
- Path(f'c8supportExact{k}.rem').write_text(json.dumps(bad)+'\n')
+if __name__ == '__main__':
+ for k in map(int,sys.argv[1:]):
+  rows=Path(f'c8supportInside{k}.data').read_text().splitlines()
+  inp=json.loads(Path(f'c8supportTypes{k}.rem').read_text());bad=[];count=Counter()
+  maxD=10 if k==4 else 17
+  for jj,(i,S,one,_,z,lo) in enumerate(inp):
+   t,r=rows[i].split(';');_,_,*g=t.split();g=list(map(int,g));T=[tuple(map(int,u.split(':'))) for u in r.split()]
+   indices=list(bits(S));active=[T[a] for a in indices];ones=sum(1<<a for a,b in enumerate(indices) if one>>b&1)
+   for delta in range(lo,maxD+1):
+    res,calls,U=solve_case(g,active,delta,ones)
+    count['tests']+=1;count['calls']+=calls
+    if res is not None:bad.append((i,S,delta,res));print('SURV',k,bad[-1],flush=True)
+   if jj and jj%20==0:print(k,'progress',jj,len(inp),len(bad),flush=True)
+  print(k,'DONE',dict(count),'bad',len(bad),flush=True)
+  Path(f'c8supportExact{k}.rem').write_text(json.dumps(bad)+'\n')
+ 

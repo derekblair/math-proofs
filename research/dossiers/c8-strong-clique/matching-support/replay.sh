@@ -5,7 +5,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 mode="${1:-}"
-if [[ "$mode" != "" && "$mode" != "--degree-six" ]]; then exit 2; fi
+if [[ "$mode" != "" && "$mode" != "--degree-six" && "$mode" != "--degree-five" && "$mode" != "--degree-three-four" && "$mode" != "--matching-five-simplified" ]]; then exit 2; fi
 # Dump the rows from the existing minimal-skeleton generator.
 python3 - "$src/../seven_matching_skeleton_degree7.cpp" <<'PY'
 import sys
@@ -34,6 +34,25 @@ rows = [list(map(int, x.split())) for x in Path('banks.txt').read_text().splitli
 assert Counter(x[0] for x in rows) == {2:1,3:4,4:15,5:19,6:3,7:1}
 assert all(len(x) == 2*x[0]+1 for x in rows)
 PY
+if [[ "$mode" == "--degree-five" || "$mode" == "--degree-three-four" ]]; then
+  for k in 3 4 5; do
+    ./completions "$k" < banks.txt > "c8supportUnique$k.data" 2> "unique$k.log"
+  done
+  if [[ "$mode" == "--degree-five" ]]; then
+    python3 -B "$src/small_degree.py" banks.txt 5
+  else
+    for cap in 3 4; do
+      python3 -B "$src/small_degree.py" banks.txt "$cap"
+    done
+  fi
+  exit 0
+fi
+if [[ "$mode" == "--matching-five-simplified" ]]; then
+  ./completions 5 < banks.txt > c8supportUnique5.data 2> unique5.log
+  grep -Fx 'total 15590 unique 471' unique5.log
+  python3 -B "$src/k5_simplified.py" c8supportUnique5.data
+  exit 0
+fi
 for k in 4 5 6; do
   ./completions "$k" < banks.txt > "c8supportUnique$k.data" 2> "unique$k.log"
 done

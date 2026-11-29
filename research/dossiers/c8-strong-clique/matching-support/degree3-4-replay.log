@@ -1,0 +1,8 @@
+3 {'charts': 20, 'relax_target': 4, 'relax_target_plus_one': 2, 'exact_target': 0, 'calls': 173} []
+4 {'charts': 2, 'relax_target': 0, 'relax_target_plus_one': 0, 'exact_target': 0, 'calls': 0} []
+5 {'charts': 0, 'relax_target': 0, 'relax_target_plus_one': 0, 'exact_target': 0, 'calls': 0} []
+Degree-3 exact upper replay passed.
+3 {'charts': 72, 'relax_target': 37, 'relax_target_plus_one': 15, 'exact_target': 0, 'calls': 20239} []
+4 {'charts': 237, 'relax_target': 4, 'relax_target_plus_one': 2, 'exact_target': 0, 'calls': 370} []
+5 {'charts': 1, 'relax_target': 0, 'relax_target_plus_one': 0, 'exact_target': 0, 'calls': 0} []
+Degree-4 exact upper replay passed.
