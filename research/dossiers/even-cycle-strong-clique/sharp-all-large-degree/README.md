@@ -290,3 +290,8 @@ refines the sufficient gain to `max(1, floor((k-1)/100))` via exact
 large-deficit packing and tighter small-cover constants. It includes
 an independent integer control. The stronger cutoff itself is not
 yet proved end to end in Lean.
+
+`RichPortFootprint.lean` verifies that the rich-port paths occupy exactly
+two clique vertices per selected port, with every remaining vertex in the
+mate or port class. This permits the rich endpoints to be allocated before
+the hubs at the denominator-100 paper threshold.
