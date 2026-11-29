@@ -65,3 +65,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [40n bound for minimum height-six counterexamples](frankl-height-six-linear-20.md): improves the earlier 78n to 40n using retained-plane simultaneous recovery. Includes exact Lean recovery, conditional full propagation, and independent replay. The full height-six conjecture remains open.
 
 - [Explicit finite reduction at height six](frankl-height-six-finite-reduction.md): a smallest counterexample must have fewer than 10^24 ground points. The range below is not enumerated. Includes exact Lean witness-transfer and arithmetic proofs, with full argument in the report.
+
+- [Sharper explicit finite cutoff](frankl-height-six-finite-tighter.md): a minimum height-six counterexample must have fewer than 3×10^15 ground points. Improves the line size constant to 6,000√n and uses the stronger of two plane-size sums. The remaining range is not enumerated.
