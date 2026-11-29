@@ -1,0 +1,4 @@
+{ matchingSize: 4, supports: 12120, visited: 2323, expanded: 15563 }
+{ matchingSize: 5, supports: 66828, visited: 60051, expanded: 202 }
+{ matchingSize: 6, supports: 11, visited: 11, expanded: 0 }
+positive control: recovered 22 selected edges
