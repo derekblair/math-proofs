@@ -26,3 +26,5 @@ For arbitrary arms X,Y of orders at most ten, the 2+1 case cannot be a counterex
 ## Checks
 
 The exact literal three-mark replay exercises different cover types, a switched endpoint pair, and the type-I splice. The positional census covers both arms through order ten; it only uses disjoint two-mark subsets on the double-marked arm. The abstract parity fixture checks every same/different-cycle pair constraint but is not a graph counterexample. Lean 4.34.1 verifies the finite parity forcing over `ZMod 2` with kernel computation and no `sorryAx`; the use of Thomason's theorem and the graph splice are paper arguments.
+
+For a distinct unbounded 2+1 case, see [aligned closure parity](sheehan-four-cut-aligned.md). It covers the shared even cross matching hypothesis without an arm-order bound.
