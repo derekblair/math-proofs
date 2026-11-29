@@ -1,0 +1,11 @@
+basecases full support 51268 small thin 20 V-only small anchors 6823
+extra H-only joins 4298490 kept 6 raw 6 canonical 4
+seen 500 basefail 0 P full solved 176 V full solved 162
+seen 600 basefail 0 P full solved 224 V full solved 194
+seen 700 basefail 0 P full solved 256 V full solved 233
+seen 1000 basefail 0 P full solved 427 V full solved 281
+seen 1100 basefail 0 P full solved 461 V full solved 303
+seen 1400 basefail 0 P full solved 591 V full solved 381
+seen 1500 basefail 0 P full solved 632 V full solved 400
+seen 1600 basefail 0 P full solved 672 V full solved 418
+FINISHED tested 2716 basefail 0 P full solved 1162 V full solved 664 residual 890

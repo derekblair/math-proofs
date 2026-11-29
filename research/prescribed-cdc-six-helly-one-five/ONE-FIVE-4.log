@@ -1,0 +1,61 @@
+full-support suitable ordinary 12445 all labeled ordinary thin 344285
+raw arm profiles 9011 9011 case 4
+left 0 raw 1 hidden-cutpossible 1 atoms 0
+left 1000 raw 501501 hidden-cutpossible 436638 atoms 876
+left 2000 raw 2003001 hidden-cutpossible 1598393 atoms 4150
+left 3000 raw 4504501 hidden-cutpossible 3398687 atoms 20756
+left 4000 raw 8006001 hidden-cutpossible 5794045 atoms 53830
+left 5000 raw 12507501 hidden-cutpossible 8681480 atoms 95044
+left 6000 raw 18009001 hidden-cutpossible 12299624 atoms 145142
+left 7000 raw 24510501 hidden-cutpossible 16766577 atoms 186928
+left 8000 raw 32012001 hidden-cutpossible 21579831 atoms 239359
+left 9000 raw 40513501 hidden-cutpossible 27363295 atoms 268388
+composition completed 40603566 hidden-cutpossible 27416683 empty 0 full 8249647 pure 15366331 atoms 268447
+canonical atoms 48975
+rich terminal processed 0 disjoint 0 cutpossible 0
+rich terminal processed 1000 disjoint 62 cutpossible 0
+rich terminal processed 2000 disjoint 127 cutpossible 0
+rich terminal processed 3000 disjoint 140 cutpossible 0
+rich terminal processed 4000 disjoint 140 cutpossible 0
+rich terminal processed 5000 disjoint 178 cutpossible 0
+rich terminal processed 6000 disjoint 183 cutpossible 0
+rich terminal processed 7000 disjoint 212 cutpossible 0
+rich terminal processed 8000 disjoint 252 cutpossible 0
+rich terminal processed 9000 disjoint 261 cutpossible 0
+rich terminal processed 10000 disjoint 263 cutpossible 0
+rich terminal processed 11000 disjoint 269 cutpossible 0
+rich terminal processed 12000 disjoint 270 cutpossible 0
+rich terminal processed 13000 disjoint 279 cutpossible 0
+rich terminal processed 14000 disjoint 303 cutpossible 0
+rich terminal processed 15000 disjoint 310 cutpossible 0
+rich terminal processed 16000 disjoint 315 cutpossible 0
+rich terminal processed 17000 disjoint 317 cutpossible 0
+rich terminal processed 18000 disjoint 317 cutpossible 0
+rich terminal processed 19000 disjoint 318 cutpossible 0
+rich terminal processed 20000 disjoint 318 cutpossible 0
+rich terminal processed 21000 disjoint 351 cutpossible 0
+rich terminal processed 22000 disjoint 376 cutpossible 0
+rich terminal processed 23000 disjoint 383 cutpossible 0
+rich terminal processed 24000 disjoint 413 cutpossible 0
+rich terminal processed 25000 disjoint 461 cutpossible 0
+rich terminal processed 26000 disjoint 483 cutpossible 0
+rich terminal processed 27000 disjoint 517 cutpossible 0
+rich terminal processed 28000 disjoint 537 cutpossible 0
+rich terminal processed 29000 disjoint 539 cutpossible 0
+rich terminal processed 30000 disjoint 554 cutpossible 0
+rich terminal processed 31000 disjoint 559 cutpossible 0
+rich terminal processed 32000 disjoint 585 cutpossible 0
+rich terminal processed 33000 disjoint 619 cutpossible 0
+rich terminal processed 34000 disjoint 663 cutpossible 0
+rich terminal processed 35000 disjoint 705 cutpossible 0
+rich terminal processed 36000 disjoint 735 cutpossible 0
+rich terminal processed 37000 disjoint 763 cutpossible 0
+rich terminal processed 38000 disjoint 809 cutpossible 0
+rich terminal processed 39000 disjoint 932 cutpossible 0
+rich terminal processed 40000 disjoint 1014 cutpossible 0
+rich terminal processed 41000 disjoint 1142 cutpossible 0
+rich terminal processed 42000 disjoint 1169 cutpossible 0
+rich terminal processed 43000 disjoint 1180 cutpossible 0
+rich terminal processed 44000 disjoint 1221 cutpossible 0
+rich terminal processed 45000 disjoint 1295 cutpossible 0
+FINISHED Helly 4+4+5 thin 3088 ordinary-covered 372 thin seeds 2716 rich 45887 disjoint rich-pairs 1376 cutpossible rich 0
