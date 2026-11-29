@@ -126,3 +126,10 @@ without any matching parameter or external graph-theoretic premise.
 The separate end-to-end C₆ proof is in draft PR #177; the k=3 matching
 cap itself is not yet in this bundle. Replay with
 `bash replay-sharp-extremal-large.sh`.
+
+The [Erdős–Gallai path bound in induced-edge form](PathDensityTheorem.lean)
+now passes Lean. In the high-minimum-degree branch, overlapping
+endpoint contacts give a cyclic order on a longest path. Rotating it
+shows its vertices have no exit, which allows deleting the whole set.
+Replay with `bash replay-erdos-gallai-path.sh`. The stronger
+7(k−1) extremal assembly itself remains pending.
