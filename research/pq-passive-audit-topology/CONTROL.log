@@ -1,0 +1,11 @@
+Python exact controls: 1,920 normalized Harary gap placements, 63 destination checks.
+Harary: 160 links, 2,179 per-dealer hops, max path 16, 348,640 private payload bytes.
+Specified Harary route/dealer plan: peak edge load 161, phased bound 502.
+Virtual-channel projections: 15. Joint F5 capture checks: 62,500 raw executions.
+29 feasible normalized circulants; b=31 has independent explicit cut of size 4.
+Best exact same-class b=7 and b=9, isomorphic; 1,281 hops, max path 7,
+204,960 private bytes. Specified b=9 plan peak 80, phased bound 165.
+
+Lean 4.27.0:
+'PassiveAuditTopology.opposite_crosses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PassiveAuditTopology.harary_fixture' does not depend on any axioms
