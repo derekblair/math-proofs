@@ -242,3 +242,9 @@ lowers the sufficient cutoff to
 This is a paper theorem, not a new Lean verification. Its proof
 joins large-deficit packing, low-degree block contraction, and
 a small-cover dichotomy built from doubled triples.
+
+[UniformSquareRootArithmetic.lean](UniformSquareRootArithmetic.lean)
+verifies the quantitative savings, small-deficit geometry, and
+low-eligibility density inequalities for the square-root argument.
+The graph-theoretic reduction and end-to-end theorem remain paper.
+Replay with `bash replay-uniform-sqrt-arithmetic.sh`.
