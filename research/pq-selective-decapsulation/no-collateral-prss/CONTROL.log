@@ -1,0 +1,10 @@
+four-exposure hidden-seed histogram: [(28, 430080), (84, 197120), (196, 8160), (420, 16)]
+exact masks SHA256: 6d32bce3207bf37cbdce9783b036ef268361c0d895f4702be0efff02f7ec3d16
+960 root-set certificates, 24 top-key plus 27-row independent rank tests
+guess compensation exact on unequal hidden-set sizes
+6013 B online, 1084416 B enrollment; strict crossover 16 grouped / 9 independent / 1349 finite bank
+Lean (version 4.27.0, x86_64-unknown-linux-gnu, commit db93fe1608548721853390a10cd40580fe7d22ae, Release)
+'ProvisionedThreshold.transcript_rectangular' does not depend on any axioms
+'ProvisionedThreshold.reduced_orthogonality_grid' does not depend on any axioms
+'ProvisionedThreshold.fixture' does not depend on any axioms
+'ProvisionedThreshold.setup_crossovers' depends on axioms: [propext, Classical.choice, Quot.sound]
