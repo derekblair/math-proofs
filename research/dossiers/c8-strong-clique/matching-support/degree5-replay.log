@@ -1,4 +1,5 @@
 3 {'charts': 111, 'relax_target': 91, 'relax_target_plus_one': 72, 'exact_target': 0, 'calls': 260042} []
 4 {'charts': 1424, 'relax_target': 8, 'relax_target_plus_one': 7, 'exact_target': 0, 'calls': 498176} []
+Degree-five rigidity: one induced host/edge-set pair up to isomorphism.
 5 {'charts': 73, 'relax_target': 1, 'relax_target_plus_one': 0, 'exact_target': 1, 'calls': 3} [(467, 19, 17, [342, 161, 169, 516, 161, 342, 161, 342, 673, 264])]
 Degree-5 exact upper replay passed.

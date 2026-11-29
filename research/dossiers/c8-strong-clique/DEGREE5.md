@@ -27,3 +27,9 @@ For any chart whose relaxed score reaches 19, replay the exact residual code. It
 | 5 | 73 | 1 | 0 | 1 |
 
 Run `bash matching-support/replay.sh --degree-five` in this dossier with C++17 and Python 3.10+. No third-party optimizer is used. The generator reconstructs the exhaustive banks and the driver checks these totals.
+
+## Equality
+
+If H has 19 edges, the pair consisting of H and the graph induced by G on the endpoints of H is unique up to isomorphism. It is the 12-vertex pair in the construction above. This does not rule out other vertices of G outside those endpoints.
+
+The exact census leaves one size-five support chart. Its 17 eligible interior edges are all needed. Enumerating the full ambient contact sets leaves just two masks whose exterior vertex can carry an H-edge: {3,8}, with true root 8, and {2,9}, with true root 2, in the replay's canonical labeling. Each root has degree four already in the support, so each of the two types can occur at most once. Both occur at equality. The true roots are nonadjacent and there is no crossed support contact, so their two exterior vertices must be adjacent. This fixes all ambient edges on the 12 endpoints, as well as all 19 H-edges. The exact replay checks the masks, eligible edges, and an explicit isomorphism carrying both edge sets to the displayed construction. This equality argument has not been checked in Lean.

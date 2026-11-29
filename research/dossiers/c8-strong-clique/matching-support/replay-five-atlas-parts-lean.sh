@@ -3,7 +3,7 @@ set -euo pipefail
 src="$(cd "$(dirname "$0")/.." && pwd)"
 emit() {
   case "$1" in
-    pointwise|two-outside|point-2-31|point-31-101)
+    pointwise|two-outside|point-*)
       cat "$src/C8MatchingBound.lean"
       printf '\n'
       tail -n +2 "$src/C8ActualWeightedIncidence.lean"
@@ -14,14 +14,15 @@ emit() {
         two-outside)
           tail -n +2 "$src/C8ActualContactMask.lean"
           tail -n +2 "$src/C8TwoOutsideCycle.lean" ;;
-        point-2-31|point-31-101)
+        point-*)
+          case "$1" in
+            point-2-31|point-31-101|point-101-193|point-193-285|point-285-377|point-377-471) ;;
+            *) return 2 ;;
+          esac
           tail -n +2 "$src/C8ShardedAtlas.lean"
           tail -n +2 "$src/C8MatchingFiveAtlasPilot.lean"
-          if [[ "$1" == point-2-31 ]]; then
-            tail -n +3 "$src/C8MatchingFivePointwise2To31.lean"
-          else
-            tail -n +3 "$src/C8MatchingFivePointwise31To101.lean"
-          fi ;;
+          local range="${1#point-}"
+          tail -n +3 "$src/C8MatchingFivePointwise${range%-*}To${range#*-}.lean" ;;
       esac
       ;;
     charges)

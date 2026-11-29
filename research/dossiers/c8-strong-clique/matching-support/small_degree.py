@@ -33,6 +33,46 @@ def bound(g, ty):
         return best
     return search(room)
 
+def cap_five_rigidity(g):
+    """The sole support row reaching 19 forces the entire extremal pair."""
+    assert len(g)==10
+    def cycle_with(spokes):
+        def visit(v, seen, more):
+            if more==1:
+                return bool(spokes[v] >> 10 & 1)
+            return any(visit(w,seen | 1<<w,more-1) for w in bits(spokes[v] & ~seen))
+        return visit(10,1<<10,8)
+    options=[]
+    for a in range(1,1<<10):
+        if a.bit_count()>5 or any(g[x].bit_count()>=5 for x in bits(a)):
+            continue
+        spokes=[r | ((a>>i&1)<<10) for i,r in enumerate(g)]+[a]
+        if cycle_with(spokes):
+            continue
+        roots=[u for u in bits(a) if all((a | g[u] | 1<<u) & (3<<i) for i in range(0,10,2))]
+        if roots:
+            options.append((a,roots))
+    assert options==[(264,[8]),(516,[2])]
+    assert g[2].bit_count()==g[8].bit_count()==4
+    assert not (g[2]>>8&1 or 264>>2&1 or 516>>8&1)
+    E=lambda a: {(i,j) for i,j in combinations(range(len(a)),2) if a[i]>>j&1}
+    inside={(u,v) for u,v in E(g) if all((g[u]|g[v]|1<<u|1<<v)&(3<<i) for i in range(0,10,2))}
+    assert len(inside)==17
+    # Equality uses both exterior types and every inside edge. A missing
+    # cross-contact in both directions and distinct nonadjacent roots force 10–11.
+    host=[r|((264>>i&1)<<10)|((516>>i&1)<<11) for i,r in enumerate(g)]+[264|1<<11,516|1<<10]
+    true=inside|{(8,10),(2,11)}
+    witness=[2054,1697,1033,2724,672,346,672,346,672,346,2054,1033]
+    original=E(witness)-{(0,2),(0,11),(2,10),(10,11)}
+    perm=[5,4,1,0,6,7,8,9,3,2,11,10]
+    assert sorted(perm)==list(range(12))
+    def via(edges):
+        return {tuple(sorted((perm[i],perm[j]))) for i,j in edges}
+    assert via(E(host))==E(witness) and via(true)==original
+    assert len(E(host))==23 and len(true)==19
+    print('Degree-five rigidity: one induced host/edge-set pair up to isomorphism.',flush=True)
+
+
 banks = [list(map(int,s.split())) for s in Path(sys.argv[1]).read_text().splitlines()]
 six = [r[1:] for r in banks if r[0] == 6]
 assert len(six) == 3 and all(len(r) == 12 and max(map(int.bit_count,r)) == 6 for r in six)
@@ -65,6 +105,7 @@ for k, expected in EXPECTED.items():
     assert tuple(stages[key] for key in keys) == expected, (k,stages)
     if CAP == 5 and k == 5:
         assert len(kept) == 1 and kept[0][1] == 19
+        cap_five_rigidity(kept[0][3])
     else:
         assert not kept
     print(k,{key:stages[key] for key in keys},kept,flush=True)
