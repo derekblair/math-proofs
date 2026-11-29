@@ -1,0 +1,12 @@
+finite moved 4 32
+finite moved 8 4074
+finite moved 16 4326
+finite preserved 4 1870
+finite preserved 8 446
+finite preserved 16 960
+infinite moved 8 142
+infinite moved 16 34
+infinite preserved 4 20
+infinite preserved 8 124
+infinite preserved 16 116
+PASS 12144 literal two-bridge instances
