@@ -1,0 +1,4 @@
+'ThreeLine.split_triple_control' depends on axioms: [propext, Quot.sound]
+'ThreeLine.concurrent_lines' depends on axioms: [propext]
+'ThreeLine.orthogonal' depends on axioms: [propext]
+'ThreeLine.compatible' depends on axioms: [propext]
