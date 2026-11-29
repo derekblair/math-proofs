@@ -218,3 +218,9 @@ edge graph is the same hairy clique. On its support, unselected
 ambient edges are allowed only within individual private-leaf
 groups, which must contain no path on 2k−1 vertices. The
 classification itself is not yet in Lean.
+
+[Prescribed heavy-root endpoints](MARKED-CORE-PATHS.md) give a
+structural paper improvement when the deficit is even and the
+heavy-core complement has a small vertex cover. The result
+bypasses the parity obstruction to a weighted Hamilton cycle.
+It is not a replacement for the unconditional Lean cutoff.
