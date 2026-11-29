@@ -39,6 +39,7 @@ The replay regenerates the 61-node rational search certificate byte-for-byte, in
 ## Strongest verified results in this PR
 
 - [All regular metabelian cubic dipole covers](metabelian-witness/ALL-METABELIAN.md): sharp uniform bound 32, even for nonsplit groups.
+- [Nonregular metabelian covers with no short marked quotient relations](metabelian-witness/LOCALLY-UNWRAPPED-SCHREIER.md): sharp bound 32, including arbitrary stabilizers under the stated quotient condition.
 - [Nonregular abelian-by-C₃ monodromy](NONREGULAR-COVERS.md): sharp bound 32, including nonsplit extensions.
 - [Nonregular abelian-by-C₂, C₅ and C₇ monodromy](prime-cyclic/README.md): sharp bounds 16, 16 and 32 respectively.
 
