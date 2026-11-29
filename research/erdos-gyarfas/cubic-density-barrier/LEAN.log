@@ -1,0 +1,4 @@
+'CubicDensityBarrier.refined_count' depends on axioms: [propext, Quot.sound]
+'CubicDensityBarrier.triangle_free_fraction' depends on axioms: [propext, Quot.sound]
+'CubicDensityBarrier.cover_ratio_gap' depends on axioms: [propext, Quot.sound]
+'CubicDensityBarrier.choose_window_length' depends on axioms: [propext, Quot.sound]
