@@ -1,0 +1,43 @@
+Lean 4.34.1 (arm64-apple-darwin24.6.0), commit 5045d0056413266e57c625dcd7c365b10e377c52
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+2026-11-29 UTC; matching-support/replay-five-atlas-parts-lean.sh MODE.
+
+dual-b: exit 0, exact composed stdin SHA-256 8f70c7ab30c7e26d7b12ba749ca059a894cbef65717549f603113a4d233b44c8
+'C8Skeleton.ContactMask.bound_from_contact_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.actual_mask_in_cap_bank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.cap_table_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_464_17_sound' depends on axioms: [propext, Quot.sound]
+'C8Skeleton.ContactMask.types_464_17_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_464_17_table_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_464_17_table_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_466_17_sound' depends on axioms: [propext, Quot.sound]
+'C8Skeleton.ContactMask.types_466_17_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_466_17_table_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_466_17_table_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_467_17_sound' depends on axioms: [propext, Quot.sound]
+'C8Skeleton.ContactMask.types_467_17_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_467_17_table_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_467_17_table_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_468_17_sound' depends on axioms: [propext, Quot.sound]
+'C8Skeleton.ContactMask.types_468_17_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_468_17_table_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_468_17_table_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_469_17_sound' depends on axioms: [propext, Quot.sound]
+'C8Skeleton.ContactMask.types_469_17_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_469_17_table_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_469_17_table_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+geometry-31-54: exit 0, exact composed stdin SHA-256 791819618d90488b0b1820ee8a2c39e532f05922df816a9fc43948e923e4d2f6
+'C8Skeleton.ContactMask.bound_from_contact_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.pair_contact_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.spokeCount_le_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.spokeCount_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.bound_from_stocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.bound_from_allowed_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.singleton_contact_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_31_17_sound' depends on axioms: [propext, Quot.sound]
+'C8Skeleton.ContactMask.types_31_17_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.row31_ge7_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_54_17_sound' depends on axioms: [propext, Quot.sound]
+'C8Skeleton.ContactMask.types_54_17_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.row54_ge7_upper' depends on axioms: [propext, Classical.choice, Quot.sound]

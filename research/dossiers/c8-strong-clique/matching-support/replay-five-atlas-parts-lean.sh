@@ -3,7 +3,7 @@ set -euo pipefail
 src="$(cd "$(dirname "$0")/.." && pwd)"
 emit() {
   case "$1" in
-    pointwise|two-outside|fixed-contact|dual-a|point-*)
+    pointwise|two-outside|fixed-contact|dual-a|dual-b|geometry-31-54|point-*)
       cat "$src/C8MatchingBound.lean"
       printf '\n'
       tail -n +2 "$src/C8ActualWeightedIncidence.lean"
@@ -20,14 +20,24 @@ emit() {
           tail -n +2 "$src/C8SingletonCharge.lean"
           tail -n +3 "$src/C8FixedContactDual.lean"
           tail -n +2 "$src/C8MatchingFiveContactDualPilot.lean" ;;
-        dual-a)
+        dual-a|dual-b|geometry-31-54)
           tail -n +2 "$src/C8ActualContactMask.lean"
           tail -n +3 "$src/C8CapContactTypes.lean"
           tail -n +2 "$src/C8SingletonCharge.lean"
           tail -n +3 "$src/C8FixedContactDual.lean"
-          tail -n +2 "$src/C8LargeContactBank.lean"
-          tail -n +3 "$src/C8ContactDualTable.lean"
-          tail -n +2 "$src/C8MatchingFiveDualA.lean" ;;
+          if [[ "$1" != geometry-31-54 ]]; then
+            tail -n +2 "$src/C8LargeContactBank.lean"
+            tail -n +3 "$src/C8ContactDualTable.lean"
+          fi
+          case "$1" in
+            dual-a) tail -n +2 "$src/C8MatchingFiveDualA.lean" ;;
+            dual-b) tail -n +2 "$src/C8MatchingFiveDualB.lean" ;;
+            geometry-31-54)
+              tail -n +2 "$src/C8TwoOutsideCycle.lean"
+              tail -n +2 "$src/C8PairContactCut.lean"
+              tail -n +3 "$src/C8ExteriorRowStock.lean"
+              tail -n +2 "$src/C8MatchingFiveRows31And54.lean" ;;
+          esac ;;
         point-all)
           tail -n +2 "$src/C8ShardedAtlas.lean"
           tail -n +2 "$src/C8MatchingFiveAtlasPilot.lean"
