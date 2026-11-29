@@ -1,8 +1,8 @@
-# Exact triple projection and shared BASE discharge for eight I103 charts
+# Exact triple projection and shared BASE discharge for all twelve I103 charts
 
 Continue the [blocker-capacity sieve](../I103-BLOCKERS.md) for the three
 one-unmarked ghost patterns 41, 47, 52 with P22, I103, no Cp, and no
-ghost–ghost D edge. On **charts 11, 15, 16, 18, 19, 20, 35 and 38**, an actual host in this branch
+ghost–ghost D edge. On **all twelve admitted source charts**, an actual host in this branch
 must have a pre-existing BASE type at a saturated old. The capacity
 argument below lets these sources pay one unit into the existing
 shared budget. This is not order-62 closure or a strict surplus bound.
@@ -64,15 +64,19 @@ The exact contradiction counts, across all three support IDs, are:
 
 | Chart | Contradictions |
 |---|---:|
+| 1 | 44,928 |
+| 7 | 22,848 |
 | 11 | 2,424 |
+| 13 | 24,288 |
 | 15 | 12,600 |
 | 16 | 864 |
 | 18 | 8,064 |
 | 19 | 9,640 |
 | 20 | 13,248 |
+| 26 | 23,136 |
 | 35 | 9,840 |
 | 38 | 6,144 |
-| **Total** | **62,824** |
+| **Total** | **178,024** |
 
 Pass chart no-BASE rows from the projector
 in a sorted order. The packed bank fixes the SHA-256 of this exact
@@ -89,9 +93,8 @@ and a C++17 compiler. The original archive hash, atlas tables and
 prior census are reused. The new XZ banks store positive integer
 multipliers obtained by clearing denominators and dividing common
 factors. The old gzip JSON format remains supported. The graph-level
-proof and certificate replay are not end-to-end Lean. Charts 1, 7,
-13 and 26, I104 placements, and other order-62 branches are not
-claimed by this packet.
+proof and certificate replay are not end-to-end Lean. I104 placements
+and other order-62 branches are not claimed by this packet.
 
 ## One shared budget, including these BASE payments
 
