@@ -1,0 +1,7 @@
+C5 5 1 40 140
+C7 7 1 56 252
+C8 8 1 64 320
+cube 8 6 576 3456
+split figure-eight 8 0 256 1040
+PASS 17 independent simple-cycle totals, 8 positive; 3798 illegal adjacent and 15844 illegal opposite pair checks
+Signed contraction controls: 120 exact comparisons, {'light': 505, 'all-heavy': 27}
