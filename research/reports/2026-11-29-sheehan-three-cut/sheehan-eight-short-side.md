@@ -1,6 +1,6 @@
-# Eight crossing edges and a complementary cycle of length at most nine
+# Eight crossing edges and a complementary cycle of length at most ten
 
-**Theorem.** Let a finite simple 4-regular graph have a specified Hamilton cycle R. Suppose its complementary 2-factor consists of two cycles, and exactly eight edges join their vertex sets. If one of the two complementary cycles has at most nine vertices, there is a second Hamilton cycle using two, four, or eight crossing edges. The other cycle can have arbitrary length. Cut labels may be colocated. No support-density or matching-number hypothesis is needed.
+**Theorem.** Let a finite simple 4-regular graph have a specified Hamilton cycle R. Suppose its complementary 2-factor consists of two cycles, and exactly eight edges join their vertex sets. If one of the two complementary cycles has at most ten vertices, there is a second Hamilton cycle using two, four, or eight crossing edges. The other cycle can have arbitrary length. Cut labels may be colocated. No support-density or matching-number hypothesis is needed.
 
 This removes the separate support condition of the [eight-cut support theorem](sheehan-eight-support.md) for all these short-side cases. It does not settle the unrestricted eight-cut case or the general conjecture.
 
@@ -29,7 +29,7 @@ Enumerate the 16 choices of singleton parity bits and set A=1. If none obeys the
 
 Let H be the 105×105 symmetric binary connectivity matrix of perfect matchings on eight labels: H[M,N]=1 iff their alternating union is a cycle. Let x_Y[N] count modulo two the literal Y partitions into an internal spanning Hamilton and a four-path cover of matching N. Then A=H x_Y. Because Y is itself a blue Hamilton cycle, the red reference Y cover gives one such partition; its complement is forced. By uniqueness of the all-eight reference with X's fixed red cover, A(P)=1.
 
-For **every** tested X, the row H[P] is an exact GF(2) sum of rows H[M] with M forbidden. This gives A(P)=0, contradiction. The proof needs no enumeration of Y, no assumptions on its support graph, and no six-crossing splice. An input with another all-eight cycle already satisfies the conclusion.
+For **every** tested X through length nine, the row H[P] is an exact GF(2) sum of rows H[M] with M forbidden. This gives A(P)=0, contradiction. For length ten the second computational form of the same test is used: restrict all rows to the forbidden coordinates, and form the span of rows indexed by nonneighbors of P. For any reference matching Q adjacent to P, the condition of only one all-eight Hamilton means x_Y[Q]=1 and other P-neighbor coordinates of x_Y vanish. So if A vanished on the forbidden positions, the restricted row H[Q] would belong to that span. The C++ replay checks that it does not, for each of the 48 possible Q. Neither form of the proof needs any enumeration of Y, any assumptions on its support graph, or a six-crossing splice. An input with another all-eight cycle already satisfies the conclusion.
 
 The root replay checks the following complete local orbit counts:
 
@@ -41,16 +41,18 @@ The root replay checks the following complete local orbit counts:
 | 7 | 29 |
 | 8 | 242 |
 | 9 | 2,273 |
+| 10 | 25,325 |
 
-Every orbit has a witness using at most eight forbidden rows. The replay constructs and **rechecks** the XOR identity against the actual generated connectivity matrix, and asserts the orbit counts. It performs its test for the whole class rather than for only one cut-label assignment or a sample of spanning paths.
+Every orbit through nine has a witness using at most eight forbidden rows. The Python replay constructs and **rechecks** the XOR identity against the actual generated connectivity matrix, and asserts the orbit counts. It performs its test for the whole class rather than for only one cut-label assignment or a sample of spanning paths.
 
-A useful independent short certificate is that the entire row code of H has size 256 and the weights are one zero, 105 of weight 48, and 150 of weight 56. Thus forbidding **any 58 completions** already kills all nonzero A. This alone suffices for n≤8 in the replay; some n=9 cases need the row witness. `SheehanEightProfileCode.lean` regenerates the matching matrix in Lean, checks it against the literal cached rows by kernel reduction, and checks row-span membership and weight distribution, using no native-decision axiom. The graph-to-parity argument and the 2,552 small-side orbit/row-witness tests are written/independent exact computations, not a full Lean formalization.
+A useful independent short certificate is that the entire row code of H has size 256 and the weights are one zero, 105 of weight 48, and 150 of weight 56. Thus forbidding **any 58 completions** already kills all nonzero A. This alone suffices for n≤8 in the replay; some n=9 cases need the row witness. `SheehanEightProfileCode.lean` regenerates the matching matrix in Lean, checks it against the literal cached rows by kernel reduction, and checks row-span membership and weight distribution, using no native-decision axiom. The graph-to-parity argument and the small-side orbit/projection tests are written/independent exact computations, not a full Lean formalization.
 
 ## Reproduction and scope
 
-- Run `python3 sheehan-eight-short-side-replay.py` to enumerate all six side sizes and verify all row witnesses.
+- Run `python3 sheehan-eight-short-side-replay.py` for lengths four through nine and every short-side row witness.
+- For length ten, compile `g++ -O3 -std=c++17 -DNO_SIX sheehan-eight-ten-blue-coarse.cpp -o ten` and run `./ten`. Its exact terminal line is `TERMINAL 25325 refs 1215600 residual 0 min 28`. All 1,215,600 ten-length reference checks passed on two replays. The transcript SHA-256 is `0a7ac3c342233e9bd20024c7c5bd929466f75ef87694b9036aed9fa09f42c67e`. This generator was independently calibrated against the Python procedure at length nine. Across all seven sizes there are 1,338,096 reference-matching cases.
 - The independently written full-partition replay `sheehan-eight-nine-blue-independent.py` tests n=9 by a different argument with 840 shared local decomposition parity coordinates per Y. It checks each of the 48 possible compatible reference matchings separately for all 2,273 arms (109,104 systems). It uses only completions disjoint from the reference Y matching, so every possible colocated pair is avoided without knowing the Y graph. The analogous independent tests through n=8 covered 13,392 systems. Neither method uses a six-crossing splice.
-- The unrestricted [Sheehan conjecture](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Wikipedia/LovaszPlummerConjecture.lean#L92) remains open. In the exactly-eight-crossing, exactly-two-complementary-cycle setting, a hypothetical uniquely Hamiltonian example must now have both complementary cycles of length at least ten and both singleton-support graphs and their complements admitting perfect matchings. No claim of research priority is made.
+- The unrestricted [Sheehan conjecture](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Wikipedia/LovaszPlummerConjecture.lean#L92) remains open. In the exactly-eight-crossing, exactly-two-complementary-cycle setting, a hypothetical uniquely Hamiltonian example must now have both complementary cycles of length at least eleven and both singleton-support graphs and their complements admitting perfect matchings. No claim of research priority is made.
 
 ## Separate quantitative refinement for intersecting support
 
