@@ -1,8 +1,8 @@
-# C10-free strong cliques at degree caps zero through five
+# C10-free strong cliques at degree caps zero through six
 
-| Maximum degree at most | 0 | 1 | 2 | 3 | 4 | 5 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Maximum strong-clique size | 0 | 1 | 5 | 10 | 18 | 22 |
+| Maximum degree at most | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Maximum strong-clique size | 0 | 1 | 5 | 10 | 18 | 22 | 28 |
 
 The degree-four upper bound passes two independent finite replays.
 The [attaining graph](C10CapFourWitness.lean) is kernel-verified in Lean
@@ -89,3 +89,42 @@ There is no 23-edge possibility. The same code recovers the
 `bash replay-cap5-charts.sh` independently regenerates the same
 scaffold and ambient support counts in C++17. It does not independently
 replay the entire JavaScript packing search.
+
+## Degree-six optimum: 28
+
+Start with K6,4 and choose two distinct vertices on the side of size
+six. Attach two new leaves to each of the chosen vertices. Add all four
+edges from one pair of new leaves to the other. Select all 24 original
+edges and the four spokes, but none of the four new bridges. The
+maximum ambient degree is six. Any opposite-group pair of spokes has
+a bridge between its new endpoints; same-group spokes share their
+hub. Original edges are pairwise strong and each is strong to every
+spoke via the complete bipartite part.
+
+The original and the attached subgraphs meet only at the two hubs.
+A simple cycle confined to either part has at most eight vertices
+in the original part (its smaller bipartition side has size four),
+or at most six vertices in the attached part. A cycle using both
+consists of a path between the hubs in each part. Every such original
+path has even length because the hubs are on the same side. The
+attached part is bipartite with the hubs on opposite sides, so every
+such joined cycle has odd length. In particular there is no 10-cycle.
+
+For the upper bound, take a maximum matching of size k in H. If
+k≤4, use a Tutte–Berge witness S. A component of H−S with
+j=floor(order/2) contributes at most min(binomial(2j+1,2), 3(2j+1))
+edges when j≥1, and zero for j=0. These bounds for j=1,2,3,4
+are 3,10,21,27. Edges touching S contribute at most 6|S| and
+|S|+sum j=k. Checking the partitions of at most four yields 27
+as an upper bound. The exact paired-scaffold census at cap six
+is 1,1,4,19,238,236,0, excluding k≥7. At k=5 and 6, all
+808,548 and 6,527 support completions respectively are checked.
+
+The replay adapts the cap-five method, including capacity dominance,
+matched-pair room, and exact compatible internal clique bounds. Within
+an exterior contact type it enumerates every nonempty feasible true
+spoke subset. Only forced exterior edges are retained. The node
+search excludes 29 selected edges across the entire cap-six support
+census. Run `node replay-cap6.js` and compare with
+`exact-cap6-replay.log`. This is an exact replay plus paper reduction,
+not a Lean-certified upper bound.
