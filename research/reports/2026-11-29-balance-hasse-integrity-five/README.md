@@ -18,3 +18,5 @@ Current primary sources also include [Aires, Chan, Pak and Panova](https://arxiv
 **Next layer (one branch only):** [one anchor with residual components of size five](integrity-six-one-anchor/README.md). The stronger exact prefix-length filter leaves eight terminal families, and Lean kernel-checks every one. All other new integrity-six splits remain separate work.
 
 **Next layer (two-anchor branch):** [two anchors with residual components of size at most four](integrity-six-two-anchors/README.md). Both anchor order types are proved by exact finite type reductions, with no unresolved cases. This still leaves the other new integrity-six branches.
+
+Two additional scoped results: [ordered-anchor interval-cover pruning](integrity-six-frontier/ordered-interval-cover/README.md) and [the five-antichain-anchor sparse-signature case](integrity-six-frontier/five-antichain-anchors-sparse/README.md). Neither concludes a full remaining integrity-six split.
