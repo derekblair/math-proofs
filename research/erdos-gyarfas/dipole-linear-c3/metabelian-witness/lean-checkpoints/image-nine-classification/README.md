@@ -41,3 +41,10 @@ to a3a10db0e9d66acbebf76c5e6a135066525ac900 (Lean 4.27.0).
 Run ./replay.sh /path/to/that/mathlib4 with the pinned Lean and lake
 on PATH and the normal cached modules for
 Mathlib.GroupTheory.SpecificGroups.Cyclic and Mathlib.Tactic.Abel installed.
+
+`AtlasAddEquiv.lean` constructs the genuine Mathlib additive
+equivalence obtained from the two checked finite basis changes.
+The final theorem returns the normalized automorphism action and
+both marked displacement points in one of the actual typed models
+ZMod 9 or ZMod 3 × ZMod 3. This does not yet assemble all graphs
+from the resulting atlas data.
