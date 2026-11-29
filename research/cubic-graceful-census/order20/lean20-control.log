@@ -1,0 +1,5 @@
+'order20Sound' depends on axioms: [propext, Quot.sound]
+
+real	0m20.282s
+user	0m8.882s
+sys	0m3.349s
