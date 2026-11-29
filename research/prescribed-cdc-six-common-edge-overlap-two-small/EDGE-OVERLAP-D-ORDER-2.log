@@ -1,0 +1,10 @@
+lower 4-support stencils 201
+PAIR 2 15 51 lower 17106 raw 1033416921 gate 111194340 disj 0 full 0
+PAIR 2 15 54 lower 20477 raw 1138958213 gate 205330162 disj 0 full 0
+PAIR 2 15 57 lower 30 raw 8385819 gate 128136 disj 0 full 0
+PAIR 2 15 58 lower 65 raw 13094113 gate 1017772 disj 0 full 0
+PAIR 2 27 45 lower 0 raw 0 gate 0 disj 0 full 0
+PAIR 2 27 46 lower 15 raw 4072268 gate 220906 disj 0 full 0
+PAIR 2 27 60 lower 70 raw 3583887 gate 322574 disj 0 full 0
+PAIR 2 30 57 lower 16 raw 5567018 gate 477831 disj 0 full 0
+DONE raw 2207078239 full 0
