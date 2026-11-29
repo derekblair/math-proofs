@@ -1,0 +1,7 @@
+coalition rank cases: 12544
+exact rational rounding fixtures: 32833
+four-stripe multiplicity controls: 35
+PASS exact role caps, example entropy-width and same-wrap wire counts
+'three_consecutive_lower' depends on axioms: [propext, Quot.sound]
+'four_stripe_widths' does not depend on any axioms
+'matched_bytes' does not depend on any axioms
