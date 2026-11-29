@@ -1,0 +1,6 @@
+'NineCliqueBarrier.outside_roles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NineCliqueBarrier.ownerless_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NineCliqueBarrier.odd_cycle_density' depends on axioms: [propext, Quot.sound]
+'NineCliqueBarrier.balanced_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NineCliqueBarrier.three_owned_impossible' depends on axioms: [propext, Quot.sound]
+'NineCliqueBarrier.singleton_ownerless_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
