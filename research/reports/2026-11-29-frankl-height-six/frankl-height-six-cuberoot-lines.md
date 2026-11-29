@@ -1,5 +1,7 @@
 # Every large smallest height-six counterexample needs a cube-root line
 
+The [cover-trace refinement](frankl-height-six-square-root-lines.md) improves the exponent below from $1/3$ to $1/2$.
+
 There is an absolute $c>0$ such that, for sufficiently large $n$, any smallest counterexample to the empty-set-free strict-majority Frankl statement at height at most six has a rank-two closed complement with at least $c n^{1/3}$ coordinates. Smallest means fewest members, then fewest ground coordinates at the stated height bound. This includes counterexamples without all co-singletons. In fact there are absolute $c,\eta>0$ such that any separating counterexample with maximum rank-two line size $K\le c n^{1/3}$ has $t=|F|/2\le(2-\eta)n$. Here separating means distinct coordinates have distinct occurrence columns. This explicitly rules out sub-cube-root line sizes on any sequence of smallest counterexamples with growing ground size. The remaining height-six conjecture stays open.
 
 The preceding proof [with no co-singleton assumption](frankl-height-six-short-lines-no-cosingletons.md) obtained the exponent $1/9$. The exponent improves to $1/3$ by replacing only the no-large-plane fourth-moment calculation with a fifth moment.
