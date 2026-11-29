@@ -107,12 +107,16 @@ wheel retained 1,345,050,485 inputs; B=251189. There were no hits.
 Wall time was 11m36.796s; aggregate user CPU 80m41.606s across eight
 requested threads, on this cloud machine.
 
-This extends by a factor 100 the numerical ceiling in the prior
-primary directional 10^25 receipt linked above, and by 10 the
-independently replayed 10^26 packet. It is not a claim that no other
-search can exist, nor a solution to the unbounded problem. The
-pure-cube 10^42 slice uses a different restriction and is separately
-packaged, not included in this unrestricted count or full checksum.
+Relative to the separately cited external 10^25 receipt, this has
+a ceiling 100 times greater. It is not this repository's record: the
+[earlier independent solver in PR #139](https://github.com/derekblair/math-proofs/pull/139)
+already reported zero forward pairs in (10^26,10^27] and (10^27,10^28].
+This implementation covers the contiguous lower interval from 1 and
+independently overlaps the first of those bands: subtracting the
+10^26 canonical count from the 10^27 count gives exactly 2,482,329,060
+more successors, matching that first band. The unbounded problem is
+open. The pure-cube 10^42 slice is a separate restriction and does
+not raise the unrestricted directional bound.
 
 Additional independent canonical count replay:
 ```sh
