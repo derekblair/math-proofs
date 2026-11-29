@@ -1,5 +1,7 @@
 # Short lines: a strict gap below four at height six
 
+The [next refinement](frankl-height-six-short-lines-no-cosingletons.md) removes the co-singleton assumption.
+
 Under the [same co-singleton and height assumptions](frankl-height-six-linear-size.md), for every fixed $\varepsilon>0$, sufficiently large counterexamples with bounded rank-two line length have fewer than $(4+2\varepsilon)n$ family members. The result also holds along sequences with maximum line size $K=o(n^{1/9})$. No minimality or exact-pair density is assumed. General height six remains open.
 
 This improves the coefficient ten by replacing the four-point outside test with a rank-by-rank bound on traces outside the union of all large planes.
