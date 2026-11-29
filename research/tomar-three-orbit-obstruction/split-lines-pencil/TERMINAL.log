@@ -1,0 +1,2 @@
+'SplitPairTerminal.the_three_resolution_counts' depends on axioms: [propext]
+'SplitPairTerminal.every_cross_selection_repeats_two_blocks' depends on axioms: [propext]
