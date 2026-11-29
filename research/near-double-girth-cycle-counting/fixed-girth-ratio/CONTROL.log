@@ -1,0 +1,7 @@
+periodic triangle h 15 trace 6 simple 0 {'m5/roles9': 6}
+periodic triangle h 18 trace 6 simple 0 {'m6/roles11': 6}
+periodic triangle h 21 trace 6 simple 0 {'m7/roles13': 6}
+periodic square h 20 trace 8 simple 0 {'m5/roles9': 8}
+positive simple cycle h 15 trace 36 simple 1 {'m5/roles9': 6}
+diamond plus triangle h 15 trace 6498 simple 0 {'m2/roles3': 736, 'm2/roles4': 888, 'm3/roles5': 1488, 'm4/roles7': 624, 'm5/roles9': 2198}
+PASS {'cross-role-hit-2': 21, 'cross-role-hit-3': 22, 'cross-role-hit-4': 15, 'cross-role-hit-5': 6, 'cross-role-hit-6': 1, 'm2/roles3': 736, 'm2/roles4': 888, 'm3/roles5': 1488, 'm4/roles7': 624, 'm5/roles9': 2218, 'm6/roles11': 6, 'm7/roles13': 6} 1708 exact rational telescopes and explicit mixed-record nonidentity

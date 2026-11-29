@@ -1,0 +1,158 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=21mm,right=21mm,top=20mm,bottom=20mm,headheight=12pt,headsep=6mm,footskip=9mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella-regular.otf}[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{texgyrepagella-math.otf}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{fancyhdr,lastpage,xcolor,ragged2e,needspace,booktabs}
+\definecolor{muted}{gray}{0.38}
+\definecolor{linkink}{HTML}{275B59}
+\usepackage[unicode,colorlinks=true,linkcolor=linkink,urlcolor=linkink,pdfauthor={Derek Blair},pdftitle={Math Proofs Catalog},pdfsubject={15 result families in 12 catalogued manuscripts}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.2em}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape Math Proofs Catalog}
+\fancyhead[R]{\footnotesize\scshape Derek Blair}
+\fancyfoot[L]{\footnotesize\color{muted}15 result families\enspace\textperiodcentered\enspace12 catalogued manuscripts}
+\fancyfoot[R]{\footnotesize\thepage\, /\,\pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\cataloguesection}[2]{%
+  \par\Needspace{10\baselineskip}\addvspace{12pt}%
+  \hypertarget{subject#2}{}\label{subject#2}%
+  \pdfbookmark[0]{#1}{section#2}%
+  {\fontsize{15}{18}\selectfont\bfseries #1\par}%
+  \nobreak\vspace{9pt}\nobreak
+}
+\newcommand{\resultentry}[4]{%
+  \par\noindent\begin{minipage}{\linewidth}%
+  \fontsize{10.5}{12.6}\selectfont\RaggedRight%
+  \hypertarget{result#1}{}%
+  {\bfseries\textcolor{muted}{#1.}\enspace #2.}\enspace #3\par%
+  \vspace{1.2pt}{\fontsize{8}{9.5}\selectfont\color{muted}#4\par}%
+  \end{minipage}\par\vspace{5pt}%
+}
+\begin{document}
+\thispagestyle{firstpage}
+{\small\scshape Mathematics\hfill Derek Blair\par}
+\vspace{5pt}
+{\LARGE\bfseries Math Proofs Catalog\par}
+\vspace{4pt}
+{\small 15 result families in 12 catalogued manuscripts\hfill October 23, 2026 (corrected source)\par}
+\vspace{7pt}
+{\small An overview of the \href{https://github.com/derekblair/math-proofs}{math-proofs collection} of Lean~4.34.1 + Mathlib~v4.34.1 formalizations and accompanying manuscripts. Exported Lean statements determine the proved scope; nothing is claimed on the basis of a \texttt{sorry}. Results are grouped by subject; entry numbers follow catalog order. Preprint PDF and Lean scope links follow each summary. Selected declarations and verification configs live in \href{https://github.com/derekblair/math-proofs/blob/master/lean/formalization.yaml}{\texttt{lean/formalization.yaml}} and \href{https://github.com/derekblair/math-proofs/tree/master/lean/docs}{\texttt{lean/docs/}}.\par}
+\vspace{6pt}
+{\footnotesize\color{muted}\textbf{Status labels:} \texttt{[PROVED]} kernel-checked with standard Lean axioms only; \texttt{[CONDITIONAL]} larger interpretation retains explicit theorem arguments; \texttt{[PROVED*]} staged publication status for named kernel-checked statements; \texttt{[COMPUTED]} external computation, not a Lean kernel certificate.\par}
+\vspace{4pt}
+{\footnotesize\color{muted}\textbf{Artifact status:} This corrected \texttt{overview.tex} is authoritative. The existing overview, ES identity, ES barrier, \texttt{r47-sat184}, sieve-inverse, and absorption-forcing PDFs are historical pre-correction artifacts pending TeX regeneration; their corrected \texttt{preprints/<slug>/build/main.tex} sources and current \texttt{lean/docs/} scope documents govern. Additional uncatalogued preprints (including \texttt{preprints/rule129/} and Seam~B/C OEIS manuscripts) reside under \texttt{preprints/}.\par}
+\vspace{8pt}\hrule height 0.35pt\vspace{5pt}
+
+{\large\bfseries Contents\par}
+\vspace{7pt}
+\noindent\hyperlink{subject1}{Number theory}\nobreak\hfill\pageref*{subject1}\par\vspace{5pt}
+\noindent\hyperlink{subject2}{Combinatorics}\nobreak\hfill\pageref*{subject2}\par\vspace{5pt}
+\noindent\hyperlink{subject3}{Summary of families}\nobreak\hfill\pageref*{subject3}\par\vspace{5pt}
+
+\clearpage
+
+\cataloguesection{Number theory}{1}
+
+\resultentry{001}{Erd\H{o}s--Straus identities and obstructions}{%
+\textbf{ES-001} (\texttt{[PROVED]}) proves via \texttt{es\_covering\_217mod264} that every natural $n\equiv217\pmod{264}$ has positive natural denominators $x,y,z$ with $4x=n+3$, $y=n(n+3)$, $11z=n(n+3)$, and $\frac4n=\frac1x+\frac1y+\frac1z$ (compatible rational-equality lemma \texttt{es\_identity\_217mod264}; example $n=1009$). \texttt{ESIdentityCRT.lean} proves the exact six covered subclasses modulo~$9240$, positive covering witnesses for their members, and exactly one out of eleven subclasses of each parent residue modulo~$840$ (a residue count, not a prime-density or priority theorem). The former novelty claim is withdrawn in light of Lopez (2024), \href{https://arxiv.org/html/2206.10319v4}{arXiv:2206.10319v4}. %
+\textbf{ES-002} (\texttt{[PROVED]}) exports \texttt{es\_crt\_escape}: for finitely many progressions with $8\mid A_i$ and an explicit local obstruction for each $B_i$ (an odd prime $q\mid A_i$ with $B_i$ nonsquare mod~$q$, or $B_i\not\equiv1\pmod8$), infinitely many primes in each listed square class modulo~$840$ avoid every progression, proved via CRT and Mathlib's general Dirichlet theorem with no custom axioms. The Schinzel--Mordell implication from integer polynomial identities to these local obstructions remains unformalized.%
+}{\href{https://github.com/derekblair/math-proofs/blob/master/preprints/erdos-straus-identity-217mod264-October-3-2026/paper.pdf}{ES-001 PDF (historical)}\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/preprints/erdos-straus-finite-identity-barrier-October-4-2026/paper.pdf}{ES-002 PDF (historical)}\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/001.md}{Lean scope}}
+
+\resultentry{002}{Collatz convergent control (gap-factor theory)}{%
+Twelve modules (\texttt{CollatzGapCF}, \texttt{C24}, \texttt{C24Lemma3}, \texttt{Sinh}, \texttt{Delta}, \texttt{Convex}, \texttt{C23}, \texttt{C22C25}, \texttt{Factor}, \texttt{C29}, \texttt{C29Mirror}, \texttt{Hump}) prove general continued-fraction identities, analytic estimates, discrete monotonicity, C26 margin duality, repaired \texttt{GapCF.c26c} selector equivalences, conditional odd-block argmin assemblies, interior discrepancy positivity (\texttt{c29\_strict}), and the C64/C64b hump-law identity kernel (\texttt{[PROVED]} with standard axioms only). \texttt{CollatzGapFactor.lean} defines $G(t)=\frac{Q(t+1)}{Q(t)}\frac{2^{x(t)}-1}{2^{x(t+1)}-1}$ with $Q(t)=tq'+q''$ and $x(t)=(a-t)d+e$, proves positivity, $\log G=T+S$, the logarithmic adjacent-difference bridge, and unique minimization at $m$ on $\{1,\dots,2m\}$ under C22's quantitative hypotheses. Identifying the parameters with the continued fraction of $\log_2 3$ and Collatz dynamics, and full C64/C64b hump-law assembly, remain \texttt{[CONDITIONAL]} and unformalized.%
+}{Preprint in preparation\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/002.md}{Lean scope}}
+
+\resultentry{003}{Erd\H{o}s--Straus witness-complex and QR-core theory}{%
+Thirteen modules (spanning \texttt{NumberTheory/} and \texttt{Topology/WitnessComplex*}) prove witness-complex arithmetic (\texttt{b0\_vacuity}, \texttt{fiber\_collision\_law}, Thm~1(a) and Thm~3), T1/T2 prime-square obstructions, 5/7 forcing, descent transfer kernels, and a pair-specific SDR endgame. \texttt{ESCovering.lean} constructs positive natural denominators from splitting premises; all three mod-7 universal families, T1 classes at $w=20$, and T2 fibers at $q=7$ export full covering statements. \texttt{ESQRCoreCount.qr\_residue\_count} proves $|Q|=|S|/2^k$ for $M=24\prod_{p\in s}p$ with constructed CRT equivalences. \texttt{ESDescentCovering.lean} supplies branch-2 denominator algebra and composes the $(0,0)$ and $(1,1)$ transfers with positive parent-progression identities under explicit slope/intercept normalizations. External filtered-frontier identification, cubic exclusion, external coverage tables, and the R74 sweep remain unformalized.%
+}{Preprint in preparation\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/003.md}{Lean scope}}
+
+\resultentry{005}{$q$-adic classification of Erd\H{o}s--Straus witnesses}{%
+\textbf{QA-001} (\texttt{[CONDITIONAL]}): \texttt{ESQadicBranch1.qadic\_type\_restriction} proves $v_q(r)\le v_q(A)$ under explicit QQ-integrality, M23 divisibility, and R74 no-descended-bundle inputs, alongside kernel-checked arithmetic kills (\texttt{kill\_02}, \texttt{kill\_12}, \texttt{descent\_01}). \texttt{ESQadicBoundary.lean} proves $\alpha\le1$ and $\rho\le1$ without the sweep premise, derives $q\nmid m$ from M23, and checks a generic type-$(0,1)$ witness showing R74 cannot simply be deleted (without refuting the fixed refined-target claim). The external R74 sweep and framework supplying QQ/M23 inputs remain unformalized.%
+}{Preprint in preparation\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/005.md}{Lean scope}}
+
+\resultentry{007}{Erd\H{o}s--Straus fiber compatibility and suppression}{%
+\textbf{ES-004} (\texttt{[PROVED]}): five modules formalize the R185 prime-power fiber-compatibility kernel (\texttt{ESFiberCompat.lean}), its composite-modulus extension (\texttt{ESFiberCompatComposite.lean}), the fiber-$\{6,11\}$ thinned-tiling catalogue (\texttt{ESFiberTiling.lean}), composite suppression theory ($\kappa$, $\Pi$, and T4--T8 R-operator section in \texttt{CompositeSuppression.lean}), and branch-2 degeneracy plus the divisor-closed family theorem with honest mod-8 refutation of the naive form (\texttt{ESBranchTwo.lean}), all with standard axioms only.%
+}{\href{https://github.com/derekblair/math-proofs/blob/master/preprints/fiber-compatibility-composite-suppression-October-11-2026/paper.pdf}{Fiber-Compatibility and Composite Suppression}\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/007.md}{Lean scope}}
+
+\resultentry{008}{Sidon hole suppression and absorption}{%
+\textbf{SS-002} (\texttt{[PROVED]}): formalizes R199/R200 hole-suppression finite-set lemmas and T5 saturation theorems (\texttt{HoleSuppression.lean}), absorbed-regime arithmetic T5$'$ (\texttt{AbsorbedRegime.lean}), and the corrected T4 absorbed bound $c\le 320$ (\texttt{AbsorbedBound.lean}).%
+}{\href{https://github.com/derekblair/math-proofs/blob/master/preprints/hole-suppression-absorption-October-11-2026/paper.pdf}{Hole Suppression and Absorption}\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/008.md}{Lean scope}}
+
+\resultentry{009}{Translation marches and dip mechanics}{%
+\textbf{SS-003} (\texttt{[PROVED]}): five modules formalize the surviving core of R227's translation march (\texttt{TranslationMarch.lean}), corrected $\psi$-translate identities and chain/width bounds (\texttt{CorrectedMarch.lean}), the unsaturated march and additive bound (\texttt{TranslationMarchUnsat.lean}), the generalized hole-twin dip theorem (\texttt{HoleTwinDip.lean}), and R247 dip-march sliding-window mechanics with $\varphi$-duality (\texttt{DipMarch.lean}).%
+}{\href{https://github.com/derekblair/math-proofs/blob/master/preprints/translation-march-dip-October-11-2026/paper.pdf}{Translation Marches, Hole-Twin Dips, and Dip-March Mechanics}\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/009.md}{Lean scope}}
+
+\resultentry{010}{Sub-family dichotomy and ladder ceilings}{%
+\textbf{SS-004}: formalizes the R245 generalized sub-family identity (\texttt{generalized\_subfamily\_identity} in \texttt{ESSubfamilyExtended.lean}, \texttt{[PROVED]}) together with staged \texttt{[PROVED*]} extensions (R253 admission criterion, R261 $A_0$-constancy, R265 repaired split/layered dichotomy), and the R259/R263 two-sided ladder-length ceiling (\texttt{theorem6}, \texttt{catalog\_ceiling} in \texttt{MarchLadderCeiling.lean}, \texttt{[PROVED]}).%
+}{\href{https://github.com/derekblair/math-proofs/blob/master/preprints/subfamily-ladder-ceiling-October-11-2026/paper.pdf}{Sub-Family Dichotomy and Ladder Ceilings}\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/010.md}{Lean scope}}
+
+\resultentry{011}{Sigma transfer and fiber overlap}{%
+\textbf{SS-005} (\texttt{[PROVED]}): formalizes R275 $\sigma$-transfer ascent-transfer machinery (\texttt{SigmaTrans.lean}: Pareto down-set characterization, T5 locality, T6 abstract-only models, reflection-dual exclusion \texttt{A3\_holds}) and R277 fiber-overlap lemmas (\texttt{FiberOverlap.lean}: single-point pair-sum fiber overlap, autocorrelation $\le 1$, conditional top-interval sparsity).%
+}{\href{https://github.com/derekblair/math-proofs/blob/master/preprints/sigma-transfer-fiber-overlap-October-11-2026/paper.pdf}{Sigma Transfer and Fiber Overlap}\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/011.md}{Lean scope}}
+
+\resultentry{012}{Abstract locks and transition DAGs}{%
+\textbf{SS-006} (\texttt{[PROVED]}): formalizes the repaired abstract lock theory (\texttt{AbstractLock.lean}: consecutive-firing characterization with the $W=\{0,2\}$ sharpness witness) and the D7$'$ dual-ascent barrier plus $L_s$/C3 ascent-depth machinery (\texttt{TransDAG.lean}).%
+}{\href{https://github.com/derekblair/math-proofs/blob/master/preprints/abstract-lock-transdag-October-11-2026/paper.pdf}{Abstract Locks and Transition DAGs}\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/012.md}{Lean scope}}
+
+\resultentry{013}{Void frames and defect calculus}{%
+\textbf{SS-007}: formalizes void frames under union forcing V1--V8 (\texttt{VoidUnion.lean}, \texttt{[PROVED]}), void locks (\texttt{VoidLock.lean}, \texttt{[PROVED]}), the parameterized void-frame monoid $N'_W$ (\texttt{VoidMonoidParam.lean}, \texttt{[PROVED*]} staged build dependency), D2(c) repair and D3 tiling (\texttt{VoidMonoid.lean}, \texttt{[PROVED]}), and defect-homomorphism rigidity and mixed-family counts (\texttt{VoidDefectHom.lean}, \texttt{[PROVED]}).%
+}{\href{https://github.com/derekblair/math-proofs/blob/master/preprints/void-frames-defect-October-11-2026/paper.pdf}{Void Frames, Defect Calculus, and Defect Homomorphisms}\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/013.md}{Lean scope}}
+
+\resultentry{014}{ES absorption order and forcing spectrum}{%
+\textbf{ES-005} (\texttt{[PROVED]}): formalizes the ES absorption poset and redundancy rank (\texttt{ESAbsorptionOrder.lean}: A1--A3 with $C_G\ne\emptyset$ for datum equivalence, disjoint/general superadditivity R3$'$/R3$''$, overlap-deficit bound~T, absorption collapse and unique minimum core R4$'$ with $C_H\ne\emptyset$, and singleton factorization within a finite ambient family $\mathcal G\supseteq S$), the forcing spectrum partition S2(a)$'$/S2(b--d)/S3/S4 (\texttt{ESForcingSpectrum.lean}), and the checked components of the forcing decomposition (\texttt{ESForcingDecomp.lean}: \texttt{theoremA\_crt}, \texttt{theoremA\_crt\_box}, \texttt{theoremB\_scaling}, \texttt{theoremC\_filter}, partial \texttt{theoremD\_card} lemmas). General congruence export, the covered-set/progression bridge, cardinality-formula derivation, and surgical prime-covering/hard-cell biconditional assembly remain unformalized.%
+}{\href{https://github.com/derekblair/math-proofs/blob/master/preprints/es-absorption-forcing-October-11-2026/paper.pdf}{Absorption Order and Forcing Spectrum (PDF superseded)}\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/014.md}{Lean scope}}
+
+\resultentry{015}{Sieve inversion and branch isolation}{%
+\textbf{ES-006} (\texttt{[PROVED]}): \texttt{ESRefinedSieveInverse.lean} proves the 44-CRT identities, six-class exactness and inverse closure modulo~$3960$, CRT composition, and lift-projection statements by pure kernel proofs (former \texttt{native\_decide} certificate axioms removed); \texttt{ESUBranchIsolation.lean} proves u-branch isolation and the u-side degree bound using standard axioms only. External sieve provenance and the $q=23$ extension remain unformalized.%
+}{\href{https://github.com/derekblair/math-proofs/blob/master/preprints/sieve-inverse-branch-isolation-October-11-2026/paper.pdf}{Sieve Inversion and Branch Isolation (PDF historical)}\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/015.md}{Lean scope}}
+
+\cataloguesection{Combinatorics}{2}
+
+\resultentry{004}{Girth-5 extremal graphs}{%
+\textbf{G5-001} (\texttt{[PROVED]}): \texttt{Girth5Floor3v.lean} proves local reattachment kernels under corrected feasibility conditions, the identity-score floor~$D$, general triangle and four-cycle exclusion (\texttt{feasible\_emit\_noTri}, \texttt{feasible\_emit\_noC4}), and \texttt{emittedGraph} constructing a simple graph of girth at least five. \texttt{Girth5Floor3vRegression.lean} checks five invalid-move rejections and two identity acceptances. \texttt{Girth5Extremal.lean} proves exact unordered-edge accounting $e(G')+D=e(G)+\mathrm{score}$ and derives the score ceiling, rigidity, and three-vertex gap~$-1$ from global edge maximality.%
+}{Preprint in preparation\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/004.md}{Lean scope}}
+
+\resultentry{006}{Saturated Sidon sets}{%
+\textbf{SS-001} (\texttt{[PROVED]}): \texttt{SidonSat184.r47\_sat184} kernel-checks that $\{16,62,66,74,88,104,117,122,123\}$ has nine elements and is a saturated Sidon subset of $[1,184]$ using standard axioms only (\texttt{unique\_extension\_saturated} gives the general extension lemma). \texttt{SidonSat184Census.lean} kernel-checks the nine displayed one-hole rows, their $183$ blocked positions, saturated ten-element extensions, and both C28 gate counterexamples. Search exhaustiveness, minimality, and historical priority are not claimed.%
+}{\href{https://github.com/derekblair/math-proofs/blob/master/preprints/r47-sat184-October-7-2026/paper.pdf}{A Saturated 9-Element Sidon Set in [1,184] (PDF historical)}\enspace\textperiodcentered\enspace\href{https://github.com/derekblair/math-proofs/blob/master/lean/docs/006.md}{Lean scope}}
+
+\cataloguesection{Summary of families}{3}
+
+\begin{tabular}{@{}llll@{}}
+\toprule
+Family & Subject & Discipline & Modules \\
+\midrule
+001 & Erd\H{o}s--Straus identities and obstructions & NumberTheory & 3 \\
+002 & CF identities and conditional gap-factor assemblies & NumberTheory & 12 \\
+003 & Erd\H{o}s--Straus witness-complex and QR-core theory & NumberTheory / Topology & 13 \\
+004 & Girth-5 graphs (including regression module) & Combinatorics & 3 \\
+005 & $q$-adic classification of ES witnesses & NumberTheory & 2 \\
+006 & Saturated Sidon sets & Combinatorics & 2 \\
+007 & ES fiber compatibility and suppression & NumberTheory & 5 \\
+008 & Sidon hole suppression and absorption & NumberTheory & 3 \\
+009 & Translation marches and dip mechanics & NumberTheory & 5 \\
+010 & Sub-family dichotomy and ladder ceilings & NumberTheory & 2 \\
+011 & Sigma transfer and fiber overlap & NumberTheory & 2 \\
+012 & Abstract locks and transition DAGs & NumberTheory & 2 \\
+013 & Void frames and defect calculus & NumberTheory & 5 \\
+014 & ES absorption order and forcing spectrum & NumberTheory & 3 \\
+015 & Sieve inversion and branch isolation & NumberTheory & 2 \\
+\bottomrule
+\end{tabular}
+
+\vspace{10pt}
+{\small\textbf{Versions and citations.} Corrections and revisions are recorded in \href{https://github.com/derekblair/math-proofs/blob/master/history.md}{\texttt{history.md}}, with previously released versions remaining accessible in git history. To cite an individual manuscript, use the BibTeX block in its \texttt{preprints/<slug>/README.md}.\par}
+
+\end{document}
