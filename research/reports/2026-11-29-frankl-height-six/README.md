@@ -75,3 +75,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [1.12 million ground-point cutoff](frankl-1120k-cutoff.md): the universal plane cap reduces the high-mass bridge cost; a rank-three intersection-line incidence bound closes low mass down to the new threshold. The symbolic feedback is Lean-checked. The finite range remains unresolved.
 
 - [990,000 ground-point cutoff](frankl-990k-cutoff.md): a stronger plane cap and high-mass bridge, plus refined line feedback, put any smallest height-six counterexample below one million labels. The finite range remains open.
+
+- [80,000 ground-point cutoff](frankl-80000-cutoff.md): a new projected-block triple count and an improved high-mass bridge put any smallest normalized height-six counterexample below 80,000 labels. Includes exact Lean algebra and a 55-comparison independent replay. The smaller finite range remains open.
