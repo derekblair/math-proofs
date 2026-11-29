@@ -22,6 +22,7 @@ We also give a counterexample showing that the statement fails at k = 2. None of
 | `proof/CORRECTED_PROOF.md`, `proof/CORRECTED_PROOF_REVIEW.md` | v1 and its adversarial review |
 | `proof/PLAN.md` | Lean formalisation plan (not built) |
 | `audit/` | defect audits of the preprint and a prior-work survey |
+| `large-delta/LARGE_DELTA_OUTLINE.md` | proof outline (planning document, NOT verified, no claim) for the large-Δ theorem built on Lemma 4.3: the CCKP route at Δ ≥ 11 for k = 3, candidate improvements (Δ₀(3) = 9; a quadratic Δ₀(k)), a Lean lemma table, and ranked bolder targets. A critique is in progress. |
 | `computations/` | small heuristic searches: adversarial instances against individual proof steps, and a k = 3, Δ = 6..14 search whose best found value is 5Δ − 10 (no counterexample to the 5Δ − 10 bound found). Supporting evidence only, not proofs. |
 
 Line references to the preprint are to its arXiv TeX source, which is not included here. Absolute `/workspace/...` paths in the documents refer to our working tree.
