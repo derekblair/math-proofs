@@ -87,6 +87,10 @@ odd ambient fibers and every automorphism on the displacement image.
 This exhausts order two and contradicts the choice of a least
 counterexample.
 
+## Extension beyond metabelian monodromy
+
+The [normal 2-subgroup transfer](normal-two-transfer/PROOF.md) gives the same dyadic-cycle conclusion whenever the second derived subgroup of the finite marked group is a 2-group. It includes nonregular covers of genuinely nonmetabelian groups. Independently, every proper edge-coloring of a smallest cubic bipartite counterexample has faithful monodromy with trivial normal 2-core.
+
 ## Verification and scope
 
 The citations above are source-first proofs with exact arithmetic
