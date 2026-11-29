@@ -84,20 +84,6 @@ def literal(P,Q,A,z):
         S=(S-1)&A
     return dict(out)
 
-rng=Random(696)
-checks=0
-for n in range(8):
- for _ in range(35):
-    q=rng.randrange(n+1);Q=(1<<q)-1;A=((1<<n)-1)^Q
-    P=[sum(1<<j for j in range(min(i,q)) if rng.randrange(2)) for i in range(n)]
-    for i in range(n):
-        for j in range(i):
-            if P[i]>>j&1:P[i]|=P[j]
-    for z in [0,*bp(A)]:
-        got=F(P,Q,A,z); want=literal(P,Q,A,z)
-        assert got==want,(n,P,Q,A,z,set(got.items())^set(want.items()))
-        checks+=1
-print(checks,'exact whole histogram satellite calls')
 
 def reverse(P):
     return [sum(1<<j for j in range(len(P)) if P[j]>>i&1) for i in range(len(P))]
@@ -144,21 +130,40 @@ def close(P):
             if P[j]>>i&1:P[j]|=P[i]
     return P
 
-tests=0
-from itertools import combinations
-for n in range(6):
-    es=list(combinations(range(n),2))
-    for v in range(1<<len(es)):
-        P=[0]*n
-        for b,(i,j) in enumerate(es):
-            if v>>b&1:P[j]|=1<<i
-        P=close(P)
-        assert whole(P)==hist_literal(P),(P,whole(P),hist_literal(P))
-        tests+=1
-for n in [6,7,8]:
-    for _ in range(35):
-        density=rng.randrange(1,10)
-        P=close([sum(1<<i for i in range(j) if rng.randrange(10)<density) for j in range(n)])
-        assert whole(P)==hist_literal(P),(P,whole(P),hist_literal(P))
-        tests+=1
-print(tests,'full outer-cut histogram comparisons')
+def main():
+    rng=Random(696)
+    checks=0
+    for n in range(8):
+     for _ in range(35):
+        q=rng.randrange(n+1);Q=(1<<q)-1;A=((1<<n)-1)^Q
+        P=[sum(1<<j for j in range(min(i,q)) if rng.randrange(2)) for i in range(n)]
+        for i in range(n):
+            for j in range(i):
+                if P[i]>>j&1:P[i]|=P[j]
+        for z in [0,*bp(A)]:
+            got=F(P,Q,A,z); want=literal(P,Q,A,z)
+            assert got==want,(n,P,Q,A,z,set(got.items())^set(want.items()))
+            checks+=1
+    print(checks,'exact whole histogram satellite calls')
+    
+    tests=0
+    from itertools import combinations
+    for n in range(6):
+        es=list(combinations(range(n),2))
+        for v in range(1<<len(es)):
+            P=[0]*n
+            for b,(i,j) in enumerate(es):
+                if v>>b&1:P[j]|=1<<i
+            P=close(P)
+            assert whole(P)==hist_literal(P),(P,whole(P),hist_literal(P))
+            tests+=1
+    for n in [6,7,8]:
+        for _ in range(35):
+            density=rng.randrange(1,10)
+            P=close([sum(1<<i for i in range(j) if rng.randrange(10)<density) for j in range(n)])
+            assert whole(P)==hist_literal(P),(P,whole(P),hist_literal(P))
+            tests+=1
+    print(tests,'full outer-cut histogram comparisons')
+
+if __name__=='__main__':
+    main()
