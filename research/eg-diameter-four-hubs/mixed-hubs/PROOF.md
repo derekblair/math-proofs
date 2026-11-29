@@ -4,8 +4,8 @@ Let G be a finite simple graph of diameter at most four, with one vertex of
 degree four, one of degree five, and all others cubic. Here we prove that if
 its order is at least 45, it contains a C4 or a C8. The proof at 45 uses an
 exhaustive exact C++ replay; the larger orders are excluded analytically.
-Triangles and adjacency of the hubs are allowed. Orders 41 and 43 are not
-covered by this note.
+Triangles and adjacency of the hubs are allowed. Order 41 is not
+covered; see N43-PROOF.md for the separate order-43 extension.
 
 Assume neither cycle exists. Let h4,h5 be the hubs and W the complement of
 the union of their closed radius-2 balls. If nonadjacent, the two balls have
