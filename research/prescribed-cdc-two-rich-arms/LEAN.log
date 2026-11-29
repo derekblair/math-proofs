@@ -1,0 +1,4 @@
+'TwoHeavy.exceptional' depends on axioms: [propext]
+'TwoHeavy.deficientTwo' depends on axioms: [propext]
+'TwoHeavy.deficientOne' depends on axioms: [propext]
+'TwoHeavy.known_counts' depends on axioms: [propext]
