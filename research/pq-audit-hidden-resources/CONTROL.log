@@ -1,0 +1,8 @@
+python3 check.py
+RS field code/decomposition fixtures: 10 176
+Exact rooted samplers, including non-MDS: 61
+Support diagonal-basis, path sum and seed incidence controls passed.
+
+Lean 4.27.0 AuditResources.lean (ordinary kernel):
+'AuditResources.rs_cut_dimension' depends on axioms: [propext, Quot.sound]
+'AuditResources.fixture' does not depend on any axioms
