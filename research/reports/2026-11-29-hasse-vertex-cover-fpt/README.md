@@ -287,3 +287,7 @@ interpolation of the **actual recursive evaluator** on certified positive
 integer points returns the unperturbed coefficient, without assuming
 the input matrix has generic minors. This is correctness of the algebraic
 evaluator, not its executable time complexity or the entire poset algorithm.
+
+## Near-optimal jump score histograms
+
+[Near-optimal and optimal counts, ranking and sampling by modular width](MODULAR-NEAR-OPTIMAL-JUMPS.md) uses local repair, signed seam inversion, and a [scalable prime cross-bump moment oracle](PRIME-CROSS-MOMENT-ORACLE.md). The stitched replay checks 4,608 exact profiles with every prime request served by the scalable oracle. Identified proof pieces and replay are not an end-to-end Lean complexity theorem.
