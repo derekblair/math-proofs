@@ -12,6 +12,13 @@ These Lean 4.27.0 files use narrow Init imports and no external packages. Run `s
 | AffineInit.lean | Exact return of the 32-edge order-two tape is x+b+Tb+T²b if T³=I. Only the second offset's norm must vanish for closure; bridge legality and affine inverses are also checked. This module makes no simplicity claim. |
 | ReachableSquareTerm.lean | An additive involution T is the identity when the square of its affine map is transitive by forward/backward steps. The theorem does not assume finite order or odd cardinality and uses no axioms. |
 
-The row-derivation kernel is not yet wired to HNF/atlas data; the symbolic landmark is one profile, not the whole atlas. The group-to-fiber coordinate reduction, the other marked quotient proofs, outer descent, normal 2-subgroup extension and final theorem are not proved in Lean by these files. Graph results here use only Lean's printed standard axioms when listed.
+| ReachableSquare.lean | Even-power derived-orbit containment and the full algebraic implication: global signed comparisons plus derived transitivity force the common affine linear part to be the identity, without order or parity hypotheses. No axioms. |
+| PointwiseAffine.lean | Uniformizes the two pointwise affine disjunctions and uses the signed derived-transitivity theorem; the upstream geometric comparison is still a hypothesis. |
+| ThetaSubstitution.lean | Equal-length dyadic-arm substitution preserves actual cyclic adjacency, simplicity, and exact length. |
+| ThetaLift.lean | Expands a genuine dyadic cycle of routed arm traversals to a simple cycle of length `2^(k+ℓ)`. Cross-arm disjointness follows from distinct typed fiber labels and injection at each slot, not from assuming expanded simplicity. The chart remains an input. |
+| FiniteShoreDescent.lean | Arithmetic strict decrease of contracted shore size, finite chain bound, and well-founded lifting through a local transfer; no axioms. |
+| DisplacementHulls.lean | For every add/neg-closed subset, containing the displacement image of T is equivalent to containing both displacement images of T² and T³. No axioms. |
+
+The row-derivation kernel is not yet wired to HNF/atlas data; the symbolic landmark is one profile, not the whole atlas. The group-to-fiber coordinate reduction, the other marked quotient proofs, construction of the Schreier arm charts, normal 2-subgroup extension and final theorem are not proved in Lean by these files. Graph results here use only Lean's printed standard axioms when listed.
 
 [Written theorem and proof map](../THEOREM-METABELIAN-SCHREIER.md).

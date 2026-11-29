@@ -93,7 +93,7 @@ The [normal 2-subgroup transfer](normal-two-transfer/PROOF.md) gives the same dy
 
 ## Lean proof checkpoints
 
-The [Lean checkpoint bundle](lean-checkpoints/README.md) formalizes the collision-certificate soundness engine, one actual size-nine displacement arithmetic profile, concrete finite affine fixtures, and several general affine algebra steps. The full atlas, group-coordinate reductions and end-to-end theorem remain outside this formal checkpoint.
+The [Lean checkpoint bundle](lean-checkpoints/README.md) formalizes the collision-certificate soundness engine, one actual size-nine displacement arithmetic profile, concrete finite affine fixtures, and general affine algebra steps. It also checks the strict natural-number descent and the simple-cycle lift given the requisite equal-arm fiber charts. The order-two algebraic proof from pointwise affine comparisons and derived transitivity to trivial linear part is kernel-checked separately. The full atlas, group-coordinate reductions and end-to-end theorem remain outside this formal checkpoint.
 
 ## Verification and scope
 

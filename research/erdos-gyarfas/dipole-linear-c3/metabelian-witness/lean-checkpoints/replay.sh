@@ -12,6 +12,9 @@ cp "$root"/*.lean "$build/"
 cd "$build"
 "$lean" -j1 -o TapeBranching.olean TapeBranching.lean
 export LEAN_PATH="$build${LEAN_PATH:+:$LEAN_PATH}"
-for f in RowDerivation TapeDemo ImageNineChart AffineNineDemo AffineInit ReachableSquareTerm; do
+for f in AffineInit ReachableSquare ThetaSubstitution; do
+  "$lean" -j1 -o "$f".olean "$f".lean
+done
+for f in RowDerivation TapeDemo ImageNineChart AffineNineDemo ReachableSquareTerm PointwiseAffine ThetaLift FiniteShoreDescent DisplacementHulls; do
   "$lean" -j1 "$f.lean"
 done
