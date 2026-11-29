@@ -53,3 +53,7 @@ The distinct contributions in this draft are the explicit jump algorithm for gen
 ## 5. Reproducibility
 
 Run `bash check.sh /path/to/math-proofs` from an environment with the repository Lean toolchain. Python replays can also run without Lean using Python 3. The actual DP checks weighted and unweighted objectives against literal extension enumeration for 2,280 inputs, including 100-bit weights and relabelings, plus 70 C6 gadget optimization cases and 76 literal pair-lift count checks; the separate structural replay checks 5,450 required-edge subsets across 408 posets. The audit reports theorem axioms. The pair-lift Lean theorem `JumpPairLift.orderEquiv` checks the exact bijection between dense original extensions and dense maximum-bump orders of the lift. The hardness consequence and treewidth and bit-time bounds are arguments in prose. The prototype is intended as a standalone reference on small inputs, not a benchmark or an optimized decomposition finder.
+
+## 6. Count feasible bump subsets, not their extensions
+
+The [signed preorder extension](COUNT-FEASIBLE-BUMP-SUBSETS.md) counts realizable required-edge subsets by size, and counts and samples maximum-weight subsets in the same treewidth time. It does not count their realizing linear extensions. The reference replay checks 1,172 cardinality and weighted-optimum histograms against literal orders, and a separate replay checks 408 Hasse graphs and a nontrivial join.

@@ -8,6 +8,6 @@ repo="$(cd "$1" && pwd)"
     lake env lean "$dir/$file.lean"
   done
 )
-for script in jump-dp-replay.py jump-hasse-witness-replay.py jump_has_tw_eth_c6_replay.py; do
+for script in jump-dp-replay.py jump-hasse-witness-replay.py jump_has_tw_eth_c6_replay.py jump-signed-selection-replay.py jump_required_subsets_signed_replay.py; do
   python3 "$dir/$script"
 done
