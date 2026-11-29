@@ -23,6 +23,12 @@ The row-derivation kernel is not yet wired to HNF/atlas data; the symbolic landm
 
 [Written theorem and proof map](../THEOREM-METABELIAN-SCHREIER.md).
 
-## Additional slit construction (Lean 4.33.1)
+## Additional slit construction
 
-Run `sh replay-slits-4.33.1.sh /path/to/lean` with Lean 4.33.1. This independent stdin replay builds both physical slit embeddings, explicit simple 4/8/16-cycles when the commuting comparisons fail uniformly, and the composed implication: no such cycle, commuting comparisons, a shared linear map and derived transitivity on the false row force the linear map to be the identity. It assumes the two-row affine input and does not close the translation-only case. It is checked on 4.33.1 only; it is not part of the pinned 4.27.0 replay above. The composed endpoint uses only `propext` and `Quot.sound`.
+Run `sh replay-slits-4.33.1.sh /path/to/lean` with Lean 4.33.1. This independent stdin replay builds both physical slit embeddings, explicit simple 4/8/16-cycles when the commuting comparisons fail uniformly, and the composed implication: no such cycle, commuting comparisons, a shared linear map and derived transitivity on the false row force the linear map to be the identity. The endpoint here assumes the two-row affine input. `TranslationClosure.lean` then completes this entire commuting branch: fixed-free repeated marks, both commuting comparisons, and derived transitivity on one row force an actual simple cycle of length 4, 8, or 16. It needs neither finite nor odd fibers. It also passed the pinned Lean 4.27.0 module replay and is included in the main replay. The separate stdin script was independently checked on both versions. The composed endpoint uses only `propext` and `Quot.sound`.
+
+## Labelled quotient lift
+
+`MarkedDyadicLaps.lean` constructs a simple actual labelled cycle from a dyadic quotient cycle and an injective return map with an exact dyadic first return. It derives vertex distinctness across laps, checks every adjacency including the seam, and excludes a one-lap quotient digon when its labels are distinct and the upstairs labelled edges are proper. `DyadicPeriods.lean` eliminates the exact-first-return premise: from any given dyadic return the least positive return divides it and is therefore dyadic. The composed graph lemma continues to assume prefix transport and at least one dyadic return; existence of a suitable return for a normal 2-subgroup action is still a separate group-theoretic step. Standard Lean axioms only.
+
+`AffineAveraging.lean` separately produces an exact dyadic first return of an affine map from any positive seed return, by averaging the orbit under the dyadic power. Its explicit algebra interface includes an inverse for every odd scalar. That interface is not yet derived for concrete normal 2-fibers in Lean; the proof does not replace the written nonabelian central-orbit argument.
