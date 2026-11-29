@@ -235,3 +235,10 @@ cutoff improvement on a different branch, regardless of the parity
 of the deficit. A maximal missing-edge matching yields either a
 density saving or a prescribed-endpoint path after block contraction.
 This is also a paper result with executable controls.
+
+[An unconditional square-root improvement](UNIFORM-SQUARE-ROOT.md)
+lowers the sufficient cutoff to
+7(k−1)−max(1,floor(sqrt(k−1)/400)) for all k ≥ 4.
+This is a paper theorem, not a new Lean verification. Its proof
+joins large-deficit packing, low-degree block contraction, and
+a small-cover dichotomy built from doubled triples.
