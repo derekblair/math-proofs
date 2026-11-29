@@ -155,3 +155,11 @@ with the previously verified attainment family, this gives the
 exact maximum at every Δ ≥ 7(k−1). The extra degree improvement to
 7(k−1)−1 remains a paper proof, not a Lean claim.
 Replay with `bash replay-sharp-extremal-seven.sh`.
+
+[The refined light-pair budget](LightPairOmittedSaving.lean) passes
+Lean: it recovers at least one omitted edge per deficit slot for four
+or more slots, and two edges for three slots. Distinct combinations
+of large pairs forbid distinct internal edges; the proof also handles
+absent matching slots without treating them as actual edges or vertices.
+Replay with `bash replay-light-pair-saving.sh`. This is a component of
+the one-degree paper improvement, not its end-to-end verification.
