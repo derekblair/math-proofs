@@ -15,7 +15,7 @@ emit() {
       cat "$src/C8ActualWeightedIncidence.lean"
       tail -n +2 "$src/C8SingletonCharge.lean"
       ;;
-    a|b|cd|core)
+    a|b|cd|core|atlas)
       cat "$src/C8MatchingBound.lean"
       tail -n +2 "$src/C8ShardedAtlas.lean"
       tail -n +2 "$src/C8MatchingFiveAtlasPilot.lean"
@@ -25,6 +25,12 @@ emit() {
         cd) tail -n +2 "$src/C8MatchingFiveAtlasSeeds4To10.lean"
             tail -n +2 "$src/C8MatchingFiveAtlasSeeds11To17.lean" ;;
         core) tail -n +2 "$src/C8MatchingFiveAtlasCore.lean" ;;
+        atlas)
+          for module in C8MatchingFiveAtlasSeed0 C8MatchingFiveAtlasSeeds1To3 \
+            C8MatchingFiveAtlasSeeds4To10 C8MatchingFiveAtlasSeeds11To17 C8MatchingFiveAtlasCore; do
+            tail -n +2 "$src/$module.lean"
+          done
+          tail -n +6 "$src/C8MatchingFiveAtlas.lean" ;;
       esac
       ;;
     *) return 2 ;;
