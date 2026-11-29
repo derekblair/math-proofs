@@ -10,3 +10,6 @@ Lean checks the supporting finite/algebraic certificates, not all of the analyti
 
 - [Actual six-label threshold perimeter](balance-six-actual-census.md): no six-label obstruction through 13 elements; gives an unlimited-size four-omission-type condition, and an abstract certificate that endpoint product weights alone are inadequate. The unconditional actual threshold still lies between 6 and 10.
 - [Regular omissions with a central neutral block](balance-regular-hammock.md): both orientations of a designated pair are at least 51/151 for five or more labels, improving to 9/25 for six or more under the stated regularity and exterior decomposition assumptions.
+
+- [Disjoint omission types](balance-disjoint-omissions.md): five designated labels suffice without a size cap on those types, in arbitrary ambient order; three fail and four remains open in the stated subclass.
+- [All-moment marked-gap inequality](balance-marked-gap-all-moments.md): strengthens the harmonic bound to all positive moments, improving the heavy-first threshold in the cap-two setting.
