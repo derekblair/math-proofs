@@ -1,0 +1,4 @@
+'ShieldedChord.prescribed' depends on axioms: [propext]
+'ShieldedChord.simple_circuits' depends on axioms: [propext]
+'ShieldedChord.exact_edge_multiplicity' depends on axioms: [propext]
+'ShieldedChord.graph_fixture' depends on axioms: [propext]

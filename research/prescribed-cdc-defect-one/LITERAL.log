@@ -1,0 +1,3 @@
+vertices 22 edges 33 exact prescribed cover circuits 11
+NZ flow counts original/bad-defect/good-defect 0 0 18
+Gauges for fixed literal defect flow [('chord', 96), ('split', 32), ('unaligned', 128)]
