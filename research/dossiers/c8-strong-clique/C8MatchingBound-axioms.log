@@ -16,3 +16,10 @@ C8Skeleton.AmbientBits.cycle_free: propext, Classical.choice, Quot.sound.
 C8Skeleton.Completion.from_ambient: propext, Classical.choice, Quot.sound.
 C8Skeleton.CompletionCert.covers_ambient: propext, Classical.choice, Quot.sound.
 C8Skeleton.middle_realized_bank: propext, Classical.choice, Quot.sound.
+
+Exact matching-six atlas source SHA256 3058b8a8510f9ec6450102f9836530cd61f89befdc2b2fa7e3ef8306debf391a; pinned Mac lean --stdin exit 0.
+C8Skeleton.missingEdges_listed: propext, Quot.sound.
+C8Skeleton.acceptPacked_ok: propext.
+C8Skeleton.support6Case0, support6Case1, support6Case2: each propext only.
+C8Skeleton.support6_cases: propext, Quot.sound.
+C8Skeleton.support6_atlas: propext, Classical.choice, Quot.sound.
