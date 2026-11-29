@@ -1,0 +1,13 @@
+rooted labelled four-support nonfull noK profiles 9011
+left 0 pairs 1 pair-cutpossible 0 atoms 0
+left 1000 pairs 501501 pair-cutpossible 145486 atoms 425
+left 2000 pairs 2003001 pair-cutpossible 602855 atoms 727
+left 3000 pairs 4504501 pair-cutpossible 1524945 atoms 979
+left 4000 pairs 8006001 pair-cutpossible 2857219 atoms 1237
+left 5000 pairs 12507501 pair-cutpossible 4571351 atoms 1607
+left 6000 pairs 18009001 pair-cutpossible 6588987 atoms 1843
+left 7000 pairs 24510501 pair-cutpossible 8895334 atoms 1944
+left 8000 pairs 32012001 pair-cutpossible 12791820 atoms 2092
+left 9000 pairs 40513501 pair-cutpossible 18379821 atoms 2176
+pair composition checked 40603566 hidden-cutpossible 18465742 empty 0 full 6396294 pure 10721271 atoms 2176
+FINISHED balanced Helly 9011 paired atoms 2176 disjoint 153 cutpossible 0
