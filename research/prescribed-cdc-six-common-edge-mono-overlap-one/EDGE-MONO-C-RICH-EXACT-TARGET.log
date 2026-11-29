@@ -1,0 +1,6 @@
+lower 4-support stencils 201
+literal surviving upper roots 8495
+shape 7 57 endpoint 522638 tested 51184 eligible 42717 H 21597 V 25354 cuts 25715 scalar 25652
+shape 7 58 endpoint 522638 tested 17821 eligible 5364 H 1116 V 1116 cuts 1116 scalar 1116
+shape 14 51 endpoint 522638 tested 28543 eligible 4165 H 3223 V 3272 cuts 3358 scalar 3358
+DONE literal targets 3973

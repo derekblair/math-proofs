@@ -1,0 +1,113 @@
+cut-capped minimal stencils 18675
+start 5040 literal 1164 canonical targets
+reverse color closure 6386 probes 34455375
+size 240 states 1 rounds 1
+size 230 states 1 rounds 1
+size 225 states 1 rounds 1
+size 220 states 12 rounds 1
+size 215 states 1 rounds 1
+size 210 states 20 rounds 1
+size 205 states 7 rounds 1
+size 200 states 28 rounds 1
+size 195 states 11 rounds 1
+size 190 states 48 rounds 2
+size 185 states 15 rounds 1
+size 180 states 46 rounds 1
+size 175 states 29 rounds 1
+size 170 states 76 rounds 1
+size 165 states 31 rounds 1
+size 160 states 125 rounds 1
+size 155 states 28 rounds 1
+size 150 states 61 rounds 1
+size 145 states 17 rounds 1
+size 140 states 123 rounds 1
+size 135 states 15 rounds 1
+size 130 states 161 rounds 1
+size 125 states 18 rounds 1
+size 120 states 83 rounds 1
+size 115 states 16 rounds 1
+size 110 states 36 rounds 1
+size 105 states 17 rounds 1
+size 100 states 60 rounds 1
+size 95 states 12 rounds 1
+size 90 states 61 rounds 1
+size 85 states 8 rounds 1
+size 80 states 62 rounds 1
+size 75 states 3 rounds 1
+size 70 states 2 rounds 1
+size 65 states 1 rounds 1
+size 60 states 3 rounds 1
+size 55 states 3 rounds 1
+size 50 states 2 rounds 1
+size 45 states 5 rounds 1
+size 40 states 1 rounds 1
+size 35 states 3 rounds 1
+size 30 states 6 rounds 1
+size 25 states 5 rounds 1
+literal births 4973981
+terminal 0 checks 61791 color 0 cut root 0 adv 0 states 0
+terminal 100 checks 41532540 color 0 cut root 0 adv 0 states 0
+terminal 200 checks 126755388 color 52 cut root 0 adv 0 states 0
+terminal 300 checks 248858168 color 374 cut root 64 adv 120 states 7
+terminal 400 checks 353394542 color 634 cut root 202 adv 136 states 15
+terminal 500 checks 452115681 color 808 cut root 278 adv 152 states 20
+terminal 600 checks 591822859 color 1491 cut root 383 adv 236 states 30
+terminal 700 checks 667892668 color 1554 cut root 383 adv 252 states 31
+terminal 800 checks 784576718 color 1937 cut root 393 adv 300 states 34
+terminal 900 checks 934889882 color 2040 cut root 393 adv 300 states 34
+terminal 1000 checks 1163367550 color 2191 cut root 411 adv 340 states 38
+terminal 1100 checks 1446881337 color 6286 cut root 2286 adv 1343 states 71
+terminal 1200 checks 1654735517 color 10208 cut root 2867 adv 1434 states 92
+terminal 1300 checks 1755673724 color 10271 cut root 2867 adv 1441 states 93
+terminal 1400 checks 1792239073 color 10271 cut root 2867 adv 1441 states 93
+terminal 1500 checks 1872674214 color 10592 cut root 2867 adv 1630 states 104
+terminal 1600 checks 1923115468 color 10592 cut root 2867 adv 1630 states 104
+terminal 1700 checks 1991129921 color 10625 cut root 2867 adv 1635 states 105
+terminal 1800 checks 2070428740 color 10876 cut root 2867 adv 1745 states 111
+terminal 1900 checks 2165806101 color 11031 cut root 2867 adv 1781 states 116
+terminal 2000 checks 2257195859 color 11047 cut root 2867 adv 1781 states 116
+terminal 2100 checks 2307291790 color 11047 cut root 2867 adv 1781 states 116
+terminal 2200 checks 2404954693 color 11127 cut root 2867 adv 1813 states 118
+terminal 2300 checks 2477513783 color 11160 cut root 2867 adv 1813 states 118
+terminal 2400 checks 2524888397 color 11176 cut root 2867 adv 1829 states 119
+terminal 2500 checks 2621836260 color 11232 cut root 2867 adv 1851 states 123
+terminal 2600 checks 2704019989 color 11693 cut root 2867 adv 2082 states 128
+terminal 2700 checks 2760959539 color 11793 cut root 2867 adv 2135 states 133
+terminal 2800 checks 2863634765 color 12009 cut root 2867 adv 2231 states 138
+terminal 2900 checks 2991005415 color 12381 cut root 2867 adv 2327 states 142
+terminal 3000 checks 3112871868 color 12960 cut root 2867 adv 2403 states 145
+terminal 3100 checks 3155851034 color 12960 cut root 2867 adv 2403 states 145
+terminal 3200 checks 3237591942 color 12960 cut root 2867 adv 2403 states 145
+terminal 3300 checks 3269428918 color 12960 cut root 2867 adv 2403 states 145
+terminal 3400 checks 3310491947 color 12960 cut root 2867 adv 2403 states 145
+terminal 3500 checks 3347234270 color 12960 cut root 2867 adv 2403 states 145
+terminal 3600 checks 3389418376 color 12979 cut root 2867 adv 2421 states 146
+terminal 3700 checks 3442281828 color 12999 cut root 2867 adv 2421 states 146
+terminal 3800 checks 3498044067 color 13001 cut root 2867 adv 2421 states 146
+terminal 3900 checks 3542550035 color 13033 cut root 2867 adv 2453 states 148
+terminal 4000 checks 3577040328 color 13033 cut root 2867 adv 2453 states 148
+terminal 4100 checks 3610890016 color 13033 cut root 2867 adv 2453 states 148
+terminal 4200 checks 3635039800 color 13033 cut root 2867 adv 2453 states 148
+terminal 4300 checks 3662451075 color 13033 cut root 2867 adv 2453 states 148
+terminal 4400 checks 3707759373 color 13033 cut root 2867 adv 2453 states 148
+terminal 4500 checks 3748022529 color 13033 cut root 2867 adv 2453 states 148
+terminal 4600 checks 3789525909 color 13033 cut root 2867 adv 2453 states 148
+terminal 4700 checks 3827397304 color 13033 cut root 2867 adv 2453 states 148
+terminal 4800 checks 3886177392 color 13037 cut root 2867 adv 2455 states 149
+terminal 4900 checks 3914509560 color 13037 cut root 2867 adv 2455 states 149
+terminal 5000 checks 3970732273 color 13037 cut root 2867 adv 2455 states 149
+terminal 5100 checks 4009771818 color 13042 cut root 2867 adv 2455 states 149
+terminal 5200 checks 4062671190 color 13059 cut root 2867 adv 2455 states 149
+terminal 5300 checks 4113017334 color 13107 cut root 2867 adv 2455 states 149
+terminal 5400 checks 4179791464 color 13223 cut root 2867 adv 2472 states 151
+terminal 5500 checks 4247273102 color 13285 cut root 2867 adv 2490 states 153
+terminal 5600 checks 4286101126 color 13285 cut root 2867 adv 2490 states 153
+terminal 5700 checks 4336329364 color 13287 cut root 2867 adv 2490 states 153
+terminal 5800 checks 4362001714 color 13287 cut root 2867 adv 2490 states 153
+terminal 5900 checks 4399248360 color 13287 cut root 2867 adv 2490 states 153
+terminal 6000 checks 4434386397 color 13287 cut root 2867 adv 2490 states 153
+terminal 6100 checks 4470740465 color 13287 cut root 2867 adv 2490 states 153
+terminal 6200 checks 4510161890 color 13287 cut root 2867 adv 2490 states 153
+terminal 6300 checks 4571039710 color 13295 cut root 2867 adv 2490 states 153
+backtrace live masks 281 surviving initial 166
+DONE states 6386 checks 4613423362 color 13295 cut root 2867 adv 2490 states 153
