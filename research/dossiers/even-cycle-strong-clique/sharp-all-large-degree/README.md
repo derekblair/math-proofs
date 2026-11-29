@@ -170,3 +170,10 @@ orientations with exactly three missing heavy roots. The theorem
 takes that branch as an explicit hypothesis. It is not a proof of
 the complete one-degree improvement. Replay with
 `bash replay-minus-one-reduction.sh`.
+
+[Equality for the path-density bound at four vertices](PathFourEquality.lean)
+now passes Lean, including isolation, exact completeness, and
+equality after removing one K₄. The [four-row equality argument](FOUR-SLOT-EQUALITY.md)
+gives a simpler paper closure of the remaining case by lifting a
+weighted Hamilton order; that ordering and final assembly are not
+yet Lean-verified.
