@@ -1,0 +1,29 @@
+'MarkedTreeCut.optimum_lower' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.optimum_attained' depends on axioms: [propext]
+'MarkedTreeCut.complement_optimum' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.optimum_lipschitz' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.glued_cut_threshold' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.envelope_fork' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.envelope_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.envelope_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.incomparable_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.fork_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.dp_complete' does not depend on any axioms
+'MarkedTreeCut.dp_sound' does not depend on any axioms
+'MarkedTreeCut.profile_nonempty' does not depend on any axioms
+'MarkedTreeCut.zero_glue_iff_common' depends on axioms: [Quot.sound]
+'MarkedTreeCut.reroot_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.two_orientation_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.no_ghost_tripod' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.cuts_reroot_once' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.robust_reroot' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.obstruction_swap' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.obstruction_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.obstruction_rotate₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.find_birth_in_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.sparse_ghosts_rule_out_all_obstructions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.robust_has_flow_of_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveCutFrontier.number_of_frontier_forms' does not depend on any axioms
+'FiveCutFrontier.operation_tables_close' does not depend on any axioms
+'FiveMarkGhosts.exact_ghost_sizes' depends on axioms: [propext]
+'FiveMarkGhosts.large_and_small_have_distinct_geometry' depends on axioms: [propext]
