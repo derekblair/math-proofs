@@ -1,0 +1,11 @@
+total 103098 unique 2637
+feasible: 13004
+hairy: 3
+paired: 12968
+compatibility scopes: 32
+compatibility domains: 2471
+domain paired: 2460
+domain charge: 10
+forced singleton: 1
+direct dual: 1
+Matching-four simplified proof checks passed.

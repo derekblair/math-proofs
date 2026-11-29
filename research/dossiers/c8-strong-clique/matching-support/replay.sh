@@ -5,7 +5,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 mode="${1:-}"
-if [[ "$mode" != "" && "$mode" != "--degree-six" && "$mode" != "--degree-five" && "$mode" != "--degree-three-four" && "$mode" != "--matching-five-simplified" ]]; then exit 2; fi
+if [[ "$mode" != "" && "$mode" != "--degree-six" && "$mode" != "--degree-five" && "$mode" != "--degree-three-four" && "$mode" != "--matching-five-simplified" && "$mode" != "--matching-four-simplified" ]]; then exit 2; fi
 # Dump the rows from the existing minimal-skeleton generator.
 python3 - "$src/../seven_matching_skeleton_degree7.cpp" <<'PY'
 import sys
@@ -45,6 +45,12 @@ if [[ "$mode" == "--degree-five" || "$mode" == "--degree-three-four" ]]; then
       python3 -B "$src/small_degree.py" banks.txt "$cap"
     done
   fi
+  exit 0
+fi
+if [[ "$mode" == "--matching-four-simplified" ]]; then
+  ./completions 4 < banks.txt > c8supportUnique4.data 2> unique4.log
+  grep -Fx 'total 103098 unique 2637' unique4.log
+  python3 -B "$src/k4_simplified.py" c8supportUnique4.data
   exit 0
 fi
 if [[ "$mode" == "--matching-five-simplified" ]]; then
