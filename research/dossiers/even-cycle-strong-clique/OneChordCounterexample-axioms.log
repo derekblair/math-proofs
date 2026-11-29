@@ -1,0 +1,16 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Lean stdin SHA-256: a97597f28959624c61024b55d97922f53e9f712e90fda5fb75a15dcb1a6fec95
+Exit status: 0
+'OneChordCycle.free_of_one_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneChordFamily.no_even_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneChordFamily.card_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneChordFamily.degree_of_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneChordFamily.degree_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneChordFamily.all_edges_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneChordFamily.boundary_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneChordFamily.witness10_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneChordFamily.witness10_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneChordFamily.witness10_exact_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneChordFamily.witness10_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneChordFamily.witness10_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneChordFamily.witness10_violates' depends on axioms: [propext, Classical.choice, Quot.sound]
