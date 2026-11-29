@@ -122,3 +122,9 @@ vertex-disjoint and cannot both be used. The exact source
 [replayed on the pinned toolchain](C8MaximumMatchingCount-axioms.log).
 This does not prove the sharp bound in the intermediate matching
 sizes 4, 5 and 6, or the three-matching refinement at Δ = 6.
+
+## Degree-six small matching and the ambient chart interface
+
+The actual maximum matching theorem now also gives the degree-six bound of 23 when the maximum matching has at most three edges. If one matched endpoint has no outside H-neighbor, choose it as secondary to save one in the count; otherwise every support endpoint has at most one outside H-neighbor and the complete support plus its exterior edges contributes at most 21. See `C8MaxMatching.degree_six_small_matching_bound` in [C8MaximumMatchingCount.lean](C8MaximumMatchingCount.lean).
+
+[C8MatchingBound.lean](C8MatchingBound.lean) now constructs a realized matching skeleton for sizes four through six. It proves soundness of the generic completion certificate: each step branches on absence/presence of an ambient support edge, optionally cutting its presence by an explicit C8. Once the list contains every edge not already in the skeleton, a checked certificate covers the exact ambient adjacency up to the given isomorphism. The full 3,122-chart certificate corpus and the subsequent degree/packing checks are not yet kernel-replayed. The upper bounds still are not end-to-end Lean theorems.

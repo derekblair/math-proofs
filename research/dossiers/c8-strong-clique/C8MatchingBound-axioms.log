@@ -8,3 +8,11 @@ C8Skeleton.no_strong_matching_eight: propext, Classical.choice, Quot.sound (unch
 C8CoreCount.card_edges_le: propext, Classical.choice, Quot.sound.
 C8Skeleton.card_edges_le_of_matching_seven: propext, Classical.choice, Quot.sound.
 No sorryAx or native_decide in these claims.
+
+Expanded exact source SHA256 3c838762ceacec62b0945a9182a66ab73430fcaca4639fb47c4cf3986173149b replayed on the same pinned toolchain (exit 0).
+C8Skeleton.CompletionCert.sound: propext.
+C8Skeleton.AmbientBits.extend: propext, Quot.sound.
+C8Skeleton.AmbientBits.cycle_free: propext, Classical.choice, Quot.sound.
+C8Skeleton.Completion.from_ambient: propext, Classical.choice, Quot.sound.
+C8Skeleton.CompletionCert.covers_ambient: propext, Classical.choice, Quot.sound.
+C8Skeleton.middle_realized_bank: propext, Classical.choice, Quot.sound.

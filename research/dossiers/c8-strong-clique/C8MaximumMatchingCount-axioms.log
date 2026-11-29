@@ -9,3 +9,8 @@ C8MaxMatching.edge_count_of_maximum
 C8MaxMatching.small_maximum_edge_bound
 C8MaxMatching.exists_maximum_indexed
 C8MaxMatching.small_matching_cap_edge_bound
+
+Integrated degree-six exact source SHA256 630774cb60793ab95f00d174986845ebdeffe51ba5fc0b52a1ef5fae03510bd5, 29701 bytes; pinned replay exit 0.
+C8OrientedCount.degree_six_from_opposite: propext, Classical.choice, Quot.sound.
+C8MaxMatching.degree_six_of_maximum: propext, Classical.choice, Quot.sound.
+C8MaxMatching.degree_six_small_matching_bound: propext, Classical.choice, Quot.sound.
