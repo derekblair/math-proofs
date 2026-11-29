@@ -306,14 +306,15 @@ theorem extension_prefix_slots_allowed {V : Type*} [PartialOrder V] [DecidableEq
     by_contra! h
     have h : j ≤ i := h
     rcases lt_or_eq_of_le h with hlt | equ
-    · exact (List.pairwise_iff_get.mp ext j i hlt) (by simpa [ei,ej] using hab)
+    · exact (List.pairwise_iff_get.mp ext j i hlt) (by rw [ei,ej]; exact hab)
     · exact (ne_of_lt hab) (ei.symm.trans ((congrArg (fun q => l.get q) equ).symm.trans ej))
   have core_inc : ∀ ⦃a b : V⦄, a ∈ H → a < b →
       prefixCore H l (l.idxOf a) + 1 ≤ prefixCore H l (l.idxOf b) := by
     intro a b ha h
     have hi := List.idxOf_lt_length_iff.mpr (all a)
     have step := prefixCore_step H l hi
-    rw [List.getElem_idxOf hi, if_pos ha] at step
+    rw [List.getElem_idxOf hi] at step
+    simp only [ha, ite_true] at step
     exact step ▸ prefixCore_mono H l (show l.idxOf a + 1 ≤ l.idxOf b from idx h)
   refine ⟨?_, ?_, ?_⟩
   · intro a b ha _ hab

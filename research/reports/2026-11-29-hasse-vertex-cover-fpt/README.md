@@ -219,3 +219,15 @@ claimed.
 All audited Lean statements above passed with only the standard axioms
 `propext`, `Classical.choice`, and `Quot.sound`. The full complexity theorem,
 including the construction of an executing machine, remains unformalized.
+
+The next verification bundle additionally covers the converse gap extraction,
+the actual fixed-type-word fiber labeling equivalence, concrete homogeneous
+polynomial dimension and the star evaluation points constructed from the
+generic minors, positive generalized Vandermonde nonvanishing, factorial
+dual matrix identities, conditional support descent, the exact rational
+adjugate iteration, and the deterministic interpolation/sample count.
+The support-layer link to the actual coefficient system and the full
+machine-level target are not yet proved. Run the complete exact checks as
+`bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh`
+from the repository root. The report checks are separate from the default
+Lean package CI.
