@@ -1,0 +1,3 @@
+# Exact canonical boundary flux
+
+Write B=I+3A with canonical positive vectors x=B⁻¹1 and y=B⁻ᵀ1. For any subset C, multiply (Bx)_u=1 by y_u and (Bᵀy)_u=1 by x_u, then subtract and sum over u∈C. Diagonal terms cancel and so do internal arcs (rename endpoints). Thus y(C)−x(C)=3∑_{u∈C,v∉C}(y_u x_v A_uv−y_v x_u A_vu). If C is a component after deleting a separator K, all nonzero external terms have v∈K. Since incidence to K is fixed by the signature, this depends only on aggregate x/y masses per signature class and separator weights, not the internal realization. This is an exact bilinear necessary condition, not a proof of the remaining branch.
