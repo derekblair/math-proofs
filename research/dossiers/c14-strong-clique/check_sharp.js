@@ -261,7 +261,7 @@ for(let q=0;q<=13;q++){
    const b=m-q-a,l=a+b,robust=q+b;
    const R=a*(3*m-q+1)-a*(a+1)/2+b*(2*m-q+10)-l*(l-1)/2;
    const raw=R-e-a*Math.max(0,robust-1);
-   const target=13*35-78-q*35;
+   const target=13*34-78-q*34;
    if(raw-l*(q-alpha)<=target)continue;
    if(m!==13)throw new Error("Unexpected matching order");
    need=Math.max(need,raw-target);
@@ -287,5 +287,5 @@ return stats;
 }
 const report=check();
 const sums=(f)=>report.reduce((acc,row)=>acc+row[f],0);
-if(sums("vectors")!==52781||sums("calls")!==123577)throw Error(JSON.stringify(report));
+if(sums("vectors")!==403469||sums("calls")!==2351935)throw Error(JSON.stringify(report));
 console.log(JSON.stringify(report));
