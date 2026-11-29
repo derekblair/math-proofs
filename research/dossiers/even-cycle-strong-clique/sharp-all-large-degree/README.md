@@ -96,3 +96,10 @@ shape. The [general path induction](MatchingPathInduction.lean) verifies
 the recursive step of Lemma 4.2, leaving two short local repair cases
 as explicit premises. Replay with `bash replay-matching-path-induction.sh`.
 This is progress toward the cap, not a proof of the cap.
+
+Both short repair cases of Lemma 4.2 now pass Lean, so
+[the complete compatible-path lemma](MatchingPathRepairs.lean) has no
+repair premise. The [terminal-pair invariant](MatchingPathTerminal.lean)
+and [ambient matching-to-pair-label transfer](MatchingPairRelabel.lean)
+also pass Lean. Replay with `bash replay-matching-path-complete.sh`.
+Claims 4.4–4.6 are still needed for the general matching cap.
