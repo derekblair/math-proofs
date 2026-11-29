@@ -10,3 +10,5 @@ Input: a finite quotient poset together with positive binary-encoded chain lengt
 Run the JavaScript files with Node.js; the Lean companions check supporting identities, not the entire algorithm. The report discusses the relevant GreedLex and graph-theoretic prior work; no priority claim.
 - [Counting full optimum orders and histograms](jump-count-optimal-orders-treewidth.md): exact XP in cover treewidth, FPT in cover treewidth plus optimal run count, and FPT in incomparability treewidth. This is distinct from counting only the optimal bump sets.
 - [Exact low-jump counts for binary chain substitutions](jump-compressed-low-count-treewidth.md): count the optimal orders or a low-jump prefix without expanding binary-length chains, in fixed-parameter time in width and the number of requested runs.
+
+- [Hierarchical low-jump counts](jump-compressed-hierarchical.md): Exact low-jump coefficients on lexicographic substitution DAGs with binary-chain leaves and supplied bounded-cover-width quotient decompositions. Two endpoint flags, fast subset convolution, and exact unexpanded depth-120 replay.
