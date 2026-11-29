@@ -45,3 +45,5 @@ A separate [prime-field multipartite simulator bound](refresh-multipartite-simul
 - [Chi-square transcript bound and chronological composition](refresh-chi-square-composition.md): no discarded bad-leaf term; for fully independent fresh stages with current-only reads, the per-stage second moments multiply. The theorem concerns ideal shares and pathwise budgets, not a cryptosystem.
 
 - [Shannon leakage versus guessing](refresh-ideal-shannon.md): the ideal one-step Shannon bound is quadratic in the pad bias, but guessing amplification can be linear in the same model. Exact independent replay and Lean scalar aggregation included. No change to standardized encryption.
+
+- [Exact noisy quantum parity readout](pq-quantum-parity-refresh.md): an ideal independent-epoch model reduces exactly to binary product state testing. Pure and commuting erasure readouts with the same single-epoch trace distance accumulate differently. Exact replay and scalar Lean accompany the written operator argument; no operational cryptography claim.
