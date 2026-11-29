@@ -1,0 +1,143 @@
+rep F3 1 rows 18 cache 2299 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 2 rows 6 cache 1747 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 3 rows 3 cache 1779 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 4 rows 9 cache 2449 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 5 rows 36 cache 1864 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 6 rows 9 cache 2449 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 7 rows 3 cache 1779 fewer-than-9 84 projected-cover 0 steps 0
+SURVIVOR F3 8 mask 98 rows 12 2269396298891778 4507998756013060 140892123971592 70446120706080 1126999687299136 283674537394304 9007476313690113 571746182760704 35768488755216
+SURVIVOR F3 8 mask 140 rows 12 2260596988839938 4521193962996228 140840601133064 70660818735136 1126450200117312 282574623735936 9007345287839745 567352295163136 37383730921488
+SURVIVOR F3 8 mask 273 rows 12 2269394155602945 9015996425699844 35476496982024 70471840186384 563500246499456 1126999553245440 145139863392258 4505798921160768 281621006712864
+rep F3 8 rows 144 cache 2271 fewer-than-9 81 projected-cover 3 steps 30
+SURVIVOR F3 10 mask 98 rows 18 4507998756013060 140892123971592 283674537394304 2269396298891778 70446120706080 1126999687299136 9007476313690113 571746182760704 35768488755216
+SURVIVOR F3 10 mask 140 rows 18 2260596988839938 70660818735136 1126450200117312 4521193962996228 140840601133064 282574623735936 9007345287839745 567352295163136 37383730921488
+SURVIVOR F3 10 mask 273 rows 18 9015996425699844 35476496982024 563500246499456 2269394155602945 70471840186384 1126999553245440 145139863392258 4505798921160768 281621006712864
+rep F3 10 rows 234 cache 2307 fewer-than-9 81 projected-cover 3 steps 30
+SURVIVOR F3 12 mask 98 rows 12 2269396298891778 4507998756013060 140892123971592 70446120706080 1126999687299136 283674537394304 9007476313690113 571746182760704 35768488755216
+SURVIVOR F3 12 mask 140 rows 12 2260596988839938 4521193962996228 140840601133064 70660818735136 1126450200117312 282574623735936 9007345287839745 567352295163136 37383730921488
+SURVIVOR F3 12 mask 273 rows 12 2269394155602945 9015996425699844 35476496982024 70471840186384 563500246499456 1126999553245440 145139863392258 4505798921160768 281621006712864
+rep F3 12 rows 147 cache 2538 fewer-than-9 81 projected-cover 3 steps 30
+rep F3 13 rows 18 cache 2299 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 14 rows 6 cache 1747 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 15 rows 177 cache 2025 fewer-than-9 81 projected-cover 0 steps 11
+SURVIVOR F3 16 mask 84 rows 9 571750342492161 2252074859495426 74769005285380 4503771434451464 37384469612560 140823404486688 9008299305337920 299075756900480 1126449931419904
+SURVIVOR F3 16 mask 161 rows 9 4503883103608833 9009398414376962 44014825406468 70454710648840 158330764919824 281612956729888 563499978850368 1130300101101696 2252903653839104
+SURVIVOR F3 16 mask 266 rows 9 4504153678807041 141837142593538 2251870714216452 70677998608392 1134697140748304 52793740100640 565149513875520 9007345284678272 285873295853824
+rep F3 16 rows 120 cache 2169 fewer-than-9 78 projected-cover 3 steps 39
+SURVIVOR F3 17 mask 73 rows 9 74783972663297 1134696541061122 299067305394180 4503670511109128 140909320618000 35467907043360 563499977998400 9008303061862528 2253999911731968
+SURVIVOR F3 17 mask 146 rows 9 1130298492452865 290271208177666 87978118488068 140840584364040 35330434535440 4503876719871008 9007753305786432 2252900399579776 565149246226688
+SURVIVOR F3 17 mask 292 rows 9 567348270530561 1134696541061122 52785156460548 70454660309000 140909320618000 2252075832443424 4504151530931264 9008303061862528 283674135265536
+rep F3 17 rows 162 cache 2121 fewer-than-9 81 projected-cover 3 steps 30
+SURVIVOR F3 18 mask 73 rows 9 74783972663297 1134696541061122 299067305394180 4503670511109128 140909320618000 35467907043360 563499977998400 9008303061862528 2253999911731968
+SURVIVOR F3 18 mask 146 rows 9 1130298492452865 290271208177666 87978118488068 140840584364040 35330434535440 4503876719871008 9007753305786432 2252900399579776 565149246226688
+SURVIVOR F3 18 mask 292 rows 9 567348270530561 1134696541061122 52785156460548 70454660309000 140909320618000 2252075832443424 4504151530931264 9008303061862528 283674135265536
+rep F3 18 rows 162 cache 2121 fewer-than-9 81 projected-cover 3 steps 30
+SURVIVOR F3 19 mask 73 rows 15 299067305394180 4503670511109128 74783972663297 1134696541061122 140909320618000 35467907043360 563499977998400 9008303061862528 2253999911731968
+SURVIVOR F3 19 mask 146 rows 15 1130298492452865 35330434535440 9007753305786432 290271208177666 87978118488068 140840584364040 4503876719871008 2252900399579776 565149246226688
+SURVIVOR F3 19 mask 292 rows 15 1134696541061122 70454660309000 567348270530561 52785156460548 140909320618000 2252075832443424 4504151530931264 9008303061862528 283674135265536
+rep F3 19 rows 459 cache 1641 fewer-than-9 63 projected-cover 3 steps 80
+rep F3 20 rows 114 cache 2484 fewer-than-9 81 projected-cover 0 steps 11
+rep F3 21 rows 18 cache 2376 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 22 rows 33 cache 2145 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 23 rows 15 cache 1860 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 24 rows 15 cache 1860 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 25 rows 33 cache 2145 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 28 rows 18 cache 2376 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 29 rows 18 cache 2376 fewer-than-9 84 projected-cover 0 steps 0
+rep F3 30 rows 18 cache 2376 fewer-than-9 84 projected-cover 0 steps 0
+SURVIVOR F3 34 mask 98 rows 18 2269396298891778 4507998756013060 140892123971592 70446120706080 1126999687299136 283674537394304 9007476313690113 571746182760704 35768488755216
+SURVIVOR F3 34 mask 140 rows 18 2260596988839938 70660818735136 1126450200117312 4521193962996228 140840601133064 282574623735936 9007345287839745 567352295163136 37383730921488
+SURVIVOR F3 34 mask 273 rows 18 9015996425699844 35476496982024 563500246499456 2269394155602945 70471840186384 1126999553245440 145139863392258 4505798921160768 281621006712864
+rep F3 34 rows 198 cache 2721 fewer-than-9 81 projected-cover 3 steps 30
+rep CYCLIC 1 rows 15 cache 2136 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 2 rows 0 cache 1863 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 3 rows 3 cache 1836 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 4 rows 12 cache 2103 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 5 rows 0 cache 2232 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 6 rows 0 cache 1494 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 7 rows 3 cache 1974 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 8 rows 12 cache 1731 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 9 rows 12 cache 1482 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 10 rows 3 cache 1410 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 11 rows 3 cache 1974 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 12 rows 0 cache 1836 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 13 rows 12 cache 2103 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 14 rows 0 cache 2232 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 15 rows 3 cache 1728 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 16 rows 6 cache 1740 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 17 rows 6 cache 1722 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 18 rows 12 cache 2022 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 19 rows 0 cache 2001 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 20 rows 3 cache 1875 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 21 rows 9 cache 1671 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 22 rows 3 cache 1857 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 23 rows 12 cache 1482 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 24 rows 0 cache 1995 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 25 rows 0 cache 1941 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 26 rows 21 cache 1494 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 27 rows 21 cache 1494 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 28 rows 9 cache 1707 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 29 rows 9 cache 1671 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 30 rows 12 cache 1731 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 31 rows 9 cache 1872 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 32 rows 0 cache 1944 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 33 rows 9 cache 2097 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 34 rows 6 cache 1740 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 35 rows 12 cache 1770 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 36 rows 3 cache 1812 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 37 rows 12 cache 1920 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 38 rows 0 cache 1782 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 39 rows 3 cache 1833 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 40 rows 27 cache 1848 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 41 rows 9 cache 1872 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 42 rows 3 cache 1857 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 43 rows 0 cache 1950 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 44 rows 9 cache 1852 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 45 rows 15 cache 1983 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 46 rows 3 cache 1848 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 47 rows 3 cache 1836 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 48 rows 0 cache 1836 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 49 rows 3 cache 1974 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 50 rows 3 cache 1974 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 51 rows 3 cache 1410 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 52 rows 15 cache 1983 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 53 rows 15 cache 2136 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 54 rows 0 cache 1941 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 55 rows 3 cache 1875 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 56 rows 0 cache 2001 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 57 rows 3 cache 1965 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 58 rows 18 cache 1785 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 59 rows 0 cache 1494 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 60 rows 0 cache 1863 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 61 rows 12 cache 1758 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 62 rows 0 cache 1782 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 63 rows 0 cache 1866 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 64 rows 0 cache 1866 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 65 rows 12 cache 1758 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 66 rows 3 cache 1728 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 67 rows 6 cache 1722 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 68 rows 0 cache 1950 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 69 rows 9 cache 1852 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 70 rows 0 cache 2286 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 71 rows 0 cache 1590 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 72 rows 3 cache 1365 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 73 rows 12 cache 1920 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 74 rows 12 cache 1770 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 75 rows 3 cache 1812 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 76 rows 9 cache 1707 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 77 rows 18 cache 1785 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 78 rows 3 cache 1833 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 79 rows 3 cache 1965 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 80 rows 0 cache 1590 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 81 rows 12 cache 2022 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 82 rows 3 cache 1365 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 83 rows 3 cache 2022 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 84 rows 27 cache 1848 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 85 rows 3 cache 1848 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 86 rows 9 cache 2097 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 87 rows 12 cache 2001 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 88 rows 0 cache 1944 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 89 rows 0 cache 1995 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 90 rows 3 cache 2022 fewer-than-9 84 projected-cover 0 steps 0
+rep CYCLIC 91 rows 0 cache 2286 fewer-than-9 84 projected-cover 0 steps 0
+TOTAL reps 118 projected crowds 2757 cover steps 321 survivors 24
