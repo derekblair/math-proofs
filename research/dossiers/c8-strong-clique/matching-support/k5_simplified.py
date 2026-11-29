@@ -41,37 +41,40 @@ def relevant_masks(g):
             base = max(a.bit_count(), *(degrees[i]+1 for i in bits(a)))
             yield a,p,base
 
-def cliques(adj):
-    def visit(R, P, X):
-        if not (P | X):
-            yield R
-            return
-        u = next(bits(P | X))
-        for i in bits(P & ~adj[u]):
-            b = 1 << i
-            yield from visit(R | b, P & adj[i], X & adj[i])
-            P &= ~b
-            X |= b
-    yield from visit(0,(1 << len(adj))-1,0)
-
 def basic_cost(z,cap,w,b):
     return z + sum(cap[i] for i in bits(w)) + sum(cap[i] for i in bits(b))
 
-def witness(z, cap, bound, ty, singles):
+def deficit(t, w, b=0):
+    a,p=t
+    return p.bit_count()-(a&w).bit_count()-(a&b).bit_count()
+
+def witness(z, cap, bound, ty):
     for w,b in WEIGHTS:
-        cost = basic_cost(z,cap,w,b)
-        if cost > bound:
-            continue
-        for i,(a,p) in enumerate(ty):
-            d = p.bit_count()-(a&w).bit_count()-(a&b).bit_count()
-            if d>0:
-                if i not in singles:
-                    break
-                cost += d
-                if cost > bound:
-                    break
-        else:
+        if basic_cost(z,cap,w,b) <= bound and all(deficit(t,w,b)<=0 for t in ty):
             return w,b
+
+def charge_geometry_295(g, z, cap, ty):
+    # No maximal-clique enumeration. Start with stock at roots 0, 2, 4, 6.
+    w=85
+    assert basic_cost(z,cap,w,0)==23
+    assert len(ty)==64
+    positive=[t for t in ty if deficit(t,w)>0]
+    hard=[t for t in positive if not c8pair(g,t[0],t[0])]
+    assert hard==[(336,336),(517,517)]
+    assert c8pair(g,336,517)
+    for a,b in [(336,16),(517,4)]:
+        assert basic_cost(z,cap,w,b)==25
+        # An active type a rules out all distinct incompatible masks. Its own
+        # type is allowed to repeat, so we also check it explicitly here.
+        assert all(deficit(t,w,b)<=0 for t in ty
+                   if t[0]==a or not c8pair(g,a,t[0]))
+    # Neither hard type occurs. At most one of these charges can occur at all,
+    # since each clashes with itself as well as every other positive type.
+    soft=[t for t in positive if t not in hard]
+    assert len(soft)==13 and max(deficit(t,w) for t in soft)==2
+    assert all(c8pair(g,a,b)
+               for (a,_),(b,_) in itertools.combinations_with_replacement(soft,2))
+    return 23+2
 
 WEIGHTS=[(m,b) for m in range(ALL+1) if m.bit_count() <= 7 for b in
          ([0]+[1 << i for i in bits(m)] if m.bit_count()<7 else [0])]
@@ -134,32 +137,22 @@ for row,line in enumerate(rows):
             assert 5*delta-9<=bound
             report['hairy geometry']+=1
             continue
-        if witness(z,cap,bound,ty,set()) is not None:
+        if witness(z,cap,bound,ty) is not None:
             report['fixed dual']+=1
             continue
-        report['compatibility cap scopes']+=1
-        graph=[0]*len(ty)
-        for i,j in itertools.combinations(range(len(ty)),2):
-            if not c8pair(g,ty[i][0],ty[j][0]):
-                graph[i]|=1<<j; graph[j]|=1<<i
-        for dom in cliques(graph):
-            report['compatible type cliques']+=1
-            sub=[ty[i] for i in bits(dom)]
-            single={i for i,(a,p) in enumerate(sub) if c8pair(g,a,a)}
-            if witness(z,cap,bound,sub,single) is not None:
-                report['compatibility dual']+=1
-                continue
+        if row==295 and delta==7:
+            assert charge_geometry_295(g,z,cap,ty)==25<=bound
+            report['charge geometry']+=1
+        else:
             seen.add((row,delta))
-            geometry(row,g,d,z,delta,bound,sub)
+            geometry(row,g,d,z,delta,bound,ty)
             report['other geometry']+=1
 
 assert seen=={(r,d) for r in (31,54) for d in range(7,18)}|{(467,6),(467,7)}
 assert report['pointwise residual']==60
 assert report['hairy geometry']==12
 assert report['fixed dual']==23
-assert report['compatibility cap scopes']==25
-assert report['compatible type cliques']==74
-assert report['compatibility dual']==50
+assert report['charge geometry']==1
 assert report['other geometry']==24
 for key,value in report.items():
     print(f'{key}: {value}')
