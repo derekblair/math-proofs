@@ -1,0 +1,13 @@
+# Odd involutions in slope minus two
+
+Take the affine strip with left-to-right level steps \(0,1,-2\) and fiber actions \(I,I,Tb+v_e\). Assume the fiber \(M\) is a finite abelian group of odd order and \(T^2=I\). If \(|(T-I)M|>4\), a simple 16- or 32-cycle exists. When the levels are cyclic, the argument uses at most 9 same-shore level span, so it is valid for period \(N>9\) without assuming trivial wrap. The corresponding slope-three result uses the relabeling in the parent note.
+
+A prefix acting on the variable starting point \(b\) has value \(T^s b+C\), for its signed number \(s\) of affine-matching steps. Only the linear power \(T^s\) and exponents in the lamps are reduced modulo 2; the individual affine maps need not be involutions. At every node the proposed tape closes at its original level and shore, the linear exponent is even, and the endpoint translation is in the relation lattice. Thus it closes for every \(b\).
+
+Same-level, same-shore comparisons with equal linear exponents have collision expression \(C_i-C_j\) independent of \(b\). Their child lattices add the difference and its shift by \(T\), then saturate at 2 as in the [odd cubic checker](../odd-cube/README.md). This is sound because doubling is injective on the fiber. The replay independently checks exact Hermite normal form, the saturation using a kernel computation over \(\mathbf F_2\), and strict growth at each child.
+
+Opposite-parity comparisons ask \((T-I)b=C_{\rm even}-C_{\rm odd}\). There are at most four distinct such right sides in every candidate tape. Each gives at most one coset of the same kernel. Thus if the image has more than four elements, some \(b\) avoids all opposite-parity collisions. If there are no actual equal-parity collisions, the resulting tape is simple. Otherwise follow a strict child; the checked graph is finite and cannot descend forever.
+
+Run **python3 check.py -2 chart.json** with Python 3 and SymPy 1.14.0. The exact replay covers 195 nodes (151 length 16, 44 length 32), verifies the maximum span and the four-equation bound. This is a scoped exact computational proof, not an end-to-end Lean proof.
+
+**Residual reduction.** For odd \(M\), in combination with the [unrestricted large-image chart](../slope-minus-two/README.md), absence of a dyadic cycle up to 32 forces \(a_1=|(T-I)M|\le8\). Otherwise failure of the unrestricted inequality forces \(T^2=I\), and the present chart applies. Since \(M\) has odd order, \(a_1\) is odd; the case \(a_1=1\) is the already treated translation model. Thus the remaining odd groups have \(a_1\in\{3,5,7\}\), not yet resolved here.
