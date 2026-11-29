@@ -229,3 +229,9 @@ It is not a replacement for the unconditional Lean cutoff.
 removes the complement-cover assumption in those branches by using
 prescribed-endpoint paths. The paper cutoffs there are 4k−2 and
 5(k−1)+2, respectively. No new uniform cutoff is claimed.
+
+[Low missing degree](LOW-MISSING-DEGREE.md) gives a larger linear
+cutoff improvement on a different branch, regardless of the parity
+of the deficit. A maximal missing-edge matching yields either a
+density saving or a prescribed-endpoint path after block contraction.
+This is also a paper result with executable controls.
