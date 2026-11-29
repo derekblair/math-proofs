@@ -8,3 +8,4 @@ Input: a finite quotient poset together with positive binary-encoded chain lengt
 - [Counting feasible bump sets](jump-hasse-treewidth-counting.md) gives an exact signed dynamic program and separates this count from the hardness of counting full optimum extensions, even at height two.
 
 Run the JavaScript files with Node.js; the Lean companions check supporting identities, not the entire algorithm. The report discusses the relevant GreedLex and graph-theoretic prior work; no priority claim.
+- [Counting full optimum orders and histograms](jump-count-optimal-orders-treewidth.md): exact XP in cover treewidth, FPT in cover treewidth plus optimal run count, and FPT in incomparability treewidth. This is distinct from counting only the optimal bump sets.
