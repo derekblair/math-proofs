@@ -93,7 +93,9 @@ endpoints. Take a maximum matching of k edges in H.
 
 Equality is attained by K9 with Δ−8 private leaves at each vertex.
 Every edge is strong to every other and every cycle stays within
-the K9.
+the K9. The [Lean construction](C10HairyNineWitness.lean) checks
+the degree bound, absence of an ordinary 10-cycle, strength, and
+the lower bound for every Δ ≥ 9.
 
 Run `bash replay.sh` with C++17 and Python 3. It regenerates both
 scaffold banks, the ambient chart banks, and all stock computations.
