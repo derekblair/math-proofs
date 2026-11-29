@@ -89,3 +89,10 @@ the pairs admit an alternating path that closes to an actual 2k-cycle.
 Replay with `bash replay-matching-cap-bipartite.sh`. The published steps
 that enforce both independence conditions (Claims 4.4–4.6) remain to be
 formalized, so the global matching cap is still an explicit premise.
+
+The [special matching classification](SpecialMatchingPaths.lean)
+verifies the two-edge obstruction and longer paths from the special
+shape. The [general path induction](MatchingPathInduction.lean) verifies
+the recursive step of Lemma 4.2, leaving two short local repair cases
+as explicit premises. Replay with `bash replay-matching-path-induction.sh`.
+This is progress toward the cap, not a proof of the cap.
