@@ -25,7 +25,8 @@ The cap-five graph starts from the 11-vertex circulant with steps
 It has 27 edges, degree four at 0 and degree five everywhere else.
 A direct replay verifies all 351 strong edge pairs. Leaving all 33
 edges gives a cap-six witness, **not** an upper bound at cap six.
-All three graphs have fewer than twelve vertices.
+All three graphs have fewer than twelve vertices. The cap-five and
+cap-six attainments are [Lean-verified](C12CirculantWitnesses.lean).
 
 Caps zero and one are immediate. At cap two the line-graph
 radius-two ball of a selected edge has size at most five, attained
@@ -91,7 +92,8 @@ most two. The published unrestricted bound already suffices.
 ## Large-degree continuation
 
 The [sharp large-degree theorem](LARGE-DEGREE.md) proves the maximum
-is 11Δ−55 for every Δ≥31, attained by K11 with private leaves. The
+is 11Δ−55 for every Δ≥31, attained by K11 with private leaves.
+[Lean checks that construction](C12HairyElevenWitness.lean) on actual graphs. The
 weighted catalogue isolates high-exterior roots of a maximum
 matching, rather than enumerating all 22 matched endpoints. Paper
 proof and exact replay; the cap threshold is not claimed optimal.

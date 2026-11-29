@@ -1,6 +1,6 @@
 # The sharp C12-free upper bound holds from degree cap 31
 
-For every Δ≥31, a C12-free graph of maximum degree at most Δ has no strong clique of more than 11Δ−55 edges. A K11 with Δ−10 private leaves at every vertex attains it. Any cycle of that graph stays in its K11. This is a paper proof with a small exact catalogue. It does not assert a best starting degree.
+For every Δ≥31, a C12-free graph of maximum degree at most Δ has no strong clique of more than 11Δ−55 edges. A K11 with Δ−10 private leaves at every vertex attains it. Any cycle of that graph stays in its K11. [Lean verifies](C12HairyElevenWitness.lean) the degree cap, forbidden cycle exclusion, pairwise strength and lower edge bound for every Δ≥11. This is a paper proof with a small exact catalogue. It does not assert a best starting degree.
 
 Let M be a maximum H-matching of size m. By [Cho–Choi–Kim–Park Lemma 4.3](https://arxiv.org/html/2003.10139#S4), m≤11. Write its pairs as x_i y_i, choosing x_i to have at least as many true H-neighbors outside V(M) as y_i. Divide the x_i into q with ≥10 true exterior neighbors, a with at most one, and b with two through nine. Use P for the first group, L for the last two groups together, Y for all y_i, and O for vertices outside V(M). Then m=q+a+b and l=|L|=a+b.
 
