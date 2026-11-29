@@ -91,6 +91,10 @@ counterexample.
 
 The [normal 2-subgroup transfer](normal-two-transfer/PROOF.md) gives the same dyadic-cycle conclusion whenever the second derived subgroup of the finite marked group is a 2-group. It includes nonregular covers of genuinely nonmetabelian groups. Independently, every proper edge-coloring of a smallest cubic bipartite counterexample has faithful monodromy with trivial normal 2-core.
 
+## A separate wider-solvable result
+
+The [wide-marked strip theorem](wide-solvable-strip/PROOF.md) gives a dyadic cycle bound for arbitrary finite solvable derived length, under an explicit abelianization marking condition. It goes beyond metabelian and normal-2-by-metabelian monodromy, including a checked odd nonmetabelian example; it does not cover all solvable markings.
+
 ## Lean proof checkpoints
 
 The [Lean checkpoint bundle](lean-checkpoints/README.md) formalizes the collision-certificate soundness engine, one actual size-nine displacement arithmetic profile, concrete finite affine fixtures, and general affine algebra steps. It also checks the strict natural-number descent and the simple-cycle lift given the requisite equal-arm fiber charts. The order-two algebraic proof from pointwise affine comparisons and derived transitivity to trivial linear part is kernel-checked separately. The full atlas, group-coordinate reductions and end-to-end theorem remain outside this formal checkpoint.
