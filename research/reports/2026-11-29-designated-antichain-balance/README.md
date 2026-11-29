@@ -15,3 +15,5 @@ Lean checks the supporting finite/algebraic certificates, not all of the analyti
 - [All-moment marked-gap inequality](balance-marked-gap-all-moments.md): strengthens the harmonic bound to all positive moments, improving the heavy-first threshold in the cap-two setting.
 
 - [Exact thresholds by overlap budget](balance-overlap-thresholds.md): with at most zero, one, or two conflicts, the exact designated thresholds are four, five, and six respectively. The 11- and 15-element witnesses are Lean checked and independently replayed.
+
+- [Overlapping ordered-gap comparisons](balance-split-six-ordered-gap-competition.md) tighten geometric necessary conditions for actual extension laws. [The unilateral pin bound](balance-unilateral-triple-pin-bound.md) gives a constant-margin central cross pair in its restricted split-six case. These do not settle unrestricted six or conflict budget three.
