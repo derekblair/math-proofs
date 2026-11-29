@@ -1,0 +1,5 @@
+'BufferedPruning.trace_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BufferedPruning.trace_original_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BufferedPruning.peeled_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BufferedPruning.find_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BufferedPruning.find_core_half' depends on axioms: [propext, Classical.choice, Quot.sound]
