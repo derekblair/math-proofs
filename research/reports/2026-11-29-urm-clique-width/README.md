@@ -39,7 +39,11 @@ Fix a traversal of the supplied expression and an order of allowed local annotat
 
 If no clique expression is supplied, [Korhonen and Sokołowski's exact rank-width algorithm](https://arxiv.org/abs/2402.12364) finds a rank decomposition or rejects a proposed width and produces a clique expression with at most $2^{r+1}-1$ labels for rank-width $r$. Try increasing proposed rank widths, starting at zero. Since rank-width is at most clique-width, this gives the desired computable dependence on either parameter; see also the primary [Oum–Seymour clique-width approximation](https://web.math.princeton.edu/~pds/papers/rankwidth/paper.pdf). The result is qualitative FPT, not a small elementary exponent claim. At this stage no fully configured finite-type compiler is implemented.
 
-## 5. Evidence and prior status
+## 5. Arbitrary edge weights change the answer
+
+The [weighted lower bound](WEIGHTED-URM-CLIQUE-WIDTH.md) shows why the distinction in §4 is necessary. With independently specified edge weights, the decision problem is W[1]-hard already for 0/1 weights on bipartite graphs supplied with a linear clique expression. Counting optima is #W[1]-hard by a single count query even when the optimum value is known. The same conclusions hold for the fixed strictly positive weights 1 and 4. The width is measured on the unweighted edge support. Lean verifies the typed selector-and-constraint core, not the entire reduction.
+
+## 6. Evidence and prior status
 
 The two independent literal replays exercise the real port annotations, including delayed and repeated edge addition, label collisions, and tests of the hereditary bridge formula rather than a greedy fixed-order witness. The first matches 183 expressions, 16,976 root candidates and 864 unique URMs; the second matches 450 expressions, 11,703 literal matchings and 2,583 URMs. These replays test the combinatorial reduction, not the asymptotic MSO type machine. Lean checks the finite port bound by an explicit partner swap, and the bridge condition's soundness via the disagreement set and parity on cuts. The finite-type automaton and the resulting time bound are not formalized.
 

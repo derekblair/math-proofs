@@ -2,7 +2,8 @@
 set -euo pipefail
 dir="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$1" && pwd)"
-(cd "$repo" && lake env lean "$dir/URMCliquePorts.lean" && lake env lean "$dir/URMBridgeVerifier.lean")
-for file in port-grammar-replay.py urm-clique-width-replay.py; do
+(cd "$repo" && lake env lean "$dir/URMCliquePorts.lean" && lake env lean "$dir/URMBridgeVerifier.lean" && lake env lean "$dir/URMWeightedSelector.lean")
+export PYTHONDONTWRITEBYTECODE=1
+for file in port-grammar-replay.py urm-clique-width-replay.py weighted-urm-clique-replay.py weighted-urm-clique-fallback-replay.py weighted-urm-strict-weight-check.py weighted_urm_clique_width_replay.py weighted-linear-expression-replay.py; do
   python3 "$dir/$file"
 done
