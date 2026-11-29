@@ -4,10 +4,9 @@
 size in a finite simple C6-free graph of maximum degree at most Δ is
 5Δ − 10. Two edges are strong-adjacent if they share an endpoint or
 there is an ambient edge between their endpoint sets. C6-free excludes
-ordinary cycles, not just induced cycles. The complete result below is
-a proof with a finite exact replay. The accompanying Lean proof covers
-the entire reduction and matching-five case, but not yet the final
-three- and four-matching edge counts. No priority claim.
+ordinary cycles, not just induced cycles. The universal upper bound and the attaining construction are
+[verified end to end in Lean](C6Sharp.lean). The finite calculation
+below also has an independent exact replay. No priority claim.
 
 This is the repaired degree range of the C6 instance of
 [Cames van Batenburg–Kang–Pirot, Conjecture 7](https://arxiv.org/html/1903.06087#S1).
@@ -85,7 +84,8 @@ used.
 python3 c6_simplify.py
 sha256sum -c SHA256SUMS
 # From a shell with Lean 4.34.1 and Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612 in LEAN_PATH:
-lean C6NormalizedSupport.lean
+lean C6Sharp.lean
+lean C6CapThreeWitness.lean
 ```
 
 The exact replay prints the complete atlas size, cap coverage and the
@@ -95,6 +95,9 @@ with Mathlib. In addition to `no_six_pairs` and
 `normalized_support4`: every actual matching of the indicated size has
 one of the recorded induced supports, preserving selected pairs and the
 exact set of endpoints. These theorems use only `propext`,
-`Classical.choice` and `Quot.sound`. Lean does not yet verify the final
-cap count for maximum matchings of size three or four or the whole
-sharpness theorem.
+`Classical.choice` and `Quot.sound`. The full source checks all 315 chart/cap cases and proves
+`strong_clique_c6_upper` at line 6318 and `strong_clique_c6_attains` at
+line 6493. No external enumerator is trusted by the Lean proof. The
+[degree-three attaining graph](C6CapThreeWitness.lean) also passes Lean;
+the [low-degree upper bounds](LOW-DEGREES.md) at caps three and four
+remain independently checked exact computations, not Lean proofs.

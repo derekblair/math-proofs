@@ -21,7 +21,8 @@ and the two path end edges. The latter are strong to each other through
 the middle path edge. Each is strong to every base edge through its hub.
 Every base path between the hubs is even, so any cycle containing the
 added path is odd. There is no 6-cycle in the five-vertex base.
-The exact seven-vertex representation is checked in the replay.
+The exact seven-vertex representation is checked in the replay and
+[verified in Lean](C6CapThreeWitness.lean).
 
 For cap four, the [one-chord counterexample](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean)
 gives a Lean-checked example of size 11. The replay checks another
