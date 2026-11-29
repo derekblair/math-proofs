@@ -1,0 +1,11 @@
+Pinned Lean 4.34.1: arm64-apple-darwin24.6.0, Lean commit 5045d0056413266e57c625dcd7c365b10e377c52.
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612.
+Fresh exact read-only stdin replay exit 0, 17623 bytes.
+SHA256 437d0e1b86ba81a3d86655243d7ab7ae7aa75842e9d7c87ede0536ff6239941c.
+All of the following print exactly propext, Classical.choice, Quot.sound:
+C8OrientedCount.edge_count
+C8OrientedCount.edge_count_from_opposite
+C8MaxMatching.edge_count_of_maximum
+C8MaxMatching.small_maximum_edge_bound
+C8MaxMatching.exists_maximum_indexed
+C8MaxMatching.small_matching_cap_edge_bound

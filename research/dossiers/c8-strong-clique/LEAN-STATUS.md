@@ -107,3 +107,18 @@ Degree, card, strong adjacency and the cycle proof are kernel-checked
 on the pinned toolchain; see the [axiom log](C8DegreeSixWitness-axioms.log).
 This verifies the lower bound and the counterexample to 21. The
 degree-six upper bound of 23 is a separate audited exact replay.
+
+## Sharp upper bound when the maximum strong-clique matching has at most three edges
+
+[C8MaximumMatchingCount.lean](C8MaximumMatchingCount.lean) uses
+actual finite graph edges throughout. It constructs a maximum
+matching, indexes its disjoint endpoints, and derives the support
+cover and opposite-end uniqueness by augmentation. It proves
+the general bound kΔ + binom(k,2) + k for maximum matching size k.
+At k ≤ 3 and Δ ≥ 7 it gives the sharp upper bound 7Δ−21.
+The ordered representatives are an embedding of ordinary
+edge matchings: opposite orientations of the same edge are not
+vertex-disjoint and cannot both be used. The exact source
+[replayed on the pinned toolchain](C8MaximumMatchingCount-axioms.log).
+This does not prove the sharp bound in the intermediate matching
+sizes 4, 5 and 6, or the three-matching refinement at Δ = 6.
