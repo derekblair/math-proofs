@@ -1,0 +1,7 @@
+# Three-cut switching barriers and restricted results around Sheehan's conjecture
+
+This draft concerns marked Hamilton-cycle switches in explicitly Hamilton-decomposed simple quartic graphs. It is not a proof or counterexample to Sheehan’s conjecture.
+
+- [Research report](sheehan-three-cut-signature-barrier.md): exact signature-preservation obstructions, a special triangle/parallel-edge parity argument, and a conditional mark-preserving rotation expansion bound.
+- The runnable checks enumerate literal finite examples. The two JavaScript replays use Node.js; the C++ companions use a C++17 compiler. Large exact k=11 scans are not quick smoke tests.
+- Results about three adjacent marks are counterexamples only to the stated strengthened marked condition. The disjoint-mark switching claim is not resolved, and these artifacts are not Lean proofs. No priority claim.
