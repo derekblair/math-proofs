@@ -1,1 +1,0 @@
-PASS 160 algebraic-control layouts (direct exact scalar dense engine); {'dense paired port': 117, 'small queried fiber': 4798, 'small middle': 199, 'dense middle': 6}

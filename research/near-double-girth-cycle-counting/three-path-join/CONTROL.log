@@ -1,7 +1,0 @@
-C4 4 1 1 24 0
-C5 5 1 1 30 0
-C7 7 1 1 42 0
-K4 6 0 1 432 0
-cube 8 6 2 1632 48
-Heawood 9 0 1 3024 0
-PASS 30 independent simple-cycle totals, 9 positive; 13626 intersecting pair controls, 652 with disconnected overlap
