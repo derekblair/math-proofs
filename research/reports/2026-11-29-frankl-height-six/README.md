@@ -67,3 +67,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Explicit finite reduction at height six](frankl-height-six-finite-reduction.md): a smallest counterexample must have fewer than 10^24 ground points. The range below is not enumerated. Includes exact Lean witness-transfer and arithmetic proofs, with full argument in the report.
 
 - [Sharper explicit finite cutoff](frankl-height-six-finite-tighter.md): a minimum height-six counterexample must have fewer than 3×10^15 ground points. Improves the line size constant to 6,000√n and uses the stronger of two plane-size sums. The remaining range is not enumerated.
+
+- [1.7 billion ground-point cutoff](frankl-height-six-finite-billion.md): repeated block-incidence feedback makes the smallest-counterexample cutoff substantially smaller. Includes a symbolic Lean elimination under the displayed incidence inputs, all 63 exact plane inequalities and independent replay; the remaining finite range is not enumerated.

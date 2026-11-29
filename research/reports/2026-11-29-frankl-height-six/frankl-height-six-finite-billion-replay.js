@@ -1,0 +1,45 @@
+
+const add=([a,b],[c,d])=>[a*d+b*c,b*d];
+const sub=([a,b],[c,d])=>add([a,b],[-c,d]);
+const mul=([a,b],[c,d])=>[a*c,b*d];
+const div=([a,b],[c,d])=>[a*d,b*c];
+const r=(a,b=1n)=>[a,b];
+const lt=([a,b],[c,d])=>a*d<c*b;
+const max=(x,y)=>lt(x,y)?y:x;
+const sq=x=>mul(x,x), cube=x=>mul(x,sq(x));
+const check=(ok,msg)=>{if(!ok)throw Error(msg);};
+const n0=1700000000n;
+const T=r(192n,10000n), K=r(121n,1000000n), D=r(635n,100000n);
+const E=r(23052n,100000n), a=sub(r(1n),D);
+const h=mul(r(2023n,100n),r(1n)), s0=r(4999n,5000n), p0=r(999n,1000n);
+check(193000n**2n*100n<47n**2n*n0,"line square-root floor");
+check(200000n<193000n+10500n,"line magnitude");
+check(22n*100n<47n**2n,"line projection");
+check(600n*(193000n+10500n)>10500n**2n,"line gap");
+check(1n+20n<22n&&20n*200000n<21n*199999n,"residual frequency");
+check(22n*5000n<200000n,"point frequency");
+check(lt(p0,mul(s0,sub(s0,r(1n,n0)))),"factorial frequency");
+check(lt(add(r(140n,6n),r(7n,2n)),r(27n)),"seven-block count");
+check(lt(div(cube(r(27n)),mul(p0,r(20400n))),r(97n,100n)),"coarse b");
+check(lt(div(cube(r(27n)),mul(p0,sub(s0,r(97n,100n)))),r(700000n)),"bounded b");
+check(lt(add(r(2000n,99n),r(50n*700000n,n0)),h),"100-block count");
+check(lt(p0,sub(s0,r(700000n,n0))),"second frequency gap");
+check(lt(div(cube(h),sq(p0)),r(8400n)),"final b");
+check(8400n**2n*5000n<2n*4999n*n0,"singleton fiber");
+check(41230n**2n<n0,"sqrt floor in K");
+check(lt(add(r(47n,10n*41230n),r(10500n,n0)),K),"line ratio");
+check(lt(div(K,sub(T,K)),D),"plane frequency");
+check(lt(r(1n),sub(mul(r(66n),T),mul(r(2145n),K))),"66-plane union");
+check(lt(mul(r(6n),mul(r(2001n,1000n),T)),E),"rank propagation");
+check(lt(r(1n,n0),r(1n,1000000000n)),"rank size increment");
+check(lt(add(add(r(1n),mul(r(2n),E)),add(mul(r(40n),D),r(2n,n0))),r(2n)),"two-plane exterior");
+check(lt(div(add(r(2n,n0),mul(r(40n),K)),sub(r(1n),E)),r(1n,100n)),"one-plane exterior");
+check(lt(r(2n),mul(sq(a),r(2n*n0-1n))),"cover product");
+for(let m=3n;m<=65n;m++){
+  const bracket=sub(mul(r(m*m,4n),sq(a)),mul(r(m,2n),a));
+  const lo=mul(r(1999999n,1000000n),bracket);
+  const up=sub(mul(r(m*(m-1n),2n),add(r(1n),add(K,r(1n,1000000000n)))),mul(r(m-1n),max(sub(r(1n),E),mul(r(m),T))));
+  check(lt(r(0n),bracket),"moment positive");
+  check(lt(up,lo),"plane frequency gap "+m);
+}
+console.log({planeCounts:63,n0:Number(n0)});
