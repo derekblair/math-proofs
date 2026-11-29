@@ -1,0 +1,7 @@
+graphs 1 n 10  k1 12  k2 0  k3 0  k4 0 zero contraction-four-flow failures
+graphs 2 n 18  k1 38  k2 0  k3 0  k4 0 zero contraction-four-flow failures
+graphs 6 n 20  k1 134  k2 54  k3 0  k4 0 zero contraction-four-flow failures
+graphs 31 n 22  k1 716  k2 508  k3 0  k4 0 zero contraction-four-flow failures
+graphs 155 n 24  k1 4011  k2 2795  k3 0  k4 0 zero contraction-four-flow failures
+graphs 1297 n 26  k1 40372  k2 30259  k3 0  k4 0 zero contraction-four-flow failures
+graphs 12517 n 28  k1 472239  k2 434797  k3 68512  k4 0 zero contraction-four-flow failures
