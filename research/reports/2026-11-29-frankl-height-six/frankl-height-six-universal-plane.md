@@ -22,13 +22,13 @@ Let z(A) be the number of the four basis labels in A∈R₀. The sum of z(A) is 
 ```
 Including the all-four bucket leaves at most 2t−3p+6n members outside the four exact triple buckets. The bucket corresponding to Tᵢ consists of members containing the i-omitted triple and not bᵢ. It has size at most t−p+n, by the marginal of bᵢ in R₀. If y∈E is outside Tᵢ, it occurs in that bucket at most n times, since a container of Tᵢ plus y is above a rank-at-least-four closure.
 
-If an exterior label belongs to at most one Tᵢ, its R₀ count is therefore at most
+If an exterior label belongs to at most one Tᵢ, designate one bucket whose index contains all such memberships (choose any if there are none). The designated bucket has size at most t−p+n, and each of the other three omits the label at the plane level and contributes at most n. Thus its R₀ count is at most
 ```
 (t−p+n)+3n+(2t−3p+6n) = 3t−4p+10n < t−n,
 ```
 a contradiction. So E is covered by the six rank-two intersections of two Tᵢ. This proves the exterior statement.
 
-For the universal cap, suppose p>(3/5)t+11n/5. Since p≤2t, this implies t>(11/7)n and in particular 2p−t−3n>n. The cover-product argument also applies since p>t/2. Thus the same four exterior generators, rank-three closures and bucket estimates exist (they need only 2p−t−3n>n and p>t/2). An exterior label in at most two Tᵢ would have count at most
+For the universal cap, suppose p>(3/5)t+11n/5. Since p≤2t, this implies t>(11/7)n and in particular 2p−t−3n>n. The cover-product argument also applies since p>t/2. Thus the same four exterior generators, rank-three closures and bucket estimates exist (they need only 2p−t−3n>n and p>t/2). If an exterior label belongs to at most two Tᵢ, pad its index set to exactly two, use the size bound t−p+n on these two buckets, and use at most n on each of the remaining two. This gives count at most
 ```
 2(t−p+n)+2n+(2t−3p+6n)=4t−5p+10n<t−n.
 ```
@@ -50,6 +50,6 @@ If four such lines are not all in a common plane, there is a noncoplanar triple 
 ```
 forcing t≤(100/α+33)n. Thus for fixed α, any sequence with t/n→∞ has at most three such lines eventually, and every such triple is coplanar. This does not control sublinear line sizes or the linear-size-family regime.
 
-The written argument was independently audited, including the greedy closure step without matroid exchange. Lean checks the scalar thresholds, not the family theorem. No conjecture resolution or priority claim.
+The written argument was independently audited, including the greedy closure step without matroid exchange. The [standalone Lean file](./frankl-height-six-universal-plane-full.lean) verifies the full finite-family plane cap and six-rank-two cover, including the greedy closure, atomic cover, and padded bucket counts. Its rank map is strictly inclusion-increasing and bounded by five, and the rank-three plane is assumed to have at least three points, as holds for inclusion rank. Both exact theorems use only standard Lean axioms. The long-line corollary below these two universal theorems is a written consequence, not part of this formalization. No conjecture resolution or priority claim.
 
 The replay checks 3,373 eligible closed families, including 2,493 six-line cover instances and 1,658 atom partition instances, 17,353 exterior-label checks, 69,412 bucket checks, and 50,000 margins. Related bounded-height literature includes [Tian](https://arxiv.org/abs/2608.25147) and [the height-five proof](https://we-solve.github.io/contributions/frankl-s-union-closed-sets-conjecture-964c25bb/attempt-3/r1/), which address different scopes. Direct Google exact-query results were inaccessible on Nov 29, 2026.

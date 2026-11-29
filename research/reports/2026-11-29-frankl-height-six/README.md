@@ -59,3 +59,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Linear family-size bound for minimum height-six counterexamples](frankl-height-six-linear-39.md): at n≥64 million, such a family has at most 78n sets. At most three length-2,001 lines survive the high-size case; then a rank-by-rank exterior marginal argument contradicts the remaining coverage. The linear size regime remains unresolved.
 
 - [Full Lean proof of the no-cutoff three-plane bound](frankl-height-six-three-pair-distinct-no-cutoff-full.lean): kernel-verifies the finite-family theorem, including the rank, trace, incidence and avoidance arguments. This is distinct from the scoped inequality checks for the other reports.
+
+- [Full Lean proof of the plane cap and six-line cover](frankl-height-six-universal-plane-full.lean): independently kernel-checked finite-family theorems with full greedy closure, incidence and atomic trace proofs.
