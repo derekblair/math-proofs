@@ -301,3 +301,8 @@ representatives per request from separately specified pools. Every
 representative avoids a fixed reserve and all other representatives.
 It also verifies that the four physical edges of a doubled hub route
 give an anchored path. The mixed block pack is not yet assembled.
+
+`CoverBlockGlue.lean` verifies that separate repetition-free projections
+certify disjointness, and closes disjoint anchored blocks into a simple
+cycle of the specified length using an exact number of fresh clique
+vertices. The two closing anchors can be chosen after the blocks.
