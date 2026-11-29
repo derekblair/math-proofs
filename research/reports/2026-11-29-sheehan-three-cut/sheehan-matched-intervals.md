@@ -70,3 +70,5 @@ For connectivity, build a graph on the individual triangle colors, joining two i
 Each block has the alternate terminal path
     0,1,2,3,6,7,8,9,5,4,10,11,
 whose only green chords join interior positions, and whose first and last edges are red. Moving colors of the endpoints therefore does not affect any of these local alternate paths. Choosing independently gives at least \(2^m\) distinct Hamilton cycles retaining all inter-block red edges. The finite Lean companion checks this gadget's masks, triangle counts, interlacing witnesses, and alternate path, not the unbounded composition argument.
+
+A sharper all-triangle statement and a proof of the exact five-color threshold are in [the triangle-threshold note](sharp-triangular-interval-threshold.md).
