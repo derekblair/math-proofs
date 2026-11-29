@@ -61,3 +61,5 @@ The [signed preorder extension](COUNT-FEASIBLE-BUMP-SUBSETS.md) counts realizabl
 ## 7. Clique-width of the cover graph
 
 The [clique-width extension](DIRECTED-CLIQUE-WIDTH-JUMP.md) optimizes and counts feasible bump sets in FPT time by Hasse clique-width, with no supplied decomposition needed. Its orientation lemma converts a k-label undirected Hasse expression into a directed expression with at most 4k labels. Lean verifies the two-profile property and directed port obstruction; the replay verifies 481 directed terms.
+
+The [explicit extrema algorithm](FAST-JUMP-CLIQUE-WIDTH.md) gives the sharp 2^O(k log k) dependence on a supplied undirected or directed Hasse expression, with matching ETH lower even for linear expressions and height two. It includes exact required-subset histograms, not counts of realizing orders.
