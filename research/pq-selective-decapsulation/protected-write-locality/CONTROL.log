@@ -1,0 +1,14 @@
+$ python3 -B locality.py
+no eight layers: unpruned (mask/explicit-face agree) (18, 48, 92, 150, 222, 308, 408)
+online reference comparisons 138396 635376
+16-layer seed (b=3,d=8) and padded (b=32,d=66) pass
+noncanonical b=2, d=3 impossible; enumerated 40320
+exit 0
+
+$ lean -j 1 ProtectedWriteLocality.lean
+'ProtectedWriteLocality.square_rigid' depends on axioms: [propext, Quot.sound]
+'ProtectedWriteLocality.physical_axis_unchanged' depends on axioms: [propext, Quot.sound]
+'ProtectedWriteLocality.one_bit_degree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProtectedWriteLocality.unique_corner_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProtectedWriteLocality.four_banks_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0 (same source replayed through pinned Lean 4.27.0 stdin)
