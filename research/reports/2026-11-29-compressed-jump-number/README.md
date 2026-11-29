@@ -26,3 +26,5 @@ Run the JavaScript files with Node.js; the Lean companions check supporting iden
 - [Counting extensions with a chain backbone or bounded component modulator](poset-spine-modulator-count.md): exact sparse integer transfer for a binary-length chain with a few exceptional types, and a structural compression from bounded quotient incomparability vertex integrity. Exact small and huge replays and a Lean algebra companion are included.
 
 - [Exact most-balanced comparison without expanding a binary chain](poset-chain-balance.md): when the exceptions are individually labeled, uses ranked subset convolution and a monotone rank search to return the exact best pair in `2^k` times a polynomial in the compressed input size. Exact replays and supporting Lean only; no general balance-existence claim.
+
+- [An exact all-marginal index](poset-chain-balance-index.md): preprocess once, then query any exception against a binary chain rank in `O(k²)` arithmetic operations. Exception-pair queries are lookups. The potentially exponential computation does not recur during the search for a most balanced pair.
