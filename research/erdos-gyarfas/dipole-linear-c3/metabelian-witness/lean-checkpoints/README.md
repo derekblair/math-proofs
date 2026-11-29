@@ -32,3 +32,13 @@ Run `sh replay-slits-4.33.1.sh /path/to/lean` with Lean 4.33.1. This independent
 `MarkedDyadicLaps.lean` constructs a simple actual labelled cycle from a dyadic quotient cycle and an injective return map with an exact dyadic first return. It derives vertex distinctness across laps, checks every adjacency including the seam, and excludes a one-lap quotient digon when its labels are distinct and the upstairs labelled edges are proper. `DyadicPeriods.lean` eliminates the exact-first-return premise: from any given dyadic return the least positive return divides it and is therefore dyadic. The composed graph lemma continues to assume prefix transport and at least one dyadic return; existence of a suitable return for a normal 2-subgroup action is still a separate group-theoretic step. Standard Lean axioms only.
 
 `AffineAveraging.lean` separately produces an exact dyadic first return of an affine map from any positive seed return, by averaging the orbit under the dyadic power. Its explicit algebra interface includes an inverse for every odd scalar. That interface is not yet derived for concrete normal 2-fibers in Lean; the proof does not replace the written nonabelian central-orbit argument.
+
+## Concrete group bridges (Mathlib)
+
+The exact optional replay is `sh replay-mathlib.sh /path/to/mathlib4`, with Lean 4.27.0 and Mathlib v4.27.0 (commit `a3a10db0e9d66acbebf76c5e6a135066525ac900`). It does not install dependencies. A prepared checkout needs the artifacts for `Mathlib.GroupTheory.QuotientGroup.Basic`, `Mathlib.GroupTheory.Commutator.Basic`, `Mathlib.GroupTheory.PGroup`, `Mathlib.Tactic.Group`, `Mathlib.Logic.Equiv.Sum`, and `Mathlib.SetTheory.Cardinal.Finite`.
+
+- `SchreierFiber.lean` gives the actual right-coset fiber equivalence with no normality of the stabilizer, the shore cardinal product, transitivity of the normal subgroup along each fiber, exact chart transport under labeled multiplication, commuting linear parts for a metabelian group, and the actual common-linear/identity-bridge two-row gauge under its marked quotient hypotheses.
+- `AffineTwoGroup.lean` derives invertible odd multiplication in a concrete finite abelian 2-group and finds an actual dyadic first return for any affine permutation.
+- `AbelianTransitiveAction.lean` derives those affine coordinates from a faithful transitive finite abelian 2-group action and a permutation normalizing it through a given automorphism, then transports the dyadic period back to the actual permutation.
+
+The Mathlib replay kernel-checked all three, with only the printed standard axioms. Nonabelian central-orbit induction, formal assembly of the full marked quotient atlas, and the final theorem are not covered here.
