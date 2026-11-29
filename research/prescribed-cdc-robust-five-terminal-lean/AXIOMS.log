@@ -1,0 +1,7 @@
+'TripodTerminal.compat_eq_fast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.disj_sub' depends on axioms: [propext, Quot.sound]
+'TripodTerminal.trie_query_sound' depends on axioms: [propext, Quot.sound]
+'TripodTerminal.trie_shard_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.all_perms_covered' depends on axioms: [propext, Quot.sound]
+'TripodTerminal.trie_all_perms_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.gap_iff_good' depends on axioms: [propext, Quot.sound]
