@@ -44,3 +44,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Crowded rank-three plane exclusion](frankl-height-six-crowded-plane.md): in a common rank-three plane, the union of all selected rank-two lines of size at least n/48 stays below 86.5% for n≥64 million. It uses a plane marginal cap and the failure of any pair of heavy blocks to cover the exterior.
 
 - [Three-line 90% near-cover reduction](frankl-height-six-three-pair-planes.md): any such three lines with closed singleton constituents force three distinct pair planes, and those planes cannot double-cover the ground. Excludes the final exactly-two pair-plane case via a bounded-preimage intersection count.
+
+- [Three-line 90% near-cover exclusion](frankl-height-six-three-pair-planes-final.md): closes the three-distinct-pair-plane case and proves that no such three lines cover 90% at n≥64 million. The proof combines fixed plane traces, exterior marginal concentration, and the singleton count. The full height-six problem remains open.

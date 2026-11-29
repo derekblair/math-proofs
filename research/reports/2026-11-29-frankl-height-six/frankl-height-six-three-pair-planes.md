@@ -55,3 +55,5 @@ Write b for the number of labels in at most one pair plane. Intersect a triple o
 so b≥log_7(n/8). In particular a double cover by the three planes is impossible.
 
 The paper proof and finite estimates were independently audited. Lean verifies the decisive margins and the finite double-cover reconstruction identity, not the whole family theorem. The replay checks 50,000 exact parameter cases, all 5,460 labeled double covers on at most six points, and 137,256 corresponding reconstructions. No priority claim.
+
+**Follow-up:** [the remaining case is excluded](frankl-height-six-three-pair-planes-final.md), so in this setting the original three-line union cannot reach 90%.
