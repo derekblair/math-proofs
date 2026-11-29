@@ -1,0 +1,5 @@
+'KotzigProduct.lift_same_base_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KotzigProduct.double_cancel_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KotzigProduct.lift_vertex_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KotzigProduct.fiber_template_necessity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KotzigProduct.cyclic_decomposition_of_differences' depends on axioms: [propext, Classical.choice, Quot.sound]
