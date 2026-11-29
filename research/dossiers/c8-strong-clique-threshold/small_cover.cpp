@@ -8,7 +8,7 @@
 using namespace std;
 int bc(unsigned x){return __builtin_popcount(x);}
 int first(unsigned x){return __builtin_ctz(x);}
-long long count(int n,int Delta,int cap,int slackPlus) {
+long long count(int n,int Delta,int cap,int slackPlus,int only=-1) {
  const int b0=cap + 20 + slackPlus - (7-n)*Delta;
  if(b0<0){cout<<n<<' '<<Delta<<' '<<slackPlus<<" 0 0\n";return 0;}
  int B[7][7]{},dE=0;
@@ -23,6 +23,7 @@ long long count(int n,int Delta,int cap,int slackPlus) {
  }}while(next_permutation(p.begin(),p.end()));
  long long tested=0,bad=0,smallBad=0;
  for(unsigned M=0;M<(1u<<dE);M++){
+  if(only>=0 && bc(M)!=only)continue;
   int budget=b0-bc(M);if(budget<0)continue;
   array<int,7>d{},t{};
   array<unsigned,7>N{};
@@ -91,7 +92,15 @@ long long count(int n,int Delta,int cap,int slackPlus) {
     assert((w==array<int,7>{0,3,3,3,3,7,0}));
     for(int x=0;x<n;x++)if(d[x])assert(t[x]==3);
    }
-   if(bad<5 && n<6){cout<<"W "<<n<<' '<<Delta<<' '<<slackPlus<<' '<<M;for(int x=0;x<n;x++)cout<<' '<<t[x];cout<<'\n';}
+   if(Delta==10 && n==5 && cap==10 && only==6){
+    array<int,7> z=d;sort(z.begin(),z.begin()+n);
+    assert((z==array<int,7>{0,3,3,3,3,0,0}));
+   }
+   if(Delta==10 && n==5 && cap==10 && only==7){
+    array<int,7> z=d;sort(z.begin(),z.begin()+n);
+    assert((z==array<int,7>{2,2,2,4,4,0,0}) || (z==array<int,7>{1,3,3,3,4,0,0}));
+   }
+   if(bad<5 && n<6 && only<0){cout<<"W "<<n<<' '<<Delta<<' '<<slackPlus<<' '<<M;for(int x=0;x<n;x++)cout<<' '<<t[x];cout<<'\n';}
    bad++;
   };
   go(0,budget);
@@ -111,6 +120,19 @@ long long count(int n,int Delta,int cap,int slackPlus) {
  return bad;
 }
 int main(int argc,char**argv){
+ if(argc>1 && string(argv[1])=="strata"){
+  for(int m=0;m<=5;m++)for(int C=m;C<=10;C++){
+   long long expect=(m==2&&C==9)?60:
+    C!=10?0:m==2?300:m==3?340:m==4?260:m==5?60:0;
+   cout<<"m C "<<m<<' '<<C<<' ';
+   assert(count(5,10,C,0,m)==expect);
+  }
+  for(int m:{6,7}){
+   cout<<"m C "<<m<<" 10 ";
+   assert(count(5,10,10,0,m)==(m==6?350:1050));
+  }
+  return 0;
+ }
  int minD=argc>1?atoi(argv[1]):12,maxD=argc>2?atoi(argv[2]):12;
  for(int D=minD;D<=maxD;D++){
   for(int n:{4,5,6})count(n,D,n==4?21:(n==5?10:3),0);

@@ -9,6 +9,8 @@ using namespace std;
 int bc(unsigned x){return __builtin_popcount(x);}
 int first(unsigned x){return __builtin_ctz(x);}
 int main(int argc,char**argv){
+ const bool eq=argc>2;
+ if(eq)assert(string(argv[2])=="equality");
  const int delta=argc>1?atoi(argv[1]):12;
  int b[7][7]{},k=0;array<pair<int,int>,21> E{};
  for(int i=0;i<7;i++)for(int j=i+1;j<7;j++){b[i][j]=b[j][i]=1<<k;E[k++]={i,j};}
@@ -49,15 +51,15 @@ int main(int argc,char**argv){
      if(ok)return;
     }
     if(!badG[m]||bad[m]<12){cout<<"W "<<m<<' '<<F<<' ';for(int x:e)cout<<x<<',';cout<<'\n';}
-    if(delta==10)weak.push_back({F,e});
+    if(delta==10||eq)weak.push_back({F,e});
     bad[m]++;return;
    }
    for(int i=0;i<=left;i++){e[u]=i;go(u+1,left-i);}
   };
-  auto prev=bad[m];go(0,m-1);if(bad[m]!=prev)badG[m]++;
+  auto prev=bad[m];go(0,m-1+int(eq));if(bad[m]!=prev)badG[m]++;
  }
  for(int m=1;m<=21;m++)cout<<m<<' '<<graphs[m]<<' '<<tested[m]<<' '<<badG[m]<<' '<<bad[m]<<'\n';
- if(delta==10){
+ if(delta==10 && !eq){
   vector<pair<unsigned,array<int,7>>> expected{
     {16382,{6,6,0,0,0,0,0}},
     {32703,{0,6,6,0,0,0,1}},{32703,{0,6,6,0,0,1,0}},
@@ -71,6 +73,11 @@ int main(int argc,char**argv){
   sort(weak.begin(),weak.end());sort(expected.begin(),expected.end());
   assert(weak==expected && accumulate(tested.begin(),tested.end(),0LL)==12411811);
  }
- if(delta==11||delta==12){assert(accumulate(graphs.begin(),graphs.end(),0LL)==1043);assert(accumulate(tested.begin(),tested.end(),0LL)==12411811);assert(accumulate(bad.begin(),bad.end(),0LL)==0);}
+ if(eq){
+  assert(delta==11);
+  const vector<pair<unsigned,array<int,7>>> want{{32703,{0,7,7,0,0,0,0}}};
+  assert(weak==want && accumulate(tested.begin(),tested.end(),0LL)==18063162);
+ }
+ if(!eq && (delta==11||delta==12)){assert(accumulate(graphs.begin(),graphs.end(),0LL)==1043);assert(accumulate(tested.begin(),tested.end(),0LL)==12411811);assert(accumulate(bad.begin(),bad.end(),0LL)==0);}
  cout<<"totals "<<accumulate(graphs.begin(),graphs.end(),0LL)<<' '<<accumulate(tested.begin(),tested.end(),0LL)<<' '<<accumulate(badG.begin(),badG.end(),0LL)<<' '<<accumulate(bad.begin(),bad.end(),0LL)<<'\n';
 }
