@@ -33,3 +33,28 @@ was replayed by Lean 4.34.1 on the pinned Mathlib build; see
 distinct, exclusive spoke witnesses, and does not formalize how
 the finite census or counting arguments produce those witnesses.
 It does not establish the full strong-clique theorem.
+
+## Matching skeleton finite certificates
+
+[SkeletonTransitionChecks.lean](SkeletonTransitionChecks.lean) verifies
+43 explicit transition certificates with kernel reduction. The certificate
+row records a rejection witness (degree or an explicit eight-cycle) or
+a pair-preserving relabeling to a next-stage representative. The pinned
+Lean replay passed; see [axioms](SkeletonTransitionChecks-axioms.log).
+The Boolean checks are not yet tied to a proved generic completeness
+lemma for ambient graphs, and the total strong-clique proof remains open
+in Lean.
+
+[Typed certificates and extension coverage](SkeletonTypedChecks.lean)
+go beyond the Boolean checks. The kernel proves generic certificate
+soundness and proves completion coverage for the explicit transition
+states. The translation from an ambient matching to all quotient
+stages is not yet formalized.
+
+[Hairy7Rigid.lean](Hairy7Rigid.lean) checks that an explicit hairy-K7
+scaffold in a C8-free graph forces every strong-clique edge to meet
+its core, with no ambient degree hypothesis. [CoverPigeonhole.lean](CoverPigeonhole.lean)
+checks the matching bound once a core cover is known. See the
+[exact source and axiom log](MatchingSeven-lean-axioms.log). The full
+ambient scaffold existence and the complete strong-clique bound
+are not yet kernel theorems.

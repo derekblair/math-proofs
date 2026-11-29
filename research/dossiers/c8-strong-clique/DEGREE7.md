@@ -5,8 +5,10 @@ For finite simple C8-free graphs with maximum degree at most
 Start with K7 and attach Δ−6 distinct pendant edges at each
 core vertex to attain the bound. This is a paper proof with
 independently audited exact C++ replays, not an end-to-end
-Lean proof. The prior matching bound and all earlier degrees
-are identified in [DEGREE8-MATCHING.md](DEGREE8-MATCHING.md).
+Lean proof. The earlier degrees are identified in [DEGREE8-MATCHING.md](DEGREE8-MATCHING.md).
+[Matching-seven rigidity](MATCHING-SEVEN-RIGIDITY.md) supplies
+the matching-number bound internally, without the previous
+external matching-proof dependency.
 This proves the C8 case in the degree range Δ≥7 of
 [Conjecture 7 of Cames van Batenburg, Kang and Pirot](https://arxiv.org/abs/1903.06087),
 restated as [Conjecture 5 by Cho, Choi, Kim and Park](https://arxiv.org/abs/2003.10139).
@@ -109,8 +111,8 @@ An actual witness would pass one branch.
 
 Degree 7 is therefore closed. For Δ≥8 invoke
 [DEGREE8-MATCHING.md](DEGREE8-MATCHING.md) and its
-predecessors. The proof uses the pinned corrected paper
-proof of the CCKP matching bound referenced there.
+predecessors. Where those packets invoke the CCKP matching
+bound, substitute [the internal proof for C8](MATCHING-SEVEN-RIGIDITY.md).
 [Lean status](LEAN-STATUS.md) covers only verified
 sublemmas, not this theorem or the full finite search.
 

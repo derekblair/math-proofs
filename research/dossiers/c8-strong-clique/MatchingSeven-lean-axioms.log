@@ -1,0 +1,10 @@
+Pinned Lean 4.34.1, arm64-apple-darwin24.6.0; commit 5045d0056413266e57c625dcd7c365b10e377c52.
+Pinned Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612.
+Independent read-only Lean stdin replays, all exit 0.
+SkeletonTypedChecks.lean SHA256 32e68d91d84c1630cb4bcec6ee8dfda6454ad8d369826f56bb5e8ea0af73d665,
+  prints for covered_{2,4,5,6,7}_0: propext, Classical.choice, Quot.sound.
+Hairy7Rigid.lean SHA256 b5537b4c4c45327b36e58db631126a66c332089e0264a70504ef459bb4f14286,
+  all seven reported theorems including at_most_one_pair and unbounded_cover:
+  propext, Classical.choice, Quot.sound. Two warnings from the unused-variable linter.
+CoverPigeonhole.lean SHA256 ee9a9fc2d3d16f045dc7c472f45f1d5407c24fae83ee5bd5dcd98007e8105204,
+  vertex_cover_blocks_matching, seven_cover_blocks_eight: propext, Classical.choice, Quot.sound.
