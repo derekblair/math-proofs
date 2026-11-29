@@ -1,0 +1,23 @@
+README.md: OK
+verify_polar.py: OK
+enumerate_columns.cpp: OK
+choose_columns.py: OK
+verify_rup.py: OK
+trim_rup.py: OK
+PolarLRAT.lean: OK
+replay.sh: OK
+PASS 117 vertices, degree 36, adjacent/nonadjacent common neighbors 15/9
+PASS 13 independent nine-vertex shores, exactly 3 neighbors per other shore
+Clique cap 6 follows from nonsingular orthogonal vectors in dimension 6
+nonempty 13 large 13 covers 13 histogram 0:702 135:13 
+PASS masks form S(2,4,13); 13 mask groups x 135
+CNF 1755 299052
+s UNSATISFIABLE
+PASS RUP refutation of 1755 variables / 299052 clauses, empty at step 2111 (ID 300944)
+dependency cone 7296 original clauses and 567 RUP additions
+PASS RUP refutation of 1755 variables / 7296 clauses, empty at step 567 (ID 7863)
+'polar_shore_trimmed_unsat' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
