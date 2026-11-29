@@ -1,0 +1,4 @@
+exact 972-edge #8.2 regression, no prior ten resolutions asserted
+independent synthetic all 377 masks of sizes one, two and three recovered exactly
+four-line synthetic control: all 702 nonpencil masks, every eligible forced-core projection exact
+negative controls: missing edge rejected; degree-preserving 2-candidate plateau rejected by shared-anchor pigeonhole
