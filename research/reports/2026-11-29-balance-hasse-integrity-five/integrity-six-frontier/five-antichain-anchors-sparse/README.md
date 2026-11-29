@@ -11,3 +11,5 @@ Reproduce:
   python sparse-check.py
 
 As a separate check the independently-compatible side subclass, using no near pair on either side, has histogram [1,31,310,1200,1710,690,60] per side and 13,980 high-order orbit representatives, all anchor-balanced. It can be used directly whenever the two families have that property, or established structurally when minimum support sizes sum to >5. It is NOT a general reduction for opposing dense sides. The corrected sparse-side proof above specifies its scope and handles exact opposing effects. No claim is made for dense pairs of signature families, or an end-to-end Lean verification.
+
+The [follow-up case with smaller side exactly five](MIN-SIDE-FIVE.md) extends this restriction to side sizes at most five; the sides-six-or-larger case is not resolved.
