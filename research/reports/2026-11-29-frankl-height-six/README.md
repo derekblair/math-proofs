@@ -55,3 +55,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [No-cutoff bound for three distinct pair planes](frankl-height-six-three-pair-distinct-no-cutoff.md): (6−η) times the three-line union size is at most 4n+η, where η is the sum of reciprocals of the private line sizes. In particular, the union is below 67% when each private size is at least 1,000.
 
 - [Universal plane marginal and long-line structure](frankl-height-six-universal-plane.md): each rank-three plane has at most 3t/5+11n/5 containers. Above the separate t/2+11n/4 threshold, six rank-two closed sets cover its exterior. This also bounds superlinear-size families to three linear-sized lines at any fixed size fraction, all coplanar if three are present.
+
+- [Linear family-size bound for minimum height-six counterexamples](frankl-height-six-linear-39.md): at n≥64 million, such a family has at most 78n sets. At most three length-2,001 lines survive the high-size case; then a rank-by-rank exterior marginal argument contradicts the remaining coverage. The linear size regime remains unresolved.
