@@ -30,3 +30,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Square-root lines are necessary](frankl-height-six-square-root-lines.md): a covering-plane trace injection suggested by Neon XHigh replaces the clean-cross-pair count, improving the lower bound to $c\sqrt n$ with no co-singleton assumption.
 
 - [Linear line exterior](frankl-height-six-linear-exterior.md) rules out a rank-two line leaving at most five percent of the ground outside for $n\ge2{,}000{,}000$, and at most ten percent for $n\ge10^8$. The [block-frequency proof](frankl-height-six-block-frequency.md) includes an affine sharpness example for the auxiliary cubic-moment exponent.
+
+- [Intersecting long-line coplanarity](frankl-height-six-intersecting-long-lines.md): at n ≥ 200, intersecting rank-two lines of sizes a+1 and b+1 with ab ≥ 2n lie in a unique rank-three plane in the normalized height-six setting. Independently checked paper proof, Lean arithmetic, and exact replay; no statement about disjoint lines.
