@@ -2,6 +2,7 @@ from itertools import combinations,product,permutations
 from collections import Counter
 from math import inf
 from fractions import Fraction as F
+from functools import lru_cache
 
 class Model:
  def __init__(self):
@@ -13,6 +14,7 @@ class Model:
   for j,v in a:self.I.append(r);self.J.append(j);self.V.append(v)
  def eq(self,a,v):self.row(a,v,v)
 
+@lru_cache(maxsize=None)
 def opts(links,d):
  BASE={(0,4),(1,4),(3,3),(4,2)}
  choices=set()
@@ -37,6 +39,7 @@ def opts(links,d):
  return sorted(choices)
 
 def fixed(O,D,debt,links):
+ links=tuple(tuple(map(tuple,E)) for E in links)
  N=[{v for v in range(12) if b>>v&1} for b in O]+[set() for _ in range(3)]
  D=[{j for j in range(12) if a>>j&1} for a in D]
  S={u for u in range(9) if len(D[u])==3}
@@ -86,9 +89,9 @@ def ineq(M):
 def check(A,p):
  if A is None:return p==[]
  a,b,n=A
- s=Counter();w=F(0)
+ s=Counter();w=0
  for i,x in p:
-  x=F(x)
+  x=x if isinstance(x,int) else F(x)
   if not x>0 or not 0<=i<len(a):return False
   w+=x*b[i]
   for j,y in a[i].items():s[j]+=x*y
