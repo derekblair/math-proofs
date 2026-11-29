@@ -1,0 +1,11 @@
+native (0, 1, 2, 3) candidate classes 324 covers 2295
+native (3, 4, 7, 10) candidate classes 162 covers 171
+native (3, 5, 8, 11) candidate classes 162 covers 72
+native (3, 6, 9, 12) candidate classes 135 covers 375
+native pair 0 1 711
+native pair 0 2 153
+native pair 0 3 189
+native pair 1 2 81
+native pair 1 3 135
+native pair 2 3 54
+native triple counts [(0, 1, 3, 54), (0, 2, 3, 54)] total 108 quadruples 0
