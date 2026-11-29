@@ -1,0 +1,18 @@
+ASSESS 00 5143 oriented tests 65 matched failures 0 unmatched failures 0 closed planes 40 maximum line multiplicity 4
+RESULT 00 start 0 stop 15508 gates 2980257 cached 370029 survivors 1 prefix 93048 558288 74 1 1
+RESULT 01 start 0 stop 4700 gates 776855 cached 238485 survivors 0 prefix 28200 169200 20 0 0
+RESULT 02 start 0 stop 2338 gates 299949 cached 205115 survivors 0 prefix 14028 84168 8 0 0
+RESULT 03 start 0 stop 1215 gates 249506 cached 12962 survivors 0 prefix 7290 43740 4 0 0
+RESULT 04 start 0 stop 1800 gates 388800 cached 0 survivors 0 prefix 10800 64800 0 0 0
+RESULT 05 start 0 stop 366 gates 79056 cached 0 survivors 0 prefix 2196 13176 0 0 0
+RESULT 06 start 0 stop 2432 gates 459868 cached 65444 survivors 0 prefix 14592 87552 0 0 0
+RESULT 07 start 0 stop 152 gates 19008 cached 13824 survivors 0 prefix 912 5472 0 0 0
+RESULT 08 start 0 stop 14 gates 3024 cached 0 survivors 0 prefix 84 504 0 0 0
+RESULT 09 start 0 stop 29 gates 6264 cached 0 survivors 0 prefix 174 1044 0 0 0
+RESULT 10 start 0 stop 10 gates 2160 cached 0 survivors 0 prefix 60 360 0 0 0
+RESULT 11 start 0 stop 1160 gates 144615 cached 106113 survivors 0 prefix 6960 41760 24 0 0
+RESULT 12 start 0 stop 554 gates 83548 cached 36116 survivors 0 prefix 3324 19944 0 0 0
+RESULT 13 start 0 stop 132 gates 28512 cached 0 survivors 0 prefix 792 4752 0 0 0
+RESULT 14 start 0 stop 1 gates 216 cached 0 survivors 0 prefix 6 36 0 0 0
+RESULT 15 start 0 stop 33 gates 3672 cached 3456 survivors 0 prefix 198 1188 0 0 0
+PASS 16 charts; 30444 exteriors; 236732544 represented complete ambient presentations; 5525310 literal gates; 1051544 exact cache hits; 1 matched survivors; zero remaining after necessary gates
