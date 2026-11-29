@@ -306,3 +306,9 @@ give an anchored path. The mixed block pack is not yet assembled.
 certify disjointness, and closes disjoint anchored blocks into a simple
 cycle of the specified length using an exact number of fresh clique
 vertices. The two closing anchors can be chosen after the blocks.
+
+`HubBlockPack.lean` verifies the combined ordinary and doubled hub paths
+from their endpoint and connector assignments. It verifies disjointness,
+exact clique use of two vertices per hub and exact length of three
+vertices per hub plus the supplied connectors. The assignments still need
+to be instantiated together in the cover case.
