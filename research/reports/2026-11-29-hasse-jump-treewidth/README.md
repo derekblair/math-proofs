@@ -57,3 +57,7 @@ Run `bash check.sh /path/to/math-proofs` from an environment with the repository
 ## 6. Count feasible bump subsets, not their extensions
 
 The [signed preorder extension](COUNT-FEASIBLE-BUMP-SUBSETS.md) counts realizable required-edge subsets by size, and counts and samples maximum-weight subsets in the same treewidth time. It does not count their realizing linear extensions. The reference replay checks 1,172 cardinality and weighted-optimum histograms against literal orders, and a separate replay checks 408 Hasse graphs and a nontrivial join.
+
+## 7. Clique-width of the cover graph
+
+The [clique-width extension](DIRECTED-CLIQUE-WIDTH-JUMP.md) optimizes and counts feasible bump sets in FPT time by Hasse clique-width, with no supplied decomposition needed. Its orientation lemma converts a k-label undirected Hasse expression into a directed expression with at most 4k labels. Lean verifies the two-profile property and directed port obstruction; the replay verifies 481 directed terms.
