@@ -1,0 +1,86 @@
+vertical subtree 1000 H0 24 H1 1412 absent 9265
+vertical subtree 2000 H0 24 H1 1443 absent 9265
+vertical subtree 3000 H0 24 H1 1456 absent 9265
+vertical subtree 4000 H0 24 H1 1467 absent 9265
+vertical subtree 5000 H0 24 H1 1474 absent 9265
+vertical subtree 6000 H0 24 H1 1474 absent 9265
+vertical subtree 7000 H0 24 H1 1476 absent 9265
+vertical subtree 8000 H0 24 H1 1476 absent 9265
+vertical subtree 9000 H0 24 H1 1482 absent 9265
+vertical subtree 10000 H0 24 H1 1488 absent 9265
+vertical subtree 11000 H0 24 H1 1495 absent 9265
+vertical subtree 12000 H0 24 H1 1508 absent 9265
+vertical subtree 13000 H0 24 H1 1556 absent 9265
+vertical subtree 14000 H0 24 H1 1606 absent 9265
+vertical subtree 15000 H0 24 H1 1644 absent 9265
+vertical subtree 16000 H0 30 H1 1685 absent 9265
+vertical subtree 17000 H0 30 H1 1733 absent 9265
+vertical subtree 18000 H0 30 H1 1767 absent 9265
+vertical subtree 19000 H0 30 H1 1778 absent 9265
+vertical subtree 20000 H0 30 H1 1798 absent 9265
+vertical subtree 21000 H0 30 H1 1803 absent 9265
+vertical subtree 22000 H0 30 H1 1805 absent 9265
+vertical subtree 23000 H0 30 H1 1811 absent 9265
+vertical subtree 24000 H0 30 H1 1821 absent 9265
+vertical subtree 25000 H0 30 H1 1830 absent 9265
+vertical subtree 26000 H0 30 H1 1842 absent 9265
+vertical subtree 27000 H0 30 H1 1860 absent 9265
+vertical subtree 28000 H0 30 H1 1870 absent 9265
+vertical subtree 29000 H0 30 H1 1880 absent 9265
+vertical subtree 30000 H0 30 H1 1898 absent 9265
+vertical subtree 31000 H0 30 H1 1906 absent 9265
+vertical subtree 32000 H0 30 H1 1915 absent 9265
+vertical subtree 33000 H0 30 H1 1917 absent 9265
+vertical subtree 34000 H0 30 H1 1918 absent 9265
+vertical subtree 35000 H0 30 H1 1920 absent 9265
+vertical subtree 36000 H0 30 H1 1921 absent 9265
+vertical subtree 37000 H0 30 H1 1923 absent 9265
+vertical subtree 38000 H0 30 H1 1924 absent 9265
+vertical subtree 39000 H0 30 H1 1925 absent 9265
+vertical subtree 40000 H0 30 H1 1925 absent 9265
+vertical subtree 41000 H0 30 H1 1926 absent 9265
+vertical subtree 42000 H0 30 H1 1928 absent 9265
+vertical subtree 43000 H0 30 H1 1930 absent 9265
+initial H0 30 H1 1930 BC 9265 absent 9265
+complete H1 1942
+rich-derived endpoint classes 122 products 279892
+with vertical+mono endpoint classes 125
+processed 0 raw 325837 eligible 286020 slices 7529 state 125
+processed 100 raw 642552 eligible 436834 slices 34844 state 150
+processed 200 raw 1744182 eligible 1200079 slices 60833 state 152
+processed 300 raw 3729907 eligible 2690221 slices 71013 state 152
+processed 400 raw 6620987 eligible 5080285 slices 80433 state 152
+processed 500 raw 10345167 eligible 8287595 slices 89607 state 152
+processed 600 raw 14807732 eligible 12166659 slices 98239 state 152
+processed 700 raw 20111257 eligible 16707968 slices 103437 state 152
+processed 800 raw 26379852 eligible 22272561 slices 108070 state 152
+processed 900 raw 33477472 eligible 28750861 slices 110661 state 152
+processed 1000 raw 41276837 eligible 36222862 slices 114246 state 152
+processed 1100 raw 49781967 eligible 44487200 slices 116887 state 153
+processed 1200 raw 59036897 eligible 53495398 slices 119153 state 153
+processed 1300 raw 69204832 eligible 63423231 slices 121846 state 153
+processed 1400 raw 80225832 eligible 74166072 slices 123408 state 153
+processed 1500 raw 92173267 eligible 85916162 slices 125856 state 154
+processed 1600 raw 105063057 eligible 98626134 slices 127872 state 155
+processed 1700 raw 118974737 eligible 112408747 slices 130511 state 155
+processed 1800 raw 133757767 eligible 126990213 slices 131992 state 155
+processed 1900 raw 149491267 eligible 142390268 slices 133331 state 156
+processed 2000 raw 166187857 eligible 158861473 slices 134661 state 157
+processed 2100 raw 183869027 eligible 176326922 slices 135845 state 157
+processed 2200 raw 202490277 eligible 194705893 slices 136816 state 157
+processed 2300 raw 222007667 eligible 214143186 slices 137666 state 157
+processed 2400 raw 242319397 eligible 234413417 slices 138478 state 158
+processed 2500 raw 263484222 eligible 255546014 slices 139245 state 158
+processed 2600 raw 285582232 eligible 277610749 slices 139947 state 158
+processed 2700 raw 308682252 eligible 300673524 slices 140419 state 158
+processed 2800 raw 332800502 eligible 324759921 slices 141077 state 158
+processed 2900 raw 357969652 eligible 349895622 slices 141664 state 160
+processed 3000 raw 384177282 eligible 376066771 slices 142158 state 160
+processed 3100 raw 411465152 eligible 403316596 slices 142666 state 160
+processed 3200 raw 439830772 eligible 431649744 slices 143183 state 160
+processed 3300 raw 469284912 eligible 461066238 slices 143544 state 160
+processed 3400 raw 499496192 eligible 491215811 slices 143761 state 160
+processed 3500 raw 528263482 eligible 519913504 slices 143942 state 160
+processed 3600 raw 553714227 eligible 545287147 slices 144098 state 160
+processed 3700 raw 574802577 eligible 566339845 slices 144210 state 160
+FINISHED raw 586139617 eligible 577662220 slices 144269 canonical 160 disjoint 0 relaxed robust 0

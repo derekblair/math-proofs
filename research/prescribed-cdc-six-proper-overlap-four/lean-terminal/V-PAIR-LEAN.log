@@ -1,0 +1,2 @@
+'VerticalTerminal.cover_00' depends on axioms: [propext]
+'VerticalTerminal.hit_00' depends on axioms: [propext]
