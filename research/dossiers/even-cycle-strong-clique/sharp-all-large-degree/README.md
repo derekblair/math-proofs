@@ -295,3 +295,9 @@ yet proved end to end in Lean.
 two clique vertices per selected port, with every remaining vertex in the
 mate or port class. This permits the rich endpoints to be allocated before
 the hubs at the denominator-100 paper threshold.
+
+`SplitFreshPools.lean` verifies simultaneous allocation of two distinct
+representatives per request from separately specified pools. Every
+representative avoids a fixed reserve and all other representatives.
+It also verifies that the four physical edges of a doubled hub route
+give an anchored path. The mixed block pack is not yet assembled.
