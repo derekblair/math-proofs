@@ -3,7 +3,7 @@ set -euo pipefail
 src="$(cd "$(dirname "$0")/.." && pwd)"
 emit() {
   case "$1" in
-    pointwise|two-outside|fixed-contact|dual-a|dual-b|geometry-31-54|charge-295|hairy-five|point-*)
+    pointwise|two-outside|fixed-contact|dual-a|dual-b|geometry-31-54|geometry-467|charge-295|hairy-five|point-*)
       cat "$src/C8MatchingBound.lean"
       printf '\n'
       tail -n +2 "$src/C8ActualWeightedIncidence.lean"
@@ -38,6 +38,19 @@ emit() {
               tail -n +3 "$src/C8ExteriorRowStock.lean"
               tail -n +2 "$src/C8MatchingFiveRows31And54.lean" ;;
           esac ;;
+        geometry-467)
+          tail -n +2 "$src/C8ActualContactMask.lean"
+          tail -n +3 "$src/C8CapContactTypes.lean"
+          tail -n +2 "$src/C8SingletonCharge.lean"
+          tail -n +3 "$src/C8FixedContactDual.lean"
+          tail -n +2 "$src/C8LargeContactBank.lean"
+          tail -n +3 "$src/C8ContactDualTable.lean"
+          tail -n +2 "$src/C8TwoOutsideCycle.lean"
+          tail -n +2 "$src/C8PairContactCut.lean"
+          tail -n +3 "$src/C8ExteriorRowStock.lean"
+          tail -n +2 "$src/C8OneShortRow.lean"
+          tail -n +2 "$src/C8MatchingFiveGeometry.lean"
+          tail -n +4 "$src/C8MatchingFiveChart467.lean" ;;
         charge-295)
           tail -n +2 "$src/C8ActualContactMask.lean"
           tail -n +2 "$src/C8TwoOutsideCycle.lean"
