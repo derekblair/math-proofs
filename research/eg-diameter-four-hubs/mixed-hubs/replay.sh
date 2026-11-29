@@ -17,6 +17,10 @@ done
 for i in 0 1 2; do
   "$work/n43-irregular-canon" "$i" > "$work/N43-CANON$i.log"
 done
+${CXX:-g++} -O3 -std=c++17 n41-final.cpp -o "$work/n41"
+for i in 0 1 2 3; do
+  "$work/n41" "$i" > "$work/N41-$i.log"
+done
 expected="$PWD/EXPECTED-SHA256"
 (cd "$work" && sha256sum -c "$expected")
-for f in "$work"/N43-*.log; do tail -n 1 "$f"; done
+for f in "$work"/N43-*.log "$work"/N41-*.log; do tail -n 1 "$f"; done

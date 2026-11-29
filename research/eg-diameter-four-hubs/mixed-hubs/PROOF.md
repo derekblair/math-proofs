@@ -4,8 +4,7 @@ Let G be a finite simple graph of diameter at most four, with one vertex of
 degree four, one of degree five, and all others cubic. Here we prove that if
 its order is at least 45, it contains a C4 or a C8. The proof at 45 uses an
 exhaustive exact C++ replay; the larger orders are excluded analytically.
-Triangles and adjacency of the hubs are allowed. Order 41 is not
-covered; see N43-PROOF.md for the separate order-43 extension.
+Triangles and adjacency of the hubs are allowed. The complete mixed-hub theorem follows by adding the order-43 and order-41 continuations in N43-PROOF.md and N41-ENUMERATION.md and invoking the published [Theorem 5.1](https://arxiv.org/html/2609.28594v1#S5) for order at most 40. In particular every graph in scope has a dyadic cycle, and at order greater than 40 it has a C4 or C8. The smaller-order published computation is not part of this replay.
 
 Assume neither cycle exists. Let h4,h5 be the hubs and W the complement of
 the union of their closed radius-2 balls. If nonadjacent, the two balls have

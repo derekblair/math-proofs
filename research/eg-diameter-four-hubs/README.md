@@ -6,7 +6,7 @@ All graphs here are finite connected simple graphs of diameter at most four, and
 |---|---|---|
 | One vertex of degree greater than three, all others cubic | A dyadic cycle; at order greater than 40, a (C_4) or (C_8) | [Single hub](single-hub/README.md). The radius-three branch is an elementary written proof without an ambient diameter assumption. |
 | Exactly two degree-four vertices, all others cubic | A dyadic cycle | [Two degree-four hubs](two-degree-four/README.md). Adjacent hubs use the prior cubic bound. |
-| Exactly one degree-four and one degree-five vertex, all others cubic | A (C_4) or (C_8) at order at least 43 | [Mixed hubs](mixed-hubs/PROOF.md), with [order 43 continuation](mixed-hubs/N43-PROOF.md). Order 41 is the remaining gate beyond the cited prior order-40 theorem. |
+| Exactly one degree-four and one degree-five vertex, all others cubic | A dyadic cycle; at order greater than 40, a (C_4) or (C_8) | [Mixed hubs](mixed-hubs/PROOF.md), with [order 43](mixed-hubs/N43-PROOF.md) and [order 41](mixed-hubs/N41-ENUMERATION.md) continuations. |
 
 The main results are **written proofs with exact C++17 replay**, not end-to-end Lean formalizations. Lean checks only the auxiliary counting and rim-saturation lemmas described in the subdirectories. We use the prior order-40 and cubic order-48 verification of [Theorem 5.1](https://arxiv.org/html/2609.28594v1#S5) where indicated, without replaying that external computation. This dossier does not claim to resolve the general conjecture or establish historical priority.
 
