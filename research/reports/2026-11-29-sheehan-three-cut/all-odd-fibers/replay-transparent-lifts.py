@@ -34,13 +34,14 @@ def insert(L,w,S):
     return L[:i]+S+L[i+1:]
 
 from itertools import product
-for t,pattern in product(P["THIRDS"],[(1,3,0,4,2),(1,3,0,4,6,2,5)]):
+Q=run_path(str(Path(__file__).with_name("check-all-odd-19.py")))
+seeds=[(tuple(range(17)),P["GREEN_TRIANGLES"]+(c,)) for c in P["THIRDS"]]
+seeds.append((Q["R"],(Q["A"],Q["B"],Q["C"])))
+for (R,C),pattern in product(seeds,[(1,3,0,4,2),(1,3,0,4,6,2,5)]):
     w=14
-    R=tuple(range(17))
-    C=P["GREEN_TRIANGLES"]+(t,)
     F=table(R,C)
     assert all(x%2 for x in F.values()) and len(F)==36
-    limit=4 if len(pattern)==5 else 2
+    limit=3 if len(pattern)==5 else 1
     for j in range(limit+1):
         n=len(R)
         print(n,'vertices;',len(F),'unchanged exact counts;',flush=True)

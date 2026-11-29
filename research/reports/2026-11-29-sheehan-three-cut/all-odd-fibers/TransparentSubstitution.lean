@@ -38,6 +38,12 @@ theorem seven_paths_are_edge_disjoint :
 theorem all_six_seven_vertex_path_counts :
     signatureSeven = [[1,1,1],[1,1,1]] := by decide
 
+theorem odd_orders_from_two_seeds (n : Nat) (large : 17 ≤ n) (odd : n % 2 = 1) :
+    ∃ k : Nat, n = 17 + 4*k ∨ n = 19 + 4*k := by
+  refine ⟨(n-17)/4, ?_⟩
+  omega
+
+#print axioms odd_orders_from_two_seeds
 #print axioms all_six_seven_vertex_path_counts
 #print axioms paths_are_edge_disjoint
 #print axioms all_six_spanning_path_counts
