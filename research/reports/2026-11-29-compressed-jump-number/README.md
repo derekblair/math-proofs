@@ -30,3 +30,5 @@ Run the JavaScript files with Node.js; the Lean companions check supporting iden
 - [An exact all-marginal index](poset-chain-balance-index.md): preprocess once, then query any exception against a binary chain rank in `O(k²)` arithmetic operations. Exception-pair queries are lookups. The potentially exponential computation does not recur during the search for a most balanced pair.
 
 - [Long-gap balance theorem](poset-chain-wide-gap-sharper.md): a median-gap atom bound gives strict balanced comparisons after uniformly stretching every gap by `1 + ceil(cuberoot(2) k)` when `k ≥ 2` (four gaps for `k=1`). Applies to the stretched poset, not to arbitrary unstretched input. Supporting Lean and exact replays are included.
+
+- [Exact minimum stretch factor](poset-chain-optimal-stretch.md): `floor(k/2)+2` for `k ≥ 8`; the minima for `k=1,…,7` are `2,4,4,4,5,6,6`. This improves the earlier sufficient bound and gives matching lower examples. Written proof, two exact replays and Lean supporting algebra; not an unrestricted balance theorem.
