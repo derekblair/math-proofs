@@ -1,0 +1,12 @@
+p3-disjoint0.cnf verified RUP additions 50775 deletions 110972
+p3-disjoint1.cnf verified RUP additions 471242 deletions 623259
+p3-disjoint10.cnf verified RUP additions 538650 deletions 691692
+p3-disjoint11.cnf verified RUP additions 46636 deletions 88210
+p3-disjoint2.cnf verified RUP additions 51567 deletions 109632
+p3-disjoint3.cnf verified RUP additions 495111 deletions 648719
+p3-disjoint4.cnf verified RUP additions 51717 deletions 111627
+p3-disjoint5.cnf verified RUP additions 492570 deletions 643510
+p3-disjoint6.cnf verified RUP additions 51174 deletions 109670
+p3-disjoint7.cnf verified RUP additions 52198 deletions 111090
+p3-disjoint8.cnf verified RUP additions 69635 deletions 119358
+p3-disjoint9.cnf verified RUP additions 46969 deletions 91856
