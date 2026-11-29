@@ -8,8 +8,9 @@ It concerns the large-degree range of the C10 case of
 It resolves the full range Δ≥9 here, and does not address the corresponding cases for longer cycles. At cap 8 the original formula is false, by the separate
 [Lean-verified one-chord family](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean).
 The [low-degree replay](LOW-DEGREES.md) also gives the exact maxima
-0, 1, 5, 10, 18, 22, 28 at caps 0 through 6. Caps 7 and 8 are
-not settled here. No priority claim.
+0, 1, 5, 10, 18, 22, 28 at caps 0 through 6, and the
+[degree-seven replay](DEGREE7.md) gives 34. Cap 8 is not settled here.
+No priority claim.
 
 Let G be the ambient graph and H the subgraph of selected edges. Every
 pair of edges in H shares a vertex or has an ambient edge joining their
