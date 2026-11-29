@@ -1,0 +1,2 @@
+Exact C7 quotient coefficients {'book': 7, 'diamond': -28, 'heptagon': 1, 'paw': -77, 'pentagon': 7, 'pentagon_leaf': -7, 'theta123': 21, 'triangle': 56, 'triangle_distinctleaves': 7, 'triangle_longtail': 7, 'triangle_sameleaves': 14, 'triangle_square': -7}
+PASS 132 literal C7 counts and 288 direct quotient checks
