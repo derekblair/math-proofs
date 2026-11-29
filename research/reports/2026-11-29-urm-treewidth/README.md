@@ -52,3 +52,8 @@ To preserve width, replace each original bag by both a_v,b_v for each v. For eac
 ## Review status
 
 This is a research handoff. It contains a mathematical argument, a symbolic prototype, independently replayed tests, and Lean proofs of three supporting primitives, not an end-to-end Lean verification of the optimizer or a claim of publication priority. The 2025 general-graph baseline and the question in Philip and Vågset, SoCG 2026 §5, are cited above.
+
+## Extensions and independent review
+
+- [Exact signed counting](counting/README.md): total, maximum-size counts, and full cardinality distribution. The prototype and supporting Lean cancellation identities are in `counting/`.
+- [Adversarial peer review and separator-alias regression](peer-review.md): scope of two independent interactive Neon XHigh passes, and a literal eight-vertex test illustrating why a simpler summary can fail.
