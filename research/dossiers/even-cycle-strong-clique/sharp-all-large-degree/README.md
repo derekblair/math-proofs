@@ -138,3 +138,10 @@ Replay with `bash replay-erdos-gallai-path.sh`. The stronger
 uniform sufficient cutoff to 7(k−1)−1. It is not a new Lean claim.
 Replay the finite arithmetic and small-graph controls with
 `node minus-one-cutoff-check.js`.
+
+[HeavyCoreErdosGallai.lean](HeavyCoreErdosGallai.lean) applies the
+path density bound to the missing edges on the actual heavy core.
+[HeavyEvenPathLift.lean](HeavyEvenPathLift.lean) supplies an actual
+simple ambient path of any positive even length below the core size
+and at most 2k. Its support stays in the core and the free set.
+Replay with `bash replay-heavy-density-and-path.sh`.
