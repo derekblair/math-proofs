@@ -1,0 +1,308 @@
+# Uniquely restricted matching in single-log-exponential treewidth time
+
+**Theorem.** On an arbitrary simple undirected graph of treewidth $t$,
+a maximum uniquely restricted matching can be found deterministically
+in $2^{O(t\log(t+2))}n^{O(1)}$ time. The same bound, polynomial in
+weight bit length, holds for binary signed integer edge weights.
+The input need not be bipartite. This is a draft written solution to the general-graph exponent question in Philip–Vågset, SoCG 2026. The complete complexity theorem does not yet have a Lean proof.
+
+A matching is *uniquely restricted* if it is the unique perfect matching
+of its induced endpoint graph. The weighted version maximizes the sum
+of actual selected matching-edge weights; the proof does not use these
+objective weights in the greedy forests below.
+
+## 1. Greedy forest certificate for a uniquely restricted matching
+
+For a graph $H$ with a specified perfect matching $M$, assign
+each endpoint of a matching edge the same rational rank $\lambda$.
+For an edge $xy$ of $H$, define the score, with descending
+lexicographic priority,
+
+$$
+s(xy)=(\min(\lambda(x),\lambda(y)),\,\mathbf{1}[xy\notin M]).
+$$
+At a given rank, unselected edges precede the selected matching edges.
+Call a forest *greedy* if it is produced by descending Kruskal,
+with any total tie order within each score class. In particular it
+spans each component, regardless of the numerical realization of
+the scores.
+
+**Lemma 1.** The matching $M$ is unique if and only if some assignment
+of ranks makes a greedy forest contain every member of $M$.
+For any fixed ranks it is immaterial which internal tie order is used
+for the existential test “contains every selected edge”.
+
+First suppose all matching pairs have distinct ranks. Just before
+processing $e=xy\in M$ of rank $r$, the set of earlier edges (accepted
+or not) is exactly all edges except $e$ in the graph induced by endpoints
+of pairs of rank at least $r$. Kruskal has the same connectivity as
+all earlier edges. Thus $e$ is accepted if and only if it is a bridge
+in this induced graph. By Kotzig's theorem, whenever a nonempty graph
+has a unique perfect matching, one of its matching edges is a bridge. Delete
+the endpoints of such an edge; uniqueness is preserved, because an
+alternative perfect matching of the remainder would extend by the
+deleted edge. Repeating gives the required low-to-high bridge-removal
+order. Conversely, when a bridge belongs to a perfect matching, it is
+forced in every perfect matching: after deleting the bridge, both of
+its newly separated sides in that connected component have odd order.
+Induction along the rank order proves uniqueness.
+
+The converse holds even if matching-pair ranks tie. Suppose all matching
+edges survive under a total tie order, and within each tied pair-rank
+group give those pairs distinct rational ranks in the same descending
+order in which their matching edges were processed. Keep the ordering
+between original rank groups. For each selected edge, an edge earlier
+after the refinement was also earlier before: previously lower minimum
+rank stays lower; previously tied unselected edges already preceded
+all selected edges at that rank; and the order among previously tied
+selected edges is preserved exactly. By the same connectivity test,
+each selected edge survives after refinement. Therefore permitting
+ties introduces no false positive. Finally every greedy forest has the
+same number of edges in each score class: the number from scores at
+least any threshold is the graphic rank of that threshold subgraph.
+Every score class consists entirely of selected or entirely of unselected
+edges. Hence if one greedy forest contains all selected edges, all
+of them do, even when individual tie decisions differ.
+
+Kotzig's bridge theorem, and the corresponding recursive characterization,
+are given as Theorems 2.3–2.4 of Nguyễn,
+[*Unique perfect matchings and proof nets*](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.FSCD.2018.25).
+
+## 2. Small boundary summary of greedy forests with selected-edge checks
+
+Graphs in this section have edge scores taken from an ordered set;
+a score includes the selected/non-selected bit as above. Both the order
+and equality of scores matter. Edges from different pieces remain distinct
+(so contracted summaries may have parallel edges). A piece may have any
+isolated vertices, including isolated boundary vertices.
+
+**Threshold substitution.** A greedy forest $F$ of a piece $H$
+has the same connectivity as $H$ at every score threshold. Therefore
+replacing $H$ by $F$ before adding arbitrary external edges leaves
+the connected-component partition at each threshold unchanged: simply
+replace each maximal subwalk through $H$ by an $F$-walk at that
+threshold. Vertex sets are unchanged in this comparison. Thus the
+combined graph has the same per-score greedy-forest edge counts before
+and after substitution. If $F$ contains all selected edges, the
+total number of available selected edges at each score also agrees,
+so inspecting whether all selected edges in the substituted graph
+survive is exact. If no greedy forest of $H$ contains all selected
+edges, then no future graph extending this choice of ranks and selections
+can repair it: running fixed-tie Kruskal on the larger graph only adds
+possible earlier connectivity, so a rejected edge of $H$ remains
+rejected. This last monotonicity is independent of ties, since the
+choice “some/all tie orders” is equivalent at each fixed rank assignment.
+
+**Boundary compression.** Let $F$ be a forest and let $B$ be its
+terminal set. In each component keep the minimal subtree spanning its
+terminals (or just its one terminal; or nothing for zero terminals).
+Delete pendant material outside these subtrees, then suppress every
+nonterminal vertex of degree two. Label each resulting segment edge by
+the minimum score on the original segment, including the selected bit
+of this minimum score. Ties at the minimum are all the same type because
+the bit is part of the score. Keep isolated terminals. All nonterminal
+vertices of the compressed forest have degree at least three; hence
+the number of vertices, edges, and edge-score rank tokens is $O(|B|)$.
+
+Now let an exterior graph meet $F$ only at $B$. Pruned material is
+the union of entirely untouched components and trees joined at most
+at one vertex; their edges are bridges after adjoining the exterior
+graph, so none can be discarded. In a spanning forest of the union,
+a maximal nonterminal degree-two segment $P$ can lose at most one
+edge: two cuts isolate the interval of interior vertices between them
+from the component it originally belongs to. Retaining all of $P$
+represents keeping the compressed edge; cutting $P$ once represents
+discarding it. Conversely, any spanning forest of the compressed union
+lifts to a spanning forest by keeping every retained segment, opening
+each omitted one at one edge, and reinstating all pruned material.
+Whenever a segment must be opened, discarding one minimum-score edge
+is optimal independently of other segments. Comparing score multisets
+in descending lexicographic order (equivalently using Kruskal), this
+establishes that a greedy forest of the compressed union lifts to a
+greedy forest of the full union. In particular:
+- to test loss of a selected edge, reject exactly if a discarded
+  compressed edge has selected type;
+- every dropped compressed edge opens a segment at a minimum-score edge,
+  leaving only branches with no internal terminals, and these disappear
+  when recompressing;
+- every retained compressed edge retains its full original segment.
+
+No internal ranks of surviving segment paths need to be kept apart
+from their minimum-score rank. These statements also apply when the
+exterior graph is another piece summarized by the same operation:
+use threshold substitution for the two full forests, then replace
+their internally disjoint (outside $B$) segments simultaneously.
+
+## 3. Dynamic program
+
+Use a rooted nice tree decomposition with empty root and leaves,
+with an introduce-edge node for each input edge, used exactly once.
+Let $H_x$ be the graph of vertices occurring in the subtree of node
+$x$ and all input edges introduced there. The forgotten vertices
+cannot be adjacent to anything in the rest of the computation except
+through the current bag.
+
+A witness for a state consists of:
+- a chosen subset of *active* vertices of $H_x$ (eventually the endpoints
+  of the sought matching);
+- a partial matching $M_x$ using edges introduced in $H_x$, whose
+  endpoints are active, covering every forgotten active vertex;
+- a rank for every active vertex, with equal ranks across each selected
+  edge;
+- a greedy forest of the active-induced part of $H_x$, with scores
+  computed from the specified partial matching, that contains **all**
+  selected edges.
+
+The state retains active status and the selected-degree bit on each
+bag vertex; the compressed greedy forest with the active bag vertices
+as terminals; and the total preorder on rank tokens. Tokens comprise
+one per active bag vertex and one per compressed forest edge, the
+latter's *minimum rank* (the selected bit is stored separately).
+Anonymous Steiner vertices are stored only up to isomorphism preserving
+the bag labels. The dynamic-programming value is the greatest sum of
+selected objective weights over all witnesses retained for the state,
+with backpointers.
+
+Operations:
+
+1. **Introduce vertex.** Decide active/inactive. If active, add an
+   isolated terminal with degree bit zero, and insert its rank into
+   any existing equivalence class or into a new class in any gap of
+   the weak order.
+2. **Introduce edge $uv$.** If an endpoint is inactive, ignore it.
+   Otherwise branch on whether the edge is selected, permitting selection
+   only when both degree bits are zero and their rank tokens equal.
+   A selected branch updates the degree bits and adds its objective
+   weight. Insert a scored ordinary edge into the compressed forest,
+   run Kruskal (arbitrary tie breaks), and reject if any discarded
+   edge is of selected type. Recompress and restrict the preorder
+   to retained tokens.
+3. **Forget vertex.** An active vertex may be forgotten only if its
+   selected degree is one. Stop treating it as a terminal, prune
+   and suppress afresh, and restrict the rank order to tokens still
+   recorded. No new cycles are created. If minimum-score edges tie,
+   their selection type is identical.
+4. **Join.** Active bits must match; selected-degree bits sum and
+   must stay at most one. Identify equally labeled active bag vertices
+   and keep each child's anonymous forest vertices distinct. Enumerate
+   the common extensions of the two weak orders on their token sets,
+   with shared active-vertex tokens identified and both child orders
+   preserved **exactly**. For each such merged preorder compute
+   the greedy forest of the union of the two compressed forests,
+   rejecting any discarded selected type. Recompress, restrict orders,
+   and add the objective weights (the child edge sets are disjoint).
+
+### Exactness of rank handling
+
+A state specifies only the relation among retained values, not their
+magnitudes or their relation to dropped tokens. Given any child witness,
+the native values of the retained tokens can be moved to any ordered
+rational list realizing its preorder by an order-preserving relabeling.
+First map the finitely many visible distinct rational ranks to the
+prescribed distinct target ranks; extend this map to all hidden ranks
+strictly between consecutive visible groups, and to unbounded end gaps,
+using density of the rationals. Hidden ranks equal to a visible one
+follow its image. This preserves all edge-score comparisons inside the
+child and its chosen greedy forest.
+
+At a join the children intersect in the bag only, hence they have no
+hidden rank value that is required to agree because of a shared vertex.
+They can independently relabel all hidden ranks into the shared chosen
+preorder without violating any constraints. Distinct child-private
+values may coincide globally unless a recorded order requires otherwise;
+ties are allowed by Lemma 1. Any future comparison to a forgotten
+rank that could matter for forest replacement is represented by the
+retained minimum token of its segment. For completeness, a
+witness's actual global ranks induce one of the enumerated orders.
+
+### Induction and optimization
+
+All transitions produce genuine full-piece witnesses by relabeling
+representatives, threshold substitution, and lifting greedy forests
+from compressed unions as above. For completeness it is not necessary
+to realize every prescribed tie-dependent summary: fix any feasible
+global matching and successful ranks. At every node restrict this
+matching and ranks to the piece. No greedy forest of that piece rejects
+a selected edge, since rejection would persist in the full graph.
+Run the transitions for these fixed choices and for their induced
+relative rank orders, taking the summary resulting from the chosen
+tie rule. Inductively the resulting summary is a genuine partial
+greedy forest and has no selected loss, regardless of tie choices.
+A compatible visible order exists at each join by restriction of the
+fixed global ranks. This constructs a surviving abstract state at
+each node along the chosen global matching.
+
+For optimization, the table may replace any such partial witness by
+a higher-valued representative of its state. The same recorded
+transition still works: rank relabeling realizes the same merged order,
+all future edge-selection constraints that meet the outside are the
+recorded active and degree bits, and the compressed forest determines
+all subsequent greedy-loss tests and recompressions. One can fix a
+tie rule on each abstract labeled compressed graph, with arbitrary
+canonical relabeling of anonymous vertices as needed. Consequently the
+fixed global matching yields a table root value at least its score.
+Soundness gives the reverse bound.
+
+At the empty root every active vertex has selected degree one, so the
+selected edges are a perfect matching of their active-induced graph.
+The root witness is valid exactly for uniquely restricted matchings
+by Lemma 1. The empty matching is allowed and guarantees feasibility.
+All selected edges may be recovered by backtracking.
+
+### Size bound
+
+For a bag of size $b$, a forest on $O(b)$ vertices, its labels
+and selection bits, its active and degree bits, and a weak order on
+$O(b)$ tokens all have $2^{O(b\log(b+2))}$ possibilities. For
+instance enumerate arbitrary labeled forests on $O(b)$ vertices
+and canonicalize over anonymous-vertex renamings; both enumeration
+and the factorial canonicalization fit this bound. A join enumerates
+two state choices and a weak order on the union of their $O(b)$
+tokens, part of the same asymptotic bound, and operates on graphs
+of $O(b)$ vertices and edges. Arithmetic on summed objective weights
+is polynomial in the input bit length. The [Bodlaender et al. single-exponential
+constant-factor treewidth approximation](https://arxiv.org/abs/1304.6321) supplies a decomposition of
+width $O(t+1)$ if not given; then normalize it in polynomial time.
+This proves the theorem.
+
+## 4. Prior context and tightness
+
+Chaudhary, Sau, and Zehavi,
+[*A Parameterized Perspective on Uniquely Restricted Matchings*](https://arxiv.org/pdf/2508.12004),
+Theorem 3 and §1.3, give a $2^{O(t^2)}n$-time algorithm for general
+graphs and ask for subquadratic exponent. Philip and Vågset,
+[*ETH-Tight Complexity of Optimal Morse Matching on Bounded-Treewidth Complexes*](https://arxiv.org/html/2603.05406v2#S5),
+§5 and Table 1, distinguish general URM from the bipartite case and
+specifically leave open whether general graphs admit
+$2^{O(t\log t)}n^{O(1)}$ time. Their ETH lower bound already applies
+to degree-four bipartite graphs, so it applies to general URM and
+matches the dependence proved here. Their acyclic-digraph ordering
+transfer does not directly handle odd blossoms in nonbipartite graphs.
+
+The structural work of Maxim A. Babenko,
+[*Acyclic Bidirected and Skew-Symmetric Graphs: Algorithms and Structure*](https://arxiv.org/abs/math/0607547),
+describes weak acyclicity and decompositions into strongly acyclic
+pieces in connection with testing uniqueness of a *specified* matching.
+The present certificate instead uses ranks from matched bridges and
+ordinary undirected greedy forests; the optimization DP does not
+assume directed regular-cycle tests are equivalent to plain digraph
+acyclicity.
+
+## 5. Verification and reproduction
+
+Run `bash check.sh /path/to/math-proofs` with the repository's Lean toolchain. The full canonical,
+join-capable Python implementation checks 137 optimum weights against
+literal enumeration, including signed 91-bit weights and a nonbipartite
+two-triangles bridge example. The independent audit checks 4,113 induced
+graphs with a fixed perfect matching, 10,000 tied-score gluings, and 160
+complete small path-order DP comparisons through graph order ten. The
+path-order audit deliberately retains noncanonical internal identifiers
+and is not presented as the fixed-parameter implementation.
+
+Lean verifies the earlier-prefix Kruskal connectivity invariant,
+threshold connectivity under degree-two minimum-capacity suppression,
+and preservation of matching-edge survival under the tied-rank refinement.
+It does not yet prove the full Kotzig certificate, general forest lifting,
+the full dynamic program or its bit-time bound. No priority assertion:
+indexed searches were repeated, but live Google results were not
+inspectable in the research environment.
