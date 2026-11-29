@@ -1,0 +1,8 @@
+Python stdout:
+offset, exact capture subsets, rank, private B, public B: 9 59536 52 99840 60288
+offset, exact capture subsets, rank, private B, public B: 18 27841 52 88192 50304
+F5 exact joint-view translations: 45 ; disconnected residual negative control passes.
+
+Lean 4.27.0:
+'SparseAudit.sameGraphPayload' does not depend on any axioms
+'SparseAudit.alternatePayload' does not depend on any axioms
