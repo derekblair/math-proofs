@@ -1,0 +1,5 @@
+# Partial exclusion of zero-based pattern 11 at 1,371
+
+The prescribed eight-leaf-star Q9 signing interval is still **1,370–1,371**. In the necessary 13/14 independent-hole normal form, [the preliminary catalogue](preliminary/README.md) excludes 11 of the 13 near-origin cases of zero-based pattern 11. It leaves cases 0 and 1. Within those two cases, [the tail replay](tail/COLD-REPLAY.md) excludes full sectors where the component of the anchored holes has collision pressure eight or six, plus two normalized contacts in case 1. There are 28, 26, and 2 verified positive-hint LRAT traces respectively. These branches can overlap; they are not 56 disjoint global cases.
+
+The tail pipeline regenerates the exact finite support census and proof traces with CaDiCaL 2.1.2 and runs an independent RUP checker. The checked hashes and verifier receipts are in the tail folder. The source does not eliminate the lower-pressure residual sectors, the full endpoint 1,371, or unrestricted Erdős #86. No end-to-end Lean claim.
