@@ -72,13 +72,13 @@ def ie_audit():
         checks+=1
     return checks
 
-def count_optimal(n,E,A,W):
+def count_optimal(n,E,A,W,slack=False):
     got=None;count=0;large_seen=0
     C=tuple(V.components(n,E,A))
     own={x:i for i,S in enumerate(C) for x in S}
-    b=max(map(len,C),default=0); cut=2*b+1
+    b=max(map(len,C),default=0); cut=(3 if slack else 2)*b+1
     nz=[e for e in E if W[e]!=0]
-    neg=lambda x,y: W.get((x,y),0)<0
+    neg=lambda x,y: W.get((x,y),0)!=0 if slack else W.get((x,y),0)<0
     for T in V.edgesets(nz):
         if not V.path_choice(T):continue
         score=sum(W[e] for e in T)
@@ -137,13 +137,16 @@ def replay():
     E={(0,1),(2,3),(4,5)}
     for t in product((-2,-1,2),repeat=3):
         fixtures.append((7,E,set(),dict(zip(sorted(E),t))))
-    large=0
+    fixtures.extend((8,E,set(),dict(zip(sorted(E),t))) for t in product((-2,1),repeat=3))
+    large=[0,0]
     for n,E,A,W in fixtures:
-        score,k,l=count_optimal(n,E,A,W)
         hist=Counter(sum(W.get(e,0) for e in zip(O,O[1:])) for O in V.all_orders(range(n),E))
-        assert (score,k)==(max(hist),hist[max(hist)]),(n,E,A,W,score,k,hist)
-        large+=l
-    print(len(fixtures),'signed optimum scores and counts;',large,'large-gap evaluations')
+        for slack in (False,True):
+            score,k,l=count_optimal(n,E,A,W,slack)
+            assert (score,k)==(max(hist),hist[max(hist)]),(n,E,A,W,slack,score,k,hist)
+            large[slack]+=l
+    print(len(fixtures),'signed optimum scores and counts at each cutoff;',large,
+          'large-gap evaluations at 2b+1 and 3b+1 respectively')
 if __name__=='__main__':
     print(ie_audit(),'literal IE endpoint checks')
     replay()

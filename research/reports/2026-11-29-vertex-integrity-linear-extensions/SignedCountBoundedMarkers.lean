@@ -39,6 +39,12 @@ theorem merged_endpoints_need_another_component (L b c : ℕ)
     (large : 2*b+1 ≤ L) (bound : c≤b) :
     0 < L-c := by omega
 
+/-- Replacing one ordinary component preserves the shuffle threshold. -/
+theorem slack_replacement (L b old new : ℕ)
+    (large : 3*b+1 ≤ L) (bound : old ≤ b) :
+    2*b+1 ≤ L-old+new := by omega
+
+#print axioms slack_replacement
 #print axioms quota_witness
 #print axioms bound_nonconstant_copies
 #print axioms merged_endpoints_need_another_component
