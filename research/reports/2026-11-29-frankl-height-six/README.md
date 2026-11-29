@@ -20,3 +20,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [A strict short-line gap](frankl-height-six-short-line-gap.md) improves the upper bound to $|F|\le (4-2\eta)n$ for short lines and some absolute $\eta>0$. Combined with the known lower bound, this rules out sufficiently large minimum height-six counterexamples with all co-singletons and rank-two line size below a constant times $n^{1/9}$.
 
 - [Remove the co-singleton assumption](frankl-height-six-short-lines-no-cosingletons.md): every sufficiently large smallest height-six counterexample must have a rank-two complement closure of size at least $c n^{1/9}$, even with missing singleton deletions. General height six remains open.
+
+- [Cube-root lines are necessary](frankl-height-six-cuberoot-lines.md): a fifth-moment refinement increases the lower bound on rank-two complement closure size to $c n^{1/3}$, still without a co-singleton assumption.

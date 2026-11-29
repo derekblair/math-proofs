@@ -1,5 +1,7 @@
 # Short lines at height six without assuming any co-singletons
 
+The [fifth-moment refinement](frankl-height-six-cuberoot-lines.md) improves the exponent below from $1/9$ to $1/3$.
+
 For all sufficiently large $n$, a smallest counterexample to the empty-set-free strict-majority Frankl statement at height at most six has a rank-two closed complement of size at least $c n^{1/9}$, for some absolute $c>0$. Here smallest means fewest members and then fewest ground coordinates among all counterexamples of that height. There is no assumption that any specific singleton deletions are present. The result rules out the short-line geometry asymptotically, not every possible geometry or every finite ground size.
 
 More generally, the strict size gap of [the short-line argument](frankl-height-six-short-line-gap.md) extends to every *separating* counterexample, meaning no two ground coordinates have identical occurrence sets. For absolute $c,\eta>0$ and all sufficiently large $n$, maximum rank-two line size $K\le c n^{1/9}$ forces $|F|/2\le(2-\eta)n$. This is incompatible with [the height-minimal lower bound $|F|/2\ge 2n-1$](https://arxiv.org/html/2608.25147v1#S2). Separating follows for a height-minimal counterexample by identifying equal occurrence columns; this preserves union closure, nonemptiness, height and the exact frequencies.
