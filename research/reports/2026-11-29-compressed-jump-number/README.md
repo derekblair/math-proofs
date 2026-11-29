@@ -20,3 +20,5 @@ Run the JavaScript files with Node.js; the Lean companions check supporting iden
 - [Fast unranking after preprocessing](jump-compressed-positive-unrank.md): Positive fixed-jump profile tables support exact per-output unranking in 2^{O(K+t)} times a polynomial in the compressed input and log N; exact inverse-transition and binary-cut replays.
 
 - [Counting all linear extensions of compressed DAGs](compressed-extension-count.md): fixed-modulus counts without expanding binary chain lengths, and exact counting polynomial in output bits at fixed incomparability-component size. This counts all orders, not a specified jump score.
+
+- [Exact jump-count separator rank lower bound](jump-separator-rank.md): slack-chain interpolation gives rank at least ⌊(k+t−1)/(2t)⌋^t at exact score 2k across a specified t-label separator. This rules out that smaller uniform bilinear state representation, not unrelated algorithms or changes in decomposition.
