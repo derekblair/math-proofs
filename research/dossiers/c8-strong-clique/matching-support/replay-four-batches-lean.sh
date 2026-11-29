@@ -5,7 +5,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 mode="${1:-}"
-if [[ "$mode" != "atlas0" && "$mode" != "exception0" ]]; then exit 2; fi
+case "$mode" in atlas[0-9]|atlas1[0-4]|exception0) ;; *) exit 2;; esac
 python3 - "$src/seven_matching_skeleton_degree7.cpp" <<'PY'
 import sys
 from pathlib import Path
@@ -29,13 +29,13 @@ cxx="${CXX:-c++}"
 grep -Fx 'total 103098 unique 2637' charts.log >&2
 emit() {
   bash "$src/matching-support/replay-four-pilots-lean.sh" stock --emit
-  if [[ "$mode" == "atlas0" ]]; then
+  if [[ "$mode" == atlas* ]]; then
     for m in C8ShardedAtlas C8FastChartBank C8MatchingFourAtlasCore C8MatchingFourAssemble; do
       sed '/^import /d' "$src/$m.lean"
     done
     "$cxx" -std=c++17 -O3 "$src/matching-support/export_atlas_cover.cpp" -o export_atlas
     ./export_atlas 4 charts.txt < banks.txt > atlas.cert
-    python3 -B "$src/matching-support/emit_tree_atlas.py" 4 0 --limit 120 \
+    python3 -B "$src/matching-support/emit_tree_atlas.py" 4 "${mode#atlas}" --limit 120 \
       --seeds banks.txt --charts charts.txt --cert atlas.cert
   else
     for m in C8SingletonCharge C8FixedContactDual C8SingleExteriorDual C8PairedCoverReplay C8RegularPairedScopes; do
