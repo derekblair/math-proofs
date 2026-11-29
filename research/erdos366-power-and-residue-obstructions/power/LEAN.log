@@ -1,0 +1,3 @@
+'Erdos366Blocks.exceptional_neighbours' does not depend on any axioms
+'Erdos366Blocks.exceptional_block' does not depend on any axioms
+'Erdos366Blocks.required_split_counts' depends on axioms: [propext, Quot.sound]
