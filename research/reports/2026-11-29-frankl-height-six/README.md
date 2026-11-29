@@ -38,3 +38,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Twelve-percent line exterior](frankl-height-six-twelve-percent-exterior.md): A sharper pair lower bound gives d>3n/25 for n≥10^8, with only closed singleton constituents on the line, and an asymptotic threshold (9−√57)/12. Paper proof, Lean arithmetic and exact replay.
 
 [Sharper 5n/32 exterior bound](frankl-height-six-exterior-five-block.md): for n≥64 million, the line leaves more than 15.625% outside. The asymptotic threshold is about 15.693%, with a conditional structural filter below 18.35%.
+
+- [Two-line near-cover exclusion](frankl-height-six-two-line-close.md): at n≥64 million, no two rank-two lines with closed constituent singletons cover 86.5% of the ground set. Both common-plane and noncoplanar cases, including arbitrary exterior singleton closures, are addressed.
