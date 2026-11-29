@@ -235,3 +235,22 @@ denominators, the serial tag balance, the single-star integral and
 the iterated monomial prefix integral. The overall reduction, the
 full order-polytope composition and the complexity-class conclusion
 are still not assembled into a single Lean theorem.
+
+The subsequent Lean bundle checks actual arbitrary-subset injector
+normalization and residual carry uniqueness, pair-role separation,
+the actual oracle size and exact factorial valuation, and the
+weighted compatibility-factor counting bijection. The
+[promised normal-form membership report](INTERVAL-STAR-MEMBERSHIP.md)
+gives a reverse FPT Turing reduction, so the supplied interval-star
+normal form is #W[1]-complete in that reduction sense. It is not
+membership for general star-modulator posets or general bounded
+Hasse treewidth. The new modular replay covers 96 exact
+labelled-ideal versus factor-graph count comparisons.
+
+The separate [Hasse-forest upper bound](HASSE-FOREST-UPPER.md)
+puts the broader problem with a supplied Hasse feedback set below
+weighted circuit counting under FPT Turing reductions. Unlike the
+interval normal form, it does not give #W[1] membership. It avoids
+enumerating the tensor quadrature by placing its grid choices in
+a weighted counting circuit, and is checked against labelled ideal
+counts by an additional exact finite-field replay.
