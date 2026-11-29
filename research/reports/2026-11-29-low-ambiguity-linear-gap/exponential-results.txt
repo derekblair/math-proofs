@@ -1,0 +1,9 @@
+1 85 8 count-one transcript length
+2 107 24 count-one transcript length
+3 129 64 count-one transcript length
+4 151 160 count-one transcript length
+5 173 384 count-one transcript length
+6 195 896 count-one transcript length
+7 217 2048 count-one transcript length
+8 239 4608 count-one transcript length
+5126 error-monitor / binary amplification exact tests

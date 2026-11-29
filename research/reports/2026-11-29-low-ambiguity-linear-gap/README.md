@@ -36,6 +36,8 @@ If the intersection is nonempty, fix a common w to get arbitrarily long valid wo
 
 There is no need for parallel arcs. In each validating branch replace each state and tail by two copies. Both source copies have an edge to both copies of the next deterministic state on a prefix letter, and likewise for the tail on t. Enter only one copy at branch activation and, on # when the branch fails, enter just one fresh tail copy. Both tail copies are accepting. A common extra start marker branches to the baseline and one start copy per validator, giving an ordinary single-initial-state, epsilon-free NFA with exactly the same counts. To restore a binary alphabet, encode the finitely many symbols by distinct fixed-length binary codewords; use a private deterministic prefix trie at each state and make the final bit take precisely the original transitions with that code. Intermediate trie vertices are nonaccepting. Parses of valid concatenated codes correspond bijectively to original runs, and partial or invalid codes cannot yield accepting runs. Blowup is polynomial and run counts are preserved exactly.
 
+The state dependence cannot be made subexponential, even on a binary alphabet. The [counter-transcript construction](EXPONENTIAL-WITNESS.md) gives a linear-state NFA whose only count-one witness is exponentially long, although it has no bounded positive subsequence. This does not make the exact base of the upper bound sharp.
+
 ## Evidence and scope
 
 - `python3 replay.py` compares the support-pair detector with a separate clipped-count automaton on many random instances, checks explicit constant-count pumps and the short-instance negative bound, and compares the hardness reduction against literal product reachability on random DFA families.
