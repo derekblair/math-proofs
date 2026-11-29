@@ -1,0 +1,47 @@
+# Sharp strong-clique bound for every forbidden even cycle at large degree
+
+Let $k\ge3$ and $n=2k-1$. If $\Delta\ge\binom{n}{2}+4n-5$, the maximum strong-clique size among $C_{2k}$-free graphs of maximum degree at most $\Delta$ is $n\Delta-\binom{n}{2}$. This is the corrected large-degree version of [Conjecture 7 of Cames van Batenburg, Kang and Pirot](https://arxiv.org/html/1903.06087#S1), not the original boundary claim, which has a [Lean counterexample family](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean#L370). The threshold here is sufficient, not claimed optimal. This draft is a paper proof, not a Lean verification of the upper bound.
+
+## The weighted path lemma
+
+In a complete graph with weights 1 and 2 and at least $s+1$ vertices, every positive even $s$ occurs as the weight of a simple path. Extend a simple path at one end while staying at most $s$. If it stalls below $s$, its weight is $s-1$: at least one vertex is unused and every prospective extension has weight at most 2. Call the resulting path $P$.
+
+For any path of weight $s-1$, an edge of weight 1 from either endpoint to an unused vertex finishes immediately. Otherwise both endpoints have only weight-2 edges to unused vertices. If an endpoint edge of $P$ has weight 1, delete that endpoint and extend at the other by one unused vertex, giving weight $$s-1$-1+2=s$. If neither endpoint edge is weight 1, delete the first vertex and append an unused vertex at the last endpoint. This preserves weight $s-1$. Repeat. The initial weight was odd, so the initial path has a weight-1 edge. Before it can be removed, it becomes the first edge and the previous rule finishes. Every shift is simple and always has an unused vertex.
+
+## The weighted cycle lemma
+
+In a complete graph on $2k-1$ vertices, with weights in ({1,2}) and at least one edge of weight 2, there is a simple cycle of weight $2k$. Start at a weight-2 edge and greedily extend its path by weight-2 edges at either end. Stop if the path reaches $k$ vertices, or if neither endpoint can extend.
+
+If the path reaches $k$ vertices and its closing edge has weight 2, close it. Otherwise its closed cycle weighs $2k-1$. Take any vertex (x) outside it. If the weights from (x) to consecutive path vertices ever differ, replace that path edge by a two-edge route through (x), adding (1+2-2=1). If the incidences are all weight 1, replace the weight-1 closing edge by the route through (x), also adding 1. If they are all weight 2, close the path on its first $k-1$ vertices using (x); the resulting $k$-cycle has all weights 2.
+
+Otherwise the path has $t$ vertices, with $2\le t<k$, and both endpoints have weight 1 to every unused vertex. There are $2k-1-t\ge 2(k-t)+1$ unused vertices. Find a simple path of even weight $2(k-t)$ on them by the first lemma. Join its endpoints to the two endpoints of the first path. The paths are disjoint, and their closing edges give total weight $2(t-1)+2(k-t)+2=2k$.
+
+Both constructions use at most quadratically many weight lookups, including the initial search for a doubled edge. This complexity describes the witness construction for the complete weighted input, not a runtime improvement claim for general graph algorithms.
+
+## Transfer to strong cliques
+
+Write $H$ for the selected edge set of a strong clique of $G$. By [Cho, Choi, Kim and Park, Lemma 4.3](https://arxiv.org/html/2003.10139#S4), a matching of $2k\ge6$ selected edges forces a $C_{2k}$. Take a maximum matching of $H$, of size $m\le n$. An outside vertex is one not covered by this matching.
+
+Call an endpoint heavy if it has at least $n-1$ selected neighbors outside the matching. In a matched pair with a heavy endpoint, the partner has no selected outside neighbor; otherwise two distinct outside neighbors replace that matched edge by two selected edges. Thus there is at most one heavy endpoint per pair. Write $P$ for the heavy endpoints and $q=|P|$.
+
+For nonadjacent $u,v\in P$, there are at least $k$ common ambient outside neighbors. If not, there are at least $k-1$ selected neighbors $x_i$ of $u$ outside the matching and not adjacent to $v$, and $k-1$ selected neighbors $y_i$ of $v$ outside the matching and not adjacent to $u$. These lists are disjoint. Strong adjacency of $ux_i,vy_j$ forces every $x_i y_j$. The cycle $u,x_1,y_1,v,y_2,x_2,y_3,x_3,\ldots,y_{k-1},x_{k-1},u$ has length $2k$, a contradiction.
+
+Give pairs in $P$ weight 1 if ambient adjacent and weight 2 otherwise. Any simple cycle of weight $2k$ lifts to a simple $C_{2k}$: each of its at most $k$ doubled edges has at least $k$ choices for a common outside neighbor, so choose the representatives greedily without repetition. When $q=n$, the weighted cycle lemma therefore forces an ambient $K_n$ on $P$.
+
+Two partners of distinct heavy endpoints cannot form a selected edge. Such an edge and two distinct selected outside edges from their heavy endpoints would replace two matched edges by three. When $q=n$, every matched pair is heavy, so this fact, the absence of outside neighbors at heavy partners, and maximum matching together imply that every selected edge touches $P$. At most $n\Delta-\binom{n}{2}$ ambient edges meet $P$, because its complete induced graph was counted twice in the degree sum.
+
+If $q<n$, put $\ell=n-q>0$. The selected edges meeting $P$ contribute at most $q\Delta$. The selected edges avoiding $P$ number at most
+
+$$
+\binom{2m-q}{2}-\binom{q}{2}+2(m-q)(n-2).
+$$
+
+The first two terms count internal matching-support edges other than heavy-partner pairs. The last counts selected edges from nonheavy pairs to outside vertices. No selected edge joins two outside vertices, and heavy partners have no selected outside neighbors. Since $m\le n$, the displayed bound is at most $\ell(4n-5)$, using $\binom{n+\ell}{2}-\binom{n-\ell}{2}=\ell(2n-1)$. If $\Delta\ge\binom{n}{2}+4n-5$, then $\ell\Delta\ge\binom{n}{2}+\ell(4n-5)$, which gives the asserted upper bound.
+
+Finally take a complete graph on $n$ vertices and attach $\Delta-(n-1)$ private leaves at every vertex. A cycle cannot use a leaf, and there are only $2k-1$ other vertices, so this graph is $C_{2k}$-free. Any two of its edges either intersect or have adjacent core endpoints. It has maximum degree $\Delta$ and exactly $n\Delta-\binom{n}{2}$ edges.
+
+## Earlier bounds and replay
+
+[Cho, Choi, Kim and Park, Theorem 1.5](https://arxiv.org/html/2003.10139#S1) obtained the same leading coefficient with additive term +n². The statement here replaces that additive term by the exact −n(n−1)/2 above the stated degree threshold. The weighted lemmas do not require any finite catalogue or SAT certificate.
+
+Run `python witness.py` to check the constructive weighted arguments. The supplied replay checks all 1,023 applicable labeled cases on five vertices (every input except all weights 1, including the all-2 case), 6,720 seeded cases on up to 63 vertices, and 8,768 even-path constructions. These are checks of explicit witnesses, not a substitute for the proof or Lean.
