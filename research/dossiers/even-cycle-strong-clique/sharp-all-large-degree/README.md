@@ -109,3 +109,12 @@ now verifies Claim 4.4 in that range, including the exact-length path
 closure and the endpoint contacts forced by symmetry. The k=3 case
 and right-side Claims 4.5–4.6 remain. Replay with
 `bash replay-matching-left-large.sh`.
+
+For k ≥ 4, [the full matching cap](MatchingCapAssembly.lean) now
+passes Lean on the original ambient graph. Both right-side cases
+are verified, including the k=4 length-three repair via exclusion of
+special configurations. The theorem
+`sharp_coupled_large_no_matching_premise` removes the explicit bound on
+the maximum matching. A maximum matching is supplied as a parameter;
+the k=3 cap and sharper 7(k−1) cutoff are not yet in this bundle.
+Replay with `bash replay-matching-cap-large.sh`.
