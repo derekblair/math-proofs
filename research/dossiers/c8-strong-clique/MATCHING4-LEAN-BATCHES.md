@@ -33,3 +33,38 @@ checked seed as a shared prefix, so their full-file hashes differ from the
 single-seed command. The theorem axioms are `propext`, `Classical.choice`,
 and `Quot.sound`. This adds atlas coverage, not new cap inequalities; the
 matching-four upper bound still needs the remaining concrete certificates.
+
+## All 33 exceptional chart/cap checks
+
+The first five exception batches cover all 33 finite exceptions to the
+regular paired-stock route. The statements count edges of actual graphs,
+not just numeric inequalities. The hairy chart is handled separately by
+the previously checked geometric bound. The regular chart banks and final
+unrestricted theorem still need complete kernel replay.
+
+| Replay mode | Case count | SHA-256 of the exact Lean input |
+| --- | ---: | --- |
+| exception0 | 6 | `088ca8845e912d4ea4acb4ea34b2f6af98ed6b5fb4498f6966ce3e74acdbae78` |
+| exception1 | 9 | `6303525e3ad31ce5d6fd356cfa2d6aa57cd0fbf284f2a5aed8f346fd00ffe5d4` |
+| exception2 | 6 | `a0c027f2329a626060aaaf85cc8659401cc7a024f634a566f26b6844b15ce5be` |
+| exception3 | 6 | `7f6a192fe2299cc46918c0039a1adea9eb38a3bd5000c69268d04d10056761c4` |
+| exception4 | 6 | `3a2aa6f0bff53fa73c5de027481b3198c038550abd82dff7c6d0851ab1af6911` |
+
+Use `bash matching-support/replay-four-batches-lean.sh exceptionN`,
+with N from 0 through 4. All five inputs checked in Lean 4.34.1.
+
+## Further normalized-support seeds
+
+The portable replays below verified these additional support seeds.
+Seed 8 has earlier coverage in a combined run; it is not claimed by this
+table. The per-seed digests below match the individual `--emit` command.
+
+| Seed | Certificate nodes | Kernel shards | SHA-256 of the exact Lean input |
+| --- | ---: | ---: | --- |
+| 5 | 8,363 | 130 | `2385342245b83e4621b21618e503e69c9a666b7c011165e61d395fc9ffd81426` |
+| 6 | 12,171 | 172 | `ed650bf52728b0d812116da5d36b8286bd1fae2d33fcbf628762013169609c47` |
+| 7 | 25,403 | 316 | `1408faa3dadc13b1c69b92007a22253960125c8b1a2b36e84695f222330c530d` |
+| 9 | 23,663 | 302 | `d36905471325c42481634f66d7e4d008ac66fb055d931bf044128d88ecc605d0` |
+| 10 | 10,057 | 145 | `840ed0804e2451e717bf3388abfdb57a3a13c8a3cf1ec272a4dec19c9ed8af46` |
+| 11 | 11,053 | 168 | `5906dc65c5a3ed2937b763978f303a1a4cebcaf683f508e8260da8b9269c765f` |
+| 12 | 10,871 | 168 | `82ab2ca845aa2523ce32ff22dcb84fa22503af0fe45a7e45cc55c8857d3114ad` |

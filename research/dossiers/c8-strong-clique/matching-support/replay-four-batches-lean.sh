@@ -5,7 +5,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 mode="${1:-}"
-case "$mode" in atlas[0-9]|atlas1[0-4]|exception0) ;; *) exit 2;; esac
+case "$mode" in atlas[0-9]|atlas1[0-4]|exception[0-4]) ;; *) exit 2;; esac
 python3 - "$src/seven_matching_skeleton_degree7.cpp" <<'PY'
 import sys
 from pathlib import Path
@@ -43,16 +43,18 @@ emit() {
     done
     python3 -B "$src/matching-support/k4_pair_branch.py" charts.txt branches.json >&2
     cat "$src/C8MatchingFourForced286.inc"
+    chosen_scopes() {
+      case "$mode" in
+        exception0) printf '%s\n' '1 6' '1 7' '1 8' '2 6' '2 7' '286 6' ;;
+        exception1) printf '%s\n' '557 6' '557 7' '557 8' '690 6' '690 7' '690 8' '691 6' '691 7' '691 8' ;;
+        exception2) printf '%s\n' '704 6' '704 7' '704 8' '1717 6' '1717 7' '1717 8' ;;
+        exception3) printf '%s\n' '1772 6' '1772 7' '1821 6' '1860 6' '1860 7' '1860 8' ;;
+        exception4) printf '%s\n' '2342 6' '2571 6' '2621 6' '2621 7' '2625 6' '2625 7' ;;
+      esac
+    }
     while read -r row cap; do
       python3 -B "$src/matching-support/emit_k4_early_lean.py" charts.txt branches.json "$row" "$cap"
-    done <<'SCOPES'
-1 6
-1 7
-1 8
-2 6
-2 7
-286 6
-SCOPES
+    done < <(chosen_scopes)
   fi
 }
 case "$#" in
