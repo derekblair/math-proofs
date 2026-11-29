@@ -39,3 +39,5 @@ There are f(k) templates, fixed finite types and DP states, with a polynomial pa
 ## Evidence and limits
 
 The local-pattern replay matches literal signed optimization on 168 posets (including 80-bit weights, selected anchor crossings and large gaps). The independent Euler-trail replay exhausts 30,340 fixed endpoint/count tuples and verifies 15,479 constructive witnesses. Lean checks the degree inequality, the large-gap threshold, and strict improvement from an omitted positive bump when no unselected negative is realized. It does not formalize the whole graph construction, Euler trail theorem, or runtime. This is not a signed optimal-counting theorem. Indexed primary literature was rechecked and direct Google results were unavailable; no priority claim.
+
+A [separate follow-up](SIGNED-OPTIMAL-COUNTS.md) handles signed optimal counting and sampling; the optimization argument above alone does not count them.

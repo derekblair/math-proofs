@@ -89,3 +89,5 @@ The independent component identity replay compares 907 exact counts against labe
 [Weighted optimum counts](WEIGHTED-OPTIMUM.md) extend the positive-reward problem to arbitrary binary cover weights and separate it from exact score counting, which is #P-complete even at integrity two.
 
 [Signed cover-bump optimization](SIGNED-OPTIMIZATION.md) allows arbitrary negative costs as well as rewards and still finds an exact optimum and a witnessing extension in FPT time. Its gap-shuffle proof does not claim signed optimal counting.
+
+[Signed optimal counts and exact sampling](SIGNED-OPTIMAL-COUNTS.md) extend optimization with bounded deviations, exact inclusion–exclusion shuffles, and bounded marker extraction. Arbitrary prescribed scores remain distinct and hard.
