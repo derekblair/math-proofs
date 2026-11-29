@@ -195,3 +195,13 @@ selections to exactly balanced proper colorings. These are supporting
 theorems, not a formal proof of the original band decomposition for
 every linear extension, its configuration residues, the query-prime
 existence or the W[1] class reduction.
+
+`TreedepthPrimeExistence` gives a checked polynomial-window
+replacement for the prime search fact: a positive integer at most
+D!·2^D has a nondividing prime in (D,(32(D+1))^4]. Thus even without
+using the sharper published interval, the written reduction can use
+the published residue identity at any sufficiently large prime and
+a polynomially bounded list of primes. Lean verifies the number
+theory and does not formalize prime enumeration complexity.
+
+A separate [counting-hardness draft](https://github.com/derekblair/math-proofs/pull/194) gives a stronger independent clique reduction. The present draft retains the shorter Equitable Coloring transfer and its own explicit construction and formal checks.
