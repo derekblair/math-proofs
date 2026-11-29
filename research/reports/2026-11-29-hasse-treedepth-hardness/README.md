@@ -138,6 +138,17 @@ The size and number of queries remain polynomial, and each query
 has both required parameters bounded by the hard source parameters.
 This is the claimed FPT Turing reduction.
 
+## Corollary with order dimension
+
+The same hardness holds for the combined parameter consisting of
+Hasse treedepth, poset height and order dimension.
+[Joret et al.](https://arxiv.org/abs/1301.5271) bound dimension
+by a function of height and Hasse treewidth, and Hasse treewidth is
+at most Hasse treedepth minus one for nonempty graphs.
+Our query family therefore has all three parameters bounded in
+terms of the hard source parameters. This is not a claim with a
+fixed numerical dimension, nor does it provide a realizer.
+
 ## Verification and limits
 
 The structural replay reconstructs the original and modified
@@ -171,3 +182,16 @@ certificate under the actual generator attachment conditions stated
 in the proof. The concrete instance construction is independently
 replayed; the complete source hardness theorem and complexity-theoretic
 reduction are not a single Lean theorem.
+
+The subsequent Lean bundle puts the complete typed compressed arc list
+under the sharp elimination-forest certificate. It also verifies a
+strict topological rank on every actual arc and the resulting
+`3r+11` chain bound, the exact query cardinal and polynomial bound,
+and the equivalence of the full existential prime-query tests under
+modular scaling. Separate lemmas prove the original reduction's
+stick multinomial divisibility obstruction, the surviving multinomial
+residue, and the bijection from normalized surviving lower/upper/edge
+selections to exactly balanced proper colorings. These are supporting
+theorems, not a formal proof of the original band decomposition for
+every linear extension, its configuration residues, the query-prime
+existence or the W[1] class reduction.
