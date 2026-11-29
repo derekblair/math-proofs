@@ -77,4 +77,26 @@ theorem translated_encode_inj {B n : ℕ} (hB : 0 < B)
 
 #print axioms encoded_coeff
 #print axioms translated_encode_inj
+
+/-- For each coordinate, reversal inside the degree cap and then
+selection of the stretched diagonal admit exactly the intended kernel index. -/
+theorem reversed_diagonal_iff {n D j : ℕ} (m q : Fin n → ℕ)
+    (hm : ∀ i, m i ≤ D * (j+1)) :
+    (∀ i, (D*(j+1) - m i) + q i = D*(j+1)) ↔ q = m := by
+  constructor
+  · intro h
+    funext i
+    have ha := h i
+    have hb := hm i
+    omega
+  · rintro rfl i
+    exact Nat.sub_add_cancel (hm i)
+
+theorem affine_decimation_injective (B d : ℕ) (hB : 0 < B) :
+    Function.Injective (fun j : ℕ => d + B*j) := by
+  intro j k h
+  exact Nat.eq_of_mul_eq_mul_left hB (Nat.add_left_cancel h)
+
+#print axioms reversed_diagonal_iff
+#print axioms affine_decimation_injective
 end VertexIntegrityDiagonal
