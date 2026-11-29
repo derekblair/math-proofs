@@ -1,5 +1,7 @@
 # Linear family size in the short-line height-six case
 
+For the improved coefficient four and a strict gap, see [the follow-up](frankl-height-six-short-line-gap.md).
+
 Fix K≥2. Consider an empty-set-free height-at-most-six counterexample to the strict-majority form of Frankl on n points. Suppose all singleton deletions are present and the rank-two closed sets in its intersection-closed complement family G have size at most K. Then the family has fewer than 20n members once n is sufficiently large in terms of K. In fact for every ε>0 the same argument gives fewer than (10+2ε)n members for sufficiently large n depending on K and ε. Neither minimality nor a supply of exact pair deletions is assumed.
 
 In particular the number of rank-two lines is O(n), improving the previous coefficient 27/1024 in the quadratic bound. Since every pair has a closure of rank at most three, the result forces pair closures of size Ω(√n) in this branch. It excludes any fixed bound on the sizes of rank-two and rank-three pair closures taken together. The general height-six problem remains open.
