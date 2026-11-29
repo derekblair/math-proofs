@@ -152,3 +152,7 @@ The entire fourteen-chart ambient atlas for six disjoint H-edges is now kernel-v
 ## The exact numerical profile and the small-degree witnesses
 
 [Exact degree profile](EXACT-DEGREE-PROFILE.md) includes every nonnegative degree. [C8SmallDegreeWitnesses.lean](C8SmallDegreeWitnesses.lean) verifies actual degree caps 3, 4, 5 and strong-clique sizes 10, 14, 19, with an actual Mathlib simple-eight-cycle exclusion at each cap. These Lean proofs establish attainment; the upper bounds at these caps use independent exact replay, not an end-to-end Lean proof. Degree six attainment is verified separately. The [simpler matching-five proof](MATCHING5-GEOMETRY.md) removes its exact packing fallback for caps at least six, but its full Lean assembly remains incomplete.
+
+## Generic contact masks and size-five geometric cuts
+
+[C8ActualContactMask.lean](C8ActualContactMask.lean) verifies the exterior degree cap, the stricter inside degree for each active support root, the bridge requirement to a matched pair, and the obstruction to a pair of contacts on a checked C8. [C8MatchingFiveGeometry.lean](C8MatchingFiveGeometry.lean) proves that a five-edge support path excludes simultaneous singleton spokes at its nonadjacent ends, and the four-exterior construction produces a simple eight-cycle. These are actual graph theorems, not yet bound to their numbered atlas rows. [Replay log](C8MatchingFiveCuts-axioms.log).
