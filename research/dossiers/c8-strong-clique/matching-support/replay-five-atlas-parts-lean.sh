@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+src="$(cd "$(dirname "$0")/.." && pwd)"
+emit() {
+  case "$1" in
+    pointwise)
+      cat "$src/C8MatchingBound.lean"
+      printf '\n'
+      tail -n +2 "$src/C8ActualWeightedIncidence.lean"
+      printf '\n'
+      tail -n +4 "$src/C8GenericPorts.lean"
+      tail -n +3 "$src/C8PointwiseChartBounds.lean"
+      ;;
+    charges)
+      cat "$src/C8ActualWeightedIncidence.lean"
+      tail -n +2 "$src/C8SingletonCharge.lean"
+      ;;
+    a|b|cd|core)
+      cat "$src/C8MatchingBound.lean"
+      tail -n +2 "$src/C8ShardedAtlas.lean"
+      tail -n +2 "$src/C8MatchingFiveAtlasPilot.lean"
+      case "$1" in
+        a) tail -n +2 "$src/C8MatchingFiveAtlasSeed0.lean" ;;
+        b) tail -n +2 "$src/C8MatchingFiveAtlasSeeds1To3.lean" ;;
+        cd) tail -n +2 "$src/C8MatchingFiveAtlasSeeds4To10.lean"
+            tail -n +2 "$src/C8MatchingFiveAtlasSeeds11To17.lean" ;;
+        core) tail -n +2 "$src/C8MatchingFiveAtlasCore.lean" ;;
+      esac
+      ;;
+    *) return 2 ;;
+  esac
+}
+if [[ "${2:-}" == "--emit" ]]; then
+  emit "${1:-core}"
+else
+  emit "${1:-core}" | "${LEAN:-lean}" --stdin
+fi
