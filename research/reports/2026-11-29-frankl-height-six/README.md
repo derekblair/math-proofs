@@ -24,3 +24,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Cube-root lines are necessary](frankl-height-six-cuberoot-lines.md): a fifth-moment refinement increases the lower bound on rank-two complement closure size to $c n^{1/3}$, still without a co-singleton assumption.
 
 - [Long-line near-covers](frankl-height-six-rank-two-near-cover.md) rules out one rank-two line missing at most $\beta\sqrt n$ points for fixed $\beta<\sqrt2$, and two long rank-two lines jointly missing at most $\gamma\sqrt n$ for fixed $\gamma<1$, without a co-singleton assumption in minimum counterexamples.
+
+- [A rank-two line must leave order $n^{2/3}$ points outside](frankl-height-six-line-exterior-two-thirds.md) strengthens the single-line bound to more than $n^{2/3}/100$ for $n\ge1000$, without needing all co-singletons in a smallest counterexample.
