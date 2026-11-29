@@ -2,7 +2,7 @@
 set -euo pipefail
 dir="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$1" && pwd)"
-(cd "$repo" && lake env lean "$dir/VertexIntegrityDiagonal.lean" && lake env lean "$dir/VertexIntegrityGoodSamples.lean" && lake env lean "$dir/BalanceFromSwap.lean")
-for file in vertex-integrity-gap-replay.py vertex-integrity-diagonal-audit.py singular-diagonal-replay.py integrity3-balance-replay.py; do
+(cd "$repo" && lake env lean "$dir/VertexIntegrityDiagonal.lean" && lake env lean "$dir/VertexIntegrityGoodSamples.lean" && lake env lean "$dir/BalanceFromSwap.lean" && lake env lean "$dir/VertexIntegrityVolumeCore.lean")
+for file in vertex-integrity-gap-replay.py vertex-integrity-diagonal-audit.py singular-diagonal-replay.py integrity3-balance-replay.py exact-curve-division-replay.py vi-exact-polynomial-division-audit.py; do
   python3 "$dir/$file"
 done
