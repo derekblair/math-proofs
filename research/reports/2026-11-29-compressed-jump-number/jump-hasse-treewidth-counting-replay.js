@@ -11,8 +11,20 @@ const put = (m,r,ins,outs,opt,count,poly) => {
 const flag = (i) => 1n<<BigInt(i);
 const signs = (poly,n) => n<0 ? poly.map(x=>-x) : poly;
 const out = (rows,fn) => { const next=new Map(); for (const s of rows.values()) fn(next,s); return next; };
+let auditedStates=0;
 function evaluate(T,H,unweightedVertices) {
   function go(a){
+    const r=build(a);
+    for(const s of r.rows.values()){
+      assert(s.count!==0n);
+      assert.equal(s.poly.length-1,s.opt);
+      assert.equal(s.poly.at(-1),s.count);
+      assert(s.poly.every(x=>x===0n || ((x>0n)===(s.count>0n))));
+      auditedStates++;
+    }
+    return r;
+  }
+  function build(a){
     if (a.kind==="leaf") return {bag:[],rows:new Map([["/0/0",{r:[],ins:0n,outs:0n,opt:0,count:1n,poly:[1n]}]])};
     const {bag,rows}=go(a.child);
     if (a.kind==="add") {
@@ -145,7 +157,7 @@ function replay(){
       if((!side[u]||!side[v]||(side[u]===1)===(side[v]===1))&&rnd()%3===0)a.push([u,v]);
     check(n,close(n,a),C,L);
   }
-  console.log(JSON.stringify({cases,joins,reductions}));
+  console.log(JSON.stringify({cases,joins,reductions,auditedStates}));
 }
 if(require.main===module)replay();
 module.exports={evaluate,decompose};
