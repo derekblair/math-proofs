@@ -12,3 +12,5 @@ Run the JavaScript files with Node.js; the Lean companions check supporting iden
 - [Exact low-jump counts for binary chain substitutions](jump-compressed-low-count-treewidth.md): count the optimal orders or a low-jump prefix without expanding binary-length chains, in fixed-parameter time in width and the number of requested runs.
 
 - [Hierarchical low-jump counts](jump-compressed-hierarchical.md): Exact low-jump coefficients on lexicographic substitution DAGs with binary-chain leaves and supplied bounded-cover-width quotient decompositions. Two endpoint flags, fast subset convolution, and exact unexpanded depth-120 replay.
+
+- [Exact fixed-jump order indexing and uniform sampling](jump-compressed-fixed-profile.md): direct required-jump profiles on compressed substitution DAGs, exact conditional counts, and compact deterministic unranking. Includes literal profile, fast-join and exact rank round-trip replays and supporting Lean.
