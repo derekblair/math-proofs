@@ -18,3 +18,5 @@ Run the JavaScript files with Node.js; the Lean companions check supporting iden
 - [Exact jump minimum and compact optimum witness](jump-compressed-modular-minimum.md): output-score-independent evaluation on DAGs with supplied bounded-width quotient covers, building on the classical two-representative lexicographic substitution rule.
 
 - [Fast unranking after preprocessing](jump-compressed-positive-unrank.md): Positive fixed-jump profile tables support exact per-output unranking in 2^{O(K+t)} times a polynomial in the compressed input and log N; exact inverse-transition and binary-cut replays.
+
+- [Counting all linear extensions of compressed DAGs](compressed-extension-count.md): fixed-modulus counts without expanding binary chain lengths, and exact counting polynomial in output bits at fixed incomparability-component size. This counts all orders, not a specified jump score.
