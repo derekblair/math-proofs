@@ -272,3 +272,8 @@ for single and paired requests, with reserved vertices excluded.
 certified disjoint path blocks into a genuine simple cycle of the
 specified length. Replay both with `bash replay-clique-block-pools.sh`.
 Their instantiation for rich light ports remains unfinished.
+
+[ForcedHubAlternation.lean](ForcedHubAlternation.lean) now proves
+that very dense missing-neighbor pools force an alternating simple
+path, giving the forced-hub cardinal cap used in the paper linear
+gain. Replay with `bash replay-forced-hubs.sh`.
