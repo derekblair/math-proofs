@@ -284,3 +284,9 @@ allocates all endpoint pairs from their contact pools, shows that no
 vertex is reused across the paths, gives the exact flattened length, and
 keeps the paths disjoint from a specified reserve. This is the rich-port
 part of the cover branch, not the full improved cutoff.
+
+[The sharper denominator-100 paper cutoff](UNIFORM-LINEAR-GAIN-100.md)
+refines the sufficient gain to `max(1, floor((k-1)/100))` via exact
+large-deficit packing and tighter small-cover constants. It includes
+an independent integer control. The stronger cutoff itself is not
+yet proved end to end in Lean.
