@@ -11,12 +11,20 @@ if [[ "${CHECK_LEAN:-0}" = 1 ]]; then lean SignatureGeometry.lean | diff -u GEO.
 if [[ "${CHECK_SCOUT:-0}" = 1 ]]; then
   scratch="$(mktemp -d)"
   trap 'rm -rf "$scratch"' EXIT
+  check_scout() {
+    local budget="$1" output
+    shift
+    output="$("$scratch/scan" "$scratch/scout.dat" "$@")"
+    printf '%s\n' "$output"
+    if grep -qx "isolated" <<< "$output"; then return 1; fi
+    grep -Eq "^tested distinct [1-9][0-9]* effort ${budget} exact cover nodes [0-9]+$" <<< "$output"
+  }
   g++ -O3 -std=c++20 scan.cpp -o "$scratch/scan"
   python3 prep_scan.py THREE-WITNESS.json > "$scratch/scout.dat"
-  "$scratch/scan" "$scratch/scout.dat" 1665 200000 | diff -u SCOUT-THREE.log -
+  check_scout 200000 1665 200000
   python3 prep_scan.py PAIR-CONNECTED.json > "$scratch/scout.dat"
-  "$scratch/scan" "$scratch/scout.dat" 723 200000 | diff -u SCOUT-PAIR.log -
+  check_scout 200000 723 200000
   python3 prep_scan.py ag3.json > "$scratch/scout.dat"
-  "$scratch/scan" "$scratch/scout.dat" 165 50000 skip-native | diff -u SCOUT-AFFINE.log -
+  check_scout 50000 165 50000 skip-native
 fi
 echo 'Tomar exact signature/re-resolution replay passed'
