@@ -1,6 +1,23 @@
 # Sharp strong-clique bound for every forbidden even cycle at large degree
 
-Let $k\ge3$ and $n=2k-1$. If $\Delta\ge\binom{n}{2}+4n-5$, the maximum strong-clique size among $C_{2k}$-free graphs of maximum degree at most $\Delta$ is $n\Delta-\binom{n}{2}$. This is the corrected large-degree version of [Conjecture 7 of Cames van Batenburg, Kang and Pirot](https://arxiv.org/html/1903.06087#S1), not the original boundary claim, which has a [Lean counterexample family](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean#L370). The threshold here is sufficient, not claimed optimal. This draft is a paper proof, not a Lean verification of the upper bound.
+For every k ≥ 4 and degree cap Δ ≥ 7(k−1)−1, the exact maximum
+strong-clique size in a finite graph with no cycle of length 2k is
+(2k−1)Δ−binom(2k−1,2). The [upper bound](SharpExtremalNextDegree.lean)
+and [attaining family](GeneralAttainment.lean) both pass Lean. No
+matching-size assumption is needed. The cutoff is sufficient,
+not claimed optimal. Replay both in one run with
+`bash replay-sharp-extremal-next-degree.sh`.
+
+This proves a corrected large-degree version of [Conjecture 7 of
+Cames van Batenburg, Kang and Pirot](https://arxiv.org/html/1903.06087#S1).
+The original boundary claim has a [Lean counterexample family](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean#L370).
+The separate k = 3 result has [its own stronger Lean proof](https://github.com/derekblair/math-proofs/blob/cde0700bbc61b4a6f5a598285bbd78178ca46348/research/dossiers/c6-strong-clique/C6Sharp.lean#L6318).
+
+## Earlier quadratic proof
+
+The initial paper argument below uses the sufficient degree
+condition Δ ≥ binom(2k−1,2)+4(2k−1)−5. Later sections record
+the subsequent proof milestones.
 
 ## The weighted path lemma
 
@@ -134,7 +151,7 @@ shows its vertices have no exit, which allows deleting the whole set.
 Replay with `bash replay-erdos-gallai-path.sh`.
 
 [The one-degree paper improvement](MINUS-ONE-CUTOFF.md) lowers the
-uniform sufficient cutoff to 7(k−1)−1. It is not a new Lean claim.
+uniform sufficient cutoff to 7(k−1)−1. The Markdown document is the paper proof; the final Lean assembly is linked above.
 Replay the finite arithmetic and small-graph controls with
 `node minus-one-cutoff-check.js`.
 
@@ -153,7 +170,7 @@ heavy partner. This saves two incidences per light pair. The other
 large-core cases use the Erdős–Gallai complement bound. Combined
 with the previously verified attainment family, this gives the
 exact maximum at every Δ ≥ 7(k−1). The extra degree improvement to
-7(k−1)−1 remains a paper proof, not a Lean claim.
+7(k−1)−1 is now verified by the separate final assembly above.
 Replay with `bash replay-sharp-extremal-seven.sh`.
 
 [The refined light-pair budget](LightPairOmittedSaving.lean) passes
@@ -162,7 +179,7 @@ or more slots, and two edges for three slots. Distinct combinations
 of large pairs forbid distinct internal edges; the proof also handles
 absent matching slots without treating them as actual edges or vertices.
 Replay with `bash replay-light-pair-saving.sh`. This is a component of
-the one-degree paper improvement, not its end-to-end verification.
+the final one-degree proof.
 
 [The one-degree reduction](SharpExtremalMinusOne.lean) passes Lean.
 For k ≥ 4 it closes all cases of the Δ ≥ 7(k−1)−1 upper bound except
@@ -175,20 +192,22 @@ the complete one-degree improvement. Replay with
 now passes Lean, including isolation, exact completeness, and
 equality after removing one K₄. The [four-row equality argument](FOUR-SLOT-EQUALITY.md)
 gives a simpler paper closure of the remaining case by lifting a
-weighted Hamilton order; that ordering and final assembly are not
-yet Lean-verified.
+weighted Hamilton order; that ordering and final assembly are now Lean-verified.
 
 [FourEqualityRails.lean](FourEqualityRails.lean) now constructs four
 disjoint ordinary paths through the residual equality graph in Lean.
 [FourRailsWeight.lean](FourRailsWeight.lean) verifies the exact weight of
 the four-path cyclic word, and [HeavyCoreWeightLift.lean](HeavyCoreWeightLift.lean)
 lifts any certified exact-weight heavy-core word to an ambient cycle.
-The initial-pair wiring and last extremal assembly remain separate
-work. Replay with `bash replay-four-equality-rails.sh`.
+The later modules handle initial-pair wiring and the final extremal assembly. Replay with `bash replay-four-equality-rails.sh`.
 
 [FourEqualityCycle.lean](FourEqualityCycle.lean) now verifies the
 complete exact-weight ordering for an equality core of more than
 four vertices, including the initial alternating pairs and distinct
-vertices. The small four-root case and the application to the final
-upper theorem are not yet assembled. Replay with
+vertices. The small four-root case and final upper theorem are verified in the final replay above. Replay with
 `bash replay-four-equality-cycle.sh`.
+
+The final three-deficit step uses [HeavyThreeStrict.lean](HeavyThreeStrict.lean):
+an equality core forces an ambient cycle of length 2k, recovering
+the last edge in the bound. At k=4 an empty four-root core forces an
+ambient C₈ directly, which gives the required edge instead.
