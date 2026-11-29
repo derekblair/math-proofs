@@ -16,3 +16,5 @@ Run the JavaScript files with Node.js; the Lean companions check supporting iden
 - [Exact fixed-jump order indexing and uniform sampling](jump-compressed-fixed-profile.md): direct required-jump profiles on compressed substitution DAGs, exact conditional counts, and compact deterministic unranking. Includes literal profile, fast-join and exact rank round-trip replays and supporting Lean.
 
 - [Exact jump minimum and compact optimum witness](jump-compressed-modular-minimum.md): output-score-independent evaluation on DAGs with supplied bounded-width quotient covers, building on the classical two-representative lexicographic substitution rule.
+
+- [Fast unranking after preprocessing](jump-compressed-positive-unrank.md): Positive fixed-jump profile tables support exact per-output unranking in 2^{O(K+t)} times a polynomial in the compressed input and log N; exact inverse-transition and binary-cut replays.
