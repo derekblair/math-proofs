@@ -40,3 +40,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 [Sharper 5n/32 exterior bound](frankl-height-six-exterior-five-block.md): for n≥64 million, the line leaves more than 15.625% outside. The asymptotic threshold is about 15.693%, with a conditional structural filter below 18.35%.
 
 - [Two-line near-cover exclusion](frankl-height-six-two-line-close.md): at n≥64 million, no two rank-two lines with closed constituent singletons cover 86.5% of the ground set. Both common-plane and noncoplanar cases, including arbitrary exterior singleton closures, are addressed.
+
+- [Crowded rank-three plane exclusion](frankl-height-six-crowded-plane.md): in a common rank-three plane, the union of all selected rank-two lines of size at least n/48 stays below 86.5% for n≥64 million. It uses a plane marginal cap and the failure of any pair of heavy blocks to cover the exterior.
