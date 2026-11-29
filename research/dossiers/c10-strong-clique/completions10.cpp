@@ -75,7 +75,7 @@ U key(const G&A,int m){
  return best;
 }
 int main(int argc,char**argv){
- int target=atoi(argv[1]),n=2*target;
+ int target=atoi(argv[1]),n=2*target,cap=argc>2?atoi(argv[2]):100;
  int m;vector<G> starts;
  while(cin>>m){
   G G0{};for(int j=0;j<2*m;j++)cin>>G0[j];
@@ -86,7 +86,7 @@ int main(int argc,char**argv){
  for(auto&A:starts){
   vector<E> can;
   for(int x=0;x<n;x++)for(int y=x+1;y<n;y++)
-   if(!(A[x]>>y&1)&&!path(A,n,x,y,9))can.push_back({x,y});
+   if(pc(A[x])<cap&&pc(A[y])<cap&&!(A[x]>>y&1)&&!path(A,n,x,y,9))can.push_back({x,y});
   long total=0;int typmax=0;long typ=0;
   auto go=[&](auto&&self,G B,int from)->void{
    total++;
@@ -106,7 +106,7 @@ int main(int argc,char**argv){
    cout<<'\n';typ+=types.size();typmax=max(typmax,int(types.size()));
    }
    for(int k=from;k<int(can.size());k++){
-    auto[x,y]=can[k];if(path(B,n,x,y,9))continue;
+    auto[x,y]=can[k];if(pc(B[x])>=cap||pc(B[y])>=cap||path(B,n,x,y,9))continue;
     G C=B;add(C,x,y);self(self,C,k+1);
    }
   };
