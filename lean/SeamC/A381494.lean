@@ -1003,6 +1003,7 @@ theorem oeis_spot_checks_2_to_10 :
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hn
     rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
   rw [hL, hR]
+  set_option maxRecDepth 2048 in
   exact ⟨by decide, by decide⟩
 
 /-- Kernel-verified refutation of the integer cyclotomic-divisor condition `a(n) ∣ Φ_n(7)`
