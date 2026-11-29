@@ -43,3 +43,5 @@ The paper proof was independently audited. A separate synthetic replay checks th
 A separate [prime-field multipartite simulator bound](refresh-multipartite-simulator.md) gives total-variation privacy for ideal fixed-segment additive refresh with bounded adaptive local views. It does not describe or validate a real cryptographic implementation.
 
 - [Chi-square transcript bound and chronological composition](refresh-chi-square-composition.md): no discarded bad-leaf term; for fully independent fresh stages with current-only reads, the per-stage second moments multiply. The theorem concerns ideal shares and pathwise budgets, not a cryptosystem.
+
+- [Shannon leakage versus guessing](refresh-ideal-shannon.md): the ideal one-step Shannon bound is quadratic in the pad bias, but guessing amplification can be linear in the same model. Exact independent replay and Lean scalar aggregation included. No change to standardized encryption.
