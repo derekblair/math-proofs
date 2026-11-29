@@ -9,7 +9,7 @@ from sympy import Matrix
 from sympy.matrices.normalforms import hermite_normal_form
 
 D=int(sys.argv[1])
-assert D in (3,4)
+assert 3<=D<=8
 basis=[(e,j) for e in range(3) for j in range(D)]
 rows=json.loads(Path(sys.argv[2]).read_text())
 seen={}; kinds=Counter()
@@ -119,5 +119,5 @@ def visit(i,H):
             visit(j,K)
 
 visit(0,None)
-assert len(seen)=={3:1227,4:1347}[D]==len(rows)
+assert len(seen)=={3:1227,4:1347,5:653,6:2992,7:720,8:1889}[D]==len(rows)
 print(D,len(rows),dict(sorted(kinds.items())))

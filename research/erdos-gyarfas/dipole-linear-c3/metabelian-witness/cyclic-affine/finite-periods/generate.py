@@ -1,4 +1,4 @@
-"""Generate exact certificates for the order-three and order-four strips."""
+"""Generate exact certificates for periods three through eight."""
 from collections import Counter,defaultdict
 from functools import lru_cache
 from itertools import combinations,permutations
@@ -234,5 +234,5 @@ def verify_all(k,budget):
     print('certified',k,len(d),max(p[1] for p,_ in seen.values() if not isinstance(p[0],str)),flush=True)
 if __name__=='__main__':
     D=int(sys.argv[1])
-    assert D in (3,4)
+    assert 3<=D<=8
     verify_all(0,int(sys.argv[2]) if len(sys.argv)>2 else 45000)
