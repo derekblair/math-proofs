@@ -17,3 +17,4 @@ for k in 7 8; do
 done
 python3 "$here/check_stocks.py"
 python3 "$here/verify_hairy7.py"
+python3 "$here/check_cap10_cover.py"

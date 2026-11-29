@@ -1,11 +1,11 @@
-# C10-free strong cliques: sharp bound for degree caps at least 12
+# C10-free strong cliques: sharp bound for degree caps at least 10
 
-For degree cap Δ ≥ 12, the largest strong clique in a finite simple
+For degree cap Δ ≥ 10, the largest strong clique in a finite simple
 graph with no ordinary 10-cycle has size 9Δ − 36. This draft supplies a
 paper reduction and an exact replay, **not an end-to-end Lean proof**.
 It concerns the large-degree range of the C10 case of
 [Cames van Batenburg–Kang–Pirot Conjecture 7](https://arxiv.org/html/1903.06087#S1).
-It does not resolve caps 9–11 or the corresponding cases for longer
+It does not resolve cap 9 or the corresponding cases for longer
 cycles. At cap 8 the original formula is false, by the separate
 [Lean-verified one-chord family](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean).
 No priority claim.
@@ -47,7 +47,12 @@ endpoints. Take a maximum matching of k edges in H.
    missing edge is at most 50/78<1, so the component would contain
    a 10-cycle. This is impossible since H is a subgraph of G. Thus
    |H| ≤ 6Δ ≤ 9Δ−36 for all Δ≥12. This step uses the classical
-   Tutte–Berge formula; it is not checked in Lean here.
+   Tutte–Berge formula; it is not checked in Lean here. An additional
+   [degree-eleven paper argument](DEGREE11-SMALL-MATCHING.md) gives
+   63 edges at Δ=11 using the same formula and the strong-adjacency
+   condition on a six-vertex cover. At Δ=10 the
+   [degree-ten reduction and exact check](DEGREE10-SMALL-MATCHING.md)
+   prove the target of 54 for k≤6.
 4. For k=7 or 8, add optional edges on the support in sorted order,
    pruning presence if the edge closes a nine-edge path. This gives
    2,793 and 22 ambient charts, respectively. An exterior vertex's
@@ -58,7 +63,7 @@ endpoints. Take a maximum matching of k edges in H.
    edges that can meet all the pairs. For each matching pair, use
    the larger of the two active degree rooms, or two if an admitted
    contact mask can use both ports. This is a valid stock bound by
-   the same augmentation argument. At caps 12 through 16 the
+   the same augmentation argument. At caps 10 through 16 the
    exact arithmetic closes every feasible chart except one seven-pair
    chart. Infeasible charts have an internal degree above the cap;
    a contact mask must also fit the exterior vertex's degree and

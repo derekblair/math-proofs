@@ -25,7 +25,7 @@ def paired_upper(m, line, cap):
 for m, size in [(7,2793),(8,22)]:
     rows = Path(f'charts{m}.txt').read_text().splitlines()
     assert len(rows) == size
-    for cap in range(12,17):
+    for cap in range(10,17):
         upper = [paired_upper(m,r,cap) for r in rows]
         exc = [i for i,v in enumerate(upper) if v is not None and v > 9*cap-36]
         assert exc == ([0] if m == 7 else [])
