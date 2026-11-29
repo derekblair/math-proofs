@@ -61,3 +61,9 @@ Mathlib simple cycle in the original ambient graph. Then it deletes
 low-degree vertices in the complement to bound its edge count.
 See [the output](path-degeneracy-replay.log). The coupled contact count,
 single-pair cycle and final linear assembly are not yet Lean-verified.
+
+The [first complete linear-cutoff upper assembly](PreliminaryLinearAssembly.lean)
+checks both matching branches at Δ ≥ 10(k−1), with only the published
+matching cap as an external graph-theoretic input. Replay with
+`bash replay-linear-elementary.sh`. This does not formalize the
+sharper paper thresholds 7(k−1) or 8(k−1), or the attaining family.
