@@ -1,0 +1,1 @@
+53280 literal binary, epsilon-free, no-parallel-arc count/invalid checks
