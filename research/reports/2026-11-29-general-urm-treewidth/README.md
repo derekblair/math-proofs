@@ -288,7 +288,11 @@ ordinary undirected greedy forests; the optimization DP does not
 assume directed regular-cycle tests are equivalent to plain digraph
 acyclicity.
 
-## 5. Verification and reproduction
+## 5. Exact counts and sampling
+
+The [signed counting extension](SIGNED-COUNTING.md) retains the same exponent while exactly counting URMs by cardinality or counting and uniformly sampling matchings attaining the maximum signed binary objective. It uses cancellations over simultaneous matching-bridge removal batches, not the number of rank certificates. Its histogram and conditioned unranking replays are independent of the earlier optimization tests.
+
+## 6. Verification and reproduction
 
 Run `bash check.sh /path/to/math-proofs` with the repository's Lean toolchain. The full canonical,
 join-capable Python implementation checks 137 optimum weights against

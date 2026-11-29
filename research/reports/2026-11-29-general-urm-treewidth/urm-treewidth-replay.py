@@ -46,7 +46,7 @@ def kruskal(edges):
     return chosen
 
 
-def compress(bag,vertices,edges):
+def compress(bag,vertices,edges, report_retained=False):
     """Input a forest; pruned vertices and suppressed path interiors are invisible."""
     adj=defaultdict(dict)
     for u,v,r,f in edges:
@@ -74,7 +74,8 @@ def compress(bag,vertices,edges):
         return tuple(sorted((min(m.get(u,u),m.get(v,v)),max(m.get(u,u),m.get(v,v)),shift[r],f)
                             for u,v,r,f in seg))
     edge_tuple=min(rewrite(order) for order in permutations(range(-len(ghost),0)))
-    return verts,edge_tuple
+    state=verts,edge_tuple
+    return (state, vals) if report_retained else state
 
 
 def ranks(verts,forest):
