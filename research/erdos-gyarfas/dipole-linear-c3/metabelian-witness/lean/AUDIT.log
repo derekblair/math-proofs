@@ -1,0 +1,11 @@
+'DipoleFlow.commutatorTape' does not depend on any axioms
+'DipoleFlow.eqFlow_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DipoleFlow.allowed32' does not depend on any axioms
+'DipoleFlow.lengthsAndSeams' does not depend on any axioms
+'DipoleFlow.profile32' does not depend on any axioms
+'DipoleFlow.endpoint32' does not depend on any axioms
+'DipoleFlow.endpoints16' does not depend on any axioms
+'DipoleFlow.winding' does not depend on any axioms
+'DipoleFlow.boundaries' does not depend on any axioms
+'DipoleFlow.abelianNoRepeat' does not depend on any axioms
+'DipoleFlow.signs' does not depend on any axioms

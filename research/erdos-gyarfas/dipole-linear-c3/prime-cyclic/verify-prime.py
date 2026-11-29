@@ -1,21 +1,29 @@
 """Exact HNF verifier for the two stabilizer projections of a permutation cover."""
 from itertools import combinations
+from functools import lru_cache
 from pathlib import Path
 from sympy import Matrix
 from sympy.matrices.normalforms import hermite_normal_form
 import sys
 
 def plus(x,y,sgn=1):return tuple(a+sgn*b for a,b in zip(x,y))
-def hnf(rows):
-    if not rows:return ()
-    H=hermite_normal_form(Matrix(rows).T)
-    return tuple(tuple(int(c) for c in H[:,i]) for i in range(H.cols))
+@lru_cache(maxsize=2048)
+def _hnf(rows):
+    nz=tuple(r for r in rows if any(r))
+    if not nz:return ()
+    d=len(nz[0])
+    ts=[i for i in range(d) if any(r[i] for r in nz)]
+    H=hermite_normal_form(Matrix([[r[i] for i in ts] for r in nz]).T)
+    idx={u:i for i,u in enumerate(ts)}
+    return tuple(tuple(int(H[idx[i],j]) if i in idx else 0 for i in range(d)) for j in range(H.cols))
+def hnf(rows):return _hnf(tuple(rows))
 def reduce_mod(H,x):
     x=list(x)
     for row in reversed(H):
         k=max(i for i,c in enumerate(row) if c)
         assert row[k]>0
-        x=plus(x,row,-(x[k]//row[k]))
+        a=x[k]//row[k]
+        if a:x=plus(x,row,-a)
     return tuple(x)
 
 def verify(file,affine,Q):
