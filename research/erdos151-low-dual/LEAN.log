@@ -1,0 +1,4 @@
+'LowDual.signed_root_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowDual.glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowDual.summary_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowDual.root_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
