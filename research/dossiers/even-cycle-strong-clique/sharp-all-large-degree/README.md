@@ -260,3 +260,8 @@ In the small-cover branch, rich light ports themselves supply
 extra length via disjoint four-edge replacements. This avoids
 the square-root restriction. The linear theorem and its genuine
 cycle expansion are not yet formalized in Lean.
+
+[The linear-gain arithmetic](UniformLinearArithmetic.lean) now
+passes Lean: large-deficit packing, small-cover geometry,
+the exact cycle-length residue, and the nonrich-slot budget.
+The graph construction and final assembly remain paper.
