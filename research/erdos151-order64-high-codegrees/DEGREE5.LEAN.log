@@ -1,0 +1,6 @@
+'Erdos151DegreeFive.largeAnchor' depends on axioms: [propext, Quot.sound]
+'Erdos151DegreeFive.fiveAnchor' depends on axioms: [propext, Quot.sound]
+'Erdos151DegreeFive.crossingBound' depends on axioms: [propext, Quot.sound]
+'Erdos151DegreeFive.fiveWing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151DegreeFive.weightedMixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151DegreeFive.noMiddle' depends on axioms: [propext, Quot.sound]
