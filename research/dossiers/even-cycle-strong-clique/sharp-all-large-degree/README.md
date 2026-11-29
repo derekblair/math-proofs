@@ -224,3 +224,8 @@ structural paper improvement when the deficit is even and the
 heavy-core complement has a small vertex cover. The result
 bypasses the parity obstruction to a weighted Hamilton cycle.
 It is not a replacement for the unconditional Lean cutoff.
+
+[The one- and two-deficit contact bound](TWO-DEFICIT-CONTACTS.md)
+removes the complement-cover assumption in those branches by using
+prescribed-endpoint paths. The paper cutoffs there are 4k−2 and
+5(k−1)+2, respectively. No new uniform cutoff is claimed.
