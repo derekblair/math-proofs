@@ -11,3 +11,5 @@ This draft concerns marked Hamilton-cycle switches in explicitly Hamilton-decomp
 - [A three-mark theorem across a four-edge cut](sheehan-four-cut-triple-transition.md) proves an exact replacement for one mark inside each arm plus one marked cut edge. A separate [aligned-parity theorem](sheehan-four-cut-aligned.md) handles an unbounded two-plus-one subclass, and a finite exact census handles all arms through order ten. The general case remains open.
 
 - [Eight-port completion parity barrier](sheehan-eight-port-parity-barrier.md): gives a finite certificate that even all 1,260 pair-parity constraints on the enlarged port boundary do not by themselves force the missing splice. This is a limitation of the relaxation, not a graph counterexample.
+
+- [Bipartite marking and endpoint transfer](sheehan-bipartite-forced-endpoint-transfer.md): an unbounded degree-pruning condition gives either a second fixed-endpoint marked path or a marked path to an eligible cut port. Literal fixture, not a counterexample or general cut resolution.
