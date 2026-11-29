@@ -1,9 +1,0 @@
-quadruple periodic triangle h 12 trace 6 simple 0 {'cross-four-role-hits': 12, 'm4/roles4': 6, 'positive-four-feature': 12, 'zero-four-feature': 408}
-quadruple periodic C4 h 16 trace 8 simple 0 {'cross-four-role-hits': 16, 'm4/roles4': 8, 'positive-four-feature': 16, 'zero-four-feature': 544}
-quadruple bouquet h 12 trace 7224 simple 0 {'cross-four-role-hits': 3312, 'm2/roles3': 768, 'm2/roles4': 576, 'm3/roles4': 288, 'm4/roles4': 2424, 'positive-four-feature': 4080, 'zero-four-feature': 252960}
-four-way nonroot intersection h 12 trace 6212 simple 0 {'cross-four-role-hits': 3092, 'm2/roles3': 700, 'm2/roles4': 516, 'm3/roles3': 104, 'm3/roles4': 396, 'm4/roles4': 2112, 'positive-four-feature': 3892, 'zero-four-feature': 235288}
-four-way nonroot, unequal long arcs h 13 trace 5876 simple 0 {'cross-four-role-hits': 3092, 'm2/roles3': 504, 'm2/roles4': 244, 'm3/roles3': 108, 'm3/roles4': 612, 'm4/roles4': 1952, 'positive-four-feature': 3820, 'zero-four-feature': 227460}
-three roots, one long arc h 12 trace 3288 simple 0 {'cross-four-role-hits': 1168, 'm2/roles3': 416, 'm2/roles4': 256, 'm3/roles4': 576, 'm4/roles4': 728, 'positive-four-feature': 1440, 'zero-four-feature': 122320}
-positive simple count, chordal ring h 13 trace 104 simple 1 {'cross-four-role-hits': 0, 'm2/roles3': 16, 'm2/roles4': 4, 'zero-four-feature': 1120}
-PASS {'cross-four-role-hits': 10692, 'm2/roles3': 2404, 'm2/roles4': 1596, 'm3/roles3': 212, 'm3/roles4': 1872, 'm4/roles4': 7230, 'positive-four-feature': 13260, 'zero-four-feature': 840100} 153641 exact rational telescopes, strict margins 1/25 and 19/1905
-PASS finite exact rational exponent diagnostics {'four all-short': 20343, 'three all-short': 15500, 'three one-long': 14520, 'two double-long': 522, 'two short-long': 1780}

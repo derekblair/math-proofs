@@ -1,1 +1,0 @@
-PASS 360 signed joins with 4/6/8/10 roles, projected-fiber and disjoint cross-seam checks: {'AGM-depth-checks': 13061, 'AGM-join-calls': 797, 'all-cross-heavy-assignments': 749, 'heavy-domain-checks': 7200, 'light-seam-branches': 464, 'merge-row-checks': 3719}
