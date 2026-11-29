@@ -13,3 +13,5 @@ Lean checks the supporting finite/algebraic certificates, not all of the analyti
 
 - [Sharp disjoint-omission threshold](balance-four-disjoint-full.md): four designated labels suffice with a strict explicit margin when distinct nonempty omission types are disjoint separately on each side, with no size cap and arbitrary neutral relations. [Three fail in an explicit seven-element example](balance-three-disjoint-counterexample.lean). This supersedes the earlier [five-label bound](balance-disjoint-omissions.md).
 - [All-moment marked-gap inequality](balance-marked-gap-all-moments.md): strengthens the harmonic bound to all positive moments, improving the heavy-first threshold in the cap-two setting.
+
+- [Exact thresholds by overlap budget](balance-overlap-thresholds.md): with at most zero, one, or two conflicts, the exact designated thresholds are four, five, and six respectively. The 11- and 15-element witnesses are Lean checked and independently replayed.
