@@ -82,6 +82,7 @@ The verified banks in this packet cover the following scoped charts:
 
 | Chart | Exact contradictory residual rows |
 |---|---:|
+| 1 | 20,928 |
 | 7 | 6,864 |
 | 11 | 936 |
 | 13 | 5,568 |
@@ -90,14 +91,24 @@ The verified banks in this packet cover the following scoped charts:
 | 18 | 2,112 |
 | 19 | 2,304 |
 | 20 | 3,792 |
+| 26 | 6,864 |
 | 35 | 2,544 |
 | 38 | 2,688 |
-| **Total** | **29,784** |
+| **Total** | **57,576** |
 
-These ten charts force a BASE receiver in the stated I104 frame.
-Charts 1 and 26 remain outside this verified packet. The same [shared BASE payment
+All twelve charts force a BASE receiver in the stated I104 frame. The same [shared BASE payment
 argument](../fixed/FIXED-TRIPLES.md#one-shared-budget-including-these-base-payments)
 applies: it relies on the actual receiver type and the prior optional
 neighbors' competitor gates, not on I103 versus I104 stock. This is a
 capacity-safe scoped charge, not a no-host assertion, strict surplus,
 or an end-to-end Lean proof.
+
+
+Together with [I103](../fixed/FIXED-TRIPLES.md), this pays the
+entire scoped P22, sole-unmarked-ghost branch with at least two
+units of old known-stock loss. The [support-only
+reduction](../../multi-loss/README.md) leaves just the three support
+IDs above; 11 singleton columns, 22 pairs and 16 large columns
+give occupancy at least 103. The upper bound is 104, so the two
+packets cover every possible occupancy. P21 and the full order-62
+theorem remain open.
