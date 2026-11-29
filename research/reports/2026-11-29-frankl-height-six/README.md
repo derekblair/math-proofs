@@ -32,3 +32,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Linear line exterior](frankl-height-six-linear-exterior.md) rules out a rank-two line leaving at most five percent of the ground outside for $n\ge2{,}000{,}000$, and at most ten percent for $n\ge10^8$. The [block-frequency proof](frankl-height-six-block-frequency.md) includes an affine sharpness example for the auxiliary cubic-moment exponent.
 
 - [Intersecting long-line coplanarity](frankl-height-six-intersecting-long-lines.md): at n ≥ 200, intersecting rank-two lines of sizes a+1 and b+1 with ab ≥ 2n lie in a unique rank-three plane in the normalized height-six setting. Independently checked paper proof, Lean arithmetic, and exact replay; no statement about disjoint lines.
+
+- [Near-covering pairs of long lines](frankl-height-six-disjoint-near-cover.md): For fixed exterior fraction δ<1/8, two rank-two lines of sizes at least Lδ√n that cover the rest lie in a common rank-three plane, including the disjoint case. Independent proof audit, Lean support-product injection, and exact replay.
