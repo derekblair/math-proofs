@@ -79,3 +79,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [80,000 ground-point cutoff](frankl-80000-cutoff.md): a new projected-block triple count and an improved high-mass bridge put any smallest normalized height-six counterexample below 80,000 labels. Includes exact Lean algebra and a 55-comparison independent replay. The smaller finite range remains open.
 
 - [50,000 ground-point cutoff](frankl-50000-cutoff.md): bound total occupancy of long projected lines, sharpen the terminal cubic and use the rank-four size-dependent marginal bound. An independently checked written finite reduction with exact Lean algebra and replay; the range below remains unresolved.
+
+- [35,000 ground-point cutoff](frankl-35000-cutoff.md): remove highly occupied projected line stars before a fourth-moment count, then use the [third-intersection structural bound](frankl-ambient-third-intersection.md) for the ambient rank. Exact rational table, Lean checks and written geometric proof. The range below remains unresolved.
