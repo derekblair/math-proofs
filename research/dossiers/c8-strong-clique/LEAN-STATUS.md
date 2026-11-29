@@ -58,3 +58,12 @@ checks the matching bound once a core cover is known. See the
 [exact source and axiom log](MatchingSeven-lean-axioms.log). The full
 ambient scaffold existence and the complete strong-clique bound
 are not yet kernel theorems.
+
+[SkeletonStageChecks.lean](SkeletonStageChecks.lean) ties each
+certificate to its actual predecessor representative with the new
+matching pair appended, covers all prescribed branches through
+the six transitions, and verifies the singleton final bank.
+The abstract extension completeness and representative stage
+theorems replayed on pinned Lean; see [axioms and digest](SkeletonStageChecks-axioms.log).
+It still needs the ambient graph encoding and equality under
+pair-preserving permutations to be formalized across stages.
