@@ -15,7 +15,18 @@ for k in (3, 4, 5, 6):
     Path(f'result-{k}.jsonl').write_bytes(gzip.decompress(base64.b64decode(text)))
 PY
 sha256sum -c RAW_SHA256SUMS
-python3 -B verify4.py | diff - verification.log
+python3 -B verify4.py > verification.actual
+python3 -I - <<'ROWS'
+import ast
+from pathlib import Path
+normalized = []
+for line in Path("verification.actual").read_text().splitlines():
+    prefix, counts = line.split(" {", 1)
+    n = ast.literal_eval("{" + counts)
+    assert set(n) <= {"dual", "branch"}
+    normalized.append(f"{prefix} dual={n.get('dual',0)} branch={n.get('branch',0)}")
+assert normalized == Path("verification.log").read_text().splitlines()
+ROWS
 python3 -B control.py | diff - control.log
 python3 -B size2.py | diff - size2.log
 if [[ "${RUN_LEAN:-0}" == 1 ]]; then
