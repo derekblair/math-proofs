@@ -36,3 +36,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Near-covering pairs of long lines](frankl-height-six-disjoint-near-cover.md): For fixed exterior fraction δ<1/8, two rank-two lines of sizes at least Lδ√n that cover the rest lie in a common rank-three plane, including the disjoint case. Independent proof audit, Lean support-product injection, and exact replay.
 
 - [Twelve-percent line exterior](frankl-height-six-twelve-percent-exterior.md): A sharper pair lower bound gives d>3n/25 for n≥10^8, with only closed singleton constituents on the line, and an asymptotic threshold (9−√57)/12. Paper proof, Lean arithmetic and exact replay.
+
+[Sharper 5n/32 exterior bound](frankl-height-six-exterior-five-block.md): for n≥64 million, the line leaves more than 15.625% outside. The asymptotic threshold is about 15.693%, with a conditional structural filter below 18.35%.
