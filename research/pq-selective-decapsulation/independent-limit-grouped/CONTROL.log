@@ -1,0 +1,12 @@
+binary cross-fiber exhaustive: 262938 nonempty subsets, dimensions <=4
+complement covering code: exact balance and 6048 legal receive cases
+replicated group exact fixture: q41,m16,65,693; q56,m9,74,173
+grouped GF251 exact scalar controls: 14 reconstructions; 7 GMD threshold checks
+Lean (version 4.27.0, x86_64-unknown-linux-gnu, commit db93fe1608548721853390a10cd40580fe7d22ae, Release)
+'IndependentLimit.zero_helper_other_pair_arithmetic' does not depend on any axioms
+'IndependentLimit.zero_helper_costs' does not depend on any axioms
+'IndependentLimit.exact_word_separation_boundary' depends on axioms: [propext, Quot.sound]
+'IndependentLimit.exact_group_fixtures' does not depend on any axioms
+'IndependentLimit.exact_grid_minimum' does not depend on any axioms
+'IndependentLimit.exact_grid_mandatory56' does not depend on any axioms
+'IndependentLimit.exact_grid_minimal29' does not depend on any axioms
