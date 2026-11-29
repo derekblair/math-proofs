@@ -55,6 +55,6 @@ int main(int argc,char**argv){
   auto prev=bad[m];go(0,m-1);if(bad[m]!=prev)badG[m]++;
  }
  for(int m=1;m<=21;m++)cout<<m<<' '<<graphs[m]<<' '<<tested[m]<<' '<<badG[m]<<' '<<bad[m]<<'\n';
- if(delta==12){assert(accumulate(graphs.begin(),graphs.end(),0LL)==1043);assert(accumulate(tested.begin(),tested.end(),0LL)==12411811);assert(accumulate(bad.begin(),bad.end(),0LL)==0);}
+ if(delta==11||delta==12){assert(accumulate(graphs.begin(),graphs.end(),0LL)==1043);assert(accumulate(tested.begin(),tested.end(),0LL)==12411811);assert(accumulate(bad.begin(),bad.end(),0LL)==0);}
  cout<<"totals "<<accumulate(graphs.begin(),graphs.end(),0LL)<<' '<<accumulate(tested.begin(),tested.end(),0LL)<<' '<<accumulate(badG.begin(),badG.end(),0LL)<<' '<<accumulate(bad.begin(),bad.end(),0LL)<<'\n';
 }

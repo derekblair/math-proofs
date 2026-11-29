@@ -21,7 +21,7 @@ long long count(int n,int Delta,int cap,int slackPlus) {
   unsigned mask=0;for(int j=0;j<r;j++)mask|=B[p[j]][p[(j+1)%r]];
   bank[r].push_back(mask);
  }}while(next_permutation(p.begin(),p.end()));
- long long tested=0,bad=0;
+ long long tested=0,bad=0,smallBad=0;
  for(unsigned M=0;M<(1u<<dE);M++){
   int budget=b0-bc(M);if(budget<0)continue;
   array<int,7>d{},t{};
@@ -76,6 +76,14 @@ long long count(int n,int Delta,int cap,int slackPlus) {
     array<int,7> z=d;sort(z.begin(),z.begin()+n);
     assert((z==array<int,7>{0,3,3,3,3,0,0}));
    }
+   if(Delta==11 && slackPlus==0 && n==5 && bc(M)<=6){
+    assert(bc(M)==6);++smallBad;
+    array<int,7> z=d;sort(z.begin(),z.begin()+n);
+    assert((z==array<int,7>{0,3,3,3,3,0,0}));
+    int lights=0;
+    for(int x=0;x<n;x++)if(d[x]==3 && t[x]==3)lights++;
+    assert(lights>=2);
+   }
    if(bad<5 && n<6){cout<<"W "<<n<<' '<<Delta<<' '<<slackPlus<<' '<<M;for(int x=0;x<n;x++)cout<<' '<<t[x];cout<<'\n';}
    bad++;
   };
@@ -85,6 +93,12 @@ long long count(int n,int Delta,int cap,int slackPlus) {
 
  if(Delta==12 && slackPlus==0 && n==5)assert(tested==13440 && bad==5);
  if(Delta==12 && slackPlus==0 && n==6)assert(tested==5870592 && bad==0);
+
+ if(Delta==11 && slackPlus==0 && n==5){
+  assert(tested==55680 && bad==270 && smallBad==75);
+  cout<<"D2_LOWER_EDGE_EXCEPTIONS "<<smallBad<<'\n';
+ }
+ if(Delta==11 && slackPlus==0 && n==6)assert(tested==10529792 && bad==0);
  return bad;
 }
 int main(int argc,char**argv){
