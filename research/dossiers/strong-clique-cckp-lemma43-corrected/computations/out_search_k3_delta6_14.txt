@@ -1,0 +1,13 @@
+=== Structured Constructions + 5-Vertex-Cover Adversarial Search (Delta = 6..14) ===
+Delta | 5D-10 | HairyK5 | HairyK5+sib | G3(t) | 5VC-Search | Best 5VC details (n, |E(G[U])|, |E(H[U])|, |E(G)|, |E(H)|)
+Traceback (most recent call last):
+  File "/tmp/d2b/search_k3_delta6_14.py", line 394, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/d2b/search_k3_delta6_14.py", line 371, in main
+    w2_5vc, info_5vc = search_5_vertex_cover(Delta, rng, restarts=60 if Delta <= 10 else 35)
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/d2b/search_k3_delta6_14.py", line 338, in search_5_vertex_cover
+    assert is_edge_set_strong_clique(H_edges, adj)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,17 @@
+=== Testing CCKP Obs 4.1 & Lemma 4.2 on random strong-clique matchings (m=3,4,5) ===
+  m=3: PASSED all checks (214 x-special instances hit)
+  m=4: PASSED all checks (132 x-special instances hit)
+  m=5: PASSED all checks (116 x-special instances hit)
+
+=== Stress-testing CCKP Lemma 4.3: |M|=2m => C_{2m} for 2m=6 (m=3) and 2m=8 (m=4) ===
+  2m=6: PASSED 1500 adversarial strong-clique matchings (all contain C_6)
+  2m=8: PASSED 400 adversarial strong-clique matchings (all contain C_8)
+
+=== Checking |U| <= 4 bounds at k=3 with ex(n, C_6) ===
+  Exact ex(5, C_6) = 10
+  Exact ex(6, C_6) = 11
+  |U|=0 (d=5): if |E(H-U)| <= 30, requires Delta >= 8
+  |U|=1 (d=4): if |E(H-U)| <= 21, requires Delta >= 8
+  |U|=2 (d=3): if |E(H-U)| <= 14, requires Delta >= 8
+  |U|=3 (d=2): if |E(H-U)| <= 10, requires Delta >= 10
+  |U|=4 (d=1): if |E(H-U)| <=  3, requires Delta >= 13

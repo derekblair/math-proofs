@@ -1,0 +1,41 @@
+
+=== General k >= 3 inequality audit ===
+  k= 3 (C_ 6-free): Step3 Delta0= 13, Step6 crude Delta0=  41, Step7 min |S_u cap S_v| at Step6=  28
+  k= 4 (C_ 8-free): Step3 Delta0= 24, Step6 crude Delta0= 110, Step7 min |S_u cap S_v| at Step6=  83
+  k= 5 (C_10-free): Step3 Delta0= 39, Step6 crude Delta0= 227, Step7 min |S_u cap S_v| at Step6= 182
+  k= 6 (C_12-free): Step3 Delta0= 58, Step6 crude Delta0= 404, Step7 min |S_u cap S_v| at Step6= 337
+  k= 7 (C_14-free): Step3 Delta0= 81, Step6 crude Delta0= 653, Step7 min |S_u cap S_v| at Step6= 560
+  k= 8 (C_16-free): Step3 Delta0=108, Step6 crude Delta0= 986, Step7 min |S_u cap S_v| at Step6= 863
+  k= 9 (C_18-free): Step3 Delta0=139, Step6 crude Delta0=1415, Step7 min |S_u cap S_v| at Step6=1258
+  k=10 (C_20-free): Step3 Delta0=174, Step6 crude Delta0=1952, Step7 min |S_u cap S_v| at Step6=1757
+Total non-isomorphic 5-vertex graphs G[U]: 34
+
+=== Mode: M1_safe ===
+  Delta= 5:  8964 surviving (G[U],e) across 31 graphs | g0(mG=10,degs=[0, 0, 0, 0, 0],mc=5,cnt=1596,ex_e=(0, 0, 1, 1, 1)), g1(mG=9,degs=[1, 1, 0, 0, 0],mc=5,cnt=1242,ex_e=(0, 0, 0, 0, 1)), g2(mG=8,degs=[2, 1, 1, 0, 0],mc=5,cnt=792,ex_e=(0, 0, 0, 0, 0)), g3(mG=7,degs=[3, 1, 1, 1, 0],mc=5,cnt=462,ex_e=(0, 0, 0, 0, 0)), g4(mG=6,degs=[4, 1, 1, 1, 1],mc=4,cnt=252,ex_e=(0, 0, 0, 0, 0))
+  Delta= 6:  6831 surviving (G[U],e) across 31 graphs | g0(mG=10,degs=[0, 0, 0, 0, 0],mc=5,cnt=956,ex_e=(0, 0, 2, 2, 2)), g1(mG=9,degs=[1, 1, 0, 0, 0],mc=5,cnt=646,ex_e=(0, 0, 0, 2, 2)), g2(mG=8,degs=[2, 1, 1, 0, 0],mc=5,cnt=522,ex_e=(0, 0, 0, 2, 2)), g3(mG=7,degs=[3, 1, 1, 1, 0],mc=5,cnt=326,ex_e=(0, 0, 0, 1, 2)), g4(mG=6,degs=[4, 1, 1, 1, 1],mc=4,cnt=186,ex_e=(0, 0, 0, 1, 1))
+  Delta= 7:  3255 surviving (G[U],e) across 31 graphs | g0(mG=10,degs=[0, 0, 0, 0, 0],mc=5,cnt=280,ex_e=(0, 0, 3, 3, 3)), g1(mG=9,degs=[1, 1, 0, 0, 0],mc=5,cnt=273,ex_e=(0, 0, 2, 2, 2)), g2(mG=8,degs=[2, 1, 1, 0, 0],mc=5,cnt=215,ex_e=(0, 0, 0, 3, 3)), g3(mG=7,degs=[3, 1, 1, 1, 0],mc=5,cnt=155,ex_e=(0, 0, 0, 2, 3)), g4(mG=6,degs=[4, 1, 1, 1, 1],mc=4,cnt=90,ex_e=(0, 0, 0, 2, 2))
+  Delta= 8:   953 surviving (G[U],e) across 31 graphs | g0(mG=10,degs=[0, 0, 0, 0, 0],mc=5,cnt=30,ex_e=(0, 2, 2, 2, 2)), g1(mG=9,degs=[1, 1, 0, 0, 0],mc=5,cnt=15,ex_e=(0, 0, 2, 3, 3)), g2(mG=8,degs=[2, 1, 1, 0, 0],mc=5,cnt=21,ex_e=(0, 0, 1, 3, 3)), g3(mG=7,degs=[3, 1, 1, 1, 0],mc=5,cnt=28,ex_e=(0, 0, 1, 2, 3)), g4(mG=6,degs=[4, 1, 1, 1, 1],mc=4,cnt=12,ex_e=(0, 0, 1, 2, 2))
+  Delta= 9:   167 surviving (G[U],e) across 20 graphs | g3(mG=7,degs=[3, 1, 1, 1, 0],mc=5,cnt=1,ex_e=(0, 2, 2, 2, 0)), g6(mG=8,degs=[1, 1, 1, 1, 0],mc=5,cnt=2,ex_e=(0, 2, 2, 0, 3)), g8(mG=6,degs=[3, 2, 2, 1, 0],mc=5,cnt=4,ex_e=(0, 0, 1, 4, 0)), g9(mG=7,degs=[2, 1, 1, 1, 1],mc=5,cnt=1,ex_e=(2, 0, 0, 2, 2)), g10(mG=6,degs=[3, 2, 1, 1, 1],mc=5,cnt=2,ex_e=(0, 0, 0, 2, 3))
+  Delta=10:    70 surviving (G[U],e) across  7 graphs | g13(mG=5,degs=[3, 3, 2, 2, 0],mc=5,cnt=3,ex_e=(0, 0, 1, 3, 0)), g20(mG=4,degs=[3, 3, 3, 3, 0],mc=5,cnt=56,ex_e=(0, 0, 0, 0, 0)), g22(mG=5,degs=[2, 3, 2, 2, 1],mc=5,cnt=1,ex_e=(0, 0, 2, 2, 0)), g23(mG=4,degs=[3, 3, 3, 2, 1],mc=5,cnt=2,ex_e=(0, 0, 1, 2, 0)), g24(mG=3,degs=[4, 3, 3, 3, 1],mc=4,cnt=3,ex_e=(0, 0, 1, 1, 0))
+  Delta=11:     4 surviving (G[U],e) across  1 graphs | g20(mG=4,degs=[3, 3, 3, 3, 0],mc=5,cnt=4,ex_e=(0, 1, 1, 1, 0))
+  Delta=12: 0 survivors -> ALL REFUTED!
+
+=== Mode: M1_unsafe ===
+  Delta= 5:  8964 surviving (G[U],e) across 31 graphs | g0(mG=10,degs=[0, 0, 0, 0, 0],mc=5,cnt=1596,ex_e=(0, 0, 1, 1, 1)), g1(mG=9,degs=[1, 1, 0, 0, 0],mc=5,cnt=1242,ex_e=(0, 0, 0, 0, 1)), g2(mG=8,degs=[2, 1, 1, 0, 0],mc=5,cnt=792,ex_e=(0, 0, 0, 0, 0)), g3(mG=7,degs=[3, 1, 1, 1, 0],mc=5,cnt=462,ex_e=(0, 0, 0, 0, 0)), g4(mG=6,degs=[4, 1, 1, 1, 1],mc=4,cnt=252,ex_e=(0, 0, 0, 0, 0))
+  Delta= 6:  6230 surviving (G[U],e) across 31 graphs | g0(mG=10,degs=[0, 0, 0, 0, 0],mc=5,cnt=470,ex_e=(0, 0, 2, 2, 2)), g1(mG=9,degs=[1, 1, 0, 0, 0],mc=5,cnt=561,ex_e=(0, 0, 0, 2, 2)), g2(mG=8,degs=[2, 1, 1, 0, 0],mc=5,cnt=522,ex_e=(0, 0, 0, 2, 2)), g3(mG=7,degs=[3, 1, 1, 1, 0],mc=5,cnt=326,ex_e=(0, 0, 0, 1, 2)), g4(mG=6,degs=[4, 1, 1, 1, 1],mc=4,cnt=186,ex_e=(0, 0, 0, 1, 1))
+  Delta= 7:  2061 surviving (G[U],e) across 31 graphs | g0(mG=10,degs=[0, 0, 0, 0, 0],mc=5,cnt=10,ex_e=(0, 0, 3, 3, 3)), g1(mG=9,degs=[1, 1, 0, 0, 0],mc=5,cnt=45,ex_e=(0, 1, 0, 3, 3)), g2(mG=8,degs=[2, 1, 1, 0, 0],mc=5,cnt=93,ex_e=(0, 0, 0, 3, 3)), g3(mG=7,degs=[3, 1, 1, 1, 0],mc=5,cnt=79,ex_e=(0, 0, 0, 2, 3)), g4(mG=6,degs=[4, 1, 1, 1, 1],mc=4,cnt=36,ex_e=(0, 0, 0, 2, 2))
+  Delta= 8:   351 surviving (G[U],e) across 25 graphs | g3(mG=7,degs=[3, 1, 1, 1, 0],mc=5,cnt=3,ex_e=(0, 0, 3, 3, 0)), g5(mG=7,degs=[2, 2, 2, 0, 0],mc=5,cnt=31,ex_e=(0, 0, 0, 0, 4)), g7(mG=7,degs=[2, 2, 1, 1, 0],mc=5,cnt=5,ex_e=(0, 0, 3, 3, 0)), g8(mG=6,degs=[3, 2, 2, 1, 0],mc=5,cnt=24,ex_e=(0, 0, 0, 3, 0)), g9(mG=7,degs=[2, 1, 1, 1, 1],mc=5,cnt=1,ex_e=(0, 3, 3, 0, 0))
+  Delta= 9:    96 surviving (G[U],e) across 11 graphs | g8(mG=6,degs=[3, 2, 2, 1, 0],mc=5,cnt=2,ex_e=(0, 0, 1, 4, 0)), g12(mG=6,degs=[2, 2, 2, 2, 0],mc=5,cnt=1,ex_e=(0, 0, 0, 0, 5)), g13(mG=5,degs=[3, 3, 2, 2, 0],mc=5,cnt=10,ex_e=(0, 0, 0, 3, 0)), g16(mG=5,degs=[3, 2, 2, 2, 1],mc=5,cnt=1,ex_e=(0, 0, 0, 0, 4)), g18(mG=4,degs=[3, 3, 2, 2, 2],mc=3,cnt=3,ex_e=(0, 0, 0, 0, 3))
+  Delta=10:    41 surviving (G[U],e) across  3 graphs | g20(mG=4,degs=[3, 3, 3, 3, 0],mc=5,cnt=35,ex_e=(0, 0, 0, 0, 0)), g24(mG=3,degs=[4, 3, 3, 3, 1],mc=4,cnt=3,ex_e=(0, 0, 1, 1, 0)), g29(mG=3,degs=[3, 3, 3, 3, 2],mc=3,cnt=3,ex_e=(0, 0, 0, 2, 0))
+  Delta=11:     4 surviving (G[U],e) across  1 graphs | g20(mG=4,degs=[3, 3, 3, 3, 0],mc=5,cnt=4,ex_e=(0, 1, 1, 1, 0))
+  Delta=12: 0 survivors -> ALL REFUTED!
+
+=== Mode: M2_safe ===
+  Delta= 5:   915 surviving (G[U],e) across 24 graphs | g0(mG=10,degs=[0, 0, 0, 0, 0],mc=5,cnt=40,ex_e=(0, 0, 3, 3, 3)), g1(mG=9,degs=[1, 1, 0, 0, 0],mc=5,cnt=156,ex_e=(0, 0, 0, 3, 3)), g2(mG=8,degs=[2, 1, 1, 0, 0],mc=5,cnt=79,ex_e=(0, 0, 0, 3, 3)), g3(mG=7,degs=[3, 1, 1, 1, 0],mc=5,cnt=7,ex_e=(0, 0, 0, 3, 3)), g5(mG=7,degs=[2, 2, 2, 0, 0],mc=5,cnt=63,ex_e=(0, 0, 0, 3, 3))
+  Delta= 6:    18 surviving (G[U],e) across  5 graphs | g1(mG=9,degs=[1, 1, 0, 0, 0],mc=5,cnt=3,ex_e=(0, 0, 0, 4, 4)), g5(mG=7,degs=[2, 2, 2, 0, 0],mc=5,cnt=1,ex_e=(2, 2, 2, 0, 0)), g6(mG=8,degs=[1, 1, 1, 1, 0],mc=5,cnt=12,ex_e=(0, 3, 3, 0, 0)), g9(mG=7,degs=[2, 1, 1, 1, 1],mc=5,cnt=1,ex_e=(0, 3, 3, 0, 0)), g13(mG=5,degs=[3, 3, 2, 2, 0],mc=5,cnt=1,ex_e=(0, 0, 0, 0, 4))
+  Delta= 7: 0 survivors -> ALL REFUTED!
+
+=== Direct check over all (G[U], H[U] subset G[U], s) at Delta=11, 12, 13 (M1_safe) ===
+  Delta=11: 4 surviving (G[U], H[U], s) tuples; examples: [(20, 4, 0, (3, 3, 3, 3, 0), (0, 1, 1, 1, 0)), (20, 4, 0, (3, 3, 3, 3, 0), (1, 0, 1, 1, 0)), (20, 4, 0, (3, 3, 3, 3, 0), (1, 1, 0, 1, 0)), (20, 4, 0, (3, 3, 3, 3, 0), (1, 1, 1, 0, 0))]
+  Delta=12: 0 surviving (G[U], H[U], s) tuples; examples: []
+  Delta=13: 0 surviving (G[U], H[U], s) tuples; examples: []

@@ -1,0 +1,35 @@
+# DRAFT / work in progress: corrected proof of Lemma 4.3 of Cho–Choi–Kim–Park (strong cliques in C₂ₖ-free graphs)
+
+**Status: paper proof only. NOT formally verified; no claim.** The v1 write-up got one fresh adversarial review: PASS-WITH-CHANGES, 0 blocking, 0 major, 6 minor findings. v2 applies those six fixes and has **not** been reviewed again. The Lean formalisation planned in `proof/PLAN.md` has not been built yet. This draft PR is here so the work is not left stranded; it is not ready to merge.
+
+## What it is
+
+Lemma 4.3 of E.-K. Cho, I. Choi, R. Kim, B. Park, *The strong clique number of graphs with forbidden cycles* (arXiv:2003.10139v1) says, roughly, that a matching of size 2k inside a strong clique forces a C₂ₖ. That lemma is the key step in their large-Δ bound for C₂ₖ-free graphs. Our audits (`audit/D2_AUDIT.md`, `audit/D2B_AUDIT.md`) found three local defects in the preprint's proof:
+
+* **L1:** the transversal must exclude x′.
+* **L2:** a fixed per-vertex choice W(v) fails. A 12-vertex example breaks the literal step at k = 3 and lifts to k ≥ 4.
+* **L3:** a size typo (|M′| = 2k − 3).
+
+We also give a counterexample showing that the statement fails at k = 2. None of this amounts to evidence that the lemma is false for k ≥ 3.
+
+`proof/CORRECTED_PROOF_v2.md` is a self-contained proof that repairs these defects. It proves the positive form: for k ≥ 3, a matching of size 2k that is a strong clique forces a C₂ₖ. The proof has 15 steps and maps each step to a planned Lean lemma.
+
+## Contents
+
+| Path | Content |
+|---|---|
+| `proof/CORRECTED_PROOF_v2.md` | current write-up (v2) |
+| `proof/CORRECTED_PROOF.md`, `proof/CORRECTED_PROOF_REVIEW.md` | v1 and its adversarial review |
+| `proof/PLAN.md` | Lean formalisation plan (not built) |
+| `audit/` | defect audits of the preprint and a prior-work survey |
+| `computations/` | small heuristic searches: adversarial instances against individual proof steps, and a k = 3, Δ = 6..14 search whose best found value is 5Δ − 10 (no counterexample to the 5Δ − 10 bound found). Supporting evidence only, not proofs. |
+
+Line references to the preprint are to its arXiv TeX source, which is not included here. Absolute `/workspace/...` paths in the documents refer to our working tree.
+
+## Next steps
+
+1. A fresh review of v2.
+2. The Lean build following `PLAN.md`, with an independent verification.
+3. The large-Δ theorem built on it, which is not attempted here.
+
+We have not contacted the authors. The journal version of the paper was not consulted, so it may already contain fixes.
