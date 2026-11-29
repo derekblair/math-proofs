@@ -65,9 +65,10 @@ def check(n,p,q,A):
     return True
 
 if __name__=='__main__':
-    p=1000003
-    assert p%3==1 and all(p%d for d in range(2,isqrt(p)+1))
-    for n,q,A in ((6,1,[0,11,121,1331]),(8,36,[1,11,0,1331,14641])):
+    examples=((6,139,1,[0,64,104,73]),(8,103,36,[15,75,0,98,41]),
+              (6,1000003,1,[0,11,121,1331]),(8,1000003,36,[1,11,0,1331,14641]))
+    for n,p,q,A in examples:
+        assert p%3==1 and all(p%d for d in range(2,isqrt(p)+1))
         assert any(x and not (q//3**i%3) for i,x in enumerate(A)) and q
         assert check(n,p,q,A)
         print('sharp',n,p,q,A)
