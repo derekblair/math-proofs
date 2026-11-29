@@ -1,0 +1,7 @@
+Independent Python verification of F_k for k = 3..6
+========================================================================
+k=3: |V|=8, |E|=11, maxDeg=4 (dist={1: 2, 2: 2, 4: 4}), diam(L(G))=2 (unreach=0), cycle_lengths=[3, 4, 5], max_cyc=5 < 6, conj=10, G_k=11, gap_conj=+1, gap_Gk=+0  [OK]
+k=4: |V|=13, |E|=23, maxDeg=6 (dist={1: 4, 3: 4, 6: 5}), diam(L(G))=2 (unreach=0), cycle_lengths=[3, 4, 5, 6, 7], max_cyc=7 < 8, conj=21, G_k=22, gap_conj=+2, gap_Gk=+1  [OK]
+k=5: |V|=18, |E|=39, maxDeg=8 (dist={1: 6, 4: 6, 8: 6}), diam(L(G))=2 (unreach=0), cycle_lengths=[3, 4, 5, 6, 7, 8, 9], max_cyc=9 < 10, conj=36, G_k=37, gap_conj=+3, gap_Gk=+2  [OK]
+k=6: |V|=23, |E|=59, maxDeg=10 (dist={1: 8, 5: 8, 10: 7}), diam(L(G))=2 (unreach=0), cycle_lengths=[3, 4, 5, 6, 7, 8, 9, 10, 11], max_cyc=11 < 12, conj=55, G_k=56, gap_conj=+4, gap_Gk=+3  [OK]
+ALL CHECKS PASSED FOR k = 3..6

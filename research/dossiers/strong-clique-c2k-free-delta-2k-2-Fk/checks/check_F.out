@@ -1,0 +1,5 @@
+k=3 Delta=4 |V|=8 |E|=11 maxdeg=4 all_pairs_strong=True longest_cycle=5 (need <6) conj=10 G_k=11 F=11 beats_conj_by=1
+k=4 Delta=6 |V|=13 |E|=23 maxdeg=6 all_pairs_strong=True longest_cycle=7 (need <8) conj=21 G_k=22 F=23 beats_conj_by=2
+k=5 Delta=8 |V|=18 |E|=39 maxdeg=8 all_pairs_strong=True longest_cycle=9 (need <10) conj=36 G_k=37 F=39 beats_conj_by=3
+k=6 Delta=10 |V|=23 |E|=59 maxdeg=10 all_pairs_strong=True longest_cycle=11 (need <12) conj=55 G_k=56 F=59 beats_conj_by=4
+k=7 Delta=12 |V|=28 |E|=83 maxdeg=12 all_pairs_strong=True longest_cycle=None (need <14) conj=78 G_k=79 F=83 beats_conj_by=5
