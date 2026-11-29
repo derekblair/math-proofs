@@ -1,5 +1,7 @@
 # Five designated labels suffice when each side has disjoint omission types
 
+> This five-label theorem is superseded by the [sharp four-label theorem](balance-four-disjoint-full.md). The question about four below is historical.
+
 Written theorem and exact certificate. The general two-sided cap-two threshold remains 6–10.
 
 **Theorem.** Let T be an antichain of at least five labels in an n-element finite poset. Each distinguishing outsider is below some label (D) or above some label (U). Its omission type is the subset of labels it is incomparable with. Suppose that, on *each side separately*, the distinct **nonempty** distinguishing omission types are pairwise disjoint. There is no bound on their sizes and no bound on type repetitions; neutral outsiders and every consistent outside relation are unrestricted. Then some pair in T has both orientations at least 1/3 + 1/(6 n^4) under the uniform full linear extension. Five suffice even without a cap in this subclass, although five can fail under the unrestricted two-sided cap-two assumption. This does not establish sharpness at five in the disjoint subclass.
