@@ -185,3 +185,10 @@ the four-path cyclic word, and [HeavyCoreWeightLift.lean](HeavyCoreWeightLift.le
 lifts any certified exact-weight heavy-core word to an ambient cycle.
 The initial-pair wiring and last extremal assembly remain separate
 work. Replay with `bash replay-four-equality-rails.sh`.
+
+[FourEqualityCycle.lean](FourEqualityCycle.lean) now verifies the
+complete exact-weight ordering for an equality core of more than
+four vertices, including the initial alternating pairs and distinct
+vertices. The small four-root case and the application to the final
+upper theorem are not yet assembled. Replay with
+`bash replay-four-equality-cycle.sh`.
