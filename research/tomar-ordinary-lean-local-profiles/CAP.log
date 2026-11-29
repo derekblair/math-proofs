@@ -1,0 +1,3 @@
+'SubplaneCap.no_line_in_three_selected_planes' depends on axioms: [propext]
+'SubplaneCap.all_planes_four_per_line' depends on axioms: [propext]
+'SubplaneCap.selected_planes_profile' depends on axioms: [propext]
