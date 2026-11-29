@@ -66,6 +66,12 @@ may use integer e and the finite residue r without assuming identity
 wrap in e.
 
 The primitive finite-fiber cases use the 2-primary lift proved in the
-other appendices. An exact independent [three-row chart](three-row/PROOF.md) supplies the order-three case for e-period greater than four. Thus the only remaining geometric type at |B|>49 is the order-two band. This reduction does not supply a chart for that
-torsion band by itself. Nor does it treat finite marked quotients of
-order at most 49.
+other appendices. An exact independent [three-row chart](three-row/PROOF.md)
+supplies the order-three case when the e-period is greater than four. The
+[full two-row theorem](two-row/README.md) closes the order-two band with
+maximum same-shore e span three and the affine 2-primary lift. For
+|B|>49 the measured period |B|/d exceeds these spans. Hence every
+simple finite nonregular metabelian dipole Schreier cover with a marked
+abelian quotient of order >49 has a simple power-of-two cycle. This
+does not treat all finite marked quotients of order at most 49, and the
+full graph argument is not end-to-end Lean.
