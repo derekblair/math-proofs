@@ -4,6 +4,8 @@ src="$(cd "$(dirname "$0")" && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
+mode="${1:-}"
+if [[ "$mode" != "" && "$mode" != "--degree-six" ]]; then exit 2; fi
 # Dump the rows from the existing minimal-skeleton generator.
 python3 - "$src/../seven_matching_skeleton_degree7.cpp" <<'PY'
 import sys
@@ -36,6 +38,35 @@ for k in 4 5 6; do
   ./completions "$k" < banks.txt > "c8supportUnique$k.data" 2> "unique$k.log"
 done
 python3 "$src/inside.py" 4 5 6
+if [[ "$mode" == "--degree-six" ]]; then
+  for k in 4 5 6; do
+    ./dual "$k" 6 < "c8supportInside$k.data" > "c8supportInside$k.idu" 2> "dual$k.log"
+  done
+  python3 "$src/compatibility.py" --degree-six 4 5 6
+  python3 - <<'PY6'
+from pathlib import Path
+import json
+for k, totals in {4:(181,2377,79,2604,29),5:(144,325,2,191,1),6:(10,4,0,0,0)}.items():
+    led = Path(f'c8supportInside{k}.idu').read_text().splitlines()
+    baddeg, dual, unresolved, passes, residual = totals
+    assert sum(l.startswith('X ') for l in led) == baddeg
+    assert sum(l[0].isdigit() for l in led) == dual
+    assert sum(l.startswith('U ') for l in led) == unresolved
+    assert len(led) == baddeg + dual + unresolved
+    certs = json.loads(Path(f'c8supportTypes{k}.cert').read_text())
+    rest = json.loads(Path(f'c8supportTypes{k}.rem').read_text())
+    passed = {tuple(c[:2]) for c in certs}
+    failed = {tuple(x[:2]) for x in rest}
+    assert len(certs) == len(passed) == passes
+    assert len(rest) == len(failed) == residual and passed.isdisjoint(failed)
+PY6
+  python3 "$src/exact_degree6.py" 4 5 6 | tee exact.log
+  grep -Fx '4 29 1616 0' exact.log
+  grep -Fx '5 1 63 0' exact.log
+  grep -Fx '6 0 0 0' exact.log
+  echo 'Degree-six replay passed.'
+  exit 0
+fi
 for k in 4 5 6; do
   ./dual "$k" < "c8supportInside$k.data" > "c8supportInside$k.idu" 2> "dual$k.log"
 done

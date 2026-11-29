@@ -26,7 +26,8 @@ def max_cliques(C):
    P&=~b;X|=b
  yield from visit(0,(1<<len(C))-1,0)
 
-for k in map(int,sys.argv[1:]):
+degree_six = "--degree-six" in sys.argv[1:]
+for k in (int(arg) for arg in sys.argv[1:] if arg != "--degree-six"):
  n=2*k
  failed=[int(l.split()[1]) for l in open(f'c8supportInside{k}.idu') if l.startswith('U ')]
  keys=set(failed)
@@ -38,7 +39,8 @@ for k in map(int,sys.argv[1:]):
   A,B=line.split(';')
   _,z,*g=A.split();z=int(z);g=list(map(int,g))
   typ=[tuple(map(int,t.split(':'))) for t in B.split()]
-  deg=[x.bit_count() for x in g];base=max([7]+deg)
+  deg=[x.bit_count() for x in g];base=max([6 if degree_six else 7]+deg)
+  bound=23 if degree_six else 7*base-21
   sl=[base-d for d in deg]
   C=[0]*len(typ)
   for i,j in combinations(range(len(typ)),2):
@@ -48,7 +50,7 @@ for k in map(int,sys.argv[1:]):
   use=([],[])
   for m,d,nw in weights:
    baseV=z+sum(sl[i] for i in bits(m))+sum(sl[i] for i in bits(d))
-   if baseV>7*base-21:continue
+   if baseV>bound:continue
    use[0].append((m,d,baseV))
   for S in max_cliques(C):
    report['supports']+=1
@@ -57,7 +59,7 @@ for k in map(int,sys.argv[1:]):
    for m,d,baseV in use[0]:
     if any((m&a).bit_count()+(d&a).bit_count()<v for a,v in rows):continue
     s=baseV+sum(max(0,v-(m&a).bit_count()-(d&a).bit_count()) for a,v in singles)
-    if s<=7*base-21:
+    if s<=bound:
      report['good']+=1;certs.append((idx,S,m,d));break
    else:
     report['bad']+=1;remaining.append((idx,S,one,len(typ),z,base))

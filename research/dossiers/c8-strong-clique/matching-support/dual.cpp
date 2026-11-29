@@ -11,6 +11,7 @@ int pc(unsigned x){return __builtin_popcount(x);}
 int lo(unsigned x){return __builtin_ctz(x);}
 int main(int argc,char**argv){
  int n=2*atoi(argv[1]);
+ const bool degreeSix=argc>2 && string(argv[2])=="6";
  string l;long index=0,un=0,two=0,binary=0;
  vector<unsigned> W;
  for(unsigned s=0;s<(1u<<n);s++)if(pc(s)<=7)W.push_back(s);
@@ -19,8 +20,10 @@ int main(int argc,char**argv){
   if(sem==string::npos)return 2;
   istringstream a(l.substr(0,sem)),b(l.substr(sem+1));
   char A,sep;int z;a>>A>>z;
-  vector<int>d(n);int base=7;
+  vector<int>d(n);int base=degreeSix?6:7;
   for(int&i:d){int t;a>>t;i=pc(t);base=max(base,i);}
+  if(degreeSix && base>6){cout<<"X "<<index<<'\n'; index++; continue;}
+  const int bound=degreeSix?23:7*base-21;
   vector<pair<unsigned,int>> types;
   unsigned M,H;
   while(b>>M>>sep>>H)types.emplace_back(M,pc(H));
@@ -29,7 +32,7 @@ int main(int argc,char**argv){
    int val=z;
    for(unsigned S=w;S;S&=S-1)val+=base-d[lo(S)];
    for(unsigned S=doubleBits;S;S&=S-1)val+=base-d[lo(S)];
-   if(val>7*base-21)return false;
+   if(val>bound)return false;
    for(auto[A,h]:types)if(pc(w&A)+pc(doubleBits&A)<h)return false;
    return true;
   };

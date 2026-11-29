@@ -96,3 +96,14 @@ and at most 7(Δ−6) going outside. No assumption that the K7 edges
 belong to H is required. The exact combined source replayed with
 only the standard axioms. The sharp full-range theorem for strong
 cliques with a smaller maximum matching is still not verified in Lean.
+
+## Degree-six counterexample is fully verified
+
+[C8DegreeSixWitness.lean](C8DegreeSixWitness.lean) gives a concrete
+13-vertex graph of maximum degree exactly six with 23 edges.
+It proves the strong condition for every edge pair and excludes
+an actual Mathlib closed walk that is a simple cycle of length eight.
+Degree, card, strong adjacency and the cycle proof are kernel-checked
+on the pinned toolchain; see the [axiom log](C8DegreeSixWitness-axioms.log).
+This verifies the lower bound and the counterexample to 21. The
+degree-six upper bound of 23 is a separate audited exact replay.
