@@ -43,7 +43,11 @@ If no clique expression is supplied, [Korhonen and Sokołowski's exact rank-widt
 
 The [weighted lower bound](WEIGHTED-URM-CLIQUE-WIDTH.md) shows why the distinction in §4 is necessary. With independently specified edge weights, the decision problem is W[1]-hard already for 0/1 weights on bipartite graphs supplied with a linear clique expression. Counting optima is #W[1]-hard by a single count query even when the optimum value is known. The same conclusions hold for the fixed strictly positive weights 1 and 4. The width is measured on the unweighted edge support. Lean verifies the typed selector-and-constraint core, not the entire reduction.
 
-## 6. Evidence and prior status
+## 6. A sharp explicit exponent on supplied expressions
+
+The [rank-hub algorithm](FAST-CLIQUE-WIDTH.md) gives a direct $2^{O(k\log(k+2))}\operatorname{poly}(N)$ dependence for a supplied $k$-expression, including exact counting and sampling, and counts optima for signed binary **vertex** weights. It preserves the selected-edge Kruskal test at every threshold while keeping only $O(k)$ port, hub and forest tokens. The exponent is tight under ETH even for unweighted bipartite graphs supplied with a linear expression. The rank-width-to-expression route above still gives qualitative FPT from the graph alone.
+
+## 7. Evidence and prior status
 
 The two independent literal replays exercise the real port annotations, including delayed and repeated edge addition, label collisions, and tests of the hereditary bridge formula rather than a greedy fixed-order witness. The first matches 183 expressions, 16,976 root candidates and 864 unique URMs; the second matches 450 expressions, 11,703 literal matchings and 2,583 URMs. These replays test the combinatorial reduction, not the asymptotic MSO type machine. Lean checks the finite port bound by an explicit partner swap, and the bridge condition's soundness via the disagreement set and parity on cuts. The finite-type automaton and the resulting time bound are not formalized.
 
