@@ -28,3 +28,5 @@ Run the JavaScript files with Node.js; the Lean companions check supporting iden
 - [Exact most-balanced comparison without expanding a binary chain](poset-chain-balance.md): when the exceptions are individually labeled, uses ranked subset convolution and a monotone rank search to return the exact best pair in `2^k` times a polynomial in the compressed input size. Exact replays and supporting Lean only; no general balance-existence claim.
 
 - [An exact all-marginal index](poset-chain-balance-index.md): preprocess once, then query any exception against a binary chain rank in `O(k²)` arithmetic operations. Exception-pair queries are lookups. The potentially exponential computation does not recur during the search for a most balanced pair.
+
+- [Long-gap balance theorem](poset-chain-wide-gap-sharper.md): a median-gap atom bound gives strict balanced comparisons after uniformly stretching every gap by `1 + ceil(cuberoot(2) k)` when `k ≥ 2` (four gaps for `k=1`). Applies to the stretched poset, not to arbitrary unstretched input. Supporting Lean and exact replays are included.
