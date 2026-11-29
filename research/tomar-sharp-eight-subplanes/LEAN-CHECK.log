@@ -1,0 +1,8 @@
+'SubplaneCap.no_line_in_three_selected_planes' depends on axioms: [propext]
+'SubplaneCap.all_planes_four_per_line' depends on axioms: [propext]
+'SubplaneCap.selected_planes_profile' depends on axioms: [propext]
+'SubplaneCap.no_fourteen' depends on axioms: [propext, Quot.sound]
+'SubplaneCap.no_twelve' depends on axioms: [propext, Quot.sound]
+'SubplaneCap.no_eleven' depends on axioms: [propext, Quot.sound]
+'SubplaneCap.ten_profiles' depends on axioms: [propext]
+'SubplaneCap.nine_profiles' depends on axioms: [propext]
