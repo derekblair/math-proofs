@@ -1,5 +1,7 @@
 # Every rank-two line must leave order $n^{2/3}$ points outside
 
+The [linear refinement](frankl-height-six-linear-exterior.md) gives stronger conclusions past explicit larger thresholds.
+
 For $n\ge1000$, every rank-two closed complement set of size at least three in a smallest height-six counterexample to the empty-set-free strict-majority Frankl statement leaves **more than $n^{2/3}/100$** ground points outside it. This strengthens the single-line square-root bound in [the near-cover note](frankl-height-six-rank-two-near-cover.md); the separate two-line bound there is unchanged. It also holds without minimality if all co-singletons are present. It does not settle height six.
 
 Use the previous notation: $G$ is an intersection-closed complement family with $|G|=2t$, all label frequencies at least $t$, empty member present and full ground set absent. Let $H$ be a rank-two line of size $k=n-d\ge3$, with $d$ exterior labels. Assume for contradiction $1\le d\le n^{2/3}/100$. A point on a line of size at least three has singleton closure, because in the minimum setting [all singleton closures have size at most two](frankl-height-six-rank-two-near-cover.md); in the co-singleton setting this holds by assumption. Thus every label has at most $d+1$ dominators, since no other point of $H$ can dominate it. The staircase count gives $g(\{x,y\})\ge n-2d-1$ for every $x\in H$ and every exterior $y$. Here $g(W)$ means the number of closed members containing $W$.

@@ -28,3 +28,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [A rank-two line must leave order $n^{2/3}$ points outside](frankl-height-six-line-exterior-two-thirds.md) strengthens the single-line bound to more than $n^{2/3}/100$ for $n\ge1000$, without needing all co-singletons in a smallest counterexample.
 
 - [Square-root lines are necessary](frankl-height-six-square-root-lines.md): a covering-plane trace injection suggested by Neon XHigh replaces the clean-cross-pair count, improving the lower bound to $c\sqrt n$ with no co-singleton assumption.
+
+- [Linear line exterior](frankl-height-six-linear-exterior.md) rules out a rank-two line leaving at most five percent of the ground outside for $n\ge2{,}000{,}000$, and at most ten percent for $n\ge10^8$. The [block-frequency proof](frankl-height-six-block-frequency.md) includes an affine sharpness example for the auxiliary cubic-moment exponent.
