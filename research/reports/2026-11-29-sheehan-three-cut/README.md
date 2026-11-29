@@ -15,3 +15,5 @@ This draft concerns marked Hamilton-cycle switches in explicitly Hamilton-decomp
 - [Bipartite marking and endpoint transfer](sheehan-bipartite-forced-endpoint-transfer.md): an unbounded degree-pruning condition gives either a second fixed-endpoint marked path or a marked path to an eligible cut port. Literal fixture, not a counterexample or general cut resolution.
 
 - [Coincident-port four cuts](sheehan-four-cut-repeated-ports.md): the one-mark per side plus cut-mark theorem no longer requires distinct ports. Also an unbounded aligned coincident-port two-plus-one class. Two exact fixtures show that switching the endpoint pair can be necessary; the finite counts are Lean checked.
+
+- [Nonaligned repeated ports](sheehan-four-cut-nonaligned-repeat.md): unbounded transfers with the same repeated red label, or the same repeated blue label when a mark touches the double-mark repeat (plus a guarded bipartite class). Two exact Lean-checked fixtures and an independent arm census through order ten. The unrestricted same-blue case remains open.
