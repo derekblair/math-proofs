@@ -231,3 +231,21 @@ machine-level target are not yet proved. Run the complete exact checks as
 `bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh`
 from the repository root. The report checks are separate from the default
 Lean package CI.
+
+The latest verification bundle checks the actual polynomial restriction
+coefficients and concrete station dual kernel, multinomial CE contraction,
+support filtering and reindexing into every valid shift-matrix row, finite
+sector dimension and index reindexing, single-gap word coefficients,
+and preservation of a cover under suffix restriction. The final
+full-index/support-to-local nonsingularity glue and the machine-level
+algorithm remain to be formalized.
+
+In addition, `CoMoMLocalSupport.lean` connects each ambient shift row to
+its genuine local coordinates by extension by zero. The concrete dual
+coefficient matrix is injective and the primal matrix is bijective under
+the stated nonzero-minor and positive-size hypotheses, as proved in
+`CoMoMDualMatrixKernel.lean`. `GapTupleCoefficients.lean` proves that
+the full product coefficient counts ordered tuples of allowed gap words.
+Unifying the two local matrix index conventions with the global kernel
+recurrence and proving the executing machine and its bit bound remain open
+formalization tasks. No research priority is asserted.
