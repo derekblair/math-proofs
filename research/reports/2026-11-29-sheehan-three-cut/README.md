@@ -7,3 +7,5 @@ This draft concerns marked Hamilton-cycle switches in explicitly Hamilton-decomp
 - Results about three adjacent marks are counterexamples only to the stated strengthened marked condition. The disjoint-mark switching claim is not resolved, and these artifacts are not Lean proofs. No priority claim.
 
 - [Sharp linear fixed-path exchange barrier](sheehan-both-long-linear-exchange.md): in a both-long family, the nearest different marked path with the same fixed endpoints needs `(k+3)/4` new edges. This does not obstruct switching endpoints. The companion replays cover exact attaining constructions and a local parity counterexample.
+
+- [A three-mark theorem across a four-edge cut](sheehan-four-cut-triple-transition.md) proves an exact replacement for one mark inside each arm plus one marked cut edge. The distinct-port two-plus-one internal case is verified only for arms of order at most ten, and the general problem remains open.
