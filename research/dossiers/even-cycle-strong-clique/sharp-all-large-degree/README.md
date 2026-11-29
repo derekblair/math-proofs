@@ -133,3 +133,8 @@ endpoint contacts give a cyclic order on a longest path. Rotating it
 shows its vertices have no exit, which allows deleting the whole set.
 Replay with `bash replay-erdos-gallai-path.sh`. The stronger
 7(k−1) extremal assembly itself remains pending.
+
+[The one-degree paper improvement](MINUS-ONE-CUTOFF.md) lowers the
+uniform sufficient cutoff to 7(k−1)−1. It is not a new Lean claim.
+Replay the finite arithmetic and small-graph controls with
+`node minus-one-cutoff-check.js`.
