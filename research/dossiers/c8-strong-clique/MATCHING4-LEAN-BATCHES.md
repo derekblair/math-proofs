@@ -68,3 +68,19 @@ table. The per-seed digests below match the individual `--emit` command.
 | 10 | 10,057 | 145 | `840ed0804e2451e717bf3388abfdb57a3a13c8a3cf1ec272a4dec19c9ed8af46` |
 | 11 | 11,053 | 168 | `5906dc65c5a3ed2937b763978f303a1a4cebcaf683f508e8260da8b9269c765f` |
 | 12 | 10,871 | 168 | `82ab2ca845aa2523ce32ff22dcb84fa22503af0fe45a7e45cc55c8857d3114ad` |
+
+## All 15 support seed certificates checked
+
+The portable runs for seeds 8, 13, and 14 also passed in Lean 4.34.1.
+This completes the **separate** checks of all 15 support seeds against
+the same 2,637-row chart bank. The recorded proof axioms are only
+`propext`, `Classical.choice`, and `Quot.sound`.
+
+| Seed | SHA-256 of the exact Lean input |
+| --- | --- |
+| 8 | `d3c90d208966a9da4cb9bc82a020aeff3eb7137ca8ef1be0b9d1d3f2a811f20c` |
+| 13 | `bc7e7c64d41a935a2e10c48dd40b60f89a77d7171fe6290bc5d48e63cd67f289` |
+| 14 | `08b298029cce2e5b4103ce33d7ab9a50f8f41f66c2e5ed91f982b2c304e47c68` |
+
+This does not complete the ordinary cap certificates or the proof that
+combines both certificate families into one unconditional upper bound.
