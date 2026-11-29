@@ -1,0 +1,10 @@
+python3 check.py
+Radius-splice rational controls: 3250
+Exact interactive likelihood-product checks: 118524
+Exact certificate-parameter checks: 6196
+Repetition boundary and set-intersection controls passed.
+
+Lean 4.27.0 PublicRefreshAudit.lean (ordinary kernel):
+'PublicRefreshAudit.accepted_fiber_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PublicRefreshAudit.quorum_feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PublicRefreshAudit.fixture' does not depend on any axioms
