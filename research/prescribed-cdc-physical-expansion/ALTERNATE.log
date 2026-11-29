@@ -1,0 +1,8 @@
+order 78 tree 77 prescribed edges 40 girth 6
+edge sets of size 1 tested 117 leave cyclic components 0
+edge sets of size 2 tested 6786 leave cyclic components 0
+edge sets of size 3 tested 260130 leave cyclic components 0
+order 78 tree 77 prescribed edges 40 girth 3
+edge sets of size 1 tested 117 leave cyclic components 0
+edge sets of size 2 tested 6786 leave cyclic components 0
+edge sets of size 3 tested 260130 leave cyclic components 20
