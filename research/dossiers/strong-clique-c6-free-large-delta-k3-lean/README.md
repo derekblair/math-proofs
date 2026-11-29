@@ -48,9 +48,15 @@ pre-build critique (`proof/CRITIQUE.md`, READY-AFTER-FIXES). All 5 major and 6 m
   - At k = 3 it holds at Δ = 5 (value 15; #152, SAT-certified and Lean-checked).
 - **This PR.** It proves the k = 3 case for every Δ ≥ 11. For comparison, CCKP's general C₂ₖ-free theorem gives
   ω′₂ ≤ (2k − 1)Δ + (2k − 1)² = 5Δ + 25 at k = 3.
-- **Novelty.** To our knowledge this is new: no prior statement was found in targeted searches. Those searches were made for Δ = 5
-  and Δ = 4 (the k = 3 conjecture was still listed as open in the sources checked, including Cranston's May 2026 survey revision).
-  No separate search specific to Δ ≥ 11 has been done. Unindexed and paywalled work may exist. We have not contacted any authors.
+- **Novelty.** To our knowledge this is new: no prior statement was found in targeted searches.
+  - Earlier searches for k = 3 at Δ = 4, 5 found the conjecture still listed as open, including in Cranston's May 2026 survey
+    revision.
+  - A search specific to this result (k = 3, large Δ; 2026-11-29, `audit/PRIOR_WORK_LD3.md`) checked web search, forward citations
+    of CvBKP and CCKP, and recent arXiv listings. It found no statement of ω′₂ ≤ 5Δ − 10 for C₆-free graphs for any range of Δ.
+  - The closest proved bounds it found: CvBKP's 90(Δ − 1) and CCKP's 5Δ + 25 for C₆-free graphs, and CvBKP's 5Δ − 3 under the
+    stronger hypothesis {C₆, C₇, C₈}-free.
+  - Caveats: Google Scholar, MathSciNet and paywalled journal versions were not used, and unindexed work may exist. We have not
+    contacted any authors.
 - **What remains open at k = 3:** Δ = 6, 7, 8, 9, 10 are not covered here. The bound at Δ = 11 is not claimed to need Δ ≥ 11 for
   truth; it is only where this proof works.
 
@@ -72,5 +78,6 @@ the emitted `#print axioms` lines (9) against `lean/axioms.out`.
 | `lean/axioms.out`, `lean/replay.sh`, `lean/lean-toolchain`, `lean/MATHLIB-REVISION.txt` | recorded axioms, replay script, pins |
 | `proof/PROOF_1A.md`, `proof/PLAN.md`, `proof/CRITIQUE.md` | paper proof, formalization plan, and pre-build critique |
 | `audit/BUILD_REPORT.md`, `audit/VERIFY.md` | build log and independent verification (PASS) |
+| `audit/PRIOR_WORK_LD3.md` | prior-work search specific to this result |
 
 `SHA256SUMS` lists every file. Absolute `/workspace/...` and `/tmp/...` paths in the documents refer to our working tree.
