@@ -72,5 +72,12 @@ matching cap. It uses [the joint edge count](CoupledEdgeBudget.lean) and
 [the single-deficit handshaking bound](SingleDeficitDensity.lean) in
 place of the separate one-pair cycle. Replay with
 `bash replay-coupled-cutoff.sh`; see [kernel output](coupled-lean-replay.log).
-The sharper 7(k−1) cutoff and the general attaining family are not yet
-formalized in Lean.
+The sharper 7(k−1) upper bound is still a paper proof. The only
+external graph-theoretic premise used by the Lean upper bound at
+8(k−1) is the published maximum matching cap.
+
+[The attaining graph](GeneralAttainment.lean) now verifies the exact
+edge count, degree bound, strong adjacency of all edges, and absence of
+the forbidden cycle for every k ≥ 3 and Δ ≥ 2k−2. In particular the lower
+bound needs no matching-cap premise. Replay with `bash replay-attainment.sh`
+and see [the kernel output](attainment-replay.log).
