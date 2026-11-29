@@ -5,7 +5,9 @@ number input used in the [sharp bound](DEGREE7.md). It also
 classifies the matching-seven equality case for every Δ≥7,
 not just degree seven. The finite skeleton check is covered
 by the two exact replays referenced below. This document
-does not constitute end-to-end Lean verification.
+does not constitute end-to-end Lean verification of the edge
+bound. The matching-number theorem itself is now checked in
+[C8MatchingBound.lean](C8MatchingBound.lean).
 
 Let H be a strong-clique edge set in a finite simple C8-free
 ambient graph G. Suppose H has seven disjoint edges. On

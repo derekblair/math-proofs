@@ -67,3 +67,20 @@ The abstract extension completeness and representative stage
 theorems replayed on pinned Lean; see [axioms and digest](SkeletonStageChecks-axioms.log).
 It still needs the ambient graph encoding and equality under
 pair-preserving permutations to be formalized across stages.
+
+## Complete Lean matching-number bound
+
+[C8MatchingBound.lean](C8MatchingBound.lean) closes the previously
+missing ambient-to-skeleton induction. Its theorem
+`C8Skeleton.actual_scaffold` extracts a hairy K7 from seven
+disjoint edges of a strong clique in a C8-free graph, with the
+seven spokes in the strong clique. The proof uses adjacency-bit
+clipping, checked pair relabelings, and actual ambient bridge
+choices across all six stages. The theorem
+`C8Skeleton.no_strong_matching_eight` combines this with the
+unbounded-degree core cover and pigeonhole lemmas. It excludes
+eight disjoint edges in every finite C8-free strong clique.
+The inputs use only actual graph adjacency, not a preexisting
+scaffold or a conditional certificate. This standalone file is
+[byte-verified on the pinned Lean build](C8MatchingBound-axioms.log).
+The end-to-end sharp edge bound is still not formalized.
