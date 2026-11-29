@@ -35,3 +35,23 @@ different DFS, graph representation and isomorphism check. Each finds just
 one admissible order-eleven graph, with all weights one. The exact outputs
 are included. The upper bound is not checked end to end in Lean. Caps 6–30
 are outside this theorem, and 31 is not asserted to be best possible.
+
+### An independent short refutation of the order-eleven obstruction
+
+A separate certificate proves the most important weighted lemma without
+doing any graph enumeration. If an edge is given weight two, relabel
+it to be pair (0,1). There is now one Boolean variable per pair,
+true for weight two. For each supplied simple cycle of length s,
+forbid exactly those assignments with 12−s true entries on that
+cycle. A weighting with no weighted 12-cycle satisfies all of these
+clauses. A fresh always-true guard variable only adds satisfied
+preamble clauses.
+
+Run `python3 audit-rup-packed.py`. The checker verifies each cycle
+really is simple and connected, reconstructs and selects the 3,563
+justified initial clauses, then replays the 2,279 resolution
+contradiction steps by explicit unit propagation. It reaches the
+empty clause. No SAT solver, graph catalogue, or optimizer is used
+by this checker. The smaller-q path and gap bounds still use the
+catalogue above. This is an exact independent certificate, not yet
+a Lean certificate.
