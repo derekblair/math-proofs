@@ -5,5 +5,6 @@ Input: a finite quotient poset together with positive binary-encoded chain lengt
 - [Maximum and succinct witnesses](jump-compressed-greedlex.md): batch the published GreedLex rule to compute the exact maximum and a compact maximizing extension; the companion interpolation replay produces compact exact-target extensions above a given lower witness.
 - [Endpoint formulas](jump-compressed-endpoints.md), [interval endpoints](jump-compressed-interval-endpoint.md), and [fixed-dimensional maxima](jump-compressed-maximum-fixed-dimension.md) give alternate proofs and algorithms.
 - [Minimum at bounded Hasse treewidth](jump-hasse-treewidth-minimum.md) gives a separate exact algorithm on a supplied bounded-width decomposition. This is not a polynomial-time algorithm for unrestricted quotient minimum.
+- [Counting feasible bump sets](jump-hasse-treewidth-counting.md) gives an exact signed dynamic program and separates this count from the hardness of counting full optimum extensions, even at height two.
 
-Run the JavaScript files with Node.js; the Lean companion checks a supporting identity, not the entire algorithm. The report discusses the relevant GreedLex and graph-theoretic prior work; no priority claim.
+Run the JavaScript files with Node.js; the Lean companions check supporting identities, not the entire algorithm. The report discusses the relevant GreedLex and graph-theoretic prior work; no priority claim.
