@@ -1,0 +1,32 @@
+J11 cap7 floor15
+order threshold raw representatives
+7 0 2096731 1037
+8 3 10385 5860
+9 7 48019 26264
+10 11 167364 83701
+11 15 292602 133488
+exact FC 0
+J9 + two olds
+15 8 0
+16 3 0
+17 1 0
+split 93
+total 9 3 15 53 0
+split 75
+total 7 5 15 1891 0
+split 95
+total 9 5 22 179 0
+split 77
+total 7 7 22 14687 0
+split 97
+total 9 7 29 82 0
+J13 cap8 floor26
+order threshold raw representatives
+7 3 2096499 1033
+8 6 10338 5820
+9 10 45648 25012
+10 14 121745 61493
+11 18 94548 44179
+12 22 11023 4613
+13 26 47 29
+exact FC 0
