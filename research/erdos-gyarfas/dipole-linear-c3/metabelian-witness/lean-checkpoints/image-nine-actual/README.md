@@ -1,4 +1,4 @@
-# End-to-end Lean theorem for the nonexceptional size-nine affine slit
+# End-to-end Lean theorem for the size-nine slit with unequal displacements
 
 The endpoint `AtlasAllActual.odd_image_nine_nonexceptional` constructs
 a simple power-of-two cycle of length at least four in the actual
@@ -19,10 +19,15 @@ actual arithmetic payload. The chart uses surjectivity of the actual
 displacement map to choose each literal starting coordinate. Its
 kernel-checked branch proof then obtains an actual cycle.
 
-This does not cover the two excluded profiles within this slit, other
-image orders, or the unrestricted Erdős–Gyárfás conjecture. In
-particular the equal-displacement case is not asserted to be true
-on the retained slit independently of the surrounding graph.
+The final endpoint `AtlasAllActual.odd_image_nine_unequal` adds the
+remaining minus-identity restriction via `NegSlit.lean`. That branch
+uses a short literal tape whose possible geometric collisions exclude
+at most eight displacement positions; a small same-row cycle handles
+its exceptional return. Hence there is no assumption on the restricted
+automorphism left, as long as the two displacements differ.
+
+This does not cover the equal-displacement case in the retained slit,
+other image orders, or the unrestricted Erdős–Gyárfás conjecture.
 
 Replay with `bash replay.sh /path/to/prepared/mathlib4`, Lean 4.27.0
 and Mathlib a3a10db0e9d66acbebf76c5e6a135066525ac900. The large

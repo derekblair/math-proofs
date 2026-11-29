@@ -34,5 +34,7 @@ lake env bash -euc '
       echo "PASS $(basename "$p")"
     '"'"' _
   lean -j1 -s 32768 -o typed/AtlasRosterGenerated.olean typed/AtlasRosterGenerated.lean
-  lean -j1 -s 32768 AtlasAllActual.lean
+  lean -j1 -s 32768 -o AtlasAllActual.olean AtlasAllActual.lean
+  lean -j1 -o NegSlit.olean NegSlit.lean
+  lean -j1 -s 32768 AtlasImageNineUnequal.lean
 '
