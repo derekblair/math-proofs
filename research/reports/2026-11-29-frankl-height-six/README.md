@@ -53,3 +53,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 
 - [Five-line 97% near-cover exclusion](frankl-height-six-five-line-97.md): excludes five such lines covering 97% at n≥64 million, handling every arrangement of coplanar triples.
 - [No-cutoff bound for three distinct pair planes](frankl-height-six-three-pair-distinct-no-cutoff.md): (6−η) times the three-line union size is at most 4n+η, where η is the sum of reciprocals of the private line sizes. In particular, the union is below 67% when each private size is at least 1,000.
+
+- [Universal plane marginal and long-line structure](frankl-height-six-universal-plane.md): each rank-three plane has at most 3t/5+11n/5 containers. Above the separate t/2+11n/4 threshold, six rank-two closed sets cover its exterior. This also bounds superlinear-size families to three linear-sized lines at any fixed size fraction, all coplanar if three are present.
