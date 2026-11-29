@@ -178,3 +178,7 @@ The numeric atlas modules for seeds [0](C8MatchingFiveAtlasSeed0.lean), [1–3](
 ## Matching-four paired-stock simplification
 
 [The paired-stock proof](MATCHING4-PAIRED-STOCK.md) replaces size-four packing with a direct opposite-endpoint rule in 12,968 of 13,004 cap/chart cases. An elementary hairy-core proof and 32 small compatibility checks cover the last cases without searching outsider multiplicities. [Generic pairing incidence](C8OppositePairStocks.lean) independently passed Lean; the actual chart transport and complete matching-four upper theorem are not yet Lean-verified. [Clean exact replay](matching-support/k4-simplified-replay.log).
+
+## Complete matching-five count in Lean
+
+[C8MatchingFiveCount.lean](C8MatchingFiveCount.lean) now proves the two actual upper bounds for an indexed maximum matching of size five. The no-eight-cycle hypothesis is stated on actual walks, the degree cap on the host graph, and the conclusion on the actual edge finset of the strong clique. Its proof checks all ordinary and exceptional charts, the cap-six impossibilities, and the larger-degree elementary bound. [A single composed replay passed](C8MatchingFiveCount-axioms.log) with only standard axioms. For caps at least six, matching size four is now the only remaining Lean counting branch; the separate upper bounds at caps three to five are still paper and exact replay. Independent import-by-import builds were not tested.
