@@ -72,7 +72,7 @@ matching cap. It uses [the joint edge count](CoupledEdgeBudget.lean) and
 [the single-deficit handshaking bound](SingleDeficitDensity.lean) in
 place of the separate one-pair cycle. Replay with
 `bash replay-coupled-cutoff.sh`; see [kernel output](coupled-lean-replay.log).
-The sharper 7(k−1) upper bound is still a paper proof. The only
+The sharper 7(k−1) bound for k ≥ 4 is verified below. The only
 external graph-theoretic premise used by the Lean upper bound at
 8(k−1) is the published maximum matching cap.
 
@@ -116,7 +116,7 @@ are verified, including the k=4 length-three repair via exclusion of
 special configurations. The theorem
 `sharp_coupled_large_no_matching_premise` removes the explicit bound on
 the maximum matching. A maximum matching is supplied as a parameter;
-the k=3 cap and sharper 7(k−1) cutoff are not yet in this bundle.
+the separate k=3 cap is not yet in this bundle.
 Replay with `bash replay-matching-cap-large.sh`.
 
 [The end-to-end upper bound](SharpExtremalLarge.lean) now obtains its own
@@ -131,8 +131,7 @@ The [Erdős–Gallai path bound in induced-edge form](PathDensityTheorem.lean)
 now passes Lean. In the high-minimum-degree branch, overlapping
 endpoint contacts give a cyclic order on a longest path. Rotating it
 shows its vertices have no exit, which allows deleting the whole set.
-Replay with `bash replay-erdos-gallai-path.sh`. The stronger
-7(k−1) extremal assembly itself remains pending.
+Replay with `bash replay-erdos-gallai-path.sh`.
 
 [The one-degree paper improvement](MINUS-ONE-CUTOFF.md) lowers the
 uniform sufficient cutoff to 7(k−1)−1. It is not a new Lean claim.
@@ -145,3 +144,14 @@ path density bound to the missing edges on the actual heavy core.
 simple ambient path of any positive even length below the core size
 and at most 2k. Its support stays in the core and the free set.
 Replay with `bash replay-heavy-density-and-path.sh`.
+
+[The unconditional 7(k−1) theorem](SharpExtremalSeven.lean) now passes
+Lean for all k ≥ 4. It extracts a maximum matching internally. When
+there is one fewer heavy root than the target, the even path closes
+through two roots’ partners and a light port if that port sees every
+heavy partner. This saves two incidences per light pair. The other
+large-core cases use the Erdős–Gallai complement bound. Combined
+with the previously verified attainment family, this gives the
+exact maximum at every Δ ≥ 7(k−1). The extra degree improvement to
+7(k−1)−1 remains a paper proof, not a Lean claim.
+Replay with `bash replay-sharp-extremal-seven.sh`.
