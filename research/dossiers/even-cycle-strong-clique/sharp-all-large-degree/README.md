@@ -265,3 +265,10 @@ cycle expansion are not yet formalized in Lean.
 passes Lean: large-deficit packing, small-cover geometry,
 the exact cycle-length residue, and the nonrich-slot budget.
 The graph construction and final assembly remain paper.
+
+[FreshPools.lean](FreshPools.lean) verifies distinct finite choices
+for single and paired requests, with reserved vertices excluded.
+[CliqueBlockCycle.lean](CliqueBlockCycle.lean) stitches already
+certified disjoint path blocks into a genuine simple cycle of the
+specified length. Replay both with `bash replay-clique-block-pools.sh`.
+Their instantiation for rich light ports remains unfinished.
