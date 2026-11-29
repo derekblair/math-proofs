@@ -63,3 +63,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Full Lean proof of the plane cap and six-line cover](frankl-height-six-universal-plane-full.lean): independently kernel-checked finite-family theorems with full greedy closure, incidence and atomic trace proofs.
 
 - [40n bound for minimum height-six counterexamples](frankl-height-six-linear-20.md): improves the earlier 78n to 40n using retained-plane simultaneous recovery. Includes exact Lean recovery, conditional full propagation, and independent replay. The full height-six conjecture remains open.
+
+- [Explicit finite reduction at height six](frankl-height-six-finite-reduction.md): a smallest counterexample must have fewer than 10^24 ground points. The range below is not enumerated. Includes exact Lean witness-transfer and arithmetic proofs, with full argument in the report.
