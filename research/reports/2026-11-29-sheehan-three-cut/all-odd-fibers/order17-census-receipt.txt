@@ -1,0 +1,11 @@
+The four runs below share the same C++ program and all exited normally.
+The graph count is the number of compatible green wirings of representative
+no-rainbow red color words, before any further automorphism quotient.
+
+odd lengths | color words | triangle-compatible no-rainbow words | color representatives | compatible wirings | even-witness found | all odd
+3,3,11 | 247520 | 1156 | 20 | 12126000 | 12125998 | 2
+3,5,9  | 1361360 | 3468 | 102 | 1554280 | 1554279 | 1
+3,7,7  | 2333760 | 3196 | 47 | 400332 | 400332 | 0
+5,5,7  | 4900896 | 50014 | 759 | 621577 | 621577 | 0
+
+Exact all-odd third cycle choices are listed in verified-fibre-tables.txt.
