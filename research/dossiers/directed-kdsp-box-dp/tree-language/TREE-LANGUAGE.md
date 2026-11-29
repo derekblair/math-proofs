@@ -5,7 +5,7 @@
     a(T,r) = Σ_{v∈T} 3^{dist_T(r,v)}.
 
 An exact deterministic algorithm decides and constructs disjoint shortest paths in time
-`poly(n,m,k) · (Cn)^{O(max_T min_r a(T,r))}` for an absolute constant C, using exact comparisons and additions (and ordinary finite-state operations on polynomially represented IDs). Thus forest components of bounded radius give n^{O(k)} with **no distance-tie multiplicity restriction**. This includes nonstar radius-two trees and can give a linear exponent in k even on positive-weight cyclic input graphs. The general unrestricted linear-exponent [Cao–Qi–Wang Question 11.1](https://arxiv.org/html/2611.34013v1#S11) remains open; they achieve n^{O(k²)} on arbitrary inputs, which can still be used when the tree bound is worse.
+`poly(n,m,k) · (Cn)^{O(max_T min_r a(T,r))}` for an absolute constant C, using exact comparisons and additions (and ordinary finite-state operations on polynomially represented IDs). Thus forest components of bounded radius give n^{O(k)} with **no distance-tie multiplicity restriction**. This includes nonstar radius-two trees and can give a linear exponent in k even on positive-weight cyclic input graphs. The general unrestricted linear-exponent [Cao–Qi–Wang Question 11.1](https://arxiv.org/html/2611.34013v1#S11) remains open; Cao–Qi–Wang give a polynomial-time algorithm for fixed k, with a doubly exponential dependence on k in the exponent in version 1. The earlier [rank-box algorithm in this dossier](../README.md) gives n^{O(k²)} on arbitrary inputs and can be used when the tree bound is worse.
 
 ## Normal form
 
