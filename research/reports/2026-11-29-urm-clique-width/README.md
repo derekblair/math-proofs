@@ -47,7 +47,11 @@ The [weighted lower bound](WEIGHTED-URM-CLIQUE-WIDTH.md) shows why the distincti
 
 The [rank-hub algorithm](FAST-CLIQUE-WIDTH.md) gives a direct $2^{O(k\log(k+2))}\operatorname{poly}(N)$ dependence for a supplied $k$-expression, including exact counting and sampling, and counts optima for signed binary **vertex** weights. It preserves the selected-edge Kruskal test at every threshold while keeping only $O(k)$ port, hub and forest tokens. The exponent is tight under ETH even for unweighted bipartite graphs supplied with a linear expression. The rank-width-to-expression route above still gives qualitative FPT from the graph alone.
 
-## 7. Evidence and prior status
+## 7. A finer boundary for edge weights
+
+[The expression-weight refinement](URM-EXPRESSION-WEIGHT-BOUNDARY.md) shows that the weighted lower bound survives even when the high-weight edges themselves form a matching. It also identifies a tractable subclass: per-endpoint potentials with supplied finite roles plus one offset for each LCA rectangle. Exact Gaussian elimination recognizes a valid decomposition for those roles. The ranked port algorithm then computes and exactly samples weighted optima with dependence 2^O(k log k) times (s+1)^O(k) for s roles. Lean checks the finite objective split and uniqueness of edge-defined role annotations, not the full algorithms.
+
+## 8. Evidence and prior status
 
 The two independent literal replays exercise the real port annotations, including delayed and repeated edge addition, label collisions, and tests of the hereditary bridge formula rather than a greedy fixed-order witness. The first matches 183 expressions, 16,976 root candidates and 864 unique URMs; the second matches 450 expressions, 11,703 literal matchings and 2,583 URMs. These replays test the combinatorial reduction, not the asymptotic MSO type machine. Lean checks the finite port bound by an explicit partner swap, and the bridge condition's soundness via the disagreement set and parity on cuts. The finite-type automaton and the resulting time bound are not formalized.
 
