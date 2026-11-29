@@ -55,3 +55,7 @@ For finite $M$ and $k=0$, the two matchings 0 and 2 at a level form a simple dya
 Run **bash replay.sh** with Python 3 and SymPy 1.14.0. The sources regenerate all finite certificates in a fresh temporary directory, check their words using a separate evaluator and exact integer Hermite normal form, then verify the digests. Parameter 0 means unrestricted Laurent index. The replay includes redundant smaller order-1 and order-2 checks for $k=-3$, and the smaller $T=I$ certificate of $k=0$. Lean 4.27 checks the fiber inverse and elementary fixed-point implication; the graph theorem, 2-group extension, and lattice checker have not been verified end-to-end in Lean.
 
 Related settings established in the literature include [odd-order Cayley graphs](https://arxiv.org/abs/2611.05060) and [finite-size search and structural reductions](https://arxiv.org/abs/2609.28594). This is not a priority claim, a proof of the unrestricted Erdős–Gyárfás conjecture, or a complete proof for nonregular metabelian Schreier covers.
+
+## Full finite slope-zero case
+
+The [full three-level slope-zero theorem](full-slope-zero/README.md) now handles every finite abelian fiber and every automorphism in this slope, and slope one after the normalized relabeling. A simple power-of-two cycle exists within the window; the bound is 32 for odd fibers and `32|M_2|` for general finite fibers. This does not replace the separate conclusions for the other slopes or prove the unrestricted conjecture.
