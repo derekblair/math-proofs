@@ -84,3 +84,27 @@ the same 2,637-row chart bank. The recorded proof axioms are only
 
 This does not complete the ordinary cap certificates or the proof that
 combines both certificate families into one unconditional upper bound.
+
+## Checked routing and ordinary stock pilots
+
+The first 72 charts and a disjoint larger pilot (chart indices 288–431)
+now pass regular paired-stock kernel replay. The first run also checks
+the fallback routing rule for every chart in the first batch: each
+unflagged cap needs either a certified oversized support row or a
+literal graph match in the separately proved exception table. The
+generic theorem turns this routing check and the relevant actual-graph
+exception bounds into the proper cap conclusion. The later caps use a
+checked anchor at eight or nine; the row degrees and cycle witnesses are
+checked before the stock comparison.
+
+| Mode | Kernel scope | SHA-256 of exact Lean input |
+| --- | --- | --- |
+| `route-pilot` | charts 0–71, regular arithmetic and routing | `124b4033488e101af00853301c7b6da76ad30b07e79842bf70c69634b7bcad85` |
+| `stock-shards` | charts 288–431, regular arithmetic in 12 groups | `4ebee2be616ed8e7995d0d42637051a667fdf0a54cb26ab00008b6bbffaf5a0a` |
+
+Run `bash matching-support/replay-four-regular.sh MODE`; append
+`--emit` to compare the source hash. Use the repository's pinned Lean
+and Mathlib, and a C++17 compiler and Python 3 for finite input
+generation. No external optimizer or `native_decide` is used.
+The pilot does not turn all 2,637 charts into a single checked upper
+bound. The full bank and chart-alignment proof remain to be assembled.
