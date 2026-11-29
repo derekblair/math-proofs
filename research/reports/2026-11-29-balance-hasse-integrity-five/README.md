@@ -16,3 +16,5 @@ Use each subdirectory's check.sh to rebuild its exact census. Scripts need Pytho
 Current primary sources also include [Aires, Chan, Pak and Panova](https://arxiv.org/abs/2609.30888), who give a small general improvement but do not prove the unrestricted conjecture. A fresh indexed search found no identical integrity-five statement; direct Google results were not accessible. No priority is claimed.
 
 **Next layer (one branch only):** [one anchor with residual components of size five](integrity-six-one-anchor/README.md). The stronger exact prefix-length filter leaves eight terminal families, and Lean kernel-checks every one. All other new integrity-six splits remain separate work.
+
+**Next layer (two-anchor branch):** [two anchors with residual components of size at most four](integrity-six-two-anchors/README.md). Both anchor order types are proved by exact finite type reductions, with no unresolved cases. This still leaves the other new integrity-six branches.
