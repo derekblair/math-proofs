@@ -118,3 +118,11 @@ special configurations. The theorem
 the maximum matching. A maximum matching is supplied as a parameter;
 the k=3 cap and sharper 7(k−1) cutoff are not yet in this bundle.
 Replay with `bash replay-matching-cap-large.sh`.
+
+[The end-to-end upper bound](SharpExtremalLarge.lean) now obtains its own
+maximum matching. For every k ≥ 4 and Δ ≥ 8(k−1), the upper bound and
+the verified attaining graph together give the exact extremal value,
+without any matching parameter or external graph-theoretic premise.
+The separate end-to-end C₆ proof is in draft PR #177; the k=3 matching
+cap itself is not yet in this bundle. Replay with
+`bash replay-sharp-extremal-large.sh`.
