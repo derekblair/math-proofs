@@ -45,3 +45,19 @@ Finally take a complete graph on $n$ vertices and attach $\Delta-(n-1)$ private 
 [Cho, Choi, Kim and Park, Theorem 1.5](https://arxiv.org/html/2003.10139#S1) obtained the same leading coefficient with additive term +n². The statement here replaces that additive term by the exact −n(n−1)/2 above the stated degree threshold. The weighted lemmas do not require any finite catalogue or SAT certificate.
 
 Run `python witness.py` to check the constructive weighted arguments. The supplied replay checks all 1,023 applicable labeled cases on five vertices (every input except all weights 1, including the all-2 case), 6,720 seeded cases on up to 63 vertices, and 8,768 even-path constructions. These are checks of explicit witnesses, not a substitute for the proof or Lean.
+
+## Improved linear paper cutoff
+
+[The joint outside-and-partner count](COUPLED-CUTOFF.md) improves the
+sufficient degree from 9(k−1) to 7(k−1). An elementary proof at 8(k−1)
+uses no Erdős–Gallai estimate. The matching cap remains a published
+input to both paper variants. Run `node coupled-cutoff-check.js` for
+exact arithmetic and single-pair checks.
+
+The elementary large-heavy-core density transfer now replays under
+Lean 4.34.1 and pinned Mathlib via `bash replay-degeneracy.sh`.
+It first turns a long path of missing heavy-core edges into a
+Mathlib simple cycle in the original ambient graph. Then it deletes
+low-degree vertices in the complement to bound its edge count.
+See [the output](path-degeneracy-replay.log). The coupled contact count,
+single-pair cycle and final linear assembly are not yet Lean-verified.
