@@ -248,3 +248,15 @@ verifies the quantitative savings, small-deficit geometry, and
 low-eligibility density inequalities for the square-root argument.
 The graph-theoretic reduction and end-to-end theorem remain paper.
 Replay with `bash replay-uniform-sqrt-arithmetic.sh`.
+
+[CoverTriplePaths.lean](CoverTriplePaths.lean) verifies greedy
+allocation of disjoint two-neighbor triples, including omitted
+vertices, prescribed endpoints, and exact weight. Replay with
+`bash replay-cover-triples.sh`.
+
+[An unconditional linear cutoff gain](UNIFORM-LINEAR-GAIN.md)
+strengthens the paper theorem further: 7(k−1)−max(1,floor((k−1)/256)).
+In the small-cover branch, rich light ports themselves supply
+extra length via disjoint four-edge replacements. This avoids
+the square-root restriction. The linear theorem and its genuine
+cycle expansion are not yet formalized in Lean.
