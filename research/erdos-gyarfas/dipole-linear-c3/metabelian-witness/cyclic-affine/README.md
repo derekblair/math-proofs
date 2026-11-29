@@ -59,3 +59,7 @@ Related settings established in the literature include [odd-order Cayley graphs]
 ## Full finite slope-zero case
 
 The [full three-level slope-zero theorem](full-slope-zero/README.md) now handles every finite abelian fiber and every automorphism in this slope, and slope one after the normalized relabeling. A simple power-of-two cycle exists within the window; the bound is 32 for odd fibers and `32|M_2|` for general finite fibers. This does not replace the separate conclusions for the other slopes or prove the unrestricted conjecture.
+
+## Full finite slope-two and slope-three cases
+
+The [slope-two theorem](full-slope-two/README.md) and [slope-minus-two theorem](full-slope-minus-two/README.md) now remove all restrictions on the affine automorphism and offsets for finite abelian fibers at those slopes. Relabeling covers slopes minus one and three. Respectively the marked period must exceed seven and nine. The bound is 32 for odd fibers and 32 times the order of the 2-primary subgroup in general. Together with the prior statements, all eight consecutive integral slopes from minus three through four are covered at their specified spans. The orbit and lifted-vertex lemmas are kernel-checked in Lean, but the graph case certificates use exact independent computational replay, not end-to-end Lean. Neither other marked quotient geometries nor the general conjecture are resolved.
