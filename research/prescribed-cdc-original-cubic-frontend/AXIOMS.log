@@ -1,0 +1,18 @@
+'MarkedTreeCut.TreeOrientation.leaf_flux_eq_physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.TreeOrientation.cut_eq_after_removing_same_mark_edges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MarkedTreeCut.TreeOrientation.tree_robust_of_cyclic_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.TreeOrientation.degree_add_of_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.TreeOrientation.cubic_inputs_lift_abstract_solver' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.CoverAlgebra.0.PrescribedCoverAlgebra.per_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCoverAlgebra.prescribed_five_algebra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCoverAlgebra.walk_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCoverAlgebra.fundamental_even_of_connected_complement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PrescribedCoverAlgebra.cyclic_prefix_routing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCoverAlgebra.cycleBit_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCoverAlgebra.prescribed_cover_of_extended_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
