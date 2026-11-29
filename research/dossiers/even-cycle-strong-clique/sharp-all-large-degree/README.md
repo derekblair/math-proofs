@@ -177,3 +177,11 @@ equality after removing one K₄. The [four-row equality argument](FOUR-SLOT-EQU
 gives a simpler paper closure of the remaining case by lifting a
 weighted Hamilton order; that ordering and final assembly are not
 yet Lean-verified.
+
+[FourEqualityRails.lean](FourEqualityRails.lean) now constructs four
+disjoint ordinary paths through the residual equality graph in Lean.
+[FourRailsWeight.lean](FourRailsWeight.lean) verifies the exact weight of
+the four-path cyclic word, and [HeavyCoreWeightLift.lean](HeavyCoreWeightLift.lean)
+lifts any certified exact-weight heavy-core word to an ambient cycle.
+The initial-pair wiring and last extremal assembly remain separate
+work. Replay with `bash replay-four-equality-rails.sh`.
