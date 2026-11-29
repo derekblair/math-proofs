@@ -1,12 +1,11 @@
-# C10-free strong cliques: sharp bound for degree caps at least 10
+# C10-free strong cliques: sharp bound for degree caps at least 9
 
-For degree cap Δ ≥ 10, the largest strong clique in a finite simple
+For degree cap Δ ≥ 9, the largest strong clique in a finite simple
 graph with no ordinary 10-cycle has size 9Δ − 36. This draft supplies a
 paper reduction and an exact replay, **not an end-to-end Lean proof**.
 It concerns the large-degree range of the C10 case of
 [Cames van Batenburg–Kang–Pirot Conjecture 7](https://arxiv.org/html/1903.06087#S1).
-It does not resolve cap 9 or the corresponding cases for longer
-cycles. At cap 8 the original formula is false, by the separate
+It resolves the full range Δ≥9 here, and does not address the corresponding cases for longer cycles. At cap 8 the original formula is false, by the separate
 [Lean-verified one-chord family](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean).
 No priority claim.
 
@@ -52,7 +51,7 @@ endpoints. Take a maximum matching of k edges in H.
    63 edges at Δ=11 using the same formula and the strong-adjacency
    condition on a six-vertex cover. At Δ=10 the
    [degree-ten reduction and exact check](DEGREE10-SMALL-MATCHING.md)
-   prove the target of 54 for k≤6.
+   prove the target of 54 for k≤6. At Δ=9 the [degree-nine proof](DEGREE9.md) closes all k≤6 cases.
 4. For k=7 or 8, add optional edges on the support in sorted order,
    pruning presence if the edge closes a nine-edge path. This gives
    2,793 and 22 ambient charts, respectively. An exterior vertex's
@@ -71,7 +70,9 @@ endpoints. Take a maximum matching of k edges in H.
    all masks are below or at the degree constraints: the support has
    at most 16 vertices and any internal row degree is at most 15.
    The set of admitted masks stays fixed thereafter, so the bound
-   grows by at most k per unit increase in cap.
+   grows by at most k per unit increase in cap. At cap nine the five nonhairy
+   size-seven stock exceptions are handled by exact contact capacity replay;
+   the size-eight comparison still succeeds across its full atlas.
 5. The exceptional chart consists exactly of the hairy K7 support,
    including the seven matched leaves. An exterior vertex cannot
    see two of these leaves: the Hamilton path in the K7 between their

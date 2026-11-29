@@ -25,10 +25,12 @@ def paired_upper(m, line, cap):
 for m, size in [(7,2793),(8,22)]:
     rows = Path(f'charts{m}.txt').read_text().splitlines()
     assert len(rows) == size
-    for cap in range(10,17):
+    for cap in range(9,17):
         upper = [paired_upper(m,r,cap) for r in rows]
         exc = [i for i,v in enumerate(upper) if v is not None and v > 9*cap-36]
-        assert exc == ([0] if m == 7 else [])
+        assert exc == ([0,1,246,269,856,960] if cap == 9 and m == 7 else [0] if m == 7 else [])
+        if m == 7 and cap == 9:
+            Path('cap9-roster.txt').write_text(''.join(str(i)+' '+rows[i].split(';')[0].split(' ',2)[2]+chr(10) for i in exc))
         print('pairs',m,'cap',cap,'charts',size,'feasible',sum(v is not None for v in upper),
               'paired-stock exceptions',exc)
     assert max(2*m, max(int(x).bit_count()+1 for r in rows

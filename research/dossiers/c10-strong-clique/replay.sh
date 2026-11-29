@@ -18,3 +18,6 @@ done
 python3 "$here/check_stocks.py"
 python3 "$here/verify_hairy7.py"
 python3 "$here/check_cap10_cover.py"
+node "$here/check_cap9_exceptions.js" cap9-roster.txt
+node "$here/check_cap9_cover.js"
+node "$here/check_cap9_dense.js"

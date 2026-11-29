@@ -9,6 +9,7 @@ stage 9 2 1
 stage 10 0 0
 total 564155 unique 2793
 total 1431 unique 22
+pairs 7 cap 9 charts 2793 feasible 2758 paired-stock exceptions [0, 1, 246, 269, 856, 960]
 pairs 7 cap 10 charts 2793 feasible 2774 paired-stock exceptions [0]
 pairs 7 cap 11 charts 2793 feasible 2785 paired-stock exceptions [0]
 pairs 7 cap 12 charts 2793 feasible 2791 paired-stock exceptions [0]
@@ -16,6 +17,7 @@ pairs 7 cap 13 charts 2793 feasible 2793 paired-stock exceptions [0]
 pairs 7 cap 14 charts 2793 feasible 2793 paired-stock exceptions [0]
 pairs 7 cap 15 charts 2793 feasible 2793 paired-stock exceptions [0]
 pairs 7 cap 16 charts 2793 feasible 2793 paired-stock exceptions [0]
+pairs 8 cap 9 charts 22 feasible 22 paired-stock exceptions []
 pairs 8 cap 10 charts 22 feasible 22 paired-stock exceptions []
 pairs 8 cap 11 charts 22 feasible 22 paired-stock exceptions []
 pairs 8 cap 12 charts 22 feasible 22 paired-stock exceptions []
@@ -26,3 +28,6 @@ pairs 8 cap 16 charts 22 feasible 22 paired-stock exceptions []
 single-exterior leaf-pair obstructions 21
 leaf-active contact types 14 two-exterior ordered witnesses 196
 degree-10 six-cover configurations: 37730 all have a certified cycle route
+{"cap":9,"checked":[1,246,269,856,960],"expanded":0}
+{"total":1066495,"five":710542,"six":352638,"splits":3315}
+{"sevenCore":{"checked":132300,"exceptional":3,"upgraded":27},"nineCore":{"checked":3156,"eligible":3106,"testedTriples":260904}}
