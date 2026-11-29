@@ -1,0 +1,4 @@
+'C8Component.split_bound' depends on axioms: [propext, Quot.sound]
+'C8Component.superadditive' depends on axioms: [propext]
+'C8Component.large_split_caps' depends on axioms: [propext, Quot.sound]
+'C8Component.complete' depends on axioms: [propext, Quot.sound]
