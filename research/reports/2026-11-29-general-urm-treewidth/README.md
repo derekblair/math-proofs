@@ -263,7 +263,23 @@ of $O(b)$ vertices and edges. Arithmetic on summed objective weights
 is polynomial in the input bit length. The [Bodlaender et al. single-exponential
 constant-factor treewidth approximation](https://arxiv.org/abs/1304.6321) supplies a decomposition of
 width $O(t+1)$ if not given; then normalize it in polynomial time.
-This proves the theorem.
+The unweighted optimizer, using ordinary unit-cost word operations and
+backpointers rather than copying witnesses, in fact has linear dependence
+on graph size up to the displayed parameter factor. The cited
+single-exponential decomposition routine returns at most $2^{O(t)} n$
+bags simply by its output-time bound. For $L$ given bags of width
+$O(t)$, nice normalization uses $O((t+1)L+m)$ nodes. To find one
+owner bag for each input edge without a full scan per edge, list all
+vertex pairs in every original bag and radix-sort those labelled pairs
+together with the input edge list, using vertex names in $[n]$.
+This takes $O((t+1)^2L+n+m)$ deterministic word operations.
+Table indexing and transitions then have a parameter-only overhead.
+Consequently the unweighted time is $2^{O(t\log(t+2))}(n+m+1)$
+on this model after constructing a decomposition, or
+$2^{O(t\log(t+2))}(L+n+m+1)$ when using a supplied one. For signed
+binary objective weights, arithmetic instead contributes polynomial bit
+cost. The reference replay is not an optimized implementation of this
+word-RAM bound. This proves the theorem.
 
 ## 4. Prior context and tightness
 
@@ -306,7 +322,12 @@ and is not presented as the fixed-parameter implementation.
 Lean verifies the earlier-prefix Kruskal connectivity invariant,
 threshold connectivity under degree-two minimum-capacity suppression,
 and preservation of matching-edge survival under the tied-rank refinement.
-It does not yet prove the full Kotzig certificate, general forest lifting,
-the full dynamic program or its bit-time bound. No priority assertion:
+The four-file rank bundle now ties these ideas to the actual survivor-graph certificate:
+canonical incremental cohorts are equivalent to exclusive survivor bridges,
+and their success implies uniqueness of the given perfect matching. The
+reverse derivation of ranks is proved from the explicit premise that each
+nonempty matching-closed induced subgraph has an exposed matching bridge.
+The classical Kotzig theorem supplying that premise, general forest
+lifting, and the entire dynamic program/bit bound are not formalized. No priority assertion:
 indexed searches were repeated, but live Google results were not
 inspectable in the research environment.
