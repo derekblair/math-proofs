@@ -1,0 +1,11 @@
+packets all fibres 35865 point search nodes 138782
+cross base 0 {'aligned': 6, 'nonempty': 75, 'nodes': 491, 'covers': 9, 'structural': 3} live bases 2 cumulative systems 1
+cross base 1 {'aligned': 22, 'nonempty': 39, 'nodes': 366, 'covers': 23, 'structural': 11} live bases 2 cumulative systems 1
+cross base 2 {'aligned': 10, 'nonempty': 36, 'nodes': 480, 'covers': 31, 'structural': 19} live bases 10 cumulative systems 4
+cross base 3 {'aligned': 34, 'nonempty': 45, 'nodes': 741, 'covers': 41, 'structural': 17} live bases 14 cumulative systems 5
+cross base 4 {'aligned': 12, 'nonempty': 39, 'nodes': 337, 'covers': 14, 'structural': 14} live bases 8 cumulative systems 6
+cross base 5 {'aligned': 18, 'nonempty': 66, 'nodes': 445, 'covers': 15, 'structural': 9} live bases 11 cumulative systems 6
+cross base 6 {'aligned': 40, 'nonempty': 81, 'nodes': 2287, 'covers': 270, 'structural': 156} live bases 32 cumulative systems 14
+cross base 7 {'aligned': 34, 'nonempty': 45, 'nodes': 892, 'covers': 73, 'structural': 31} live bases 26 cumulative systems 14
+TOTAL {'aligned': 176, 'nonempty': 426, 'nodes': 6039, 'covers': 476, 'structural': 260} live systems 14 live bases 105 new lines 176 pairs 0
+systems count 14

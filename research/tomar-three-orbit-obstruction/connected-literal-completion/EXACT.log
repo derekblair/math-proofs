@@ -1,0 +1,4 @@
+retained 0 missing_triangles 90 omitted_cs 2092 omitted_partitions 46 STS_completions 1 bases 92 live_STS 1 live_bases 2 added_line_resolutions 2 true_triples 0 relaxed_fours 0 actual_fours 0
+retained 0 breakdown {'original_live_bases': 2, 'original_new_lines': 2} added_graph_profiles {(27,): 2} triple_shapes {} live_mask_histogram {0: 90, 1: 2} distinct literal partners {(27,): 1}
+retained 1 missing_triangles 90 omitted_cs 2086 omitted_partitions 44 STS_completions 1 bases 88 live_STS 1 live_bases 4 added_line_resolutions 6 true_triples 0 relaxed_fours 0 actual_fours 0
+retained 1 breakdown {'original_live_bases': 4, 'original_new_lines': 6} added_graph_profiles {(9, 9, 9): 4, (27,): 2} triple_shapes {} live_mask_histogram {0: 84, 2: 2, 1: 2} distinct literal partners {(9, 9, 9): 1, (27,): 1}

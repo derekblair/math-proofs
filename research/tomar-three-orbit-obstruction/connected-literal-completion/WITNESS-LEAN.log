@@ -1,0 +1,3 @@
+'ConnectedWitnesses.steiner_systems' does not depend on any axioms
+'ConnectedWitnesses.actual_compatible_pairs' does not depend on any axioms
+'ConnectedWitnesses.connected_and_split_profiles' depends on axioms: [propext]

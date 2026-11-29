@@ -1,0 +1,4 @@
+line 0 STSs before resolving 1 completable STSs 1 omitted role partitions 46
+line 0 cross classes 18 prelabel candidate aux classes 168 tested bases 92 counts {'added': 2, 'live': 2} true triples 0
+line 1 STSs before resolving 1 completable STSs 1 omitted role partitions 44
+line 1 cross classes 18 prelabel candidate aux classes 138 tested bases 88 counts {'live': 4, 'added': 6} true triples 0
