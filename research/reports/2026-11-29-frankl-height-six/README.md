@@ -34,3 +34,5 @@ The combinatorial and Jensen arguments are written proofs; the Lean companions c
 - [Intersecting long-line coplanarity](frankl-height-six-intersecting-long-lines.md): at n ≥ 200, intersecting rank-two lines of sizes a+1 and b+1 with ab ≥ 2n lie in a unique rank-three plane in the normalized height-six setting. Independently checked paper proof, Lean arithmetic, and exact replay; no statement about disjoint lines.
 
 - [Near-covering pairs of long lines](frankl-height-six-disjoint-near-cover.md): For fixed exterior fraction δ<1/8, two rank-two lines of sizes at least Lδ√n that cover the rest lie in a common rank-three plane, including the disjoint case. Independent proof audit, Lean support-product injection, and exact replay.
+
+- [Twelve-percent line exterior](frankl-height-six-twelve-percent-exterior.md): A sharper pair lower bound gives d>3n/25 for n≥10^8, with only closed singleton constituents on the line, and an asymptotic threshold (9−√57)/12. Paper proof, Lean arithmetic and exact replay.
