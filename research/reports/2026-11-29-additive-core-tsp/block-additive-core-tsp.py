@@ -45,13 +45,16 @@ def improve(D, k, val):
         D[k] = val
 
 
-def cover_profiles(w, X, src, sink, colsrc, rowsink, a, b):
+def cover_profiles(w, X, src, sink, colsrc, rowsink, a, b, ends=None):
     """Each map key is a flattened col(exit)×row(entrance) bridge count matrix."""
     zero = (0,)*(a*b)
+    ends = {} if ends is None else ends
     src, sink = set(src), set(sink)
+    if not set(ends)<=src or not set(ends.values())<=sink:return {}
     both = src & sink
     fixed = list(zero)
     for x in both:
+        if ends.get(x,x)!=x:return {}
         fixed[colsrc[x]*a + rowsink[x]] += 1
     src = tuple(sorted(src-both))
     sink -= both
@@ -72,7 +75,7 @@ def cover_profiles(w, X, src, sink, colsrc, rowsink, a, b):
                 return {}
             if first not in sink:
                 return {zero:0}
-            if qseen >= len(src):
+            if qseen >= len(src) or ends.get(src[qseen],first)!=first:
                 return {}
             M = list(zero)
             M[colsrc[src[qseen]]*a + rowsink[first]] = 1
