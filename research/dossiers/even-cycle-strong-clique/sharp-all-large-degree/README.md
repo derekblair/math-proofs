@@ -680,3 +680,11 @@ b+1≤l(K−g+1) for the number b of missing edges on the heavy roots.
 The exact density budget closes at Δ≥7K−g+1. The graph-level
 composition and geometry changes are written only, not yet checked
 end-to-end in Lean. The unrestricted half-K cutoff remains open.
+
+The matching alternative's light-mate bound is now Lean-verified
+in `SingletonMatchingContact.lean`: two low mates create the
+five-vertex return. `SmallWindow28Geometry.lean` also proves the
+explicit cover and matching resource inequalities and converts
+the degree-sum inequality to 7r<20l. Replay both with
+`replay-singleton-matching-contact.sh`. The graph-level
+cover/matching split and final cutoff still need assembly.
