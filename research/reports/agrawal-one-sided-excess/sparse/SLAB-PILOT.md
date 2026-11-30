@@ -18,7 +18,7 @@ All quantities compared are rational.
 
 ```sh
 lake env bash /path/to/sparse/verify-slab.sh lean -j1 --stdin
-python3 slab-adaptive.py 33 41 51 64 80 101 127 159 199
+python3 slab-adaptive.py 33 41 51 64 80 101 127 159 199 251
 python3 slab-crossing.py 251 281 313 351
 ```
 
@@ -28,10 +28,10 @@ The 366,393-byte Lean input SHA-256 is `1067e3849830c1dfcb9a67c74e0d320a57e22206
 Classical.choice and Quot.sound.
 
 The fixed-sign exact external run completed the adjacent slabs
-33–40, 41–50, 51–63, 64–79, 80–100, 101–126, 127–158 and 159–198
-(7,269 cells, 14,538 signed comparisons). The crossing-aware run
+33–40, 41–50, 51–63, 64–79, 80–100, 101–126, 127–158, 159–198 and 199–250
+(9,430 cells, 18,860 signed comparisons). The crossing-aware run
 completed 251–350 (1,506 cells, 3,012 signed comparisons).
-Both use the same 17 tilt nodes and the anchor. The 199–250
-connector slab is still in replay; this handoff does not claim
-that gap. Numerical tables and unrestricted IV.2 are not
-kernel-verified.
+Both use the same 17 tilt nodes and the anchor. Combined with
+the earlier external all-tilt pilot and tiny-intensity bound,
+the written assembly now covers n=1 through 350. The numerical
+tables and unrestricted IV.2 are not kernel-verified.
