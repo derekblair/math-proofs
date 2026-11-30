@@ -1,0 +1,14 @@
+all 1700 aef70e21291e20d05be834e396104142f714b9b491df74d9567873667819b251 8892f796fb35fdf12a4f7f3af50fb72619e813fb69058732fd2a5efa97473c82
+{'userCPUTime': 35871477, 'systemCPUTime': 713032, 'maxRSS': 239724, 'sharedMemorySize': 0, 'unsharedDataSize': 0, 'unsharedStackSize': 0, 'minorPageFault': 79791, 'majorPageFault': 0, 'swappedOut': 0, 'fsRead': 64, 'fsWrite': 520, 'ipcSent': 0, 'ipcReceived': 0, 'signalsCount': 0, 'voluntaryContextSwitches': 6444, 'involuntaryContextSwitches': 673}
+real	0m35.013s
+user	0m35.937s
+sys	0m0.745s
+residual 976 3f117d4c36ae7307bcd2e7fde012d1e7702f3dbfe8d50d9cece677f9149a8b61 7c1561e4eed631a14c73c9566063a75296836d16cca455d2ec419736c9b60cb9
+{'userCPUTime': 24002394, 'systemCPUTime': 590204, 'maxRSS': 237720, 'sharedMemorySize': 0, 'unsharedDataSize': 0, 'unsharedStackSize': 0, 'minorPageFault': 72748, 'majorPageFault': 0, 'swappedOut': 0, 'fsRead': 0, 'fsWrite': 304, 'ipcSent': 0, 'ipcReceived': 0, 'signalsCount': 0, 'voluntaryContextSwitches': 6023, 'involuntaryContextSwitches': 609}
+real	0m23.531s
+user	0m24.091s
+sys	0m0.603s
+removed 724 projected 8
+real	0m13.360s
+user	0m14.158s
+sys	0m0.572s
