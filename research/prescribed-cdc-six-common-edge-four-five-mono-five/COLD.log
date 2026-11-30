@@ -1,0 +1,125 @@
+AUDIT.log: OK
+Atoms.h: OK
+CutLookup.h: OK
+DATA.sha256: OK
+DOMINANCE.log: OK
+Dominance.lean: OK
+EDGE-OVERLAP-ONE.cpp: OK
+EDGE-SMALL-AUDIT.cpp: OK
+EDGE-SMALL-DATA.py: OK
+EG-diff-thin-screen.cpp: OK
+EG-raw-cap-equivariance.cpp: OK
+EG-rich-back-bitmap-mark.cpp: OK
+EH-literal.cpp: OK
+EH-rich-refine.cpp: OK
+EH-rich.cpp: OK
+EH-thin-front.cpp: OK
+EH-thin-refine.cpp: OK
+GEOMETRIES.log: OK
+Geometries.lean: OK
+RAW-EQUIVARIANCE.log: OK
+README.md: OK
+RICH-COARSE-BACK.log: OK
+RICH-EXACT-BACK.log: OK
+RICH-FRONT.log: OK
+RICH-REFINE.log: OK
+THIN-FRONT.log: OK
+THIN-REFINE.log: OK
+THIN-SCREEN.log: OK
+backward.cpp: OK
+literal.py: OK
+lower.cpp: OK
+replay.sh: OK
+screen.cpp: OK
+zero_h.cpp: OK
+/tmp/peter-cdc-eff-replay-0038/profiles.txt: OK
+/tmp/peter-cdc-eff-replay-0038/four.txt: OK
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from EG-diff-thin-screen.cpp:2,
+                 from EH-thin-front.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from EG-diff-thin-screen.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from EG-diff-thin-screen.cpp:2,
+                 from EH-thin-front.cpp:2,
+                 from EH-thin-refine.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from EG-diff-thin-screen.cpp:2,
+                 from EH-thin-front.cpp:2,
+                 from EH-rich.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from EG-diff-thin-screen.cpp:2,
+                 from EH-thin-front.cpp:2,
+                 from EH-rich.cpp:2,
+                 from EH-rich-refine.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from EG-diff-thin-screen.cpp:2,
+                 from EH-thin-front.cpp:2,
+                 from EH-rich.cpp:2,
+                 from EH-literal.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from backward.cpp:2,
+                 from EG-rich-back-bitmap-mark.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from EG-raw-cap-equivariance.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from lower.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+counts 3 58 9011
+small.txt: OK
+lower-five.txt: OK
+lower-five-caps.txt: OK
+thin-front.txt: OK
+thin-coarse.txt: OK
+AUDIT.txt: OK
+rich-coarse.txt: OK
+rich-live.txt: OK
+rich-exact.txt: OK
+E/H COMPLETE, all three support shapes
