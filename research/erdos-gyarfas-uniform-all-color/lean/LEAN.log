@@ -1,0 +1,11 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+8fdfcf6e3aff39b2be6aafa3779ae8e80a9f332ddc2857d2f039b6be136fc36b  -
+'RationalFarkas.mul_flip_of_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.dot_sum_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.objective_ge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.infeasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.fin_objective_ge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.fin_infeasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.twoVariable_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.incompatible_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT=0
