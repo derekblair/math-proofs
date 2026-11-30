@@ -1,0 +1,2 @@
+{"i":16,"shape":1,"nodes":120000,"status":"budget","pointPrunes":8,"forcedPoint":4858,"forcedClique":1,"guard":{"roots":{"status":"budget","counts":[]},"leaf":{},"sample":null}}
+{"i":17,"shape":1,"nodes":120000,"status":"budget","pointPrunes":5,"forcedPoint":4673,"forcedClique":5,"guard":{"roots":{"status":"budget","counts":[]},"leaf":{"no-opposite-cover":1},"sample":{"status":"no-opposite-cover","counts":[0]}}}
