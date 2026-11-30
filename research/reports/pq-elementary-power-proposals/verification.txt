@@ -1,0 +1,3 @@
+2500 acceptance enclosure fixtures including close rates; minimum observed means [0.5104662436955323, 0.5819767068693391]
+96000 sampled proposal-probability evaluations agree with the analytical means.
+Three scalar Lean theorems checked; axioms propext, Classical.choice, Quot.sound.
