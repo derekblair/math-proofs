@@ -640,7 +640,7 @@ be combined with the singleton-reservoir cycle and a separately
 prescribed return path, rather than requiring all four edges
 between pairs of blocks. The extremal assembly is still pending.
 
-**Stronger uncapped cutoff (written, key cycle lemma in Lean).**
+**Stronger uncapped cutoff (Lean).**
 `MissingMatchingReturn.lean` verifies in Lean that m lifted missing
 pairs and a prescribed outside return path of length p vertices form
 a simple cycle of length |S|+m+p−2. The reservoir needs
@@ -648,7 +648,7 @@ a simple cycle of length |S|+m+p−2. The reservoir needs
 discarding at most two matching edges. Replay with
 `replay-missing-matching-return.sh`.
 
-Put K=k−1≥200. The written proof improves the unconditional cutoff
+Put K=k−1≥200. The Lean proof improves the unconditional cutoff
 to Δ≥7K−floor(K/56)+1. In fact the half-K upper bound now holds without
 a degree cap on the missing-root graph when 2≤l≤floor(K/28).
 Let D=floor(7q/20) and X be the roots exceeding D in missing degree.
@@ -677,14 +677,15 @@ For the unconditional cutoff let g=floor(K/56). Zero/one deficits
 and q≤k are already covered by stronger results. For other deficits
 l>floor(K/28), l≥2g+1 and q≤2(K−g), so 2b≤ql gives
 b+1≤l(K−g+1) for the number b of missing edges on the heavy roots.
-The exact density budget closes at Δ≥7K−g+1. The graph-level
-composition and geometry changes are written only, not yet checked
-end-to-end in Lean. The unrestricted half-K cutoff remains open.
+The exact density budget closes at Δ≥7K−g+1. The entire composition and attainment
+are verified in `SharpExtremalFiftySix.lean`, with the intermediate
+window in `SharpHalfWindow28.lean`. The unrestricted half-K cutoff
+remains open.
 
 The matching alternative's light-mate bound is now Lean-verified
 in `SingletonMatchingContact.lean`: two low mates create the
 five-vertex return. `SmallWindow28Geometry.lean` also proves the
 explicit cover and matching resource inequalities and converts
 the degree-sum inequality to 7r<20l. Replay both with
-`replay-singleton-matching-contact.sh`. The graph-level
-cover/matching split and final cutoff still need assembly.
+`replay-singleton-matching-contact.sh`. Run `replay-sharp-extremal-fifty-six.sh` for the whole theorem and
+matching-free exact maximum.
