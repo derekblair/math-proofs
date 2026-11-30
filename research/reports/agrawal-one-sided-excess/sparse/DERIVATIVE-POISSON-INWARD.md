@@ -4,9 +4,9 @@
 
 ## 1. Finite binomial, clipped at its midpoint
 
-Let X~Bin(n,p), 0<p≤1/4, q=np≥3, and M the KL moment on the upper sign. For 0<a≤1, set σ=an and z=aD(n/2)=(σ/2)log(1/[4p(1−p)]). If z≥64/7, in particular if σ≥64, then 2a^(3/2)M'(1−a)<0.734<2/e. The reflected statement is identical.
+Let X~Bin(n,p), 0<p≤1/4, n≥12, q=np, and M the KL moment on the upper sign. For 0<a≤1, set σ=an and z=aD(n/2)=(σ/2)log(1/[4p(1−p)]). If q/a≥3 and z≥64/7, then 2a^(3/2)M'(1−a)<0.734<2/e. The reflected statement is identical. In particular the hypotheses hold whenever q≥3 and σ≥64.
 
-On x from q to n/2, the variance V increases along the logit coordinate t, so D(t)=∫₀ᵗ s V(s)ds≤t²V(t)/2. This is the density comparison of [the inward tilt proof](DERIVATIVE-INWARD-TILT.md), with integral contribution at most 1/2. The product majorant as a function of x is F(aD(x))/sqrt(2πV(x)), where F(y)=y exp(−y). Its second factor is decreasing; hence positive variation is at most 1/[e sqrt(2πV(0))]. The zero extension at the clip adds no positive jump, because the product starts at zero and jumps down at the upper edge. The right-endpoint lattice argument bounds the normalized mesh error by 2sqrt(a)/[e sqrt(2πV(0))]<0.196, using V(0)≥3q/4≥9/4.
+On x from q to n/2, the variance V increases along the logit coordinate t, so D(t)=∫₀ᵗ s V(s)ds≤t²V(t)/2. This is the density comparison of [the inward tilt proof](DERIVATIVE-INWARD-TILT.md), with integral contribution at most 1/2. The product majorant as a function of x is F(aD(x))/sqrt(2πV(x)), where F(y)=y exp(−y). Its second factor is decreasing; hence positive variation is at most 1/[e sqrt(2πV(0))]. The zero extension at the clip adds no positive jump, because the product starts at zero and jumps down at the upper edge. The right-endpoint lattice argument bounds the normalized mesh error by 2sqrt(a)/[e sqrt(2πV(0))]<0.196, using V(0)/a≥3q/(4a)≥9/4.
 
 Beyond the clip, the sum of all self-mode masses is at most 2+2sqrt(2n/π). As n≥12, sqrt(a) times this sum is <(7/3)sqrt(σ). Also z≥σ/7 by log(4/3)>2/7 from the positive atanh series. With z≥64/7, the normalized far contribution is < (14/3)sqrt(7z) z exp(−z). The last expression decreases there; at 64/7, use exp(64/7)>9200 to get <0.038. Adding yields <0.734.
 
