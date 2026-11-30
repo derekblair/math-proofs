@@ -104,9 +104,9 @@ def integer_maps(N):
 
 
 class Certificate:
-    def __init__(self,model,W,p,D):
+    def __init__(self,model,W,p,D,*,keep_integer_weights=False):
         A=self.A=model.sat
-        self.W=W=tuple(x%p for x in W)+(0,)*(len(A)-len(W))
+        self.W=W=tuple(int(x) if keep_integer_weights else x%p for x in W)+(0,)*(len(A)-len(W))
         self.p=p
         self.fac=facets(A)
         self.maximum=int(max(sum(ev(F,a) for F in self.fac) for a in A))
