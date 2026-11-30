@@ -1,0 +1,8 @@
+9da7c04c6077c1ff19adb2003111daf02b47f0eadc14008a0a264d5b97b41522  eg-sparse-hex-thirty-deficit/ASSEMBLY.md
+27ab4ef48cbce258b2cf2732ff7377c86142899c36b323660198950f64a2603b  eg-sparse-hex-thirty-deficit/HeptagonGeometry.lean
+b6c4d185301874b63092efaaf2a6c3fa7889f5452c6f0902baf365840dcc6dec  eg-sparse-hex-thirty-deficit/LOCAL-BARRIER.md
+96881562e93e603aad351b81f94630c2ebd15acbb09a251dddd5980f5160f67b  eg-sparse-hex-thirty-deficit/README.md
+8ade7d844333d3fdd69397b747c381119ec25c1f15f42863f838f7710d9b793b  eg-sparse-hex-thirty-deficit/SOURCE.sha256
+97c1127f92584b5e029cf3694c917e328bd5cdeb0cb4bb8a0111944c9cf51d17  eg-sparse-hex-thirty-deficit/ThirtyDeficitEndpoint.lean
+b3ae8f131df24be4ce4505f10d8ab4d0ad3f25958960443901356687f85d8c77  eg-sparse-hex-thirty-deficit/replay.sh
+b245d447dc9a70c3a0fa0c653d0c7e7e6a5dbc58a060ade8ad8fc120684df1c6  eg-sparse-hex-thirty-deficit/verify-two-ear-barrier.js
