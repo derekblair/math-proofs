@@ -473,3 +473,16 @@ at most `X.card + 1` heavy partners in the host: at most one with a low
 root, and at most one for each excluded high root. The application of the
 dense-path hypotheses to the heavy decomposition and the final sharper
 bound remain in progress. Replay with `replay-dense-block-return.sh`.
+
+**Complete small-deficit window at the one-percent cutoff (Lean).**
+`SharpGainHundredSmallMatching.lean` uses the lifted paths and the
+four-edge return to make every light slot nonrich in the dense matching
+alternative. `SharpGainHundredSmall.lean` derives the missing-path
+bound, thresholds the complement degrees, constructs the cover or
+matching, and combines both alternatives. This proves the upper bound
+under the usual heavy decomposition throughout
+`2 ≤ ℓ ≤ 2*floor((k−1)/100)+1` for `k ≥ 201`, without supplying a
+cover, a missing matching, or an ambient path as an extra hypothesis.
+The single-deficit case and global assembly remain; this is not yet
+the unconditional sharper cutoff. Replay with
+`replay-sharp-gain-hundred-small.sh`.
