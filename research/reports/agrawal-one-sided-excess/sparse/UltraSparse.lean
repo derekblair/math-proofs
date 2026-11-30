@@ -738,3 +738,90 @@ theorem signedHighMoment_ultrasparse {n : ℕ} {p x : ℝ} (hn : 0<n)
 
 #print axioms signedHighMoment_ultrasparse
 end AgrawalIV1
+
+
+namespace AgrawalIV1
+open Real BinomialAngularKL
+open scoped BigOperators
+
+theorem signedMoment_eq_one_add_excess (n : ℕ) (p a : ℝ) (P : ℕ → Prop) [DecidablePred P] :
+    signedMoment n p a P = 1+∑ k ∈ Finset.range (n+1),
+      (if P k then normalBinomialTerm n p a k-countMass n p k else 0) := by
+  classical
+  unfold signedMoment
+  rw [← countMass_sum n p,← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro k _
+  by_cases h : P k <;> simp [h] <;> ring
+
+theorem small_intensity_lower_anchor {n : ℕ} {p : ℝ}
+    (hn : 0<n) (hp : 0<p) (hp1 : p<1) (hq : (n:ℝ)*p≤1/64) :
+    signedMoment n p (7/8) (fun k : ℕ => (k:ℝ)<(n:ℝ)*p) ≤ 17/16 := by
+  classical
+  have hqn : 0<(n:ℝ)*p := mul_pos (by exact_mod_cast hn) hp
+  have hh (k : ℕ) : (k:ℝ)<(n:ℝ)*p ↔ k=0 := by
+    constructor
+    · intro h
+      by_contra h0
+      have h1 : (1:ℝ)≤k := by exact_mod_cast Nat.one_le_iff_ne_zero.2 h0
+      linarith
+    · rintro rfl
+      exact_mod_cast hqn
+  rw [signedMoment_eq_one_add_excess]
+  simp_rw [hh]
+  rw [Finset.sum_eq_single 0]
+  · simp only [if_true]
+    have H := normalBinomialTerm_le_mass_rpow (a:=7/8) hn (Nat.zero_le n) hp hp1 (by norm_num)
+    have hzero : countMass n p 0 = (1-p)^n := by simp [countMass,binMass]
+    rw [hzero] at H ⊢
+    have hle : ((1-p)^n)^((7:ℝ)/8) ≤ 1 := by
+      have H' := Real.rpow_le_rpow (by positivity : 0≤(1-p)^n)
+        (pow_le_one₀ (show 0≤1-p by linarith) (by linarith)) (by norm_num : (0:ℝ)≤7/8)
+      simpa only [Real.one_rpow] using H'
+    have hber := one_add_mul_le_pow (a:=-p) (by linarith) n
+    rw [show 1+ -p=1-p by ring] at hber
+    linarith only [H,hle,hber,hq]
+  · intro k _ hk
+    simp [hk]
+  · intro hz
+    exact False.elim (hz (Finset.mem_range.2 (Nat.succ_pos _)))
+
+theorem small_intensity_upper_anchor {n : ℕ} {p : ℝ}
+    (hn : 0<n) (hp : 0<p) (hp1 : p<1) (hq : (n:ℝ)*p≤1/64) :
+    signedHighMoment n p (1/8) ≤ 17/16 := by
+  apply signedHighMoment_ultrasparse_anchor hn hp hp1
+  have H := Real.rpow_le_rpow (show 0≤(n:ℝ)*p by positivity) hq (by norm_num : (0:ℝ)≤7/8)
+  refine H.trans ?_
+  rw [show (1/64:ℝ)=(1/2:ℝ)^6 by norm_num,← Real.rpow_natCast_mul (by norm_num) 6 (7/8)]
+  have K := Real.rpow_le_rpow_of_exponent_ge (by norm_num : (0:ℝ)<1/2) (by norm_num)
+    (show ((5:ℕ):ℝ) ≤ (6:ℕ)*(7/8:ℝ) by norm_num)
+  rw [Real.rpow_natCast] at K
+  norm_num at K ⊢
+  exact K
+
+#print axioms small_intensity_lower_anchor
+#print axioms small_intensity_upper_anchor
+end AgrawalIV1
+
+namespace AgrawalIV1
+open Real BinomialAngularKL
+
+/-- At x=1/8 a tilted binomial mass can be compared by integers,
+without a certified implementation of logarithms or exponentials. -/
+theorem anchor_weight_eighth {n k : ℕ} {p : ℝ} (hn : 0<n) (hk : k≤n)
+    (hp : 0<p) (hp1 : p<1) :
+    (normalBinomialTerm n p (7/8) k)^8 =
+      countMass n ((k:ℝ)/(n:ℝ)) k * (countMass n p k)^7 := by
+  have hkn : k+(n-k)=n := Nat.add_sub_of_le hk
+  have hcr : (k:ℝ)+((n-k:ℕ):ℝ)=(n:ℝ) := by exact_mod_cast hkn
+  let D := (n:ℝ)*bernKL ((k:ℝ)/(n:ℝ)) p
+  let w := countMass n p k
+  have htilt := binomial_tilt p 1 k (n-k) hp hp1 (hkn.symm ▸ hn)
+  simp only [hcr,one_mul,sub_self,neg_zero,zero_mul,exp_zero,mul_one] at htilt
+  have hm : w*exp D = countMass n ((k:ℝ)/(n:ℝ)) k := htilt
+  change (w*exp ((1-7/8)*D))^8 = _
+  rw [mul_pow,←Real.exp_nat_mul,show ((8:ℕ):ℝ)*((1-7/8)*D)=D by norm_num <;> ring,←hm]
+  ring
+
+#print axioms anchor_weight_eighth
+end AgrawalIV1

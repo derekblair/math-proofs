@@ -22,7 +22,8 @@
   exact squared-width correction. The resulting anchor bound is
   17/16. The pilot is an external exact rational replay, not a Lean
   kernel certificate of its 2,922 boxes. It does not verify other
-  tilts, q below 1/64, or n above 64.
+  tilts or n above 64. Lean separately closes the missing 0<q≤1/64
+  at this anchor for both signs and all n.
 
 ## Reproduce
 
@@ -37,8 +38,10 @@ python3 /path/to/sparse/anchor-pilot.py 64
 
 Lean exited 0 in both runs, with only propext, Classical.choice and
 Quot.sound for `signedHighMoment_ultrasparse` and `selfMode_fit_score_cover`.
-The 31,142-byte standalone input SHA-256 is
-`618ce6ccdacce52f038e811f16a4abc35f35b73250bd96b6e18a1dbc396988a4`.
+The 34,662-byte standalone input SHA-256 is
+`5abf9568d5c360a1343da7e6c95dc305a9a8110915b6bb814fc53186f75db12b`.
+The same Lean run verifies both small-intensity anchor lemmas and
+`anchor_weight_eighth`, the exact weight identity used by the script.
 The 350,504-byte fit replay SHA-256 is
 `79068dc6ca4226936f9fa083dac31f6da6fded7955209ceb3991f2fc61f77868`.
 The Python pilot exited 0: 2,922 cells, 5,844 signed comparisons, maximum
