@@ -71,3 +71,16 @@ Observed: 7,747 compact boxes and 15,494 signed comparisons over
 the 17 rates; 6,494 tiny-intensity interior weight checks and all
 17 geometric-tail guards; 8,025 anchor boxes and 16,050 signed
 comparisons through n=128. The terminal finite tables are external.
+
+## Lean verification of the analytic interfaces
+
+Run `lake env bash /path/to/sparse/verify-mesh.sh lean -j1 --stdin`.
+The input is 361,065 bytes, SHA-256 `4dacce8ae11937269d9560f1a7585f764a1347b4f1fcc8eb7e2631d7273d56e4`.
+Lean exited 0 and printed only propext, Classical.choice and Quot.sound
+for the following results: `signedFit_binomial_chord` (actual score
+constant 2/lo), `signedFit_secant` (one-sided tilt interpolation),
+`normalBinomialTerm_eq_mode_mass_rpow` (actual weights),
+`countMass_le_factorial_cap` and `selfMode_min_cap` (tiny-intensity
+envelopes), and `rational_tilt_weight_le` (the directed power test).
+The new `signed_fit_mode_block_cap` supports future sample-size slabs.
+The generated table and the full conjecture are not kernel certificates.
