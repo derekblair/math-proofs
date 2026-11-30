@@ -1,0 +1,84 @@
+
+def dotSparse (ls : List (Fin 108 × ℤ)) (v : V) : ℤ :=
+  ls.foldr (fun p acc => p.2 * v p.1 + acc) 0
+
+theorem sparse_add (ls : List (Fin 108 × ℤ)) (v w : V) :
+    dotSparse ls (v+w) = dotSparse ls v + dotSparse ls w := by
+  induction ls with
+  | nil => simp [dotSparse]
+  | cons p ps ih =>
+    simp only [dotSparse, List.foldr_cons] at ih ⊢
+    rw [ih]
+    simp only [Pi.add_apply, mul_add]
+    ring
+
+theorem sparse_smul (ls : List (Fin 108 × ℤ)) (c : ℤ) (v : V) :
+    dotSparse ls (c • v) = c • dotSparse ls v := by
+  induction ls with
+  | nil => simp [dotSparse]
+  | cons p ps ih =>
+    simp only [dotSparse, List.foldr_cons] at ih ⊢
+    rw [ih]
+    simp only [Pi.smul_apply, zsmul_eq_mul]
+    ring
+
+def readRow (i : Fin 108) : List (Fin 108 × ℤ) := rows[i.val]?.getD []
+def A : Module.End ℤ V where
+  toFun v i := dotSparse (readRow i) v
+  map_add' v w := by funext i; exact sparse_add _ _ _
+  map_smul' c v := by funext i; exact sparse_smul _ _ _
+
+def suffixList : List (Fin 108 × ℤ) :=
+  (List.finRange 108).map (fun i => (i, suffixVec[i.val]?.getD 0))
+
+def o : V →ₗ[ℤ] ℤ where
+  toFun := dotSparse suffixList
+  map_add' := sparse_add _
+  map_smul' := sparse_smul _
+
+def init : V := fun i => initVec[i.val]?.getD 0
+def remVector : V := ObservableRecurrence.recurrenceResidue A init
+
+def vectorAtPoint (j : Fin 108) : Prop :=
+  ((A^4) remVector) j =
+    (-remVector - (2:ℤ) • A remVector + (A^2) remVector + (2:ℤ) • (A^3) remVector) j
+
+instance (j : Fin 108) : Decidable (vectorAtPoint j) := by
+  unfold vectorAtPoint
+  infer_instance
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 3000000 in
+theorem span_certificate : ∀ j : Fin 108, vectorAtPoint j := by
+  decide
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 3000000 in
+theorem obs_certificate : o remVector = 0 ∧ o (A remVector) = 0 ∧
+    o ((A^2) remVector) = 0 ∧ o ((A^3) remVector) = 0 := by
+  decide
+
+theorem center_recurrence (n : ℕ) :
+    o ((A^(n+8)) init) =
+    -o ((A^n) init) - 2 * o ((A^(n+1)) init) - 3 * o ((A^(n+2)) init)
+     - o ((A^(n+3)) init) + o ((A^(n+4)) init) + 4 * o ((A^(n+5)) init)
+      + 2 * o ((A^(n+6)) init) + o ((A^(n+7)) init) := by
+  have h := obs_certificate
+  have hs : (A^4) remVector =
+      -remVector - (2:ℤ) • A remVector + (A^2) remVector + (2:ℤ) • (A^3) remVector :=
+    funext span_certificate
+  exact ObservableRecurrence.discharge A o init
+    (ObservableRecurrence.invisible_of_span A o remVector hs h.1 h.2.1 h.2.2.1 h.2.2.2) n
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 3000000 in
+theorem initial_certificate :
+    (List.range 8).map (fun n => o ((A^n) init)) =
+      [221,555,1366,3361,8296,20451,50413,124295] := by
+  decide
+
+#print axioms span_certificate
+#print axioms obs_certificate
+#print axioms center_recurrence
+#print axioms initial_certificate
+end FiniteTransferCertificate
