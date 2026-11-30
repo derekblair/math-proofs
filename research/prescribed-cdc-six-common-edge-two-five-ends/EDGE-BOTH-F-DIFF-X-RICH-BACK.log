@@ -1,0 +1,143 @@
+cut-capped minimal stencils 18675
+start 18398 literal 7384 canonical targets
+reverse color closure 10086 probes 32849325
+size 220 states 6 rounds 2
+size 210 states 8 rounds 1
+size 205 states 2 rounds 1
+size 200 states 13 rounds 1
+size 195 states 7 rounds 1
+size 190 states 49 rounds 2
+size 185 states 19 rounds 1
+size 180 states 51 rounds 1
+size 175 states 12 rounds 1
+size 170 states 126 rounds 1
+size 165 states 32 rounds 1
+size 160 states 235 rounds 2
+size 155 states 33 rounds 1
+size 150 states 48 rounds 1
+size 145 states 20 rounds 2
+size 140 states 184 rounds 1
+size 135 states 49 rounds 1
+size 130 states 365 rounds 2
+size 125 states 61 rounds 1
+size 120 states 183 rounds 1
+size 110 states 17 rounds 1
+size 105 states 7 rounds 1
+size 100 states 58 rounds 2
+size 95 states 8 rounds 1
+size 90 states 112 rounds 1
+size 85 states 22 rounds 1
+size 80 states 115 rounds 1
+size 75 states 8 rounds 1
+size 70 states 2 rounds 1
+size 65 states 4 rounds 1
+size 60 states 1 rounds 1
+size 50 states 2 rounds 1
+size 40 states 4 rounds 1
+size 35 states 1 rounds 1
+size 30 states 2 rounds 1
+size 25 states 4 rounds 1
+size 20 states 3 rounds 1
+literal births 4973981
+terminal 0 checks 45136 color 0 cut root 0 adv 0 states 0
+terminal 100 checks 19211504 color 0 cut root 0 adv 0 states 0
+terminal 200 checks 49098256 color 0 cut root 0 adv 0 states 0
+terminal 300 checks 72831409 color 0 cut root 0 adv 0 states 0
+terminal 400 checks 113376621 color 0 cut root 0 adv 0 states 0
+terminal 500 checks 135456560 color 0 cut root 0 adv 0 states 0
+terminal 600 checks 155431087 color 0 cut root 0 adv 0 states 0
+terminal 700 checks 184030569 color 0 cut root 0 adv 0 states 0
+terminal 800 checks 216161816 color 1 cut root 0 adv 0 states 0
+terminal 900 checks 255124981 color 1 cut root 0 adv 0 states 0
+terminal 1000 checks 272167218 color 1 cut root 0 adv 0 states 0
+terminal 1100 checks 314861471 color 1 cut root 0 adv 0 states 0
+terminal 1200 checks 342667788 color 1 cut root 0 adv 0 states 0
+terminal 1300 checks 362198028 color 1 cut root 0 adv 0 states 0
+terminal 1400 checks 429798379 color 1 cut root 0 adv 0 states 0
+terminal 1500 checks 486166589 color 1 cut root 0 adv 0 states 0
+terminal 1600 checks 580752759 color 3 cut root 0 adv 0 states 0
+terminal 1700 checks 606157894 color 3 cut root 0 adv 0 states 0
+terminal 1800 checks 648181273 color 3 cut root 0 adv 0 states 0
+terminal 1900 checks 677138204 color 3 cut root 0 adv 0 states 0
+terminal 2000 checks 704338934 color 3 cut root 0 adv 0 states 0
+terminal 2100 checks 750711047 color 3 cut root 0 adv 0 states 0
+terminal 2200 checks 841710115 color 3 cut root 0 adv 0 states 0
+terminal 2300 checks 894900691 color 3 cut root 0 adv 0 states 0
+terminal 2400 checks 958985260 color 9 cut root 0 adv 0 states 0
+terminal 2500 checks 1081263446 color 9 cut root 0 adv 0 states 0
+terminal 2600 checks 1152432287 color 43 cut root 0 adv 0 states 0
+terminal 2700 checks 1193037494 color 94 cut root 0 adv 0 states 0
+terminal 2800 checks 1250267806 color 94 cut root 0 adv 0 states 0
+terminal 2900 checks 1323268394 color 142 cut root 0 adv 0 states 0
+terminal 3000 checks 1373299355 color 142 cut root 0 adv 0 states 0
+terminal 3100 checks 1440322258 color 174 cut root 0 adv 0 states 0
+terminal 3200 checks 1548712523 color 174 cut root 0 adv 0 states 0
+terminal 3300 checks 1613442766 color 285 cut root 0 adv 0 states 0
+terminal 3400 checks 1645613737 color 285 cut root 0 adv 0 states 0
+terminal 3500 checks 1679612297 color 285 cut root 0 adv 0 states 0
+terminal 3600 checks 1710915969 color 285 cut root 0 adv 0 states 0
+terminal 3700 checks 1805983721 color 289 cut root 0 adv 0 states 0
+terminal 3800 checks 1847576145 color 289 cut root 0 adv 0 states 0
+terminal 3900 checks 1884516125 color 289 cut root 0 adv 0 states 0
+terminal 4000 checks 1953053246 color 289 cut root 0 adv 0 states 0
+terminal 4100 checks 2036151213 color 289 cut root 0 adv 0 states 0
+terminal 4200 checks 2118242383 color 353 cut root 0 adv 0 states 0
+terminal 4300 checks 2185936871 color 357 cut root 0 adv 0 states 0
+terminal 4400 checks 2266346445 color 358 cut root 0 adv 0 states 0
+terminal 4500 checks 2340109587 color 433 cut root 0 adv 0 states 0
+terminal 4600 checks 2379584592 color 433 cut root 0 adv 0 states 0
+terminal 4700 checks 2423762668 color 433 cut root 0 adv 0 states 0
+terminal 4800 checks 2459458400 color 433 cut root 0 adv 0 states 0
+terminal 4900 checks 2512447123 color 433 cut root 0 adv 0 states 0
+terminal 5000 checks 2585628050 color 433 cut root 0 adv 0 states 0
+terminal 5100 checks 2712035263 color 433 cut root 0 adv 0 states 0
+terminal 5200 checks 2800834305 color 439 cut root 0 adv 0 states 0
+terminal 5300 checks 2868451481 color 439 cut root 0 adv 0 states 0
+terminal 5400 checks 2918860453 color 439 cut root 0 adv 0 states 0
+terminal 5500 checks 2991713758 color 439 cut root 0 adv 0 states 0
+terminal 5600 checks 3114012252 color 440 cut root 0 adv 0 states 0
+terminal 5700 checks 3215255638 color 475 cut root 0 adv 0 states 0
+terminal 5800 checks 3317918335 color 550 cut root 0 adv 0 states 0
+terminal 5900 checks 3455471771 color 1570 cut root 0 adv 0 states 0
+terminal 6000 checks 3537688471 color 1586 cut root 0 adv 0 states 0
+terminal 6100 checks 3622391230 color 1606 cut root 0 adv 0 states 0
+terminal 6200 checks 3702995498 color 1670 cut root 0 adv 0 states 0
+terminal 6300 checks 3770457695 color 1674 cut root 0 adv 0 states 0
+terminal 6400 checks 3886221803 color 1756 cut root 0 adv 0 states 0
+terminal 6500 checks 3993574309 color 2857 cut root 0 adv 0 states 0
+terminal 6600 checks 4017304372 color 2857 cut root 0 adv 0 states 0
+terminal 6700 checks 4073154667 color 2877 cut root 0 adv 0 states 0
+terminal 6800 checks 4130381341 color 2879 cut root 0 adv 0 states 0
+terminal 6900 checks 4222932178 color 3085 cut root 0 adv 0 states 0
+terminal 7000 checks 4370599847 color 3093 cut root 0 adv 0 states 0
+terminal 7100 checks 4575086164 color 3854 cut root 0 adv 0 states 0
+terminal 7200 checks 4685211140 color 4357 cut root 0 adv 0 states 0
+terminal 7300 checks 4896682502 color 6007 cut root 0 adv 0 states 0
+terminal 7400 checks 5093193825 color 8187 cut root 0 adv 0 states 0
+terminal 7500 checks 5116289800 color 8187 cut root 0 adv 0 states 0
+terminal 7600 checks 5154974819 color 8187 cut root 0 adv 0 states 0
+terminal 7700 checks 5182092331 color 8187 cut root 0 adv 0 states 0
+terminal 7800 checks 5221053970 color 8187 cut root 0 adv 0 states 0
+terminal 7900 checks 5249212717 color 8187 cut root 0 adv 0 states 0
+terminal 8000 checks 5283551131 color 8187 cut root 0 adv 0 states 0
+terminal 8100 checks 5316639887 color 8187 cut root 0 adv 0 states 0
+terminal 8200 checks 5350671109 color 8187 cut root 0 adv 0 states 0
+terminal 8300 checks 5387190031 color 8187 cut root 0 adv 0 states 0
+terminal 8400 checks 5427078084 color 8203 cut root 0 adv 0 states 0
+terminal 8500 checks 5469834671 color 8212 cut root 0 adv 0 states 0
+terminal 8600 checks 5508042313 color 8212 cut root 0 adv 0 states 0
+terminal 8700 checks 5550365916 color 8212 cut root 0 adv 0 states 0
+terminal 8800 checks 5585611857 color 8212 cut root 0 adv 0 states 0
+terminal 8900 checks 5648731028 color 8245 cut root 0 adv 0 states 0
+terminal 9000 checks 5721394307 color 8264 cut root 0 adv 0 states 0
+terminal 9100 checks 5797701830 color 8298 cut root 0 adv 0 states 0
+terminal 9200 checks 5858585500 color 8362 cut root 0 adv 0 states 0
+terminal 9300 checks 5911406703 color 8412 cut root 0 adv 0 states 0
+terminal 9400 checks 5929865559 color 8412 cut root 0 adv 0 states 0
+terminal 9500 checks 5950687908 color 8412 cut root 0 adv 0 states 0
+terminal 9600 checks 5976807302 color 8412 cut root 0 adv 0 states 0
+terminal 9700 checks 6003195826 color 8412 cut root 0 adv 0 states 0
+terminal 9800 checks 6026297969 color 8412 cut root 0 adv 0 states 0
+terminal 9900 checks 6059511453 color 8412 cut root 0 adv 0 states 0
+terminal 10000 checks 6083052856 color 8412 cut root 0 adv 0 states 0
+DONE states 10086 checks 6114382805 color 8412 cut root 0 adv 0 states 0
