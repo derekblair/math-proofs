@@ -29,7 +29,12 @@ theorem full_base_window_hamilton {n q a b : Nat}
   checked_window_produces_hamilton_walk baseTable full_base_window_checked hn hn' key hs ht
 #print axioms all_orders
 #print axioms all_base_paths
+theorem full_base_window_all_endpoints {n : Nat} (hn : 12 ≤ n) (hu : n ≤ 70)
+    (s t : Fin (2*n)) (ne : s≠t) (color : admissible n s.1 t.1) :
+    ∃ p : (graph n hn).Walk s t, p.IsHamiltonian :=
+  checked_base_window_arbitrary_endpoints baseTable full_base_window_checked hn hu s t ne color
 #print axioms full_base_window_hamilton
+#print axioms full_base_window_all_endpoints
 end PetersenFiveBase
 `;
  return R;

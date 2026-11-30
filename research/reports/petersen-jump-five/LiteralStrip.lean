@@ -539,3 +539,112 @@ theorem local_paths_replacement (mask spokes : Nat) (codes : List (List Nat))
 
 #print axioms local_paths_replacement
 end PetersenFivePump
+
+namespace PetersenFivePump
+
+def zipper (v : Nat) : List (Nat×Nat) → List Nat
+  | [] => [v,13]
+  | (a,b)::rest => v::a::zipper b rest
+
+def exteriorSuccessors (E : Array Nat) (v : Nat) : List (Nat×Nat) → Prop
+  | [] => E[v]! = 13
+  | (a,b)::rest => E[v]! = a ∧ exteriorSuccessors E b rest
+
+def interiorPairs (M : Array Nat) (pairs : List (Nat×Nat)) : Prop :=
+  ∀ e∈pairs, e.1<12 ∧ e.2<12 ∧ M[e.1]! = e.2
+
+private theorem zipper_head (v : Nat) (pairs : List (Nat×Nat)) :
+    (zipper v pairs).head?=some v := by
+  cases pairs <;> rfl
+
+private theorem zipper_last (v : Nat) (pairs : List (Nat×Nat)) :
+    (zipper v pairs).getLast?=some 13 := by
+  induction pairs generalizing v with
+  | nil => rfl
+  | cons g gs ih =>
+    obtain ⟨a,b⟩ := g
+    cases gs with
+    | nil => simp [zipper]
+    | cons h hs => simpa only [zipper,List.getLast?_cons_cons] using ih b
+
+theorem route_of_ordered_cut (M E : Array Nat) (pairs : List (Nat×Nat)) (v fuel : Nat)
+    (hf : pairs.length < fuel) (mid : interiorPairs M pairs)
+    (ext : exteriorSuccessors E v pairs) :
+    route M E fuel v = zipper v pairs := by
+  induction pairs generalizing v fuel with
+  | nil =>
+    cases fuel with
+    | zero => simp at hf
+    | succ f =>
+      change E[v]! = 13 at ext
+      simp [route,zipper,ext]
+  | cons g rest ih =>
+    obtain ⟨a,b⟩ := g
+    cases fuel with
+    | zero => simp at hf
+    | succ f =>
+      obtain ⟨ha,hb,hm⟩ := mid (a,b) (by simp)
+      have sub : interiorPairs M rest := fun e he => mid e (List.mem_cons_of_mem _ he)
+      change E[v]! = a ∧ exteriorSuccessors E b rest at ext
+      simp only [route,ext.1,show a≠13 by omega,ite_false,hm,zipper]
+      rw [ih b f (by simpa using hf) sub ext.2]
+
+theorem joins_of_ordered_cut (M E : Array Nat) (pairs : List (Nat×Nat)) (v fuel : Nat)
+    (hf : pairs.length < fuel) (mid : interiorPairs M pairs)
+    (ext : exteriorSuccessors E v pairs) :
+    joins M E fuel v (2*pairs.length)=true := by
+  induction pairs generalizing v fuel with
+  | nil =>
+    cases fuel with
+    | zero => simp at hf
+    | succ f =>
+      change E[v]! = 13 at ext
+      simp [joins, ext]
+  | cons g rest ih =>
+    obtain ⟨a,b⟩ := g
+    cases fuel with
+    | zero => simp at hf
+    | succ f =>
+      obtain ⟨ha,hb,hm⟩ := mid (a,b) (by simp)
+      have sub : interiorPairs M rest := fun e he => mid e (List.mem_cons_of_mem _ he)
+      change E[v]! = a ∧ exteriorSuccessors E b rest at ext
+      simp only [joins,ext.1,show a≠13 by omega,show ¬12≤a by omega,
+        show ¬12≤b by omega,hm,ite_false,List.length_cons,B]
+      have e : 2*(rest.length+1)-2=2*rest.length := by omega
+      rw [e]
+      exact ih b f (by simpa using hf) sub ext.2
+
+private theorem ordered_steps (M E : Array Nat) (pairs : List (Nat×Nat)) (v : Nat) (hv:v<14)
+    (mid : interiorPairs M pairs) (ext : exteriorSuccessors E v pairs) :
+    steps M E (zipper v pairs)=true := by
+  induction pairs generalizing v with
+  | nil =>
+    change E[v]! = 13 at ext
+    simp [zipper,steps,edgeTest,hv,ext]
+  | cons g rest ih =>
+    obtain ⟨a,b⟩ := g
+    obtain ⟨ha,hb,hm⟩ := mid (a,b) (by simp)
+    have sub : interiorPairs M rest := fun e he => mid e (List.mem_cons_of_mem _ he)
+    change E[v]! = a ∧ exteriorSuccessors E b rest at ext
+    have ok : steps M E (zipper b rest)=true := ih b (by omega) sub ext.2
+    cases rest <;>
+      simpa [zipper,steps,edgeTest,hv,ha,hb,hm,ext.1] using ok
+
+theorem explicit_of_ordered_cut (M E : Array Nat) (pairs : List (Nat×Nat))
+    (hf : pairs.length < 8) (mid : interiorPairs M pairs) (ext : exteriorSuccessors E 12 pairs)
+    (covers : ∀ z, supported M z → z∈zipper 12 pairs) :
+    explicitRoute M E=true := by
+  unfold explicitRoute
+  rw [route_of_ordered_cut M E pairs 12 8 hf mid ext]
+  simp only [Bool.and_eq_true,decide_eq_true_eq,zipper_head,zipper_last]
+  refine ⟨⟨⟨by trivial,by trivial⟩, ordered_steps M E pairs 12 (by decide) mid ext⟩,?_⟩
+  apply List.all_eq_true.mpr
+  intro z hz
+  by_cases h : supported M z
+  · simpa [h] using covers z h
+  · simp [h]
+
+#print axioms route_of_ordered_cut
+#print axioms joins_of_ordered_cut
+#print axioms explicit_of_ordered_cut
+end PetersenFivePump
