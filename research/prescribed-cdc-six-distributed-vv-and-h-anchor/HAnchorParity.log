@@ -1,0 +1,5 @@
+'HAnchorParity.anchor_translate' does not depend on any axioms
+'HAnchorParity.surrogate' does not depend on any axioms
+'HAnchorParity.split_missing' does not depend on any axioms
+'HAnchorParity.deficit_contradiction' depends on axioms: [propext, Quot.sound]
+'HAnchorParity.pinned_two_cut_contradiction' depends on axioms: [propext, Quot.sound]

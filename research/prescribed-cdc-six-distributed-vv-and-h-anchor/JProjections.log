@@ -1,0 +1,8 @@
+'JProjections.exact_lower_closure' depends on axioms: [propext]
+'JProjections.covered_subset' depends on axioms: [propext, Quot.sound]
+'JProjections.support_roles_gate' depends on axioms: [propext]
+'JProjections.all_depth_gate' depends on axioms: [propext, Quot.sound]
+'JProjections.double_horizontal_any_support' depends on axioms: [propext]
+'JProjections.nonsingleton_any_support' depends on axioms: [propext]
+'JProjections.vertical_outside_six' depends on axioms: [propext]
+'JProjections.double_horizontal_all_depth' depends on axioms: [propext, Quot.sound]

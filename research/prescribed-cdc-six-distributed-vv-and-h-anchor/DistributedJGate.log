@@ -1,0 +1,2 @@
+'DistributedJGate.stencil_full_menu' depends on axioms: [propext]
+'DistributedJGate.rooted_full_menu' depends on axioms: [propext, Quot.sound]
