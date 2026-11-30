@@ -1,0 +1,3 @@
+'Erdos151Order61.wingReduction' depends on axioms: [propext, Quot.sound]
+'Erdos151Order61.fiveAntiCapacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151Order61.coreDegreeSixRange' depends on axioms: [propext, Quot.sound]
