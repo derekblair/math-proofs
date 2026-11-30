@@ -46,7 +46,7 @@ theorem endpoint_zero_le {n : ℕ} (hn : 0<n) {p x : ℝ}
   have hl : 0≤-log (1-p) := neg_nonneg.mpr (log_nonpos (by linarith) (by linarith))
   exact mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg (by linarith) hn'.le) hl
 
-private theorem endpoint_top_le {n : ℕ} (hn : 0<n) {p x : ℝ}
+theorem endpoint_top_le {n : ℕ} (hn : 0<n) {p x : ℝ}
     (hp : 0<p) (hp1 : p<1) (hx : x<1) : tiltedTerm n p x n ≤ 1 := by
   rw [tiltedTerm_eq hn le_rfl hp hp1]
   have hc : 0 < (n:ℝ) := by exact_mod_cast hn
