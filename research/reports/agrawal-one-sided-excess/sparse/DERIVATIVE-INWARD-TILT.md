@@ -39,3 +39,17 @@ assert Q(3,5)+Q(51,1000)+Q(62,1000)<2/ehi
 ```
 
 The middle window is compact in σ∈[1/4,288], even as p→0. A future interval certificate can parameterize k/n=sin²θ to remove both square-root endpoint weights. The log singularity at p→0 needs an analytic cap before compact interval replay.
+
+## Removing the p→0 singularity in the middle window
+
+For every n≥1, the inward derivative is <0.645 if 0<p≤exp(−64) and 1/4≤σ≤288 (no lower bound on q in this claim). Write r=k/n and K=KL(r||p). For r≥sqrt(p),
+
+    K ≥ r(log(r/p)−1) ≥ 31r.
+
+The first inequality uses (1−r)log(1−r)≥−r and the nonnegative contribution of −(1−r)log(1−p). The second uses log(r/p)≥32. Split the signed sum into three parts.
+
+1. Below sqrt(p), the sum of the self-mode masses is at most 2sqrt(n sqrt(p))/sqrt(π), by the previous lower-half bound and decreasing integral comparison. The zero endpoint is not on the inward sign. The scaled derivative is therefore bounded by 4sqrt(σ)p^(1/4)/(e sqrt(π)) < 0.001, using sqrt(σ)<17, e>2, and p^(1/4)≤exp(−16)<2^(-16).
+2. For sqrt(p)≤r≤1/2 use F(z)≤(2/e)exp(−z/2), which is the maximum bound for z exp(−z/2). In the self-mode envelope, bound the sum of k^(-1/2) exp(−31σ k/(2n)) by its integral on [0,∞), since the function is decreasing. The integral is sqrt(2π n/(31σ)). The scaled derivative is consequently at most 4sqrt(2)/(e sqrt(31)) < 0.45, using sqrt(2)<3/2, e>8/3, and sqrt(31)>5.
+3. For r>1/2, aD≥31σ/2. The sum of self-mode masses is at most 1+sqrt(2n/π), including the k=n endpoint. Monotonicity of F above 1 bounds the scaled derivative by 2sqrt(σ)(1/sqrt(n)+sqrt(2/π)) F(31σ/2). Since σ^(3/2)exp(−31σ/2) decreases for σ≥1/4, evaluate at σ=1/4, and use 1/sqrt(n)+sqrt(2/π)<2 and exp(31/8)>40. The result is < 31/160 = 0.19375.
+
+The sum is <0.645. For the elementary exponential claim, the finite sum of (31/8)^j/j! for 0≤j≤8 is >40. In particular any remaining inward continuum certificate needs only p∈[exp(−64),1/2] (or log-scaled probability on the corresponding compact interval).
