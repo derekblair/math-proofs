@@ -1,0 +1,15 @@
+# Kernel-checked building blocks for the global ambiguity gap
+
+These files mechanize substantial parts of the neighboring written half-degree gap proof. Run `bash path/to/verify.sh` from a math-proofs checkout with its pinned Lake dependencies built. The check isolates compiled modules in a temporary directory. This is partial verification, not an end-to-end theorem claim.
+
+- `SupportMatrices.lean`: natural matrix multiplication has Boolean support composition; one positive return walk amplifies multiplicity exponentially; a support-preserving bounded prefix replacement gives constant domination after any suffix. The exponential lower bound cannot fit a uniform polynomial upper bound.
+- `WordRuns.lean`: matrix semantics for words and powers, and the actual within-SCC unit bound for a productive trimmed component, expressed by positive access, return and exit words and the global polynomial promise.
+- `LengthPeriod.lean`: every finite-state trajectory is eventually periodic; the products of words of each exact length form one finite subset trajectory. Equal residues past a common threshold have identical attained support sets.
+- `PumpMonoid.lean`: idempotent powers and the cap and intervening-gap identities for arbitrary marked blocks.
+- `RamseyPairs.lean`: explicit multicolor ordered Ramsey bound on a finite color type; the four-cut interval corollary gives three adjacent subwords of the same idempotent support.
+- `BadHypergraph.lean`: exact finite hyperedge incidence counts and an independent t-subset by strict averaging.
+- `CrossingCharge.lean`: counting d-subsets over per-run crossed-window sets bounds the total bad subsets and connects directly to the avoidance threshold.
+- `SccTraceBudget.lean`: local unit/support assumptions yield crossing-class invariance. Each small class is bounded by testing just the exponents in that class, and the sum is controlled by the corresponding binomial bound.
+- `TraceMatrix.lean`: the alternating natural-matrix score is exactly its finite boundary-trace sum, and the crossing-class bound applies directly to these matrix products.
+
+The remaining integration includes extracting bounded windows and a large equal-type set from an arbitrary input word, deriving the crossed-window cardinality directly from the accepted-run SCC chains, turning the selected windows into the finite monoid witness in the same length class, and combining the length and growth bounds into both asymptotic branches. The sharp binary examples and PSPACE argument are written, not formally verified by these modules. All displayed axioms are Lean's standard ones; no `sorry`, project-specific axioms, or untrusted native evaluation are used.
