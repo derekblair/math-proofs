@@ -1,0 +1,91 @@
+# Six marks, one common edge: two/five against three/five
+
+Let a trivalent tree have its leaves identified into six nonempty marks.
+Require every cut separating marks nontrivially to have size at least four.
+At the two ends of one edge assume proper exterior supports of sizes
+(2,5) and (3,5), each pair covering all six marks. Every edge in the
+common intersection of the six mark Steiner subtrees has all six
+marks on both sides. The four exterior arms here all lack a mark,
+so this intersection is exactly the displayed edge. This is a
+single scoped case, not arbitrary six-mark flow.
+
+Normalize the two-support arm to {0,1} with 0 omitted from its five-arm
+companion. The opposite three-support arm contains y, the mark omitted
+from its adjacent five-arm. If y is 0 or 1, the other of 0,1 may or
+may not be in that three-set; each choice gives one orbit. If y
+is different, put y=2 and test the four possible membership patterns
+for 0 and 1. The literal eight representatives as (omitted, small mask)
+are (0,7), (0,13), (1,7), (1,14), (2,7), (2,13), (2,14), (2,28).
+Their coverage and distinctness are checked in ordinary Lean.
+Source code tags a shape with 64 times the omitted mark plus the mask.
+
+## Exact local reduction
+
+The files use the already checked small-profile and old-five
+catalogues and the prior arbitrary-depth rich reverse cover. A genuine
+pure-pair stabilizer first solves the quotient by merging two marks
+and restoring their loads. If both original five-support arms contain
+an H line, they promote to complete six-support lines in intersecting
+directions since each is paired with a non-mono companion containing
+its omitted mark; details are the old H/H promotion lemma. Otherwise
+one known five profile is finite and lacks H, so test both possible
+directions in the rich case.
+
+Fix A on the central stem. For each local endpoint, one ordinary
+palette orientation recodes its small arm by L=(A B) and its old-five
+arm by R=(A C B). The other orientation is its image under tau, the
+simultaneous B/C swap. It suffices to fix the orientation of the left
+end and run both possibilities on the right because tau is an
+involution common to both. For given small loads and a right
+five-load, get the right physical vector (both alternatives), then
+XOR the specified left small load. If the omitted coordinate 0
+does not vanish, there is no left five match. Otherwise the result
+determines exactly one native old left load, since its last digit
+is forced by the stem. Use the literal preimage for an unknown
+right load. The complement of both old-tau mates of all matched slots
+is exactly the allowable no-meeting mask for the unknown side.
+Independent Python checks this with all six physical coordinates
+for 2,048 fixtures over eight shapes and both choices of unknown.
+
+Paired cut caps never optimize the two stem placements separately.
+For each projected five cut, both placements of its missing label use
+the same upper pair. The cut lookup returns simultaneous frontiers
+of the lower requirements; any empty or unattainable scalar gate
+cannot be part of a robust instance. Enlarging a no-meeting mask or
+raising caps only creates possible additional branches, so every
+negative exact stage is monotone sound.
+
+For both thin five arms, test all 17,595 labelled known-five lower
+stencils with capped known owner cohorts, all three exact two-arm
+states, and all six cap-minimal three-arm stencils. Compare against
+the exact 298,615 labelled possible unknown thin profiles. Restore
+every surviving known-five and three-arm owner (largest eligible
+lower stencil, with its explicit tie order). The exact total is
+294,793,748 literal pair probes and 18,723,675 color-disjoint
+outcomes; none survives all necessary paired cuts.
+
+## Replay and strength
+
+When a five arm is rich, choose the opposite finite no-H row.
+Enumerate its role-preserving orbits along with every small companion
+case, allowing overcaps for the three-arm owners. Use exact bitmap
+membership for terminal birth containment across every state in the
+arbitrary-depth reverse cover, and mark every ancestor of every
+potentially compatible state on the conservative color graph.
+In this case the conservative pass is already decisive. There are
+37,760 distinct literal upper targets, 24,234 canonical starting
+states, and 33,953 reverse states after closure. The terminal check
+covers 15,106,821,694 logical labelled birth proposals. Of 12,931
+exact colour inclusions, none fits either an initial or advected
+paired demand. No live root remains to refine. A separate direct
+literal subset routine checks every one of up to 64 births for each
+of 12,599 stride-sampled bitmap blocks and agrees. The cap-stabilizer
+audit checks 71,459 substitutions (65,001 rich), so that deduplicating
+identical colour rows under relabelling does not discard another cap.
+
+Run `./replay.sh FIVE.txt FOUR.txt` with C++20, Python 3, gzip and
+Lean 4.27. The two input SHA-256 pins are the exact files generated by
+the corresponding existing catalogue source recipes. Lean checks the
+finite shape orbits and local dominance/bitmap arguments, not the
+whole graph theorem; the finite terminal computation and exact literal
+differential checks are independently replayable.
