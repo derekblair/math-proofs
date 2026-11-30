@@ -384,3 +384,10 @@ from the cap on rich light pairs and the contact cap for nonrich
 endpoints, including padding unmatched slots. The ambient cover
 argument still has to supply those hypotheses in the top-level Lean
 theorem.
+
+`GainHundredCoverPorts.lean` translates the small-cover cycle
+construction into the cap on rich light matching pairs. It derives
+the required disjoint vertex classes and counts actual ambient
+heavy-mate contacts. This supplies the rich-pair premise of the
+selected-edge budget. The cover alternative and final sharper
+cutoff are not yet assembled in Lean.
