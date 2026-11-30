@@ -46,7 +46,7 @@ private theorem relation_left_member {A B : Type*} {R : A → B → Prop}
 
 /-- Each chosen missing edge becomes a disjoint three-vertex
 path whose two endpoints are roots and whose interior is free. -/
-theorem missing_matching_word_pack (G : SimpleGraph V) [DecidableRel G.Adj]
+theorem missing_matching_word_pack_exact (G : SimpleGraph V) [DecidableRel G.Adj]
     (S Z : Finset V) (hSZ : Disjoint S Z)
     (M : Finset (Sym2 V)) (hM : EdgeMatching Gᶜ M)
     (hIn : ∀ e ∈ M, ∀ a ∈ e, a ∈ S)
@@ -56,7 +56,8 @@ theorem missing_matching_word_pack (G : SimpleGraph V) [DecidableRel G.Adj]
       P.flatten.Nodup ∧
       (∀ p ∈ P, AnchoredBlock G.Adj S p ∧ p.length=3) ∧
       (∀ v ∈ P.flatten, v ∈ S ∪ Z) ∧
-      (P.flatten.toFinset ∩ S).card = 2*M.card := by
+      (P.flatten.toFinset ∩ S).card = 2*M.card ∧
+      ∀ a ∈ P.flatten.toFinset ∩ S, ∃ e ∈ M, a ∈ e := by
   classical
   obtain ⟨O,_⟩ := MatchingOrientation.exists_prioritized M (fun _ ↦ True)
   let e := M.attach.toList
@@ -88,8 +89,15 @@ theorem missing_matching_word_pack (G : SimpleGraph V) [DecidableRel G.Adj]
       induction t with
       | nil => simp
       | cons j t ih => simp [ih]; omega
-    refine ⟨P,hL.trans heL,by simpa [heL] using hPL,hPN,hA,hI,?_⟩
-    rw [hF,List.toFinset_card_of_nodup hEN,hLen,heL]
+    refine ⟨P,hL.trans heL,by simpa [heL] using hPL,hPN,hA,hI,?_,?_⟩
+    · rw [hF,List.toFinset_card_of_nodup hEN,hLen,heL]
+    · intro a ha
+      rw [hF] at ha
+      obtain ⟨i,_,hai⟩ := List.mem_flatMap.mp (List.mem_toFinset.mp ha)
+      simp only [List.mem_cons,List.not_mem_nil,or_false] at hai
+      rcases hai with rfl|rfl
+      · exact ⟨i.val,i.property,O.root_mem i⟩
+      · exact ⟨i.val,i.property,O.partner_mem i⟩
   intro e' f' hR
   induction hR with
   | nil => intro _ _; exact ⟨[],by simp⟩
@@ -179,6 +187,22 @@ theorem missing_matching_word_pack (G : SimpleGraph V) [DecidableRel G.Adj]
       · rcases hRepr x h with h | h
         · exact Or.inl (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h))
         · exact Or.inr (List.mem_cons_of_mem _ h)
+
+/-- Each chosen missing edge becomes a disjoint three-vertex
+path whose two endpoints are roots and whose interior is free. -/
+theorem missing_matching_word_pack (G : SimpleGraph V) [DecidableRel G.Adj]
+    (S Z : Finset V) (hSZ : Disjoint S Z)
+    (M : Finset (Sym2 V)) (hM : EdgeMatching Gᶜ M)
+    (hIn : ∀ e ∈ M, ∀ a ∈ e, a ∈ S)
+    (hPool : ∀ a ∈ S, ∀ b ∈ S, Gᶜ.Adj a b →
+      M.card ≤ (Z.filter (fun z ↦ G.Adj a z ∧ G.Adj z b)).card) :
+    ∃ P : List (List V), P.length=M.card ∧ P.flatten.length=3*M.card ∧
+      P.flatten.Nodup ∧
+      (∀ p ∈ P, AnchoredBlock G.Adj S p ∧ p.length=3) ∧
+      (∀ v ∈ P.flatten, v ∈ S ∪ Z) ∧
+      (P.flatten.toFinset ∩ S).card = 2*M.card := by
+  obtain ⟨P,h1,h2,h3,h4,h5,h6,_⟩ := missing_matching_word_pack_exact G S Z hSZ M hM hIn hPool
+  exact ⟨P,h1,h2,h3,h4,h5,h6⟩
 
 #print axioms oriented_edges_word_nodup
 #print axioms missing_matching_word_pack

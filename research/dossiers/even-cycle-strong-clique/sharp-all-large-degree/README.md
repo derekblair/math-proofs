@@ -639,3 +639,44 @@ ask for any edge between different path blocks. It can therefore
 be combined with the singleton-reservoir cycle and a separately
 prescribed return path, rather than requiring all four edges
 between pairs of blocks. The extremal assembly is still pending.
+
+**Stronger uncapped cutoff (written, key cycle lemma in Lean).**
+`MissingMatchingReturn.lean` verifies in Lean that m lifted missing
+pairs and a prescribed outside return path of length p vertices form
+a simple cycle of length |S|+m+p−2. The reservoir needs
+|S|≥2D+3(m+1). The submatching avoids both prescribed endpoints by
+discarding at most two matching edges. Replay with
+`replay-missing-matching-return.sh`.
+
+Put K=k−1≥200. The written proof improves the unconditional cutoff
+to Δ≥7K−floor(K/56)+1. In fact the half-K upper bound now holds without
+a degree cap on the missing-root graph when 2≤l≤floor(K/28).
+Let D=floor(7q/20) and X be the roots exceeding D in missing degree.
+Write r=|X|. The verified Erdős–Gallai and degree-sum bounds give
+(D+1)r≤ql and hence 7r<20l. The existing cover-or-matching split
+shows that either there is a missing-edge cover of size c≤2l+3r−2,
+or the low-root set S=I minus X has a missing matching of size l+r.
+
+In the cover case use the existing rich-pair argument. Its three
+geometry conditions follow from q≥55l+1, c<74l/7−2, and
+m'=floor(l/3)+1≤l/3+1:
+5c+4m'+floor(l/2)≤q, 3c+2m'+4≤q, and
+2m'+c≤floor(q/2)+1. Thus at most floor(l/3) pairs are rich.
+In the matching case, two low mate contacts of a light endpoint
+make a five-vertex return word. Take m=l+r−2 lifted pairs,
+avoiding its two roots. Each missing pair has at least k free
+common neighbors, enough because m≤k. The cycle lemma applies
+since 2D+3(l+r−1)+r≤q, from 2D≤7q/10, 7r<20l, q≥55l+1.
+Its cycle length is |S|+m+3=2k. Therefore each light endpoint
+has at most r+1≤floor(q/2) mate contacts, so none is rich.
+Both cases feed the earlier half-K incidence argument since
+q≥3 floor(K/2). The geometry is also checked in
+`check-small-window-28.py`; that is not a proof.
+
+For the unconditional cutoff let g=floor(K/56). Zero/one deficits
+and q≤k are already covered by stronger results. For other deficits
+l>floor(K/28), l≥2g+1 and q≤2(K−g), so 2b≤ql gives
+b+1≤l(K−g+1) for the number b of missing edges on the heavy roots.
+The exact density budget closes at Δ≥7K−g+1. The graph-level
+composition and geometry changes are written only, not yet checked
+end-to-end in Lean. The unrestricted half-K cutoff remains open.
