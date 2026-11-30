@@ -463,3 +463,13 @@ common neighbors in a disjoint external pool, there is a simple
 four-edge return through a light port, the matching-branch budget, and
 the stronger cutoff assembly are not yet supplied by this Lean supplement.
 Replay with `replay-dense-block-lift.sh`.
+
+**Four-edge ambient return and light-port cap (Lean).**
+`DenseBlockReturn.lean` closes a simple ambient path through the two
+matching partners and the light vertex, checking all three are outside
+the path and pairwise distinct. Given a `2*k-3`-vertex ambient path
+between any pair of low roots, it proves that a light endpoint can meet
+at most `X.card + 1` heavy partners in the host: at most one with a low
+root, and at most one for each excluded high root. The application of the
+dense-path hypotheses to the heavy decomposition and the final sharper
+bound remain in progress. Replay with `replay-dense-block-return.sh`.
