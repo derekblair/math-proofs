@@ -33,3 +33,5 @@ Run `node independent.js` for independent literal checks: each short catalogue t
 * [Richter, Hamilton paths in generalized Petersen graphs](https://www.sciencedirect.com/science/article/pii/S0012365X13001064), finite determination at fixed jump.
 * [Cygan, Kratsch and Nederlof, Fast Hamiltonicity Checking via Bases of Perfect Matchings](https://arxiv.org/abs/1211.1506), definition of the basis and the factorization.
 * [Dupuis and Wagon, finite experiments](https://stanwagon.com/public/dupuiswagonrevised.pdf). The public fixed-jump-eight priority check is incomplete: a direct Google query was unavailable; no novelty priority is asserted.
+
+[Extreme-flux rail obstruction](ODD-JUMP-PERIOD.md): a universal local replacement for odd jump `k` must add a multiple of `k+1` columns. The forced boundary state gives a full rail cycle. The report spells out why this is only a local-method obstruction, not a counterexample to the conjecture.
