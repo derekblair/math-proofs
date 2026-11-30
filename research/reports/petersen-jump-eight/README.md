@@ -37,3 +37,5 @@ Run `node independent.js` for independent literal checks: each short catalogue t
 [Extreme-flux rail obstruction](ODD-JUMP-PERIOD.md): a universal local replacement for odd jump `k` must add a multiple of `k+1` columns. The forced boundary state gives a full rail cycle. The report spells out why this is only a local-method obstruction, not a counterexample to the conjecture.
 
 [Exact one-defect identity strips](ONE-DEFECT-IDENTITY.md): for every odd jump, an explicit block of width `3(k+1)` restores any alternating boundary mask with one changed bit and preserves every rail. This pumps all such signatures with no exterior conditions. A literal independent check covers 8,316 masks through jump 127; the general one-defect proof is written, not all Lean.
+
+[Period for every addition-only alternating mask](ADDITION-MASK-PERIOD.md): any supermask of either alternating extreme has an exact identity pump. A single-period word gives cycles of length `2t+1` for runs of `t` added positions, or an inner `k`-cycle in a full mask. The literal replay checked 17,048 cases. The argument is written; no claim for mixed or unrestricted masks.
