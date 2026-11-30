@@ -8,13 +8,13 @@ from itertools import count
 g=import_module("moments")
 
 
-def symbolic(rows,N,anchors,count):
+def symbolic(rows,N,anchors,count,cast=Q):
     """Linear rather than numeric RHS. Dependent rows are redundant on
     the old-derivative vectors that truly arise, and are not used."""
     piv={}
     for a,right in rows:
-        v={j:Q(c) for j,c in a.items() if c}
-        rhs=[Q(i==right) if right is not None else Q(0) for i in range(count)]
+        v={j:cast(c) for j,c in a.items() if c}
+        rhs=[cast(int(right is not None and i==right)) for i in range(count)]
         while v:
             j=min(v)
             if j not in piv:
@@ -32,7 +32,7 @@ def symbolic(rows,N,anchors,count):
     forms={}
     for j in reversed(range(N)):
         if j not in piv:
-            forms[j]=([Q(0)]*count,{j:Q(1)})
+            forms[j]=([cast(0)]*count,{j:cast(1)})
             continue
         row,rhs=piv[j]
         free={}
