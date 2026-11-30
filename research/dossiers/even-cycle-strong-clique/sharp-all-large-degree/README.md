@@ -591,3 +591,28 @@ With at least 2D+d singletons it yields a simple cycle containing
 all prescribed path vertices and singleton vertices, with their
 total as its exact length. Replay with `replay-singleton-chain.sh`.
 Application to a lower extremal cutoff is not yet checked.
+
+**Cheaper rich-pair forcing (Lean) and two-fifths cap (written).**
+`SingletonRichPair.lean` proves the same rich-light-pair bound with
+geometry q≥2D+3m+j, m=floor(l/3)+1, j=3m−(l+1); replay
+`replay-singleton-rich-pair.sh`. The bound below is written only;
+the explicit integer window checks are not a formal proof.
+
+The half-K cutoff Δ≥7K−floor(K/2)+1 extends to 5D+15≤2K for
+K≥200. As before the 0/1-deficit and q≤k cases use prior Lean
+results. Write b for missing edges on q=2K+1−l heavy roots.
+For 5l≤3K, port geometry now holds: 2D+3m+j≤2D+l+5≤7K/5−1,
+q≥7K/5+1, and 2m≤floor(q/2)+1. Take the saving parameter
+100 floor(q/3) in the rich-light-pair edge budget. The resulting
+saving is l floor(q/3). Keep l.choose 2 in the arithmetic identity
+from the density-sensitive proof: the sufficient inequality is
+b+l.choose 2 ≤ l(Δ−6K+floor(q/3)).
+If 2l≤K, the heavy-root path bound gives 2b≤ql, so the left
+side is ≤lK, while floor(q/3)≥floor(K/2). If 2l>K then q≤3l,
+hence 2b≤qD≤3lD; now 3D+l−1≤9K/5−10, while
+2(Δ−6K+floor(q/3))≥29K/15 by the same bounds on q and Δ.
+For 5l>3K, 2q≤5l (using K≥200) and 4b≤2qD≤5lD≤2Kl.
+The density-only bound applies since b+1≤l(ceil(K/2)+1).
+This improves the capped range on paper; concentrated missing
+degrees beyond it are still not covered. No unrestricted cutoff
+improvement is claimed.
