@@ -4,10 +4,10 @@ This is a local interface calculation. It neither asserts a full six-mark flow t
 
 Suppose the left input contains a full old-A line on all marks except x. Its old high vector a is constant and zero at x; its low vector is any odd vector zero at x. For a fixed right twig load (q,w), the first fork orientation therefore contains precisely the fibre specified by
 
-    output low     = a xor w
-    output high[x] = q[x] xor w[x].
+    output low     = a xor q xor w
+    output high[x] = w[x].
 
-There are no further restrictions: L sends the old-A direction to B, so the output high can be any even vector with the indicated bit at x. Thus match to an arbitrary tau-invariant opposite profile is equivalent to intersection of **six-bit** codes (first five low coordinates, and high bit at x); the omitted sixth low coordinate is already determined by odd parity. The second orientation gives identical existence results by stability. This is exact for the union of the known line's two orientations, not merely a sufficient approximation of that union.
+These are formulas for the literal twig load, before recolouring. Replacing the twig by its explicitly tau-conjugate point yields the same set of fibres when the twig profile is tau-closed, but changes the formula for a fixed point. There are no further restrictions: L sends the old-A direction to B, so the output high can be any even vector with the indicated bit at x. Thus match to an arbitrary tau-invariant opposite profile is equivalent to intersection of **six-bit** codes (first five low coordinates, and high bit at x); the omitted sixth low coordinate is already determined by odd parity. The second orientation gives identical existence results by stability. This is exact for the union of the known line's two orientations, not merely a sufficient approximation of that union.
 
 The opposite endpoint's code set can itself be calculated directly without materializing its 1,024-entry full load space: for each final orientation, project its recoded left and right inputs and take all XOR sums of the codes, then union the two resulting sets. These recoded input codes need not individually satisfy the final odd-low checksum: only the paired outputs do. For each code set a 64-bit word suffices.
 

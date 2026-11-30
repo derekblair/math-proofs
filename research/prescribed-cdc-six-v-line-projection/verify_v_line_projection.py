@@ -54,8 +54,15 @@ def main():
             B={projection(recol(recol(w,RIGHT),final),x) for w in ore}
             sig|={(X(aa,bb),i^j) for (aa,i),(bb,j) in product(A,B)}
         assert sig=={projection(w,x) for w in opposing}
-        actual=bool(fork(old_a_line(x,anchor),twig)&opposing)
-        wanted={(tuple(a^(w&1) for a,w in zip(anchor[:-1],t[:-1])),(t[x]>>1)^(t[x]&1)) for t in twig}
+        line=old_a_line(x,anchor)
+        actual=bool(fork(line,twig)&opposing)
+        wanted=set()
+        for t in twig:
+            # Check each literal twig point before tau closes the whole profile.
+            exact={(tuple(a^(w>>1)^(w&1) for a,w in zip(anchor[:-1],t[:-1])),t[x]&1)}
+            observed={projection(X(recol(w,LEFT),recol(t,RIGHT)),x) for w in line}
+            assert exact==observed,(anchor,t,x)
+            wanted|=exact
         expected=bool(wanted&sig)
         assert actual==expected,(x,y,anchor,twig,opposing)
         hits+=actual;misses+=not actual
