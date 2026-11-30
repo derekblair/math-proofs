@@ -78,3 +78,22 @@ return {boxes,max,arg};
 ```
 
 No priority claim. Exact scalar margins use 2718/1000<e<272/100 and π>157/50. The remaining finite-size inward problem includes continuous q near zero and should not be reported closed without a uniform argument there.
+
+## Global compactification of the remaining finite orders
+
+The inward sign satisfies the cap for **all n and a when q≤exp(−34)**. This is independent of the large-n estimates above. Write β=log(1/q)−1≥33, so D(k)≥βk for every k≥1. For k≤n/2 use the mass bound 1/sqrt(πk) and F(aD)≤(2/e) exp(−aβ k/2). Its scaled contribution is at most 4sqrt(2)/(e sqrt(β)) after a decreasing integral comparison.
+
+For k>n/2, the mass sum is at most 1+sqrt(2n/π), and the argument s=aD(k) is at least z=βan/2. Multiplying by sqrt(z) gives sqrt(z)F(s)≤sqrt(s)F(s)≤(3/2)^(3/2) exp(−3/2) by elementary differentiation. Thus the scaled contribution on this half is at most 2(1+sqrt(2/π))sqrt(2/β)(3/2)^(3/2) exp(−3/2). Multiplying the combined bound by e/2 leaves
+
+    [2sqrt(2) + (1+sqrt(2/π))·(3sqrt(3)/2)·exp(−1/2)] / sqrt(β) < 1.
+
+Indeed the numerator is below 283/100 + (11/6)(13/5)(61/100) = 17213/3000, whose square is below 33. The elementwise bounds follow by squaring, using π>3 and e>2718/1000.
+
+Also an≤1/16 gives the cap for every n: sqrt(a)S≤sqrt(an)(2/sqrt(n)+2sqrt(2/π))<1. Hence the unrestricted assertion now reduces to the following bounded closed search domain, with the stated cuts allowed to overlap:
+
+    inward upper sign only;
+    integers 1≤n<2^20;
+    exp(−34)≤q≤min(512,n/2);
+    1/(16n)≤a≤1.
+
+For a rational box start, q≥2^(-50) overlaps the excluded tiny-q region, since 50 log 2>34; use additional positive atanh terms beyond the first to see log 2>17/25. This domain is only a reduction. A compact real domain is not an exact finite cover until its remaining inequalities are certified; any equality cases need separate treatment.
