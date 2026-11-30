@@ -14,7 +14,10 @@ constexpr U valscale = U(1) << 40;
 constexpr int saturate = 32 * 1024;
 constexpr int max_n = 54999;
 constexpr int last_k = 1599;
-constexpr I lambda_scale = 4096;
+#ifndef KL_LAMBDA_SCALE
+#define KL_LAMBDA_SCALE 4096
+#endif
+constexpr I lambda_scale = KL_LAMBDA_SCALE;
 constexpr W tail = W(1) << 16; // 2^-64 at scale 2^80
 
 W readwide() {
@@ -33,11 +36,24 @@ int main() {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
     std::vector<std::pair<U,W>> ar;
+#ifdef KL_CUSTOM_RATES
+    unsigned checks;
+    std::cin >> checks;
+    assert(2 <= checks && checks <= 46);
+    for (unsigned j=0; j<checks; ++j) {
+        U a;
+        std::cin >> a;
+        ar.push_back({a, readwide()});
+        assert(0 < a && a <= 65536);
+        assert(0 < ar.back().second && ar.back().second < W(4)*valscale*valscale);
+    }
+#else
     for (int j = 10; j < 56; ++j) {
         const U a = j == 10 ? 65536/6 : j*1024;
         ar.push_back({a, readwide()});
         assert(ar.back().second < W(4)*valscale*valscale);
     }
+#endif
     std::vector<U> ex(saturate+1);
     for (U &v : ex) {
         std::cin >> v;
@@ -91,7 +107,7 @@ int main() {
                 }
                 if (sum >= lim) {
                     std::cerr << "unclosed block " << l << ',' << h
-                              << " lambda [" << lo << ',' << hi << "]/4096 a-box " << ai << '\n';
+                              << " lambda [" << lo << ',' << hi << "]/" << lambda_scale << " a-box " << ai << '\n';
                     return 1;
                 }
                 // Bound the certified margin below in units of one millionth.
