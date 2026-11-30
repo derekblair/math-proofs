@@ -1,5 +1,7 @@
 # Quasi-linear characteristic dependence for modular algebraic coefficients
 
+> **Prior-art update:** [Harvey's deformation recurrence](HARVEY-PRIOR-ART.md) gives an unconditional soft-square-root dependence on the prime for bounded-degree powers of exponent O(p). The algorithm described below is an alternative, not the strongest known prime-exponent comparison.
+
 **Written theorem.** Under the same scalar algebraic prime-field
 branch encoding and degree parameters as
 [Adamczewski–Bostan–Caruso, Theorem 7.2](https://adamczewski.perso.math.cnrs.fr/Effective_Christol.pdf),

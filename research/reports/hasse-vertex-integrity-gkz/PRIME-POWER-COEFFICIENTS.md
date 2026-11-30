@@ -1,5 +1,7 @@
 # Fast individual rational coefficients modulo a prime power
 
+> **Prior-art update:** [Harvey's deformation recurrence](HARVEY-PRIOR-ART.md) gives an unconditional soft-square-root dependence on the prime for bounded-degree powers of exponent O(p). The algorithm described below is an alternative, not the strongest known prime-exponent comparison.
+
 **Written theorem.** Given an explicit sparse rational power
 series P(x)/Q(x) with integer coefficients and p-unit Q(0),
 a prime p, precision a≥1, and an arbitrary binary multi-index b,

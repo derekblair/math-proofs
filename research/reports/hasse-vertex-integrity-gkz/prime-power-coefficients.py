@@ -56,6 +56,7 @@ def integral_power_coeff(model,b,W,q,*,force=False):
 class Window:
     def __init__(self,Q,p,a,backend="selected"):
         self.p=p;self.a=a;self.q=q=p**a
+        self.backend=backend
         self.d=d=len(next(iter(Q)))
         self.zero=zero=(0,)*d
         self.Q=Q={v:w%q for v,w in Q.items() if w%q}
@@ -83,6 +84,11 @@ class Window:
     def coeff(self,m,gamma):
         if min(gamma,default=0)<0 or sum(gamma)>m*self.D:return 0
         if not m:return int(gamma==self.zero)
+        if self.backend=="harvey":
+            key=m,gamma
+            if key not in self.cache:
+                self.cache[key]=import_module("harvey-selected").selected(tuple(self.Q.items()),gamma,m,self.p,self.a)
+            return self.cache[key]
         if self.model is None:
             return self.power(m).get(gamma,0)
         key=m,gamma

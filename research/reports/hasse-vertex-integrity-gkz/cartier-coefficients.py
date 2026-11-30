@@ -29,6 +29,10 @@ class Power:
             return 0
         if b not in self.cache:
             beta=b+(self.p-1,)
+            if self.backend=="harvey":
+                F=tuple((a[:-1],w) for a,w in zip(self.A,self.W))
+                self.cache[b]=import_module("harvey-selected").selected(F,b,self.p-1,self.p)
+                return self.cache[b]
             if self.backend=="one-point":
                 self.cache[b]=-one.residue(self.model,beta,self.W,self.p)%self.p
                 return self.cache[b]

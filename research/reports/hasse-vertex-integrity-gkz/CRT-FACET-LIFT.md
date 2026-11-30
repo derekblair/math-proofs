@@ -1,4 +1,6 @@
 # A fixed auxiliary-prime certificate for exact transport
+
+> **Prior-art update:** [Harvey's deformation recurrence](HARVEY-PRIOR-ART.md) gives an unconditional soft-square-root dependence on the prime for bounded-degree powers of exponent O(p). The algorithm described below is an alternative, not the strongest known prime-exponent comparison.
 The actual-weight symbol test of [FACET-TRANSPORT.md](FACET-TRANSPORT.md) is a sufficient condition for soft-square-root time in p. When it fails, the earlier one-point proof [ONE-POINT-COEFFICIENTS.md](ONE-POINT-COEFFICIENTS.md) uses a Kronecker perturbation, with weight bit length depending strongly on the fixed support. Here the auxiliary prime is used only to select **exact** algebraic row identities. It gives a substantially smaller common lift and avoids solving a new row system at each physical step. It does not give a general square-root bound.
 
 ## Existence of a finite auxiliary certificate

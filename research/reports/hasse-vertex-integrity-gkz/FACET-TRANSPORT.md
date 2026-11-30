@@ -1,5 +1,7 @@
 # Square-root coefficient extraction from a finite toric symbol certificate
 
+> **Prior-art update:** [Harvey's deformation recurrence](HARVEY-PRIOR-ART.md) gives an unconditional soft-square-root dependence on the prime for bounded-degree powers of exponent O(p). The algorithm described below is an alternative, not the strongest known prime-exponent comparison.
+
 **Written theorem.** For a fixed lifted monomial support A=(a,1),
 a selected coefficient of E^(p−1) over F_p can be computed
 deterministically in Õ_A(√p) bit time when the finite symbol-rank

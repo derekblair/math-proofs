@@ -1,0 +1,1 @@
+216 arbitrary homogeneous-center comparisons; 20 accelerated comparisons; 30 grouped degree comparisons with factorial deflation; 29 algebraic coefficients and a 126-bit index; 18 rational prime-power coefficients
