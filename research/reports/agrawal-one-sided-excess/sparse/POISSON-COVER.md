@@ -41,3 +41,21 @@ This file does not yet claim the large-n binomial transfer.
 That step needs the exact relative-deviance/mode factor and a
 separate binomial tail guard. Neither the full IV.2 nor this numerical
 partition is certified by Lean here.
+
+## Lean: truncated binomial comparison
+
+For 0<q≤M<n, 0≤k≤M, and 0≤a≤1, the actual signed binomial
+weight is at most c*sqrt(c) times the corresponding signed
+Poisson weight, c=n/(n−M). Lean proves the bound by integrating
+one variable: the derivative of c D_P−D_B in fitted intensity t
+is n(M−t)(t−k)/[t(n−M)(n−t)], so the difference has minimum
+zero at t=k. The boundary k=0 is checked directly. The
+signed increment grows by at most c under this deviance scale,
+and the self-mode weight contributes sqrt(c).
+
+Replay with `lake env bash /path/to/sparse/verify-poisson-transfer.sh lean -j1 --stdin`.
+The 374,388-byte input SHA-256 is `f088b52af0b9a45817bace78273757bb7ba03fd23eed104beb409e192a411c68`. Exit zero; only
+propext, Classical.choice and Quot.sound for
+`countKL_le_scaled_poissonDev` and
+`binomial_signed_poisson_term_transfer`. This is a pointwise
+truncated comparison, not a certificate of the omitted tail.
