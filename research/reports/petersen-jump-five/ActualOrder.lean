@@ -252,13 +252,14 @@ theorem actual_old_path_certifies_local_pump_assembly {n : Nat} {hn : 12≤n} {s
       joins M E 8 12 ((List.range 12).filter (fun i => decide (M[i]!<B))).length=true ∧
       explicitRoute M E=true ∧
       (∀ e∈exteriorPairs 12 (orderedOldPairs p), E[e.1]! = e.2 ∧ E[e.2]! = e.1) ∧
-      (∀ i<12, supported M i ↔ chosenBy p (inPort 5 i) (outPort n 5 i)) := by
+      (∀ i<12, supported M i ↔ chosenBy p (inPort 5 i) (outPort n 5 i)) ∧
+      (∀ i, i∈zipper 12 (orderedOldPairs p) ↔ supported M i) := by
   obtain ⟨k,kb,M,groups,word,literal,cert,real,values,absent⟩ :=
     actual_old_word_is_recognized p hp room hs ht
   obtain ⟨unique,support⟩ := exact_old_zipper_support_assembly p hp room hs ht M groups cert values absent
   have pro := actual_ordered_old_matching_assembly p hp room hs ht M groups cert real values
   obtain ⟨E,e,joins,route,read⟩ := exterior_from_order_is_enumerated M (orderedOldPairs p) unique pro support
-  exact ⟨k,kb,M,E,word,literal,e,joins,route,read,trace_support_is_actual_cut p room M groups cert values absent⟩
+  exact ⟨k,kb,M,E,word,literal,e,joins,route,read,trace_support_is_actual_cut p room M groups cert values absent,support⟩
 
 #print axioms actual_old_path_certifies_local_pump_assembly
 end PetersenFiveBase

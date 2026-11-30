@@ -395,7 +395,8 @@ theorem literal_matching_paths (l mask : Nat) (word : List Nat) (M : Array Nat)
       (∀ g∈log, actualFragment l mask word.toArray g ∧
         M[g.enter]! = g.exit ∧ M[g.exit]! = g.enter) ∧
       (∀ z<2*l, ∃ g∈log, z∈g.vertices) ∧
-      ∀ i<12, M[i]!<12 ↔ ∃ g∈log, g.enter=i ∨ g.exit=i := by
+      (∀ i<12, M[i]!<12 ↔ ∃ g∈log, g.enter=i ∨ g.exit=i) ∧
+      log.Pairwise (fun g h => ∀ z∈g.vertices, z∉h.vertices) := by
   obtain ⟨log,folded,acts,disjoint,full⟩ := literal_sound l mask word M h
   have props (g : StripFragment) (hg : g∈log) :=
     actualFragment_endpoints hl (acts g hg)
@@ -420,7 +421,7 @@ theorem literal_matching_paths (l mask : Nat) (word : List Nat) (M : Array Nat)
       M[g.enter]! = g.exit ∧ M[g.exit]! = g.enter := by
     rw [folded]
     exact endpoint_reads log p bounds separate g hg
-  refine ⟨log,fun g hg => ⟨acts g hg,both g hg⟩, full,?_⟩
+  refine ⟨log,fun g hg => ⟨acts g hg,both g hg⟩, full,?_,disjoint⟩
   intro i hi
   constructor
   · intro required
@@ -527,15 +528,16 @@ theorem local_paths_replacement (mask spokes : Nat) (codes : List (List Nat))
       (∀ g∈log, actualFragment 35 mask data.toArray g ∧
         P[g.enter]! = g.exit ∧ P[g.exit]! = g.enter) ∧
       (∀ z<70, ∃ g∈log, z∈g.vertices) ∧
-      (∀ i<12, P[i]!<12 ↔ ∃ g∈log, g.enter=i ∨ g.exit=i) := by
+      (∀ i<12, P[i]!<12 ↔ ∃ g∈log, g.enter=i ∨ g.exit=i) ∧
+      log.Pairwise (fun g h => ∀ z∈g.vertices, z∉h.vertices) := by
   obtain ⟨data,hdata,P,hP,compat⟩ :=
     test_selects_replacement mask spokes codes oldBits M E cert spokesBound wordEq old extMem oldJoins
-  obtain ⟨log,acts,covered,ports⟩ := literal_matching_paths 35 mask data P (by decide) hP
+  obtain ⟨log,acts,covered,ports,disjoint⟩ := literal_matching_paths 35 mask data P (by decide) hP
   have sound : (∀ i, supported M i ↔ supported P i) ∧ explicitRoute P E=true := by
     rcases compat with rfl | ⟨s,r⟩
     · exact ⟨fun _ => Iff.rfl,oldRoute⟩
     · exact ⟨sameSupport_iff_supported s,r⟩
-  exact ⟨data,hdata,P,log,hP,sound.1,sound.2,acts,covered,ports⟩
+  exact ⟨data,hdata,P,log,hP,sound.1,sound.2,acts,covered,ports,disjoint⟩
 
 #print axioms local_paths_replacement
 end PetersenFivePump

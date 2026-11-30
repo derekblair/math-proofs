@@ -18,5 +18,6 @@ node "$here/replay.js"
   sed '/^import /d' "$here/Geometry.lean"
   cat "$here/GraphCut.lean"
   sed '/^import /d' "$here/PumpCheck.lean"
-  cat "$here/LiteralStrip.lean" "$here/DecodeStrip.lean" "$here/OldWord.lean" "$here/OldFrame.lean" "$here/OrderedBoundary.lean" "$here/ExteriorArray.lean" "$here/ActualOrder.lean" "$here/ActualExterior.lean"
+  sed '/^import /d' "$here/Splice.lean"
+  cat "$here/LiteralStrip.lean" "$here/DecodeStrip.lean" "$here/OldWord.lean" "$here/OldFrame.lean" "$here/OrderedBoundary.lean" "$here/ExteriorArray.lean" "$here/ActualOrder.lean" "$here/ActualExterior.lean" "$here/BoundarySplice.lean" "$here/JoinedGraph.lean"
 } | "${LEAN:-lean}" --stdin

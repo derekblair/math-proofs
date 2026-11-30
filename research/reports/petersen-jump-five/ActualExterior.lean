@@ -358,7 +358,7 @@ theorem every_exterior_vertex_on_anchored_segment_assembly
     (M : Array Nat) (support : ∀ i<12, supported M i ↔ chosenBy p (inPort 5 i) (outPort n 5 i))
     (v : Nat) (lo:10≤v) (hi:v<2*n) :
     ∃ (i : Nat) (seg : List Nat), supported M i ∧ v∈seg ∧ seg.head?=some (oldOutsideAnchor n s.val t.val i) ∧
-      (∀ x∈seg, 10≤x) ∧ seg.IsChain (chosenBy p) := by
+      (∀ x∈seg, 10≤x) ∧ seg.IsChain (chosenBy p) ∧ seg <:+: oldVertices p := by
   let X := oldVertices p
   let B0 := runs shortInside X
   obtain ⟨flatten,nonempty,_,inside,links,alternate⟩ :=
@@ -382,6 +382,7 @@ theorem every_exterior_vertex_on_anchored_segment_assembly
   have split : X=pre.flatten++g++post.flatten := by
     rw [←flatten,sh]
     simp [List.flatten_append,List.append_assoc]
+  have ga : g <:+: oldVertices p := ⟨pre.flatten,post.flatten,split.symm⟩
   have gn : g≠[] := fun h => nonempty (h ▸ gm)
   cases ee : pre with
   | nil =>
@@ -390,7 +391,7 @@ theorem every_exterior_vertex_on_anchored_segment_assembly
       rw [oldVertices,List.head?_map,List.head?_eq_some_head p.support_ne_nil,p.head_support]
       rfl
     rw [split,ee,List.flatten_nil,List.nil_append,List.head?_append_of_ne_nil _ gn] at hh
-    exact ⟨12,g,Or.inr (Or.inl rfl),vg,by simpa [oldOutsideAnchor] using hh,uniform,chain⟩
+    exact ⟨12,g,Or.inr (Or.inl rfl),vg,by simpa [oldOutsideAnchor] using hh,uniform,chain,ga⟩
   | cons a more =>
     have pn : pre≠[] := by simp [ee]
     let prev := pre.getLast pn
@@ -421,7 +422,7 @@ theorem every_exterior_vertex_on_anchored_segment_assembly
     obtain ⟨i,⟨lim,inEq,outEq⟩,_⟩ := (actual_cut_port (l:=5) (by decide) room (by omega) (by omega) hB).mp
       (chosen_allowed_of_nat step)
     have spt := (support i lim).mpr (by simpa [inEq,outEq] using step)
-    refine ⟨i,g,spt,vg,?_,uniform,chain⟩
+    refine ⟨i,g,spt,vg,?_,uniform,chain,ga⟩
     rw [List.head?_eq_some_head gn]
     simp [oldOutsideAnchor,show i≠12 by omega,show i≠13 by omega,outEq,h]
 
