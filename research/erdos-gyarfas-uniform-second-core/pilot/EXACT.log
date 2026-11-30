@@ -1,0 +1,15 @@
+star palette Counter({'raw': 1264837, 'pairs': 34235, 'triples': 25401}) maximum 282 histogram types 1323
+N,chi,b; variables, tree nodes, exact leaves: (10, 1, 7, 35, 1, 1)
+N,chi,b; variables, tree nodes, exact leaves: (12, 1, 7, 96, 3, 2)
+N,chi,b; variables, tree nodes, exact leaves: (14, 1, 7, 380, 7, 4)
+N,chi,b; variables, tree nodes, exact leaves: (16, 1, 7, 1387, 1, 1)
+N,chi,b; variables, tree nodes, exact leaves: (10, 1, 8, 35, 1, 1)
+N,chi,b; variables, tree nodes, exact leaves: (12, 1, 8, 96, 1, 1)
+N,chi,b; variables, tree nodes, exact leaves: (14, 1, 8, 380, 1, 1)
+N,chi,b; variables, tree nodes, exact leaves: (16, 1, 8, 1387, 1, 1)
+N,chi,b; variables, tree nodes, exact leaves: (18, 1, 8, 1426, 29, 15)
+N,chi,b; variables, tree nodes, exact leaves: (20, 1, 8, 1485, 1, 1)
+N,chi,b; variables, tree nodes, exact leaves: (14, 0, 5, 83, 1, 1)
+N,chi,b; variables, tree nodes, exact leaves: (16, 0, 5, 310, 1, 1)
+N,chi,b; variables, tree nodes, exact leaves: (18, 0, 5, 1010, 1, 1)
+all 13 integer systems excluded by 31 verified Farkas leaves
