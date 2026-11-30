@@ -1,6 +1,6 @@
-# Five incomparable anchors: smaller signature side six through nine
+# Five incomparable anchors: smaller signature side six through ten
 
-**Exact computer-assisted theorem.** Let five anchors be pairwise incomparable and leave only singleton components when deleted from the undirected Hasse graph. Give each outside vertex its nonempty above-anchor or below-anchor signature after removing isolated vertices. If the smaller of the two signature sides has size six through nine, the poset has a 1/3–2/3 pair. In every retained candidate row, an anchor pair suffices. The prior sparse-side reports cover sides at most five in their stated scope. This does not settle all five-anchor posets or vertex integrity six.
+**Exact computer-assisted theorem.** Let five anchors be pairwise incomparable and leave only singleton components when deleted from the undirected Hasse graph. Give each outside vertex its nonempty above-anchor or below-anchor signature after removing isolated vertices. If the smaller of the two signature sides has size six through ten, the poset has a 1/3–2/3 pair. In every retained candidate row, an anchor pair suffices. The prior sparse-side reports cover sides at most five in their stated scope. This does not settle all five-anchor posets or vertex integrity six.
 
 ## Candidate reduction and portable search
 
@@ -22,9 +22,12 @@ For each linear order of the anchors let 0<x₁<⋯<x₅<1 be the associated coo
 | 7 | 2,079,088 | 7–13 | 25 | 0 |
 | 8 | 13,507,737 | 8–16 | 29 | 0 |
 | 9 | 80,568,760 | 9–18 | 32 | 0 |
+| 10 | 383,821,709 | 10–20 | 35 | 0 |
 
-The independent literal ideal-count audit on a maximum order-29 row gives 1,529,877,915,385,924,608,000 extensions and 905,753,384,560,958,976,000 with anchor 0 before anchor 1, matching the chamber evaluator exactly. At order 32 a second literal audit gives 13,021,984,830,485,083,403,059,200 extensions and 10,145,605,660,056,738,437,529,600 with the same orientation. That particular pair is not balanced; at least one of the other nine is. The literal DP uses only predecessor bitsets and recursively deletes minimal vertices, with no integration or factorial polynomials.
+The independent literal ideal-count audit on a maximum order-29 row gives 1,529,877,915,385,924,608,000 extensions and 905,753,384,560,958,976,000 with anchor 0 before anchor 1, matching the chamber evaluator exactly. At order 32 a second literal audit gives 13,021,984,830,485,083,403,059,200 extensions and 10,145,605,660,056,738,437,529,600 with the same orientation. That particular pair is not balanced; at least one of the other nine is. At order 35 a third literal audit matches 26,767,925,288,998,897,442,645,606,400 extensions and 14,486,072,649,096,852,272,893,132,800 with anchor 0 before anchor 1. That pair is balanced. The literal DP uses only predecessor bitsets and recursively deletes minimal vertices, with no integration or factorial polynomials.
 
 Size nine is streamed in three disjoint intervals of designated-orbit ordinals [0,26000), [26000,52000), [52000,77513); each generator reconstructs all earlier orbit marks, so the sections share one invariant orbit order. All three generators and all three exact consumers finished, and row counts agree with the unsubdivided census.
+
+Size ten is streamed over six disjoint ordinal ranges with breakpoints 0, 4000, 12000, 22000, 48000, 68000 and 138544. All six independent per-range generators and GMP consumers finished with no missing or unresolved row. The shorter range near zero actually contains the densest set of candidates. Counts add up to the same unsubdivided total.
 
 Run `bash replay.sh` with C++17, GMP and Python 3. Logs and sources include rerun checks; the graph reduction and full searches are not verified end to end in Lean. This is a restricted result. Priority is not claimed.
