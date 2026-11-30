@@ -1,0 +1,7 @@
+BudgetExtended.lean:11:5: warning: unused variable `hr`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'BudgetExtended.marked_deficiency' depends on axioms: [propext, Quot.sound]
+'BudgetExtended.three_marks_cost' depends on axioms: [propext, Quot.sound]
+'BudgetExtended.budget_with_surplus' depends on axioms: [propext, Quot.sound]
+'BudgetExtended.robust_degree_lower_bound_budget' depends on axioms: [propext, Quot.sound]
