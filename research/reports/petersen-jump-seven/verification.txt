@@ -8,3 +8,4 @@ Optional rank filter accepted 26 of 42 exceptional rows (not needed).
 SHA-256 of JSON.stringify(strip.total): 79a6cdd9645710ed5524eff2716f03b74cd43d1cd1c93f8fb6c7eb8598f276f6
 SHA-256 of JSON.stringify(base.result): 541bcea4baaee663a3d06c6b65ec27854f18174328a40c75e28f1973665ffc00
 No end-to-end Lean or priority claim.
+Lean 4.34.1: terminal_contraction passed with propext and Quot.sound. This checks the ordered route equivalence only.
