@@ -497,3 +497,16 @@ with the all-heavy, small-deficit, large-deficit and small-k cases and
 checks the matching cap internally. The explicit hairy complete
 graph is checked at the same cutoff. The equality classification and
 degrees below the stated cutoff are not established by this theorem.
+
+**A density-sensitive route toward a substantially lower cutoff
+(Lean).** For `n=2k−1`, `q` heavy roots and `ℓ=n−q≥4`, let `b`
+count actual missing ambient edges among the roots. Keeping the
+full binomial saving in the light-pair budget instead of rounding
+it to a prescribed linear saving gives the sharp upper bound if
+`ℓΔ ≥ 6(k−1)ℓ + b + ε`, with `ε=1` for `q≥2` and `ε=6`
+otherwise. This is a certificate for the usual matching decomposition;
+it does not itself bound `b` using cycle exclusion. In particular,
+with a complete core it applies at `6(k−1)+1` for these deficits
+(the fewer-than-two-root case has `ℓ≥6`). The unconditional
+cutoff above is unchanged. Replay with
+`replay-density-sensitive-upper.sh`.
