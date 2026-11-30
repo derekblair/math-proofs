@@ -1,0 +1,12 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'ForwardGadget.fifteen_undirected_routes' depends on axioms: [propext]
+'ForwardGadget.checked' depends on axioms: [propext]
+'ForwardGadget.unique' depends on axioms: [propext, Quot.sound]
+Local catalogue: 13122 assignments, 61 degree-valid, unique acyclic assignment.
+There are exactly 15 undirected spanning paths in the block from left to right.
+18 vertices, paired=False: edge connectivity 2, one directed Hamilton cycle; 2970 exact DP states.
+27 vertices, paired=False: edge connectivity 2, one directed Hamilton cycle; 62505 exact DP states.
+18 vertices, paired=True: edge connectivity 4, one directed Hamilton cycle; 3970 exact DP states.
+36 vertices, paired=True: edge connectivity 4, one directed Hamilton cycle; 1144410 exact DP states.
+54 vertices, paired=True: edge connectivity 4, exact second undirected witness.
+72 vertices, paired=True: edge connectivity 4, exact second undirected witness.
