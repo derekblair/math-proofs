@@ -1,0 +1,2 @@
+{"name":"projected","pilot":64,"outcome":1,"cpu":{"user":1240740,"system":68414},"rssKiB":84952}
+{"name":"affine","pilot":64,"outcome":0,"cpu":{"user":3798717,"system":237803},"rssKiB":138132}
