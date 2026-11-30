@@ -80,7 +80,11 @@ int main() {
                 dev[k]=std::max(I(0),g[k]-k*logp_hi-(h-k)*logq_hi);
             for (int ai=0; ai<int(ar.size()); ++ai) {
                 const auto [a, lim] = ar[ai];
+#ifdef KL_RESERVE_TAIL
+                W sum = tail;
+#else
                 W sum = h > last_k ? tail : 0;
+#endif
                 for (int k=0;k<=m;++k) {
                     const U idx=std::min(U(saturate), U((W(a)*dev[k]) >> 46));
                     sum += W(mass[k])*ex[idx];
