@@ -1,12 +1,12 @@
 # Sharp strong-clique bound for every forbidden even cycle at large degree
 
-For every k ≥ 4 and degree cap Δ ≥ 7(k−1)−1, the exact maximum
-strong-clique size in a finite graph with no cycle of length 2k is
-(2k−1)Δ−binom(2k−1,2). The [upper bound](SharpExtremalNextDegree.lean)
-and [attaining family](GeneralAttainment.lean) both pass Lean. No
-matching-size assumption is needed. The cutoff is sufficient,
-not claimed optimal. Replay both in one run with
-`bash replay-sharp-extremal-next-degree.sh`.
+For every k ≥ 4 and degree cap Δ ≥ 7(k−1)−max(1, floor((k−1)/100)),
+the exact maximum strong-clique size in a finite graph with no cycle
+of length 2k is (2k−1)Δ−binom(2k−1,2). The [upper bound and attaining
+family](SharpExtremalHundred.lean) both pass Lean in one end-to-end
+replay with `bash replay-sharp-extremal-hundred.sh`. No matching-size
+assumption is needed. This sufficient cutoff is not claimed optimal.
+The previous fully checked cutoff was 7(k−1)−1.
 
 This proves a corrected large-degree version of [Conjecture 7 of
 Cames van Batenburg, Kang and Pirot](https://arxiv.org/html/1903.06087#S1).
@@ -483,6 +483,17 @@ matching, and combines both alternatives. This proves the upper bound
 under the usual heavy decomposition throughout
 `2 ≤ ℓ ≤ 2*floor((k−1)/100)+1` for `k ≥ 201`, without supplying a
 cover, a missing matching, or an ambient path as an extra hypothesis.
-The single-deficit case and global assembly remain; this is not yet
-the unconditional sharper cutoff. Replay with
+This auxiliary theorem is used by the unconditional sharper cutoff above. Replay with
 `replay-sharp-gain-hundred-small.sh`.
+
+
+**Single deficit and full assembly (Lean).**
+`SharpGainHundredSingle.lean` proves the deficit-one branch at
+Δ ≥ 5(k−1)+1, sufficient for the full result. It uses the degree-one
+complement cap and omits any third root to construct the needed ordinary
+prescribed-endpoint path. It does not rely on the sharper paper bound
+of one total missing edge. `SharpExtremalHundred.lean` combines this
+with the all-heavy, small-deficit, large-deficit and small-k cases and
+checks the matching cap internally. The explicit hairy complete
+graph is checked at the same cutoff. The equality classification and
+degrees below the stated cutoff are not established by this theorem.
