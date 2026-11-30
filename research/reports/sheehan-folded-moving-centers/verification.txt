@@ -1,0 +1,3 @@
+366 explicit arbitrary-width cases, 4203 random witnesses, 2682 with >1 moving center orbit; random max orbit 50
+validated 4876 min-gap mask failures across both shifts, plus 92 usable alternatives
+'MovingCenterFixture.span_and_cross' depends on axioms: [propext, Quot.sound]
