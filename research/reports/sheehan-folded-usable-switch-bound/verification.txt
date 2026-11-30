@@ -1,0 +1,31 @@
+All nonidentity parity-preserving permutations
+2 tested 0
+3 tested 1
+4 tested 3
+5 tested 11
+6 tested 35
+7 tested 143
+8 tested 575
+9 tested 2879
+10 tested 14399
+11 tested 86399
+12 tested 518399
+13 tested 3628799
+14 tested 25401599
+All nonidentity parity-preserving skew involutions
+2 tested 0
+3 tested 1
+4 tested 1
+5 tested 7
+6 tested 5
+7 tested 39
+8 tested 23
+9 tested 259
+10 tested 119
+11 tested 1975
+12 tested 719
+13 tested 17631
+14 tested 5039
+15 tested 177247
+16 tested 40319
+17 tested 2001679
