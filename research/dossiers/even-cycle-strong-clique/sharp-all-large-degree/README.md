@@ -362,3 +362,9 @@ budget directly in a maximum selected matching. It certifies the gain
 after counting internal forbidden edges and padding slots even when the
 matching is smaller than its cap. The final heavy-root incidence step
 and the small-deficit alternative remain separate.
+
+`SharpGainHundredLargeDeficit.lean` proves the full sharp upper bound
+at the denominator-100 degree threshold in the large-deficit branch.
+It combines the padded matching budget with the heavy-core density
+and the actual degree incidence bound. The small-deficit branches
+and unrestricted assembly remain separate.
