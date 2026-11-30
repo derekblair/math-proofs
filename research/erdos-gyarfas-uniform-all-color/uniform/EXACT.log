@@ -1,0 +1,7 @@
+star palette Counter({'raw': 1264837, 'pairs': 34235, 'triples': 25401}) maximum 282 histogram types 1323
+0 stars 25401 types 1323
+1 stars 12771 types 620
+2 stars 5118 types 81
+T <= 1117/438 b - 636/73 chi; 2513 valid columns; 37 equality multipliers/ 5 inequality multipliers
+N <= 309197/78681 b - 311090/26227 chi; 2513 valid columns; 65 equality multipliers/ 5 inequality multipliers
+all-color cap-free independent-family certificates replayed
