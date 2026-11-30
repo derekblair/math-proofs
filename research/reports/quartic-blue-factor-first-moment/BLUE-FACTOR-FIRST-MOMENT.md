@@ -59,6 +59,8 @@ uniformly. The unconditional version holds as well, by not imposing the type res
 
 ## Exact triangle-free obstructions at the excluded length four
 
+If every blue component is a 4-cycle and \(n\) is divisible by four, there is also a negative conditional first-moment bound for the uniform red model at target girth four. Every witness must have size exactly \(n/2\): each blue cycle requires at least two selections and red allows at most \(n/2\). There are \(6^{n/4}\) such blue candidates and a fixed one is independent on uniform red with probability \(2/\binom{n}{n/2}\), since only the two red parity classes are independent at that size. The unconditional short-cycle repair above applies with \(g=4\) to this blue factor too, and bounds the probability of the conditioning event below by \(\exp(-o(n))\). Dividing by this probability preserves the negative upper exponent \(\tfrac14\log 6-\log2<0\). Thus the conditional uniform model in this case has no witness with probability tending to one. The following explicit examples do not need the random model.
+
 Use consecutive blue 4-cycles on each list of four vertices. These red cyclic orders give three explicit triangle-free, simple quartic base graphs:
 \[
 \begin{array}{c|l}
