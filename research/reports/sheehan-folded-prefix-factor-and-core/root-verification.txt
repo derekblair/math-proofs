@@ -1,0 +1,5 @@
+exact two-block degree-subset cases 1089
+reversals 6 and synchronized degree-subset cases 33
+explicit bridged-interval fixtures 8192
+'FoldFactor.assoc' depends on axioms: [propext]
+'FoldFactor.original_alt' depends on axioms: [propext, Classical.choice, Quot.sound]
