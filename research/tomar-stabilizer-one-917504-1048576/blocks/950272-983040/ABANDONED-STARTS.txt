@@ -1,0 +1,3 @@
+Archived unmatched starts from an interrupted attempt. Not counted as completed receipts.
+s1-975872-976896.1796036674532-1501-acd0d0c9.start.json
+s1-976896-977920.1796036685780-1526-c13e23bc.start.json
