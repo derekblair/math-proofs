@@ -1,0 +1,7 @@
+README.md: OK
+FullSeed.lean: OK
+audit.py: OK
+replay.sh: OK
+'FullSeed.arbitrary_odd_count' depends on axioms: [propext, Quot.sound]
+'FullSeed.numeric_kernel' does not depend on any axioms
+arbitrary odd gap schedule masks [54, 57, 63] start 57
