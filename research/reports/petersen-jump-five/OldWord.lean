@@ -844,15 +844,20 @@ structure TraceInventory (l mask : Nat) (a : Array Nat) (groups : List StripFrag
       exitNbr l mask a j=[u] ∧
       g.vertices.Perm ((2*l+j)::u::route) ∧ g.vertices.Nodup ∧
       forcedRoute l mask a (2*l+j) (u::route) ∧
-      (u::route).getLast?=some (2*l+target) ∧ (u::route).length≤2*l+1
+      (u::route).getLast?=some (2*l+target) ∧ (u::route).length≤2*l+1 ∧
+      ((j=g.enter ∧ target=g.exit) ∨ (j=g.exit ∧ target=g.enter))
 
-theorem inventory_trace_succeeds (l mask : Nat) (a : Array Nat) (groups : List StripFragment)
+theorem inventory_trace_exact (l mask : Nat) (a : Array Nat) (groups : List StripFragment)
     (cert : TraceInventory l mask a groups)
     (fuel j seen : Nat) (p : Array Nat)
     (span : j+fuel=12)
     (whole : ∀ g∈groups, allSeen seen g ∨ allNew seen g)
-    (past : ∀ g∈groups, g.enter<j ∨ g.exit<j → allSeen seen g) :
-    ∃ q, trace l mask a fuel j seen p = some q := by
+    (past : ∀ g∈groups, g.enter<j ∨ g.exit<j → allSeen seen g)
+    (size : p.size=12)
+    (record : ∀ g∈groups, allSeen seen g → p[g.enter]! = g.exit ∧ p[g.exit]! = g.enter) :
+    ∃ q, trace l mask a fuel j seen p = some q ∧
+      (∀ g∈groups, q[g.enter]! = g.exit ∧ q[g.exit]! = g.enter) ∧
+      (∀ i<12, (∀ g∈groups, g.enter≠i ∧ g.exit≠i) → q[i]! = p[i]!) := by
   induction fuel generalizing j seen p with
   | zero =>
     have done : (List.range (2*l)).all (fun u => seen.testBit u)=true := by
@@ -860,7 +865,7 @@ theorem inventory_trace_succeeds (l mask : Nat) (a : Array Nat) (groups : List S
       intro x hx
       obtain ⟨g,gm,xm⟩ := cert.full x (List.mem_range.mp hx)
       exact past g gm (Or.inl (by have := (cert.geometry g gm).1; omega)) x xm
-    exact ⟨p,by simp [trace,done]⟩
+    exact ⟨p,by simp [trace,done],fun g gm => record g gm (past g gm (Or.inl (by have := (cert.geometry g gm).1; omega))),by simp⟩
   | succ f ih =>
     have jl : j<12 := by omega
     have span' : j+1+f=12 := by omega
@@ -883,17 +888,17 @@ theorem inventory_trace_succeeds (l mask : Nat) (a : Array Nat) (groups : List S
           · have bad := vacant _ (helper gm atJ)
             rw [seenJ] at bad
             contradiction
-      obtain ⟨q,hq⟩ := ih (j+1) seen p span' whole next
-      exact ⟨q,by simpa only [trace,seenJ,ite_true] using hq⟩
+      obtain ⟨q,hq,hvals,hnone⟩ := ih (j+1) seen p span' whole next size record
+      exact ⟨q,by simpa only [trace,seenJ,ite_true] using hq,hvals,hnone⟩
     | false =>
-      rcases cert.moves j jl with empty | ⟨g,gm,u,route,target,entry,perm,nd,steps,last,len⟩
+      rcases cert.moves j jl with empty | ⟨g,gm,u,route,target,entry,perm,nd,steps,last,len,opposite⟩
       · have next : ∀ g∈groups, g.enter<j+1 ∨ g.exit<j+1 → allSeen seen g := by
           intro g gm hh
           rcases touch hh with old|atJ
           · exact past g gm old
           · exact (cert.active g gm j (by simpa [eq_comm] using atJ) empty).elim
-        obtain ⟨q,hq⟩ := ih (j+1) seen p span' whole next
-        exact ⟨q,by simpa only [trace,seenJ,Bool.false_eq_true,ite_false,empty] using hq⟩
+        obtain ⟨q,hq,hvals,hnone⟩ := ih (j+1) seen p span' whole next size record
+        exact ⟨q,by simpa only [trace,seenJ,Bool.false_eq_true,ite_false,empty] using hq,hvals,hnone⟩
       · have vh : 2*l+j∈g.vertices := perm.mem_iff.mpr (by simp)
         have fresh : allNew seen g := by
           rcases whole g gm with used|new
@@ -945,20 +950,66 @@ theorem inventory_trace_succeeds (l mask : Nat) (a : Array Nat) (groups : List S
           · by_cases same : h=g
             · subst h; exact now
             · exact (cert.disjoint h hm g gm same _ (helper hm atJ) vh).elim
-        obtain ⟨q,hq⟩ := ih (j+1) bits ((p.set! j target).set! target j) span' advance next
-        exact ⟨q,by simpa only [trace,seenJ,Bool.false_eq_true,ite_false,entry,followed] using hq⟩
+        have target_lt : target<12 := by
+          have gg := cert.geometry g gm
+          rcases opposite with ⟨_,h⟩|⟨_,h⟩ <;> rw [h] <;> tauto
+        have memTarget : 2*l+target∈u::route := by
+          have ne : u::route ≠ [] := List.cons_ne_nil _ _
+          have e := Option.some.inj ((List.getLast?_eq_some_getLast ne).symm.trans last)
+          exact e ▸ List.getLast_mem ne
+        have j_ne : j≠target := by
+          intro bad
+          exact neverMem _ memTarget (by omega)
+        let up := PetersenFiveMatching.place j target p
+        have uSize : up.size=12 := by simpa [up,PetersenFiveMatching.place_size] using size
+        have readAt (i : Nat) (il:i<12) :
+            up[i]! = if target=i then j else if j=i then target else p[i]! :=
+          PetersenFiveMatching.lookup_place (by omega) (by omega) (by omega)
+        have pairNew : up[g.enter]! = g.exit ∧ up[g.exit]! = g.enter := by
+          have gj := readAt j jl
+          have gt := readAt target target_lt
+          simp [j_ne,Ne.symm j_ne] at gj gt
+          rcases opposite with ⟨h,k⟩|⟨h,k⟩
+          · simpa [←h,←k] using And.intro gj gt
+          · simpa [←h,←k] using And.intro gt gj
+        have entryAway (h : StripFragment) (hm : h∈groups) (hne:h≠g) (i : Nat)
+            (hi : i=h.enter ∨ i=h.exit) : j≠i ∧ target≠i := by
+          have hmem : 2*l+i∈h.vertices := by
+            obtain ⟨_,_,a,b⟩ := cert.geometry h hm
+            rcases hi with e|e <;> simpa [e] using (by first | exact a | exact b)
+          have tgt : 2*l+target∈g.vertices :=
+            perm.mem_iff.mpr (List.mem_cons_of_mem _ memTarget)
+          exact ⟨fun e => cert.disjoint h hm g gm hne _ hmem (by simpa [e] using vh),
+            fun e => cert.disjoint h hm g gm hne _ hmem (by simpa [e] using tgt)⟩
+        have newRecord : ∀ h∈groups, allSeen bits h → up[h.enter]! = h.exit ∧ up[h.exit]! = h.enter := by
+          intro h hm hs
+          by_cases same : h=g
+          · subst h; exact pairNew
+          · obtain ⟨eL,lL⟩ := entryAway h hm same h.enter (Or.inl rfl)
+            obtain ⟨eR,lR⟩ := entryAway h hm same h.exit (Or.inr rfl)
+            rw [readAt _ (cert.geometry h hm).1,readAt _ (cert.geometry h hm).2.1,
+              if_neg lL,if_neg eL,if_neg lR,if_neg eR]
+            apply record h hm
+            intro x hx
+            simpa [changeBits,cert.disjoint h hm g gm same x hx] using hs x hx
+        obtain ⟨q,hq,hvals,hnone⟩ := ih (j+1) bits up span' advance next uSize newRecord
+        refine ⟨q,by simpa only [trace,seenJ,Bool.false_eq_true,ite_false,entry,followed,up,PetersenFiveMatching.place] using hq,hvals,?_⟩
+        intro i il none
+        rw [hnone i il none,readAt i il]
+        obtain ⟨gL,gR⟩ := none g gm
+        rcases opposite with ⟨h,k⟩|⟨h,k⟩ <;> simp [h,k,gL,gR]
 
 theorem start_inventory_trace (l mask : Nat) (a : Array Nat) (groups : List StripFragment)
     (cert : TraceInventory l mask a groups) :
-    ∃ q, trace l mask a 12 0 0 (Array.replicate 12 B)=some q := by
-  apply inventory_trace_succeeds l mask a groups cert 12 0 0
-  · decide
-  · intro g hg
-    right
-    simp [allNew]
-  · intro g hg less
-    omega
+    ∃ q, trace l mask a 12 0 0 (Array.replicate 12 B)=some q ∧
+      (∀ g∈groups, q[g.enter]! = g.exit ∧ q[g.exit]! = g.enter) ∧
+      (∀ i<12, (∀ g∈groups, g.enter≠i ∧ g.exit≠i) → q[i]! = B) := by
+  obtain ⟨q,tr,paired,absent⟩ := inventory_trace_exact l mask a groups cert 12 0 0 (Array.replicate 12 B)
+    (by decide) (fun g hg => Or.inr (by simp [allNew])) (by omega) (by simp)
+    (by intro g hg yes; have bad := yes _ (cert.geometry g hg).2.2.1; simp at bad)
+  exact ⟨q,tr,paired,fun i il no => (absent i il no).trans (by simp [getElem!_pos,il])⟩
 
+#print axioms inventory_trace_exact
 #print axioms start_inventory_trace
 end PetersenFivePump
 
@@ -1079,7 +1130,7 @@ theorem inventory_recognizes_actual_word (hp:p.IsHamiltonian) (hs:10≤s.1) (ht:
       PetersenFivePump.oldWord k 5 0 (shortInitial p)=some (shortAll p) ∧
       PetersenFivePump.literal 5 (shortInitial p) (shortAll p)=some M := by
   obtain ⟨_,k,kb,old⟩ := actual_small_word_is_enumerated p hp hs ht
-  obtain ⟨M,hm⟩ := PetersenFivePump.start_inventory_trace 5 (shortInitial p) _ groups cert
+  obtain ⟨M,hm,_,_⟩ := PetersenFivePump.start_inventory_trace 5 (shortInitial p) _ groups cert
   rw [small_literal_reduces_to_trace p hp hs ht]
   exact ⟨k,kb,M,old,hm⟩
 

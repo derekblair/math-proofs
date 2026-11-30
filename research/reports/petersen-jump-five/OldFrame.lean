@@ -318,7 +318,8 @@ private structure GoodOldFrame (mask : Nat) (a : Array Nat) (run : List Nat) whe
     ((10+enter) :: run++[10+exit]).Perm ((10+e)::u::route) ∧
     ((10+enter) :: run++[10+exit]).Nodup ∧
     forcedRoute 5 mask a (10+e) (u::route) ∧
-    (u::route).getLast?=some (10+target) ∧ (u::route).length≤11
+    (u::route).getLast?=some (10+target) ∧ (u::route).length≤11 ∧
+    ((e=enter ∧ target=exit) ∨ (e=exit ∧ target=enter))
 
 private theorem old_run_to_frame {n : Nat} {hn : 12≤n} {s t:Fin (2*n)}
     (p : (graph n hn).Walk s t) (hp:p.IsHamiltonian) (room:15≤n)
@@ -355,13 +356,13 @@ private theorem old_run_to_frame {n : Nat} {hn : 12≤n} {s t:Fin (2*n)}
   · rintro e (rfl|rfl)
     · obtain ⟨u,r,ex,eq,np,fr,ls,ln⟩ :=
         framed_inventory_move (l:=5) e j run used (by omega) f nd force
-      exact ⟨u,r,j,ex,eq ▸ List.Perm.refl _,nd,fr,ls,by omega⟩
+      exact ⟨u,r,j,ex,eq ▸ List.Perm.refl _,nd,fr,ls,by omega,Or.inl ⟨rfl,rfl⟩⟩
     · obtain ⟨u,r,ex,eq,np,fr,ls,ln⟩ :=
         framed_inventory_move (l:=5) e i run.reverse usedR (by simpa using len) z nr back
       have pr : ((10+i) :: run++[10+e]).Perm ((10+e)::u::r) := by
         rw [←eq,←rv]
         exact (List.reverse_perm _).symm
-      exact ⟨u,r,i,ex,pr,nd,fr,ls,by omega⟩
+      exact ⟨u,r,i,ex,pr,nd,fr,ls,by omega,Or.inr ⟨rfl,rfl⟩⟩
 
 theorem actual_old_trace_inventory {n : Nat} {hn : 12≤n} {s t:Fin (2*n)}
     (p : (graph n hn).Walk s t) (hp:p.IsHamiltonian) (room:15≤n)
@@ -411,17 +412,25 @@ theorem actual_old_trace_inventory {n : Nat} {hn : 12≤n} {s t:Fin (2*n)}
     obtain ⟨r,rr,rj,ri⟩ := all_old_inner_runs_cover p hp (inPort 5 j) (by omega)
     let u : R := ⟨r,rr,ri⟩
     have ind := (frame u).complete j jl rj empty
-    obtain ⟨v,route,target,ex,pm,nd,fr,ls,ln⟩ := (frame u).move j ind
-    exact Or.inr ⟨F u,List.mem_map.mpr ⟨u,sourceFull u,rfl⟩,v,route,target,ex,pm,nd,fr,ls,by omega⟩
+    obtain ⟨v,route,target,ex,pm,nd,fr,ls,ln,opp⟩ := (frame u).move j ind
+    exact Or.inr ⟨F u,List.mem_map.mpr ⟨u,sourceFull u,rfl⟩,v,route,target,ex,pm,nd,fr,ls,by omega,opp⟩
 
 theorem actual_old_word_is_recognized {n : Nat} {hn : 12≤n} {s t:Fin (2*n)}
     (p : (graph n hn).Walk s t) (hp:p.IsHamiltonian) (room:15≤n)
     (hs:10≤s.1) (ht:10≤t.1) :
-    ∃ k<32, ∃ M,
+    ∃ k<32, ∃ M groups,
       oldWord k 5 0 (shortInitial p)=some (shortAll p) ∧
-      literal 5 (shortInitial p) (shortAll p)=some M := by
+      literal 5 (shortInitial p) (shortAll p)=some M ∧
+      TraceInventory 5 (shortInitial p) (shortAll p).toArray groups ∧
+      (∀ g∈groups, M[g.enter]! = g.exit ∧ M[g.exit]! = g.enter) ∧
+      (∀ i<12, (∀ g∈groups, g.enter≠i ∧ g.exit≠i) → M[i]! = B) := by
   obtain ⟨groups,cert⟩ := actual_old_trace_inventory p hp room hs ht
-  exact inventory_recognizes_actual_word p hp hs ht groups cert
+  obtain ⟨_,k,kb,old⟩ := actual_small_word_is_enumerated p hp hs ht
+  obtain ⟨M,hm,exactPairs,exactAbsent⟩ := start_inventory_trace 5 (shortInitial p) _ groups cert
+  have acceptance : literal 5 (shortInitial p) (shortAll p)=some M := by
+    rw [small_literal_reduces_to_trace p hp hs ht]
+    exact hm
+  exact ⟨k,kb,M,groups,old,acceptance,cert,exactPairs,exactAbsent⟩
 
 #print axioms actual_old_word_is_recognized
 #print axioms actual_old_trace_inventory
