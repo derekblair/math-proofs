@@ -1,0 +1,9 @@
+parametric dual controls 5476
+class 0 per orientation 1344 dual overlap counts [1344, 168, 0, 0, 0, 24, 48]
+class 1 per orientation 15680 dual overlap counts [0, 1960, 560, 0, 224, 280, 0]
+class 2 per orientation 47040 dual overlap counts [0, 0, 1680, 1680, 672, 0, 0]
+distinct oriented witnesses checked 128128
+mixed actual hazard escapes old tests; rejected by size2 PASS
+actual-scope induced P4 membership controls 17952
+8x8 exact setup frontier parallel/mixed (words/trustee) 14 44
+PASS
