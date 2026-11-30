@@ -1,0 +1,4 @@
+restore shape 0 unique 127 literal 298615 all containments 96641 upper-cut targets 30 rows 351
+restore shape 1 unique 39 literal 298615 all containments 1207 upper-cut targets 37 rows 297
+restore shape 2 unique 36 literal 298615 all containments 755 upper-cut targets 32 rows 351
+exact literal thin candidates 462 343 682 probes after target envelope 1601
