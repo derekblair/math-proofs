@@ -1,0 +1,118 @@
+{"packet":[29131,14189108,119999488],"n":4,"automorphism":8}
+{"packet":[29131,2559028,131629568],"n":4,"automorphism":8}
+{"packet":[29131,16515124,117673472],"n":2,"automorphism":8}
+{"packet":[29131,100896260,33292336],"n":2,"automorphism":8}
+{"packet":[29131,114852356,19336240],"n":8,"automorphism":8}
+{"packet":[29131,103222276,30966320],"n":8,"automorphism":8}
+{"packet":[29131,117178372,17010224],"n":2,"automorphism":24}
+{"packet":[29145,56756262,77432320],"n":4,"automorphism":8}
+{"packet":[29145,57804806,76383776],"n":20,"automorphism":8}
+{"packet":[29176,7211015,126977536],"n":8,"automorphism":8}
+{"packet":[29176,20646913,113541638],"n":20,"automorphism":8}
+{"packet":[29387,1609012,132579328],"n":2,"automorphism":8}
+{"packet":[29387,14385412,119802928],"n":4,"automorphism":8}
+{"packet":[29387,31129860,103058480],"n":20,"automorphism":8}
+{"packet":[29397,112984322,21204008],"n":2,"automorphism":6}
+{"packet":[29397,98304258,35884072],"n":2,"automorphism":6}
+{"packet":[30297,1837478,132349952],"n":4,"automorphism":8}
+{"packet":[30297,76415366,57772064],"n":8,"automorphism":8}
+{"packet":[30297,77332870,56854560],"n":4,"automorphism":24}
+{"packet":[45771,103222276,30949680],"n":8,"automorphism":8}
+{"packet":[45812,114819083,19352832],"n":8,"automorphism":8}
+{"packet":[45812,30949635,103222280],"n":24,"automorphism":24}
+{"packet":[45812,117640195,16531720],"n":8,"automorphism":8}
+{"packet":[46307,1919244,132252176],"n":1,"automorphism":6}
+{"packet":[46438,42289289,91882000],"n":14,"automorphism":6}
+{"packet":[46438,111952001,22219288],"n":2,"automorphism":18}
+{"packet":[46438,108281985,25889304],"n":2,"automorphism":6}
+{"packet":[46438,91766913,42404376],"n":2,"automorphism":9}
+{"packet":[275342,100699249,33243136],"n":2,"automorphism":8}
+{"packet":[287187,8619564,125310976],"n":2,"automorphism":6}
+{"packet":[287187,100171780,33758760],"n":2,"automorphism":6}
+{"packet":[287630,113475649,20454448],"n":4,"automorphism":8}
+{"packet":[287973,91783426,42146328],"n":2,"automorphism":6}
+{"packet":[287973,62423298,71506456],"n":2,"automorphism":6}
+{"packet":[289905,19104134,114823688],"n":4,"automorphism":8}
+{"packet":[289905,20480390,113447432],"n":4,"automorphism":24}
+{"packet":[813158,75634201,57770368],"n":4,"automorphism":8}
+{"packet":[813176,75634183,57770368],"n":4,"automorphism":8}
+{"packet":[817314,50464345,82936068],"n":4,"automorphism":8}
+{"packet":[817314,126976065,6424348],"n":4,"automorphism":8}
+{"packet":[830514,75518605,57868608],"n":2,"automorphism":6}
+{"packet":[886886,75633049,57697792],"n":4,"automorphism":8}
+{"packet":[894624,56756231,76566872],"n":4,"automorphism":8}
+{"packet":[1843640,117669955,14704132],"n":16,"automorphism":36}
+{"packet":[1860272,117480451,14877004],"n":4,"automorphism":6}
+{"packet":[1876628,14829833,117511266],"n":4,"automorphism":6}
+{"packet":[1876628,14763297,117577802],"n":4,"automorphism":6}
+{"packet":[1877154,117576273,14764300],"n":1,"automorphism":18}
+{"packet":[2650900,126878857,4687970],"n":8,"automorphism":6}
+{"packet":[2671907,59843140,71702680],"n":28,"automorphism":6}
+{"packet":[2671907,59839108,71706712],"n":28,"automorphism":6}
+{"packet":[2910512,109150787,22156428],"n":903,"automorphism":12}
+{"packet":[2933921,46209290,85074516],"n":4,"automorphism":6}
+{"packet":[2934884,46207625,85075218],"n":4,"automorphism":6}
+{"packet":[2958500,46287113,84972114],"n":4,"automorphism":12}
+{"packet":[2966818,84976273,46274636],"n":4,"automorphism":6}
+{"packet":[2967716,46273289,84976722],"n":588,"automorphism":6}
+{"packet":[3674804,101130505,29412418],"n":40,"automorphism":12}
+{"packet":[3674930,29573257,100969540],"n":4,"automorphism":6}
+{"packet":[3675308,101097745,29444674],"n":2,"automorphism":6}
+{"packet":[3703382,71713929,58800416],"n":18,"automorphism":6}
+{"packet":[22058148,42281225,69878354],"n":330,"automorphism":36}
+{"packet":[22058148,69870353,42289226],"n":978,"automorphism":12}
+{"packet":[22058274,42353297,69806156],"n":74,"automorphism":54}
+{"packet":[22058274,69878417,42281036],"n":885,"automorphism":12}
+{"packet":[22070433,69802250,42345044],"n":924,"automorphism":108}
+{
+  "result": {
+    "shapes": 4591,
+    "lab": 4686825,
+    "deg": 2010198,
+    "good": 712332,
+    "forbidden": 3,
+    "representatives": 695,
+    "histogram": {
+      "2": 422766,
+      "4": 211248,
+      "6": 27216,
+      "8": 41472,
+      "12": 7578,
+      "24": 1584,
+      "36": 432,
+      "72": 36
+    },
+    "anchored": 874869066,
+    "labelledPartitions": 291623022,
+    "weighted": 16463563344,
+    "orbitCount": 226694,
+    "chartCount": 688,
+    "fullCount": 3177800,
+    "autCounts": {
+      "1": 223510,
+      "2": 2847,
+      "3": 101,
+      "4": 170,
+      "6": 23,
+      "8": 27,
+      "9": 1,
+      "12": 5,
+      "18": 2,
+      "24": 4,
+      "36": 2,
+      "54": 1,
+      "108": 1
+    }
+  },
+  "example": {
+    "packets": [
+      29131,
+      117178372,
+      17010224
+    ],
+    "n": 2,
+    "automorphism": 24
+  },
+  "literal": 8,
+  "directOrbits": 2
+}
