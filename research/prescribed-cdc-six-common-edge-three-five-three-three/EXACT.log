@@ -1,0 +1,4 @@
+shape 25 lower 0 cuts 1 arms 58 eligible 89262 width>=16 73084 scalar 43349 H 2727 V 4825 thin containment 3284 thin ghosts 840
+shape 11 lower 0 cuts 1 arms 58 eligible 89262 width>=16 76200 scalar 49510 H 3554 V 4544 thin containment 3914 thin ghosts 867
+shape 7 lower 0 cuts 1 arms 58 eligible 89262 width>=16 89262 scalar 89262 H 41553 V 41553 thin containment 724869 thin ghosts 12279
+unique rich target masks 947; cached complete thin inverse masks 6138
