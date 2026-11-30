@@ -22,16 +22,22 @@ The same result holds after any regular restriction leaving infinitely
 many accepted words. This is a **tail minimum**; it does not prove that
 the corresponding exponent at every exact accepted length converges.
 
-**Theorem 2 (polynomial side at exact lengths).** For some effectively
-computable ultimately periodic set of lengths P, all sufficiently large
-n in P have an accepted word of length n with O_A(n^(d−1)) runs. A finite
-union of languages of the form `x v* y`, v nonempty, supplies these
-witnesses. For each sufficiently large n outside P, every accepted
-word of length n has at least exp(Ω_A(n^(1/H))) runs, where H can be
-chosen as three times the size of the Boolean transition monoid.
-Deciding whether P is infinite is PSPACE-complete even over a binary
-alphabet. This also decides β=0 in Theorem 1. The exponent 1/H is a
-uniform certificate, not a sharp exponent for the non-polynomial class.
+**Theorem 2 (three exact-length regimes).** There are effectively
+computable ultimately periodic sets of lengths B⊆P, up to finite
+exceptions. For every sufficiently large length:
+* On B, a finite union of fixed-period families supplies a uniformly
+  bounded positive number of accepting runs.
+* On P∖B, the minimum positive count is at least
+  1+floor(n/(3^d−2^d)) and at most O_A(n^(d−1)).
+* Outside P, every accepted word has at least exp(Ω_A(n^(1/H))) runs,
+  with H at most three times the size of the Boolean transition monoid.
+
+Lengths with no accepted word are not classified as a positive-count
+regime. A finite union of languages of the form `x v* y`, v nonempty,
+supplies the polynomial witnesses on P. Deciding whether P is infinite
+is PSPACE-complete even over a binary alphabet, and also decides β=0
+in Theorem 1. The exponent 1/H is a uniform certificate, not a sharp
+exponent for the non-polynomial regime.
 
 ## A max-plus surrogate for the logarithm of the count
 
@@ -163,6 +169,39 @@ This proves the exact-length dichotomy and the finite regular
 witness language. The choices of residues and representatives are
 effective by the finite automata involved.
 
+## Locating the bounded regime and the linear gap
+
+Use the sibling [live-support graph and neutral-pump proof](../2026-11-29-low-ambiguity-linear-gap/).
+Its states (R,L), L⊆R with L nonempty, annotate an accepted word
+uniquely. An edge is neutral when each currently live state has
+exactly one transition to the next live set. The total viable prefix
+count never decreases and increases by at least one for each
+nonneutral edge. There are at most N=3^d−2^d graph states.
+
+For each support vertex s on a nonempty neutral loop, choose one
+such loop and raise it to the order of its permutation of the live
+states. Its fixed nonempty period v_s preserves the entire live
+prefix count vector when inserted at s, and leaves the support
+path annotation valid. The words admitting a support path through s
+form a regular language (require visiting s in the finite support
+graph). For each length residue modulo |v_s| attained by this language,
+choose one fixed word x y with the visit at the x/y boundary.
+Every x v_s^k y has the same positive count. These finitely many
+progressions cover all sufficiently large lengths admitting a word
+whose support path touches a neutral-loop vertex.
+
+Conversely, at any accepted word not touching such a vertex, each
+contiguous neutral segment has length at most N−1, or repetition
+inside it would give a neutral loop. Its b nonneutral edges give
+n≤b+(b+1)(N−1), hence f(w)≥1+floor(n/N). This proves the linear
+gap on all sufficiently large lengths not covered by the bounded
+progressions B, with no loss from augmenting the state set by a
+modulus. Eventually B⊆P, as the stretched-exponential lower bound
+outside P cannot coexist with the fixed bounded counts on B.
+An independently generated interactive Neon xhigh analysis motivated
+the three-tier refinement; this neutral-support proof gives the
+stronger linear lower bound in the middle tier.
+
 ## PSPACE
 
 There is a polynomial subsequence iff some good triple exists.
@@ -198,7 +237,8 @@ and compares the exact interval score with its finite max-plus machine.
 boundary-run check on 660 automata.
 `poly_pump.py` tests the clipped-monoid and stable idempotent predicates
 and the reduction's exact counts. Lean checks local product/count
-inequalities and the arithmetic of residue progressions; the two
+inequalities, the greedy chunk fiber-cardinality bound, and the arithmetic of residue
+progressions; the two
 theorems, Simon and the MFCS transfer are written, not formalized
 end to end. This is a consequence for the **minimum** ordinary run
 count, not the classical maximum-ambiguity classification. The

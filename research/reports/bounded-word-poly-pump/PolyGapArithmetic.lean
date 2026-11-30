@@ -42,3 +42,30 @@ theorem residue_progression (len base period : ℕ) (hle : base ≤ len)
 #print axioms record_count
 #print axioms residue_progression
 end PolyGapArithmetic
+
+namespace PolyGapArithmetic
+
+/-- Fix the endpoints and the letters of one completed greedy chunk.
+    Legal prefixes may be arbitrary, but the greedy rule forces uniqueness
+    until the last step. Prefix ending states therefore index the fiber. -/
+theorem greedy_chunk_fiber {Q : Type*} [Fintype Q] (n : ℕ) (terminal : Q)
+    (legal : (Fin (n+1) → Q) → Prop)
+    (runs : Finset (Fin (n+2) → Q))
+    (hterm : ∀ f ∈ runs, f (Fin.last (n+1)) = terminal)
+    (hprefix : ∀ f ∈ runs, legal (fun i => f i.castSucc))
+    (huniq : ∀ f ∈ runs, ∀ g, legal g →
+      g (Fin.last n) = f (Fin.last n).castSucc → ∀ i, g i = f i.castSucc) :
+    runs.card ≤ Fintype.card Q := by
+  classical
+  rw [← Fintype.card_coe]
+  apply Fintype.card_le_of_injective
+    (fun u : ↥runs => (u : Fin (n+2) → Q) (Fin.last n).castSucc)
+  intro u v h
+  apply Subtype.ext
+  funext i
+  refine Fin.lastCases ?_ (fun j => ?_) i
+  · exact (hterm _ u.property).trans (hterm _ v.property).symm
+  · exact (huniq _ u.property _ (hprefix _ v.property) h.symm j).symm
+
+#print axioms greedy_chunk_fiber
+end PolyGapArithmetic
