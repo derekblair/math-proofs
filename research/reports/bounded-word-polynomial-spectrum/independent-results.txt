@@ -1,0 +1,7 @@
+(2,) token minima at lengths 20,30,40: [324, 784, 1444]
+(2, 2) token minima at lengths 20,30,40: [39, 77, 126]
+(3, 4) token minima at lengths 20,30,40: [175, 455, 1003]
+(2, 3, 4) token minima at lengths 20,30,40: [23, 43, 71]
+(5, 6) token minima at lengths 20,30,40: [2610, 10820, 32011]
+(2, 4, 5, 7) token minima at lengths 20,30,40: [85, 28, 62]
+26130 binary weight/grammar comparisons; exact short minima and square-block formula passed
