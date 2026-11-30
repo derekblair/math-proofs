@@ -6,7 +6,7 @@ For each integer $t\ge2$ there is a single-start, epsilon-free ordinary binary N
 - Every binary word of length at least $2t-2$ is accepted, and $1^{2t-3}$ is rejected.
 - The minimum at exact length $n$ is asymptotic to $t\,2^{-1/t}n^{1+1/t}$.
 
-In particular, a 25-state machine gives exponent $5/4$ and accepts every binary word of length at least six. This exponent is not in either of the two families of the earlier [positive-padding construction](../nfa-nested-minimum-exponents/). This does not characterize the full set of possible minimum exponents.
+In particular, a 25-state machine gives exponent $5/4$ and accepts every binary word of length at least six. This exponent is not in either of the two families of the earlier [positive-padding construction](../nfa-nested-minimum-exponents/). This does not characterize the full set of possible minimum exponents. A separate [10-state construction](SEPARATOR10.md) gives the same exponent with a two-term asymptotic, and an extension has arbitrarily large leading constant at that fixed exponent.
 
 ## Exact finite automaton and counting rule
 
