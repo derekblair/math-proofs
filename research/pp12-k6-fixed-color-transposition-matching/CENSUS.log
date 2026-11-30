@@ -1,0 +1,8 @@
+labeled quotient multisets 27 classes 3
+0 (0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 2, 0, 2, 0) 6 doubled 5
+1 (0, 0, 2, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1) 15 doubled 1
+2 (0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1) 6 doubled 0
+0 profile classes 32 skeleton maps 120 stabilizers {8: 2, 120: 2}
+1 profile classes 512 skeleton maps 48 stabilizers {1: 4, 2: 10, 4: 2, 6: 2, 8: 6, 24: 2}
+2 profile classes 1024 skeleton maps 120 stabilizers {1: 4, 2: 6, 3: 1, 5: 1, 6: 6}
+free representatives 8
