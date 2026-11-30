@@ -312,3 +312,7 @@ from their endpoint and connector assignments. It verifies disjointness,
 exact clique use of two vertices per hub and exact length of three
 vertices per hub plus the supplied connectors. The assignments still need
 to be instantiated together in the cover case.
+
+`AlignedHubConnectors.lean` verifies that connector pairs assigned
+to the forced sublist can be reinserted into the full hub assignment
+without changing the endpoint triples or losing any connector distinctness.
