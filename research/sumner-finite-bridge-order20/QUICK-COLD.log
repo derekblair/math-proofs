@@ -1,0 +1,86 @@
+Every d=2..16: one rejected mixed star, four unique tied-sign raw words in two reversal pairs, one shared double-center word.
+Width-eight order-20 residue is exactly the reversed (8,2,2,2) private-inleaf windmill.
+[
+  {
+    "deficit": 2,
+    "stableFrom": 3,
+    "exact": "1",
+    "total": "1"
+  },
+  {
+    "deficit": 3,
+    "stableFrom": 5,
+    "exact": "3",
+    "total": "4"
+  },
+  {
+    "deficit": 4,
+    "stableFrom": 7,
+    "exact": "15",
+    "total": "19"
+  },
+  {
+    "deficit": 5,
+    "stableFrom": 9,
+    "exact": "70",
+    "total": "89"
+  },
+  {
+    "deficit": 6,
+    "stableFrom": 11,
+    "exact": "346",
+    "total": "435"
+  },
+  {
+    "deficit": 7,
+    "stableFrom": 13,
+    "exact": "1705",
+    "total": "2140"
+  },
+  {
+    "deficit": 8,
+    "stableFrom": 15,
+    "exact": "8586",
+    "total": "10726"
+  },
+  {
+    "deficit": 9,
+    "stableFrom": 17,
+    "exact": "43504",
+    "total": "54230"
+  },
+  {
+    "deficit": 10,
+    "stableFrom": 19,
+    "exact": "222633",
+    "total": "276863"
+  },
+  {
+    "deficit": 11,
+    "stableFrom": 21,
+    "exact": "1146611",
+    "total": "1423474"
+  },
+  {
+    "deficit": 12,
+    "stableFrom": 23,
+    "exact": "5942178",
+    "total": "7365652"
+  },
+  {
+    "deficit": 13,
+    "stableFrom": 25,
+    "exact": "30950745",
+    "total": "38316397"
+  },
+  {
+    "deficit": 14,
+    "stableFrom": 27,
+    "exact": "161950107",
+    "total": "200266504"
+  }
+]
+20 9 1146608 1423471
+22 10 5942175 7365649
+h=7 exact matched ordered words: 1343
+h=8 exact matched ordered words: 25096
