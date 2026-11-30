@@ -1,0 +1,59 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'FourShapeCatalogue.checked' depends on axioms: [propext]
+'FourShapeCatalogue.coverage' depends on axioms: [propext, Quot.sound]
+'FourShapeCatalogue.all_tests_keep_true_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+audit-shapes.txt: OK
+frontier-audit.txt: OK
+audit-cut.txt: OK
+summary.txt: OK
+audit-chambers.txt: OK
+audit-witnesses.txt: OK
+cut-gen-chainpair.txt: OK
+cut-gen-kfork.txt: OK
+cut-gen-path5.txt: OK
+cut-gen-square.txt: OK
+cut-gen-star4.txt: OK
+cut-gen-starext.txt: OK
+cut-eval-chainpair.txt: OK
+cut-eval-kfork.txt: OK
+cut-eval-path5.txt: OK
+cut-eval-square.txt: OK
+cut-eval-star4.txt: OK
+cut-eval-starext.txt: OK
+witnesses-chainpair.txt: OK
+witnesses-kfork.txt: OK
+witnesses-path5.txt: OK
+witnesses-square.txt: OK
+witnesses-star4.txt: OK
+witnesses-starext.txt: OK
+All six strict four-comparison anchor orders checked up to relabeling and duality.
+star4 types 15 labeled masks 2692 orbits 179 max middle 6
+kfork types 6 labeled masks 50 orbits 50 max middle 5
+starext types 9 labeled masks 231 orbits 140 max middle 6
+chainpair types 4 labeled masks 16 orbits 16 max middle 4
+square types 9 labeled masks 198 orbits 63 max middle 5
+path5 types 7 labeled masks 89 orbits 50 max middle 5
+star4 121220 unpruned rows; 2031 independently matching common-cut rows
+kfork 4831 unpruned rows; 3991 independently matching common-cut rows
+starext 34085 unpruned rows; 4098 independently matching common-cut rows
+chainpair 1757 unpruned rows; 1601 independently matching common-cut rows
+square 8600 unpruned rows; 2398 independently matching common-cut rows
+path5 3955 unpruned rows; 2076 independently matching common-cut rows
+star4 179 middle orbits; 27760450 rows; 27759853 anchor passes; 597 literal passes; max literal order 17
+kfork 50 middle orbits; 3471642 rows; 3359302 anchor passes; 112340 literal passes; max literal order 20
+starext 140 middle orbits; 10812377 rows; 10286720 anchor passes; 525657 literal passes; max literal order 22
+chainpair 16 middle orbits; 512118 rows; 446786 anchor passes; 65332 literal passes; max literal order 21
+square 63 middle orbits; 4456220 rows; 4170382 anchor passes; 285838 literal passes; max literal order 20
+path5 50 middle orbits; 2911148 rows; 2874014 anchor passes; 37134 literal passes; max literal order 20
+star4 358 independent Python chamber total/orientation audits
+kfork 100 independent Python chamber total/orientation audits
+starext 280 independent Python chamber total/orientation audits
+chainpair 32 independent Python chamber total/orientation audits
+square 126 independent Python chamber total/orientation audits
+path5 100 independent Python chamber total/orientation audits
+star4 4 independent Python witness audits
+kfork 534 independent Python witness audits
+starext 2493 independent Python witness audits
+chainpair 311 independent Python witness audits
+square 1356 independent Python witness audits
+path5 177 independent Python witness audits
