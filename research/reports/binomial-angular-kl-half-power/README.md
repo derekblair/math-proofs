@@ -52,3 +52,7 @@ The analytic inequalities and extension are written proofs. `Cutoffs.lean` check
 ### Sharp two-sided comparison in Lean
 
 The unimodality and exact mode-envelope modules compare the literal finite binomial sum to the variational integral, with additive correction 2+√π. `SharpWholeComparison.lean` proves this comparison unconditionally. `ConditionalSharpCutoff.lean` proves the larger x≥27/28 cutoff if supplied the corresponding variational value bound 1.0858; that premise is checked separately by the directed interval program in the adjacent report, not in Lean. It is an explicit premise, not a new axiom.
+
+### Sharp one-sided comparison in Lean
+
+`PoissonAngular.lean`, `PoissonClamp.lean`, and `SharpLowerComparison.lean` prove the comparison from the actual finite binomial lower tail to the actual one-dimensional Poisson integral, including its exact scaling and the same additive correction 2+√π. The comparison is unconditional. `ConditionalPoissonCutoff.lean` proves both one-sided cutoffs at x≥77/78, using exact reflection and a premise on the appropriate variational value. The global bound 0.5725 for that value is certified separately in the adjacent Poisson report, not inside Lean.

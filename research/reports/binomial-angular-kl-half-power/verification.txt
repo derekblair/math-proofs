@@ -1,4 +1,3 @@
-14000 numerical finite (n,p,x) checks
 Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
 'BinomialAngularKL.angle_sq_le_neg_two_log_cos' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BinomialAngularKL.log_affinity_jensen' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -47,6 +46,15 @@ Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd
 'BinomialAngularKL.sharpAngularKernel_lhs' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BinomialAngularKL.sharpAngularKernel_rhs' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BinomialAngularKL.binomial_sharp_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialAngularKL.bernKL_sin_ge_poissonAngle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialAngularKL.integral_clamp_shift_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialAngularKL.poissonAngle_exp_monotone_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialAngularKL.binomial_sharp_lower_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialAngularKL.poissonCoefficient_eq_dimensionless' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BinomialTwoSided.symmetric_center_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BinomialTwoSided.improved_two_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BinomialAngularKL.agrawal_two_sided_sharp_if' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialPoisson.one_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialPoisson.two_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialAngularKL.agrawal_lower_sharp_if' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialAngularKL.agrawal_upper_sharp_if' depends on axioms: [propext, Classical.choice, Quot.sound]

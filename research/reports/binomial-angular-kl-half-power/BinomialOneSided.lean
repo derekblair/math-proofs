@@ -24,7 +24,7 @@ theorem binomial_normalized (n : ℕ) (p : ℝ) :
       ring
     _ = _ := by simp
 
-private theorem lower_partition {n : ℕ} (hn : 0<n) {p : ℝ} (hp : 0<p) (hp1 : p<1) :
+theorem lower_partition {n : ℕ} (hn : 0<n) {p : ℝ} (hp : 0<p) (hp1 : p<1) :
     lowerIndices n p =
       insert 0 ((Finset.Ioo 0 n).filter fun k : ℕ => (k:ℝ)<p*n) := by
   ext k

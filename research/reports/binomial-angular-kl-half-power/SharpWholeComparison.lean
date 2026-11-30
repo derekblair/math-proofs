@@ -8,7 +8,7 @@ open scoped BigOperators
 noncomputable def sharpCoefficient (a p : ℝ) : ℝ :=
   √(2*a/π) * ∫ t : ℝ, sharpAngularKernel a p t
 
-private theorem weighted_mesh (n : ℕ) (hn : 0<n) :
+theorem weighted_mesh (n : ℕ) (hn : 0<n) :
     √(2*(n:ℝ)/π)*(2*angularMesh n)=√π := by
   have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
   have h2 : 0 < √(2:ℝ) := by positivity
