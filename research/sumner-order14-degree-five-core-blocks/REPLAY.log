@@ -1,0 +1,30 @@
+v24.22.3
+{
+  "oldSelected25": 53516,
+  "total": 54032,
+  "added25": 516,
+  "certified25": 54032,
+  "globalModelCounts": [
+    2,
+    4,
+    17,
+    108
+  ],
+  "coresAndBlocks": {
+    "4:4": 393,
+    "5:5": 21,
+    "6:6": 3,
+    "5:6": 13,
+    "4:5": 4,
+    "3:4": 82
+  },
+  "oldBounds": {
+    "26": 286,
+    "27": 192,
+    "28": 20,
+    "29": 18
+  },
+  "failed": [],
+  "retainedModelTreeChecks": 4053,
+  "certificateSHA256": "230aa6ec46de578a1ea62f8fc96f1a9f9ae1972f74231fa58c3e1b6f4e0eeeb5"
+}
