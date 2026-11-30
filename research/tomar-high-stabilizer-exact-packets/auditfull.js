@@ -696,7 +696,7 @@ if(process.argv.includes('--diagnostic')){
     throw Error('diagnostic support/exact-cover separation not reproduced');
    console.log(JSON.stringify({p,q,sign,outerMissing:guard.absent,geometry:A.fullRows,insideViable:A.viable,accepts}));
   }
- },true);
+ });
  if(!first)throw Error('missing first exterior');
  process.exit(0);
 }
