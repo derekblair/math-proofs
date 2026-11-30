@@ -35,3 +35,5 @@ The final certificates comprise 3,812 direct cases, 4,649 row-XOR cases, 187 ref
 [Susilawati et al. (2025)](https://ejurnal.ung.ac.id/index.php/jjom/article/download/30053/10270), Definition 5, uses the same graph. Their Theorems 2, 3, 4 and 6 assert non-Hamiltonicity in residue classes 0, 1, 2 and 4 modulo 19. Their stated negative argument exhibits a nonspanning cycle, which does not exclude a different spanning cycle. The file `CycleControls.lean` checks explicit contrary cycles at (n=19,20,21,23), respectively. These certify the discrepancy directly and are not claims of a new ordinary Hamiltonicity theorem.
 
 [NO-NEIGHBORING-HOLES.md](NO-NEIGHBORING-HOLES.md) is a separate uniform pump lemma. Its explicit strip works for any jump and a substantial family of masks, not yet all masks.
+
+[ONE-NEIGHBORING-PAIR.md](ONE-NEIGHBORING-PAIR.md) extends the local construction to any mask with exactly one neighboring pair of holes, including the symmetric case where a single cup and cap at that pair cannot work.
