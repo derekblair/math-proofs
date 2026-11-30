@@ -1,0 +1,57 @@
+{
+  "allowed": {
+    "3": [
+      1,
+      3
+    ],
+    "4": [
+      3
+    ],
+    "5": [
+      1,
+      4,
+      5
+    ],
+    "6": [
+      2,
+      3,
+      6
+    ],
+    "7": [
+      3,
+      4,
+      5,
+      7
+    ],
+    "8": [
+      5,
+      6,
+      7
+    ]
+  },
+  "triangleNeighbors": {
+    "4": [],
+    "5": [],
+    "6": [
+      3
+    ],
+    "7": [
+      5,
+      7
+    ],
+    "8": [
+      6,
+      7
+    ]
+  },
+  "cornerCases": 9,
+  "otherCases": 5,
+  "maxima": {
+    "maxOutsideWithSquare": 14000,
+    "maxOutsideWithoutSquare": 14700,
+    "maxTriangleWithoutHex": 14280,
+    "maxTriangleWithHex": 14700
+  },
+  "chargeScale": 1260,
+  "originalOrderCoefficient": 68
+}
