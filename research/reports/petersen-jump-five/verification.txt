@@ -5,3 +5,4 @@ finite base: all 2,729 required endpoint orbits (n=12..70), literal walks recons
 literal base words SHA-256: 687dc110ff1536d00f5ed46d62febc8ebe7de49824bee6346d623e19db11fa7b
 known order 11: 26,612 and 27,540 literal simple-path search nodes from roots u0 and v0; exactly four missing tested orbits.
 Lean pump: all_masks no axioms; all_local_extensions only propext. Base orders 12 and 70 locally kernel checked. The general graph substitution and induction are written, not yet end-to-end Lean.
+Second Lean pump pass: all_masks no axioms, route_sound propext/Quot.sound, complete actual explicit route catalogue propext only. Matching enumeration theorem, exact array equivalence, geometry, and Mathlib joined-fragment/path-degree lemmas kernel verified with standard axioms.
