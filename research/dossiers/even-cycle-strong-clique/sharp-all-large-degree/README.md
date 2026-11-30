@@ -445,3 +445,9 @@ partition from a matching, with exact block count and singleton
 blocks at unmatched vertices. In the contraction argument these
 are matching edges of the complement. The prescribed-endpoint
 selection and free-connector lift remain.
+
+`DenseBlockPrescribed.lean` produces the full contracted block
+order from a missing-edge matching. It trims exactly the required
+number of disjoint missing edges while avoiding the two prescribed
+endpoints, which remain as singleton blocks. Lifting the double
+blocks through distinct free neighbors is still separate.

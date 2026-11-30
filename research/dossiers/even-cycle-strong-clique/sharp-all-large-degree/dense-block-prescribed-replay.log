@@ -1,0 +1,5 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Concatenated stream SHA-256: 00368d1b5e012dcff2a6715c2764fcb88c9d3d6121d92502ed1c35ba58de65e5
+Kernel exit: 0
+'StrongCliqueWeighted.submatching_avoiding_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.dense_block_order_of_missing_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
