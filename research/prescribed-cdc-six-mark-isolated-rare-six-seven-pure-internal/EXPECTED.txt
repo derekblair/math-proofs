@@ -1,0 +1,41 @@
+ordinary rank-good palette words 45036
+shape 0 label-orbits 1920 core cohorts 1248 2816
+final 0 total 3932160 exact fallback 0 fail 0
+shape 1 label-orbits 978 core cohorts 816 1616
+final 1 total 2002944 exact fallback 0 fail 0
+shape 2 label-orbits 3792 core cohorts 1160 2328
+final 2 total 7766016 exact fallback 0 fail 0
+shape 3 label-orbits 978 core cohorts 896 1792
+final 3 total 2002944 exact fallback 0 fail 0
+shape 4 label-orbits 3792 core cohorts 1256 2552
+final 4 total 7766016 exact fallback 0 fail 0
+shape 5 label-orbits 978 core cohorts 960 1984
+final 5 total 2002944 exact fallback 0 fail 0
+shape 6 label-orbits 3792 core cohorts 1376 2856
+final 6 total 7766016 exact fallback 0 fail 0
+shape 7 label-orbits 1920 core cohorts 1464 3072
+final 7 total 3932160 exact fallback 0 fail 0
+shape 8 label-orbits 3792 core cohorts 1432 3016
+final 8 total 7766016 exact fallback 0 fail 0
+shape 9 label-orbits 1908 core cohorts 1320 2792
+final 9 total 3907584 exact fallback 0 fail 0
+shape 10 label-orbits 7560 core cohorts 1164 2424
+final 10 total 15482880 exact fallback 0 fail 0
+shape 11 label-orbits 962 core cohorts 1280 2560
+final 11 total 1970176 exact fallback 0 fail 0
+shape 12 label-orbits 978 core cohorts 896 1792
+final 12 total 2002944 exact fallback 0 fail 0
+shape 13 label-orbits 3792 core cohorts 1272 2568
+final 13 total 7766016 exact fallback 0 fail 0
+shape 14 label-orbits 1908 core cohorts 1320 2792
+final 14 total 3907584 exact fallback 0 fail 0
+shape 15 label-orbits 3780 core cohorts 1076 2116
+final 15 total 7741440 exact fallback 0 fail 0
+shape 16 label-orbits 962 core cohorts 1408
+final 16 total 985088 exact fallback 0 fail 0
+shape 17 label-orbits 3792 core cohorts 2040
+final 17 total 3883008 exact fallback 0 fail 0
+shape 18 label-orbits 1920 core cohorts 2232
+final 18 total 1966080 exact fallback 0 fail 0
+shape 19 label-orbits 3780 core cohorts 1692
+final 19 total 3870720 exact fallback 0 fail 0
