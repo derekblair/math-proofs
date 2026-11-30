@@ -411,3 +411,8 @@ the dense-contraction branch. If a simple cyclic order uses a newly
 added edge internally, it can be cut there to give a spanning path
 in the old relation. The degree-sum splice, closure iteration and
 contraction remain to be connected in Lean.
+
+`HamiltonClosure.lean` proves the one-edge degree-sum closure
+step, covering both an added internal edge and an added closing
+edge. Iterating closure on the real vertices only, extracting a
+prescribed-endpoint path, and lifting the dense contraction remain.

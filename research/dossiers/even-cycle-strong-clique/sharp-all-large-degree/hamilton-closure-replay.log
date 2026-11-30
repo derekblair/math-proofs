@@ -1,0 +1,5 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Concatenated stream SHA-256: 5bd77bc0901709530cff34ac196470736132c4eb9b3d28669d17ba9d7bb092f9
+Kernel exit: 0
+'StrongCliqueWeighted.PathDensity.span_path_closes_of_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.PathDensity.closechain_addlink_remove' depends on axioms: [propext, Classical.choice, Quot.sound]
