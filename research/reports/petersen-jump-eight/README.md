@@ -35,3 +35,5 @@ Run `node independent.js` for independent literal checks: each short catalogue t
 * [Dupuis and Wagon, finite experiments](https://stanwagon.com/public/dupuiswagonrevised.pdf). The public fixed-jump-eight priority check is incomplete: a direct Google query was unavailable; no novelty priority is asserted.
 
 [Extreme-flux rail obstruction](ODD-JUMP-PERIOD.md): a universal local replacement for odd jump `k` must add a multiple of `k+1` columns. The forced boundary state gives a full rail cycle. The report spells out why this is only a local-method obstruction, not a counterexample to the conjecture.
+
+[Exact one-defect identity strips](ONE-DEFECT-IDENTITY.md): for every odd jump, an explicit block of width `3(k+1)` restores any alternating boundary mask with one changed bit and preserves every rail. This pumps all such signatures with no exterior conditions. A literal independent check covers 8,316 masks through jump 127; the general one-defect proof is written, not all Lean.
