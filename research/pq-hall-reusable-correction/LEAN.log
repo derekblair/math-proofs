@@ -1,0 +1,3 @@
+'one_error_group_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'broader_empty_clause_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'parity_packing_counts' does not depend on any axioms
