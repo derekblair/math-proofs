@@ -1,0 +1,7 @@
+# Recursive CKN coordinate checking and conditional certificate consumption
+
+`MatchingBasis.lean` has the full recursive basis and bitwise-complement evaluation matrix of Cygan–Kratsch–Nederlof, and verifies the recursive numeric coordinate checker against the literal semantic connectivity row. A relabeling theorem imports ordinary finite partner arrays on `Fin (2k+2)` without changing connectivity.
+
+The file then proves the span induction **conditional on one explicit universal lemma `LocalSplit`**, identifies row coordinates by evaluating on the complementary basis element, and consumes a pointwise XOR equality to select a concrete connected replacement for any exterior. The final public interface is `LocalMatching.xor_labelled_replacement`, using only `propext` and `Quot.sound` in Lean 4.34.1. The latest standalone combined source exited 0; no sorry or external evaluator.
+
+The four- and six-port shapes and extension through any number of common matched pairs are already proved. The remaining basis step is proving that every arbitrary labeled matching with neither special last-port pair normalizes to those padded cases and that the computed branch involutions are the same rewires. The actual jump-nine numerical matchings and Mathlib Hamilton-path theorem have not yet been connected end to end. This implements part of the published [CKN factorization](https://arxiv.org/pdf/1211.1506), not a new theorem about the matching rank.
