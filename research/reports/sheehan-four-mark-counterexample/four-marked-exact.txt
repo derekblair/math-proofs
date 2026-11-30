@@ -1,0 +1,4 @@
+exhaustive 8 blue 177 mark lists 2 checked 354
+exhaustive 9 blue 1553 mark lists 9 checked 13977
+exhaustive 10 blue 14963 mark lists 25 checked 374075
+SINGLETON 11 marks 0 3 6 8 blue 0 2 4 7 3 8 10 6 9 1 5 prior graphs 1941 prior trials 106714
