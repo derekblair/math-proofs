@@ -11,6 +11,7 @@ below are unverified unless an independent review is added later.
 | `FEASIBILITY_CRITIQUE.md` | Fresh adversarial critique by a separate session. Verdict: SOUND-WITH-FIXES |
 | `PUSHDOWN_DESIGN.md` | Design for pushing the Δ ≥ 11 proof down to Δ = 10, 9, 8 (claimed SAT-free) and Δ = 7 (a small residual SAT search) |
 | `PDREV.md` | Fresh adversarial review of the route choice and the pushdown lemmas. Verdict: TIER1-OK-WITH-FIXES |
+| `tier1_delta10/` | Δ ≥ 10 paper proof `PROOF_1B_D10.md` (marked READY by its author), Lean plan `PLAN_1B.md`, and a fresh critique `CRITIQUE_1B.md` (READY-AFTER-FIXES; 0 blocking/major on the proof, 2 major plan fixes). The Lean build is in progress; not verified yet |
 | `scripts/` | Estimator and probe scripts and outputs; `scripts/d6crit/` holds the critique session's check scripts |
 
 ## Corrections to FEASIBILITY.md (from the critique; FEASIBILITY.md is kept unchanged)
