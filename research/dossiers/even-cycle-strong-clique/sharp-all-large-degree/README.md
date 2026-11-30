@@ -510,3 +510,15 @@ with a complete core it applies at `6(k−1)+1` for these deficits
 (the fewer-than-two-root case has `ℓ≥6`). The unconditional
 cutoff above is unchanged. Replay with
 `replay-density-sensitive-upper.sh`.
+
+**Two end windows for the half-K gain (Lean).** Put K=k−1.
+`SharpGainHalfSmall.lean` spends the stronger gain floor(K/2)
+when k≥201 and 2≤ℓ≤2 floor(K/100)+1. The same cover/matching
+dichotomy suffices because the actual nonrich budget supports the
+larger saving. `SharpGainHalfFewRoots.lean` obtains the bound with
+degree cutoff 7K−floor(K/2)+1 if k≥5 and q≤k; the actual core
+nonedges are at most binom(q,2). Combined with earlier k≥201
+all-heavy and single-deficit arguments, this leaves only the middle
+window 2 floor(K/100)+2≤ℓ≤K−1 for that degree target. This is
+not yet an unconditional half-K cutoff. Replay with
+`replay-half-cutoff-end-windows.sh`.
