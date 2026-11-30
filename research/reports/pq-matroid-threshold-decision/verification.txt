@@ -1,0 +1,1 @@
+22680 exact rank/product sign comparisons; 6186 negative cuts; 695 exact equalities; additional near-boundary inputs through 90 bits
