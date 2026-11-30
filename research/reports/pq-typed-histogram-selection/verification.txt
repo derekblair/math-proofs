@@ -1,0 +1,12 @@
+{
+  comparisons: 150,
+  feasible: 22,
+  exactHallPeelingChecks: 30852,
+  bands: 389,
+  zero: 79,
+  cuts: 630,
+  mixing: { flexible: true, fixed: [ false, false ] }
+}
+'AffinityArithmetic.sqrt_tangent_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AffinityArithmetic.nonpositive_minimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AffinityArithmetic.chord_endpoint_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
