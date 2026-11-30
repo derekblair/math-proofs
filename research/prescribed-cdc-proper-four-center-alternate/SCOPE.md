@@ -1,0 +1,3 @@
+# Alternate direct certificate
+
+This center-local four-support-arm result is an alternate direct exact certificate, **not an additional globally residual exclusion**. If a mark occurs in only one of three arms of support at most four, the proper cut at that arm's stem has overlap at most three, a separately established case. If all six marks appear more than once then all three arms have exactly four marks and each mark appears twice; the balanced Helly result already covers that configuration. The existing modular proper-cut and singleton-center arguments cover the no-common-edge case, including five-support arms. The archived relative terminal check here supplies independent computational evidence, not a Lean proof of those graph deductions.
