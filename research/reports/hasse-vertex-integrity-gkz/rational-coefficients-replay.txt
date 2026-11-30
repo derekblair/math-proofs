@@ -1,0 +1,5 @@
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+'SmallBoxFrobenius.coeff_mul_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallBoxFrobenius.rational_small_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+155 literal+CRT versus exact DP targets; 3 rational extraction transports and 1 genuine saturation hole
+140 DFA targets against independent DP; 69 with nontrivial alphabet compression; 1 actual rational transport call
