@@ -6,6 +6,6 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 export LEAN_PATH="$tmp${LEAN_PATH:+:$LEAN_PATH}"
 lake env lean --version
-for name in PumpMonoid SupportMatrices LengthPeriod RamseyPairs BadHypergraph CrossingCharge SccTraceBudget TraceMatrix WordRuns ExactShortening BufferedWindows ActualRunSccBudget LiteralWordRuns LiteralRunCrossings AcceptingCrossingCharge GoodHomogeneousWindows LiteralPathTransport WeightedBlockWords WeightedBlockPathTransport SquareScale SparseBudget ExtractedWindowPieces SelectedWindowNotAll PumpedWindowPositions; do
+for name in PumpMonoid SupportMatrices LengthPeriod RamseyPairs BadHypergraph CrossingCharge SccTraceBudget TraceMatrix WordRuns ExactShortening BufferedWindows ActualRunSccBudget LiteralWordRuns LiteralRunCrossings AcceptingCrossingCharge GoodHomogeneousWindows LiteralPathTransport WeightedBlockWords WeightedBlockPathTransport SquareScale SparseBudget ExtractedWindowPieces SelectedWindowNotAll PumpedWindowPositions PositiveTraceRun ObservedSeamPositions TraceActualPositions; do
   lake env lean --root="$report" -o "$tmp/$name.olean" "$report/$name.lean"
 done
