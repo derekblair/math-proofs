@@ -27,6 +27,24 @@ E[d_X 1_(X<λ)] = λ exp(-λ) (λ−log λ).
 ```
 Its derivative on 1<λ<2 is exp(−λ)(λ−1)(1−λ+log λ)≤0. Below λ=1 the sum is λ exp(−λ)≤1/e. This does not establish a monotonicity statement beyond λ=2 or for a<1.
 
+
+## The finite-binomial two-count regime at a=1
+
+Let n≥10, λ=n(1−p)∈[1,2], and r=1−λ/n. In the upper success branch, the equivalent failure count is strictly below λ. The two count contributions are
+```
+w0 = r^n,          D0 = −n log r,
+w1 = λ r^(n−1),    D1 = −log λ − (n−1)log(1−(λ−1)/(n−1)).
+```
+At λ=1 the second term is zero, and at λ=2 the count 2 also has zero deviance. If S=w0 D0+w1 D1, use D_j=log(m_j/w_j) with m_j independent of λ. Differentiation gives
+```
+S' = −r^(n−2) [r(D0−1)+(λ−1)(D1−1)].
+```
+The exact inequalities −log(1−u)≥u+u²/2 and −log(1−u)≥u for 0≤u<1 show that the bracket is at least
+```
+(λ−1)(λ−1−log λ) + (λ/n)(1−λ/2−λ²/(2n)).
+```
+For 1≤λ≤3/2 the second term is nonnegative since n≥10, and the first is nonnegative by log λ≤λ−1. For 3/2≤λ≤2, the first is at least 1/24: λ−1−log λ is increasing, and log(3/2)<5/12 from the quadratic lower bound for exp(5/12). The second is at least −4/n²≥−1/25. Thus S does not increase on [1,2] and S(λ)≤S(1)=D0(1) exp(−D0(1))≤1/e. This proves the ratio bound 2/e in the two-count regime at a=1 for n≥10, on paper. It does not extend the result to a<1, n<10 in this regime, or three or more active counts.
+
 ## Numerical reconnaissance
 
 `node derivative-ratio-scan.js` screens 253,552 points using double precision. The highest sampled ratio is about 0.735756855 near n=1024,p=0.9990262,a=1. The exact equality example above, rather than this grid, establishes the lower bound 2/e on the sharp constant. No global upper bound, exact counterexample search, or Lean verification is asserted here.
