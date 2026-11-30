@@ -1,0 +1,5 @@
+11 local lift families; all are exact
+T=2 square long profile [(10, 10)] cap 6 < required 8
+T=3 non-single long profiles [(), (9, 9), (9, 10), (9, 9, 9)] cap with hexagon 5 < required 6
+T=4 or 5: projective bipartite bound m <= 2, but m >= 3
+five-unmarked: zero surviving branches
