@@ -1,0 +1,2 @@
+two-cross and four-cross literal counts: {2: 3216, 4: 1094}
+literal undirected Hamilton cycles: 4310 ; connected under 1471 vertex-deletion sets of size ≤4
