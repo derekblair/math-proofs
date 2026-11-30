@@ -1,0 +1,1 @@
+{"allExcluded": true, "census": {"charts": 32768, "cover": 0, "empty": 32028, "exteriors": 321, "inside": 0, "lines": 194134, "nonempty": 158, "pre": 582, "support": 321, "survivors": 0}, "done": 32, "gaps": [], "hi": 229376, "lo": 196608, "scopeDigest": "15fee546a4b00e2306ce942009b73feafd1a2e0b58796b77b6c7152f34195a04"}
