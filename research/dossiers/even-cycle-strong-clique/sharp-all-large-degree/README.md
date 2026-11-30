@@ -522,3 +522,15 @@ all-heavy and single-deficit arguments, this leaves only the middle
 window 2 floor(K/100)+2≤ℓ≤K−1 for that degree target. This is
 not yet an unconditional half-K cutoff. Replay with
 `replay-half-cutoff-end-windows.sh`.
+
+**Cycle completion for mixed path blocks (Lean).**
+`DenseMixedCycle.lean` accepts disjoint physical path blocks of
+arbitrary size. Only the one or two designated endpoints of each
+block enter the density test. If each anchor misses at most D
+other anchors and there are at least 4D+3 blocks, their paths
+can be combined using ordinary graph edges to form a simple cycle
+of exactly the sum of their vertex counts. This permits long
+missing-edge paths and four-edge light-port paths in one
+construction without bounding the internal vertices' missing
+degrees. Extracting a suitable mixed pack from the intermediate
+deficit cases is not yet proved. Replay with `replay-dense-mixed-cycle.sh`.
