@@ -1,0 +1,6 @@
+induced path counts [2, 4, 8, 3, 1, 0] component Moore bound 426
+induced cycle counts [12, 0, 0] ; square types (P1, overlaps) [((2, 0), 2), ((3, 1), 8), ((4, 2), 2)]
+annulus ordered boundary counts (length,marks) [((4, 1), (8, 1)), ((5, 0), (7, 2))]
+ordinary P0 with five ordinary hexagonal neighbors passes all one-wheel tests
+components with P0 <=26 faces and <=6 P0s; P1-only <=106 faces
+clean P0 at most three residual neighbors; clean P1 at most four with marked facial triple
