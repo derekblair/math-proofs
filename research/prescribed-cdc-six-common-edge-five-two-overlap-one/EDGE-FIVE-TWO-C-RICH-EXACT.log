@@ -1,0 +1,11 @@
+lower 4-support stencils 201
+literal surviving upper roots 10500
+shape 35 60 lower 11658 viable 522 tested 98535 eligible 30192 H 6324 V 6635 cuts 6635 scalar 6601
+shape 37 58 lower 11658 viable 78 tested 8056 eligible 2423 H 572 V 687 cuts 701 scalar 699
+shape 7 58 lower 11658 viable 522 tested 103487 eligible 30396 H 6324 V 6639 cuts 6639 scalar 6615
+shape 38 57 lower 11658 viable 81 tested 9360 eligible 2271 H 606 V 663 cuts 682 scalar 680
+shape 44 51 lower 11658 viable 248 tested 43399 eligible 16636 H 16310 V 16318 cuts 16320 scalar 16320
+shape 14 51 lower 11658 viable 459 tested 77182 eligible 25802 H 19621 V 19733 cuts 19743 scalar 19741
+shape 7 57 lower 11658 viable 522 tested 103704 eligible 91304 H 18951 V 21551 cuts 21599 scalar 21395
+shape 13 51 lower 11658 viable 465 tested 77574 eligible 70792 H 48233 V 49195 cuts 49222 scalar 49206
+DONE literal targets 2381
