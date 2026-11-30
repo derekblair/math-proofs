@@ -1,0 +1,285 @@
+module
+
+public import KGen.CCKP43M.Claim45
+
+namespace KGen.CCKP43M
+
+open scoped Classical
+open SimpleGraph
+
+@[expose] public section
+
+private lemma claim46_subcase2_c6_of_nonadj {V : Type*} {G : SimpleGraph V} {M : Finset (Sym2 V)}
+    (hM : IsMatchingSet G M) (hS : IsStrongCliqueSet G M)
+    {x y z w c : V}
+    (hx : x ∈ MVerts M) (hy : y ∈ MVerts M) (hz : z ∈ MVerts M) (hw : w ∈ MVerts M) (hc : c ∈ MVerts M)
+    (hxy_e : s(x, mate M x) ≠ s(y, mate M y)) (hxz_e : s(x, mate M x) ≠ s(z, mate M z))
+    (hxw_e : s(x, mate M x) ≠ s(w, mate M w)) (hxc_e : s(x, mate M x) ≠ s(c, mate M c))
+    (hyz_e : s(y, mate M y) ≠ s(z, mate M z)) (hyw_e : s(y, mate M y) ≠ s(w, mate M w))
+    (hyc_e : s(y, mate M y) ≠ s(c, mate M c)) (hzw_e : s(z, mate M z) ≠ s(w, mate M w))
+    (hzc_e : s(z, mate M z) ≠ s(c, mate M c)) (hwc_e : s(w, mate M w) ≠ s(c, mate M c))
+    (hxy : G.Adj x y) (hxz : G.Adj x z) (hxw : G.Adj x w)
+    (hyz' : G.Adj (mate M y) (mate M z)) (hyw' : G.Adj y (mate M w))
+    (hx'c' : G.Adj (mate M x) (mate M c)) (hnyc : ¬ G.Adj y c) :
+    ∃ (u : V) (p : G.Walk u u), p.IsCycle ∧ p.length = 6 := by
+  let base := vec5 x y z w c
+  have hbase : ∀ i < 5, base i ∈ MVerts M := by
+    intro i hi
+    rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4) with rfl | rfl | rfl | rfl | rfl <;>
+      dsimp [base, vec5] <;> assumption
+  have hedge := edge5_base_inj hxy_e hxz_e hxw_e hxc_e hyz_e hyw_e hyc_e hzw_e hzc_e hwc_e
+  rcases strongAdj_matching_edges hM hS hc hy hyc_e.symm with hcy | hcy' | hc'y | hc'y'
+  · exact absurd hcy.symm hnyc
+  · refine cycle6_tagged hM hbase hedge [(0, false), (0, true), (4, true), (4, false), (1, true), (1, false)]
+      (List.cons_ne_nil _ _) rfl (by simp) (by simp) ?_ (by exact hxy.symm)
+    refine List.isChain_cons_cons.mpr ⟨by exact mate_adj hM hx,
+      List.isChain_cons_cons.mpr ⟨by exact hx'c',
+      List.isChain_cons_cons.mpr ⟨by exact (mate_adj hM hc).symm,
+      List.isChain_cons_cons.mpr ⟨by exact hcy',
+      List.isChain_cons_cons.mpr ⟨by exact (mate_adj hM hy).symm, .singleton _⟩⟩⟩⟩⟩
+  · refine cycle6_tagged hM hbase hedge [(0, false), (0, true), (4, true), (1, false), (3, true), (3, false)]
+      (List.cons_ne_nil _ _) rfl (by simp) (by simp) ?_ (by exact hxw.symm)
+    refine List.isChain_cons_cons.mpr ⟨by exact mate_adj hM hx,
+      List.isChain_cons_cons.mpr ⟨by exact hx'c',
+      List.isChain_cons_cons.mpr ⟨by exact hc'y,
+      List.isChain_cons_cons.mpr ⟨by exact hyw',
+      List.isChain_cons_cons.mpr ⟨by exact (mate_adj hM hw).symm, .singleton _⟩⟩⟩⟩⟩
+  · refine cycle6_tagged hM hbase hedge [(0, false), (0, true), (4, true), (1, true), (2, true), (2, false)]
+      (List.cons_ne_nil _ _) rfl (by simp) (by simp) ?_ (by exact hxz.symm)
+    refine List.isChain_cons_cons.mpr ⟨by exact mate_adj hM hx,
+      List.isChain_cons_cons.mpr ⟨by exact hx'c',
+      List.isChain_cons_cons.mpr ⟨by exact hc'y',
+      List.isChain_cons_cons.mpr ⟨by exact hyz',
+      List.isChain_cons_cons.mpr ⟨by exact (mate_adj hM hz).symm, .singleton _⟩⟩⟩⟩⟩
+
+private lemma claim46_subcase2_casei {V : Type*} {G : SimpleGraph V} {M : Finset (Sym2 V)}
+    (hM : IsMatchingSet G M) (hS : IsStrongCliqueSet G M)
+    {x y z w : V}
+    (hx : x ∈ MVerts M) (hy : y ∈ MVerts M) (hz : z ∈ MVerts M) (hw : w ∈ MVerts M)
+    (hxy_e : s(x, mate M x) ≠ s(y, mate M y)) (hxz_e : s(x, mate M x) ≠ s(z, mate M z))
+    (hxw_e : s(x, mate M x) ≠ s(w, mate M w)) (hyz_e : s(y, mate M y) ≠ s(z, mate M z))
+    (hyw_e : s(y, mate M y) ≠ s(w, mate M w)) (hzw_e : s(z, mate M z) ≠ s(w, mate M w))
+    (hxy : G.Adj x y) (hxz : G.Adj x z) (hxw : G.Adj x w)
+    (hyz' : G.Adj (mate M y) (mate M z)) (hyw' : G.Adj y (mate M w))
+    (hcard' : (((M.erase s(y, mate M y)).erase s(z, mate M z)).erase s(w, mate M w)).card = 3)
+    (hno : ∀ u ∈ MVerts ((((M.erase s(y, mate M y)).erase s(z, mate M z)).erase s(w, mate M w)).erase
+      s(x, mate (((M.erase s(y, mate M y)).erase s(z, mate M z)).erase s(w, mate M w)) x)), ¬ G.Adj x u) :
+    ∃ (u : V) (p : G.Walk u u), p.IsCycle ∧ p.length = 6 := by
+  let M' := ((M.erase s(y, mate M y)).erase s(z, mate M z)).erase s(w, mate M w)
+  have hsub : M' ⊆ M := (Finset.erase_subset _ _).trans
+    ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _))
+  have hM' : IsMatchingSet G M' := hM.subset hsub
+  have hS' : IsStrongCliqueSet G M' := hS.subset hsub
+  have hx_in : s(x, mate M x) ∈ M' := Finset.mem_erase.mpr ⟨hxw_e,
+    Finset.mem_erase.mpr ⟨hxz_e, Finset.mem_erase.mpr ⟨hxy_e, mate_spec hx⟩⟩⟩
+  have hx_er : x ∈ MVerts M' := mem_MVerts_of_sym2_mem hx_in
+  have hmx_eq : mate M' x = mate M x := mate_of_subset hM hsub hx_er
+  have hcard_er : 1 < (M'.erase s(x, mate M' x)).card := by
+    rw [Finset.card_erase_of_mem (mate_spec hx_er), hcard']; omega
+  obtain ⟨e_a, he_a, e_b, he_b, hab_e⟩ := Finset.one_lt_card.mp hcard_er
+  obtain ⟨a', ha'_mem, hx'a'⟩ := mate_has_nbr_of_isolated_edge hM' hS' hx_er hno he_a
+  obtain ⟨b', hb'_mem, hx'b'⟩ := mate_has_nbr_of_isolated_edge hM' hS' hx_er hno he_b
+  rw [hmx_eq] at hx'a' hx'b'
+  have ha'_er := mem_MVerts_iff.mpr ⟨e_a, Finset.mem_of_mem_erase he_a, ha'_mem⟩
+  have hb'_er := mem_MVerts_iff.mpr ⟨e_b, Finset.mem_of_mem_erase he_b, hb'_mem⟩
+  have ha'_mv : a' ∈ MVerts M := mem_MVerts_of_mem_subset hsub ha'_er
+  have hb'_mv : b' ∈ MVerts M := mem_MVerts_of_mem_subset hsub hb'_er
+  let a := mate M a'; let b := mate M b'
+  have ha_mv : a ∈ MVerts M := mate_mem_MVerts ha'_mv
+  have hb_mv : b ∈ MVerts M := mate_mem_MVerts hb'_mv
+  have hma : mate M a = a' := mate_mate hM ha'_mv
+  have hmb : mate M b = b' := mate_mate hM hb'_mv
+  have hea_eq : s(a, mate M a) = e_a := by
+    obtain ⟨w₀, hw₀⟩ := Sym2.mem_iff_exists.mp ha'_mem
+    have ha'_e : mate M a' = w₀ := ((mate_eq_iff hM).mp (hsub (Finset.mem_of_mem_erase he_a) |> fun hm => hw₀ ▸ hm)).2
+    dsimp [a]
+    rw [hma, ha'_e, Sym2.eq_swap, ← hw₀]
+  have heb_eq : s(b, mate M b) = e_b := by
+    obtain ⟨w₀, hw₀⟩ := Sym2.mem_iff_exists.mp hb'_mem
+    have hb'_e : mate M b' = w₀ := ((mate_eq_iff hM).mp (hsub (Finset.mem_of_mem_erase he_b) |> fun hm => hw₀ ▸ hm)).2
+    dsimp [b]
+    rw [hmb, hb'_e, Sym2.eq_swap, ← hw₀]
+  have h_not4 : ∀ {c : V}, s(c, mate M c) ∈ M'.erase s(x, mate M' x) →
+      s(x, mate M x) ≠ s(c, mate M c) ∧ s(y, mate M y) ≠ s(c, mate M c) ∧
+      s(z, mate M z) ≠ s(c, mate M c) ∧ s(w, mate M w) ≠ s(c, mate M c) := by
+    intro c hc
+    have h1 := (Finset.mem_erase.mp hc).1
+    have h2 := Finset.mem_of_mem_erase hc
+    simp only [M', Finset.mem_erase] at h2
+    rw [hmx_eq] at h1
+    exact ⟨h1.symm, h2.2.2.1.symm, h2.2.1.symm, h2.1.symm⟩
+  obtain ⟨hxa_e, hya_e, hza_e, hwa_e⟩ := h_not4 (hea_eq ▸ he_a)
+  obtain ⟨hxb_e, hyb_e, hzb_e, hwb_e⟩ := h_not4 (heb_eq ▸ he_b)
+  have hab_edge : s(a, mate M a) ≠ s(b, mate M b) := by rw [hea_eq, heb_eq]; exact hab_e
+  by_cases hya : G.Adj y a
+  · by_cases hyb : G.Adj y b
+    · let base := vec6 x y z w a b
+      have hbase : ∀ i < 6, base i ∈ MVerts M := by
+        intro i hi
+        rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5) with
+          rfl | rfl | rfl | rfl | rfl | rfl <;> dsimp [base, vec6] <;> assumption
+      have hedge := edge6_inj hxy_e hxz_e hxw_e hxa_e hxb_e hyz_e hyw_e hya_e hyb_e
+        hzw_e hza_e hzb_e hwa_e hwb_e hab_edge
+      refine cycle6_tagged hM hbase hedge [(1, false), (4, false), (4, true), (0, true), (5, true), (5, false)]
+        (List.cons_ne_nil _ _) rfl (by simp) (by simp) ?_ (by exact hyb.symm)
+      refine List.isChain_cons_cons.mpr ⟨by exact hya,
+        List.isChain_cons_cons.mpr ⟨by exact mate_adj hM ha_mv,
+        List.isChain_cons_cons.mpr ⟨by dsimp [vertOf, base, vec6]; exact hma ▸ hx'a'.symm,
+        List.isChain_cons_cons.mpr ⟨by dsimp [vertOf, base, vec6]; exact hmb ▸ hx'b',
+        List.isChain_cons_cons.mpr ⟨by exact (mate_adj hM hb_mv).symm,
+          .singleton _⟩⟩⟩⟩⟩
+    · exact claim46_subcase2_c6_of_nonadj hM hS hx hy hz hw hb_mv hxy_e hxz_e hxw_e hxb_e
+        hyz_e hyw_e hyb_e hzw_e hzb_e hwb_e hxy hxz hxw hyz' hyw' (hmb ▸ hx'b') hyb
+  · exact claim46_subcase2_c6_of_nonadj hM hS hx hy hz hw ha_mv hxy_e hxz_e hxw_e hxa_e
+      hyz_e hyw_e hya_e hzw_e hza_e hwa_e hxy hxz hxw hyz' hyw' (hma ▸ hx'a') hya
+
+/-- Lemma 12.2 (Claim 4.6 Subcase 2): `G.Adj (mate M w) z`, uniform for all `k ≥ 3`. -/
+lemma claim46_subcase2 {V : Type*} {G : SimpleGraph V} {M : Finset (Sym2 V)} {k : ℕ}
+    (hk : 3 ≤ k) (hM : IsMatchingSet G M) (hS : IsStrongCliqueSet G M)
+    (hcard : M.card = 2 * k)
+    {x y z w : V}
+    (hx : x ∈ MVerts M) (hy : y ∈ MVerts M) (hz : z ∈ MVerts M) (hw : w ∈ MVerts M)
+    (hxy_e : s(x, mate M x) ≠ s(y, mate M y))
+    (hxz_e : s(x, mate M x) ≠ s(z, mate M z))
+    (hxw_e : s(x, mate M x) ≠ s(w, mate M w))
+    (hyz_e : s(y, mate M y) ≠ s(z, mate M z))
+    (hyw_e : s(y, mate M y) ≠ s(w, mate M w))
+    (hzw_e : s(z, mate M z) ≠ s(w, mate M w))
+    (hxy : G.Adj x y) (hxz : G.Adj x z) (hxw : G.Adj x w)
+    (hyz' : G.Adj (mate M y) (mate M z))
+    (hyw' : G.Adj y (mate M w))
+    (hw'z : G.Adj (mate M w) z) :
+    ∃ (u : V) (p : G.Walk u u), p.IsCycle ∧ p.length = 2 * k := by
+  let M1 := M.erase s(y, mate M y)
+  let M2 := M1.erase s(z, mate M z)
+  let M' := M2.erase s(w, mate M w)
+  have hsub : M' ⊆ M := (Finset.erase_subset _ _).trans
+    ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _))
+  have hM' : IsMatchingSet G M' := hM.subset hsub
+  have hS' : IsStrongCliqueSet G M' := hS.subset hsub
+  have hz_in1 : s(z, mate M z) ∈ M1 := Finset.mem_erase.mpr ⟨hyz_e.symm, mate_spec hz⟩
+  have hw_in2 : s(w, mate M w) ∈ M2 :=
+    Finset.mem_erase.mpr ⟨hzw_e.symm, Finset.mem_erase.mpr ⟨hyw_e.symm, mate_spec hw⟩⟩
+  have hx_in3 : s(x, mate M x) ∈ M' :=
+    Finset.mem_erase.mpr ⟨hxw_e, Finset.mem_erase.mpr ⟨hxz_e,
+      Finset.mem_erase.mpr ⟨hxy_e, mate_spec hx⟩⟩⟩
+  have hcard' : M'.card = 2 * k - 3 := by
+    have h1 : M1.card = M.card - 1 := Finset.card_erase_of_mem (mate_spec hy)
+    have h2 : M2.card = M1.card - 1 := Finset.card_erase_of_mem hz_in1
+    have h3 : M'.card = M2.card - 1 := Finset.card_erase_of_mem hw_in2
+    omega
+  have hx_er : x ∈ MVerts M' := mem_MVerts_of_sym2_mem hx_in3
+  by_cases hex : ∃ r P, IsXMPath G M' x r (2 * k - 5) P
+  · obtain ⟨r, P, hP⟩ := hex
+    have hr' : r ∈ MVerts M' := hP.verts_sub r hP.last_mem
+    have hmr_eq : mate M' r = mate M r := mate_of_subset hM hsub hr'
+    have hmx_eq : mate M' x = mate M x := mate_of_subset hM hsub hx_er
+    have hr_mv : r ∈ MVerts M := mem_MVerts_of_mem_subset hsub hr'
+    have hr'_not : mate M r ∉ P := hmr_eq ▸ hP.end_mate_not_mem hM'
+    have hP_edge_M' : ∀ v ∈ P, s(v, mate M v) ∈ M' := fun v hv => by
+      have hv' := hP.verts_sub v hv
+      rw [← mate_of_subset hM hsub hv']
+      exact mate_spec hv'
+    have hr_mem_M' : s(r, mate M r) ∈ M' := hP_edge_M' r hP.last_mem
+    have hyr_e : s(y, mate M y) ≠ s(r, mate M r) := fun h =>
+      (Finset.mem_erase.mp (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hr_mem_M'))).1 h.symm
+    have hzr_e : s(z, mate M z) ≠ s(r, mate M r) := fun h =>
+      (Finset.mem_erase.mp (Finset.mem_of_mem_erase hr_mem_M')).1 h.symm
+    have hwr_e : s(w, mate M w) ≠ s(r, mate M r) := fun h =>
+      (Finset.mem_erase.mp hr_mem_M').1 h.symm
+    have hxr_e : s(x, mate M x) ≠ s(r, mate M r) := by
+      rw [← hmx_eq, ← hmr_eq]
+      exact (hP.end_edge_ne_start_edge hM').symm
+    let base := vec5 x y z w r
+    have hbase : ∀ i < 5, base i ∈ MVerts M := by
+      intro i hi
+      rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4) with rfl | rfl | rfl | rfl | rfl <;>
+        dsimp [base, vec5] <;> assumption
+    have hedge := edge5_base_inj hxy_e hxz_e hxw_e hxr_e hyz_e hyw_e hyr_e hzw_e hzr_e hwr_e
+    have hout : ∀ p ∈ [(1, false), (1, true), (2, false), (2, true), (3, false), (3, true), (4, true)],
+        p.1 < 5 ∧ ((∀ v ∈ P, s(v, mate M v) ≠ s(base p.1, mate M (base p.1))) ∨
+          (base p.1 = r ∧ p.2 = true)) := by
+      intro p hp
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · refine ⟨by omega, Or.inl fun v hv heq => ?_⟩
+        have hm := hP_edge_M' v hv; rw [heq] at hm
+        exact (Finset.mem_erase.mp (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hm))).1 rfl
+      · refine ⟨by omega, Or.inl fun v hv heq => ?_⟩
+        have hm := hP_edge_M' v hv; rw [heq] at hm
+        exact (Finset.mem_erase.mp (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hm))).1 rfl
+      · refine ⟨by omega, Or.inl fun v hv heq => ?_⟩
+        have hm := hP_edge_M' v hv; rw [heq] at hm
+        exact (Finset.mem_erase.mp (Finset.mem_of_mem_erase hm)).1 rfl
+      · refine ⟨by omega, Or.inl fun v hv heq => ?_⟩
+        have hm := hP_edge_M' v hv; rw [heq] at hm
+        exact (Finset.mem_erase.mp (Finset.mem_of_mem_erase hm)).1 rfl
+      · refine ⟨by omega, Or.inl fun v hv heq => ?_⟩
+        have hm := hP_edge_M' v hv; rw [heq] at hm
+        exact (Finset.mem_erase.mp hm).1 rfl
+      · refine ⟨by omega, Or.inl fun v hv heq => ?_⟩
+        have hm := hP_edge_M' v hv; rw [heq] at hm
+        exact (Finset.mem_erase.mp hm).1 rfl
+      · exact ⟨by omega, Or.inr ⟨rfl, rfl⟩⟩
+    have hP_len : P.length = 2 * k - 4 := by have := hP.length_eq; omega
+    rcases strongAdj_matching_edges hM hS hr_mv hz hzr_e.symm with hrz | hrz' | hr'z | hr'z'
+    · obtain ⟨u, p, hp, hplen⟩ := glue_tagged_tail hM hP.head_eq hP.last_eq hP.nodup hP.chain hr'_not
+        hbase hedge [(2, false), (2, true), (1, true), (1, false)] (List.cons_ne_nil _ _)
+        (by simp only [hP_len, List.length_cons, List.length_nil]; omega) (by simp)
+        (fun p hp => hout p (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hp ⊢; rcases hp with rfl | rfl | rfl | rfl <;> simp))
+        (List.isChain_cons_cons.mpr ⟨by exact mate_adj hM hz,
+          List.isChain_cons_cons.mpr ⟨by exact hyz'.symm,
+          List.isChain_cons_cons.mpr ⟨by exact (mate_adj hM hy).symm, .singleton _⟩⟩⟩)
+        (by exact hrz) (by exact hxy.symm)
+      exact ⟨u, p, hp, by simp only [hplen, hP_len, List.length_cons, List.length_nil]; omega⟩
+    · obtain ⟨u, p, hp, hplen⟩ := glue_tagged_tail hM hP.head_eq hP.last_eq hP.nodup hP.chain hr'_not
+        hbase hedge [(2, true), (2, false), (3, true), (3, false)] (List.cons_ne_nil _ _)
+        (by simp only [hP_len, List.length_cons, List.length_nil]; omega) (by simp)
+        (fun p hp => hout p (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hp ⊢; rcases hp with rfl | rfl | rfl | rfl <;> simp))
+        (List.isChain_cons_cons.mpr ⟨by exact (mate_adj hM hz).symm,
+          List.isChain_cons_cons.mpr ⟨by exact hw'z.symm,
+          List.isChain_cons_cons.mpr ⟨by exact (mate_adj hM hw).symm, .singleton _⟩⟩⟩)
+        (by exact hrz') (by exact hxw.symm)
+      exact ⟨u, p, hp, by simp only [hplen, hP_len, List.length_cons, List.length_nil]; omega⟩
+    · obtain ⟨u, p, hp, hplen⟩ := glue_tagged_tail hM hP.head_eq hP.last_eq hP.nodup hP.chain hr'_not
+        hbase hedge [(4, true), (2, false), (3, true), (3, false)] (List.cons_ne_nil _ _)
+        (by simp only [hP_len, List.length_cons, List.length_nil]; omega) (by simp)
+        (fun p hp => hout p (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hp ⊢; rcases hp with rfl | rfl | rfl | rfl <;> simp))
+        (List.isChain_cons_cons.mpr ⟨by exact hr'z,
+          List.isChain_cons_cons.mpr ⟨by exact hw'z.symm,
+          List.isChain_cons_cons.mpr ⟨by exact (mate_adj hM hw).symm, .singleton _⟩⟩⟩)
+        (by exact mate_adj hM hr_mv) (by exact hxw.symm)
+      exact ⟨u, p, hp, by simp only [hplen, hP_len, List.length_cons, List.length_nil]; omega⟩
+    · obtain ⟨u, p, hp, hplen⟩ := glue_tagged_tail hM hP.head_eq hP.last_eq hP.nodup hP.chain hr'_not
+        hbase hedge [(4, true), (2, true), (1, true), (1, false)] (List.cons_ne_nil _ _)
+        (by simp only [hP_len, List.length_cons, List.length_nil]; omega) (by simp)
+        (fun p hp => hout p (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hp ⊢; rcases hp with rfl | rfl | rfl | rfl <;> simp))
+        (List.isChain_cons_cons.mpr ⟨by exact hr'z',
+          List.isChain_cons_cons.mpr ⟨by exact hyz'.symm,
+          List.isChain_cons_cons.mpr ⟨by exact (mate_adj hM hy).symm, .singleton _⟩⟩⟩)
+        (by exact mate_adj hM hr_mv) (by exact hxy.symm)
+      exact ⟨u, p, hp, by simp only [hplen, hP_len, List.length_cons, List.length_nil]; omega⟩
+  · have hdich := xmPath_failure_cases hM' hS' (by omega) hx_er (by omega) (by omega) hex
+    rcases hdich with ⟨hL1, hno⟩ | ⟨hL2, _⟩ | ⟨hL3, hsp⟩
+    · have hk3 : k = 3 := by omega
+      subst hk3
+      have hcard3 : M'.card = 3 := by omega
+      simpa using claim46_subcase2_casei hM hS hx hy hz hw hxy_e hxz_e hxw_e hyz_e hyw_e hzw_e
+        hxy hxz hxw hyz' hyw' hcard3 hno
+    · omega
+    · have hk4' : k = 4 := by omega
+      subst hk4'
+      obtain ⟨a, b, c, ha_er, hb_er, hc_er, hab_e, hac_e, hbc_e, hab, hac, hbc⟩ :=
+        special_card5_has_triangle hM' (by omega) hsp
+      have ha_mv : a ∈ MVerts M := mem_MVerts_of_mem_subset hsub ha_er
+      have hb_mv : b ∈ MVerts M := mem_MVerts_of_mem_subset hsub hb_er
+      have hc_mv : c ∈ MVerts M := mem_MVerts_of_mem_subset hsub hc_er
+      rw [mate_of_subset hM hsub ha_er, mate_of_subset hM hsub hb_er] at hab_e
+      rw [mate_of_subset hM hsub ha_er, mate_of_subset hM hsub hc_er] at hac_e
+      rw [mate_of_subset hM hsub hb_er, mate_of_subset hM hsub hc_er] at hbc_e
+      exact claim44_triangle (by omega) hM hS hcard ha_mv hb_mv hc_mv hab_e hac_e hbc_e hab hac hbc
+
+
+end
+
+end KGen.CCKP43M
