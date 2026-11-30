@@ -1,0 +1,4 @@
+support families 93 normalized skeletons 661 indexed free literal rows 28621
+skeletons by repeated moved PM count and duplicated fixed PM count [((0, 0), 635), ((0, 1), 9), ((1, 0), 13), ((2, 0), 3), ((2, 1), 1)]
+literal rows by repeated moved-support count [(0, 28345), (1, 252), (2, 24)]
+Every projected repeat-span/cut intersection is trivial; all literal edge, colour and common-flip checks pass.
