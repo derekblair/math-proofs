@@ -368,3 +368,13 @@ at the denominator-100 degree threshold in the large-deficit branch.
 It combines the padded matching budget with the heavy-core density
 and the actual degree incidence bound. The small-deficit branches
 and unrestricted assembly remain separate.
+
+For the sharper paper cutoff, `GainHundredRichIndex.lean` identifies
+heavy-root indices with their distinct mates and picks a distinct port
+for each rich light pair. `GainHundredNonrichPair.lean` proves the
+selected-edge cost bound `floor(q/2) + max(cap, floor(q/2))` when
+neither endpoint has more than `floor(q/2)` heavy-mate contacts. Both
+replays pass on the pinned kernel. The small-cover branch still
+needs to compose these lemmas with its ambient cycle construction and
+the total padded incidence count. The full stronger cutoff is not yet
+end-to-end Lean.
