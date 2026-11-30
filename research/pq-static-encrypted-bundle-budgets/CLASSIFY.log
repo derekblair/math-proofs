@@ -1,0 +1,10 @@
+stratum 0 n 17 exact covers 15120 all-pair b4 0
+failure-first-revoked 15120 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
+stratum 1 n 16 exact covers 1680 all-pair b4 0
+failure-first-revoked 1680 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
+stratum 2 n 16 exact covers 1296 all-pair b4 0
+failure-first-revoked 1296 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
+stratum 3 n 16 exact covers 2160 all-pair b4 0
+failure-first-revoked 2160 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
+stratum 4 n 16 exact covers 2160 all-pair b4 0
+failure-first-revoked 2160 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
