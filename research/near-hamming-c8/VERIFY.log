@@ -1,0 +1,5 @@
+PASS exhaustive quotient/mask classification: {'forest': 9465, 'four-cycle': 1, 'full': 71, 'outside-star': 898, 'requested-triangle': 4, 'triangle': 32, 'two-factors': 35}
+PASS full partition/Mobius C8 versus literal distinct counts: 16
+PASS bipartite sparse converse, seed 145237
+PASS signed typed C4 wedge and inclusion-exclusion versus literal and direct product: 160
+PASS first-row prototype and residual degeneracy bound on growing-rank fixtures: 107
