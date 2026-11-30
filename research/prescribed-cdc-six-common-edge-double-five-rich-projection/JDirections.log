@@ -1,0 +1,6 @@
+'JDirections.nonmixed_find_distinct' depends on axioms: [propext]
+'JDirections.mixed_has_nonstem_common' depends on axioms: [propext]
+'JDirections.mixed_block_has_nondir' depends on axioms: [propext]
+'JDirections.palette_fix_nonzero_match' depends on axioms: [propext]
+'JDirections.three_arm_menu' depends on axioms: [propext]
+'JDirections.vertical_uses_both_orders' depends on axioms: [propext]
