@@ -1,0 +1,8 @@
+literal 6 blue 3 mark orbits 1 trials 3 traversed 47
+literal 7 blue 23 mark orbits 1 trials 23 traversed 509
+literal 8 blue 177 mark orbits 2 trials 354 traversed 6948
+literal 9 blue 1553 mark orbits 3 trials 4659 traversed 91798
+literal 10 blue 14963 mark orbits 4 trials 59852 traversed 1148567
+literal 11 blue 157931 mark orbits 5 trials 789655 traversed 16256734
+literal 12 blue 1814453 mark orbits 7 trials 12701171 traversed 247754061
+literal 13 blue 22566237 mark orbits 8 trials 180529896 traversed 3710791403
