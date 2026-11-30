@@ -1,0 +1,10 @@
+625e7986bbe4ef276b220df246e29cdb8a6204fb1ae76b3e77f80718368bd1f1 PP12-K6-Nine-Fixed-Full-Loop-Exclusion.tar.gz f9-loop6-root
+1f6fdd5bc63cd597415b2567103c809a1ce0be763ea3e26ae2eef9f8f1d0c71b PP12-f9-Loop42-Same-Triangle.tar.gz f9-42-same
+ef4475b85be3ccb40766d422a1416e5e2f0577cc632ee13fc1b4894c5b30bbea PP12-f9-Loop42-Split-Triangles.tar.gz f9-42-split
+d82ae64c25ea14633da05901c8996242787658e149f461ff8874d71668f4af27 PP12-f9-Loop42-C6-Opposite-Final.tar.gz f9-42-c6-opp
+d86e4bfa51ed378c2cffbb9f66aeb90a11a9a71aab2ced6730b268b03fa8860f PP12-f9-Loop42-C6-Adjacent.tar.gz f9-42-c6-adj
+288f6daa8a3e391afb08b92a64fec81af3f6ff18d10c37356f1e74ce0c1ce070 PP12-f9-Loop42-C6-DistanceTwo.tar.gz f9-42-c6-dist2
+8dff39a26258756ec4edd96be3d9a59da7e03dbbe447dcc2c7bee3acc09b7306 PP12-f9-Loop222-C6-AllDiameters.tar.gz f9-222-c6-333
+cfa954ed5544b1c37b58c64fff6d4f737f4f4f02286cba6cc20a373c15ad32e9 PP12-f9-Loop222-C33-CrossThree.tar.gz f9-222-c33-cross3
+07944883628bc96b5d9f908ae7f0c3bb232168efd406196bbd7aae8215c6a09e PP12-f9-Loop222-C33-CrossOne.tar.gz f9-222-c33-cross1
+426c27f5ef8ba99364514fa5bbf71b7d22155803cee6b3e45ca0e77911d10e26 PP12-f9-Loop222-C6-Distance122.tar.gz f9-222-c6-122
