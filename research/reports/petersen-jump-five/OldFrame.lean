@@ -77,6 +77,7 @@ theorem old_run_encoded_forward {n : Nat} {hn : 12≤n} {s t : Fin (2*n)}
       PetersenFivePump.exitNbr 5 (shortInitial p) (shortAll p).toArray i=[inPort 5 i] ∧
       PetersenFivePump.exitNbr 5 (shortInitial p) (shortAll p).toArray j=[inPort 5 j] ∧
       inPort 5 i∈run ∧ inPort 5 j∈run ∧
+      run.head?=some (inPort 5 i) ∧ run.getLast?=some (inPort 5 j) ∧
       ((10+i) :: run++[10+j]).Nodup ∧
       ((10+i) :: run++[10+j]).map (decodeStrip n 5) = outPort n 5 i :: run++[outPort n 5 j] ∧
       (outPort n 5 i :: run++[outPort n 5 j]) <:+: oldVertices p ∧
@@ -126,7 +127,8 @@ theorem old_run_encoded_forward {n : Nat} {hn : 12≤n} {s t : Fin (2*n)}
   have unique : ((10+i) :: run++[10+j]).Nodup := List.Nodup.of_map _ (vertices.symm ▸ nd)
   have forced := old_frame_forces_trace p room hp hs ht (10+j) (by omega) (by omega)
     run (10+i) hi (by omega) decodedChain unique
-  refine ⟨i,il,j,jl,first,last,fi ▸ List.head_mem used,fl ▸ List.getLast_mem used,unique,wire,
+  refine ⟨i,il,j,jl,first,last,fi ▸ List.head_mem used,fl ▸ List.getLast_mem used,
+    by rw [fi,List.head?_eq_some_head used], by rw [fl,List.getLast?_eq_some_getLast used],unique,wire,
     by simpa [fa,fb] using frame,forced,?_⟩
   intro e el ex ee
   have ec := ports_are_crossing_edges (n:=n) (l:=5) (by decide) (by omega) el
@@ -249,4 +251,178 @@ theorem all_old_inner_runs_cover {n : Nat} {hn : 12≤n} {s t:Fin (2*n)}
   simpa [hx, eq_comm] using e
 
 #print axioms all_old_inner_runs_cover
+end PetersenFiveBase
+
+namespace PetersenFrameInventory
+
+theorem disjoint_of_distinct_mem {V : Type} {groups : List (List V)}
+    (sep : groups.Pairwise List.Disjoint) {u v : List V}
+    (hu : u∈groups) (hv : v∈groups) (ne : u≠v) : u.Disjoint v := by
+  induction groups with
+  | nil => simp at hu
+  | cons g gs ih =>
+    have head := (List.pairwise_cons.mp sep).1
+    have tail := (List.pairwise_cons.mp sep).2
+    rcases List.mem_cons.mp hu with rfl|h <;> rcases List.mem_cons.mp hv with rfl|j
+    · exact (ne rfl).elim
+    · exact head _ j
+    · intro a ha hb
+      exact head _ h hb ha
+    · exact ih tail h j
+
+#print axioms disjoint_of_distinct_mem
+end PetersenFrameInventory
+
+namespace PetersenFivePump
+
+theorem framed_inventory_move {l mask : Nat} {a : Array Nat} (i j : Nat)
+    (run : List Nat) (nonempty : run ≠ []) (len : run.length ≤ 2*l)
+    (first : exitNbr l mask a i = [run.head nonempty])
+    (nd : ((2*l+i)::run++[2*l+j]).Nodup)
+    (force : forcedRoute l mask a (2*l+i) (run++[2*l+j])) :
+    ∃ u route,
+      exitNbr l mask a i=[u] ∧
+      ((2*l+i)::run++[2*l+j]) = ((2*l+i)::u::route) ∧
+      ((2*l+i)::u::route).Nodup ∧
+      forcedRoute l mask a (2*l+i) (u::route) ∧
+      (u::route).getLast?=some (2*l+j) ∧ (u::route).length≤2*l+1 := by
+  cases run with
+  | nil => contradiction
+  | cons u run =>
+    refine ⟨u,run++[2*l+j],first,rfl,nd,force,?_,?_⟩
+    · rw [← List.cons_append, List.getLast?_concat]
+    · simpa only [← List.cons_append, List.length_append, List.length_singleton, Nat.add_le_add_iff_right] using len
+
+#print axioms framed_inventory_move
+end PetersenFivePump
+
+namespace PetersenFiveBase
+open PetersenFivePump
+
+private theorem old_exit_shape (mask : Nat) (a : Array Nat) (j : Nat) :
+    exitNbr 5 mask a j=[] ∨ exitNbr 5 mask a j=[inPort 5 j] := by
+  unfold exitNbr inPort
+  repeat' first | split | simp_all
+
+private structure GoodOldFrame (mask : Nat) (a : Array Nat) (run : List Nat) where
+  enter : Nat
+  exit : Nat
+  enterBound : enter<12
+  exitBound : exit<12
+  enterMem : inPort 5 enter∈run
+  exitMem : inPort 5 exit∈run
+  complete : ∀ e<12, inPort 5 e∈run → exitNbr 5 mask a e≠[] → e=enter ∨ e=exit
+  active : ∀ e, e=enter ∨ e=exit → exitNbr 5 mask a e≠[]
+  move : ∀ e, e=enter ∨ e=exit → ∃ u route target,
+    exitNbr 5 mask a e=[u] ∧
+    ((10+enter) :: run++[10+exit]).Perm ((10+e)::u::route) ∧
+    ((10+enter) :: run++[10+exit]).Nodup ∧
+    forcedRoute 5 mask a (10+e) (u::route) ∧
+    (u::route).getLast?=some (10+target) ∧ (u::route).length≤11
+
+private theorem old_run_to_frame {n : Nat} {hn : 12≤n} {s t:Fin (2*n)}
+    (p : (graph n hn).Walk s t) (hp:p.IsHamiltonian) (room:15≤n)
+    (hs:10≤s.1) (ht:10≤t.1)
+    (run : List Nat) (hr : run∈PetersenFiveCut.runs shortInside (oldVertices p))
+    (hi : ∀ u∈run, u<10) :
+    Nonempty (GoodOldFrame (shortInitial p) (shortAll p).toArray run) := by
+  obtain ⟨i,il,j,jl,first,last,memI,memJ,headEq,lastEq,nd,decode,frame,force,complete⟩ :=
+    old_run_encoded_forward p hp room hs ht run hr hi
+  have decChain := (old_path_edges p).infix frame
+  rw [←decode] at decChain
+  have back := old_encoded_frame_reverse p hp room hs ht i j il jl run hi nd decChain
+  have used : run≠[] := List.ne_nil_of_mem_splitBy hr
+  have ndRun : run.Nodup := nd.sublist (List.sublist_cons_of_sublist _ (List.sublist_append_left _ _))
+  have len := old_inner_run_length ndRun hi
+  have rv : ((10+i) :: run++[10+j]).reverse=((10+j) :: run.reverse++[10+i]) := by
+    simp [List.reverse_append,List.append_assoc]
+  have nr : ((10+j) :: run.reverse++[10+i]).Nodup := rv ▸ List.nodup_reverse.mpr nd
+  have f : exitNbr 5 (shortInitial p) (shortAll p).toArray i=[run.head used] := by
+    rw [List.head?_eq_some_head used] at headEq
+    rw [first,Option.some.inj headEq]
+  have usedR : run.reverse≠[] := List.reverse_ne_nil_iff.mpr used
+  have z : exitNbr 5 (shortInitial p) (shortAll p).toArray j=[run.reverse.head usedR] := by
+    rw [List.getLast?_eq_some_getLast used] at lastEq
+    rw [last,List.head_reverse,Option.some.inj lastEq]
+  refine ⟨⟨i,j,il,jl,memI,memJ,?_,?_,?_⟩⟩
+  · intro e el er ev
+    rcases old_exit_shape (shortInitial p) (shortAll p).toArray e with en|ep
+    · exact (ev en).elim
+    exact complete e el er ((old_exit_exact p room e el).mp ep)
+  · rintro e (rfl|rfl)
+    · rw [first]; simp
+    · rw [last]; simp
+  · rintro e (rfl|rfl)
+    · obtain ⟨u,r,ex,eq,np,fr,ls,ln⟩ :=
+        framed_inventory_move (l:=5) e j run used (by omega) f nd force
+      exact ⟨u,r,j,ex,eq ▸ List.Perm.refl _,nd,fr,ls,by omega⟩
+    · obtain ⟨u,r,ex,eq,np,fr,ls,ln⟩ :=
+        framed_inventory_move (l:=5) e i run.reverse usedR (by simpa using len) z nr back
+      have pr : ((10+i) :: run++[10+e]).Perm ((10+e)::u::r) := by
+        rw [←eq,←rv]
+        exact (List.reverse_perm _).symm
+      exact ⟨u,r,i,ex,pr,nd,fr,ls,by omega⟩
+
+theorem actual_old_trace_inventory {n : Nat} {hn : 12≤n} {s t:Fin (2*n)}
+    (p : (graph n hn).Walk s t) (hp:p.IsHamiltonian) (room:15≤n)
+    (hs:10≤s.1) (ht:10≤t.1) :
+    ∃ groups, TraceInventory 5 (shortInitial p) (shortAll p).toArray groups := by
+  classical
+  let runs := PetersenFiveCut.runs shortInside (oldVertices p)
+  let inside : List Nat → Prop := fun run => ∀ u∈run, u<10
+  let R := {r : List Nat // r∈runs ∧ inside r}
+  let source : List R := runs.attach.filterMap
+    (fun v => if hv : inside v.val then some ⟨v.val,v.property,hv⟩ else none)
+  let frame (r : R) := Classical.choice (old_run_to_frame p hp room hs ht r.val r.property.1 r.property.2)
+  let F (r : R) : StripFragment :=
+    ⟨(frame r).enter,(frame r).exit,(10+(frame r).enter)::r.val++[10+(frame r).exit]⟩
+  let groups := source.map F
+  have sourceFull (r : R) : r∈source := by
+    apply List.mem_filterMap.mpr
+    let v : {x // x∈runs} := ⟨r.val,r.property.1⟩
+    refine ⟨v,List.mem_attach _ _,?_⟩
+    have good : inside v.val := r.property.2
+    rw [dif_pos good]
+  have pair := (PetersenFiveCut.consecutive_runs shortInside (chosenBy p) (oldVertices p)
+    (old_path_edges p) (old_path_nodup p hp)).2.2.1
+  refine ⟨groups,⟨?_,?_,?_,?_,?_⟩⟩
+  · intro g hg
+    obtain ⟨r,_,rfl⟩ := List.mem_map.mp hg
+    exact ⟨(frame r).enterBound,(frame r).exitBound,by simp [F],by simp [F]⟩
+  · intro g hg h hh ne x hx hx'
+    obtain ⟨u,_,rfl⟩ := List.mem_map.mp hg
+    obtain ⟨v,_,rfl⟩ := List.mem_map.mp hh
+    have different : u.val≠v.val := fun e => ne (congrArg F (Subtype.ext e))
+    have d := PetersenFrameInventory.disjoint_of_distinct_mem pair u.property.1 v.property.1 different
+    have dd := PetersenFrameInventory.disjoint_encoded_frames (inPort 5)
+      u.property.2 v.property.2 (frame u).enterMem (frame u).exitMem (frame v).enterMem (frame v).exitMem d
+    exact (List.disjoint_left.mp dd hx) hx'
+  · intro x hx
+    obtain ⟨r,rr,rx,ri⟩ := all_old_inner_runs_cover p hp x hx
+    let u : R := ⟨r,rr,ri⟩
+    exact ⟨F u,List.mem_map.mpr ⟨u,sourceFull u,rfl⟩,by simp [F,u,rx]⟩
+  · intro g hg j jg
+    obtain ⟨u,_,rfl⟩ := List.mem_map.mp hg
+    exact (frame u).active j jg
+  · intro j jl
+    by_cases empty : exitNbr 5 (shortInitial p) (shortAll p).toArray j=[]
+    · exact Or.inl empty
+    have jInner := (ports_are_crossing_edges (n:=n) (l:=5) (by decide) (by omega) jl).1
+    obtain ⟨r,rr,rj,ri⟩ := all_old_inner_runs_cover p hp (inPort 5 j) (by omega)
+    let u : R := ⟨r,rr,ri⟩
+    have ind := (frame u).complete j jl rj empty
+    obtain ⟨v,route,target,ex,pm,nd,fr,ls,ln⟩ := (frame u).move j ind
+    exact Or.inr ⟨F u,List.mem_map.mpr ⟨u,sourceFull u,rfl⟩,v,route,target,ex,pm,nd,fr,ls,by omega⟩
+
+theorem actual_old_word_is_recognized {n : Nat} {hn : 12≤n} {s t:Fin (2*n)}
+    (p : (graph n hn).Walk s t) (hp:p.IsHamiltonian) (room:15≤n)
+    (hs:10≤s.1) (ht:10≤t.1) :
+    ∃ k<32, ∃ M,
+      oldWord k 5 0 (shortInitial p)=some (shortAll p) ∧
+      literal 5 (shortInitial p) (shortAll p)=some M := by
+  obtain ⟨groups,cert⟩ := actual_old_trace_inventory p hp room hs ht
+  exact inventory_recognizes_actual_word p hp hs ht groups cert
+
+#print axioms actual_old_word_is_recognized
+#print axioms actual_old_trace_inventory
 end PetersenFiveBase
