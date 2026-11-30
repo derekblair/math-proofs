@@ -31,7 +31,7 @@ def evaluate_in_branch(E,jet,p,rho):
     return {a:v for a,v in out.items() if v}
 
 
-def extract(E,jet,rho,b,p,*,backend="balanced"):
+def extract(E,jet,rho,b,p,*,backend="one-point"):
     n=len(b)
     # Input promises the exact rectangular jet to rho, and rho minimal
     # in the derivative Newton support as required by ABC Algorithm 1.

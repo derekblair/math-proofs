@@ -1,5 +1,10 @@
 # Modular algebraic coefficients with a dimension-independent prime exponent
 
+**Follow-up:** [A single p-divisible specialization](ONE-POINT-COEFFICIENTS.md)
+reduces the modular bound here further to quasi-linear in p. The
+soft-quadratic algorithm remains useful as the interpolation baseline.
+
+
 **Written theorem.** For the scalar algebraic-series input of
 [Adamczewski, Bostan and Caruso, Algorithm 1 and Theorem 7.2](https://adamczewski.perso.math.cnrs.fr/Effective_Christol.pdf)
 over the prime field F_p, an arbitrary coefficient of the selected

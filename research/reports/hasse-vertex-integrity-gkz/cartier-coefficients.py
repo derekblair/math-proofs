@@ -9,15 +9,18 @@ import random
 sat=import_module("saturation")
 rat=import_module("rational-coefficients")
 fast=import_module("balanced-transport")
+one=import_module("one-point-transport")
 
 
 class Power:
     """Selected coefficients of H^(p-1); H need not be a unit."""
-    def __init__(self,H,p,*,backend="balanced"):
+    def __init__(self,H,p,*,backend="one-point"):
         self.p=p
         self.W=tuple(v%p for v in H.values())
         self.A=tuple(a+(1,) for a in H)
-        self.model=sat.Saturate(self.A) if backend in {"transport","balanced"} else None
+        self.model=sat.Saturate(self.A) if backend in {"transport","balanced","one-point"} else None
+        if backend=="one-point":
+            self.model=one.Compact(self.model)
         self.backend=backend
         self.cache={}
 
@@ -26,6 +29,9 @@ class Power:
             return 0
         if b not in self.cache:
             beta=b+(self.p-1,)
+            if self.backend=="one-point":
+                self.cache[b]=-one.residue(self.model,beta,self.W,self.p)%self.p
+                return self.cache[b]
             if self.backend=="balanced":
                 z=fast.value(self.model,beta,self.W)
             elif self.backend=="transport":
@@ -36,7 +42,7 @@ class Power:
         return self.cache[b]
 
 class Sections(Power):
-    def __init__(self,H,p,*,backend="balanced"):
+    def __init__(self,H,p,*,backend="one-point"):
         super().__init__(H,p,backend=backend)
         self.d=len(self.A[0])-1
         assert H.get((0,)*self.d)==1
@@ -64,7 +70,7 @@ class Sections(Power):
         return P.get((0,)*self.d,0)
 
 
-def coefficient(P,H,b,p,*,backend="balanced"):
+def coefficient(P,H,b,p,*,backend="one-point"):
     d=len(b)
     zero=(0,)*d
     unit=H.get(zero,0)%p
