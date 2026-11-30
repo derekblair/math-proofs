@@ -1,0 +1,15 @@
+{"packet":[29145,56756262,77432320],"charts":4,"physical":64,"ext":0,"chartsPositive":0,"empty":4,"exactTried":0,"supportRejected":0,"insideRejected":0,"coverRejected":0,"survivors":0}
+{"packet":[30297,77332870,56854560],"charts":4,"physical":64,"ext":0,"chartsPositive":0,"empty":4,"exactTried":0,"supportRejected":0,"insideRejected":0,"coverRejected":0,"survivors":0}
+{"packet":[289905,19104134,114823688],"charts":4,"physical":64,"ext":0,"chartsPositive":0,"empty":4,"exactTried":0,"supportRejected":0,"insideRejected":0,"coverRejected":0,"survivors":0}
+{"packet":[289905,20480390,113447432],"charts":4,"physical":64,"ext":0,"chartsPositive":0,"empty":4,"exactTried":0,"supportRejected":0,"insideRejected":0,"coverRejected":0,"survivors":0}
+{"packet":[1860272,117480451,14877004],"index":3,"ordinal":3,"counts":[0,0,0,0,0,0,0,3],"here":3,"losses":{"0,1:support":3}}
+{"packet":[1860272,117480451,14877004],"charts":4,"physical":64,"ext":3,"chartsPositive":1,"empty":3,"exactTried":0,"supportRejected":3,"insideRejected":0,"coverRejected":0,"survivors":0}
+{"packet":[1876628,14829833,117511266],"index":0,"ordinal":0,"counts":[0,0,0,0,0,0,0,1],"here":1,"losses":{"0,1:support":1}}
+{"packet":[1876628,14829833,117511266],"index":1,"ordinal":1,"counts":[0,0,0,0,0,0,0,1],"here":1,"losses":{"0,1:support":1}}
+{"packet":[1876628,14829833,117511266],"charts":4,"physical":64,"ext":2,"chartsPositive":2,"empty":2,"exactTried":0,"supportRejected":2,"insideRejected":0,"coverRejected":0,"survivors":0}
+{"packet":[1876628,14763297,117577802],"charts":4,"physical":64,"ext":0,"chartsPositive":0,"empty":4,"exactTried":0,"supportRejected":0,"insideRejected":0,"coverRejected":0,"survivors":0}
+{"packet":[2933921,46209290,85074516],"charts":4,"physical":64,"ext":0,"chartsPositive":0,"empty":4,"exactTried":0,"supportRejected":0,"insideRejected":0,"coverRejected":0,"survivors":0}
+{"packet":[2934884,46207625,85075218],"charts":4,"physical":64,"ext":0,"chartsPositive":0,"empty":4,"exactTried":0,"supportRejected":0,"insideRejected":0,"coverRejected":0,"survivors":0}
+{"packet":[2958500,46287113,84972114],"charts":4,"physical":64,"ext":0,"chartsPositive":0,"empty":4,"exactTried":0,"supportRejected":0,"insideRejected":0,"coverRejected":0,"survivors":0}
+{"packet":[2966818,84976273,46274636],"charts":4,"physical":64,"ext":0,"chartsPositive":0,"empty":4,"exactTried":0,"supportRejected":0,"insideRejected":0,"coverRejected":0,"survivors":0}
+{"packet":[3674930,29573257,100969540],"charts":4,"physical":64,"ext":0,"chartsPositive":0,"empty":4,"exactTried":0,"supportRejected":0,"insideRejected":0,"coverRejected":0,"survivors":0}
