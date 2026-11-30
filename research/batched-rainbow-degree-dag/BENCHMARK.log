@@ -1,0 +1,75 @@
+profile baseline roots 4095 nanos 1397744610 nodes 129697400 tries 202214640 joins 65969234 factors 6241068
+
+real	0m1.437s
+user	0m1.424s
+sys	0m0.013s
+profile batch roots 4095 nanos 744664713 nodes 27460522 tries 46403364 joins 21755121 factors 6241068
+
+real	0m0.778s
+user	0m0.770s
+sys	0m0.006s
+profile verify roots 4095 nanos 737629914 nodes 27460522 tries 46403364 joins 21755121 factors 6241068
+
+real	0m2.993s
+user	0m2.956s
+sys	0m0.036s
+profile baseline roots 1365 nanos 661292925 nodes 64850392 tries 101110810 joins 32985652 factors 3120534
+
+real	0m0.683s
+user	0m0.682s
+sys	0m0.000s
+profile batch roots 1365 nanos 499149828 nodes 26006824 tries 45479406 joins 10873541 factors 3120534
+
+real	0m0.522s
+user	0m0.521s
+sys	0m0.000s
+profile verify roots 1365 nanos 522282211 nodes 26006824 tries 45479406 joins 10873541 factors 3120534
+
+real	0m1.663s
+user	0m1.627s
+sys	0m0.035s
+profile baseline roots 16 nanos 114131651 nodes 10819843 tries 16857040 joins 5509355 factors 519927
+
+real	0m0.137s
+user	0m0.128s
+sys	0m0.009s
+profile batch roots 16 nanos 172827237 nodes 9406528 tries 19340484 joins 1816265 factors 519927
+
+real	0m0.198s
+user	0m0.193s
+sys	0m0.005s
+profile verify roots 16 nanos 189763590 nodes 9406528 tries 19340484 joins 1816265 factors 519927
+
+real	0m0.457s
+user	0m0.448s
+sys	0m0.008s
+profile baseline roots 16383 nanos 774289349 nodes 42549290 tries 69650508 joins 23809298 factors 6817350
+
+real	0m0.784s
+user	0m0.739s
+sys	0m0.045s
+profile batch roots 16383 nanos 501990339 nodes 5339489 tries 11137539 joins 5033293 factors 6817350
+
+real	0m0.510s
+user	0m0.477s
+sys	0m0.033s
+profile verify roots 16383 nanos 550941932 nodes 5339489 tries 11137539 joins 5033293 factors 6817350
+
+real	0m2.567s
+user	0m2.434s
+sys	0m0.129s
+profile baseline roots 65535 nanos 7437067678 nodes 146089696 tries 247430085 joins 87853685 factors 43248740
+
+real	0m7.466s
+user	0m6.192s
+sys	0m1.266s
+profile batch roots 65535 nanos 4655779201 nodes 11304818 tries 27807216 joins 12379243 factors 43248740
+
+real	0m4.691s
+user	0m4.210s
+sys	0m0.478s
+profile verify roots 65535 nanos 4626105989 nodes 11304818 tries 27807216 joins 12379243 factors 43248740
+
+real	0m22.548s
+user	0m20.893s
+sys	0m1.608s
