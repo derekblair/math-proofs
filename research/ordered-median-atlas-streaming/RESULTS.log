@@ -1,0 +1,7 @@
+h=4 b=3 count=4 sum=7 xor64=9944321231580515690 rolling32=3299496772 hist=1,3,0,0,
+h=5 b=6 count=17 sum=286 xor64=18024879659958530191 rolling32=3969891927 hist=1,6,9,1,0,0,0,
+h=6 b=10 count=108 sum=26886 xor64=9027127638746604212 rolling32=1359118121 hist=1,10,36,46,15,0,0,0,0,0,0,
+h=7 b=15 count=1343 sum=10796620 xor64=11037561057413824827 rolling32=1230734777 hist=1,15,93,290,471,352,106,15,0,0,0,0,0,0,0,0,
+h=8 exact ordered-word equality: 25096 outputs
+h=9 exact ordered-word equality: 912356 outputs
+h=45 b=1 count=947 hist=1,946,
