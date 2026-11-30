@@ -1,0 +1,1 @@
+12282 literal binary words; 300 larger automaton counts; 15000 exact all-composition versus balanced optima
