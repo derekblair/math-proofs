@@ -1,0 +1,4 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'BoundedFibreDegree.degree_le_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+saturation 5 configurations 85 literal checks 10 zero-weight holes 8 transport checks
+bounded signed-gap posets 120 positive 62 prime checks 283 plus a non-TU hole fixture
