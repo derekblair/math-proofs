@@ -1,6 +1,7 @@
 14000 numerical finite (n,p,x) checks
 Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
-'BinomialAngularKL.one_sided_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'BinomialAngularKL.two_sided_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BinomialAngularKL.angle_sq_le_neg_two_log_cos' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BinomialAngularKL.log_affinity_jensen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'binomial_self_mode_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialAngularKL.one_sided_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialAngularKL.two_sided_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
