@@ -1,0 +1,7 @@
+lower 4-support stencils 201
+shape 51 60 endpoint 40401 eligible 77787 H 1293 V 2219 cuts 2265 scalar 2265
+shape 53 58 endpoint 40401 eligible 77787 H 136 V 675 cuts 754 scalar 754
+shape 39 58 endpoint 40401 eligible 77787 H 1361 V 2541 cuts 2591 scalar 2591
+shape 39 57 endpoint 40401 eligible 120235 H 2489 V 4577 cuts 4913 scalar 4913
+shape 15 51 endpoint 40401 eligible 120235 H 4149 V 8330 cuts 8578 scalar 8578
+DONE literal targets 4413

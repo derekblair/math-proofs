@@ -1,0 +1,51 @@
+cut-capped minimal stencils 18675
+start 2140 literal 831 canonical targets
+reverse color closure 1444 probes 6610950
+size 220 states 1 rounds 1
+size 210 states 2 rounds 1
+size 200 states 2 rounds 1
+size 190 states 6 rounds 1
+size 185 states 1 rounds 1
+size 180 states 9 rounds 1
+size 175 states 1 rounds 1
+size 170 states 12 rounds 1
+size 165 states 3 rounds 1
+size 160 states 41 rounds 2
+size 155 states 10 rounds 1
+size 150 states 9 rounds 1
+size 145 states 3 rounds 1
+size 140 states 19 rounds 1
+size 135 states 1 rounds 1
+size 130 states 38 rounds 1
+size 125 states 6 rounds 1
+size 120 states 47 rounds 1
+size 110 states 9 rounds 1
+size 105 states 3 rounds 1
+size 100 states 8 rounds 1
+size 95 states 1 rounds 1
+size 90 states 12 rounds 1
+size 85 states 2 rounds 1
+size 80 states 17 rounds 1
+size 65 states 1 rounds 1
+size 50 states 1 rounds 1
+size 40 states 1 rounds 1
+size 35 states 1 rounds 1
+size 25 states 3 rounds 1
+size 20 states 1 rounds 1
+literal births 4973981
+terminal 0 checks 69824 color 0 cut root 0 adv 0 states 0
+terminal 100 checks 40909720 color 0 cut root 0 adv 0 states 0
+terminal 200 checks 99222753 color 1 cut root 0 adv 0 states 0
+terminal 300 checks 182954149 color 3 cut root 0 adv 0 states 0
+terminal 400 checks 238546071 color 6 cut root 0 adv 0 states 0
+terminal 500 checks 342739671 color 263 cut root 0 adv 0 states 0
+terminal 600 checks 408617390 color 279 cut root 0 adv 0 states 0
+terminal 700 checks 509178671 color 639 cut root 0 adv 0 states 0
+terminal 800 checks 652400652 color 1062 cut root 0 adv 0 states 0
+terminal 900 checks 770005445 color 1318 cut root 0 adv 0 states 0
+terminal 1000 checks 820439948 color 1318 cut root 0 adv 0 states 0
+terminal 1100 checks 872233079 color 1350 cut root 0 adv 0 states 0
+terminal 1200 checks 926641346 color 1382 cut root 0 adv 0 states 0
+terminal 1300 checks 973779492 color 1382 cut root 0 adv 0 states 0
+terminal 1400 checks 1012678799 color 1382 cut root 0 adv 0 states 0
+DONE states 1444 checks 1024149643 color 1382 cut root 0 adv 0 states 0
