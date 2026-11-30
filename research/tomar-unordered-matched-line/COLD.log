@@ -1,0 +1,15 @@
+{ projectedCase: 0, placements: 1 }
+{ projectedCase: 1, placements: 8 }
+{ projectedCase: 2, placements: 8 }
+{ projectedCase: 3, placements: 8 }
+{ projectedCase: 4, placements: 16 }
+{ projectedCase: 5, placements: 16 }
+{ projectedCase: 6, placements: 16 }
+{ projectedCase: 7, placements: 16 }
+{ literalCase: 0, choices: 6, rows: 4512 }
+{ literalCase: 1, choices: 5, rows: 5748 }
+{ literalCase: 2, choices: 4, rows: 20 }
+{ literalCase: 3, choices: 4, rows: 32 }
+{ literalCase: 4, choices: 4, rows: 13 }
+{ literalCase: 5, choices: 4, rows: 12 }
+{ projected: 534, literal: 162 }
