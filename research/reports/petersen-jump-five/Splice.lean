@@ -135,3 +135,57 @@ theorem hamilton_of_joined_fragments (G : SimpleGraph V) (Q : SimpleGraph I)
 #print axioms preconnected_of_reachable_chain
 #print axioms hamilton_of_joined_fragments
 end PetersenFiveSplice
+
+namespace PetersenFiveSplice
+
+/-- Anchor labels denote the actual vertices at which the retained and replacement
+path fragments meet. Components may have multiple anchor labels. -/
+theorem preconnected_of_fragment_anchors (G : SimpleGraph V) (anchor : I → V)
+    (R : I → I → Prop) (route : List I) (chain : route.IsChain R)
+    (edge : ∀ a b, R a b → G.Reachable (anchor a) (anchor b))
+    (cover : ∀ x, ∃ i ∈ route, G.Reachable x (anchor i)) : G.Preconnected := by
+  have step : (route.map anchor).IsChain G.Reachable :=
+    (List.isChain_map anchor).2 (chain.imp edge)
+  have fromHead : ∀ (u : V) (xs : List V), (u::xs).IsChain G.Reachable →
+      ∀ x ∈ (u::xs), G.Reachable u x := by
+    intro u xs
+    induction xs generalizing u with
+    | nil =>
+      intro _ x hx
+      have e : x = u := List.mem_singleton.mp hx
+      subst x
+      exact SimpleGraph.Reachable.rfl
+    | cons v rest ih =>
+      intro hc x hx
+      obtain ⟨a,b⟩ := List.isChain_cons_cons.mp hc
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact SimpleGraph.Reachable.rfl
+      · exact a.trans (ih v b x hx)
+  intro x y
+  obtain ⟨i,hi,xi⟩ := cover x
+  obtain ⟨j,hj,yj⟩ := cover y
+  have hia : anchor i ∈ route.map anchor := List.mem_map.mpr ⟨i,hi,rfl⟩
+  have hja : anchor j ∈ route.map anchor := List.mem_map.mpr ⟨j,hj,rfl⟩
+  generalize eq : route.map anchor = xs at step hia hja
+  cases xs with
+  | nil => simp at hia
+  | cons u rest =>
+    have ri := fromHead u rest step (anchor i) hia
+    have rj := fromHead u rest step (anchor j) hja
+    exact xi.trans (ri.symm.trans (rj.trans yj.symm))
+
+theorem hamilton_of_fragment_anchors {G : SimpleGraph V} (anchor : I → V)
+    (R : I → I → Prop) (route : List I) (chain : route.IsChain R)
+    (edge : ∀ a b, R a b → G.Reachable (anchor a) (anchor b))
+    (cover : ∀ x, ∃ i ∈ route, G.Reachable x (anchor i))
+    [DecidableEq V] {s t : V} (hst : s≠t)
+    (ds : ∀ a b, G.Adj s a → G.Adj s b → a=b)
+    (dt : ∀ a b, G.Adj t a → G.Adj t b → a=b)
+    (cap : ∀ v a b c, G.Adj v a → G.Adj v b → G.Adj v c → a=b ∨ a=c ∨ b=c) :
+    ∃ p : G.Walk s t, p.IsHamiltonian :=
+  hamilton_from_path_degrees hst (preconnected_of_fragment_anchors G anchor R route chain edge cover)
+    ds dt cap
+
+#print axioms preconnected_of_fragment_anchors
+#print axioms hamilton_of_fragment_anchors
+end PetersenFiveSplice

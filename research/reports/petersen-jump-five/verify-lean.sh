@@ -6,3 +6,9 @@ node "$here/replay.js"
 { cat "$here/BaseCheck.lean"; node "$here/replay.js" --base-lean; } | "${LEAN:-lean}" --stdin
 "${LEAN:-lean}" "$here/Geometry.lean"
 "${LEAN:-lean}" "$here/Splice.lean"
+{
+  printf '%s\n' 'import Mathlib.Combinatorics.SimpleGraph.Hamiltonian'
+  cat "$here/PumpCheck.lean"
+  sed '/^import /d' "$here/Splice.lean"
+  cat "$here/BoundarySplice.lean"
+} | "${LEAN:-lean}" --stdin
