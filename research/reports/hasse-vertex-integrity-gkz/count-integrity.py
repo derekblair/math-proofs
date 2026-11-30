@@ -14,6 +14,7 @@ import sys
 
 util=import_module("replay")
 moment=import_module("moments")
+prime_moment=import_module("modular-moments")
 
 
 def hasse(p):
@@ -91,13 +92,24 @@ class AnchorFiber:
         for s,_,m in F:
             self.scale*=Fraction(factorial(m),factorial(s)**m)
         self.trials={}
+        self.prime_trial=None
 
-    def residue(self,p,direct_limit=None):
+    def residue(self,p,direct_limit=None,use_modular=True):
         if not self.F:return 1
         C,W=self.columns,self.weights
         F=self.F;d=self.D
         alloc=util.allocation(d,[s for s,_,_ in F],[m for _,_,m in F],[p-1]*d)
         path=[self.lookup[t] for t,m in sorted(alloc.items()) for _ in range(m)]
+        if use_modular:
+            if self.prime_trial is None:
+                self.prime_trial=prime_moment.PrimeTransport(C,1)
+            try:
+                residue=self.prime_trial.mod(path,W,p)
+            except moment.Unforced:
+                pass
+            else:
+                z=self.scale
+                return residue*z.numerator*pow(z.denominator,-1,p)%p
         trials=3 if direct_limit is None else direct_limit
         for depth in range(1,trials+1):
             if depth not in self.trials:self.trials[depth]=moment.Transport(C,depth)
@@ -114,7 +126,7 @@ class AnchorFiber:
         return q.numerator*pow(q.denominator,-1,p)%p
 
 
-def exact_count(p,known=None,direct_limit=None):
+def exact_count(p,known=None,direct_limit=None,use_modular=True):
     n=len(p)
     if n<2:return 1
     p=util.closure(p)
@@ -128,7 +140,7 @@ def exact_count(p,known=None,direct_limit=None):
     fibers=[AnchorFiber(p,seq,C) for seq in util.perm_orders(p,A)]
     N=1;out=[]
     for prime in util.small_primes(n,n+1):
-        out.append((sum(F.residue(prime,direct_limit) for F in fibers)%prime,prime))
+        out.append((sum(F.residue(prime,direct_limit,use_modular) for F in fibers)%prime,prime))
         N*=prime
         if N>factorial(n):break
     v,m=util.crt(out)
@@ -137,9 +149,10 @@ def exact_count(p,known=None,direct_limit=None):
 
 
 if __name__=="__main__":
-    if len(sys.argv)==2:
-        with open(sys.argv[1]) as f: data=json.load(f)
-        print(exact_count(data))
+    args=[a for a in sys.argv[1:] if a!="--rational"]
+    if len(args)==1:
+        with open(args[0]) as f: data=json.load(f)
+        print(exact_count(data,use_modular="--rational" not in sys.argv))
     else:
         # Independent validity of separator search on all small order DAGs.
         import itertools
@@ -164,4 +177,5 @@ if __name__=="__main__":
         actual=modulator(hasse(util.closure(p)))
         assert actual==((0,),C),actual
         assert exact_count(p)==observed
+        assert exact_count(p,use_modular=False)==observed
         print("integrity oracle comparisons",checks,"nontrivial discovered-anchor count",observed)
