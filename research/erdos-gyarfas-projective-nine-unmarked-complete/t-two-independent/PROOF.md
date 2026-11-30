@@ -218,8 +218,11 @@ outside free pair. Each B3 uses at least one member
 of that pair; at most two such B3 can occur, and a
 B3 using one member excludes B2 ((10,4)), while a
 B3 using the full pair allows at most one B2. Hence
-B≤2. The budget is at most twelve, m=1,d=10.
-The long face needs both triangle U and both endpoints
+B≤2. The budget is at most twelve, so m=1 and the
+sole long face has degree ten. This needs two short
+suppliers at triangle U. An H5 would supply at most
+one and excludes B3, so H5 is absent. The long face
+needs both triangle U and both endpoints
 of the remaining square UU edge, impossible for the
 3-U cap for a 10-face containing both triangle U.
 
