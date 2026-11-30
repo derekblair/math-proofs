@@ -1,0 +1,3 @@
+all exact paired-cut lookup entries 474552 at clipped threshold 6, cap codes 26
+mode 0 microseconds variable checksum 4933461699381169634
+mode 1 microseconds variable checksum 4933461699381169634
