@@ -391,3 +391,11 @@ the required disjoint vertex classes and counts actual ambient
 heavy-mate contacts. This supplies the rich-pair premise of the
 selected-edge budget. The cover alternative and final sharper
 cutoff are not yet assembled in Lean.
+
+`SharpGainHundredSmallCover.lean` proves the final selected-edge upper
+bound at the sharper cutoff for an oriented maximum matching with
+a supplied small missing-edge cover. It composes the ambient-cycle
+obstruction, padded incidence budget and core density. The dichotomy
+that constructs the cover or yields a large missing matching, the
+large-matching case, and the single-deficit case are still needed
+for the unrestricted stronger Lean theorem.
