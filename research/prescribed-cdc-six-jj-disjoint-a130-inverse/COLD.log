@@ -1,0 +1,25 @@
+anchors.cpp: OK
+coverage.cpp: OK
+domain.cpp: OK
+helpers.cpp: OK
+inverse.cpp: OK
+owners.cpp: OK
+packed.cpp: OK
+AnchoredQuotient.lean: OK
+InverseSixteenControl.lean: OK
+OppositeArmPair.lean: OK
+README.md: OK
+replay.sh: OK
+FROZEN.sha256: OK
+/tmp/peter-five-closure/profiles.txt: OK
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=130 old size=16; roles 14063 13727 13727
+A16 anchored rank-six head 130 ACD 188430529 bases 300 type pairs 313710, proofs with multiplicity 529840402, solves 89346632 residual 99083897
+A16 anchored rank-six head 130 ACD 188430529 bases 300 type pairs 313710, proofs with multiplicity 529840402, solves 89346632 residual 99083897
+residual.txt: OK
+profiles.txt: OK
+owners.txt: OK
+domain.txt: OK
+anchor.bin: OK
+A16 anchored+inverse 130 ACD 188430529 solver-independent literal controls 51200, postrank 99083897, exact full 99081230, |bad|<16 2586, support or B-domain exclusion 81, remaining 0
+A16 anchored+inverse 130 ACD 188430529 solver-independent literal controls 51200, postrank 99083897, exact full 99081230, |bad|<16 2586, support or B-domain exclusion 81, remaining 0
