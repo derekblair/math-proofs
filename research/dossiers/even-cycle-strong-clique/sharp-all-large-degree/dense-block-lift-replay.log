@@ -1,0 +1,7 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Normalized replay stream SHA-256: 447f83e7757d5788ff329648c12b6e516d260e23434d0af9fa455bf77485118c
+Kernel exit: 0; filtered axiom output for the added declarations:
+'StrongCliqueWeighted.dense_block_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.dense_block_lift_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.dense_block_count_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.dense_ambient_path_of_missing_matching' depends on axioms: [propext, Classical.choice, Quot.sound]

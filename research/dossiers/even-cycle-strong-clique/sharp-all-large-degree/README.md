@@ -451,3 +451,15 @@ order from a missing-edge matching. It trims exactly the required
 number of disjoint missing edges while avoiding the two prescribed
 endpoints, which remain as singleton blocks. Lifting the double
 blocks through distinct free neighbors is still separate.
+
+**Ambient lift of a dense contraction (Lean).** `DenseBlockLift.lean`
+allocates distinct common-neighbor connectors by induction on the ordered
+blocks, avoiding a supplied reserve. `DenseBlockAmbientPath.lean` counts
+the doubled blocks and combines the lift with the checked prescribed block
+order: if the missing matching has at least `m+2` edges, the root set
+has at least `4D+3+m` vertices, and each missing pair has at least `m`
+common neighbors in a disjoint external pool, there is a simple
+`S.card+m`-vertex path with the two prescribed root endpoints. The
+four-edge return through a light port, the matching-branch budget, and
+the stronger cutoff assembly are not yet supplied by this Lean supplement.
+Replay with `replay-dense-block-lift.sh`.
