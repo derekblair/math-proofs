@@ -8,3 +8,4 @@
 8 162 6
 
 Lean 4.34.1: zero exit status; all six printed theorems depend only on propext and Quot.sound.
+200 exact fixtures: canonical and no singleton-separator pair, at m=2 floor((2s+1)/3)+3
