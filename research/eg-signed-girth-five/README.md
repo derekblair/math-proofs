@@ -1,0 +1,7 @@
+# Signed cubic maps at ordinary girth five
+
+Lean theorem `EGRotation.girth_five_of_signed_cubic_rotation` starts with a finite cubic graph of ordinary girth at least five, a local port rotation and arbitrary twist bits on graph edges. From the signed flag orbits it obtains the actual face lists and pentagon count P, the numerical Euler characteristic χ, and exactly two side occurrences per graph edge. A verified mixed-ring atlas derives proper intersections of 5/6 faces assuming no short forbidden cycle, and the actual clean-pentagon placements and dirty-pentagon long-neighbor bookkeeping yield the weighted bound. No facial data, short-ring intersection, orientability, or local-count callback is assumed.
+
+If n > 56 max(0, −χ) + 14 P, the graph has a genuine simple 8- or 16-cycle. The weighted proof actually separates the 11 clean and 14 dirty coefficients internally. The finite atlases use the compiler, and the graph and incidence transfers use ordinary Lean. This is a theorem of the finite signed combinatorial map. Connecting it to actual topological embeddings or minimum Euler genus remains a written argument. This is not an unrestricted solution to Erdős–Gyárfás.
+
+Run `LEAN=lean bash replay.sh` with Lean 4.27.0 and Mathlib a3a10db0e9d66acbebf76c5e6a135066525ac900. Extraction uses the same exact source reconstruction blocks as the three previous verified packages. No build artifacts or prior serialized proofs are required.
