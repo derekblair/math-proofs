@@ -19,4 +19,7 @@ These files mechanize substantial parts of the neighboring written half-degree g
 - `LiteralWordRuns.lean` and `LiteralRunCrossings.lean`: each Boolean matrix-product entry counts literal finite state sequences; the SCC bound applies to those exact sequences.
 - `AcceptingCrossingCharge.lean`: sums the literal initial/final state counts to the natural acceptance score, and bounds the number of bad d-subsets of actual disjoint windows by score times binomial(|Q|−1,d).
 
-The remaining integration includes selecting the final bad-edge-free homogeneous positions, transporting their accepting paths by Boolean supports and composing both asymptotic branches. The sharp binary examples and PSPACE argument are written, not formally verified by these modules. All displayed axioms are Lean's standard ones; no `sorry`, project-specific axioms, or untrusted native evaluation are used.
+- `GoodHomogeneousWindows.lean`: applies the exact score-based bad-edge count, avoidance and Ramsey to select gap-homogeneous real windows with no accepting path crossing too many of them.
+- `LiteralPathTransport.lean`: restricts and glues actual paths; piecewise matching Boolean supports preserve the exact ordered seam states of a literal accepting path.
+
+The remaining integration includes instantiating the concrete monoid witness at the selected gaps, transporting SCC-crossing paths specifically from the synthesized repetitions to the input witness positions, and composing both asymptotic branches. The sharp binary examples and PSPACE argument are written, not formally verified by these modules. All displayed axioms are Lean's standard ones; no `sorry`, project-specific axioms, or untrusted native evaluation are used.
