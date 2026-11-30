@@ -1,0 +1,6 @@
+calls 1000 capped 1 exact 0 hits 0 wrong 0 vg 0 chain 0 wide 0 rejects 13441 local probes 0 cross probes 0
+ 3:1 4:1 5:1 6:1 7:4 8:14 9:35 10:123 11:137 12:250 13:259 14:101 15:55 16:18 17:0 18:0 19:0 20:0 21:0 22:0 23:0 24:0 25:0 26:0 27:0 28:0 29:0 30:0 31:0 32:0 33:0
+calls 1000 capped 1 forward 243 env 3 stable 382 exact 143 hits 143 wrong 3 vg 2 chain 0 wide 0 rejects 55 local probes 0 cross probes 0
+ 3:1 4:1 5:0 6:1 7:0 8:1 9:0 10:1 11:0 12:3 13:0 14:15 15:69 16:12 17:164 18:333 19:34 20:192 21:147 22:5 23:14 24:7 25:0 26:0 27:0 28:0 29:0 30:0
+calls 1000 capped 1 forward 266 env 5 stable 137 exact 180 hits 180 wrong 45 vg 0 chain 0 wide 0 rejects 148 floor bitmap 478 floor colour 44 local probes 3 cross probes 0
+ 3:1 4:0 5:1 6:0 7:1 8:0 9:1 10:0 11:1 12:0 13:6 14:0 15:36 16:156 17:24 18:201 19:259 20:23 21:157 22:131 23:2 24:0 25:0 26:0 27:0 28:0 29:0 30:0
