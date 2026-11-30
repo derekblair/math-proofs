@@ -1,0 +1,9 @@
+{
+  targetNumerator: '150500',
+  bernoulliComparisons: 20560,
+  signedVariance: 11520,
+  meanProxy: 11520,
+  shiftedConvolution: 31108,
+  cutoffNumerator: '-25784413801',
+  derivativeLowerNumerator: '66780370212'
+}
