@@ -534,3 +534,15 @@ missing-edge paths and four-edge light-port paths in one
 construction without bounding the internal vertices' missing
 degrees. Extracting a suitable mixed pack from the intermediate
 deficit cases is not yet proved. Replay with `replay-dense-mixed-cycle.sh`.
+
+**Rich-port-only dense cycle (Lean).** `DenseWordCycle.lean`
+uses endpoints of physical path lists as anchors and obtains
+disjointness directly from the flattened word's non-repetition.
+`DensePortCycle.lean` selects two distinct root contacts per port,
+forms the four-edge paths, and pads unused roots with singletons,
+omitting exactly j. It forces an ambient cycle of length q−j+3m from
+m ports if each has at least 2m root contacts, q≥2m+j, and
+q≥4D+3+m+j under missing-degree cap D. The two roots reserved per
+port need not be adjacent. The instantiation in the heavy matching
+and the corresponding intermediate-deficit bound remain. Replay with
+`replay-dense-word-cycle.sh`.
