@@ -6,6 +6,6 @@ build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
 export LEAN_PATH="$build${LEAN_PATH:+:$LEAN_PATH}"
 lake env lean --version
-for name in FiniteCountingProducts DeterministicCountingGate DisjointCountingBranches SkeletonSupportGate PositiveBlockWords TwoMarkedRuns NfaDilationPowers DilationEventually OrdinaryDilation DilationGlobalBound InflatedAllocations AutomatonExponentStep InfiniteExponentFamily BinaryEightStates; do
+for name in FiniteCountingProducts DeterministicCountingGate DisjointCountingBranches SkeletonSupportGate PositiveBlockWords TwoMarkedRuns NfaDilationPowers DilationEventually OrdinaryDilation DilationGlobalBound InflatedAllocations AutomatonExponentStep InfiniteExponentFamily BinaryEightStates BinaryEightBound; do
   lake env lean --root="$p" -o "$build/$name.olean" "$p/$name.lean"
 done

@@ -41,3 +41,4 @@ Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd
 'BinaryEightStates.positive_long' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BinaryEightStates.rejected11_score' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BinaryEightStates.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinaryEightStates.accepting_count_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
