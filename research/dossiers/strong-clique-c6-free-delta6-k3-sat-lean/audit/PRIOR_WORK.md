@@ -1,4 +1,4 @@
-# Prior-work search: whole k = 3, Delta >= 5 result and general-k large-Delta statements (2026-11-30 ~04:50-05:05 PST)
+# Prior-work search: whole k = 3, Delta >= 5 result and general-k large-Delta statements (2026-11-30 ~04:46-04:52 PST)
 Done by the submitting session (no separate reviewer). Search only; no contact with anyone.
 ## Method
 - Web search, several phrasings: "strong clique number C_{2k}-free (2k-1)(Delta-k+1) large maximum degree proof"; "strong clique
