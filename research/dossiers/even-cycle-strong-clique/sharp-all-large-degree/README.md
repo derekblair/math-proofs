@@ -547,13 +547,15 @@ port need not be adjacent. The instantiation in the heavy matching
 and the corresponding intermediate-deficit bound remain. Replay with
 `replay-dense-word-cycle.sh`.
 
-**Half-K cutoff with capped missing core degree (mixed verification).**
+**Half-K cutoff with capped missing core degree (Lean).**
 `DenseRichPair.lean` now connects the anchored cycle construction to the
 oriented maximum matching. It proves in Lean that at most floor(l/3) light
 pairs have an endpoint adjacent to more than half the heavy mates if there
 is no 2k-cycle and the root, pool, and block budgets hold. Replay it with
-`replay-dense-rich-pair.sh`. The arithmetic and composition below are a
-written extension, not yet replayed end-to-end in Lean.
+`replay-dense-rich-pair.sh`. The full upper-bound composition is now in
+`SharpGainHalfDense.lean` (`strong_clique_upper_half_capped`), with
+`replay-half-cutoff-dense.sh`. It uses a prioritized maximum matching with
+the given missing-degree cap, but imposes no matching-cardinality premise.
 
 Put K=k−1, n=2K+1, q=number of heavy roots, l=n−q, and let D be their
 maximum missing degree in the ambient graph. For K≥200, the half-K
