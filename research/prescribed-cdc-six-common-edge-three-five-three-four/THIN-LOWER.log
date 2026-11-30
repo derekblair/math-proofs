@@ -1,0 +1,13 @@
+restore shape 0 unique 420 literal 298615 all containments 10098 upper-cut targets 229 rows 1795
+restore shape 1 unique 99 literal 298615 all containments 6963 upper-cut targets 39 rows 789
+restore shape 2 unique 66 literal 298615 all containments 361 upper-cut targets 45 rows 229
+restore shape 3 unique 31 literal 298615 all containments 188 upper-cut targets 26 rows 164
+restore shape 4 unique 42 literal 298615 all containments 194 upper-cut targets 23 rows 90
+restore shape 5 unique 59 literal 298615 all containments 18914 upper-cut targets 34 rows 186
+restore shape 6 unique 75 literal 298615 all containments 21004 upper-cut targets 42 rows 196
+restore shape 7 unique 78 literal 298615 all containments 627 upper-cut targets 63 rows 452
+restore shape 8 unique 20 literal 298615 all containments 471 upper-cut targets 14 rows 320
+restore shape 9 unique 43 literal 298615 all containments 249 upper-cut targets 33 rows 218
+restore shape 10 unique 12 literal 298615 all containments 34 upper-cut targets 12 rows 13
+restore shape 11 unique 31 literal 298615 all containments 68 upper-cut targets 25 rows 48
+exact literal thin candidates 12920 12312 432 388 86 410 196 4771 362 4543 13 76 probes after target envelope 37026
