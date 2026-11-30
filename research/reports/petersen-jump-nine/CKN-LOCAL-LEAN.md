@@ -1,0 +1,9 @@
+# Lean components of the published matching factorization
+
+This companion implements the local algebra for [Cygan–Kratsch–Nederlof, Definition 3.1 and Theorem 3.4](https://arxiv.org/pdf/1211.1506). It is not a claim of priority for that theorem. It does not yet close the all-orders jump-nine Hamilton-path Lean proof.
+
+`lean MatchingLocal.lean` (Lean 4.34.1) verifies an abstract three-edge path contraction, the corresponding exact contraction on the union of two arbitrary fixed-point-free involutions, and disconnection when both matchings pair the removed ports together. The contracted exterior is itself a fixed-point-free involution. It also checks the four-port and six-port three-row XOR rules for **every** exterior matching, using a complete generated list of exteriors proved against arbitrary perfect partner maps.
+
+The direct reachability contraction and its matching reachability transport have no axioms. The isolation and exact connectedness bridge use only `propext`. The arbitrary-exterior finite identities use only the standard `propext`, `Classical.choice` and `Quot.sound`; finite tables are kernel-checked.
+
+`node matching-local-audit.js` separately reconstructs the local tables, runs 348,667 independent basis-coordinate comparisons through 12 ports and 1,024 larger controls. Its optional JSON input is the witness output of the jump-nine replay: `node replay.js certificates.json && node matching-local-audit.js certificates.json`. The coefficient recurrence uses the local rules rather than probing connectivity on the CKN basis. `liftCommonPairIdentity` now extends the three-row identity through any common matched pair, using only `propext`. `connectedRelabel` proves the corresponding generic relabeling by an adjacency-preserving bijection, with no axioms. The recursive normal form for the entire CKN basis and its integration with the global theorem remain.
