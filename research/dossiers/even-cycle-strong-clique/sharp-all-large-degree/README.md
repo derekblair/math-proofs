@@ -334,3 +334,9 @@ length equal to clique size plus hub count plus twice the forced hub
 count plus three per rich port, minus the number of omitted vertices.
 No path assignment is assumed. The concrete missing-graph inequalities
 are not yet connected to this theorem.
+
+`TriggerCoverCycle.lean` derives the hub pools and the exact forbidden
+cycle from the missing-graph path bound and the cover-size inequality.
+It chooses the forced hubs implicitly by contact count, selects the
+number of rich ports and omitted roots to get the prescribed length,
+and requires only the local rich-port and free-connector supplies.
