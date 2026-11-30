@@ -327,3 +327,10 @@ and rich-port packs. It proves cross-disjointness, counts exactly
 the unused clique vertices, skips a prescribed number of them, and
 closes the exact target length. It does not yet establish the abstract
 pool hypotheses from the missing-graph cover.
+
+`CoverCycleFromPools.lean` starts directly from contact and
+common-neighbor pool bounds and proves an actual simple cycle with
+length equal to clique size plus hub count plus twice the forced hub
+count plus three per rich port, minus the number of omitted vertices.
+No path assignment is assumed. The concrete missing-graph inequalities
+are not yet connected to this theorem.
