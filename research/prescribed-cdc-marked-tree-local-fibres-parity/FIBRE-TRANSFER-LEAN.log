@@ -1,0 +1,4 @@
+'FibreTransfer.fork_dense' depends on axioms: [propext, Quot.sound]
+'FibreTransfer.shared_base_dense' depends on axioms: [propext, Quot.sound]
+'FibreTransfer.distinct_lines' depends on axioms: [propext]
+'FibreTransfer.pair_sum_direction' depends on axioms: [propext]
