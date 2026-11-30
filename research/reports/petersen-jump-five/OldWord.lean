@@ -1086,3 +1086,135 @@ theorem inventory_recognizes_actual_word (hp:p.IsHamiltonian) (hs:10≤s.1) (ht:
 #print axioms short_neighbor_exact
 #print axioms inventory_recognizes_actual_word
 end PetersenFiveBase
+
+namespace PetersenFivePump
+
+private theorem filter_other (neighbors : List Nat) {a b : Nat} (count:neighbors.length=2)
+    (ha:a∈neighbors) (hb:b∈neighbors) (diff:a≠b) :
+    neighbors.filter (· != a)=[b] := by
+  cases neighbors with
+  | nil => simp at count
+  | cons u us =>
+    cases us with
+    | nil => simp at count
+    | cons v rest =>
+      have nil : rest=[] := by simpa using count
+      subst rest
+      simp only [List.mem_cons,List.not_mem_nil,or_false] at ha hb
+      rcases ha with rfl|rfl <;> rcases hb with rfl|rfl <;> simp_all [Ne.symm diff]
+
+def selectedTriples (l mask : Nat) (a : Array Nat) : Nat → List Nat → Prop
+  | _, [] => False
+  | _, [last] => 2*l≤last
+  | prev, u::v::rest =>
+    u<2*l ∧ prev∈insideNbr l mask a u ∧ v∈insideNbr l mask a u ∧
+      (insideNbr l mask a u).length=2 ∧ selectedTriples l mask a u (v::rest)
+
+theorem forced_from_two_neighbors (l mask : Nat) (a : Array Nat) :
+    ∀ (seq : List Nat) prev, (prev::seq).Nodup → selectedTriples l mask a prev seq →
+      forcedRoute l mask a prev seq := by
+  intro seq
+  induction seq with
+  | nil => intro prev nd impossible; exact impossible.elim
+  | cons u xs ih =>
+    intro prev nd linked
+    cases xs with
+    | nil => exact linked
+    | cons v rest =>
+      obtain ⟨hu,one,two,len,tail⟩ := linked
+      obtain ⟨before,remain⟩ := List.nodup_cons.mp nd
+      have ne : prev≠v := fun e => before (by simp [e])
+      exact ⟨hu,filter_other _ len one two ne,ih u remain tail⟩
+
+#print axioms forced_from_two_neighbors
+end PetersenFivePump
+
+namespace PetersenFiveBase
+
+variable {n : Nat} {hn:12≤n} {s t:Fin (2*n)} (p : (graph n hn).Walk s t)
+
+private theorem chosen_flip {a b : Nat} (h : chosenBy p a b) : chosenBy p b a := by
+  obtain ⟨hb,hc,he⟩ := h
+  exact ⟨hc,hb,(PetersenFiveCut.followsEdge_symm p).mp he⟩
+
+theorem old_frame_forces_trace (room:15≤n) (hp:p.IsHamiltonian) (hs:10≤s.1) (ht:10≤t.1)
+    (last : Nat) (lh : 10≤last) (lb : last<22) :
+    ∀ (interior : List Nat) (prev : Nat),
+      (∀ u∈interior, u<10) → prev<22 →
+      ((prev::interior++[last]).map (decodeStrip n 5)).IsChain (chosenBy p) →
+      (prev::interior++[last]).Nodup →
+      PetersenFivePump.forcedRoute 5 (shortInitial p) (shortAll p).toArray prev (interior++[last]) := by
+  have make : ∀ (interior : List Nat) (prev : Nat),
+      (∀ u∈interior, u<10) → prev<22 →
+      ((prev::interior++[last]).map (decodeStrip n 5)).IsChain (chosenBy p) →
+      (prev::interior++[last]).Nodup →
+      PetersenFivePump.selectedTriples 5 (shortInitial p) (shortAll p).toArray prev (interior++[last]) := by
+    intro interior
+    induction interior with
+    | nil => intro prev all bd chain nd; exact lh
+    | cons u rest ih =>
+      intro prev all pb chain nd
+      have cu : u<10 := all u (by simp)
+      have restAll : ∀ x∈rest, x<10 := fun x hx => all x (List.mem_cons_of_mem _ hx)
+      have tripleLen := actual_short_word_degrees p hp hs ht u cu
+      change ((prev::u::(rest++[last])).map (decodeStrip n 5)).IsChain (chosenBy p) at chain
+      change (prev::u::(rest++[last])).Nodup at nd
+      simp only [List.map_cons] at chain
+      obtain ⟨e,cont⟩ := List.isChain_cons_cons.mp chain
+      have next := ih u restAll (by omega) cont (List.nodup_cons.mp nd).2
+      have pEq : decodeStrip n 5 u=u := by simp [decodeStrip,cu]
+      have e' := chosen_flip p e
+      rw [pEq] at e'
+      have actualOne := (short_neighbor_exact p room cu pb).mpr e'
+      have nb (x : Nat) (inList : x∈rest++[last]) : x<22 := by
+        rcases List.mem_append.mp inList with l|h
+        · have := restAll x l; omega
+        · have eq := List.mem_singleton.mp h; omega
+      have nonempty : rest++[last]≠[] := by simp
+      generalize eq : rest++[last] = ys at cont next nonempty
+      cases ys with
+      | nil => contradiction
+      | cons v tail =>
+        rw [List.map_cons] at cont
+        obtain ⟨e2,_⟩ := List.isChain_cons_cons.mp cont
+        rw [pEq] at e2
+        have vb : v<22 := nb v (eq.symm ▸ List.mem_cons_self)
+        have two := (short_neighbor_exact p room cu vb).mpr e2
+        change PetersenFivePump.selectedTriples 5 (shortInitial p) (shortAll p).toArray prev
+          (u::(rest++[last]))
+        rw [eq]
+        exact ⟨cu,actualOne,two,tripleLen,next⟩
+  intro int first all bd chain nd
+  exact PetersenFivePump.forced_from_two_neighbors 5 (shortInitial p) (shortAll p).toArray
+    (int++[last]) first nd (make int first all bd chain nd)
+
+#print axioms old_frame_forces_trace
+end PetersenFiveBase
+
+namespace PetersenFiveBase
+theorem exitNbr_short_corresponds (mask : Nat) (w : Array Nat) (i : Nat) (hi:i<12) :
+    PetersenFivePump.exitNbr 5 mask w i = [inPort 5 i] ↔
+    10+i ∈ PetersenFivePump.insideNbr 5 mask w (inPort 5 i) := by
+  have cases : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 ∨ i=5 ∨ i=6 ∨ i=7 ∨ i=8 ∨ i=9 ∨ i=10 ∨ i=11 := by omega
+  rcases cases with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  all_goals simp [PetersenFivePump.exitNbr,inPort,PetersenFivePump.insideNbr]
+
+#print axioms exitNbr_short_corresponds
+end PetersenFiveBase
+
+namespace PetersenFiveBase
+
+theorem old_exit_exact {n : Nat} {hn : 12≤n} {s t : Fin (2*n)}
+    (p : (graph n hn).Walk s t) (room : 15≤n) (i : Nat) (hi : i<12) :
+    PetersenFivePump.exitNbr 5 (shortInitial p) (shortAll p).toArray i=[inPort 5 i] ↔
+      chosenBy p (inPort 5 i) (outPort n 5 i) := by
+  rw [exitNbr_short_corresponds _ _ i hi]
+  have port := ports_are_crossing_edges (l:=5) (n:=n) (by decide) (by omega) hi
+  rw [short_neighbor_exact p room (by simpa using port.1) (by omega : 10+i<22)]
+  have decode : decodeStrip n 5 (10+i)=outPort n 5 i := by
+    unfold decodeStrip
+    simp [show ¬10+i<2*5 by omega,show 10+i-2*5=i by omega]
+  rw [decode]
+
+#print axioms old_exit_exact
+end PetersenFiveBase
