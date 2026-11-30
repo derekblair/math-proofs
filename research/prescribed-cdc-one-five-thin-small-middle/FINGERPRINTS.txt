@@ -1,0 +1,7 @@
+c2fbd7c2e811bb38d076d509123b82b99e4cafe2b80b9bf3a97c789163f115dd  predecessor fast.cpp
+24e856eb774e70a33c8df13d3719d13206439a21e9433452b42b00cd0d8efb88  predecessor export.cpp
+53e60882751f5e93c24a75ee31e157de17d271625bcb3430d4c3f3678007b99f  predecessor states.txt (generated)
+93e551b9961dec013617871ebb7d98cdf132e1a773df4ac742385e02d48635f3  predecessor profiles.txt (generated)
+ca9cf11a5753b15ccb79a83287a726b54af8e480e113d7bf1910b699bdc70a3d  verified local predecessor Vertical-Terminal archive
+92d930731032481c203d5cfbc219245c15c658c5aa51ca550fbf0dfb8f203ac7  verified four-mark caps (adjacent repository shards)
+408feb4c613e8846d6291af5d908f3e381ce9d1d0c128945473b83ff182c83d7  projected full-support thin rows (profiles plus cut codes)
