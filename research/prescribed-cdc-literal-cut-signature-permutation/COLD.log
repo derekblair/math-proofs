@@ -1,0 +1,82 @@
+ActualMoveCut.lean: OK
+CutMoveBindFixed.lean: OK
+CutMoveTest.lean: OK
+CutPackKernel.lean: OK
+MkMovePM.lean: OK
+README.md: OK
+replay.sh: OK
+'MarkedTreeCut.optimum_lower' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.optimum_attained' depends on axioms: [propext]
+'MarkedTreeCut.complement_optimum' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.optimum_lipschitz' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.glued_cut_threshold' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.envelope_fork' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.envelope_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.envelope_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.incomparable_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.fork_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.dp_complete' does not depend on any axioms
+'MarkedTreeCut.dp_sound' does not depend on any axioms
+'MarkedTreeCut.profile_nonempty' does not depend on any axioms
+'MarkedTreeCut.zero_glue_iff_common' depends on axioms: [Quot.sound]
+'MarkedTreeCut.reroot_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.two_orientation_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.no_ghost_tripod' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.cuts_reroot_once' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.robust_reroot' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.obstruction_swap' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.obstruction_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.obstruction_rotate₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.find_birth_in_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.sparse_ghosts_rule_out_all_obstructions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.robust_has_flow_of_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.sound' depends on axioms: [propext, Quot.sound]
+'TripodTerminal.shard_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.whole_tree_covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.robust_passes_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePackedCuts.leaf_models' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePackedCuts.bounds_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePackedCuts.actual_cut_implies_gate' depends on axioms: [propext, Classical.choice, Quot.sound]
+LabelTransport.lean:12:0: warning: automatically included section variable(s) unused in theorem `MarkedTreeCut.permuteBranch_inverse`:
+  [DecidableEq L]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq L] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+LabelTransport.lean:20:0: warning: automatically included section variable(s) unused in theorem `MarkedTreeCut.permuteFlux_inverse`:
+  [AddCommGroup C]
+  [DecidableEq L]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [AddCommGroup C] [DecidableEq L] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+LabelTransport.lean:52:0: warning: automatically included section variable(s) unused in theorem `MarkedTreeCut.optimum_permutes`:
+  [DecidableEq L]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq L] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+LabelTransport.lean:62:0: warning: automatically included section variable(s) unused in theorem `MarkedTreeCut.envelope_complement_swaps`:
+  [DecidableEq L]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq L] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'MarkedTreeCut.flow_permutes_iff' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.optimum_permutes' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.envelope_complement_swaps' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.FivePackedCuts.encodeMask_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePackedCuts.swap_sound' depends on axioms: [propext, Quot.sound]
+'MarkedTreeCut.FivePackedCuts.cut_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.distinct_ref_exact' depends on axioms: [propext, Quot.sound]
+'TripodTerminal.perms_size' depends on axioms: [propext, Quot.sound]
+'TripodTerminal.every_relative_index' depends on axioms: [propext, Quot.sound]
+'TripodTerminal.pack_get_small_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.permSig_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.foldSig_get' depends on axioms: [propext, Quot.sound]
+'TripodTerminal.literalCutRoute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.transport_permSig' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.mkMove_pm'' depends on axioms: [propext, Quot.sound]
+'TripodTerminal.actual_move_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.actual_move_models_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.actual_relative_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
