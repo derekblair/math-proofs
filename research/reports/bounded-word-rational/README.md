@@ -73,8 +73,8 @@ Induct from the leaves. At an unselected node a maximum bounds a weighted
 mean of the children's logarithms. At a selected node the extra contribution
 is its child entropy: log₂ Σ_i a_i ≥ Σ_i q_i log₂ a_i − Σ_i q_i log₂ q_i
 for the child probabilities q_i, by the log-sum inequality.
-These two local inequalities are verified in Lean (natural logarithms,
-equivalent by positive scaling).
+Lean verifies these two local inequalities and their induction on
+positive-arity trees (natural logarithms, equivalent by positive scaling).
 
 For d≥p, average over all p-subsets of the first d depths. A selected depth
 is used with probability p/d, so some A_U(prefix) ≥ N_d^(p/d). Extending
@@ -115,8 +115,11 @@ Substitute B=n^(1/r)+O_r(1) for the upper bound.
 
 ## Evidence and scope
 
-`RationalEntropy.lean` verifies the two analytic inequalities, not the
-entire automaton realization, global entropy chain rule or asymptotic theorem.
+`RationalEntropy.lean` verifies the two local analytic inequalities, the
+full tree entropy chain and projection inequalities, the run-count
+recurrence lower bound and arbitrary uniform-marginal averaging. It does
+not formalize the automaton or binary-length identification, the binomial
+subset marginals or the asymptotic theorem end to end.
 `rational.py` constructs the literal ε-free binary automata and compares
 their exact counts with the recursive tree evaluator. It also verifies
 the stronger integer product of all size-k projections on finite test
