@@ -1,4 +1,4 @@
-50e23496dba0e27bee7894e2bdfe035a1ba5148443afa80db86e8ccc611fd0c8  strong-clique-c6-free-delta7-k3-lean/README.md
+39ee457b3006b657014e5da002fc79b626130bf4cd43159f8d81a6f003e75a0f  strong-clique-c6-free-delta7-k3-lean/README.md
 da13a14fbb95345171446c9f074747afe9b18c83bf0b36cbf7df3b3ab3d6d4bc  strong-clique-c6-free-delta7-k3-lean/audit/BUILD_REPORT.md
 d1241d5ddacf6a1e27fc88fca2ea12137f2f1fd7633337bce3f23d5c38f7e8fe  strong-clique-c6-free-delta7-k3-lean/audit/OLEAN_HASHES_build.sha256
 95da294f3a3a9adce2bf162cbffc2e0493ee0a2acb446a2392d83943d3360a93  strong-clique-c6-free-delta7-k3-lean/audit/VERIFY_1D.md
@@ -39,7 +39,7 @@ af7ab0ff100cb58db3fd47e33b51842e770dfffb99129587b75b2f36fbe48db9  strong-clique-
 5ce7eb42b06007910e609a0f1e343ec9cc62378843ece2652f66d049ab9eaa97  strong-clique-c6-free-delta7-k3-lean/lean/LD7/Sanity.lean
 7c25e3cfd1ae0d2f33cabc55cb1184949528e7bf78fd6551b002956426575504  strong-clique-c6-free-delta7-k3-lean/lean/LD7/Sanity_K4K4.lean
 f393af77831951ca861686073372c0720541d06db7d1fac111d9b525d55039c7  strong-clique-c6-free-delta7-k3-lean/lean/MATHLIB-REVISION.txt
-a52afff3a058748567b65564176f2d623dd948b751691d5a07def4e6dcb062c1  strong-clique-c6-free-delta7-k3-lean/lean/axioms.out
+41d86cdebbe6a28f6258173e3af87bdf33b6ca638c03acc788ca096660a5ca38  strong-clique-c6-free-delta7-k3-lean/lean/axioms.out
 3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71  strong-clique-c6-free-delta7-k3-lean/lean/lean-toolchain
 63d44468cf577d99a21d8b770c05f5a6cdadc0c53322982c9359dc82f235ff4c  strong-clique-c6-free-delta7-k3-lean/lean/replay.sh
 d4b473ed31e6fb0f9c4ec4ac830e7a91ebb654e75e5488512e96761c785b61d1  strong-clique-c6-free-delta7-k3-lean/proof/CRITIQUE_1D.md

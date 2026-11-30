@@ -1,3 +1,6 @@
+'LD7.c6free_strongClique_le_d7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LD7.c6free_strongClique_le_maxDegree_d7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LD7.c6free_strongClique_le_fin_d7' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LD7.hairyK5Delta_d7' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LD7.hairyK5Delta7_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LD7.hairyK5Delta8_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -5,6 +8,3 @@
 'LD7.f1Witness6_d7' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LD7.extR3_forbidden_nonvacuity_d7' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LD7.k4dotK4_nonvacuity_d7' depends on axioms: [propext, Classical.choice, Quot.sound]
-'LD7.c6free_strongClique_le_d7' depends on axioms: [propext, Classical.choice, Quot.sound]
-'LD7.c6free_strongClique_le_maxDegree_d7' depends on axioms: [propext, Classical.choice, Quot.sound]
-'LD7.c6free_strongClique_le_fin_d7' depends on axioms: [propext, Classical.choice, Quot.sound]

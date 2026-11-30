@@ -13,7 +13,7 @@ and #188. **This PR is stacked on #210 (and so on #208, #204 and #188).** It ext
   - 14 tamper tests (5 → 4; Δ ≥ 7 → Δ ≥ 6 in the headline and in every case module; a case bound 25 → 24; a dropped hypothesis;
     `sorry`; and weakening each of four key new lemmas).
 - The submitting session rebuilt it once more from this PR's checkout (2026-11-30, `lean/replay.sh`). All 79 modules compiled
-  with 0 errors and 0 warnings, the axiom output matched `lean/axioms.out`, and all 36 new `.olean` hashes (and #210's 20) were
+  with 0 errors and 0 warnings, the verbatim `#print axioms` output is committed as `lean/axioms.out`, and all 36 new `.olean` hashes (and #210's 20) were
   identical.
 
 ## What is proved
@@ -74,8 +74,8 @@ Tutte–Berge set U with |U| ≤ 5 and bound case by case. At Δ = 8 the |U| ≤
 ## Reproduce
 
 `lean/replay.sh` compiles #188's `CCKP43`, #204's `LD3`, #208's `LD10`, #210's `LD8` and then the 36 `LD7` modules in dependency
-order. It then diffs the emitted `#print axioms` lines against `lean/axioms.out`, which lists the expected output: the three
-standard axioms for each of the 10 printed declarations. Set `MATHLIB_LEAN_PATH` to `lake env printenv LEAN_PATH` from a Lake
+order. It then diffs the emitted `#print axioms` lines against `lean/axioms.out`. That file is the verbatim `#print axioms` output
+for the 10 printed declarations, taken from the submitting session's rebuild (2026-11-30). Set `MATHLIB_LEAN_PATH` to `lake env printenv LEAN_PATH` from a Lake
 project pinned to `lean/MATHLIB-REVISION.txt`. Each module needs well under 1 GB of memory and seconds to compile (after Mathlib).
 
 ## Files
