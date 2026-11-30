@@ -427,3 +427,9 @@ application and dense-contraction lift remain.
 adding a dummy adjacent only to the two prescribed real endpoints,
 given the required real degree sums. Extracting the real path and
 lifting the dense contraction are separate remaining steps.
+
+`HamiltonConnected.lean` proves the full prescribed-endpoint
+spanning-path theorem under the real nonedge degree-sum condition.
+It rotates the augmented cycle, removes the dummy, and recovers
+the exact prescribed endpoints. The dense-contraction and
+free-neighbor lifts to the original graph remain.
