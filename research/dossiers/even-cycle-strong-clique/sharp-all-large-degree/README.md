@@ -422,3 +422,8 @@ of allowed edge additions, provided each missing allowed edge has
 the required endpoint degree sum in the starting relation. Edges
 outside the target relation are not touched. The two-neighbor dummy
 application and dense-contraction lift remain.
+
+`HamiltonDummy.lean` proves there is a spanning cyclic order after
+adding a dummy adjacent only to the two prescribed real endpoints,
+given the required real degree sums. Extracting the real path and
+lifting the dense contraction are separate remaining steps.

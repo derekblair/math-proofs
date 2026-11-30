@@ -1,0 +1,6 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Concatenated stream SHA-256: ffe4b93119d2fb87ad2cde3a67c1a6be82ed43a5d75a6a0f8109cd630f4b9db9
+Kernel exit: 0
+'StrongCliqueWeighted.PathDensity.dummy_cycle_from_real_degree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
