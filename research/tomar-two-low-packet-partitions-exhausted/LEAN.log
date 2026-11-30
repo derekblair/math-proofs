@@ -1,0 +1,3 @@
+'TomarLowPacket.anyPrescribedLine' depends on axioms: [propext, Quot.sound]
+'TomarLowPacket.pairOutputsInjective' depends on axioms: [propext]
+'TomarLowPacket.fixtureTallies' does not depend on any axioms
