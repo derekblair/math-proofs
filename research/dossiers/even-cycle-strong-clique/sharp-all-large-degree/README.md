@@ -416,3 +416,9 @@ contraction remain to be connected in Lean.
 step, covering both an added internal edge and an added closing
 edge. Iterating closure on the real vertices only, extracting a
 prescribed-endpoint path, and lifting the dense contraction remain.
+
+`HamiltonClosureIterate.lean` verifies removing any finite collection
+of allowed edge additions, provided each missing allowed edge has
+the required endpoint degree sum in the starting relation. Edges
+outside the target relation are not touched. The two-neighbor dummy
+application and dense-contraction lift remain.
