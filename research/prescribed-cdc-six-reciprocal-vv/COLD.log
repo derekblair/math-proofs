@@ -1,0 +1,18 @@
+README.md: OK
+packed.cpp: OK
+strict.cpp: OK
+fallback.cpp: OK
+phase2.cpp: OK
+phase2-direct.cpp: OK
+independent.py: OK
+ReciprocalBits.lean: OK
+VLineProjection.lean: OK
+replay.sh: OK
+/tmp/peter-five-closure/profiles.txt: OK
+cohort pairs 188706835216 strict-line miss 304314 3-cut relaxed misses 124596 projected groups 11064
+pairs 1280091276 projected hits 1280091276 full upper-cut fails 0 residual 0
+pairs 1280091276 projected hits 1280091276 full upper-cut fails 0 residual 0
+cap-free code-pairs 585036 hits 585036 missed 0
+one strict-line-miss cohort: compatible upper cut pairs 504 / exact physical colour matches 504 / one-V-line projection 504
+one strict-line-miss cohort: compatible upper cut pairs 504 / exact physical colour matches 504 / one-V-line projection 504
+independent strict-line failures recovered by six-bit route and true physical intersection: 504
