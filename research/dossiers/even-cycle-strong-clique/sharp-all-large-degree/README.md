@@ -316,3 +316,8 @@ to be instantiated together in the cover case.
 `AlignedHubConnectors.lean` verifies that connector pairs assigned
 to the forced sublist can be reinserted into the full hub assignment
 without changing the endpoint triples or losing any connector distinctness.
+
+`AllocateHubBlocks.lean` verifies the mixed hub block allocation
+from only the ordinary/missing contact pools and the common-neighbor
+pools. Its output is disjoint, has exact footprint and length, and
+avoids every vertex of an already occupied clique reserve.
