@@ -1,0 +1,51 @@
+{
+  words: 163835,
+  tokenWords: 82199,
+  machine: [
+    {
+      t: 2,
+      stateCount: 5,
+      largestRejected: 1,
+      alpha: 1.5,
+      lead: 1.4142135623730951,
+      minAt240: 4635,
+      ratioAt240: 0.8814909909848767
+    },
+    {
+      t: 3,
+      stateCount: 13,
+      largestRejected: 3,
+      alpha: 1.3333333333333333,
+      lead: 2.3811015779522995,
+      minAt240: 2672,
+      ratioAt240: 0.7523909135264876
+    },
+    {
+      t: 4,
+      stateCount: 25,
+      largestRejected: 5,
+      alpha: 1.25,
+      lead: 3.363585661014858,
+      minAt240: 2071,
+      ratioAt240: 0.6517987966589445
+    },
+    {
+      t: 5,
+      stateCount: 41,
+      largestRejected: 7,
+      alpha: 1.2,
+      lead: 4.352752816480621,
+      minAt240: 1792,
+      ratioAt240: 0.5732189114584839
+    },
+    {
+      t: 6,
+      stateCount: 61,
+      largestRejected: 9,
+      alpha: 1.1666666666666667,
+      lead: 5.345392308842036,
+      minAt240: 1628,
+      ratioAt240: 0.5090514757165546
+    }
+  ]
+}

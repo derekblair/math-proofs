@@ -1,0 +1,11 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'FiniteCountingProducts.product_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteCountingProducts.total_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EndpointTier25.zeros_attain_binom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EndpointTier25.all25_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EndpointTier25.no_rejecting_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EndpointTier25.exact_rejected_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EndpointTier25.positive_long' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EndpointTier25.rejected5_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EndpointTier25.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EndpointTier25Budget.global_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
