@@ -1,0 +1,5 @@
+{"i":0,"scan":1,"absentMin":0,"absentMax":0,"nodes":3501,"leaf":648,"uniqueRows":1296,"concreteRows":82944,"nonemptyPairs":3000,"accepted":3,"orientations":[3,3,3,3,3,3,3,3,3,3,3,3]}
+{"i":1,"scan":32,"absentMin":7,"absentMax":9,"nodes":2191,"leaf":46,"uniqueRows":76,"concreteRows":4864,"nonemptyPairs":3340,"accepted":0,"orientations":[0,0,0,0,0,0,0,0,0,0,0,0]}
+{"i":2,"scan":32,"absentMin":10,"absentMax":11,"nodes":2053,"leaf":68,"uniqueRows":110,"concreteRows":7040,"nonemptyPairs":3849,"accepted":0,"orientations":[0,0,0,0,0,0,0,0,0,0,0,0]}
+{"i":3,"scan":256,"absentMin":1,"absentMax":17,"nodes":1822,"leaf":31,"uniqueRows":52,"concreteRows":3328,"nonemptyPairs":2508,"accepted":0,"orientations":[0,0,0,0,0,0,0,0,0,0,0,0]}
+{"i":4,"scan":2,"absentMin":5,"absentMax":7,"nodes":1743,"leaf":30,"uniqueRows":46,"concreteRows":2944,"nonemptyPairs":2107,"accepted":0,"orientations":[0,0,0,0,0,0,0,0,0,0,0,0]}

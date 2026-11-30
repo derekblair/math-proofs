@@ -1,0 +1,5 @@
+'TomarMatchedRows.exactlyOneInternal' depends on axioms: [propext, Quot.sound]
+'TomarMatchedRows.sevenExteriorLeavesSix' depends on axioms: [propext, Quot.sound]
+'TomarMatchedRows.exclusiveForcesShared' depends on axioms: [propext, Quot.sound]
+'TomarMatchedRows.twoSharedAllocations' depends on axioms: [propext]
+'TomarMatchedRows.controlledSizes' does not depend on any axioms
