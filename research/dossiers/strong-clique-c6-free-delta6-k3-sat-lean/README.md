@@ -122,5 +122,16 @@ and `audit/run_low_d6.sh` is that machine's memory-gated job runner.
 
 ## Prior work
 
-The prior-work search in #204 (`audit/PRIOR_WORK_LD3.md` there, 2026-11-29) found no published statement of ω′₂ ≤ 5Δ − 10 for
-C₆-free graphs for any Δ. No new search was run for this PR. To our knowledge, the Δ = 6 case is new.
+A fresh search on 2026-11-30 (`audit/PRIOR_WORK.md`) covered the whole k = 3, Δ ≥ 5 result and any general-k large-Δ
+statements. It used web search, arXiv abstract search, and OpenAlex forward citations of CvBKP and CCKP (all titles inspected).
+- Conjecture 7 of CvBKP (ω′₂ ≤ (2k − 1)(Δ − k + 1) for C₂ₖ-free graphs) is still described as open everywhere found. No proof
+  was found for any k ≥ 3 or any range of Δ, including large Δ.
+- The best published C₆-free bounds found are still 10k²(Δ − 1) (CvBKP) and (2k − 1)Δ + (2k − 1)² (CCKP).
+- No formalization of strong-clique bounds in any proof assistant was found.
+- To our knowledge, the k = 3, Δ ≥ 5 result is new: Δ ≥ 7 unconditional in Lean (#214), and Δ = 5, 6 conditional on
+  certified-UNSAT CNFs (#152 and this PR).
+- On making Δ = 5, 6 unconditional: Lean has its own verified LRAT checker (used by `bv_decide`). For proofs of this size it
+  runs as compiled code, and its result is accepted through an axiom, so it would replace trust in `cake_lpr` with trust in the
+  Lean compiler rather than give a kernel-only proof.
+- Caveats: Google Scholar, MathSciNet and zbMATH were not used, paywalled journal versions were not read, and OpenAlex coverage
+  is incomplete.
