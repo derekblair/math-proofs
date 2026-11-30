@@ -1,0 +1,30 @@
+# Five incomparable anchors: smaller signature side six through nine
+
+**Exact computer-assisted theorem.** Let five anchors be pairwise incomparable and leave only singleton components when deleted from the undirected Hasse graph. Give each outside vertex its nonempty above-anchor or below-anchor signature after removing isolated vertices. If the smaller of the two signature sides has size six through nine, the poset has a 1/3–2/3 pair. In every retained candidate row, an anchor pair suffices. The prior sparse-side reports cover sides at most five in their stated scope. This does not settle all five-anchor posets or vertex integrity six.
+
+## Candidate reduction and portable search
+
+An outside vertex cannot have both an anchor below and an anchor above, because the anchors are incomparable. A repeated signature makes two exchangeable vertices; an isolated outsider can instead be removed without changing any pair probability on the remainder, and if only a chain remains, uniform insertion against a middle element supplies a balanced pair. Every outside comparison factors through the anchors, since there are no residual Hasse edges. Thus the two nonempty signature families are subsets of the 31 nonempty subsets of five labeled anchors.
+
+For two same-side vertices with signatures A and B, their common extreme side is empty. The difference on the other side has the anchors in A minus B and the opposing vertices with signatures meeting A minus B and avoiding B. If there are at least two such anchors, they block chainness. If exactly one anchor remains, all opposing witnesses counted there are mutually incomparable and comparable to that single anchor, so the difference is a chain exactly when at most one is present. The empty difference is a chain. The mirror statement covers B minus A. Consequently if both difference sets are chains, the pair is very good under [Zaguia’s theorem](https://arxiv.org/abs/1610.00809), and we can discard the counterexample candidate.
+
+By duality put the smaller side first. Enumerate its signature subsets of size k up to simultaneous permutation of the five anchors. An initial graph retains only edges which could pass that side’s non-very-good condition even if all 31 opposing signatures were available. For each designated representative, construct the opposite pair graph by applying the actual condition against the designated side. Its cliques enumerate all opposite sets of size at least k. During clique search, enforce the mirror conditions: a branch is impossible if even the union of the existing opposing set and every currently allowed future signature gives fewer than two witnesses in both directions for a fragile designated pair. This is a necessary filter only; retained rows undergo the actual mirror conditions again.
+
+The port reproduces all 290,226 retained size-five rows, with exactly the prior opposite-size histogram. It may omit impossible designated size-five orbits sooner than the original enumeration. Equal-side and non-isomorphic overlap within the row counts is harmless.
+
+## Exact extension counts
+
+For each linear order of the anchors let 0<x₁<⋯<x₅<1 be the associated coordinates. A below-anchor vertex contributes interval length equal to the least anchor coordinate in its signature. An above-anchor vertex contributes one minus the greatest coordinate in its signature. Conditional on the anchors, the outside variables are independent, as all their comparisons factor through the anchors. The product is therefore the order-polytope slice volume for the chamber. There are 120 chambers. In evaluating successive integrals, expand (1−x)^b with signed integer binomial coefficients and store the coefficient of x^i/i!, starting from the constant 1. This requires exact factorial ratios only. Multiplying total normalized volume by n! gives integer extensions. All arithmetic uses GMP; no probability is rounded. For each anchor pair, sum the chambers with one chosen orientation and test the two inclusive integer thirds inequalities.
+
+| Smaller side | Retained rows | Opposite side sizes | Maximum order | Rows without a balanced anchor pair |
+|---:|---:|---:|---:|---:|
+| 6 | 555,650 | 6–11 | 22 | 0 |
+| 7 | 2,079,088 | 7–13 | 25 | 0 |
+| 8 | 13,507,737 | 8–16 | 29 | 0 |
+| 9 | 80,568,760 | 9–18 | 32 | 0 |
+
+The independent literal ideal-count audit on a maximum order-29 row gives 1,529,877,915,385,924,608,000 extensions and 905,753,384,560,958,976,000 with anchor 0 before anchor 1, matching the chamber evaluator exactly. At order 32 a second literal audit gives 13,021,984,830,485,083,403,059,200 extensions and 10,145,605,660,056,738,437,529,600 with the same orientation. That particular pair is not balanced; at least one of the other nine is. The literal DP uses only predecessor bitsets and recursively deletes minimal vertices, with no integration or factorial polynomials.
+
+Size nine is streamed in three disjoint intervals of designated-orbit ordinals [0,26000), [26000,52000), [52000,77513); each generator reconstructs all earlier orbit marks, so the sections share one invariant orbit order. All three generators and all three exact consumers finished, and row counts agree with the unsubdivided census.
+
+Run `bash replay.sh` with C++17, GMP and Python 3. Logs and sources include rerun checks; the graph reduction and full searches are not verified end to end in Lean. This is a restricted result. Priority is not claimed.
