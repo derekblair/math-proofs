@@ -1,5 +1,29 @@
 # Agrawal IV.2 in the high-variance regime
 
+## Improved cutoff: standard deviation at least 128
+
+Lean now verifies the same finite, one-sided inequality below when
+sqrt(n p (1-p)) ≥ 128, using the Chernoff tail on the signed half
+rather than paying for both tails beyond the Gaussian window.
+Seven explicit rational boxes in sqrt(1-x) verify the remaining
+normalized budget. The anchor x=1/8 is checked separately.
+As before, the separately verified near-one theorem covers x≥168/169.
+This does not prove the low-variance regime.
+
+```sh
+lake env bash /path/to/high-variance/verify-128.sh lean -j1 --stdin
+```
+
+The checked input was 347220 bytes, SHA-256 `abd03ce2c43d78e77ac90ab1050bfda5274449f07d740d286aad145e42faf585`.
+Exit zero; only propext, Classical.choice and Quot.sound for
+`AgrawalIV1.agrawal_IV2_normal_through_168_169`.
+The same input verifies `finite_signed_curvature_chord`, an exact
+endpoint interpolation inequality for a fixed signed count set.
+It requires explicit endpoint, tilted moment and untilted score bounds;
+no low-variance census is claimed.
+
+## Earlier cutoff: standard deviation at least 512
+
 For every positive integer n, real probability 0 < p < 1, and tilt
 0 ≤ x ≤ 168/169, if sqrt(n p (1-p)) ≥ 512, the literal finite
 one-sided binomial KL moment is at most (1-x)^(-1/2). The term uses
