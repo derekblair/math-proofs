@@ -1,0 +1,75 @@
+caps.cpp: OK
+coverage.cpp: OK
+direct.cpp: OK
+early.cpp: OK
+helpers.cpp: OK
+owners.cpp: OK
+packed.cpp: OK
+rows.cpp: OK
+AffineMatching.lean: OK
+AffineSupport.lean: OK
+EarlyWitness.lean: OK
+OppositeArmPair.lean: OK
+README.md: OK
+replay.sh: OK
+FROZEN.sha256: OK
+/tmp/peter-five-closure/profiles.txt: OK
+residual.txt: OK
+profiles.txt: OK
+owners.txt: OK
+caps.txt: OK
+rows.txt: OK
+literal bad edges 14364072 bad+affine-isolation 5025612
+tested 50917334, bitmap word trials 101834710, misses 0, cap-eligible misses 0
+tested 100973646, bitmap word trials 201947334, misses 0, cap-eligible misses 0
+tested 151500124, bitmap word trials 303000302, misses 0, cap-eligible misses 0
+tested 200951246, bitmap word trials 401902604, misses 0, cap-eligible misses 0
+tested 252002718, bitmap word trials 504005548, misses 0, cap-eligible misses 0
+tested 302470927, bitmap word trials 604942002, misses 0, cap-eligible misses 0
+tested 351422494, bitmap word trials 702839576, misses 0, cap-eligible misses 0
+tested 400001695, bitmap word trials 799997978, misses 0, cap-eligible misses 0
+tested 451093820, bitmap word trials 902182228, misses 0, cap-eligible misses 0
+tested 500279290, bitmap word trials 1000553168, misses 0, cap-eligible misses 0
+tested 552620531, bitmap word trials 1105235650, misses 0, cap-eligible misses 0
+tested 601265194, bitmap word trials 1202525031, misses 0, cap-eligible misses 0
+tested 650147268, bitmap word trials 1300289179, misses 0, cap-eligible misses 0
+tested 700260195, bitmap word trials 1400515033, misses 0, cap-eligible misses 0
+tested 750108480, bitmap word trials 1500200025, misses 0, cap-eligible misses 0
+tested 801369918, bitmap word trials 1602722901, misses 0, cap-eligible misses 0
+tested 850529507, bitmap word trials 1701042111, misses 0, cap-eligible misses 0
+tested 900963017, bitmap word trials 1801909134, misses 0, cap-eligible misses 0
+tested 950268569, bitmap word trials 1900520238, misses 0, cap-eligible misses 0
+tested 1000890350, bitmap word trials 2001763800, misses 0, cap-eligible misses 0
+tested 1050098544, bitmap word trials 2100180188, misses 0, cap-eligible misses 0
+tested 1101047536, bitmap word trials 2202078196, misses 0, cap-eligible misses 0
+tested 1150784376, bitmap word trials 2301551876, misses 0, cap-eligible misses 0
+tested 1200179887, bitmap word trials 2400342946, misses 0, cap-eligible misses 0
+disjoint tail additional 620 row count range (1000000,3000000] exact quartets 1222880234 expected 1222880234 masks disjoint 0, cap-eligible misses 0, bitmap word trials 2445743658, first-right profiles 156276
+disjoint tail additional 620 row count range (1000000,3000000] exact quartets 1222880234 expected 1222880234 masks disjoint 0, cap-eligible misses 0, bitmap word trials 2445743658, first-right profiles 156276
+literal bad edges 14364072 bad+affine-isolation 5025612
+tested 50917334, early witness trials 174174049, misses 0, cap-eligible misses 0
+tested 100973646, early witness trials 342133745, misses 0, cap-eligible misses 0
+tested 151500124, early witness trials 525007643, misses 0, cap-eligible misses 0
+tested 200951246, early witness trials 677295474, misses 0, cap-eligible misses 0
+tested 252002718, early witness trials 863289599, misses 0, cap-eligible misses 0
+tested 302470927, early witness trials 1017335936, misses 0, cap-eligible misses 0
+tested 351422494, early witness trials 1139795561, misses 0, cap-eligible misses 0
+tested 400001695, early witness trials 1277512971, misses 0, cap-eligible misses 0
+tested 451093820, early witness trials 1461527391, misses 0, cap-eligible misses 0
+tested 500279290, early witness trials 1654976808, misses 0, cap-eligible misses 0
+tested 552620531, early witness trials 1847242436, misses 0, cap-eligible misses 0
+tested 601265194, early witness trials 1992802794, misses 0, cap-eligible misses 0
+tested 650147268, early witness trials 2157026766, misses 0, cap-eligible misses 0
+tested 700260195, early witness trials 2312692676, misses 0, cap-eligible misses 0
+tested 750108480, early witness trials 2450976178, misses 0, cap-eligible misses 0
+tested 801369918, early witness trials 2592045880, misses 0, cap-eligible misses 0
+tested 850529507, early witness trials 2738865381, misses 0, cap-eligible misses 0
+tested 900963017, early witness trials 2884667378, misses 0, cap-eligible misses 0
+tested 950268569, early witness trials 3031394972, misses 0, cap-eligible misses 0
+tested 1000890350, early witness trials 3231420845, misses 0, cap-eligible misses 0
+tested 1050098544, early witness trials 3394559872, misses 0, cap-eligible misses 0
+tested 1101047536, early witness trials 3559362373, misses 0, cap-eligible misses 0
+tested 1150784376, early witness trials 3695019662, misses 0, cap-eligible misses 0
+tested 1200179887, early witness trials 3823335875, misses 0, cap-eligible misses 0
+disjoint tail additional 620 row count range (1000000,3000000] exact quartets 1222880234 expected 1222880234 masks disjoint 0, cap-eligible misses 0, early witness trials 3888613695, first-right profiles 156276
+disjoint tail additional 620 row count range (1000000,3000000] exact quartets 1222880234 expected 1222880234 masks disjoint 0, cap-eligible misses 0, early witness trials 3888613695, first-right profiles 156276
