@@ -575,3 +575,17 @@ gives 2b≤qD≤3lD≤l(K−6), so b+1≤l(ceil(K/2)+1). This is exactly
 the sufficient slack in `density_sensitive_upper` at the half-K
 target. The uncapped intermediate case, including concentrated
 missing edges, is not resolved by this argument.
+
+**Singleton reservoir for a lower connector cost (Lean components).**
+`SingletonReservoir.lean` allocates one distinct reservoir vertex per
+ordered pair of exposed anchors when the reservoir has size at least
+twice the anchor missing-degree cap plus the number of requests. It
+also closes an already joined simple path through every vertex of a
+disjoint reservoir of size at least twice the cap plus one, making
+a simple cycle with the exact summed vertex count. Both statements
+are Lean-verified (`replay-singleton-reservoir.sh`).
+For d nonempty double-anchor paths with distinct endpoints, the
+intended combination uses d−1 connectors followed by the closure;
+this would suffice with 2D+d singleton anchors. The conversion of the
+ordered blocks and connectors to one simple path, and application to
+the extremal bound, are not yet formalized here.
