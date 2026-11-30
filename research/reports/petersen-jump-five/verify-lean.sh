@@ -13,10 +13,10 @@ node "$here/replay.js"
   cat "$here/LiteralStrip.lean" "$here/BoundarySplice.lean"
 } | "${LEAN:-lean}" --stdin
 {
-  printf '%s\n' 'import Mathlib.Data.List.SplitBy' 'import Mathlib.Data.Nat.Bitwise'
+  printf '%s\n' 'import Mathlib.Data.List.SplitBy' 'import Mathlib.Data.Nat.Bitwise' 'import Mathlib.Algebra.BigOperators.Ring.Finset'
   cat "$here/BaseCheck.lean"
   sed '/^import /d' "$here/Geometry.lean"
   cat "$here/GraphCut.lean"
   sed '/^import /d' "$here/PumpCheck.lean"
-  cat "$here/LiteralStrip.lean" "$here/DecodeStrip.lean"
+  cat "$here/LiteralStrip.lean" "$here/DecodeStrip.lean" "$here/OldWord.lean"
 } | "${LEAN:-lean}" --stdin

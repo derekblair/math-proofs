@@ -53,24 +53,28 @@ function emitPump(checks){
  R+="#print axioms all_masks\n#print axioms all_local_extensions\nend PetersenFivePump\n";
  return R;
 }
+function main(){
 const opt=process.argv[2], digest=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex");
 if(opt!=="--base-lean"&&opt!=="--base-lean-range"){
  const v=pumpWitnesses(5,5,30);
  if(v.oldSignatures!==217||v.oldCovers!==217||v.exe!==206||v.missing!==11||
     v.alt!==3552||v.expandCovers!==237||v.total.length!==64)throw Error("pump certificate changed");
- if(opt==="--pump-lean"){process.stdout.write(emitPump(v));process.exit(0);}
+ if(opt==="--pump-lean"){process.stdout.write(emitPump(v));return;}
  console.log("pump",JSON.stringify({oldCovers:v.oldCovers,oldSignatures:v.oldSignatures,exact:v.exe,
   exteriorDependent:v.missing,exteriorCases:v.alt,expandedCovers:v.expandCovers,sha256:digest(v.total)}));
 }
 const b=solveBase(5,12,70,true);
 if(b.tasks!==2729||b.unresolved.length||b.result.length!==b.tasks)throw Error("base catalogue changed");
-if(opt==="--base-lean"){process.stdout.write(emitBase(b));process.exit(0);}
+if(opt==="--base-lean"){process.stdout.write(emitBase(b));return;}
 if(opt==="--base-lean-range"){
  const a=Number(process.argv[3]),z=Number(process.argv[4]);
  if(!Number.isInteger(a)||!Number.isInteger(z)||a<12||z<a||z>70)throw Error("invalid base order range");
- process.stdout.write(emitBase(b,a,z));process.exit(0);
+ process.stdout.write(emitBase(b,a,z));return;
 }
 console.log("bases",JSON.stringify({orders:[12,70],orbits:b.tasks,sha256:digest(b.result)}));
 const e=elevenControl();
 if(JSON.stringify(e.misses)!=="[[0,0,1],[1,0,0],[4,0,0],[5,1,1]]")throw Error("missing paths at order eleven");
 console.log("n=11",JSON.stringify(e));
+
+}
+main();
