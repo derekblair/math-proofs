@@ -1,0 +1,7 @@
+# Small-tilt Lean reductions and discrete convex comparison
+
+* `small_tilt_of_mean_anchor` checks the exponential-remainder interpolation and the cubic polynomial lower bound on the IV.1 target. It accepts arbitrary finite probability weights, a mean at most 87/100, and an anchor MGF at most 4/3. That anchor is available from [Agrawal's Proposition II.3](https://arxiv.org/pdf/1904.02291), but the proposition itself is not assumed or checked here. `small_tilt_of_mean_midpoint` instead accepts the conjectured bound at tilt 1/4, so a completed middle branch can supply the anchor without separately formalizing the proposition.
+* `entropyAtom_le_quadratic_cubic` checks the pointwise envelope for z log z−z+1, including z=0.
+* `bernRepeat_le_poisson` checks the comparison for any number of Bernoulli steps and every finite-support discrete convex test. The one-step proof sums an affine support against the exact Poisson mass and mean. The many-step proof uses exact Poisson convolution; finite support reduces the relevant double sum to a finite rectangle grouped by total count. The required truncated cubic is independently shown discrete convex.
+
+Replay: `bash VerifySmallConvex.sh lake env lean --stdin` on Lean 4.34.1 and Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`. Stitched SHA-256 `613385125fb211df3a17863fd22bfd645ac668dd6e87145793c18a46b2142f93`. Only standard axioms appear. The Bernoulli operator still needs to be linked to the project's exact binomial count formula, and the literal binomial mean and small-tilt MGF are not yet checked.
