@@ -340,3 +340,9 @@ cycle from the missing-graph path bound and the cover-size inequality.
 It chooses the forced hubs implicitly by contact count, selects the
 number of rich ports and omitted roots to get the prescribed length,
 and requires only the local rich-port and free-connector supplies.
+
+`CoverGraphSupply.lean` verifies that the heavy vertices have the
+common-free pools needed by the cycle argument, and that deleting
+the cover loses at most its size from each mate-contact pool. Consequently
+too many rich ports contradict cycle-freeness for the stated small-cover
+inequalities. The matching reduction and final budget remain separate.
