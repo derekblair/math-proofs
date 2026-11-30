@@ -1,0 +1,9 @@
+# Exact finite rational certificate soundness (Lean Std)
+
+Let vars, eqRows and leRows be explicit finite lists. The model's hypotheses are x_j≥0, A x=b, and C x≤d, with all rational operations exact. A certificate has arbitrary equality multipliers y and nonpositive inequality multipliers ℓ. It proves a **lower bound** when the combined column coefficients yA+ℓC are coordinatewise ≤ the objective coefficients.
+
+The Lean theorem RationalFarkas.objective_ge_bound gives y·b+ℓ·d ≤ objective·x. Each inequality-row bound reverses under a nonpositive multiplier. Nonnegative variables then preserve the coefficientwise comparison. RationalFarkas.infeasible proves the contradiction when the objective is zero, combined coefficients are nonpositive, and the weighted RHS is strictly positive. The list theorem interprets the supplied lists literally (multiplicities count); the finModel and fin_* wrappers enumerate each indexed variable and row exactly once using List.finRange. Empty systems/lists are supported. This is certificate **soundness**, not a claim that every infeasible rational system admits a certificate, and not an audit of any particular graph encoding or certificate generator.
+
+The standalone module imports only Std. Two synthetic regression theorems prove (i) x₀+x₁=1 with x₀≤1/3 implies x₁≥2/3, and (ii) x₀=2 and x₀≤1 are infeasible. The closed comparisons use kernel reduction, not native evaluation.
+
+Executable for the measured replay: installed Lean 4.34.1 x86_64, commit 5045d0056413266e57c625dcd7c365b10e377c52. Replay with `lean -j1 --stdin < RationalFarkas.lean`. Exact source SHA-256 `8fdfcf6e3aff39b2be6aafa3779ae8e80a9f332ddc2857d2f039b6be136fc36b`. LEAN.log contains the complete stdout, including exact hash and EXIT=0. All audited declarations use only standard Lean axioms as listed, with no sorryAx.
