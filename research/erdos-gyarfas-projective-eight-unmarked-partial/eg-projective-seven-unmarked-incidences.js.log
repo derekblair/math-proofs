@@ -1,0 +1,107 @@
+[
+  {
+    "t": 0,
+    "q": 2,
+    "max": 0,
+    "atTriangle": 0,
+    "profiles": 1,
+    "maxS": 0,
+    "sf": 1,
+    "maxHG": 0,
+    "joint": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "t": 1,
+    "q": 2,
+    "max": 0,
+    "atTriangle": 0,
+    "profiles": 1,
+    "maxS": 0,
+    "sf": 1,
+    "maxHG": 0,
+    "joint": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "t": 1,
+    "q": 1,
+    "max": 4,
+    "atTriangle": 1,
+    "profiles": 51,
+    "maxS": 1,
+    "sf": 8,
+    "maxHG": 1,
+    "joint": [
+      0,
+      2,
+      0
+    ]
+  },
+  {
+    "t": 2,
+    "q": 1,
+    "max": 2,
+    "atTriangle": 1,
+    "profiles": 13,
+    "maxS": 0,
+    "sf": 1,
+    "maxHG": 0,
+    "joint": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "t": 3,
+    "q": 1,
+    "max": 0,
+    "atTriangle": 0,
+    "profiles": 1,
+    "maxS": 0,
+    "sf": 1,
+    "maxHG": 0,
+    "joint": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "t": 4,
+    "q": 1,
+    "max": 0,
+    "atTriangle": 0,
+    "profiles": 1,
+    "maxS": 0,
+    "sf": 1,
+    "maxHG": 0,
+    "joint": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "t": 4,
+    "q": 0,
+    "max": 4,
+    "atTriangle": 1,
+    "profiles": 51,
+    "maxS": 1,
+    "sf": 2,
+    "maxHG": 0,
+    "joint": [
+      0,
+      0,
+      0
+    ]
+  }
+]
