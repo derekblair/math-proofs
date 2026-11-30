@@ -1,0 +1,37 @@
+# Which opposite-spread count profiles can occur in the triangle model?
+
+The **all-triangle** case has 112,204 canonical two-zero charts, before any completed exterior is chosen. An axis means a pair of opposite shared lines in the four-plane configuration. Its special spread in a hypothetical ambient projective plane is the ten four-point blocks through the intersection of the two shared lines. The two prescribed shared blocks cover the four depth-three points and four depth-two points. The other eight blocks are exterior to all four subplanes; they cover eight zeros, eight depth-two points and sixteen singletons. Write `a` for the count of two-zero type `0022` blocks. Counting zeros and singletons gives exactly `8−2a` blocks of type `0112` and `a` blocks of type `1111`; in particular `0≤a≤4`.
+
+## Entire two-zero census, not an exterior search
+
+For each of the three axes enumerate disjoint subsets of the eight eligible fixed `0022` blocks. Delete their zeros and depth-two points. Join each remaining depth-two slot to the zeros whose pair with it is not already covered by a fixed block. An actual `0112` choice would be a perfect matching in this graph, so failure excludes the selected subset. This retains the identifiers of the fixed `0022` blocks, not just their cardinalities. Two of the three distinct special spreads may share at most one block: two distinct ambient points are on at most one common line. Join the three domains accordingly. There are eight singleton-only blocks in the whole exterior, so their total occurrences in the three spreads are at most `8+3=11`, by the same pairwise intersection restriction.
+
+If one axis has `a=4`, its four singleton blocks partition all sixteen singletons. In the dual singleton graph put a vertex for each of the eight singleton blocks and an edge for each point joining the two blocks through that point. The graph is simple and 4-regular, since distinct blocks share at most one point. The partition gives an independent class of four, hence the graph must be `K4,4`: each of the four vertices must see all vertices on the other side, exhausting both sides' degrees. Any other special with at least two singleton blocks must take them from the opposite class, since it can share at most one with the first special and an independent set cannot mix classes. If both other counts `b,c≥2`, then `b+c≤5` since their two subsets of the opposite class intersect in at most one vertex.
+
+Two exact enumerators produce every surviving profile of this *relaxation*. The first loops over all 256 axis subsets and assigns the most constrained depth point first. The second uses the literal empty, singleton and diagonal cell selections of each 2×2 packet and a by-zero subset dynamic program. For the `K4,4` rule the audit independently enumerates pairs of independent masks relative to a distinguished class. Every three-axis domain mask and every 125-bit ordered profile word agrees.
+
+| projectable counts on one axis | chart-axes |
+| --- | ---: |
+| 0,1,2 | 185,832 |
+| 0,1,2,3 | 147,992 |
+| 0,1,2,4 | 2,788 |
+
+The number of charts whose count 4 is possible on exactly 0, 1, 2, 3 axes is respectively **109,616**, **2,426**, **124**, **38**. Thus two-maximum arguments can address at most **162 of 112,204** canonical charts by themselves. These are necessary profile restrictions, not findings that any chart extends. Rank572 has all three projected count sets equal to {0,1,2,4}, and the joined relaxation has 60 ordered profiles there.
+
+## Universal blindness of the separate Hall test
+
+**Claim.** The empty `0022` choice has a perfect matching between the eight eligible depth slots and the eight zeros in every axis of every valid chart.
+
+The eligible slots form two 2×2 packets of `0022` lines. Each of their depth points lies on two fixed lines with disjoint pairs of zeros, hence it has four zero neighbors in the available-pair graph. If a depth subset `S` violated Hall, consequently `|S|≥5`. A zero omitted from the neighbor union `N(S)` forbids every slot in `S`. Its three edges in the cubic zero graph can forbid at most six such slots; each edge forbids two, and any occurrence twice in one packet must be in diagonal cells since adjacent cells have disjoint zero edges. In particular the omitted zero must occur on three eligible edges split 2+1 across the two packets; its forbidden slots split 4+2. If `|S|>6` no omitted zero can exist. Otherwise, at least three slots of `S` lie in a single packet; if each packet has at least three then no omitted zero can exist, and otherwise this determines the same doubled packet for *every* omitted zero. A packet has at most two zeros occurring twice, one possible common endpoint per diagonal. But a Hall violation with `|S|≤6` needs at least three omitted zeros. Contradiction.
+
+At a live partial exact-cover state, every demanded zero/depth or depth/singleton pair column is already covered or has an active row. With the empty `0022` choice, the projected zero-depth graph is therefore the full fixed available-pair graph. In each singleton color the independent depth-to-singleton projection is complete on its four slots, since all four demanded singleton identities are still represented for every slot. The empty triple shares no fixed `0022` block, so the separate Hall relaxation is universally blind at these live prefixes. This does not apply to the coupled guard using full literal rows.
+
+## Field control with all six synchronized matched-line tests
+
+Construct `PG(3,3)` directly by normalizing nonzero four-tuples modulo 3, and take its four coordinate hyperplanes. The canonical chart has rank 575, not rank572: enumeration gives 1,152 cubic-graph transports to rank572, 192 preserve the complement matching family after color transport, and zero also preserve the rectangled packets. The explicit coordinate core is only a control for local conditions.
+
+For the same chosen special spread `S` containing opposite shared blocks `L,K`, verify the matched-line resolution at *both* L and K with that spread fixed. For L there are 81 core blocks disjoint from L; the nine fixed blocks `S−{L}` form one complete partition of the 36 points outside L. Enumerate all nine-block partitions of those 36 points, then select eight further partitions exactly covering the other 72 tangent blocks, with no block reused. Apply the same test to K with the same S. These are exact finite checks on one common coordinate core: the literal witnesses are not assembled from incompatible interior-plane choices.
+
+Each axis has 72 candidate special spreads, with counts 0,1,2,4 occurring 12,32,24,4 times; **all 72** survive the synchronized test on both associated shared lines. After joining axes subject to pairwise spread overlap at most one, 60 ordered count profiles survive, including **656** choices at (0,0,0). Thus neither the three opposite-spread tests nor all six line resolutions with their local special rows synchronized can force any maximum on the general triangle class. The certificate lists one explicit witness per profile and checks each against the coordinate core. It does not identify the other resolution rows *across different axes* or place this core in an order-12 plane.
+
+Run `sh replay.sh`. The checkout-relative predecessor inputs are pinned to the exact reviewed source, and their contents and emitted canonical master are hash checked. No extra exterior search, plane existence, cap-three theorem, or end-to-end Lean claim follows.
