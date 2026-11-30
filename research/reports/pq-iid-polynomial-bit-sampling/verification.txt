@@ -1,0 +1,2 @@
+1216 exact adjacent-transport fixtures; 8512 conditional-loss checks
+Three scalar Lean theorems checked; axioms propext, Classical.choice, Quot.sound.
