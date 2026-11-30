@@ -1,0 +1,82 @@
+v24.22.3
+{
+  "population": {
+    "degrees": [
+      {
+        "d": 6,
+        "raw": 8586,
+        "classes": 8584,
+        "atMost": 8584,
+        "max": 25
+      },
+      {
+        "d": 7,
+        "raw": 1705,
+        "classes": 1705,
+        "atMost": 1705,
+        "max": 25
+      },
+      {
+        "d": 8,
+        "raw": 346,
+        "classes": 346,
+        "atMost": 346,
+        "max": 25
+      },
+      {
+        "d": 9,
+        "raw": 70,
+        "classes": 70,
+        "atMost": 70,
+        "max": 25
+      },
+      {
+        "d": 10,
+        "raw": 15,
+        "classes": 15,
+        "atMost": 15,
+        "max": 25
+      },
+      {
+        "d": 11,
+        "raw": 3,
+        "classes": 3,
+        "atMost": 3,
+        "max": 25
+      },
+      {
+        "d": 12,
+        "raw": 1,
+        "classes": 1,
+        "atMost": 1,
+        "max": 25
+      }
+    ],
+    "union": 10723,
+    "selected": 10723,
+    "nonBi": 10199,
+    "highOverlap": 2140,
+    "nExisting": 866,
+    "allHistogram": {
+      "21": 87,
+      "22": 593,
+      "23": 2705,
+      "24": 4063,
+      "25": 3275
+    }
+  },
+  "rootedGeneration": [
+    1,
+    2,
+    7,
+    26,
+    107,
+    458,
+    2058
+  ],
+  "controls": {
+    "hosts": 100,
+    "min": 8,
+    "max": 23
+  }
+}
