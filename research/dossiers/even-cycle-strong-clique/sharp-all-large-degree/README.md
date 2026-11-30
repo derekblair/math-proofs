@@ -546,3 +546,30 @@ q≥4D+3+m+j under missing-degree cap D. The two roots reserved per
 port need not be adjacent. The instantiation in the heavy matching
 and the corresponding intermediate-deficit bound remain. Replay with
 `replay-dense-word-cycle.sh`.
+
+**Half-K cutoff with capped missing core degree (mixed verification).**
+`DenseRichPair.lean` now connects the anchored cycle construction to the
+oriented maximum matching. It proves in Lean that at most floor(l/3) light
+pairs have an endpoint adjacent to more than half the heavy mates if there
+is no 2k-cycle and the root, pool, and block budgets hold. Replay it with
+`replay-dense-rich-pair.sh`. The arithmetic and composition below are a
+written extension, not yet replayed end-to-end in Lean.
+
+Put K=k−1, n=2K+1, q=number of heavy roots, l=n−q, and let D be their
+maximum missing degree in the ambient graph. For K≥200, the half-K
+target Δ≥7K−floor(K/2)+1 holds whenever D≤floor(K/3)−2, with the existing
+all-heavy, one-deficit, and few-root results covering their own cases.
+For 2≤l≤floor(K/2), take m=floor(l/3)+1 and j=3m−(l+1) in [0,2].
+Here q≥3K/2+1, so q≥2m+j, floor(q/2)+1≥2m, and
+4D+3+m+j≤3K/2−2<q. The Lean rich-pair bound applies. Because
+q≥3 floor(K/2), its conclusion supplies the l floor(K/2) saving in
+`light_pair_gain_hundred_small`. Combine the saving with the same
+heavy-core incidence and density calculation as in
+`sharp_gain_half_small_cover`; that calculation after the rich-pair
+bound does not use the small-cover hypothesis.
+For l>floor(K/2) and q>k, l≥4 and q≤3l−1.
+Write b for the number of missing heavy-root edges. Double-counting
+gives 2b≤qD≤3lD≤l(K−6), so b+1≤l(ceil(K/2)+1). This is exactly
+the sufficient slack in `density_sensitive_upper` at the half-K
+target. The uncapped intermediate case, including concentrated
+missing edges, is not resolved by this argument.
