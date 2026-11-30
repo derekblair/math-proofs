@@ -418,3 +418,86 @@ theorem all_orders_of_splice (table : List (Nat × List Witness)) (cert : verify
 
 #print axioms all_orders_of_splice
 end PetersenFiveBase
+
+namespace PetersenFiveCut
+
+variable {V : Type*}
+
+/-- Every interior run of a path whose two endpoints lie outside has a
+contiguous two-sided frame, retaining both actual crossing edges. -/
+theorem framed_interior_run (inside : V→Bool) (R : V→V→Prop)
+    (xs : List V) (s t : V) (hs : xs.head?=some s) (ht : xs.getLast?=some t)
+    (so:inside s=false) (outsideT:inside t=false) (chain:xs.IsChain R) (nd:xs.Nodup)
+    (g : List V) (hg:g∈runs inside xs) (gi : ∀ x∈g, inside x=true) :
+    ∃ u v, inside u=false ∧ inside v=false ∧ (u::g++[v]) <:+: xs := by
+  let B := runs inside xs
+  obtain ⟨flat,nn,_,_,_,alt⟩ := consecutive_runs inside R xs chain nd
+  change B.flatten=xs at flat
+  change []∉B at nn
+  have gn : g≠[] := fun z => nn (z ▸ hg)
+  obtain ⟨pref,suff,slots⟩ := List.mem_iff_append.mp hg
+  change B=pref++g::suff at slots
+  have explicit : xs=pref.flatten++g++suff.flatten := by
+    rw [←flat,slots]
+    simp [List.flatten_append,List.append_assoc]
+  have pre : pref≠[] := by
+    intro zero
+    have begin' : g.head?=some s := by
+      rw [explicit,zero,List.flatten_nil,List.nil_append,List.head?_append_of_ne_nil _ gn] at hs
+      exact hs
+    have yes := gi s (List.mem_of_mem_head? (by rw [begin']; simp))
+    rw [so] at yes
+    contradiction
+  have post : suff≠[] := by
+    intro zero
+    have end' : g.getLast?=some t := by
+      rw [explicit,zero,List.flatten_nil,List.append_nil,List.getLast?_append_of_ne_nil _ gn] at ht
+      exact ht
+    have yes := gi t (List.mem_of_getLast? end')
+    rw [outsideT] at yes
+    contradiction
+  let L := pref.getLast pre
+  let T := suff.head post
+  have pr : pref=pref.dropLast++[L] := (List.dropLast_append_getLast pre).symm
+  have sr : suff=T::suff.tail := (List.cons_head_tail post).symm
+  have hl : L∈B := by rw [slots]; exact List.mem_append_left _ (List.getLast_mem _)
+  have hr : T∈B := by rw [slots]; exact List.mem_append_right _ (List.mem_cons_of_mem _ (List.head_mem _))
+  have ln : L≠[] := fun z => nn (z ▸ hl)
+  have tn : T≠[] := fun z => nn (z ▸ hr)
+  let u := L.getLast ln
+  let v := T.head tn
+  have shape : B=pref.dropLast++L::g::T::suff.tail := by
+    rw [slots,pr,sr]
+    simp [List.append_assoc]
+  have adjacent : (L::g::T::suff.tail).IsChain
+      (fun l r => ∃ ha hb, inside (l.getLast ha)≠inside (r.head hb)) := by
+    have h : B.IsChain (fun l r => ∃ ha hb, inside (l.getLast ha)≠inside (r.head hb)) := alt
+    rw [shape] at h
+    exact h.right_of_append
+  obtain ⟨⟨lp,gp,gap1⟩,rest⟩ := List.isChain_cons_cons.mp adjacent
+  obtain ⟨⟨gl,tp,gap2⟩,_⟩ := List.isChain_cons_cons.mp rest
+  have so' : inside u=false := by
+    have e := gi (g.head gp) (List.head_mem gp)
+    change inside u≠inside (g.head gp) at gap1
+    rw [e] at gap1
+    cases h : inside u with
+    | false => rfl
+    | true => exact (gap1 h).elim
+  have to' : inside v=false := by
+    have e := gi (g.getLast gl) (List.getLast_mem gl)
+    change inside (g.getLast gl)≠inside v at gap2
+    rw [e] at gap2
+    cases h : inside v with
+    | false => rfl
+    | true => exact (gap2 h.symm).elim
+  refine ⟨u,v,so',to',?_⟩
+  refine ⟨pref.dropLast.flatten++L.dropLast,T.tail++suff.tail.flatten,?_⟩
+  have lsplit : L=L.dropLast++[u] := (List.dropLast_append_getLast ln).symm
+  have tsplit : T=v::T.tail := (List.cons_head_tail tn).symm
+  rw [←flat,shape]
+  simp only [List.flatten_append,List.flatten_cons]
+  rewrite [lsplit,tsplit]
+  simp [List.append_assoc]
+
+#print axioms framed_interior_run
+end PetersenFiveCut

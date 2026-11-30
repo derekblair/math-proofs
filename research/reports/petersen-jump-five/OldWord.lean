@@ -544,3 +544,545 @@ theorem forced_follow_succeeds (l mask : Nat) (bits : Array Nat) :
 
 #print axioms forced_follow_succeeds
 end PetersenFivePump
+
+namespace PetersenFiveBase
+
+variable {n : Nat} {hn:12≤n} {s t : Fin (2*n)}
+variable (p : (graph n hn).Walk s t)
+
+private theorem exact_small_at {j : Nat} (hj:j<5) : (shortAll p).toArray[j]! = shortCode p j := by
+  have hc : j=0 ∨ j=1 ∨ j=2 ∨ j=3 ∨ j=4 := by omega
+  rcases hc with rfl|rfl|rfl|rfl|rfl <;> rfl
+
+private theorem count_digit {x k b v : Nat} (eq : x/2^k%2=b) (bound : b≤1) :
+    (if x.testBit k then [v] else []).length = b := by
+  rw [Nat.testBit_eq_decide_div_mod_eq,eq]
+  by_cases h : b=1
+  · simp [h]
+  · have zero : b=0 := by omega
+    simp [zero]
+
+theorem actual_short_word_degrees (hp:p.IsHamiltonian) (hs:10≤s.1) (ht:10≤t.1)
+    (u : Nat) (hu:u<10) :
+    (PetersenFivePump.insideNbr 5 (shortInitial p) (shortAll p).toArray u).length=2 := by
+  let j := u/2
+  have hj : j<5 := by dsimp [j]; omega
+  have e : (shortAll p).toArray[j]! = shortCode p j := exact_small_at p hj
+  obtain ⟨_,b0,b1,b2⟩ := short_digit p j
+  obtain ⟨_,l0,ls⟩ := short_initial_exact p
+  have bl := ls j hj
+  have outerBound : shortA p j≤1 := chosenBit_le_one p _ _
+  have innerBound : shortB p j≤1 := chosenBit_le_one p _ _
+  have spokeBound : shortS p j≤1 := chosenBit_le_one p _ _
+  have leftOuter : shortOL p≤1 := chosenBit_le_one p _ _
+  have prevOuter : shortA p (j-1)≤1 := chosenBit_le_one p _ _
+  have leftInner : shortIL p j≤1 := chosenBit_le_one p _ _
+  obtain ⟨_,outer,inner⟩ := short_phase p hp hs ht j hj
+  rw [b0,b2] at outer
+  rw [b1,b2,bl] at inner
+  have hb0 : (shortCode p j)/2^0%2=shortA p j := by simpa using b0
+  have hb1 : (shortCode p j)/2^1%2=shortB p j := by simpa using b1
+  have hb2 : (shortCode p j)/2^2%2=shortS p j := by simpa using b2
+  have lb0 : (shortInitial p)/2^0%2=shortOL p := by simpa using l0
+  have literalJ : u/2=j := rfl
+  by_cases lane : u%2=0
+  · simp only [PetersenFivePump.insideNbr, e, ite_eq_left lane, List.length_append, literalJ]
+    rw [count_digit hb0 outerBound,count_digit hb2 spokeBound]
+    by_cases zero : j=0
+    · rw [ite_eq_left zero,count_digit lb0 leftOuter]
+      simpa [zero] using outer
+    · have back : j-1<5 := by omega
+      have oldWord := exact_small_at p back
+      have here : (shortCode p (j-1))/2^0%2=shortA p (j-1):=by
+        simpa using (short_digit p (j-1)).2.1
+      rw [ite_eq_right zero,oldWord,count_digit here prevOuter]
+      simpa [zero] using outer
+  · simp only [PetersenFivePump.insideNbr,e,ite_eq_right lane,List.length_append,literalJ]
+    rw [count_digit hb1 innerBound,count_digit hb2 spokeBound,ite_eq_left hj,
+      count_digit bl leftInner]
+    exact inner
+
+theorem small_literal_reduces_to_trace (hp:p.IsHamiltonian) (hs:10≤s.1) (ht:10≤t.1) :
+    PetersenFivePump.literal 5 (shortInitial p) (shortAll p) =
+    PetersenFivePump.trace 5 (shortInitial p) (shortAll p).toArray 12 0 0 (Array.replicate 12 12) := by
+  have bounds : (shortAll p).all (fun b => decide (b<8))=true := by
+    apply List.all_eq_true.mpr
+    intro x hx
+    have h : x=shortCode p 0 ∨ x=shortCode p 1 ∨ x=shortCode p 2 ∨
+        x=shortCode p 3 ∨ x=shortCode p 4 := by simpa [shortAll] using hx
+    rcases h with rfl|rfl|rfl|rfl|rfl <;> exact decide_eq_true_eq.mpr (short_digit p _).1
+  have allDeg : (List.range 10).all
+      (fun u => decide ((PetersenFivePump.insideNbr 5 (shortInitial p) (shortAll p).toArray u).length=2))=true := by
+    apply List.all_eq_true.mpr
+    intro u hu
+    exact decide_eq_true_eq.mpr (actual_short_word_degrees p hp hs ht u (List.mem_range.mp hu))
+  simp [PetersenFivePump.literal,show (shortAll p).length=5 by rfl,bounds,allDeg,PetersenFivePump.B]
+
+#print axioms actual_short_word_degrees
+#print axioms small_literal_reduces_to_trace
+end PetersenFiveBase
+
+
+namespace PetersenFiveBase
+
+def pcode (u : Nat) : Nat :=
+  if u%2=0 then if u/2=0 then 16 else 2*(u/2-1) else 17+u/2
+
+def qcode (u : Nat) : Nat :=
+  if u%2=0 then if u/2+1<5 then 2*(u/2+1) else 10 else 11+u/2
+
+theorem short_decode_slots {n u : Nat} (hn : 15≤n) (hu:u<10) :
+    decodeStrip n 5 (pcode u)=prevVertex n u ∧
+    decodeStrip n 5 (qcode u)=nextVertex n u ∧
+    decodeStrip n 5 (spokeVertex u)=spokeVertex u := by
+  have uj : u/2<5 := by omega
+  by_cases layer : u%2=0
+  · simp [pcode,qcode,prevVertex,nextVertex,hop,layer]
+    have s : spokeVertex u<10 := by
+      simp [spokeVertex,layer]
+      omega
+    have sp : decodeStrip n 5 (spokeVertex u)=spokeVertex u := by
+      simp [decodeStrip,s]
+    refine ⟨?_,?_,sp⟩
+    · by_cases first : u/2=0
+      · have d : decodeStrip n 5 16=2*(n-1) := by simp [decodeStrip,outPort]
+        rw [ite_eq_left (by omega : u≤1),d,first]
+        simp [Nat.mod_eq_of_lt (by omega : n-1<n)]
+      · rw [ite_eq_right (by omega : ¬u≤1)]
+        have h : 2*(u/2-1)<2*5 := by omega
+        rw [decodeStrip,ite_eq_left h,show u/2+n-1=(u/2-1)+n by omega,
+          Nat.add_mod_right,Nat.mod_eq_of_lt (by omega : u/2-1<n)]
+    · rw [Nat.mod_eq_of_lt (by omega : u/2+1<n)]
+      by_cases h:u/2+1<5
+      · simp [h,decodeStrip,show 2*(u/2+1)<10 by omega]
+      · simp [h,decodeStrip,outPort]
+        omega
+  · simp only [pcode,qcode,prevVertex,nextVertex,hop,ite_eq_right layer]
+    have ul : u%2=1 := by omega
+    have s : spokeVertex u<10 := by
+      simp [spokeVertex,layer]
+      omega
+    refine ⟨?_,?_,by simp [decodeStrip,s]⟩
+    · let i := 7+u/2
+      have eq : 17+u/2 = 2*5+i := by dsimp [i]; omega
+      have b0 : ¬(2*5+i)<2*5 := by omega
+      have i0 : i≠0 := by dsimp [i]; omega
+      have i5 : ¬i<6 := by dsimp [i]; omega
+      have i6 : i≠6 := by dsimp [i]; omega
+      rw [eq,decodeStrip,ite_eq_right b0,show 2*5+i-2*5=i by omega]
+      simp only [outPort,ite_eq_right i0,ite_eq_right i5,ite_eq_right i6,ul]
+      have j : u/2+n-5<n := by omega
+      rw [Nat.mod_eq_of_lt j]
+      dsimp [i]
+      omega
+    · let i := 1+u/2
+      have eq : 11+u/2=2*5+i := by dsimp [i]; omega
+      have b0 : ¬(2*5+i)<2*5 := by omega
+      have i0 : i≠0 := by dsimp [i]; omega
+      have i5 : i<6 := by dsimp [i]; omega
+      rw [eq,decodeStrip,ite_eq_right b0,show 2*5+i-2*5=i by omega]
+      simp only [outPort,ite_eq_right i0,ite_eq_left i5,ul]
+      rw [Nat.mod_eq_of_lt (by omega : u/2+5<n)]
+      dsimp [i]
+      omega
+
+#print axioms short_decode_slots
+end PetersenFiveBase
+
+
+namespace PetersenFiveBase
+
+variable {n : Nat} {hn:12≤n} {s t:Fin (2*n)} (p : (graph n hn).Walk s t)
+
+private theorem bit_at_eq {x k b : Nat} (rwBit : x/2^k%2=b) :
+    x.testBit k = decide (b=1) := by rw [Nat.testBit_eq_decide_div_mod_eq,rwBit]
+
+private theorem outer_pred_bit (j : Nat) (jh:j<5) (j0:j≠0) :
+    chosenBit p (2*j) (prevVertex n (2*j)) = shortA p (j-1) := by
+  have left : prevVertex n (2*j)=2*(j-1) := by
+    unfold prevVertex hop
+    have half : (2*j)/2=j := by omega
+    have mod : (2*j)%2=0 := by omega
+    rw [half,mod]
+    have h : j+n-1=(j-1)+n := by omega
+    simp [h,Nat.mod_eq_of_lt (by omega : j-1<n)]
+  have right : nextVertex n (2*(j-1))=2*j := by
+    unfold nextVertex hop
+    have half : (2*(j-1))/2=j-1 := by omega
+    have mod : (2*(j-1))%2=0 := by omega
+    rw [half,mod]
+    simp [show j-1+1=j by omega,Nat.mod_eq_of_lt (by omega : j<n)]
+  unfold shortA
+  rw [left,right,chosenBit_symm p (2*j) (2*(j-1))]
+
+theorem actual_short_neighbors (u : Nat) (hu:u<10) :
+    PetersenFivePump.insideNbr 5 (shortInitial p) (shortAll p).toArray u =
+      ((if chosenBit p u (prevVertex n u)=1 then [pcode u] else []) ++
+      (if chosenBit p u (nextVertex n u)=1 then [qcode u] else [])) ++
+      (if chosenBit p u (spokeVertex u)=1 then [spokeVertex u] else []) := by
+  have cases : ∃ j<5, u=2*j ∨ u=2*j+1 := ⟨u/2,by omega,by omega⟩
+  obtain ⟨j,hj,cl|cl⟩ := cases <;> subst u
+  all_goals
+    have a := exact_small_at p hj
+    obtain ⟨_,ba,bb,bs⟩ := short_digit p j
+    have b0 : (shortCode p j).testBit 0=decide (shortA p j=1) :=
+      bit_at_eq (by simpa using ba)
+    have b1 : (shortCode p j).testBit 1=decide (shortB p j=1) :=
+      bit_at_eq (by simpa using bb)
+    have b2 : (shortCode p j).testBit 2=decide (shortS p j=1) :=
+      bit_at_eq (by simpa using bs)
+  · have hx : (2*j)/2=j := by omega
+    have hl : (2*j)%2=0 := by omega
+    have sp : spokeVertex (2*j)=2*j+1 := by simp [spokeVertex,hl]
+    have m0 : (shortInitial p).testBit 0=decide (shortOL p=1) :=
+      bit_at_eq (by simpa using (short_initial_exact p).2.1)
+    have oa : chosenBit p (2*j) (nextVertex n (2*j))=shortA p j := rfl
+    have os : chosenBit p (2*j) (2*j+1)=shortS p j := rfl
+    simp only [PetersenFivePump.insideNbr,pcode,qcode,hx,hl,ite_true,a,b0,b2,sp,oa,os,decide_eq_true_eq]
+    by_cases zero : j=0
+    · subst j
+      simp only [m0,shortOL,Nat.mul_zero,ite_true]
+      by_cases h : chosenBit p 0 (prevVertex n 0)=1 <;> simp [h]
+    · have hj' : j-1<5 := by omega
+      have prev : ((shortAll p).toArray[j-1]!).testBit 0=decide (shortA p (j-1)=1) := by
+        rw [exact_small_at p hj']
+        exact bit_at_eq (by simpa using (short_digit p (j-1)).2.1)
+      simp only [ite_eq_right zero,prev,outer_pred_bit p j hj zero,decide_eq_true_eq]
+  · have hx : (2*j+1)/2=j := by omega
+    have hl : ¬(2*j+1)%2=0 := by omega
+    have sp : spokeVertex (2*j+1)=2*j := by simp [spokeVertex,hl]
+    have mI : (shortInitial p).testBit (j+1)=decide (shortIL p j=1) :=
+      bit_at_eq ((short_initial_exact p).2.2 _ hj)
+    have ob : chosenBit p (2*j+1) (nextVertex n (2*j+1))=shortB p j := rfl
+    have oi : chosenBit p (2*j+1) (prevVertex n (2*j+1))=shortIL p j := rfl
+    have os : chosenBit p (2*j+1) (2*j)=shortS p j :=
+      chosenBit_symm p _ _
+    simp only [PetersenFivePump.insideNbr,pcode,qcode,hx,hl,ite_false,Bool.false_eq_true,a,b1,b2,
+      sp,decide_eq_true_eq,mI,ite_eq_left hj,show ¬j+5<5 by omega,show 2*j+1-1=2*j by omega,
+      ob,oi,os,show 2*5+7+j=17+j by omega,show 2*5+1+j+5-5=11+j by omega]
+
+#print axioms actual_short_neighbors
+end PetersenFiveBase
+
+namespace PetersenFivePump
+/-- Conversely, a literal component whose degrees force its next edge is
+recognized by the traversal whenever its vertices are still unvisited. -/
+theorem forced_follow_marks_exactly (l mask : Nat) (bits : Array Nat) :
+    ∀ (xs : List Nat) prev u fuel seen dest,
+      forcedRoute l mask bits prev (u::xs) →
+      (u::xs).Nodup →
+      (∀ v∈u::xs, seen.testBit v=false) →
+      (u::xs).getLast?=some (2*l+dest) →
+      (u::xs).length≤fuel →
+      ∃ result, follow l mask bits fuel prev u seen = some (dest,result) ∧
+        ∀ z, result.testBit z=(seen.testBit z || decide (z∈u::xs)) := by
+  intro xs
+  induction xs with
+  | nil =>
+    intro prev u fuel seen dest route nd fresh last big
+    have h := fresh u (by simp)
+    have eq : u=2*l+dest := by simpa using last
+    have ub : 2*l≤u := by omega
+    cases fuel with
+    | zero => simp at big
+    | succ f =>
+      refine ⟨seen+2^u,?_,?_⟩
+      · simp [follow,h,ub,show u-2*l=dest by omega]
+      · intro z
+        rw [add_clear_bit _ _ h,Nat.testBit_two_pow]
+        by_cases hz : z=u
+        · subst z; simp
+        · simp [hz,Ne.symm hz]
+  | cons v rest ih =>
+    intro prev u fuel seen dest route nd vacant same len
+    obtain ⟨interior,step,continuation⟩ := route
+    obtain ⟨notin,nd'⟩ := List.nodup_cons.mp nd
+    have u0 := vacant u (by simp)
+    have newVacant : ∀ x∈v::rest, (seen+2^u).testBit x=false := by
+      intro x hx
+      have ne : u≠x := fun e => notin (e.symm ▸ hx)
+      have zero := vacant x (List.mem_cons_of_mem _ hx)
+      rw [PetersenFivePump.add_clear_bit _ _ u0]
+      simp [zero,Nat.testBit_two_pow,ne]
+    cases fuel with
+    | zero => simp at len
+    | succ f =>
+      have hlen : (v::rest).length≤f := by
+        simp at len ⊢
+        omega
+      have last' : (v::rest).getLast?=some (2*l+dest) := by simpa using same
+      obtain ⟨res,hr,exactBits⟩ := ih u v f (seen+2^u) dest continuation nd' newVacant last' hlen
+      refine ⟨res,?_,?_⟩
+      · simpa [follow,u0,show ¬2*l≤u by omega,step] using hr
+      · intro z
+        rw [exactBits,add_clear_bit _ _ u0,Nat.testBit_two_pow]
+        by_cases hz : z=u
+        · subst z; simp
+        · simp [List.mem_cons,hz,Ne.symm hz]
+
+
+#print axioms forced_follow_marks_exactly
+end PetersenFivePump
+
+
+namespace PetersenFivePump
+
+def allSeen (bits : Nat) (g : StripFragment) : Prop :=
+  ∀ x∈g.vertices, bits.testBit x=true
+
+def allNew (bits : Nat) (g : StripFragment) : Prop :=
+  ∀ x∈g.vertices, bits.testBit x=false
+
+structure TraceInventory (l mask : Nat) (a : Array Nat) (groups : List StripFragment) : Prop where
+  geometry : ∀ g∈groups, g.enter<12 ∧ g.exit<12 ∧
+    (2*l+g.enter)∈g.vertices ∧ (2*l+g.exit)∈g.vertices
+  disjoint : ∀ g∈groups, ∀ h∈groups, g≠h → ∀ x∈g.vertices, x∉h.vertices
+  full : ∀ x<2*l, ∃ g∈groups, x∈g.vertices
+  active : ∀ g∈groups, ∀ j, j=g.enter ∨ j=g.exit → exitNbr l mask a j ≠ []
+  moves : ∀ j<12, exitNbr l mask a j=[] ∨
+    ∃ g∈groups, ∃ u route target,
+      exitNbr l mask a j=[u] ∧
+      g.vertices.Perm ((2*l+j)::u::route) ∧ g.vertices.Nodup ∧
+      forcedRoute l mask a (2*l+j) (u::route) ∧
+      (u::route).getLast?=some (2*l+target) ∧ (u::route).length≤2*l+1
+
+theorem inventory_trace_succeeds (l mask : Nat) (a : Array Nat) (groups : List StripFragment)
+    (cert : TraceInventory l mask a groups)
+    (fuel j seen : Nat) (p : Array Nat)
+    (span : j+fuel=12)
+    (whole : ∀ g∈groups, allSeen seen g ∨ allNew seen g)
+    (past : ∀ g∈groups, g.enter<j ∨ g.exit<j → allSeen seen g) :
+    ∃ q, trace l mask a fuel j seen p = some q := by
+  induction fuel generalizing j seen p with
+  | zero =>
+    have done : (List.range (2*l)).all (fun u => seen.testBit u)=true := by
+      apply List.all_eq_true.mpr
+      intro x hx
+      obtain ⟨g,gm,xm⟩ := cert.full x (List.mem_range.mp hx)
+      exact past g gm (Or.inl (by have := (cert.geometry g gm).1; omega)) x xm
+    exact ⟨p,by simp [trace,done]⟩
+  | succ f ih =>
+    have jl : j<12 := by omega
+    have span' : j+1+f=12 := by omega
+    have helper {g : StripFragment} (gm : g∈groups) (touch : g.enter=j ∨ g.exit=j) :
+        2*l+j∈g.vertices := by
+      obtain ⟨_,_,v,w⟩ := cert.geometry g gm
+      rcases touch with h|h
+      · simpa [h] using v
+      · simpa [h] using w
+    have touch {g : StripFragment} (h : g.enter<j+1 ∨ g.exit<j+1) :
+        (g.enter<j ∨ g.exit<j) ∨ (g.enter=j ∨ g.exit=j) := by omega
+    cases seenJ : seen.testBit (2*l+j) with
+    | true =>
+      have next : ∀ g∈groups, g.enter<j+1 ∨ g.exit<j+1 → allSeen seen g := by
+        intro g gm hh
+        rcases touch hh with old|atJ
+        · exact past g gm old
+        · rcases whole g gm with done|vacant
+          · exact done
+          · have bad := vacant _ (helper gm atJ)
+            rw [seenJ] at bad
+            contradiction
+      obtain ⟨q,hq⟩ := ih (j+1) seen p span' whole next
+      exact ⟨q,by simpa only [trace,seenJ,ite_true] using hq⟩
+    | false =>
+      rcases cert.moves j jl with empty | ⟨g,gm,u,route,target,entry,perm,nd,steps,last,len⟩
+      · have next : ∀ g∈groups, g.enter<j+1 ∨ g.exit<j+1 → allSeen seen g := by
+          intro g gm hh
+          rcases touch hh with old|atJ
+          · exact past g gm old
+          · exact (cert.active g gm j (by simpa [eq_comm] using atJ) empty).elim
+        obtain ⟨q,hq⟩ := ih (j+1) seen p span' whole next
+        exact ⟨q,by simpa only [trace,seenJ,Bool.false_eq_true,ite_false,empty] using hq⟩
+      · have vh : 2*l+j∈g.vertices := perm.mem_iff.mpr (by simp)
+        have fresh : allNew seen g := by
+          rcases whole g gm with used|new
+          · have bad := used _ vh
+            rw [seenJ] at bad
+            contradiction
+          · exact new
+        have neverMem (x : Nat) (hx : x∈u::route) : x≠2*l+j := by
+          have wholeN := perm.nodup_iff.mp nd
+          intro eq
+          exact (List.nodup_cons.mp wholeN).1 (eq ▸ hx)
+        have nv : ∀ x∈u::route, (seen+2^(2*l+j)).testBit x=false := by
+          intro x hx
+          have hbit := fresh x (perm.mem_iff.mpr (List.mem_cons_of_mem _ hx))
+          rw [add_clear_bit _ _ seenJ,Nat.testBit_two_pow]
+          simp [hbit,Ne.symm (neverMem x hx)]
+        have tailND := (List.nodup_cons.mp (perm.nodup_iff.mp nd)).2
+        obtain ⟨bits,followed,readBits⟩ :=
+          forced_follow_marks_exactly l mask a route (2*l+j) u (2*l+1) (seen+2^(2*l+j))
+            target steps tailND nv last len
+        have changeBits : ∀ x, bits.testBit x=(seen.testBit x || decide (x∈g.vertices)) := by
+          intro x
+          rw [readBits,add_clear_bit _ _ seenJ,Nat.testBit_two_pow]
+          have iffM := perm.mem_iff (a:=x)
+          by_cases atPort : x=2*l+j
+          · subst x
+            simp [vh]
+          · have eq : (x∈g.vertices) = (x∈u::route) := propext (by simpa [atPort] using iffM)
+            simp [eq,Ne.symm atPort]
+        have now : allSeen bits g := by
+          intro x hx
+          simp [changeBits,hx]
+        have advance : ∀ h∈groups, allSeen bits h ∨ allNew bits h := by
+          intro h hm
+          by_cases same : h=g
+          · subst h; exact Or.inl now
+          · rcases whole h hm with old|old
+            · left
+              intro x hx
+              simp [changeBits,old x hx]
+            · right
+              intro x hx
+              simp [changeBits,old x hx,cert.disjoint h hm g gm same x hx]
+        have next : ∀ h∈groups, h.enter<j+1 ∨ h.exit<j+1 → allSeen bits h := by
+          intro h hm hh
+          rcases touch hh with old|atJ
+          · intro x hx
+            simp [changeBits,past h hm old x hx]
+          · by_cases same : h=g
+            · subst h; exact now
+            · exact (cert.disjoint h hm g gm same _ (helper hm atJ) vh).elim
+        obtain ⟨q,hq⟩ := ih (j+1) bits ((p.set! j target).set! target j) span' advance next
+        exact ⟨q,by simpa only [trace,seenJ,Bool.false_eq_true,ite_false,entry,followed] using hq⟩
+
+theorem start_inventory_trace (l mask : Nat) (a : Array Nat) (groups : List StripFragment)
+    (cert : TraceInventory l mask a groups) :
+    ∃ q, trace l mask a 12 0 0 (Array.replicate 12 B)=some q := by
+  apply inventory_trace_succeeds l mask a groups cert 12 0 0
+  · decide
+  · intro g hg
+    right
+    simp [allNew]
+  · intro g hg less
+    omega
+
+#print axioms start_inventory_trace
+end PetersenFivePump
+
+
+namespace PetersenFiveCut
+
+theorem support_selected_chain {V : Type*} {G : SimpleGraph V} {s t : V}
+    (p : G.Walk s t) : p.support.IsChain (followsEdge p) := by
+  rw [List.isChain_iff_getElem]
+  intro i hi
+  have short : i<p.length := by rw [p.length_support] at hi; omega
+  refine ⟨i,short,Or.inl ⟨?_,?_⟩⟩
+  · exact p.getVert_eq_support_getElem (by omega)
+  · exact p.getVert_eq_support_getElem (by omega)
+
+#print axioms support_selected_chain
+end PetersenFiveCut
+
+namespace PetersenFiveBase
+
+variable {n : Nat} {hn:12≤n} {s t : Fin (2*n)} (p : (graph n hn).Walk s t)
+
+def shortInside (u : Nat) : Bool := decide (u<10)
+def oldVertices : List Nat := p.support.map Fin.val
+
+theorem old_path_edges : (oldVertices p).IsChain (chosenBy p) := by
+  unfold oldVertices
+  apply (List.isChain_map Fin.val).mpr
+  have h := PetersenFiveCut.support_selected_chain p
+  exact h.imp (fun a b e => ⟨a.2,b.2,e⟩)
+
+theorem old_path_nodup (hp:p.IsHamiltonian) : (oldVertices p).Nodup := by
+  exact hp.isPath.support_nodup.map Fin.val_injective
+
+theorem old_inside_run_framed (hp:p.IsHamiltonian) (hs:10≤s.1) (ht:10≤t.1)
+    (run : List Nat) (hr : run∈PetersenFiveCut.runs shortInside (oldVertices p))
+    (hi : ∀ u∈run, u<10) :
+    ∃ a b, 10≤a ∧ 10≤b ∧ (a::run++[b]) <:+: oldVertices p ∧
+      (a::run++[b]).IsChain (chosenBy p) ∧ (a::run++[b]).Nodup := by
+  have he : (oldVertices p).head?=some s.1 := by
+    rw [oldVertices,List.head?_map,List.head?_eq_some_head p.support_ne_nil,p.head_support]
+    rfl
+  have hl : (oldVertices p).getLast?=some t.1 := by
+    rw [oldVertices,List.getLast?_map,List.getLast?_eq_some_getLast p.support_ne_nil,p.getLast_support]
+    rfl
+  obtain ⟨a,b,atA,atB,inc⟩ := PetersenFiveCut.framed_interior_run shortInside (chosenBy p)
+    (oldVertices p) s.1 t.1 he hl (by simp [shortInside,show ¬s.1<10 by omega])
+    (by simp [shortInside,show ¬t.1<10 by omega]) (old_path_edges p) (old_path_nodup p hp)
+    run hr (by simpa [shortInside] using hi)
+  have aOut : 10≤a := by simp [shortInside] at atA; omega
+  have bOut : 10≤b := by simp [shortInside] at atB; omega
+  exact ⟨a,b,aOut,bOut,inc,(old_path_edges p).infix inc,(old_path_nodup p hp).sublist inc.sublist⟩
+
+#print axioms old_inside_run_framed
+end PetersenFiveBase
+
+
+namespace PetersenFiveBase
+
+variable {n : Nat} {hn:12≤n} {s t:Fin (2*n)} (p : (graph n hn).Walk s t)
+
+theorem chosenBit_eq_one {u v : Nat} : chosenBit p u v=1 ↔ chosenBy p u v := by
+  unfold chosenBit
+  split <;> simp_all
+
+theorem short_slot_bounds {u : Nat} (hu:u<10) :
+    pcode u<22 ∧ qcode u<22 ∧ spokeVertex u<22 := by
+  refine ⟨?_,?_,?_⟩
+  · unfold pcode
+    split
+    · split <;> omega
+    · omega
+  · unfold qcode
+    split
+    · split <;> omega
+    · omega
+  · unfold spokeVertex
+    split <;> omega
+
+theorem short_neighbor_exact (room:15≤n) {u x : Nat} (hu:u<10) (hx:x<22) :
+    x∈PetersenFivePump.insideNbr 5 (shortInitial p) (shortAll p).toArray u ↔
+      chosenBy p u (decodeStrip n 5 x) := by
+  rw [actual_short_neighbors p u hu]
+  simp only [List.mem_append]
+  have slot (a b : Nat) : x∈(if chosenBit p u a=1 then [b] else []) ↔
+      chosenBy p u a ∧ x=b := by
+    by_cases yes : chosenBit p u a=1
+    · have occurs := (chosenBit_eq_one p).mp yes
+      simp [yes,occurs]
+    · have no : ¬chosenBy p u a := fun h => yes ((chosenBit_eq_one p).mpr h)
+      simp [yes,no]
+  rw [slot (prevVertex n u) (pcode u),slot (nextVertex n u) (qcode u),slot (spokeVertex u) (spokeVertex u)]
+  obtain ⟨a,b,c⟩ := short_decode_slots room hu
+  obtain ⟨aBound,bBound,cBound⟩ := short_slot_bounds hu
+  constructor
+  · rintro ((⟨e,rfl⟩|⟨e,rfl⟩)|⟨e,rfl⟩)
+    · simpa [a] using e
+    · simpa [b] using e
+    · simpa [c] using e
+  · intro edge
+    have oldEdge := edge
+    obtain ⟨hu',vx,follow⟩ := oldEdge
+    rcases only_three_neighbors hn hu' vx (PetersenFiveCut.followsEdge_adj follow) with d|d|d
+    · have eq : x=pcode u := decoded_strip_injective (by decide) room (by simpa using hx)
+        (by simpa using aBound) (d.trans a.symm)
+      left; left; exact ⟨by simpa [d] using edge,eq⟩
+    · have eq : x=qcode u := decoded_strip_injective (by decide) room (by simpa using hx)
+        (by simpa using bBound) (d.trans b.symm)
+      left; right; exact ⟨by simpa [d] using edge,eq⟩
+    · have eq : x=spokeVertex u := decoded_strip_injective (by decide) room (by simpa using hx)
+        (by simpa using cBound) (d.trans c.symm)
+      right; exact ⟨by simpa [d] using edge,eq⟩
+
+theorem inventory_recognizes_actual_word (hp:p.IsHamiltonian) (hs:10≤s.1) (ht:10≤t.1)
+    (groups : List PetersenFivePump.StripFragment)
+    (cert : PetersenFivePump.TraceInventory 5 (shortInitial p) (shortAll p).toArray groups) :
+    ∃ k<32, ∃ M,
+      PetersenFivePump.oldWord k 5 0 (shortInitial p)=some (shortAll p) ∧
+      PetersenFivePump.literal 5 (shortInitial p) (shortAll p)=some M := by
+  obtain ⟨_,k,kb,old⟩ := actual_small_word_is_enumerated p hp hs ht
+  obtain ⟨M,hm⟩ := PetersenFivePump.start_inventory_trace 5 (shortInitial p) _ groups cert
+  rw [small_literal_reduces_to_trace p hp hs ht]
+  exact ⟨k,kb,M,old,hm⟩
+
+#print axioms short_neighbor_exact
+#print axioms inventory_recognizes_actual_word
+end PetersenFiveBase
