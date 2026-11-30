@@ -356,3 +356,9 @@ These are arithmetic lemmas, not the final graph bound.
 inequalities and the denominator-100 saving, including when
 the heavy core has zero or one vertex. This is the arithmetic of
 the large-deficit branch, not a new end-to-end graph theorem.
+
+`GainHundredLightBudget.lean` proves the stronger large-deficit light-edge
+budget directly in a maximum selected matching. It certifies the gain
+after counting internal forbidden edges and padding slots even when the
+matching is smaller than its cap. The final heavy-root incidence step
+and the small-deficit alternative remain separate.

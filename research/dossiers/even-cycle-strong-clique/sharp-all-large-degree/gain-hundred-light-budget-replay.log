@@ -1,0 +1,5 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Combined input SHA-256: bd06179bed5512829523ca71da5f45a357b3b7eab061209d54993f510e46e98f
+Exit: 0
+StrongCliqueWeighted.gain_hundred_light_budget_pad: propext, Classical.choice, Quot.sound
+StrongCliqueWeighted.light_pair_gain_hundred: propext, Classical.choice, Quot.sound
