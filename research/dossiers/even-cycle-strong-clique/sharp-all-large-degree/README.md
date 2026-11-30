@@ -405,3 +405,9 @@ dichotomy and bounds the number of high missing-degree vertices via
 the local handshake identity and the induced Erdős–Gallai path bound.
 The dense-contraction construction and single-deficit case still
 remain for the stronger uniform Lean theorem.
+
+`HamiltonClosureStep.lean` verifies the internal-edge cut used in
+the dense-contraction branch. If a simple cyclic order uses a newly
+added edge internally, it can be cut there to give a spanning path
+in the old relation. The degree-sum splice, closure iteration and
+contraction remain to be connected in Lean.
