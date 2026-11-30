@@ -439,3 +439,9 @@ blocks admit a spanning order with prescribed terminal blocks
 when each vertex is missing at most D neighbors and there are at
 least 4D+3 blocks. Its block adjacencies require all cross edges.
 The actual matching partition and free-connector lift remain.
+
+`DenseBlockPartition.lean` constructs the singleton-or-double
+partition from a matching, with exact block count and singleton
+blocks at unmatched vertices. In the contraction argument these
+are matching edges of the complement. The prescribed-endpoint
+selection and free-connector lift remain.

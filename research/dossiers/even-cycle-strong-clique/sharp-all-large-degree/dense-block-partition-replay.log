@@ -1,0 +1,4 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Concatenated stream SHA-256: a59c78defa07aa469e86344517f720a4135f00772503f017a420ba03808c07ed
+Kernel exit: 0
+'StrongCliqueWeighted.matching_partition_into_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
