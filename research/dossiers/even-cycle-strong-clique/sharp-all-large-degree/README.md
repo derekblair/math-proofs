@@ -584,8 +584,10 @@ also closes an already joined simple path through every vertex of a
 disjoint reservoir of size at least twice the cap plus one, making
 a simple cycle with the exact summed vertex count. Both statements
 are Lean-verified (`replay-singleton-reservoir.sh`).
-For d nonempty double-anchor paths with distinct endpoints, the
-intended combination uses d−1 connectors followed by the closure;
-this would suffice with 2D+d singleton anchors. The conversion of the
-ordered blocks and connectors to one simple path, and application to
-the extremal bound, are not yet formalized here.
+For d nonempty double-anchor paths with distinct endpoints,
+`SingletonChain.lean` now proves the combination end-to-end: use
+d−1 connectors and then close the remaining singleton reservoir.
+With at least 2D+d singletons it yields a simple cycle containing
+all prescribed path vertices and singleton vertices, with their
+total as its exact length. Replay with `replay-singleton-chain.sh`.
+Application to a lower extremal cutoff is not yet checked.
