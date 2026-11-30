@@ -1,0 +1,7 @@
+MARKS 2 robust trees 6
+MARKS 3 robust trees 6
+MARKS 4 robust trees 6
+MARKS 5 robust trees 3
+MARKS 6 robust trees 3
+PASS 1–3 forced edges 3753 full-star negatives 1383 4 forced matching edges 4620 odd whole-cut negatives 0
+PASS planted four-force even/odd cut and every three-edge subcase
