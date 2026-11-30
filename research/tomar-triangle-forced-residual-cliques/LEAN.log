@@ -1,0 +1,2 @@
+'TomarTriangle.fourPairwiseIncident' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TomarTriangle.forcedBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
