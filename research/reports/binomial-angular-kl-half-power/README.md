@@ -56,3 +56,7 @@ The unimodality and exact mode-envelope modules compare the literal finite binom
 ### Sharp one-sided comparison in Lean
 
 `PoissonAngular.lean`, `PoissonClamp.lean`, and `SharpLowerComparison.lean` prove the comparison from the actual finite binomial lower tail to the actual one-dimensional Poisson integral, including its exact scaling and the same additive correction 2+√π. The comparison is unconditional. `ConditionalPoissonCutoff.lean` proves both one-sided cutoffs at x≥77/78, using exact reflection and a premise on the appropriate variational value. The global bound 0.5725 for that value is certified separately in the adjacent Poisson report, not inside Lean.
+
+### Exact single-endpoint tails in Lean
+
+`ActualSingleEndpoint.lean` proves the literal finite-binomial lower and upper bounds for every 0≤x<1 when np≤1 and n(1−p)≤1, respectively, including p=0,1. It derives the actual one-atom formula and uses `SingleEndpoint.lean` for its scalar bound, so there is no numerical or external probability premise in these two theorems.

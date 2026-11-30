@@ -6,7 +6,7 @@ build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
 export LEAN_PATH="$build${LEAN_PATH:+:$LEAN_PATH}"
 lake env lean --version
-for file in AngularKernel SelfMode ArcMesh GaussianPlateau Cutoffs BinomialTilt OutwardWeight OutwardCells KLAngle CellDomination Envelope BinomialWholeBound LeftEnvelope BinomialOneSided BinomialReflection BernoulliUnimodal ModeEnvelope SharpAngularKernel SharpWholeComparison PoissonAngular PoissonClamp SharpLowerComparison; do
+for file in AngularKernel SelfMode ArcMesh GaussianPlateau Cutoffs BinomialTilt OutwardWeight OutwardCells KLAngle CellDomination Envelope BinomialWholeBound LeftEnvelope BinomialOneSided BinomialReflection BernoulliUnimodal ModeEnvelope SharpAngularKernel SharpWholeComparison PoissonAngular PoissonClamp SharpLowerComparison SingleEndpoint ActualSingleEndpoint; do
   lake env lean --root="$p" -o "$build/$file.olean" "$p/$file.lean"
 done
 ext="$(cd "$p/../binomial-two-sided-extremum" && pwd)"
