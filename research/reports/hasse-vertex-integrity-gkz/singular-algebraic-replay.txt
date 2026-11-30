@@ -1,0 +1,5 @@
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+'RadialBranchArithmetic.same_degree_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RadialBranchArithmetic.higher_radial_term' depends on axioms: [propext, Quot.sound]
+'RadialBranchArithmetic.shifted_index' depends on axioms: [propext, Quot.sound]
+80 singular two-variable branch targets; one order-three Wilson+CRT and one actual exact transport
