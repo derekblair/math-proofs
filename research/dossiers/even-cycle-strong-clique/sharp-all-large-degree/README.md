@@ -433,3 +433,9 @@ spanning-path theorem under the real nonedge degree-sum condition.
 It rotates the augmented cycle, removes the dummy, and recovers
 the exact prescribed endpoints. The dense-contraction and
 free-neighbor lifts to the original graph remain.
+
+`DenseBlockPath.lean` proves that disjoint singleton-or-double
+blocks admit a spanning order with prescribed terminal blocks
+when each vertex is missing at most D neighbors and there are at
+least 4D+3 blocks. Its block adjacencies require all cross edges.
+The actual matching partition and free-connector lift remain.
