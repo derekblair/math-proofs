@@ -630,3 +630,12 @@ b≤choose(l+1,2)+choose(2t,2). Since l≥4t,
 This pays b+1 in the density-sensitive bound at
 Δ≥7K−floor(K/2)+1. The exact path Turán input and this graph-level
 composition are not verified in Lean here.
+
+**Packing lifted missing pairs (Lean).** `MissingPairWords.lean`
+turns a matching of m missing root edges into m disjoint
+three-vertex physical paths, using a distinct common free neighbor
+for each and exactly 2m distinct roots. This construction does not
+ask for any edge between different path blocks. It can therefore
+be combined with the singleton-reservoir cycle and a separately
+prescribed return path, rather than requiring all four edges
+between pairs of blocks. The extremal assembly is still pending.
