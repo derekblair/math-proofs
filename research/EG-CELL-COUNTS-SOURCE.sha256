@@ -1,0 +1,7 @@
+ba60d66f1b58493a20e25192748cc6bb71b75316d9bb9692b76cdbec45aaf102  eg-opposite-hex-cell-counts/DyadicCellCounts.lean
+938da197622307b8b419f85ed6148edfaecfee39cf008da0f75571d0fff5e250  eg-opposite-hex-cell-counts/MatchedCorner.lean
+e7533dbef61c8c11e53cb9cf82b1a22bc4587c755259ccc097f416160d7d5034  eg-opposite-hex-cell-counts/README.md
+9a367fdcbac35d4fe2ce991d9ea38f249f2769cc108dce4564904a377ff81651  eg-opposite-hex-cell-counts/SOURCE.sha256
+73eee0724094529d837b6e55eed2a9bc000034dfc6acdf9ee0d75e61c4ca139f  eg-opposite-hex-cell-counts/SideDensityBudget.lean
+14a6d0864e48d744d5fd10149615e96c4f99974448924f08584b5da51ba7cfc1  eg-opposite-hex-cell-counts/SlotDensityCycle.lean
+151f43202f20cf5ff7aa57e0805a5e899febbe870b039458f5cc29fb1143d809  eg-opposite-hex-cell-counts/replay.sh
