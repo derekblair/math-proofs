@@ -1,0 +1,15 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'WindingTrace.signedTrace_three' depends on axioms: [propext]
+'WindingTrace.signedTrace_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindingTrace.odd_extraction' depends on axioms: [propext, Quot.sound]
+4 21 16 6
+5 46 31 8
+6 98 56 11
+7 211 106 13
+8 453 192 17
+9 973 343 20
+10 2090 612 24
+11 4489 1079 28
+12 9642 1888 33
+13 20710 3290 37
+14 44483 5700 43
