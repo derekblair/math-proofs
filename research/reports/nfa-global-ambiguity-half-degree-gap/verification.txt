@@ -1,0 +1,8 @@
+3 states, support monoid 3, witnesses [False]
+2 states, support monoid 2, witnesses [True]
+10 states, support monoid 4, witnesses [False, True]
+14 states, support monoid 9, witnesses [True]
+degree 3: unary top branch; 28-state product sub-top branch
+degree 4: unary top branch; 56-state product sub-top branch
+630 pumped-word class decompositions; 8190 literal sharp-example checks
+Two local Lean theorems checked; axioms propext, Classical.choice, Quot.sound.
