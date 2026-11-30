@@ -378,3 +378,9 @@ replays pass on the pinned kernel. The small-cover branch still
 needs to compose these lemmas with its ambient cycle construction and
 the total padded incidence count. The full stronger cutoff is not yet
 end-to-end Lean.
+
+`GainHundredSmallBudget.lean` now proves the full selected-edge budget
+from the cap on rich light pairs and the contact cap for nonrich
+endpoints, including padding unmatched slots. The ambient cover
+argument still has to supply those hypotheses in the top-level Lean
+theorem.

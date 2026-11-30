@@ -1,0 +1,5 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Concatenated stream SHA-256: 546ca6d562c0c294c43d83e7fbdde317c677edc72f3afa8d0749032d7f36315f
+Kernel exit: 0
+'StrongCliqueWeighted.gain_hundred_small_budget_pad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.light_pair_gain_hundred_small' depends on axioms: [propext, Classical.choice, Quot.sound]
