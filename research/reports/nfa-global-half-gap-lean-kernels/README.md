@@ -1,6 +1,6 @@
 # Kernel-checked building blocks for the global ambiguity gap
 
-These files mechanize substantial parts of the neighboring written half-degree gap proof. Run `bash path/to/verify.sh` from a math-proofs checkout with its pinned Lake dependencies built. The check isolates compiled modules in a temporary directory. This is partial verification, not an end-to-end theorem claim.
+These files mechanize the neighboring half-degree gap proof for arbitrary ordinary NFAs. The theorem is end to end under the explicit hypotheses in `GeneralHalfDegreeGap.lean`: 0–1 transitions and a uniform global polynomial score bound. It does not require a trim or normal-form hypothesis. Run `bash path/to/verify.sh` from a math-proofs checkout with its pinned Lake dependencies built. The check isolates compiled modules in a temporary directory.
 
 - `SupportMatrices.lean`: natural matrix multiplication has Boolean support composition; one positive return walk amplifies multiplicity exponentially; a support-preserving bounded prefix replacement gives constant domination after any suffix. The exponential lower bound cannot fit a uniform polynomial upper bound.
 - `WordRuns.lean`: matrix semantics for words and powers, and the actual within-SCC unit bound for a productive trimmed component, expressed by positive access, return and exit words and the global polynomial promise.
@@ -30,4 +30,20 @@ These files mechanize substantial parts of the neighboring written half-degree g
 
 - `PositiveTraceRun.lean`, `ObservedSeamPositions.lean`, and `TraceActualPositions.lean`: a positive summand of the actual natural-matrix trace expansion produces an accepting literal state sequence that visits exactly the recorded physical block-boundary states. A literal bound on crossed seam pairs forces the corresponding large-crossing trace summands to be zero.
 
-The remaining integration includes combining the actual witness extraction, literal trace exclusions and length transfer into one end-to-end asymptotic theorem. The sharp binary examples and PSPACE argument are written, not formally verified by these modules. All displayed axioms are Lean's standard ones; no `sorry`, project-specific axioms, or untrusted native evaluation are used.
+- `BufferedTraceIntegration.lean` and `BufferedGrowth.lean`: charge crossings along actual words. The selections in the input imply an explicit degree-d score bound for a literal quadratic-length accepting family.
+
+- `SparseWordSelection.lean`, `QuadraticFamilyTransfer.lean`, and `EnrichedSupportTags.lean`: the low-score premise gives actual selected windows; the finite support-and-residue monoid preserves the length residue under pumping; and an accepting same-residue quadratic family transfers its degree-d score bound to every sufficiently large length in the residue class.
+
+- `ResidueDichotomy.lean`: given the sparse-word-to-family constructor, one sufficiently long low-score word yields the eventual low branch on an entire length residue. If no such word exists, all long accepted words in that residue satisfy the exact top-degree lower bound.
+
+- `EnrichedSelectionBridge.lean`: selects literal context, block, and gap slices from the input, derives the absorber identities and the nonempty pump, and proves unchanged enriched support plus the actual buffered family bound.
+
+- `HalfDegreeGap.lean`: assembles a complete theorem. With global ambiguity at most a constant times (n+1)^D, D≥1, it constructs a period and a positive exact integer multiplier. In each residue either every sufficiently long accepted word has at least n^D divided by the multiplier runs, or every sufficiently large length in the residue has an accepted word with O(n^(D−1)√n) runs. An empty residue can only make the first alternative vacuous.
+
+- `ProductiveTrim.lean` and `GeneralHalfDegreeGap.lean`: remove inaccessible or non-coaccessible states and prove exact score equality for every input, not just equality of accepted languages. The main theorem `NfaHalfDegreeGap.arbitrary` therefore applies to all ordinary NFAs.
+
+- `ExclusiveBranches.lean`: the top-degree and half-degree alternatives are mutually exclusive on every residue of the positive period.
+
+The sharp binary examples and PSPACE argument are written, not formally verified by these modules. All displayed axioms are Lean's standard ones; no `sorry`, project-specific axioms, or untrusted native evaluation are used.
+
+A supplemental literature review distinguished this fixed-automaton, minimum-positive score over exact-length words from the conventional maximum ambiguity, e.g. [CONCUR 2026](https://drops.dagstuhl.de/storage/00lipics/lipics-vol391-concur2026/html/LIPIcs.CONCUR.2026.3/LIPIcs.CONCUR.2026.3.html), and from [recent finite-maximum bounds](https://arxiv.org/abs/2610.08525). No exact match was found in the accessible results. Direct Google results could not be opened; priority is not claimed.
