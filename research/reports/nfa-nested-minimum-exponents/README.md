@@ -6,6 +6,8 @@ $$
 $$
 In particular, $2,4/3,8/7,16/15,32/31,\ldots$ all occur. These are distinct and decrease to 1. The same construction applied to a $3/2$ base gives $6/5,12/11,24/23,\ldots$. This does not conflict with the [global half-degree gap](https://github.com/derekblair/math-proofs/pull/206): after the top exponent the displayed values all lie at or below $3/2$.
 
+See also [the independent direct binary construction](DIRECT-BINARY.md): an eight-state single-start example attains exponent $8/7$ and accepts every word of length at least 12. Its generalization gives the full infinite family without intermediate recoding.
+
 ## Exact score-preserving construction
 
 Let $A$ be the original NFA over a finite alphabet, with all $f_A(m)$ defined for $m$ sufficiently large. Add a fresh letter $\#$. Replace a word $a_1\cdots a_m$ by any inflated word
@@ -53,7 +55,7 @@ Assign all source letters distinct binary codewords of a common length $L\ge1$. 
 
 ## Verification and priority
 
-`TwoMarkedRuns.lean` checks the exact sum-of-squares score of the literal four-state matrix branch. `NfaDilationPowers.lean` checks the exponent recurrence, Cauchy lower bound for every actual positive allocation and the integer construction for the upper bound, given the explicit base-cost hypotheses. Run `bash path/to/verify.sh` from a checkout with its pinned Lake dependencies. The complete combined automaton, binary translation, and sharp leading-coefficient limit are written proofs, not checked end to end in Lean.
+The pinned 13-module Lean bundle checks the infinite exponent family end to end for actual ordinary finite-alphabet NFAs. `OrdinaryDilation.lean` constructs the literal 0–1 transitions, both deterministic gates, and exact score on every input. `AutomatonExponentStep.lean` uses positive integer pad allocations to get a witness at every sufficiently large exact length, and a uniform lower bound for **every** accepted word. `InfiniteExponentFamily.lean` checks the unary base, iterates the construction, and proves the exact closed-form exponents together with the global quadratic bound. Run `bash path/to/verify.sh` from a checkout with its pinned Lake dependencies. The leading constants and the transfer specifically to the binary alphabet are written proofs, not checked end to end in Lean.
 
 `python3 replay.py` checks 37,715 actual state-path counts across two dilation levels, 1,533 binary code-and-tail cases, and 65,535 positive compositions. It independently evaluates six stages of the exact integer recurrence through length 2,500. The slow convergence at deeper levels is not evidence for the limit, which is proved separately above.
 
