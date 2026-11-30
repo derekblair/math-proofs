@@ -1,0 +1,3 @@
+Nine-U T=1 Q=0/2: palettes, exact corner pairs, overlap spectra, and degree budgets pass.
+Nine-U T=1 Q=1: exact coarse integer rows: 15
+Nine-U T=0 integer relaxations: 4 5 26 ; after eliminating B2 in Q=2: 4
