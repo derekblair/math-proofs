@@ -1,0 +1,8 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+62d475d215fbd7724752d8447ddf169514930a0f78ba5289d28042685c0eca16  -
+'ExactRookHall.rejected_iff_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactRookHall.surviving_cut_row_passes' depends on axioms: [propext, Quot.sound]
+'ExactRookHall.finite_dual' does not depend on any axioms
+'ExactRookHall.weighted_cover_lower' depends on axioms: [propext, Quot.sound]
+'ExactRookHall.exact_counts' does not depend on any axioms
+EXIT=0
