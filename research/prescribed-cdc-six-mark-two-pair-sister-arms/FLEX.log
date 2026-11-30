@@ -1,0 +1,50 @@
+joint two-label K-free states 5 (2 monochromatic, 3 mixed); distinct basal seeds 7
+0 layer 7 cum 25 next 18
+1 layer 18 cum 78 next 53
+2 layer 53 cum 288 next 210
+3 layer 210 cum 1132 next 844
+4 layer 844 cum 4819 next 3687
+5 layer 3687 cum 20476 next 15657
+6 layer 15657 cum 63626 next 43150
+7 layer 43150 cum 111883 next 48257
+8 layer 48257 cum 128938 next 17055
+9 layer 17055 cum 131381 next 2443
+10 layer 2443 cum 131540 next 159
+11 layer 159 cum 131543 next 3
+12 layer 3 cum 131543 next 0
+score 4 support 3 states 1
+score 4 support 4 states 1
+score 5 support 3 states 4
+score 5 support 4 states 3
+score 5 support 5 states 1
+score 6 support 3 states 4
+score 6 support 4 states 13
+score 6 support 5 states 5
+score 6 support 6 states 1
+score 7 support 3 states 1
+score 7 support 4 states 39
+score 7 support 5 states 30
+score 7 support 6 states 8
+score 8 support 4 states 87
+score 8 support 5 states 158
+score 8 support 6 states 62
+score 9 support 4 states 110
+score 9 support 5 states 703
+score 9 support 6 states 465
+score 10 support 4 states 53
+score 10 support 5 states 2662
+score 10 support 6 states 3183
+score 11 support 4 states 5
+score 11 support 5 states 6957
+score 11 support 6 states 19558
+score 12 support 5 states 8218
+score 12 support 6 states 55377
+score 13 support 5 states 3147
+score 13 support 6 states 25025
+score 14 support 5 states 504
+score 14 support 6 states 4541
+score 15 support 5 states 37
+score 15 support 6 states 534
+score 16 support 5 states 4
+score 16 support 6 states 38
+score 17 support 6 states 4

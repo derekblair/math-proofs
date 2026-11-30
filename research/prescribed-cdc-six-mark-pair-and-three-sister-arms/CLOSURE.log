@@ -1,0 +1,57 @@
+exact local bases 3 full-two and 106 full-three; basal canonical seeds 185
+0 layer 185 cum 797 next 612
+1 layer 612 cum 2821 next 2024
+2 layer 2024 cum 11355 next 8534
+3 layer 8534 cum 39388 next 28033
+4 layer 28033 cum 105034 next 65646
+5 layer 65646 cum 194129 next 89095
+6 layer 89095 cum 248420 next 54291
+7 layer 54291 cum 259316 next 10896
+8 layer 10896 cum 260781 next 1465
+9 layer 1465 cum 260957 next 176
+10 layer 176 cum 260978 next 21
+11 layer 21 cum 260981 next 3
+12 layer 3 cum 260981 next 0
+score 5 support 3 states 2
+score 5 support 4 states 2
+score 5 support 5 states 1
+score 6 support 3 states 3
+score 6 support 4 states 22
+score 6 support 5 states 10
+score 6 support 6 states 1
+score 7 support 3 states 1
+score 7 support 4 states 93
+score 7 support 5 states 70
+score 7 support 6 states 14
+score 8 support 3 states 1
+score 8 support 4 states 209
+score 8 support 5 states 386
+score 8 support 6 states 135
+score 9 support 3 states 1
+score 9 support 4 states 240
+score 9 support 5 states 1685
+score 9 support 6 states 1079
+score 10 support 3 states 1
+score 10 support 4 states 124
+score 10 support 5 states 5901
+score 10 support 6 states 7340
+score 11 support 4 states 46
+score 11 support 5 states 13640
+score 11 support 6 states 43614
+score 12 support 4 states 13
+score 12 support 5 states 14087
+score 12 support 6 states 109073
+score 13 support 4 states 3
+score 13 support 5 states 5559
+score 13 support 6 states 43250
+score 14 support 5 states 1465
+score 14 support 6 states 9395
+score 15 support 5 states 373
+score 15 support 6 states 2297
+score 16 support 5 states 94
+score 16 support 6 states 618
+score 17 support 5 states 11
+score 17 support 6 states 109
+score 18 support 5 states 1
+score 18 support 6 states 11
+score 19 support 6 states 1

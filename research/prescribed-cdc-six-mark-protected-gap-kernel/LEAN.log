@@ -1,0 +1,2 @@
+'SixMarkKernel.literal_rules_sound' depends on axioms: [propext, Quot.sound]
+'SixMarkKernel.normalized_gap_counts' depends on axioms: [propext]

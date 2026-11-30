@@ -1,0 +1,60 @@
+0 layer 1 cum 3 next 2
+1 layer 2 cum 7 next 4
+2 layer 4 cum 19 next 12
+3 layer 12 cum 58 next 39
+4 layer 39 cum 203 next 145
+5 layer 145 cum 805 next 602
+6 layer 602 cum 3385 next 2580
+7 layer 2580 cum 15022 next 11637
+8 layer 11637 cum 63732 next 48710
+9 layer 48710 cum 162390 next 98658
+10 layer 98658 cum 198996 next 36606
+11 layer 36606 cum 205596 next 6600
+12 layer 6600 cum 206515 next 919
+13 layer 919 cum 206616 next 101
+14 layer 101 cum 206627 next 11
+15 layer 11 cum 206628 next 1
+16 layer 1 cum 206628 next 0
+score 2 support 2 states 1
+score 3 support 2 states 1
+score 3 support 3 states 1
+score 4 support 3 states 3
+score 4 support 4 states 1
+score 5 support 3 states 5
+score 5 support 4 states 6
+score 5 support 5 states 1
+score 6 support 3 states 4
+score 6 support 4 states 24
+score 6 support 5 states 10
+score 6 support 6 states 1
+score 7 support 3 states 1
+score 7 support 4 states 63
+score 7 support 5 states 66
+score 7 support 6 states 15
+score 8 support 4 states 136
+score 8 support 5 states 323
+score 8 support 6 states 144
+score 9 support 4 states 165
+score 9 support 5 states 1365
+score 9 support 6 states 1062
+score 10 support 4 states 87
+score 10 support 5 states 4880
+score 10 support 6 states 6812
+score 11 support 4 states 19
+score 11 support 5 states 11445
+score 11 support 6 states 38750
+score 12 support 4 states 4
+score 12 support 5 states 11912
+score 12 support 6 states 87462
+score 13 support 4 states 1
+score 13 support 5 states 4252
+score 13 support 6 states 30264
+score 14 support 5 states 773
+score 14 support 6 states 5559
+score 15 support 5 states 84
+score 15 support 6 states 815
+score 16 support 5 states 10
+score 16 support 6 states 89
+score 17 support 5 states 1
+score 17 support 6 states 10
+score 18 support 6 states 1

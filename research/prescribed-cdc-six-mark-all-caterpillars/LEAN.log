@@ -1,0 +1,3 @@
+'SixMarkPath.crossing_small_halves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixMarkPath.mono_local_hues' depends on axioms: [propext]
+'SixMarkPath.clipped_pin_update' does not depend on any axioms

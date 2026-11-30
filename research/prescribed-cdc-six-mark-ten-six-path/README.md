@@ -1,0 +1,19 @@
+# A direct ten-signature theorem: six-vertex path complement
+
+A proper edge colouring of a cubic tree assigns one of the three nonzero elements of F₂² to each edge, all three different at each internal vertex. Mark load is the xor of the colours of its incident leaf edges. A balanced load on six marks is one with total xor zero.
+
+For ten disjoint physical rooted twigs, each with exactly two leaf marks and distinct supports, every balanced load is attainable, without robustness, for the following missing-five signature graph:
+
+| Class | Missing pairs | Pair rows / direct | Triple rows / direct | One cap rows / direct | Quad rows / by support | Triple cap / by support | Double cap / by support |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 14: six-vertex path | 01,02,13,24,35 | 2862/582 | 23388/20222 | 109440/83514 | 2811/0 | 151968/36 | 113807/6143 |
+
+Each final-tier row passes; the support column counts those rescued by geometry instead of a weighted direct bound. This is distinct from the three earlier unconditional two-anchor classes; this package does not assert eleven or other unresolved ten-signature cases.
+
+The method is the exact adaptive local-rank theorem from the previous joint support packets. At each nonzero stem c a pair-only twig realizes both literal relative cherry loads; the difference is c times its pair indicator over F2². Full ten-dimensional rank of the ten stem columns therefore suffices. The exact rank-negative condition is a nonzero normalized dual on six labels, forcing the sole perpendicular hue on each controlled signature crossing distinct dual values. At fixed parent hues of chosen selected sister groups, compute the AND over all adaptive local options of the OR of compatible dual requirements. T and A physical sister subsets cover arbitrary unary lengths (0 identity, 1 instead inequality, length at least2 all endpoints; choose the fixed T/A subset accordingly). The standard cap adds the next adjacent singleton on the interior star/path arm into the group, with independent h=1 flags in its two transfers. Any other unselected branches get arbitrary proper colours at their fixed stems.
+
+Reinstate global hue palettes, project parent literals and deduplicate/subsume, then use the probability union bound, including the uniform two-leaf bound 1/6. If no strict numeric bound, project to at most six visible leaf colours and test the entire avoiding truth table against all labelled reduced cubic ordinary cores with explicit binary equality/inequality flags on their paths. It suffices to find a feasible avoiding colour tuple for each such shape and flag state; any physical path of length at least2 can simulate equality, and exactly1 can choose either unequal. This does not assign a fictitious strict numeric probability to support-rescued cases.
+
+The ten-leaf selected core has eight cubic interior vertices. Its end forks (sisters) number at least two. For four or more the hard collections either already have a passing subgroup or contain one of the checked quadruples. Exactly three gives an internal Y with four intermediate vertices: at least one such vertex yields the corresponding one-step cap. Exactly two gives six internal-path intermediates, so the two endpoint caps have distinct extras. If neither endpoint cap passed already, checking the joint two-cap case covers it. The generators enumerate disjoint choices up to each explicit mark automorphism group with the physical path types as summarized above.
+
+Run sh replay.sh with Python 3, C++20 and ordinary Lean. Replay regenerates inputs, compares two independent adaptive DNF score engines on every row, and reconstructs the support truth tables under all compatible geometry/flag cases with an independent rooted-split checker. Lean checks the stated local finite palette and projection facts, not the entire graph theorem or external census.

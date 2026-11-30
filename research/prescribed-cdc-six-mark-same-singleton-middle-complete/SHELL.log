@@ -1,0 +1,17 @@
+eligible raw states 75 matrix types 16
+outer 4 0 1 1
+outer 4 1 12 13
+outer 4 2 21 34
+outer 4 3 22 56
+outer 4 4 12 68
+outer 4 5 6 74
+outer 4 6 7 81
+outer 4 7 6 87
+outer 4 8 3 90
+two-label target 5 retained 3407
+51627392a1d3f1 0112122112212110
+627392a1d3f1 0112122112212110
+singleton target 5 ('51627392a1d3f1', '0112122112212110')
+two-label target 11 retained 3407
+23325162738392a1c2d3f1 0112222222222110
+singleton target 11 ('23325162738392a1c2d3f1', '0112222222222110')

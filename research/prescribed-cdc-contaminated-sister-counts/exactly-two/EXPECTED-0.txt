@@ -1,0 +1,3 @@
+mode 0 role orders 2520 rare-flag contexts 233 rank-good words 2076
+total cohort words 182534 empty contexts 0
+checked 112734720 exact fallback X unresolved 0
