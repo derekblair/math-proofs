@@ -1,4 +1,5 @@
 7500 canonical height-three fixtures; improved balance triggered 4614, adjacent threshold triggered 2905
+7500 higher-height canonical fixtures; balance threshold triggered 3839, adjacent threshold triggered 2675
 2 1 0
 3 8 2
 4 115 16
@@ -6,6 +7,4 @@
 6 76 4
 7 114 6
 8 162 6
-
-Lean 4.34.1: zero exit status; all six printed theorems depend only on propext and Quot.sound.
 200 exact fixtures: canonical and no singleton-separator pair, at m=2 floor((2s+1)/3)+3

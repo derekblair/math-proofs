@@ -13,7 +13,8 @@ def build(m,t,s,rng):
 def verify(m,t,mins,maxs,mids):
     s=len(mids)
     a=max(i for i,j in mids);b=min(j for i,j in mids)
-    assert a<=t<=b
+    if t is not None:
+        assert a<=t<=b
     left=Counter(i for i,j in mids);right=Counter(j for i,j in mids)
     def right_bonds(lo,hi):
         M={('MAX',i) for i in range(lo,hi+1) if (i in mins)+right[i]==1}
@@ -29,11 +30,13 @@ def verify(m,t,mins,maxs,mids):
         return M|J
     if m+b-a>2*((2*s+1)//3)+3:
         assert right_bonds(a+1,m-1) or left_bonds(2,b-1)
-    R=right_bonds(t+1,m-1);L=left_bonds(2,t-1)
+    lo,hi=(a,b) if a>b else (a,a) if t is None else (t,t)
+    R=right_bonds(lo+1,m-1);L=left_bonds(2,hi-1)
     assert not (R&L)
     count=len(R)+len(L)
-    assert 2*count>=3*m-4*s-11
-    if m>=2*s+4:assert count>s
+    effective=m-max(a-b,0)
+    assert 2*count>=3*effective-4*s-11
+    if effective>=2*s+4:assert count>s
 
 def main():
     rng=Random(605962)
@@ -46,4 +49,20 @@ def main():
         hits[0]+=m+b-a>2*((2*s+1)//3)+3
         hits[1]+=m>=2*s+4
     print(f'7500 canonical height-three fixtures; improved balance triggered {hits[0]}, adjacent threshold triggered {hits[1]}')
+    higher=hits0=hits1=0
+    while higher<7500:
+        m=rng.randrange(5,61)
+        midlo,midhi=sorted(rng.sample(range(2,m),2))
+        pool=[(i,j) for i in range(midlo,midhi+1) for j in range(i,midhi+1)]
+        mids=set(rng.sample(pool,min(len(pool),rng.randrange(2,min(50,m)+1))))
+        left={i for i,j in mids};right={j for i,j in mids}
+        a=max(left);b=min(right);s=len(mids)
+        if a<=b:continue
+        mins={i for i in range(1,m) if i not in right or rng.randrange(2)}
+        maxs={i for i in range(2,m+1) if i not in left or rng.randrange(2)}
+        verify(m,None,mins,maxs,mids)
+        higher+=1
+        hits0+=m+b-a>2*((2*s+1)//3)+3
+        hits1+=m-(a-b)>=2*s+4
+    print(f'{higher} higher-height canonical fixtures; balance threshold triggered {hits0}, adjacent threshold triggered {hits1}')
 if __name__=='__main__':main()
