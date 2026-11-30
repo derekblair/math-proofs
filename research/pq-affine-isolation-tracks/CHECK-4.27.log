@@ -1,0 +1,8 @@
+64-receiver explicit exposure witnesses for b ≤ 3: 2670528
+all fixed-minimal-track 4-receiver partition tuples, singleton-inclusive: 800
+exact adaptive branch/selector toy controls: 18
+PASS partition wire and independent exposure arithmetic
+'affine_wire' does not depend on any axioms
+'xor_left_inverse' does not depend on any axioms
+'xor_two_masks' does not depend on any axioms
+'degenerate_singletons_fixture' does not depend on any axioms
