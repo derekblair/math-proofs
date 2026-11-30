@@ -346,3 +346,8 @@ common-free pools needed by the cycle argument, and that deleting
 the cover loses at most its size from each mate-contact pool. Consequently
 too many rich ports contradict cycle-freeness for the stated small-cover
 inequalities. The matching reduction and final budget remain separate.
+
+`GainHundredArithmetic.lean` verifies the sharper small-deficit
+inequalities, including the small exceptional window at gain two,
+the strict high-degree deletion budget, and the nonrich contribution.
+These are arithmetic lemmas, not the final graph bound.
