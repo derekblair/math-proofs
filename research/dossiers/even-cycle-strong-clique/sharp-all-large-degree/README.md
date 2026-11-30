@@ -351,3 +351,8 @@ inequalities. The matching reduction and final budget remain separate.
 inequalities, including the small exceptional window at gain two,
 the strict high-degree deletion budget, and the nonrich contribution.
 These are arithmetic lemmas, not the final graph bound.
+
+`GainHundredPacking.lean` verifies the large-deficit packing
+inequalities and the denominator-100 saving, including when
+the heavy core has zero or one vertex. This is the arithmetic of
+the large-deficit branch, not a new end-to-end graph theorem.
