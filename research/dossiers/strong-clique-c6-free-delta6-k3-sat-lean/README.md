@@ -94,7 +94,7 @@ here. Nothing is claimed for k ≥ 4.
   - 392/392 `s VERIFIED UNSAT` from the 392 `.lrat.xz` proofs.
   - 80/82 `.olean` hashes identical to the build. The other 2 come from linter warnings that embed the source path, and their
     declarations are identical.
-- **Memory:** every Lean process stayed under 1000 MiB total VmRSS. The peak was 996 MiB during build iterations, 931 to 943
+- **Memory** (all memory figures in this dossier are MiB, 1 MiB = 1,048,576 bytes, read from the kernel's VmHWM in kB ÷ 1024; e.g. 996 MiB ≈ 1,044 MB): every Lean process stayed under 1000 MiB total VmRSS. The peak was 996 MiB during build iterations, 931 to 943
   MiB in the three rebuilds.
 
 ## Not in git
