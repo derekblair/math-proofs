@@ -1,0 +1,10 @@
+Ordinary accepted-path counts matched: 37715
+Binary code-and-tail checks: 1533
+Positive compositions exhaustively checked: 65535
+stage exponent exact f(2500) observed / limiting coefficient
+0 2 3123750 0.99960000
+1 4/3 46029 0.90438552
+2 8/7 12444 0.69111304
+3 16/15 6639 0.52959685
+4 32/31 4164 0.38190198
+5 64/63 3145 0.30477006

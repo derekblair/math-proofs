@@ -1,0 +1,12 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'TwoMarkedRuns.pad_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoMarkedRuns.all_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NfaDilationPowers.exact_length_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NfaDilationPowers.exact_length_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NfaDilationPowers.feasible_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NfaDilationPowers.squares_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NfaDilationPowers.exact_balanced_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NfaDilationPowers.exponent_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NfaDilationPowers.exponent_identities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NfaDilationPowers.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NfaDilationPowers.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
