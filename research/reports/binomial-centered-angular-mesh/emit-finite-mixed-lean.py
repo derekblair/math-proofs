@@ -76,7 +76,15 @@ set_option maxHeartbeats 0""")
             blocks = joined
             level += 1
         b = blocks[0]
-        print(f"theorem mixSlab{L}_checked : finiteMixedSlabOK {L} {N} := ⟨{b.name}, {b.proof}⟩")
+        if L >= 1600:
+            # Give Lean a checked numeral for the sqrt-derived terminal bound.
+            # Do not depend on elaborator definitional reduction across the route.
+            print(f"theorem mixSlab{L}_checked : finiteMixedSlabOK {L} {N} := by")
+            print("  unfold finiteMixedSlabOK")
+            print(f"  rw [show finiteSharpCap {L} {N} = {b.right} by decide +kernel]")
+            print(f"  exact ⟨{b.name}, {b.proof}⟩")
+        else:
+            print(f"theorem mixSlab{L}_checked : finiteMixedSlabOK {L} {N} := ⟨{b.name}, {b.proof}⟩")
         print(f"#print axioms mixSlab{L}_checked")
     keys = list(slabs)
     start = keys[0][0]
