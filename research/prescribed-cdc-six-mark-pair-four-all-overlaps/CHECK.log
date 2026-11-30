@@ -1,0 +1,7 @@
+Literal layout 2345 live 112056 width 32..378
+Literal layout 0234 live 88440 width 28..254
+Literal layout 0123 live 4877 width 22..63
+Independent exact four labelled 37352, live seeds 205373, canonical 7424
+Projection cross-test 102809 full states, 49550 projected rows, 616854 exact append comparisons
+Independently regenerated 651062 eligible grafted states
+Checked 301169 states; closed 540355 transitions, oversized 1011412, periodic 255247
