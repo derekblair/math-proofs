@@ -1,0 +1,16 @@
+bd8ac80e05b7aa2aeabb692173beec3bf260eff6835d9bbd25350b489a98970f  strong-clique-c6-free-delta10-k3-lean/README.md
+3b8107c405ea5933dcf44bec14d684273e18d76042400e3168eca645d070e780  strong-clique-c6-free-delta10-k3-lean/audit/BUILD_REPORT.md
+2a926b673a7b97c549ac078d10fa6f7d4d323f9a85c89bf3d109ed766bf412b6  strong-clique-c6-free-delta10-k3-lean/audit/VERIFY_1B.md
+9cf5aad6cc4518143b0514526c0f930269f994baf78f910413005fffa7dad0cf  strong-clique-c6-free-delta10-k3-lean/lean/LD10/CaseU4_D10.lean
+73b809738d003b179029dde8a1bc0f2a23fa4d634f95b92e5dde362cb4ec22ab  strong-clique-c6-free-delta10-k3-lean/lean/LD10/CaseU4_K3.lean
+a9cbe67eba2a807a1d7af08a66588e65001f33f73ebb9540f67b860f6fe00759  strong-clique-c6-free-delta10-k3-lean/lean/LD10/CaseU5_Algebra_D10.lean
+7e45b01a17f9ac63bddadf9e32341e8d7477cd0429aa4999ebc0173056df6abe  strong-clique-c6-free-delta10-k3-lean/lean/LD10/CaseU5_SumBound.lean
+f7ff2f8a23e9baba8309692114063aa8d995980f8487249eca315ddc481d5048  strong-clique-c6-free-delta10-k3-lean/lean/LD10/Main.lean
+c4ace3ff154053aab779a19ecc19b838938232ec8df4230cb19055f38a3a4c62  strong-clique-c6-free-delta10-k3-lean/lean/LD10/Sanity.lean
+f393af77831951ca861686073372c0720541d06db7d1fac111d9b525d55039c7  strong-clique-c6-free-delta10-k3-lean/lean/MATHLIB-REVISION.txt
+1bf7969a75a45a78decfe7c9c05709d7a788e3acc854032d8beb35aa030b46c8  strong-clique-c6-free-delta10-k3-lean/lean/axioms.out
+3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71  strong-clique-c6-free-delta10-k3-lean/lean/lean-toolchain
+500723486d39de115c7ce13539d36ae25b246dddc7332686d5b7743987245bd0  strong-clique-c6-free-delta10-k3-lean/lean/replay.sh
+a72c9ee289f2fed126101848cec72bb596aa72a9b76baff447a5094c1a84e2dd  strong-clique-c6-free-delta10-k3-lean/proof/CRITIQUE_1B.md
+8a69b5e85d78016a8862b7d4c319ae7413335356b303f0397b97afd33758448b  strong-clique-c6-free-delta10-k3-lean/proof/PLAN_1B.md
+55257f324857633635227fca941b536e4046c69d3ace5dca1551a22eee8e9836  strong-clique-c6-free-delta10-k3-lean/proof/PROOF_1B_D10.md

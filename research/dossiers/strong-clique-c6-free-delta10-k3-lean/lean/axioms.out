@@ -1,0 +1,7 @@
+'LD10.c6free_strongClique_le_d10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LD10.c6free_strongClique_le_maxDegree_d10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LD10.c6free_strongClique_le_fin_d10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LD10.hairyK5Delta_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LD10.hairyK5Delta10_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LD10.empty_graph_nonvacuity_d10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LD10.k3_killer_nonvacuity_d7' depends on axioms: [propext, Classical.choice, Quot.sound]
