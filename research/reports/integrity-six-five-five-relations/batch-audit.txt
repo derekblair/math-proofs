@@ -1,0 +1,6 @@
+s00 72 shape/mask/side strata exactly match isolated-process generation
+s01 72 shape/mask/side strata exactly match isolated-process generation
+s02 72 shape/mask/side strata exactly match isolated-process generation
+s03 72 shape/mask/side strata exactly match isolated-process generation
+s04 72 shape/mask/side strata exactly match isolated-process generation
+s05 72 shape/mask/side strata exactly match isolated-process generation
