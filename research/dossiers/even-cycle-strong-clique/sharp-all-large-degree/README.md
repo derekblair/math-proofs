@@ -592,11 +592,12 @@ all prescribed path vertices and singleton vertices, with their
 total as its exact length. Replay with `replay-singleton-chain.sh`.
 Application to a lower extremal cutoff is not yet checked.
 
-**Cheaper rich-pair forcing (Lean) and two-fifths cap (written).**
+**Cheaper rich-pair forcing and two-fifths cap (Lean).**
 `SingletonRichPair.lean` proves the same rich-light-pair bound with
 geometry q≥2D+3m+j, m=floor(l/3)+1, j=3m−(l+1); replay
-`replay-singleton-rich-pair.sh`. The bound below is written only;
-the explicit integer window checks are not a formal proof.
+`replay-singleton-rich-pair.sh`. The full result is now in `SharpHalfTwoFifths.lean`, and the arithmetic
+is in `HalfTwoFifthsArithmetic.lean`. Replay both with
+`replay-half-two-fifths.sh`; the integer window checks are supplemental.
 
 The half-K cutoff Δ≥7K−floor(K/2)+1 extends to 5D+15≤2K for
 K≥200. As before the 0/1-deficit and q≤k cases use prior Lean
@@ -613,6 +614,19 @@ hence 2b≤qD≤3lD; now 3D+l−1≤9K/5−10, while
 2(Δ−6K+floor(q/3))≥29K/15 by the same bounds on q and Δ.
 For 5l>3K, 2q≤5l (using K≥200) and 4b≤2qD≤5lD≤2Kl.
 The density-only bound applies since b+1≤l(ceil(K/2)+1).
-This improves the capped range on paper; concentrated missing
+This improves the Lean-certified capped range; concentrated missing
 degrees beyond it are still not covered. No unrestricted cutoff
 improvement is claimed.
+
+**Uncapped large-deficit window via exact path Turán (written).**
+The half-K bound also holds with no restriction on D when 5l≥4K.
+Cases q≤k are already covered. Otherwise q=2K+1−l with l<K, and
+the heavy-root complement has no path on l+2 vertices. Apply
+[Faudree and Schelp](https://doi.org/10.1016/0095-8956(75)90080-5)
+(the [formula and new proof by Chang](https://doi.org/10.11650/TJM/8101)).
+Set t=K−l. Then q=(l+1)+2t with 0≤2t<l+1 and
+b≤choose(l+1,2)+choose(2t,2). Since l≥4t,
+2b+2≤l(l+1)+2t(2t−1)+2≤l(K+2).
+This pays b+1 in the density-sensitive bound at
+Δ≥7K−floor(K/2)+1. The exact path Turán input and this graph-level
+composition are not verified in Lean here.
