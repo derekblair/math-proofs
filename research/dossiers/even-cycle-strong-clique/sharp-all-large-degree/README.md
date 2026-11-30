@@ -321,3 +321,9 @@ without changing the endpoint triples or losing any connector distinctness.
 from only the ordinary/missing contact pools and the common-neighbor
 pools. Its output is disjoint, has exact footprint and length, and
 avoids every vertex of an already occupied clique reserve.
+
+`CoverCycleAssembly.lean` verifies one physical cycle from the hub
+and rich-port packs. It proves cross-disjointness, counts exactly
+the unused clique vertices, skips a prescribed number of them, and
+closes the exact target length. It does not yet establish the abstract
+pool hypotheses from the missing-graph cover.
