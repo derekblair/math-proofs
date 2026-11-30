@@ -14,7 +14,7 @@ one unmarked vertex and these triangles are disjoint. The following
 cases are exhaustive for the number T of quotient facial triangles:
 
 - [T=0](t-zero-one/T0.md), including the square branches and the
-  equality obstruction in the dual.
+  equality obstruction in the dual, and the [three-square case](t-zero-one/Q3.md).
 - [T=1](t-zero-one/PROOF.md), with the [one-square supplement](t-zero-one/Q1.md).
 - **T=2:** [positive square count](t-two/SQUARE.md) and [no squares](t-two/NO-SQUARE.md),
   with a [separate complete argument](t-two-independent/PROOF.md).
