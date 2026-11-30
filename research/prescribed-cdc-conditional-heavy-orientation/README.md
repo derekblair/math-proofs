@@ -1,0 +1,25 @@
+# A multi-pair repair with distinct same-stem signatures
+
+This is a positive global repair theorem under a specific available merged-flow condition. It does not assert that every topology admits that condition, or settle the six-mark problem. Unlike the repeated-pair theorem, the selected literal mixed cherries may all have DISTINCT unordered mark pairs.
+
+Let a proper coloured six-mark tree quotient have zero XOR at all marks except a,b, with common defect d. Equivalently it is a balanced five-flow after merging a,b. Select a set of disjoint literal mixed cherries whose stems all have the same nonzero colour c. Their unordered mark pairs form a connected signature graph G, containing a,b. If d=0 done; if d=c, toggling along any signature a–b path adds c exactly at a,b and fixes the flow.
+
+Assume d is distinct from c. On each selected signature edge put an arrow toward the leaf incident with its unique d-coloured leaf edge (other leaf colour c+d). Reorienting a selected edge is precisely a cherry toggle; if the desired and initial orientations have the same indegree parity at each mark, their symmetric-difference edges have even incident count at every vertex, so all those toggles together preserve all marked defects and all selected stems.
+
+Call an orientation heavy on an a–b separator if some vertex receives more than one crossing edge directed into it when it is a or b, or more than two when it is any other mark. Suppose an orientation of the current indegree parity is heavy on EVERY a–b separator of G. Reorient using the parity-preserving toggles. The physical quotient's subgraph of c/d colours has exactly two odd vertices, a,b, by applying the linear F2 projection sending c,d to one. Hence any simple a–b path in their component exists. If it uses a selected stem then it also uses that cherry's d leaf edge, because the cherry center has c/d degree two. The path has at most one incidence at a or b and at most two at any interior mark. Therefore it cannot use all selected stems of ANY a–b signature cut: at a heavy vertex it would need too many distinct incident d edges. Delete all signature edges whose stem that path uses. The remaining signature graph still contains an a–b path.
+
+Switch c,d on the physical path. Both defects become c, all other XORs unchanged. The untouched signature edges still have stem c, so toggle along the surviving signature a–b path to restore exact global balance. This is a constructive repair, no assumption about the geometry of that physical path beyond simplicity.
+
+One can also first toggle any signature a–b path, which changes d to d+c. Observing the new defect colour complements every leaf-arrow orientation relative to the old colour, in addition to the toggled edges. In parity bits the alternate test uses p XOR (degree parity of G) XOR {a,b}. Either heavy-parity test is sufficient. This explains the finite negative scope below; failure of both tests for a G does not preclude some other repair.
+
+## Exact five-label signature with eight distinct pairs
+
+Take a=0,b=1 and edges 01,02,03,04,12,13,23,24. A table has a heavy orientation in every one of the 16 possible indegree parities (the feasible parities have even sum because there are eight edges). Ordinary Lean independently checks all target-separating cuts of each provided orientation and exact coverage of all parity classes. Thus whenever these eight distinct literal tracks have common stem c in an available merged a,b-flow, their repair always succeeds.
+
+A small finite scan also tests all 396 connected simple signatures on at most five labels, at most seven edges, and including target edge ab: none covers every parity even allowing the alternate palette shift above. This is a limitation of this sufficient orientation criterion, not a negative result about six-flows on those configurations.
+
+The Python graph fixture constructs a literal robust six tree with those eight tracks, their common stem colour 1, and initial defects 2 at a,b. It checks all marked cuts exactly with direct tree mincut DP, carries out oriented cycle toggles, traces the physical simple Kempe path, checks the leftover signature path, then confirms all marked and internal XORs zero. So the positive hard-defect case is not vacuous.
+
+No universal existence of a merged colouring with these prescribed shared stem colours is claimed. In particular this is not a cap on the number of distinct cherry signatures in an arbitrary six obstruction. For nested pair-only twigs rather than literally selected cherries one may use this repair only when the starting merged assignment is realizable by the required literal flat replacements (for instance when an actual support-preserving physical substitution with four intact anchors permits obtaining such a merged flow). Supplying those colours remains the central open issue.
+
+Run `python3 heavy.py`, `python3 control.py`, and ordinary `lean Heavy.lean`. The Lean certificate covers finite orientation arithmetic and the specified graph, not the abstract graph path theorem written above.
