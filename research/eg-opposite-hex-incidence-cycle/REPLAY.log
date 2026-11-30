@@ -1,0 +1,3 @@
+Lean 4.27.0 full true Mathlib/native replay exit 0.
+opposite_corner_of_hex_incidence: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound].
+incidence_extracts_host_rings: [propext, Classical.choice, Quot.sound].
