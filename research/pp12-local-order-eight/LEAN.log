@@ -1,0 +1,4 @@
+'PP12Involution.orderEightRemainingTypes' does not depend on any axioms
+'PP12Involution.atLeastFour' depends on axioms: [propext, Quot.sound]
+'PP12Involution.oddPacking' depends on axioms: [propext, Quot.sound]
+'PP12Involution.fourPacking' depends on axioms: [propext, Quot.sound]
