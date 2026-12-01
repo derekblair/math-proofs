@@ -1,0 +1,3 @@
+{"slack":56,"at":[10,152,92,[10,92,92]],"bad":[],"count":30381,"mapRows":1422528,"fRows":21504672,"baseRows":92269184}
+uniform e>=5 finite 10..255 PASS
+uniform e>=5 tail domination PASS 402779/1920000 536011/16384000
