@@ -25,7 +25,8 @@ theorem mixedDouble_dyadic_paths (G : SimpleGraph V) (r b : V)
   · obtain ⟨p', hp', hpLen⟩ := doubledGraph_cycle_projects G r q hq
     exact (hG _ p' hp' k hk (hpLen.trans (hqLen.trans hlen))).elim
   · obtain ⟨a, b', ha, hb', hab⟩ := doubledGraph_cross_path_projects G r hbr hb q hq
-    have hsum : a.length + b'.length + 1 = 2 ^ k := by rw [hab, hqLen, hlen]
+    have hsum : a.length + b'.length + 1 = 2 ^ k :=
+      (congrArg (· + 1) hab).trans (hqLen.trans hlen)
     have heven : (2 ^ k : ℕ) % 2 = 0 := by
       cases k with
       | zero => omega
@@ -87,8 +88,13 @@ theorem mixedDouble_min_degree [Fintype V] (G : SimpleGraph V) (r b : V)
   have hs (t : Bool) : doubleCopy r t b ∈ (G.map (doubleCopy r t)).support := by
     rw [SimpleGraph.support_map]
     exact ⟨b, hbSupport, rfl⟩
-  have hnone (t : Bool) : doubleCopy r t b ≠ none := fun h =>
-    hbr (by simpa using congrArg (doubleProject r) h)
+  have hnone (t : Bool) : doubleCopy r t b ≠ none := by
+    intro h
+    apply hbr
+    calc
+      b = doubleProject r (doubleCopy r t b) := (doubleProject_copy r t b).symm
+      _ = doubleProject r none := congrArg (doubleProject r) h
+      _ = r := rfl
   have h0 := hs false
   have h1 := hs true
   have hab : doubleCopy r true b ≠ doubleCopy r false b := by
@@ -103,13 +109,16 @@ theorem mixedDouble_min_degree [Fintype V] (G : SimpleGraph V) (r b : V)
     · exact hnone false (double_support_inter G r h0 h.mem_support_right)
   have hb1 : ndegree (mixedDouble G r b) (doubleCopy r true b) = 3 := by
     change ((sameColorCap (doubledGraph G r) _ _).neighborSet _).ncard = 3
-    rw [cap_neighbor_left (doubledGraph G r) hab, Set.ncard_insert_of_notMem hn]
+    have hns : doubleCopy r false b ∉
+        (doubledGraph G r).neighborSet (doubleCopy r true b) := hn
+    rw [cap_neighbor_left (doubledGraph G r) hab, Set.ncard_insert_of_notMem hns]
     change ndegree (doubledGraph G r) _ + 1 = 3
     rw [doubledGraph_other_degree G r true hbr, hb]
   have hb0 : ndegree (mixedDouble G r b) (doubleCopy r false b) = 3 := by
     change ((sameColorCap (doubledGraph G r) _ _).neighborSet _).ncard = 3
-    have hns : ¬ (doubledGraph G r).Adj (doubleCopy r false b) (doubleCopy r true b) :=
-      fun h => hn h.symm
+    have hns : doubleCopy r true b ∉
+        (doubledGraph G r).neighborSet (doubleCopy r false b) := fun h =>
+      hn (show (doubledGraph G r).Adj (doubleCopy r false b) (doubleCopy r true b) from h).symm
     rw [cap_neighbor_right (doubledGraph G r) hab, Set.ncard_insert_of_notMem hns]
     change ndegree (doubledGraph G r) _ + 1 = 3
     rw [doubledGraph_other_degree G r false hbr, hb]
@@ -118,6 +127,7 @@ theorem mixedDouble_min_degree [Fintype V] (G : SimpleGraph V) (r b : V)
   rcases doubleVertex_eq_root_or_copy r w with hw | ⟨tag, v, hvr, hw⟩
   · have hdr := doubledGraph_root_degree G r
     rw [hw, hdr, hr] at hm
+    rw [hw]
     exact le_trans (by decide : 3 ≤ 2 * 2) hm
   · subst w
     by_cases he : v = b
