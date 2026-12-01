@@ -1,0 +1,61 @@
+#include <bits/stdc++.h>
+using namespace std;
+using U=uint64_t;
+int main(){
+ ios::sync_with_stdio(false);cin.tie(nullptr);
+ int n; long long patch=0,colors=0,surv=0,pType[6]{},cType[6]{},sType[6]{};
+ while(cin>>n){
+  int ty,deg[5];cin>>ty;for(auto &x:deg)cin>>x;
+  vector<vector<int>> g(n);
+  vector<int> f(n);U m0;cin>>m0;
+  int weight=1;
+#ifdef WEIGHTED
+  cin>>weight;
+#endif
+  for(int u=0;u<n;u++){
+   int k;cin>>f[u]>>k;while(k--){int v;cin>>v;g[u].push_back(v);}
+  }
+  patch+=weight;pType[ty]+=weight;
+  vector<pair<int,U>> cs;
+  for(int a=0;a<n;a++){
+   auto dfs=[&](auto& self,int u,U M,int d,int sec)->void{
+    if(d>=3 && u>sec && find(g[u].begin(),g[u].end(),a)!=g[u].end())cs.push_back({d,M});
+    if(d>=32)return;
+    for(int v:g[u])if(v>a && !(M>>v&1))self(self,v,M|(1ull<<v),d+1,d>1?sec:v);
+   };dfs(dfs,a,1ull<<a,1,-1);
+  }
+  sort(cs.begin(),cs.end());cs.erase(unique(cs.begin(),cs.end()),cs.end());
+  vector<int>ids;
+  array<int,5> need{},left{};
+  for(int i=1;i<6;i++)need[i-1]=deg[i-1];
+  for(int u=0;u<n;u++){
+   if(f[u]&1){if(m0>>u&1)for(int i=1;i<6;i++)if(f[u]>>i&1)--need[i-1];continue;}
+   ids.push_back(u);for(int i=1;i<6;i++)if(f[u]>>i&1)++left[i-1];
+  }
+  stable_sort(ids.begin(),ids.end(),[&](int u,int v){return __builtin_popcount(f[u])>__builtin_popcount(f[v]);});
+  auto go=[&](auto& self,int p,U M)->void{
+   if(p==int(ids.size())){
+    for(int x:need)if(x)abort();
+    colors+=weight;cType[ty]+=weight;
+    for(auto [d,b]:cs){int m=__builtin_popcountll(M&b);
+      if((d+m<=8 && 8<=d+2*m)||(d+m<=16&&16<=d+2*m)||(d+m<=32&&32<=d+2*m))return;
+    }
+    surv+=weight;sType[ty]+=weight;if(surv<=100000)cout<<"BAD "<<patch<<" "<<M<<"\n";return;
+   }
+   int u=ids[p],s=f[u]>>1;
+   for(int i=0;i<5;i++)if(s>>i&1)--left[i];
+   bool zero=true,one=true;
+   for(int i=0;i<5;i++)if(s>>i&1){zero&=need[i]<=left[i];one&=need[i]>0 && need[i]-1<=left[i];}
+   if(zero)self(self,p+1,M);
+   if(one){for(int i=0;i<5;i++)if(s>>i&1)--need[i];
+    self(self,p+1,M|(1ull<<u));
+    for(int i=0;i<5;i++)if(s>>i&1)++need[i];}
+   for(int i=0;i<5;i++)if(s>>i&1)++left[i];
+  };
+  for(int i=0;i<5;i++)if(need[i]<0 || need[i]>left[i])goto inap;
+  go(go,0,m0);
+  inap:;
+ }
+ for(int t=0;t<6;t++)cout<<t<<" "<<pType[t]<<" "<<cType[t]<<" "<<sType[t]<<"\n";
+ cout<<patch<<" "<<colors<<" "<<surv<<"\n";
+}
