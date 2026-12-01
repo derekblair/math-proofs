@@ -35,7 +35,7 @@ The headline statements use Mathlib notions only, with no custom predicates and 
 
 `proof/PROOF_1B_D10.md` is the paper proof that the Lean development follows. It went through a plan (`proof/PLAN_1B.md`) and an
 adversarial pre-build critique (`proof/CRITIQUE_1B.md`, READY-AFTER-FIXES: 2 major Lean-level issues, an instance diamond and module
-size, plus minor ones). All were applied (`audit/BUILD_REPORT.md`), except the packaged checksum guards (MINOR-1): the committed `lean/replay.sh` rebuilds all 23 modules unconditionally and diffs the axiom output, and does not run `sha256sum -c HASHES.sha256` or check upstream `.olean` availability. Those guards describe the historical `/workspace/research/STRC6/` execution, not this commit's script. The structure is that of #204: by corrected CCKP Lemma 4.3 the
+size, plus minor ones). All were applied (`audit/BUILD_REPORT.md`), except the packaged checksum guards (MINOR-1): the committed `lean/replay.sh` rebuilds all 23 modules unconditionally and diffs the axiom output, and does not run `sha256sum -c HASHES.sha256` or check upstream `.olean` availability. The earlier build report records those guards as running in the historical `/workspace/research/STRC6/` execution, not in this commit's script. The structure is that of #204: by corrected CCKP Lemma 4.3 the
 spanning subgraph of a strong clique has matching number ≤ 5; take a Tutte–Berge set U with |U| ≤ 5 and bound case by case. Only two
 steps of #204 needed Δ ≥ 11 (proof §2), and both are sharpened here:
 1. **|U| = 4, one odd component C₀ of H − U** (`CaseU4_K3`, `CaseU4_D10`): at Δ = 10 the old budget fails only when H[C₀] is a
