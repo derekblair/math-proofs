@@ -1,0 +1,5 @@
+tensor tiny controls 20 ternary/Rademacher tuples 64872 2424
+conditional scores with ineligible colors, 484 tail numerators
+all exact integer restrictions 1032 deterministic extra 36
+full root/factorization/split integer tests 24
+inhomogeneous root-normalization counterexample 4 (1, 2, 4, 3)
