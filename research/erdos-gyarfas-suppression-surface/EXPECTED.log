@@ -1,0 +1,5 @@
+synthetic-gap control 3 [(1, (2,))]
+synthetic-gap control 4 [(0, ())]
+synthetic-gap control 5 [(1, (4,))]
+synthetic-gap control 8 [(0, ()), (2, (2, 4))]
+actual marked hub control 15 matchings 1424 suppression cycles 2148 verified original cycles
