@@ -1,0 +1,3 @@
+Exact host53 zero computations: all 12,536 prior literals, 646 direct-arm fallbacks, and 246 grouped profile certificates reproduced.
+Overflow B12 and B13 final residual reports, 7 and 14 unrooted rootless-cap exceptions, both matched the freshly recomputed threshold widths.
+Independent Python and JS orbit certificates agreed on 29,261,238,471.
