@@ -1,0 +1,285 @@
+Exact native / independent Python control: 4500 masks
+Exact wide predicate / independent Python: 4947
+468 8682 215138
+P HH HJ HM HN HO HX JH JJ JM JN JO JX MH MJ MM MN MO MX NH NJ NM NN NO NX OH OJ OM ON OO OX XH XJ XM XN XO XX
+Q BB BJ BM BN BO BX JB JJ JM JN JO JX MB MJ MN MX NB NJ NM NN NO NX OB OJ ON OX XB XJ XM XN XO XX
+H BB BJ BM BN BP BX JB JJ JM JN JX MB MJ MM MN MP MX NB NJ NM NN NP NX PB PM PN PX XB XJ XM XN XP XX
+U 
+B BB BH BJ BN BX HB HH HJ HN HX JB JH JJ JN JQ JX NB NH NJ NN NQ NX QJ QN QX XB XH XJ XN XQ XX
+C CM MC MM MN MO MX NM NN OM OO OX XM XO XX
+J BB BC BH BM BO BP BQ BX CB CH CP CQ HB HC HH HM HO HP HQ HX MB MH MM MO MP MQ MX OB OH OM OO OP OQ OX PB PC PH PM PO PX QB QC QH QM QO QQ QX XB XH XM XO XP XQ XX
+O CM CP CQ JM JN JP JQ JX MC MJ MM MN MO MP MQ MX NJ NM NN NO NP NQ NX OM ON OO OP OQ OX PC PJ PM PN PO PU PX QC QJ QM QN QO QU QX UP UQ XJ XM XN XO XP XQ XX
+N BB BC BH BM BO BP BQ BX CB CH CP CQ HB HC HH HM HO HP HQ HX MB MH MM MO MP MQ MX OB OH OM OO OP OQ OX PB PC PH PM PO PX QB QC QH QM QO QQ QX XB XH XM XO XP XQ XX
+M CH CM CN CP CQ HC HH HJ HM HN HO HP HQ HU HX JH JJ JM JN JO JP JQ JX MC MH MJ MM MN MO MP MQ MX NC NH NJ NM NN NO NP NQ NX OH OJ OM ON OO OP OQ OX PC PH PJ PM PN PO PU PX QC QH QJ QM QN QO QX UH UP XH XJ XM XN XO XP XQ XX
+X BB BC BH BJ BM BN BO BP BQ BX CB CH CM CP CQ HB HC HH HJ HM HN HO HP HQ HX JB JH JJ JM JN JP JQ JX MB MC MH MJ MM MN MO MP MQ MX NB NH NJ NM NN NO NP NQ NX OB OH OM ON OO OP OQ OX PB PC PH PJ PM PN PO PQ PX QB QC QH QJ QM QN QO QP QQ QX XB XH XJ XM XN XO XP XQ XX
+P {1: Counter({('extension', 'tested'): 4782, ('extension', 'survive'): 529}), 2: Counter({('extension', 'tested'): 132578, ('extension', 'survive'): 1685}), 3: Counter({('extension', 'tested'): 2412312, ('extension', 'survive'): 293})} 293 82
+BHPHB 1
+BHPHM 6
+BHPHX 1
+BHPMH 5
+BHPMM 1
+BHPMN 5
+BHPMX 4
+BHPXB 1
+BHPXH 2
+BHPXJ 15
+BHPXM 12
+BHPXN 3
+BHPXO 20
+BHPXQ 2
+BHPXX 5
+BJPNB 4
+BJPXB 3
+BJPXH 4
+BJPXX 3
+BNPNB 1
+BNPNX 1
+BNPOX 3
+BNPXB 3
+BNPXH 1
+BNPXQ 2
+BNPXX 4
+BXPXB 3
+BXPXH 5
+BXPXN 2
+BXPXQ 3
+BXPXX 1
+HMPNB 5
+HMPXB 9
+HMPXH 5
+HMPXX 5
+HNPXJ 5
+HNPXM 6
+HNPXN 1
+HNPXX 1
+HXPXB 5
+HXPXH 1
+HXPXN 4
+HXPXQ 2
+HXPXX 3
+MHPHB 6
+MHPHX 6
+MHPXH 6
+MHPXX 1
+NHPXJ 5
+NHPXM 6
+NHPXN 1
+NHPXX 1
+NXPXB 2
+NXPXH 4
+NXPXN 1
+NXPXX 1
+QXPXB 3
+QXPXH 2
+QXPXX 1
+XHPHB 1
+XHPHM 6
+XHPHX 5
+XHPMH 5
+XHPNM 12
+XHPNX 2
+XHPXB 2
+XHPXH 2
+XHPXM 6
+XHPXN 1
+XHPXQ 2
+XHPXX 2
+XMPNB 9
+XMPXN 2
+XNPNB 1
+XNPXB 1
+XNPXH 1
+XNPXX 1
+XXPXB 1
+XXPXH 3
+XXPXN 1
+XXPXQ 1
+XXPXX 2
+Q {1: Counter({('extension', 'tested'): 1393, ('extension', 'survive'): 156}), 2: Counter({('extension', 'tested'): 35166, ('extension', 'survive'): 643}), 3: Counter({('extension', 'tested'): 880854, ('extension', 'survive'): 201})} 201 88
+BJQJH 4
+BJQNB 1
+BJQNH 5
+BJQNQ 2
+BJQXH 1
+BJQXP 5
+BNQNB 1
+BNQNH 1
+BNQNQ 2
+BNQNX 2
+BNQXH 1
+BNQXN 1
+BNQXP 2
+BXQXH 1
+BXQXN 1
+BXQXP 1
+BXQXX 2
+HJQJB 4
+HJQJH 16
+HJQMH 4
+HJQNB 4
+HJQNH 4
+HJQNQ 8
+HJQXH 4
+HJQXP 4
+HMQNB 1
+HMQNH 1
+HMQNQ 2
+HMQXH 1
+HMQXP 1
+HNQNB 1
+HNQNH 1
+HNQNQ 2
+HNQXB 1
+HNQXH 1
+HNQXP 1
+HNQXQ 2
+HXQXB 1
+HXQXH 5
+HXQXN 1
+HXQXP 2
+HXQXX 2
+JBQNH 5
+JBQXP 5
+NBQJB 1
+NBQJH 4
+NBQMH 1
+NBQNB 1
+NBQNH 1
+NBQNQ 2
+NBQXH 1
+NBQXP 1
+NBQXX 1
+NXQXB 1
+NXQXH 1
+NXQXX 1
+PXQXB 1
+PXQXH 2
+PXQXQ 2
+QJQNH 8
+QJQXP 8
+QNQNB 2
+QNQNH 2
+QNQNQ 4
+QNQXH 2
+QNQXP 2
+QXQXP 2
+XBQNB 1
+XBQNH 2
+XBQNQ 2
+XBQXH 1
+XBQXN 2
+XBQXP 1
+XJQXB 2
+XJQXH 2
+XJQXQ 4
+XMQNB 1
+XMQNH 1
+XMQXH 1
+XMQXP 1
+XNQNB 2
+XNQNX 1
+XNQXH 2
+XNQXP 1
+XNQXX 1
+XXQXB 2
+XXQXH 2
+XXQXN 1
+PREFIX CB {} 0
+PREFIX CC {2: Counter({('extension', 'tested'): 1032, ('extension', 'survive'): 1}), 3: Counter({('extension', 'tested'): 9})} 0
+PREFIX CJ {2: Counter({('extension', 'tested'): 1116, ('extension', 'survive'): 85}), 3: Counter({('extension', 'tested'): 13507, ('extension', 'survive'): 16}), 4: Counter({('extension', 'tested'): 578})} 0
+PREFIX CO {2: Counter({('extension', 'tested'): 2846, ('extension', 'survive'): 161}), 3: Counter({('extension', 'tested'): 47919, ('extension', 'survive'): 40}), 4: Counter({('extension', 'tested'): 578})} 0
+PREFIX CN {2: Counter({('extension', 'tested'): 2866, ('extension', 'survive'): 181}), 3: Counter({('extension', 'tested'): 55587, ('extension', 'survive'): 92}), 4: Counter({('extension', 'tested'): 17706, ('extension', 'survive'): 4}), 5: Counter({('extension', 'tested'): 2664})} 0
+PREFIX CM {2: Counter({('extension', 'tested'): 3678, ('extension', 'survive'): 248}), 3: Counter({('extension', 'tested'): 108434, ('extension', 'survive'): 164}), 4: Counter({('extension', 'tested'): 100658, ('extension', 'survive'): 4}), 5: Counter({('extension', 'tested'): 2664})} 0
+PREFIX CX {2: Counter({('extension', 'tested'): 3782, ('extension', 'survive'): 270}), 3: Counter({('extension', 'tested'): 121393, ('extension', 'survive'): 240}), 4: Counter({('extension', 'tested'): 128356, ('extension', 'survive'): 12}), 5: Counter({('extension', 'tested'): 6782})} 0
+PREFIX CP {2: Counter({('extension', 'tested'): 3782, ('extension', 'survive'): 270}), 3: Counter({('extension', 'tested'): 121393, ('extension', 'survive'): 240}), 4: Counter({('extension', 'tested'): 128356, ('extension', 'survive'): 12}), 5: Counter({('extension', 'tested'): 6782})} 0
+PREFIX CQ {2: Counter({('extension', 'tested'): 3782, ('extension', 'survive'): 270}), 3: Counter({('extension', 'tested'): 121393, ('extension', 'survive'): 240}), 4: Counter({('extension', 'tested'): 128356, ('extension', 'survive'): 12}), 5: Counter({('extension', 'tested'): 6782})} 0
+PREFIX CH {2: Counter({('extension', 'tested'): 3782, ('extension', 'survive'): 270}), 3: Counter({('extension', 'tested'): 121393, ('extension', 'survive'): 240}), 4: Counter({('extension', 'tested'): 128356, ('extension', 'survive'): 12}), 5: Counter({('extension', 'tested'): 6782})} 0
+FINAL C {2: Counter({('extension', 'tested'): 3782, ('extension', 'survive'): 270}), 3: Counter({('extension', 'tested'): 121393, ('extension', 'survive'): 240}), 4: Counter({('extension', 'tested'): 128356, ('extension', 'survive'): 12}), 5: Counter({('extension', 'tested'): 6782})} 0 Counter()
+PREFIX OB {} 0
+PREFIX OJ {2: Counter({('extension', 'tested'): 8090, ('extension', 'survive'): 274}), 3: Counter({('extension', 'tested'): 129304, ('extension', 'survive'): 160}), 4: Counter({('extension', 'tested'): 150160})} 0
+PREFIX OO {2: Counter({('extension', 'tested'): 29341, ('extension', 'survive'): 558}), 3: Counter({('extension', 'tested'): 358705, ('extension', 'survive'): 185}), 4: Counter({('extension', 'tested'): 150160})} 0
+PREFIX ON {2: Counter({('extension', 'tested'): 31361, ('extension', 'survive'): 634}), 3: Counter({('extension', 'tested'): 454350, ('extension', 'survive'): 465}), 4: Counter({('extension', 'tested'): 552904, ('extension', 'survive'): 30}), 5: Counter({('extension', 'tested'): 137724})} 0
+PREFIX OM {2: Counter({('extension', 'tested'): 45822, ('extension', 'survive'): 967}), 3: Counter({('extension', 'tested'): 908677, ('extension', 'survive'): 833}), 4: Counter({('extension', 'tested'): 1089363, ('extension', 'survive'): 36}), 5: Counter({('extension', 'tested'): 183382})} 0
+PREFIX OX {2: Counter({('extension', 'tested'): 47972, ('extension', 'survive'): 1099}), 3: Counter({('extension', 'tested'): 1109193, ('extension', 'survive'): 1354}), 4: Counter({('extension', 'tested'): 2034982, ('extension', 'survive'): 96}), 5: Counter({('extension', 'tested'): 324974})} 0
+PREFIX OP {2: Counter({('extension', 'tested'): 50348, ('extension', 'survive'): 1381}), 3: Counter({('extension', 'tested'): 1162094, ('extension', 'survive'): 1690}), 4: Counter({('extension', 'tested'): 2357745, ('extension', 'survive'): 291}), 5: Counter({('extension', 'tested'): 1061734})} 0
+PREFIX OQ {2: Counter({('extension', 'tested'): 50940, ('extension', 'survive'): 1432}), 3: Counter({('extension', 'tested'): 1172592, ('extension', 'survive'): 1864}), 4: Counter({('extension', 'tested'): 2560638, ('extension', 'survive'): 319}), 5: Counter({('extension', 'tested'): 1249873})} 0
+PREFIX OH {2: Counter({('extension', 'tested'): 50940, ('extension', 'survive'): 1432}), 3: Counter({('extension', 'tested'): 1172592, ('extension', 'survive'): 1864}), 4: Counter({('extension', 'tested'): 2560638, ('extension', 'survive'): 319}), 5: Counter({('extension', 'tested'): 1249873})} 0
+FINAL O {2: Counter({('extension', 'tested'): 50940, ('extension', 'survive'): 1432}), 3: Counter({('extension', 'tested'): 1172592, ('extension', 'survive'): 1864}), 4: Counter({('extension', 'tested'): 2560638, ('extension', 'survive'): 319}), 5: Counter({('extension', 'tested'): 1249873})} 0 Counter()
+PREFIX BNQBN {2: Counter({('extension', 'tested'): 2, ('extension', 'survive'): 2}), 3: Counter({('extension', 'tested'): 143, ('extension', 'survive'): 1}), 4: Counter({('extension', 'tested'): 31, ('extension', 'survive'): 1}), 5: Counter({('extension', 'tested'): 7230})} 0
+PREFIX BNQBX {2: Counter({('extension', 'tested'): 4, ('extension', 'survive'): 4}), 3: Counter({('extension', 'tested'): 286, ('extension', 'survive'): 2}), 4: Counter({('extension', 'tested'): 1086, ('extension', 'survive'): 2}), 5: Counter({('extension', 'tested'): 9951})} 0
+PREFIX BNQNB {2: Counter({('extension', 'tested'): 6, ('extension', 'survive'): 6}), 3: Counter({('extension', 'tested'): 317, ('extension', 'survive'): 3}), 4: Counter({('extension', 'tested'): 1229, ('extension', 'survive'): 3}), 5: Counter({('extension', 'tested'): 23173})} 0
+PREFIX BNQNH {2: Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8}), 3: Counter({('extension', 'tested'): 348, ('extension', 'survive'): 4}), 4: Counter({('extension', 'tested'): 1260, ('extension', 'survive'): 4}), 5: Counter({('extension', 'tested'): 36369})} 0
+PREFIX BNQNQ {2: Counter({('extension', 'tested'): 10, ('extension', 'survive'): 10}), 3: Counter({('extension', 'tested'): 379, ('extension', 'survive'): 5}), 4: Counter({('extension', 'tested'): 1262, ('extension', 'survive'): 6}), 5: Counter({('extension', 'tested'): 49542})} 0
+PREFIX BNQNX {2: Counter({('extension', 'tested'): 12, ('extension', 'survive'): 12}), 3: Counter({('extension', 'tested'): 410, ('extension', 'survive'): 6}), 4: Counter({('extension', 'tested'): 2317, ('extension', 'survive'): 8}), 5: Counter({('extension', 'tested'): 68204})} 0
+PREFIX BNQXH {2: Counter({('extension', 'tested'): 14, ('extension', 'survive'): 14}), 3: Counter({('extension', 'tested'): 1465, ('extension', 'survive'): 9}), 4: Counter({('extension', 'tested'): 2386, ('extension', 'survive'): 9}), 5: Counter({('extension', 'tested'): 85158, ('extension', 'survive'): 1}), 6: Counter({('extension', 'tested'): 29516})} 0
+PREFIX BNQXN {2: Counter({('extension', 'tested'): 16, ('extension', 'survive'): 16}), 3: Counter({('extension', 'tested'): 2520, ('extension', 'survive'): 12}), 4: Counter({('extension', 'tested'): 2479, ('extension', 'survive'): 10}), 5: Counter({('extension', 'tested'): 101364, ('extension', 'survive'): 1}), 6: Counter({('extension', 'tested'): 29516})} 0
+PREFIX BNQXP {2: Counter({('extension', 'tested'): 18, ('extension', 'survive'): 18}), 3: Counter({('extension', 'tested'): 3575, ('extension', 'survive'): 15}), 4: Counter({('extension', 'tested'): 2512, ('extension', 'survive'): 12}), 5: Counter({('extension', 'tested'): 121738, ('extension', 'survive'): 1}), 6: Counter({('extension', 'tested'): 29516})} 0
+PREFIX BXQNH {2: Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20}), 3: Counter({('extension', 'tested'): 4384, ('extension', 'survive'): 17}), 4: Counter({('extension', 'tested'): 2574, ('extension', 'survive'): 13}), 5: Counter({('extension', 'tested'): 138652, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX BXQXH {2: Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22}), 3: Counter({('extension', 'tested'): 5691, ('extension', 'survive'): 19}), 4: Counter({('extension', 'tested'): 2632, ('extension', 'survive'): 14}), 5: Counter({('extension', 'tested'): 141156, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX BXQXN {2: Counter({('extension', 'tested'): 24, ('extension', 'survive'): 24}), 3: Counter({('extension', 'tested'): 6998, ('extension', 'survive'): 21}), 4: Counter({('extension', 'tested'): 3500, ('extension', 'survive'): 15}), 5: Counter({('extension', 'tested'): 142009, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX BXQXP {2: Counter({('extension', 'tested'): 26, ('extension', 'survive'): 26}), 3: Counter({('extension', 'tested'): 8305, ('extension', 'survive'): 23}), 4: Counter({('extension', 'tested'): 3528, ('extension', 'survive'): 16}), 5: Counter({('extension', 'tested'): 167770, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX BXQXX {2: Counter({('extension', 'tested'): 28, ('extension', 'survive'): 28}), 3: Counter({('extension', 'tested'): 9612, ('extension', 'survive'): 25}), 4: Counter({('extension', 'tested'): 4906, ('extension', 'survive'): 18}), 5: Counter({('extension', 'tested'): 169047, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX HNQBN {2: Counter({('extension', 'tested'): 30, ('extension', 'survive'): 30}), 3: Counter({('extension', 'tested'): 9717, ('extension', 'survive'): 26}), 4: Counter({('extension', 'tested'): 4927, ('extension', 'survive'): 19}), 5: Counter({('extension', 'tested'): 174189, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX HNQBX {2: Counter({('extension', 'tested'): 32, ('extension', 'survive'): 32}), 3: Counter({('extension', 'tested'): 9822, ('extension', 'survive'): 27}), 4: Counter({('extension', 'tested'): 5650, ('extension', 'survive'): 21}), 5: Counter({('extension', 'tested'): 181507, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX HNQNH {2: Counter({('extension', 'tested'): 34, ('extension', 'survive'): 34}), 3: Counter({('extension', 'tested'): 9843, ('extension', 'survive'): 28}), 4: Counter({('extension', 'tested'): 5677, ('extension', 'survive'): 22}), 5: Counter({('extension', 'tested'): 190876, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX HNQNQ {2: Counter({('extension', 'tested'): 36, ('extension', 'survive'): 36}), 3: Counter({('extension', 'tested'): 9864, ('extension', 'survive'): 29}), 4: Counter({('extension', 'tested'): 5679, ('extension', 'survive'): 24}), 5: Counter({('extension', 'tested'): 200245, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX HNQXH {2: Counter({('extension', 'tested'): 38, ('extension', 'survive'): 38}), 3: Counter({('extension', 'tested'): 10587, ('extension', 'survive'): 30}), 4: Counter({('extension', 'tested'): 5706, ('extension', 'survive'): 25}), 5: Counter({('extension', 'tested'): 212274, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX HNQXP {2: Counter({('extension', 'tested'): 40, ('extension', 'survive'): 40}), 3: Counter({('extension', 'tested'): 11310, ('extension', 'survive'): 31}), 4: Counter({('extension', 'tested'): 5719, ('extension', 'survive'): 26}), 5: Counter({('extension', 'tested'): 223928, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX HNQXQ {2: Counter({('extension', 'tested'): 42, ('extension', 'survive'): 42}), 3: Counter({('extension', 'tested'): 12033, ('extension', 'survive'): 32}), 4: Counter({('extension', 'tested'): 5721, ('extension', 'survive'): 28}), 5: Counter({('extension', 'tested'): 235957, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX HXQBN {2: Counter({('extension', 'tested'): 44, ('extension', 'survive'): 44}), 3: Counter({('extension', 'tested'): 12160, ('extension', 'survive'): 33}), 4: Counter({('extension', 'tested'): 6280, ('extension', 'survive'): 29}), 5: Counter({('extension', 'tested'): 242243, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX HXQBX {2: Counter({('extension', 'tested'): 46, ('extension', 'survive'): 46}), 3: Counter({('extension', 'tested'): 12287, ('extension', 'survive'): 34}), 4: Counter({('extension', 'tested'): 7175, ('extension', 'survive'): 30}), 5: Counter({('extension', 'tested'): 247712, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX HXQNQ {2: Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48}), 3: Counter({('extension', 'tested'): 12846, ('extension', 'survive'): 35}), 4: Counter({('extension', 'tested'): 7177, ('extension', 'survive'): 32}), 5: Counter({('extension', 'tested'): 259701, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX HXQNX {2: Counter({('extension', 'tested'): 50, ('extension', 'survive'): 50}), 3: Counter({('extension', 'tested'): 13405, ('extension', 'survive'): 36}), 4: Counter({('extension', 'tested'): 8072, ('extension', 'survive'): 34}), 5: Counter({('extension', 'tested'): 272853, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 59080})} 0
+PREFIX HXQXH {2: Counter({('extension', 'tested'): 52, ('extension', 'survive'): 52}), 3: Counter({('extension', 'tested'): 14300, ('extension', 'survive'): 44}), 4: Counter({('extension', 'tested'): 8234, ('extension', 'survive'): 39}), 5: Counter({('extension', 'tested'): 306706, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX HXQXN {2: Counter({('extension', 'tested'): 54, ('extension', 'survive'): 54}), 3: Counter({('extension', 'tested'): 15195, ('extension', 'survive'): 52}), 4: Counter({('extension', 'tested'): 9998, ('extension', 'survive'): 40}), 5: Counter({('extension', 'tested'): 312480, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX HXQXP {2: Counter({('extension', 'tested'): 56, ('extension', 'survive'): 56}), 3: Counter({('extension', 'tested'): 16090, ('extension', 'survive'): 60}), 4: Counter({('extension', 'tested'): 10074, ('extension', 'survive'): 42}), 5: Counter({('extension', 'tested'): 335220, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX HXQXX {2: Counter({('extension', 'tested'): 58, ('extension', 'survive'): 58}), 3: Counter({('extension', 'tested'): 16985, ('extension', 'survive'): 68}), 4: Counter({('extension', 'tested'): 12820, ('extension', 'survive'): 44}), 5: Counter({('extension', 'tested'): 341170, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX NBQNQ {2: Counter({('extension', 'tested'): 60, ('extension', 'survive'): 60}), 3: Counter({('extension', 'tested'): 17006, ('extension', 'survive'): 70}), 4: Counter({('extension', 'tested'): 12822, ('extension', 'survive'): 46}), 5: Counter({('extension', 'tested'): 352621, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX NBQXP {2: Counter({('extension', 'tested'): 62, ('extension', 'survive'): 62}), 3: Counter({('extension', 'tested'): 17901, ('extension', 'survive'): 72}), 4: Counter({('extension', 'tested'): 12838, ('extension', 'survive'): 47}), 5: Counter({('extension', 'tested'): 366818, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX NBQXX {2: Counter({('extension', 'tested'): 64, ('extension', 'survive'): 64}), 3: Counter({('extension', 'tested'): 18796, ('extension', 'survive'): 74}), 4: Counter({('extension', 'tested'): 13734, ('extension', 'survive'): 48}), 5: Counter({('extension', 'tested'): 381479, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX NXQBX {2: Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66}), 3: Counter({('extension', 'tested'): 19061, ('extension', 'survive'): 75}), 4: Counter({('extension', 'tested'): 15865, ('extension', 'survive'): 50}), 5: Counter({('extension', 'tested'): 405181, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX NXQXX {2: Counter({('extension', 'tested'): 68, ('extension', 'survive'): 68}), 3: Counter({('extension', 'tested'): 21192, ('extension', 'survive'): 79}), 4: Counter({('extension', 'tested'): 20269, ('extension', 'survive'): 51}), 5: Counter({('extension', 'tested'): 418440, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX PXQBX {2: Counter({('extension', 'tested'): 70, ('extension', 'survive'): 70}), 3: Counter({('extension', 'tested'): 21273, ('extension', 'survive'): 80}), 4: Counter({('extension', 'tested'): 20752, ('extension', 'survive'): 52}), 5: Counter({('extension', 'tested'): 423582, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX PXQNQ {2: Counter({('extension', 'tested'): 72, ('extension', 'survive'): 72}), 3: Counter({('extension', 'tested'): 21582, ('extension', 'survive'): 83}), 4: Counter({('extension', 'tested'): 20757, ('extension', 'survive'): 54}), 5: Counter({('extension', 'tested'): 430671, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX PXQNX {2: Counter({('extension', 'tested'): 74, ('extension', 'survive'): 74}), 3: Counter({('extension', 'tested'): 21891, ('extension', 'survive'): 86}), 4: Counter({('extension', 'tested'): 21540, ('extension', 'survive'): 55}), 5: Counter({('extension', 'tested'): 433941, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX PXQXQ {2: Counter({('extension', 'tested'): 76, ('extension', 'survive'): 76}), 3: Counter({('extension', 'tested'): 22374, ('extension', 'survive'): 89}), 4: Counter({('extension', 'tested'): 21544, ('extension', 'survive'): 57}), 5: Counter({('extension', 'tested'): 445394, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX QNQBX {2: Counter({('extension', 'tested'): 84, ('extension', 'survive'): 80}), 3: Counter({('extension', 'tested'): 22428, ('extension', 'survive'): 91}), 4: Counter({('extension', 'tested'): 21652, ('extension', 'survive'): 59}), 5: Counter({('extension', 'tested'): 446060, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX QNQNQ {2: Counter({('extension', 'tested'): 92, ('extension', 'survive'): 84}), 3: Counter({('extension', 'tested'): 22430, ('extension', 'survive'): 93}), 4: Counter({('extension', 'tested'): 21660, ('extension', 'survive'): 63}), 5: Counter({('extension', 'tested'): 449376, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX XNQNX {2: Counter({('extension', 'tested'): 94, ('extension', 'survive'): 86}), 3: Counter({('extension', 'tested'): 22491, ('extension', 'survive'): 94}), 4: Counter({('extension', 'tested'): 23711, ('extension', 'survive'): 64}), 5: Counter({('extension', 'tested'): 474051, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+PREFIX XNQXX {2: Counter({('extension', 'tested'): 96, ('extension', 'survive'): 88}), 3: Counter({('extension', 'tested'): 24542, ('extension', 'survive'): 102}), 4: Counter({('extension', 'tested'): 30955, ('extension', 'survive'): 65}), 5: Counter({('extension', 'tested'): 483592, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0
+FINAL Q {2: Counter({('extension', 'tested'): 96, ('extension', 'survive'): 88}), 3: Counter({('extension', 'tested'): 24542, ('extension', 'survive'): 102}), 4: Counter({('extension', 'tested'): 30955, ('extension', 'survive'): 65}), 5: Counter({('extension', 'tested'): 483592, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 72204})} 0 Counter()
+PREFIX BHPHB {2: Counter({('extension', 'tested'): 7, ('extension', 'survive'): 2}), 3: Counter({('extension', 'tested'): 22, ('extension', 'survive'): 1}), 4: Counter({('extension', 'tested'): 57, ('extension', 'survive'): 1}), 5: Counter({('extension', 'tested'): 2849, ('extension', 'survive'): 2}), 6: Counter({('extension', 'tested'): 16663})} 0
+PREFIX BHPHX {2: Counter({('extension', 'tested'): 14, ('extension', 'survive'): 4}), 3: Counter({('extension', 'tested'): 44, ('extension', 'survive'): 2}), 4: Counter({('extension', 'tested'): 510, ('extension', 'survive'): 2}), 5: Counter({('extension', 'tested'): 5698, ('extension', 'survive'): 3}), 6: Counter({('extension', 'tested'): 35210})} 0
+PREFIX BHPXB {2: Counter({('extension', 'tested'): 21, ('extension', 'survive'): 6}), 3: Counter({('extension', 'tested'): 354, ('extension', 'survive'): 7}), 4: Counter({('extension', 'tested'): 627, ('extension', 'survive'): 3}), 5: Counter({('extension', 'tested'): 14910, ('extension', 'survive'): 4}), 6: Counter({('extension', 'tested'): 60505})} 0
+PREFIX BHPXH {2: Counter({('extension', 'tested'): 28, ('extension', 'survive'): 8}), 3: Counter({('extension', 'tested'): 664, ('extension', 'survive'): 12}), 4: Counter({('extension', 'tested'): 680, ('extension', 'survive'): 5}), 5: Counter({('extension', 'tested'): 25148, ('extension', 'survive'): 8}), 6: Counter({('extension', 'tested'): 85736})} 0
+PREFIX BHPXN {2: Counter({('extension', 'tested'): 35, ('extension', 'survive'): 10}), 3: Counter({('extension', 'tested'): 974, ('extension', 'survive'): 17}), 4: Counter({('extension', 'tested'): 1117, ('extension', 'survive'): 8}), 5: Counter({('extension', 'tested'): 34827, ('extension', 'survive'): 9}), 6: Counter({('extension', 'tested'): 91924})} 0
+PREFIX BHPXX {2: Counter({('extension', 'tested'): 42, ('extension', 'survive'): 12}), 3: Counter({('extension', 'tested'): 1284, ('extension', 'survive'): 22}), 4: Counter({('extension', 'tested'): 1810, ('extension', 'survive'): 13}), 5: Counter({('extension', 'tested'): 50663, ('extension', 'survive'): 11}), 6: Counter({('extension', 'tested'): 110723})} 0
+PREFIX BNPNB {2: Counter({('extension', 'tested'): 49, ('extension', 'survive'): 14}), 3: Counter({('extension', 'tested'): 1316, ('extension', 'survive'): 24}), 4: Counter({('extension', 'tested'): 1988, ('extension', 'survive'): 14}), 5: Counter({('extension', 'tested'): 65763, ('extension', 'survive'): 11}), 6: Counter({('extension', 'tested'): 110723})} 0
+PREFIX BNPNX {2: Counter({('extension', 'tested'): 56, ('extension', 'survive'): 16}), 3: Counter({('extension', 'tested'): 1348, ('extension', 'survive'): 26}), 4: Counter({('extension', 'tested'): 3264, ('extension', 'survive'): 15}), 5: Counter({('extension', 'tested'): 67219, ('extension', 'survive'): 11}), 6: Counter({('extension', 'tested'): 110723})} 0
+PREFIX BNPXB {2: Counter({('extension', 'tested'): 63, ('extension', 'survive'): 18}), 3: Counter({('extension', 'tested'): 2444, ('extension', 'survive'): 29}), 4: Counter({('extension', 'tested'): 3495, ('extension', 'survive'): 18}), 5: Counter({('extension', 'tested'): 98277, ('extension', 'survive'): 13}), 6: Counter({('extension', 'tested'): 152839})} 0
+PREFIX BNPXH {2: Counter({('extension', 'tested'): 70, ('extension', 'survive'): 20}), 3: Counter({('extension', 'tested'): 3540, ('extension', 'survive'): 32}), 4: Counter({('extension', 'tested'): 3552, ('extension', 'survive'): 19}), 5: Counter({('extension', 'tested'): 117354, ('extension', 'survive'): 13}), 6: Counter({('extension', 'tested'): 152839})} 0
+PREFIX BNPXX {2: Counter({('extension', 'tested'): 77, ('extension', 'survive'): 22}), 3: Counter({('extension', 'tested'): 4636, ('extension', 'survive'): 35}), 4: Counter({('extension', 'tested'): 5409, ('extension', 'survive'): 23}), 5: Counter({('extension', 'tested'): 161786, ('extension', 'survive'): 14}), 6: Counter({('extension', 'tested'): 175668})} 0
+PREFIX BXPHX {2: Counter({('extension', 'tested'): 84, ('extension', 'survive'): 24}), 3: Counter({('extension', 'tested'): 4682, ('extension', 'survive'): 38}), 4: Counter({('extension', 'tested'): 6950, ('extension', 'survive'): 25}), 5: Counter({('extension', 'tested'): 176482, ('extension', 'survive'): 15}), 6: Counter({('extension', 'tested'): 196597})} 0
+PREFIX BXPNX {2: Counter({('extension', 'tested'): 91, ('extension', 'survive'): 26}), 3: Counter({('extension', 'tested'): 5532, ('extension', 'survive'): 43}), 4: Counter({('extension', 'tested'): 8601, ('extension', 'survive'): 26}), 5: Counter({('extension', 'tested'): 195574, ('extension', 'survive'): 16}), 6: Counter({('extension', 'tested'): 197844})} 0
+PREFIX BXPXB {2: Counter({('extension', 'tested'): 98, ('extension', 'survive'): 28}), 3: Counter({('extension', 'tested'): 6890, ('extension', 'survive'): 50}), 4: Counter({('extension', 'tested'): 9036, ('extension', 'survive'): 29}), 5: Counter({('extension', 'tested'): 224402, ('extension', 'survive'): 17}), 6: Counter({('extension', 'tested'): 217985})} 0
+PREFIX BXPXH {2: Counter({('extension', 'tested'): 105, ('extension', 'survive'): 30}), 3: Counter({('extension', 'tested'): 8248, ('extension', 'survive'): 57}), 4: Counter({('extension', 'tested'): 9165, ('extension', 'survive'): 34}), 5: Counter({('extension', 'tested'): 277545, ('extension', 'survive'): 19}), 6: Counter({('extension', 'tested'): 287936})} 0
+PREFIX BXPXN {2: Counter({('extension', 'tested'): 112, ('extension', 'survive'): 32}), 3: Counter({('extension', 'tested'): 9606, ('extension', 'survive'): 64}), 4: Counter({('extension', 'tested'): 11100, ('extension', 'survive'): 36}), 5: Counter({('extension', 'tested'): 307627, ('extension', 'survive'): 19}), 6: Counter({('extension', 'tested'): 287936})} 0
+PREFIX BXPXX {2: Counter({('extension', 'tested'): 119, ('extension', 'survive'): 34}), 3: Counter({('extension', 'tested'): 10964, ('extension', 'survive'): 71}), 4: Counter({('extension', 'tested'): 14229, ('extension', 'survive'): 37}), 5: Counter({('extension', 'tested'): 315959, ('extension', 'survive'): 19}), 6: Counter({('extension', 'tested'): 287936})} 0
+PREFIX HNPXN {2: Counter({('extension', 'tested'): 124, ('extension', 'survive'): 37}), 3: Counter({('extension', 'tested'): 11006, ('extension', 'survive'): 72}), 4: Counter({('extension', 'tested'): 14230, ('extension', 'survive'): 38}), 5: Counter({('extension', 'tested'): 316984, ('extension', 'survive'): 19}), 6: Counter({('extension', 'tested'): 287936})} 0
+PREFIX HNPXX {2: Counter({('extension', 'tested'): 129, ('extension', 'survive'): 40}), 3: Counter({('extension', 'tested'): 11048, ('extension', 'survive'): 73}), 4: Counter({('extension', 'tested'): 14275, ('extension', 'survive'): 39}), 5: Counter({('extension', 'tested'): 318040, ('extension', 'survive'): 19}), 6: Counter({('extension', 'tested'): 287936})} 0
+PREFIX HXPHX {2: Counter({('extension', 'tested'): 134, ('extension', 'survive'): 45}), 3: Counter({('extension', 'tested'): 11102, ('extension', 'survive'): 74}), 4: Counter({('extension', 'tested'): 15276, ('extension', 'survive'): 41}), 5: Counter({('extension', 'tested'): 327598, ('extension', 'survive'): 19}), 6: Counter({('extension', 'tested'): 287936})} 0
+PREFIX HXPNX {2: Counter({('extension', 'tested'): 139, ('extension', 'survive'): 50}), 3: Counter({('extension', 'tested'): 11744, ('extension', 'survive'): 79}), 4: Counter({('extension', 'tested'): 17063, ('extension', 'survive'): 42}), 5: Counter({('extension', 'tested'): 329148, ('extension', 'survive'): 19}), 6: Counter({('extension', 'tested'): 287936})} 0
+PREFIX HXPXH {2: Counter({('extension', 'tested'): 144, ('extension', 'survive'): 55}), 3: Counter({('extension', 'tested'): 12742, ('extension', 'survive'): 86}), 4: Counter({('extension', 'tested'): 17210, ('extension', 'survive'): 43}), 5: Counter({('extension', 'tested'): 350033, ('extension', 'survive'): 20}), 6: Counter({('extension', 'tested'): 323479})} 0
+PREFIX HXPXN {2: Counter({('extension', 'tested'): 149, ('extension', 'survive'): 60}), 3: Counter({('extension', 'tested'): 13740, ('extension', 'survive'): 93}), 4: Counter({('extension', 'tested'): 19037, ('extension', 'survive'): 47}), 5: Counter({('extension', 'tested'): 368289, ('extension', 'survive'): 20}), 6: Counter({('extension', 'tested'): 323479})} 0
+PREFIX HXPXX {2: Counter({('extension', 'tested'): 154, ('extension', 'survive'): 65}), 3: Counter({('extension', 'tested'): 14738, ('extension', 'survive'): 100}), 4: Counter({('extension', 'tested'): 21968, ('extension', 'survive'): 50}), 5: Counter({('extension', 'tested'): 388941, ('extension', 'survive'): 21}), 6: Counter({('extension', 'tested'): 359371})} 0
+PREFIX NHPXN {2: Counter({('extension', 'tested'): 165, ('extension', 'survive'): 67}), 3: Counter({('extension', 'tested'): 14750, ('extension', 'survive'): 101}), 4: Counter({('extension', 'tested'): 21969, ('extension', 'survive'): 51}), 5: Counter({('extension', 'tested'): 390110, ('extension', 'survive'): 22}), 6: Counter({('extension', 'tested'): 370678})} 0
+PREFIX NHPXX {2: Counter({('extension', 'tested'): 176, ('extension', 'survive'): 69}), 3: Counter({('extension', 'tested'): 14762, ('extension', 'survive'): 102}), 4: Counter({('extension', 'tested'): 22014, ('extension', 'survive'): 52}), 5: Counter({('extension', 'tested'): 391318, ('extension', 'survive'): 22}), 6: Counter({('extension', 'tested'): 370678})} 0
+PREFIX NXPHX {2: Counter({('extension', 'tested'): 187, ('extension', 'survive'): 72}), 3: Counter({('extension', 'tested'): 14817, ('extension', 'survive'): 106}), 4: Counter({('extension', 'tested'): 25382, ('extension', 'survive'): 53}), 5: Counter({('extension', 'tested'): 396592, ('extension', 'survive'): 22}), 6: Counter({('extension', 'tested'): 370678})} 0
+PREFIX NXPXN {2: Counter({('extension', 'tested'): 198, ('extension', 'survive'): 75}), 3: Counter({('extension', 'tested'): 17000, ('extension', 'survive'): 113}), 4: Counter({('extension', 'tested'): 25610, ('extension', 'survive'): 54}), 5: Counter({('extension', 'tested'): 431197, ('extension', 'survive'): 23}), 6: Counter({('extension', 'tested'): 476928})} 0
+PREFIX NXPXX {2: Counter({('extension', 'tested'): 209, ('extension', 'survive'): 78}), 3: Counter({('extension', 'tested'): 19183, ('extension', 'survive'): 120}), 4: Counter({('extension', 'tested'): 33133, ('extension', 'survive'): 55}), 5: Counter({('extension', 'tested'): 435477, ('extension', 'survive'): 23}), 6: Counter({('extension', 'tested'): 476928})} 0
+PREFIX XHPHX {2: Counter({('extension', 'tested'): 222, ('extension', 'survive'): 79}), 3: Counter({('extension', 'tested'): 19214, ('extension', 'survive'): 122}), 4: Counter({('extension', 'tested'): 34025, ('extension', 'survive'): 60}), 5: Counter({('extension', 'tested'): 449984, ('extension', 'survive'): 24}), 6: Counter({('extension', 'tested'): 501828})} 0
+PREFIX XHPNX {2: Counter({('extension', 'tested'): 235, ('extension', 'survive'): 80}), 3: Counter({('extension', 'tested'): 19581, ('extension', 'survive'): 125}), 4: Counter({('extension', 'tested'): 34446, ('extension', 'survive'): 62}), 5: Counter({('extension', 'tested'): 451656, ('extension', 'survive'): 24}), 6: Counter({('extension', 'tested'): 501828})} 0
+PREFIX XHPXX {2: Counter({('extension', 'tested'): 248, ('extension', 'survive'): 81}), 3: Counter({('extension', 'tested'): 20156, ('extension', 'survive'): 132}), 4: Counter({('extension', 'tested'): 36391, ('extension', 'survive'): 64}), 5: Counter({('extension', 'tested'): 465456, ('extension', 'survive'): 24}), 6: Counter({('extension', 'tested'): 501828})} 0
+PREFIX XNPXX {2: Counter({('extension', 'tested'): 261, ('extension', 'survive'): 84}), 3: Counter({('extension', 'tested'): 22289, ('extension', 'survive'): 141}), 4: Counter({('extension', 'tested'): 44832, ('extension', 'survive'): 65}), 5: Counter({('extension', 'tested'): 466846, ('extension', 'survive'): 24}), 6: Counter({('extension', 'tested'): 501828})} 0
+PREFIX XXPXX {2: Counter({('extension', 'tested'): 274, ('extension', 'survive'): 89}), 3: Counter({('extension', 'tested'): 24985, ('extension', 'survive'): 160}), 4: Counter({('extension', 'tested'): 67757, ('extension', 'survive'): 67}), 5: Counter({('extension', 'tested'): 481302, ('extension', 'survive'): 24}), 6: Counter({('extension', 'tested'): 501828})} 0
+FINAL P {2: Counter({('extension', 'tested'): 274, ('extension', 'survive'): 89}), 3: Counter({('extension', 'tested'): 24985, ('extension', 'survive'): 160}), 4: Counter({('extension', 'tested'): 67757, ('extension', 'survive'): 67}), 5: Counter({('extension', 'tested'): 481302, ('extension', 'survive'): 24}), 6: Counter({('extension', 'tested'): 501828})} 0 Counter()
