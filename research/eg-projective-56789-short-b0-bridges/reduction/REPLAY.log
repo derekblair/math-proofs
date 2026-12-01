@@ -1,0 +1,4 @@
+1 {3: Counter({('extension', 'tested'): 5600})} Counter()
+2 {3: Counter({('extension', 'tested'): 140, ('extension', 'survive'): 20}), 4: Counter({('extension', 'tested'): 17120})} Counter()
+3 {3: Counter({('extension', 'tested'): 140, ('extension', 'survive'): 20}), 4: Counter({('extension', 'tested'): 740, ('extension', 'survive'): 40}), 5: Counter({('extension', 'tested'): 46080})} Counter()
+4 {3: Counter({('extension', 'tested'): 140, ('extension', 'survive'): 20}), 4: Counter({('extension', 'tested'): 740, ('extension', 'survive'): 40}), 5: Counter({('extension', 'tested'): 2760})} Counter()
