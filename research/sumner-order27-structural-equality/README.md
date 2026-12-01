@@ -1,0 +1,12 @@
+# Structural replacement at order 27: equality case
+
+This supplements “Structural replacement at order 27” in the [sealed bridge proof](https://github.com/derekblair/math-proofs/blob/b53e30811167c036b42ec591a3de66dbe502528e/research/sumner-deficit15-order27-bridge/PROOF.md). In the displayed degree argument, the sum is strictly above the predecessor order **except** when `b=2` and both eligible centers have degree exactly thirteen in the order-26 predecessor. Neither the census nor the mathematical result changes.
+
+Assume this equality case occurs, and call the two centers `p` and `q`. In a tree on 26 vertices the degree sum at `p,q` is 26 only if they are adjacent and all edges meet `p` or `q`. Thus all other vertices are leaves. Both centers have twelve dominant arcs and one minority arc, with the latter incident to a leaf. The common edge must therefore be dominant at both. With the orientation normalized at `p`, it is `q → p`. Each center has eleven dominant leaf edges and one minority leaf edge.
+
+There are two ways to get a predecessor certificate containing `p`:
+
+1. Exchanging `p` and `q`, matching their eleven dominant leaf edges and single minority leaf, while globally reversing arcs, gives the same normalized rooted word. An existing `q`-centered predecessor certificate thus transports to `p` by reversing arcs and the host order.
+2. More directly, the `q`-branch at `p` is a mixed 13-star with eleven outward leaves and one inward leaf. Every tournament on 23 vertices contains it. Indeed, a nonsource of outdegree at least eleven supplies the center; if there were none, the mean of eleven forces a source, and after deleting that source all 22 remaining vertices would have outdegree at most ten, contradicting their mean of 10.5. Use the one-vertex core `p`, that size-13 branch with 23 guaranteed seats, eleven incoming singletons, and one outgoing singleton. The first inward prefix requires `2·23−1=45` positions, the others grow by two to `2·24−1=47`, and the outgoing side needs one. The total width is `47+1+1=49`, as required for the predecessor.
+
+The existing same-site singleton replacement applies unchanged: the certificate contains `p` and one of the incoming singletons can be replaced by the order-two incoming branch using two additional left positions. Thus the equality case has a valid width-51 certificate in the actual order-27 tree. The roster, exact replay inputs, and all counts are unaffected.
