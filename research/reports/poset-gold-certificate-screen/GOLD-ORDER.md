@@ -1,5 +1,7 @@
 # Ordering two fixed comparisons for a Gold partition
 
+**Follow-up:** The globally most-balanced-first strengthening is [false even at width two](../poset-gold-greedy-counterexample/README.md). The local ordering statement below and its earlier bounded experiments are unchanged.
+
 Given two comparisons, choose the less probable orientation (minority) of each, with ties arbitrary. In the uniform linear-extension law, let a,b,c,d be the masses of both minority outcomes, only the first, only the second, and neither. Write p=a+b and q=a+c for the minority masses; orient their indices so p≤q≤1/2. All four atoms sum to one.
 
 The worst normalized sum of the sizes remaining after the first and second answers is
