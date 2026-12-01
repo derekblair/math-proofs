@@ -1,0 +1,36 @@
+keys 457 801
+original 111121115651112 [0, 1, 2, 9, 13, 14] pair/quintet 36 4 clauses 125 203 (0, 117, True)
+rotation 111211156511121 [0, 1, 8, 12, 13, 14] pair/quintet 36 4 clauses 125 203 (0, 117, True)
+reflection 211156511121111 [0, 1, 5, 12, 13, 14] pair/quintet 36 4 clauses 125 203 (0, 117, True)
+reflected mate 111121115651112 [1, 2, 3, 4, 5, 9] pair/quintet 36 4 clauses 125 203 (0, 117, True)
+seven residual (-1, -1, -1, 0, 1, 0, 1, 2, 4, -1, 4, 2, -1, -1, -1) native (False, 3) ordered (False, 3, 0, 0, 0)
+seven residual (-1, -1, -1, 1, 1, 0, 1, 2, 4, -1, 4, 2, -1, -1, -1) native (False, 4) ordered (False, 4, 0, 0, 0)
+seven residual (-1, -1, -1, 3, 1, 0, 1, 2, 4, -1, 4, 2, -1, -1, -1) native (False, 3) ordered (False, 3, 0, 0, 0)
+seven residual (-1, -1, -1, 4, 1, 0, 1, 2, 4, -1, 4, 2, -1, -1, -1) native (False, 18) ordered (False, 18, 1, 0, 0)
+seven residual (-1, -1, -1, 5, 1, 0, 1, 2, 4, -1, 4, 2, -1, -1, -1) native (False, 5) ordered (False, 5, 0, 0, 0)
+seven original 111121115651112 [0, 1, 2, 9, 12, 13, 14] pair/quintet 28 3 clauses 110 176 static 5 122 geometric residual zero
+seven rotation 111211156511121 [0, 1, 8, 11, 12, 13, 14] pair/quintet 28 3 clauses 110 176 static 5 122 geometric residual zero
+seven reflection 211156511121111 [0, 1, 2, 5, 12, 13, 14] pair/quintet 28 3 clauses 110 176 static 5 122 geometric residual zero
+seven reflected mate 111121115651112 [1, 2, 3, 4, 5, 6, 9] pair/quintet 28 3 clauses 110 176 static 5 122 geometric residual zero
+projection/raw placements 10 visible-order matches 10 typed table inheritance 10
+10 111121115651112 (0, 1, 2, 9, 12, 13, 14) 1 [(0, 1, ((3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (8, 8), (10, 10), (11, 11)))]
+10 111121115651112 (1, 2, 3, 4, 5, 6, 9) 1 [(4, -1, ((3, 0), (4, 14), (5, 13), (6, 12), (7, 11), (8, 10), (10, 8), (11, 7)))]
+126 111211131115515 (5, 6, 7, 8, 9, 12, 13) 1 [(9, -1, ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 11), (11, 10)))]
+136 111211221115425 (5, 6, 7, 8, 9, 12, 13) 1 [(9, -1, ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 11), (11, 10)))]
+149 111211411154115 (5, 6, 7, 8, 11, 12, 13) 1 [(9, -1, ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 10), (11, 9)))]
+159 111212121115335 (1, 2, 3, 4, 5, 12, 13) 1 [(5, 1, ((3, 6), (4, 7), (5, 8), (6, 9), (7, 10), (8, 11), (10, 14), (11, 0)))]
+159 111212121115335 (5, 6, 7, 8, 9, 12, 13) 1 [(9, -1, ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 11), (11, 10)))]
+172 111212311153215 (5, 6, 7, 8, 11, 12, 13) 1 [(9, -1, ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 10), (11, 9)))]
+184 111213211153125 (5, 6, 7, 8, 11, 12, 13) 1 [(9, -1, ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 10), (11, 9)))]
+195 111215111531115 (5, 6, 7, 10, 11, 12, 13) 1 [(9, -1, ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 9), (11, 8)))]
+verified 10 (0, 1, 2, 9, 12, 13, 14) source->target ((3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (8, 8), (10, 10), (11, 11)) remaining vectors 5 ordinary tables 31 matching keys 110 176 nodes 122
+verified 10 (1, 2, 3, 4, 5, 6, 9) source->target ((3, 0), (4, 14), (5, 13), (6, 12), (7, 11), (8, 10), (10, 8), (11, 7)) remaining vectors 5 ordinary tables 31 matching keys 110 176 nodes 122
+verified 126 (5, 6, 7, 8, 9, 12, 13) source->target ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 11), (11, 10)) remaining vectors 5 ordinary tables 31 matching keys 110 176 nodes 122
+verified 136 (5, 6, 7, 8, 9, 12, 13) source->target ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 11), (11, 10)) remaining vectors 5 ordinary tables 31 matching keys 110 176 nodes 122
+verified 149 (5, 6, 7, 8, 11, 12, 13) source->target ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 10), (11, 9)) remaining vectors 5 ordinary tables 31 matching keys 110 176 nodes 122
+verified 159 (1, 2, 3, 4, 5, 12, 13) source->target ((3, 6), (4, 7), (5, 8), (6, 9), (7, 10), (8, 11), (10, 14), (11, 0)) remaining vectors 5 ordinary tables 31 matching keys 110 176 nodes 122
+verified 159 (5, 6, 7, 8, 9, 12, 13) source->target ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 11), (11, 10)) remaining vectors 5 ordinary tables 31 matching keys 110 176 nodes 122
+verified 172 (5, 6, 7, 8, 11, 12, 13) source->target ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 10), (11, 9)) remaining vectors 5 ordinary tables 31 matching keys 110 176 nodes 122
+verified 184 (5, 6, 7, 8, 11, 12, 13) source->target ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 10), (11, 9)) remaining vectors 5 ordinary tables 31 matching keys 110 176 nodes 122
+verified 195 (5, 6, 7, 10, 11, 12, 13) source->target ((3, 4), (4, 3), (5, 2), (6, 1), (7, 0), (8, 14), (10, 9), (11, 8)) remaining vectors 5 ordinary tables 31 matching keys 110 176 nodes 122
+summary {'maps': 10, 'vectors': 50, 'nodes': 1220}
