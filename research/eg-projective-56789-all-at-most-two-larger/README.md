@@ -1,0 +1,5 @@
+# Projective 5–9: at most two larger neighbors per nonagon
+
+[Written theorem and exact derivation](PROOF.md). Start with a cubic graph polyhedrally embedded in the projective plane and all face sizes between 5 and 9. Replace any subset of vertices by triangles. If every nonagon borders at most two faces of size 7 or more, the resulting graph always has a simple cycle of length 8, 16, or 32. Within that one condition there are no restrictions on which sizes occur next to which, the cyclic positions of those neighbors, the marked vertices, or the edge-width.
+
+The new proof reduces the remaining mixed-color nonagons to isolated faces with exactly two octagon partners and excludes all those via exact local geometry and mark tests. This completes the entire at-most-two-neighbor class (not the entire projective 5–9 family or the general Erdős–Gyárfás conjecture). Earlier exact stages are pinned in PROOF.md; run `bash check.sh` and compare to REPLAY.log. The proof is not Lean-certified and makes no priority claim.
