@@ -1,0 +1,6 @@
+Hall matrix controls 512 [265, 247, 18]
+Exoo H15 1 9 spectrum [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] 14-edge path (1, 2, 4, 10, 6, 11, 14, 8, 12, 7, 13, 5, 3, 0, 9)
+Exoo H15 1 13 spectrum [5, 6, 7, 8, 9, 10, 11, 12, 13, 14] 14-edge path (1, 11, 14, 6, 10, 2, 4, 9, 0, 5, 3, 12, 8, 7, 13)
+Exoo H15 9 13 spectrum [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] 14-edge path (9, 4, 10, 2, 1, 11, 6, 14, 8, 7, 12, 3, 0, 5, 13)
+all six triangle glues preserve some dyad but none close any fixed 14-edge port route to a dyad
+H15 self and triangle port matrices are all-compatible; star and triangle witnesses need not use the same route
