@@ -1,0 +1,35 @@
+States: P0 P1 P4 P5 H0 H3 H4 B0 B2 B3 B4 O1 O2 O3 N0 N1 N2 N3 N8 N9
+P0 P1:0 H0:0 H3:0 B0:0 B2:0 O1:0 O2:0 N0:0 N1:0
+P1 P0:0 P1:01 H0:0 H3:1 B0:0 B2:1 O1:01 O2:1 N0:0 N1:1 N8:1
+P4 B4:1 O3:1 N2:1 N3:12
+P5 B4:2 O3:2 N2:2 N3:2
+H0 P0:0 P1:0 H0:0 B0:0 B2:0 O1:0 N0:0 N1:0
+H3 P0:0 P1:1 H4:0 B3:0 B4:01 O2:0 O3:01 N1:0 N2:01 N3:012 N8:2
+H4 H3:0 H4:01 B2:0 B3:01 B4:012 O1:0 O2:01 O3:012 N0:0 N1:01 N2:012 N3:012
+B0 P0:0 P1:0 H0:0 B0:0 O1:0 N0:0 N3:0
+B2 P0:0 P1:1 H0:0 H4:0 B3:0 B4:01 O2:0 O3:01 N1:0 N2:01 N3:012 N8:2
+B3 H3:0 H4:01 B2:0 B3:01 B4:012 O1:0 O2:01 O3:012 N0:0 N1:01 N2:012 N3:012
+B4 P4:1 P5:2 H3:01 H4:012 B2:01 B3:012 B4:012 O1:01 O2:012 O3:012 N0:0 N1:01 N2:012 N3:012
+O1 P0:0 P1:01 H0:0 H4:0 B0:0 B3:0 B4:01 O2:0 O3:01 N1:0 N2:01 N3:01 N8:1
+O2 P0:0 P1:1 H3:0 H4:01 B2:0 B3:01 B4:012 O1:0 O2:01 O3:012 N0:0 N1:01 N2:012 N3:012 N8:2
+O3 P4:1 P5:2 H3:01 H4:012 B2:01 B3:012 B4:012 O1:01 O2:012 O3:012 N0:0 N1:01 N2:012 N3:012
+N0 P0:0 P1:0 H0:0 H4:0 B0:0 B3:0 B4:0 O2:0 O3:0 N1:0 N2:0 N3:0
+N1 P0:0 P1:1 H0:0 H3:0 H4:01 B2:0 B3:01 B4:01 O1:0 O2:01 O3:01 N0:0 N1:01 N2:01 N3:01
+N2 P4:1 P5:2 H3:01 H4:012 B2:01 B3:012 B4:012 O1:01 O2:012 O3:012 N0:0 N1:01 N2:012 N3:012
+N3 P4:12 P5:2 H3:012 H4:012 B0:0 B2:012 B3:012 B4:012 O1:01 O2:012 O3:012 N0:0 N1:01 N2:012 N3:012
+N8 P1:1 H3:2 B2:2 O1:1 O2:2
+N9
+Exact N8 treatment and isolated-N palette arithmetic passed
+Exact dependent palettes and surviving small neighbor categories checked
+Counter({(2, 2): 20, (3, 3): 15, (1, 1): 5, (1, 2): 5, (2, 3): 5, (4, 4): 5, (0, 1): 1, (5, 5): 1})
+P4 148777 70655974 0
+P5 989675 93750299 0
+Both H3 and B2 double-edge extensions: 160008 masks, zero survive
+527 Counter({3: 185, 4: 147, 2: 96, 5: 66, 1: 18, 6: 14, 0: 1})
+Counter({(3, 'words'): 98, (4, 'words'): 60, (2, 'words'): 51, (3, 'types'): 49, (2, 'types'): 24, (4, 'types'): 24, (1, 'words'): 18, (1, 'types'): 9, (0, 'words'): 2, (0, 'types'): 1})
+active maps 74
+H3 21281 120418 0
+B2 high-pairs capped incidence orders: 48
+B2 1174578 1138885472 0
+[("((9, 0), 5, 'mask')", 6), ("((9, 0), 5, 'patch')", 1)]
+Low N0/O2/P0/P0 known diamond: six masks, zero survivors
