@@ -1,0 +1,3 @@
+import StarOuter
+#print axioms TriangleLift.polyhedral_star_outer
+#print axioms TriangleLift.polyhedral_star_lift_interval
