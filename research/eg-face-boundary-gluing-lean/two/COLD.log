@@ -1,0 +1,35 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+'TriangleLift.lift_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.indexed_lift_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.graph_lift_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.two_face_gluing' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TriangleLift.two_face_gluing : ∀ {V : Type u_1} (G : SimpleGraph V) (M : V → Bool) {u v : V} {P Q R : List V},
+  TriangleLift.IsPathWord G u v P →
+    TriangleLift.IsPathWord G u v Q →
+      TriangleLift.IsPathWord G u v R →
+        P.Disjoint Q →
+          P.Disjoint R →
+            Q.Disjoint R →
+              0 < P.length + Q.length →
+                0 < P.length + R.length →
+                  0 < Q.length + R.length →
+                    have C₁ := TriangleLift.outerWord u v P Q;
+                    have C₂ := TriangleLift.outerWord u v P R;
+                    have C := TriangleLift.outerWord u v Q R;
+                    TriangleLift.CycleWord G.Adj C₁ ∧
+                      TriangleLift.CycleWord G.Adj C₂ ∧
+                        TriangleLift.CycleWord G.Adj C ∧
+                          C.length + 2 * (P.length + 1) = C₁.length + C₂.length ∧
+                            ((List.countP M C + 2 * List.countP M P + if M u = true then 1 else 0) +
+                                if M v = true then 1 else 0) =
+                              List.countP M C₁ + List.countP M C₂
+def TriangleLift.IsPathWord.{u_1} : {V : Type u_1} → SimpleGraph V → V → V → List V → Prop :=
+fun {V} G u v P => (TriangleLift.pathWord u v P).Nodup ∧ List.IsChain G.Adj (TriangleLift.pathWord u v P)
+def TriangleLift.outerWord.{u_1} : {V : Type u_1} → V → V → List V → List V → List V :=
+fun {V} u v P Q => TriangleLift.pathWord u v P ++ Q.reverse
+'TriangleLift.two_face_gluing' depends on axioms: [propext, Classical.choice, Quot.sound]
+509bb56321da6c128dcef6b322d7f241d5ce2e8058c16b2f12094077ed3f86f8  Audit.lean
+39e027677f36e04a8c079962a08745b17db62885e79400656d5b6691b705a18b  FaceGluing.lean
+c40b2f959eee67d9c83ff15f7f9bccc8c63dc9c2ae9b0fcc9e8eb6a3906ce93f  TriangleLift.lean
+e21f29fd99c001430a297254d47209e9924c45a454fbeb55214eef4c50b634e1  TriangleLiftGraph.lean
