@@ -1,4 +1,4 @@
-# K4D13: native verification V1–V6 (coordinating session, 2026-11-30, ~16:58–17:45 PST)
+# K4D13: native verification V1–V6 (coordinating session, 2026-11-30, ~16:58–17:20 PST)
 
 **This verification is by the same coordinating session that finished the build natively, so it is not independent.**
 A fresh Neon verify is pending the agy quota reset (~Dec 2, 11 PM PST); its result will be appended here and to the PR.
