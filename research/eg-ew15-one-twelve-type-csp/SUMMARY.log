@@ -1,0 +1,9 @@
+statuses [('survives', 5478)]
+by span and status [((1, 'survives'), 2300), ((2, 'survives'), 1620), ((3, 'survives'), 810), ((4, 'survives'), 430), ((5, 'survives'), 210), ((6, 'survives'), 108)]
+search nodes [('survives', 77567)]
+span 1 independent domain product min median max 14580000 447897600 2250000000
+span 2 independent domain product min median max 32400000 583200000 2197265625
+span 3 independent domain product min median max 64800000 972000000 2400000000
+span 4 independent domain product min median max 77760000 995328000 2500000000
+span 5 independent domain product min median max 129600000 1036800000 2400000000
+span 6 independent domain product min median max 97200000 648000000 1406250000
