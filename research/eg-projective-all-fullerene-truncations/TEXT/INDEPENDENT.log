@@ -1,0 +1,17 @@
+PROOF.md: OK
+REDUCTION.md: OK
+audit.py: OK
+check-reduction.py: OK
+all-ledger.txt: OK
+all-quot.txt: OK
+all-witness.txt: OK
+small26-ledger.txt: OK
+small26v-ledger.txt: OK
+small26.log: OK
+small26v.log: OK
+tri68.log: OK
+residual.cpp: OK
+replay.sh: OK
+STREAMS.sha256: OK
+PASS 11 face palettes; exact contact/slot bounds; 22 six-seat masks; Petersen 15 core 8-cycles, 120 three-mark truncations
+PASS independent audit: 975 quotients, 33972 mark patterns, 124 explicit residual cycles
