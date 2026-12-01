@@ -1,4 +1,4 @@
-import SharpKLExpGrid
+import SharpKLFastGrid
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -11,8 +11,8 @@ def bandUnit25 : Nat := 2^25
 def floorCap32 (L : Nat) : Nat := min 32768 (L/bandUnit25)
 
 def bandCap18 (L U : Nat) : Nat :=
-  if bandScale35 ≤ L then kernelGrid18 (floorCap32 L)
-  else if U ≤ bandScale35 then kernelGrid18 (ceilDiv U bandUnit25)
+  if bandScale35 ≤ L then kernelFastGrid18 (floorCap32 L)
+  else if U ≤ bandScale35 then kernelFastGrid18 (ceilDiv U bandUnit25)
   else kernelPeak18
 
 theorem ceilDiv_le_of_le_mul {x d k : Nat} (hd : 0 < d) (hx : x ≤ k*d) :
@@ -64,7 +64,7 @@ theorem bandCap18_sound {z : ℝ} {L U : Nat}
       norm_num
       exact_mod_cast hM
     exact kernel_right_band ((grid_real_le_of_int hMul).trans hL) h1
-      (kernelGrid18_sound (floorCap32 L))
+      (kernelFastGrid18_sound (show floorCap32 L≤32768 from min_le_left _ _))
   · rw [if_neg ha]
     by_cases hb : U ≤ bandScale35
     · rw [if_pos hb]
@@ -76,7 +76,7 @@ theorem bandCap18_sound {z : ℝ} {L U : Nat}
         exact_mod_cast hJ
       have hMul := le_ceilDiv_mul U bandUnit25 (by decide)
       exact kernel_left_band (hU.trans (grid_real_ge_of_int hMul)) h1
-        (kernelGrid18_sound (ceilDiv U bandUnit25))
+        (kernelFastGrid18_sound (hJ.trans (by decide : 1024≤32768)))
     · rw [if_neg hb]
       exact kernelPeak18_sound z
 
