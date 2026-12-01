@@ -1,6 +1,7 @@
 -- Root module for the `Mathproofs` library.
 import Mathproofs.Basic
 import Mathproofs.NumberTheory
+import Mathproofs.GroupTheory.C2Cancellation
 import Mathproofs.Combinatorics
 import Mathproofs.Topology
 import Mathproofs.Dynamics
