@@ -1,0 +1,7 @@
+# Projective degrees 5–9: every quota-four neighborhood and unrestricted no-mixed reduction
+
+[Full quota-four proof](full-quota-four/PROOF.md): finite simple connected cubic polyhedral cellular projective-plane cores with face sizes 5–9 have an 8-, 16-, or 32-cycle after arbitrary partial triangle truncation when each nonagon has at most four larger neighbors (size 7, 8, or 9). There is no degree-type or spacing restriction. This extends the earlier separated-four theorem, not the whole unrestricted case.
+
+[No-mixed theorem](no-mixed-smaller/PROOF.md): without any quota bound, each nonagon's smaller neighbors must have a single color in a counterexample. It leaves exactly the following necessary disjunction for a potential remaining obstruction: a low nonagon with at least five larger neighbors; a high nonagon with a deeply interior zero-mark heptagon neighbor; or a nonagon with no smaller neighbor. The proof does not rule these out.
+
+Both corrected exact enumerators were rerun independently from fresh source. In the quota-four replay the corrected script printed one additional empty final-stage counter on each of 16 lines, with identical tested/surviving counts and identical remainder. The expected transcript here includes precisely those empty counters for deterministic bytewise replay. The no-mixed transcript matched the sealed archive byte for byte. Run `bash replay.sh`. The quota-four and no-mixed case coverage are not Lean-formalized; the full Erdős–Gyárfás conjecture remains open.
