@@ -21,7 +21,8 @@ private theorem cap_walk_parity [DecidableEq V] (c : V → Bool)
       constructor
       · intro h
         have hm := (SimpleGraph.fromEdgeSet_adj _).mp e
-        rcases Set.mem_union.mp hm.1 with hG | hcap
+        have hu : s(x, y) ∈ G.edgeSet ∨ s(x, y) ∈ ({s(a, b)} : Set (Sym2 V)) := hm.1
+        rcases hu with hG | hcap
         · exact (hc ((SimpleGraph.mem_edgeSet G).mp hG) h).elim
         · exact Set.mem_singleton_iff.mp hcap
       · intro h
@@ -54,7 +55,8 @@ theorem even_cycle_of_sameColorCap [DecidableEq V] (c : V → Bool)
     intro e he
     have hmem := p.edges_subset_edgeSet he
     rw [sameColorCap, SimpleGraph.edgeSet_fromEdgeSet] at hmem
-    rcases Set.mem_union.mp hmem.1 with hG | hs
+    have hu : e ∈ G.edgeSet ∨ e ∈ ({s(a, b)} : Set (Sym2 V)) := hmem.1
+    rcases hu with hG | hs
     · exact hG
     · exact (hn ((Set.mem_singleton_iff.mp hs) ▸ he)).elim
   refine ⟨p.transfer G htransfer, ?_, ?_⟩
