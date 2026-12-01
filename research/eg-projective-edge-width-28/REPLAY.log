@@ -1,0 +1,39 @@
+type 1 2 14 0,1
+type 2 2 32 0
+type 3 3 6 0,1,2,3
+type 4 4 40 0,1,2,3
+type 5 3 6 0,1,2,3
+type 6 3 30 0
+type 7 4 40 0
+type 8 4 16 0,1,3,4
+type 9 5 26 0,1,3,4,5,6,7
+type 10 5 26 0,1,2,3,4,5
+type 11 6 24 0,1,2,3,4,5,6,7,8
+type 12 8 32 0,1,2,3,4,5,6,7,8,9,10
+type 13 5 38 0,1,2,3,4,5,6
+type 14 6 12 0,1,2,3,4,5,6,7
+type 15 3 30 0
+type 16 3 42 0
+type 17 4 40 0
+type 18 5 26 0,1,2,3,4,5,6,7
+type 19 5 38 0,1,3,4,5,6,7,8
+type 20 3 60 0
+type 21 4 64 0
+type 22 5 38 0,1,2,3
+type 23 6 30 0,1,2,3,4
+type 24 5 20 0,1,2,3,4
+type 25 6 12 0,1,2,3,4,5,6
+type 26 4 22 0,1,2,3
+type 27 5 14 0,1,2,3,4
+type 28 5 32 0,1,2,3
+type 29 6 6 0,1,2,3,4,5,6
+type 30 6 0 0,1,2,3,4,5,6
+type 31 4 28 0,1,2,3
+type 32 5 20 0,1,2,3,4
+type 33 4 40 0,1,3,4
+type 34 5 32 0,1,2,3,4,5
+type 35 6 48 0,1,2,3,4,5,6,7,8
+type 36 8 32 0,1,2,3,4,5,6,7,8,9
+64 route budgets: depths and chunk arithmetic checked through k=63
+48-seat canonical support words 1604 all have a 21–24 seat sector
+66-seat e28 rotation cases (('distance', 32104), ('face_off', 502), ('possible', 502), ('rim', 494))
