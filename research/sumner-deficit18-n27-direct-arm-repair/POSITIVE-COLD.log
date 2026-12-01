@@ -1,0 +1,92 @@
+{"b":13,"MAX":5,"checked":170,"miss":0,"missingRows":0}
+{"b":14,"MAX":5,"checked":1020,"miss":0,"missingRows":0}
+{"b":16,"MAX":5,"checked":6277,"miss":0,"missingRows":0}
+{"b":17,"MAX":5,"checked":57224,"miss":0,"missingRows":0}
+50 34 8 155
+50 34 9 0
+50 34 10 0
+50 34 11 0
+50 34 12 0
+50 34 13 0
+50 34 14 0
+50 35 9 0
+50 35 10 0
+50 35 11 0
+50 35 12 0
+50 35 13 0
+50 35 14 0
+50 36 9 0
+50 36 10 0
+50 36 11 0
+50 36 12 0
+50 36 13 0
+50 37 10 0
+50 37 11 0
+50 37 12 0
+50 37 13 0
+50 38 11 0
+50 38 12 0
+50 39 11 0
+50 39 12 0
+51 34 8 49
+51 34 9 0
+51 34 10 0
+51 34 11 0
+51 34 12 0
+51 34 13 0
+51 34 14 0
+51 35 9 0
+51 35 10 0
+51 35 11 0
+51 35 12 0
+51 35 13 0
+51 35 14 0
+51 36 9 0
+51 36 10 0
+51 36 11 0
+51 36 12 0
+51 36 13 0
+51 37 10 0
+51 37 11 0
+51 37 12 0
+51 37 13 0
+51 38 11 0
+51 38 12 0
+51 39 11 0
+51 39 12 0
+Counter({(50, 34, 8): 155, (51, 34, 8): 49})
+{"M":34,"L":8,"cores":106,"pseudo":1755,"unique":287,"passed":287,"adaptive":[],"missing":0,"S":[]}
+{"M":34,"L":9,"cores":21,"pseudo":5156,"unique":427,"passed":427,"adaptive":[],"missing":0,"S":[]}
+{"M":34,"L":10,"cores":11,"pseudo":6636,"unique":161,"passed":161,"adaptive":[],"missing":0,"S":[]}
+{"M":34,"L":11,"cores":1,"pseudo":1512,"unique":19,"passed":19,"adaptive":[],"missing":0,"S":[]}
+{"M":34,"L":12,"cores":1,"pseudo":1650,"unique":38,"passed":38,"adaptive":[],"missing":0,"S":[]}
+{"M":34,"L":13,"cores":0,"pseudo":0,"unique":0,"passed":0,"adaptive":[],"missing":0,"S":[]}
+{"M":34,"L":14,"cores":0,"pseudo":0,"unique":0,"passed":0,"adaptive":[],"missing":0,"S":[]}
+{"M":35,"L":9,"cores":107,"pseudo":23076,"unique":1370,"passed":1370,"adaptive":[],"missing":0,"S":[]}
+{"M":35,"L":10,"cores":21,"pseudo":30520,"unique":1165,"passed":1157,"adaptive":[[4,4],[4,4],[4,4],[4,4],[4,4],[4,4],[4,4],[4,4]],"missing":0,"S":[]}
+{"M":35,"L":11,"cores":11,"pseudo":23688,"unique":283,"passed":283,"adaptive":[],"missing":0,"S":[]}
+{"M":35,"L":12,"cores":1,"pseudo":3150,"unique":27,"passed":27,"adaptive":[],"missing":0,"S":[]}
+{"M":35,"L":13,"cores":1,"pseudo":1650,"unique":41,"passed":41,"adaptive":[],"missing":0,"S":[]}
+{"M":35,"L":14,"cores":0,"pseudo":0,"unique":0,"passed":0,"adaptive":[],"missing":0,"S":[]}
+{"M":36,"L":9,"cores":307,"pseudo":90199,"unique":5420,"passed":5420,"adaptive":[],"missing":0,"S":[]}
+{"M":36,"L":10,"cores":107,"pseudo":108640,"unique":3878,"passed":3878,"adaptive":[],"missing":0,"S":[]}
+{"M":36,"L":11,"cores":21,"pseudo":70602,"unique":2168,"passed":2168,"adaptive":[],"missing":0,"S":[]}
+{"M":36,"L":12,"cores":11,"pseudo":31500,"unique":410,"passed":410,"adaptive":[],"missing":0,"S":[]}
+{"M":36,"L":13,"cores":1,"pseudo":2400,"unique":31,"passed":31,"adaptive":[],"missing":0,"S":[]}
+{"M":37,"L":10,"cores":307,"pseudo":313075,"unique":15049,"passed":15049,"adaptive":[],"missing":0,"S":[]}
+{"M":37,"L":11,"cores":107,"pseudo":212898,"unique":7150,"passed":7150,"adaptive":[],"missing":0,"S":[]}
+{"M":37,"L":12,"cores":21,"pseudo":69860,"unique":2713,"passed":2712,"adaptive":[[4,4]],"missing":0,"S":[]}
+{"M":37,"L":13,"cores":11,"pseudo":16560,"unique":414,"passed":414,"adaptive":[],"missing":0,"S":[]}
+{"M":38,"L":11,"cores":307,"pseudo":478667,"unique":25604,"passed":25604,"adaptive":[],"missing":0,"S":[]}
+{"M":38,"L":12,"cores":107,"pseudo":181356,"unique":8125,"passed":8125,"adaptive":[],"missing":0,"S":[]}
+{"M":39,"L":11,"cores":1226,"pseudo":834729,"unique":72284,"passed":72271,"adaptive":[[4,4],[4,4],[4,4],[4,4],[4,4],[4,4],[4,4],[4,4],[4,4],[4,4],[4,4],[4,4],[4,4]],"missing":0,"S":[]}
+{"M":39,"L":12,"cores":307,"pseudo":331807,"unique":24722,"passed":24722,"adaptive":[],"missing":0,"S":[]}
+D18-N27-B17-HIGH-SCORE-DH-CORE-CONTROL-PASS 26 22 88
+slot-ready 1350767
+single-mark corrections 432474
+actual-multiple-mark table ready 973906
+27 125848620453 1350767 289499 684407 125846295780 29261181789 155107477569 {(16, 10): 837492, (15, 10): 136156, (14, 10): 65322, (16, 11): 152301, (13, 10): 33800, (15, 11): 24270, (12, 10): 19968, (14, 11): 11259, (16, 12): 26766, (11, 10): 11200, (13, 11): 5660, (15, 12): 4126, (10, 10): 7722, (12, 11): 3003, (14, 12): 1860, (16, 13): 4499, (11, 11): 1920, (13, 12): 840, (15, 13): 674, (12, 12): 507, (14, 13): 273, (16, 14): 728, (13, 13): 140, (15, 14): 98, (14, 14): 45, (16, 15): 105, (15, 15): 16, (16, 16): 17}
+higher signature count 462 alias signature count 2419
+positive corrections 757926 positive 120237213818
+strict zero 5609081962
+ROOT-N27-POSITIVE-COLD-PASS
