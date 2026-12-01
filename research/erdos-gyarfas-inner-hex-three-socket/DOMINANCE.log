@@ -1,0 +1,5 @@
+hypothetical dominated boundary triples [(1, 1, 4), (1, 1, 10), (1, 1, 15)] perimeters [6, 12, 17]
+ceiling 32 arithmetic domination implies spectral inclusion for orders ≤ 17
+ceiling 64 arithmetic domination implies spectral inclusion for orders ≤ 33
+ceiling 128 arithmetic domination implies spectral inclusion for orders ≤ 65
+ceiling 256 arithmetic domination implies spectral inclusion for orders ≤ 129
