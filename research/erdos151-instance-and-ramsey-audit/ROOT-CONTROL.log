@@ -1,0 +1,72 @@
+K4-free labelled order-six graphs: 27626, triangles across graphs: 49360, exact expectation equality: 256
+11303
+None
+11303
+0 1
+1 1
+2 1
+3 2
+4 1
+5 1
+6 1
+7 1
+8 1
+9 1
+10 1
+11 1
+12 1
+13 1
+14 1
+15 1
+16 1
+17 2
+18 1
+19 1
+20 1
+21 1
+22 1
+23 3
+24 1
+25 1
+26 1
+27 2
+28 1
+29 1
+30 1
+31 1
+32 1
+33 1
+34 1
+35 2
+36 2
+37 1
+38 1
+39 1
+40 1
+41 1
+42 1
+43 1
+44 1
+45 1
+46 1
+47 2
+48 1
+49 1
+50 3
+51 1
+exact independent sets 9–12: 368199 103478 11303 0
+NO, neighborhoods total 4231; candidate triples after initial pair bound 2621
+exact independent sets 8–12: 691176 368199 103478 11303 0
+NO, neighborhoods total 158282; candidate triples after initial pair bound 66990
+searched=16, found=43
+searched=32, found=77
+searched=48, found=98
+searched=64, found=116
+searched=80, found=132
+searched=96, found=148
+searched=112, found=162
+searched=128, found=174
+searched=144, found=176
+searched=160, found=181
+searched=176, found=185
+NO: at most 256 processed, 185 graphs discovered
