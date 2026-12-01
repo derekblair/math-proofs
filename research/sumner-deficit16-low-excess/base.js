@@ -1,0 +1,159 @@
+// Outward-only arm replay. Argument controls maximum outward excess (default eleven).
+const max=typeof process==="undefined"?11:Number(process.argv[2]||11);
+const universal=[0,1,2,4,6,8,10,15,18,20,21,22,23,24];
+if(!Number.isInteger(max)||max<1||max>12)throw Error("Choose outward excess between 1 and 12");
+const catalogue=Array.from({length:max},()=>[]);
+const count=new Array(max+1).fill(0),center=[...count],arm=[...count],residual=[...count];
+const totalRooted=[0,1,2,7,26,107,458,2058,9498,44947,216598,1059952,5251806];
+const totalOut=[1,1,3,10,39,160,702,3177,14830,70678,342860,1686486,8393681];
+const fork=[];
+function create(children){
+ let size=1,attachedLeaves=0;
+ for(const edge of children){size+=edge.node.size;attachedLeaves+=edge.node.attachedLeaves;}
+ attachedLeaves||=1;
+ const leaves=attachedLeaves+Number(children.length===1);
+ let bound=universal[size];
+ if(size>=3){
+  if(leaves===2)bound=size+Number([3,5,7].includes(size)); // Conservative for these three whole path orders.
+  else{
+   bound=Math.min(bound,Math.ceil(1.5*(size+leaves)-2),4*size-2*leaves-4);
+   if(leaves===3&&size>=5)bound=Math.min(bound,size+1);
+   if(leaves>=size-2)bound=Math.min(bound,2*size-2);
+  }
+ }
+ return {size,attachedLeaves,delta:bound-size,children};
+}
+const single=create([]);
+const edgeCatalogue=Array.from({length:max},()=>[]);
+function forests(total,signed,receive,picked=[],smallest=1,start=0){
+ if(!total){receive(picked);return;}
+ for(let b=smallest;b<=total;b++){
+  const bin=signed?edgeCatalogue[b]:catalogue[b];
+  if(!bin)continue;
+  for(let i=b===smallest?start:0;i<bin.length;i++){
+   picked.push(bin[i]);
+   forests(total-b,signed,receive,picked,b,i);
+   picked.pop();
+  }
+ }
+}
+for(let b=1;b<max;b++){
+ forests(b-1,true,choices=>catalogue[b].push(create(choices.slice())));
+ for(const node of catalogue[b])edgeCatalogue[b].push({node,out:false},{node,out:true});
+ if(catalogue[b].length!==totalRooted[b])throw Error("Rooted inventory mismatch "+b);
+}
+
+const memo=new WeakMap();
+function spineDelta(node){
+ const known=memo.get(node);
+ if(known!==undefined)return known;
+ const original=node.delta;
+ if(!original)return 0;
+ const adj=[];
+ function build(N){
+  const v=adj.length;adj.push([]);
+  for(const e of N.children){
+   const j=build(e.node);
+   adj[v].push([j,e.out]);adj[j].push([v,!e.out]);
+  }
+  return v;
+ }
+ build(node);
+ function component(start,parent){
+  let n=0,l=0,starBalance=null,anti=true;
+  function visit(v,p){
+   const degree=adj[v].length-Number(v===start), edges=adj[v].filter(e=>e[0]!==p);
+   const signs=v===start?edges:adj[v];
+   if(degree===2&&signs[0][1]!==signs[1][1])anti=false;
+   if(degree<=1)l++;
+   else starBalance=signs.some(e=>e[1])&&signs.some(e=>!e[1]);
+   n++;
+   for(const [j] of edges)visit(j,v);
+  }
+  visit(start,parent);
+  let u=universal[n];
+  if(n>=3){
+   if(l===2)u=n+Number(anti&&[3,5,7].includes(n));
+   else{
+    u=Math.min(u,Math.ceil(1.5*(n+l)-2),4*n-2*l-4);
+    if(l===3&&n>=5)u=Math.min(u,n+1);
+    if(l>=n-2)u=Math.min(u,2*n-2);
+    if(l===n-1&&starBalance)u=Math.min(u,2*n-3);
+   }
+  }
+  return [n,u-n];
+ }
+ const parts=adj.map((edges,v)=>edges.map(([j])=>component(j,v)));
+ const path=[];
+ function width(jobs){
+  jobs.sort((a,b)=>b[1]-a[1]);
+  let added=0,M=0;
+  for(const [b,t] of jobs){added+=b;M=Math.max(M,2*added+t-1);}
+  return M;
+ }
+ let best=node.size+original;
+ function pathSearch(v){
+  path.push(v);
+  const L=[],R=[],h=path.length;
+  for(let i=0;i<h;i++)for(const [k,[j,out]] of adj[path[i]].entries()){
+   if(path.includes(j))continue;
+   const [b,d]=parts[path[i]][k], offset=out?h-1-i:i;
+   (out?R:L).push([b,2*d+offset]);
+  }
+  best=Math.min(best,h+width(L)+width(R));
+  for(const [j,out] of adj[v])if(out)pathSearch(j);
+  path.pop();
+ }
+ for(let i=0;i<adj.length;i++)pathSearch(i);
+ const result=best-node.size;
+ if(result<0)throw Error("Impossible recursive seat value");
+ memo.set(node,result);
+ return result;
+}
+function queue(jobs,order,refined=false){
+ // Twenty-seven offset buckets are enough here: 2*delta-depth ranges from -12 to 22.
+ const sums=new Int16Array(36);
+ for(const j of jobs)sums[2*(refined?spineDelta(j.node):j.node.delta)-j.depth+13]+=j.node.size;
+ let prefix=0;
+ for(let h=sums.length-1;h>=0;h--)if(sums[h]){
+  prefix+=sums[h];
+  if(2*prefix+h-13>2*order)return false;
+ }
+ return true;
+}
+function directedArm(node,depth,order,jobs,refined=false){
+ const before=jobs.length;
+ for(const edge of node.children)if(edge.out)jobs.push({node:edge.node,depth});
+ const total=jobs.reduce((v,j)=>v+j.node.size,0);
+ if(queue(jobs,total,refined)){jobs.length=before;return true;}
+ for(let i=before;i<jobs.length;i++){
+  const chosen=jobs[i],last=jobs.pop();
+  if(i<jobs.length)jobs[i]=last;
+  const good=directedArm(chosen.node,depth+1,order,jobs,refined);
+  if(i<jobs.length){jobs[i]=chosen;jobs.push(last);}
+  else jobs.push(chosen);
+  if(good){jobs.length=before;return true;}
+ }
+ jobs.length=before;
+ return false;
+}
+const refinedCenter=[...residual],refinedArm=[...residual];
+function classify(e,branches){
+ count[e]++;
+ const jobs=[{node:single,depth:0},...branches.map(node=>({node,depth:0}))];
+ if(queue(jobs,e+1)){center[e]++;return;}
+ for(let i=1;i<jobs.length;i++){
+  if(directedArm(jobs[i].node,1,e+1,jobs.filter((_,j)=>j!==i))){arm[e]++;return;}
+ }
+ if(queue(jobs,e+1,true)){refinedCenter[e]++;return;}
+ for(let i=1;i<jobs.length;i++){
+  if(directedArm(jobs[i].node,1,e+1,jobs.filter((_,j)=>j!==i),true)){refinedArm[e]++;return;}
+ }
+ residual[e]++;
+}
+for(let e=0;e<=max;e++){
+ forests(e,false,B=>classify(e,B));
+ if(e===max)forests(e-1,true,C=>classify(e,[create(C)]));
+ if(count[e]!==totalOut[e])throw Error("Outward inventory mismatch "+e+" reported "+count[e]);
+}
+console.log(JSON.stringify({count,center,arm,refinedCenter,refinedArm,residual}));
