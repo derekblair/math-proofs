@@ -1,0 +1,19 @@
+Counter({'masks': 2309}) 0 0
+Q1 marked-edge holders [(5, 4), (6, 3), (7, 2), (7, 3), (8, 1), (8, 2), (9, 1)]
+No-N2 compatible actual marked corner rows: [((7, 3), (7, 3), 1, (12, 4)), ((7, 3), (8, 2), 1, (13, 3)), ((7, 3), (9, 1), 1, (14, 2)), ((8, 2), (8, 2), 1, (14, 2)), ((8, 2), (9, 1), 1, (15, 1)), ((9, 1), (9, 1), 1, (16, 0))]
+X0 rim degree demands at 9 [4, 5, 4, 5, 4, 5, 4, 5, 4] sum 40
+X0 rim degree demands at 10 [5, 5, 5, 5, 5, 5, 5, 5, 5, 5] sum 50
+Natural-max10 arithmetic controls passed
+{1: Counter({('extension', 'tested'): 3})} Counter()
+0 0 1369
+P 
+Q 
+H 
+U 
+B 
+C 
+J 
+O 
+N 
+M 
+X 
