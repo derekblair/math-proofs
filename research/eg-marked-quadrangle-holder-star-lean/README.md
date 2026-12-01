@@ -1,0 +1,9 @@
+# Marked quadrangle holder star and an ordinary-holder exclusion
+
+A Q1 facial word has length 4 with exactly one marked vertex o. From the global cubic face system Lean derives the two distinct other facial holders f,g at o, the other endpoint s of their mutual facial edge, and the exact three-face outer simple graph cycle. If their facial lengths are d,e, their mark counts m,n, and t counts the marked endpoints of o--s, then 1 ≤ t ≤ 2 and the actual outer cycle has length d+e−2 and marked count m+n−1−t. The two edges from Q1 to the other holders are both mixed. q1_holder_lifts proves each integer in the resulting interval occurs as the length of an actual simple cycle in the triangle truncation.
+
+Under avoidance of all four sizes 4,8,16,32, q1_not_all_ordinary_holders proves the two other holders cannot both have lengths 4..9 and avoid N2/N8/N9 (nonagon marks 2,8,9). It derives from actual cycles the face intervals, mixed Q1–holder pair intervals, mutual-holder pair interval, and marked and unmarked endpoint capacity constraints. The bounded arithmetic theorem q1_ordinary_star_forces16 shows t=1 and the outer (perimeter, marks) must lie among (12,4),(13,3),(14,2),(15,1),(16,0), all realizing 16. The graph theorem therefore uses a genuine forbidden lift, not just an arithmetic model.
+
+The theorem does not eliminate Q1 with larger or exceptional holders, infer the combinatorial face model from a topological map, or prove Erdős–Gyárfás.
+
+Replay with Lean 4.34.1 and Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612, earlier modules through HeptagonTree, and StarOuter.lean SHA 98dbdc586800f5871e72ae90aa5c3d41a2a1e4019ad2c313aeaa282b8e7dfb91. With these on LEAN_PATH run lean -o Q1HolderStar.olean Q1HolderStar.lean; lean AuditQ1.lean. COLD.log records fresh host compile and independent import, no warnings, only propext, Classical.choice, Quot.sound.

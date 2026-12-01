@@ -1,0 +1,81 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+98dbdc586800f5871e72ae90aa5c3d41a2a1e4019ad2c313aeaa282b8e7dfb91  StarOuter.lean
+7af336a52c07528d35f6370c472476fe72323c06a3870531c7d1f0cc1bd814fe  HeptagonTree.lean
+'TriangleLift.q1_holder_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.QuadrangleHolders.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.q1_holder_lifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.q1_ordinary_star_forces16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.q1_not_all_ordinary_holders' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TriangleLift.q1_holder_boundary : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V}
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) {q : ι} {o : V},
+  (F.word q).length = 4 →
+    List.countP M (F.word q) = 1 → o ∈ F.word q → M o = true → ∃ f g s B, TriangleLift.QuadrangleHolders F M o q f g s B
+@TriangleLift.q1_holder_lifts : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V}
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) {q : ι} {o : V},
+  (F.word q).length = 4 →
+    List.countP M (F.word q) = 1 →
+      o ∈ F.word q →
+        M o = true →
+          ∀ (port : V → V → Fin 3),
+            (∀ (v : V), M v = true → ∀ {x y : V}, G.Adj v x → G.Adj v y → port v x = port v y → x = y) →
+              (∀ (v : V), M v = false → ∀ {w : V}, G.Adj v w → port v w = 0) →
+                ∃ f g s B,
+                  TriangleLift.QuadrangleHolders F M o q f g s B ∧
+                    have d := (F.word f).length + (F.word g).length - 2;
+                    have m :=
+                      List.countP M (F.word f) + List.countP M (F.word g) - 1 - TriangleLift.endpointCharge M o s;
+                    ∀ k ≤ m,
+                      ∃ U, TriangleLift.CycleWord (TriangleLift.truncatedGraph G M port).Adj U ∧ U.length = d + m + k
+@TriangleLift.q1_ordinary_star_forces16 : ∀ {d e m n t : ℕ},
+  4 ≤ d →
+    d ≤ 9 →
+      4 ≤ e →
+        e ≤ 9 →
+          1 ≤ m →
+            m ≤ d →
+              1 ≤ n →
+                n ≤ e →
+                  TriangleLift.avoidsTargets d m →
+                    TriangleLift.avoidsTargets e n →
+                      TriangleLift.avoidsTargets (d + 2) m →
+                        TriangleLift.avoidsTargets (e + 2) n →
+                          (d = 9 → m ≠ 2 ∧ m ≠ 8 ∧ m ≠ 9) →
+                            (e = 9 → n ≠ 2 ∧ n ≠ 8 ∧ n ≠ 9) →
+                              1 ≤ t →
+                                t ≤ 2 →
+                                  t ≤ m →
+                                    t ≤ n →
+                                      2 - t ≤ d - m →
+                                        2 - t ≤ e - n →
+                                          TriangleLift.avoidsTargets (d + e - 2) (m + n - t) →
+                                            t = 1 ∧
+                                              (d + e - 2 = 12 ∧ m + n - 1 - t = 4 ∨
+                                                  d + e - 2 = 13 ∧ m + n - 1 - t = 3 ∨
+                                                    d + e - 2 = 14 ∧ m + n - 1 - t = 2 ∨
+                                                      d + e - 2 = 15 ∧ m + n - 1 - t = 1 ∨
+                                                        d + e - 2 = 16 ∧ m + n - 1 - t = 0) ∧
+                                                d + e - 2 + (m + n - 1 - t) ≤ 16 ∧ 16 ≤ d + e - 2 + 2 * (m + n - 1 - t)
+@TriangleLift.q1_not_all_ordinary_holders : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V}
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) (port : V → V → Fin 3),
+  TriangleLift.AvoidsFourTargets G M port →
+    ∀ {q : ι} {o : V},
+      (F.word q).length = 4 →
+        List.countP M (F.word q) = 1 →
+          o ∈ F.word q →
+            M o = true →
+              (∀ (f : ι),
+                  f ≠ q →
+                    o ∈ F.word f →
+                      4 ≤ (F.word f).length ∧
+                        (F.word f).length ≤ 9 ∧
+                          ((F.word f).length = 9 →
+                            List.countP M (F.word f) ≠ 2 ∧
+                              List.countP M (F.word f) ≠ 8 ∧ List.countP M (F.word f) ≠ 9)) →
+                False
+'TriangleLift.q1_holder_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.q1_holder_lifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.q1_ordinary_star_forces16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.q1_not_all_ordinary_holders' depends on axioms: [propext, Classical.choice, Quot.sound]
+58af644661056d965896fcbe941792611f28db3029a79c7bf263597b87aefbe1  AuditQ1.lean
+725c7247cb545f8ac978cf677fff6c6f93f1191f19ed9725a7a761420e5e6eb6  Q1HolderStar.lean
