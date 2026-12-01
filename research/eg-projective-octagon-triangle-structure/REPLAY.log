@@ -1,0 +1,7 @@
+Counter({(3, 3): 7, (2, 2): 3, (1, 1): 1, (1, 2): 1, (2, 3): 1, (3, 4): 1})
+1 300 5130000 3648
+2 3600 18187200 0
+3 10368 14338944 0
+Exactly four leaf labelings survive the four induced-subpatch tests; all are the same bowtie up to swaps
+1 625 640000 0
+C3 annulus: 189840 marked rows, 1368 bare survivors, 1332 low-flank rows, 0 after detours
