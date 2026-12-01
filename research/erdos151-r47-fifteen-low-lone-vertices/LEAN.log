@@ -1,0 +1,13 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Erdos151R47.table_affine' depends on axioms: [propext, Quot.sound]
+'Erdos151R47.neighbor_affine' depends on axioms: [propext, Quot.sound]
+'Erdos151R47.marked_penalty' depends on axioms: [propext, Quot.sound]
+'Erdos151R47.sixteen_contradiction' depends on axioms: [propext, Quot.sound]
+'Erdos151R47.fifteen_edges_423' depends on axioms: [propext, Quot.sound]
+'Erdos151R47.fifteen_low_neighbor_impossible' depends on axioms: [propext, Quot.sound]
+'Erdos151R47.fifteen_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151R47.four_low_bound' depends on axioms: [propext, Quot.sound]
+'Erdos151R47.four_distinct_deficits' depends on axioms: [propext, Quot.sound]
+'Erdos151R47.deficient_cycle_degree' depends on axioms: [propext, Quot.sound]
+'Erdos151R47.missing_color_edges' depends on axioms: [propext, Quot.sound]
+'Erdos151R47.lower_color_contradiction' depends on axioms: [propext, Quot.sound]
