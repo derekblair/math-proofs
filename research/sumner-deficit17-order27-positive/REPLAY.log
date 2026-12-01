@@ -1,0 +1,6 @@
+{"B":13,"O":4,"Qmin":44,"profile":1328,"fail":[]}
+{"B":14,"O":3,"Qmin":46,"profile":7018,"fail":[]}
+{"B":15,"O":2,"Qmin":48,"profile":21311,"fail":[]}
+{"B":16,"O":1,"Qmin":50,"profile":51234,"fail":[]}
+{"partitions":658,"overload":[[11,[12]],[12,[13]],[13,[13,2]],[13,[14]],[14,[14,2]],[14,[15]],[15,[14,2,2]],[15,[15,2]],[15,[14,3]],[15,[16]]]}
+SUMNER-DEFICIT17-ORDER27-ALL-POSITIVE-INDEPENDENT-CHECK-PASS
