@@ -84,4 +84,61 @@ theorem sameColorCap_no_dyadic [DecidableEq V] (c : V → Bool)
 #print axioms EGThreeDefects.even_cycle_of_sameColorCap
 #print axioms EGThreeDefects.sameColorCap_no_dyadic
 
+/-- If an augmented walk does not use the new edge, its old-graph transfer is valid. -/
+private theorem cap_edges_from_old {a b v w : V}
+    (p : (sameColorCap G a b).Walk v w) (hn : s(a, b) ∉ p.edges) :
+    ∀ e ∈ p.edges, e ∈ G.edgeSet := by
+  intro e he
+  have hmem := p.edges_subset_edgeSet he
+  rw [sameColorCap, SimpleGraph.edgeSet_fromEdgeSet] at hmem
+  rcases hmem.1 with hG | hcap
+  · exact hG
+  · exact (hn ((Set.mem_singleton_iff.mp hcap) ▸ he)).elim
+
+private theorem path_of_cap_first {a b : V}
+    (p : (sameColorCap G a b).Walk a a) (hp : p.IsCycle) (hs : p.snd = b) :
+    ∃ q : G.Walk b a, q.IsPath ∧ q.length + 1 = p.length := by
+  have hc : (SimpleGraph.Walk.cons (p.adj_snd hp.not_nil) p.tail).IsCycle := by
+    rw [p.cons_tail_eq hp.not_nil]
+    exact hp
+  obtain ⟨hpath, hn⟩ := (SimpleGraph.Walk.cons_isCycle_iff p.tail _).mp hc
+  have heq : s(a, p.snd) = s(a, b) := congrArg (fun x => s(a, x)) hs
+  rw [heq] at hn
+  have htransfer := cap_edges_from_old p.tail hn
+  let q := p.tail.transfer G htransfer
+  have hq : q.IsPath := (SimpleGraph.Walk.isPath_transfer htransfer).mpr hpath
+  have hlen : q.length = p.tail.length := p.tail.length_transfer htransfer
+  refine ⟨q.copy hs rfl, (SimpleGraph.Walk.isPath_copy q hs rfl).mpr hq, ?_⟩
+  rw [SimpleGraph.Walk.length_copy, hlen]
+  exact SimpleGraph.Walk.length_tail_add_one hp.not_nil
+
+/-- An actual simple cycle after adding one edge either transfers unchanged to the old graph
+or consists of an old simple terminal path plus the new edge, in one of its orientations. -/
+theorem cycle_or_old_path_of_cap [DecidableEq V] {a b v : V}
+    (p : (sameColorCap G a b).Walk v v) (hp : p.IsCycle) :
+    (∃ q : G.Walk v v, q.IsCycle ∧ q.length = p.length) ∨
+      (∃ q : G.Walk b a, q.IsPath ∧ q.length + 1 = p.length) := by
+  by_cases hm : s(a, b) ∈ p.edges
+  · right
+    have ha := p.fst_mem_support_of_mem_edges hm
+    let c := p.rotate a ha
+    have hc : c.IsCycle := hp.rotate ha
+    have hmem : s(a, b) ∈ c.edges := (p.rotate_edges a ha).perm.mem_iff.mpr hm
+    have hba : b ∈ c.toSubgraph.neighborSet a :=
+      SimpleGraph.Walk.adj_toSubgraph_iff_mem_edges.mpr hmem
+    rw [hc.neighborSet_toSubgraph_endpoint] at hba
+    push _ ∈ _ at hba
+    rcases hba with h | h
+    · obtain ⟨q, hq, hl⟩ := path_of_cap_first c hc h.symm
+      exact ⟨q, hq, hl.trans (p.length_rotate a ha)⟩
+    · have hs : c.reverse.snd = b := (c.snd_reverse).trans h.symm
+      obtain ⟨q, hq, hl⟩ := path_of_cap_first c.reverse hc.reverse hs
+      exact ⟨q, hq, hl.trans (c.length_reverse.trans (p.length_rotate a ha))⟩
+  · left
+    have ht := cap_edges_from_old p hm
+    exact ⟨p.transfer G ht, (SimpleGraph.Walk.isCycle_transfer ht).mpr hp,
+      p.length_transfer ht⟩
+
+#print axioms EGThreeDefects.cycle_or_old_path_of_cap
+
 end EGThreeDefects
