@@ -1,0 +1,33 @@
+# The high moving-defect quarter at a≥240
+
+Let G have order 3·2^a, N=O₂(G), and σ an action of a Sylow 3 generator. Set k=log₂|N| and [N:C_N(σ)]=4^r. The total number of isomorphism types with r≥k/10 fits in one quarter of the clean class-two target count at order 2^(a+2) for every a≥240. It is a scoped upper bound, not a statement about all groups at these orders. No Lean verification or priority claim is made.
+
+## Elementary tower and dyadic normalization
+
+The transitive action of G on the three cosets of a Sylow 2-subgroup has kernel a normal 2-group and quotient C₃ or S₃ (the transitive subgroups of S₃). This kernel is O₂(G) because neither quotient has a nontrivial normal 2-subgroup. Thus k=a or a−1. In the latter case choose a lift v of a transposition normalizing the chosen Sylow-three subgroup; the Frattini argument on the preimage of the normal C₃ gives such a lift. Its conjugation τ inverts σ and v²=w is σ-fixed. The data (N,σ,τ,w) determine an upper count via the usual extension presentation. Only this parameterization, not a splitting over the 2-kernel, is used.
+
+Refine Φ(N) in the group N⋊C₃ by equivariant central Frattini factors: each minimal elementary normal factor inside this normal 2-group is central under N, since its fixed subspace under N is nonzero and invariant under C₃, and is an irreducible C₃ module. Reverse the tower. Its elementary head has fixed rank s and moving multiplicity t (one moving plane W has binary dimension two); write x,y for the numbers of fixed lines and moving planes added. All stages retain the head representation V=S^s⊕W^t. Coprime fixed-point lifting gives k=s+x+2t+2y and r=t+y. Initially H²(V,F₂) is the polynomial degree-two space; over F₄, separating the two nontrivial weight spaces gives fixed dimension m=s(s+1)/2+t² and moving multiplicity v=st+t(t+1)/2.
+
+In a fixed-line step the transgression loses a fixed direction and at most restores one square direction, and H¹ tensored with the kernel contributes at most (s,t) in (fixed dimension,moving multiplicity). In a moving-plane step one W is lost by transgression, and Sym²(W) contributes at most (1,1); H¹⊗W contributes (2t,s+t), using W⊗W=1²⊕W. Hence the unconditional increases are (s,t) and (2t+1,s+t) respectively. One fixed extension costs at most 2^m choices at current fixed dimension m, and one moving extension at most 2^(2v) at current moving multiplicity v; these count equivariant extension classes, with any lift of order three unique up to relative conjugation in the 2-group of extension derivations. An occurrence of W before F contributes one more bit than F before W, so the sum of all order weights is the Gaussian coefficient Gaussian(x+y,x). Before that sum the exponent is precisely
+  x(s(s+1)/2+t²)+2y(st+t(t+1)/2)+s·binomial(x,2)+2(s+t)·binomial(y,2)+2txy.
+This explains the base exponent used below.
+
+For the target m=a+2, choose integers k₀,l with k₀+l=m and k₀−2l the unique -3,-2 or -1 equivalent to m modulo3. Write n=k₀(k₀+1)/2. Count elementary central extensions of the elementary k₀-head by fixed l-dimensional kernels using ordered l quadratic coordinate forms. Among 2^(ln) tuples, the fraction dependent is at most 2^(l−n). The fraction with any nonzero head vector having polar contraction column rank ≤1 is at most 2^(2m−1−k₀l), from the union bound for the k₀−1 transverse columns of an l-by-(k₀−1) matrix to have rank≤1. Each fraction is ≤1/4 here, so at least half the tuples remain. Independence makes the kernel exactly the Frattini subgroup, hence unmarked targets divide by at most |GL(k₀)||GL(l)|≤2^(k₀²+l²). A split-normal C₄ generator would lie outside Frattini and have all commutators in its square line, contrary to the polar rank condition; so these targets are clean. Their count is at least 2^[ln−k₀²−l²−1]. Direct expansion shows ln−k₀²−l²−(2m³/27−4m²/9) is respectively m/3−2, m/3−26/27, 2m/9−7/27 for the three choices of k₀−2l. In particular the clean exponent is ≥2a³/27−a−3 in the stated range.
+
+## Linear-defect comparison r≥k/10 at a≥240
+
+In the established normal equivariant Frattini tower, write s for the fixed head rank, t for the moving head multiplicity, x for the fixed depth, y for the moving depth, so r=t+y, k=s+x+2r. Put u=s+x=k−2r. The base exponent before Gaussian order weights expands to
+  E=E₃−sy,
+  E₃=½ sx u+r²u−xy²−st²+tyr.
+The sum over orders is Gaussian(x+y,x)≤4·2^(xy)≤4·2^(k²/8): in the Gaussian product the infinite denominator is bounded below by 1/4; for example the first three factors have product21/64, and the remainder is at least 1−Σ_(i≥4)2^(−i)=7/8. The product bound xy≤(k−2r)r≤k²/8 follows by completing the square.
+
+For r≤k/3, substitute s=u/2+z, x=u/2−z, t=r/2+w, y=r/2−w. Then
+  E₃=u³/8+3ur²/4+r³/4−[(u/2)z²+(u+r)w²+2rzw].
+The quadratic subtracted is positive semidefinite: its determinant is k(k−3r)/2 and its diagonal entries are nonnegative. The normalized upper cubic in ρ=r/k is 1/8−3ρ/4+9ρ²/4−9ρ³/4, with derivative −3(1−3ρ)²/4. On [1/10,1/3] its maximum is 281/4000. For r≥k/3 use instead E₃≤u³/8+u r²+r³/4 by dropping the two nonpositive terms and using sx≤u²/4 and ty≤r²/4. The normalized derivative is −3/4+5ρ−33ρ²/4, zero only at 3/11 and 1/3, so over [1/3,1/2] its maximum is 11/216 <281/4000.
+
+For the quotient-S₃ case, enumerate underlying (N,σ) by that same normal protocol. Then projected τ choices cost at most |GL(s,2)||GL(t,4)|≤2^(s²+2t²), since the fixed part is linear and the moving part σ-semilinear. The old generic relative lift bound, not a marked-tower lift, costs 2^[sx+t(x+2y)], and the square w costs 2^(s+x). The total quadratic contribution of this multiplier is at most (k−2r)²+kr, by grouping s²+sx and 2t²+t(x+2y) separately. For ρ∈[1/10,1/2], the convex quadratic 1−3ρ+4ρ² has maximum ≤3/4. Including Gaussian orders and summing the at most (a+1)^3 bins in each of the two branches yields a total upper with logarithm at most
+  (281/4000)a³+(7/8)a²+a+3+3log₂(a+1).
+The dyadic clean reservoir is at least 2^[2a³/27−a−3] by the earlier exact Higman-style lower bound. The difference exceeds 2 for a≥240: bound 3log₂(a+1)≤3a, and compare (413/108000)a³ with (7/8)a²+5a+8, using the monotonic scaled inequality checked at 240. Thus the entire high-defect population needs less than one quarter of the clean pool for a≥240. This statement does not assert that other residuals fit simultaneously unless checked.
+
+
+The exact scalar replay checks 83,520 normal raw-formula rows as a sanity control and certifies the rational threshold margin 1256 at a=240. The inequalities are derived analytically for all larger a, not extrapolated from these rows.
