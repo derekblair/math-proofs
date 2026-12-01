@@ -1,0 +1,25 @@
+EGHKChargePacking.Packing.classify (p : Packing) (deficit : ℕ) (hmin : 64 ≤ p.seats) (hmax : p.seats ≤ 71)
+  (hg : p.PositiveGain deficit) :
+  p.seats = 66 ∧
+    p.sizeSix = 11 ∧
+      p.n1 = 0 ∧
+        p.n2 = 0 ∧ p.n3 = 0 ∧ p.n4 = 0 ∧ p.n5 = 0 ∧ p.n7 = 0 ∧ p.n8 = 0 ∧ p.other6 = 0 ∧ p.t29 ≤ 1 ∧ p.t29 + p.t30 = 11
+EGHKChargePacking.Packing.forbidden (p : Packing) (deficit : ℕ) (hmin : 64 ≤ p.seats) (hmax : p.seats ≤ 71)
+  (hne : p.seats ≠ 66) : ¬p.PositiveGain deficit
+EGHKChargePacking.Packing.allowed_minimum (g : ℕ) (hg : g ≤ 1) :
+  have p := { n1 := 0, n2 := 0, n3 := 0, n4 := 0, n5 := 0, t29 := g, t30 := 11 - g, other6 := 0, n7 := 0, n8 := 0 };
+  p.seats = 66 ∧ p.PositiveGain (6 * g)
+EGHKChargePacking.Block.histogram_seats (bs : List Block) : (Block.histogram bs).seats = (List.map Block.size bs).sum
+EGHKChargePacking.Block.histogram_deficit (bs : List Block) :
+  (Block.histogram bs).lowerDeficit = (List.map Block.minDeficit bs).sum
+EGHKChargePacking.Block.classify_list (bs : List Block) (k deficit : ℕ) (hk : (List.map Block.size bs).sum = k)
+  (h₁ : 64 ≤ k) (h₂ : k ≤ 71) (hd : (List.map Block.minDeficit bs).sum ≤ deficit) (hg : deficit < 144 - 2 * k) :
+  k = 66 ∧
+    List.count Block.t29 bs + List.count Block.t30 bs = 11 ∧
+      List.count Block.t29 bs ≤ 1 ∧ ∀ b ∈ bs, b = Block.t29 ∨ b = Block.t30
+'EGHKChargePacking.Packing.classify' depends on axioms: [propext, Quot.sound]
+'EGHKChargePacking.Packing.forbidden' depends on axioms: [propext, Quot.sound]
+'EGHKChargePacking.Packing.allowed_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGHKChargePacking.Block.histogram_seats' depends on axioms: [propext, Quot.sound]
+'EGHKChargePacking.Block.histogram_deficit' depends on axioms: [propext, Quot.sound]
+'EGHKChargePacking.Block.classify_list' depends on axioms: [propext, Quot.sound]
