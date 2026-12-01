@@ -1,0 +1,7 @@
+PASS 11 face types, 50 ordered contacts, 22 valid critical cyclic words
+PASS 7 exact lift intervals, C5 chord test, complete 8-triangle saturated ring inventory
+COLLAR splits 19 valid mark assignments 2128
+PASS mixed B2/B4/B4 collar, survivors 0
+3 Counter({(3, 3, 3, 3, 3, 5): 2, (3, 3, 3, 3, 4, 4): 1})
+K5 cellular rotation region families 3 Counter({(3, 3, 3, 3, 3, 5): 2, (3, 3, 3, 3, 4, 4): 1})
+Counter({(0, 'colors'): 2358, (1, 'colors'): 2358, (2, 'colors'): 260, (0, 'patch'): 63, (1, 'patch'): 63, (2, 'patch'): 10}) survivors 0
