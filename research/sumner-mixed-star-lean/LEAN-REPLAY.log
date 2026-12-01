@@ -1,0 +1,10 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Mathlib revision d13f23b723b8a846827a245b89c10fc7d3f11612
+fe9a81ebc1795d7a9a4fe583bd8b7564311490f3ad04a8a9f74414aca3b0a18b  MixedStar.lean
+'HubEmbedding.mixed_star_embeds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.mixed_star_two_n_sub_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+HubEmbedding.mixed_star_two_n_sub_three.{u_1} {V : Type u_1} [DecidableEq V] (a : V → V → Prop) [DecidableRel a]
+  [Fintype V] (ha : HubEmbedding.IsTournament a) {d r : ℕ} (hd : 0 < d) (hr : 0 < r)
+  (hm : 2 * Fintype.card (Option (Fin d ⊕ Fin r)) - 3 ≤ Fintype.card V) :
+  ∃ f, ∀ {u v : Option (Fin d ⊕ Fin r)}, HubEmbedding.MixedStarArc u v → a (f u) (f v)
+'HubEmbedding.mixed_star_two_n_sub_three' depends on axioms: [propext, Classical.choice, Quot.sound]
