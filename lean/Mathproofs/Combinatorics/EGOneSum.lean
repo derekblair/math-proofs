@@ -32,7 +32,8 @@ private theorem cycle_tail_avoids_root
     {x : V} (p : L.Walk x x) (hp : p.IsCycle) (hroot : x = r ∨ r ∉ p.support) :
     r ∉ p.tail.support.dropLast := by
   have htail : ¬ p.tail.Nil := Walk.not_nil_of_ne (p.adj_snd hp.not_nil).ne.symm
-  have hconcat := p.tail.support_dropLast_concat htail
+  have hconcat : p.tail.support.dropLast ++ [x] = p.tail.support := by
+    simpa only [p.tail.support_dropLast htail] using p.tail.support_dropLast_concat htail
   rcases hroot with hxr | hr
   · subst x
     have hn : (p.tail.support.dropLast ++ [r]).Nodup :=
@@ -68,8 +69,8 @@ private theorem cycle_one_side_when_root_at_start_or_absent
     (∀ e ∈ p.edges, e ∈ A.edgeSet) ∨ (∀ e ∈ p.edges, e ∈ B.edgeSet) := by
   rcases hcover (p.adj_snd hp.not_nil) with ha | hb
   · exact Or.inl (cycle_left_of_first_edge hcover hsep p hp hroot ha)
-  · exact Or.inr (cycle_left_of_first_edge (fun h => (hcover h).symm)
-      (fun hB hA => hsep hA hB) p hp hroot hb)
+  · exact Or.inr (cycle_left_of_first_edge (by intro a b h; exact (hcover h).symm)
+      (by intro a hB hA; exact hsep hA hB) p hp hroot hb)
 
 /-- If two simple graphs overlap in support at most at one root, every union
 cycle is wholly in one summand. This is the edge-level form of 1-sum containment. -/
@@ -78,7 +79,7 @@ theorem cycle_edges_of_one_sum [DecidableEq V] (A B : SimpleGraph V) (r : V)
     {x : V} (p : (A ⊔ B).Walk x x) (hp : p.IsCycle) :
     (∀ e ∈ p.edges, e ∈ A.edgeSet) ∨ (∀ e ∈ p.edges, e ∈ B.edgeSet) := by
   have hcover : ∀ ⦃x y : V⦄, (A ⊔ B).Adj x y → A.Adj x y ∨ B.Adj x y :=
-    fun h => h
+    by intro a b h; exact h
   by_cases hr : r ∈ p.support
   · have hrot := cycle_one_side_when_root_at_start_or_absent hcover hsep
       (p.rotate r hr) (hp.rotate hr) (Or.inl rfl)
