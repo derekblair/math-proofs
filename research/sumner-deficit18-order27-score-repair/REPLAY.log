@@ -1,0 +1,2 @@
+PASS 405 exact score rows; 400 cross-gap rows, 5 pure degree rows: [(7, 8, 35), (7, 9, 33), (7, 9, 34), (7, 9, 35), (8, 8, 35)]
+PASS maximum indegree 26 pruning contradiction: seven losses require deficit 56 > 51
