@@ -1,0 +1,9 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Erdos151R40.table_affine' depends on axioms: [propext, Quot.sound]
+'Erdos151R40.mark_penalty' depends on axioms: [propext, Quot.sound]
+'Erdos151R40.thirteen_four_deficit' depends on axioms: [propext, Quot.sound]
+'Erdos151R40.actual_wing_counts' depends on axioms: [propext, Quot.sound]
+'Erdos151R40.exact_combined_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151R40.upper_endpoint_incidence' depends on axioms: [propext, Quot.sound]
+'Erdos151R40.vertex_official_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151R40.final_adjacent_count' does not depend on any axioms
