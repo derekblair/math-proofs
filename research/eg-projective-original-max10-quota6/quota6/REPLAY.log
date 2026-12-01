@@ -1,0 +1,222 @@
+Exact native / independent Python control: 4500 masks
+468 8682 215138
+P HH HJ HM HN HO HX JH JJ JM JN JO JX MH MJ MM MN MO MX NH NJ NM NN NO NX OH OJ OM ON OO OX XH XJ XM XN XO XX
+Q BB BJ BM BN BO BX JB JJ JM JN JO JX MB MJ MN MX NB NJ NM NN NO NX OB OJ ON OX XB XJ XM XN XO XX
+H BB BJ BM BN BP BX JB JJ JM JN JX MB MJ MM MN MP MX NB NJ NM NN NP NX PB PM PN PX XB XJ XM XN XP XX
+U 
+B BB BH BJ BN BX HB HH HJ HN HX JB JH JJ JN JQ JX NB NH NJ NN NQ NX QJ QN QX XB XH XJ XN XQ XX
+C CM MC MM MN MO MX NM NN OM OO OX XM XO XX
+J BB BC BH BM BO BP BQ BX CB CH CP CQ HB HC HH HM HO HP HQ HX MB MH MM MO MP MQ MX OB OH OM OO OP OQ OX PB PC PH PM PO PX QB QC QH QM QO QQ QX XB XH XM XO XP XQ XX
+O CM CP CQ JM JN JP JQ JX MC MJ MM MN MO MP MQ MX NJ NM NN NO NP NQ NX OM ON OO OP OQ OX PC PJ PM PN PO PU PX QC QJ QM QN QO QU QX UP UQ XJ XM XN XO XP XQ XX
+N BB BC BH BM BO BP BQ BX CB CH CP CQ HB HC HH HM HO HP HQ HX MB MH MM MO MP MQ MX OB OH OM OO OP OQ OX PB PC PH PM PO PX QB QC QH QM QO QQ QX XB XH XM XO XP XQ XX
+M CH CM CN CP CQ HC HH HJ HM HN HO HP HQ HU HX JH JJ JM JN JO JP JQ JX MC MH MJ MM MN MO MP MQ MX NC NH NJ NM NN NO NP NQ NX OH OJ OM ON OO OP OQ OX PC PH PJ PM PN PO PU PX QC QH QJ QM QN QO QX UH UP XH XJ XM XN XO XP XQ XX
+X BB BC BH BJ BM BN BO BP BQ BX CB CH CM CP CQ HB HC HH HJ HM HN HO HP HQ HX JB JH JJ JM JN JP JQ JX MB MC MH MJ MM MN MO MP MQ MX NB NH NJ NM NN NO NP NQ NX OB OH OM ON OO OP OQ OX PB PC PH PJ PM PN PO PQ PX QB QC QH QJ QM QN QO QP QQ QX XB XH XJ XM XN XO XP XQ XX
+P {1: Counter({('extension', 'tested'): 4782, ('extension', 'survive'): 529}), 2: Counter({('extension', 'tested'): 132578, ('extension', 'survive'): 1685}), 3: Counter({('extension', 'tested'): 2412312, ('extension', 'survive'): 293})} 293 82
+BHPHB 1
+BHPHM 6
+BHPHX 1
+BHPMH 5
+BHPMM 1
+BHPMN 5
+BHPMX 4
+BHPXB 1
+BHPXH 2
+BHPXJ 15
+BHPXM 12
+BHPXN 3
+BHPXO 20
+BHPXQ 2
+BHPXX 5
+BJPNB 4
+BJPXB 3
+BJPXH 4
+BJPXX 3
+BNPNB 1
+BNPNX 1
+BNPOX 3
+BNPXB 3
+BNPXH 1
+BNPXQ 2
+BNPXX 4
+BXPXB 3
+BXPXH 5
+BXPXN 2
+BXPXQ 3
+BXPXX 1
+HMPNB 5
+HMPXB 9
+HMPXH 5
+HMPXX 5
+HNPXJ 5
+HNPXM 6
+HNPXN 1
+HNPXX 1
+HXPXB 5
+HXPXH 1
+HXPXN 4
+HXPXQ 2
+HXPXX 3
+MHPHB 6
+MHPHX 6
+MHPXH 6
+MHPXX 1
+NHPXJ 5
+NHPXM 6
+NHPXN 1
+NHPXX 1
+NXPXB 2
+NXPXH 4
+NXPXN 1
+NXPXX 1
+QXPXB 3
+QXPXH 2
+QXPXX 1
+XHPHB 1
+XHPHM 6
+XHPHX 5
+XHPMH 5
+XHPNM 12
+XHPNX 2
+XHPXB 2
+XHPXH 2
+XHPXM 6
+XHPXN 1
+XHPXQ 2
+XHPXX 2
+XMPNB 9
+XMPXN 2
+XNPNB 1
+XNPXB 1
+XNPXH 1
+XNPXX 1
+XXPXB 1
+XXPXH 3
+XXPXN 1
+XXPXQ 1
+XXPXX 2
+Q {1: Counter({('extension', 'tested'): 1393, ('extension', 'survive'): 156}), 2: Counter({('extension', 'tested'): 35166, ('extension', 'survive'): 643}), 3: Counter({('extension', 'tested'): 880854, ('extension', 'survive'): 201})} 201 88
+BJQJH 4
+BJQNB 1
+BJQNH 5
+BJQNQ 2
+BJQXH 1
+BJQXP 5
+BNQNB 1
+BNQNH 1
+BNQNQ 2
+BNQNX 2
+BNQXH 1
+BNQXN 1
+BNQXP 2
+BXQXH 1
+BXQXN 1
+BXQXP 1
+BXQXX 2
+HJQJB 4
+HJQJH 16
+HJQMH 4
+HJQNB 4
+HJQNH 4
+HJQNQ 8
+HJQXH 4
+HJQXP 4
+HMQNB 1
+HMQNH 1
+HMQNQ 2
+HMQXH 1
+HMQXP 1
+HNQNB 1
+HNQNH 1
+HNQNQ 2
+HNQXB 1
+HNQXH 1
+HNQXP 1
+HNQXQ 2
+HXQXB 1
+HXQXH 5
+HXQXN 1
+HXQXP 2
+HXQXX 2
+JBQNH 5
+JBQXP 5
+NBQJB 1
+NBQJH 4
+NBQMH 1
+NBQNB 1
+NBQNH 1
+NBQNQ 2
+NBQXH 1
+NBQXP 1
+NBQXX 1
+NXQXB 1
+NXQXH 1
+NXQXX 1
+PXQXB 1
+PXQXH 2
+PXQXQ 2
+QJQNH 8
+QJQXP 8
+QNQNB 2
+QNQNH 2
+QNQNQ 4
+QNQXH 2
+QNQXP 2
+QXQXP 2
+XBQNB 1
+XBQNH 2
+XBQNQ 2
+XBQXH 1
+XBQXN 2
+XBQXP 1
+XJQXB 2
+XJQXH 2
+XJQXQ 4
+XMQNB 1
+XMQNH 1
+XMQXH 1
+XMQXP 1
+XNQNB 2
+XNQNX 1
+XNQXH 2
+XNQXP 1
+XNQXX 1
+XXQXB 2
+XXQXH 2
+XXQXN 1
+WORDS 99789
+B H {2: Counter({('extension', 'tested'): 7, ('extension', 'survive'): 2}), 3: Counter({('extension', 'tested'): 378, ('extension', 'survive'): 16}), 4: Counter({('extension', 'tested'): 6731, ('extension', 'survive'): 83}), 5: Counter({('extension', 'tested'): 243705, ('extension', 'survive'): 31}), 6: Counter({('extension', 'tested'): 296223, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+B J {2: Counter({('extension', 'tested'): 35, ('extension', 'survive'): 10}), 3: Counter({('extension', 'tested'): 2260, ('extension', 'survive'): 31}), 4: Counter({('extension', 'tested'): 10350, ('extension', 'survive'): 97}), 5: Counter({('extension', 'tested'): 287923, ('extension', 'survive'): 31}), 6: Counter({('extension', 'tested'): 296223, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+B N {2: Counter({('extension', 'tested'): 42, ('extension', 'survive'): 12}), 3: Counter({('extension', 'tested'): 3660, ('extension', 'survive'): 59}), 4: Counter({('extension', 'tested'): 27428, ('extension', 'survive'): 126}), 5: Counter({('extension', 'tested'): 393627, ('extension', 'survive'): 31}), 6: Counter({('extension', 'tested'): 296223, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+B X {2: Counter({('extension', 'tested'): 49, ('extension', 'survive'): 14}), 3: Counter({('extension', 'tested'): 6120, ('extension', 'survive'): 84}), 4: Counter({('extension', 'tested'): 36471, ('extension', 'survive'): 152}), 5: Counter({('extension', 'tested'): 518818, ('extension', 'survive'): 36}), 6: Counter({('extension', 'tested'): 419256, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+H M {2: Counter({('extension', 'tested'): 74, ('extension', 'survive'): 29}), 3: Counter({('extension', 'tested'): 8604, ('extension', 'survive'): 105}), 4: Counter({('extension', 'tested'): 43116, ('extension', 'survive'): 167}), 5: Counter({('extension', 'tested'): 658112, ('extension', 'survive'): 36}), 6: Counter({('extension', 'tested'): 419256, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+H N {2: Counter({('extension', 'tested'): 79, ('extension', 'survive'): 32}), 3: Counter({('extension', 'tested'): 8646, ('extension', 'survive'): 106}), 4: Counter({('extension', 'tested'): 43305, ('extension', 'survive'): 180}), 5: Counter({('extension', 'tested'): 684772, ('extension', 'survive'): 36}), 6: Counter({('extension', 'tested'): 419256, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+H X {2: Counter({('extension', 'tested'): 84, ('extension', 'survive'): 37}), 3: Counter({('extension', 'tested'): 10340, ('extension', 'survive'): 119}), 4: Counter({('extension', 'tested'): 52353, ('extension', 'survive'): 199}), 5: Counter({('extension', 'tested'): 867066, ('extension', 'survive'): 38}), 6: Counter({('extension', 'tested'): 463712, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+J X {2: Counter({('extension', 'tested'): 113, ('extension', 'survive'): 42}), 3: Counter({('extension', 'tested'): 10501, ('extension', 'survive'): 134}), 4: Counter({('extension', 'tested'): 52658, ('extension', 'survive'): 204}), 5: Counter({('extension', 'tested'): 877401, ('extension', 'survive'): 38}), 6: Counter({('extension', 'tested'): 463712, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+M H {2: Counter({('extension', 'tested'): 159, ('extension', 'survive'): 48}), 3: Counter({('extension', 'tested'): 12589, ('extension', 'survive'): 153}), 4: Counter({('extension', 'tested'): 59183, ('extension', 'survive'): 211}), 5: Counter({('extension', 'tested'): 914528, ('extension', 'survive'): 38}), 6: Counter({('extension', 'tested'): 463712, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+M N {2: Counter({('extension', 'tested'): 205, ('extension', 'survive'): 54}), 3: Counter({('extension', 'tested'): 12781, ('extension', 'survive'): 165}), 4: Counter({('extension', 'tested'): 63029, ('extension', 'survive'): 223}), 5: Counter({('extension', 'tested'): 930710, ('extension', 'survive'): 38}), 6: Counter({('extension', 'tested'): 463712, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+M X {2: Counter({('extension', 'tested'): 251, ('extension', 'survive'): 68}), 3: Counter({('extension', 'tested'): 13030, ('extension', 'survive'): 189}), 4: Counter({('extension', 'tested'): 86717, ('extension', 'survive'): 235}), 5: Counter({('extension', 'tested'): 1009068, ('extension', 'survive'): 38}), 6: Counter({('extension', 'tested'): 463712, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+N H {2: Counter({('extension', 'tested'): 262, ('extension', 'survive'): 70}), 3: Counter({('extension', 'tested'): 13042, ('extension', 'survive'): 190}), 4: Counter({('extension', 'tested'): 86763, ('extension', 'survive'): 237}), 5: Counter({('extension', 'tested'): 1014282, ('extension', 'survive'): 39}), 6: Counter({('extension', 'tested'): 478982, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+N X {2: Counter({('extension', 'tested'): 273, ('extension', 'survive'): 73}), 3: Counter({('extension', 'tested'): 18239, ('extension', 'survive'): 205}), 4: Counter({('extension', 'tested'): 102174, ('extension', 'survive'): 242}), 5: Counter({('extension', 'tested'): 1022431, ('extension', 'survive'): 39}), 6: Counter({('extension', 'tested'): 478982, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+Q X {2: Counter({('extension', 'tested'): 275, ('extension', 'survive'): 75}), 3: Counter({('extension', 'tested'): 18415, ('extension', 'survive'): 214}), 4: Counter({('extension', 'tested'): 102619, ('extension', 'survive'): 245}), 5: Counter({('extension', 'tested'): 1033424, ('extension', 'survive'): 39}), 6: Counter({('extension', 'tested'): 478982, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+X H {2: Counter({('extension', 'tested'): 288, ('extension', 'survive'): 76}), 3: Counter({('extension', 'tested'): 19388, ('extension', 'survive'): 226}), 4: Counter({('extension', 'tested'): 105877, ('extension', 'survive'): 254}), 5: Counter({('extension', 'tested'): 1079929, ('extension', 'survive'): 42}), 6: Counter({('extension', 'tested'): 536947, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+X N {2: Counter({('extension', 'tested'): 301, ('extension', 'survive'): 79}), 3: Counter({('extension', 'tested'): 21521, ('extension', 'survive'): 235}), 4: Counter({('extension', 'tested'): 114318, ('extension', 'survive'): 255}), 5: Counter({('extension', 'tested'): 1079949, ('extension', 'survive'): 42}), 6: Counter({('extension', 'tested'): 536947, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+X X {2: Counter({('extension', 'tested'): 314, ('extension', 'survive'): 84}), 3: Counter({('extension', 'tested'): 24217, ('extension', 'survive'): 254}), 4: Counter({('extension', 'tested'): 137243, ('extension', 'survive'): 257}), 5: Counter({('extension', 'tested'): 1080031, ('extension', 'survive'): 42}), 6: Counter({('extension', 'tested'): 536947, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0
+END {2: Counter({('extension', 'tested'): 314, ('extension', 'survive'): 84}), 3: Counter({('extension', 'tested'): 24217, ('extension', 'survive'): 254}), 4: Counter({('extension', 'tested'): 137243, ('extension', 'survive'): 257}), 5: Counter({('extension', 'tested'): 1080031, ('extension', 'survive'): 42}), 6: Counter({('extension', 'tested'): 536947, ('extension', 'survive'): 3}), 7: Counter({('extension', 'tested'): 71332})} 0 Counter()
+WORDS 35477
+H B {2: Counter({('extension', 'tested'): 112, ('extension', 'survive'): 26}), 3: Counter({('extension', 'tested'): 5485, ('extension', 'survive'): 166}), 4: Counter({('extension', 'tested'): 67328, ('extension', 'survive'): 181}), 5: Counter({('extension', 'tested'): 1389584, ('extension', 'survive'): 21}), 6: Counter({('extension', 'tested'): 182668})} 0
+H J {2: Counter({('extension', 'tested'): 648, ('extension', 'survive'): 158}), 3: Counter({('extension', 'tested'): 54457, ('extension', 'survive'): 449}), 4: Counter({('extension', 'tested'): 217133, ('extension', 'survive'): 295}), 5: Counter({('extension', 'tested'): 2190773, ('extension', 'survive'): 21}), 6: Counter({('extension', 'tested'): 182668})} 0
+H M {2: Counter({('extension', 'tested'): 1675, ('extension', 'survive'): 406}), 3: Counter({('extension', 'tested'): 238203, ('extension', 'survive'): 703}), 4: Counter({('extension', 'tested'): 656430, ('extension', 'survive'): 355}), 5: Counter({('extension', 'tested'): 2502257, ('extension', 'survive'): 21}), 6: Counter({('extension', 'tested'): 182668})} 0
+H N {2: Counter({('extension', 'tested'): 1813, ('extension', 'survive'): 443}), 3: Counter({('extension', 'tested'): 250992, ('extension', 'survive'): 799}), 4: Counter({('extension', 'tested'): 699014, ('extension', 'survive'): 434}), 5: Counter({('extension', 'tested'): 3209769, ('extension', 'survive'): 23}), 6: Counter({('extension', 'tested'): 235780})} 0
+H X {2: Counter({('extension', 'tested'): 2025, ('extension', 'survive'): 513}), 3: Counter({('extension', 'tested'): 280604, ('extension', 'survive'): 1183}), 4: Counter({('extension', 'tested'): 948655, ('extension', 'survive'): 568}), 5: Counter({('extension', 'tested'): 4464813, ('extension', 'survive'): 31}), 6: Counter({('extension', 'tested'): 259676})} 0
+Q B {2: Counter({('extension', 'tested'): 2055, ('extension', 'survive'): 527}), 3: Counter({('extension', 'tested'): 281280, ('extension', 'survive'): 1250}), 4: Counter({('extension', 'tested'): 955228, ('extension', 'survive'): 620}), 5: Counter({('extension', 'tested'): 4519647, ('extension', 'survive'): 31}), 6: Counter({('extension', 'tested'): 259676})} 0
+Q J {2: Counter({('extension', 'tested'): 2091, ('extension', 'survive'): 545}), 3: Counter({('extension', 'tested'): 283860, ('extension', 'survive'): 1320}), 4: Counter({('extension', 'tested'): 955684, ('extension', 'survive'): 641}), 5: Counter({('extension', 'tested'): 4616799, ('extension', 'survive'): 31}), 6: Counter({('extension', 'tested'): 259676})} 0
+Q M {2: Counter({('extension', 'tested'): 2104, ('extension', 'survive'): 547}), 3: Counter({('extension', 'tested'): 284914, ('extension', 'survive'): 1325}), 4: Counter({('extension', 'tested'): 955692, ('extension', 'survive'): 641}), 5: Counter({('extension', 'tested'): 4616799, ('extension', 'survive'): 31}), 6: Counter({('extension', 'tested'): 259676})} 0
+Q N {2: Counter({('extension', 'tested'): 2108, ('extension', 'survive'): 551}), 3: Counter({('extension', 'tested'): 285142, ('extension', 'survive'): 1338}), 4: Counter({('extension', 'tested'): 959414, ('extension', 'survive'): 645}), 5: Counter({('extension', 'tested'): 4637955, ('extension', 'survive'): 31}), 6: Counter({('extension', 'tested'): 259676})} 0
+Q X {2: Counter({('extension', 'tested'): 2114, ('extension', 'survive'): 557}), 3: Counter({('extension', 'tested'): 285538, ('extension', 'survive'): 1357}), 4: Counter({('extension', 'tested'): 959482, ('extension', 'survive'): 645}), 5: Counter({('extension', 'tested'): 4637955, ('extension', 'survive'): 31}), 6: Counter({('extension', 'tested'): 259676})} 0
+END {2: Counter({('extension', 'tested'): 2114, ('extension', 'survive'): 557}), 3: Counter({('extension', 'tested'): 285538, ('extension', 'survive'): 1357}), 4: Counter({('extension', 'tested'): 959482, ('extension', 'survive'): 645}), 5: Counter({('extension', 'tested'): 4637955, ('extension', 'survive'): 31}), 6: Counter({('extension', 'tested'): 259676})} 0 Counter()
+WORDS 1285
+B B {2: Counter({('extension', 'tested'): 87, ('extension', 'survive'): 15}), 3: Counter({('extension', 'tested'): 4456, ('extension', 'survive'): 44}), 4: Counter({('extension', 'tested'): 125255, ('extension', 'survive'): 82}), 5: Counter({('extension', 'tested'): 822084, ('extension', 'survive'): 16}), 6: Counter({('extension', 'tested'): 434846})} 0
+B N {2: Counter({('extension', 'tested'): 143, ('extension', 'survive'): 23}), 3: Counter({('extension', 'tested'): 7881, ('extension', 'survive'): 80}), 4: Counter({('extension', 'tested'): 290500, ('extension', 'survive'): 130}), 5: Counter({('extension', 'tested'): 1704363, ('extension', 'survive'): 27}), 6: Counter({('extension', 'tested'): 1006017})} 0
+B X {2: Counter({('extension', 'tested'): 230, ('extension', 'survive'): 40}), 3: Counter({('extension', 'tested'): 17908, ('extension', 'survive'): 128}), 4: Counter({('extension', 'tested'): 479642, ('extension', 'survive'): 153}), 5: Counter({('extension', 'tested'): 2235604, ('extension', 'survive'): 28}), 6: Counter({('extension', 'tested'): 1022618})} 0
+N X {2: Counter({('extension', 'tested'): 292, ('extension', 'survive'): 56}), 3: Counter({('extension', 'tested'): 20651, ('extension', 'survive'): 140}), 4: Counter({('extension', 'tested'): 615703, ('extension', 'survive'): 154}), 5: Counter({('extension', 'tested'): 2256593, ('extension', 'survive'): 28}), 6: Counter({('extension', 'tested'): 1022618})} 0
+END {2: Counter({('extension', 'tested'): 292, ('extension', 'survive'): 56}), 3: Counter({('extension', 'tested'): 20651, ('extension', 'survive'): 140}), 4: Counter({('extension', 'tested'): 615703, ('extension', 'survive'): 154}), 5: Counter({('extension', 'tested'): 2256593, ('extension', 'survive'): 28}), 6: Counter({('extension', 'tested'): 1022618})} 0 Counter()
