@@ -1,0 +1,20 @@
+195 7 1 closed 4 25 7181 18 None gaps 111215111531115
+312 8 1 closed 4 342 65097 223 None gaps 112121131143414
+475 6 1 timeout
+195 3 2 closed 5 19 1635 14 None gaps 111215111531115
+299 11 2 timeout
+453 1 2 timeout
+195 10 3 closed 6 131 11329 92 None gaps 111215111531115
+359 8 3 timeout
+475 13 3 timeout
+153 14 4 closed 7 87 6221 58 None gaps 111211511541114
+407 9 4 timeout
+395 8 4 timeout
+195 14 5 timeout
+213 9 5 timeout
+221 9 5 timeout
+88 9 6 timeout
+48 9 6 timeout
+106 9 6 timeout
+total [('closed', 5), ('timeout', 13)]
+by span [((1, 'closed'), 2), ((1, 'timeout'), 1), ((2, 'closed'), 1), ((2, 'timeout'), 2), ((3, 'closed'), 1), ((3, 'timeout'), 2), ((4, 'closed'), 1), ((4, 'timeout'), 2), ((5, 'timeout'), 3), ((6, 'timeout'), 3)]
