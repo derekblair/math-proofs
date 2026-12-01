@@ -1,0 +1,3 @@
+contiguous ('learned', 169965) ('nodes', 261207) ('quotients', 76828004) ('scopes', 358)
+one ('learned', 24505) ('nodes', 36997) ('quotients', 6505760) ('scopes', 210)
+many ('2-exception scopes', 45) ('3-exception scopes', 2) ('learned', 1525) ('nodes', 2293) ('quotients', 306987) ('scopes', 47)
