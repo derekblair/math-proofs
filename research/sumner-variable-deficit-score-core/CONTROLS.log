@@ -1,0 +1,7 @@
+order 3 hosts 8 rooted targets 1 active 0 improved-only 0 exact target-host checks 8
+order 4 hosts 1024 rooted targets 3 active 1 improved-only 0 exact target-host checks 3072
+order 5 hosts 2097152 rooted targets 8 active 5 improved-only 1 exact target-host checks 16777216
+fan r=1 added 0 exhaustive hosts 2
+fan r=2 added 1 exhaustive hosts 64
+fan r=3 added 1 exhaustive hosts 32768
+3600 seeded larger fan constructions; exact score obstructions at orders 4–15 PASS
