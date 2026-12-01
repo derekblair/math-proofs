@@ -41,7 +41,7 @@ da78f90081f709a3513f52e987495ff56417344336b36869d4ef6a652abefe33  ./RECEIPTS/atl
 e2d03794453dbf02d8ccc2bb4942c3bec8ce135148542fdcec8d2a836fffaf74  ./RECEIPTS/atlas-9.json
 eebe9742bee987d5ec358a44ba8a2877e136927b46aaf7a776a701a1bdb71745  ./RECEIPTS/groups.log
 7ad0158edbed0d2019d6c68d9f73e09f0e5a071a387c3df99fc6b68dcd8ff39c  ./RECEIPTS/multi.json
-4bc340530e0b1d34351f6fb6842448d1ee2e22cf7ea051044efa0f709fdc43ce  ./replay.sh
+b5f41b6570978be6782fdef40cbbcb547dbec03e43183dcc1997c79265fae37b  ./replay.sh
 35906594d8c0e557ad4eb86de08a0525bc371ca02ebd3e82e664317309f5a17e  ./sumner-deficit16-high-inward-order28.md
 d858c30548171368ad923616dfd22467ffe2ab6f34b8fe6e444613f1878a84d3  ./sumner-deficit16-order28-arithmetic.js
 cfe16236e79f8e81a1991ea7dfff107481579f5a5de49d14537690cb8dac9f1e  ./sumner-deficit16-order28-multibranch-descent.md

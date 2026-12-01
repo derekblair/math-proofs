@@ -49,8 +49,8 @@ PY
  python3 - "$W/base" "$W/wide" <<'PY'
 import json,sys
 a,b=[json.load(open(p)) for p in sys.argv[1:]]
-assert a['target']==b['target']==53 and a['total']==100879 and len(a['failed'])==b['total']==8 and not b['failed']
-assert a['comparisons']+b['comparisons']==544807
+assert a['target']==b['target']==53 and a['count']==100879 and len(a['failed'])==b['total']==8 and not b['failed']
+assert a['comparison']+b['comparisons']==544807
 print('SOLE GROUP CONTROL EXACT PASS')
 PY
 }
