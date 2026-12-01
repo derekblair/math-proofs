@@ -1,0 +1,11 @@
+6 9 raw 346 deductions 5 6 11 4 strict 320
+7 11 raw 1705 deductions 6 6 11 4 strict 1678
+8 13 raw 8586 deductions 7 6 11 4 strict 8558
+9 15 raw 43504 deductions 8 6 11 4 strict 43475
+10 17 raw 222633 deductions 9 6 11 4 strict 222603
+11 19 raw 1146611 deductions 10 6 11 4 strict 1146580
+12 21 raw 5942178 deductions 11 6 11 4 strict 5942146
+13 23 raw 30950745 deductions 12 6 11 4 strict 30950712
+14 25 raw 161950107 deductions 13 6 11 4 strict 161950073
+15 27 raw 850786136 deductions 14 6 11 4 strict 850786101
+Exhaustive k=6 boundary control: 47 underlying skeletons, 320 strict direct classes, 341 feasible raw words
