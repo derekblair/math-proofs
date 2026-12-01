@@ -1,0 +1,7 @@
+{"bad":[],"minimum":15,"exponents":7,"first":5,"mapRows":428,"fRows":162,"baseRows":2024}
+81 normal tiny exact 5..11 PASS
+{"bad":[],"minimum":5,"exponents":532,"first":12,"mapRows":13526424,"fRows":447791220,"baseRows":1851350864}
+q81 normal coarse 12..543 PASS
+low 139215311437486873/1946583331504128000 (294, 294)
+81 normal analytic 544 onward PASS; margins 58681053157271/218819664000000 29592438455153/31259952000000 high cubic 2151529/32000000
+81 full tiny catalogue 0..4 PASS
