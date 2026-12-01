@@ -1,0 +1,4 @@
+Lagrange nodes and common signed integer denominators 12
+regular proper-color cases at demands 3 to 5 [(4, 3, 1), (6, 3, 0), (6, 3, 1), (5, 4, 1), (7, 4, 2), (6, 5, 1)]
+mixed exact restrictions and demands 1984 positive nonuniform 16
+mixed conditional scores verified against actual completions
