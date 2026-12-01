@@ -1,0 +1,3 @@
+(Counter({('extension', 'tested'): 451, ('extension', 'survive'): 52}), Counter({('extension', 'tested'): 14, ('extension', 'survive'): 1}), Counter({('extension', 'tested'): 106}), Counter(), 0)
+rows 106 SHA256 aa10b8f0a87592a85635faa532097cfdefcbf3b4a6e53a3cda69993d6fe14fbc
+targets Counter({16: 70, 32: 36}) n Counter({29: 96, 31: 6, 30: 4}) face Counter({(9, 1): 101, (8, 1): 4, (9, 0): 1})

@@ -12,5 +12,5 @@ The Python model-key coverage itself is not Lean-formalized. This is the *tested
 
 ## Replay
 
-Run `./replay_data.sh` to extract from the pinned nested source archive, cross-check model keys, and reproduce all generated Lean row files byte-for-byte. To replay Lean, use Lean 4.34.1 and Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612, with earlier modules through ReplayCertificate on LEAN_PATH. Add `lean/` to LEAN_PATH, compile ExplicitBatch, NNBatch00..NNBatch13, and NNBatchAll, and import NNBatchAll from an independent check. Actual cold output is in COLD.log. The aggregate certificate depends only on propext, Classical.choice and Quot.sound.
+Run `bash replay_data.sh` to extract from the pinned sibling source packet, cross-check model keys, and reproduce all generated Lean row files byte-for-byte. To replay Lean, use Lean 4.34.1 and Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612, with earlier modules through ReplayCertificate on LEAN_PATH. Run `bash replay_lean.sh /path/to/mathlib-enabled-project` to build the sources and audit NNBatchAll independently. Actual cold output is in COLD.log. The aggregate certificate depends only on propext, Classical.choice and Quot.sound.
 
