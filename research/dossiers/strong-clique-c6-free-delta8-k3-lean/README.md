@@ -37,8 +37,7 @@ The headline statements use Mathlib notions only, with no custom predicates and 
 
 `proof/PROOF_1C_D8.md` is the paper proof that the Lean development follows. It went through a plan (`proof/PLAN_1C.md`) and an
 adversarial pre-build critique (`proof/CRITIQUE_1C.md`, READY-AFTER-FIXES: 0 blocking; 3 major Lean-plan issues, namely module
-size, a non-existent Mathlib lemma `Finset.card_eq_five`, and a malformed non-vacuity statement; 4 minor). All were applied
-(`audit/BUILD_REPORT.md`). An earlier design review had found two of the original pushdown sketches wrong and supplied the fixes
+size, a non-existent Mathlib lemma `Finset.card_eq_five`, and a malformed non-vacuity statement; 4 minor). All were applied (`audit/BUILD_REPORT.md`), except MINOR-1 and MINOR-2, which are corrected in `proof/PROOF_1C_D8.md` in this commit. An earlier design review had found two of the original pushdown sketches wrong and supplied the fixes
 used here. The structure is that of #204/#208: by corrected CCKP Lemma 4.3 the spanning subgraph H of a strong clique has matching
 number ≤ 5; take a Tutte–Berge set U with |U| ≤ 5 and bound case by case. Every step that needed Δ ≥ 9 or Δ ≥ 10 is redone:
 1. **|U| ≤ 2** (`P5FreeConn`, `P5Free`, `CaseU_Le2_*`): in a C₆-free graph each neighbourhood is P₅-free; an exact P₅-free edge

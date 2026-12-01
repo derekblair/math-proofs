@@ -2,7 +2,7 @@
 
 ## 1. Summary
 
-Package `LD8` formalizes Theorem 1C (`k = 3`, `8 ≤ Δ`, `C.card ≤ 5 * Δ - 10` for `C₆`-free finite simple graphs) on top of verified read-only packages `CCKP43`, `LD3`, and `LD10`, following `PROOF_1C_D8.md`, `PLAN_1C.md`, and all fixes requested in `CRITIQUE_1C.md` §8:
+Package `LD8` formalizes Theorem 1C (`k = 3`, `8 ≤ Δ`, `C.card ≤ 5 * Δ - 10` for `C₆`-free finite simple graphs) on top of verified read-only packages `CCKP43`, `LD3`, and `LD10`, following `PROOF_1C_D8.md`, `PLAN_1C.md`, and the fixes requested in `CRITIQUE_1C.md` §8 (MAJOR-1–3 and MINOR-3–4 as listed below; MINOR-1 and MINOR-2 corrected in `proof/PROOF_1C_D8.md` in this commit):
 
 - **`MAJOR-1` (Module Splitting & Memory Discipline):** All `20` Lean modules in `src/LD8/*.lean` have `≤ 421` LOC (`6406` total LOC). `CaseU4_Tools_D8`, `CaseU4_Cases_D8`, `CaseU4_K2_2K1_D8`, and `CaseU4_Algebra_D8` do not import `LD10.CaseU4_K3`; `CaseU4_D8` alone imports `LD10.CaseU4_K3` to dispatch `K₃` to `LD10.case_U_eq_4_k3_killer (by omega : 7 ≤ Δ)`. `P5Free` (`562` LOC originally) was split into `P5FreeConn.lean` (`377` LOC) and `P5Free.lean` (`197` LOC).
 - **`MAJOR-2`:** No `Finset.card_eq_five`; `IsK4Pendant` and `IsK2Join3K1` require `edgeFinset.card = 7`.
