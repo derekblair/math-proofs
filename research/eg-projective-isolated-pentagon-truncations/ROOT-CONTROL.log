@@ -1,0 +1,5 @@
+P5 outside k 2 Counter({(4, 5): 5})
+P5 outside k 3 Counter({(3, 4, 4): 10, (3, 3, 5): 5})
+P5 outside k 4 Counter({(3, 3, 3, 4): 5})
+P5 outside k 5 Counter({(3, 3, 3, 3, 3): 1})
+Counter({(2, 'colors'): 20800, (3, 'colors'): 6630, (4, 'colors'): 2405, (5, 'colors'): 250, (2, 'patch'): 80, (3, 'patch'): 45, (4, 'patch'): 45, (5, 'patch'): 10}) 0
