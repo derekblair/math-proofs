@@ -1,0 +1,24 @@
+CubefullMixedMordell.Params.forward {P : Params} {a b : ℤ} (h : P.Pair a b) :
+  P.Point (P.xScale * b) (P.yScale * a) ∧ P.yScale * a / P.yScale = a ∧ P.xScale * b / P.xScale = b
+CubefullMixedMordell.Params.reverse {P : Params} {X Y : ℤ} (h : P.Point X Y) :
+  P.Pair (Y / P.yScale) (X / P.xScale) ∧ P.xScale * (X / P.xScale) = X ∧ P.yScale * (Y / P.yScale) = Y
+CubefullMixedMordell.Params.exists_iff (P : Params) : (∃ a b, P.Pair a b) ↔ ∃ X Y, P.Point X Y
+CubefullMixedMordell.Params.recovered_endpoints {P : Params} {X Y : ℤ} (h : P.Point X Y) :
+  have U := P.D * (Y / P.yScale) ^ 2;
+  have V := P.Q * (X / P.xScale) ^ 3;
+  0 < U ∧ 0 < V ∧ V = U + 1
+CubefullMixedMordell.Params.coprime_of_pair {P : Params} {a b : ℤ} (h : P.Pair a b) : P.d.Coprime P.q
+CubefullMixedMordell.Params.K_factorization_le_four (P : Params) (hd : Squarefree P.d)
+  (hq : ∀ (p : ℕ), P.q.factorization p ≤ 2) (hc : P.d.Coprime P.q) (p : ℕ) : (P.d ^ 3 * P.q ^ 2).factorization p ≤ 4
+CubefullMixedMordell.Params.cube_free_iff (P : Params) :
+  (∀ (p : ℕ), P.q.factorization p ≤ 2) ↔ ∀ (p : ℕ), Nat.Prime p → ¬p ^ 3 ∣ P.q
+CubefullMixedMordell.Params.sixth_power_free (P : Params) (hd : Squarefree P.d)
+  (hq : ∀ (p : ℕ), Nat.Prime p → ¬p ^ 3 ∣ P.q) (hc : P.d.Coprime P.q) {m : ℕ} (hm : m ^ 6 ∣ P.d ^ 3 * P.q ^ 2) : m = 1
+'CubefullMixedMordell.Params.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullMixedMordell.Params.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullMixedMordell.Params.exists_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullMixedMordell.Params.recovered_endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullMixedMordell.Params.coprime_of_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullMixedMordell.Params.K_factorization_le_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullMixedMordell.Params.cube_free_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullMixedMordell.Params.sixth_power_free' depends on axioms: [propext, Classical.choice, Quot.sound]
