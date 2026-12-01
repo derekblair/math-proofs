@@ -93,8 +93,9 @@ private theorem cycle_in_copy_projects (G : SimpleGraph V) (r : V) (s : Bool)
   have hpath : (p.map f).tail.IsPath := by
     rw [Walk.isPath_def, (p.map f).support_tail_of_not_nil hn, Walk.support_map, ← List.map_tail]
     exact List.Nodup.map_on hinj hp.support_nodup
-  refine ⟨p.map f, Walk.isCycle_iff_isPath_tail_and_le_length.mpr ⟨hpath, ?_⟩, by simp⟩
-  simpa using hp.three_le_length
+  have hlen : (p.map f).length = p.length := Walk.length_map f p
+  have hthree : 3 ≤ (p.map f).length := by rw [hlen]; exact hp.three_le_length
+  exact ⟨p.map f, Walk.isCycle_iff_isPath_tail_and_le_length.mpr ⟨hpath, hthree⟩, hlen⟩
 
 /-- Every actual simple cycle of the doubled graph projects at unchanged length. -/
 theorem doubledGraph_cycle_projects (G : SimpleGraph V) (r : V)
@@ -111,14 +112,15 @@ theorem card_doubleVertex [Fintype V] (r : V) :
     Fintype.card (DoubleVertex r) = 2 * Fintype.card V - 1 := by
   have hpos : 0 < Fintype.card V := Fintype.card_pos_iff.mpr ⟨r⟩
   have heq : Fintype.card {v : V // v = r} = 1 := by
-    rw [Fintype.card_subtype]
-    simp
-  rw [DoubleVertex, Fintype.card_option, Fintype.card_prod, Fintype.card_bool,
+    letI : Unique {v : V // v = r} := { default := ⟨r, rfl⟩, uniq := fun a => Subtype.ext a.property }
+    exact Fintype.card_unique
+  change Fintype.card (Option (Bool × {v : V // v ≠ r})) = 2 * Fintype.card V - 1
+  rw [Fintype.card_option, Fintype.card_prod, Fintype.card_bool,
     Fintype.card_subtype_compl (fun v : V => v = r), heq]
   omega
 
 /-- Degrees as finite neighbor-set cardinalities, avoiding decidability choices for adjacency. -/
-def ndegree {W : Type u} (G : SimpleGraph W) (v : W) : ℕ := (G.neighborSet v).ncard
+noncomputable def ndegree {W : Type u} (G : SimpleGraph W) (v : W) : ℕ := (G.neighborSet v).ncard
 
 theorem doubledGraph_root_degree [Finite V] (G : SimpleGraph V) (r : V) :
     ndegree (doubledGraph G r) none = 2 * ndegree G r := by
