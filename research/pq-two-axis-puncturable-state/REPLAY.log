@@ -1,0 +1,3 @@
+all rows/columns checked through 32x32 for both layouts
+all 32 interleaving layouts checked at 4x4; optimum 5
+1024x1024: exact storage arithmetic
