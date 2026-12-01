@@ -1,7 +1,7 @@
 from fractions import Fraction as Q
 a=256; rho=Q(3,100); cut=Q(8,25); U=1-3*rho
 c0=Q(2,27)
-assert Q(63,10)**3<=a and Q(4,5)*a-1>=200
+assert Q(63,10)**3<=a and Q(19,25)*(a-1)>193
 assert U*a>=Q(123,20)**3
 assert 1+Q(3,2)+Q(3,2)*cut+Q(3,4)*rho+Q(9,2*a)+Q(1,a)+Q(21,64)+Q(7,4*a)<Q(84,25)
 assert Q(84,25)*rho+Q(9,a)+21*rho/a+Q(1,2*a)+Q(3,2*a*a)<Q(3,2)*cut*cut

@@ -13,6 +13,8 @@ The $r \le 1$ branches inject together into [the already handled cofactor-3 fami
 | $a \ge 256$, non-high remainder | [Low and relative middle proof](tail/proof.md), with signed Sylow normalization, exact rational covariance and monotone interval bounds. |
 | High remainder, all required exponents | [Tower and analytic high proof](tower/proof.md); [root high controller](root-high-control.js) covers $5 \le a \le 67$; retain the extra quadratic in the clean lower for cutoff 68. |
 
+The analytic middle proof uses centralizer exponent at least 194; [the exact small-centralizer allowance](tail/small-c.md) verifies the same quadratic coefficient throughout that range.
+
 For the last row, the high upper is $(7819/125000)a^3+(5/6)a^2+9a+5$. The clean lower is at least $(2/27)a^3+(2/9)a^2-(2/3)a-3$. After reserving $a+3$ log bits, their difference is positive at $a=68$ and increases after dividing by $a^2$. Exact finite high and analytic high cover all exponents needed. The same named replay also covers the finite mixed and analytic endpoints; minimum finite mixed slack is 652 log bits. No isotype-by-isotype enumeration is claimed.
 
 Run `sh replay.sh` to check manifests and recompute the receipts (Node.js and Python 3). This does not re-prove imported group theory or make a Lean claim.
