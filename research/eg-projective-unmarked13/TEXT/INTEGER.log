@@ -1,0 +1,35 @@
+star palette Counter({'raw': 1264837, 'pairs': 34235, 'triples': 25401}) maximum 282 histogram types 1323
+0 stars 25401 types 1323
+1 stars 12771 types 620
+2 stars 5118 types 81
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 0 10 2 1 1 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 0 12 2 1 1 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 0 14 55 1 1 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 0 16 196 9 5 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 0 18 339 19 10 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 0 20 347 9 5 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 0 22 369 33 17 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 0 24 387 33 17 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 0 26 403 25 13 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 0 28 415 13 7 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 0 30 429 5 3 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 1 10 3 1 1 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 1 12 3 1 1 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 1 14 142 1 1 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 1 16 664 1 1 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 1 18 952 1 1 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 1 20 1015 13 7 2
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 1 22 1059 23 12 9
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 1 24 1095 29 15 5
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 1 26 1131 13 7 4
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 1 28 1163 15 8 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 2 10 3 1 1 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 2 12 3 1 1 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 2 14 146 1 1 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 2 16 700 1 1 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 2 18 1125 3 2 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 2 20 1211 17 9 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 2 22 1279 59 30 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 2 24 1335 75 38 0
+T, N, variables, branch nodes, exact leaves, decorated coefficients used: 2 26 1393 5 3 0
+all 30 cases excluded; exact leaves by T: [80, 54, 86]
