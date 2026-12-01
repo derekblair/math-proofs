@@ -1,0 +1,3 @@
+exhaustive and signed count/threshold checks 15440 [2489, 4876, 1178, 740, 7]
+signed formal-gradient finite-difference checks 738
+rational certified upper exponent 180023/125000 beats same-model 16/11
