@@ -1,3 +1,5 @@
+> **Scope correction (Dec 1, 2026).** Do not rely on Section 1's unrestricted signed order-five claim below. The cited Case 2 coefficient in A44 is incorrect, and the general negative-argument pure-cube exclusion is not established by that proof. See the [verified replacement cases and independent local grid](../erdos366-signed-cyclotomic-audit-and-grid/PROOF.md). Positive order-five and selected signed layers remain justified as specified there. The independent base-two valuation section and finite search do not rely on the disputed step.
+
 # Beyond 2–3-smooth perfect powers
 
 Let E_3(N) be the primes whose valuations at N are nonzero modulo 3. We ask
