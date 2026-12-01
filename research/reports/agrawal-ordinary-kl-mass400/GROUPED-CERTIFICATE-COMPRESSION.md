@@ -1,6 +1,6 @@
 # Grouped ordinary KL checker: smaller scalar certificate
 
-Supplement to [the assembled written proof](FULL-ORDINARY.md), not a replacement for its complete original replay. Neither simplification is yet verified in Lean. No claim of priority.
+Supplement to [the assembled written proof](FULL-ORDINARY.md). The compressed certificates replay both medium-probability bands in exact arithmetic. Neither simplification nor the resulting checker is yet verified in Lean. No claim of priority.
 
 ## Two comparable corners suffice
 
@@ -25,4 +25,22 @@ Use the grouped functions of FULL-ORDINARY.md. First, in groupedGen keep only zA
 
 Separately, to test the exact mass roof on the same scale, replace the product of the Poisson mass bracket and the inner square-root bracket by S*fit(m,k), where fit(n,k)=ceil(S*W(n,k)). The generator uses cached factorial quotients and integer powers. The auditor may instead compute each choose row with c_0=1 and c_i=c_(i−1)*(n+1−i)/i before taking the integer ceiling by quotient and remainder. The resulting ranges and leaf acceptance use the original fourth power of S. This is a certificate simplification, not a bound on end-to-end replay runtime.
 
-Pilot exact checks: on n=128–191 and n=896–927, the two-corner-only change replayed 1,144 original arithmetic leaves and 81 geometry markers, with identical maximum certified bounds. With the exact fitted mass change alone, both roots replay with the same counts and slightly smaller grouped numerators (6545383430514223874048 and 6544976411039404916736 over 4722366482869645213696). That run shared the fitted-weight constructor, while the ratio identity and inequalities were checked independently by binomial recurrence and cross-products for 8,608 pairs, including both endpoints through n=128 and 224 pseudorandom larger pairs up to n=4096. Full grouped replay with the replacements, separately implemented mass arithmetic on both roots, and Lean certification are follow-up; the proof still uses the original full checks.
+Pilot exact checks: on n=128–191 and n=896–927, the two-corner-only change replayed 1,144 original arithmetic leaves and 81 geometry markers, with identical maximum certified bounds. With the exact fitted mass change alone, both roots replay with the same counts and slightly smaller grouped numerators (6545383430514223874048 and 6544976411039404916736 over 4722366482869645213696). That run shared the fitted-weight constructor, while the ratio identity and inequalities were checked independently by binomial recurrence and cross-products for 8,608 pairs, including both endpoints through n=128 and 224 pseudorandom larger pairs up to n=4096. A second pilot with independent fitted-weight arithmetic reproduced both results. See the full replay below.
+
+## Full independent exact replay
+
+Both scripts apply the two-corner enclosure and exact fitted-weight roof. The generator computes choose by factorial quotients. The verifier independently computes it by reversible integer recurrences and rounds the mass via quotient and remainder. It also independently recomputes rate and tilt scalar bounds, validates every included or skipped leaf, and checks the integer rectangle coverage. Run in Node.js:
+
+```
+node replay-grouped-bhalf-to16.cjs
+node replay-grouped-b16-to64.cjs
+```
+
+| Minority mean B=np | Integer n | Root groups | Arithmetic leaves | Validated skip leaves | Area in grid ticks |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [1/2, 16] | 4–1024 | 11 | 10,656 | 310 | 29,976,690,688 |
+| [16, 64] | 128–4096 | 31 | 29,754 | 1,097 | 116,530,348,032 |
+
+For lower B the p interval is clipped outward to [1/(2n_U),16/n_L]; for upper B it is [16/n_U,64/n_L]. The remaining skip proof uses the same small-tilt condition as FULL-ORDINARY.md. Maximal verified numerators are respectively 6546047266255351578624 and 6546140165070885224448 (shared denominator 4722366482869645213696); each lies below the comparison ceiling 1.3862. A separate exact aggregation checked all 42 consecutive roots and both area totals. The two-corner-only variant also reproduced the old upper-band totals and maximum exactly.
+
+These scripts reduce the two medium-probability bands from 122,967 arithmetic checks to 40,410, about 67%. This is not an end-to-end speed benchmark, a new analytic sector, or a Lean verification. The other sectors and the signed dependency are unchanged. The next task is to formalize the two rectangle lemmas and exact arithmetic in Lean.
