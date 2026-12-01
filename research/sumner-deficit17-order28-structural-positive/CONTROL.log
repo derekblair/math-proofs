@@ -1,0 +1,3 @@
+Independent inward choices {3: 16, 4: 36, 5: 64, 6: 440, 7: 2232} signed joins {3: 231280, 4: 51660, 5: 9152, 6: 6600, 7: 6696} pattern counts {3: 2, 4: 4, 5: 17, 6: 108}
+Independent 16-batch ledger PASS {3: 281353, 4: 23701, 5: 333, 6: 1} {4: 107040, 5: 18358, 6: 13410, 7: 13436, 3: 511035} 663279 comparisons; 0 open
+ROOT COLD: original and fresh complete exact receipts match, including all 16 inputs and summaries; the only text hydration difference was one final newline in solver.js, restored to the exact original source byte count.
