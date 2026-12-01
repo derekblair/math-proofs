@@ -1,0 +1,13 @@
+EGEW15Collar.allowed_iff_mem {j d : ℕ} (h₂ : 2 ≤ j) (h₈ : j ≤ 8) : Allowed j d ↔ d ∈ offsets j
+EGEW15Collar.j2_impossible (d : ℕ) : ¬Allowed 2 d
+EGEW15Collar.j3_exact (d : ℕ) : Allowed 3 d ↔ d = 3
+EGEW15Collar.j4_exact (d : ℕ) : Allowed 4 d ↔ d = 1 ∨ d = 2
+EGEW15Collar.cyclic_dist_translation (r a b : Fin 15) : cyclicDist (r + a) (r + b) = cyclicDist a b
+EGEW15Collar.no_double_three (r a b : Fin 15) (ha : a = 3 ∨ a = 12) (hb : b = 3 ∨ b = 12) (hab : a ≠ b) :
+  cyclicDist (r + a) (r + b) = 6 ∧ ¬Allowed 4 (cyclicDist (r + a) (r + b))
+'EGEW15Collar.allowed_iff_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGEW15Collar.j2_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGEW15Collar.j3_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGEW15Collar.j4_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGEW15Collar.cyclic_dist_translation' depends on axioms: [propext, Quot.sound]
+'EGEW15Collar.no_double_three' depends on axioms: [propext, Classical.choice, Quot.sound]
