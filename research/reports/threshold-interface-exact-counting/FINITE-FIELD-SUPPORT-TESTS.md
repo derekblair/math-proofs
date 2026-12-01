@@ -1,0 +1,20 @@
+# Finite-field weighted tests for nonzero circuit support
+
+Take n Boolean inputs, m arbitrary real quadratic tests or other scores that split across three balanced parts as in the exact triangle reduction. The top is an explicitly given K-term polynomial P over the fixed-characteristic field F_p, with total degree t (multilinearize on Boolean test bits). It need not be Boolean-valued: the task is detecting any nonzero evaluation. For polynomial input size and m=poly(n), if K≤poly(n)^t and t≤n^(1/3−ε) for fixed ε>0, there is an exact-one-sided randomized decision procedure with time
+```text
+ poly(n,m) · K · 2^(n−Ω(n/((t+1)² log(t+2)))).
+```
+For t constant this saves a fixed fraction of the exponent even when m is a large polynomial, with no assumption on absolute real weight magnitudes in the earlier comparison-arithmetic model. For a modular gate, P(z)=1−(Σ z_h−a)^(p−1) tests residue a, so t≤p−1 and K=poly(m) for fixed p. This makes no claim of recovering the integer count by modular arithmetic: all valid assignments could cancel in a direct sum. A supplied integer/rational polynomial with exact Boolean outputs, on the other hand, permits deterministic exact integer or rational counting by summing its monomials' exact unweighted intersection counts, paying coefficient bit-cost.
+
+To avoid cancellation for nonzero-support decision, use extension F_q, q=p^a≥3n and within constant factor for fixed p, by deterministic polynomial-size search for an irreducible polynomial of degree a=O(log n). For z=g(x) the Boolean bottom outputs, set
+```text
+ H(w_1,…,w_n)=Σ_{x in {0,1}^n} P(g(x)) ∏_{i:x_i=1} w_i .
+```
+Distinct assignments have distinct exponent vectors, so H is identically zero exactly if every P(g(x)) is zero. Independent uniform field tags yield a nonzero value with probability ≥2/3 if there is any nonzero output, by Schwartz–Zippel and total degree ≤n. Identity inputs always give zero. It is ordinary one-sided randomized decision, not a Las Vegas negative certificate or an algorithms-to-lower-bounds claim.
+
+Evaluate one weighted sum H(w) by expanding P into monomials, each asking for the conjunction of ≤t original inequality bits. Factor the weight into one multiplicative tag per assignment in each variable part. For the inner index tag, use its a base-field coordinate integers as separate weights. The exact all-edge count algorithm supports integer counts weighted only by the inner index: multiply the marked row entry at color k by that weight, leave the binary column feature unchanged, and weight every literal fringe or correction by the same weight. Landmarks and their rank certificates remain unweighted. The thin integer black box handles these polynomially bounded signed integers with the same uniform constants for a fixed bound. Each output pair now has its inner weighted partial sum in F_q after reduction of coordinates; multiply by both outer tags and sum, then multiply by the monomial coefficient. Polynomially many cheap field operations and O(log n) coordinate calls are absorbed. When t grows, log K=O(t log n) is below the saving Ω(n/(t²log(t+2))) in the stated range.
+
+Compare [Limaye, A. Srinivasan, and S. Srinivasan, MFCS 2025](https://drops.dagstuhl.de/storage/00lipics/lipics-vol345-mfcs2025/html/LIPIcs.MFCS.2025.67/LIPIcs.MFCS.2025.67.html): their deterministic exact #SAT result has sublinear-in-n exponent savings for a substantially broader bounded-depth modular top and permits general cubic integer PTF bottoms. This result has stronger savings for the stated shallow low-degree top with appropriate bottom scope, but solves a different decision task in the modular case. No priority or P versus NP claim.
+
+
+Exact GF(2^8) replay used 160 dense quadratic sets and 37,512 literal assignments, with 1,321,184 inner coefficient additions. It includes 85 cases where unweighted parity cancels but the chosen weighted evaluation is nonzero. This is a replay of the weighted assembly, not of the thin-product algorithm or the probability bound.
