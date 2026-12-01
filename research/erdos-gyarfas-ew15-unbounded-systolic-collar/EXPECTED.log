@@ -1,0 +1,5 @@
+sphere/quotient 132 198 68 66 99 34 oriented cover, polyhedral links/intersections/3-connectivity pass
+antipodal BFS spectrum {15: 132} lift (0, 1, 45, 46, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 66) base rim (0, 1, 23, 24, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 88)
+initial lengths meeting rim [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 22]
+step 1 n 168 incident lengths [7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 33] ew 15 mate distance 15 count 30
+step 2 n 474 incident lengths [11, 11, 11, 11, 14, 14, 14, 14, 14, 14, 14, 14, 15, 15, 55] ew 15 mate distance 15 count 30
