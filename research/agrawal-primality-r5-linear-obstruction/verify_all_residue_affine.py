@@ -144,3 +144,33 @@ for r,l in ((5,5),(7,7),(8,2),(9,3),(11,11),(13,13),(16,2),(25,5),(27,3)):
             assert powq(Gm,q-1)==powq(G,q-1)
             outside+=1
 print(f'{norms} subgroup-norm controls; {determinants} resultants; {local} nonvacuous local tests; {outside} incompatible passing examples')
+
+def cyclic_remainder(r,N):
+    def mul(a,b):
+        c=[0]*r
+        for i,u in enumerate(a):
+            if u:
+                for j,v in enumerate(b):
+                    if v:c[(i+j)%r]=(c[(i+j)%r]+u*v)%N
+        return c
+    one=[1]+[0]*(r-1);g=[N-1,1]+[0]*(r-2);n=N
+    while n:
+        if n&1:one=mul(one,g)
+        n//=2
+        if n:g=mul(g,g)
+    one[N%r]=(one[N%r]-1)%N;one[0]=(one[0]+1)%N
+    return one
+
+crt=folds=0
+for r,ds in ((12,(4,3)),(15,(3,5)),(18,(2,9)),(20,(4,5)),(24,(8,3)),
+             (45,(9,5)),(63,(9,7)),(80,(16,5)),(112,(16,7)),(378,(2,27,7))):
+    for N in range(3,42):
+        if gcd(r,N)!=1:continue
+        assert ((N*N-1)%r==0)==all((N*N-1)%s==0 for s in ds)
+        crt+=1
+        f=cyclic_remainder(r,N)
+        for s in ds:
+            projected=[sum(f[j] for j in range(k,r,s))%N for k in range(s)]
+            assert projected==cyclic_remainder(s,N)
+            folds+=1
+print(f'{crt} CRT exception controls and {folds} exact cyclic-quotient projection controls')

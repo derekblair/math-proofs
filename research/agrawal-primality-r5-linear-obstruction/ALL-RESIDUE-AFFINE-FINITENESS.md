@@ -1,11 +1,11 @@
-# Finiteness of all fixed affine counterexample families at prime-power degree
+# Finiteness of all fixed affine counterexample families at every fixed degree
 
 Written theorem and exact arithmetic controls. Not Lean-checked and
 not a resolution of Agrawal's unrestricted primality conjecture.
 
 ## The theorem
 
-Fix a prime power r>=2 and any fixed collection of at least two
+Fix an integer r>=2 and any fixed collection of at least two
 distinct integer affine functions P_i(t)=a_i*t+b_i with a_i>0.
 Among integer t for which the values are distinct primes coprime
 to r, put N=product_i P_i(t). There are only finitely many t
@@ -15,13 +15,24 @@ satisfying both
 
 This imposes no conditions on individual prime residue classes.
 It includes all fixed prime degrees in the original prime-degree
-version, not just r=5. The proof in fact covers every parameter
-with N not congruent to 1 or -1 modulo r that passes the polynomial
-test; for some prime powers that is a larger class. For r=2, 3, and 4
+version, not just r=5. At prime-power degrees the proof also covers the possibly larger
+class N not congruent to 1 or -1 modulo r. For r=2, 3, and 4
 the nontrivial class is empty. The bound is effective: in each
 branch some affine prime must divide a fixed explicit nonzero
 integer determined by the forms, r, and one of finitely many
 residue patterns.
+
+## Reduction to prime powers
+
+Factor r into its maximal prime-power divisors s_i. If
+N^2 != 1 mod r, some s_i has N^2 != 1 mod s_i, by the
+Chinese remainder theorem. Since s_i divides r,
+X^s_i-1 divides X^r-1 in the integer polynomial ring.
+Thus the congruence at degree r implies the congruence
+at degree s_i, over the same modulus N. Apply the
+prime-power argument below to each s_i and take the finite
+union. It is important that r is fixed; this says nothing
+about degrees that grow with t.
 
 ## Local identities and the ordinary norm
 
@@ -149,5 +160,5 @@ construction heuristic are discussed in [A note on Agrawal
 conjecture](https://eprint.iacr.org/2009/008.pdf), Propositions
 3.1 and 3.2. This result rules out infinite **fixed affine**
 families, not varying-coefficient or nonlinear constructions.
-The prime-power hypothesis supplies the prime norm l and is
+The local prime-power reduction supplies the prime norm l and is
 used in excluding a larger stabilizer. No priority claim is made.
