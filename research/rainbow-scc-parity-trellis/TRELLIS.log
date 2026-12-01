@@ -1,0 +1,6 @@
+proper cyclic restriction 5 global rank 1 block ranks (1,) widths (0, 0) evaluations 2
+proper cyclic restriction 15 global rank 3 block ranks (1, 1, 1) widths (0, 0, 0, 0) evaluations 6
+proper cyclic restriction 25 global rank 5 block ranks (1, 1, 1, 1, 1) widths (0, 0, 0, 0, 0, 0) evaluations 10
+proper cyclic restriction 35 global rank 7 block ranks (1, 1, 1, 1, 1, 1, 1) widths (0, 0, 0, 0, 0, 0, 0, 0) evaluations 14
+proper cyclic restriction 45 global rank 9 block ranks (1, 1, 1, 1, 1, 1, 1, 1, 1) widths (0, 0, 0, 0, 0, 0, 0, 0, 0, 0) evaluations 18
+signed coefficient controls {'generic': 450, 'mixed block label sets': 210, 'rank-one block controls': 73, 'nonzero width': 53, 'explicit rank-one overlap': 1}
