@@ -1,0 +1,19 @@
+# An incident 11-face has contiguous seam contact at edge-width 15
+
+Let an essential 15-cycle C be shortest in a simple cubic 3-connected graph polyhedrally embedded in RP². If there is no cycle of length 4, 8, 16, or 32, every 11-face that meets C meets it in a single path, of length at most four.
+
+Use the exterior-chord rule in MAX8-BASE.md: for a simple outside path of length j≤7, its C arcs yield one essential and one contractible cycle; the shorter arc is the contractible one and has length d≤j. In particular outside connectors have length ≥3, and their possible shorter-arc lengths at j=3,4,5,6 are {3},{1,2},{1,2,5},{1,3,4,6}. Every component of the rim-face intersection contains at least one shared edge by cubicity and the simplicity of facial boundaries. Three or more components therefore require at least twelve edges in the face. If there are two components, orient the cut disk and the face. The shared arcs progress in the same direction on C, because the advancing cut-disk boundary covers C twice in that direction. Let m≥2 be the total shared-edge count. The two positive shared arcs and the two *signed* shortest rim arcs of the outside connectors concatenate to a walk around C. Their signed displacement is 0 modulo 15; its absolute value is at most m plus the actual lengths of both connectors, namely 11, so is 0 over the integers. A negatively directed unit shortest arc is impossible: the outside connector follows a forward nonempty shared rim run in the oriented face boundary, and that unit step would make its endpoint equal to the predecessor on the same run. But it is the start of the other disjoint intersection component.
+
+The following table enumerates the possibilities with both connector lengths at least three. A signed pair is ordered by those connector lengths.
+| m | connector lengths | signed shorter-arc lengths with sum −m |
+|---|---|---|
+| 5 | 3,3 | none |
+| 4 | 3,4 | (−3,−1) |
+| 3 | 3,5 | none |
+| 3 | 4,4 | (−1,−2), (−2,−1) |
+| 2 | 3,6 | (−3,+1) |
+| 2 | 4,5 | (−1,−1) |
+
+After ruling out the negative-unit entries, only the situation m=2, j=(3,6), d=(−3,+1) remains. The shared edges and positive unit step concatenate to a three-edge rim interval v0,v1,v2,v3. The two shared edges are the first and last, the length-six path joins v1,v2, and the length-three path joins v0,v3. They are disjoint outside the rim by simplicity of the facial 11-cycle. Close the latter path with the entire three-edge rim interval to form a contractible 6-cycle bounding D6, and close the length-six path with v1v2 to form a contractible 7-cycle bounding D7. These boundaries meet exactly in v1v2. The interiors cannot be on opposite sides there: then the two disks would form a disk bounded by the facial 11-cycle, with the middle rim edge in its interior, impossible. If they are on the same side, one disk must be nested inside the other by separation along the remaining boundary arcs. D6 is not inside D7 since v0,v3 are on the complementary essential-rim arc, which is outside D7: the arc misses the boundary except at its endpoints and would make the entire essential rim lie in a disk if it were internal. Thus D7 lies within D6 and the closure of their difference is the facial 11-disk (a contractible simple cycle bounds a unique disk in RP²). No vertex of the outer boundary of D6 other than v1,v2 can send an edge inward, since the facial disk occupies the entire inward sector there. The nonrim vertices of the length-six path lie strictly inside D6, and the essential rim has vertices outside. Deleting v1,v2 disconnects the graph, contradiction.
+
+Hence contact is a single rim run of length r. Replacing it by the complementary facial arc gives an essential cycle of length 15+11−2r, so shortestness gives r≤5. Equality r=5 gives length 16, forbidden. Therefore r≤4.
