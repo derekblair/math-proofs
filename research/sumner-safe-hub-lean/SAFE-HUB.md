@@ -1,0 +1,9 @@
+# Safe high-indegree hub
+
+The general host lemma `MixedStar.safe_hub` assumes a duplicate-free list of 2m host vertices, 0<m≤24, every indegree positive, and every indegree ≤m. It proves that one vertex of indegree m has a directed path of length one or two to every vertex with indegree at most m−12 (expressed as indegree+12≤m). The `safe_hub_22_24` specialization uses the complete Fin(2m) host for 22≤m≤24, with the literal subtraction threshold. Paths and their intermediate vertices are exhibited existentially in the actual tournament. This is not the later host-49 embedding or census.
+
+- `deficit_sum`: m−indegree sums to m, derived from the induced tournament degree-sum theorem, not assumed in the main result.
+- `high_reaches_one`: at any m, with the cap and exact deficit sum, any specified vertex of positive indegree at least two below the cap can be reached in at most two steps by some cap vertex. If no cap vertex reaches it, its own deficit and one unit from each predecessor already sum to m. Exact pointwise comparison forces its predecessors to have deficit 1 and all other vertices outside the target to have deficit 0. Each predecessor can then only receive from the predecessor set, which is too small. Uniqueness of the specified low vertex is not needed here.
+- For two low vertices the 12-unit indicator spends the whole deficit budget and every other vertex has indegree m. The low vertex that beats the other must receive an arc from a cap vertex. This gives the two paths. Three low vertices are impossible.
+
+SafeHub.lean SHA-256 3b167d55f50abda2eb5ad3dca9764890c37c221f56eefe426ab28e4d5ea9b1de; frozen parent MixedStar.lean SHA-256 a4490572db4e74354c10fcdcad375272fde34b021eec4e51d2d6a9fd444b1184. Verified Nibbles Lean 4.34.1 Std, no native decision or sorry, standard axioms only. Read-only local replay: `set -eo pipefail; { cat MixedStar.lean; printf '\n'; sed '1d' SafeHub.lean; } | lean -j1 --stdin`.
