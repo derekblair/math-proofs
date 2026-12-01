@@ -1,3 +1,5 @@
+> **Withdrawn checkpoint.** This claim is not established. The original first-row route generator allowed two independent upper edges at an interior triangle apex with two rim spokes. A cubic graph has only one remaining edge there. Its generated paths may not occur in the depicted clusters. This file and its replay remain as historical research only; the separate [edge-width 33 proof](../eg-projective-edge-width-33/PROOF.md) does not use that generator.
+
 # Edge-width 27 addendum
 
 **Theorem.** Every finite simple cubic 3-connected projective plane graph of face-width at least three and edge-width at least 27 has a contractible cycle of length 4, 8, 16, 32, 64, or 128. There is no hypothesis on face sizes. This is a supplement to the edge-width-28 packet (SHA256 73c7dcd69cc72b3556751a5c3ebf27dc611cb511aac74ed35ba52833f765bfa8); it retains its HK discharging audit, exact typed route data and all its notation. The finite changes below are exactly replayable, not a Lean formalization of the graph result.

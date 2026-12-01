@@ -1,3 +1,5 @@
+> **Withdrawn checkpoint.** This claim is not established. The original first-row route generator allowed two independent upper edges at an interior triangle apex with two rim spokes. A cubic graph has only one remaining edge there. Its generated paths may not occur in the depicted clusters. This file and its replay remain as historical research only; the separate [edge-width 33 proof](../eg-projective-edge-width-33/PROOF.md) does not use that generator.
+
 # Contractible power-of-two cycles at projective edge-width 28
 
 **Theorem.** Every finite simple 3-connected cubic graph embedded in the projective plane with face-width at least 3 and edge-width at least 28 has a contractible cycle of length 4, 8, 16, 32, 64, or 128. There is no face-size hypothesis. This is not a general resolution of the Erdős–Gyárfás conjecture.
