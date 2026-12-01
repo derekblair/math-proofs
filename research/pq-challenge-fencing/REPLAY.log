@@ -1,0 +1,4 @@
+exhaustive quorum-size controls: 784
+absolute-time controls / tight schedules: 187110 130
+relative-time drift controls: 48000
+reference example: exact
