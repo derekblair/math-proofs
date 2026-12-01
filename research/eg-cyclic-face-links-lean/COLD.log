@@ -1,0 +1,58 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+7af336a52c07528d35f6370c472476fe72323c06a3870531c7d1f0cc1bd814fe  HeptagonTree.lean
+'TriangleLift.CubicFaceSystem.face_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.FaceLink.word_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.two_step_orbit_nine' depends on axioms: [propext, Quot.sound]
+'TriangleLift.nine_step_two_no_singleton' depends on axioms: [propext, Quot.sound]
+'TriangleLift.FaceLink.nine_propagation_no_exception' depends on axioms: [propext, Quot.sound]
+'TriangleLift.FaceLink.contains_iff_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.FaceLink.cyclic_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.nine_step_two_forbids_nonempty' depends on axioms: [propext, Quot.sound]
+@TriangleLift.CubicFaceSystem.face_link : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V}
+  (F : TriangleLift.CubicFaceSystem G ι) (f : ι) {k : ℕ} (hL : (F.word f).length = k + 3),
+  Nonempty (TriangleLift.FaceLink F f hL)
+@TriangleLift.FaceLink.contains_iff_dual : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V}
+  {F : TriangleLift.CubicFaceSystem G ι} {f : ι} {k : ℕ} {hL : (F.word f).length = k + 3}
+  (L : TriangleLift.FaceLink F f hL) (g : ι), g ∈ L.word ↔ F.DualAdjacent f g
+@TriangleLift.FaceLink.cyclic_word : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V}
+  {F : TriangleLift.CubicFaceSystem G ι} {f : ι} {k : ℕ} {hL : (F.word f).length = k + 3}
+  (L : TriangleLift.FaceLink F f hL), TriangleLift.CycleWord F.DualAdjacent L.word
+@TriangleLift.nine_step_two_forbids_nonempty : ∀ {H : Fin 9 → Prop},
+  (∀ (i : Fin 9), H i → H (i + 2)) → (∀ (i : Fin 9), H i → ¬H (i + 1)) → ¬∃ i, H i
+structure TriangleLift.FaceLink.{u_1, u_2} {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V}
+  (F : TriangleLift.CubicFaceSystem G ι) (f : ι) {k : ℕ} (hL : (F.word f).length = k + 3) : Type u_2
+number of parameters: 7
+fields:
+  TriangleLift.FaceLink.neighbor : Fin (k + 3) ↪ ι
+  TriangleLift.FaceLink.distinct : ∀ (i : Fin (k + 3)), f ≠ self.neighbor i
+  TriangleLift.FaceLink.use_iff : ∀ (i : Fin (k + 3)) (g : ι),
+      TriangleLift.faceUses (F.word g) (TriangleLift.faceVertex F f hL i)
+          (TriangleLift.faceVertex F f hL ((finRotate (k + 3)) i)) ↔
+        g = f ∨ g = self.neighbor i
+  TriangleLift.FaceLink.exactMeet : ∀ (i : Fin (k + 3)),
+      TriangleLift.meetExactly (F.word f) (F.word (self.neighbor i)) (TriangleLift.faceVertex F f hL i)
+        (TriangleLift.faceVertex F f hL ((finRotate (k + 3)) i))
+  TriangleLift.FaceLink.consecutive : ∀ (i : Fin (k + 3)),
+      F.DualAdjacent (self.neighbor i) (self.neighbor ((finRotate (k + 3)) i))
+constructor:
+  TriangleLift.FaceLink.mk.{u_1, u_2} {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V}
+    {F : TriangleLift.CubicFaceSystem G ι} {f : ι} {k : ℕ} {hL : (F.word f).length = k + 3} (neighbor : Fin (k + 3) ↪ ι)
+    (distinct : ∀ (i : Fin (k + 3)), f ≠ neighbor i)
+    (use_iff :
+      ∀ (i : Fin (k + 3)) (g : ι),
+        TriangleLift.faceUses (F.word g) (TriangleLift.faceVertex F f hL i)
+            (TriangleLift.faceVertex F f hL ((finRotate (k + 3)) i)) ↔
+          g = f ∨ g = neighbor i)
+    (exactMeet :
+      ∀ (i : Fin (k + 3)),
+        TriangleLift.meetExactly (F.word f) (F.word (neighbor i)) (TriangleLift.faceVertex F f hL i)
+          (TriangleLift.faceVertex F f hL ((finRotate (k + 3)) i)))
+    (consecutive : ∀ (i : Fin (k + 3)), F.DualAdjacent (neighbor i) (neighbor ((finRotate (k + 3)) i))) :
+    TriangleLift.FaceLink F f hL
+'TriangleLift.CubicFaceSystem.face_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.FaceLink.contains_iff_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.FaceLink.cyclic_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.nine_step_two_forbids_nonempty' depends on axioms: [propext, Quot.sound]
+bd72405be9787b9d49e0fba52e8ec89f6bd4b39d8ae8f2e5a0e1f4f277313cb0  AuditFaceLink.lean
+73cd0212afb561f6a62b2d838cb837b3495209d216af1423a9e3c4dad6b3e24c  FaceLink.lean
