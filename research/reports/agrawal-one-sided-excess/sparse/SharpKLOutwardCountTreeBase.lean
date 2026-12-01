@@ -24,7 +24,7 @@ def OutwardCountBox.LeafDec (b : OutwardCountBox) : Prop :=
   16384*b.qLo≤2^129 ∧ 16384*b.qHi≤2^129 ∧
   10000*outwardDirectNumer18 b.pLo b.pHi 16384 b.qLo b.qHi 8192 b.aLo b.aHi 16384≤7357*capScale18^3
 
-instance (b : OutwardCountBox) : Decidable b.LeafDec := by
+instance outwardCountLeafDecidable (b : OutwardCountBox) : Decidable b.LeafDec := by
   unfold OutwardCountBox.LeafDec
   infer_instance
 

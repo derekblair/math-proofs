@@ -1,0 +1,247 @@
+import SharpKLInwardFinite65to128Join1
+
+namespace SharpKL
+open Real Set
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+theorem InwardFinite65to128Cert248 : (⟨89,96,16,1152921504606846976,51,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨89,96,16,1152921504606846976,51,12032⟩) (m:=200) InwardFinite65to128Cert249 InwardFinite65to128Cert250
+
+theorem InwardFinite65to128Cert246 : (⟨89,96,16,1152921504606846976,0,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨89,96,16,1152921504606846976,0,12032⟩) (m:=51) InwardFinite65to128Cert247 InwardFinite65to128Cert248
+
+theorem InwardFinite65to128Cert166 : (⟨81,96,16,1152921504606846976,0,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitN (b:=⟨81,96,16,1152921504606846976,0,12032⟩) (m:=88) InwardFinite65to128Cert167 InwardFinite65to128Cert246
+
+theorem InwardFinite65to128Cert2 : (⟨65,96,16,1152921504606846976,0,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitN (b:=⟨65,96,16,1152921504606846976,0,12032⟩) (m:=80) InwardFinite65to128Cert3 InwardFinite65to128Cert166
+
+theorem InwardFinite65to128Cert362 : (⟨97,98,378302368699121664,900719925474099200,1792,4736⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨97,98,378302368699121664,900719925474099200,1792,4736⟩) (m:=3648) InwardFinite65to128Cert363 InwardFinite65to128Cert364
+
+theorem InwardFinite65to128Cert361 : (⟨97,98,378302368699121664,900719925474099200,1792,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨97,98,378302368699121664,900719925474099200,1792,6656⟩) (m:=4736) InwardFinite65to128Cert362 InwardFinite65to128Cert365
+
+theorem InwardFinite65to128Cert360 : (⟨97,98,378302368699121664,1152921504606846976,1792,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨97,98,378302368699121664,1152921504606846976,1792,6656⟩) (m:=900719925474099200) InwardFinite65to128Cert361 InwardFinite65to128Cert366
+
+theorem InwardFinite65to128Cert368 : (⟨99,100,378302368699121664,1152921504606846976,1792,4736⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨99,100,378302368699121664,1152921504606846976,1792,4736⟩) (m:=2240) InwardFinite65to128Cert369 InwardFinite65to128Cert370
+
+theorem InwardFinite65to128Cert367 : (⟨99,100,378302368699121664,1152921504606846976,1792,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨99,100,378302368699121664,1152921504606846976,1792,6656⟩) (m:=4736) InwardFinite65to128Cert368 InwardFinite65to128Cert371
+
+theorem InwardFinite65to128Cert359 : (⟨97,100,378302368699121664,1152921504606846976,1792,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitN (b:=⟨97,100,378302368699121664,1152921504606846976,1792,6656⟩) (m:=98) InwardFinite65to128Cert360 InwardFinite65to128Cert367
+
+theorem InwardFinite65to128Cert357 : (⟨97,100,252201579132747776,1152921504606846976,1792,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨97,100,252201579132747776,1152921504606846976,1792,6656⟩) (m:=378302368699121664) InwardFinite65to128Cert358 InwardFinite65to128Cert359
+
+theorem InwardFinite65to128Cert355 : (⟨97,100,56294995342131200,1152921504606846976,1792,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨97,100,56294995342131200,1152921504606846976,1792,6656⟩) (m:=252201579132747776) InwardFinite65to128Cert356 InwardFinite65to128Cert357
+
+theorem InwardFinite65to128Cert353 : (⟨97,100,56294995342131200,1152921504606846976,1152,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨97,100,56294995342131200,1152921504606846976,1152,6656⟩) (m:=1792) InwardFinite65to128Cert354 InwardFinite65to128Cert355
+
+theorem InwardFinite65to128Cert382 : (⟨101,102,378302368699121664,1152921504606846976,2240,4736⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨101,102,378302368699121664,1152921504606846976,2240,4736⟩) (m:=486388759756013568) InwardFinite65to128Cert383 InwardFinite65to128Cert384
+
+theorem InwardFinite65to128Cert380 : (⟨101,102,378302368699121664,1152921504606846976,1792,4736⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨101,102,378302368699121664,1152921504606846976,1792,4736⟩) (m:=2240) InwardFinite65to128Cert381 InwardFinite65to128Cert382
+
+theorem InwardFinite65to128Cert385 : (⟨103,104,378302368699121664,1152921504606846976,1792,4736⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨103,104,378302368699121664,1152921504606846976,1792,4736⟩) (m:=486388759756013568) InwardFinite65to128Cert386 InwardFinite65to128Cert387
+
+theorem InwardFinite65to128Cert379 : (⟨101,104,378302368699121664,1152921504606846976,1792,4736⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitN (b:=⟨101,104,378302368699121664,1152921504606846976,1792,4736⟩) (m:=102) InwardFinite65to128Cert380 InwardFinite65to128Cert385
+
+theorem InwardFinite65to128Cert391 : (⟨101,104,648518346341351424,1008806316530991104,4736,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨101,104,648518346341351424,1008806316530991104,4736,6656⟩) (m:=828662331436171264) InwardFinite65to128Cert392 InwardFinite65to128Cert393
+
+theorem InwardFinite65to128Cert390 : (⟨101,104,648518346341351424,1152921504606846976,4736,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨101,104,648518346341351424,1152921504606846976,4736,6656⟩) (m:=1008806316530991104) InwardFinite65to128Cert391 InwardFinite65to128Cert394
+
+theorem InwardFinite65to128Cert388 : (⟨101,104,378302368699121664,1152921504606846976,4736,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨101,104,378302368699121664,1152921504606846976,4736,6656⟩) (m:=648518346341351424) InwardFinite65to128Cert389 InwardFinite65to128Cert390
+
+theorem InwardFinite65to128Cert378 : (⟨101,104,378302368699121664,1152921504606846976,1792,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨101,104,378302368699121664,1152921504606846976,1792,6656⟩) (m:=4736) InwardFinite65to128Cert379 InwardFinite65to128Cert388
+
+theorem InwardFinite65to128Cert376 : (⟨101,104,252201579132747776,1152921504606846976,1792,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨101,104,252201579132747776,1152921504606846976,1792,6656⟩) (m:=378302368699121664) InwardFinite65to128Cert377 InwardFinite65to128Cert378
+
+theorem InwardFinite65to128Cert374 : (⟨101,104,56294995342131200,1152921504606846976,1792,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨101,104,56294995342131200,1152921504606846976,1792,6656⟩) (m:=252201579132747776) InwardFinite65to128Cert375 InwardFinite65to128Cert376
+
+theorem InwardFinite65to128Cert372 : (⟨101,104,56294995342131200,1152921504606846976,1152,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨101,104,56294995342131200,1152921504606846976,1152,6656⟩) (m:=1792) InwardFinite65to128Cert373 InwardFinite65to128Cert374
+
+theorem InwardFinite65to128Cert352 : (⟨97,104,56294995342131200,1152921504606846976,1152,6656⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitN (b:=⟨97,104,56294995342131200,1152921504606846976,1152,6656⟩) (m:=100) InwardFinite65to128Cert353 InwardFinite65to128Cert372
+
+theorem InwardFinite65to128Cert399 : (⟨97,104,540431955284459520,828662331436171264,6656,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨97,104,540431955284459520,828662331436171264,6656,12032⟩) (m:=8448) InwardFinite65to128Cert400 InwardFinite65to128Cert401
+
+theorem InwardFinite65to128Cert402 : (⟨97,104,828662331436171264,972777519512027136,6656,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨97,104,828662331436171264,972777519512027136,6656,12032⟩) (m:=8448) InwardFinite65to128Cert403 InwardFinite65to128Cert404
+
+theorem InwardFinite65to128Cert398 : (⟨97,104,540431955284459520,972777519512027136,6656,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨97,104,540431955284459520,972777519512027136,6656,12032⟩) (m:=828662331436171264) InwardFinite65to128Cert399 InwardFinite65to128Cert402
+
+theorem InwardFinite65to128Cert397 : (⟨97,104,540431955284459520,1152921504606846976,6656,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨97,104,540431955284459520,1152921504606846976,6656,12032⟩) (m:=972777519512027136) InwardFinite65to128Cert398 InwardFinite65to128Cert405
+
+theorem InwardFinite65to128Cert395 : (⟨97,104,56294995342131200,1152921504606846976,6656,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨97,104,56294995342131200,1152921504606846976,6656,12032⟩) (m:=540431955284459520) InwardFinite65to128Cert396 InwardFinite65to128Cert397
+
+theorem InwardFinite65to128Cert351 : (⟨97,104,56294995342131200,1152921504606846976,1152,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨97,104,56294995342131200,1152921504606846976,1152,12032⟩) (m:=6656) InwardFinite65to128Cert352 InwardFinite65to128Cert395
+
+theorem InwardFinite65to128Cert349 : (⟨97,104,5497558138880,1152921504606846976,1152,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨97,104,5497558138880,1152921504606846976,1152,12032⟩) (m:=56294995342131200) InwardFinite65to128Cert350 InwardFinite65to128Cert351
+
+theorem InwardFinite65to128Cert347 : (⟨97,104,94489280512,1152921504606846976,1152,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨97,104,94489280512,1152921504606846976,1152,12032⟩) (m:=5497558138880) InwardFinite65to128Cert348 InwardFinite65to128Cert349
+
+theorem InwardFinite65to128Cert345 : (⟨97,104,402653184,1152921504606846976,1152,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨97,104,402653184,1152921504606846976,1152,12032⟩) (m:=94489280512) InwardFinite65to128Cert346 InwardFinite65to128Cert347
+
+theorem InwardFinite65to128Cert343 : (⟨97,104,262144,1152921504606846976,1152,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨97,104,262144,1152921504606846976,1152,12032⟩) (m:=402653184) InwardFinite65to128Cert344 InwardFinite65to128Cert345
+
+theorem InwardFinite65to128Cert341 : (⟨97,104,262144,1152921504606846976,528,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨97,104,262144,1152921504606846976,528,12032⟩) (m:=1152) InwardFinite65to128Cert342 InwardFinite65to128Cert343
+
+theorem InwardFinite65to128Cert339 : (⟨97,104,16,1152921504606846976,528,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨97,104,16,1152921504606846976,528,12032⟩) (m:=262144) InwardFinite65to128Cert340 InwardFinite65to128Cert341
+
+theorem InwardFinite65to128Cert337 : (⟨97,104,16,1152921504606846976,200,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨97,104,16,1152921504606846976,200,12032⟩) (m:=528) InwardFinite65to128Cert338 InwardFinite65to128Cert339
+
+theorem InwardFinite65to128Cert335 : (⟨97,104,16,1152921504606846976,51,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨97,104,16,1152921504606846976,51,12032⟩) (m:=200) InwardFinite65to128Cert336 InwardFinite65to128Cert337
+
+theorem InwardFinite65to128Cert431 : (⟨105,108,252201579132747776,540431955284459520,1984,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨105,108,252201579132747776,540431955284459520,1984,5504⟩) (m:=3328) InwardFinite65to128Cert432 InwardFinite65to128Cert433
+
+theorem InwardFinite65to128Cert436 : (⟨105,106,540431955284459520,972777519512027136,1984,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨105,106,540431955284459520,972777519512027136,1984,5504⟩) (m:=4032) InwardFinite65to128Cert437 InwardFinite65to128Cert438
+
+theorem InwardFinite65to128Cert435 : (⟨105,106,540431955284459520,1152921504606846976,1984,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,106,540431955284459520,1152921504606846976,1984,5504⟩) (m:=972777519512027136) InwardFinite65to128Cert436 InwardFinite65to128Cert439
+
+theorem InwardFinite65to128Cert440 : (⟨107,108,540431955284459520,1152921504606846976,1984,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨107,108,540431955284459520,1152921504606846976,1984,5504⟩) (m:=4032) InwardFinite65to128Cert441 InwardFinite65to128Cert442
+
+theorem InwardFinite65to128Cert434 : (⟨105,108,540431955284459520,1152921504606846976,1984,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitN (b:=⟨105,108,540431955284459520,1152921504606846976,1984,5504⟩) (m:=106) InwardFinite65to128Cert435 InwardFinite65to128Cert440
+
+theorem InwardFinite65to128Cert430 : (⟨105,108,252201579132747776,1152921504606846976,1984,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,108,252201579132747776,1152921504606846976,1984,5504⟩) (m:=540431955284459520) InwardFinite65to128Cert431 InwardFinite65to128Cert434
+
+theorem InwardFinite65to128Cert428 : (⟨105,108,252201579132747776,1152921504606846976,1504,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨105,108,252201579132747776,1152921504606846976,1504,5504⟩) (m:=1984) InwardFinite65to128Cert429 InwardFinite65to128Cert430
+
+theorem InwardFinite65to128Cert426 : (⟨105,108,144115188075855872,1152921504606846976,1504,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,108,144115188075855872,1152921504606846976,1504,5504⟩) (m:=252201579132747776) InwardFinite65to128Cert427 InwardFinite65to128Cert428
+
+theorem InwardFinite65to128Cert424 : (⟨105,108,19140298416324608,1152921504606846976,1504,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,108,19140298416324608,1152921504606846976,1504,5504⟩) (m:=144115188075855872) InwardFinite65to128Cert425 InwardFinite65to128Cert426
+
+theorem InwardFinite65to128Cert422 : (⟨105,108,19140298416324608,1152921504606846976,944,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨105,108,19140298416324608,1152921504606846976,944,5504⟩) (m:=1504) InwardFinite65to128Cert423 InwardFinite65to128Cert424
+
+theorem InwardFinite65to128Cert454 : (⟨109,112,378302368699121664,1152921504606846976,1984,4032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitN (b:=⟨109,112,378302368699121664,1152921504606846976,1984,4032⟩) (m:=110) InwardFinite65to128Cert455 InwardFinite65to128Cert456
+
+theorem InwardFinite65to128Cert459 : (⟨109,112,648518346341351424,1152921504606846976,4032,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨109,112,648518346341351424,1152921504606846976,4032,5504⟩) (m:=900719925474099200) InwardFinite65to128Cert460 InwardFinite65to128Cert461
+
+theorem InwardFinite65to128Cert457 : (⟨109,112,378302368699121664,1152921504606846976,4032,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨109,112,378302368699121664,1152921504606846976,4032,5504⟩) (m:=648518346341351424) InwardFinite65to128Cert458 InwardFinite65to128Cert459
+
+theorem InwardFinite65to128Cert453 : (⟨109,112,378302368699121664,1152921504606846976,1984,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨109,112,378302368699121664,1152921504606846976,1984,5504⟩) (m:=4032) InwardFinite65to128Cert454 InwardFinite65to128Cert457
+
+theorem InwardFinite65to128Cert451 : (⟨109,112,378302368699121664,1152921504606846976,1504,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨109,112,378302368699121664,1152921504606846976,1504,5504⟩) (m:=1984) InwardFinite65to128Cert452 InwardFinite65to128Cert453
+
+theorem InwardFinite65to128Cert449 : (⟨109,112,252201579132747776,1152921504606846976,1504,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨109,112,252201579132747776,1152921504606846976,1504,5504⟩) (m:=378302368699121664) InwardFinite65to128Cert450 InwardFinite65to128Cert451
+
+theorem InwardFinite65to128Cert447 : (⟨109,112,144115188075855872,1152921504606846976,1504,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨109,112,144115188075855872,1152921504606846976,1504,5504⟩) (m:=252201579132747776) InwardFinite65to128Cert448 InwardFinite65to128Cert449
+
+theorem InwardFinite65to128Cert445 : (⟨109,112,144115188075855872,1152921504606846976,944,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨109,112,144115188075855872,1152921504606846976,944,5504⟩) (m:=1504) InwardFinite65to128Cert446 InwardFinite65to128Cert447
+
+theorem InwardFinite65to128Cert443 : (⟨109,112,19140298416324608,1152921504606846976,944,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨109,112,19140298416324608,1152921504606846976,944,5504⟩) (m:=144115188075855872) InwardFinite65to128Cert444 InwardFinite65to128Cert445
+
+theorem InwardFinite65to128Cert421 : (⟨105,112,19140298416324608,1152921504606846976,944,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitN (b:=⟨105,112,19140298416324608,1152921504606846976,944,5504⟩) (m:=108) InwardFinite65to128Cert422 InwardFinite65to128Cert443
+
+theorem InwardFinite65to128Cert419 : (⟨105,112,94489280512,1152921504606846976,944,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,112,94489280512,1152921504606846976,944,5504⟩) (m:=19140298416324608) InwardFinite65to128Cert420 InwardFinite65to128Cert421
+
+theorem InwardFinite65to128Cert417 : (⟨105,112,94489280512,1152921504606846976,528,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨105,112,94489280512,1152921504606846976,528,5504⟩) (m:=944) InwardFinite65to128Cert418 InwardFinite65to128Cert419
+
+theorem InwardFinite65to128Cert415 : (⟨105,112,402653184,1152921504606846976,528,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,112,402653184,1152921504606846976,528,5504⟩) (m:=94489280512) InwardFinite65to128Cert416 InwardFinite65to128Cert417
+
+theorem InwardFinite65to128Cert413 : (⟨105,112,262144,1152921504606846976,528,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,112,262144,1152921504606846976,528,5504⟩) (m:=402653184) InwardFinite65to128Cert414 InwardFinite65to128Cert415
+
+theorem InwardFinite65to128Cert411 : (⟨105,112,16,1152921504606846976,528,5504⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,112,16,1152921504606846976,528,5504⟩) (m:=262144) InwardFinite65to128Cert412 InwardFinite65to128Cert413
+
+theorem InwardFinite65to128Cert474 : (⟨105,112,648518346341351424,864691128455135232,5504,7808⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitN (b:=⟨105,112,648518346341351424,864691128455135232,5504,7808⟩) (m:=108) InwardFinite65to128Cert475 InwardFinite65to128Cert476
+
+theorem InwardFinite65to128Cert473 : (⟨105,112,648518346341351424,864691128455135232,5504,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨105,112,648518346341351424,864691128455135232,5504,12032⟩) (m:=7808) InwardFinite65to128Cert474 InwardFinite65to128Cert477
+
+theorem InwardFinite65to128Cert471 : (⟨105,112,288230376151711744,864691128455135232,5504,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,112,288230376151711744,864691128455135232,5504,12032⟩) (m:=648518346341351424) InwardFinite65to128Cert472 InwardFinite65to128Cert473
+
+theorem InwardFinite65to128Cert480 : (⟨105,112,864691128455135232,1080863910568919040,5504,7808⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitN (b:=⟨105,112,864691128455135232,1080863910568919040,5504,7808⟩) (m:=108) InwardFinite65to128Cert481 InwardFinite65to128Cert482
+
+theorem InwardFinite65to128Cert483 : (⟨105,112,864691128455135232,1080863910568919040,7808,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitN (b:=⟨105,112,864691128455135232,1080863910568919040,7808,12032⟩) (m:=108) InwardFinite65to128Cert484 InwardFinite65to128Cert485
+
+theorem InwardFinite65to128Cert479 : (⟨105,112,864691128455135232,1080863910568919040,5504,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨105,112,864691128455135232,1080863910568919040,5504,12032⟩) (m:=7808) InwardFinite65to128Cert480 InwardFinite65to128Cert483
+
+theorem InwardFinite65to128Cert478 : (⟨105,112,864691128455135232,1152921504606846976,5504,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,112,864691128455135232,1152921504606846976,5504,12032⟩) (m:=1080863910568919040) InwardFinite65to128Cert479 InwardFinite65to128Cert486
+
+theorem InwardFinite65to128Cert470 : (⟨105,112,288230376151711744,1152921504606846976,5504,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,112,288230376151711744,1152921504606846976,5504,12032⟩) (m:=864691128455135232) InwardFinite65to128Cert471 InwardFinite65to128Cert478
+
+theorem InwardFinite65to128Cert468 : (⟨105,112,5066549580791808,1152921504606846976,5504,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,112,5066549580791808,1152921504606846976,5504,12032⟩) (m:=288230376151711744) InwardFinite65to128Cert469 InwardFinite65to128Cert470
+
+theorem InwardFinite65to128Cert466 : (⟨105,112,402653184,1152921504606846976,5504,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,112,402653184,1152921504606846976,5504,12032⟩) (m:=5066549580791808) InwardFinite65to128Cert467 InwardFinite65to128Cert468
+
+theorem InwardFinite65to128Cert464 : (⟨105,112,262144,1152921504606846976,5504,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,112,262144,1152921504606846976,5504,12032⟩) (m:=402653184) InwardFinite65to128Cert465 InwardFinite65to128Cert466
+
+theorem InwardFinite65to128Cert462 : (⟨105,112,16,1152921504606846976,5504,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitQ (b:=⟨105,112,16,1152921504606846976,5504,12032⟩) (m:=262144) InwardFinite65to128Cert463 InwardFinite65to128Cert464
+
+theorem InwardFinite65to128Cert410 : (⟨105,112,16,1152921504606846976,528,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨105,112,16,1152921504606846976,528,12032⟩) (m:=5504) InwardFinite65to128Cert411 InwardFinite65to128Cert462
+
+theorem InwardFinite65to128Cert408 : (⟨105,112,16,1152921504606846976,200,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨105,112,16,1152921504606846976,200,12032⟩) (m:=528) InwardFinite65to128Cert409 InwardFinite65to128Cert410
+
+theorem InwardFinite65to128Cert406 : (⟨105,112,16,1152921504606846976,51,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitA (b:=⟨105,112,16,1152921504606846976,51,12032⟩) (m:=200) InwardFinite65to128Cert407 InwardFinite65to128Cert408
+
+theorem InwardFinite65to128Cert334 : (⟨97,112,16,1152921504606846976,51,12032⟩ : InwardFiniteBox).Certified :=
+  inward_finite_splitN (b:=⟨97,112,16,1152921504606846976,51,12032⟩) (m:=104) InwardFinite65to128Cert335 InwardFinite65to128Cert406
+
+end SharpKL
