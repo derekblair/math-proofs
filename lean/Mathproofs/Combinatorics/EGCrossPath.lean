@@ -125,9 +125,10 @@ theorem simple_path_in_copy_projects (G : SimpleGraph V) (r : V) (t : Bool)
     obtain ⟨b', _, rfl⟩ := hy'
     change doubleProject r (doubleCopy r t a') = doubleProject r (doubleCopy r t b') at hxy
     exact congrArg (doubleCopy r t) (show a' = b' by simpa only [doubleProject_copy] using hxy)
-  refine ⟨p.map f, ?_, Walk.length_map f p⟩
-  rw [Walk.isPath_def, Walk.support_map]
-  exact List.Nodup.map_on hinj hp.support_nodup
+  have hmap : (p.map f).IsPath := by
+    rw [Walk.isPath_def, Walk.support_map]
+    exact List.Nodup.map_on hinj hp.support_nodup
+  exact ⟨p.map f, hmap, Walk.length_map f p⟩
 
 /-- The endpoint-to-endpoint path left after removing the added mixed-join edge
 is a sum of two actual original terminal path lengths. -/
@@ -163,7 +164,12 @@ theorem doubledGraph_cross_path_projects (G : SimpleGraph V) (r : V) {b : V}
   refine ⟨q'', s'', ?_, ?_, ?_⟩
   · exact (Walk.isPath_copy q' (doubleProject_copy r false b) rfl).mpr hq'
   · exact (Walk.isPath_copy s' (doubleProject_copy r true b) rfl).mpr hs'
-  · simpa only [q'', s'', Walk.length_copy, hlq, hls] using hl
+  · change q''.length + s''.length = p.length
+    have hlenQ : q''.length = q'.length :=
+      Walk.length_copy q' (doubleProject_copy r false b) rfl
+    have hlenS : s''.length = s'.length :=
+      Walk.length_copy s' (doubleProject_copy r true b) rfl
+    exact (congrArg₂ (· + ·) (hlenQ.trans hlq) (hlenS.trans hls)).trans hl
 
 end Double
 
