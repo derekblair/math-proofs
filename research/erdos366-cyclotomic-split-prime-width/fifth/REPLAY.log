@@ -1,0 +1,7 @@
+descent 50 125 -1 32 [3, 7, 11, 15, 19, 20, 23, 27, 31]
+descent 50 125 -5 32 [3, 7, 11, 15, 19, 20, 23, 27, 31]
+descent -100 2000 2 16 [2, 6, 8]
+descent -100 2000 10 16 [8, 10, 14]
+good reduction 3 2
+good reduction 11 16
+direct signed quartic square checks [3]
