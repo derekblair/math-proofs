@@ -1,0 +1,62 @@
+{
+ "A_main_13to12": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "B_fin_13to12": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "C_bound_minus1": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "D_cycle8to9": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "E_maxdeg_plus1": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "F_wall1_13to12": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "G_wall2_13to12": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "H_stair_2k_minus1": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "I_stab_14to13": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "J_t3_70to69": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "K_superadd_8": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "S_sorry_hamconn": {
+  "chain_ok": true,
+  "sorryAx_in_headline": true,
+  "axioms_out": "[K4D13Audit.Ax] rc=0 wall=0.882s VmHWM=771.1MiB ru_maxrss=772.2MiB pass=772.2MiB smaps={'rss_mib': 771.1, 'anon_mib': 126.6, 'file_mib': 644.2} arts=2765 sha=\nSTDOUT:\n'K4D13.c8free_strongClique_le_d13' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n"
+ }
+}

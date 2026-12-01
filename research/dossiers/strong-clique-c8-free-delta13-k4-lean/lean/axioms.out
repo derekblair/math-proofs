@@ -1,0 +1,14 @@
+[K4D13Audit.AuditAxioms] rc=0 wall=1.075s VmHWM=771.5MiB ru_maxrss=772.7MiB pass=772.7MiB smaps={'rss_mib': 771.5, 'anon_mib': 126.7, 'file_mib': 644.8} arts=2778 sha=
+STDOUT:
+'K4D13.c8free_strongClique_le_d13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D13.c8free_strongClique_le_maxDegree_d13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D13.c8free_strongClique_le_fin_d13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D13.hairyKDelta_attains_d13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D13.boundary_k4_d13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D13.empty_graph_nonvacuity_d13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D13.c8free_strongClique_stability_d14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D13.c8free_strongClique_stability_d13_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D13.c8free_strongClique_unique_d13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D13.hamConn_seven_of_edges_ge_19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D13.c8free_n_le_9_edges_le_29' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D13.p7free_n7_edges_le_15' depends on axioms: [propext, Classical.choice, Quot.sound]
