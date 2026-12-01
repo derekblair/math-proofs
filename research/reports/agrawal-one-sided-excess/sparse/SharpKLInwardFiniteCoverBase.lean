@@ -31,7 +31,7 @@ def InwardFiniteBox.LeafDec (b : InwardFiniteBox) : Prop :=
   0<b.qLo/b.g ∧ 0<b.clippedHi/b.g ∧ 0<2^54/b.g ∧
   10000*b.eval≤7357*capScale18^3
 
-instance (b : InwardFiniteBox) : Decidable b.LeafDec := by
+instance inwardFiniteLeafDecidable (b : InwardFiniteBox) : Decidable b.LeafDec := by
   unfold InwardFiniteBox.LeafDec
   infer_instance
 
