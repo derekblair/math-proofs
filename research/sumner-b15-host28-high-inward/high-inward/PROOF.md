@@ -1,0 +1,13 @@
+# Completed high inward row of the n−16 leaf-parent program at n≥30
+
+The [immutable #234 partial calculation](https://github.com/derekblair/math-proofs/blob/c145ec7dbb75762ce21b47c3921efd844714d8ab/research/sumner-deficit16-partial/AUDIT.md) withheld the whole raw inward order15 branch leaf-window 6–12, representing 545,626,220 distinct normalized rooted branch words before any pre-stability duplicate correction. The deficit-16 qualified center p has d=n−16 incoming jobs, a reserved outgoing singleton, and fourteen excess vertices. Any order-15 inward branch uses all fourteen extra vertices, leaving d−1 inward singleton jobs and one outward singleton.
+
+In this row the exact host capacity for the large branch at a one-center median split is 15+(d−1) seats: first select that many incoming compatible host neighbors, embed the complete rootless branch, and use the remaining d−1 such neighbors for singleton jobs. All of them point to p, so any image of the marked branch root validly attaches. The right queue is just the single outgoing job. At n≥30, d≥14 and the required branch capacity is at least 28. The independent complete order15 proof (Peter-Sumner-Order15-Host28-Complete.tar.gz, SHA-256 76df3f240d8db902c5df507e73bf48f958f265f5f17ed1482636db537c3707b8) gives that uniform capacity for all branches, including all signed rooted forms of the previously withheld leaf window. This is full coverage of the high inward raw row at n≥30, not an assertion at n29.
+
+The earlier lower bound withheld all 545,626,220 words in this raw row separately from its two other failure-count upper bounds. Consequently the new disjoint raw-word proof removes that entire withheld contribution, without assuming any actual failure outside it. The remaining two upper bounds are 2,340,535 in the pure outward row and 200,214 in other low-excess rows, sum 2,540,749. Subtract the order30 finite correction conservatively exactly as in the pinned baseline before adding earlier deficit classes; there is no need to guess whether any raw misses duplicate other orientations. Thus:
+
+* At every stable order n≥31, at least 5,534,043,320 of 5,536,584,069 qualifying reversal classes are certified.
+* At order30, at least 5,534,043,317 of 5,536,584,066 are certified.
+* Order29's lower bound remains 4,888,405,760. The same median split would ask for the different 27-seat branch capacity there; the universal 28 proof cannot be used that way.
+
+These are still lower bounds, with unproved outward words remaining, not the full n−16 theorem. The companion archive's order15 claim is a reproducible independent proof, not priority or end-to-end Lean. Running the replay regenerates the prior exact raw arithmetic and applies this disjoint update.
