@@ -1,0 +1,5 @@
+# Projective 5–9 with at most one larger neighbor per nonagon
+
+[Proof and exact control](ADDENDUM.md): let a cubic projective-plane core be polyhedrally embedded, with all original faces of sizes 5–9. If each nonagon borders at most one face of size 7 or more, replacing any subset of vertices with triangles always gives a simple 8-, 16-, or 32-cycle. The sole larger neighbor can be a heptagon, octagon, or another nonagon; no other adjacency is constrained. No width assumption.
+
+The [previous pentagon/hexagon-bordered theorem](https://github.com/derekblair/math-proofs/tree/27eda05b23aab100a945c6a665c156b78c37fd40/research/eg-projective-56789-isolated-nonagons/) and the complete projective 5–8 case are pinned dependencies. The local four-face obstruction is proved in the note and independently tested for both exact primal shapes. With pipefail enabled, `bash check.sh | diff -u REPLAY.log -` replays the palette and controls. The written proof is not Lean-certified. This is not the unrestricted 5–9 case or the general conjecture, and no priority claim is made.
