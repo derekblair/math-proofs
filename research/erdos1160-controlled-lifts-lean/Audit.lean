@@ -1,0 +1,3 @@
+import OddRelatorControl
+#check OddRelatorControl.controlled_lifts
+#print axioms OddRelatorControl.controlled_lifts
