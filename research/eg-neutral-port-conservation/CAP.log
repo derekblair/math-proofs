@@ -1,0 +1,6 @@
+star palette Counter({'raw': 1264837, 'pairs': 34235, 'triples': 25401}) maximum 282 histogram types 1323
+0 stars 25401 types 1323
+1 stars 12771 types 620
+2 stars 5118 types 81
+N <= (546458/167241) b + (-551810/55747) chi + (54902/167241) T, for 0 <= T <= 2
+projective b=11,T=2: N <= 4465412/167241 hence even N <= 26; dual coefficients: 44
