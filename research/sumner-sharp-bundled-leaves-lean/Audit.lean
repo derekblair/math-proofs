@@ -1,0 +1,8 @@
+import BundledSatellites
+#check @HubEmbedding.bundled_satellites_two_n_sub_s_sub_three
+#check @HubEmbedding.bundled_satellites_two_n_sub_two_s_sub_three
+#print HubEmbedding.BundledSatelliteArc
+#print axioms HubEmbedding.bundled_satellites_two_n_sub_s_sub_three
+#print axioms HubEmbedding.bundled_satellites_two_n_sub_two_s_sub_three
+#print axioms HubEmbedding.bundled_forest_of_capacity
+#print axioms HubEmbedding.cross_sum_capacity

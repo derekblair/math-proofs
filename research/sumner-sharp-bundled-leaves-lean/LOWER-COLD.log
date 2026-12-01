@@ -1,0 +1,20 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+ded3f958a3ad0fbb0ed9631def95da1f1664eccaeeb3e2873363938b50ab6284  BundledSatellites.lean
+'HubEmbedding.bundled_satellite_sharp_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+@HubEmbedding.bundled_satellite_sharp_witness : ∀ {ι : Type u_1} [inst : Fintype ι] (m : ι → ℕ) {d s : ℕ},
+  0 < d →
+    0 < Fintype.card ι →
+      ∑ i, m i = s →
+        let V := HubEmbedding.ObstructionHost d (Fintype.card ι);
+        have a := HubEmbedding.obstructionArc d (Fintype.card ι);
+        Fintype.card V = 2 * Fintype.card (HubEmbedding.BundledSatelliteVertex d m) - 2 * s - 4 ∧
+          HubEmbedding.IsTournament a ∧
+            ¬∃ f,
+                ∀ {u v : HubEmbedding.BundledSatelliteVertex d m},
+                  HubEmbedding.BundledSatelliteArc m u v → a (f u) (f v)
+'HubEmbedding.bundled_satellite_sharp_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.obstructionTournament' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.bundled_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+8eddb4375b7755351f9505f29b0127b86c854d27bfc0dd2ebe992317b6115027  BundledObstruction.lean
+6ffa7b4829b1bb21d9f1be160980f83f892e6945ed80c88f95f6d1b5fb57963e  LowerAudit.lean

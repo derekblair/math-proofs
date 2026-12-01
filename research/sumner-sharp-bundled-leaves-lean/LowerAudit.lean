@@ -1,0 +1,5 @@
+import BundledObstruction
+#check @HubEmbedding.bundled_satellite_sharp_witness
+#print axioms HubEmbedding.bundled_satellite_sharp_witness
+#print axioms HubEmbedding.obstructionTournament
+#print axioms HubEmbedding.bundled_obstruction
