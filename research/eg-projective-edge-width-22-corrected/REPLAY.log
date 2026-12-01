@@ -1,0 +1,40 @@
+PDF-vector reconstruction: 35 exact oriented chain matches; type 12 two-edge drawing anomaly verified
+all premium cells match independent PDF-vector data
+chain pair intersections/cubicity/hex edge feet and odd routes: 69 subwords
+all reconstructed full cluster radii: [(1, 1), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2), (7, 2), (8, 2), (9, 2), (10, 2), (11, 2), (12, 2), (13, 2), (14, 2), (15, 3), (16, 5), (17, 3), (18, 3), (19, 3), (20, 5), (21, 4), (22, 4), (23, 4), (24, 4), (25, 4), (26, 3), (27, 3), (28, 3), (29, 3), (30, 3), (31, 4), (32, 4), (33, 4), (34, 4), (35, 2), (36, 3)]
+intrinsic HK type 12 [0,10] increment interval independently reproduced
+(6,3,6) corrected partial spectrum: [0, 1, 3, 4]
+29 depth-two inclusive increments [0, 1, 2, 3, 4, 5, 6, 7]
+30 depth-two inclusive increments [0, 1, 2, 3, 4, 5, 6, 7, 8]
+33 upgraded profile min 31 target 31
+34 upgraded profile min 33 target 30
+35 upgraded profile min 34 target 29
+rows 21 [(1, 22, 0), (2, 14, 1), (2, 32, 0), (3, 6, 3), (3, 30, 0), (4, 16, 4), (4, 22, 3), (4, 40, 0), (5, 14, 4), (5, 26, 7), (5, 26, 7), (5, 32, 3), (5, 32, 5), (5, 38, 6), (5, 38, 8), (6, 0, 6), (6, 12, 7), (6, 24, 8), (6, 30, 4), (8, 32, 9), (8, 32, 10)]
+hex paired offsets 36 22 [18]
+HEX 36 22 23869 47293 0
+hex paired offsets 37 22 [18, 19]
+HEX 37 22 20224 41264 0
+3/5-only host 38 minimum 28 target 26
+T 18 [(1, 22, 0), (2, 14, 1), (2, 32, 0), (3, 6, 3), (3, 30, 0), (4, 16, 1), (4, 40, 0), (5, 14, 4), (5, 20, 4), (5, 26, 3), (5, 26, 4), (5, 32, 1), (6, 0, 6), (6, 6, 6), (6, 12, 6), (6, 12, 4), (6, 24, 2), (8, 32, 3)]
+SATURATION 39 22 72347 630 137440 0
+SATURATION 40 22 70341 6325 245240 0
+saturated-only capacity minima k41–45 [26, 24, 28, 31, 29]
+46 19 2617 49 0 0
+47 19 2182 0 0 0
+48 19 1027 0 0 0
+49 19 817 0 0 0
+50 19 886 0 0 0
+51 19 297 0 0 0
+52 19 189 0 0 0
+53 19 295 0 0 0
+54 19 88 0 0 0
+55 19 28 0 0 0
+56 19 73 0 0 0
+57 19 25 0 0 0
+58 19 2 0 0 0
+59 19 12 0 0 0
+60 19 7 0 0 0
+61 19 0 0 0 0
+62 19 1 0 0 0
+63 19 1 0 0 0
+66-seat e22 rotation cases (('distance', 66664), ('face_off', 966), ('possible', 966), ('rim', 950))
