@@ -1,0 +1,39 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+64158658337da42154b9e52c2e2f87f10969574acf5ee5f81fead13150c5c5ad  ReplayCertificate.lean
+'TriangleLift.Reflection.Batch.batch_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+checked NNBatch01.lean
+checked NNBatch00.lean
+checked NNBatch02.lean
+checked NNBatch03.lean
+checked NNBatch04.lean
+checked NNBatch05.lean
+checked NNBatch06.lean
+checked NNBatch07.lean
+checked NNBatch08.lean
+checked NNBatch09.lean
+checked NNBatch10.lean
+checked NNBatch11.lean
+checked NNBatch13.lean
+checked NNBatch12.lean
+'TriangleLift.Reflection.Batch.all_covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+TriangleLift.Reflection.Batch.all_covered : ∀ c ∈ TriangleLift.Reflection.Batch.rows,
+  TriangleLift.Reflection.Batch.Covered c
+'TriangleLift.Reflection.Batch.all_covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.Reflection.Batch.exact_count' depends on axioms: [propext]
+25fb67175dd52fbf59c7cd4e929835ef770a66d587dc5506bf15ce6a1907c331  ExplicitBatch.lean
+a57e114df8d83bec410a1eac54bfad5ce53a430b0f5c125c3bb3a95eb8d37467  NNBatch00.lean
+187323b2e579f563dfb8d625b6ea7943ad7ef3c49aaf300d8703d0f3232ed682  NNBatch01.lean
+1ec7f2cc26896a8b057923a0d8c92d6f1504cf984dc4dda23b100092ed852131  NNBatch02.lean
+1eff3937d9ab26755b78117cdc326c9971baefce6195d27c487017a27387634c  NNBatch03.lean
+09c1f44fe85033bef3da2ed66713925bc9050cc7c8a01cb30bccbefba3cd83cd  NNBatch04.lean
+7800543103ec304d17417ea6720a258ae5e73ebd73326770b781ffae748609fa  NNBatch05.lean
+4999e0eac1d37feed8bf12570baa90c1b54efeb58e7653d6a9c173fac03f53c3  NNBatch06.lean
+5a492ab1c35bf6c398ea9bf3057b0cec50cb12f4d6cfeedc552b818e18e5b193  NNBatch07.lean
+581b552287d856bde8bb58e26f1362d144d5149c7cbed150b5c1229f03cce6ba  NNBatch08.lean
+0ab447b016a80fe6bf03f0d13ca20e23d91c163316f85bbd79268491aad7dcd8  NNBatch09.lean
+325262b255bd08d34130601e288f367dee96333e07c1b38c83215fc3d4df118f  NNBatch10.lean
+0dee34a97a9f3e135b098fc0d9d095b89d6b6b49f0154498eff6a1c91a2ff31b  NNBatch11.lean
+f66d1cc4b260e3b2c753d6a7abf29db3df1468047fdbe4c47a85e4bfcbd951bd  NNBatch12.lean
+91d6ce027cd0e2cac8f3061e40ca33479b5e5176b1a03b24614a7fcce1a861a4  NNBatch13.lean
+da00996fc8110c17f595c5a2ece48898d4d88d5c2209b0838509b030a4666649  NNBatchAll.lean

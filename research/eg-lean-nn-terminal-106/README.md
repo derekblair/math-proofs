@@ -1,0 +1,16 @@
+# Exact NN terminal gate: 106 kernel-checked exclusions
+
+One of the five initial NN survivor patches is the sole two-stage survivor of the archived variant `(N,L,B,C)=((9,1),(6,0),(9,0),(9,1))`. Its final third-stage continuation considers attached face types `(5,1),(8,1),(8,2),(9,0),(9,1)`. The original, pinned Python materializer reports 451 first extensions (52 survive), 14 second extensions (one survives), and exactly 106 terminal tested marked extensions (zero survive). This packet reflects every one of those 106 terminal tested literals: 70 explicit lifted cycles have length 16 and 36 have length 32.
+
+## Coverage bridge
+
+1. `EXTRACT.log`: a disposable instrumentation inserts a single unconditional record hook at the original tested-counter increment for the terminal stage. It does not change original witness tests or control flow. Every hook emits a model plus a separately generated, deterministic lexicographic DFS witness and explicit lifted cycle. The 106 hook calls match the archived gate counter; all exact ledger rows are distinct and have one common seed.
+2. `independent.py` starts from the pinned single seed and independently generates model keys. It imports no original verifier code, reads no rejection or witness fields, and checks exact equality including multiplicity. It reconstructs mandatory spoke pair and optional exposed edge choices from incidence, all cyclic seam orders and signs, length allocations via cut combinations, actual graph additions and degree bounds, and exact additional mark choices. This verifies the modeled tested terminal domain, including marked assignments, independently of cycle discovery. It shares the documented eligibility rules, including the original face-pair arithmetic prefilter, not the legacy generation code.
+3. `generate.py` validates each raw graph, marks, ports, growth, and explicit expanded adjacency, then deterministically emits the Lean rows. `NNBatchAll.all_covered` proves every supplied row contains an actual simple cycle of the prescribed power-of-two length in its exact truncated graph. The kernel confirms adjacency agreement, valid ports and actual expanded cycle simplicity, edges, closure and length. Lean uses only `by decide`; no native oracle. `exact_count` confirms 106 rows.
+
+The Python model-key coverage itself is not Lean-formalized. This is the *tested* terminal gate, not earlier pair-prefiltered options, all five initial survivor patches, all possible embedding geometries, or the full conjecture. In particular, the packet does not assert that the original geometric modeling exhausts every topological patch. The original pinned geometry sources live in the sibling full-quota-three packet. The deterministic derived row ledger is regenerated and checked by its exact SHA-256.
+
+## Replay
+
+Run `./replay_data.sh` to extract from the pinned nested source archive, cross-check model keys, and reproduce all generated Lean row files byte-for-byte. To replay Lean, use Lean 4.34.1 and Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612, with earlier modules through ReplayCertificate on LEAN_PATH. Add `lean/` to LEAN_PATH, compile ExplicitBatch, NNBatch00..NNBatch13, and NNBatchAll, and import NNBatchAll from an independent check. Actual cold output is in COLD.log. The aggregate certificate depends only on propext, Classical.choice and Quot.sound.
+
