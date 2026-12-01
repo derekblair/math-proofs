@@ -22,7 +22,7 @@ private theorem cap_walk_parity [DecidableEq V] (c : V → Bool)
       · intro h
         have hm := (SimpleGraph.fromEdgeSet_adj _).mp e
         rcases Set.mem_union.mp hm.1 with hG | hcap
-        · exact (hc (SimpleGraph.mem_edgeSet.mp hG) h).elim
+        · exact (hc ((SimpleGraph.mem_edgeSet G).mp hG) h).elim
         · exact Set.mem_singleton_iff.mp hcap
       · intro h
         rcases Sym2.eq_iff.mp h with ⟨hxa, hyb⟩ | ⟨hxb, hya⟩
