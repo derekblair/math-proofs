@@ -5,8 +5,8 @@
 - **Flags:** `-j1 -M 3000 -s 65536 -R /workspace/research/STRC6/ld10/src`
 - **Runner:** `/workspace/research/STRC6/run_low_lean_candidate_v3.sh 600` (`mode=relaxed`, `cap=750MB`)
 - **`LEAN_PATH`:** `$(cat /tmp/mlp.txt):/tmp/cckp43:/tmp/ld3:/tmp/ld10`
-- **Upstream `CCKP43` checksum check (`sha256sum -c HASHES.sha256`):** all 8 entries `OK` (verified both pre-build and post-build in `replay.sh`; all 7 `.olean` files in `/tmp/cckp43/CCKP43/` match `cckp43/BUILD_REPORT.md`)
-- **Upstream `LD3` checksum check (`sha256sum -c HASHES.sha256`):** all 10 entries `OK` (verified both pre-build and post-build in `replay.sh`; all 10 `.olean` files in `/tmp/ld3/LD3/` match `ld3/BUILD_REPORT.md` byte-for-byte)
+- **Upstream `CCKP43` checksum check (`sha256sum -c HASHES.sha256`):** all 8 entries `OK` (in the historical `/workspace/research/STRC6/` run — all 7 `.olean` files in `/tmp/cckp43/CCKP43/` match `cckp43/BUILD_REPORT.md`; the committed `replay.sh` does not run this check, it rebuilds all 7 `.olean` files unconditionally)
+- **Upstream `LD3` checksum check (`sha256sum -c HASHES.sha256`):** all 10 entries `OK` (in the historical `/workspace/research/STRC6/` run — all 10 `.olean` files in `/tmp/ld3/LD3/` match `ld3/BUILD_REPORT.md` byte-for-byte; the committed `replay.sh` does not run this check, it rebuilds all 10 `.olean` files unconditionally)
 - **Replay script:** [`replay.sh`](replay.sh) (executed cleanly from empty `/tmp/ld10/` on `2026-11-29 16:38:30–16:38:53 PST`; total elapsed `23s`, sum of module Lean times `22s`)
 
 ## 2. Per-Module Build Results (Clean Sequential Replay)
@@ -125,12 +125,12 @@ LD3.IsC6Free LD10.k3Witness ∧ CCKP43.IsStrongCliqueSet LD10.k3Witness S ∧ S.
   - `CRITIQUE_1B.md: OK`
 - **Source manifest ([`HASHES.sha256`](HASHES.sha256)) verification (`sha256sum -c HASHES.sha256`):** `6 / 6 OK`.
 
-## 6. Deviations from `PLAN_1B.md` (Incorporating All `CRITIQUE_1B.md` §5 Fixes)
+## 6. Deviations from `PLAN_1B.md` (Incorporating `CRITIQUE_1B.md` §5 Fixes — except MINOR-1, not implemented in the packaged script)
 - **`MAJOR-1` (`LD10/Sanity.lean` S4 diamond fix):** Removed `instance instDecidableRelK3WitnessAdj : DecidableRel k3Witness.Adj` entirely so `k3Witness.degree v ≤ 7` uses `k3Witness.degree_lt_card_verts` with the exact `Classical` instance expected by `LD10.case_U_eq_4_k3_killer`, and proved `hC₀ : C₀ = {4, 5, 6}` via `by ext x; simp [C₀]` rather than `rfl`.
 - **`MAJOR-2` (Upfront 6-module split of `LD3/CaseU5_Algebra.lean`):** Promoted `PLAN_1B.md` Risk R1's split upfront into two modules under `namespace LD10`:
   - `LD10/CaseU5_SumBound.lean` (193 LOC, 169 MB peak): forked from `LD3/CaseU5_Algebra.lean:1–185`; exposes `exists_two_min_image`, public `nonEdgeCount`, `nonEdgeCount_comm`/`nonEdgeCount_union_left`/`nonEdgeCount_union_right`/`nonEdgeCount_self_le` (made non-private so `CaseU5_Algebra_D10` reuses `nonEdgeCount_comm` and `nonEdgeCount_self_le` directly), and Lemma B9 (`u5_compl_nbr_sum_bound_strong`).
   - `LD10/CaseU5_Algebra_D10.lean` (447 LOC, 246 MB peak): forked from `LD3/CaseU5_Algebra.lean:187–579`, importing `LD10.CaseU5_SumBound`; tightens `u5_subcase_B_card_one_d10` and `u5_subcase_B_card_ge_two_d10` to `≤ d_c + 7` (adding the `f a = 0` branch in `hN2`) and proves `case_U_eq_5_d10` for `10 ≤ Δ`.
-- **`MINOR-1` (`replay.sh` pre-flight and post-build guards):** `replay.sh` verifies all 7 `CCKP43` `.olean`s and all 10 `LD3` `.olean`s pre-build (automatically invoking `/workspace/research/STRC6/ld3/replay.sh` into `LD3_OUT` if any `LD3` `.olean` is absent, using `env -u SRC`) and re-runs both `cckp43/HASHES.sha256` and `ld3/HASHES.sha256` checks after building `LD10`.
+- **`MINOR-1` (`replay.sh` pre-flight and post-build guards):** NOT implemented in the packaged `replay.sh`. The committed script rebuilds all 23 modules unconditionally and diffs the axiom output; it performs no `.olean` availability test, no `sha256sum -c HASHES.sha256` check, and no upstream replay invocation. The guards described here were part of the historical `/workspace/research/STRC6/` execution only.
 - **`MINOR-2` (Zero banned regex tokens in comments/docstrings):** Avoided all Gate-3 core and extended regex tokens even inside comments and docstrings across `src/LD10/*.lean` (`0` hits on both greps).
 - **`MINOR-4` (`LD10/Sanity.lean` S4 statement strengthened):** Strengthened `k3_killer_nonvacuity_d7` from `({s(4, 5), s(5, 6), s(6, 4)}).card ≤ 5 * 7 - 10` to `let S := {s((4 : Fin 7), (5 : Fin 7)), s((5 : Fin 7), (6 : Fin 7)), s((6 : Fin 7), (4 : Fin 7))}; IsC6Free k3Witness ∧ IsStrongCliqueSet k3Witness S ∧ S.card ≤ 5 * 7 - 10`, invoking `LD10.case_U_eq_4_k3_killer` explicitly at `Δ = 7`.
 - **Internal helper refactoring & LOC notes:**

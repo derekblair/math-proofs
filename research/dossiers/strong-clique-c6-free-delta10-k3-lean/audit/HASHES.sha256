@@ -1,6 +1,6 @@
-bd8ac80e05b7aa2aeabb692173beec3bf260eff6835d9bbd25350b489a98970f  strong-clique-c6-free-delta10-k3-lean/README.md
-3b8107c405ea5933dcf44bec14d684273e18d76042400e3168eca645d070e780  strong-clique-c6-free-delta10-k3-lean/audit/BUILD_REPORT.md
-2a926b673a7b97c549ac078d10fa6f7d4d323f9a85c89bf3d109ed766bf412b6  strong-clique-c6-free-delta10-k3-lean/audit/VERIFY_1B.md
+64fd155de2a962c9d4e970402acebc65fc31fa91a18200718858345bb988e054  strong-clique-c6-free-delta10-k3-lean/README.md
+f0e1c5a123c1f6f6c2adfc7d0ae149c31f5bb5c37f9e3e3732fc6c29fd1ecb34  strong-clique-c6-free-delta10-k3-lean/audit/BUILD_REPORT.md
+42d2e2b8b37cbaac4144c6f0183f898ebcdb51e762ed7485a3f9bf2dc8e91615  strong-clique-c6-free-delta10-k3-lean/audit/VERIFY_1B.md
 9cf5aad6cc4518143b0514526c0f930269f994baf78f910413005fffa7dad0cf  strong-clique-c6-free-delta10-k3-lean/lean/LD10/CaseU4_D10.lean
 73b809738d003b179029dde8a1bc0f2a23fa4d634f95b92e5dde362cb4ec22ab  strong-clique-c6-free-delta10-k3-lean/lean/LD10/CaseU4_K3.lean
 a9cbe67eba2a807a1d7af08a66588e65001f33f73ebb9540f67b860f6fe00759  strong-clique-c6-free-delta10-k3-lean/lean/LD10/CaseU5_Algebra_D10.lean
