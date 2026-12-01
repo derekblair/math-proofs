@@ -185,4 +185,12 @@ theorem one_defect_repair [Fintype V] (G : SimpleGraph V) (r : V)
 #print axioms EGThreeDefects.doubledGraph_other_degree
 #print axioms EGThreeDefects.one_defect_repair
 
+theorem doubleVertex_eq_root_or_copy (r : V) (w : DoubleVertex r) :
+    w = none ∨ ∃ (s : Bool) (v : V), v ≠ r ∧ w = doubleCopy r s v := by
+  cases w with
+  | none => exact Or.inl rfl
+  | some sv =>
+    obtain ⟨s, v, hv⟩ := sv
+    exact Or.inr ⟨s, v, hv, by simp [doubleCopy, doubleCopyFn, hv]⟩
+
 end EGThreeDefects
