@@ -1,0 +1,7 @@
+# Projective face degrees 5–9 with at most three large neighbors per nonagon
+
+Let a finite simple connected cubic graph have a polyhedral cellular embedding in the projective plane, with all face lengths between 5 and 9. Suppose each nonagon has at most three neighbors with face length at least 7. Arbitrarily choose the vertices to replace by triangles. The resulting graph has a simple cycle of length 8, 16, or 32. The three larger neighbors may be of any permitted size (7, 8, or 9) in any positions. This is the full quota-three statement, not unrestricted projective maximum nine.
+
+See the [full proof](full-quota-three/PROOF.md) and its [heptagon and homogeneous-neighborhood antecedent](heptagon-and-homogeneous/PROOF.md). The proof uses the earlier projective quota-two and local palette packets in this draft and extends them with exact exclusions of all remaining adjacent and separated three-neighbor configurations. The central new step rules out every true mixed nonagon–nonagon transition by excluding the relevant triangular band and its one-edge cone, without assuming that all transition components are paths or cycles of bounded shape.
+
+Both constituent exact finite enumerations were replayed after fresh archive extraction, with source hashes checked and output exactly matching recorded ledgers. Run `bash replay.sh`. The earlier Lean modules establish the graph lifts and multiple actual gluing steps, not the exhaustive configuration elimination or the full Erdős–Gyárfás conjecture.

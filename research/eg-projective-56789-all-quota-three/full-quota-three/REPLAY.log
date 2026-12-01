@@ -1,0 +1,19 @@
+==== noo_adj_mix
+Counter() Counter({('ON', 'first'): 9530, ('NO', 'first'): 5101, ('ON', 'second'): 3103, ('NO', 'second'): 2004})
+==== nn_adj_mix
+NN (9, 1) (5, 0) (9, 0) (9, 1) Counter({('extension', 'tested'): 241, ('extension', 'survive'): 31}) Counter({('extension', 'tested'): 13, ('extension', 'survive'): 1}) 1
+NN (9, 1) (5, 0) (9, 0) (9, 2) Counter({('extension', 'tested'): 81, ('extension', 'survive'): 81}) Counter({('extension', 'tested'): 53, ('extension', 'survive'): 3}) 3
+NN (9, 1) (6, 0) (9, 0) (9, 1) Counter({('extension', 'tested'): 451, ('extension', 'survive'): 52}) Counter({('extension', 'tested'): 14, ('extension', 'survive'): 1}) 1
+Counter({'NN': 5}) Counter({('NN', 'first'): 8980, ('NN', 'second'): 2412})
+==== nooisolated_n
+(Counter({('extension', 'tested'): 295, ('extension', 'survive'): 295}), Counter({('extension', 'tested'): 297, ('extension', 'survive'): 3}), Counter({('extension', 'tested'): 6423}), Counter(), 0)
+==== nn_adj_mix_last
+(5, 0) (9, 1) (Counter({('extension', 'tested'): 241, ('extension', 'survive'): 31}), Counter({('extension', 'tested'): 13, ('extension', 'survive'): 1}), Counter({('extension', 'tested'): 2352}), Counter(), 0)
+(5, 0) (9, 2) (Counter({('extension', 'tested'): 81, ('extension', 'survive'): 81}), Counter({('extension', 'tested'): 53, ('extension', 'survive'): 3}), Counter({('extension', 'tested'): 12432}), Counter(), 0)
+(6, 0) (9, 1) (Counter({('extension', 'tested'): 451, ('extension', 'survive'): 52}), Counter({('extension', 'tested'): 14, ('extension', 'survive'): 1}), Counter({('extension', 'tested'): 106}), Counter(), 0)
+==== cross_nn_o
+0 Counter({'band': 5477, 'survive': 144}) [Counter({('extension', 'tested'): 112, ('extension', 'survive'): 20}), Counter({('extension', 'tested'): 20})] Counter()
+1 Counter({'band': 5364, 'survive': 112}) [Counter({('extension', 'tested'): 105}), Counter()] Counter()
+==== cross_nn_n
+0 Counter({'band': 3450, 'survive': 170}) [Counter({('extension', 'tested'): 137, ('extension', 'survive'): 27}), Counter({('extension', 'tested'): 18})] Counter()
+1 Counter({'band': 3423, 'survive': 188}) [Counter({('extension', 'tested'): 165, ('extension', 'survive'): 1}), Counter({('extension', 'tested'): 1})] Counter()
