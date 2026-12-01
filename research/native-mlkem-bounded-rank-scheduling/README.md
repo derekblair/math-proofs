@@ -1,0 +1,5 @@
+# Native ML-KEM: exact bounded-rank public-handle scheduling
+
+[Proof, threat model and benchmarks](FINDINGS.md). For n ≥ 2 alternating requests to two public keys, with one imported handle and each request allowed at most one position of service-rank displacement, the exact minimum is ceil((n+2)/3) imports. For 8,192 requests this is 2,732, versus 4,097 under optimal within-block reordering and 8,192 under FIFO. An exact frontier DP handles arbitrary finite key sequences and rank radius. The result concerns native-object imports, not a faster primitive or measured queue latency.
+
+The separate local OpenSSL benchmark uses unmodified native ML-KEM, exact ciphertext/shared-secret identity at fixed entropy, fresh ordinary randomness during timing, and unchanged wire sizes. Reusing one handle per bucket reduces aggregate elapsed work relative to re-importing every public key, but does not establish an advantage over properly warmed native reuse. ROOT-REPLAY.log repeats the same executable in a separate run; elapsed times are not expected to match exactly. No new cipher, FIPS validation, deployment security, or priority claim.
