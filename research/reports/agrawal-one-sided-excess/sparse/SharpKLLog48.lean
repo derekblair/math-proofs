@@ -107,4 +107,87 @@ theorem logRatio48_sound (P Q : Nat) (hQ : 0 < Q) (hl : Q ≤ P) (hu : P ≤ 2*Q
 
 #print axioms logFloor48_sound
 #print axioms logRatio48_sound
+
+def reduceDen (P : Nat) : Nat → Nat → Nat × Nat
+  | 0, Q => (Q,0)
+  | fuel+1, Q =>
+      if P ≤ 2*Q then (Q,0)
+      else let r := reduceDen P fuel (2*Q); (r.1,r.2+1)
+
+theorem reduceDen_spec {P Q fuel : Nat} (hQP : Q ≤ P)
+    (hbig : P ≤ 2^(fuel+1)*Q) :
+    let r := reduceDen P fuel Q
+    r.1 = Q*2^r.2 ∧ r.1 ≤ P ∧ P ≤ 2*r.1 := by
+  induction fuel generalizing Q with
+  | zero =>
+    simp [reduceDen]
+    exact ⟨hQP, by simpa using hbig⟩
+  | succ f ih =>
+    by_cases hs : P ≤ 2*Q
+    · simp [reduceDen,hs,hQP]
+    · have hq2 : 2*Q ≤ P := by omega
+      have hb2 : P ≤ 2^(f+1)*(2*Q) := by
+        simpa [pow_succ, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using hbig
+      have h := ih hq2 hb2
+      simp only [reduceDen,hs,ite_false]
+      refine ⟨?_,h.2.1,h.2.2⟩
+      rw [h.1,pow_succ]
+      ac_rfl
+
+def logLift48 (P Q e : Nat) : Nat × Nat :=
+  let L := logFloor48 (P-Q) (P+Q)
+  let C := logFloor48 1 3
+  (L+e*C,L+e*C+17*(e+1))
+
+theorem logLift48_sound {P Q e : Nat} (hQ : 0 < Q) (hQP : Q ≤ P) (hPQ : P ≤ 2*Q) :
+    ((logLift48 P Q e).1:ℝ) ≤
+       (logScale48:ℝ)*log (((P:ℝ)/(Q:ℝ))*(2:ℝ)^e) ∧
+    (logScale48:ℝ)*log (((P:ℝ)/(Q:ℝ))*(2:ℝ)^e) ≤
+       ((logLift48 P Q e).2:ℝ) := by
+  have hp : 0 < P := lt_of_lt_of_le hQ hQP
+  have hP' : (0:ℝ) < P := by exact_mod_cast hp
+  have hQ' : (0:ℝ) < Q := by exact_mod_cast hQ
+  have hlog := Real.log_mul (div_ne_zero hP'.ne' hQ'.ne')
+    (pow_ne_zero e (by norm_num : (2:ℝ)≠0))
+  rw [hlog, Real.log_pow]
+  have h := logRatio48_sound P Q hQ hQP hPQ
+  push_cast at h
+  have hC := logRatio48_sound 2 1 (by decide) (by decide) (by decide)
+  norm_num at hC
+  have hEl := mul_le_mul_of_nonneg_left hC.1 (Nat.cast_nonneg e : (0:ℝ)≤e)
+  have hEu := mul_le_mul_of_nonneg_left hC.2 (Nat.cast_nonneg e : (0:ℝ)≤e)
+  unfold logLift48
+  push_cast
+  constructor
+  · nlinarith only [h.1,hEl]
+  · nlinarith only [h.2,hEu]
+
+def logDirected48 (P Q fuel : Nat) : Nat × Nat :=
+  let r := reduceDen P fuel Q
+  logLift48 P r.1 r.2
+
+theorem logDirected48_sound {P Q fuel : Nat} (hQ : 0 < Q) (hQP : Q ≤ P)
+    (hbig : P ≤ 2^(fuel+1)*Q) :
+    ((logDirected48 P Q fuel).1:ℝ) ≤ (logScale48:ℝ)*log ((P:ℝ)/(Q:ℝ)) ∧
+    (logScale48:ℝ)*log ((P:ℝ)/(Q:ℝ)) ≤ ((logDirected48 P Q fuel).2:ℝ) := by
+  let r := reduceDen P fuel Q
+  have h := reduceDen_spec hQP hbig
+  change r.1 = Q*2^r.2 ∧ r.1 ≤ P ∧ P ≤ 2*r.1 at h
+  have hQ' : (0:ℝ) < Q := by exact_mod_cast hQ
+  have h2 : (0:ℝ) < (2:ℝ)^r.2 := by positivity
+  have hr : 0 < r.1 := by rw [h.1]; positivity
+  have he : ((P:ℝ)/(r.1:ℝ))*(2:ℝ)^r.2 = (P:ℝ)/(Q:ℝ) := by
+    rw [h.1]
+    push_cast
+    field_simp [hQ'.ne',h2.ne']
+  unfold logDirected48
+  change _ ≤ (logScale48:ℝ)*log ((P:ℝ)/(Q:ℝ)) ∧
+    (logScale48:ℝ)*log ((P:ℝ)/(Q:ℝ)) ≤ _
+  rw [← he]
+  exact logLift48_sound hr h.2.1 h.2.2
+
+#print axioms reduceDen_spec
+#print axioms logLift48_sound
+#print axioms logDirected48_sound
+
 end SharpKL
