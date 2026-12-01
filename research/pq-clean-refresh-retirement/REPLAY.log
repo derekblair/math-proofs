@@ -1,0 +1,6 @@
+Exact prefix assignments: 6144
+Ordered pair antichain controls: 261632
+Distinct/backing and copied seeds per bank: 740/866
+Snapshot schedules per generation: 62
+Exact two-generation labelled/fixed-key rank worlds: 34596
+Current costs and earliest-cut/cumulative support checks: PASS
