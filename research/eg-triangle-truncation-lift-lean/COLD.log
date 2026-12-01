@@ -1,0 +1,32 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+'TriangleLift.lift_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.indexed_lift_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.graph_lift_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TriangleLift.lift_interval : ∀ {V : Type u_1} [DecidableEq V] (A : V → V → Prop) (M : V → Bool) (port : V → V → Fin 3)
+  (I O : V → Fin 3) (L : List V),
+  (∀ (v : V), M v = false → I v = O v) →
+    (∀ (v : V), M v = true → I v ≠ O v) →
+      TriangleLift.CycleWord (fun v w => A v w ∧ O v = port v w ∧ I w = port w v) L →
+        ∀ k ≤ List.countP M L,
+          ∃ W, TriangleLift.CycleWord (TriangleLift.TruncArc A M port) W ∧ W.length = L.length + List.countP M L + k
+@TriangleLift.graph_lift_interval : ∀ {V : Type u_1} (G : SimpleGraph V) (M : V → Bool) (port : V → V → Fin 3) (n : ℕ)
+  (e : Fin (n + 3) ↪ V),
+  (∀ (i : Fin (n + 3)), G.Adj (e i) (e ((finRotate (n + 3)) i))) →
+    (∀ (v : V), M v = true → ∀ {x y : V}, G.Adj v x → G.Adj v y → port v x = port v y → x = y) →
+      (∀ (v : V), M v = false → ∀ {w : V}, G.Adj v w → port v w = 0) →
+        ∀ k ≤ List.countP (fun i => M (e i)) (List.finRange (n + 3)),
+          ∃ W,
+            TriangleLift.CycleWord (TriangleLift.truncatedGraph G M port).Adj W ∧
+              W.length = n + 3 + List.countP (fun i => M (e i)) (List.finRange (n + 3)) + k
+def TriangleLift.CycleWord.{u_1} : {V : Type u_1} → (V → V → Prop) → List V → Prop :=
+fun {V} A l => 3 ≤ l.length ∧ l.Nodup ∧ List.IsChain A l ∧ ∀ u ∈ l.getLast?, ∀ v ∈ l.head?, A u v
+def TriangleLift.TruncArc.{u_1} : {V : Type u_1} →
+  (V → V → Prop) → (V → Bool) → (V → V → Fin 3) → V × Fin 3 → V × Fin 3 → Prop :=
+fun {V} A M port x y => x.1 = y.1 ∧ M x.1 = true ∧ x.2 ≠ y.2 ∨ A x.1 y.1 ∧ x.2 = port x.1 y.1 ∧ y.2 = port y.1 x.1
+'TriangleLift.lift_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.indexed_lift_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.graph_lift_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+651cbc37e4b7acd517551f2bf7a4f277eaec951b9965edbefc0e7a375ed400ca  Audit.lean
+c40b2f959eee67d9c83ff15f7f9bccc8c63dc9c2ae9b0fcc9e8eb6a3906ce93f  TriangleLift.lean
+e21f29fd99c001430a297254d47209e9924c45a454fbeb55214eef4c50b634e1  TriangleLiftGraph.lean
