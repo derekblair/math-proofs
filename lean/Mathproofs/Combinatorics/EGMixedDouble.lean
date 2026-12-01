@@ -166,4 +166,33 @@ theorem mixedDouble_two_defect_repair [Fintype V] (G : SimpleGraph V) (r b : V)
 
 #print axioms EGThreeDefects.mixedDouble_two_defect_repair
 
+/-- In a minimum-order search, a smaller mixed double must create a dyadic cycle;
+therefore this original two-terminal block exhibits the opposite-parity path pair. -/
+theorem shorter_mixedDouble_forces_path_pair [Fintype V] (G : SimpleGraph V) (r b : V)
+    (hbr : b ≠ r) (hr : ndegree G r = 2) (hb : ndegree G b = 2)
+    (hrest : ∀ v : V, v ≠ r → v ≠ b → 3 ≤ ndegree G v)
+    (hG : ∀ (v : V) (p : G.Walk v v), p.IsCycle →
+      ∀ k : ℕ, 0 < k → p.length ≠ 2 ^ k)
+    (n : ℕ) (hsize : 2 * Fintype.card V - 1 < n)
+    (hmin : ∀ (W : Type u) [Fintype W] (H : SimpleGraph W),
+      0 < Fintype.card W → Fintype.card W < n → (∀ x : W, 3 ≤ ndegree H x) →
+      ∃ (x : W) (p : H.Walk x x) (k : ℕ), p.IsCycle ∧ 0 < k ∧ p.length = 2 ^ k) :
+    ∃ (q s : G.Walk b r) (k : ℕ), q.IsPath ∧ s.IsPath ∧ 0 < k ∧
+      q.length + s.length + 1 = 2 ^ k ∧ q.length % 2 ≠ s.length % 2 := by
+  have ht : Fintype.card (DoubleVertex r) < n := (card_doubleVertex r).symm ▸ hsize
+  have hpos : 0 < Fintype.card (DoubleVertex r) := Fintype.card_pos_iff.mpr ⟨none⟩
+  obtain ⟨w, p, k, hp, hk, hlen⟩ := hmin (DoubleVertex r) (mixedDouble G r b) hpos ht
+    (mixedDouble_min_degree G r b hbr hr hb hrest)
+  have hbs : b ∈ G.support := by
+    by_contra h
+    have hs : G.neighborSet b = ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      intro x hx
+      exact h (show G.Adj b x from hx).mem_support_left
+    simp [ndegree, hs] at hb
+  obtain ⟨q, s, hq, hs, hsum, hpar⟩ := mixedDouble_dyadic_paths G r b hbr hbs hG p hp hk hlen
+  exact ⟨q, s, k, hq, hs, hk, hsum, hpar⟩
+
+#print axioms EGThreeDefects.shorter_mixedDouble_forces_path_pair
+
 end EGThreeDefects
