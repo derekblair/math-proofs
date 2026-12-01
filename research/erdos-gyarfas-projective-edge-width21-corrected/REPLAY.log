@@ -1,0 +1,26 @@
+PDF-vector reconstruction: 35 exact oriented chain matches; type 12 two-edge drawing anomaly verified
+all premium cells match independent PDF-vector data
+chain pair intersections/cubicity/hex edge feet and odd routes: 69 subwords
+all reconstructed full cluster radii: [(1, 1), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2), (7, 2), (8, 2), (9, 2), (10, 2), (11, 2), (12, 2), (13, 2), (14, 2), (15, 3), (16, 5), (17, 3), (18, 3), (19, 3), (20, 5), (21, 4), (22, 4), (23, 4), (24, 4), (25, 4), (26, 3), (27, 3), (28, 3), (29, 3), (30, 3), (31, 4), (32, 4), (33, 4), (34, 4), (35, 2), (36, 3)]
+intrinsic HK type 12 [0,10] increment interval independently reproduced
+(6,3,6) corrected partial spectrum: [0, 1, 3, 4]
+29 depth-two inclusive increments [0, 1, 2, 3, 4, 5, 6, 7]
+30 depth-two inclusive increments [0, 1, 2, 3, 4, 5, 6, 7, 8]
+33 upgraded profile min 31 target 31
+34 upgraded profile min 33 target 30
+35 upgraded profile min 34 target 29
+hex paired offsets 34 21 [17]
+HEX 34 21 145325 4321 16286 0
+hex paired offsets 35 21 [17, 18]
+HEX 35 21 133186 220 1360 0
+tag count 29 1512
+signatures 36 21 171986 907 26536 0
+tag count 29 1554
+k37 unconditionally safe full-range sum min 27 target 27
+tag count 3 684
+signatures 38 21 71 35 400 0
+SATURATION 38 21 91618 52548 2019338 3 0
+SATURATION 39 21 72347 10440 759686 0 0
+SATURATION 40 21 70341 6325 245240 0 0
+saturation-only radius-free capacities k41–63 [26, 24, 28, 31, 29, 33, 36, 34, 38, 41, 39, 43, 46, 44, 48, 51, 49, 53, 56, 54, None, 61, 59]
+66-seat e17 rotation cases (('distance', 95328), ('face_off', 1354), ('possible', 1354), ('rim', 1330))
