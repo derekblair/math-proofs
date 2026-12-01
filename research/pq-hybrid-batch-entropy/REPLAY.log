@@ -1,0 +1,4 @@
+exact exhaustive ranks incl. prefixes: 2954
+large exact sampled GF(256) ranks: 128 (general result is proved)
+adaptive finite transcripts with 1 derived + 1 raw disclosure: 243
+raw byte comparison: exact
