@@ -1,0 +1,3 @@
+# Deficit-16 exact single-order-14 outward residual
+
+This packet treats only the part with e=0 and a sole outward order-14 branch besides the reserved outward singleton. It is independent of the multi-branch packet. Read PROOF.md for the literal weighted-to-native join, actual order-31 host-59 witnesses, and upward transfer. The replay regenerates sizable literal and receipt files rather than including them. It checks their exact digests using OUTPUT.sha256. Use `bash replay.sh` with C++20, Python, Node.js and xargs. On a memory/CPU-constrained machine set `JOBS=2` or `JOBS=1`. No external service is used.
