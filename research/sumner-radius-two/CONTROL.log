@@ -1,0 +1,3 @@
+exact placement bound checks 274624
+sorted budget pairs in each branch [('extreme degree floor', 8), ('extreme intersection', 2), ('moderate', 10811), ('one queue floor', 4809)]
+All checks use integers; no tournament or tree census.
