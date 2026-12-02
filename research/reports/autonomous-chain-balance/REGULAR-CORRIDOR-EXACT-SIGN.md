@@ -4,7 +4,7 @@
 
 ## Block law and uniform contraction
 
-Use the [incomparability-bridge count matrix](../integrity-six-five-high-relations/INCOMPARABILITY-BRIDGE-TRANSFER.md), where the two states record whether an incoming or outgoing adjacent incomparable pair is flipped. An ordinary block's matrix entries are (T,b,a,c) in the normalized update
+Use the [incomparability-bridge count matrix](https://github.com/derekblair/math-proofs/blob/5fa3d4590974b1808c7bd4402d1c97539f0ba0fa/research/reports/integrity-six-five-high-relations/INCOMPARABILITY-BRIDGE-TRANSFER.md), where the two states record whether an incoming or outgoing adjacent incomparable pair is flipped. An ordinary block's matrix entries are (T,b,a,c) in the normalized update
 
     f(u) = (a + c u)/(T + b u),   0≤u≤1,
 
