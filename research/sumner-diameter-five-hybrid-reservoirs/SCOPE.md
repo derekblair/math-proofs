@@ -1,0 +1,4 @@
+# Scope and replay
+This is an explicit all-order sufficient criterion at the general Sumner target of 2n-2 host vertices. It is not a matching lower bound for this particular family. The comparison is against earlier reservoir, dominant-arm and opposite-partition tests, not a priority claim or a claim that the family is open for large n. Kühn, Mycroft and Osthus [prove the general target for sufficiently large n](https://arxiv.org/abs/1010.4430). Ai and Lian [study an all-order bound for the unrestricted problem](https://arxiv.org/abs/2608.11667).
+
+Use sha256sum -c SOURCE.sha256 and python3 control.py | diff -u CONTROL.log -. The replay checks synthetic hosts for explicit embeddings and is not a substitute for the analytic proof. This packet has not been formalized in Lean; the separate previously checked Lean result is for all trees of diameter at most four.
