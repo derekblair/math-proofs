@@ -191,8 +191,14 @@ avoid s given outside vertices, which holds when Hall on r − s is satisfied. E
   admissible S must exist whenever n_u > #{a : u ∈ lam(a)}.
 - **R3 (pairs).** Take distinct t ∈ N^C(u) ∩ W and t' ∈ N^C(v) ∩ W, with a ∈ S_t, b ∈ S_t' and a j-vertex path a…b. There is no
   U-path v…u with 6 − j vertices and slack j + 2 (u t a…b t' v … u).
+  **Erratum (2026-12-01 20:31 PST, from the independent check indep43/SOUNDNESS.md; CRITIQUE E28):** the cycle needs t ≠ t′, so R3 may be
+  applied to (u,v) only if (u = v and n_u − k_u ≥ 2) or (u ≠ v and max(n_u − k_u, n_v − k_v) ≥ 2), with k_u = #{a : u ∈ lam(a)}
+  (so n_u − k_u lower-bounds |N^C(u) ∩ W|). For u ≠ v with both values 1 the unique W-neighbours may coincide. gen43.py
+  (lines 111–112), genU.py (112–113) and the Lean ports Check43/Check43b (`nW u < 2`, `max (nW u) (nW v) < 2`) already
+  enforce exactly this condition, so no closure changes and no rerun is needed.
 - **R4 (degree).** |lam(a)| + deg_C[Q](a) ≤ 10, and #{a : u ∈ lam(a)} ≤ cap_u.
 - **R5 (demand).** (n_u − k_u) · min|S| ≤ Σ_b (10 − |lam(b)| − deg_C[Q](b)), where k_u = #{a : u ∈ lam(a)}.
+  R5 is applied **per u** only. It must not be summed over several u, because one W-vertex may serve several u. gen43/genU apply it per u.
 Every condition is monotone: supersets of bad sets are bad, larger n strengthens r, and only C[Q]-paths are used, which is
 the weak direction since G[Q] ⊇ C[Q]. So testing minimal admissible sets and the vectors m (not n ≥ m) is sound.
 search/gen43.py backtracks over labellings (R1 prunes), then tests R2–R5.
@@ -207,6 +213,8 @@ a bug, though not prove one):
   Δ ≤ 10), computes the realized n and requires gen43 to leave it OPEN. Runs: sparse Q's, 3000 graphs, 0 wrong. Residue Q's
   (the actual 7- and 8-vertex Q's of the open jobs), 2900 graphs with Σn up to 18, **0 wrong**. In 12 of them, gen43 closes
   n + e_i, so the rules are active near the realized boundary.
+**Independent check (indep43/, fresh agent from §P text only):** agrees vector by vector: 523 of 784 vectors close by
+ext43 (same set), R1–R5 close the other 261; §Q also re-closes; ground truth 0 wrong closures in ≈11,800 graphs.
 **With §J, §N, §O and §P, every one of the 233 QH-open (4,3) jobs is closed by explicit-witness lemmas plus finite
 enumeration over concrete labellings, with no CP-SAT.** The (4,3) cell is therefore solver-free but **not Lean**.
 

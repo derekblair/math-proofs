@@ -151,7 +151,15 @@ Binding checks, done natively; Neon must re-check them all:
    per use.
 
 
-## E28 (2026-12-01 20:26 PST) — self-critique of the rev-4 prototype
+## E28 (2026-12-01 20:31 PST) — R3 erratum and R5 scope (from indep43/SOUNDNESS.md)
+* R3's cycle u t a…b t′ v…u needs t ≠ t′. §P did not say when that is guaranteed. Binding condition: apply R3 to (u,v)
+  only if (u = v and n_u − k_u ≥ 2) or (u ≠ v and max(n_u − k_u, n_v − k_v) ≥ 2). Checked: gen43.py, genU.py, Check43.lean
+  and Check43b.lean implement exactly this, so all closures stand. PROOF §P now states it.
+* R5 is valid only per u (a W-vertex may serve several u). Implementations are per u. PROOF §P now states it.
+* The independent re-implementation found R3 decisive (125 of 261 vectors stay open without it), so its condition
+  matters, and the Lean certificate design for R3 leaves (still open, E29.3) must carry the t ≠ t′ side condition.
+
+## E29 (2026-12-01 20:26 PST) — self-critique of the rev-4 prototype (renumbered from E28)
 1. `IsC8` is my own definition; its faithfulness rests on the Mathlib bridge, which is not written. Until then r1_sound
    proves nothing about Mathlib `SimpleGraph`. Binding: the bridge module goes in the build, with a plain-Mathlib statement.
 2. Kernel-decide infeasibility is measured on 3 vectors and 4 sub-splits only; the 1.5 MiB/node figure is an empirical
