@@ -9,6 +9,7 @@ import Mathproofs.Combinatorics.Erdos552TightDeletionGap
 import Mathproofs.Combinatorics.Erdos552TopHelperCompression
 import Mathproofs.Combinatorics.Erdos552RichNeighbor
 import Mathproofs.Combinatorics.Erdos552RichIncidence
+import Mathproofs.Combinatorics.Erdos552ExactSubplane
 import Mathproofs.Topology
 import Mathproofs.Dynamics
 
