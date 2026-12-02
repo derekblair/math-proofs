@@ -1,0 +1,10 @@
+normalized ten-parent C5 links (full/sparse slots): 32/1
+5 5 {"blocks":1475,"viableBlocks":1475,"graphs":828874,"ok":{"200030":5,"300000":13,"000030":5,"003030":5}}
+0 5 {"blocks":1475,"viableBlocks":532,"graphs":336327,"ok":{}}
+5 0 {"blocks":1475,"viableBlocks":532,"graphs":336327,"ok":{}}
+0 0 {"blocks":1475,"viableBlocks":301,"graphs":308224,"ok":{}}
+0 1 {"blocks":1475,"viableBlocks":274,"graphs":280576,"ok":{}}
+0 2 {"blocks":1475,"viableBlocks":272,"graphs":278528,"ok":{}}
+0 3 {"blocks":1475,"viableBlocks":272,"graphs":278528,"ok":{}}
+0 4 {"blocks":1475,"viableBlocks":274,"graphs":280576,"ok":{}}
+PASS normalized ring-collar cross structures, memo 2213053 3197
