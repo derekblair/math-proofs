@@ -20,7 +20,7 @@ The pair is balanced exactly when C≥0. The deviation from 1/3 is C/T. The cap 
 
 ## Exact Golden Partition sign for two fixed queries
 
-On labels 0,…,3 use 0<2 and 1<3, x=0 and z=2. Query 0 before 1, then 1 before 2. The rows (false-false, false-true, true-false, true-true) have columns respectively (0,0,0,0), (3,0,2,0), (1,1,0,0), (2,2,1,1). Here T=6v²+6uv+u². For a cell of count q with sibling count q', the 2/3 condition is 2q+q'≤T. For the four cells the slacks, divided by v² and with t=u/v, are
+On labels 0,…,3 use 0<2 and 1<3, x=0 and z=2. Query 0 before 1, then 1 before 2. The rows (false-false, false-true, true-false, true-true) have columns respectively (0,0,0,0), (3,0,2,0), (1,1,0,0), (2,2,1,1). Here T=6v²+6uv+u². For a cell of count q with sibling count q', the intermediate branch has q+q' extensions. The Golden Partition inequality t₀≥t₁+t₂ for that answer sequence is therefore 2q+q'≤T. For the four cells the slacks, divided by v² and with t=u/v, are
 
     3+4t+t²,     2t+t²,     2+t,     1−t−t².
 
