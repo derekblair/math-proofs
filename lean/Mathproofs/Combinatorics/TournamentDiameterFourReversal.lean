@@ -71,13 +71,13 @@ theorem dualVertex_arc {a b : ℕ} (x : Fin b → ℕ) (y : Fin a → ℕ)
     | some k =>
       cases k with
       | inl k => exact Fin.elim0 i
-      | inr k => exact .outgoing _ i
+      | inr k => exact .outgoing (some (Sum.inl k)) i
   | outgoing k i =>
     cases k with
     | none => exact Fin.elim0 i
     | some k =>
       cases k with
-      | inl k => exact .incoming _ i
+      | inl k => exact .incoming (some (Sum.inr k)) i
       | inr k => exact Fin.elim0 i
 
 /-- Any exact crossed-tree embedding in the reversed host, with swapped
