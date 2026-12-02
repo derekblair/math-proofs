@@ -1,0 +1,12 @@
+{"name":"ladder","m":0,"cap":[3,4,5],"sameBasePairs":328,"cycle":64}
+{"name":"barbell1","m":0,"cap":[5,2,2],"sameBasePairs":272,"cycle":64}
+{"name":"barbell2","m":0,"cap":[4,2,1],"sameBasePairs":224,"cycle":64}
+{"name":"ladder","m":3,"cap":[3,3,3],"sameBasePairs":328,"cycle":64}
+{"name":"ladder","m":4,"cap":[6,3,5],"sameBasePairs":344,"cycle":64}
+{"name":"ladder","m":5,"cap":[6,3,4],"sameBasePairs":344,"cycle":64}
+{"name":"barbell1","m":3,"cap":[2,2,6],"sameBasePairs":240,"cycle":64}
+{"name":"barbell1","m":4,"cap":[3,3,9],"sameBasePairs":240,"cycle":64}
+{"name":"barbell1","m":5,"cap":[4,2,5],"sameBasePairs":240,"cycle":64}
+{"name":"barbell2","m":3,"cap":[2,2,4],"sameBasePairs":224,"cycle":64}
+{"name":"barbell2","m":4,"cap":[3,1,4],"sameBasePairs":224,"cycle":64}
+{"name":"barbell2","m":5,"cap":[4,2,5],"sameBasePairs":224,"cycle":64}
