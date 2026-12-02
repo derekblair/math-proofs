@@ -6,7 +6,8 @@ and the translation from sheet coordinates to graph covers are separate. -/
 
 namespace Mathproofs.ErdosGyarfasClassSix
 
-abbrev Coeffs := Array Int
+
+abbrev Coeffs := List (List Int)
 
 structure Fixture where
   shape : Nat
@@ -14,31 +15,25 @@ structure Fixture where
   word : List Nat
 
 def identity (degree : Nat) : Coeffs :=
-  #[1] ++ Array.replicate (2^(degree+1)-2) 0
+  [1] :: (List.range degree).map (fun i => List.replicate (2^(i+1)) 0)
 
-def coefficient (A : Coeffs) (i : Nat) : Int := A[i]?.getD 0
+def spread (right : Bool) (P : List Int) : List Int :=
+  P.flatMap (fun a => if right then [0,a] else [a,0])
 
-/-- Multiplication on the right by one plus a generator, or its inverse.
-Indices of a fixed weight use the binary encoding of words in two letters. -/
-def multiplyLetter (degree : Nat) (A : Coeffs) (g : Int) : Coeffs := Id.run do
-  if g = 0 then
-    return A
-  let bit := if g.natAbs = 1 then 0 else 1
-  let mut out : Coeffs := #[]
-  for weight in [0:degree+1] do
-    for code in [0:2^weight] do
-      let i := 2^weight-1+code
-      let base := coefficient A i
-      if weight > 0 ∧ code % 2 = bit then
-        let j := 2^(weight-1)-1+code/2
-        if g > 0 then
-          out := out.push (base + coefficient A j)
-        else
-          -- Q * (1+X) = A, so Q(current) = A(current) - Q(prefix).
-          out := out.push (base - coefficient out j)
-      else
-        out := out.push base
-  return out
+def updateRows (right positive : Bool) : List Int → Coeffs → Coeffs
+  | _, [] => []
+  | prev, row::rest =>
+      let p := spread right prev
+      let q := if positive then List.zipWith Int.add row p else List.zipWith Int.sub row p
+      q :: updateRows right positive (if positive then row else q) rest
+
+/-- Right multiply by one plus a generator, or its inverse. The old previous
+row is used for multiplication; the new previous row for division. -/
+def multiplyLetter (_degree : Nat) (A : Coeffs) (g : Int) : Coeffs :=
+  if g = 0 then A
+  else match A with
+    | [] => []
+    | row::rest => row :: updateRows (g.natAbs == 2) (decide (g > 0)) row rest
 
 open Mathproofs.ErdosGyarfasClassTwoRankTwo in
 def traceLetters (shape : Nat) : Nat → List Nat → Option (List Int)
@@ -54,7 +49,7 @@ def letters (f : Fixture) : Option (List Int) :=
 /-- An encoding need not be collision-free on arbitrary coefficients.
 Distinct encoded values do imply distinct input states by congruence. -/
 def codeState (u : Nat) (A : Coeffs) : Nat :=
-  A.foldl (fun n i => n*1024 + 2*i.natAbs + (if i < 0 then 1 else 0)) (u+1)
+  A.flatten.foldl (fun n i => n*1024 + 2*i.natAbs + (if i < 0 then 1 else 0)) (u+1)
 
 def degreeThreeKeys : List Nat → List Int → Coeffs → List Nat
   | u::us, g::gs, A => codeState u A :: degreeThreeKeys us gs (multiplyLetter 3 A g)
