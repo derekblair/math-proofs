@@ -81,3 +81,8 @@ so x has ≥ n_x − 4 ≥ 5 W-neighbours, each seeing the 3 − h_x missing hub
 every h_x ≥ 1. If some h_x ≤ 2, the incidences are ≥ 5 (x's distinct W-neighbours) + h_x + h_y + h_z ≥ 8, and = 8 forces
 n_x = 9 and Q9_1 with e(G[U]) = 0, where n_x = 10 gives ≥ 6 + 3 = 9. If all h_x = 3, there are 9 incidences. Every case
 exceeds the spare. ∎ So (3,4) is closed entirely by explicit lemmas (QH + Hub′); typecp2 is now only a cross-check.
+
+## K. (4,3) sweep result (2026-12-01 17:09 PST, auto-recorded)
+All 233 QH-open (4,3) jobs are INFEASIBLE under typecp2 (search/cells43.jsonl). With §J, every cell at Δ=10 is now closed
+(computer-assisted, native, Neon review pending): the bound 7(Δ−3) = 49 holds at Δ=10 conditional on the typecp2 and geng runs.
+No Lean.

@@ -65,3 +65,7 @@ only by CP-SAT relaxations without Lean-checkable certificates. No PR until ever
   clauses per module at 0.86–1.07 GiB. Binding: any Lean plan for the residues must size its CNFs and trimmed cores
   against LRATK2's measured scaling before claiming GO or NO-GO.
 - (4,3) slot-counting refinement tested and rejected (0 of 201). Recorded so it is not retried.
+
+## E21 (auto, 2026-12-01 17:09 PST)
+- (4,3) closure rests on 233 typecp2 INFEASIBLE results (CP-SAT, no certificate). Binding: these, the 13 (7,0) results and the
+  geng facts must be listed as unverified computer steps in any claim.
