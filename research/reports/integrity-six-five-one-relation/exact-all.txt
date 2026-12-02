@@ -1,0 +1,18 @@
+0 0 --- rows 999 balanced-anchor 999 unresolved 0 memo 70 hist 5:1 6:23 7:163 8:416 9:342 10:54 dyadic 887 exact fallback 112 --- bytes 0
+0 1 --- rows 10978 balanced-anchor 10978 unresolved 0 memo 345 hist 7:253 8:1793 9:4576 10:3762 11:594 dyadic 10480 exact fallback 498 --- bytes 0
+0 2 --- rows 52535 balanced-anchor 52535 unresolved 0 memo 1190 hist 9:8096 10:21377 11:19052 12:3919 13:91 dyadic 52530 exact fallback 5 --- bytes 0
+0 3 --- rows 115273 balanced-anchor 115273 unresolved 0 memo 2682 hist 11:46830 12:50655 13:16518 14:1255 15:15 dyadic 115273 exact fallback 0 --- bytes 0
+0 4 --- rows 114542 balanced-anchor 114542 unresolved 0 memo 4624 hist 13:66922 14:39185 15:8012 16:422 17:1 dyadic 114542 exact fallback 0 --- bytes 0
+0 5 --- rows 74758 balanced-anchor 74758 unresolved 0 memo 8299 hist 15:44948 16:23801 17:5227 18:720 19:62 dyadic 74758 exact fallback 0 --- bytes 0
+0 6 --- rows 76665 balanced-anchor 76665 unresolved 0 memo 14271 hist 17:35550 18:27279 19:11598 20:2149 21:89 dyadic 76665 exact fallback 0 --- bytes 0
+0 7 --- rows 179050 balanced-anchor 179050 unresolved 0 memo 21931 hist 19:61181 20:71850 21:37681 22:8338 dyadic 179050 exact fallback 0 --- bytes 0
+0 8 --- rows 505808 balanced-anchor 505808 unresolved 0 memo 18007 hist 21:221367 22:284441 dyadic 505808 exact fallback 0 --- bytes 0
+1 0 --- rows 999 balanced-anchor 999 unresolved 0 memo 179 hist 6:1 7:23 8:163 9:416 10:342 11:54 dyadic 970 exact fallback 29 --- bytes 0
+1 1 --- rows 12592 balanced-anchor 12592 unresolved 0 memo 955 hist 8:253 9:1825 10:4890 11:4548 12:1076 dyadic 12503 exact fallback 89 --- bytes 0
+1 2 --- rows 70146 balanced-anchor 70146 unresolved 0 memo 3158 hist 10:8636 11:25069 12:27237 13:8995 14:209 dyadic 70146 exact fallback 0 --- bytes 0
+1 3 --- rows 198016 balanced-anchor 198015 unresolved 1 memo 7397 hist 12:63496 13:87035 14:43062 15:4365 16:58 dyadic 198015 exact fallback 1 --- bytes 16
+1 4 --- rows 298428 balanced-anchor 298427 unresolved 1 memo 13777 hist 14:143921 15:118569 16:33609 17:2255 18:74 dyadic 298427 exact fallback 1 --- bytes 17
+1 5 --- rows 311901 balanced-anchor 311893 unresolved 8 memo 22586 hist 16:168023 17:112029 18:27658 19:3869 20:318 21:4 dyadic 311893 exact fallback 8 --- bytes 153
+1 6 --- rows 365594 balanced-anchor 365593 unresolved 1 memo 37461 hist 18:169951 19:123863 20:53578 21:15408 22:2794 dyadic 365593 exact fallback 1 --- bytes 18
+1 7 --- rows 839564 balanced-anchor 839555 unresolved 9 memo 50638 hist 20:261197 21:308177 22:200229 23:69961 dyadic 839555 exact fallback 9 --- bytes 161
+1 8 --- rows 1943513 balanced-anchor 1943513 unresolved 0 memo 38049 hist 22:848424 23:1095089 dyadic 1943513 exact fallback 0 --- bytes 0

@@ -1,0 +1,96 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'HighShapeCatalogue.checked' depends on axioms: [propext]
+'HighShapeCatalogue.coverage' depends on axioms: [propext, Quot.sound]
+'HighShapeCatalogue.all_tests_keep_true_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallForwardOrders.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallForwardOrders.every_forward_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+audit-shapes.txt: OK
+frontier-audit.txt: OK
+summary.txt: OK
+audit-chambers.txt: OK
+audit-witnesses.txt: OK
+gen-s13.txt: OK
+gen-s14.txt: OK
+gen-s15.txt: OK
+gen-s16.txt: OK
+gen-s17.txt: OK
+gen-s18.txt: OK
+gen-s19.txt: OK
+gen-s20.txt: OK
+gen-s21.txt: OK
+gen-s22.txt: OK
+gen-s23.txt: OK
+gen-s24.txt: OK
+eval-s13.txt: OK
+eval-s14.txt: OK
+eval-s15.txt: OK
+eval-s16.txt: OK
+eval-s17.txt: OK
+eval-s18.txt: OK
+eval-s19.txt: OK
+eval-s20.txt: OK
+eval-s21.txt: OK
+eval-s22.txt: OK
+eval-s23.txt: OK
+eval-s24.txt: OK
+witnesses-s13.txt: OK
+witnesses-s14.txt: OK
+witnesses-s15.txt: OK
+witnesses-s16.txt: OK
+witnesses-s17.txt: OK
+witnesses-s18.txt: OK
+witnesses-s19.txt: OK
+witnesses-s20.txt: OK
+witnesses-s21.txt: OK
+witnesses-s22.txt: OK
+witnesses-s23.txt: OK
+witnesses-s24.txt: OK
+All twelve strict 7–10 comparison anchor orders checked; all sizes give 39 representatives up to relabeling and duality.
+s13 types 15 labeled masks 6416 orbits 1268 max middle 9
+s14 types 10 labeled masks 696 orbits 696 max middle 8
+s15 types 12 labeled masks 1997 orbits 1997 max middle 9
+s16 types 15 labeled masks 6434 orbits 1272 max middle 9
+s17 types 16 labeled masks 10872 orbits 5598 max middle 9
+s18 types 12 labeled masks 2268 orbits 2268 max middle 10
+s19 types 12 labeled masks 2256 orbits 2256 max middle 9
+s20 types 15 labeled masks 8302 orbits 2317 max middle 9
+s21 types 15 labeled masks 8302 orbits 2317 max middle 9
+s22 types 12 labeled masks 2456 orbits 1336 max middle 9
+s23 types 12 labeled masks 2456 orbits 1336 max middle 9
+s24 types 10 labeled masks 1024 orbits 1024 max middle 10
+s13 1268 middle orbits; 7668368 rows; 7499804 anchor passes; 168564 literal rows; 0 chains; max literal order 22
+s14 696 middle orbits; 2900642 rows; 2252894 anchor passes; 647748 literal rows; 0 chains; max literal order 22
+s15 1997 middle orbits; 9698204 rows; 6578273 anchor passes; 3119931 literal rows; 0 chains; max literal order 23
+s16 1272 middle orbits; 6709646 rows; 6588664 anchor passes; 120982 literal rows; 0 chains; max literal order 21
+s17 5598 middle orbits; 27542726 rows; 23638391 anchor passes; 3904335 literal rows; 0 chains; max literal order 23
+s18 2268 middle orbits; 5092987 rows; 3064220 anchor passes; 2028767 literal rows; 0 chains; max literal order 24
+s19 2256 middle orbits; 4713736 rows; 2730978 anchor passes; 1982758 literal rows; 0 chains; max literal order 23
+s20 2317 middle orbits; 4880552 rows; 4261397 anchor passes; 619155 literal rows; 0 chains; max literal order 22
+s21 2317 middle orbits; 5284394 rows; 4672772 anchor passes; 611622 literal rows; 0 chains; max literal order 22
+s22 1336 middle orbits; 1384334 rows; 916549 anchor passes; 467785 literal rows; 0 chains; max literal order 22
+s23 1336 middle orbits; 1284715 rows; 825428 anchor passes; 459287 literal rows; 0 chains; max literal order 22
+s24 1024 middle orbits; 512770 rows; 0 anchor passes; 512770 literal rows; 96 chains; max literal order 23
+s13 26 independent Python chamber total/orientation audits
+s14 14 independent Python chamber total/orientation audits
+s15 40 independent Python chamber total/orientation audits
+s16 26 independent Python chamber total/orientation audits
+s17 112 independent Python chamber total/orientation audits
+s18 46 independent Python chamber total/orientation audits
+s19 46 independent Python chamber total/orientation audits
+s20 46 independent Python chamber total/orientation audits
+s21 46 independent Python chamber total/orientation audits
+s22 28 independent Python chamber total/orientation audits
+s23 28 independent Python chamber total/orientation audits
+s24 22 independent Python chamber total/orientation audits
+s13 (17, 0) independent Python witness audits
+s14 (60, 0) independent Python witness audits
+s15 (282, 0) independent Python witness audits
+s16 (12, 0) independent Python witness audits
+s17 (353, 0) independent Python witness audits
+s18 (184, 0) independent Python witness audits
+s19 (180, 0) independent Python witness audits
+s20 (57, 0) independent Python witness audits
+s21 (57, 0) independent Python witness audits
+s22 (44, 0) independent Python witness audits
+s23 (43, 0) independent Python witness audits
+s24 (143, 96) independent Python witness audits

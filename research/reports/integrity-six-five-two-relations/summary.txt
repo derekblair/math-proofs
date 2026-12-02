@@ -1,0 +1,6 @@
+double: 2441418 retained; 2412542 anchor certificates; 28876 independent literal-DP certificates; zero unresolved.
+double: witness counts by maximum order among the anchor misses max=24.
+Example: double 753722 403034376 3 24 358568716930560 0 14 183038991515136
+fork: 10851133 retained; 10838393 anchor certificates; 12740 independent literal-DP certificates; zero unresolved.
+fork: witness counts by maximum order among the anchor misses max=22.
+Example: fork 2281702794 3489726912 7 22 2175809021568 0 14 773353127232

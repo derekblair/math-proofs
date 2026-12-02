@@ -1,0 +1,33 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'SwapRanks.swap_min_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwapRanks.swap_two_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwapRanks.differing_support_suffices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwapRanks.blocker_strictly_over_third' depends on axioms: [propext, Quot.sound]
+'SwapRanks.intersection_strictly_over_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MajorityCuts.clique_enum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MajorityCuts.clique_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MajorityCuts.smaller_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+rows 4002 balanced-anchor 4002 unresolved 0 memo 78 hist 5:1 6:31 7:310 8:1200 9:1710 10:690 11:60
+k 0 reps 1 range 0 18446744073709551615 calls 4002 rows 4002 byOpp 0:1 1:31 2:310 3:1200 4:1710 5:690 6:60
+rows 4002 balanced-anchor 4002 unresolved 0 memo 78 hist 5:1 6:31 7:310 8:1200 9:1710 10:690 11:60 dyadic 3964 exact fallback 38
+rows 20005 balanced-anchor 20005 unresolved 0 memo 385 hist 7:155 8:1550 9:6000 10:8550 11:3450 12:300
+k 1 reps 5 range 0 18446744073709551615 calls 20010 rows 20005 byOpp 1:155 2:1550 3:6000 4:8550 5:3450 6:300
+rows 20005 balanced-anchor 20005 unresolved 0 memo 385 hist 7:155 8:1550 9:6000 10:8550 11:3450 12:300 dyadic 19913 exact fallback 92
+rows 65286 balanced-anchor 65286 unresolved 0 memo 1254 hist 9:4698 10:18631 11:27862 12:12653 13:1434 14:8
+k 2 reps 21 range 0 18446744073709551615 calls 73199 rows 65286 byOpp 2:4698 3:18631 4:27862 5:12653 6:1434 7:8
+rows 65286 balanced-anchor 65286 unresolved 0 memo 1254 hist 9:4698 10:18631 11:27862 12:12653 13:1434 14:8 dyadic 65286 exact fallback 0
+rows 150342 balanced-anchor 150342 unresolved 0 memo 2884 hist 11:37260 12:64446 13:40063 14:8069 15:504
+k 3 reps 95 range 0 18446744073709551615 calls 254176 rows 150342 byOpp 3:37260 4:64446 5:40063 6:8069 7:504
+rows 150342 balanced-anchor 150342 unresolved 0 memo 2884 hist 11:37260 12:64446 13:40063 14:8069 15:504 dyadic 150342 exact fallback 0
+rows 229048 balanced-anchor 229048 unresolved 0 memo 5341 hist 13:95302 14:91263 15:36126 16:6284 17:73
+k 4 reps 411 range 0 18446744073709551615 calls 837127 rows 229048 byOpp 4:95302 5:91263 6:36126 7:6284 8:73
+rows 229048 balanced-anchor 229048 unresolved 0 memo 5341 hist 13:95302 14:91263 15:36126 16:6284 17:73 dyadic 229048 exact fallback 0
+rows 290226 balanced-anchor 290226 unresolved 0 memo 11093 hist 15:128841 16:107752 17:44447 18:8264 19:889 20:33
+k 5 reps 1582 range 0 18446744073709551615 calls 2728505 rows 290226 byOpp 5:128841 6:107752 7:44447 8:8264 9:889 10:33
+rows 290226 balanced-anchor 290226 unresolved 0 memo 11093 hist 15:128841 16:107752 17:44447 18:8264 19:889 20:33 dyadic 290226 exact fallback 0
+k 6 reps 5276 range 0 18446744073709551615 calls 9159487 rows 555650 byOpp 6:193584 7:202922 8:121819 9:33760 10:3476 11:89
+rows 555650 balanced-anchor 555650 unresolved 0 memo 19945 hist 17:193584 18:202922 19:121819 20:33760 21:3476 22:89 dyadic 555650 exact fallback 0
+k 7 reps 15138 range 0 18446744073709551615 calls 31800693 rows 2079088 byOpp 7:519732 8:788521 9:570410 10:178082 11:21489 12:849 13:5
+rows 2079088 balanced-anchor 2079088 unresolved 0 memo 35625 hist 19:519732 20:788521 21:570410 22:178082 23:21489 24:849 25:5 dyadic 2079088 exact fallback 0
+k 8 reps 37092 range 0 18446744073709551615 calls 117935889 rows 13507737 byOpp 8:2862472 9:4944193 10:3963549 11:1467844 12:246546 13:21604 14:1439 15:86 16:4
+rows 13507737 balanced-anchor 13507737 unresolved 0 memo 59768 hist 21:2862472 22:4944193 23:3963549 24:1467844 25:246546 26:21604 27:1439 28:86 29:4 dyadic 13507737 exact fallback 0

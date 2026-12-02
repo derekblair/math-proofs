@@ -1,0 +1,59 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'SixShapeCatalogue.checked' depends on axioms: [propext]
+'SixShapeCatalogue.coverage' depends on axioms: [propext, Quot.sound]
+'SixShapeCatalogue.all_tests_keep_true_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+audit-shapes.txt: OK
+frontier-audit.txt: OK
+summary.txt: OK
+audit-chambers.txt: OK
+audit-witnesses.txt: OK
+gen-s06.txt: OK
+gen-s07.txt: OK
+gen-s08.txt: OK
+gen-s09.txt: OK
+gen-s10.txt: OK
+gen-s11.txt: OK
+gen-s12.txt: OK
+eval-s06.txt: OK
+eval-s07.txt: OK
+eval-s08.txt: OK
+eval-s09.txt: OK
+eval-s10.txt: OK
+eval-s11.txt: OK
+eval-s12.txt: OK
+witnesses-s06.txt: OK
+witnesses-s07.txt: OK
+witnesses-s08.txt: OK
+witnesses-s09.txt: OK
+witnesses-s10.txt: OK
+witnesses-s11.txt: OK
+witnesses-s12.txt: OK
+All seven strict six-comparison anchor orders checked up to relabeling and duality.
+s06 types 12 labeled masks 1448 orbits 796 max middle 7
+s07 types 12 labeled masks 1496 orbits 820 max middle 8
+s08 types 10 labeled masks 636 orbits 333 max middle 8
+s09 types 6 labeled masks 64 orbits 64 max middle 6
+s10 types 10 labeled masks 610 orbits 610 max middle 8
+s11 types 13 labeled masks 2376 orbits 2376 max middle 8
+s12 types 21 labeled masks 53888 orbits 4949 max middle 9
+s06 796 middle orbits; 10188735 rows; 9371143 anchor passes; 817592 literal passes; max literal order 22
+s07 820 middle orbits; 10042665 rows; 8870644 anchor passes; 1172021 literal passes; max literal order 23
+s08 333 middle orbits; 3077146 rows; 2787763 anchor passes; 289383 literal passes; max literal order 23
+s09 64 middle orbits; 429398 rows; 347120 anchor passes; 82278 literal passes; max literal order 21
+s10 610 middle orbits; 6148459 rows; 5303850 anchor passes; 844609 literal passes; max literal order 22
+s11 2376 middle orbits; 26017778 rows; 18706628 anchor passes; 7311150 literal passes; max literal order 22
+s12 4949 middle orbits; 71107638 rows; 70582059 anchor passes; 525579 literal passes; max literal order 22
+s06 16 independent Python chamber total/orientation audits
+s07 18 independent Python chamber total/orientation audits
+s08 8 independent Python chamber total/orientation audits
+s09 2 independent Python chamber total/orientation audits
+s10 14 independent Python chamber total/orientation audits
+s11 48 independent Python chamber total/orientation audits
+s12 98 independent Python chamber total/orientation audits
+s06 75 independent Python witness audits
+s07 107 independent Python witness audits
+s08 28 independent Python witness audits
+s09 9 independent Python witness audits
+s10 77 independent Python witness audits
+s11 659 independent Python witness audits
+s12 49 independent Python witness audits

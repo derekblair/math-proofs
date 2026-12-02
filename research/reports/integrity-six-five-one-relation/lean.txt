@@ -1,0 +1,3 @@
+'MiddleSignature.twin_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MiddleSignature.interval_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MiddleSignature.center_order_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,52 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'FiveShapeCatalogue.checked' depends on axioms: [propext]
+'FiveShapeCatalogue.coverage' depends on axioms: [propext, Quot.sound]
+'FiveShapeCatalogue.all_tests_keep_true_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+audit-shapes.txt: OK
+frontier-audit.txt: OK
+summary.txt: OK
+audit-chambers.txt: OK
+audit-witnesses.txt: OK
+gen-s00.txt: OK
+gen-s01.txt: OK
+gen-s02.txt: OK
+gen-s03.txt: OK
+gen-s04.txt: OK
+gen-s05.txt: OK
+eval-s00.txt: OK
+eval-s01.txt: OK
+eval-s02.txt: OK
+eval-s03.txt: OK
+eval-s04.txt: OK
+eval-s05.txt: OK
+witnesses-s00.txt: OK
+witnesses-s01.txt: OK
+witnesses-s02.txt: OK
+witnesses-s03.txt: OK
+witnesses-s04.txt: OK
+witnesses-s05.txt: OK
+All six strict five-comparison anchor orders checked up to relabeling and duality.
+s00 types 12 labeled masks 1160 orbits 648 max middle 7
+s01 types 7 labeled masks 94 orbits 56 max middle 5
+s02 types 7 labeled masks 94 orbits 56 max middle 5
+s03 types 9 labeled masks 317 orbits 317 max middle 7
+s04 types 8 labeled masks 178 orbits 178 max middle 6
+s05 types 13 labeled masks 1846 orbits 976 max middle 7
+s00 648 middle orbits; 23565119 rows; 23105327 anchor passes; 459792 literal passes; max literal order 22
+s01 56 middle orbits; 1143968 rows; 1014945 anchor passes; 129023 literal passes; max literal order 21
+s02 56 middle orbits; 1122170 rows; 1096946 anchor passes; 25224 literal passes; max literal order 18
+s03 317 middle orbits; 9256912 rows; 5969180 anchor passes; 3287732 literal passes; max literal order 22
+s04 178 middle orbits; 3648178 rows; 3005521 anchor passes; 642657 literal passes; max literal order 22
+s05 976 middle orbits; 30790203 rows; 29721658 anchor passes; 1068545 literal passes; max literal order 22
+s00 186 independent Python chamber total/orientation audits
+s01 16 independent Python chamber total/orientation audits
+s02 16 independent Python chamber total/orientation audits
+s03 92 independent Python chamber total/orientation audits
+s04 52 independent Python chamber total/orientation audits
+s05 280 independent Python chamber total/orientation audits
+s00 115 independent Python witness audits
+s01 33 independent Python witness audits
+s02 8 independent Python witness audits
+s03 811 independent Python witness audits
+s04 160 independent Python witness audits
+s05 265 independent Python witness audits

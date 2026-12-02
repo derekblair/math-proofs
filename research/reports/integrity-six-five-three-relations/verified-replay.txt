@@ -1,0 +1,32 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'TwoSidedAnchors.exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoSidedAnchors.clear_anchors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoSidedAnchors.single_rare_blocker_contradiction' depends on axioms: [propext, Quot.sound]
+frontier-audit.txt: OK
+summary.txt: OK
+audit-chambers.txt: OK
+audit-witnesses.txt: OK
+gen-chain.txt: OK
+gen-fence.txt: OK
+gen-forkedge.txt: OK
+gen-star.txt: OK
+eval-chain.txt: OK
+eval-fence.txt: OK
+eval-forkedge.txt: OK
+eval-star.txt: OK
+witnesses-chain.txt: OK
+witnesses-fence.txt: OK
+witnesses-forkedge.txt: OK
+witnesses-star.txt: OK
+star 19 middle orbits; 17652039 rows; 17646767 anchor passes; 5272 literal passes; max literal order 21
+chain 8 middle orbits; 840116 rows; 837676 anchor passes; 2440 literal passes; max literal order 19
+fence 25 middle orbits; 8100084 rows; 7195982 anchor passes; 904102 literal passes; max literal order 26
+forkedge 10 middle orbits; 1625802 rows; 1612363 anchor passes; 13439 literal passes; max literal order 22
+star 38 independent Python chamber total/orientation audits
+chain 16 independent Python chamber total/orientation audits
+fence 50 independent Python chamber total/orientation audits
+forkedge 20 independent Python chamber total/orientation audits
+star 26 independent Python witness audits
+chain 13 independent Python witness audits
+fence 227 independent Python witness audits
+forkedge 65 independent Python witness audits

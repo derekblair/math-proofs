@@ -1,0 +1,34 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'ChainPairCatalogue.singleton_size' does not depend on any axioms
+'ChainPairCatalogue.pair_size' does not depend on any axioms
+'ChainPairCatalogue.singleton_complete' depends on axioms: [propext, Quot.sound]
+'ChainPairCatalogue.pair_complete' depends on axioms: [propext, Quot.sound]
+'BlockerRank.blocker_not_rare' depends on axioms: [propext, Quot.sound]
+'BlockerRank.restrict_from_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlockerRank.restrict_from_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairWeight.no_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairWeight.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairWeight.nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+input-11.txt: OK
+pairs-11.txt: OK
+local-11.txt: OK
+chain-all-census.log: OK
+chain-all-literal.log: OK
+chain-all-inputs.txt: OK
+chain-all-witnesses.txt: OK
+chain-audit.txt: OK
+types 84 self-cut 0 pairs 3486 VG-cut 452 majority-cut 28 pass 3006 fibres-leaves 135691 ranking-nodes 35592
+first 14 stop 84 visited 4528809 terminal 2062947 ranks 6055362 forced-no 1534537 searched-no 0 unknown 0 rank-nodes 61664720
+size 0 count 1996
+size 1 count 29090
+size 2 count 160718
+size 3 count 450837
+size 4 count 683558
+size 5 count 535464
+size 6 count 183430
+size 7 count 17783
+size 8 count 71
+rows 2062947 balance 2062867 chains 80 comparisons 5108788
+Independent ordered-cut catalogue agrees exactly: 14 singleton, 70 paired.
+Ordered reconciliation: 2062947 rows, 2062867 balanced, 80 chains.
+Independently re-counted 150 balanced witnesses plus all 80 chains.

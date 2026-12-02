@@ -1,0 +1,8 @@
+verified 500
+verified 1000
+verified 1500
+verified 2000
+verified 2500
+verified 3000
+verified 3500
+verified 4000
