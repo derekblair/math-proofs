@@ -314,3 +314,12 @@ connected 7-vertex Q plus 32 others (26 six-vertex Q, 6 disconnected 8-vertex); 
 2. The combine step trusts only `simp only` rewriting with proved part theorems. The parts are kernel checks at explicit (A, F).
    No new trust beyond `pchk_sound`.
 3. Still computational: the §A corollary use (which 7-sets have ≥ 18 C-edges) is a hand step in the cell arguments, not Lean.
+
+## E44 (2026-12-01 23:05 PST): critique of the gen43 certificate prototype (native, Neon review pending)
+1. The trust base is unchanged: Check43b definitions (copied verbatim, diff-checked), the proved `chk_sound`/`recL_cons`, and
+   kernel evaluation on literals. The Python mirror (gen43cert/ctx.py) is untrusted. Lean re-derives ctxLit from mkCtx.
+2. `check43 = false` is only a statement about the Bool search. Its meaning for graphs depends on the not-yet-written soundness
+   theorem. Check43b also has to match gen43.py; indep43 agreement covers gen43.py, not the Lean port. The port's agreement
+   with gen43.py on all 261 vectors should be checked by the Python mirror before scaling (to do).
+3. Environmental "INTERNAL PANIC: out of memory" at ~240 MiB came and went (box commit pressure, heuristic overcommit).
+   Retries are logged; it is not a cap breach.

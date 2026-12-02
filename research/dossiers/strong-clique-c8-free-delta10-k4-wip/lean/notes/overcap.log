@@ -1,1 +1,2 @@
 2026-12-01 22:31:53 PST K7Path first attempt VmHWM 1327 MiB (over cap), rc=1, no olean kept; rewritten.
+2026-12-01 22:53:37 PST K4D10G.Cert: INTERNAL PANIC out of memory at ~240 MiB peak, nondeterministic (same source passed on rerun); box MemAvailable fluctuating 2.7-4.9 GB

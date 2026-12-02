@@ -1,4 +1,6 @@
-import K4D10C.Check43b
+module
+
+public import K4D10G.Check
 
 /-!
 K4D10G.Cert — certificate checker for the gen43 labelling search (K4D10C.Check43b `recL`), with a proved soundness theorem
@@ -12,8 +14,11 @@ labelling a cheap reason instead of evaluating `wcheck`:
 `chk_sound`: chk c rest asg t = true → c.recL rest asg = false. Hence `check43 … = false` from a certificate.
 -/
 
+@[expose] public section
 namespace K4D10G
 open K4D10C
+
+deriving instance DecidableEq for Ctx
 
 inductive GC
   | skip
@@ -42,7 +47,7 @@ def chk (c : Ctx) : List Nat → List (Nat × Nat) → GC → Bool
 
 theorem mem_iff_testBit (S i : Nat) : mem S i = S.testBit i := by
   unfold mem
-  rw [Nat.shiftRight_eq_div_pow, Nat.testBit_to_div_mod]
+  rw [Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
   cases h : S / 2 ^ i % 2 == 1 <;> simp_all
 
 theorem and_ne_zero {S B i : Nat} (hS : mem S i = true) (hB : mem B i = true) : (S &&& B == 0) = false := by
@@ -73,20 +78,21 @@ theorem adm_nil (c : Ctx) (asg : List (Nat × Nat)) (u a b : Nat) (he : (a, b) �
 theorem wcheck_cap (c : Ctx) (asg : List (Nat × Nat)) (u : Nat) (hu : u < 4) (h : cntU c asg u > capU c.F u) :
     c.wcheck asg = false := by
   unfold Ctx.wcheck
+  dsimp only
   rw [if_pos]
   exact List.any_eq_true.2 ⟨u, List.mem_range.2 hu, decide_eq_true h⟩
 
 theorem wcheck_r2 (c : Ctx) (asg : List (Nat × Nat)) (u : Nat) (hu : u < 4)
     (hn : c.m.getD u 0 - cntU c asg u > 0) (hA : c.adm asg u = []) : c.wcheck asg = false := by
   unfold Ctx.wcheck
+  dsimp only
   split
   · rfl
   · rw [if_pos]
     refine List.any_eq_true.2 ⟨u, List.mem_range.2 hu, ?_⟩
-    simp only [Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨hn, ?_⟩
-    simp only [cntU] at hA
-    simp [hA]
+    simp only [cntU] at hn
+    simp only [hA]
+    simpa using hn
 
 theorem chk_sound (c : Ctx) : ∀ (rest : List Nat) (asg : List (Nat × Nat)) (t : GC),
     chk c rest asg t = true → c.recL rest asg = false := by
@@ -154,3 +160,4 @@ theorem check43_of_rec (q : Nat) (cq F : List (Nat × Nat)) (m : List Nat) (c : 
   exact h
 
 end K4D10G
+end

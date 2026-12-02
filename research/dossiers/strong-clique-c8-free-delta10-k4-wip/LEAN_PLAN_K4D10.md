@@ -281,3 +281,26 @@ QH leaves only at e-edge complete graphs and canonical augmentation. Defer until
 - K4D10M.K7C: `k7c_i`, `k7c_i_card`, `k7c_ii`, `k7c_iv`. K4D10M.K7Count: `k7c` (|C| ≤ 7(Δ − 3)), 787 MiB.
 - Axioms.lean: 32 theorems, standard axioms. rebuild_all.sh includes all of the above.
 - Next: (e) gen43 certificate prototype.
+
+## Rev 15 (2026-12-01 23:05 PST): (e) gen43 certificate prototype WORKS (native, Neon review pending)
+- Route: certificate tree for the labelling search of K4D10C.Check43b (copied unchanged into the module K4D10G.Check).
+  `GC` = skip | cap u | r2 u a b | full | node children. The checker `chk` and the proved `chk_sound`
+  (chk = true ⇒ recL = false) live in K4D10G.Cert. Leaf reasons are cheap: R4 cap; R2-empty, an uncovered C[Q]-edge with both
+  ends singleton-bad (proof: `adm_nil` via Nat.testBit_and); `full` = the kernel evaluates wcheck, 1 per vector so far.
+- The context is a literal `ctxLit`. `mkCtx … = ctxLit` is checked in pieces (K4D10G.CtxT: ptab row by row, upTab, then mkCtxT on
+  the literal tables), and `orderQ ctxLit` is checked by the kernel. The tree is cut into parts of ≤ 90 certificate leaves, and the
+  part theorems are combined by `recL_cons` with a 16-way match (no decide over graphs; every decide is on concrete data).
+- Measured (all rc 0, standard axioms):
+
+  | vector | search nodes | modules | peak memory |
+  |---|---|---|---|
+  | C6_15_8 | 592 | 21 | 672 MiB |
+  | C7_16_334 (median) | 1,070 | 48 | 860 MiB, the unsplit Ctx; split Ctx is cheaper |
+  | K5+K3 (max) | 20,739 | 191 | 576 MiB, about 7 min |
+
+  The old direct `decide` used 1,557 MiB on the smallest vector (rc 137).
+- Scale estimate for all 261 vectors: about 150 k certificate leaves, i.e. about 2,000 part modules at about 2 s each, ≈ 1–1.5 h of
+  Lean. Symmetry (Aut(F) × Aut(Q)) would cut this.
+- What this proves: `check43 q cq F m = false` for the vector. Still open (rev 3.3 item 2, the large one): the graph-level
+  soundness of check43 (an actual G, C, cell (4,3) induces a labelling that recL accepts, and R1–R5 hold with the tables).
+  With that theorem, these certificates close (4,3) in Lean.
