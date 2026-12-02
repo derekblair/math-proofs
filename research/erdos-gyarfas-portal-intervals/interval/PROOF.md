@@ -1,0 +1,39 @@
+# Full and one-ended interval obstructions in the disconnected exterior
+
+In the established least-order Erdős–Gyárfás configuration, the exterior has two disjoint connected two-pole components X,Y. Their sets S_X,S_Y are actual simple portal-path lengths, each starting at ≥3. Write D={4,8,16,...}. We use the exact single- and double-excursion masks, triangle cap, and joint closure of [PR #233](https://github.com/derekblair/math-proofs/pull/233). Namely:
+- In each component S, each of S, S+1, and S+2 meets D; so does S+τ from the fresh triangle cap. Here τ=3 for the same-side partition and τ=4 for matched or unmatched. These facts come from smaller graphs (portal identification, direct link, length-two link with single-root doubling, triangle cap with single-root doubling), not assumed spectral density.
+- The single masks are {4,6,7}, {3,6,7}, {3,5,6,8}, respectively. The last +3 entry uses the no-(D+1) terminal premise. The double masks are {6,9}, {8}, {6,8,9}, respectively. Each forbidden mask avoids D in the indicated actual single or joint spectra. The double mask 2τ occurs as an actual original connector total in all three cases.
+- The joint sum S_X+S_Y itself meets D, by the simultaneous two-port identification comparator. The components are disjoint and their portals nonadjacent; the new graph is simple and restores both degrees, and any new simple cycle has one portal path in each component. This comparator is strictly smaller.
+- The triangle-cap power sets are disjoint: if both components realize actual length u−τ at the same u∈D, the original double connector of total length 2τ produces the old cycle 2u.
+
+## Full-interval elimination at every order
+
+**Matched.** If a component spectrum were a full integer interval I, its cap witness puts u−4 in I. Single masks +3 and +6 exclude u−3 and u−6, so I⊆{u−5,u−4}. If u≥16 there is no power of two in this interval, contrary to the +0 closure. The only smaller permissible u is 8 (u=4 gives a length-zero path); then I⊆{3,4} and +2 would miss D. Thus neither matched component is an interval.
+
+**Unmatched.** Single masks +3 and +5 put a hypothetical interval containing cap length u−4 in the singleton {u−4}. If u≥16 this misses D; if u=8 its +2 misses D. Thus neither unmatched component is an interval.
+
+**Same-side.** Suppose both components are intervals and choose their cap powers u and v, with u<v because cap powers cannot coincide. The +3 cap, together with forbidden +4 at u−4, forces the first minimum to be exactly u−3. Its maximum is at most 2u−8, since the old +7 forbids 2u−7, which is above u−3. The same holds for v. Therefore the joint interval has minimum u+v−6>v (u≥8) and maximum at most 2u+2v−16<4v. Joint closure at +0 forces 2v to be in the interval. But 2v−6≥u+v−6 (because v≥u), and 2v−6≤2v, so the interval also contains 2v−6, violating the old double +6 mask. Thus the two same-side spectra cannot both be intervals. One interval alone is not here excluded in this partition.
+
+## Upper-interval variant independent of a ratio hypothesis
+
+Suppose each component spectrum S_i contains every integer in [p_i+c_i,q_i], where p_i=min S_i, q_i=max S_i and c_i≥0, with a nonempty stated interval. Set C=c_X+c_Y. Take the smallest single forbidden shift s above τ: s=4,6,5 for same-side, matched, unmatched, respectively. Write δ=s−τ−1, which is 0,1,0 respectively. For a cap witness d_i−τ in S_i, the length d_i−s is forbidden; hence the cap witness cannot be ≥p_i+c_i+s−τ. Consequently
+
+    d_i−τ−c_i−δ ≤ p_i ≤ d_i−τ.
+
+Order the two distinct cap powers u<v. If u>2τ+C+2δ, then P=p_X+p_Y>v, while P≤u+v−2τ. A dyadic witness w∈S_X+S_Y from +0 must hence be ≥2v. The actual sum includes the full upper interval [P+C,q_X+q_Y], and
+
+    w−2τ ≥ 2v−2τ ≥ u+v−2τ+C ≥ P+C
+
+because v−u≥u>C. Also w−2τ≤q_X+q_Y. Thus the sum contains w−2τ and violates old double shift 2τ. Under the upper-interval premise, necessarily the smaller of these two cap powers is at most 2τ+C+2δ. This is a genuine constraint on actual portal spectra with constant lower fringes; without such an interval premise it need not hold.
+
+## How actual tile chains satisfy the premises
+
+In a two-pole block chain, each tile portal-path choice is independent of the others and has disjoint interior from them. Their concatenation is simple and adds a fixed one per bridge seam; fused seams contribute zero. The total portal spectrum is exactly this Minkowski sum plus the seam constant. The following conditions justify interval density without supposing paths at other lengths that are not present.
+
+1. Let one actual tile spectrum P have extrema p,q and M=q−p≥1, and contain {p,p+1,q−1,q}. After subtracting p, a sum of k copies with exactly j chosen from {M−1,M} and k−j from {0,1} covers [j(M−1),j(M−1)+k]. Their union over j=0,…,k gives [0,kM] once k≥max(1,M−2). For M=1 it is simply the sum of copies of {0,1}. Thus the complete actual k-copy sum is [kp,kq].
+2. If P only contains q−1 and q at the top, normalize deficits q−P. It includes {0,1,M}. Choosing j copies of M and k−j choices from {0,1} yields [jM,jM+k−j]. Neighboring intervals touch or overlap whenever j≤k−M+1. For M≥2 and k≥max(1,M−2), they consequently cover [0,kM−(M−2)(M−1)] from j=0 through j=k−M+2. For M=1 the deficit sum is [0,k]. Translating back gives an actual upper interval [kp+c,kq] with c=(M−2)(M−1) for M≥2 and c=0 for M=1.
+3. Adding another finite actual tile spectrum Q preserves the stipulated full or upper interval with the same lower fringe c whenever its largest consecutive gap is at most the current interval width plus one: intervals translated by consecutive q∈Q then touch or overlap, so their union joins from the new minimum plus c to the new maximum. Width can only increase. This works in particular for arbitrary remaining types drawn from a bounded-gap family once sufficient repeats of the specified type are present. The seam constants shift intervals without changing their widths or fringes.
+
+An explicit graph premise ensuring the endpoint increments of item 1 is: the tile has a shortest and a longest portal path each meeting at least one triangle whose three vertices have degree three in that tile. The triangles may differ between the two paths; the portals have degree two, so none lies in those triangles. A simple marked path meeting such a triangle must enter and leave through two different exterior edges. Each triangle vertex has only one exterior edge, and there are only three exterior edges in all, so the path cannot leave and then reenter (reentry would require at least four distinct exterior edges). Its intersection is one traversal between two distinct triangle vertices. A shortest path uses the direct edge, and inserting the unused internal vertex yields a simple path of length p+1. A longest path uses the two-edge arc, since otherwise the longer traversal is available without affecting any other vertex. Shortcutting yields q−1. For item 2 only the longest-path triangle condition is needed. These are conditional structural hypotheses; they are not assumed for all tiles. In particular an adjacent marked portal pair can have p=1 and its shortest path need not meet a cubic triangle.
+
+Consequently a recurring endpoint-increment tile satisfying the bounded gap condition excludes its whole component at every multiplicity beyond the explicit threshold in the matched/unmatched partitions, and excludes the same-side partition if both components have that property. With only the longest-path triangle condition in both components, the upper-fringe bound instead excludes sufficiently large chains whenever their cap powers (at least their minima plus τ) both exceed the explicit constant above. No finite graph search or abstract declaration of all lengths is used in these implications. They do not exclude unboundedly varied tile types, general gapful spectra, or a disconnected exterior at arbitrary order without the supplied structure.
