@@ -269,7 +269,7 @@ with no search (witness = 8 distinct vertices, consecutive pairs current edges o
 (verifychord.out; 4/4 tampered certificates rejected). It is false at n = 15 (the search returns a 4-regular C8-free
 15-vertex graph: three K5−e blocks joined in a ring), so 14 is the limit of this form.
 Cross-checks: geng+C8-prune (tools/nauty2_8_9/genc8 -C -d4) finds 0 two-connected C8-free graphs with δ ≥ 4 on 8, 9, 10,
-11, 12 vertices (12: 5.5 s). This only cross-checks; the proof is the certificate.
+11, 12, 13 vertices (12: 5.5 s; 13: 108 s; 14 running). This only cross-checks; the proof is the certificate.
 **Lemma D2C(n), 8 ≤ n ≤ 14.** A 2-connected graph on n vertices with δ ≥ 4 contains a C8. Dirac (2-connected ⇒ a cycle of
 length ≥ min(n, 2δ) ≥ 8; Lean: K4D11 dirac_two_connected_cycle); length 8 is a C8; 9…n contradicts CH(n).
 **LADDER2** (exterior/ladder2.py, ladder2.out). For a C8-free graph with no 7-set spanning ≥ 18 edges (dense-free) on
@@ -287,3 +287,26 @@ Strong-clique note: none of this uses the strong clique beyond K7C (dense-freene
 **Lean:** the certificate checker is a predicate over a finite object (lists of edges, vertices and 8-cycles) and needs no
 isomorphism enumeration: the only symmetry step is "relabel the vertices so the long cycle is 0…L−1", one lemma about
 Fin-permutations. Cost measurement in LEAN_PLAN rev 5.
+
+## §T. (3,4) without the geng 9-vertex list (computational, list-free; 2026-12-01 21:00 PST; native, Neon review pending)
+§G/§J needed the geng list of 71 nine-vertex graphs. lists/pairsearch.c replaces it with a statement about every labelled
+graph. Fix a hypothetical admissible pair by relabelling: S∩T = 0…s0−1, S−T, T−S, and R = the rest, which is independent
+because S∪T is a cover. Branch include/exclude on each pair not inside R. An undecided pair is forbidden as soon as adding
+it would create a C8, a 7-vertex path inside S or inside T, a 6-vertex path p…p′ with p ∈ S, p′ ∈ T, p ≠ p′, or a 7-set with
+≥ 18 edges. A node is a leaf when included + undecided < 20.
+**Result (ps20.out): over all (s0, |S−T|, |T−S|) with |T−S| ≤ |S−T|, 32.2 M nodes, 220 complete survivors, all hub-type**
+(three hubs, every other vertex adjacent only to hubs). They are exactly Q9_0, Q9_1, Q9_2 (networkx isomorphism check:
+180 / 30 / 10 labelled copies), the Hub′ graphs.
+So: **every C8-free, dense-free 9-vertex graph with ≥ 20 edges either has no admissible pair (QH applies) or is hub-type.**
+- Hub-type with ≥ 20 edges is uniform: 6 independent leaves, ≤ 3 hub–hub edges and ≤ 18 hub–leaf edges, so at most one of
+  those 21 edges is missing. The hub spare Σ_h (10 − deg h) = 30 − (hub–leaf + 2·hub–hub) is then 6, 7 or 8, the three
+  values §J Hub′ uses. Hub′ is a structural argument and needs no list.
+- **Mode A (same program, S = 0…7, T = ∅):** 1.9 M nodes, 0 survivors. So A(Q) ≤ 7 for every such Q, which is what QH needs:
+  3A < 70 − 2e for e ≤ 23 = U2(9).
+- **8-vertex case (ps8, same code with N = 8):** no C8-free, dense-free 8-vertex graph has ≥ 20 edges (1.2 M nodes, 0
+  survivors). Sanity: with ≥ 19 edges it returns 980 labelled survivors.
+The predicates were cross-checked against qfilter34 on all 71 list graphs (lists/pred34.c: 0 mismatches).
+**Status:** this is list-free and independent of geng, but **not yet Lean-sized**: 32 M nodes, and no certificate is
+emitted. Lean needs symmetry reduction inside the blocks (up to |S∩T|!·|S−T|!·|T−S|!·|R|!) plus certificate emission
+(open). The (K7−4)+K3 family of §G ([3,1] with exactly 17) is still enumerated (5,985 labelled M, 10 classes). A
+pairsearch variant on 10 vertices with a fixed K3 component would remove that list too (not run).

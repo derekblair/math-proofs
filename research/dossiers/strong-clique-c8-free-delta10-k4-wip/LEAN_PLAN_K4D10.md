@@ -140,3 +140,18 @@ leaves in 76 modules).
   both endpoints forbidden; R5: matching lower bound on cover size; R3: certificate design open. Symmetry reduction and
   earlier pruning to shrink trees. Tables are used only positively, so precomputed witnesses (under-approximation) are sound.
 * Still gated: no build until indep43 agrees.
+
+## Rev 5 (2026-12-01 21:00 PST) — exterior via §S certificates; gen43 gate status
+* **Gate:** indep43 agrees with gen43 vector by vector (PROOF §P, CRITIQUE E28), so the Lean build gate is met. As
+  instructed, only prototypes have been run so far.
+* **CH(n) replay checker** K4D10S/ChordCheck.lean (core Lean, state = one Nat bitmask, so the kernel's GMP-accelerated
+  shift, and, or and pow do the work): instruction list (forbid with 8-cycle witness / degree leaf / branch on all allowed w).
+  Measured with `decide +kernel`: CH11 L=11 (226 instructions) 613 MiB, L=10 (293) 656 MiB, L=9 (602) 805 MiB, baseline
+  module 451 MiB. That is about 0.6 MiB per instruction, so ≤ about 900 instructions per module. Tampered witness rejected.
+  Module counts: n = 11: 3 (all built, rc 0); n = 12: about 8; n = 13: about 35; n = 14: about 300 (needs subtree split:
+  `runFrom A F` theorems per subtree, combined by a parent lemma).
+* Still to write: soundness of `check` (if check n L cert = true then no C8-free SimpleGraph on Fin n with δ ≥ 4 contains
+  the cycle 0…L−1), the relabelling lemma (any L-cycle ↦ 0…L−1 via a Fin-permutation), Dirac from K4D11, LADDER2 as a
+  Lean induction, and the Mathlib bridge for IsC8 (module + --setup).
+* Size reduction for n = 14 (to do): branch order, longest-cycle forbids, dihedral symmetry of the base cycle.
+* (3,4) §T: pairsearch needs certificate emission plus symmetry reduction before Lean (32 M nodes now).

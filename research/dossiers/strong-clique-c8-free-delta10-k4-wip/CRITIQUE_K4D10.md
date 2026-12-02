@@ -180,3 +180,15 @@ Binding checks, done natively; Neon must re-check them all:
    n = 7 by dense-freeness.
 5. (2,5) equality: K6·K6 needs both sides at 15 = C(6,2), i.e. complete; the cut vertex then has degree 10 ≤ Δ. ✓.
 6. geng cross-check covers n ≤ 12 only (13 running); the certificate is the proof.
+
+## E31 (2026-12-01 21:00 PST) — self-critique of §T and the ChordCheck prototype
+1. §T is a C program with no certificate. Its trust level equals geng's (an exact search), but it is independent of geng and
+   list-free. It is not a proof object. Its branching (include/exclude) is trivially complete; forbidding is sound because
+   all witnessed properties are monotone in edges.
+2. pairsearch's first Python prototype had a path-join bug (the blocked endpoint bits made every join look non-disjoint)
+   that produced false NONHUB survivors. Caught by checking a survivor against pred34/networkx. The C version computes
+   disjointness without the endpoint bits; its survivors match qfilter34 exactly. A dense-check bug (array overrun for
+   N = 8) was fixed before the ps8 runs were relied on; the N = 9 run was unaffected, and a re-run with the fixed code is
+   in progress (ps20b.out).
+3. ChordCheck's `check` has no soundness proof yet. The measurement shows kernel cost only.
+4. 0.6 MiB/instruction is an empirical slope from 3 points.
