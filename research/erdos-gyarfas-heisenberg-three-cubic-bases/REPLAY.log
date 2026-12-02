@@ -1,0 +1,5 @@
+{"name":"K4","leaf":48,"nchecks":0,"hist":{}}
+{"name":"K33","leaf":198,"nchecks":24,"hist":{"8":24}}
+{"name":"trianglePrism","leaf":2437,"nchecks":2025,"hist":{"8":2025}}
+{"name":"cube","leaf":2489,"nchecks":1209,"hist":{"8":1089,"16":120}}
+{"name":"Petersen","leaf":6800,"nchecks":360,"hist":{"16":360}}
