@@ -101,8 +101,10 @@ theorem exists_frame (host : Finset V) (h L R : ℕ) (size : host.card = L+h+R) 
 
 private theorem get_split (ys : List V) (i : Fin ys.length) :
     ys = ys.take i.val ++ ys[i] :: ys.drop (i.val+1) := by
-  rw [← List.drop_eq_getElem_cons i.isLt]
-  exact (List.take_append_drop i.val ys).symm
+  calc
+    ys = ys.take i.val ++ ys.drop i.val := (List.take_append_drop i.val ys).symm
+    _ = _ := congrArg (fun tail => ys.take i.val ++ tail)
+      (List.drop_eq_getElem_cons i.isLt)
 
 private theorem in_count_le (x : V) (ys : List V) : toCount A x ys ≤ ys.length := by
   exact List.length_filter_le _ _
@@ -161,7 +163,9 @@ theorem frame_right_credit {h L R : ℕ} (T : Tournament A) (F : Frame A h L R)
   have hs : F.middle = p ++ x :: q := get_split F.middle i
   have hlen : q.length = h - 1 - i.val := by
     change (F.middle.drop (i.val+1)).length = h - 1 - i.val
-    rw [List.length_drop, F.mLength]; omega
+    rw [List.length_drop]
+    have hm := F.mLength
+    omega
   have hfx : (p ++ x :: q).Nodup := hs ▸ middle_nodup A F
   have hqn : x ∉ q := hfx.of_append_right.notMem
   have hm : MaxForward A ((F.left ++ p) ++ ((x :: q) ++ F.right)) := by
@@ -250,7 +254,12 @@ private theorem assign_one_wing (h : ℕ) (W : ℤ) (keys : List K)
     obtain ⟨k,hk,rfl⟩ := List.mem_map.mp hr
     exact ((support_mem keys d k).mp hk).2
   have hw : W = 2 * (total (rows.map RankedJob.job) : ℤ) + wingExcess h rows.length := by
-    simpa [rows,ks,row,total,demandTotal,List.map_map] using width
+    have htotal : total (rows.map RankedJob.job) = demandTotal keys d := by
+      unfold total demandTotal
+      simp only [rows,ks,List.map_map] <;> rfl
+    have hlength : rows.length = (support keys d).length := List.length_map
+    rw [htotal,hlength]
+    exact width
   have hf : ∀ r ∈ rows, W - (r.job.credit : ℤ) ≤ 2 * (r.job.pool.card : ℤ) := by
     intro r hr
     obtain ⟨k,_,rfl⟩ := List.mem_map.mp hr
@@ -280,7 +289,8 @@ private theorem assign_one_wing (h : ℕ) (W : ℤ) (keys : List K)
     by_cases hj : 0 < d j <;> by_cases hk : 0 < d k
     · have hne : idx j hj ≠ idx k hk := by
         intro eq
-        have hrow : row j = row k := by rw [← idx_eq j hj, ← idx_eq k hk, eq]
+        have hrow : row j = row k := (idx_eq j hj).symm.trans
+          ((congrArg (fun i : Fin sorted.length => sorted[i]) eq).trans (idx_eq k hk))
         exact hjk (offInj (congrArg RankedJob.offset hrow))
       simpa [pick',hj,hk] using disj hne
     all_goals simp [pick',hj,hk]
@@ -352,10 +362,12 @@ theorem exact_host_attachments (T : Tournament A) (B : K → K → Prop)
   have pInj : Function.Injective pos := by
     intro j k hp
     apply f.injective
-    rw [← pos_eq j, ← pos_eq k, hp]
+    exact (pos_eq j).symm.trans
+      ((congrArg (fun i : Fin F.middle.length => F.middle[i]) hp).trans (pos_eq k))
   have posLt (k : K) : (pos k).val < h := by
-    rw [← F.mLength]
-    exact (pos k).isLt
+    have hi := (pos k).isLt
+    have hm := F.mLength
+    omega
   let oL (k : K) := (pos k).val
   let oR (k : K) := h - 1 - (pos k).val
   have li : Function.Injective oL := fun _ _ he => pInj (Fin.ext he)
