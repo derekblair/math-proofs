@@ -1,0 +1,6 @@
+{
+  notchedCoordinates: 288,
+  thresholdSolutions: 101250,
+  thresholdLiteralWeightedLifts: 3375,
+  rankOneLiteralCycleCases: 10
+}
