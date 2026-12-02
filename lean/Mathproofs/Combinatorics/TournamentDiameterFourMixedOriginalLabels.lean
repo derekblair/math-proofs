@@ -189,7 +189,8 @@ theorem original_mixed_aligned_into_tournament {G : SimpleGraph D} {c : D}
         rw [hi]
         exact a.2
       have hd : din (some (.inl i)) ≤ ∑ j : Fin sc ⊕ Fin sa, din (some (.inl j)) :=
-        Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+        Finset.single_le_sum (f := fun j : Fin sc ⊕ Fin sa => din (some (.inl j)))
+          (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
       left
       unfold mixedAlignedIn
       omega
@@ -204,7 +205,8 @@ theorem original_mixed_aligned_into_tournament {G : SimpleGraph D} {c : D}
         rw [hi]
         exact a.2
       have hd : dout (some (.inr i)) ≤ ∑ j : Fin tc ⊕ Fin ta, dout (some (.inr j)) :=
-        Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+        Finset.single_le_sum (f := fun j : Fin tc ⊕ Fin ta => dout (some (.inr j)))
+          (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
       right
       unfold mixedAlignedOut
       omega
