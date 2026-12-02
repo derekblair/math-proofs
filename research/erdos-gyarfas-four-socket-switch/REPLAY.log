@@ -1,0 +1,5 @@
+one: actual biconnected two-defect tile n=1032, rooted no C4/C8, smaller cubic switch C8 witness {'one': 1}
+cross: actual biconnected two-defect tile n=826, rooted no C4/C8, smaller cubic switch C8 witness {'cross': 1}
+local: actual bridge-only two-defect shore n=1038, three biconnected tiles, rooted no C4/C8; switch C8 witnesses {'local': 1}
+  disjoint actual rooted cycles C3 and C7 in the two distinct endpoint tiles
+2026 proper-subset interval controls across r=2..10; all full sums avoid dyadic predecessors
