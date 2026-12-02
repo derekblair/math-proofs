@@ -18,8 +18,8 @@ set_option linter.unnecessarySeqFocus false
 
 @[expose] public section
 
-theorem w_p5_gggff {n : Fin 7 → ℕ} {b : Fin 7 → Fin 7 → ℕ} (H : W70H 5 n b)
-    (k01 : b 0 1 = 0) (k02 : b 0 2 = 0) (k03 : b 0 3 = 0) (k04 : b 0 4 = 1) (k12 : b 1 2 = 1) : False := by
+theorem w_p5_ggggfgfgg {n : Fin 7 → ℕ} {b : Fin 7 → Fin 7 → ℕ} (H : W70H 5 n b)
+    (k01 : b 0 1 = 0) (k02 : b 0 2 = 0) (k03 : b 0 3 = 0) (k04 : b 0 4 = 0) (k12 : b 1 2 = 1) (k13 : b 1 3 = 0) (k14 : b 1 4 = 1) (k23 : b 2 3 = 0) (k24 : b 2 4 = 0) : False := by
   obtain ⟨hC, hK4, hK4P, hC5, hC1, hb, hs, q01, q02, q03, q04, q05, q06, q12, q13, q14, q15, q16, q23, q24, q25, q26, q34, q35, q36, q45, q46, q56, h1, h20, h21, h22, h23, h24, h25, h26, o0, o1, o2, o3, o4, o5, hP, hX⟩ := H
   have hp : 5 ≤ n 4 := hP 4 (by decide)
   have hx : n 5 ≤ 4 := hX 5 (by decide)
@@ -32,60 +32,28 @@ theorem w_p5_gggff {n : Fin 7 → ℕ} {b : Fin 7 → Fin 7 → ℕ} (H : W70H 5
   have l3 : 5 ≤ n 3 := by clear h1 h20 h21 h22 h23 h24 h25 h26 hC hK4 hK4P hC5 hC1 star; omega
   have u6 : n 6 ≤ 4 := by clear h1 h20 h21 h22 h23 h24 h25 h26 hC hK4 hK4P hC5 hC1 star; omega
   clear hP hX q05 q06 q15 q16 q25 q26 q35 q36 q45 q46 q56
-  rcases hb 1 3 with k13 | k13
-  · rcases hb 1 4 with k14 | k14
-    · rcases hb 2 3 with k23 | k23
-      · rcases hb 2 4 with k24 | k24
-        · rcases hb 3 4 with k34 | k34
-          · rcases hb 5 6 with k56 | k56
-            · rcases hb 0 5 with k05 | k05
-              · rcases hb 1 6 with k16 | k16
-                · exact v6_0_2 hC 0 4 2 1 6 5 (by decide) k04 ((hs 4 2).trans k24) ((hs 2 1).trans k12) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-                · exact v6_0_5 hC 1 6 5 0 3 2 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 2).trans k23) ((hs 2 1).trans k12) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-              · rcases hb 1 6 with k16 | k16
-                · exact v6_0_3 hC 2 1 6 5 0 3 (by decide) ((hs 2 1).trans k12) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 2).trans k23) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-                · exact v5_0_2_4 hC 1 6 5 0 2 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k02 ((hs 2 1).trans k12) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-            · rcases hb 0 5 with k05 | k05
-              · rcases hb 1 6 with k16 | k16
-                · exact v6_0_2 hC 2 1 6 5 0 3 (by decide) ((hs 2 1).trans k12) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 2).trans k23) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-                · exact v5_0_1_4 hC 1 6 5 0 2 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k02 ((hs 2 1).trans k12) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-              · rcases hb 1 6 with k16 | k16
-                · exact v5_0_1_3 hC 6 5 0 2 1 (by decide) ((hs 6 5).trans k56) ((hs 5 0).trans k05) k02 ((hs 2 1).trans k12) k16 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-                · rcases hb 2 5 with k25 | k25
-                  · exact v5_0_4_2 hC 0 4 1 2 5 (by decide) k04 ((hs 4 1).trans k14) k12 k25 ((hs 5 0).trans k05) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-                  · exact v5_0_1_4 hC 2 5 0 3 1 (by decide) k25 ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) k12 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-          · exact v5_0_2_3 hC 1 2 3 4 0 (by decide) k12 k23 k34 ((hs 4 0).trans k04) k01 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-        · exact v5_0_1_2 hC 1 2 4 0 3 (by decide) k12 k24 ((hs 4 0).trans k04) k03 ((hs 3 1).trans k13) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-      · exact v5_0_1_3 hC 3 2 1 4 0 (by decide) ((hs 3 2).trans k23) ((hs 2 1).trans k12) k14 ((hs 4 0).trans k04) k03 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-    · rcases hb 2 3 with k23 | k23
-      · exact v5_0_1_2 hC 2 1 4 0 3 (by decide) ((hs 2 1).trans k12) k14 ((hs 4 0).trans k04) k03 ((hs 3 2).trans k23) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-      · exact v5_0_2_3 hC 2 3 1 4 0 (by decide) k23 ((hs 3 1).trans k13) k14 ((hs 4 0).trans k04) k02 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-  · rcases hb 1 4 with k14 | k14
-    · rcases hb 2 3 with k23 | k23
-      · rcases hb 2 4 with k24 | k24
-        · exact v5_0_1_3 hC 3 1 2 4 0 (by decide) ((hs 3 1).trans k13) k12 k24 ((hs 4 0).trans k04) k03 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-        · exact v5_0_2_3 hC 1 3 2 4 0 (by decide) k13 ((hs 3 2).trans k23) k24 ((hs 4 0).trans k04) k01 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-      · exact v5_0_1_3 hC 2 3 1 4 0 (by decide) k23 ((hs 3 1).trans k13) k14 ((hs 4 0).trans k04) k02 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-    · rcases hb 2 3 with k23 | k23
-      · exact v5_0_1_2 hC 3 1 4 0 2 (by decide) ((hs 3 1).trans k13) k14 ((hs 4 0).trans k04) k02 k23 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-      · rcases hb 2 4 with k24 | k24
-        · exact v5_0_1_3 hC 1 3 2 4 0 (by decide) k13 ((hs 3 2).trans k23) k24 ((hs 4 0).trans k04) k01 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-        · exact v5_0_1_2 hC 1 4 2 3 0 (by decide) k14 ((hs 4 2).trans k24) k23 ((hs 3 0).trans k03) k01 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+  rcases hb 3 4 with k34 | k34
+  · rcases hb 5 6 with k56 | k56
+    · rcases hb 0 5 with k05 | k05
+      · rcases hb 1 6 with k16 | k16
+        · exact v7_0 hC 4 1 6 5 0 2 3 (by decide) ((hs 4 1).trans k14) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k02 k23 k34 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+        · exact v6_0_5 hC 1 6 5 0 3 2 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 2).trans k23) ((hs 2 1).trans k12) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+      · rcases hb 1 6 with k16 | k16
+        · exact v6_0_3 hC 2 1 6 5 0 3 (by decide) ((hs 2 1).trans k12) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 2).trans k23) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+        · exact v5_0_2_4 hC 1 6 5 0 2 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k02 ((hs 2 1).trans k12) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+    · rcases hb 0 5 with k05 | k05
+      · rcases hb 1 6 with k16 | k16
+        · exact v6_0_2 hC 2 1 6 5 0 3 (by decide) ((hs 2 1).trans k12) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 2).trans k23) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+        · exact v5_0_1_4 hC 1 6 5 0 2 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k02 ((hs 2 1).trans k12) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+      · rcases hb 1 6 with k16 | k16
+        · exact v5_0_1_3 hC 6 5 0 2 1 (by decide) ((hs 6 5).trans k56) ((hs 5 0).trans k05) k02 ((hs 2 1).trans k12) k16 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+        · rcases hb 2 5 with k25 | k25
+          · exact v5_0_3_1 hC 4 1 2 5 0 (by decide) ((hs 4 1).trans k14) k12 k25 ((hs 5 0).trans k05) k04 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+          · exact v5_0_1_4 hC 2 5 0 3 1 (by decide) k25 ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) k12 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+  · exact v5_0_1_2 hC 2 1 4 3 0 (by decide) ((hs 2 1).trans k12) k14 ((hs 4 3).trans k34) ((hs 3 0).trans k03) k02 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
 
-theorem w_p5_gggf {n : Fin 7 → ℕ} {b : Fin 7 → Fin 7 → ℕ} (H : W70H 5 n b)
-    (k01 : b 0 1 = 0) (k02 : b 0 2 = 0) (k03 : b 0 3 = 0) (k04 : b 0 4 = 1) : False := by
-  rcases H.hb 1 2 with k12 | k12
-  · exact w_p5_gggfg H k01 k02 k03 k04 k12
-  · exact w_p5_gggff H k01 k02 k03 k04 k12
-
-theorem w_p5_ggg {n : Fin 7 → ℕ} {b : Fin 7 → Fin 7 → ℕ} (H : W70H 5 n b)
-    (k01 : b 0 1 = 0) (k02 : b 0 2 = 0) (k03 : b 0 3 = 0) : False := by
-  rcases H.hb 0 4 with k04 | k04
-  · exact w_p5_gggg H k01 k02 k03 k04
-  · exact w_p5_gggf H k01 k02 k03 k04
-
-theorem w_p5_ggfggggg {n : Fin 7 → ℕ} {b : Fin 7 → Fin 7 → ℕ} (H : W70H 5 n b)
-    (k01 : b 0 1 = 0) (k02 : b 0 2 = 0) (k03 : b 0 3 = 1) (k04 : b 0 4 = 0) (k12 : b 1 2 = 0) (k13 : b 1 3 = 0) (k14 : b 1 4 = 0) (k23 : b 2 3 = 0) : False := by
+theorem w_p5_ggggfgfgf {n : Fin 7 → ℕ} {b : Fin 7 → Fin 7 → ℕ} (H : W70H 5 n b)
+    (k01 : b 0 1 = 0) (k02 : b 0 2 = 0) (k03 : b 0 3 = 0) (k04 : b 0 4 = 0) (k12 : b 1 2 = 1) (k13 : b 1 3 = 0) (k14 : b 1 4 = 1) (k23 : b 2 3 = 0) (k24 : b 2 4 = 1) : False := by
   obtain ⟨hC, hK4, hK4P, hC5, hC1, hb, hs, q01, q02, q03, q04, q05, q06, q12, q13, q14, q15, q16, q23, q24, q25, q26, q34, q35, q36, q45, q46, q56, h1, h20, h21, h22, h23, h24, h25, h26, o0, o1, o2, o3, o4, o5, hP, hX⟩ := H
   have hp : 5 ≤ n 4 := hP 4 (by decide)
   have hx : n 5 ≤ 4 := hX 5 (by decide)
@@ -98,53 +66,51 @@ theorem w_p5_ggfggggg {n : Fin 7 → ℕ} {b : Fin 7 → Fin 7 → ℕ} (H : W70
   have l3 : 5 ≤ n 3 := by clear h1 h20 h21 h22 h23 h24 h25 h26 hC hK4 hK4P hC5 hC1 star; omega
   have u6 : n 6 ≤ 4 := by clear h1 h20 h21 h22 h23 h24 h25 h26 hC hK4 hK4P hC5 hC1 star; omega
   clear hP hX q05 q06 q15 q16 q25 q26 q35 q36 q45 q46 q56
-  rcases hb 2 4 with k24 | k24
-  · rcases hb 3 4 with k34 | k34
-    · rcases hb 5 6 with k56 | k56
-      · rcases hb 0 5 with k05 | k05
-        · rcases hb 1 6 with k16 | k16
-          · exact v7_0 hC 0 3 2 4 1 6 5 (by decide) k03 ((hs 3 2).trans k23) k24 ((hs 4 1).trans k14) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-          · exact v6_0_3 hC 0 3 2 1 6 5 (by decide) k03 ((hs 3 2).trans k23) ((hs 2 1).trans k12) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-        · rcases hb 1 6 with k16 | k16
-          · exact v6_0_5 hC 0 3 2 1 6 5 (by decide) k03 ((hs 3 2).trans k23) ((hs 2 1).trans k12) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-          · exact v5_0_2_3 hC 1 6 5 0 3 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-      · (clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-    · rcases hb 5 6 with k56 | k56
-      · rcases hb 0 5 with k05 | k05
-        · rcases hb 1 6 with k16 | k16
-          · exact v6_0_1 hC 0 3 4 1 6 5 (by decide) k03 k34 ((hs 4 1).trans k14) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-          · exact v6_0_3 hC 1 6 5 0 3 2 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 2).trans k23) ((hs 2 1).trans k12) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-        · rcases hb 1 6 with k16 | k16
-          · exact v6_0_5 hC 0 3 2 1 6 5 (by decide) k03 ((hs 3 2).trans k23) ((hs 2 1).trans k12) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-          · exact v5_0_2_3 hC 1 6 5 0 3 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-      · rcases hb 0 5 with k05 | k05
-        · rcases hb 1 6 with k16 | k16
-          · exact v6_0_4 hC 0 3 2 1 6 5 (by decide) k03 ((hs 3 2).trans k23) ((hs 2 1).trans k12) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-          · exact v5_0_1_3 hC 1 6 5 0 3 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-        · rcases hb 1 6 with k16 | k16
-          · exact v5_0_1_2 hC 6 5 0 3 1 (by decide) ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) k16 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-          · rcases hb 2 5 with k25 | k25
-            · exact v5_0_4_1 hC 0 3 4 2 5 (by decide) k03 k34 ((hs 4 2).trans k24) k25 ((hs 5 0).trans k05) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-            · exact v5_0_1_2 hC 2 5 0 3 1 (by decide) k25 ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) k12 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-  · rcases hb 3 4 with k34 | k34
-    · rcases hb 5 6 with k56 | k56
-      · rcases hb 0 5 with k05 | k05
-        · rcases hb 1 6 with k16 | k16
-          · exact v7_0 hC 2 4 3 1 6 5 0 (by decide) k24 ((hs 4 3).trans k34) ((hs 3 1).trans k13) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k02 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-          · exact v6_0_3 hC 1 6 5 0 3 2 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 2).trans k23) ((hs 2 1).trans k12) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-        · rcases hb 1 6 with k16 | k16
-          · exact v6_0_5 hC 0 3 2 1 6 5 (by decide) k03 ((hs 3 2).trans k23) ((hs 2 1).trans k12) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-          · exact v5_0_2_3 hC 1 6 5 0 3 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-      · rcases hb 0 5 with k05 | k05
-        · rcases hb 1 6 with k16 | k16
-          · exact v6_0_4 hC 0 3 2 1 6 5 (by decide) k03 ((hs 3 2).trans k23) ((hs 2 1).trans k12) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-          · exact v5_0_1_3 hC 1 6 5 0 3 (by decide) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-        · rcases hb 1 6 with k16 | k16
-          · exact v5_0_1_2 hC 6 5 0 3 1 (by decide) ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) k16 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-          · rcases hb 2 5 with k25 | k25
-            · exact v5_0_4_2 hC 0 3 4 2 5 (by decide) k03 k34 ((hs 4 2).trans k24) k25 ((hs 5 0).trans k05) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-            · exact v5_0_1_2 hC 2 5 0 3 1 (by decide) k25 ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) k12 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
-    · exact v5_0_1_2 hC 2 4 3 0 1 (by decide) k24 ((hs 4 3).trans k34) ((hs 3 0).trans k03) k01 k12 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+  rcases hb 3 4 with k34 | k34
+  · rcases hb 5 6 with k56 | k56
+    · rcases hb 0 5 with k05 | k05
+      · rcases hb 1 6 with k16 | k16
+        · exact v6_0_1 hC 2 4 1 6 5 0 (by decide) k24 ((hs 4 1).trans k14) k16 ((hs 6 5).trans k56) ((hs 5 0).trans k05) k02 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+        · rcases hb 2 5 with k25 | k25
+          · exact v6_0_1 hC 1 4 2 5 0 3 (by decide) k14 ((hs 4 2).trans k24) k25 ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+          · exact v5_0_3_4 hC 2 5 0 1 4 (by decide) k25 ((hs 5 0).trans k05) k01 k14 ((hs 4 2).trans k24) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+      · rcases hb 1 6 with k16 | k16
+        · exact v6_0_3 hC 5 0 3 2 1 6 (by decide) ((hs 5 0).trans k05) k03 ((hs 3 2).trans k23) ((hs 2 1).trans k12) k16 ((hs 6 5).trans k56) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+        · rcases hb 2 5 with k25 | k25
+          · exact v5_0_2_3 hC 5 0 1 4 2 (by decide) ((hs 5 0).trans k05) k01 k14 ((hs 4 2).trans k24) k25 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+          · rcases hb 3 6 with k36 | k36
+            · exact v6_0_2 hC 5 0 1 2 3 6 (by decide) ((hs 5 0).trans k05) k01 k12 k23 k36 ((hs 6 5).trans k56) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+            · rcases hb 4 5 with k45 | k45
+              · exact v5_0_2_3 hC 5 0 1 2 4 (by decide) ((hs 5 0).trans k05) k01 k12 k24 k45 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+              · rcases hb 0 6 with k06 | k06
+                · exact v6_0_5 hC 2 5 6 0 3 1 (by decide) k25 k56 ((hs 6 0).trans k06) k03 ((hs 3 1).trans k13) k12 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+                · rcases hb 1 5 with k15 | k15
+                  · exact v5_0_2_3 hC 5 0 2 4 1 (by decide) ((hs 5 0).trans k05) k02 k24 ((hs 4 1).trans k14) k15 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+                  · rcases hb 2 6 with k26 | k26
+                    · exact v5_0_2_1 hC 5 4 1 2 6 (by decide) ((hs 5 4).trans k45) ((hs 4 1).trans k14) k12 k26 ((hs 6 5).trans k56) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+                    · rcases hb 3 5 with k35 | k35
+                      · exact v5_0_2_1 hC 5 4 1 2 3 (by decide) ((hs 5 4).trans k45) ((hs 4 1).trans k14) k12 k23 k35 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+                      · rcases hb 4 6 with k46 | k46
+                        · exact v5_0_1_2 hC 5 1 2 4 6 (by decide) ((hs 5 1).trans k15) k12 k24 k46 ((hs 6 5).trans k56) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+                        · omega
+    · rcases hb 0 5 with k05 | k05
+      · rcases hb 1 6 with k16 | k16
+        · exact v6_0_4 hC 6 5 0 3 2 1 (by decide) ((hs 6 5).trans k56) ((hs 5 0).trans k05) k03 ((hs 3 2).trans k23) ((hs 2 1).trans k12) k16 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+        · rcases hb 2 5 with k25 | k25
+          · exact v6_0_1 hC 1 4 2 5 0 3 (by decide) k14 ((hs 4 2).trans k24) k25 ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+          · exact v5_0_2_1 hC 1 4 2 5 0 (by decide) k14 ((hs 4 2).trans k24) k25 ((hs 5 0).trans k05) k01 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+      · rcases hb 1 6 with k16 | k16
+        · exact v5_0_1_3 hC 6 5 0 2 1 (by decide) ((hs 6 5).trans k56) ((hs 5 0).trans k05) k02 ((hs 2 1).trans k12) k16 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+        · rcases hb 2 5 with k25 | k25
+          · exact v5_0_3_1 hC 1 4 2 5 0 (by decide) k14 ((hs 4 2).trans k24) k25 ((hs 5 0).trans k05) k01 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+          · exact v5_0_1_4 hC 2 5 0 3 1 (by decide) k25 ((hs 5 0).trans k05) k03 ((hs 3 1).trans k13) k12 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+  · exact v5_0_1_2 hC 1 2 4 3 0 (by decide) k12 k24 ((hs 4 3).trans k34) ((hs 3 0).trans k03) k01 (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega) (by clear h1 h20 h21 h22 h23 h24 h25 h26; omega)
+
+theorem w_p5_ggggfgfg {n : Fin 7 → ℕ} {b : Fin 7 → Fin 7 → ℕ} (H : W70H 5 n b)
+    (k01 : b 0 1 = 0) (k02 : b 0 2 = 0) (k03 : b 0 3 = 0) (k04 : b 0 4 = 0) (k12 : b 1 2 = 1) (k13 : b 1 3 = 0) (k14 : b 1 4 = 1) (k23 : b 2 3 = 0) : False := by
+  rcases H.hb 2 4 with k24 | k24
+  · exact w_p5_ggggfgfgg H k01 k02 k03 k04 k12 k13 k14 k23 k24
+  · exact w_p5_ggggfgfgf H k01 k02 k03 k04 k12 k13 k14 k23 k24
 
 end
 end K4D10W

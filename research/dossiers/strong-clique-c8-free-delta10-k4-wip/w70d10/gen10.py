@@ -167,10 +167,17 @@ class Gen:
         lines = [s.sig(name, path), f"  rcases H.hb {i} {j} with {nm(i,j)} | {nm(i,j)}",
                  "  · " + s.call(subs[0], path + [(e, 0)]), "  · " + s.call(subs[1], path + [(e, 1)])]
         s.thms.append((name, 0, "\n".join(lines)))
+def wic(path, txt):
+    """write only if changed (keeps mtimes, so buildW skips unchanged modules)"""
+    if os.path.exists(path) and open(path).read() == txt: return
+    open(path, 'w').write(txt)
 def main():
     allv = set(); mods = []; tops = {}
     for p in range(2, 8):
         t = pickle.load(open(os.path.join(HERE, f'tree10_p{p}.pkl'), 'rb'))
+        global LIM, MODLIM
+        LIM = int(os.environ.get(f'W_LIM_P{p}', os.environ.get('W_LIM', '40')))
+        MODLIM = int(os.environ.get(f'W_MODLIM_P{p}', os.environ.get('W_MODLIM', '60')))
         g = Gen(p); g.emit(f"w_p{p}_", t, [], [None] * 21); allv |= g.variants
         groups = []; cur = []; cl = 0
         for th in g.thms:
@@ -182,12 +189,12 @@ def main():
             mod = f"P{p}_{k:02d}"
             txt = HDR.format(imports=f"public import {prev}", mod=mod, doc=f"(7,0) case tree, p = {p}, part {k}") + \
                 "\n\n".join(th[2] for th in grp) + "\n" + FTR
-            open(os.path.join(SRC, mod + '.lean'), 'w').write(txt)
+            wic(os.path.join(SRC, mod + '.lean'), txt)
             mods.append(("K4D10W." + mod, sum(th[1] for th in grp))); prev = "K4D10W." + mod
         tops[p] = prev
         print(f"p={p} theorems={len(g.thms)} modules={len(groups)} leaves={g.wl(t, [None]*21)}", flush=True)
     body = "\n\n".join(gen_variant(L, list(o)) for (L, o) in sorted(allv))
-    open(os.path.join(SRC, 'Var.lean'), 'w').write(HDR.format(imports="public import K4D10W.Defs", mod="Var",
+    wic(os.path.join(SRC, 'Var.lean'), HDR.format(imports="public import K4D10W.Defs", mod="Var",
         doc="cycle-variant closing lemmas for the (7,0) trees") + body + "\n" + FTR)
     open(os.path.join(HERE, 'W_MODULES.txt'), 'w').write("\n".join(m for m, _ in mods) + "\n")
     open(os.path.join(HERE, 'W_TOPS.txt'), 'w').write("\n".join(f"{p} {m}" for p, m in tops.items()) + "\n")

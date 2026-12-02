@@ -3,9 +3,9 @@ module
 public import K4D10W.P2_00
 public import K4D10W.P3_05
 public import K4D10W.P4_70
-public import K4D10W.P5_128
-public import K4D10W.P6_37
-public import K4D10W.P7_64
+public import K4D10W.P5_240
+public import K4D10W.P6_72
+public import K4D10W.P7_123
 
 /-!
   `K4D10W.Abs`: the (7,0) abstract lemma at Δ = 10 (native, Neon review pending): antitone `n`, Σ n ≥ 29 + |F|,
