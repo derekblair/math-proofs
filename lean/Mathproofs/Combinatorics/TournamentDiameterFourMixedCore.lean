@@ -89,7 +89,7 @@ theorem mixed_ranked_tail_loss {m : ℕ} (r : Fin m ↪ V) (W : List V)
   have Ecard : E.card = k := by
     have inj : Function.Injective (fun j : Fin k => r (subRank j)) := by
       intro j l h
-      exact Fin.ext (congrArg Fin.val (r.injective h))
+      exact Fin.ext (congrArg (fun z : Fin m => z.val) (r.injective h))
     rw [Finset.card_image_of_injective _ inj,Finset.card_univ,Fintype.card_fin]
   have self : r i ∉ E := by
     intro hh

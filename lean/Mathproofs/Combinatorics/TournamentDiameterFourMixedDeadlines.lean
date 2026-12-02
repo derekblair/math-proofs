@@ -80,38 +80,38 @@ theorem median_middle_both_deadlines (T : Tournament A) {a b L R : ℕ}
       have hi := i.isLt
       omega
     have mf : MaxForward A ((F.left ++ someLeft) ++ ((tail ++ [c]) ++ (right ++ F.right))) := by
-      simpa only [split,← hs,List.append_assoc,List.singleton_append] using F.optimal
+      simpa only [split,← hs,List.append_assoc,List.singleton_append,List.cons_append] using F.optimal
     have cnt := maxForward_last A T c tail ct
       (maxForward_interval A (F.left ++ someLeft) (tail ++ [c]) (right ++ F.right) mf)
     rw [lt,← actualInPoolCount A c tail nt] at cnt
     change 2*i.val+1 ≤ 2*(pin i).card at cnt
     omega
   have rightRoom (i : Fin b) : i.val+1 ≤ (pout i).card := by
-    let prefix := right.take (2*i.val+1)
+    let front := right.take (2*i.val+1)
     let suffix := right.drop (2*i.val+1)
-    have hs : prefix ++ suffix = right := List.take_append_drop _ _
-    have np : prefix.Nodup := by
+    have hs : front ++ suffix = right := List.take_append_drop _ _
+    have np : front.Nodup := by
       have h := rightNd
       rw [← hs] at h
       exact h.of_append_left
-    have cp : c ∉ prefix := by
+    have cp : c ∉ front := by
       intro hc
       apply noCenter
       apply List.mem_append.mpr
       right
       rw [← hs]
       exact List.mem_append.mpr (Or.inl hc)
-    have lp : prefix.length = 2*i.val+1 := by
+    have lp : front.length = 2*i.val+1 := by
       change (right.take (2*i.val+1)).length = _
-      rw [List.length_take,min_eq_left]
-      rw [rLen]
-      have hi := i.isLt
-      omega
-    have mf : MaxForward A ((F.left ++ left) ++ ((c::prefix) ++ (suffix ++ F.right))) := by
+      rw [List.length_take,min_eq_left (by
+        rw [rLen]
+        have hi := i.isLt
+        omega)]
+    have mf : MaxForward A ((F.left ++ left) ++ ((c::front) ++ (suffix ++ F.right))) := by
       simpa only [split,← hs,List.append_assoc,List.cons_append] using F.optimal
-    have cnt := maxForward_first A T c prefix cp
-      (maxForward_interval A (F.left ++ left) (c::prefix) (suffix ++ F.right) mf)
-    rw [lp,← actualOutPoolCount A c prefix np] at cnt
+    have cnt := maxForward_first A T c front cp
+      (maxForward_interval A (F.left ++ left) (c::front) (suffix ++ F.right) mf)
+    rw [lp,← actualOutPoolCount A c front np] at cnt
     change 2*i.val+1 ≤ 2*(pout i).card at cnt
     omega
   obtain ⟨src,js⟩ := choose_ranked_representatives a pin leftRoom

@@ -69,11 +69,11 @@ theorem pure_successor_deadlines (T : Tournament A) {L R b : ℕ}
         r i ∈ rest.take (2*i.val+1) ∧ A c (r i) := by
       have h := Finset.mem_filter.mp (hr i)
       exact ⟨List.mem_toFinset.mp h.1,h.2⟩
-    refine ⟨c,r,⟨rest,hSplit⟩,?_,?_⟩
+    refine ⟨c,r,⟨rest,rfl⟩,?_,?_⟩
     · intro i
       have hm := (mr i).1
       refine ⟨?_,(mr i).2⟩
-      rw [hSplit,List.mem_cons]
+      rw [List.mem_cons]
       apply Or.inr
       rw [← List.take_append_drop (2*i.val+1) rest]
       exact List.mem_append.mpr (Or.inl hm)
@@ -83,8 +83,7 @@ theorem pure_successor_deadlines (T : Tournament A) {L R b : ℕ}
       rw [hp] at hpq
       refine ⟨c::p,q ++ rest.drop (2*i.val+1),?_,?_⟩
       · calc
-          F.middle = c::rest := hSplit
-          _ = c::((p ++ r i :: q) ++ rest.drop (2*i.val+1)) :=
+          c::rest = c::((p ++ r i :: q) ++ rest.drop (2*i.val+1)) :=
             congrArg (List.cons c) hpq.symm
           _ = _ := by simp only [List.cons_append,List.append_assoc]
       · have lenP : (rest.take (2*i.val+1)).length ≤ 2*i.val+1 := by
@@ -264,7 +263,7 @@ theorem pure_core_median_pools (T : Tournament A) (host : Finset V) (I O b : ℕ
     have Ecard : E.card = k := by
       have inj : Function.Injective (fun j : Fin k => r (subRank j)) := by
         intro j l h
-        exact Fin.ext (congrArg Fin.val (r.injective h))
+        exact Fin.ext (congrArg (fun z : Fin b => z.val) (r.injective h))
       rw [Finset.card_image_of_injective _ inj,Finset.card_univ,Fintype.card_fin]
     have self : r i ∉ E := by
       intro hh
@@ -309,6 +308,7 @@ theorem pure_core_median_pools (T : Tournament A) (host : Finset V) (I O b : ℕ
       omega
     have sub := pool_restrict (r i) tail inc nC
     have subc := Finset.card_le_card sub
+    change (D \ S).card ≤ (outPool A R (r i)).card at subc
     have sum : (D \ S).card + (D ∩ S).card = D.card := Finset.card_sdiff_add_card_inter D S
     dsimp [k] at remain
     omega
@@ -364,7 +364,9 @@ theorem pure_out_host_embedding (T : Tournament A) (host : Finset V)
     pure_core_median_pools A T host I O (s+t) armsPositive size
   let h : Fin s ⊕ Fin t ≃ Fin (s+t) := finSumFinEquiv
   have hn (i : Fin (s+t)) : r i ≠ c := fun e => T.irrefl c (e ▸ (hr i).2)
-  let f₀ : K → V := Option.elim c (fun j => r (h j))
+  let f₀ : K → V
+    | none => c
+    | some j => r (h j)
   have fi : Function.Injective f₀ := by
     intro j k e
     cases j with
