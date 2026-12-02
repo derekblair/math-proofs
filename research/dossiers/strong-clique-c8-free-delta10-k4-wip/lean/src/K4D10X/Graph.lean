@@ -73,7 +73,6 @@ lemma edgeWeight_eq_one_add (G : SimpleGraph V) [DecidableRel G.Adj] (u : Fin 6 
     KGLow.edgeWeight G u a b = 1 + bInd G u a b := by
   unfold KGLow.edgeWeight bInd; split_ifs <;> rfl
 
-omit [Fintype V] [DecidableEq V] in
 lemma bInd_eq_one_iff (G : SimpleGraph V) [DecidableRel G.Adj] (u : Fin 6 → V) (i j : Fin 6) :
     bInd G u i j = 1 ↔ ¬ G.Adj (u i) (u j) := bInd_one
 
