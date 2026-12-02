@@ -77,7 +77,10 @@ private theorem make_priority {K C : Type*} [Fintype K] [Fintype C]
       | inr j =>
         cases j with
         | inl i => exact ⟨.inl i,rfl⟩
-        | inr i => have hh := zero i; exact (by omega : False).elim
+        | inr i =>
+          change 0 < d (h (splitZero i)) at hk
+          rw [zero i] at hk
+          exact (Nat.lt_irrefl 0 hk).elim
   have aligned_total :
       (∑ i : Fin (Fintype.card (Option K)), d (lab (.inr i))) =
         ∑ i : Option K, d (h (splitAligned i)) :=
@@ -86,9 +89,9 @@ private theorem make_priority {K C : Type*} [Fintype K] [Fintype C]
       (∑ i : Fin n, d (lab (.inl i)))+
         (∑ i : Fin (Fintype.card (Option K)), d (lab (.inr i))) = ∑ i : C, d i := by
     rw [aligned_total,← Fintype.sum_equiv h (fun i => d (h i)) d (fun _ => rfl)]
-    simp [lab,splitAligned,splitCross,splitZero,Fintype.sum_option,Fintype.sum_sum_type,
+    simp [lab,splitAligned,splitCross,Fintype.sum_option,Fintype.sum_sum_type,
       show ∀ i : Fin z, d (h (some (.inr (.inr i)))) = 0 from zero,
-      Nat.add_comm,Nat.add_assoc,Nat.add_left_comm]
+      Nat.add_comm,Nat.add_assoc]
   refine ⟨⟨⟨lab,labInj⟩,cover,pos,buffer,?_,?_,?_⟩⟩
   · change buffer ≤ ∑ i : Fin (Fintype.card (Option K)), d (lab (.inr i))
     rw [aligned_total]
@@ -140,7 +143,7 @@ theorem mixed_aligned_in_embedding (A : V → V → Prop) [DecidableRel A]
   let K := MixedCore sc sa tc ta
   let I := ∑ k, din k
   let O := ∑ k, dout k
-  obtain ⟨c,s,t,L,R,hc,hs,ht,ne,hL,hR,sep,cl,cr,saFree,taFree,ci,co,si,to,so,ti⟩ :=
+  obtain ⟨c,s,t,L,R,hc,hs,ht,ne,hL,hR,sep,cl,cr,saFree,taFree,ci,co,si,tOut,so,ti⟩ :=
     mixed_core_median_pools A T host I O (sc+sa) (tc+ta) asrc size
   let sr : Fin sc ⊕ Fin sa ≃ Fin (sc+sa) := finSumFinEquiv
   let tr : Fin tc ⊕ Fin ta ≃ Fin (tc+ta) := finSumFinEquiv
@@ -196,7 +199,7 @@ theorem mixed_aligned_in_embedding (A : V → V → Prop) [DecidableRel A]
   have pOA (i : Option (Fin tc ⊕ Fin ta)) : O ≤ (pO (rev (splitAligned i))).card := by
     cases i with
     | none => exact co
-    | some i => exact to (tr i)
+    | some i => exact tOut (tr i)
   have aligned : 1 ≤ ∑ k : Option (Fin sc ⊕ Fin sa), din (splitAligned k) := by
     simpa [Fintype.sum_option,mixedAlignedIn,splitAligned] using inAligned
   obtain ⟨wi⟩ := make_priority (Equiv.refl K) din pI 1 inPositive inZero aligned pIC pIA
@@ -278,7 +281,8 @@ theorem mixed_aligned_embedding (A : V → V → Prop) [DecidableRel A]
   letI : DecidableRel B := oppositeArc_decidable A
   have TB : Tournament B := oppositeTournament T
   have a' : 0 < mixedAlignedIn di := by
-    simpa [mixedAlignedIn,mixedAlignedOut,di,rev] using oa
+    change 0 < mixedAlignedOut dout
+    exact oa
   have dsum : (∑ k, di k) = ∑ k, dout k :=
     Fintype.sum_equiv rev di dout (fun _ => rfl)
   have osum : (∑ k, do' k) = ∑ k, din k :=
