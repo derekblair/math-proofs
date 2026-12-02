@@ -32,6 +32,10 @@ E D = (3/2) log(8/5) + (1/4) log(16/15) > log 2.
 ```
 The inequality is exactly 8^6>15·5^6, i.e. 262144>234375. Consequently the same 2log2 excess coefficient fails at sufficiently small positive tilt under that random replacement. This is not a claim that no bound can hold for random predictable budgets.
 
+### Explicit rational tilt
+
+At s=1/16 the counterexample exceeds the proposed bound by more than 1/12500. Indeed its moment is (3/4)(8/5)^(1/8)+(1/4)(16/15)^(1/16), which exceeds 523/500: the two positive roots exceed 53/50 and 251/250 respectively by integer cross-products. The proposed upper bound is less than 1+(7/5)(1291/1250−1)=13074/12500 since log 2<7/10 (positive exponential series through degree four) and (1−s)^(-1/2)=4/sqrt(15)<1291/1250 (square both positive sides). Since 523/500=13075/12500, this is a specified, strictly positive gap using only rational inequalities and monotonicity of positive roots.
+
 ## Controls and scope
 
 An exact integer Bellman control maximized over all quarter-grid categorical policies with deterministic budget, for d=3 and n=1,…,5. For each feasible root budget and three integer product log-convex payoffs, the maximum was below or equal to the exact iid multinomial comparison. It covered 1,605 roots, 265,494 memoized states, and 1,137,510 actions. This arithmetic is a diagnostic, not proof or Lean certification.
