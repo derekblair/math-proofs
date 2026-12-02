@@ -62,7 +62,7 @@ failed for memory and is being rerun (search/rerun34.sh).
 | (0,7) | geng (14v ≥ 44) + ex(n ≤ 13) |
 | all others | naive bound ≤ 49 (checks/cellmap.py) |
 
-## J. Lean-friendly closures replacing CP-SAT (rev 3, 2026-12-01 ~17:00 PST)
+## J. Lean-friendly closures replacing CP-SAT (rev 3, 2026-12-01 ~16:15 PST)
 **Lemma QH (generic).** Q = C-graph of the non-singleton components of H−U (G[Q] ⊇ C[Q]). (a) Every vertex v ∉ Q has
 N_Q(v) "P7-free": no two of its Q-neighbours are joined by a 7-vertex path of C[Q] (else C8). A(Q) := max size.
 (b) A C-edge xa with x ∈ U, a ∈ W (singleton component) needs N_Q(x) ∪ N_Q(a) to be a vertex cover of C[Q], both

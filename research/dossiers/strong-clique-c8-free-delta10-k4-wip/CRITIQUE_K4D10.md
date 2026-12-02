@@ -52,7 +52,7 @@ only by CP-SAT relaxations without Lean-checkable certificates. No PR until ever
 - **E18.** The relaxations use typecp2 with maxconn = 1 (patterns with ≤ 1 connector), escalating to 2 on failure.
   Every reported INFEASIBLE is from a sound relaxation; Neon must re-check typecp2.py line by line (E1).
 
-## E19 (rev 4, 2026-12-01 ~17:05 PST) — QH soundness and scope
+## E19 (rev 4, 2026-12-01 ~16:20 PST) — QH soundness and scope
 - QH(b) uses only the C8 x a p′ … p x (6-vertex Q-path + x + a). That direction is safe: it can only forbid W-neighbours,
   never invent them. Mandatory Neon check: path lengths (P7 for outside pairs, P6 for the xa pair), that p ≠ p′ is
   needed, and that a ∈ W has no neighbour in U other than via C-edges counted in n.
@@ -60,7 +60,7 @@ only by CP-SAT relaxations without Lean-checkable certificates. No PR until ever
   (self-caught: cover {8} ∪ leaves), so Q9_1 stays CP-SAT-only. Neon: recheck incidence counting when a W-vertex sees 2 hubs.
 - The (3,4) JOBFAIL is now closed by QH alone; the CP-SAT rerun (rerun34.sh) stays as an independent cross-check.
 
-## E20 (rev 5, 2026-12-01 ~17:30 PST) — self-erratum on LEAN_PLAN §1
+## E20 (rev 5, 2026-12-01 ~16:35 PST) — self-erratum on LEAN_PLAN §1
 - "Kernel LRAT is far over the caps" was overstated: LRATK2 (verified, [propext, Quot.sound]) handles cores of about 2k
   clauses per module at 0.86–1.07 GiB. Binding: any Lean plan for the residues must size its CNFs and trimmed cores
   against LRATK2's measured scaling before claiming GO or NO-GO.

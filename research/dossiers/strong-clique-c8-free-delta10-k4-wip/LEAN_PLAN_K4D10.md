@@ -1,5 +1,5 @@
 # LEAN_PLAN_K4D10 — certificates for the Δ = 10 cells (native, Neon review pending)
-Rev 1 (2026-12-01 ~16:45 PST). Rules: standard axioms only; no sorry/admit/native_decide; decide only on concrete Fin
+Rev 1 (2026-12-01 ~16:05 PST). Rules: standard axioms only; no sorry/admit/native_decide; decide only on concrete Fin
 data / closed Nat; ≤ 100 leaves and ≤ 1000 MiB VmHWM per module; one Lean process at a time behind memacct.
 
 ## 1. Why CP-SAT / SAT proofs cannot be imported
@@ -40,7 +40,7 @@ Lean.Elab.Tactic.BVDecide §Axioms; reference "Validating a Lean Proof" (shows a
 paper (PACMPL, doi 10.1145/3763167) §4.5: kernel-only LRAT checking is too slow in practice. Std.Tactic.BVDecide.LRAT.check_sound
 itself is a kernel theorem, so `check proof cnf = true` by `decide` would be axiom-clean, but only for tiny proofs.
 
-## rev 2 (2026-12-01 ~17:30 PST) — ERRATUM to §1 and the certificate route
+## rev 2 (2026-12-01 ~16:35 PST) — ERRATUM to §1 and the certificate route
 - §1 claimed that kernel-checking LRAT is "far over the caps". That is wrong as a blanket claim. This box already has
   **LRATK2** (/workspace/research/LRATK), a kernel-reducible verified LRAT checker with axioms [propext, Quot.sound],
   independently verified (VERIFY_M6.md PASS, 2026-11-28). Measured: d3n10 (14,579 clauses, 2,086 core after trimming)
