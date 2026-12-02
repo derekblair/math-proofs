@@ -246,7 +246,7 @@ QH leaves only at e-edge complete graphs and canonical augmentation. Defer until
 - (a) DONE in reusable form: K4D10M.Classes: sl_or (SL either-or), k4sl (SL + K4P: §M classes 3, 4; (6,1); (5,·) K4+K1),
   k4psl' (SL + K4P′: §M class 2). 741 MiB, std axioms. Classes 1 and 5 (bespoke path arguments) not yet.
 - (b) Lemma Q path facts P34/PH/(H) for D ⊇ K5 − 2 edges: by-hand Lean proof is much costlier than estimated (P4 and PH
-  are counting arguments over orderings, each needing fibre bounds); **decision point**: either allow  over the 56
+  are counting arguments over orderings, each needing fibre bounds); **decision point**: either allow `decide` over the 56
   concrete edge-deletion patterns of K5 on Fin 5 (finite concrete data, but it is a quantification over 5-vertex graphs,
   which the current rule forbids), or build a small ChordSound-style certificate checker for path facts. Not started
   pending that decision.
