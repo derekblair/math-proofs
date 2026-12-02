@@ -138,3 +138,14 @@ Binding checks, done natively; Neon must re-check them all:
 4. The plan reuses K4D11 lemmas at Δ = 10. `lemmaQ` and `hc7_fin7` are Δ-free. `cell_gen` is not needed, because K7C
    replaces it. Check that every reused statement has Δ as a parameter or is Δ-free. Neon must confirm this per lemma.
 5. Gate discipline: the gen43 cross-check by the independent agent must compare per-vector verdicts, not just totals.
+
+## E27. Self-review of §R (LADDER), 2026-12-01 20:55 PST
+1. Dense-freeness and C8-freeness are hereditary, and circumference ≤ 7 is inherited by subgraphs, so deletion and splitting
+   are valid. ✓
+2. In the cut-vertex split a + b = n + 1 the two sides share one vertex, and edges add up exactly. ✓
+3. "Dense" is about C-edges, so the ladder must be applied to the C-graph component (C8-free as a subgraph of G).
+   K7C then needs G[K] ⊇ C[K] with ≥ 18 edges and τ(C[K]) ≥ 3 (e_C ≥ 12). ✓
+4. The D8 corollary (min degree ≤ n − 5) deletes n − 8 arbitrary vertices: the remaining 8 vertices have min degree ≥ 4. ✓
+5. ladder.py prints bounds only. The (0,7) [7], 14-vertex and (2,5) 10- and 11-vertex closures are hand-checkable from the
+   table. Lean needs Erdős–Gallai and pancyclicity exactly as KGLow states them; check their hypotheses (connectivity, n ≥ 3)
+   per use.

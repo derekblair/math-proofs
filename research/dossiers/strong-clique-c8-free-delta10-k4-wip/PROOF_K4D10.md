@@ -218,3 +218,33 @@ search/w5gen.py: for the two F-classes {01,02,12} and {13,23,34} and each of the
   R1–R5 with |U| = 5, search/genU.py).
 Ground truth: groundtruth5.py sampled 1500 real graphs on these Q's and F's (|U| = 5). There were 0 wrong closures, and in
 26 cases gen closes n + e_i. **The (5,2) cell is therefore solver-free** (it inherits E25's caveat for R1–R5).
+
+## §R. Exterior (geng) facts: Lean-ready LADDER reduction and what remains (2026-12-01 20:55 PST; native, Neon review pending)
+"Dense" means a 7-set spanning ≥ 18 C-edges. Lemma K7C closes any configuration that has one, so every component below
+can be assumed dense-free. exterior/ladder.py bounds U(n), the maximum number of edges of a C8-free, dense-free graph on
+n vertices, and Uc(n), the same with circumference ≤ 7. It uses only Lean-available tools:
+- KGLow weak pancyclicity: e > ⌊n²/4⌋ ⇒ circumference ≤ 7.
+- Erdős–Gallai.
+- Dirac: 2-connected with min degree ≥ 4 on ≥ 8 vertices ⇒ a cycle ≥ 8, so in the circumference-≤-7 world min degree ≤ 3.
+- D8, and its corollary: min degree ≤ n − 5.
+- Lemma B.
+- Splitting at a cut vertex or into components.
+- Vertex deletion.
+Result (ladder.out): U = 20, 23, 26, 30, 36, 42, 49, 56 for n = 8..15, and Uc = 20, 23, 26, 30, 33, 36, 39, 42.
+Consequences:
+- **(0,7):** every partition except [7] is ≤ 45 with the Lean h-table. For 14 vertices, e ≥ 50 > 49 ⇒ circumference ≤ 7 ⇒
+  e ≤ 45 (EG), a contradiction. For 15 vertices, e ≥ 57 is impossible. **Open: 15 vertices with 50 ≤ e ≤ 56.**
+- **(1,6):** [3,3] goes to K7C; 12 vertices give ≤ 36 < 40. **Open: 13 vertices, dense-free, 40 ≤ e ≤ 42.**
+- **(2,5):** [3,2] goes to K7C; 10 vertices give U(10) = 26 < 30 (closed); 11 vertices with e ≥ 31 are closed (circumference ≤ 7,
+  so Uc(11) = 30). **Open: 11 vertices, e = 30, dense-free ⇒ K6·K6** (the uniqueness that §D needs).
+- **(3,4):** the 9-vertex list (71 dense-free graphs with ≥ 20 edges, plus the ten (K7−4)+K3) is still geng-only.
+- **(4,3):** the Q-lists (all 6- and 7-vertex graphs with 12–17 edges) come from the networkx atlas (LEAN_PLAN rev 3 §3.5).
+Why the ladder stops: every open range lies at or below ⌊n²/4⌋. There, a C8-free graph can have long cycles, and none of
+the available tools (pancyclicity, EG, Dirac) give a C8 from circumference ≥ 9. Woodall's theorem needs e ≥ 58 at n = 15.
+**Certificate route, sized:**
+- A pure CNF for "15 vertices, ≥ 50 edges, C8-free" needs C(15,8)·7!/2 = 16.2 M C8 clauses (13 vertices: 3.2 M).
+- At about 600 MiB per 400 clauses (LRATK2), even stating that CNF needs > 8,000 modules.
+- Compact encodings of simple-cycle-freeness do not exist in plain CNF.
+So the certificate route is **infeasible within the caps (dead end)**.
+**Status: the open exterior items need new extremal lemmas in the long-cycle regime, or a structural argument that uses
+strong-cliqueness. That is a research problem; I have not solved it.**
