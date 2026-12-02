@@ -49,19 +49,15 @@ theorem row_path_count (x : V) :
       exact Finset.disjoint_left.mp ((G.mem_zeroRow x y).mp hd).2 hv (G.symm hn)
   rw [eq,Finset.card_biUnion dis]
 
-/-- At order q²+q−1 and unit deficit, the row identity used by weighted
-deletion follows solely from finite C4-free path counting. -/
-theorem zero_row_unit_identity (z : V → ℕ) (q : ℕ) (x : V)
+/-- At order q²+q−1 the exact row identity valid in the no-surplus
+regime follows from finite C4-free path counting. -/
+theorem zero_row_identity (z : V → ℕ) (q : ℕ) (x : V)
     (order : Fintype.card V+1=q*q+q)
-    (degs : ∀ v, (G.N v).card+z v=q+1) (unitDeficit : z x=1) :
-    (G.zeroRow x).card+2 = q+(∑ v ∈ G.N x, z v) := by
+    (degs : ∀ v, (G.N v).card+z v=q+1) :
+    (G.zeroRow x).card+2 = z x*q+(∑ v ∈ G.N x, z v) := by
   classical
-  have dx : (G.N x).card=q := by
-    have h := degs x
-    rw [unitDeficit] at h
-    omega
   have sum : (∑ v ∈ G.N x, ((G.N v).erase x).card) + (∑ v ∈ G.N x, z v) =
-      q*q := by
+      (G.N x).card*q := by
     rw [← Finset.sum_add_distrib]
     calc
       _ = ∑ _v ∈ G.N x, q := by
@@ -70,7 +66,7 @@ theorem zero_row_unit_identity (z : V → ℕ) (q : ℕ) (x : V)
         have h := degs v
         have er := Finset.card_erase_add_one (G.symm hv)
         omega
-      _ = _ := by simp [dx,Nat.nsmul_eq_mul]
+      _ = _ := by simp [Nat.nsmul_eq_mul]
   have zeroSub : G.zeroRow x ⊆ (Finset.univ : Finset V).erase x := by
     intro v hv
     exact Finset.mem_erase.mpr ⟨((G.mem_zeroRow x v).mp hv).1,Finset.mem_univ _⟩
@@ -79,7 +75,27 @@ theorem zero_row_unit_identity (z : V → ℕ) (q : ℕ) (x : V)
   have er : ((Finset.univ : Finset V).erase x).card+1=Fintype.card V := by
     simpa only [Finset.card_univ] using
       (Finset.card_erase_add_one (Finset.mem_univ x))
+  have degProd := congrArg (fun n : ℕ => n*q) (degs x)
+  simp only [Nat.add_mul,Nat.one_mul] at degProd
   omega
+
+/-- The unit specialization used by weighted deletion. -/
+theorem zero_row_unit_identity (z : V → ℕ) (q : ℕ) (x : V)
+    (order : Fintype.card V+1=q*q+q)
+    (degs : ∀ v, (G.N v).card+z v=q+1) (unitDeficit : z x=1) :
+    (G.zeroRow x).card+2 = q+(∑ v ∈ G.N x, z v) := by
+  simpa only [unitDeficit,Nat.one_mul] using G.zero_row_identity z q x order degs
+
+/-- The arithmetic tightness charge of three identifies a unique actual
+off-diagonal zero partner, rather than assuming a chosen function. -/
+theorem exists_tight_partner (z : V → ℕ) (q : ℕ) (v : V)
+    (order : Fintype.card V+1=q*q+q)
+    (degs : ∀ w, (G.N w).card+z w=q+1) (full : z v=0)
+    (charge : (∑ w ∈ G.N v, z w)=3) :
+    ∃ p, G.zeroRow v={p} := by
+  have h := G.zero_row_identity z q v order degs
+  rw [full,charge,Nat.zero_mul,Nat.zero_add] at h
+  exact Finset.card_eq_one.mp (by omega)
 
 private def ind (S : Finset V) (v : V) : ℤ := if v ∈ S then 1 else 0
 
@@ -90,9 +106,10 @@ private theorem cc_as_sum (u v : V) : G.cc u v = ∑ w ∈ G.N u, ind (G.N v) w 
   have eq : (G.N u).filter (fun w => w ∈ G.N v) = G.N u ∩ G.N v := by
     ext w
     simp
-  unfold cc ind
-  rw [← eq,Finset.sum_filter]
-  simp
+  calc
+    G.cc u v = ∑ _w ∈ (G.N u).filter (fun w => w ∈ G.N v), (1 : ℤ) := by
+      simp [cc,eq]
+    _ = _ := by simp only [Finset.sum_filter,ind]
 
 /-- Commutativity here is literal reversal of the middle adjacency in a
 sum over the ends of every three-edge walk. -/
@@ -166,7 +183,9 @@ theorem tight_row_commutator (q : ℕ) (u v pu pv : V)
     simp [h₁,h₂] at row ⊢ <;> omega
 
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.row_path_count
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.zero_row_identity
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.zero_row_unit_identity
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.exists_tight_partner
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.three_walk_row_symm
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.tight_row_commutator
 
