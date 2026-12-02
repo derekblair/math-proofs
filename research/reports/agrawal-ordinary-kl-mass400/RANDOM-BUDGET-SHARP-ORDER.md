@@ -43,17 +43,17 @@ The lower bound uses a different, positive rate 1/m for each n, which is permitt
 
 ## The critical tilt s=1 behaves differently
 
-For deterministic binary-history policies at s=1,
+For the full adapted Bernoulli class at s=1,
 ```
 1 + n (1−1/n)^(n−1) ≤ G_n(1) ≤ 2^n.
 ```
-The lower bound, which is asymptotic to n/e, holds in the full class. The upper bound is asserted here only for deterministic binary-history policies; full adaptive filtrations are not needed for the lower. The order of G_n(1) is left open.
+The lower bound is asymptotic to n/e. The order of G_n(1) is left open.
 
 For the lower bound choose conditional success probabilities δ^(n+1−i) at step i until the first success, then pad zeros. As δ↓0, the all-failure path contributes 1 in the limit. The path whose first success is at i has K=1, A_i=∑_{j≤i}δ^(n+1−j), and probability δ^(n+1−i)∏_{j<i}(1−δ^(n+1−j)). In exp(D) the factor 1/A_i cancels this probability asymptotically and the complementary factor tends to (1−1/n)^(n−1). Sum over the n possible hitting indices. For n=1 the factor 0^0 is interpreted as 1.
 
-For the stated upper bound, fix a binary leaf with k successes and set p_i to their actual path probabilities. If A is interior, the probability of the leaf times exp(D) is
+For the upper bound, fix a binary word w with k successes. Write Q_w=∏_i P(X_i=w_i | F_(i−1)), which need not be constant on that word's event when the filtration contains extra observations. If A is interior, Q_w exp(D) on the event X=w is
 ```
   [ k^k ∏_{i: X_i=1} p_i / A^k ]
   [ (n−k)^(n−k) ∏_{i: X_i=0}(1−p_i) / (n−A)^(n−k) ] .
 ```
-Each bracket is at most 1 by arithmetic–geometric mean, since the corresponding partial sum is bounded by A or n−A. At k=0 or k=n use the empty factor 1; at A=0 or n any positive-probability path is deterministic and again contributes at most 1. Summing the 2^n leaf contributions proves the bound. At s>1 even n=1 has unbounded supremum since a success of probability p contributes p^(1−s).
+Each bracket is at most 1 by arithmetic–geometric mean, since the corresponding partial sum is bounded by A or n−A. At k=0 or k=n use the empty factor 1; at A=0 or n any positive-probability path is deterministic and again contributes at most 1. For each word the sequential ratio 1_{X_(1:t)=w_(1:t)}/∏_{i≤t}P(X_i=w_i | F_(i−1)), set to zero if a denominator vanishes, is a nonnegative supermartingale starting at 1 by conditional expectation. Zero denominator on the word's event is null. Thus E[1_{X=w}exp(D)]≤1 even with additional filtration information. Summing the 2^n bounds proves the result. At s>1 even n=1 has unbounded supremum since a success of probability p contributes p^(1−s).
