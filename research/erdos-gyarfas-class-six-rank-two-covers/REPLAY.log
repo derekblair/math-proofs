@@ -1,0 +1,3 @@
+{"name":"barbell1","L":128,"comparisons":1072,"collisions2":65,"largestDifference":4,"badPrimes":[2]}
+{"name":"ladder","L":256,"comparisons":5600,"collisions2":186,"largestDifference":15,"badPrimes":[2,3,5]}
+{"name":"barbell2","L":256,"comparisons":3904,"collisions2":150,"largestDifference":7,"badPrimes":[2,3]}
