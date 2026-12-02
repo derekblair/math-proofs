@@ -157,9 +157,11 @@ private theorem mass_plus_inside (js : List (WindowJob V))
   | cons j js ih =>
     have hj := (valid j (by simp)).1
     have hk := ih (fun k hk => valid k (by simp [hk]))
-    simp only [mass, insideMass, total, List.map_cons, List.sum_cons] at hk ⊢
-    unfold WindowJob.demand
-    omega
+    have hjob : j.demand + j.inside = j.leaves := Nat.sub_add_cancel hj
+    change (j.demand + mass js) + (j.inside + insideMass js) = j.leaves + total js
+    calc
+      _ = (j.demand + j.inside) + (mass js + insideMass js) := by ac_rfl
+      _ = j.leaves + total js := by rw [hjob, hk]
 
 theorem mass_append (xs ys : List (WindowJob V)) :
     mass (xs ++ ys) = mass xs + mass ys := by
