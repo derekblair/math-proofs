@@ -12,7 +12,7 @@ D ≥ K log(K/A) − K + A
   ≥ (K−A)^2/(2K)
   ≥ R_T^2/(8T).
 ```
-The first inequality uses x log(x/y)≥x−y for the complementary bin; the second integrates the Poisson KL second derivative 1/x on [A,K], bounded below by 1/K. The event of stopping by n therefore implies D≥L. The one-sided classical fair random walk law of the iterated logarithm guarantees that R_t/sqrt(t) exceeds any fixed positive constant almost surely eventually. Let n grow to give crossing probability ≥1−ε. This is the usual time-uniform LIL obstruction expressed in a fixed-horizon realized-budget statistic; see [Howard, Ramdas, McAuliffe and Sekhon](https://arxiv.org/abs/1810.08240) for time-uniform context.
+The first inequality uses x log(x/y)≥x−y for the complementary bin; the second integrates the Poisson KL second derivative 1/x on [A,K], bounded below by 1/K. The event of stopping by n therefore implies D≥L. The one-sided classical fair random walk law of the iterated logarithm guarantees that R_t/sqrt(t) almost surely exceeds every fixed positive constant infinitely often. Let n grow to give crossing probability ≥1−ε. This is the usual time-uniform LIL obstruction expressed in a fixed-horizon realized-budget statistic; see [Howard, Ramdas, McAuliffe and Sekhon](https://arxiv.org/abs/1810.08240) for time-uniform context.
 
 Finite arithmetic check: at integer L=2, an exact prefix DP adds both possible next coin outcomes, takes a crossing when 2k>t and (2k−t)^2≥8tL, and propagates its absorbed path count by doubling. It verified active plus absorbed weight equals 2^n for n=64,128,256,512,1024; absorbed fractions rounded down to six decimals were .000190, .000318, .000467, .000621, .000783. This checks the crossing recurrence, not the LIL.
 
