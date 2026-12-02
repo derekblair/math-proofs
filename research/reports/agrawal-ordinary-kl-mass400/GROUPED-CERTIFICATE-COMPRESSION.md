@@ -44,3 +44,9 @@ node replay-grouped-b16-to64.cjs
 For lower B the p interval is clipped outward to [1/(2n_U),16/n_L]; for upper B it is [16/n_U,64/n_L]. The remaining skip proof uses the same small-tilt condition as FULL-ORDINARY.md. Maximal verified numerators are respectively 6546047266255351578624 and 6546140165070885224448 (shared denominator 4722366482869645213696); each lies below the comparison ceiling 1.3862. A separate exact aggregation checked all 42 consecutive roots and both area totals. The two-corner-only variant also reproduced the old upper-band totals and maximum exactly.
 
 These scripts reduce the two medium-probability bands from 122,967 arithmetic checks to 40,410, about 67%. This is not an end-to-end speed benchmark, a new analytic sector, or a Lean verification. The other sectors and the signed dependency are unchanged. The next task is to formalize the two rectangle lemmas and exact arithmetic in Lean.
+
+## Third grouped sector: p from 1/8 to 1/2
+
+`node replay-grouped-high-p.cjs` covers 3≤n≤512, 1/8≤p≤1/2 and np≤64, replacing the 510 per-order roots in [SMALL-MEAN-SECTORS.md](SMALL-MEAN-SECTORS.md). The same two-corner and exact-weight lemmas apply. Clip only the ceiling of p to 64/n_L. In this region the small-tilt shortcut is **not** used; only empty p rectangles are skipped.
+
+All nine consecutive groups pass independent exact replay: 38,021 arithmetic leaves and 528 independently verified empty leaves, area 51,338,280,960 ticks, and maximal numerator 6546128711568284712960 at denominator 4722366482869645213696, less than 1.3862. The old count for this sector was 104,665. Across the three sectors the totals are now 78,431 arithmetic leaves and 1,935 geometric checks, versus 227,632 arithmetic leaves before compression. Those counts do not include the separately treated n=2 sector. The analytic proof and all three exact checkers still require Lean certification.
