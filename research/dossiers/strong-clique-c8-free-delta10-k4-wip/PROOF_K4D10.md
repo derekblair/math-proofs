@@ -10,6 +10,13 @@ C-edges ua, vb with a, b ∉ K need a = b, u~b, v~a (all give a vertex with 2 K-
 u a b v + a 6-vertex v–u path of K7 − M is a C8. So a vertex cover Z of M has no C-edges leaving K, losing
 Σ_Z (Δ − 6 + d_M) ≥ Δ − 6 + |M| ≥ |M| + 1. ∎  Path facts: checks/k7c_paths.py (bad = 0).
 Corollary: any 7-set spanning ≥ 18 C-edges gives |C| ≤ 49 (e_C ≥ 12 ⇒ τ ≥ 3).
+**Lean (2026-12-01 22:35 PST; native, Neon review pending).** Lemma K7C is a Lean theorem, `K4D10M.K7.k7c` (lean/src/K4D10M/K7Count.lean),
+standard axioms. Hypotheses: SC G C, G C8-free, Δ(G) ≤ Δ with Δ ≥ 6, |K| = 7, ≤ 3 non-adjacent pairs in K (`Miss3`), and
+τ(C[K]) ≥ 3 (every ≤ 2-set misses a C-edge inside K). Conclusion: |C.edgeFinset| ≤ 7(Δ − 3). HC7-3 (`k7_ham`) and the 6-vertex
+paths (`k7_p6`) come from the PathCert checker: 42 kernel-checked certificate trees on 7 vertices with ≤ 3 non-edges,
+9,240 leaves cut into 168 parts of ≤ 90 leaves. Steps (i), (ii) and (iv) are `k7c_i`, `k7c_ii` and `k7c_iv`. The counting (iii) is
+done in ordered pairs: 2|C| = Σ_K c_K + 2Σ_K c_out, and Σ_{K−Z} d_N ≤ Σ_Z d_N for Z = {c_out = 0}. It gives |C| ≤ 7(Δ − 3)
+directly; the strict "+1" in (iv) is not needed.
 
 ## B. Lemma K4P. U ⊇ {x,y,z,w,v}, G[{x,y,z,w}] = K4, v ≁ x,y,z,w, R_t := N_ext(t) ∩ N_ext(v) with |R_t| ≥ 3 for all four
 and Σ|R_t| > |N_ext(v)|. Then C8: some c ∈ R_x ∩ R_y; pick a ∈ R_z ∖ {c}, b ∈ R_x ∖ {a,c}: v a z w y c x b v.

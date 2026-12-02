@@ -270,3 +270,14 @@ QH leaves only at e-edge complete graphs and canonical augmentation. Defer until
   hand lemmas (SL, K4P, K4P′, classes 1–5) are now Lean. The w70d vector enumeration (which vectors are open) is still computational.
 - Axioms.lean: 26 theorems. rebuild_all.sh includes Class15.
 - Next: (c) K7C reusing PathCert, then (e) gen43 prototype.
+
+## Rev 14 (2026-12-01 22:35 PST): (c) K7C DONE, reusing PathCert (native, Neon review pending)
+- K4D10S.PathOKN (`okPathN n L p q`), K4D10S.K7.P0–P166 (168 certificate parts, each a `def` plus a `decide +kernel` check at its
+  (A, F), ≤ 89 leaves per module, peak ≤ 259 MiB). K4D10S.K7.C reassembles the 42 trees: `simp only` unfolds pchk on the
+  split nodes and rewrites with the part theorems. K4D10S.K7D dispatches them. Generator: pathcert/genk7.py, using the pathgen2
+  heuristic (most frequent undecided pair).
+- K4D10M.K7Path: `k7_ham` (HC7-3), `k7_p6`. A first version used `simp [okPathN, nodupN]` on 8-deep list cases; it hit 1,327 MiB
+  and was discarded (logged in lean/notes/overcap.log). The rewrite uses `okPathN_spec` + `List.Nodup.map_on` and peaks at 676 MiB.
+- K4D10M.K7C: `k7c_i`, `k7c_i_card`, `k7c_ii`, `k7c_iv`. K4D10M.K7Count: `k7c` (|C| ≤ 7(Δ − 3)), 787 MiB.
+- Axioms.lean: 32 theorems, standard axioms. rebuild_all.sh includes all of the above.
+- Next: (e) gen43 certificate prototype.

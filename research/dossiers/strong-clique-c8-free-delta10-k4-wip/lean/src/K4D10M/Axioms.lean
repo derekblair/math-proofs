@@ -4,6 +4,7 @@ public import K4D10M.LadU
 public import K4D10M.Classes
 public import K4D10M.LemmaQ
 public import K4D10M.Class15
+public import K4D10M.K7Count
 
 #print axioms K4D10M.relabel_g
 #print axioms K4D10M.chM
@@ -31,3 +32,9 @@ public import K4D10M.Class15
 #print axioms K4D10M.LQ.lemmaQ
 #print axioms K4D10M.class5
 #print axioms K4D10M.class1
+#print axioms K4D10M.K7.k7_ham
+#print axioms K4D10M.K7.k7_p6
+#print axioms K4D10M.K7.k7c_i
+#print axioms K4D10M.K7.k7c_ii
+#print axioms K4D10M.K7.k7c_iv
+#print axioms K4D10M.K7.k7c

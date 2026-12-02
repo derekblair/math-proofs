@@ -307,3 +307,10 @@ connected 7-vertex Q plus 32 others (26 six-vertex Q, 6 disconnected 8-vertex); 
 2. Gap still open: that the 13 open vectors fall into exactly these five shapes, with vertex labels matching the Lean
    hypotheses, is computational (w70d.py + hand70_check.py). The class lemmas are only the per-shape closure.
 3. Class 1 (β) text in §M is correct but over-argued (n_5 = 3 not needed). Recorded in §M's Lean note.
+
+## E43 (2026-12-01 22:35 PST): critique of K7C in Lean (native, Neon review pending)
+1. Statement check: §A asks Δ ≥ 7; the Lean proof needs only Δ ≥ 6 (c_out ≤ Δ − g_K uses no slack). τ ≥ 3 is encoded as "every
+   set of ≤ 2 vertices misses some C-edge with both ends in K", the form (ii) uses.
+2. The combine step trusts only `simp only` rewriting with proved part theorems. The parts are kernel checks at explicit (A, F).
+   No new trust beyond `pchk_sound`.
+3. Still computational: the §A corollary use (which 7-sets have ≥ 18 C-edges) is a hand step in the cell arguments, not Lean.
