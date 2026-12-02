@@ -469,3 +469,18 @@ axioms only. Hypotheses: SC G C; |Q| = 5 with ≤ 2 C-missing pairs (`Miss C Q M
 G.Adj x y, G.Adj y z, x ≠ z; sets of ≥ 3 C-neighbours of x and of z inside Q ∪ W. Conclusion: cycleGraph 8 ⊑ G. This is
 slightly more general than the statement above (no condition on C-edges at W, no Δ). The cover fact is `cover3`; the Q-path
 facts are `lq_p3`, `lq_p4` (P34) and `lq_ham` (H), proved through the PathCert checker. (PH) is not needed separately.
+
+### §P Lean note (2026-12-01 23:47 PST): check43 is sound for graphs (native, Neon review pending)
+The labelling checker of §P is now backed by a Lean theorem about Mathlib graphs. In K4D10G, 11 modules (about 2,000
+lines, peak 739 MiB) use standard axioms only. `K4D10G.check43_sound`: let V be finite, G ⊇ C with C a strong clique of
+G, G C8-free with Δ ≤ 10, U = uu 0..3 with G[U] = K4 − F, and Q = e 0..q−1 disjoint from U with C[Q] = cq. If
+n_x = |N^C(uu x) − U| ≥ m_x, then `check43 q cq F m = true`. The hypothesis bundle is `Hyp`, which adds
+well-formedness checks on the concrete data: cq pairs < q, and dF matching F.
+`not_hyp_of_closed`: every vector whose certificate proves `check43 … = false` admits no such configuration.
+The proof follows R1–R5 exactly:
+- R1, R2 (bmask), Ham-freeness and R3 each give an explicit C8 from a Q-path, a U-path and W-vertices.
+- U-paths come from the connector bounds |N_out(x) ∩ N_out(y)| ≥ rB (SL plus triple pigeonhole) and greedy Hall.
+- The cover rule follows from the strong clique.
+- The minimal admissible S ⊆ N_Q(t) comes from bit-removal minimality.
+- R4 and R5 are degree and double counting; R5 is per u, as in the erratum.
+W is taken as everything outside U ∪ Q. That is weaker than §P's assumption, so the theorem is stronger.

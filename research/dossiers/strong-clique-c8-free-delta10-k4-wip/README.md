@@ -54,3 +54,5 @@ stale q52_reduce_d10.out regenerated). No soundness gaps were found.
 
 Requirements for the computations: Python 3 with networkx (ortools 9.15 for the CP-SAT cross-checks), nauty 2.8.9 geng for
 the legacy exterior lists (now superseded by §S/§T), a C compiler for lists/*.c.
+
+**check43 soundness (2026-12-01 late, native, Neon review pending):** `K4D10G.check43_sound` proves the gen43 labelling checker sound for Mathlib graphs (standard axioms). With per-vector certificates (`check43 … = false`), each (4,3) vector admits no configuration. See PROOF §P Lean note and LEAN_PLAN rev 16.

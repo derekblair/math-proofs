@@ -304,3 +304,23 @@ QH leaves only at e-edge complete graphs and canonical augmentation. Defer until
 - What this proves: `check43 q cq F m = false` for the vector. Still open (rev 3.3 item 2, the large one): the graph-level
   soundness of check43 (an actual G, C, cell (4,3) induces a labelling that recL accepts, and R1–R5 hold with the tables).
   With that theorem, these certificates close (4,3) in Lean.
+
+## rev 16 (2026-12-01 23:47 PST): rev 3.3 item 2 done, check43 graph-level soundness (native, Neon review pending)
+K4D10G modules, all rc=0, standard axioms (K4D10G.SoundAx):
+| module | content |
+|---|---|
+| PathSpec | Q-paths from pathEx / pjRaw |
+| TabSpec | r1forb / r2bad / h7 / conf bits |
+| UpSpec | badUp gives a USkel (sorted Hall bounds) |
+| UPathG, UPathS | greedy SDR, expanded G-path |
+| World | Hyp; SL, triple pigeonhole, cap |
+| R1 | r1_ok |
+| Bits | bit removal, OR-fold, popc, minimal cover |
+| W | S_t avoids bmask, Ham-free, covers; adm_sub; St_compat |
+| Count | deg_ok, cnt_cap, nW_le, r5 |
+| Sound | wcheck_true, recL_true, check43_sound, not_hyp_of_closed |
+About 2,000 lines, against the 3–5k estimate; peak 739 MiB.
+All 261 vectors are emitted with certificates (lean/src/K4D10G/V, not in the PR; regenerate with gen43cert/emit_all.py; sha256 in gen43cert/V_SHA256.txt). They are building one module at a time (gen43cert/build_allV.sh).
+Still outside Lean for the (4,3) cell:
+- the reduction to exactly these 261 vectors: Q-list completeness (§U), the QH/ext43/STAR closures (§J, §N, §O) and the cell split;
+- per-vector glue `¬ Hyp` from `closed` (one line each; to generate after the build).

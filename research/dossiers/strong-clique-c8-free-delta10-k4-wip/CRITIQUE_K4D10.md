@@ -326,3 +326,14 @@ connected 7-vertex Q plus 32 others (26 six-vertex Q, 6 disconnected 8-vertex); 
    certificate fail in Lean, not a false theorem.
 3. Environmental "INTERNAL PANIC: out of memory" at ~240 MiB came and went (box commit pressure, heuristic overcommit).
    Retries are logged; it is not a cap breach.
+
+## E45 (2026-12-01 23:47 PST): critique of check43_sound (native, Neon review pending)
+1. Faithfulness of `Hyp`. It needs C[Q] = cq exactly (iff) and G[U] = K4 − F exactly. Both hold in the cell setting:
+   Q is a C-component's vertex set and U is the cell's K4 − F. n ≥ m is the downward-closure direction, as in §P.
+   W is not assumed C-isolated from Q (weaker hypothesis, stronger theorem).
+2. Concrete side conditions (cq pairs < q; dF F v = #F-neighbours) are discharged per vector by decide on literals.
+   They are data checks, not graph decides.
+3. What is not covered: that every (4,3) cell of a counterexample produces one of the 261 (q, cq, F, m) with `Hyp`.
+   That rests on §U (Q-list), §J/§N/§O and the cell decomposition, which are Python and independent-agent checked, not Lean.
+4. Risk check: the statement was written before the proof, and the proof needed no change of hypotheses. The only
+   additions were well-formedness facts about the literals.
