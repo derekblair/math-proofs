@@ -65,6 +65,12 @@ At a block crossing its actual binary D_t dominates the corresponding Poisson sc
 
 The remaining, regular-budget times have critical total contribution at most C n^(3/2)L to the pathwise maximum, by summing the earlier O(sqrt(t) log(et)) fixed-time critical bounds. For nL²≤T≤n^(3/2), this is dominated by the sharp sparse n sqrt T; beyond that range the sparse critical order also dominates. For completeness a uniform upper in the unsettled region is the sparse bound plus O(min(L T^(3/2), n^(3/2)L)): on each shell restricted to regular budgets the finite tilt range is only 2 log n, and the same square-root grid then gives tail O(L sqrt(x+1) e^-x) by Ville. No matching full rate is claimed between L² and nL².
 
+## Corollary: the two moderate anytime ranges for every fixed dimension
+
+For d labels let r=d−1 and X_d=r log(L sqrt U). The full maximal moment is Θ_d(T (L sqrt U)^(rs)) for T≤X_d and Θ_d(L^r T^(r/2+1)) for X_d≤T≤L². The upper follows from the same Ville argument with the r-dimensional grid size O_d((L sqrt(x+1)+x+1)^r), integrating and splitting at X_d as before. For s near zero use concave powering from s=1/2 again.
+
+For lower bounds use r independent rare-label phases. In the first r−1 phases take the terminal-policy lower at one fixed block-crossing level per phase. Those Poisson scores stay constant during the last phase. In the last phase use one unstopped Bernoulli block process and maximize only over its times, so its tail can be integrated. For T≤X_d the earlier levels are log(L sqrt U)+O_d(1); for X_d≤T≤L² they are T/r, giving a terminal factor Ω_d(L sqrt T) each. The last phase provides the binary moderate maximal factor already proved. When T lies between the binary cutoff and its r-fold multiple, the two binary formulas differ by at most a dimension-dependent constant. Horizon and phase-length logarithms differ by harmless constants, and the relative Poisson comparison tolerates any fixed upper multiple of L². Nonnegative Poisson terms of the shared baseline may be discarded, so independence of the phases suffices for the product. No claim is made for higher-dimensional high-T maxima here.
+
 ## Exact algebraic checks
 
 The following checks the exponent cancellations and finite-budget arithmetic (344,280 and 135,000 integer instances). They do not replace the measure-change or tail arguments.
