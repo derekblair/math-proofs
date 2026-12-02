@@ -320,6 +320,9 @@ connected 7-vertex Q plus 32 others (26 six-vertex Q, 6 disconnected 8-vertex); 
    kernel evaluation on literals. The Python mirror (gen43cert/ctx.py) is untrusted. Lean re-derives ctxLit from mkCtx.
 2. `check43 = false` is only a statement about the Bool search. Its meaning for graphs depends on the not-yet-written soundness
    theorem. Check43b also has to match gen43.py; indep43 agreement covers gen43.py, not the Lean port. The port's agreement
-   with gen43.py on all 261 vectors should be checked by the Python mirror before scaling (to do).
+   with gen43.py on all 261 vectors should be checked by the Python mirror before scaling. Done 2026-12-01 23:08 PST:
+   gen43cert/mirror_all.py closes 261/261 vectors gen43.py closes (271,264 nodes, 98,995 leaves, 261 full leaves). This is
+   still Python vs Python; the Lean side checks every certificate and ctxLit itself, so a mirror bug can only make a
+   certificate fail in Lean, not a false theorem.
 3. Environmental "INTERNAL PANIC: out of memory" at ~240 MiB came and went (box commit pressure, heuristic overcommit).
    Retries are logged; it is not a cap breach.
