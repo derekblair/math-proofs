@@ -17,7 +17,7 @@ theorem rich_incidence_light_subset (q t : ℕ) (u : V) (X : Finset V)
   intro x hx
   obtain ⟨a,b⟩ := Finset.mem_inter.mp hx
   obtain ⟨F,nF,hF⟩ := rich x b
-  rcases G.rich_neighbor_fiber_bound q u x F evenQ du a hF with yes | no
+  rcases rich_neighbor_fiber_bound G q u x F evenQ du a hF with yes | no
   · exact yes
   · omega
 
@@ -29,7 +29,7 @@ theorem scaled_rich_incidence_at_full (q t : ℕ) (u : V) (X : Finset V)
       ∀ v ∈ F, (G.N v).card = q+1 ∧ G.zeroRow v = {x}) :
     t * (G.N u ∩ X).card ≤ (t+q+1) * (G.zeroRow u).card := by
   by_cases h : (G.zeroRow u).card < t
-  · have c := Finset.card_le_card (G.rich_incidence_light_subset q t u X evenQ du h rich)
+  · have c := Finset.card_le_card (rich_incidence_light_subset G q t u X evenQ du h rich)
     exact (Nat.mul_le_mul_left t c).trans (Nat.mul_le_mul_right _ (by omega))
   · have cap : (G.N u ∩ X).card ≤ q+1 := by
       rw [← du]
@@ -50,7 +50,7 @@ theorem scaled_rich_incidence_sum (q t : ℕ) (W X : Finset V)
       (t+q+1) * (∑ u ∈ W, (G.zeroRow u).card) := by
   simp only [Finset.mul_sum]
   exact Finset.sum_le_sum fun u hu =>
-    G.scaled_rich_incidence_at_full q t u X evenQ (full u hu) rich
+    scaled_rich_incidence_at_full G q t u X evenQ (full u hu) rich
 
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.rich_incidence_light_subset
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.scaled_rich_incidence_at_full
