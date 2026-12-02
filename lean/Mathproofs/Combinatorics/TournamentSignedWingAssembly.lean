@@ -257,7 +257,7 @@ private theorem assign_one_wing (h : ℕ) (W : ℤ) (keys : List K)
     have htotal : total (rows.map RankedJob.job) = demandTotal keys d := by
       unfold total demandTotal
       simp only [rows,ks,List.map_map] <;> rfl
-    have hlength : rows.length = (support keys d).length := List.length_map
+    have hlength : rows.length = (support keys d).length := List.length_map row
     rw [htotal,hlength]
     exact width
   have hf : ∀ r ∈ rows, W - (r.job.credit : ℤ) ≤ 2 * (r.job.pool.card : ℤ) := by
