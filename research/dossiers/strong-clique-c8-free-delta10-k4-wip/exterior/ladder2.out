@@ -1,0 +1,11 @@
+8 20 ['deg<=3']
+9 23 ['deg<=3']
+10 26 ['deg<=3']
+11 30 ['cut 6+6']
+12 33 ['deg<=3']
+13 36 ['deg<=3']
+14 39 ['deg<=3']
+(2,5): 11 vertices, e=30: attained only by ['cut 6+6'] -> both sides K6 sharing the cut vertex = K6.K6; deg<=3 gives 29
+(1,6): 13 vertices: U2(13) = 36 < 40
+(0,7): 15 vertices, 50 <= e: delete a min-degree vertex (deg <= floor(2e/15)); remaining >= e - floor(2e/15) >= 44 > U2(14) = 39
+(0,7): 14 vertices, e >= 50 > U2(14) = 39

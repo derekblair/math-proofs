@@ -1,0 +1,6 @@
+>A ./genc8 -Cd4D11 n=12 e=24-66
+>Z 0 graphs generated in 5.54 sec
+
+real	0m5.544s
+user	0m5.544s
+sys	0m0.000s

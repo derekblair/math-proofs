@@ -256,3 +256,34 @@ the available tools (pancyclicity, EG, Dirac) give a C8 from circumference ≥ 9
 So the certificate route is **infeasible within the caps (dead end)**.
 **Status: the open exterior items need new extremal lemmas in the long-cycle regime, or a structural argument that uses
 strong-cliqueness. That is a research problem; I have not solved it.**
+
+## §S. Exterior items (0,7), (1,6), (2,5) closed by a long-cycle chord lemma (2026-12-01 20:37 PST; native, Neon review pending)
+**Lemma CH(n), 9 ≤ n ≤ 14.** No C8-free graph on n vertices with minimum degree ≥ 4 contains a cycle of length L with
+9 ≤ L ≤ n. *Proof by finite certificate:* relabel so the cycle is 0,1,…,L−1. exterior/chordcert.py writes a branching tree
+cert_chord_n.json (one tree per L): at every node each still-undecided non-edge whose addition closes an 8-cycle is
+forbidden, with that 8-cycle listed; then either a vertex v has deg(v) + #allowed(v) < 4 (leaf), or a vertex v with
+deg(v) < 4 is branched on, the children being **all** allowed w of v in order (child i adds vw_i and forbids vw_1…vw_{i−1};
+v needs a further neighbour, and its first one in this order is some w_i). exterior/verifychord.py replays every tree
+with no search (witness = 8 distinct vertices, consecutive pairs current edges or the new edge). Tree sizes (nodes /
+8-cycle witnesses): n = 9: 13/58; 10: 40/210; 11: 170/951; 12: 660/4,053; 13: 3,574/21,657; 14: 28,540/183,301
+(verifychord.out; 4/4 tampered certificates rejected). It is false at n = 15 (the search returns a 4-regular C8-free
+15-vertex graph: three K5−e blocks joined in a ring), so 14 is the limit of this form.
+Cross-checks: geng+C8-prune (tools/nauty2_8_9/genc8 -C -d4) finds 0 two-connected C8-free graphs with δ ≥ 4 on 8, 9, 10,
+11, 12 vertices (12: 5.5 s). This only cross-checks; the proof is the certificate.
+**Lemma D2C(n), 8 ≤ n ≤ 14.** A 2-connected graph on n vertices with δ ≥ 4 contains a C8. Dirac (2-connected ⇒ a cycle of
+length ≥ min(n, 2δ) ≥ 8; Lean: K4D11 dirac_two_connected_cycle); length 8 is a C8; 9…n contradicts CH(n).
+**LADDER2** (exterior/ladder2.py, ladder2.out). For a C8-free graph with no 7-set spanning ≥ 18 edges (dense-free) on
+n ∈ [8,14] vertices, D2C leaves three cases: disconnected, a cut vertex, or a vertex of degree ≤ 3 (delete it). So
+U2(n) = max(split bounds, U2(n−1)+3), with U2(n) = C(n,2) for n ≤ 6 and U2(7) = 17:
+U2 = 20, 23, 26, 30, 33, 36, 39 for n = 8…14.
+Consequences (all open items of §R except the (3,4) and (4,3) lists):
+- **(1,6), 13 vertices:** U2(13) = 36 < 40. Closed.
+- **(0,7), 14 vertices:** 39 < 50. **15 vertices, e ≥ 50:** a minimum-degree vertex has degree ≤ ⌊2e/15⌋. Deleting it leaves
+  ≥ e − ⌊2e/15⌋ ≥ 44 > U2(14) = 39 edges on 14 vertices. Closed (this also covers 50–56).
+- **(2,5), 11 vertices, e = 30:** the only case reaching 30 is a cut vertex s with sides of 6 + 6 vertices (deg ≤ 3 gives
+  U2(10)+3 = 29; every other split ≤ 27). Equality forces both sides to be K6, i.e. Q = K6·K6 with s the cut vertex,
+  exactly the input to §D. The uniqueness no longer depends on geng.
+Strong-clique note: none of this uses the strong clique beyond K7C (dense-freeness); the long-cycle certificate was enough.
+**Lean:** the certificate checker is a predicate over a finite object (lists of edges, vertices and 8-cycles) and needs no
+isomorphism enumeration: the only symmetry step is "relabel the vertices so the long cycle is 0…L−1", one lemma about
+Fin-permutations. Cost measurement in LEAN_PLAN rev 5.

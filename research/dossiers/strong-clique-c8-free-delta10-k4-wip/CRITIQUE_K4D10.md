@@ -167,3 +167,16 @@ Binding checks, done natively; Neon must re-check them all:
 3. R3 has no certificate design yet; if R3 leaves are frequent the certificate route may need R3 replaced by
    R1-style explicit witnesses (a sound strengthening only if every R3 leaf has one; must be measured).
 4. The 451 MiB figure is for a trivial module; leaf-check modules will be larger and need their own measurement.
+
+## E30 (2026-12-01 20:37 PST) — self-critique of §S (chord lemma / LADDER2)
+1. CH(n) rests on chordcert.py + verifychord.py, both mine (shared nothing but the JSON format; verifychord re-derives every
+   allowed-set and witness). Needs an independent re-check (a fresh agent from the §S text) before Lean, like indep43.
+2. Branching completeness: a deficient v must gain a neighbour among allowed w; "first new neighbour in the listed order"
+   partitions the cases. Forbidding a C8-closing edge is valid because edges are only ever added below a node.
+3. Dirac form needed: 2-connected, n ≥ 3 ⇒ circumference ≥ min(n, 2δ). Check that K4D11's dirac_two_connected_cycle has
+   exactly this strength (it was used for the same purpose there).
+4. LADDER2 split bounds use U2 on the sides, which are C8-free and dense-free (hereditary). The cut-vertex count
+   e = e(A+s) + e(B+s) is exact. The degree-≤3 step uses only vertex deletion. Values U2(n ≤ 7) are C(n,2), and 17 for
+   n = 7 by dense-freeness.
+5. (2,5) equality: K6·K6 needs both sides at 15 = C(6,2), i.e. complete; the cut vertex then has degree 10 ≤ Δ. ✓.
+6. geng cross-check covers n ≤ 12 only (13 running); the certificate is the proof.
