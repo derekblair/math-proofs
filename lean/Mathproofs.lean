@@ -6,6 +6,7 @@ import Mathproofs.Combinatorics.Erdos552FixedOffsetCharge
 import Mathproofs.Combinatorics.Erdos552OneEdgeMoment
 import Mathproofs.Combinatorics.Erdos552TightParity
 import Mathproofs.Combinatorics.Erdos552TightDeletionGap
+import Mathproofs.Combinatorics.Erdos552TopHelperCompression
 import Mathproofs.Topology
 import Mathproofs.Dynamics
 
