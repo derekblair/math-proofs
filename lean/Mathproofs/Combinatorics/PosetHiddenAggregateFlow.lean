@@ -70,6 +70,7 @@ theorem strict_minority_certificate :
   by
     rcases fixture_certificate with ⟨_, htotal, hrev, _, _⟩
     rw [hrev, htotal]
+    decide
 
 #print axioms fixture_certificate
 #print axioms strict_minority_certificate
