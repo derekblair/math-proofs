@@ -58,3 +58,6 @@ import Mathproofs.Combinatorics.TournamentDiameterFourPeripheral
 
 import Mathproofs.Combinatorics.TournamentDiameterFourOneSided
 import Mathproofs.Combinatorics.TournamentDiameterFourCrossedInduction
+
+import Mathproofs.Combinatorics.TournamentSignedStar
+import Mathproofs.Combinatorics.TournamentDiameterFiveOneSignCore
