@@ -41,3 +41,5 @@ import Mathproofs.Combinatorics.TournamentSignedWingAssembly
 import Mathproofs.Combinatorics.TournamentStarForestQueue
 
 import Mathproofs.Combinatorics.TournamentDiameterFourArithmetic
+
+import Mathproofs.Combinatorics.TournamentDiameterFourModerate
