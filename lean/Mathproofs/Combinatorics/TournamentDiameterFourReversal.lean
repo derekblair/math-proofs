@@ -71,13 +71,13 @@ theorem dualVertex_arc {a b : ℕ} (x : Fin b → ℕ) (y : Fin a → ℕ)
     | some k =>
       cases k with
       | inl k => exact Fin.elim0 i
-      | inr k => exact .outgoing (some (Sum.inl k)) i
+      | inr k => exact @WingArc.outgoing (CrossCore b a) (CrossArc b a) (crossIn y) (crossOut x) (some (Sum.inl k)) i
   | outgoing k i =>
     cases k with
     | none => exact Fin.elim0 i
     | some k =>
       cases k with
-      | inl k => exact .incoming (some (Sum.inr k)) i
+      | inl k => exact @WingArc.incoming (CrossCore b a) (CrossArc b a) (crossIn y) (crossOut x) (some (Sum.inr k)) i
       | inr k => exact Fin.elim0 i
 
 /-- Any exact crossed-tree embedding in the reversed host, with swapped
