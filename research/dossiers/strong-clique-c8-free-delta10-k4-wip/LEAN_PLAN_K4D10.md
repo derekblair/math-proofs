@@ -238,3 +238,19 @@ QH leaves only at e-edge complete graphs and canonical augmentation. Defer until
   (c) K7C (needs Hamilton-connectedness of K7 − M, |M| ≤ 3, by hand); (d) 7.5 §T node reduction in C (32 M → target
   ≤ 200 k) before any §T certificate; (e) 7.4 gen43 certificate prototype on one family.
 - §U dropped (Q-list trivially complete, indep_rest).
+
+## Rev 11 (2026-12-01 22:09 PST) (native, Neon review pending)
+- Durability: lean/rebuild_all.sh rebuilt EVERYTHING from persistent sources in one run (9 KGLow from lean/kglow_src,
+  ChordSound, 116/116 CH modules max 569 MiB, 13 K4D10M modules max 862 MiB); 18 theorems, all [propext, Classical.choice,
+  Quot.sound]. Oleans stay in /tmp (rule); only sources + recipe are on /workspace.
+- (a) DONE in reusable form: K4D10M.Classes: sl_or (SL either-or), k4sl (SL + K4P: §M classes 3, 4; (6,1); (5,·) K4+K1),
+  k4psl' (SL + K4P′: §M class 2). 741 MiB, std axioms. Classes 1 and 5 (bespoke path arguments) not yet.
+- (b) Lemma Q path facts P34/PH/(H) for D ⊇ K5 − 2 edges: by-hand Lean proof is much costlier than estimated (P4 and PH
+  are counting arguments over orderings, each needing fibre bounds); **decision point**: either allow  over the 56
+  concrete edge-deletion patterns of K5 on Fin 5 (finite concrete data, but it is a quantification over 5-vertex graphs,
+  which the current rule forbids), or build a small ChordSound-style certificate checker for path facts. Not started
+  pending that decision.
+- (d) §T: the dense-freeness leaf bound (e ≤ 17 + d⁺x + d⁺y − [xy]⁺) only cuts 15.0 M → 14.3 M nodes (pairsearch2.c,
+  ps20sd.out; same 32 survivors). Labelled edge-branching cannot reach the ~200 k target; it needs orderly/canonical
+  generation, whose completeness proof in Lean is a project in itself. **Dead end for the current §T route**; §T stays
+  computational (independently reproduced in indep_st).

@@ -8,7 +8,7 @@ $L/kglow_rebuild.sh
 cd $L
 NEED=1000 SETUP=1 ./c.sh K4D10S.ChordSound | rg "VmHWM|rc="
 ../exterior/buildch.sh; tail -1 /tmp/K4D10/buildch.log
-for m in Cyc8 Bridge CHM D2C DW LadA Ladder LadE LadU SL K4P Axioms; do
+for m in Cyc8 Bridge CHM D2C DW LadA Ladder LadE LadU SL K4P Classes Axioms; do
   r=$(NEED=1000 SETUP=1 KGL=1 ./c.sh K4D10M.$m 2>&1 | rg "VmHWM|rc=|axioms" | tr '\n' ' '); echo "$r"
   echo "$r" | rg -q "rc=0" || { echo "FAILED K4D10M.$m"; exit 1; }
 done

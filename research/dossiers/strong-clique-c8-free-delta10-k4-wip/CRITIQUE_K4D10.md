@@ -285,3 +285,10 @@ connected 7-vertex Q plus 32 others (26 six-vertex Q, 6 disconnected 8-vertex); 
    gives 16,060 vectors, bad 0. But the **stored .out was stale** (bad 28, from before sdr_cycle): the PROOF's "bad 0" was
    not backed by the saved output. Regenerated; old output kept. Lesson: regenerate .out files in the same commit as .py edits.
 4. "(5,255 vectors)" is the Δ = 11 count and is not used in K4D10.
+
+## E40 (2026-12-01 22:09 PST): rev 11 critique
+1. rebuild_all.sh is the real durability fix (tested end to end); the KGLow snapshot is no longer a single point of failure.
+2. k4sl's hypothesis "all X-sets have size ≥ 5" is stronger than K4P needs (R ≥ 3) but holds in every use (n ≥ 7 or at cap
+   with n_v ≥ 9); the min(|X_i| − 2, |X_v| − 2) sum is exactly the SL⁺ bound used in the text.
+3. §T: a 4.7 % cut from the dense leaf bound shows the node count is dominated by symmetric labelled branches, not by weak
+   leaves. Any Lean §T needs symmetry handling in the proof itself; recorded as a dead end for the current approach.

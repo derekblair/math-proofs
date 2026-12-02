@@ -1,0 +1,152 @@
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 253 507 7 7 7 7 7 5
+SURV hub 510 505 505 7 7 7 7 7 7
+SURV hub 508 508 507 7 7 7 7 7 7
+CELL 0 2 1 nodes 339 surv 5 nonhub 0 degleaves 17 dbleaves 0
+CELL 0 2 2 nodes 49177 surv 0 nonhub 0 degleaves 4500 dbleaves 7368
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 505 505 7 7 7 7 7 7
+CELL 0 3 0 nodes 339 surv 3 nonhub 0 degleaves 19 dbleaves 0
+CELL 0 3 1 nodes 12275 surv 0 nonhub 0 degleaves 942 dbleaves 674
+CELL 0 3 2 nodes 47101 surv 0 nonhub 0 degleaves 4988 dbleaves 2576
+CELL 0 3 3 nodes 105847 surv 0 nonhub 0 degleaves 11481 dbleaves 10416
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 509 499 3 7 7 7 7 7
+SURV hub 510 505 505 7 7 7 7 7 7
+CELL 0 4 0 nodes 75907 surv 4 nonhub 0 degleaves 8543 dbleaves 609
+CELL 0 4 1 nodes 48597 surv 0 nonhub 0 degleaves 5217 dbleaves 2201
+CELL 0 4 2 nodes 71109 surv 0 nonhub 0 degleaves 8904 dbleaves 4094
+CELL 0 4 3 nodes 86519 surv 0 nonhub 0 degleaves 11903 dbleaves 5823
+CELL 0 4 4 nodes 85179 surv 0 nonhub 0 degleaves 12102 dbleaves 7633
+CELL 0 5 0 nodes 285635 surv 0 nonhub 0 degleaves 37647 dbleaves 33538
+CELL 0 5 1 nodes 108081 surv 0 nonhub 0 degleaves 12760 dbleaves 8416
+CELL 0 5 2 nodes 87789 surv 0 nonhub 0 degleaves 12180 dbleaves 6057
+CELL 0 5 3 nodes 75371 surv 0 nonhub 0 degleaves 11223 dbleaves 6191
+CELL 0 5 4 nodes 61499 surv 0 nonhub 0 degleaves 9502 dbleaves 7214
+CELL 0 6 0 nodes 418503 surv 0 nonhub 0 degleaves 60063 dbleaves 62373
+CELL 0 6 1 nodes 149607 surv 0 nonhub 0 degleaves 19533 dbleaves 15568
+CELL 0 6 2 nodes 85009 surv 0 nonhub 0 degleaves 12892 dbleaves 7103
+CELL 0 6 3 nodes 59871 surv 0 nonhub 0 degleaves 9557 dbleaves 6424
+CELL 0 7 0 nodes 450991 surv 0 nonhub 0 degleaves 68271 dbleaves 72784
+CELL 0 7 1 nodes 153279 surv 0 nonhub 0 degleaves 21292 dbleaves 19392
+CELL 0 7 2 nodes 70947 surv 0 nonhub 0 degleaves 11149 dbleaves 8079
+CELL 0 8 0 nodes 429503 surv 0 nonhub 0 degleaves 67949 dbleaves 81469
+CELL 0 8 1 nodes 138259 surv 0 nonhub 0 degleaves 18935 dbleaves 23500
+CELL 0 9 0 nodes 392733 surv 0 nonhub 0 degleaves 57302 dbleaves 97020
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 253 507 7 7 7 7 7 5
+SURV hub 510 505 505 7 7 7 7 7 7
+SURV hub 254 509 507 7 7 7 7 7 6
+SURV hub 506 509 506 7 7 7 7 7 7
+SURV hub 508 508 507 7 7 7 7 7 7
+CELL 1 1 1 nodes 403 surv 7 nonhub 0 degleaves 15 dbleaves 0
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 505 505 7 7 7 7 7 7
+SURV hub 254 509 507 7 7 7 7 7 6
+SURV hub 506 509 506 7 7 7 7 7 7
+CELL 1 2 0 nodes 403 surv 5 nonhub 0 degleaves 17 dbleaves 0
+CELL 1 2 1 nodes 13791 surv 0 nonhub 0 degleaves 621 dbleaves 870
+CELL 1 2 2 nodes 68017 surv 0 nonhub 0 degleaves 2801 dbleaves 4626
+CELL 1 3 0 nodes 68845 surv 0 nonhub 0 degleaves 4672 dbleaves 6601
+CELL 1 3 1 nodes 67299 surv 0 nonhub 0 degleaves 2904 dbleaves 4529
+CELL 1 3 2 nodes 111763 surv 0 nonhub 0 degleaves 6894 dbleaves 8917
+CELL 1 3 3 nodes 141765 surv 0 nonhub 0 degleaves 10460 dbleaves 13451
+CELL 1 4 0 nodes 312259 surv 0 nonhub 0 degleaves 28010 dbleaves 50775
+CELL 1 4 1 nodes 153147 surv 0 nonhub 0 degleaves 9292 dbleaves 15650
+CELL 1 4 2 nodes 142157 surv 0 nonhub 0 degleaves 10968 dbleaves 13475
+CELL 1 4 3 nodes 128655 surv 0 nonhub 0 degleaves 10744 dbleaves 14891
+CELL 1 4 4 nodes 107787 surv 0 nonhub 0 degleaves 9227 dbleaves 16409
+CELL 1 5 0 nodes 538609 surv 0 nonhub 0 degleaves 58441 dbleaves 94283
+CELL 1 5 1 nodes 219431 surv 0 nonhub 0 degleaves 16824 dbleaves 27554
+CELL 1 5 2 nodes 141125 surv 0 nonhub 0 degleaves 12582 dbleaves 15800
+CELL 1 5 3 nodes 106521 surv 0 nonhub 0 degleaves 9615 dbleaves 15117
+CELL 1 6 0 nodes 654193 surv 0 nonhub 0 degleaves 74171 dbleaves 126296
+CELL 1 6 1 nodes 236373 surv 0 nonhub 0 degleaves 20816 dbleaves 36151
+CELL 1 6 2 nodes 122299 surv 0 nonhub 0 degleaves 11783 dbleaves 17145
+CELL 1 7 0 nodes 672467 surv 0 nonhub 0 degleaves 80174 dbleaves 153879
+CELL 1 7 1 nodes 220967 surv 0 nonhub 0 degleaves 20524 dbleaves 43030
+CELL 1 8 0 nodes 642619 surv 0 nonhub 0 degleaves 71909 dbleaves 181499
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 253 507 7 7 7 7 7 5
+SURV hub 510 505 505 7 7 7 7 7 7
+SURV hub 508 508 507 7 7 7 7 7 7
+CELL 2 1 0 nodes 339 surv 5 nonhub 0 degleaves 17 dbleaves 0
+CELL 2 1 1 nodes 12273 surv 0 nonhub 0 degleaves 925 dbleaves 721
+CELL 2 2 0 nodes 49177 surv 0 nonhub 0 degleaves 4500 dbleaves 7368
+CELL 2 2 1 nodes 47499 surv 0 nonhub 0 degleaves 3963 dbleaves 3789
+CELL 2 2 2 nodes 74213 surv 0 nonhub 0 degleaves 3918 dbleaves 6739
+CELL 2 3 0 nodes 192447 surv 0 nonhub 0 degleaves 18766 dbleaves 38603
+CELL 2 3 1 nodes 97713 surv 0 nonhub 0 degleaves 5309 dbleaves 11523
+CELL 2 3 2 nodes 93861 surv 0 nonhub 0 degleaves 4028 dbleaves 9676
+CELL 2 3 3 nodes 88815 surv 0 nonhub 0 degleaves 3526 dbleaves 10667
+CELL 2 4 0 nodes 318127 surv 0 nonhub 0 degleaves 29025 dbleaves 63989
+CELL 2 4 1 nodes 138065 surv 0 nonhub 0 degleaves 6458 dbleaves 18884
+CELL 2 4 2 nodes 95629 surv 0 nonhub 0 degleaves 4450 dbleaves 11498
+CELL 2 4 3 nodes 75475 surv 0 nonhub 0 degleaves 3789 dbleaves 11744
+CELL 2 5 0 nodes 399591 surv 0 nonhub 0 degleaves 33317 dbleaves 88346
+CELL 2 5 1 nodes 152085 surv 0 nonhub 0 degleaves 8173 dbleaves 25127
+CELL 2 5 2 nodes 85143 surv 0 nonhub 0 degleaves 5064 dbleaves 13374
+CELL 2 6 0 nodes 429845 surv 0 nonhub 0 degleaves 37458 dbleaves 110573
+CELL 2 6 1 nodes 144201 surv 0 nonhub 0 degleaves 8995 dbleaves 30998
+CELL 2 7 0 nodes 420749 surv 0 nonhub 0 degleaves 33582 dbleaves 131222
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 505 505 7 7 7 7 7 7
+CELL 3 0 0 nodes 339 surv 3 nonhub 0 degleaves 19 dbleaves 0
+CELL 3 1 0 nodes 12265 surv 0 nonhub 0 degleaves 942 dbleaves 721
+CELL 3 1 1 nodes 37743 surv 0 nonhub 0 degleaves 3405 dbleaves 3439
+CELL 3 2 0 nodes 46947 surv 0 nonhub 0 degleaves 4919 dbleaves 3211
+CELL 3 2 1 nodes 62523 surv 0 nonhub 0 degleaves 6579 dbleaves 5822
+CELL 3 2 2 nodes 70909 surv 0 nonhub 0 degleaves 8094 dbleaves 7376
+CELL 3 3 0 nodes 91747 surv 0 nonhub 0 degleaves 9165 dbleaves 10614
+CELL 3 3 1 nodes 76807 surv 0 nonhub 0 degleaves 8676 dbleaves 7743
+CELL 3 3 2 nodes 68267 surv 0 nonhub 0 degleaves 8337 dbleaves 8400
+CELL 3 3 3 nodes 58081 surv 0 nonhub 0 degleaves 7421 dbleaves 9586
+CELL 3 4 0 nodes 123871 surv 0 nonhub 0 degleaves 11818 dbleaves 18633
+CELL 3 4 1 nodes 78371 surv 0 nonhub 0 degleaves 9217 dbleaves 9309
+CELL 3 4 2 nodes 60037 surv 0 nonhub 0 degleaves 7634 dbleaves 9776
+CELL 3 5 0 nodes 136045 surv 0 nonhub 0 degleaves 12864 dbleaves 24515
+CELL 3 5 1 nodes 70639 surv 0 nonhub 0 degleaves 8409 dbleaves 11358
+CELL 3 6 0 nodes 128487 surv 0 nonhub 0 degleaves 11608 dbleaves 28202
+CELL 4 0 0 nodes 12263 surv 0 nonhub 0 degleaves 943 dbleaves 721
+CELL 4 1 0 nodes 37467 surv 0 nonhub 0 degleaves 3618 dbleaves 3407
+CELL 4 1 1 nodes 57221 surv 0 nonhub 0 degleaves 6264 dbleaves 5787
+CELL 4 2 0 nodes 61031 surv 0 nonhub 0 degleaves 6755 dbleaves 5646
+CELL 4 2 1 nodes 66297 surv 0 nonhub 0 degleaves 7845 dbleaves 7249
+CELL 4 2 2 nodes 61923 surv 0 nonhub 0 degleaves 7930 dbleaves 8316
+CELL 4 3 0 nodes 74339 surv 0 nonhub 0 degleaves 8953 dbleaves 7291
+CELL 4 3 1 nodes 64379 surv 0 nonhub 0 degleaves 8179 dbleaves 8303
+CELL 4 3 2 nodes 53931 surv 0 nonhub 0 degleaves 6947 dbleaves 9643
+CELL 4 4 0 nodes 75745 surv 0 nonhub 0 degleaves 9548 dbleaves 8744
+CELL 4 4 1 nodes 56861 surv 0 nonhub 0 degleaves 7289 dbleaves 9654
+CELL 4 5 0 nodes 68057 surv 0 nonhub 0 degleaves 8621 dbleaves 10570
+CELL 5 0 0 nodes 37293 surv 0 nonhub 0 degleaves 3903 dbleaves 3358
+CELL 5 1 0 nodes 56251 surv 0 nonhub 0 degleaves 6511 dbleaves 5685
+CELL 5 1 1 nodes 62557 surv 0 nonhub 0 degleaves 7647 dbleaves 7191
+CELL 5 2 0 nodes 64525 surv 0 nonhub 0 degleaves 8000 dbleaves 6927
+CELL 5 2 1 nodes 58773 surv 0 nonhub 0 degleaves 7768 dbleaves 8256
+CELL 5 2 2 nodes 50499 surv 0 nonhub 0 degleaves 6555 dbleaves 9650
+CELL 5 3 0 nodes 62281 surv 0 nonhub 0 degleaves 8285 dbleaves 7873
+CELL 5 3 1 nodes 51295 surv 0 nonhub 0 degleaves 6686 dbleaves 9551
+CELL 5 4 0 nodes 54789 surv 0 nonhub 0 degleaves 7438 dbleaves 9015
+CELL 6 0 0 nodes 55515 surv 0 nonhub 0 degleaves 6733 dbleaves 5607
+CELL 6 1 0 nodes 61115 surv 0 nonhub 0 degleaves 7769 dbleaves 6943
+CELL 6 1 1 nodes 56051 surv 0 nonhub 0 degleaves 7649 dbleaves 8246
+CELL 6 2 0 nodes 56971 surv 0 nonhub 0 degleaves 7856 dbleaves 7905
+CELL 6 2 1 nodes 48303 surv 0 nonhub 0 degleaves 6491 dbleaves 9566
+CELL 6 3 0 nodes 49721 surv 0 nonhub 0 degleaves 6931 dbleaves 8970
+CELL 7 0 0 nodes 59951 surv 0 nonhub 0 degleaves 7905 dbleaves 6749
+CELL 7 1 0 nodes 54611 surv 0 nonhub 0 degleaves 7763 dbleaves 7912
+CELL 7 1 1 nodes 46357 surv 0 nonhub 0 degleaves 6550 dbleaves 9477
+CELL 7 2 0 nodes 46897 surv 0 nonhub 0 degleaves 6811 dbleaves 9076
+CELL 8 0 0 nodes 53403 surv 0 nonhub 0 degleaves 7832 dbleaves 7639
+CELL 8 1 0 nodes 45161 surv 0 nonhub 0 degleaves 6794 dbleaves 9087
+CELL 9 0 0 nodes 44105 surv 0 nonhub 0 degleaves 6833 dbleaves 8800
+TOTAL nodes 14324624 surv 32 nonhub 0
+done
