@@ -30,7 +30,7 @@ structure IndexedForest (A : V → V → Prop) (outgoing : Bool)
 theorem indexed_forest_of_packed (outgoing : Bool) (pool : Finset V)
     (n : ℕ) (d : Fin n → ℕ) (p : Packed A outgoing pool (List.ofFn d)) :
     Nonempty (IndexedForest A outgoing pool d) := by
-  induction n generalizing d pool with
+  induction n generalizing pool with
   | zero =>
     exact ⟨⟨fun i => Fin.elim0 i,fun i => Fin.elim0 i,fun i => Fin.elim0 i,
       fun i => Fin.elim0 i,fun i => Fin.elim0 i,fun i => Fin.elim0 i,
@@ -153,20 +153,20 @@ theorem attach_crossed_forests (T : Tournament A) (host : Finset V)
         cases v with
         | inl j =>
           change c = S.root j at he
-          exact (notS (he.symm ▸ S.root_mem j)).elim
+          exact (notS ((congrArg (fun z => z ∈ inPool A host c) he.symm).mp (S.root_mem j))).elim
         | inr j =>
           change c = Q.root j at he
-          exact (notQ (he.symm ▸ Q.root_mem j)).elim
+          exact (notQ ((congrArg (fun z => z ∈ outPool A host c) he.symm).mp (Q.root_mem j))).elim
     | some u =>
       cases v with
       | none =>
         cases u with
         | inl j =>
           change S.root j = c at he
-          exact (notS (he ▸ S.root_mem j)).elim
+          exact (notS ((congrArg (fun z => z ∈ inPool A host c) he).mp (S.root_mem j))).elim
         | inr j =>
           change Q.root j = c at he
-          exact (notQ (he ▸ Q.root_mem j)).elim
+          exact (notQ ((congrArg (fun z => z ∈ outPool A host c) he).mp (Q.root_mem j))).elim
       | some v =>
         cases u with
         | inl j =>
