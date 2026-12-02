@@ -315,14 +315,14 @@ pairsearch variant on 10 vertices with a fixed K3 component would remove that li
 - **LADDER3** (exterior/ladder3.py, ladder3.out): above n0 = 13, use min-degree deletion (δ ≤ ⌊2e/n⌋) and
   pancyclicity+EG instead of CH. With CH up to 13 only: U(14) = 42 and U(15) = 48 < 50, so (0,7) is closed. (1,6) needs CH up
   to 12 only (U(13) = 39 < 40). The (2,5) K6·K6 uniqueness needs CH up to 11. **CH(14) is not used.**
-- **CH(9)…CH(13) are now Lean theorems** (core Lean, no Mathlib,  on concrete certificates only):
+- **CH(9)…CH(13) are now Lean theorems** (core Lean, no Mathlib, `decide +kernel` on concrete certificates only):
   - lean/src/K4D10S/ChordSound.lean: binary certificate trees T (forb with 8-cycle witness / degree leaf / split on a pair),
     checker chk, and **chk_sound**, proved by an invariant Inv (A ⊆ E(g), F ∩ E(g) = ∅). Also split_comb / forb_comb for
     splitting one certificate across modules, cyc_inv, ch_of_chk.
-  - lean/src/K4D10S/CH/N{n}L{L}.lean: theorem  for each 9 ≤ L ≤ n ≤ 13. For every g : Nat → Nat → Bool that is
+  - lean/src/K4D10S/CH/N{n}L{L}.lean: theorem `ch` for each 9 ≤ L ≤ n ≤ 13. For every g : Nat → Nat → Bool that is
     symmetric and loopless, has min degree ≥ 4 on 0…n−1, is C8free n, and contains the cycle 0…L−1, it derives False.
   - 116 modules (101 sub-modules ≤ 90 degree-leaves each, plus 15 tops), all rc = 0, max VmHWM 782 MiB.
-  - Axioms of every : [propext, Classical.choice, Quot.sound]. No sorry, admit or native_decide.
+  - Axioms of every `ch`: [propext, Classical.choice, Quot.sound]. No sorry, admit or native_decide.
 - Still informal: relabelling a Mathlib SimpleGraph so that its long cycle is 0…L−1, Dirac (K4D11 has it), the Mathlib
   bridge for C8free / min degree, and LADDER2/3 as Lean inductions (split at a cut vertex, vertex deletion).
 - §T re-run with the fixed dense routine (ps20b.out): identical, 32,169,748 nodes, 220 survivors, 0 non-hub.
