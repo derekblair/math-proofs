@@ -146,8 +146,8 @@ theorem outwardStar_diam_le_two {D : Type*} (c : D) : (outwardStarGraph c).diam 
       exact le_of_eq (SimpleGraph.dist_eq_one_iff_adj.mpr e)
   obtain ⟨u,v,eq⟩ := SimpleGraph.exists_dist_eq_diam (G := outwardStarGraph c)
   rw [← eq]
-  have h := (outwardStar_connected c).dist_triangle u c v
-  rw [SimpleGraph.dist_comm (G := outwardStarGraph c) u c] at h
+  have h := (outwardStar_connected c).dist_triangle (u := u) (v := c) (w := v)
+  rw [SimpleGraph.dist_comm (G := outwardStarGraph c) (u := u) (v := c)] at h
   have hu := rootDist u
   have hv := rootDist v
   omega
