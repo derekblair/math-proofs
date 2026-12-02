@@ -133,3 +133,20 @@ n_5 = 3: z is a C-neighbour of 5 and 5's other C-neighbours w2, w3 see none of 2
 **Hence the (7,0) cell is closed with no solver** (abstraction w70d + SL + K4P/K4P′ + the class lemmas). Each lemma is a
 fixed explicit-witness argument (one to three cases, explicit 8-cycles), well inside the ≤ 100-leaf Lean style.
 Numeric side-conditions are checked in checks/hand70_check.py.
+
+## §N. (4,3): U-only extended abstraction ext43 (2026-12-01 18:48 PST; native, Neon review pending)
+Setting: cell (4,3), G[U] = K4 − F, cap_x = 10 − deg_U(x), n_x = C-neighbours of x outside U (in Q or W), Σ n_x = need.
+By downward closure (§M note) it suffices to kill every abstraction-bad m of F at e = e(Q) that QH (§J) leaves open.
+For such m, search/ext43.py derives, with **no Q information**:
+1. (SL) c(x,y) := |N_out(x) ∩ N_out(y)| ≥ min(m_x, m_y) − 2 for every F-pair x ≁ y.
+2. (Triple pigeonhole) for any pair x, y and v ∉ {x,y} with xv, yv ∈ F: both common sets lie in N_out(v), |N_out(v)| ≤ cap_v,
+   so r(x,y) := |N(x) ∩ N(y) − U| ≥ c(x,v) + c(y,v) − cap_v.
+3. (4-connector C8) for a cyclic order x1 x2 x3 x4 of U, if the four lower bounds r(x_i, x_{i+1}) sorted satisfy
+   r_(i) ≥ i (i = 1..4), greedy choice gives distinct a_i ∈ N(x_i) ∩ N(x_{i+1}) − U and x1 a1 x2 a2 x3 a3 x4 a4 x1 is a C8.
+Result: **151 of the 233 QH-open (4,3) jobs closed** (every bad vector killed). 82 jobs (261 vectors) remain, by F:
+star {12,13,23} ×37, {13,23} ×14, {01,23} ×14, {23} ×5, {03,13,23} ×5, {03,12,13,23} ×5, {01,03,12} ×1, ∅ ×1;
+by Q: C7_14 ×24, C7_13 ×20, C7_15 ×18, C7_16 ×8, C6_15 ×6, C6_14 ×3, C6_13 ×2, K5+K3 ×1. ext43.json lists them.
+Solver ablation on C7_13_135 / star / m = (7,9,9,9) (search/ablate.py, typecp2x = typecp2 with switchable families):
+INFEASIBLE stays INFEASIBLE without core/core strong-clique, without SL, without 1-connector cycles; it becomes FEASIBLE
+without the core/ext strong-clique rule or without the pure core 8-cycles (k = 8). So the remaining residues need
+Q-aware lemmas built from (i) core cycles in G[U ∪ Q] and (ii) the cover rule for W-neighbours (QH(b)).

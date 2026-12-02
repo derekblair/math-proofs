@@ -88,3 +88,12 @@ Binding checks, done natively; Neon must re-check them all:
    Neon review pending).
 6. Not yet done: the Lean formalization of SL, K4P, K4P′ and the class lemmas, plus the w70d abstraction tree at Δ=10 (K4D11 W70
    tree style). The (7,0) closure is now solver-free but **not Lean**.
+
+## E23. Self-review of §N (ext43), 2026-12-01 18:58 PST
+1. SL is applied with n_x counting C-neighbours in Q as well as W; SL never needed the neighbours to be in W. ✓
+2. Triple pigeonhole: c(x,v) counts vertices of N_out(x) ∩ N_out(v) ⊆ N_out(v) (G-neighbours outside U), and
+   |N_out(v)| ≤ 10 − deg_U(v) = cap_v. Valid for x ~ y or x ≁ y. ✓
+3. Hall on lower bounds: if each of 4 sets has size ≥ its rank in sorted order, choose greedily from the smallest. ✓
+   Connectors may lie in Q or W; only distinctness and adjacency are used. ✓
+4. r(x,y) for an F-pair also takes c(x,y) itself (max). ✓  Consecutive U-pairs can be adjacent in G; the cycle uses no U-edge. ✓
+5. Limitation: ext43 ignores Q completely, so it cannot close jobs whose bad vectors are only killed by Q-structure.
