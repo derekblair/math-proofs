@@ -1,0 +1,31 @@
+# Triangular contraction excludes genuine disconnected two-pole exteriors
+
+Write D={4,8,16,...}. Assume the established least-order EG counterexample with articulation, chordless hexagon interface, and disconnected four-joint exterior as in [PR #233](https://github.com/derekblair/math-proofs/pull/233). The original graph has order 2(|X|+|Y|)+13; the exterior consists of disjoint simple connected two-poles X,Y, with their two distinct original joints of degree two and every other vertex of degree ≥3 in its component. The fixed old scaffold can close any one actual portal path in X and one in Y to a simple old cycle using additional length s, where s=6 for same-side or unmatched pairing and s=8 for matched pairing (the earlier established actual double-excursion masks). No nonactual/no-(D+1) mask is used in this proof.
+
+A **cubic triangle** in an exterior component means that all its three vertices have degree three within the component. Call a component *triangle reducible* here if one can choose disjoint cubic triangles so that all remaining (uncontracted) vertices form an independent set. In particular this applies if all nonportal vertices lie in cubic triangles. Distinct cubic triangles of a C4-free graph are automatically disjoint: sharing an edge gives a C4 along the two remaining arms, and sharing only one vertex would give that vertex at least four neighbors. No portal, which has degree two, can be in a selected cubic triangle.
+
+## Exact contraction and expansion
+
+Contract each selected triangle to a single vertex. A loop from outside is impossible in the original simple triangle. Any two parallel edges between two contracted triangles would lift to an original C4 using the direct edge between their distinct endpoints in each triangle. Those endpoints are distinct because each triangle vertex has a unique exterior edge. Two parallel edges between one ordinary vertex and one contracted triangle would give an original C4 using the length-two arc between the two distinct entry points in the triangle. Parallel edges between two ordinary vertices are already absent. The base graph is therefore simple. Each contracted vertex has degree three because its three original exterior edges remain distinct. Every ordinary vertex, including each distinct uncontracted portal, retains its exact degree. In particular the base again has just two degree-two portals. This proof does not require their original separation to be preserved under contraction.
+
+For any simple base path or cycle of length l with t contracted vertices along it, excluding endpoints of the path (the endpoints we use are ordinary), all old lengths in [l+t,l+2t] are achievable. Each contracted vertex presents two distinct incident marked edges, so its traversal can be lifted by the internal triangle edge or by its length-two complementary arc, independently in different selected triangles. Ordinary vertices lift unchanged. The lifted route is simple: a simple base route uses each ordinary vertex and each distinct triangle at most once.
+
+For any simple base cycle of length d, write d=t+r with r ordinary vertices. Independence of the ordinary set gives r≤t, so the lift interval [d+t,d+2t] contains 2d. Hence a dyadic base cycle would yield an old one, and the base is dyadic-free. For any simple base portal path of length l, it has t triangle vertices and r ordinary vertices including its two ends, so l+1=t+r and r≤t+1. In particular l+t≤2l−1≤l+2t; every such path has a simple old lift of length 2l−1. These conclusions only use independence to obtain the stated per-cycle and per-portal-path count inequalities, so the proof would also work for any family of selected triangles for which those inequalities hold on the relevant routes.
+
+## Strict smaller-graph contradiction for two reducible poles
+
+Suppose X and Y are both triangle reducible. Set j=s/2−1, so j=2 for same-side/unmatched and j=3 for matched. Join the bases at both ends. For j=2, add one edge between the first pair of portals and one edge between the other pair. For j=3, replace one new edge by a length-two path with a fresh midpoint. These are simple operations between initially disjoint vertex sets with distinct portal ends, so no common-neighbor condition in either base is needed. For j=2 degrees are all at least three. For j=3 only the midpoint has degree two; identify its copies in two disjoint copies of this entire graph to obtain minimum degree three, with every simple cycle contained in one copy. The order is at most 2(|X|+|Y|+1)−1, strictly smaller than the original order 2(|X|+|Y|)+13.
+
+By least order, there is a dyadic cycle in a single joined-base copy. It is not in a base (both are dyadic-free). Thus it uses the two added connectors and one actual simple base portal path of length x in the first and y in the second, with d=x+y+j∈D. Lift these actual paths at old lengths 2x−1 and 2y−1. The original scaffold joins them to an old simple cycle of length
+
+    (2x−1)+(2y−1)+s = 2(x+y+j) = 2d,
+
+a contradiction. This excludes the stated triangle-reducible disconnected branch at every order, for all three pairings.
+
+## One reducible component: a dominance obstruction, not a general exclusion
+
+Keep Y uncontracted and contract only a triangle-reducible X; perform the same strictly smaller comparison. It provides a dyadic witness d=x+y+j with a base portal path of X of length x through t contracted vertices and an actual Y portal path of length y. If any Y portal path length y' lies in
+
+    [x+2y−2−2t, x+2y−2−t],
+
+one could lift the X path and use that actual independent Y portal path to form an old simple cycle of length 2d, as this interval is just 2d−s−[x+t,x+2t]. Thus that interval is necessarily disjoint from the whole Y spectrum. In particular y as its own alternative is impossible when y≤2t−x+2 (the lower lift condition holds automatically since t≤x−1 and y≥1). When every nonportal vertex of X is covered by the selected triangles, t=x−1 for any base path, so every possibly offending witness must have y>x. Consequently if the base portal distance of such an X is at least the longest actual Y portal path length, one triangular side already suffices for contradiction. This dominance is a further hypothesis; it is not automatic.
