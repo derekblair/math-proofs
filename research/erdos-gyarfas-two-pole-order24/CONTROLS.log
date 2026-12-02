@@ -1,0 +1,42 @@
+n=6 c4/c8free fixed-port degree-feasible tested for c16=0
+n=7 c4/c8free fixed-port degree-feasible tested for c16=0
+n=8 c4/c8free fixed-port degree-feasible tested for c16=0
+n=9 c4/c8free fixed-port degree-feasible tested for c16=0
+n=10 c4/c8free fixed-port degree-feasible tested for c16=0
+n=11 c4/c8free fixed-port degree-feasible tested for c16=0
+n=12 c4/c8free fixed-port degree-feasible tested for c16=0
+n=13 c4/c8free fixed-port degree-feasible tested for c16=0
+n=14 c4/c8free fixed-port degree-feasible tested for c16=0
+n=15 c4/c8free fixed-port degree-feasible tested for c16=0
+n=16 c4/c8free fixed-port degree-feasible tested for c16=0
+n=17 c4/c8free fixed-port degree-feasible tested for c16=0
+n=18 c4/c8free fixed-port degree-feasible tested for c16=0
+n=19 c4/c8free fixed-port degree-feasible tested for c16=20
+manifest_sha256=cd7983a249685e22711992a3c26f396f18c75eec20dc109946fb4bb8afc59cad roots_digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 cursor_digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+order=6 done=0 active=0 unstarted=0 found=0 total=0 slices=0 nodes=0 leaves=0 prep=93
+manifest_sha256=7bdb6cddbb9989ac09ed045a3b97c4ba2d5c5efe07c8c47da2a8fb896ef4d205 roots_digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 cursor_digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+order=7 done=0 active=0 unstarted=0 found=0 total=0 slices=0 nodes=0 leaves=0 prep=300
+manifest_sha256=67ce7be2663cc62a0d2b27885eb5511d7c1ab929c949075506a5e0439a198f92 roots_digest=e2a41bbd33a81087f315525e272079c202d96c65c9af12568e60474faece1671 cursor_digest=f64c88557c0c540e8e3f2313b893ba14a0d73ea3cf5df3c4122f099a1be4304e
+order=8 done=64 active=0 unstarted=0 found=0 total=64 slices=64 nodes=783 leaves=0 prep=206
+manifest_sha256=5de038422b68d0486d3b8563f1d80b8eceab35940eecc4b99e6f4627f9910826 roots_digest=f2a8fdba8c33c96f8f4a24914d36f7a7393d3ff4daaef4bc602f7979d92cd9fd cursor_digest=335400bd95075b0c8b185743d77f68e8e80a29fedec4da27d49f8576107ec987
+order=9 done=64 active=0 unstarted=0 found=0 total=64 slices=64 nodes=2977 leaves=0 prep=228
+manifest_sha256=4ece507080451f0cb1a4abff4d3df0bc3d48411ab7cf79d32a096233a6d4019a roots_digest=7322579918798f7b190ddbc0ff1cb422667a8f70eaeb27536df0c9a3921afa65 cursor_digest=82c562ba581bed82bcb08c88a2579eeded16279cf31265c7073fffb14082a8ad
+order=10 done=64 active=0 unstarted=0 found=0 total=64 slices=64 nodes=9807 leaves=0 prep=230
+manifest_sha256=421a98f7f33175a7d8ed2a2419c0860698dcf4ce03dfe12befad9dd77a6e47dc roots_digest=6b9f8d4d6682120f2aa94e84eb8cdc14d4417340b83ae38f0691da2908e21e1a cursor_digest=582abb207a3392e0220949b547f367ec704ee0bf3b596ee2e938375f8a439bfe
+order=11 done=64 active=0 unstarted=0 found=0 total=64 slices=64 nodes=29584 leaves=0 prep=199
+manifest_sha256=ed01bc99399c4a65d001eac958ab56e5a9394ce6e06345ea4ebb416f35f148fb roots_digest=1d869f8592945d387b2c5923b8713176b974b0e95a3d42a21a19246bb886b6d7 cursor_digest=8cef4b40babd2f63734bc0f99016e5e79bb70ffcf60246e26b3cfb97a06109be
+order=12 done=64 active=0 unstarted=0 found=0 total=64 slices=64 nodes=85050 leaves=0 prep=193
+manifest_sha256=9bde270d9a339c5c332d41ba68fcc07ae61bb2ecca98e1fff4e7c705904530f8 roots_digest=252423b788256719faa2476c359bf4fe97b42cbd5d4a7536346ab7f26437c21a cursor_digest=b1b92fa084058dcd04a8dc543270624a0ac7af4c085789f092dc34a0aaf0bba7
+order=13 done=64 active=0 unstarted=0 found=0 total=64 slices=67 nodes=245070 leaves=0 prep=193
+manifest_sha256=d0de11281fd2b43911ba2560d5396ecd2cb168d9638d90f56695f6e89c474d86 roots_digest=3a26d0fa35b8423e5a84531101111b910461b8202799ff9e1738756f8f9fa497 cursor_digest=e740099c764c14cd85072205a8136417c997c86ccf9a05536b074f11f3d7248c
+order=14 done=64 active=0 unstarted=0 found=0 total=64 slices=80 nodes=720205 leaves=0 prep=193
+manifest_sha256=4c35bfe5cb04253ecd5f2f7fa72d5f9f3159c8159fd5c6729c41746fb3bdd0a3 roots_digest=4137fd0fa4943bee7b07f2135e3db97386e3d000e36956b4c48ad44865a97824 cursor_digest=38e06f28d0edf7950d22e6152d9c5fd8370eacaf5519ddf18ba86fe270ac18e3
+order=15 done=64 active=0 unstarted=0 found=0 total=64 slices=133 nodes=2166639 leaves=0 prep=193
+manifest_sha256=329e0dcb859e50be53db93705edd3474b496f7a299ecf173a65f15d79be25ce6 roots_digest=13e0e825a93406489f138e2ef85f021ee1d111d467daf5e8d6329a40d9ea33a3 cursor_digest=5e628d2917ef8fc8b27bad1a2139eea089b7b8a21387b5a4be374fbe6a7a124f
+order=16 done=64 active=0 unstarted=0 found=0 total=64 slices=309 nodes=6678511 leaves=0 prep=193
+manifest_sha256=e916ad5276a12b57693a8d1ecd31fbb1c005283133f8f8ce38a0997c9bee21c8 roots_digest=003d7cf5364caaf083a141319008aec537ecf42fa94183755612319d99272480 cursor_digest=22f527fbf36d5a9bced9934d41f375d0742ca5e44575d565b819739e5ac14153
+order=17 done=64 active=0 unstarted=0 found=0 total=64 slices=886 nodes=21171610 leaves=0 prep=193
+manifest_sha256=9b5e42a75da488413b922dc6dccd42d861f13d3b4d98974e4175051600256aec roots_digest=333fe5063df148367e7e9f95f33667f1c70b131c9dff287ce90ef8c491f1cca4 cursor_digest=15afb59608938e77a8e4f0d3d215c43f18515ba61ef37c24dc64f94d94138556
+order=18 done=64 active=0 unstarted=0 found=0 total=64 slices=2702 nodes=69514168 leaves=0 prep=193
+manifest_sha256=4bc903d567eb606d333cd1c82c9bad776c17f2b1849e259982179aa930c2e09c roots_digest=c9a1d50f8df02f0a957449df9ad49df5bcd84a53ed24189ec9d592bf36f4e607 cursor_digest=afcd69f02a93acca9d81cf46a97abe9c1823351c46c07f9b4a7fff919ae0150f
+order=19 done=64 active=0 unstarted=0 found=0 total=64 slices=206 nodes=237751315 leaves=20 prep=193

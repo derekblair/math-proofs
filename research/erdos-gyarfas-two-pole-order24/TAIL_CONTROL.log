@@ -1,0 +1,10 @@
+INIT 17 32 55
+AUDIT 17 32 55
+manifest_sha256=243ea580c2857970bdca23ffdb2fa0112ba11a74f5d5c4a54a824c88fc587d3a roots_digest=49ed561d50b54a39f78fbdbad515de8bc73eccb5a3f6eb021ed67bd68e221ea1 cursor_digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+order=17 done=0 active=0 unstarted=363 found=0 total=363 slices=0 nodes=0 leaves=0 prep=0
+TAIL COMBINED n=17 parent_roots=32 tail_roots=363 done=0 active=0 unstarted=363 found=0 slices=32 nodes=5071 leaves=0 prep=55
+ORDER 17 SHARDS 32 DONE 32 PART 0 UNSTARTED 0 FOUND 0 STEPS 21171748 TESTED 0 PREP 55
+ORDER 17 SHARDS 363 DONE 363 PART 0 UNSTARTED 0 FOUND 0 STEPS 21166677 TESTED 0 PREP 0
+order=17 done=32 active=0 unstarted=0 found=0 total=32 slices=60 nodes=21171748 leaves=0 prep=55
+TAIL COMBINED n=17 parent_roots=32 tail_roots=363 done=363 active=0 unstarted=0 found=0 slices=398 nodes=21171748 leaves=0 prep=55
+EXACT SPLIT CONTROL PASSED ./tailtest.usxXtu

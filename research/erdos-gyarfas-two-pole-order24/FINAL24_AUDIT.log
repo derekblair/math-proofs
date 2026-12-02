@@ -1,0 +1,21 @@
+shard.cpp: OK
+shard-fixedc8.cpp: OK
+order23-reference.cpp: OK
+driver.py: OK
+snapshot.py: OK
+tail.py: OK
+tail_chain.py: OK
+controls.sh: OK
+tail_control.sh: OK
+tail_control19.sh: OK
+verify_final.sh: OK
+AUDIT 24 256 2218
+manifest_sha256=5b603dc88fc9a07fe9d65869b3528318af0451d2887af6e75a8ff6052ddf8f9e roots_digest=1b80bc0bc2b0a117475505b5c04f55e87822fb4cd6d01d8cff6e74a029317901 cursor_digest=f3e0472d21d52b9ca9a848e6d6211c8597f35508f4fb99609e1abd25feba4da8
+order=24 done=250 active=6 unstarted=0 found=0 total=256 slices=2500 nodes=43422788224 leaves=24825 prep=2218
+AUDIT 24 256 2218
+manifest_sha256=4bbc8d71c50819cfc1ec71421273065a1fcd3c8c037de19f693925a1ca814596 roots_digest=899d58058773bc476441b0e4710c0eb8f543088665cba04f42a7c466a1f41baf cursor_digest=f8ffc7f5faece250d9129cbfb4d3be590fb6e9e7dc191dedd7246d4c8343fac7
+order=24 done=164 active=5 unstarted=0 found=0 total=169 slices=4805 nodes=110608822654 leaves=59010 prep=0
+TAIL COMBINED n=24 parent_roots=256 tail_roots=169 done=164 active=5 unstarted=0 found=0 slices=7305 nodes=154031610878 leaves=83835 prep=2218
+manifest_sha256=3c396067f02d0140c8513cc32f7a4237eb46a464fd689bad130be379655bc65b roots_digest=c6677eeab896fa2310522ea39beac99586f992fb697cd51ad52e580a5b7414c3 cursor_digest=97e5eb2d7e10819d1cb595eda6fc8e679896efb3ee61c94d5e7786e367720868
+order=24 done=137 active=0 unstarted=0 found=0 total=137 slices=1027 nodes=22916757545 leaves=5629 prep=0
+TAIL COMBINED n=24 parent_roots=169 tail_roots=137 done=137 active=0 unstarted=0 found=0 slices=8332 nodes=176948368423 leaves=89464 prep=2218
