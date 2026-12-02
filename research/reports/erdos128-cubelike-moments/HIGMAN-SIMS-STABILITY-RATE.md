@@ -15,6 +15,9 @@ not claimed to be numerically useful. It relies on the
 and the [exact nonedge-root rank witness](HIGMAN-SIMS-EQUALITY.md).
 No Lean verification, independent review or solution of all #128.
 
+The case Δ=0 is already the exact equality theorem, so in the
+bounds below assume e>0.
+
 ## A. Extract two local mean-square estimates
 
 Use a_x=deg(x)/N and c_xy=|N(x)∩N(y)|/N. Put a₀=11/50,
