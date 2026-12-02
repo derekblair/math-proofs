@@ -39,3 +39,29 @@ Sources (checked 2026-12-01): Lean 4.12.0 release notes — bv_decide proofs "us
 Lean.Elab.Tactic.BVDecide §Axioms; reference "Validating a Lean Proof" (shows as Lean.trustCompiler); the bv_decide
 paper (PACMPL, doi 10.1145/3763167) §4.5: kernel-only LRAT checking is too slow in practice. Std.Tactic.BVDecide.LRAT.check_sound
 itself is a kernel theorem, so `check proof cnf = true` by `decide` would be axiom-clean, but only for tiny proofs.
+
+## rev 2 (2026-12-01 ~17:30 PST) — ERRATUM to §1 and the certificate route
+- §1 claimed that kernel-checking LRAT is "far over the caps". That is wrong as a blanket claim. This box already has
+  **LRATK2** (/workspace/research/LRATK), a kernel-reducible verified LRAT checker with axioms [propext, Quot.sound],
+  independently verified (VERIFY_M6.md PASS, 2026-11-28). Measured: d3n10 (14,579 clauses, 2,086 core after trimming)
+  in 81 modules, global peak 1.49 GiB (over our 1000 MiB cap; the per-module split must be finer). The M6a certificates
+  used 0.86–1.07 GiB per module, with about 480 MB of that as fixed baseline. So LRAT certificates of up to roughly 2k
+  trimmed core clauses per module fit under 1000 MiB.
+- Consequence: a residue can be certified in Lean if (1) it is encoded as a pure CNF (no CP-SAT integer counts),
+  (2) CaDiCaL LRAT plus gen_lratk2 trimming gives a small core, and (3) there is a Lean **bridge** theorem: "a graph
+  configuration violating the cell gives a satisfying assignment of this CNF". (3) is the expensive part (cf. the M6b
+  bridge: 13 modules, 3,070 lines). The typecp2 type-count model is not a CNF and its bridge involves Hall conditions on
+  counts, so a typecp residue needs a **new graph-level CNF encoding** with a simple, formalizable bridge.
+- Residues by route:
+  - (3,4): now fully explicit (QH + Hub′), so it goes to Lean as explicit witnesses.
+  - (4,3): QH closes 1,237 of 1,470 jobs. The 233 left (all have admissible (S,T) pairs, i.e. W-neighbours possible; 32 have
+    6- or 8-vertex Q) are not closed by the slot-counting refinement (search/slot43.py: 0 of 201 closed; spare(Q) ≈ 42–46
+    is far above the forced incidences). Route: graph-level CNF + LRATK2, or new structural lemmas (U–Q connector paths).
+  - (7,0): 13 bad vectors in 5 G[U]-classes. In each, every vertex sits at or near its cap and the obstruction is the
+    sharp-lemma lower bound r = min − 2 for low-n pairs (n = 2, 3), so the SDR abstraction cannot close them. Route: same
+    as (4,3).
+  - geng facts ((1,6), (0,7)): a degeneracy route (delete a min-degree vertex: ex(14, C8 ∩ no-dense-7) bound from
+    ex(13) + δ) still rests on ex(n, C8) for n ≤ 13, which is enumeration. A formal route would again be CNF + LRATK2
+    (Turán-type instances, size unknown) — not attempted.
+- Verdict unchanged for Wed 23:00: no unconditional Lean. A follow-up project after Neon quota returns would be:
+  graph-level CNFs for the residues, then LRATK2 (feasibility first: CNF sizes and trimmed cores).

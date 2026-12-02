@@ -59,3 +59,9 @@ only by CP-SAT relaxations without Lean-checkable certificates. No PR until ever
 - Lemma Hub needs "every cover contains ≥ 2 hubs". It holds for Q9_0 and Q9_2 (hub triangle) and FAILS for Q9_1
   (self-caught: cover {8} ∪ leaves), so Q9_1 stays CP-SAT-only. Neon: recheck incidence counting when a W-vertex sees 2 hubs.
 - The (3,4) JOBFAIL is now closed by QH alone; the CP-SAT rerun (rerun34.sh) stays as an independent cross-check.
+
+## E20 (rev 5, 2026-12-01 ~17:30 PST) — self-erratum on LEAN_PLAN §1
+- "Kernel LRAT is far over the caps" was overstated: LRATK2 (verified, [propext, Quot.sound]) handles cores of about 2k
+  clauses per module at 0.86–1.07 GiB. Binding: any Lean plan for the residues must size its CNFs and trimmed cores
+  against LRATK2's measured scaling before claiming GO or NO-GO.
+- (4,3) slot-counting refinement tested and rejected (0 of 201). Recorded so it is not retried.

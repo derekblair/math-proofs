@@ -72,11 +72,12 @@ sets exists, no x ∈ U has a W-neighbour, so n_x ≤ A(Q) for every x ∈ U.
   vector m has max m > A). The other 233 → CP-SAT (cells43.jsonl).
 - (3,4): search/qfilter34.py closes 78 of 81 Q (3·A < need), including all ten (K7−4)+K3 (so the cells34 JOBFAIL
   K7−4_2+K3 is closed by QH; the CP-SAT rerun is only a cross-check).
-**Lemma Hub ((3,4), Q9_0 and Q9_2: hubs h1,h2,h3 forming a triangle, joined to most of 6 independent leaves).** Hub
-spare degrees sum to ≤ 7 (Q9_0: 3+2+2; Q9_2: 2+2+2). Every cover of C[Q] contains ≥ 2 hubs (it covers the hub triangle); |N_Q(x)| ≤ A = 4 so x ∈ U has ≥ n_x − 4 ≥ 5
-W-neighbours. If x sees ≤ 1 hub, its ≥ 5 W-neighbours each need a hub (≥ 6 incidences with x's own), leaving ≤ 1 for the
-other two U-vertices, which need ≥ 2 each. So each of x, y, z sees exactly 2 hubs. For a non-adjacent pair x, y (exists
-as e(G[U]) ≤ 1) pick h1 ∈ N(x), h3 ∈ N(y), h1 ≠ h3, h2 the third hub, leaves ℓ1 ~ h1,h2 and ℓ2 ~ h2,h3, and c ∈
-N^C_x ∩ N(y) off the path (sharp lemma: ≥ 7 choices): (leaves adjacent to all hubs exist: 5 of them) x h1 ℓ1 h2 ℓ2 h3 y c x is a C8. ∎
-**Q9_1** (hub edge 6–7 missing, so the cover {8} ∪ leaves has one hub): Lemma Hub does NOT apply; closed only by
-typecp2 (INFEASIBLE). It is the single (3,4) case without an explicit-witness proof.
+**Lemma Hub′ ((3,4), Q9_0, Q9_1, Q9_2; supersedes Lemma Hub, rev 4).** Q = hubs {h1,h2,h3} + 6 independent leaves.
+(i) Any two leaves are joined by a 7-vertex path L h L h L h L, so a P7-free set has ≤ 1 leaf (search/hub3.py).
+(ii) Hence an admissible pair (S,T) for a C-edge xa (a ∈ W) has ≤ 2 leaves in S ∪ T, so the cover S ∪ T contains all 3
+hubs (a cover missing hub h contains all ≥ 5 leaves at h); hub3.py confirms over all 39 admissible pairs.
+(iii) Hub spare degree Σ_h (Δ − deg_Q h) ≤ 8 (Q9_0: 7, Q9_1: 8, Q9_2: 6). Let h_x = #hubs at x. |N_Q(x)| ≤ h_x + 1 ≤ 4,
+so x has ≥ n_x − 4 ≥ 5 W-neighbours, each seeing the 3 − h_x missing hubs. h_x = 0 gives ≥ 15 incidences, impossible, so
+every h_x ≥ 1. If some h_x ≤ 2, the incidences are ≥ 5 (x's distinct W-neighbours) + h_x + h_y + h_z ≥ 8, and = 8 forces
+n_x = 9 and Q9_1 with e(G[U]) = 0, where n_x = 10 gives ≥ 6 + 3 = 9. If all h_x = 3, there are 9 incidences. Every case
+exceeds the spare. ∎ So (3,4) is closed entirely by explicit lemmas (QH + Hub′); typecp2 is now only a cross-check.
