@@ -31,7 +31,10 @@ theorem diameter_four_exact_threshold (n m : ℕ) (hn : 2 ≤ n) :
       diameter_four_sharp_lower c hn'
     have small' : m ≤ 2*Fintype.card (Fin n)-3 := by simpa only [Fintype.card_fin] using small
     let e : Fin m ↪ Fin (2*Fintype.card (Fin n)-3) :=
-      ⟨Fin.castLE small',by intro x y h; exact Fin.ext (congrArg Fin.val h)⟩
+      ⟨Fin.castLE small',by
+        intro x y h
+        have hv := congrArg (fun z : Fin (2*Fintype.card (Fin n)-3) => z.val) h
+        exact Fin.ext hv⟩
     let C x y := B (e x) (e y)
     have TC : Tournament C := ⟨fun x => TB.irrefl (e x),
       fun h => TB.asymm h,fun h => TB.complete (fun he => h (e.injective he))⟩
