@@ -203,3 +203,16 @@ Binding checks, done natively; Neon must re-check them all:
    not trusted.
 4. The run was a CH-only build, started after the gen43 independent check agreed. The gen43/(4,3) Lean build has not
    been started.
+
+## E33 (2026-12-01 21:21 PST) — self-critique of §U
+1. QH is re-implemented in C (q43search.c). It agrees with qfilter43b on all 365 list graphs (consist.py), but has no
+   independent check on non-list labelled graphs beyond the up-closure argument. The indep agent could re-derive it.
+2. Up-closure needs every QH ingredient to be monotone. Ham-free (7-vertex paths) and the 6-path condition use C[Q]
+   paths only: OK. Cover: OK. A: OK. Mreq is independent of Q: OK.
+3. The degree-sort WLOG is applied to the final graph; degprune only removes nodes none of whose completions is sorted.
+   Sound.
+4. Survivors with an isolated vertex were dropped as "6-vertex Q". Correct because singletons are W-vertices, not Q.
+   The 6-vertex enumeration is separate and covers all 12–15-edge sorted graphs.
+5. The shape lemma (i) is hand-done. Easy, but it should go into Lean as an explicit finite case split on partitions.
+6. The permutation maps send a survivor to a list entry. The closures of list entries come from gen43 etc., which are
+   label-invariant statements; Lean needs a transport lemma (cell closure under graph isomorphism).

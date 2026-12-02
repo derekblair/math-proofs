@@ -326,3 +326,43 @@ pairsearch variant on 10 vertices with a fixed K3 component would remove that li
 - Still informal: relabelling a Mathlib SimpleGraph so that its long cycle is 0…L−1, Dirac (K4D11 has it), the Mathlib
   bridge for C8free / min degree, and LADDER2/3 as Lean inductions (split at a cut vertex, vertex deletion).
 - §T re-run with the fixed dense routine (ps20b.out): identical, 32,169,748 nodes, 220 survivors, 0 non-hub.
+
+## §U. (4,3) Q-list completeness without the atlas (computational; 2026-12-01 21:21 PST; native, Neon review pending)
+**What is needed.** §H/§J/§P close every job (Q, F), where Q runs over the networkx-atlas list: connected graphs on 6 or 7
+vertices with 12–17 edges (365 graphs), plus K5+K3, K5+P3 and K5−e+K3. Completeness means every possible Q is
+isomorphic to a list entry.
+**(i) Shape of Q (hand).** Q is the union of the non-singleton components of the T = 3 part, with Σ⌊|Q_i|/2⌋ = 3 and
+12 ≤ e(Q) ≤ 17 (≤ 11 is wud, ≥ 18 is K7C). The size multisets are {7}, {6}, {5,3}, {5,2}, {4,3}, {4,2}, {3,3,3}, {3,3,2},
+{3,2,2}, {2,2,2}. Only {7}, {6} and {5,3} can reach 12 edges: {5,2} ≤ 11, {4,3} ≤ 9, and the rest are smaller. For {5,3}, 12
+edges force (K5, K3), (K5, P3) or (K5−e, K3). On 6 vertices any graph with ≥ 12 edges is connected (disconnected ≤ 10).
+On 7 vertices, ≥ 12 edges with no isolated vertex forces connectivity (6+1 is excluded; {5,2} ≤ 11, {4,3} ≤ 9).
+**(ii) Up-closure.** For fixed e and F, QH-closure of (Q, F) is up-closed in the edges of Q. Adding edges shrinks the
+Ham-free sets, the admissible pairs (cover is harder, and Ham-free and 6-path-free are both harder) and A(Q), while the
+bad-vector set depends only on (F, e). QH closes all F at e iff Q has no admissible pair and A(Q) < Mreq(e), where
+Mreq(e) = min over F and abstraction-bad minimal m of max m = 10, 9, 8, 8, 7, 7 for e = 12…17 (qlist/mreq.py).
+**(iii) Search (qlist/q43search.c).** Labelled graphs on 0…6, with include/exclude branching over the 21 pairs in a fixed
+order. WLOG degrees are non-increasing (relabel by sorting degrees), so a node is pruned when some i < j has
+max-possible deg(i) < current deg(j). Leaves: COUNT (cannot reach e edges), QH (the included edges already QH-close every
+F, so every completion does by (ii)), DEG (sorting violated). Survivors are complete graphs with exactly e edges.
+Result (q43search.out):
+| e | nodes | QH leaves | survivors (no isolated vertex) |
+|---|---|---|---|
+| 12 | 87,703 | 5,524 | 259 |
+| 13 | 70,525 | 4,991 | 94 |
+| 14 | 50,999 | 3,722 | 23 |
+| 15 | 32,580 | 2,384 | 7 |
+| 16 | 18,119 | 1,350 | 1 |
+| 17 | 8,489 | 623 | 0 |
+Survivors with an isolated vertex are 6-vertex Q's, which are handled next.
+**(iv) Explicit isomorphisms (qlist/isomap.py → isomap.json).** Each of the 384 seven-vertex survivors, and each of the 31
+degree-sorted labelled 6-vertex graphs with 12–15 edges (QH is not used for 6-vertex Q), maps to a list entry by an
+explicit permutation. Each map is checked by applying it to the edge set. 0 unmapped. 85 distinct list entries are hit.
+**Consistency (qlist/consist.py, using qfilter43b's own Python QH):** a list entry is hit iff it is 6-vertex or not
+QH-closed for every F. 0 mismatches. Every Q with a QH-open job (88, including the three 8-vertex ones) is hit, apart
+from the three 8-vertex ones covered by (i).
+**Conclusion:** every possible Q in (4,3) is either QH-closed for every F by a leaf certificate of (iii), or isomorphic, by
+a listed permutation, to a list entry whose jobs §J/§N/§O/§P close. The atlas is no longer trusted. What remains trusted is
+the search code (C), not yet a Lean object.
+**Lean size:** 268 k nodes (about 18.6 k QH leaves, 37 k COUNT leaves, 78 k DEG leaves), plus 415 permutation checks.
+At ChordSound-like costs that is about 300+ modules, and QH leaves are expensive in the kernel (128 × 128 pair scan).
+Reduction ideas are in LEAN_PLAN rev 7.
