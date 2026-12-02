@@ -1,6 +1,6 @@
 # Mathematics manuscript collection
 
-**12 catalogued manuscripts covering 15 result families** *(plus [`preprints/rule129/`](preprints/rule129/) and 22 post-scope Seam B / Seam C preprints under [`preprints/`](preprints/)).*
+**13 catalogued manuscripts covering 16 result families** *(plus [`preprints/rule129/`](preprints/rule129/) and 22 post-scope Seam B / Seam C preprints under [`preprints/`](preprints/)).*
 
 [**Read the overview PDF**](overview.pdf) ([LaTeX source](overview.tex)).
 
@@ -254,6 +254,22 @@ Studies the absorption order and redundancy rank `ρ` on Erdős–Straus union g
 &emsp;[Sieve Inversion and Branch Isolation](preprints/sieve-inverse-branch-isolation-October-11-2026/paper.pdf) *(historical PDF; [README](preprints/sieve-inverse-branch-isolation-October-11-2026/README.md))*
 
 Characterizes the refined sieve's six-class inverse-closed support modulo 3960 via the 44-CRT selectivity channel (kernel-checked with former `native_decide` calls removed) and proves the u-branch isolation and u-side degree bound lemmas for H-cliques.
+
+</td>
+</tr></tbody>
+<tbody><tr>
+<td>
+
+<a name="family-017"></a>**017. Jacobi–Stirling weighted-sum obstructions.** Proves five explicit non-real-rooted nonnegative combinations beyond the five positive Ma–Wang families, with recurrence-to-coefficient equalities, degrees, and exact Laguerre certificates. The exact root counts and the global minimum `k = 13` are computational; the [Lean scope](lean/docs/017.md) records the actual kernel verification status. Prior public `(13,7)` and `(14,8)` obstructions are credited; this does not refute the stated Ma–Wang theorem or the equal-weight Gessel–Lin–Zeng assertion.
+
+</td>
+</tr></tbody>
+<tbody><tr>
+<td>
+
+&emsp;[Exact weighted counterexamples beyond the Ma–Wang Jacobi–Stirling real-rootedness theorem](preprints/mw26a-weighted-sharpness/paper.tex) *(draft source; PDF pending coordinator compilation; [README](preprints/mw26a-weighted-sharpness/README.md))*
+
+Records the weight-155 `(13,7)` example, witnesses with four, five, and six deletions and three retained bars, all five exact coefficient vectors, and exhaustive common-interlacer evidence through `k = 12`. A negative exact Laguerre evaluation provides each nonsplitting certificate. Precise Sturm counts and minimality are distinguished from the Lean theorem scope.
 
 </td>
 </tr></tbody>
