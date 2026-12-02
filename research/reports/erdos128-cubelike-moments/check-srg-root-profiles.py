@@ -36,6 +36,10 @@ fixture('hs',list(range(100)),(22,6))
 fixture('gew',sorted(set(range(100))-(N[0]|N[1])),(10,2))
 fixture('m22',sorted(set(range(100))-{0}-N[0]),(16,4))
 
+if sys.argv[1:] == ['--emit-hs']:
+    print(fixtures['hs'],end='')
+    raise SystemExit(0)
+
 CPP=r'''
 #include <array>
 #include <cstdlib>
