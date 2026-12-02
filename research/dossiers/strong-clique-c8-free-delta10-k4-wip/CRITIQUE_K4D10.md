@@ -97,3 +97,17 @@ Binding checks, done natively; Neon must re-check them all:
    Connectors may lie in Q or W; only distinctness and adjacency are used. ✓
 4. r(x,y) for an F-pair also takes c(x,y) itself (max). ✓  Consecutive U-pairs can be adjacent in G; the cycle uses no U-edge. ✓
 5. Limitation: ext43 ignores Q completely, so it cannot close jobs whose bad vectors are only killed by Q-structure.
+
+## E24. Self-review of §O (Lemma STAR, star43.py), 2026-12-01 19:40 PST
+1. STAR-c/d need |N(x)∩N(y)| ≥ 3 and |N(y)∩N(z)| ≥ 4 for some ordering; asserted in star43.py: leaves ≥ 6 ⇒ c ≥ 4. ✓
+2. STAR-d privacy: p ≠ p' in P, p ∈ P_x, p' ∈ P_{x'} with x ≠ x' gives a C8, and p ∈ P_y (y ≠ x) with p' ∈ P_x does too. ✓
+3. Self-catch while building: rule 3 first added L-labelled neighbours as extra even when the P-rule had raised the demand to
+   n_0 + |N^C(y) ∪ N^C(z)|, but L-labelled vertices can lie in N^C(y). That would double-count, so the fix is to add them only when
+   the demand is Z0 alone. Also, rule 6 (mixed) needs t ≠ t'. A W-vertex can be in Z0 ∩ L0, so the rule now requires
+   max(#Z0∩W, #N^C(x)∩W) ≥ 2. Both fixed before the final run; 119/119 still closed.
+4. Cover sets: an actual N_R(t) contains a minimal cover; incompatibility is monotone under supersets, so testing minimal
+   covers is sound. #Z0 ∩ W ≥ n_0 − #(Z,P labels); #N^C(x) ∩ W ≥ n_x − #(L,P labels), with x the largest leaf. ✓
+5. Rule 5 counts each t once (Z0 and L0 − Z0 are disjoint by construction, |L0 − Z0| ≥ |L0| − |P|). t ∉ R. ✓
+6. Depends on O = Q ∪ W with W-vertices C-adjacent only to U (the cell definition) and on w.l.o.g. G = G[V(C)]. ✓
+7. Not Lean yet. The labelling enumeration is a decide over concrete data (allowed). STAR-c/d and rules 2–8 need graph-level
+   lemmas.

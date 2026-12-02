@@ -150,3 +150,30 @@ Solver ablation on C7_13_135 / star / m = (7,9,9,9) (search/ablate.py, typecp2x 
 INFEASIBLE stays INFEASIBLE without core/core strong-clique, without SL, without 1-connector cycles; it becomes FEASIBLE
 without the core/ext strong-clique rule or without the pure core 8-cycles (k = 8). So the remaining residues need
 Q-aware lemmas built from (i) core cycles in G[U ∪ Q] and (ii) the cover rule for W-neighbours (QH(b)).
+
+## §O. (4,3) star family F = {12,13,23}: Lemma STAR, closes all 37 jobs / 119 vectors (2026-12-01 19:40 PST; native, Neon review pending)
+G[U] is the star with centre 0 and leaves 1, 2, 3 (pairwise non-adjacent); caps 7, 9, 9, 9. Every open star vector has
+n_0 ≥ 4 and leaves ≥ 6, so SL gives c(x,y) ≥ 4 for every pair of leaves. Here O = V − U = Q ∪ W (W = singleton components,
+C-edges only to U), Z = N_out(0), L = ∪_leaves N_out(x), P = Z ∩ L, R = O − Z − L, Z0 = N^C_out(0), L0 = ∪ N^C_out(x).
+**STAR-c.** No edge pq with p ∈ Z, q ∈ N_out(x) (x a leaf), p ≠ q. Witness: with {y,z} the other leaves, a ∈ N(x)∩N(y)−{p,q},
+b ∈ N(y)∩N(z)−{p,q,a} (commons ≥ 4): x a y b z 0 p q x is a C8.
+**STAR-d.** If p ∈ Z∩N(x), c ∈ Z∩N(z), x ≠ z leaves, p ≠ c: x a y b z c 0 p x is a C8 (same choice of a, b). Hence if
+|P| ≥ 2 then P ⊆ N_out(x) − N_out(y) − N_out(z) for one leaf x, so |P| ≤ 9 − max(c(x,y), c(x,z)) =: pm (pm := max(1,·) over x).
+Label Q-vertices Z (Z−L), L (L−Z), P, R. Consequences (each a strong-clique or explicit-cycle step):
+1. #P-labels ≤ pm.
+2. Q − R is independent: an L–L C-edge ab misses the C-edge 0p (p ∈ Z0; joins 0a, 0b absent, pa, pb forbidden by STAR-c);
+   a Z–Z C-edge misses every leaf C-edge xq likewise; Z–L, P–(Z∪L∪P) edges are STAR-c edges.
+3. An R-vertex b with a C[Q]-neighbour in L−Z is adjacent to all of Z0; with one in Z−L, to all of L0; with both, to
+   Z0 ∪ L0 (≥ n_0 + |L0| − pm); if #P ≥ 2 and b has a P-neighbour p (private to x), b is adjacent to N^C(y) ∪ N^C(z)
+   (disjoint from Z0). Together with b's R-labelled (and, when only Z0 is forced, L-labelled) C[Q]-neighbours, deg b ≤ 10.
+4. An R–R C-edge ab: N(a) ∪ N(b) ⊇ Z0 ∪ L0, and a's R-neighbours are outside Z0 ∪ L0.
+5. Demand counting: each t ∈ Z0 is adjacent to an R-end of every C[Q]-edge with no end in Z ∪ P (cover set); each
+   t ∈ L0 − Z0 likewise for edges with no end in L ∪ P; summing, n_0·τ_Z + (|L0| − pm)·τ_L ≤ Σ_{b∈R_Q} (10 − deg_{C[Q][R]} b).
+6. Path pairs (t, t' ∈ W distinct, b ∈ N_R(t), b' ∈ N_R(t'), b ≠ b'): t, t' ∈ Z0: no 5-vertex C[Q]-path b…b'
+   (0 t b…b' t' 0); t, t' ∈ N^C(x): same (x t b…b' t' x); t ∈ Z0, t' ∈ N^C(x): no 4-vertex path (0 t b…b' t' x 0).
+7. Two P-vertices p, p' (both ~0, ~x): no 7-vertex path (0 p…p' 0) or 6-vertex path (0 p…p' x 0) between them.
+8. p ∈ P, t ∈ Z0 ∩ W, b ∈ N_R(t): no 6-vertex path b…p (0 t b…p 0).
+search/star43.py enumerates all 4^q labellings of Q for each of the 119 open (job, vector) pairs; **no labelling survives
+1–8 (star43.out: closed 119 of 119)**. Monotone in n, so a counterexample n ≥ m is killed too. Each kill is a finite
+case list (≤ 4^7 = 16384 labellings, most killed by rule 2 in one step), so a Lean version would be a decide over concrete
+labellings plus the lemmas STAR-c/d, SL and the strong-clique facts (2–8), each a ≤ 3-case explicit-witness lemma.
