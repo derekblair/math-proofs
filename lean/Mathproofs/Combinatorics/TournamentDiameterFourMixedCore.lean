@@ -247,12 +247,13 @@ theorem mixed_core_median_pools (T : Tournament A) (host : Finset V) (I O a b : 
       obtain ⟨p',q',hs',hq'⟩ := sl j
       refine ⟨q'.reverse,p'.reverse,?_,by simpa using hq'⟩
       simp [hs',List.reverse_append,List.reverse_cons,List.append_assoc]
-    have loss := mixed_ranked_tail_loss s bef.reverse bnd.reverse revDl i
+    have loss := mixed_ranked_tail_loss s bef.reverse (List.nodup_reverse.mpr bnd) revDl i
       q.reverse p.reverse revEq (by simpa using hq)
     have same : p.reverse.toFinset = p.toFinset := by
       ext z
       simp
     rw [same,List.length_reverse] at loss
+    change (p.toFinset ∩ S).card + (q.length / 2 + 1) ≤ a at loss
     let pre := F.left ++ p
     have leq : l = pre ++ s i :: q := by
       simp only [l,pre,hs,List.append_assoc]
@@ -289,6 +290,7 @@ theorem mixed_core_median_pools (T : Tournament A) (host : Finset V) (I O a b : 
   have outT (i : Fin b) : O ≤ (outPool A R (t i)).card := by
     obtain ⟨p,q,hs,hp⟩ := tr i
     have loss := mixed_ranked_tail_loss t aft and' tr i p q hs hp
+    change (q.toFinset ∩ U).card + (p.length / 2 + 1) ≤ b at loss
     let tail := q++F.right
     have req : r = p ++ t i :: tail := by
       simp only [r,tail,hs,List.append_assoc,List.cons_append]
@@ -325,7 +327,8 @@ theorem mixed_core_median_pools (T : Tournament A) (host : Finset V) (I O a b : 
     let lost := q++[c]
     let tail := lost++r
     have split : l ++ c :: r = pre ++ s i :: tail := by
-      simp only [l,pre,tail,lost,hs,List.append_assoc,List.cons_append,List.singleton_append]
+      simp only [l,pre,tail,lost,hs,List.append_assoc,List.cons_append,List.singleton_append,
+        List.nil_append]
     have nd := split ▸ allNd
     have opt : MaxForward A (pre++((s i::tail)++[])) := by
       simpa only [split,List.append_nil] using allOpt
@@ -349,7 +352,9 @@ theorem mixed_core_median_pools (T : Tournament A) (host : Finset V) (I O a b : 
       have bound := Finset.card_union_le lost.toFinset U
       rw [Ucard] at bound
       have len := listCardLE lost
-      simp only [lost,List.length_append,List.length_singleton] at len
+      have hlen : lost.length = q.length+1 := by
+        simp only [lost,List.length_append,List.length_singleton]
+      rw [hlen] at len
       omega
     omega
   have inT (i : Fin b) : I ≤ (inPool A L (t i)).card+i.val+1 := by
@@ -384,7 +389,9 @@ theorem mixed_core_median_pools (T : Tournament A) (host : Finset V) (I O a b : 
       have bound := Finset.card_union_le S lost.toFinset
       rw [Scard] at bound
       have len := listCardLE lost
-      simp only [lost,List.length_cons] at len
+      have hlen : lost.length = p.length+1 := by
+        simp only [lost,List.length_cons]
+      rw [hlen] at len
       omega
     omega
   have sL (i : Fin a) : s i ∈ l := appendMemRight (sb i)
