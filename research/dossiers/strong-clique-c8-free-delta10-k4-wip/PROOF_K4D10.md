@@ -201,7 +201,7 @@ cross-check, it also re-closes all 119 star vectors of §O.
 **Soundness probes against CP-SAT typecp2** (an independent relaxation; a CP-FEASIBLE instance that gen43 closes would flag
 a bug, though not prove one):
 - sanity4.out: sparse Q (P3, K3, C4, K4, C5, K5−e), 6 F-classes, random m. 144 tests, 74 CP-feasible, **0 conflicts**.
-- sanity5.out: residue Q's with small m, against CP-SAT (still running at the time of writing; see LOG).
+- sanity5.out: residue Q's with small m, against CP-SAT: 60 tests, 18 CP-feasible, **0 conflicts**.
 - **Real-graph ground truth** (search/groundtruth43.py, which is stronger than CP-SAT): it samples actual graphs satisfying the
   hypotheses gen43 uses (G[U] = K4 − F, C[Q] = cq, W-vertices C-adjacent only to U, C a strong clique of G, G C8-free,
   Δ ≤ 10), computes the realized n and requires gen43 to leave it OPEN. Runs: sparse Q's, 3000 graphs, 0 wrong. Residue Q's
