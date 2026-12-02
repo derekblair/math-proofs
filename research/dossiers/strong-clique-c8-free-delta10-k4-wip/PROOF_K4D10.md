@@ -87,7 +87,7 @@ hubs (a cover missing hub h contains all ≥ 5 leaves at h); hub3.py confirms ov
 so x has ≥ n_x − 4 ≥ 5 W-neighbours, each seeing the 3 − h_x missing hubs. h_x = 0 gives ≥ 15 incidences, impossible, so
 every h_x ≥ 1. If some h_x ≤ 2, the incidences are ≥ 5 (x's distinct W-neighbours) + h_x + h_y + h_z ≥ 8, and = 8 forces
 n_x = 9 and Q9_1 with e(G[U]) = 0, where n_x = 10 gives ≥ 6 + 3 = 9. If all h_x = 3, there are 9 incidences. Every case
-exceeds the spare. ∎ So (3,4) is closed entirely by explicit lemmas (QH + Hub′); typecp2 is now only a cross-check.
+exceeds the spare. ∎ So (3,4) is closed entirely by explicit lemmas (QH + Hub′); typecp2 is now only a cross-check. **Lean (2026-12-02):** the 9-vertex case Big34_9 is kernel-checked as K4D10Z.big34_9_holds: a normalised search (2-level individualisation, 120 roots, 17,309 leaves) shows every C8-free C[Q] with ≥ 20 edges is QH-closed or one of the three Hub′ graphs, and the bridge proves the QH and Hub′ counting (simplified Hub′: if x misses a hub h, F1 gives ≤ 3 Q-neighbours so ≥ 5 W-neighbours all at h, deg h ≥ 12; else hub 0 has degree ≥ 11). See big9/README.md.
 
 ## K. (4,3) sweep result (2026-12-01 17:09 PST, auto-recorded)
 All 233 QH-open (4,3) jobs are INFEASIBLE under typecp2 (search/cells43.jsonl). With §J, every cell at Δ=10 is now closed

@@ -380,3 +380,15 @@ Open: Big34_9 (single 9-vertex exterior component in (3,4)). Needs §T (71 Hub�
 - E3: K4D10X.Var recompiled 07:48 PST (rc=0, 763 MiB). Its dependents were not rebuilt; VERDICT6 found the rebuild byte-identical.
 - E5: no combined Δ ≥ 10 wrapper yet. It needs the #265 K4D11 oleans in this build, and Δ = 10 is still conditional on Big34_9.
 - E7: hamcert/README.md records that only build8d.py and gen8.py are used, and that tree8d.pkl regenerates.
+
+### rev 21 (2026-12-02 09:55 PST): Big34_9 DONE, unconditional theorem compiles (native, Neon review pending)
+Route (1) of the brief: executable checker + kernel soundness + symmetry-broken certificate (details big9/README.md).
+* Prototype measurements: raw labelled search 12.1 M nodes; with count bounds and vertex order 465 k; 2-level individualisation
+  (max-degree v0, max-degree v1 ∈ N(v0), 6 cells, degree-sorted) 34.5 k nodes, 17,309 leaves (3,966 QH), 42,724 C8 forbids,
+  3 survivors (Hub′ graphs). Python mirror of `chk` replays all 120 roots.
+* Lean: K4D10Z.Sound/Chk (checker + `chk_sound`, core), K4D10Z.Root, 395 certificate modules K4D10Z.P.* (≤ 100 leaves,
+  decide +kernel in chunks of weight ≤ 12; max VmHWM 619 MiB), K4D10Z.Roots (`res_root`), K4D10Z.Surv (hub facts F1/F2),
+  K4D10Z.Norm (normalisation, Mathlib), K4D10Z.Bridge (`big34_9_of`: QH counting + survivor hub argument, 903 MiB),
+  K4D10Z.Big9 (`big34_9_holds`, 838), K4D10Z.Thm (unconditional, 855). Axioms [propext, Classical.choice, Quot.sound].
+* Rebuild: lean/rebuild_asm.sh (assembly + K4D10Z), called from rebuild_all.sh. Not yet run end to end in one go.
+* E5 (combined Δ ≥ 10 wrapper with #265) still only noted.
