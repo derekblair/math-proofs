@@ -88,12 +88,17 @@ Statements (K4D10G, all rc=0, standard axioms):
     E ≤ 12 is closed by `CloseLow` (all residuals empty, rc=0).
   - `Close7/Close6/Close8` (gen_cell43.py) prove the closers from the glue + job theorems; `Main.cell43_d10` (same
     statement, no closer hypotheses) — these import Jobs J31–J36 (bad-Q jobs, need the V Mains) and wait for build_allV.
-  - Status 01:42 PST: Jobs J31–J35, all Q6 glue, E13/E14/E17 glue, Close6, Close7E13/E14/E17 rc=0. Core dispatchers
-    Cell/E<E>D are two-level (qlist/tree/gen_disp.py: blocks E<E>G<k> proving `cores.getD i 0 = N` by decide +kernel
-    on the concrete list, then a dite chain); the earlier single 297-arm match went over the 1000 MiB cap (overcap.log).
-    Close7 is split per e(Q) (Close7E13–E17 + dispatcher). Main's closer lambdas install
-    `letI := Classical.decRel (edgeInducedGraph G C hC.1).Adj` to match cell43_core's HypJ instance.
-Still open before the cell is unconditional in Lean: V Mains → J36 → E15/E16 glue, Close7E15/E16, Close7, Close8, Main;
-then `#print axioms K4D10G.Cell43.cell43_d10` (Cell43/Axioms43.lean). Queued: gen43cert/final43.sh. Independent check pending (Dee) — do not cite as unconditional.
+  - Core dispatchers Cell/E<E>D are two-level (qlist/tree/gen_disp.py: blocks E<E>G<k> prove `cores.getD i 0 = N` by
+    decide +kernel on the concrete list, then a dite chain). The earlier single 297-arm match went over the 1000 MiB cap
+    (see overcap.log). Close7 is split by e(Q) into Close7E13–E17 plus a dispatcher. Main's closer lambdas install
+    `letI := Classical.decRel (edgeInducedGraph G C hC.1).Adj` to match the HypJ instance of cell43_core.
+  - **Status 04:26 PST: everything compiles rc=0.** That covers V0–V260, NC0–NC26, V/All, Jobs J0–J36, all glue,
+    Close7/6/8 and `Main.cell43_d10` (928 MiB). `#print axioms K4D10G.Cell43.cell43_d10` (Cell43/Axioms43.lean) gives
+    [propext, Classical.choice, Quot.sound]. No sorry, admit or native_decide; decide is used only on concrete Nat/Bool/list data.
+    **Statement (Main.cell43_d10):** let G : SimpleGraph V (Fintype, DecidableEq) satisfy IsC2kFree G 4 and
+    ∀ v, G.degree v ≤ 10. Let C be a Finset (Sym2 V) with CCKP43M.IsStrongCliqueSet G C. Let U be a Finset V with
+    U.card = 4 and compHalfSum (edgeInducedGraph G C hC.1) U = 3. Then C.card ≤ 49.
+    The proof has no closer or other extra hypotheses. Rebuild: lean/rebuild_all.sh, final loop over bridge_modules.txt.
+Independent check pending (Dee). Do not cite as unconditional until it passes. Independent check pending (Dee) — do not cite as unconditional.
 Note (VERDICT4): gen43 certificates are not unique (an alternative valid reason at a leaf is accepted; every reason is
 re-checked by chk), and a ¬Hyp statement with a flipped m/cq literal is rejected only by a heartbeat timeout (never accepted).

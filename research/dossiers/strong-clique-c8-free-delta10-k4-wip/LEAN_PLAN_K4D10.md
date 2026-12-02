@@ -355,4 +355,4 @@ the gen43 vectors, so §O is not needed in Lean. Remaining for an unconditional 
 | Cell43/Pat, Setup, Count, K7 | patterns of G[U], relabelU, setQ, acct, count_gen, k7c_cell | rc=0 |
 | Cell43/CloseLow | E ≤ 12 | rc=0 |
 | Cell43/MainCore | `cell43_core` (cell from closer hypotheses C7, C6, C8) | rc=0 |
-| Cell43/Close7, Close6, Close8, Main | closers and `cell43_d10` | wait on V Mains → J31–J36 |
+| Cell43/Close7E13–17, Close7, Close6, Close8, Main, Axioms43 | closers and `cell43_d10`: axioms [propext, Classical.choice, Quot.sound] | rc=0 (04:26 PST); independent check pending |

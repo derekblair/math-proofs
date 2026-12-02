@@ -145,7 +145,9 @@ for E in range(13,18):
         s+='  obtain ⟨e\', H\', hs, hp, hiso\'⟩ := sorted_setup H hiso\n'
         s+='  rcases K4D10G.QT.E%d.root (qmOf C e\') (maskOf_lt _ _) (fun p hp => absurd hp (Nat.not_lt_zero _)) (hp.trans hE) hs with\n    ⟨c, hc, hsub⟩ | hsv\n'%E
         s+='  · obtain ⟨pw, Lf, hcert⟩ := K4D10G.Cell.E%d.coreOK c hc\n    exact core_close H\' hsub hcert K4D10G.Cell.cls_%d_%d (by decide +kernel)\n'%(E,E,r)
-        if SV:
+        if len(SV)==1:
+            s+='  · exact surv0 H\' (List.mem_singleton.1 hsv) hiso\'\n'
+        elif SV:
             s+='  · simp only [K4D10G.QT.E%d.survs, List.mem_cons, List.not_mem_nil, or_false] at hsv\n    rcases hsv with %s\n'%(E,' | '.join(['h']*len(SV)))
             for j in range(len(SV)): s+='    · exact surv%d H\' h hiso\'\n'%j
         else:

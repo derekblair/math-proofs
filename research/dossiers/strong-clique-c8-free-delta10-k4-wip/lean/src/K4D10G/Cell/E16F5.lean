@@ -26,9 +26,7 @@ theorem q7 {cq : List (Nat × Nat)} (H : HypJ G C uu e 7 cq [(0, 3), (1, 3), (2,
     ⟨c, hc, hsub⟩ | hsv
   · obtain ⟨pw, Lf, hcert⟩ := K4D10G.Cell.E16.coreOK c hc
     exact core_close H' hsub hcert K4D10G.Cell.cls_16_5 (by decide +kernel)
-  · simp only [K4D10G.QT.E16.survs, List.mem_cons, List.not_mem_nil, or_false] at hsv
-    rcases hsv with h
-    · exact surv0 H' h hiso'
+  · exact surv0 H' (List.mem_singleton.1 hsv) hiso'
 
 end K4D10G.Cell.E16F5
 end

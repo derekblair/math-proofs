@@ -501,5 +501,5 @@ theorems. The 6-vertex case uses the exhaustive enumerator `go6`, pruned by edge
 it derives C.card ≤ 49, assuming three closer hypotheses (7-vertex Q with 13 ≤ E ≤ 17; 6-vertex Q with 13 ≤ E ≤ 15;
 K5 + K3 with E = 13). The cases: E ≤ 12 is closed by the empty residual classes (CloseLow); E ≥ 18 forces |W| = 7, which
 is Lemma K7C; otherwise `comp_shape` gives |W| ≤ 7 or K5 + K3. Close6, Close7, Close8 and Main discharge the closer
-hypotheses. Status: everything compiled rc=0 except the part that waits on Jobs J36 (V128–V260): E15 and E16 glue,
-Close7E15 and E16, Close7, Close8, Main. **Not yet unconditional. An independent check is pending.**
+hypotheses. Status (04:26 PST): the full chain compiles rc=0. `#print axioms K4D10G.Cell43.cell43_d10` reports [propext,
+Classical.choice, Quot.sound]. **An independent check is pending, so do not cite this as unconditional yet.**

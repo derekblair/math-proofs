@@ -28,4 +28,12 @@ for j in $(seq 0 26) ; do m=K4D10G.V.NC$j
   echo "$r" | rg -q "rc=0" || { echo "$o" | tail -20; echo "FAILED $m"; exit 1; }
 done
 o=$(NEED=1000 SETUP=1 ./c.sh K4D10G.V.All 2>&1); echo "$o" | rg "VmHWM|rc=|axioms"
+# K4D10G (4,3) bridge B1-B5 (UCyc, QH, Box, Jobs, QTree/QT, QGlue, Cell, Q6, Cell43 -> cell43_d10, Axioms43), in the
+# topological order of bridge_modules.txt (regenerate with gen43cert/bridge_order.py). Flag 1 = imports KGen: compiled via cK.sh
+# with KGN=1 (needs the KGen oleans in /tmp/KGEN/olean, built from /workspace/research/STRC6/kgen).
+while read m k; do
+  if [ "$k" = 1 ]; then o=$(NEED=1000 SETUP=1 KGN=1 ./cK.sh $m 2>&1); else o=$(NEED=1000 SETUP=1 ./c.sh $m 2>&1); fi
+  r=$(echo "$o" | rg "VmHWM|rc=|axioms" | tr '\n' ' '); echo "$r"
+  echo "$r" | rg -q "rc=0" || { echo "$o" | tail -20; echo "FAILED $m"; exit 1; }
+done < bridge_modules.txt
 echo ALL_DONE
