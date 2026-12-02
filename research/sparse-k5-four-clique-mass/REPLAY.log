@@ -1,0 +1,2 @@
+{"a":{"tau":"1722000","L":"470000","chunk":"200000","threshold":"722660","budget":"1999950","margins":["10998600","9600","139950","77950","50","12830280","224000000000"]},"b":{"tau":"1500000","L":"400000","chunk":"350000","threshold":"630000","budget":"1850000","margins":["6800000","0","0","0","1400000","108905540000","40000000000"]},"strictThreshold":["62032708","36022644"]}
+{"fixtures":80,"comparisons":960,"nonzeroLowHigh":[366,531],"listChecks":23208,"positiveCells":87082,"numericZeroAssignments":133631,"lowFirstBranches":10}
