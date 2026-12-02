@@ -19,3 +19,8 @@
 2026-12-02 06:08 PST K4D10X.T103 hand-split by autoX (T103p)
 2026-12-02 06:08 PST K4D10X.T104 VmHWM=1007 MiB (buildM; olean discarded)
 2026-12-02 06:08 PST K4D10X.T104 hand-split by autoX (T104p)
+2026-12-02 07:40 PST K4D10Z.P.R521_3 (Big34_9 part test, 43 leaves/16 qh) VmHWM 1029 MiB anon 799 -> olean discarded
+2026-12-02 07:41 PST K4D10Z.P.R512 VmHWM 1274 MiB -> olean discarded (b9c.sh)
+2026-12-02 07:42 PST K4D10Z.P.R513 VmHWM 1278 MiB -> olean discarded (b9c.sh)
+2026-12-02 07:44 PST K4D10Z.P.R521 VmHWM 1276 MiB -> olean discarded (b9c.sh)
+2026-12-02 07:53 PST K4D10Z.P.R530 VmHWM 1278 MiB -> olean discarded (b9c.sh)
