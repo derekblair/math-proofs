@@ -254,7 +254,7 @@ theorem crossed_copy_mono {a b : ℕ} (x : Fin b → ℕ) (y : Fin a → ℕ)
     CrossedHostCopy A P x y := by
   obtain ⟨F,hF⟩ := copy
   exact ⟨⟨fun w => ⟨(F w).val,sub (F w).property⟩,
-    fun {_ _} h => F.injective (Subtype.ext (congrArg Subtype.val h))⟩,hF⟩
+    fun {_ _} h => F.injective (Subtype.ext (congrArg (fun w : ↥P => w.val) h))⟩,hF⟩
 
 /-- The exact proper source-deleted copy supplied by the induction
     hypothesis on a host of size twice its order minus two. -/

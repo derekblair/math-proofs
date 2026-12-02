@@ -98,6 +98,7 @@ theorem choose_ranked_representatives (n : ℕ) (P : Fin n → Finset V)
   refine ⟨⟨v,vi⟩,?_⟩
   intro i
   have hh := (hg i.rev).1 (vm i)
+  change v i ∈ P i
   simpa only [Fin.rev_rev] using hh
 
 private theorem list_out_card (c : V) (l : List V) (nd : l.Nodup) :
@@ -161,7 +162,7 @@ theorem middle_successor_deadlines (T : Tournament A) {L R b : ℕ}
     · intro i
       have hm := (mr i).1
       refine ⟨?_,(mr i).2⟩
-      rw [hSplit,List.mem_cons]
+      rw [List.mem_cons]
       apply Or.inr
       rw [← List.take_append_drop (2*i.val+1) rest]
       exact List.mem_append.mpr (Or.inl hm)
@@ -171,8 +172,7 @@ theorem middle_successor_deadlines (T : Tournament A) {L R b : ℕ}
       rw [hp] at hpq
       refine ⟨c::p,q ++ rest.drop (2*i.val+1),?_,?_⟩
       · calc
-          F.middle = c::rest := hSplit
-          _ = c::((p ++ r i :: q) ++ rest.drop (2*i.val+1)) :=
+          c::rest = c::((p ++ r i :: q) ++ rest.drop (2*i.val+1)) :=
             congrArg (List.cons c) hpq.symm
           _ = _ := by simp only [List.cons_append,List.append_assoc]
       · have lenP : (rest.take (2*i.val+1)).length ≤ 2*i.val+1 := by
