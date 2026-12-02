@@ -1,0 +1,22 @@
+MemAvailable=10726 MB  reserved_headroom=3805 MB  effective_free=6921 MB  need=0
+12 [10, 3, 3, 3, 8, 9, 9] {"status": "INFEASIBLE", "patterns": 231, "time": 9.7}
+MemAvailable=10686 MB  reserved_headroom=3805 MB  effective_free=6881 MB  need=0
+9 [7, 7, 7, 3, 3, 10, 7] {"status": "INFEASIBLE", "patterns": 285, "time": 9.2}
+MemAvailable=10706 MB  reserved_headroom=3805 MB  effective_free=6901 MB  need=0
+10 [7, 7, 7, 3, 10, 3, 7] {"status": "INFEASIBLE", "patterns": 285, "time": 8.2}
+MemAvailable=10858 MB  reserved_headroom=3805 MB  effective_free=7053 MB  need=0
+11 [7, 7, 7, 10, 3, 3, 7] {"status": "INFEASIBLE", "patterns": 285, "time": 6.0}
+MemAvailable=10903 MB  reserved_headroom=3805 MB  effective_free=7098 MB  need=0
+2 [2, 7, 7, 3, 7, 7, 10] {"status": "INFEASIBLE", "patterns": 381, "time": 16.2}
+MemAvailable=10911 MB  reserved_headroom=3805 MB  effective_free=7106 MB  need=0
+3 [3, 6, 7, 3, 7, 7, 10] {"status": "INFEASIBLE", "patterns": 381, "time": 7.8}
+MemAvailable=10860 MB  reserved_headroom=3805 MB  effective_free=7055 MB  need=0
+4 [3, 7, 6, 3, 7, 7, 10] {"status": "INFEASIBLE", "patterns": 381, "time": 7.4}
+MemAvailable=10858 MB  reserved_headroom=3805 MB  effective_free=7053 MB  need=0
+5 [3, 7, 7, 2, 7, 7, 10] {"status": "INFEASIBLE", "patterns": 381, "time": 11.6}
+MemAvailable=10880 MB  reserved_headroom=3805 MB  effective_free=7075 MB  need=0
+6 [3, 7, 7, 3, 6, 7, 10] {"status": "INFEASIBLE", "patterns": 381, "time": 6.1}
+MemAvailable=10841 MB  reserved_headroom=3804 MB  effective_free=7037 MB  need=0
+7 [3, 7, 7, 3, 7, 6, 10] {"status": "INFEASIBLE", "patterns": 381, "time": 10.6}
+MemAvailable=10867 MB  reserved_headroom=3804 MB  effective_free=7063 MB  need=0
+8 [3, 7, 7, 3, 7, 7, 9] {"status": "INFEASIBLE", "patterns": 381, "time": 11.2}

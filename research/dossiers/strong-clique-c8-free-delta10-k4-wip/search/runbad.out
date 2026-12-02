@@ -1,0 +1,10 @@
+MemAvailable=10763 MB  reserved_headroom=3806 MB  effective_free=6957 MB  need=0
+0 {"status": "INFEASIBLE", "patterns": 489, "time": 125.6}
+MemAvailable=10916 MB  reserved_headroom=3804 MB  effective_free=7112 MB  need=0
+1 {"status": "INFEASIBLE", "patterns": 489, "time": 151.4}
+MemAvailable=10919 MB  reserved_headroom=3804 MB  effective_free=7115 MB  need=0
+2 {"status": "UNKNOWN", "patterns": 381, "time": 600.1}
+MemAvailable=10775 MB  reserved_headroom=3825 MB  effective_free=6950 MB  need=0
+3 {"status": "UNKNOWN", "patterns": 285, "time": 600.0}
+MemAvailable=10922 MB  reserved_headroom=3807 MB  effective_free=7115 MB  need=0
+4 {"status": "UNKNOWN", "patterns": 231, "time": 600.1}

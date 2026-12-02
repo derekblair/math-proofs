@@ -1,0 +1,82 @@
+# PROOF_K4D10 — k = 4, Δ = 10, target |C| ≤ 49  (native, Neon review pending)
+Revision 2 (2026-12-01 ~15:45 PST; rev 1 ~14:05). Hand arguments + computer certificates (relaxations). NOT Lean-ready (CRITIQUE E3).
+Framework as K4D11 §0 with Δ = 10; violation means |C| ≥ 50.
+
+## A. Lemma K7C. G C8-free, Δ(G) ≤ Δ (≥ 7), C strong clique. If |K| = 7, G[K] = K7 − M with |M| ≤ 3, τ(C[K]) ≥ 3, then
+|C| ≤ 7(Δ−3).  (i) v ∉ K has ≤ 1 neighbour in K (K7 − M Hamilton-connected, HC7-3). (ii) every C-edge meets K: a C-edge
+ab disjoint from K needs N_K(a) ∪ N_K(b) (≤ 2 vertices) to be a vertex cover of C[K]. (iii) |C| ≤ e_C(K) +
+Σ_K (Δ − deg_{G[K]}) ≤ 7Δ − e_G(K) = 7(Δ−3) + |M|. (iv) for uv ∈ M, u and v do not both have C-edges leaving K:
+C-edges ua, vb with a, b ∉ K need a = b, u~b, v~a (all give a vertex with 2 K-neighbours, contra (i)) or a~b, and
+u a b v + a 6-vertex v–u path of K7 − M is a C8. So a vertex cover Z of M has no C-edges leaving K, losing
+Σ_Z (Δ − 6 + d_M) ≥ Δ − 6 + |M| ≥ |M| + 1. ∎  Path facts: checks/k7c_paths.py (bad = 0).
+Corollary: any 7-set spanning ≥ 18 C-edges gives |C| ≤ 49 (e_C ≥ 12 ⇒ τ ≥ 3).
+
+## B. Lemma K4P. U ⊇ {x,y,z,w,v}, G[{x,y,z,w}] = K4, v ≁ x,y,z,w, R_t := N_ext(t) ∩ N_ext(v) with |R_t| ≥ 3 for all four
+and Σ|R_t| > |N_ext(v)|. Then C8: some c ∈ R_x ∩ R_y; pick a ∈ R_z ∖ {c}, b ∈ R_x ∖ {a,c}: v a z w y c x b v.
+(Sharp lemma: |R_t| ≥ min(n_t, n_v) − 2.) Used for (6,1) F = K4+2K1, n = (7,7,7,7,3,10) [Σ ≥ 20 > 10] and the
+(5,·) star class F = K1,4, n ∈ {(7,7,7,7,≥9), (6,7,7,7,10) and perms} [Σ ≥ 19 > 10].
+
+## C. Small cells. (4,2), (5,0): |C| ≥ 50 forces e(G[U]) = 0, n ≡ 10 ⇒ F ⊇ C4 with realizers ≥ 8 ⇒ C8.
+(3,3): forces a 7-vertex component with ≥ 20 C-edges ⇒ K7C. (3,4)[2,2]: two K5 components; cross strong-cliqueness
+forces two independent cross G-edges ac, bd and a C8 (5-vertex a–b path in one K5 + 3-vertex d–c path in the other).
+
+## D. (2,5). e(H−U) ≥ 30: [3,2] ⇒ 7-comp ≥ 20 ⇒ K7C; [5] ⇒ (geng, §F) Q = K6·K6 (blocks B1, B2, cut vertex s,
+deg_Q s = 10), e(G[U]) = 0, n_x = n_y = 10. x ≁ s (s full). x has no neighbours in both B1−s and B2−s (x p [4 in B1 to s]
+[3 more in B2] q x). A C-edge xa, a ∈ W: N_Q(x) ∪ N_Q(a) covers K6·K6 (≥ 5 of each block, s excluded) and a sees one
+block only, so N_Q(x) = B1−s (say) and N_Q(a) ⊇ B2−s; then x p [B1 path p..s, 4 v] [B2 path s..q, 3 v] a x is a C8.
+So x has no C-neighbour in W, hence n_x ≤ |B1 − s| = 5 < 10. ∎
+
+## E. Computer-closed cells (relaxations; see CRITIQUE E1–E3)
+(7,0): checks/w70d.py bad 13 → search/typecp.py INFEASIBLE ×13. (6,0): checks/w6d.py bad 0. (6,1): bad 2 → K4P.
+(5,2) Lemma-Q setting: checks/q52_reduce_d10.py bad 0. (5,·) e_out ≤ 7: checks/w5_d10.py bad 8 → K4P / cells_w5.jsonl.
+(4,3) e_out ≤ 11: checks/wud.py bad 0; 12–17: search/cells43.jsonl; ≥ 18: K7C. (3,4) residue: search/cells34.jsonl.
+
+## F. Exhaustive component lists (tools/nauty2_8_9 geng + c8prune.c; prune is exact since both properties are hereditary)
+Reproduces ex(n,C8) = 22, 24, 27, 31, 36, 42 for n = 8..13 (unique extremal graphs). Connected, Δ ≤ 10, C8-free, no
+7-set with ≥ 18 edges: (8,≥20) 0; (9,≥20) 71; (10,≥30) 0; (11,≥30) 1 = K6·K6; (12,≥40) 0; (13,≥40) 0. Plain: (14,≥50) 0.
+(1,6) ⇒ closed ([6]: no such Q; [3,3]: K7C).
+(0,7) ⇒ closed: plain (14v, ≥ 44 edges, Δ ≤ 10, not necessarily connected) = 0 graphs (474 s). A 14- or 15-vertex
+component with ≥ 50 C-edges has δ ≤ 6; deleting a minimum-degree vertex of a 15-vertex one leaves 14 vertices with
+≥ 44 edges. All other partitions of T = 7 give ≤ 45 by ex(n, C8) for n ≤ 13 (geng-verified values).
+
+## G. (3,4) — closed (relaxation). Violation needs e(H−U) ≥ 20 + e(G[U]) + Σs.
+[2,2] hand (§C); [3,1] with ≥ 18 C-edges in the 7-comp: K7C; [3,1] with exactly 17: Q = (K7 − 4) + K3, e(G[U]) = 0
+(10 graphs K7 − M, |M| = 4, connected); [4]: 8v/9v component without a dense 7-set (geng: 0 and 71 graphs).
+search/cells34.jsonl: 88 of 89 jobs INFEASIBLE; the 89th (K7−4_2+K3, M = {34,35,36,45} in core labels, F = K3)
+failed for memory and is being rerun (search/rerun34.sh).
+
+## H. (4,3) — in progress. e_out ≤ 11: abstraction bad = 0; 12 ≤ e_out ≤ 17: search/cells43.jsonl
+(≈ 1,470 jobs, all INFEASIBLE so far); e_out ≥ 18: K7C.
+
+## I. Cell table at Δ = 10 (rev 2)
+| cell | closed by |
+|---|---|
+| (7,0) | w70d + typecp (13 vectors) |
+| (6,0), (6,1) | w6d abstraction; K4P |
+| (5,0), (5,1), (5,2) | q52_reduce_d10 + Lemma Q; w5_d10 + K4P + typecp2 (22 jobs) |
+| (4,2), (5,0), (3,3) | hand (§C) |
+| (4,3) | wud + cells43 (running) + K7C |
+| (3,4) | §G (one job pending) |
+| (2,5) | K7C + hand K6·K6 (§D) |
+| (1,6) | geng + K7C |
+| (0,7) | geng (14v ≥ 44) + ex(n ≤ 13) |
+| all others | naive bound ≤ 49 (checks/cellmap.py) |
+
+## J. Lean-friendly closures replacing CP-SAT (rev 3, 2026-12-01 ~17:00 PST)
+**Lemma QH (generic).** Q = C-graph of the non-singleton components of H−U (G[Q] ⊇ C[Q]). (a) Every vertex v ∉ Q has
+N_Q(v) "P7-free": no two of its Q-neighbours are joined by a 7-vertex path of C[Q] (else C8). A(Q) := max size.
+(b) A C-edge xa with x ∈ U, a ∈ W (singleton component) needs N_Q(x) ∪ N_Q(a) to be a vertex cover of C[Q], both
+P7-free, and no p ∈ N_Q(x), p′ ∈ N_Q(a), p ≠ p′, joined by a 6-vertex path of C[Q] (x a p′ … p x). If no such pair of
+sets exists, no x ∈ U has a W-neighbour, so n_x ≤ A(Q) for every x ∈ U.
+- (4,3), 7-vertex Q: search/qfilter43b.py closes 1,237 of the 1,470 (Q, F) jobs (rule: every abstraction-bad minimal
+  vector m has max m > A). The other 233 → CP-SAT (cells43.jsonl).
+- (3,4): search/qfilter34.py closes 78 of 81 Q (3·A < need), including all ten (K7−4)+K3 (so the cells34 JOBFAIL
+  K7−4_2+K3 is closed by QH; the CP-SAT rerun is only a cross-check).
+**Lemma Hub ((3,4), Q9_0 and Q9_2: hubs h1,h2,h3 forming a triangle, joined to most of 6 independent leaves).** Hub
+spare degrees sum to ≤ 7 (Q9_0: 3+2+2; Q9_2: 2+2+2). Every cover of C[Q] contains ≥ 2 hubs (it covers the hub triangle); |N_Q(x)| ≤ A = 4 so x ∈ U has ≥ n_x − 4 ≥ 5
+W-neighbours. If x sees ≤ 1 hub, its ≥ 5 W-neighbours each need a hub (≥ 6 incidences with x's own), leaving ≤ 1 for the
+other two U-vertices, which need ≥ 2 each. So each of x, y, z sees exactly 2 hubs. For a non-adjacent pair x, y (exists
+as e(G[U]) ≤ 1) pick h1 ∈ N(x), h3 ∈ N(y), h1 ≠ h3, h2 the third hub, leaves ℓ1 ~ h1,h2 and ℓ2 ~ h2,h3, and c ∈
+N^C_x ∩ N(y) off the path (sharp lemma: ≥ 7 choices): (leaves adjacent to all hubs exist: 5 of them) x h1 ℓ1 h2 ℓ2 h3 y c x is a C8. ∎
+**Q9_1** (hub edge 6–7 missing, so the cover {8} ∪ leaves has one hub): Lemma Hub does NOT apply; closed only by
+typecp2 (INFEASIBLE). It is the single (3,4) case without an explicit-witness proof.

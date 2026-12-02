@@ -1,0 +1,61 @@
+# CRITIQUE_K4D10 — self-critique with binding errata (native, Neon review pending)
+Revision 1 (2026-12-01 ~13:20 PST). Same native coordinator as PLAN; not independent.
+
+## Verdict: Lean build **NO-GO** (rev 1). Open cells O1–O6 (PLAN §4) have no proof; (7,0)/(5,·)/(6,·) are closed
+only by CP-SAT relaxations without Lean-checkable certificates. No PR until every cell has a paper proof.
+
+## Binding errata
+- **E1 (soundness of typecp/typecp2).** Neon must re-check each encoded condition is *necessary*:
+  (a) w.l.o.g. G = G[V(C)] (vertices outside V(C) are irrelevant to C8-freeness-of-a-subgraph and to strong cliqueness);
+  (b) T = 0 / singleton components ⇒ external vertices have C-edges only into U; (c) t_type ≤ Δ (each type has a C-nbr
+  in U); (d) cover constraints are exact; (e) ext/ext F-pairs: only min(|A|,|B|) ≤ 2 (K_{3,3} + x, y ⊇ C8) is used;
+  (f) only "connector" C8s (no two consecutive external vertices) are forbidden, via Hall on type counts — a relaxation.
+  Positive controls: hairy K7 (49, cell (7,0)) and K6-hairy + K2 (46, cell (6,1)) are FEASIBLE; target 50 INFEASIBLE.
+- **E2.** (7,0) runs for B3–B5 impose n ≥ m for a bad minimal vector m. Valid because every violating n dominates some
+  minimal vector of sum 29 + |F| (C_in ≤ 21 − |F|), and the w70d SDR condition is monotone in n (as K4D11 E8).
+- **E3 (Lean gap).** CP-SAT INFEASIBLE is not a Lean proof. Needed: explicit-witness trees (as K4D11 W70) or hand proofs
+  for the 13 bad (7,0) vectors and for every (5,·)/(6,·) F-class; the cover and Hall steps must be Lean lemmas.
+- **E4.** Lemma K7C (PLAN §2) is new. Check step (iv): C-edges ua, vb (a, b ∉ K) — u~b or v~a gives a vertex with two
+  K-neighbours (excluded by (i)); a = b likewise; a~b closes u a b v + 4 interior vertices. Requires Δ ≥ 7.
+- **E5.** (4,2)/(5,0) hand closure assumes |C| ≥ 50 forces e(G[U]) = 0 and n ≡ 10; for (4,2) also e(H−U) = 10 (K5 comp).
+- **E6.** Wall-2 staircase arithmetic is NOT used at Δ = 10 for |U| ∈ {5,6}; typecp2 replaces it (E1, E3 apply).
+- **E7.** Dense exterior cells: K4D11's (2,5) proof (pancyclicity + Erdős–Gallai) fails at e = 30 on 11 vertices;
+  dense7.py shows K6·K6 (11 v, 30 e) and K3 ∨ (I6 + e) (9 v, 22 e) have no 7-set with ≥ 18 edges, so K7C alone
+  does not close O1/O3. Lean currently has ex(11) ≤ 34 only; (0,7) needs ≤ 49 on 15 vertices.
+- **E8.** Simulated annealing (search/sa.py) is heuristic: best 49 at Δ = 10 (hairy K7, also rediscovered from a random
+  start on 52 vertices); at Δ = 8 random starts reached only 32 < 35 — weak evidence only.
+- **E9 (citation).** Afzaly–McKay ex values (checks/external of k4d11) used only in the cell map, not in proofs.
+
+## Rev 2 additions (2026-12-01 ~14:10 PST)
+- **E10.** typecp2 `maxconn` drops C8 patterns with more connectors: still a sound relaxation (fewer constraints).
+- **E11.** geng PRUNE (tools/nauty2_8_9/c8prune.c) prunes on (a) a C8 through the newest vertex, (b) [-DDENSE7] a 7-set
+  through the newest vertex with ≥ 18 edges. Both properties are inherited by induced subgraphs, and geng builds every
+  graph from an induced subgraph, so the lists are complete. Cross-check: ex(n,C8), n = 8..13, matches Afzaly–McKay.
+  Neon must check that `-D10` (max degree) and `-c` (connected) are legitimate: components of H−U are connected C-graphs
+  and Δ(C) ≤ Δ(G) ≤ 10.
+- **E12.** (2,5) K6·K6 hand proof and (3,4)[2,2] are new; the K4P hypothesis must use |R_t| ≥ 3 and Σ|R_t| > |N_ext(v)|
+  (the (5,·) vectors with n_t = 6 give |R_t| ≥ 4 only).
+- **E13.** Cell enumeration completeness: Neon must re-derive the cell list (|U|+T ≤ 7) and the component partitions
+  used in (4,3) ([3] 6/7-vertex 12–17 edges; [2,1] K5+K3, K5+P3, (K5−e)+K3), (3,4) ([4] 8/9-vertex; [3,1] (K7−4)+K3;
+  [2,2]), (2,5), (1,6), (0,7).
+- **E14 (process).** 13:55 gate went to −1078 MB because a stale run43.sh duplicated cells43.py. Now one job at a time
+  (search/runq.sh) and gatepause.sh SIGSTOPs while the gate is negative.
+- Verdict unchanged until cells43/cells34/15v finish: then "every cell closed natively (computer-assisted)". Lean GO
+  would still require replacing CP-SAT INFEASIBLE by Lean-checkable witnesses (E3) — estimate: multi-day.
+
+## Rev 3 additions (2026-12-01 ~15:45 PST)
+- **E15.** (0,7) uses "δ ≤ 6 for 50 edges on 15 vertices" and the geng count (14v, ≥ 44, Δ ≤ 10) = 0; Neon should also
+  re-run genc8 14 44:99 with and without -D10.
+- **E16.** (3,4)[3,1] exactly-17 case assumes G[K] = C[K] (if G[K] has ≥ 18 edges, K7C applies to G[K] with τ(C[K]) ≥ 3).
+  typecp2 models extra G-edges inside Q as variables, so this is not an extra assumption in the CP model.
+- **E17.** cells34 JOBFAIL (memory) is not a result; (3,4) is closed only when the rerun is INFEASIBLE.
+- **E18.** The relaxations use typecp2 with maxconn = 1 (patterns with ≤ 1 connector), escalating to 2 on failure.
+  Every reported INFEASIBLE is from a sound relaxation; Neon must re-check typecp2.py line by line (E1).
+
+## E19 (rev 4, 2026-12-01 ~17:05 PST) — QH soundness and scope
+- QH(b) uses only the C8 x a p′ … p x (6-vertex Q-path + x + a). That direction is safe: it can only forbid W-neighbours,
+  never invent them. Mandatory Neon check: path lengths (P7 for outside pairs, P6 for the xa pair), that p ≠ p′ is
+  needed, and that a ∈ W has no neighbour in U other than via C-edges counted in n.
+- Lemma Hub needs "every cover contains ≥ 2 hubs". It holds for Q9_0 and Q9_2 (hub triangle) and FAILS for Q9_1
+  (self-caught: cover {8} ∪ leaves), so Q9_1 stays CP-SAT-only. Neon: recheck incidence counting when a W-vertex sees 2 hubs.
+- The (3,4) JOBFAIL is now closed by QH alone; the CP-SAT rerun (rerun34.sh) stays as an independent cross-check.
