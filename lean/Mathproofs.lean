@@ -5,6 +5,7 @@ import Mathproofs.Combinatorics
 import Mathproofs.Combinatorics.Erdos552FixedOffsetCharge
 import Mathproofs.Combinatorics.Erdos552OneEdgeMoment
 import Mathproofs.Combinatorics.Erdos552TightParity
+import Mathproofs.Combinatorics.Erdos552TightDeletionGap
 import Mathproofs.Topology
 import Mathproofs.Dynamics
 
