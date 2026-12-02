@@ -43,8 +43,16 @@ mods.append(gen('closeLow','e(H − U) ≤ 12: every residual is empty',
 def c7(E,r):
     if (E,r) in G7: return ('K4D10G.Cell.E%dF%d.q7 H hE hiso'%(E,r),{'K4D10G.Cell.E%dF%d'%(E,r)})
     return noq(E,r)
-mods.append(gen('close7','7-vertex Q, 13 ≤ e(Q) ≤ 17',
-  '{cq : List (Nat × Nat)} (r E : Nat) (hr : r < 11) (h1 : 13 ≤ E) (h2 : E ≤ 17)\n    (H : HypJ G C uu e 7 cq (REPS.getD r []) %s)\n    (hE : popc 21 (qmOf C e) = E) (hiso : ∀ a < 7, ∃ b < 7, C.Adj (e a) (e b))'%NEED, list(range(13,18)), c7))
+SIG7='{cq : List (Nat × Nat)} (r E : Nat) (hr : r < 11) (h1 : %d ≤ E) (h2 : E ≤ %d)\n    (H : HypJ G C uu e 7 cq (REPS.getD r []) %s)\n    (hE : popc 21 (qmOf C e) = E) (hiso : ∀ a < 7, ∃ b < 7, C.Adj (e a) (e b))'
+m7=[]
+for E7 in range(13,18):   # one module per e(Q) (smaller modules; E13/E14/E17 do not wait on J36)
+    m7.append(gen('close7E%d'%E7,'7-vertex Q, e(Q) = %d'%E7, SIG7%(E7,E7,NEED), [E7], c7))
+mods+=m7
+s7=HDR%(''.join('public import %s\n'%i for i in m7),'7-vertex Q, 13 ≤ e(Q) ≤ 17: dispatch on e(Q)')
+s7+='theorem close7 %s : False := by\n  %s\n'%(SIG7%(13,17,NEED),split('E',13,17))
+for E7 in range(13,18): s7+='  · exact close7E%d r %d hr (by omega) (by omega) H hE hiso\n'%(E7,E7)
+s7+='\nend K4D10G.Cell43\nend\n'
+open(os.path.join(OUT,'Close7.lean'),'w').write(s7); mods.append('K4D10G.Cell43.Close7')
 def c6(E,r):
     if (E,r) in G6: return ('K4D10G.Cell.Q6E%dF%d.q6 H hE'%(E,r),{'K4D10G.Cell.Q6E%dF%d'%(E,r)})
     return noq(E,r)

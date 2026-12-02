@@ -491,3 +491,15 @@ Hyp setting without m plus need ≤ Σ_x n_x. Proof: dom_box gives m ≤ n in th
 certificates) says m is closesU-closed (UCyc, sound under HypU) or in the residual R(F, need) = ext43's bad list; R is
 refuted by Lemma QH (280 certificates with explicit C[Q]-paths, QH.lean) or by the 261 gen43 vectors (check43_sound).
 Finding: with closesU in place of okv, R(F, need) = ∅ for every F when e(Q) ≤ 12, so those jobs need no Q information.
+
+### §P Lean note 3 (2026-12-02 01:45 PST): Q-list completeness and the cell setup in Lean (B4, B5; native, Neon review pending)
+**B4 (Q-list, §U).** QT/E13–E17 (`qt_sound`): every labelled 7-vertex edge mask with e(Q) = E ∈ [13, 17] and sorted
+degrees contains a QH core with a certificate or is a listed survivor. Cell/E<E>F<r>.q7 and Cell/Q6E<E>F<r>.q6 turn
+this into `HypJ … q cq F_r need → popc (qm) = E → False` for every (E, r) with a nonempty residual, through the job
+theorems. The 6-vertex case uses the exhaustive enumerator `go6`, pruned by edge count. **B5 (setup).**
+`Cell43.MainCore.cell43_core` covers G C₈-free, Δ ≤ 10, C a strong clique, |U| = 4 and compHalfSum(H, U) = 3. From these
+it derives C.card ≤ 49, assuming three closer hypotheses (7-vertex Q with 13 ≤ E ≤ 17; 6-vertex Q with 13 ≤ E ≤ 15;
+K5 + K3 with E = 13). The cases: E ≤ 12 is closed by the empty residual classes (CloseLow); E ≥ 18 forces |W| = 7, which
+is Lemma K7C; otherwise `comp_shape` gives |W| ≤ 7 or K5 + K3. Close6, Close7, Close8 and Main discharge the closer
+hypotheses. Status: everything compiled rc=0 except the part that waits on Jobs J36 (V128–V260): E15 and E16 glue,
+Close7E15 and E16, Close7, Close8, Main. **Not yet unconditional. An independent check is pending.**

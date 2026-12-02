@@ -21,9 +21,15 @@ theorem cell43_d10 (G : SimpleGraph V) [DecidableRel G.Adj] (hC8 : IsC2kFree G 4
     (hC : CCKP43M.IsStrongCliqueSet G C) (hdeg : ∀ v, G.degree v ≤ 10) (U : Finset V) (hU : U.card = 4)
     (hT : compHalfSum (edgeInducedGraph G C hC.1) U = 3) : C.card ≤ 49 :=
   cell43_core G hC8 C hC hdeg U hU hT
-    (fun _ e _ r E hr h1 h2 H hE hiso => close7 (e := e) r E hr h1 h2 H hE hiso)
-    (fun _ e _ r E hr h1 h2 H hE => close6 (e := e) r E hr h1 h2 H hE)
-    (fun _ e r hr H => close8 (e := e) r 13 hr (Nat.le_refl _) (Nat.le_refl _) H)
+    (fun _ e _ r E hr h1 h2 H hE hiso =>
+      letI := Classical.decRel (edgeInducedGraph G C hC.1).Adj
+      close7 (e := e) r E hr h1 h2 H hE hiso)
+    (fun _ e _ r E hr h1 h2 H hE =>
+      letI := Classical.decRel (edgeInducedGraph G C hC.1).Adj
+      close6 (e := e) r E hr h1 h2 H hE)
+    (fun _ e r hr H =>
+      letI := Classical.decRel (edgeInducedGraph G C hC.1).Adj
+      close8 (e := e) r 13 hr (Nat.le_refl _) (Nat.le_refl _) H)
 
 end K4D10G.Cell43
 end
