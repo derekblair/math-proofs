@@ -1,0 +1,12 @@
+rank 1 1
+rank 2 5
+rank 3 23
+rank 4 119
+rank 5 719
+rank 6 5039
+rank 7 40319
+abstract offset/credit profiles 46225
+twin 5 0 (0, 3, 5, 4, 1)
+twin 5 1 (0, 1, 4, 5, 3)
+twin 7 0 (0, 3, 4, 7, 2, 1, 5)
+twin 7 1 (0, 1, 4, 5, 3, 7, 6)

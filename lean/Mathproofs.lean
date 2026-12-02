@@ -29,3 +29,56 @@ import MathProofs.SeamB.C055.Solution
 import MathProofs.SeamB.A186424.Solution
 import MathProofs.SeamB.C085.Solution
 import MathProofs.SeamB.C064.Solution
+
+import Mathproofs.Combinatorics.TournamentFourCoreWindow
+
+import Mathproofs.Combinatorics.TournamentMedianOrders
+
+import Mathproofs.Combinatorics.TournamentSignedWingRank
+
+import Mathproofs.Combinatorics.TournamentSignedWingAssembly
+
+import Mathproofs.Combinatorics.TournamentStarForestQueue
+
+import Mathproofs.Combinatorics.TournamentDiameterFourArithmetic
+
+import Mathproofs.Combinatorics.TournamentDiameterFourModerate
+
+import Mathproofs.Combinatorics.TournamentDiameterFourCenter
+
+import Mathproofs.Combinatorics.TournamentDiameterFourOneQueue
+
+import Mathproofs.Combinatorics.TournamentDiameterFourExtremeLarge
+import Mathproofs.Combinatorics.TournamentDiameterFourReversal
+
+import Mathproofs.Combinatorics.TournamentDiameterFourExtremeSmall
+
+import Mathproofs.Combinatorics.TournamentDiameterFourDriver
+import Mathproofs.Combinatorics.TournamentDiameterFourPeripheral
+
+import Mathproofs.Combinatorics.TournamentDiameterFourOneSided
+import Mathproofs.Combinatorics.TournamentDiameterFourCrossedInduction
+
+import Mathproofs.Combinatorics.TournamentSignedStar
+import Mathproofs.Combinatorics.TournamentDiameterFiveOneSignCore
+
+import Mathproofs.Combinatorics.TournamentDiameterFourRelabel
+import Mathproofs.Combinatorics.TournamentDiameterFourCrossedUnsorted
+
+import Mathproofs.Combinatorics.TournamentDiameterFourAlignedLeaves
+
+import Mathproofs.Combinatorics.TournamentDiameterFourMidpoint
+import Mathproofs.Combinatorics.TournamentDiameterFourEncoding
+
+import Mathproofs.Combinatorics.TournamentDiameterFourOriginalLabels
+
+import Mathproofs.Combinatorics.TournamentDiameterFourPureCore
+import Mathproofs.Combinatorics.TournamentDiameterFourPureOriginalLabels
+import Mathproofs.Combinatorics.TournamentDiameterFourMixedDeadlines
+
+import Mathproofs.Combinatorics.TournamentDiameterFourMixedCore
+import Mathproofs.Combinatorics.TournamentDiameterFourMixedAligned
+import Mathproofs.Combinatorics.TournamentDiameterFourAssembly
+import Mathproofs.Combinatorics.TournamentDiameterFourMixedOriginalLabels
+import Mathproofs.Combinatorics.TournamentDiameterFourSharpness
+import Mathproofs.Combinatorics.TournamentDiameterFourThreshold
