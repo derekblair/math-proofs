@@ -1,0 +1,3 @@
+{"name":"ladder","L":64,"bounds":[2,2,3],"comparisons":328,"firstNonzeroWeight":5}
+{"name":"barbell1","L":128,"bounds":[4,3,3],"comparisons":1024,"firstNonzeroWeight":5}
+{"name":"barbell2","L":128,"bounds":[3,2,3],"comparisons":896,"firstNonzeroWeight":5}
