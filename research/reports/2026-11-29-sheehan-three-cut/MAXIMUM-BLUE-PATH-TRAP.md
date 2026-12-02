@@ -1,0 +1,32 @@
+# Global maximum-blue path trap and exact four-red boundary
+
+Consider the separated quartic class where the red Hamilton cycle H alternates between two equal shores, and its blue complement is the union of two cycles O1,O2 on one shore and a cycle C on the other. The O cycles have odd lengths in the hard subclass; the results below do not need their parity. Red crosses shores; blue stays inside its own prescribed component.
+
+## Every global optimum is nonclosable
+
+A Hamilton path requires at least two red edges, since three blue components must be connected. Each vertex of C has a nonempty set of labels O1/O2 given by its red neighbors; both labels occur. Some blue edge uv of C has distinct labels available at its ends: if some vertex has both labels, take any neighboring vertex and match the opposite label at that mixed vertex; otherwise the two nonempty single-label classes are separated by some edge of connected C. Choose red O1 attachment at u and red O2 attachment at v. Traverse O1 as a blue Hamilton path ending at its attachment; take the red edge to u; traverse C minus uv from u to v; take the red edge to O2 and complete its blue Hamilton path. Thus the global minimum number of red edges in any Hamilton path is exactly two, equivalently maximum blue usage n−3.
+
+Every optimum visits the three components precisely in order O1–C–O2 or reverse, because all intercomponent transitions are red edges, all such edges join C to the other shore, and there are only two transitions. The path's endpoints are in distinct blue components on the same shore. No original edge joins them. Hence no global maximum-blue path can be closed, everywhere in this separated class. This is an ordinary obstruction, not just a fixed-start/edge obstruction.
+
+## Exact four-red characterization
+
+A Hamilton cycle needs a positive even number of red edges: these are exactly its shore-crossing edges. Each O component has a positive even number of edges between it and C along that cycle, since no blue or red edge joins the two O components and it must be visited. Consequently it needs at least four red edges in total. In the equality case, each O component is traversed as one spanning blue path obtained from its cycle by deleting one edge. On C exactly two blue edges are deleted, leaving two path blocks, possibly with a singleton if the omitted edges are adjacent. Choose red edges from the four distinct ends of the two O paths. The multiset of their ends on C must equal the multiset of ends of the two omitted C edges; the degree condition at a singleton genuinely has multiplicity two, so sets alone are insufficient. Contract the four retained blue paths. The red quotient is a bipartite degree-two multigraph with two O and two C vertices, and is connected precisely when each O block attaches to different C blocks. These conditions are necessary and sufficient for a four-red Hamilton cycle. To additionally protect a red edge, require it among the four chosen red connectors. Ordinary near-blue existence and protected existence are distinct.
+
+## Infinite counterexample to four-red ordinary existence
+
+Let n be a multiple of four at least 104, with H numeric around 0,…,n−1 and O the even shore. Put the O1 triangle at {0,4,8}. Its six adjacent red vertices U={n−1,1,3,5,7,9} on C are distinct, and no C vertex is adjacent by red to two O1 vertices. Choose the C blue cyclic order to make U independent, possible because its complement has at least as many vertices: interleave each U vertex with a distinct non-U vertex, then insert remaining non-U vertices. Let W=N_C(U), a set of at most 12 vertices disjoint from U. Let T collect their red neighbors on O, of size at most 24. No T vertex lies in O1 because W is disjoint from U. Choose the O2 blue cycle with T independent by the same interleaving construction; |O2|=n/2−3≥49. These choices give a simple 4-regular graph; both O components have odd length and C even length.
+
+Suppose a four-red Hamilton cycle exists. Its O1 path supplies two red attachments to distinct vertices of U. Each of the two attached U vertices must be incident to a deleted C edge. Since U is independent in C these must be two different deleted edges. Their remaining endpoints both belong to W and account for exactly the two red links from O2. Thus the O2 endpoints lie in T, but O2's single omitted edge must join them, impossible by T independence. This does not demonstrate absence of ordinary alternates, only absence of any using four reds. In particular there is no closable path within one more red edge than the global path optimum: a path with three reds could close with at most four, while a path with exactly two cannot close at all.
+
+The previous high-girth separated construction with a known protected alternate gives an unbounded version without a new girth proof: for any Hamilton cycle K in such a graph with r red edges, F△K is nonempty Eulerian on 2r edges, so r≥girth/2. Thus global optimum paths still use exactly two reds while every Hamilton cycle needs Ω(log n) red edges along that family. This is a lower bound near the *blue factor*, separate from counting red deletions from the original H.
+
+## Exact small ordinary and protected examples
+
+At n=28 with red numeric, choose O1=(14,4,16), O2=(24,12,0,18,2,20,6,22,8,26,10), C=(23,27,21,17,15,1,25,5,9,7,11,19,13,3). Exact port checker finds 11 degree-balanced candidates and none connected, so no ordinary four-red cycle. Literal DFS limited to six red edges finds 201 unoriented six-red Hamilton edge sets and a protected wrap witness:
+(0,27,23,3,4,14,16,15,17,21,20,6,22,8,26,10,24,12,13,19,11,7,9,5,25,1,2,18).
+At n=16 with R numeric and blue O1=(8,6,10), O2=(2,4,12,0,14), C=(3,7,5,13,1,15,9,11), there are 24 ordinary four-red cycles and none retaining wrap (15,0), by port enumeration. No novelty claim and no full Sheehan solution.
+
+Exact Lean 4.34.1 source `sheehan-optimal-blue-plateau-four-red-2026-12-01.lean` kernel-checks the stated n28 quartic geometry, all 11 degree-balanced four-red candidates and their disconnection, and the literal six-red wrap-protected Hamilton cycle. Terminal chunk 3eea52 exit 0: both theorems axiom-free, no sorry/native. The general block characterization and infinite constructions are written, not Lean formalized. Literal V8 DFS checked the six-red witness independently.
+
+
+Independent literal replay checks 3,003 deletion patterns, 11 degree-balanced candidates, zero four-red Hamilton cycles, and the explicit protected six-red witness.

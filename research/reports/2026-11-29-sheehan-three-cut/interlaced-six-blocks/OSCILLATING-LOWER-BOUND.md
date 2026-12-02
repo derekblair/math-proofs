@@ -1,0 +1,33 @@
+# Two matched rails can require switching every rung
+
+Let G be the union of paths A_0…A_{m−1}, B_0…B_{m−1} and a matching A_iB_{p(i)}. A terminal cover here is a spanning subgraph with two path components and endpoint set {A_0,A_{m−1},B_0,B_{m−1}}, where m≥2. The two red rails are the reference cover.
+
+For every even m≥2, take the permutation
+    p(0)=1, p(m−1)=m−2,
+    p(i)=i−2 for positive even i,
+    p(i)=i+2 for odd i<m−1.
+For m=2, use just the two boundary formulas. Then G has exactly two terminal covers. The nonreference cover uses **all m matching edges**. In particular, no uniform bound on the number of switched matching edges can prove the arbitrary-permutation assertion, even if one is free to use any terminal pairing.
+
+## Exact matching-switch criterion
+
+For a desired degree pattern (terminals one, all others two), select the green rungs with A-labels in S and delete some edges of each red rail. Since green moves add one to the degree at each of their endpoints, the deleted edges in a given rail must be a matching with incident vertices exactly its active set: S in A, p(S) in B. The induced red paths on the active set have perfect matchings exactly when each maximal consecutive run is even, and these matchings are unique (the endpoint edge is forced recursively). This bijects admissible S and subgraphs with the desired degree pattern. The latter is a terminal cover if and only if no component is a cycle, because the exactly four degree-one vertices then give exactly two path components.
+
+## Why every nonempty proper switch fails in this family
+
+First 0 and m−1 belong to any nonempty admissible S. If 0 is not active, let i be the smallest active even A-index, which exists because a nonempty active run uses consecutive vertices. The first active A-index is either i or i−1: otherwise the first run would already contain an even index less than i. The smallest active B-index is then i−2. Indeed p sends even i to i−2, later even indices higher, earlier odds than i−1 are inactive, and later odds (including the special endpoint) map higher. But B_{i−1}, required by the even run starting at B_{i−2}, has preimage A_{i−3} if i>2, otherwise A_0. Both are inactive. This is a contradiction. Simultaneous reversal of both rails preserves p, giving the other endpoint.
+
+Now suppose that S is nonempty and proper. Inactive A-indices, in sorted order, alternate even/odd beginning even and ending odd, because all runs of active vertices have even size and m is even. Pair those holes consecutively as j,l with j even < l odd. They are wholly interior, so p sends j,l to j−2,l+2. These are likewise consecutive among B-holes: p is increasing *within each parity of holes*, the hole images retain their parity, and the ordered B-holes alternate even/odd. Thus the j,l pair has no A-holes strictly between them and there are no B-holes strictly between j−2 and l+2.
+
+Consider the nonempty set of vertices
+    {A_{j−1},…,A_{l+1}} ∪ {B_j,…,B_l}.
+The two A-red edges crossing its boundary are cut: A_{j−1} is the last active vertex of its even preceding run and is matched backward in that run; A_{l+1} is the first active vertex of its even following run and is matched forward. The B-red boundary edges are also cut: immediately after the B-hole j−2 the run begins at j−1, while immediately before the B-hole l+2 it ends at l+1. The active A-vertices in the set have images exactly j,…,l, by the displayed permutation (odd indices j−1,…,l−2 map up two, even indices j+2,…,l+1 map down two). Thus there are no selected green edges crossing its boundary, either. Since j≥2 and l≤m−3, none of the four terminals is in this set. Every vertex in it has degree two in the switched subgraph, so it contains a cycle. This rules out every nonempty proper switch.
+
+## The full switch is a cover
+
+Select all matching edges. On each rail keep precisely red edges between an odd index and its subsequent even index, as the even-to-next-odd edges were cut. Contract the selected matching edges, retaining distinct red edge labels if a multiedge appears. The carried A-edges are (i,i+1) for odd i. For m≥6 the carried B-edges consist of two exceptional edges (0,4) and (m−5,m−1), and ordinary edges (i,i+5) for odd i. The two exceptional edges are incident to A-vertices 0 and m−1 of contracted degree one and therefore cannot participate in a cycle. Along a putative cycle, the two edge sets alternate; start at an odd vertex, take its B-edge to the higher even i+5, then the A-edge down to odd i+4. Repetition strictly increases the odd index, excluding cycles. For m=4 the only carried B-edge is (0,3), and for m=2 there are no carried red edges; both cases are acyclic. Because the contracted edges were a matching, there were no cycles before contraction either. This proves the claimed exact two covers. Additionally the alternate pairs the two A-terminals together (and the two B-terminals together) when m≡0 mod 4, and pairs A_0 to B_{m−1} and A_{m−1} to B_0 when m≡2 mod 4, by the same strictly increasing trace.
+
+## Interlacing composition
+
+If four disjoint red blocks have cyclic order A_1,B_1,A_2,B_2 (additional unchanged red material allowed between them), and each color separately admits such a nonreference cover on its two blocks, the global red cycle has an alternate. Each local cover can have the old terminal pairing (which alone changes the internal route but retains the cycle) or either of the other two pairings. Of the latter, exactly one splits the global cycle when the other color is unchanged: on a color's two blocks it pairs the first right terminal to the second left, and the second right to the first left. If both chosen local covers are of the splitting type, use both. Starting at A_1 left, the new cycle goes through the A-cover to A_2 right, unchanged red to B_2 left, B-cover to B_1 right, red to A_2 left, A-cover to A_1 right, red to B_1 left, B-cover to B_2 right, and red back to A_1 left. It uses every path exactly once. This is a conditional composition theorem until existence of the local nonreference covers is known for the chosen matchings. In particular the oscillating matching family supplies an unconditional unbounded special case.
+
+The arbitrary-permutation statement remains unresolved here. Exact enumerations of the straight, twisted and unswapped terminal signatures across every permutation with m≤7 exhibit all eight parity triples at m=7; specifically (1,0,0) is realized by permutations with actual positive alternates. Thus a universal *single* linear relation on just the three signature parities cannot by itself exclude a unique reference cover.

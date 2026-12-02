@@ -1,0 +1,4 @@
+8 177 354
+9 1553 13977
+10 14963 374075
+witness full cycles 86 exact match count 1 three-subsets 14 7 5 2

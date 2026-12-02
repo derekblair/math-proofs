@@ -1,0 +1,3 @@
+crossing cases split [[1125, 1620], [0, 270], [54, 0]]
+'FoldOrbitParity.fixed_free_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldOrbitParity.restricted_parity_even' depends on axioms: [propext, Classical.choice, Quot.sound]

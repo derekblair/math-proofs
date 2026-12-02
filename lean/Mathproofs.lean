@@ -29,3 +29,5 @@ import MathProofs.SeamB.C055.Solution
 import MathProofs.SeamB.A186424.Solution
 import MathProofs.SeamB.C085.Solution
 import MathProofs.SeamB.C064.Solution
+import Mathproofs.Combinatorics.SheehanOddGuardModule
+import Mathproofs.Combinatorics.SheehanBothFixedMatchings

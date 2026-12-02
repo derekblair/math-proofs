@@ -1,0 +1,3 @@
+literal all one-parity masks through width 14: 18613
+literal general successor-cycle masks: 3000
+literal irreducible insertion/trim fixtures: 1500

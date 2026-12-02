@@ -1,0 +1,1 @@
+k=8 full counts (1,7,4); swap-fixed counts (1,3,0); 262124 masks for the endpoint-swap family
