@@ -1,6 +1,6 @@
-# Exact Max Cut in O(1.9882^N) time and polynomial space
+# Exact Max Cut in O(1.988^N) time and polynomial space
 
-**Written proof; not Lean-verified or independently reviewed, no priority claim.** On an unweighted N-vertex graph, compute an exact maximum cut deterministically in O(1.9882^N) time and polynomial workspace. The key is to give the four roles touched by the equalities larger assignment blocks than the other two. This crosses the O(1.99^N) polynomial-space target identified in the footnote to [Ameli, Mohrin and Nederlof, Corollary 2](https://arxiv.org/html/2611.24750v1#S1.SS3); their equal-size reduction and logarithmic-space counting algorithm give O(1.994^N).
+**Written proof; not Lean-verified or independently reviewed, no priority claim.** On an unweighted N-vertex graph, compute an exact maximum cut deterministically in O(1.988^N) time and polynomial workspace. The key is to give the four roles touched by the equalities larger assignment blocks than the other two. This crosses the O(1.99^N) polynomial-space target identified in the footnote to [Ameli, Mohrin and Nederlof, Corollary 2](https://arxiv.org/html/2611.24750v1#S1.SS3); their equal-size reduction and logarithmic-space counting algorithm give O(1.994^N).
 
 ## Unequal-part counting
 
@@ -36,3 +36,14 @@ if (19882n**510000n <= 10000n**510000n * 2n**505622n)
   throw Error("Max Cut base not below 1.9882");
 ```
 This is a comparison in the polynomial-workspace model. It does not claim to improve known exponential-space algorithms, and does not provide a weighted Max Cut result with arbitrary large weight bit lengths.
+
+## Tighten the rounding to 1.988
+
+The simpler 51-way proportions above already cross 1.99. A slightly more economical integer split gives the stated 1.988 base. Let t=8u, with u=floor(N/401). Use four 88u-bit blocks, one 29u-bit e block, and one 20u-bit f block. Put the at most 400 leftovers into e. Now 4^t/F=2^(−4u), and 9^t/E≤2^(−3.6u) because 9^40<2^127. Both savings exceed 0.4378t=3.5024u. The same main term costs poly(N) 2^((401−3.5024)u). Round its exponent per original vertex upward to 0.9913, still strictly below log₂(1.988):
+```js
+if (9n**40n >= 2n**127n) throw Error("e block");
+if (40000n <= 35024n || 36000n <= 35024n) throw Error("outer terms");
+if (3974976n >= 9913n*401n) throw Error("partition exponent");
+if (1988n**10000n <= 1000n**10000n * 2n**9913n) throw Error("base");
+```
+All comparisons are exact integers. The strict slack again absorbs the polynomial factors. Taking u=0 only affects bounded N and can be handled by brute force.
