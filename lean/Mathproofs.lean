@@ -47,3 +47,6 @@ import Mathproofs.Combinatorics.TournamentDiameterFourModerate
 import Mathproofs.Combinatorics.TournamentDiameterFourCenter
 
 import Mathproofs.Combinatorics.TournamentDiameterFourOneQueue
+
+import Mathproofs.Combinatorics.TournamentDiameterFourExtremeLarge
+import Mathproofs.Combinatorics.TournamentDiameterFourReversal
