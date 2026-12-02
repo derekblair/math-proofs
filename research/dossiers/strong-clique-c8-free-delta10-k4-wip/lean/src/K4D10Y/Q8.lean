@@ -2,6 +2,7 @@ module
 
 public import K4D10Y.H8.Top
 public import K4D10Y.Cell34
+public import K4D10Y.Stmt
 
 /-!
 K4D10Y.Q8 — no 8-set spans ≥ 20 C-edges when every 7-set spans ≤ 17 (C₈-free G; native, Neon review pending).
@@ -228,14 +229,6 @@ theorem q8_false (G : SimpleGraph V) [DecidableRel G.Adj] (hC8 : IsC2kFree G 4) 
     G.mem_edgeSet.1 (hC.1 _ ((g8_true Q hQ H).1 h).2.2)
   obtain ⟨w1, w2, w3, w4, w5, w6, w7, w8, -⟩ := hw
   exact hfree (c8_list G _ _ _ _ _ _ _ _ hm (adj w2) (adj w3) (adj w4) (adj w5) (adj w6) (adj w7) (adj w8) (adj w1))
-
-/-- `Big34` restricted to a 9-vertex exterior component. -/
-def Big34_9 (G : SimpleGraph V) [DecidableRel G.Adj] (C : Finset (Sym2 V)) (hC : CCKP43M.IsStrongCliqueSet G C) : Prop :=
-  ∀ U : Finset V, U.card = 3 → compHalfSum (edgeInducedGraph G C hC.1) U = 4 →
-    (∀ K : Finset V, K.card = 7 → (inK C K).card ≤ 17) →
-    ∀ Q : Finset V, Q.card = 9 → (∀ q ∈ Q, q ∉ U) →
-      (∀ e ∈ C, (∀ v ∈ e, v ∉ U) → ∀ v ∈ e, v ∈ Q) →
-      20 + (inducedEdges G U).card ≤ (C.filter fun e => ∀ v ∈ e, v ∉ U).card → C.card ≤ 49
 
 theorem big34_of_9 (G : SimpleGraph V) [DecidableRel G.Adj] (hC8 : IsC2kFree G 4) (C : Finset (Sym2 V))
     (hC : CCKP43M.IsStrongCliqueSet G C) (h9 : Big34_9 G C hC) : Big34 G C hC := by

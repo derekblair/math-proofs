@@ -367,7 +367,16 @@ the gen43 vectors, so §O is not needed in Lean. Remaining for an unconditional 
 | K4D10Y/HamCert, H8 (690 modules) | Hamilton-cycle certificate checker (`hchk_sound`) and 8-vertex tree (≤ 8 non-edges, δ ≥ 3 ⇒ Hamiltonian) | rc=0 (all 690) |
 | K4D10Y/Q8 | `big34_of_9`: Big34 reduces to `Big34_9` (Q.card = 9) | rc=0 (892 MiB) |
 | K4D10W/Graph | (7,0) `cell70` | rc=0 (896 MiB) |
-| K4D10Y/Main | `le49_of_big9`: C.card ≤ 49 conditional on Big34_9 | rc=0 (985 MiB) |
-| K4D10Y/Thm | `c8free_strongClique_le_d10_of_big9` + maxDegree / Fin variants (K4D11 shape) | rc=0 (991 MiB); axioms [propext, Classical.choice, Quot.sound] |
+| K4D10Y/Main | `le49_of_big9`: C.card ≤ 49 conditional on Big34_9 | rc=0 (826 MiB after the E1 fix; the earlier 985 did not reproduce, VERDICT6 measured 1017–1029) |
+| K4D10Y/Thm | `c8free_strongClique_le_d10_of_big9` + maxDegree / Fin variants (K4D11 shape) | rc=0 (836 MiB after the E1 fix; earlier 1021–1036 per VERDICT6); axioms [propext, Classical.choice, Quot.sound] |
 
 Open: Big34_9 (single 9-vertex exterior component in (3,4)). Needs §T (71 Hub′ graphs, A(Q) ≤ 4) as a symmetry-reduced certificate.
+
+### rev 20 (2026-12-02 07:50 PST): VERDICT6 errata (native, Neon review pending)
+- E1: Main/Thm restructured. K4D10Y.Stmt holds `Cell` (= OpenCell body) and `Big34_9` (moved out of Q8). Thin interfaces
+  K4D10Y.I.* import each cell module privately (non-`public` import), so importers load only the Stmt closure (363 local
+  modules instead of 6,952). HWM: Main 826, Thm 836, interfaces ≤ 949 (lean/notes/assembly_hwm_1202.txt).
+- E2: VmHWM for the assembly modules is now logged in that file.
+- E3: K4D10X.Var recompiled 07:48 PST (rc=0, 763 MiB). Its dependents were not rebuilt; VERDICT6 found the rebuild byte-identical.
+- E5: no combined Δ ≥ 10 wrapper yet. It needs the #265 K4D11 oleans in this build, and Δ = 10 is still conditional on Big34_9.
+- E7: hamcert/README.md records that only build8d.py and gen8.py are used, and that tree8d.pkl regenerates.
