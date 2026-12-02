@@ -3,11 +3,12 @@
 Fix 130 occupied physical sites, each with one or two slots in distinct domains; each of the four rosters has at most 63 slots. An adversary learns an entire domain and all slots at any 63 physical sites. A whole-domain outage removes only that roster; each additional physical loss removes all slots at the site. A scheme is count-based if the subsets that can recover the nonconstant secret depend only on the number of observed slots in each roster. A slot is a logical position and may hold multiple field elements unless a share-size bound is explicitly given.
 
 **Theorem.** For recovery after one arbitrary domain outage and f additional arbitrary physical losses, the exact minimum slot count is:
+- f = 0: 130; f = 1: 132.
 - 2 ≤ f ≤ 18: ceil((254 + 9f)/2), except f = 12 and 16 where it is one larger.
 - f = 19: 223; f = 20: 238.
 - f ≥ 21: impossible.
 
-For 2 ≤ f ≤ 10, the construction uses **one local evaluation per slot**, and also withstands floor((3f+1)/2) physical losses when no whole domain is down. In particular f = 7 is attained with **159 slots and 7/11 faults**, with the same perfect privacy. For f ≥ 11 the generic existence construction specified here uses six independently labelled field evaluations per slot. The high-f part measures positions, **not bytes**, and isn't claimed to outperform a lower-f design in wire size.
+For 2 ≤ f ≤ 10, the construction uses **one local evaluation per slot**, and also withstands floor((3f+1)/2) physical losses when no whole domain is down. In particular f = 7 is attained with **159 slots and 7/11 faults**, with the same perfect privacy. For f outside 2–10 the generic existence construction specified here uses six independently labelled field evaluations per slot. The high-f part measures positions, **not bytes**, and isn't claimed to outperform a lower-f design in wire size.
 
 ## A necessary and sufficient test
 
@@ -20,6 +21,8 @@ Necessity: after losing a third roster, erase f locations from the i,j union, us
 Sufficiency: for each triple, share the secret as the sum of three pads, uniformly conditioned on the sum; one pad per pair within that triple. Encode each pad independently by its own Shamir threshold sharing over the slots of its two domains, with threshold 64+c_ij, using distinct evaluation positions. Use fresh randomness for all four triples with the same secret. Any surviving triple has each of its pair slot sums at least this threshold, since f sites can remove at most f+min(c_ij,f) slots of any pair. Against a whole known domain g and 63 sites, for any triple choose a pair omitting g. At most 63+c_ij slots of that pair are exposed, so its pad remains perfectly hidden. Consequently the full transcript for that triple has a distribution independent of the secret. The four transcripts are independent conditional on the secret, establishing privacy jointly. Authorized count profiles are exactly those where some triple passes every pair threshold. If no triple passes, the same missing-pad argument gives perfect privacy for that profile. A given slot belongs to three triples, and to two pair gates per triple, yielding six field evaluations per slot.
 
 ## Lower bounds
+
+At f=0 disjoint rosters of sizes 32,32,33,33 meet the test and no scheme can occupy 130 sites with fewer than 130 slots. At f=1 a 130-slot placement has no overlaps and would need all pair sums ≥65. Opposite sums then force every pair to equal the odd number 65, impossible. At 131 slots there is one pair overlap. That pair needs at least 67 slots and its opposite at least 65, a contradiction. The 132-slot row attains the bound.
 
 Since C = Σ c_ij = M−130, one of the three opposite-edge pairings has total overlap v ≥ C/3. Adding the necessary conditions of its two pairs, and using min(c,f)+min(c',f) ≥ min(v,f), gives M ≥ 128+2f+v+min(v,f). If v≤f this gives M≥124+6f; if v≥f it gives M≥127+9f/2. Thus for f≥2 the common lower bound is L = ceil((254+9f)/2).
 
@@ -40,6 +43,8 @@ Order each overlap tuple as 01,02,03,12,13,23. All attainers in the table have e
 
 | f | Slots | Rosters | Overlaps |
 |--:|--:|:--|:--|
+| 0 | 130 | 32, 32, 33, 33 | 0, 0, 0, 0, 0, 0 |
+| 1 | 132 | 34, 33, 33, 32 | 1, 1, 0, 0, 0, 0 |
 | 2 | 136 | 37, 33, 33, 33 | 2, 2, 2, 0, 0, 0 |
 | 3 | 141 | 40, 33, 34, 34 | 3, 4, 4, 0, 0, 0 |
 | 4 | 145 | 43, 34, 34, 34 | 5, 5, 5, 0, 0, 0 |
@@ -66,4 +71,4 @@ For privacy, condition on a whole roster. The maximum extra rank over any one ot
 
 ## Status
 
-Written proof and direct integer checks of all 19 attainers, not Lean verified or independently reviewed. This resolves the stated count-based positions objective only. It gives no lower bound for identity-dependent access, triple colocations, larger rosters or other site budgets; no cryptographic primitive replacement, deployment claim, or active-envelope security reduction. Share size and proof loss remain separate optimization objectives.
+Written proof and direct integer checks of all 21 attainers, not Lean verified or independently reviewed. This resolves the stated count-based positions objective only. It gives no lower bound for identity-dependent access, triple colocations, larger rosters or other site budgets; no cryptographic primitive replacement, deployment claim, or active-envelope security reduction. Share size and proof loss remain separate optimization objectives.
