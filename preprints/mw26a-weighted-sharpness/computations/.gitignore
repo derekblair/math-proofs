@@ -1,2 +1,3 @@
 __pycache__/
-check_all_k12_ci
+source-attack-js/__pycache__/
+build/

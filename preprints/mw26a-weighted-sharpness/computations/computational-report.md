@@ -85,9 +85,24 @@ freeness in this particular exhaustive check. These should be made explicit in
 the paper; the minimality result is computational, not part of the planned Lean
 nonsplitting proof.
 
-A fresh C++ replay was initiated locally. Initial compilation used an inherited
+A fresh C++ replay completed successfully: all 21 families passed in 27.880066 seconds (exit 0). Initial compilation used an inherited
 TMPDIR with an exhausted quota; checking state showed no executable had been
 created. Retrying with `TMPDIR="$PWD/build-tmp"` compiled successfully using the
 installed compiler and GMP. `/usr/bin/time` is absent, so timing was moved to
 Python `time.perf_counter` around the same executable. See
-`all-k12-ci-local.log` for actual results when complete.
+`all-k12-ci-local.log` for actual results.
+
+A strengthened copy, `audit_all_k12_ci.cpp`, explicitly verifies generated degree,
+constant terminal Sturm remainder (square freeness), Sturm variation counts at
+both infinities and at -1 and 0, and nonzero endpoint values for **every** summand.
+It then performs the same 28-bit isolation and strict separation, records the
+minimum positive dyadic gap in each family, and exits nonzero on any failed check.
+The compiled `audit_all_k12_ci` completed with exit 0 in **30.797726 seconds**;
+all 21 complete families passed. Full output is `all-k12-ci-audit-local.log`.
+This discharges the precondition checks the shipped code left implicit. It is
+still a computational certificate, not a Lean theorem of minimality.
+
+Finally, `python3 verify_exhaustive_generators.py` independently cross-checks DL
+and Tk for every subset in the same 21 open families, checks the degree for each,
+and checks that each enumeration has exactly binomial(k,i) members. Its full
+successful output and elapsed time are in `exhaustive-generators-local.log`.
