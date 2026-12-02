@@ -24,7 +24,6 @@ lemma edgeWeight_eq_one_add (G : SimpleGraph V) [DecidableRel G.Adj] (u : Fin 7 
     KGLow.edgeWeight G u a b = 1 + bInd G u a b := by
   unfold KGLow.edgeWeight bInd; split_ifs <;> rfl
 
-omit [Fintype V] [DecidableEq V] in
 lemma bInd_eq_one_iff (G : SimpleGraph V) [DecidableRel G.Adj] (u : Fin 7 → V) (i j : Fin 7) :
     bInd G u i j = 1 ↔ ¬ G.Adj (u i) (u j) := bInd_one
 
@@ -174,7 +173,7 @@ theorem cell70 (G : SimpleGraph V) [DecidableRel G.Adj] (hC8 : IsC2kFree G 4) (C
     (by clear * - E0 N0; beta_reduce; omega) (by clear * - E1 N1; beta_reduce; omega) (by clear * - E2 N2; beta_reduce; omega) (by clear * - E3 N3; beta_reduce; omega) (by clear * - E4 N4; beta_reduce; omega) (by clear * - E5 N5; beta_reduce; omega) (by clear * - E6 N6; beta_reduce; omega)
   beta_reduce
   clear * - hgt hA h3 hI h2E hsE E0 E1 E2 E3 E4 E5 E6
-  simp only [nf]
+  try simp only [nf]
   omega
 
 end K4D10W

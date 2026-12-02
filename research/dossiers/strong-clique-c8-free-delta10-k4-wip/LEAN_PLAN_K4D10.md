@@ -356,3 +356,18 @@ the gen43 vectors, so §O is not needed in Lean. Remaining for an unconditional 
 | Cell43/CloseLow | E ≤ 12 | rc=0 |
 | Cell43/MainCore | `cell43_core` (cell from closer hypotheses C7, C6, C8) | rc=0 |
 | Cell43/Close7E13–17, Close7, Close6, Close8, Main, Axioms43 | closers and `cell43_d10`: axioms [propext, Classical.choice, Quot.sound] | rc=0 (04:26 PST); independent check pending |
+
+### rev 19 (2026-12-02 06:40 PST): cell assembly (native, Neon review pending)
+| module | content | status |
+|---|---|---|
+| K4D10V/Graph | `cell52` (5,2) | rc=0 (970 MiB) |
+| K4D10X/Graph | `cell6` (6,0),(6,1); tree modules T80/T87/T101/T103/T104 split (overcap.log) | rc=0 (904 MiB) |
+| K4D10Y/K75, K75D, Path5 | 5-path certificates in 7-sets with ≤ 4 missing pairs; `k7_p5` | rc=0 |
+| K4D10Y/Cell34 | accounting, comp34 shapes, case22/case31 closed by C8; `cell34_of_big` from `Big34` (Q.card = 8 ∨ 9) | rc=0 (913 MiB) |
+| K4D10Y/HamCert, H8 (690 modules) | Hamilton-cycle certificate checker (`hchk_sound`) and 8-vertex tree (≤ 8 non-edges, δ ≥ 3 ⇒ Hamiltonian) | rc=0 (all 690) |
+| K4D10Y/Q8 | `big34_of_9`: Big34 reduces to `Big34_9` (Q.card = 9) | rc=0 (892 MiB) |
+| K4D10W/Graph | (7,0) `cell70` | rc=0 (896 MiB) |
+| K4D10Y/Main | `le49_of_big9`: C.card ≤ 49 conditional on Big34_9 | rc=0 (985 MiB) |
+| K4D10Y/Thm | `c8free_strongClique_le_d10_of_big9` + maxDegree / Fin variants (K4D11 shape) | rc=0 (991 MiB); axioms [propext, Classical.choice, Quot.sound] |
+
+Open: Big34_9 (single 9-vertex exterior component in (3,4)). Needs §T (71 Hub′ graphs, A(Q) ≤ 4) as a symmetry-reduced certificate.

@@ -35,6 +35,25 @@ Errata found by the audits and fixed: CRITIQUE E28 (R3 needs t ≠ t′), E31.5 
 text), E38 (Lemma Q restated, (6,1) G[U], labelled-vector counts, 1,470 = 1,438 + 32), E39 (Δ = 10 cell closure for Lemma Q;
 stale q52_reduce_d10.out regenerated). No soundness gaps were found.
 
+**§D cell status in Lean (2026-12-02 07:05 PST, native, Neon review pending).** The frame `K4D10F.MainC.le49_of_cells` reduces the
+bound to `OpenCells` (cells 25, 34, 42, 50, 51, 52, 60, 61, 70); all other cells are closed in the frame.
+
+| cell (u,t) | Lean module / theorem | status |
+|---|---|---|
+| (0,7), (1,6), (3,3), others | K4D10F frame | compiled |
+| (2,5) | Cell25 | compiled |
+| (3,4) | K4D10Y.Cell34 `cell34_of_big` + K4D10Y.Q8 `big34_of_9` (8-vertex Q via the HamCert certificate, K4D10Y.H8, 690 modules) | compiled (Q8 892 MiB) except **Big34_9** (a single 9-vertex exterior component), still open |
+| (4,2), (5,0) | Small | compiled |
+| (4,3) | Cell43 `cell43_d10` | compiled |
+| (5,1) | Cell51 | compiled |
+| (5,2) | K4D10V.Graph `cell52` | compiled (970 MiB) |
+| (6,0), (6,1) | K4D10X.Graph `cell6` | compiled (904 MiB) |
+| (7,0) | K4D10W.Graph `cell70` | compiled (896 MiB) |
+
+K4D10Y.Main `le49_of_big9 (h9 : Big34_9 G C hC) : C.card ≤ 49` (rc=0, 985 MiB) and K4D10Y.Thm (`c8free_strongClique_le_d10_of_big9`, `…_maxDegree_d10_of_big9`, `…_fin_d10_of_big9`, K4D11.Main_D11 shape; rc=0, 991 MiB; axioms [propext, Classical.choice, Quot.sound]) give the full Δ=10 bound **conditional on Big34_9**. Rebuild: the assembly section of lean/rebuild_all.sh (assembly_modules.txt, 1,463 modules). Closing
+Big34_9 needs the §T classification (all 71 9-vertex Hub′ graphs have A(Q) ≤ 4, search/qfilter34.json) as a symmetry-reduced
+kernel-checked certificate. The unconditional theorem is not yet claimed.
+
 ## Lean (lean/, standard axioms only: propext, Classical.choice, Quot.sound; no sorry/admit/native_decide)
 - K4D10S.ChordSound: certificate checker with a soundness proof; K4D10S.CH.*: CH(9..13) certificates (116 modules).
 - K4D10M (Mathlib): Bridge, CHM (`chM`), D2C/DW (`d2c`, `d2cW`, Dirac via the Woodall dossier), LadA/Ladder/LadE/LadU

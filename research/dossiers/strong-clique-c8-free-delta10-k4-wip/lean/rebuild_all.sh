@@ -36,4 +36,13 @@ while read m k; do
   r=$(echo "$o" | rg "VmHWM|rc=|axioms" | tr '\n' ' '); echo "$r"
   echo "$r" | rg -q "rc=0" || { echo "$o" | tail -20; echo "FAILED $m"; exit 1; }
 done < bridge_modules.txt
+# Assembly (2026-12-02, native, Neon review pending): K4D10F frame/cells, K4D10V (5,2), K4D10W (7,0), K4D10X (6,0)/(6,1),
+# K4D10Y (3,4) incl. the H8 Hamilton certificates, Main and Thm (conditional on Big34_9), in the topological order of
+# assembly_modules.txt (regenerate with w60d10/asm_order.py; the H8/K75/tree sources with hamcert/gen8.py, pathcert/genk75.py,
+# w60d10/split6.py+autoX.py, w70d10 and w52d10 generators). Compiled via cK.sh with KGN=1 KGL=1.
+while read m k; do
+  o=$(NEED=1000 SETUP=1 KGN=1 KGL=1 ./cK.sh $m 2>&1)
+  r=$(echo "$o" | rg "VmHWM|rc=|axioms" | tr '\n' ' '); echo "$r"
+  echo "$r" | rg -q "rc=0" || { echo "$o" | tail -20; echo "FAILED $m"; exit 1; }
+done < assembly_modules.txt
 echo ALL_DONE
