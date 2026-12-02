@@ -1,0 +1,5 @@
+{"name":"theta","cases":87,"phases":17835,"hist":{"ladder,16":87}}
+{"name":"b1","cases":85,"phases":22544,"hist":{"ladder,16":10,"ladder,32":28,"k4,32":47}}
+{"name":"b2","cases":85,"phases":17796,"hist":{"ladder,32":2,"ladder,16":80,"k4,32":3}}
+{"name":"k4","cases":95,"phases":8546,"hist":{"k4,16":87,"k4,8":8}}
+{"allCases":352,"allPhases":66721}
