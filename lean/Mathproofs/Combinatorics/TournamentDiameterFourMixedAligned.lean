@@ -201,7 +201,9 @@ theorem mixed_aligned_in_embedding (A : V → V → Prop) [DecidableRel A]
     | none => exact co
     | some i => exact tOut (tr i)
   have aligned : 1 ≤ ∑ k : Option (Fin sc ⊕ Fin sa), din (splitAligned k) := by
-    simpa [Fintype.sum_option,mixedAlignedIn,splitAligned] using inAligned
+    simp only [Fintype.sum_option,splitAligned]
+    change 0 < mixedAlignedIn din
+    exact inAligned
   obtain ⟨wi⟩ := make_priority (Equiv.refl K) din pI 1 inPositive inZero aligned pIC pIA
   obtain ⟨wo⟩ := make_priority rev dout pO 0 outPositive outZero (Nat.zero_le _) pOC pOA
   have hostCore (j : K) : f j ∈ host := by
