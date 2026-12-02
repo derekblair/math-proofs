@@ -13,8 +13,16 @@ private def incomparable : List (Nat × Nat) :=
   [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (1, 4),
     (2, 3), (2, 4), (2, 5), (3, 4), (3, 5), (4, 5)]
 
+private def insertEverywhere (x : Nat) : List Nat → List (List Nat)
+  | [] => [[x]]
+  | a :: rest => (x :: a :: rest) :: (insertEverywhere x rest).map (fun w => a :: w)
+
+private def allOrders : List Nat → List (List Nat)
+  | [] => [[]]
+  | a :: rest => (allOrders rest).flatMap (insertEverywhere a)
+
 private def extensions : List (List Nat) :=
-  (List.range 6).permutations.filter fun w =>
+  (allOrders (List.range 6)).filter fun w =>
     decide (pos w 0 < pos w 4 ∧ pos w 0 < pos w 5 ∧ pos w 1 < pos w 5)
 
 private def signature (w : List Nat) : Nat :=
@@ -61,7 +69,7 @@ theorem strict_minority_certificate :
     (reversals.all fun m => decide (3 * m < weightedCount (fun _ => true))) = true :=
   by
     rcases fixture_certificate with ⟨_, htotal, hrev, _, _⟩
-    rw [hrev, htotal] <;> decide
+    rw [hrev, htotal]
 
 #print axioms fixture_certificate
 #print axioms strict_minority_certificate
