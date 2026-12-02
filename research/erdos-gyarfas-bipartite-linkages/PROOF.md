@@ -1,0 +1,17 @@
+## A linkage forced in each remaining 2+2 coloring
+
+Keep the notation and assumptions of the [bipartite structure result](../erdos-gyarfas-bipartite-exterior/STRUCTURE.md), and additionally assume that H has no terminal a–b path of length D+1. For a bipartite exterior, suppose p,q are opposite colors and r,s are opposite colors. This allows both p,r same and p,s same as two alternative cases. Add two fresh vertices U,V with edges U–V, U–p, U–q, V–r, V–s. The two fresh vertices are cubic; four exterior joints regain their missing degree unit. Thus this is a simple graph of minimum degree at least three, order m−4<|G|.
+
+A one-excursion crossing cycle either uses p–U–q or r–V–s (offset 2, exterior length odd, so whole cycle odd), or travels across U–V (offset 3). For the latter, if the exterior endpoints have the same color its length is odd. If they have opposite colors and are matched (pr or qs), the offset 3 already occurs in the old scaffold (the matched x_i–y_i edge plus the two arms). If they are unmatched (ps or qr), a length-Q exterior path giving Q+3∈D would give the old terminal path a–x_i–[first joint]–[exterior path]–[last joint]–y_j–b of length Q+4∈D+1, excluded by assumption. This is a simple terminal path because all old local vertices are outside F and the two used joints are distinct.
+
+Every local scaffold cycle is absent since this scaffold is a tree. A cycle with four switches has two vertex-disjoint exterior paths and two vertex-disjoint local paths; since a local cross-group path uses the single U–V bridge, two such paths cannot be vertex-disjoint. If one component used the bridge and the other stayed inside a group, each group has only two boundary vertices and the remaining pair is necessarily cross-group as well, so this is impossible. Hence the local pairing is pq|rs, offset 2+2=4. The exterior pairing must be pr|qs or ps|qr. Minimality therefore forces one of these two actual vertex-disjoint exterior pairings with total path length D−4.
+
+This result is strictly weaker than contradiction: no equality of the powers between this and other closure tests is asserted.
+
+## Additional requirements when all four joints have the same color
+
+All four joints are cubic in the original shore by the bipartite structure result. Since they all fall in one bipartition class, at least one other exterior vertex has degree at least four: if all other exterior vertices had degree three, equality of the two degree sums would require the cardinality difference of the two classes to be 4/3.
+
+Add the two absent edges pq and rs to F instead of the scaffold. Both endpoints of each edge share a color, and no two joints are adjacent in F. The resulting smaller graph has minimum degree at least three, so it has a dyadic cycle. A cycle using exactly one added edge is odd and a cycle using neither is old. The dyadic cycle therefore consists of both added edges and two vertex-disjoint even exterior paths in a cross pairing. Both paths have length at least four, since length two is already excluded. The cycle has length at least ten and hence at least sixteen. As this is a simple cycle on vertices of F, this gives |F|≥16 and |G|≥45. It also forces an exterior cross linkage with total length D−2, supplementing the D−6 matched condition from the bridge-of-triangles comparator. The powers need not agree.
+
+Neither comparator resolves the remaining bipartite case or the full conjecture. The proofs are not yet kernel-checked in Lean.
