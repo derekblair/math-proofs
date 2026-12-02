@@ -1,0 +1,3 @@
+{"name":"theta","scale":16,"vertices":205,"pairs":3607,"excludedPrimes":[2,3,5,7]}
+{"name":"b1","scale":32,"vertices":413,"pairs":11590,"excludedPrimes":[2,3,5,7]}
+{"name":"b2","scale":16,"vertices":205,"pairs":2418,"excludedPrimes":[2,3,5]}
