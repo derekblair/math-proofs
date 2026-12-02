@@ -65,7 +65,7 @@ private theorem not_core_neighbor_unique {G : SimpleGraph V} (T : G.IsTree) (c u
         change [u,c,w].Nodup
         have huw : u ≠ w := how.ne
         simp [huc,huw,Ne.symm hwc]
-      exact no_path_shortcut T p hn (by decide) how
+      exact no_path_shortcut T p hn (by change 2 ≤ 2; decide) how
     · exact notCore (Or.inr ⟨hu,w,hwc,hw,how⟩)
   · obtain ⟨p,hcp,hpu⟩ := ((radius_cover T c radius u).resolve_left huc).resolve_left hu
     have hpC : IsRootCore G c p := Or.inr ⟨hcp,u,huc,hu,hpu⟩
@@ -107,13 +107,13 @@ private theorem not_core_neighbor_unique {G : SimpleGraph V} (T : G.IsTree) (c u
           apply SimpleGraph.Walk.IsPath.mk'
           change [u,p,w].Nodup
           simp [hup,huw',hpw]
-        exact (no_path_shortcut T P path (by decide) huw).elim
+        exact (no_path_shortcut T P path (by change 2 ≤ 2; decide) huw).elim
       · let P : G.Walk u w := .cons hpu.symm (.cons hcp.symm (.cons hcq (.cons hqw .nil)))
         have path : P.IsPath := by
           apply SimpleGraph.Walk.IsPath.mk'
           change [u,p,c,q,w].Nodup
           simp [hup,huc,huq,huw',hpc,eq,hpw,Ne.symm hqc,Ne.symm hwc,hqw']
-        exact (no_path_shortcut T P path (by decide) huw).elim
+        exact (no_path_shortcut T P path (by change 2 ≤ 4; decide) huw).elim
 
 /-- The real rooted star of arms and its genuine degree-one original
     leaves. The only metric input is the explicit radius-two bound. -/
@@ -161,7 +161,7 @@ theorem radius_two_leaf_core [Fintype V] {G : SimpleGraph V} (T : G.IsTree) (c :
         apply SimpleGraph.Walk.IsPath.mk'
         change [u,c,v].Nodup
         simp [nuc,hn,Ne.symm nvc]
-      exact no_path_shortcut T p path (by decide) he
+      exact no_path_shortcut T p path (by change 2 ≤ 2; decide) he
     · rintro ⟨hc,hn⟩
       rcases hc with rfl | rfl
       · exact root_core_neighbors hv' hn.symm
@@ -350,7 +350,9 @@ theorem transport_encoded_copy {U : Type*} (A : V → V → Prop) (T : U → U �
       T (f p) (f q)) :
     ∃ g : V ↪ U, ∀ p q, A p q → T (g p) (g q) := by
   let g : V ↪ U := ⟨fun p => f (S.labels.symm p),
-    fun h => S.labels.symm.injective (f.injective h)⟩
+    by
+      intro p q hpq
+      exact S.labels.symm.injective (f.injective hpq)⟩
   refine ⟨g,?_⟩
   intro p q h
   apply mapArc
@@ -433,12 +435,12 @@ theorem encode_oriented_diameter_four [Fintype V] {G : SimpleGraph V}
       fun h => aligned ⟨⟨c,R.center⟩,Or.inl ⟨rfl,h⟩⟩
     omega
   · intro k he
-    have hne : k.val ≠ c := fun e => loopless c (e ▸ he)
+    have hne : k.val ≠ c := fun e => loopless c (by simpa only [e] using he)
     have h := pos k hne
     have hi : ¬ 0 < E.inCount k := fun hi => aligned ⟨k,Or.inr (Or.inl ⟨he,hi⟩)⟩
     omega
   · intro k he
-    have hne : k.val ≠ c := fun e => loopless c (e ▸ he)
+    have hne : k.val ≠ c := fun e => loopless c (by simpa only [e] using he)
     have h := pos k hne
     have ho : ¬ 0 < E.outCount k := fun ho => aligned ⟨k,Or.inr (Or.inr ⟨he,ho⟩)⟩
     omega
