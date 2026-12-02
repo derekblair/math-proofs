@@ -136,6 +136,11 @@ n_5 = 3: z is a C-neighbour of 5 and 5's other C-neighbours w2, w3 see none of 2
 **Hence the (7,0) cell is closed with no solver** (abstraction w70d + SL + K4P/K4P′ + the class lemmas). Each lemma is a
 fixed explicit-witness argument (one to three cases, explicit 8-cycles), well inside the ≤ 100-leaf Lean style.
 Numeric side-conditions are checked in checks/hand70_check.py.
+**Lean (2026-12-01 22:25 PST; native, Neon review pending).** All five classes are now Lean theorems with standard axioms: classes 2–4 via
+`k4psl'`/`k4sl` (K4D10M.Classes) and classes 5 and 1 as `K4D10M.class5`, `K4D10M.class1` (K4D10M/Class15.lean). The Lean
+versions use only G-adjacency in U, |X_x| lower bounds for C-neighbourhoods inside W, and (class 5) |N(0)| ≤ 10. Two
+simplifications found while formalizing: the "at cap, N_W = N^C_W" facts are not needed, and class 1 (β) does not need
+n_5 = 3. Any w2 ∈ N^C_W(5) − z works: w2 ~ 2 or w2 ~ 4 would put w2 in N5x = {z}. The common neighbour c of 2, 3 is taken in W.
 
 ## §N. (4,3): U-only extended abstraction ext43 (2026-12-01 18:48 PST; native, Neon review pending)
 Setting: cell (4,3), G[U] = K4 − F, cap_x = 10 − deg_U(x), n_x = C-neighbours of x outside U (in Q or W), Σ n_x = need.

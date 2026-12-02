@@ -300,3 +300,10 @@ connected 7-vertex Q plus 32 others (26 six-vertex Q, 6 disconnected 8-vertex); 
 3. What the cell-level use still needs (not yet Lean): that the Σσ ≤ |F| reduction produces a 2-path x–y–z with n_x, n_z ≥ 3
    (cases (i)–(ii) by hand; (iii) and e = 1, 2 by the finite check). Lemma Q itself is closed.
 4. (PH) in §V is stated but not used by Lemma Q; Lean confirms (H) alone suffices for j = 3.
+
+## E42 (2026-12-01 22:25 PST): critique of classes 1 and 5 in Lean (native, Neon review pending)
+1. The Lean hypotheses are lower bounds (|X_x| ≥ m_x), so they cover every vector dominating the class representative.
+   That is the downward-closure use in §M.
+2. Gap still open: that the 13 open vectors fall into exactly these five shapes, with vertex labels matching the Lean
+   hypotheses, is computational (w70d.py + hand70_check.py). The class lemmas are only the per-shape closure.
+3. Class 1 (β) text in §M is correct but over-argued (n_5 = 3 not needed). Recorded in §M's Lean note.

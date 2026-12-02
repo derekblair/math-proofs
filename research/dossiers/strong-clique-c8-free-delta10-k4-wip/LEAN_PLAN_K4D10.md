@@ -264,3 +264,9 @@ QH leaves only at e-edge complete graphs and canonical augmentation. Defer until
 - K4D10M.LemmaQ: `cover3` and `lemmaQ` (closing rules j = 3, 4, 5 and the K4D11 §9 case split). Peak 758 MiB.
 - Axioms.lean: 24 theorems, all [propext, Classical.choice, Quot.sound]. rebuild_all.sh updated.
 - Next, in order: §M classes 1 and 5; (c) K7C reusing PathCert (n = 7, k = 3, Hamilton-connectedness); (e) gen43 prototype.
+
+## Rev 13 (2026-12-01 22:25 PST): §M classes 1 and 5 DONE (native, Neon review pending)
+- K4D10M.Class15: `sl_cn` (SL as a bound on common W-neighbours), `class5`, `class1`. 782 MiB, standard axioms. All of §M's
+  hand lemmas (SL, K4P, K4P′, classes 1–5) are now Lean. The w70d vector enumeration (which vectors are open) is still computational.
+- Axioms.lean: 26 theorems. rebuild_all.sh includes Class15.
+- Next: (c) K7C reusing PathCert, then (e) gen43 prototype.

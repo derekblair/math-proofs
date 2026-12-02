@@ -3,6 +3,7 @@ module
 public import K4D10M.LadU
 public import K4D10M.Classes
 public import K4D10M.LemmaQ
+public import K4D10M.Class15
 
 #print axioms K4D10M.relabel_g
 #print axioms K4D10M.chM
@@ -28,3 +29,5 @@ public import K4D10M.LemmaQ
 #print axioms K4D10M.LQ.lq_ham
 #print axioms K4D10M.LQ.cover3
 #print axioms K4D10M.LQ.lemmaQ
+#print axioms K4D10M.class5
+#print axioms K4D10M.class1
