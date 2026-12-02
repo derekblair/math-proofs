@@ -349,6 +349,23 @@ alone suffices; ladder3.py's pancyclic/EG line is redundant), and U(13) = 39 nee
   modules rebuilt in module mode: 116/116 rc = 0, max 568 MiB.
 - Remaining informal in §S: LADDER2/3 as Lean inductions (LEAN_PLAN 7.3).
 
+### §S addendum 3 (2026-12-01 21:47 PST): LADDER and its three consequences are Lean theorems (native, Neon review pending)
+lean/src/K4D10M/{LadA,Ladder,LadE,LadU}.lean. Hypotheses throughout: G : SimpleGraph W (any type, DecidableEq),
+¬ cycleGraph 8 ⊑ G, and every 7-set T spans ≤ 17 edges, stated as `(G.induce T).edgeFinset.card ≤ 17`.
+- **lad_edges**: for every Finset S with |S| ≤ 13, 2·e(G[S]) ≤ P(|S|), where P = 2U with U = C(m,2) (m ≤ 6), 17, 20, 23,
+  26, 30, 33, 36 (m = 7…13). Strong induction on |S|. Cases: a vertex of S with ≤ 3 neighbours in S (delete it,
+  `pc_erase`); S not connected through S (split into a reach-closed part and the rest, `split_of_not_conn`, `pc_split`);
+  S − v not connected for some v (cut vertex: both sides get v); otherwise G[S] is KGLow.IsTwoConnected with min degree ≥ 4
+  (`two_conn`, `deg_induce`) and `d2cW` (Dirac + CH, for an arbitrary finite type) gives a C8 in G[S] ⊑ G. The split
+  arithmetic P(a)+P(b) ≤ P(m) is checked by `decide` on three concrete Bool tables (no graphs inside decide).
+- **cor13_edges** ((1,6)): |V| = 13 ⇒ e ≤ 36 (< 40).
+- **cor1415_edges** ((0,7)): 14 ≤ |V| ≤ 15 ⇒ e ≤ 49 (< 50), by one or two min-degree deletions (`exists_low`) down to 13.
+- **k6k6** ((2,5) uniqueness): |V| = 11 and e ≥ 30 ⇒ ∃ v, A, B with A ∩ B = {v}, A ∪ B = V, |A| = |B| = 6, A and B cliques,
+  and no edges between A − v and B − v (K6·K6). Only the cut split 6 + 6 reaches 60 (tables chkD, chkC).
+- Axioms of all of these: [propext, Classical.choice, Quot.sound]; no sorry/admit/native_decide. Max VmHWM 862 MiB.
+- So §S is formal from CH certificates up: the only remaining informal links are the cell-level reductions in §R (that the
+  (0,7), (1,6), (2,5) cells need e(H−U) ≥ 50, ≥ 40, ≥ 30 on the stated vertex counts, and that H − U is C8-free and 7-set
+  sparse by K7C), which are arithmetic in the main argument.
 ### §U status note (2026-12-01 21:43 PST, from indep_rest/VERDICT.md)
 The independent audit observes that the §H/§J/§P Q-list is, by construction, all 365 connected 6- and 7-vertex graphs with
 12–17 edges (plus the three named disconnected cases), so its completeness is immediate from the shape analysis in §U(i);

@@ -256,3 +256,16 @@ Binding checks, done natively; Neon must re-check them all:
 4. §U: the audit confirms the Q-list is all 365 connected 6/7-vertex graphs with 12–17 edges, so completeness is trivial;
    §U search kept only as a cross-check, no further work.
 5. Audit also confirmed K7C, the §D 13-cell list, §M, K4P/K4P′ and §D (2,5).
+
+## E37 (2026-12-01 21:47 PST): critique of the ladder build (native, Neon review pending)
+1. Fidelity of hypotheses: "dense-free" is stated as every 7-set spanning ≤ 17 edges in G (edgeFinset of G.induce T),
+   for all T in the vertex type. In the application G is H − U (or its component), where K7C gives exactly this. OK.
+2. The bound is stated as 2e ≤ P with P = 2U, and P is a concrete table. cor13/cor1415/k6k6 give the numbers used in §S
+   (36 < 40, 49 < 50, K6·K6 at 30) directly. The table values were cross-checked against exterior/ladder2.out (U2(8..13) =
+   20, 23, 26, 30, 33, 36).
+3. decide is used only on chk2/chk3/chkD/chkC (Bool tables over Nat < 14) and on P 6 = 30. No graph is inside decide.
+4. Proof route is LADDER2 restricted to n ≤ 13 (D2C up to 13) plus min-degree deletion at 14, 15, which matches the
+   indep_st remark that LADDER3 needs neither pancyclicity nor Erdős–Gallai.
+5. The cut-vertex case needs v on both sides: implemented by inserting v into both parts of the split of S − v; the edge
+   condition handles edges at v explicitly. The disconnected case uses disjoint parts. Both are checked by Lean.
+6. Not formal yet: the §R step from each cell to "e(H − U) ≥ 50/40/30 on 14–15/13/11 vertices", and K7C itself.

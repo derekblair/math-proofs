@@ -12,7 +12,7 @@ K4D10M.LadA — counting and connectivity lemmas on Finsets for the ladder induc
 `RT G T` = reachability using vertices of `T` only.
 -/
 
-public section
+@[expose] public section
 namespace K4D10M.Lad
 open SimpleGraph Finset
 
@@ -113,14 +113,19 @@ theorem pre_of_conn {X : Type*} (H : SimpleGraph X) (f : X → W) (hf : Function
 /-- a non-connected Finset splits into a reach-closed part and the rest, with no edges between -/
 theorem split_of_not_conn (T : Finset W) (h : ¬ Conn G T) :
     ∃ A B : Finset W, A ⊆ T ∧ B ⊆ T ∧ A.Nonempty ∧ B.Nonempty ∧ A.card + B.card = T.card ∧
-      (∀ a ∈ T, ∀ b ∈ T, G.Adj a b → (a ∈ A ∧ b ∈ A) ∨ (a ∈ B ∧ b ∈ B)) ∧ Disjoint A B := by
+      (∀ a ∈ T, ∀ b ∈ T, G.Adj a b → (a ∈ A ∧ b ∈ A) ∨ (a ∈ B ∧ b ∈ B)) ∧ Disjoint A B ∧
+      (∀ z ∈ T, z ∈ A ∨ z ∈ B) := by
   classical
   unfold Conn at h
   push Not at h
   obtain ⟨x, hx, y, hy, hxy⟩ := h
   refine ⟨T.filter (RT G T x), T.filter (fun z => ¬ RT G T x z), Finset.filter_subset _ _,
     Finset.filter_subset _ _, ⟨x, by simp [hx]; exact Relation.ReflTransGen.refl⟩, ⟨y, by simp [hy, hxy]⟩,
-    Finset.card_filter_add_card_filter_not _, ?_, Finset.disjoint_filter_filter_not _ _ _⟩
+    Finset.card_filter_add_card_filter_not _, ?_, Finset.disjoint_filter_filter_not _ _ _, ?_⟩
+  swap
+  · intro z hz; by_cases h : RT G T x z
+    · left; simp [hz, h]
+    · right; simp [hz, h]
   intro a ha b hb hab
   by_cases hra : RT G T x a
   · left; exact ⟨by simp [ha, hra], by simp [hb]; exact RT_step G hra ha hb hab⟩

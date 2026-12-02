@@ -221,3 +221,11 @@ QH leaves only at e-edge complete graphs and canonical augmentation. Defer until
   of the same repo). c.sh KGL=1 adds them to the setup.
 - CH certificate modules rebuilt as `module` (needed so Mathlib-side modules can import them): 116/116, max 568 MiB.
 - Next: 7.3 LAD.
+
+## Rev 9 (2026-12-01 21:47 PST): 7.3 DONE (native, Neon review pending)
+- K4D10M.DW (chW, d2cW on any Fintype; 813 MiB), LadA (pc/dS/RT/Conn; pc_le, pc_erase, pc_split, pc_eq_sum, exists_low,
+  pre_of_conn, split_of_not_conn; 703 MiB), Ladder (P table, lad, cor13, cor1415; 862 MiB), LadE (pc_induce, edge forms;
+  814 MiB), LadU (k6k6; 834 MiB). About 550 LOC, 5 modules (estimate was 600–900, ~8). Std axioms.
+- Remaining Lean pieces: 7.4 gen43 certificate trees (largest), 7.5 §T reduction, the §R cell-level glue, and the hand
+  lemmas (K7C, K4P/K4P′, SL, §M classes, STAR) as explicit-witness Mathlib lemmas. §U is dropped (list trivially complete).
+- Next measurement: 7.5 (§T) node count after the up-closed "no admissible pair" leaf; and a 7.4 prototype on one family.
