@@ -170,12 +170,19 @@ const residues=reduced[9].filter(A=>A.filter(x=>pop(x)===4).length===3&&!A.some(
  return pos(V).reduce((s,i)=>s+pop(A[i]&V),0)/2;
 }).sort((a,b)=>a-b);
 assert.deepEqual(residues,[0,1]);
-let triple=0,fold=0,two=[];
+let triple=0,fold=0,two=[],matching=0;
 for(const A of tableau[8]){
  const d=A.map(pop),lo=pos(d.reduce((s,x,i)=>s|(x===2?1<<i:0),0));
  const hi=d.reduce((s,x,i)=>s|(x===4?1<<i:0),0);
  assert(lo.length%2===0);
  for(const i of lo)for(const j of lo)for(const k of lo)if(i<j&&j<k&&new Set([A[i],A[j],A[k]]).size===3&&pop(A[i]|A[j]|A[k])===3)triple++;
+ if(lo.length===2&&!hi){
+  const [i,j]=lo, u=A[i],v=A[j];
+  assert.equal(A[i]>>j&1,0);assert.equal(u&v,0);
+  for(const [X,Y] of [[u,v],[v,u]])
+   for(const w of pos(X)){assert.equal(pop(A[w]&X),0);assert.equal(pop(A[w]&Y),1);}
+  matching++;
+ }
  if(lo.length===4&&hi){
   const v=lo.filter(i=>pop(A[i]&hi)!==2);
   assert.equal(v.length,2);assert.equal(A[v[0]]&A[v[1]],0);fold++;
@@ -189,3 +196,5 @@ assert.equal(triple,0);assert(fold>0);assert.deepEqual(two.sort(),[0,2]);
 console.log("adjacent protected-wing gate: degree nine",reduced[9].length,"degree ten",reduced[10].length);
 console.log("degree-nine three-high zero-low induced high-edge counts",JSON.stringify(residues));
 console.log("ordinary triple low-neighborhood obstruction and four-low controls: PASS");
+assert.equal(matching,1);
+console.log("unique no-high two-low witness cross-matching: PASS");
