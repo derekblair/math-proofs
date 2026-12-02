@@ -64,3 +64,5 @@ import Mathproofs.Combinatorics.TournamentDiameterFiveOneSignCore
 
 import Mathproofs.Combinatorics.TournamentDiameterFourRelabel
 import Mathproofs.Combinatorics.TournamentDiameterFourCrossedUnsorted
+
+import Mathproofs.Combinatorics.TournamentDiameterFourAlignedLeaves
