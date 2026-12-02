@@ -1,28 +1,46 @@
-# WORK IN PROGRESS — C8-free strong clique, k=4, Δ=10 (target bound 7(Δ−3) = 49)
+# WORK IN PROGRESS — C8-free strong clique, k = 4, Δ = 10 (target bound 7(Δ−3) = 49)
 
-**Status: computer-assisted, native, Neon review pending. NO Lean. The bound is NOT yet fully proved.**
-Stacked on #265 (Δ=11). Draft; never merge.
+**Status (2026-12-01 ~22:00 PST): native, Neon review pending. Every step of the argument has now been independently
+hand-checked or independently computed (indep43/, indep_st/, indep_rest/ VERDICT, VERDICT2, VERDICT3). Part of it is Lean
+(below); the rest is hand + computation, not yet Lean.** Stacked on #265 (Δ = 11). Draft; never merge.
 
-- Counterexample search (simulated annealing `search/sa.py`, CP-SAT relaxations): nothing above 49 found (the best is a hairy K7 with 49).
-- Solver-free progress (2026-12-01, native, Neon review pending, not Lean):
-  - (3,4) is explicit (§J QH + Hub′).
-  - (7,0): all 13 residues are closed by hand (§M).
-  - (4,3): all 233 QH-open jobs are closed by ext43 (§N, 151 jobs), Lemma STAR (§O, 37 jobs) and the labelled lemmas of
-    gen43 (§P, 45 jobs). gen43 has been checked against CP-SAT and against sampled real graphs, with 0 conflicts. It still needs
-    an independent re-derivation.
-  - Still open for a full proof: the geng exterior facts, the other cells' solver results, and all Lean work.
-- Cell status (barrier U with |U|+T ≤ 7, cells (|U|,T)): see `PROOF_K4D10.md` (cell table and §J) and `PLAN_K4D10.md` §6.
-  - Closed by abstraction or hand arguments: (6,·), (5,·), (4,2), (3,3), (2,5) (Lemma K7C + K6·K6), and all of (3,4) (Lemma QH + Lemma Hub′, PROOF §J).
-  - Closed only by solver or enumeration (no Lean-checkable certificate yet): (7,0) residues (typecp on 13 bad vectors), the (4,3) residues (233 jobs; sweep complete, all INFEASIBLE, PROOF §K), (1,6)/(0,7) exterior facts (geng plus `tools/c8prune.c`).
-- Lean: NO-GO for now. `bv_decide`/LRAT uses `Lean.ofReduceBool` (not a standard axiom), so the route is explicit-witness trees.
-  Kernel LRAT via the box's verified LRATK2 checker is a possible later route (it needs graph-level CNFs and bridges). See `LEAN_PLAN_K4D10.md` rev 2.
-- Critique and binding errata: `CRITIQUE_K4D10.md` (E1–E19).
+## Independent audit (fresh agents, from the PROOF text only; own code)
+H = hand re-derived, C = independently computed. Sources: indep43/SOUNDNESS.md, indep_st/VERDICT.md, indep_rest/VERDICT{,2,3}.md.
 
-Requirements: Python 3 with networkx and ortools 9.15 (`search/typecp2.py`, `one_job.py`); nauty 2.8.9 geng with the PRUNE hook
-`tools/c8prune.c` (`-DDENSE7` variant) for `search/rungeng.sh`. Memory-gate wrappers (`gatepause.sh`, `rerun34.sh`) refer to box-local paths.
+| Step (PROOF §) | Audit | Where |
+|---|---|---|
+| Framework: Tutte–Berge barrier U, \|U\|+T ≤ 7, counting, caps | H | VERDICT row 1 |
+| ν(H) ≤ 7 | C (SAT) | VERDICT 1b |
+| Cell list (13 cells) | H + C | VERDICT 2, cells.py |
+| ex(8,9,10; C8) = 22, 24, 27 | C | VERDICT 2b |
+| Lemma K7C (§A) | H + C (paths 0 failures; SAT at Δ = 7) | VERDICT 3 |
+| SL, K4P, K4P′ (§B, §M) | H + C (4,300 real graphs) | VERDICT 4 |
+| (4,2), (5,0), (3,3) (§C) | H | VERDICT 5 |
+| (3,4)[2,2] (§C) | H | VERDICT2 |
+| (2,5) thresholds, K6·K6 (§D) | H + C | VERDICT 6, indep_st |
+| (7,0): 13 open vectors, 5 hand classes (§M) | C (w70.c) + H | VERDICT 7, 8 |
+| (6,0), (6,1) bad 2 → K4P | C + H | VERDICT2 |
+| (5,0), (5,1), (5,2) e_out ≤ 7 (w5_d10 bad 8 → K4P, §Q) | C + H | VERDICT2, indep43 |
+| (5,2) e_out 8–10: Lemma Q + Δ = 10 cell closure (§V) | H + C (residual 0) | VERDICT3 |
+| (4,3) e_out ≤ 11 (wud) | C | VERDICT2 |
+| (4,3) QH: 1,237 closures, Mreq | C (exact match) | VERDICT2 |
+| (4,3) ext43, STAR, gen43 R1–R5 (§N–§P) | C (all 233 jobs) | indep43 |
+| (3,4) QH 78 closures, Hub′, §T | C + H | VERDICT2, indep_st |
+| §S ladder, CH(9..13), (1,6), (0,7), (2,5) | H + C, **and Lean** | indep_st |
+| §U Q-list completeness | H (trivial: all 365 connected 6/7-vertex graphs, 12–17 edges) | VERDICT2 |
 
-- LRATK2 feasibility test (`LRAT_TEST_K4D10.md`, `lean/`, `lrat/`):
-  - The checker uses [propext, Quot.sound] (fresh build).
-  - The graph CNF "8 vertices with ≥ 23 edges ⇒ C8" is Lean-certified in 113 modules (max 865 MiB), with no graph bridge yet.
-  - n = 9 is already 25× bigger, so the geng facts are a dead end by plain CNF.
-  - The typecp residues need a count-level CNF plus a soundness bridge.
+Errata found by the audits and fixed: CRITIQUE E28 (R3 needs t ≠ t′), E31.5 (§T endpoint wording), E36 (§M class 5 / class 1
+text), E38 (Lemma Q restated, (6,1) G[U], labelled-vector counts, 1,470 = 1,438 + 32), E39 (Δ = 10 cell closure for Lemma Q;
+stale q52_reduce_d10.out regenerated). No soundness gaps were found.
+
+## Lean (lean/, standard axioms only: propext, Classical.choice, Quot.sound; no sorry/admit/native_decide)
+- K4D10S.ChordSound: certificate checker with a soundness proof; K4D10S.CH.*: CH(9..13) certificates (116 modules).
+- K4D10M (Mathlib): Bridge, CHM (`chM`), D2C/DW (`d2c`, `d2cW`, Dirac via the Woodall dossier), LadA/Ladder/LadE/LadU
+  (`lad_edges`, `cor13_edges` (1,6), `cor1415_edges` (0,7), `k6k6` (2,5)), SL (`sl`), K4P (`k4p`, `k4p'`). Axioms.lean prints all.
+- Build: `lean/rebuild_all.sh` (Woodall oleans from the persistent copy lean/kglow_src via lean/kglow_rebuild.sh, then
+  ChordSound, the CH certificates, then K4D10M). Every module is under 1,000 MiB peak memory.
+- Not yet Lean: K7C, the §M class lemmas, Lemma Q's path facts, the cell-level counting, and the computational closures
+  (§M vectors, wud, QH, ext43/STAR/gen43, §T). See LEAN_PLAN_K4D10.md rev 10.
+
+Requirements for the computations: Python 3 with networkx (ortools 9.15 for the CP-SAT cross-checks), nauty 2.8.9 geng for
+the legacy exterior lists (now superseded by §S/§T), a C compiler for lists/*.c.

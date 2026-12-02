@@ -429,6 +429,26 @@ a C8; by (P34) for j ∈ {4, 5} whenever such p ≠ p′ exist, and for j = 3 vi
 split on W(x), W(z) (C-neighbours in W): both empty → (H) on x–y–z; one C-neighbour c ∈ W(z) with N_Q(c) ≠ ∅ → x–y–z–c (j = 4);
 a ∈ W(x), c ∈ W(z), a ≠ c → a–x–y–z–c (j = 5) or a reduction to j = 4 / (H) using the cover fact; W(x) = W(z) = {a} →
 a–x–y–z (j = 4) or (H). Lemma Q uses neither Δ nor strong cliqueness among U–W edges, so it holds verbatim at Δ = 10.
+**Δ = 10 cell closure by hand (2026-12-01 21:56 PST; from indep_rest/VERDICT3.md, which re-derived it; native, Neon review pending).**
+The K4D11 §9 closure does not transfer verbatim: at Δ = 10 the slack is Σ σ_x ≤ |F| (σ_x = 6 + d_F(x) − n_x), two units less
+than K4D11's |F| − 2 with σ = 7 + d_F − n. In particular the K4D11 step "a vertex with n ≤ 5 costs σ ≥ 5" is **false** at
+Δ = 10 (there it costs only 1 + d_F). The Δ = 10 argument:
+(i) **|F| ≤ 3** (threshold 3, not 4): every n_x ≥ 6 + d_F(x) − |F| ≥ 3, and G[U] has ≥ 7 edges, so a 2-path exists: Lemma Q.
+(ii) **|F| ≥ 4**: a vertex with n ≤ 2 costs σ ≥ 4 + d_F; two such cost ≥ 8 + d_1 + d_2 > |F| (as |F| ≤ d_1 + d_2 + 3), so at
+most one low vertex ℓ. If G[U − ℓ] has a 2-path, its ends have n ≥ 3: Lemma Q. Otherwise G[U − ℓ] is a matching, so
+F[U − ℓ] ⊇ C4 and each v ∈ U − ℓ has d_F ≥ 2 there; n_v ≤ 5 would cost ≥ 3 but the leftover slack is ≤ |F| − (4 + d_F(ℓ)) ≤ 2,
+so all four have n ≥ 6, realizers ≥ 4, and the F-C4 with an SDR closes a C8.
+(iii) **No low vertex and no 2-path** (G[U] a matching, |F| ≥ 8): this is the case where K4D11's "n ≤ 5 costs ≥ 5" was used;
+it fails here (e.g. F = K5, n = (5, 5, 10, 10, 10) is affordable). New argument: take the four largest values a ≥ b ≥ c ≥ d
+and the F-cycle d–a–b–c; sorted realizers (d − 2, d − 2, c − 2, b − 2) ≥ (1, 2, 3, 4) needs d ≥ 4, c ≥ 5, b ≥ 6, which
+follows from Σ σ ≤ |F| ≤ 10 (d ≤ 3 would force two deficits ≥ 6; b ≤ 5 would force four deficits ≥ 5). Hand proof for
+e(G[U]) = 0; e = 1, 2 by the finite check.
+**Checks agree.** checks/q52_reduce_d10.py enumerates exactly this set (caps 6 + d_F, Σ n ≥ 30 + |F|) and closes every vector by a
+Lemma-Q 2-path, an F-C4 on n ≥ 6, or an F-cycle with a realizer SDR (`sdr_cycle`, which covers case (iii)): 16,060 vectors,
+bad = 0 (re-run 2026-12-01 21:56 PST). VERDICT3's independent run (Σ n = 50 − e − e_out, e_out = 8, 9, 10: 2,491 / 4,167 / 6,638 vectors,
+residual 0, plain weight-8 SDR only) agrees. **Erratum (E39):** the stored q52_reduce_d10.out was stale. It showed bad = 28,
+all F = K5 or K5 − 2 vectors of case (iii) type, from a run before `sdr_cycle` was added. It has been regenerated (bad 0); the old
+file is kept as q52_reduce_d10.out.old_bad28.
 **Reduction (checks/q52_reduce_d10.py, bad = 0).** For every F on 5 vertices and every n with 0 ≤ n_x ≤ 6 + d_F(x) and
 Σ n ≥ 30 + |F|: G[U] has a 2-path with end values ≥ 3 (Lemma Q), or F has a 4-cycle on vertices with n ≥ 6 (realizers ≥ 4,
 C8), or an F-cycle with an SDR of realizers closes an 8-cycle. Hence (5,2) with e_out 8–10 is closed at Δ = 10.

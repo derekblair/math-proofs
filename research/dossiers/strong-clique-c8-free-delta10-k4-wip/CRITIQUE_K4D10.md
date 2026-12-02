@@ -275,3 +275,13 @@ VERDICT2 independently confirms (6,0), (6,1), (5,0), (5,1), (5,2) e_out ≤ 7, w
 and §C (3,4)[2,2]. Fixes: (1) Lemma Q restated for Δ = 10 as PROOF §V (was only cited from K4D11 §9). (2) §B: "(6,1) F = K4+2K1"
 → "G[U] = K4+2K1". (3) §E: "bad 2" and "bad 8" count labelled vectors. (4) §H/§J: the 1,470 (4,3) jobs are 1,438 with a
 connected 7-vertex Q plus 32 others (26 six-vertex Q, 6 disconnected 8-vertex); QH's 1,237 closures are all 7-vertex jobs.
+
+## E39 (2026-12-01 21:56 PST): Lemma Q at Δ = 10 (indep_rest/VERDICT3.md)
+1. Lemma Q itself is Δ-free and sound (VERDICT3 re-derived it and ran an exhaustive core check, ~1.95 M cases, 0 failures).
+2. The (5,2) e_out 8–10 **cell closure** needed a Δ = 10 adaptation: slack Σσ ≤ |F| (not |F| − 2); threshold |F| ≤ 3;
+   the |F| ≥ 4 single-low-vertex argument; a new argument for the matching sub-case (iii), where K4D11's "n ≤ 5 costs ≥ 5" is
+   false at Δ = 10 (cost 1 + d_F). Written into PROOF §V.
+3. Our check q52_reduce_d10.py was already correct for Δ = 10 (caps 6 + d_F, need 30 + |F|, sdr_cycle covers (iii)): re-run
+   gives 16,060 vectors, bad 0. But the **stored .out was stale** (bad 28, from before sdr_cycle): the PROOF's "bad 0" was
+   not backed by the saved output. Regenerated; old output kept. Lesson: regenerate .out files in the same commit as .py edits.
+4. "(5,255 vectors)" is the Δ = 11 count and is not used in K4D10.
