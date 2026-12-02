@@ -31,7 +31,7 @@ theorem diameter_four_exact_threshold (n m : ℕ) (hn : 2 ≤ n) :
       diameter_four_sharp_lower c hn'
     have small' : m ≤ 2*Fintype.card (Fin n)-3 := by simpa only [Fintype.card_fin] using small
     let e : Fin m ↪ Fin (2*Fintype.card (Fin n)-3) :=
-      ⟨Fin.castLE small',fun h => Fin.ext (congrArg Fin.val h)⟩
+      ⟨Fin.castLE small',by intro x y h; exact Fin.ext (congrArg Fin.val h)⟩
     let C x y := B (e x) (e y)
     have TC : Tournament C := ⟨fun x => TB.irrefl (e x),
       fun h => TB.asymm h,fun h => TB.complete (fun he => h (e.injective he))⟩
@@ -43,7 +43,7 @@ theorem diameter_four_exact_threshold (n m : ℕ) (hn : 2 ≤ n) :
     have budget : 2*Fintype.card (Fin n)-2 ≤ host.card := by simpa [host] using h
     obtain ⟨f,hf⟩ := oriented_tree_diameter_four_sharp_host tree diam order A
       orient (fun {u v} => asymm u v) B T host budget
-    let e : ↥host ↪ Fin m := ⟨Subtype.val,fun h => Subtype.ext h⟩
+    let e : ↥host ↪ Fin m := ⟨Subtype.val,by intro x y h; exact Subtype.ext h⟩
     exact ⟨f.trans e,hf⟩
 
 #print axioms Sumner.DiameterFour.diameter_four_exact_threshold
