@@ -7,7 +7,7 @@ Preorder instruction list: `f c` (forbid the edge c0c1, witness 8-cycle c), `l v
 -/
 namespace K4D10S.Chord
 
-inductive Ins | f (c : List Nat) | l (v : Nat) | b (v : Nat)
+inductive Ins | f (c : List Nat) | l (v : Nat) | b (v : Nat) | g (code : Nat)
   deriving Repr
 
 /-- graph state = one Nat, bit 16a+b ⇔ a~b (both directions stored; all operations are GMP-accelerated in the kernel) -/
@@ -51,6 +51,9 @@ def run (n : Nat) : List Ins → Nat → Nat → List Fr → Bool → Bool
   | _ :: _, _, _, _, true => false
   | Ins.f c :: is, A, F, st, false =>
       witOK n A F c && run n is A (add F (c.getD 0 0) (c.getD 1 0)) st false
+  | Ins.g x :: is, A, F, st, false =>
+      let c := (List.range 8).map (fun i => (x >>> (4 * i)) % 16)
+      witOK n A F c && run n is A (add F (c.getD 0 0) (c.getD 1 0)) st false
   | Ins.l v :: is, A, F, st, false =>
       decide (deg n A v + (allowed n A F v).length < 4) &&
       (match finish n st with
@@ -61,6 +64,9 @@ def run (n : Nat) : List Ins → Nat → Nat → List Fr → Bool → Bool
       (match allowed n A F v with
        | [] => false
        | w :: r => run n is (add A v w) F ({ A := A, F := F, v := v, cur := w, rest := r } :: st) false)
+
+/-- packed witness: 8 vertices, 4 bits each, c0 in the low bits -/
+def unpack (x : Nat) : List Nat := (List.range 8).map (fun i => (x >>> (4 * i)) % 16)
 
 def cyc (n L : Nat) : Nat :=
   (List.range L).foldl (fun A i => add A i ((i + 1) % L)) 0

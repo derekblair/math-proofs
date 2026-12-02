@@ -192,3 +192,14 @@ Binding checks, done natively; Neon must re-check them all:
    in progress (ps20b.out).
 3. ChordCheck's `check` has no soundness proof yet. The measurement shows kernel cost only.
 4. 0.6 MiB/instruction is an empirical slope from 3 points.
+
+## E32 (2026-12-01 21:17 PST) — self-critique of the CH Lean build
+1. The theorem is about g : Nat → Nat → Bool on 0…n−1 with my own C8free (list form). Faithfulness to Mathlib rests on the
+   unwritten bridge (rev 6 (ii)). C8free quantifies over 8 distinct vertices < n with all cyclic consecutive pairs
+   adjacent; that is exactly the existence of an 8-cycle subgraph.
+2. hdeg counts neighbours in List.range n, so the degree is inside 0…n−1, which is the right notion for a graph on n
+   vertices.
+3. The certificates come from my Python, but Lean checks them, so a wrong certificate cannot pass: soundness is proved,
+   not trusted.
+4. The run was a CH-only build, started after the gen43 independent check agreed. The gen43/(4,3) Lean build has not
+   been started.

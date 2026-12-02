@@ -155,3 +155,12 @@ leaves in 76 modules).
   Lean induction, and the Mathlib bridge for IsC8 (module + --setup).
 * Size reduction for n = 14 (to do): branch order, longest-cycle forbids, dihedral symmetry of the base cycle.
 * (3,4) §T: pairsearch needs certificate emission plus symmetry reduction before Lean (32 M nodes now).
+
+## Rev 6 (2026-12-01 21:17 PST) — CH(9..13) built
+* Built: ChordSound (soundness proved) + 116 CH modules; max 782 MiB; ≤ 90 leaves per module; standard axioms.
+* Remaining for §S in Lean (all Mathlib, module+--setup): (i) Fin-relabelling lemma (a cycle of length L in G on Fin n
+  ⇒ an iso copy g with cycle 0…L−1, preserving C8-freeness and min degree); (ii) bridge Mathlib Walk.IsCycle length 8 ⇔
+  C8free's list form (reuse K4D11 c2k_of_simpleCycle_2k_list); (iii) Dirac (K4D11); (iv) LADDER induction: cut-vertex
+  split (edges add over the two sides), vertex deletion, dense-free = no 7-set with ≥ 18 edges; (v) the (2,5) equality
+  case ⇒ both sides K6.
+* ChordCheck.lean (stack-machine variant) is kept only as the timing experiment; the binary T is the route.
