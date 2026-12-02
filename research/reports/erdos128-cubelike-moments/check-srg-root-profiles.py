@@ -142,8 +142,12 @@ with tempfile.TemporaryDirectory(prefix="root-profile-") as directory:
 # Direct replay of the eight-root witness; no optimizer is required.
 roots = [75,34,56,70,83,13,5,27]
 accepted_masks = {0,1,7,8,9,16,17,18,19,20,21,32,40,104,128,136,160,200}
+hs_neighbors = [set() for _ in range(100)]
+for u,v in hs:
+    hs_neighbors[u].add(v)
+    hs_neighbors[v].add(u)
 S = {v for v in range(100)
-     if sum((v in N[r]) << i for i,r in enumerate(roots)) in accepted_masks}
+     if sum((v in hs_neighbors[r]) << i for i,r in enumerate(roots)) in accepted_masks}
 if len(S) != 50 or sum(v in S and w in S for v,w in hs) != 196:
     raise ValueError('eight-root witness failed')
 print('Eight-root witness: 50 vertices and 196 edges.')
