@@ -1,0 +1,5 @@
+F-link types at degree 8 7
+F-link types at degree 9 49
+two-edge matching with at least one low: candidate integer ledgers {"low-low":{"2,0,0,0":[4,5,6]},"low-mid":{"1,0,0,0":[2,3,4,5,6],"2,0,0,1":[4,5,6],"2,2,0,0":[4,5]},"low-high":{"0,0,0,0":[0,1,2,3,4],"1,0,0,1":[2,3,4],"1,2,0,0":[2,3,4],"2,0,0,2":[4],"2,2,0,1":[4],"2,2,1,0":[4]}}
+zero-double low/high even P-incidences: group roster counts for P=0,2,4 are 1,4,3
+local h2/l1 exclusion, adjacent mid partners, independent four-low witness row: PASS
