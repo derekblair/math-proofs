@@ -82,4 +82,114 @@ theorem score_value (p r D a score : ℝ)
 #print axioms absent_nucleus_scalar
 #print axioms score_value
 
+
+/-- The square-root-free contradiction used in both absolute-line cases. -/
+theorem scalar_contradiction (t B z C : ℝ)
+    (ht : 0 < t) (hB : 0 ≤ B) (hlinear : t*B ≤ 2*z)
+    (hquad : z^2 ≤ C*t) (hstrict : 4*C < t*B^2) : False := by
+  have hprod : 0 ≤ t*B := mul_nonneg ht.le hB
+  have hsum : 0 ≤ 2*z+t*B := by linarith
+  have hsq := mul_nonneg (sub_nonneg.mpr hlinear) hsum
+  have hscale := mul_lt_mul_of_pos_left hstrict ht
+  nlinarith only [hsq,hquad,hscale]
+
+/-- Absolute-line deficit when the nucleus row contributes its square. -/
+theorem too_many_absolutes_with_nucleus (p δ U z : ℝ) (t : ℤ)
+    (hp : 4 ≤ p) (ht : 1 ≤ t) (hδ : 0 ≤ δ) (hU : 0 ≤ U)
+    (hcross : (p^2-(t:ℝ))*(t:ℝ)+δ-z ≤ U)
+    (hcap : (t:ℝ)^2+2*U ≤ (2*p+1)*δ)
+    (hcs : z^2 ≤ (p+1+(t:ℝ))*((2*p+1)*δ-(t:ℝ)^2)) :
+    (t:ℝ) < δ := by
+  let R : ℝ := t
+  change R < δ
+  have ht1 : 1 ≤ R := by exact_mod_cast ht
+  have ht0 : 0 < R := by linarith
+  have hpK : 0 ≤ 2*p+1 := by linarith
+  have ha0 : 0 ≤ p+1+R := by linarith
+  by_contra! hnot
+  have hscale := mul_le_mul_of_nonneg_left hnot hpK
+  have hto : R ≤ 2*p+1 := by
+    by_contra! hbad
+    have hneg := mul_neg_of_pos_of_neg ht0 (sub_neg.mpr hbad)
+    nlinarith only [hcap,hscale,hU,hneg]
+  let B : ℝ := 2*(p^2-R)-(2*p+1-R)
+  have hB : 0 ≤ B := by
+    dsimp [B]
+    nlinarith only [hp,hto,mul_nonneg (sub_nonneg.mpr hp) (show 0 ≤ 4*p+1 by linarith)]
+  have hlin : R*B ≤ 2*z := by
+    dsimp [B]
+    nlinarith only [hcross,hcap,hscale,hδ]
+  have hinside : (2*p+1)*δ-R^2 ≤ (2*p+1-R)*R := by nlinarith only [hscale]
+  have hq := le_trans hcs (mul_le_mul_of_nonneg_left hinside ha0)
+  have hquad : z^2 ≤ ((p+1+R)*(2*p+1-R))*R := by nlinarith only [hq]
+  have hs : 4*((p+1+R)*(2*p+1-R)) < R*B^2 := by
+    dsimp [B]
+    nlinarith only [nucleus_scalar p R hp ht1 hto]
+  exact scalar_contradiction R B z ((p+1+R)*(2*p+1-R)) ht0 hB hlin hquad hs
+
+/-- Absolute-line deficit when the nucleus is absent. -/
+theorem too_many_absolutes_without_nucleus (p δ U z : ℝ) (t : ℤ)
+    (hp : 4 ≤ p) (ht : 1 ≤ t) (hδ : 0 ≤ δ)
+    (hcross : (p^2-(t:ℝ))*(t:ℝ)+δ-z ≤ U)
+    (hcap : 2*U ≤ (2*p+1)*δ)
+    (hcs : z^2 ≤ (p+1+(t:ℝ))*((2*p+1)*δ))
+    (hlow : p+(p+1)*(t:ℝ) ≤ z) :
+    (t:ℝ) < δ := by
+  let R : ℝ := t
+  change R < δ
+  have ht1 : 1 ≤ R := by exact_mod_cast ht
+  have ht0 : 0 < R := by linarith
+  have hpK : 0 ≤ 2*p+1 := by linarith
+  have ha0 : 0 ≤ p+1+R := by linarith
+  by_contra! hnot
+  have hscale := mul_le_mul_of_nonneg_left hnot hpK
+  have hq := le_trans hcs (mul_le_mul_of_nonneg_left hscale ha0)
+  have hquad : z^2 ≤ ((p+1+R)*(2*p+1))*R := by nlinarith only [hq]
+  have hbase : 0 ≤ (p+1)*R := mul_nonneg (by linarith) ht0.le
+  have hmin : (p+1)*R ≤ z := by linarith
+  have hsq := mul_nonneg (sub_nonneg.mpr hmin) (show 0 ≤ z+(p+1)*R by linarith)
+  have hfactor : ((p+1)^2*R-(2*p+1)*(p+1+R))*R ≤ 0 := by
+    nlinarith only [hsq,hquad]
+  have hbudget : (p+1)^2*R ≤ (2*p+1)*(p+1+R) := by
+    by_contra! hf
+    exact (not_lt_of_ge hfactor) (mul_pos (sub_pos.mpr hf) ht0)
+  have htwo := absent_nucleus_small_surplus p t hp hbudget
+  have htor : R ≤ 2 := by exact_mod_cast htwo
+  let B : ℝ := 2*(p^2-R)-(2*p+1)
+  have hB : 0 ≤ B := by
+    dsimp [B]
+    nlinarith only [hp,htor,mul_nonneg (sub_nonneg.mpr hp) (show 0 ≤ 2*p+2 by linarith)]
+  have hlin : R*B ≤ 2*z := by
+    dsimp [B]
+    nlinarith only [hcross,hcap,hscale,hδ]
+  have hs : 4*((p+1+R)*(2*p+1)) < R*B^2 := by
+    dsimp [B]
+    nlinarith only [absent_nucleus_scalar p R hp ht1 htor]
+  exact scalar_contradiction R B z ((p+1+R)*(2*p+1)) ht0 hB hlin hquad hs
+
+/-- Assuming the two geometric deficit alternatives, the exact score and
+its necessary equality data follow by arithmetic. -/
+theorem score_and_equality (p r D a δ score : ℝ)
+    (hr : r = p^2+p+1) (hd : δ = r*(p+1)-D) (hδ : 0 ≤ δ)
+    (hmore : p+1 < a → a-(p+1) < δ)
+    (hscore : score = (D+a)/2-r) :
+    score ≤ (p^3+p)/2 ∧ (score = (p^3+p)/2 → a=p+1 ∧ δ=0) := by
+  have hb : D+a ≤ r*(p+1)+(p+1) := by
+    by_cases ha : p+1 < a
+    · linarith [hmore ha]
+    · linarith [le_of_not_gt ha]
+  refine ⟨score_value p r D a score hr hscore hb, ?_⟩
+  intro he
+  have hsum : D+a = r*(p+1)+(p+1) := by
+    subst r
+    nlinarith only [he,hscore]
+  have ha : a ≤ p+1 := by
+    by_contra! hh
+    linarith [hmore hh]
+  constructor <;> linarith
+
+#print axioms too_many_absolutes_with_nucleus
+#print axioms too_many_absolutes_without_nucleus
+#print axioms score_and_equality
+
 end Mathproofs.Erdos552ExactSubplane
