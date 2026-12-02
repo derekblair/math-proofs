@@ -113,6 +113,28 @@ def optimum(N,E,need):
           if a<best:best=a;wit=(on,x,t)
     return best,wit
 
+def binary_min(N,E):
+ n=sum(N);d=[i for i in range(16) if N[i] and i>0]
+ e=F(sum(E.values()))
+ opt=(e/4,0,F(0))
+ for idx in range(1<<len(d)):
+  A={v for j,v in enumerate(d) if idx>>j&1}
+  S=sum(N[i] for i in A)
+  s=F(S,n);m=max(s,1-s)
+  u=sum(x for (i,j),x in E.items() if i in A and j in A)
+  v=sum(x for (i,j),x in E.items() if (i in A) != (j in A))
+  D=2*u+v-2*s*e
+  Q=u*(1-s)*(1-s)-v*(1-s)*s+(e-u-v)*s*s
+  lamb=1/(2*m)
+  vals=[-lamb,lamb]
+  if Q>0:
+   a=-D/(4*Q)
+   if -lamb<a<lamb:vals.append(a)
+  for t in vals:
+   f=e/4+t*D/2+t*t*Q
+   if f<opt[0]:opt=(f,idx,t)
+ return opt
+
 cases = {
     ('hs', 0): (154000, 1, F(220)),
     ('gew', 0): (15120, 3, F(8509,144)),
@@ -129,6 +151,7 @@ with tempfile.TemporaryDirectory(prefix="root-profile-") as directory:
         rs=result.splitlines()
         n,m,q=map(int,rs[0].split())
         R=[]
+        binary=[]
         counted=0
         for line in rs[1:]:
             a,b,c,d,typ,count,*v=map(int,line.split())
@@ -139,9 +162,14 @@ with tempfile.TemporaryDirectory(prefix="root-profile-") as directory:
             k,w=optimum(N,E,F(n,2))
             counted+=count
             R.append(k)
+            if mode==0: binary.append(binary_min(N,E)[0])
         got=counted,q,min(R)
         if len(R)!=q or got!=expected: raise ValueError((name,mode,got,expected))
         print(name,mode,got,'normalized',min(R)/n**2,flush=True)
+        if mode==0:
+            expected_binary = {'hs':F(3125,14), 'gew':F(5047,81), 'm22':F(41503,320)}[name]
+            if min(binary)!=expected_binary: raise ValueError((name,min(binary),expected_binary))
+            print(name,'two-level exact optimum', min(binary),'; profiled',min(R),flush=True)
 
 # Direct replay of the eight-root witness; no optimizer is required.
 roots = [75,34,56,70,83,13,5,27]
@@ -155,3 +183,15 @@ S = {v for v in range(100)
 if len(S) != 50 or sum(v in S and w in S for v,w in hs) != 196:
     raise ValueError('eight-root witness failed')
 print('Eight-root witness: 50 vertices and 196 edges.')
+
+# A fractional selector crosses 221 edges on HS where every binary selector fails.
+roots=(0,1,24,29)
+a=[]
+for v in range(100):
+    m=sum((v in hs_neighbors[root])<<j for j,root in enumerate(roots))
+    a.append({0:F(1),2:F(1),1:F(2,5)}.get(m,F(0)))
+if sum(a)!=50 or sum(a[u]*a[v] for u,v in hs)!=220:
+    raise ValueError('fractional selector failed')
+margin=(F(220,10000)-F(1100,40000))+(F(1100,10000)-F(4*221,10000))*F(101,400)
+if margin != F(-23,500000): raise ValueError(margin)
+print('Fractional-selector threshold margin at 221 edges:',margin)
