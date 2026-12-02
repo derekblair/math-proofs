@@ -102,7 +102,9 @@ theorem too_many_absolutes_with_nucleus (p δ U z : ℝ) (t : ℤ)
     (t:ℝ) < δ := by
   let R : ℝ := t
   change R < δ
-  have ht1 : 1 ≤ R := by exact_mod_cast ht
+  have ht1 : 1 ≤ R := by
+    change (1 : ℝ) ≤ (t : ℝ)
+    exact_mod_cast ht
   have ht0 : 0 < R := by linarith
   have hpK : 0 ≤ 2*p+1 := by linarith
   have ha0 : 0 ≤ p+1+R := by linarith
@@ -137,7 +139,9 @@ theorem too_many_absolutes_without_nucleus (p δ U z : ℝ) (t : ℤ)
     (t:ℝ) < δ := by
   let R : ℝ := t
   change R < δ
-  have ht1 : 1 ≤ R := by exact_mod_cast ht
+  have ht1 : 1 ≤ R := by
+    change (1 : ℝ) ≤ (t : ℝ)
+    exact_mod_cast ht
   have ht0 : 0 < R := by linarith
   have hpK : 0 ≤ 2*p+1 := by linarith
   have ha0 : 0 ≤ p+1+R := by linarith
@@ -154,7 +158,9 @@ theorem too_many_absolutes_without_nucleus (p δ U z : ℝ) (t : ℤ)
     by_contra! hf
     exact (not_lt_of_ge hfactor) (mul_pos (sub_pos.mpr hf) ht0)
   have htwo := absent_nucleus_small_surplus p t hp hbudget
-  have htor : R ≤ 2 := by exact_mod_cast htwo
+  have htor : R ≤ 2 := by
+    change (t : ℝ) ≤ (2 : ℝ)
+    exact_mod_cast htwo
   let B : ℝ := 2*(p^2-R)-(2*p+1)
   have hB : 0 ≤ B := by
     dsimp [B]
