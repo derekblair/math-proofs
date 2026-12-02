@@ -7,3 +7,4 @@ trap 'rm -f "$f"' EXIT HUP INT TERM
 node control.js > "$f"
 python3 census.py < "$f"
 node terminal.js "$f"
+node all_orders.js "$f"
