@@ -30,6 +30,10 @@ Integrate s exp(sx) times the tail. For T≤x_0 split at x_0, use probability at
 
 For the lower all times are eligible with iid fair coins. The [direct fair-coin crossing](RANDOM-BUDGET-FAIR-COIN-MAXIMAL.md) gives c min(1,sqrt(x) log(en/x) exp(−x)) for x≤c' n, from the same law for every x. Integrate over [x_0,x_0+T] in the first regime or [T,2T] in the second, when s≥1/2 and T≤c'n/2. For smaller s a single crossing at x_0 suffices. Above c'n/2 use monotonicity and the lower Ω(n^(3/2)) at that endpoint. This matches the second formula for T comparable to n and the critical regime beyond n.
 
+## Critical genuine stopping in any fixed dimension
+
+For a fixed d and ε≤1/d, restrict to sampled times where every predictable budget fraction is at least ε. At any bounded stopping time τ≤n the worst critical expectation E[exp(D_τ) 1_bulk] is Θ_(d,ε)(n^((d−1)/2)), matching the deterministic terminal case. To prove the upper, use the largest empirical count as pivot. Each nonpivot relative logit is at most log(1/ε) (its count is at most the pivot count and the budget ratio is at most 1/ε). On bounded logits, round downward in steps 1/sqrt n. For large negative logits use the mesh O_ε(1/sqrt n) in exp(λ/2) from the binary proof, substituting t≤n for the shell bound; the exact multiple-coordinate log-loss inequality adds the coordinate losses. Include the zero-cell lower endpoint. This produces O_(d,ε)(n^((d−1)/2)) predetermined tilt vectors and each exponential likelihood has expected value at most one when sampled once at τ. For the lower use iid uniform categories at τ=n. The n^(d−1) integer count vectors in a fixed small interior box around uniform (choose d−1 counts and determine the last) each contribute Θ_d(n^(-(d−1)/2)) after multiplying their multinomial probability by exp(D_n), by Stirling or the finite-product estimate. The bulk fraction requirement holds deterministically for this process. No general d-dimensional maximal lower is asserted here.
+
 ## Exact auxiliary checks
 
 Integer controls verify both rational odds-gap bounds over 604,450 fractions each. Grid loss and probability estimates are analytic.
@@ -40,7 +44,8 @@ for(let den=2n;den<=1100n;den++)for(let num=1n;num<den;num++){
  // alpha-q at odds multiplier 1/2: alpha(1-alpha)/(2-alpha).
  // q-alpha at odds multiplier 2: alpha(1-alpha)/(1+alpha).
  // Each bound is at least alpha(1-alpha)/2 by positive denominators.
- if(2n*den<2n*den-num||2n*den<den+num)throw Error("odds gap");
+ const g=num*(den-num), minusDen=den*(2n*den-num), plusDen=den*(den+num);
+ if(g*2n*den*den<g*minusDen||g*2n*den*den<g*plusDen)throw Error("odds gap");
  negative++;positive++;
 }
 console.log({negative,positive});
