@@ -35,3 +35,5 @@ import Mathproofs.Combinatorics.TournamentFourCoreWindow
 import Mathproofs.Combinatorics.TournamentMedianOrders
 
 import Mathproofs.Combinatorics.TournamentSignedWingRank
+
+import Mathproofs.Combinatorics.TournamentSignedWingAssembly
