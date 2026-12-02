@@ -37,8 +37,10 @@ theorem exists_descending_bundle_reindex (n : ℕ) (d : Fin n → ℕ) :
   have value (i : Fin n) : d (e i) = sorted[(hs i).val] := by
     have h := p.getElem_idxBij_eq_getElem (hs i)
     change base[(p.idxBij (hs i)).val] = sorted[(hs i).val] at h
-    rw [show base = List.ofFn d from rfl,List.getElem_ofFn] at h
-    simpa [e,E,hb] using h
+    have h' : (List.ofFn d)[(p.idxBij (hs i)).val]'(
+        by simpa only [← baseLen] using (p.idxBij (hs i)).isLt) =
+          sorted[(hs i).val] := h
+    simpa [List.getElem_ofFn,e,E,hb] using h'
   have eq : List.ofFn (fun i => d (e i)) = sorted := by
     apply List.ext_getElem
     · simp [sortLen]
@@ -93,11 +95,10 @@ def crossedVertexRelabel {a b : ℕ} (x : Fin b → ℕ) (y : Fin a → ℕ)
     WingVertex (crossIn (fun i => x (ex i))) (crossOut (fun i => y (ey i))) ≃
       WingVertex (crossIn x) (crossOut y) :=
   let h := reindexCrossCore ex ey
+  let L := h.sigmaCongr (fun k => Equiv.cast (congrArg Fin (leftDemandEq x ex ey k)))
+  let R := h.sigmaCongr (fun k => Equiv.cast (congrArg Fin (rightDemandEq y ex ey k)))
   (wingSigma _ _).trans
-    ((Equiv.sumCongr h (Equiv.sumCongr
-      (h.sigmaCongr (fun k => Equiv.cast (congrArg Fin (leftDemandEq x ex ey k))))
-      (h.sigmaCongr (fun k => Equiv.cast (congrArg Fin (rightDemandEq y ex ey k)))))).trans
-    (wingSigma _ _).symm
+    ((Equiv.sumCongr h (Equiv.sumCongr L R)).trans (wingSigma _ _).symm)
 
 /-- Every original arc is the image of an arc with the new index
     labels; no adjacency, reversal or degree assumptions are needed. -/
@@ -153,7 +154,9 @@ theorem crossed_copy_of_relabel (A : V → V → Prop) (host : Finset V)
   obtain ⟨F,hF⟩ := copy
   let E := crossedVertexRelabel x y ex ey
   let G : WingVertex (crossIn x) (crossOut y) ↪ ↥host :=
-    ⟨fun w => F (E.symm w),fun h => E.symm.injective (F.injective h)⟩
+    ⟨fun w => F (E.symm w), by
+      intro u v huv
+      exact E.symm.injective (F.injective huv)⟩
   refine ⟨G,?_⟩
   intro u v h
   obtain ⟨p,q,hp,hq,hArc⟩ := crossedArc_has_relabel_preimage x y ex ey h
