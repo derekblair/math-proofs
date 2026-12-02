@@ -1,0 +1,19 @@
+# Sharp degree-pivot repair for a dominant arm
+
+Consider a fully crossed oriented tree with adjacent centers, no original leaves at either center, and four positive arms, counted by roots. An entering arm has its edge pointing into its designated center and all of its original leaf edges pointing out of its arm root. A leaving arm is the dual. The theorem allows either central edge orientation and arbitrary distribution and signs of the four arms.
+
+**Theorem.** Select any arm with a original leaves, write r for the sum of the three other bundle sizes, and write b for the total number of original leaves on arms of the opposite sign. The tree is unavoidable on 2n−2 vertices, where n=a+r+6, whenever
+$$
+2a\ge r+3,\qquad b\ge t=\max(0,\lceil(r-a+3)/2\rceil).
+$$
+In particular all mixed-sign trees of this form having a bundle a≥r+1 are covered, and all those having a=r and at least two opposite-sign original leaves are covered. This includes non-mirrored and uneven center footprints. The proof requires only the sharp all-orientation capacity for at most five internal vertices, not a new finite host sweep.
+
+Assume the chosen arm enters its center, so its leaves point out, reversing the entire tree and host if necessary. Put M=2n−2, D=M−1, and choose s of maximum outdegree m. Averaging gives m≥n−1=a+r+5. Delete the whole selected arm, leaving a body of order r+5. Even after deleting any subset of original leaves from that body, it has at most five non-leaf vertices. This follows because every surviving original leaf stays a leaf (or is deleted), and some original internal vertices may become leaves. The body and trimmed body are both connected (only pendant vertices are removed) and each has sharp capacity by the established [radius-two](../sumner-radius-two/PROOF.md) and [five-internal fork](../sumner-five-fork/COMPLETE.md) results. In this geometry the core is either the fork or has at most four internal vertices; the general five-internal classification also suffices.
+
+If m≥2r+8, embed the whole body in N⁺(s). The arc from s to the correct center holds automatically. At most r+5 seats of N⁺(s) were used, leaving at least a for the chosen arm's leaves. This case works without either numerical hypothesis of the theorem.
+
+Otherwise m≤2r+7, and every host vertex has indegree at least D−m≥2a+2. Trim t original leaves from opposite-sign arms, leaving all their arm roots in the body. They point into their respective parents. The trimmed body fits in N⁺(s), since 2(r+4−t)≤a+r+5≤m. Include s as the chosen arm root. Now restore trimmed leaves as distinct predecessors of their parents, including multiple leaves at a single parent if necessary. At the last restoration there are at most r+4 occupied vertices other than its parent: s and at most r+3 other body images. The minimum indegree 2a+2 is at least r+5 by hypothesis, so an unused predecessor exists at every step. The restored leaves may be inside or outside N⁺(s). The entire finished body uses at most r+5 vertices there, leaving at least a successors of s for its leaves. This proves the theorem.
+
+The same proof applies to q positive arms (n=a+r+q+2), provided the particular deleted and trimmed bodies used in the proof are known to have sharp capacity. The conditions become 2a≥r+q−1 and b≥max(0,ceil((r−a+q−1)/2)). For the direct pivot branch alone, no numerical hypotheses are needed whenever m≥2(r+q). Without an established sharp reduced-body capacity this general formulation is conditional, not an induction proving all diameter five.
+
+Third-party baseline: Kühn, Mycroft and Osthus [arXiv:1010.4430](https://arxiv.org/pdf/1010.4430) proves the full conjecture for sufficiently large n and discusses a two-vertex weighted Δ-core (Lemma 6.5). This proof instead uses an original fixed peripheral arm and explicit sharp smaller-core premises. No overall priority, full diameter-five, or formal Lean verification is claimed.
