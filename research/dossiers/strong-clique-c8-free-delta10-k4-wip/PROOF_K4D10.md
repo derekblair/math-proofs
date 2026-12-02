@@ -210,7 +210,7 @@ a bug, though not prove one):
 **With §J, §N, §O and §P, every one of the 233 QH-open (4,3) jobs is closed by explicit-witness lemmas plus finite
 enumeration over concrete labellings, with no CP-SAT.** The (4,3) cell is therefore solver-free but **not Lean**.
 
-## §Q. (5,2) W5 residues (cells_w5, 22 jobs) closed without CP-SAT (2026-12-01 20:12 PST; native, Neon review pending)
+## §Q. (5,2) W5 residues (cells_w5, 22 jobs) closed without CP-SAT (2026-12-01 ~19:58 PST; native, Neon review pending)
 search/w5gen.py: for the two F-classes {01,02,12} and {13,23,34} and each of the 11 Q:
 - cap_x = 6 + d_F(x) and need = 50 − (10 − |F|) − e(Q).
 - For e(Q) = 6, need = 37 is above Σ cap = 36, so those 14 jobs close by the cap count alone. CP-SAT was not needed.
@@ -219,7 +219,7 @@ search/w5gen.py: for the two F-classes {01,02,12} and {13,23,34} and each of the
 Ground truth: groundtruth5.py sampled 1500 real graphs on these Q's and F's (|U| = 5). There were 0 wrong closures, and in
 26 cases gen closes n + e_i. **The (5,2) cell is therefore solver-free** (it inherits E25's caveat for R1–R5).
 
-## §R. Exterior (geng) facts: Lean-ready LADDER reduction and what remains (2026-12-01 20:55 PST; native, Neon review pending)
+## §R. Exterior (geng) facts: Lean-ready LADDER reduction and what remains (2026-12-01 ~20:05 PST; native, Neon review pending)
 "Dense" means a 7-set spanning ≥ 18 C-edges. Lemma K7C closes any configuration that has one, so every component below
 can be assumed dense-free. exterior/ladder.py bounds U(n), the maximum number of edges of a C8-free, dense-free graph on
 n vertices, and Uc(n), the same with circumference ≤ 7. It uses only Lean-available tools:

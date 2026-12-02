@@ -112,7 +112,7 @@ Binding checks, done natively; Neon must re-check them all:
 7. Not Lean yet. The labelling enumeration is a decide over concrete data (allowed). STAR-c/d and rules 2–8 need graph-level
    lemmas.
 
-## E25. Self-review of §P (gen43), 2026-12-01 19:32 PST
+## E25. Self-review of §P (gen43), 2026-12-01 ~19:20 PST
 1. Vertex counts: R1 gives j + (8 − j) = 8; R2 gives 1 (t) + j + (7 − j) = 8; R3 gives 2 + j + (6 − j) = 8. The U-path
    count includes u, v and its connectors. u = v is allowed only when the U-path is the single vertex u. ✓
 2. Slack: connectors must avoid the Q-path (j), plus t (and t'). Hall on the sorted (r − s) is greedy. ✓
@@ -127,7 +127,7 @@ Binding checks, done natively; Neon must re-check them all:
 6. Inputs trusted from earlier sections: the cell framework (O = Q ∪ W), the QH-open list (qfilter43b), the ext43 bad vectors
    and bounds() from ext43.py (copied verbatim into gen43.py).
 
-## E26. Self-critique of LEAN_PLAN rev 3, 2026-12-01 20:35 PST (binding)
+## E26. Self-critique of LEAN_PLAN rev 3, 2026-12-01 ~20:03 PST (binding)
 1. The reflective checker's soundness proof is the critical path and is not yet sized by any prototype. **Binding:** before
    writing check43 in full, prototype the R1 soundness lemma (Q-path + U-path ⇒ C8) in one module and measure it.
 2. Kernel `decide` on a 20k-node search is unmeasured. LRATK2's experience is about 600 MiB per 400 clauses, and a search tree
@@ -139,7 +139,7 @@ Binding checks, done natively; Neon must re-check them all:
    replaces it. Check that every reused statement has Δ as a parameter or is Δ-free. Neon must confirm this per lemma.
 5. Gate discipline: the gen43 cross-check by the independent agent must compare per-vector verdicts, not just totals.
 
-## E27. Self-review of §R (LADDER), 2026-12-01 20:55 PST
+## E27. Self-review of §R (LADDER), 2026-12-01 ~20:05 PST
 1. Dense-freeness and C8-freeness are hereditary, and circumference ≤ 7 is inherited by subgraphs, so deletion and splitting
    are valid. ✓
 2. In the cut-vertex split a + b = n + 1 the two sides share one vertex, and edges add up exactly. ✓
@@ -149,3 +149,13 @@ Binding checks, done natively; Neon must re-check them all:
 5. ladder.py prints bounds only. The (0,7) [7], 14-vertex and (2,5) 10- and 11-vertex closures are hand-checkable from the
    table. Lean needs Erdős–Gallai and pancyclicity exactly as KGLow states them; check their hypotheses (connectivity, n ≥ 3)
    per use.
+
+
+## E28 (2026-12-01 20:26 PST) — self-critique of the rev-4 prototype
+1. `IsC8` is my own definition; its faithfulness rests on the Mathlib bridge, which is not written. Until then r1_sound
+   proves nothing about Mathlib `SimpleGraph`. Binding: the bridge module goes in the build, with a plain-Mathlib statement.
+2. Kernel-decide infeasibility is measured on 3 vectors and 4 sub-splits only; the 1.5 MiB/node figure is an empirical
+   slope, not a bound. It is enough to reject the route at the 1000 MiB cap, not to estimate certificate-tree cost.
+3. R3 has no certificate design yet; if R3 leaves are frequent the certificate route may need R3 replaced by
+   R1-style explicit witnesses (a sound strengthening only if every R3 leaf has one; must be measured).
+4. The 451 MiB figure is for a trivial module; leaf-check modules will be larger and need their own measurement.

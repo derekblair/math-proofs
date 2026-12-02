@@ -66,7 +66,7 @@ itself is a kernel theorem, so `check proof cnf = true` by `decide` would be axi
 - Verdict unchanged for Wed 23:00: no unconditional Lean. A follow-up project after Neon quota returns would be:
   graph-level CNFs for the residues, then LRATK2 (feasibility first: CNF sizes and trimmed cores).
 
-## rev 3 (2026-12-01 ~20:35 PST): full formalization plan after the solver-free closures (§M–§Q). Native, Neon review pending.
+## rev 3 (2026-12-01 ~20:03 PST): full formalization plan after the solver-free closures (§M–§Q). Native, Neon review pending.
 **Gate.** No Lean build starts until (a) the independent re-implementation of gen43 from PROOF §P (separate agent, k4d10/indep43/,
 which I do not read or touch) agrees with gen43 on all 261 + 8 vectors, and (b) Dee or the coordinator says go. All the
 caps still apply: memacct gate, one Lean process at a time, c.sh wrapper, ≤ 1000 MiB VmHWM, ≤ 100 leaves per module,
@@ -123,3 +123,20 @@ leaves in 76 modules).
 | 11v ≥ 30 = K6·K6 only; 12v, 13v ≥ 40 = ∅; 10v ≥ 30 = ∅; 14v ≥ 44 = ∅ | (2,5), (1,6), (0,7) | – | partly Lean-ready (see PROOF §R); the residual ranges are open |
 **Verdict (rev 3):** with the gen43 independent check passed, Lean can certify every cell argument *conditional on* the
 §3.5 lists as hypotheses. An unconditional Lean theorem still needs the §3.5 items, which are research-level (see §R).
+
+
+## Rev 4 (2026-12-01 20:26 PST) — prototype measurements (native, Neon review pending)
+* **R1 soundness module** `K4D10S/R1.lean` (core Lean): `r1_sound` turns an R1 witness (Q-path list a…b, U-path list v…u,
+  junctions b~v, u~a, Nodup, length 8) into `IsC8 adj c`; `r1_contra` closes a leaf given `∀ c, ¬IsC8 adj c`.
+  451 MiB, axioms [propext]. The Mathlib-Walk variant with plain imports peaks at 1602 MiB (over cap, discarded) ⇒ the
+  bridge `IsC8 → Walk.IsCycle ∧ length = 8` must be a module+`--setup` Mathlib module (K4D11 pattern, ≤ 955 MiB there),
+  reusing `c2k_of_simpleCycle_2k_list`.
+* **Kernel `decide` of the gen43 search**: not cap-feasible. Memory grows ≈1.5–1.6 MiB per search node (whnf cache):
+  smallest probed vector DecS0 1557 MiB (rc 137), median DecMed 1545 MiB (rc 137), a single first-level subtree of a
+  592-node vector P5 1411 MiB, P6–P8 (16 split sub-theorems) 1012 MiB each. The largest vector (DecMax, 20,739 nodes)
+  was not run: it is necessarily larger. Per-node time is fine (P5 ≈ 6 s for 592 nodes).
+* **Route adopted**: Python emits certificate trees; Lean checks each leaf with a cheap reason — R1: explicit path
+  witnesses (checked by `pathB`/Nodup, discharged by `r1_contra`); R4: counts; empty adm: an uncovered C[Q]-edge with
+  both endpoints forbidden; R5: matching lower bound on cover size; R3: certificate design open. Symmetry reduction and
+  earlier pruning to shrink trees. Tables are used only positively, so precomputed witnesses (under-approximation) are sound.
+* Still gated: no build until indep43 agrees.
