@@ -1,6 +1,6 @@
 # The joint subcritical-to-critical crossover for adaptive binary KL
 
-Written proof, not Lean-verified or independently reviewed; no priority claim. Let G_n(s)=sup E exp(sD_n), where D_n is the empirical binary KL statistic against the realized sum of conditional means of n adapted [0,1]-valued observations. For sufficiently large n and **uniformly** for 1/2≤s<1, put T=(1−s)^−1, L=log(en), U=log(eL), x_0=log(L sqrt(U)). Then, up to absolute constant factors,
+Written proof, not Lean-verified or independently reviewed; no priority claim. Let G_n(s)=sup E exp(sD_n), where D_n is the empirical binary KL statistic against the realized sum of conditional means of n adapted [0,1]-valued observations. For sufficiently large n and **uniformly** for 0≤s<1, put T=(1−s)^−1, L=log(en), U=log(eL), x_0=log(L sqrt(U)). Then, up to absolute constant factors,
 ```
 G_n(s) ≍
   (L sqrt(U))^s         if T≤x_0,
@@ -58,11 +58,11 @@ Tonelli gives E exp((1−η)D_n)=η∫_(0)^∞ e^(−ηx) M(x) dx. The random in
 ```
 min(n^(5/4),sqrt(n(T+1)),T+1) + L sqrt(1+min(n,T)).
 ```
-This gives all stated upper bounds for T≥x_0. When T≤x_0, split the integral at x_0. Below it use M(x)≤e^x to get O(e^((1−η)x_0)), uniformly since 1−η≥1/2. Above it use M(x)≤C(x+1+L sqrt(x+1)); the exponential tail integral is at most C e^(−ηx_0)(x_0+1+T+L sqrt(x_0+1+T)). This is O((L sqrt U)^(1−η)), since x_0 and U are comparable. This proves the first upper regime without constants depending on s.
+This gives all stated upper bounds for T≥x_0. When T≤x_0, split the integral at x_0. Below it use M(x)≤e^x to get O(e^((1−η)x_0)), uniformly since 1−η≥1/2. Above it use M(x)≤C(x+1+L sqrt(x+1)); the exponential tail integral is at most C e^(−ηx_0)(x_0+1+T+L sqrt(x_0+1+T)). This is O((L sqrt U)^(1−η)), since x_0 and U are comparable. This proves the first upper regime for s≥1/2 without constants depending on s. For 0≤s<1/2 use E exp(sD)≤(E exp(D/2))^(2s) by Jensen for the concave power 2s, which gives the same uniform bound.
 
 ## 4. Lower at moderate tilts, with a relative Poisson comparison
 
-The [finite sparse lower policy](RANDOM-BUDGET-CRITICAL-WINDOW.md) already gives c min(n^(5/4),sqrt(nT),T) uniformly for 1/2≤s<1. It remains to match the regular contribution for 2≤T≤L².
+The [finite sparse lower policy](RANDOM-BUDGET-CRITICAL-WINDOW.md) already gives c min(n^(5/4),sqrt(nT),T) uniformly for 1/2≤s<1. It remains to match the regular contribution for 1≤T≤L².
 
 Use sparse Bernoulli blocks of size m=ceil(n^(2/3)) and rate 1/m, B=floor(n/m) blocks. At the first retained crossing after block b≥J=floor(sqrt B), stop and pad zeros. Let x=max(T,x_0), u=sqrt(2x). The [Gaussian grid second-moment argument](RANDOM-BUDGET-ANYTIME-CLASS-TEST.md) on [log J+1,log B−1] with level u+3/u² gives probability at least c min(1,L sqrt(x) exp(−x)). The Brownian-to-Poisson coupling uses [Komlós–Major–Tusnády I, Theorem 1(ii)](https://www.renyi.hu/~major/articles/KMT1.pdf): choose its remainder parameter proportional to x, giving uniform error C(log B+x) on integer partial sums except on O(exp(−3x)) probability. Dividing by sqrt J makes this error ≤u^−2 for all x_0≤x≤L² and large n. Rounding grid times down to integers costs another u^−2 except on O(u² log B exp(−c J/u⁴)), by the exact Gaussian variance bound as in the class test. Both error probabilities are negligible relative to the displayed crossing probability. Thus the centered iid Poisson(1) block walk crosses u at an integer retained index with that probability order from below.
 
