@@ -80,7 +80,7 @@ theorem median_middle_both_deadlines (T : Tournament A) {a b L R : ℕ}
       have hi := i.isLt
       omega
     have mf : MaxForward A ((F.left ++ someLeft) ++ ((tail ++ [c]) ++ (right ++ F.right))) := by
-      simpa only [split,← hs,List.append_assoc,List.singleton_append,List.cons_append] using F.optimal
+      simpa only [split,← hs,List.append_assoc,List.singleton_append,List.cons_append,List.nil_append] using F.optimal
     have cnt := maxForward_last A T c tail ct
       (maxForward_interval A (F.left ++ someLeft) (tail ++ [c]) (right ++ F.right) mf)
     rw [lt,← actualInPoolCount A c tail nt] at cnt

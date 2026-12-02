@@ -32,9 +32,12 @@ private theorem rankSplit_false {X : Type*} [Fintype X]
 private theorem mixed_layout_order {sc sa tc ta : ℕ}
     {din dout : MixedCore sc sa tc ta → ℕ} (F : WingVertex din dout ≃ D) :
     Fintype.card D = 1 + ((sc+sa)+(tc+ta)) + (∑ k, din k) + (∑ k, dout k) := by
-  have h := layout_order F
-  simp only [MixedCore,Fintype.card_option,Fintype.card_sum,Fintype.card_fin] at h
-  omega
+  have hc : Fintype.card (MixedCore sc sa tc ta) = 1+((sc+sa)+(tc+ta)) := by
+    simp only [MixedCore,Fintype.card_option,Fintype.card_sum,Fintype.card_fin] <;> omega
+  calc
+    Fintype.card D = Fintype.card (MixedCore sc sa tc ta) + (∑ k, din k) + (∑ k, dout k) :=
+      layout_order F
+    _ = _ := by rw [hc]
 
 set_option maxHeartbeats 1000000 in
 /-- Both directions of the actual core are present, and an actual aligned
@@ -71,11 +74,17 @@ theorem original_mixed_aligned_into_tournament {G : SimpleGraph D} {c : D}
     (Equiv.optionCongr rr).trans (Equiv.optionSubtypeNe k₀)
   let din (k : MixedCore sc sa tc ta) := E.inCount (h k)
   let dout (k : MixedCore sc sa tc ta) := E.outCount (h k)
-  have center : h none = k₀ := by simp [h]
+  have center : h none = k₀ := by
+    change (Equiv.optionSubtypeNe k₀) none = k₀
+    first | rfl | simp [Equiv.optionSubtypeNe]
+  have armValue (x : (Fin sc ⊕ Fin sa) ⊕ (Fin tc ⊕ Fin ta)) :
+      h (some x) = (rr x).val := by
+    change (Equiv.optionSubtypeNe k₀) (some (rr x)) = (rr x).val
+    first | rfl | simp [Equiv.optionSubtypeNe]
   have srcValue (i : Fin sc ⊕ Fin sa) : h (some (.inl i)) = (SrcRank i).val.val := by
-    simp [h,rr]
+    rw [armValue] <;> rfl
   have snkValue (i : Fin tc ⊕ Fin ta) : h (some (.inr i)) = (SnkRank i).val.val := by
-    simp [h,rr]
+    rw [armValue] <;> rfl
   have loopless (v : D) : ¬ A v v := fun he => asymm he he
   have armNe (k : Arms) : k.val.val ≠ c :=
     fun he => k.property (Subtype.ext he)

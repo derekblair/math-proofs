@@ -47,8 +47,12 @@ theorem original_pure_layout {G : SimpleGraph D} {c : D}
     (Equiv.sumCongr pe qe).trans (Equiv.sumCompl (fun k : Arms => 0 < d k))
   let h : PureCore s t ≃ C :=
     (Equiv.optionCongr arms).trans (Equiv.optionSubtypeNe k₀)
-  have center : (h none).val = c := by simp [h,k₀]
-  have armVal (i : Fin s ⊕ Fin t) : h (some i) = (arms i).val := by simp [h]
+  have center : (h none).val = c := by
+    change ((Equiv.optionSubtypeNe k₀) none).val = c
+    first | rfl | simp [Equiv.optionSubtypeNe,k₀]
+  have armVal (i : Fin s ⊕ Fin t) : h (some i) = (arms i).val := by
+    change (Equiv.optionSubtypeNe k₀) (some (arms i)) = (arms i).val
+    first | rfl | simp [Equiv.optionSubtypeNe]
   have ne (i : Fin s ⊕ Fin t) : (h (some i)).val ≠ c := by
     intro he
     exact (arms i).property (Subtype.ext ((congrArg Subtype.val (armVal i)).symm.trans he))
@@ -103,9 +107,12 @@ theorem original_pure_layout {G : SimpleGraph D} {c : D}
   let F := (layoutMap h (fun _ => rfl) (fun _ => rfl) :
     WingVertex din dout ≃ WingVertex E.inCount E.outCount).trans E.labels
   refine ⟨s,t,din,dout,F,pos,hp,hq,?_,?_⟩
-  · have h := layout_order F
-    simp only [PureCore,Fintype.card_option,Fintype.card_sum,Fintype.card_fin] at h
-    omega
+  · have hc : Fintype.card (PureCore s t) = 1+(s+t) := by
+      simp only [PureCore,Fintype.card_option,Fintype.card_sum,Fintype.card_fin] <;> omega
+    calc
+      Fintype.card D = Fintype.card (PureCore s t) + (∑ k, din k) + (∑ k, dout k) :=
+        layout_order F
+      _ = _ := by rw [hc]
   · intro p q
     exact (layoutMap_exact h (fun _ => rfl) (fun _ => rfl) hex p q).trans (E.exactArcs _ _)
 
