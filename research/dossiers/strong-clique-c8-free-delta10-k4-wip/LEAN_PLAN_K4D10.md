@@ -229,3 +229,12 @@ QH leaves only at e-edge complete graphs and canonical augmentation. Defer until
 - Remaining Lean pieces: 7.4 gen43 certificate trees (largest), 7.5 §T reduction, the §R cell-level glue, and the hand
   lemmas (K7C, K4P/K4P′, SL, §M classes, STAR) as explicit-witness Mathlib lemmas. §U is dropped (list trivially complete).
 - Next measurement: 7.5 (§T) node count after the up-closed "no admissible pair" leaf; and a 7.4 prototype on one family.
+
+## Rev 10 (2026-12-01 21:52 PST): hand-lemma modules started (native, Neon review pending)
+- K4D10M.SL: SC (strong clique C ≤ G), c8_list (8 listed distinct vertices ⇒ cycleGraph 8 ⊑ G), sl_c8 / sl (sharp lemma,
+  Finset form: |A|, |B| ≥ 3 ⇒ C8). 733 MiB. K4D10M.K4P: k4p, k4p' (Lemmas K4P, K4P′ with abstract R-sets). 741 MiB. Std axioms.
+- Next candidates, in order: (a) the §M class lemmas as statements over an abstract (U, W, n, cap) record using sl/k4p;
+  (b) Lemma Q's Q-path facts P34/PH/H for D ⊇ K5 − 2 edges — must be proved by hand (no decide over graphs), est. 300 LOC;
+  (c) K7C (needs Hamilton-connectedness of K7 − M, |M| ≤ 3, by hand); (d) 7.5 §T node reduction in C (32 M → target
+  ≤ 200 k) before any §T certificate; (e) 7.4 gen43 certificate prototype on one family.
+- §U dropped (Q-list trivially complete, indep_rest).
