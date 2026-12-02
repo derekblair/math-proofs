@@ -33,3 +33,5 @@ import MathProofs.SeamB.C064.Solution
 import Mathproofs.Combinatorics.TournamentFourCoreWindow
 
 import Mathproofs.Combinatorics.TournamentMedianOrders
+
+import Mathproofs.Combinatorics.TournamentSignedWingRank
