@@ -484,3 +484,10 @@ The proof follows R1–R5 exactly:
 - The minimal admissible S ⊆ N_Q(t) comes from bit-removal minimality.
 - R4 and R5 are degree and double counting; R5 is per u, as in the erratum.
 W is taken as everything outside U ∪ Q. That is weaker than §P's assumption, so the theorem is stronger.
+
+### §P Lean note 2 (2026-12-02 ~00:30 PST): job-level reduction in Lean (native, Neon review pending)
+For each of the 1,470 (4,3) jobs (Q, F): `job<i> : HypJ G C uu e q cq F need → False` (K4D10G.Jobs.J*), where HypJ is the
+Hyp setting without m plus need ≤ Σ_x n_x. Proof: dom_box gives m ≤ n in the box (Σ m = need, m ≤ cap); classOK (36 class
+certificates) says m is closesU-closed (UCyc, sound under HypU) or in the residual R(F, need) = ext43's bad list; R is
+refuted by Lemma QH (280 certificates with explicit C[Q]-paths, QH.lean) or by the 261 gen43 vectors (check43_sound).
+Finding: with closesU in place of okv, R(F, need) = ∅ for every F when e(Q) ≤ 12, so those jobs need no Q information.

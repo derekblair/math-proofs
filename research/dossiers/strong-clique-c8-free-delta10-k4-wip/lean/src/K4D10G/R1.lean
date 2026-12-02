@@ -115,7 +115,7 @@ theorem upath_avoid (H : Hyp G C uu e q cq F m) (v0 : V) (a : Nat) (l : List Nat
       exact H.ue w hw x (hq x hx) hxe.symm
     · exact hex _ hm w hw rfl
   obtain ⟨w, h1, h2, h3, h4, h5, h6⟩ := upath_G G F m uu H.uinj (XS G uu) (fun x y z h => XS_adj x y z h)
-    (fun x y z h => XS_U x y z h) (fun x hx y hy hxy => XS_rB H x y hx hy hxy)
+    (fun x y z h => XS_U x y z h) (fun x hx y hy hxy => XS_rB H.toU x y hx hy hxy)
     (fun x hx y hy hxy hF => (H.gU x hx y hy hxy).2 hF) v0 sk _ hA hAU
   refine ⟨w, h1, h2, h3, h4, h5, fun z hz => ?_⟩
   have := h6 z hz

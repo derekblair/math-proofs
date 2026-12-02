@@ -324,3 +324,21 @@ All 261 vectors are emitted with certificates (lean/src/K4D10G/V, not in the PR;
 Still outside Lean for the (4,3) cell:
 - the reduction to exactly these 261 vectors: Q-list completeness (§U), the QH/ext43/STAR closures (§J, §N, §O) and the cell split;
 - per-vector glue `¬ Hyp` from `closed` (one line each; to generate after the build).
+
+## rev 17 (2026-12-02 00:16 PST): bridge B1–B3, vector reduction per job in Lean (native, Neon review pending)
+New K4D10G modules (all rc=0, peak ≤ 944 MiB, certificate-checker style, no decide over graphs):
+| module | content |
+|---|---|
+| World (refactor) | `HypU` = the U-only part of `Hyp` (sc, free, deg, uinj, gU, Fdeg, nbig); `Hyp.toU`; XS_sl, cSL_le, NO_cap, XS_rB take HypU |
+| UCyc (B1) | `closesU F m` (ext43 4-connector rule over the 6 cyclic orders of U) and `closesU_sound : HypU G C uu F m → closesU F m = true → False` |
+| QH (B2) | Lemma QH with path certificates: `qhCert q cq pw Lf A` (explicit C[Q]-paths, Ham-free list, pair scan); `qh_bound : Hyp … → qhCert … → m_u ≤ A`; `qh_closed` |
+| Box (B3) | `HypJ G C uu e q cq F need` (Hyp without m, plus need ≤ Σ_x n_x); `dom_box`; `classOK F need R`; `job_core`, `job_qh`, `job_bad` |
+| Jobs/Cls0–5 | 36 class certificates `classOK F need R = true` (every box vector closesU or in R) |
+| Jobs/QH0–69 | 280 Lemma QH certificates (one per 7-vertex Q of a QH-closed job) |
+| Jobs/J0–36 | 1,470 job theorems `job<i> : HypJ G C uu e q cq F need → False` (1,237 via job_qh, 233 via job_bad with the gen43 vectors; J31–J36 import V Mains) |
+Generator: gen43cert/gen_jobs.py (Python mirrors of capU/rB/closesU/box checked against ext43.closes on every box vector,
+R(F,need) = ext43's bad list for each of the 233 open jobs, QH certificate assertions). The STAR family (§O) is covered by
+the gen43 vectors, so §O is not needed in Lean. Remaining for an unconditional (4,3) cell:
+- B4: Q-list completeness (§U) as a Lean certificate tree over labelled 7-vertex edge masks (COUNT/DEG/QH-core/ISO leaves),
+  plus Q- and U-relabelling invariance of HypJ;
+- B5: the cell setup from the KGen framework at Δ = 10 (acct_raw gives need ≤ Σ n_x; Q = non-singleton components of H−U).

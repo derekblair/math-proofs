@@ -1,0 +1,131 @@
+00:10:24 
+gate eff=7365 ok 00:10:24 jobs/certmods.txt
+Traceback (most recent call last):
+  File "/workspace/research/STRC6/k4d10/lean/tools/gen_setup.py", line 195, in <module>
+    main()
+    ~~~~^^
+  File "/workspace/research/STRC6/k4d10/lean/tools/gen_setup.py", line 183, in main
+    count = write_setup_json(
+        args.file,
+    ...<4 lines>...
+        is_module=not args.plain,
+    )
+  File "/workspace/research/STRC6/k4d10/lean/tools/gen_setup.py", line 150, in write_setup_json
+    closure = compute_closure(target_lean, lean_srcs)
+  File "/workspace/research/STRC6/k4d10/lean/tools/gen_setup.py", line 129, in compute_closure
+    stack = parse_lean_imports(target_lean)
+  File "/workspace/research/STRC6/k4d10/lean/tools/gen_setup.py", line 20, in parse_lean_imports
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'jobs/certmods/txt.lean'
+setup failed
+FAILED jobs/certmods.txt
+DEVM_DONE rc=1 00:10:24
+00:11:33 VmHWM_MiB=754 rc=0 K4D10G.Jobs.Cls0 
+00:11:35 VmHWM_MiB=764 rc=0 K4D10G.Jobs.Cls1 
+00:11:38 VmHWM_MiB=785 rc=0 K4D10G.Jobs.Cls2 
+00:11:41 VmHWM_MiB=819 rc=0 K4D10G.Jobs.Cls3 
+00:11:44 VmHWM_MiB=820 rc=0 K4D10G.Jobs.Cls4 
+00:11:51 VmHWM_MiB=900 rc=0 K4D10G.Jobs.Cls5 
+00:11:54 VmHWM_MiB=880 rc=0 K4D10G.Jobs.QH0 
+00:11:58 VmHWM_MiB=913 rc=0 K4D10G.Jobs.QH1 
+00:12:01 VmHWM_MiB=794 rc=0 K4D10G.Jobs.QH2 
+00:12:03 VmHWM_MiB=799 rc=0 K4D10G.Jobs.QH3 
+00:12:06 VmHWM_MiB=789 rc=0 K4D10G.Jobs.QH4 
+00:12:10 VmHWM_MiB=933 rc=0 K4D10G.Jobs.QH5 
+00:12:12 VmHWM_MiB=796 rc=0 K4D10G.Jobs.QH6 
+00:12:15 VmHWM_MiB=791 rc=0 K4D10G.Jobs.QH7 
+00:12:18 VmHWM_MiB=876 rc=0 K4D10G.Jobs.QH8 
+00:12:21 VmHWM_MiB=779 rc=0 K4D10G.Jobs.QH9 
+00:12:23 VmHWM_MiB=786 rc=0 K4D10G.Jobs.QH10 
+00:12:26 VmHWM_MiB=782 rc=0 K4D10G.Jobs.QH11 
+00:12:28 VmHWM_MiB=779 rc=0 K4D10G.Jobs.QH12 
+00:12:31 VmHWM_MiB=780 rc=0 K4D10G.Jobs.QH13 
+00:12:33 VmHWM_MiB=770 rc=0 K4D10G.Jobs.QH14 
+00:12:36 VmHWM_MiB=779 rc=0 K4D10G.Jobs.QH15 
+00:12:38 VmHWM_MiB=776 rc=0 K4D10G.Jobs.QH16 
+00:12:41 VmHWM_MiB=774 rc=0 K4D10G.Jobs.QH17 
+00:12:43 VmHWM_MiB=770 rc=0 K4D10G.Jobs.QH18 
+00:12:46 VmHWM_MiB=778 rc=0 K4D10G.Jobs.QH19 
+00:12:49 VmHWM_MiB=846 rc=0 K4D10G.Jobs.QH20 
+00:12:52 VmHWM_MiB=944 rc=0 K4D10G.Jobs.QH21 
+00:12:55 VmHWM_MiB=886 rc=0 K4D10G.Jobs.QH22 
+00:12:58 VmHWM_MiB=795 rc=0 K4D10G.Jobs.QH23 
+00:13:01 VmHWM_MiB=782 rc=0 K4D10G.Jobs.QH24 
+00:13:03 VmHWM_MiB=782 rc=0 K4D10G.Jobs.QH25 
+00:13:05 VmHWM_MiB=774 rc=0 K4D10G.Jobs.QH26 
+00:13:08 VmHWM_MiB=793 rc=0 K4D10G.Jobs.QH27 
+00:13:11 VmHWM_MiB=778 rc=0 K4D10G.Jobs.QH28 
+00:13:13 VmHWM_MiB=778 rc=0 K4D10G.Jobs.QH29 
+00:13:15 VmHWM_MiB=769 rc=0 K4D10G.Jobs.QH30 
+00:13:18 VmHWM_MiB=772 rc=0 K4D10G.Jobs.QH31 
+00:13:20 VmHWM_MiB=779 rc=0 K4D10G.Jobs.QH32 
+00:13:23 VmHWM_MiB=782 rc=0 K4D10G.Jobs.QH33 
+00:13:25 VmHWM_MiB=780 rc=0 K4D10G.Jobs.QH34 
+00:13:28 VmHWM_MiB=780 rc=0 K4D10G.Jobs.QH35 
+00:13:30 VmHWM_MiB=770 rc=0 K4D10G.Jobs.QH36 
+00:13:32 VmHWM_MiB=767 rc=0 K4D10G.Jobs.QH37 
+00:13:34 VmHWM_MiB=771 rc=0 K4D10G.Jobs.QH38 
+00:13:37 VmHWM_MiB=801 rc=0 K4D10G.Jobs.QH39 
+00:13:39 VmHWM_MiB=784 rc=0 K4D10G.Jobs.QH40 
+00:13:42 VmHWM_MiB=778 rc=0 K4D10G.Jobs.QH41 
+00:13:44 VmHWM_MiB=778 rc=0 K4D10G.Jobs.QH42 
+00:13:47 VmHWM_MiB=770 rc=0 K4D10G.Jobs.QH43 
+00:13:49 VmHWM_MiB=768 rc=0 K4D10G.Jobs.QH44 
+00:13:52 VmHWM_MiB=780 rc=0 K4D10G.Jobs.QH45 
+00:13:54 VmHWM_MiB=774 rc=0 K4D10G.Jobs.QH46 
+00:13:57 VmHWM_MiB=778 rc=0 K4D10G.Jobs.QH47 
+00:13:59 VmHWM_MiB=768 rc=0 K4D10G.Jobs.QH48 
+00:14:02 VmHWM_MiB=768 rc=0 K4D10G.Jobs.QH49 
+00:14:04 VmHWM_MiB=769 rc=0 K4D10G.Jobs.QH50 
+00:14:07 VmHWM_MiB=776 rc=0 K4D10G.Jobs.QH51 
+00:14:09 VmHWM_MiB=767 rc=0 K4D10G.Jobs.QH52 
+00:14:12 VmHWM_MiB=783 rc=0 K4D10G.Jobs.QH53 
+00:14:14 VmHWM_MiB=770 rc=0 K4D10G.Jobs.QH54 
+00:14:17 VmHWM_MiB=780 rc=0 K4D10G.Jobs.QH55 
+00:14:19 VmHWM_MiB=770 rc=0 K4D10G.Jobs.QH56 
+00:14:21 VmHWM_MiB=777 rc=0 K4D10G.Jobs.QH57 
+00:14:23 VmHWM_MiB=769 rc=0 K4D10G.Jobs.QH58 
+00:14:26 VmHWM_MiB=769 rc=0 K4D10G.Jobs.QH59 
+00:14:28 VmHWM_MiB=767 rc=0 K4D10G.Jobs.QH60 
+00:14:30 VmHWM_MiB=769 rc=0 K4D10G.Jobs.QH61 
+00:14:33 VmHWM_MiB=770 rc=0 K4D10G.Jobs.QH62 
+00:14:36 VmHWM_MiB=780 rc=0 K4D10G.Jobs.QH63 
+00:14:38 VmHWM_MiB=768 rc=0 K4D10G.Jobs.QH64 
+00:14:40 VmHWM_MiB=768 rc=0 K4D10G.Jobs.QH65 
+00:14:42 VmHWM_MiB=767 rc=0 K4D10G.Jobs.QH66 
+00:14:45 VmHWM_MiB=772 rc=0 K4D10G.Jobs.QH67 
+00:14:47 VmHWM_MiB=766 rc=0 K4D10G.Jobs.QH68 
+00:14:49 VmHWM_MiB=768 rc=0 K4D10G.Jobs.QH69 
+DEVM_DONE rc=0 00:14:49
+00:15:59 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J1 
+00:16:01 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J2 
+00:16:03 VmHWM_MiB=736 rc=0 K4D10G.Jobs.J3 
+00:16:06 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J4 
+00:16:08 VmHWM_MiB=736 rc=0 K4D10G.Jobs.J5 
+00:16:10 VmHWM_MiB=736 rc=0 K4D10G.Jobs.J6 
+00:16:12 VmHWM_MiB=736 rc=0 K4D10G.Jobs.J7 
+00:16:14 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J8 
+00:16:16 VmHWM_MiB=736 rc=0 K4D10G.Jobs.J9 
+00:16:18 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J10 
+00:16:21 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J11 
+00:16:23 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J12 
+00:16:25 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J13 
+00:16:27 VmHWM_MiB=734 rc=0 K4D10G.Jobs.J14 
+00:16:30 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J15 
+00:16:32 VmHWM_MiB=736 rc=0 K4D10G.Jobs.J16 
+00:16:34 VmHWM_MiB=736 rc=0 K4D10G.Jobs.J17 
+00:16:36 VmHWM_MiB=737 rc=0 K4D10G.Jobs.J18 
+00:16:38 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J19 
+00:16:40 VmHWM_MiB=736 rc=0 K4D10G.Jobs.J20 
+00:16:42 VmHWM_MiB=736 rc=0 K4D10G.Jobs.J21 
+00:16:44 VmHWM_MiB=736 rc=0 K4D10G.Jobs.J22 
+00:16:46 VmHWM_MiB=736 rc=0 K4D10G.Jobs.J23 
+00:16:48 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J24 
+00:16:51 VmHWM_MiB=745 rc=0 K4D10G.Jobs.J25 
+00:16:53 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J26 
+00:16:56 VmHWM_MiB=737 rc=0 K4D10G.Jobs.J27 
+00:16:58 VmHWM_MiB=745 rc=0 K4D10G.Jobs.J28 
+00:17:00 VmHWM_MiB=736 rc=0 K4D10G.Jobs.J29 
+00:17:02 VmHWM_MiB=735 rc=0 K4D10G.Jobs.J30 
+DEVM_DONE rc=0 00:17:02

@@ -17,6 +17,17 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 def Uset (uu : Nat → V) : Finset V := (Finset.range 4).image uu
 
+/-- the U-only part of the cell setting (used by the connector bounds and the U-cycle rule) -/
+structure HypU (G C : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel C.Adj] (uu : Nat → V)
+    (F : List (Nat × Nat)) (m : List Nat) : Prop where
+  sc : SC G C
+  free : ¬ cycleGraph 8 ⊑ G
+  deg : ∀ v, G.degree v ≤ 10
+  uinj : ∀ x < 4, ∀ y < 4, uu x = uu y → x = y
+  gU : ∀ x < 4, ∀ y < 4, x ≠ y → (G.Adj (uu x) (uu y) ↔ isF F x y = false)
+  Fdeg : ∀ v < 4, dF F v = ((List.range 4).filter fun w => w != v && isF F v w).length
+  nbig : ∀ x < 4, m.getD x 0 ≤ ((C.neighborFinset (uu x)) \ Uset uu).card
+
 structure Hyp (G C : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel C.Adj] (uu e : Nat → V) (q : Nat)
     (cq F : List (Nat × Nat)) (m : List Nat) : Prop where
   sc : SC G C
@@ -33,6 +44,9 @@ structure Hyp (G C : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel C.Adj] (u
 
 variable {G C : SimpleGraph V} [DecidableRel G.Adj] [DecidableRel C.Adj] {uu e : Nat → V} {q : Nat}
   {cq F : List (Nat × Nat)} {m : List Nat}
+
+theorem Hyp.toU (H : Hyp G C uu e q cq F m) : HypU G C uu F m :=
+  ⟨H.sc, H.free, H.deg, H.uinj, H.gU, H.Fdeg, H.nbig⟩
 
 /-- outside G-neighbours of uu x -/
 def NO (G : SimpleGraph V) [DecidableRel G.Adj] (uu : Nat → V) (x : Nat) : Finset V := G.neighborFinset (uu x) \ Uset uu
@@ -53,7 +67,7 @@ theorem XS_U (x y : Nat) (z : V) (h : z ∈ XS G uu x y) : ∀ w < 4, z ≠ uu w
   exact h.1.2 (mem_Uset.2 ⟨w, hw, e.symm⟩)
 
 /-- SL (PROOF §N 1): an F-pair has ≥ min(m_x, m_y) − 2 outside common neighbours -/
-theorem XS_sl (H : Hyp G C uu e q cq F m) (x y : Nat) (hx : x < 4) (hy : y < 4) (hxy : x ≠ y)
+theorem XS_sl (H : HypU G C uu F m) (x y : Nat) (hx : x < 4) (hy : y < 4) (hxy : x ≠ y)
     (hF : isF F x y = true) : min (m.getD x 0) (m.getD y 0) - 2 ≤ (XS G uu x y).card := by
   apply Decidable.byContradiction
   intro hlt
@@ -87,7 +101,7 @@ theorem XS_sl (H : Hyp G C uu e q cq F m) (x y : Nat) (hx : x < 4) (hy : y < 4) 
     simp only [B]; omega
   exact H.free (sl G C H.sc (uu x) (uu y) hne hn A B hA hB hA3 hB3)
 
-theorem cSL_le (H : Hyp G C uu e q cq F m) (x y : Nat) (hx : x < 4) (hy : y < 4) (hxy : x ≠ y) :
+theorem cSL_le (H : HypU G C uu F m) (x y : Nat) (hx : x < 4) (hy : y < 4) (hxy : x ≠ y) :
     cSL F m x y ≤ (XS G uu x y).card := by
   unfold cSL
   split
@@ -95,7 +109,7 @@ theorem cSL_le (H : Hyp G C uu e q cq F m) (x y : Nat) (hx : x < 4) (hy : y < 4)
   · exact Nat.zero_le _
 
 /-- |N_out(v)| ≤ cap_v -/
-theorem NO_cap (H : Hyp G C uu e q cq F m) (v : Nat) (hv : v < 4) : (NO G uu v).card ≤ capU F v := by
+theorem NO_cap (H : HypU G C uu F m) (v : Nat) (hv : v < 4) : (NO G uu v).card ≤ capU F v := by
   have hsplit := card_sdiff_add_card_inter (G.neighborFinset (uu v)) (Uset uu)
   have hdeg := H.deg (uu v)
   rw [← card_neighborFinset_eq_degree] at hdeg
@@ -152,7 +166,7 @@ theorem foldl_le_of (P : Nat → Bool) (g : Nat → Nat) (T : Nat) : ∀ (l : Li
     · exact fun v hv hp => hg v (List.mem_cons_of_mem _ hv) hp
 
 /-- connector bound: |X x y| ≥ rB F m x y (PROOF §N 1–2) -/
-theorem XS_rB (H : Hyp G C uu e q cq F m) (x y : Nat) (hx : x < 4) (hy : y < 4) (hxy : x ≠ y) :
+theorem XS_rB (H : HypU G C uu F m) (x y : Nat) (hx : x < 4) (hy : y < 4) (hxy : x ≠ y) :
     rB F m x y ≤ (XS G uu x y).card := by
   unfold rB
   apply foldl_le_of _ _ _ _ _ (cSL_le H x y hx hy hxy)

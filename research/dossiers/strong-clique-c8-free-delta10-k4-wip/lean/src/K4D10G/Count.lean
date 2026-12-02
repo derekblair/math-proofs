@@ -92,7 +92,7 @@ theorem cnt_eq (asg : List (Nat × Nat)) (hlk : ∀ a < q, lookup asg a = lamN G
 
 theorem cnt_cap (H : Hyp G C uu e q cq F m) (u : Nat) (hu : u < 4) :
     ((List.range q).filter fun a => mem (lamN G uu e a) u).length ≤ capU F u := by
-  refine Nat.le_trans ?_ (NO_cap H u hu)
+  refine Nat.le_trans ?_ (NO_cap H.toU u hu)
   apply len_le_card _ e _ (List.Nodup.filter _ List.nodup_range)
   · intro a ha
     simp only [List.mem_filter, List.mem_range] at ha

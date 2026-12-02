@@ -5,7 +5,7 @@ hand-checked or independently computed (indep43/, indep_st/, indep_rest/ VERDICT
 (below); the rest is hand + computation, not yet Lean.** Stacked on #265 (Δ = 11). Draft; never merge.
 
 ## Independent audit (fresh agents, from the PROOF text only; own code)
-H = hand re-derived, C = independently computed. Sources: indep43/SOUNDNESS.md, indep_st/VERDICT.md, indep_rest/VERDICT{,2,3}.md.
+H = hand re-derived, C = independently computed. Sources: indep43/SOUNDNESS.md, indep_st/VERDICT.md, indep_rest/VERDICT{,2,3,4}.md.
 
 | Step (PROOF §) | Audit | Where |
 |---|---|---|
@@ -27,6 +27,7 @@ H = hand re-derived, C = independently computed. Sources: indep43/SOUNDNESS.md, 
 | (4,3) ext43, STAR, gen43 R1–R5 (§N–§P) | C (all 233 jobs) | indep43 |
 | (3,4) QH 78 closures, Hub′, §T | C + H | VERDICT2, indep_st |
 | §S ladder, CH(9..13), (1,6), (0,7), (2,5) | H + C, **and Lean** | indep_st |
+| (4,3) check43_sound (Hyp faithful, tamper tests, regeneration) | H + C + Lean re-run | indep_rest/VERDICT4 (PASS) |
 | §U Q-list completeness | H (trivial: all 365 connected 6/7-vertex graphs, 12–17 edges) | VERDICT2 |
 
 Errata found by the audits and fixed: CRITIQUE E28 (R3 needs t ≠ t′), E31.5 (§T endpoint wording), E36 (§M class 5 / class 1
@@ -56,3 +57,18 @@ Requirements for the computations: Python 3 with networkx (ortools 9.15 for the 
 the legacy exterior lists (now superseded by §S/§T), a C compiler for lists/*.c.
 
 **check43 soundness (2026-12-01 late, native, Neon review pending):** `K4D10G.check43_sound` proves the gen43 labelling checker sound for Mathlib graphs (standard axioms). With per-vector certificates (`check43 … = false`), each (4,3) vector admits no configuration. See PROOF §P Lean note and LEAN_PLAN rev 16.
+
+## Lean bridge for the (4,3) cell (rev 17, 2026-12-02 ~00:30 PST; native, Neon review pending; NOT yet unconditional)
+Statements (K4D10G, all rc=0, standard axioms):
+- `HypU G C uu F m` (World): sc : SC G C; free : ¬ cycleGraph 8 ⊑ G; deg : ∀ v, G.degree v ≤ 10; uinj; gU : G.Adj (uu x) (uu y) ↔
+  isF F x y = false (x ≠ y < 4); Fdeg (literal check); nbig : m_x ≤ |N^C(uu x) \ U|.
+- `closesU_sound : HypU G C uu F m → closesU F m = true → False` (UCyc; ext43 U-only 4-connector rule).
+- `qhCert q cq pw Lf A` and `qh_bound : Hyp G C uu e q cq F m → qhCert q cq pw Lf A = true → ∀ u < 4, m_u ≤ A` (QH; Lemma QH).
+- `HypJ G C uu e q cq F need` (Box) = Hyp without m, plus big : need ≤ Σ_{x<4} |N^C(uu x) \ U|.
+  `job_qh`, `job_bad`: from `classOK F need R = true` (every box vector closesU or in R) and a refutation of R.
+- Jobs/J0–J36: `job<i> : HypJ G C uu e q cq F need → False` for all 1,470 (Q, F), need = 44 + |F| − |cq|.
+- QTree: `qt_sound` (Q-list completeness tree checker over 21-bit masks; certificates not yet generated).
+Still hypotheses, not Lean: that a (4,3) cell yields such a HypJ (B5: cell setup from the KGen framework) and that its
+Q is a listed one or contains a QH core (B4 tree certificates and relabelling). Independent check pending (Dee).
+Note (VERDICT4): gen43 certificates are not unique (an alternative valid reason at a leaf is accepted; every reason is
+re-checked by chk), and a ¬Hyp statement with a flipped m/cq literal is rejected only by a heartbeat timeout (never accepted).
