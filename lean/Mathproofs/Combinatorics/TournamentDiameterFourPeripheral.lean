@@ -116,9 +116,16 @@ theorem proper_source_image {a b : ℕ} (x : Fin b → ℕ) (y : Fin (a+1) → �
     rw [Finset.card_image_of_injective _ gi,Finset.card_univ]
   have structCard : Fintype.card (ProperVertex x y) =
       a+b+1+(∑ i : Fin b, x i)+(∑ j : Fin a, y j.succ) := by
-    rw [Fintype.card_congr E]
-    simp [Fintype.card_sum,Fintype.card_sigma, Fintype.sum_option,Fintype.sum_sum_type,
-      crossIn,crossOut,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm]
+    calc
+      Fintype.card (ProperVertex x y) =
+          Fintype.card (CrossCore a b ⊕
+            ((Σ k : CrossCore a b, Fin (crossIn x k)) ⊕
+             (Σ k : CrossCore a b, Fin (crossOut (fun j : Fin a => y j.succ) k)))) :=
+        Fintype.card_congr E
+      _ = _ := by
+        simp only [Fintype.card_sum, Fintype.card_sigma, Fintype.card_fin, Fintype.card_option]
+        simp [Fintype.sum_option, Fintype.sum_sum_type, crossIn, crossOut,
+          Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
   refine ⟨U,?_,?_,cardU.trans structCard⟩
   · intro z hz
     obtain ⟨w,_,rfl⟩ := Finset.mem_image.mp hz
@@ -201,7 +208,7 @@ theorem peripheral_source_extension (T : Tournament A) (host : Finset V)
             rfl
   let f : FullVertex x y ↪ ↥host :=
     ⟨fun w => g (splitSource x y w),
-      fun h => (splitSource_leftInverse x y).injective (gi h)⟩
+      fun {_ _} h => (splitSource_leftInverse x y).injective (gi h)⟩
   refine ⟨f,?_⟩
   intro p q h
   cases h with
@@ -247,7 +254,7 @@ theorem crossed_copy_mono {a b : ℕ} (x : Fin b → ℕ) (y : Fin a → ℕ)
     CrossedHostCopy A P x y := by
   obtain ⟨F,hF⟩ := copy
   exact ⟨⟨fun w => ⟨(F w).val,sub (F w).property⟩,
-    fun h => F.injective (Subtype.ext (congrArg Subtype.val h))⟩,hF⟩
+    fun {_ _} h => F.injective (Subtype.ext (congrArg Subtype.val h))⟩,hF⟩
 
 /-- The exact proper source-deleted copy supplied by the induction
     hypothesis on a host of size twice its order minus two. -/
