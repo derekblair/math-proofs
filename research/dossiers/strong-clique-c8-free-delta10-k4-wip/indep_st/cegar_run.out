@@ -1,0 +1,15 @@
+UNSAT n=9 L=9 iters=4 lazy_clauses=532 time=0.0
+UNSAT n=10 L=9 iters=6 lazy_clauses=938 time=0.0
+UNSAT n=10 L=10 iters=4 lazy_clauses=600 time=0.0
+UNSAT n=11 L=9 iters=12 lazy_clauses=2192 time=0.0
+UNSAT n=11 L=10 iters=7 lazy_clauses=1200 time=0.0
+UNSAT n=11 L=11 iters=9 lazy_clauses=1496 time=0.0
+UNSAT n=12 L=9 iters=21 lazy_clauses=3889 time=0.0
+UNSAT n=12 L=10 iters=14 lazy_clauses=2442 time=0.0
+UNSAT n=12 L=11 iters=17 lazy_clauses=2738 time=0.0
+UNSAT n=12 L=12 iters=13 lazy_clauses=2090 time=0.0
+UNSAT n=13 L=9 iters=42 lazy_clauses=7040 time=0.1
+UNSAT n=13 L=10 iters=30 lazy_clauses=4806 time=0.1
+UNSAT n=13 L=11 iters=32 lazy_clauses=5093 time=0.1
+UNSAT n=13 L=12 iters=24 lazy_clauses=4394 time=0.0
+UNSAT n=13 L=13 iters=20 lazy_clauses=3358 time=0.0

@@ -192,6 +192,9 @@ Binding checks, done natively; Neon must re-check them all:
    in progress (ps20b.out).
 3. ChordCheck's `check` has no soundness proof yet. The measurement shows kernel cost only.
 4. 0.6 MiB/instruction is an empirical slope from 3 points.
+5. (2026-12-01 21:27 PST, erratum from indep_st) §T's "7-vertex path inside S" was ambiguous. Read literally (all path vertices in S),
+   every one of the 71 graphs has an admissible pair. The intended and implemented meaning is that the ENDPOINTS are in S
+   (and likewise for T); pairsearch.c line 36 checks the endpoints only. PROOF §T is reworded.
 
 ## E32 (2026-12-01 21:17 PST) — self-critique of the CH Lean build
 1. The theorem is about g : Nat → Nat → Bool on 0…n−1 with my own C8free (list form). Faithfulness to Mathlib rests on the

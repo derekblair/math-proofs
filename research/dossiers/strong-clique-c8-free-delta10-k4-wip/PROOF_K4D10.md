@@ -292,8 +292,9 @@ Fin-permutations. Cost measurement in LEAN_PLAN rev 5.
 §G/§J needed the geng list of 71 nine-vertex graphs. lists/pairsearch.c replaces it with a statement about every labelled
 graph. Fix a hypothetical admissible pair by relabelling: S∩T = 0…s0−1, S−T, T−S, and R = the rest, which is independent
 because S∪T is a cover. Branch include/exclude on each pair not inside R. An undecided pair is forbidden as soon as adding
-it would create a C8, a 7-vertex path inside S or inside T, a 6-vertex path p…p′ with p ∈ S, p′ ∈ T, p ≠ p′, or a 7-set with
+it would create a C8, a 7-vertex path (any interior) whose two ENDPOINTS both lie in S, or both in T, a 6-vertex path p…p′ with p ∈ S, p′ ∈ T, p ≠ p′, or a 7-set with
 ≥ 18 edges. A node is a leaf when included + undecided < 20.
+[Wording erratum 2026-12-01 21:27 PST, from indep_st: "7-path inside S" means the path's endpoints are in S; interior vertices are arbitrary. pairsearch.c line 36 tests exactly the endpoints x, y.]
 **Result (ps20.out): over all (s0, |S−T|, |T−S|) with |T−S| ≤ |S−T|, 32.2 M nodes, 220 complete survivors, all hub-type**
 (three hubs, every other vertex adjacent only to hubs). They are exactly Q9_0, Q9_1, Q9_2 (networkx isomorphism check:
 180 / 30 / 10 labelled copies), the Hub′ graphs.
@@ -311,6 +312,10 @@ emitted. Lean needs symmetry reduction inside the blocks (up to |S∩T|!·|S−T
 (open). The (K7−4)+K3 family of §G ([3,1] with exactly 17) is still enumerated (5,985 labelled M, 10 classes). A
 pairsearch variant on 10 vertices with a fixed K3 component would remove that list too (not run).
 
+### §S note (2026-12-01 21:27 PST, from indep_st/VERDICT.md)
+The independent check passed: it reproduced CH(9)–CH(13) with a different search order (4,768 nodes at n = 13), plus the
+ladder bounds and closures and the §T counts. LADDER3 does not need pancyclicity or Erdős–Gallai (the min-degree deletion
+alone suffices; ladder3.py's pancyclic/EG line is redundant), and U(13) = 39 needs CH only up to 12.
 ### §S addendum (2026-12-01 21:17 PST): Lean status of CH, and CH(14) is not needed
 - **LADDER3** (exterior/ladder3.py, ladder3.out): above n0 = 13, use min-degree deletion (δ ≤ ⌊2e/n⌋) and
   pancyclicity+EG instead of CH. With CH up to 13 only: U(14) = 42 and U(15) = 48 < 50, so (0,7) is closed. (1,6) needs CH up
@@ -363,6 +368,6 @@ from the three 8-vertex ones covered by (i).
 **Conclusion:** every possible Q in (4,3) is either QH-closed for every F by a leaf certificate of (iii), or isomorphic, by
 a listed permutation, to a list entry whose jobs §J/§N/§O/§P close. The atlas is no longer trusted. What remains trusted is
 the search code (C), not yet a Lean object.
-**Lean size:** 268 k nodes (about 18.6 k QH leaves, 37 k COUNT leaves, 78 k DEG leaves), plus 415 permutation checks.
+**Lean size:** 268 k nodes (about 18.6 k QH leaves, 35.4 k COUNT leaves, 78 k DEG leaves), plus 415 permutation checks.
 At ChordSound-like costs that is about 300+ modules, and QH leaves are expensive in the kernel (128 × 128 pair scan).
 Reduction ideas are in LEAN_PLAN rev 7.
