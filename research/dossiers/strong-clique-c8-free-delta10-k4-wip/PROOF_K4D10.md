@@ -151,7 +151,7 @@ INFEASIBLE stays INFEASIBLE without core/core strong-clique, without SL, without
 without the core/ext strong-clique rule or without the pure core 8-cycles (k = 8). So the remaining residues need
 Q-aware lemmas built from (i) core cycles in G[U ∪ Q] and (ii) the cover rule for W-neighbours (QH(b)).
 
-## §O. (4,3) star family F = {12,13,23}: Lemma STAR, closes all 37 jobs / 119 vectors (2026-12-01 19:40 PST; native, Neon review pending)
+## §O. (4,3) star family F = {12,13,23}: Lemma STAR, closes all 37 jobs / 119 vectors (2026-12-01 19:01 PST; native, Neon review pending)
 G[U] is the star with centre 0 and leaves 1, 2, 3 (pairwise non-adjacent); caps 7, 9, 9, 9. Every open star vector has
 n_0 ≥ 4 and leaves ≥ 6, so SL gives c(x,y) ≥ 4 for every pair of leaves. Here O = V − U = Q ∪ W (W = singleton components,
 C-edges only to U), Z = N_out(0), L = ∪_leaves N_out(x), P = Z ∩ L, R = O − Z − L, Z0 = N^C_out(0), L0 = ∪ N^C_out(x).
@@ -177,3 +177,35 @@ search/star43.py enumerates all 4^q labellings of Q for each of the 119 open (jo
 1–8 (star43.out: closed 119 of 119)**. Monotone in n, so a counterexample n ≥ m is killed too. Each kill is a finite
 case list (≤ 4^7 = 16384 labellings, most killed by rule 2 in one step), so a Lean version would be a decide over concrete
 labellings plus the lemmas STAR-c/d, SL and the strong-clique facts (2–8), each a ≤ 3-case explicit-witness lemma.
+
+## §P. (4,3) all remaining families: labelled checker gen43 (2026-12-01 19:25 PST; native, Neon review pending)
+This generalizes §O to every F. Label each Q-vertex a with lam(a) = N_U(a), its G-neighbours in U. A **U-path u…v with
+k vertices** is a sequence of distinct U-vertices whose consecutive pairs are joined by a U-edge or by an outside connector.
+Connectors are common neighbours, with lower bounds r from SL and the triple pigeonhole (§N). They must be distinct and
+avoid s given outside vertices, which holds when Hall on r − s is satisfied. Every rule below closes an explicit C8:
+- **R1 (Q-path).** Let a…b be a C[Q]-path with j vertices (a = b when j = 1), u ∈ lam(a) and v ∈ lam(b). Then there is no
+  U-path v…u with 8 − j vertices and slack j (u = v only when j = 7, which is QH(a)). Witness: u a…b v (U-path) u.
+- **R2 (W-neighbour).** Take t ∈ N^C(u) ∩ W and S = N_Q(t). S covers every C[Q]-edge ab with u ∉ lam(a) ∪ lam(b), by the
+  strong clique with ut. S has no 7-vertex path between two of its vertices (t a…b t). For a ∈ S and a j-vertex path a…b
+  with v ∈ lam(b), there is no U-path v…u with 7 − j vertices and slack j + 1 (u t a…b v … u). Hence some minimal
+  admissible S must exist whenever n_u > #{a : u ∈ lam(a)}.
+- **R3 (pairs).** Take distinct t ∈ N^C(u) ∩ W and t' ∈ N^C(v) ∩ W, with a ∈ S_t, b ∈ S_t' and a j-vertex path a…b. There is no
+  U-path v…u with 6 − j vertices and slack j + 2 (u t a…b t' v … u).
+- **R4 (degree).** |lam(a)| + deg_C[Q](a) ≤ 10, and #{a : u ∈ lam(a)} ≤ cap_u.
+- **R5 (demand).** (n_u − k_u) · min|S| ≤ Σ_b (10 − |lam(b)| − deg_C[Q](b)), where k_u = #{a : u ∈ lam(a)}.
+Every condition is monotone: supersets of bad sets are bad, larger n strengthens r, and only C[Q]-paths are used, which is
+the weak direction since G[Q] ⊇ C[Q]. So testing minimal admissible sets and the vectors m (not n ≥ m) is sound.
+search/gen43.py backtracks over labellings (R1 prunes), then tests R2–R5.
+**Result: all 142 non-star open vectors (45 jobs, all 7 remaining F-classes) close; gen43.out reports closed 142 of 142.** As a
+cross-check, it also re-closes all 119 star vectors of §O.
+**Soundness probes against CP-SAT typecp2** (an independent relaxation; a CP-FEASIBLE instance that gen43 closes would flag
+a bug, though not prove one):
+- sanity4.out: sparse Q (P3, K3, C4, K4, C5, K5−e), 6 F-classes, random m. 144 tests, 74 CP-feasible, **0 conflicts**.
+- sanity5.out: residue Q's with small m, against CP-SAT (still running at the time of writing; see LOG).
+- **Real-graph ground truth** (search/groundtruth43.py, which is stronger than CP-SAT): it samples actual graphs satisfying the
+  hypotheses gen43 uses (G[U] = K4 − F, C[Q] = cq, W-vertices C-adjacent only to U, C a strong clique of G, G C8-free,
+  Δ ≤ 10), computes the realized n and requires gen43 to leave it OPEN. Runs: sparse Q's, 3000 graphs, 0 wrong. Residue Q's
+  (the actual 7- and 8-vertex Q's of the open jobs), 2900 graphs with Σn up to 18, **0 wrong**. In 12 of them, gen43 closes
+  n + e_i, so the rules are active near the realized boundary.
+**With §J, §N, §O and §P, every one of the 233 QH-open (4,3) jobs is closed by explicit-witness lemmas plus finite
+enumeration over concrete labellings, with no CP-SAT.** The (4,3) cell is therefore solver-free but **not Lean**.

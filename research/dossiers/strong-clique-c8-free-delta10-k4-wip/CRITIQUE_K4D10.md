@@ -98,7 +98,7 @@ Binding checks, done natively; Neon must re-check them all:
 4. r(x,y) for an F-pair also takes c(x,y) itself (max). ✓  Consecutive U-pairs can be adjacent in G; the cycle uses no U-edge. ✓
 5. Limitation: ext43 ignores Q completely, so it cannot close jobs whose bad vectors are only killed by Q-structure.
 
-## E24. Self-review of §O (Lemma STAR, star43.py), 2026-12-01 19:40 PST
+## E24. Self-review of §O (Lemma STAR, star43.py), 2026-12-01 19:01 PST
 1. STAR-c/d need |N(x)∩N(y)| ≥ 3 and |N(y)∩N(z)| ≥ 4 for some ordering; asserted in star43.py: leaves ≥ 6 ⇒ c ≥ 4. ✓
 2. STAR-d privacy: p ≠ p' in P, p ∈ P_x, p' ∈ P_{x'} with x ≠ x' gives a C8, and p ∈ P_y (y ≠ x) with p' ∈ P_x does too. ✓
 3. Self-catch while building: rule 3 first added L-labelled neighbours as extra even when the P-rule had raised the demand to
@@ -111,3 +111,18 @@ Binding checks, done natively; Neon must re-check them all:
 6. Depends on O = Q ∪ W with W-vertices C-adjacent only to U (the cell definition) and on w.l.o.g. G = G[V(C)]. ✓
 7. Not Lean yet. The labelling enumeration is a decide over concrete data (allowed). STAR-c/d and rules 2–8 need graph-level
    lemmas.
+
+## E25. Self-review of §P (gen43), 2026-12-01 19:32 PST
+1. Vertex counts: R1 gives j + (8 − j) = 8; R2 gives 1 (t) + j + (7 − j) = 8; R3 gives 2 + j + (6 − j) = 8. The U-path
+   count includes u, v and its connectors. u = v is allowed only when the U-path is the single vertex u. ✓
+2. Slack: connectors must avoid the Q-path (j), plus t (and t'). Hall on the sorted (r − s) is greedy. ✓
+3. Distinctness in R3: for u = v it needs #N^C(u) ∩ W ≥ 2; for u ≠ v, max ≥ 2 (a W-vertex can be in both groups). ✓
+4. Minimal-set testing: an actual N_Q(t) is admissible and so contains a minimal admissible cover; every bad condition is
+   upward-closed. ✓
+5. Strength warning: gen43 closed 142/142 in 13 s, and also closes m = (3,3,3,3) on dense residue Q's. CP-SAT agrees that
+   (3,3,3,3) and (2,2,2,2) are INFEASIBLE there (sanity2/3), so those dense Q's are really that restrictive. sanity4 found no
+   case where gen43 closes and CP-SAT is feasible (144 tests, 74 feasible). This is evidence, not proof: CP-SAT is itself a
+   relaxation, so a real-graph ground truth is stronger. groundtruth43.py provides one: 5900 sampled real graphs with 0 wrong closures (2900 on residue Q's). It is still sampling, not a proof. **Neon review should re-derive R1–R5 independently, and an
+   independent re-implementation is advisable before any Lean work.**
+6. Inputs trusted from earlier sections: the cell framework (O = Q ∪ W), the QH-open list (qfilter43b), the ext43 bad vectors
+   and bounds() from ext43.py (copied verbatim into gen43.py).

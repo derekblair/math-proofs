@@ -1,0 +1,145 @@
+P3 [(1, 3), (2, 3)] [2, 1, 3, 5] gen43 open cp OPTIMAL 
+P3 [(1, 3), (2, 3)] [0, 0, 6, 4] gen43 open cp OPTIMAL 
+P3 [(1, 3), (2, 3)] [0, 2, 4, 0] gen43 open cp OPTIMAL 
+P3 [(1, 3), (2, 3)] [4, 1, 0, 0] gen43 open cp OPTIMAL 
+P3 [(0, 1), (2, 3)] [3, 3, 0, 1] gen43 open cp OPTIMAL 
+P3 [(0, 1), (2, 3)] [0, 4, 3, 0] gen43 open cp OPTIMAL 
+P3 [(0, 1), (2, 3)] [6, 4, 0, 1] gen43 open cp OPTIMAL 
+P3 [(0, 1), (2, 3)] [5, 5, 4, 0] gen43 open cp OPTIMAL 
+P3 [(2, 3)] [4, 4, 3, 0] gen43 open cp OPTIMAL 
+P3 [(2, 3)] [1, 0, 4, 6] gen43 open cp OPTIMAL 
+P3 [(2, 3)] [1, 2, 3, 1] gen43 open cp OPTIMAL 
+P3 [(2, 3)] [4, 0, 4, 2] gen43 open cp OPTIMAL 
+P3 [] [4, 6, 5, 1] gen43 open cp OPTIMAL 
+P3 [] [0, 4, 4, 5] gen43 open cp OPTIMAL 
+P3 [] [1, 2, 0, 4] gen43 open cp OPTIMAL 
+P3 [] [5, 0, 4, 0] gen43 open cp OPTIMAL 
+P3 [(1, 2), (1, 3), (2, 3)] [4, 1, 3, 5] gen43 open cp OPTIMAL 
+P3 [(1, 2), (1, 3), (2, 3)] [4, 3, 6, 2] gen43 open cp OPTIMAL 
+P3 [(1, 2), (1, 3), (2, 3)] [3, 4, 3, 2] gen43 open cp OPTIMAL 
+P3 [(1, 2), (1, 3), (2, 3)] [2, 1, 6, 1] gen43 open cp OPTIMAL 
+P3 [(0, 3), (1, 3), (2, 3)] [5, 6, 1, 0] gen43 open cp OPTIMAL 
+P3 [(0, 3), (1, 3), (2, 3)] [4, 2, 4, 3] gen43 open cp OPTIMAL 
+P3 [(0, 3), (1, 3), (2, 3)] [2, 5, 3, 2] gen43 open cp OPTIMAL 
+P3 [(0, 3), (1, 3), (2, 3)] [4, 0, 0, 4] gen43 open cp OPTIMAL 
+K3 [(1, 3), (2, 3)] [3, 1, 6, 2] gen43 open cp OPTIMAL 
+K3 [(1, 3), (2, 3)] [1, 3, 3, 0] gen43 open cp OPTIMAL 
+K3 [(1, 3), (2, 3)] [5, 0, 6, 4] gen43 open cp OPTIMAL 
+K3 [(1, 3), (2, 3)] [4, 6, 6, 2] gen43 open cp OPTIMAL 
+K3 [(0, 1), (2, 3)] [2, 5, 2, 4] gen43 open cp OPTIMAL 
+K3 [(0, 1), (2, 3)] [3, 4, 6, 3] gen43 open cp OPTIMAL 
+K3 [(0, 1), (2, 3)] [0, 6, 0, 2] gen43 open cp OPTIMAL 
+K3 [(0, 1), (2, 3)] [3, 5, 5, 0] gen43 open cp OPTIMAL 
+K3 [(2, 3)] [0, 5, 5, 2] gen43 open cp OPTIMAL 
+K3 [(2, 3)] [5, 4, 5, 6] gen43 open cp OPTIMAL 
+K3 [(2, 3)] [3, 2, 5, 3] gen43 open cp OPTIMAL 
+K3 [(2, 3)] [5, 2, 0, 3] gen43 open cp OPTIMAL 
+K3 [] [2, 1, 4, 0] gen43 open cp OPTIMAL 
+K3 [] [3, 0, 1, 6] gen43 open cp OPTIMAL 
+K3 [] [2, 1, 5, 1] gen43 open cp OPTIMAL 
+K3 [] [3, 3, 6, 3] gen43 open cp OPTIMAL 
+K3 [(1, 2), (1, 3), (2, 3)] [0, 1, 3, 3] gen43 open cp OPTIMAL 
+K3 [(1, 2), (1, 3), (2, 3)] [4, 2, 1, 6] gen43 open cp OPTIMAL 
+K3 [(1, 2), (1, 3), (2, 3)] [3, 6, 4, 2] gen43 open cp OPTIMAL 
+K3 [(1, 2), (1, 3), (2, 3)] [5, 3, 2, 5] gen43 open cp OPTIMAL 
+K3 [(0, 3), (1, 3), (2, 3)] [3, 1, 1, 0] gen43 open cp OPTIMAL 
+K3 [(0, 3), (1, 3), (2, 3)] [1, 1, 1, 5] gen43 open cp OPTIMAL 
+K3 [(0, 3), (1, 3), (2, 3)] [1, 0, 3, 6] gen43 open cp OPTIMAL 
+K3 [(0, 3), (1, 3), (2, 3)] [4, 1, 2, 2] gen43 open cp OPTIMAL 
+C4 [(1, 3), (2, 3)] [0, 1, 3, 4] gen43 open cp OPTIMAL 
+C4 [(1, 3), (2, 3)] [2, 4, 4, 2] gen43 open cp OPTIMAL 
+C4 [(1, 3), (2, 3)] [1, 5, 6, 4] gen43 open cp OPTIMAL 
+C4 [(1, 3), (2, 3)] [4, 5, 5, 5] gen43 open cp INFEASIBLE 
+C4 [(0, 1), (2, 3)] [0, 3, 6, 6] gen43 open cp OPTIMAL 
+C4 [(0, 1), (2, 3)] [6, 5, 6, 4] gen43 open cp INFEASIBLE 
+C4 [(0, 1), (2, 3)] [3, 3, 3, 3] gen43 open cp OPTIMAL 
+C4 [(0, 1), (2, 3)] [0, 3, 5, 3] gen43 open cp OPTIMAL 
+C4 [(2, 3)] [0, 1, 0, 1] gen43 open cp OPTIMAL 
+C4 [(2, 3)] [3, 1, 0, 2] gen43 open cp OPTIMAL 
+C4 [(2, 3)] [4, 0, 0, 0] gen43 open cp OPTIMAL 
+C4 [(2, 3)] [4, 1, 4, 0] gen43 open cp OPTIMAL 
+C4 [] [2, 4, 0, 0] gen43 open cp OPTIMAL 
+C4 [] [6, 1, 4, 3] gen43 open cp OPTIMAL 
+C4 [] [1, 5, 2, 2] gen43 open cp OPTIMAL 
+C4 [] [4, 2, 3, 0] gen43 open cp OPTIMAL 
+C4 [(1, 2), (1, 3), (2, 3)] [0, 6, 3, 3] gen43 open cp OPTIMAL 
+C4 [(1, 2), (1, 3), (2, 3)] [3, 3, 2, 0] gen43 open cp OPTIMAL 
+C4 [(1, 2), (1, 3), (2, 3)] [1, 0, 5, 2] gen43 open cp OPTIMAL 
+C4 [(1, 2), (1, 3), (2, 3)] [5, 2, 3, 6] gen43 open cp OPTIMAL 
+C4 [(0, 3), (1, 3), (2, 3)] [5, 1, 4, 0] gen43 open cp OPTIMAL 
+C4 [(0, 3), (1, 3), (2, 3)] [1, 4, 2, 1] gen43 open cp OPTIMAL 
+C4 [(0, 3), (1, 3), (2, 3)] [5, 4, 0, 6] gen43 open cp INFEASIBLE 
+C4 [(0, 3), (1, 3), (2, 3)] [4, 2, 5, 6] gen43 open cp INFEASIBLE 
+K4 [(1, 3), (2, 3)] [0, 5, 6, 2] gen43 CLOSED cp INFEASIBLE 
+K4 [(1, 3), (2, 3)] [4, 2, 1, 2] gen43 CLOSED cp INFEASIBLE 
+K4 [(1, 3), (2, 3)] [6, 1, 4, 4] gen43 CLOSED cp INFEASIBLE 
+K4 [(1, 3), (2, 3)] [6, 4, 2, 5] gen43 CLOSED cp INFEASIBLE 
+K4 [(0, 1), (2, 3)] [1, 4, 6, 6] gen43 CLOSED cp INFEASIBLE 
+K4 [(0, 1), (2, 3)] [6, 6, 1, 6] gen43 CLOSED cp INFEASIBLE 
+K4 [(0, 1), (2, 3)] [1, 6, 3, 5] gen43 CLOSED cp INFEASIBLE 
+K4 [(0, 1), (2, 3)] [6, 1, 1, 4] gen43 CLOSED cp INFEASIBLE 
+K4 [(2, 3)] [3, 2, 5, 0] gen43 CLOSED cp INFEASIBLE 
+K4 [(2, 3)] [0, 6, 2, 3] gen43 CLOSED cp INFEASIBLE 
+K4 [(2, 3)] [2, 1, 5, 4] gen43 CLOSED cp INFEASIBLE 
+K4 [(2, 3)] [2, 3, 6, 5] gen43 CLOSED cp INFEASIBLE 
+K4 [] [2, 2, 0, 1] gen43 CLOSED cp INFEASIBLE 
+K4 [] [0, 1, 3, 1] gen43 CLOSED cp INFEASIBLE 
+K4 [] [2, 1, 3, 4] gen43 CLOSED cp INFEASIBLE 
+K4 [] [4, 6, 0, 3] gen43 CLOSED cp INFEASIBLE 
+K4 [(1, 2), (1, 3), (2, 3)] [5, 2, 6, 5] gen43 open cp INFEASIBLE 
+K4 [(1, 2), (1, 3), (2, 3)] [0, 6, 5, 0] gen43 open cp OPTIMAL 
+K4 [(1, 2), (1, 3), (2, 3)] [3, 6, 5, 6] gen43 CLOSED cp INFEASIBLE 
+K4 [(1, 2), (1, 3), (2, 3)] [1, 3, 1, 3] gen43 open cp INFEASIBLE 
+K4 [(0, 3), (1, 3), (2, 3)] [6, 5, 2, 0] gen43 open cp OPTIMAL 
+K4 [(0, 3), (1, 3), (2, 3)] [6, 5, 3, 3] gen43 open cp INFEASIBLE 
+K4 [(0, 3), (1, 3), (2, 3)] [3, 5, 0, 5] gen43 open cp INFEASIBLE 
+K4 [(0, 3), (1, 3), (2, 3)] [1, 1, 1, 0] gen43 open cp OPTIMAL 
+C5 [(1, 3), (2, 3)] [1, 4, 3, 6] gen43 CLOSED cp INFEASIBLE 
+C5 [(1, 3), (2, 3)] [5, 1, 4, 6] gen43 CLOSED cp INFEASIBLE 
+C5 [(1, 3), (2, 3)] [4, 3, 5, 2] gen43 CLOSED cp INFEASIBLE 
+C5 [(1, 3), (2, 3)] [1, 4, 4, 1] gen43 CLOSED cp INFEASIBLE 
+C5 [(0, 1), (2, 3)] [0, 0, 6, 5] gen43 CLOSED cp INFEASIBLE 
+C5 [(0, 1), (2, 3)] [5, 0, 4, 5] gen43 CLOSED cp INFEASIBLE 
+C5 [(0, 1), (2, 3)] [1, 3, 6, 1] gen43 CLOSED cp INFEASIBLE 
+C5 [(0, 1), (2, 3)] [6, 6, 1, 0] gen43 CLOSED cp INFEASIBLE 
+C5 [(2, 3)] [2, 1, 2, 4] gen43 CLOSED cp INFEASIBLE 
+C5 [(2, 3)] [1, 6, 4, 2] gen43 CLOSED cp INFEASIBLE 
+C5 [(2, 3)] [2, 4, 3, 6] gen43 CLOSED cp INFEASIBLE 
+C5 [(2, 3)] [1, 0, 5, 2] gen43 CLOSED cp INFEASIBLE 
+C5 [] [3, 5, 4, 6] gen43 CLOSED cp INFEASIBLE 
+C5 [] [4, 3, 6, 4] gen43 CLOSED cp INFEASIBLE 
+C5 [] [1, 4, 1, 4] gen43 CLOSED cp INFEASIBLE 
+C5 [] [4, 0, 6, 3] gen43 CLOSED cp INFEASIBLE 
+C5 [(1, 2), (1, 3), (2, 3)] [6, 1, 4, 0] gen43 open cp OPTIMAL 
+C5 [(1, 2), (1, 3), (2, 3)] [6, 6, 1, 1] gen43 open cp OPTIMAL 
+C5 [(1, 2), (1, 3), (2, 3)] [1, 3, 4, 5] gen43 CLOSED cp INFEASIBLE 
+C5 [(1, 2), (1, 3), (2, 3)] [0, 4, 0, 2] gen43 CLOSED cp INFEASIBLE 
+C5 [(0, 3), (1, 3), (2, 3)] [5, 4, 4, 4] gen43 CLOSED cp INFEASIBLE 
+C5 [(0, 3), (1, 3), (2, 3)] [3, 6, 6, 0] gen43 CLOSED cp INFEASIBLE 
+C5 [(0, 3), (1, 3), (2, 3)] [4, 0, 1, 1] gen43 open cp OPTIMAL 
+C5 [(0, 3), (1, 3), (2, 3)] [2, 0, 6, 0] gen43 CLOSED cp INFEASIBLE 
+K5-e [(1, 3), (2, 3)] [4, 3, 4, 0] gen43 CLOSED cp INFEASIBLE 
+K5-e [(1, 3), (2, 3)] [6, 0, 3, 2] gen43 CLOSED cp INFEASIBLE 
+K5-e [(1, 3), (2, 3)] [4, 4, 4, 4] gen43 CLOSED cp INFEASIBLE 
+K5-e [(1, 3), (2, 3)] [1, 5, 2, 3] gen43 CLOSED cp INFEASIBLE 
+K5-e [(0, 1), (2, 3)] [4, 4, 6, 3] gen43 CLOSED cp INFEASIBLE 
+K5-e [(0, 1), (2, 3)] [4, 1, 5, 4] gen43 CLOSED cp INFEASIBLE 
+K5-e [(0, 1), (2, 3)] [2, 4, 1, 6] gen43 CLOSED cp INFEASIBLE 
+K5-e [(0, 1), (2, 3)] [3, 1, 3, 0] gen43 CLOSED cp INFEASIBLE 
+K5-e [(2, 3)] [3, 3, 2, 0] gen43 CLOSED cp INFEASIBLE 
+K5-e [(2, 3)] [5, 1, 3, 0] gen43 CLOSED cp INFEASIBLE 
+K5-e [(2, 3)] [1, 5, 2, 6] gen43 CLOSED cp INFEASIBLE 
+K5-e [(2, 3)] [0, 6, 1, 5] gen43 CLOSED cp INFEASIBLE 
+K5-e [] [5, 5, 2, 1] gen43 CLOSED cp INFEASIBLE 
+K5-e [] [2, 1, 3, 1] gen43 CLOSED cp INFEASIBLE 
+K5-e [] [5, 0, 3, 3] gen43 CLOSED cp INFEASIBLE 
+K5-e [] [1, 5, 6, 1] gen43 CLOSED cp INFEASIBLE 
+K5-e [(1, 2), (1, 3), (2, 3)] [1, 5, 3, 4] gen43 CLOSED cp INFEASIBLE 
+K5-e [(1, 2), (1, 3), (2, 3)] [3, 2, 3, 1] gen43 CLOSED cp INFEASIBLE 
+K5-e [(1, 2), (1, 3), (2, 3)] [2, 2, 0, 5] gen43 CLOSED cp INFEASIBLE 
+K5-e [(1, 2), (1, 3), (2, 3)] [2, 0, 2, 4] gen43 CLOSED cp INFEASIBLE 
+K5-e [(0, 3), (1, 3), (2, 3)] [3, 3, 5, 0] gen43 CLOSED cp INFEASIBLE 
+K5-e [(0, 3), (1, 3), (2, 3)] [3, 2, 4, 4] gen43 CLOSED cp INFEASIBLE 
+K5-e [(0, 3), (1, 3), (2, 3)] [2, 4, 0, 0] gen43 CLOSED cp INFEASIBLE 
+K5-e [(0, 3), (1, 3), (2, 3)] [6, 1, 0, 0] gen43 CLOSED cp INFEASIBLE 
+tests 144 cp-feasible 74 unsound 0
