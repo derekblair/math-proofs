@@ -65,3 +65,61 @@ itself is a kernel theorem, so `check proof cnf = true` by `decide` would be axi
     (Turán-type instances, size unknown) — not attempted.
 - Verdict unchanged for Wed 23:00: no unconditional Lean. A follow-up project after Neon quota returns would be:
   graph-level CNFs for the residues, then LRATK2 (feasibility first: CNF sizes and trimmed cores).
+
+## rev 3 (2026-12-01 ~20:35 PST): full formalization plan after the solver-free closures (§M–§Q). Native, Neon review pending.
+**Gate.** No Lean build starts until (a) the independent re-implementation of gen43 from PROOF §P (separate agent, k4d10/indep43/,
+which I do not read or touch) agrees with gen43 on all 261 + 8 vectors, and (b) Dee or the coordinator says go. All the
+caps still apply: memacct gate, one Lean process at a time, c.sh wrapper, ≤ 1000 MiB VmHWM, ≤ 100 leaves per module,
+oleans in /tmp, standard axioms only, decide on concrete data only.
+
+### 3.1 Reused from #265 / #244 / #237 / #226 (unchanged oleans)
+KGLow: Dirac (2-connected cycle), weak pancyclicity (e > ⌊n²/4⌋ ⇒ all cycle lengths up to the circumference),
+Erdős–Gallai (circumference ≤ c ⇒ e ≤ c(n−1)/2), staircase, sharp lemma (Step5Bipartite_Sharp), weight-8 cycle lemma.
+K4D11: `l8_23`, `lemmaB`, `c8free_10_11_le_34`, `hc7_fin7`, `lemmaQ`, `w70lib` tree generator, `cell_gen`, cell framework
+(Tutte–Berge barrier, n_x accounting). K4D11's `W70P*` style (generated case trees, ~80 leaves/module) is the template.
+
+### 3.2 New hand lemmas (short structured proofs, ≤ 3 cases each; est. 1–3 modules each)
+| lemma | statement | ingredients |
+|---|---|---|
+| K7C | 7-set, G = K7 − M, |M| ≤ 3, τ(C[K]) ≥ 3 ⇒ |C| ≤ 7(Δ−3) | hc7 Hamilton-connectedness for K7 − M (concrete, decide on Fin 7), P6 facts |
+| K4P, K4P′ | §B, §M class 2 | sharp lemma, pigeonhole, explicit C8 |
+| §M classes 1–5 | (7,0) residues | SL, K4P/K4P′, fan, two-case (α/β) lemma |
+| STAR-c, STAR-d | §O | explicit C8s through the centre |
+| SL-commons, triple pigeonhole, 4-connector Hall | ext43 (§N) | card arithmetic on Finsets |
+| QH (a)/(b), Hub′ | §J | Hamilton paths of concrete Q (decide on Fin q) |
+| (4,2), (5,0), (3,3), (3,4)[2,2], (2,5) K6·K6 | §C, §D | short |
+
+### 3.3 The labelled checkers (STAR rules 1–8, gen43/genU R1–R5): reflective route (recommended)
+Measured size of the gen43 search tree on the 261 (4,3) vectors: 271,525 nodes (median 1,070, max 20,739 per vector).
+That would be about 2,700 modules of explicit leaves, which is too many. **Plan: a verified checker, as with LRATK2.**
+1. Define `check43 : (F : Finset (Fin 4 × Fin 4)) → (m : Fin 4 → ℕ) → (Q : SimpleGraph (Fin q)) → Bool` in Lean.
+   Use the same backtracking over labellings lam : Fin q → Finset (Fin 4), with the path tables P_j computed by a
+   structurally recursive enumerator over Fin q, and the U-path table UP from the r-bounds by Hall on sorted lists.
+2. Prove **one** soundness theorem: given a graph G, a strong clique C, a cell (4,3) with G[U] = K4 − F, C[Q] ≅ Q and
+   n ≥ m, if `check43 F m Q = true` then G has a C8. Proof obligations, each a lemma with an explicit cycle:
+   - R1: a Q-path concatenated with a U-path is a cycle; vertex count 8; the connectors are distinct by Hall.
+   - R2: cover from strong-cliqueness; the admissible set is a minimal sub-cover; monotonicity.
+   - R3: pairs.
+   - R4, R5: degree and demand counting (Finset.card_biUnion, sum bounds).
+   - Labelling completeness: the actual graph induces one labelling, and the checker rejected all of them.
+   This is the largest single item, estimated at 3–5k lines in 15–25 modules (cf. the M6b bridge: 13 modules, 3,070 lines).
+3. Per job: `check43 F m Q = true := by decide` on concrete data. To fit the caps, split per vector, or per first-level
+   label of the highest-degree Q-vertex (that gives ≤ 16 sub-goals, each a sub-search). Kernel cost is not measured yet.
+   **Feasibility test first:** one median vector (≈ 1k nodes) and the max vector (20k nodes) under c.sh. If the max exceeds
+   1000 MiB, split by first-level label (≤ 16 modules per vector) and add symmetry reduction (Aut(F) × Aut(Q)).
+4. genU (|U| = 5, 8 vectors) reuses the same checker, parametric in |U|. STAR (119 vectors) is subsumed by check43,
+   which re-closes all of them, so STAR needs no separate Lean.
+
+### 3.4 Abstraction trees (Lean-ready now via w70lib style)
+w70d (7,0) tree minus the 13 residues; w6d (6,0)/(6,1); q52_reduce_d10 and w5_d10 ((5,·)); wud ((4,3) with e_out ≤ 11); the
+ext43 bad-vector enumeration (badvecsF) and its Hall closures. Estimate 8–12k leaves, about 100–150 modules (K4D11 W70: 6,159
+leaves in 76 modules).
+
+### 3.5 List-completeness obligations (these block an unconditional theorem)
+| list | used by | size | Lean route |
+|---|---|---|---|
+| 6- and 7-vertex connected graphs with 12–17 edges (networkx atlas, complete up to iso for ≤ 7 vertices) | (4,3) jobs | 368 Q | **open**. Either make check43 Q-generic over all labelled graphs on Fin 7 (2^21, infeasible), or prove an iso-class enumeration in Lean (orderly generation, heavy). Better: strengthen the rules so the argument is uniform in Q (as STAR-c/d are). Research item. |
+| 9-vertex C8-free, ≥ 20 edges, no dense 7-set (geng, 71) + (K7−4)+K3 (10) | (3,4) QH/Hub′ | 81 | open: geng-only |
+| 11v ≥ 30 = K6·K6 only; 12v, 13v ≥ 40 = ∅; 10v ≥ 30 = ∅; 14v ≥ 44 = ∅ | (2,5), (1,6), (0,7) | – | partly Lean-ready (see PROOF §R); the residual ranges are open |
+**Verdict (rev 3):** with the gen43 independent check passed, Lean can certify every cell argument *conditional on* the
+§3.5 lists as hypotheses. An unconditional Lean theorem still needs the §3.5 items, which are research-level (see §R).

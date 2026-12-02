@@ -126,3 +126,15 @@ Binding checks, done natively; Neon must re-check them all:
    independent re-implementation is advisable before any Lean work.**
 6. Inputs trusted from earlier sections: the cell framework (O = Q ∪ W), the QH-open list (qfilter43b), the ext43 bad vectors
    and bounds() from ext43.py (copied verbatim into gen43.py).
+
+## E26. Self-critique of LEAN_PLAN rev 3, 2026-12-01 20:35 PST (binding)
+1. The reflective checker's soundness proof is the critical path and is not yet sized by any prototype. **Binding:** before
+   writing check43 in full, prototype the R1 soundness lemma (Q-path + U-path ⇒ C8) in one module and measure it.
+2. Kernel `decide` on a 20k-node search is unmeasured. LRATK2's experience is about 600 MiB per 400 clauses, and a search tree
+   node costs several path-table lookups. **Binding:** measure the median and max vectors before planning the module split.
+3. Q-enumeration (§3.5 row 1) is a real gap that the earlier plans did not name. The (4,3) argument quantifies over Q up to
+   isomorphism. Lean must either enumerate iso classes or argue Q-generically, and neither exists. **This blocks
+   unconditional (4,3) even with check43.** It is the same issue for the (3,4) 9-vertex list and the (2,5)/(1,6)/(0,7) geng facts.
+4. The plan reuses K4D11 lemmas at Δ = 10. `lemmaQ` and `hc7_fin7` are Δ-free. `cell_gen` is not needed, because K7C
+   replaces it. Check that every reused statement has Δ as a parameter or is Δ-free. Neon must confirm this per lemma.
+5. Gate discipline: the gen43 cross-check by the independent agent must compare per-vector verdicts, not just totals.
