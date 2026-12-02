@@ -55,3 +55,6 @@ import Mathproofs.Combinatorics.TournamentDiameterFourExtremeSmall
 
 import Mathproofs.Combinatorics.TournamentDiameterFourDriver
 import Mathproofs.Combinatorics.TournamentDiameterFourPeripheral
+
+import Mathproofs.Combinatorics.TournamentDiameterFourOneSided
+import Mathproofs.Combinatorics.TournamentDiameterFourCrossedInduction
