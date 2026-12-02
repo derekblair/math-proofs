@@ -114,8 +114,8 @@ theorem exists_large_union (T : Tournament A) (U S X : Finset V) (s : ℕ)
     by_cases hm : x ∈ S
     · rw [Finset.card_erase_of_mem hm] at hc
       omega
-    · rw [Finset.erase_eq_of_notMem hm] at hc
-      omega
+    · rw [Finset.erase_eq_of_notMem hm] at hc ⊢
+      exact (Nat.le_of_lt hLarge).trans hc
   · by_cases hEqual : S.card = s
     · have hc : S.card < X.card := by omega
       have hex : ∃ x, x ∈ X ∧ x ∉ S :=
