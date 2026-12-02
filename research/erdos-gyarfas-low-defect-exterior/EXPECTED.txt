@@ -1,0 +1,7 @@
+n=6 c4free fixed-port degree-feasible examined=0
+n=7 c4free fixed-port degree-feasible examined=0
+n=8 c4free fixed-port degree-feasible examined=4
+n=9 c4free fixed-port degree-feasible examined=72
+n=10 c4free fixed-port degree-feasible examined=2880
+n=11 c4free fixed-port degree-feasible examined=150480
+n=12 c4free fixed-port degree-feasible examined=13567680
