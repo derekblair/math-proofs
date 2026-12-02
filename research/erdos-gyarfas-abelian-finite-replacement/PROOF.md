@@ -1,0 +1,23 @@
+# A finite test for bounded cycle lengths in abelian covers
+
+Let \(F\) be a finite connected simple graph of cycle rank \(d\). For \(D\ge1\), every connected abelian cover of \(F\) has a connected finite abelian replacement with at most \((D+1)^d\) sheets. For every closed base walk of length at most \(D\), both covers agree on closure and on every coincidence of lifted positions. In particular they have the same simple-cycle lengths up to \(D\).
+
+## Maximal-minor construction
+
+Let \(V_D=\{v\in\mathbb Z^d:\|v\|_1\le D\}\), let \(K\le\mathbb Z^d\) be arbitrary, and let \(L=\langle K\cap V_D\rangle\), of rank \(r\). Form an \(r\times d\) matrix \(B\) with linearly independent rows \(b_i\in K\cap V_D\). For \(r=0\) use the empty matrix and determinant one. Pick a set \(I\) of \(r\) columns maximizing the absolute determinant of \(B_I\); let \(J\) be its complement. Each entry of \(C=B_I^{-1}B_J\) has absolute value at most one by Cramer's rule, since the numerator is obtained by replacing one selected column by an unselected column. For row vectors define \(T(v)=v_J-v_IC\), so \(\|T(v)\|_\infty\le\|v\|_1\). The map kills \(L\) and maps the coordinate vectors indexed by \(J\) to the corresponding standard basis.
+
+Put \(K'=L+(D+1)\sum_{j\in J}\mathbb Ze_j\). For \(v\in K'\cap V_D\), all coordinates of \(T(v)\) are multiples of \(D+1\) and bounded by \(D\). Therefore \(T(v)=0\), and in the defining expression of \(v\) every added-coordinate coefficient vanishes. Hence \(v\in L\). Conversely \(K\cap V_D\subseteq L\subseteq K'\); since \(L\subseteq K\), this proves \(K'\cap V_D=K\cap V_D\). The selected rows \(b_i\) and \((D+1)e_j\) for \(j\in J\) form a full-rank sublattice of \(K'\), so by the determinant formula and Hadamard,
+\[
+[\mathbb Z^d:K']\le|\det B_I|(D+1)^{d-r}\le D^r(D+1)^{d-r}\le(D+1)^d.
+\]
+The exponent \(d\) is optimal for uniform preservation of \(V_D\) membership: for \(K=0\), the vectors with \(\ell_1\)-norm at most \(\lfloor D/2\rfloor\) must all have distinct images because their pairwise differences lie in \(V_D\). There are \(\Omega_d(D^d)\) such vectors. This lower bound concerns lattice patterns, not merely spectra of individual graphs.
+
+## Cycle replay and what it decides
+
+Orient the base edges and gauge the gains on a spanning tree to zero. The signed chord count of any subwalk of length at most \(D\) lies in \(V_D\). A connected abelian cover is then represented by \(\mathbb Z^d/K\). A closed walk returns to its starting sheet exactly when its total chord count is in \(K\). Two positions with the same base vertex coincide exactly when the chord count of the intervening subwalk is in \(K\). Replacing \(K\) by \(K'\) preserves every one of these tests. The replacement is connected because the chords generate \(\mathbb Z^d/K'\).
+
+For fixed \(F,D\), one can enumerate all finite-index lattices of index at most \((D+1)^d\) (e.g. by Hermite normal forms) and decide whether every abelian cover of \(F\) contains a dyadic cycle of length at most \(D\). This is a finite **replacement**, not generally a quotient of the given group. For example, an arbitrarily large prime cyclic group with its usual marked generator has no nontrivial smaller quotient preserving the marked generator as nonzero.
+
+A fixed base graph has a uniform finite bound on the least dyadic length across all finite abelian covers if and only if every abelian cover, including every infinite one, contains a dyadic cycle. If there is no uniform bound for finite covers, take finite-index kernels avoiding successively longer prefixes of the dyadic lengths. A diagonal subsequence of their membership indicators on \(\mathbb Z^d\) converges to the indicator of a subgroup. Every fixed walk uses finitely many indicator coordinates, so its closure and simplicity tests stabilize. Thus the limit cover has no dyadic cycle. In the other direction, apply finite replacement to a dyadic-free cover at each threshold to obtain finite covers with arbitrarily long dyadic-free prefixes.
+
+Related context: [Bradford, Quantifying local embeddings into finite groups](https://doi.org/10.1016/j.jalgebra.2022.04.039) distinguishes local embeddings from actual quotients and studies uniform quantitative bounds in the space of marked groups. The present construction is for the abelian lattice test of bounded-length walks. It does not supply a threshold forcing a dyadic cycle for an arbitrary base, and does not claim novelty priority or Lean verification. See the companion [prism certificate](../erdos-gyarfas-abelian-prism-certificate/README.md) for a positive instance uniform across all kernels.
