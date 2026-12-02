@@ -230,5 +230,31 @@ theorem qt_sound (E : Nat) (cores survs : List Nat) : ∀ (t : QT) (k inc : Nat)
     subst this
     exact List.contains_iff_mem.1 hm
 
+/-- the property certified for the subtree at (k, inc) -/
+def PQ (E : Nat) (cores survs : List Nat) (k inc : Nat) : Prop :=
+  ∀ qm, qm < 2 ^ 21 → (∀ p < k, mem qm p = mem inc p) → popc 21 qm = E → sortedM qm → GoodQ cores survs qm
+
+theorem PQ_of_chk {E : Nat} {cores survs : List Nat} {t : QT} {k inc : Nat} (hinc : inc < 2 ^ k)
+    (h : chkQ E cores survs t k inc = true) : PQ E cores survs k inc :=
+  fun qm hqm hmat hE hs => qt_sound E cores survs t k inc hinc h qm hqm hmat hE hs
+
+theorem PQ_node {E : Nat} {cores survs : List Nat} {k inc : Nat} (hinc : inc < 2 ^ k)
+    (h0 : PQ E cores survs (k + 1) inc) (h1 : PQ E cores survs (k + 1) (inc ||| 2 ^ k)) : PQ E cores survs k inc := by
+  intro qm hqm hmat hE hs
+  cases hb : mem qm k
+  · refine h0 qm hqm ?_ hE hs
+    intro p hp
+    rcases Nat.lt_or_ge p k with h | h
+    · exact hmat p h
+    · have : p = k := by omega
+      subst this; rw [hb, mem_ge hinc (Nat.le_refl _)]
+  · refine h1 qm hqm ?_ hE hs
+    intro p hp
+    rw [mem_or, mem_two_pow]
+    rcases Nat.lt_or_ge p k with h | h
+    · rw [hmat p h]; simp [Nat.ne_of_lt h]
+    · have : p = k := by omega
+      subst this; simp [hb]
+
 end K4D10G
 end

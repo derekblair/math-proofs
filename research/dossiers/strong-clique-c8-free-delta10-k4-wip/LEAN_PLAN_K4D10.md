@@ -342,3 +342,17 @@ the gen43 vectors, so §O is not needed in Lean. Remaining for an unconditional 
 - B4: Q-list completeness (§U) as a Lean certificate tree over labelled 7-vertex edge masks (COUNT/DEG/QH-core/ISO leaves),
   plus Q- and U-relabelling invariance of HypJ;
 - B5: the cell setup from the KGen framework at Δ = 10 (acct_raw gives need ≤ Σ n_x; Q = non-singleton components of H−U).
+
+### rev 18 (2026-12-02 01:05 PST): B4 and B5 written
+| module | content | status |
+|---|---|---|
+| QT/E13–E17 (820) | Q-list tree certificates `root : PQ E cores survs 0 0` | rc=0 |
+| QGlue, QHSplit, QDefs | qmOf/cqOf, relabel/sort WLOG, core_close, iso_contra; `qhCert_intro` (chunked pair scans) | rc=0 |
+| Cell/Cls0–24, E*C*, E*D | classes for all (E ≤ 17, F rep), core QH certificates (CPM=6, ≤ 817 MiB), dispatchers | building (cellA) |
+| Cell/E*F* (28) | 7-vertex glue `q7` | E17 rc=0 (pre-split); E13–E16 wait on J32–J36 |
+| Q6, Cell/Q6E13–15, Q6E*F* (10) | 6-vertex enumeration `go6` + glue `q6` | Q6, enum rc=0; glue waits on J31 |
+| Cell43/Comp | `comp_shape` (T = 3 ⇒ |W| ≤ 7 or K5 + K3) | rc=0 |
+| Cell43/Pat, Setup, Count, K7 | patterns of G[U], relabelU, setQ, acct, count_gen, k7c_cell | rc=0 |
+| Cell43/CloseLow | E ≤ 12 | rc=0 |
+| Cell43/MainCore | `cell43_core` (cell from closer hypotheses C7, C6, C8) | rc=0 |
+| Cell43/Close7, Close6, Close8, Main | closers and `cell43_d10` | wait on V Mains → J31–J36 |

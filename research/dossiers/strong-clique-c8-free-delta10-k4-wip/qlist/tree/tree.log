@@ -1,0 +1,5 @@
+E=13 MREQ=9 nodes 48857 countleaves 3932 qhleaves 3875 surv 98 (with isolated vertex 4) degleaves 16489
+E=14 MREQ=8 nodes 32649 countleaves 2982 qhleaves 2604 surv 24 (with isolated vertex 1) degleaves 10708
+E=15 MREQ=8 nodes 19676 countleaves 2248 qhleaves 1444 surv 8 (with isolated vertex 1) degleaves 6137
+E=16 MREQ=7 nodes 10503 countleaves 1530 qhleaves 650 surv 1 (with isolated vertex 0) degleaves 3071
+E=17 MREQ=7 nodes 4801 countleaves 818 qhleaves 258 surv 0 (with isolated vertex 0) degleaves 1325

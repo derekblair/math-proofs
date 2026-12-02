@@ -1,2 +1,6 @@
 2026-12-01 22:31:53 PST K7Path first attempt VmHWM 1327 MiB (over cap), rc=1, no olean kept; rewritten.
 2026-12-01 22:53:37 PST K4D10G.Cert: INTERNAL PANIC out of memory at ~240 MiB peak, nondeterministic (same source passed on rerun); box MemAvailable fluctuating 2.7-4.9 GB
+2026-12-02 00:32 PST K4D10G.Cell.E17C4 1083 MiB, K4D10G.Cell.E17C5 1078 MiB (> 1000 cap): oleans discarded; regenerating with fewer QH certificates per module (grok, native, Neon review pending)
+2026-12-02 00:36 PST K4D10G.Cell.E17C19 1046 MiB (> 1000 cap, one QH cert with 56 Ham-free masks): olean discarded; splitting the pair scan into chunk theorems (grok, native, Neon review pending)
+2026-12-02 00:53:48 K4D10G.Cell43.Setup VmHWM 1130 MiB (rc=1, failed run; no olean kept) — decide (not +kernel) over 64 Bool patterns; switched to decide +kernel
+2026-12-02 00:54:04 K4D10G.Cell43.Setup VmHWM 1052 MiB (rc=1, failed run; no olean) — moving Bool-pattern decides to a core-only module Cell43/Pat

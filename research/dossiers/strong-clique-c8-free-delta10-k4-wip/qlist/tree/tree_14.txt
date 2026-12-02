@@ -1,0 +1,32663 @@
+N
+N
+N
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+C
+N
+D 1 3
+N
+D 0 3
+N
+D 0 2
+S 2097024 1
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 5
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 5
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 1 5
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+N
+D 0 3
+N
+D 0 2
+C
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+N
+D 1 2
+S 2096928 0
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 3
+N
+D 0 3
+N
+D 0 2
+S 2096032 0
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+N
+D 2 3
+N
+C
+S 2064288 0
+N
+N
+D 3 4
+N
+D 1 3
+N
+C
+D 1 2
+N
+N
+C
+N
+C
+N
+D 0 2
+S 1965984 0
+N
+D 1 3
+N
+D 2 3
+N
+D 1 2
+C
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+N
+D 2 3
+N
+C
+S 2092896 0
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+N
+C
+D 1 2
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+N
+D 0 2
+S 2080608 0
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+N
+D 2 3
+N
+C
+S 2094816 0
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+N
+C
+D 1 2
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 1 5
+N
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+N
+D 0 2
+S 2094048 0
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+N
+D 0 3
+N
+D 0 2
+C
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+N
+D 2 3
+C
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+D 0 1
+N
+D 0 1
+D 0 1
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 3
+N
+D 0 3
+N
+D 0 2
+S 2096528 0
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+N
+D 0 1
+N
+D 0 1
+D 0 1
+N
+N
+D 3 4
+N
+C
+N
+C
+N
+D 0 2
+S 2031504 0
+N
+N
+C
+D 0 1
+N
+D 2 3
+N
+D 0 1
+N
+D 0 1
+C
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+N
+D 0 1
+N
+D 0 1
+D 0 1
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+N
+D 0 2
+S 2088784 0
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+N
+C
+D 0 1
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+N
+D 0 1
+N
+D 0 1
+D 0 1
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+D 2 4
+N
+C
+N
+D 0 1
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+N
+D 0 2
+S 2094544 0
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+N
+D 0 3
+N
+D 0 2
+C
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+N
+C
+D 0 1
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 0 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+N
+D 2 3
+N
+D 0 1
+C
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+N
+D 2 3
+N
+C
+S 2096688 0
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+K 44336
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+K 52016
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+N
+C
+S 2094896 0
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 44336
+N
+N
+D 4 5
+N
+C
+K 52016
+N
+N
+C
+K 44336
+N
+D 3 4
+K 44336
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+K 46256
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+K 53936
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+K 53936
+N
+N
+C
+K 46256
+N
+D 2 4
+K 46256
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+K 86448
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 44336
+N
+N
+D 4 5
+N
+C
+N
+C
+K 73008
+N
+N
+C
+K 44336
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 53936
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 52016
+N
+N
+D 4 5
+N
+C
+K 52016
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 3 4
+K 86448
+K 52016
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+K 56944
+N
+N
+D 2 4
+K 48752
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+K 44336
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 73008
+N
+N
+D 3 4
+K 44336
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+K 52016
+N
+N
+C
+N
+D 3 4
+K 52016
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 138032
+D 3 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+D 3 4
+K 52016
+N
+N
+D 3 4
+K 44336
+D 3 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+K 46256
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 103536
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+K 53936
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+N
+C
+N
+D 0 1
+D 0 3
+D 2 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46256
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+K 86448
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+K 125360
+N
+N
+C
+N
+C
+N
+D 1 4
+K 86448
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 86448
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73008
+N
+D 1 4
+K 73008
+N
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 53936
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 52016
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138032
+N
+N
+D 0 4
+K 138032
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52016
+N
+D 3 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+D 0 2
+D 0 2
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 3
+N
+D 0 3
+N
+D 0 2
+S 2096776 0
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 2
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 2
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+N
+D 0 2
+S 2064264 0
+N
+N
+D 3 4
+N
+D 1 2
+D 1 2
+N
+N
+C
+D 0 2
+N
+D 1 3
+N
+D 0 2
+D 0 2
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+N
+D 0 2
+S 2092872 0
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+N
+D 3 4
+N
+D 1 2
+D 1 2
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+N
+C
+D 0 2
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+N
+D 0 2
+S 2094792 0
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+N
+D 0 3
+N
+D 0 2
+C
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+N
+D 3 4
+N
+D 1 2
+D 1 2
+N
+N
+D 1 5
+N
+D 4 5
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 1 5
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+N
+C
+D 0 2
+N
+N
+D 4 5
+N
+D 0 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+N
+D 0 2
+C
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+K 44584
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 2
+N
+D 3 4
+N
+D 1 2
+D 1 2
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+K 84776
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+D 1 2
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 44584
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 73256
+N
+N
+C
+K 44584
+N
+D 3 4
+K 44584
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+K 79016
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 44584
+N
+N
+D 4 5
+N
+C
+N
+C
+K 73256
+N
+N
+C
+K 44584
+N
+N
+D 3 4
+K 73256
+K 44584
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 2
+K 90536
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 79016
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 90536
+N
+N
+D 4 5
+N
+C
+D 1 2
+N
+N
+C
+N
+D 1 2
+K 79016
+N
+N
+D 1 4
+K 79016
+N
+D 1 2
+K 79016
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58024
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 84776
+N
+N
+C
+N
+C
+N
+D 0 2
+D 0 3
+N
+N
+D 3 4
+K 84776
+K 58024
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 73256
+K 44584
+N
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+K 44584
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 73256
+N
+N
+D 3 4
+K 44584
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 107624
+N
+N
+C
+D 1 4
+N
+N
+D 3 4
+N
+D 1 2
+K 107624
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+K 84776
+N
+N
+C
+N
+D 3 4
+N
+D 1 2
+K 84776
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 142120
+D 3 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 44584
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 73256
+N
+N
+D 3 4
+K 44584
+D 3 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 79016
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 107624
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+K 79016
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+K 58024
+N
+N
+C
+N
+C
+N
+D 2 4
+K 58024
+N
+N
+C
+N
+C
+N
+D 1 4
+K 121512
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73256
+N
+D 1 4
+K 73256
+N
+N
+N
+D 3 4
+K 73256
+K 44584
+N
+D 2 4
+K 44584
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 2
+K 90536
+N
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+K 90536
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+D 1 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 79016
+N
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 90536
+N
+D 1 4
+K 90536
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 79016
+N
+D 1 2
+K 79016
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 84776
+K 58024
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 84776
+N
+D 1 2
+K 84776
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 142120
+N
+N
+D 0 2
+K 142120
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 58024
+N
+D 3 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+K 44584
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+K 52760
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+K 85272
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+N
+C
+D 0 1
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+D 0 1
+D 0 2
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 52760
+N
+N
+D 4 5
+N
+C
+K 52760
+N
+N
+C
+N
+C
+N
+D 0 1
+K 138776
+N
+D 3 4
+K 52760
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+K 58520
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 52760
+N
+N
+D 4 5
+N
+C
+K 52760
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 3 4
+K 87192
+K 52760
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 2
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58520
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 85272
+N
+N
+C
+N
+C
+N
+D 0 2
+D 0 3
+N
+N
+D 3 4
+K 85272
+K 58520
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+K 152216
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 2
+D 0 3
+N
+N
+C
+D 0 2
+N
+N
+D 3 4
+N
+D 0 1
+K 152216
+N
+N
+D 0 2
+K 152216
+N
+D 0 1
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 85272
+K 52760
+N
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+K 52760
+N
+N
+C
+N
+D 3 4
+K 52760
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 138776
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+K 85272
+N
+N
+C
+N
+D 3 4
+N
+D 1 2
+K 85272
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 142616
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 180824
+N
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 180824
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 52760
+N
+N
+D 4 5
+N
+D 3 4
+K 52760
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 138776
+D 3 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+K 58520
+N
+N
+C
+N
+C
+N
+D 2 4
+K 58520
+N
+N
+C
+N
+C
+N
+D 1 4
+K 87192
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58520
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 152216
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 52760
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 87192
+K 52760
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138776
+N
+N
+D 0 4
+K 138776
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52760
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 156056
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 85272
+K 58520
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 85272
+N
+D 1 2
+K 85272
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 142616
+N
+N
+D 0 2
+K 142616
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 58520
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 152216
+N
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 1
+K 156056
+N
+N
+D 0 4
+K 156056
+N
+D 0 1
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 152216
+N
+N
+D 0 2
+K 152216
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+K 52760
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+N
+C
+N
+D 1 2
+S 1832760 0
+N
+N
+D 0 1
+D 0 1
+N
+D 0 2
+C
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 84776
+K 44336
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 73008
+K 52016
+N
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+D 3 4
+K 44336
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 79016
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+N
+C
+D 2 3
+K 44584
+N
+N
+D 4 5
+N
+N
+C
+K 73256
+K 53936
+N
+N
+N
+C
+K 73256
+K 46256
+N
+N
+D 3 4
+K 73256
+K 46256
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 90536
+K 44336
+N
+N
+D 4 5
+N
+N
+C
+K 73008
+N
+D 1 2
+K 73008
+N
+N
+N
+C
+K 73008
+K 44336
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 53936
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 84776
+K 52016
+N
+N
+D 4 5
+N
+N
+C
+K 86448
+K 52016
+N
+N
+N
+C
+N
+D 0 1
+K 138032
+N
+N
+D 0 2
+K 138032
+N
+D 0 1
+D 0 3
+N
+N
+D 3 4
+K 86448
+K 52016
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 107624
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 103536
+N
+N
+D 3 4
+N
+D 3 4
+K 103536
+D 3 4
+N
+N
+N
+D 4 5
+N
+C
+K 52760
+N
+N
+C
+K 44584
+N
+D 2 4
+K 44584
+N
+N
+N
+C
+N
+C
+K 103536
+N
+D 3 4
+K 56944
+N
+N
+D 3 4
+K 48752
+D 3 4
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 115056
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 103536
+N
+N
+D 3 4
+N
+D 3 4
+K 103536
+D 3 4
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 115056
+N
+N
+C
+K 44336
+N
+D 3 4
+K 44336
+N
+N
+N
+C
+N
+D 1 2
+K 73008
+N
+D 3 4
+N
+D 1 2
+K 73008
+N
+N
+D 3 4
+K 44336
+D 3 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 115056
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 115056
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 168560
+D 3 4
+N
+N
+N
+D 4 5
+N
+C
+K 52016
+N
+N
+C
+N
+C
+N
+D 0 1
+K 172400
+N
+D 3 4
+K 52016
+N
+N
+N
+C
+N
+C
+N
+D 0 2
+K 138032
+N
+D 3 4
+K 52016
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 138032
+D 3 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 44336
+N
+N
+D 4 5
+N
+D 3 4
+K 52016
+N
+N
+D 3 4
+K 44336
+D 3 4
+N
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58520
+N
+N
+D 4 5
+N
+C
+N
+C
+K 103536
+N
+N
+C
+K 46256
+N
+D 3 4
+K 46256
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+K 107624
+N
+D 2 4
+K 58520
+N
+N
+N
+C
+N
+C
+K 103536
+N
+N
+D 1 4
+K 87192
+N
+D 1 4
+K 103536
+N
+N
+N
+D 3 4
+K 79016
+K 46256
+N
+D 2 4
+K 46256
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58024
+N
+N
+D 4 5
+N
+C
+K 53936
+N
+N
+C
+N
+C
+N
+D 0 1
+K 168560
+N
+D 3 4
+K 53936
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 115304
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 58024
+N
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+N
+D 3 4
+K 219816
+K 53936
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 144040
+N
+N
+D 0 4
+K 168560
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 53936
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 73256
+K 53936
+N
+N
+N
+D 3 4
+K 73256
+K 46256
+N
+D 2 4
+K 46256
+N
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 115056
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 86448
+N
+N
+C
+N
+C
+N
+D 0 2
+K 143792
+N
+D 3 4
+N
+D 3 4
+K 86448
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 115056
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 90536
+N
+N
+D 3 4
+K 190896
+K 125360
+N
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+D 1 4
+K 86448
+N
+D 1 2
+K 86448
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 143792
+N
+N
+D 0 2
+K 143792
+N
+D 0 2
+D 0 3
+N
+D 3 4
+N
+D 1 4
+K 86448
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 90536
+K 44336
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73008
+N
+D 1 2
+K 73008
+N
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+D 3 4
+K 44336
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 53936
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 84776
+K 52016
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 52016
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138032
+N
+N
+D 0 2
+K 138032
+N
+D 0 1
+D 0 3
+N
+D 3 4
+K 52016
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 44336
+N
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 3
+N
+D 0 3
+N
+D 0 2
+S 2096900 0
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+N
+C
+D 2 3
+N
+N
+C
+D 1 3
+N
+D 0 3
+D 0 3
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+N
+D 0 2
+S 2094916 0
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+N
+D 0 3
+N
+D 0 2
+C
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+N
+C
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+D 1 5
+N
+N
+C
+N
+D 1 3
+D 0 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+C
+D 0 3
+N
+N
+D 0 5
+N
+C
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 4 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+K 46628
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+K 79140
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+K 58148
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 46628
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58148
+N
+N
+D 4 5
+N
+C
+N
+C
+K 86820
+N
+N
+C
+K 46628
+N
+N
+D 3 4
+K 79140
+K 46628
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 46628
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 3
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+K 46628
+N
+D 2 4
+K 46628
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 79140
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+D 4 5
+N
+C
+D 1 3
+N
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+D 1 4
+K 79140
+N
+D 1 3
+D 1 3
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58148
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58148
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+D 0 3
+N
+N
+C
+K 86820
+K 58148
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+N
+D 1 3
+K 407076
+K 79140
+K 46628
+N
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+K 46628
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 2 4
+K 46628
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 79140
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+K 79140
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+K 58148
+N
+N
+C
+N
+C
+N
+D 2 4
+K 58148
+N
+N
+C
+N
+C
+N
+D 1 4
+K 86820
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58148
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46628
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58148
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86820
+N
+D 1 4
+K 86820
+N
+N
+N
+D 3 4
+K 79140
+K 46628
+N
+D 2 4
+K 46628
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+N
+N
+D 2 4
+N
+D 1 3
+D 1 3
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+K 127716
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+N
+C
+D 0 3
+D 2 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46628
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+K 46628
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+K 127460
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 3
+D 0 3
+D 1 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 79140
+N
+D 1 4
+K 79140
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 79140
+N
+D 1 3
+D 1 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 86820
+K 58148
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58148
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86820
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 58148
+N
+D 4 5
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 46628
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+K 54804
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+K 58644
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 54804
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58644
+N
+N
+D 4 5
+N
+C
+K 54804
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 3 4
+N
+D 3 4
+K 144660
+K 54804
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 54804
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 3
+D 2 3
+N
+N
+D 4 5
+N
+C
+K 54804
+N
+N
+C
+N
+C
+D 0 3
+N
+D 2 4
+K 54804
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58644
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58644
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+D 0 3
+N
+N
+C
+N
+C
+D 2 3
+K 58644
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+C
+D 0 3
+N
+N
+C
+D 0 3
+N
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 144660
+N
+N
+D 2 3
+D 0 1
+D 2 3
+K 54804
+N
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+K 54804
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+K 54804
+N
+N
+D 2 4
+N
+C
+N
+D 0 1
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+K 58644
+N
+N
+C
+N
+C
+N
+D 2 4
+K 58644
+N
+N
+C
+N
+C
+N
+D 1 4
+K 122132
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58644
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 152340
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 54804
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58644
+N
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+K 220436
+K 54804
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 144660
+N
+N
+D 0 4
+K 144660
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 54804
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+K 119892
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+N
+C
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+C
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 54804
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 54804
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+K 144660
+K 58644
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58644
+N
+N
+D 4 5
+N
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 58644
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 1
+K 152340
+N
+N
+D 0 4
+K 152340
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 54804
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 79140
+K 46628
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+N
+C
+D 2 3
+K 44336
+N
+N
+D 4 5
+N
+N
+C
+K 73008
+K 52016
+N
+N
+N
+C
+K 73008
+K 44336
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+N
+C
+D 2 3
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 3
+D 2 3
+N
+N
+D 4 5
+N
+N
+C
+D 2 3
+K 53936
+N
+N
+N
+C
+D 2 3
+K 46256
+N
+D 2 4
+K 46256
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 86448
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+D 2 3
+K 44336
+N
+N
+D 4 5
+N
+N
+C
+K 73008
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+K 73008
+K 44336
+N
+N
+N
+D 3 4
+K 143792
+K 73008
+K 44336
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 86448
+K 53936
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+D 2 3
+K 52016
+N
+N
+D 4 5
+N
+N
+C
+K 86448
+K 52016
+N
+N
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+N
+D 3 4
+K 138032
+K 86448
+K 52016
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 138032
+K 73008
+K 44336
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+K 54804
+N
+N
+C
+K 46628
+N
+D 2 4
+K 46628
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+D 2 4
+N
+C
+D 2 3
+D 2 4
+N
+N
+N
+C
+N
+C
+K 103536
+N
+D 2 4
+K 56944
+N
+N
+D 2 4
+K 48752
+D 2 4
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58644
+N
+N
+D 4 5
+N
+C
+N
+C
+K 103536
+N
+N
+C
+N
+C
+K 103536
+N
+D 3 4
+K 58644
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 115056
+N
+N
+C
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+N
+C
+N
+C
+K 73008
+N
+N
+D 1 4
+K 73008
+N
+D 1 4
+K 73008
+N
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58148
+N
+N
+D 4 5
+N
+C
+N
+C
+K 115056
+N
+N
+C
+N
+C
+N
+D 0 1
+K 168560
+N
+D 3 4
+K 58148
+N
+N
+N
+D 4 5
+N
+C
+K 52016
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52016
+N
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 86820
+K 52016
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138032
+N
+N
+D 0 4
+K 138032
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52016
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46628
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 73008
+K 52016
+N
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+C
+K 103536
+N
+N
+C
+K 46256
+N
+D 2 4
+K 46256
+N
+N
+N
+D 4 5
+N
+D 2 3
+D 2 3
+N
+N
+D 2 3
+D 2 3
+D 2 4
+N
+N
+N
+C
+N
+D 1 3
+D 1 3
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+K 53936
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 53936
+N
+N
+N
+D 4 5
+N
+D 2 3
+D 2 3
+N
+N
+D 2 3
+D 2 3
+D 2 4
+N
+N
+N
+C
+N
+C
+D 0 3
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46256
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 115056
+N
+N
+D 4 5
+N
+C
+N
+C
+K 86448
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 86448
+N
+N
+D 3 4
+K 143792
+K 86448
+N
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+D 0 3
+N
+D 2 4
+N
+N
+C
+D 1 3
+D 2 3
+N
+N
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+D 1 4
+K 86448
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 86448
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73008
+N
+D 1 3
+D 1 3
+N
+N
+N
+N
+D 3 4
+K 143792
+K 73008
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 53936
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 138032
+K 86448
+K 52016
+N
+N
+N
+N
+D 0 4
+K 138032
+N
+D 0 1
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 52016
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+K 87564
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 2
+K 91404
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 2
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 87564
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 126476
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 87564
+N
+N
+C
+N
+C
+N
+D 0 2
+D 0 3
+N
+N
+D 3 4
+K 87564
+N
+N
+D 3 4
+K 144908
+K 87564
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 87564
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+D 0 3
+N
+N
+C
+K 87564
+N
+N
+C
+D 1 3
+K 87564
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 2
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 91404
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+D 4 5
+N
+C
+D 1 2
+N
+N
+C
+N
+D 1 2
+D 0 3
+N
+N
+D 1 4
+K 91404
+N
+D 1 2
+D 1 3
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 2
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+D 0 3
+N
+N
+C
+D 0 2
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 144908
+K 87564
+N
+N
+N
+D 1 2
+D 0 2
+D 1 3
+K 87564
+N
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+K 87564
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+K 126476
+N
+N
+C
+N
+C
+N
+D 1 4
+K 87564
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 87564
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 2
+K 91404
+N
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+K 91404
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 156428
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 87564
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 91404
+N
+N
+D 3 4
+K 192012
+K 126476
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87564
+N
+D 1 2
+K 87564
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 144908
+N
+N
+D 0 2
+K 144908
+N
+D 0 2
+D 0 3
+N
+D 3 4
+N
+D 1 4
+K 87564
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+K 123980
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 3
+D 0 3
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 87564
+N
+N
+D 3 4
+K 144908
+K 87564
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+C
+D 1 3
+D 2 3
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87564
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 87564
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+C
+N
+C
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+C
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 91404
+N
+D 1 2
+K 91404
+N
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 91404
+N
+D 1 3
+D 1 3
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 156428
+N
+N
+D 0 2
+K 156428
+N
+D 0 2
+D 0 3
+N
+N
+D 4 5
+N
+D 0 5
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+N
+D 1 4
+K 87564
+N
+D 1 4
+K 87564
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 79140
+K 46628
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 84776
+K 44584
+N
+N
+D 4 5
+N
+N
+C
+K 73256
+N
+D 1 2
+K 73256
+N
+N
+N
+C
+K 73256
+K 44584
+N
+N
+D 3 4
+K 73256
+K 44584
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 79016
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+D 2 3
+K 44584
+N
+N
+D 4 5
+N
+N
+C
+K 73256
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+K 73256
+K 44584
+N
+N
+N
+D 3 4
+K 144040
+K 73256
+K 44584
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 79016
+N
+D 1 2
+K 79016
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 90536
+N
+D 1 3
+D 1 3
+N
+N
+D 4 5
+N
+N
+D 1 2
+D 1 3
+D 1 2
+N
+N
+N
+C
+K 79016
+N
+D 1 2
+D 1 3
+N
+N
+D 1 4
+K 79016
+N
+D 1 2
+D 1 3
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 90536
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 84776
+K 58024
+N
+N
+D 4 5
+N
+N
+C
+K 84776
+N
+D 1 2
+D 1 3
+N
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+N
+N
+N
+D 3 4
+K 142120
+K 84776
+K 58024
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 142120
+K 73256
+K 44584
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 57964
+N
+N
+D 4 5
+N
+C
+N
+C
+K 115304
+N
+N
+C
+K 46628
+N
+D 3 4
+K 46628
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 115304
+N
+N
+C
+K 44584
+N
+D 2 4
+K 44584
+N
+N
+N
+C
+N
+C
+K 73256
+N
+N
+D 1 4
+K 73256
+N
+D 1 4
+K 73256
+N
+N
+N
+D 3 4
+K 73256
+K 44584
+N
+D 2 4
+K 44584
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 107624
+N
+N
+D 4 5
+N
+C
+D 1 2
+N
+N
+C
+N
+D 1 2
+K 107624
+N
+D 3 4
+N
+D 1 2
+K 107624
+N
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+D 1 3
+N
+N
+C
+N
+C
+K 107624
+N
+N
+D 1 4
+K 93544
+N
+D 1 4
+K 107624
+N
+N
+N
+C
+D 1 2
+D 1 4
+N
+N
+N
+D 1 4
+K 81256
+N
+D 1 2
+K 107624
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58148
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 115304
+N
+N
+C
+N
+C
+N
+D 0 2
+K 201320
+N
+D 3 4
+K 58148
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 84776
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 84776
+K 58148
+N
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+D 1 4
+K 84776
+N
+D 1 2
+K 84776
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 142120
+N
+N
+D 0 2
+K 142120
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 58148
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46628
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 84776
+K 44584
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73256
+N
+D 1 2
+K 73256
+N
+N
+N
+D 3 4
+K 73256
+K 44584
+N
+D 3 4
+K 44584
+N
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 107624
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+D 1 3
+N
+N
+C
+N
+C
+K 79016
+N
+N
+D 1 4
+K 79016
+N
+D 1 4
+K 79016
+N
+N
+N
+D 4 5
+N
+C
+D 1 3
+N
+N
+C
+N
+D 1 3
+D 1 3
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+D 1 3
+D 1 4
+N
+N
+N
+D 1 4
+K 79016
+N
+D 1 3
+D 1 3
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58024
+N
+N
+D 4 5
+N
+C
+N
+C
+K 115304
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+N
+D 3 4
+K 144040
+K 58024
+N
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+D 0 3
+N
+D 2 4
+K 58024
+N
+N
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 79016
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73256
+N
+D 1 3
+D 1 3
+N
+N
+N
+N
+D 3 4
+K 144040
+K 73256
+K 44584
+N
+D 2 4
+K 44584
+N
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 90536
+N
+N
+D 4 5
+N
+C
+D 1 2
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+D 1 4
+K 90536
+N
+D 1 2
+K 90536
+N
+N
+N
+D 4 5
+N
+C
+D 1 3
+N
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+D 1 4
+K 90536
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+D 1 2
+D 1 4
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+D 1 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 79016
+N
+D 1 2
+K 79016
+N
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 90536
+N
+D 1 3
+D 1 3
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 79016
+N
+D 1 2
+D 1 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 90536
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 142120
+K 84776
+K 58024
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 84776
+N
+D 1 2
+D 1 3
+N
+N
+N
+N
+D 0 4
+K 142120
+N
+D 0 3
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+N
+N
+D 1 4
+K 84776
+K 58024
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 73256
+K 44584
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 87564
+K 54804
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 85272
+K 52760
+N
+N
+D 4 5
+N
+N
+C
+K 85272
+K 52760
+N
+N
+N
+C
+N
+D 0 1
+K 138776
+N
+N
+D 0 2
+K 138776
+N
+D 0 1
+D 0 3
+N
+N
+D 3 4
+K 85272
+K 52760
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 87192
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+D 2 3
+K 52760
+N
+N
+D 4 5
+N
+N
+C
+K 87192
+K 52760
+N
+N
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+N
+D 3 4
+K 138776
+K 87192
+K 52760
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 87192
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+K 85272
+K 58520
+N
+N
+D 4 5
+N
+N
+C
+K 85272
+N
+D 1 2
+D 1 3
+N
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+N
+N
+N
+D 3 4
+K 142616
+K 85272
+K 58520
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+N
+D 0 1
+K 152216
+N
+N
+D 0 2
+K 152216
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+D 4 5
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+N
+N
+N
+C
+D 0 1
+D 0 2
+N
+N
+N
+D 0 4
+K 152216
+N
+D 0 1
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 138776
+K 85272
+K 52760
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58460
+N
+N
+D 4 5
+N
+C
+K 54804
+N
+N
+C
+N
+C
+N
+D 0 1
+K 173144
+N
+D 3 4
+K 54804
+N
+N
+N
+D 4 5
+N
+C
+K 52760
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52760
+N
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 87564
+K 52760
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138776
+N
+N
+D 0 4
+K 138776
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52760
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58644
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 119892
+N
+N
+C
+N
+C
+N
+D 0 2
+K 173144
+N
+D 3 4
+K 58644
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 85272
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 85272
+K 58644
+N
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+D 1 4
+K 85272
+N
+D 1 2
+K 85272
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 142616
+N
+N
+D 0 2
+K 142616
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 58644
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+K 180824
+N
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 2
+K 180824
+N
+N
+C
+D 0 2
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 180824
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+D 0 1
+N
+N
+D 3 4
+N
+D 0 1
+K 213336
+N
+N
+D 0 4
+K 180824
+N
+D 0 1
+D 0 3
+N
+N
+N
+C
+D 0 2
+N
+N
+D 3 4
+N
+D 0 4
+K 213336
+N
+N
+D 0 2
+K 180824
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 54804
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 85272
+K 52760
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 85272
+K 52760
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138776
+N
+N
+D 0 2
+K 138776
+N
+D 0 1
+D 0 3
+N
+D 3 4
+K 52760
+N
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58520
+N
+N
+D 4 5
+N
+C
+N
+C
+K 87192
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 87192
+K 58520
+N
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+D 0 3
+N
+D 2 4
+K 58520
+N
+N
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+D 1 4
+K 87192
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 58520
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+D 0 1
+N
+N
+D 3 4
+N
+D 0 1
+K 152216
+N
+N
+D 0 4
+K 152216
+N
+D 0 1
+D 0 3
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+D 0 3
+N
+N
+C
+D 0 3
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+N
+C
+D 0 3
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 87192
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 52760
+N
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 138776
+K 87192
+K 52760
+N
+N
+N
+N
+D 0 4
+K 138776
+N
+D 0 1
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 52760
+N
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+C
+D 0 2
+N
+N
+D 3 4
+N
+D 0 4
+K 156056
+N
+N
+D 0 2
+K 156056
+N
+D 0 2
+D 0 3
+N
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+C
+D 0 3
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+N
+C
+D 0 2
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 87192
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 142616
+K 85272
+K 58520
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 85272
+N
+D 1 2
+D 1 3
+N
+N
+N
+N
+D 0 4
+K 142616
+N
+D 0 3
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+N
+N
+D 1 4
+K 85272
+K 58520
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 1
+K 152216
+N
+N
+D 0 2
+K 152216
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+D 0 5
+N
+N
+N
+D 0 4
+K 156056
+N
+D 0 1
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+N
+D 0 4
+K 152216
+N
+D 0 3
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+K 85272
+K 52760
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 138032
+K 73008
+K 44336
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46628
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 84776
+K 44336
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 73008
+K 52016
+N
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+D 3 4
+K 44336
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 79016
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 138776
+K 73256
+K 53936
+N
+N
+N
+N
+D 3 4
+K 144040
+K 73256
+K 46256
+N
+D 2 4
+K 46256
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 142616
+K 90536
+K 44336
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73008
+N
+D 1 2
+D 1 3
+N
+N
+N
+N
+D 3 4
+K 143792
+K 73008
+K 44336
+N
+N
+D 1 4
+K 73008
+K 44336
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 53936
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 142120
+K 84776
+K 52016
+N
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 138032
+K 86448
+K 52016
+N
+N
+N
+N
+D 0 4
+K 138032
+N
+D 0 1
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 86448
+K 52016
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+N
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+N
+D 0 2
+S 2094978 0
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+N
+D 0 3
+N
+D 0 2
+C
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+D 0 4
+N
+D 3 5
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+D 0 4
+N
+N
+D 2 5
+N
+C
+N
+C
+D 2 4
+N
+D 2 5
+N
+N
+C
+D 1 4
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+D 1 4
+D 0 4
+N
+N
+C
+N
+D 1 5
+N
+C
+D 1 4
+N
+N
+D 1 5
+N
+C
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 107810
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 103970
+N
+N
+D 3 4
+N
+D 3 4
+K 103970
+D 3 4
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 103970
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 103970
+N
+N
+D 2 4
+N
+C
+K 103970
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 107810
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 107810
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+K 107810
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+K 58274
+N
+N
+C
+N
+C
+N
+D 2 4
+K 58274
+N
+N
+C
+N
+C
+N
+D 1 4
+K 121634
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58274
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58274
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58274
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86946
+N
+D 1 4
+K 103970
+N
+N
+N
+D 3 4
+K 81826
+K 49058
+N
+D 2 4
+K 58274
+N
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+D 1 4
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+D 1 4
+D 1 4
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+D 3 4
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 378402
+N
+N
+D 2 4
+N
+D 3 4
+K 107810
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 1 4
+K 103970
+D 1 4
+D 3 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 1 4
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+D 2 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+D 2 4
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 103970
+N
+N
+D 2 4
+N
+D 3 4
+K 103970
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 1 4
+K 103970
+D 1 4
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 107810
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 4
+K 107810
+D 1 4
+N
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 4
+K 107810
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58274
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 119458
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 172834
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+K 49058
+D 1 4
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 115986
+N
+N
+C
+N
+D 3 4
+N
+D 3 4
+K 115986
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 169490
+D 3 4
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+K 169490
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+D 2 4
+N
+C
+N
+D 0 1
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+K 58770
+N
+N
+C
+N
+C
+N
+D 2 4
+K 58770
+N
+N
+C
+N
+C
+N
+D 1 4
+K 115986
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58770
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 181010
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58770
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58770
+N
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+K 202002
+K 57234
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 202002
+N
+N
+D 0 4
+K 169490
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 58770
+N
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+D 0 4
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 2 4
+N
+N
+C
+D 2 4
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+D 0 4
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+D 3 4
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+K 115986
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+N
+D 2 3
+D 0 1
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 169490
+D 3 4
+D 3 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+D 2 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+K 169490
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 169490
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58770
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 115986
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 202002
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 115986
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 181010
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 181010
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+K 57234
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 107810
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 103970
+N
+N
+D 3 4
+N
+D 3 4
+K 103970
+D 3 4
+N
+N
+N
+D 4 5
+N
+C
+K 52016
+N
+N
+C
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+N
+C
+N
+C
+K 73008
+N
+D 3 4
+K 52016
+N
+N
+D 3 4
+K 44336
+D 3 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+K 53936
+N
+N
+C
+K 46256
+N
+D 2 4
+K 46256
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+D 2 4
+N
+C
+D 2 3
+D 2 4
+N
+N
+N
+C
+N
+C
+K 106160
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58770
+N
+N
+D 4 5
+N
+C
+N
+C
+K 86448
+N
+N
+C
+K 46256
+N
+D 3 4
+K 46256
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 115986
+N
+N
+C
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+N
+C
+N
+C
+K 73008
+N
+N
+D 1 4
+K 73008
+N
+D 1 4
+K 73008
+N
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58274
+N
+N
+D 4 5
+N
+C
+K 53936
+N
+N
+C
+N
+C
+N
+D 0 1
+K 143792
+N
+D 3 4
+K 53936
+N
+N
+N
+D 4 5
+N
+C
+K 52016
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52016
+N
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 86448
+K 52016
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138032
+N
+N
+D 0 4
+K 138032
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52016
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 73008
+K 52016
+N
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 3 4
+D 3 4
+N
+N
+N
+C
+D 2 4
+D 2 4
+N
+N
+N
+D 2 4
+N
+D 3 4
+K 103536
+D 2 4
+D 2 4
+N
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 3 4
+D 3 4
+N
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 115056
+N
+N
+D 2 4
+K 44336
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 1 4
+K 73008
+D 1 4
+D 3 4
+N
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 3 4
+D 3 4
+N
+N
+N
+C
+N
+D 2 4
+K 52016
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 172400
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 138032
+D 3 4
+D 3 4
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 2 4
+K 44336
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 3 4
+K 73008
+D 3 4
+D 3 4
+N
+N
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 103536
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+N
+N
+C
+D 2 4
+D 2 4
+N
+N
+N
+D 2 4
+N
+D 1 4
+K 103536
+D 1 4
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 168560
+D 2 4
+N
+N
+N
+C
+D 2 4
+D 2 4
+N
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+D 2 4
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+N
+D 3 4
+K 171696
+K 106160
+D 2 4
+D 2 4
+N
+N
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 115056
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 86448
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 143792
+D 3 4
+N
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 115056
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58864
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 86448
+N
+N
+D 3 4
+K 46256
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 115056
+N
+N
+D 2 4
+K 44336
+D 2 4
+N
+N
+N
+N
+D 1 4
+K 73008
+N
+D 1 4
+K 73008
+D 1 4
+N
+N
+D 2 4
+K 44336
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58352
+N
+N
+D 4 5
+N
+D 3 4
+K 53936
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 143792
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 172400
+N
+D 0 1
+D 0 3
+D 2 4
+N
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 138032
+N
+N
+D 0 4
+K 138032
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 52016
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 2 4
+K 44336
+D 2 4
+N
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+K 116234
+N
+N
+C
+N
+D 3 4
+N
+D 1 2
+K 116234
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 173578
+D 3 4
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+K 116234
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+K 116234
+N
+N
+C
+N
+C
+N
+D 1 4
+K 116234
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 116234
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 2
+N
+D 3 4
+K 206090
+N
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 213770
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 116234
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 94090
+N
+N
+D 3 4
+K 173578
+K 116234
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87690
+N
+D 1 2
+K 116234
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 212490
+N
+N
+D 0 2
+K 173578
+N
+D 0 2
+D 0 3
+N
+D 3 4
+N
+D 1 4
+K 116234
+N
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+D 1 4
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+D 0 4
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+D 1 4
+D 0 4
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 116234
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 173578
+D 3 4
+N
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+N
+D 1 2
+D 0 2
+D 1 4
+D 3 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 1 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+K 116234
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 116234
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 173578
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 116234
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 1 4
+D 0 4
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+N
+D 3 4
+K 206090
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 206090
+D 1 4
+N
+N
+D 1 5
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 213770
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 213770
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+K 116234
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 107810
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 103970
+N
+N
+D 3 4
+N
+D 3 4
+K 103970
+D 3 4
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 84776
+N
+N
+C
+K 44584
+N
+D 3 4
+K 44584
+N
+N
+N
+C
+N
+D 1 2
+K 73256
+N
+D 3 4
+N
+D 1 2
+K 73256
+N
+N
+D 3 4
+K 44584
+D 3 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58024
+N
+N
+D 4 5
+N
+C
+N
+C
+K 103970
+N
+N
+C
+N
+C
+K 79016
+N
+D 3 4
+K 58024
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 116234
+N
+N
+C
+K 44584
+N
+D 2 4
+K 44584
+N
+N
+N
+C
+N
+C
+K 73256
+N
+N
+D 1 4
+K 73256
+N
+D 1 4
+K 73256
+N
+N
+N
+D 3 4
+K 73256
+K 44584
+N
+D 2 4
+K 44584
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 90536
+N
+N
+D 4 5
+N
+C
+D 1 2
+N
+N
+C
+N
+D 1 2
+K 79016
+N
+D 3 4
+N
+D 1 2
+K 79016
+N
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+D 1 3
+N
+N
+C
+N
+C
+K 109992
+N
+N
+D 1 4
+K 90536
+N
+D 1 4
+K 90536
+N
+N
+N
+C
+D 1 2
+D 1 4
+N
+N
+N
+D 1 4
+K 79016
+N
+D 1 2
+K 79016
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58024
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 119458
+N
+N
+C
+N
+C
+N
+D 0 2
+K 144040
+N
+D 3 4
+K 58024
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 84776
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 84776
+K 58024
+N
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+D 1 4
+K 84776
+N
+D 1 2
+K 84776
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 142120
+N
+N
+D 0 2
+K 142120
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 84776
+K 44584
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73256
+N
+D 1 2
+K 73256
+N
+N
+N
+D 3 4
+K 73256
+K 44584
+N
+D 3 4
+K 44584
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 3 4
+D 3 4
+N
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 115304
+N
+N
+D 2 4
+K 44584
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 1 4
+K 73256
+D 1 4
+D 3 4
+N
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 1 4
+D 3 4
+N
+N
+N
+C
+D 1 4
+N
+N
+D 3 4
+N
+D 1 4
+K 107624
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 3 4
+D 3 4
+N
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 84776
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 142120
+D 3 4
+N
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 201320
+D 1 4
+D 3 4
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 84776
+N
+N
+D 3 4
+K 44584
+D 3 4
+N
+N
+N
+D 3 4
+N
+D 1 2
+K 73256
+D 1 4
+D 3 4
+N
+N
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 107624
+N
+N
+C
+D 1 4
+N
+N
+D 3 4
+N
+D 1 4
+K 79016
+D 1 4
+N
+N
+N
+C
+D 1 4
+N
+N
+D 2 4
+N
+D 1 4
+K 107624
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+K 58024
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 115304
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 144040
+D 3 4
+N
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 115304
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58024
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 115304
+N
+N
+D 3 4
+N
+D 3 4
+K 79016
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 115304
+N
+N
+D 2 4
+K 44584
+D 2 4
+N
+N
+N
+N
+D 1 4
+K 73256
+N
+D 1 4
+K 73256
+D 1 4
+N
+N
+D 2 4
+K 44584
+D 1 4
+N
+N
+N
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 90536
+N
+N
+C
+D 1 4
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 205160
+D 1 4
+N
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 90536
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 2
+K 79016
+D 1 4
+N
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 3 4
+K 208296
+N
+D 1 4
+K 109992
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58024
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 115304
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 144040
+D 3 4
+N
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 84776
+N
+D 1 4
+K 84776
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 142120
+N
+N
+D 0 4
+K 142120
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58024
+N
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 201320
+N
+D 1 2
+N
+D 0 2
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+D 1 5
+N
+N
+D 3 4
+K 44584
+D 1 4
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 115986
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 115986
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 169490
+D 3 4
+N
+N
+N
+D 4 5
+N
+C
+K 52760
+N
+N
+C
+N
+C
+N
+D 0 1
+K 142616
+N
+D 3 4
+K 52760
+N
+N
+N
+C
+N
+C
+N
+D 0 2
+K 138776
+N
+D 3 4
+K 52760
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 138776
+D 3 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58520
+N
+N
+D 4 5
+N
+C
+N
+C
+K 87192
+N
+N
+C
+N
+C
+N
+D 0 1
+K 169490
+N
+D 3 4
+K 58520
+N
+N
+N
+D 4 5
+N
+C
+K 52760
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52760
+N
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 87192
+K 52760
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138776
+N
+N
+D 0 4
+K 138776
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52760
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58520
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 87192
+N
+N
+C
+N
+C
+N
+D 0 2
+K 202002
+N
+D 3 4
+K 58520
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 85272
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 85272
+K 58520
+N
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+D 1 4
+K 85272
+N
+D 1 2
+K 85272
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 142616
+N
+N
+D 0 2
+K 142616
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 58520
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+K 156056
+N
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 2
+K 152216
+N
+N
+C
+D 0 2
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 152216
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+D 0 1
+N
+N
+D 3 4
+N
+D 0 1
+K 156056
+N
+N
+D 0 4
+K 156056
+N
+D 0 1
+D 0 3
+N
+N
+N
+C
+D 0 2
+N
+N
+D 3 4
+N
+D 0 4
+K 152216
+N
+N
+D 0 2
+K 152216
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 85272
+K 52760
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 85272
+K 52760
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138776
+N
+N
+D 0 2
+K 138776
+N
+D 0 1
+D 0 3
+N
+D 3 4
+K 52760
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 3 4
+D 3 4
+N
+N
+N
+C
+N
+D 2 4
+K 52760
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 173144
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 138776
+D 3 4
+D 3 4
+N
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 3 4
+D 3 4
+N
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 85272
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 142616
+D 3 4
+N
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 201816
+D 1 4
+D 3 4
+N
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 3 4
+D 3 4
+N
+N
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 180824
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 3 4
+K 52760
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 142616
+D 3 4
+N
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 138776
+D 3 4
+D 3 4
+N
+N
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+K 58520
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 87192
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 173144
+D 3 4
+N
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 180824
+N
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 152216
+N
+D 0 4
+D 0 4
+N
+N
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58520
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 87192
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 173144
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+K 52760
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 173144
+N
+D 0 1
+D 0 3
+D 2 4
+N
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 138776
+N
+N
+D 0 4
+K 138776
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 52760
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 156056
+N
+N
+C
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 213336
+N
+D 0 4
+D 0 4
+N
+N
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58520
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 87192
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 173144
+D 3 4
+N
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 85272
+N
+D 1 4
+K 85272
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 142616
+N
+N
+D 0 4
+K 142616
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58520
+N
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 201816
+N
+D 1 2
+N
+D 0 2
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 156056
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 152216
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 215960
+N
+N
+D 0 4
+K 183192
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 52760
+N
+N
+D 0 5
+N
+D 3 4
+K 52760
+N
+D 0 4
+D 0 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 84776
+K 44336
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 73008
+K 52016
+N
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+D 3 4
+K 44336
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 3 4
+K 52016
+N
+N
+D 3 4
+K 44336
+D 3 4
+N
+N
+N
+D 3 4
+N
+D 3 4
+K 73008
+D 3 4
+D 3 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58024
+N
+N
+D 4 5
+N
+D 3 4
+K 53936
+N
+N
+D 3 4
+K 46256
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+K 52760
+N
+N
+D 2 4
+K 44584
+D 2 4
+N
+N
+N
+N
+D 3 4
+K 73256
+N
+N
+D 3 4
+K 171696
+K 106160
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58864
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 86448
+N
+N
+D 3 4
+K 46256
+D 3 4
+N
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 85272
+N
+D 1 4
+K 115056
+N
+N
+N
+D 3 4
+N
+D 3 4
+K 208296
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+N
+N
+D 1 4
+K 73008
+N
+D 1 2
+K 73008
+D 1 4
+N
+N
+D 3 4
+K 44336
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58352
+N
+N
+D 4 5
+N
+D 3 4
+K 53936
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 143792
+D 3 4
+N
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 84776
+K 52016
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 142120
+N
+N
+D 0 4
+K 172400
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52016
+N
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 138032
+N
+N
+D 0 2
+K 138032
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 52016
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+D 3 4
+K 52016
+N
+N
+D 3 4
+K 44336
+D 3 4
+N
+N
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+K 312838
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+C
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 312838
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+N
+C
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 3
+D 0 3
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+K 398854
+N
+N
+D 3 4
+N
+D 1 3
+K 312838
+N
+N
+C
+K 312838
+N
+D 1 3
+K 312838
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+C
+D 1 3
+D 2 3
+N
+N
+D 4 5
+N
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+N
+N
+N
+D 5 6
+N
+C
+N
+C
+N
+D 1 4
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+D 1 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+K 312838
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 312838
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+N
+C
+K 398854
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 1 4
+D 0 4
+N
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+D 2 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+D 2 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 1 4
+D 0 4
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 1 5
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+D 2 4
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 312838
+N
+D 2 5
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58148
+N
+N
+D 4 5
+N
+C
+N
+C
+K 86820
+N
+N
+C
+K 46628
+N
+D 3 4
+K 46628
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+K 107810
+N
+D 2 4
+K 58148
+N
+N
+N
+C
+N
+C
+K 103970
+N
+N
+D 1 4
+K 86820
+N
+D 1 4
+K 86820
+N
+N
+N
+D 3 4
+K 79140
+K 46628
+N
+D 2 4
+K 46628
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+C
+K 103970
+N
+N
+C
+K 46628
+N
+D 2 4
+K 46628
+N
+N
+N
+D 4 5
+N
+D 2 3
+D 2 3
+N
+N
+D 2 3
+D 2 3
+D 2 4
+N
+N
+N
+C
+N
+D 1 3
+D 1 3
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+K 46628
+D 2 4
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 107810
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+D 1 3
+N
+N
+C
+N
+C
+K 79140
+N
+N
+D 1 4
+K 79140
+N
+D 1 4
+K 79140
+N
+N
+N
+D 4 5
+N
+C
+D 1 3
+N
+N
+C
+N
+D 1 3
+D 1 3
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+D 1 3
+D 1 4
+N
+N
+N
+D 1 4
+K 79140
+N
+D 1 3
+D 1 3
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58148
+N
+N
+D 4 5
+N
+C
+N
+C
+K 86820
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 86820
+K 58148
+N
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+D 0 3
+N
+D 2 4
+K 58148
+N
+N
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+D 1 4
+K 86820
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 58148
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 79140
+K 46628
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58148
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86820
+N
+D 1 3
+D 1 3
+N
+N
+N
+N
+D 3 4
+N
+D 1 3
+K 407076
+K 79140
+K 46628
+N
+D 2 4
+K 46628
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 103970
+N
+N
+D 2 4
+K 46628
+D 2 4
+N
+N
+N
+C
+D 2 4
+D 2 4
+N
+N
+N
+D 2 4
+N
+D 1 4
+K 103970
+D 1 4
+D 2 4
+N
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 107810
+N
+N
+C
+D 1 4
+N
+N
+D 3 4
+N
+D 1 4
+K 79140
+D 1 4
+N
+N
+N
+C
+D 1 4
+N
+N
+D 2 4
+N
+D 1 4
+K 107810
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+K 58148
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 86820
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 176740
+D 3 4
+N
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58148
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 86820
+N
+N
+D 3 4
+K 46628
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+N
+D 1 3
+K 377956
+D 1 3
+N
+N
+D 2 4
+N
+N
+D 3 4
+K 172900
+K 110436
+D 2 4
+N
+N
+N
+N
+D 1 4
+N
+D 3 4
+K 201572
+N
+D 1 4
+K 106340
+D 1 4
+N
+N
+D 2 4
+K 46628
+D 1 4
+N
+N
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+N
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+D 1 4
+N
+N
+N
+C
+D 1 4
+D 2 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 119458
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+D 2 4
+D 2 4
+N
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+D 2 4
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 103970
+N
+N
+D 2 4
+K 46628
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 1 3
+D 1 3
+D 1 4
+D 2 4
+N
+N
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 123298
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+N
+C
+D 1 4
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 107810
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 79140
+N
+D 1 4
+K 79140
+D 1 4
+N
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 3
+D 1 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58148
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86820
+N
+D 1 4
+K 86820
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 209828
+N
+N
+D 0 4
+K 177060
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58148
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 46628
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+K 46628
+D 1 4
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58644
+N
+N
+D 4 5
+N
+C
+K 54804
+N
+N
+C
+N
+C
+N
+D 0 1
+K 144660
+N
+D 3 4
+K 54804
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 115986
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 58644
+N
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+N
+D 3 4
+K 220436
+K 54804
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 144660
+N
+N
+D 0 4
+K 144660
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 54804
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+K 54804
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 54804
+N
+N
+N
+D 4 5
+N
+D 2 3
+D 2 3
+N
+N
+D 2 3
+D 2 3
+D 2 4
+N
+N
+N
+C
+N
+C
+D 0 3
+N
+D 2 4
+K 54804
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58644
+N
+N
+D 4 5
+N
+C
+N
+C
+K 120212
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+N
+D 3 4
+K 144660
+K 58644
+N
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+D 0 3
+N
+D 2 4
+K 58644
+N
+N
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 58644
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+D 0 1
+N
+N
+D 3 4
+N
+D 0 1
+K 152340
+N
+N
+D 0 4
+K 152340
+N
+D 0 1
+D 0 3
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+D 0 3
+N
+N
+C
+D 0 3
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+N
+C
+D 0 3
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+K 144660
+K 54804
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58644
+N
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 152340
+N
+N
+D 2 3
+K 281876
+D 2 3
+K 54804
+N
+N
+N
+N
+D 0 4
+K 144660
+N
+D 0 1
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 54804
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+K 54804
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 169490
+D 2 4
+N
+N
+N
+C
+D 2 4
+D 2 4
+N
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+D 2 4
+N
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+K 58644
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 119892
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 144660
+D 3 4
+N
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 116052
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 181010
+N
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 152340
+N
+D 0 4
+D 0 4
+N
+N
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58644
+N
+N
+D 4 5
+N
+D 3 4
+K 54804
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 144660
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+N
+D 3 4
+K 184148
+K 116052
+N
+N
+D 2 4
+N
+N
+D 0 4
+N
+D 2 3
+K 396562
+N
+D 0 1
+D 0 3
+D 2 4
+N
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 202068
+N
+N
+D 0 4
+K 171860
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 54804
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 119892
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+D 2 4
+D 2 4
+N
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+N
+C
+D 2 4
+D 2 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 54804
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 169490
+N
+D 0 1
+D 0 3
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+D 2 4
+N
+N
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58644
+N
+N
+D 4 5
+N
+N
+D 1 4
+N
+D 3 4
+K 218516
+N
+D 1 4
+K 120212
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 144660
+N
+N
+D 0 4
+K 144660
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58644
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 4
+K 181010
+N
+D 0 1
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 152340
+N
+N
+D 0 4
+K 152340
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 54804
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+K 54804
+N
+D 0 4
+D 0 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 138032
+K 73008
+K 52016
+N
+N
+N
+N
+D 3 4
+K 138032
+K 73008
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58148
+N
+N
+D 4 5
+N
+D 3 4
+K 54804
+N
+N
+D 3 4
+K 46628
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 2 4
+K 44336
+D 2 4
+N
+N
+N
+N
+D 3 4
+K 73008
+N
+N
+D 3 4
+K 138032
+K 73008
+N
+D 2 4
+K 52016
+N
+N
+D 2 4
+K 44336
+D 2 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+N
+N
+D 1 3
+K 269488
+D 1 3
+D 2 3
+D 2 4
+D 2 4
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58864
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86448
+N
+D 1 4
+K 86448
+N
+N
+N
+D 3 4
+K 79140
+K 46256
+N
+D 2 4
+K 46256
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+K 44336
+D 2 4
+N
+N
+N
+N
+D 1 4
+K 73008
+N
+D 1 3
+D 1 3
+D 1 4
+N
+N
+D 2 4
+K 44336
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58352
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 53936
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 143792
+N
+N
+D 0 4
+K 143792
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 53936
+N
+N
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+N
+D 0 4
+K 138032
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 52016
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46256
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 2 4
+K 44336
+D 2 4
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 91404
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 87564
+N
+N
+C
+N
+C
+N
+D 0 2
+K 144908
+N
+D 3 4
+N
+D 3 4
+K 87564
+N
+N
+N
+D 4 5
+N
+C
+N
+C
+K 116234
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 91404
+N
+N
+D 3 4
+K 192012
+K 126476
+N
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+D 1 4
+K 87564
+N
+D 1 2
+K 87564
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 144908
+N
+N
+D 0 2
+K 144908
+N
+D 0 2
+D 0 3
+N
+D 3 4
+N
+D 1 4
+K 87564
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 124556
+N
+N
+D 4 5
+N
+C
+N
+C
+K 87564
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 87564
+N
+N
+D 3 4
+K 144908
+K 87564
+N
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+D 0 3
+N
+D 2 4
+N
+N
+C
+D 1 3
+D 2 3
+N
+N
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+D 1 4
+K 87564
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 87564
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 91404
+N
+N
+D 4 5
+N
+C
+D 1 2
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+D 1 4
+K 91404
+N
+D 1 2
+K 91404
+N
+N
+N
+D 4 5
+N
+C
+D 1 3
+N
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+D 1 4
+K 91404
+N
+D 1 3
+D 1 3
+N
+N
+N
+C
+D 1 2
+D 1 4
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+C
+D 0 2
+N
+N
+D 3 4
+N
+D 0 4
+K 156428
+N
+N
+D 0 2
+K 156428
+N
+D 0 2
+D 0 3
+N
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+C
+D 0 3
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+N
+C
+D 0 2
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 87564
+N
+N
+D 3 4
+K 144908
+K 87564
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 156428
+K 91404
+N
+N
+N
+D 1 3
+K 282124
+D 1 3
+K 126476
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87564
+N
+D 1 2
+D 1 3
+N
+N
+N
+N
+D 0 4
+K 144908
+N
+D 0 3
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+N
+N
+D 1 4
+K 87564
+N
+D 1 4
+K 87564
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 123980
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 87564
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 144908
+D 3 4
+N
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 116300
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 91404
+N
+N
+C
+D 1 4
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 206090
+D 1 4
+N
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 156428
+N
+N
+C
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 213770
+N
+D 0 4
+D 0 4
+N
+N
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 91404
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 87564
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 144908
+D 3 4
+N
+N
+N
+D 4 5
+N
+N
+D 1 4
+N
+D 3 4
+K 216908
+N
+D 1 4
+K 116300
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 208716
+N
+N
+D 0 4
+K 173644
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 126476
+N
+N
+N
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 396810
+N
+D 1 2
+N
+D 0 2
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 5 6
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 123980
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+N
+C
+D 1 4
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+D 3 4
+K 190092
+K 124556
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87564
+N
+D 1 4
+K 87564
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 144908
+N
+N
+D 0 4
+K 144908
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 87564
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+N
+C
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+C
+D 1 4
+N
+D 0 4
+D 0 4
+N
+D 1 4
+D 0 4
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 91404
+N
+D 1 4
+K 91404
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 206090
+N
+D 1 2
+N
+D 0 2
+D 0 3
+D 1 4
+N
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 156428
+N
+N
+D 0 4
+K 156428
+N
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 4
+K 213770
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+D 3 4
+N
+D 1 4
+K 87564
+N
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+K 126476
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 79016
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 142120
+K 84776
+K 44584
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73256
+N
+D 1 2
+D 1 3
+N
+N
+N
+N
+D 3 4
+K 142120
+K 73256
+K 44584
+N
+N
+D 1 4
+K 73256
+K 44584
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58148
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 115304
+N
+N
+D 3 4
+K 46628
+D 3 4
+N
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 84776
+N
+D 1 4
+K 84776
+N
+N
+N
+D 3 4
+N
+D 3 4
+K 142120
+K 44584
+N
+D 2 4
+K 44584
+N
+N
+N
+N
+D 1 4
+K 73256
+N
+D 1 2
+K 73256
+D 1 4
+N
+N
+D 3 4
+K 44584
+D 1 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58024
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87784
+N
+D 1 4
+K 115304
+N
+N
+N
+D 3 4
+K 79016
+K 46628
+N
+D 2 4
+K 58024
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+K 44584
+D 2 4
+N
+N
+N
+N
+D 1 4
+K 73256
+N
+D 1 3
+D 1 3
+D 1 4
+N
+N
+D 2 4
+K 44584
+D 1 4
+N
+N
+D 5 6
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 90536
+N
+D 1 4
+K 90536
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 79016
+N
+D 1 2
+K 79016
+D 1 4
+N
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+N
+D 1 3
+K 273576
+D 1 3
+N
+D 1 3
+D 1 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 90536
+K 58024
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87016
+N
+D 1 2
+K 115304
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 144040
+N
+N
+D 0 2
+K 144040
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 58024
+N
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 84776
+N
+D 1 3
+D 1 3
+N
+N
+N
+N
+D 0 4
+K 142120
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 58024
+N
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+K 58024
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 73256
+K 44584
+D 1 4
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 87192
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 142616
+K 85272
+K 52760
+N
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 138776
+K 85272
+K 52760
+N
+N
+N
+N
+D 0 4
+K 138776
+N
+D 0 1
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 85272
+K 52760
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58644
+N
+N
+D 4 5
+N
+D 3 4
+K 54804
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 173144
+D 3 4
+N
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 85272
+K 52760
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 142616
+N
+N
+D 0 4
+K 142616
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52760
+N
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 138776
+N
+N
+D 0 2
+K 138776
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 52760
+N
+D 0 4
+D 0 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58520
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 87192
+K 54804
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 201816
+N
+N
+D 0 4
+K 173144
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 58520
+N
+N
+N
+D 4 5
+N
+D 2 4
+K 52760
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+N
+D 0 4
+K 138776
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 52760
+N
+D 0 4
+D 0 4
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 91404
+K 58520
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87192
+N
+D 1 2
+K 87192
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 201816
+N
+N
+D 0 2
+K 173144
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 58520
+N
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 85272
+N
+D 1 3
+D 1 3
+N
+N
+N
+N
+D 0 4
+K 142616
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 58520
+N
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 1
+K 156056
+N
+N
+D 0 4
+K 156056
+N
+D 0 1
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 152216
+N
+N
+D 0 2
+K 152216
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+N
+N
+D 0 4
+N
+D 1 3
+K 412312
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+K 58520
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 52760
+N
+N
+D 0 5
+N
+N
+D 1 4
+K 85272
+K 52760
+N
+D 0 4
+D 0 4
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73008
+K 52016
+N
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+D 2 4
+C
+N
+N
+N
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+C
+N
+C
+N
+D 0 2
+S 2096897 0
+N
+N
+C
+N
+C
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+C
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+D 4 5
+N
+N
+N
+C
+N
+C
+N
+D 3 5
+N
+D 2 5
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 3 5
+N
+C
+N
+D 1 5
+N
+C
+D 1 4
+N
+N
+D 3 5
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+D 3 5
+N
+N
+N
+C
+N
+C
+N
+D 2 5
+N
+D 1 5
+N
+C
+D 1 4
+N
+N
+C
+N
+D 2 5
+N
+C
+N
+D 0 4
+D 0 4
+D 2 5
+N
+N
+N
+C
+N
+C
+N
+D 1 5
+N
+D 0 4
+D 0 4
+D 1 5
+N
+D 0 5
+D 0 5
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+K 48673
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 123169
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+K 119329
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 48673
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+K 119329
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 48673
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+K 123169
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 81185
+N
+D 1 4
+K 123169
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 97185
+K 64417
+D 4 5
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+D 3 5
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 119329
+N
+N
+D 2 4
+K 48673
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+D 3 5
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 123169
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 4
+K 109857
+D 1 4
+N
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+K 123169
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 119329
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 176673
+D 3 4
+D 3 5
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 386081
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+D 1 4
+N
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+K 119329
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 119329
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+D 2 5
+N
+N
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 123169
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 123169
+N
+D 1 5
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+D 1 5
+N
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+K 64417
+D 1 5
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+K 56849
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+K 119825
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 188689
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 56849
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+K 119825
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 1
+D 0 3
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 56849
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+K 217361
+K 64913
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 1
+K 217361
+N
+N
+D 0 4
+K 188689
+N
+D 0 1
+D 0 3
+D 4 5
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 56849
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 177169
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+K 188689
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 119825
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 177169
+D 3 4
+N
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 188689
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 217361
+N
+D 0 4
+D 0 4
+D 3 5
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+K 119825
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 119825
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+N
+D 2 3
+D 0 1
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+D 2 5
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 188689
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+K 64913
+N
+D 0 5
+D 0 5
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 119329
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+K 56849
+N
+N
+C
+K 48673
+N
+D 2 4
+K 48673
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 123169
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 44336
+N
+N
+D 4 5
+N
+C
+N
+C
+K 73008
+N
+N
+C
+K 44336
+N
+D 3 4
+K 44336
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 119329
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 52016
+N
+N
+D 4 5
+N
+C
+K 52016
+N
+N
+C
+N
+C
+N
+D 0 1
+K 138032
+N
+D 3 4
+K 52016
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 44336
+N
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+C
+K 119825
+N
+N
+C
+K 46256
+N
+D 2 4
+K 46256
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 53936
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+K 53936
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 53936
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46256
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 86448
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 125360
+N
+N
+D 4 5
+N
+C
+N
+C
+K 86448
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 86448
+N
+N
+D 3 4
+K 143792
+K 86448
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 52016
+D 4 5
+N
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 103536
+N
+N
+D 2 4
+K 48177
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+K 55857
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 168560
+D 2 4
+N
+D 3 5
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 56944
+N
+N
+D 2 4
+K 48752
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 115056
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 115056
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 172400
+D 3 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 73008
+N
+N
+D 3 4
+K 44336
+D 3 4
+N
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 4 5
+N
+D 3 4
+K 52016
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 138032
+D 3 4
+D 3 5
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+K 311536
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46256
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 103536
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 53936
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 168560
+N
+D 0 1
+D 0 3
+D 2 4
+D 2 5
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 86448
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+D 3 4
+K 190896
+K 125360
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86448
+N
+D 1 4
+K 86448
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 143792
+N
+N
+D 0 4
+K 143792
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 86448
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 3 5
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 52016
+D 2 5
+N
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+K 123913
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 2
+K 123913
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 188937
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 123913
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+K 123913
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 97929
+N
+N
+D 3 4
+K 188937
+K 123913
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 93449
+N
+D 1 2
+K 123913
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 217609
+N
+N
+D 0 2
+K 188937
+N
+D 0 2
+D 0 3
+D 4 5
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+K 123913
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+N
+D 3 4
+K 217609
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 209929
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 123913
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 209929
+D 1 4
+N
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 188937
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 217609
+N
+D 0 4
+D 0 4
+D 3 5
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 123913
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 123913
+N
+D 1 5
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 188937
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+K 123913
+N
+N
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+N
+D 1 2
+D 0 2
+N
+N
+D 1 5
+N
+D 0 5
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 5
+N
+D 0 4
+D 0 4
+D 1 5
+N
+D 0 5
+D 0 5
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 119329
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 44584
+N
+N
+D 4 5
+N
+C
+N
+C
+K 73256
+N
+N
+C
+K 44584
+N
+D 3 4
+K 44584
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 123169
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 123169
+N
+N
+D 4 5
+N
+C
+D 1 2
+N
+N
+C
+N
+D 1 2
+K 109857
+N
+D 3 4
+N
+D 1 2
+K 123169
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 119329
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 84776
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 84776
+N
+N
+C
+N
+C
+N
+D 0 2
+K 142120
+N
+D 3 4
+N
+D 3 4
+K 84776
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 44584
+N
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 79016
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 123913
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+D 1 3
+N
+N
+C
+N
+C
+K 79016
+N
+N
+D 1 4
+K 79016
+N
+D 1 4
+K 79016
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58024
+N
+N
+D 4 5
+N
+C
+N
+C
+K 121512
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+N
+D 3 4
+K 144040
+K 58024
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 73256
+K 44584
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 90536
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 90536
+N
+N
+D 4 5
+N
+C
+D 1 2
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+D 1 4
+K 90536
+N
+D 1 2
+K 90536
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 79016
+N
+D 1 2
+K 79016
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 84776
+K 58024
+D 4 5
+N
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 107624
+N
+N
+C
+D 1 4
+N
+N
+D 3 4
+N
+D 1 4
+K 107624
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 115304
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 115304
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 201320
+D 3 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 73256
+N
+N
+D 3 4
+K 44584
+D 3 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 123169
+N
+N
+C
+D 1 4
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 205160
+D 1 4
+N
+D 3 5
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 107624
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 2
+K 107624
+D 1 4
+N
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 84776
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 84776
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 142120
+D 3 4
+D 3 5
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 344296
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 79016
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 107624
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 79016
+N
+D 1 4
+K 79016
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58024
+N
+N
+D 4 5
+N
+N
+D 1 4
+N
+D 3 4
+K 219816
+N
+D 1 4
+K 121512
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 144040
+N
+N
+D 0 4
+K 144040
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58024
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+N
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 90536
+N
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 90536
+N
+D 1 4
+K 90536
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 205160
+N
+D 1 2
+N
+D 0 2
+D 0 3
+D 1 4
+D 1 5
+N
+N
+D 3 5
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+D 3 4
+K 58024
+D 1 5
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 119825
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 52760
+N
+N
+D 4 5
+N
+C
+K 52760
+N
+N
+C
+N
+C
+N
+D 0 1
+K 138776
+N
+D 3 4
+K 52760
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 119825
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 85272
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 85272
+N
+N
+C
+N
+C
+N
+D 0 2
+K 142616
+N
+D 3 4
+N
+D 3 4
+K 85272
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 188689
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+K 188689
+N
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 2
+K 217361
+N
+N
+C
+D 0 2
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 188689
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 52760
+N
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58520
+N
+N
+D 4 5
+N
+C
+N
+C
+K 87192
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 87192
+K 58520
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+K 152216
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+D 0 1
+N
+N
+D 3 4
+N
+D 0 1
+K 152216
+N
+N
+D 0 4
+K 152216
+N
+D 0 1
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 87192
+K 52760
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 2
+K 156056
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+C
+D 0 2
+N
+N
+D 3 4
+N
+D 0 4
+K 156056
+N
+N
+D 0 2
+K 156056
+N
+D 0 2
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 85272
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 1
+K 152216
+N
+N
+D 0 2
+K 152216
+N
+D 0 1
+D 0 3
+D 4 5
+N
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 126040
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 121944
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 173144
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 180824
+N
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 180824
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 52760
+N
+N
+D 4 5
+N
+D 3 4
+K 52760
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 138776
+D 3 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 213336
+N
+N
+C
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 213336
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 85272
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 85272
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 142616
+D 3 4
+N
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 180824
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 180824
+N
+D 0 4
+D 0 4
+D 3 5
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+N
+C
+K 413841
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58520
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87192
+N
+D 1 4
+K 87192
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 212120
+N
+N
+D 0 4
+K 179352
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58520
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 152216
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 4
+K 180824
+N
+D 0 1
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 152216
+N
+N
+D 0 4
+K 152216
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 52760
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 156056
+N
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 156056
+N
+N
+D 0 4
+K 156056
+N
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 4
+K 213336
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+D 3 4
+K 58520
+N
+D 0 5
+D 0 5
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 44336
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 73256
+K 46256
+N
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 52016
+D 4 5
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+N
+D 4 5
+N
+D 3 4
+K 56944
+N
+N
+D 3 4
+K 48752
+D 3 4
+N
+N
+D 5 6
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 44336
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 73008
+N
+N
+D 3 4
+K 44336
+D 3 4
+N
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 52016
+N
+N
+D 4 5
+N
+D 3 4
+K 52016
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 138032
+D 3 4
+D 3 5
+N
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58520
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87192
+N
+D 1 4
+K 103536
+N
+N
+N
+D 3 4
+K 79016
+K 46256
+N
+D 2 4
+K 46256
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 53936
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58024
+N
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+K 219816
+K 53936
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 144040
+N
+N
+D 0 4
+K 168560
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 53936
+N
+D 3 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46256
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 86448
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 90536
+N
+N
+D 3 4
+K 190896
+K 125360
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86448
+N
+D 1 2
+K 86448
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 143792
+N
+N
+D 0 2
+K 143792
+N
+D 0 2
+D 0 3
+N
+D 3 4
+N
+D 1 4
+K 86448
+N
+D 3 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+K 44336
+N
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+K 52016
+D 3 5
+N
+N
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+C
+D 2 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+K 349189
+N
+N
+D 3 4
+N
+D 1 3
+K 320517
+N
+N
+C
+K 320517
+N
+D 1 3
+K 320517
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+D 0 3
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+C
+D 1 3
+D 2 3
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 3
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 1 3
+D 1 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 4 5
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+K 320517
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 320517
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 1 5
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+N
+C
+K 414213
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 320517
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+N
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+D 2 5
+N
+N
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 3
+D 0 3
+N
+D 1 5
+N
+D 0 4
+D 0 4
+D 1 5
+N
+D 0 5
+D 0 5
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 46628
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+C
+K 119329
+N
+N
+C
+K 46628
+N
+D 2 4
+K 46628
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 79140
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 123169
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+D 1 3
+N
+N
+C
+N
+C
+K 79140
+N
+N
+D 1 4
+K 79140
+N
+D 1 4
+K 79140
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58148
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58148
+N
+N
+D 4 5
+N
+C
+N
+C
+K 86820
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 86820
+K 58148
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 79140
+K 46628
+N
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+C
+D 1 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 3
+D 2 3
+N
+N
+D 4 5
+N
+C
+D 1 3
+N
+N
+C
+N
+D 1 3
+D 1 3
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 119329
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 3
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+D 0 3
+N
+D 2 4
+N
+N
+C
+D 1 3
+D 2 3
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46628
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 123169
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+D 4 5
+N
+C
+D 1 3
+N
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 1 3
+D 1 3
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 79140
+N
+D 1 3
+D 1 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+N
+D 1 3
+K 418596
+K 86820
+K 58148
+D 4 5
+N
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 377956
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+N
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 119329
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 119329
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46628
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 119329
+N
+N
+D 2 4
+K 46628
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 123169
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 123169
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 79140
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 123169
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 79140
+N
+D 1 4
+K 79140
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58148
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58148
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86820
+N
+D 1 4
+K 86820
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 211748
+N
+N
+D 0 4
+K 178980
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58148
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 46628
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+N
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+N
+D 1 3
+K 377956
+D 1 3
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 3
+D 1 3
+D 1 4
+N
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+D 3 4
+K 176740
+K 127716
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+D 2 5
+N
+N
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+N
+D 3 4
+K 209252
+N
+D 1 4
+K 127460
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 3
+D 0 3
+D 1 4
+D 1 5
+N
+N
+D 4 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+K 58148
+D 1 5
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 54804
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+C
+D 2 3
+N
+N
+D 4 5
+N
+C
+K 54804
+N
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 54804
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58644
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+K 58644
+N
+N
+D 4 5
+N
+C
+N
+C
+K 122132
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+N
+D 3 4
+K 144660
+K 58644
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+K 152340
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+D 0 1
+N
+N
+D 3 4
+N
+D 0 1
+K 152340
+N
+N
+D 0 4
+K 152340
+N
+D 0 1
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+K 144660
+K 54804
+N
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 119825
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 3
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+C
+N
+C
+D 0 3
+N
+D 2 4
+N
+N
+C
+D 1 3
+D 2 3
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 3
+D 2 3
+N
+N
+D 4 5
+N
+C
+N
+C
+D 0 3
+N
+N
+C
+D 0 3
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 54804
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+C
+D 0 3
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 144660
+N
+N
+D 2 3
+K 357652
+D 2 3
+K 58644
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+N
+D 0 4
+K 152340
+N
+D 0 1
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 4 5
+N
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 119892
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 119892
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+N
+D 2 3
+D 0 1
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 54804
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 54804
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 177169
+N
+D 0 1
+D 0 3
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 217428
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58644
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58644
+N
+N
+D 4 5
+N
+N
+D 1 4
+N
+D 3 4
+K 220436
+N
+D 1 4
+K 122132
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 144660
+N
+N
+D 0 4
+K 144660
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58644
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 152340
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 4
+K 188689
+N
+D 0 1
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 152340
+N
+N
+D 0 4
+K 152340
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 54804
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+D 3 4
+K 193748
+K 119892
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 4
+N
+D 2 3
+K 455185
+N
+D 0 1
+D 0 3
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+D 2 5
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 217428
+N
+N
+D 0 4
+K 192980
+N
+D 0 3
+D 0 3
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 4 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+K 58644
+N
+D 0 5
+D 0 5
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46256
+N
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 143792
+K 73008
+K 44336
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 138032
+K 86448
+K 52016
+D 4 5
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46628
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 56944
+N
+N
+D 2 4
+K 48752
+D 2 4
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58644
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73008
+N
+D 1 4
+K 73008
+N
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58148
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 86820
+K 52016
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138032
+N
+N
+D 0 4
+K 138032
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52016
+N
+D 3 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+N
+D 5 6
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46256
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 53936
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+D 2 5
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+N
+N
+D 3 4
+K 143792
+K 86448
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+N
+D 1 3
+K 281008
+D 1 3
+D 2 3
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86448
+N
+D 1 3
+D 1 3
+N
+N
+N
+N
+D 0 4
+K 143792
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 86448
+N
+D 4 5
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 52016
+D 2 5
+N
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 87564
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 126476
+N
+N
+D 4 5
+N
+C
+N
+C
+K 87564
+N
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 3 4
+K 87564
+N
+N
+D 3 4
+K 144908
+K 87564
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+D 1 2
+K 91404
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 91404
+N
+N
+D 4 5
+N
+C
+D 1 2
+N
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+D 1 4
+K 91404
+N
+D 1 2
+K 91404
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 2
+K 156428
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+C
+D 0 2
+N
+N
+D 3 4
+N
+D 0 4
+K 156428
+N
+N
+D 0 2
+K 156428
+N
+D 0 2
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 87564
+N
+N
+D 3 4
+K 144908
+K 87564
+N
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+K 123913
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 1 3
+N
+N
+D 4 5
+N
+C
+D 1 3
+N
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 1 3
+D 1 3
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+C
+D 0 3
+N
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+C
+D 0 3
+N
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 144908
+K 87564
+N
+N
+N
+D 1 3
+K 325132
+D 1 3
+K 87564
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+C
+N
+D 1 3
+D 0 3
+N
+N
+D 4 5
+N
+C
+D 1 2
+N
+N
+C
+D 0 2
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 91404
+N
+D 1 2
+D 1 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+N
+D 0 4
+K 156428
+N
+D 0 3
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+D 4 5
+N
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 123980
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 123980
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 189004
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 87564
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+D 3 4
+K 192012
+K 126476
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87564
+N
+D 1 4
+K 87564
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 144908
+N
+N
+D 0 4
+K 144908
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 87564
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+N
+D 1 2
+D 0 2
+N
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+N
+C
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 91404
+N
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 91404
+N
+D 1 4
+K 91404
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 209929
+N
+D 1 2
+N
+D 0 2
+D 0 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 156428
+N
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 156428
+N
+N
+D 0 4
+K 156428
+N
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 4
+K 217609
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+D 3 4
+N
+D 1 4
+K 87564
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 0 3
+N
+N
+C
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+N
+D 3 4
+K 226508
+N
+D 1 4
+K 123980
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 3
+D 0 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 225996
+N
+N
+D 0 4
+K 189004
+N
+D 0 3
+D 0 3
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 4 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+K 87564
+N
+N
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 487689
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+N
+D 1 5
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 3
+D 0 3
+N
+D 1 5
+N
+D 0 4
+D 0 4
+D 1 5
+N
+D 0 5
+D 0 5
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 73256
+K 44584
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 144040
+K 73256
+K 44584
+N
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 79016
+N
+D 1 2
+D 1 3
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 142120
+K 84776
+K 58024
+D 4 5
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46628
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73256
+N
+D 1 4
+K 73256
+N
+N
+N
+D 3 4
+K 73256
+K 44584
+N
+D 2 4
+K 44584
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 107624
+N
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 93544
+N
+D 1 4
+K 107624
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 81256
+N
+D 1 2
+K 107624
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58148
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 84776
+K 58148
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 84776
+N
+D 1 2
+K 84776
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 142120
+N
+N
+D 0 2
+K 142120
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 58148
+N
+D 3 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+K 44584
+N
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 79016
+N
+D 1 4
+K 79016
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 79016
+N
+D 1 3
+D 1 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+K 144040
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58024
+N
+N
+D 4 5
+N
+N
+D 1 4
+N
+N
+D 1 3
+K 281256
+D 1 3
+N
+D 1 3
+D 1 3
+N
+N
+N
+N
+D 0 4
+K 144040
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 58024
+N
+D 4 5
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+N
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 90536
+N
+D 1 2
+K 90536
+N
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 90536
+N
+D 1 3
+D 1 3
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+D 1 4
+D 1 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+N
+D 1 4
+K 84776
+K 58024
+D 1 5
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 85272
+K 52760
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 138776
+K 87192
+K 52760
+N
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+N
+D 3 4
+K 142616
+K 85272
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+N
+D 0 4
+K 152216
+N
+D 0 1
+D 0 3
+N
+N
+D 0 2
+D 0 3
+D 0 3
+D 4 5
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 54804
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 52760
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 87564
+K 52760
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138776
+N
+N
+D 0 4
+K 138776
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52760
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58644
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 85272
+K 58644
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 85272
+N
+D 1 2
+K 85272
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 142616
+N
+N
+D 0 2
+K 142616
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 58644
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 180824
+N
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 1
+K 213336
+N
+N
+D 0 4
+K 180824
+N
+D 0 1
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 213336
+N
+N
+D 0 2
+K 180824
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+K 52760
+N
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 87192
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58520
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87192
+N
+D 1 3
+D 1 3
+N
+N
+N
+N
+D 0 4
+N
+D 1 3
+K 404632
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 58520
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 1
+K 152216
+N
+N
+D 0 4
+K 152216
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+N
+D 0 4
+K 152216
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 52760
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 156056
+N
+N
+D 0 2
+K 156056
+N
+D 0 2
+D 0 3
+N
+N
+D 4 5
+N
+D 0 5
+N
+N
+N
+D 0 4
+K 156056
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+N
+D 1 4
+K 85272
+K 58520
+N
+D 0 5
+D 0 5
+N
+D 4 6
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 44336
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46256
+N
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 73008
+K 44336
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+K 86448
+K 52016
+D 4 5
+N
+N
+N
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+K 435203
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 463875
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+N
+C
+K 435203
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+K 435203
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 435203
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+D 1 5
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+N
+C
+K 442883
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 435203
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+D 1 4
+N
+N
+C
+N
+C
+N
+C
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+N
+C
+D 1 4
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+D 1 4
+D 0 4
+N
+D 3 5
+N
+N
+D 1 5
+N
+C
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+D 3 5
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+D 3 5
+N
+N
+N
+N
+C
+N
+C
+N
+D 1 4
+D 0 4
+N
+N
+D 2 5
+N
+D 1 5
+N
+C
+D 1 4
+N
+D 2 5
+N
+D 1 4
+D 1 4
+N
+N
+N
+D 2 5
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 2 5
+N
+N
+D 0 4
+D 0 4
+D 0 4
+D 2 5
+N
+N
+N
+N
+C
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+D 1 4
+D 0 4
+D 1 5
+N
+D 0 5
+D 0 5
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 103970
+N
+N
+D 2 4
+K 48673
+D 2 4
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 107810
+N
+N
+C
+D 1 4
+N
+N
+D 3 4
+N
+D 1 4
+K 107810
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 125730
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 121634
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 172834
+D 3 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 61219
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 103970
+N
+N
+D 3 4
+K 48673
+D 3 4
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 378018
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+N
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 119458
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 119458
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 63139
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 103970
+N
+N
+D 2 4
+K 48673
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 123298
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 123298
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 107810
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 107810
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 81185
+N
+D 1 4
+K 107810
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58274
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58274
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86946
+N
+D 1 4
+K 121634
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 201506
+N
+N
+D 0 4
+K 172834
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58274
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 58274
+N
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 2 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+D 2 4
+N
+D 3 5
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 1 4
+K 103970
+D 1 4
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+D 1 4
+N
+D 1 4
+D 1 4
+N
+D 3 5
+N
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 4
+K 107810
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 475938
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+K 172834
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+K 201506
+D 1 4
+D 3 4
+D 3 5
+N
+N
+N
+N
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+D 2 4
+N
+D 1 4
+D 1 4
+N
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 304290
+D 1 4
+N
+D 2 5
+N
+D 1 4
+D 1 4
+N
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 119458
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+K 242402
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+D 2 4
+D 2 5
+N
+N
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 123298
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+K 242146
+D 1 4
+N
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+D 1 5
+N
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 4
+D 0 4
+D 1 5
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+K 56849
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 169490
+D 2 4
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 115986
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 115986
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 202002
+D 3 4
+N
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 181010
+N
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 181010
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 61203
+N
+N
+D 4 5
+N
+D 3 4
+K 56849
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 169490
+D 3 4
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 119825
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 119825
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+N
+D 2 3
+D 0 1
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 63123
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 56849
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 169490
+N
+D 0 1
+D 0 3
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 188818
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58770
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58770
+N
+N
+D 4 5
+N
+N
+D 1 4
+N
+D 3 4
+K 202002
+N
+D 1 4
+K 115986
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 202002
+N
+N
+D 0 4
+K 179474
+N
+D 0 3
+D 0 3
+N
+D 2 4
+K 58770
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 181010
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 4
+K 181010
+N
+D 0 1
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 217361
+N
+N
+D 0 4
+K 181010
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 58770
+N
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+D 2 4
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+D 2 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+K 169490
+D 2 4
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 115986
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+N
+D 2 3
+K 501010
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+K 202002
+D 1 4
+D 3 4
+N
+N
+D 3 5
+N
+N
+N
+D 0 5
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+K 181010
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+D 3 5
+N
+N
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+D 2 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 119825
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+K 177298
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+D 2 4
+N
+N
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+N
+D 2 3
+K 512529
+N
+D 0 4
+D 0 4
+N
+D 2 5
+N
+N
+D 0 4
+D 0 4
+D 0 4
+D 2 5
+N
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+K 188818
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+K 250322
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+D 0 5
+D 0 5
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+D 3 4
+K 52016
+N
+N
+D 3 4
+K 44336
+D 3 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46256
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46256
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73008
+N
+D 1 4
+K 73008
+N
+N
+N
+D 3 4
+K 73008
+K 44336
+N
+D 2 4
+K 44336
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 53936
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 86448
+K 52016
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138032
+N
+N
+D 0 4
+K 138032
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52016
+N
+D 3 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 3 4
+K 103536
+D 2 4
+D 2 4
+N
+N
+D 5 6
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 115056
+N
+N
+D 2 4
+K 44336
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 1 4
+K 73008
+D 1 4
+D 3 4
+N
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 172400
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 138032
+D 3 4
+D 3 4
+D 3 5
+N
+N
+N
+D 5 6
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 103536
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 1 4
+K 103536
+D 1 4
+D 2 4
+N
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 168560
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 168560
+N
+D 0 3
+D 0 3
+D 2 4
+D 2 4
+D 2 5
+N
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+K 115056
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 86448
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 143792
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 115056
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 172400
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 395632
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+K 44336
+D 1 4
+N
+N
+D 3 5
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+K 52016
+N
+D 0 4
+D 0 4
+D 2 5
+N
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+K 116234
+N
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 116234
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 173578
+D 3 4
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 123913
+N
+N
+C
+D 1 4
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 206090
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 213770
+N
+N
+C
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 213770
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 116234
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 116234
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 173578
+D 3 4
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+K 123913
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+K 123913
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 217738
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 116234
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+D 3 4
+K 173578
+K 116234
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87690
+N
+D 1 4
+K 116234
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 212490
+N
+N
+D 0 4
+K 173578
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 116234
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+N
+D 1 2
+D 0 2
+N
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+N
+C
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 123913
+N
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 93449
+N
+D 1 4
+K 123913
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 206090
+N
+D 1 2
+N
+D 0 2
+D 0 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 2
+K 213770
+N
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 213770
+N
+N
+D 0 4
+K 188937
+N
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 4
+K 213770
+N
+D 1 2
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+D 3 4
+N
+D 1 4
+K 116234
+N
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+C
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 116234
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+K 173578
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 497162
+D 1 4
+D 3 4
+N
+N
+N
+N
+C
+N
+C
+D 3 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 1 4
+D 0 4
+N
+D 3 5
+N
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+K 206090
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+D 3 5
+N
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+K 213770
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+D 3 5
+N
+N
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 1 4
+D 0 4
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 123913
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+K 210058
+D 1 4
+N
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+K 254666
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+K 217738
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+N
+D 1 5
+N
+D 0 5
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 516361
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+D 1 4
+D 0 4
+D 1 5
+N
+D 0 5
+D 0 5
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 44584
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 73256
+N
+N
+D 3 4
+K 44584
+D 3 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 73256
+N
+D 1 4
+K 73256
+N
+N
+N
+D 3 4
+K 73256
+K 44584
+N
+D 2 4
+K 44584
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 2
+K 79016
+N
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 90536
+N
+D 1 4
+K 90536
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 79016
+N
+D 1 2
+K 79016
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58024
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 84776
+K 58024
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 84776
+N
+D 1 2
+K 84776
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 142120
+N
+N
+D 0 2
+K 142120
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 58024
+N
+D 3 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+K 44584
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 115304
+N
+N
+D 2 4
+K 44584
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 1 4
+K 73256
+D 1 4
+D 3 4
+N
+N
+D 5 6
+N
+D 3 5
+N
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 4
+K 107624
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 84776
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 142120
+D 3 4
+N
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 201320
+D 1 4
+D 3 4
+D 3 5
+N
+N
+N
+D 5 6
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 107624
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 4
+K 79016
+D 1 4
+N
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 4
+K 107624
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58024
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 115304
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 144040
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 115304
+N
+N
+D 2 4
+N
+N
+D 0 4
+N
+D 1 3
+K 395880
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 201320
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+K 44584
+D 1 4
+N
+N
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 90536
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 205160
+D 1 4
+N
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 205160
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+D 1 5
+N
+N
+D 3 5
+N
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+K 58024
+N
+D 1 5
+N
+D 0 4
+D 0 4
+D 1 5
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 52760
+N
+N
+D 4 5
+N
+D 3 4
+K 52760
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 138776
+D 3 4
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 52760
+N
+N
+D 4 5
+N
+N
+D 3 4
+K 87192
+K 52760
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 138776
+N
+N
+D 0 4
+K 138776
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 52760
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 58520
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 85272
+K 58520
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 85272
+N
+D 1 2
+K 85272
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 142616
+N
+N
+D 0 2
+K 142616
+N
+D 0 2
+D 0 3
+N
+D 3 4
+K 58520
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 1
+K 152216
+N
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 1
+K 156056
+N
+N
+D 0 4
+K 156056
+N
+D 0 1
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 152216
+N
+N
+D 0 2
+K 152216
+N
+D 0 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+K 52760
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 2 4
+K 52760
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 173144
+D 2 4
+N
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 138776
+D 3 4
+D 3 4
+N
+N
+D 5 6
+N
+D 3 5
+N
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 85272
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 142616
+D 3 4
+N
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 201816
+D 1 4
+D 3 4
+N
+N
+D 3 5
+N
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 180824
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+D 3 5
+N
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58520
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 87192
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 173144
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+N
+D 1 3
+K 347224
+D 1 3
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 173144
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 201816
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 180824
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 152216
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 4
+K 180824
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+K 52760
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 156056
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 213336
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 4
+K 213336
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+K 58520
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+D 0 5
+D 0 5
+N
+N
+D 3 6
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 44336
+N
+D 3 6
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 53936
+N
+N
+D 2 4
+K 46256
+D 2 4
+N
+N
+D 5 6
+N
+D 3 5
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+D 1 5
+N
+N
+D 3 4
+K 44336
+D 1 4
+N
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 52016
+N
+N
+D 0 5
+N
+D 3 4
+K 52016
+N
+D 0 4
+D 0 4
+D 3 5
+N
+N
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 3 4
+N
+D 3 4
+N
+D 2 3
+K 312838
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 345350
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+D 1 4
+N
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+N
+C
+K 414213
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+N
+D 3 4
+N
+N
+D 2 3
+K 566790
+K 312838
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+D 3 4
+N
+D 1 3
+K 312838
+N
+N
+D 2 3
+K 312838
+D 2 3
+N
+N
+D 4 5
+N
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 398854
+N
+D 1 4
+N
+N
+D 1 3
+K 312838
+D 1 3
+N
+N
+N
+D 3 4
+N
+D 0 4
+N
+D 2 3
+K 398854
+N
+N
+D 0 4
+N
+D 1 3
+K 398854
+N
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 312838
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 4
+N
+C
+D 1 3
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+D 1 4
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+C
+N
+D 2 4
+N
+C
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+D 2 4
+N
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+D 3 4
+N
+D 1 3
+K 312838
+N
+N
+D 2 3
+K 312838
+D 2 3
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+C
+N
+C
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+N
+C
+N
+C
+N
+D 2 4
+N
+D 1 3
+D 0 3
+N
+N
+C
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 345350
+N
+D 1 4
+N
+N
+D 1 3
+K 345350
+D 1 3
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 3
+D 0 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+N
+D 2 3
+K 414213
+N
+N
+D 0 4
+N
+D 1 3
+K 414213
+N
+D 0 3
+D 0 3
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 4 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+N
+N
+N
+D 5 6
+N
+N
+C
+N
+C
+N
+C
+D 1 4
+N
+N
+C
+D 2 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+D 2 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 312838
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+N
+D 2 3
+K 398854
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+D 2 4
+N
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+N
+D 0 4
+D 0 4
+N
+D 1 4
+D 0 4
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+D 3 4
+N
+D 1 3
+K 345350
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 402694
+D 1 4
+N
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+D 3 4
+N
+D 0 4
+N
+D 2 3
+K 418053
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 414213
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+N
+C
+N
+C
+N
+D 0 4
+D 0 4
+N
+N
+C
+D 2 4
+N
+D 1 4
+D 0 4
+N
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 2 5
+N
+D 1 4
+D 1 4
+N
+N
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 2 5
+N
+N
+D 0 4
+D 0 4
+D 0 4
+D 2 5
+N
+N
+N
+N
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+D 1 4
+D 0 4
+D 1 5
+N
+D 0 5
+D 0 5
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 46628
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58148
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86820
+N
+D 1 4
+K 86820
+N
+N
+N
+D 3 4
+K 79140
+K 46628
+N
+D 2 4
+K 46628
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 46628
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+N
+D 2 4
+K 46628
+D 2 4
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 79140
+N
+D 1 4
+K 79140
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 3
+D 1 3
+N
+D 1 5
+N
+N
+N
+D 1 4
+K 79140
+N
+D 1 3
+D 1 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 86820
+K 58148
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58148
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 86820
+N
+D 1 3
+D 1 3
+N
+N
+N
+N
+D 0 4
+N
+D 1 3
+K 404260
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 58148
+N
+D 4 5
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 46628
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 103970
+N
+N
+D 2 4
+K 46628
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 1 4
+K 103970
+D 1 4
+D 2 4
+N
+N
+D 5 6
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 107810
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 4
+K 79140
+D 1 4
+N
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 4
+K 107810
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58148
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 86820
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 176740
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+N
+N
+D 1 3
+K 311908
+D 1 3
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 172900
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 201572
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+K 46628
+D 1 4
+N
+N
+N
+D 5 6
+N
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 4
+N
+N
+D 1 3
+K 304228
+D 1 3
+D 1 4
+N
+D 2 5
+N
+D 1 4
+D 1 4
+N
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 119458
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 176740
+N
+D 0 3
+D 0 3
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+D 2 4
+D 2 5
+N
+N
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 123298
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 209252
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+D 1 5
+N
+N
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+K 58148
+N
+D 2 5
+N
+D 1 5
+N
+D 0 4
+D 0 4
+D 1 5
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+K 54804
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58644
+N
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+K 220436
+K 54804
+N
+N
+N
+D 3 4
+N
+D 0 1
+K 144660
+N
+N
+D 0 4
+K 144660
+N
+D 0 1
+D 0 3
+N
+D 2 4
+K 54804
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 54804
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 54804
+N
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+D 2 4
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+N
+D 3 4
+K 144660
+K 58644
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58644
+N
+N
+D 4 5
+N
+N
+D 1 4
+N
+N
+D 1 3
+K 281876
+D 1 3
+N
+D 1 3
+D 1 3
+N
+N
+N
+N
+D 0 4
+K 144660
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+K 58644
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 1
+K 152340
+N
+N
+D 0 4
+K 152340
+N
+D 0 1
+D 0 3
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+N
+D 0 4
+K 152340
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 54804
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 54804
+N
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 169490
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 169490
+N
+D 0 3
+D 0 3
+D 2 4
+D 2 4
+N
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 58644
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 119892
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 144660
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 116052
+N
+N
+D 2 4
+N
+N
+D 0 4
+N
+D 1 3
+K 396562
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 202068
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+D 3 4
+N
+D 0 1
+K 181010
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 152340
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 4
+K 181010
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+K 54804
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 5 6
+N
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 119892
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 177298
+N
+D 0 3
+D 0 3
+D 2 4
+N
+D 2 5
+N
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+D 2 4
+N
+N
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 4
+N
+D 1 3
+K 413841
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 2 5
+N
+N
+D 0 4
+D 0 4
+D 0 4
+D 2 5
+N
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 4
+K 188818
+N
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 4
+K 217428
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+D 2 4
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+K 58644
+N
+D 2 5
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+D 0 5
+D 0 5
+N
+N
+D 5 6
+N
+D 2 6
+N
+D 5 6
+N
+D 5 6
+N
+D 4 5
+N
+D 2 5
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+K 44336
+N
+N
+D 2 6
+N
+D 5 6
+N
+D 5 6
+N
+D 3 5
+N
+D 2 5
+N
+N
+D 4 5
+N
+D 2 4
+K 52016
+N
+N
+D 2 4
+K 44336
+D 2 4
+N
+D 2 6
+N
+N
+D 5 6
+N
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 46256
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+K 44336
+D 1 4
+N
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 53936
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+K 52016
+N
+D 0 4
+D 0 4
+D 2 5
+N
+N
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 3 4
+N
+D 3 4
+K 87564
+N
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 91404
+N
+N
+D 3 4
+K 192012
+K 126476
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87564
+N
+D 1 2
+K 87564
+N
+N
+N
+D 3 4
+N
+D 0 4
+K 144908
+N
+N
+D 0 2
+K 144908
+N
+D 0 2
+D 0 3
+N
+D 3 4
+N
+D 1 4
+K 87564
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+N
+D 3 4
+K 87564
+N
+N
+D 3 4
+K 144908
+K 87564
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+N
+N
+D 1 3
+K 282124
+D 1 3
+D 2 3
+N
+N
+D 4 5
+N
+N
+D 1 4
+K 87564
+N
+D 1 3
+D 1 3
+N
+N
+N
+N
+D 0 4
+K 144908
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+D 2 4
+N
+D 1 4
+K 87564
+N
+N
+D 5 6
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 91404
+N
+D 1 2
+K 91404
+N
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 91404
+N
+D 1 3
+D 1 3
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+D 1 4
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+N
+D 0 4
+K 156428
+N
+N
+D 0 2
+K 156428
+N
+D 0 2
+D 0 3
+N
+N
+D 4 5
+N
+D 0 5
+N
+N
+N
+D 0 4
+K 156428
+N
+D 0 3
+D 0 3
+N
+N
+D 0 3
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 2
+D 0 3
+N
+D 0 4
+D 0 4
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+N
+D 1 4
+K 87564
+N
+D 1 4
+K 87564
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+N
+N
+D 4 5
+N
+D 4 5
+N
+D 2 4
+N
+D 3 4
+K 123980
+N
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 87564
+N
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 144908
+D 3 4
+N
+N
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 116300
+N
+N
+D 2 4
+N
+N
+D 0 4
+K 173644
+N
+D 0 3
+D 0 3
+D 2 4
+N
+N
+N
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 396810
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 0 4
+D 0 4
+N
+N
+D 5 6
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 3 4
+N
+D 1 4
+K 91404
+N
+D 1 5
+N
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 206090
+D 1 4
+N
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 206090
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 3 4
+N
+D 3 4
+N
+D 0 4
+K 156428
+N
+N
+D 0 5
+N
+D 3 4
+N
+D 1 2
+N
+D 0 2
+K 213770
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 4
+K 213770
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+D 3 5
+N
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+K 126476
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 5 6
+N
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+N
+D 1 4
+K 123980
+N
+D 1 5
+N
+N
+N
+D 1 4
+N
+D 0 4
+K 210058
+N
+D 1 4
+N
+D 0 3
+D 0 3
+D 1 4
+N
+N
+D 1 5
+N
+N
+D 2 4
+N
+D 1 3
+D 0 3
+D 1 4
+N
+D 1 4
+D 1 4
+N
+N
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+N
+N
+D 0 4
+K 189004
+N
+D 0 3
+D 0 3
+N
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 4
+K 217738
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+N
+D 0 5
+N
+D 2 4
+N
+D 1 3
+D 0 3
+N
+D 0 4
+D 0 4
+N
+N
+D 0 4
+D 0 4
+D 0 4
+N
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+N
+D 1 4
+K 87564
+N
+D 2 5
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+N
+N
+N
+N
+D 1 5
+N
+D 0 5
+N
+N
+D 1 4
+N
+D 0 4
+N
+D 1 3
+K 417929
+N
+D 1 4
+N
+D 0 3
+D 0 3
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+D 1 4
+D 0 4
+D 1 5
+N
+D 0 5
+D 0 5
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 1 6
+N
+D 5 6
+N
+D 4 5
+N
+D 4 5
+N
+D 1 5
+N
+D 4 5
+N
+N
+D 1 4
+K 73256
+K 44584
+N
+N
+D 5 6
+N
+D 1 6
+N
+D 5 6
+N
+D 3 5
+N
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 44584
+N
+D 1 5
+N
+N
+D 3 4
+K 44584
+D 1 4
+N
+N
+D 1 6
+N
+D 5 6
+N
+N
+D 2 5
+N
+D 1 5
+N
+D 4 5
+N
+D 2 4
+K 58024
+N
+D 2 5
+N
+D 1 5
+N
+N
+D 2 4
+K 44584
+D 1 4
+N
+D 1 6
+N
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+D 3 4
+K 58024
+N
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+K 58024
+N
+D 1 5
+N
+D 0 4
+D 0 4
+D 1 5
+N
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 5 6
+N
+D 0 6
+N
+D 4 5
+N
+D 4 5
+N
+D 4 5
+N
+D 0 5
+N
+N
+D 3 4
+K 85272
+K 52760
+N
+N
+D 5 6
+N
+D 5 6
+N
+D 0 6
+N
+D 3 5
+N
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 52760
+N
+N
+D 0 5
+N
+D 3 4
+K 52760
+N
+D 0 4
+D 0 4
+N
+N
+D 5 6
+N
+D 0 6
+N
+N
+D 2 5
+N
+D 4 5
+N
+D 0 5
+N
+D 2 4
+K 58520
+N
+D 2 5
+N
+N
+D 0 5
+N
+D 2 4
+K 52760
+N
+D 0 4
+D 0 4
+N
+N
+D 0 6
+N
+N
+D 4 5
+N
+D 1 5
+N
+D 0 5
+N
+D 3 4
+K 58520
+N
+N
+D 1 5
+N
+D 0 5
+N
+D 2 4
+K 58520
+N
+D 1 5
+N
+D 0 4
+D 0 4
+N
+D 0 5
+D 0 5
+N
+D 4 6
+N
+D 3 6
+N
+D 2 6
+N
+D 1 6
+N
+D 0 6
+N
+D 3 5
+N
+D 2 5
+N
+D 1 5
+N
+D 0 5
+C
