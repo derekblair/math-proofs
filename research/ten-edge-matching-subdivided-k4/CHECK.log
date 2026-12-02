@@ -1,0 +1,11 @@
+{
+  logs: {
+    pinned: 168,
+    twoHeavy: 30,
+    twoLight: 30,
+    oneTiny: 72,
+    oneMedium: 72,
+    dense: 18
+  },
+  nonzero: 110
+}
