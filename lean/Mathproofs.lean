@@ -43,3 +43,5 @@ import Mathproofs.Combinatorics.TournamentStarForestQueue
 import Mathproofs.Combinatorics.TournamentDiameterFourArithmetic
 
 import Mathproofs.Combinatorics.TournamentDiameterFourModerate
+
+import Mathproofs.Combinatorics.TournamentDiameterFourCenter
