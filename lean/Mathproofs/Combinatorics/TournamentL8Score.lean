@@ -229,9 +229,9 @@ theorem L8Placement.toNumbered (C : L8Placement A) : L8Numbered A := by
   refine ⟨⟨f,hinj⟩,?_⟩
   intro i j h
   have he := h
-  simp only [l8Arcs, List.mem_cons, List.mem_singleton, Prod.mk.injEq] at he
+  simp only [l8Arcs, List.mem_cons, Prod.mk.injEq] at he
   change A (f i) (f j)
-  rcases he with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+  rcases he with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | hnil
   · exact C.torso.e32
   · exact C.torso.e12
   · exact C.torso.e01
@@ -249,6 +249,7 @@ theorem L8Placement.toNumbered (C : L8Placement A) : L8Numbered A := by
   · exact (C.out_clear _ (o15.property)).2.2.2
   · exact (C.out_clear _ (o16.property)).2.2.2
   · exact (C.out_clear _ (o17.property)).2.2.2
+  · exact False.elim (by simpa using hnil)
 
 
 /-- Kernel-ready statement separating the verified Hall side from the
