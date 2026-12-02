@@ -38,7 +38,7 @@ theorem exists_descending_bundle_reindex (n : ℕ) (d : Fin n → ℕ) :
     have h := p.getElem_idxBij_eq_getElem (hs i)
     change base[(p.idxBij (hs i)).val] = sorted[(hs i).val] at h
     have h' : (List.ofFn d)[(p.idxBij (hs i)).val]'(
-        by simpa only [← baseLen] using (p.idxBij (hs i)).isLt) =
+        (p.idxBij (hs i)).isLt) =
           sorted[(hs i).val] := h
     simpa [List.getElem_ofFn,e,E,hb] using h'
   have eq : List.ofFn (fun i => d (e i)) = sorted := by
