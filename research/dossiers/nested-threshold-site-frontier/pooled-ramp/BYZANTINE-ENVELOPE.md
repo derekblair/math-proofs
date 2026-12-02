@@ -76,10 +76,12 @@ available rank is
 ```
                 rho_i=max(0,min(2,7−L_i)).
 ```
-The decoder recovers precisely when total rank is at least five.
-For a smaller rank it does not merely fail a heuristic rule:
-the Moore/ramp model has perfect privacy for that available vector,
-so it cannot determine the sender's secret even off line.
+The designated decoder recovers precisely when total rank is at least five.
+For smaller rank the available **symbol vector alone** does not determine
+the secret, because the Moore/ramp code gives exact privacy for that
+vector. The negative statement is about this code and response interface,
+not information-theoretic secrecy of the full computational envelope or
+impossibility for arbitrary alternative encodings.
 
 With one whole credential domain unavailable, the three other
 domains start at total rank six. A failure needs a loss of at
