@@ -1,0 +1,48 @@
+# Two symbols are necessary on the pinned 151-position layout
+
+**Status:** written proof, not yet independently reviewed or checked in Lean. The matching two-symbol construction is in [TWO-SYMBOL-LAYERED-DUAL.md](TWO-SYMBOL-LAYERED-DUAL.md). The lower bound is for scalar linear sharing of one field element on this exact layout, over any field. It does not cover nonlinear schemes, other 151-position layouts, average width, worst-case bytes after an encryption envelope, or security of that envelope.
+
+## Statement and dual model
+
+The four domains have singleton site counts (27,27,27,28); the two-domain site multiplicities for 01,02,03,12,13,23 are (4,4,3,4,3,3). Sites contain no other coordinates. Assume perfect privacy for one full exposed domain plus any 63 sites, and recovery after any 38 site erasures or one full domain erasure plus any eight site erasures. The lower bound already follows from these requirements; it does not need the second perfect-privacy profile (two full domains plus 28 sites).
+
+A scalar linear scheme is represented by a nonzero secret vector and one vector per slot. A coalition reconstructs iff its span contains the secret vector; otherwise it is perfectly private. Use the dual of this represented matroid, retaining the secret element distinguished. If the original representation has full-row-rank matrix M, a basis matrix for its nullspace represents the dual. For a participant set X, the dual rank formula gives
+`r*(X+s)-r*(X)=1-(r(Y+s)-r(Y))`, where Y is the participant complement of X. Thus dual X reconstructs exactly when original Y is private. The secret is neither a loop nor a coloop (the empty set is private and the full set reconstructs), so its dual vector s is nonzero. We use only:
+
+* Any union of at most 38 full physical sites is dual-private.
+* Any full domain together with at most eight further full sites is dual-private.
+* After omitting domain g, any set of exactly `130 - singletons(g) - 63` surviving sites with all their remaining slots is dual-qualified. This count is 39 for g=3 and 40 otherwise.
+
+Subsets of private sets stay private. Denote the full span of the slots in domain h by V_h.
+
+## The 39-dimensional core
+
+After omitting domain 3 there are 90 single-coordinate sites, 30 in each of domains 0,1,2; call their set S. Every 39 of their vectors span s and every 38 fail to span s. Any 39 vectors from S are independent: a dependence would allow deletion of one without changing the span. Also their total span W has dimension exactly 39. If 40 independent vectors existed, the intersection of their 40 coordinate hyperplanes would be zero, yet each would contain s. In particular any 39 of S form a basis of W.
+
+For h in {0,1,2}, let W_h be the span of its 30 vectors from S. Then V_h intersects W in exactly W_h: a larger intersection makes the image of W modulo V_h have dimension at most eight. The images of S span that quotient, so a choice of at most eight of those sites together with domain h would recover s. That contradicts dual privacy.
+
+For g in {0,1,2}, let U_g be the span of all surviving single-coordinate sites after omitting g. Every 40 of their 93 vectors span s, so dim U_g is at most 40 by the same coordinate-hyperplane argument. At least 54 original singletons from domains other than g and 3 lie in S and in U_g. They contain a basis of W, so W is contained in U_g.
+
+## The sharp nine-site test
+
+Fix h in {0,1,2} and omit a different g in {0,1,2}. Observe the 38 sites of h and two further original singleton sites outside h and g, always taking all surviving slots at the selected sites. This qualified 40-site set contains the full domain h plus exactly nine additional vectors at different sites: four partner slots at the double sites shared with the remaining domain in {0,1,2}, three partner slots at double sites shared with 3, and the two further singletons. These nine vectors are independent modulo V_h. If they were dependent there would be a basis of at most eight among them, giving reconstruction from full h and at most eight further sites, forbidden. This works for either choice of g and for every h in {0,1,2}. In particular every double site has a two-dimensional span: its non-h slot is nonzero modulo V_h, and for the h slot one uses the same test with the other endpoint as h if it is in {0,1,2}. For an h3 site the h slot is instead nonzero because it belongs to S.
+
+## The common extra dimension
+
+At any double site, its plane cannot be contained in W. Otherwise choose any basis of W from 39 S sites avoiding that site. If the plane is two-dimensional then some two-coordinate minor of its basis matrix in these coordinates is nonzero. The 37 other S sites and the double site would span W and recover s, violating the 38-site privacy bound.
+
+At a double site ij with i,j in {0,1,2}, its plane must meet W nontrivially. Otherwise 38 S sites plus this double site, omitting domain 3, do not recover s: the sum of their 38-dimensional span with a plane disjoint from W intersects W only in the 38-dimensional span. Qualification gives a contradiction. If one of the two slots lay in W, the plane would meet W in just that line. The slot then lies in W_i or W_j by the intersection equality. Choose the 38 S sites to contain that endpoint's 30 basis sites, again making reconstruction impossible. So both slots lie outside W. They belong respectively to U_j and U_i because each becomes the only coordinate at that site when the opposite domain is omitted. The nonzero intersection of their plane with W makes their images in the ambient quotient by W proportional. Thus U_i=U_j. All three pairs occur, so write U=U_0=U_1=U_2, of dimension 40; every slot lies in U (each singleton or half of a double survives as a singleton under a suitable omission from {0,1,2}, or already lies in W).
+
+At an h3 double site the h slot lies in W, and the 3 slot lies outside W by the plane obstruction. In all cases the double-site plane P_x meets W in a line L_x.
+
+## The common vector forced by privacy
+
+Choose a nonzero quotient coordinate `q:U -> F` with kernel W. Each two-dimensional P_x cuts the affine slice q=1 in an affine line A_x of direction L_x. For any distinct double sites x,y, choose a basis of W from S excluding those sites. If the sum P_x+P_y intersected W in dimension at least three, a nonzero three-coordinate minor would let 36 of these basis sites, plus the two double sites, span a set containing W. That contradicts 38-site privacy. Therefore dim `(P_x+P_y) intersect W` is at most two. If L_x,L_y are distinct, representatives a,b in A_x,A_y satisfy `a-b in span(L_x,L_y)`, because this intersection already contains the two lines. This is exactly the assertion that A_x and A_y meet.
+
+Take three anchor sites of type h3. Their L_x are three independent S lines (any three from S extend to a basis). Their affine lines meet pairwise and are concurrent: three pairwise distinct intersection points would put all three directions in the two-dimensional direction space of their affine triangle. Write t for the common point. For every other double site x, at least two anchor directions are independent modulo L_x, since the three anchor directions are independent. These two anchors each meet A_x. Two different intersection points would force L_x into the span of the two anchor directions, ruled out by independence modulo L_x. Thus A_x contains t. In particular t is in every double-site plane, and t is not zero since q(t)=1.
+
+## Contradiction
+
+For each h in {0,1,2}, take two double sites of one fixed type hj with j in {0,1,2} distinct from h. The sharp nine-site test proves their partner vectors independent modulo V_h, so the images of those two planes in U/V_h are distinct one-dimensional subspaces. Both contain the image of t. Consequently t belongs to V_h. This holds for all three h. Now at any site of type ij within {0,1,2}, the plane contains t. Its intersection with V_i is exactly the span of the i slot, since the j slot is nonzero modulo V_i by the nine-site test. Likewise its intersection with V_j is exactly the span of the j slot. Both spans must contain t, so the slots are proportional, contrary to the two-dimensional plane. This rules out every scalar linear scheme on the stated layout.
+
+The obstruction is from the simultaneous 38-site and one-domain-plus-eight recovery requirements together with one-domain-plus-63 privacy. It uses no computational infeasibility assumption and no restriction to polynomial evaluations.
