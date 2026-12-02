@@ -167,11 +167,11 @@ theorem exists_L8_placement (T : Tournament A)
   have pool_out (v : V) : outPool A U v = outPool A Finset.univ v \ F := by
     ext z
     simp only [outPool, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_univ, true_and]
-    exact and_comm _ _
+    exact and_comm
   have pool_in (v : V) : inPool A U v = inPool A Finset.univ v \ F := by
     ext z
     simp only [inPool, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_univ, true_and]
-    exact and_comm _ _
+    exact and_comm
   have hX : X ⊆ U := by
     intro z hz
     exact (Finset.mem_filter.mp hz).1
