@@ -44,12 +44,24 @@ def det (P Q R : List State) : Int :=
   let (a,b) := lead (R.getLast?.getD origin)
   (u-x)*(b-y) - (v-y)*(a-x)
 
+
+def markEq (P Q : Mark) : Bool :=
+  let (u,x,y,z) := P
+  let (v,a,b,c) := Q
+  decide (u=v) && decide (x=a) && decide (y=b) && decide (z=c)
+
+def endEq : Option State → Option State → Bool
+  | some a, some b => markEq (mark a) (mark b)
+  | _, _ => false
+
+def phasesDistinct (S : List Mark) : Bool :=
+  decide (S.Pairwise (fun a b => markEq a b = false))
+
 def valid (P Q R : List State) : Prop :=
-  P.length = 17 ∧ Q.length = 49 ∧ R.length = 49 ∧
-  P.head? = some origin ∧ Q.head? = some origin ∧ R.head? = some origin ∧
-  (P.getLast?.map mark) = (Q.getLast?.map mark) ∧
-  (P.getLast?.map mark) = (R.getLast?.map mark) ∧
-  (phases P Q R).Nodup ∧ det P Q R = -8
+  (decide (P.length = 17) && decide (Q.length = 49) && decide (R.length = 49) &&
+   endEq P.head? (some origin) && endEq Q.head? (some origin) && endEq R.head? (some origin) &&
+   endEq P.getLast? Q.getLast? && endEq P.getLast? R.getLast? &&
+   phasesDistinct (phases P Q R) && decide (det P Q R = -8)) = true
 
 instance (P Q R : List State) : Decidable (valid P Q R) := by
   unfold valid
