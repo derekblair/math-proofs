@@ -164,3 +164,60 @@ leaves in 76 modules).
   split (edges add over the two sides), vertex deletion, dense-free = no 7-set with ≥ 18 edges; (v) the (2,5) equality
   case ⇒ both sides K6.
 * ChordCheck.lean (stack-machine variant) is kept only as the timing experiment; the binary T is the route.
+
+## Rev 7 (2026-12-01 21:28 PST) — plans for the remaining Lean pieces
+### 7.1 Infrastructure: Mathlib modules within 1000 MiB
+`module` files + `lean --setup <json>` (K4D11/KGLow pattern; json from lean/tools/gen_setup.py, a copy of kglow's).
+c.sh gets a SETUP=1 mode: generate the json for the target, then run the same runner with `-DElab.async=false
+--setup=…`. Gate unchanged. Step 0: measure one tiny Mathlib module (Paths + Walk) — must be ≤ 1000 MiB or the Mathlib
+parts are re-planned. Core modules (ChordSound, CH) stay plain (they are 450–782 MiB).
+### 7.2 Mathlib bridge for §S (modules K4D10M.*)
+- M1 `Cyc8`: `c8_of_eight` (8 injective vertices with cyclic adjacency ⇒ ∃ u (p : G.Walk u u), p.IsCycle ∧ p.length = 8)
+  — already compiled once (plain imports, 1602 MiB, discarded).
+- M2 `Bridge`: for G : SimpleGraph (Fin n) [DecidableRel], gOf G a b := decide (∃ h : a < n ∧ b < n, G.Adj ⟨a,_⟩ ⟨b,_⟩).
+  Lemmas: symmetric, loopless; (no 8-cycle in G) → C8free n (gOf G) via M1 (nodupB → Nodup → injective getD);
+  minDegree ≥ 4 → hdeg (filter length over List.range n = card neighborFinset, via Finset.map Fin.valEmbedding).
+- M3 `Relabel`: a cycle of length L in G (support list s, Nodup, length L) extends to σ : Equiv.Perm (Fin n) with σ i = s_i
+  for i < L (Equiv.extendSubtype; complement cards n − L); G' := G.comap σ.symm-embedding has the cycle 0…L−1, is iso to G
+  (C8-freeness and min degree preserved).
+- M4 `CHM`: ∀ n ∈ [9,13], G on Fin n, minDegree ≥ 4, C8-free ⇒ no cycle of length L ∈ [9, n] (from CH + M2 + M3).
+- M5 `D2C`: + K4D11 `dirac_two_connected_cycle` (check exact hypothesis form) ⇒ 2-connected δ ≥ 4 on 8…13 ⇒ C8.
+### 7.3 Ladder induction (K4D10M.Ladder)
+Statement LAD(n), n ≤ 13: G on Fin n (or Finset of a type), C8-free, dense-free (no 7-set with ≥ 18 edges) ⇒ |E| ≤ U(n).
+Pieces: (a) vertex deletion: |E(G)| = |E(G − v)| + deg v; (b) cut vertex: if G − s disconnected, V − s = A ⊔ B with no
+A–B edges, |E| = |E(G[A+s])| + |E(G[B+s])|; (c) disconnected: |E| = |E[A]| + |E[B]|; (d) "no cut vertex, connected,
+n ≥ 3" = 2-connected in M5's sense; (e) induction over n by strong induction on Fintype.card with induced subgraphs on
+Finsets (avoid Fin re-indexing by stating LAD for Finsets S of an arbitrary Fintype V: G.induce S). Base: n ≤ 7 by
+C(n,2) and dense-freeness at 7. Consequences: (1,6), (0,7), (2,5)-equality (both sides complete K6 ⇒ Q ≅ K6·K6, stated
+as: ∃ s, two 5-sets, G[A+s] and G[B+s] complete). Estimated 600–900 LOC, ~8 modules.
+### 7.4 gen43 certificate trees (K4D10G.*)
+Census (search/gen43_reasons.py, all 142 non-star vectors): 1,266,578 R1 prunes inside the labelling recursion; 47,849
+complete-labelling leaves: R2-empty with a cheap reason 47,700 (an uncovered C[Q]-edge whose endpoints are each
+singleton-bad, i.e. every S containing them has a bad path), R2-empty hard 1, R5 91, R3 57.
+Plan: certificate = labelling tree with, per node, the candidate labels rejected by R1 with an explicit witness
+(Q-path list + U-path record) — too many (1.27 M). Instead R1 is checked by evaluation against PRECOMPUTED tables
+(pj, UP) that are supplied as data with per-entry witnesses (tables are used positively only, so a table that
+under-approximates is sound): each table entry is checked once (paths: list checks; U-paths: connector lower bounds
+from SL/triple pigeonhole as explicit arithmetic). The kernel then evaluates the labelling recursion on concrete data
+(as Check43b), split into subtrees by labelling prefix (state = partial label vector) with split lemmas as in ChordSound.
+Soundness proof needed for: tables ⇒ C8 (R1/R2/R3 via r1_sound-style list lemmas), R4/R5 counting, recursion
+completeness (every labelling is visited). Measured node cost (DecMed) ≈ 1.5 MiB/node ⇒ ≤ ~350 nodes/module; total
+labelling nodes ≈ 1.3 M candidate tests / 16 ≈ 80–100 k nodes ⇒ ~300 modules. Cost reduction before building:
+symmetry of Q (automorphisms) and of U (F-automorphisms), and stronger early R2 checks.
+### 7.5 §T symmetry reduction
+Degree-sorting inside the four blocks (SORTB) reduced 32.2 M → 15.0 M nodes, 32 survivors (all hub-type) — not enough.
+Next: (i) §U-style up-closed leaf "no admissible pair already" (P is up-closed) — that turns many deep branches into
+leaves; (ii) lexicographic row order inside blocks. Target ≤ 200 k nodes before Lean (ChordSound-style, ~250 modules).
+### 7.6 §U
+268 k nodes, 18.6 k QH leaves (kernel QH ≈ 128×128 scan per leaf: too slow). Plan: QH-leaf certificate = for each
+Ham-free S, the vertex set X(S) and an uncovered edge, i.e. a witness list per S (≤ 128 entries); or reduce by applying
+QH leaves only at e-edge complete graphs and canonical augmentation. Defer until 7.1–7.3 are built.
+### Order: 7.1 step 0 → 7.2 M1–M4 → 7.3 → (7.5, 7.6 reductions in C) → 7.4.
+
+## Rev 8 (2026-12-01 21:39 PST): 7.2 DONE (native, Neon review pending)
+- M1 Cyc8 (671 MiB), M2 Bridge (gOf, gOf_symm/loop, c8free_of, hdeg_of, relabel_g; 737 MiB), M4 CHM (chM; 767 MiB),
+  M5 D2C (d2c, imports KGLow.Woodall_Dirac; 811 MiB). M3 Relabel was folded into Bridge.relabel_g. Axioms std.
+- KGLow oleans: snapshot copy /tmp/K4D10/kglow_olean of /tmp/KGLOW/olean (read-only use; sources in the Woodall dossier
+  of the same repo). c.sh KGL=1 adds them to the setup.
+- CH certificate modules rebuilt as `module` (needed so Mathlib-side modules can import them): 116/116, max 568 MiB.
+- Next: 7.3 LAD.

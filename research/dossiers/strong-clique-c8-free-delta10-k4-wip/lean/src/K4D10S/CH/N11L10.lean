@@ -1,5 +1,8 @@
-import K4D10S.CH.N11L10S0
-set_option Elab.async false
+module
+
+public import K4D10S.CH.N11L10S0
+
+public section
 set_option maxRecDepth 200000
 namespace K4D10S.CS.N11L10
 open K4D10S.CS
@@ -12,3 +15,4 @@ theorem ch (g : Nat → Nat → Bool) (hsym : ∀ a b, g a b = g b a) (hloop : �
   have hI' : Inv g 5731509298398747219325158082687721855917556226 0 := hI
   exact (chk_sound 11 hn g hsym hloop hdeg hfree s0_t 5731509298398747219325158082687721855917556226 0 · s0_ok) hI'
 end K4D10S.CS.N11L10
+end

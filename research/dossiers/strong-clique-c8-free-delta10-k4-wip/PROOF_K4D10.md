@@ -332,6 +332,20 @@ alone suffices; ladder3.py's pancyclic/EG line is redundant), and U(13) = 39 nee
   bridge for C8free / min degree, and LADDER2/3 as Lean inductions (split at a cut vertex, vertex deletion).
 - §T re-run with the fixed dense routine (ps20b.out): identical, 32,169,748 nodes, 220 survivors, 0 non-hub.
 
+### §S addendum 2 (2026-12-01 21:39 PST): D2C and CH are Lean theorems about Mathlib graphs (native, Neon review pending)
+- **K4D10M.chM** (lean/src/K4D10M/CHM.lean): for 9 ≤ n ≤ 13, G : SimpleGraph (Fin n) with ∀ v, 4 ≤ G.degree v and
+  ¬ cycleGraph 8 ⊑ G, and 9 ≤ L ≤ n: ¬ cycleGraph L ⊑ G. Proof: K4D10M.relabel_g (Bridge.lean) relabels a copy of
+  cycleGraph L onto 0…L−1 (σ = Equiv.extendSubtype, G' = G.comap σ, Copy G' G) and turns G' into the Bool form
+  gOf G' (symmetric, loopless, min degree ≥ 4 via an injOn into neighborFinset, C8free via Cyc8.c8_of_eight); then
+  interval_cases dispatches to the 15 certificate theorems K4D10S.CS.N{n}L{L}.ch.
+- **K4D10M.d2c** (D2C.lean): for 8 ≤ n ≤ 13, G : SimpleGraph (Fin n), KGLow.IsTwoConnected G and min degree ≥ 4 ⇒
+  cycleGraph 8 ⊑ G. Dirac (KGLow.dirac_two_connected_cycle, s = 4, from the Woodall dossier) gives a cycle of length
+  ≥ min(n, 8) = 8 and ≤ n; length 8 is the claim, length 9…n contradicts chM.
+- Axioms of relabel_g, chM, d2c: [propext, Classical.choice, Quot.sound] (K4D10M/Axioms.lean). No sorry/admit/native_decide.
+- Build: module + --setup; Bridge 737 MiB, CHM 767 MiB, D2C 811 MiB, Axioms 759 MiB, all under the 1000 MiB cap. CH certificate
+  modules rebuilt in module mode: 116/116 rc = 0, max 568 MiB.
+- Remaining informal in §S: LADDER2/3 as Lean inductions (LEAN_PLAN 7.3).
+
 ## §U. (4,3) Q-list completeness without the atlas (computational; 2026-12-01 21:21 PST; native, Neon review pending)
 **What is needed.** §H/§J/§P close every job (Q, F), where Q runs over the networkx-atlas list: connected graphs on 6 or 7
 vertices with 12–17 edges (365 graphs), plus K5+K3, K5+P3 and K5−e+K3. Completeness means every possible Q is

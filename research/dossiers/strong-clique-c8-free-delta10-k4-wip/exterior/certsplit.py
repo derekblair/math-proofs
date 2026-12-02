@@ -45,17 +45,24 @@ top=skel(B,A0,0,0)
 os.makedirs(OUT,exist_ok=True)
 base=f'N{n}L{L}'
 for k,(x,A,F) in enumerate(subs):
-    open(f'{OUT}/{base}S{k}.lean','w').write(f'''import K4D10S.ChordSound
-set_option Elab.async false
+    open(f'{OUT}/{base}S{k}.lean','w').write(f'''module
+
+public import K4D10S.ChordSound
+
+@[expose] public section
 set_option maxRecDepth 200000
 namespace K4D10S.CS.{base}
 def s{k}_t : T := {lean(x)}
 theorem s{k}_ok : chk {n} s{k}_t {A} {F} = true := by decide +kernel
 end K4D10S.CS.{base}
+end
 ''')
-imports='\n'.join(f'import K4D10S.CH.{base}S{k}' for k in range(len(subs)))
-open(f'{OUT}/{base}.lean','w').write(f'''{imports}
-set_option Elab.async false
+imports='\n'.join(f'public import K4D10S.CH.{base}S{k}' for k in range(len(subs)))
+open(f'{OUT}/{base}.lean','w').write(f'''module
+
+{imports}
+
+public section
 set_option maxRecDepth 200000
 namespace K4D10S.CS.{base}
 open K4D10S.CS
@@ -68,5 +75,6 @@ theorem ch (g : Nat → Nat → Bool) (hsym : ∀ a b, g a b = g b a) (hloop : �
   have hI' : Inv g {A0} 0 := hI
   exact {top} hI'
 end K4D10S.CS.{base}
+end
 ''')
 print(base,'subs',len(subs),'tree leaves/size',st(B))

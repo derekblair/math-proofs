@@ -1,3 +1,5 @@
+module
+
 /-
 K4D10S.ChordSound — binary certificate trees for Lemma CH(n) with a SOUNDNESS PROOF (core Lean, no Mathlib).
 Graph: any `g : Nat → Nat → Bool`, symmetric, loopless; vertices are 0…n−1 (n ≤ 16).
@@ -5,7 +7,9 @@ Graph: any `g : Nat → Nat → Bool`, symmetric, loopless; vertices are 0…n�
 Theorem `chk_sound`: if `chk n t (cyc L) 0 = true`, then no such g with min degree ≥ 4 (on 0…n−1) and C8free contains
 the cycle 0,1,…,L−1. native, Neon review pending.
 -/
-set_option Elab.async false
+
+@[expose] public section
+
 namespace K4D10S.CS
 
 def has (A a b : Nat) : Bool := A.testBit (16 * a + b)
@@ -262,3 +266,5 @@ theorem cyc_inv (g : Nat → Nat → Bool) (hsym : ∀ a b, g a b = g b a) (L : 
   simp [has_zero]
 
 end K4D10S.CS
+
+end

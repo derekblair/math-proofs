@@ -219,3 +219,30 @@ Binding checks, done natively; Neon must re-check them all:
 5. The shape lemma (i) is hand-done. Easy, but it should go into Lean as an explicit finite case split on partitions.
 6. The permutation maps send a survivor to a list entry. The closures of list entries come from gen43 etc., which are
    label-invariant statements; Lean needs a transport lemma (cell closure under graph isomorphism).
+
+## E34 (2026-12-01 21:28 PST) — critique of LEAN_PLAN rev 7
+1. 7.1 is a hard prerequisite: if a minimal Mathlib module exceeds 1000 MiB even with module+--setup, 7.2/7.3 must be
+   replanned (fallback: state everything for g : Nat → Nat → Bool in core Lean and do the "Mathlib" step only as a final
+   thin statement). Measure first. ✔ ordering already reflects this.
+2. 7.2 M3 relabelling: Equiv.extendSubtype needs a card equality on complements; easy but fiddly. Alternative that avoids
+   it: state CH for g on Nat with the cycle given as any injective list c (relabel inside core Lean by composing g with an
+   explicit Nat permutation built from c). Keep as fallback.
+3. 7.3 "2-connected" must match the Dirac lemma's hypothesis literally; check K4D11's statement before writing LAD. If its
+   notion differs (e.g. Preconnected + no cut vertex on a Finset), adapt (b)/(d).
+4. 7.3 dense-free at n = 7 base: U(7) = 17 needs "no 7-set with ≥ 18 edges", which is the hypothesis itself — fine.
+5. 7.4 numbers are estimates; the per-node 1.5 MiB was for the full reflective checker without precomputed tables, so the
+   module count could be lower. Must measure on one vector before committing. The 1 hard R2 leaf needs its own reason.
+6. 7.5/7.6 are not Lean-ready; no modules until node counts drop.
+7. Verdict: plans 7.1→7.2→7.3 survive (with the 7.1 measurement as a gate); 7.4–7.6 need measurements first.
+
+## E35 (2026-12-01 21:39 PST): critique of the 7.2 bridge (native, Neon review pending)
+1. Statement fidelity: chM and d2c are stated with Mathlib's SimpleGraph, degree and `cycleGraph k ⊑ G` (IsContained),
+   the standard notions; the only non-Mathlib notion is KGLow.IsTwoConnected (card ≥ 3, connected, every vertex-deleted
+   induced subgraph preconnected), which is the usual 2-connectivity. OK.
+2. Trust: d2c depends on the Woodall dossier's Dirac proof through a snapshot of its oleans built by another line. The
+   axiom check is transitive, so a broken upstream would show up only if it used sorry; a stale snapshot is harmless as
+   long as the snapshot itself type-checks (it did, since D2C compiled against it). To reproduce from scratch one must
+   build KGLow.Woodall_Dirac's closure first. Recorded, not a soundness gap.
+3. gOf is noncomputable (classical); that is fine because the certificates take g as a variable and are checked by
+   decide only on the concrete certificate data, never on g.
+4. Not covered yet: LADDER2/3 (7.3) and the consequences (0,7), (1,6), (2,5)-uniqueness as Lean statements.
