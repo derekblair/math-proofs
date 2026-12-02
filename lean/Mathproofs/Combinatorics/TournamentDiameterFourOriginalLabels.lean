@@ -27,7 +27,7 @@ private def sigmaLayout {K : Type*} (d e : K → ℕ) :
       | inl s => cases s; rfl
       | inr s => cases s; rfl
 
-private def layoutMap {K L : Type*} {d e : K → ℕ} {d' e' : L → ℕ}
+def layoutMap {K L : Type*} {d e : K → ℕ} {d' e' : L → ℕ}
     (h : K ≃ L) (hi : ∀ k, d k = d' (h k)) (ho : ∀ k, e k = e' (h k)) :
     WingVertex d e ≃ WingVertex d' e' :=
   (sigmaLayout d e).trans
@@ -36,7 +36,7 @@ private def layoutMap {K L : Type*} {d e : K → ℕ} {d' e' : L → ℕ}
       (h.sigmaCongr (fun k => Equiv.cast (congrArg Fin (ho k)))))).trans
       (sigmaLayout d' e').symm)
 
-private theorem layoutMap_exact {K L : Type*} {B : K → K → Prop} {B' : L → L → Prop}
+theorem layoutMap_exact {K L : Type*} {B : K → K → Prop} {B' : L → L → Prop}
     {d e : K → ℕ} {d' e' : L → ℕ}
     (h : K ≃ L) (hi : ∀ k, d k = d' (h k)) (ho : ∀ k, e k = e' (h k))
     (arcs : ∀ j k, B j k ↔ B' (h j) (h k)) (p q : WingVertex d e) :
@@ -70,7 +70,7 @@ private theorem layoutMap_exact {K L : Type*} {B : K → K → Prop} {B' : L →
     rw [F.injective hp',F.injective hq'] at hw
     exact hw
 
-private theorem layout_order {K Z : Type*} [Fintype K] [Fintype Z] {d e : K → ℕ}
+theorem layout_order {K Z : Type*} [Fintype K] [Fintype Z] {d e : K → ℕ}
     (equiv : WingVertex d e ≃ Z) :
     Fintype.card Z = Fintype.card K + (∑ k, d k) + (∑ k, e k) := by
   rw [Fintype.card_congr (equiv.symm.trans (sigmaLayout d e))]

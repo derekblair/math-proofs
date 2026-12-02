@@ -71,3 +71,7 @@ import Mathproofs.Combinatorics.TournamentDiameterFourMidpoint
 import Mathproofs.Combinatorics.TournamentDiameterFourEncoding
 
 import Mathproofs.Combinatorics.TournamentDiameterFourOriginalLabels
+
+import Mathproofs.Combinatorics.TournamentDiameterFourPureCore
+import Mathproofs.Combinatorics.TournamentDiameterFourPureOriginalLabels
+import Mathproofs.Combinatorics.TournamentDiameterFourMixedDeadlines
