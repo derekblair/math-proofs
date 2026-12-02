@@ -119,6 +119,7 @@ theorem slack_bounds (y : ℕ) (ys : List ℕ)
   have h₁ := total_plus_count_le_capacity (y :: ys) positive
   have h₂ := capacity_le_double_total (y :: ys) positive
   have h₃ := capacity_le_total_add_largest_add_count y ys positive sorted
+  simp only [List.sum_cons, List.length_cons] at h₁ h₂ h₃ ⊢
   omega
 
 variable {V : Type*} [DecidableEq V]

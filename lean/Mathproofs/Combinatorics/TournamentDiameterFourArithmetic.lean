@@ -114,7 +114,7 @@ theorem extreme_leaf_mass (X Y a u j z t : ℕ)
     (extreme : X + a + 1 ≤ u)
     (jLow : 2 ≤ j) (jHigh : j ≤ a)
     (pivot : u + t + 1 = z + j)
-    (prefix : j * z ≤ Y) :
+    (pfx : j * z ≤ Y) :
     (X + a + 2 ≤ z + j) ∧ (2 * X + 2 * a ≤ Y) := by
   have hz : X + (a - j) + 2 ≤ z := by omega
   have h1 : j * (X + (a - j) + 2) ≤ j * z := Nat.mul_le_mul_left _ hz
@@ -148,13 +148,13 @@ theorem extreme_large_floor (X Y a b s badIn badOut : ℕ)
 theorem extreme_small_floor_mass (X Y a b y₁ j z : ℕ)
     (hbX : b ≤ X) (jHigh : j ≤ a) (zMax : z ≤ y₁)
     (pivot : X + a + 2 ≤ z + j)
-    (prefix : j * z ≤ Y)
+    (pfx : j * z ≤ Y)
     (small : 2 * y₁ + 2 < X + arms a b) :
     (a + 6 < 2*j) ∧ (3*X + a < Y + b + 3) := by
   simp only [arms] at small
   have hj : a + 6 < 2*j := by omega
   have hz : X + 2 ≤ z := by omega
-  have hlow : j * (X + 2) ≤ Y := (Nat.mul_le_mul_left _ hz).trans prefix
+  have hlow : j * (X + 2) ≤ Y := (Nat.mul_le_mul_left _ hz).trans pfx
   have hX : 0 < X + 2 := by omega
   have hm := Nat.mul_lt_mul_of_pos_right hj hX
   have expand₁ : (2*j) * (X+2) = 2 * (j * (X+2)) := by ring
