@@ -86,3 +86,8 @@ exceeds the spare. ∎ So (3,4) is closed entirely by explicit lemmas (QH + Hub�
 All 233 QH-open (4,3) jobs are INFEASIBLE under typecp2 (search/cells43.jsonl). With §J, every cell at Δ=10 is now closed
 (computer-assisted, native, Neon review pending): the bound 7(Δ−3) = 49 holds at Δ=10 conditional on the typecp2 and geng runs.
 No Lean.
+
+## L. Independent second solver for (7,0) (2026-12-01 18:17 PST)
+search/exact70.sh: the exact typecp models (captured by relaxexport.py) for all 13 (7,0) residues are UNSAT under Exact
+(cutting-planes PB solver; big-M linearization in relaxpb.py), 0.7–32.7 s and 938–15,119 conflicts (search/exact70.out). This
+confirms the solver result but uses the same model, so it does not check the model's soundness.
