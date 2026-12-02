@@ -91,3 +91,45 @@ No Lean.
 search/exact70.sh: the exact typecp models (captured by relaxexport.py) for all 13 (7,0) residues are UNSAT under Exact
 (cutting-planes PB solver; big-M linearization in relaxpb.py), 0.7–32.7 s and 938–15,119 conflicts (search/exact70.out). This
 confirms the solver result but uses the same model, so it does not check the model's soundness.
+
+## M. (7,0): hand closure of all 13 residues (rev 5, 2026-12-01 ~19:10 PST; native, Neon review pending)
+Setting: U = 7, H − U edgeless, so every C-edge meets U. W = V(C) − U, and w.l.o.g. G = G[V(C)], so every G-neighbour of x ∈ U
+outside U is in W. n_x = #C-neighbours of x in W ≤ |N_W(x)| ≤ Δ − deg_U(x) =: cap_x. checks/w70d.py enumerates **all**
+vectors with Σ n = 29 + |F| (= need) and n ≤ cap that the weight-8/SDR abstraction leaves open: 13 vectors in 5 classes.
+Openness is downward closed (the SDR test is monotone in n), so a violating n dominates one of the 13. Notation:
+N^C_W(x) = C-neighbours of x in W. **At cap:** n_x = cap_x forces N_W(x) = N^C_W(x).
+**Sharp lemma (SL).** x ≁ y in U, A = {a ∈ W: xa ∈ C, a ≁ y}, B = {b ∈ W: yb ∈ C, b ≁ x}: min(|A|,|B|) ≤ 2.
+(If |A|,|B| ≥ 3 then a ~ b for all a, b by strong-cliqueness, and x a1 b1 a2 b2 y b3 a3 x is a C8.)
+**SL⁺.** If x ≁ y, y is at cap with N_W(y) = N^C_W(y), and |N^C_W(x)| − cap_y ≥ 3, then |N_W(x) ∩ N_W(y)| ≥ n_y − 2.
+(|A_yx| ≥ 3 forces |B| ≤ 2.) If instead both are at cap, |N_W(x) ∩ N_W(y)| ≥ min(n_x, n_y) − 2.
+**Lemma K4P** (PLAN §; already used for (6,1)): K = {k1..k4} a K4 in G[U], v ∈ U adjacent to none of K, R_k = N_W(k) ∩ N(v)
+with |R_k| ≥ 3 and Σ|R_k| > |N(v)|. Then some c lies in R_y ∩ R_z; with x, w the other two pick a ∈ R_x − c,
+b ∈ R_w − {a, c}: v a x y c z w b v is a C8.
+
+**Class 4 (vectors 9–11): G[U] = K4 on K = {0,1,2,6} + isolated {3,4,5}; m = (7,7,7,·,·,·,7) with one isolated v at 10.**
+n_k = 7 = cap for k ∈ K, and n_v = 10 with N(v) ⊆ W, so N(v) = N^C(v), |N(v)| = 10. SL on (k,v): |B| = |N^C(v) − N(k)|
+≥ 10 − 7 = 3, so |A| ≤ 2 and R_k ≥ 5. Σ = 20 > 10, so K4P gives a C8. ∎
+**Class 3 (vectors 2–8): G[U] = K4 on K = {1,2,4,5} + edge 03 + isolated 6.** The vectors force n_6 ≥ 9, and n_k ≥ 6 for
+k ∈ K with at most one 6; n_6 = 9 occurs only with all n_k = 7. If n_6 = 10: |B| ≥ 10 − 7 = 3, so R_k ≥ n_k − 2 ≥ 4, Σ ≥ 19.
+If n_6 = 9: every k is at cap, and SL gives R_k ≥ 5 (|A| ≤ 2) or R_k ≥ 7 (|B| ≤ 2), Σ ≥ 20. Both exceed |N(6)| ≤ 10, so
+K4P applies. ∎
+**Class 2 (vector 1): G[U] = K4 on K = {0,2,5,6} + pendant 1–0 + edge 34; m = (6,9,7,3,3,7,7).** At cap: 0 (6), 1 (9),
+2, 5, 6 (7). For k ∈ {2,5,6} (k ≁ 1): SL gives R_k := N_W(k) ∩ N_W(1) ≥ 5 (|A| ≤ 2) or ≥ 7 (|B| ≤ 2). Since |N_W(1)| = 9,
+any two of R_2, R_5, R_6 meet. Name them x, y, z; pick c ∈ R_y ∩ R_z, b ∈ R_z − c, a ∈ R_x − {b,c}:
+1 a x 0 y c z b 1 is a C8 (x0, 0y ∈ G[U]). ∎ (Lemma K4P′: v adjacent to exactly one vertex of the K4.)
+**Class 5 (vector 12): G[U] = K3 {1,2,3} + path 5–4–6 + isolated 0; m = (10,3,3,3,8,9,9).** At cap: 0 (10; N(0) ⊆ W,
+|N(0)| = 10), 4 (8), 5, 6 (9). SL on (0,4): |N(0) ∩ N(4)| ≥ 8 (|A| ≤ 2) or ≥ 8 − 2 = 6; on (0,5), (0,6): ≥ 7. Inside the
+10-set N(0): |N(4) ∩ N(5) ∩ N(0)| ≥ 6 + 7 − 10 = 3, and likewise |N(4) ∩ N(6) ∩ N(0)| ≥ 3. Pick c ∈ N(4)∩N(5)∩N(0),
+d ∈ N(4)∩N(6)∩N(0) − c, a ∈ N(0)∩N(5) − {c,d} (≥ 5 choices), b ∈ N(0)∩N(6) − {a,c,d} (≥ 4): 0 a 5 c 4 d 6 b 0 is a C8. ∎
+**Class 1 (vector 0): G[U] = {0,1} complete to {0,…,4} (K2 ∨ 3K1) + edge 56; m = (6,6,8,8,8,3,3).** At cap: 0, 1 (6) and
+2, 3, 4 (8, N_W = N^C_W). SL on pairs of {2,3,4}: |N_W(x) ∩ N_W(y)| ≥ 6. SL on (5,x), x ∈ {2,3,4}: either |B| ≤ 2
+(then ≥ 6 common) or |A| ≤ 2, and then n_5 ≥ 3 gives a C-neighbour of 5 adjacent to x. So N5x := N_W(5) ∩ N_W(x) ≠ ∅, and
+likewise N6y ≠ ∅.
+(α) If w ∈ N5x and d ∈ N6y with x ≠ y and w ≠ d: 5 w x 0 1 y d 6 5 is a C8.
+(β) Otherwise all six sets N5x, N6y are the same singleton {z}. Then SL(5,x) has |B| ≥ 8 − 1 = 7, so |A| ≤ 2, which forces
+n_5 = 3: z is a C-neighbour of 5 and 5's other C-neighbours w2, w3 see none of 2, 3, 4. For a ∈ N^C_W(2) − z, the C-edges
+5w2 and 2a need a G-edge: 5 ≁ 2, 5 ≁ a (a ∉ N(5)), w2 ≁ 2, so w2 ~ a. The same holds for 4. Pick c ∈ N_W(2) ∩ N_W(3)
+(≥ 6), a ∈ N_W(2) − {z, c}, b ∈ N_W(4) − {z, a, c}: w2 a 2 c 3 0 4 b w2 is a C8. ∎
+**Hence the (7,0) cell is closed with no solver** (abstraction w70d + SL + K4P/K4P′ + the class lemmas). Each lemma is a
+fixed explicit-witness argument (one to three cases, explicit 8-cycles), well inside the ≤ 100-leaf Lean style.
+Numeric side-conditions are checked in checks/hand70_check.py.

@@ -69,3 +69,22 @@ only by CP-SAT relaxations without Lean-checkable certificates. No PR until ever
 ## E21 (auto, 2026-12-01 17:09 PST)
 - (4,3) closure rests on 233 typecp2 INFEASIBLE results (CP-SAT, no certificate). Binding: these, the 13 (7,0) results and the
   geng facts must be listed as unverified computer steps in any claim.
+
+## E22 (rev 6, 2026-12-01 ~19:15 PST): self-review of PROOF §M ((7,0) by hand)
+Binding checks, done natively; Neon must re-check them all:
+1. Reduction to the 13 vectors: w70d enumerates every n with Σ n = need and n ≤ cap (not only minimal ones). SDR success is
+   monotone in n, so openness is downward closed and a violating n (Σ ≥ need) dominates an open m with Σ = need. ✓
+   Atlas F is up to isomorphism, so relabel before applying §M. ✓
+2. "At cap ⇒ N_W(x) = N^C_W(x)" needs every G-neighbour of x outside U to lie in W (w.l.o.g. G = G[V(C)]: deleting non-V(C)
+   vertices keeps C8-freeness, strong-cliqueness (joining edges have both ends in V(C)) and lowers degrees). ✓
+3. SL orientation: A_xy = C-neighbours of x not adjacent to y. Each use in §M was rechecked for which side is ≥ 3:
+   - class 4: |A_vk| ≥ 3 since |N(k) ∩ W| ≤ 7 < 10 = n_v − 2;
+   - class 3, n_6 = 9: both branches considered;
+   - class 1 (β): |B| ≥ 7.
+   checks/hand70_check.py asserts every number (ALL OK).
+4. Distinctness in every explicit 8-cycle: U-vertices are distinct by construction; W-vertices are chosen sequentially with
+   the stated slack (≥ 1 choice left each time). In (β), w2 ∉ N(2) ∪ N(4), so w2 ∉ {a, b, c}. ✓
+5. Class 1 (β) uses only C-edges 5w2 and 2a / 4b (cover), not C_in. ✓ Class 3 and class 4 use only K4P (K4P is itself native,
+   Neon review pending).
+6. Not yet done: the Lean formalization of SL, K4P, K4P′ and the class lemmas, plus the w70d abstraction tree at Δ=10 (K4D11 W70
+   tree style). The (7,0) closure is now solver-free but **not Lean**.
