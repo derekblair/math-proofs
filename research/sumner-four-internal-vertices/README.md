@@ -1,0 +1,7 @@
+# Compact reproducible four-internal-vertex Sumner proof
+
+`PROOF.md` gives the theorem, symbolic saturation and median semantics, primary literature comparison, and the all-orders analytic last family. Run `bash replay.sh` with Python 3, GCC with C++17 and GNU coreutils. One process at a time; each test has a 30-second cap. All local tournament words have width at most six. No independent computation on a large host ever takes place.
+
+The first model generator explicitly compares all permutations after forcing consecutive forward arcs (a necessary condition). The independent generator tests all labeled tournament words using max-forward subset DP, and their exact model rosters agree. The coverage engine orders leaf jobs by feedback credits; the independent arithmetic checks all nonempty type subsets against the largest guaranteed availability in that subset using the *same* outer injection/intersection loop. This is a check of the numeric inequalities independent of sorting, not a second independently coded injection enumerator. All terminal codes were matched to the expected signed orbit before the direct degree proof was applied. Case counts are labeled signatures, not isomorphism classes or concrete tournament hosts.
+
+A path's monotone spine comes from Reid–Wormald regardless of the exploratory no-window-leaf rows in the ledger. The star ledger alone is short by 54 labeled saturated codes; all correspond to the explicit degree-proof family, not actual counterexamples. This computation is not an end-to-end Lean verification.
