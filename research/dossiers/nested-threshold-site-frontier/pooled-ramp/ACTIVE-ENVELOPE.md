@@ -193,7 +193,7 @@ The factors 2 account for changing both challenge-bit games;
 e_int can alternatively be replaced by an appropriate
 Q-query integrity bound. The guard/thinner needs the same
 exact expected-time or truncated sampling convention as the
-passive proof. The floor still costs about 44.584 bits by
+passive proof. The floor still costs about 44.846 bits by
 itself; it is not a concrete bit-strength claim. Query/time
 loss for integrity and any decapsulation costs must be
 accounted for separately.
