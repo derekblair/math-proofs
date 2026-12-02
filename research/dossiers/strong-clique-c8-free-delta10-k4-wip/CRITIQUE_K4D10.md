@@ -246,3 +246,13 @@ Binding checks, done natively; Neon must re-check them all:
 3. gOf is noncomputable (classical); that is fine because the certificates take g as a variable and are checked by
    decide only on the concrete certificate data, never on g.
 4. Not covered yet: LADDER2/3 (7.3) and the consequences (0,7), (1,6), (2,5)-uniqueness as Lean statements.
+
+## E36 (2026-12-01 21:43 PST): doc glitches from indep_rest/VERDICT.md (no soundness gaps found)
+1. §M class 5: the SL bound on {0,4} was garbled. Correct: ≥ 8 if ≤ 2 C-neighbours of 0 miss N(4); ≥ 6 if ≤ 2
+   C-neighbours of 4 miss N(0); the proof needs only 6. Fixed, with SL stated by explicit sides instead of A/B.
+2. §M class 1: A/B roles swapped. Fixed: "≤ 2 C-neighbours of x miss N(5)" gives ≥ 6 common; "≤ 2 C-neighbours of 5 miss
+   N(x)" with n_5 ≥ 3 gives ≥ 1 common. The (β) step rewritten the same way. Logic unchanged.
+3. §T endpoint wording (E31 item 5) and §P R3 distinctness condition (E28) were already fixed.
+4. §U: the audit confirms the Q-list is all 365 connected 6/7-vertex graphs with 12–17 edges, so completeness is trivial;
+   §U search kept only as a cross-check, no further work.
+5. Audit also confirmed K7C, the §D 13-cell list, §M, K4P/K4P′ and §D (2,5).

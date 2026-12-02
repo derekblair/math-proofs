@@ -118,15 +118,18 @@ K4P applies. ∎
 any two of R_2, R_5, R_6 meet. Name them x, y, z; pick c ∈ R_y ∩ R_z, b ∈ R_z − c, a ∈ R_x − {b,c}:
 1 a x 0 y c z b 1 is a C8 (x0, 0y ∈ G[U]). ∎ (Lemma K4P′: v adjacent to exactly one vertex of the K4.)
 **Class 5 (vector 12): G[U] = K3 {1,2,3} + path 5–4–6 + isolated 0; m = (10,3,3,3,8,9,9).** At cap: 0 (10; N(0) ⊆ W,
-|N(0)| = 10), 4 (8), 5, 6 (9). SL on (0,4): |N(0) ∩ N(4)| ≥ 8 (|A| ≤ 2) or ≥ 8 − 2 = 6; on (0,5), (0,6): ≥ 7. Inside the
+|N(0)| = 10), 4 (8), 5, 6 (9). SL on the pair {0,4}: either at most 2 C-neighbours of 0 miss N(4), giving |N(0) ∩ N(4)| ≥ 10 − 2 = 8, or at most 2
+C-neighbours of 4 miss N(0), giving ≥ 8 − 2 = 6; so ≥ 6 in all cases (only 6 is used). [Erratum E36: earlier text garbled.]
+On {0,5} and {0,6}: ≥ min(10, 9) − 2 = 7. Inside the
 10-set N(0): |N(4) ∩ N(5) ∩ N(0)| ≥ 6 + 7 − 10 = 3, and likewise |N(4) ∩ N(6) ∩ N(0)| ≥ 3. Pick c ∈ N(4)∩N(5)∩N(0),
 d ∈ N(4)∩N(6)∩N(0) − c, a ∈ N(0)∩N(5) − {c,d} (≥ 5 choices), b ∈ N(0)∩N(6) − {a,c,d} (≥ 4): 0 a 5 c 4 d 6 b 0 is a C8. ∎
 **Class 1 (vector 0): G[U] = {0,1} complete to {0,…,4} (K2 ∨ 3K1) + edge 56; m = (6,6,8,8,8,3,3).** At cap: 0, 1 (6) and
-2, 3, 4 (8, N_W = N^C_W). SL on pairs of {2,3,4}: |N_W(x) ∩ N_W(y)| ≥ 6. SL on (5,x), x ∈ {2,3,4}: either |B| ≤ 2
-(then ≥ 6 common) or |A| ≤ 2, and then n_5 ≥ 3 gives a C-neighbour of 5 adjacent to x. So N5x := N_W(5) ∩ N_W(x) ≠ ∅, and
+2, 3, 4 (8, N_W = N^C_W). SL on pairs of {2,3,4}: |N_W(x) ∩ N_W(y)| ≥ 6. SL on the pair {5,x}, x ∈ {2,3,4}: either at most 2
+C-neighbours of x miss N(5) (then |N_W(5) ∩ N_W(x)| ≥ 8 − 2 = 6), or at most 2 C-neighbours of 5 miss N(x), and then
+n_5 ≥ 3 gives a C-neighbour of 5 adjacent to x (≥ 1 common). [Erratum E36: the A/B roles were swapped in the earlier text.] So N5x := N_W(5) ∩ N_W(x) ≠ ∅, and
 likewise N6y ≠ ∅.
 (α) If w ∈ N5x and d ∈ N6y with x ≠ y and w ≠ d: 5 w x 0 1 y d 6 5 is a C8.
-(β) Otherwise all six sets N5x, N6y are the same singleton {z}. Then SL(5,x) has |B| ≥ 8 − 1 = 7, so |A| ≤ 2, which forces
+(β) Otherwise all six sets N5x, N6y are the same singleton {z}. Then at least 8 − 1 = 7 C-neighbours of x miss N(5), so at most 2 C-neighbours of 5 miss N(x), which forces
 n_5 = 3: z is a C-neighbour of 5 and 5's other C-neighbours w2, w3 see none of 2, 3, 4. For a ∈ N^C_W(2) − z, the C-edges
 5w2 and 2a need a G-edge: 5 ≁ 2, 5 ≁ a (a ∉ N(5)), w2 ≁ 2, so w2 ~ a. The same holds for 4. Pick c ∈ N_W(2) ∩ N_W(3)
 (≥ 6), a ∈ N_W(2) − {z, c}, b ∈ N_W(4) − {z, a, c}: w2 a 2 c 3 0 4 b w2 is a C8. ∎
@@ -346,6 +349,10 @@ alone suffices; ladder3.py's pancyclic/EG line is redundant), and U(13) = 39 nee
   modules rebuilt in module mode: 116/116 rc = 0, max 568 MiB.
 - Remaining informal in §S: LADDER2/3 as Lean inductions (LEAN_PLAN 7.3).
 
+### §U status note (2026-12-01 21:43 PST, from indep_rest/VERDICT.md)
+The independent audit observes that the §H/§J/§P Q-list is, by construction, all 365 connected 6- and 7-vertex graphs with
+12–17 edges (plus the three named disconnected cases), so its completeness is immediate from the shape analysis in §U(i);
+the §U search is kept only as an atlas-free cross-check and is no longer pursued (effort moved to Lean).
 ## §U. (4,3) Q-list completeness without the atlas (computational; 2026-12-01 21:21 PST; native, Neon review pending)
 **What is needed.** §H/§J/§P close every job (Q, F), where Q runs over the networkx-atlas list: connected graphs on 6 or 7
 vertices with 12–17 edges (365 graphs), plus K5+K3, K5+P3 and K5−e+K3. Completeness means every possible Q is

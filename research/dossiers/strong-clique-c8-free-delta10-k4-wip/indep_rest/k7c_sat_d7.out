@@ -1,0 +1,8 @@
+UNSAT D=7 M=[(0, 1)] m=8 target=29 iters=27 clauses=7800 time=11
+UNSAT D=7 M=[(0, 1), (0, 2)] m=8 target=29 iters=17 clauses=4800 time=29
+UNSAT D=7 M=[(0, 1), (2, 3)] m=8 target=29 iters=36 clauses=10500 time=9
+UNSAT D=7 M=[(0, 1), (0, 2), (0, 3)] m=8 target=29 iters=24 clauses=6900 time=21
+UNSAT D=7 M=[(0, 1), (0, 2), (1, 2)] m=8 target=29 iters=17 clauses=4800 time=23
+UNSAT D=7 M=[(0, 1), (1, 2), (2, 3)] m=8 target=29 iters=22 clauses=6300 time=25
+UNSAT D=7 M=[(0, 1), (0, 2), (3, 4)] m=8 target=29 iters=26 clauses=7500 time=37
+UNSAT D=7 M=[(0, 1), (2, 3), (4, 5)] m=8 target=29 iters=33 clauses=9600 time=16
