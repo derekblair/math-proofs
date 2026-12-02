@@ -20,9 +20,8 @@ theorem surv0 {e : Nat → X} (H : HypJ G C uu e 6 (cq6Of (qm6Of C e)) [(0, 3), 
 theorem q6 {cq : List (Nat × Nat)} (H : HypJ G C uu e 6 cq [(0, 3), (1, 2), (1, 3), (2, 3)] 33) (hE : popc 15 (qm6Of C e) = 15) : False := by
   have H' := H.to6
   have hm := q6_enum K4D10G.Cell.Q6E15.enum hE
-  simp only [K4D10G.Cell.Q6E15.L, List.mem_cons, List.not_mem_nil, or_false] at hm
-  rcases hm with h
-  · exact surv0 H' h
+  have h1 : qm6Of C e ∈ [32767] := hm
+  exact surv0 H' (List.mem_singleton.1 h1)
 
 end K4D10G.Cell.Q6E15F7
 end

@@ -4,3 +4,5 @@
 2026-12-02 00:36 PST K4D10G.Cell.E17C19 1046 MiB (> 1000 cap, one QH cert with 56 Ham-free masks): olean discarded; splitting the pair scan into chunk theorems (grok, native, Neon review pending)
 2026-12-02 00:53:48 K4D10G.Cell43.Setup VmHWM 1130 MiB (rc=1, failed run; no olean kept) — decide (not +kernel) over 64 Bool patterns; switched to decide +kernel
 2026-12-02 00:54:04 K4D10G.Cell43.Setup VmHWM 1052 MiB (rc=1, failed run; no olean) — moving Bool-pattern decides to a core-only module Cell43/Pat
+2026-12-02 01:05:24 K4D10G.Cell.E13D VmHWM=1237 rc=1 (maxRecDepth line 64), no olean kept
+2026-12-02 01:08:39 K4D10G.Cell.E13D VmHWM=1239 rc=0 (297-arm match dispatcher) OVER CAP, olean discarded
