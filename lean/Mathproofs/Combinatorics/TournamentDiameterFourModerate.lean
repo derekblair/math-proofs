@@ -48,8 +48,9 @@ theorem allocate_uniform_pools [DecidableEq K] (jobs : Finset K)
       exact (Finset.mem_sdiff.mp ((hR k hk).1 hw)).2 hv
     refine ⟨P,?_,?_⟩
     · intro k hk
-      rcases Finset.mem_insert.mp hk with rfl | ht
-      · simpa [P] using (show S ⊆ pool x ∧ S.card = d x from ⟨hS,cS⟩)
+      rcases Finset.mem_insert.mp hk with hkx | ht
+      · subst k
+        simpa [P] using (show S ⊆ pool x ∧ S.card = d x from ⟨hS,cS⟩)
       · have hn : k ≠ x := fun e => hx (e ▸ ht)
         have hh := hR k ht
         refine ⟨?_,?_⟩
@@ -58,14 +59,17 @@ theorem allocate_uniform_pools [DecidableEq K] (jobs : Finset K)
           exact (Finset.mem_sdiff.mp (hh.1 hr)).1
         · simpa [P,hn] using hh.2
     · intro j hj k hk hn
-      rcases Finset.mem_insert.mp hj with rfl | hJ
-      · rcases Finset.mem_insert.mp hk with rfl | hk'
-        · exact (hn rfl).elim
+      rcases Finset.mem_insert.mp hj with hjx | hJ
+      · subst j
+        rcases Finset.mem_insert.mp hk with hkx | hk'
+        · subst k
+          exact (hn rfl).elim
         · have hxk : k ≠ x := Ne.symm hn
           simpa [P,hxk] using hAvoid k hk'
       · have hxj : j ≠ x := fun e => hx (e ▸ hJ)
-        rcases Finset.mem_insert.mp hk with rfl | hK
-        · simpa [P,hxj] using (hAvoid j hJ).symm
+        rcases Finset.mem_insert.mp hk with hkx | hK
+        · subst k
+          simpa [P,hxj] using (hAvoid j hJ).symm
         · have hxk : k ≠ x := fun e => hx (e ▸ hK)
           simpa [P,hxj,hxk] using dR j hJ k hK hn
 
@@ -276,10 +280,10 @@ theorem fill_crossed_core (T : Tournament A) (host : Finset V) (a b : ℕ)
     | some k =>
       cases k with
       | inl j =>
-        simpa [base,din,crossIn] using sDegree _ (SI j).property
+        simpa [base,din,crossIn,f,g] using sDegree _ (SI j).property
       | inr j =>
         have hp : 0 < x j := by simpa [d,din,dout,crossIn,crossOut] using hk
-        simpa [base,din,crossIn,hp] using qDegree _ (QI j).property
+        simpa [base,din,crossIn,hp,f,g] using qDegree _ (QI j).property
   have baseSelf (k : CrossCore a b) : f k ∉ base k := by
     intro hk
     by_cases hh : 0 < din k
