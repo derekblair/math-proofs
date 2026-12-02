@@ -29,6 +29,14 @@ private theorem rankSplit_false {X : Type*} [Fintype X]
     ¬ P (rankSplit P (.inr i)) :=
   ((Fintype.equivFin {x : X // ¬ P x}).symm i).property
 
+private theorem mixed_layout_order {sc sa tc ta : ℕ}
+    {din dout : MixedCore sc sa tc ta → ℕ} (F : WingVertex din dout ≃ D) :
+    Fintype.card D = 1 + ((sc+sa)+(tc+ta)) + (∑ k, din k) + (∑ k, dout k) := by
+  have h := layout_order F
+  simp only [MixedCore,Fintype.card_option,Fintype.card_sum,Fintype.card_fin] at h
+  omega
+
+set_option maxHeartbeats 1000000 in
 /-- Both directions of the actual core are present, and an actual aligned
     leaf exists. Reindex each genuine arm sign by crossing support, then
     transport the resulting sharp host copy back to the original labels. -/
@@ -193,9 +201,8 @@ theorem original_mixed_aligned_into_tournament {G : SimpleGraph D} {c : D}
       omega
   let F := (layoutMap h (fun _ => rfl) (fun _ => rfl) :
     WingVertex din dout ≃ WingVertex E.inCount E.outCount).trans E.labels
-  have count : Fintype.card D = 1 + ((sc+sa)+(tc+ta)) + (∑ k, din k) + (∑ k, dout k) := by
-    simpa [MixedCore,Fintype.card_sum,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm]
-      using layout_order F
+  have count : Fintype.card D = 1 + ((sc+sa)+(tc+ta)) + (∑ k, din k) + (∑ k, dout k) :=
+    mixed_layout_order F
   have arcs (u v : WingVertex din dout) :
       WingArc mixedArc din dout u v ↔ A (F u) (F v) :=
     (layoutMap_exact h (fun _ => rfl) (fun _ => rfl) heart u v).trans (E.exactArcs _ _)

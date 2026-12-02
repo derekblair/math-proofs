@@ -88,7 +88,10 @@ theorem original_signed_star_layout {G : SimpleGraph D} {c : D}
       ∀ p q, WingArc StarHeartArc (starDemand I) (starDemand O) p q ↔ A (F p) (F q) := by
   let k₀ : ↥R.core := ⟨c,R.center⟩
   let h : Unit ≃ ↥R.core := Equiv.ofBijective (fun _ : Unit => k₀)
-    ⟨fun _ => Subsingleton.elim _ _, fun k => ⟨(),Subtype.ext (zeroArms k).symm⟩⟩
+    ⟨by
+      intro u v _
+      exact Subsingleton.elim u v,
+      fun k => ⟨(),Subtype.ext (zeroArms k).symm⟩⟩
   let I := E.inCount k₀
   let O := E.outCount k₀
   have heart : ∀ j k : Unit, StarHeartArc j k ↔ A (h j).val (h k).val := by
@@ -97,7 +100,7 @@ theorem original_signed_star_layout {G : SimpleGraph D} {c : D}
     constructor
     · exact False.elim
     · intro hh
-      exact G.loopless c ((orient c c).mpr (Or.inl hh))
+      exact ((orient c c).mpr (Or.inl hh)).ne rfl
   let f : WingVertex (starDemand I) (starDemand O) ≃
     WingVertex E.inCount E.outCount :=
     layoutMap h (fun _ => rfl) (fun _ => rfl)
@@ -142,6 +145,19 @@ theorem original_signed_star_into_tournament {G : SimpleGraph D}
   apply hf
   exact (arcs _ _).mpr (by simpa using huv)
 
+private theorem crossed_layout_order {a b : ℕ} (x : Fin b → ℕ) (y : Fin a → ℕ)
+    (F : WingVertex (crossIn x) (crossOut y) ≃ D) :
+    Fintype.card D = 1+(a+b)+(∑ i, x i)+(∑ i, y i) := by
+  have hin : (∑ k : CrossCore a b, crossIn x k) = ∑ i, x i := by
+    simp [Fintype.sum_option,Fintype.sum_sum_type,crossIn]
+  have hout : (∑ k : CrossCore a b, crossOut y k) = ∑ i, y i := by
+    simp [Fintype.sum_option,Fintype.sum_sum_type,crossOut]
+  have hc : Fintype.card (CrossCore a b) = a+b+1 := by
+    simp [CrossCore,Fintype.card_sum]
+  rw [layout_order F,hin,hout,hc]
+  omega
+
+set_option maxHeartbeats 1000000 in
 /-- Enumerate the two genuine arm sets, retain the exact signed leaf ordinals,
     and preserve and reflect all original directed edges. -/
 theorem original_fully_crossed_layout {G : SimpleGraph D} {c : D}
@@ -279,8 +295,7 @@ theorem original_fully_crossed_layout {G : SimpleGraph D} {c : D}
     · have z := ((t.symm) ⟨k,e⟩).isLt
       omega
   refine ⟨a,b,x,y,F,pos,fun i => (snk _ (sink i)).1,fun i => (src _ (source i)).2,?_,?_⟩
-  · simpa [CrossCore,Fintype.card_sum,Fintype.sum_option,Fintype.sum_sum_type,
-      crossIn,crossOut,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using layout_order F
+  · exact crossed_layout_order x y F
   · intro p q
     exact (layoutMap_exact h hi ho heart p q).trans (E.exactArcs _ _)
 

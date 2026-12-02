@@ -103,8 +103,9 @@ theorem original_pure_layout {G : SimpleGraph D} {c : D}
   let F := (layoutMap h (fun _ => rfl) (fun _ => rfl) :
     WingVertex din dout ≃ WingVertex E.inCount E.outCount).trans E.labels
   refine ⟨s,t,din,dout,F,pos,hp,hq,?_,?_⟩
-  · simpa [PureCore,Fintype.card_sum,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using
-      layout_order F
+  · have h := layout_order F
+    simp only [PureCore,Fintype.card_option,Fintype.card_sum,Fintype.card_fin] at h
+    omega
   · intro p q
     exact (layoutMap_exact h (fun _ => rfl) (fun _ => rfl) hex p q).trans (E.exactArcs _ _)
 
@@ -132,7 +133,9 @@ theorem original_pure_into_tournament {G : SimpleGraph D} {c : D}
     · exact pure_out_host_embedding B T U s t din dout pos hp hq card
   obtain ⟨f,hf⟩ := cp
   let incl : ↥U ↪ ↥host :=
-    ⟨fun u => ⟨u.val,sub u.property⟩, fun h => Subtype.ext (congrArg Subtype.val h)⟩
+    ⟨fun u => ⟨u.val,sub u.property⟩, by
+      intro u v hv
+      exact Subtype.ext (congrArg (fun w : ↥host => w.val) hv)⟩
   let g := F.symm.toEmbedding.trans (f.trans incl)
   refine ⟨g,?_⟩
   intro u v e
@@ -168,7 +171,7 @@ theorem original_pure_of_edges {G : SimpleGraph D}
     have he : G.Adj c k.val :=
       (R.coreEdge c R.center k.val k.property).mpr ⟨Or.inl rfl,hn.symm⟩
     obtain ⟨z,hz,hk⟩ := R.armLeaf k.val k.property hn
-    exact hp.2 k.val he ⟨z,fun e => hz (e.symm ▸ R.center),hk⟩
+    exact hp.2 k.val he ⟨z,fun e => hz (by simpa only [e] using R.center),hk⟩
   · have singleton (k : ↥R.core) : k.val = c := by
       by_contra he
       exact arm ⟨k,he⟩
