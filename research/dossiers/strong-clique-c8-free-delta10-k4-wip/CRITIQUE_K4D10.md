@@ -269,3 +269,9 @@ Binding checks, done natively; Neon must re-check them all:
 5. The cut-vertex case needs v on both sides: implemented by inserting v into both parts of the split of S − v; the edge
    condition handles edges at v explicitly. The disconnected case uses disjoint parts. Both are checked by Lean.
 6. Not formal yet: the §R step from each cell to "e(H − U) ≥ 50/40/30 on 14–15/13/11 vertices", and K7C itself.
+
+## E38 (2026-12-01 21:51 PST): doc fixes from indep_rest/VERDICT2.md
+VERDICT2 independently confirms (6,0), (6,1), (5,0), (5,1), (5,2) e_out ≤ 7, wud, QH (1,237 and 78 closures, exactly), Hub′
+and §C (3,4)[2,2]. Fixes: (1) Lemma Q restated for Δ = 10 as PROOF §V (was only cited from K4D11 §9). (2) §B: "(6,1) F = K4+2K1"
+→ "G[U] = K4+2K1". (3) §E: "bad 2" and "bad 8" count labelled vectors. (4) §H/§J: the 1,470 (4,3) jobs are 1,438 with a
+connected 7-vertex Q plus 32 others (26 six-vertex Q, 6 disconnected 8-vertex); QH's 1,237 closures are all 7-vertex jobs.

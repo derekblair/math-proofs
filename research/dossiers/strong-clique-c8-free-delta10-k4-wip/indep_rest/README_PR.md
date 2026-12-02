@@ -6,3 +6,7 @@ classes are sound), K4P/K4P′, and §D (2,5). It also notes that the §U Q-list
 12–17 edges, so its completeness is immediate.
 Doc glitches it found, fixed in PROOF §M / CRITIQUE E36: the class-5 SL bound text was garbled, and the class-1 A/B roles
 were swapped. The §T endpoint wording (E31.5) and the §P R3 distinctness condition (E28) were already fixed.
+
+Second pass (VERDICT2.md): independently confirms (6,0), (6,1), (5,0), (5,1), (5,2) with e_out ≤ 7, wud, QH (the 1,237 and 78
+closures matched exactly), Hub′ and §C (3,4)[2,2]. The only open dependency was Lemma Q at (5,2) e_out 8–10, now restated
+in PROOF §V for Δ = 10 and being checked. Doc fixes from VERDICT2 are in CRITIQUE E38.

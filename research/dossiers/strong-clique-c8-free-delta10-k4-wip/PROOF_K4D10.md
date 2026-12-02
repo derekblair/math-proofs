@@ -13,7 +13,7 @@ Corollary: any 7-set spanning ≥ 18 C-edges gives |C| ≤ 49 (e_C ≥ 12 ⇒ τ
 
 ## B. Lemma K4P. U ⊇ {x,y,z,w,v}, G[{x,y,z,w}] = K4, v ≁ x,y,z,w, R_t := N_ext(t) ∩ N_ext(v) with |R_t| ≥ 3 for all four
 and Σ|R_t| > |N_ext(v)|. Then C8: some c ∈ R_x ∩ R_y; pick a ∈ R_z ∖ {c}, b ∈ R_x ∖ {a,c}: v a z w y c x b v.
-(Sharp lemma: |R_t| ≥ min(n_t, n_v) − 2.) Used for (6,1) F = K4+2K1, n = (7,7,7,7,3,10) [Σ ≥ 20 > 10] and the
+(Sharp lemma: |R_t| ≥ min(n_t, n_v) − 2.) Used for (6,1) G[U] = K4+2K1 [erratum E38: earlier text said F], n = (7,7,7,7,3,10) [Σ ≥ 20 > 10] and the
 (5,·) star class F = K1,4, n ∈ {(7,7,7,7,≥9), (6,7,7,7,10) and perms} [Σ ≥ 19 > 10].
 
 ## C. Small cells. (4,2), (5,0): |C| ≥ 50 forces e(G[U]) = 0, n ≡ 10 ⇒ F ⊇ C4 with realizers ≥ 8 ⇒ C8.
@@ -27,8 +27,8 @@ block only, so N_Q(x) = B1−s (say) and N_Q(a) ⊇ B2−s; then x p [B1 path p.
 So x has no C-neighbour in W, hence n_x ≤ |B1 − s| = 5 < 10. ∎
 
 ## E. Computer-closed cells (relaxations; see CRITIQUE E1–E3)
-(7,0): checks/w70d.py bad 13 → search/typecp.py INFEASIBLE ×13. (6,0): checks/w6d.py bad 0. (6,1): bad 2 → K4P.
-(5,2) Lemma-Q setting: checks/q52_reduce_d10.py bad 0. (5,·) e_out ≤ 7: checks/w5_d10.py bad 8 → K4P / cells_w5.jsonl.
+(7,0): checks/w70d.py bad 13 → search/typecp.py INFEASIBLE ×13. (6,0): checks/w6d.py bad 0. (6,1): bad 2 (labelled vectors) → K4P.
+(5,2) Lemma-Q setting: checks/q52_reduce_d10.py bad 0. (5,·) e_out ≤ 7: checks/w5_d10.py bad 8 (labelled vectors) → K4P / cells_w5.jsonl.
 (4,3) e_out ≤ 11: checks/wud.py bad 0; 12–17: search/cells43.jsonl; ≥ 18: K7C. (3,4) residue: search/cells34.jsonl.
 
 ## F. Exhaustive component lists (tools/nauty2_8_9 geng + c8prune.c; prune is exact since both properties are hereditary)
@@ -46,7 +46,7 @@ search/cells34.jsonl: 88 of 89 jobs INFEASIBLE; the 89th (K7−4_2+K3, M = {34,3
 failed for memory and is being rerun (search/rerun34.sh).
 
 ## H. (4,3) — in progress. e_out ≤ 11: abstraction bad = 0; 12 ≤ e_out ≤ 17: search/cells43.jsonl
-(≈ 1,470 jobs, all INFEASIBLE so far); e_out ≥ 18: K7C.
+(1,470 (Q, F) jobs in all: 1,438 with a connected 7-vertex Q, plus 32 others = 26 six-vertex-Q jobs and 6 disconnected 8-vertex jobs; all INFEASIBLE); e_out ≥ 18: K7C.
 
 ## I. Cell table at Δ = 10 (rev 2)
 | cell | closed by |
@@ -68,7 +68,7 @@ N_Q(v) "P7-free": no two of its Q-neighbours are joined by a 7-vertex path of C[
 (b) A C-edge xa with x ∈ U, a ∈ W (singleton component) needs N_Q(x) ∪ N_Q(a) to be a vertex cover of C[Q], both
 P7-free, and no p ∈ N_Q(x), p′ ∈ N_Q(a), p ≠ p′, joined by a 6-vertex path of C[Q] (x a p′ … p x). If no such pair of
 sets exists, no x ∈ U has a W-neighbour, so n_x ≤ A(Q) for every x ∈ U.
-- (4,3), 7-vertex Q: search/qfilter43b.py closes 1,237 of the 1,470 (Q, F) jobs (rule: every abstraction-bad minimal
+- (4,3): search/qfilter43b.py closes 1,237 of the 1,470 (Q, F) jobs [erratum E38: the 1,470 are 1,438 jobs with a connected 7-vertex Q plus 32 others (26 six-vertex Q, 6 disconnected 8-vertex: K5+K3 ×4, K5+P3, K5−e+K3); all 1,237 closed ones are 7-vertex jobs] (rule: every abstraction-bad minimal
   vector m has max m > A). The other 233 → CP-SAT (cells43.jsonl).
 - (3,4): search/qfilter34.py closes 78 of 81 Q (3·A < need), including all ten (K7−4)+K3 (so the cells34 JOBFAIL
   K7−4_2+K3 is closed by QH; the CP-SAT rerun is only a cross-check).
@@ -409,3 +409,26 @@ the search code (C), not yet a Lean object.
 **Lean size:** 268 k nodes (about 18.6 k QH leaves, 35.4 k COUNT leaves, 78 k DEG leaves), plus 415 permutation checks.
 At ChordSound-like costs that is about 300+ modules, and QH leaves are expensive in the kernel (128 × 128 pair scan).
 Reduction ideas are in LEAN_PLAN rev 7.
+
+## §V. Lemma Q restated for Δ = 10 ((5,2) with e_out 8–10; 2026-12-01 21:51 PST; native, Neon review pending)
+Formerly only cited from K4D11 §9; restated here with the Δ = 10 hypotheses (erratum E38).
+**Setting.** Cell (5,2): |U| = 5, H − U = Q ∪ W with Q a 5-vertex component carrying D = C[Q] with 8 ≤ |D| ≤ 10 C-edges
+(so D ⊇ K5 minus ≤ 2 edges, α(D) = 2), W = vertices with no C-edge to Q ∪ W. F = complement of G[U] in U, d_F(x) its
+degree. Δ = 10 gives the cap n_x ≤ Δ − deg_{G[U]}(x) = 6 + d_F(x), where n_x = #C-neighbours of x outside U. A violation
+|C| ≥ 50, with ≤ 10 C-edges in Q and ≤ e(G[U]) = 10 − |F| inside U, needs **Σ n_x ≥ 30 + |F|** (every C-edge meets U or lies in Q, since W has no C-edges to Q ∪ W). Since Σ cap_x =
+30 + 2|F|, the slacks σ_x := 6 + d_F(x) − n_x ≥ 0 satisfy **Σ σ_x ≤ |F|**; this is exactly the vector set enumerated by
+checks/q52_reduce_d10.py.
+**Cover fact.** For a C-edge xa (x ∈ U, a ∈ W) and any D-edge pq, strong cliqueness forces a G-edge between {x, a} and
+{p, q}; so N_Q(x) ∪ N_Q(a) is a vertex cover of D and has ≥ 3 vertices.
+**Q-path facts** (D ⊇ K5 − 2 edges). (P34) Distinct p, p′ ∈ Q are joined by D-paths with exactly 3 and exactly 4 vertices.
+(PH) A Hamilton p–p′ path of D exists unless D has a vertex w of degree 2 with {p, p′} = N_D(w). (H) For S, T ⊆ Q with
+|S|, |T| ≥ 3 there are p ∈ S, p′ ∈ T, p ≠ p′, joined by a Hamilton path of D.
+**Closing rule.** A j-vertex path v…v′ outside Q plus an (8 − j)-vertex D-path p…p′ with p ∈ N_Q(v), p′ ∈ N_Q(v′), p ≠ p′, is
+a C8; by (P34) for j ∈ {4, 5} whenever such p ≠ p′ exist, and for j = 3 via (H).
+**Lemma Q (Δ-free).** If G[U] contains a path x–y–z (x ≠ z) with n_x, n_z ≥ 3, then G has a C8. Proof as K4D11 §9: case
+split on W(x), W(z) (C-neighbours in W): both empty → (H) on x–y–z; one C-neighbour c ∈ W(z) with N_Q(c) ≠ ∅ → x–y–z–c (j = 4);
+a ∈ W(x), c ∈ W(z), a ≠ c → a–x–y–z–c (j = 5) or a reduction to j = 4 / (H) using the cover fact; W(x) = W(z) = {a} →
+a–x–y–z (j = 4) or (H). Lemma Q uses neither Δ nor strong cliqueness among U–W edges, so it holds verbatim at Δ = 10.
+**Reduction (checks/q52_reduce_d10.py, bad = 0).** For every F on 5 vertices and every n with 0 ≤ n_x ≤ 6 + d_F(x) and
+Σ n ≥ 30 + |F|: G[U] has a 2-path with end values ≥ 3 (Lemma Q), or F has a 4-cycle on vertices with n ≥ 6 (realizers ≥ 4,
+C8), or an F-cycle with an SDR of realizers closes an 8-cycle. Hence (5,2) with e_out 8–10 is closed at Δ = 10.
