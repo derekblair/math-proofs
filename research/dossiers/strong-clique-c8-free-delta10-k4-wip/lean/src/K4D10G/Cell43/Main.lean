@@ -6,8 +6,8 @@ public import K4D10G.Cell43.Close6
 public import K4D10G.Cell43.Close8
 
 /-!
-K4D10G.Cell43.Main — **the (4,3) cell at Δ = 10** (bridge B1–B5; native, Neon review pending; NOT yet independently
-checked). For a C₈-free graph G with Δ(G) ≤ 10, a strong clique C ⊆ E(G) and a 4-set U with
+K4D10G.Cell43.Main — **the (4,3) cell at Δ = 10** (bridge B1–B5; native, Neon review pending; independently
+checked: indep_rest/VERDICT5.md, PASS 2026-12-02). For a C₈-free graph G with Δ(G) ≤ 10, a strong clique C ⊆ E(G) and a 4-set U with
 compHalfSum(H, U) = 3 (H = (V, C)), |C| ≤ 49 = 7(Δ − 3).
 -/
 

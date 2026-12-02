@@ -6,3 +6,4 @@
 2026-12-02 00:54:04 K4D10G.Cell43.Setup VmHWM 1052 MiB (rc=1, failed run; no olean) — moving Bool-pattern decides to a core-only module Cell43/Pat
 2026-12-02 01:05:24 K4D10G.Cell.E13D VmHWM=1237 rc=1 (maxRecDepth line 64), no olean kept
 2026-12-02 01:08:39 K4D10G.Cell.E13D VmHWM=1239 rc=0 (297-arm match dispatcher) OVER CAP, olean discarded
+2026-12-02 05:21 PST K4D10W.P2_00 VmHWM=1740 MiB (buildW; olean discarded)

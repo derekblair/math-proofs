@@ -28,6 +28,7 @@ H = hand re-derived, C = independently computed. Sources: indep43/SOUNDNESS.md, 
 | (3,4) QH 78 closures, Hub′, §T | C + H | VERDICT2, indep_st |
 | §S ladder, CH(9..13), (1,6), (0,7), (2,5) | H + C, **and Lean** | indep_st |
 | (4,3) check43_sound (Hyp faithful, tamper tests, regeneration) | H + C + Lean re-run | indep_rest/VERDICT4 (PASS) |
+| (4,3) `cell43_d10` end to end (clean rebuild of 1,163 bridge modules, byte-identical regeneration, tamper tests, axioms) | Lean re-run + C | indep_rest/VERDICT5 (PASS, 2026-12-02) |
 | §U Q-list completeness | H (trivial: all 365 connected 6/7-vertex graphs, 12–17 edges) | VERDICT2 |
 
 Errata found by the audits and fixed: CRITIQUE E28 (R3 needs t ≠ t′), E31.5 (§T endpoint wording), E36 (§M class 5 / class 1
@@ -99,6 +100,23 @@ Statements (K4D10G, all rc=0, standard axioms):
     ∀ v, G.degree v ≤ 10. Let C be a Finset (Sym2 V) with CCKP43M.IsStrongCliqueSet G C. Let U be a Finset V with
     U.card = 4 and compHalfSum (edgeInducedGraph G C hC.1) U = 3. Then C.card ≤ 49.
     The proof has no closer or other extra hypotheses. Rebuild: lean/rebuild_all.sh, final loop over bridge_modules.txt.
-Independent check pending (Dee). Do not cite as unconditional until it passes. Independent check pending (Dee) — do not cite as unconditional.
+Independently checked: indep_rest/VERDICT5.md (PASS, 2026-12-02): clean topological rebuild of all 1,163 bridge modules
+(0 fail, 0 over cap, max VmHWM 945 MiB), byte-identical regeneration of all 1,257 generated .lean files, kernel tamper tests,
+`#print axioms` = [propext, Classical.choice, Quot.sound]. (The full Δ = 10 theorem is NOT yet proved; see K4D10F below.)
 Note (VERDICT4): gen43 certificates are not unique (an alternative valid reason at a leaf is accepted; every reason is
 re-checked by chk), and a ¬Hyp statement with a flipped m/cq literal is rejected only by a heartbeat timeout (never accepted).
+Note (VERDICT5 E7): likewise QTree `.cnt` leaves and the Cell relabel permutations are not unique certificates (by design;
+automorphic variants also check). Tamper tests must therefore use non-automorphic, genuinely failing variants.
+
+### Regenerating the (4,3) bridge sources (VERDICT5 E5; verified byte-identical by indep_rest/VERDICT5 checkpoint 3)
+Run in this order (paths relative to k4d10/):
+1. `cd qlist/tree && gcc -O2 -o q43tree q43tree.c`, then `./q43tree E MREQ 1 > tree_E.txt` for (E, MREQ) = (13,9), (14,8),
+   (15,8), (16,7), (17,7). The third argument (ord) must be **1**.
+2. `cd gen43cert && python3 gen_jobs.py --emit` (writes lean/src/K4D10G/Jobs/, 113 files; also regenerates gen43cert/jobs/
+   JOBS.json and the chain lists, which are therefore not shipped in the PR).
+3. `cd qlist/tree && python3 emit_qtree.py 17 16 15 14 13` (QT/, 829 files; this argument order reproduces modules.txt).
+4. `CPM=6 python3 gen_cell7.py`, `CPM=6 python3 gen_cell6.py` (CH defaults to 8), `python3 gen_disp.py 13 14 15 16 17`
+   (CPM defaults to 6), `python3 gen_cell43.py` (Cell/, 307 files; Cell43/Close*.lean).
+5. `cd gen43cert && python3 bridge_order.py` (lean/bridge_modules.txt), then build with lean/rebuild_all.sh.
+hwm.sh (VmHWM poll) was fixed per VERDICT5 E3 on 2026-12-02: it now counts only lean processes descended from the runner it
+watches (earlier logs could record the previous module's peak while the next waited on the flock).
