@@ -1,6 +1,6 @@
-# Two symbols are necessary on the pinned 151-position layout
+# Two symbols are necessary on every 151-position layout
 
-**Status:** written proof, not yet independently reviewed or checked in Lean. The matching two-symbol construction is in [TWO-SYMBOL-LAYERED-DUAL.md](TWO-SYMBOL-LAYERED-DUAL.md). The lower bound is for scalar linear sharing of one field element on this exact layout, over any field. It does not cover nonlinear schemes, other 151-position layouts, average width, worst-case bytes after an encryption envelope, or security of that envelope.
+**Status:** written proof, not yet independently reviewed or checked in Lean. The matching two-symbol construction is in [TWO-SYMBOL-LAYERED-DUAL.md](TWO-SYMBOL-LAYERED-DUAL.md). The lower bound is for scalar linear sharing of one field element over any field. The first proof treats the pinned layout. The final section handles every 151-position layout on 130 nonempty physical sites. This makes two the exact minimum of the *maximum* number of field symbols per slot. It does not cover nonlinear schemes, average width, worst-case bytes after an encryption envelope, or security of that envelope.
 
 ## Statement and dual model
 
@@ -46,3 +46,19 @@ Take three anchor sites of type h3. Their L_x are three independent S lines (any
 For each h in {0,1,2}, take two double sites of one fixed type hj with j in {0,1,2} distinct from h. The sharp nine-site test proves their partner vectors independent modulo V_h, so the images of those two planes in U/V_h are distinct one-dimensional subspaces. Both contain the image of t. Consequently t belongs to V_h. This holds for all three h. Now at any site of type ij within {0,1,2}, the plane contains t. Its intersection with V_i is exactly the span of the i slot, since the j slot is nonzero modulo V_i by the nine-site test. Likewise its intersection with V_j is exactly the span of the j slot. Both spans must contain t, so the slots are proportional, contrary to the two-dimensional plane. This rules out every scalar linear scheme on the stated layout.
 
 The obstruction is from the simultaneous 38-site and one-domain-plus-eight recovery requirements together with one-domain-plus-63 privacy. It uses no computational infeasibility assumption and no restriction to polynomial evaluations.
+
+## Extension to every minimum-position layout
+
+Consider any assignment of 151 distinct domain positions to 130 nonempty sites, at most one position from a given domain at each site. Multiple positions of the same domain at a site never help the covering requirements: if present, discard duplicate positions to get fewer than 151 distinct positions; the counting argument below already requires at least 151 distinct positions.
+
+Covering necessity follows by transcript containment. With full domain g exposed and full distinct domain h erased, the physical union of the two remaining domains must meet at least 72 sites. Otherwise choose at most eight further erasures so that the rest of this union lies on at most 63 sites. The resulting guaranteed recovery transcript would then be known to the private exposure of g plus those 63 sites. Similarly, full domain g exposure versus 38 all-up erasures requires the union outside g to meet at least 102 sites. In particular each singleton count s_g is at most 28. Let S,D,T,Q count the sites involving respectively one, two, three, four distinct domains. Let k=D+2T+3Q be the excess positions above 130, so k<=21. A site contained in a particular pair of domains counts against that pair's limit of 130-72=58. Summed over pairs, this yields
+`348 >= 3S+D = 390-2k+T+3Q >=348+T+3Q`.
+Therefore k=21, T=Q=0 and all six pair inequalities are tight. Thus the double multiplicity is `D_ij=58-s_i-s_j` and the four singleton counts sum to 109. Their deficits from 28 sum to three, leaving only these sorted singleton multisets:
+`(25,28,28,28), (26,27,28,28), (27,27,27,28)`.
+The last is the layout already treated.
+
+For either other multiset, select i,j with s_i=s_j=28. When g=i or g=j is omitted, there are exactly 90 effective singleton sites, because the count in each surviving h is `s_h+D_hg=58-s_g=30`. Any 39 of these singletons qualify; any 38 are private. The argument above gives a 39-dimensional core in each case. The two pools share the original singletons of the other two domains, at least 53 sites, so the two cores coincide in a single W. Both coordinates at any ij double site lie in W: each becomes an effective singleton after the other domain is omitted.
+
+This site's plane is two-dimensional. To see why, omit a third domain g and fix h=i. The roster of h is `65-s_h=37` sites. Select that whole roster and `30-s_g` further original singletons outside h and g to reach the dual qualification threshold `67-s_g`. Beyond the h coordinates there are exactly `s_g-21` partner coordinates from the other two surviving domains, plus `30-s_g` new singleton coordinates, for nine additional vectors at distinct sites. As before, the nine must be independent modulo V_h by dual privacy of full h plus eight sites. The same calculation fixing h=j establishes the nonzero reverse endpoint. The ij plane therefore has dimension two and is contained in W. It contradicts 38-site dual privacy by the two-coordinate-minor argument above, applied to a basis chosen from either singleton pool and avoiding that site.
+
+The pinned two-symbol construction meets the stronger two-profile exposure policy, so the minimum over all 151-position layouts, with that stronger policy or with just the one-domain profile, is exactly two for the maximum slot width in a scalar-secret linear scheme.
