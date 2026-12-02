@@ -1,0 +1,30 @@
+Inherited unmatched repair offset table exact
+Non-Hamiltonian length disjunction exact
+Old unmatched one- and two-excursion cycle offsets exact
+26 30 16 17 10
+(4, 6, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25) (14, 15, 16, 21, 23, 25, 28)
+(4, 6, 14, 15, 18, 20, 21, 22, 23, 25) (7, 14, 15, 16, 21, 23, 25, 28)
+(4, 6, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25) (12, 14, 15, 16, 21, 23, 25, 28)
+(4, 6, 15, 18, 20, 21, 22, 23, 25) (7, 12, 14, 15, 16, 21, 23, 25, 28)
+(4, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25) (14, 15, 16, 17, 18, 21, 23, 25, 28)
+(4, 14, 15, 18, 20, 21, 22, 23, 25) (7, 14, 15, 16, 17, 18, 21, 23, 25, 28)
+(6, 12, 14, 15, 16, 19, 21, 22, 23, 25) (6, 15, 16, 19, 21, 22, 23, 25, 28)
+(7, 12, 14, 15, 16, 21, 23, 25) (4, 6, 15, 18, 20, 21, 22, 23, 25, 28)
+(12, 14, 15, 16, 19, 21, 22, 23, 25) (6, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 28)
+(12, 14, 15, 16, 21, 23, 25) (4, 6, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 28)
+0 possibly universal compatible [15, 21, 23, 25] genuinely forced []
+1 possibly universal compatible [15, 21, 23, 25, 28] genuinely forced []
+MAX 4 6 15 16 17 18 19 20 21 22 23 25 28
+MAX 7 12 14 15 16 21 23 25 28
+MAX 7 14 15 16 17 18 21 23 25 28
+TOTAL skeletons 1 nodes 1 seeds 1 hard 0 chord visits 38
+TOTAL skeletons 1 nodes 190 seeds 189 hard 0 chord visits 355
+TOTAL skeletons 1 nodes 1 seeds 1 hard 0 chord visits 11
+TOTAL skeletons 1 nodes 68 seeds 67 hard 0 chord visits 67
+TOTAL skeletons 1 nodes 1 seeds 1 hard 0 chord visits 19
+TOTAL skeletons 1 nodes 79 seeds 78 hard 0 chord visits 78
+TOTAL skeletons 3990 nodes 121667 seeds 0 hard 0 chord visits 0
+TOTAL skeletons 117 nodes 29595 seeds 0 hard 0 chord visits 0
+TOTAL skeletons 15362 nodes 471858 seeds 0 hard 0 chord visits 0
+TOTAL skeletons 340 nodes 95552 seeds 0 hard 0 chord visits 0
+Excluded all unmatched disconnected exteriors with both component orders at most 30
