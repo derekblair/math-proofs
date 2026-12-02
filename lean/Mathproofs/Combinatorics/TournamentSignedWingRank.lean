@@ -82,8 +82,8 @@ private theorem ranked_fits_map (h : ℕ) (rows : List (RankedJob V))
       (fun r hr => ⟨Nat.zero_le _, (range r hr).2⟩)
     simpa using hb
   have hb : rows.length ≤ total (rows.map f) := by
-    simpa only [total, List.map_map, Function.comp_apply] using
-      length_le_sum_of_positive (fun r => (f r).leaves) rows positive
+    rw [total, List.map_map]
+    exact length_le_sum_of_positive (fun r => (f r).leaves) rows positive
   constructor
   · by_cases hz : rows.length = 0
     · simp only [wingExcess, if_pos hz]
@@ -106,8 +106,8 @@ private theorem ranked_fits_map (h : ℕ) (rows : List (RankedJob V))
       have ppos (q : RankedJob V) (hq : q ∈ R) : 0 < (f q).demand := by
         have hq' : q ∈ rows := by rw [hall]; simp [hq]
         simpa [WindowJob.demand, zeroInside q hq'] using positive q hq'
-      simpa only [mass, List.map_map, Function.comp_apply] using
-        length_le_sum_of_positive (fun q => (f q).demand) R ppos
+      rw [mass, List.map_map]
+      exact length_le_sum_of_positive (fun q => (f q).demand) R ppos
     simp only [wingExcess, if_neg hnz]
     omega
 
@@ -170,8 +170,8 @@ theorem rank_wing_allocation (h : ℕ) (W : ℤ) (rows : List (RankedJob V))
     (fun r hr => range r (hsub r hr)) hsorted
     (fun r hr => zeroInside r (hsub r hr)) (fun r hr => positive r (hsub r hr))).2
   have hsum : total (sorted.map RankedJob.job) = total (rows.map RankedJob.job) := by
-    simpa only [total, List.map_map, Function.comp_apply] using
-      (hperm.map (fun r => r.job.leaves)).sum_nat
+    simp only [total, List.map_map]
+    exact (hperm.map (fun r => r.job.leaves)).sum_nat
   have hW : W = 2 * (total (sorted.map RankedJob.job) : ℤ) + wingExcess h sorted.length := by
     rw [hsum, hperm.length_eq]
     exact width
@@ -204,8 +204,7 @@ theorem one_wing_sumner_criterion (h k l s : ℕ) (hs : 0 < s) :
       ≤ 2 * ((k : ℤ) + (l : ℤ)) - 2) ↔
       (2 * h + 1 ≤ 2 * k + s) := by
   have hss : s ≠ 0 := by omega
-  simp only [wingExcess, if_neg hss, if_pos rfl]
-  omega
+  simp [wingExcess, hss] <;> omega
 
 #print axioms Sumner.FourCore.credit_rank
 #print axioms Sumner.FourCore.ranked_fits_and_cap
