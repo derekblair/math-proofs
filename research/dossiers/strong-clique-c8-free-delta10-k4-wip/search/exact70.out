@@ -1,0 +1,5 @@
+0 {"result": "UNSAT", "time": 4.2, "conflicts": 3535.0, "files": {}}
+1 {"result": "UNSAT", "time": 5.5, "conflicts": 2536.0, "files": {}}
+2 {"result": "UNSAT", "time": 9.8, "conflicts": 5181.0, "files": {}}
+3 {"result": "UNSAT", "time": 2.2, "conflicts": 1915.0, "files": {}}
+4 {"result": "UNSAT", "time": 0.7, "conflicts": 938.0, "files": {}}
