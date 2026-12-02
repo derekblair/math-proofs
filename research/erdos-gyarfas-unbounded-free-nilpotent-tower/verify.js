@@ -28,9 +28,10 @@ assert(ends[0]!==ends[1]);for(let i=0;i<ends.length;i++){assert.equal(ends[i],en
 assert.equal(new Set(arms.map(W=>W[1])).size,3);assert.equal(new Set(arms.map(W=>W.at(-2))).size,3);
 const [x,y]=n3[1].map((a,i)=>a-n3[0][i]),[u,v]=n3[2].map((a,i)=>a-n3[0][i]);
 const det=x*v-y*u;assert.equal(det,-8n);
-let checks=0;const bad=new Set();
+let checks=0;const bad=new Set(),moduli=new Set();
 for(let i=0;i<states.length;i++)for(let j=0;j<i;j++)if(states[i][0]===states[j][0]){
  checks++;let m=0n;for(let k=0;k<mons.length;k++)m=gcd(m,states[i][1][k]-states[j][1][k]);assert(m>0n);
+ for(let d=2n;d<=m;d++)if(m%d===0n)moduli.add(Number(d));
  for(let p=2n;p<=m;p++)if(m%p===0n){bad.add(Number(p));while(m%p===0n)m/=p;}
 }
-console.log(JSON.stringify({scale,vertices:states.length,endpoints:ends.slice(0,2),differences:[[x,y],[u,v]].map(z=>z.map(Number)),det:Number(det),checks,badPrimes:[...bad].sort((a,b)=>a-b)}));
+console.log(JSON.stringify({scale,vertices:states.length,endpoints:ends.slice(0,2),differences:[[x,y],[u,v]].map(z=>z.map(Number)),det:Number(det),checks,badPrimes:[...bad].sort((a,b)=>a-b),badModuli:[...moduli].sort((a,b)=>a-b)}));
