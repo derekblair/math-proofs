@@ -29,3 +29,7 @@ import MathProofs.SeamB.C055.Solution
 import MathProofs.SeamB.A186424.Solution
 import MathProofs.SeamB.C085.Solution
 import MathProofs.SeamB.C064.Solution
+import Mathproofs.Combinatorics.TournamentHallRepair
+import Mathproofs.Combinatorics.TournamentL8Embedding
+
+import Mathproofs.Combinatorics.TournamentL8Score
