@@ -1,0 +1,2 @@
+{"name":"barbell1","scale":16,"vertices":143,"signatures":[[-6,-2],[-2,-6]],"det":32,"checks":1263,"badPrimes":[2,3,5,7]}
+{"name":"barbell2","scale":16,"vertices":159,"signatures":[[-3,-1],[-1,-3]],"det":8,"checks":1396,"badPrimes":[2,3,5]}
