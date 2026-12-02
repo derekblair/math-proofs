@@ -4,6 +4,13 @@
 Stacked on #265 (Δ=11). Draft; never merge.
 
 - Counterexample search (simulated annealing `search/sa.py`, CP-SAT relaxations): nothing above 49 found (the best is a hairy K7 with 49).
+- Solver-free progress (2026-12-01, native, Neon review pending, not Lean):
+  - (3,4) is explicit (§J QH + Hub′).
+  - (7,0): all 13 residues are closed by hand (§M).
+  - (4,3): all 233 QH-open jobs are closed by ext43 (§N, 151 jobs), Lemma STAR (§O, 37 jobs) and the labelled lemmas of
+    gen43 (§P, 45 jobs). gen43 has been checked against CP-SAT and against sampled real graphs, with 0 conflicts. It still needs
+    an independent re-derivation.
+  - Still open for a full proof: the geng exterior facts, the other cells' solver results, and all Lean work.
 - Cell status (barrier U with |U|+T ≤ 7, cells (|U|,T)): see `PROOF_K4D10.md` (cell table and §J) and `PLAN_K4D10.md` §6.
   - Closed by abstraction or hand arguments: (6,·), (5,·), (4,2), (3,3), (2,5) (Lemma K7C + K6·K6), and all of (3,4) (Lemma QH + Lemma Hub′, PROOF §J).
   - Closed only by solver or enumeration (no Lean-checkable certificate yet): (7,0) residues (typecp on 13 bad vectors), the (4,3) residues (233 jobs; sweep complete, all INFEASIBLE, PROOF §K), (1,6)/(0,7) exterior facts (geng plus `tools/c8prune.c`).
