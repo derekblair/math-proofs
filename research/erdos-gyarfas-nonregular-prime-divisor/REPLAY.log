@@ -1,0 +1,13 @@
+{"name":"ladder","rational":9,"finite":[9,9,9,9,9,9,9,9,9,9,9]}
+{"name":"barbell1","rational":7,"finite":[7,7,7,7,7,7,7,7,7,7,7]}
+{"name":"barbell2","rational":7,"finite":[7,7,7,7,7,7,7,7,7,7,7]}
+{"name":"t1:2:2","rational":5,"finite":[5,5,5,5,5,5,5,5,5,5,5]}
+{"name":"t2:2:2","rational":5,"finite":[5,5,5,5,5,5,5,5,5,5,5]}
+{"name":"t1:2:3","rational":5,"finite":[5,5,5,5,5,5,5,5,5,5,5]}
+{"name":"t2:2:4","rational":3,"finite":[3,3,3,3,3,3,3,3,3,3,3]}
+{"name":"t1:3:6","rational":9,"finite":[9,9,9,9,9,9,9,9,9,9,9]}
+{"name":"t2:2:5","rational":7,"finite":[7,7,7,7,7,7,7,7,7,7,7]}
+{"name":"t1:4:4","rational":5,"finite":[5,5,5,5,5,5,5,5,5,5,5]}
+{"name":"t2:3:3","rational":3,"finite":[3,3,3,3,3,3,3,3,3,3,3]}
+{"name":"b1:3:3","rational":3,"finite":[3,3,3,3,3,3,3,3,3,3,3]}
+{"name":"b3:4:4","rational":5,"finite":[5,5,5,5,5,5,5,5,5,5,5]}
