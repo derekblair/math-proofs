@@ -292,3 +292,11 @@ connected 7-vertex Q plus 32 others (26 six-vertex Q, 6 disconnected 8-vertex); 
    with n_v ≥ 9); the min(|X_i| − 2, |X_v| − 2) sum is exactly the SL⁺ bound used in the text.
 3. §T: a 4.7 % cut from the dense leaf bound shows the node count is dominated by symmetric labelled branches, not by weak
    leaves. Any Lean §T needs symmetry handling in the proof itself; recorded as a dead end for the current approach.
+
+## E41 (2026-12-01 22:22 PST): critique of the Lemma Q formalization (native, Neon review pending)
+1. Trust base: `pchk_top` is proved, so the only computation is kernel evaluation of `pchk` on the 150 concrete trees. No
+   decide over graphs. The transport (LQPath) is a proved theorem, not a check.
+2. The Lean statement is weaker in its hypotheses than §V (no Δ, no hypothesis on C-edges at W), so it covers §V's use.
+3. What the cell-level use still needs (not yet Lean): that the Σσ ≤ |F| reduction produces a 2-path x–y–z with n_x, n_z ≥ 3
+   (cases (i)–(ii) by hand; (iii) and e = 1, 2 by the finite check). Lemma Q itself is closed.
+4. (PH) in §V is stated but not used by Lemma Q; Lean confirms (H) alone suffices for j = 3.

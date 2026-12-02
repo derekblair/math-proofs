@@ -2,6 +2,7 @@ module
 
 public import K4D10M.LadU
 public import K4D10M.Classes
+public import K4D10M.LemmaQ
 
 #print axioms K4D10M.relabel_g
 #print axioms K4D10M.chM
@@ -21,3 +22,9 @@ public import K4D10M.Classes
 #print axioms K4D10M.sl_or
 #print axioms K4D10M.k4sl
 #print axioms K4D10M.k4psl'
+#print axioms K4D10S.PC.pchk_top
+#print axioms K4D10M.LQ.lq_p3
+#print axioms K4D10M.LQ.lq_p4
+#print axioms K4D10M.LQ.lq_ham
+#print axioms K4D10M.LQ.cover3
+#print axioms K4D10M.LQ.lemmaQ

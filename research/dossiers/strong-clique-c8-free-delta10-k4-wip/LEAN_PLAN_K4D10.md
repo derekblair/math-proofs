@@ -254,3 +254,13 @@ QH leaves only at e-edge complete graphs and canonical augmentation. Defer until
   ps20sd.out; same 32 survivors). Labelled edge-branching cannot reach the ~200 k target; it needs orderly/canonical
   generation, whose completeness proof in Lean is a project in itself. **Dead end for the current §T route**; §T stays
   computational (independently reproduced in indep_st).
+
+## Rev 12 (2026-12-01 22:22 PST): (b) DONE via the PathCert checker (native, Neon review pending)
+- K4D10S.PathCert: tree certificates `PT` (wit / cnt / split on a pair), checker `pchk`, soundness `pchk_top`
+  (accepted tree ∧ g symmetric ∧ ≤ k non-edges on n vertices ⇒ ∃ witness walk satisfying `ok`). PathOK: `okPath`, `okHam`.
+- K4D10S.LQ.M0–M59: 25 + 25 + 100 certificate theorems, each `pchk 5 2 ok [] [] t = true := by decide +kernel` on concrete data,
+  ≤ 90 leaves per module, peak ≤ 239 MiB. LQD dispatches them (pathcert/gendisp.py regenerates LQD.lean, byte-identical).
+- K4D10M.LQPath: transports to a 5-set Q of any SimpleGraph via Q.equivFinOfCardEq: `lq_p3`, `lq_p4`, `lq_ham`.
+- K4D10M.LemmaQ: `cover3` and `lemmaQ` (closing rules j = 3, 4, 5 and the K4D11 §9 case split). Peak 758 MiB.
+- Axioms.lean: 24 theorems, all [propext, Classical.choice, Quot.sound]. rebuild_all.sh updated.
+- Next, in order: §M classes 1 and 5; (c) K7C reusing PathCert (n = 7, k = 3, Hamilton-connectedness); (e) gen43 prototype.

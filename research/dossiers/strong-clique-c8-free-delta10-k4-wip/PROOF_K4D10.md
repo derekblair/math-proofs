@@ -452,3 +452,8 @@ file is kept as q52_reduce_d10.out.old_bad28.
 **Reduction (checks/q52_reduce_d10.py, bad = 0).** For every F on 5 vertices and every n with 0 ≤ n_x ≤ 6 + d_F(x) and
 Σ n ≥ 30 + |F|: G[U] has a 2-path with end values ≥ 3 (Lemma Q), or F has a 4-cycle on vertices with n ≥ 6 (realizers ≥ 4,
 C8), or an F-cycle with an SDR of realizers closes an 8-cycle. Hence (5,2) with e_out 8–10 is closed at Δ = 10.
+**Lean (2026-12-01 22:22 PST; native, Neon review pending).** Lemma Q is formal: `K4D10M.LQ.lemmaQ` (lean/src/K4D10M/LemmaQ.lean), standard
+axioms only. Hypotheses: SC G C; |Q| = 5 with ≤ 2 C-missing pairs (`Miss C Q M`); W disjoint from Q; x, y, z ∉ Q ∪ W with
+G.Adj x y, G.Adj y z, x ≠ z; sets of ≥ 3 C-neighbours of x and of z inside Q ∪ W. Conclusion: cycleGraph 8 ⊑ G. This is
+slightly more general than the statement above (no condition on C-edges at W, no Δ). The cover fact is `cover3`; the Q-path
+facts are `lq_p3`, `lq_p4` (P34) and `lq_ham` (H), proved through the PathCert checker. (PH) is not needed separately.
