@@ -1,0 +1,37 @@
+#include <bits/stdc++.h>
+using namespace std;
+int n; unsigned adj[16]; long long leaf;
+bool enters_c4(int u,int v){
+ unsigned x=adj[u]&~(1<<v);
+ while(x){int y=__builtin_ctz(x);x&=x-1;if(adj[y] & adj[v] & ~(1u<<u))return true;}return false;
+}
+bool cyc(int st,int v,unsigned used,int rem){
+ if(rem==0)return adj[v]&(1u<<st);
+ unsigned N=adj[v]&~used&~((1u<<st)-1);
+ while(N){int u=__builtin_ctz(N);N&=N-1;if(cyc(st,u,used|(1u<<u),rem-1))return true;}return false;
+}
+bool go(int u,int v){
+ if(u==n){leaf++;for(int i=0;i<n;i++)if(n>=8&&cyc(i,i,1u<<i,7))return false;
+   printf("FOUND n%d",n);for(int x=0;x<n;x++)for(int y=x+1;y<n;y++)if(adj[x]&(1u<<y))printf(" %d-%d",x,y);puts(""); return true;}
+ int deg=__builtin_popcount(adj[u]);
+ int req=u<2?2:3;
+ if(deg+(n-v)<req)return false;
+ if(v==n){if(deg<req || (u<2 && deg!=2))return false;return go(u+1,u+2);}
+ if(go(u,v+1))return true;
+ if((u<2&&deg>=2)||(v<2&&__builtin_popcount(adj[v])>=2)||enters_c4(u,v))return false;
+ adj[u]|=1u<<v;adj[v]|=1u<<u;
+ bool r=go(u,v+1);
+ adj[u]&=~(1u<<v);adj[v]&=~(1u<<u);
+ return r;
+}
+int main(){
+ for(n=6;n<=12;n++){
+  leaf=0;bool ans=false;
+  for(vector<pair<int,int>> seed : vector<vector<pair<int,int>>>{{{0,1},{0,2},{1,2}},{{0,1},{0,2},{1,3}},{{0,2},{0,3},{1,2},{1,4}},{{0,2},{0,3},{1,4},{1,5}}}){
+   fill(adj,adj+n,0);
+   for(auto [u,v]:seed){adj[u]|=1u<<v;adj[v]|=1u<<u;}
+   if(go(2,3)){ans=true;break;}
+  }
+  printf("n=%d c4free fixed-port degree-feasible examined=%lld\n",n,leaf);fflush(stdout);if(ans)return 1;
+ }
+}

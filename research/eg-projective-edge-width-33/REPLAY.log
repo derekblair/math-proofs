@@ -1,0 +1,14 @@
+charge 64 16 16
+charge 65 14 14
+charge 66 0 12
+charge 67 14 10
+charge 68 14 8
+charge 69 6 6
+charge 70 16 4
+charge 71 14 2
+66 positive: eleven type-30 blocks or ten type-30 and one type-29
+two simple routes with increments 6 and 2; increment-2 route avoids (6,10)
+combined increment 10*6+2 = 62
+rotations 35 ()
+rotations 34 (('distance', 292), ('possible', 38), ('rim', 38))
+rotations 33 (('distance', 3264), ('possible', 114), ('rim', 114))

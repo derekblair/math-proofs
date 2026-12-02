@@ -1,0 +1,5 @@
+status and local option totals [('after_word_options', 2893497), ('before_word_options', 3252233), ('removed_old_witness_quintet', 825), ('removed_old_witness_rot_reflect', 720), ('removed_old_witness_scope', 720), ('strictly_smaller_cartesian_product', 245), ('survives', 5478), ('touched_quintets', 27822)]
+by 12 span [((1, 'survives'), 2300), ((2, 'survives'), 1620), ((3, 'survives'), 810), ((4, 'survives'), 430), ((5, 'survives'), 210), ((6, 'survives'), 108)]
+local options by 12 span [((1, 'after'), 740222), ((1, 'before'), 800786), ((2, 'after'), 788589), ((2, 'before'), 894321), ((3, 'after'), 572177), ((3, 'before'), 647289), ((4, 'after'), 392782), ((4, 'before'), 450789), ((5, 'after'), 242164), ((5, 'before'), 279131), ((6, 'after'), 157563), ((6, 'before'), 179917)]
+example rejected old vector (26, 11, 6, 14, 'X9ZX5', 0, (0, 2, -1, 1, 1, 7, -5, 0, 2, 3))
+rejected scopes independently rotated and reflected 0

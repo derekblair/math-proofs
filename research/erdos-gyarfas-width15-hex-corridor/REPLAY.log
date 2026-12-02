@@ -1,0 +1,12 @@
+Counter({'valid': 17}) survive 2
+('012abc', '10pqrw', '21wstu', '0cdefp', '2uedia') ((None, None), (None, None), (('d', 'e'), ('g', 'h')))
+predecessor c successor a outside path cdia length 3
+predecessor c successor u outside path cdeu length 3
+predecessor p successor a outside path pfedia length 5
+predecessor p successor u outside path pfeu length 3
+('012abc', '10pqrw', '21wstu', '0cdefp', '2ugfea') ((None, None), (None, None), (('e', 'f'), ('h', 'i')))
+predecessor c successor a outside path cdea length 3
+predecessor c successor u outside path cdefgu length 5
+predecessor p successor a outside path pfea length 3
+predecessor p successor u outside path pfgu length 3
+short exterior chord palette reproduced for path lengths 2..7

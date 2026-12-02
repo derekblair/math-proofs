@@ -1,0 +1,50 @@
+# Exact single-C32 projection obstructions at projective edge-width 15
+
+**Scope.** Consider a simple 32-cycle D in the spherical lift of a simple cubic projective-plane graph of edge-width at least 15. If the base contains no 4-, 8-, 16- or 32-cycle and D projects noninjectively, the pattern of identifications of vertices of D is one of **132** possibilities, modulo rotation and reflection. Each of the 132 is realizable as the union D∪τD of two cycles in a sphere, invariant under a **free orientation-reversing involution** τ, with their projected subgraph satisfying cubic maximum degree, simple-graph schema, essential edge-width 15, and no target cycle. These realizations are subcubic partial embedded graphs, not 3-connected cubic completions, and are not counterexamples to any projective-plane Erdős–Gyárfás statement. They show that no proof using just a single C32 and the intrinsic phase/planarity constraints of its projection can guarantee a target cycle already in its image. Degrees and face intersections of the omitted ambient graph are not constrained by these realizations.
+
+The source for spherical-cover transfer and essential-walk decomposition is [Culus, arXiv:2610.26403](https://arxiv.org/pdf/2610.26403). The separate [aiXiv planar C32 claim](https://aixiv.science/abs/aixiv.261126.000002) would, if proved, make this a natural residual case, but it is **not** a premise of the present classification. This computation is exact C++17/Python, not a Lean proof.
+
+## 1. Reducing potential lifts to matchings
+
+Label D in cyclic order by i mod 32. A pair of distinct vertices of D over the same base vertex consists of antipodes x,τx. Each arc joining them projects to an essential closed walk, hence must have length at least 15. Therefore the cyclic distance can be 15, 16 or 17 as a directed difference. An offset-16 pair is immediately a win: its length-16 arc would be an essential **simple** 16-cycle downstairs. Indeed any further repeat within the arc would be another antipodal pair separated by at least 15; inside a 16-edge arc the only potential index pairs are (0,15),(1,16),(0,16), and the first two are impossible because the endpoints are already paired. Thus in a no-target case every pair can be written uniquely as i↔i+15.
+
+Use a set S of the starts i of those pairs. It has no two starts at difference ±15 (that would assign one vertex two partners). Every active start has another selected start at i±1 or i+16. This is exactly the cubic degree condition at a paired vertex: D and τD each use two of its edges, hence have at least one common edge at that vertex. In these offsets, a same-direction shared edge uses pairs i and i±1; a reversed shared edge uses i and i+16, e.g. shared edges (31,0)↔(15,16) for starts 0 and 16. Reversed shared edges are not discarded a priori. These conditions also suffice for the **projected subgraph** to be subcubic.
+
+Enumerate independent sets in the step-15 cycle on the starts, fixing start 0 to be present (nonempty S can always be rotated). Because gcd(15,32)=1, removing 0 and its two step-neighbors leaves a 29-vertex path, so there are independent-set count F31=1,346,269 before the cubic constraint. Canonicalize among all rotations and reflections of the 32 labels. A reflection of vertices sends starts i to −i−15; replacing that by i→−i then allowing rotations gives the same orbit. A nonempty minimum mask under rotations necessarily contains bit zero, so the algorithm keeps exactly one representative per qualifying dihedral orbit.
+
+## 2. Projected graph, signed width, and exact finite results
+
+Identify i with i+15 for each selected start i. Each quotient vertex is represented by its starting index if paired. Put sheet bit 0 on that starting index and 1 on its mate; every unmatched index has bit 0. A rim edge between indices a,b has gain sheet(a) xor sheet(b) after projection. If an edge is duplicated, both sheet bits flip, so its gain is consistent; parallel copies are coalesced. This is the restriction of the double cover to the projected subgraph, up to the choices of representatives (switching). An odd-gain closed walk is essential. Its minimum length equals the minimum distance from a vertex to its partner in the doubled signed graph: a shortest odd closed walk contains an odd simple cycle, and conversely an odd simple cycle is such a walk.
+
+The C++ verifier tests every diagonal matching, cubic rule, dihedral orbit, signed shortest walk, all elementary quotient cycles, and the projective-plane condition excluding two vertex-disjoint essential cycles (an essential simple cycle has an open disc as complement). Exact counts are:
+
+| filter | retained |
+|---|---:|
+|fixed-start matchings|1,346,269|
+|cubic overlap condition|99,399|
+|dihedral representatives|5,220|
+|signed essential width at least 15|1,338|
+|no simple 4/8/16/32-cycle|133|
+|no vertex-disjoint essential cycles|132|
+
+Each of these 132 has exact shortest odd length 15, and the only possible odd-gain simple cycle lengths are 15 and 17. In fact no projection here contains a simple 3- or 5-cycle either. The removed disjoint-essentials case is the reversed-edge pair whose two disjoint rim arcs project to vertex-disjoint essential 15-cycles. This disjointness filter is a necessary property, not a criterion assumed to prove embedding.
+
+## 3. Actual sphere realization of the 132 abstract subgraphs
+
+Build the two-cover of the signed quotient and denote by D its known simple cycle, and T=τD the antipodal cycle. Their union is connected and cubic at the endpoints of shared paths, otherwise degree two. Remove the common edges of T and D and split T at D vertices. This produces the off-D arcs with endpoints at those degree-three junctions; their interiors are disjoint. Since every shared vertex has at least one incident common edge, each endpoint belongs to only one off-D arc. Any spherical realization of D as a Jordan circle puts each such arc on one side of D. Two arcs with alternating endpoints along D must lie on opposite sides; conversely if no two arcs on either side alternate, that side's arcs can all be drawn disjointly in its disc. This applies also to single-edge arcs.
+
+For every off-D arc give a binary side variable. The alternation test gives xor-1 constraints. A side at a junction fixes the local three-edge rotation relative to D's forward order. A deck map must send that rotation to its reverse at the paired junction. The exact truth table on the two side bits gives an additional xor constraint for each junction pair, as checked by topology.py. Degree-two rotations cause no restriction. Solve all parity equations and try the complementary choices of each parity component. For each such solution trace oriented face walks, verify Euler characteristic 2, and insist that the deck map pairs all faces without fixing any. If an oriented face uses dart (a,b), its image's oriented walk uses reversed image dart (τb,τa), which identifies the image face combinatorially. This test does not merely check planarity of the unsigned graph: it explicitly enforces free spherical deck action.
+
+There are no fixed vertices or fixed edges (a fixed edge interchanging its endpoints would be a loop downstairs). The rotation-system cellular map gives a sphere, with an orientation-reversing deck map sending every face to a distinct mate. To extend the graph involution across the sphere without fixed points, first use paired small vertex discs and edge strips as a regular neighborhood, then extend over paired complementary closed discs in inverse pairs. The rotation reversal guarantees consistency along the neighborhood, and a pair of discs can be interchanged with any extending boundary homeomorphism and its inverse. This reasoning does not require facial boundary walks of the abstract subgraph to be simple. It gives an explicitly free orientation-reversing involution of the sphere, hence an embedding of the quotient in the projective plane.
+
+Every one of the **132** surviving masks passes both this stronger free-sphere test and the ordinary two-sided noninterlacing test. There are 11 with one orbit of shared paths, 71 with two, 47 with three and 3 with four. There are 91 with zero reversed shared edges in the quotient, 37 with one and 4 with two. This output is exact for the stated subgraph class; an actual cubic 3-connected completion can have additional constraints.
+
+## 4. Minimal explicit nontransfer witness
+
+The smallest collision pattern has two paired vertices; there is exactly one orbit at this cardinality. Its quotient is a theta between u and v: one edge R, a path P of length 14, and a path Q of length 16 (disjoint interiors). Put gain 1 on R and 0 everywhere else. Take rotation at u to be (R,P,Q) and at v to be (R,Q,P); internal path vertices have their only degree-two rotation. In the lift keep the indicated rotations in sheet 0 and reverse them in sheet 1. The lift has four faces of lengths 30,30,32,32, Euler 2, and no face fixed by the deck map. It is therefore an explicit realization as above. Its only base simple cycle lengths are 15,17,30, the first two essential and the last contractible. A simple 32-lift is the traversal R, reverse-P, R, reverse-Q, starting at u in sheet 0: R flips sheets and P,Q stay within their sheets. theta.py checks the rotations, lifted faces, path simplicity, and **all deck-vertex distances** by signed BFS (minimum exactly 15).
+
+This is not a polyhedral cubic ambient obstruction: the theta has many degree-two vertices and its quotient facial walk of length 32 repeats an edge. The theorem sought for actual cubic embeddings needs more than this single-witness projection information.
+
+## Replay
+
+Requires only g++ (C++17) and Python 3 standard library. Run `set -o pipefail; bash check.sh | diff -u REPLAY.log -` and `sha256sum -c SHA256SUMS`. Source and all 132 masks are included via the deterministic replay. No projective counterexample, universal width-15 closure, or proof of the separate planar preprint is claimed.

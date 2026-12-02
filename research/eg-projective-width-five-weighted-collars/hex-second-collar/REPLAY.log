@@ -1,0 +1,6 @@
+Hex cap two-port offsets [(1, [2, 5, 6, 7, 8, 9, 10, 11, 12, 13]), (2, [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])]
+Four-port offsets for interior adjacent pair matching 01|23 [6, 7, 8, 9, 10, 11, 12]
+Consecutive-pair gap 18..28, no single t=14, four-face chain 54..58 all checked
+two collar profiles 294
+16 0 []
+17 10 [(16, 16, 17, 17, 17), (16, 17, 16, 17, 17)]

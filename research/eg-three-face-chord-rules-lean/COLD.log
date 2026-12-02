@@ -1,0 +1,76 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+502d36caae2c97cfdc551f83e1e3ada520a5e8707ff47a78561249f1837f968e  LongB0Bridge.lean
+'TriangleLift.induced_triple_outer_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.triple_forces_chord16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.p0_n0_p1_or_h0_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.p0_n1_p0_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.p1_or_h0_b0_b0_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TriangleLift.induced_triple_outer_sum : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} [DecidableEq V]
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) {a b c : ι},
+  F.DualAdjacent a b →
+    F.DualAdjacent b c →
+      a ≠ c →
+        ¬F.DualAdjacent a c →
+          List.countP M (F.word a) = 0 ∨ List.countP M (F.word b) = 0 →
+            List.countP M (F.word b) = 0 ∨ List.countP M (F.word c) = 0 →
+              ∃ W,
+                TriangleLift.CycleWord G.Adj W ∧
+                  W.length + 4 = (F.word a).length + (F.word b).length + (F.word c).length ∧
+                    List.countP M W = List.countP M (F.word a) + List.countP M (F.word b) + List.countP M (F.word c)
+@TriangleLift.triple_forces_chord16 : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} [DecidableEq V]
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) (port : V → V → Fin 3),
+  (∀ (v : V), M v = true → ∀ {x y : V}, G.Adj v x → G.Adj v y → port v x = port v y → x = y) →
+    (∀ (v : V), M v = false → ∀ {w : V}, G.Adj v w → port v w = 0) →
+      (¬∃ U, TriangleLift.CycleWord (TriangleLift.truncatedGraph G M port).Adj U ∧ U.length = 16) →
+        ∀ {a b c : ι},
+          F.DualAdjacent a b →
+            F.DualAdjacent b c →
+              a ≠ c →
+                List.countP M (F.word a) = 0 ∨ List.countP M (F.word b) = 0 →
+                  List.countP M (F.word b) = 0 ∨ List.countP M (F.word c) = 0 →
+                    (have d := (F.word a).length + (F.word b).length + (F.word c).length - 4;
+                      have m := List.countP M (F.word a) + List.countP M (F.word b) + List.countP M (F.word c);
+                      d + m ≤ 16 ∧ 16 ≤ d + 2 * m) →
+                      F.DualAdjacent a c
+@TriangleLift.p0_n0_p1_or_h0_chord : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} [DecidableEq V]
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) (port : V → V → Fin 3),
+  TriangleLift.Avoids16 G M port →
+    ∀ {p n q : ι},
+      F.DualAdjacent p n →
+        F.DualAdjacent n q →
+          (F.word p).length = 5 →
+            List.countP M (F.word p) = 0 →
+              (F.word n).length = 9 →
+                List.countP M (F.word n) = 0 →
+                  (F.word q).length = 5 ∧ List.countP M (F.word q) = 1 ∨
+                      (F.word q).length = 6 ∧ List.countP M (F.word q) = 0 →
+                    F.DualAdjacent p q
+@TriangleLift.p0_n1_p0_chord : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} [DecidableEq V]
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) (port : V → V → Fin 3),
+  TriangleLift.Avoids16 G M port →
+    ∀ {p n q : ι},
+      F.DualAdjacent p n →
+        F.DualAdjacent n q →
+          p ≠ q →
+            (F.word p).length = 5 →
+              List.countP M (F.word p) = 0 →
+                (F.word n).length = 9 →
+                  List.countP M (F.word n) = 1 →
+                    (F.word q).length = 5 → List.countP M (F.word q) = 0 → F.DualAdjacent p q
+@TriangleLift.p1_or_h0_b0_b0_chord : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} [DecidableEq V]
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) (port : V → V → Fin 3),
+  TriangleLift.Avoids16 G M port →
+    ∀ {q b c : ι},
+      F.DualAdjacent q b →
+        F.DualAdjacent b c →
+          (F.word q).length = 5 ∧ List.countP M (F.word q) = 1 ∨ (F.word q).length = 6 ∧ List.countP M (F.word q) = 0 →
+            (F.word b).length = 7 →
+              List.countP M (F.word b) = 0 → (F.word c).length = 7 → List.countP M (F.word c) = 0 → F.DualAdjacent q c
+'TriangleLift.induced_triple_outer_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.triple_forces_chord16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.p0_n0_p1_or_h0_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.p0_n1_p0_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.p1_or_h0_b0_b0_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+fe52f69201b07759dc6cd5ac1e5119a4fec3c3247cb872968aa51126d602ae0b  AuditTripleChords.lean
+ad023a58969f18b6608c1c83171a45a7540ce6ffacedc03b047bbbd76eca6578  TripleChords.lean

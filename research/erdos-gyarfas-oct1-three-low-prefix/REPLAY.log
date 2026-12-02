@@ -1,0 +1,26 @@
+literal expanded fragment: 432 vertices 438 edges
+all literal internal cycle lengths 78 range 48 396 ; no power of two
+p,q,r 9 10 8 avoid-D, avoid-D-2+2, through-D (64, 64, 64)
+p,q,r 8 10 9 avoid-D, avoid-D-2+2, through-D (64, 64, 128)
+p,q,r 8 9 10 avoid-D, avoid-D-2+2, through-D (128, 32, 128)
+nine pair-sum hits [128, 128, 64, 128, 128, 64, 64, 64, 128]
+two-pole self or mixed shift 0/1/2 hits [128, 128, 128]
+two-pole self or mixed shift 0/1/2 hits [128, 128, 128]
+two-pole self or mixed shift 0/1/2 hits [128, 128, 128]
+two actual portal-arm hits 11 [64, 256]
+two actual portal-arm hits 12 [64, 256]
+splice distinct 0 1 six matching powers [128, 128, 256, 256, 256, 256]
+splice distinct 0 2 six matching powers [256, 256, 128, 128, 128, 128]
+splice distinct 0 3 six matching powers [128, 128, 128, 128, 128, 128]
+splice distinct 1 2 six matching powers [256, 256, 128, 128, 128, 128]
+splice distinct 1 3 six matching powers [128, 128, 128, 128, 128, 128]
+splice distinct 2 3 six matching powers [128, 128, 256, 128, 128, 128]
+splice self 0 six matching powers [128, 128, 256, 256, 256, 256]
+splice self 1 six matching powers [128, 128, 256, 256, 256, 512]
+splice self 2 six matching powers [128, 128, 128, 128, 128, 128]
+splice self 3 six matching powers [128, 256, 256, 128, 128, 128]
+verified rooted completion socket counts before balancing -9 ; new vertices 3
+largest needed witness cutoff 512
+literal 2,239-vertex materialized control: normalized B, both unique-edge OCT1 poles, C4-free
+cheap patch C8 [1, 8, 2, 9, 3, 10, 6, 12] (normalization-only control, not a finite-prefix witness)
+all 488566 one/two vertex/leg faults pass; only 3 allowed isolated-root 2-cuts

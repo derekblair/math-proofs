@@ -1,0 +1,5 @@
+CANDIDATE-WORDS 8 141577
+INITIAL PB [(3, Counter({('extension', 'tested'): 27, ('extension', 'survive'): 22})), (4, Counter({('extension', 'tested'): 4752, ('extension', 'survive'): 41})), (5, Counter({('extension', 'tested'): 32753, ('extension', 'survive'): 1})), (6, Counter({('extension', 'tested'): 475, ('extension', 'survive'): 1})), (7, Counter({('extension', 'tested'): 691}))] 0
+INITIAL PO [(3, Counter({('extension', 'tested'): 1131, ('extension', 'survive'): 606})), (4, Counter({('extension', 'tested'): 416938, ('extension', 'survive'): 45})), (5, Counter({('extension', 'tested'): 47593, ('extension', 'survive'): 1})), (6, Counter({('extension', 'tested'): 475, ('extension', 'survive'): 1})), (7, Counter({('extension', 'tested'): 691}))] 0
+INITIAL QO [(3, Counter({('extension', 'tested'): 1442, ('extension', 'survive'): 917})), (4, Counter({('extension', 'tested'): 582553, ('extension', 'survive'): 46})), (5, Counter({('extension', 'tested'): 50153, ('extension', 'survive'): 1})), (6, Counter({('extension', 'tested'): 475, ('extension', 'survive'): 1})), (7, Counter({('extension', 'tested'): 691}))] 0
+LOW-N0-QUOTA-END 8 0 1 141577 0 []

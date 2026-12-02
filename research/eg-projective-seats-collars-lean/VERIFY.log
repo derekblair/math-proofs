@@ -1,0 +1,13 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+7bf0437c3cbb18104a7eab9534cd8b4e5857089a0385dd649329066264aaa020  -
+'EGRP2Local.six_H_edge_isolated' depends on axioms: [propext, Quot.sound]
+'EGRP2Local.seven_H_edge_at_each_P' depends on axioms: [propext, Quot.sound]
+'EGRP2Local.six_common_flank' does not depend on any axioms
+'EGRP2Local.six_independent_count' depends on axioms: [propext]
+'EGRP2Local.six_six_collar' does not depend on any axioms
+'EGRP2Local.six_seven_collar' depends on axioms: [propext, Quot.sound]
+'EGRP2Local.six_seven_complement_total' depends on axioms: [propext, Quot.sound]
+'EGRP2Local.seven_seven_heptagon' does not depend on any axioms
+'EGRP2Local.seven_forbidden_seat' does not depend on any axioms
+'EGRP2Local.adjacent_heptagons_seat_obstruction' depends on axioms: [propext]
+EG-RP2-SEATS-AND-COLLARS-LEAN-PASS

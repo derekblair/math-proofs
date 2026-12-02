@@ -1,0 +1,19 @@
+EGE27Sector.Foot.saturates {n : ℕ} (hn : n ≤ 24) (x y : Foot n) (h : 27 ≤ x.deck y) :
+  n = 24 ∧ x.depth = 2 ∧ y.depth = 2 ∧ (↑x.seat = 0 ∧ ↑y.seat = 23 ∨ ↑x.seat = 23 ∧ ↑y.seat = 0)
+EGE27Sector.Foot.exact_deck {n : ℕ} (hn : n ≤ 24) (x y : Foot n) (h : 27 ≤ x.deck y) :
+  x.deck y = 27 ∧ (↑x.seat).dist ↑y.seat = 23
+EGE27Sector.Foot.all_feet_opposite.{u_1, u_2} {n : ℕ} {α : Type u_1} {β : Type u_2} [Nonempty α] [Nonempty β]
+  (hn : n ≤ 24) (f : α → Foot n) (g : β → Foot n) (h : ∀ (i : α) (j : β), 27 ≤ (f i).deck (g j)) :
+  n = 24 ∧
+    (((∀ (i : α), ↑(f i).seat = 0 ∧ (f i).depth = 2) ∧ ∀ (j : β), ↑(g j).seat = 23 ∧ (g j).depth = 2) ∨
+      (∀ (i : α), ↑(f i).seat = 23 ∧ (f i).depth = 2) ∧ ∀ (j : β), ↑(g j).seat = 0 ∧ (g j).depth = 2)
+EGE27Sector.Foot.left_choice_subsingleton.{u_1, u_2} {n : ℕ} {α : Type u_1} {β : Type u_2} [Nonempty α] [Nonempty β]
+  (hn : n ≤ 24) (f : α → Foot n) (g : β → Foot n) (hf : Function.Injective fun i => (f i).seat)
+  (h : ∀ (i : α) (j : β), 27 ≤ (f i).deck (g j)) : Subsingleton α
+EGE27Sector.Foot.hexagon_obstruction {n : ℕ} (hn : n ≤ 24) (x₁ x₂ y₁ y₂ : Foot n) (hcon : (↑x₁.seat).dist ↑x₂.seat = 1)
+  (h₁ : 27 ≤ x₁.deck y₁) (h₂ : 27 ≤ x₂.deck y₂) : False
+'EGE27Sector.Foot.saturates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGE27Sector.Foot.exact_deck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGE27Sector.Foot.all_feet_opposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGE27Sector.Foot.left_choice_subsingleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGE27Sector.Foot.hexagon_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]

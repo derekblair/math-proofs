@@ -1,0 +1,49 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+39e027677f36e04a8c079962a08745b17db62885e79400656d5b6691b705a18b  FaceGluing.lean
+'TriangleLift.triple_outer_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.h0_h0_n1_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.word_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.h0_h0_n1_lift16' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TriangleLift.triple_outer_cycle : ∀ {V : Type u_1} (G : SimpleGraph V) {a b c : V} {P Q R : List V},
+  TriangleLift.IsPathWord G a b P →
+    TriangleLift.IsPathWord G b c Q →
+      TriangleLift.IsPathWord G a c R →
+        a ≠ c →
+          a ∉ Q →
+            c ∉ P →
+              b ∉ R →
+                P.Disjoint Q →
+                  P.Disjoint R →
+                    Q.Disjoint R → TriangleLift.CycleWord G.Adj (TriangleLift.outerWord a c (P ++ [b] ++ Q) R)
+@TriangleLift.h0_h0_n1_lift16 : ∀ {V : Type u_1} (G : SimpleGraph V) (M : V → Bool) (port : V → V → Fin 3),
+  (∀ (v : V), M v = true → ∀ {x y : V}, G.Adj v x → G.Adj v y → port v x = port v y → x = y) →
+    (∀ (v : V), M v = false → ∀ {w : V}, G.Adj v w → port v w = 0) →
+      ∀ {a b c : V} {P Q R : List V},
+        TriangleLift.IsPathWord G a b P →
+          TriangleLift.IsPathWord G b c Q →
+            TriangleLift.IsPathWord G a c R →
+              a ≠ c →
+                a ∉ Q →
+                  c ∉ P →
+                    b ∉ R →
+                      P.Disjoint Q →
+                        P.Disjoint R →
+                          Q.Disjoint R →
+                            P.length = 3 →
+                              Q.length = 3 →
+                                R.length = 6 →
+                                  List.countP M P = 0 →
+                                    List.countP M Q = 0 →
+                                      List.countP M R = 1 →
+                                        M a = false →
+                                          M b = false →
+                                            M c = false →
+                                              ∃ W,
+                                                TriangleLift.CycleWord (TriangleLift.truncatedGraph G M port).Adj W ∧
+                                                  W.length = 16
+'TriangleLift.triple_outer_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.word_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.h0_h0_n1_lift16' depends on axioms: [propext, Classical.choice, Quot.sound]
+0167935ae0f52119ac1e8590aae1037d2360934012cc2f4d93097e71f9375280  AuditThree.lean
+29713384f65712106113d6899bef2ff9d85357ed4a9a4bba8c9e6a3a8dd1ef52  ThreeFaceGluing.lean

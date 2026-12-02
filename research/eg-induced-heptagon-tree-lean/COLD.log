@@ -1,0 +1,39 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+deabd69edc2c48d14cf3708728aa49c637113eb9b8eafb215b7e5cdbca892518  PathPatch.lean
+'TriangleLift.CubicFaceSystem.touch_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.HeptagonTree.six_cycle32' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.HeptagonTree.six_lift32' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.induced_six_heptagon_path32' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TriangleLift.induced_six_heptagon_path32 : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V}
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) (fs : List ι),
+  fs.length = 6 →
+    fs.Nodup →
+      List.IsChain F.DualAdjacent fs →
+        TriangleLift.NoDualChords F fs →
+          (∀ f ∈ fs, (F.word f).length = 7 ∧ List.countP M (F.word f) = 0) →
+            ∃ W, TriangleLift.CycleWord G.Adj W ∧ W.length = 32 ∧ List.countP M W = 0
+@TriangleLift.HeptagonTree.six_lift32 : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V}
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) {fs : List ι},
+  TriangleLift.HeptagonTree F M fs →
+    fs.length = 6 →
+      ∀ (port : V → V → Fin 3),
+        (∀ (v : V), M v = true → ∀ {x y : V}, G.Adj v x → G.Adj v y → port v x = port v y → x = y) →
+          (∀ (v : V), M v = false → ∀ {w : V}, G.Adj v w → port v w = 0) →
+            ∃ W, TriangleLift.CycleWord (TriangleLift.truncatedGraph G M port).Adj W ∧ W.length = 32
+@TriangleLift.HeptagonTree.exposed : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V}
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) {fs : List ι},
+  TriangleLift.HeptagonTree F M fs →
+    ∃ E,
+      TriangleLift.ExposedPatch G M (TriangleLift.FaceUnion F fs) E (5 * fs.length + 2) 0 ∧
+        ∀ g ∈ fs,
+          ∀ (e : Sym2 V),
+            TriangleLift.cyclicEdge (F.word g) e → (∀ j ∈ fs, j ≠ g → ¬TriangleLift.cyclicEdge (F.word j) e) → e ∈ E
+def TriangleLift.CubicFaceSystem.DualAdjacent.{u_1, u_2} : {V : Type u_1} →
+  {ι : Type u_2} → {G : SimpleGraph V} → TriangleLift.CubicFaceSystem G ι → ι → ι → Prop :=
+fun {V} {ι} {G} F f g => f ≠ g ∧ ∃ a b, TriangleLift.faceUses (F.word f) a b ∧ TriangleLift.faceUses (F.word g) a b
+'TriangleLift.CubicFaceSystem.touch_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.induced_six_heptagon_path32' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.HeptagonTree.six_lift32' depends on axioms: [propext, Classical.choice, Quot.sound]
+e153a7b07114830b0913b17327e1aee7f8d890edc7d78f5b02d3f91c901f8ee6  AuditHeptagons.lean
+7af336a52c07528d35f6370c472476fe72323c06a3870531c7d1f0cc1bd814fe  HeptagonTree.lean

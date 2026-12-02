@@ -1,0 +1,7 @@
+BPB Counter({('extension', 'tested'): 19, ('extension', 'survive'): 3}) 43
+BPO Counter({('extension', 'tested'): 10, ('extension', 'survive'): 10}) 43
+BQB Counter() 43
+BQO Counter() 43
+OPO Counter({('extension', 'tested'): 964, ('extension', 'survive'): 100}) 43
+OQO Counter() 43
+N0-FOCUS-FIN 3 43 [('3BPBB', 20), ('BBPB3', 20), ('BBPBB', 3)]

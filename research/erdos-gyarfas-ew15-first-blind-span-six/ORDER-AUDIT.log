@@ -1,0 +1,5 @@
+canonical keys checked 856
+placements [((48, 'blocked'), 40), ((48, 'order'), 421), ((48, 'shape'), 461), ((88, 'blocked'), 106), ((88, 'order'), 1209), ((88, 'shape'), 1315), ((106, 'blocked'), 66), ((106, 'order'), 161), ((106, 'shape'), 227)]
+different alternating pairs 48 (((3, 1, 7), (9, 1, 7), (11, 2, 11)), (3, 4, 9, 10, 11, 13), (3, 4, 11, 13, 9, 10), (3, 9, 4, 11), True, False)
+different alternating pairs 88 (((3, 1, 7), (5, 2, 11), (12, 1, 7)), (3, 4, 5, 7, 12, 13), (3, 4, 12, 13, 5, 7), (3, 5, 4, 12), True, False)
+different alternating pairs 106 (((0, 1, 5), (5, 1, 7), (11, 2, 11), (13, 1, 6)), (0, 1, 5, 6, 11, 13, 14), (0, 1, 11, 13, 14, 5, 6), (0, 5, 1, 11), True, False)

@@ -1,0 +1,5 @@
+keys 457 801
+original 111121115651112 [0, 1, 2, 9, 13, 14] pair/quintet 36 4 clauses 125 203 (0, 117, True)
+rotation 111211156511121 [0, 1, 8, 12, 13, 14] pair/quintet 36 4 clauses 125 203 (0, 117, True)
+reflection 211156511121111 [0, 1, 5, 12, 13, 14] pair/quintet 36 4 clauses 125 203 (0, 117, True)
+reflected mate 111121115651112 [1, 2, 3, 4, 5, 9] pair/quintet 36 4 clauses 125 203 (0, 117, True)

@@ -1,0 +1,9 @@
+PASS verify-sfree.py
+PASS verify-cap-one.py
+PASS apex14.py
+PASS independent-n14.py
+PASS hex14.py
+PASS port-oracle.py
+PASS subset-oracle.py
+PASS verify-one.py
+PASS verify-zero.py

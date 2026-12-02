@@ -1,0 +1,66 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+7af336a52c07528d35f6370c472476fe72323c06a3870531c7d1f0cc1bd814fe  HeptagonTree.lean
+'TriangleLift.induced_face_path_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.LongB0Bridge.outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.LongB0Bridge.lift32' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.induced_face_path_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TriangleLift.induced_face_path_outer : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} [inst : DecidableEq V]
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) (fs : List ι),
+  fs ≠ [] →
+    fs.Nodup →
+      List.IsChain F.DualAdjacent fs →
+        TriangleLift.NoDualChords F fs →
+          ∃ W,
+            TriangleLift.CycleWord G.Adj W ∧
+              W.length + 2 * (fs.length - 1) = (List.map (fun f => (F.word f).length) fs).sum ∧
+                List.countP M W = (TriangleLift.MarkedUnion F M fs).card ∧
+                  ∀ (v : V), v ∈ W ↔ v ∈ TriangleLift.FaceUnion F fs
+@TriangleLift.induced_face_path_lift : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} [inst : DecidableEq V]
+  (F : TriangleLift.CubicFaceSystem G ι) (M : V → Bool) (fs : List ι),
+  fs ≠ [] →
+    fs.Nodup →
+      List.IsChain F.DualAdjacent fs →
+        TriangleLift.NoDualChords F fs →
+          ∀ (port : V → V → Fin 3),
+            (∀ (v : V), M v = true → ∀ {x y : V}, G.Adj v x → G.Adj v y → port v x = port v y → x = y) →
+              (∀ (v : V), M v = false → ∀ {v' : V}, G.Adj v v' → port v v' = 0) →
+                have d := (List.map (fun f => (F.word f).length) fs).sum - 2 * (fs.length - 1);
+                have m := (TriangleLift.MarkedUnion F M fs).card;
+                ∀ k ≤ m, ∃ W, TriangleLift.CycleWord (TriangleLift.truncatedGraph G M port).Adj W ∧ W.length = d + m + k
+@TriangleLift.LongB0Bridge.b0_boundary : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} [DecidableEq V]
+  {F : TriangleLift.CubicFaceSystem G ι} {M : V → Bool} {n x y w z : ι},
+  TriangleLift.LongB0Bridge F M n x y w z →
+    (F.word z).length = 7 →
+      List.countP M (F.word z) = 0 → ∃ W, TriangleLift.CycleWord G.Adj W ∧ W.length = 29 ∧ List.countP M W = 3
+@TriangleLift.LongB0Bridge.pentagon_boundary : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} [DecidableEq V]
+  {F : TriangleLift.CubicFaceSystem G ι} {M : V → Bool} {n x y w z : ι},
+  TriangleLift.LongB0Bridge F M n x y w z →
+    (F.word z).length = 5 →
+      List.countP M (F.word z) = 0 ∨ List.countP M (F.word z) = 1 →
+        ∃ W,
+          TriangleLift.CycleWord G.Adj W ∧
+            W.length = 27 ∧ List.countP M W = 3 + List.countP M (F.word z) ∧ (List.countP M W = 3 ∨ List.countP M W = 4)
+@TriangleLift.LongB0Bridge.h0_boundary : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} [DecidableEq V]
+  {F : TriangleLift.CubicFaceSystem G ι} {M : V → Bool} {n x y w z : ι},
+  TriangleLift.LongB0Bridge F M n x y w z →
+    (F.word z).length = 6 →
+      List.countP M (F.word z) = 0 → ∃ W, TriangleLift.CycleWord G.Adj W ∧ W.length = 28 ∧ List.countP M W = 3
+@TriangleLift.LongB0Bridge.lift32 : ∀ {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} [DecidableEq V]
+  {F : TriangleLift.CubicFaceSystem G ι} {M : V → Bool} {n x y w z : ι},
+  TriangleLift.LongB0Bridge F M n x y w z →
+    ∀ (port : V → V → Fin 3),
+      (∀ (v : V), M v = true → ∀ {x y : V}, G.Adj v x → G.Adj v y → port v x = port v y → x = y) →
+        (∀ (v : V), M v = false → ∀ {v' : V}, G.Adj v v' → port v v' = 0) →
+          (F.word z).length = 7 ∧ List.countP M (F.word z) = 0 ∨
+              (F.word z).length = 5 ∧ (List.countP M (F.word z) = 0 ∨ List.countP M (F.word z) = 1) ∨
+                (F.word z).length = 6 ∧ List.countP M (F.word z) = 0 →
+            ∃ W, TriangleLift.CycleWord (TriangleLift.truncatedGraph G M port).Adj W ∧ W.length = 32
+'TriangleLift.induced_face_path_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.induced_face_path_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.LongB0Bridge.b0_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.LongB0Bridge.pentagon_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.LongB0Bridge.h0_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleLift.LongB0Bridge.lift32' depends on axioms: [propext, Classical.choice, Quot.sound]
+b635a119e879b870a7a69c02feea26e6702dbab9f3dab186e9e75267fecb203c  AuditLongBridge.lean
+502d36caae2c97cfdc551f83e1e3ada520a5e8707ff47a78561249f1837f968e  LongB0Bridge.lean

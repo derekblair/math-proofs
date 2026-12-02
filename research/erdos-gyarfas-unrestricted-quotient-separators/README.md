@@ -1,0 +1,5 @@
+# Quotient and separator constraints on a least-order Erdős–Gyárfás counterexample
+
+For the unrestricted finite simple minimum-degree-three conjecture, [the proofs](PROOF.md) show that every vertex of a least-order counterexample lies on a cycle of length two more than a power of two, with an exterior path avoiding its whole closed neighborhood; both sides of any articulation must contain odd cycles; and a bipartite side of any two-edge cut must be strictly larger than the opposite side. The first assertion augments the known odd-cycle-through-every-edge property of [Ducoffe–Dumitru, §2](https://arxiv.org/html/2609.28594v1). The articulation conclusion uses their edge-minimal block structure. The quotient moves need not preserve cubic or bipartite classes.
+
+Run `sh replay.sh` for an independent exact finite check of the duplication gadget's cycle-length identity on 384 labeled inputs. This is a local sanity check, not a search for a conjecture counterexample or a proof of the global conjecture. No world-priority or Lean claim.

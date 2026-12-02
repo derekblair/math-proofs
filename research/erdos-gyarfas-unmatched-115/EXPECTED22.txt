@@ -1,0 +1,17 @@
+n=6 c4/c8free fixed-port degree-feasible tested for c16=0
+n=7 c4/c8free fixed-port degree-feasible tested for c16=0
+n=8 c4/c8free fixed-port degree-feasible tested for c16=0
+n=9 c4/c8free fixed-port degree-feasible tested for c16=0
+n=10 c4/c8free fixed-port degree-feasible tested for c16=0
+n=11 c4/c8free fixed-port degree-feasible tested for c16=0
+n=12 c4/c8free fixed-port degree-feasible tested for c16=0
+n=13 c4/c8free fixed-port degree-feasible tested for c16=0
+n=14 c4/c8free fixed-port degree-feasible tested for c16=0
+n=15 c4/c8free fixed-port degree-feasible tested for c16=0
+n=16 c4/c8free fixed-port degree-feasible tested for c16=0
+n=17 c4/c8free fixed-port degree-feasible tested for c16=0
+n=18 c4/c8free fixed-port degree-feasible tested for c16=0
+n=19 c4/c8free fixed-port degree-feasible tested for c16=20
+n=20 c4/c8free fixed-port degree-feasible tested for c16=87
+n=21 c4/c8free fixed-port degree-feasible tested for c16=303
+n=22 c4/c8free fixed-port degree-feasible tested for c16=2929

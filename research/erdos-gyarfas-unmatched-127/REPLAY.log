@@ -1,0 +1,52 @@
+AP proof bounded integer controls: 21903
+Literal crossing chord/ear controls: 416
+cap 25 profiles 1
+(4, 6, 15, 16, 17, 18, 19, 20, 21, 22, 23) (12, 14, 15, 16, 21, 23, 25)
+cap 28 profiles 4
+(4, 6, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23) (14, 15, 16, 21, 23, 25, 28)
+(4, 6, 15, 16, 17, 18, 19, 20, 21, 22, 23) (12, 14, 15, 16, 21, 23, 25, 28)
+(4, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23) (14, 15, 16, 17, 18, 21, 23, 25, 28)
+(6, 12, 14, 15, 16, 19, 21, 22, 23) (6, 15, 16, 19, 21, 22, 23, 25, 28)
+cap 30 profiles 7
+(4, 6, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23) (15, 16, 21, 23, 25, 28, 30)
+(4, 6, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23) (14, 15, 16, 21, 23, 25, 28, 30)
+(4, 6, 15, 16, 17, 18, 19, 20, 21, 22, 23) (12, 14, 15, 16, 21, 23, 25, 28, 30)
+(4, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23) (15, 16, 17, 18, 21, 23, 25, 28, 30)
+(4, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23) (14, 15, 16, 17, 18, 21, 23, 25, 28, 30)
+(6, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23) (15, 16, 19, 21, 22, 23, 25, 28, 30)
+(6, 12, 14, 15, 16, 19, 21, 22, 23) (6, 15, 16, 19, 21, 22, 23, 25, 28, 30)
+Raw 2^15 subset saturation agrees 25 1
+Raw 2^15 subset saturation agrees 28 4
+Raw 2^15 subset saturation agrees 30 7
+25 31 2
+(4, 6, 15, 16, 23) (12, 14, 15, 16, 21, 23, 25, 28, 30)
+(4, 14, 15, 16, 23) (14, 15, 16, 17, 18, 21, 23, 25, 28, 30)
+31 25 2
+(15, 16, 19, 28, 30) (6, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23)
+(15, 16, 21, 28, 30) (4, 6, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23)
+TOTAL skeletons 1 nodes 1 seeds 1 hard 0 chord visits 5
+TOTAL skeletons 1 nodes 1 seeds 1 hard 0 chord visits 7
+TOTAL skeletons 1 nodes 1 seeds 1 hard 0 chord visits 10
+TOTAL skeletons 1 nodes 1 seeds 1 hard 0 chord visits 10
+TOTAL skeletons 1 nodes 1 seeds 1 hard 0 chord visits 13
+TOTAL skeletons 1 nodes 1 seeds 1 hard 0 chord visits 11
+TOTAL skeletons 1 nodes 1 seeds 1 hard 0 chord visits 12
+TOTAL skeletons 2 nodes 147 seeds 0 hard 0 chord visits 0
+TOTAL skeletons 2 nodes 268 seeds 88 hard 0 chord visits 88
+TOTAL skeletons 2 nodes 360 seeds 112 hard 0 chord visits 112
+TOTAL skeletons 2 nodes 374 seeds 172 hard 0 chord visits 172
+TOTAL skeletons 1121 nodes 195438 seeds 0 hard 0 chord visits 0
+TOTAL skeletons 1 nodes 11 seeds 10 hard 0 chord visits 10
+TOTAL skeletons 1 nodes 7 seeds 6 hard 0 chord visits 6
+TOTAL skeletons 1 nodes 1 seeds 1 hard 0 chord visits 3
+TOTAL skeletons 1 nodes 1 seeds 1 hard 0 chord visits 3
+C4,C8-free isomorphism classes 2 2
+C4,C8-free isomorphism classes 3 4
+C4,C8-free isomorphism classes 4 8
+C4,C8-free isomorphism classes 5 18
+C4,C8-free isomorphism classes 6 44
+C4,C8-free isomorphism classes 7 117
+C4,C8-free isomorphism classes 8 340
+C4,C8-free isomorphism classes 9 1121
+Exact 9-outsider atlas regenerates
+Every N125 unmatched branch excluded

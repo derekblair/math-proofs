@@ -1,0 +1,4 @@
+strict Hall separation: A=(7,6U,0M,1 short S), B=(8,1U,6M,1 long S)
+sole contact A UQ / B UL, lifted union interval [21,31]
+decorated A capacity 1 < undecorated A capacity 2
+global example: 2 A + 1 B obeys the old scalar S/long identity but violates UQ/UL conservation

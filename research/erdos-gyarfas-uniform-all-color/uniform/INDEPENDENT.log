@@ -1,0 +1,16 @@
+star palette Counter({'raw': 1264837, 'pairs': 34235, 'triples': 25401}) maximum 282 histogram types 1323
+0 stars 25401 types 1323
+1 stars 12771 types 620
+2 stars 5118 types 81
+center 0 star columns 1323 wild 0/1/2/3 histogram [(0, 852), (1, 415), (2, 55), (3, 1)] long-face positive columns 281
+center 1 star columns 620 wild 0/1/2/3 histogram [(0, 368), (1, 203), (2, 48), (3, 1)] long-face positive columns 300
+center 2 star columns 81 wild 0/1/2/3 histogram [(0, 2), (1, 29), (2, 49), (3, 1)] long-face positive columns 391
+all equality rows and all center-incidence column identities agree 159 2513
+both objectives, signed Euler column and symbolic RHS agree
+all inequality columns agree: tail controls, 9 clean states, 36 families, 585 rows; pair oracle 17871
+signed rational certificates {'T': (Fraction(1117, 438), Fraction(636, 73)), 'N': (Fraction(309197, 78681), Fraction(311090, 26227))}
+chi, b, exact bound, admissible N 1 7 1231109/78681 (10, 12, 14)
+chi, b, exact bound, admissible N 1 8 1540306/78681 (10, 12, 14, 16, 18)
+chi, b, exact bound, admissible N 0 5 1545985/78681 (14, 16, 18)
+chi, b, exact bound, admissible N 0 6 618394/26227 (14, 16, 18, 20, 22)
+literal semantic audit passed

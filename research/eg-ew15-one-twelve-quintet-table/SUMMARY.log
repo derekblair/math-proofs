@@ -1,0 +1,8 @@
+total {'rows': 1829, 'proper': 8459305, 'dyadic_free': 13858, 'rim_compatible': 12384, 'nonzero': 1430}
+12 in slot 0 {'rows': 377, 'proper': 1149637, 'dyadic_free': 2428, 'rim_compatible': 2268, 'nonzero': 336}
+12 in slot 1 {'rows': 342, 'proper': 1474132, 'dyadic_free': 2576, 'rim_compatible': 2277, 'nonzero': 274}
+12 in slot 2 {'rows': 342, 'proper': 1474132, 'dyadic_free': 2576, 'rim_compatible': 2277, 'nonzero': 274}
+12 in slot 3 {'rows': 384, 'proper': 2180702, 'dyadic_free': 3139, 'rim_compatible': 2781, 'nonzero': 273}
+12 in slot 4 {'rows': 384, 'proper': 2180702, 'dyadic_free': 3139, 'rim_compatible': 2781, 'nonzero': 273}
+mode histogram [(0, 399), (1, 164), (2, 43), (3, 5), (4, 43), (5, 5), (6, 1), (7, 156), (8, 6), (10, 138), (11, 4), (12, 138), (13, 4), (14, 9), (15, 714)]
+reverse checks 1829 span-six witnesses 8

@@ -1,0 +1,11 @@
+# Exposed boundary and path attachments in Lean
+
+For two facial words sharing the given cyclic edge, the cubic combinatorial face system derives the two complementary paths and their disjointness from its exact intersection law. The output is an actual simple cycle. Its length is the two face lengths less two, and each common endpoint's mark is counted once.
+
+`attach_boundary_exact` strengthens edge attachment to an exact boundary certificate using undirected Sym2 edges: all old and new edges survive except the shared edge itself. `ExposedPatch.realize` iterates any finite sequence of such clean leaf attachments without providing intermediate boundary words. Each next face must meet the entire current vertex set in exactly the two endpoints of a present exposed edge. The realized simple boundary has the prescribed vertex and edge sets, length and mark count; `ExposedPatch.lift` realizes its whole graph cycle-length interval after triangle truncation.
+
+`attach_path_exact` handles two cyclic words with a shared contiguous path of arbitrary positive length. A common path can be read after cyclic rotation and optional reversal; the complementary graph paths are derived from the original cycle words. The selected patch's common vertices and edges must be exactly those of the shared path. The theorem removes the path interior from the vertex union, removes the shared path edges from the edge union, subtracts twice the path length from the sum of the two cycle lengths, and subtracts both copies of the interior marks plus the duplicate endpoint marks. `attach_path_lift` obtains an actual simple cycle for each length in the resulting truncation interval. Exact shared edges are necessary to exclude the degenerate case of two identical complementary chords.
+
+All new source modules were freshly compiled and separately imported on Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612. The audit finds only standard propext, Classical.choice and Quot.sound, no warnings or sorryAx. Run `bash replay.sh /path/to/mathlib-enabled-lake-project`; it builds the unchanged sibling dependency packet in a fresh temporary directory.
+
+Not verified: arbitrary repeated shared-path attachments or an extraction of the required incidences from every map configuration; the full forcing enumeration is not Lean-formalized. No full Erdős–Gyárfás claim.

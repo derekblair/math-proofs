@@ -1,0 +1,6 @@
+INIT 19 64 193
+PART 46 1 100000 0 28
+INIT 19 64 193
+DONE 46 2 114125269 16 0
+DONE 46 1 114125269 16 0
+PASS SIGKILL: exact cursor retained and resumed same 114,125,269 DFS nodes / 16 test leaves for order19 shard46.

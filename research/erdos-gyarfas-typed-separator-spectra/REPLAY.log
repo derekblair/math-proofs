@@ -1,0 +1,6 @@
+C7 articulation: input lengths 5,6,7; all three closures have C8
+Subcubic r=1: input lengths [6, 10, 12, 14, 18]; output contains C8
+Subcubic r=2: input lengths [10, 18, 20, 22, 26, 34]; output contains C16
+Subcubic r=4: input lengths [18, 34, 40, 42, 50, 66]; output contains C32
+Subcubic r=8: input lengths [34, 66, 80, 82, 98, 130]; output contains C64
+Bipartite cubic witness n=1242: no C4/C8; cubic compressed n=1240: C8 present

@@ -1,0 +1,13 @@
+EGTerminalNine.witness_verified (c : Case) :
+  SimpleCyclic (adj c) (witness c) (target c) ∧ ((witness c).all fun x => representative c x == x) = true
+EGTerminalNine.realize.{u_1} {V : Type u_1} (G : SimpleGraph V) (c : Case) (f : Vertex → V)
+  (edge : ∀ e ∈ rawEdges, G.Adj (f e.1) (f e.2))
+  (fibers : ∀ (a b : Vertex), f a = f b ↔ representative c a = representative c b) :
+  SimpleCyclic G.Adj (List.map f (witness c)) (target c)
+EGTerminalNine.realize_power_two.{u_1} {V : Type u_1} (G : SimpleGraph V) (c : Case) (f : Vertex → V)
+  (edge : ∀ e ∈ rawEdges, G.Adj (f e.1) (f e.2))
+  (fibers : ∀ (a b : Vertex), f a = f b ↔ representative c a = representative c b) :
+  (∃ w, SimpleCyclic G.Adj w 8) ∨ ∃ w, SimpleCyclic G.Adj w 16
+'EGTerminalNine.witness_verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGTerminalNine.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGTerminalNine.realize_power_two' depends on axioms: [propext, Classical.choice, Quot.sound]

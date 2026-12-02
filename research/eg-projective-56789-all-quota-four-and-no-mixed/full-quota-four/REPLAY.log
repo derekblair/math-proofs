@@ -1,0 +1,316 @@
+==== block3_reverse
+(9, 0) (6, 4) (7, 3) [(3, Counter({('extension', 'tested'): 999})), (5, Counter())] 0
+(9, 0) (6, 4) (7, 4) [(3, Counter({('extension', 'tested'): 547})), (5, Counter())] 0
+(9, 0) (6, 4) (8, 2) [(3, Counter({('extension', 'tested'): 1011})), (5, Counter())] 0
+(9, 0) (6, 4) (8, 3) [(3, Counter({('extension', 'tested'): 1784})), (5, Counter())] 0
+(9, 0) (6, 4) (9, 1) [(3, Counter({('extension', 'tested'): 226})), (5, Counter())] 0
+(9, 0) (6, 4) (9, 2) [(3, Counter({('extension', 'tested'): 1237})), (5, Counter())] 0
+(9, 0) (6, 4) (9, 3) [(3, Counter({('extension', 'tested'): 2805})), (5, Counter())] 0
+(9, 1) (6, 4) (7, 3) [(3, Counter({('extension', 'tested'): 12331, ('extension', 'survive'): 9})), (4, Counter({('extension', 'tested'): 1058})), (5, Counter())] 0
+(9, 1) (6, 4) (7, 4) [(3, Counter({('extension', 'tested'): 8734, ('extension', 'survive'): 27})), (4, Counter({('extension', 'tested'): 6478})), (5, Counter())] 0
+(9, 1) (6, 4) (8, 1) [(3, Counter({('extension', 'tested'): 999})), (5, Counter())] 0
+(9, 1) (6, 4) (8, 2) [(3, Counter({('extension', 'tested'): 13329, ('extension', 'survive'): 36})), (4, Counter({('extension', 'tested'): 7072})), (5, Counter())] 0
+(9, 1) (6, 4) (8, 3) [(3, Counter({('extension', 'tested'): 27105, ('extension', 'survive'): 98})), (4, Counter({('extension', 'tested'): 37518})), (5, Counter())] 0
+(9, 1) (6, 4) (9, 0) [(3, Counter({('extension', 'tested'): 226})), (5, Counter())] 0
+(9, 1) (6, 4) (9, 1) [(3, Counter({('extension', 'tested'): 3798, ('extension', 'survive'): 15})), (4, Counter({('extension', 'tested'): 5902})), (5, Counter())] 0
+(9, 1) (6, 4) (9, 2) [(3, Counter({('extension', 'tested'): 17941, ('extension', 'survive'): 44})), (4, Counter({('extension', 'tested'): 26564})), (5, Counter())] 0
+(9, 1) (6, 4) (9, 3) [(3, Counter({('extension', 'tested'): 22534, ('extension', 'survive'): 21})), (4, Counter({('extension', 'tested'): 13024})), (5, Counter())] 0
+TOTAL 0 0
+==== low_BB
+[("(((9, 0), (8, 2), (5, 0), (6, 4)), (((0, 1), 0), ((0, 2), 0), ((0, 3), 0), ((1, 2), 0), ((1, 3), 1)), 'signature')", 4), ("(((9, 0), (8, 2), (5, 0), (6, 4)), 5, 'survivor_types')", 4), ("(((9, 0), (8, 2), (5, 1), (6, 4)), (((0, 1), 0), ((0, 2), 0), ((0, 3), 0), ((1, 2), 1), ((1, 3), 1)), 'signature')", 1), ("(((9, 0), (8, 2), (5, 1), (6, 4)), 5, 'survivor_types')", 1), ("((9, 0), 5, 'mask')", 5), ("((9, 0), 5, 'patch')", 2), ("((9, 0), 5, 'survive')", 5)]
+Counter({('extension', 'tested'): 4}) Counter() Counter() Counter()
+==== n1_low_consecutive
+0 Counter({('extension', 'tested'): 40}) Counter() Counter()
+1 Counter({('extension', 'tested'): 40}) Counter() Counter()
+==== hidden_b_high
+(9, 3) (6, 4) (8, 1) [(3, Counter({('extension', 'tested'): 40}))] 0
+(9, 3) (6, 4) (9, 0) [(3, Counter({('extension', 'tested'): 10}))] 0
+(9, 3) (6, 4) (9, 3) [(3, Counter({('extension', 'tested'): 375, ('extension', 'survive'): 75})), (4, Counter({('extension', 'tested'): 924}))] 0
+TOTAL 0 0
+==== low_pairs
+words 21
+POOPHHPOO [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 136, ('extension', 'survive'): 52})), (4, Counter({('extension', 'tested'): 260}))] 0
+POOPHPOOQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 136, ('extension', 'survive'): 52})), (4, Counter({('extension', 'tested'): 260}))] 0
+POOPHPQOO [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 136, ('extension', 'survive'): 52})), (4, Counter({('extension', 'tested'): 260}))] 0
+POOPOOPQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 136, ('extension', 'survive'): 52})), (4, Counter({('extension', 'tested'): 22060}))] 0
+POOPOOQPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 136, ('extension', 'survive'): 52})), (4, Counter({('extension', 'tested'): 22060}))] 0
+POOPOOQQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 136, ('extension', 'survive'): 52})), (4, Counter({('extension', 'tested'): 22060}))] 0
+POOPQOOPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 136, ('extension', 'survive'): 52})), (4, Counter({('extension', 'tested'): 488}))] 0
+POOPQOOQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 136, ('extension', 'survive'): 52})), (4, Counter({('extension', 'tested'): 488}))] 0
+POOQOOPHH [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 84}))] 0
+POOQOOPQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 84}))] 0
+POOQOOQPH [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 84}))] 0
+POOQOOQPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 84}))] 0
+POOQPOOQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 84}))] 0
+POOQPQOOQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 84}))] 0
+POOQPQQOO [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 84}))] 0
+POOQQOOPH [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 84}))] 0
+POOQQOOPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 84}))] 0
+QOOQOOQPQ [(2, Counter({('extension', 'tested'): 45, ('extension', 'survive'): 45})), (3, Counter({('extension', 'tested'): 51, ('extension', 'survive'): 17})), (4, Counter())] 0
+QOOQOOQQQ [(2, Counter({('extension', 'tested'): 45, ('extension', 'survive'): 45})), (3, Counter({('extension', 'tested'): 51, ('extension', 'survive'): 17})), (4, Counter())] 0
+QOOQPQOOQ [(2, Counter({('extension', 'tested'): 45, ('extension', 'survive'): 45})), (3, Counter({('extension', 'tested'): 51, ('extension', 'survive'): 17})), (4, Counter({('extension', 'tested'): 159}))] 0
+QOOQQOOQQ [(2, Counter({('extension', 'tested'): 45, ('extension', 'survive'): 45})), (3, Counter({('extension', 'tested'): 51, ('extension', 'survive'): 17})), (4, Counter({('extension', 'tested'): 130}))] 0
+==== low_four_all
+PBBBBPQ [(2, Counter({('extension', 'tested'): 7, ('extension', 'survive'): 2})), (3, Counter({('extension', 'tested'): 52, ('extension', 'survive'): 1})), (4, Counter({('extension', 'tested'): 103, ('extension', 'survive'): 1})), (5, Counter({('extension', 'tested'): 13, ('extension', 'survive'): 1})), (6, Counter({('extension', 'tested'): 2}))] 0
+PBBBBPH [(2, Counter({('extension', 'tested'): 7, ('extension', 'survive'): 2})), (3, Counter({('extension', 'tested'): 52, ('extension', 'survive'): 1})), (4, Counter({('extension', 'tested'): 103, ('extension', 'survive'): 1})), (5, Counter({('extension', 'tested'): 13, ('extension', 'survive'): 1})), (6, Counter({('extension', 'tested'): 45}))] 0
+PBB3OPQ [(2, Counter({('extension', 'tested'): 7, ('extension', 'survive'): 2})), (3, Counter({('extension', 'tested'): 200, ('extension', 'survive'): 20})), (4, Counter({('extension', 'tested'): 630}))] 0
+PBB3OPH [(2, Counter({('extension', 'tested'): 7, ('extension', 'survive'): 2})), (3, Counter({('extension', 'tested'): 200, ('extension', 'survive'): 20})), (4, Counter({('extension', 'tested'): 630}))] 0
+PBB3OQP [(2, Counter({('extension', 'tested'): 7, ('extension', 'survive'): 2})), (3, Counter({('extension', 'tested'): 200, ('extension', 'survive'): 20})), (4, Counter({('extension', 'tested'): 630}))] 0
+PBB3OQQ [(2, Counter({('extension', 'tested'): 7, ('extension', 'survive'): 2})), (3, Counter({('extension', 'tested'): 200, ('extension', 'survive'): 20})), (4, Counter({('extension', 'tested'): 630}))] 0
+PB3BBPQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 390, ('extension', 'survive'): 10})), (4, Counter({('extension', 'tested'): 526}))] 0
+PB3BBPH [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 390, ('extension', 'survive'): 10})), (4, Counter({('extension', 'tested'): 526}))] 0
+PB3COPQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 100}))] 0
+PB3COPH [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 100}))] 0
+PB3COQP [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 100}))] 0
+PB3COQQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 100}))] 0
+PB3DOPQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 50}))] 0
+PB3DOPH [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 50}))] 0
+PB3DOQP [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 50}))] 0
+PB3DOQQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 50}))] 0
+PB3OOPQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 630}))] 0
+PB3OOPH [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 630}))] 0
+PB3OOQP [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 630}))] 0
+PB3OOQQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 630}))] 0
+PB3TOPQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 200}))] 0
+PB3TOPH [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 200}))] 0
+PB3TOQP [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 200}))] 0
+PB3TOQQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 200}))] 0
+PB31OPQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 570, ('extension', 'survive'): 10})), (4, Counter({('extension', 'tested'): 1908}))] 0
+PB31OPH [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 570, ('extension', 'survive'): 10})), (4, Counter({('extension', 'tested'): 1908}))] 0
+PB31OQP [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 570, ('extension', 'survive'): 10})), (4, Counter({('extension', 'tested'): 1908}))] 0
+PB31OQQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 570, ('extension', 'survive'): 10})), (4, Counter({('extension', 'tested'): 1908}))] 0
+PB32OPQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 210}))] 0
+PB32OPH [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 210}))] 0
+PB32OQP [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 210}))] 0
+PB32OQQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 210}))] 0
+PB33BPQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 2350}))] 0
+PB33BPH [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 2350}))] 0
+PB33OPQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 2350}))] 0
+PB33OPH [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 2350}))] 0
+PB33OQP [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 2350}))] 0
+PB33OQQ [(2, Counter({('extension', 'tested'): 20, ('extension', 'survive'): 20})), (3, Counter({('extension', 'tested'): 2350}))] 0
+POCCOPQ [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 1242}))] 0
+POCCOPH [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 1242}))] 0
+POCCOQP [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 1242}))] 0
+POCCOQQ [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 1242}))] 0
+QOCCOPQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 532}))] 0
+QOCCOPH [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 532}))] 0
+QOCCOQP [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 532}))] 0
+QOCCOQQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 532}))] 0
+POCDOPQ [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 588}))] 0
+POCDOPH [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 588}))] 0
+POCDOQP [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 588}))] 0
+POCDOQQ [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 588}))] 0
+QOCDOPQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 175}))] 0
+QOCDOPH [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 175}))] 0
+QOCDOQP [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 175}))] 0
+QOCDOQQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 175}))] 0
+POCOOPQ [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 6882}))] 0
+POCOOPH [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 6882}))] 0
+POCOOQP [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 6882}))] 0
+POCOOQQ [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 6882}))] 0
+QOCOOPQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 1585}))] 0
+QOCOOPH [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 1585}))] 0
+QOCOOQP [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 1585}))] 0
+QOCOOQQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 1585}))] 0
+POCTOPQ [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 3456}))] 0
+POCTOPH [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 3456}))] 0
+POCTOQP [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 3456}))] 0
+POCTOQQ [(2, Counter({('extension', 'tested'): 48, ('extension', 'survive'): 48})), (3, Counter({('extension', 'tested'): 3456}))] 0
+QOCTOPQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 1564}))] 0
+QOCTOPH [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 1564}))] 0
+QOCTOQP [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 1564}))] 0
+QOCTOQQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 1564}))] 0
+PODDOPQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 292}))] 0
+PODDOPH [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 292}))] 0
+PODDOQP [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 292}))] 0
+PODDOQQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 292}))] 0
+QODDOPQ [(2, Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8})), (3, Counter({('extension', 'tested'): 65}))] 0
+QODDOPH [(2, Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8})), (3, Counter({('extension', 'tested'): 65}))] 0
+QODDOQP [(2, Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8})), (3, Counter({('extension', 'tested'): 65}))] 0
+QODDOQQ [(2, Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8})), (3, Counter({('extension', 'tested'): 65}))] 0
+PODOOPQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 3268}))] 0
+PODOOPH [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 3268}))] 0
+PODOOQP [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 3268}))] 0
+PODOOQQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 3268}))] 0
+QODOOPQ [(2, Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8})), (3, Counter({('extension', 'tested'): 573}))] 0
+QODOOPH [(2, Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8})), (3, Counter({('extension', 'tested'): 573}))] 0
+QODOOQP [(2, Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8})), (3, Counter({('extension', 'tested'): 573}))] 0
+QODOOQQ [(2, Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8})), (3, Counter({('extension', 'tested'): 573}))] 0
+PODTOPQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 1660}))] 0
+PODTOPH [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 1660}))] 0
+PODTOQP [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 1660}))] 0
+PODTOQQ [(2, Counter({('extension', 'tested'): 22, ('extension', 'survive'): 22})), (3, Counter({('extension', 'tested'): 1660}))] 0
+QODTOPQ [(2, Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8})), (3, Counter({('extension', 'tested'): 608}))] 0
+QODTOPH [(2, Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8})), (3, Counter({('extension', 'tested'): 608}))] 0
+QODTOQP [(2, Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8})), (3, Counter({('extension', 'tested'): 608}))] 0
+QODTOQQ [(2, Counter({('extension', 'tested'): 8, ('extension', 'survive'): 8})), (3, Counter({('extension', 'tested'): 608}))] 0
+POOOOPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 11490}))] 0
+POOOOPH [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 11490}))] 0
+POOOOQP [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 11490}))] 0
+POOOOQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 11490}))] 0
+QOOOOPQ [(2, Counter({('extension', 'tested'): 45, ('extension', 'survive'): 45})), (3, Counter({('extension', 'tested'): 3563}))] 0
+QOOOOPH [(2, Counter({('extension', 'tested'): 45, ('extension', 'survive'): 45})), (3, Counter({('extension', 'tested'): 3563}))] 0
+QOOOOQP [(2, Counter({('extension', 'tested'): 45, ('extension', 'survive'): 45})), (3, Counter({('extension', 'tested'): 3563}))] 0
+QOOOOQQ [(2, Counter({('extension', 'tested'): 45, ('extension', 'survive'): 45})), (3, Counter({('extension', 'tested'): 3563}))] 0
+POOTOPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 5696}))] 0
+POOTOPH [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 5696}))] 0
+POOTOQP [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 5696}))] 0
+POOTOQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 80})), (3, Counter({('extension', 'tested'): 5696}))] 0
+QOOTOPQ [(2, Counter({('extension', 'tested'): 45, ('extension', 'survive'): 45})), (3, Counter({('extension', 'tested'): 2922}))] 0
+QOOTOPH [(2, Counter({('extension', 'tested'): 45, ('extension', 'survive'): 45})), (3, Counter({('extension', 'tested'): 2922}))] 0
+QOOTOQP [(2, Counter({('extension', 'tested'): 45, ('extension', 'survive'): 45})), (3, Counter({('extension', 'tested'): 2922}))] 0
+QOOTOQQ [(2, Counter({('extension', 'tested'): 45, ('extension', 'survive'): 45})), (3, Counter({('extension', 'tested'): 2922}))] 0
+POTTOPQ [(2, Counter({('extension', 'tested'): 100, ('extension', 'survive'): 100})), (3, Counter({('extension', 'tested'): 7144}))] 0
+POTTOPH [(2, Counter({('extension', 'tested'): 100, ('extension', 'survive'): 100})), (3, Counter({('extension', 'tested'): 7144}))] 0
+POTTOQP [(2, Counter({('extension', 'tested'): 100, ('extension', 'survive'): 100})), (3, Counter({('extension', 'tested'): 7144}))] 0
+POTTOQQ [(2, Counter({('extension', 'tested'): 100, ('extension', 'survive'): 100})), (3, Counter({('extension', 'tested'): 7144}))] 0
+QOTTOPQ [(2, Counter({('extension', 'tested'): 50, ('extension', 'survive'): 50})), (3, Counter({('extension', 'tested'): 3428}))] 0
+QOTTOPH [(2, Counter({('extension', 'tested'): 50, ('extension', 'survive'): 50})), (3, Counter({('extension', 'tested'): 3428}))] 0
+QOTTOQP [(2, Counter({('extension', 'tested'): 50, ('extension', 'survive'): 50})), (3, Counter({('extension', 'tested'): 3428}))] 0
+QOTTOQQ [(2, Counter({('extension', 'tested'): 50, ('extension', 'survive'): 50})), (3, Counter({('extension', 'tested'): 3428}))] 0
+PO1COPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 730}))] 0
+PO1COPH [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 730}))] 0
+PO1COQP [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 730}))] 0
+PO1COQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 730}))] 0
+QO1COPQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 396}))] 0
+QO1COPH [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 396}))] 0
+QO1COQP [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 396}))] 0
+QO1COQQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 396}))] 0
+PO1DOPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 256}))] 0
+PO1DOPH [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 256}))] 0
+PO1DOQP [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 256}))] 0
+PO1DOQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 256}))] 0
+QO1DOPQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 73}))] 0
+QO1DOPH [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 73}))] 0
+QO1DOQP [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 73}))] 0
+QO1DOQQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 73}))] 0
+PO1OOPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 5884}))] 0
+PO1OOPH [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 5884}))] 0
+PO1OOQP [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 5884}))] 0
+PO1OOQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 5884}))] 0
+QO1OOPQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 2144}))] 0
+QO1OOPH [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 2144}))] 0
+QO1OOQP [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 2144}))] 0
+QO1OOQQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 2144}))] 0
+PO1TOPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 2896}))] 0
+PO1TOPH [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 2896}))] 0
+PO1TOQP [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 2896}))] 0
+PO1TOQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 2896}))] 0
+QO1TOPQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 1522}))] 0
+QO1TOPH [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 1522}))] 0
+QO1TOQP [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 1522}))] 0
+QO1TOQQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 1522}))] 0
+PO11OPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 9072}))] 0
+PO11OPH [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 9072}))] 0
+PO11OQP [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 9072}))] 0
+PO11OQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 9072}))] 0
+QO11OPQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 1938}))] 0
+QO11OPH [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 1938}))] 0
+QO11OQP [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 1938}))] 0
+QO11OQQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 1938}))] 0
+PO12OPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 4836}))] 0
+PO12OPH [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 4836}))] 0
+PO12OQP [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 4836}))] 0
+PO12OQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 4836}))] 0
+QO12OPQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 3819}))] 0
+QO12OPH [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 3819}))] 0
+QO12OQP [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 3819}))] 0
+QO12OQQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 3819}))] 0
+PO13OPQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 6860}))] 0
+PO13OPH [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 6860}))] 0
+PO13OQP [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 6860}))] 0
+PO13OQQ [(2, Counter({('extension', 'tested'): 320, ('extension', 'survive'): 40})), (3, Counter({('extension', 'tested'): 6860}))] 0
+QO13OPQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 4200}))] 0
+QO13OPH [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 4200}))] 0
+QO13OQP [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 4200}))] 0
+QO13OQQ [(2, Counter({('extension', 'tested'): 25, ('extension', 'survive'): 25})), (3, Counter({('extension', 'tested'): 4200}))] 0
+PO2COPQ [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 2342}))] 0
+PO2COPH [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 2342}))] 0
+PO2COQP [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 2342}))] 0
+PO2COQQ [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 2342}))] 0
+QO2COPQ [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 1224}))] 0
+QO2COPH [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 1224}))] 0
+QO2COQP [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 1224}))] 0
+QO2COQQ [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 1224}))] 0
+PO2DOPQ [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 972}))] 0
+PO2DOPH [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 972}))] 0
+PO2DOQP [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 972}))] 0
+PO2DOQQ [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 972}))] 0
+QO2DOPQ [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 309}))] 0
+QO2DOPH [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 309}))] 0
+QO2DOQP [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 309}))] 0
+QO2DOQQ [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 309}))] 0
+PO2OOPQ [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 16468}))] 0
+PO2OOPH [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 16468}))] 0
+PO2OOQP [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 16468}))] 0
+PO2OOQQ [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 16468}))] 0
+QO2OOPQ [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 5343}))] 0
+QO2OOPH [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 5343}))] 0
+QO2OOQP [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 5343}))] 0
+QO2OOQQ [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 5343}))] 0
+PO2TOPQ [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 8148}))] 0
+PO2TOPH [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 8148}))] 0
+PO2TOQP [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 8148}))] 0
+PO2TOQQ [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 8148}))] 0
+QO2TOPQ [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 4212}))] 0
+QO2TOPH [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 4212}))] 0
+QO2TOQP [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 4212}))] 0
+QO2TOQQ [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 4212}))] 0
+PO22OPQ [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 12804}))] 0
+PO22OPH [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 12804}))] 0
+PO22OQP [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 12804}))] 0
+PO22OQQ [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 12804}))] 0
+QO22OPQ [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 9321}))] 0
+QO22OPH [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 9321}))] 0
+QO22OQP [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 9321}))] 0
+QO22OQQ [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 9321}))] 0
+PO23OPQ [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 18760}))] 0
+PO23OPH [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 18760}))] 0
+PO23OQP [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 18760}))] 0
+PO23OQQ [(2, Counter({('extension', 'tested'): 114, ('extension', 'survive'): 114})), (3, Counter({('extension', 'tested'): 18760}))] 0
+QO23OPQ [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 10995}))] 0
+QO23OPH [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 10995}))] 0
+QO23OQP [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 10995}))] 0
+QO23OQQ [(2, Counter({('extension', 'tested'): 66, ('extension', 'survive'): 66})), (3, Counter({('extension', 'tested'): 10995}))] 0
+PO3COPQ [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 4120}))] 0
+PO3COPH [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 4120}))] 0
+PO3COQP [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 4120}))] 0
+PO3COQQ [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 4120}))] 0
+QO3COPQ [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 2000}))] 0
+QO3COPH [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 2000}))] 0
+QO3COQP [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 2000}))] 0
+QO3COQQ [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 2000}))] 0
+PO3DOPQ [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 1860}))] 0
+PO3DOPH [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 1860}))] 0
+PO3DOQP [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 1860}))] 0
+PO3DOQQ [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 1860}))] 0
+QO3DOPQ [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 590}))] 0
+QO3DOPH [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 590}))] 0
+QO3DOQP [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 590}))] 0
+QO3DOQQ [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 590}))] 0
+PO3OOPQ [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 25790}))] 0
+PO3OOPH [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 25790}))] 0
+PO3OOQP [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 25790}))] 0
+PO3OOQQ [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 25790}))] 0
+QO3OOPQ [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 7295}))] 0
+QO3OOPH [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 7295}))] 0
+QO3OOQP [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 7295}))] 0
+QO3OOQQ [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 7295}))] 0
+PO3TOPQ [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 12840}))] 0
+PO3TOPH [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 12840}))] 0
+PO3TOQP [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 12840}))] 0
+PO3TOQQ [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 12840}))] 0
+QO3TOPQ [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 6350}))] 0
+QO3TOPH [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 6350}))] 0
+QO3TOQP [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 6350}))] 0
+QO3TOQQ [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 6350}))] 0
+PO33OPQ [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 28700}))] 0
+PO33OPH [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 28700}))] 0
+PO33OQP [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 28700}))] 0
+PO33OQQ [(2, Counter({('extension', 'tested'): 180, ('extension', 'survive'): 180})), (3, Counter({('extension', 'tested'): 28700}))] 0
+QO33OPQ [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 15775}))] 0
+QO33OPH [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 15775}))] 0
+QO33OQP [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 15775}))] 0
+QO33OQQ [(2, Counter({('extension', 'tested'): 95, ('extension', 'survive'): 95})), (3, Counter({('extension', 'tested'): 15775}))] 0
+word count 262

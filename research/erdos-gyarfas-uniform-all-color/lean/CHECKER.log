@@ -1,0 +1,16 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+0e41d5f95482855d947a5a12467bae5836e3974d2626001d8e9d24a6487bea66  -
+'RationalFarkas.mul_flip_of_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.dot_sum_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.objective_ge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.infeasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.fin_objective_ge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.fin_infeasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.twoVariable_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.incompatible_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.checkRows_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.checkLower_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.checkImpossible_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.checked_twoVariable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalFarkas.checked_incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT=0

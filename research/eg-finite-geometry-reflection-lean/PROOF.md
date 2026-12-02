@@ -1,0 +1,11 @@
+# Lean checks exact finite patch certificates and a concrete 32-cycle
+
+The graph lemma `contained_simple_path_occurs` derives contiguous path occurrence up to rotation or reversal from the unordered edge containment alone, including paths spanning all vertices of the cycle. `PathPatch.realize` uses it to iterate any finite sequence of path attachments from raw next face words, exact current boundary/face intersections, and the explicit shared path. It does not assume intermediate boundary words or separate contiguity witnesses. The tracked vertex and edge sets and the length/mark arithmetic are exact. `PathPatch.lift` realizes every permitted length in the triangle-truncation interval as an actual simple graph cycle.
+
+The finite `Reflection.accept` checker verifies raw cycle words and consecutive path edges, exact Finset vertex/Sym2 edge intersections, the new geometric and arithmetic summaries, the finite port laws, and the claimed power-of-two exponent. The kernel proves `Reflection.accept_sound`: accepted finite certificates give an actual simple cycle of the claimed length, not merely a Boolean witness.
+
+`Quota3Fixture` is a real Python proof witness from the second-stage hexagon attachment in the quota-three N/O extension. Its original data are included in WITNESS.json. Five facial words and four attachments on the same 26-vertex patch are replayed in Lean. The boundary has length 23 and five marked vertices, and its expansion with four extended marked passages has an explicit simple 32-cycle. The kernel proves the valid fixture, rejects a wrong exponent and a wrong overlap, and checks the explicit expanded word. These decisions use ordinary kernel reduction, not native_decide.
+
+Root independently compiled the entire twelve-module chain in a fresh directory on Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612, and performed both separate import audits. No warnings, no sorryAx, and only propext, Classical.choice, Quot.sound. Use `bash replay.sh /path/to/mathlib-enabled-project`.
+
+Not proved: completeness of the Python enumeration, a proof that arbitrary topological embeddings in the conjecture supply the certificate assumptions, coverage of a whole quota-three family in Lean, or unrestricted Erdős–Gyárfás. This is a reusable verified evidence path and one actual witness.

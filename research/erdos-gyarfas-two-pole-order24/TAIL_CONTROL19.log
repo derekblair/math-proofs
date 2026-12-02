@@ -1,0 +1,12 @@
+AUDIT 19 64 193
+manifest_sha256=4bc903d567eb606d333cd1c82c9bad776c17f2b1849e259982179aa930c2e09c roots_digest=c9a1d50f8df02f0a957449df9ad49df5bcd84a53ed24189ec9d592bf36f4e607 cursor_digest=afcd69f02a93acca9d81cf46a97abe9c1823351c46c07f9b4a7fff919ae0150f
+order=19 done=64 active=0 unstarted=0 found=0 total=64 slices=206 nodes=237751315 leaves=20 prep=193
+PART 46 1 100000 0 28
+AUDIT 19 64 193
+manifest_sha256=feefa1023bce396cb300e19ab1f7167a2c5ebb386311aef1a71acacf9726f270 roots_digest=c255ecd15b0189c8ad5cd7c40e3b9da4392f4b099edbc797e4182dfde8a66ea5 cursor_digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+order=19 done=0 active=0 unstarted=28 found=0 total=28 slices=0 nodes=0 leaves=0 prep=0
+TAIL COMBINED n=19 parent_roots=64 tail_roots=28 done=0 active=0 unstarted=28 found=0 slices=130 nodes=123726046 leaves=4 prep=193
+ORDER 19 SHARDS 28 DONE 28 PART 0 UNSTARTED 0 FOUND 0 STEPS 114025269 TESTED 16 PREP 0
+order=19 done=64 active=0 unstarted=0 found=0 total=64 slices=206 nodes=237751315 leaves=20 prep=193
+TAIL COMBINED n=19 parent_roots=64 tail_roots=28 done=28 active=0 unstarted=0 found=0 slices=209 nodes=237751315 leaves=20 prep=193
+EXACT SPLIT NONZERO-LEAF CONTROL PASSED ./tailtest19.1a4epG

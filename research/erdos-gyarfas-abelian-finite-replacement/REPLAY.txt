@@ -1,0 +1,3 @@
+Run node replay.js
+Exact lattice rank/index tests use independent greatest common divisors of maximal-rank minors.
+{"families":1518,"membershipChecks":56290,"maxRank":5,"rank":{"0":51,"1":335,"2":1047,"3":65,"4":16,"5":4}}

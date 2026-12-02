@@ -1,0 +1,7 @@
+Counter({'masks': 36514}) 5 1
+((8, 2), (9, 8), (8, 2)) 5
+defaultdict(<class 'collections.Counter'>, {(3, 2): Counter({('extension', 'tested'): 4}), (4, 1): Counter({('extension', 'tested'): 1}), (5, 0): Counter(), (5, 1): Counter({('extension', 'tested'): 1}), (5, 4): Counter(), (5, 5): Counter(), (6, 0): Counter(), (6, 3): Counter(), (6, 4): Counter(), (7, 0): Counter(), (7, 2): Counter(), (7, 3): Counter(), (7, 4): Counter(), (8, 1): Counter(), (8, 2): Counter({('extension', 'tested'): 100}), (8, 3): Counter(), (9, 0): Counter(), (9, 1): Counter(), (9, 2): Counter(), (9, 3): Counter(), (9, 8): Counter(), (9, 9): Counter()})
+{}
+Counter()
+Q1 marked-edge holders [(5, 4), (6, 3), (7, 2), (7, 3), (8, 1), (8, 2), (9, 1), (9, 2)]
+No-N2 compatible actual marked corner rows: [((7, 3), (7, 3), 1, (12, 4)), ((7, 3), (8, 2), 1, (13, 3)), ((7, 3), (9, 1), 1, (14, 2)), ((8, 2), (8, 2), 1, (14, 2)), ((8, 2), (9, 1), 1, (15, 1)), ((9, 1), (9, 1), 1, (16, 0))]

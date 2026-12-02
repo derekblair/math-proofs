@@ -1,0 +1,4 @@
+PASS 22 six-seat masks, 21 seven-seat masks, 7 collar splits, and exact excess/closure arithmetic
+PASS 7 mixed collar splits, both forbidden heptagon seats, and exact defect/closure inequalities
+PASS 378 chordless 7-seat words; collar splits {(7, 7, 5): 3, (7, 7, 6): 9}; exact inequalities
+PASS 1136 essential chord supports, 4028 colored cases, 15 crossing survivors, and exact defect inequalities

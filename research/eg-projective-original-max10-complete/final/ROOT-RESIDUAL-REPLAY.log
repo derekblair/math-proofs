@@ -1,0 +1,4 @@
+WORDS M 8239 Counter({7: 6106, 8: 2133})
+FINAL M {2: Counter({('extension', 'tested'): 45, ('extension', 'survive'): 10}), 3: Counter({('extension', 'tested'): 9095, ('extension', 'survive'): 96}), 4: Counter({('extension', 'tested'): 105691, ('extension', 'survive'): 86}), 5: Counter({('extension', 'tested'): 727528, ('extension', 'survive'): 5}), 6: Counter({('extension', 'tested'): 73040})} 0 Counter()
+WORDS J 2814 Counter({7: 2173, 8: 641})
+FINAL J {2: Counter({('extension', 'tested'): 36, ('extension', 'survive'): 8}), 3: Counter({('extension', 'tested'): 1654, ('extension', 'survive'): 40}), 4: Counter({('extension', 'tested'): 20916, ('extension', 'survive'): 73}), 5: Counter({('extension', 'tested'): 471475})} 0 Counter()

@@ -1,0 +1,5 @@
+# Projective 5–9: three larger neighbors if at least two are heptagons
+
+[Proof and exact replay](PROOF.md). A cubic projective-plane polyhedral core has faces of size 5–9; replace an arbitrary subset of vertices by triangles. A simple cycle of length 8, 16 or 32 is guaranteed if each nonagon, independently, has at most two neighbors of size 7 or more, or exactly three of which at least two are heptagons. The third larger face can be a heptagon, octagon, or nonagon. There is no width requirement.
+
+The local palette stages separately exclude P4/P5, H3, and B2 for all nonagons with at most three larger contacts, independent of their types. The complete cold replay includes 1,138,885,472 B2 mark assignments. The global proof uses the seven-sided neighbors to force the nonagon's surrounding small faces to agree in color, and a projective K3,3-cone obstruction. The unconditional at-most-three case, unrestricted max-nine case, and general conjecture are not claimed. Not Lean-certified or a priority claim.
