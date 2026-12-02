@@ -40,6 +40,8 @@ private theorem even_involutive_finset (S : Finset V) (f : V → V)
   have sum : P.card+Q.card=S.card := Finset.card_filter_add_card_filter_not (s := S) p
   exact ⟨P.card,by omega⟩
 
+namespace Neighborhoods
+
 /-- Tightness means an actual single off-diagonal zero-common partner;
 with q even and a full row this partner is adjacent. -/
 theorem tight_partner_adj (q : ℕ) (evenQ : Even q) (v p : V)
@@ -64,11 +66,16 @@ theorem tight_partner_adj (q : ℕ) (evenQ : Even q) (v p : V)
     have y := ff (f x) h.1
     have ne : v ≠ f x := fun e => G.self v (e.symm ▸ h.1)
     exact G.codegree_one ne y.1 y.2 hx (G.symm h.2)
-  have nf (x : V) (hx : x ∈ G.N v) : f x≠x :=
-    fun e => G.self x (e ▸ (ff x hx).2)
+  have nf (x : V) (hx : x ∈ G.N v) : f x≠x := by
+    intro e
+    have h2 := (ff x hx).2
+    rw [e] at h2
+    exact G.self x h2
   obtain ⟨c,hc⟩ := even_involutive_finset (G.N v) f (fun x hx => (ff x hx).1) sq nf
   obtain ⟨b,hb⟩ := evenQ
   omega
+
+end Neighborhoods
 
 /-- No local commutation, partner adjacency, or row count assumed. The
 remaining premises describe degrees and identify actual tight rows. -/
@@ -104,7 +111,7 @@ def ofSimpleGraph (H : SimpleGraph V) [DecidableRel H.Adj]
     (noFour : ∀ a b c d : V, a≠b → a≠c → a≠d → b≠c → b≠d → c≠d →
       H.Adj a b → H.Adj b c → H.Adj c d → H.Adj d a → False) :
     Neighborhoods V where
-  N := H.neighborFinset
+  N := fun v => H.neighborFinset v
   self v := fun h => ((H.mem_neighborFinset _ _).mp h).ne rfl
   symm h := (H.mem_neighborFinset _ _).mpr ((H.mem_neighborFinset _ _).mp h).symm
   codegree_one := by
@@ -117,7 +124,7 @@ def ofSimpleGraph (H : SimpleGraph V) [DecidableRel H.Adj]
     exact noFour v a w b va.ne distinct vb.ne wa.ne.symm ne wb.ne
       va wa.symm wb vb.symm
 
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.tight_partner_adj
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.tight_partner_adj
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.weighted_delete_of_tight_rows
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.ofSimpleGraph
 

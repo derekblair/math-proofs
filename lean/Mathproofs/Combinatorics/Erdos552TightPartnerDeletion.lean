@@ -18,6 +18,8 @@ structure Neighborhoods (V : Type*) [DecidableEq V] where
 
 variable (G : Neighborhoods V)
 
+namespace Neighborhoods
+
 /-- This is the exact local consequence of the tight-row commutator, once
 its adjacency matching law has been proved. The partner image lies in the
 low layer, and is the only neighbor there among other partner images. -/
@@ -174,6 +176,7 @@ theorem weighted_delete [Fintype V] (W Z : Finset V) (f : V → V)
     have h := Finset.card_sdiff_add_card_inter (X.erase x) D
     have he := Finset.card_erase_add_one active
     change Seen.card+Miss.card = (X.erase x).card at h
+    have he' : (X.erase x).card + 1 = X.card := he
     omega
   have aEq : (∑ v ∈ G.N x, z v) = a := by
     symm
@@ -260,9 +263,11 @@ theorem weighted_delete [Fintype V] (W Z : Finset V) (f : V → V)
     (W.card : ℤ)+(X.card : ℤ)+1-2*e
   omega
 
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.tight_image_unique_neighbor
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.survives_iff
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.lostAt_weight
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.weighted_delete
+end Neighborhoods
+
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.tight_image_unique_neighbor
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.survives_iff
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.lostAt_weight
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.weighted_delete
 
 end Mathproofs.Erdos552TightPartnerDeletion

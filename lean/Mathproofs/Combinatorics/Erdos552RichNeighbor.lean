@@ -7,6 +7,8 @@ open scoped BigOperators
 variable {V : Type*} [DecidableEq V] [Fintype V]
 variable (G : Neighborhoods V)
 
+namespace Neighborhoods
+
 private def richCodegree (u w : V) : ℤ := (G.N u ∩ G.N w).card
 
 private theorem rich_row_exact (q : ℕ) (u w : V)
@@ -30,7 +32,7 @@ private theorem rich_row_exact (q : ℕ) (u w : V)
     ext b
     constructor
     · intro hb
-      exact Finset.mem_singleton.mpr (G.codegree_one h.symm
+      exact Finset.mem_singleton.mpr (G.codegree_one (Ne.symm h)
         (Finset.mem_inter.mp hb).1 (Finset.mem_inter.mp hb).2
         (Finset.mem_inter.mp ha).1 (Finset.mem_inter.mp ha).2)
     · intro hb
@@ -66,8 +68,10 @@ theorem rich_zero_inter_card (q : ℕ) (u v x : V)
     Finset.sum_add_distrib,rich_marker_sum,rich_zero_sum,Finset.sum_const,
     nsmul_one,du,dv,ux,if_true] at row
   have sy : u ∈ G.N v ↔ v ∈ G.N u := ⟨G.symm,G.symm⟩
-  rw [propext sy] at row
+  simp only [sy] at row
   omega
+
+end Neighborhoods
 
 /-- If x is not in D(u), the distinct tight members of its partner fiber
 give distinct actual zero-row vertices of u. -/
@@ -102,7 +106,7 @@ theorem rich_neighbor_fiber_bound (q : ℕ) (u x : V) (F : Finset V)
     exact hx (ex ▸ (e v).property)
   simpa only [Fintype.card_coe] using Fintype.card_le_of_injective e inj
 
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.rich_zero_inter_card
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.rich_zero_inter_card
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.rich_neighbor_fiber_bound
 
 end Mathproofs.Erdos552TightPartnerDeletion

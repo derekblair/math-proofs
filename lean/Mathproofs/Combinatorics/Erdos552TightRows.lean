@@ -13,6 +13,8 @@ private theorem common_nonempty {x y : V}
   by_contra e
   exact h (Finset.disjoint_left.mpr (fun v hx hy => e ⟨v,Finset.mem_inter.mpr ⟨hx,hy⟩⟩))
 
+namespace Neighborhoods
+
 /-- Every nonzero off-diagonal codegree in one row is counted exactly
 once by an actual two-edge path, since there are no C4s. -/
 theorem row_path_count (x : V) :
@@ -134,7 +136,7 @@ private theorem tight_row_exact (q : ℕ) (u p w : V)
   by_cases hu : w=u
   · subst w
     have q' : ((G.N u).card : ℤ) = (q : ℤ)+1 := by exact_mod_cast full
-    simp only [cc,Finset.inter_self,if_pos rfl,if_neg pn.symm,sub_zero]
+    simp only [cc,Finset.inter_self,if_true,if_neg pn.symm,sub_zero]
     omega
   by_cases hw : w=p
   · subst w
@@ -150,7 +152,7 @@ private theorem tight_row_exact (q : ℕ) (u p w : V)
     ext b
     constructor
     · intro hb
-      exact Finset.mem_singleton.mpr (G.codegree_one hu.symm
+      exact Finset.mem_singleton.mpr (G.codegree_one (Ne.symm hu)
         (Finset.mem_inter.mp hb).1 (Finset.mem_inter.mp hb).2
         (Finset.mem_inter.mp ha).1 (Finset.mem_inter.mp ha).2)
     · intro hb
@@ -176,17 +178,19 @@ theorem tight_row_commutator (q : ℕ) (u v pu pv : V)
   simp only [uRow,vRow,Finset.sum_add_distrib,Finset.sum_sub_distrib,sum_single_marker]
     at row
   have edge : u ∈ G.N v ↔ v ∈ G.N u := ⟨G.symm,G.symm⟩
-  rw [propext edge] at row
+  simp only [edge] at row
   have cards : (G.N u).card = (G.N v).card := du.trans dv.symm
   simp only [Finset.sum_const, nsmul_one, cards] at row
   by_cases h₁ : pu ∈ G.N v <;> by_cases h₂ : pv ∈ G.N u <;>
     simp [h₁,h₂] at row ⊢ <;> omega
 
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.row_path_count
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.zero_row_identity
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.zero_row_unit_identity
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.exists_tight_partner
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.three_walk_row_symm
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.tight_row_commutator
+end Neighborhoods
+
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.row_path_count
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.zero_row_identity
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.zero_row_unit_identity
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.exists_tight_partner
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.three_walk_row_symm
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.tight_row_commutator
 
 end Mathproofs.Erdos552TightPartnerDeletion

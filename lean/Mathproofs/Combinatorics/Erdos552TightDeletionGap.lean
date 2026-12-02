@@ -8,6 +8,8 @@ open scoped BigOperators
 variable {V : Type*} [DecidableEq V] [Fintype V]
 variable (G : Neighborhoods V)
 
+namespace Neighborhoods
+
 /-- At order q²+q+1−g the exact row identity valid in the no-surplus
 regime follows from finite C4-free path counting. -/
 theorem zero_row_identity_gap (z : V → ℕ) (q g : ℕ) (x : V)
@@ -130,6 +132,7 @@ theorem weighted_delete_gap (W Z : Finset V) (f : V → V)
     have h := Finset.card_sdiff_add_card_inter (X.erase x) D
     have he := Finset.card_erase_add_one active
     change Seen.card+Miss.card = (X.erase x).card at h
+    have he' : (X.erase x).card + 1 = X.card := he
     omega
   have aEq : (∑ v ∈ G.N x, z v) = a := by
     symm
@@ -216,6 +219,8 @@ theorem weighted_delete_gap (W Z : Finset V) (f : V → V)
     (W.card : ℤ)+(X.card : ℤ)+(g : ℤ)-1-2*e
   omega
 
+end Neighborhoods
+
 /-- No local commutation, partner adjacency, or row count assumed. The
 remaining premises describe degrees and identify actual tight rows. -/
 theorem weighted_delete_of_tight_rows_gap (W Z : Finset V) (f : V → V)
@@ -244,10 +249,10 @@ theorem weighted_delete_of_tight_rows_gap (W Z : Finset V) (f : V → V)
   exact G.weighted_delete_gap W Z f z q g x full low zFull degs unitDeficit active
     adj zero comm (G.zero_row_unit_identity_gap z q g x order degs unitDeficit)
 
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.zero_row_identity_gap
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.zero_row_unit_identity_gap
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.exists_tight_partner_gap
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.weighted_delete_gap
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.zero_row_identity_gap
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.zero_row_unit_identity_gap
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.exists_tight_partner_gap
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.weighted_delete_gap
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.weighted_delete_of_tight_rows_gap
 
 end Mathproofs.Erdos552TightPartnerDeletion

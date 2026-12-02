@@ -72,7 +72,7 @@ theorem exists_top_weight_subset (H : Finset V) (b : V → ℤ) (k : ℕ)
         (S.card : ℤ)*(∑ v ∈ B, b v)+(S.card : ℤ)*(∑ u ∈ S, b u) := by
       rw [← nS,← sumAll,mul_add]
     _ ≤ (B.card : ℤ)*(∑ u ∈ S, b u)+(S.card : ℤ)*(∑ u ∈ S, b u) :=
-      add_le_add_right cross _
+      add_le_add_left cross _
     _ = (H.card : ℤ)*(∑ u ∈ S, b u) := by rw [← add_mul,cardAll]
 
 /-- In the small-T regime, the full signed total q/2 and the helper
@@ -120,6 +120,8 @@ theorem compress_large_helpers (H : Finset V) (b : V → ℤ)
   have tq : (T : ℤ) ≤ q := by exact_mod_cast T_le_q
   exact ⟨H,(fun _ h => h),bounded,by omega⟩
 
+namespace Neighborhoods
+
 /-- Exact per-helper score from the local loss identity. The subtraction
 is integer subtraction, so negative weights are retained. -/
 def deletionWeight (G : Neighborhoods V) (W : Finset V) (z : V → ℕ) (v : V) : ℤ :=
@@ -134,7 +136,7 @@ private theorem cardinal_biUnion_upper_int (S : Finset V) (P : V → Finset V) :
     rw [Finset.biUnion_insert,Finset.sum_insert hn]
     have h : ((P v ∪ S.biUnion P).card : ℤ) ≤ (P v).card+(S.biUnion P).card := by
       exact_mod_cast (Finset.card_union_le (P v) (S.biUnion P))
-    exact h.trans (add_le_add_left ih _)
+    exact h.trans (add_le_add_right ih _)
 
 /-- Any set of deleted vertices costs at most its size times q, less
 its signed total weight. Thus the assertion applies to an actual
@@ -179,7 +181,9 @@ theorem compress_small_then_preserve_full (G : Neighborhoods V) (W H : Finset V)
   obtain ⟨S,hS,nS,score⟩ :=
     compress_small_helpers H (G.deletionWeight W z) q T C k hT small cap size mass
   have exactBound := G.arbitrary_subset_survivor_bound W S z q degs
-  exact ⟨S,hS,nS,(add_le_add_left score _).trans exactBound⟩
+  exact ⟨S,hS,nS,(add_le_add_right score _).trans exactBound⟩
+
+end Neighborhoods
 
 /-- Both cutoff regimes give one bounded real deletion set with
 the same common additive slack in the full-survivor budget. -/
@@ -207,8 +211,8 @@ theorem compress_then_preserve_full (G : Neighborhoods V) (W H : Finset V)
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.exists_top_weight_subset
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.compress_small_helpers
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.compress_large_helpers
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.arbitrary_subset_survivor_bound
-#print axioms Mathproofs.Erdos552TightPartnerDeletion.compress_small_then_preserve_full
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.arbitrary_subset_survivor_bound
+#print axioms Mathproofs.Erdos552TightPartnerDeletion.Neighborhoods.compress_small_then_preserve_full
 
 #print axioms Mathproofs.Erdos552TightPartnerDeletion.compress_then_preserve_full
 
