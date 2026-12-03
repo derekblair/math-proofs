@@ -29,7 +29,7 @@ struct Column{array<vector<unsigned>,4> pref;};
 int main(int argc,char**argv){
  assert(argc==3||argc==4);int budget=atoi(argv[1]),wgt=atoi(argv[2]);
  const int max_tags=argc==4?atoi(argv[3]):2;
- assert(0<=max_tags&&max_tags<=4&&0<=budget&&budget<=12);
+ assert(0<=max_tags&&max_tags<=5&&0<=budget&&budget<=16);
  map<int,set<int>> tight,normal,extra,twoTerm;
  map<pair<int,int>,int> price;
  map<pair<int,array<int,3>>,unsigned> prices;
@@ -122,7 +122,13 @@ int main(int argc,char**argv){
   vector<vector<int>> modes;
   vector<int> tag;
   function<void(int,int)> tags=[&](int i,int spent){
-   modes.push_back(tag);
+   if(wgt==-4){
+    int h=0;for(int a:tag)h+=a>=32;
+    int c=int(tag.size())-h;
+    if((h==0&&(c>=2&&c<=4))||(h==1&&(c==3||c==4))||
+       (h==2&&(c==2||c==3))||(h==3&&(c==0||c==2))||
+       (h==4&&(c==0||c==1))||(h==5&&c==0))modes.push_back(tag);
+   }else modes.push_back(tag);
    if(tag.size()==size_t(max_tags))return;
    for(;i<(int)X.size();i++){
     auto a=X[i];int low=100;
@@ -190,7 +196,7 @@ int main(int argc,char**argv){
    rec(0);
   }
   cerr<<"root "<<root<<" modes "<<modes.size()<<" prefixes "<<visited<<" signrows "<<signrows<<" unique "<<rows.size()<<"\n";
-  if(wgt==-2){
+  if(wgt==-2||wgt==-4){
    map<array<int,5>,int> histogram;
    for(auto R:rows){
     int a=0,b=0,inside6=0,ten=0,de=0;
