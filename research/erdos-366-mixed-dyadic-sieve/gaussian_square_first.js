@@ -5,14 +5,20 @@ function pow(z,e){let w=[1n,0n];while(e--)w=mul(w,z);return w;}
 function root(n,e){let l=0n,r=1n<<BigInt(Math.ceil(n.toString(2).length/e));while(r-l>1n){let m=(l+r)/2n;if(m**BigInt(e)<=n)l=m;else r=m;}return l;}
 function floor(a,b){return a/b-(a<0n&&a%b!==0n?1n:0n);}
 const units=[[1n,0n],[0n,1n],[-1n,0n],[0n,-1n]];
+const small = [,,,...[3,4,5].map(e=>Array.from({length:7},(_,j)=>{
+  const q=BigInt(j+1);
+  return Array.from({length:2*j+3},(_,k)=>{const p=BigInt(k)-q; return [p,q,pow([p,q],e)];});
+}).flat())];
+const grid = [,,,...[3,4,5].map(e=>Array.from({length:33},(_,j)=>pow([BigInt(j-16),8n],e)))];
+function gcd(a,b){while(b)[a,b]=[b,a%b];return a<0n?-a:a;}
 function recover(K,e,Q){
   const hits=new Set();
-  const test=(p,q)=>{
+  const test=(p,q,w)=>{
     if(q<=0n||q>Q||p < -q||p>q)return;
-    const [x,y]=mul(K,pow([p,q],e));
+    const [x,y]=mul(K,w??pow([p,q],e));
     if(y===1n)hits.add(p+","+q+","+x);
   };
-  for(let q=1n;q<=Q&&q<8n;q++)for(let p=-q;p<=q;p++)test(p,q);
+  for(const [p,q,w] of small[e]){if(q>Q)break;test(p,q,w);}
   if(Q<8n)return hits;
   let D=8n;
   while(D<32n*Q*Q)D*=2n;
@@ -20,7 +26,7 @@ function recover(K,e,Q){
   const approximations=new Set();
   for(let j=-16n;j<16n;j++){
     let a=j*D/8n,b=(j+1n)*D/8n;
-    let fa=evalAt(a),fb=evalAt(b);
+    let fa=mul(K,grid[e][Number(j)+16])[1],fb=mul(K,grid[e][Number(j)+17])[1];
     if(!fa)approximations.add(a);
     if(!fb)approximations.add(b);
     if(!fa||!fb||(fa<0n)===(fb<0n))continue;
@@ -70,7 +76,7 @@ function* candidates(maxNorm){
     for(let a=0n;a*a+b*b<=maxNorm;a++)yield [a,b];
 }
 function forward(X){
-  let leastT=null, calls=0, recoveredRowsWithHits=0;
+  let leastT=null, calls=0, skippedRows=0, recoveredRowsWithHits=0;
   for(const e of [3,4,5]){
     const others=[3,4,5].filter(i=>i!==e);
     // If z has maximal norm, each fixed norm is at most X^(1/(e+itsExponent)).
@@ -84,6 +90,7 @@ function forward(X){
         const C=mul(pow(a,others[0]),pow(b,others[1]));
         const bound=root(X/norm(C),e);
         if(bound<norm(a)||bound<norm(b))continue;
+        if(gcd(...C)!==1n){skippedRows+=4;continue;}
         for(const unit of units){
           calls++;
           const K=mul(C,unit);
@@ -99,7 +106,7 @@ function forward(X){
         }
       }
   }
-  return {calls,leastT:leastT===null?null:String(leastT),recoveredRowsWithHits};
+  return {calls,leastT:leastT===null?null:String(leastT),recoveredRowsWithHits,skippedRows};
 }
 function isCubefull(n){
   for(let p=2;p*p<=n;p++)if(n%p===0){
