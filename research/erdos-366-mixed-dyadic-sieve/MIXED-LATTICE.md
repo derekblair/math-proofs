@@ -1,6 +1,6 @@
 # A sub-cube-root exact algorithm for the unrestricted finite mixed search
 
-**Theorem.** Given X in binary, an exact deterministic algorithm finds a positive pair of consecutive integers, both at most X, with one squarefull and the other cubefull, or reports none, in soft-O(X^(159/482)) bit operations and soft-O(X^(1/5)) working bits. It handles both orientations, and either may be requested separately. The exponent 159/482 ≈ 0.329876 is strictly below 1/3. This improves the cube-root endpoint search in [BATCH.md](BATCH.md) on the same full finite input family, not just an equal-threshold or perfect-power slice. It does not answer [Erdős #366](https://www.erdosproblems.com/366) at unlimited size.
+**Theorem.** Given X in binary and a choice of orientation, an exact deterministic algorithm finds the least positive consecutive pair, both at most X, with those fullness thresholds in the chosen order, or reports none, in soft-O(X^(159/482)) bit operations and soft-O(X^(1/5)) working bits. The algorithm applies separately to either orientation. The open orientation of Erdős #366 is squarefull first and cubefull second. If one asks for any pair with the orientation unspecified, the previously known (8,9) already settles that version for X≥9, with no smaller pair; this is not a speed claim for that trivial choice. The exponent 159/482 ≈ 0.329876 is strictly below 1/3. This improves the cube-root endpoint search in [BATCH.md](BATCH.md) adapted to retain a running minimum for the same chosen orientation, not just an equal-threshold or perfect-power slice. It does not answer [Erdős #366](https://www.erdosproblems.com/366) at unlimited size.
 
 Write a squarefull endpoint as A x², A=a³, and a cubefull endpoint as B y³, B=c⁴d⁵, in canonical form with a,c,d squarefree and c,d coprime. There are O(V^(1/3)) squarefull kernels A≤V and O(V^(1/4)) cubefull kernels B≤V. The latter follows by summing c≤(V/d⁵)^(1/4) over d. These counting bounds hold even when squarefreeness is ignored. The small-kernel stages can stream these superset generators without factoring: any reported A x² or B y³ is still squarefull or cubefull respectively. Canonical representations ensure coverage. Keep one hit or the least one; this decision/least-witness result needs no output deduplication.
 
@@ -50,6 +50,8 @@ Take θ=10/241 and u=87/241. The three time exponents are exactly equal:
 α+u(1/3−β)+θ(1/4−α+β) = (1−u)/2+θ/4 = 1/3−θ/12 = 159/482.
 ```
 Every pair has a canonical form in one of the three searches. All reported witnesses satisfy the actual neighbor equation and bound, so neither kernel filtering nor lattice lifting introduces false positives.
+
+The theoretical family can lower the exponent slightly. The equality equations for arbitrary admissible α,β give θ=(2/9−α+β/3)/(5/9−α+β/3), u=(1+2θ)/3. Choose s/d approaching τ=(√5−1)/2 as d grows through fixed choices. Then α tends to τ/3 and β tends to zero. For every fixed ε>0, a sufficiently large *fixed* dimension gives exponent at most 1/3−(2−3τ)/(12(5−3τ))+ε, about 0.32947+ε. The concrete reference below uses d=20,s=12; this limiting calculation is not a new implementation or measured result.
 
 ## Verification scope
 

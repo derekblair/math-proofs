@@ -15,6 +15,8 @@ Require V≤1/(2^(D²) D^D), which makes the last width strictly less than one. 
 ```
 If it contains no integer, the box has no integer point. Otherwise every integer point lies on the affine hyperplane λz=k for the unique integer k in that interval. The checker recomputes the entire normal vector, interval width, and integer cut over exact rationals before trusting any LLL output. It then eliminates x exactly as in the earlier proof and tests every rational integer root against the original equation.
 
+The runnable coefficient precision is tied to the local dyadic Q. If f(y₀+h)=f(y₀)Σ R_i h^i, the Cauchy estimate in the main proof and f(y₀)≥√(7/8)P give |R_i|≤6(4/Q)^i. An actual lattice block has Q≥8. The exact rational approximation to f(y₀) from below and separate rounding of each coefficient use scale at least 4096 Q^(d+1), so every coefficient error is at most 7/scale. Multiplying by h^j and summing all terms costs at most 7(d+1)H^d/scale, safely within the slack in the strip radius C_d P₀ H^(d+1)/Q^(d−j+1). The exact-width check verifies the affine cut; this separate estimate is what proves actual solutions stay in the rational box.
+
 All integer basis operands have O(log X) bits for fixed d,s; the shortest-row guarantee and bit-polynomial LLL mean polylogarithmic cost per block. The additional volume multiplier affects only the constants in choosing H, not the bit exponent. No approximate feasibility oracle is needed.
 
 ## Reproduce the reference
