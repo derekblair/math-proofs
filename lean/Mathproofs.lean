@@ -54,3 +54,7 @@ import Mathproofs.Combinatorics.PetersenClassEight
 import Mathproofs.Combinatorics.PetersenClassTenFinite
 import Mathproofs.Combinatorics.NonregularThetaThree
 import Mathproofs.Combinatorics.NonregularThetaCubic
+import Mathproofs.Combinatorics.NonregularThetaMixedAbelian5
+import Mathproofs.Combinatorics.NonregularThetaMixedAbelian7
+import Mathproofs.Combinatorics.NonregularThetaMixedCompanion5
+import Mathproofs.Combinatorics.NonregularThetaMixedCompanion7
