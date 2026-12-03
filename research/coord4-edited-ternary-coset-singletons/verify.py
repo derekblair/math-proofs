@@ -85,33 +85,47 @@ def verify(a,c,B):
     b=sub(pi(c),a)
     return b in B and T(a,b)==c
 
-def solve(A,B,C,seed=0,batch=None,controls=False):
+def solve(A,B,C,seed=0,batch=None,controls=False,host=None):
     """Decides with one-sided error; returns an explicit (a,b,c) witness or None."""
     A=sorted(set(A)); B=sorted(set(B)); C=sorted(set(C)); rng=Random(seed)
     if not (A and B and C): return None
     d=len(A[0]); n=max(len(A),len(B),len(C),2)
-    if batch is None:
-        batch=1
-        while batch**1000<n**139: batch+=1
     batches=defaultdict(list)
     classes=defaultdict(list)
-    origin,basis=affine_basis(B); k=len(basis); B=set(B)
+    if host is None:
+        origin,basis=affine_basis(B)
+        offsets={split(origin,basis)[0]}
+        alphabet=n
+    else:
+        generators,reps=host
+        _,basis=affine_basis([(0,)*d]+list(generators))
+        offsets={split(y,basis)[0] for y in reps}
+        alphabet=3**len(basis)
+    k=len(basis); B=set(B)
+    if batch is None:
+        batch=1
+        while batch**1000<alphabet**139: batch+=1
+    cids=set(C)
+    for b in B:
+        if split(b,basis)[0] in offsets: continue
+        for a in A:
+            c=T(a,b)
+            if c in cids:return a,b,c
     for a in A:
         r,alpha=split(a,basis)
         assert point(r,alpha,basis)==a
         classes[r].append((a,index(alpha)))
     for c in C:
-        r,alpha=split(sub(pi(c),origin),basis)
-        if r in classes: batches[r].append(c)
-    zero=(0,)*d
-    hosts=(add(origin,point(zero,t,basis)) for t in product(range(3),repeat=k))
-    cids=set(C)
+        for y in sorted(offsets):
+            r,alpha=split(sub(pi(c),y),basis)
+            if r in classes:batches[r].append(c)
+    hosts=(point(y,t,basis) for y in sorted(offsets) for t in product(range(3),repeat=k))
     corrections=defaultdict(list)
     for missing in hosts:
         if missing in B: continue
         for a in A:
             c=T(a,missing)
-            if c in cids: corrections[c].append(a)
+            if c in cids: corrections[c,split(a,basis)[0]].append(a)
     ell=0
     while 3**ell<12*batch: ell+=1
     width=max(1,(batch-1).bit_length())
@@ -147,7 +161,7 @@ def solve(A,B,C,seed=0,batch=None,controls=False):
                 if controls: raw=[lst.copy() for lst in data]
                 for j,c in enumerate(group):
                     if not selected[j]: continue
-                    for a in corrections[c]:
+                    for a in corrections[c,r]:
                         ra,alpha=split(a,basis)
                         assert ra==r
                         i=index(alpha)
@@ -221,8 +235,8 @@ if __name__=='__main__':random_controls()
 def adversarial_controls():
     host=list(product(range(3),repeat=4))
     a=(2,1,0,1); A=[a]
-    # Removing exactly one (non-basis) point from a sparse tail still leaves
-    # a large number of literal local YES candidates whose b is not in B.
+    # A sparse generating set leaves many literal local YES candidates
+    # whose corresponding b is not in B.
     leaves=[(0,0,0,0),(1,0,0,0),(0,1,0,0),(0,0,1,0),(0,0,0,1)]
     witness=T(a,leaves[-1]); absent=[T(a,b) for b in host if b not in leaves]
     assert len(absent)==76 and oracle(A,leaves,absent)==False
@@ -236,3 +250,90 @@ def adversarial_controls():
     print("40 single-witness/hole-only controls; dense all-active isolation also passes")
 
 if __name__=='__main__':adversarial_controls()
+
+def period_basis(B,Q0,seed=0):
+    """Recover a verified periodic subspace, assuming true periods number at least Q0."""
+    B=sorted(set(B)); BS=set(B)
+    rng=Random(seed)
+    if not B or Q0<1 or Q0>len(B): return None
+    zero=(0,)*len(B[0]); valid={zero}; tested=set()
+    for _ in range(4*((len(B)+Q0-1)//Q0)*max(1,len(B).bit_length())):
+        candidate=sub(rng.choice(B),B[0])
+        if candidate in tested:continue
+        tested.add(candidate)
+        if all(add(x,candidate) in BS for x in BS):valid.add(candidate)
+    _,basis=affine_basis([zero]+sorted(valid))
+    if 3**len(basis)<Q0:return None
+    vectors=[v for _,v in basis]
+    offsets=sorted({split(x,basis)[0] for x in BS})
+    return vectors,offsets
+
+def union_controls():
+    rng=Random(401887)
+    d=5; G=[(1,0,0,0,0),(0,1,0,0,0)]
+    offsets=[(0,0,0,0,0),(0,0,1,1,0),(0,0,1,0,2),(0,0,2,2,1)]
+    U=sorted({add((x,y,0,0,0),z) for z in offsets for x,y in product(range(3),repeat=2)})
+    host=(G,offsets)
+    assert period_basis(U,9) is not None
+    A=list(product(range(3),repeat=d)); tested=0
+    for trial in range(32):
+        AA=rng.sample(A,24)
+        BB=rng.sample(U,27)
+        if trial%2: BB+=rng.sample(sorted(set(A)-set(U)),5)
+        true={T(a,b) for a in AA for b in BB}
+        holes={T(a,b) for a in AA for b in set(U)-set(BB)}-true
+        CC=rng.sample(sorted(holes),min(len(holes),45))
+        if trial%3: CC.append(rng.choice(sorted(true)))
+        answer=oracle(AA,BB,CC)
+        seen=any(solve(AA,BB,CC,seed=trial*117+rep,batch=4,controls=True,host=host) for rep in range(24))
+        assert seen==answer
+        tested+=1
+    print(f"{tested} non-affine union-of-cosets controls with holes/extras; verified period discovery")
+if __name__=='__main__':union_controls()
+
+def majority_host(B,Q0,H,seed=0):
+    """Find a certified nearby periodic host on the structured promise."""
+    B=sorted(set(B)); BS=set(B)
+    N=len(B)
+    if not N or Q0<1:return None
+    d=len(B[0]); rng=Random(seed); zero=(0,)*d
+    if 8*max(1,d)*H>N:return None
+    valid={zero}; tested=set()
+    for _ in range(20*((N+Q0-1)//Q0)*max(1,N.bit_length())):
+        v=sub(rng.choice(B),rng.choice(B))
+        if v in tested:continue
+        tested.add(v)
+        overlap=sum(add(b,v) in BS for b in B)
+        if N-overlap<=H:valid.add(v)
+    _,basis=affine_basis([zero]+sorted(valid))
+    Q=3**len(basis)
+    if Q<Q0:return None
+    cosets=defaultdict(int)
+    for b in B:cosets[split(b,basis)[0]]+=1
+    offsets=sorted(r for r,t in cosets.items() if 2*t>Q)
+    delta=sum((Q-t if 2*t>Q else t) for t in cosets.values())
+    assert delta<=2*d*H
+    if not offsets:return None
+    return ([v for _,v in basis],offsets),delta
+
+def approximate_recognition_controls():
+    rng=Random(753401)
+    d=6; G=[tuple(int(i==j) for j in range(d)) for i in range(4)]
+    offsets=[(0,0,0,0,x,y) for x,y in [(0,0),(1,1),(0,2),(2,1),(1,2)]]
+    U=sorted({add((*t,0,0),r) for t in product(range(3),repeat=4) for r in offsets})
+    extras=sorted(set(product(range(3),repeat=d))-set(U))
+    for trial in range(20):
+        bad=set(rng.sample(U,2)); B=sorted((set(U)-bad)|set(rng.sample(extras,2)))
+        result=majority_host(B,81,4,seed=trial)
+        assert result is not None
+        (rows,shift),error=result
+        _,V=affine_basis([(0,)*d]+rows)
+        rebuilt={point(r,t,V) for r in shift for t in product(range(3),repeat=len(V))}
+        assert len(rebuilt^set(B))==error<=48
+        if trial<3:
+            A=rng.sample(U,9)
+            C=[T(rng.choice(A),rng.choice(B))]
+            C+=rng.sample(sorted(set(product(range(4),repeat=d))-set(C)),15)
+            assert any(solve(A,B,C,seed=i,batch=4,controls=True,host=(rows,shift)) for i in range(10))
+    print("20 unknown noisy-periodic host reconstructions, three end-to-end recognized-host decisions")
+if __name__=='__main__':approximate_recognition_controls()
