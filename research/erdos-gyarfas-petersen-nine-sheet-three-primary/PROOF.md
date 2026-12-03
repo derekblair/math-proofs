@@ -17,3 +17,7 @@ The 13 certificate families include 505 explicit circuits in total, 36 to 41 per
 ## Scope and replay
 
 Run python verify.py. It independently reconstructs the base and first covers, recomputes the automorphism classification, and checks all 505 circuits plus the full bitmap unions. The proof does not assume an intermediate voltage is known to the user. It does not claim the same result when extra odd-primary factors enlarge the cover, or for higher-degree 3-group covers. The finite check is exact Python; no end-to-end Lean verification is claimed.
+
+## Compact certificate
+
+The alternative file compressed.json supplies only 87 circuits. For each of the 13 intermediate covers, all its listed chord-incidence vectors are expressed in a supplied subspace of rank at most five. To check coverage it suffices to run the 3^r possible values on the r supplied basis vectors, since evaluation by any second-stage voltage restricts to a linear functional on this subspace. Each such value assignment annihilates at least one listed cycle. The checker verify_compressed.py recomputes the actual cycle incidence vectors, their basis combinations, and these small blocking checks independently of the full bitmap. The corresponding Lean module checks the supplied graph circuits, their incidence relations, and the blocking implication for arbitrary voltages. The identification and spanning-tree normalization for arbitrary cyclic covers are explained above, outside that module.
