@@ -1,4 +1,4 @@
-# The rank-three four-flip root at deviation twelve needs at least 20 lows
+# Only the mixed rank-three four-flip roots survive at deviation twelve
 
 The [frontier](RANK-SIX-WEIGHT128-DEVIATION12-FRONTIER.md)
 leaves 22 real roots with four flips and affine rank three.
@@ -13,16 +13,19 @@ seven exterior hyperplanes each row needs an even count of
 at least two (the [pair-table argument](RANK-SIX-WEIGHT128-DEVIATION8-RANK3.md)).
 Since each exterior position is counted four times, each
 row needs at least four exterior terms. Thus m≥20.
-At equality all three rows have exactly four such terms
-and every interior sector is a singleton. Each row then
-has four exterior terms on some hyperplane (the seven
-counts sum to sixteen and are even and at least two).
-Normalize the corresponding four-low pair table. On the
-complement the eight Ω magnitudes lie in {2,10} and
-every other magnitude equals six. The existing exact
-rank-three pair atlas's zero-exterior test excludes even
-the relaxed inside menu {2,6,10}. These fourteen roots
-therefore require m=24.
+Throughout m≤24 the three exterior counts sum to at
+most m−8≤16, since every point of Ω needs at least one
+low. Thus some row has e equal to four or five. Its
+seven even plane counts sum to 4e and are each at least
+two, so some plane C has exactly four. The complementary
+hyperplane has at most one exterior term of magnitude
+two, with magnitude six on its remaining exterior
+directions. On Ω the exact menus at means −12 and −4
+give magnitudes in {2,6,10} even when more than one
+low is allowed. The existing exact rank-three pair atlas
+excludes both the zero- and one-exterior cases with
+this inside menu. This eliminates all fourteen roots
+at every allowed m.
 
 For the other eight roots, six of the exterior
 hyperplanes have sixteen means -8, twelve means -2 and
