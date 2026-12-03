@@ -2,7 +2,7 @@ Native independent verification (fresh executor), not a proof; not Lean; Neon re
 
 # VERDICT_K4D9_0AB: independent check of gates 0A and 0B (k = 4, Δ = 9, C8-free strong clique, target |C| ≤ 42)
 
-Verifier: a fresh native executor, 2026-12-03, 08:27–(see end) PST. I wrote all code from the prose definitions
+Verifier: a fresh native executor, 2026-12-03, 08:27–09:26 PST (box replaced ~08:57; lost runs rerun). I wrote all code from the prose definitions
 (GATE0A.md, GATE0B.md, PLAN_K4D9_ERRATA.md, census definitions). No code was reused from neon_scripts/, exp01–exp07,
 satw or VERIFY0AB.md. Their files were read only to learn data formats and to compare results. The one exception is
 the satw *reproduction* (§A.6), which imports exp06/satw.py read-only and is labelled as such.
@@ -84,14 +84,19 @@ The test generates random concrete instances (U = 7, W, U–W C-edges, strong cl
 Δ ≤ D) with m = n or a random m ≤ n. For **every** instantiation of every rule's hypotheses, the paper proof is
 executed on the concrete sets and must output a genuine 8-cycle in G. When SL's bound fails concretely, the SL proof
 itself must produce the C8. Any failure counts as a ProofGap.
-MASS_PLACEHOLDER
+- **Mass totals (15 batches: run/sound_mass.jsonl, 7 batches that survived the box replacement, plus run/sound_mass2.jsonl, 8 rerun batches):**
+  - Δ=9: 180,000 instances, 2,108,894 rule instantiations each verified to give a genuine C8, **0 ProofGaps**.
+  - Δ=10 calibration: 80,000 instances, 1,383,054 verified C8s, **0 ProofGaps**.
+  - Total: 260,000 instances, 3,491,948 verified C8s, 0 gaps.
+  - Modes: A (PWW = 0 and 0.97) and C (plain and VENN2) at both Δ.
 - All proof branches were exercised: P5 α/β, P5P4 α/β0/β1/γ, P4E α/β, K13P, and P3W |T| ≥ 2, 1 and 0.
 - **The harness has teeth (mutation test, results/0A_mutsound.txt).** Unsound weakenings are caught: P5 with slack 0
   (587 gaps), P5 with m_v ≥ 1 (2,865), P4_Edge without max ≥ 4 (3). The weakened K13P (Σ ≥ cap − 1) is *not* caught
   by random instances (0). The tight-instance test k13p_tight (N_W(v) = cap_v, near-disjoint R's) catches it:
-  K13P_TIGHT_PLACEHOLDER
+  true rules give 0 gaps on 3,000 tight instances (217 K13P fires); the weakened K13P gives **13 gaps** on 3,000
+  tight instances (237 fires). See run/k13p_tight_d9.json and results/0A_k13p_tight.json.
 - Mode B (local search for C8-free strong-clique instances) found no rule firing on any C8-free state. This is weak
-  evidence, since the search reaches Σn ≈ 23–25, far below need.
+  evidence, since the search reaches max Σn = 22 (Δ=9) / 23 (Δ=10); 511 C8-free states over 30 runs, 0 fires. This is far below need.
 
 ### A.6 satw (second method; reproduction, not independent)
 - Encoding reviewed. It is a sound relaxation: |X'_x| = m_x C-edges, caps, W-degree ≤ D, U–W strong-clique clauses

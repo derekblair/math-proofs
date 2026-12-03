@@ -47,4 +47,11 @@ Neon NK4D9A: GATE0A.md, "Gate 0A: CLOSED (141/141)" via five C_in-free, n-monoto
   | C7_10_289 (R6) | 34 | 731 MiB | ¬Hyp |
 
 - Not measured: the 0A rule-table module and the 0B (2,5)/(1,6) modules.
-- 0A: the independent-executor verdict (VERDICT_K4D9_0AB.md) is still pending.
+- 0A/0B: independently verified (VERDICT_K4D9_0AB), see below.
+
+## Gates 0A/0B independently verified (2026-12-03 09:30 PST)
+- VERDICT_K4D9_0AB.md (fresh native executor; own code, evidence in indep_0ab/) gives **PASS for 0A and 0B**.
+- Its minor errata E1–E3 are folded into GATE0B.md and GATE0A.md.
+- Status:
+  - 0A: **independently verified (VERDICT_K4D9_0AB)**, plus NK4D9V and satw.
+  - 0B: **independently verified (VERDICT_K4D9_0AB)**, plus NK4D9V and a native rerun.

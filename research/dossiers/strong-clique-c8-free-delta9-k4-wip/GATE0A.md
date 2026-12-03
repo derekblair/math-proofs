@@ -40,7 +40,7 @@ Near-miss counts on the 114 $g = 0$ orbits: **17** almost-`K4P`, **8** almost-Cl
 
 All five candidate rule directions from the brief were analyzed; the key discovery is that **five elementary, single-leaf, explicit-witness lemmas** (combining generalized SL-pigeonhole inside bounded $N_W(v)$ with strong-clique-forced $W$-$W$ edges in the collapse regime) already close **100% of all 141 orbits without even requiring Venn-type branching**!
 
-Let $c(x, y) := \max(0, \min(m_x, m_y) - 2)$ for $x \not\sim y$ (Sharp Lemma lower bound on $|CN(W, x, y)|$ where $CN(W, x, y) := N_W(x) \cap N_W(y)$), and $r(x, y) := \max\big(c(x, y),\, \max_{v \not\sim x, y} (c(v, x) + c(v, y) - \operatorname{cap}_v)\big)$ (triple-pigeonhole lower bound on $|CN(W, x, y)|$). A **$(U \cup W)$-path $P_L(x, y)$ of $L$ vertices avoiding $F_U \subseteq U$ with slack $s$** is a simple path from $x$ to $y$ alternating $G[U]$-edges (cost 1 vertex) and $W$-connectors $c_i \in CN(W, u_i, u'_i)$ (cost 2 vertices), visiting no vertex of $F_U$, whose sorted connector lower bounds $r_1 \le \dots \le r_k$ satisfy $r_i \ge s + i$ for all $1 \le i \le k$ (so distinct connectors in $W$ exist avoiding any $s$ given vertices of $W$).
+Let $c(x, y) := \max(0, \min(m_x, m_y) - 2)$ for $x \not\sim y$ (Sharp Lemma lower bound on $|CN(W, x, y)|$ where $CN(W, x, y) := N_W(x) \cap N_W(y)$), and $r(x, y) := \max\big(c(x, y),\, \max_{v \not\sim x, y} (c(v, x) + c(v, y) - \operatorname{cap}_v)\big)$ (triple-pigeonhole lower bound on $|CN(W, x, y)|$; erratum E3, VERDICT_K4D9_0AB: $c$ is defined only for $x \not\sim y$, so read $c = 0$ on $G[U]$-edges. This has no effect, since no TP connectors are used). A **$(U \cup W)$-path $P_L(x, y)$ of $L$ vertices avoiding $F_U \subseteq U$ with slack $s$** is a simple path from $x$ to $y$ alternating $G[U]$-edges (cost 1 vertex) and $W$-connectors $c_i \in CN(W, u_i, u'_i)$ (cost 2 vertices), visiting no vertex of $F_U$, whose sorted connector lower bounds $r_1 \le \dots \le r_k$ satisfy $r_i \ge s + i$ for all $1 \le i \le k$ (so distinct connectors in $W$ exist avoiding any $s$ given vertices of $W$).
 
 1. **Rule `K13P` (Star-Pigeonhole inside $N_W(v)$; generalizes `K4P` & `K4P′`):**
    - *Hypotheses:* Distinct $v, u_0, x, y, z \in U$ with $u_0 \sim x, y, z$ and $v \not\sim x, y, z$ (note: edges among $\{x,y,z\}$ and between $v$ and $u_0$ are **not** used!). Set $R_t := CN(W, v, t) \subseteq N_W(v)$ ($|N_W(v)| \le \operatorname{cap}_v$). Require $c(v, t) \ge 3$ for $t \in \{x, y, z\}$ and $c(v, x) + c(v, y) + c(v, z) > \operatorname{cap}_v$.
@@ -316,3 +316,10 @@ Because all five rules are **$C_{\text{in}}$-free**, **$n$-monotone**, and **sin
 2. A single tiny kernel-evaluated witness table of **114** concrete records covering all $g = 0$ `Aut(F)`-orbits (or **234** records if also replacing `K4PCap` directly after `ext7`), fitting in 1–2 Lean modules well under the 1,000 MiB VmHWM cap.
 
 Gate 0A: CLOSED (141/141)
+
+
+## Errata from the independent verification (VERDICT_K4D9_0AB.md, 2026-12-03; folded in natively)
+- **E3 (minor, wording, §1).** r(x,y) contains c(x,y), which is defined only for x ≁ y. Read it as c = 0 on G[U]-edges. There
+  is no effect, since 0 TP connectors are used. Fixed inline.
+
+Status: **independently verified (VERDICT_K4D9_0AB)**: Gate 0A CLOSED (141/141).
