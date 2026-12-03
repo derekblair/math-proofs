@@ -59,3 +59,6 @@ import Mathproofs.Combinatorics.NonregularThetaMixedAbelian7
 import Mathproofs.Combinatorics.NonregularThetaMixedCompanion5
 import Mathproofs.Combinatorics.NonregularThetaMixedCompanion7
 import Mathproofs.Combinatorics.NonregularThetaUniversalSeven
+import Mathproofs.Combinatorics.NonregularThetaHighSevenG0
+import Mathproofs.Combinatorics.NonregularThetaHighSevenG1
+import Mathproofs.Combinatorics.NonregularThetaHighSevenG2
