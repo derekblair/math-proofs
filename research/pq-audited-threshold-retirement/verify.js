@@ -146,6 +146,33 @@ for(const [m,t] of [[5,4],[8,6],[9,6],[9,7]]){
   }
 }
 assert(thresholdSubsets===1312);
-console.log(JSON.stringify({partitions, placements, safetyCases,availabilityCases,paramCases,thresholdSubsets,
+
+let namedFaultControls=0,rand=19439003;
+function draw(n){rand^=rand<<13;rand^=rand>>>17;rand^=rand<<5;return (rand>>>0)%n;}
+for(let m=2;m<=6;m++){
+  const T=(1<<m)-1;
+  for(let x=0;x<100;x++){
+    const P=Array.from({length:7},()=>draw(T+1)),R=Array.from({length:7},()=>draw(T+1));
+    let maxP=0,maxUnion=0;
+    for(const a of P){
+      maxP=Math.max(maxP,pop[a]);for(const b of R)maxUnion=Math.max(maxUnion,pop[a|b]);
+    }
+    for(let t=1;t<=m;t++){
+      const live=P.every(a=>pop[T^a]>=t);
+      const cert=P.every(a=>{
+        const left=T^a;
+        for(let q=left;;q=(q-1)&left){
+          if(R.every(b=>pop[q&~b]>=m-t+1))return true;
+          if(!q)return false;
+        }
+      });
+      assert((live&&cert)===(t>maxUnion&&t<=m-maxP));
+      namedFaultControls++;
+    }
+  }
+}
+assert(namedFaultControls===2000);
+
+console.log(JSON.stringify({namedFaultControls,partitions, placements, safetyCases,availabilityCases,paramCases,thresholdSubsets,
   routingWords:expected,routingBytes:expected.map(x=>32*x),
   fullPlacementBytes:C.slice(1).map(y=>288*y[U])}, null, 2));
