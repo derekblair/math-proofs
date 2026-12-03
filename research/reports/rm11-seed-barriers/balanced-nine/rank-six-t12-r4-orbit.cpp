@@ -26,7 +26,7 @@ int afrank(const vector<int>& S){
 int main(int argc,char**argv){
  assert(argc==3);
  int w=atoi(argv[1]),r=atoi(argv[2]);
- assert((w==3||w==4)&&r==4);
+ assert((0<=w&&w<=4)&&r==4);
  int n=12-w;
  vector<vector<int>> B = (r==3) ? vector<vector<int>>{{1,4,16},{1,2,4}}:
                          (r==4) ? vector<vector<int>>{{1,2,4,16},{1,2,4,8}}:
@@ -94,7 +94,7 @@ int main(int argc,char**argv){
     for(int j=0;j<N;j++){nz+=Y[j]%3!=0;Y[j]=-8+sig(j)*Y[j];}
     if(nz>24||*min_element(Y.begin(),Y.end())< -14)continue;
     ++ok;
-    assert(nz==(w==4?20:24));
+    assert((w==0 ? (nz==12||nz==24) : nz==(w==2?16:w==3?24:20)));
     Key K(12); K[0]=nz;
     for(int y:Y)K[1+(y+14)/2]++;
     roots[K]++;
