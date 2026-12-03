@@ -34,10 +34,13 @@ def forward (M : List (List Nat)) (u v : Nat) : Bool :=
 def adjacent (M : List (List Nat)) (u v : Nat) : Bool :=
   forward M u v || forward M v u
 
+def pathFrom (M : List (List Nat)) (a : Nat) : List Nat → Bool
+  | [] => true
+  | b :: rest => adjacent M a b && pathFrom M b rest
+
 def path (M : List (List Nat)) : List Nat → Bool
   | [] => true
-  | [_] => true
-  | a :: b :: rest => adjacent M a b && path M (b :: rest)
+  | a :: rest => pathFrom M a rest
 
 def simple (bound : Nat) (w : List Nat) : Bool :=
   decide w.Nodup && w.all (fun j => decide (j < bound))
