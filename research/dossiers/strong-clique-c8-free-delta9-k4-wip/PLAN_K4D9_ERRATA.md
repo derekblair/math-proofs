@@ -87,3 +87,9 @@ Revised Phase 0 (in order; any failure is NO-GO for Lean and means going back to
   ALLOW_D10_K4P=1 (only for reproducing the Δ = 10 tree); outputs unchanged (tree6_9.pkl byte-identical, s5_9 156 leaves / 0 open).
 - L3-m2 (MINOR, cosmetic): copy-paste names/docstrings. **Fixed:** `K4D9V.w50Closes_of_graph`; header notes in s5_9.py/s6_9.py.
 - L3-I (INFO): QT.E10.Root has 730 flat imports; measured 329 MiB, so no restructuring is needed.
+
+## Errata from REVIEW_K4D9_LEAN4.md (Neon review 4 of the (3,3) close: QHV, Q33.*, k6_in_33, C33, B8) — 2026-12-03 15:47 PST
+- Verdict PASS: 0 BLOCKING, 0 MAJOR, 0 MINOR, 11 INFO (sha256 65e294f2…baa82). **No errata to fix.**
+- INFO notes recorded only: `HQ` keeps just the ← direction of cQ (sufficient); `openCell9_33` leaves its `hb` hypothesis
+  unused (re-derives the tighter bound directly); DESIGN_NU §4.3 omits R4 while the Lean (Q33/R.lean, Q33/K17.lean) correctly
+  includes it.
