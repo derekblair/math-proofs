@@ -26,6 +26,7 @@ too many support points for a smaller dimension. It then excludes:
 
 - Zero flips, dimension 3, (|Omega|=32), (m=32,36);
 - zero flips, dimension 4, (|Omega|=20), (m=20,24);
+- zero flips, dimension 4, remaining cases (m, |Omega|) = (28, 20), (32, 32);
 - zero flips, dimension 5, both surviving scalar cases:
   ((m,|Omega|)=(28,26),(32,32));
 - one flip, the only surviving scalar case:
@@ -34,8 +35,11 @@ too many support points for a smaller dimension. It then excludes:
 The first four rows of the census exclusions use a 32-sector
 hyperplane of mean (-8). The others use exact signed row
 enumeration and a triple join. The runner intentionally does not
-classify the zero-flip dimension-3 flat, the remaining zero-flip
-dimension-4 cases, or (w >= 2).
+classify the zero-flip dimension-3 flat or w >= 2. For the
+dimension-four 28-low case, the signed atlas has 327,424 distinct
+magnitude rows in 14,144 exterior-mask classes. The join checks
+1,579,008 weight-and-mask compatible triples and finds none
+meeting all remaining sector costs.
 
 ## Scalar census
 
