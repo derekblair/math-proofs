@@ -105,3 +105,28 @@ the third mask from subsets of the intersection of A and B, checks weight, and u
 the complete local menu cost bitsets on the other sectors.
 This is an exact necessary-condition test; the independent U
 and V row relaxations need not describe realizable candidates.
+
+## Higher flip counts and the 36-low flat
+
+The expanded runner **rank-six-144-t8-closure.py** extends the same
+census to two, three, and four flips. Three flips leave no scalar
+case. Four flips leave one tight rank-three, 40-low mean profile;
+its 513 distinct magnitude rows do not form a triple with the
+required weight and local menus. Two flips leave rank three, 24
+active sectors, and 24, 28 or 32 lows. The first two counts have
+a pure exterior hyperplane with insufficient surplus. The 32-low
+case has one mean orbit and 315,584 distinct magnitude rows in
+7,616 exterior-mask classes. None of these classes contains a
+triple with the required weight and outside tag incidences.
+The result was also checked from an independent scalar census
+with ambient polar frame representatives.
+
+Thus the only branch left by this runner is the zero-flip
+eight-deletion affine 3-flat with eight active sectors. In that
+flat, the [previous 28-low exclusion](RANK-SIX-WEIGHT128-DEVIATION8-RANK3.md)
+applies without regard to the U row or to the residue weight:
+it uses only the same 0 and -8 V mean pattern and the bound
+m <= 28. The [36-low flat](RANK-SIX-WEIGHT144-DEVIATION8-FLAT36.md)
+is excluded by the separate placement replay. The 32-low flat
+is not included in those replays. These are exact finite checks
+plus written reductions, not Lean certificates.
