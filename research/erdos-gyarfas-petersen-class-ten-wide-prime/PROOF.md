@@ -1,0 +1,23 @@
+# Nilpotency class ten for Petersen covers away from two small odd primes
+
+**Theorem.** A finite regular Petersen cover with finite nilpotent deck group G contains a simple power-of-two cycle if G has class at most ten and its Sylow 5- and 7-subgroups have class at most eight. More generally the class-ten hypothesis can be replaced by the identity [γ₅(G),γ₆(G)]=1, with the same restrictions at 5 and 7. In particular the class-ten restriction is allowed at every prime ≥11 and at 3. This does not resolve the unrestricted Erdős–Gyárfás conjecture.
+
+Remove the normal Sylow 2-subgroup; a simple dyadic cycle below lifts with a further power-of-two factor. The abelian case and the presence of a nonabelian 3-Sylow are handled as in the [class-eight theorem](../erdos-gyarfas-petersen-nilpotent-class-eight/PROOF.md) by the abelian and characteristic-three angular results, respectively. Otherwise use the [Petersen theta localization](../erdos-gyarfas-prism-petersen-theta-localization/PROOF.md) to obtain a nonabelian two-generator subgroup K on a T(2,3,3). If K has class at most eight, apply its local chart from the earlier proof. In the remaining case some Sylow image H of K has class at least nine at a prime p≥11. Its reduction J=H/γ₅(H) is a nonabelian two-generator class-four p-group.
+
+Use x,y for the long-arm generators and put c=[x,y], d=[c,x], e=[c,y]. In the successive graded coordinates, [d,x], [d,y]=[e,x], and [e,y] generate the fourth lower central factor; the middle relation is the Jacobi identity. The integral free class-four quotient admits collection in these basic commutators. The truncated Magnus coordinates distinguish its collected exponents: degree one uses X,Y, degree two uses XY, degree three uses XXY,XYY with signs −,+, and degree four uses XXXY,XXYY,XYYY with signs +,−,+. This follows by computing the leading homogeneous commutators in the two letters. Thus a word of identity phase up to degree four belongs to γ₅ of the free group.
+
+The three exact charts have 767 occupied positions, two translated copies of a 256-cycle joined by a 256-edge bridge. Their cycle words have identity class-four phase. For any pair of positions with the same base site and a linear discrepancy, the gcd of the differences is nonzero mod every prime ≥11. If the linear coordinates coincide but the quadratic ones differ, the discrepancy in the XY coefficient is nonzero for those primes. Therefore these pairs remain distinct in J by independence of the generators in J/Φ(J) and the nontriviality of c in γ₂(J)/γ₃(J), respectively.
+
+For the last two levels, choose a nonzero linear functional on γ₄(J)/pγ₄(J). Let its values on [d,x],[d,y],[e,y] be A,B,C, so (A,B,C) is not zero. If a cubic discrepancy with coefficient pair (u,v) in XXY,XYY disappears in γ₃(J)/γ₄(J), then commutating its representative −u·d+v·e with x and y shows that both −uA+vB and −uB+vC vanish in F_p. Thus it is enough that at least one is nonzero. A quartic discrepancy (u,v,w) is likewise detected whenever uA−vB+wC is nonzero.
+
+The first two charts have only the middle primitive quartic discrepancy. Their cubic discrepancy directions are
+- (0,1),(2,1),(3,1), with a redundant factor-four copy of (0,1);
+- (0,1),(1,0),(1,−2).
+
+When B≠0 they both detect the middle quartic discrepancy; the axes (0,1) and (1,0) cannot vanish under both cubic tests. The kernel of the two cubic tests has dimension at most one because B≠0. A nonaxis line common to both packets would have determinant divisible by p with one of (2,1),(3,1) and (1,−2), but the determinants have absolute values 5 and 7. Hence at least one of these two charts has no collision.
+
+When B=0 and C≠0, use the third chart, with only the cubic (0,1) and quartic (0,0,1) discrepancies. They both survive. If B=C=0 and A≠0, swap the two long arms in that chart. Thus the geometric packet embeds in J without requiring exponent p or freeness of any actual Sylow quotient.
+
+Both cycle returns belong to γ₅(K) by their integral closure. They are conjugate after transport, because the two cycles are translates of the same oriented base word. Hence they commute when [γ₅(G),γ₆(G)]=1; this holds in class ≤10 by the lower central commutator identity. The compatible-barbell lift gives a simple power-of-two cycle of length 256, 1024, or 2048 before restoring the Sylow 2 factor.
+
+Run `python verify.py`, which replays the paths, reconstructs the two copies, and checks every collision bound independently by integer arithmetic. The group argument is not verified end to end in Lean. The higher-class branches at the small primes 5 and 7 are not covered.
