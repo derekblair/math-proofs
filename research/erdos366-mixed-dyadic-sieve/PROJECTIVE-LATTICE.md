@@ -2,6 +2,8 @@
 
 For positive binary integers $D,X$, find the least positive $t$ with $t^2+D^2\le X$ cubefull, or certify none, in Las Vegas expected $X^{1/6+o(1)}$ bit time. Randomness affects time, never correctness. Scope: the finite search with supplied ordinate, not full Erdős #366 or an unbounded result. Comparison is against the same search's earlier deterministic $X^{3/14+o(1)}$ bound, not a literature-optimality claim. No Lean claim.
 
+The exponent is for the nontrivial range $D^2<X$. Outside it the algorithm rejects after reading and comparing the input; a polynomial in the input bit lengths can be added to cover arbitrary encodings.
+
 ## Rows and local congruences
 
 Use the [existing power/offset reduction](NONPRIMITIVE-VARIABLE-SHIFT.md) for each actual common divisor $g\mid D$. It leaves a primitive search with local ordinate $d=D/g$, cutoff $Y=\lfloor X/g^2\rfloor$, three Gaussian factor exponents $3,4,5$, and an optional fixed exceptional factor $C$. After choosing the largest norm factor as the free variable $z$ of exponent $e$, each row is $\operatorname{Im}(Kz^e)=d$ and $|z|\le R=(Y/N(K))^{1/(2e)}$, with $K$ containing the remaining factors, the unit, and $C$. The row explicitly checks positivity, norm, gcd and exceptional valuations before accepting any candidate, just as before.
