@@ -30,7 +30,7 @@ def conv(t):
     if k == 'forb': return ('F', list(t[1]), conv(t[2]))
     if k == 'split': return ('S', t[1], t[2], conv(t[3]), conv(t[4]))
     if k == 'deg': return ('deg', t[1], t[2])
-    if k == 'sum': return ('sum',)
+    if k == 'sum': return tuple(['sum'])   # fresh object: node ids are used as keys
     if k == 'dense7': return ('d7', list(t[1]))
     if k == 'surv': return ('surv', t[1])
     raise ValueError(k)
@@ -55,12 +55,18 @@ for d0 in range(1, 9):
             for (x, y) in Pm: F = add(F, x, y)
             Dn0 = sum(1 for w in range(9) if w != 0 and not G.nat_has(F, 0, w)); c1 = sum(1 for w in range(9) if G.nat_has(A, 1, w))
             assert (0, 1) in ge and Dn0 < c1, r
-            node = ('deg', 0, 1)
+            node = tuple(['deg', 0, 1])
             for (x, y) in reversed(Pm): node = ('exc', x, y, node)
             for (x, y) in reversed(Pp): node = ('inc', x, y, node)
             roots.append((r, node))
 assert len(roots) == 120
 roots.sort()
+seen = set()
+def uniq(t):
+    assert id(t) not in seen; seen.add(id(t))
+    for x in t[1:]:
+        if isinstance(x, tuple) and x and isinstance(x[0], str): uniq(x)
+for r, t in roots: uniq(t)
 gsurv = D['survs']                     # list of (root, A)
 rsurv = {}                             # root -> list of global idx
 for i, (r, A) in enumerate(gsurv): rsurv.setdefault(r, []).append(i)

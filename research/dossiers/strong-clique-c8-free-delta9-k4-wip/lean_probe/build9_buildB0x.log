@@ -1,0 +1,10 @@
+=== build9 start 2026-12-03 11:56:48 PST list=/workspace/research/STRC6/k4d9/lean_probe/buildB0x_list.txt modules=8
+1/8	K4D9B.AttDeg	rc=0	246	1	built
+2/8	K4D9P.WFB	rc=0	230	1	built
+3/8	K4D9P.WF	rc=0	729	7	built
+4/8	K4D9B.AxL.Cmd	rc=0		0	resumed
+5/8	K4D9B.AxL.Bad	rc=0		0	resumed
+6/8	K4D9B.AxL.SelfTest	rc=0		0	resumed
+7/8	K4D9B.AxL.Z	rc=0	832	4	built
+8/8	K4D9B.AxL.A	rc=0	562	2	built
+=== build9 done 2026-12-03 11:57:03 PST

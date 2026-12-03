@@ -74,3 +74,20 @@ The B1/B4 generator ports and the B2/B3 bridges are the critical path, not Lean 
 - (4,3) completeness (QTree / go6) and the Ctx sharing.
 - The (3,4) Big34_9/8 trees and genU.
 - The remaining small cells, the frame, and the final assembly.
+
+## Status update 2026-12-03 11:03 PST
+- B0: running (queue9.sh), 334/1331 at 11:03, about 2.5 s/module, so done around 11:45 PST.
+- B6 (early, conditional skeleton): K4D9F.Frame (`k7c_dense9`, `frame9`) and K4D9F.MainC (`OpenCell9`, `OpenCells9`, `le42_of_cells`:
+  |C| ≤ 42 from the 13 open cells (0,7) (1,6) (2,5) (3,3) (3,4) (4,2) (4,3) (5,0) (5,1) (5,2) (6,0) (6,1) (7,0) as hypotheses; every other cell
+  closes by 9u + hD t ≤ 42). List lean_probe/buildB6_list.txt (357 modules = the K4D10F.Ext closure: 17 KGen + 9 KGLow + 329 K4D10F/G/M/S
+  + 2 K4D9F), built into k4d9_olean through src symlinks (excluded from the PR sync). Queued after B0 and before the B1 pilot. This is a
+  conditional theorem only.
+- Neon review 2 (REVIEW_K4D9_LEAN2.md): PASS, 0 BLOCKING. Errata L2-* are in PLAN_K4D9_ERRATA.md. Added to the B3 gaps: `ecount 11 A = 25` for the 14
+  QH25 leaves; exact `g = has A` transfer for `deg9OK_sound` (ecount/degA); the mask lemma
+  `S &&& (2^N − 1 − maskOf S9) = S ↔ ∀ v ∈ S9, ¬ S.testBit v`.
+
+## Status update 2026-12-03 11:59 PST — B0 COMPLETE
+- B0: 1331/1331 rc=0 (finished 11:56 PST), max VmHWM 557 MiB (S11.M0); over-cap 0.
+- B0x (errata closure + full audit): AttDeg, WFB/WF (729 MiB), AxL.Cmd/Bad/SelfTest, AxL.Z (832 MiB: 1,062 constants under K4D9B/K4D9Z/K4D9P,
+  axioms ⊆ {propext, Classical.choice, Quot.sound}) and AxL.A (562 MiB: 54,501 constants, axioms ⊆ {propext}). All rc=0.
+- B6 skeleton (357) is running; then the B1 pilot.

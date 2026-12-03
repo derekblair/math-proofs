@@ -1,6 +1,7 @@
 module
 
 public import K4D9P.World
+public import K4D9P.WFB
 
 /-!
 K4D9P.WF — static well-formedness of the concrete certificate parameters (erratum L-M1 of REVIEW_K4D9_LEAN.md;
@@ -12,10 +13,6 @@ satisfiable; each audited vector is checked by `decide`, so its `¬ Hyp` theorem
 @[expose] public section
 namespace K4D9P
 open K4D9C
-
-def wfB (q : Nat) (cq F : List (Nat × Nat)) : Bool :=
-  cq.all (fun p => decide (p.1 < q) && decide (p.2 < q) && p.1 != p.2) &&
-    (List.range 4).all (fun v => dF F v == ((List.range 4).filter fun w => w != v && isF F v w).length)
 
 theorem wf_static {q : Nat} {cq F : List (Nat × Nat)} (h : wfB q cq F = true) :
     (∀ p ∈ cq, p.1 < q ∧ p.2 < q ∧ p.1 ≠ p.2) ∧

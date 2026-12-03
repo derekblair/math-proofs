@@ -49,3 +49,33 @@ Revised Phase 0 (in order; any failure is NO-GO for Lean and means going back to
 - L-I1..I4 (INFO): only ← of cQ is used, exact port, r6all 2^q at q ≥ 9, and X* close without a Final. No action needed.
 - G0A-1 (native finding): GATE0A P3W's hypothesis r0+r1+r2 ≥ cap+3 is implied by r0+r2 > cap and r1 ≥ 3. It was dropped from
   K4D9A.p3w; the rule is unchanged.
+
+## Errata from REVIEW_K4D9_LEAN2.md (Neon review 2 of K4D9A/K4D9B/K4D9Z/K4D9P.WF: PASS, 0 BLOCKING / 1 MAJOR / 4 MINOR) — 2026-12-03 11:03 PST
+- L2-M1 (MAJOR, generator drift, not soundness; gen0b/emitsc.py:17, gen0b/emitd9.py:10): both still emitted `public import
+  K4D9B.SCB` (Mathlib, 1069 MiB over cap) while the checked-in S/H10, S/H11, D/All import the core `K4D9B.SCD`. **Fixed:** both
+  emit `K4D9B.SCD`; regenerated S/H11, S/H10, D/All are byte-identical to the checked-in modules (emitsc_all.py already used SCD).
+- L2-m1 (MINOR, emitsc.py:13): a silent `else` fell back to sc9. **Fixed:** explicit `sc9` branch; an unknown SRC exits with an error.
+  The no-op `.replace('), (', '), (')` (emitsc.py:36, INFO) was removed.
+- L2-m2 (MINOR, gen0b/emitatt.py:28-40): partial inline checks. **Fixed** in the probe emitter: whole-step `verify_attach_step`
+  before emitting, range checks for `.c8` vertices and the `.deg` vertex, `w != v` in the degree count, `elif kind == 'iso'` and an
+  error on unknown kinds; regenerated A/H11 is byte-identical. The production emitter emitatt_all.py already ran
+  verify_attach_step. Att.lean:37 (`CS.deg` without `w ≠ v`) is sound because `Inv` forces a loopless child. **Deferred:** switching to
+  `degA` would rebuild all 528 A-modules for no soundness gain; noted for the (2,5) bridge.
+- L2-m3 (MINOR, QH25.lean:16-18, emitqh.py:19-20): `qhOK` checks neither `ecount = 25` nor `2a < need`. Python verified both for all 14
+  leaves (e = 25, a ∈ {3,5}). **Deferred to the B3 bridge:** `ecount 11 A = 25` is a concrete `decide` there, and the
+  B3 known-gaps list now includes it.
+- L2-m4 (MINOR, Ax.lean): the axiom audit prints sample leaves only. **Covered by B6:** the final assembly prints axioms for the
+  top theorem, whose closure contains every leaf.
+- L2-I1..I4 (INFO): the P3W sum condition is implied (= G0A-1); general vs 0/1/2-SL oracles; `deg9OK_sound` takes an `Inv`
+  subgraph, so the bridge must supply exact `g = has A` for `ecount`/`degA` (added to the B3 gaps); dead helpers (emit0a.py:59-60,
+  Close.lean:77). No action.
+- **Update 11:43 PST: the deferred minors are now closed.**
+  - L2-m2: new K4D9B.AttDeg (core; built rc=0, 244 MiB) with `filter_len_mono`, `deg_sound` and `attDeg_sound`. For a loopless
+    `g ⊇ child n P Nb`, `attOK … (.deg v)` gives v < n+1 with more than 9 g-neighbours w ≠ v. The 528 A-modules are unchanged.
+  - L2-m3: gen0b/emitqh.py also emits `qe<k> : ecount 11 A = e ∧ 2a < 43 − [e > 25] − e` (by decide +kernel) for each of the 14
+    QH25 leaves. Q0..Q2 are regenerated (the qh theorems are byte-identical, now importing K4D9B.SCD as well) and rebuild in B0.
+  - L2-m4: there is now a full axiom audit. K4D9B.AxL.Cmd adds `#audit_axioms prefix…` (core `collectAxioms` over every imported
+    constant under the prefixes; it fails on anything outside propext/Classical.choice/Quot.sound). K4D9B.AxL.SelfTest checks
+    that it accepts standard constants and rejects K4D9B.AxL.Bad.usesBad (a deliberate axiom; built rc=0). gen0b/emitax.py emits
+    K4D9B.AxL.A (all 528 attachment modules) and K4D9B.AxL.Z (all other B0 modules: Roots → every P part, S/Q/D/T10, Att, AttDeg,
+    WF). They are queued as lean_probe/buildB0x_list.txt right after B0.

@@ -11,6 +11,9 @@ D = pickle.load(open(os.path.join(os.path.dirname(__file__), 'b0data.pkl'), 'rb'
 certs = D['certs_%d_%d' % (step, step + 1)]
 par = D['bank%d_reps' % step][D['viable%d_indices' % step][pidx]]
 bank = D['bank%d_reps' % (step + 1)]
+# exhaustiveness of the whole attachment step (gate0b.verify_attach_step) is re-checked before emitting (Neon L2 review, MINOR)
+ok, info = G.verify_attach_step(step, [D['bank%d_reps' % step][i] for i in D['viable%d_indices' % step]], 22 if step == 9 else 25, certs, bank)
+assert ok, info
 mine = [c for c in certs if c[0] == pidx][start:start + cnt]
 n = step
 L = ['module', '', 'public import K4D9B.Att', '',
@@ -27,17 +30,19 @@ for k, (pi, nb, ce) in enumerate(mine):
     kind = ce[0]
     if kind == 'c8':
         c = ce[1]
-        assert len(c) == 8 and len(set(c)) == 8 and all(G.nat_has(A, c[i], c[(i + 1) % 8]) for i in range(8))
+        assert len(c) == 8 and len(set(c)) == 8 and all(0 <= x < n + 1 for x in c) and all(G.nat_has(A, c[i], c[(i + 1) % 8]) for i in range(8))
         cert = '(.c8 %s)' % c
     elif kind == 'deg_gt':
-        v = ce[1]; assert sum(1 for w in range(n + 1) if G.nat_has(A, v, w)) > 9
+        v = ce[1]; assert 0 <= v < n + 1 and sum(1 for w in range(n + 1) if w != v and G.nat_has(A, v, w)) > 9
         cert = '(.deg %d)' % v
     elif kind == 'dense7':
         s = ce[1]; assert G.verify_dense7(n + 1, A, s)
         cert = '(.d7 %s)' % s
-    else:
+    elif kind == 'iso':
         t, p = ce[1], ce[2]; assert G.verify_iso(n + 1, A, bank[t], p)
         cert = '(.iso t%d %s)' % (t, p)
+    else:
+        raise SystemExit('emitatt.py: unknown cert kind %r' % (kind,))
     L.append('theorem a%d : attOK %d P %s %s = true := by decide +kernel' % (start + k, n, list(nb), cert))
 L += ['', 'end %s' % mod, 'end', '']
 p = os.path.join(outdir, *mod.split('.')) + '.lean'
