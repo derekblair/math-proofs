@@ -130,3 +130,8 @@ m <= 28. The [36-low flat](RANK-SIX-WEIGHT144-DEVIATION8-FLAT36.md)
 is excluded by the separate placement replay. The 32-low flat
 is not included in those replays. These are exact finite checks
 plus written reductions, not Lean certificates.
+
+**Follow-up:** The [32-low flat parity replay](RANK-SIX-WEIGHT144-DEVIATION8-FLAT32.md)
+closes the last branch. Together, these reports exclude deviation
+eight within the rank-six weight-144 profile. Larger deviations
+and the full balanced nine-variable problem remain open.
