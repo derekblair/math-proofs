@@ -26,7 +26,7 @@ int afrank(const vector<int>& S){
 int main(int argc,char**argv){
  assert(argc==3);
  int w=atoi(argv[1]),r=atoi(argv[2]);
- assert((w==1||w==4||w==2)&&r==4);
+ assert((w==0||w==1||w==4||w==2)&&r==4);
  int n=10-w;
  vector<vector<int>> B = (r==3) ? vector<vector<int>>{{1,4,16},{1,2,4}}:
                          (r==4) ? vector<vector<int>>{{1,2,4,16},{1,2,4,8}}:
@@ -94,7 +94,7 @@ int main(int argc,char**argv){
     for(int j=0;j<N;j++){nz+=Y[j]%3!=0;Y[j]=-8+sig(j)*Y[j];}
     if(nz>26||*min_element(Y.begin(),Y.end())< -14)continue;
     ++ok;
-    assert(nz==(w==2?20:24));
+    assert(nz==(w==0?16:w==2?20:24));
     Key K(10); K[0]=nz;
     for(int y:Y)K[1+(y+14)/2]++;
     roots[K]++;
@@ -127,6 +127,7 @@ int main(int argc,char**argv){
   hit(1);
   assert(orbit.size()==size_t(ok));
   bool degenerate=D==vector<int>{1,2,4,16};
+  if(w==0)assert(ok==(degenerate?60:0)&&orbits==(degenerate?1:0));
   if(w==1)assert(ok==(degenerate?2376:1620)&&orbits==(degenerate?3:1));
   if(w==2)assert(ok==1440&&orbits==(degenerate?4:1));
   if(w==4)assert(ok==(degenerate?288:0)&&orbits==(degenerate?1:0));
