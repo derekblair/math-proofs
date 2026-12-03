@@ -75,6 +75,8 @@ for j,line in enumerate(open(a.shapes)):
     w,g=json.loads(line)
     if sum(w)>a.limit or j>=a.stop:break
     if j<a.skip:continue
+    if sum(w)%2:
+        print(j,w,g,"ODD cubic order",flush=True);continue
     tgt=D/str(j);tgt.mkdir(exist_ok=True)
     names=('unary.cc','binary.cc','binary_verify.cc','exact_search.cc')
     with ThreadPoolExecutor(max_workers=4)as ex:

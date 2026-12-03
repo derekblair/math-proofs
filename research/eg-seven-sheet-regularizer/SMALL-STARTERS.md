@@ -32,3 +32,16 @@ python replay_through210.py through32-small-classes.jsonl replay-through210 smal
 ~~~
 
 As in the smaller theorem, cubic completions not preserving the deck group are not included. Larger capped starters remain outside this finite conclusion.
+
+## Through 245 vertices
+
+The weight-37 prefix of the same exact catalogue has 44 classes. Twelve have odd weight (two at 35 and ten at 37), hence odd expanded order, and cannot be cubic at all by the handshaking identity. **All 32 even-order classes are excluded for deck-invariant matching completion.** Besides the 16 already checked through 210, the 16 additional even cases have weights 34 or 36. The new higher-support witness archive contains 474 checked cycles across two of those cases; the rest need only unary and binary exclusions. A fresh matching replay of the reduced proof, independent of the discovery engine, covers all 32 even classes.
+
+The list through37-classes.jsonl is the exact prefix through weight 37 from the published bounded catalogue. The additional archive mid-proof.tar.gz has SHA-256 7556e28e3ac2f22f84fa4b0f5fc63d601865326f9793ddfed41ed19c3cd227e0. Rebuild the unary and binary files with the same literal-checking driver before running:
+
+~~~sh
+python shape_scout.py through37-classes.jsonl --limit 37 --dest replay-through245
+python replay_through245.py through37-classes.jsonl replay-through245 small-proof.tar.gz mid-proof.tar.gz
+~~~
+
+Larger weights and symmetry-breaking additions remain outside this theorem. No minimum-degree-three counterexample or Lean claim follows from it.
