@@ -11,6 +11,12 @@ def A : Fin 7 → Fin 6 → ℚ := ![![(3 : ℚ), (4 : ℚ), (5 : ℚ), (0 : ℚ
 def b : Fin 7 → ℚ := ![(-1 : ℚ), (-1 : ℚ), (0 : ℚ), (0 : ℚ), (0 : ℚ), ((247 : ℚ) / 1000), ((247 : ℚ) / 1000)]
 def y : Fin 7 → ℚ := ![(40 : ℚ), (36 : ℚ), (42 : ℚ), (59 : ℚ), (21 : ℚ), (162 : ℚ), (152 : ℚ)]
 
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 1000000 in
+private theorem margin_pos :
+    0 < (∑ j, min 0 (∑ i, y i * A i j)) + ∑ i, y i * b i := by
+  decide
+
 theorem infeasible :
     ¬ ∃ x : Fin 6 → ℚ,
       (∀ j, 0 ≤ x j ∧ x j ≤ 1) ∧
@@ -18,7 +24,7 @@ theorem infeasible :
   apply box_certificate A b y
   · intro i
     fin_cases i <;> norm_num [y]
-  · norm_num [A, b, y, Fin.sum_univ_succ, min_def]
+  · exact margin_pos
 
 end Prune64
 end CubefullSearch

@@ -34,9 +34,15 @@ theorem box_certificate {m n : ℕ}
   have hswap :
       (∑ i, y i * ((∑ j, A i j * x j) + b i)) =
       (∑ j, (∑ i, y i * A i j) * x j) + ∑ i, y i * b i := by
-    simp only [mul_add, Finset.sum_add_distrib, Finset.mul_sum,
-      Finset.sum_mul, mul_assoc]
-    rw [Finset.sum_comm]
+    have hmain :
+        (∑ i, ∑ j, y i * (A i j * x j)) =
+        ∑ j, (∑ i, y i * A i j) * x j := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [Finset.sum_mul]
+      simp only [mul_assoc]
+    simp only [mul_add, Finset.sum_add_distrib, Finset.mul_sum, hmain]
   rw [hswap] at hweight
   have hsum :
       (∑ j, min 0 (∑ i, y i * A i j)) ≤
