@@ -40,7 +40,7 @@ void check(){
  for(int d=1;d<128;d*=2)for(int x=0;x<128;x++)if(!(x&d)){int b=q[x],c=q[x|d];q[x]=b+c;q[x|d]=b-c;}
  for(int j=0;j<128;j++)if(!q[j]!=!q[0])for(int t:{1,-1}){
    bool ok=true;
-   for(int x:X)if(q[x]+t*q[x^j]!=16*a[x]){ok=false;break;}
+   for(int x:X)if(q[x]+t*q[x^j]!=16*a[x]&&q[x]-t*q[x^j]!=16*a[x]){ok=false;break;}
    bent[i]+=ok;
  }
 }
