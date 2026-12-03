@@ -1,4 +1,4 @@
-# Only the mixed rank-three four-flip roots survive at deviation twelve
+# Rank-three four-flip roots at deviation twelve require 24 lows
 
 The [frontier](RANK-SIX-WEIGHT128-DEVIATION12-FRONTIER.md)
 leaves 22 real roots with four flips and affine rank three.
@@ -35,9 +35,70 @@ rows, by the mixed-plane norm bound in the
 The remaining exterior hyperplane need not be used:
 the six mixed ones already count at least 36 terms,
 so there are at least nine exterior positions across
-the three rows, too many for m=16. These eight roots
-still allow m=20 or 24.
+the three rows, too many for m=16. ## Mixed roots at m=20
 
-Replay: `python3 rank-six-t12-rank3-minimum.py`.
-These are exact necessary-condition replays, not Lean
-verification.
+Let H be the exterior hyperplane consisting of 24 means
+−2 and eight means −14. In quotient coordinates put Ω at
+zero and H at the four positions with high bit set. The
+other three nonzero quotient positions are pure mean −8.
+Represent each changed exterior sector by its quotient
+position, the set of rows in which it has a nonzero Walsh
+coefficient modulo three, and its low cost. The possible
+events are pairs and triples of rows at either type,
+costing two and three, plus the singleton at mean −2
+costing four. The replay relaxes any capacity constraint
+within quotient positions. Total cost is at most twelve.
+
+Use the mixed-plane lower bounds on the number of
+magnitude-twelve coefficients from the deviation-ten
+proof. In H itself, a row with one term has spatial norm
+32+3d, with anomaly magnitude |32−3d| in {4,8}; it
+needs at least twelve magnitude-twelve coefficients by
+Parseval. With two terms its norm is 16+3d and both
+anomaly magnitudes are |16−3d| in {4,8}, so it needs
+at least six. With three terms the spatial support is
+24 and the three anomalies contribute at most 192 to
+the spectral squared norm, so it needs at least four.
+Each changed H sector removes one available twelve.
+These are necessary bounds only.
+
+The resulting exact census of 562,821 relaxed templates
+leaves 575 patterns. In 574 of them every row has zero
+ternary terms on H. In that case each H projection is
+zero modulo three and so vanishes pointwise in the
+spatial pair table (entries in [−2,2]). At every mean
+−2 sector the resulting (0,0,0) triple is impossible.
+The remaining pattern requires each of the three rows
+to have four anomalies on H and zero elsewhere outside
+Ω. The twelve terms spend all twelve surplus lows, so
+Ω is singleton.
+
+## Exact pair-table replay
+
+Normalize the eight mixed roots by moving Ω to the
+origin and ordering the quotient as two parallel copies
+of the same two-space, with H the second copy. There
+are two distinct ordered mean profiles. Write k,g for
+the projected pair tables on the two halves. The ternary
+Walsh support of k is exactly Ω (eight magnitudes in
+{2,10}), whereas g has four terms at mean −2. Enumerate
+both ternary spectra; the global sign and a spatial shift
+in the split direction allow fixing the first sign in
+each half independently. Take the centered inverse
+modulo three, which in 32 positions only differs from
+the unnormalized sum by a common sign. This does not
+change the test, since all spectra are enumerated up to
+global sign separately.
+
+At each site the parities of k and g must agree, and
+|k|+|g|≤2, as these entries are sums and differences of
+two ternary entries. With residues G,B for g,k, the
+unique lift for g is G if B is nonzero and −2G otherwise;
+the lift for k is symmetric. Check the signed integer
+Walsh transforms against the literal local menus. This
+tests 10,881,024 candidates at each of the two profiles;
+none supplies even one row.
+
+The mixed roots thus require m=24. This does not exclude
+that case, or give a Lean proof. Replay with Python 3 and
+C++20: `python3 rank-six-t12-rank3-minimum.py`.
