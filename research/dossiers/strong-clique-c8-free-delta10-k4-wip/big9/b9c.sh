@@ -9,10 +9,14 @@ fail=0
 for m in "$@"; do
   f=${m//.//}.lean; o=/tmp/K4D10/olean/${m//.//}.olean; mkdir -p $(dirname $o) /tmp/K4D10/b9
   if [ -n "$RESUME" ] && [ -f /tmp/K4D10/done/$m ] && [ -f $o ] && [ /tmp/K4D10/done/$m -nt $f ]; then echo "resume: $m already built"; continue; fi
+  for try in 1 2 3; do
   while true; do e=$(timeout 30 python3 /workspace/research/sched/memacct.py 2>&1 | tail -1 | sed -n 's/.*effective_free=\(-\?[0-9]*\).*/\1/p'); [ -n "$e" ] && [ "$e" -ge 0 ] && break; echo "gate eff=$e waiting" >&2; sleep 30; done
   s=$(date +%s)
   LEAN_PATH=/tmp/K4D10/olean /workspace/research/STRC6/run_low_lean_candidate_v3.sh ${NEED:-900} $LEANB -DElab.async=false -R . -o $o $f > /tmp/K4D10/$m.out 2>&1 &
   P=$!; $L/hwm.sh $P > /tmp/K4D10/$m.hwm; wait $P; rc=$?
+  # environmental aborts (nondeterministic PANIC/thread creation under leancap): retry up to 3 times
+  if [ $rc -ne 0 ] && [ $try -lt 3 ] && rg -q "INTERNAL PANIC: out of memory|failed to create thread" /tmp/K4D10/$m.out; then echo "environmental abort (try $try): retrying $m"; continue; fi
+  break; done
   pk=$(rg -o 'LEAN_END rc=\S+ peak_anon_shmem=[0-9]+MB: .*'"${f//./\\.}" /workspace/research/STRC6/run_low_lean.log | tail -1 | sed -n 's/.*peak_anon_shmem=\([0-9]*\)MB.*/\1/p')
   h=$(sed -n 's/VmHWM_MiB=//p' /tmp/K4D10/$m.hwm | tail -1)
   echo -e "$m\t$rc\t$(( $(date +%s)-s ))\tanon=$pk\thwm=$h" | tee -a /tmp/K4D10/b9/builds.tsv

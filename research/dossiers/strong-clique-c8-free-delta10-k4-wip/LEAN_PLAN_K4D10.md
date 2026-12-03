@@ -413,3 +413,6 @@ indep_rest/VERDICT7.md: PASS on the math (statements, Norm WLOG, Bridge counting
   deleted, logged in notes/overcap.log and reported as rc=99.
 - Restartable: RESUME=1 (c.sh/cK.sh/b9c.sh skip modules with a success marker newer than the source). lean/rebuild_scratch.sh runs
   rebuild_all.sh from empty olean dirs on a `git archive` copy of the PR dossier in a private mount namespace.
+- Environmental aborts: the first scratch run stopped at K4D10G.Cert with the known nondeterministic "INTERNAL PANIC: out of memory"
+  at ~254 MiB (notes/overcap.log 2026-12-01 22:53). c.sh/cK.sh/b9c.sh now retry a module up to 3 times when the Lean output shows
+  that panic or "failed to create thread"; any other failure stops the build.

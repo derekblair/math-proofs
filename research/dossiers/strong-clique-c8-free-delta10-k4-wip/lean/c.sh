@@ -16,6 +16,7 @@ DONE=/tmp/K4D10/done   # RESUME=1: skip modules already built OK (marker newer t
 if [ -n "$RESUME" ] && [ -f $DONE/$m ] && [ -f $o ] && [ $DONE/$m -nt $f ]; then echo "resume: $m already built"; echo "rc=0 $m"; exit 0; fi
 if [ -n "$KGL" ] && [ ! -f $KGLO/KGLow/Woodall_Dirac.olean ]; then
   echo "KGLow oleans missing in $KGLO: run $L/kglow_rebuild.sh first"; exit 2; fi
+for try in 1 2 3; do
 while true; do e=$(timeout 30 python3 /workspace/research/sched/memacct.py 2>&1 | tail -1 | sed -n 's/.*effective_free=\(-\?[0-9]*\).*/\1/p'); [ -n "$e" ] && [ "$e" -ge 0 ] && break; echo "gate eff=$e waiting" >&2; sleep 30; done
 echo "gate eff=$e ok $(date +%H:%M:%S) $m"
 LEANB=/home/box/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean
@@ -26,7 +27,13 @@ if [ -n "$SETUP" ]; then
 else
   LEAN_PATH=$ODIR /workspace/research/STRC6/run_low_lean_candidate_v3.sh ${NEED:-700} $LEANB -DElab.async=false -R . -o $o $f > /tmp/K4D10/$m.out 2>&1 &
 fi
-P=$!; hw=$($L/hwm.sh $P); wait $P; rc=$?; echo "$hw"; cat /tmp/K4D10/$m.out
+P=$!; hw=$($L/hwm.sh $P); wait $P; rc=$?
+# environmental aborts (nondeterministic "INTERNAL PANIC: out of memory" / "failed to create thread" under leancap, see
+# notes/overcap.log 2026-12-01 22:53): retry up to 3 times
+if [ "$rc" -ne 0 ] && [ $try -lt 3 ] && rg -q "INTERNAL PANIC: out of memory|failed to create thread" /tmp/K4D10/$m.out; then
+  echo "environmental abort (try $try): retrying $m"; continue; fi
+echo "$hw"; cat /tmp/K4D10/$m.out; break
+done
 hv=${hw#VmHWM_MiB=}
 if [ "$rc" -eq 0 ] && [ -n "$hv" ] && [ "$hv" -gt ${CAP:-1000} ]; then  # VERDICT7 E10: enforce the per-module cap
   rm -f ${o%.olean}.olean ${o%.olean}.olean.private ${o%.olean}.olean.server ${o%.olean}.ilean ${o%.olean}.ir ${o%.olean}.ir.sig
