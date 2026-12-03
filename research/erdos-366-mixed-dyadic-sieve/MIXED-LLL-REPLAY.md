@@ -19,12 +19,12 @@ All integer basis operands have O(log X) bits for fixed d,s; the shortest-row gu
 
 ## Reproduce the reference
 
-The Python driver uses SymPy for exact polynomial arithmetic. The optional C++ backend uses GMP rational arithmetic for LLL; its first row coefficients are checked in Python so an invalid or too-wide result cannot silently certify a box. To use the portable exact Python LLL fallback rather than the optional C++ backend, omit the environment variable. It can be substantially slower. Some versions of SymPy's pure-Python MPQ rounding need a local exact-floor workaround; the script applies it only during its isolated call.
+The Python driver uses SymPy for exact polynomial arithmetic. The optional C++ backend uses GMP rational arithmetic for LLL; its first row coefficients are checked in Python so an invalid or too-wide result cannot silently certify a box. To use the portable exact Python LLL fallback rather than the optional C++ backend, omit the environment variable. It can be substantially slower. A block shorter than sixteen positions is scanned directly, which changes only a constant factor. For larger blocks, the driver first tries exact tangent normals from rational slope convergents, and the backend can return any sufficiently narrow integer row early. Both are optional ways to shorten computation; the verified normal and root checks are unchanged. Some versions of SymPy's pure-Python MPQ rounding need a local exact-floor workaround; the script applies it only during its isolated call.
 
 ```sh
 g++ -O2 -Wall -Wextra -Werror mixed_exact_lll.cc -lgmpxx -lgmp -o mixed_exact_lll
-MIXED_LLL_BACKEND=./mixed_exact_lll python mixed_lattice_lll.py
+MIXED_FORCE_LLL=1 MIXED_LLL_BACKEND=./mixed_exact_lll python mixed_lattice_lll.py
 MIXED_LLL_BACKEND=./mixed_exact_lll python mixed_lattice_lll.py 1000000000000
 ```
 
-The exact C++-backed replay passes 50 complete small-cutoff/orientation comparisons under five kernel partitions, 40 independent fixed-pair scans, and recovers known positive points in actual LLL blocks of dimensions 3, 5, 11, and 32. The dimension-32 case uses a six-position block with verified width less than 10^(−18). These are correctness controls. The reference exercises all three phases, but uses ordinary library arithmetic and no tuned crossover; it is not a claim of a practical performance gain, a stronger cutoff, Lean verification, or a resolution of the infinite question.
+The exact C++-backed replay passes 50 complete small-cutoff/orientation comparisons under five kernel partitions, 40 independent fixed-pair scans, and recovers known positive points in actual LLL blocks of dimensions 3, 5, 11, and 32. The dimension-32 case uses a six-position block with verified width less than 0.001. At X=10^12 the whole reference independently matched the batched endpoint method: no forward witness, least reverse pair 8,9. These are correctness controls. The reference exercises all three phases, but uses ordinary library arithmetic and no tuned crossover; it is not a claim of a practical performance gain, a stronger cutoff, Lean verification, or a resolution of the infinite question.

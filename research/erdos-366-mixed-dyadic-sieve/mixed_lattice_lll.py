@@ -87,36 +87,54 @@ def lll_block(A,B,delta,Q,y0,H,d,s,P0,Cd):
         mat[row][row]=2*E
         for i in range(max(1,j),d+1):
             mat[row][i-1]=approx[i-j]*H**i
-    den=lcm(*(a.denominator for row in mat for a in row))
-    integer_rows=[[int(a*den) for a in row] for row in mat]
-    order=sorted(range(D),key=lambda j:sum(a*a for a in integer_rows[j]))
-    source=Matrix([integer_rows[j] for j in order])
-    command=environ.get("MIXED_LLL_BACKEND")
-    if command:
-        inputs=source.tolist()
-        data=str(D)+"\n"+"".join(" ".join(map(str,row))+"\n" for row in inputs)
-        normal=list(map(int,run([command], input=data, text=True, capture_output=True,check=True).stdout.split()))
-        assert len(normal)==D
-        b0=[sum(normal[i]*inputs[i][j] for i in range(D)) for j in range(D)]
-    else:
-        # Work around the float-backed MPQ floor in some SymPy releases,
-        # only for this isolated process, then restore the imported module.
-        import sympy.polys.matrices.lll as backend
-        floor=getattr(backend,"mfloor",None)
-        try:
-            if floor is not None:
-                backend.mfloor=lambda v: int(v.numerator)//int(v.denominator)
-            basis,T=source.lll_transform(delta=QQ(3,4))
-            b0,normal=list(basis.row(0)),[int(a) for a in T.row(0)]
-        except (AssertionError, OverflowError):
-            b0,normal=integer_lll_normal(source)
-        finally:
-            if floor is not None:
-                backend.mfloor=floor
-    u=normal
-    normal=[0]*D
-    for j,x in zip(order,u): normal[j]=x
-    v=[F(int(a),den) for a in b0]
+    import os
+    normal=None
+    if not os.environ.get("MIXED_FORCE_LLL"):
+        # Direct tangent candidates are only an acceleration. Test their
+        # exact width over the whole padded box before accepting any.
+        slope=approx[1]
+        a,z=slope.numerator,slope.denominator
+        p,pp,q,qq=1,0,0,1
+        while z:
+            c,a,z=a//z,z,a%z
+            p,pp,q,qq=c*p+pp,p,c*q+qq,q
+            if q>H:
+                break
+            row=[0]*D;row[0]=-p;row[d]=q
+            w=[q*mat[d][i]-p*mat[0][i] for i in range(D)]
+            if sum(map(abs,w))<1:
+                normal=row;v=w;break
+    if normal is None:
+        den=lcm(*(a.denominator for row in mat for a in row))
+        integer_rows=[[int(a*den) for a in row] for row in mat]
+        order=sorted(range(D),key=lambda j:sum(a*a for a in integer_rows[j]))
+        source=Matrix([integer_rows[j] for j in order])
+        command=environ.get("MIXED_LLL_BACKEND")
+        if command:
+            inputs=source.tolist()
+            data=f"{D} {den}\n"+"".join(" ".join(map(str,row))+"\n" for row in inputs)
+            normal=list(map(int,run([command], input=data, text=True, capture_output=True,check=True).stdout.split()))
+            assert len(normal)==D
+            b0=[sum(normal[i]*inputs[i][j] for i in range(D)) for j in range(D)]
+        else:
+            # Work around the float-backed MPQ floor in some SymPy releases,
+            # only for this isolated process, then restore the imported module.
+            import sympy.polys.matrices.lll as backend
+            floor=getattr(backend,"mfloor",None)
+            try:
+                if floor is not None:
+                    backend.mfloor=lambda v: int(v.numerator)//int(v.denominator)
+                basis,T=source.lll_transform(delta=QQ(3,4))
+                b0,normal=list(basis.row(0)),[int(a) for a in T.row(0)]
+            except (AssertionError, OverflowError):
+                b0,normal=integer_lll_normal(source)
+            finally:
+                if floor is not None:
+                    backend.mfloor=floor
+        u=normal
+        normal=[0]*D
+        for j,x in zip(order,u): normal[j]=x
+        v=[F(int(a),den) for a in b0]
     assert any(normal)
     assert v==[sum(c*mat[i][j] for i,c in enumerate(normal)) for j in range(D)]
     width=sum(map(abs,v))
@@ -163,7 +181,7 @@ def fixed_pair(A,B,delta,X,d=20,s=12):
         limit=min(2*Q,y_max+1)
         if (16*B*Q**3)>=A:
             H,P0,Cd=block_size(A,B,Q,d,s)
-            if not H:
+            if H<16:
                 for y in range(Q,limit):
                     n=B*y**3+delta
                     if 0<n<=X:

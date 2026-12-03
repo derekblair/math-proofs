@@ -1,5 +1,5 @@
 // Exact rational LLL support for the mixed finite-search reference.
-// Input: dimension followed by the rows of a full-rank integer basis.
+// Input: dimension, integer scale, then the rows of a full-rank integer basis.
 // Output: the integer coefficients of its first reduced row.
 #include <gmpxx.h>
 #include <iostream>
@@ -8,10 +8,13 @@
 using I=mpz_class;
 using Q=mpq_class;
 int main(){
- int n;if(!(std::cin>>n)||n<1||n>256)throw std::runtime_error("dimension");
+ int n;I scale;if(!(std::cin>>n>>scale)||n<1||n>256||scale<1)throw std::runtime_error("dimension or scale");
  std::vector<std::vector<I>> b(n,std::vector<I>(n)),u=b;
  for(auto &v:b)for(auto &x:v)if(!(std::cin>>x))throw std::runtime_error("basis");
  for(int i=0;i<n;++i)u[i][i]=1;
+ auto emit=[&](int i){for(int j=0;j<n;++j)std::cout<<u[i][j]<<(j+1==n?'\n':' ');};
+ auto short_row=[&](int i){I a=0;for(const auto&x:b[i])a+=abs(x);return a<scale;};
+ for(int i=0;i<n;++i)if(short_row(i)){emit(i);return 0;}
  std::vector<std::vector<Q>> mu(n,std::vector<Q>(n)),w=mu;
  std::vector<Q> norm(n);
  for(int i=0;i<n;++i){
@@ -36,6 +39,7 @@ int main(){
    for(int j=0;j<i;++j)mu[k][j]-=a*mu[i][j];
    mu[k][i]-=a;
   }
+  if(short_row(k)){emit(k);return 0;}
   const Q t=mu[k][k-1];
   if(norm[k]>=(Q(3,4)-t*t)*norm[k-1]){++k;continue;}
   const Q v=norm[k]+t*t*norm[k-1], ratio=norm[k-1]/v;
@@ -55,5 +59,5 @@ int main(){
   if(i&&norm[i]<(Q(3,4)-mu[i][i-1]*mu[i][i-1])*norm[i-1])
    throw std::runtime_error("Lovasz condition");
  }
- for(int j=0;j<n;++j)std::cout<<u[0][j]<<(j+1==n?'\n':' ');
+ emit(0);
 }
