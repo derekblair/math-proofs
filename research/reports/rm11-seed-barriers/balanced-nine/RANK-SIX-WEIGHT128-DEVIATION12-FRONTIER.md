@@ -1,4 +1,4 @@
-# Deviation twelve: the high-flip frontier
+# Deviation twelve is excluded
 
 The [deviation-ten closure](RANK-SIX-WEIGHT128-DEVIATION10-RANK3-M26.md)
 leaves even deviations 12 through 20 in rank-six weight
@@ -59,11 +59,13 @@ rank-three four-flip case remains for four flips.
 ## Follow-up exclusions
 
 The [rank-three four-flip screen](RANK-SIX-WEIGHT128-DEVIATION12-RANK3-FOUR-FLIP-MINIMUM.md)
-leaves eight mixed roots at m=24. The
+excludes the remaining four-flip cases. The
 [low-flip screen](RANK-SIX-WEIGHT128-DEVIATION12-LOW-FLIP-SCREEN.md)
-excludes every one- and two-flip root and leaves just
-one zero-flip orbit (rank five, m=24, support 12).
-The full deviation-twelve case remains open.
+excludes every zero-, one- and two-flip root. Thus every
+possibility at deviation twelve is excluded. The
+rank-six weight-128 residue still allows deviations
+14, 16, 18 and 20. These are exact replays, not a
+Lean proof or a solution to the full conjecture.
 
 Replay: `python3 rank-six-t12-frontier.py` with Python 3
 and C++20. The four named source files must be alongside
