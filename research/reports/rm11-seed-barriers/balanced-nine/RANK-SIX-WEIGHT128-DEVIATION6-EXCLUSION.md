@@ -103,3 +103,27 @@ Together with the earlier t=0,2,4 exclusions, this leaves
 only even deviations 8 through 20 in the weight-128
 rank-six residue. The separate rank-six weight-144 and
 rank-eight residues are not affected.
+
+## A deletion is necessary at deviation eight
+
+At t=8 the bound t+m≤39 and divisibility of t+m by four
+give m≤28. The four-flip root is twice a sum of four
+distinct signed characters. Translate their support to
+contain zero. If the other three characters are independent,
+the sum is nonzero modulo three on forty active frequencies.
+If their support is an affine plane with odd sign parity,
+the sum is nonzero modulo three everywhere. Both exceed m,
+since every active frequency nonzero in this ternary
+transform requires at least one low.
+
+In the even signed plane case, the nonzero transform is a
+signed character of magnitude eight on an affine four-flat.
+The active quadratic cannot be affine on a four-flat: its
+polar form is nondegenerate on the six-dimensional active
+space and a totally isotropic subspace has dimension at
+most three. Consequently the transform, times the active
+quadratic sign, is negative somewhere on its support.
+The corresponding sector mean is -16, outside the
+allowed interval [-14,10]. Thus four flips are impossible
+at t=8. The independent replay is
+`python3 rank-six-t8-four-flips.py`.
