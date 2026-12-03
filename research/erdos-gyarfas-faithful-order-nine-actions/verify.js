@@ -8,7 +8,7 @@ function word(w){
  const reverse=p=>p.slice().reverse().map(x=>x^1),G=[];
  for(let i=0;i<ed.length;i++){const [u,v,k]=ed[i];if(k)G[k>0?k:-k+2]=[...paths[u],i,...reverse(paths[v])];}
  const vec=xs=>{const z=[0,0];for(const k of xs){assert(Number.isInteger(k)&&k>=1&&k<=4);z[(k-1)%2]+=k<=2?1:-1;}return z;};
- const [x,y]=[vec(w.x),vec(w.y)];assert.equal(x[0]*y[1],x[1]*y[0]);
+ const [x,y]=[vec(w.x),vec(w.y)];assert(x[0]*y[1]===x[1]*y[0]);
  for(const p of [x,y])assert.equal(mod(w.swap?p[0]*w.t+p[1]:p[0]+p[1]*w.t),0);
  const h=w.x.flatMap(k=>G[k]),j=w.y.flatMap(k=>G[k]),S=[];
  for(const e of [...h,...j,...reverse(h),...reverse(j)])if(S.length&&(S.at(-1)^1)===e)S.pop();else S.push(e);

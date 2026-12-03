@@ -34,7 +34,7 @@ function word(w){
  const reverse=p=>p.slice().reverse().map(x=>x^1),G=[];
  for(let i=0;i<ed.length;i++){const [u,v,k]=ed[i];if(k)G[k>0?k:-k+2]=[...paths[u],i,...reverse(paths[v])];}
  const vec=xs=>{const z=[0,0];for(const k of xs){assert(Number.isInteger(k)&&k>=1&&k<=4);z[(k-1)%2]+=k<=2?1:-1;}return z;};
- const [x,y]=[vec(w.x),vec(w.y)];assert.equal(x[0]*y[1],x[1]*y[0]);
+ const [x,y]=[vec(w.x),vec(w.y)];assert(x[0]*y[1]===x[1]*y[0]);
  for(const p of [x,y])assert.equal(mod(w.swap?p[0]*w.t+p[1]:p[0]+p[1]*w.t),0);
  const h=w.x.flatMap(k=>G[k]),j=w.y.flatMap(k=>G[k]),S=[];
  for(const e of [...h,...j,...reverse(h),...reverse(j)])if(S.length&&(S.at(-1)^1)===e)S.pop();else S.push(e);
@@ -70,7 +70,7 @@ function checkFinite(z){
  assert(x.includes(P[0]));assert(y.includes(P.at(-1)));
  for(let j=1;j<P.length;j++)assert(adj.has(P[j-1]*N+P[j]));
  function exp(w){const z=[0,0,0,0];for(let i=0;i<w.length;i++){const k=adj.get(w[i]*N+w[(i+1)%w.length]);assert(k!==undefined);if(Math.abs(k)>1)z[Math.abs(k)-2]+=Math.sign(k);}return z;}
- const a=exp(x),b=exp(y);assert.deepEqual(e,[a,b]);for(let i=0;i<4;i++)for(let j=0;j<i;j++)assert.equal(a[i]*b[j],a[j]*b[i]);
+ const a=exp(x),b=exp(y);assert.deepEqual(e,[a,b]);for(let i=0;i<4;i++)for(let j=0;j<i;j++)assert(a[i]*b[j]===a[j]*b[i]);
 }
 const D={};let local=0,residue=0;
 for(const row of JSON.parse(fs.readFileSync(process.argv[2],"utf8"))){

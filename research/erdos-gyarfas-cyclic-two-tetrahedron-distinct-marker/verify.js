@@ -25,7 +25,7 @@ function finite({p,t,found:f}){
  assert(a.includes(path[0]));assert(b.includes(path.at(-1)));
  for(let i=1;i<path.length;i++)assert(adj.has(path[i-1]*N+path[i]));
  function exp(W){const z=[0,0,0];for(let j=0;j<W.length;j++){const k=adj.get(W[j]*N+W[(j+1)%W.length]);assert(k!==undefined);if(k)z[Math.abs(k)-1]+=Math.sign(k);}return z;}
- const x=exp(a),y=exp(b);assert.deepEqual(x,f.ea);assert.deepEqual(y,f.eb);for(let i=0;i<3;i++)for(let j=0;j<i;j++)assert.equal(x[i]*y[j],x[j]*y[i]);
+ const x=exp(a),y=exp(b);assert.deepEqual(x,f.ea);assert.deepEqual(y,f.eb);for(let i=0;i<3;i++)for(let j=0;j<i;j++)assert(x[i]*y[j]===x[j]*y[i]);
 }
 const data=JSON.parse(fs.readFileSync(process.argv[2],"utf8"));const {pair,single}=data;
 assert.deepEqual(single.map(x=>x.swap),[false,true]);
