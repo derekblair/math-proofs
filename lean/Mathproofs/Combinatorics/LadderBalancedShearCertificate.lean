@@ -72,6 +72,10 @@ def isEdge (u v : Nat) : Prop :=
     (5 ≤ u ∧ u < 9 ∧ v = u+1) ∨ (5 ≤ v ∧ v < 9 ∧ u = v+1) ∨
     (u < 5 ∧ v = u+5) ∨ (v < 5 ∧ u = v+5)
 
+instance (u v : Nat) : Decidable (isEdge u v) := by
+  unfold isEdge
+  infer_instance
+
 def edges : List (Nat × Nat) := walk.zip walk.tail
 
 def traced : Phase × List (Nat × Phase) :=

@@ -37,7 +37,7 @@ theorem preferred_intervals_force_profiles {A : Type*} [AddCommGroup A]
     have z1 : b + c = 0 := by
       calc
         b + c = -(d) + (b + c + d) := by abel
-        _ = 0 := by simp only [e3, e5, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) (congrArg (fun x : A => -x) e3) e5)
     exact ⟨z0, z1⟩
   · change a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0
     have e2 : c = 0 := h2 rfl
@@ -47,16 +47,16 @@ theorem preferred_intervals_force_profiles {A : Type*} [AddCommGroup A]
     have z0 : a = 0 := by
       calc
         a = (a + b + c) + -(b + c) := by abel
-        _ = 0 := by simp only [e4, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) e4 (congrArg (fun x : A => -x) e6))
     have z1 : b = 0 := by
       calc
         b = -(c) + (b + c) := by abel
-        _ = 0 := by simp only [e2, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) (congrArg (fun x : A => -x) e2) e6)
     have z2 := e2
     have z3 : d = 0 := by
       calc
         d = (b + c + d) + -(b + c) := by abel
-        _ = 0 := by simp only [e5, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) e5 (congrArg (fun x : A => -x) e6))
     exact ⟨z0, z1, z2, z3⟩
   · change a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0
     have e2 : c = 0 := h2 rfl
@@ -66,11 +66,11 @@ theorem preferred_intervals_force_profiles {A : Type*} [AddCommGroup A]
     have z0 : a = 0 := by
       calc
         a = (a + b + c) + -(b + c) := by abel
-        _ = 0 := by simp only [e4, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) e4 (congrArg (fun x : A => -x) e6))
     have z1 : b = 0 := by
       calc
         b = -(c) + (b + c) := by abel
-        _ = 0 := by simp only [e2, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) (congrArg (fun x : A => -x) e2) e6)
     have z2 := e2
     have z3 := e3
     exact ⟨z0, z1, z2, z3⟩
@@ -82,16 +82,16 @@ theorem preferred_intervals_force_profiles {A : Type*} [AddCommGroup A]
     have z0 : a = 0 := by
       calc
         a = (a + b + c) + -(b + c) := by abel
-        _ = 0 := by simp only [e4, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) e4 (congrArg (fun x : A => -x) e6))
     have z1 := e1
     have z2 : c = 0 := by
       calc
         c = -(b) + (b + c) := by abel
-        _ = 0 := by simp only [e1, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) (congrArg (fun x : A => -x) e1) e6)
     have z3 : d = 0 := by
       calc
         d = (b + c + d) + -(b + c) := by abel
-        _ = 0 := by simp only [e5, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) e5 (congrArg (fun x : A => -x) e6))
     exact ⟨z0, z1, z2, z3⟩
   · change a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0
     have e1 : b = 0 := h1 rfl
@@ -101,12 +101,12 @@ theorem preferred_intervals_force_profiles {A : Type*} [AddCommGroup A]
     have z0 : a = 0 := by
       calc
         a = (a + b + c) + -(b + c) := by abel
-        _ = 0 := by simp only [e4, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) e4 (congrArg (fun x : A => -x) e6))
     have z1 := e1
     have z2 : c = 0 := by
       calc
         c = -(b) + (b + c) := by abel
-        _ = 0 := by simp only [e1, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) (congrArg (fun x : A => -x) e1) e6)
     have z3 := e3
     exact ⟨z0, z1, z2, z3⟩
   · change b = 0 ∧ c = 0
@@ -131,7 +131,7 @@ theorem preferred_intervals_force_profiles {A : Type*} [AddCommGroup A]
     have z1 : b + c = 0 := by
       calc
         b + c = -(a) + (a + b + c) := by abel
-        _ = 0 := by simp only [e0, e4, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) (congrArg (fun x : A => -x) e0) e4)
     exact ⟨z0, z1⟩
   · change a = 0 ∧ d = 0 ∧ b + c = 0
     have e0 : a = 0 := h0 rfl
@@ -143,7 +143,7 @@ theorem preferred_intervals_force_profiles {A : Type*} [AddCommGroup A]
     have z2 : b + c = 0 := by
       calc
         b + c = -(a) + (a + b + c) := by abel
-        _ = 0 := by simp only [e0, e4, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) (congrArg (fun x : A => -x) e0) e4)
     exact ⟨z0, z1, z2⟩
   · change a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0
     have e0 : a = 0 := h0 rfl
@@ -154,12 +154,12 @@ theorem preferred_intervals_force_profiles {A : Type*} [AddCommGroup A]
     have z1 : b = 0 := by
       calc
         b = -(c) + (b + c) := by abel
-        _ = 0 := by simp only [e2, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) (congrArg (fun x : A => -x) e2) e6)
     have z2 := e2
     have z3 : d = 0 := by
       calc
         d = (b + c + d) + -(b + c) := by abel
-        _ = 0 := by simp only [e5, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) e5 (congrArg (fun x : A => -x) e6))
     exact ⟨z0, z1, z2, z3⟩
   · change a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0
     have e0 : a = 0 := h0 rfl
@@ -170,7 +170,7 @@ theorem preferred_intervals_force_profiles {A : Type*} [AddCommGroup A]
     have z1 : b = 0 := by
       calc
         b = -(c) + (b + c) := by abel
-        _ = 0 := by simp only [e2, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) (congrArg (fun x : A => -x) e2) e6)
     have z2 := e2
     have z3 := e3
     exact ⟨z0, z1, z2, z3⟩
@@ -184,11 +184,11 @@ theorem preferred_intervals_force_profiles {A : Type*} [AddCommGroup A]
     have z2 : c = 0 := by
       calc
         c = -(b) + (b + c) := by abel
-        _ = 0 := by simp only [e1, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) (congrArg (fun x : A => -x) e1) e6)
     have z3 : d = 0 := by
       calc
         d = (b + c + d) + -(b + c) := by abel
-        _ = 0 := by simp only [e5, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) e5 (congrArg (fun x : A => -x) e6))
     exact ⟨z0, z1, z2, z3⟩
   · change a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0
     have e0 : a = 0 := h0 rfl
@@ -200,7 +200,7 @@ theorem preferred_intervals_force_profiles {A : Type*} [AddCommGroup A]
     have z2 : c = 0 := by
       calc
         c = -(b) + (b + c) := by abel
-        _ = 0 := by simp only [e1, e6, neg_zero, zero_add, add_zero]
+        _ = 0 := by simpa only [neg_zero, zero_add, add_zero] using (congrArg₂ (fun x y : A => x + y) (congrArg (fun x : A => -x) e1) e6)
     have z3 := e3
     exact ⟨z0, z1, z2, z3⟩
   · change a = 0 ∧ b = 0 ∧ c = 0
