@@ -48,7 +48,24 @@ with TemporaryDirectory() as d:
     for n, budgets in ((12,(4,8)),(18,(2,6))):
         for b in budgets:
             check('r5-signed-pairs', S[n], b, -1, [0])
-    bank = call('r6-compress', data='\n'.join(call('r6-gram'))+'\n')
+    Y=list(map(int,S[12][0].split()))
+    O={x for x,y in enumerate(Y) if (y+8)%3}
+    assert max(O)<32
+    frames=[]
+    for a in range(1,32):
+        for b in range(a+1,32):
+            if b>(a^b):
+                continue
+            H=[0,a,b,a^b]
+            for x in range(1,32):
+                if x not in H:
+                    H.extend(x^t for t in H[:])
+            H.extend(t^32 for t in H[:])
+            n=sum(any(x in O for x in H[i:i+4]) for i in range(0,64,4))
+            frames.append((n,tuple(Y[x] for x in H)))
+    _,Y=min(frames)
+    check('r4-prefix', [' '.join(map(str,Y))], 12, -1, [0], 4)
+    bank = call('r6-compress' , data='\n'.join(call('r6-gram'))+'\n')
     assert len(bank)==5
     A = {21:[],24:[]}
     for row in bank:
