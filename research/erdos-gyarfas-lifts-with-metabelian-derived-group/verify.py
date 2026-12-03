@@ -3,7 +3,7 @@ from pathlib import Path
 from itertools import combinations
 from math import gcd
 from collections import defaultdict,Counter
-def evaluate(kind,paths,q=0,packed=False):
+def evaluate(kind,paths,q=0,packed=False,even_gaps=False):
     M=4 if kind=='k4' else 10;rank=3 if kind=='k4' else 4
     E={}
     def add(u,v,k=-1):
@@ -40,6 +40,15 @@ def evaluate(kind,paths,q=0,packed=False):
     if q:return len(used)
     by=defaultdict(list)
     for g,v in used:by[g].append(v)
+    if even_gaps:
+        D=set()
+        for values in by.values():
+            for x,y in combinations(values,2):
+                ds=tuple(a-b for a,b in zip(x,y))
+                if all(z%2==0 for z in ds):
+                    v=tuple(z//2 for z in ds)
+                    D.add(min(v,tuple(-z for z in v)))
+        return D
     return Counter(gcd(*(a-b for a,b in zip(x,y)))for vs in by.values() for x,y in combinations(vs,2))
 
 C=json.loads(Path(__file__).with_name('charts.json').read_text())
@@ -52,3 +61,13 @@ for name,data in C.items():
 assert evaluate('k4',C['k4']['twoPacked'],2,True)==22
 assert evaluate('ladder',C['ladder']['twoPaths'],2)==46
 print('elementary-two finite charts: 22 and 46 distinct marked sites')
+
+K0,K1=C["k4"]["parityRepresentative"]
+assert evaluate("k4",K0,even_gaps=True)=={(-1,0,0),(-1,1,-1)}
+assert evaluate("k4",K1,even_gaps=True)=={(-1,0,0),(0,-1,0)}
+L0,L1=C["ladder"]["parityRepresentative"]
+def reverse(P):
+    return [[(4-x if x<5 else 14-x)for x in W]for W in P]
+for j,P in zip((0,2,3,1),(L0,L1,reverse(L0),reverse(L1))):
+    assert evaluate("ladder",P,even_gaps=True)=={tuple(-int(i==j)for i in range(4))}
+print("full rank modulo two: two tetrahedral gap patterns and four ladder directions")
