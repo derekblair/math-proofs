@@ -134,7 +134,9 @@ function literalSearch(X, minimum = 2) {
   return { checked, hits: hits.sort() };
 }
 
-if (process.argv.length > 2) {
+if (require.main !== module) {
+  module.exports = { gcd, root, productTree, remainders, primesThrough, perfectPower };
+} else if (process.argv.length > 2) {
   const X=BigInt(process.argv[2]);
   const minimum=process.argv.length>3 ? Number(process.argv[3]) : 2;
   const size=process.argv.length>4 ? Number(process.argv[4]) : undefined;
