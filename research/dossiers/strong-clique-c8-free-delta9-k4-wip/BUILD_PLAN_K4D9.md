@@ -115,3 +115,12 @@ The B1/B4 generator ports and the B2/B3 bridges are the critical path, not Lean 
 - Neon review 3 (REVIEW_K4D9_LEAN3.md): mathematically 0 errors in the (4,3) glue, gen_link9.py, (4,2), (5,0), (5,1), (6,0), K4D9F;
   1 BLOCKING compile bug (w5_/w6_ root name) and 2 MINOR — all already fixed (see PLAN_K4D9_ERRATA.md L3-*).
 - Next: NU-generic genU layer (Neon design DESIGN_NU.md, in progress) for (3,3), (3,4), (5,2), (6,1); then B2 (7,0), B3 (2,5)/(1,6), (0,7).
+
+### Status 2026-12-03 15:13 PST — cell (3,3) closed (native, Neon review pending)
+- `K4D9F.openCell9_33 : OpenCell9 G C hC 3 3` (K4D9F/C33.lean), DESIGN_NU §4 Route B, simplified: accounting only via `nx_lb9`
+  (n_x ≥ 25 − E, E ≤ hD 3 = 17 ⇒ E ≥ 16, |Wset| = 7 by `comp_shape`); Q-list roots `QT.E16/E17.root` + U-free Lemma QH
+  (new `K4D9P.QHV`: `HQ`, `HQ.deg`: deg_C(x) ≤ A for every x ∉ Q; `CoreQ`, `coreQ_close`) with cores `Q33.K16/K17`
+  (A = 5, relabelled R0..R4 certs) ⇒ n_x ≤ 5 < 8; survivor 2097120 (K6 + pendant, E = 16) ⇒ e(G[U]) = 0, n_x ≥ 9 and hand
+  lemma `K4D9P.Q33.k6_in_33` (Q33/K6.lean; DESIGN_NU §4.2, step 3 replaced by a direct C8 u w1 a c c c b w2).
+- `K4D9F.le42_of_cells8` (K4D9F/B8.lean): **8** open-cell hypotheses (c07 c16 c25 c34 c43 c52 c61 c70).
+- AxB8: standard axioms only (37 constants). Max VmHWM 942 MiB (AxB8); C33 884, B8 843.

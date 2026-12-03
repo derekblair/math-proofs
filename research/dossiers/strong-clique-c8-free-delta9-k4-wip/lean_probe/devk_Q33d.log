@@ -1,0 +1,14 @@
+VmHWM_MiB=884
+rc=0 K4D9F.C33
+VmHWM_MiB=843
+rc=0 K4D9F.B8
+VmHWM_MiB=942
+'K4D9F.le42_of_cells8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9F.openCell9_33' depends on axioms: [propext, Classical.choice, Quot.sound]
+axiom audit: 37 constants under [K4D9F.openCell9_33,
+ K4D9F.le42_of_cells8,
+ K4D9P.Q33,
+ K4D9P.HQ,
+ K4D9P.CoreQ,
+ K4D9P.coreQ_close]: axioms ⊆ [Quot.sound, Classical.choice, propext] (standard only)
+rc=0 K4D9F.AxB8
