@@ -17,6 +17,8 @@ done < assembly_modules.txt
 # big9/b9c.sh: core Lean with -DElab.async=false; sources from big9/gs9e.c -> trees.txt -> gen9.py -> gen9lean.py 400 4),
 # survivor facts (Surv, big9/gensurv.py), Mathlib bridge (Norm, Bridge), Big9 (big34_9_holds) and Thm (unconditional).
 B=$L/../big9
+# Sound/Chk are core-only: plain c.sh, which passes -DElab.async=false (VERDICT7 E7: async elaboration aborts with
+# "failed to create thread" under leancap).
 for m in K4D10Z.Sound K4D10Z.Chk; do o=$(NEED=1000 ./c.sh $m 2>&1); r=$(echo "$o" | rg "VmHWM|rc=" | tr '\n' ' '); echo "$r"
   echo "$r" | rg -q "rc=0" || { echo "$o" | tail -20; echo "FAILED $m"; exit 1; }; done
 for m in K4D10Z.Root $(cat $B/build_list.txt) K4D10Z.Surv; do STOP=1 $B/b9c.sh $m || { echo "FAILED $m"; exit 1; }; done

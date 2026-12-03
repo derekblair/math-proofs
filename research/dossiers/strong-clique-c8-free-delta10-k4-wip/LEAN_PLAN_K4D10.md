@@ -392,3 +392,24 @@ Route (1) of the brief: executable checker + kernel soundness + symmetry-broken 
   K4D10Z.Big9 (`big34_9_holds`, 838), K4D10Z.Thm (unconditional, 855). Axioms [propext, Classical.choice, Quot.sound].
 * Rebuild: lean/rebuild_asm.sh (assembly + K4D10Z), called from rebuild_all.sh. Not yet run end to end in one go.
 * E5 (combined Δ ≥ 10 wrapper with #265) still only noted.
+
+### rev 22 (2026-12-02 16:20 PST): VERDICT7 errata (reproducibility; native, Neon review pending)
+indep_rest/VERDICT7.md: PASS on the math (statements, Norm WLOG, Bridge counting, survivors = Hub′ graphs, axioms, clean rebuild
+36,894/36,895 byte-identical, 13/13 tampers rejected, regeneration). Errata fixed:
+- E1/E8: big9/b9c.sh is now in the PR (sync_pr.sh copies big9/*.sh) and exits 0 iff every module built within 1000 MiB.
+- E2: exterior/certsplit.py finds the certificates in exterior/certs/ (PR layout) or exterior/ (CERTDIR overrides) and rewrites a
+  file only on change; buildch.sh stops at the first failure. Regenerated CH sources: 116/116 identical. cert_chord_14.json is kept
+  for the record only (LADDER3 shows CH(14) is not needed; no module uses it).
+- E3: rebuild_all.sh regenerates src/K4D10G/V (3,945 files, not in the PR) with gen43cert/emit_all.py + gen_noconf.py when missing
+  (~80 s) and always checks them against gen43cert/V_SHA256.txt. No __pycache__ is committed (sync_pr.sh prunes it).
+- E4/E5: big9/gen9lean.py now also writes Roots.lean, build_list.txt and surv.txt; it and big9/gensurv.py write to `--out DIR`
+  (default big9/genlean) and touch the live tree only with `--install`. `gen9lean.py 400 4; gensurv.py` reproduce Root, Roots,
+  395 parts, Surv, modules.txt, build_list.txt, surv.txt byte-identically.
+- E6: kglow_rebuild.sh also builds KGLow.Staircase_Expand and KGLow.Step5Bipartite_Sharp (SHA256SUMS.extra; cK.sh KGN=1).
+- E7: plain (non-SETUP) c.sh/cK.sh runs pass -DElab.async=false (K4D10Z.Sound/Chk).
+- E9: K4D10Z.Root rebuilt in the shipped tree (olean.private now current).
+- E10: K4D10X.T98 and T91 split with w60d10/split6.py (first branch -> T98p/T91p; assembly_modules.txt regenerated, 1,474):
+  VmHWM T91p 893, T91 812, T98p 894, T98 813 MiB (hwm.sh). c.sh/cK.sh now enforce CAP (default 1000 MiB): over-cap outputs are
+  deleted, logged in notes/overcap.log and reported as rc=99.
+- Restartable: RESUME=1 (c.sh/cK.sh/b9c.sh skip modules with a success marker newer than the source). lean/rebuild_scratch.sh runs
+  rebuild_all.sh from empty olean dirs on a `git archive` copy of the PR dossier in a private mount namespace.

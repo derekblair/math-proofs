@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Write lean/src/K4D10Z/Surv.lean: the hub facts of the 3 survivors (native, Neon review pending)."""
-import pickle, sys
+"""Write K4D10Z/Surv.lean: the hub facts of the 3 survivors (native, Neon review pending).
+Usage: gensurv.py [--out DIR | --install]. Default DIR = big9/genlean (writes DIR/src/K4D10Z/Surv.lean), so the live tree is not
+overwritten by accident (VERDICT7 E5); --install writes lean/src/K4D10Z/Surv.lean (the shipped file)."""
+import pickle, sys, os
+_a = sys.argv[1:]
 sys.argv = ['x']
 from gen9 import *
+if _a[:1] == ['--install']: SURVF = '/workspace/research/STRC6/k4d10/lean/src/K4D10Z/Surv.lean'
+else: SURVF = os.path.join(os.path.abspath(_a[1] if _a[:1] == ['--out'] else os.path.join(HERE, 'genlean')), 'src/K4D10Z/Surv.lean')
+os.makedirs(os.path.dirname(SURVF), exist_ok=True)
 D = pickle.load(open(os.path.join(HERE, 'trees.pkl'), 'rb')); survs = D['survs']
 def lst(x): return '[' + ','.join(map(str, x)) + ']'
 HUBS = []
@@ -106,5 +112,5 @@ L += '''theorem surv_facts {g : Nat → Nat → Bool} (k : Nat) (hk : k < survs.
 end K4D10Z
 end
 '''
-open('/workspace/research/STRC6/k4d10/lean/src/K4D10Z/Surv.lean', 'w').write(L)
+open(SURVF, 'w').write(L)
 print('ok', HUBS)

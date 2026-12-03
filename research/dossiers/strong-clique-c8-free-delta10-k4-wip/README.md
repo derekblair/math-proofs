@@ -54,6 +54,8 @@ K4D10Y.Main `le49_of_big9 (h9 : Big34_9 G C hC) : C.card ≤ 49` and K4D10Y.Thm 
 Big34_9 needs the §T classification (all 71 9-vertex Hub′ graphs have A(Q) ≤ 4, search/qfilter34.json) as a symmetry-reduced
 kernel-checked certificate. The unconditional theorem is not yet claimed.
 
+**Reproducibility (VERDICT7 errata, 2026-12-02 PM; native, Neon review pending):** indep_rest/VERDICT7.md passed the math and the clean rebuild (36,894/36,895 byte-identical) and listed build-script errata E1–E10; all are fixed (LEAN_PLAN rev 22). `lean/rebuild_all.sh` now runs unattended from empty olean dirs (regenerates the K4D10G/V sources, builds the extra KGLow modules, enforces the 1000 MiB cap, RESUME=1 restartable); `lean/rebuild_scratch.sh SCRATCH` runs it on a `git archive` copy of this dossier in a private mount namespace. K4D10X.T98/T91 are split (T98p/T91p), max 894 MiB.
+
 ## Lean (lean/, standard axioms only: propext, Classical.choice, Quot.sound; no sorry/admit/native_decide)
 - K4D10S.ChordSound: certificate checker with a soundness proof; K4D10S.CH.*: CH(9..13) certificates (116 modules).
 - K4D10M (Mathlib): Bridge, CHM (`chM`), D2C/DW (`d2c`, `d2cW`, Dirac via the Woodall dossier), LadA/Ladder/LadE/LadU

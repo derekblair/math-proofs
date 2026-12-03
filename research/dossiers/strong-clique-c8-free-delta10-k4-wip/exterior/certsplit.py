@@ -4,7 +4,13 @@
 import json, sys, os
 n=int(sys.argv[1]); L=sys.argv[2]; LEAF=int(os.environ.get('LEAF',90)); SIZE=int(os.environ.get('SIZE',600))
 OUT=sys.argv[3]  # directory lean/src/K4D10S/CH
-t=json.load(open(f'cert_chord_{n}.json'))['trees'][L]
+# VERDICT7 E2: certificates live in exterior/certs/ in the PR (exterior/ in the working dossier); CERTDIR overrides.
+_here=os.path.dirname(os.path.abspath(__file__))
+_cd=os.environ.get('CERTDIR') or next((d for d in (os.path.join(_here,'certs'),_here) if os.path.exists(os.path.join(d,f'cert_chord_{n}.json'))),None)
+assert _cd, f'cert_chord_{n}.json not found in {_here}/certs or {_here}'
+t=json.load(open(os.path.join(_cd,f'cert_chord_{n}.json')))['trees'][L]
+def wr(p,x):  # rewrite only on change (keeps mtimes, so RESUME=1 rebuilds skip unchanged modules)
+    if not (os.path.exists(p) and open(p).read()==x): open(p,'w').write(x)
 def add(A,a,b): return A|(1<<(16*a+b))|(1<<(16*b+a))
 def tobin(nd):
     if 'deg' in nd: core=('deg',nd['deg'])
@@ -45,7 +51,7 @@ top=skel(B,A0,0,0)
 os.makedirs(OUT,exist_ok=True)
 base=f'N{n}L{L}'
 for k,(x,A,F) in enumerate(subs):
-    open(f'{OUT}/{base}S{k}.lean','w').write(f'''module
+    wr(f'{OUT}/{base}S{k}.lean',f'''module
 
 public import K4D10S.ChordSound
 
@@ -58,7 +64,7 @@ end K4D10S.CS.{base}
 end
 ''')
 imports='\n'.join(f'public import K4D10S.CH.{base}S{k}' for k in range(len(subs)))
-open(f'{OUT}/{base}.lean','w').write(f'''module
+wr(f'{OUT}/{base}.lean',f'''module
 
 {imports}
 
