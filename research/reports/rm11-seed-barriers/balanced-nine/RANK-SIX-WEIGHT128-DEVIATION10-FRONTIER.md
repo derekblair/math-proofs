@@ -1,4 +1,4 @@
-# Deviation ten: at most two flips
+# Deviation ten: zero or two flips
 
 After the [deviation-eight exclusion](RANK-SIX-WEIGHT128-DEVIATION8-EXCLUSION.md),
 deviation ten is the first unsettled case of the rank-six,
@@ -42,8 +42,16 @@ a relaxed surplus budget of four rather than two.
 The eight-slice check tests 417 pair-compatible tuples;
 the four-slice check tests 288. In each rank zero tuples
 pass even the per-column magnitude constraints. Thus four
-flips are impossible as well. The other entries remain
-under investigation.
+flips are impossible as well.
+
+For one flip the quadratic root bank gives 3,996
+affine-rank-four candidates with 24 active directions.
+Again m=26 and some row must be clean on the exterior.
+The same four-slice relaxation keeps 432 joins before
+signed lifting, none after restoring each original
+ordered column and checking even weight. This excludes
+one flip. Thus only zero or two flips remain at this
+deviation.
 
 Replay: `python3 rank-six-t10-frontier.py`, with C++20 and
 the four named source files in this directory.
