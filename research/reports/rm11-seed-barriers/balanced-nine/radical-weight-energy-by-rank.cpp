@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <set>
 #include <map>
 
@@ -21,6 +22,7 @@ std::set<int> weights;
 long long leaves;
 U mask_last;
 std::map<std::pair<int,int>,long long> energies;
+bool list_m12;
 Vec add(Vec a,const Vec& b,bool neg){
  for(int z=0;z<words;z++){
   const U full=(z+1==words)?mask_last:~U(0);
@@ -45,6 +47,9 @@ void signs(int j,const Vec& w,int negative=0){
     e+=h*v;
    }
    energies[{s,e}]++;
+   if (list_m12 && ((s==150&&(e==-36||e==0||e==72))||(s==147&&e==66))) {
+    printf("candidate %d %d %d %d %d %d\n",s,e,cols[0],cols[1],cols[2],negative);
+   }
   }
   return;
  }
@@ -70,9 +75,11 @@ void by_rows(int j,int prev){
  }
 }
 int main(int argc,char** argv){
- assert(argc==2||argc==3);K=std::atoi(argv[1]);assert(1<=K&&K<=12);
+ assert(argc>=2&&argc<=4);
+ if(argc==4){assert(std::strcmp(argv[3],"--list-m12")==0);list_m12=true;}
+ K=std::atoi(argv[1]);assert(1<=K&&K<=12);
  for(r=0;r<=8&&r<K;r++){
-  if(argc==3&&r!=std::atoi(argv[2]))continue;
+  if(argc>=3&&r!=std::atoi(argv[2]))continue;
   E=K-r-1;N=1<<r;words=(N+63)/64;mask_last=N<64?(U(1)<<N)-1:~U(0);
   if(N<K)continue;
   for(int a=0;a<N;a++){
