@@ -1,0 +1,5 @@
+{"kind":"heisenberg","automorphisms":36,"fixedfree":20,"raw":160000,"total":2318,"marked":198,"tested":2318,"hist":{"8":1830,"16":488},"max":10388}
+{"kind":"modular","automorphisms":18,"fixedfree":20,"raw":160000,"total":4494,"marked":356,"tested":4494,"hist":{"8":3574,"16":920},"max":11815}
+{"twoCellHeisenbergGroupOrder":27,"sheets":9,"vertices":54,"noLengths":[4,8,16,32]}
+{"name":"cyclic9","count":4096,"hist":{"8":1904,"16":2192}}
+{"name":"elementary9","count":4096,"hist":{"8":1976,"16":2120}}
