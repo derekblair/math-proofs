@@ -26,3 +26,7 @@ Every finite regular cover of the singly subdivided tetrahedron by a class-two d
 * At every p≥11 the [large rank-two quotient theorem](../erdos-gyarfas-large-rank-two-abelian-quotients/PROOF.md) already applies to the nilpotent kernel N.
 
 Run node verify.js to recheck the raw exponent pairs against the adjacent atlas files and the alternate characteristic-two barbell. The claims concern regular covers of the stated small bases, or a component of a restriction satisfying the hypothesis. The unrestricted conjecture and end-to-end Lean formalization are not claimed.
+
+## Characteristic three includes all ranks
+
+For p=3, the same regular-cover conclusions hold for elementary conjugation image of any rank, including zero and one, without parity assumptions on A. First discard the Sylow 2-subgroup of A, normal in G. The remaining derived is odd abelian and its conjugation image is a quotient of the old one. At rank zero the deck has class at most two; at rank one use the [full nonsplit ladder](../erdos-gyarfas-ladder-all-nonsplit-cyclic-three/PROOF.md) or [tetrahedron](../erdos-gyarfas-k4-nonsplit-order-three-action/PROOF.md) theorem. At larger rank use the result above. The normal 2-subgroup lift preserves the dyadic length property.
