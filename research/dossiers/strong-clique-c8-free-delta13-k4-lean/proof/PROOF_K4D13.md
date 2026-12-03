@@ -42,6 +42,8 @@ $$|C| \le 7(\Delta - 3).$$
 - *(a) $\Delta \ge 14$ and $|C| \ge 7(\Delta - 3) - (\Delta - 13) + 1 = 6\Delta - 7$, OR*
 - *(b) $\Delta = 13$ and $|C| = 70 = 7(13 - 3)$.*
 
+*(Note, 2026-12-03, Neon review #237 MINOR-3: in (a) the gap to the bound is $7(\Delta-3)-(6\Delta-7) = \Delta - 14$, so it is $0$ at $\Delta = 14$ (hypothesis $|C| = 77$, the extremal value) and positive only for $\Delta \ge 15$. The Lean statement is unchanged and true for all $\Delta \ge 14$.)*
+
 *Then there exists a vertex subset $U' \subseteq V$ such that:*
 1. *$|U'| = 7$,*
 2. *$U'$ induces a complete graph $K_7$ in $G$,*

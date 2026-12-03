@@ -16,4 +16,4 @@ Only **one** upstream module is adapted as a new versioned file inside `K4D13`: 
 
 | Frozen `KGLow` Source (LOC) | `K4D13` Module (LOC) | Verbatim Core Blocks Preserved Byte-Identical | Allowed Diff Tags |
 |---|---:|---|---|
-| `kglow/src/KGLow/Staircase_Realize.lean` (`190`) | `K4D13/Staircase_Realize_Low.lean` (`188`) | `succMod_inj`, `disjoint_extNbrs_U` (`KGLow` L23–L42) and the entire proof body (`KGLow` L55–L188) byte-identical | `D-MOD`, `D-NS`, `D-DEDUP`, `D-NAME`, `D-THRESH` (**E1**) |
+| `kglow/src/KGLow/Staircase_Realize.lean` (`190`) | `K4D13/Staircase_Realize_Low.lean` (`186`) | `succMod_inj`, `disjoint_extNbrs_U` (`KGLow` L23–L42) and the entire proof body (`KGLow` L55–L188) byte-identical | `D-MOD`, `D-NS`, `D-DEDUP`, `D-NAME`, `D-THRESH` (**E1**) |

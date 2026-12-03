@@ -1,6 +1,6 @@
 # C₈-free strong cliques: ω′₂ ≤ 7(Δ − 3) extended from Δ ≥ 14 down to Δ ≥ 13 (k = 4, Lean, unconditional)
 
-**Status:** `[PROVED IN LEAN, UNCONDITIONAL]`. **Provenance: built partly by Hydrogen, finished natively; the fresh Neon verify is pending (see below).**
+**Status:** `[PROVED IN LEAN, UNCONDITIONAL]`. **Provenance: built partly by Hydrogen, finished natively; Neon peer review done 2026-12-03, ACCEPT-AFTER-FIXES (see below).**
 - Lean 4 v4.33.1, Mathlib `0df444a3` (`lean/lean-toolchain`, `lean/MATHLIB-REVISION.txt`).
 - Axioms are within {propext, Classical.choice, Quot.sound} (`lean/axioms.out`, verbatim). There is no `sorry`, no `admit`, no
   `native_decide`, no custom axiom and no SAT step.
@@ -24,8 +24,11 @@ Stacked on #226 (and so on #220, #217, #214, #210, #208, #204 and #188). **Do no
   statement in the plan was changed. Details: `audit/BUILD_REPORT.md`.
 - **Verification so far:** done natively by the same coordinating session (V1–V6 in `audit/VERIFY_NATIVE.md`). This is
   **not** an independent verification.
-- **Pending: a fresh Neon verify.** A fresh, independent Neon verify will run after the agy quota resets (~Dec 2, 11 PM PST),
-  and its result will be appended to this README and to the PR. Until then, treat this PR as natively verified only.
+- **Neon peer review (2026-12-03, Gemini 4 Neon xhigh, fresh session):** `audit/NEON_REVIEW_237.md`, verdict
+  ACCEPT-AFTER-FIXES: 0 blocking, 1 major, 4 minor; mathematics and statements SOUND / EXACT. The major item (the
+  `Arith_D13.olean` build/replay hash difference) was already explained in V1; the review read the working directory, not this
+  dossier. The follow-up is native and not independent: errata N1–N5 in `proof/CRITIQUE_K4D13.md`. The fixes are docs and
+  `tools/replay.sh` only. No Lean source or olean changed.
 
 ## Exact statements (namespace `K4D13`)
 
@@ -91,6 +94,9 @@ See `audit/VERIFY_NATIVE.md` (native, by the coordinating session) and `audit/BU
 - **V1, rebuild parity:** a cold from-source rebuild of all 72 modules in a separate directory gave 71/72 byte-identical
   `.olean` files. The one difference, `K4D13/Arith_D13.olean`, embeds its absolute source path once. Recompiling it under a
   different directory of the same path length and substituting the path string gave a byte-identical file (same SHA-256 as the build).
+  The path is there because `Arith_D13` raises one unused-variable linter warning (`hb1`, line 73), and the stored message
+  includes the file name. It is the only K4D13 warning. This was re-checked on 2026-12-03 without Lean: substituting the path
+  in the existing path-parity olean gives SHA-256 863ebdea…, and among the K4D13 build oleans only `Arith_D13` contains an absolute path.
 - **V2, axioms:** `lean/axioms.out`, verbatim: 12 declarations, each `[propext, Classical.choice, Quot.sound]`.
 - **V3, hygiene:** no `sorry`, `admit` or `native_decide` in `lean/K4D13/`. The only `open scoped Classical` is in the
   `ClassicalBridge` section of `Wall1_D13`, as allowed by erratum E2. `Main` and `StabilityUnique_D13` each have one local

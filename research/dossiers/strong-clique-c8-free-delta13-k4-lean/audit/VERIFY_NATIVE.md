@@ -1,7 +1,7 @@
 # K4D13: native verification V1–V6 (coordinating session, 2026-11-30, ~16:58–17:20 PST)
 
 **This verification is by the same coordinating session that finished the build natively, so it is not independent.**
-A fresh Neon verify is pending the agy quota reset (~Dec 2, 11 PM PST); its result will be appended here and to the PR.
+Neon peer review done 2026-12-03 (`audit/NEON_REVIEW_237.md`, ACCEPT-AFTER-FIXES); errata in `proof/CRITIQUE_K4D13.md`.
 
 Every Lean start below waited for `sched/memacct.py` effective_free ≥ 0 and went through `run_low_lean_candidate_v3.sh 600`.
 

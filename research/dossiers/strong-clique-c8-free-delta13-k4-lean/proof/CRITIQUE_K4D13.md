@@ -255,3 +255,31 @@ Every reused upstream declaration cited in `PROOF_K4D13.md` and `PLAN_K4D13.md` 
 
 **Verdict: `READY-AFTER-FIXES`**
 
+
+---
+
+## Neon peer review of PR #237 (audit/NEON_REVIEW_237.md, Gemini 4 Neon xhigh, fresh session, 2026-12-03 02:26 PST): errata and status
+Verdict ACCEPT-AFTER-FIXES: 0 BLOCKING, 1 MAJOR, 4 MINOR. Statement fidelity EXACT. All 36 cells, the 15 inequalities and
+6 identities, both HamAvg small-graph theorems, and no hidden Δ ≥ 14 use: SOUND. Hygiene over all 72 modules CLEAN; axioms
+standard; all build attempts ≤ 1,000 MiB. The reviewer read the working directory STRC6/k4d13 rather than this dossier, so some
+points are already covered by the dossier's audit/ files. Native follow-up 2026-12-03 (not independent; no Lean source or olean
+changed; no Lean run):
+- N1 (MAJOR-1) Arith_D13.olean differs between OLEAN_HASHES_build and _replay. -> ALREADY EXPLAINED in audit/VERIFY_NATIVE.md V1.
+  The olean stores the one compiler warning (unused `hb1`, Arith_D13.lean:73), with the absolute source path; it is the only K4D13
+  olean that contains an absolute path. Re-checked without Lean: substituting the path in
+  /tmp/k4d13_pathparity_aaaaaaaaa's olean gives SHA-256 863ebdea… = build. 71/72 others identical. tools/replay.sh now asserts
+  this (N2). Renaming hb1 → _hb1 would remove the exception but needs a rebuild; DEFERRED (cosmetic, not soundness).
+- N2 (MINOR-1) replay.sh did no checks after building. -> FIXED: tools/replay.sh now asserts 72-module parity against
+  audit/OLEAN_HASHES_build.sha256 (Arith_D13 is the only allowed exception), at most one K4D13 compiler warning (the known
+  Arith_D13 one), and check_port_diff.py. The logic was dry-run against the 2026-11-30 replay /tmp/k4d13_nv: bad = 0,
+  1 warning, port diff PASS. The replay memory telemetry is now committed as audit/REPLAY_PROGRESS.md (74 rows).
+  tamper_results*.json were already committed in audit/.
+- N3 (MINOR-2) AuditTypes covers only part of the surface (no ULift.{1} (Fin 0) instance); tamper patterns G_wall2_13to12 and
+  L_drop_hC8 are not unique (the first mutates the private strict_deficit_refute_d13 — still a valid, rejected tamper); there is
+  no sorry-propagation tamper from P7Free_N7. -> DEFERRED: each needs new Lean runs. audit/types.out already shows {V : Type u_1}
+  on the headline, uniqueness and Fin forms, and the HamConn7 sorry tamper shows sorryAx propagation into the headline.
+- N4 (MINOR-3) documentation drift. -> FIXED: PORT_DIFF_LOG 188 → 186 LOC; PLAN_K4D13_ERRATA note on the final 13-module /
+  4-tool layout (run_audit.py not shipped); PROOF Theorem 2 note: the gap is Δ − 14 (0 at Δ = 14). The Lean docstring in
+  StabilityUnique_D13 is unchanged, so the oleans stay byte-identical.
+- N5 (MINOR-4) P7Free_N7 PassMax 954.5 MiB is above the 950 MiB Gate-0A advisory (the binding cap of 1,000 MiB is met);
+  smaps_file_kb counts clean pages only and is display-only. -> NOTED, no change.

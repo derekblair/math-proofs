@@ -24,4 +24,17 @@ for m in $MODS; do
   head -1 "$OUT/log_$m.txt"
 done
 ( cd "$OUT/olean" && find . -name '*.olean' | sort | xargs sha256sum ) > "$OUT/OLEAN_HASHES_replay.sha256"
+# Parity against the committed build manifest (Neon review #237 MINOR-1). Known, documented exception:
+# K4D13/Arith_D13.olean stores its one linter warning, including the absolute source path (audit/VERIFY_NATIVE.md V1).
+D=$(cd "$(dirname "$0")/.." && pwd)
+BAD=$(join -j 2 <(sort -k2 "$D/audit/OLEAN_HASHES_build.sha256") <(sort -k2 "$OUT/OLEAN_HASHES_replay.sha256") \
+  | awk '$2 != $3 && $1 != "./K4D13/Arith_D13.olean"' | wc -l)
+N=$(wc -l < "$OUT/OLEAN_HASHES_replay.sha256")
+[ "$N" -eq 72 ] && [ "$BAD" -eq 0 ] || { echo "PARITY_FAIL n=$N bad=$BAD"; exit 1; }
+echo "PARITY_OK 72 modules (Arith_D13 path-embedded exception)"
+# Compiler warnings in K4D13 modules: only the known Arith_D13 unused-variable warning is expected.
+W=$(cat "$OUT"/log_K4D13.*.txt | grep -cE '\.lean:[0-9]+:[0-9]+: warning:' || true)
+echo "K4D13 warnings: $W (expected 1: Arith_D13 hb1 unused)"
+[ "$W" -le 1 ] || { echo WARN_FAIL; exit 1; }
+python3 -B "$R/k4d13/tools/check_port_diff.py" > "$OUT/port_diff.txt" 2>&1 || { echo "PORT_DIFF_FAIL (see $OUT/port_diff.txt)"; exit 1; }
 echo REPLAY_DONE

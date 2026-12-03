@@ -18,3 +18,7 @@ E8 (MINOR-5): table counts/citations as in CRITIQUE (documentation only).
 E9 (memory, locked): every module TOTAL VmRSS ≤ 1000 MiB (module + --setup), measured by /proc/<lean pid>/status polling; any
    module over the cap is split, never excepted. NO Lean process may start while sched/memacct.py effective_free < 0; wait for
    the gate (it is the coordinator's precondition for launching the build).
+
+Note (2026-12-03, Neon review #237 MINOR-3): the final package has 13 K4D13 modules (E3's 11 plus the P7Free_N7 and T3_K47
+splits), and 4 scripts in tools/ (check_port_diff.py, compile_k4d13.py, gen_setup.py, lean_build.py) plus replay.sh. The audit
+files are lean/audit/ (AuditAxioms.lean, AuditTypes.lean, tamper.py). run_audit.py was not shipped.
