@@ -49,7 +49,6 @@ witnesses are counted.
 Run `bash replay_radius7_phase.sh` beside the earlier #233 helper
 sources `robust_unary.cpp`, `noninvariant_pool.py`,
 `shape_replay.py`, and `symmetry_cuts.hpp`. The expanded verifier
-also passed on every generated row. The partial radius-seven
-reference search still has candidates under the currently checked
-necessary constraints; neither a target matching nor full
-radius-seven exclusion is claimed. No Lean verification.
+also passed on every generated row. Phase-pair cuts are only one
+part of the [full radius-seven gains-(1,1,5) proof](RADIUS-SEVEN-G5.md);
+this section alone is not an exhaustion. No Lean verification.
