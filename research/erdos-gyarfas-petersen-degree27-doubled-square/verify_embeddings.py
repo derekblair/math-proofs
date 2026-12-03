@@ -31,6 +31,7 @@ P=set(product(range(3),repeat=6));P.discard((0,)*6);R=[]
 while P:
  w=min(P);O={tuple((e*z)%3 for z in trans(w,p))for e in (1,-1)for p in A}
  R.append(w);P-=O
+AUT=A[:]
 C=json.loads(Path(__file__).with_name('embeddings.json').read_text())
 assert len(C)==10 and len(set(tuple(v)for v,_ in C))==10
 for lab,(A,B,P,Q) in C:
@@ -48,3 +49,17 @@ for lab,(A,B,P,Q) in C:
   assert all(frozenset(z)in E1 for z in zip(W,W[1:]))
  print('representative',R.index(tuple(lab.get(e,0)for e in chords)),
        'verified doubled square, connector split',len(P)-1,len(Q)-1)
+
+# Three unhandled first-cover classes, regarded as projective directions.
+def normalize(v):
+ q=next(x for x in v if x)
+ return tuple(q*x%3 for x in v)
+g={tuple(v)for v,_ in C}
+bad={normalize(trans(v,p))for v in R if v not in g for p in AUT}
+assert len(bad)==32
+from itertools import combinations
+for a,b in combinations(sorted(bad),2):
+ u=normalize(tuple((x+y)%3 for x,y in zip(a,b)))
+ v=normalize(tuple((x-y)%3 for x,y in zip(a,b)))
+ assert u not in bad or v not in bad
+print('The 32 exceptional directions contain no projective line.')

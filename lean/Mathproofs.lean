@@ -67,3 +67,4 @@ import Mathproofs.Combinatorics.ThreePrimaryClassTwoCharts
 import Mathproofs.Combinatorics.PetersenCyclicNine
 import Mathproofs.Combinatorics.PetersenCyclicNineOrbits
 import Mathproofs.Combinatorics.AdditiveCircuitLift
+import Mathproofs.Combinatorics.PetersenDegree27NoLine
