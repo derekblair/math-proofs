@@ -2,8 +2,8 @@
 """Native tamper suite for K4D11 (native, Neon review pending). Uses the cold-replay oleans in REPLAY/olean
 (plus the 72 read-only upstream oleans of PR #244 and the 72 of PR #237). Each tamper copies REPLAY/src, edits one statement, recompiles
 the edited module and everything downstream of it (replay order) into its own olean dir (memacct.py gate >= 0,
-runner-gated via compile_k4d12.py) and records rc. Expect every tamper REJECTED. Sorry-propagation tests check
-that a sorry inside Star5 / Lemma 7A reaches #print axioms of the main theorem as sorryAx."""
+runner-gated via compile_k4d11.py) and records rc. Expect every tamper REJECTED. Sorry-propagation tests check
+that a sorry inside lemmaQ / hc7_fin7 / w70_refute reaches #print axioms of the main theorem as sorryAx."""
 import os, re, shutil, subprocess, sys, time
 REPLAY = sys.argv[1] if len(sys.argv) > 1 else "/tmp/k4d11_replay"
 BASE = sys.argv[2] if len(sys.argv) > 2 else "/tmp/k4d11_tamper"

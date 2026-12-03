@@ -22,7 +22,7 @@ Step 4 starts only when CRITIQUE E1–E3 are discharged.
 Gates as K4D12: memacct.py effective_free ≥ 0 before every Lean start, run_low_lean_candidate_v3.sh
 via tools/compile_*.py, one Lean process, 1000 MiB/module, oleans in /tmp.
 
-## Status 2026-11-30 21:30 PST (native, Neon review pending)
+## Status 2026-11-30 21:30 PST (native, Neon review pending) [historical: everything listed below was written and built by 2026-12-01; see audit/BUILD_PROGRESS.md]
 Built (rc=0, ≤ 1000 MiB): W70Defs, W70Var, W70P{2..7}_kk (76, ≤ 100 leaves each), W70Abs, W70Graph (`w70_refute`).
 Written, NOT yet compiled (memacct effective_free ≈ −1.08 GB since ~20:50 PST; queued behind the gate):
 HC7Fin (263 leaves), Ex9_24 (hc7, l8_23, lemmaB), Ex11_34 ((2,5) ≤ 34 incl. separation → 2-connected → Dirac),

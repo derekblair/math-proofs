@@ -27,4 +27,8 @@ for m in $MODS; do
   grep -q "\] rc=0 " "$OUT/log_$m.txt" || { echo "FAIL rc $m"; exit 1; }
 done
 ( cd "$OUT/olean" && find . -name '*.olean' | sort | xargs sha256sum ) > "$OUT/OLEAN_HASHES_replay.sha256"
-echo REPLAY_DONE
+# parity with the committed build manifest (Neon #265 MAJOR-2): dossier layout tools/../audit, else the working dir
+M="$(cd "$(dirname "$0")" && pwd)/../audit/OLEAN_HASHES_build.sha256"; [ -f "$M" ] || M="$R/k4d11/OLEAN_HASHES_build.sha256"
+if [ -f "$M" ]; then diff -u "$M" "$OUT/OLEAN_HASHES_replay.sha256" && echo "PARITY OK ($M)" || { echo "PARITY FAIL vs $M"; exit 1; }
+else echo "no build manifest found; parity not checked"; fi
+echo REPLAY_DONE   # then: audit/AuditAxioms.lean, audit/AuditTypes.lean, audit/hygiene.sh (see audit/VERIFY_NATIVE.md V2-V4)

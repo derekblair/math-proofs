@@ -3,7 +3,7 @@
  1. compiles every `module` file under SRC/K4D11/** and the SRC/K4D12/**, SRC/K4D13/**, SRC/KGLow/**, SRC/KGen/** modules they import (transitively) into OUT/olean, one at a time in import (DAG) order, each with a Lean `--setup`
     JSON omitting .olean.private/.olean.server (gen_setup.py), flags -j1 -M 1400 -s 65536 -DElab.async=false;
  2. records each lean process's peak VmHWM (polling /proc every 0.05 s) to OUT/vmhwm.tsv;
- 3. compiles AUDIT files (CheckAxioms.lean, AuditTypes.lean) against OUT/olean and saves their stdout (#print axioms) to OUT/<name>.out.
+ 3. compiles AUDIT files (audit/AuditAxioms.lean, audit/AuditTypes.lean) against OUT/olean and saves their stdout (#print axioms) to OUT/<name>.out.
 Args: --lean PATH, --mathlib-path "colon-separated olean dirs" (lake env printenv LEAN_PATH), --src DIR (contains K4D11/, K4D12/, K4D13/, KGLow/ and KGen/),
 --out DIR (new/empty), --audit FILE... , optional --wrap "CMD" (prefix for lean, e.g. a memory-gated runner).
 """
@@ -24,7 +24,7 @@ def peak_poll(tag, stop, res):
             if not pid.isdigit(): continue
             try:
                 cl = open(f'/proc/{pid}/cmdline', 'rb').read().split(b'\0')
-                if not cl or not cl[0].endswith(b'/lean') or tag.encode() not in b' '.join(cl): continue
+                if not cl or os.path.basename(cl[0]) != b'lean' or tag.encode() not in b' '.join(cl): continue
                 for l in open(f'/proc/{pid}/status'):
                     if l.startswith('VmHWM:'): res[0] = max(res[0], int(l.split()[1]))
             except OSError: pass
@@ -34,6 +34,7 @@ def main():
     ap = argparse.ArgumentParser()
     for x in ('--lean', '--mathlib-path', '--src', '--out'): ap.add_argument(x, required=True)
     ap.add_argument('--wrap', default=''); ap.add_argument('--audit', nargs='*', default=[])
+    ap.add_argument('--max-vmhwm-mib', type=float, default=1000.0)  # per-module cap (Neon #265 MAJOR-2)
     a = ap.parse_args()
     src, out = os.path.abspath(a.src), os.path.abspath(a.out)
     oroot, sroot = os.path.join(out, 'olean'), os.path.join(out, 'setup')
@@ -76,6 +77,8 @@ def main():
         o = os.path.join(oroot, m.replace('.', '/') + '.olean'); os.makedirs(os.path.dirname(o), exist_ok=True)
         r, pk = run(wrap + [a.lean, f'--setup={sj}', '-j1', '-M', '1400', '-s', '65536', '-DElab.async=false', '-R', src, '-o', o, mods[m]], mods[m])
         tsv.write(f'{m}\t{pk:.1f}\n'); tsv.flush()
+        if pk <= 0: sys.exit(f'FAILED: VmHWM of {m} not measured (0 MiB)')
+        if pk > a.max_vmhwm_mib: os.remove(o); sys.exit(f'FAILED: {m} VmHWM {pk:.1f} MiB > {a.max_vmhwm_mib} MiB (olean removed)')
         print(f'[{k}/{len(order)}] {m} ok peak={pk:.1f}MiB' + (' WARN:' + r.stdout.strip()[:200] if r.stdout.strip() else ''), flush=True)
     for f in a.audit:
         f = os.path.abspath(f); nm = os.path.basename(f)[:-5]

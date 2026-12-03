@@ -1,7 +1,7 @@
 # PROOF_K4D11 — k = 4, Δ = 11, target |C| ≤ 56  (native, Neon review pending)
 
 Revision 3 (2026-11-30 ~20:50 PST). Status: **every cell has a proof**; W70 (cell (7,0)) by an explicit-witness case
-analysis (§3 Part 3) that is already formalised in Lean (`K4D11.w70_refute`). The rest of the Lean build is in progress.
+analysis (§3 Part 3) that is already formalised in Lean (`K4D11.w70_refute`). The rest of the Lean build is in progress. [Status 2026-12-03: historical; the build is complete and unconditional, see README.md and audit/VERIFY_NATIVE.md.]
 Author: coordinator, native (agy quota-locked). Every statement is *native, Neon review pending*.
 
 ## 0. Framework (inherited from K4D13/K4D12)
@@ -11,7 +11,7 @@ Tutte–Berge barrier U of the C-graph H, T = Σ⌊|Q_i|/2⌋ over components of
 Sharp lemma (Step5Bipartite_Sharp): x≁y in U ⇒ r_xy := |N^ext(x)∩N^ext(y)| ≥ min(n_x,n_y) − 2.
 Weight-8 cycle lemma (Staircase_Expand.c2k_of_simpleCycle_2k_list): a cycle in K_U of weight 8 (1 per G-edge, 2 per
 F-edge) whose F-edges admit distinct external realizers gives a C8.
-Staircase route (KGLow `Staircase_Ham.exists_simpleCycle_2k_of_strict_avg` + `Staircase_Realize_Low`, valid Δ ≥ 7):
+Staircase route (KGLow `Staircase_Ham.exists_simpleCycle_2k_of_strict_avg` + `Staircase_Realize_Low` [in Lean: `K4D12.stair_contra` from K4D12.W2Special; KGLow has only `Staircase_Realize`, 4k−2 ≤ Δ], valid Δ ≥ 7):
 if S ⊆ U is staircase-valid (at Δ = 11: sorted by n decreasing, every vertex but the last has n ≥ 6, the last n ≥ 4) and
 2|F[S]| > (7−|S|)(|S|−1), then G has a C8.
 **Detour extension (native):** a G-edge xy of the cycle may also get a realizer (common ext neighbour) and weight 2,
@@ -24,7 +24,7 @@ if all realizers are distinct; for any w, |N^ext(x)∩N^ext(y)| ≥ |N^ext(x)∩
 | T=3, |U|≤3 | ≤ 54 | §2 |
 | (2,4),(1,5),(1,6),(0,7) | 49, 50, 53, 56 | §2 (CPW) |
 | |U| = 6 (Wall 2, d = 1) | staircase arithmetic passes | checks/wall2_arith_d11.py |
-| Wall-2 arithmetic failures: 19 '2b' sub-cases (d=0 ⇒ |U|=7) and 'case1' d=2,T=2 (⇒ (5,2), b=0) | re-routed | §3, §8–9 |
+| Wall-2 arithmetic failures: 19 in total = 18 '2b' sub-cases (d=0 ⇒ |U|=7) + 1 'case1' d=2,T=2 (⇒ (5,2), b=0) | re-routed | §3, §8–9 |
 | **(7,0)** | **closed: Lemma W70 by explicit-witness case trees (6,159 leaves), Lean `w70_refute`** | §3 |
 | (3,4) | closed by hand (Lemma B) | §4 |
 | (2,5) | closed by hand | §5 |
@@ -77,7 +77,7 @@ from C8-freeness, via no3T_master_ineq, card_extNbrs_add_scoreF_eq, the sharp le
 (families C1/C3, 436 residual vectors, checks/resid_fam.py) is kept only as context: W70 is closed by the
 explicit-witness case trees above, not by a structural classification.
 Build note: leaves are split at ≤ 100 per module (≤ 50 per theorem); a first 280-leaf layout of W70P3_00 peaked at
-1287 MiB VmHWM and was discarded (see LOG.md 21:10 PST).
+1287 MiB VmHWM and was discarded (see audit/README_NOTES.md).
 (Uniform-threshold variant, requiring n ≥ f+2 at every F-endpoint of an f-F-edge cycle, fails on exactly 5 vectors,
 checks/w70u.py; the SDR order form is genuinely needed there.)
 
@@ -133,7 +133,7 @@ External agreement (verified 2026-11-30 from https://users.cecs.anu.edu.au/~bdm/
 saved as checks/external/extremal.html): ex(9,C8) = 24, ex(10,C8) = 27, ex(11,C8) = 31. Not used in any proof.
 
 ## 6. Cell (4,3), dense (a component with e0 ≥ 16)
-Non-pendant: C-edges meeting U go only into K0, |C| ≤ 21 + 28 = 49. Pendant: |C avoid U| = 16, |C| ≤ 16 + 40 = 56.
+Non-pendant: C-edges meeting U go only into K0, |C| ≤ 21 + 28 = 49. Pendant: |C avoid U| = 16, |C| ≤ 16 + 7·4 + 11 = 55 ≤ 56 (Lean `cell_gen`, CellGen.lean; the earlier "16 + 40" was a Δ = 12 carry-over, Neon #265 N-m2).
 The K4D12 Lean lemma cell43_bound must be refined to keep these two sub-cases separate.
 
 ## 7. Cell (4,3), sparse 13 ≤ e_out ≤ 15 — closed by hand

@@ -106,3 +106,5 @@ k = 4 with 7 ≤ Δ ≤ 10 is still open. Stability and uniqueness at Δ = 11 ar
 
 ## Prior work
 No new literature search was run for this PR; #220's search (see its `audit/PRIOR_WORK.md`) applies, with the same caveats.
+
+**Neon peer review (2026-12-03):** audit/NEON_REVIEW_265.md, ACCEPT-AFTER-FIXES with 0 blocking findings; errata and fixes in proof/CRITIQUE_K4D11.md (docs, audit and replay scripts only; no Lean source or olean changed).
