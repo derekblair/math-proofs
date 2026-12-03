@@ -49,3 +49,29 @@ with TemporaryDirectory() as td:
         run(['c++','-O3','-std=c++20',str(P/f'rank-six-t12-rank3-mixed-{name}.cpp'),'-o',exe],check=True)
         run([exe],input='\n'.join(lines)+'\n' if name=='rows' else None,text=True,check=True)
 print('All 22 roots need more than 16 lows; 14 flat roots excluded entirely, 8 mixed roots require m=24')
+
+# The m=24 typed incidence replay restricts the required smallest row.
+S=set()
+for line in lines:
+    Y=list(map(int,line.split()))
+    o=next(i for i in range(8) if (Y[8*i]+8)%3)
+    ps=[p for p in range(1,8)
+        if all(y in ((-14,-2) if ((p&x).bit_count()%2) else (-8,))
+               for x in range(1,8) for y in Y[8*(x^o):8*(x^o)+8])]
+    if not ps:
+        continue
+    p,=ps
+    C=[x for x in range(8) if not (p&x).bit_count()%2]
+    H=[x for x in range(8) if (p&x).bit_count()%2]
+    assert C[3]==C[1]^C[2] and all(x^z==H[0] for x,z in zip(C,H))
+    S.add(tuple(y for x in C+H for y in Y[8*(x^o):8*(x^o)+8]))
+assert len(S)==2
+with TemporaryDirectory() as td:
+    exe=str(Path(td)/'m24')
+    run(['c++','-O3','-std=c++20',str(P/'rank-six-t12-rank3-mixed-m24-incidence.cpp'),'-o',exe],check=True)
+    run([exe],check=True)
+    run(['c++','-O3','-std=c++20',str(P/'rank-six-t12-r4-prefix.cpp'),'-o',exe],check=True)
+    data=''.join(' '.join(map(str,s))+'\n' for s in sorted(S))
+    out=run([exe,'16','-4','5'],input=data,text=True,stdout=-1,check=True).stdout.splitlines()
+    assert out==['2 3 3 0 34 1152','root 1 row 1','2 3 3 0 34 1152','root 2 row 1','joined 2/2']
+print('All four-flip roots at deviation twelve are excluded')
