@@ -34,3 +34,4 @@ import Mathproofs.Combinatorics.ErdosGyarfasClassTwoRankTwo
 import Mathproofs.Combinatorics.ErdosGyarfasClassSix
 import Mathproofs.Combinatorics.ErdosGyarfasUniformTheta
 import Mathproofs.Combinatorics.ErdosGyarfasClassTwoBarbells
+import Mathproofs.Combinatorics.ErdosGyarfasRotationThree
