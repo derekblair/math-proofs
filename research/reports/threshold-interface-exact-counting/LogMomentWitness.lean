@@ -6,7 +6,8 @@ def moment (j : Nat) : Int := (signedMeasure.map (fun (x,w) => w*x^j)).sum
 def positiveSignedMass : Int := (positiveSide.map Prod.snd).sum
 def jordanMass : Nat := (positiveSide.map (fun (_,w) => w.natAbs)).sum
 
-theorem eight_moments_match : moment 0 = 0 ∧ moment 1 = 0 ∧ moment 2 = 0 ∧ moment 3 = 0 ∧ moment 4 = 0 ∧ moment 5 = 0 ∧ moment 6 = 0 ∧ moment 7 = 0 ∧ moment 8 = 0 := by decide
+theorem ten_moments_match : moment 0 = 0 ∧ moment 1 = 0 ∧ moment 2 = 0 ∧ moment 3 = 0 ∧ moment 4 = 0 ∧ moment 5 = 0 ∧ moment 6 = 0 ∧ moment 7 = 0 ∧ moment 8 = 0 ∧ moment 9 = 0 ∧ moment 10 = 0 := by decide
+theorem moment_eleven_differs : moment 11 ≠ 0 := by decide
 theorem gap_gt_three_fifths : 5 * positiveSignedMass > 3 * (Int.ofNat jordanMass) := by decide
 
 def columns : List Nat := [1, 2, 4, 8, 15, 3, 5, 9, 14, 6, 10, 13, 7, 11, 12, 1, 2, 4, 8, 15, 3, 5, 9, 14, 6, 10, 13, 7, 11, 12, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
@@ -17,7 +18,8 @@ theorem every_column_nonzero : columns.all (fun v => (v > 0) && (v < 16)) = true
 theorem minimum_distance_ge_16 :
     (List.range 15).all (fun u => wt (u+1) >= 16) = true := by decide
 
-#print axioms eight_moments_match
+#print axioms ten_moments_match
+#print axioms moment_eleven_differs
 #print axioms gap_gt_three_fifths
 #print axioms code_length
 #print axioms every_column_nonzero

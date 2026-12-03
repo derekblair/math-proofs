@@ -24,10 +24,13 @@ function hist(r,a,L) {
  const e=v.map(([z,c])=>[z,c[0]*(D/c[1])]);
  const mass=e.reduce((p,[z,c])=>p+abs(c),0n),signedAcceptance=e.reduce((p,[z,c])=>p+c,0n);
  assert(signedAcceptance*a >= mass*(a-3n));stat.relativeGaps++;
- for(let d=1;d<2*r;d+=2){
+ for(let d=1;d<2*r+2;d+=2){
   const S=e.reduce((p,[z,c])=>p+c*z**BigInt(d),0n);
   assert.equal(S,0n);stat.integerMoments++;
  }
+ const leading=e.reduce((p,[z,c])=>p+c*z**BigInt(2*r+3),0n);
+ const expected=mul(Q(D*(-1n)**BigInt(r)*X.reduce((p,x)=>p*x,1n)*(1n-a*a)),mul(ga,g1));
+ assert.equal(expected[1],1n);assert.equal(leading,expected[0]);assert(leading!==0n);
  stat.histograms++;stat.maxPrimitiveBits=Math.max(stat.maxPrimitiveBits,D.toString(2).length);
  return {e,mass};
 }
