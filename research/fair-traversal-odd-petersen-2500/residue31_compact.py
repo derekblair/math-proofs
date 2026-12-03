@@ -8,7 +8,7 @@ from residue31_rule import DOMINOES, ENDS, SWITCH, path_for
 OUTER_PHASE = (1,0,1,0,0,1,1,0,0,1,0,1,1,0,0,1,0,1,1,0)
 
 
-def compact(a):
+def compact(a, caps=True):
     assert a >= 31 and a % 40 == 31
     m = a * a + 400
     k = (11 * m - a) // 20
@@ -40,6 +40,11 @@ def compact(a):
                     v = max(v, R-q*a)
         return w ^ ((t-v) & 1)
 
+    # In the cap ladder label the top row by its column plus 20, so all
+    # inner connections have equal labels across the three participating rows.
+    left, right = -a+21, -25
+    shrink_caps = caps and left <= right
+    assert not shrink_caps or (right-left+1) % 2 == 0
     cells = {}
     for j in range(a+20):
         if j >= a:
@@ -49,6 +54,10 @@ def compact(a):
         else:
             col = range(-a, 0)
         for i in col:
+            if shrink_caps and j in (0, 1, a-1):
+                label = i+20 if j == a-1 else i
+                if left <= label <= right:
+                    continue
             cell = point(i, j)
             assert cell not in cells
             cells[cell] = (i, j)
@@ -80,6 +89,16 @@ def compact(a):
         e = edge(point(-a,row), point(-22,row))
         assert e not in es
         es.add(e)
+
+    if shrink_caps:
+        # Both outer cap-ladder ports are on the same row; positive edge
+        # parity is x for row 1 and x+1 for the shifted top row.
+        delta, row = (0,1) if (left-1) % 2 else (-20,a-1)
+        cap_edges = (edge(point(left-1,0), point(right+1,0)),
+                     edge(point(left-1+delta,row), point(right+1+delta,row)))
+        for e in cap_edges:
+            assert e not in es and all(x in cells for x in e)
+            es.add(e)
 
     G = {side*m+x: [] for x in cells for side in (0,1)}
     for x,y in es:
