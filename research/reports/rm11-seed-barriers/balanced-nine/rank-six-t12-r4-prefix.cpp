@@ -114,8 +114,10 @@ int main(int argc,char**argv){
   unsigned omega=0;
   vector<int> X;
   for(int x=0;x<16;x++){
-   if((Y[x][0]+8)%3)omega|=1u<<x;
-   else for(int j=0;j<4;j++)if(!extra[Y[x][j]].empty())X.push_back(4*x+j);
+   for(int j=0;j<4;j++){
+    if((Y[x][j]+8)%3)omega|=1u<<x;
+    else if(!extra[Y[x][j]].empty())X.push_back(4*x+j);
+   }
   }
   vector<vector<int>> modes;
   vector<int> tag;
