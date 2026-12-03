@@ -1,4 +1,4 @@
-# Deviation fourteen: exact frontier for rank-six weight 128
+# Deviation fourteen is excluded for rank-six weight 128
 
 The [deviation-twelve closure](RANK-SIX-WEIGHT128-DEVIATION12-FRONTIER.md)
 leaves even deviations 14 through 20. At deviation
@@ -91,17 +91,36 @@ color counts are only a search filter.
   admit no row. At rank five support 18 is excluded
   at both budgets. Support 12 is excluded at m=18;
   at m=22 just one of its two orbits survives the
-  three-tag minimum-row replay.
+  three-tag minimum-row replay. On that orbit no row
+  has at most two exterior terms, using the full ten
+  surplus lows. Thus all rows use at least three.
+  The combined exterior count is at most ten, so no
+  row can use more than four. The exact four-tag join
+  checks 13,552 magnitude vectors and finds no triple
+  of weight 100 with surplus ten.
 * One flip: the 16 rank-five mean orbits of support
   22 have no tight triple. The support-16 orbit
-  has no clean row at m=18.
+  has no clean row at m=18. At m=22 its six surplus
+  lows allow at most three exterior tags. The exact
+  signed replay finds 196 vectors but no triple at
+  weight 102 and surplus six.
 * Zero flips: the rank-four orbit and the six
   rank-five support-20 orbits have no required clean
   row. The rank-five support-14 orbit is excluded at
-  m=18 by the minimum-row test.
+  m=18 by the minimum-row test. At m=22, its eight
+  surplus lows allow at most four exterior tags. The
+  15,760 vectors give no triple at weight 104 and
+  surplus eight. At rank six, 866,880 sign-compatible
+  forms give 216,720 distinct means and just two
+  affine orbits, both with support 20. The required
+  exterior-clean row does not exist in either orbit.
 
-This is exact computer-assisted partial progress,
-not Lean verification or a solution to the residue.
+The exact replays therefore close deviation fourteen.
+The rank-six weight-128 residue still allows deviations
+16, 18 and 20. This is not Lean verification or a solution
+to the full residue or the unrestricted conjecture.
 Replay: `python3 rank-six-t14-frontier.py` with Python 3
 and a C++20 compiler. `CXXFLAGS=-march=native` enables
 hardware population counts on supported compilers.
+
+Independent phase control: `python3 rank-six-t14-gram-control.py`.
