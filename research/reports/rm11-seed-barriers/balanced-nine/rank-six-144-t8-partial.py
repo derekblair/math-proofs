@@ -70,10 +70,10 @@ with TemporaryDirectory() as tmp:
             surplus=m-q
             if surplus<6 and all(map(pure,A)):
                 print(w,r,m,q,'excluded by pure exterior hyperplane')
-            elif (w,r,m,q) in ((0,5,28,26),(0,5,32,32),(1,4,28,28)):
+            elif (w,r,m,q) in ((0,4,28,20),(0,4,32,32),(0,5,28,26),(0,5,32,32),(1,4,28,28)):
                 R=[align(list(map(int,line.split())),2) for line in
                    call('compress',inp=data(A)).splitlines()]
-                k=2 if (r,m)==(5,28) else 1
+                k=2 if (r,m) in ((5,28),(4,32)) else 1
                 assert len(R)==k
                 lines=call('join',surplus,112-m//2-2*w,surplus//2,inp=data(R)).splitlines()
                 assert lines==[*[f'root {i} joined 0' for i in range(1,k+1)],
