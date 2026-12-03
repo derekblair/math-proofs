@@ -100,3 +100,18 @@ The B1/B4 generator ports and the B2/B3 bridges are the critical path, not Lean 
 - Still unwritten (the blocker for the unconditional theorem): every OpenCell9 discharge needs its cell bridge from (G, C, U) to the
   finite checkers. That is B1 (4,3): QTree/go6 completeness, Aut(F) transport, vector-filter soundness. B2 (7,0): Δ=9 w70d tree + bridge. B3 (2,5)/(1,6):
   e-embedding, Norm, DeltaLe3, attachment exhaustiveness, SCCyc, part41, counting. B4 (3,4): Big34_9/8 + genU(3). B5: (5,2) (6,1) (3,3) (4,2) (5,0) (5,1) (6,0) (0,7).
+
+## Status update 2026-12-03 14:06 PST — B5: (4,2) (5,0) (5,1) (6,0) discharged; (4,3) link queued
+- **K4D9F.B5 `le42_of_cells9`**: |C| ≤ 42 from **9** open-cell hypotheses (0,7) (1,6) (2,5) (3,3) (3,4) (4,3) (5,2) (6,1) (7,0). rc=0;
+  K4D9F.AxB5: `#print axioms` = [propext, Classical.choice, Quot.sound], `#audit_axioms` over K4D9F/K4D9V/K4D9X + cell42 (145 constants) standard only.
+  - (4,2): K4D9P.Cell42.Comp (`comp_shape9_2`: T = 2, E ≥ 10 ⇒ |Wset| ≤ 5) + Cell42.Main (`cell42_d9`: E ≤ 9 closeLow, E = 10 ⇒ Q = K₅ ⇒ the (4,3) K₅ job) + K4D9F.C42.
+  - (5,0): K4D9F.Cell50 (hand: n_x ≥ 7, e(G[U]) ≤ 2, cyclic non-edge 4-tuple + sharp lemma; port of K4D10F.Cell51).
+  - (5,1): K4D9V (w51d9/s5_9.py + gen5_9.py: w5 at D = 9, 156 leaves, 0 open, no K4P; 13 tree modules + Defs/Var/Graph).
+  - (6,0): K4D9X (w60d9/s6_9.py + gen6_9.py: w6d at D = 9, 1089 leaves, 0 open, no K4P; 124 tree modules + Defs/Var/Graph).
+    The generators use a private-import firewall (each tree module imports Var + its child modules privately); the heavy
+    `w6_fffff*` subtree is emitted one small theorem per module (two over-cap attempts logged in k4d10/lean/notes/overcap.log).
+- (4,3) link: generator cell43/gen_link9.py also emits K4D9P.Cell43.Main9 (cell43_d9); K4D9F.C43 (openCell9_43) and K4D9F.Main12
+  (12 hypotheses) are written; lean_probe/buildL43_list.txt (1,879 modules) is queued in queue9.txt after buildB1.
+- Neon review 3 (REVIEW_K4D9_LEAN3.md): mathematically 0 errors in the (4,3) glue, gen_link9.py, (4,2), (5,0), (5,1), (6,0), K4D9F;
+  1 BLOCKING compile bug (w5_/w6_ root name) and 2 MINOR — all already fixed (see PLAN_K4D9_ERRATA.md L3-*).
+- Next: NU-generic genU layer (Neon design DESIGN_NU.md, in progress) for (3,3), (3,4), (5,2), (6,1); then B2 (7,0), B3 (2,5)/(1,6), (0,7).

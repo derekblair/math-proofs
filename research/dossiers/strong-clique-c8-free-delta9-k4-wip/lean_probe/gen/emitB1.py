@@ -12,7 +12,7 @@ import sys, json, os, time
 sys.setrecursionlimit(100000)
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from ctx import Ctx, pjRaw, upTab, capU, popc, mem, nsub
-OUT = os.path.abspath(sys.argv[1]); V = json.load(open(os.path.join(HERE, 'vectors43.json')))
+OUT = os.path.abspath(sys.argv[1]); V = json.load(open(os.path.join(HERE, os.environ.get('VFILE', 'vectors43.json'))))  # VFILE: extra vector lists (K5)
 FR = int(sys.argv[2]) if len(sys.argv) > 2 else 0; TO = int(sys.argv[3]) if len(sys.argv) > 3 else len(V)
 CUT = 100
 def lp(ps): return '[' + ', '.join('(%d, %d)' % tuple(p) for p in ps) + ']'
@@ -171,7 +171,7 @@ for k in range(FR, min(TO, len(V))):
                 if os.path.exists(f): os.remove(f)
         del order[n0:]; order.extend(keep); r6.append(k)
     if (k - FR) % 200 == 0: print('vec', k, 'leaves so far', tl, 'modules', len(order), 'sec', round(time.time() - T0), flush=True)
-open(os.path.join(HERE, 'b1_modules_%d_%d.txt' % (FR, TO)), 'w').write('\n'.join(order) + '\n')
-json.dump(index, open(os.path.join(HERE, 'b1_index_%d_%d.json' % (FR, TO)), 'w'))
-json.dump(r6, open(os.path.join(HERE, 'b1_r6_%d_%d.json' % (FR, TO)), 'w'))
+open(os.path.join(HERE, os.environ.get('PFX', 'b1') + '_modules_%d_%d.txt' % (FR, TO)), 'w').write('\n'.join(order) + '\n')
+json.dump(index, open(os.path.join(HERE, os.environ.get('PFX', 'b1') + '_index_%d_%d.json' % (FR, TO)), 'w'))
+json.dump(r6, open(os.path.join(HERE, os.environ.get('PFX', 'b1') + '_r6_%d_%d.json' % (FR, TO)), 'w'))
 print('done vectors', FR, TO, 'R6-deferred', len(r6), 'leaves', tl, 'modules', len(order), 'sec', round(time.time() - T0))

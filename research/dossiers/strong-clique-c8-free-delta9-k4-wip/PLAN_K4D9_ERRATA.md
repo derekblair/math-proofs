@@ -79,3 +79,11 @@ Revised Phase 0 (in order; any failure is NO-GO for Lean and means going back to
     that it accepts standard constants and rejects K4D9B.AxL.Bad.usesBad (a deliberate axiom; built rc=0). gen0b/emitax.py emits
     K4D9B.AxL.A (all 528 attachment modules) and K4D9B.AxL.Z (all other B0 modules: Roots → every P part, S/Q/D/T10, Att, AttDeg,
     WF). They are queued as lean_probe/buildB0x_list.txt right after B0.
+
+## Errata from REVIEW_K4D9_LEAN3.md (Neon review 3 of the (4,3) glue + B5 cells: mathematically 0 errors) — 2026-12-03 14:06 PST
+- L3-B1 (BLOCKING, compile only): K4D9V.Graph called `w5_` while gen5_9.py emitted `w6_`. **Fixed** before the review finished:
+  gen5_9.py has ROOT = "w5_" and the K4D9V tree was regenerated; K4D9V.Graph and K4D9F.B5 compile (rc=0).
+- L3-m1 (MINOR): stale Δ = 10 K4P thresholds behind NOK4=1 in s5_9.py / s6_9.py. **Fixed:** NOK4=0 now exits unless
+  ALLOW_D10_K4P=1 (only for reproducing the Δ = 10 tree); outputs unchanged (tree6_9.pkl byte-identical, s5_9 156 leaves / 0 open).
+- L3-m2 (MINOR, cosmetic): copy-paste names/docstrings. **Fixed:** `K4D9V.w50Closes_of_graph`; header notes in s5_9.py/s6_9.py.
+- L3-I (INFO): QT.E10.Root has 730 flat imports; measured 329 MiB, so no restructuring is needed.
