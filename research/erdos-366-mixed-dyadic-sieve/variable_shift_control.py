@@ -138,19 +138,22 @@ def iroot(n,e):
     return a
 
 
-def search(D,X):
+def search(D,X,offset=(1,0),accept=lambda t,n:True):
     best=None
+    cap=X//norm(offset)
+    if D*D>=X:return best,[0,0,0]
     stats=[0,0,0]
     for e in (3,4,5):
         i,j=sorted({3,4,5}-{e})
-        for a in disc(iroot(X,e+i)):
+        for a in disc(iroot(cap,e+i)):
             U=norm(a)
-            V=min(iroot(X//U**(e+i),j),iroot(X//U**i,e+j))
+            V=min(iroot(cap//U**(e+i),j),iroot(cap//U**i,e+j))
             for b in disc(V):
                 M=norm(b)
-                if gcd(*times(power(a,i),power(b,j)))!=1:continue
+                C=times(offset,times(power(a,i),power(b,j)))
+                if gcd(*C)!=1:continue
                 if X < U**i*M**j:continue
-                Z=times(power(a,i),power(b,j))
+                Z=C
                 Q=isqrt(iroot(X//norm(Z),e))
                 for unit in ((1,0),(0,1),(-1,0),(0,-1)):
                     K=times(unit,Z)
@@ -160,7 +163,8 @@ def search(D,X):
                         if norm(z)<max(U,M):continue
                         t,v=times(K,power(z,e))
                         assert v==D
-                        if t<=0 or t*t+D*D>X or gcd(t,D)>1:continue
+                        n=t*t+D*D
+                        if t<=0 or n>X or gcd(t,D)>1 or not accept(t,n):continue
                         best=t if best is None else min(best,t)
                         stats[2]+=1
     return best,stats
