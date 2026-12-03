@@ -17,3 +17,16 @@ g++ -O3 -std=c++17 anneal.cc -o anneal && ./anneal 23 25000
 ~~~
 
 No Lean check. No result about existence or nonexistence of a completion avoiding 32 or larger powers.
+
+## An exact local impossibility for the fixed pairing
+
+Changing only the 15 cyclic shifts of the displayed completion, while keeping its 15 unordered pairs of subdivision positions fixed, cannot avoid all four lengths 4, 8, 16, and 32. The certificate fixed_witnesses.jsonl contains just **25 concrete lifted cycles**. For each witness, the verifier reconstructs only its named matching orbits and the immutable graph, checks the actual cycle length and distinct vertices, and extracts the exact conjunction of shifts that makes that witness appear. Avoiding it means not choosing all those shifts simultaneously. Unit propagation on the 25 resulting forbidden conjunctions gives a contradiction at the root, without making any shift decision. No numerical solver is trusted for the final infeasibility check. It is only an obstruction for this particular pairing.
+
+The discovery program mitm.cc enumerates even-length cycles by joining two internally vertex-disjoint simple half-paths with the same root and endpoint. Deck translations let it examine only one root sheet for a minimum-base vertex. It tags each witness by the matching orbits on it. lazy.py feeds only checked witness supports back as matching constraints. The restricted run first generated 1,720 valid cuts; the independent proof checker extracted 25 sufficient ones. The unrestricted heuristic did not find a completion in 80 rounds, which is not a certificate of nonexistence.
+
+~~~sh
+python fixed_verify.py
+g++ -O3 -std=c++17 mitm.cc -o mitm
+# Optional discovery replay (SciPy):
+python lazy.py --fixed --witnesses raw-witnesses.jsonl
+~~~
