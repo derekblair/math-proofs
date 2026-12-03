@@ -3,11 +3,11 @@
 Let (p(b,a)=\Pr[b<a]) in a uniformly random linear extension of a finite poset. For incomparable (a,b), write (a\triangleleft b) when
 `D(a) ⊆ D(b)` and `U(b) ⊆ U(a)`, with at least one strict inclusion, where the sets are the strict downsets and upsets. The weak version allows equality. In the same notation, ordered comparable elements also satisfy the same neighborhood inclusions.
 
-**Theorem.** For an incomparable weak critical pair (x\triangleleft y) and every third element (z),
+**Theorem.** For an incomparable weak critical pair with x in the forward position and every third element z,
 $
 2p(y,x) \le p(z,x)+p(y,z).
 $
-It is strict if the critical pair is not twins and `{x,y,z}` is a poset antichain. Consequently, in a strict transitive majority order, **any** nonadjacent pair attaining maximum reversal probability and any element between its endpoints form an antichain in the neighborhood-dominance order, not just in the original poset. In particular, dominance width two is sufficient for some adjacent pair to attain the exact global balance constant; this does not itself lower-bound that constant by one third.
+It is strict if the critical pair is not twins and `{x,y,z}` is a poset antichain. Consequently, in a strict transitive majority order, **any** nonadjacent pair attaining the positive maximum reversal probability and any element between its endpoints form an antichain in the neighborhood-dominance order, not just in the original poset. In particular, dominance width two in a nonchain is sufficient for some adjacent pair to attain the exact global balance constant; this does not itself lower-bound that constant by one third.
 
 ## The exact swap-defect identity
 
