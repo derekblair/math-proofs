@@ -170,3 +170,9 @@ w4=(5,1,1,2,2,24); g4=(1,1,0)
 assert tuple(dot(w4,x) for x in W)==(8,8,26,28,32,32,6)
 assert sorted({dot(w4,v) for v in literal(lift(g4))})==[6,24,26,28,48,72,96]
 print("Four-cycle profiles:",len(profiles4),"counts:",counts4)
+
+# The cyclic proof covers arbitrary three-sheet permutation labels.
+parity=[tuple(x%2 for x in z[3:]) for z in Z]
+assert set(parity)==set(product(range(2),repeat=3))-{(0,0,0)}
+assert all(any(dot(parity[j],v)%2 for j in ids)
+           for ids in combinations(range(7),4) for v in parity)
