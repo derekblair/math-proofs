@@ -23,7 +23,7 @@ def lift {n : Nat} (hn : 0 < n) (p : Fin n → V) (v : V → V → F)
 theorem phase_next {n : Nat} (hn : 0 < n) (v : Nat → F)
     (hret : phase v n = 0) (i : Fin n) :
     phase v (next n hn i).val = phase v i.val + v i.val := by
-  unfold next
+  change phase v ((i.val + 1) % n) = phase v i.val + v i.val
   by_cases h : i.val + 1 < n
   · simp only [Nat.mod_eq_of_lt h]
     exact Finset.sum_range_succ v i.val
