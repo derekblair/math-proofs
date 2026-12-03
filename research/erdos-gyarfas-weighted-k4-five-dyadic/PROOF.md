@@ -37,3 +37,9 @@ The second, fourth, and fifth force a power-of-two cycle by the same compressed-
 For the pattern (0,1,4,5), assign edge lengths (5,1,1,2,2,24) and gains (1,1,0). The base lengths are (8,8,26,28,32,32,6) and the lifted spectrum is (6,24,26,28,48,72,96). Neither spectrum includes a power of two. These examples disprove the stated forcing properties only, not Erdős–Gyárfás.
 
 Run `python verify.py` with SymPy. The rank, incidence identities, and feasibility coefficients use exact rational arithmetic; the only unbounded step is the proved gap compression. There is no end-to-end Lean formalization and no guarantee for iterating these covers over a general graph.
+
+## 4. Five circuits do not survive two successive cyclic triple covers
+
+For edge lengths **(1,8,3,119,4,5)** in the same order, the base lengths are (128,8,16,128,128,18,134): exactly five are dyadic. Give the star edges zero voltage and the chords 12,13,23 respectively voltages (0,1), (1,0), (2,0) in (Z/3)². The resulting nine-sheet cover is connected, since those gains generate (Z/3)². Quotienting by either coordinate subgroup shows it is a composition of two cyclic triple covers. Yet its 36-vertex weighted core contains no simple dyadic cycle. This separation is about two cover steps, not a contradiction to the one-cover theorem or to Erdős–Gyárfás, since the expanded counterexample has degree-two vertices.
+
+The independent `python verify_nine_sheet.py` searches exactly the eleven lengths 4 through 4096 that are powers of two, bounded by 36·119=4284. It preserves a visited set of the actual lifted vertices. Every cycle has a root whose base index is the least that occurs, and a deck translation sends that root to its zero fiber, so four root choices suffice. A separate C++ search returned the same negative result before the standalone replay was written.
