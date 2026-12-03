@@ -10,6 +10,7 @@ structure Phase where
   neg : Bool
   u : Int
   v : Int
+  deriving Inhabited
 
 def ident : Phase := ⟨0, 0, 0, false, 0, 0⟩
 def sign (b : Bool) : Int := if b then -1 else 1
