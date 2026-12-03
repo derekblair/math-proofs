@@ -307,7 +307,22 @@ def tests():
         sol,w=lll_block(A,B,delta,Q,y0,H,d,s,P0,Cd)
         assert (1,y0+3) in sol
         widths.append((d+s,H,float(w)))
+    canonical=[]
+    for A,B,Q,delta in [(1,16,1<<24,1),(8,1,1<<26,-1),(27,32,1<<28,1)]:
+        H,P0,Cd=block_size(A,B,Q,20,12)
+        assert H>=16
+        y0=Q+190
+        got,w=lll_block(A,B,delta,Q,y0,H,20,12,P0,Cd)
+        expected=set()
+        for y in range(y0,y0+H):
+            n=B*y**3+delta
+            x=isqrt(n//A)
+            if x>0 and A*x*x==n:
+                expected.add((x,y))
+        assert got==expected
+        canonical.append((A,B,H))
     print(tested,"full finite search controls; 40 literal fixed-pair controls")
+    print('32-dimensional actual kernel pairs (A,B,H):',canonical)
     print("positive thin LLL blocks (dimension, H, verified width):",widths)
 
 if __name__=="__main__":
