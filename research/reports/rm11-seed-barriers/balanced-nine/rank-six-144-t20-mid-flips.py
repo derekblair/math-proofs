@@ -34,6 +34,7 @@ EXPECTED={
  (5,4):set(),(5,5):{(20,18)},(5,6):{(20,18)},
  (4,4):{(16,4),(20,4),(16,16),(20,16),(24,16)},
  (4,5):{(16,10),(20,10),(16,16),(20,16),(24,16),(24,22),(28,22)},
+ (4,6):{(16,13),(16,16),(20,13),(20,16),(20,19),(24,16),(24,22)},
  (3,5):{(20,20)}, (3,6):{(20,17),(20,20),(24,17),(24,20)},
  (2,5):{(16,12),(20,12),(20,18),(24,18),(24,24)},
  (0,5):{(20,20),(24,20)},(0,6):{(20,20)},(1,5):set(),
@@ -43,6 +44,7 @@ with TemporaryDirectory() as tmp:
     for k,f in {
         'shapes':'144-affine-shapes-point','gram':'144-gram-factored','compress':'affine-compress-safe',
         'join':'144-t8-tag-join','tag':'144-t12-marked-row',
+        'aut':'144-t12-aut-generators','row':'144-t12-row-dump','mixed':'144-t16-mixed-oriented-join',
     }.items():
         E[k]=str(Path(tmp)/k)
         run(['c++','-O3',*os.environ.get('CXXFLAGS','').split(),'-std=c++20',
@@ -109,6 +111,12 @@ with TemporaryDirectory() as tmp:
             b=m-q
             R=collapse(A)
             for Y in R:
+                if (w,r,m,q)==(4,6,24,16):
+                    mixed=run(['python3',str(P/'rank-six-144-t16-mixed-replay.py'),
+                        str(b),'98','4',E['compress'],E['aut'],E['row'],E['mixed']],
+                        input=data([Y]),text=True,stdout=PIPE,check=True).stdout
+                    assert mixed.splitlines()[-1]=='mixed scalar profiles 8 triples 0'
+                    continue
                 if (w,r,q)==(4,4,4):
                     Z=[i for i,y in enumerate(Y) if y==-4]
                     assert len(Z)==4 and Z[0]^Z[1]^Z[2]^Z[3]==0
