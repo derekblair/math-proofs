@@ -75,10 +75,13 @@ slice to a quadratic in eight dimensions means choosing
 an affine sign (character l and constant z) on the other
 slice. Such an extension is bent exactly when l shifts
 the support hyperplane to its complement. At each
-unpaired correction point x, the bent-dual sign in the
-normalized spatial slice must be a(x); explicitly this
-checks W(x)+zW(x+l)=16a(x). None of these extensions
-matches all seven correction signs.
+unpaired correction point x, the bent-dual sign at its
+actual lift must be a(x). Explicitly, the replay allows
+W(x)+zW(x+l)=16a(x) or W(x)−zW(x+l)=16a(x) independently
+at each point. This relaxes constraints on actual lift
+choices, including when they are not in one spatial slice.
+No extension matches all seven correction signs even in
+this relaxation.
 
 Both replays require only standard C++20:
 ```sh
