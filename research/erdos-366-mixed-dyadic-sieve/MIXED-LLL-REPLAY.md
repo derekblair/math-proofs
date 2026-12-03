@@ -1,0 +1,30 @@
+# End-to-end exact mixed search without an integer-programming oracle
+
+The finite mixed search in [MIXED-LATTICE.md](MIXED-LATTICE.md) also admits a direct [LLL](https://doi.org/10.1007/BF01457454) implementation. Replace the affine-span step by one certified short normal vector. This keeps exponent 159/482: the required tightening of the volume depends only on the fixed dimension, so it shrinks every admissible block length by at most a constant factor, with the same direct-scan fallback. The continued-fraction and batched tail phases are unchanged.
+
+## A short normal gives a single integer affine value
+
+Write a rational affine box as p+M[0,1]^D with invertible rational M whose columns are its edge vectors. Its volume is V=|det M|. Clear denominators in the row basis of M, apply ordinary exact LLL with parameter 3/4, and undo the common scale. The first reduced basis vector v is a nonzero integer row combination λM. If b_i* are the Gram–Schmidt vectors of the reduced row basis then ||b_i*||² ≥ (1/2)||b_(i−1)*||². Multiplying gives
+```
+||v||_2 ≤ 2^((D−1)/4) V^(1/D),
+||v||_1 ≤ sqrt(D) 2^((D−1)/4) V^(1/D).
+```
+Require V≤1/(2^(D²) D^D), which makes the last width strictly less than one. For any box point z, λz lies in the explicitly computable rational interval
+```
+[ λp + sum(min(0,v_i)), λp + sum(max(0,v_i)) ].
+```
+If it contains no integer, the box has no integer point. Otherwise every integer point lies on the affine hyperplane λz=k for the unique integer k in that interval. The checker recomputes the entire normal vector, interval width, and integer cut over exact rationals before trusting any LLL output. It then eliminates x exactly as in the earlier proof and tests every rational integer root against the original equation.
+
+All integer basis operands have O(log X) bits for fixed d,s; the shortest-row guarantee and bit-polynomial LLL mean polylogarithmic cost per block. The additional volume multiplier affects only the constants in choosing H, not the bit exponent. No approximate feasibility oracle is needed.
+
+## Reproduce the reference
+
+The Python driver uses SymPy for exact polynomial arithmetic. The optional C++ backend uses GMP rational arithmetic for LLL; its first row coefficients are checked in Python so an invalid or too-wide result cannot silently certify a box. To use the portable exact Python LLL fallback rather than the optional C++ backend, omit the environment variable. It can be substantially slower. Some versions of SymPy's pure-Python MPQ rounding need a local exact-floor workaround; the script applies it only during its isolated call.
+
+```sh
+g++ -O2 -Wall -Wextra -Werror mixed_exact_lll.cc -lgmpxx -lgmp -o mixed_exact_lll
+MIXED_LLL_BACKEND=./mixed_exact_lll python mixed_lattice_lll.py
+MIXED_LLL_BACKEND=./mixed_exact_lll python mixed_lattice_lll.py 1000000000000
+```
+
+The exact C++-backed replay passes 50 complete small-cutoff/orientation comparisons under five kernel partitions, 40 independent fixed-pair scans, and recovers known positive points in actual LLL blocks of dimensions 3, 5, 11, and 32. The dimension-32 case uses a six-position block with verified width less than 10^(−18). These are correctness controls. The reference exercises all three phases, but uses ordinary library arithmetic and no tuned crossover; it is not a claim of a practical performance gain, a stronger cutoff, Lean verification, or a resolution of the infinite question.
