@@ -92,7 +92,7 @@ function solvePair(A, B, X, k, report) {
 }
 
 function search(X, k = 3, T = undefined, batchLength = undefined, onMatch = undefined) {
-  if (X < 1n || !Number.isSafeInteger(k) || k < 3) throw Error("bad parameters");
+  if (X < 1n || !Number.isSafeInteger(k) || k < 2) throw Error("bad parameters");
   const e = BigInt(k);
   if (T === undefined) T = root(X ** (e + 1n), 2n * e + 1n);
   if (T < 1n || T > X) throw Error("invalid kernel threshold");
@@ -181,7 +181,7 @@ if (process.argv.length > 2) {
     "oriented large-kernel tests",s.tail,"least hit",String(s.minimum));
 } else {
   let checks=0, nontrivial=0;
-  for (const k of [3,4,5]) {
+  for (const k of [2,3,4,5]) {
     // Test the approximation directly, even where the open search has no positive witness.
     for (let A=1n; A<=45n; A++) for (let B=1n; B<=45n; B++) {
       const r = new Set(), s = new Set(), X=100000n, e=BigInt(k);
