@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 P = Path(__file__).resolve().parent
 with TemporaryDirectory() as d:
     E = {}
-    for name in ('r4-orbit', 'r4-prefix', 'r5-marked-orbit', 'r5-signed-pairs'):
+    for name in ('r4-orbit', 'r4-prefix', 'r5-marked-orbit', 'r5-signed-pairs', 'r6-gram', 'r6-compress'):
         exe = E[name] = str(Path(d) / name)
         run(['c++', '-O3', '-std=c++20', str(P / f'rank-six-t12-{name}.cpp'),
              '-o', exe], check=True)
@@ -36,5 +36,36 @@ with TemporaryDirectory() as d:
     R = {w: call('r5-marked-orbit', w, 5) for w in (1, 2)}
     assert [len(R[1]), len(R[2])] == [5, 15]
     check('r5-signed-pairs', R[1], 0, 102, [0]*5)
-    check('r5-signed-pairs', R[1], 4, -1, [1, 1, 1, 1, 0])
+    check('r5-signed-pairs', R[1], 4, 100, [0]*5)
     check('r5-signed-pairs', R[2], 2, -1, [0]*15)
+    Z = call('r5-marked-orbit', 0, 5)
+    S = {n: [row for row in Z if omega(row)==n] for n in (12,18,24)}
+    assert [len(S[n]) for n in sorted(S)] == [1,1,13]
+    check('r5-signed-pairs', S[24], 0, 102, [0]*13)
+    for n, budgets in ((12,(4,8)),(18,(2,6))):
+        for b in budgets:
+            check('r5-signed-pairs', S[n], b, -1, [0])
+    bank = call('r6-compress', data='\n'.join(call('r6-gram'))+'\n')
+    assert len(bank)==5
+    A = {21:[],24:[]}
+    for row in bank:
+        Y=list(map(int,row.split()))
+        O={x for x,y in enumerate(Y) if (y+8)%3}
+        fam=[]
+        for a in range(1,64):
+            for b in range(a+1,64):
+                if b>(a^b):
+                    continue
+                H=[0,a,b,a^b]
+                for x in range(1,64):
+                    if x not in H:
+                        H.extend(x^t for t in H[:])
+                assert len(set(H))==64
+                n=sum(any(x in O for x in H[i:i+4]) for i in range(0,64,4))
+                fam.append((n,tuple(Y[x] for x in H)))
+        assert len(fam)==651
+        _,T=min(fam)
+        A[len(O)].append(' '.join(map(str,T)))
+    assert [len(A[n]) for n in (21,24)]==[1,4]
+    check('r4-prefix', A[24], 0, 102, [0]*4, 0)
+    check('r4-prefix', A[21], 3, 102, [0], 1)
