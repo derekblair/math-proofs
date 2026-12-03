@@ -28,6 +28,9 @@ with TemporaryDirectory() as d:
     check('r4-prefix', R[0][1:], 0, 102, [0, 0])
     check('r4-prefix', R[0][:1], 4, 106, [0])
     check('r4-prefix', R[0][:1], 8, -1, [0])
+    assert call('r4-prefix',12,-2,4,data=R[0][0]+'\n')==[
+        '2 2 0 12 46 1024','2 2 2 2 32 147456','4 0 2 2 32 73728',
+        'root 1 row 1','joined 1/1']
     check('r4-prefix', R[1], 0, 102, [0])
     check('r4-prefix', R[1], 4, 100, [0])
     check('r4-prefix', R[2], 0, 102, [0, 0, 0])
