@@ -54,14 +54,9 @@ open Mathproofs.PetersenCyclicNine
 set_option maxRecDepth 16384
 set_option maxHeartbeats 0
 
-def circuitTags (E : List Edge) (w : List Nat) : List (Int × Int) :=
-  (steps w).filterMap (fun (a,b) => edgeTag E a b)
-
-def incidenceTags (T : List (Int × Int)) (i : Fin 135) : F :=
-  Int.cast <| (T.map (fun (k,s) => if k == (Int.ofNat i.val) then s else 0)).sum
-
-def incidence135 (E : List Edge) (w : List Nat) : Fin 135 → F :=
-  incidenceTags (circuitTags E w)
+def incidence135 (E : List Edge) (w : List Nat) (i : Fin 135) : F :=
+  Int.cast <| (((steps w).filterMap (fun (a,b) => edgeTag E a b)).map
+    (fun (k,s) => if k == (Int.ofNat i.val) then s else 0)).sum
 
 def longValid (E : List Edge) (w : List Nat) : Bool :=
   (w.length == 16 || w.length == 32) && w.eraseDups.length == w.length &&
@@ -96,35 +91,24 @@ for i,(w,F) in enumerate(R['1']['last']):
  E=build(w); W=six(F)
  D={ (a,b):(k,1)for k,(a,b) in enumerate(E)} | { (b,a):(k,-1)for k,(a,b) in enumerate(E)}
  V=[]
- tags=[]
  for t in W:
   a=[0]*135
-  T=[]
   for x,y in zip(t,t[1:]+t[:1]):
-   k,s=D[x,y];a[k]=(a[k]+s)%3;T.append((k,s))
+   k,s=D[x,y];a[k]=(a[k]+s)%3
   V.append(a)
-  tags.append(T)
  for j,x,y in ((3,1,0),(4,0,1),(5,1,1)):
   assert V[j]==[(z+x*a+y*b)%3 for z,a,b in zip(V[2],V[0],V[1])]
  P.append(f'''
 def edges{i} : List Edge := {[(a,b,j)for j,(a,b) in enumerate(E)]}
 def cycles{i} : Fin 6 → List Nat := ![{", ".join(str(w)for w in W)}]
-def tags{i} : Fin 6 → List (Int × Int) := ![{", ".join(str(t)for t in tags)}]
-def forms{i} (j : Fin 6) : Fin 135 → F := incidenceTags (tags{i} j)
-
-theorem tags_ok{i} : ∀ j, circuitTags edges{i} (cycles{i} j) = tags{i} j := by decide
-theorem forms_eq{i} (j : Fin 6) : forms{i} j = incidence135 edges{i} (cycles{i} j) := by
-  unfold forms{i} incidence135
-  rw [tags_ok{i} j]
+def forms{i} (j : Fin 6) : Fin 135 → F := incidence135 edges{i} (cycles{i} j)
 
 theorem valid{i} : ∀ j, longValid edges{i} (cycles{i} j) = true := by decide
 theorem eqA{i} : ∀ j, forms{i} 3 j = forms{i} 2 j + forms{i} 0 j := by decide
 theorem eqB{i} : ∀ j, forms{i} 4 j = forms{i} 2 j + forms{i} 1 j := by decide
 theorem eqAB{i} : ∀ j, forms{i} 5 j = forms{i} 2 j + forms{i} 0 j + forms{i} 1 j := by decide
-theorem cover{i} (w : Fin 135 → F) :
-    ∃ j, dot (incidence135 edges{i} (cycles{i} j)) w = 0 := by
-  obtain ⟨j,h⟩ := six_hits forms{i} eqA{i} eqB{i} eqAB{i} w
-  exact ⟨j, forms_eq{i} j ▸ h⟩
+theorem cover{i} (w : Fin 135 → F) : ∃ j, dot (forms{i} j) w = 0 :=
+  six_hits forms{i} eqA{i} eqB{i} eqAB{i} w
 ''')
 P.append('''#print axioms six_values
 #print axioms six_hits
