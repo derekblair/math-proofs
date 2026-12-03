@@ -82,3 +82,16 @@ only (19,0) at d=174.
 
 Run **python3 rank-eight-small-low-exclusion.py** with C++20
 to replay the small signed supports and pair counts.
+
+## The half-distance 172 gap
+
+At d=172, z=84, so m+w=22, and the possible (m,w) are
+(21,1), (19,3), (17,5) and (15,7). The respective minimum
+unsigned ternary Walsh support sizes of the flip masks are
+256, 192, 176 and 136. The last two come from the exact
+tiny affine-support replay above; the first two follow
+from a point and from the unique three-point affine type.
+Each requires at least one fewer nonzero pair sum, more
+than the respective maxima 210, 171, 136 and 105.
+Therefore d=172 is impossible, even though the separate
+d=174 case with no flips is not decided.
