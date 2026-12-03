@@ -51,3 +51,4 @@ import Mathproofs.Combinatorics.LadderSignProfiles
 import Mathproofs.Combinatorics.LadderShearThreeRoster
 import Mathproofs.Combinatorics.K33ShearSignMatrices
 import Mathproofs.Combinatorics.PetersenClassEight
+import Mathproofs.Combinatorics.PetersenClassTenFinite
