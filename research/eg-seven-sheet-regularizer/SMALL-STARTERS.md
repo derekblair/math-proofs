@@ -45,3 +45,37 @@ python replay_through245.py through37-classes.jsonl replay-through245 small-proo
 ~~~
 
 Larger weights and symmetry-breaking additions remain outside this theorem. No minimum-degree-three counterexample or Lean claim follows from it.
+
+## Through 259 vertices
+
+The same catalogue has **56 classes through total weight 39**, corresponding
+to at most 259 expanded vertices. It adds six weight-38 classes (252 vertices)
+and six weight-39 classes (259 vertices). The latter have odd order, so cannot
+be cubic. None of the six even-order starters has a deck-invariant matching
+completion avoiding cycles of lengths 4, 8, 16, and 32.
+
+Four of the six weight-38 cases require only unary and binary exclusions.
+The remaining two have weights `(2,2,2,4,4,24)` and respective gains
+`(1,1,2)` and `(1,1,3)`. The first uses 14,205 literal cycle witnesses
+beyond binary. The second uses 9,317 explicit cycles with at least four
+matching-orbit supports, plus 302,534 independently validated ternary
+supports. The latter are stored as short triples of matching orbits, not as
+trusted obligations: the replay reconstructs the graph on 252 vertices
+and checks each by finding a literal simple dyadic cycle. Every retained
+exclusion is monotone under adding matching edges.
+
+The archive `larger-proof.tar.gz` has SHA-256
+`1551badf49ccdfff333086f9f5759e1a60a3ef839b078f82f1f2bf1322c1c2fa`.
+Replay the earlier 44 starter cases as above, then do:
+
+~~~sh
+python shape_scout.py through39-classes.jsonl --skip 44 --limit 39 --dest replay-through259
+python replay_through259.py through39-classes.jsonl replay-through259 larger-proof.tar.gz
+~~~
+
+The second command uses a separate Python exact-cover search after checking
+the cycle exclusions. Its optional pivot order changes traversal only, not
+the set of candidate matchings. The canonical starter prefix can be regenerated
+by the catalogue procedure linked above by filtering for weight at most 39.
+No claim is made about symmetry-breaking completions, larger starters, or
+the full Erdős–Gyárfás conjecture. This is not a Lean proof.

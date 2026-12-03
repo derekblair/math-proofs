@@ -33,7 +33,7 @@ def validate(rows,w,g):
         assert z-{None}==set(S)
         yield S
 
-def solve(w,g,unary,binary,larger):
+def solve(w,g,unary,binary,larger,checked_triples=(),prefix=()):
     n=sum(w)-2
     imm=graph(w,g,())
     dis={x[0]for x in validate(unary,w,g) if len(x)==1}
@@ -50,7 +50,7 @@ def solve(w,g,unary,binary,larger):
         assert k in (4,8,16,32) and len({a,b,c,d})==4
         i=idx[a,b,x];j=idx[c,d,y]
         bad[i]|=1<<j;bad[j]|=1<<i
-    sup=list(validate(larger,w,g))
+    sup=list(validate(larger,w,g)) + list(checked_triples)
     C=[[] for _ in E]
     for j,t in enumerate(sup):
         u=[idx[e]for e in t];m=sum(1<<i for i in u)
@@ -60,7 +60,8 @@ def solve(w,g,unary,binary,larger):
         nonlocal calls
         calls+=1
         if not open_set:return True
-        u=min((v for v in open_set),key=lambda v:(avail&inc[v]).bit_count())
+        u=next((v for v in prefix if v in open_set),None)
+        if u is None:u=min(open_set,key=lambda v:(avail&inc[v]).bit_count())
         B=avail&inc[u]
         while B:
             bit=B&-B;B-=bit
