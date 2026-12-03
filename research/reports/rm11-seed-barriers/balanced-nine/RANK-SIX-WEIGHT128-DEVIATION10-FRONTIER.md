@@ -1,3 +1,5 @@
+> **Audit correction.** The one- and four-flip exclusions below are withdrawn. They rely on the incorrectly scaled radical transform in the deviation-eight slice replays. The separate affine-basis support census, including the three- and five-flip exclusions, is unaffected.
+
 # Deviation ten: zero or two flips
 
 After the [deviation-eight exclusion](RANK-SIX-WEIGHT128-DEVIATION8-EXCLUSION.md),
@@ -55,3 +57,4 @@ deviation.
 
 Replay: `python3 rank-six-t10-frontier.py`, with C++20 and
 the four named source files in this directory.
+
