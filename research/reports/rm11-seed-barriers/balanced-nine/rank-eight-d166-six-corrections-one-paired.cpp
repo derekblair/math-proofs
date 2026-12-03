@@ -131,7 +131,7 @@ void solve(const Row&A){
      }
      match+=same&&pairedCount==requiredPaired;
      if(!same||pairedCount!=requiredPaired)continue;
-     if(requiredPaired==2)continue; // The claimed impossibility is before bent matching.
+     if(requiredPaired>=2)continue; // The claimed impossibility is before bent matching.
      std::vector<int> X;for(int x=0;x<64;x++)if(T[x])X.push_back(x);
      assert(X.size()==6);
      std::array<int,128> Q{};
@@ -189,7 +189,7 @@ void rec(int j,int lower){
 }
 int main(int argc,char** argv){
  if(argc>1)requiredPaired=std::atoi(argv[1]);
- assert(requiredPaired==1||requiredPaired==2);
+ assert(requiredPaired>=1&&requiredPaired<=5);
  init();
  for(e=1;e<=1;e++){
   rows=scalar=part=exact=match=quad=bent=0;rec(0,0);
