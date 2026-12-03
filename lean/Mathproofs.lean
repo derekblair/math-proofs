@@ -44,3 +44,4 @@ import Mathproofs.Combinatorics.ErdosGyarfasUniformTheta
 import Mathproofs.Combinatorics.ErdosGyarfasClassTwoBarbells
 import Mathproofs.Combinatorics.ErdosGyarfasRotationThree
 import Mathproofs.Combinatorics.ErdosGyarfasAngularRankOne
+import Mathproofs.Combinatorics.ErdosGyarfasCoupledThree
