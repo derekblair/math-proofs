@@ -58,9 +58,10 @@ theorem index_successor {m n : Nat} (hm : 0 < m) (hn : 0 < n)
       simp only [successor, dif_neg hi, dif_pos hr, linearIndex, Nat.add_zero, he,
         Nat.mod_eq_of_lt hh]
     · have hlast : r.val+1 = m := by omega
-      have he : r.val*n+i.val+1 = m*n := by
-        rw [← hlast, Nat.add_mul, Nat.one_mul]
+      have hb : r.val*n+i.val+1 = (r.val+1)*n := by
+        rw [Nat.add_mul, Nat.one_mul]
         omega
+      have he : r.val*n+i.val+1 = m*n := hb.trans (congrArg (fun x : Nat => x*n) hlast)
       simp only [successor, dif_neg hi, dif_neg hr, linearIndex, Nat.zero_mul,
         Nat.add_zero, he, Nat.mod_self]
 
