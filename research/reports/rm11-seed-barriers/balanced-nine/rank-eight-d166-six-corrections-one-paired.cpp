@@ -3,6 +3,7 @@
 #include <bit>
 #include <cassert>
 #include <cstdio>
+#include <cstdlib>
 #include <set>
 #include <vector>
 using Row=std::array<int,64>;
@@ -74,6 +75,7 @@ int rankQuadratic(std::array<int,128> truth){
 }
 
 long long rows,scalar,part,exact,match,quad,bent;
+int requiredPaired=1;
 void solve(const Row&A){
  ++rows;
  std::array<int,64> order{};
@@ -120,14 +122,16 @@ void solve(const Row&A){
        T[y]=(1-2*a)*u.T[pi[y]^z];
      }
      H(spatial);H(T);
-     int paired=-1;
+     int paired=-1, pairedCount=0;
      bool same=true;
      for(int i=0;i<64;i++)if(T[i]&&T[i]!=spatial[i]){
-       if(paired!=-1||spatial[i]!=0){same=false;break;}
+       if(pairedCount==requiredPaired||spatial[i]!=0){same=false;break;}
+       ++pairedCount;
        paired=i;
      }
-     match+=same&&paired!=-1;
-     if(!same||paired==-1)continue;
+     match+=same&&pairedCount==requiredPaired;
+     if(!same||pairedCount!=requiredPaired)continue;
+     if(requiredPaired==2)continue; // The claimed impossibility is before bent matching.
      std::vector<int> X;for(int x=0;x<64;x++)if(T[x])X.push_back(x);
      assert(X.size()==6);
      std::array<int,128> Q{};
@@ -183,13 +187,15 @@ void rec(int j,int lower){
    for(auto& x:C)x&=~(1u<<j);
  }
 }
-int main(){
+int main(int argc,char** argv){
+ if(argc>1)requiredPaired=std::atoi(argv[1]);
+ assert(requiredPaired==1||requiredPaired==2);
  init();
  for(e=1;e<=1;e++){
   rows=scalar=part=exact=match=quad=bent=0;rec(0,0);
   std::printf("rank6 side=%d rows=%lld scalar=%lld affine=%lld exact=%lld\\n",7+e,rows,scalar,part,exact);
   assert(rows==10&&scalar==2&&part==90&&exact==216&&match==0&&quad==0&&bent==0);
-  std::printf("sign joins with one paired site %lld\n",match);
+  std::printf("sign joins with %d paired sites %lld\n",requiredPaired,match);
 
   std::printf("assembled quadratic %lld bent sign matches %lld\n",quad,bent);
   std::fflush(stdout);
