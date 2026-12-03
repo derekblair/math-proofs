@@ -8,7 +8,7 @@ py=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}"
 for entry in "robust_unary.cpp unary" "robust_binary.cpp softb" "independent_robust_binary.cpp softv" \
-  "strict_binary.cpp strictb" "independent_strict_binary.cpp strictv"; do
+  "radius7_strict_binary.cpp strictb" "independent_strict_binary.cpp strictv"; do
  read -r src name <<<"$entry"
  "$cxx" -std=c++20 -O3 -DEG_LAST_GAIN=5 "$here/$src" -o "$tmp/$name"
 done
