@@ -1,0 +1,6 @@
+=== 2026-12-03 04:37:13 PST start eff=8269
+
+=== 2. Test incremental early-R2 pruning on (4,3) stratified 84-vector sample ===
+orbit vectors: 4888 e10=228 e11=588 e12=1020 e13=1196 e14=918 e15=676 e16=262
+SWEEP_DONE
+=== 2026-12-03 04:37:29 PST exit 0
