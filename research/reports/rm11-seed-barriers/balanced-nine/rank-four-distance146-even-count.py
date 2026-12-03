@@ -52,7 +52,7 @@ def cases():
     keys=[(a,j) for a in active for j in sorted({x for v in P[K[a]] for x in v})]
     X=np.unique(np.c_[J*J,w,np.ones(len(J),dtype=int),*[(J[:,a]==j) for a,j in keys]],axis=0).T
     h0=16-2*sum(K)
-    zeros=[z for z in product((0,4,6,8),repeat=6) if sum(z)==h0 and z[0]>=4]
+    zeros=[z for z in product((0,4,6,8,10),repeat=6) if sum(z)==h0 and z[0]>=4]
     for ps in product(*(P[K[a]] for a in active)):
       if any(not s.get(J0[a],0) for a,s in zip(active,ps)):continue
       D=dict(zip(active,ps))
@@ -76,9 +76,9 @@ def verify():
         count[tuple(k for k in K if k)]+=1
         moduli[mod]+=1
         N+=1
-    assert N==len(certs)==45
-    assert count=={(3,):20,(5,):5,(2,3):12,(3,3):8}
-    assert moduli=={144:23,720:22}
+    assert N==len(certs)==47
+    assert count=={(3,):22,(5,):5,(2,3):12,(3,3):8}
+    assert moduli=={144:24,720:23}
     print('verified',N,'modular separators',dict(moduli))
 
 if __name__=='__main__':
