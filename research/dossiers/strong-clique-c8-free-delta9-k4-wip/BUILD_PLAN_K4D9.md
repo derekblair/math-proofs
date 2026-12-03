@@ -91,3 +91,12 @@ The B1/B4 generator ports and the B2/B3 bridges are the critical path, not Lean 
 - B0x (errata closure + full audit): AttDeg, WFB/WF (729 MiB), AxL.Cmd/Bad/SelfTest, AxL.Z (832 MiB: 1,062 constants under K4D9B/K4D9Z/K4D9P,
   axioms ⊆ {propext, Classical.choice, Quot.sound}) and AxL.A (562 MiB: 54,501 constants, axioms ⊆ {propext}). All rc=0.
 - B6 skeleton (357) is running; then the B1 pilot.
+
+## Status update 2026-12-03 12:33 PST — B6 skeleton complete, B1 leaves building
+- B6 skeleton: 357/357 rc=0 (12:07 PST). K4D9F.le42_of_cells is axiom-clean (K4D9F.Ax).
+- B1 pilot: 152/152 rc=0 (12:11 PST). B1 full emission: 4,887/4,888 vectors CertX-closable, giving 20,427 modules (1,982 PtR, 4,887 Ctx, 8,669 Part,
+  4,889 Comb). Vector 142 (10|C7_10_289|12|6,8,8,8) is CertX-open and needs R6 certificates (phase B1-R6, emit6.py logic). The build
+  (lean_probe/buildB1_list.txt via queue9) started at 12:33 PST; at about 2 s/module that is about 11–12 h, so done around 00:30 PST Dec 4.
+- Still unwritten (the blocker for the unconditional theorem): every OpenCell9 discharge needs its cell bridge from (G, C, U) to the
+  finite checkers. That is B1 (4,3): QTree/go6 completeness, Aut(F) transport, vector-filter soundness. B2 (7,0): Δ=9 w70d tree + bridge. B3 (2,5)/(1,6):
+  e-embedding, Norm, DeltaLe3, attachment exhaustiveness, SCCyc, part41, counting. B4 (3,4): Big34_9/8 + genU(3). B5: (5,2) (6,1) (3,3) (4,2) (5,0) (5,1) (6,0) (0,7).

@@ -2,3 +2,5 @@ buildB0_list.txt
 buildB0x_list.txt
 buildB6_list.txt
 buildB1pilot_list.txt
+buildB6ax_list.txt
+buildB1_list.txt

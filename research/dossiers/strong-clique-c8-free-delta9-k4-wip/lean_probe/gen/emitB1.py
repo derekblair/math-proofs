@@ -6,7 +6,8 @@ chained combine), with these packing changes (BUILD_PLAN_K4D9 B1):
   * per vector namespace K4D9P.V.<Q>.<tag>: one Ctx module (upTab check inlined), Part modules (<= CUT leaves), Comb modules
     (<= 90 imports); a vector with a single part group and a single comb gets its parts inlined into Comb0;
   * the last Comb also proves `wf : wfB q cq F = true` (erratum L-M1) next to `closed : check43 q cq F m = false`.
-Writes gen/b1_modules_<FROM>_<TO>.txt (build order) and gen/b1_index_<FROM>_<TO>.json (vector -> closing module)."""
+Writes gen/b1_modules_<FROM>_<TO>.txt (build order), gen/b1_index_<FROM>_<TO>.json (vector -> closing module) and
+gen/b1_r6_<FROM>_<TO>.json (indices of vectors with a CertX-open labelling: they need R6 certificates, phase B1-R6)."""
 import sys, json, os, time
 sys.setrecursionlimit(100000)
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -155,9 +156,22 @@ def vec(v):
         wr('%s.Comb%d' % (ns, j), s + end); order.append('%s.Comb%d' % (ns, j))
     return nleaf(t)
 T0 = time.time(); tl = 0
+r6 = []   # vectors with a CertX-open labelling: they need the R6 certificates (emit6.py logic) -> phase B1-R6, emitted separately
 for k in range(FR, min(TO, len(V))):
-    tl += vec(V[k])
+    n0 = len(order)
+    try:
+        tl += vec(V[k])
+    except Exception as ex:
+        if not str(ex).startswith('OPEN labelling'): raise
+        ns = 'K4D9P.V.%s.G%d_%s' % (V[k]['Q'], V[k]['gi'], ''.join(map(str, V[k]['m'])))
+        keep = [x for x in order[n0:] if not x.startswith(ns + '.')]
+        for x in order[n0:]:
+            if x.startswith(ns + '.'):
+                f = os.path.join(OUT, *x.split('.')) + '.lean'
+                if os.path.exists(f): os.remove(f)
+        del order[n0:]; order.extend(keep); r6.append(k)
     if (k - FR) % 200 == 0: print('vec', k, 'leaves so far', tl, 'modules', len(order), 'sec', round(time.time() - T0), flush=True)
 open(os.path.join(HERE, 'b1_modules_%d_%d.txt' % (FR, TO)), 'w').write('\n'.join(order) + '\n')
 json.dump(index, open(os.path.join(HERE, 'b1_index_%d_%d.json' % (FR, TO)), 'w'))
-print('done vectors', FR, TO, 'leaves', tl, 'modules', len(order), 'sec', round(time.time() - T0))
+json.dump(r6, open(os.path.join(HERE, 'b1_r6_%d_%d.json' % (FR, TO)), 'w'))
+print('done vectors', FR, TO, 'R6-deferred', len(r6), 'leaves', tl, 'modules', len(order), 'sec', round(time.time() - T0))
