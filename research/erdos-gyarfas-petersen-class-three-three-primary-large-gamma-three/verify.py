@@ -59,16 +59,24 @@ def val3(x):
 degree1=[(x,y)for x,y,z in D if x or y]
 degree2=[z for x,y,z in D if not(x or y)]
 assert len(degree1)==112 and len(degree2)==7 and sum(3**val3(z)for z in degree2)==9
-probes={ (1,0):(-2,-1), (1,1):(-3,-1), (1,2):(-3,-1), (0,1):(-3,-1)}
-n=3**14
-for (A,B),(u,v) in probes.items():
- assert (A*u+B*v)%3!=0
- vals=[val3(x*v-y*u) for x,y in degree1]
- assert max(vals)<=1
- # r>=3^5: linear spacing plus at most one boundary point per family.
- assert Fraction(sum(3**v for v in vals),3**5)+Fraction(len(vals)+sum(3**val3(z)for z in degree2),n)<1
- # r<=3^4: at most 2*3^floor((14+4+v)/2) roots per degree-one word.
- assert Fraction(sum(2*3**((14+4+v)//2) for v in vals)+sum(3**val3(z)for z in degree2),n)<1
+directions=((1,0),(1,1),(1,2),(0,1))
+L0=(None,*directions)
+# Clock-period and quadratic bounds, grouped by the actual Frattini line.
+n=3**7
+worst=0
+for A,B in directions:
+ for L in L0:
+  H=[(x,y)for x,y in degree1 if (x%3==y%3==0)or
+      (L is not None and (x*L[1]-y*L[0])%3==0)]
+  good=[]
+  for u,v in product(range(-3,4),repeat=2):
+   if (A*u+B*v)%3==0 or any(x*v==y*u for x,y in H):continue
+   vals=[val3(x*v-y*u)for x,y in H]
+   if any(k>=7 for k in vals):continue
+   good.append(sum(2*3**((7+k)//2)for k in vals)+9)
+  assert good and min(good)<n
+  worst=max(worst,min(good))
+assert worst==1629 and worst<n
 
 # Exact short-theta localization: enumerate all T(1,4,5) cores of Petersen.
 edges=sorted({tuple(sorted((i,(i+1)%5)))for i in range(5)}|
@@ -130,6 +138,6 @@ def rank3(A):
  return len(R)
 d=determinant(minor);rr=rank3(minor)
 assert d==-2301277704660 and rr==50 and val3(d)==21
-print('Universal chart: 128 steps, 112 degree-one and 7 degree-two differences.')
+print('Universal chart: 128 steps, 112 degree-one and 7 degree-two differences;','maximum forbidden probes',worst,'of',n)
 print('Cubic localization: 60 thetas, determinant',d,'rank modulo 3',rr,
       '(largest possible 3-adic Smith exponent 2).')
