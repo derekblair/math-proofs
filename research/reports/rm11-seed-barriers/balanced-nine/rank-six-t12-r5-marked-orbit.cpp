@@ -26,7 +26,7 @@ int afrank(const vector<int>& S){
 int main(int argc,char**argv){
  assert(argc==3);
  int w=atoi(argv[1]),r=atoi(argv[2]);
- assert((w==1||w==2)&&r==5);
+ assert((0<=w&&w<=2)&&r==5);
  int n=12-w;
  vector<vector<int>> B = (r==3) ? vector<vector<int>>{{1,4,16},{1,2,4}}:
                          (r==4) ? vector<vector<int>>{{1,2,4,16},{1,2,4,8}}:
@@ -106,7 +106,7 @@ int main(int argc,char**argv){
     for(int j=0;j<N;j++){nz+=Y[j]%3!=0;Y[j]=-8+sig(j)*Y[j];}
     if(nz>24||*min_element(Y.begin(),Y.end())< -14)continue;
     ++ok;
-    assert(nz==(w==2?22:20));
+    assert(w==0?(nz==12||nz==18||nz==24):nz==(w==2?22:20));
     Key K(12); K[0]=nz;
     for(int y:Y)K[1+(y+14)/2]++;
     roots[K]++;
@@ -124,7 +124,7 @@ int main(int argc,char**argv){
       sa|=1u<<A[S0[i]];
       if(f>>i&1)fa|=1u<<A[S0[i]];
      }
-     if(fa==1u||(w==2&&(fa==3u||fa==65537u)))orbit.insert({sa,fa});
+     if((w==0&&(sa&1u))||fa==1u||(w==2&&(fa==3u||fa==65537u)))orbit.insert({sa,fa});
     }
     Row bins{};
     int j=0;
@@ -138,7 +138,8 @@ int main(int argc,char**argv){
   };
   for(int a:endpts){pairpos=a;S={0};if(a)S.push_back(P[a]);hit(1);}
   assert(orbit.size()==size_t(ok)&&group.size()==368640);
-  assert(nt==(w==1?44259072:11615760)&&ok==(w==1?5120:7410)&&orbits==(w==1?5:15));
+  assert(nt==(w==0?84630000:w==1?44259072:11615760));
+  assert(ok==(w==0?125352:w==1?5120:7410)&&orbits==(w==1?5:15));
 
   cerr<<"w "<<w<<" rank "<<r<<" space";for(int x:D)cerr<<" "<<x;
   cerr<<" roots "<<nt<<" survived "<<ok<<" group "<<group.size()<<" orbits "<<orbits<<" covered "<<orbit.size()<<"\n";
