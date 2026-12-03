@@ -131,6 +131,16 @@ def main():
     assert max(counts(u,3,None)[0].values())==3
     g3,end=counts(t3,3,3)
     h3,_=counts(u,3,3)
+    E=graph('t2:3:3')
+    arms={}
+    j=0
+    for a,b,_,_ in E:
+        arms[a,b]=arms[b,a]=j
+        if b==1:j+=1
+    for row in (u,t3):
+        W=row['W']
+        H=Counter(arms[a,W[(j+1)%len(W)]]for j,a in enumerate(W)if a in (0,1))
+        assert H=={0:4,1:4,2:4}
     assert end==(0,0,-3)
     D={(0,1),(1,0),(1,1),(1,2)}
     assert all(min(g3.get(s,0),h3.get(s,0))<3 for s in D)
