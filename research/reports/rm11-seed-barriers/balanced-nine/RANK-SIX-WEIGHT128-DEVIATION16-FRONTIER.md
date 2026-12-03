@@ -1,4 +1,4 @@
-# Deviation sixteen: all cases with at least three flips are excluded
+# Deviation sixteen is excluded for rank-six weight 128
 
 The [deviation-fourteen closure](RANK-SIX-WEIGHT128-DEVIATION14-FRONTIER.md)
 leaves deviations 16, 18 and 20 in the rank-six
@@ -84,9 +84,85 @@ four-term atlas excludes that complement.
   leaves only one orbit each, with support 16
   and 20, respectively.
 
-These are exact integer replays, not Lean
-verification. The zero-, one-, and two-flip cases
-of higher affine rank remain. Replay with
+## Dense split for the remaining full affine rank
+
+The only missing support census is at rank six with
+14, 15 or 16 signed spatial positions and at most two
+flips. Working with a densest affine hyperplane makes
+the full-rank enumeration much smaller. For a support
+of size n, its unsigned Walsh spectrum satisfies
+
+    sum over a ≠ 0 of W(a)^2 = 64n − n².
+
+By parity, some nonzero frequency therefore has
+absolute coefficient at least 4, 5, or 4 at n=14,
+15, or 16 respectively. The denser side contains at
+least 9, 10, or 10 support points. Its points must
+span that hyperplane: otherwise their affine hull
+together with any exterior support point fits a
+new hyperplane of strictly larger intersection.
+Thus choose six basis points inside the dense
+side and one outside. In normalized coordinates
+the smaller half has at most 5, 5, or 6 points.
+
+Let A and B be the ternary Fourier support masks
+of the two 32-position halves. The Fourier support
+of the 64-position root is exactly
+
+    2(|A|+|B|) − 3|A∩B|.
+
+In a corresponding frequency of the two halves,
+exactly one nonzero input produces two nonzero
+outputs; two nonzero inputs produce one. This
+permits exact mask matching instead of testing
+every combined set of positions. A smaller half
+of size one or three has ternary support 32 or 24
+respectively, immediately too large. For three,
+the spatial points are affinely independent and
+normalizing their signs gives support 24 directly.
+
+The two remaining halves are separately enumerated
+with their basis signs fixed positive. Apply the
+marked Gram lift and the real cap, as in the
+deviation-fourteen closure. For the two-flip case,
+the 3,471 matching normalized signed shapes reduce
+to four by exact affine maps with an affine sign
+character. This reduction checks support and signs
+on the entire cube, not merely their signatures.
+A character is allowed because it only changes the
+normalization used in recovering the flip mask.
+Their exact Gram lifts give 31 affine mean orbits:
+two of support 17 and 29 of support 20. No orbit
+admits the required three-row join at m=20.
+
+One flip gives a single mean orbit of support 15.
+The exact zero- and two-tag row checks exclude the
+budgets at m=16 and 20. At zero flips the real
+profiles give two mean orbits of support 16 and one
+of support 19. Their exact joins also all fail.
+In particular, the two-flip support-14 and zero-flip
+support-10 patterns of the ternary relaxation need
+not correspond to actual real roots.
+
+## Remaining rank-five cases
+
+For two flips, fix their relative direction by the
+polar group: from the first flip at zero, the second
+can be the radical vector or a fixed nonradical
+vector. The exact marked-pair census gives 30,520
+compatible roots in 53 orbits. The three support-14
+orbits fail at both budgets, and the 50 support-20
+orbits fail the tight join.
+
+The rank-five one-flip branch gives three mean
+orbits of support 18; all fail the two-surplus
+join. The rank-five zero-flip branch gives three
+mean orbits of support 16. The exact tight and
+four-surplus replays exclude them.
+
+This closes deviation sixteen. Deviations 18 and 20
+remain open in this residue. These are exact
+integer replays, not Lean verification. Replay with
 `CXXFLAGS=-march=native python3 rank-six-t16-frontier.py`
 on a C++20 compiler with that flag available (or
 omit the optional flag for portability).
