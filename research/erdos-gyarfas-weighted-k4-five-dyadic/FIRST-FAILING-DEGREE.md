@@ -42,3 +42,11 @@ python verify_six_sheets.py
 ~~~
 
 There is no end-to-end Lean check. The theorem concerns this fixed weighted core. It should not be conflated with the [singly subdivided tetrahedron result](https://itsdavis.com/solved-conjectures/results/erdos-gyarfas-abelian-covers/proof/) or with the minimum-degree-three conjecture.
+
+## Minimum total weight for cyclic seven-sheet examples
+
+The minimum base total edge weight is **36** for the cyclic seven-sheet obstruction with five dyadic circuits. For example, at that weight the lexicographically first tuple found by the replay is (1,1,2,2,1,29), with chord voltages (1,1,3). The earlier weight-36 example also attains the bound. The replay scans positive ordered six-tuples by increasing total, checks their seven exact circuit lengths, and tests all normalized nonzero gains that avoid a trivial dyadic lift. Every nonzero gain tuple can be scaled to make its first nonzero entry one, since seven is prime; zero is trivially safe. The first failure came after 1,623,687 weight tuples (655 with five dyadic circuits) and 16,502 normalized nontrivial cover tests. The corresponding expanded cyclic counterexample has 238 vertices, since each sheet contributes total weight minus two. This is a minimum for this cyclic weighted model, not for arbitrary seven-sheet permutations and not for cubic graphs.
+
+~~~sh
+python smallest_seven.py
+~~~
