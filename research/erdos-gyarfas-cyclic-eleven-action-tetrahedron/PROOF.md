@@ -1,0 +1,9 @@
+# Regular tetrahedron covers with a cyclic order-eleven action
+
+Every finite regular cover of K4 by a deck group A⋊C, where A and C are finite abelian and the action has image of order dividing eleven, contains a simple power-of-two cycle. No parity or complement exponent restriction is imposed. This extends the split tetrahedron result from actions of orders [three](../erdos-gyarfas-cyclic-three-action-regular-covers/PROOF.md), [five](../erdos-gyarfas-cyclic-five-action-regular-covers/PROOF.md), and [seven](../erdos-gyarfas-cyclic-seven-action-regular-covers/PROOF.md).
+
+Use the same scalar-quotient reduction as in the order-seven theorem. If action is trivial away from the eleven-primary components the deck is nilpotent, already settled. Otherwise a nontrivial moving primary part at p≠11 maps equivariantly to a simple cyclotomic module, a field with a primitive eleventh root ζ. In the resulting affine quotient choose a noncommuting pair of normalized edge gains, place its rotating gain at zero translation by conjugation, and scale the other translation to one. The local theta T(1,2,2) then has voltages (0,ζ),(1,ζ^t) in one of the two orders with 0≤t≤10.
+
+The 22 charts close in the original deck, not just in the affine quotient: both raw translation coefficient vectors in Z[C11] are identically zero, independently verified, so their raw exponent counts are also zero. Every pair of phases at the same site and same angular index has nonzero translation difference with integral norm one or eleven. Thus reduction to the marker field of characteristic p≠11 preserves simplicity. Different angular indices are already distinct.
+
+Run node verify.js words.json and compare REPLAY.log. The certificate has 18 words of length 32 and four of length 64, with 832 checked phases. It does not assert a ladder theorem at order eleven, a nonsplit theorem, a Lean formalization, or a solution to the unrestricted conjecture.
