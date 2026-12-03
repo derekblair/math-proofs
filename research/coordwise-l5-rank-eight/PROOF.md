@@ -14,7 +14,7 @@ For input weights A_a,B_b let p=B_0−B_2 and q=B_2−B_3, and let R=e_1−e_4 a
 ```
 (A_1−A_4) p R + (A_1−A_3) q R + (A_2−A_3) q S .
 ```
-These are three scalar bilinear products. The cyclic base table uses five scalar products after relabeling the second input and the output by π and applying ordinary Fourier transforms over Q(ζ_5). So the local tensor rank is at most eight. No claim of optimal rank is made.
+These are three scalar bilinear products. The cyclic base table uses five scalar products after relabeling the second input and the output by π and applying ordinary Fourier transforms over Q(ζ_5). So the local tensor rank is at most eight. The [border-rank certificate](RANK.md) shows that eight is optimal for a single coordinate.
 
 ## Tensor powers and exact implementation
 
