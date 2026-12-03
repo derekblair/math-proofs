@@ -69,3 +69,4 @@ import Mathproofs.Combinatorics.PetersenCyclicNineOrbits
 import Mathproofs.Combinatorics.AdditiveCircuitLift
 import Mathproofs.Combinatorics.PetersenDegree27NoLine
 import Mathproofs.Combinatorics.PetersenDegree27Residual
+import Mathproofs.Combinatorics.WeightedVoltageChartLift
