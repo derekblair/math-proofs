@@ -63,7 +63,7 @@ with TemporaryDirectory() as d:
         for b,z,tags in tests:
             check('t12-r4-prefix',Y,b,z,[0]*n,tags)
     R={}
-    for w,r,expected in ((4,5,24),(3,5,10),(2,5,10),(2,6,8),(1,5,17),(0,5,7)):
+    for w,r,expected in ((4,5,24),(3,5,10),(2,5,10),(2,6,8),(1,5,17),(0,5,7),(0,6,2)):
         with Popen([E['t14-gram-marked'],'14',str(w),str(r)],stdout=PIPE) as root:
             L=run([E['t14-affine-compress']],stdin=root.stdout,stdout=PIPE,text=True,check=True).stdout
             assert root.wait()==0
@@ -79,5 +79,12 @@ with TemporaryDirectory() as d:
         assert len(Y)==n
         check('t12-r5-signed-pairs',Y,b,z,[0]*n)
     check('t12-r4-prefix',[align(y,2) for y in R[2,6][21]],1,-1,[0]*8,0)
-    check('t12-r4-prefix',[align(y,2) for y in R[2,5][12]],10,-1,[1,0],3)
-print('Exact deviation-fourteen frontier passed')
+    Y=[align(y,2) for y in R[2,5][12]]
+    check('t12-r4-prefix',Y,10,-1,[0,0],2)
+    check('t12-r4-prefix',Y,10,-1,[1,0],3)
+    check('t12-r4-prefix',Y[:1],10,100,[0],4)
+    check('t12-r4-prefix',[align(y,2) for y in R[1,5][16]],6,102,[0],3)
+    check('t12-r4-prefix',[align(y,2) for y in R[0,5][14]],8,104,[0],4)
+    assert set(R[0,6])=={20}
+    check('t12-r4-prefix',[align(y,2) for y in R[0,6][20]],2,-1,[0,0],0)
+print('Exact deviation-fourteen closure passed')
