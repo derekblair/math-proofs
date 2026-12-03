@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <vector>
 using namespace std;
 using U=__uint128_t;
@@ -37,6 +38,7 @@ struct Hull{U pts;Matrix P;int a,b,z;};
 vector<Hull> hulls;
 array<int,12>X;
 int r;
+int allowedPaired=0;
 long long forms,numSigns,basePin,possible,phases,pinned,printed;
 bool pin(U q,int signs){
  for(int i=0;i<12;i++){
@@ -48,7 +50,7 @@ bool pin(U q,int signs){
 array<int,128>T;
 long long bchoices,bscalar,bsigns;
 bool palette(int b){return b==12||b==-4||b==-20||b==-36;}
-void peaksix(U M,const array<int,6>& P,int depth,Matrix R,U Q,int signs){
+void peaksix(U M,const array<int,6>& P,int depth,Matrix R,U Q,U Hmask,int signs){
  if(depth==6){
   ++bchoices;
   array<int,32>B{},Y{};
@@ -64,10 +66,13 @@ void peaksix(U M,const array<int,6>& P,int depth,Matrix R,U Q,int signs){
    if(!palette(val))return;
   }
   ++bscalar;
+  int zero=0;
   for(int i=0;i<12;i++){
    int a=0;for(int j=0;j<32;j++)a+=B[j]*(1-2*chi(X[i],Y[j]));
    int s=i<=r?1:1-2*(signs>>(i-r-1)&1);
-   if(a!=32*s)return;
+   if(a!=32*s){
+    if(a||++zero>allowedPaired||pc((Q^Hmask)^neg[X[i]])==64)return;
+   }
   }
   ++bsigns;
   return;
@@ -77,7 +82,7 @@ void peaksix(U M,const array<int,6>& P,int depth,Matrix R,U Q,int signs){
   Matrix s=R;
   if(depth&&!push(s,y^P[0]))continue;
   auto n=P;n[depth]=y;
-  peaksix(M,n,depth+1,s,Q,signs);
+  peaksix(M,n,depth+1,s,Q,Hmask,signs);
  }
 }
 void shape(){
@@ -112,7 +117,7 @@ void shape(){
    if(matrank(m)!=6)continue;
    ++phases;
    if(!pin(Q^h.pts,sig))continue;
-   ++pinned;peaksix(good,{},0,{},Q,sig);
+   ++pinned;peaksix(good,{},0,{},Q,h.pts,sig);
    if(printed++<0){printf("hull pin sign %u hull %d %d %d peak %d X",sig,h.a,h.b,h.z,pc(good));for(int x:X)printf(" %d",x);puts("");}
   }
  }
@@ -124,7 +129,9 @@ void rec(int i,int low,int z){
  }
  for(int x=low;x<(1<<r);x++)if(popcount(unsigned(x))>=2){X[i]=x;rec(i+1,x+1,z^x);}
 }
-int main(){
+int main(int argc,char** argv){
+ allowedPaired=argc>1?atoi(argv[1]):0;
+ assert(0<=allowedPaired&&allowedPaired<=3);
  for(int x=0;x<128;x++)for(int y=0;y<128;y++)if(chi(x,y))neg[x]|=U(1)<<y;
  for(int a=1;a<128;a++)for(int b=a+1;b<128;b++)if((a^b)>b){
   for(int z=0;z<4;z++){
