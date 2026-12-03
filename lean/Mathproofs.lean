@@ -63,3 +63,4 @@ import Mathproofs.Combinatorics.NonregularThetaHighSevenG0
 import Mathproofs.Combinatorics.NonregularThetaHighSevenG1
 import Mathproofs.Combinatorics.NonregularThetaHighSevenG2
 import Mathproofs.Combinatorics.CompanionProbe
+import Mathproofs.Combinatorics.ThreePrimaryClassTwoCharts
