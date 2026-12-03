@@ -139,7 +139,8 @@ def verify_upstream_parity(
     kgen_olean_root: str = KGEN_OLEAN_ROOT,
     kglow_olean_root: str = KGLOW_OLEAN_ROOT,
 ) -> None:
-    """Assert bit-for-bit .olean SHA-256 parity over the 21 KGen + 38 KGLow subsets."""
+    """Assert bit-for-bit .olean SHA-256 parity over the 21 KGen + 38 KGLow subsets. (The 13 K4D13 oleans are checked by
+    tools/verify_upstream.py, which replay.sh runs first: all 72 upstream oleans; Neon #244 MINOR-6.)"""
     kglow_man = _load_normalized_manifest(KGLOW_OLEAN_MANIFEST)
     kgen_man = _load_normalized_manifest(KGEN_OLEAN_MANIFEST)
 

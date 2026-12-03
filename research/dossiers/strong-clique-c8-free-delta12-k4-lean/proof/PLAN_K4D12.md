@@ -48,4 +48,4 @@ complete paper proofs and could be built.
 GO (coordinator 17:42). Built as 35 modules: `L7Base`, `L7P6_00..07`, `L7P6`, `L7AH_00..07`, `L7AH`, `L7Gen` (Lemma 7A),
 `Cell43` (Prop. 3.1, Lean form |C| ≤ |C avoiding U| + 40), `Ex9_27` (O1), `Wall1_D12`, `Star5Base`, `Star5_A`, `Star5_B`,
 `Star5` (Lemma 4.1), `W2aCyc`, `Arith_D12`, `W2Special` (W2-a, W2-b), `Wall2_Case2L_D12`, `Wall2_Case2_D12`, `Wall2_D12`,
-`Main`, `Sanity_D12`. Peak 913.6 MiB. Stability and uniqueness at Δ = 12 omitted (out of scope, C5).
+`Main`, `Sanity_D12`. Peak 913.8 MiB PassMax (VmHWM 911.2 MiB, `Wall2_Case2_D12`, audit/BUILD_PROGRESS.md). Stability and uniqueness at Δ = 12 omitted (out of scope, C5).

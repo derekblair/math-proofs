@@ -17,11 +17,11 @@ Lean v4.33.1, Mathlib `lean/MATHLIB-REVISION.txt`. Upstream (#237 K4D13, #226 KG
 | W2aCyc | 281 | 808.8 | the W2-a C₈ (`pick4` tree from `tools/gen_pick4.py`, 111 leaves) |
 | Arith_D12 | 45 | 723.2 | Wall-2 arithmetic at Δ = 12 (new) |
 | W2Special | 240 | 849.4 | W2-a and W2-b refutations (new) |
-| Wall2_Case2L_D12, Wall2_Case2_D12, Wall2_D12 | 366 | ≤ 913.6 | Wall 2 at Δ = 12; adapted copy of #237 `Wall2_Case2_D13`/`Wall2_D13` |
+| Wall2_Case2L_D12, Wall2_Case2_D12, Wall2_D12 | 366 | ≤ 913.8 (PassMax; VmHWM 911.2) | Wall 2 at Δ = 12; adapted copy of #237 `Wall2_Case2_D13`/`Wall2_D13` |
 | Main | 81 | 822.0 | headline + variants; Δ ≥ 13 delegates to #237 |
 | Sanity_D12 | 54 | 821.3 | sharpness, 63-edge boundary, `Fin 0`; adapted copy of #237 `Sanity_HairyK` |
 
-Splits for memory: Star5 (unsplit 957.6 MiB → 890.9 / 856.8), Wall2_D12 (unsplit 978.7 MiB → 865.0 / 913.6 / 840.9).
+Splits for memory: Star5 (unsplit 957.6 MiB → 890.9 / 856.8), Wall2_D12 (unsplit 978.7 MiB → 865.0 / 913.8 / 840.9 (PassMax)).
 
 Reproducibility fixes made before V1: modules whose `.olean` stored linter warnings embedded the absolute source path, so
 `tools/gen_l7.py` emits `set_option linter.unusedVariables false` and `Cell43` sets `linter.unusedTactic`/

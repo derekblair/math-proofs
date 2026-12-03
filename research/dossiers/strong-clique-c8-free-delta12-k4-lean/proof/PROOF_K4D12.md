@@ -1,12 +1,13 @@
 # PROOF_K4D12: C₈-free strong cliques, ω′₂ ≤ 7(Δ − 3) at Δ = 12 (k = 4)
 
 **Label: native, Neon review pending.** Written by the coordinating session on 2026-11-30 (~17:25–17:40 PST), with no agy model.
-The finite lemmas marked **[computer-checked]** were verified by exhaustive enumeration
-(`checks/*.py`). They do **not** yet have hand proofs; see §6.
+[Updated 2026-12-03, Neon #244 MINOR-2: this line predates §3A/§4A.] The finite lemmas once marked **[computer-checked]** now have
+hand reductions (§3A, §4A; see §6 for exactly what is hand-proved) and are proved unconditionally in Lean (`src/K4D12`).
 
 Target: every C₈-free graph G with maximum degree ≤ 12 and every strong clique C ⊆ E(G) satisfy |C| ≤ 63 = 7(12 − 3).
 Since #237 covers Δ ≥ 13, this would extend the bound to Δ ≥ 12. Stability and uniqueness at Δ = 12 are **out of scope**:
-cell (|U|, T) = (2, 5) is tight at exactly 63, so uniqueness would need an extra equality analysis.
+cell (|U|, T) = (2, 5) is tight at exactly 63 (in the table (3, 4) is also at 63 = 36 + h(4) with h(4) = 27, though
+ex(9, C₈) = 24 leaves slack 3 there), so uniqueness would need an extra equality analysis.
 
 Notation is as in `k4d13/PROOF_K4D13.md` §1.1. H = (V, C). By CCKP 4.3 + Tutte–Berge (`KGen.tutte_berge_exists_strongClique`)
 there is U ⊆ V with |U| + T ≤ 7, where T = Σ_K ⌊|K|/2⌋ over the components K of H − U, and
@@ -18,12 +19,12 @@ there is U ⊆ V with |U| + T ≤ 7, where T = Σ_K ⌊|K|/2⌋ over the compone
 |---|---|---|
 | T ≤ 2, \|U\| ≤ 4 (15 cells) | 4·12 + 10 = 58 | closed (strict deficit, as in #237 Lemma 6.1) |
 | T = 3, \|U\| ≤ 3 (4 cells) | 36 + 21 = 57 | closed |
-| T = 3, \|U\| = 4 (1 cell) | 48 + 21 = 69 | **obstruction O2**, closed in §3 using Lemma 7A [computer-checked] |
+| T = 3, \|U\| = 4 (1 cell) | 48 + 21 = 69 | **obstruction O2**, closed in §3 using Lemma 7A (§3A; Lean `L7P6`/`L7AH`) |
 | T = 4, \|U\| ≤ 2 (3 cells) | 24 + 29 = 53 | closed (#237 table h, h(4) = 29) |
 | T = 4, \|U\| = 3 (1 cell) | 36 + 29 = 65 | **obstruction O1**, closed in §2 (needs h(4) ≤ 27) |
 | T = 5, \|U\| ≤ 2 (3 cells) | 24 + 39 = 63 | closed, **tight** (h(5) = 39 from CPW) |
 | T = 6, \|U\| ≤ 1; T = 7 (3 cells) | 12 + 42 = 54; 56 | closed |
-| T ≤ 2, \|U\| ∈ {5, 6, 7} (6 cells, Wall 2) | NO-3T staircase | all sub-cases close except two equality cases, **obstruction O3**, closed in §4 |
+| T ≤ 2, \|U\| ∈ {5, 6, 7} (6 cells, Wall 2; (5, 0), (5, 1) already meet the naive bound 60, 63 ≤ 63, and are routed through Wall 2 uniformly) | NO-3T staircase | all sub-cases close except two equality cases, **obstruction O3**, closed in §4 |
 
 The Wall-2 arithmetic (`checks/wall2_arith_d12.py`, using #226's `baseZ`, `betaIZ`, `betaIIZ` at k = 4, Δ = 12, δ = 0)
 fails in exactly two sub-cases, both with **equality** in the strict-average hypothesis
@@ -231,6 +232,9 @@ The Lean proof (`Star5Base`, `Star5_A`, `Star5_B`, `Star5`) is a generated adjac
 
 ## 6. Status
 
-All lemmas now have hand proofs (§2–§4A); the computer checks only cross-check case coverage. The whole proof is in Lean
+All lemmas have hand arguments (§2–§4A), with one qualification (Neon #244 MINOR-1): in §3A the shortcuts HC5, HC6+, A, B, C and
+every residual witness (R1–R7, E, A1–A4) are hand-proved, but that no other |M| = 5 configuration escapes the shortcuts is checked
+by `checks/lemma7a_hand.py` (all 27,896 labeled graphs), not by hand. Lean proves Lemma 7A unconditionally (`L7P6`/`L7AH`, kernel
+case trees) and does not use §3A. The whole proof is in Lean
 (`src/K4D12`, 35 modules, headline `K4D12.c8free_strongClique_le_d12`). Stability and uniqueness at Δ = 12 are **not**
 proved (out of scope). Native, Neon review pending.

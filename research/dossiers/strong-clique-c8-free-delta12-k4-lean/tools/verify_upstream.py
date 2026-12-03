@@ -3,7 +3,8 @@
 against k4d13/OLEAN_HASHES_build.sha256 (PR #237's build manifest)."""
 import hashlib, os, sys
 MAN = "/workspace/research/STRC6/k4d13/OLEAN_HASHES_build.sha256"
-ROOT = {"K4D13": "/tmp/K4D13/olean", "KGLow": "/tmp/K4D13/kglow_olean", "KGen": "/tmp/K4D13/kgen_olean"}
+U = os.environ.get("UPSTREAM_K4D13", "/tmp/K4D13")   # override for the #237 olean dirs (Neon #244 MINOR-5)
+ROOT = {"K4D13": U + "/olean", "KGLow": U + "/kglow_olean", "KGen": U + "/kgen_olean"}
 bad = n = 0
 for line in open(MAN):
     if not line.strip(): continue
