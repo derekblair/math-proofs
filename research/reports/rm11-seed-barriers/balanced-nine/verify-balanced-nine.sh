@@ -18,7 +18,7 @@ for id in 0 1 2 3 4; do
         grep -qx 'legal4 0 mixed-mod8 0' "$tmp/$id.log"
         grep -qx 'legal6 0 mixed-mod8 0' "$tmp/$id.log"
     fi
-    ! grep -q 'balanced after modulation' "$tmp/$id.log"
+    if grep -q 'balanced after modulation' "$tmp/$id.log"; then exit 1; fi
 done
 "$cxx" -std=c++20 -O3 -Wall -Wextra slice-recombination.cpp -o "$tmp/slices"
 "$tmp/slices" ../five-seed/seeds.txt >"$tmp/slices.log"
