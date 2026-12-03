@@ -15,8 +15,11 @@ three rows is 114 − m/2 − 2w.
 |---:|---:|---:|---|
 |0|4|12|m=16 and 20 impossible|
 |0|4|24|m=24 impossible|
+|0|5|12|m=16 and 20 impossible|
+|0|5|18 or 24|all budgets impossible|
+|0|6|21 or 24|all budgets impossible|
 |1|4|20|m=20 and 24 impossible|
-|1|5|20|m=20 impossible; one of five orbits also excluded at m=24|
+|1|5|20|m=20 and 24 impossible|
 |2|4|16|m=16, 20 and 24 impossible|
 |2|5|22|m=24 impossible; smaller counts are below |Ω||
 
@@ -71,15 +74,87 @@ least one surplus low. The relaxed replay allows
 the full remaining menus and checks only whether
 this row can exist. It excludes the rank-four zero-flip
 orbit at m=20.
-Likewise, at rank five and one flip with four surplus
-lows some row has at most one exterior term; this
-leaves four of the five orbits. At rank five and two
+At rank five and one flip, the two-slice join pools
+centered ternary transforms by quotient support. At
+m=24 it checks every possibility with zero, one or
+two tagged exterior sectors, using the exact tight
+menus when two sectors spend the entire budget. The
+five orbits give 42, 84, 32, 72 and zero distinct
+magnitude vectors. No triple has aggregate occupied
+weight 100 and surplus four. This rules out all one-flip
+roots at deviation twelve. At rank five and two
 flips there are only two surplus lows, so at most one
 exterior sector can change and it can affect only
 two rows modulo three. A completely clean row must
 exist. None of the fifteen representatives admits one,
 even with the full interior menus.
 
+## Zero flips, affine rank five or six
+
+In rank five the normalized root census gives 125,352
+compatible roots and fifteen orbits: one each with
+support 12 and 18, and thirteen with support 24. The
+two-slice join excludes the support-24 orbits directly.
+At support 18 the two possible surplus budgets are
+two and six; some row has zero or at most two exterior
+terms, respectively. Both exact row tests are empty.
+At support 12, budgets four and eight imply some row
+with at most one and two exterior terms, respectively.
+Again both row tests are empty. The rank-five
+support-12 orbit at m=24 remains open.
+
+For rank six, normalize an affine basis of deleted
+positions to zero and the six coordinate vectors.
+The centered ternary form allows fixing their signs
+by a character and global sign; the additional five
+positions must then have support 21 or 24. This gives
+56 and 1,435 signed forms, respectively.
+
+Let G be the alternating polar Gram matrix on that
+basis. The quadratic q_G contains only cross terms,
+and therefore vanishes on all seven affine-basis
+points. Its values on the five remaining points
+must match the enumerated signs. Every actual basis
+yields one of the 13,888 nonsingular alternating
+matrices, all of which are tried. Let W be the ordinary
+Walsh transform of the normalized signed root, let
+s be the sign of the Gauss sum of q_G, and write a for
+the ordinary frequency coordinate. The reindexed
+real mean is
+
+    −8 + s (−1)^q_G(G⁻¹a) W(a).
+
+Indeed, replacing the actual quadratic on the chosen
+basis by q_G adds a linear form B_G(v,·). Translation
+by v in the polar frequency variable removes that
+form from the sum, leaving the constant sign
+(−1)^q_G(v), equivalently the Gauss sign relative to
+the original hyperbolic quadratic. The separate
+Gram-phase control reproduces the reindexing at
+8,192 frequencies from 128 explicit bases.
+
+The census gives 598,080 sign-compatible forms before
+the real mean cap and 170,660 distinct ordered profiles
+after the cap. Profile compression uses affine
+hyperplane color counts only as a filter. Every
+discarded profile is verified equivalent to a retained
+one by constructing an actual affine basis map and
+checking all 64 means. Affine relabeling in frequency
+preserves ternary realizability and occupied weights:
+a linear change permutes spatial coordinates and a
+frequency translation multiplies them by a character.
+
+There are five representatives. Choose a quotient by
+a two-space minimizing the number of fibers hit by Ω,
+and use the four-slice replay. A fiber is active when
+any of its four frequencies belongs to Ω. The four
+support-24 representatives have zero surplus. The
+support-21 representative has three surplus lows,
+so any row has at most one tagged exterior sector.
+None of the five cases admits even one row.
+
 Replay: `python3 rank-six-t12-low-flips.py`, with
-Python 3 and C++20. Other lower-flip ranks and the
-remaining parameter cases are not resolved by this note.
+Python 3 and C++20. The rank-six phase control is
+`python3 rank-six-t12-r6-gram-control.py`.
+The two support-12 zero-flip orbits and the mixed
+four-flip roots still have an open m=24 case.
