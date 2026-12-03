@@ -15,7 +15,7 @@ three rows is 114 − m/2 − 2w.
 |---:|---:|---:|---|
 |0|4|12|m=16, 20 and 24 impossible|
 |0|4|24|m=24 impossible|
-|0|5|12|m=16 and 20 impossible|
+|0|5|12|m=16, 20 and 24 impossible|
 |0|5|18 or 24|all budgets impossible|
 |0|6|21 or 24|all budgets impossible|
 |1|4|20|m=20 and 24 impossible|
@@ -120,8 +120,12 @@ two and six; some row has zero or at most two exterior
 terms, respectively. Both exact row tests are empty.
 At support 12, budgets four and eight imply some row
 with at most one and two exterior terms, respectively.
-Again both row tests are empty. The rank-five
-support-12 orbit at m=24 remains open.
+Again both row tests are empty. At m=24 at least one
+row must use at most four exterior terms. A four-slice
+split with five projected active directions checks all
+294,204 tag sets (335,327,280 exact partial extensions).
+No row survives even with the full interior menus.
+This eliminates the final rank-five zero-flip orbit.
 
 For rank six, normalize an affine basis of deleted
 positions to zero and the six coordinate vectors.
@@ -176,5 +180,4 @@ None of the five cases admits even one row.
 Replay: `python3 rank-six-t12-low-flips.py`, with
 Python 3 and C++20. The rank-six phase control is
 `python3 rank-six-t12-r6-gram-control.py`.
-The rank-five support-12 zero-flip orbit and the
-mixed four-flip roots still have an open m=24 case.
+All zero-, one-, and two-flip roots are excluded.
