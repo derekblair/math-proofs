@@ -1,4 +1,4 @@
-# Weight 128 at deviation eight: root census and two slice barriers
+# Weight 128 at deviation eight: root census and the rank-five exclusion
 
 The [deviation-six exclusion](RANK-SIX-WEIGHT128-DEVIATION6-EXCLUSION.md)
 leaves deviation eight as the first open case of the
@@ -129,9 +129,30 @@ Its two slice magnitudes must be 4 and 6 at the unique
 interior quotient position containing this ten and 0 and
 2 at every other interior position. On the exterior they
 are 2 and 4 at the unique anomalous quotient position and
-0 and 6 at all others. This last configuration remains
-open.
+0 and 6 at all others.
+
+This single-row configuration is itself impossible.
+The ten normalized masks M belong to one orbit under
+coordinate permutations and frequency translations in
+the five-dimensional quotient. For the chosen mask its
+stabilizer under those operations covers all nineteen
+exterior positions using five representatives. The
+replay verifies both orbit claims explicitly.
+
+For each representative exterior location x, enumerate
+all 3^14 ternary spectra supported on M∪{x}, and rebuild
+the five-dimensional slice by centered inverse Walsh.
+Its integer spectrum must have magnitude 2 or 4 at x,
+0 or 6 at all other exterior positions, exactly one
+magnitude 4 or 6 in M, and 0 or 2 at every other position
+in M. No individual slice meets these necessary conditions
+in any of the five orbits. This closes the eight-deletion,
+affine-rank-five branch at deviation eight.
 
 Replay with Python 3 and C++20:
 `python3 rank-six-t8-ternary-forms.py`;
 `c++ -O3 -std=c++20 rank-six-t8-rank5-clean.cpp -o /tmp/rank5-clean && /tmp/rank5-clean`.
+
+
+Final rank-five screen:
+`c++ -O3 -std=c++20 rank-six-t8-rank5-one-ten.cpp -o /tmp/rank5-one-ten && /tmp/rank5-one-ten`.
