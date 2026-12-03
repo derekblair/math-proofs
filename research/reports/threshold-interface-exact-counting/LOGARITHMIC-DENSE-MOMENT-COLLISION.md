@@ -70,3 +70,18 @@ The argument also gives a code-relative guarantee for arbitrary parity restricti
 The fraction near threshold can be negligible even in these examples. Represent the same top decision by the half-integer cutoff g+1/2, since the raw score is integer. Let D=g(Lr+2), a bound on the absolute centered score in either circuit. When W≥g/2, a positive first-group atom yields centered score at least g/2−1/2≥g/4; a negative first-group atom stays even farther below the cutoff. Thus the normalized margin is at least γ=1/(4(Lr+2)) except on W<g/2. That failure needs at least g/2 helper syndromes to be zero. A union bound gives Pr(W<g/2)≤2^(g−1) q^(−g/2). In particular the near-cut mass β from [the deterministic moment certificate](OPTIMAL-MOMENT-ACCEPTANCE.md) is negligible here, not close to one.
 
 For fixed a and L, the two distributions remain indistinguishable by exact moments through 2r+2 despite a constant acceptance gap and margin scale γ=Θ(1/r). Thus the Θ(1/γ) degree scale is necessary in this moment-only context for fixed constant error, in the same sense that the preceding positive certificate guarantees O(1/γ) degree. This says nothing about methods that inspect the actual representation or use queries beyond score moments.
+
+## Sharper denominator from independent Neon XHigh peer review
+
+The completed public arithmetic peer check gave the stronger explicit common denominator
+```
+Q = (2L)^(2r−2) binom(2r,r)
+```
+for **all** evaluations ℓ_j(s²) with j in [1,r] and any integer s, uniformly in s. The following is the independently verified argument; it tightens the finite constants, not the logarithmic exponent in this report.
+
+Write numerator as ∏_{x∈I_j}(s+Lx) and denominator as L^(2r−2)∏_{x∈I_j}(j−x), where I=[−r,r]∩ℤ and I_j=I−{0,j,−j}. For odd prime power z, write F(c) for the multiplicity of residue c in I and R(c) for its multiplicity among the three removed points. Numerator and denominator factor counts at this level are F(u)−R(u) and F(j)−R(j), with u=−s/L mod z. The frequencies F differ by at most one, F(j)=F(−j), and F(0)≥F(j)−e where e=floor(2r/z)−2 floor(r/z)∈{0,1} (use F(0)=2 floor(r/z)+1 and F(j)≤floor(2r/z)+1).
+
+* If z divides j, R(j)=3, and the numerator has no deficit: either u=j as a residue or R(u)=0.
+* Otherwise 0,j,−j are distinct residues. For u=±j the frequency is the same, for u=0 the deficit is at most e, and all other u gain one against the at-most-one full-interval deficit.
+
+Summing e over the powers of each odd prime gives exactly its valuation in binom(2r,r). For prime 2, the earlier factorial denominator formula gives valuation at most 2(r−1)log₂(2L): v₂((r+j)!)+v₂((r−j)!)≤2r−1 and the factor 2j² lowers it by at least one. A zero numerator is trivial. Thus Q clears each denominator. Its size is at most (2L)^(2r−2)·2^(2r). The independent replay adds 6,240 exact denominator divisibility checks over multiple powers of two and squares both inside and far outside the node set.

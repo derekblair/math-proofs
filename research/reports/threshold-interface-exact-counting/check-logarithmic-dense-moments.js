@@ -122,4 +122,14 @@ const affine={orthogonalChecks:0,alignedDifferences:0};
  }
  assert(affine.alignedDifferences>0);
 }
-console.log({...stat,...affine});
+function choose(n,k){let q=1n;for(let j=1;j<=k;j++)q=q*BigInt(n-k+j)/BigInt(j);return q;}
+let sharpDenominators=0;
+for(const r of [1,2,3,4,7,12,20,32,50,64])for(const L of [1n,2n,16n,128n]){
+ const X=arr(r,i=>(L*BigInt(i+1))**2n);
+ const bound=(2n*L)**BigInt(2*r-2)*choose(2*r,r);
+ for(const s of [0n,1n,2n,3n,7n,L*BigInt(r),L*BigInt(r)+1n,3n*L*BigInt(r)+2n])for(let j=0;j<r;j++){
+  const x=s*s;const ell=X.reduce((q,z,k)=>k===j?q:mul(q,Q(x-z,X[j]-z)),one);
+  assert.equal(bound%ell[1],0n);sharpDenominators++;
+ }
+}
+console.log({...stat,...affine,sharpDenominators});
