@@ -17,3 +17,9 @@ Exact replay prints:
 range 1 43046721 reps 722943 scale4 718230 scale8 4713 holdouts 0 digest 5468862860123116503
 ```
 This is not an end-to-end Lean theorem, nor a result about all 243-sheet covers.
+
+## Second verified first-stage family
+
+The identical equal-connector proof also closes representative **12**, with cyclic first-stage voltage (1,1,0,1,1,0) in the same gauge. All 602,152 nonzero signed second-stage orbits are matched: 575,741 scale-four and 26,411 scale-eight witnesses, zero exceptions. Burnside enumeration independently gives 602,152 orbits of this first graph. Run `bash replay-twelve.sh` for this separate case; the exact digest is 17646714451973671497.
+
+The two verified degree-243 families are therefore 9 and 12. No claim is made about the other degree-243 families.

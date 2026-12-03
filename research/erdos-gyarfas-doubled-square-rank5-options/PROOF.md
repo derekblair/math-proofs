@@ -1,0 +1,9 @@
+# Rank-five extension of the three-lift doubled-square atlas
+
+Take two disjoint 8-cycles with opposite marked vertices and two disjoint connector paths of positive lengths ℓ and 8−ℓ. Orient the compact gadget as in the [earlier atlas](../erdos-gyarfas-petersen-degree81-ten-families/PROOF.md). Its three normalized first-lift coordinates are the two cycle differences x, y and a connector return z.
+
+The previous atlas handled every local voltage except the pure connector twists and, for unequal odd splits, the signed class of (1,2,0). Here we check the latter class for ℓ = 1, 3, 5, 7. The first compact lifts for representatives ℓ=1 and ℓ=3 each contain a subdivision of an eight-vertex, twelve-edge weighted graph of rank five. The checker validates every path by weighted edge IDs, verifies endpoints and internal disjointness, and checks two further cyclic lifts of each compact core.
+
+For each core the first voltage is either zero or one of the 121 connected normalized rank-five assignments up to sign. The next rank is 13 in the connected case. Exact masks handle all assignments with a zero-voltage simple compact dyadic circuit; 12,483 explicit residual certificates for each core, all of length 64 at the reference scale, close the rest. Weighted graph isomorphisms, checked edge by edge with multiplicity, transport the results to splits 7 and 5 respectively. A simultaneous sign change relabels the sheets.
+
+**Consequence.** For every connector split at scale 4, the only remaining uncertified local assignments for three subsequent cyclic 3-lifts are the two pure connector twists (0,0,±1) for each unequal split. Equal splits were already fully covered. This is a statement of available certificates, not an assertion that those two assignments avoid dyadic cycles. Uniform dyadic rescaling of the entire chart preserves all arguments. Run `python verify.py` for the exact replay. This finite computation is not Lean.
