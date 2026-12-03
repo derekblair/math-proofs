@@ -5,6 +5,8 @@ import sys
 a0 = int(sys.argv[1]) if len(sys.argv)>1 else 43
 b=24
 D,E=([(-2,11),(-2,15),(-1,19),(0,18),(1,16),(3,10)],[(-2,13),(-1,5)])
+if a0==41:
+    D,E=([(-3,7),(-2,1),(-2,11),(3,2),(4,6),(5,12)],[(3,14),(4,19)])
 states=[build(a0+2*b*j,b,D,E) for j in range(4)]
 
 def adj(n,k,u):
@@ -63,7 +65,7 @@ def improve(states):
         sol=visit(v)
         if sol:return sol
     print("miss",lim,initial,flush=True)
-for j in range(5):
+for j in range(12):
  r=improve(states)
  if not r:break
  w,states,after=r

@@ -50,6 +50,8 @@ def model(a0,b,mult,window):
             tests=[]
             if not side and a>=3*b:
                 tests=[(P((-a//2,j)),P((-a//2,j+1))) for j in range(b,3*b,2)]
+                x = -a//2
+                tests.append((P((x,1)),P((x-b,a-1))))
             A=set(map(pos, R|set(D)|set(E)))
             for p,q in tests:A.add(p);A.add(q)
             A=sorted(A)

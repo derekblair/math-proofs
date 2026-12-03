@@ -28,6 +28,7 @@ The standalone `strip_signature.py` constructs just the 40 thin rows and the sea
 30 -> 90   33 -> 93   34 -> 94   36 -> 96   39 -> 99
 ```
 The visit covers 1,860 vertices. Thus the inserted strip is a subdivision of the ten old seam edges. It preserves connectedness. The exact quotient checker certifies (a=31,71,111), so the comparison proves connectivity for every subsequent representative by induction. The local proof establishes that connectivity gives the stated spanning path, and the averaging argument in [PROOF.md](PROOF.md) then gives fair traversal.
+The [general strip lemma](GENERAL-STRIP.md) also proves this transfer without a finite strip check.
 
 ```sh
 python residue31_compact.py 111 --compare 111

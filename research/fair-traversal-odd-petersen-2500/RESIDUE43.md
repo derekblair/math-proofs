@@ -1,6 +1,6 @@
 # Fair Traversal for b=24, a=43 mod 48
 
-**Theorem.** For every \(a=43+48z\), \(z\ge0\), the odd square-minus-one generalized Petersen graph with \(m=a^2+576\) and \(k=-a/24\bmod m\) has fair traversal. This resolves one of the two \(b=24\) residue classes explicitly missing from [Kao v1.18.0, §9.4](https://raw.githubusercontent.com/koolkao/gillibert-fair-traversal-abelian/main/NOTE.md). The other missing class \(a\equiv41\pmod {48}\), other unproved classes, and full Fair Traversal are not addressed by this theorem. This is an analytic proof with exact finite replays, not Lean.
+**Theorem.** For every \(a=43+48z\), \(z\ge0\), the odd square-minus-one generalized Petersen graph with \(m=a^2+576\) and \(k=-a/24\bmod m\) has fair traversal. This resolves one of the two \(b=24\) residue classes explicitly missing from [Kao v1.18.0, §9.4](https://raw.githubusercontent.com/koolkao/gillibert-fair-traversal-abelian/main/NOTE.md). A [separate construction](RESIDUE41.md) proves the other missing class. The unrestricted conjecture remains open. This is an analytic proof with exact finite replays, not Lean.
 
 Put \(b=24\), \(c=19\), \(k=(cm-a)/b\). The residue relation ensures this is integral, with \(k^2=-1\bmod m\). Use \(P(i,j)=i+jk\bmod m\). Remove the spokes in the row \(-a,\ldots,-1\) and at the six vertical dominoes starting at
 \[
@@ -35,6 +35,7 @@ The quotient uses the same geometric argument as [LADDER-QUOTIENT.md](LADDER-QUO
 * Only the outer seams need a transfer: selected left terminals at rows \(24+s\) connect through the inserted strip to right terminals at \(96+s\). With the strip removed, the upper label becomes \(48+s\), exactly the old seam edge. The independent strip43_signature.py checks twelve such terminal paths and covers all 2,616 transfer vertices without a separate cycle. Thus adding the strip is a subdivision of the old seam edges, preserving connectedness for every step.
 
 The three exact bases \(a=43,91,139\), together with the transfer, give connectivity for all representatives. Use the averaging argument in [PROOF.md](PROOF.md) with the high-spoke Hamiltonian path. Exact uncompressed and quotient replays agree on the base paths. A separate first-four control checks that the literal switches reduce component counts \(4\to3\to2\to1\); the infinite argument needs only final connectivity.
+The [general strip lemma](GENERAL-STRIP.md) also proves this transfer without a finite strip check.
 
 ~~~sh
 python residue43_compact.py 187 --compare 187
