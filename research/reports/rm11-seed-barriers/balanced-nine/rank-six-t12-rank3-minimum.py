@@ -1,0 +1,37 @@
+from collections import Counter,defaultdict
+from itertools import product
+from pathlib import Path
+from subprocess import run,check_output
+from tempfile import TemporaryDirectory
+P=Path(__file__).resolve().parent
+with TemporaryDirectory() as td:
+    exe=str(Path(td)/'root')
+    run(['c++','-O3','-std=c++20',str(P/'rank-six-t12-root.cpp'),'-o',exe],check=True)
+    lines=check_output([exe,'4','3'],text=True).splitlines()
+assert len(lines)==22
+D=Counter()
+for line in lines:
+    Y=list(map(int,line.split()))
+    A=[Y[i:i+8] for i in range(0,64,8)]
+    G=[i for i,L in enumerate(A) if (L[0]+8)%3]
+    assert len(G)==1 and Counter(A[G[0]])=={-12:4,-4:4}
+    kinds=[]
+    for p in range(1,8):
+        C=Counter(y for x in range(1,8) if (p&x).bit_count()%2 for y in A[x^G[0]])
+        kinds.append(tuple(sorted(C.items())))
+    D[tuple(sorted(kinds))]+=1
+assert D=={
+ (((-8,24),(4,8)),)*4+(((-8,32),),)*3:14,
+ (((-14,4),(-8,16),(-2,12)),)*6+(((-14,8),(-2,24)),):8,
+}
+M=defaultdict(set)
+for A in product((-14,-6,2,10),repeat=4):
+    y=sum(A)//4;k=sum(v in (-6,2) for v in A)
+    if y not in (-8,4):continue
+    v=tuple(sorted(abs(sum(a*(-1)**((b&j).bit_count()) for b,a in enumerate(A)))//4 for j in (1,2,3)))
+    M[y,k].add(v)
+for y in (-8,4):
+    assert {k:v for (mu,k),v in M.items() if mu==y}=={
+        0:{(6,6,6)},2:{(2,2,6)},3:{(2,2,2)}}
+run(['python3',str(P/'rank-six-t8-rank3-inside.py')],check=True)
+print('All 22 roots need more than 16 lows; 14 flat-projection roots also exclude 20 lows')
