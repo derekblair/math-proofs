@@ -13,7 +13,7 @@ three rows is 114 − m/2 − 2w.
 
 | w | r | Ω size | Replayed restrictions |
 |---:|---:|---:|---|
-|0|4|12|m=16 and 20 impossible|
+|0|4|12|m=16, 20 and 24 impossible|
 |0|4|24|m=24 impossible|
 |0|5|12|m=16 and 20 impossible|
 |0|5|18 or 24|all budgets impossible|
@@ -89,6 +89,26 @@ two rows modulo three. A completely clean row must
 exist. None of the fifteen representatives admits one,
 even with the full interior menus.
 
+## Closing the rank-four zero-flip orbit with support 12
+
+At m=24 only twelve surplus lows are available, so
+some row uses at most four exterior terms. Every
+exterior sector has mean −8 or 4, and either menu
+has one exterior term per low. The complete
+four-slice replay with up to four tags gives 222,208
+individual magnitude vectors. Each has exactly four
+exterior terms. The only vectors without any
+magnitude six on Ω have occupied weight 46 and a
+magnitude ten at every point of Ω.
+
+Thus every row has at least four exterior terms, and
+all three have exactly four since the total is at
+most twelve. Every surplus low is used outside Ω,
+so there can be no magnitude six on Ω. Each row
+would then have occupied weight 46, contradicting
+aggregate weight 102 (or the singleton menu on Ω).
+This excludes the final rank-four zero-flip orbit.
+
 ## Zero flips, affine rank five or six
 
 In rank five the normalized root census gives 125,352
@@ -156,5 +176,5 @@ None of the five cases admits even one row.
 Replay: `python3 rank-six-t12-low-flips.py`, with
 Python 3 and C++20. The rank-six phase control is
 `python3 rank-six-t12-r6-gram-control.py`.
-The two support-12 zero-flip orbits and the mixed
-four-flip roots still have an open m=24 case.
+The rank-five support-12 zero-flip orbit and the
+mixed four-flip roots still have an open m=24 case.
