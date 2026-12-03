@@ -84,11 +84,28 @@ def run(args):
         lo.append(l);hi.append(h)
     for v in range(4,N):add((j for j,(a,b,g)in enumerate(pool) if v in (a,b)),1,1)
     cuts=set();rng=Random(args.seed)
+    if args.warm:
+        A=actual(base_edges())
+        for row in open(args.warm):
+            k,S0,C=json.loads(row)
+            T=tuple(sorted(tuple(t) for t in S0))
+            if any(t not in labels for t in T):continue
+            assert k in dyadic and len(C)==len(set(C))==k and T
+            B=actual(T)
+            assert not A.keys()&B.keys()
+            actual_used=set()
+            for u,v in zip(C,C[1:]+C[:1]):
+                key=tuple(sorted((u,v)))
+                if key not in A:actual_used.add(T[B[key]])
+            assert actual_used==set(T)
+            if T not in cuts:
+                cuts.add(T);add([labels[t]for t in T],0,len(T)-1)
+        print("validated warm cuts",len(cuts),flush=True)
     mode=load_seed();recent=mode
     limit=args.limit
     for i in range(args.rounds):
         Q=recent
-        if i:
+        if i or args.warm:
             A=coo_matrix((np.ones(len(x)),(x,y)),shape=(len(lo),len(pool))).tocsr()
             pin=set(mode) if i%3 else set()
             obj=[rng.random()-(0.9 if z in pin else 0.0) for z in pool]
@@ -125,4 +142,5 @@ if __name__=="__main__":
     p.add_argument("--rounds",type=int,default=80)
     p.add_argument("--fixed",action="store_true")
     p.add_argument("--witnesses")
+    p.add_argument("--warm")
     run(p.parse_args())

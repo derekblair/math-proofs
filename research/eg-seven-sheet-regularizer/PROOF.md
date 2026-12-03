@@ -30,3 +30,13 @@ g++ -O3 -std=c++17 mitm.cc -o mitm
 # Optional discovery replay (SciPy):
 python lazy.py --fixed --witnesses raw-witnesses.jsonl
 ~~~
+
+## Unrestricted single-orbit pruning
+
+The same exact witness method independently rejects 1,840 of the 3,018 individually legal shifted pairing orbits: 26 by a 4-cycle, 30 by an 8-cycle, 90 by a 16-cycle, and 1,694 by a 32-cycle (one emitted witness per excluded orbit). All lifted paths for an orbit are searched with one representative of that orbit's new edge, and every emitted witness is then checked directly by the warm-start loader. This unary filter still permits a perfect matching of unshifted base pairs; it does not prove an unrestricted obstruction. The remaining multi-orbit exclusions can be added lazily.
+
+~~~sh
+g++ -O3 -std=c++17 unary.cc -o unary
+./unary 32 > unary_witnesses.jsonl
+python lazy.py --warm unary_witnesses.jsonl --rounds 60 --limit 200
+~~~
