@@ -37,17 +37,17 @@ consistent with the magnitude multisets. Each row contributes support,
 squared projection energies and occurrence counts of exceptional
 magnitudes. In a singular direction, the zero set has even cardinality
 and XOR zero: the integral even inverse makes all signed half-space
-sums even. Thus the possible zero counts here are 0, 4, 6 and 8; the
+sums even. Thus the possible zero counts here are 0, 4, 6, 8 and 10; the
 zero-active direction requires at least four as in the previous
 [distance-144 calculation](RANK-FOUR-DISTANCE144-EXCLUSION.md).
 The required summed projection energies are 64-4z_a for a singular
 direction and 144-8k_a for an active direction, by Parseval.
 
-The checker regenerates all 45 required integer totals: 20 for (3),
+The checker regenerates all 47 required integer totals: 22 for (3),
 5 for (5), 12 for (2,3), and 8 for (3,3). Every total has a modular
 separator: each admissible row has dot product zero modulo the
 specified modulus, and the total does not. The replay verifies all
-coefficients directly, using 23 moduli 144 and 22 moduli 720.
+coefficients directly, using 24 moduli 144 and 23 moduli 720.
 It does not call an optimizer.
 
 The remaining nonflat active count lists are (2), (4), (6), (2,2),
