@@ -70,3 +70,4 @@ import Mathproofs.Combinatorics.AdditiveCircuitLift
 import Mathproofs.Combinatorics.PetersenDegree27NoLine
 import Mathproofs.Combinatorics.PetersenDegree27Residual
 import Mathproofs.Combinatorics.WeightedVoltageChartLift
+import Mathproofs.ErdosGyarfas.AffinePatch
