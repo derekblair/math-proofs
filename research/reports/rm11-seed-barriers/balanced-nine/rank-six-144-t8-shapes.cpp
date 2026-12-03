@@ -55,7 +55,7 @@ bool equiv(const Rep& r,U x,U s){
  return false;
 }
 int main(int argc,char**argv){
- if(argc==2)N=atoi(argv[1]);assert(N==8||N==16||N==32||N==64);
+ if(argc==2)N=atoi(argv[1]);assert(N==4||N==8||N==16||N==32||N==64);
  for(int a=1;a<N;a++)for(int i=0;i<N;i++)if(popcount(unsigned(a&i))%2)hyper[a-1]|=1ull<<i;
  map<vector<int>,vector<Rep>> bank;
  int n=0,rep=0;
