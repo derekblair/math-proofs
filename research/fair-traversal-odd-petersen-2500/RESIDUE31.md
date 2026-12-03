@@ -17,4 +17,4 @@ The switch removes four further spokes, leaving (h=m-a-12). The checker reconstr
 python residue31_rule.py 511
 ```
 
-The gap to an infinite theorem is a uniform proof of the rim recurrence and connectedness after the switch; agreement across finitely many values does not fill that gap. No Lean verification is claimed.
+A [uniform local proof](LOCAL-PROOF.md) establishes the rim recurrences, switch alternation, and exact degrees for every representative. The remaining gap is connectedness after the switch, which the checker proves only in the stated finite range. No Lean verification is claimed.
