@@ -12,7 +12,7 @@ def blue : List Edge := [(1,7),(7,16),(16,3),(3,17),(17,14),(14,1),
 
 def matchCover (es : List Edge) : Nat → List Nat → List Nat → Bool
   | 0, req, _ => req.isEmpty
-  | fuel+1, [], _ => true
+  | _+1, [], _ => true
   | fuel+1, x::xs, av =>
     av.any fun y => x != y && es.any (fun e => eqE e x y) &&
       matchCover es fuel (xs.filter (· != y)) (av.filter (fun i => i != x && i != y))
@@ -74,3 +74,20 @@ theorem literal_sealed_alternate :
 #print axioms proper_arc_obstruction
 #print axioms literal_alternate
 #print axioms literal_quartic
+
+def chargedAlt : List Nat := [2,3,4,5,6,7,1,0,17,16,15,14,13,12,11,10,9,8]
+def internalChosen : List Edge := [(1,2),(7,8)]
+def localBlue : List Edge := [(1,7),(8,2)]
+def localCaps : List Edge := [(2,7),(8,1)]
+def coord (v : Nat) : Int := if v == 2 || v == 7 then 1 else -1
+def chg (e : Edge) := coord e.1 + coord e.2
+
+theorem literal_charged_alternate :
+    chargedAlt.Nodup ∧ chargedAlt.length = 18 ∧ chargedAlt.all (· < 18) = true ∧
+    (closedEdges chargedAlt).all (hasE graph) = true ∧
+    (red 18).all (fun e => hasE (closedEdges chargedAlt) e == !hasE internalChosen e) = true ∧
+    localBlue.all (hasE (closedEdges chargedAlt)) = true ∧
+    (internalChosen ++ localBlue).all (fun e => chg e == 0) = true ∧
+    localCaps.map chg = [2,-2] := by decide
+
+#print axioms literal_charged_alternate

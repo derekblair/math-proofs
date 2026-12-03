@@ -138,3 +138,79 @@ assert.notDeepEqual(edgeSet(P0,true),edgeSet(P1,true));
 for(let i=0;i<13;i++)assert.equal([...Whole].filter(e=>e.split(',').map(Number).includes(i)).length,4);
 assert(exterior.every(([u,v])=>edgeSet(P0,true).has(key(u,v))===edgeSet(P1,true).has(key(u,v))));
 console.log(JSON.stringify({sealedFour:[P0,P1]}));
+
+const N=oddFound.n, bOdd=oddFound.blue;
+function colorCertificate(S,R,M,caps,anchor){
+ const col=Array(N).fill(-1), comp=Array(N).fill(-1), ok=[],adj=Array.from({length:N},()=>[]);
+ for(const [a,b] of R.concat(M)){adj[a].push(b);adj[b].push(a);}
+ for(const v of S)if(col[v]<0){
+  const c=ok.length,Q=[v];ok.push(true);col[v]=0;comp[v]=c;
+  for(let i=0;i<Q.length;i++)for(const u of adj[Q[i]]){
+   if(col[u]<0){Q.push(u);col[u]=1-col[Q[i]];comp[u]=c;}
+   else if(col[u]===col[Q[i]])ok[c]=false;
+  }
+ }
+ const vec=caps.map(e=>{
+   const x=ok.map(()=>0);for(const u of e)if(ok[comp[u]])x[comp[u]]+=col[u]?1:-1;return x;
+ });
+ const later=vec.filter((_,i)=>i!==anchor);
+ for(let mask=1;mask<(1<<later.length);mask++){
+  const a=ok.map(()=>0);
+  for(let i=0;i<later.length;i++)if(mask>>i&1)for(let j=0;j<a.length;j++)a[j]+=later[i][j];
+  if(a.every(x=>x===0))return null;
+ }
+ return {vec,col:S.map(u=>[u,comp[u],col[u]]),ok};
+}
+const minRuns=process.argv.includes('--three')?3:2;
+let multi=null,scopes=0,coloredMatchings=0;
+for(let mask=1;mask<(1<<N)-1&&!multi;mask++){
+ const has=i=>Boolean(mask>>((i+N)%N)&1);
+ const S=Array.from({length:N},(_,i)=>i).filter(has),
+  starts=S.filter(i=>!has(i-1)),ends=S.filter(i=>!has(i+1));
+ if(starts.length<minRuns||starts.some(x=>ends.includes(x)))continue;
+ scopes++;
+ const R=S.filter(i=>has(i+1)).map(i=>[i,(i+1)%N]);
+ const caps=ends.map(x=>[x,starts.find(y=>y>x)??starts[0]]);
+ const B=bOdd.filter(e=>e.every(has));
+ for(let ai=0;ai<caps.length&&!multi;ai++){
+  const [a,b]=caps[ai],req=S.filter(x=>x!==a&&x!==b);
+  function f(Q,U,M){
+   if(multi)return;
+   if(!Q.length){
+    coloredMatchings++;
+    const cert=colorCertificate(S,R,M,caps,ai);if(!cert)return;
+    const g=new Set(R.concat(M,caps).map(e=>key(...e)));
+    const ckeys=new Set(caps.map(e=>key(...e)));
+    const redKeys=new Set(R.concat(caps).map(e=>key(...e)));
+    function dfs(w,L){
+     if(!L.length){
+      const E=edgeSet(w,true);
+      if([...E].every(k=>g.has(k))&&[...ckeys].every(k=>E.has(k))&&[...E].some(k=>!redKeys.has(k)))return w;
+      return null;
+     }
+     for(const v of L)if(g.has(key(v,w.at(-1)))){const a=dfs([...w,v],L.filter(i=>i!==v));if(a)return a;}
+     return null;
+    }
+    const a1=dfs([a,b],S.filter(x=>x!==a&&x!==b));assert(a1);
+    const out=[];
+    for(let i=0;i<a1.length;i++){
+      const a=a1[i],b=a1[(i+1)%a1.length];out.push(a);
+      if(!ckeys.has(key(a,b)))continue;
+      const [x,y]=caps.find(e=>key(...e)===key(a,b)),trace=[];
+      for(let k=(x+1)%N;k!==y;k=(k+1)%N)trace.push(k);
+      out.push(...(a===x?trace:trace.reverse()));
+    }
+    const whole=new Set([...bOdd.map(e=>key(...e)),...Array.from({length:N},(_,i)=>key(i,(i+1)%N))]);
+    assert.equal(new Set(out).size,N);assert.equal(out.length,N);assert([...edgeSet(out,true)].every(k=>whole.has(k)));
+    multi={S,R,M,caps,ai,cert,a1,out};
+    return;
+   }
+   const x=Q[0];for(const y of U)if(y!==x&&B.some(e=>key(...e)===key(x,y)))
+     f(Q.filter(v=>v!==x&&v!==y),U.filter(v=>v!==x&&v!==y),[...M,[x,y]]);
+  }
+  f(req,S,[]);
+  // The two allowed defects can also be paired with each other.
+  if(!multi&&B.some(e=>key(...e)===key(a,b)))f(req,S.filter(v=>v!==a&&v!==b),[[a,b]]);
+ }
+}
+console.log(JSON.stringify({scopes,coloredMatchings,multi}));
