@@ -1,0 +1,17 @@
+# Only the elementary characteristic-seven adjacent case remains in the nonsplit ladder range
+
+This packet completes characteristics 13 and 19 in the [nonsplit order-three-action ladder theorem](../erdos-gyarfas-ladder-nonsplit-order-three-action/PROOF.md), with no bound on the degree of the actual cover. The only remaining characteristic is 7, with elementary moving 7-primary subgroup and no nontrivial moving factor at another prime besides possibly 3. Even there the packet handles instances admitting a Frobenius quotient in which the normalized ladder gains have no adjacent noncommuting pair. We make no assertion about the remaining adjacent case.
+
+The hypotheses throughout are finite regular covers of the four-cell ladder by G with odd abelian derived subgroup, and cyclic conjugation image of order dividing three on that subgroup. The proof uses the earlier Frobenius quotient reductions and the translated-dyadic-barbell lifting lemma: the two return gains are conjugate, and centralize the derived subgroup because their angular image vanishes. They therefore commute, so the barbell produces a simple dyadic cycle in the original cover.
+
+## Characteristics 13 and 19
+
+For each norm exception at these primes the appropriate marker is the affine group of the prime field with a primitive cube-root multiplier. The replay explicitly checks both choices of root for all needed orientations. The adjacent theta has no norm exception at 13 or 19. For the two square barbells, when the translation-bearing normalized gain has angle t=1, it may be inverted by reflecting its square around the bridge attachment, keeping the rest of the base fixed. This takes the angle to 2 and leaves its translation nonzero; scale the field to make it one, leaving the other gain's zero translation unchanged. In particular the checked angle-two charts at p=19 also handle angle one. All displayed configurations are compatible translated barbells, not just projected cycles.
+
+## The part of characteristic seven now covered
+
+Assume the Frobenius quotient in characteristic seven has no adjacent noncommuting gain pair. Its gains still generate a nonabelian group. If one has nonzero translation and trivial angle, it fails to commute with any rotating gain. Such a pair cannot be adjacent and thus gives one of the two square barbells, with the translation-only orientation t=0. These four cases (placement and ordering) are checked at each primitive root.
+
+Otherwise all gains are rotations or identity. Normalize the first nonidentity rotation to have translation zero and angular multiplier ω by conjugation and choice of primitive root. Scale so that the first later gain with nonzero translation has translation one; such a gain must exist since the gains generate a nonabelian quotient. The two primitive roots give 14 normalized tuples each under the no-adjacent-noncommutation constraint. The checker enumerates this roster independently. Each tuple has a verified trivial-voltage square whose 4-cycle has a disjoint deck translate joined by a length-12 bridge, with no other intersections. The return gains commute as before. In the barbell formula the possible output lengths are 4, 32, or 64.
+
+Run node verify.js finite.json with the sibling generic chart packet in place. It checks 36 finite local charts, 5,340 phases in those charts, and 28 additional whole-ladder zero-square configurations. The complete nonsplit ladder theorem at characteristic seven, end-to-end Lean verification, and the general Erdős–Gyárfás conjecture are not asserted.
