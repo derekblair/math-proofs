@@ -19,3 +19,16 @@ python shape_scout.py through32-classes.jsonl --limit 24
 ~~~
 
 Only the 126- and 154-vertex cases are concluded here. The scripts also support scouting larger cases; unfinished searches or numerical solver outputs are not nonexistence proofs. No Lean check.
+
+## Exhaustive extension through 210 vertices
+
+There are exactly 16 capped starter classes through total weight 32 (210 expanded vertices): the five above and eleven at total weight 32. There are no classes at intermediate totals. **None of the sixteen admits a deck-invariant cubic completion avoiding 4, 8, 16, and 32.** Six of the eleven new cases fail from the unary and binary exclusions alone. Five require larger witnessed exclusions; the accompanying archive has 5,432 literal cycle certificates across these cases. The exact replay verifies these witnesses afresh and uses an independent Python matching search for all sixteen.
+
+through32-small-classes.jsonl is the weight-filtered prefix of the bounded canonical catalogue. The archive small-proof.tar.gz contains only the independently checked higher-support cycle records, with SHA-256 bc7de0a54500cfb059ed1405b4822d2a24e26952c28d1abd33b0c655558b9fa5. The unary and binary sets are regenerated and the binary cycles are rechecked literally by the scout before the final Python replay.
+
+~~~sh
+python shape_scout.py through32-small-classes.jsonl --limit 32 --dest replay-through210
+python replay_through210.py through32-small-classes.jsonl replay-through210 small-proof.tar.gz
+~~~
+
+As in the smaller theorem, cubic completions not preserving the deck group are not included. Larger capped starters remain outside this finite conclusion.
