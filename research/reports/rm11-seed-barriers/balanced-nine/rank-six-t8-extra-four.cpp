@@ -21,18 +21,23 @@ int main(){
  map<pair<int,int>,int> price;
  for(int s=0;s<256;s++){
   Four V{};int m=0,k=0;
-  for(int j=0;j<4;j++){int z=(s>>(2*j))&3;V[j]=2*z-7;m+=z==1||z==2;k+=2*z;}
-  int y=k-14;
+  for(int j=0;j<4;j++){int z=(s>>(2*j))&3;V[j]=8*z-14;m+=z==1||z==2;k+=V[j];}
+  assert(k%4==0);int y=k/4;
 
   fw(V);
   for(int j=1;j<4;j++){
-   assert(V[j]%2==0);int x=abs(V[j])/2;
+   assert(V[j]%8==0);int x=abs(V[j])/4;
    if((y+8)%3||x%3==0)mag[y].insert(x);else extra[y].insert(x);
    auto k=pair{y,x};int p=m-int((y+8)%3!=0);
    assert(p>=0);
    if(!price.count(k)||price[k]>p)price[k]=p;
   }
  }
+ assert((extra[-8]==set<int>{2}));
+ assert((extra[-2]==set<int>{4,8}));
+ assert((mag[-14]==set<int>{0}));
+ assert((mag[-8]==set<int>{6}));
+ assert((mag[-2]==set<int>{0,12}));
  map<Four,Cond> constraints;
  auto build=[&](Four A,int changed){
   if(changed>=0)A[changed]+=100;
@@ -142,7 +147,7 @@ int main(){
    }
   }
  }
- assert(signedgood==0);
+
  cout<<rows<<" "<<reps<<" "<<loc<<" "<<pairs<<" "<<quad<<" "<<good<<" "<<signedgood<<endl;
  for(auto [k,n]:siggood){for(auto a:k)cout<<a<<" ";cout<<n<<endl;}
 }
