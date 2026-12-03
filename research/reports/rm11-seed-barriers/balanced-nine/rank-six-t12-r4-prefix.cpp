@@ -190,6 +190,19 @@ int main(int argc,char**argv){
    rec(0);
   }
   cerr<<"root "<<root<<" modes "<<modes.size()<<" prefixes "<<visited<<" signrows "<<signrows<<" unique "<<rows.size()<<"\n";
+  if(wgt==-2){
+   map<array<int,5>,int> histogram;
+   for(auto R:rows){
+    int a=0,b=0,inside6=0,ten=0,de=0;
+    for(int i=0;i<64;i++){
+     if((Y[i/4][i%4]+8)%3){inside6+=R[i]==6;ten+=R[i]==10;}
+     else if(R[i]%3){if(i>=32)a++;else b++;}
+     de+=R[i]*R[i];
+    }
+    histogram[{a,b,inside6,ten,de/64}]++;
+   }
+   for(auto [p,n]:histogram){for(int q:p)cout<<q<<' ';cout<<n<<'\n';}
+  }
   if(wgt<0){joined+=!rows.empty();cout<<"root "<<root<<" row "<<!rows.empty()<<endl;continue;}
   vector<Profile>D(rows.begin(),rows.end());
   vector<int> E;
