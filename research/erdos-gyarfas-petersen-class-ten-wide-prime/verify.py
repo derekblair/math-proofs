@@ -49,16 +49,18 @@ def sign(x):
 
 def replay(z):
     C=lift(z['w'],(z['w'][0],I))
-    assert C[0]==C[-1] and len(C)==257
+    assert C[0]==C[-1]
+    length=len(C)-1
+    assert length in (128,256)
     C=C[:-1]
     B=lift(z['P'],C[z['start']])
     b,h=B[-1];a,g=C[z['end']]
     assert a==b
     u=prod(h,inv(g))
     D=[(v,prod(u,t))for v,t in C]
-    assert len(B)==257 and B[-1]==D[z['end']]
+    assert len(B)==1+length and B[-1]==D[z['end']]
     T=C+D+B[1:-1]
-    assert len(T)==len(set(T))==767
+    assert len(T)==len(set(T))==3*length-1
     A,Q,R,S=set(),set(),set(),set()
     for (v,a),(w,b) in combinations(T,2):
         if v!=w:
