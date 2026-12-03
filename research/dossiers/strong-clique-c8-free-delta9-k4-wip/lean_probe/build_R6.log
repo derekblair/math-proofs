@@ -1,0 +1,45 @@
+K4D9P.CertX	rc=0		0
+K4D9P.R6B	rc=0		0
+K4D9P.R6	rc=0		0
+K4D9P.K25.PtR0	rc=0	328	0
+K4D9P.K25.PtR1	rc=0	328	1
+K4D9P.K25.PtR2	rc=0	324	1
+K4D9P.K25.PtR3	rc=0	284	1
+K4D9P.K25.PtR4	rc=0	324	0
+K4D9P.K25.PtR5	rc=0	273	1
+K4D9P.K25.PtR6	rc=0	286	1
+K4D9P.K25.Up	rc=0	464	1
+K4D9P.K25.Ctx	rc=0	489	2
+K4D9P.K25.Part0	rc=0	564	3
+K4D9P.K25.Part1	rc=0	418	3
+K4D9P.K25.Part2	rc=0	420	1
+K4D9P.K25.Part3	rc=0	420	2
+K4D9P.K25.Part4	rc=0	396	3
+K4D9P.K25.Part5	rc=0	418	1
+K4D9P.K25.Part6	rc=0	419	2
+K4D9P.K25.Part7	rc=0	418	1
+K4D9P.K25.Part8	rc=0	419	2
+K4D9P.K25.Part9	rc=0	478	2
+K4D9P.K25.Part10	rc=0	472	2
+K4D9P.K25.Part11	rc=0	472	3
+K4D9P.K25.Part12	rc=0	408	2
+K4D9P.K25.Part13	rc=0	408	2
+K4D9P.K25.Part14	rc=0	408	2
+K4D9P.K25.Part15	rc=0	456	2
+K4D9P.K25.Part16	rc=0	492	2
+K4D9P.K25.Part17	rc=0	492	2
+K4D9P.K25.Part18	rc=0	422	1
+K4D9P.K25.Part19	rc=0	492	2
+K4D9P.K25.Part20	rc=0	422	2
+K4D9P.K25.Part21	rc=0	422	1
+K4D9P.K25.Comb0	rc=0	300	1
+K4D9P.K25.Final	rc=0	731	2
+K4D9P.AxR6	rc=0	725	2
+'K4D9P.K25.not_hyp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9P.not_hyp_of_rec6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9P.not_hyp_of_cert6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9P.r6_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9P.check43_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9P.not_hyp_of_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0 K4D9P.AxR6
+=== buildR6 done 2026-12-03 09:20:02 PST

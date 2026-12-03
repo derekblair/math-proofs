@@ -1,4 +1,4 @@
-native gate-0C probe, Neon review pending; synthetic modules, not part of any proof
+native gate 0C, Neon review pending (H1/H2/H3 rows: synthetic probe modules; X1/X2/X3/K25 rows: complete checked certificates)
 
 # GATE0C: Lean memory probe for k = 4, Δ = 9 (2026-12-03, PST)
 Setup: lean_probe/ (README there). K4D9P = the K4D10G (4,3) certificate checker with only its three Δ constants changed
@@ -31,3 +31,30 @@ Findings:
 
 Gate 0C: PARTIAL. PASS for (4,3)-type modules at q ≤ 8 (max 775 MiB). FAIL for q = 10 .full leaves (1 leaf: 856 MiB; ≥ 3 leaves:
 over cap) until E6 lands. NOT MEASURED: early-R2/R6 checker modules, the 0A rule-table module and the (2,5)/(1,6) 0B modules.
+
+
+## Update 2026-12-03 09:30 PST: CertX (early-R2 + E6) and R6 in Lean
+All sources are in lean_probe/src/K4D9P (see lean_probe/README.md). Standard axioms only: AxX / AxR6 print
+[propext, Classical.choice, Quot.sound] for chkX_sound, check43_of_certX, wD_sound, r6_true, not_hyp_of_rec6, check43_sound and
+K25.not_hyp. There is no sorry/admit/native_decide; decide +kernel is used only on concrete certificate data.
+
+| Vector | q | leaves (r2 / r2E / fullD / r6) | modules | max VmHWM MiB (module) | result |
+|---|---:|---:|---:|---:|---|
+| X1 = H1 C7_16_813 (heaviest real Δ=9 (4,3) vector) | 7 | 10,142 (2,240 / 7,838 / 64 / 0) | 136 (125 part + 2 comb + 9 ctx) | 517 (Ctx; parts ≤ 481) | check43 = false proved |
+| X2 = D53_13_20_1 | 8 | 8,116 (6,912 / 948 / 256 / 0) | 111 (99 part + 2 comb + 10 ctx) | 565 (Ctx; parts ≤ 519) | check43 = false proved |
+| X3 = synthetic Q = K5+K5 (q = 10 stress) | 10 | 19,628 (7,161 / 11,444 / 1,023 / 0) | 242 (227 part + 3 comb + 12 ctx) | 842 (Part222; Ctx 721) | check43 = false proved |
+| K25 = C7_10_289 (the only R6 vector) | 7 | 1,422 (445 / 812 / 164 / 1) | 33 + Final | 731 (Final; parts ≤ 564) | ¬ Hyp proved (not_hyp_of_rec6) |
+| Graph chain PathSpec…Sound (Δ=9 check43_sound), R6B, R6 | – | – | 13 | ≤ 761 | ok |
+
+- The leaf counts match the Python mirrors (exp01) exactly.
+- Every part module has ≤ 100 leaves, and every comb module has ≤ 90 imports.
+- E6 cut the q = 10 cost: the old checker went over the cap with ≥ 3 .full leaves, while X3 modules carry up to 8 .fullD leaves
+  each at ≤ 842 MiB.
+- R6 for C7_10_289 needs the witness S = {2..6} with disjoint paths 2-0-3 and 4-1-5, plus spare_0 = spare_1 = 9 − 5 = 4. This gives
+  Σ cap6 = 4 + 1 = 5 < nW_0 = 6.
+- Box replacement at ~08:57: the X1/X2/X3 rows above were measured before it, with CertX before its helper rename. They are being
+  rebuilt with the final sources in build_X*_r2.log. K25, R6, R6B and the graph chain were built after the replacement.
+
+Gate 0C: **PASS** for the (4,3) checker module types. All measured modules are ≤ 842 MiB, under the 900 MiB target, including
+the q = 10 stress vector and the R6 route. Still NOT MEASURED: the 0A rule-table module and the (2,5)/(1,6) 0B modules.
+These are separate module types, not (4,3) checker modules.

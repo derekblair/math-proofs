@@ -1,0 +1,30 @@
+any C8 in list: 0
+n=9 total=3141 by e={17: 1883, 18: 861, 19: 326, 20: 64, 21: 6, 22: 1} connected=2944
+   e>=17: all=3141 conn=2944  sccut=606 longcyc=0 (either=606)  not-closed(hereditary)=2535  delta>=4: 1 (closed 1)
+   e>=18: all=1258 conn=1202  sccut=313 longcyc=0 (either=313)  not-closed(hereditary)=945  delta>=4: 1 (closed 1)
+   e>=19: all=397 conn=395  sccut=131 longcyc=0 (either=131)  not-closed(hereditary)=266  delta>=4: 1 (closed 1)
+   e>=20: all=71 conn=71  sccut=40 longcyc=0 (either=40)  not-closed(hereditary)=31  delta>=4: 1 (closed 1)
+   e>=21: all=7 conn=7  sccut=1 longcyc=0 (either=1)  not-closed(hereditary)=6  delta>=4: 0 (closed 0)
+   e>=22: all=1 conn=1  sccut=0 longcyc=0 (either=0)  not-closed(hereditary)=1  delta>=4: 0 (closed 0)
+n=10 total=1317 by e={21: 973, 22: 267, 23: 67, 24: 8, 25: 2} connected=1309
+   e>=21: all=1317 conn=1309  sccut=979 longcyc=0 (either=979)  not-closed(hereditary)=338  delta>=4: 11 (closed 11)
+   e>=22: all=344 conn=343  sccut=253 longcyc=0 (either=253)  not-closed(hereditary)=91  delta>=4: 9 (closed 9)
+   e>=23: all=77 conn=77  sccut=54 longcyc=0 (either=54)  not-closed(hereditary)=23  delta>=4: 6 (closed 6)
+   e>=24: all=10 conn=10  sccut=5 longcyc=0 (either=5)  not-closed(hereditary)=5  delta>=4: 3 (closed 3)
+   e>=25: all=2 conn=2  sccut=1 longcyc=0 (either=1)  not-closed(hereditary)=1  delta>=4: 1 (closed 1)
+n=11 total=885 by e={25: 646, 26: 190, 27: 43, 28: 5, 29: 1} connected=882
+   e>=25: all=885 conn=882  sccut=847 longcyc=0 (either=847)  not-closed(hereditary)=38  delta>=4: 117 (closed 117)
+   e>=26: all=239 conn=239  sccut=234 longcyc=0 (either=234)  not-closed(hereditary)=5  delta>=4: 73 (closed 73)
+   e>=27: all=49 conn=49  sccut=49 longcyc=0 (either=49)  not-closed(hereditary)=0  delta>=4: 31 (closed 31)
+   e>=28: all=6 conn=6  sccut=6 longcyc=0 (either=6)  not-closed(hereditary)=0  delta>=4: 5 (closed 5)
+   e>=29: all=1 conn=1  sccut=1 longcyc=0 (either=1)  not-closed(hereditary)=0  delta>=4: 1 (closed 1)
+--- (2,5) [5]: connected Q with 10 or 11 vertices, e >= 43 - 2D = 25
+   Deg9-closed: n=11 e=25 degs=[9, 9, 8, 3, 3, 3, 3, 3, 3, 3, 3] asat=2 qh_adm=1 a=4
+   Deg9-closed: n=11 e=25 degs=[9, 9, 9, 4, 3, 3, 3, 3, 3, 3, 1] asat=2 qh_adm=1 a=4
+   Deg9-closed: n=11 e=25 degs=[9, 9, 9, 3, 3, 3, 3, 3, 3, 3, 2] asat=1 qh_adm=1 a=4
+   {'total': 884, 'QH': 35, 'sccut/longcyc': 846, 'Deg9SatEdge': 3}  OPEN: 0
+  11v closed only via QH (Deg9 not applicable or insufficient): 8
+  11v e in {25,26} surviving SC-cut + QH: 3
+     e=25 degs=[9, 9, 8, 3, 3, 3, 3, 3, 3, 3, 3] s9edge=1 asat=2 -> Deg9 bound 30
+     e=25 degs=[9, 9, 9, 4, 3, 3, 3, 3, 3, 3, 1] s9edge=1 asat=2 -> Deg9 bound 30
+     e=25 degs=[9, 9, 9, 3, 3, 3, 3, 3, 3, 3, 2] s9edge=1 asat=1 -> Deg9 bound 28

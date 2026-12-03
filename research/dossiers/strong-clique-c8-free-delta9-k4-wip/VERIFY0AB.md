@@ -125,3 +125,60 @@ Additionally, a direct PySAT exact-orbit probe on 12 un-lowered orbits at $C_{\t
    - *Base case (`9v e >= 19`, NO-QH tree):* `K4D10Z.Norm` selects a max-degree vertex $v_0$ ($d_0 \in \{1..8\}$ since $e \ge 19 > 0$) and $v_1 \in N(v_0)$ of max degree; disconnected vertices simply land in the non-neighbor cell $V \setminus (N[v_0] \cup N[v_1])$, so disconnected 9v graphs are covered without loss of generality (120 root patterns = $\sum_{d_0=1}^8 d_0 (9 - d_0)$, of which 70 satisfy $1 + k_1 + k_2 \le d_0$).
    - *Attachment ranges & disconnected intermediates:* Testing $d \in [\max(0, e_{\text{next}} - e(R)), 3]$ includes $d = 0$ (producing disconnected `(9v e=22) + K1` at 10v and `(10v e=25) + K1` at 11v) and keeps disconnected 9v/10v intermediates in $\mathcal{R}_9, \mathcal{R}_{10}$. At 10v, $\Delta \le 9$ is automatic; at 11v, degree 10 is caught by `.deg_gt`.
    - **Induction architecture is complete and sound.**
+
+### (B.2) Independent Re-Derivation of Key Gate 0B Numbers & Comparison with `GATE0B.md`
+
+Written from scratch in `/tmp/k4d9_v0ab/verify_gate0b.py`, `/tmp/k4d9_v0ab/check_sccut_diff.py`, and `/tmp/k4d9_v0ab/check_puremath_0b.py` (using `genc8d7`, `geng`, pure-Python exact isomorphism matching, exhaustive `SC-cut`/`(2,5)-QH`/`Deg9SatEdge` checkers, and independent PySAT CEGAR).
+
+1. **Independent `SCCyc(9..15)` verification (PySAT CEGAR, `Cadical195`, `0.11 s`):**
+   - Lengths `L = 9, 10, 11, 12, 13, 14, 15`: **7 / 7 UNSAT** (`22, 63, 106, 113, 235, 246, 415` CEGAR iterations).
+   - Positive control `L = 7`: **SAT** (`1` iteration). **Exact agreement with `GATE0B.md`.**
+
+2. **Independent `genc8d7` counts & brute-force graph audit (`exp04/counts.out`):**
+   - Reproduced exact counts: `8v (e>=16): 392 conn / 424 all`; `9v (e>=19): 395 / 397`; `10v (e>=22): 343 / 344`; `11v (e>=25): 882 / 885` (`11v` by edge count: `e=25: 646, e=26: 190, e=27: 43, e=28: 5, e=29: 1`).
+   - Also audited `k4d10/tools/nauty2_8_9/c8prune.c` by eye and verified all `397 + 344 + 885` enumerated graphs in pure Python: `0` contain a $C_8$, `0` have $\Delta > 9$, `0` have a 7-subset with $\ge 18$ edges.
+
+3. **Every $\delta \ge 4$ graph at 9v, 10v, 11v is `SC-cut`, and $U_{\text{sc}}(11) \le 26$:**
+   - **$\delta \ge 4$ counts:** `9v`: **`1`** (`e = 20`, $K_5 \cdot K_5$, `1/1` verified `SC-cut`); `10v`: **`9`** (`9/9` verified `SC-cut`); `11v`: **`117`** (`117/117` verified `SC-cut`). **Exact agreement with `GATE0B.md:94-95`.**
+   - **`9v e >= 22 + K3` (`[4, 1]`):** Unique `1` graph at `9v e = 22`; its disjoint union with $K_3$ passes brute-force `SC-cut` (`|A'| = 9, |B'| = 3`). **Exact agreement.**
+   - **`10v e >= 25`:** Exact `2` graphs (`1` `SC-cut` = $K_6 \cdot K_5$, `1` non-`SC-cut`). The sole non-`SC-cut` `10v e = 25` graph closes by **both** `(2,5)-QH` (`|AdmS| = 0, A = 3`) and `Deg9SatEdge` (`|S9| = 3, a_sat = 1`). **Exact agreement.**
+   - **$U_{\text{sc}}(11) \le 26$:** All **`49 / 49`** `11v` graphs with $e \ge 27$ (`e=27: 43, e=28: 5, e=29: 1`) carry a brute-force-verified `SC-cut` witness (`0` survivors with $e \ge 27$). **Exact agreement.**
+
+4. **The 3 named `11v e = 25` survivors (`genc8d7 -c -D9 11 25:25`):**
+   Exhaustive $2^{11}$ `(2,5)-QH` + `Deg9SatEdge` verification on all `SC-cut`-surviving `11v` graphs yields **exact agreement** with `GATE0B.md:129, 160, 170-172` (`0` open):
+   - **`idx = 0`:** connected, `e = 25`, `degs = [9, 9, 8, 3^8]`, $\tau = 3$, `|AdmS| = 43`, `A = 4`; closed by `Deg9SatEdge` (`|S9| = 2`, `has_P7_out = True`, exact `a_sat = 2 < 9`).
+   - **`idx = 1`:** connected, `e = 25`, `degs = [9, 9, 9, 3^7, 2]`, $\tau = 3$, `|AdmS| = 43`, `A = 4`; closed by `Deg9SatEdge` (`|S9| = 3`, `|Q \ S9| = 8 < 9`, exact `a_sat = 1`).
+   - **`idx = 9`:** connected, `e = 25`, `degs = [9, 9, 9, 4, 3^6, 1]`, $\tau = 4$, `|AdmS| = 2`, `A = 4`; closed by `Deg9SatEdge` (`|S9| = 3`, `|Q \ S9| = 8 < 9`, exact `a_sat = 2`).
+
+5. **Independent `9v -> 10v -> 11v` induction replay & comparison with `GATE0B.md`:**
+
+| Quantity | `GATE0B.md` Mode B | Independent Mode B | `GATE0B.md` Mode A | Independent Mode A (separated `SC-cut`) | Independent Mode A (general `SC-cut`) |
+|---|---:|---:|---:|---:|---:|
+| 9v `SC-cut` / viable parents | `0 / 397` | `0 / 397` | `13 / 384` | **`13 / 384`** | `131 / 266` |
+| `9v -> 10v` raw attachments | `35,968` | **`35,968`** | `34,687` | **`34,687`** | `23,515` |
+| `9v -> 10v` `(c8, d7, iso)` | `(34570, 160, 1238)` | **`(34570, 160, 1238)`** | `(33706, 100, 881)` | **`(33706, 100, 881)`** | `(22980, 0, 535)` |
+| 10v reached / unreached (all `SC-cut`) | `335 / 9` | **`335 / 9`** | `307 / 37` | **`307 / 37`** | `171 / 173` |
+| 10v viable parents for Stage 4 | `335` | **`335`** | `141` | **`141`** | `91` |
+| `10v -> 11v` raw attachments | `43,466` | **`43,466`** | `18,051` | **`18,051`** | `12,006` |
+| `10v -> 11v` `(deg>9, c8, d7, iso)` | `(4404, 36322, 320, 2420)` | **`(4404, 36322, 320, 2420)`** | `(3170, 14471, 20, 390)` | **`(3170, 14471, 20, 390)`** | `(2549, 9240, 0, 217)` |
+| 11v reached `(e25, e26, e27)` | `662 (545, 112, 5)` | **`662 (545, 112, 5)`** | `155 (149, 6, 0)` | **`155 (149, 6, 0)`** | `41 (36, 5, 0)` |
+| 11v `SC-cut`-viable `(both, QH-only, Sat-only)` | `44 (27, 14, 3)` | **`44 (27, 14, 3)`** | `44 (27, 14, 3)` | **`44 (27, 14, 3)`** | `38 (27, 8, 3)` |
+
+   - **Exact agreement:** Every single integer in both Mode B and Mode A of `GATE0B.md:126-129, 155-160` is reproduced to the last digit when `SC-cut` is restricted to separated pairs $E_H(A', B') = \emptyset$, with `0` spurious graphs and `0` missed viable graphs at any stage.
+   - **Helpful finding (stronger general `SC-cut`):** Allowing $E_H(A', B') \neq \emptyset$ (which the exact same `SC-cut` proof in `GATE0B.md:20-21` already permits!) prunes `131` (vs `13`) 9v graphs, `253` (vs `203`) 10v graphs, and `847` (vs `841`) 11v graphs. Independent PySAT CEGAR confirmed **`131 / 131`** general-`SC-cut` 9v graphs and **`6 / 6`** extra general-`SC-cut` 11v graphs are genuinely NOT strong-clique realizable (while `33 / 38` remaining 11v graphs ARE realizable as positive controls). Using general `SC-cut` in Lean would cut Stage 3–4 attachments by `~33%` (`52,738 -> 35,521`) and `QH`-only 11v graphs from `14 -> 8` at zero extra theorem cost.
+
+6. **Exhaustive `geng` verification of the 6 pure-math building blocks (`check_puremath_0b.py`, `0.10 s`):**
+   - `DeltaLe3` blocks: `4v (d>=3)`: `1/1`, `5v (d>=3)`: `3/3`, `6v (d>=3)`: `19/19`, `6v (d>=4)`: `4/4` — all pass.
+   - `[3, 3]` (`7v e = 17`): `10/10` pass.
+   - `12v 7+6`: `B0 (5v e>=9)`: `2/2` all-pairs $P_5$; `A0 (6v e>=12)`: `9/9` all-pairs $P_3$.
+   - `13v 8+6`: `A0 (7v e>=15, d>=3)`: `64/64` all-pairs $\{P_3, P_4\}$.
+   - `13v 7+7`: `A0 (6v e>=13)`: `4/4` all-pairs $P_3, P_4, P_5$; `B0 (6v e>=11, d>=3)`: `13/13` all-pairs $\{P_3, P_4\}$.
+   - `[3, 2]` (`7v + 5v`, $e_1 + e_2 \ge 25$): `123/123` pairs closed by `SC-cut`.
+   - **Exact agreement with `GATE0B.md:167`** (`0` discrepancies).
+
+*Note on scope of verification:* Our Gate 0B code independently verified `SCCyc(9..15)`, the `genc8d7` oracle graphs, `DeltaLe3`, `SC-cut`, `(2,5)-QH`, `Deg9SatEdge`, the `9v -> 10v -> 11v` attachment counts/classes, and all 6 pure-math claims; we did not re-implement the `K4D10Z.Norm` 9v branching-tree module counter (`725` / `747` `gen9lean` modules), though the mathematical completeness of `K4D10Z.Norm` on connected and disconnected 9v graphs was audited in §B.1.
+
+---
+
+Gate 0A verify: PASS (all 5 rules + SL/slack + C_in-free/n-monotone + g>=1 dominance sound by hand; 141/141 certs + 13/13 d=10 certs re-verified zero-trust; 141/141 independently re-derived; 0/1,296 rule firings on verified C8-free Delta<=9 SC graphs)
+Gate 0B verify: PASS (all proofs & 9v->10v->11v induction sound, noting 2 harmless prose slips at GATE0B.md:39,69; SCCyc(9..15) UNSAT; exact match on all Mode A/B counts, delta>=4 all SC-cut, U_sc(11)<=26, and the 3 named 11v e=25 survivors idx 0,1,9)
