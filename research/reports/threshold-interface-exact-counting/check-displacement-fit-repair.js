@@ -202,4 +202,18 @@ for(let h=2;h<=5;h++){
  const x0=1,y0=0,L0=L.map(x=>BigInt(x===x0?0:-1)),R0=L.map(y=>BigInt(y===y0?0:-1));
  G.push([L0,R0,10n]);repair(G,L,L,a,a,U,V,1n);
 }
-console.log(stats2);
+let separation=0;
+for(let h=3;h<=5;h++){
+ const N=1<<h,L=seq(N,i=>i),a=L.map(BigInt),O=L.map(()=>0n),u=L.map(i=>i&1?-1n:1n);
+ const G=diag(h).slice(0,3).map(([l,r,w])=>[l,r,3n*w/2n]);
+ const swapped=L.map(i=>BigInt(i^1)),mr=a.map(i=>-i);
+ G.push([swapped,mr,4n],[swapped.map(i=>i-1n),mr,-4n]);
+ const U=L.map(x=>[3n*a[x]*u[x],3n*u[x]]),V=L.map(y=>[u[y],-a[y]*u[y]]);
+ const B=model(G,L,L,a,a),M=L.map(x=>L.map(y=>B.score(x,y))),T=L.map(x=>L.map(y=>B.T(x,y)));
+ const S=M.map(row=>row.map(x=>3n/x));
+ assert(det(M)!==0n&&det(T)!==0n&&det(S)!==0n);
+ assert.equal(sum(squared(G,L,L,a,a,U,V,1n)),16n*BigInt(N));
+ const old=stats2.mistakes;repair(G,L,L,a,a,U,V,1n);assert.equal(stats2.mistakes-old,N);separation++;
+}
+console.log({...stats2,separation});
+

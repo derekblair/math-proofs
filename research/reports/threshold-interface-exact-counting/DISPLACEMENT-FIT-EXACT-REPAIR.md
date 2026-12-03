@@ -30,3 +30,15 @@ Mass queries expand into T², −2TU and U². T² is a two-LTF weighted dominanc
 ## Verification and bounds
 
 Run `node check-displacement-fit-repair.js`. The independent literal backend checks 6,522 squared row/node masses, 932 visited nodes and 1,154 corrected errors across 108 fits, including exact and perturbed displacement examples. It uses supplied compact predictors to verify the repair layer and the weighted arithmetic; the adaptive training guarantee is a mathematical proof above, not an end-to-end sampled implementation. General theorem not Lean formalized and not an unrestricted #SAT result. With block size and exact bit costs unchanged, the structural extension is beyond exact rank; poor tail energy can still make the bound quadratic.
+
+## A full-rank separation with actual label mistakes
+
+Take N=2^h≥8 assignments in each half. Number each list 0,…,N−1 and set λ_x=x, μ_y=y. Let u_x=(−1)^{x mod 2}, and let P be the permutation matrix for y=x xor 1. Define
+```
+F = 3 uuᵀ + 4P,    T_xy = (x−y) F_xy .
+```
+The score F is everywhere odd. Thus it is itself the nonzero integer sign score for M=(F−1)/2. It has a polynomial gate description: the rank-one sign product is two unequal-bit conjunctions and a constant; P is a single equality of the affine expression x+1−2(x mod 2) with y, implemented by a difference of two threshold gates. As in the exact example, unused gate weights can be made nonzero without changing any gate. Acceptance is N²/2+N, with all N swapped entries flipped from the rank-one background.
+
+All three raw matrices are full rank. F is invertible modulo 3 because it reduces to P, and T modulo 3 is a monomial matrix with nonzero entries, because each selected difference x−(x xor 1) is ±1. The entrywise reciprocal of F, multiplied by 3, equals uuᵀ+4P: off the swap its entries are ±1, and on the swap u_xu_y=−1 while F=1. The matrix determinant lemma gives det(uuᵀ+4P)=det(4P)(1−N/4), since P flips u. It is nonzero for N≥8.
+
+The displacement of the background 3uuᵀ has rank at most two. Its error has exactly N entries of magnitude four, so OPT_2(T)≤16N; its predictor makes exactly N genuine sign errors. With injective labels and rank two, the theorem therefore gives expected O*(N) time times the input polynomial: full rank of the score, reciprocal, and even the displacement simultaneously does not rule out half-assignment-time exact counting. This is a separation between the two implicit algorithmic promises, not a lower bound on other methods. The replay checks all three determinant ranks, exactly 16N squared error, and exactly N corrections for N=8,16,32 (7,186 exact masses and 1,210 total corrections across the expanded replay).
