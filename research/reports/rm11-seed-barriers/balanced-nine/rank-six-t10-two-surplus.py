@@ -10,7 +10,7 @@ with TemporaryDirectory() as td:
     for s in ('t10-r4-orbit','t10-r4-prefix','t10-root'):
         exe[s]=str(Path(td)/s)
         run(['c++','-O3','-std=c++20',str(root/f'rank-six-{s}.cpp'),'-o',exe[s]],check=True)
-    for w,weight,n in [('1','98',4),('4','92',1),('2','98',5)]:
+    for w,weight,n in [('1','98',4),('4','92',1),('2','98',5),('0','104',1)]:
         Y=check_output([exe['t10-r4-orbit'],w,'4'],text=True)
         assert len(Y.splitlines())==n
         z=run([exe['t10-r4-prefix'],weight],input=Y,text=True,capture_output=True,check=True).stdout.splitlines()
