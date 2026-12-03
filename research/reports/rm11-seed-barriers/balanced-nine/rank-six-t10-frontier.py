@@ -25,3 +25,7 @@ with TemporaryDirectory() as td:
         got=run([E[prog]],input=root,text=True,capture_output=True,check=True).stdout.strip()
         assert got==target,(r,got,target)
         print(r,got)
+    root=check_output([E['t10-root'],'1','4'],text=True)
+    got=run([E['t8-extra-four']],input=root,text=True,capture_output=True,check=True).stdout.strip()
+    assert got=='3996 3996 23004 4428 4428 432 0',got
+    print('one flip',got)
