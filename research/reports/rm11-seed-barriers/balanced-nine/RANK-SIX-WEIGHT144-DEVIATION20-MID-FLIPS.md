@@ -14,6 +14,7 @@ omitted from this table is not covered by the replay.
 | 5 | 5, 6 | (20,18) |
 | 4 | 4 | (16,4), (20,4), (16,16), (20,16), (24,16) |
 | 4 | 5 | (16,10), (20,10), (16,16), (20,16), (24,16), (24,22), (28,22) |
+| 4 | 6 | (16,13), (16,16), (20,13), (20,16), (20,19), (24,16), (24,22) |
 | 3 | 5 | (20,20) |
 | 3 | 6 | (20,17), (20,20), (24,17), (24,20) |
 | 2 | 5 | (16,12), (20,12), (20,18), (24,18), (24,24) |
@@ -58,6 +59,12 @@ plane containing a pure sector. Compress by exact affine maps and
 then check for a signed row. Low-surplus cases can instead use the
 complete signed triple join. For example the five-flip rank-six
 case has three mean orbits, none giving a triple.
+
+The four-flip rank-six (24,16) mixed case has eight row
+classes and no aggregate compatible triple. The (20,13)
+case has ten marked root orbits and no individual small row.
+Together with the higher-flip replay, this excludes four or
+more flips at deviation twenty.
 
 ## Factoring the scalar census
 
