@@ -1,0 +1,4 @@
+3 {'singleton': 27} total 27
+5 {'singleton': 375, 'all-progressions': 50} total 425
+7 {'singleton': 2499, 'all-progressions': 882} total 3381
+11 {'singleton': 67155, 'all-progressions': 16940} total 84095
