@@ -48,3 +48,4 @@ import Mathproofs.Combinatorics.ErdosGyarfasCoupledThree
 import Mathproofs.Combinatorics.VoltageCycleLift
 import Mathproofs.Combinatorics.LadderBalancedShearCertificate
 import Mathproofs.Combinatorics.LadderSignProfiles
+import Mathproofs.Combinatorics.LadderShearThreeRoster
