@@ -101,13 +101,14 @@ function count(U,V,sign=1n){
  for(const u of U)for(const v of V){const z=sign*dot(u,v);if(z>=0n)literal++;if(!z)stats.ties++;stats.signPairs++;}
  assert.equal(ans,literal);stats.signBlocks++;return ans;
 }
-function qtree(gates,L,R,k){
+let depthProfile=null;
+function qtree(gates,L,R,k,depth=0){
  const M=model(gates,L,R),F=learn(M,L,R,k);
  if(F)return count(F.U,F.V);
- stats.badNodes++;
+ stats.badNodes++;if(depthProfile)depthProfile[depth]=(depthProfile[depth]??0)+1;
  assert(L.length>1||R.length>1);
  const S=a=>a.length<=1?[a]:[a.slice(0,a.length>>1),a.slice(a.length>>1)];
- return S(L).reduce((s,l)=>s+S(R).reduce((t,r)=>t+qtree(gates,l,r,k),0),0);
+ return S(L).reduce((s,l)=>s+S(R).reduce((t,r)=>t+qtree(gates,l,r,k,depth+1),0),0);
 }
 function displaced(gates,L,R,lambda,mu,k){
  const M=model(gates,L,R,lambda,mu),F=learn(M,L,R,k);
@@ -168,4 +169,16 @@ for(let t=0;t<100;t++){
  const lambda=V.map(()=>BigInt(rnd(4)-2)),mu=V.map(()=>BigInt(rnd(4)-2));
  assert.equal(displaced(G,V,V,lambda,mu,N),lit);stats.displacementCounts++;
 }
-console.log(stats);
+let scrambled=0,largestExactEnergyBits=0;
+for(const h of [2,4,6]){
+ const N=1<<h,L=seq(N,i=>i),key=L.map(BigInt);
+ const rev=L.map(x=>{let z=0;for(let j=0;j<h;j++)z=2*z+((x>>j)&1);return BigInt(z);});
+ const neg=key.map(x=>-x),zero=key.map(()=>0n),weight=1n<<BigInt(4*h*h);
+ const G=[[zero,zero,-1n],[rev,neg,weight],[rev.map(x=>x-1n),neg,-weight]];
+ depthProfile=[];
+ assert.equal(qtree(G,L,L,1),N);
+ for(let j=0;j<depthProfile.length;j++)assert(depthProfile[j]<=Math.min(N,4**j));
+ assert.equal(depthProfile[h/2],N);largestExactEnergyBits=Math.max(largestExactEnergyBits,(BigInt(N)*weight**2n).toString(2).length);
+ depthProfile=null;scrambled++;
+}
+console.log({...stats,scrambled,largestExactEnergyBits});
