@@ -18,3 +18,5 @@ python residue31_rule.py 511
 ```
 
 A [uniform local proof](LOCAL-PROOF.md) establishes the rim recurrences, switch alternation, and exact degrees for every representative. The remaining gap is connectedness after the switch, which the checker proves only in the stated finite range. No Lean verification is claimed.
+
+A [linear-size quotient](LADDER-QUOTIENT.md) now certifies connectedness for all 61 representatives through (a=2,431), and separately for (a=10,031), without materializing the quadratic-size graph. This increases verification within the single residue class only.
