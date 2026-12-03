@@ -1,16 +1,16 @@
-> **Audit correction.** The one- and two-flip exclusions below are withdrawn. The executable used the wrong scale for the four-entry radical transform. The deviation-eight case remains open; the separate deletion-only and three-/four-flip exclusions are unaffected.
+# Deviation eight: two flips need 28 lows
 
-# Rank-six weight 128: deviation eight is impossible
+This report supersedes the earlier deviation-eight closure claim.
+An audit found a factor-of-two error in its projection magnitudes:
+the four-point transform must be evaluated on the literal values
+{-14,-6,2,10} and divided by four. The replay below does that and
+includes exact magnitude controls for unchanged sectors.
 
 The [root census](RANK-SIX-WEIGHT128-DEVIATION8-ROOTS.md)
-and its continuations ruled out zero, three and four flips
-at deviation eight. This note excludes the one- and two-flip
-profiles and closes deviation eight. It is a written
-reduction and integer replay, not end-to-end Lean
-verification. The rank-six weight-128 residue requires
-an even deviation from 10 through 20; other residues of
-the balanced nine-variable nonlinearity 242 question are
-not settled by this result.
+and the separate deletion-only continuations are unaffected.
+The corrected replay here excludes **only** two flips with 24
+lows, in affine ranks three and four. The one-flip case and the
+two-flip case with 28 lows remain open. This is not Lean-verified.
 
 ## Exact quadratic root bank
 
@@ -49,67 +49,43 @@ rank four, 135 for two flips in rank three, and 2,520 for
 two flips in rank four. The Ω sizes are respectively
 28, 24 and 24.
 
-## A row with at most one exterior ternary term
+## Exact slice incompatibility at the low budget
 
-Each non-origin V row is an ordinary ternary table on the
-six-dimensional active spatial space. A sector with mean
-y is four values from {-14,-6,2,10}; its non-origin
-projections are the nonconstant four-point Walsh
-coefficients divided by four. Enumerating all 256 local
-quadruples gives the necessary per-row magnitude options.
+At two flips the ternary root support Ω has 24 directions.
+If m=24, each of those sectors has exactly one low and every
+outside sector has none. In each non-origin V row the ternary
+spectrum is therefore supported in Ω.
 
-If m=|Ω|, there is exactly one low at each Ω direction,
-none outside, and all non-origin V row spectra are zero
-modulo three outside Ω. This covers one flip and the
-two-flip minimum. In the two-flip m=28 case there are
-four surplus lows. For any exterior sector (mean -14,
--8 or -2), the number of projected coefficients
-nonzero modulo three across the three non-origin rows
-is at most its number of lows. Hence some row has at
-most one exterior nonzero ternary coefficient. The
-replay checks the clean case and every possible position
-of that outlier. At Ω it allows the union of all local
-magnitude options, which enlarges rather than restricts
-the possibilities. The outside options retain only
-multiples of three except at the specified outlier.
+Enumerate the local per-row magnitude menus by computing the
+ordinary four-point Walsh transform on all 256 ordered
+quadruples in {-14,-6,2,10}. Divide its nonconstant
+coefficients by four. Among the no-low menus the means -14,
+-8 and -2 give magnitudes {0}, {6}, and {0,12}. The root banks
+retain the exact mean in each frequency position.
 
-## Exact slice incompatibility
+A root of affine rank r has Ω constant on the fibers of the
+frequency projection onto r coordinates. Split an arbitrary
+required V row into 2^(6-r) spatial slices of size 2^r.
+By partial inverse modulo three, every slice's ternary
+spectrum is supported on those quotient points. Enumerate
+all 0/±1 assignments on them, recover the centered ternary
+tables, and compute their ordinary integer slice spectra.
+Any scaling sign from the modular inverse is already covered
+by enumerating both signs.
 
-A root of affine rank r has Ω constant on the fibers of
-the frequency projection onto r coordinates. In a
-candidate row the ternary spectrum is consequently
-supported on these fibers, with at most one extra fiber
-needed for an outlier. Split the spatial row into
-2^(6-r) slices of size 2^r. After partial inverse Walsh
-over the frequency fibers, each slice's ternary spectrum
-is supported on the indicated quotient points. Enumerate
-all 0/±1 assignments on them and compute the centered
-inverse modulo three, then the ordinary integer Walsh
-spectrum of each slice. This is complete because the
-centered residues uniquely recover a ternary table.
+For each full-spectrum fiber, enumerate every sign and
+allowed magnitude from the exact local menus. Invert the
+four- or eight-entry fiber and retain only integral inverse
+magnitudes. A necessary (relaxed) condition is that the same
+four or eight slices give the required sorted magnitude
+tuple in every column. The pair-compatibility filter keeps
+every tuple satisfying the full column test.
 
-Independently, for each quotient column, enumerate the
-allowed full-row magnitudes from its actual means and
-every sign. Invert the four- or eight-entry fiber;
-only integral inverse values can come from the spatial
-slices. Matching the resulting sorted magnitude tuples
-is necessary and deliberately relaxes the order and signs
-of the slice values. Pair compatibility speeds up the
-join without removing any compatible tuple.
+In rank three, 135 root assignments give 69 distinct
+per-column profiles and 69,795 candidate eight-slice
+tuples, with zero matches. In rank four, 2,520 assignments
+give 412,416 candidate four-slice tuples, also with zero
+matches. Therefore two flips at this deviation require
+m=28.
 
-The rank-three two-flip minimum and surplus both have
-zero compatible eight-slice joins. The rank-four two-flip
-minimum and surplus both have zero compatible four-slice
-joins. The one-flip bank allows 504 relaxed joins, but
-none lifts to the original ordered signed problem with
-even row weight. The lift tries each signed representative
-of each magnitude vector and each possible slice ordering.
-It recomputes the full Walsh transform and checks the
-per-direction magnitude menus and Parseval's even-weight
-condition. Thus no root considered admits even one row
-of the required kind.
-
-Replay with Python 3 and C++20:
-`python3 rank-six-t8-flips.py`. The five named C++ inputs
-must be in the same directory.
-
+Replay: `python3 rank-six-t8-flips.py` with C++20.
