@@ -1,7 +1,7 @@
 module
 
 public import K4D10F.Ext
-public import K4D10G.Cell43.Main
+public import K4D10F.C43
 
 /-!
 K4D10F.MainC — Theorem 1 at Δ = 10 **conditional on the open cells** (native, Neon review pending; NOT the final theorem).
@@ -52,7 +52,7 @@ theorem le49_of_cells (G : SimpleGraph V) [DecidableRel G.Adj] (hC8 : IsC2kFree 
   · exact absurd (c25 U hu (hT.symm.trans ht) hsp hb) (by omega)
   · exact absurd (c34 U hu (hT.symm.trans ht) hsp hb) (by omega)
   · exact absurd (c42 U hu (hT.symm.trans ht) hsp hb) (by omega)
-  · exact absurd (K4D10G.Cell43.cell43_d10 G hC8 C hC hdeg U hu (hT.symm.trans ht)) (by omega)
+  · exact absurd (K4D10F.cell43 G hC8 C hC hdeg U hu (hT.symm.trans ht)) (by omega)
   · exact absurd (c50 U hu (hT.symm.trans ht) hsp hb) (by omega)
   · exact absurd (c51 U hu (hT.symm.trans ht) hsp hb) (by omega)
   · exact absurd (c52 U hu (hT.symm.trans ht) hsp hb) (by omega)

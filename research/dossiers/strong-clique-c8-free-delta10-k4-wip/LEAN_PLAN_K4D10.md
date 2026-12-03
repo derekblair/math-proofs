@@ -416,3 +416,8 @@ indep_rest/VERDICT7.md: PASS on the math (statements, Norm WLOG, Bridge counting
 - Environmental aborts: the first scratch run stopped at K4D10G.Cert with the known nondeterministic "INTERNAL PANIC: out of memory"
   at ~254 MiB (notes/overcap.log 2026-12-01 22:53). c.sh/cK.sh/b9c.sh now retry a module up to 3 times when the Lean output shows
   that panic or "failed to create thread"; any other failure stops the build.
+- Scratch run 2 stopped (correctly) at K4D10F.MainC: VmHWM 1001 MiB > 1000 under the new cap (all 27,535 artifacts built before it were
+  byte-identical to the shipped ones). MainC imported K4D10G.Cell43.Main publicly; it now imports the thin interface K4D10F.C43
+  (`cell43`, = cell43_d10, importing Cell43.Main privately). Shipped tree rebuilt: C43 935, MainC 902, I.Frame 844, Small 883,
+  I.C42 839, Y.Main 851, Y.Thm 847, Z.Thm 847 MiB, all rc=0; assembly_modules.txt regenerated (1,475).
+

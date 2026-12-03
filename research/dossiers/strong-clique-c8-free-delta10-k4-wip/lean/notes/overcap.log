@@ -24,3 +24,4 @@
 2026-12-02 07:42 PST K4D10Z.P.R513 VmHWM 1278 MiB -> olean discarded (b9c.sh)
 2026-12-02 07:44 PST K4D10Z.P.R521 VmHWM 1276 MiB -> olean discarded (b9c.sh)
 2026-12-02 07:53 PST K4D10Z.P.R530 VmHWM 1278 MiB -> olean discarded (b9c.sh)
+2026-12-02 22:59 PST K4D10F.MainC VmHWM 1001 MiB > 1000 in the VERDICT7 scratch rebuild (cK.sh cap) -> olean discarded there; fixed by interface K4D10F.C43
