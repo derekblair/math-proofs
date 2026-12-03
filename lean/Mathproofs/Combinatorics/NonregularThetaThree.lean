@@ -51,7 +51,7 @@ def holds (T e : Nat) (r : Option (Int × Int)) : Bool :=
 def distinctIn (test : Phase → Bool) : List Position → Bool
   | [] => true
   | (a,x)::w =>
-    w.all (fun (b,y) => a!=b || !(test (mul y (inv x))))
+    w.all (fun (b,y) => a != b || !(test (mul y (inv x))))
     && distinctIn test w
 
 def check (E : List DirectedEdge) (words : List (List Nat)) (r : Case) : Bool :=
