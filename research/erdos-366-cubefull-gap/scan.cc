@@ -33,14 +33,19 @@ U mix(U a){
  a^=a>>27;a*=0x94d049bb133111ebULL;
  return a^(a>>31);
 }
-constexpr U MASK=(1ULL<<28)-1;
+#ifndef BLOOM_BITS
+#define BLOOM_BITS 28
+#endif
+static_assert(BLOOM_BITS >= 20 && BLOOM_BITS <= 31);
+constexpr int BITS=BLOOM_BITS;
+constexpr U MASK=(1ULL<<BITS)-1;
 struct Bloom{
  std::vector<U> v=std::vector<U>((MASK+1)/64);
  void on(U h){h&=MASK;v[h>>6]|=1ULL<<(h&63);}
  bool test(U h)const{h&=MASK;return (v[h>>6]>>(h&63))&1;}
  static U hash(I x){return mix(U(x)^mix(U(x>>64)));}
- void insert(I x){U h=hash(x);on(h);on(h>>28);}
- bool maybe(I x)const{U h=hash(x);return test(h)&&test(h>>28);}
+ void insert(I x){U h=hash(x);on(h);on(h>>BITS);}
+ bool maybe(I x)const{U h=hash(x);return test(h)&&test(h>>BITS);}
 };
 constexpr std::array<U,15> SMALL={3,5,7,11,13,17,19,23,29,31,37,41,43,47,53};
 bool admissible(I n){
