@@ -58,3 +58,8 @@ K25.not_hyp. There is no sorry/admit/native_decide; decide +kernel is used only 
 Gate 0C: **PASS** for the (4,3) checker module types. All measured modules are ≤ 842 MiB, under the 900 MiB target, including
 the q = 10 stress vector and the R6 route. Still NOT MEASURED: the 0A rule-table module and the (2,5)/(1,6) 0B modules.
 These are separate module types, not (4,3) checker modules.
+
+Rebuild with the final sources (after the box replacement; build_X*_r2.log):
+- X1: 136/136 rc=0, max 522 MiB, closed proved again.
+- X3: 78/242 rc=0 so far, ≤ 724 MiB; still running (rebuild0C.sh, restartable).
+- X2: queued after X3.
