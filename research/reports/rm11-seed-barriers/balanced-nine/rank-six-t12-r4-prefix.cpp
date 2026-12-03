@@ -27,7 +27,9 @@ struct Bank{
 };
 struct Column{array<vector<unsigned>,4> pref;};
 int main(int argc,char**argv){
- assert(argc==3);int budget=atoi(argv[1]),wgt=atoi(argv[2]);
+ assert(argc==3||argc==4);int budget=atoi(argv[1]),wgt=atoi(argv[2]);
+ const int max_tags=argc==4?atoi(argv[3]):2;
+ assert(0<=max_tags&&max_tags<=4&&0<=budget&&budget<=12);
  map<int,set<int>> tight,normal,extra,twoTerm;
  map<pair<int,int>,int> price;
  map<pair<int,array<int,3>>,unsigned> prices;
@@ -115,17 +117,26 @@ int main(int argc,char**argv){
    if((Y[x][0]+8)%3)omega|=1u<<x;
    else for(int j=0;j<4;j++)if(!extra[Y[x][j]].empty())X.push_back(4*x+j);
   }
-  vector<pair<int,int>> modes{{-1,-1}};
-  if(budget)for(int a:X)modes.emplace_back(a,-1);
-  if(budget)for(int a:X)for(int b:X)if(a<b&&twoTerm[Y[a/4][a%4]].size()&&twoTerm[Y[b/4][b%4]].size())modes.emplace_back(a,b);
+  vector<vector<int>> modes;
+  vector<int> tag;
+  function<void(int,int)> tags=[&](int i,int spent){
+   modes.push_back(tag);
+   if(tag.size()==size_t(max_tags))return;
+   for(;i<(int)X.size();i++){
+    auto a=X[i];int low=100;
+    for(int v:extra[Y[a/4][a%4]])low=min(low,price.at({Y[a/4][a%4],v}));
+    if(spent+low<=budget){tag.push_back(a);tags(i+1,spent+low);tag.pop_back();}
+   }
+  };
+  tags(0,0);
   set<Profile> rows;
   U visited=0,signrows=0;
-  for(auto [p,q]:modes){
+  for(auto &tag:modes){
    unsigned mask=omega;array<int,16>E{};
-   for(int a:{p,q})if(a>=0){mask|=1u<<(a/4);E[a/4]|=1u<<(a%4);}
+   for(int a:tag){mask|=1u<<(a/4);E[a/4]|=1u<<(a%4);}
    auto &B=bank(mask);
    array<Column*,16>P{};
-   for(int x=0;x<16;x++)P[x]=&column(Y[x],E[x]+((q>=0||!budget)?16:0));
+   for(int x=0;x<16;x++)P[x]=&column(Y[x],E[x]+(((tag.size()*2==size_t(budget))||!budget)?16:0));
    array<const Word*,4>S{};
    F W{};
    function<void(int)> rec=[&](int k){
@@ -177,6 +188,7 @@ int main(int argc,char**argv){
    rec(0);
   }
   cerr<<"root "<<root<<" modes "<<modes.size()<<" prefixes "<<visited<<" signrows "<<signrows<<" unique "<<rows.size()<<"\n";
+  if(wgt<0){joined+=!rows.empty();cout<<"root "<<root<<" row "<<!rows.empty()<<endl;continue;}
   vector<Profile>D(rows.begin(),rows.end());
   vector<int> E;
   for(auto A:D){int n=0;for(int u:A)n+=u*u;assert(n%128==0);E.push_back(n/64);}
