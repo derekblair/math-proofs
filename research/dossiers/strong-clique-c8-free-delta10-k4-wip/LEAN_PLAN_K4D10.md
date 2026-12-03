@@ -421,3 +421,15 @@ indep_rest/VERDICT7.md: PASS on the math (statements, Norm WLOG, Bridge counting
   (`cell43`, = cell43_d10, importing Cell43.Main privately). Shipped tree rebuilt: C43 935, MainC 902, I.Frame 844, Small 883,
   I.C42 839, Y.Main 851, Y.Thm 847, Z.Thm 847 MiB, all rc=0; assembly_modules.txt regenerated (1,475).
 
+### rev 23 (2026-12-03 03:05 PST): scratch rebuild PASS (closes VERDICT7 reproducibility and Neon #269 N1; native)
+- lean/rebuild_scratch.sh /tmp/K4D10V7S: rebuild_all.sh from empty olean dirs on a `git archive` copy reached ALL_DONE, exit 0, at
+  cdb14ca (2026-12-03 02:45 PST; restarted twice, see rev 22). A RESUME pass with the final scripts at 77ad6e0 also exited 0.
+- Comparison (v7fix/cmp_scratch.py): 36,910 artifacts (olean + kglow_olean). 18 shipped K4D10X oleans (T92-T107, T101p, T103p,
+  T104p) were stale, from before the T91p/T98p split, and differed in 6 bytes of stored import data. They were recompiled in the
+  shipped tree. The result is 36,910/36,910 byte-identical.
+- Final axioms (scratch K4D10Z.Thm): c8free_strongClique_le_d10, …_maxDegree_d10, …_fin_d10, big34_9_holds:
+  [propext, Classical.choice, Quot.sound].
+- Memory: every module ≤ 1000 MiB; the peak is 999 MiB (K4D10X.T94), so the margin is thin there. If a future toolchain pushes
+  T94/T13 over the cap, split them with w60d10/split6.py as was done for T91/T98.
+- Neon reviews: NEON_REVIEW_269.md (ACCEPT-AFTER-FIXES; errata N1-N9 in CRITIQUE_K4D10.md, all fixed/closed).
+

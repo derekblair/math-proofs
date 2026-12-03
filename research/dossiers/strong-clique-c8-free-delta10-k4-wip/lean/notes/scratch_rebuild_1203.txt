@@ -1,0 +1,57 @@
+# Scratch rebuild result (lean/rebuild_scratch.sh /tmp/K4D10V7S; native, 2026-12-03)
+=== 2026-12-02 16:01:40 PST start (rev 317dd358427c5e3eb7e0bcef39681290648f88fe)
+=== 2026-12-02 16:20:14 PST exit 1
+=== 2026-12-02 16:28:08 PST start (rev 398e5057e7b426b10cefe147c225e5d4b2c89172)
+=== 2026-12-02 22:49:59 PST exit 1
+=== 2026-12-02 23:01:20 PST start (rev cdb14caef8fd528a8705bef105b41a54ce7cfdcc)
+=== 2026-12-03 02:45:19 PST exit 0
+=== 2026-12-03 03:02:17 PST start (rev 77ad6e0098c30e5bb14c670235838d17e4984fa7)
+=== 2026-12-03 03:03:19 PST exit 0
+## first compare (shipped tree before refresh)
+files 36910 identical 36892 differ 18 missing_in_shipped 0
+DIFF /tmp/K4D10/olean/K4D10X/T94.olean
+DIFF /tmp/K4D10/olean/K4D10X/T104p.olean
+DIFF /tmp/K4D10/olean/K4D10X/T103.olean
+DIFF /tmp/K4D10/olean/K4D10X/T103p.olean
+DIFF /tmp/K4D10/olean/K4D10X/T97.olean
+DIFF /tmp/K4D10/olean/K4D10X/T106.olean
+DIFF /tmp/K4D10/olean/K4D10X/T100.olean
+DIFF /tmp/K4D10/olean/K4D10X/T102.olean
+DIFF /tmp/K4D10/olean/K4D10X/T99.olean
+DIFF /tmp/K4D10/olean/K4D10X/T93.olean
+DIFF /tmp/K4D10/olean/K4D10X/T104.olean
+DIFF /tmp/K4D10/olean/K4D10X/T95.olean
+DIFF /tmp/K4D10/olean/K4D10X/T105.olean
+DIFF /tmp/K4D10/olean/K4D10X/T101p.olean
+DIFF /tmp/K4D10/olean/K4D10X/T101.olean
+DIFF /tmp/K4D10/olean/K4D10X/T96.olean
+DIFF /tmp/K4D10/olean/K4D10X/T107.olean
+DIFF /tmp/K4D10/olean/K4D10X/T92.olean
+## refresh of the 18 stale shipped oleans (v7fix/refresh_stale18.sh)
+02:58:32 VmHWM_MiB=986 rc=0 K4D10X.T92 
+02:58:37 VmHWM_MiB=877 rc=0 K4D10X.T93 
+02:58:45 VmHWM_MiB=990 rc=0 K4D10X.T94 
+02:58:52 VmHWM_MiB=933 rc=0 K4D10X.T95 
+02:59:00 VmHWM_MiB=967 rc=0 K4D10X.T96 
+02:59:08 VmHWM_MiB=966 rc=0 K4D10X.T97 
+02:59:12 VmHWM_MiB=798 rc=0 K4D10X.T99 
+02:59:20 VmHWM_MiB=962 rc=0 K4D10X.T100 
+02:59:26 VmHWM_MiB=914 rc=0 K4D10X.T101p 
+02:59:31 VmHWM_MiB=855 rc=0 K4D10X.T101 
+02:59:36 VmHWM_MiB=873 rc=0 K4D10X.T102 
+02:59:43 VmHWM_MiB=923 rc=0 K4D10X.T103p 
+02:59:47 VmHWM_MiB=834 rc=0 K4D10X.T103 
+02:59:53 VmHWM_MiB=882 rc=0 K4D10X.T104p 
+02:59:57 VmHWM_MiB=855 rc=0 K4D10X.T104 
+03:00:03 VmHWM_MiB=884 rc=0 K4D10X.T105 
+03:00:09 VmHWM_MiB=935 rc=0 K4D10X.T106 
+03:00:15 VmHWM_MiB=875 rc=0 K4D10X.T107 
+REFRESH_DONE
+## final compare
+files 36910 identical 36910 differ 0 missing_in_shipped 0
+## final axioms (K4D10Z.Thm, scratch)
+VmHWM_MiB=856
+'K4D10Z.big34_9_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D10Z.c8free_strongClique_le_d10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D10Z.c8free_strongClique_le_maxDegree_d10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D10Z.c8free_strongClique_le_fin_d10' depends on axioms: [propext, Classical.choice, Quot.sound] rc=0 K4D10Z.Thm 

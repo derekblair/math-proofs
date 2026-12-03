@@ -3,7 +3,7 @@
 **Status (2026-12-02 PM): the full Δ = 10 bound is proved in Lean, unconditionally: K4D10Z.Thm `c8free_strongClique_le_d10`
 (+ `…_maxDegree_d10`, `…_fin_d10`), axioms [propext, Classical.choice, Quot.sound]. Independent check: indep_rest/VERDICT7.md PASS
 (math + clean rebuild); its build-script errata are fixed (LEAN_PLAN rev 22). Native, Neon review: NEON_REVIEW_269.md
-(ACCEPT-AFTER-FIXES, 0 blocking; errata in CRITIQUE_K4D10.md). Sections below dated earlier are historical where they say "not yet".** Stacked on #265 (Δ = 11). Draft; never merge.
+(ACCEPT-AFTER-FIXES, 0 blocking; errata in CRITIQUE_K4D10.md). **Scratch rebuild PASS (2026-12-03 03:05 PST, native):** lean/rebuild_scratch.sh from empty olean dirs, ALL_DONE exit 0; 36,910/36,910 artifacts byte-identical to the shipped tree (after refreshing 18 stale pre-split K4D10X oleans); final axioms standard; this closes VERDICT7's reproducibility point and Neon N1 (LEAN_PLAN rev 23). Sections below dated earlier are historical where they say "not yet".** Stacked on #265 (Δ = 11). Draft; never merge.
 
 ## Independent audit (fresh agents, from the PROOF text only; own code)
 H = hand re-derived, C = independently computed. Sources: indep43/SOUNDNESS.md, indep_st/VERDICT.md, indep_rest/VERDICT{,2,3,4}.md.

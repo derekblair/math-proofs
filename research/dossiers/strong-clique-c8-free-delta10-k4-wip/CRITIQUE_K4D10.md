@@ -341,8 +341,16 @@ connected 7-vertex Q plus 32 others (26 six-vertex Q, 6 disconnected 8-vertex); 
 ## Neon peer review of PR #269 (NEON_REVIEW_269.md, Gemini 4 Neon xhigh, 2026-12-02 23:40 PST): errata and status
 Verdict ACCEPT-AFTER-FIXES; 0 BLOCKING. Statements, math, certificate soundness and axiom hygiene PASS (0 forbidden tokens in 7,917
 files, no graph-level decide). Findings (N = Neon) and what was done (2026-12-02/03, native):
-- N1 (MAJOR-1) scratch rebuild after the E1-E10 fixes and K4D10F.C43 not yet complete. -> In progress at the time of the review
-  (lean/rebuild_scratch.sh, /tmp/K4D10V7S); result and final #print axioms recorded in LEAN_PLAN rev 22 / README when it ends.
+- N1 (MAJOR-1) scratch rebuild after the E1-E10 fixes and K4D10F.C43 not yet complete. -> CLOSED 2026-12-03 03:05 PST (native).
+  lean/rebuild_scratch.sh ran rebuild_all.sh unattended from empty olean dirs on a `git archive` copy (/tmp/K4D10V7S). It was
+  resumed after the K4D10G.Cert OOM panic (now retried) and after the 1001 MiB MainC stop (now C43). It reached ALL_DONE, exit 0, at
+  cdb14ca (02:45). A RESUME pass with the final scripts at 77ad6e0 (no Lean source changes since cdb14ca) also exited 0, with every
+  module skipped, so the final control flow is exercised. The comparison found 36,910 artifacts, 36,892 identical at first. The
+  18 that differed were shipped K4D10X.T92-T107 (+T101p/T103p/T104p). These were stale: compiled at 06:0x, before the T91p/T98p
+  split, so their stored import closure lacked T91p/T98p (6 bytes each; sources unchanged; every downstream olean identical).
+  They were recompiled in the shipped tree in assembly order (v7fix/refresh_stale18.sh, all rc=0, ≤ 990 MiB). The result is
+  36,910/36,910 byte-identical. Final K4D10Z.Thm axioms are [propext, Classical.choice, Quot.sound] for le_d10, le_maxDegree_d10
+  and le_fin_d10 (and big34_9_holds). Scratch peak 999 MiB (K4D10X.T94; next T13 996, W.P5_181 992); no module over the cap.
 - N2 (MAJOR-2) (4,3) bridge regeneration not runnable from the PR: qlist/ not synced; gen_jobs.py crashed without gen43cert/jobs/.
   -> FIXED: gen_jobs.py creates jobs/; sync_pr.sh copies qlist/ and qlist/tree/ sources/data and big9/*.tsv.
 - N3 (MAJOR-3) rebuild_all.sh did not check K4D10S.ChordSound's rc; display rg could abort under set -e. -> FIXED (rc check, `|| true`);
