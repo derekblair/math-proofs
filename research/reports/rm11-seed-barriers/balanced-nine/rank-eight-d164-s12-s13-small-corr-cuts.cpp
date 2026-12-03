@@ -68,11 +68,11 @@ bool meanScreen(const Row& sig,const Row& W,const vector<int>& X,int loss){
   for(int y:ys){
    int z=root[y];
    for(int x:mod)z-=2*(W[x^j]/16)*chi(x,y);
-   int m=z*outphase[y];
-   if(m>6||m<-18||(6-m)%4)return false;
+   int mu=z*outphase[y];
+   if(mu>6||mu<-18||(6-mu)%4)return false;
    // Minimal/maximal number of nonzero mod-3 entries in a
    // pair, given only its signed mean.
-   switch(m){
+   switch(mu){
     case 6:case -18: break;
     case 2:case -14: ++lo;++hi;break;
     case -2:case -10: ++lo;hi+=2;break;
