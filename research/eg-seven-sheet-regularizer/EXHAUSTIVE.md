@@ -34,3 +34,20 @@ python verify_global.py unary_witnesses.jsonl binary_witnesses.txt global_witnes
 ~~~
 
 No Lean verification is claimed. The result concerns edge addition on this one weighted lift under its specified deck action, not edge rewiring or adding more vertices.
+
+## Both minimum-size cyclic examples are now excluded
+
+The [minimum-weight classification](../erdos-gyarfas-weighted-k4-five-dyadic/FIRST-FAILING-DEGREE.md) can be sharpened: at total weight 36, all 24 negative tuples of labeled weights and normalized cyclic gains collapse to two classes under relabeling the tetrahedron and rescaling the deck coordinates. Both have weights (1,1,2,2,1,29), with chord gains respectively (1,1,3) and (1,1,5). The script min_seven_orbits.py in that directory checks every tuple and canonicalizes by shifting the star gains back to zero after each base relabeling. Such transformations preserve the deck-invariant matching question.
+
+For the second class the same replay excludes 1,842 unary orbits, leaving 1,176. It reports 448,027 binary exclusions among 592,365 pairs, all separately verified in the actual 238-vertex lifted graphs. Unary and binary exclusions alone give a contradiction: the independent Python search exhausts **301** nodes without any larger clauses. Thus **neither minimum-size cyclic example has a deck-invariant cubic completion avoiding the first four dyadic lengths**.
+
+~~~sh
+g++ -DEG_LAST_GAIN=5 -O3 -std=c++17 unary.cc -o unary-g5
+g++ -DEG_LAST_GAIN=5 -O3 -std=c++17 binary.cc -o binary-g5
+g++ -DEG_LAST_GAIN=5 -O3 -std=c++17 binary_verify.cc -o binary_verify-g5
+./unary-g5 32 > unary-g5.jsonl
+EG_LAST_GAIN=5 python orbit_pool.py unary-g5.jsonl > pool-g5.txt
+./binary-g5 32 < pool-g5.txt > binary-g5.txt
+./binary_verify-g5 < binary-g5.txt
+EG_LAST_GAIN=5 python verify_global.py unary-g5.jsonl binary-g5.txt /dev/null
+~~~

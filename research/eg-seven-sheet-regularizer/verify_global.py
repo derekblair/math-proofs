@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Exact independent search with literal verification of higher-arity cuts."""
-import itertools,json,sys
+import itertools,json,os,sys
 from pathlib import Path
 from fixed_verify import base,graph,normalize
 
@@ -8,6 +8,8 @@ S=7;N=34
 dyadic=(4,8,16,32)
 A=graph(base())
 overlap={normalize(*t)for t in base()}
+MODEL=int(os.getenv("EG_LAST_GAIN","3"))
+EXPECTED={3:(1840,1178,445954),5:(1842,1176,448027)}[MODEL]
 
 def validate(rows):
     for k,S0,C in rows:
@@ -34,10 +36,10 @@ def setup(unary,binpath):
     U=list(validate(unary))
     assert all(len(x)==1 for x in U)
     blocked={x[0]for x in U}
-    assert len(U)==len(blocked)==1840
+    assert len(U)==len(blocked)==EXPECTED[0]
     pool=[(a,b,g)for a,b in itertools.combinations(range(4,N),2) for g in range(S)
           if (a,b,g) not in blocked|overlap]
-    assert len(pool)==1178
+    assert len(pool)==EXPECTED[1]
     index={t:j for j,t in enumerate(pool)}
     incident=[0]*N
     for j,(a,b,_)in enumerate(pool):
@@ -51,7 +53,7 @@ def setup(unary,binpath):
         assert not incompatible[i]>>j&1
         incompatible[i]|=1<<j;incompatible[j]|=1<<i
         count+=1
-    assert count==445954
+    assert count==EXPECTED[2]
     return pool,index,incident,incompatible
 
 

@@ -50,3 +50,9 @@ The minimum base total edge weight is **36** for the cyclic seven-sheet obstruct
 ~~~sh
 python smallest_seven.py
 ~~~
+
+At this minimum, there are exactly two weighted cyclic presentations up to base permutation, tree-gauge normalization and a common unit rescaling of the \( \mathbb Z/7\) gains: both use (1,1,2,2,1,29), with gains (1,1,3) or (1,1,5). There are 24 negative tuples with normalized gains before passing to these equivalence classes. The separate [regularization proof](../eg-seven-sheet-regularizer/EXHAUSTIVE.md) exhausts the deck-invariant cubic matchings on both, not the arbitrary matchings.
+
+~~~sh
+python min_seven_orbits.py
+~~~
