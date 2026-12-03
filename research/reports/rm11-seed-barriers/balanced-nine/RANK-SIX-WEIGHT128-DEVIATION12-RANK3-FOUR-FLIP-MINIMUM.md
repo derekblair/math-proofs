@@ -1,4 +1,4 @@
-# Rank-three four-flip roots at deviation twelve require 24 lows
+# Rank-three four-flip roots at deviation twelve are impossible
 
 The [frontier](RANK-SIX-WEIGHT128-DEVIATION12-FRONTIER.md)
 leaves 22 real roots with four flips and affine rank three.
@@ -99,6 +99,61 @@ Walsh transforms against the literal local menus. This
 tests 10,881,024 candidates at each of the two profiles;
 none supplies even one row.
 
-The mixed roots thus require m=24. This does not exclude
-that case, or give a Lean proof. Replay with Python 3 and
-C++20: `python3 rank-six-t12-rank3-minimum.py`.
+## Closing the mixed roots at m=24
+
+The same quotient incidence calculation can retain
+which row carries magnitude eight at a two-low mean−2
+sector. Its other marked row carries four. Three-low
+and four-low changes have only magnitudes four. Thus
+the census records the quotient position, affected
+rows, the possible row carrying eight, and exact cost.
+The budget is sixteen. Cap each quotient position by
+the number of sectors it can modify (eight at the pure
+positions and six at the mixed positions).
+
+For every exterior plane, a row with zero, one or two
+ternary terms has an exact number of twelves, or is
+ruled out by its magnitudes. In mixed planes the
+one-term count is ten for a pure term, eleven for a
+four and eight for an eight. The two-term count is
+four for two pure terms, two for two fours or four
+for two eights: the two frequencies must be in the
+same half with equal magnitudes. In H the zero-term
+count is zero, the singleton count is fifteen for
+four or twelve for eight, and the two-term count is
+six for fours or eight for eights. These numbers
+are the preceding Parseval calculations before
+dropping the anomaly magnitude. The three-term
+bound uses spatial support at least 24 and its
+actual marked magnitudes. For larger term counts
+use the trivial bounds between zero and the number
+of available twelves. Require that the exact number
+of available twelves lies in the sum of the row
+intervals, not just above their lower endpoints.
+
+Every exterior position is in four planes and the
+six mixed planes each need at least six terms, so
+check all templates with at least nine terms. Of
+184,964,800 such relaxed templates, 42,951 survive
+in 76 profiles. For any surviving template the row
+with the fewest exterior terms has one of twelve
+admissible pairs (terms on H, exterior terms elsewhere);
+all such pairs have at most five terms. The exact
+four-slice replay processes all twelve types and
+both ordered mean profiles. The only possible least
+row type is (2,3), with 1,152 distinct magnitude
+vectors per profile. Every one of them has three
+magnitude-six coefficients on Ω.
+
+The least exterior count would therefore be five,
+so the three rows use at least fifteen surplus lows
+outside Ω. At most one surplus low remains on Ω,
+where each magnitude-six coefficient requires an
+extra low above the mandatory singleton. The three
+magnitude-six coefficients are in distinct sectors of
+the selected row. This contradiction excludes m=24.
+
+This closes the four-flip branch using exact integer
+replays; it is not Lean verification. Replay with
+Python 3 and C++20:
+`python3 rank-six-t12-rank3-minimum.py`.
