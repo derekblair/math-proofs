@@ -1,0 +1,16 @@
+# Every odd-prime rank-three quotient gives ladder descent
+
+**Theorem.** Every finite regular cover of the four-cell ladder with metabelian deck group G has a simple power-of-two cycle whenever, for some odd prime p, the group G admits an elementary abelian quotient of rank at least three. In particular, the target is a quotient of G itself, not necessarily a quotient of its conjugation action. The prime-three case in the [finite elementary atlas](../erdos-gyarfas-ladder-elementary-quotient-descent/PROOF.md) now extends to all odd primes.
+
+Use the normalized bottom-edge directions e₁,…,e₄ in the upper-rail-and-rungs spanning tree. Pass to a rank-three quotient. Because the four chords generate, its kernel in the standard F_p^4 angular marker is a line. We exhibit in every such quotient cover a uniform dyadic subdivision of K4. Pull it back to the actual cover, take one connected component, and suppress the subdivision paths. The resulting regular tetrahedron cover is metabelian, since the new deck group is a subgroup of G. Apply the [all-metabelian tetrahedron theorem](../erdos-gyarfas-all-metabelian-regular-tetrahedron-covers/PROOF.md); unsuppression preserves a simple dyadic cycle.
+
+The 40 prime-three lines were independently checked in the [finite atlas](../erdos-gyarfas-ladder-elementary-quotient-descent/PROOF.md). For p at least five, begin with four charts in the infinite angular ladder cover with phase group Z⁴ and standard gains. Each chart is a uniform subdivision; all route endpoint identities and all vertices are checked over the integers. At each pair of same-base vertices a collapse after quotienting means the phase difference lies in the line. The content of a same-base difference in the four generic charts has no prime divisor at least five, so the bad lines of each chart are exactly the reductions of its finitely many integer primitive difference directions.
+
+The intersection of these direction sets over the rationals has twelve lines. For each, there is a replacement uniform chart in the integral rank-three quotient obtained by eliminating a coordinate having coefficient +1 or −1 in that primitive direction. For any prime at least five, the only ways the rational argument could fail to transfer are:
+
+1. One of the chart differences vanishes on reduction, detected by its coordinate gcd.
+2. Two nonparallel integer directions become the same line on reduction, detected by the gcd of their 2×2 minors.
+
+For the second case it suffices to compare every direction of the first chart with every direction of all four charts: simultaneous failure selects a direction from the first, into which the other selected directions must reduce. This gives only primes 2, 3, 5 and 7, including all contents from the twelve replacement charts. At 7 the generic and replacement charts already cover every line. At 5 they leave six actual lines and each is covered by an additional exact finite chart over F₅. Thus every rank-three case is covered; higher rank follows by passing to a rank-three quotient.
+
+Run `python verify.py` with the standard library. It recomputes all generic and specialized integer positions, contents, direction-minor primes, and the exact six finite residual lines and labeled charts. No end-to-end Lean verification is claimed.
