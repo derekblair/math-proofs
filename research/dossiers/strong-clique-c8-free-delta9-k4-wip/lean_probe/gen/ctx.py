@@ -1,4 +1,4 @@
-# Python mirror of K4D10C.Check43b (mkCtx, r1, bmask, adm, wcheck, recL, orderQ) for certificate generation
+# Python mirror of K4D9P.Check (Δ=9 port of K4D10C.Check43b) (mkCtx, r1, bmask, adm, wcheck, recL, orderQ) for certificate generation
 # (native, Neon review pending). Lean re-checks everything: the Ctx literal is proved equal to mkCtx by the kernel.
 import itertools
 def mem(S,i): return (S>>i)&1==1

@@ -1,0 +1,20 @@
+K4D9B.Ax	rc=0	728	1
+'K4D9B.sc_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9B.scOK_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9B.deg9_nbrs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9B.deg9_noC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9B.deg9_p7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9B.aboundM_sound' depends on axioms: [propext, Quot.sound]
+'K4D9B.deg9OK_sound' depends on axioms: [propext, Quot.sound]
+'K4D9B.qhOK_sound' depends on axioms: [propext, Quot.sound]
+'K4D9B.c8B_sound' depends on axioms: [propext, Quot.sound]
+'K4D9B.S.H11.s1' depends on axioms: [propext]
+'K4D9B.D.All.d99' depends on axioms: [propext]
+'K4D9B.Q.q0' depends on axioms: [propext]
+'K4D9B.A.H11.a0' depends on axioms: [propext]
+'K4D9B.A.H10.a0' depends on axioms: [propext]
+'K4D9P.wf_static' depends on axioms: [propext, Quot.sound]
+'K4D9P.wfK25' does not depend on any axioms
+'K4D9P.wfX3' does not depend on any axioms
+rc=0 K4D9B.Ax
+=== buildA done 2026-12-03 10:37:26 PST

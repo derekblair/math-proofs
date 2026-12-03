@@ -36,3 +36,16 @@ Revised Phase 0 (in order; any failure is NO-GO for Lean and means going back to
  0B (2,5)+(1,6): the sound 9v→10v→11v extension verifier closes 100%; ≤ 3,000 modules.
  0C Lean memory stress: 3 synthetic worst-case modules (packed (4,3) Ctx with q = 8 .full leaves; (3,4) q = 10 .full; the worst w6d/w70d
     tree), each ≤ 900 MiB VmHWM under c.sh.
+
+## Errata from REVIEW_K4D9_LEAN.md (Neon review of CertX/R6B/R6: PASS, 0 BLOCKING / 0 MAJOR) — 2026-12-03 10:45 PST
+- L-M1 (MINOR-1, World.lean:40-42): `Hyp` bundles static well-formedness (`cqlt`, `Fdeg`, looplessness via `cQ`), so ¬Hyp
+  would be vacuous on malformed parameters. **Resolved:** new K4D9P.WF (`wfB`, `wf_static`) checks it by `decide` for X1, X2,
+  X3 and K25 (`wfX1..3`, `wfK25`). The build checks it for every certified vector.
+- L-M2 (MINOR-2, gen/emitX.py:97, gen/emit6.py:117): a trailing cap-skip could be misclassified. Soundness was never affected
+  and there are 0 cap-skips in the current vectors. **Fixed:** only `('skip','cond')` entries are popped.
+- L-I5 (INFO, GATE0C.md:46): the K25 module count read "33 + Final". **Fixed:** "32 + Final (33 total)".
+- L-I6 (INFO): stale generator header comments. **Fixed** in gen/ctx.py:1, gen/emitX.py:19 and gen/emit6.py:21,181 (docstrings
+  only).
+- L-I1..I4 (INFO): only ← of cQ is used, exact port, r6all 2^q at q ≥ 9, and X* close without a Final. No action needed.
+- G0A-1 (native finding): GATE0A P3W's hypothesis r0+r1+r2 ≥ cap+3 is implied by r0+r2 > cap and r1 ≥ 3. It was dropped from
+  K4D9A.p3w; the rule is unchanged.

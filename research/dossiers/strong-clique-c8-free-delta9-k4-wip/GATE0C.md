@@ -43,7 +43,7 @@ K25.not_hyp. There is no sorry/admit/native_decide; decide +kernel is used only 
 | X1 = H1 C7_16_813 (heaviest real Δ=9 (4,3) vector) | 7 | 10,142 (2,240 / 7,838 / 64 / 0) | 136 (125 part + 2 comb + 9 ctx) | 517 (Ctx; parts ≤ 481) | check43 = false proved |
 | X2 = D53_13_20_1 | 8 | 8,116 (6,912 / 948 / 256 / 0) | 111 (99 part + 2 comb + 10 ctx) | 565 (Ctx; parts ≤ 519) | check43 = false proved |
 | X3 = synthetic Q = K5+K5 (q = 10 stress) | 10 | 19,628 (7,161 / 11,444 / 1,023 / 0) | 242 (227 part + 3 comb + 12 ctx) | 842 (Part222; Ctx 721) | check43 = false proved |
-| K25 = C7_10_289 (the only R6 vector) | 7 | 1,422 (445 / 812 / 164 / 1) | 33 + Final | 731 (Final; parts ≤ 564) | ¬ Hyp proved (not_hyp_of_rec6) |
+| K25 = C7_10_289 (the only R6 vector) | 7 | 1,422 (445 / 812 / 164 / 1) | 32 + Final (33 total; erratum L-I5) | 731 (Final; parts ≤ 564) | ¬ Hyp proved (not_hyp_of_rec6) |
 | Graph chain PathSpec…Sound (Δ=9 check43_sound), R6B, R6 | – | – | 13 | ≤ 761 | ok |
 
 - The leaf counts match the Python mirrors (exp01) exactly.
@@ -63,3 +63,32 @@ Rebuild with the final sources (after the box replacement; build_X*_r2.log):
 - X1: 136/136 rc=0, max 522 MiB, closed proved again.
 - X3: 78/242 rc=0 so far, ≤ 724 MiB; still running (rebuild0C.sh, restartable).
 - X2: queued after X3.
+
+## Update 2026-12-03 10:45 PST: X2 rebuild, gate-0A and gate-0B module types (native, Neon review pending)
+Rebuilds with the final sources finished: X2 111/111 rc=0, max 562 MiB; X3 242/242 rc=0, max 839 MiB; X1 136/136, max 522 MiB.
+
+| Module type | module (heaviest emitted) | leaves | VmHWM MiB | soundness lemma (axioms) |
+|---|---|---:|---:|---|
+| 0A rule lemmas | K4D9A.Rules / Paths | – | 752 / 785 | k13p, p3w, p5pair, p5p4pair, p4edge ([propext, Classical.choice, Quot.sound]) |
+| 0A closers + cell bridge (abstract context) | K4D9A.Defs / Close | – | 619 / 775 | cl9a_of, nW_cap (standard) |
+| 0A rule table (all 141 (7,0) orbit vectors) | K4D9A.T.T1 (T0 697) | 70 | 712 | leaves [propext, Quot.sound] |
+| 0B SC-cut lemma + Bool leaf soundness | K4D9B.SCCut / SCD / SCB | – | 745 / 210 / 758 | sc_cut, scOK_sound (standard) |
+| 0B SC-cut leaves, 11v, 25 heaviest of 111 | K4D9B.S.H11 | 25 | 575 | leaves [propext] |
+| 0B SC-cut leaves, 10v, 25 heaviest of 166 | K4D9B.S.H10 | 25 | 347 | leaves [propext] |
+| 0B Deg9SatEdge lemmas + Bool test | K4D9B.SCCut / SCB | – | – | deg9_nbrs, deg9_noC, deg9_p7, aboundM_sound, deg9OK_sound (standard) |
+| 0B Deg9SatEdge leaves (all 30 11v certs) | K4D9B.D.All | 30 | 448 | leaves [propext] |
+| 0B QH on N ≤ 16 vertices + (2,5) test | K4D9B.QHN / QH25 | – | 268 / 235 | qhOK_sound ([propext, Quot.sound]) |
+| 0B QH25 leaves (all 14 11v graphs, e = 25) | K4D9B.Q.Q0..Q2 | 5/5/4 | 467–471 | leaves [propext] |
+| 0B attachments 10→11 (parent with most certs) | K4D9B.A.H11 | 100 | 249 | c8B_sound ([propext, Quot.sound]) |
+| 0B attachments 9→10 (most iso certs, 49) | K4D9B.A.H10 | 100 | 259 | leaves [propext] |
+| MINOR-1 well-formedness | K4D9P.WF | 4 | 739 | wf_static, wfX1..3, wfK25 |
+
+- First SC-cut attempt: checkers in the Mathlib module SCB made each leaf module load Mathlib, and S.H11 went over the cap
+  (1,069 MiB, killed, logged in k4d10/lean/notes/overcap.log). The checkers now live in the core module K4D9B.SCD; leaf modules
+  import only SCD and stay ≤ 575 MiB.
+- Every emitter re-verifies each certificate with neon_scripts/gate0b/gate0b.py before emitting it (emitqh, emitsc, emitd9,
+  emitatt). SC-cut paths are emitted in both orientations, because CompP needs ordered end pairs.
+- Audits: K4D9A.Ax and K4D9B.Ax print only standard axioms. There is no sorry/admit/native_decide; decide +kernel is used only
+  on concrete certificate data.
+- Not yet measured: the 9v base-tree module type (GATE0B Stage 1, ~729 modules). It is the K4D10Z.Chk type with the threshold
+  38 instead of 40, a new .dense7 leaf and no .qh leaf, so it needs the port K4D9Z.Chk first. In progress.

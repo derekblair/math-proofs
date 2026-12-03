@@ -1,0 +1,10 @@
+[Stage 0] SCCyc(9..15): VERIFIED 7/7, total_leaves=15, forbs=379 (0.010s)
+[Stage 1] 9v e>=19 NO-QH tree (dense7=True): nodes=75850, leaves=37960 (deg=15589, sum=20146, d7=367, surv=1858), forbs=69176, gen9lean_mods=725 | VERIFIED OK (gen 5.85s, ver 0.42s)
+[Stage 2] 9v canon: 1858 labelled -> 397 dense-free iso classes (SC-cut closed: 13, viable: 384); [4,1] closed: 1 | VERIFIED OK (1.38s)
+[Stage 3] 9v->10v (e>=22): 384 parents -> 34687 attachments {'c8': 33706, 'iso': 881, 'dense7': 100} -> 307 10v iso classes (SC-cut closed: 166, viable: 141; 10v e>=25 closed: 1) | VERIFIED OK (gen 1.24s, ver 0.11s, sc 0.08s)
+[Stage 4] 10v->11v (e>=25): 141 parents -> 18051 attachments {'c8': 14471, 'iso': 390, 'deg_gt': 3170, 'dense7': 20} -> 155 11v iso classes | VERIFIED OK (gen 1.21s, ver 0.06s, close 0.46s)
+          11v closures: {(25, 'deg9_sat_also_qh'): 22, (25, 'named_surv_deg9_sat'): 3, (25, 'qh25'): 14, (25, 'sc_cut'): 110, (26, 'deg9_sat_also_qh'): 5, (26, 'sc_cut'): 1}
+          U_sc(11) <= 26 (e>=27 SC-cut only): PROVED (0 open)
+          Named 11v post-(SC+QH) survivors (3): [(113, 25, [9, 9, 9, 3, 3, 3, 3, 3, 3, 3, 2], 'Hub_ok=True'), (121, 25, [9, 9, 9, 4, 3, 3, 3, 3, 3, 3, 1], 'Hub_ok=True'), (128, 25, [9, 9, 8, 3, 3, 3, 3, 3, 3, 3, 3], 'Hub_ok=True')]
+          TOTAL: leaves=92907, open=0, closure=100.0%, projected_modules=1317 {'sccyc_9_15': 2, 'base_9v_tree': 729, 'canon_9v_and_sc': 20, 'attach_9_to_10': 347, 'sc_10v_and_e25': 8, 'attach_10_to_11': 181, 'close_11v_sc': 5, 'close_11v_deg9sat': 2, 'close_11v_qh25': 3, 'bridges_and_dispatch': 20}, time=10.82s, peak_RSS=76.3 MiB
+saved
