@@ -9,7 +9,7 @@ The full [Fair Traversal conjecture](https://github.com/Gillibert/ConjecturesGil
 (2257,660)   1506       1505
 (2425,507)   1618       1617
 ```
-The (b=20, a ≡ 31 mod 40) class now also has a [separate uniform proof](PUMPING.md); the two (b=24) entries here are fixed instances only.
+The (b=20, a ≡ 31 mod 40) class now also has a [separate uniform proof](PUMPING.md); the (b=24, a ≡ 43 mod 48) class has a [second uniform proof](RESIDUE43.md). The listed (41,24) instance remains finite-only here.
 
 ## Reduction from a path to a fair multiset
 
