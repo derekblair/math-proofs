@@ -150,3 +150,64 @@ for(const [m,delta,levels] of [[3,0,[0]],[4,3,[0,1]]]){
  if(weighted!==m*m*3)throw Error("bridge fixture balancing");
 }
 console.log(JSON.stringify({bridgeCycles,bridgeThresholdFixtures:4}));
+
+let oddCycles=0,packingChecks=0;
+for(const d of [3,5]){
+ const n=1<<d,m=(d+1)/2,delta=m-1;
+ const base=range(n).flatMap(u=>range(d).filter(t=>!(u&(1<<t))).map(t=>[u,u|(1<<t)]));
+ const allowed=new Set(base.map(([u,v])=>edgeKey(u,v)));
+ const num=m*delta,den=m*d+delta;
+ if(n/2<d)throw Error("hypercube quotient too small");
+ for(let direction=0;direction<d;direction++){
+  const bit=1<<direction;
+  const matching=base.filter(([u,v])=>(u^v)===bit);
+  // Deleting this matching leaves two connected (d-1)-cubes.
+  if(matching.length!==n/2||matching.some(([u,v])=>!((u^v)&bit)))throw Error("bad matching");
+  for(const b of [0,1]){
+   const verts=range(n).filter(u=>Number(!!(u&bit))===b),seen=new Set([verts[0]]),stack=[verts[0]];
+   while(stack.length){
+    const u=stack.pop();
+    for(const axis of range(d))if(axis!==direction){
+     const v=u^(1<<axis);
+     if(!seen.has(v)){seen.add(v);stack.push(v);}
+    }
+   }
+   if(seen.size!==n/2)throw Error("disconnected quotient side");
+  }
+  // One distinct original matched edge per one-edge quotient tree.
+  for(let i=0;i<matching.length;i++){
+   const force=i<d?1:0,denFree=den*(d-force),numFree=num*d;
+   if(numFree>denFree || (d-force)*numFree*den!==num*d*denFree)throw Error("marginal");
+   packingChecks++;
+  }
+  for(let trial=0;trial<16;trial++){
+   const forced=trial%d,removedV=new Set(),removedE=new Set(),inSchedule=[...base];
+   for(const [i,[u,v]] of matching.entries()){
+    const probDen=den*(d-(i<d?1:0));
+    const remove=i!==forced && ((trial*991+i*17+11)%probDen<num*d);
+    if(remove){
+     removedE.add(edgeKey(u,v));removedV.add(u);removedV.add(v);
+    }else inSchedule.push([u,v]);
+   }
+   const schedule=inSchedule.filter(([u,v])=>!removedE.has(edgeKey(u,v)));
+   if(range(n).some(v=>schedule.filter(e=>e.includes(v)).length!==2*(m-Number(removedV.has(v)))))throw Error("mixed visit count");
+   const tour=euler(n,schedule);
+   const paths=range(n).map((_,v)=>{
+    const a=(v+trial)%m,b=(a+1)%m;
+    return removedV.has(v)?[[a,b],...range(m).filter(i=>i!==a&&i!==b).map(i=>[i])]:range(m).map(i=>[i]);
+   });
+   const C=tour.flatMap(v=>paths[v].pop().map(i=>[v,i]));
+   if(C.length!==n*m||new Set(C.map(x=>x.join(","))).size!==n*m)throw Error("mixed visit vertex use");
+   for(let i=0;i<C.length;i++){
+    const [[u,x],[v,y]]=[C[i],C[(i+1)%C.length]];
+    if(u===v?x===y:!allowed.has(edgeKey(u,v)))throw Error("mixed visit edge");
+   }
+   oddCycles++;
+  }
+ }
+ // Twice the expected incidences, over denominator d*den,
+ // is 2*(m*den-num); divide by m² and obtain 2/den.
+ if(m*den-num!==m*m*d)throw Error("external balance");
+ if(num!==complete(m,0).length*2)throw Error("internal balance");
+}
+console.log(JSON.stringify({oddCycles,packingChecks}));

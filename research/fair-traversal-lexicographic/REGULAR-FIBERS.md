@@ -1,5 +1,7 @@
 # Fair Hamiltonian cycles with arbitrary regular fibers
 
+For the sharper minimum-size case of odd-degree bases, see [ODD-MINIMUM.md](ODD-MINIMUM.md).
+
 ## Theorem
 
 Let G be a finite connected d-regular graph, d≥1. Suppose at some positive integer q there is a rational distribution over connected spanning Eulerian multigraphs supported on G, of degree 2q and with equal expected edge multiplicities. Let H be any simple δ-regular graph on m vertices. If the product has at least three vertices and
@@ -8,7 +10,7 @@ m²d ≥ q(md+δ),
 ~~~
 then G[H] has a finite fair Hamiltonian-cycle multiset, and hence Fair Traversal. No Hamiltonian-path, connectedness, or transitivity assumption is required on H.
 
-The schedules in [PROOF.md](PROOF.md) give q=ceil(d/2) for a connected vertex-transitive base, for an even-degree connected regular base, or for an odd-degree regular base whose odd cuts have size at least d. For **every** connected regular G one can instead take q=d by doubling each original edge. For these choices of q≤d, in particular m≥q+1 suffices. For any base containing a bridge the bound m²≥md+δ is also **necessary**, so it characterizes fair cycles over those bases. It is not a necessary condition for fair Hamiltonian paths.
+The schedules in [PROOF.md](PROOF.md) give q=ceil(d/2) for a connected vertex-transitive base, for an even-degree connected regular base, or for an odd-degree regular base whose odd cuts have size at least d. For **every** connected regular G one can instead take q=d by doubling each original edge. In particular m≥q+1 suffices. For any base containing a bridge the bound m²≥md+δ is also **necessary**, so it characterizes fair cycles over those bases. It is not a necessary condition for fair Hamiltonian paths.
 
 ## Construct the fair cycles
 
@@ -42,4 +44,4 @@ is necessary. If G has a bridge, take the shore of that bridge. The bound is pre
 
 ## Exact finite controls
 
-The matching and Euler expansion replay checks 22 schedules, 440 literal cycles, and 378 matching-polytope odd inequalities. Fixtures include two disconnected regular fibers, C₃⊔C₄ and K₅⊔K₅. The cubic bridge control verifies the crossing obstruction on the exact complete bipartite bundle, then checks all lifted vertices and edges in 60 positive-case example cycles. Run the controls with `node regular_fiber_control.js`. The general argument above proves all equal marginals; the finite replays are controls, not a certification of full Fair Traversal. No Lean verification is claimed.
+The matching and Euler expansion replay checks 22 schedules, 440 literal cycles, and 378 matching-polytope odd inequalities. Fixtures include two disconnected regular fibers, C₃⊔C₄ and K₅⊔K₅. The cubic bridge control verifies the crossing obstruction on the exact complete bipartite bundle, then samples positive-case schedules and checks every lifted vertex and edge. The general argument above proves all equal marginals; the finite replays are controls, not a certification of full Fair Traversal. No Lean verification is claimed.
