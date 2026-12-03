@@ -64,7 +64,7 @@ Rebuild with the final sources (after the box replacement; build_X*_r2.log):
 - X3: 78/242 rc=0 so far, ≤ 724 MiB; still running (rebuild0C.sh, restartable).
 - X2: queued after X3.
 
-## Update 2026-12-03 10:45 PST: X2 rebuild, gate-0A and gate-0B module types (native, Neon review pending)
+## Update 2026-12-03 10:37 PST: X2 rebuild, gate-0A and gate-0B module types (native, Neon review pending)
 Rebuilds with the final sources finished: X2 111/111 rc=0, max 562 MiB; X3 242/242 rc=0, max 839 MiB; X1 136/136, max 522 MiB.
 
 | Module type | module (heaviest emitted) | leaves | VmHWM MiB | soundness lemma (axioms) |
@@ -92,3 +92,22 @@ Rebuilds with the final sources finished: X2 111/111 rc=0, max 562 MiB; X3 242/2
   on concrete certificate data.
 - Not yet measured: the 9v base-tree module type (GATE0B Stage 1, ~729 modules). It is the K4D10Z.Chk type with the threshold
   38 instead of 40, a new .dense7 leaf and no .qh leaf, so it needs the port K4D9Z.Chk first. In progress.
+
+## Update 2026-12-03 10:47 PST: 9v base-tree module type; gate 0C fully green (native, Neon review pending)
+- New K4D9Z.Chk ports K4D10Z.Chk to Δ = 9 with these changes:
+  - degree-sum threshold 38 (= 2·19) instead of 40;
+  - no `.qh` leaf and no `QHres`;
+  - new `.dense7` leaf, refuted by the Hyps field `nod7` (every 7 vertices span ≤ 17 edges; K7C, to be discharged by the
+    bridge);
+  - `Res`: equality with one of the root's labelled survivors.
+- K4D9Z.Root is verbatim K4D10Z.Root without survs. gen0b/gen9z.py emits the GATE0B Stage-1 trees in the gen9lean layout,
+  after re-verifying them with gate0b.verify_9v_base_tree.
+- The 50 root patterns with 1 + k1 + k2 > d0 (no gate0b tree, infeasible because deg v1 ≤ d0) get the one-leaf tree `.deg 0 1`.
+- Heaviest root (6,5,0): 3,663 leaves in 62 modules. All built rc=0, max 344 MiB, skeleton 253.
+- **Gate 0C: fully green.**
+  - Every module type of the plan has been measured ≤ 842 MiB, under the 900 MiB target: (4,3) CertX/R6, 0A rules/tables,
+    and 0B 9v tree / attachments / SC-cut / Deg9 / QH25.
+  - The kernel soundness lemmas for K13P/P3W/P5_Pair/P5P4_Pair/P4_Edge and SC-cut/QH/Deg9 use standard axioms only.
+- The build plan is in BUILD_PLAN_K4D9.md. Phase B0 (1,331 modules) started at 10:46 PST (lean_probe/build9.sh, log
+  lean_probe/build9_B0.log).
+- Neon review NK4D9L2 (0A/0B Lean soundness) is running.

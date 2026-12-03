@@ -55,3 +55,11 @@ Neon NK4D9A: GATE0A.md, "Gate 0A: CLOSED (141/141)" via five C_in-free, n-monoto
 - Status:
   - 0A: **independently verified (VERDICT_K4D9_0AB)**, plus NK4D9V and satw.
   - 0B: **independently verified (VERDICT_K4D9_0AB)**, plus NK4D9V and a native rerun.
+
+## Gate 0C fully green; build started (2026-12-03 10:47 PST; native, Neon review pending)
+- Every planned module type is measured ≤ 842 MiB: (4,3) CertX/R6, 0A rules/tables, and 0B 9v tree / attachments / SC-cut /
+  Deg9 / QH25. Soundness lemmas use standard axioms (K4D9A.Ax, K4D9B.Ax). See GATE0C.md.
+- REVIEW_K4D9_LEAN errata are folded into PLAN_K4D9_ERRATA.md (MINOR-1 resolved by K4D9P.WF, MINOR-2 fixed).
+- Plan: BUILD_PLAN_K4D9.md (phases B0–B6, about 16k–21k modules). Phase B0, the (2,5)/(1,6) certificate leaves (1,331
+  modules), is building detached: lean_probe/build9.sh, log lean_probe/build9_B0.log, ETA about 12:10 PST.
+- Status: still not a proof. Bridges, the other cells and the final assembly are not written yet (see the plan's "Known gaps").

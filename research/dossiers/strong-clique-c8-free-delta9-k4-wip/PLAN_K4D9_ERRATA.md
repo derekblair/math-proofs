@@ -37,7 +37,7 @@ Revised Phase 0 (in order; any failure is NO-GO for Lean and means going back to
  0C Lean memory stress: 3 synthetic worst-case modules (packed (4,3) Ctx with q = 8 .full leaves; (3,4) q = 10 .full; the worst w6d/w70d
     tree), each ≤ 900 MiB VmHWM under c.sh.
 
-## Errata from REVIEW_K4D9_LEAN.md (Neon review of CertX/R6B/R6: PASS, 0 BLOCKING / 0 MAJOR) — 2026-12-03 10:45 PST
+## Errata from REVIEW_K4D9_LEAN.md (Neon review of CertX/R6B/R6: PASS, 0 BLOCKING / 0 MAJOR) — 2026-12-03 10:37 PST
 - L-M1 (MINOR-1, World.lean:40-42): `Hyp` bundles static well-formedness (`cqlt`, `Fdeg`, looplessness via `cQ`), so ¬Hyp
   would be vacuous on malformed parameters. **Resolved:** new K4D9P.WF (`wfB`, `wf_static`) checks it by `decide` for X1, X2,
   X3 and K25 (`wfX1..3`, `wfK25`). The build checks it for every certified vector.
