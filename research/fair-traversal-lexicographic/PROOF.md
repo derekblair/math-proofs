@@ -25,3 +25,9 @@ k_* = m²d/(md+δ).
 If r≤k_*≤m, use the rational mixture of the r and m schedules realizing this mean (when r=m use that single schedule). The given condition is precisely k_*≥r. Since δ≤m−1 and r≤d, m≥r+1 implies md(m−r)≥rδ. Clearing the rational denominators gives an actual finite multiset. Removing one uniformly chosen edge of every cycle proves the path version as well.
 
 If d is even, the proof needs only connected regularity of G, not vertex-transitivity. If d is odd, it also works for any connected regular base satisfying the odd-cut inequalities used above. These are sufficient conditions; the smallest admissible m and the full conjecture are not determined here.
+
+## Unequal fibers: a regularity criterion with exact scales
+
+There is also a nonuniform version that need not be vertex-transitive. Let G be any connected graph with positive integer weights w_v whose neighbor sums are all the same positive integer D. Replace its vertices by independent fibers of sizes s w_v, joining adjacent fibers completely. This blown-up graph is regular of degree sD. If D divides 2s w_u w_v on every edge uv and the total order is at least three, it is fair-cycle. In particular every positive multiple s of D works.
+
+Indeed, use the single connected Eulerian base schedule with multiplicity 2s w_u w_v/D on edge uv. Its degree at v is 2s w_v, so the tour visits each fiber exactly the required number of times. Assign its visits to distinct clones and average independently over clone permutations. Each actual edge in the uv bundle gets expected count equal to the multiplicity divided by s²w_u w_v, namely 2/(sD), independent of the bundle. Thus no vertex-transitivity or base Hamiltonicity is needed. Regularity of the blown-up graph is necessary for fair *cycles* (every Hamiltonian cycle uses exactly two incident edges at each vertex), so whenever such a blow-up is regular, suitable larger uniform scalings always have fair cycles. No minimal scale is claimed.

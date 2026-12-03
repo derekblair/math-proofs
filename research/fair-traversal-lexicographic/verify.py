@@ -107,3 +107,14 @@ if __name__=="__main__":
               (10,[(i,(i+1)%5) for i in range(5)]+[(i+5,(i+2)%5+5) for i in range(5)]+[(i,i+5) for i in range(5)],3)]
     print(sum(test(n,[canon(*e) for e in E],m) for n,E,m in fixtures),
           "Euler schedule pairs verified on", len(fixtures), "fixtures.")
+
+# Unequal fibers of a five-rim wheel: center three units, each rim one.
+n=6; E=circulant(5,[1])+[(i,5) for i in range(5)]
+w=[1,1,1,1,1,3];D=5;s=5
+assert all(sum(w[j] for j in range(n) if canon(i,j) in E)==D for i in range(n))
+M=[e for u,v in E for e in [(u,v)]*(2*s*w[u]*w[v]//D)]
+t=tours(n,M)
+assert Counter(t)==dict(enumerate(s*x for x in w))
+cnt=Counter(canon(u,v) for u,v in zip(t,t[1:]+t[:1]))
+assert all(Fraction(cnt[u,v],s*s*w[u]*w[v])==Fraction(2,s*D) for u,v in E)
+print("Unequal-fiber weighted wheel verified (40 expanded vertices).")
