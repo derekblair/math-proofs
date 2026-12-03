@@ -66,3 +66,4 @@ import Mathproofs.Combinatorics.CompanionProbe
 import Mathproofs.Combinatorics.ThreePrimaryClassTwoCharts
 import Mathproofs.Combinatorics.PetersenCyclicNine
 import Mathproofs.Combinatorics.PetersenCyclicNineOrbits
+import Mathproofs.Combinatorics.AdditiveCircuitLift
