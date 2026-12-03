@@ -31,7 +31,9 @@ def data(bank):
 with TemporaryDirectory() as d:
     E={}
     for nam in ('t16-root','t16-r4-orbit','t16-packed','t16-gram',
-                't14-affine-compress','t12-r5-signed-pairs','t12-r4-prefix'):
+                't14-affine-compress','t12-r5-signed-pairs','t12-r4-prefix',
+                't16-dense-split','signed-shape-compress','lift-signed-shapes',
+                'affine-compress-safe','t16-r5-marked-pair'):
         E[nam]=str(Path(d)/nam)
         run(['c++','-O3',*os.environ.get('CXXFLAGS','').split(),'-std=c++20',
              str(P/f'rank-six-{nam}.cpp'),'-o',E[nam]],check=True)
@@ -87,4 +89,36 @@ with TemporaryDirectory() as d:
     check('t12-r4-prefix',[align(y,2) for y in R[4][18][11:13]],2,98,[0,0],1)
     check('t12-r4-prefix',[align(y,2) for y in R[4][12]],8,-1,[0,0,0,0,1],2)
     check('t12-r4-prefix',[align(y,2) for y in R[4][12][4:]],8,98,[0],4)
-print('Exact deviation-sixteen high-flip frontier passed')
+    def collapse(lines):
+        C=call('affine-compress-safe',inp='\n'.join(lines)+'\n')
+        X=defaultdict(list)
+        for l in C:
+            Y=tuple(map(int,l.split()))
+            assert len(Y)==64
+            X[omega(Y)].append(align(Y,2))
+        return X
+    def D(X,expected,tests):
+        assert {o:len(L) for o,L in X.items()}==expected
+        for o,b,z,tags in tests:
+            check('t12-r4-prefix',X[o],b,z,[0]*len(X[o]),tags)
+    for w in (0,1):
+        with Popen([E['t16-gram'],'16',str(w),'5'],stdout=PIPE) as root:
+            C=run([E['affine-compress-safe']],stdin=root.stdout,stdout=PIPE,text=True,check=True).stdout
+            assert root.wait()==0
+        X=collapse(C.splitlines())
+        if not w:D(X,{16:3},[(16,0,108,0),(16,4,106,2)])
+        else:D(X,{18:3},[(18,2,104,1)])
+    D(collapse(call('t16-r5-marked-pair',2,5)),{14:3,20:50},
+      [(20,0,102,0),(14,2,104,1),(14,6,102,3)])
+    for n,bs in ((15,(2,4,5)),(16,(2,4,5,6))):
+        L=[l for b in bs for l in call('t16-dense-split',n,b,20)]
+        X=collapse(L)
+        if n==15:D(X,{15:1},[(15,1,106,0),(15,5,104,2)])
+        else:D(X,{16:2,19:1},[(16,0,108,0),(16,4,106,2),(19,1,106,0)])
+    L=[l for b in (2,4,5) for l in call('t16-dense-split',14,b,20)]
+    assert len(L)==3471
+    L=call('signed-shape-compress',inp='\n'.join(L)+'\n')
+    assert len(L)==4
+    X=collapse(call('lift-signed-shapes',16,2,inp='\n'.join(L)+'\n'))
+    D(X,{17:2,20:29},[(17,3,102,1),(20,0,102,0)])
+print('Exact deviation-sixteen closure passed')
