@@ -103,4 +103,20 @@ function paddingAndEssential(){
  }
 }
 paddingAndEssential();
-console.log(stat);
+const affine={orthogonalChecks:0,alignedDifferences:0};
+{
+ const V=[1,2,3,1,2,0,0],h=V.length,dim=1<<h;
+ const C=[1,2,3].map(a=>V.reduce((s,v,i)=>s+(parity(a&v)<<i),0));
+ const A=arr(dim,x=>[1n,1n,1n,-3n][V.reduce((s,v,i)=>s^((x>>i&1)?v:0),0)]);
+ const weight=x=>{let w=0;while(x){x&=x-1;w++;}return w;};
+ for(let row=1;row<dim;row++)for(let k=0;k<dim;k++)if(weight(k)<=2){
+  const good=C.every(c=>c!==k&&c!==(k^row));
+  for(let b=0;b<2;b++){
+   let z=0n;for(let x=0;x<dim;x++)if(parity(x&row)===b)z+=(parity(x&k)?-1n:1n)*2n*A[x];
+   if(good){assert.equal(z,0n);affine.orthogonalChecks++;}
+   else if(z!==0n)affine.alignedDifferences++;
+  }
+ }
+ assert(affine.alignedDifferences>0);
+}
+console.log({...stat,...affine});
