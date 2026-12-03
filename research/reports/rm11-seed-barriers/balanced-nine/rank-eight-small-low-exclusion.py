@@ -39,3 +39,28 @@ for a in range(16):
     patterns.add((a,b,c,d))
 assert patterns=={(13,1,1,0),(12,2,1,0),(12,1,1,1)}
 print('Half-distance at most 174; at 174 only (m,w)=(19,0) remains.')
+
+# Independent tiny unsigned Fourier-support census for the
+# five- and seven-point flip masks at d=172.
+with TemporaryDirectory() as tmp:
+    exe=str(Path(tmp)/'shapes')
+    run(['c++','-O3','-std=c++20',str(P/'rank-six-144-affine-shapes-up-to24.cpp'),'-o',exe],check=True)
+    expect={5:176,7:136}
+    for k in (5,7):
+        best=256
+        for r in range((k-1).bit_length(),k):
+            B={1|sum(1<<(1<<i) for i in range(r))}
+            for j in range(r+2,k+1):
+                A={s|1<<x for s in B for x in range(1<<r) if not s>>x&1}
+                raw=run([exe,str(1<<r)],input=''.join(f'{s} 0\n' for s in sorted(A)),
+                        stdout=PIPE,stderr=PIPE,text=True,check=True).stdout
+                B={int(l.split()[0]) for l in raw.splitlines()}
+            for x in B:
+                S=[i for i in range(1<<r) if x>>i&1]
+                a=sum((k-2*sum((d&s).bit_count()%2 for s in S))%3!=0 for d in range(1<<r))
+                best=min(best,a<<(8-r))
+        assert best==expect[k]
+        m=22-k
+        assert m*(m-1)//2 < best-1
+assert 21*20//2 <255 and 19*18//2<191
+print('Half-distance 172 is excluded for both types.')
