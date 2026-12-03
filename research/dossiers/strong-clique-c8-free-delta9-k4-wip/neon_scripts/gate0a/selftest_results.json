@@ -1,0 +1,46 @@
+{"_label": "Neon gate-0A work, not a proof; native review pending",
+  "part_a_pattern_to_c8": {
+    "P5_Pair": {
+      "tested": 3302,
+      "c8_found": 3302,
+      "failed": 0
+    },
+    "P5P4_Pair": {
+      "tested": 1772,
+      "c8_found": 1772,
+      "failed": 0
+    },
+    "K13P": {
+      "tested": 1086,
+      "c8_found": 1086,
+      "failed": 0
+    },
+    "P4_Edge": {
+      "tested": 1032,
+      "c8_found": 1032,
+      "failed": 0
+    },
+    "P3W": {
+      "tested": 1436,
+      "c8_found": 1436,
+      "failed": 0
+    }
+  },
+  "part_b_ground_truth": {
+    "tested": 6001,
+    "false_refutations": 0,
+    "by_family": {
+      "random_GU": 2000,
+      "targeted_50F": 3000,
+      "structured_extremal": 501,
+      "shared_hub_50F": 500
+    },
+    "max_sum_n": 31,
+    "max_tot_c": 42,
+    "sharp_hits": 526,
+    "sharp_any_by_rule": {
+      "P5P4_Pair": 526
+    }
+  },
+  "elapsed_sec": 24.5
+}

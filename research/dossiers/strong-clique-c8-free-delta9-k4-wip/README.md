@@ -23,3 +23,7 @@ Gates (any failure means NO-GO for Lean):
 - **0A**: close all 141 (F, m, g) orbits of cell (7,0) without solvers (current blocker).
 - **0B**: a sound 9v → 10v → 11v completeness verifier for (2,5)/(1,6).
 - **0C**: a Lean memory stress test of three worst-case modules, each ≤ 900 MiB.
+
+
+## Gate 0A update (2026-12-03 07:20 PST)
+Neon NK4D9A: GATE0A.md, "Gate 0A: CLOSED (141/141)" via five C_in-free, n-monotone, single-leaf rules (K13P, P3W, P5_Pair, P5P4_Pair, P4_Edge); scripts in neon_scripts/gate0a/. Native review: the rule proofs were checked by hand, exp07/rcheck.py re-checks 141/141 (Δ=9) and 13/13 (Δ=10), exp07/rsound.py is a soundness self-test, and exp06/satw.py is an independent SAT corroboration. Status: native, Neon review pending; not Lean. Gates 0B (Neon NK4D9B running) and 0C still open, so Lean stays blocked.
