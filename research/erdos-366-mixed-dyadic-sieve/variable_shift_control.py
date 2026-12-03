@@ -212,7 +212,7 @@ def main():
         assert (p,q) in rr
         assert rr==primitive_literal(K,e,D,Q)
     tiny=[(1,1000),(2,10000),(3,10000),(7,10000),(44,10000),
-          (9,2197),(24,625),(38,3125),(161,50000),(19,100000),(505,400000)]
+          (9,2197),(24,625),(38,3125),(161,50000),(19,100000),(505,400000),(1558,3570125),(2318,10440125)]
     for D,X in tiny:
         ref=next((t for t in range(1,isqrt(X-D*D)+1) if gcd(t,D)==1 and cubefull(t*t+D*D)),None)
         got,stats=search(D,X)

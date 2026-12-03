@@ -62,7 +62,7 @@ This does not treat nonprimitive pairs (some rational valuations then distribute
 
 ## Exact controls
 
-The Python/SymPy companion uses exact integer and rational arithmetic. It checks planted and random rows against literal scans, tests larger rows that exercise the polynomial isolation path, and runs the full least-or-none algorithm against trial-factorization controls containing both positive and negative ordinates. This is a reference correctness test, not a claim that the exponent is attained empirically at small cutoffs.
+The Python/SymPy companion uses exact integer and rational arithmetic. It checks 72 planted and 54 random rows against literal scans, tests three larger rows that exercise the polynomial-isolation path, and runs 13 full searches against trial factorization. Mixed cubic and quartic Gaussian factors deliberately plant the least solutions t=1,069 at D=1,558 through X=3,570,125 and t=2,251 at D=2,318 through X=10,440,125. This is a reference correctness test, not a claim that the exponent is attained empirically at small cutoffs.
 
 ~~~sh
 python variable_shift_control.py
