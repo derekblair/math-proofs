@@ -1,4 +1,7 @@
 # PROOF_K4D10 — k = 4, Δ = 10, target |C| ≤ 49  (native, Neon review pending)
+**Status 2026-12-02:** superseded by the unconditional Lean proof K4D10Z.Thm (`c8free_strongClique_le_d10`); the text below is the
+historical exposition, and its "NOT Lean-ready" / "No Lean" / "not unconditional yet" notes are historical. Known prose slips:
+CRITIQUE_K4D10.md, Neon #269 errata N9.
 Revision 2 (2026-12-01 ~15:45 PST; rev 1 ~14:05). Hand arguments + computer certificates (relaxations). NOT Lean-ready (CRITIQUE E3).
 Framework as K4D11 §0 with Δ = 10; violation means |C| ≥ 50.
 

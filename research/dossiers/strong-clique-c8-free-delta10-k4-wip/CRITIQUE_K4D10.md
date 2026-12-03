@@ -337,3 +337,28 @@ connected 7-vertex Q plus 32 others (26 six-vertex Q, 6 disconnected 8-vertex); 
    That rests on §U (Q-list), §J/§N/§O and the cell decomposition, which are Python and independent-agent checked, not Lean.
 4. Risk check: the statement was written before the proof, and the proof needed no change of hypotheses. The only
    additions were well-formedness facts about the literals.
+
+## Neon peer review of PR #269 (NEON_REVIEW_269.md, Gemini 4 Neon xhigh, 2026-12-02 23:40 PST): errata and status
+Verdict ACCEPT-AFTER-FIXES; 0 BLOCKING. Statements, math, certificate soundness and axiom hygiene PASS (0 forbidden tokens in 7,917
+files, no graph-level decide). Findings (N = Neon) and what was done (2026-12-02/03, native):
+- N1 (MAJOR-1) scratch rebuild after the E1-E10 fixes and K4D10F.C43 not yet complete. -> In progress at the time of the review
+  (lean/rebuild_scratch.sh, /tmp/K4D10V7S); result and final #print axioms recorded in LEAN_PLAN rev 22 / README when it ends.
+- N2 (MAJOR-2) (4,3) bridge regeneration not runnable from the PR: qlist/ not synced; gen_jobs.py crashed without gen43cert/jobs/.
+  -> FIXED: gen_jobs.py creates jobs/; sync_pr.sh copies qlist/ and qlist/tree/ sources/data and big9/*.tsv.
+- N3 (MAJOR-3) rebuild_all.sh did not check K4D10S.ChordSound's rc; display rg could abort under set -e. -> FIXED (rc check, `|| true`);
+  c.sh/cK.sh document that the module result is the final "rc=N" line (exit status stays 0 so callers can print the log tail).
+- N4 (MAJOR-4) gen9lean.py/gensurv.py --install hardcoded /workspace paths; b9all.sh lacked Sound/Chk/Root, ignored failures; big9
+  README stale. -> FIXED: --install is relative to the script; b9all.sh builds Sound, Chk, Root, parts, Roots, Surv with STOP=1
+  RESUME=1 and set -e; README documents --out/--install. Regeneration re-checked byte-identical.
+- N5 (MAJOR-5) README/PROOF self-contradictory "not yet unconditional" text. -> FIXED: current status banner; stale clauses marked
+  historical; assembly count 1,475 via rebuild_asm.sh; PROOF header notes it is superseded by K4D10Z.Thm.
+- N6 (MINOR-1) build_vec.sh skipped by olean mtime and double-retried. -> FIXED: calls c.sh directly (RESUME and retries in c.sh).
+- N7 (MINOR-2) hardcoded /workspace/research/STRC6/k4d10 and box paths. -> ACCEPTED/DOCUMENTED: the supported way to rebuild
+  elsewhere on this box is lean/rebuild_scratch.sh (private mount namespace); external prerequisites (KGen oleans /tmp/KGEN from
+  STRC6/kgen, Mathlib via lean/notes/mlp.txt, memacct gate, runner) are listed in README.
+- N8 (MINOR-3) KGLow sentinel checked only Woodall_Dirac; b9c.sh cap hardcoded. -> FIXED (all three sentinels; ${CAP:-1000}).
+- N9 (MINOR-4) prose: PROOF §A K7C step (iv) assumes M ≠ ∅ (M = ∅ is covered by step (iii)); §J Hub′ case split can be simplified;
+  SurvF proves facts for three hubs while Bridge uses hub 0 only; "3,945" V files = 3,944 .lean + V_LIST.txt; dead line in
+  gen9lean.py; builds_1202.tsv has 6 earlier test rows (K4D10Z.X.*). -> FIXED: count and dead line; noted here for the prose
+  points (the Lean proofs K4D10M.K7.k7c and K4D10Z.Br.big34_9_of are authoritative; the Bridge docstring is left unchanged to keep
+  the shipped olean); the 6 test rows in builds_1202.tsv are prototype measurements, not part of the certificate.

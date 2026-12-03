@@ -6,14 +6,14 @@ Writes DIR/src/K4D10Z/Root.lean (definitions), DIR/src/K4D10Z/P/R<d0><k1><k2>_<n
 the 120 roots), and DIR/modules.txt, DIR/build_list.txt (build order for b9c.sh: the parts, then K4D10Z.Roots), DIR/surv.txt (the
 survivors as adjacency rows). Default DIR = big9/genlean, so the live tree is never overwritten by accident (VERDICT7 E4/E5);
 compare with  diff -r genlean/src/K4D10Z ../lean/src/K4D10Z  and  cmp genlean/build_list.txt build_list.txt  etc.
---install writes the Lean files into lean/src and the .txt files into big9/ (the shipped layout)."""
+--install writes the Lean files into ../lean/src (relative to this script) and the .txt files into big9/ (the shipped layout)."""
 import sys, os, pickle
 _a = sys.argv[1:]; OUT = None; INSTALL = False
 if _a and _a[0] == '--install': INSTALL = True; _a = _a[1:]
 elif _a and _a[0] == '--out': OUT = _a[1]; _a = _a[2:]
 sys.argv = [sys.argv[0]] + _a
 from gen9 import *
-if INSTALL: LEAN = '/workspace/research/STRC6/k4d10/lean/src'; TXT = HERE
+if INSTALL: LEAN = os.path.join(os.path.dirname(HERE), 'lean', 'src'); TXT = HERE
 else:
     OUT = os.path.abspath(OUT or os.path.join(HERE, 'genlean')); LEAN = os.path.join(OUT, 'src'); TXT = OUT
 os.makedirs(os.path.join(LEAN, 'K4D10Z/P'), exist_ok=True)
@@ -169,7 +169,6 @@ def emit(r, t, A, F, name):
         cut = {id(c): j for j, (c, _, _) in enumerate(cs0)}
         ext = []
         body = term(t0, A0, F0, cut, ext)
-        nleaves += LC.get(id(t0), 0) if False else 0
         exl = '[' + ', '.join('(%d, %d)' % e for e in ext) + ']'
         s += 'noncomputable def %s.t : T :=\n %s\n\n' % (nm, body)
         s += 'theorem %s.c : chk (geOf %s) (PpOf %s) (PmOf %s) survs %s %s.t %d %d = true := by decide +kernel\n\n' % (nm, rs, rs, rs, exl, nm, A0, F0)

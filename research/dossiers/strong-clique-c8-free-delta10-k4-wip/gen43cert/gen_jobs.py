@@ -151,6 +151,7 @@ for k in range(0,len(jobs),BJ):
         s+='/-- %s, F = %s (%s) -/\n'%(name,json.dumps(F).replace(' ',''),kind)+st+body+'\n'
     s+='end K4D10G.Jobs\nend\n'
     open(os.path.join(OUT,'J%d.lean'%(k//BJ)),'w').write(s); jmods.append('K4D10G.Jobs.J%d'%(k//BJ))
+os.makedirs('jobs', exist_ok=True)  # jobs/ is not shipped in the PR (Neon review #269 MAJOR-2)
 json.dump([[j[0],j[1],j[2],j[3],j[4],j[5],j[6]] for j in jobs],open('jobs/JOBS.json','w'))
 open('jobs/MODULES.txt','w').write('\n'.join(mods+jmods)+'\n')
 print('modules',len(mods),'job modules',len(jmods))

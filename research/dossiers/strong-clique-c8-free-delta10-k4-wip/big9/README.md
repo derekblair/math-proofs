@@ -34,6 +34,10 @@ Route (1): an executable checker with a kernel soundness proof, plus symmetry-br
     so deg h ≥ 12. Otherwise hub 0 has degree ≥ 11.
 * **K4D10Z.Big9** `big34_9_holds`. **K4D10Z.Thm**: unconditional `c8free_strongClique_le_d10` (+ maxDegree, Fin N).
 
-Build: `big9/b9all.sh` (parts, restartable), then lean/rebuild_asm.sh (K4D10Z section). Sources regenerate:
+Build: `big9/b9all.sh` (Sound, Chk, Root, parts, Roots, Surv; RESUME=1 restartable, stops at the first failure), then
+lean/rebuild_asm.sh (K4D10Z section; it also contains the b9all steps). Sources regenerate:
 `gcc -O2 -o gs9e gs9e.c && ./gs9e > trees.txt && python3 gen9.py && python3 gen9lean.py 400 4 && python3 gensurv.py`.
+By default gen9lean.py/gensurv.py write to big9/genlean/ (src/K4D10Z/{Root,Roots,P/*,Surv}.lean, modules.txt, build_list.txt,
+surv.txt), so compare with `diff -r genlean/src/K4D10Z ../lean/src/K4D10Z` and `cmp genlean/build_list.txt build_list.txt`;
+`--out DIR` chooses another directory and `--install` writes into ../lean/src and big9/ (the shipped layout).
 gs9.c / gs9b.c / gs9c.c / gs9d.c are earlier prototypes, used only for measurements.

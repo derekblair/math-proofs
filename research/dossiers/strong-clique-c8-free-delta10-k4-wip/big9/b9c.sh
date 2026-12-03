@@ -20,7 +20,7 @@ for m in "$@"; do
   pk=$(rg -o 'LEAN_END rc=\S+ peak_anon_shmem=[0-9]+MB: .*'"${f//./\\.}" /workspace/research/STRC6/run_low_lean.log | tail -1 | sed -n 's/.*peak_anon_shmem=\([0-9]*\)MB.*/\1/p')
   h=$(sed -n 's/VmHWM_MiB=//p' /tmp/K4D10/$m.hwm | tail -1)
   echo -e "$m\t$rc\t$(( $(date +%s)-s ))\tanon=$pk\thwm=$h" | tee -a /tmp/K4D10/b9/builds.tsv
-  if [ -n "$h" ] && [ "$h" -gt 1000 ]; then rm -f ${o%.olean}.*; echo "$(date '+%F %H:%M %Z') $m VmHWM $h MiB -> olean discarded (b9c.sh)" >> $L/notes/overcap.log; rc=99; fi
+  if [ -n "$h" ] && [ "$h" -gt ${CAP:-1000} ]; then rm -f ${o%.olean}.*; echo "$(date '+%F %H:%M %Z') $m VmHWM $h MiB -> olean discarded (b9c.sh)" >> $L/notes/overcap.log; rc=99; fi
   [ $rc -eq 0 ] && { mkdir -p /tmp/K4D10/done; touch /tmp/K4D10/done/$m; }
   if [ $rc -ne 0 ]; then fail=$rc; head -20 /tmp/K4D10/$m.out; [ -n "$STOP" ] && exit $rc; fi
 done

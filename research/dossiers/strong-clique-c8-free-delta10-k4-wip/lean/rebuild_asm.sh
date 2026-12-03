@@ -22,7 +22,7 @@ B=$L/../big9
 for m in K4D10Z.Sound K4D10Z.Chk; do o=$(NEED=1000 ./c.sh $m 2>&1); r=$(echo "$o" | rg "VmHWM|rc=" | tr '\n' ' '); echo "$r"
   echo "$r" | rg -q "rc=0" || { echo "$o" | tail -20; echo "FAILED $m"; exit 1; }; done
 for m in K4D10Z.Root $(cat $B/build_list.txt) K4D10Z.Surv; do STOP=1 $B/b9c.sh $m || { echo "FAILED $m"; exit 1; }; done
-o=$(NEED=1000 SETUP=1 ./c.sh K4D10Z.Norm 2>&1); echo "$o" | rg "VmHWM|rc="; echo "$o" | rg -q "rc=0" || { echo "$o" | tail -20; exit 1; }
+o=$(NEED=1000 SETUP=1 ./c.sh K4D10Z.Norm 2>&1); echo "$o" | rg "VmHWM|rc=" || true; echo "$o" | rg -q "rc=0" || { echo "$o" | tail -20; exit 1; }
 for m in K4D10Z.Bridge K4D10Z.Big9 K4D10Z.Thm; do
   o=$(NEED=1000 SETUP=1 KGN=1 KGL=1 ./cK.sh $m 2>&1); r=$(echo "$o" | rg "VmHWM|rc=|axioms" | tr '\n' ' '); echo "$r"
   echo "$r" | rg -q "rc=0" || { echo "$o" | tail -20; echo "FAILED $m"; exit 1; }

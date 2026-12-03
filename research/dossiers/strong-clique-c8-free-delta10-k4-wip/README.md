@@ -1,8 +1,9 @@
 # WORK IN PROGRESS — C8-free strong clique, k = 4, Δ = 10 (target bound 7(Δ−3) = 49)
 
-**Status (2026-12-01 ~22:00 PST): native, Neon review pending. Every step of the argument has now been independently
-hand-checked or independently computed (indep43/, indep_st/, indep_rest/ VERDICT, VERDICT2, VERDICT3). Part of it is Lean
-(below); the rest is hand + computation, not yet Lean.** Stacked on #265 (Δ = 11). Draft; never merge.
+**Status (2026-12-02 PM): the full Δ = 10 bound is proved in Lean, unconditionally: K4D10Z.Thm `c8free_strongClique_le_d10`
+(+ `…_maxDegree_d10`, `…_fin_d10`), axioms [propext, Classical.choice, Quot.sound]. Independent check: indep_rest/VERDICT7.md PASS
+(math + clean rebuild); its build-script errata are fixed (LEAN_PLAN rev 22). Native, Neon review: NEON_REVIEW_269.md
+(ACCEPT-AFTER-FIXES, 0 blocking; errata in CRITIQUE_K4D10.md). Sections below dated earlier are historical where they say "not yet".** Stacked on #265 (Δ = 11). Draft; never merge.
 
 ## Independent audit (fresh agents, from the PROOF text only; own code)
 H = hand re-derived, C = independently computed. Sources: indep43/SOUNDNESS.md, indep_st/VERDICT.md, indep_rest/VERDICT{,2,3,4}.md.
@@ -50,9 +51,7 @@ bound to `OpenCells` (cells 25, 34, 42, 50, 51, 52, 60, 61, 70); all other cells
 | (6,0), (6,1) | K4D10X.Graph `cell6` | compiled (904 MiB) |
 | (7,0) | K4D10W.Graph `cell70` | compiled (896 MiB) |
 
-K4D10Y.Main `le49_of_big9 (h9 : Big34_9 G C hC) : C.card ≤ 49` and K4D10Y.Thm (`c8free_strongClique_le_d10_of_big9`, `…_maxDegree_d10_of_big9`, `…_fin_d10_of_big9`, K4D11.Main_D11 shape; axioms [propext, Classical.choice, Quot.sound]) give the full Δ=10 bound conditional on Big34_9. **Unconditional (2026-12-02 09:55 PST): K4D10Z.Thm `c8free_strongClique_le_d10`, `…_maxDegree_d10`, `…_fin_d10`, axioms [propext, Classical.choice, Quot.sound]**, with Big34_9 discharged by K4D10Z.big34_9_holds (kernel-checked certificate, 395 modules + Mathlib bridge; memory lean/notes/k4d10z_hwm_1202.txt, all ≤ 903 MiB). Native, Neon review pending. **Memory (VERDICT6 E1 fix, 2026-12-02 07:50 PST):** the earlier Main/Thm imported every cell module publicly and measured 1017–1036 MiB (file-backed olean mappings of ~6,950 modules; the 985/991 figures in the previous revision did not reproduce). Main now imports the cells through thin interfaces K4D10Y.I.{Frame,C25,C34,C42,C51,C52,C6,C70}, each importing its cell module privately, plus K4D10Y.Stmt (Big34_9 and `Cell`, which only imports K4D10F.Frame). Measured with run_low_lean_candidate_v3.sh (lean/notes/assembly_hwm_1202.txt): Main 826, Thm 836, interfaces 822–949 (I.C42 949, I.Frame 935), Q8 883 MiB. `#print axioms` still traverses privately imported proofs (checked with a scratch sorry test). Rebuild: the assembly section of lean/rebuild_all.sh (assembly_modules.txt, 1,463 modules). Closing
-Big34_9 needs the §T classification (all 71 9-vertex Hub′ graphs have A(Q) ≤ 4, search/qfilter34.json) as a symmetry-reduced
-kernel-checked certificate. The unconditional theorem is not yet claimed.
+K4D10Y.Main `le49_of_big9 (h9 : Big34_9 G C hC) : C.card ≤ 49` and K4D10Y.Thm (`c8free_strongClique_le_d10_of_big9`, `…_maxDegree_d10_of_big9`, `…_fin_d10_of_big9`, K4D11.Main_D11 shape; axioms [propext, Classical.choice, Quot.sound]) give the full Δ=10 bound conditional on Big34_9. **Unconditional (2026-12-02 09:55 PST): K4D10Z.Thm `c8free_strongClique_le_d10`, `…_maxDegree_d10`, `…_fin_d10`, axioms [propext, Classical.choice, Quot.sound]**, with Big34_9 discharged by K4D10Z.big34_9_holds (kernel-checked certificate, 395 modules + Mathlib bridge; memory lean/notes/k4d10z_hwm_1202.txt, all ≤ 903 MiB). Native, Neon review pending. **Memory (VERDICT6 E1 fix, 2026-12-02 07:50 PST):** the earlier Main/Thm imported every cell module publicly and measured 1017–1036 MiB (file-backed olean mappings of ~6,950 modules; the 985/991 figures in the previous revision did not reproduce). Main now imports the cells through thin interfaces K4D10Y.I.{Frame,C25,C34,C42,C51,C52,C6,C70}, each importing its cell module privately, plus K4D10Y.Stmt (Big34_9 and `Cell`, which only imports K4D10F.Frame). Measured with run_low_lean_candidate_v3.sh (lean/notes/assembly_hwm_1202.txt): Main 826, Thm 836, interfaces 822–949 (I.C42 949, I.Frame 935), Q8 883 MiB. `#print axioms` still traverses privately imported proofs (checked with a scratch sorry test). Rebuild: lean/rebuild_asm.sh (called by lean/rebuild_all.sh; assembly_modules.txt, 1,475 modules), then the K4D10Z section. (Big34_9, earlier described here as open, is discharged by K4D10Z.big34_9_holds.)
 
 **Reproducibility (VERDICT7 errata, 2026-12-02 PM; native, Neon review pending):** indep_rest/VERDICT7.md passed the math and the clean rebuild (36,894/36,895 byte-identical) and listed build-script errata E1–E10; all are fixed (LEAN_PLAN rev 22). `lean/rebuild_all.sh` now runs unattended from empty olean dirs (regenerates the K4D10G/V sources, builds the extra KGLow modules, enforces the 1000 MiB cap, RESUME=1 restartable); `lean/rebuild_scratch.sh SCRATCH` runs it on a `git archive` copy of this dossier in a private mount namespace. K4D10X.T98/T91 are split (T98p/T91p), max 894 MiB.
 
@@ -65,22 +64,27 @@ kernel-checked certificate. The unconditional theorem is not yet claimed.
   Axioms.lean prints all 32.
 - K4D10G (prototype): certificate checker for the (4,3) gen43 labelling search with a proved soundness theorem (`chk_sound`);
   three vectors (including the largest, 20,739 nodes) have kernel-checked `check43 … = false`. The graph-level soundness of
-  check43 is not yet Lean.
+  check43 is not yet Lean. [historical: check43_sound is now proved, see below]
 - K4D10S.PathCert: a second small certificate checker (path facts on graphs on n vertices with ≤ k non-edges), with a proved
   soundness theorem `pchk_top`; K4D10S.LQ.M0–M59 are kernel checks (`decide +kernel`) on concrete certificate trees for the
   Lemma Q path facts (P3, P4, H over all 3-subsets), generated by pathcert/genq.py and dispatched by LQD (pathcert/gendisp.py).
   No `decide` over graphs anywhere.
 - Build: `lean/rebuild_all.sh` (Woodall oleans from the persistent copy lean/kglow_src via lean/kglow_rebuild.sh, then
   ChordSound, the CH certificates, PathCert and the LQ certificates, then K4D10M). Every module is under 1,000 MiB peak memory.
-- Not yet Lean: the cell-level counting, and the computational closures
-  (§M vectors, wud, QH, ext43/STAR/gen43, §T). See LEAN_PLAN_K4D10.md rev 14.
+- [historical, rev 14] Not yet Lean then: the cell-level counting and the computational closures (§M vectors, wud, QH, ext43/STAR/
+  gen43, §T). All are Lean now (K4D10F/G/V/W/X/Y/Z); see LEAN_PLAN_K4D10.md rev 19-22.
+
+Lean build prerequisites (Neon #269 N7): Lean v4.33.1 (elan) and the prebuilt Mathlib listed in lean/notes/mlp.txt; the 19 KGen
+oleans in /tmp/KGEN/olean built from STRC6/kgen/src; the memacct gate (/workspace/research/sched/memacct.py) and the runner
+run_low_lean_candidate_v3.sh. Paths are absolute (/workspace/research/STRC6/k4d10, /tmp/K4D10); to rebuild a copy without touching
+them, use lean/rebuild_scratch.sh SCRATCH (bind-mounts the copy and empty olean dirs in a private mount namespace).
 
 Requirements for the computations: Python 3 with networkx (ortools 9.15 for the CP-SAT cross-checks), nauty 2.8.9 geng for
 the legacy exterior lists (now superseded by §S/§T), a C compiler for lists/*.c.
 
 **check43 soundness (2026-12-01 late, native, Neon review pending):** `K4D10G.check43_sound` proves the gen43 labelling checker sound for Mathlib graphs (standard axioms). With per-vector certificates (`check43 … = false`), each (4,3) vector admits no configuration. See PROOF §P Lean note and LEAN_PLAN rev 16.
 
-## Lean bridge for the (4,3) cell (rev 17, 2026-12-02 ~00:30 PST; native, Neon review pending; NOT yet unconditional)
+## Lean bridge for the (4,3) cell (rev 17, 2026-12-02 ~00:30 PST; native, Neon review pending; historical heading: the full theorem is now unconditional, K4D10Z.Thm)
 Statements (K4D10G, all rc=0, standard axioms):
 - `HypU G C uu F m` (World): sc : SC G C; free : ¬ cycleGraph 8 ⊑ G; deg : ∀ v, G.degree v ≤ 10; uinj; gU : G.Adj (uu x) (uu y) ↔
   isF F x y = false (x ≠ y < 4); Fdeg (literal check); nbig : m_x ≤ |N^C(uu x) \ U|.
@@ -123,7 +127,7 @@ Statements (K4D10G, all rc=0, standard axioms):
     The proof has no closer or other extra hypotheses. Rebuild: lean/rebuild_all.sh, final loop over bridge_modules.txt.
 Independently checked: indep_rest/VERDICT5.md (PASS, 2026-12-02): clean topological rebuild of all 1,163 bridge modules
 (0 fail, 0 over cap, max VmHWM 945 MiB), byte-identical regeneration of all 1,257 generated .lean files, kernel tamper tests,
-`#print axioms` = [propext, Classical.choice, Quot.sound]. (The full Δ = 10 theorem is NOT yet proved; see K4D10F below.)
+`#print axioms` = [propext, Classical.choice, Quot.sound]. (Historical note: at rev 17 the full Δ = 10 theorem was not yet proved; it now is, K4D10Z.Thm.)
 Note (VERDICT4): gen43 certificates are not unique (an alternative valid reason at a leaf is accepted; every reason is
 re-checked by chk), and a ¬Hyp statement with a flipped m/cq literal is rejected only by a heartbeat timeout (never accepted).
 Note (VERDICT5 E7): likewise QTree `.cnt` leaves and the Cell relabel permutations are not unique certificates (by design;

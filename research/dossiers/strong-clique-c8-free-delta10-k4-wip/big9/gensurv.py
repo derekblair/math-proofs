@@ -6,7 +6,7 @@ import pickle, sys, os
 _a = sys.argv[1:]
 sys.argv = ['x']
 from gen9 import *
-if _a[:1] == ['--install']: SURVF = '/workspace/research/STRC6/k4d10/lean/src/K4D10Z/Surv.lean'
+if _a[:1] == ['--install']: SURVF = os.path.join(os.path.dirname(HERE), 'lean', 'src', 'K4D10Z', 'Surv.lean')
 else: SURVF = os.path.join(os.path.abspath(_a[1] if _a[:1] == ['--out'] else os.path.join(HERE, 'genlean')), 'src/K4D10Z/Surv.lean')
 os.makedirs(os.path.dirname(SURVF), exist_ok=True)
 D = pickle.load(open(os.path.join(HERE, 'trees.pkl'), 'rb')); survs = D['survs']
