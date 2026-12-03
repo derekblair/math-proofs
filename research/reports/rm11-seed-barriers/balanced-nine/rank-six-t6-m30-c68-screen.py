@@ -113,13 +113,9 @@ with TemporaryDirectory() as td:
                 for rows in product(*rr):
                     if sums(rows)==target:
                         hits.add((ls,ds,us,rows))
-            # An exact normalized three-term spectrum cannot have three
-            # magnitude-two coefficients: the fourth coefficient in their
-            # affine plane is 0 or +/-3, but the plane sum must be divisible
-            # by 4 (it is four times an integral signed coset sum).
             relaxed += len(hits)
-            hits = {x for x in hits if (3,12) not in zip(x[0],x[1])}
+            # Detailed 3-term tuples are filtered in the C++ atlas.
             assert not hits, (ks,hs,hits)
             print(ks,hs,len(profiles),'excluded',flush=True)
-    assert relaxed == 2
-    print('profiles', dict(counts), 'two relaxed survivors violate mod 4')
+    assert relaxed == 0
+    print('profiles', dict(counts), 'all excluded')
