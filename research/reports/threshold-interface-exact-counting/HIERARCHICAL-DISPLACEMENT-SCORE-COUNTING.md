@@ -20,7 +20,7 @@ For a fixed threshold rank r, let the rank-failure tree have at most C·2^(ρj) 
 ```
 O*( C·poly(m,input bits)·N^max(ρ,2−δ_r) ),
 ```
-with δ_r=1 at rank 1 or 2 (absorbing a depth factor at equality). Thus any failure exponent ρ<2 gives a constant saving; no promised failure locations or certificates are required. In particular, in a hierarchical off-diagonal low-rank matrix, all sibling cross rectangles have rank ≤r, so only the two diagonal subproblems recurse at each rank failure. This is ρ≤1, giving deterministic half-assignment time for r≤2. Numerical [hierarchical block low-rank structure](https://arxiv.org/abs/1404.2237) is not new; the point here is exact sign counting, implicit access, certificate and an output-sensitive failure bound on depth-two circuits.
+with δ_r=1 at rank 1 or 2 (absorbing a depth factor at equality). Thus any failure exponent ρ<2 gives a constant saving; no promised failure locations or certificates are required. In particular, in a hierarchical off-diagonal low-rank matrix, all sibling cross rectangles have rank ≤r, so only the two diagonal subproblems recurse at each rank failure. This is ρ≤1, giving deterministic half-assignment time for r≤2. Numerical [hierarchical block low-rank structure](https://arxiv.org/abs/1403.5337) is not new; the point here is exact sign counting, implicit access, certificate and an output-sensitive failure bound on depth-two circuits.
 
 ## Learn a displacement and handle all equal-label pairs
 
@@ -45,3 +45,5 @@ For the displacement route use M=2u(x)u(y)−E_h, where u(x)=±1 depends on one 
 ## Verification scope
 
 Run `node check-hierarchical-displacement-counting.js`. It uses exact BigInt Fenwick sweeps, Gram Schur pivots, and angular counting. It independently checks 207,800 orthant queries as parts of 9,448 verified Gram entries, 6,332 factor entries, 108 hierarchy counts and 104 displacement counts, 756 ties, and eight simultaneous full-rank score/reciprocal examples. High-rank angle blocks in the replay use a separate literal count, not an optimized geometric implementation. The general proof is written, not end-to-end Lean-formalized; no unrestricted THR∘THR, CAPP, or novelty claim.
+
+Live Google checked on 2026-12-03 for hierarchical low rank, threshold circuits and exact counting; the returned results include the nearby threshold-circuit algorithm/lower-bound and range-counting work, not a checked match for the particular two routes here. This is a search observation, not a priority claim. Foundational terminology references: [Aminfar–Ambikasaran–Darve on HODLR](https://arxiv.org/abs/1403.5337) and [Kailath–Kung–Morf on displacement rank](https://www.sciencedirect.com/science/article/pii/0022247X79901240).
