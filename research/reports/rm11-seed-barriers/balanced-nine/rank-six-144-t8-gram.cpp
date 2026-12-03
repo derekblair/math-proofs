@@ -24,7 +24,7 @@ struct Form{U q,phase;array<U,64> Q;};
 int main(int argc,char**argv){
  assert(argc==4);
  int t=atoi(argv[1]),w=atoi(argv[2]),r=atoi(argv[3]),n=t-w,z=t-2*w;
- assert(0<=w&&w<=2&&2<=r&&r<=6&&0<=z&&z<=8);
+ assert(0<=w&&w<=4&&2<=r&&r<=6&&0<=z&&z<=8);
  int costmax=100-2*t-32;
  auto table=[&](int Q,int j)->vector<pair<int,int>>&{return Utab[Q*9+j];};
  for(int active=0;active<=1;active++){
