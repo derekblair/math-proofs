@@ -1,5 +1,8 @@
 # A deterministic soft-O(X^(11/30)) sieve for mixed squarefull/cubefull neighbors
 
+> The later [primorial batching method](BATCH.md) improves this deterministic search to soft-O(X^(1/3)) time and soft-O(X^(1/5)) space. This file keeps the earlier independent dyadic-sieve method.
+
+
 **Result.** On a word RAM with O(log X)-bit values and polylogarithmic-cost exact arithmetic, there is a deterministic algorithm to list every adjacent pair with both endpoints in [1,X] and with a squarefull integer on one side and a cubefull integer on the other, in O(X^(11/30) polylog X) time and O(X^(1/3) polylog X) space. In particular it handles the requested orientation in [Erdős #366](https://www.erdosproblems.com/366). This is an algorithm for finite searches, not a proof that the unbounded problem has no solution.
 
 ## Arithmetic reduction
