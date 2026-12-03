@@ -6,23 +6,16 @@ open Mathproofs.NonregularThetaCubic Mathproofs.NonregularThetaMixed
 set_option maxHeartbeats 0
 set_option maxRecDepth 16384
 
-def magnusId : Array Int := #[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+abbrev MagnusFive := Int × Int × Int × Int × Int
 
-def magnusStep (v : Array Int) (g : Phase) : Array Int :=
-  let (x,y,_,_) := g
-  if x == 0 && y == 0 then v else
-    let k : Int := if x == 0 then y else x
-    let b : Nat := if x == 0 then 1 else 0
-    -- Index j-1 represents the binary word obtained by removing
-    -- the leading sentinel 1 from j.
-    (List.range 15).toArray.map fun i =>
-      let j := i+1
-      v[i]! +
-        (if j >= 2 && j%2 == b then k*v[j/2-1]! else 0) +
-        (if k == -1 && j >= 4 && j%4 == 3*b then v[j/4-1]! else 0) +
-        (if k == -1 && j >= 8 && j%8 == 7*b then -v[j/8-1]! else 0)
+def magnusStep (v : MagnusFive) (g : Phase) : MagnusFive :=
+  let (x,y,xy,xxy,xyy) := v
+  let (a,b,_,_) := g
+  -- Coefficients of X,Y,XY,XXY,XYY under right multiplication.
+  (x+a, y+b, xy+x*b, xxy+(x*(x-1)/2)*b,
+    xyy+xy*b+(if b == -1 then x else 0))
 
-def collect : Nat → Array Int → List Nat → Option (Array Int)
+def collect : Nat → MagnusFive → List Nat → Option MagnusFive
   | _,v,[] => some v
   | a,v,b::r =>
     match edges.find? (fun e => e.1 == (a,b)) with
@@ -33,7 +26,9 @@ def universalCheck (A B l m : Int) (words : List (List Nat))
     (r : MixedCase) : Bool :=
   let w := words[r.2.2]!
   mixedCheck 7 A B l m 1 words r &&
-    collect w[0]! magnusId (w.drop 1 ++ [w[0]!]) == some magnusId
+    (match collect w[0]! (0,0,0,0,0) (w.drop 1 ++ [w[0]!]) with
+     | none => false
+     | some (x,y,c,d,e) => x == 0 && y == 0 && c == 0 && d == 0 && e == 0)
 
 
 def wordsG0C0 : List (List Nat) := [[0, 2, 1, 6, 5, 0, 2, 1, 4, 3, 0, 5, 6, 1, 2, 0, 5, 6, 1, 2, 0, 3, 4, 1, 6, 5, 0, 2, 1, 6, 5, 0, 3, 4, 1, 2, 0, 5, 6, 1, 4, 3, 0, 5, 6, 1, 2, 0, 5, 6, 1, 4, 3, 0, 5, 6, 1, 2, 0, 3, 4, 1, 6, 5, 0, 2, 1, 4, 3, 0, 5, 6, 1, 4, 3, 0, 2, 1, 4, 3, 0, 2, 1, 4, 3, 0, 5, 6, 1, 2, 0, 3, 4, 1, 6, 5, 0, 2, 1, 6, 5, 0, 3, 4, 1, 6, 5, 0, 3, 4, 1, 2, 0, 5, 6, 1, 2, 0, 3, 4, 1, 6, 5, 0, 2, 1, 6, 5], [0, 5, 6, 1, 2, 0, 3, 4, 1, 2, 0, 3, 4, 1, 6, 5, 0, 2, 1, 4, 3, 0, 5, 6, 1, 2, 0, 5, 6, 1, 4, 3, 0, 2, 1, 6, 5, 0, 3, 4, 1, 6, 5, 0, 2, 1, 6, 5, 0, 3, 4, 1, 2, 0, 5, 6, 1, 4, 3, 0, 2, 1, 4, 3], [0, 5, 6, 1, 2, 0, 3, 4, 1, 2, 0, 3, 4, 1, 6, 5, 0, 2, 1, 4, 3, 0, 2, 1, 6, 5, 0, 3, 4, 1, 2, 0, 5, 6, 1, 4, 3, 0, 5, 6, 1, 2, 0, 5, 6, 1, 4, 3, 0, 2, 1, 6, 5, 0, 3, 4, 1, 6, 5, 0, 2, 1, 4, 3]]
