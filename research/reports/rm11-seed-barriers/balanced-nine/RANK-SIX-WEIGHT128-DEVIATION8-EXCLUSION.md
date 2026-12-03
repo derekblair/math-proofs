@@ -1,3 +1,5 @@
+> **Audit correction.** The one- and two-flip exclusions below are withdrawn. The executable used the wrong scale for the four-entry radical transform. The deviation-eight case remains open; the separate deletion-only and three-/four-flip exclusions are unaffected.
+
 # Rank-six weight 128: deviation eight is impossible
 
 The [root census](RANK-SIX-WEIGHT128-DEVIATION8-ROOTS.md)
@@ -110,3 +112,4 @@ of the required kind.
 Replay with Python 3 and C++20:
 `python3 rank-six-t8-flips.py`. The five named C++ inputs
 must be in the same directory.
+
