@@ -4,9 +4,9 @@ Call a graph fair-cycle if it has a finite nonempty multiset of Hamiltonian cycl
 
 **Theorem.** Let G be any connected vertex-transitive graph of degree d≥1, and let r=ceil(d/2).
 1. The independent m-blow-up of G is fair-cycle for every m≥r with m|V(G)|≥3.
-2. Let H be an m-vertex vertex-transitive fair-cycle graph with degree δ. Then the lexicographic product G[H] is fair-cycle whenever m≥r and m²d≥r(md+δ). In particular m≥r+1 suffices.
+2. Let H be an m-vertex vertex-transitive graph satisfying Fair Traversal with degree δ. Then the lexicographic product G[H] is fair-cycle whenever m≥r and m²d≥r(md+δ). In particular m≥r+1 suffices.
 
-No Hamiltonian-path or cycle hypothesis is required on the base G. The latter condition includes G[H] with H a sufficiently large cycle or complete graph. This complements the [known Cartesian product theorem](https://raw.githubusercontent.com/koolkao/gillibert-fair-traversal-abelian/main/NOTE.md) for Fair Traversal; the product and assumptions here differ. No priority or full Fair Traversal result is asserted.
+No Hamiltonian-path or cycle hypothesis is required on the base G. The latter condition includes G[H] with H a sufficiently large cycle or complete graph, and requires only fair paths in H, not Hamiltonian cycles. This complements the [known Cartesian product theorem](https://raw.githubusercontent.com/koolkao/gillibert-fair-traversal-abelian/main/NOTE.md) for Fair Traversal; the product and assumptions here differ. No priority or full Fair Traversal result is asserted.
 
 ## Uniform Eulerian schedules on the base
 
@@ -18,7 +18,7 @@ To step from the initial schedule at r up to k add k−r independently chosen sp
 
 An Euler tour of the schedule visits each base vertex k times, counting only one of the repeated initial/final entries. For independent clones, set k=m and assign a different clone to each visit; consecutive visits in different fibers are joined by complete bipartite edges. This is a Hamiltonian cycle in the blow-up as long as there are at least three vertices. Apply all clone permutations independently within each fiber to spread expected edge usage uniformly over each bundle. The schedules already equalize all base edge multiplicities, giving part 1.
 
-For G[H], choose k≤m. In every copy of H, take one cycle from its fair distribution and delete a uniformly chosen k-subset of its edges. This gives k paths, including singleton paths, partitioning the fiber. Assign one path to each base visit, and join the paths in Euler-tour order. The resulting cycle visits each clone once. Randomize the resulting cycle by independent uniform automorphisms of H in each fiber. This makes each inter-fiber transition uniformly distributed on its m²-edge bundle without changing internal edge marginals, which were already uniform because of the fair cycles and uniformly chosen cuts. The common marginal is 2k/(d m²) on an external edge and 2(m−k)/(mδ) on an internal edge. The two are equal when k has mean
+For G[H], choose k≤m. In every copy of H, take one Hamiltonian path from its fair distribution and delete a uniformly chosen (k−1)-subset of its edges. This gives k paths, including singleton paths, partitioning the fiber. Assign one path to each base visit, and join the paths in Euler-tour order. The resulting cycle visits each clone once. Randomize the resulting cycle by independent uniform automorphisms of H in each fiber. This makes each inter-fiber transition uniformly distributed on its m²-edge bundle without changing internal edge marginals, which were already uniform because of the fair path distribution and uniformly chosen cuts. The common marginal is 2k/(d m²) on an external edge and 2(m−k)/(mδ) on an internal edge. The two are equal when k has mean
 ```
 k_* = m²d/(md+δ).
 ```

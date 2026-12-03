@@ -53,6 +53,11 @@ def erase_cuts(m,r):
         C=list(C)+[C[0]+m]
         yield [[j%m for j in range(u+1,v+1)] for u,v in zip(C,C[1:])]
 
+def erase_path_cuts(m,r):
+    for C in combinations(range(1,m),r-1):
+        C=(0,)+C+(m,)
+        yield [list(range(u,v)) for u,v in zip(C,C[1:])]
+
 def lift(t,n,m,paths,E,inner=True):
     I=[iter(paths) for _ in range(n)]
     out=[(u,p) for u in t for p in next(I[u])]
@@ -87,7 +92,7 @@ def test(n,E,m):
         for b in S:
             t=tours(n,b)
             assert set(Counter(t).values())=={k}
-            for p in list(erase_cuts(m,k))[:7]:
+            for p in list(erase_cuts(m,k))[:7]+list(erase_path_cuts(m,k))[:7]:
                 lift(t,n,m,p,E)
     if m>r:
         delta=2
