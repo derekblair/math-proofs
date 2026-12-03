@@ -5,8 +5,11 @@
 #include <iostream>
 #include <vector>
 using namespace std;
+#ifndef EG_LAST_GAIN
+#define EG_LAST_GAIN 3
+#endif
 constexpr int S=7,V=238,N=34;
-const int L[6]={1,1,2,2,1,29}, Z[6]={0,0,0,1,1,3};
+const int L[6]={1,1,2,2,1,29}, Z[6]={0,0,0,1,1,EG_LAST_GAIN};
 vector<int>A[V];
 bool used[V];
 vector<int> Q;

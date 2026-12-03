@@ -2,12 +2,13 @@
 """Exact finite proof checker for one fixed pairing, independent of MILP."""
 from itertools import combinations
 from pathlib import Path
+import os
 import json,re,sys
 
 N=34
 S=7
 L=(1,1,2,2,1,29)
-V=(0,0,0,1,1,3)
+V=(0,0,0,1,1,int(os.getenv("EG_LAST_GAIN","3")))
 
 def normalize(a,b,g):
     return (a,b,g) if a<b else (b,a,(-g)%S)
