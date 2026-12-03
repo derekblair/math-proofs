@@ -54,3 +54,22 @@ epsilon(x)epsilon(x+b)=s(b)(-1)^{B_q(x,b)}.
 This is a written residue restriction in the normalized setting
 of [Structural Obstructions and Radical-Coset Constraints](https://isitsolved.com/journal/2611.00013/structural-obstructions-and-radical-coset-constraints-for).
 It does not exclude either rank-eight case or claim Lean verification.
+
+## Shorter second-moment proof
+
+There is also a proof that needs only even V autocorrelation,
+not the paired congruence modulo four. Let B_Q be the polar
+matrix of the residue quadratic Q in frequency coordinates.
+The degree-two coefficients of H(u)/4 modulo two are exactly
+the off-diagonal entries of the second-moment matrix of the
+deletion support D, since u mod 2 is its indicator. The
+diagonal entries vanish by the linear coefficients in
+4 | H(u), so that full matrix equals B_Q. Under the linear
+polarity ell = B_Q^(-1) for the dual quadratic q, the same
+second moment in Dbar = H(d) composed with ell becomes
+ell^T B_Q ell = B_Q^(-1), the polar matrix of q.
+
+Thus the quadratic part of (Dbar-t)/4 modulo two is q's
+quadratic part, with coefficient one. The congruence
+s Dbar + 2 H(L) = 0 modulo eight instead gives t/2 modulo two
+as its coefficient. Nonsingularity forces t/2 to be odd.
