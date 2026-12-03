@@ -27,11 +27,17 @@ assert D=={
 M=defaultdict(set)
 for A in product((-14,-6,2,10),repeat=4):
     y=sum(A)//4;k=sum(v in (-6,2) for v in A)
-    if y not in (-8,4):continue
+    if y not in (-12,-8,-4,4):continue
     v=tuple(sorted(abs(sum(a*(-1)**((b&j).bit_count()) for b,a in enumerate(A)))//4 for j in (1,2,3)))
     M[y,k].add(v)
 for y in (-8,4):
     assert {k:v for (mu,k),v in M.items() if mu==y}=={
         0:{(6,6,6)},2:{(2,2,6)},3:{(2,2,2)}}
+assert {k:v for (mu,k),v in M.items() if mu==-12}=={1:{(2,2,2)}}
+assert {k:v for (mu,k),v in M.items() if mu==-4}=={
+    1:{(2,2,10)},2:{(2,6,6)},3:{(2,2,6)},4:{(2,2,2)}}
+for e in (4,5):
+    candidates=[r for r in product((2,4),repeat=7) if sum(r)==4*e]
+    assert candidates and all(4 in r for r in candidates)
 run(['python3',str(P/'rank-six-t8-rank3-inside.py')],check=True)
-print('All 22 roots need more than 16 lows; 14 flat-projection roots also exclude 20 lows')
+print('All 22 roots need more than 16 lows; 14 flat-projection roots excluded at every allowed low count')
