@@ -1,0 +1,14 @@
+gate eff=3571 ok 06:33:24 K4D10W.Graph
+VmHWM_MiB=875
+K4D10W/Graph.lean:29:46: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Fintype V
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+K4D10W/Graph.lean:78:0: warning: automatically included section variable(s) unused in theorem `K4D10W.degU`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D10W/Graph.lean:177:2: error: `simp` made no progress
+rc=1 K4D10W.Graph

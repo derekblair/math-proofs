@@ -1,0 +1,21 @@
+100 {'graphs': 100, 'open_ok': 100, 'bump_closes': 44} 14
+200 {'graphs': 200, 'open_ok': 200, 'bump_closes': 73} 23
+300 {'graphs': 300, 'open_ok': 300, 'bump_closes': 106} 37
+400 {'graphs': 400, 'open_ok': 400, 'bump_closes': 142} 53
+500 {'graphs': 500, 'open_ok': 500, 'bump_closes': 181} 71
+600 {'graphs': 600, 'open_ok': 600, 'bump_closes': 223} 87
+700 {'graphs': 700, 'open_ok': 700, 'bump_closes': 255} 104
+800 {'graphs': 800, 'open_ok': 800, 'bump_closes': 299} 114
+900 {'graphs': 900, 'open_ok': 900, 'bump_closes': 336} 130
+1000 {'graphs': 1000, 'open_ok': 1000, 'bump_closes': 369} 147
+1100 {'graphs': 1100, 'open_ok': 1100, 'bump_closes': 410} 157
+1200 {'graphs': 1200, 'open_ok': 1200, 'bump_closes': 457} 170
+1300 {'graphs': 1300, 'open_ok': 1300, 'bump_closes': 496} 186
+1400 {'graphs': 1400, 'open_ok': 1400, 'bump_closes': 534} 203
+1500 {'graphs': 1500, 'open_ok': 1500, 'bump_closes': 571} 225
+1600 {'graphs': 1600, 'open_ok': 1600, 'bump_closes': 616} 234
+1700 {'graphs': 1700, 'open_ok': 1700, 'bump_closes': 652} 251
+1800 {'graphs': 1800, 'open_ok': 1800, 'bump_closes': 695} 260
+1900 {'graphs': 1900, 'open_ok': 1900, 'bump_closes': 737} 270
+2000 {'graphs': 2000, 'open_ok': 2000, 'bump_closes': 771} 282
+FINAL {'graphs': 2000, 'open_ok': 2000, 'bump_closes': 771}

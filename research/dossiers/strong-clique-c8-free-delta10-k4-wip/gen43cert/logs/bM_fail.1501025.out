@@ -1,0 +1,48 @@
+gate eff=9097 ok 06:09:40 K4D10X.Graph
+VmHWM_MiB=902
+K4D10X/Graph.lean:28:0: warning: automatically included section variable(s) unused in theorem `K4D10X.bInd_zero`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D10X/Graph.lean:32:0: warning: automatically included section variable(s) unused in theorem `K4D10X.bInd_one`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D10X/Graph.lean:78:46: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Fintype V
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+K4D10X/Graph.lean:128:0: warning: automatically included section variable(s) unused in theorem `K4D10X.degU`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D10X/Graph.lean:220:25: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D10X/Graph.lean:220:67: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D10X/Graph.lean:220:109: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D10X/Graph.lean:220:151: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D10X/Graph.lean:220:193: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D10X/Graph.lean:220:235: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D10X/Graph.lean:222:2: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+rc=1 K4D10X.Graph

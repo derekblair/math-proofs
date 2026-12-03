@@ -1,0 +1,15 @@
+RESULT n=9 L=9 K=8 nodes=13 dead=8 solutions=0
+RESULT n=10 L=9 K=8 nodes=41 dead=25 solutions=0
+RESULT n=10 L=10 K=8 nodes=13 dead=8 solutions=0
+RESULT n=11 L=9 K=8 nodes=141 dead=82 solutions=0
+RESULT n=11 L=10 K=8 nodes=40 dead=24 solutions=0
+RESULT n=11 L=11 K=8 nodes=27 dead=16 solutions=0
+RESULT n=12 L=9 K=8 nodes=538 dead=296 solutions=0
+RESULT n=12 L=10 K=8 nodes=128 dead=75 solutions=0
+RESULT n=12 L=11 K=8 nodes=95 dead=51 solutions=0
+RESULT n=12 L=12 K=8 nodes=47 dead=28 solutions=0
+RESULT n=13 L=9 K=8 nodes=3297 dead=1698 solutions=0
+RESULT n=13 L=10 K=8 nodes=729 dead=355 solutions=0
+RESULT n=13 L=11 K=8 nodes=453 dead=235 solutions=0
+RESULT n=13 L=12 K=8 nodes=188 dead=100 solutions=0
+RESULT n=13 L=13 K=8 nodes=101 dead=56 solutions=0

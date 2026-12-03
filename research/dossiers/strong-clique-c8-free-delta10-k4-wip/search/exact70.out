@@ -1,0 +1,14 @@
+0 {"result": "UNSAT", "time": 4.2, "conflicts": 3535.0, "files": {}}
+1 {"result": "UNSAT", "time": 5.5, "conflicts": 2536.0, "files": {}}
+2 {"result": "UNSAT", "time": 9.8, "conflicts": 5181.0, "files": {}}
+3 {"result": "UNSAT", "time": 2.2, "conflicts": 1915.0, "files": {}}
+4 {"result": "UNSAT", "time": 0.7, "conflicts": 938.0, "files": {}}
+5 {"result": "UNSAT", "time": 10.8, "conflicts": 6965.0, "files": {}}
+6 {"result": "UNSAT", "time": 8.2, "conflicts": 4208.0, "files": {}}
+7 {"result": "UNSAT", "time": 7.2, "conflicts": 2951.0, "files": {}}
+8 {"result": "UNSAT", "time": 3.7, "conflicts": 2362.0, "files": {}}
+9 {"result": "UNSAT", "time": 27.7, "conflicts": 9278.0, "files": {}}
+10 {"result": "UNSAT", "time": 32.7, "conflicts": 15119.0, "files": {}}
+11 {"result": "UNSAT", "time": 26.6, "conflicts": 7952.0, "files": {}}
+12 {"result": "UNSAT", "time": 5.5, "conflicts": 3075.0, "files": {}}
+DONE

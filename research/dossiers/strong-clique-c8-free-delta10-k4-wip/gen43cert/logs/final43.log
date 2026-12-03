@@ -1,0 +1,11 @@
+V done 04:22:04
+DEVM_DONE rc=1 04:22:51
+STOP chainC
+V done 04:26:07
+DEVM_DONE rc=0 04:26:29
+VmHWM_MiB=928
+rc=0 K4D10G.Cell43.Main
+VmHWM_MiB=928
+'K4D10G.Cell43.cell43_d10' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0 K4D10G.Cell43.Axioms43
+FINAL43_DONE 04:26:34

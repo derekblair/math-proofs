@@ -1,0 +1,124 @@
+81
+Q9_0_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 13.2
+Q9_1_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 12.7
+Q9_2_21 [(0, 1), (0, 2)] INFEASIBLE 12.5
+Q9_2_21 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 12.0
+Q9_3_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.9
+Q9_4_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.4
+Q9_5_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.9
+Q9_6_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.7
+Q9_7_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.0
+Q9_8_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.9
+Q9_9_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.2
+Q9_10_21 [(0, 1), (0, 2)] INFEASIBLE 5.6
+Q9_10_21 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.8
+Q9_11_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.8
+Q9_12_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.4
+Q9_13_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.6
+Q9_14_21 [(0, 1), (0, 2)] INFEASIBLE 5.8
+Q9_14_21 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.1
+81
+Q9_0_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 13.7
+Q9_1_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 11.9
+Q9_2_21 [(0, 1), (0, 2)] INFEASIBLE 11.2
+Q9_2_21 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 11.5
+Q9_3_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.4
+Q9_4_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.8
+Q9_5_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.7
+Q9_6_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.9
+Q9_7_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.0
+Q9_8_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.9
+Q9_9_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.1
+Q9_10_21 [(0, 1), (0, 2)] INFEASIBLE 5.4
+Q9_10_21 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.0
+Q9_11_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.7
+Q9_12_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 7.5
+Q9_13_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.6
+Q9_14_21 [(0, 1), (0, 2)] INFEASIBLE 5.2
+Traceback (most recent call last):
+  File "/workspace/research/STRC6/k4d10/search/cells34.py", line 23, in <module>
+    r=typecp2.run(3,[tuple(x) for x in F],q=q,CQ=CQ,D=10,target=50,timeout=300,workers=2,maxconn=1)
+  File "/workspace/research/STRC6/k4d10/search/typecp2.py", line 98, in run
+    t0=time.time(); st=s.Solve(m)
+                       ~~~~~~~^^^
+  File "/workspace/research/STRC6/k4d10/venv/lib/python3.13/site-packages/ortools/sat/python/cp_model.py", line 203, in deprecated_func
+    return func(*args, **kwargs)
+  File "/workspace/research/STRC6/k4d10/venv/lib/python3.13/site-packages/ortools/sat/python/cp_model.py", line 2021, in Solve
+    return self.solve(model, callback)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/workspace/research/STRC6/k4d10/venv/lib/python3.13/site-packages/ortools/sat/python/cp_model.py", line 1771, in solve
+    self.__response = self.__solve_wrapper.solve(model.proto)
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+MemoryError: std::bad_alloc
+81
+Q9_15_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.1
+Q9_16_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.0
+Q9_17_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.2
+Q9_18_21 [(0, 1), (0, 2)] INFEASIBLE 5.5
+Q9_18_21 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.9
+Q9_19_22 [(0, 1)] INFEASIBLE 6.0
+Q9_19_22 [(0, 1), (0, 2)] INFEASIBLE 5.3
+Q9_19_22 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.5
+Q9_20_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.6
+Q9_21_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.6
+Q9_22_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.9
+Q9_23_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.8
+Q9_24_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.4
+Q9_25_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.2
+Q9_26_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.5
+Q9_27_21 [(0, 1), (0, 2)] INFEASIBLE 4.8
+Q9_27_21 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.4
+Q9_28_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 4.3
+Q9_29_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.9
+Q9_30_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.8
+Q9_31_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.8
+Q9_32_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.7
+Q9_33_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.7
+Q9_34_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.7
+Q9_35_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.9
+Q9_36_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.8
+Q9_37_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.9
+Q9_38_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.5
+Q9_39_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.1
+Q9_40_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.9
+Q9_41_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.1
+Q9_42_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.8
+Q9_43_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.0
+Q9_44_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.9
+Q9_45_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.9
+Q9_46_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 3.4
+Q9_47_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 18.9
+Q9_48_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.1
+Q9_49_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.1
+Q9_50_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.2
+Q9_51_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.8
+Q9_52_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.8
+Q9_53_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 5.5
+Q9_54_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.6
+Q9_55_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 3.4
+Q9_56_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.5
+Q9_57_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 3.6
+Q9_58_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.0
+Q9_59_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.6
+Q9_60_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.1
+Q9_61_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.0
+Q9_62_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.9
+Q9_63_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.0
+Q9_64_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.9
+Q9_65_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.8
+Q9_66_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.2
+Q9_67_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.5
+Q9_68_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 1.9
+Q9_69_21 [(0, 1), (0, 2)] INFEASIBLE 2.3
+Q9_69_21 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 2.0
+Q9_70_20 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 3.1
+K7-4_1+K3 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 21.2
+K7-4_2+K3 [(0, 1), (0, 2), (1, 2)] JOBFAIL rc=1 None
+K7-4_3+K3 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 18.8
+K7-4_4+K3 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 17.1
+K7-4_5+K3 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 18.1
+K7-4_6+K3 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 38.4
+K7-4_7+K3 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 23.3
+K7-4_8+K3 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 19.2
+K7-4_9+K3 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 19.4
+K7-4_10+K3 [(0, 1), (0, 2), (1, 2)] INFEASIBLE 18.4

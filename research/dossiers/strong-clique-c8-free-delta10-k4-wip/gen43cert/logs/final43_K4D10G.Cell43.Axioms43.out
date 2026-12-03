@@ -1,0 +1,4 @@
+gate eff=11809 ok 04:26:32 K4D10G.Cell43.Axioms43
+VmHWM_MiB=928
+'K4D10G.Cell43.cell43_d10' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0 K4D10G.Cell43.Axioms43

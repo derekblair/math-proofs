@@ -1,0 +1,339 @@
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 509 379 7 7 7 7 3 7
+SURV hub 510 509 443 7 7 7 3 7 7
+SURV hub 510 509 475 7 7 3 7 7 7
+SURV hub 510 509 491 7 3 7 7 7 7
+SURV hub 510 509 499 3 7 7 7 7 7
+SURV hub 510 253 507 7 7 7 7 7 5
+SURV hub 510 381 507 7 7 7 7 5 7
+SURV hub 510 445 507 7 7 7 5 7 7
+SURV hub 510 477 507 7 7 5 7 7 7
+SURV hub 510 493 507 7 5 7 7 7 7
+SURV hub 510 501 507 5 7 7 7 7 7
+SURV hub 510 505 505 7 7 7 7 7 7
+SURV hub 254 509 507 7 7 7 7 7 6
+SURV hub 382 509 507 7 7 7 7 6 7
+SURV hub 446 509 507 7 7 7 6 7 7
+SURV hub 478 509 507 7 7 6 7 7 7
+SURV hub 494 509 507 7 6 7 7 7 7
+SURV hub 502 509 507 6 7 7 7 7 7
+SURV hub 506 509 506 7 7 7 7 7 7
+SURV hub 508 508 507 7 7 7 7 7 7
+CELL 0 2 1 nodes 463 surv 22 nonhub 0
+CELL 0 2 2 nodes 68749 surv 0 nonhub 0
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 509 379 7 7 7 7 3 7
+SURV hub 510 509 443 7 7 7 3 7 7
+SURV hub 510 509 475 7 7 3 7 7 7
+SURV hub 510 509 491 7 3 7 7 7 7
+SURV hub 510 509 499 3 7 7 7 7 7
+SURV hub 510 253 507 7 7 7 7 7 5
+SURV hub 510 381 507 7 7 7 7 5 7
+SURV hub 510 445 507 7 7 7 5 7 7
+SURV hub 510 477 507 7 7 5 7 7 7
+SURV hub 510 493 507 7 5 7 7 7 7
+SURV hub 510 501 507 5 7 7 7 7 7
+SURV hub 510 505 505 7 7 7 7 7 7
+SURV hub 254 509 507 7 7 7 7 7 6
+SURV hub 382 509 507 7 7 7 7 6 7
+SURV hub 446 509 507 7 7 7 6 7 7
+SURV hub 478 509 507 7 7 6 7 7 7
+SURV hub 494 509 507 7 6 7 7 7 7
+SURV hub 502 509 507 6 7 7 7 7 7
+SURV hub 506 509 506 7 7 7 7 7 7
+SURV hub 508 508 507 7 7 7 7 7 7
+CELL 0 3 0 nodes 463 surv 22 nonhub 0
+CELL 0 3 1 nodes 13829 surv 0 nonhub 0
+CELL 0 3 2 nodes 70613 surv 0 nonhub 0
+CELL 0 3 3 nodes 233379 surv 0 nonhub 0
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 509 379 7 7 7 7 3 7
+SURV hub 510 509 443 7 7 7 3 7 7
+SURV hub 510 509 475 7 7 3 7 7 7
+SURV hub 510 509 491 7 3 7 7 7 7
+SURV hub 510 509 11 503 11 11 11 11 11
+SURV hub 510 509 11 247 11 11 11 11 3
+SURV hub 510 509 11 375 11 11 11 3 11
+SURV hub 510 509 11 439 11 11 3 11 11
+SURV hub 510 509 11 471 11 3 11 11 11
+SURV hub 510 509 11 487 3 11 11 11 11
+SURV hub 510 509 499 3 7 7 7 7 7
+SURV hub 510 509 3 499 11 11 11 11 11
+SURV hub 510 253 507 7 7 7 7 7 5
+SURV hub 510 253 11 503 11 11 11 11 9
+SURV hub 510 381 507 7 7 7 7 5 7
+SURV hub 510 381 11 503 11 11 11 9 11
+SURV hub 510 445 507 7 7 7 5 7 7
+SURV hub 510 445 11 503 11 11 9 11 11
+SURV hub 510 477 507 7 7 5 7 7 7
+SURV hub 510 477 11 503 11 9 11 11 11
+SURV hub 510 493 507 7 5 7 7 7 7
+SURV hub 510 493 11 503 9 11 11 11 11
+SURV hub 510 13 507 503 13 13 13 13 13
+SURV hub 510 13 507 247 13 13 13 13 5
+SURV hub 510 13 507 375 13 13 13 5 13
+SURV hub 510 13 507 439 13 13 5 13 13
+SURV hub 510 13 507 471 13 5 13 13 13
+SURV hub 510 13 507 487 5 13 13 13 13
+SURV hub 510 13 251 503 13 13 13 13 9
+SURV hub 510 13 379 503 13 13 13 9 13
+SURV hub 510 13 443 503 13 13 9 13 13
+SURV hub 510 13 475 503 13 9 13 13 13
+SURV hub 510 13 491 503 9 13 13 13 13
+SURV hub 510 13 499 499 13 13 13 13 13
+SURV hub 510 501 507 5 7 7 7 7 7
+SURV hub 510 501 11 501 11 11 11 11 11
+SURV hub 510 5 507 501 13 13 13 13 13
+SURV hub 510 505 505 7 7 7 7 7 7
+SURV hub 510 505 9 503 11 11 11 11 11
+SURV hub 510 9 505 503 13 13 13 13 13
+SURV hub 254 509 507 7 7 7 7 7 6
+SURV hub 254 509 11 503 11 11 11 11 10
+SURV hub 254 13 507 503 13 13 13 13 12
+SURV hub 382 509 507 7 7 7 7 6 7
+SURV hub 382 509 11 503 11 11 11 10 11
+SURV hub 382 13 507 503 13 13 13 12 13
+SURV hub 446 509 507 7 7 7 6 7 7
+SURV hub 446 509 11 503 11 11 10 11 11
+SURV hub 446 13 507 503 13 13 12 13 13
+SURV hub 478 509 507 7 7 6 7 7 7
+SURV hub 478 509 11 503 11 10 11 11 11
+SURV hub 478 13 507 503 13 12 13 13 13
+SURV hub 494 509 507 7 6 7 7 7 7
+SURV hub 494 509 11 503 10 11 11 11 11
+SURV hub 494 13 507 503 12 13 13 13 13
+SURV hub 14 509 507 503 14 14 14 14 14
+SURV hub 14 509 507 247 14 14 14 14 6
+SURV hub 14 509 507 375 14 14 14 6 14
+SURV hub 14 509 507 439 14 14 6 14 14
+SURV hub 14 509 507 471 14 6 14 14 14
+SURV hub 14 509 507 487 6 14 14 14 14
+SURV hub 14 509 251 503 14 14 14 14 10
+SURV hub 14 509 379 503 14 14 14 10 14
+SURV hub 14 509 443 503 14 14 10 14 14
+SURV hub 14 509 475 503 14 10 14 14 14
+SURV hub 14 509 491 503 10 14 14 14 14
+SURV hub 14 509 499 499 14 14 14 14 14
+SURV hub 14 253 507 503 14 14 14 14 12
+SURV hub 14 381 507 503 14 14 14 12 14
+SURV hub 14 445 507 503 14 14 12 14 14
+SURV hub 14 477 507 503 14 12 14 14 14
+SURV hub 14 493 507 503 12 14 14 14 14
+SURV hub 14 501 507 501 14 14 14 14 14
+SURV hub 14 505 505 503 14 14 14 14 14
+SURV hub 502 509 507 6 7 7 7 7 7
+SURV hub 502 509 11 502 11 11 11 11 11
+SURV hub 502 13 507 502 13 13 13 13 13
+SURV hub 6 509 507 502 14 14 14 14 14
+SURV hub 506 509 506 7 7 7 7 7 7
+SURV hub 506 509 10 503 11 11 11 11 11
+SURV hub 506 13 506 503 13 13 13 13 13
+SURV hub 10 509 506 503 14 14 14 14 14
+SURV hub 508 508 507 7 7 7 7 7 7
+SURV hub 508 508 11 503 11 11 11 11 11
+SURV hub 508 12 507 503 13 13 13 13 13
+SURV hub 12 508 507 503 14 14 14 14 14
+CELL 0 4 0 nodes 116127 surv 88 nonhub 0
+CELL 0 4 1 nodes 74153 surv 0 nonhub 0
+CELL 0 4 2 nodes 137255 surv 0 nonhub 0
+CELL 0 4 3 nodes 212211 surv 0 nonhub 0
+CELL 0 4 4 nodes 243433 surv 0 nonhub 0
+CELL 0 5 0 nodes 565855 surv 0 nonhub 0
+CELL 0 5 1 nodes 217857 surv 0 nonhub 0
+CELL 0 5 2 nodes 226261 surv 0 nonhub 0
+CELL 0 5 3 nodes 228757 surv 0 nonhub 0
+CELL 0 5 4 nodes 191975 surv 0 nonhub 0
+CELL 0 6 0 nodes 1150511 surv 0 nonhub 0
+CELL 0 6 1 nodes 390931 surv 0 nonhub 0
+CELL 0 6 2 nodes 270849 surv 0 nonhub 0
+CELL 0 6 3 nodes 202553 surv 0 nonhub 0
+CELL 0 7 0 nodes 1679163 surv 0 nonhub 0
+CELL 0 7 1 nodes 476271 surv 0 nonhub 0
+CELL 0 7 2 nodes 244495 surv 0 nonhub 0
+CELL 0 8 0 nodes 1905271 surv 0 nonhub 0
+CELL 0 8 1 nodes 444289 surv 0 nonhub 0
+CELL 0 9 0 nodes 1778309 surv 0 nonhub 0
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 509 379 7 7 7 7 3 7
+SURV hub 510 509 443 7 7 7 3 7 7
+SURV hub 510 509 475 7 7 3 7 7 7
+SURV hub 510 509 491 7 3 7 7 7 7
+SURV hub 510 509 499 3 7 7 7 7 7
+SURV hub 510 253 507 7 7 7 7 7 5
+SURV hub 510 381 507 7 7 7 7 5 7
+SURV hub 510 445 507 7 7 7 5 7 7
+SURV hub 510 477 507 7 7 5 7 7 7
+SURV hub 510 493 507 7 5 7 7 7 7
+SURV hub 510 501 507 5 7 7 7 7 7
+SURV hub 510 505 505 7 7 7 7 7 7
+SURV hub 254 509 507 7 7 7 7 7 6
+SURV hub 382 509 507 7 7 7 7 6 7
+SURV hub 446 509 507 7 7 7 6 7 7
+SURV hub 478 509 507 7 7 6 7 7 7
+SURV hub 494 509 507 7 6 7 7 7 7
+SURV hub 502 509 507 6 7 7 7 7 7
+SURV hub 506 509 506 7 7 7 7 7 7
+SURV hub 508 508 507 7 7 7 7 7 7
+CELL 1 1 1 nodes 463 surv 22 nonhub 0
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 509 379 7 7 7 7 3 7
+SURV hub 510 509 443 7 7 7 3 7 7
+SURV hub 510 509 475 7 7 3 7 7 7
+SURV hub 510 509 491 7 3 7 7 7 7
+SURV hub 510 509 499 3 7 7 7 7 7
+SURV hub 510 253 507 7 7 7 7 7 5
+SURV hub 510 381 507 7 7 7 7 5 7
+SURV hub 510 445 507 7 7 7 5 7 7
+SURV hub 510 477 507 7 7 5 7 7 7
+SURV hub 510 493 507 7 5 7 7 7 7
+SURV hub 510 501 507 5 7 7 7 7 7
+SURV hub 510 505 505 7 7 7 7 7 7
+SURV hub 254 509 507 7 7 7 7 7 6
+SURV hub 382 509 507 7 7 7 7 6 7
+SURV hub 446 509 507 7 7 7 6 7 7
+SURV hub 478 509 507 7 7 6 7 7 7
+SURV hub 494 509 507 7 6 7 7 7 7
+SURV hub 502 509 507 6 7 7 7 7 7
+SURV hub 506 509 506 7 7 7 7 7 7
+SURV hub 508 508 507 7 7 7 7 7 7
+CELL 1 2 0 nodes 463 surv 22 nonhub 0
+CELL 1 2 1 nodes 13819 surv 0 nonhub 0
+CELL 1 2 2 nodes 70133 surv 0 nonhub 0
+CELL 1 3 0 nodes 69429 surv 0 nonhub 0
+CELL 1 3 1 nodes 69393 surv 0 nonhub 0
+CELL 1 3 2 nodes 126481 surv 0 nonhub 0
+CELL 1 3 3 nodes 186979 surv 0 nonhub 0
+CELL 1 4 0 nodes 338759 surv 0 nonhub 0
+CELL 1 4 1 nodes 174629 surv 0 nonhub 0
+CELL 1 4 2 nodes 191791 surv 0 nonhub 0
+CELL 1 4 3 nodes 198751 surv 0 nonhub 0
+CELL 1 4 4 nodes 171221 surv 0 nonhub 0
+CELL 1 5 0 nodes 750869 surv 0 nonhub 0
+CELL 1 5 1 nodes 293765 surv 0 nonhub 0
+CELL 1 5 2 nodes 222447 surv 0 nonhub 0
+CELL 1 5 3 nodes 175867 surv 0 nonhub 0
+CELL 1 6 0 nodes 1145173 surv 0 nonhub 0
+CELL 1 6 1 nodes 361287 surv 0 nonhub 0
+CELL 1 6 2 nodes 202571 surv 0 nonhub 0
+CELL 1 7 0 nodes 1347067 surv 0 nonhub 0
+CELL 1 7 1 nodes 345151 surv 0 nonhub 0
+CELL 1 8 0 nodes 1303801 surv 0 nonhub 0
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 509 379 7 7 7 7 3 7
+SURV hub 510 509 443 7 7 7 3 7 7
+SURV hub 510 509 475 7 7 3 7 7 7
+SURV hub 510 509 491 7 3 7 7 7 7
+SURV hub 510 509 499 3 7 7 7 7 7
+SURV hub 510 253 507 7 7 7 7 7 5
+SURV hub 510 381 507 7 7 7 7 5 7
+SURV hub 510 445 507 7 7 7 5 7 7
+SURV hub 510 477 507 7 7 5 7 7 7
+SURV hub 510 493 507 7 5 7 7 7 7
+SURV hub 510 501 507 5 7 7 7 7 7
+SURV hub 510 505 505 7 7 7 7 7 7
+SURV hub 254 509 507 7 7 7 7 7 6
+SURV hub 382 509 507 7 7 7 7 6 7
+SURV hub 446 509 507 7 7 7 6 7 7
+SURV hub 478 509 507 7 7 6 7 7 7
+SURV hub 494 509 507 7 6 7 7 7 7
+SURV hub 502 509 507 6 7 7 7 7 7
+SURV hub 506 509 506 7 7 7 7 7 7
+SURV hub 508 508 507 7 7 7 7 7 7
+CELL 2 1 0 nodes 463 surv 22 nonhub 0
+CELL 2 1 1 nodes 13817 surv 0 nonhub 0
+CELL 2 2 0 nodes 68749 surv 0 nonhub 0
+CELL 2 2 1 nodes 68249 surv 0 nonhub 0
+CELL 2 2 2 nodes 120531 surv 0 nonhub 0
+CELL 2 3 0 nodes 305731 surv 0 nonhub 0
+CELL 2 3 1 nodes 155949 surv 0 nonhub 0
+CELL 2 3 2 nodes 171617 surv 0 nonhub 0
+CELL 2 3 3 nodes 181941 surv 0 nonhub 0
+CELL 2 4 0 nodes 564963 surv 0 nonhub 0
+CELL 2 4 1 nodes 242435 surv 0 nonhub 0
+CELL 2 4 2 nodes 193383 surv 0 nonhub 0
+CELL 2 4 3 nodes 159809 surv 0 nonhub 0
+CELL 2 5 0 nodes 803411 surv 0 nonhub 0
+CELL 2 5 1 nodes 290371 surv 0 nonhub 0
+CELL 2 5 2 nodes 176079 surv 0 nonhub 0
+CELL 2 6 0 nodes 944677 surv 0 nonhub 0
+CELL 2 6 1 nodes 276577 surv 0 nonhub 0
+CELL 2 7 0 nodes 935079 surv 0 nonhub 0
+SURV hub 510 509 507 7 7 7 7 7 7
+SURV hub 510 509 251 7 7 7 7 7 3
+SURV hub 510 509 379 7 7 7 7 3 7
+SURV hub 510 509 443 7 7 7 3 7 7
+SURV hub 510 509 475 7 7 3 7 7 7
+SURV hub 510 509 491 7 3 7 7 7 7
+SURV hub 510 509 499 3 7 7 7 7 7
+SURV hub 510 253 507 7 7 7 7 7 5
+SURV hub 510 381 507 7 7 7 7 5 7
+SURV hub 510 445 507 7 7 7 5 7 7
+SURV hub 510 477 507 7 7 5 7 7 7
+SURV hub 510 493 507 7 5 7 7 7 7
+SURV hub 510 501 507 5 7 7 7 7 7
+SURV hub 510 505 505 7 7 7 7 7 7
+SURV hub 254 509 507 7 7 7 7 7 6
+SURV hub 382 509 507 7 7 7 7 6 7
+SURV hub 446 509 507 7 7 7 6 7 7
+SURV hub 478 509 507 7 7 6 7 7 7
+SURV hub 494 509 507 7 6 7 7 7 7
+SURV hub 502 509 507 6 7 7 7 7 7
+SURV hub 506 509 506 7 7 7 7 7 7
+SURV hub 508 508 507 7 7 7 7 7 7
+CELL 3 0 0 nodes 463 surv 22 nonhub 0
+CELL 3 1 0 nodes 13815 surv 0 nonhub 0
+CELL 3 1 1 nodes 55711 surv 0 nonhub 0
+CELL 3 2 0 nodes 70067 surv 0 nonhub 0
+CELL 3 2 1 nodes 113229 surv 0 nonhub 0
+CELL 3 2 2 nodes 158063 surv 0 nonhub 0
+CELL 3 3 0 nodes 186093 surv 0 nonhub 0
+CELL 3 3 1 nodes 169619 surv 0 nonhub 0
+CELL 3 3 2 nodes 174517 surv 0 nonhub 0
+CELL 3 3 3 nodes 152771 surv 0 nonhub 0
+CELL 3 4 0 nodes 322023 surv 0 nonhub 0
+CELL 3 4 1 nodes 197569 surv 0 nonhub 0
+CELL 3 4 2 nodes 156065 surv 0 nonhub 0
+CELL 3 5 0 nodes 405427 surv 0 nonhub 0
+CELL 3 5 1 nodes 179611 surv 0 nonhub 0
+CELL 3 6 0 nodes 388629 surv 0 nonhub 0
+CELL 4 0 0 nodes 13815 surv 0 nonhub 0
+CELL 4 1 0 nodes 55711 surv 0 nonhub 0
+CELL 4 1 1 nodes 107289 surv 0 nonhub 0
+CELL 4 2 0 nodes 113621 surv 0 nonhub 0
+CELL 4 2 1 nodes 154037 surv 0 nonhub 0
+CELL 4 2 2 nodes 167765 surv 0 nonhub 0
+CELL 4 3 0 nodes 170609 surv 0 nonhub 0
+CELL 4 3 1 nodes 172093 surv 0 nonhub 0
+CELL 4 3 2 nodes 149907 surv 0 nonhub 0
+CELL 4 4 0 nodes 200359 surv 0 nonhub 0
+CELL 4 4 1 nodes 154939 surv 0 nonhub 0
+CELL 4 5 0 nodes 181669 surv 0 nonhub 0
+CELL 5 0 0 nodes 55711 surv 0 nonhub 0
+CELL 5 1 0 nodes 107289 surv 0 nonhub 0
+CELL 5 1 1 nodes 150597 surv 0 nonhub 0
+CELL 5 2 0 nodes 154233 surv 0 nonhub 0
+CELL 5 2 1 nodes 165677 surv 0 nonhub 0
+CELL 5 2 2 nodes 147685 surv 0 nonhub 0
+CELL 5 3 0 nodes 172435 surv 0 nonhub 0
+CELL 5 3 1 nodes 148979 surv 0 nonhub 0
+CELL 5 4 0 nodes 154811 surv 0 nonhub 0
+CELL 6 0 0 nodes 107289 surv 0 nonhub 0
+CELL 6 1 0 nodes 150597 surv 0 nonhub 0
+CELL 6 1 1 nodes 163879 surv 0 nonhub 0
+CELL 6 2 0 nodes 165803 surv 0 nonhub 0
+CELL 6 2 1 nodes 147071 surv 0 nonhub 0
+CELL 6 3 0 nodes 148993 surv 0 nonhub 0
+CELL 7 0 0 nodes 150597 surv 0 nonhub 0
+CELL 7 1 0 nodes 163879 surv 0 nonhub 0
+CELL 7 1 1 nodes 146539 surv 0 nonhub 0
+CELL 7 2 0 nodes 147079 surv 0 nonhub 0
+CELL 8 0 0 nodes 163879 surv 0 nonhub 0
+CELL 8 1 0 nodes 146539 surv 0 nonhub 0
+CELL 9 0 0 nodes 146539 surv 0 nonhub 0
+TOTAL nodes 32169748 surv 220 nonhub 0
