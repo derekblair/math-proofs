@@ -62,7 +62,7 @@ The [rank-three four-flip screen](RANK-SIX-WEIGHT128-DEVIATION12-RANK3-FOUR-FLIP
 leaves eight mixed roots at m=24. The
 [low-flip screen](RANK-SIX-WEIGHT128-DEVIATION12-LOW-FLIP-SCREEN.md)
 excludes every one- and two-flip root and leaves just
-two zero-flip orbits (both m=24 with support 12).
+one zero-flip orbit (rank five, m=24, support 12).
 The full deviation-twelve case remains open.
 
 Replay: `python3 rank-six-t12-frontier.py` with Python 3
