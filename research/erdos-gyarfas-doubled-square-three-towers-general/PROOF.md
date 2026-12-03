@@ -4,7 +4,7 @@
 
 Suppress degree-two vertices to retain a weighted multigraph on the four marked vertices. A path of length `k` becomes one edge of weight `k`; a cyclic cover of the original paths has the same compact description, with the sum of oriented gains along each path as its edge gain. Every simple compact circuit expands to a simple cycle, including a two-edge circuit using distinct parallel arcs. Normalize on a spanning tree, leaving three gains. Inverting the deck group identifies the two nonzero scalar multiples.
 
-If the first gain vector is zero, restrict both remaining covers to the preimage of one copy, and apply the [scale-invariant two-cover theorem](../erdos-gyarfas-doubled-square-two-towers/PROOF.md). The normalized pure connector gain `(0,0,1)` was already covered by the [six-bubble ring argument and exact replay](../erdos-gyarfas-doubled-square-pure-connector-three-lifts/PROOF.md). Neither of these two cases is part of the new atlas.
+If the first gain vector is zero, restrict both remaining covers to the preimage of one copy, and apply the [scale-invariant two-cover theorem](../erdos-gyarfas-petersen-degree27-doubled-square/PROOF.md). The normalized pure connector gain `(0,0,1)` was already covered by the [six-bubble ring argument and exact replay](../erdos-gyarfas-doubled-square-pure-connector-three-lifts/PROOF.md). Neither of these two cases is part of the new atlas.
 
 ## The twelve remaining first gains
 
