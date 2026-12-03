@@ -3,7 +3,7 @@ from pathlib import Path
 from itertools import combinations
 from math import gcd
 from collections import defaultdict,Counter
-def evaluate(kind,paths,q=0,packed=False,even_gaps=False):
+def evaluate(kind,paths,q=0,packed=False,even_gaps=False,all_gaps=False):
     M=4 if kind=='k4' else 10;rank=3 if kind=='k4' else 4
     E={}
     def add(u,v,k=-1):
@@ -49,6 +49,8 @@ def evaluate(kind,paths,q=0,packed=False,even_gaps=False):
                     v=tuple(z//2 for z in ds)
                     D.add(min(v,tuple(-z for z in v)))
         return D
+    if all_gaps:
+        return {tuple(a-b for a,b in zip(x,y)) for vs in by.values() for x,y in combinations(vs,2)}
     return Counter(gcd(*(a-b for a,b in zip(x,y)))for vs in by.values() for x,y in combinations(vs,2))
 
 C=json.loads(Path(__file__).with_name('charts.json').read_text())
@@ -71,3 +73,45 @@ def reverse(P):
 for j,P in zip((0,2,3,1),(L0,L1,reverse(L0),reverse(L1))):
     assert evaluate("ladder",P,even_gaps=True)=={tuple(-int(i==j)for i in range(4))}
 print("full rank modulo two: two tetrahedral gap patterns and four ladder directions")
+
+# The stored routes live in Z^4, not merely each of its line quotients.
+from itertools import product
+def direction(v):
+    k=gcd(*v)
+    assert k
+    if next(a for a in v if a)<0:k=-k
+    return tuple(a//k for a in v)
+
+def prime_divisors(n):
+    L=set();p=2
+    while p*p<=n:
+        if n%p==0:
+            L.add(p)
+            while n%p==0:n//=p
+        p+=1
+    if n>1:L.add(n)
+    return L
+
+def modline(u,p):
+    v=tuple(x%p for x in u)
+    z=next((a for a in v if a),0)
+    return tuple(a*pow(z,-1,p)%p for a in v) if z else v
+
+D=[evaluate("ladder",paths,all_gaps=True) for paths in C["ladder"]["rankThreeOdd"]]
+assert len(D)==4
+A=[set(map(direction,S)) for S in D]
+assert not set.intersection(*A)
+P=set()
+for S in D:
+    for v in S:P|=prime_divisors(gcd(*v))
+for a,b in product(A[0],set.union(*A)):
+    P|=prime_divisors(gcd(*(a[i]*b[j]-a[j]*b[i] for i,j in combinations(range(4),2))))
+assert P=={2,3,5,7}
+for p in P-{2}:
+    possible=None
+    for S in D:
+        F={modline(a,p)for a in S}
+        if (0,0,0,0) in F:continue
+        possible=F if possible is None else possible&F
+    assert possible==set()
+print("ladder rank-three modulo every odd prime: four integer charts; exact checks at 3, 5, 7")
