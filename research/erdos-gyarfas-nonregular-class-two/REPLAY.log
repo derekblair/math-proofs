@@ -1,0 +1,3 @@
+{"name":"ladder","n":328,"Z":8,"maxRational":9,"maxDet":13,"p7Bad":["∞"],"maxP7Power":9,"max11":9,"max13":9,"b3":25,"b5":9,"nonunit9Slopes":3,"axis9Exceptions":["a0","b0"],"modelCount":34}
+{"name":"barbell1","n":272,"Z":5,"maxRational":7,"maxDet":9,"p7Bad":["0"],"maxP7Power":7,"max11":7,"max13":7,"b3":18,"b5":12,"nonunit9Slopes":1,"axis9Exceptions":[],"modelCount":34}
+{"name":"barbell2","n":224,"Z":9,"maxRational":7,"maxDet":5,"p7Bad":["0"],"maxP7Power":7,"max11":7,"max13":7,"b3":16,"b5":7,"nonunit9Slopes":1,"axis9Exceptions":[],"modelCount":34}
