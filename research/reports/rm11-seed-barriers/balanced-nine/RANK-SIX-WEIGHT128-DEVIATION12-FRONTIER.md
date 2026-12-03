@@ -56,6 +56,15 @@ singleton. The same exact signed prefix replay excludes
 even individual rows under either budget. Thus only the
 rank-three four-flip case remains for four flips.
 
+## Follow-up exclusions
+
+The [rank-three four-flip screen](RANK-SIX-WEIGHT128-DEVIATION12-RANK3-FOUR-FLIP-MINIMUM.md)
+leaves eight mixed roots at m=24. The
+[low-flip screen](RANK-SIX-WEIGHT128-DEVIATION12-LOW-FLIP-SCREEN.md)
+excludes every two-flip root, every rank-four one-flip
+root, and some zero-flip and rank-five one-flip cases.
+The full deviation-twelve case remains open.
+
 Replay: `python3 rank-six-t12-frontier.py` with Python 3
 and C++20. The four named source files must be alongside
 the runner.
