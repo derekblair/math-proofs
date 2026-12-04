@@ -3,7 +3,7 @@
 via devk.sh (c.sh gate/flock, RESUME): K4D9U6 list, K4D9S (E<=1) list, then the W61 list (Bridge, K4D9T2/T3 trees, b16
 certificates, J/B2/B3/Cell). On rc=99 (over cap) in a tree module K4D9S/T2/T3.T<k>: adds the module's shortest theorem
 name to that tree's W_SMALL file, regenerates (gen61.py / gen61e.py + mkband61.py), logs to overcap.log, rebuilds the lists
-and resumes. Any other failure: STOP."""
+and resumes. On rc=99 in a b16 .Ctx module: splitctx.py (hup -> Es/Up) and resume. Any other failure: STOP."""
 import subprocess, os, re, sys, time
 P = '/workspace/research/STRC6/k4d9/lean_probe'; W = '/workspace/research/STRC6/k4d9/w61d9'
 OC = '/workspace/research/STRC6/k4d10/lean/notes/overcap.log'
@@ -61,6 +61,16 @@ while True:
             open(os.path.join(W, 'W_SMALL_%s.txt' % tree), 'w').write(','.join(cur + [pre]))
             open(OC, 'a').write('%s %s (6,1) tree %s rc=99 -> W_SMALL += %s (auto61)\n' % (time.strftime('%F %H:%M'), m, hw, pre))
             regen(tree); restart = True; break
+        if rc == 99 and m.startswith('K4D9U6.V.') and 'theorem hup :' in open(os.path.join(P, 'src', *m.split('.')) + '.lean').read():
+            r = subprocess.run(['python3', 'splitctx.py', m], cwd=P, capture_output=True, text=True)
+            log('splitctx', r.returncode, r.stdout.strip()[:300])
+            if r.returncode == 0:
+                r2 = subprocess.run(['python3', 'uprows.py', m.rsplit('.', 1)[0] + '.Up'], cwd=P, capture_output=True, text=True)
+                log('uprows', r2.returncode, r2.stdout.strip()[:300])
+                if r2.returncode != 0: log('STOP: uprows failed'); sys.exit(1)
+            if r.returncode == 0:
+                open(OC, 'a').write('%s %s (6,1) b16 %s rc=99 -> split hup into Es/R0..R5/Up (auto61 splitctx.py + uprows.py)\n' % (time.strftime('%F %H:%M'), m, hw))
+                restart = True; break
         log('STOP at %s rc %s' % (m, rc)); sys.exit(1)
     if restart: continue
     log('%s ALL OK' % name); stage += 1

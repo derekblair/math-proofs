@@ -1,0 +1,26 @@
+07:09:24 VmHWM_MiB=235 rc=0 K4D9B.Bank9D 
+07:09:38 VmHWM_MiB=367 rc=0 K4D9B.C9.M0 
+07:09:56 VmHWM_MiB=748 rc=0 K4D9B.C9.M1 
+07:10:11 VmHWM_MiB=754 rc=0 K4D9B.C9.M2 
+07:10:38 VmHWM_MiB=547 rc=0 K4D9B.C9.M3 
+07:10:59 VmHWM_MiB=852 rc=0 K4D9B.C9.M4 
+07:11:19 VmHWM_MiB=605 rc=0 K4D9B.C9.M5 
+07:11:37 VmHWM_MiB=852 rc=0 K4D9B.C9.M6 
+07:11:59 VmHWM_MiB=989 rc=0 K4D9B.C9.M7 
+07:14:43 VmHWM_MiB=992 rc=0 K4D9B.C9.M8 
+07:15:02 VmHWM_MiB=535 rc=0 K4D9B.C9.M9 
+07:15:25 VmHWM_MiB=784 rc=0 K4D9B.C9.M10 
+07:15:43 VmHWM_MiB=633 rc=0 K4D9B.C9.M11 
+07:15:59 VmHWM_MiB=489 rc=0 K4D9B.C9.M12 
+07:16:20 VmHWM_MiB=569 rc=0 K4D9B.C9.M13 
+07:16:36 VmHWM_MiB=645 rc=0 K4D9B.C9.M14 
+07:16:52 VmHWM_MiB=503 rc=0 K4D9B.C9.M15 
+07:17:27 VmHWM_MiB=819 rc=1 K4D9B.Can9 
+VmHWM_MiB=819
+K4D9B/Can9.lean:30:90: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+rc=1 K4D9B.Can9
+B3 FAIL K4D9B.Can9
