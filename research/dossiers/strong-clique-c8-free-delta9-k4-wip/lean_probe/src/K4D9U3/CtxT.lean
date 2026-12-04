@@ -20,7 +20,7 @@ def mkCtxT (q : Nat) (cq F : List (Nat × Nat)) (m : List Nat) (pt : List (List 
   { q := q, cq := cq, F := F, m := m,
     degQ := (List.range q).map fun a => ((List.range q).filter fun b => adjQ cq a b).length,
     r1forb := (List.range q).map fun a => (List.range q).map fun b =>
-      (List.range 8).foldl (fun acc uv =>
+      (List.range 9).foldl (fun acc uv =>
         let u := uv / 3; let v := uv % 3
         if (List.range 8).any (fun j => j != 0 && pj a b j && (u != v || j == 7) && badUp v u (8 - j) j)
         then acc + 2 ^ uv else acc) 0,

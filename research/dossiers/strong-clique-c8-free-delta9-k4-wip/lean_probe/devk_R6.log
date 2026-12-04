@@ -1,0 +1,7 @@
+VmHWM_MiB=838
+K4D9R/Close.lean:71:4: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+rc=0 K4D9R.Close
+VmHWM_MiB=756
+rc=0 K4D9R.Cores

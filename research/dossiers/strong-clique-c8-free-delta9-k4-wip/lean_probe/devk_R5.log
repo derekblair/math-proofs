@@ -1,0 +1,39 @@
+VmHWM_MiB=752
+rc=0 K4D9R.D.F533.Q0
+VmHWM_MiB=834
+K4D9R/Close.lean:39:48: error(lean.invalidField): Invalid field `setQ3`: The environment does not contain `K4D9U3.HypJ.setQ3`, so it is not possible to project the field `setQ3` from an expression
+  H
+of type
+  HypJ G C uu e0 q0 cq0 (REPS3.getD r []) (40 + r - E)
+K4D9R/Close.lean:40:2: error: No goals to be solved
+K4D9R/Close.lean:52:41: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  m + n
+in the target expression
+  (sumR (fun a => if f a = true then 1 else 0) n + sumR (fun a => if (fun a => f (a + n)) a = true then 1 else 0) m +
+      if f (n + m) = true then 1 else 0) =
+    sumR (fun a => if f a = true then 1 else 0) n +
+      (sumR (fun a => if (fun a => f (a + n)) a = true then 1 else 0) m +
+        if (fun a => f (a + n)) m = true then 1 else 0)
+
+f : ℕ → Bool
+n m : ℕ
+ih :
+  sumR (fun a => if f a = true then 1 else 0) (n + m) =
+    sumR (fun a => if f a = true then 1 else 0) n + sumR (fun a => if (fun a => f (a + n)) a = true then 1 else 0) m
+⊢ (sumR (fun a => if f a = true then 1 else 0) n + sumR (fun a => if (fun a => f (a + n)) a = true then 1 else 0) m +
+      if f (n + m) = true then 1 else 0) =
+    sumR (fun a => if f a = true then 1 else 0) n +
+      (sumR (fun a => if (fun a => f (a + n)) a = true then 1 else 0) m +
+        if (fun a => f (a + n)) m = true then 1 else 0)
+K4D9R/Close.lean:66:19: error: unsolved goals
+case succ
+h : ℕ → ℕ → Bool
+m k : ℕ
+ihk :
+  (∀ a < k, ∀ (b : ℕ), k ≤ b → h a b = false) →
+    ec h (k + m) = ec h k + ec (fun a b => h (a + k) (b + k)) m →
+      sumR (fun a => if (fun x => false) a = true then 1 else 0) k = 0
+hx : ∀ a < k + 1, ∀ (b : ℕ), k + 1 ≤ b → h a b = false
+ih : ec h (k + 1 + m) = ec h (k + 1) + ec (fun a b => h (a + (k + 1)) (b + (k + 1))) m
+⊢ sumR (fun a => 0) k = 0
+rc=1 K4D9R.Close

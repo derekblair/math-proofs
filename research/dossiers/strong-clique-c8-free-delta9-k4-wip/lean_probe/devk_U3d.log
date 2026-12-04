@@ -1,0 +1,178 @@
+VmHWM_MiB=262
+rc=0 K4D9U3.Check
+VmHWM_MiB=259
+rc=0 K4D9U3.Cert
+VmHWM_MiB=255
+rc=0 K4D9U3.PathSpec
+VmHWM_MiB=258
+rc=0 K4D9U3.Bits
+VmHWM_MiB=256
+rc=0 K4D9U3.TabSpec
+VmHWM_MiB=264
+rc=0 K4D9U3.UpSpec
+environmental abort (try 1): retrying K4D9U3.CertX
+environmental abort (try 2): retrying K4D9U3.CertX
+VmHWM_MiB=276
+rc=0 K4D9U3.CertX
+VmHWM_MiB=232
+rc=0 K4D9U3.WFB
+VmHWM_MiB=240
+rc=0 K4D9U3.CtxT
+VmHWM_MiB=754
+K4D9U3/UPathG.lean:25:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.vchain_append`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/UPathG.lean:42:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.c8_of_vchain`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/UPathG.lean:94:27: warning: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cpsOf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+K4D9U3/UPathG.lean:112:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.expand_len`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/UPathG.lean:129:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.expand_head`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/UPathG.lean:137:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.expand_last`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/UPathG.lean:152:14: warning: This simp argument is unused:
+  List.getLastD_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+K4D9U3/UPathG.lean:154:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.expand_mem`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+rc=0 K4D9U3.UPathG
+VmHWM_MiB=735
+rc=0 K4D9U3.UPathS
+VmHWM_MiB=761
+K4D9U3/World.lean:57:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.mem_Uset`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/World.lean:144:46: warning: This simp argument is unused:
+  hf
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hav] at ih ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+rc=0 K4D9U3.World
+VmHWM_MiB=712
+rc=0 K4D9U3.WF
+VmHWM_MiB=742
+K4D9U3/R1.lean:49:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.mem_lamN`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/R1.lean:63:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.getLast_map_lastOf`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+rc=0 K4D9U3.R1
+VmHWM_MiB=748
+K4D9U3/W.lean:32:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.mem_St`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+rc=0 K4D9U3.W
+VmHWM_MiB=744
+K4D9U3/Count.lean:21:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.len_le_card`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/Count.lean:88:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.cnt_eq`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+rc=0 K4D9U3.Count
+VmHWM_MiB=746
+K4D9U3/Sound.lean:24:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.free_eq`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/Sound.lean:117:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.lookup_eq`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/Sound.lean:132:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.lamN_lt`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+rc=0 K4D9U3.Sound
+VmHWM_MiB=743
+K4D9U3/QH.lean:54:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.St_lt`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+rc=0 K4D9U3.QH
+VmHWM_MiB=748
+rc=0 K4D9U3.R6
+environmental abort (try 1): retrying K4D9U3.R6B
+VmHWM_MiB=256
+rc=0 K4D9U3.R6B
+VmHWM_MiB=743
+K4D9U3/Box.lean:71:63: warning: Variable name `v0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _v0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+rc=0 K4D9U3.Box
+VmHWM_MiB=731
+rc=0 K4D9U3.Aut

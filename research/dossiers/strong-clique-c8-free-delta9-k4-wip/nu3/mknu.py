@@ -77,6 +77,9 @@ for f in FILES:
         s = re.sub(r'\bK4D9C\.', 'K4D9C%d.' % NU, s)
         s = re.sub(r'\bK4D9P\.(?![A-Z][A-Za-z0-9]*\b(?:\.|\s|$))', 'K4D9U%d.' % NU, s)
         s = re.sub(r'open ([^\n]*)', lambda m: 'open ' + re.sub(r'\bK4D9P\b', 'K4D9U%d' % NU, re.sub(r'\bK4D9C\b', 'K4D9C%d' % NU, m.group(1))), s)
+        s = re.sub(r'\buv < 16\b', 'uv < %d' % (NU * NU), s)
+        s = re.sub(r'(acc \+ 2 \^ uv else acc\) 0 =\s*maskOf) 16\b', r'\g<1> %d' % (NU * NU), s)
+        s = re.sub(r'List\.range 16\)\.(foldl \(fun acc uv|all fun uv)', r'List.range %d).\1' % (NU * NU), s)  # uv = NU*u+v pairs
         s = re.sub(r'(List|Finset)\.range 16\b', r'\1.range %d' % L, s)
         s = re.sub(r'(List|Finset)\.range 4\b', r'\1.range %d' % NU, s)
         s = re.sub(r'maskOf 16\b', 'maskOf %d' % L, s)

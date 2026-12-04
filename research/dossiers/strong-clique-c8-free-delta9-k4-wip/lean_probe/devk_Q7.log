@@ -1,0 +1,51 @@
+VmHWM_MiB=690
+K4D9Q/Lv.lean:192:34: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+K4D9Q/Lv.lean:238:34: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+K4D9Q/Lv.lean:307:34: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+rc=1 K4D9Q.Lv
+VmHWM_MiB=350
+rc=0 K4D9U3.V.L8s_0.PtR0
+VmHWM_MiB=350
+rc=0 K4D9U3.V.L8s_0.PtR1
+VmHWM_MiB=288
+rc=0 K4D9U3.V.L8s_0.PtR2
+VmHWM_MiB=288
+rc=0 K4D9U3.V.L8s_0.PtR3
+VmHWM_MiB=288
+rc=0 K4D9U3.V.L8s_0.PtR4
+VmHWM_MiB=346
+rc=0 K4D9U3.V.L8s_0.PtR5
+VmHWM_MiB=286
+rc=0 K4D9U3.V.L8s_0.PtR6
+VmHWM_MiB=262
+rc=0 K4D9U3.V.L8s_0.PtR7
+VmHWM_MiB=396
+rc=0 K4D9U3.V.L8s_0.G3_999.Ctx
+VmHWM_MiB=432
+rc=0 K4D9U3.V.L8s_0.G3_999.Comb0
+VmHWM_MiB=334
+rc=0 K4D9U3.V.L8s_1.PtR0
+VmHWM_MiB=276
+rc=0 K4D9U3.V.L8s_1.PtR1
+VmHWM_MiB=347
+rc=0 K4D9U3.V.L8s_1.PtR2
+VmHWM_MiB=354
+rc=0 K4D9U3.V.L8s_1.PtR3
+VmHWM_MiB=254
+rc=0 K4D9U3.V.L8s_1.PtR4
+VmHWM_MiB=282
+rc=0 K4D9U3.V.L8s_1.PtR5
+VmHWM_MiB=282
+rc=0 K4D9U3.V.L8s_1.PtR6
+VmHWM_MiB=280
+rc=0 K4D9U3.V.L8s_1.PtR7
+VmHWM_MiB=392
+rc=0 K4D9U3.V.L8s_1.G3_999.Ctx
+VmHWM_MiB=414
+rc=0 K4D9U3.V.L8s_1.G3_999.Comb0

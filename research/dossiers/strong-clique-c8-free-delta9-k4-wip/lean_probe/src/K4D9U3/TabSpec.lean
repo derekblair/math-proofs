@@ -73,15 +73,15 @@ theorem mem_zero (i : Nat) : mem 0 i = false := by rw [mem_iff_testBit]; simp
 /-- r1forb -/
 theorem r1forb_spec (q : Nat) (cq F : List (Nat × Nat)) (m : List Nat) (a b uv : Nat)
     (h : mem (getLL (mkCtx q cq F m).r1forb a b) uv = true) :
-    a < q ∧ b < q ∧ uv < 8 ∧ ∃ j, j < 8 ∧ j ≠ 0 ∧ pjT q cq a b j = true ∧ (uv / 3 ≠ uv % 3 ∨ j = 7) ∧
+    a < q ∧ b < q ∧ uv < 9 ∧ ∃ j, j < 8 ∧ j ≠ 0 ∧ pjT q cq a b j = true ∧ (uv / 3 ≠ uv % 3 ∨ j = 7) ∧
       badUpT F m (uv % 3) (uv / 3) (8 - j) j = true := by
   unfold getLL at h
   by_cases ha : a < q
   · by_cases hb : b < q
     · simp only [mkCtx] at h
       rw [getD_map_range _ _ _ _ ha, getD_map_range _ _ _ _ hb] at h
-      have e : ∀ (r : Nat → Bool), (List.range 8).foldl (fun acc uv => if r uv then acc + 2 ^ uv else acc) 0 =
-          maskOf 8 r := fun _ => rfl
+      have e : ∀ (r : Nat → Bool), (List.range 9).foldl (fun acc uv => if r uv then acc + 2 ^ uv else acc) 0 =
+          maskOf 9 r := fun _ => rfl
       rw [e] at h
       obtain ⟨huv, hp⟩ := mem_maskOf h
       refine ⟨ha, hb, huv, ?_⟩

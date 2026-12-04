@@ -116,7 +116,7 @@ def mkCtx (q : Nat) (cq F : List (Nat × Nat)) (m : List Nat) : Ctx :=
   { q := q, cq := cq, F := F, m := m,
     degQ := (List.range q).map fun a => ((List.range q).filter fun b => adjQ cq a b).length,
     r1forb := (List.range q).map fun a => (List.range q).map fun b =>
-      (List.range 8).foldl (fun acc uv =>
+      (List.range 9).foldl (fun acc uv =>
         let u := uv / 3; let v := uv % 3
         if (List.range 8).any (fun j => j != 0 && pj a b j && (u != v || j == 7) && badUp v u (8 - j) j)
         then acc + 2 ^ uv else acc) 0,
@@ -130,7 +130,7 @@ def lookup (asg : List (Nat × Nat)) (a : Nat) : Nat := match asg.find? (·.1 ==
 
 def Ctx.r1 (c : Ctx) (a la b lb : Nat) : Bool :=
   let f := getLL c.r1forb a b
-  f == 0 || (List.range 8).all fun uv => !(mem f uv && mem la (uv / 3) && mem lb (uv % 3))
+  f == 0 || (List.range 9).all fun uv => !(mem f uv && mem la (uv / 3) && mem lb (uv % 3))
 
 def Ctx.bmask (c : Ctx) (asg : List (Nat × Nat)) (u : Nat) : Nat :=
   (List.range c.q).foldl (fun acc b =>

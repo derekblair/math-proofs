@@ -1,0 +1,12 @@
+Thu Dec  3 17:42:58 PST 2026
+VmHWM_MiB=730
+rc=0 K4D9R.Fam.F8s.K0
+VmHWM_MiB=732
+K4D9R/Fam/F8s.lean:25:21: warning: This simp argument is unused:
+  List.mem_append
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LALL] at hp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+rc=0 K4D9R.Fam.F8s

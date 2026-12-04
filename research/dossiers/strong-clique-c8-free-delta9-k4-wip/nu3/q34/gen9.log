@@ -1,0 +1,4 @@
+/home/box/.local/lib/python3.13/site-packages/networkx/algorithms/graph_hashing.py:211: UserWarning: The hashes produced for graphs without node or edge attributes changed in v3.5 due to a bugfix (see documentation).
+  node_labels = _init_node_labels(G, edge_attr, node_attr)
+9a classes 247 witnesses 2630
+9b classes 0 witnesses 0
