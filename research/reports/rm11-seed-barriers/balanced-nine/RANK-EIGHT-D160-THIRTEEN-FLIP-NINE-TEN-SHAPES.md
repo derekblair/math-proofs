@@ -1,6 +1,6 @@
 # Ten-site sides have full affine rank in the thirteen-flip branch
 
-**Audit correction (Dec 4):** The earlier opposite-mean replay used the wrong opposite centered weight for a total other than fifteen flips. The correct sum of the two centered weights is `128 + totalFlips − 3p`. Affected mean-based exclusions below have been withdrawn pending corrected replay. Local tests, correlation-only exclusions, and the affine-code arguments do not use that mistaken energy input. The fifteen-flip calculations are unchanged.
+**Audit correction (Dec 4):** The opposite centered weight is `128 + totalFlips − 3p − localWeight`. The earlier generic replay used a wrong expression when the total was not fifteen. The results below have been recomputed at the correct opposite weight and site count. Larger-count claims are not restored without replay.
 
 At half-distance 160 in [balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4), thirteen flips [force a nine- or ten-site side with at most one collapsed pair](RANK-EIGHT-D160-THIRTEEN-FLIP-SIZE8-EXCLUDED.md). This is a partial exact result, not a Lean proof.
 
@@ -24,11 +24,30 @@ Let a be the centered spatial inverse, A its Walsh sum, f the signed correction 
 
 The screen leaves 17 necessary size-nine template/count entries and 130 size-ten entries. No full-rank size-nine entry has fewer than six corrections. No size-ten entry has fewer than two. None of the retained entries is claimed realizable.
 
-## What is still verified
+## Corrected nine-site replays
 
-The geometry, exact signed template counts and the scalar/moment screens above are unchanged. The local exclusions through six corrections on nine-site sides also remain verified. The subsequent nine- and ten-site exclusions relying on an opposite mean replay are withdrawn until they are rerun with the corrected opposite energy. The prior eight-site exclusion and the existence of a nine- or ten-site direction with at most one pair are unchanged.
+The earlier local tests through six corrections remain in force. In each case below the opposite side has 18 occupied spectral sites. The rank-six column counts phases after any early correlation tests used by the driver. A second replay with the opposite-energy test entirely disabled also rejected the weight-81 seven-correction case; it independently rejected the thirteen-flip weight-84 eight-correction case.
+
+| Corrections | Centered weight | Scalar | Rank six | Signed pins | Opposite means rejected |
+|---:|---:|---:|---:|---:|---:|
+|6|84|44,280|39,960|0|0|
+|7|81|337,140|176,220|24,840|49,320|
+|8|84|1,420,767|666,315|24,984|24,984|
+|8|90|0|0|0|0|
+|9|81|4,307,112|2,137,800|68,256|91,584|
+|9|87|2,652,480|1,023,840|21,600|25,920|
+
+For the exceptional deficient weight-72 eight-circuit, all 28 opposite mean checks fail with the corrected energy. The other deficient low counts fail by the earlier local conditions. Thus a nine-site direction of the required pair cap needs at least 10 corrections. The ten-site count results are still awaiting corrected replay.
 
 ```bash
 cd exploratory
-python3 rank-eight-d160-w13-full-nine-ten-screen.py 9 10
+g++ -O3 -std=c++20 rank-eight-d160-full-nine-ten-phase-w11.cpp -o /tmp/rm9-replay
+/tmp/rm9-replay 13 6 3 -1 -1 0 1
+/tmp/rm9-replay 13 7 15 -1 1 0 1
+/tmp/rm9-replay 13 8 3 -1 -1 0 1
+/tmp/rm9-replay 13 8 15 -1 -1 0 1
+/tmp/rm9-replay 13 9 15 -1 1 0 1
+/tmp/rm9-replay 13 9 3 -1 1 0 1
+g++ -O3 -std=c++20 rank-eight-d160-w13-size9-r6-k8-circuit.cpp -o /tmp/rm9-circuit
+R6_TOTAL=13 R6_MAXP=1 /tmp/rm9-circuit 8 0 15 51 72 1 1 1 0
 ```
