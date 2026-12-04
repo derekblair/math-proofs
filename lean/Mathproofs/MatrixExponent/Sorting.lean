@@ -481,3 +481,106 @@ theorem execute_merge_bool_sorted (w : ℕ) (asc : Bool) (x : ℕ → Bool)
 
 end Mathproofs.MatrixExponent.Batcher
 
+
+namespace Mathproofs.MatrixExponent.Batcher
+
+theorem ascending_bool_cut {n : ℕ} {x : ℕ → Bool} (hs : SortedDir n true x) :
+    ∃ z ≤ n, ∀ i < n, x i = false ↔ i < z := by
+  classical
+  by_cases he : ∃ i, i < n ∧ x i = true
+  · refine ⟨Nat.find he, (Nat.find_spec he).1.le, ?_⟩
+    intro i hi
+    constructor
+    · intro hf
+      by_contra ht
+      have hm := hs (Nat.find he) i (by omega) hi
+      rw [(Nat.find_spec he).2, hf] at hm
+      exact (by decide : ¬ (true : Bool) ≤ false) hm
+    · intro hj
+      cases hxi : x i
+      · rfl
+      · exact False.elim (Nat.find_min he hj ⟨hi, hxi⟩)
+  · refine ⟨n, le_rfl, fun i hi => ⟨fun _ => hi, fun _ => ?_⟩⟩
+    cases hxi : x i
+    · rfl
+    · exact False.elim (he ⟨i, hi, hxi⟩)
+
+theorem descending_bool_cut {n : ℕ} {x : ℕ → Bool} (hs : SortedDir n false x) :
+    ∃ z ≤ n, ∀ i < n, x i = false ↔ z ≤ i := by
+  classical
+  by_cases he : ∃ i, i < n ∧ x i = false
+  · refine ⟨Nat.find he, (Nat.find_spec he).1.le, ?_⟩
+    intro i hi
+    constructor
+    · intro hf
+      exact Nat.find_min' he ⟨hi, hf⟩
+    · intro hle
+      have hm := hs (Nat.find he) i hle hi
+      rw [(Nat.find_spec he).2] at hm
+      cases hxi : x i
+      · rfl
+      · rw [hxi] at hm
+        exact False.elim ((by decide : ¬ (true : Bool) ≤ false) hm)
+  · exact ⟨n, le_rfl, fun i hi => ⟨fun hf => False.elim (he ⟨i, hi, hf⟩),
+      fun hn => False.elim (Nat.not_le_of_lt hi hn)⟩⟩
+
+theorem opposite_halves_cyclic_zeros {n : ℕ} {x : ℕ → Bool}
+    (hL : SortedDir n true x) (hR : SortedDir n false (fun i => x (i+n))) :
+    CyclicZeros (n+n) x := by
+  obtain ⟨z,hz,hzero⟩ := ascending_bool_cut hL
+  obtain ⟨t,ht,htail⟩ := descending_bool_cut hR
+  refine ⟨n-t, n-t+z, ?_⟩
+  intro i hi
+  by_cases hl : i < n
+  · rw [hzero i hl, Nat.mod_eq_of_lt (by omega : i+(n-t)<n+n)]
+    omega
+  · have hsplit : i = (i-n)+n := by omega
+    have hx : x i = false ↔ t ≤ i-n := (congrArg x hsplit) ▸ htail (i-n) (by omega)
+    rw [hx]
+    by_cases h : t ≤ i-n
+    · have hsum : i+(n-t) = (i-n-t)+(n+n) := by omega
+      have hlt : i-n-t < n+n := by omega
+      rw [hsum, Nat.add_mod, Nat.mod_self, Nat.add_zero, Nat.mod_mod, Nat.mod_eq_of_lt hlt]
+      omega
+    · rw [Nat.mod_eq_of_lt (by omega : i+(n-t)<n+n)]
+      omega
+
+theorem execute_sort_bool_sorted (w : ℕ) (asc : Bool) (x : ℕ → Bool) :
+    SortedDir (2^w) asc (execute (sort w asc) x) := by
+  induction w generalizing asc x with
+  | zero =>
+    intro i j hij hj
+    have he : i=j := by simp at hj; omega
+    subst j
+    cases asc <;> simp
+  | succ w ih =>
+    let n : ℕ := 2^w
+    let y := execute (sort w true) x
+    let z := execute ((sort w false).map (Comparator.shift n)) y
+    have hA : SortedDir n true z := by
+      intro i j hij hj
+      have hzi : z i = y i := execute_shift_keeps_below _ _ (lt_of_le_of_lt hij hj)
+      have hzj : z j = y j := execute_shift_keeps_below _ _ hj
+      rw [hzi,hzj]
+      exact ih true x i j hij hj
+    have hB : SortedDir n false (fun i => z (i+n)) := by
+      have hz (i : ℕ) : z (i+n) = execute (sort w false) (fun j => y (j+n)) i := by
+        exact execute_shift_at _ _ _ _
+      intro i j hij hj
+      change (if false then z (i+n) ≤ z (j+n) else z (j+n) ≤ z (i+n))
+      rw [hz i, hz j]
+      exact ih false (fun j => y (j+n)) i j hij hj
+    have ha : 2^(w+1) = n+n := by rw [pow_succ, Nat.mul_two]
+    rw [sort, execute_append, execute_append]
+    exact execute_merge_bool_sorted (w+1) asc z (ha.symm ▸ opposite_halves_cyclic_zeros hA hB)
+
+theorem execute_sort_sorted {α : Type*} [LinearOrder α] (w : ℕ) (x : ℕ → α)
+    (i j : ℕ) (hij : i ≤ j) (hj : j < 2^w) : execute (sort w true) x i ≤ execute (sort w true) x j :=
+  execute_sorted_of_bools (sort w true) (2^w)
+    (fun b i j hij hj => execute_sort_bool_sorted w true b i j hij hj) x i j hij hj
+
+#print axioms opposite_halves_cyclic_zeros
+#print axioms execute_sort_bool_sorted
+#print axioms execute_sort_sorted
+
+end Mathproofs.MatrixExponent.Batcher
