@@ -1,0 +1,16 @@
+bases.py: OK
+decoder.py: OK
+id59.py: OK
+parity57.py: OK
+pilot.py: OK
+pilot59.py: OK
+rooted.py: OK
+sizing.py: OK
+markers.in: OK
+even16-pair.out: OK
+design.log: OK
+pilot.log: OK
+PROOF.md: OK
+replay.sh: OK
+summary 14 15620 78456
+lifted totals [('axis count', 36), ('raw', 78456), ('u1', 72), ('u2', 60), ('u4', 12)]
