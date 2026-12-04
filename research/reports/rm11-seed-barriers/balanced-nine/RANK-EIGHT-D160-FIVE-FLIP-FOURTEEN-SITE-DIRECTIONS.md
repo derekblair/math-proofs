@@ -1,4 +1,4 @@
-# Five flips force 55 unpaired fourteen-site directions
+# Five flips force 70 unpaired fourteen-site directions
 
 This is a partial result for [Lou–Xu–Wang, Open Problem 1](https://arxiv.org/html/2610.17897v2#S4), in the rank-eight half-distance-160 branch. It is not a solution to balanced nine-variable nonlinearity 242 and is not Lean-verified.
 
@@ -61,7 +61,7 @@ The thirteen-site signed bank has 241 unsigned and 3,405 signed shapes. The zero
 
 The last group (local count five, extras 39, 62, 63, 70 and 94 with signs −,+,+,−,+) also passes a disjoint replay of eight negative prefixes at zero positive corrections and eight positive-orbit residues at two positive corrections. The scalar placements, rank-six phases, signed pins and opposite mean checks agree exactly with the ordinary replay: 2,528, 2,050, 736 and 736. Other peak-positive counts have no eligible orbits.
 
-Now twelve- and thirteen-site directions each spend at least one pair, so `a12+a13<=10`. With that bound 1,462 admissible weight enumerators remain; the minimum of `a12+a13+a14` is 65. Consequently **at least 55 fourteen-site directions have zero collapsed pairs** in the five-flip branch. This does not exclude paired directions of size twelve or thirteen, and it leaves the full-rank fourteen-site branch open.
+Now twelve- and thirteen-site directions each spend at least one pair, so `a12+a13<=10`. With that bound 1,462 admissible weight enumerators remain; the minimum of `a12+a13+a14` is 65. Consequently **at least 55 fourteen-site directions have zero collapsed pairs** in the five-flip branch. This stage does not exclude paired directions of size twelve or thirteen, and it leaves the full-rank fourteen-site branch open.
 
 ```bash
 set -euo pipefail
@@ -84,4 +84,39 @@ The 1,640-line manifest has SHA-256 `89cef97161ea01e05921e952ec3f95de61283620456
 
 ```
 n=35 min-short=12 threshold=14 0:5035883 2:5035883 4:314744 6:78678 8:78678 10:78678 12:78678 14:78678 16:78678 18:78678 20:78678 22:78678 24:78678 26:78678 28:78678 30:78678 32:73940 34:49434 constrained=1462 combined-min=65 single-min=56 unpaired-min=55 individual-previous-min=2147483647 individual-top-min=55 sample=9,0,56,137,53,0
+```
+
+
+## All paired twelve-site cases excluded
+
+The full scalar/phase/moment screen, this time allowing all feasible pair counts, gives 367 distinct (signed shape, local count, exact pair count) groups for a positive pair count. The verified replay rejects all of them.
+
+| Local count | Exact pairs | Groups | Opposite mean checks |
+|---:|---:|---:|---:|
+| 1 | 1 | 6 | 0 |
+| 2 | 1 | 29 | 0 |
+| 2 | 2 | 29 | 0 |
+| 3 | 1 | 70 | 570 |
+| 3 | 2 | 70 | 580 |
+| 4 | 1 | 163 | 23,932 |
+
+At five flips, every deficient side is already impossible because its local spectrum requires at least six corrections. The zero-pair and paired replays therefore imply minimum smaller-side size **thirteen**, and every thirteen-site direction still spends at least one pair. Rerunning the code enumeration with minimum thirteen and no more than ten thirteen-site directions leaves 207 of 1,103 admissible enumerators. The minimum of `a13+a14` is 80, so **at least 70 fourteen-site directions are unpaired**. The remaining proof obligation is still to exclude or realize the full-rank unpaired fourteen-site side.
+
+```bash
+# Use the same compiled binaries from the exploratory directory.
+python3 rank-eight-d160-basis-only-relation-bank.py 12 7 |
+  W9_TOTAL=5 python3 rank-eight-d160-few-flip-full-short-screen.py 12 7 |
+  awk '{k=$4; cap=k; if (cap>5-k)cap=5-k;for(p=1;p<=cap;p++)print k,$6,$7,$8,$9,$10,$11,$12,$13,p}' |
+  LC_ALL=C sort -u >/tmp/rm9-five-s12-paired.manifest
+sha256sum /tmp/rm9-five-s12-paired.manifest
+while read -r k a b c d e f g h occ; do
+  R7_OCC="$occ" /tmp/rm9-few-s12 5 "$k" "$a" "$b" "$e" "$f" "$occ" "$c" "$g" "$d" "$h"
+done </tmp/rm9-five-s12-paired.manifest
+/tmp/rm9-shelf-cap 35 13 14 10 14
+```
+
+The paired manifest has SHA-256 `5b70c364c5ad5cf5d45fe252cebd317eeb43731098f8a7ce9150c35d90213adf`. The constrained replay printed:
+
+```
+n=35 min-short=13 threshold=14 0:186398 2:186398 4:11650 6:2924 8:2924 10:2924 12:2924 14:2924 16:2924 18:2924 20:2924 22:2924 24:2924 26:2924 28:2924 30:2924 32:2606 34:1103 constrained=207 combined-min=80 single-min=70 unpaired-min=70 individual-previous-min=2147483647 individual-top-min=70 sample=0,80,140,35,0
 ```
