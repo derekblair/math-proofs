@@ -9,10 +9,14 @@ result has exact portable replay; a Lean verification is not yet
 available.
 
 We use Tokushige's definition of a burning sequence: ordered centres
-whose Hamming balls of radii b−1,…,0 cover the graph. The upper bound
-in [Tokushige, Theorem 2](https://arxiv.org/html/2406.19945v3) gives
-b(H(12,3))≤10. It remains to rule out nine centres (a shorter cover
-could be extended to nine, enlarging the previous radii).
+whose Hamming balls of radii b−1,…,0 cover the graph. For length
+ten, take the three constant words 0, 1 and 2 in the first three
+positions. A word outside their balls of radii 9, 8 and 7 would
+contain at most 2 zeroes, 3 ones and 4 twos, impossible since
+its counts sum to 12. The other seven centres may be arbitrary.
+This matches the general upper bound in [Tokushige, Theorem 2](https://arxiv.org/html/2406.19945v3).
+It remains to rule out nine centres (a shorter cover could be
+extended to nine, enlarging the previous radii).
 
 ## Reduction of the first three balls
 
