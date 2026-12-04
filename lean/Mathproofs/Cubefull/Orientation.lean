@@ -69,12 +69,12 @@ theorem a_failed_option_gives_row
     (f A a₁ a₂ G g₁ g₂ α β h k R : ℚ)
     (rows : List Row) (x : Fin 6 → ℚ)
     (hh : h ≤ k) (ha : 0 ≤ α) (hb : 0 ≤ β) (hab : α+β ≤ 1)
-    (matches : ∀ i, ∃ r ∈ rows, ∃ d : ℚ, 0 ≤ d ∧
+    (hMatch : ∀ i, ∃ r ∈ rows, ∃ d : ℚ, 0 ≤ d ∧
       r.eval x = d*(R-term f A a₁ a₂ G g₁ g₂ α β k i))
     (bad : ∃ i, R ≤ term f A a₁ a₂ G g₁ g₂ α β h i) :
     ∃ r ∈ rows, r.eval x ≤ 0 := by
   obtain ⟨i, hbad⟩ := bad
-  obtain ⟨r, hmem, d, hd, hr⟩ := matches i
+  obtain ⟨r, hmem, d, hd, hr⟩ := hMatch i
   refine ⟨r,hmem,?_⟩
   rw [hr]
   exact mul_nonpos_of_nonneg_of_nonpos hd
