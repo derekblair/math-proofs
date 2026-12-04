@@ -14,3 +14,4 @@ import Mathproofs.Combinatorics.HammingBurningExact25
 import Mathproofs.Combinatorics.TernaryBandDisjoint
 import Mathproofs.Combinatorics.TernaryBandMarginals
 import Mathproofs.Combinatorics.TernaryCartesianBudget
+import Mathproofs.Combinatorics.TernaryInitialBands
