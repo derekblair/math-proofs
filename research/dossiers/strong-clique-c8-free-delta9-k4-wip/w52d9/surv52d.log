@@ -1,0 +1,11 @@
+== E=7 20:49:52
+E 7 leaves 458 {'empty': 39, 'k4c': 3, 'cyc': 366, 'job': 44, 'k3c': 6} distinct jobs 44
+== E=8 20:50:02
+E 8 leaves 588 {'job': 148, 'empty': 36, 'k3c': 7, 'k4c': 4, 'cyc': 393} distinct jobs 148
+== E=9 20:50:48
+E 9 leaves 720 {'job': 324, 'empty': 28, 'k3c': 8, 'cyc': 360} distinct jobs 324
+== E=10 20:53:00
+    if best is None: raise Exception('OPEN genU job %s %s' % (F, m))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: OPEN genU job ((0, 3), (0, 4), (1, 3), (1, 4), (2, 3), (2, 4)) (7, 7, 7, 4, 4)
+SURV52D DONE Thu Dec  3 20:53:39 PST 2026

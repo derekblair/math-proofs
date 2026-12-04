@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from ctx3 import Ctx, pjRaw, upTab, capU, popc, mem, nsub
 OUT = os.path.abspath(sys.argv[1]); V = json.load(open(os.path.join(HERE, os.environ.get('VFILE', 'vectors43.json'))))  # VFILE: extra vector lists (K5)
 IDXS = [int(x) for x in sys.argv[2].split(',')]
-CUT = 100
+CUT = int(os.environ.get("CUT", "100"))
 def lp(ps): return '[' + ', '.join('(%d, %d)' % tuple(p) for p in ps) + ']'
 def ln(xs): return '[' + ', '.join(str(x) for x in xs) + ']'
 def lnn(xs): return '[' + ', '.join(ln(x) for x in xs) + ']'
@@ -139,11 +139,14 @@ def vec(v):
         return None
     def treeX(rest, asg):
         if not rest:
+            st['lv'] = st.get('lv', 0) + 1
+            if st['lv'] % 20000 == 0: print('progress', v['key'], st, time.time() - T0, flush=True)
             if c.wcheck(asg):
-                if not r6all(asg):
-                    st['r6'] += 1; return ('r6',)
                 cyc = c8find(asg)
-                if cyc is None: raise Exception('R7-OPEN labelling %s in %s' % (asg, v['key']))
+                if cyc is None:
+                    if not r6all(asg):
+                        st['r6'] += 1; return ('r6',)
+                    raise Exception('R7-OPEN labelling %s in %s' % (asg, v['key']))
                 tc = tuple(cyc)
                 if tc not in WLi: WLi[tc] = len(WL); WL.append(cyc)
                 st['c8'] += 1; return ('c8', WLi[tc])
@@ -181,6 +184,7 @@ def vec(v):
         if tt[0] == 'c8': return '(.c8 %d)' % tt[1]
         if tt[0] == 'node' and has(tt, 'c8'): return '(.node [%s])' % ', '.join(lean7(x) for x in tt[1])
         return '(.old %s)' % lean6(tt)
+    T0 = time.time()
     t = treeX(ordr, [])
     WIT = [w0 for w0 in witc.values() if w0]
     witK = 'def witK : List (Nat × List Nat × List Nat) := [%s]\n\n' % ', '.join('(%d, %s, %s)' % (w0[0], ln(w0[1]), ln(w0[2])) for w0 in WIT)

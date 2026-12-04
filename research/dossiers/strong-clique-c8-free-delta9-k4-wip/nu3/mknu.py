@@ -11,6 +11,9 @@ PATCH = '/workspace/research/STRC6/k4d9/nu3/patch_%d' % NU
 FILES = ['Check', 'Cert', 'PathSpec', 'Bits', 'TabSpec', 'UpSpec', 'CertX', 'WFB', 'CtxT', 'UPathG', 'UPathS', 'World', 'WF',
          'R1', 'W', 'Count', 'Sound', 'QH', 'R6B', 'R6', 'UCyc', 'Box', 'Aut']
 if NU == 3: FILES.remove('UCyc')
+if NU in (5, 6):   # (6,1) genU(6) / (5,2) genU(5): only the CertX soundness chain (no Box/Aut/UCyc/R6/WF; U-only cycles are handled by the K4D9S tree)
+    FILES = ['UW', 'Check', 'Cert', 'PathSpec', 'Bits', 'TabSpec', 'UpSpec', 'CertX', 'CtxT', 'UPathG', 'UPathS', 'World', 'R1', 'W',
+             'Count', 'Sound']
 os.makedirs(DST, exist_ok=True)
 def ors(var): return ' ∨ '.join('%s = %d' % (var, i) for i in range(NU))
 def rfls(): return ' | '.join(['rfl'] * NU)

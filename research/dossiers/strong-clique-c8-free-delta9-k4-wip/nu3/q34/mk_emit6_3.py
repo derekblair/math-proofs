@@ -2,6 +2,7 @@
 src = open('emitB13.py').read()
 i = src.index("    def treeX(rest, asg):"); assert i > 0
 pre = src[:i]
+assert 'CUT = int(os.environ.get' in pre
 pre = pre.replace("FR = int(sys.argv[2]) if len(sys.argv) > 2 else 0; TO = int(sys.argv[3]) if len(sys.argv) > 3 else len(V)",
                   "IDXS = [int(x) for x in sys.argv[2].split(',')]")
 assert 'IDXS' in pre
@@ -57,11 +58,14 @@ tail = r'''    adjL = {a0: [b0 for b0 in range(q) if any((e0 == (a0, b0) or e0 =
         return None
     def treeX(rest, asg):
         if not rest:
+            st['lv'] = st.get('lv', 0) + 1
+            if st['lv'] % 20000 == 0: print('progress', v['key'], st, time.time() - T0, flush=True)
             if c.wcheck(asg):
-                if not r6all(asg):
-                    st['r6'] += 1; return ('r6',)
                 cyc = c8find(asg)
-                if cyc is None: raise Exception('R7-OPEN labelling %s in %s' % (asg, v['key']))
+                if cyc is None:
+                    if not r6all(asg):
+                        st['r6'] += 1; return ('r6',)
+                    raise Exception('R7-OPEN labelling %s in %s' % (asg, v['key']))
                 tc = tuple(cyc)
                 if tc not in WLi: WLi[tc] = len(WL); WL.append(cyc)
                 st['c8'] += 1; return ('c8', WLi[tc])
@@ -99,6 +103,7 @@ tail = r'''    adjL = {a0: [b0 for b0 in range(q) if any((e0 == (a0, b0) or e0 =
         if tt[0] == 'c8': return '(.c8 %d)' % tt[1]
         if tt[0] == 'node' and has(tt, 'c8'): return '(.node [%s])' % ', '.join(lean7(x) for x in tt[1])
         return '(.old %s)' % lean6(tt)
+    T0 = time.time()
     t = treeX(ordr, [])
     WIT = [w0 for w0 in witc.values() if w0]
     witK = 'def witK : List (Nat × List Nat × List Nat) := [%s]\n\n' % ', '.join('(%d, %s, %s)' % (w0[0], ln(w0[1]), ln(w0[2])) for w0 in WIT)

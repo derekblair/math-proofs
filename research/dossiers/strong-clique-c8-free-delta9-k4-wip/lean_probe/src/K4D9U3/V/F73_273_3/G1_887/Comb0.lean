@@ -4,9 +4,42 @@ public import K4D9U3.V.F73_273_3.G1_887.Part0
 public import K4D9U3.V.F73_273_3.G1_887.Part1
 public import K4D9U3.V.F73_273_3.G1_887.Part10
 public import K4D9U3.V.F73_273_3.G1_887.Part11
+public import K4D9U3.V.F73_273_3.G1_887.Part12
+public import K4D9U3.V.F73_273_3.G1_887.Part13
+public import K4D9U3.V.F73_273_3.G1_887.Part14
+public import K4D9U3.V.F73_273_3.G1_887.Part15
+public import K4D9U3.V.F73_273_3.G1_887.Part16
+public import K4D9U3.V.F73_273_3.G1_887.Part17
+public import K4D9U3.V.F73_273_3.G1_887.Part18
+public import K4D9U3.V.F73_273_3.G1_887.Part19
 public import K4D9U3.V.F73_273_3.G1_887.Part2
+public import K4D9U3.V.F73_273_3.G1_887.Part20
+public import K4D9U3.V.F73_273_3.G1_887.Part21
+public import K4D9U3.V.F73_273_3.G1_887.Part22
+public import K4D9U3.V.F73_273_3.G1_887.Part23
+public import K4D9U3.V.F73_273_3.G1_887.Part24
+public import K4D9U3.V.F73_273_3.G1_887.Part25
+public import K4D9U3.V.F73_273_3.G1_887.Part26
+public import K4D9U3.V.F73_273_3.G1_887.Part27
+public import K4D9U3.V.F73_273_3.G1_887.Part28
+public import K4D9U3.V.F73_273_3.G1_887.Part29
 public import K4D9U3.V.F73_273_3.G1_887.Part3
+public import K4D9U3.V.F73_273_3.G1_887.Part30
+public import K4D9U3.V.F73_273_3.G1_887.Part31
+public import K4D9U3.V.F73_273_3.G1_887.Part32
+public import K4D9U3.V.F73_273_3.G1_887.Part33
+public import K4D9U3.V.F73_273_3.G1_887.Part34
+public import K4D9U3.V.F73_273_3.G1_887.Part35
+public import K4D9U3.V.F73_273_3.G1_887.Part36
+public import K4D9U3.V.F73_273_3.G1_887.Part37
+public import K4D9U3.V.F73_273_3.G1_887.Part38
+public import K4D9U3.V.F73_273_3.G1_887.Part39
 public import K4D9U3.V.F73_273_3.G1_887.Part4
+public import K4D9U3.V.F73_273_3.G1_887.Part40
+public import K4D9U3.V.F73_273_3.G1_887.Part41
+public import K4D9U3.V.F73_273_3.G1_887.Part42
+public import K4D9U3.V.F73_273_3.G1_887.Part43
+public import K4D9U3.V.F73_273_3.G1_887.Part44
 public import K4D9U3.V.F73_273_3.G1_887.Part5
 public import K4D9U3.V.F73_273_3.G1_887.Part6
 public import K4D9U3.V.F73_273_3.G1_887.Part7
@@ -22,140 +55,272 @@ public import K4D9U3.WFB
 namespace K4D9U3.V.F73_273_3.G1_887
 open K4D9C3 K4D9U3
 
-theorem r1 : ctxLit.recL [8, 7, 6] [(9, 3), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
-  recL_consX ctxLit 8 [7, 6] [(9, 3), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
-    | 0, _ => Or.inr (Or.inr part3)
-    | 1, _ => Or.inr (Or.inr part4)
-    | 2, _ => Or.inr (Or.inr part5)
-    | 3, _ => Or.inr (Or.inr part6)
-    | 4, _ => Or.inr (Or.inr part7)
-    | 5, _ => Or.inr (Or.inr part8)
-    | 6, _ => Or.inr (Or.inr part9)
-    | 7, _ => Or.inr (Or.inr part10)
-    | _ + 8, h => absurd h (by omega))
-
-theorem r2 : ctxLit.recL [8, 7, 6] [(9, 5), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
-  recL_consX ctxLit 8 [7, 6] [(9, 5), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
-    | 0, _ => Or.inr (Or.inr part12)
-    | 1, _ => Or.inr (Or.inr part13)
-    | 2, _ => Or.inr (Or.inr part14)
-    | 3, _ => Or.inr (Or.inr part15)
-    | 4, _ => Or.inr (Or.inr part16)
-    | 5, _ => Or.inr (Or.inr part17)
-    | 6, _ => Or.inr (Or.inr part18)
-    | 7, _ => Or.inr (Or.inr part19)
-    | _ + 8, h => absurd h (by omega))
-
-theorem r3 : ctxLit.recL [8, 7, 6] [(9, 6), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
-  recL_consX ctxLit 8 [7, 6] [(9, 6), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
-    | 0, _ => Or.inr (Or.inr part20)
-    | 1, _ => Or.inr (Or.inr part21)
-    | 2, _ => Or.inr (Or.inr part22)
-    | 3, _ => Or.inr (Or.inr part23)
-    | 4, _ => Or.inr (Or.inr part24)
-    | 5, _ => Or.inr (Or.inr part25)
-    | 6, _ => Or.inr (Or.inr part26)
-    | 7, _ => Or.inr (Or.inr part27)
-    | _ + 8, h => absurd h (by omega))
-
-theorem r4 : ctxLit.recL [8, 7, 6] [(9, 7), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
-  recL_consX ctxLit 8 [7, 6] [(9, 7), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
-    | 0, _ => Or.inr (Or.inr part28)
-    | 1, _ => Or.inr (Or.inr part29)
-    | 2, _ => Or.inr (Or.inr part30)
-    | 3, _ => Or.inr (Or.inr part31)
-    | 4, _ => Or.inr (Or.inr part32)
-    | 5, _ => Or.inr (Or.inr part33)
-    | 6, _ => Or.inr (Or.inr part34)
-    | 7, _ => Or.inr (Or.inr part35)
-    | _ + 8, h => absurd h (by omega))
-
-theorem r5 : ctxLit.recL [9, 8, 7, 6] [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
-  recL_consX ctxLit 9 [8, 7, 6] [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+theorem r1 : ctxLit.recL [8, 7, 6] [(9, 0), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 8 [7, 6] [(9, 0), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
     | 0, _ => Or.inr (Or.inr part0)
     | 1, _ => Or.inr (Or.inr part1)
     | 2, _ => Or.inr (Or.inr part2)
-    | 3, _ => Or.inr (Or.inr r1)
-    | 4, _ => Or.inr (Or.inr part11)
-    | 5, _ => Or.inr (Or.inr r2)
-    | 6, _ => Or.inr (Or.inr r3)
+    | 3, _ => Or.inr (Or.inr part3)
+    | 4, _ => Or.inr (Or.inr part4)
+    | 5, _ => Or.inr (Or.inr part5)
+    | 6, _ => Or.inr (Or.inr part6)
+    | 7, _ => Or.inr (Or.inr part7)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r2 : ctxLit.recL [8, 7, 6] [(9, 1), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 8 [7, 6] [(9, 1), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part8)
+    | 1, _ => Or.inr (Or.inr part9)
+    | 2, _ => Or.inr (Or.inr part10)
+    | 3, _ => Or.inr (Or.inr part11)
+    | 4, _ => Or.inr (Or.inr part12)
+    | 5, _ => Or.inr (Or.inr part13)
+    | 6, _ => Or.inr (Or.inr part14)
+    | 7, _ => Or.inr (Or.inr part15)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r3 : ctxLit.recL [8, 7, 6] [(9, 2), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 8 [7, 6] [(9, 2), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part16)
+    | 1, _ => Or.inr (Or.inr part17)
+    | 2, _ => Or.inr (Or.inr part18)
+    | 3, _ => Or.inr (Or.inr part19)
+    | 4, _ => Or.inr (Or.inr part20)
+    | 5, _ => Or.inr (Or.inr part21)
+    | 6, _ => Or.inr (Or.inr part22)
+    | 7, _ => Or.inr (Or.inr part23)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r4 : ctxLit.recL [7, 6] [(8, 7), (9, 3), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 7 [6] [(8, 7), (9, 3), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part31)
+    | 1, _ => Or.inr (Or.inr part32)
+    | 2, _ => Or.inr (Or.inr part33)
+    | 3, _ => Or.inr (Or.inr part34)
+    | 4, _ => Or.inr (Or.inr part35)
+    | 5, _ => Or.inr (Or.inr part36)
+    | 6, _ => Or.inr (Or.inr part37)
+    | 7, _ => Or.inr (Or.inr part38)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r5 : ctxLit.recL [8, 7, 6] [(9, 3), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 8 [7, 6] [(9, 3), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part24)
+    | 1, _ => Or.inr (Or.inr part25)
+    | 2, _ => Or.inr (Or.inr part26)
+    | 3, _ => Or.inr (Or.inr part27)
+    | 4, _ => Or.inr (Or.inr part28)
+    | 5, _ => Or.inr (Or.inr part29)
+    | 6, _ => Or.inr (Or.inr part30)
     | 7, _ => Or.inr (Or.inr r4)
     | _ + 8, h => absurd h (by omega))
 
-theorem r6 : ctxLit.recL [0, 9, 8, 7, 6] [(1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+theorem r6 : ctxLit.recL [8, 7, 6] [(9, 4), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 8 [7, 6] [(9, 4), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part39)
+    | 1, _ => Or.inr (Or.inr part40)
+    | 2, _ => Or.inr (Or.inr part41)
+    | 3, _ => Or.inr (Or.inr part42)
+    | 4, _ => Or.inr (Or.inr part43)
+    | 5, _ => Or.inr (Or.inr part44)
+    | 6, _ => Or.inr (Or.inr part45)
+    | 7, _ => Or.inr (Or.inr part46)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r7 : ctxLit.recL [7, 6] [(8, 7), (9, 5), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 7 [6] [(8, 7), (9, 5), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part54)
+    | 1, _ => Or.inr (Or.inr part55)
+    | 2, _ => Or.inr (Or.inr part56)
+    | 3, _ => Or.inr (Or.inr part57)
+    | 4, _ => Or.inr (Or.inr part58)
+    | 5, _ => Or.inr (Or.inr part59)
+    | 6, _ => Or.inr (Or.inr part60)
+    | 7, _ => Or.inr (Or.inr part61)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r8 : ctxLit.recL [8, 7, 6] [(9, 5), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 8 [7, 6] [(9, 5), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part47)
+    | 1, _ => Or.inr (Or.inr part48)
+    | 2, _ => Or.inr (Or.inr part49)
+    | 3, _ => Or.inr (Or.inr part50)
+    | 4, _ => Or.inr (Or.inr part51)
+    | 5, _ => Or.inr (Or.inr part52)
+    | 6, _ => Or.inr (Or.inr part53)
+    | 7, _ => Or.inr (Or.inr r7)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r9 : ctxLit.recL [7, 6] [(8, 7), (9, 6), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 7 [6] [(8, 7), (9, 6), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part69)
+    | 1, _ => Or.inr (Or.inr part70)
+    | 2, _ => Or.inr (Or.inr part71)
+    | 3, _ => Or.inr (Or.inr part72)
+    | 4, _ => Or.inr (Or.inr part73)
+    | 5, _ => Or.inr (Or.inr part74)
+    | 6, _ => Or.inr (Or.inr part75)
+    | 7, _ => Or.inr (Or.inr part76)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r10 : ctxLit.recL [8, 7, 6] [(9, 6), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 8 [7, 6] [(9, 6), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part62)
+    | 1, _ => Or.inr (Or.inr part63)
+    | 2, _ => Or.inr (Or.inr part64)
+    | 3, _ => Or.inr (Or.inr part65)
+    | 4, _ => Or.inr (Or.inr part66)
+    | 5, _ => Or.inr (Or.inr part67)
+    | 6, _ => Or.inr (Or.inr part68)
+    | 7, _ => Or.inr (Or.inr r9)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r11 : ctxLit.recL [7, 6] [(8, 3), (9, 7), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 7 [6] [(8, 3), (9, 7), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part80)
+    | 1, _ => Or.inr (Or.inr part81)
+    | 2, _ => Or.inr (Or.inr part82)
+    | 3, _ => Or.inr (Or.inr part83)
+    | 4, _ => Or.inr (Or.inr part84)
+    | 5, _ => Or.inr (Or.inr part85)
+    | 6, _ => Or.inr (Or.inr part86)
+    | 7, _ => Or.inr (Or.inr part87)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r12 : ctxLit.recL [7, 6] [(8, 5), (9, 7), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 7 [6] [(8, 5), (9, 7), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part89)
+    | 1, _ => Or.inr (Or.inr part90)
+    | 2, _ => Or.inr (Or.inr part91)
+    | 3, _ => Or.inr (Or.inr part92)
+    | 4, _ => Or.inr (Or.inr part93)
+    | 5, _ => Or.inr (Or.inr part94)
+    | 6, _ => Or.inr (Or.inr part95)
+    | 7, _ => Or.inr (Or.inr part96)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r13 : ctxLit.recL [7, 6] [(8, 6), (9, 7), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 7 [6] [(8, 6), (9, 7), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part97)
+    | 1, _ => Or.inr (Or.inr part98)
+    | 2, _ => Or.inr (Or.inr part99)
+    | 3, _ => Or.inr (Or.inr part100)
+    | 4, _ => Or.inr (Or.inr part101)
+    | 5, _ => Or.inr (Or.inr part102)
+    | 6, _ => Or.inr (Or.inr part103)
+    | 7, _ => Or.inr (Or.inr part104)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r14 : ctxLit.recL [7, 6] [(8, 7), (9, 7), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 7 [6] [(8, 7), (9, 7), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part105)
+    | 1, _ => Or.inr (Or.inr part106)
+    | 2, _ => Or.inr (Or.inr part107)
+    | 3, _ => Or.inr (Or.inr part108)
+    | 4, _ => Or.inr (Or.inr part109)
+    | 5, _ => Or.inr (Or.inr part110)
+    | 6, _ => Or.inr (Or.inr part111)
+    | 7, _ => Or.inr (Or.inr part112)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r15 : ctxLit.recL [8, 7, 6] [(9, 7), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 8 [7, 6] [(9, 7), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr part77)
+    | 1, _ => Or.inr (Or.inr part78)
+    | 2, _ => Or.inr (Or.inr part79)
+    | 3, _ => Or.inr (Or.inr r11)
+    | 4, _ => Or.inr (Or.inr part88)
+    | 5, _ => Or.inr (Or.inr r12)
+    | 6, _ => Or.inr (Or.inr r13)
+    | 7, _ => Or.inr (Or.inr r14)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r16 : ctxLit.recL [9, 8, 7, 6] [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+  recL_consX ctxLit 9 [8, 7, 6] [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
+    | 0, _ => Or.inr (Or.inr r1)
+    | 1, _ => Or.inr (Or.inr r2)
+    | 2, _ => Or.inr (Or.inr r3)
+    | 3, _ => Or.inr (Or.inr r5)
+    | 4, _ => Or.inr (Or.inr r6)
+    | 5, _ => Or.inr (Or.inr r8)
+    | 6, _ => Or.inr (Or.inr r10)
+    | 7, _ => Or.inr (Or.inr r15)
+    | _ + 8, h => absurd h (by omega))
+
+theorem r17 : ctxLit.recL [0, 9, 8, 7, 6] [(1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] = false :=
   recL_consX ctxLit 0 [9, 8, 7, 6] [(1, 0), (2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
-    | 0, _ => Or.inr (Or.inr r5)
-    | 1, _ => Or.inr (Or.inr part36)
-    | 2, _ => Or.inr (Or.inr part37)
-    | 3, _ => Or.inr (Or.inr part38)
-    | 4, _ => Or.inr (Or.inr part39)
-    | 5, _ => Or.inr (Or.inr part40)
-    | 6, _ => Or.inr (Or.inr part41)
-    | 7, _ => Or.inr (Or.inr part42)
+    | 0, _ => Or.inr (Or.inr r16)
+    | 1, _ => Or.inr (Or.inr part113)
+    | 2, _ => Or.inr (Or.inr part114)
+    | 3, _ => Or.inr (Or.inr part115)
+    | 4, _ => Or.inr (Or.inr part116)
+    | 5, _ => Or.inr (Or.inr part117)
+    | 6, _ => Or.inr (Or.inr part118)
+    | 7, _ => Or.inr (Or.inr part119)
     | _ + 8, h => absurd h (by omega))
 
-theorem r7 : ctxLit.recL [1, 0, 9, 8, 7, 6] [(2, 0), (3, 0), (4, 0), (5, 0)] = false :=
+theorem r18 : ctxLit.recL [1, 0, 9, 8, 7, 6] [(2, 0), (3, 0), (4, 0), (5, 0)] = false :=
   recL_consX ctxLit 1 [0, 9, 8, 7, 6] [(2, 0), (3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
-    | 0, _ => Or.inr (Or.inr r6)
-    | 1, _ => Or.inr (Or.inr part43)
-    | 2, _ => Or.inr (Or.inr part44)
-    | 3, _ => Or.inr (Or.inr part45)
-    | 4, _ => Or.inr (Or.inr part46)
-    | 5, _ => Or.inr (Or.inr part47)
-    | 6, _ => Or.inr (Or.inr part48)
-    | 7, _ => Or.inr (Or.inr part49)
+    | 0, _ => Or.inr (Or.inr r17)
+    | 1, _ => Or.inr (Or.inr part120)
+    | 2, _ => Or.inr (Or.inr part121)
+    | 3, _ => Or.inr (Or.inr part122)
+    | 4, _ => Or.inr (Or.inr part123)
+    | 5, _ => Or.inr (Or.inr part124)
+    | 6, _ => Or.inr (Or.inr part125)
+    | 7, _ => Or.inr (Or.inr part126)
     | _ + 8, h => absurd h (by omega))
 
-theorem r8 : ctxLit.recL [2, 1, 0, 9, 8, 7, 6] [(3, 0), (4, 0), (5, 0)] = false :=
+theorem r19 : ctxLit.recL [2, 1, 0, 9, 8, 7, 6] [(3, 0), (4, 0), (5, 0)] = false :=
   recL_consX ctxLit 2 [1, 0, 9, 8, 7, 6] [(3, 0), (4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
-    | 0, _ => Or.inr (Or.inr r7)
-    | 1, _ => Or.inr (Or.inr part50)
-    | 2, _ => Or.inr (Or.inr part51)
-    | 3, _ => Or.inr (Or.inr part52)
-    | 4, _ => Or.inr (Or.inr part53)
-    | 5, _ => Or.inr (Or.inr part54)
-    | 6, _ => Or.inr (Or.inr part55)
-    | 7, _ => Or.inr (Or.inr part56)
+    | 0, _ => Or.inr (Or.inr r18)
+    | 1, _ => Or.inr (Or.inr part127)
+    | 2, _ => Or.inr (Or.inr part128)
+    | 3, _ => Or.inr (Or.inr part129)
+    | 4, _ => Or.inr (Or.inr part130)
+    | 5, _ => Or.inr (Or.inr part131)
+    | 6, _ => Or.inr (Or.inr part132)
+    | 7, _ => Or.inr (Or.inr part133)
     | _ + 8, h => absurd h (by omega))
 
-theorem r9 : ctxLit.recL [3, 2, 1, 0, 9, 8, 7, 6] [(4, 0), (5, 0)] = false :=
+theorem r20 : ctxLit.recL [3, 2, 1, 0, 9, 8, 7, 6] [(4, 0), (5, 0)] = false :=
   recL_consX ctxLit 3 [2, 1, 0, 9, 8, 7, 6] [(4, 0), (5, 0)] (by decide) (fun la hla => match la, hla with
-    | 0, _ => Or.inr (Or.inr r8)
-    | 1, _ => Or.inr (Or.inr part57)
-    | 2, _ => Or.inr (Or.inr part58)
-    | 3, _ => Or.inr (Or.inr part59)
-    | 4, _ => Or.inr (Or.inr part60)
-    | 5, _ => Or.inr (Or.inr part61)
-    | 6, _ => Or.inr (Or.inr part62)
-    | 7, _ => Or.inr (Or.inr part63)
+    | 0, _ => Or.inr (Or.inr r19)
+    | 1, _ => Or.inr (Or.inr part134)
+    | 2, _ => Or.inr (Or.inr part135)
+    | 3, _ => Or.inr (Or.inr part136)
+    | 4, _ => Or.inr (Or.inr part137)
+    | 5, _ => Or.inr (Or.inr part138)
+    | 6, _ => Or.inr (Or.inr part139)
+    | 7, _ => Or.inr (Or.inr part140)
     | _ + 8, h => absurd h (by omega))
 
-theorem r10 : ctxLit.recL [4, 3, 2, 1, 0, 9, 8, 7, 6] [(5, 0)] = false :=
+theorem r21 : ctxLit.recL [4, 3, 2, 1, 0, 9, 8, 7, 6] [(5, 0)] = false :=
   recL_consX ctxLit 4 [3, 2, 1, 0, 9, 8, 7, 6] [(5, 0)] (by decide) (fun la hla => match la, hla with
-    | 0, _ => Or.inr (Or.inr r9)
-    | 1, _ => Or.inr (Or.inr part64)
-    | 2, _ => Or.inr (Or.inr part65)
-    | 3, _ => Or.inr (Or.inr part66)
-    | 4, _ => Or.inr (Or.inr part67)
-    | 5, _ => Or.inr (Or.inr part68)
-    | 6, _ => Or.inr (Or.inr part69)
-    | 7, _ => Or.inr (Or.inr part70)
+    | 0, _ => Or.inr (Or.inr r20)
+    | 1, _ => Or.inr (Or.inr part141)
+    | 2, _ => Or.inr (Or.inr part142)
+    | 3, _ => Or.inr (Or.inr part143)
+    | 4, _ => Or.inr (Or.inr part144)
+    | 5, _ => Or.inr (Or.inr part145)
+    | 6, _ => Or.inr (Or.inr part146)
+    | 7, _ => Or.inr (Or.inr part147)
     | _ + 8, h => absurd h (by omega))
 
-theorem r11 : ctxLit.recL [5, 4, 3, 2, 1, 0, 9, 8, 7, 6] [] = false :=
+theorem r22 : ctxLit.recL [5, 4, 3, 2, 1, 0, 9, 8, 7, 6] [] = false :=
   recL_consX ctxLit 5 [4, 3, 2, 1, 0, 9, 8, 7, 6] [] (by decide) (fun la hla => match la, hla with
-    | 0, _ => Or.inr (Or.inr r10)
-    | 1, _ => Or.inr (Or.inr part71)
-    | 2, _ => Or.inr (Or.inr part72)
-    | 3, _ => Or.inr (Or.inr part73)
-    | 4, _ => Or.inr (Or.inr part74)
-    | 5, _ => Or.inr (Or.inr part75)
-    | 6, _ => Or.inr (Or.inr part76)
-    | 7, _ => Or.inr (Or.inr part77)
+    | 0, _ => Or.inr (Or.inr r21)
+    | 1, _ => Or.inr (Or.inr part148)
+    | 2, _ => Or.inr (Or.inr part149)
+    | 3, _ => Or.inr (Or.inr part150)
+    | 4, _ => Or.inr (Or.inr part151)
+    | 5, _ => Or.inr (Or.inr part152)
+    | 6, _ => Or.inr (Or.inr part153)
+    | 7, _ => Or.inr (Or.inr part154)
     | _ + 8, h => absurd h (by omega))
 
 theorem closed : check43 10 [(0, 1), (0, 2), (1, 2), (0, 3), (1, 3), (2, 3), (0, 4), (1, 4), (2, 4), (3, 4), (0, 5), (1, 5), (2, 5), (3, 5), (4, 5), (7, 8), (7, 9), (8, 9)] [(0, 1)] [8, 8, 7] = false :=
-  check43_of_rec 10 _ _ _ ctxLit _ hctx hord r11
+  check43_of_rec 10 _ _ _ ctxLit _ hctx hord r22
 
 theorem wf : wfB 10 [(0, 1), (0, 2), (1, 2), (0, 3), (1, 3), (2, 3), (0, 4), (1, 4), (2, 4), (3, 4), (0, 5), (1, 5), (2, 5), (3, 5), (4, 5), (7, 8), (7, 9), (8, 9)] [(0, 1)] = true := by decide
 
