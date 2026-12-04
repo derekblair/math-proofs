@@ -125,3 +125,9 @@ The [direction embedding replay](rank-eight-d160-w9-preserved-direction-embeddin
 | 7 | 219 | 3 | 56 of 592 |
 
 These counts independently reproduce the coarser rank-based screens; they are not extra exclusions on top of them. On 900 finite controls the embedding test agreed with exhaustive full linear-map enumeration. None of this closes nine flips, changes half-distance 160, or certifies Lean.
+
+### All local-count-nine templates reject
+
+A fresh coverage audit matches each of the 832 high-count manifest rows to terminal zero-pair output only when the full ordered extras, signs, centered weight and correction count agree. The remaining count-nine template, extras 57,86,115,124 with signs −,−,+,+ and weight 87, terminates after 23,125,317 search nodes and 1,470,404 scalar placements; none has the required rank-six phase. Signed pins, opposite budget and opposite means are all zero. It uses the projected pair-capacity prefix driver and the same count-nine zero-pair interface, with arguments `9 9 57 86 -1 -1 0 115 1 124 1`.
+
+The audited counts are 233 of 234 at local count six, all 187 at count seven, 222 of 223 at count eight, and **all 188 at count nine**. The only two unfinished rows in this high-count manifest have the common extras 57,86,115,124, signs +,+,−,− and centered weight 78, at counts six and eight. This coverage statement does not include the separate low-count manifests.
