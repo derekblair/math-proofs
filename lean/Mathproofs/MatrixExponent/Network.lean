@@ -1046,6 +1046,122 @@ theorem mux_internal_assignment (s a b out q s' ns l r : Bool) :
 
 #print axioms mux_internal_assignment
 
+/-- A disjoint parallel circuit has the sum of its component volumes. -/
+theorem volume_parallel {X : Type u} [Fintype X] {P : X → Type a}
+    [∀ x, Fintype (P x)] (H : (x : X) → Network.{r,a,v',i'} R (P x)) :
+    (parallel H).volume = ∑ x : X, (H x).volume := by
+  unfold volume
+  change Fintype.card (Σ x, (H x).Vertex) + Fintype.card (Σ x, (H x).Internal) +
+    Fintype.card (Σ x, P x) = _
+  simp only [Fintype.card_sigma, Finset.sum_add_distrib]
+
+/-- Two muxes and three input splitters, with labelled exterior slots. -/
+abbrev swapArity : Bool ⊕ Fin 3 → Nat
+  | .inl _ => 4
+  | .inr _ => 3
+
+def bitSwapParts [CommSemiring R] (t : Bool ⊕ Fin 3) :
+    Network.{r,0,0,0} R (Fin (swapArity t)) :=
+  match t with
+  | .inl _ => mux (R := R)
+  | .inr _ => splitter (R := R)
+
+def bitSwapLayout :
+    (Σ t : Bool ⊕ Fin 3, Fin (swapArity t)) ≃ Fin 5 ⊕ (Fin 6 × Bool) where
+  toFun
+    | ⟨.inl false,i⟩ => ![Sum.inr (0,true), Sum.inr (1,true), Sum.inr (2,true), Sum.inl 3] i
+    | ⟨.inl true,i⟩ => ![Sum.inr (3,true), Sum.inr (4,true), Sum.inr (5,true), Sum.inl 4] i
+    | ⟨.inr z,i⟩ => ![Sum.inl (Fin.castLE (by decide) z), Sum.inr (Fin.castLE (by decide) z,false),
+        Sum.inr (![3,5,4] z,false)] i
+  invFun
+    | .inl i => ![(⟨.inr 0,0⟩ : Σ t : Bool ⊕ Fin 3, Fin (swapArity t)),
+        ⟨.inr 1,0⟩, ⟨.inr 2,0⟩, ⟨.inl false,3⟩, ⟨.inl true,3⟩] i
+    | .inr (i,false) => ![(⟨.inr 0,1⟩ : Σ t : Bool ⊕ Fin 3, Fin (swapArity t)),
+        ⟨.inr 1,1⟩, ⟨.inr 2,1⟩, ⟨.inr 0,2⟩, ⟨.inr 2,2⟩, ⟨.inr 1,2⟩] i
+    | .inr (i,true) => ![(⟨.inl false,0⟩ : Σ t : Bool ⊕ Fin 3, Fin (swapArity t)),
+        ⟨.inl false,1⟩, ⟨.inl false,2⟩, ⟨.inl true,0⟩, ⟨.inl true,1⟩, ⟨.inl true,2⟩] i
+  left_inv := by
+    rintro ⟨t,i⟩
+    rcases t with b | z
+    · cases b <;> change Fin 4 at i <;> fin_cases i <;> rfl
+    · change Fin 3 at i
+      fin_cases z <;> fin_cases i <;> rfl
+  right_inv := by
+    rintro (i | ⟨j,b⟩)
+    · fin_cases i <;> rfl
+    · fin_cases j <;> cases b <;> rfl
+
+def bitSwap [CommSemiring R] : Network.{r,0,0,0} R (Fin 5) :=
+  (parallel (bitSwapParts (R := R))).glue bitSwapLayout
+
+/-- Equality of the six external-to-component signals, not of arbitrary certificates. -/
+def bitSwapPins (u : Fin 5 → Bool) (b : Fin 6 → Bool) : Prop :=
+  (b 0 = u 0 ∧ b 3 = u 0) ∧ (b 1 = u 1 ∧ b 5 = u 1) ∧ (b 2 = u 2 ∧ b 4 = u 2)
+
+theorem bitSwapPins_iff (u : Fin 5 → Bool) (b : Fin 6 → Bool) :
+    bitSwapPins u b ↔ b = ![u 0,u 1,u 2,u 0,u 2,u 1] := by
+  constructor
+  · rintro ⟨⟨h0,h3⟩,⟨h1,h5⟩,⟨h2,h4⟩⟩
+    funext i
+    fin_cases i <;> assumption
+  · rintro rfl
+    exact ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,⟨rfl,rfl⟩⟩
+
+theorem eval_bitSwap [CommSemiring R] (u : Fin 5 → Bool) :
+    (bitSwap (R := R)).eval u =
+      if u 3 = (if u 0 then u 2 else u 1) ∧ u 4 = (if u 0 then u 1 else u 2)
+      then 1 else 0 := by
+  classical
+  unfold bitSwap
+  rw [eval_glue]
+  simp only [eval_parallel]
+  let g (b : Fin 6 → Bool) : R :=
+    if bitSwapPins u b then
+      (if u 4 = (if b 3 then b 5 else b 4) ∧ u 3 = (if b 0 then b 2 else b 1)
+       then 1 else 0)
+    else 0
+  trans (∑ b : Fin 6 → Bool, g b)
+  · refine Finset.sum_equiv (Equiv.refl (Fin 6 → Bool)) (by simp) ?_
+    intro b _
+    rw [Fintype.prod_sum_type, Fintype.prod_bool, Fin.prod_univ_three]
+    simp only [bitSwapParts]
+    rw [eval_mux, eval_mux, eval_splitter, eval_splitter, eval_splitter]
+    change
+      ((if u 4 = (if b 3 then b 5 else b 4) then 1 else 0) *
+       (if u 3 = (if b 0 then b 2 else b 1) then 1 else 0)) *
+       ((if b 0 = u 0 ∧ b 3 = u 0 then 1 else 0) *
+        (if b 1 = u 1 ∧ b 5 = u 1 then 1 else 0) *
+        (if b 2 = u 2 ∧ b 4 = u 2 then 1 else 0)) = g b
+    by_cases h0 : b 0 = u 0 ∧ b 3 = u 0 <;>
+      by_cases h1 : b 1 = u 1 ∧ b 5 = u 1 <;>
+      by_cases h2 : b 2 = u 2 ∧ b 4 = u 2 <;>
+      by_cases h3 : u 3 = (if b 0 then b 2 else b 1) <;>
+      by_cases h4 : u 4 = (if b 3 then b 5 else b 4) <;>
+      simp [g,bitSwapPins,h0,h1,h2,h3,h4]
+    all_goals split_ifs <;> simp_all
+  · let b₀ : Fin 6 → Bool := ![u 0,u 1,u 2,u 0,u 2,u 1]
+    rw [Finset.sum_eq_single b₀]
+    · have h : bitSwapPins u b₀ := (bitSwapPins_iff u b₀).mpr rfl
+      simp [g, h, b₀, and_comm]
+      rfl
+    · intro b _ hb
+      have h : ¬bitSwapPins u b := fun hp => hb ((bitSwapPins_iff u b).mp hp)
+      exact ite_eq_right h
+    · simp
+
+theorem volume_bitSwap [CommSemiring R] : (bitSwap (R := R)).volume = 34 := by
+  have h := volume_glue (parallel (bitSwapParts (R := R))) bitSwapLayout
+  rw [volume_parallel, Fintype.sum_sum_type, Fintype.sum_bool, Fin.sum_univ_three] at h
+  simp only [bitSwapParts, Fintype.card_fin] at h
+  rw [volume_mux, volume_splitter] at h
+  change (bitSwap (R := R)).volume + 6 = 14 + 14 + (4 + 4 + 4) at h
+  omega
+
+#print axioms bitSwapPins_iff
+#print axioms eval_bitSwap
+#print axioms volume_bitSwap
+
+
 end Network
 
 #print axioms Network.twice_volume_le_five_size
