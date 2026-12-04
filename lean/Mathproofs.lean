@@ -34,5 +34,5 @@ import Mathproofs.JacobiStirling
 import Mathproofs.Cubefull.PruneFixture
 import Mathproofs.Cubefull.IntAll
 import Mathproofs.Cubefull.ProductUpper
-import Mathproofs.Cubefull.IntCover06
+import Mathproofs.Cubefull.IntCoverAll
 import Mathproofs.Cubefull.RationalRows
