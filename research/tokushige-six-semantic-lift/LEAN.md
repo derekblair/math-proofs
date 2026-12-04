@@ -9,9 +9,10 @@ restores the original column order without changing any hue count.
 The general cap theorem makes two hypotheses explicit: every instance
 at or below the cap is solvable, and every larger instance admits a
 nonempty neutral block decomposition. It proves the all-length version
-by strong induction on length. This now specializes to cap 94 with the
+by strong induction on length. This now specializes to caps 94 and 91 with the
 [separate computer-assisted combinatorial reduction](../tokushige-six-94-cutoff/PROOF.md),
-but that fact is not discharged in this Lean source. The bounded
+and a [further reduction](../tokushige-six-91-cutoff/PROOF.md),
+but those facts are not discharged in this Lean source. The bounded
 six-row problem itself is also still open.
  
 Replay `lean -j 1 SixReductionBridge.lean` with Lean 4.34.1. The final
