@@ -266,6 +266,64 @@ The resulting rate is as claimed. This argument does not
 classify arbitrary affine seeds or arbitrary near-extremal
 cube subgraphs.
 
+## Every square-free affine seed, without deletions
+
+The block hypothesis can be dropped at logarithmic cost for
+supergraphs alone. Let \(S\) be any square-free seed given by
+one affine Boolean function \(f_i\) per direction, each
+independent of bit \(i\). Do not require odd squares or a
+block relation. Let \(k_0\) count its identically zero
+directions. Then every square-free supergraph obeys
+\[
+       \rho(G)\le
+       \frac12+\frac{k_0}{2n}
+          +\frac{4\log_2 n+11}{n}.
+\]
+Thus if only \(o(n)\) directions of the starting seed
+are identically empty, arbitrary additions still cannot
+give an asymptotic constant surplus above one half.
+
+For two nonconstant directions with \(a_{ij}=a_{ji}=0\),
+their functions are constant around their shared squares.
+Since each is one on exactly half the vertices, absence of
+a square forces them to be complements. They are never
+both initially absent at a vertex. For \(a_{ij}=a_{ji}=1\),
+two initially missing edges meeting at a vertex have
+both opposite edges present, so adding both is forbidden.
+It follows that, at any vertex \(x\), the newly added
+nonconstant directions form a tournament, with an arc
+\(i\to j\) just when \(a_{ij}=1,a_{ji}=0\).
+
+For each nonconstant direction \(i\), fix a largest
+subset \(J_i\) of its asymmetric out-neighbors whose
+pairs are all asymmetric, and let \(s_i=|J_i|\).
+If the edge in direction \(i\) is added at \(x\), then
+every \(j\in J_i\) has \(f_j(x)=0\), or else a square
+would close with three seed edges. On the columns indexed
+by \(J_i\) those forms contain a tournament adjacency
+matrix. Its rank is at least \((s_i-1)/2\) as before.
+Thus the fraction of vertices admitting such an addition
+in direction \(i\) is at most \(2^{-(s_i-1)/2}\).
+
+If some vertex has at least \(k\) added nonconstant
+directions, their induced tournament has a vertex \(i\)
+with at least \((k-1)/2\) out-neighbors in that set.
+Those out-neighbors are themselves all pairwise asymmetric,
+so the *fixed* maximum set \(J_i\) has size at least
+\((k-1)/2\). By the preceding vertex fraction and a
+union bound over all \(i\), the tail probability for the
+added nonconstant degree of a uniform vertex is at most
+\(\min(1,n\,2^{-(k-3)/4})\).
+Summing this tail, splitting at
+\(\lceil4\log_2 n+3\rceil\), gives mean at most
+\(4\log_2 n+10\). Finally at most one direction can be
+identically one, since two such directions immediately
+give a square. The nonconstant seed directions give
+one-half each, and filling every zero direction can add
+at most \(k_0m\) edges. These observations and the
+mean-degree bound prove the result. No edit-stability
+rate is asserted here outside the previous seed families.
+
 ## Exact controls
 
 The standard-library replay calculates the seed square parity,
