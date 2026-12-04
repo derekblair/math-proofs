@@ -20,3 +20,4 @@ import Mathproofs.Combinatorics.TernaryPairConvolutionCover
 import Mathproofs.Combinatorics.TernaryContingency
 import Mathproofs.Combinatorics.FullSignatureResidual
 import Mathproofs.Combinatorics.TernaryMultinomial
+import Mathproofs.Combinatorics.TernaryContingencyNumeric
