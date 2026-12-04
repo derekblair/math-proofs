@@ -83,3 +83,56 @@ seam=[]; transplant(seam,A); z=transplant(seam,A)
 add(seam,0,z); add(seam,1,z+1)
 assert has_cycle(seam,2*D)
 print(f'|A|={len(A)}, |H|={len(H)}, P[1,{R}]={sorted(distances(A,0,1,R))}, unique cut c, critical, C4/C8 absent; closures D/D/2D present')
+
+def finish(G,L):
+    stubs=[i for i in range(2,len(G)) if len(G[i])==2]
+    if len(stubs)%2:
+        path(G,stubs[0],stubs[-1],L)
+    stubs=[i for i in range(2,len(G)) if len(G[i])==2]
+    for p,q in zip(stubs[::2],stubs[1::2]):
+        z=transplant(G,K); G[z].remove(z+1); G[z+1].remove(z)
+        add(G,p,z); add(G,q,z+1)
+    assert [i for i,S in enumerate(G) if len(S)!=3]==[0,1]
+    assert all(visited(G,i)==len(G)-1 for i in range(len(G)))
+    return G
+
+S=[set(),set()]; path(S,0,1,3); path(S,0,1,4); finish(S,14)
+T=[set(),set()]; path(T,0,1,7)
+M=path(T,0,1,8); path(T,M[3],M[4],5); finish(T,14)
+assert distances(S,0,1,12)=={3,4}
+assert distances(T,0,1,12)=={7,8,12}
+
+G=[]; transplant(G,S); z=transplant(G,T); add(G,0,z); add(G,1,z+1)
+assert set(map(len,G))=={3}
+assert all(visited(G,i)==len(G)-1 for i in range(len(G)))
+assert not has_cycle(G,4) and not has_cycle(G,8)
+
+def contract(G,a,b):
+    assert b in G[a]
+    for w in G[b]-{a}:
+        assert w not in G[a]
+        G[w].remove(b); G[w].add(a); G[a].add(w)
+    G[a].remove(b); G[b].clear()
+
+G1=[s.copy() for s in G]; contract(G1,0,z); assert has_cycle(G1,16)
+G2=[s.copy() for s in G1]; contract(G2,1,z+1); assert has_cycle(G2,16)
+print(f'two-cut shores {len(S)}/{len(T)}, P/Q rooted spectra literal through 12, cubic and biconnected, C4/C8 absent, each seam contraction C16 present')
+def path_of_length(G,a,b,k):
+    def go(P):
+        v=P[-1]
+        if v==b: return P if len(P)==k+1 else None
+        if len(P)==k+1: return None
+        for w in G[v]-set(P):
+            ans=go(P+[w])
+            if ans is not None: return ans
+    return go([a])
+
+def check_cyclic(G,V,k):
+    return len(V)==len(set(V))==k and all(b in G[a] for a,b in zip(V,V[1:]+V[:1]))
+p3=path_of_length(S,0,1,3); p4=path_of_length(S,0,1,4)
+q12=[z+x for x in reversed(path_of_length(T,0,1,12))]
+assert check_cyclic(G,p3+q12,17) and check_cyclic(G,p4+q12,18)
+assert check_cyclic(G1,p3+q12[:-1],16)
+assert check_cyclic(G2,p4+q12[1:-1],16)
+assert 14 not in {i+j for i in distances(S,0,1,14) for j in distances(T,0,1,14)}
+print('explicit seam-using 17→16 and 18→16 witnesses, no seam-using C16 before contraction')
