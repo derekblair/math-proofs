@@ -80,19 +80,19 @@ theorem PlaneWitness.sound (w : PlaneWitness) (s : CostSpec) (path : Rows)
         else
         matchingRow w.rowA w.denomA ((QRow.constant w.a).sub s.A) &&
         matchingRow w.rowG w.denomG (s.G.sub (QRow.constant w.g)))) = true := hc
-  obtain ⟨hm, hf⟩ := Bool.and_eq_true.mp ht
+  obtain ⟨hm, hf⟩ := Bool.and_eq_true_iff.mp ht
   have hmem : w.rowA ∈ path ∧ w.rowG ∈ path := of_decide_eq_true hm
   simp only [PlaneWitness.plane, QRow.eval_scale, QRow.eval_sub, QRow.eval_add,
     QRow.eval_constant]
   cases hs : w.second
   · rw [if_neg (show ¬ (w.second = true) by simp [hs])] at hf
-    obtain ⟨hA, hG⟩ := Bool.and_eq_true.mp hf
+    obtain ⟨hA, hG⟩ := Bool.and_eq_true_iff.mp hf
     have h₁ := rational_nonpos hA (hp _ hmem.1)
     have h₂ := rational_nonpos hG (hp _ hmem.2)
     simp only [QRow.eval_sub, QRow.eval_constant] at h₁ h₂
     exact h_plane_first _ _ _ _ (sub_nonpos.mp h₁) (sub_nonpos.mp h₂)
   · rw [if_pos hs] at hf
-    obtain ⟨hA, hG⟩ := Bool.and_eq_true.mp hf
+    obtain ⟨hA, hG⟩ := Bool.and_eq_true_iff.mp hf
     have h₁ := rational_nonpos hA (hp _ hmem.1)
     have h₂ := rational_nonpos hG (hp _ hmem.2)
     simp only [QRow.eval_sub, QRow.eval_constant] at h₁ h₂
@@ -133,14 +133,14 @@ theorem SemanticTree.sound (s₀ s₁ : CostSpec) (h₀ : s₀.valid) (h₁ : s�
     | leaf cert =>
       have ht : (CubefullSearch.IntBox.check cert &&
         cert.all (fun p => decide (p.2 ∈ path))) = true := hc
-      obtain ⟨ht₀, ht₁⟩ := Bool.and_eq_true.mp ht
+      obtain ⟨ht₀, ht₁⟩ := Bool.and_eq_true_iff.mp ht
       apply CubefullSearch.IntBox.sound cert ht₀
       refine ⟨x,hx,?_⟩
       intro p hm
       exact hp _ (of_decide_eq_true (List.all_eq_true.mp ht₁ p hm))
     | cut r lo hi =>
       have ht : (lo.check s₀ s₁ k (r :: path) && hi.check s₀ s₁ k (r.neg :: path)) = true := hc
-      obtain ⟨ht₀, ht₁⟩ := Bool.and_eq_true.mp ht
+      obtain ⟨ht₀, ht₁⟩ := Bool.and_eq_true_iff.mp ht
       by_cases h : r.eval x ≤ 0
       · apply ih lo (r :: path) ht₀
         intro q hq
@@ -161,8 +161,8 @@ theorem SemanticTree.sound (s₀ s₁ : CostSpec) (h₀ : s₀.valid) (h₁ : s�
             matchingRow r d (failedRow s.f s.A s.a₁ s.a₂ s.G s.g₁ s.g₂
                (w.plane s) s.α s.β s.threshold t) &&
             kid.check s₀ s₁ k (r :: path)))) = true := hc
-      obtain ⟨hp₁, ht'⟩ := Bool.and_eq_true.mp ht
-      obtain ⟨hall, hcases⟩ := Bool.and_eq_true.mp ht'
+      obtain ⟨hp₁, ht'⟩ := Bool.and_eq_true_iff.mp ht
+      obtain ⟨hall, hcases⟩ := Bool.and_eq_true_iff.mp ht'
       have hs : s.valid ∧ s.failed x := by
         cases useSecond
         · exact ⟨h₀,bad₀⟩
@@ -174,9 +174,10 @@ theorem SemanticTree.sound (s₀ s₁ : CostSpec) (h₀ : s₀.valid) (h₁ : s�
       have htag : tag = i := of_decide_eq_true hd
       have hok :=
         List.all_eq_true.mp hcases (tag,r,d,kid) hm
-      obtain ⟨hmatch,hkid⟩ := Bool.and_eq_true.mp hok
+      obtain ⟨hmatch,hkid⟩ := Bool.and_eq_true_iff.mp hok
       have hrow : r.eval x ≤ 0 :=
-        checkedRow_sound _ _ _ _ _ _ _ _ _ _ _ tag r d x hmatch
+        checkedRow_sound s.f s.A s.a₁ s.a₂ s.G s.g₁ s.g₂ (w.plane s)
+          s.α s.β _ s.threshold tag r d x hmatch
           (w.sound s path x hp₁ hp) ha hb hab (by simpa only [htag] using hi)
       apply ih kid (r :: path) hkid
       intro q hq
