@@ -804,6 +804,248 @@ theorem eval_chain [CommSemiring R] (n : ℕ) (u : ChainPort n → Bool) :
 #print axioms chain_assignment
 #print axioms eval_chain
 
+
+/-- The two control inputs are supplied separately: s, its shared complement,
+a, b, then the output. The first two vertices compute AND, the last OR. -/
+def muxLayout : (Σ _ : Fin 3, Fin 3) ≃ Fin 5 ⊕ (Fin 2 × Bool) where
+  toFun
+    | ⟨v,p⟩ => ![![Sum.inl 1, Sum.inl 2, Sum.inr (0,false)],
+                  ![Sum.inl 0, Sum.inl 3, Sum.inr (1,false)],
+                  ![Sum.inr (0,true), Sum.inr (1,true), Sum.inl 4]] v p
+  invFun
+    | .inl k => ![(⟨1,0⟩ : Σ _ : Fin 3, Fin 3), ⟨0,0⟩, ⟨0,1⟩, ⟨1,1⟩, ⟨2,2⟩] k
+    | .inr (i,false) => ![(⟨0,2⟩ : Σ _ : Fin 3, Fin 3), ⟨1,2⟩] i
+    | .inr (i,true) => ![(⟨2,0⟩ : Σ _ : Fin 3, Fin 3), ⟨2,1⟩] i
+  left_inv := by
+    rintro ⟨v,p⟩
+    fin_cases v <;> fin_cases p <;> rfl
+  right_inv := by
+    rintro (k | ⟨i,b⟩)
+    · fin_cases k <;> rfl
+    · fin_cases i <;> cases b <;> rfl
+
+/-- A finite-slot, three-table implementation of one mux output. -/
+abbrev muxCore [CommSemiring R] : Network.{r,0,0,0} R (Fin 5) where
+  Vertex := Fin 3
+  Internal := Fin 2
+  vertexFintype := inferInstance
+  internalFintype := inferInstance
+  arity := fun _ => 3
+  port := muxLayout
+  table := fun x (u : Fin 3 → Bool) =>
+    if u 2 = (if x = 2 then u 0 || u 1 else u 0 && u 1) then 1 else 0
+
+theorem volume_muxCore [CommSemiring R] : (muxCore (R := R)).volume = 10 := by
+  change Fintype.card (Fin 3) + Fintype.card (Fin 2) + Fintype.card (Fin 5) = 10
+  simp
+
+theorem mux_assignment (u : Fin 5 → Bool) (b : Fin 2 → Bool) :
+    b 0 = (u 1 && u 2) ∧ b 1 = (u 0 && u 3) ∧ u 4 = (b 0 || b 1) ↔
+      b = ![u 1 && u 2,u 0 && u 3] ∧ u 4 = ((u 1 && u 2) || (u 0 && u 3)) := by
+  constructor
+  · rintro ⟨h₀,h₁,h⟩
+    refine ⟨?_, by simpa only [h₀,h₁] using h⟩
+    funext v
+    fin_cases v
+    · exact h₀
+    · exact h₁
+  · rintro ⟨rfl,h⟩
+    exact ⟨rfl,rfl,h⟩
+
+theorem eval_muxCore [CommSemiring R] (u : Fin 5 → Bool) :
+    (muxCore (R := R)).eval u =
+      if u 4 = ((u 1 && u 2) || (u 0 && u 3)) then 1 else 0 := by
+  classical
+  let b₀ : Fin 2 → Bool := ![u 1 && u 2,u 0 && u 3]
+  let hit : Prop := u 4 = ((u 1 && u 2) || (u 0 && u 3))
+  change (muxCore (R := R)).eval u = (if hit then 1 else 0)
+  calc
+    (muxCore (R := R)).eval u =
+      ∑ b : Fin 2 → Bool, (if b = b₀ ∧ hit then 1 else 0 : R) := by
+      unfold eval
+      refine Finset.sum_equiv (Equiv.refl (Fin 2 → Bool)) (by simp) ?_
+      intro b _
+      rw [Fin.prod_univ_three]
+      trans (if b 0 = (u 1 && u 2) ∧ b 1 = (u 0 && u 3) ∧ u 4 = (b 0 || b 1)
+        then 1 else 0 : R)
+      · change ((if b 0 = (u 1 && u 2) then 1 else 0 : R) *
+          (if b 1 = (u 0 && u 3) then 1 else 0) *
+          (if u 4 = (b 0 || b 1) then 1 else 0)) = _
+        by_cases h₀ : b 0 = (u 1 && u 2) <;>
+          by_cases h₁ : b 1 = (u 0 && u 3) <;>
+          by_cases h₂ : u 4 = (b 0 || b 1) <;> simp [h₀,h₁,h₂]
+      · change (if b 0 = (u 1 && u 2) ∧ b 1 = (u 0 && u 3) ∧ u 4 = (b 0 || b 1)
+          then 1 else 0 : R) = (if b = b₀ ∧ hit then 1 else 0)
+        have h : _ ↔ b = b₀ ∧ hit := mux_assignment u b
+        by_cases hg : b 0 = (u 1 && u 2) ∧ b 1 = (u 0 && u 3) ∧ u 4 = (b 0 || b 1)
+        · rw [ite_eq_left hg, ite_eq_left (h.mp hg)]
+        · rw [ite_eq_right hg, ite_eq_right (fun z => hg (h.mpr z))]
+    _ = _ := by by_cases h : hit <;> simp [h]
+
+theorem eval_muxCore_complement [CommSemiring R] (u : Fin 5 → Bool) (h : u 1 = !u 0) :
+    (muxCore (R := R)).eval u = if u 4 = (if u 0 then u 3 else u 2) then 1 else 0 := by
+  rw [eval_muxCore, h]
+  cases hs : u 0 <;> simp
+
+#print axioms mux_assignment
+#print axioms eval_muxCore
+#print axioms eval_muxCore_complement
+#print axioms volume_muxCore
+
+/-- Copy a selector and also produce its complement. -/
+
+def selectParts [CommSemiring R] (t : Bool) :
+    Network.{r,0,0,0} R (Fin (if t then 2 else 3)) :=
+  match t with
+  | false => splitter (R := R)
+  | true => notGate (R := R)
+
+def selectLayout : (Σ t : Bool, Fin (if t then 2 else 3)) ≃ Fin 3 ⊕ (Unit × Bool) where
+  toFun
+    | ⟨false,i⟩ => ![Sum.inl 0, Sum.inl 1, Sum.inr ((),false)] i
+    | ⟨true,i⟩ => ![Sum.inr ((),true), Sum.inl 2] i
+  invFun
+    | .inl i => ![(⟨false,0⟩ : Σ t : Bool, Fin (if t then 2 else 3)), ⟨false,1⟩, ⟨true,1⟩] i
+    | .inr ((),false) => ⟨false,2⟩
+    | .inr ((),true) => ⟨true,0⟩
+  left_inv := by
+    rintro ⟨b,i⟩
+    cases b <;> fin_cases i <;> rfl
+  right_inv := by
+    rintro (i | ⟨v,b⟩)
+    · fin_cases i <;> rfl
+    · cases v; cases b <;> rfl
+
+def selectFork [CommSemiring R] : Network.{r,0,0,0} R (Fin 3) :=
+  (parallel (selectParts (R := R))).glue selectLayout
+
+theorem eval_selectFork [CommSemiring R] (u : Fin 3 → Bool) :
+    (selectFork (R := R)).eval u = if u 1 = u 0 ∧ u 2 = !u 0 then 1 else 0 := by
+  classical
+  unfold selectFork
+  rw [eval_glue]
+  simp only [eval_parallel]
+  let g (t : Bool) : R :=
+    (if u 2 = !t then 1 else 0) * (if u 1 = u 0 ∧ t = u 0 then 1 else 0)
+  trans (∑ t : Bool, g t)
+  · refine Finset.sum_equiv Regression.oneWireBits (by simp) ?_
+    intro b _
+    rw [Fintype.prod_bool]
+    simp only [selectParts]
+    rw [eval_notGate, eval_splitter]
+    rfl
+  · rw [Fintype.sum_bool]
+    cases h : u 0 <;> cases h₁ : u 1 <;> simp [g, h, h₁]
+
+theorem card_selectFork_vertices [CommSemiring R] :
+    Fintype.card (selectFork (R := R)).Vertex = 2 := by
+  change Fintype.card (Σ t : Bool, (selectParts (R := R) t).Vertex) = 2
+  rw [Fintype.card_sigma, Fintype.sum_bool]
+  change Fintype.card Unit + Fintype.card Unit = 2
+  simp only [Fintype.card_eq_nat_card, Nat.card_unique]
+
+theorem card_selectFork_internal [CommSemiring R] :
+    Fintype.card (selectFork (R := R)).Internal = 1 := by
+  change Fintype.card ((Σ t : Bool, (selectParts (R := R) t).Internal) ⊕ Unit) = 1
+  rw [Fintype.card_sum, Fintype.card_sigma, Fintype.sum_bool]
+  change Fintype.card Empty + Fintype.card Empty + Fintype.card Unit = 1
+  have h : Nat.card Empty = 0 := Fintype.card_eq_nat_card.symm.trans Fintype.card_empty
+  simp only [Fintype.card_eq_nat_card, h, Nat.card_unique, Nat.zero_add]
+
+theorem volume_selectFork [CommSemiring R] : (selectFork (R := R)).volume = 6 := by
+  unfold volume
+  rw [card_selectFork_vertices, card_selectFork_internal, Fintype.card_fin]
+
+#print axioms eval_selectFork
+#print axioms volume_selectFork
+
+def muxParts [CommSemiring R] (t : Bool) :
+    Network.{r,0,0,0} R (Fin (if t then 5 else 3)) :=
+  match t with
+  | false => selectFork (R := R)
+  | true => muxCore (R := R)
+
+def muxFinalLayout : (Σ t : Bool, Fin (if t then 5 else 3)) ≃ Fin 4 ⊕ (Fin 2 × Bool) where
+  toFun
+    | ⟨false,i⟩ => ![Sum.inl 0, Sum.inr (0,false), Sum.inr (1,false)] i
+    | ⟨true,i⟩ => ![Sum.inr (0,true), Sum.inr (1,true), Sum.inl 1, Sum.inl 2, Sum.inl 3] i
+  invFun
+    | .inl i => ![(⟨false,0⟩ : Σ t : Bool, Fin (if t then 5 else 3)), ⟨true,2⟩,
+                 ⟨true,3⟩, ⟨true,4⟩] i
+    | .inr (i,false) => ![(⟨false,1⟩ : Σ t : Bool, Fin (if t then 5 else 3)), ⟨false,2⟩] i
+    | .inr (i,true) => ![(⟨true,0⟩ : Σ t : Bool, Fin (if t then 5 else 3)), ⟨true,1⟩] i
+  left_inv := by
+    rintro ⟨b,i⟩
+    cases b <;> fin_cases i <;> rfl
+  right_inv := by
+    rintro (i | ⟨j,b⟩)
+    · fin_cases i <;> rfl
+    · fin_cases j <;> cases b <;> rfl
+
+/-- A single-input selector mux, including the necessary copy and complement. -/
+def mux [CommSemiring R] : Network.{r,0,0,0} R (Fin 4) :=
+  (parallel (muxParts (R := R))).glue muxFinalLayout
+
+theorem eval_mux [CommSemiring R] (u : Fin 4 → Bool) :
+    (mux (R := R)).eval u = if u 3 = (if u 0 then u 2 else u 1) then 1 else 0 := by
+  classical
+  unfold mux
+  rw [eval_glue]
+  simp only [eval_parallel]
+  let g (b : Fin 2 → Bool) : R :=
+    (if u 3 = ((b 1 && u 1) || (b 0 && u 2)) then 1 else 0) *
+      (if b 0 = u 0 ∧ b 1 = !u 0 then 1 else 0)
+  trans (∑ b : Fin 2 → Bool, g b)
+  · refine Finset.sum_equiv (Equiv.refl (Fin 2 → Bool)) (by simp) ?_
+    intro b _
+    rw [Fintype.prod_bool]
+    simp only [muxParts]
+    rw [eval_muxCore, eval_selectFork]
+    rfl
+  · let b₀ : Fin 2 → Bool := ![u 0,!u 0]
+    rw [Finset.sum_eq_single b₀]
+    · have calcBit : ((!u 0 && u 1) || (u 0 && u 2)) = (if u 0 then u 2 else u 1) := by
+        cases hs : u 0 <;> simp
+      simp [g, b₀, calcBit]
+    · intro b _ h
+      have hb : ¬(b 0 = u 0 ∧ b 1 = !u 0) := by
+        rintro ⟨h₀,h₁⟩
+        apply h
+        funext i
+        fin_cases i
+        · exact h₀
+        · exact h₁
+      simp [g,hb]
+    · simp
+
+theorem volume_mux [CommSemiring R] : (mux (R := R)).volume = 14 := by
+  change Fintype.card (Σ t : Bool, (muxParts (R := R) t).Vertex) +
+    Fintype.card ((Σ t : Bool, (muxParts (R := R) t).Internal) ⊕ Fin 2) +
+    Fintype.card (Fin 4) = 14
+  rw [Fintype.card_sigma, Fintype.card_sum, Fintype.card_sigma,
+    Fintype.sum_bool, Fintype.sum_bool]
+  change Fintype.card (Fin 3) + Fintype.card (selectFork (R := R)).Vertex +
+    (Fintype.card (Fin 2) + Fintype.card (selectFork (R := R)).Internal +
+      Fintype.card (Fin 2)) + Fintype.card (Fin 4) = 14
+  rw [card_selectFork_vertices, card_selectFork_internal]
+  simp
+
+#print axioms eval_mux
+#print axioms volume_mux
+
+/-- The five internal bits of the wired mux are uniquely forced. -/
+theorem mux_internal_assignment (s a b out q s' ns l r : Bool) :
+    (q = s ∧ s' = s ∧ ns = !q ∧ l = (ns && a) ∧ r = (s' && b) ∧ out = (l || r)) ↔
+    (q = s ∧ s' = s ∧ ns = !s ∧ l = (!s && a) ∧ r = (s && b)) ∧
+      out = (if s then b else a) := by
+  constructor
+  · rintro ⟨rfl,rfl,rfl,rfl,rfl,h⟩
+    exact ⟨⟨rfl,rfl,rfl,rfl,rfl⟩, by cases s' <;> simpa using h⟩
+  · rintro ⟨⟨rfl,rfl,rfl,rfl,rfl⟩,h⟩
+    exact ⟨rfl,rfl,rfl,rfl,rfl,by cases s' <;> simpa using h⟩
+
+#print axioms mux_internal_assignment
+
 end Network
 
 #print axioms Network.twice_volume_le_five_size
