@@ -168,3 +168,9 @@ The sign of the difference cannot alter the high bit at even j, so no orientatio
 The [orientation occupancy patch](rank-eight-d160-opposite-oriented-occupancy.py) row-reduces the existing mod-four equations and enumerates every orientation when the free dimension is at most twelve. If the dimension is larger, it falls back to the previous consistency test. The new test matched all 32 signed palette-pair table cases, 2,600 independently enumerated cell-count cases, and 1,000 exhaustive small affine orientation systems. In 426 of the last controls, the parity system alone was consistent but no orientation had the required total.
 
 The count-eight common manifest is now being replayed in disjoint 240-key shards with exact advertised-key checking, the directional lower bound and this orientation filter enabled. At count six, the first two 400-key shards had terminal zero opposite means; the remaining 120-key shard is separate. The method is exact external work, not an end-to-end Lean certificate or a complete bound.
+
+### Complete local count-eight replay
+
+All **5,680** representatives in the count-eight weight-78 common chart now reject. The 24 direct shards partition the manifest exactly (23 shards of 240 and one of 160). The audit requires a matching advertised-key set and one terminal `p=0 budget=<shard size> means=0` in every shard; no partial or overlapping output is counted. The replay enables the directional occupancy test and the coupled orientation test, using arguments `9 8 57 86 1 1 0 115 -1 124 -1`.
+
+This closes local **count eight** at zero pairs, with all 223 templates rejected. In the high-count manifest, only the common count-six row is still open. The separate low and middle banks are not covered by this closure. The half-distance cap stays at 160.
