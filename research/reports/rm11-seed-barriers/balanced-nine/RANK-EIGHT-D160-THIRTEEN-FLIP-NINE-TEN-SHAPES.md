@@ -1,5 +1,7 @@
 # Ten-site sides have full affine rank in the thirteen-flip branch
 
+**Audit correction (Dec 4):** The earlier opposite-mean replay used the wrong opposite centered weight for a total other than fifteen flips. The correct sum of the two centered weights is `128 + totalFlips − 3p`. Affected mean-based exclusions below have been withdrawn pending corrected replay. Local tests, correlation-only exclusions, and the affine-code arguments do not use that mistaken energy input. The fifteen-flip calculations are unchanged.
+
 At half-distance 160 in [balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4), thirteen flips [force a nine- or ten-site side with at most one collapsed pair](RANK-EIGHT-D160-THIRTEEN-FLIP-SIZE8-EXCLUDED.md). This is a partial exact result, not a Lean proof.
 
 ## The ten-site rank constraint
@@ -22,57 +24,11 @@ Let a be the centered spatial inverse, A its Walsh sum, f the signed correction 
 
 The screen leaves 17 necessary size-nine template/count entries and 130 size-ten entries. No full-rank size-nine entry has fewer than six corrections. No size-ten entry has fewer than two. None of the retained entries is claimed realizable.
 
-## Nine-site counts through nine
+## What is still verified
 
-The earlier [low-count](RANK-EIGHT-D160-FIFTEEN-FLIP-SIZE9-LOW-COUNTS.md) and [eight-count](RANK-EIGHT-D160-FIFTEEN-FLIP-SIZE9-EIGHT.md) deficient-rank local exclusions transfer because the scalar, rank and sign-pin conditions are unchanged. The exceptional eight-correction weight-72 circuit has 14 signed-pin orbits; recomputing the opposite means for p=0,1 with 18 opposite occupied sites rejects all 28.
-
-At full rank the new opposite-size replays give:
-
-| Count | Centered weight | Scalar | Rank six | Pins | Opposite means rejected |
-|---:|---:|---:|---:|---:|---:|
-|6|84|44,280|44,280|0|0|
-|7|81|337,140|269,820|24,840|49,320|
-|8|84|1,420,767|1,226,835|28,008|24,984|
-|8|90|0|0|0|0|
-|9|81|4,307,112|3,582,360|130,272|91,584|
-|9|87|2,652,480|2,203,200|133,920|25,920|
-
-At count nine the two templates have full affine rank, with positive extra mask 15 or 3. All 117,504 opposite mean checks at that count fail.
-
-## Ten-site counts through nine
-
-With one collapsed pair allowed and 17 sites on the opposite side, exhaustive exact cardinality cuts, phase rank, signed pins, and opposite radical means reject every screened template through nine corrections. The search deduplicates selected positive corrections by permuting coordinates within classes preserving both extra masks and the peak. Once at most two negative corrections remain, the required support XOR determines the last point from the first. Both steps preserve all feasible rows up to the stated symmetry.
-
-| Count | Template groups | Scalar | Rank six | Pins | Opposite means rejected |
-|---:|---:|---:|---:|---:|---:|
-|2|3|16|12|0|0|
-|3|5|0|0|0|0|
-|4|7|1,968|1,038|0|0|
-|5|10|4,603|3,273|396|792|
-|6|13|186,285|144,724|7,022|11,070|
-|7|11|483,624|409,839|22,123|32,164|
-
-|8|15|7,420,668|6,163,091|424,535|402,475|
-
-|9|12|21,912,847|18,382,811|1,066,319|740,159|
-
-The short-side choice can therefore be restricted to size nine with at least eleven corrections (by the [ten-correction exclusion](RANK-EIGHT-D160-THIRTEEN-FLIP-NINE-SITE-TEN.md)), or size ten with at least ten corrections, in both cases with at most one pair.
+The geometry, exact signed template counts and the scalar/moment screens above are unchanged. The local exclusions through six corrections on nine-site sides also remain verified. The subsequent nine- and ten-site exclusions relying on an opposite mean replay are withdrawn until they are rerun with the corrected opposite energy. The prior eight-site exclusion and the existence of a nine- or ten-site direction with at most one pair are unchanged.
 
 ```bash
 cd exploratory
 python3 rank-eight-d160-w13-full-nine-ten-screen.py 9 10
-g++ -O3 -std=c++20 rank-eight-d160-full-nine-ten-cuts.cpp -o /tmp/rm9-short-cuts
-/tmp/rm9-short-cuts 13 6 3 -1 -1 0 1
-/tmp/rm9-short-cuts 13 7 15 -1 1 0 1
-/tmp/rm9-short-cuts 13 8 3 -1 -1 0 1
-/tmp/rm9-short-cuts 13 8 15 -1 -1 0 1
-/tmp/rm9-short-cuts 13 9 15 -1 1 0 1
-/tmp/rm9-short-cuts 13 9 3 -1 1 0 1
-g++ -O3 -std=c++20 rank-eight-d160-w13-size9-r6-k8-circuit.cpp -o /tmp/rm9-short-circuit
-R6_TOTAL=13 R6_MAXP=1 /tmp/rm9-short-circuit 8 0 15 51 72 1 1 1 0
-python3 rank-eight-d160-w13-full-nine-ten-screen.py 10 |
-  awk '$3 <= 9 {print $3,$4,$5,$6,$7}' |
-  sort -u | while read -r k x y a b; do
-    /tmp/rm9-short-cuts 13 "$k" "$x" "$y" "$a" "$b" 1
-  done
 ```
