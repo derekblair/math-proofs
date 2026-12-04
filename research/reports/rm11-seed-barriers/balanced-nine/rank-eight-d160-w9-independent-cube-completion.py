@@ -72,9 +72,7 @@ int independentCubeCompletion(const vector<int>& X){
  return dp[states-1]<=9;
 }
 ''' + a + r'''
- if(exactDoubleCompletion){
-  const int result=independentCubeCompletion(X);
-  if(result>=0)return result;
- }
+ const int result=independentCubeCompletion(X);
+ if(result>=0)return result;
 ''')
 sys.stdout.write(s)
