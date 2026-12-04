@@ -98,3 +98,30 @@ Thus every putative nine-flip configuration at half-distance 160 has at least **
 With six projected corrections known, choose a required direction with the largest deficit in its two-pair requirement. If the deficit is two, three unused positions must supply either two known–unknown pairs or one known–unknown pair plus an internal pair of the two other unused positions. If the deficit is one, it suffices to branch on one known–unknown or one internal pair. In every branch check all directions on the completed set. These cases are exhaustive, since no three unused positions can supply two disjoint internal pairs in one direction. Taking all unused quotient positions, without occupancy restrictions, is a safe relaxation. A separate 1,600-case differential test against all three-subsets agreed.
 
 For extras 9,14,57,119, signs +,−,−,+, centered weight 78, and correction count six, the required local directions are 6,48,64,126. The [three-unknown driver patch](rank-eight-d160-w9-three-unknown-pairs.py), applied after the two-unknown patch, produced exactly 117,939 search nodes, 2,464 surviving scalar placements, and 904 rank-six phases. None passed the signed pins. The terminal opposite budget and mean totals are both zero at zero pairs. For replay enable `R9_PROJECTED_TWO_PAIRS=1` and pass arguments `9 6 9 14 1 -1 0 57 -1 119 1`. This does not close the other weight-78 count-six template, whose local chart has no two-point cuts.
+
+## A partial correction support confines the doubled directions
+
+Let X be the k known projected correction sites in a selected twelve-site unpaired chart, let W be their affine difference span of rank t, and let m = 9−k. Translate X into W. Consider the images of the m remaining correction sites in the quotient by W.
+
+* If these m quotient vectors are independent, their pair sums and the individual vectors are all distinct and nonzero. A pair involving two remaining sites has its own quotient difference. A pair involving one known and one remaining site can take an exact difference at most once for that remaining site, since the known sites are distinct. Therefore **no doubled projected direction is outside W**.
+* If the quotient vectors are dependent, the full projected difference span has rank at most t+m−1. This span contains W and every doubled projected direction.
+
+In either case the span of W together with the doubled projected directions has rank at most t+m−1 when m≥1. In particular when t+m−1≤6, enumerate the hyperplanes of the seven-dimensional quotient chart containing W. At least one contains every actual doubled projected direction. A direction outside the particular hyperplane cannot lift to a doubled ambient direction. Both lifts therefore have smaller side at least twelve. At every direction annihilating the opposite radical, this raises the required occupancy of each opposite cell from 9−a to 12−a, where a is the smaller count in the local cut. The replay accepts if any candidate hyperplane passes all necessary tests; it never requires one chosen normal to work for all candidates.
+
+For the common weight-78 chart with extras 57,86,115,124 and signs +,+,−,−, the local ternary support has XOR zero, so the selected correction set does as well. Four distinct points with XOR zero have affine rank two. Six distinct points with XOR zero have affine rank four: a rank-three six-set would lie in an eight-point affine three-space whose total XOR is zero, but the two omitted points have nonzero XOR. Both counts therefore give t+m−1=6. There are 31 candidate hyperplanes at count four and seven at count six. This only restricts opposite feasibility; the replays for this common chart are still running. The dimension lemma passed 3,997 randomized exact checks spanning both independent and dependent cases.
+
+For any k, the simpler direction-specific test counts h projected pairs among the known corrections. One additional point creates at most one new pair in a fixed direction, so if h+(9−k)<2, both ambient lifts have minimum smaller side twelve, without using any hyperplane. The [directional occupancy patch](rank-eight-d160-w9-directional-minimum.py) implements this test; the [support hyperplane patch](rank-eight-d160-w9-support-hyperplanes.py) optionally adds the case split above.
+
+The exact count-nine replay for extras 9,14,57,119, all positive, weight 75, is terminal. With the projected double-pair filter and directional occupancy patch enabled it checked 9,731,622 search nodes and found zero scalar placements, so the opposite occupancy rule was not needed for this template’s rejection. Replay arguments: `9 9 9 14 1 1 0 57 1 119 1`.
+
+### Independent shape coverage for rank-preserving charts
+
+The [direction embedding replay](rank-eight-d160-w9-preserved-direction-embedding.py) quotients labelled relation codes by their nine-point coordinate permutations, using all eight adjacent transpositions. It derives each doubled-direction set in quotient coordinates and tests whether the local cut set embeds linearly and injectively into it. Images of a basis of the local cut span are enumerated; every determined vector is checked immediately. This is exact for the direction-set compatibility test, not for opposite-spectrum feasibility.
+
+| Preserved correction rank | Labelled codes | Permutation orbits | Signed charts passing |
+| ---: | ---: | ---: | ---: |
+| 5 | 31,005 | 6 | 552 of 592 |
+| 6 | 6,769 | 6 | 370 of 592 |
+| 7 | 219 | 3 | 56 of 592 |
+
+These counts independently reproduce the coarser rank-based screens; they are not extra exclusions on top of them. On 900 finite controls the embedding test agreed with exhaustive full linear-map enumeration. None of this closes nine flips, changes half-distance 160, or certifies Lean.
