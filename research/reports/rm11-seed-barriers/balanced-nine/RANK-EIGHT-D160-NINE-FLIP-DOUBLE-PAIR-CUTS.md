@@ -15,3 +15,7 @@ An original affine rank-seven set has a one-dimensional relation space. If it ha
 For the static counts, feed rank-eight-d160-basis-only-relation-bank.py with arguments 12 7 into rank-eight-d160-w9-high-rank-cut-bank.py with argument no-circuit or one-circuit. For the moment counts run rank-eight-d160-short-shelf-counts.cpp with arguments 31 12 12 or rank-eight-d160-short-shelf-cap.cpp with arguments 31 9 12 3 12, respectively. Their output field subtracting a supplied cap is not the pair-direction count; use the aggregate minima 68 and 62 and subtract 36 and 33 as proved above.
 
 The local replay patches apply in order: after the opposite-subset occupancy driver, use rank-eight-d160-w9-project-two-pairs.py, then rank-eight-d160-w9-two-pair-prefix.py, optionally rank-eight-d160-w9-two-unknown-pairs.py. The geometric screen is enabled only for the selected zero-pair twelve-site nine-flip setting. Opposite replays are in progress.
+
+## Completed count-seven replay
+
+All 187 templates at local correction count seven now reject at zero pairs. The last two are centered weight 69 with extras 15,28,51,83 and signs −,+,+,+, and centered weight 75 with extras 9,14,57,119 all positive. The exact two-unknown completion screen removes all opposite budget candidates in both templates. The other 185 earlier terminal checks match the same signed manifest. This does not exclude the other local counts or nine flips in general.
