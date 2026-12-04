@@ -36,7 +36,7 @@ done
 /tmp/rm9-one-flip-direct 16 extend </tmp/rm9-unsigned-15
 ```
 
-The final checker in `rank-eight-d160-small-flip-size16-full.cpp` takes total count, local count, extras one and two, their signs, cap zero, and the remaining six (extra, sign) pairs. Any survivor must pass that check at its actual opposite support size. No unconditional result about that side is claimed here.
+The final checker in `rank-eight-d160-small-flip-size16-full.cpp` takes total count, local count, extras one and two, their signs, cap zero, and the remaining six (extra, sign) pairs. Any survivor must pass that check at its actual opposite support size. The final opposite-side replay is recorded below.
 
 ## Complete local placement screen
 
