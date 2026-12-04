@@ -21,3 +21,7 @@ As an optional sound root pruning rule, every triple in an S4 tournament has at 
 All 19 residual seeds finish at budget 20, with no witness and no cap. Thus the lower bound is 21 flips. The initial 330 holes and the severe concentration forced by the relaxed cover explain why simply deleting a Paley vertex and making a few nearby adjustments does not find an order-66 construction. They imply nothing about unrelated starting tournaments.
 
 Run `sh replay.sh` with Python 3 and C++20. It compares exact coverage and search logs. No randomness, timeout, or capped branch is used as proof evidence.
+
+## Lean-checked arithmetic component
+
+The [Lean budget lemma](../../lean/MathProofs/Erdos902/CoverBudget.lean) checks the numerical envelope for both truncated per-center tables and proves that total cost at most 20 cannot cover 330 holes under that envelope. The exact profile enumerator and the 19 residual searches are still external to Lean. The local Lean 4.34.1 axiom audit is recorded separately.
