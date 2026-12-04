@@ -12,7 +12,7 @@ If there is no nine-site side either, replace the cap 9 by 7. No nonconstant cha
 
 For a 9/18 split, the same two-extension inequality has cap 9. Let L be the span of the differences of the nine sites, inside the seven-dimensional hyperplane. Each nonzero character on the quotient by L is constant on the nine-site affine span, so its absolute left sum is 9 and its right sum must be zero. Fourier inversion on that quotient makes the right-side occupancies all equal. In particular 2^(7−dim L) divides 18. Thus every nine-site side has affine rank at least six.
 
-If the rank is exactly six, the nine sites fill their part of one affine codimension-two coset, the parallel coset on the same side is empty, and the other eighteen sites split 9+9 across the other two cosets. Each of the three nonzero directions in the annihilator of L consequently gives a 9/18 split, with the same nine sites on the small side. This is a constraint on the spectral sites; by itself it does not imply that each of those three directions has at most one collapsed flip pair.
+If the rank is exactly six, the nine sites lie in one affine codimension-two coset, the parallel coset on the same side is empty, and the other eighteen sites split 9+9 across the other two cosets. Each of the three nonzero directions in the annihilator of L consequently gives a 9/18 split, with the same nine sites on the small side. This is a constraint on the spectral sites; by itself it does not imply that each of those three directions has at most one collapsed flip pair.
 
 ## Signed templates and exact screens
 
@@ -39,9 +39,9 @@ At full rank the new opposite-size replays give:
 
 At count nine the two templates have full affine rank, with positive extra mask 15 or 3. All 117,504 opposite mean checks at that count fail.
 
-## Ten-site counts through eight
+## Ten-site counts through nine
 
-With one collapsed pair allowed and 17 sites on the opposite side, exhaustive exact cardinality cuts, phase rank, signed pins, and opposite radical means reject every screened template through eight corrections. The search deduplicates selected positive corrections by permuting coordinates within classes preserving both extra masks and the peak. Once at most two negative corrections remain, the required support XOR determines the last point from the first. Both steps preserve all feasible rows up to the stated symmetry.
+With one collapsed pair allowed and 17 sites on the opposite side, exhaustive exact cardinality cuts, phase rank, signed pins, and opposite radical means reject every screened template through nine corrections. The search deduplicates selected positive corrections by permuting coordinates within classes preserving both extra masks and the peak. Once at most two negative corrections remain, the required support XOR determines the last point from the first. Both steps preserve all feasible rows up to the stated symmetry.
 
 | Count | Template groups | Scalar | Rank six | Pins | Opposite means rejected |
 |---:|---:|---:|---:|---:|---:|
@@ -54,7 +54,9 @@ With one collapsed pair allowed and 17 sites on the opposite side, exhaustive ex
 
 |8|15|7,420,668|6,163,091|424,535|402,475|
 
-The short-side choice can therefore be restricted to size nine with at least ten corrections, or size ten with at least nine corrections, in both cases with at most one pair.
+|9|12|21,912,847|18,382,811|1,066,319|740,159|
+
+The short-side choice can therefore be restricted to size nine with at least eleven corrections (by the [ten-correction exclusion](RANK-EIGHT-D160-THIRTEEN-FLIP-NINE-SITE-TEN.md)), or size ten with at least ten corrections, in both cases with at most one pair.
 
 ```bash
 cd exploratory
@@ -69,7 +71,7 @@ g++ -O3 -std=c++20 rank-eight-d160-full-nine-ten-cuts.cpp -o /tmp/rm9-short-cuts
 g++ -O3 -std=c++20 rank-eight-d160-w13-size9-r6-k8-circuit.cpp -o /tmp/rm9-short-circuit
 R6_TOTAL=13 R6_MAXP=1 /tmp/rm9-short-circuit 8 0 15 51 72 1 1 1 0
 python3 rank-eight-d160-w13-full-nine-ten-screen.py 10 |
-  awk '$3 <= 8 {print $3,$4,$5,$6,$7}' |
+  awk '$3 <= 9 {print $3,$4,$5,$6,$7}' |
   sort -u | while read -r k x y a b; do
     /tmp/rm9-short-cuts 13 "$k" "$x" "$y" "$a" "$b" 1
   done
