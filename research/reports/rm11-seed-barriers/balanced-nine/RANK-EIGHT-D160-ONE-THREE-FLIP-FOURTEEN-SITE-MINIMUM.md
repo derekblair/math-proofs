@@ -1,6 +1,6 @@
 # One and three flips force larger unpaired directions
 
-> **Coverage audit: examination in progress.** The original opposite-side replay for sizes 14–16 used a positive-site orbit key that did not fix all extra sites. It could omit inequivalent cases. Any size 14–16 exclusion below is withdrawn until the strengthened key has been replayed over the full manifest. The independent affine-code counts, unsigned covers, scalar/radical filters, and results through size 13 are unchanged. The overall cap of 160 is unchanged.
+> **Coverage audit:** The one-flip size-fourteen reduction has been restored by checking all 94 rows with the strengthened key. Any three-flip statement about excluding fourteen sites and forcing fifteen remains withdrawn pending the corrected replay. All results through size 13 are unchanged.
 
 These are partial exact reductions in the rank-eight half-distance-160 case of [Lou–Xu–Wang, Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). Neither branch is closed, the overall half-distance bound stays 160, and the replays are not Lean verification.
 
