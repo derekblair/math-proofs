@@ -389,3 +389,25 @@ theorem sparse_fold_correct {α : Type u} {m : Nat}
 
 end TernaryCover
 
+
+namespace TernaryCover
+
+/-- For every ternary word of length at least two, the three constants
+cover with the first three radii of Tokushige's proposed burning number.
+This is the elementary upper bound, not the conjectured lower bound. -/
+theorem three_constants_upper (w : List Digit) (h : 2 ≤ w.length) :
+    let n := w.length
+    let b := (2*n)/3 + 2
+    hamming (List.replicate n .a) w ≤ b - 1 ∨
+    hamming (List.replicate n .b) w ≤ b - 2 ∨
+    hamming (List.replicate n .c) w ≤ b - 3 := by
+  dsimp
+  have ht := frequencies_sum w
+  have ha := constant_hamming_plus_frequency .a w
+  have hb := constant_hamming_plus_frequency .b w
+  have hc := constant_hamming_plus_frequency .c w
+  omega
+
+end TernaryCover
+
+#print axioms TernaryCover.three_constants_upper
