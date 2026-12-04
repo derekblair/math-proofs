@@ -76,7 +76,8 @@ bool meanScreen(const Row& sig,const Row& W,const vector<int>& X,int upper,int p
  auto ordinary=[&](int loss,int freeCorr){
   assert(loss>=0&&loss<31);
   const int oppositeOccupied=count_if(mod.begin(),mod.end(),[](auto z){return z.second==4;});
-  const int wo=158-TOTAL-weight-3*p,ko=TOTAL-p-k;
+  const int wo=128+TOTAL-weight-3*p,ko=TOTAL-p-k;
+  assert(wo>=0&&wo%3==(2*m)%3);
   const int energy=128*(wo+3*ko+6*oppositeOccupied);
   assert(energy>=0);
   if(energy<(36*128-32*m)||(energy-(36*128-32*m))%96)return false;
