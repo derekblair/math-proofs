@@ -1,5 +1,7 @@
 # Three flips are excluded at half-distance 160
 
+> **Coverage audit: examination in progress.** The original opposite-side replay for sizes 14–16 used a positive-site orbit key that did not fix all extra sites. It could omit inequivalent cases. Any size 14–16 exclusion below is withdrawn until the strengthened key has been replayed over the full manifest. The independent affine-code counts, unsigned covers, scalar/radical filters, and results through size 13 are unchanged. The overall cap of 160 is unchanged.
+
 This is an exact exclusion of the three-flip branch in the two remaining rank-eight profiles of [Lou–Xu–Wang, Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). The global cap stays 160. The conjecture and the six other remaining flip counts are open. The branch enumeration is not Lean-verified.
 
 The [fourteen-site reduction](RANK-EIGHT-D160-ONE-THREE-FLIP-FOURTEEN-SITE-MINIMUM.md) forces at least 77 unpaired fifteen-site directions. Such a side must have full affine rank. Use the 3,029 unsigned rank-seven fifteen-site representatives from the [one-flip covering construction](RANK-EIGHT-D160-ONE-FLIP-SIXTEEN-SITE-REPLAY.md). In this application, keep the fifteen-site parent itself and give each of its seven nonbasis points either sign; the basis signs can be normalized to positive. This covers every signed fifteen-site side.
