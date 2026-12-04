@@ -467,3 +467,7 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.
+
+## Computed research notes
+
+- [Erdős #902: local repair obstruction for vertex-deleted Paley 67](preprints/erdos-902-paley67-repair/): **[COMPUTED]** no repair by at most 20 arc reversals around this seed; the global order-66 question is open.
