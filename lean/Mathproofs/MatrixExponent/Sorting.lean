@@ -382,3 +382,102 @@ theorem execute_layer_split_zero_arc (n offset z : ℕ) (hn : 0 < n)
 
 end Mathproofs.MatrixExponent.Batcher
 
+
+
+namespace Mathproofs.MatrixExponent.Batcher
+
+def CyclicZeros (n : ℕ) (x : ℕ → Bool) : Prop :=
+  ∃ offset z, ∀ i < n, x i = false ↔ (i+offset) % n < z
+
+def SortedDir (n : ℕ) (asc : Bool) (x : ℕ → Bool) : Prop :=
+  ∀ i j, i ≤ j → j < n → if asc then x i ≤ x j else x j ≤ x i
+
+theorem execute_constant_prefix {cs : List Comparator} {n : ℕ}
+    (hcs : ∀ c ∈ cs, Bounded n c) (x : ℕ → Bool) (b : Bool)
+    (hx : ∀ i < n, x i = b) (i : ℕ) (hi : i < n) : execute cs x i = b := by
+  induction cs generalizing x with
+  | nil => exact hx i hi
+  | cons c cs ih =>
+    change execute cs (c.run x) i = b
+    apply ih (fun a ha => hcs a (List.mem_cons_of_mem c ha)) _ ?_
+    intro j hj
+    have hc := hcs c (by simp)
+    simp [Comparator.run, hx _ (hc.1.trans hc.2), hx _ hc.2, hx _ hj]
+
+theorem execute_merge_bool_sorted (w : ℕ) (asc : Bool) (x : ℕ → Bool)
+    (hx : CyclicZeros (2^w) x) : SortedDir (2^w) asc (execute (merge w asc) x) := by
+  induction w generalizing x with
+  | zero =>
+    intro i j hij hj
+    have he : i = j := by simp at hj; omega
+    subst j
+    cases asc <;> simp
+  | succ w ih =>
+    let n : ℕ := 2^w
+    have hn : 0 < n := by dsimp [n]; positivity
+    have hn2 : 2^(w+1) = n+n := by rw [pow_succ, Nat.mul_two]
+    rw [hn2] at hx ⊢
+    obtain ⟨off,z,hz⟩ := hx
+    let y := execute (layerPrefix n n asc) x
+    let L := execute (merge w asc) y
+    let R := execute (merge w asc) (fun i => y (i+n))
+    let u := execute ((merge w asc).map (Comparator.shift n)) L
+    have hsplit (i : ℕ) (hi : i < n) := execute_layer_split_zero_arc n off z hn asc x hz i hi
+    have hL := ih y ⟨off, _, fun i hi => (hsplit i hi).1⟩
+    have hR := ih (fun i => y (i+n)) ⟨off, _, fun i hi => (hsplit i hi).2⟩
+    have huL (i : ℕ) (hi : i < n) : u i = L i := execute_shift_keeps_below _ _ hi
+    have huR (i : ℕ) : u (i+n) = R i := by
+      dsimp only [u, R]
+      rw [execute_shift_at]
+      congr 1
+      funext j
+      exact execute_keeps_above y (by omega : n ≤ j+n) (merge_bounded w asc)
+    rw [execute_merge_succ]
+    change SortedDir (n+n) asc u
+    intro i j hij hj
+    by_cases hjn : j < n
+    · rw [huL i (by omega), huL j hjn]
+      exact hL i j hij hjn
+    by_cases hin : i < n
+    · rw [huL i hin, show j = j-n+n by omega, huR]
+      have hj' : j-n < n := by omega
+      by_cases hzn : z ≤ n
+      · have hz0 : z-n = 0 := by omega
+        cases asc
+        · have htop (k : ℕ) (hk : k < n) : y k = true := by
+            have h := (hsplit k hk).1
+            change y k = false ↔ (k+off)%n < z-n at h
+            cases hval : y k <;> simp_all
+          have hl : L i = true := execute_constant_prefix (merge_bounded w false) y true htop i hin
+          simp [hl]
+        · have htop (k : ℕ) (hk : k < n) : y (k+n) = true := by
+            have h := (hsplit k hk).2
+            change y (k+n) = false ↔ (k+off)%n < z-n at h
+            cases hval : y (k+n) <;> simp_all
+          have hr : R (j-n) = true := execute_constant_prefix (merge_bounded w true) _ true htop _ hj'
+          simp [hr]
+      · have hmin : min z n = n := min_eq_right (by omega)
+        cases asc
+        · have hbot (k : ℕ) (hk : k < n) : y (k+n) = false := by
+            have h := (hsplit k hk).2
+            change y (k+n) = false ↔ (k+off)%n < min z n at h
+            exact h.mpr (by rw [hmin]; exact Nat.mod_lt _ hn)
+          have hr : R (j-n) = false := execute_constant_prefix (merge_bounded w false) _ false hbot _ hj'
+          simp [hr]
+        · have hbot (k : ℕ) (hk : k < n) : y k = false := by
+            have h := (hsplit k hk).1
+            change y k = false ↔ (k+off)%n < min z n at h
+            exact h.mpr (by rw [hmin]; exact Nat.mod_lt _ hn)
+          have hl : L i = false := execute_constant_prefix (merge_bounded w true) y false hbot i hin
+          simp [hl]
+    · have hi' : i = i-n+n := by omega
+      have hj' : j = j-n+n := by omega
+      have hia : u i = R (i-n) := (congrArg u hi').trans (huR _)
+      have hja : u j = R (j-n) := (congrArg u hj').trans (huR _)
+      rw [hia, hja]
+      exact hR (i-n) (j-n) (by omega) (by omega)
+
+#print axioms execute_merge_bool_sorted
+
+end Mathproofs.MatrixExponent.Batcher
+
