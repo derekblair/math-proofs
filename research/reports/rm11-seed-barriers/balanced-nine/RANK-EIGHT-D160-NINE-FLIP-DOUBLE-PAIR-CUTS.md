@@ -58,3 +58,21 @@ The [bucketed exact MacWilliams replay](rank-eight-d160-w9-affine-short-shelf.cp
 | 5 | (7, 28), (9, 27), (10, 25), (11, 23), (13, 21), (7, 22) | 27, 25, 25, 24, 24, 33 |
 
 Thus at least **27** such directions are required when the original corrections have affine rank at least six, and at least **24** when they have rank five, compared with the unconditional lower bound 14. The statement concerns the original support rank, not the count of correction sites in the selected local chart. It neither establishes that all selected charts have distinct normalized templates nor rules out a support by itself. To reproduce, compile the C++ file and run it with arguments `31 9 12 36 12`. This counting replay is not currently formalized in Lean.
+
+## Exact lift test in the no-original-four-circuit case
+
+An unpaired chart gives distinct projected correction positions x_i. Recovering original positions up to a splitting of the quotient amounts to choosing one binary lift label t_i per point. If the projected pair difference x_i+x_j is repeated by x_k+x_l, the original pair differences can be distinct only if t_i+t_j+t_k+t_l=1. If three pairs have the same projected difference, even this is impossible: only two lift labels for a difference exist. Conversely, a solution to these equations makes *all* original pair differences distinct. Thus binary Gaussian elimination tests the lift condition exactly. It applies to a known subset, and at local correction count eight one can try each of the unused quotient positions for the missing ninth. The local correction bucket is a spectral side, **not** a restriction that its known points share the same physical lift label.
+
+Equivalently, let R be the even relation code of the projected points. The lift labels induce a linear functional on R, and every linear functional on R extends to labels on the full point-index space. The criterion is that all weight-four words of R have value one. The original no-four-circuit support has affine rank at least six because it needs 36 distinct nonzero pair differences. Hence the projection of a nine-point original support has rank at least five; a rank-seven quotient rules out rank eight but this rank is included below as a control.
+
+| Projected affine rank | Labelled relation codes | Codes with a Sidon lift |
+| ---: | ---: | ---: |
+| 7 | 219 | 219 |
+| 6 | 6,769 | 5,509 |
+| 5 | 31,005 | 7,560 |
+
+At projected rank five, the surviving codes have exactly three linearly independent weight-four words; there is one permissible functional on the relation code. At rank six, codes with three weight-four words are precisely the excluded ones. The lift test agreed with exhaustive label enumeration on 1,400 deterministic random controls; a separate JavaScript enumeration reproduced the displayed relation counts.
+
+There is also a small analytic rank check for eight projected corrections. A Sidon set of eight original points cannot have affine rank at most five. Otherwise embed it in `F_2^5`. Its indicator Walsh coefficients W have sum of squares 256 and sum of fourth powers 5,632: there are 64 ordered pair collisions at zero and four at each of 28 nonzero pair differences. Remove the trivial coefficient 8 and divide the remaining coefficients by two. For the resulting 31 integers the sum of squares is 48 and the sum of fourth powers is 96. Their difference is 48, too small to admit absolute value three or more. Absolute value two then occurs four times and absolute value one must occur 32 times, more than the available 31 coefficients. Therefore eight projected corrections must have affine rank at least five if an original Sidon lift exists.
+
+The [lift driver patch](rank-eight-d160-w9-sidon-lift.py) and [controls](rank-eight-d160-w9-sidon-lift-controls.py) distinguish this necessary condition from opposite-spectrum feasibility. Seven of the ten conditional no-circuit templates have terminal zero opposite means; the three remaining counts 4, 6 and 8 are not claimed closed. The new filter and census are exact external work, not a Lean proof.
