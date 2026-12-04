@@ -99,12 +99,14 @@ def highB : List Entry := [
 
 def planeLow : QRow := a.scale (9/32)
 
-theorem tableLow_tags : fullTags lowB = true := by decide
-theorem tableHigh_tags : fullTags highB = true := by decide
+theorem tableLow_tags : fullTags lowB = true := by decide +kernel
+theorem tableHigh_tags : fullTags highB = true := by decide +kernel
+set_option maxHeartbeats 2000000 in
 theorem tableLow_rows :
-    rowsMatch c a a1 a2 b b1 b2 planeLow (3/14) (4/14) (247/1000) lowB = true := by decide
+    rowsMatch c a a1 a2 b b1 b2 planeLow (3/14) (4/14) (247/1000) lowB = true := by decide +kernel
+set_option maxHeartbeats 2000000 in
 theorem tableHigh_rows :
-    rowsMatch c a a1 a2 b b1 b2 plane (3/14) (4/14) (247/1000) highB = true := by decide
+    rowsMatch c a a1 a2 b b1 b2 plane (3/14) (4/14) (247/1000) highB = true := by decide +kernel
 
 def acut : Row := ⟨3,0,0,3,0,0,-1⟩
 def bcut : Row := ⟨0,4,0,0,4,0,-1⟩

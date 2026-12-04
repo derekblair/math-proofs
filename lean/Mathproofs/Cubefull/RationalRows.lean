@@ -120,7 +120,7 @@ def concrete : Row := ⟨-7625,0,-12000,-7625,0,-12000,2964⟩
 original unsplit box, not a floating-point sample. -/
 theorem row_identity :
     matchingRow concrete 12000 (failedRow c a a1 a2 b b1 b2 plane
-      (3/14) (4/14) (247/1000) (.left 0)) = true := by decide
+      (3/14) (4/14) (247/1000) (.left 0)) = true := by decide +kernel
 
 theorem real_fixture_sound (x : Fin 6 → ℚ) (ha : 0 ≤ a.eval x)
     (hb : b.eval x ≤ 1/2)
