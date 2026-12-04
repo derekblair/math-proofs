@@ -1,42 +1,11 @@
-# Eleven flips force a ten- or eleven-site side with at most one pair
+# Conditional one-pair reduction for eleven flips
 
-This is an exact partial result at half-distance 160 in [balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4), not Lean verification.
+**Audit correction (Dec 4):** The earlier opposite-mean replay used the wrong opposite centered weight for a total other than fifteen flips. The correct sum of the two centered weights is `128 + totalFlips − 3p`. Affected mean-based exclusions below have been withdrawn pending corrected replay. Local tests, correlation-only exclusions, and the affine-code arguments do not use that mistaken energy input. The fifteen-flip calculations are unchanged.
 
-## Nine-site directions at most two pairs are impossible
+The earlier exclusion of all nine-site directions with at most two pairs is not established. Therefore the conclusion that a ten- or eleven-site direction must have at most one pair is also not established. The size-ten and size-eleven low-count results whose opposite means used the wrong energy are withdrawn pending replay.
 
-The earlier [low-count](RANK-EIGHT-D160-ELEVEN-FLIP-NINE-SITE-LOW-COUNTS.md) and [ten-count](RANK-EIGHT-D160-ELEVEN-FLIP-SHORT-HULLS.md) exclusions leave only all eleven corrections on the chosen nine-site side. Then there are no collapsed pairs. The two full-rank shapes have positive extra masks 3 and 15 and weights 87 and 81. With twenty opposite occupied sites and zero opposite corrections, the exact radical means reject 576 and 247,224 feasible correlation checks, respectively.
-
-## Refine the pair budget for the larger sides
-
-Suppose there is no size-ten or size-eleven direction with at most one pair. Every nine-site direction consumes at least three unordered flip pairs by the preceding exclusion, and each size-ten or size-eleven direction consumes at least two. Their total pair budget is 55, so there can be at most 27 such short directions. The [length-29 residual certificate](RANK-EIGHT-D162-EIGHT-FLIP-RESIDUAL-SPLIT.md) applies to this shelf: among the exact affine code distributions with at most 28 short directions, only 18 pass the distinguished-size-eleven test. The verifier repeats the integer column inequalities and reports
-```
-min (3 a9 + 2 a10 + 2 a11) = 61
-```
-across those remaining distributions. This contradicts 55. Thus a size-ten or size-eleven direction with at most one pair exists.
-
-## Local counts through five
-
-Deficient sides need even counts at least six by the [local palette lemma](RANK-EIGHT-D162-FINAL-EXCLUSION.md). At full rank, apply the direct signed template banks, exact scalar/phase/moment screens and the full-rank search. Test at most two pairs on the ten-site side (slightly more than required) and at most one on the eleven-site side. All 80 screened groups at counts two through five fail, with no scalar template at counts zero or one.
-
-| Side size | Exact groups | Scalar | Rank six after applicable early tests | Signed pins | Opposite means rejected |
-|---:|---:|---:|---:|---:|---:|
-|10|25|11,016|3,614|472|896|
-|11|55|65,203|27,174|5,267|8,963|
-
-The eleven-flip branch therefore reduces to ten- or eleven-site directions with at most one pair and at least six corrections.
+The residual-code statement is valid **conditional on** excluding nine-site directions with at most two pairs. If all nine-site directions require at least three pairs and every ten- or eleven-site direction at least two, their pair budget forces at most 27 short directions. The integer residual certificate verifies a minimum weighted pair cost of 61 on the admissible short shelf, exceeding the total of 55. The unconditional two-way reduction and the signed template banks remain verified in their separate reports.
 
 ```bash
-cd exploratory
-python3 rank-eight-d160-w11-residual-pair-cap.py
-g++ -O3 -std=c++20 rank-eight-d160-full-nine-ten-phase-w11.cpp -o /tmp/rm9-eleven-nine
-for e in 3 15; do /tmp/rm9-eleven-nine 11 11 "$e" -1 1 0 0; done
-g++ -O3 -std=c++20 rank-eight-d160-full-short-phase.cpp -o /tmp/rm9-eleven-full
-python3 rank-eight-d160-signed-relation-direct.py 10 7 |
-  python3 rank-eight-d160-w11-short-hull-screen.py 10 7 |
-  awk '$4<=5 {print $4,$6,$7,$8,$9}' | sort -u |
-  while read -r k x y a b; do /tmp/rm9-eleven-full 11 "$k" "$x" "$y" "$a" "$b" 2; done
-python3 rank-eight-d160-signed-relation-direct.py 11 7 |
-  python3 rank-eight-d160-w11-short-hull-screen.py 11 7 |
-  awk '$4<=5 {print $4,$6,$7,$8,$9,$10,$11}' | sort -u |
-  while read -r k x y z a b c; do /tmp/rm9-eleven-full 11 "$k" "$x" "$y" "$a" "$b" 1 "$z" "$c"; done
+python3 exploratory/rank-eight-d160-w11-residual-pair-cap.py
 ```
