@@ -21,3 +21,9 @@ If there are at most 16 occupied classes then R≤32; together with R≡1 modulo
 - R=31 is the exact k=10 statement in [PR #297](https://github.com/derekblair/math-proofs/pull/297).
 
 Primary problem source: [Tokushige, section 3.2](https://arxiv.org/abs/2406.19945). The ordinary burning number does not substitute for any of these stronger finite band inputs.
+
+## Deterministic tolerance for late changes
+
+The same lift proves a larger class. Take any partition of the normalized coordinates (not necessarily the full column signature classes), and let R=3j+1≤31 be the sum of the class sizes modulo three. Assume the first 2j centers are constant inside each class. For each later center at position i, assume it differs from some class-constant word in at most i−2j−1 coordinates. Then all the simultaneous bands admit a witness.
+
+Indeed the residual oracle handles the first 2j centers; pad the residual instance with arbitrary centers if needed. For every later class-constant reference word the full lifted count differs from n/3 by at most 2R/3=2j+2/3, because the balanced triples contribute exactly the same Q to all counts. A change in one center coordinate changes any one count by at most one. Thus the actual i-th center has discrepancy at most 2j+2/3+i−2j−1=i−1/3<i, as required. This argument is deterministic; it does not rely on choosing the early witness independently of a random suffix or on a variance bound. As with the previous theorem, it does not cover arbitrary lists.
