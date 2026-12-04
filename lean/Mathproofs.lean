@@ -32,3 +32,5 @@ import MathProofs.SeamB.C064.Solution
 
 import Mathproofs.JacobiStirling
 import Mathproofs.Cubefull.PruneFixture
+import Mathproofs.Cubefull.IntBatch000
+import Mathproofs.Cubefull.ProductUpper
