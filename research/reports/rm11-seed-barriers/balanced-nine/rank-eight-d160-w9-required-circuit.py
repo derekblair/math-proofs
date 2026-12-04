@@ -8,6 +8,7 @@ assert s.count(a)==1
 s=s.replace(a,a+r'''
 bool needOriginalCircuit=false, originalRankSeven=false;
 long long circuitPrune=0;
+int planeRepresentative=-1;
 int affineRankProjected(U m){
  if(!m)return -1;
  const int o=tz(m);array<int,7> R{};int rank=0;
@@ -64,6 +65,10 @@ s=s.replace(a,r'''
    U allowed=fixedCircuitSites;
    for(int x:P)allowed|=U(1)<<x;
    necessaryPlanes=circuitPlaneMasks(allowed,originalRankSeven?requiredDoublePairs:vector<int>{});
+   if(planeRepresentative>=0){
+    assert(originalRankSeven&&requiredDoublePairs.size()>=2);
+    erase_if(necessaryPlanes,[](U q){return tz(q)!=planeRepresentative;});
+   }
    if(necessaryPlanes.empty()){++circuitPrune;return false;}
    if(originalRankSeven&&affineRankProjected(allowed)<6){++circuitPrune;return false;}
   }
@@ -93,6 +98,9 @@ a=' ambientMinimum=env("R7_AMBIENT_MINIMUM",0);'
 assert s.count(a)==1
 s=s.replace(a,a+r'''
  originalRankSeven=env("R9_ORIGINAL_RANK_SEVEN",0);
+ planeRepresentative=env("R9_ORIGINAL_PLANE_REP",-1);
+ assert(-1<=planeRepresentative&&planeRepresentative<128);
+ if(planeRepresentative>=0)assert(originalRankSeven);
  needOriginalCircuit=originalRankSeven||env("R9_REQUIRE_ORIGINAL_CIRCUIT",0);
 ''')
 a=' if(SIZ==9)ex2=0;'
@@ -103,6 +111,12 @@ s=s.replace(a,a+r'''
 a=' projectTwoPairs=getenv("R9_PROJECTED_TWO_PAIRS")!=nullptr;'
 assert s.count(a)==1
 s=s.replace(a,a+'\n if(originalRankSeven)assert(projectTwoPairs);')
+a='  assert(TOTAL==9&&SIZ==12&&cap==0&&(k==7||k==8||k==9));'
+assert s.count(a)==1
+s=s.replace(a,'  assert(TOTAL==9&&SIZ==12&&cap==0&&(k>=7||originalRankSeven));')
+a=' }else if(projectTwoPairs){'
+assert s.count(a)==1
+s=s.replace(a,' }else if(projectTwoPairs&&k>=8){')
 a=' printf("early-rejected='
 assert s.count(a)==1
 s=s.replace(a,' if(needOriginalCircuit)printf("circuit-prune=%lld\\n",circuitPrune);\n'+a)

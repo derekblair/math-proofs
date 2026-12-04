@@ -75,3 +75,11 @@ for i in range(32):
             for d in range(256) if (d&z).bit_count()%2)
     assert lhs==128*(31-sum((x^z) in T for x in T))
 print('signed half-Parseval controls',32)
+
+A=[0,1,2,4,8,16,32,64,23,94,111,113]
+sign=[1]*8+[-1,-1,1,-1]
+T={x for x in range(128) if sum(s*(1-2*((x&d).bit_count()%2)) for s,d in zip(sign,A))%3}
+P=driver_planes(T,{6,126})
+assert sorted(map(min,P))==[9,17,18,19,34,41,42,43,59]
+assert all(rank(X|Y)<=3 for X,Y in combinations(P,2))
+print('nine admissible plane representatives', sorted(map(min,P)), 'all parallel-pair spans <=3')
