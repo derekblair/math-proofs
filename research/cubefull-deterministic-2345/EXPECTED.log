@@ -1,0 +1,18 @@
+ordered linear-profile fibres 66 exact rank tests 51866
+prime-root checks 3105 signed fallback uses 13 Farey boxes 864 Euler Vandermonde checks 72
+nonresidue checks=739; bad-prime patterns=106; subset bands=47; integral jet memberships=758; literal combined indices=6
+case 0 0 1 True Counter({'lp': 3887, 'exact infeasible': 1713, 'nodes': 29}) depth 14
+case 0 0 2 True Counter({'lp': 3888, 'exact infeasible': 1714, 'nodes': 30}) depth 14
+case 0 1 1 True Counter({'lp': 11919, 'exact infeasible': 5244, 'nodes': 81}) depth 16
+case 0 1 2 True Counter({'lp': 11920, 'exact infeasible': 5245, 'nodes': 82}) depth 16
+progress 469/2000 Counter({'lp': 14608, 'exact infeasible': 6011, 'nodes': 100}) depth 16
+case 0 2 1 True Counter({'lp': 19554, 'exact infeasible': 8623, 'nodes': 133}) depth 16
+case 0 2 2 True Counter({'lp': 19555, 'exact infeasible': 8624, 'nodes': 134}) depth 16
+case 1 1 1 True Counter({'lp': 22380, 'exact infeasible': 9530, 'nodes': 155}) depth 16
+case 1 1 2 True Counter({'lp': 22381, 'exact infeasible': 9531, 'nodes': 156}) depth 16
+progress 469/2000 Counter({'lp': 29505, 'exact infeasible': 12296, 'nodes': 200}) depth 16
+case 1 2 1 True Counter({'lp': 30757, 'exact infeasible': 12989, 'nodes': 209}) depth 16
+case 1 2 2 True Counter({'lp': 30758, 'exact infeasible': 12990, 'nodes': 210}) depth 16
+case 2 2 1 True Counter({'lp': 33808, 'exact infeasible': 13780, 'nodes': 231}) depth 16
+case 2 2 2 True Counter({'lp': 33809, 'exact infeasible': 13781, 'nodes': 232}) depth 16
+EXACT CERTIFIED 469/2000 Counter({'lp': 33809, 'exact infeasible': 13781, 'nodes': 232}) max depth 16
