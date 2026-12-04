@@ -1281,6 +1281,176 @@ theorem compareCell_unique_connections (u : Fin 4 → Bool) :
 #print axioms volume_compareCell
 
 
+/-- Ports for adjoining the next more significant pair to a suffix circuit. -/
+abbrev cmpExtendArity (X : Type) : Bool → Type
+  | false => X ⊕ Unit
+  | true => Fin 4
+
+instance (X : Type) [Fintype X] (b : Bool) : Fintype (cmpExtendArity X b) := by
+  cases b <;> unfold cmpExtendArity <;> infer_instance
+
+def cmpExtendParts {X : Type} (H : Network.{r,0,0,0} R (X ⊕ Unit)) [CommSemiring R]
+    (b : Bool) : Network.{r,0,0,0} R (cmpExtendArity X b) :=
+  match b with
+  | false => H
+  | true => compareCell (R := R)
+
+def cmpExtendLayout (X : Type) :
+    (Σ b : Bool, cmpExtendArity X b) ≃ ((Bool ⊕ X) ⊕ Unit) ⊕ (Unit × Bool) where
+  toFun
+    | ⟨false,.inl x⟩ => .inl (.inl (.inr x))
+    | ⟨false,.inr _⟩ => .inr ((),false)
+    | ⟨true,j⟩ => ![Sum.inl (Sum.inl (Sum.inl false)),
+        Sum.inl (Sum.inl (Sum.inl true)), Sum.inr ((),true), Sum.inl (Sum.inr ())] j
+  invFun
+    | .inl (.inl (.inr x)) => ⟨false,.inl x⟩
+    | .inl (.inl (.inl false)) => ⟨true,0⟩
+    | .inl (.inl (.inl true)) => ⟨true,1⟩
+    | .inl (.inr _) => ⟨true,3⟩
+    | .inr ((),false) => ⟨false,.inr ()⟩
+    | .inr ((),true) => ⟨true,2⟩
+  left_inv := by
+    rintro ⟨b,i⟩
+    cases b
+    · rcases i with x | t
+      · rfl
+      · cases t; rfl
+    · change Fin 4 at i
+      fin_cases i <;> rfl
+  right_inv := by
+    rintro (p | ⟨q,b⟩)
+    · rcases p with (a | x) | t
+      · cases a <;> rfl
+      · rfl
+      · cases t; rfl
+    · cases q; cases b <;> rfl
+
+def cmpExtend {X : Type} [Fintype X] [CommSemiring R]
+    (H : Network.{r,0,0,0} R (X ⊕ Unit)) : Network.{r,0,0,0} R ((Bool ⊕ X) ⊕ Unit) :=
+  (parallel (cmpExtendParts H)).glue (cmpExtendLayout X)
+
+def suffixInput {X : Type} (u : (Bool ⊕ X) ⊕ Unit → Bool) (q : Bool) : X ⊕ Unit → Bool
+  | .inl x => u (.inl (.inr x))
+  | .inr _ => q
+
+theorem eval_cmpExtend {X : Type} [Fintype X] [CommSemiring R]
+    (H : Network.{r,0,0,0} R (X ⊕ Unit)) (u : (Bool ⊕ X) ⊕ Unit → Bool) :
+    (cmpExtend H).eval u = ∑ q : Bool, (if u (.inr ()) =
+      compareUpdate (u (.inl (.inl false))) (u (.inl (.inl true))) q then 1 else 0) *
+      H.eval (suffixInput u q) := by
+  classical
+  unfold cmpExtend
+  rw [eval_glue]
+  simp only [eval_parallel]
+  refine Finset.sum_equiv Regression.oneWireBits (by simp) ?_
+  intro b _
+  rw [Fintype.prod_bool]
+  change (compareCell (R := R)).eval _ * H.eval _ = _
+  rw [eval_compareCell]
+  have hs : (fun p : X ⊕ Unit => gluedExterior (cmpExtendLayout X) u b ⟨false,p⟩) =
+      suffixInput u (Regression.oneWireBits b) := by
+    funext p
+    rcases p with x | t
+    · rfl
+    · cases t; rfl
+  rw [hs]
+  rfl
+
+theorem eval_cmpExtend_indicator {X : Type} [Fintype X] [CommSemiring R]
+    (H : Network.{r,0,0,0} R (X ⊕ Unit)) (u : (Bool ⊕ X) ⊕ Unit → Bool)
+    (s : Bool) (h : ∀ q : Bool, H.eval (suffixInput u q) = if q = s then 1 else 0) :
+    (cmpExtend H).eval u = if u (.inr ()) =
+      compareUpdate (u (.inl (.inl false))) (u (.inl (.inl true))) s then 1 else 0 := by
+  rw [eval_cmpExtend, Finset.sum_eq_single s]
+  · simp [h]
+  · intro q _ hq
+    simp [h, hq]
+  · simp
+
+theorem volume_cmpExtend {X : Type} [Fintype X] [CommSemiring R]
+    (H : Network.{r,0,0,0} R (X ⊕ Unit)) : (cmpExtend H).volume = H.volume + 18 := by
+  have h := volume_glue (parallel (cmpExtendParts H)) (cmpExtendLayout X)
+  rw [volume_parallel, Fintype.sum_bool] at h
+  change (cmpExtend H).volume + 1 = (compareCell (R := R)).volume + H.volume at h
+  rw [volume_compareCell] at h
+  omega
+
+#print axioms eval_cmpExtend
+#print axioms eval_cmpExtend_indicator
+#print axioms volume_cmpExtend
+
+
+/-- Separate the left and right leading digits from the two suffix words. -/
+def cmpPairSplit (n : ℕ) : Bool ⊕ (Bool × Fin n) ≃ Bool × Fin (n+1) where
+  toFun
+    | .inl b => (b,0)
+    | .inr (b,i) => (b,i.succ)
+  invFun
+    | (b,i) => Fin.cases (.inl b) (fun j => .inr (b,j)) i
+  left_inv := by
+    rintro (b | ⟨b,i⟩) <;> rfl
+  right_inv := by
+    rintro ⟨b,i⟩
+    refine Fin.cases ?_ (fun _ => ?_) i <;> rfl
+
+def cmpBaseLayout : Fin 1 ≃ (Bool × Fin 0) ⊕ Unit where
+  toFun _ := .inr ()
+  invFun _ := 0
+  left_inv i := Subsingleton.elim _ i
+  right_inv := by
+    rintro (⟨_,i⟩ | u)
+    · exact i.elim0
+    · cases u; rfl
+
+theorem volume_relabel_eq {X Y : Type} [Fintype X] [Fintype Y]
+    (H : Network.{r,0,0,0} R X) (label : X ≃ Y) : (H.relabel label).volume = H.volume := by
+  change Fintype.card H.Vertex + Fintype.card H.Internal + Fintype.card Y =
+    Fintype.card H.Vertex + Fintype.card H.Internal + Fintype.card X
+  rw [Fintype.card_congr label]
+
+def cmpWord [CommSemiring R] (tieBit : Bool) :
+    (n : ℕ) → Network.{r,0,0,0} R ((Bool × Fin n) ⊕ Unit)
+  | 0 => (pin (R := R) tieBit).relabel cmpBaseLayout
+  | n+1 => (cmpExtend (cmpWord tieBit n)).relabel
+      (Equiv.sumCongr (cmpPairSplit n) (Equiv.refl Unit))
+
+def cmpCarry (tieBit : Bool) : (n : ℕ) → (Bool × Fin n → Bool) → Bool
+  | 0, _ => tieBit
+  | n+1, u => compareUpdate (u (false,0)) (u (true,0))
+      (cmpCarry tieBit n (fun bi => u (bi.1,bi.2.succ)))
+
+theorem eval_cmpWord [CommSemiring R] (tieBit : Bool) (n : ℕ)
+    (u : (Bool × Fin n) ⊕ Unit → Bool) :
+    (cmpWord (R := R) tieBit n).eval u =
+      if u (.inr ()) = cmpCarry tieBit n (u ∘ Sum.inl) then 1 else 0 := by
+  induction n with
+  | zero =>
+    unfold cmpWord
+    rw [eval_relabel,eval_pin]
+    rfl
+  | succ n ih =>
+    unfold cmpWord
+    rw [eval_relabel]
+    apply eval_cmpExtend_indicator
+    intro q
+    rw [ih]
+    rfl
+
+theorem volume_cmpWord [CommSemiring R] (tieBit : Bool) (n : ℕ) :
+    (cmpWord (R := R) tieBit n).volume = 2 + 18*n := by
+  induction n with
+  | zero =>
+    unfold cmpWord
+    rw [volume_relabel_eq,volume_pin]
+  | succ n ih =>
+    unfold cmpWord
+    rw [volume_relabel_eq,volume_cmpExtend,ih]
+    omega
+
+#print axioms eval_cmpWord
+#print axioms volume_cmpWord
+
+
 end Network
 
 #print axioms Network.twice_volume_le_five_size
