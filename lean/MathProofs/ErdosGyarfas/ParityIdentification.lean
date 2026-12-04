@@ -1123,3 +1123,130 @@ theorem bipartite_at_most_two_deficient_competitor [DecidableEq V]
 #print axioms deficiency_preserved_by_pruning
 #print axioms roster_three_impossible
 end EGIdentification
+
+namespace EGIdentification
+universe u
+variable {V W : Type u}
+
+/-- Erdős–Gyárfás target cycle lengths 4,8,16,… . -/
+def Dyadic (n : Nat) : Prop := ∃ k : Nat, n = 2^(k+2)
+
+theorem dyadic_four : Dyadic 4 := ⟨0,rfl⟩
+
+theorem dyadic_even {n : Nat} (h : Dyadic n) : n%2=0 := by
+  obtain ⟨k,rfl⟩ := h
+  rw [Nat.pow_succ,Nat.mul_mod]
+  simp
+
+/-- An injective edge-preserving map, not necessarily induced. -/
+def SubgraphVia (A : W → W → Prop) (B : V → V → Prop) (f : W → V) : Prop :=
+  (∀ x y, f x=f y → x=y) ∧ ∀ x y, A x y → B (f x) (f y)
+
+theorem mapped_walk (A : W → W → Prop) (B : V → V → Prop) (f : W → V)
+    (hf : ∀ x y, A x y → B (f x) (f y)) (x y : W) (l : List W) :
+    Walk A x l y → Walk B (f x) (l.map f) (f y) := by
+  induction l generalizing x with
+  | nil => exact hf x y
+  | cons a t ih => intro h; exact ⟨hf x a h.1,ih a h.2⟩
+
+theorem subgraph_cycle (A : W → W → Prop) (B : V → V → Prop) (f : W → V)
+    (hf : SubgraphVia A B f) (n : Nat) (h : Cycle A n) :
+    Cycle B n := by
+  obtain ⟨hmin,x,l,hw,hd,hlen⟩ := h
+  exact ⟨hmin,f x,l.map f,mapped_walk A B f hf.2 x x l hw,
+    nodup_map_inj f hf.1 (x::l) hd,by simpa using hlen⟩
+
+def NoDyadic (A : V → V → Prop) : Prop := ∀ n, Dyadic n → ¬ Cycle A n
+
+/-- Finite nonempty simple min-degree-three graph with no dyadic cycle. -/
+def Counterexample (A : V → V → Prop) (xs : List V) : Prop :=
+  xs.Nodup ∧ (∀ x, x∈xs) ∧ 0<xs.length ∧
+  (∀ x y, A x y → A y x) ∧ (∀ x, ¬A x x) ∧ MinDegreeThree A ∧ NoDyadic A
+
+/-- Order minimality among finite counterexamples with vertex types in
+the same universe; no edge-minimality assumption is made. -/
+def MinimumOrder (A : V → V → Prop) (xs : List V) : Prop :=
+  Counterexample A xs ∧
+  ∀ (W : Type u) (B : W → W → Prop) (ys : List W),
+    Counterexample B ys → xs.length≤ys.length
+
+/-- A proper smaller finite nested subgraph of a minimum-order
+counterexample cannot be both bipartite and at-most-two-deficient
+if it has at least three vertices. -/
+theorem minimum_order_excludes_bipartite_shore [DecidableEq W]
+    (B : V → V → Prop) (xs : List V) (hmin : MinimumOrder B xs)
+    (A : W → W → Prop) (f : W → V) (hf : SubgraphVia A B f)
+    (ys : List W) (hn : ys.Nodup) (hall : ∀ x, x∈ys)
+    (hsize : 3≤ys.length) (hproper : ys.length<xs.length)
+    (hs : ∀ x y, A x y → A y x) (hd : AtMostTwoDeficient A) :
+    ¬ ∃ color : W → Bool, ∀ x y, A x y → color x≠color y := by
+  rintro ⟨color,hc⟩
+  have hnone : NoDyadic A := fun n hdy h => hmin.1.2.2.2.2.2.2 n hdy
+    (subgraph_cycle A B f hf n h)
+  obtain ⟨T,C,zs,hz,hz',hz₀,hle,hs',hi',hm',he⟩ :=
+    bipartite_at_most_two_deficient_competitor A color hc (hnone 4 dyadic_four)
+      hs hd ys hn hall hsize
+  have hce : Counterexample C zs := ⟨hz,hz',hz₀,hs',hi',hm',
+      fun n hdy h => hnone n hdy (he n (dyadic_even hdy) h)⟩
+  have hle' := hmin.2 T C zs hce
+  omega
+
+#print axioms minimum_order_excludes_bipartite_shore
+end EGIdentification
+
+namespace EGIdentification
+universe u
+variable {V : Type u}
+
+def TwoBoundaryAdj (B : V → V → Prop) (u v : V) (S : V → Prop)
+    (x y : Subtype S) : Prop :=
+  B x.val y.val ∧ ¬ ((x.val=u ∧ y.val=v) ∨ (x.val=v ∧ y.val=u))
+
+/-- Every candidate shore containing its two possible boundary vertices is
+nonbipartite. Interior vertices retain all neighbors; the edge between the
+two boundary labels, if present, is omitted. -/
+theorem minimum_order_two_boundary_nonbipartite [DecidableEq V]
+    (B : V → V → Prop) (xs : List V) (hmin : MinimumOrder B xs)
+    (u v : V) (S : V → Prop)
+    (hclosed : ∀ x, S x → x≠u → x≠v → ∀ y, B x y → S y)
+    (ys : List (Subtype S)) (hn : ys.Nodup) (hf : ∀ x, x∈ys)
+    (hsize : 3≤ys.length) (hproper : ys.length<xs.length) :
+    ¬ ∃ color : Subtype S → Bool, ∀ x y, TwoBoundaryAdj B u v S x y → color x≠color y := by
+  have hs (x y : Subtype S) (h : TwoBoundaryAdj B u v S x y) :
+      TwoBoundaryAdj B u v S y x := by
+    refine ⟨hmin.1.2.2.2.1 _ _ h.1,?_⟩
+    intro hv
+    exact h.2 (hv.elim (fun h => Or.inr ⟨h.2,h.1⟩) (fun h => Or.inl ⟨h.2,h.1⟩))
+  have hinterior (x : Subtype S) (hx : x.val≠u) (hy : x.val≠v) :
+      ThreeNeighbors (TwoBoundaryAdj B u v S) x := by
+    obtain ⟨a,b,c,hab,hac,hbc,ha,hb,hc⟩ := hmin.1.2.2.2.2.2.1 x.val
+    have hadj (w : V) (hw : B x.val w) :
+        TwoBoundaryAdj B u v S x ⟨w,hclosed x.val x.property hx hy w hw⟩ :=
+      ⟨hw,fun h => h.elim (fun e => hx e.1) (fun e => hy e.1)⟩
+    exact ⟨⟨a,hclosed x.val x.property hx hy a ha⟩,⟨b,hclosed x.val x.property hx hy b hb⟩,
+      ⟨c,hclosed x.val x.property hx hy c hc⟩, fun e => hab (congrArg Subtype.val e),
+      fun e => hac (congrArg Subtype.val e),fun e => hbc (congrArg Subtype.val e),
+      hadj a ha,hadj b hb,hadj c hc⟩
+  have hdef (x : Subtype S) (h : ¬ ThreeNeighbors (TwoBoundaryAdj B u v S) x) :
+      x.val=u ∨ x.val=v := by
+    by_cases hx : x.val=u
+    · exact Or.inl hx
+    · by_cases hy : x.val=v
+      · exact Or.inr hy
+      · exact False.elim (h (hinterior x hx hy))
+  have hd : AtMostTwoDeficient (TwoBoundaryAdj B u v S) := by
+    intro a b c ha hb hc
+    rcases hdef a ha with ha'|ha' <;> rcases hdef b hb with hb'|hb'
+    · exact Or.inl (Subtype.ext (ha'.trans hb'.symm))
+    · exact (hdef c hc).elim
+        (fun h => Or.inr (Or.inl (Subtype.ext (ha'.trans h.symm))))
+        (fun h => Or.inr (Or.inr (Subtype.ext (hb'.trans h.symm))))
+    · exact (hdef c hc).elim
+        (fun h => Or.inr (Or.inr (Subtype.ext (hb'.trans h.symm))))
+        (fun h => Or.inr (Or.inl (Subtype.ext (ha'.trans h.symm))))
+    · exact Or.inl (Subtype.ext (ha'.trans hb'.symm))
+  exact minimum_order_excludes_bipartite_shore B xs hmin (TwoBoundaryAdj B u v S)
+    Subtype.val ⟨fun _ _ e => Subtype.ext e,fun _ _ h => h.1⟩ ys hn hf hsize hproper hs hd
+
+#print axioms minimum_order_two_boundary_nonbipartite
+end EGIdentification
