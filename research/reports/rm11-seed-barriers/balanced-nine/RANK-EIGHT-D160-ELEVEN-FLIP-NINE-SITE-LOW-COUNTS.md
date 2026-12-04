@@ -11,8 +11,10 @@ For nine-site directions, the earlier local palette, rank and pin exclusions thr
 |7|81|475,380|187,020|24,840|25,200|
 |8|84|2,720,691|304,263|0|0|
 |8|90|0|0|0|0|
+|9|81|7,780,560|1,640,976|28,416|34,464|
+|9|87|2,652,480|275,040|4,320|7,200|
 
-In the deficient weight-72 eight-circuit case the 14 signed-pin representatives each undergo the three pair-budget tests. All 42 fail. Thus a nine-site direction with at most two pairs needs at least nine corrections.
+In the deficient weight-72 eight-circuit case the 14 signed-pin representatives each undergo the three pair-budget tests. All 42 fail. The two nine-correction templates have full rank and positive extra masks 15 and 3. All their opposite checks fail as well. Thus a nine-site direction with at most two pairs needs at least ten corrections.
 
 ```bash
 cd exploratory
@@ -21,6 +23,8 @@ g++ -O3 -std=c++20 rank-eight-d160-full-nine-ten-phase-w11.cpp -o /tmp/rm9-eleve
 /tmp/rm9-eleven-short 11 7 15 -1 1 0 2
 /tmp/rm9-eleven-short 11 8 3 -1 -1 0 2
 /tmp/rm9-eleven-short 11 8 15 -1 -1 0 2
+/tmp/rm9-eleven-short 11 9 15 -1 1 0 2
+/tmp/rm9-eleven-short 11 9 3 -1 1 0 2
 g++ -O3 -std=c++20 rank-eight-d160-w11-size9-r6-k8-circuit.cpp -o /tmp/rm9-eleven-circuit
 R6_TOTAL=11 R6_MAXP=2 /tmp/rm9-eleven-circuit 8 0 15 51 72 1 1 1 0
 ```
