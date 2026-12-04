@@ -15,7 +15,7 @@ set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1000000 in
 private theorem margin_pos :
     0 < (∑ j, min 0 (∑ i, y i * A i j)) + ∑ i, y i * b i := by
-  decide
+  norm_num [A, b, y, Fin.sum_univ_succ, min_def]
 
 theorem infeasible :
     ¬ ∃ x : Fin 6 → ℚ,
