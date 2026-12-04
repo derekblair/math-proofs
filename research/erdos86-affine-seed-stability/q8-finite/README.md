@@ -16,7 +16,7 @@ optimizations](CLUSTER.md).
    square cocycles through weight 21. The code supplies controls, not the
    proof. No Lean or independent review yet.
 2. [Exact local optima](RADIUS9.md): each of four published 682-edge
-   seeds has no unrestricted improvement after deleting at most nine seed
+   seeds has no unrestricted improvement after deleting at most ten seed
    edges; all 49 single-vertex gauge variants have no improvement through
    eight deletions. These are local exclusions, not all odd-square optima.
    The original Python replay checks two seeds through six deletions.
@@ -79,3 +79,7 @@ See THIRD-PARTY-LICENSE. These inputs are not newly claimed constructions.
 - orbit-masks.json: the canonical field of q7_orbit_witnesses.json
   (upstream Git blob 02ce7f5c8f1230814efc9c2074b51c689b5ae5d9). The
   reader checks all 180 as literal square-free 304-edge graphs.
+
+[Empty-square exclusions through five](EMPTY6.md) independently narrow the
+683-edge branch. The first two steps, [four](EMPTY4.md) and [five](EMPTY5.md),
+are analytic; the six-empty bound uses an exact finite replay.

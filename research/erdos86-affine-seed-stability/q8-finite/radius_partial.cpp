@@ -20,7 +20,7 @@ struct Solver {
  bool seed[1024]={},chosen[1024]={};
  vector<int> inv[1024], blockers[1024];
  vector<Triple> triple;
- int remain[1024]={}, hist[10]={};
+ int remain[1024]={}, hist[11]={};
  vector<int> additions,rset;
  unordered_set<key,Hash> seen;
  uint64_t calls=0,pruned=0,revisits=0,expanded=0,bounded=0,partial_pruned=0;
@@ -69,7 +69,7 @@ struct Solver {
    // the sum of the j largest single-edge incidence counts.
    // For each deletion, bucket its hits by the unhit count of the
    // corresponding addition; accumulate across j.
-   uint8_t count[1024][10]={};
+   uint8_t count[1024][11]={};
    for(int a:additions){
      int d=remain[a];if(!d||d>gap)continue;
      for(int b:blockers[a])if(!triple[b].hit){
@@ -138,7 +138,7 @@ struct Solver {
 };
 int main(int argc,char**argv){
  if(argc!=2)return 2;
- int rad=stoi(argv[1]);if(rad<0||rad>9)return 2;
+ int rad=stoi(argv[1]);if(rad<0||rad>10)return 2;
  int n;cin>>n;
  for(int s=0;s<n;++s){
   int m;cin>>m;vector<pair<int,int>> es(m);for(auto &[x,y]:es)cin>>x>>y;
