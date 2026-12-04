@@ -230,3 +230,9 @@ Both drivers compiled and are in replay. The linked directional-pair driver also
 ### Common count-six coverage
 
 All ten keys in the designated hard-tail manifest now have agreeing advertised-key and terminal zero-mean records under the sparse-coset driver. These ten are disjoint from the two verified 400-key shards. Together they cover **810 of 920** representatives. The separate 110-key complement is in replay; no partial output is counted. There are still seven unresolved local templates across the low, middle and high banks, and the half-distance cap remains 160.
+
+### Complete local count-six and high-bank replays
+
+The remaining common chart at count six now rejects on **all 920** representatives. The terminal evidence consists of two 400-key direct shards, the disjoint 10-key sparse-coset tail, and two additional disjoint 55-key sparse-coset shards. For each of the five logs, the audited advertised-key set equals its assigned shard exactly, and the unique terminal mean count is zero. Their exact set union equals the ordered representative manifest with SHA-256 `ec125c3d4efd5ff57d1d7088b414262cddbf0b7babb9e08d0c5c63d385e0eba1`. Smaller staged prefix proofs are not needed to complete this union.
+
+With this last chart the **entire 832-row high-count bank** rejects: 234 at count six, 187 at count seven, 223 at count eight, and 188 at count nine. This leaves one low and five middle templates, six in all under the current bank audit. The nine-flip branch, the end-to-end Lean claim, and an improvement of the overall half-distance cap are all still open.
