@@ -52,7 +52,8 @@ theorem tree_sound (k : ℕ) (tree : IntTree) (path : Rows) (x : Fin 6 → ℚ)
     cases tree with
     | leaf cert =>
       have ht : (check cert && cert.all (fun p => decide (p.2 ∈ path))) = true := test
-      have hc := Bool.and_eq_true.mp ht
+      have hc : check cert = true ∧ cert.all (fun p => decide (p.2 ∈ path)) = true := by
+        simpa using ht
       apply sound cert hc.1
       refine ⟨x, hx, ?_⟩
       intro p hmem
@@ -61,7 +62,8 @@ theorem tree_sound (k : ℕ) (tree : IntTree) (path : Rows) (x : Fin 6 → ℚ)
     | cut r lo hi =>
       have ht :
           (checkTree k lo (r :: path) && checkTree k hi (r.neg :: path)) = true := test
-      have hc := Bool.and_eq_true.mp ht
+      have hc : checkTree k lo (r :: path) = true ∧ checkTree k hi (r.neg :: path) = true := by
+        simpa using ht
       by_cases hr0 : r.eval x ≤ 0
       · refine ih lo (r :: path) hc.1 ?_ ?_
         · intro q hq
