@@ -411,3 +411,94 @@ theorem three_constants_upper (w : List Digit) (h : 2 ≤ w.length) :
 end TernaryCover
 
 #print axioms TernaryCover.three_constants_upper
+
+namespace TernaryCover
+
+abbrev TripleMultiplicity := Nat × Nat × Nat × Nat × Nat
+
+def kindMultiplicity (xs : List TripleKind) : TripleMultiplicity :=
+  (xs.count .aaa, xs.count .aab, xs.count .aba, xs.count .abb, xs.count .abc)
+
+def groupedKinds : TripleMultiplicity → List TripleKind
+  | (a,b,c,d,e) => List.replicate a .aaa ++ List.replicate b .aab ++
+      List.replicate c .aba ++ List.replicate d .abb ++ List.replicate e .abc
+
+theorem kinds_perm_grouped (xs : List TripleKind) :
+    xs.Perm (groupedKinds (kindMultiplicity xs)) := by
+  apply List.perm_iff_count.mpr
+  intro x
+  cases x <;> simp [groupedKinds, kindMultiplicity, List.count_append, List.count_replicate]
+
+theorem kind_multiplicity_length (xs : List TripleKind) :
+    let (a,b,c,d,e) := kindMultiplicity xs
+    a+b+c+d+e = xs.length := by
+  have h := (kinds_perm_grouped xs).length_eq.symm
+  simpa [groupedKinds, kindMultiplicity, Nat.add_assoc] using h
+
+/-- All column orders with the same five triple-type multiplicities
+have the same exact uncovered mass, before any numeric evaluation. -/
+theorem triple_mass_eq_grouped
+    (accept : Vec 3 → Bool) (cols : List Triple) (v : Vec 3) :
+    mass bump3 accept cols v =
+      mass (fun k => bump3 (representative k)) accept
+        (groupedKinds (kindMultiplicity (cols.map tripleKind))) v := by
+  rw [normalize_triple_columns]
+  exact mass_perm _ _ (kinds_perm_grouped (cols.map tripleKind)) v
+
+end TernaryCover
+
+#print axioms TernaryCover.triple_mass_eq_grouped
+
+namespace TernaryCover
+
+abbrev QuadColumn := Triple × Digit
+
+def normalizedFourth (x : Triple) (d : Digit) : Digit :=
+  if d = x.1 then .a
+  else if x.1 = x.2.1 ∧ x.1 = x.2.2 then .b
+  else if d = (if x.1 = x.2.1 then x.2.2 else x.2.1) then .b
+  else .c
+
+def quadKind (c : QuadColumn) : TripleKind × Digit :=
+  (tripleKind c.1, normalizedFourth c.1 c.2)
+
+def quadRepresentative (k : TripleKind × Digit) : QuadColumn :=
+  (representative k.1, k.2)
+
+def bump4 (c : QuadColumn) (d : Digit) : Vec 4 :=
+  Fin.cases (bit (decide (d = c.1.1)))
+    (Fin.cases (bit (decide (d = c.1.2.1)))
+      (Fin.cases (bit (decide (d = c.1.2.2)))
+        (fun _ => bit (decide (d = c.2)))))
+
+set_option maxHeartbeats 4000000 in
+theorem normalize_quad_column (c : QuadColumn) (f : Vec 4 → Nat) :
+    sum3 (fun d => f (bump4 c d)) =
+    sum3 (fun d => f (bump4 (quadRepresentative (quadKind c)) d)) := by
+  obtain ⟨⟨a,b,c⟩,w⟩ := c
+  cases a <;> cases b <;> cases c <;> cases w <;>
+    simp [sum3, quadRepresentative, quadKind, normalizedFourth, tripleKind, representative] <;>
+    unfold bump4 <;> simp [bit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+
+theorem normalize_quad_columns (accept : Vec 4 → Bool)
+    (cols : List QuadColumn) :
+    ∀ v, mass bump4 accept cols v =
+      mass (fun k => bump4 (quadRepresentative k)) accept (cols.map quadKind) v := by
+  induction cols with
+  | nil => intro v; rfl
+  | cons c cs ih =>
+      intro v
+      simp only [mass, List.map_cons]
+      have hc : ∀ d : Digit, mass bump4 accept cs (plus v (bump4 c d)) =
+          mass (fun k => bump4 (quadRepresentative k)) accept (cs.map quadKind)
+            (plus v (bump4 c d)) := fun d => ih _
+      calc
+        _ = sum3 (fun d =>
+            mass (fun k => bump4 (quadRepresentative k)) accept
+              (cs.map quadKind) (plus v (bump4 c d))) := by simp only [sum3, hc]
+        _ = _ := normalize_quad_column c (fun w =>
+          mass (fun k => bump4 (quadRepresentative k)) accept (cs.map quadKind) (plus v w))
+
+end TernaryCover
+
+#print axioms TernaryCover.normalize_quad_columns

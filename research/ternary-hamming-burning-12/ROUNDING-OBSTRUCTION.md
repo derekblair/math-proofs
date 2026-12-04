@@ -1,0 +1,9 @@
+# The extreme-point drop implication needs a stronger invariant
+
+A potential approach to the all-dimensions ternary Hamming burning conjecture is to iteratively round in a product of ternary simplices while dropping a ball constraint once it is safe on the whole current face. An interactive Gemini 4 Neon XHigh review of the public problem proposed a universal drop-or-descend statement with a relaxed expected match cap. This note records a direct obstruction, not a counterexample to the burning conjecture.
+
+Use d=6 and consider the putative cover with k=5, using radii 0 through 4. For the largest three radii 2, 3, 4 the exact match caps for an uncovered word are 3, 2, 1. The relaxed bound c=d-k+2 is 3 for each. Restrict to the face with the first three symbols fixed at 000 and each of the other three coordinates binary on symbols 0,1. Write their respective zero probabilities x,y,z. Set the three centres to 002002, 002020, 002200 (one centre at each of the listed radii).
+
+Expected matches are 2+x+y, 2+x+z, and 2+y+z. Hence the midpoint with x=y=z=1/2 is an extreme point under the relaxed caps: the three equations x+y=x+z=y+z=1 are independent and their unique solution is this midpoint. Its minimal support face has dimension 3. Each row can match four positions on a vertex of that face, so no row is safe to drop under the exact thresholds 3,2,1. Yet even the entire face, hence every proper subface, is infeasible for the tightened constraints: the radius-4 centre matches two already pinned positions, exceeding its exact cap 1.
+
+The implication “every relaxed extreme point admits a safe drop or a tightened descent” is therefore false. A viable iteration must preserve tightened feasibility or retain a way to undo fixed symbols. The case above does not rule out either strengthened method, and places no new bound on b(H(d,3)).
