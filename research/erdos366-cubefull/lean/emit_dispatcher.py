@@ -60,9 +60,19 @@ theorem Hard.box {x : Vector} (h : Hard x) : ∀ j, 0 ≤ x j ∧ x j ≤ 1 := b
   have e₀ := h.budget₀
   have e₁ := h.budget₁
   simp only [W₀,W₁] at e₀ e₁
-  fin_cases j <;>
-    linarith only [e₀,e₁,h.nonnegative 0,h.nonnegative 1,h.nonnegative 2,
-      h.nonnegative 3,h.nonnegative 4,h.nonnegative 5]
+  fin_cases j
+  · change x 0 ≤ 1
+    linarith only [e₀, h.nonnegative 0, h.nonnegative 1, h.nonnegative 2]
+  · change x 1 ≤ 1
+    linarith only [e₀, h.nonnegative 0, h.nonnegative 1, h.nonnegative 2]
+  · change x 2 ≤ 1
+    linarith only [e₀, h.nonnegative 0, h.nonnegative 1, h.nonnegative 2]
+  · change x 3 ≤ 1
+    linarith only [e₁, h.nonnegative 3, h.nonnegative 4, h.nonnegative 5]
+  · change x 4 ≤ 1
+    linarith only [e₁, h.nonnegative 3, h.nonnegative 4, h.nonnegative 5]
+  · change x 5 ≤ 1
+    linarith only [e₁, h.nonnegative 3, h.nonnegative 4, h.nonnegative 5]
 
 '''
 
