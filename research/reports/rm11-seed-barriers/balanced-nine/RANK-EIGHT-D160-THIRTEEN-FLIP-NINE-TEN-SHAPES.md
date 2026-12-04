@@ -33,7 +33,20 @@ At full rank the new opposite-size replays give:
 
 At count nine the two templates have full affine rank, with positive extra mask 15 or 3. All 117,504 opposite mean checks at that count fail.
 
-The short-side choice can therefore be restricted to size nine with at least ten corrections, or size ten at full rank, in both cases with at most one pair.
+## Ten-site counts through seven
+
+With one collapsed pair allowed and 17 sites on the opposite side, exhaustive exact cardinality cuts, phase rank, signed pins, and opposite radical means reject every screened template through seven corrections. The search deduplicates selected positive corrections by permuting coordinates within classes preserving both extra masks and the peak. Once at most two negative corrections remain, the required support XOR determines the last point from the first. Both steps preserve all feasible rows up to the stated symmetry.
+
+| Count | Template groups | Scalar | Rank six | Pins | Opposite means rejected |
+|---:|---:|---:|---:|---:|---:|
+|2|3|16|12|0|0|
+|3|5|0|0|0|0|
+|4|7|1,968|1,038|0|0|
+|5|10|4,603|3,273|396|792|
+|6|13|186,285|144,724|7,022|11,070|
+|7|11|483,624|409,839|22,123|32,164|
+
+The short-side choice can therefore be restricted to size nine with at least ten corrections, or size ten with at least eight corrections, in both cases with at most one pair.
 
 ```bash
 cd exploratory
@@ -47,4 +60,9 @@ g++ -O3 -std=c++20 rank-eight-d160-full-nine-ten-cuts.cpp -o /tmp/rm9-short-cuts
 /tmp/rm9-short-cuts 13 9 3 -1 1 0 1
 g++ -O3 -std=c++20 rank-eight-d160-w13-size9-r6-k8-circuit.cpp -o /tmp/rm9-short-circuit
 R6_TOTAL=13 R6_MAXP=1 /tmp/rm9-short-circuit 8 0 15 51 72 1 1 1 0
+python3 rank-eight-d160-w13-full-nine-ten-screen.py 10 |
+  awk '$3 <= 7 {print $3,$4,$5,$6,$7}' |
+  sort -u | while read -r k x y a b; do
+    /tmp/rm9-short-cuts 13 "$k" "$x" "$y" "$a" "$b" 1
+  done
 ```
