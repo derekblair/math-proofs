@@ -81,3 +81,17 @@ done </tmp/rm9-small-flip-replay.manifest
 ```
 
 The combined 715-row replay manifest, in numeric tuple order, has SHA-256 `ad82acf1083c546efda8abf9d82cf172271543b3c9fee3c88e1f1b074559dc6b`. Every row matched a completed exact replay, with zero survivors.
+
+
+## The fourteen-site case at one flip is excluded
+
+The [covering bank and signed-kernel replay](RANK-EIGHT-D160-FIVE-FLIP-FOURTEEN-SITE-REPLAY.md) apply with total count one and a different opposite side, of size 25. The 779,831-coordinate cover gives 1,562 scalar-screen rows. The radical screen leaves 1,450; exact signed-kernel equivalence drops 1,356. The remaining 94 representatives include all 57 conservatively undeduplicated large-color cases.
+
+| Local count | Representatives | Scalar placements | Rank-six phases | Opposite mean checks | Survivors |
+|---:|---:|---:|---:|---:|---:|
+|0|17|17|17|17|0|
+|1|77|77|57|8|0|
+
+Thus the one-flip branch has minimum side size fifteen. Repeating the exact 39-site weight enumeration at that minimum leaves 1,177 admissible enumerators. Each has at least **21 directions of size exactly sixteen** (regardless of how many size-fifteen directions it has). With one correction, no direction uses a collapsed pair. It now suffices to exclude full-rank unpaired sides of size exactly sixteen; no separate fifteen-site opposite replay is necessary. The one-flip branch is not closed here. The earlier three-flip statement is unchanged.
+
+For the fourteen-site replay, follow the linked covering recipe but replace the filter total from 5 to 1 in both filters and the first awk output field, and compile the final checker after activating `TOTAL==1` as in the recipe above. The ordered representative manifest has SHA-256 `72d133eaf77f7bf8f8cf3d430acd412c9db861bdede80fc2f99ec8f08721c411`. The weight replay is `/tmp/rm9-shelf-cap 39 15 16 0 15`; it prints `single-min=21`.
