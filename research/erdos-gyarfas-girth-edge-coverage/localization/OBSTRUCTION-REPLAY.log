@@ -1,0 +1,8 @@
+L=7 n=9 m=11 cycles={4: 2, 7: 4}; opposite witnesses legal
+L=9 n=13 m=15 cycles={6: 2, 9: 4}; opposite witnesses legal
+L=17 n=29 m=31 cycles={14: 2, 17: 4}; opposite witnesses legal
+L=33 n=61 m=63 cycles={30: 2, 33: 4}; opposite witnesses legal
+L=65 n=125 m=127 cycles={62: 2, 65: 4}; opposite witnesses legal
+L=129 n=253 m=255 cycles={126: 2, 129: 4}; opposite witnesses legal
+L=257 n=509 m=511 cycles={254: 2, 257: 4}; opposite witnesses legal
+six-branch equality cores at L=9, by literal girth: {4: 32, 5: 24, 6: 8}
