@@ -1,7 +1,7 @@
-Pinned Mathlib: 56a005855ea17e0b0958f73ec801ae140b0a1679
-Command: lake env lean --trust=0 -DwarningAsError=true Sorting.lean
-Exit: 0
-Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Lean 4.35.0; Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+Command: lake env lean --trust=0 -DwarningAsError=true <absolute-path-to-Sorting.lean>
+Exit 0. SHA-256 (Sorting.lean): f1d573b6cdf1b89d4194f3b592f288c9130cf70eb28c10765bb5a180b1e3a80a
+
 'Mathproofs.MatrixExponent.Batcher.merge_count' depends on axioms: [propext, Quot.sound]
 'Mathproofs.MatrixExponent.Batcher.sort_count' depends on axioms: [propext, Quot.sound]
 'Mathproofs.MatrixExponent.Batcher.merge_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -19,4 +19,4 @@ Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d
 'Mathproofs.MatrixExponent.Batcher.execute_layer_split_zero_arc' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-6e85252e58066a1d5025d1042ece951b56e6fb9299da1a64a22d759a9dc883b8   Sorting.lean
+'Mathproofs.MatrixExponent.Batcher.execute_merge_bool_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
