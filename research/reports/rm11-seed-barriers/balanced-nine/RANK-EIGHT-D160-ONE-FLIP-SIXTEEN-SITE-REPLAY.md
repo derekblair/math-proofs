@@ -1,5 +1,7 @@
 # One flip is excluded at half-distance 160
 
+> **Coverage audit: examination in progress.** The original opposite-side replay for sizes 14–16 used a positive-site orbit key that did not fix all extra sites. It could omit inequivalent cases. Any size 14–16 exclusion below is withdrawn until the strengthened key has been replayed over the full manifest. The independent affine-code counts, unsigned covers, scalar/radical filters, and results through size 13 are unchanged. The overall cap of 160 is unchanged.
+
 The completed replay excludes the one-flip branch. The [reduction through fourteen sites](RANK-EIGHT-D160-ONE-THREE-FLIP-FOURTEEN-SITE-MINIMUM.md) requires an unpaired sixteen-site side if the one-flip branch survives. The global cap stays 160. Nothing here is a Lean verification.
 
 ## Cover
