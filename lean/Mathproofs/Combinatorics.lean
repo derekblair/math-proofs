@@ -12,3 +12,4 @@ import Mathproofs.Combinatorics.HammingBurningCertificates
 import Mathproofs.Combinatorics.HammingBurningExact12
 import Mathproofs.Combinatorics.HammingBurningExact25
 import Mathproofs.Combinatorics.TernaryBandDisjoint
+import Mathproofs.Combinatorics.TernaryBandMarginals
