@@ -2,7 +2,7 @@
 
 All four explicitly cited 682-edge odd-square edge sets of the Minamoto
 paper are local optima against **any** edge additions accompanied by at
-most nine deletions. The same check through seven deletions succeeds
+most nine deletions. The same check through eight deletions succeeds
 on all 49 seeds in their four connected zero-energy single-vertex
 gauge components. These are local exclusions, not a statement about
 all odd-square optima or the unrestricted 683 candidate. No Lean
@@ -16,7 +16,7 @@ Run within this directory:
     g++ -O3 -std=c++20 radius_partial.cpp -o radius
     for r in 7 8 9; do echo "radius $r"; ./radius "$r" < ALL4.in; done
     python gauge_components.py
-    ./radius 7 < GAUGE.in
+    ./radius 8 < GAUGE.in
 
 The four seeds read by pack_radius.py are validated on all 1,792
 squares. The component search ends with four pairwise disjoint
@@ -25,7 +25,7 @@ at each encountered state; vertex flips preserve odd-square parity
 and the size exactly if and only if the current degree is four.
 Explicit literal square checks run for every new state, and GAUGE.in
 contains the 45 extra labelled states in deterministic order.
-PARTIAL.log and GAUGE-7.log contain the complete negative outputs.
+PARTIAL.log, GAUGE-7.log and GAUGE-8.log contain the complete negative outputs.
 The two additional input arrays come from the positive_edges fields
 of q8_B_witnesses.json in Minamoto's MIT-licensed repository (upstream
 Git blob 8376c92039711900aad78de1e58c613b15aace0c).

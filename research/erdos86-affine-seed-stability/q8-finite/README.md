@@ -6,7 +6,9 @@ companion to the asymptotic construction barriers.
 
 [New explicit 682-edge witness](NONODD-682.md): minimum degree five
 and twelve even squares. It reaches the known lower bound outside
-the odd-square subclass, without deciding the exact maximum.
+the odd-square subclass, without deciding the exact maximum. See also the
+[connector closure](CONNECTOR-WALK.md) and the [complete finite facet-pool
+optimizations](CLUSTER.md).
 
 1. [Analytic defect exclusion](DEFECTS-23.md): any 683-edge square-free Q8
    graph has at least **23 even squares**, not just at least one. It
@@ -14,9 +16,9 @@ the odd-square subclass, without deciding the exact maximum.
    square cocycles through weight 21. The code supplies controls, not the
    proof. No Lean or independent review yet.
 2. [Exact local optima](RADIUS9.md): each of four published 682-edge
-   seeds has no unrestricted improvement after deleting up to nine seed
-   edges; all 49 single-vertex gauge variants have no improvement up to
-   seven deletions. These are local exclusions, not all odd-square optima.
+   seeds has no unrestricted improvement after deleting at most nine seed
+   edges; all 49 single-vertex gauge variants have no improvement through
+   eight deletions. These are local exclusions, not all odd-square optima.
    The original Python replay checks two seeds through six deletions.
 3. Splicing two fixed square-free parallel facets reduces exactly to
    finding the largest independent vertex set in their intersection:
