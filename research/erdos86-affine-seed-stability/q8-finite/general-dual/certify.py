@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the general 683-edge, <=29-even-square separation using exact arithmetic."""
+"""Verify the general 683-edge, <=31-even-square separation using exact arithmetic."""
 from fractions import Fraction as F
 from math import comb
 from itertools import combinations, combinations_with_replacement, permutations
@@ -10,7 +10,7 @@ here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here.parent))
 from four_face_glue_check import E3,E4,D4,faces,S4,G4,J3,J4,kind,keys
 from edge_hist_glue import canonical,state_index
-cap=29; w=json.loads((here/'GLOBAL-DUAL.json').read_text())
+cap=31; w=json.loads((here/'GLOBAL-DUAL.json').read_text())
 S=state_index(); n=28; core=109; k=118
 Cv=[735,534,333,177,66,0,0,105,345]
 bv=[40,30,20,11,4,0,0,5,16]
@@ -122,7 +122,8 @@ for pr in P:
 upper_dn=max(x+y+(z+o)*(cap if z+o>0 else max(6,1+j+k))-o*(1+j+k)
              for j,x in bucket.items() for k,y in bucket.items() if 1+j+k<=cap)
 uc=coef[core]
-upper_u=max(F(0),uc)*((cap-23)//2)
+assert uc>=0
+upper_u=uc*((cap-23)//2)
 def f(i):return Y.get(n+i,0)
 W={t:f(120+i) for i,t in enumerate(S)}
 B=list(root_domain());assert len(B)==1751
@@ -131,7 +132,7 @@ bmax=[max(sum(-W[t]*v for t,v in q.items())+
           for r_,h,q,a,b in B if r_==r) for r in (0,1)]
 upper_b=341*bmax[0]+683*bmax[1]
 left=righthand-upper_pair-upper_q3-upper_dn-upper_u-upper_b
-assert left==18140089
+assert left==2699749
 if len(sys.argv)>1 and sys.argv[1]=='--price':
  print(*[f(j) for j in range(100)])
  print(*[kind.get(j,-1) for j in range(4096)])
@@ -161,9 +162,16 @@ else:
  assert 'marked 26135353; ordered layer pairs 179136; scored 26135353' in log
  scores={int(a):int(b) for a,b in re.findall(r'^(\d+) max (-?\d+)$',log,re.M)}
  assert set(scores)==set(range(25))
- assert all(9*v<=18+167686*e for e,v in scores.items())
- upper=1120*2+F(167686,9)*15*cap
+ assert all(v<=6 for e,v in scores.items() if e<16)
+ assert max(scores.values())==335374
+ # With k chosen 16-subsets from high-score Q4s, their pairwise
+ # intersections are at most six elements. Cauchy on <=31 squares
+ # gives (256-6*31) k <= 10*31 when k>0.
+ assert 256-6*cap>0
+ kmax=10*cap//(256-6*cap)
+ assert kmax==4
+ upper=1120*6+kmax*max(scores.values())
  margin=left-upper
- assert margin==F(30099077,3)>0
+ assert margin==1351533>0
  print('degree profiles',len(P),'ambient edge roots',len(B),'exact remaining target',left)
- print('all four-faces upper',upper,'strict separation margin',margin)
+ print('high-score four-faces <=',kmax,'all four-faces upper',upper,'strict separation margin',margin)

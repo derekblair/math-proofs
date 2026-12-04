@@ -1,7 +1,7 @@
-# At least 31 even squares in any 683-edge candidate in Q8
+# At least 33 even squares in any 683-edge candidate in Q8
 
 Any square-free spanning subgraph of Q8 with 683 retained edges
-has at least **31 even coordinate squares**. An even square has
+has at least **33 even coordinate squares**. An even square has
 zero or two retained edges. This is an unconditional constraint
 on the outstanding **683-edge case**: unlike the separate
 degree-five/six certificate, it applies to every degree profile.
@@ -12,11 +12,10 @@ computer-assisted and is not formalized in Lean.
 
 Write E for the number of even squares, z for empty squares, and
 o for squares containing precisely two opposite retained edges.
-We use the earlier checked bounds z≥6 and E≥23
-([empty squares](../EMPTY6.md), [even-square bound](../DEFECTS-23.md)).
+We use the [earlier checked empty-square bound](../EMPTY6.md) z≥6. No prior lower bound on E is used.
 E is odd because an edge belongs to seven squares and there are
 1792 coordinate squares in all. Set u=(E−23)/2. Suppose for a
-contradiction that E≤29, so 0≤u≤3. The exact sum of the local
+contradiction that E≤31, so u≤4. The exact sum of the local
 even-square counts over the 1120 coordinate four-faces is
 15E=345+30u.
 
@@ -86,10 +85,10 @@ right-hand sides. To upper-bound that same expression, we maximize
 the pair counts in their respective allowed intervals; use total
 three-face mass 1792; use the exhaustive parity profile roster,
 grouped by its defect penalty and linked by o=z−1−penalty with
-z between 6 and E; range over 0≤u≤3; and bound ambient-root
+z between 6 and E; use u≤4 with its nonnegative coefficient; and bound ambient-root
 contributions separately over retained and missing root orbits.
 It remains necessary that the contribution of the four-faces
-be at least 18,140,089 in the integer scale.
+be at least 2,699,749 in the integer scale.
 
 The exact C++ pricing program splits each four-face into two
 square-free three-cube layers, reduces the ordered layer pair
@@ -102,14 +101,25 @@ features are invariant under simultaneous relabelling, and the
 connector choice has no symmetry restriction after the layer
 pair is chosen. All 179,136 ordered layer-pair orbits and all
 26,135,353 marked completions are scored, **including those with
-an isolated vertex**. The complete integer maxima show that any
-four-face with e even squares has score at most
+an isolated vertex**. The exact maxima are at most 6 for every
+four-face with fewer than 16 even squares, and at most 335,374
+over all four-faces.
 
-    2 + (167686/9) e.
+## A cap on simultaneous high scores
 
-Summing and using Σe≤15·29 bounds the four-face contribution by
-24,321,190/3. The strict positive separation margin is
-30,099,077/3, contradicting the hypothesized E≤29.
+Distinct coordinate four-faces meet in at most a three-face, so
+they share at most six squares. If k four-faces have scores above
+6, choose 16 even squares from each. Let a_s be the number of these
+chosen subsets containing an even square s. We have Σa_s=16k.
+The total of a_s squared counts the incidences plus twice the
+intersections of the chosen subsets, hence is at most
+16k+6k(k−1)=6k²+10k. With at most 31 even squares in the whole
+graph, Cauchy–Schwarz gives (16k)²≤31(6k²+10k), so k≤4
+(the zero case already qualifies).
+
+It follows that the total four-face score is at most
+1120·6+4·335374=1,348,216. The strict integer separation margin is
+1,351,533, contradicting the hypothesized E≤31.
 
 Run `bash replay.sh` with Python 3.10+ and a C++17 compiler. No
 numerical solver, original phase-I discovery data, or precomputed
