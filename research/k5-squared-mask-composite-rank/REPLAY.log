@@ -1,0 +1,1 @@
+{'cases': 12, 'supportRankChecks': 24, 'weightedSupportRankChecks': 12, 'pairPartitionRanks': 180, 'wedgeRanks': 360, 'allLiveEdges': 8340, 'lastMinWedgeRank': 8, 'lastCompositeRanks': [4, 21, 21, 56, 98, 77, 56, 98, 77, 98, 98, 49, 77, 77, 98]}
