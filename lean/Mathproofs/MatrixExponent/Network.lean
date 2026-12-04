@@ -602,6 +602,208 @@ theorem fork3_full_assignment (u : Fin 4 → Bool) (t : Bool) :
 #print axioms eval_fork3
 #print axioms volume_fork3
 
+/-- Ports for the splitter chain: input, one tap per vertex, and final output. -/
+abbrev ChainPort (n : ℕ) := Option (Fin (n + 1)) ⊕ Unit
+
+def chainLayout (n : ℕ) :
+    (Σ _ : Fin (n + 1), Fin 3) ≃ ChainPort n ⊕ (Fin n × Bool) where
+  toFun
+    | ⟨v, s⟩ =>
+      if s = 0 then
+        if h : v.val = 0 then .inl (.inl none)
+        else .inr (⟨v.val - 1, by omega⟩, true)
+      else if s = 1 then .inl (.inl (some v))
+      else
+        if h : v.val < n then .inr (⟨v.val, h⟩, false)
+        else .inl (.inr ())
+  invFun
+    | .inl (.inl none) => ⟨0, 0⟩
+    | .inl (.inl (some v)) => ⟨v, 1⟩
+    | .inl (.inr ()) => ⟨⟨n, by omega⟩, 2⟩
+    | .inr (i, false) => ⟨i.castSucc, 2⟩
+    | .inr (i, true) => ⟨i.succ, 0⟩
+  left_inv := by
+    rintro ⟨v, s⟩
+    have hs : s = 0 ∨ s = 1 ∨ s = 2 := by fin_cases s <;> decide
+    rcases hs with rfl | rfl | rfl
+    · by_cases h : v.val = 0
+      · have hz : v = 0 := Fin.ext h
+        subst v
+        rfl
+      · have hv : (⟨v.val - 1, by omega⟩ : Fin n).succ = v := by
+          apply Fin.ext
+          simp only [Fin.val_succ]
+          omega
+        simp [h, hv]
+    · rfl
+    · by_cases h : v.val < n
+      · simp [h]
+      · have hv : (⟨n, by omega⟩ : Fin (n + 1)) = v := by
+          apply Fin.ext
+          change n = v.val
+          omega
+        simp [h, hv]
+  right_inv := by
+    rintro ((v | ⟨⟩) | ⟨i, f⟩)
+    · cases v <;> rfl
+    · simp
+    · cases f
+      · simp
+      · simp
+
+/-- n+1 splitter vertices, n internal connections, and n+3 exterior wires. -/
+abbrev chain [CommSemiring R] (n : ℕ) : Network.{r,0,0,0} R (ChainPort n) where
+  Vertex := Fin (n + 1)
+  Internal := Fin n
+  vertexFintype := inferInstance
+  internalFintype := inferInstance
+  arity := fun _ => 3
+  port := chainLayout n
+  table := fun _ (u : Fin 3 → Bool) => if u 1 = u 0 ∧ u 2 = u 0 then 1 else 0
+
+theorem volume_chain [CommSemiring R] (n : ℕ) : (chain (R := R) n).volume = 3*n+4 := by
+  change Fintype.card (Fin (n+1)) + Fintype.card (Fin n) +
+    Fintype.card (Option (Fin (n+1)) ⊕ Unit) = _
+  simp
+  omega
+
+#print axioms chainLayout
+#print axioms volume_chain
+
+abbrev ChainInput {n : ℕ} [CommSemiring R] (u : ChainPort n → Bool)
+    (b : Fin n → Bool) (v : Fin (n+1)) :=
+  (chain (R := R) n).slotValue u b ⟨v,(0 : Fin 3)⟩
+
+abbrev ChainOutput {n : ℕ} [CommSemiring R] (u : ChainPort n → Bool)
+    (b : Fin n → Bool) (v : Fin (n+1)) :=
+  (chain (R := R) n).slotValue u b ⟨v,(2 : Fin 3)⟩
+
+theorem chain_input_zero {n : ℕ} [CommSemiring R] (u : ChainPort n → Bool) (b : Fin n → Bool) :
+    ChainInput (R := R) u b 0 = u (.inl none) := by
+  rfl
+
+theorem chain_input_succ {n : ℕ} [CommSemiring R] (u : ChainPort n → Bool) (b : Fin n → Bool)
+    (i : Fin n) :
+    ChainInput (R := R) u b i.succ = b i := by
+  have h := (chainLayout n).apply_symm_apply (.inr (i,true))
+  change (chainLayout n) ⟨i.succ,0⟩ = _ at h
+  change (match (chainLayout n) ⟨i.succ,0⟩ with
+    | .inl x => u x
+    | .inr p => b p.1) = _
+  rw [h]
+
+theorem chain_output_cast {n : ℕ} [CommSemiring R] (u : ChainPort n → Bool) (b : Fin n → Bool)
+    (i : Fin n) :
+    ChainOutput (R := R) u b i.castSucc = b i := by
+  have h := (chainLayout n).apply_symm_apply (.inr (i,false))
+  change (chainLayout n) ⟨i.castSucc,2⟩ = _ at h
+  have hp : (chain (R := R) n).port ⟨i.castSucc,(2 : Fin 3)⟩ = _ := h
+  unfold ChainOutput slotValue
+  rw [hp]
+
+theorem chain_output_last {n : ℕ} [CommSemiring R] (u : ChainPort n → Bool) (b : Fin n → Bool) :
+    ChainOutput (R := R) u b (Fin.last n) = u (.inr ()) := by
+  have h := (chainLayout n).apply_symm_apply (.inl (.inr ()))
+  change (chainLayout n) ⟨Fin.last n,2⟩ = _ at h
+  have hp : (chain (R := R) n).port ⟨Fin.last n,(2 : Fin 3)⟩ = _ := h
+  unfold ChainOutput slotValue
+  rw [hp]
+
+theorem chain_tap {n : ℕ} [CommSemiring R] (u : ChainPort n → Bool) (b : Fin n → Bool)
+    (v : Fin (n+1)) :
+    (chain (R := R) n).slotValue u b ⟨v,(1 : Fin 3)⟩ = u (.inl (some v)) := by
+  rfl
+
+theorem chain_assignment {n : ℕ} [CommSemiring R] (u : ChainPort n → Bool) (b : Fin n → Bool) :
+    (∀ v, u (.inl (some v)) = ChainInput (R := R) u b v ∧
+      ChainOutput (R := R) u b v = ChainInput (R := R) u b v) ↔
+    (∀ i, b i = u (.inl none)) ∧
+      (∀ v, u (.inl (some v)) = u (.inl none)) ∧ u (.inr ()) = u (.inl none) := by
+  constructor
+  · intro h
+    have propagate : ∀ t (ht : t < n+1), ChainInput (R := R) u b ⟨t,ht⟩ = u (.inl none) := by
+      intro t
+      induction t with
+      | zero =>
+          intro ht
+          exact chain_input_zero (R := R) u b
+      | succ t ih =>
+          intro ht
+          have hi : t < n := by omega
+          let i : Fin n := ⟨t,hi⟩
+          calc
+            ChainInput (R := R) u b ⟨t+1,ht⟩ = b i := chain_input_succ (R := R) u b i
+            _ = ChainOutput (R := R) u b i.castSucc := (chain_output_cast (R := R) u b i).symm
+            _ = ChainInput (R := R) u b i.castSucc := (h i.castSucc).2
+            _ = u (.inl none) := ih (by omega)
+    refine ⟨?_, ?_, ?_⟩
+    · intro i
+      rw [← chain_input_succ (R := R) u b i]
+      exact propagate i.succ.val i.succ.isLt
+    · intro v
+      exact (h v).1.trans (propagate v.val v.isLt)
+    · rw [← chain_output_last (R := R) u b]
+      exact (h (Fin.last n)).2.trans (propagate n (by omega))
+  · rintro ⟨hb, ht, hl⟩ v
+    have hinput : ChainInput (R := R) u b v = u (.inl none) := by
+      refine Fin.cases ?_ (fun i => ?_) v
+      · exact chain_input_zero (R := R) u b
+      · rw [chain_input_succ, hb]
+    have houtput : ChainOutput (R := R) u b v = u (.inl none) := by
+      refine Fin.lastCases ?_ (fun i => ?_) v
+      · rw [chain_output_last, hl]
+      · rw [chain_output_cast, hb]
+    exact ⟨(ht v).trans hinput.symm, houtput.trans hinput.symm⟩
+
+theorem eval_chain [CommSemiring R] (n : ℕ) (u : ChainPort n → Bool) :
+    (chain (R := R) n).eval u =
+      if (∀ v : Fin (n+1), u (.inl (some v)) = u (.inl none)) ∧
+        u (.inr ()) = u (.inl none) then 1 else 0 := by
+  classical
+  let hit := (∀ v : Fin (n+1), u (.inl (some v)) = u (.inl none)) ∧
+    u (.inr ()) = u (.inl none)
+  let b₀ : Fin n → Bool := fun _ => u (.inl none)
+  let localGood (b : Fin n → Bool) (v : Fin (n+1)) :=
+    u (.inl (some v)) = ChainInput (R := R) u b v ∧
+      ChainOutput (R := R) u b v = ChainInput (R := R) u b v
+  have hw (b : Fin n → Bool) :
+      (∏ v : Fin (n+1), (if localGood b v then 1 else 0 : R)) =
+        if b = b₀ ∧ hit then 1 else 0 := by
+    have ha : (∀ v, localGood b v) ↔ b = b₀ ∧ hit := by
+      rw [show (∀ v, localGood b v) ↔ ((∀ i, b i = u (.inl none)) ∧ hit) from
+        chain_assignment (R := R) u b]
+      simp only [b₀, funext_iff]
+    by_cases h : ∀ v, localGood b v
+    · rw [ite_eq_left (ha.mp h)]
+      simp only [h, ite_true, Finset.prod_const_one]
+    · obtain ⟨v,hv⟩ := not_forall.mp h
+      rw [ite_eq_right (fun hd => h (ha.mpr hd)), Finset.prod_eq_zero (Finset.mem_univ v)]
+      simp [hv]
+  have hf (b : Fin n → Bool) (v : Fin (n+1)) :
+      (chain (R := R) n).table v (fun s => (chain (R := R) n).slotValue u b ⟨v,s⟩) =
+        if localGood b v then 1 else 0 := by
+    change (if (chain (R := R) n).slotValue u b ⟨v,(1 : Fin 3)⟩ =
+      ChainInput (R := R) u b v ∧ ChainOutput (R := R) u b v = ChainInput (R := R) u b v
+      then 1 else 0 : R) = _
+    rw [chain_tap]
+  change (chain (R := R) n).eval u = (if hit then 1 else 0)
+  calc
+    (chain (R := R) n).eval u =
+      ∑ b : Fin n → Bool, (if b = b₀ ∧ hit then 1 else 0 : R) := by
+      unfold eval
+      refine Finset.sum_equiv (Equiv.refl (Fin n → Bool)) (by simp) ?_
+      intro b _
+      trans (∏ v : Fin (n+1), (if localGood b v then 1 else 0 : R))
+      · apply Finset.prod_congr rfl
+        intro v _
+        exact hf b v
+      · exact hw b
+    _ = _ := by
+      by_cases hh : hit <;> simp [hh]
+
+#print axioms chain_assignment
+#print axioms eval_chain
+
 end Network
 
 #print axioms Network.twice_volume_le_five_size
