@@ -902,3 +902,224 @@ theorem at_most_two_deficient_core_competitor [DecidableEq V]
 #print axioms one_defect_competitor
 #print axioms at_most_two_deficient_core_competitor
 end EGIdentification
+
+namespace EGIdentification
+universe u
+variable {V : Type u}
+
+theorem single_restricted_roster [DecidableEq V] (p : V)
+    (xs : List V) (hn : xs.Nodup) (hfull : ∀ x, x∈xs) :
+    ∃ ys : List (Old p p), ys.Nodup ∧ (∀ y, y∈ys) ∧ ys.length+1=xs.length := by
+  let rem := xs.erase p
+  have hrem (x : V) : x∈rem ↔ x≠p := by
+    simp [rem,hn.mem_erase_iff,hfull]
+  let cast := fun x : {x // x∈rem} =>
+    (⟨x.val,(hrem x.val).mp x.property,(hrem x.val).mp x.property⟩ : Old p p)
+  refine ⟨rem.attach.map cast,?_,?_,?_⟩
+  · apply nodup_map_inj _ _ _ (nodup_attach_of_nodup rem (hn.erase p))
+    intro x y h
+    exact Subtype.ext (congrArg (fun z : Old p p => z.val) h)
+  · intro x
+    have hx := (hrem x.val).mpr x.property.1
+    exact List.mem_map.mpr ⟨⟨x.val,hx⟩,List.mem_attach _ _,rfl⟩
+  · simp only [List.length_map,List.length_attach,rem,List.length_erase_of_mem (hfull p)]
+    have := List.length_pos_of_mem (hfull p)
+    omega
+
+theorem deficiency_preserved_by_pruning (A : V → V → Prop) (p : V)
+    (hs : ∀ x y, A x y → A y x) (hp : ¬ TwoNeighbors A p) (hd : AtMostTwoDeficient A) :
+    AtMostTwoDeficient (RAdj A p p) := by
+  intro a b c ha hb hc
+  have hpd : ¬ ThreeNeighbors A p := fun h => hp (three_to_two h)
+  have new_adj (x : Old p p) (hx : ¬ ThreeNeighbors (RAdj A p p) x)
+      (h : ThreeNeighbors A x.val) : A p x.val := by
+    apply Classical.byContradiction
+    intro hnot
+    apply hx
+    apply restrict_three A p p x h
+    intro z hz
+    have hn : z≠p := fun hz' => hnot (hs _ _ (hz' ▸ hz))
+    exact ⟨hn,hn⟩
+  have one_new (x y : Old p p) (hx : ¬ ThreeNeighbors (RAdj A p p) x)
+      (hy : ¬ ThreeNeighbors (RAdj A p p) y) (hne : x.val≠y.val)
+      (hx' : ThreeNeighbors A x.val) : ¬ ThreeNeighbors A y.val := by
+    intro hy'
+    exact hp ⟨x.val,y.val,hne,new_adj x hx hx',new_adj y hy hy'⟩
+  apply Classical.byContradiction
+  intro hbad
+  have hab : a.val≠b.val := fun h => hbad (Or.inl (Subtype.ext h))
+  have hac : a.val≠c.val := fun h => hbad (Or.inr (Or.inl (Subtype.ext h)))
+  have hbc : b.val≠c.val := fun h => hbad (Or.inr (Or.inr (Subtype.ext h)))
+  by_cases ha' : ThreeNeighbors A a.val
+  · have hb' := one_new a b ha hb hab ha'
+    have hc' := one_new a c ha hc hac ha'
+    exact (hd p b.val c.val hpd hb' hc').elim (Ne.symm b.property.1)
+      (fun h => h.elim c.property.1.symm hbc)
+  · by_cases hb' : ThreeNeighbors A b.val
+    · have hc' := one_new b c hb hc hbc hb'
+      exact (hd p a.val c.val hpd ha' hc').elim a.property.1.symm
+        (fun h => h.elim c.property.1.symm hac)
+    · exact (hd p a.val b.val hpd ha' hb').elim a.property.1.symm
+        (fun h => h.elim b.property.1.symm hab)
+
+theorem roster_three_impossible (A : V → V → Prop) (hi : ∀ x, ¬A x x)
+    (hd : AtMostTwoDeficient A) (xs : List V) (hn : xs.Nodup)
+    (hfull : ∀ x, x∈xs) : xs.length≠3 := by
+  intro hlen
+  cases xs with
+  | nil => simp at hlen
+  | cons a xs => cases xs with
+    | nil => simp at hlen
+    | cons b xs => cases xs with
+      | nil => simp at hlen
+      | cons c xs =>
+        have hx : xs=[] := by
+          apply List.eq_nil_of_length_eq_zero
+          simp only [List.length_cons] at hlen
+          omega
+        subst xs
+        have hlabels (x : V) : x=a ∨ x=b ∨ x=c := by
+          simpa using hfull x
+        have deficient (x : V) : ¬ ThreeNeighbors A x := by
+          rintro ⟨y,z,w,hyz,hyw,hzw,hy,hz,hw⟩
+          have xy : y ≠ x := fun e => hi x (e ▸ hy)
+          have xz : z ≠ x := fun e => hi x (e ▸ hz)
+          have xw : w ≠ x := fun e => hi x (e ▸ hw)
+          have ha := hlabels x
+          have hb := hlabels y
+          have hc := hlabels z
+          have hwd := hlabels w
+          grind
+        have hab : a≠b := fun h => (List.nodup_cons.mp hn).1 (h ▸ List.mem_cons_self)
+        have hac : a≠c := fun h => (List.nodup_cons.mp hn).1
+           (List.mem_cons_of_mem _ (h ▸ List.mem_cons_self))
+        have hbc : b≠c := fun h => (List.nodup_cons.mp (List.nodup_cons.mp hn).2).1
+           (h ▸ List.mem_cons_self)
+        exact (hd a b c (deficient a) (deficient b) (deficient c)).elim hab
+          (fun h => h.elim hac hbc)
+
+/-- Iterative deletion of isolated and degree-one vertices. The
+deletion cannot introduce two new deficient vertices, and no valid
+intermediate roster can have exactly three vertices. -/
+theorem prune_to_min_degree_two [DecidableEq V]
+    (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ x y, A x y → color x≠color y) (hs : ∀ x y, A x y → A y x)
+    (hd : AtMostTwoDeficient A)
+    (xs : List V) (hn : xs.Nodup) (hfull : ∀ x, x∈xs) (hsize : 3≤xs.length) :
+    ∃ (W : Type u) (B : W → W → Prop) (c : W → Bool) (ys : List W),
+      ys.Nodup ∧ (∀ x, x∈ys) ∧ 4≤ys.length ∧ ys.length≤xs.length ∧
+      (∀ x y, B x y → B y x) ∧ (∀ x y, B x y → c x≠c y) ∧
+      (∀ x, TwoNeighbors B x) ∧ AtMostTwoDeficient B ∧
+      ∀ n, Cycle B n → Cycle A n := by
+  classical
+  have H : ∀ k : Nat, ∀ (X : Type u) [DecidableEq X]
+      (D : X → X → Prop) (col : X → Bool)
+      (_ : ∀ x y, D x y → col x≠col y) (_ : ∀ x y, D x y → D y x)
+      (_ : AtMostTwoDeficient D) (ls : List X) (_ : ls.Nodup)
+      (_ : ∀ x, x∈ls) (_ : 3≤ls.length) (_ : ls.length≤k),
+      ∃ (Y : Type u) (E : Y → Y → Prop) (cc : Y → Bool) (rs : List Y),
+        rs.Nodup ∧ (∀ x, x∈rs) ∧ 4≤rs.length ∧ rs.length≤ls.length ∧
+        (∀ x y, E x y → E y x) ∧ (∀ x y, E x y → cc x≠cc y) ∧
+        (∀ x, TwoNeighbors E x) ∧ AtMostTwoDeficient E ∧
+        ∀ n, Cycle E n → Cycle D n := by
+    intro k
+    induction k with
+    | zero =>
+      intro X _ D col hc' hs' hd' ls hls hfull' hsiz hbound
+      omega
+    | succ k ih =>
+      intro X _ D col hc' hs' hd' ls hls hfull' hsiz hbound
+      have hne := roster_three_impossible D (fun x h => hc' x x h rfl) hd' ls hls hfull'
+      by_cases hm : ∀ x, TwoNeighbors D x
+      · exact ⟨X,D,col,ls,hls,hfull',by omega,Nat.le_refl _,hs',hc',hm,hd',fun _ h => h⟩
+      · have hex : ∃ p, ¬ TwoNeighbors D p := by
+          apply Classical.byContradiction
+          intro hnone
+          apply hm
+          intro x
+          apply Classical.byContradiction
+          exact fun h => hnone ⟨x,h⟩
+        obtain ⟨p,hp⟩ := hex
+        obtain ⟨rs,hrs,hrs',hrel⟩ := single_restricted_roster p ls hls hfull'
+        obtain ⟨Y,E,cc,out,ho,hof,ho₄,hol,hos,hoc,hom,hod,he⟩ :=
+          ih (Old p p) (RAdj D p p) (fun x => col x.val)
+            (fun _ _ h => hc' _ _ h) (fun _ _ h => hs' _ _ h)
+            (deficiency_preserved_by_pruning D p hs' hp hd') rs hrs hrs' (by omega) (by omega)
+        exact ⟨Y,E,cc,out,ho,hof,ho₄,by omega,hos,hoc,hom,hod,
+          fun n h => restricted_cycle_lifts D p p n (he n h)⟩
+  exact H xs.length V A color hc hs hd xs hn hfull hsize (Nat.le_refl _)
+
+theorem at_most_two_deficient_nonempty_core_competitor [DecidableEq V]
+    (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ x y, A x y → color x ≠ color y) (hfour : ¬ Cycle A 4)
+    (hs : ∀ x y, A x y → A y x) (hmin : ∀ x, TwoNeighbors A x)
+    (hcount : AtMostTwoDeficient A)
+    (xs : List V) (hn : xs.Nodup) (hfull : ∀ x, x∈xs) (hsize : 4≤xs.length) :
+    ∃ (W : Type u) (B : W → W → Prop) (ys : List W),
+      ys.Nodup ∧ (∀ x, x∈ys) ∧ 0<ys.length ∧ ys.length≤xs.length ∧
+      (∀ x y, B x y → B y x) ∧ (∀ x, ¬ B x x) ∧ MinDegreeThree B ∧
+      ∀ n, n%2=0 → Cycle B n → Cycle A n := by
+  classical
+  by_cases hex : ∃ p, ¬ ThreeNeighbors A p
+  · obtain ⟨p,hp⟩ := hex
+    by_cases hex' : ∃ q, q≠p ∧ ¬ ThreeNeighbors A q
+    · obtain ⟨q,hqp,hq⟩ := hex'
+      have hol : ∀ x, x≠p → x≠q → ThreeNeighbors A x := by
+        intro x hx hy
+        apply Classical.byContradiction
+        intro hbad
+        exact (hcount p q x hp hq hbad).elim (fun e => hqp e.symm)
+          (fun h => h.elim (fun e => hx e.symm) (fun e => hy e.symm))
+      by_cases hadj : A p q
+      · obtain ⟨Y,B,ys,hy,hf,hlen,hs',hi,hm,he⟩ :=
+          adjacent_two_defects_competitor A color hc p q hadj hfour hs
+            (exactlyTwo_of_deficient (hmin p) hp) (exactlyTwo_of_deficient (hmin q) hq) hol xs hn hfull
+        exact ⟨Y,B,ys,hy,hf,by omega,by omega,hs',hi,hm,he⟩
+      · by_cases hcolor : color p=color q
+        · obtain ⟨hs',hi,hm,he⟩ :=
+            same_part_competitor A color hc p q hqp.symm hcolor hs (hmin p) (hmin q) hol
+          exact ⟨V,Added A p q,xs,hn,hfull,by omega,Nat.le_refl _,hs',hi,hm,
+            fun n h => (he n h).mp⟩
+        · obtain ⟨hs',hi,hm,⟨ys,hy,hf,hlen⟩,he⟩ :=
+            opposite_part_competitor A color hc p q hcolor hadj hs (hmin p) (hmin q) hol xs hn hfull
+          exact ⟨Quotient p q,QAdj A p q,ys,hy,hf,by omega,by omega,hs',hi,hm,he⟩
+    · have hold : ∀ x, x≠p → ThreeNeighbors A x := by
+        intro x hx
+        apply Classical.byContradiction
+        intro hbad
+        exact hex' ⟨x,hx,hbad⟩
+      obtain ⟨q,_,_,hs',hi,hm,he⟩ := one_defect_competitor A color hc p hs (hmin p) hold
+      exact ⟨V,Added A p q,xs,hn,hfull,by omega,Nat.le_refl _,hs',hi,hm,fun n h => (he n h).mp⟩
+  · have hm : MinDegreeThree A := by
+      intro x
+      apply Classical.byContradiction
+      intro hbad
+      exact hex ⟨x,hbad⟩
+    exact ⟨V,A,xs,hn,hfull,by omega,Nat.le_refl _,hs,fun x h => hc x x h rfl,hm,fun _ _ h => h⟩
+
+/-- Full finite shore reduction, including isolated and degree-one
+vertices. No connectivity assumption is needed. The competitor is
+explicitly nonempty and has no new even simple-cycle lengths. -/
+theorem bipartite_at_most_two_deficient_competitor [DecidableEq V]
+    (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ x y, A x y → color x≠color y) (hfour : ¬ Cycle A 4)
+    (hs : ∀ x y, A x y → A y x) (hd : AtMostTwoDeficient A)
+    (xs : List V) (hn : xs.Nodup) (hfull : ∀ x, x∈xs) (hsize : 3≤xs.length) :
+    ∃ (W : Type u) (B : W → W → Prop) (ys : List W),
+      ys.Nodup ∧ (∀ x, x∈ys) ∧ 0<ys.length ∧ ys.length≤xs.length ∧
+      (∀ x y, B x y → B y x) ∧ (∀ x, ¬ B x x) ∧ MinDegreeThree B ∧
+      ∀ n, n%2=0 → Cycle B n → Cycle A n := by
+  classical
+  obtain ⟨Y,D,c,mid,hm,hf,hlarge,hlen,hs',hc',hmin,hd',he⟩ :=
+    prune_to_min_degree_two A color hc hs hd xs hn hfull hsize
+  obtain ⟨W,B,ys,hys,hf',hpos,hlen',hs'',hi,hdeg,hcycles⟩ :=
+    at_most_two_deficient_nonempty_core_competitor D c hc' (fun h => hfour (he 4 h))
+      hs' hmin hd' mid hm hf hlarge
+  exact ⟨W,B,ys,hys,hf',hpos,Nat.le_trans hlen' hlen,hs'',hi,hdeg,
+    fun n hn' h => he n (hcycles n hn' h)⟩
+
+#print axioms bipartite_at_most_two_deficient_competitor
+#print axioms prune_to_min_degree_two
+#print axioms deficiency_preserved_by_pruning
+#print axioms roster_three_impossible
+end EGIdentification
