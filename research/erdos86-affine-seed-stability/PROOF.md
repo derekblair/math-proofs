@@ -331,3 +331,247 @@ blocking counts, charge inequality, and candidate tree directly.
 It checks random edit trajectories and uses literal subset
 enumeration for the small transitive optima, then constructs
 compatible optimal extensions in larger dimensions.
+
+## Arbitrary affine seeds are stable under deletions as well
+
+The preceding unrestricted-affine statement needs no block
+assumption even when edges are deleted. Here the argument uses
+pairwise independence, not the out-clique union bound.
+
+**Theorem 6.** Let \(S\) be any square-free affine seed as in
+the previous section, with \(k_0\) identically empty directions.
+For any square-free \(G\subseteq Q_n\) and any integer \(K\ge1\),
+\[
+  \rho(G)\le
+  \frac12+\frac{k_0+1}{2n}-\delta+\sqrt{\delta}
+              +\frac{2K+1}{n}+\frac{4(1+\delta(n-1))}{K}.
+\]
+In particular \(K=\lceil\sqrt{n+\delta n^2}\rceil\) gives
+\[
+  \rho(G)\le\frac12+\frac{k_0}{2n}-\delta
+                      +7\sqrt{\delta+1/n}+\frac4n .
+\]
+Thus a near-half affine starting graph with \(o(n)\) empty
+directions cannot be edited to a constant surplus by deleting
+a vanishing fraction of ambient edges, even with arbitrary
+additions and without the block restriction.
+
+### Proof
+
+Ignore additions in the constant directions initially: the
+\(k_0\) empty directions can contribute at most \(k_0m\) added
+edges. As before, the seed has at most \((n-k_0+1)m/2\) edges,
+because two identically full directions would make a square.
+
+For a nonconstant direction \(i\), let \(O_i\) consist of nonconstant
+directions \(j\) with \(a_{ij}=1,a_{ji}=0\), and put \(d_i=|O_i|\).
+For a uniformly chosen representative \(x_i=0\), let
+\(Y_i(x)=\sum_{j\in O_i} f_j(x)\), an ordinary integer sum.
+Its mean is \(d_i/2\). Every summand has variance \(1/4\).
+Two distinct nonzero coefficient rows of \(f_j,f_k\) are
+independent over \(\mathbb F_2\), also on \(x_i=0\) because
+both have coefficient zero there. So their covariance is zero.
+If their coefficient rows coincide, then \(a_{jk}=a_{kj}=0\)
+by the diagonal origin of the two entries. Square-freeness
+requires their nonconstant predicates to be complements,
+so their covariance is \(-1/4\), not positive.
+Therefore \(\mathrm{Var}(Y_i)\le d_i/4\), and
+\(\Pr[Y_i\le d_i/4]\le4/d_i\) when \(d_i>0\).
+
+For directions with \(d_i\ge K\), at most \(4m/K\) possible
+edges per direction lie in that lower tail. Every other
+added \(i\)-edge closes more than \(K/4\) old blocking squares
+unless an old edge is deleted. Each such square has a unique
+added edge, and each deletion affects at most \(n-1\) squares.
+The combined contribution of these two types of high-degree
+additions, as a fraction of ambient edges, is at most
+\(4/K+4\delta(n-1)/K\).
+
+At a vertex \(v\), write \(l_v\) for the number of added
+nonconstant directions with \(d_i<K\). No pair among them
+has \(a_{ij}=a_{ji}=0\), as the two nonconstant predicates
+would be complementary. At most \(Kl_v\) pairs are asymmetric,
+since each chosen direction has fewer than \(K\) asymmetric
+out-neighbors globally. All remaining pairs have
+\(a_{ij}=a_{ji}=1\). Such a pair at \(v\) uses the two
+initially missing edges of a square (the other two edges
+are in the seed). Thus at least
+\(\binom{l_v}2-Kl_v\) distinct squares require a deletion.
+Every such square is counted at its unique endpoint of the
+two added edges. Write \(L\) for the total low-direction
+addition count and \(N=2^n\). Summing the charge and using
+Cauchy--Schwarz gives
+\[
+ R(n-1)\ge\sum_v\bigl(\tbinom{l_v}2-Kl_v\bigr)
+             \ge \frac{2L^2}{N}-(2K+1)L ,
+\]
+using \(\sum_v l_v=2L\). Solving the quadratic gives
+\(L/(nm)\le(2K+1)/n+\sqrt\delta\). Add the high-direction
+and empty-direction bounds to the seed, subtract the deletions,
+and minimize crudely using the displayed \(K\). This proves
+both bounds. The sharper no-deletions logarithmic estimate
+in the preceding section remains useful at very small \(\delta\).
+
+## Quadratic Boolean edge rules cannot give constant surplus
+
+The following passes from affine to arbitrary functions of
+finitely many parities, and from there to arbitrary quadratic
+Boolean edge predicates over \(\mathbb F_2\). Degree is over
+\(\mathbb F_2\), not real Fourier degree.
+
+**Theorem 7.** Suppose every direction of a square-free subgraph
+of \(Q_n\) retains edges by a Boolean function of at most \(r\)
+linear forms of the vertex bits. Then its edge density is at most
+\(1/2+C_r/n\), with \(C_r\) independent of \(n\). In particular,
+a sequence of square-free graphs defined by *quadratic Boolean
+predicates* in each direction has limsup density at most \(1/2\),
+even if the ranks of the quadratic forms are not bounded.
+
+### Bounded linear forms
+
+Write the predicate in direction \(i\) as \(g_i(L_i x)\),
+where \(L_i\) is onto \(\mathbb F_2^s\) for some \(s\le r\).
+We can require \(L_i e_i=0\): first evaluate only at the
+representative with bit \(i\) zero, then identify the image
+of that linear map with its actual rank space. Call a
+direction dense if it retains strictly more than half its
+edges. For fixed \(s\) there are only \(2^{2^s}\) functions
+\(g_i\). Among any sufficient number of dense directions of
+the same rank and with the same \(g\), color the ordered
+index pair \(i<j\) by \((L_i e_j,L_j e_i)\).
+Finite multicolor Ramsey yields an index set \(I\) of size
+\(2^{2s}+3\) with common pair label \((a,b)\), as there
+are at most \(2^{2s}\) labels. We will show that such an
+\(I\) forces a square, yielding a bound independent of \(n\)
+on all dense directions.
+
+Let \(U=\operatorname{span}\{a,b\}\). Every column indexed by
+\(I\) lies in \(U\) for each of its directions in \(I\).
+For a uniform outside assignment \(z\), supported on the
+complement of \(I\), \([L_i z]\) is uniform on
+\(\mathbb F_2^s/U\): surjectivity of \(L_i\) still holds
+after passing to the quotient and dropping the inside columns.
+Some coset has \(g=1\) on more than half its points,
+because the total density of \(g\) is above one half.
+There is therefore an outside assignment with more than
+\(2^s\) of the interior indices of \(I\) (excluding its two
+extremes) lying on \(g\)-dense cosets. Indeed the expected
+number is at least \((|I|-2)/2^s>2^s\).
+Pick two of these indices \(i<j\) on the *same* dense coset.
+
+Changing bits in \(I\) allows independent shifts by \(U\)
+in the two states \((L_i x,L_j x)\). In fact the columns at
+\(i,j\) give \((0,b),(a,0)\), and the two extremes of \(I\)
+give \((b,b),(a,a)\). Together they span \(U\times U\), even
+if the two shifts are equal or one is zero. In the common
+dense coset there is a state \(u\) with \(g(u)=g(u+a)=1\),
+because two translates of a more-than-half set intersect.
+Similarly there is \(v\) with \(g(v)=g(v+b)=1\).
+Choose the internal bits to realize simultaneously \(u,v\).
+The square on directions \(i,j\) at this vertex now has all
+four edges, a contradiction.
+
+Summing the finite Ramsey bounds over \(s\le r\) and over
+the functions \(g\) bounds the number of dense directions
+by \(C_r\). All other directions have density at most one
+half; averaging over directions proves the result. The
+proof is constructive at fixed \(r\): after finding the
+homogeneous group, one can enumerate pairs and dense
+cosets and solve the outside and inside constraints by
+linear algebra, rather than enumerate outside assignments.
+
+### Quadratic predicates
+
+For a quadratic \(q\) on \(\mathbb F_2^n\), let \(B_q\)
+be its alternating polar bilinear form of rank \(d\).
+Writing \(\mu=\mathbb E_x(-1)^{q(x)}\) and squaring with
+the change of variables \((x,y)=(x,x+h)\) gives
+\[
+        |\mu|^2
+        =\mathbb E_h\bigl[(-1)^{q(h)-q(0)}
+                     \mathbf1_{h\in\operatorname{rad} B_q}\bigr]
+        \le 2^{-d}.
+\]
+Here the average of a nontrivial linear character in \(x\)
+is zero. On the radical, \(q-q(0)\) is linear; subtract a
+linear extension of it to factor the remaining quadratic
+through the quotient by the radical. Thus \(q\) is a
+function of at most \(d+1\) linear forms. A quadratic
+edge predicate of density at least \(1/2+\eta\) has
+\(|\mu|\ge2\eta\), hence \(d\le 2\log_2(1/(2\eta))\).
+For each fixed \(\eta>0\), the preceding bounded-linear-form
+argument bounds the number of these directions by a
+constant depending only on \(\eta\) (it only uses the
+predicates of the selected directions). The total density
+is at most \(1/2+\eta+O_\eta(1/n)\). Let \(\eta\) tend to
+zero after \(n\) tends to infinity.
+
+This result is a restriction on the algebraic complexity
+of a prospective constant-surplus construction. It is not
+an unrestricted upper bound or a proof of Erdős #86.
+
+### Quantitative and approximate versions
+
+The elementary greedy multicolor Ramsey bound
+\(R_c(M)\le c^{c(M-1)+2}\) for \(c\ge2\) suffices above:
+successively choose a vertex and retain neighbors of one color
+until \(c(M-1)+1\) such vertices have been chosen.
+Consequently \(C_r\le 2^{O(r2^{4r})}\). Taking
+\(\eta=(\log n)^{-1/10}\) in the quadratic argument gives
+\(r\le (1/5)\log_2\log n+O(1)\), whence \(C_r=n^{o(1)}\).
+Thus the quadratic bound is, for example,
+\(1/2+O((\log n)^{-1/10})\).
+
+There is also a supersaturation variant, using the same proof
+without assuming the parity-defined graph itself square-free.
+For any homogeneous group \(I\) above, a uniform outside
+assignment has more than \(2^s\) dense interior directions
+with probability at least
+\[
+  \frac{2^{-s}}{2^{2s}+1}\ \ge\ 2^{-3s-1}.
+\]
+Indeed their expectation is at least \(2^s+2^{-s}\)
+and their total number never exceeds \(2^{2s}+1\).
+Allocate each such outside assignment to one pair sharing a
+dense coset. Some fixed pair is selected with probability at
+least \(2^{-3s-1}/\binom{|I|}{2}\). For that pair, uniform
+inside bits give independent uniform shifts on \(U\times U\);
+hence, in the selected outside assignments, at least one
+sixteenth of the corresponding square faces are full. This
+bound also holds when a shift is zero or the two shifts are
+dependent, because \(\dim U\le2\). A uniform vertex counts
+each face four times, so the vertex fraction is the same
+as the face fraction.
+
+Let \(K_r\) be a constant large enough that any \(K_r\) dense
+directions contain a homogeneous group of the required size.
+It depends only on \(r\). Let \(c_r>0\) be the minimum of the
+above face-fraction bounds over ranks at most \(r\).
+If a graph has \(m_0\ge K_r\) dense directions, every \(K_r\)-set
+among them contains a pair with at least \(c_r2^{n-2}\)
+full squares. Double counting gives at least
+\(m_0(m_0-1)/(K_r(K_r-1))\) such direction pairs. Every deleted
+edge destroys at most \(n-1\) squares, so obtaining any
+square-free graph from it requires deleting at least
+\[
+    \frac{c_r\,2^{n-2}m_0(m_0-1)}
+         {(n-1)K_r(K_r-1)}
+\]
+edges, even though other edges may also be added.
+
+In particular, consider an arbitrary candidate square-free
+sequence which differs by \(o(n2^{n-1})\) edges from a
+sequence described by quadratic Boolean predicates. If it
+has density at least \(1/2+\eta\) for any fixed \(\eta>0\)
+infinitely often, the quadratic description has density
+at least \(1/2+3\eta/4\) on a tail of that subsequence.
+A positive fraction of its directions then have individual
+density at least \(1/2+\eta/2\). By the quadratic bias lemma
+these directions are functions of a bounded number \(r(\eta)\)
+of linear forms. Apply the same supersaturation argument
+to just these directions. It requires a positive fraction
+of all edges to be deleted, contradicting the assumed
+vanishing edit distance. Thus such approximable sequences
+also have limsup density at most one half. This does not
+assert that a general square-free graph admits a quadratic
+approximation.
