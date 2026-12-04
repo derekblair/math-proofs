@@ -16,7 +16,7 @@ Let a be the centered spatial inverse, A its Walsh sum, f the signed correction 
 
 The screen leaves 17 necessary size-nine template/count entries and 130 size-ten entries. No full-rank size-nine entry has fewer than six corrections. No size-ten entry has fewer than two. None of the retained entries is claimed realizable.
 
-## Nine-site counts through eight
+## Nine-site counts through nine
 
 The earlier [low-count](RANK-EIGHT-D160-FIFTEEN-FLIP-SIZE9-LOW-COUNTS.md) and [eight-count](RANK-EIGHT-D160-FIFTEEN-FLIP-SIZE9-EIGHT.md) deficient-rank local exclusions transfer because the scalar, rank and sign-pin conditions are unchanged. The exceptional eight-correction weight-72 circuit has 14 signed-pin orbits; recomputing the opposite means for p=0,1 with 18 opposite occupied sites rejects all 28.
 
@@ -28,8 +28,12 @@ At full rank the new opposite-size replays give:
 |7|81|337,140|269,820|24,840|49,320|
 |8|84|1,420,767|1,226,835|28,008|24,984|
 |8|90|0|0|0|0|
+|9|81|4,307,112|3,582,360|130,272|91,584|
+|9|87|2,652,480|2,203,200|133,920|25,920|
 
-The short-side choice can therefore be restricted to size nine with at least nine corrections, or size ten at full rank, in both cases with at most one pair.
+At count nine the two templates have full affine rank, with positive extra mask 15 or 3. All 117,504 opposite mean checks at that count fail.
+
+The short-side choice can therefore be restricted to size nine with at least ten corrections, or size ten at full rank, in both cases with at most one pair.
 
 ```bash
 cd exploratory
@@ -39,6 +43,8 @@ g++ -O3 -std=c++20 rank-eight-d160-full-nine-ten-cuts.cpp -o /tmp/rm9-short-cuts
 /tmp/rm9-short-cuts 13 7 15 -1 1 0 1
 /tmp/rm9-short-cuts 13 8 3 -1 -1 0 1
 /tmp/rm9-short-cuts 13 8 15 -1 -1 0 1
+/tmp/rm9-short-cuts 13 9 15 -1 1 0 1
+/tmp/rm9-short-cuts 13 9 3 -1 1 0 1
 g++ -O3 -std=c++20 rank-eight-d160-w13-size9-r6-k8-circuit.cpp -o /tmp/rm9-short-circuit
 R6_TOTAL=13 R6_MAXP=1 /tmp/rm9-short-circuit 8 0 15 51 72 1 1 1 0
 ```
