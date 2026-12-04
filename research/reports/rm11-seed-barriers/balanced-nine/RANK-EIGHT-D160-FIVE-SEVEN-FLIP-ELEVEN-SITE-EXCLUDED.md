@@ -34,3 +34,30 @@ for t in 5 7; do
   done
 done
 ```
+
+## All collapsed-pair counts on eleven sites
+
+A second replay covers every allowable collapsed-pair count, not just zero. The cap at local count k is min(k,T−k,⌊T/2⌋). The deficient-rank argument is independent of that cap when T=5. When T=7, a deficient eleven-site side has rank six by the quotient argument, can only have k=6, and then at most one pair is allowed. The earlier rank-six six-correction replay had zero rank-six phases across both occupied-pair cases, before any opposite test. Hence the following full-rank groups exhaust size eleven at all pair counts:
+
+| Total flips | Groups | Opposite checks by local count 2 onward |
+|---:|---:|:---|
+|5|55|0, 64, 992, 1,542|
+|7|131|0, 96, 4,656, 6,450, 13,472, 53,308|
+
+All checks reject at the actual opposite sizes. Thus every direction, not only selected zero-pair directions, has smaller side size at least twelve at T=5 and 7. The exact length-33 MacWilliams replay with minimum twelve now yields at least 44 short directions of size 12–13; at most 21 can contain pairs, so at least **23** are unpaired at T=7. For length 35, at least 30 directions of size 12–14 remain, including at least twenty unpaired. These larger sizes are not settled.
+
+```bash
+set -euo pipefail
+cd exploratory
+for t in 5 7; do
+  python3 rank-eight-d160-basis-only-relation-bank.py 11 7 |
+  W9_TOTAL="$t" python3 rank-eight-d160-few-flip-full-short-screen.py 11 7 |
+  awk -v t="$t" '{p=t-$4;if(p>int(t/2))p=int(t/2);if(p>$4)p=$4;print $4,$6,$7,$8,$9,$10,$11,p}' |
+  sort -u | while read -r k x y z a b c cap; do
+    /tmp/rm9-few "$t" "$k" "$x" "$y" "$a" "$b" "$cap" "$z" "$c"
+  done
+done
+g++ -O3 -std=c++20 rank-eight-d160-short-shelf-counts.cpp -o /tmp/rm9-shelf
+/tmp/rm9-shelf 33 12 13
+/tmp/rm9-shelf 35 12 14
+```
