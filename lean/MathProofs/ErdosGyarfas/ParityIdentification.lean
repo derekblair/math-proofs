@@ -1722,3 +1722,141 @@ theorem minimum_order_two_separator_dichotomy [DecidableEq V]
 #print axioms odd_closed_walk_to_simple
 #print axioms bipartite_or_odd_connected
 end EGIdentification
+
+namespace EGIdentification
+universe u
+variable {V I : Type u}
+
+def AtLeastNeighbors (A : V → V → Prop) (u : V) (k : Nat) : Prop :=
+  ∃ ls : List V, ls.Nodup ∧ ls.length=k ∧ ∀ x, x∈ls → A u x
+
+def AtMostNeighbors (A : V → V → Prop) (u : V) (k : Nat) : Prop :=
+  ∀ ls : List V, ls.Nodup → (∀ x, x∈ls → A u x) → ls.length≤k
+
+/-- Every shore forces the *same* apex to hit both actual colors
+in that interior for the fixed global coloring away from it. -/
+theorem minimum_order_apex_mixed_each_shore [DecidableEq V]
+    (A : V → V → Prop) (xs : List V) (hmin : MinimumOrder A xs)
+    (u v : V) (hne : u≠v) (owner : V → I) (c : V → Bool)
+    (hc : ∀ x y, x≠u → y≠u → A x y → c x≠c y)
+    (hcls : ∀ x y, x≠u → x≠v → y≠u → y≠v → A x y → owner x=owner y)
+    (roster : ∀ i, List (Subtype (Shore u v owner i)))
+    (hn : ∀ i, (roster i).Nodup) (hf : ∀ i x, x∈roster i)
+    (hsize : ∀ i, 3≤(roster i).length) (hproper : ∀ i, (roster i).length<xs.length) :
+    ∀ i, Mixed A (Interior u v owner i) c u := by
+  intro i
+  have hnon : ¬ ∃ f : Subtype (Shore u v owner i) → Bool,
+      ∀ x y, TwoBoundaryAdj A u v (Shore u v owner i) x y → f x≠f y := by
+    apply minimum_order_two_boundary_nonbipartite A xs hmin u v (Shore u v owner i)
+      ?_ (roster i) (hn i) (hf i) (hsize i) (hproper i)
+    intro x hx hxu hxv y hxy
+    by_cases hyu : y=u
+    · exact Or.inl hyu
+    · by_cases hyv : y=v
+      · exact Or.inr (Or.inl hyv)
+      · have hxi := (hx.resolve_left hxu).resolve_left hxv
+        exact Or.inr (Or.inr ⟨hyu,hyv,(hcls x y hxu hxv hyu hyv hxy).symm.trans hxi.2.2⟩)
+  have hm := shore_must_mix A u v owner i c hmin.1.2.2.2.1 hmin.1.2.2.2.2.1
+    (fun x y hx hy => hc x y hx.1 hy.1) hnon
+  apply hm.resolve_right
+  rintro ⟨a,b,ha,hb,hva,hvb,hcol⟩
+  have h₁ := hc v a hne.symm ha.1 hva
+  have h₂ := hc v b hne.symm hb.1 hvb
+  cases e₀ : c v <;> cases e₁ : c a <;> cases e₂ : c b <;>
+    simp [e₀,e₁,e₂] at h₁ h₂ hcol
+
+theorem mixed_two_interiors_apex_degrees (A : V → V → Prop) (u v : V)
+    (owner : V → I) (c : V → Bool) (i j : I) (hne : i≠j)
+    (hi : Mixed A (Interior u v owner i) c u)
+    (hj : Mixed A (Interior u v owner j) c u) :
+    AtLeastNeighbors A u 4 ∧ (A u v → AtLeastNeighbors A u 5) := by
+  obtain ⟨a,b,ha,hb,haa,hab,hc⟩ := hi
+  obtain ⟨d,e,hd,he,had,hae,hc'⟩ := hj
+  have ne {x y : V} (hx : Interior u v owner i x) (hy : Interior u v owner j y) :
+      x≠y := by
+    intro he
+    exact hne (hx.2.2.symm.trans ((congrArg owner he).trans hy.2.2))
+  have h₁ : a≠b := fun e => hc (congrArg c e)
+  have h₂ : d≠e := fun e => hc' (congrArg c e)
+  have h₃ := ne ha hd
+  have h₄ := ne ha he
+  have h₅ := ne hb hd
+  have h₆ := ne hb he
+  have hs : ([a,b,d,e] : List V).Nodup := by
+    simp [h₁,h₂,h₃,h₄,h₅,h₆]
+  have hA (x : V) (hx : x∈([a,b,d,e] : List V)) : A u x := by
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
+    rcases hx with rfl|rfl|rfl|rfl <;> assumption
+  refine ⟨⟨[a,b,d,e],hs,rfl,hA⟩,fun huv => ⟨[v,a,b,d,e],?_,rfl,?_⟩⟩
+  · refine List.nodup_cons.mpr ⟨?_,hs⟩
+    simp [ha.2.1.symm,hb.2.1.symm,hd.2.1.symm,he.2.1.symm]
+  · intro x hx
+    exact (List.mem_cons.mp hx).elim (fun h => h.symm ▸ huv) (hA x)
+
+theorem minimum_order_apex_degree_two_shores [DecidableEq V]
+    (A : V → V → Prop) (xs : List V) (hmin : MinimumOrder A xs)
+    (u v : V) (hne : u≠v) (owner : V → I)
+    (i j : I) (hij : i≠j) (hapex : BipartiteAway A u)
+    (hcls : ∀ x y, x≠u → x≠v → y≠u → y≠v → A x y → owner x=owner y)
+    (roster : ∀ i, List (Subtype (Shore u v owner i)))
+    (hn : ∀ i, (roster i).Nodup) (hf : ∀ i x, x∈roster i)
+    (hsize : ∀ i, 3≤(roster i).length) (hproper : ∀ i, (roster i).length<xs.length) :
+    AtLeastNeighbors A u 4 ∧ (A u v → AtLeastNeighbors A u 5) := by
+  obtain ⟨c,hc⟩ := hapex
+  have hm := minimum_order_apex_mixed_each_shore A xs hmin u v hne owner c hc
+    hcls roster hn hf hsize hproper
+  exact mixed_two_interiors_apex_degrees A u v owner c i j hij (hm i) (hm j)
+
+theorem mixed_index_list_witness (A : V → V → Prop) (u v : V)
+    (owner : V → I) (c : V → Bool)
+    (hm : ∀ i, Mixed A (Interior u v owner i) c u)
+    (is : List I) (hn : is.Nodup) :
+    ∃ ls : List V, ls.Nodup ∧ ls.length=2*is.length ∧
+      ∀ x, x∈ls → (A u x ∧ x≠v ∧ owner x∈is) := by
+  induction is with
+  | nil => exact ⟨[],List.nodup_nil,rfl,fun _ h => False.elim (List.not_mem_nil h)⟩
+  | cons i is ih =>
+    have hnd := List.nodup_cons.mp hn
+    obtain ⟨rs,hnr,hr,hh⟩ := ih hnd.2
+    obtain ⟨a,b,ha,hb,hAa,hAb,hc⟩ := hm i
+    have hab : a≠b := fun e => hc (congrArg c e)
+    have hna : a∉rs := fun h => hnd.1 (ha.2.2 ▸ (hh a h).2.2)
+    have hnb : b∉rs := fun h => hnd.1 (hb.2.2 ▸ (hh b h).2.2)
+    refine ⟨a::b::rs,List.nodup_cons.mpr ⟨?_,List.nodup_cons.mpr ⟨hnb,hnr⟩⟩,?_,?_⟩
+    · intro h
+      exact (List.mem_cons.mp h).elim hab hna
+    · simp only [List.length_cons,hr]; omega
+    · intro x hx
+      rcases List.mem_cons.mp hx with rfl|hx
+      · exact ⟨hAa,ha.2.1,List.mem_cons.mpr (Or.inl ha.2.2)⟩
+      · rcases List.mem_cons.mp hx with rfl|hx
+        · exact ⟨hAb,hb.2.1,List.mem_cons.mpr (Or.inl hb.2.2)⟩
+        · have hh' := hh x hx
+          exact ⟨hh'.1,hh'.2.1,List.mem_cons_of_mem _ hh'.2.2⟩
+
+/-- Each distinct shore contributes two actual neighbors; uv contributes
+one more when present. The index list need not be exhaustive. -/
+theorem minimum_order_apex_degree_finite_shores [DecidableEq V]
+    (A : V → V → Prop) (xs : List V) (hmin : MinimumOrder A xs)
+    (u v : V) (hne : u≠v) (owner : V → I) (hapex : BipartiteAway A u)
+    (hcls : ∀ x y, x≠u → x≠v → y≠u → y≠v → A x y → owner x=owner y)
+    (roster : ∀ i, List (Subtype (Shore u v owner i)))
+    (hn : ∀ i, (roster i).Nodup) (hf : ∀ i x, x∈roster i)
+    (hsize : ∀ i, 3≤(roster i).length) (hproper : ∀ i, (roster i).length<xs.length)
+    (is : List I) (his : is.Nodup) :
+    AtLeastNeighbors A u (2*is.length) ∧
+      (A u v → AtLeastNeighbors A u (2*is.length+1)) := by
+  obtain ⟨c,hc⟩ := hapex
+  have hm := minimum_order_apex_mixed_each_shore A xs hmin u v hne owner c hc
+    hcls roster hn hf hsize hproper
+  obtain ⟨ls,hd,hlen,hh⟩ := mixed_index_list_witness A u v owner c hm is his
+  refine ⟨⟨ls,hd,hlen,fun x h => (hh x h).1⟩,fun huv => ⟨v::ls,?_,?_,?_⟩⟩
+  · exact List.nodup_cons.mpr ⟨fun h => (hh v h).2.1 rfl,hd⟩
+  · simp [hlen]
+  · intro x hx
+    exact (List.mem_cons.mp hx).elim (fun h => h.symm ▸ huv) (fun h => (hh x h).1)
+
+#print axioms minimum_order_apex_degree_finite_shores
+#print axioms minimum_order_apex_mixed_each_shore
+#print axioms minimum_order_apex_degree_two_shores
+end EGIdentification
