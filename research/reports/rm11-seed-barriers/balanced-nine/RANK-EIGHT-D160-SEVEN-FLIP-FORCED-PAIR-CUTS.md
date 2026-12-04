@@ -28,3 +28,11 @@ R7_RETAINED=/tmp/w7-k5-forced python3 rank-eight-d160-forced-pair-completion.py 
   /tmp/w7-k5-reps 9 14 57 119
 test "$(wc -l </tmp/w7-k5-forced)" = 3
 ```
+
+## Additional exact consequences
+
+- The 27 individually filtered representatives at local count four give zero opposite means. This closes the remaining count-four template; all 148 exact twelve-site count-four templates are now excluded in the zero-pair seven-flip branch.
+- For local count six, centered weight 78, and extras 9,14,57,119 with signs +,−,−,+, the local budget gives 52,356 correction lists in 1,443 affine orbits. The same four forced pair directions leave 42 representatives; their opposite replays are still pending.
+- For local count seven, centered weight 69, and extras 15,28,51,83 with signs −,+,+,+, the 6,100 local lists reduce to 185 affine representatives. Since all correction sites are already known at local count seven, no completion sites are available. Not one representative includes pairs at all six required directions 3,12,32,64,125,126. This template is excluded without an opposite replay.
+
+The result is still confined to these templates and does not change the global bound.
