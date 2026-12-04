@@ -1,0 +1,11 @@
+# The first-three/individual-tail proof stops at k=7
+
+This is a scoped method limit for the stronger simultaneous-band problem, not a counterexample to Tokushige's Problem 12. The already established method for k=6 is described by the [k=6 preprint](https://hexagonmath.org/2611.01429v1); the stronger problem is stated in [Tokushige's paper](https://arxiv.org/abs/2406.19945).
+
+At n=22 and k=7, translate the first center to zero. Write the band at position i as [k+1-i,k+i] for each of the three difference-symbol counts. Choose the second center with symbol counts (7,7,8), and take the third to be its negative, both modulo three. Exactly 672,966,000 words satisfy all three initial bands. The sum, over i=4,...,14, of the largest individual violations of band i among words satisfying only the first band is 848,359,584. Later bands are vacuous. This explicit prefix is enough to rule out a proof that simply subtracts that universal budget from the minimum three-band residual: its deficit is 175,393,584. It does not assert that the maximum violations can occur simultaneously or that the negative pair is a global minimizer.
+
+The verifier counts words of composition (8,7,7) by 3-by-3 tables. Row margins are the class sizes of the second center, column margins are the word's composition, and the number of words per table is the product of its row multinomials. The positive and negative second center are both constant within each row, so the same table records all three bands. The other two word compositions are obtained by a global shift, which preserves all band tests, giving a factor three. For the universal individual violations, enumerate every second-center composition; coordinate permutations account for every center with that composition. Each sum of table weights is checked against the same unrestricted composition count.
+
+As a control the same executable at k=6 reproduces the published minimum 34,587,000 at its explicit negative pair, the individual budget 25,231,659, and the difference 9,355,341. No four-center bound, new solution to Problem 12, or Lean certification is claimed.
+
+The separate Node verifiers use a coordinate-by-coordinate dynamic program. One reproduces both negative-pair counts, and the other reproduces every individual maximum at both dimensions.
