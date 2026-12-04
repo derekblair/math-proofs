@@ -342,3 +342,293 @@ theorem quotient_min_degree (A : V → V → Prop) (color : V → Bool)
 #print axioms quotient_min_degree
 end EGIdentification
 
+
+namespace EGIdentification
+universe u
+variable {V : Type u}
+
+theorem nodup_attach_of_nodup (xs : List V) (h : xs.Nodup) : xs.attach.Nodup := by
+  have he : (xs.attach.map (fun x => x.val)) = xs := by
+    simpa using (List.attach_map_val (l := xs) (f := id))
+  have hm : (xs.attach.map (fun x => x.val)).Nodup := he.symm ▸ h
+  change List.Pairwise (fun a b => a≠b) (xs.attach.map (fun x => x.val)) at hm
+  rw [List.pairwise_map] at hm
+  exact hm.imp (fun hne hh => hne (congrArg Subtype.val hh))
+
+/-- A duplicate-free exhaustive roster certifies that the quotient has
+exactly one fewer vertex than the original graph. -/
+theorem quotient_roster [DecidableEq V] (p q : V) (hpq : p≠q)
+    (xs : List V) (hn : xs.Nodup) (hfull : ∀ x, x∈xs) :
+    ∃ ys : List (Quotient p q), ys.Nodup ∧ (∀ y, y∈ys) ∧ ys.length+1=xs.length := by
+  let rem := (xs.erase p).erase q
+  have hrem : ∀ x : V, x∈rem ↔ x≠p ∧ x≠q := by
+    intro x
+    unfold rem
+    rw [(hn.erase p).mem_erase_iff,hn.mem_erase_iff]
+    exact ⟨fun h => ⟨h.2.1,h.1⟩,fun h => ⟨h.2,h.1,hfull x⟩⟩
+  let inner := fun x : {x // x∈rem} => some (⟨x.val,(hrem x.val).mp x.property⟩ : Old p q)
+  let ys := none::rem.attach.map inner
+  have hr : rem.Nodup := (hn.erase p).erase q
+  have hqy : q∈xs.erase p := (List.mem_erase_of_ne (Ne.symm hpq)).mpr (hfull q)
+  have he : rem.length = xs.length-1-1 := by
+    unfold rem
+    rw [List.length_erase_of_mem hqy,List.length_erase_of_mem (hfull p)]
+  have hx : 0 < (xs.erase p).length := List.length_pos_of_mem hqy
+  rw [List.length_erase_of_mem (hfull p)] at hx
+  refine ⟨ys,?_,?_,?_⟩
+  · apply List.nodup_cons.mpr
+    constructor
+    · intro h
+      obtain ⟨x,hm,he⟩ := List.mem_map.mp h
+      contradiction
+    · apply nodup_map_inj _ _ _ (nodup_attach_of_nodup rem hr)
+      intro a b hab
+      exact Subtype.ext (congrArg (fun x : Old p q => x.val) (Option.some.inj hab))
+  · intro y
+    cases y with
+    | none => exact List.mem_cons_self
+    | some x =>
+      have hx' : x.val∈rem := (hrem _).mpr x.property
+      apply List.mem_cons_of_mem
+      exact List.mem_map.mpr ⟨⟨x.val,hx'⟩,List.mem_attach _ _,rfl⟩
+  · simp only [ys,List.length_cons,List.length_map,List.length_attach,he]
+    omega
+
+/-- Packaged graph-level reduction: a simple opposite-part identification
+is strictly smaller and retains the minimum-degree and even-spectrum
+guarantees simultaneously. -/
+theorem opposite_part_competitor [DecidableEq V]
+    (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ a b, A a b → color a≠color b) (p q : V)
+    (hpq : color p≠color q) (hfree : ¬A p q)
+    (hs : ∀ a b, A a b → A b a)
+    (hdp : TwoNeighbors A p) (hdq : TwoNeighbors A q)
+    (hd : ∀ x, x≠p → x≠q → ThreeNeighbors A x)
+    (xs : List V) (hn : xs.Nodup) (hfull : ∀ x, x∈xs) :
+    (∀ x y, QAdj A p q x y → QAdj A p q y x) ∧
+    (∀ x, ¬QAdj A p q x x) ∧
+    (∀ x, ThreeNeighbors (QAdj A p q) x) ∧
+    (∃ ys : List (Quotient p q), ys.Nodup ∧ (∀ y, y∈ys) ∧ ys.length+1=xs.length) ∧
+    ∀ n, n%2=0 → Cycle (QAdj A p q) n → Cycle A n := by
+  refine ⟨qadj_symmetric A p q hs,qadj_irreflexive A p q (fun x h => hc x x h rfl),
+    quotient_min_degree A color hc p q hpq hfree hs hdp hdq hd,?_,?_⟩
+  · exact quotient_roster p q (fun he => hpq (congrArg color he)) xs hn hfull
+  · exact fun n he h => even_cycle_lifts A color hc p q hpq n he h
+
+#print axioms quotient_roster
+#print axioms opposite_part_competitor
+end EGIdentification
+
+namespace EGIdentification
+universe u
+variable {V : Type u}
+
+def Added (A : V → V → Prop) (p q x y : V) : Prop :=
+  A x y ∨ (x=p ∧ y=q) ∨ (x=q ∧ y=p)
+
+theorem added_symm (A : V → V → Prop) (p q : V)
+    (hs : ∀ x y, A x y → A y x) :
+    ∀ x y, Added A p q x y → Added A p q y x := by
+  intro x y h
+  rcases h with h|h|h
+  · exact Or.inl (hs _ _ h)
+  · exact Or.inr (Or.inr ⟨h.2,h.1⟩)
+  · exact Or.inr (Or.inl ⟨h.2,h.1⟩)
+
+theorem added_irrefl (A : V → V → Prop) (p q : V)
+    (hi : ∀ x, ¬ A x x) (hpq : p ≠ q) : ∀ x, ¬ Added A p q x x := by
+  intro x h
+  rcases h with h|h|h
+  · exact hi _ h
+  · exact hpq (h.1.symm.trans h.2)
+  · exact hpq (h.2.symm.trans h.1)
+
+theorem walk_mono (A B : V → V → Prop)
+    (h : ∀ x y, A x y → B x y) (x y : V) (l : List V) :
+    Walk A x l y → Walk B x l y := by
+  induction l generalizing x with
+  | nil => exact h x y
+  | cons a l ih => intro hw; exact ⟨h x a hw.1,ih a hw.2⟩
+
+theorem walk_reverse (A : V → V → Prop)
+    (h : ∀ x y, A x y → A y x) (x y : V) (l : List V) :
+    Walk A x l y → Walk A y l.reverse x := by
+  induction l generalizing x with
+  | nil => exact h x y
+  | cons a l ih =>
+    intro hw
+    rw [List.reverse_cons]
+    exact (walk_splice A y a x l.reverse []).mpr ⟨ih a hw.2,h x a hw.1⟩
+
+theorem added_walk_avoid (A : V → V → Prop) (p q x y : V) (l : List V)
+    (hx : x ≠ p) (hy : y ≠ p) (hl : p ∉ l) :
+    Walk (Added A p q) x l y → Walk A x l y := by
+  induction l generalizing x with
+  | nil =>
+    intro h
+    rcases h with h|h|h
+    · exact h
+    · exact False.elim (hx h.1)
+    · exact False.elim (hy h.2)
+  | cons a l ih =>
+    intro h
+    have ha : a ≠ p := fun he => hl (he ▸ List.mem_cons_self)
+    refine ⟨?_,ih a ha (fun hm => hl (List.mem_cons_of_mem _ hm)) h.2⟩
+    rcases h.1 with h'|h'|h'
+    · exact h'
+    · exact False.elim (hx h'.1)
+    · exact False.elim (ha h'.2)
+
+theorem added_rooted_pass (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ x y, A x y → color x ≠ color y)
+    (p q a b : V) (hsame : color p = color q) (middle : List V)
+    (hn : (p::a::(middle++[b])).Nodup)
+    (h : Walk (Added A p q) p (a::(middle++[b])) p)
+    (he : (a::(middle++[b])).length.succ%2=0) :
+    RootedCycle A p (a::(middle++[b])).length.succ := by
+  have hu := List.nodup_cons.mp hn
+  have hpa : a ≠ p := fun e => hu.1 (e ▸ List.mem_cons_self)
+  have hpb : b ≠ p := fun e => hu.1 (List.mem_cons_of_mem _ (List.mem_append_right _ (e ▸ List.mem_cons_self)))
+  have hab : a ≠ b := fun e => (List.nodup_cons.mp hu.2).1 (List.mem_append_right _ (e ▸ List.mem_cons_self))
+  have hm : p ∉ middle := fun hh => hu.1 (List.mem_cons_of_mem _ (List.mem_append_left _ hh))
+  have hsp := (walk_splice (Added A p q) a b p middle []).mp h.2
+  have hw := added_walk_avoid A p q a b middle hpa hpb hm hsp.1
+  have hfirst : A p a ∨ a=q := by
+    rcases h.1 with hh|hh|hh
+    · exact Or.inl hh
+    · exact Or.inr hh.2
+    · exact False.elim (hpa hh.2)
+  have hlast : A b p ∨ b=q := by
+    rcases hsp.2 with hh|hh|hh
+    · exact Or.inl hh
+    · exact False.elim (hpb hh.1)
+    · exact Or.inr hh.1
+  have hlen : ((a::(middle++[b])) : List V).length = middle.length+2 := by simp
+  have hodd : (middle.length+2)%2=1 := by rw [hlen] at he; omega
+  rcases hfirst with hf|hf <;> rcases hlast with hl|hl
+  · refine ⟨by rw [hlen]; omega, a::(middle++[b]), ⟨hf,?_⟩,hn,rfl⟩
+    exact (walk_splice A a b p middle []).mpr ⟨hw,hl⟩
+  · have hw' : Walk A p (a::middle) b := ⟨hf,hw⟩
+    have hp := walk_parity A color hc p b _ hw'
+    rw [hl,hsame] at hp
+    simp at hp
+    omega
+  · have hw' : Walk A a (middle++[b]) p := (walk_splice A a b p middle []).mpr ⟨hw,hl⟩
+    have hp := walk_parity A color hc a p _ hw'
+    rw [hf,hsame] at hp
+    simp at hp
+    omega
+  · exact False.elim (hab (hf.trans hl.symm))
+theorem added_rooted_even (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ x y, A x y → color x ≠ color y)
+    (p q : V) (hsame : color p = color q) (n : Nat) (heven : n%2=0) :
+    RootedCycle (Added A p q) p n → Cycle A n := by
+  rintro ⟨hmin,l,hw,hn,hlen⟩
+  cases l with
+  | nil => simp at hlen; omega
+  | cons a tail =>
+    cases heq : tail.reverse with
+    | nil =>
+      have ht : tail = [] := by simpa using congrArg List.reverse heq
+      subst tail
+      simp at hlen
+      omega
+    | cons b revMiddle =>
+      have ht : tail = revMiddle.reverse ++ [b] := by simpa using congrArg List.reverse heq
+      subst tail
+      have he : (a::(revMiddle.reverse++[b])).length.succ%2=0 := by
+        change ((a::(revMiddle.reverse++[b])).length+1)%2=0
+        rwa [hlen]
+      have hr := added_rooted_pass A color hc p q a b hsame revMiddle.reverse hn hw he
+      rw [show (a::(revMiddle.reverse++[b])).length.succ = n from hlen] at hr
+      exact ⟨hr.1,p,hr.2⟩
+
+/-- Adding a same-color edge preserves the full even simple-cycle spectrum. -/
+theorem added_even_iff (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ x y, A x y → color x ≠ color y)
+    (p q : V) (hsame : color p = color q) (n : Nat) (heven : n%2=0) :
+    Cycle (Added A p q) n ↔ Cycle A n := by
+  constructor
+  · rintro ⟨hmin,x,l,hw,hn,hlen⟩
+    by_cases hx : x=p
+    · subst x
+      exact added_rooted_even A color hc p q hsame n heven ⟨hmin,l,hw,hn,hlen⟩
+    · by_cases hp : p∈l
+      · obtain ⟨pre,post,hh⟩ := List.append_of_mem hp
+        subst l
+        have hrot := rooted_rotate (Added A p q) x p pre post hw hn
+        have hl : (post++x::pre).length+1=n := by
+          simp only [List.length_append,List.length_cons] at hlen ⊢
+          omega
+        exact added_rooted_even A color hc p q hsame n heven ⟨hmin,_,hrot.1,hrot.2,hl⟩
+      · exact ⟨hmin,x,l,added_walk_avoid A p q x x l hx hx hp hw,hn,hlen⟩
+  · rintro ⟨hmin,x,l,hw,hn,hlen⟩
+    exact ⟨hmin,x,l,walk_mono A (Added A p q) (fun _ _ h => Or.inl h) x x l hw,hn,hlen⟩
+
+#print axioms added_even_iff
+theorem threeNeighbors_mono (A B : V → V → Prop)
+    (h : ∀ x y, A x y → B x y) (x : V) :
+    ThreeNeighbors A x → ThreeNeighbors B x := by
+  rintro ⟨a,b,c,hab,hac,hbc,ha,hb,hc⟩
+  exact ⟨a,b,c,hab,hac,hbc,h x a ha,h x b hb,h x c hc⟩
+
+theorem added_terminal (A : V → V → Prop) (p q : V)
+    (hq : ¬ A p q) (h : TwoNeighbors A p) :
+    ThreeNeighbors (Added A p q) p := by
+  obtain ⟨a,b,hab,ha,hb⟩ := h
+  refine ⟨a,b,q,hab,?_,?_,Or.inl ha,Or.inl hb,Or.inr (Or.inl ⟨rfl,rfl⟩)⟩
+  · exact fun he => hq (he ▸ ha)
+  · exact fun he => hq (he ▸ hb)
+
+theorem added_comm (A : V → V → Prop) (p q x y : V) :
+    Added A p q x y ↔ Added A q p x y := by
+  unfold Added
+  rw [or_comm (a := x=p ∧ y=q)]
+
+/-- Same-part completion of two deficient vertices, leaving vertex order
+unchanged and preserving precisely the even cycle lengths. -/
+theorem same_part_competitor (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ x y, A x y → color x ≠ color y) (p q : V)
+    (hne : p ≠ q) (hsame : color p = color q)
+    (hs : ∀ x y, A x y → A y x)
+    (hp : TwoNeighbors A p) (hq : TwoNeighbors A q)
+    (hold : ∀ x, x ≠ p → x ≠ q → ThreeNeighbors A x) :
+    (∀ x y, Added A p q x y → Added A p q y x) ∧
+    (∀ x, ¬ Added A p q x x) ∧
+    MinDegreeThree (Added A p q) ∧
+    ∀ n, n%2=0 → (Cycle (Added A p q) n ↔ Cycle A n) := by
+  refine ⟨added_symm A p q hs,added_irrefl A p q (fun x h => hc x x h rfl) hne,?_,
+    fun n he => added_even_iff A color hc p q hsame n he⟩
+  intro x
+  by_cases hxp : x=p
+  · subst x
+    exact added_terminal A p q (fun h => hc p q h hsame) hp
+  · by_cases hxq : x=q
+    · subst x
+      exact threeNeighbors_mono _ _ (fun a b h => (added_comm A q p a b).mp h) _
+        (added_terminal A q p (fun h => hc q p h hsame.symm) hq)
+    · exact threeNeighbors_mono _ _ (fun _ _ h => Or.inl h) _ (hold x hxp hxq)
+
+/-- Combined nonadjacent case: the same-color addition or opposite-color
+identification gives a simple graph of no larger order and no new even lengths. -/
+theorem nonadjacent_two_defects_competitor [DecidableEq V]
+    (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ x y, A x y → color x ≠ color y) (p q : V)
+    (hne : p ≠ q) (hfree : ¬A p q) (hs : ∀ x y, A x y → A y x)
+    (hp : TwoNeighbors A p) (hq : TwoNeighbors A q)
+    (hold : ∀ x, x ≠ p → x ≠ q → ThreeNeighbors A x)
+    (xs : List V) (hn : xs.Nodup) (hfull : ∀ x, x∈xs) :
+    ∃ (W : Type u) (B : W → W → Prop) (ys : List W),
+      ys.Nodup ∧ (∀ x, x∈ys) ∧ ys.length≤xs.length ∧
+      (∀ x y, B x y → B y x) ∧ (∀ x, ¬ B x x) ∧ MinDegreeThree B ∧
+      ∀ n, n%2=0 → Cycle B n → Cycle A n := by
+  by_cases hb : color p = color q
+  · obtain ⟨hs',hi,hm,he⟩ := same_part_competitor A color hc p q hne hb hs hp hq hold
+    exact ⟨V,Added A p q,xs,hn,hfull,Nat.le_refl _,hs',hi,hm,fun n h => (he n h).mp⟩
+  · obtain ⟨hs',hi,hm,⟨ys,hy,hy',hle⟩,he⟩ :=
+      opposite_part_competitor A color hc p q hb hfree hs hp hq hold xs hn hfull
+    exact ⟨Quotient p q,QAdj A p q,ys,hy,hy',by omega,hs',hi,hm,he⟩
+
+#print axioms same_part_competitor
+#print axioms nonadjacent_two_defects_competitor
+end EGIdentification
