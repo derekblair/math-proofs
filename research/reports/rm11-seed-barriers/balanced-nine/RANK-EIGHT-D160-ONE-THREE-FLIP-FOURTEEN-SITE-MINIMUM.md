@@ -108,8 +108,18 @@ The complete 779,831-row signed fourteen-site cover, at total count three, follo
 | 2 | 703 | 200 |
 | 3 | 1,998 | 3,030 |
 
-The last count-two row (extras 15, 17, 38, 57, 71 and 112, only negative sign at 57, centered weight 70) also rejects in 26 disjoint positive-orbit shards. The ordinary and strengthened pair-cut replays both perform eight opposite checks, without survivors. The ordered compact manifest has SHA-256 `e313fa1fa3eae02e9062de0930006d8469fa5171fc662b503ccfcd057f18bd16`. To replay, use the [fourteen-site covering recipe](RANK-EIGHT-D160-FIVE-FLIP-FOURTEEN-SITE-REPLAY.md) at total 3, activate `TOTAL==3` in the checker, and apply the additional `rm9-kernel-match 14` pass described in the [direct-search checkpoint](RANK-EIGHT-D160-ONE-FLIP-SIXTEEN-SITE-REPLAY.md).
+The last count-two row (extras 15, 17, 38, 57, 71 and 112, only negative sign at 57, centered weight 70) also rejects in 26 disjoint positive-orbit shards. The ordinary and [strengthened pair-cut replays](exploratory/rank-eight-d160-small-flip-pair-cuts.cpp) both perform eight opposite checks, without survivors. The ordered compact manifest has SHA-256 `e313fa1fa3eae02e9062de0930006d8469fa5171fc662b503ccfcd057f18bd16`. To replay, use the [fourteen-site covering recipe](RANK-EIGHT-D160-FIVE-FLIP-FOURTEEN-SITE-REPLAY.md) at total 3, activate `TOTAL==3` in the checker, and apply the additional `rm9-kernel-match 14` pass described in the [direct-search checkpoint](RANK-EIGHT-D160-ONE-FLIP-SIXTEEN-SITE-REPLAY.md).
 
 Every size-fourteen direction must therefore spend at least one of the three pairs, so there can be at most three such directions. The 37-site enumeration with minimum smaller-side size fourteen and that bound on fourteen leaves **18** admissible weight enumerators. Every one has at least 80 directions of size fourteen or fifteen. Hence **at least 77 directions of size fifteen have zero pairs**. The exact command is `/tmp/rm9-shelf-cap 37 14 15 3 15`. A fifteen-site side has full affine rank (a deficient side needs at least six corrections). The three-flip branch remains open pending size fifteen.
 
 The final budget subtraction is an instance of the [generic weighted charging lemma](../../../../lean/Mathproofs/BalancedNine/PairBudget.lean), checked on pinned Lean with its recorded axiom output. The MacWilliams enumerators and local/opposite exclusions in this report remain external exact checks, not Lean verification.
+
+For the independent pair-cut replay, cells 00, 01, 10 and 11 have remaining capacities c00, c01, c10 and c11. If q points remain to choose with i in the first cut and j in the second, the intersection count x must lie between `max(0,i−c10,j−c01,i+j−q)` and `min(c11,i,j,c00+i+j−q)`. These are exactly the four capacity conditions after eliminating other cell counts. Dropping a cut count with no partner cannot remove a feasible subset. An independent finite check agrees on 645,516 small integer cases.
+
+```bash
+g++ -O3 -std=c++20 rank-eight-d160-small-flip-pair-cuts.cpp -o /tmp/rm9-small-s14-paircuts
+for i in {0..25}; do
+  R7_POS_QTY=1 R7_POS_TOTAL=26 R7_POS_INDEX="$i" \
+    /tmp/rm9-small-s14-paircuts 3 2 15 17 1 1 0 38 1 57 -1 71 1 112 1
+done
+```
