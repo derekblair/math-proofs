@@ -93,13 +93,15 @@ theorem bad4_shape (x : Vector) :
     cost4.failed x ↔ ∃ i, R ≤ term (C x) (A x) (x 0) (x 3) (B x) (x 1) (x 4)
       (3/14) (4/14) ((9/8)*(A x*B x)) i := by
   unfold cost4 SemanticRoot06.cost4 CostSpec.failed
-  simp [R,evalA,evalB,evalC,RealFixture.a1,RealFixture.a2,RealFixture.b1,RealFixture.b2,QRow.eval]
+  simp only [evalA,evalB,evalC]
+  simp [R,RealFixture.a1,RealFixture.a2,RealFixture.b1,RealFixture.b2,QRow.eval]
 
 theorem bad5_shape (x : Vector) :
     cost5.failed x ↔ ∃ i, R ≤ term (B x) (A x) (x 0) (x 3) (C x) (x 2) (x 5)
       (3/16) (5/16) ((9/8)*(A x*C x)) i := by
   unfold cost5 SemanticRoot06.cost5 CostSpec.failed
-  simp [R,evalA,evalB,evalC,RealFixture.a1,RealFixture.a2,QRow.eval]
+  simp only [evalA,evalB,evalC]
+  simp [R,RealFixture.a1,RealFixture.a2,QRow.eval]
 
 theorem bad4_swap {x : Vector} (bad : cost4.failed x) : cost4.failed (swap x) := by
   obtain ⟨i,hi⟩ := (bad4_shape x).mp bad
