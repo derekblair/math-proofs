@@ -76,3 +76,19 @@ At projected rank five, the surviving codes have exactly three linearly independ
 There is also a small analytic rank check for eight projected corrections. A Sidon set of eight original points cannot have affine rank at most five. Otherwise embed it in `F_2^5`. Its indicator Walsh coefficients W have sum of squares 256 and sum of fourth powers 5,632: there are 64 ordered pair collisions at zero and four at each of 28 nonzero pair differences. Remove the trivial coefficient 8 and divide the remaining coefficients by two. For the resulting 31 integers the sum of squares is 48 and the sum of fourth powers is 96. Their difference is 48, too small to admit absolute value three or more. Absolute value two then occurs four times and absolute value one must occur 32 times, more than the available 31 coefficients. Therefore eight projected corrections must have affine rank at least five if an original Sidon lift exists.
 
 The [lift driver patch](rank-eight-d160-w9-sidon-lift.py) and [controls](rank-eight-d160-w9-sidon-lift-controls.py) distinguish this necessary condition from opposite-spectrum feasibility. Seven of the ten conditional no-circuit templates have terminal zero opposite means; the three remaining counts 4, 6 and 8 are not claimed closed. The new filter and census are exact external work, not a Lean proof.
+
+## The unconditional guarantee increases from fourteen to twenty-four
+
+The only original affine rank not handled above is four: the nine distinct correction points require rank at least four, and nine points have rank at most eight. In the rank-four case, translate into their 16-point linear span U and write E for the seven-point complement. For each nonzero d in U the eight unordered d-pairs partition U. Let a count those fully in the correction set, b those fully in E, and c the mixed pairs. Then 2a+c=9 and 2b+c=7, so a=b+1. In particular all 15 nonzero directions of U are paired, and its doubled directions are exactly the ordinary pair differences of E. There can be at most 15 doubled directions. The short-side census through d=15 gives at least 42 directions of size at most twelve; removing at most 15 paired directions gives at least **27 unpaired directions of size twelve**. Direct enumeration of all 11,440 nine-subsets of the four-space checked the complement identity; the doubled-direction counts are 7, 13 and 15 with frequencies 240, 6,720 and 4,480 respectively.
+
+A second consequence is useful for the low-rank cases. For any affine rank r, U contains at most 2^r−1 nonzero directions, and a direction outside U has no correction pair. Therefore subtracting 2^r−1 from the minimum number through size twelve is a lower bound on unpaired size-twelve directions *outside* U. Projection along any such direction injects U, so it preserves the original correction rank, pair multiplicities and all affine relations. In particular there are at least **14 rank-preserving charts at rank five**, and all at least 27 unpaired charts at rank four are rank-preserving.
+
+| Original affine rank | Guaranteed unpaired size-12 charts | Guaranteed outside the correction span |
+| ---: | ---: | ---: |
+| 4 | 27 | 27 |
+| 5 | 24 | 14 |
+| 6 | 27 | 0 |
+| 7 | 29 | 0 |
+| 8 | 32 | 0 |
+
+Thus every putative nine-flip configuration at half-distance 160 has at least **24 unpaired twelve-site directions**, replacing 14 without an extra rank hypothesis. These are distinct ambient directions, not necessarily distinct normalized templates. The [all-ranks replay](rank-eight-d160-w9-all-ranks-unpaired.py) reads the bucketed shelf output from the preceding C++ checker. This improves a necessary structural bound, not the overall distance cap or the Lean status.
