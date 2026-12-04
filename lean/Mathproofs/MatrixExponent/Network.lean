@@ -439,6 +439,113 @@ example (u : Empty → Bool) : (alreadyWired.glue tie).eval u = 1 := by
 
 end Regression
 
+/-- A single table of any permitted arity, with no internal wires. -/
+def singleGate (k : Fin 4) (f : (Fin k.val → Bool) → R) :
+    Network.{r,0,0,0} R (Fin k.val) where
+  Vertex := Unit
+  Internal := Empty
+  vertexFintype := inferInstance
+  internalFintype := inferInstance
+  arity _ := k
+  table _ := f
+  port :=
+    { toFun := fun s => .inl s.2
+      invFun
+        | .inl s => ⟨(),s⟩
+        | .inr (e,_) => nomatch e
+      left_inv := by rintro ⟨u,s⟩; cases u; rfl
+      right_inv := by
+        rintro (s | ⟨e,t⟩)
+        · rfl
+        · cases e }
+
+theorem eval_singleGate [CommSemiring R] (k : Fin 4)
+    (f : (Fin k.val → Bool) → R) (u : Fin k.val → Bool) :
+    (singleGate k f).eval u = f u := by
+  classical
+  calc
+    (singleGate k f).eval u = ∑ _ : Unit, f u := by
+      unfold eval
+      refine Fintype.sum_equiv Regression.noWireBits _ _ ?_
+      intro b
+      change (∏ x : Unit, f (fun s => (singleGate k f).slotValue u b ⟨x,s⟩)) = f u
+      rw [Fintype.prod_unique]
+      rfl
+    _ = _ := by simp
+
+theorem volume_singleGate (k : Fin 4) (f : (Fin k.val → Bool) → R) :
+    (singleGate k f).volume = 1 + k.val := by
+  change Fintype.card Unit + Fintype.card Empty + Fintype.card (Fin k.val) = _
+  simp
+
+/-- Port 0 is input; ports 1 and 2 both copy it. -/
+def splitter [CommSemiring R] : Network.{r,0,0,0} R (Fin 3) :=
+  singleGate (R := R) 3 (fun (u : Fin 3 → Bool) => if u 1 = u 0 ∧ u 2 = u 0 then 1 else 0)
+
+theorem eval_splitter [CommSemiring R] (u : Fin 3 → Bool) :
+    (splitter (R := R)).eval u = if u 1 = u 0 ∧ u 2 = u 0 then 1 else 0 := by
+  unfold splitter
+  rw [eval_singleGate]
+
+theorem volume_splitter [CommSemiring R] : (splitter (R := R)).volume = 4 := by
+  unfold splitter
+  rw [volume_singleGate]
+  rfl
+
+/-- A one-slot table accepting just the chosen bit. -/
+def pin [CommSemiring R] (v : Bool) : Network.{r,0,0,0} R (Fin 1) :=
+  singleGate (R := R) 1 (fun (u : Fin 1 → Bool) => if u 0 = v then 1 else 0)
+
+theorem eval_pin [CommSemiring R] (v : Bool) (u : Fin 1 → Bool) :
+    (pin (R := R) v).eval u = if u 0 = v then 1 else 0 := by
+  unfold pin
+  rw [eval_singleGate]
+
+theorem volume_pin [CommSemiring R] (v : Bool) : (pin (R := R) v).volume = 2 := by
+  unfold pin
+  rw [volume_singleGate]
+  rfl
+
+/-- Pinning one splitter output forces both other bits to the pinned value.
+This proves the absence of a multiplicity factor over any coefficient semiring. -/
+theorem splitter_pin_contract [CommSemiring R] (a b v : Bool) :
+    (∑ t : Bool, ((if t = a ∧ b = a then 1 else 0) : R) *
+      (if t = v then 1 else 0)) = if v = a ∧ b = a then 1 else 0 := by
+  cases v <;> simp
+
+
+/-- The two-slot NOT table, with output in slot 1. -/
+def notGate [CommSemiring R] : Network.{r,0,0,0} R (Fin 2) :=
+  singleGate (R := R) 2 (fun (u : Fin 2 → Bool) => if u 1 = !u 0 then 1 else 0)
+
+theorem eval_notGate [CommSemiring R] (u : Fin 2 → Bool) :
+    (notGate (R := R)).eval u = if u 1 = !u 0 then 1 else 0 := by
+  unfold notGate
+  rw [eval_singleGate]
+
+/-- A ternary table with output in slot 2, specialized below to AND and OR. -/
+def binaryGate [CommSemiring R] (g : Bool → Bool → Bool) : Network.{r,0,0,0} R (Fin 3) :=
+  singleGate (R := R) 3 (fun (u : Fin 3 → Bool) => if u 2 = g (u 0) (u 1) then 1 else 0)
+
+theorem eval_binaryGate [CommSemiring R] (g : Bool → Bool → Bool) (u : Fin 3 → Bool) :
+    (binaryGate (R := R) g).eval u = if u 2 = g (u 0) (u 1) then 1 else 0 := by
+  unfold binaryGate
+  rw [eval_singleGate]
+
+theorem volume_binaryGate [CommSemiring R] (g : Bool → Bool → Bool) :
+    (binaryGate (R := R) g).volume = 4 := by
+  unfold binaryGate
+  rw [volume_singleGate]
+  rfl
+
+#print axioms eval_binaryGate
+#print axioms eval_notGate
+
+#print axioms eval_singleGate
+#print axioms eval_splitter
+#print axioms splitter_pin_contract
+
+
 end Network
 
 #print axioms Network.twice_volume_le_five_size

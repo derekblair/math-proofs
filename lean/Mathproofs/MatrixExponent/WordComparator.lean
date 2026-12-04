@@ -161,5 +161,125 @@ theorem gateCount_eq (tie : Bool) (n : ℕ) (x y : Fin n → Bool) :
 #print axioms acceptance_unique
 #print axioms gateCount_eq
 
+
+/-- Transparent gate trace for a two-output, one-bit controlled swap. -/
+structure BitSwap where
+  loL : Bool
+  loR : Bool
+  hiL : Bool
+  hiR : Bool
+  lo : Bool
+  hi : Bool
+
+def bitSwap (select inv a b : Bool) : BitSwap where
+  loL := inv && a
+  loR := select && b
+  hiL := inv && b
+  hiR := select && a
+  lo := (inv && a) || (select && b)
+  hi := (inv && b) || (select && a)
+
+def BitSwap.Valid (g : BitSwap) (select inv a b : Bool) : Prop :=
+  g.loL = (inv && a) ∧ g.loR = (select && b) ∧
+  g.hiL = (inv && b) ∧ g.hiR = (select && a) ∧
+  g.lo = (g.loL || g.loR) ∧ g.hi = (g.hiL || g.hiR)
+
+theorem valid_bitSwap_iff (g : BitSwap) (select inv a b : Bool) :
+    g.Valid select inv a b ↔ g = bitSwap select inv a b := by
+  constructor
+  · rcases g with ⟨l, r, l', r', o, o'⟩
+    rintro ⟨hl, hr, hl', hr', ho, ho'⟩
+    simp only [bitSwap]
+    congr <;> simp_all
+  · rintro rfl
+    simp [BitSwap.Valid, bitSwap]
+
+theorem bitSwap_lo (s a b : Bool) :
+    (bitSwap s (!s) a b).lo = (if s then b else a) := by
+  cases s <;> simp [bitSwap]
+
+theorem bitSwap_hi (s a b : Bool) :
+    (bitSwap s (!s) a b).hi = (if s then a else b) := by
+  cases s <;> simp [bitSwap]
+
+structure SwapTrace (n : ℕ) where
+  steps : List Step
+  select : Bool
+  inv : Bool
+  switches : Fin n → BitSwap
+
+def swapTrace (n : ℕ) (x y : Fin n → Bool) : SwapTrace n where
+  steps := trace false n y x
+  select := carry false n y x
+  inv := !(carry false n y x)
+  switches := fun i => bitSwap (carry false n y x) (!(carry false n y x)) (x i) (y i)
+
+def SwapTrace.Valid {n : ℕ} (s : SwapTrace n) (x y : Fin n → Bool) : Prop :=
+  ValidTrace false n y x s.select s.steps ∧ s.inv = !s.select ∧
+    ∀ i, (s.switches i).Valid s.select s.inv (x i) (y i)
+
+theorem valid_swapTrace_iff {n : ℕ} (s : SwapTrace n) (x y : Fin n → Bool) :
+    s.Valid x y ↔ s = swapTrace n x y := by
+  constructor
+  · rcases s with ⟨steps, select, inv, switches⟩
+    rintro ⟨h, hinv, hswitch⟩
+    obtain ⟨hsel, hs⟩ := (trace_iff false n y x select steps).mp h
+    subst steps
+    subst select
+    change inv = !(carry false n y x) at hinv
+    subst inv
+    have hs' : switches = fun i => bitSwap (carry false n y x)
+        (!(carry false n y x)) (x i) (y i) := by
+      funext i
+      exact (valid_bitSwap_iff _ _ _ _ _).mp (hswitch i)
+    subst switches
+    rfl
+  · rintro rfl
+    refine ⟨(trace_iff false n y x _ _).mpr ⟨rfl,rfl⟩, rfl, ?_⟩
+    intro i
+    exact (valid_bitSwap_iff _ _ _ _ _).mpr rfl
+
+def swapOutputs {n : ℕ} (s : SwapTrace n) : (Fin n → Bool) × (Fin n → Bool) :=
+  (fun i => (s.switches i).lo, fun i => (s.switches i).hi)
+
+theorem swapOutputs_spec (n : ℕ) (x y : Fin n → Bool) :
+    swapOutputs (swapTrace n x y) = (if value n y < value n x then (y,x) else (x,y)) := by
+  by_cases h : value n y < value n x
+  · apply Prod.ext
+    · funext i
+      simp [swapOutputs, swapTrace, bitSwap, carry_lt, h]
+    · funext i
+      simp [swapOutputs, swapTrace, bitSwap, carry_lt, h]
+  · apply Prod.ext
+    · funext i
+      simp [swapOutputs, swapTrace, bitSwap, carry_lt, h]
+    · funext i
+      simp [swapOutputs, swapTrace, bitSwap, carry_lt, h]
+
+theorem swapOutputs_values (n : ℕ) (x y : Fin n → Bool) :
+    (value n (swapOutputs (swapTrace n x y)).1,
+     value n (swapOutputs (swapTrace n x y)).2) =
+      (min (value n x) (value n y), max (value n x) (value n y)) := by
+  rw [swapOutputs_spec]
+  by_cases h : value n y < value n x
+  · simp [h, min_eq_right (le_of_lt h), max_eq_left (le_of_lt h)]
+  · have h' : value n x ≤ value n y := Nat.le_of_not_gt h
+    simp [h, min_eq_left h', max_eq_right h']
+
+/-- Two products and an OR for each of two outputs, plus one shared NOT. -/
+def swapGateCount {n : ℕ} (s : SwapTrace n) : ℕ :=
+  gateCount s.steps + 6 * Fintype.card (Fin n) + 1
+
+theorem swapGateCount_exact (n : ℕ) (x y : Fin n → Bool) :
+    swapGateCount (swapTrace n x y) = 11 * n + 1 := by
+  unfold swapGateCount
+  change gateCount (trace false n y x) + 6 * Fintype.card (Fin n) + 1 = _
+  rw [gateCount_eq, Fintype.card_fin]
+  omega
+
+#print axioms valid_swapTrace_iff
+#print axioms swapOutputs_values
+#print axioms swapGateCount_exact
+
 end Mathproofs.MatrixExponent.WordComparator
 
