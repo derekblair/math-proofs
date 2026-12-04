@@ -51,9 +51,34 @@ for k in range(0, len(ids), CH):
     s += '\nend %s\nend\n' % ns
     wr(ns, s); chunks.append(ns)
 ns = 'K4D9R.Fam.F%s' % fam
-s = HDR % (imp(['K4D9R.Job'] + dimp + chunks), 'family %s dispatch' % fam, ns)
-s += 'def LALL : List (%s) := %s\n\n' % (T, ' ++ '.join('%s.LK' % c for c in chunks))
-s += 'theorem chk : %s = true := by decide +kernel\n\n' % chk
+RS = {'7s': 40, '73': 10, '55': 2}.get(fam)
+if RS is None:
+    s = HDR % (imp(['K4D9R.Job'] + dimp + chunks), 'family %s dispatch' % fam, ns)
+    s += 'def LALL : List (%s) := %s\n\n' % (T, ' ++ '.join('%s.LK' % c for c in chunks))
+    s += 'theorem chk : %s = true := by decide +kernel\n\n' % chk
+else:
+    # LALL in its own module; the range check `chk` split into range modules R<k> (memory cap)
+    lm = ns + '.L'
+    sl = HDR % (imp(['K4D9R.Job'] + dimp + chunks), 'family %s class list' % fam, lm)
+    sl += 'def LALL : List (%s) := %s\n\nend %s\nend\n' % (T, ' ++ '.join('%s.LK' % c for c in chunks), lm)
+    wr(lm, sl); extra = [lm]
+    body = chk.split('.all ', 1)[1]          # '(fun i => ...)'
+    body = body.replace('LALL', '%s.LALL' % lm)
+    rmods = []
+    for k, lo in enumerate(range(0, n, RS)):
+        hi = min(n, lo + RS); rm = ns + '.R%d' % k
+        sr = HDR % (imp(['K4D9R.Job'] + dimp + [lm]), 'family %s range check %d..%d' % (fam, lo, hi - 1), rm)
+        sr += 'theorem rng : ∀ i, %d ≤ i → i < %d → %s i = true := by\n' % (lo, hi, body)
+        sr += '  intro i h1 h2\n  exact List.all_eq_true.1 (show (List.range\' %d %d).all %s = true by decide +kernel) i\n' % (lo, hi - lo, body)
+        sr += '    (List.mem_range\'_1.2 ⟨h1, by omega⟩)\n\nend %s\nend\n' % rm
+        wr(rm, sr); rmods.append((rm, lo, hi))
+    s = HDR % (imp(['K4D9R.Job'] + dimp + chunks + extra + [r[0] for r in rmods]), 'family %s dispatch' % fam, ns)
+    s += 'abbrev LALL : List (%s) := %s.LALL\n\n' % (T, lm)
+    s += 'theorem chk : %s = true := by\n  refine List.all_eq_true.2 fun i hi => ?_\n  have hi\' := List.mem_range.1 hi\n' % chk
+    for (rm, lo, hi) in rmods[:-1]:
+        s += '  by_cases c%d : i < %d\n  · exact %s.rng i (by omega) c%d\n' % (hi, hi, rm, hi)
+    s += '  exact %s.rng i (by omega) (by omega)\n\n' % rmods[-1][0]
+    chunks_extra = [lm] + [r[0] for r in rmods]
 s += 'theorem fam : %s := by\n' % stmt + intro
 if fam in ('8s', '9a'):
     s += '  have hm : j ∈ LALL := List.contains_iff_mem.1 (List.all_eq_true.1 chk j (List.mem_range.2 (by omega)))\n'
@@ -73,10 +98,10 @@ else:
     s += '  simp only [Bool.or_eq_true, decide_eq_true_eq] at h1\n'
     s += '  have hm : (i, j) ∈ LALL := by\n    rcases h1 with h1 | h1\n    · omega\n    · exact List.contains_iff_mem.1 h1\n'
     s += '  have key : ∀ p ∈ LALL, (%s) p := by\n' % P
-s += '    intro p hp\n    simp only [LALL, List.mem_append] at hp\n'
+s += '    intro p hp\n    simp only [LALL, %sList.mem_append] at hp\n' % ('' if RS is None else '%s.LALL, ' % lm)
 s += '    rcases hp with %s\n' % ' | '.join('hp' for _ in chunks)
 s += ''.join('    · exact %s.ok p hp\n' % c for c in chunks)
 s += '  exact key _ hm\n\nend %s\nend\n' % ns
 wr(ns, s)
-with open(os.path.join(HERE, '%s_modules.txt' % fam), 'a') as f: f.write('\n'.join(chunks + [ns]) + '\n')
+with open(os.path.join(HERE, '%s_modules.txt' % fam), 'a') as f: f.write('\n'.join(chunks + (chunks_extra if RS else []) + [ns]) + '\n')
 print(fam, 'fam modules', len(chunks) + 1)

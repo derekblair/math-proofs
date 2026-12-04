@@ -18,3 +18,6 @@
 55 17 E 17 vecs 4 open 0 [] 187.3s
 55 18 E 16 vecs 1 open 0 [] 36.6s
 55 19 E 17 vecs 4 open 0 [] 147.9s
+55 20 E 18 vecs 10 open 0 [] 353.6s
+55 21 E 18 vecs 10 open 0 [] 363.7s
+55 22 E 19 vecs 20 open 0 [] 782.9s

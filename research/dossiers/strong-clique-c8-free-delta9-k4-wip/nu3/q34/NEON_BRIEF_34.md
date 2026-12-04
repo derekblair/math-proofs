@@ -18,6 +18,13 @@ Review, report findings as SOUND / GAP (with file:line) / NIT:
    r < 4 and need = 40 + r - E.
 3. mknu uv-range fix (nu3/mknu.py): uv pair ranges now NU*NU (was 16 = 2^4 hard-coded) — confirm it is correct for NU=3
    and that nothing else in mknu.py still assumes NU=4 (grep for 16, 4, range(4)).
+3b. NEW rule R7 (K4D9R/R7.lean): kadj/c8ok (8-cycle on known U+Q adjacencies: U-U from F via Hyp.gU, U-Q from
+   labels = lamN (G-neighbours in U), Q-Q from cq via C ⊆ G), recL7 / GX7 / chkX7_sound / recL7_consX / recL7_true /
+   not_hyp_of_rec7. Check soundness and that vtx encoding (x<3 -> uu x, else e (x-3)) is injective under Hyp.
+   K4D9R/Job6.lean jobs_of6. Generators: nu3/q34/mk_emit6_3.py -> emit6_3.py (R6+R7 certificates), emitdone.py r6 branch,
+   bldfam.py (re-emits over-cap vectors with smaller CUT; check it cannot change the closing module silently).
+   Motivating vector: 55/13_13 (K5+K5), F2, m [6,8,8]; open labelling K5#1 all label 7, K5#2 labels 6,6,6,0,0;
+   C8 u0-a-u1-u2-b-c-d-e.
 4. Proof hygiene grep: no sorry/admit/native_decide/axiom/@[implemented_by]/unsafe in K4D9R, K4D9Q, K4D9U3, K4D9F/C34*.lean,
    B7.lean; `decide` only on closed concrete data.
 Write the report to /workspace/research/STRC6/k4d9_lrev_scratch/REVIEW_34.md and print a 10-line summary.

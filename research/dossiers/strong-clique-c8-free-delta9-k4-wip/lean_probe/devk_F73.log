@@ -10,3 +10,15 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 rc=0 K4D9R.Fam.F8s
+VmHWM_MiB=736
+rc=0 K4D9R.Fam.F7s.K0
+VmHWM_MiB=1291
+K4D9R/Fam/F7s.lean:30:21: warning: This simp argument is unused:
+  List.mem_append
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LALL] at hp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+rc=99 K4D9R.Fam.F7s
+Thu Dec  3 17:43:15 PST 2026

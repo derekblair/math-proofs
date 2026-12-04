@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from ctx3 import Ctx, pjRaw, upTab, capU, popc, mem, nsub
 OUT = os.path.abspath(sys.argv[1]); V = json.load(open(os.path.join(HERE, os.environ.get('VFILE', 'vectors43.json'))))  # VFILE: extra vector lists (K5)
 FR = int(sys.argv[2]) if len(sys.argv) > 2 else 0; TO = int(sys.argv[3]) if len(sys.argv) > 3 else len(V)
-CUT = 100
+CUT = int(os.environ.get("CUT", "100"))
 def lp(ps): return '[' + ', '.join('(%d, %d)' % tuple(p) for p in ps) + ']'
 def ln(xs): return '[' + ', '.join(str(x) for x in xs) + ']'
 def lnn(xs): return '[' + ', '.join(ln(x) for x in xs) + ']'
