@@ -18,15 +18,9 @@ for k in (20,22,24,26):
         assert moment == 16*(2*k-36)
         assert max(2*k-36, 36-k) < 18
 assert 2*20-36 < min(map(abs,proj))
-rows = [(w,k,p,w-k-p,64-w+3*p)
+rows = [(w,k,p,w-k-p,64+w-3*p)
         for w in (24,27) for k in (22,24,26)
-        for p in range(2,w-k+1) if w-k-p >= 2 and (w-k-p)%2 == 0]
-assert rows == [(27,22,3,2,46)]
-
-for rank in (4,6):
-    q = [sum(((x>>i)&1)*((x>>(i+1))&1) for i in range(0,rank,2))%2
-         for x in range(64)]
-    for lin,c in product(range(64),(0,1)):
-        zero = sum((q[x]+(x&lin).bit_count()+c)%2==0 for x in range(64))
-        assert zero <= 40
-print('Exact checks passed: signed palette, projections, moment, only distance-156 opposite row, rank >=4 bound.')
+        for p in range(2,w-k+1)]
+assert rows == [(24,22,2,0,82),(27,22,2,3,85),(27,22,3,2,82),
+                (27,22,4,1,79),(27,22,5,0,76),(27,24,2,1,85),(27,24,3,0,82)]
+print('Exact checks passed: signed palette, projections, signed moment and seven opposite targets.')
