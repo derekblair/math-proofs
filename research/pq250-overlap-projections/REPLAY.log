@@ -1,0 +1,8 @@
+PASS: 4693 literal overlap comparisons, 944 laminar comparisons, 53 strict convexity checks, 448 mask extension monotonicity checks
+laminar nested mod-2/mod-4 1 56
+laminar nested mod-2/mod-4 2 2510
+laminar nested mod-2/mod-4 3 94986
+overlap: exclude residues 0 and 1 mod 3 1 (28, 46, 19)
+overlap: exclude residues 0 and 1 mod 3 2 (338, 809, 472)
+overlap: exclude residues 0 and 1 mod 3 3 (3736, 11848, 8113)
+overlap: exclude residues 0 and 1 mod 3 4 (42194, 168071, 125878)
