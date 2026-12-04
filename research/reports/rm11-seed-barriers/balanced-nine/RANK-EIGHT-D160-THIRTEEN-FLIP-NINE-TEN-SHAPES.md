@@ -8,6 +8,12 @@ No direction has a side with at most eight of the 27 spectral sites, so every no
 
 If there is no nine-site side either, replace the cap 9 by 7. No nonconstant character can then split the ten-site side one versus nine, which would give |u|=8. Equivalently, none of the ten columns of its two-dimensional affine relation matrix is zero: a zero column is a point whose deletion drops affine rank, and then a linear-affine form in the hyperplane separates that point from the other nine. Each relation has even weight, so the three nonzero column multiplicities have equal parity. Their total is even, so all are even. The relation space has dimension two and each nonzero relation has weight at least four (the sites are distinct). The only sorted multiplicities are (0,4,6), (2,2,6), and (2,4,4). The replay below also allows zero columns, so it does not assume away a nine-site side elsewhere.
 
+## A deficient nine-site side forces a three-direction split
+
+For a 9/18 split, the same two-extension inequality has cap 9. Let L be the span of the differences of the nine sites, inside the seven-dimensional hyperplane. Each nonzero character on the quotient by L is constant on the nine-site affine span, so its absolute left sum is 9 and its right sum must be zero. Fourier inversion on that quotient makes the right-side occupancies all equal. In particular 2^(7−dim L) divides 18. Thus every nine-site side has affine rank at least six.
+
+If the rank is exactly six, the nine sites fill their part of one affine codimension-two coset, the parallel coset on the same side is empty, and the other eighteen sites split 9+9 across the other two cosets. Each of the three nonzero directions in the annihilator of L consequently gives a 9/18 split, with the same nine sites on the small side. This is a constraint on the spectral sites; by itself it does not imply that each of those three directions has at most one collapsed flip pair.
+
 ## Signed templates and exact screens
 
 Normalize an affine basis of eight sites to 0 and the seven unit vectors, with positive signs. Up to affine maps and multiplication by a sign character, the relation's column multiset and sign syndrome suffice. The verifier constructs the invertible affine map and sign character for every discarded raw template, checking every point and sign. It leaves six signed classes at size nine and 27 at size ten.
