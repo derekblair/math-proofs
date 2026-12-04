@@ -27,3 +27,7 @@ R7_LOCAL_KEYS=/tmp/w5-e10-reps /tmp/rm9-orbit 5 3 10 15 -1 1 0 17 1 38 1 71 1 11
 ```
 
 Budget-only counts and output emitted from a running representative are not terminal opposite results.
+
+## Replay checkpoint: one template remains
+
+All eight k3/e10, fourteen k3/e5, and forty-one k4/e15 representatives have now rejected. Each completed output was matched to its exact signed template and singleton FILTERED key and contained exactly one terminal zero-mean record. Thus 12,663 of the 12,664 signed templates are excluded, counting earlier audited results and the eight-leaf parity certificates once. The only undecided template is local count two, centered weight 70, extras (15+,44+,55−,79+,84−,87−), with representative correction sites 11 and 43. Its unsharded and disjoint opposite-prefix replays are still in progress. This does not change the global bound.
