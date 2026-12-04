@@ -1,19 +1,12 @@
 # Eleven-flip short sides have constrained affine ranks
 
+**Audit correction (Dec 4):** The earlier opposite-mean replay used the wrong opposite centered weight for a total other than fifteen flips. The correct sum of the two centered weights is `128 + totalFlips − 3p`. Affected mean-based exclusions below have been withdrawn pending corrected replay. Local tests, correlation-only exclusions, and the affine-code arguments do not use that mistaken energy input. The fifteen-flip calculations are unchanged.
+
 In the eleven-flip branch at half-distance 160 for [balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4), the [short-side reduction](RANK-EIGHT-D160-ELEVEN-FLIP-NINE-SITE-LOW-COUNTS.md) leaves a side of size nine or ten with at most two pairs, or size eleven with at most one. These are partial results, not a Lean proof.
 
 ## Ten corrections on a nine-site side
 
-The [signed affine census](RANK-EIGHT-D160-FIFTEEN-FLIP-RELATION-ORBIT-SCREEN.md) supplies three full-rank shapes (negative extra masks 3, 15, 63) and ten rank-six templates and flags. The earlier deficient lower ranks do not survive the ten-correction scalar tests. The total flip budget leaves at most one pair. Use full-rank cuts or deficient quotient lifting and compute the opposite means with twenty occupied spectral sites.
-
-| Weight or rank class | Groups | Scalar | Rank six after applicable early tests | Pins | Opposite means rejected |
-|---:|---:|---:|---:|---:|---:|
-|84|1|23,259,564|1,462,504|3,744|5,760|
-|90|1|4,539,240|0|0|0|
-|72|1|0|0|0|0|
-|Deficient|20|3,074,291|2,519,982|64,576|116,280|
-
-All opposite checks fail. With the earlier counts excluded, any nine-site direction used in this reduction needs all eleven corrections, and has no pair.
+The deficient-rank twenty-group replay remains verified (it does not use the affected energy test). At full rank, weight 72 fails before the mean test and weight 90 fails the correlation bound; both are unchanged. The earlier weight-84 opposite-mean rejection is withdrawn pending corrected replay.
 
 ## Ranks of ten- and eleven-site sides
 
@@ -39,8 +32,6 @@ The direct enumerator also reproduces the six signed full-rank nine-site classes
 
 ```bash
 cd exploratory
-g++ -O3 -std=c++20 rank-eight-d160-full-nine-ten-phase-w11.cpp -o /tmp/rm9-eleven-full
-for e in 3 15 63; do /tmp/rm9-eleven-full 11 10 "$e" -1 -1 0 1; done
 g++ -O3 -std=c++20 rank-eight-d160-w11-size9-r6-means.cpp -o /tmp/rm9-eleven-def
 python3 rank-eight-d160-w15-size9-signed-relation-orbits.py 6 10 |
 while read -r r k w mode x y a b flag vec; do
