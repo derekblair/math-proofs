@@ -53,4 +53,4 @@ No native one-slot cover is lost, since no set can intervene in a one-slot diffe
 
 ## Replay
 
-Run python audit-final.py. It directly constructs global states for small cases, independently extracts every cover via literal containment and absence of an intermediary, compares against the arithmetic DP, and checks the laminar closed form on the corresponding exhaustive subfamily. The printed larger examples are exact predictions within the specified model, not device or protocol benchmarks.
+Run python audit.py. It directly constructs global states for small cases, independently extracts every cover via literal containment and absence of an intermediary, compares against the arithmetic DP, and checks the laminar closed form on the corresponding exhaustive subfamily. The printed larger examples are exact predictions within the specified model, not device or protocol benchmarks.
