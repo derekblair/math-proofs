@@ -1,12 +1,6 @@
 module
 
 public import K4D9T3.Var
-import K4D9T3.T277
-import K4D9T3.T296
-import K4D9T3.T306
-import K4D9T3.T315
-import K4D9T3.T319
-import K4D9T3.T320
 import K4D9T3.T321
 
 /-!
@@ -26,85 +20,43 @@ set_option maxHeartbeats 1000000
 
 @[expose] public section
 
-theorem w6_ffgfffffgfff {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
-    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 1) (k05 : b 0 5 = 1) (k12 : b 1 2 = 1) (k13 : b 1 3 = 1) (k14 : b 1 4 = 1) (k23 : b 2 3 = 0) (k24 : b 2 4 = 1) (k34 : b 3 4 = 1) (k15 : b 1 5 = 1) : False := by
+theorem w6_ffggffgggggf {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
+    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 0) (k05 : b 0 5 = 1) (k12 : b 1 2 = 1) (k13 : b 1 3 = 0) (k14 : b 1 4 = 0) (k23 : b 2 3 = 0) (k24 : b 2 4 = 0) (k34 : b 3 4 = 0) (k15 : b 1 5 = 1) : False := by
   obtain ⟨hC, hK4, hK3, hb, hs, hd, q01, q02, q03, q04, q05, q12, q13, q14, q15, q23, q24, q25, q34, q35, q45, h1, h20, h21, h22, h23, h24, h25, o0, o1, o2, o3, o4, j0, j1, j2, j3, j4, j5, j6, j7, j8, j9, j10, j11, j12, j13, j14, j15, j16, j17, j18, j19, j20, j21, j22, j23, j24, j25, j26, j27, j28, j29, j30, j31, j32, j33, j34, j35, j36, j37, j38, j39, j40, j41, j42, j43, j44, j45, j46, j47, j48, j49, j50, j51, j52, j53, j54, j55, j56, j57, j58, j59, j60, j61, j62, j63, j64, j65, j66⟩ := H
   rcases hb 2 5 with k25 | k25
   · rcases hb 3 5 with k35 | k35
-    · exact v5_0_1_4 hC 0 1 3 5 2 (by decide) k01 k13 k35 ((hs 5 2).trans k25) ((hs 2 0).trans k02) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
+    · exact v6_0_1 hC 0 1 2 5 3 4 (by decide) k01 k12 k25 ((hs 5 3).trans k35) k34 ((hs 4 0).trans k04) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
     · rcases hb 4 5 with k45 | k45
-      · exact v5_0_1_2 hC 4 0 1 2 5 (by decide) ((hs 4 0).trans k04) k01 k12 k25 ((hs 5 4).trans k45) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
-      · exact v4_0_1_2_3 hC 2 4 0 1 (by decide) k24 ((hs 4 0).trans k04) k01 k12 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
+      · exact v6_0_1 hC 0 1 2 5 4 3 (by decide) k01 k12 k25 ((hs 5 4).trans k45) ((hs 4 3).trans k34) ((hs 3 0).trans k03) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
+      · exact j49 k01 k02 k03 k04 k05 k12 k13 k14 k15 k23 k24 k25 k34 k35 k45 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
   · rcases hb 3 5 with k35 | k35
     · rcases hb 4 5 with k45 | k45
-      · exact v5_0_2_1 hC 4 0 1 3 5 (by decide) ((hs 4 0).trans k04) k01 k13 k35 ((hs 5 4).trans k45) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
-      · exact v4_0_1_2_3 hC 2 4 0 1 (by decide) k24 ((hs 4 0).trans k04) k01 k12 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
+      · exact v6_0_1 hC 0 1 2 3 5 4 (by decide) k01 k12 k23 k35 ((hs 5 4).trans k45) ((hs 4 0).trans k04) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
+      · exact v5_0_1_2 hC 5 0 1 2 3 (by decide) ((hs 5 0).trans k05) k01 k12 k23 k35 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
     · rcases hb 4 5 with k45 | k45
-      · exact j34 k01 k02 k03 k04 k05 k12 k13 k14 k15 k23 k24 k25 k34 k35 k45 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
-      · exact v4_0_1_2_3 hC 2 4 0 1 (by decide) k24 ((hs 4 0).trans k04) k01 k12 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
+      · exact j47 k01 k02 k03 k04 k05 k12 k13 k14 k15 k23 k24 k25 k34 k35 k45 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
+      · exact j48 k01 k02 k03 k04 k05 k12 k13 k14 k15 k23 k24 k25 k34 k35 k45 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
 
-theorem w6_ffgfffffgff {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
-    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 1) (k05 : b 0 5 = 1) (k12 : b 1 2 = 1) (k13 : b 1 3 = 1) (k14 : b 1 4 = 1) (k23 : b 2 3 = 0) (k24 : b 2 4 = 1) (k34 : b 3 4 = 1) : False := by
+theorem w6_ffggffggggg {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
+    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 0) (k05 : b 0 5 = 1) (k12 : b 1 2 = 1) (k13 : b 1 3 = 0) (k14 : b 1 4 = 0) (k23 : b 2 3 = 0) (k24 : b 2 4 = 0) (k34 : b 3 4 = 0) : False := by
   rcases H.hb 1 5 with k15 | k15
-  · exact w6_ffgfffffgffg H k01 k02 k03 k04 k05 k12 k13 k14 k23 k24 k34 k15
-  · exact w6_ffgfffffgfff H k01 k02 k03 k04 k05 k12 k13 k14 k23 k24 k34 k15
+  · exact w6_ffggffgggggg H k01 k02 k03 k04 k05 k12 k13 k14 k23 k24 k34 k15
+  · exact w6_ffggffgggggf H k01 k02 k03 k04 k05 k12 k13 k14 k23 k24 k34 k15
 
-theorem w6_ffgfffffgf {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
-    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 1) (k05 : b 0 5 = 1) (k12 : b 1 2 = 1) (k13 : b 1 3 = 1) (k14 : b 1 4 = 1) (k23 : b 2 3 = 0) (k24 : b 2 4 = 1) : False := by
-  rcases H.hb 3 4 with k34 | k34
-  · exact w6_ffgfffffgfg H k01 k02 k03 k04 k05 k12 k13 k14 k23 k24 k34
-  · exact w6_ffgfffffgff H k01 k02 k03 k04 k05 k12 k13 k14 k23 k24 k34
-
-theorem w6_ffgfffffg {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
-    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 1) (k05 : b 0 5 = 1) (k12 : b 1 2 = 1) (k13 : b 1 3 = 1) (k14 : b 1 4 = 1) (k23 : b 2 3 = 0) : False := by
-  rcases H.hb 2 4 with k24 | k24
-  · exact w6_ffgfffffgg H k01 k02 k03 k04 k05 k12 k13 k14 k23 k24
-  · exact w6_ffgfffffgf H k01 k02 k03 k04 k05 k12 k13 k14 k23 k24
-
-theorem w6_ffgffffff {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
-    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 1) (k05 : b 0 5 = 1) (k12 : b 1 2 = 1) (k13 : b 1 3 = 1) (k14 : b 1 4 = 1) (k23 : b 2 3 = 1) : False := by
+theorem w6_ffggffggggf {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
+    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 0) (k05 : b 0 5 = 1) (k12 : b 1 2 = 1) (k13 : b 1 3 = 0) (k14 : b 1 4 = 0) (k23 : b 2 3 = 0) (k24 : b 2 4 = 0) (k34 : b 3 4 = 1) : False := by
   obtain ⟨hC, hK4, hK3, hb, hs, hd, q01, q02, q03, q04, q05, q12, q13, q14, q15, q23, q24, q25, q34, q35, q45, h1, h20, h21, h22, h23, h24, h25, o0, o1, o2, o3, o4, j0, j1, j2, j3, j4, j5, j6, j7, j8, j9, j10, j11, j12, j13, j14, j15, j16, j17, j18, j19, j20, j21, j22, j23, j24, j25, j26, j27, j28, j29, j30, j31, j32, j33, j34, j35, j36, j37, j38, j39, j40, j41, j42, j43, j44, j45, j46, j47, j48, j49, j50, j51, j52, j53, j54, j55, j56, j57, j58, j59, j60, j61, j62, j63, j64, j65, j66⟩ := H
-  rcases hb 2 4 with k24 | k24
-  · rcases hb 3 4 with k34 | k34
-    · exact v5_0_4_3 hC 1 3 4 2 0 (by decide) k13 k34 ((hs 4 2).trans k24) ((hs 2 0).trans k02) k01 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
-    · exact v4_0_1_2_3 hC 1 3 2 0 (by decide) k13 ((hs 3 2).trans k23) ((hs 2 0).trans k02) k01 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
-  · exact v4_0_1_2_3 hC 1 3 2 0 (by decide) k13 ((hs 3 2).trans k23) ((hs 2 0).trans k02) k01 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
+  rcases hb 1 5 with k15 | k15
+  · exact v5_0_2_3 hC 3 4 0 1 2 (by decide) k34 ((hs 4 0).trans k04) k01 k12 k23 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
+  · rcases hb 2 5 with k25 | k25
+    · exact v5_0_2_3 hC 3 4 0 1 2 (by decide) k34 ((hs 4 0).trans k04) k01 k12 k23 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
+    · exact v5_0_2_3 hC 3 4 0 1 2 (by decide) k34 ((hs 4 0).trans k04) k01 k12 k23 (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega) (by clear hC hK4 hK3; omega)
 
-theorem w6_ffgfffff {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
-    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 1) (k05 : b 0 5 = 1) (k12 : b 1 2 = 1) (k13 : b 1 3 = 1) (k14 : b 1 4 = 1) : False := by
-  rcases H.hb 2 3 with k23 | k23
-  · exact w6_ffgfffffg H k01 k02 k03 k04 k05 k12 k13 k14 k23
-  · exact w6_ffgffffff H k01 k02 k03 k04 k05 k12 k13 k14 k23
-
-theorem w6_ffgffff {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
-    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 1) (k05 : b 0 5 = 1) (k12 : b 1 2 = 1) (k13 : b 1 3 = 1) : False := by
-  rcases H.hb 1 4 with k14 | k14
-  · exact w6_ffgffffg H k01 k02 k03 k04 k05 k12 k13 k14
-  · exact w6_ffgfffff H k01 k02 k03 k04 k05 k12 k13 k14
-
-theorem w6_ffgfff {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
-    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 1) (k05 : b 0 5 = 1) (k12 : b 1 2 = 1) : False := by
-  rcases H.hb 1 3 with k13 | k13
-  · exact w6_ffgfffg H k01 k02 k03 k04 k05 k12 k13
-  · exact w6_ffgffff H k01 k02 k03 k04 k05 k12 k13
-
-theorem w6_ffgff {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
-    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 1) (k05 : b 0 5 = 1) : False := by
-  rcases H.hb 1 2 with k12 | k12
-  · exact w6_ffgffg H k01 k02 k03 k04 k05 k12
-  · exact w6_ffgfff H k01 k02 k03 k04 k05 k12
-
-theorem w6_ffgf {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
-    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 1) : False := by
-  rcases H.hb 0 5 with k05 | k05
-  · exact w6_ffgfg H k01 k02 k03 k04 k05
-  · exact w6_ffgff H k01 k02 k03 k04 k05
-
-theorem w6_ffg {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
-    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) : False := by
-  rcases H.hb 0 4 with k04 | k04
-  · exact w6_ffgg H k01 k02 k03 k04
-  · exact w6_ffgf H k01 k02 k03 k04
+theorem w6_ffggffgggg {n : Fin 6 → ℕ} {b : Fin 6 → Fin 6 → ℕ} (H : W61E n b)
+    (k01 : b 0 1 = 1) (k02 : b 0 2 = 1) (k03 : b 0 3 = 0) (k04 : b 0 4 = 0) (k05 : b 0 5 = 1) (k12 : b 1 2 = 1) (k13 : b 1 3 = 0) (k14 : b 1 4 = 0) (k23 : b 2 3 = 0) (k24 : b 2 4 = 0) : False := by
+  rcases H.hb 3 4 with k34 | k34
+  · exact w6_ffggffggggg H k01 k02 k03 k04 k05 k12 k13 k14 k23 k24 k34
+  · exact w6_ffggffggggf H k01 k02 k03 k04 k05 k12 k13 k14 k23 k24 k34
 
 end
 end K4D9T3

@@ -1,6 +1,8 @@
 import K4D9B.AxL.Cmd
 import K4D9F.E7
 import K4D9F.C07
+import K4D9S.SCCBridge
+import K4D9S.SCCCert
 
 /-! K4D9F.AxE7 — axiom audit of cell (0,7) and `le42_of_cells7_07` (native, Neon review pending). -/
 
