@@ -49,3 +49,4 @@ import Mathproofs.Cubefull.SemanticRoot08
 import Mathproofs.Cubefull.SemanticRoot09
 import Mathproofs.Cubefull.SemanticRoot10
 import Mathproofs.Cubefull.SemanticRoot11
+import Mathproofs.Cubefull.DispatcherSymmetry
