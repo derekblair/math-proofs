@@ -8,15 +8,17 @@ The [short-direction reduction](RANK-EIGHT-D160-ELEVEN-FLIP-SHORT-DIRECTIONS.md)
 
 ## Corrected nine-site replays
 
-The earlier local tests through six corrections remain in force. In each case below the opposite side has 20 occupied spectral sites. The rank-six column counts phases after any early correlation tests used by the driver. A second replay with the opposite-energy test entirely disabled also rejected the weight-81 seven-correction case; it independently rejected the thirteen-flip weight-84 eight-correction case.
+The earlier local tests through six corrections remain in force. In each case below the opposite side has 20 occupied spectral sites. The rank-six column counts phases after any early correlation tests used by the driver.
 
 | Corrections | Centered weight | Scalar | Rank six | Signed pins | Opposite means rejected |
 |---:|---:|---:|---:|---:|---:|
 |7|81|475,380|187,020|24,840|25,200|
 |8|90|0|0|0|0|
 |8|84|2,720,691|304,263|0|0|
+|9|87|2,652,480|275,040|4,320|7,200|
+|9|81|7,780,560|1,640,976|28,416|34,464|
 
-For the exceptional deficient weight-72 eight-circuit, all 42 opposite mean checks fail with the corrected energy. The other deficient low counts fail by the earlier local conditions. Thus a nine-site direction of the required pair cap needs at least 9 corrections. Larger nine-site counts are still awaiting corrected replay.
+For the exceptional deficient weight-72 eight-circuit, all 42 opposite mean checks fail with the corrected energy. The other deficient low counts fail by the earlier local conditions. Thus a nine-site direction of the required pair cap needs at least 10 corrections. Larger nine-site counts are still awaiting corrected replay.
 
 ```bash
 cd exploratory
@@ -24,6 +26,8 @@ g++ -O3 -std=c++20 rank-eight-d160-full-nine-ten-phase-w11.cpp -o /tmp/rm9-repla
 /tmp/rm9-replay 11 7 15 -1 1 0 2
 /tmp/rm9-replay 11 8 15 -1 -1 0 2
 /tmp/rm9-replay 11 8 3 -1 -1 0 2
+/tmp/rm9-replay 11 9 3 1 1 0 2
+/tmp/rm9-replay 11 9 15 1 1 0 2
 g++ -O3 -std=c++20 rank-eight-d160-w11-size9-r6-k8-circuit.cpp -o /tmp/rm9-circuit
 R6_TOTAL=11 R6_MAXP=2 /tmp/rm9-circuit 8 0 15 51 72 1 1 1 0
 ```
