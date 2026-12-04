@@ -47,3 +47,16 @@ for t in 5 7; do
   sort -u | while read -r k x y a b p; do /tmp/rm9-few "$t" "$k" "$x" "$y" "$a" "$b" "$p"; done
 done
 ```
+
+## Stronger exact affine weight counts at five and seven flips
+
+The [paired MacWilliams replay](exploratory/rank-eight-d160-short-shelf-counts.cpp) for the known minimum side size eleven leaves 30,579 admissible integer weight enumerators at length 33 and 489,544 at length 35. At seven flips every enumerator has at least 28 directions of size 11–13, leaving at least seven with no collapsed pair. At five flips every enumerator has at least 30 directions of size 11–14, leaving at least twenty with no collapsed pair. This improves the selected size ranges by one.
+
+At five flips these selected sides have full affine rank because the deficient-rank palette requires at least six corrections. At seven flips the global character bound is 11, so sizes 12 and 13 are full-rank: an annihilating direction for their span would already exceed 11 on that side. A deficient eleven-site side must have zero imbalance on its opposite 22 sites in every nontrivial quotient character. Its quotient size is therefore a power of two dividing 22, so its rank is at least six. Rank six would need exactly six local corrections; the [local rank-six replay](RANK-EIGHT-D160-NINE-FLIP-DEFICIENT-HULLS.md) has zero rank-six phases at that count, before any opposite constraint. Hence all selected sides at seven flips are full-rank too.
+
+```bash
+cd exploratory
+g++ -O3 -std=c++20 rank-eight-d160-short-shelf-counts.cpp -o /tmp/rm9-shelf
+/tmp/rm9-shelf 33 11 13
+/tmp/rm9-shelf 35 11 14
+```
