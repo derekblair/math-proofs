@@ -1,0 +1,45 @@
+# Every doubled-cubic Euler presentation has an all-feet alternate
+
+**Theorem.** Let H be a connected simple cubic graph. Take *any* Euler circuit of the undirected multigraph obtained by doubling every edge of H. Expand its three passages at each vertex into three ring feet, joined to a private center. The resulting cubic graph has a non-ring simple cycle containing **every ring foot**. Consequently its line graph has a second Hamilton cycle different from the one planted by the ring. This settles this entire fixed-presentation class, not Sheehan's full conjecture or the full claw-free residual.
+
+The method is constructive and linear in the ring size with indexed labels. It does not change the prescribed Euler circuit, unlike the existence construction over freely chosen presentations in [RingTourSupport.md](RingTourSupport.md).
+
+## Three types of surgery
+
+Use the direction provided by the Euler circuit (not an assumed symmetric orientation). If two ring edges are traversed from the same label u to the same label v, remove them. They use distinct feet: two such arcs cannot be consecutive, since u≠v. The remaining ring consists of two B-to-A paths, with endpoints at v and u. Join the two u-ends through u's private center and the two v-ends through v's. This gives one simple cycle through all feet.
+
+Otherwise the two copies of each H-edge are traversed in opposite directions. Represent each H-edge by a chord between its two occurrences in the cyclic dart word. Say two edges cross if their occurrences alternate.
+
+### Crossing disjoint edges
+
+Suppose e,f cross and have no common endpoint in H. Remove both darts of each. At each of the four endpoints, the two removed darts use distinct feet: a U-turn would put the two darts of that edge next to each other in the ring, which precludes a crossing. Join the selected feet through their center. To check connectivity, index the cuts 0,1,2,3 in ring order; the removed edge names are e,f,e,f. The interval after cut i ends at the tail of cut i+1. At the corresponding star, the connector joins the tail of that cut to the head of the other dart of the same edge, i+3. Thus the four intervals are linked by i↦i+3 mod 4, a single orbit.
+
+### If there is any crossing, there is a disjoint one
+
+For a fixed edge e=uv in the bidirected word, the arcs strictly between its two occurrences give a closed directed walk (from v back to v, or from u back to u). Its crossing neighbors are exactly the other edges traversed once there. They form an even subgraph of H by reduction of this closed walk modulo 2.
+
+Suppose there were crossings but every crossing pair shared an endpoint. If e has a nonempty crossing neighborhood, the even subgraph is supported on the edges touching u or v, excluding e. Both u and v have only two such edges. If just one of u,v had positive degree the remaining leaves would have odd degree, so both have degree two. Their two other neighbors must coincide, say x,y, and the neighborhood consists exactly of the four edges of u–x–v–y–u. Apply the same rule to ux, which crosses e by symmetry: u and x must have two common neighbors. Since u's other neighbors are v and y, this forces xy. The simple cubic H is connected, hence H=K₄.
+
+In K₄ the nonempty crossing neighborhood propagates to all edges, because any edge with a crossing has all four of its incident neighbors crossing it, and the line graph of K₄ is connected. In particular there can be no U-turn at any vertex. The local permutation that maps the reversed incoming dart to the outgoing dart is then a derangement on three darts, hence a 3-cycle. The Euler successor permutation is the composition of all four such local permutations with dart reversal. Each local permutation is even, and dart reversal is six transpositions, also even. But one 12-cycle is odd. This contradiction finishes the crossing case.
+
+### No crossings: unfold the word into a tree
+
+Cut the word anywhere and scan. At the first occurrence of an edge, create a tree edge to a new vertex and push it; at its second occurrence, return along the same edge. Since the pairs do not cross, the second occurrence always closes the innermost open edge. The tour is thus the contour of an abstract plane tree. Each tree vertex carries the label of the corresponding H vertex, consistently across all of its visits, since the two darts of each edge are reversals. Every H-edge gives one distinct tree edge. The tree has |E(H)|+1>|V(H)| vertices, so some label repeats. Find any path between repeated labels, then take an intervening subpath between two equal labels with distinct interior labels and none equal to the endpoint label (scan the path to its first repeated label). The length is at least three by simplicity of H and distinctness of tree edges.
+
+The contour meets the path as a forward track and a return track, with all off-path excursions on the intervening intervals. Delete one dart of each path edge, alternating between the forward and return tracks. At an interior vertex its two deletions use two arrivals or two departures, hence distinct feet. At the two endpoints (one H label) the deletions are at distinct tree vertices and therefore different ring feet. Every touched star has exactly two selected feet, so we may join them through its center.
+
+For connectivity, contract the off-path excursions to see two longitudinal tracks, with return arcs at both endpoints. One longitudinal edge survives between each consecutive pair of levels, on alternating tracks. At every interior level the new connector is a rung between tracks; the two original endpoint turns serve as endpoint rungs. The surviving pieces therefore form one zig-zag path visiting both tracks of each level, from the deleted-track stub at one endpoint to the deleted-track stub at the other. The connector of their common H label closes that path. A zero-length contour interval represents a single foot and can be contracted without changing this connectivity. Restoring all intervals gives one simple cycle, contains all feet, and visits at least one center.
+
+## Algorithm, scope, and Hamilton transfer
+
+Use a stack scan to find a crossing e,f in linear time or build the noncrossing tree. If neither row e nor row f has a disjoint crossing neighbor, the even-neighborhood argument already forces H=K₄, where the three disjoint edge pairs can be checked in constant time. Two linear scans suffice outside this exception. In the tree case one path search and one repeated-label scan suffice. All surgeries are on the literal original ring, and use each touched center just once.
+
+To transfer an all-feet cycle to the line graph, list its edges cyclically and assign each other root edge to an endpoint on the cycle; every root edge has such an endpoint. Insert an assigned edge between the two cycle edges at that endpoint. Each cycle vertex in the cubic root can receive at most one edge. The result is a Hamilton cycle of the line graph. The planted ring construction alternates ring-edge vertices and spoke vertices. Our alternate uses two spokes at an activated center (or three successive spokes if its third spoke is inserted), so the line-graph Hamilton cycle has a spoke-to-spoke edge and is different.
+
+This also gives simple necessary conditions on a counterexample to the ring-plus-stars method: no loop (replace the corresponding ring edge by two spokes), no repeated directed adjacency, multiplicities at most two, a nonempty odd-multiplicity part, and no crossing of paired edges with disjoint endpoints. The first three surgeries do not depend on the other edges being paired. The noncrossing-tree argument *does* require that every dart be paired. Extending it to an odd-multiplicity part is a remaining obstacle.
+
+## Verification and related work
+
+- The exact Node replay checks 828 literal cycles and distinct corresponding line-graph Hamilton cycles: 1 loop, 115 same-direction pairs, 156 disjoint crossings, and 556 noncrossing contours. It includes all 256 bidirected K₄ tours anchored at the dart 0→1 and constructed/randomized tours on generalized Petersen/prism quotients, up to 204 feet.
+- Lean verifies the abstract alternating ladder path at all lengths (adjacency, unique visits, coverage and closing stubs), the crossing-digon orbit, and the elementary square parity step. It does not yet formalize the complete translation from Euler tours or the line-graph theorem.
+- [Fleischner 1994](https://doi.org/10.1002/jgt.3190180503) has stable dominating cycles in general cubic graphs, so preservation of all vertices is not a universal move. [Esfandiari et al.](https://digitalcommons.georgiasouthern.edu/math-sci-facpubs/756/) describe the claw-free reduction. [Traldi](https://arxiv.org/abs/0903.4405) gives much broader circuit-nullity identities; the crossing case here uses only the four-interval permutation. Related one-face deletion methods appear in [Furst et al.](https://mice.cs.columbia.edu/getTechreport.php?format=pdf&techreportID=1001). Primary sources were checked; no first-discovery claim, and actual Google access did not succeed.
