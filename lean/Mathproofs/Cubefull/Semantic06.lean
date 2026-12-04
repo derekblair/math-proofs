@@ -123,13 +123,14 @@ theorem certified_failure (x : Fin 6 → ℚ)
       (b.eval x) (b1.eval x) (b2.eval x) (3/14) (4/14)
       ((9/8)*(a.eval x*b.eval x)) i) : False := by
   have ha : 0 ≤ a.eval x := by
-    simp [a, a1, a2, QRow.eval_add, QRow.eval]
-    exact add_nonneg (hx 0).1 (hx 3).1
+    rw [a, QRow.eval_add]
+    simpa [a1, a2, QRow.eval] using add_nonneg (hx 0).1 (hx 3).1
   have hb0 : b.eval x ≤ 1/2 := by
     have hr := hp ⟨0,2,0,0,2,0,-1⟩ (by simp [IntCover06.rootRows])
     simp [Row.eval] at hr
-    simp [b,b1,b2,QRow.eval_add,QRow.eval]
-    linarith
+    rw [b, QRow.eval_add]
+    simp [b1,b2,QRow.eval]
+    linarith only [hr]
   apply IntCover06.certified x hx hp
   rw [actual_shape]
   change (if acut.eval x ≤ 0 then
@@ -141,8 +142,9 @@ theorem certified_failure (x : Fin 6 → ℚ)
     · rw [if_pos hbCut]
       have hb : b.eval x ≤ 1/4 := by
         simp [bcut, Row.eval] at hbCut
-        simp [b,b1,b2,QRow.eval_add,QRow.eval]
-        linarith
+        rw [b, QRow.eval_add]
+        simp [b1,b2,QRow.eval]
+        linarith only [hbCut]
       have hu : (9/8 : ℚ)*(a.eval x*b.eval x) ≤ planeLow.eval x := by
         rw [planeLow,QRow.eval_scale]
         have hh := h_plane_first (a.eval x) (b.eval x) 0 (1/4) ha hb
