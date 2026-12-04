@@ -50,6 +50,7 @@ neighbors by vertex minimality (otherwise deleting it preserves
 minimum degree). A vertex of type L2 has precisely one low neighbor
 and corresponds to one edge of M. Call an edge between two such low
 vertices an isolated pair. That pair is a whole component of G[L].
+Its degree-four center property is [Bisch, Proposition 4](https://ajbisch.github.io/papers/two_thirds_Erdos.pdf); we recall the argument.
 Deleting the pair, just as in the first proof, forces some high
 vertex x to lose two neighbors and end up with degree at most two.
 It has degree exactly four and is adjacent to both slots of the
