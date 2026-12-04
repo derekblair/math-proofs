@@ -1,7 +1,7 @@
-# A finite rooted-edge certificate: at least 29 even squares in the near-regular case
+# A finite rooted-edge certificate: at least 35 even squares in the near-regular case
 
 A square-free 683-edge subgraph of the eight-cube whose vertex degrees are all
-five or six has **at least 29 even coordinate squares**. This is a
+five or six has **at least 35 even coordinate squares**. This is a
 computer-assisted conditional bound. It does not settle either the
 remaining degree profiles or the unrestricted 682-versus-683 question.
 There is no Lean claim.
@@ -15,7 +15,7 @@ edges contributes respectively 0,0,either 0 or 1,2 adjacent pairs.
 Consequently 2990=7·683−1792+z−o, giving o=z−1.
 The number of even squares is odd: each edge is in seven squares, and
 the total number (1792) is even. Our previous bound gives at least 23
-even squares (../DEFECTS-23.md); we exclude 23, 25, and 27 here.
+even squares (../DEFECTS-23.md); we exclude all six odd cases from 23 through 33.
 
 ## Root consistency
 
@@ -60,10 +60,9 @@ ambient-root price over the 1024 ambient edges; and using z≥6 and
 o=z−1 in the two defect coefficients. The sum of the two coefficients
 is nonpositive, so z=6, o=5 maximizes that part even though z need not be
 six. The remaining lower target for the sum of four-face scores, plus
-20,911,590 times u, is 71,169,453.
+7,587,420 times u, is 44,519,552.
 
-Every square-free Q4 restriction without an isolated vertex has score
-at most (1,131,570/17) times its number of even squares. The literal C++
+Every square-free Q4 restriction without an isolated vertex has nonpositive score. The literal C++
 replay proves this by exhaustive search: split into two square-free
 three-cube layers A and B, simultaneously reduce the ordered pair under
 the 48 cube isometries, and enumerate arbitrary connecting subsets
@@ -77,9 +76,10 @@ The actual score evaluation and comparison are integer arithmetic.
 Dual discovery used a numerical linear solver, which is not needed for
 replay and does not form any part of the proof.
 
-Thus for u=0, 1, or 2 the four-faces and u contribute at most
-(1,131,570/17)(345+30u)+20,911,590u. Subtracting from 71,169,453
-leaves strictly positive exact margins 819,489,051/17, 430,044,921/17, and 40,600,791/17.
+For u between zero and five inclusive, the total of the four-face term
+and the positive auxiliary term is at most 7,587,420u. Subtracting
+this from 44,519,552 leaves exact margins from 44,519,552 at u=0
+down to 6,582,452 at u=5, all strictly positive.
 This is the contradiction. Run bash replay.sh; default software is
 Python 3.10+ and a C++17 compiler. The verifier has a portable extraction
 fallback and uses BMI2 on detected Linux hardware only for speed.

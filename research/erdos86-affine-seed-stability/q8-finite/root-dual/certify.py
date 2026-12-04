@@ -72,7 +72,7 @@ upper_small=sum(a*(h if a>0 else l) for a,l,h in zip(coeff,lc,hc))
 z,o,u=coeff[-3:]
 assert z+o<=0 # o = z_count - 1 and z_count >= 6
 base_gap=lower-upper_small-6*z-5*o-upper_beta
-assert base_gap==71169453 and u==20911590
+assert base_gap==44519552 and u==7587420
 if len(sys.argv)>1 and sys.argv[1]=='--price':
  print(*[f(j) for j in range(100)])
  print(*[kind.get(j,-1) for j in range(4096)])
@@ -102,9 +102,9 @@ else:
  assert 'marked 26135353; ordered layer pairs 179136' in log
  scores={int(a):int(b) for a,b in re.findall(r'^(\d+) max (-?\d+)$',log,re.M)}
  assert set(scores)==set(range(25))
- slope=F(1131570,17)
+ slope=F(0)
  assert all(a<=slope*e for e,a in scores.items())
- for i in (0,1,2):
+ for i in range(6):
   ub=u*i+slope*(345+30*i)
   assert base_gap>ub
   print('even squares',23+2*i,'exact separation margin (scale 10^6):',base_gap-ub)
