@@ -1,0 +1,9 @@
+LIGHT-TWINS-PROOF.md: OK
+LIGHT-TWINS-replay.sh: OK
+length29-light-twins-extra.js: OK
+length29-light-twins-extra-terminal.cc: OK
+LIGHT-TWINS-EXTRA-GEN.log: OK
+LIGHT-TWINS-EXTRA-TERMINAL.log: OK
+profiles10.json: OK
+LIGHT-TWINS-EXTRA.bin: OK
+candidates 2146412 neutral-three 0 neutral-six 2146412 unresolved 0 witness digest 4262890419193541401
