@@ -46,4 +46,4 @@ The coverage audit reconstructs the signed orbits independently. As a separate a
 `((3+t)^6-(2+t)^6+3*((3+t)^2*(3+t^2)^2-(2+t)^2*(2+t^2)^2))/4`.
 It has coefficients `215,345,276,110,24,3`, in increasing powers of t. The nonidentity swaps within the degree-twin classes each fix two pair slots and swap two pairs of slots; subtracting the all-present assignments excludes K4.
 
-For each of the two newly resolved statuses, follow its unpacked README and `replay.sh` for the underlying exact computation, not just the orbit audit. The archived original runs finished all formula indices. A separate cold replay for 46:4323 passed; the separate cold replay for 43:3243 was in progress at this checkpoint. The 47:34323 replay was published with the prior support-28 progress.
+For each of the two newly resolved statuses, follow its unpacked README and `replay.sh` for the underlying exact computation, not just the orbit audit. The archived original runs finished all formula indices. Both separate cold replays passed: 113 distinct indices for 43:3243 and 74 for 46:4323. The 47:34323 replay was published with the prior support-28 progress.
