@@ -217,3 +217,54 @@ monomial factorization and the additive rectangle obstruction.
 The full running-time proof and coefficient-lift theorem are written.
 Unrestricted exact THR∘THR and P versus NP remain open.
 Dec. 4 primary-source check; no actual Google priority claim.
+
+
+## 5. Factorized tags remove the template-count factor from the outer product
+
+Suppose the mutually exclusive tag masks have known integer
+separations
+`chi_j(x,y)=Σ_i f_{j,i}(x)g_{j,i}(y)`, each with 0/1 values.
+Use the same R, ell, and b' (pad seed spaces if necessary) for
+all template computations. Multiply each scaled numerator
+polynomial by chi_j and **sum before** matrix multiplication.
+A monomial column for template j is replicated once per
+separated tag component, multiplying its two side features
+by f and g. The final outer entries are the scaled numerator
+for the one selected template, or zero for an uncovered pair.
+Their error bound and modular recovery are unchanged, even with
+signed tag factors. Reduce side factors modulo 2^b' as well
+and choose the field bound for three residues times the total
+inner dimension (coefficient and two side factors).
+
+If the total separated tag length is at most 2^{0.10(n−s)}
+and all side factors have polynomial-time evaluators and
+polynomial bit length, the inner dimension is below
+2^{0.15(n−s)}, inside the stated Coppersmith bound. There is
+one 2^{n−s} poly(n) multiplication/rounding pass, plus the
+same exception cost. The many template builds and feature
+tables have smaller exponents: each nonzero-template build
+costs at most 2^{0.05(n−s)} poly(n), and all individual
+factor values can be evaluated on each outer side and on the
+columns actually used. Drop identically-zero tags if needed
+so the count of compiled labels is at most the total tag
+length. A single field or enough small CRT primes works for
+the combined masked product.
+
+For example, take the hard (2,2) score h=a(x)b(y) where a(x)
+depends on a designated O(n^{2/3})-bit portion of x and b is
+any binary-encoded quadratic in y. There can be
+2^{Theta(n^{2/3})} distinct values of a, far too many for the
+separate outer-multiplication theorem. Give one rank-one tag
+for each assignment to that portion of x. Each tag picks
+the corresponding value times b(y). These tags fit within
+the combined rank budget, enabling the same
+soft-Ω(sqrt(n)) saving; the rest of the quartic score is
+unchanged. This does not cover arbitrary (2,2) terms whose
+tag ranks or total lengths are large.
+
+`node wide-bit-tagged-replay.cjs` independently checks the
+fused product with signed factors, modular residue recovery,
+and rounding in 180 fixtures, 9,357 outer entries, and
+11,244,302 rank contributions. The exact fast-matrix running
+time is a written consequence of the rank bound, not benchmarked.
+
