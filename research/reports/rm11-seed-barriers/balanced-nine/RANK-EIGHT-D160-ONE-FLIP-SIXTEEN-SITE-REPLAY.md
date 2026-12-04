@@ -37,3 +37,11 @@ done
 ```
 
 The final checker in `rank-eight-d160-small-flip-size16-full.cpp` takes total count, local count, extras one and two, their signs, cap zero, and the remaining six (extra, sign) pairs. Any survivor must pass that check at its actual opposite support size. No unconditional result about that side is claimed here.
+
+## Complete local placement screen
+
+The unsigned covering route finished: 839 fourteen-site parents give 90,837 distinct coordinate augmentations, of which exact relation-kernel matching keeps **3,029** unsigned fifteen-site representatives. No matching search exhausted its cap in that reduction.
+
+The sixteen-site front end tested all **87,622,912** signed placements from these representatives (`3029 * 128 * 113 * 2`). It found 2,464 rank-six rows at local count zero and 59,463 at local count one. All 2,464 of the first group pass the local pins; 44,430 of the second group pass. These are placement counts and can include equivalent rows. After radical capacity and exact coordinate deduplication, 35,797 rows from the combined stream await the relation-kernel reduction and opposite checks. No branch exclusion is claimed.
+
+The fifteen-site bank in this run has SHA-256 `9670b25eacadee2dbbcb6695445c8cefe5d7b7606424c8eb862e7aa02bd7efbf`. The 46,894-line direct output has SHA-256 `597ddb4c61bf14572ef1aa2a1ad7efec850f9a467b725423710303be5a4ff030`. An equivalent choice of normal forms can change the coordinate stream and its digest.
