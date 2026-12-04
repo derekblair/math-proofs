@@ -2,9 +2,10 @@
 
 ## Statements
 
-1. Suppose a finite simple cubic graph has girth g and every edge
+1. Suppose a nonempty finite simple cubic graph has girth g and every edge
    lies on a g-cycle. It contains a cycle of length 2g−2.
-2. More generally let L≥5 be odd and G have girth at least L−2.
+2. More generally let L≥5 be odd and G be a nonempty finite simple
+   cubic graph of girth at least L−2.
    If every edge lies on an L-cycle, G contains a cycle of length
    L−1 or 2L−2.
 3. In either setting, if the specified target length(s) are absent,
