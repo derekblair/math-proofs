@@ -61,11 +61,12 @@ def screen(m,r,lines):
                     print(m,r,w,k,'half',*E,*S)
                 vs=tuple(ns['flag_vectors'](r,E)) if r==6 else (0,)
                 for v,b,f in ns['phase_flags'](k,A,vs,1<<r):
+                    if r==4 and b:continue
                     if ns['hit'](k,ns['constxor'](k,A,f)):
                         rankCount[k]+=1
                         print(m,r,w,k,'flag',*E,*S,b,v)
     print(f'size={m} rank={r} counts={sorted(rankCount.items())}',file=sys.stderr)
 if __name__=='__main__':
     m,r=map(int,sys.argv[1:])
-    assert (m,r) in [(10,5),(10,6),(10,7),(11,6),(11,7),(12,7)]
+    assert (m,r) in [(10,4),(11,4),(10,5),(10,6),(10,7),(11,6),(11,7),(12,7)]
     screen(m,r,sys.stdin)
