@@ -141,4 +141,15 @@ theorem lift_from_91
   lift_from_bounded 91 small peel
 
 #print axioms lift_from_91
+/-- Cap 88 is a partial computer-assisted result. This specialization does
+not discharge either the neutral-block premise or bounded solvability. -/
+theorem lift_from_88
+    (small : ∀ xs : List Col, xs.length%3=1 → xs.length≤88 → Solves xs)
+    (peel : ∀ xs : List Col, xs.length%3=1 → 88<xs.length →
+      ∃ (b s : List Col) (bs : List Mark) (d : Nat),
+        (b++s).Perm xs ∧ 0<d ∧ Neutral b bs d) :
+    ∀ xs : List Col, xs.length%3=1 → Solves xs :=
+  lift_from_bounded 88 small peel
+
+#print axioms lift_from_88
 end TokushigeSixReduction
