@@ -249,5 +249,136 @@ theorem split_cyclic_zero_arc (n offset z i : ℕ) (hn : 0 < n) :
 #print axioms antipode_mod
 #print axioms split_cyclic_zero_arc
 
+/-- Sequential execution respects list concatenation. -/
+theorem execute_append {α : Type*} [LinearOrder α] (p q : List Comparator)
+    (x : ℕ → α) : execute (p ++ q) x = execute q (execute p x) := by
+  simp [execute, List.foldl_append]
+
+theorem execute_singleton {α : Type*} [LinearOrder α] (c : Comparator)
+    (x : ℕ → α) : execute [c] x = c.run x := rfl
+
+/-- A schedule leaves every unwired coordinate untouched. -/
+theorem execute_keeps {α : Type*} [LinearOrder α] (cs : List Comparator)
+    (x : ℕ → α) (i : ℕ)
+    (h : ∀ c ∈ cs, i ≠ c.left ∧ i ≠ c.right) : execute cs x i = x i := by
+  induction cs generalizing x with
+  | nil => rfl
+  | cons c cs ih =>
+      change execute cs (c.run x) i = x i
+      rw [ih _ (fun d hd => h d (List.mem_cons_of_mem c hd))]
+      have hc := h c (by simp)
+      simp [Comparator.run, hc.1, hc.2]
+
+/-- Translating both comparator wires translates the action on those wires. -/
+theorem Comparator.shift_run_at {α : Type*} [LinearOrder α]
+    (c : Comparator) (d : ℕ) (x : ℕ → α) (i : ℕ) :
+    (c.shift d).run x (i + d) = c.run (fun j => x (j + d)) i := by
+  simp [Comparator.shift, Comparator.run]; rfl
+
+theorem execute_shift_at {α : Type*} [LinearOrder α]
+    (cs : List Comparator) (d : ℕ) (x : ℕ → α) (i : ℕ) :
+    execute (cs.map (Comparator.shift d)) x (i + d) =
+      execute cs (fun j => x (j + d)) i := by
+  induction cs generalizing x with
+  | nil => rfl
+  | cons c cs ih =>
+      change execute (cs.map (Comparator.shift d)) ((c.shift d).run x) (i + d) =
+        execute cs (c.run (fun j => x (j + d))) i
+      rw [ih]
+      congr 1
+      funext j
+      exact c.shift_run_at d x j
+
+theorem execute_keeps_above {α : Type*} [LinearOrder α]
+    {cs : List Comparator} {n i : ℕ} (x : ℕ → α) (hi : n ≤ i)
+    (h : ∀ c ∈ cs, Bounded n c) : execute cs x i = x i := by
+  apply execute_keeps
+  intro c hc
+  have hb := h c hc
+  unfold Bounded at hb
+  exact ⟨by omega, by omega⟩
+
+theorem execute_shift_keeps_below {α : Type*} [LinearOrder α]
+    (cs : List Comparator) {d i : ℕ} (x : ℕ → α) (hi : i < d) :
+    execute (cs.map (Comparator.shift d)) x i = x i := by
+  apply execute_keeps
+  intro c hc
+  rcases List.mem_map.mp hc with ⟨a, ha, rfl⟩
+  simp only [Comparator.shift]
+  omega
+
+/-- The prefix of the antipodal compare layer contains the first m disjoint pairs. -/
+def layerPrefix (n m : ℕ) (asc : Bool) : List Comparator :=
+  (List.range m).map fun i => ⟨i, i + n, asc⟩
+
+theorem layerPrefix_slice {α : Type*} [LinearOrder α]
+    (n m : ℕ) (hm : m ≤ n) (asc : Bool) (x : ℕ → α) (i : ℕ) (hi : i < n) :
+    execute (layerPrefix n m asc) x i =
+      (if i < m then if asc then min (x i) (x (i+n)) else max (x i) (x (i+n)) else x i) ∧
+    execute (layerPrefix n m asc) x (i+n) =
+      (if i < m then if asc then max (x i) (x (i+n)) else min (x i) (x (i+n)) else x (i+n)) := by
+  induction m generalizing i with
+  | zero => simp [layerPrefix, execute]
+  | succ m ih =>
+      have hmn : m < n := by omega
+      have h := ih (by omega) i hi
+      have hmid := ih (by omega) m hmn
+      simp only [lt_self_iff_false, ite_false] at hmid
+      have hs : layerPrefix n (m+1) asc = layerPrefix n m asc ++ [⟨m,m+n,asc⟩] := by
+        simp [layerPrefix, List.range_succ]
+      rw [hs, execute_append]
+      by_cases he : i = m
+      · subst i
+        simp [execute_singleton, Comparator.run, hmid.1, hmid.2, show n ≠ 0 by omega]
+      · have hen : i+n ≠ m+n := by omega
+        have hi1 : i ≠ m+n := by omega
+        have hi2 : i+n ≠ m := by omega
+        have hlt : (i < m+1) ↔ i < m := by omega
+        simpa [execute, Comparator.run, he, hen, hi1, hi2, hlt] using h
+
+theorem execute_merge_succ {α : Type*} [LinearOrder α]
+    (w : ℕ) (asc : Bool) (x : ℕ → α) :
+    execute (merge (w+1) asc) x =
+      execute ((merge w asc).map (Comparator.shift (2^w)))
+        (execute (merge w asc) (execute (layerPrefix (2^w) (2^w) asc) x)) := by
+  simp [merge, layerPrefix, execute_append]
+
+#print axioms execute_shift_at
+#print axioms execute_keeps_above
+#print axioms layerPrefix_slice
+#print axioms execute_merge_succ
+
+
+/-- The scheduled antipodal comparison sends a cyclic Boolean zero arc to
+two cyclic arcs on the half-width blocks. -/
+theorem execute_layer_split_zero_arc (n offset z : ℕ) (hn : 0 < n)
+    (asc : Bool) (x : ℕ → Bool)
+    (hx : ∀ i < n+n, x i = false ↔ (i+offset) % (n+n) < z)
+    (i : ℕ) (hi : i < n) :
+    (execute (layerPrefix n n asc) x i = false ↔
+       (i+offset) % n < (if asc then min z n else z-n)) ∧
+    (execute (layerPrefix n n asc) x (i+n) = false ↔
+       (i+offset) % n < (if asc then z-n else min z n)) := by
+  have hs := layerPrefix_slice n n le_rfl asc x i hi
+  have h0 := hx i (by omega)
+  have h1 := hx (i+n) (by omega)
+  have hp := split_cyclic_zero_arc n offset z i hn
+  have hmin : min (x i) (x (i+n)) = false ↔ x i = false ∨ x (i+n) = false := by
+    cases x i <;> cases x (i+n) <;> decide
+  have hmax : max (x i) (x (i+n)) = false ↔ x i = false ∧ x (i+n) = false := by
+    cases x i <;> cases x (i+n) <;> decide
+  simp only [hs.1, hs.2, ite_eq_left hi]
+  cases asc
+  · change (max (x i) (x (i+n)) = false ↔ (i+offset) % n < z-n) ∧
+      (min (x i) (x (i+n)) = false ↔ (i+offset) % n < min z n)
+    rw [hmax, hmin, h0, h1]
+    exact ⟨hp.2, hp.1⟩
+  · change (min (x i) (x (i+n)) = false ↔ (i+offset) % n < min z n) ∧
+      (max (x i) (x (i+n)) = false ↔ (i+offset) % n < z-n)
+    rw [hmin, hmax, h0, h1]
+    exact hp
+
+#print axioms execute_layer_split_zero_arc
+
 end Mathproofs.MatrixExponent.Batcher
 
