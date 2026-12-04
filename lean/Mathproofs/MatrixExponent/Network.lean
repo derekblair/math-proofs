@@ -546,6 +546,62 @@ theorem volume_binaryGate [CommSemiring R] (g : Bool → Bool → Bool) :
 #print axioms splitter_pin_contract
 
 
+/-- Wire two splitters so that the second takes one output of the first.
+The retained ports are the input followed by three copies. -/
+def fork3Layout : (Σ _ : Bool, Fin 3) ≃ Fin 4 ⊕ (Unit × Bool) where
+  toFun
+    | ⟨false,i⟩ => ![Sum.inl 0, Sum.inl 1, Sum.inr ((),false)] i
+    | ⟨true,i⟩ => ![Sum.inr ((),true), Sum.inl 2, Sum.inl 3] i
+  invFun
+    | .inl i => ![(⟨false,0⟩ : Σ _ : Bool, Fin 3), ⟨false,1⟩, ⟨true,1⟩, ⟨true,2⟩] i
+    | .inr ((),false) => ⟨false,2⟩
+    | .inr ((),true) => ⟨true,0⟩
+  left_inv := by
+    rintro ⟨b,i⟩
+    cases b <;> fin_cases i <;> rfl
+  right_inv := by
+    rintro (i | ⟨v,b⟩)
+    · fin_cases i <;> rfl
+    · cases v; cases b <;> rfl
+
+def fork3 [CommSemiring R] : Network.{r,0,0,0} R (Fin 4) :=
+  (parallel (fun _ : Bool => splitter (R := R))).glue fork3Layout
+
+theorem eval_fork3 [CommSemiring R] (u : Fin 4 → Bool) :
+    (fork3 (R := R)).eval u =
+      if u 1 = u 0 ∧ u 2 = u 0 ∧ u 3 = u 0 then 1 else 0 := by
+  classical
+  unfold fork3
+  rw [eval_glue]
+  simp only [eval_parallel, eval_splitter]
+  let g (t : Bool) : R :=
+    (if u 2 = t ∧ u 3 = t then 1 else 0) * (if u 1 = u 0 ∧ t = u 0 then 1 else 0)
+  trans (∑ t : Bool, g t)
+  · refine Finset.sum_equiv Regression.oneWireBits (by simp) ?_
+    intro b _
+    rw [Fintype.prod_bool]
+    rfl
+  · rw [Fintype.sum_bool]
+    cases h : u 0 <;> cases h₁ : u 1 <;> simp [g, h, h₁]
+
+theorem volume_fork3 [CommSemiring R] : (fork3 (R := R)).volume = 7 := by
+  change Fintype.card (Σ _ : Bool, Unit) +
+    Fintype.card ((Σ _ : Bool, Empty) ⊕ Unit) + Fintype.card (Fin 4) = 7
+  simp
+
+theorem fork3_full_assignment (u : Fin 4 → Bool) (t : Bool) :
+    (u 2 = t ∧ u 3 = t) ∧ (u 1 = u 0 ∧ t = u 0) ↔
+      t = u 0 ∧ u 1 = u 0 ∧ u 2 = u 0 ∧ u 3 = u 0 := by
+  constructor
+  · rintro ⟨⟨h₂,h₃⟩,h₁,rfl⟩
+    exact ⟨rfl,h₁,h₂,h₃⟩
+  · rintro ⟨rfl,h₁,h₂,h₃⟩
+    exact ⟨⟨h₂,h₃⟩,h₁,rfl⟩
+
+#print axioms fork3_full_assignment
+#print axioms eval_fork3
+#print axioms volume_fork3
+
 end Network
 
 #print axioms Network.twice_volume_le_five_size
@@ -556,3 +612,4 @@ end Network
 #print axioms Network.eval_substitute
 
 end Mathproofs.MatrixExponent
+
