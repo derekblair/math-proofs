@@ -18,3 +18,4 @@ import Mathproofs.Combinatorics.TernaryInitialBands
 import Mathproofs.Combinatorics.TernaryPairConvolution
 import Mathproofs.Combinatorics.TernaryPairConvolutionCover
 import Mathproofs.Combinatorics.TernaryContingency
+import Mathproofs.Combinatorics.FullSignatureResidual
