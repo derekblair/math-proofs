@@ -36,3 +36,4 @@ import Mathproofs.Cubefull.IntAll
 import Mathproofs.Cubefull.ProductUpper
 import Mathproofs.Cubefull.IntCoverAll
 import Mathproofs.Cubefull.RationalRows
+import Mathproofs.Cubefull.Semantic06

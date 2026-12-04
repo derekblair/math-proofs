@@ -29,6 +29,7 @@ inductive Term where
   | left (i : Fin 3)
   | right (j : Fin 3)
   | cross (i j : Fin 3)
+  deriving DecidableEq
 
 /-- Exact affine expansions of the three terms in the real recovery
 exponent, before taking their maxima. The two weights are p/(2(p+q))
