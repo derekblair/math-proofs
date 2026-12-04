@@ -1,2 +1,4 @@
 40 vertices, internal cycles {12}, every terminal pair {14,16,18}
 all 3 pair identifications, triple identification, and all 4 edge covers create C16
+adjacent-defect root merges: root raises from 2 to 6, exact even spectrum preserved
+degree-two root suppression: bridge restores minimum degree and exact even spectrum

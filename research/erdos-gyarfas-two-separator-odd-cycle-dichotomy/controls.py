@@ -56,3 +56,53 @@ for mask in (3,5,6,7):
     assert 16 in cycles(G)
 print('40 vertices, internal cycles {12}, every terminal pair {14,16,18}')
 print('all 3 pair identifications, triple identification, and all 4 edge covers create C16')
+
+def heawood():
+    G=[set() for _ in range(14)]
+    for i in range(7):
+        for j in (0,1,3):
+            add(G,i,7+(i+j)%7)
+    assert all(len(a)==3 for a in G)
+    assert 4 not in cycles(G)
+    return G
+def copy_into(G,K):
+    o=len(G)
+    G.extend({o+x for x in a} for a in K)
+    return o
+def kill_edge(G,a,b):
+    G[a].remove(b);G[b].remove(a)
+def collapse(G,deleted,rep):
+    out=[set() for _ in G]
+    for x,vs in enumerate(G):
+        if x in deleted:continue
+        for y in vs:
+            if x<y and y not in deleted:
+                add(out,rep.get(x,x),rep.get(y,y))
+    return [s for s in out]  # removed vertices remain isolated for labels
+def even(G): return {x for x in cycles(G) if x%2==0}
+
+# Adjacent deleted defects include the root's unique branch incidence.
+# The local b-root fusion raises each local root contribution from 1 to 3.
+H=[set()]; dead=set(); rep={}
+for _ in range(2):
+    o=copy_into(H,heawood()); x=len(H); H.extend([set(),set()])
+    add(H,0,x);add(H,x,x+1);add(H,x+1,o)
+    dead|={x,x+1};rep[o]=0
+assert len(H[0])==2
+before=even(H)
+G=collapse(H,dead,rep)
+assert len(G[0])==6 and min(len(v) for v in G if v)>=3 and even(G)==before
+print('adjacent-defect root merges: root raises from 2 to 6, exact even spectrum preserved')
+
+# Local same-part additions do not alter root degree; suppress at the end.
+H=[set()]; tips=[]; repairs=[]
+for _ in range(2):
+    K=heawood();kill_edge(K,0,7)
+    o=copy_into(H,K);add(H,0,o);tips.append(o);repairs.append((o+7,o+8))
+before=even(H)
+for a,b in repairs:add(H,a,b)
+assert len(H[0])==2 and even(H)==before
+for x in tips:kill_edge(H,0,x)
+add(H,*tips)
+assert min(len(v) for v in H if v)>=3 and even(H)==before
+print('degree-two root suppression: bridge restores minimum degree and exact even spectrum')
