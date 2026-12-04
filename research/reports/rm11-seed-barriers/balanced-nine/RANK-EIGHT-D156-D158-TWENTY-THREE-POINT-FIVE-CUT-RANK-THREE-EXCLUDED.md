@@ -1,0 +1,15 @@
+# A five-site cut of affine rank three is excluded
+
+In the weight-136 rank-eight residue of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4), a 23-point spectrum cannot have a five-site short side of affine rank three, at either distance 156 or 158. This does not exclude a five-point affine-basis cut. The proof combines an exact small enumeration with a local Fourier obstruction; it is not Lean-verified.
+
+Five spanning points in a three-flat have one unsigned affine type: their complement is three distinct points. After normalizing the affine basis signs, there is one remaining sign. The positive sign gives a centered row of weight 112 with Walsh peak 80. This forces k≥22, making budget 20 impossible. At budget 23, the ordinary phase bound B≤2k−24 gives opposite capacity at most 16−(k−B)≤k−8, while at least 2k−12+4p is needed. The two bounds are incompatible.
+
+The other sign gives centered weight 64 and Walsh row (32,32,32,−32,−64,0,0,0) on the short frequency hull. The paired moment and low-mass enumeration leaves no rows at budget 20, and exactly twelve at budget 23. They all have interior radical, k=22 and B=6, with six support corrections in one low cell and sixteen ordinary corrections in three distinct low cells of sizes 4, 6, 6. The ordinary signs are constant within each cell.
+
+Fix a nonzero high character η. Every frequency with that high character and its radical mate lie outside the short hull. The two signed scalar values there give |V|≤4 for the ordinary contribution. The three low ordinary labels are affinely independent, so their three signed high coefficients can be aligned by a low character up to a common sign. Their absolute values must therefore sum to at most four. Each coefficient is even, and their sum is divisible by four because the ordinary high XOR is zero. Thus the absolute coefficient pattern is either all zero, a single four, or two twos.
+
+In the high four-cube, Parseval gives the total squared mass over nonzero characters as 48+60+60=168 for these three subsets. If a characters have a single four and b have two twos, then 2a+b=21 and a+b≤15, forcing a≥6. For a six-site subset with XOR zero, all fifteen nonzero characters give a coefficient congruent to two modulo four; thus none has magnitude four. If its XOR is nonzero, exactly seven such characters have magnitude two and only two have magnitude four. For a four-site subset with nonzero XOR, eight characters have magnitude two and only one has magnitude four. This would give a≤1+2+2=5. Hence the four-site subset has zero XOR, so it is an affine plane.
+
+On each of the three nonzero characters annihilating that plane's direction, its coefficient has magnitude four. Both six-site coefficients must then vanish. A six-site subset can have zero coefficient on a character only when the character takes value one on its XOR. But the three characters in question sum to zero, so no linear evaluation can be one on all three. This contradiction eliminates every projected row.
+
+Decode and unpack [the replay](w136-m23-min5-r3-2254.tar.gz.b64) and run `bash replay.sh` with Python 3.
