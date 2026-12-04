@@ -34,8 +34,8 @@ s=s.replace(a,a+r'''
      }
      if((selected&~eligible)||pc(eligible)<9)return false;
      const int pad=9-int(fixed.size()),origin=X.front();
-     if(pad<0||affineSpanRank(selected,origin)+pad<6||
-           affineSpanRank(eligible,origin)<6||!hasSidonLift(fixed))return false;
+     if(pad<0||affineSpanRank(selected,origin)+pad<7||
+           affineSpanRank(eligible,origin)<7||!hasSidonLift(fixed))return false;
     }
 ''')
 a=' noOriginalFourCircuit=getenv("R9_NO_ORIGINAL_FOUR_CIRCUIT")!=nullptr;'
