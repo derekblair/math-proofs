@@ -44,4 +44,4 @@ To regenerate from the previously pinned Minamoto inputs:
     python gauge_components.py
     python alternate_max.py
 
-No Lean verification of this witness yet.
+The [Lean 4.35 kernel verification](https://github.com/derekblair/math-proofs/actions/runs/47264806042) compiled the certificate and its square-free and minimum-degree theorems. The certificate only depends on `propext`; derived statements also use `Quot.sound`. This checks the displayed witness, not the unrestricted maximum.
