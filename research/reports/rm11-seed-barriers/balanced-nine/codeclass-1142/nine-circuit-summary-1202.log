@@ -1,0 +1,21 @@
+code 563958 4:4 12:8 4:4 10:8 10:8 16:8 8:8 16:8 20:8
+group 0 minimum 0 max 18 minrank 0 absent 6 rank8 19756
+group 1 minimum 0 max 24 minrank 0 absent 112 rank8 11680
+group 2 minimum 0 max 12 minrank 0 absent 10177 rank8 3
+group 3 minimum 0 max 26 minrank 0 absent 3 rank8 18128
+group 4 minimum 0 max 22 minrank 0 absent 48 rank8 21470
+group 5 minimum 4 max 24 minrank 4 absent 0 rank8 34981
+group 6 minimum 1 max 18 minrank 1 absent 0 rank8 27525
+group 7 minimum 0 max 26 minrank 0 absent 14 rank8 18056
+group 8 minimum 10 max 26 minrank 7 absent 0 rank8 35253
+z-coloop incidences 313240
+short-circuit hyperplane outside minimum 0 : 276
+short-circuit hyperplane outside minimum 1 : 1825
+short-circuit hyperplane outside minimum 2 : 7518
+short-circuit hyperplane outside minimum 3 : 12497
+short-circuit hyperplane outside minimum 4 : 9749
+short-circuit hyperplane outside minimum 5 : 2944
+short-circuit hyperplane outside minimum 6 : 426
+short-circuit hyperplane outside minimum 7 : 21
+short-circuit hyperplane outside minimum 8 : 1
+short-circuit rank-eight ordinary pair cover not excluded 276 lower-rank group 19 independent-plane group

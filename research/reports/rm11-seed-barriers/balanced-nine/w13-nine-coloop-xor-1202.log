@@ -1,0 +1,10 @@
+relation length 4 centred weights [(84, 256), (87, 256)]
+normalized 3 0 (87, 124)
+normalized 3 256 (84, 124)
+relation length 6 centred weights [(81, 256), (90, 256)]
+normalized 15 0 (81, 112)
+normalized 15 256 (90, 112)
+relation length 8 centred weights [(72, 256), (99, 256)]
+normalized 63 0 (99, 64)
+normalized 63 256 (72, 64)
+1536 literal sign assignments and 720 affinely relabelled cases checked
