@@ -632,3 +632,273 @@ theorem nonadjacent_two_defects_competitor [DecidableEq V]
 #print axioms same_part_competitor
 #print axioms nonadjacent_two_defects_competitor
 end EGIdentification
+
+namespace EGIdentification
+universe u
+variable {V : Type u}
+
+def ExactlyTwo (A : V → V → Prop) (x : V) : Prop :=
+  ∃ a b, a≠b ∧ A x a ∧ A x b ∧ ∀ z, A x z → z=a ∨ z=b
+
+theorem ExactlyTwo.lower {A : V → V → Prop} {x : V} (h : ExactlyTwo A x) :
+    TwoNeighbors A x := by
+  obtain ⟨a,b,hab,ha,hb,_⟩ := h
+  exact ⟨a,b,hab,ha,hb⟩
+
+theorem ExactlyTwo.other {A : V → V → Prop} {x y : V} (h : ExactlyTwo A x)
+    (hy : A x y) : ∃ a, a≠y ∧ A x a ∧ ∀ z, A x z → z=y ∨ z=a := by
+  obtain ⟨a,b,hab,ha,hb,hd⟩ := h
+  rcases hd y hy with rfl|rfl
+  · exact ⟨b,hab.symm,hb,hd⟩
+  · exact ⟨a,hab,ha,fun z hz => (hd z hz).symm⟩
+
+def RAdj (A : V → V → Prop) (p q : V) (x y : Old p q) : Prop :=
+  A x.val y.val
+
+theorem restricted_walk_lifts (A : V → V → Prop) (p q : V) (x y : Old p q)
+    (l : List (Old p q)) (h : Walk (RAdj A p q) x l y) :
+    Walk A x.val (l.map Subtype.val) y.val := by
+  induction l generalizing x with
+  | nil => exact h
+  | cons a t ih => exact ⟨h.1,ih a h.2⟩
+
+theorem restricted_cycle_lifts (A : V → V → Prop) (p q : V) (n : Nat)
+    (h : Cycle (RAdj A p q) n) : Cycle A n := by
+  obtain ⟨hn,x,l,hw,hd,hlen⟩ := h
+  exact ⟨hn,x.val,l.map Subtype.val,restricted_walk_lifts A p q x x l hw,
+    old_nodup p q (x::l) hd,by simpa using hlen⟩
+
+theorem restrict_three (A : V → V → Prop) (p q : V) (x : Old p q)
+    (h : ThreeNeighbors A x.val) (hf : ∀ z, A x.val z → z≠p ∧ z≠q) :
+    ThreeNeighbors (RAdj A p q) x := by
+  obtain ⟨a,b,c,hab,hac,hbc,ha,hb,hc⟩ := h
+  exact ⟨⟨a,hf a ha⟩,⟨b,hf b hb⟩,⟨c,hf c hc⟩,
+    fun e => hab (congrArg Subtype.val e),fun e => hac (congrArg Subtype.val e),
+    fun e => hbc (congrArg Subtype.val e),ha,hb,hc⟩
+
+theorem restrict_two (A : V → V → Prop) (p q : V) (x : Old p q)
+    (h : TwoNeighbors A x.val)
+    (hf : ∀ z, A x.val z → z≠p ∧ z≠q) :
+    TwoNeighbors (RAdj A p q) x := by
+  obtain ⟨a,b,hab,ha,hb⟩ := h
+  exact ⟨⟨a,hf a ha⟩,⟨b,hf b hb⟩,fun e => hab (congrArg Subtype.val e),ha,hb⟩
+
+theorem three_avoid_one (A : V → V → Prop) (x p : V) (h : ThreeNeighbors A x) :
+    TwoNeighbors (fun a b => A a b ∧ b≠p) x := by
+  obtain ⟨a,b,c,hab,hac,hbc,ha,hb,hc⟩ := h
+  by_cases h₁ : a=p
+  · exact ⟨b,c,hbc,⟨hb,fun e => hab (h₁.trans e.symm)⟩,⟨hc,fun e => hac (h₁.trans e.symm)⟩⟩
+  · by_cases h₂ : b=p
+    · exact ⟨a,c,hac,⟨ha,h₁⟩,⟨hc,fun e => hbc (h₂.trans e.symm)⟩⟩
+    · exact ⟨a,b,hab,⟨ha,h₁⟩,⟨hb,h₂⟩⟩
+
+theorem restrict_three_avoid_one (A : V → V → Prop) (p q : V) (x : Old p q)
+    (h : ThreeNeighbors A x.val) (hq : ¬ A x.val q) :
+    TwoNeighbors (RAdj A p q) x := by
+  obtain ⟨a,b,hab,⟨ha,hap⟩,⟨hb,hbp⟩⟩ := three_avoid_one A x.val p h
+  exact ⟨⟨a,hap,fun e => hq (e ▸ ha)⟩,⟨b,hbp,fun e => hq (e ▸ hb)⟩,
+    fun e => hab (congrArg Subtype.val e),ha,hb⟩
+
+theorem restricted_roster [DecidableEq V] (p q : V) (hpq : p≠q)
+    (xs : List V) (hn : xs.Nodup) (hfull : ∀ x, x∈xs) :
+    ∃ ys : List (Old p q), ys.Nodup ∧ (∀ y, y∈ys) ∧ ys.length+2=xs.length := by
+  obtain ⟨ls,hl,hall,hlen⟩ := quotient_roster p q hpq xs hn hfull
+  obtain ⟨pre,post,hEq⟩ := List.append_of_mem (hall none)
+  subst ls
+  have hPerm : (pre++none::post).Perm (none::(post++pre)) := List.perm_append_comm
+  have hn' := List.nodup_cons.mp (hPerm.nodup hl)
+  obtain ⟨ys,he⟩ := allOld (post++pre) hn'.1
+  refine ⟨ys,nodup_of_map_some ys (he ▸ hn'.2),?_,?_⟩
+  · intro y
+    have hm := hPerm.mem_iff.mp (hall (some y))
+    simp only [List.mem_cons,Option.some_ne_none,false_or] at hm
+    rw [he] at hm
+    obtain ⟨z,hz,hez⟩ := List.mem_map.mp hm
+    exact (Option.some.inj hez) ▸ hz
+  · have h := congrArg List.length he
+    simp only [List.length_append,List.length_map] at h
+    simp only [List.length_append,List.length_cons] at hlen
+    omega
+
+theorem bool_opposite_transfer (a b p q : Bool) (hpq : p≠q)
+    (hpa : p≠a) (hqb : q≠b) : a≠b := by
+  cases a <;> cases b <;> cases p <;> cases q <;> simp_all
+
+/-- Delete the adjacent degree-two terminals and identify their surviving
+neighbors. The absence of a 4-cycle prevents an edge between the latter
+two vertices, so the nonadjacent quotient applies. -/
+theorem adjacent_two_defects_competitor [DecidableEq V]
+    (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ x y, A x y → color x ≠ color y) (p q : V)
+    (hpq : A p q) (hfour : ¬ Cycle A 4) (hs : ∀ x y, A x y → A y x)
+    (hp : ExactlyTwo A p) (hq : ExactlyTwo A q)
+    (hold : ∀ x, x ≠ p → x ≠ q → ThreeNeighbors A x)
+    (xs : List V) (hn : xs.Nodup) (hfull : ∀ x, x∈xs) :
+    ∃ (W : Type u) (B : W → W → Prop) (ys : List W),
+      ys.Nodup ∧ (∀ x, x∈ys) ∧ ys.length+3=xs.length ∧
+      (∀ x y, B x y → B y x) ∧ (∀ x, ¬ B x x) ∧ MinDegreeThree B ∧
+      ∀ n, n%2=0 → Cycle B n → Cycle A n := by
+  obtain ⟨a,haq,hpa,hp'⟩ := hp.other hpq
+  obtain ⟨b,hbp,hqb,hq'⟩ := hq.other (hs p q hpq)
+  have hpq' : p≠q := fun e => hc p q hpq (congrArg color e)
+  have hap : a≠p := fun e => hc p a hpa (congrArg color e.symm)
+  have hbq : b≠q := fun e => hc q b hqb (congrArg color e.symm)
+  have hcolab := bool_opposite_transfer (color a) (color b) (color p) (color q)
+    (hc _ _ hpq) (hc _ _ hpa) (hc _ _ hqb)
+  have hab : a≠b := fun e => hcolab (congrArg color e)
+  have hnot : ¬ A a b := by
+    intro hab'
+    apply hfour
+    refine ⟨by decide,p,[q,b,a],⟨hpq,hqb,hs a b hab',hs p a hpa⟩,?_,rfl⟩
+    simp [hpq', hbp.symm, hap.symm, hbq.symm, haq.symm, hab.symm]
+  let a' : Old p q := ⟨a,hap,haq⟩
+  let b' : Old p q := ⟨b,hbp,hbq⟩
+  have hsym (x y : Old p q) : RAdj A p q x y → RAdj A p q y x := hs _ _
+  have hrc (x y : Old p q) : RAdj A p q x y → color x.val ≠ color y.val := hc _ _
+  have hda : TwoNeighbors (RAdj A p q) a' :=
+    restrict_three_avoid_one A p q a' (hold a hap haq) (by
+      intro e
+      exact (hq' a (hs a q e)).elim hap hab)
+  have hdb : TwoNeighbors (RAdj A p q) b' := by
+    have hv : TwoNeighbors (RAdj A q p) (⟨b,hbq,hbp⟩ : Old q p) :=
+      restrict_three_avoid_one A q p _ (hold b hbp hbq) (by
+        intro e
+        exact (hp' b (hs b p e)).elim hbq hab.symm)
+    obtain ⟨c,d,hcd,hc',hd'⟩ := hv
+    exact ⟨⟨c.val,c.property.2,c.property.1⟩,⟨d.val,d.property.2,d.property.1⟩,
+      fun e => hcd (Subtype.ext (congrArg (fun x : Old p q => x.val) e)),hc',hd'⟩
+  have hrest (x : Old p q) (hx : x≠a') (hy : x≠b') :
+      ThreeNeighbors (RAdj A p q) x := by
+    apply restrict_three A p q x (hold x.val x.property.1 x.property.2)
+    intro z hz
+    constructor
+    · intro e
+      have hpa' := hp' x.val (hs x.val p (e ▸ hz))
+      exact hpa'.elim x.property.2 (fun h => hx (Subtype.ext h))
+    · intro e
+      have hqb' := hq' x.val (hs x.val q (e ▸ hz))
+      exact hqb'.elim x.property.1 (fun h => hy (Subtype.ext h))
+  obtain ⟨mid,hmid,hmid',hmidlen⟩ := restricted_roster p q hpq' xs hn hfull
+  obtain ⟨hs',hi,hm,⟨ys,hy,hy',hlen⟩,he⟩ :=
+    opposite_part_competitor (RAdj A p q) (fun x => color x.val) hrc a' b'
+       hcolab hnot hsym hda hdb hrest mid hmid hmid'
+  exact ⟨Quotient a' b',QAdj (RAdj A p q) a' b',ys,hy,hy',by omega,hs',hi,hm,
+    fun n hn' h => restricted_cycle_lifts A p q n (he n hn' h)⟩
+
+/-- Complete exactly-two-deficiency reduction (no degree-one input).
+The adjacent case uses C4-freeness and saves three vertices; the
+nonadjacent case was already verified without a C4 hypothesis. -/
+theorem two_defects_competitor [DecidableEq V]
+    (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ x y, A x y → color x ≠ color y) (p q : V)
+    (hne : p≠q) (hfour : ¬ Cycle A 4) (hs : ∀ x y, A x y → A y x)
+    (hp : ExactlyTwo A p) (hq : ExactlyTwo A q)
+    (hold : ∀ x, x ≠ p → x ≠ q → ThreeNeighbors A x)
+    (xs : List V) (hn : xs.Nodup) (hfull : ∀ x, x∈xs) :
+    ∃ (W : Type u) (B : W → W → Prop) (ys : List W),
+      ys.Nodup ∧ (∀ x, x∈ys) ∧ ys.length≤xs.length ∧
+      (∀ x y, B x y → B y x) ∧ (∀ x, ¬ B x x) ∧ MinDegreeThree B ∧
+      ∀ n, n%2=0 → Cycle B n → Cycle A n := by
+  by_cases h : A p q
+  · obtain ⟨W,B,ys,h₁,h₂,h₃,h₄,h₅,h₆,h₇⟩ :=
+      adjacent_two_defects_competitor A color hc p q h hfour hs hp hq hold xs hn hfull
+    exact ⟨W,B,ys,h₁,h₂,by omega,h₄,h₅,h₆,h₇⟩
+  · exact nonadjacent_two_defects_competitor A color hc p q hne h hs hp.lower hq.lower hold xs hn hfull
+
+#print axioms adjacent_two_defects_competitor
+#print axioms two_defects_competitor
+end EGIdentification
+
+namespace EGIdentification
+universe u
+variable {V : Type u}
+
+theorem three_to_two {A : V → V → Prop} {x : V} (h : ThreeNeighbors A x) :
+    TwoNeighbors A x := by
+  obtain ⟨a,b,_,hab,_,_,ha,hb,_⟩ := h
+  exact ⟨a,b,hab,ha,hb⟩
+
+theorem exactlyTwo_of_deficient {A : V → V → Prop} {x : V}
+    (h : TwoNeighbors A x) (hnot : ¬ ThreeNeighbors A x) :
+    ExactlyTwo A x := by
+  obtain ⟨a,b,hab,ha,hb⟩ := h
+  refine ⟨a,b,hab,ha,hb,?_⟩
+  intro z hz
+  by_cases hza : z=a
+  · exact Or.inl hza
+  · by_cases hzb : z=b
+    · exact Or.inr hzb
+    · exact False.elim (hnot ⟨a,b,z,hab,(fun e => hza e.symm),(fun e => hzb e.symm),ha,hb,hz⟩)
+
+/-- Repair one deficient vertex by adding an edge to a same-color mate
+found at distance two. The other endpoint already has degree at least three. -/
+theorem one_defect_competitor (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ x y, A x y → color x ≠ color y) (p : V)
+    (hs : ∀ x y, A x y → A y x) (hp : TwoNeighbors A p)
+    (hold : ∀ x, x ≠ p → ThreeNeighbors A x) :
+    ∃ q, q≠p ∧ color p=color q ∧
+    (∀ x y, Added A p q x y → Added A p q y x) ∧
+    (∀ x, ¬ Added A p q x x) ∧ MinDegreeThree (Added A p q) ∧
+    ∀ n, n%2=0 → (Cycle (Added A p q) n ↔ Cycle A n) := by
+  have hsave := hp
+  obtain ⟨a,_,_,ha,_⟩ := hp
+  have hap : a≠p := fun e => hc p a ha (congrArg color e.symm)
+  obtain ⟨c,d,_,hcd,_,_,hac,had,_⟩ := hold a hap
+  have hq : ∃ q, q≠p ∧ A a q := by
+    by_cases hcp : c=p
+    · exact ⟨d,fun e => hcd (hcp.trans e.symm),had⟩
+    · exact ⟨c,hcp,hac⟩
+  obtain ⟨q,hqp,haq⟩ := hq
+  have hcol := equal_color_of_two_neighbors A color hc a p q (hs p a ha) haq
+  exact ⟨q,hqp,hcol,same_part_competitor A color hc p q hqp.symm hcol hs hsave
+    (three_to_two (hold q hqp)) (fun x hx _ => hold x hx)⟩
+
+/-- Three distinct deficient vertices do not exist. -/
+def AtMostTwoDeficient (A : V → V → Prop) : Prop :=
+  ∀ a b c, ¬ ThreeNeighbors A a → ¬ ThreeNeighbors A b → ¬ ThreeNeighbors A c →
+    a=b ∨ a=c ∨ b=c
+
+/-- All cases of the finite minimum-degree-two core: zero, one, or two
+deficient vertices in a simple C4-free bipartite graph. -/
+theorem at_most_two_deficient_core_competitor [DecidableEq V]
+    (A : V → V → Prop) (color : V → Bool)
+    (hc : ∀ x y, A x y → color x ≠ color y) (hfour : ¬ Cycle A 4)
+    (hs : ∀ x y, A x y → A y x) (hmin : ∀ x, TwoNeighbors A x)
+    (hcount : AtMostTwoDeficient A)
+    (xs : List V) (hn : xs.Nodup) (hfull : ∀ x, x∈xs) :
+    ∃ (W : Type u) (B : W → W → Prop) (ys : List W),
+      ys.Nodup ∧ (∀ x, x∈ys) ∧ ys.length≤xs.length ∧
+      (∀ x y, B x y → B y x) ∧ (∀ x, ¬ B x x) ∧ MinDegreeThree B ∧
+      ∀ n, n%2=0 → Cycle B n → Cycle A n := by
+  classical
+  by_cases hex : ∃ p, ¬ ThreeNeighbors A p
+  · obtain ⟨p,hp⟩ := hex
+    by_cases hex' : ∃ q, q≠p ∧ ¬ ThreeNeighbors A q
+    · obtain ⟨q,hqp,hq⟩ := hex'
+      apply two_defects_competitor A color hc p q hqp.symm hfour hs
+        (exactlyTwo_of_deficient (hmin p) hp) (exactlyTwo_of_deficient (hmin q) hq) ?_
+        xs hn hfull
+      intro x hx hy
+      apply Classical.byContradiction
+      intro hbad
+      rcases hcount p q x hp hq hbad with h|h|h
+      · exact hqp h.symm
+      · exact hx h.symm
+      · exact hy h.symm
+    · have hold : ∀ x, x≠p → ThreeNeighbors A x := by
+        intro x hx
+        apply Classical.byContradiction
+        intro hbad
+        exact hex' ⟨x,hx,hbad⟩
+      obtain ⟨q,_,_,hs',hi,hm,he⟩ := one_defect_competitor A color hc p hs (hmin p) hold
+      exact ⟨V,Added A p q,xs,hn,hfull,Nat.le_refl _,hs',hi,hm,fun n h => (he n h).mp⟩
+  · have hm : MinDegreeThree A := by
+      intro x
+      apply Classical.byContradiction
+      intro hbad
+      exact hex ⟨x,hbad⟩
+    exact ⟨V,A,xs,hn,hfull,Nat.le_refl _,hs,fun x h => hc x x h rfl,hm,fun _ _ h => h⟩
+
+#print axioms one_defect_competitor
+#print axioms at_most_two_deficient_core_competitor
+end EGIdentification
