@@ -50,7 +50,11 @@ theorem box_certificate {m n : ℕ}
     apply Finset.sum_le_sum
     intro j _
     exact hcols j
-  exact (not_lt_of_ge (le_trans (add_le_add_right hsum _) hweight)) hc
+  have hsumWithConstant :
+      (∑ j, min 0 (∑ i, y i * A i j)) + (∑ i, y i * b i) ≤
+      (∑ j, (∑ i, y i * A i j) * x j) + (∑ i, y i * b i) :=
+    add_le_add hsum (le_refl _)
+  exact (not_lt_of_ge (le_trans hsumWithConstant hweight)) hc
 end CubefullSearch
 
 #print axioms CubefullSearch.box_certificate
