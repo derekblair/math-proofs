@@ -43,3 +43,18 @@ An exact screen of the 592 signed local-chart rows leaves 370: 3 with no cut, 53
 The relation checker also covers affine rank five: 31,005 labelled codes, at most 13 doubled directions, and maximal doubled-span rank five. The rank-five output is structural data only; it is not included in the rank-six chart filter. Neither the chart filter nor the relation enumeration settles nine flips or the full bound. This is exact external verification, not a Lean certificate.
 
 New replay files: [affine relation profile enumeration](rank-eight-d160-w9-affine-relation-profiles.py) and [rank-six chart screen](rank-eight-d160-w9-rank-six-cut-bank.py). Run the first directly with Python 3; run the second with the existing 592-row signed chart bank on standard input.
+
+### More guaranteed unpaired charts at high original rank
+
+For a fixed original correction profile let d be the number of original directions with at least two pairs, and let P be the total number of distinct pair directions. The number of ambient directions with short-side size at most 11 is at most d, because every such direction requires two pairs. If the profile has c_m directions of pair multiplicity m ≥ 2, then P = 36 − Σ_m (m−1)c_m. These are two distinct budgets. The number of unpaired directions with short-side size exactly 12 is at least the number with size at most 12 minus P: all smaller directions are paired.
+
+The [bucketed exact MacWilliams replay](rank-eight-d160-w9-affine-short-shelf.cpp) enumerates admissible length-31 distributions with minimum short side 9. It records a minimum of the count through size 12 for every exact count below size 12. Taking the minimum over counts at most d and subtracting P gives:
+
+| Affine rank | (d, P) | Guaranteed unpaired size-12 directions |
+| ---: | :--- | :--- |
+| 8 | (0, 36) | 32 |
+| 7 | (0, 36), (3, 33) | 32, 29 |
+| 6 | (0, 36), (3, 33), (6, 30), (7, 28) | 32, 29, 27, 27 |
+| 5 | (7, 28), (9, 27), (10, 25), (11, 23), (13, 21), (7, 22) | 27, 25, 25, 24, 24, 33 |
+
+Thus at least **27** such directions are required when the original corrections have affine rank at least six, and at least **24** when they have rank five, compared with the unconditional lower bound 14. The statement concerns the original support rank, not the count of correction sites in the selected local chart. It neither establishes that all selected charts have distinct normalized templates nor rules out a support by itself. To reproduce, compile the C++ file and run it with arguments `31 9 12 36 12`. This counting replay is not currently formalized in Lean.
