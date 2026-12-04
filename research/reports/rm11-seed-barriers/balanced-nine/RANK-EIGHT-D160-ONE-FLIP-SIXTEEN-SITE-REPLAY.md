@@ -12,7 +12,7 @@ The thirteen-site control retains all 1,640 distinct tested rows. At fourteen si
 
 ## One-flip local filter
 
-Write `a` for the centered inverse ternary row. The necessary parity condition gives local correction count (k=|\mathrm{supp}`a`|\bmod 2) and fixes the XOR of the correction locations to the XOR of `supp`a``. When (k=0), that XOR must be zero. When (k=1), it pins the single location. At zero collapsed pairs the site must be occupied and the correction sign is the sign of `a` at that site. Check the scalar Walsh palette, reconstruct its quadratic sign, and require polar rank six and the local signed pin. This is only a necessary local test; surviving rows still need exact opposite checks.
+Write `a` for the centered inverse ternary row. The necessary parity condition gives the local correction count `k = |supp(a)| mod 2` and fixes the XOR of the correction locations to the XOR of `supp(a)`. When `k=0`, that XOR must be zero. When `k=1`, it pins the single location. At zero collapsed pairs the site must be occupied and the correction sign is the sign of `a` at that site. Check the scalar Walsh palette, reconstruct its quadratic sign, and require polar rank six and the local signed pin. This is only a necessary local test; surviving rows still need exact opposite checks.
 
 The optimized extension updates positive and negative ternary occupancy masks by a one-step cyclic rotation on each character half. Against direct centering, the two extension modes match on 233,472 placements; sampled occupancy masks are also checked before any filtering. In the complete 779,831-coordinate size-fourteen control, the local filter keeps all 25 exact representative rows that passed the ordinary local signed-pin stage. The new sixteen-site replay is in progress.
 
@@ -30,7 +30,7 @@ python3 rank-eight-d160-basis-only-relation-bank.py 13 7 >/tmp/rm9-unsigned-13
 for s in 14 15; do
   python3 rank-eight-d160-unsigned-parent-bank.py "$((s-9))" </tmp/rm9-unsigned-$((s-1)) |
     /tmp/rm9-kernel-match "$s" |
-    awk -v d="$((s-8))" '{printf "%s %s",$3,$4;for(i=2;i<d;i++)printf " %s",$(8+2*(i-2));for(i=0;i<d;i++)printf " 1";printf "\\n"}' \
+    awk -v d="$((s-8))" '{printf "%s %s",$3,$4;for(i=2;i<d;i++)printf " %s",$(8+2*(i-2));for(i=0;i<d;i++)printf " 1";printf "\n"}' \
       >/tmp/rm9-unsigned-$s
 done
 /tmp/rm9-one-flip-direct 16 extend </tmp/rm9-unsigned-15
