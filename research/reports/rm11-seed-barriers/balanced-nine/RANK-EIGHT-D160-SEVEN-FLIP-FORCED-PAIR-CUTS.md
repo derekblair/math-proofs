@@ -14,7 +14,7 @@ For local count five, centered weight 75, and the four positive extras 9,14,57,1
 - 3,12,54,67,114
 - 3,22,54,67,104
 
-Their opposite replays are pending. The same cut test retains four of four representatives at local count three for the same signed template and all 27 for the count-four template, which has no two-point cuts.
+All three opposite replays now give zero surviving means. Each output matched the exact filtered site list and contained one terminal rejection record. The repeat of the same 9,892 local-budget count is bookkeeping, not three independent budgets. Together with the 136 earlier templates, this excludes all 137 signed twelve-site zero-pair templates at local count five. Other local counts remain open. The same cut test retains four of four representatives at local count three for the same signed template and all 27 for the count-four template, which has no two-point cuts.
 
 For replay, build the orbit driver from the [local affine orbit report](RANK-EIGHT-D160-LOCAL-CORRECTION-AFFINE-ORBITS.md), and use:
 
