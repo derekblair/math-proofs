@@ -1,0 +1,18 @@
+bases.py: OK
+decoder.py: OK
+id55.py: OK
+parity57.py: OK
+pilot.py: OK
+pilot55.py: OK
+rooted.py: OK
+sizing.py: OK
+markers.in: OK
+even16-pair.out: OK
+pilot.log: OK
+PROOF.md: OK
+replay.sh: OK
+rep 4 lift 12 distinct 0 counts [('raw', 1224)]
+rep 0 lift 3 distinct 0 counts [('raw', 1344)]
+rep 10 lift 18 distinct 6 counts [('raw', 2032), ('u1', 4), ('u2', 2)]
+rep 40 lift 4 distinct 18 counts [('axis count', 9), ('raw', 2892), ('u2', 6), ('u4', 3)]
+lifted totals [('axis count', 36), ('raw', 66864), ('u1', 72), ('u2', 60), ('u4', 12)] literal direct square checks 16128
