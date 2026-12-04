@@ -56,7 +56,7 @@ assert s.count(a)==1
 s=s.replace(a,a+r'''
     if((left<=20||(corr>0&&left%4==0))&&!selectedGeometryOK(in,avail,gOne,gTwo,gForced))return false;
 ''')
-a=' sixDoubledSparsity=getenv("R9_SIX_DOUBLED_SPARSITY")!=nullptr;'
+a=' directionalMinimum=getenv("R9_DIRECTIONAL_MINIMUM")!=nullptr;'
 assert s.count(a)==1
 s=s.replace(a,a+r'''
  linkDirectionalPairs=getenv("R9_LINK_DIRECTIONAL_PAIRS")!=nullptr;
