@@ -11,3 +11,7 @@ Let H be the affine hyperplane containing the fourteen-point smaller side A. The
 For the last template, use coordinates in which the points are 0, the seven unit vectors, and 15,44,55,79,84,87 (binary masks). The sum modulo two of the two lowest coordinate bits is one exactly at the two corresponding unit vectors 1 and 2. Every extra has those two bits equal. Complementing the affine functional gives a zero cell of size two. The two global extensions therefore include a side of size at most 2+10=12, contradicting the earlier minimum of 13. This argument is invariant under the signed-affine normalization because only the unsigned sites and affine splits are used.
 
 No pending search of the last template is needed for this exclusion. The other open flip counts at 160 are 7, 9, 11, 13, and 15.
+
+## Lean verification of the final geometric step
+
+[CutLift.lean](../../../../lean/Mathproofs/BalancedNine/CutLift.lean) verifies the affine extension flip, the two zero-cell counts, the contradiction with minimum 13 given the local split, and the two-point cut on the explicit fourteen masks. It also verifies the 12/13 count split used in the seven-flip argument. The signed-template cover, case replays, and their connection to the original conjecture are not verified end-to-end in Lean.
