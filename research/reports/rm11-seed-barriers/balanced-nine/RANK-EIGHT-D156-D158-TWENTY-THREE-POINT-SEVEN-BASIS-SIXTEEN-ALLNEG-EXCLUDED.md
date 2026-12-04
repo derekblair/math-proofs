@@ -39,7 +39,7 @@ For every finite chart, the exact local replay imposes total XOR, both scalar en
 | 10 | 15,696 | 25,344 | 2,436 |
 | 12 | 13,824 | 16,128 | 456 |
 
-All mean tests have zero survivors. The 554 tests at B=10 and z=31 use exact acceleration: signed first and second moment bounds, pairwise cut-count domains from the four intersections of two cuts, and meet-in-the-middle enumeration. The enumeration uses every feasible split cardinality; it checks candidate unions against all 64 cut domains and the unchanged exact leaf test. The simpler search is a separate check in progress for this last scope.
+All mean tests have zero survivors. The 554 tests at B=10 and z=31 use exact acceleration: signed first and second moment bounds, pairwise cut-count domains from the four intersections of two cuts, and meet-in-the-middle enumeration. The enumeration uses every feasible split cardinality; it checks candidate unions against all 64 cut domains and the unchanged exact leaf test. The simpler search independently repeated all 554 tests for this last scope and found no survivor.
 
 At the centered short peak A=−54, sixteen corrections leave only T=−16 and T=−12 compatible with the two signed palettes. The first has been excluded above; the second gives exactly two positively aligned corrections. Even in the two-positive mode B=2 is impossible. The mate forces (z,h)=(1,0) with one positive on support, or (7,1) with none. At h=1 the support XOR is zero, impossible for two distinct sites. At h=0 the support XOR is e, so the two opposite signs occur above the same low point and both must be on centered zero sites, giving p≥2. The opposite capacity is 6, below even the softer bound 4+4p.
 
