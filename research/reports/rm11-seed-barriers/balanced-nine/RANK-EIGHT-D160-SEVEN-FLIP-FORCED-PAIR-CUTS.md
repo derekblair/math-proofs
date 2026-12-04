@@ -36,3 +36,9 @@ test "$(wc -l </tmp/w7-k5-forced)" = 3
 - For local count seven, centered weight 69, and extras 15,28,51,83 with signs −,+,+,+, the 6,100 local lists reduce to 185 affine representatives. Since all correction sites are already known at local count seven, no completion sites are available. Not one representative includes pairs at all six required directions 3,12,32,64,125,126. This template is excluded without an opposite replay.
 
 The result is still confined to these templates and does not change the global bound.
+
+## Only one signed twelve-site template remains
+
+The four residual count-three representatives each rejected in an exact singleton replay, completing all 69 count-three templates. The 42 retained count-six candidates for the 9,14,57,119 template also rejected in individually matched terminal checks. At count seven, the complementary four-pair test rejected all 148,164 raw budget configurations for the remaining 9,14,57,119 template before any symmetry reduction. For that last count-seven template the required projected pair directions are 6,48,64,126. At count seven all correction sites are already known, so this is a direct finite check of the six or four XOR requirements, respectively, with no opposite-site inference.
+
+Together with the earlier instrumented union this covers 765 of the 766 exact twelve-site templates at seven flips and zero pairs. The sole unresolved template has local count six, centered weight 78, and extras 57,86,115,124 with signs +,+,−,−. Its 162,496 local budget sets reduce to 872 signed affine representatives. It has no local two-point cut, so it needs a different argument or a terminal opposite replay. The global half-distance bound remains 160.
