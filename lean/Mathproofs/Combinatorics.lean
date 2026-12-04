@@ -15,3 +15,5 @@ import Mathproofs.Combinatorics.TernaryBandDisjoint
 import Mathproofs.Combinatorics.TernaryBandMarginals
 import Mathproofs.Combinatorics.TernaryCartesianBudget
 import Mathproofs.Combinatorics.TernaryInitialBands
+import Mathproofs.Combinatorics.TernaryPairConvolution
+import Mathproofs.Combinatorics.TernaryPairConvolutionCover
