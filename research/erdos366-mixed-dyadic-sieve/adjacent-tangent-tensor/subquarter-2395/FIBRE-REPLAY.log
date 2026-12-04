@@ -1,0 +1,7 @@
+(3,4) fibre order 4: max surviving contact 10; full-rank tests 105
+(3,5) fibre order 5: max surviving contact 8; full-rank tests 144
+(4,3) fibre order 3: max surviving contact 8; full-rank tests 72
+(4,5) fibre order 5: max surviving contact 8; full-rank tests 144
+(5,3) fibre order 3: max surviving contact 8; full-rank tests 72
+(5,4) fibre order 4: max surviving contact 10; full-rank tests 105
+Total two-point Hermite ranks: 1152
