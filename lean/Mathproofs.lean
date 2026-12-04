@@ -31,3 +31,22 @@ import MathProofs.SeamB.C085.Solution
 import MathProofs.SeamB.C064.Solution
 
 import Mathproofs.JacobiStirling
+import Mathproofs.Cubefull.PruneFixture
+import Mathproofs.Cubefull.IntAll
+import Mathproofs.Cubefull.ProductUpper
+import Mathproofs.Cubefull.IntCoverAll
+import Mathproofs.Cubefull.RationalRows
+import Mathproofs.Cubefull.Semantic06
+import Mathproofs.Cubefull.SemanticRoot00
+import Mathproofs.Cubefull.SemanticRoot01
+import Mathproofs.Cubefull.SemanticRoot02
+import Mathproofs.Cubefull.SemanticRoot03
+import Mathproofs.Cubefull.SemanticRoot04
+import Mathproofs.Cubefull.SemanticRoot05
+import Mathproofs.Cubefull.SemanticRoot06
+import Mathproofs.Cubefull.SemanticRoot07
+import Mathproofs.Cubefull.SemanticRoot08
+import Mathproofs.Cubefull.SemanticRoot09
+import Mathproofs.Cubefull.SemanticRoot10
+import Mathproofs.Cubefull.SemanticRoot11
+import Mathproofs.Cubefull.DispatcherSymmetry
