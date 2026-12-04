@@ -1,5 +1,7 @@
 # A covering replay for the five-flip fourteen-site branch
 
+> **Coverage audit: examination in progress.** The original opposite-side replay for sizes 14–16 used a positive-site orbit key that did not fix all extra sites. It could omit inequivalent cases. Any size 14–16 exclusion below is withdrawn until the strengthened key has been replayed over the full manifest. The independent affine-code counts, unsigned covers, scalar/radical filters, and results through size 13 are unchanged. The overall cap of 160 is unchanged.
+
 Checkpoint for [Lou–Xu–Wang, Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). The [preceding reduction](RANK-EIGHT-D160-FIVE-FLIP-FOURTEEN-SITE-DIRECTIONS.md) forces at least 70 unpaired fourteen-site directions if the rank-eight, five-flip, half-distance-160 branch is feasible. This replay is still running. It does not close the branch, change the global bound or establish a Lean result.
 
 A fourteen-point full-rank side contains an affine basis of eight points. Delete a point outside that basis. The other thirteen points still span the whole seven-dimensional affine space. Normalize their signed affine class using the thirteen-point bank. The omitted point is some unused point in the resulting coordinate system and may have either sign under the same affine sign change. Adding every such point with each sign is therefore a cover. This avoids enumerating all normalized relation bases at size fourteen. The cover contains 779,831 distinct signed coordinate rows, not necessarily distinct orbits.
