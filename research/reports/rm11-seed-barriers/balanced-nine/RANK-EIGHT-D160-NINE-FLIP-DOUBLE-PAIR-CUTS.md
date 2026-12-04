@@ -19,3 +19,27 @@ The local replay patches apply in order: after the opposite-subset occupancy dri
 ## Completed count-seven replay
 
 All 187 templates at local correction count seven now reject at zero pairs. The last two are centered weight 69 with extras 15,28,51,83 and signs −,+,+,+, and centered weight 75 with extras 9,14,57,119 all positive. The exact two-unknown completion screen removes all opposite budget candidates in both templates. The other 185 earlier terminal checks match the same signed manifest. This does not exclude the other local counts or nine flips in general.
+
+## Affine rank at least six: exact restriction on double directions
+
+Translate the nine original correction points arbitrarily. The map from the even subspace of F₂⁹ to differences of correction points has image equal to their affine span in translated coordinates. Its kernel R has dimension 8 minus the original affine rank. Distinct correction points exclude weight-two vectors in R. Conversely, any such even relation code is realized by the nine distinct canonical points in the quotient. Two unordered pairs have the same difference precisely when their weight-two incidence vectors lie in the same coset of R. A weight-four relation gives three collisions of unordered pairs, and these are all collisions. The exact checker also verifies that the sum of binomial(m,2) over difference multiplicities m equals three times the number of weight-four relations.
+
+The exact counts below enumerate actual labelled relation codes, not isomorphism-class counts. D is the set of directions having at least two pairs. The final two columns give unchanged data in the original space, before any projection.
+
+| Original affine rank | Weight-four relations | Codes | Size of D | Span rank of D |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 0 | 1 | 0 | 0 |
+| 7 | 0 | 93 | 0 | 0 |
+| 7 | 1 | 126 | 3 | 2 |
+| 6 | 0 | 280 | 0 | 0 |
+| 6 | 1 | 2,394 | 3 | 2 |
+| 6 | 2 | 2,835 | 6 | 4 |
+| 6 | 3 | 1,260 | 7 | 3 |
+
+For the two-circuit row, each circuit supplies the three nonzero directions of a binary plane. The two planes are independent because their combined span has rank four. For the three-circuit row, D is exactly the punctured three-space. Allowing the projection to lower rank, the small-cut directions in any unpaired twelve-site local chart therefore must lie either in a subspace of rank at most three or in the union of two independent planes. This uses the two-lift implication from earlier: each small local cut is the projection of an original doubled direction, not merely a direction with two pairs after projection.
+
+An exact screen of the 592 signed local-chart rows leaves 370: 3 with no cut, 53 whose cut span fits one plane, 132 of cut-span rank three, and 182 with a rank-four cut set in two independent planes. It rejects 222 for all original corrections of affine rank at least six. For the rank-four partition test, one plane must contain two independent vectors of the cut set, so enumerating pairs and testing that the complement has rank at most two is complete. The resulting 370-row bank has SHA-256 `503b2152e762149e7db1d221c75c4ae860c763cbec315704a723782980993f45`.
+
+The relation checker also covers affine rank five: 31,005 labelled codes, at most 13 doubled directions, and maximal doubled-span rank five. The rank-five output is structural data only; it is not included in the rank-six chart filter. Neither the chart filter nor the relation enumeration settles nine flips or the full bound. This is exact external verification, not a Lean certificate.
+
+New replay files: [affine relation profile enumeration](rank-eight-d160-w9-affine-relation-profiles.py) and [rank-six chart screen](rank-eight-d160-w9-rank-six-cut-bank.py). Run the first directly with Python 3; run the second with the existing 592-row signed chart bank on standard input.
