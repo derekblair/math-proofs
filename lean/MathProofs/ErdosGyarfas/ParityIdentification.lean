@@ -1511,3 +1511,214 @@ theorem minimum_order_two_separator_bipartite_interiors [DecidableEq V]
 #print axioms minimum_order_two_separator_bipartite_interiors
 #print axioms two_separator_bipartite_interiors_dichotomy
 end EGIdentification
+
+namespace EGIdentification
+universe u
+variable {V : Type u}
+
+theorem repeated_in_list (l : List V) (h : ¬ l.Nodup) :
+    ∃ a : V, ∃ pre mid post : List V, l=pre++a::(mid++a::post) := by
+  classical
+  induction l with
+  | nil => exact False.elim (h List.nodup_nil)
+  | cons x l ih =>
+    by_cases hx : x∈l
+    · obtain ⟨p,q,he⟩ := List.append_of_mem hx
+      exact ⟨x,[],p,q,congrArg (x :: ·) he⟩
+    · obtain ⟨a,p,m,q,he⟩ := ih (fun hh => h (List.nodup_cons.mpr ⟨hx,hh⟩))
+      exact ⟨a,x::p,m,q,congrArg (x :: ·) he⟩
+
+/-- A loopless graph's odd closed walk contains an odd simple cycle
+inside the same vertex predicate. -/
+theorem odd_closed_walk_to_simple (A : V → V → Prop) (P : V → Prop) (hi : ∀ x, ¬ A x x)
+    (x : V) (l : List V) (h : Walk A x l x) (hx : P x)
+    (hl : ∀ y, y∈l → P y) (hodd : (l.length+1)%2=1) :
+    OddCycleWithin A P := by
+  classical
+  have H : ∀ k : Nat, ∀ (a : V) (s : List V), s.length≤k →
+      Walk A a s a → P a → (∀ y, y∈s → P y) → (s.length+1)%2=1 → OddCycleWithin A P := by
+    intro k
+    induction k with
+    | zero =>
+      intro a s hs hw ha hlabels ho
+      have hnil : s=[] := List.eq_nil_of_length_eq_zero (by omega)
+      subst s
+      exact False.elim (hi a hw)
+    | succ k ih =>
+      intro a s hs hw ha hlabels ho
+      by_cases hnd : (a::s).Nodup
+      · have hspos : 0 < s.length := by
+          apply Classical.byContradiction
+          intro hnot
+          have hnil : s=[] := List.eq_nil_of_length_eq_zero (by omega)
+          subst s
+          exact hi a hw
+        exact ⟨a,s,hw,hnd,by omega,ho,fun y hy => (List.mem_cons.mp hy).elim
+          (fun e => e.symm ▸ ha) (hlabels y)⟩
+      · by_cases ha' : a∈s
+        · obtain ⟨p,q,hpq⟩ := List.append_of_mem ha'
+          subst s
+          have hpq := (walk_splice A a a a p q).mp hw
+          simp only [List.length_append,List.length_cons] at hs ho
+          by_cases hp : (p.length+1)%2=1
+          · exact ih a p (by omega) hpq.1 ha
+              (fun z hz => hlabels z (List.mem_append_left _ hz)) hp
+          · exact ih a q (by omega) hpq.2 ha
+              (fun z hz => hlabels z (List.mem_append_right _ (List.mem_cons_of_mem _ hz)))
+              (by omega)
+        · obtain ⟨b,p,m,q,hpq⟩ := repeated_in_list s
+            (fun hh => hnd (List.nodup_cons.mpr ⟨ha',hh⟩))
+          subst s
+          have hpq := (walk_splice A a b a p (m++b::q)).mp hw
+          have hmq := (walk_splice A b b a m q).mp hpq.2
+          have hf := (walk_splice A a b a p q).mpr ⟨hpq.1,hmq.2⟩
+          simp only [List.length_append,List.length_cons] at hs ho
+          by_cases hm : (m.length+1)%2=1
+          · refine ih b m (by omega) hmq.1 ?_ ?_ hm
+            · exact hlabels b (List.mem_append_right _ List.mem_cons_self)
+            · exact fun z hz => hlabels z
+                (List.mem_append_right _ (List.mem_cons_of_mem _ (List.mem_append_left _ hz)))
+          · refine ih a (p++b::q) ?_ hf ha ?_ ?_
+            · simp only [List.length_append,List.length_cons]; omega
+            · intro z hz
+              rcases List.mem_append.mp hz with hh|hh
+              · exact hlabels z (List.mem_append_left _ hh)
+              · rcases List.mem_cons.mp hh with rfl|hh
+                · exact hlabels z (List.mem_append_right _ List.mem_cons_self)
+                · exact hlabels z (List.mem_append_right _ (List.mem_cons_of_mem _
+                    (List.mem_append_right _ (List.mem_cons_of_mem _ hh))))
+            · simp only [List.length_append,List.length_cons]; omega
+  exact H l.length x l (Nat.le_refl _) h hx hl hodd
+
+def BipartiteWithin (A : V → V → Prop) (P : V → Prop) : Prop :=
+  ∃ c : V → Bool, ∀ x y, P x → P y → A x y → c x≠c y
+
+/-- Bipartition or odd simple cycle in a connected interior, represented
+by an explicit simple-path existence premise. -/
+theorem bipartite_or_odd_connected (A : V → V → Prop) (P : V → Prop)
+    (hs : ∀ x y, A x y → A y x) (hi : ∀ x, ¬ A x x)
+    (hp : SimplePathFinder A P) : BipartiteWithin A P ∨ OddCycleWithin A P := by
+  classical
+  by_cases hodd : OddCycleWithin A P
+  · exact Or.inr hodd
+  · apply Or.inl
+    by_cases hroot : ∃ r, P r
+    · obtain ⟨r,hr⟩ := hroot
+      let OddFrom (x : V) : Prop :=
+        ∃ l, Walk A r l x ∧ (l.length+1)%2=1 ∧ ∀ z, z∈l → P z
+      refine ⟨fun x => decide (OddFrom x),?_⟩
+      intro x y hx hy he heq
+      have hh : OddFrom x ↔ OddFrom y := by
+        constructor
+        · intro h
+          have ht : decide (OddFrom y) = true := heq.symm.trans (decide_eq_true h)
+          exact of_decide_eq_true ht
+        · intro h
+          have ht : decide (OddFrom x) = true := heq.trans (decide_eq_true h)
+          exact of_decide_eq_true ht
+      by_cases hox : OddFrom x
+      · obtain ⟨l₁,h₁,ho₁,hp₁⟩ := hox
+        obtain ⟨l₂,h₂,ho₂,hp₂⟩ := hh.mp ⟨l₁,h₁,ho₁,hp₁⟩
+        have hrev := walk_reverse A hs r y l₂ h₂
+        have hy' : Walk A x (y::l₂.reverse) r := ⟨he,hrev⟩
+        have hw := (walk_splice A r x r l₁ (y::l₂.reverse)).mpr ⟨h₁,hy'⟩
+        apply hodd (odd_closed_walk_to_simple A P hi r _ hw hr ?_ ?_)
+        · intro z hz
+          rcases List.mem_append.mp hz with h|h
+          · exact hp₁ z h
+          · rcases List.mem_cons.mp h with e|h
+            · exact e.symm ▸ hx
+            · rcases List.mem_cons.mp h with e|h
+              · exact e.symm ▸ hy
+              · exact hp₂ z (List.mem_reverse.mp h)
+        · simp only [List.length_append,List.length_cons,List.length_reverse]
+          omega
+      · have hoy : ¬ OddFrom y := fun h => hox (hh.mpr h)
+        apply hoy
+        by_cases hrx : x=r
+        · exact ⟨[],hrx ▸ he,rfl,by simp⟩
+        · obtain ⟨l,hw,_,hl⟩ := hp r x hr hx (Ne.symm hrx)
+          have heven : (l.length+1)%2=0 := by
+            have hn : (l.length+1)%2≠1 := fun h => hox ⟨l,hw,h,hl⟩
+            omega
+          refine ⟨l++[x],(walk_splice A r x y l []).mpr ⟨hw,he⟩,?_,?_⟩
+          · simp only [List.length_append,List.length_cons,List.length_nil]
+            omega
+          · intro z hz
+            exact (List.mem_append.mp hz).elim (hl z)
+              (fun h => (show z=x from by simpa using h).symm ▸ hx)
+    · exact ⟨fun _ => false,fun x _ hx _ _ => False.elim (hroot ⟨x,hx⟩)⟩
+
+/-- Two-separator dichotomy with arbitrary connected interiors.
+A nonbipartite interior supplies an odd cycle avoiding both terminals,
+so it can be paired with an odd cycle in any other shore. -/
+theorem two_separator_dichotomy (A : V → V → Prop)
+    {I : Type u} (u v : V) (hne : u≠v) (owner : V → I)
+    (i₀ i₁ : I) (hij : i₀≠i₁)
+    (hs : ∀ x y, A x y → A y x) (hi : ∀ x, ¬ A x x)
+    (hcls : ∀ x y, x≠u → x≠v → y≠u → y≠v → A x y → owner x=owner y)
+    (hpaths : ∀ i, SimplePathFinder A (Interior u v owner i))
+    (hnon : ∀ i, ¬ ∃ f : Subtype (Shore u v owner i) → Bool,
+      ∀ x y, TwoBoundaryAdj A u v (Shore u v owner i) x y → f x≠f y) :
+    DisjointOddCycles A ∨ BipartiteAway A u ∨ BipartiteAway A v := by
+  classical
+  by_cases hex : ∃ i, OddCycleWithin A (Interior u v owner i)
+  · obtain ⟨i,hodd⟩ := hex
+    have hex' : ∃ j, i≠j := by
+      by_cases h : i=i₀
+      · exact ⟨i₁,fun h' => hij (h.symm.trans h')⟩
+      · exact ⟨i₀,h⟩
+    obtain ⟨j,hij'⟩ := hex'
+    have hdis (x : V) (hx : Interior u v owner i x) : ¬ Interior u v owner j x :=
+      fun hj => hij' (hx.2.2.symm.trans hj.2.2)
+    apply Or.inl
+    rcases bipartite_or_odd_connected A (Interior u v owner j) hs hi (hpaths j) with hj|hj
+    · obtain ⟨c,hc⟩ := hj
+      rcases shore_must_mix A u v owner j c hs hi hc (hnon j) with hm|hm
+      · refine ⟨Interior u v owner i,(fun x => x=u ∨ Interior u v owner j x),?_,hodd,
+          mixed_terminal_odd_cycle A _ c u hs hc (hpaths j) (fun h => h.1 rfl) hm⟩
+        intro x hx h
+        exact h.elim hx.1 (hdis x hx)
+      · refine ⟨Interior u v owner i,(fun x => x=v ∨ Interior u v owner j x),?_,hodd,
+          mixed_terminal_odd_cycle A _ c v hs hc (hpaths j) (fun h => h.2.1 rfl) hm⟩
+        intro x hx h
+        exact h.elim hx.2.1 (hdis x hx)
+    · exact ⟨Interior u v owner i,Interior u v owner j,hdis,hodd,hj⟩
+  · have hcolors (i : I) : BipartiteWithin A (Interior u v owner i) :=
+      (bipartite_or_odd_connected A _ hs hi (hpaths i)).resolve_right
+        (fun h => hex ⟨i,h⟩)
+    let c : I → V → Bool := fun i => Classical.choose (hcolors i)
+    exact two_separator_bipartite_interiors_dichotomy A u v hne owner c i₀ i₁ hij
+      hs hi hcls (fun i => Classical.choose_spec (hcolors i)) hpaths hnon
+
+/-- Exact minimum-order version, with separate connected interior
+path witnesses and proper finite shore rosters. No interior coloring
+hypothesis. The separator edge may be present. -/
+theorem minimum_order_two_separator_dichotomy [DecidableEq V]
+    (A : V → V → Prop) (xs : List V) (hmin : MinimumOrder A xs)
+    {I : Type u} (u v : V) (hne : u≠v) (owner : V → I)
+    (i₀ i₁ : I) (hij : i₀≠i₁)
+    (hcls : ∀ x y, x≠u → x≠v → y≠u → y≠v → A x y → owner x=owner y)
+    (hpaths : ∀ i, SimplePathFinder A (Interior u v owner i))
+    (roster : ∀ i, List (Subtype (Shore u v owner i)))
+    (hn : ∀ i, (roster i).Nodup) (hf : ∀ i x, x∈roster i)
+    (hsize : ∀ i, 3≤(roster i).length) (hproper : ∀ i, (roster i).length<xs.length) :
+    DisjointOddCycles A ∨ BipartiteAway A u ∨ BipartiteAway A v := by
+  refine two_separator_dichotomy A u v hne owner i₀ i₁ hij hmin.1.2.2.2.1
+    hmin.1.2.2.2.2.1 hcls hpaths ?_
+  intro i
+  apply minimum_order_two_boundary_nonbipartite A xs hmin u v (Shore u v owner i)
+    ?_ (roster i) (hn i) (hf i) (hsize i) (hproper i)
+  intro x hx hxu hxv y hxy
+  by_cases hyu : y=u
+  · exact Or.inl hyu
+  · by_cases hyv : y=v
+    · exact Or.inr (Or.inl hyv)
+    · have hxi := (hx.resolve_left hxu).resolve_left hxv
+      exact Or.inr (Or.inr ⟨hyu,hyv,(hcls x y hxu hxv hyu hyv hxy).symm.trans hxi.2.2⟩)
+
+#print axioms minimum_order_two_separator_dichotomy
+#print axioms two_separator_dichotomy
+#print axioms odd_closed_walk_to_simple
+#print axioms bipartite_or_odd_connected
+end EGIdentification
