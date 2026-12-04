@@ -1,4 +1,4 @@
-# Three flips are excluded at half-distance 160
+# Three-flip coverage audit at half-distance 160
 
 > **Coverage audit: examination in progress.** The original opposite-side replay for sizes 14–16 used a positive-site orbit key that did not fix all extra sites. It could omit inequivalent cases. Any size 14–16 exclusion below is withdrawn until the strengthened key has been replayed over the full manifest. The independent affine-code counts, unsigned covers, scalar/radical filters, and results through size 13 are unchanged. The overall cap of 160 is unchanged.
 
@@ -59,3 +59,16 @@ done </tmp/rm9-three-s15.manifest
 ```
 
 The 17,486 representative rows in the recorded numeric tuple order have SHA-256 `d35b912478f01e2d5b5604eeb45910c5c12fcb6018077bab7c5415321ed18241`. The particular unsigned normal-form bank used in that run has SHA-256 `9670b25eacadee2dbbcb6695445c8cefe5d7b7606424c8eb862e7aa02bd7efbf`. Alternate choices of equivalent normal forms can change the stream and its digest.
+
+## Corrected orbit key
+
+The [patch generator](exploratory/rank-eight-d160-fix-extended-orbits.py) refines the coordinate color by the bits of **all** extra points and of the chosen peak. For a given ordering of the positive sites, record the sorted multiset of complete coordinate patterns: each pattern contains the fixed color and membership bits in those sites. Equality witnesses a coordinate permutation fixing every extra and the peak, and taking one ordered positive list to the other. Taking the canonical minimum over positive-site orderings covers unordered lists. Thus the orbit reduction is legitimate; it is not sufficient to include only the first five extra points. The colored relation-kernel reduction of signed support shapes is separate and unchanged.
+
+Generate the audited solver before running the commands above:
+
+```bash
+python3 rank-eight-d160-fix-extended-orbits.py rank-eight-d160-small-flip-size16-mean-prefix.cpp /tmp/rm9-audited.cpp
+g++ -O3 -std=c++20 /tmp/rm9-audited.cpp -o /tmp/rm9-audited
+```
+
+Use `/tmp/rm9-audited` for the whole-manifest replay at its original argument layout. Recompute orbit counts before using any shard count from an older run. Audited replay outputs are pending.
