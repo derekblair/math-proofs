@@ -1,0 +1,7 @@
+# Kernel-only residue prefix certificate
+
+`MathProofs.Tokushige.ResidueMergerPrefix` verifies the finite phase-search component used by the dimension-34 merger argument. For each of the 19,683 encoded nine-type residue vectors it checks the appropriate case; 6,561 have total residue one modulo three. `prefixCertificate` exposes a valid phase assignment for bands (1,1,2) for all of those 6,561, and proves that (1,1,1) has a phase assignment exactly outside the 18 listed exceptions. The exceptions all have total residue four. The generic `shiftedBandGeneral` handles the arithmetic change in a band's tolerance under bounded perturbation.
+
+The generator proposes positive witness phases, but Lean checks them in 243 separate kernel `by decide` shards, and itself exhausts the phase search for the 18 negative inputs. It does not use `native_decide`, externally trusted compilation axioms or `sorry`. The independent Lean 4.34.1 run reported only the standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound` for the displayed aggregate declarations, and none for `exceptionTotals`. Build the committed module with the repository's Lean toolchain as usual. To regenerate, use `python3 kernel-witness-generator.py > ResidueMergerPrefix.lean` and compare SHA-256 `2763ce278d0c94de02542fbff4008e2ab4d7ce797a7673615a22233e667955c0`.
+
+This formalizes the residue arithmetic and witness existence, not the full joint-fiber counting program, the exact finite tail envelopes, the graph of merger transforms, or the unrestricted Tokushige conjecture.
