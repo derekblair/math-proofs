@@ -1,5 +1,7 @@
 # One and three flips force larger unpaired directions
 
+> **Coverage audit: examination in progress.** The original opposite-side replay for sizes 14–16 used a positive-site orbit key that did not fix all extra sites. It could omit inequivalent cases. Any size 14–16 exclusion below is withdrawn until the strengthened key has been replayed over the full manifest. The independent affine-code counts, unsigned covers, scalar/radical filters, and results through size 13 are unchanged. The overall cap of 160 is unchanged.
+
 These are partial exact reductions in the rank-eight half-distance-160 case of [Lou–Xu–Wang, Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). Neither branch is closed, the overall half-distance bound stays 160, and the replays are not Lean verification.
 
 The [previous short-side restrictions](RANK-EIGHT-D160-FEW-FLIPS-ZERO-PAIR-DIRECTIONS.md) give minimum smaller-side sizes twelve and eleven at one and three corrections respectively. All sides considered here have full affine rank: the deficient-rank local palette needs six or more corrections regardless of pair count. The signed basis bank, scalar spectrum, quadratic phase and exact moment filters produce the following groups. Each is evaluated with the actual opposite support size and correction budget. The counts include local sizes only, not any claim about a solution.
