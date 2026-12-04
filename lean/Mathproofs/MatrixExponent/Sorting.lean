@@ -1,7 +1,7 @@
 import Mathlib
 
 /-! The Batcher bitonic comparison schedule on 2^w wires.
-This module proves the count recurrence; ordered execution and gate synthesis are separate. -/
+The schedule counts, wire bounds, zero-one principle and split-arc step are verified here. -/
 namespace Mathproofs.MatrixExponent.Batcher
 
 structure Comparator where
@@ -53,3 +53,201 @@ example : (sort 4 true).length = 80 := by decide
 #print axioms sort_count
 
 end Mathproofs.MatrixExponent.Batcher
+
+namespace Mathproofs.MatrixExponent.Batcher
+
+/-- Every generated comparator has two distinct, in-range wire coordinates. -/
+def Bounded (n : ℕ) (c : Comparator) : Prop :=
+  c.left < c.right ∧ c.right < n
+
+private theorem bounded_shift {n d : ℕ} {c : Comparator} (h : Bounded n c) :
+    Bounded (n + d) (c.shift d) := by
+  unfold Bounded Comparator.shift at *
+  exact ⟨Nat.add_lt_add_right h.1 d, Nat.add_lt_add_right h.2 d⟩
+
+private theorem bounded_mono {n m : ℕ} {c : Comparator}
+    (h : Bounded n c) (hn : n ≤ m) : Bounded m c :=
+  ⟨h.1, lt_of_lt_of_le h.2 hn⟩
+
+theorem merge_bounded (w : ℕ) (asc : Bool) :
+    ∀ c ∈ merge w asc, Bounded (2 ^ w) c := by
+  induction w with
+  | zero =>
+      simp [merge]
+  | succ w ih =>
+      intro c hc
+      simp only [merge, List.mem_append, List.mem_map, List.mem_range] at hc
+      rw [pow_succ, Nat.mul_two]
+      rcases hc with (⟨i, hi, rfl⟩ | hc) | ⟨d, hd, rfl⟩
+      · change i < i + 2 ^ w ∧ i + 2 ^ w < 2 ^ w + 2 ^ w
+        have hpow : 0 < (2 : ℕ) ^ w := by positivity
+        omega
+      · exact bounded_mono (ih c hc) (Nat.le_add_right ..)
+      · exact bounded_shift (ih d hd)
+
+theorem sort_bounded (w : ℕ) (asc : Bool) :
+    ∀ c ∈ sort w asc, Bounded (2 ^ w) c := by
+  induction w generalizing asc with
+  | zero =>
+      simp [sort]
+  | succ w ih =>
+      intro c hc
+      simp only [sort, List.mem_append, List.mem_map] at hc
+      rcases hc with (hc | ⟨d, hd, rfl⟩) | hc
+      · rw [pow_succ, Nat.mul_two]
+        exact bounded_mono (ih true c hc) (Nat.le_add_right ..)
+      · rw [pow_succ, Nat.mul_two]
+        exact bounded_shift (ih false d hd)
+      · exact merge_bounded (w + 1) asc c hc
+
+/-- A comparator reads both old inputs, then places min and max according to its direction. -/
+def Comparator.run {α : Type*} [LinearOrder α] (c : Comparator)
+    (x : ℕ → α) (i : ℕ) : α :=
+  if i = c.left then
+    if c.ascending then min (x c.left) (x c.right) else max (x c.left) (x c.right)
+  else if i = c.right then
+    if c.ascending then max (x c.left) (x c.right) else min (x c.left) (x c.right)
+  else x i
+
+/-- Run the comparators in list order. Values outside the named wires are unchanged. -/
+def execute {α : Type*} [LinearOrder α] (cs : List Comparator)
+    (x : ℕ → α) : ℕ → α :=
+  cs.foldl (fun y c => c.run y) x
+
+theorem Comparator.run_map {α β : Type*} [LinearOrder α] [LinearOrder β]
+    (c : Comparator) (f : α → β) (hf : Monotone f) (x : ℕ → α) :
+    c.run (f ∘ x) = f ∘ c.run x := by
+  funext i
+  have hmin : min (f (x c.left)) (f (x c.right)) = f (min (x c.left) (x c.right)) := by
+    rcases le_total (x c.left) (x c.right) with h | h
+    · simp [min_eq_left h, min_eq_left (hf h)]
+    · simp [min_eq_right h, min_eq_right (hf h)]
+  have hmax : max (f (x c.left)) (f (x c.right)) = f (max (x c.left) (x c.right)) := by
+    rcases le_total (x c.left) (x c.right) with h | h
+    · simp [max_eq_right h, max_eq_right (hf h)]
+    · simp [max_eq_left h, max_eq_left (hf h)]
+  simp only [Comparator.run, Function.comp_apply]
+  split_ifs <;> first | exact hmin | exact hmax | rfl
+
+theorem execute_map {α β : Type*} [LinearOrder α] [LinearOrder β]
+    (cs : List Comparator) (f : α → β) (hf : Monotone f) (x : ℕ → α) :
+    execute cs (f ∘ x) = f ∘ execute cs x := by
+  induction cs generalizing x with
+  | nil => rfl
+  | cons c cs ih =>
+      simp only [execute, List.foldl_cons]
+      change execute cs (c.run (f ∘ x)) = f ∘ execute cs (c.run x)
+      rw [c.run_map f hf x, ih]
+
+/-- The Boolean threshold is false strictly below its cut and true at or above it. -/
+def threshold {α : Type*} [LinearOrder α] (a x : α) : Bool :=
+  decide (a ≤ x)
+
+theorem threshold_monotone {α : Type*} [LinearOrder α] (a : α) :
+    Monotone (threshold a) := by
+  intro x y hxy
+  by_cases hx : a ≤ x
+  · have hy := le_trans hx hxy
+    simp [threshold, hx, hy]
+  · simp [threshold, hx]
+
+/-- Generic zero-one principle for the increasing-output property on a prefix. -/
+theorem execute_sorted_of_bools {α : Type*} [LinearOrder α]
+    (cs : List Comparator) (n : ℕ)
+    (hbool : ∀ x : ℕ → Bool, ∀ i j, i ≤ j → j < n →
+      execute cs x i ≤ execute cs x j)
+    (x : ℕ → α) (i j : ℕ) (hij : i ≤ j) (hj : j < n) :
+    execute cs x i ≤ execute cs x j := by
+  by_contra h
+  have ha : ¬ execute cs x i ≤ execute cs x j := h
+  let f : α → Bool := threshold (execute cs x i)
+  have hh := hbool (f ∘ x) i j hij hj
+  rw [execute_map cs f (threshold_monotone _) x] at hh
+  have hh' : (true : Bool) ≤ false := by
+    simpa [f, threshold, ha] using hh
+  exact (by decide : ¬ (true : Bool) ≤ false) hh'
+
+#print axioms merge_bounded
+#print axioms sort_bounded
+#print axioms execute_map
+#print axioms execute_sorted_of_bools
+
+end Mathproofs.MatrixExponent.Batcher
+
+
+namespace Mathproofs.MatrixExponent.Batcher
+
+/-- Swap the two representatives of one residue in a segment of length 2n. -/
+def antipode (n t : ℕ) : ℕ :=
+  if t < n then t + n else t - n
+
+theorem antipode_offsets {n t : ℕ} (ht : t < n + n) :
+    min t (antipode n t) = t % n ∧
+    max t (antipode n t) = t % n + n := by
+  by_cases h : t < n
+  · simp [antipode, h, Nat.mod_eq_of_lt h]
+  · have hn : n ≤ t := Nat.le_of_not_gt h
+    have hlt : t - n < n := by omega
+    have hm : t % n = t - n := by
+      calc
+        t % n = ((t - n) + n) % n := by rw [Nat.sub_add_cancel hn]
+        _ = (t - n) % n := Nat.add_mod_right _ _
+        _ = t - n := Nat.mod_eq_of_lt hlt
+    simp [antipode, h, hm, Nat.sub_add_cancel hn]
+
+/-- If the zero arc fits in one half, antipodal min puts its projection in the
+first half, while max has no zero at all. For a longer zero arc the first half
+is all zero, and max puts the excess length into the second half. -/
+theorem antipode_zero_arc {n t z : ℕ} (ht : t < n + n) :
+    ((t < z ∨ antipode n t < z) ↔ t % n < min z n) ∧
+    ((t < z ∧ antipode n t < z) ↔ t % n < z - n) := by
+  have hn : 0 < n := by omega
+  have hm : t % n < n := Nat.mod_lt t hn
+  obtain ⟨hmin, hmax⟩ := antipode_offsets ht
+  constructor
+  · rw [← min_lt_iff, hmin]
+    exact ⟨fun h => lt_min h hm, fun h => lt_of_lt_of_le h (min_le_left ..)⟩
+  · rw [← max_lt_iff, hmax]
+    omega
+
+#print axioms antipode_offsets
+#print axioms antipode_zero_arc
+
+end Mathproofs.MatrixExponent.Batcher
+
+
+namespace Mathproofs.MatrixExponent.Batcher
+
+theorem antipode_mod {n t : ℕ} (ht : t < n + n) :
+    (t + n) % (n + n) = antipode n t := by
+  by_cases h : t < n
+  · have hh : t + n < n + n := by omega
+    simp [antipode, h, Nat.mod_eq_of_lt hh]
+  · have hh : n + n ≤ t + n := by omega
+    have hrem : (t + n) - (n + n) < n + n := by omega
+    rw [Nat.mod_eq_sub_mod hh, Nat.mod_eq_of_lt hrem]
+    simp [antipode, h]; omega
+
+/-- The first antipodal comparator layer preserves cyclic intervals in both
+halves. A true membership predicate denotes that the wire carries Boolean zero. -/
+theorem split_cyclic_zero_arc (n offset z i : ℕ) (hn : 0 < n) :
+    ((((i + offset) % (n+n) < z) ∨ ((i + n + offset) % (n+n) < z)) ↔
+      (i + offset) % n < min z n) ∧
+    ((((i + offset) % (n+n) < z) ∧ ((i + n + offset) % (n+n) < z)) ↔
+      (i + offset) % n < z - n) := by
+  have hpos : 0 < n+n := by omega
+  have hstep : (i + n + offset) % (n+n) =
+      antipode n ((i + offset) % (n+n)) := by
+    rw [show i + n + offset = (i + offset) + n by omega, Nat.add_mod,
+      Nat.mod_eq_of_lt (show n < n+n by omega), antipode_mod (Nat.mod_lt _ hpos)]
+  have hn_dvd : n ∣ n+n := ⟨2, by omega⟩
+  have hred : ((i + offset) % (n+n)) % n = (i + offset) % n :=
+    Nat.mod_mod_of_dvd _ hn_dvd
+  rw [hstep, ← hred]
+  exact antipode_zero_arc (Nat.mod_lt _ hpos)
+
+#print axioms antipode_mod
+#print axioms split_cyclic_zero_arc
+
+end Mathproofs.MatrixExponent.Batcher
+
