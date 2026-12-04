@@ -1,0 +1,143 @@
+0 0 1 count 818 prefix 24/24 threshold 24/24 p 1 1 1 1 1 1 1 1 26 blocks [0:0] [1:0] [2345:2] [67:1] [8:0]
+0 1 1 count 857 prefix 24/24 threshold 24/24 p 1 1 1 1 1 1 1 26 1 blocks [0:0] [1:1] [2345:0] [68:1] [7:2]
+4 0 1 count 503 prefix 180/180 threshold 180/180 p 4 5 1 1 1 1 1 1 19 blocks [02:1] [1:0] [3:0] [457:0] [6:1] [8:2]
+4 1 1 count 1478 prefix 180/180 threshold 180/180 p 1 19 1 1 1 1 1 4 5 blocks [0:0] [1:0] [235:0] [4:2] [67:1] [8:0]
+8 0 1 count 771 prefix 30/30 threshold 30/30 p 8 1 1 2 1 1 14 5 1 blocks [0:0] [1:0] [2:1] [3458:2] [6:1] [7:1]
+8 1 1 count 2411 prefix 1080/1080 threshold 1080/1080 p 2 1 5 1 1 1 14 8 1 blocks [034:1] [12:0] [5:0] [6:2] [7:0] [8:2]
+12 0 1 count 2447 prefix 12/12 threshold 12/12 p 1 13 4 1 1 1 1 4 8 blocks [06:1] [1:0] [2:0] [345:0] [7:1] [8:2]
+12 1 1 count 8 prefix 12/12 threshold 12/12 p 1 1 13 1 8 1 4 4 1 blocks [01:1] [2:0] [358:0] [4:0] [6:0] [7:2]
+16 0 1 count 83 prefix 12/12 threshold 12/12 p 12 0 1 1 1 9 8 1 1 blocks [0:0] [278:0] [34:1] [5:0] [6:0]
+16 1 1 count 2 prefix 12/12 threshold 12/12 p 1 8 1 1 1 9 1 0 12 blocks [02:1] [1:0] [346:0] [5:0] [8:0]
+20 0 1 count 17 prefix 36/36 threshold 36/36 p 10 1 12 2 2 1 1 1 4 blocks [0:0] [1:1] [2:0] [35:0] [46:0] [7:2] [8:1]
+20 1 1 count 8 prefix 36/36 threshold 36/36 p 1 2 1 4 1 10 2 12 1 blocks [0:0] [12:0] [3:0] [4:2] [5:1] [68:0] [7:0]
+24 0 1 count 2697 prefix 180/180 threshold 180/180 p 2 1 10 1 10 1 1 4 4 blocks [0:0] [167:0] [2:0] [35:2] [4:2] [8:1]
+24 1 1 count 4397 prefix 180/180 threshold 180/180 p 4 1 2 4 1 1 10 1 10 blocks [0:0] [17:1] [2:0] [345:0] [6:2] [8:1]
+28 0 1 count 62 prefix 12/12 threshold 12/12 p 1 1 23 5 2 0 1 0 1 blocks [0:0] [1:2] [2:0] [3:2] [468:1]
+28 1 1 count 8 prefix 180/180 threshold 180/180 p 1 2 23 1 0 1 0 5 1 blocks [0:0] [1:0] [2:2] [35:1] [78:0]
+32 0 1 count 5 prefix 2/2 threshold 2/2 p 1 3 1 1 7 1 8 3 9 blocks [0:0] [1:0] [2:0] [35:1] [4:0] [6:1] [7:0] [8:0]
+32 1 1 count 8 prefix 2/2 threshold 2/2 p 1 3 8 1 7 9 3 1 1 blocks [0:0] [1:0] [2:0] [3:0] [4:2] [5:0] [6:0] [78:1]
+36 0 1 count 23 prefix 2/2 threshold 2/2 p 1 11 0 1 3 1 16 0 1 blocks [0:0] [1:0] [3:2] [4:0] [58:1] [6:1]
+36 1 1 count 8 prefix 2/2 threshold 2/2 p 16 11 1 3 1 0 1 1 0 blocks [0:0] [1:0] [2:0] [3:0] [4:2] [67:1]
+40 0 1 count 180 prefix 540/540 threshold 540/540 p 1 5 1 7 5 8 1 1 5 blocks [026:0] [1:0] [3:1] [4:2] [5:2] [78:0]
+40 1 1 count 251 prefix 540/540 threshold 540/540 p 1 1 7 5 8 5 5 1 1 blocks [017:0] [2:0] [3:0] [4:2] [5:1] [68:0]
+44 0 0 count 0
+44 1 0 count 0
+48 0 0 count 0
+48 1 0 count 0
+52 0 0 count 2187
+52 1 1 count 17 prefix 30/30 threshold 30/30 p 1 5 1 8 9 5 2 1 2 blocks [0:0] [1:0] [2:0] [3:1] [4:0] [5:2] [678:1]
+56 0 1 count 7 prefix 30/30 threshold 30/30 p 15 12 1 1 0 1 2 0 2 blocks [0:0] [1:0] [2:0] [3:2] [568:0]
+56 1 1 count 8 prefix 2/2 threshold 2/2 p 1 12 2 0 2 1 15 1 0 blocks [0:0] [1:0] [2:0] [4:2] [57:1] [6:0]
+60 0 1 count 356 prefix 30/30 threshold 30/30 p 1 6 4 2 1 1 3 10 6 blocks [0345:1] [1:0] [2:0] [6:0] [7:1] [8:0]
+60 1 0 count 540
+64 0 1 count 15 prefix 30/30 threshold 30/30 p 1 15 1 2 4 0 1 0 10 blocks [0:0] [1:0] [2:0] [3:1] [46:2] [8:1]
+64 1 1 count 5 prefix 30/30 threshold 30/30 p 1 10 4 0 1 0 1 2 15 blocks [0:0] [1:0] [24:1] [6:0] [7:1] [8:0]
+68 0 1 count 1492 prefix 180/180 threshold 180/180 p 1 3 3 3 3 3 1 1 16 blocks [06:0] [1:0] [2:0] [3:0] [45:0] [7:0] [8:2]
+68 1 1 count 1222 prefix 180/180 threshold 180/180 p 16 1 1 3 3 3 3 3 1 blocks [0:0] [1:2] [28:0] [3:0] [4:0] [5:0] [67:0]
+72 0 1 count 8 prefix 60/60 threshold 60/60 p 14 4 3 0 3 1 7 1 1 blocks [0:0] [15:2] [2:0] [4:0] [6:0] [78:1]
+72 1 1 count 4 prefix 90/90 threshold 90/90 p 1 14 0 1 7 3 4 1 3 blocks [0:0] [1:1] [367:0] [4:0] [5:0] [8:0]
+76 0 1 count 13 prefix 60/60 threshold 60/60 p 6 1 3 1 0 10 8 4 1 blocks [0:0] [13:1] [2:0] [5:0] [6:1] [78:0]
+76 1 1 count 5 prefix 60/60 threshold 60/60 p 4 1 6 10 3 0 8 1 1 blocks [01:1] [2:0] [3:0] [4:0] [6:0] [78:1]
+80 0 1 count 3 prefix 8100/8100 threshold 8100/8100 p 0 1 12 5 5 1 1 4 5 blocks [1:0] [2:0] [3:0] [45:0] [68:0] [7:2]
+80 1 1 count 3 prefix 8100/8100 threshold 8100/8100 p 5 4 1 1 12 5 0 5 1 blocks [0:0] [1:0] [2:2] [35:0] [4:0] [78:0]
+84 0 0 count 0
+84 1 0 count 0
+88 0 0 count 2673
+88 1 0 count 2673
+92 0 0 count 702
+92 1 0 count 702
+96 0 1 count 12 prefix 72/72 threshold 72/72 p 2 3 8 2 11 3 1 1 3 blocks [0:0] [1:0] [2:1] [36:0] [4:0] [5:0] [78:2]
+96 1 1 count 62 prefix 12/12 threshold 12/12 p 3 1 2 3 2 11 3 8 1 blocks [0:0] [1:0] [24:1] [3:0] [5:2] [6:0] [7:0] [8:2]
+100 0 1 count 7 prefix 6/6 threshold 6/6 p 1 3 1 4 2 21 0 0 2 blocks [0:0] [1:0] [24:0] [3:2] [5:0] [8:0]
+100 1 1 count 3 prefix 6/6 threshold 6/6 p 4 2 1 1 3 0 2 21 0 blocks [0:0] [1:0] [2:2] [36:0] [4:0] [7:0]
+104 0 0 count 108
+104 1 0 count 108
+108 0 0 count 162
+108 1 1 count 8 prefix 30/30 threshold 30/30 p 2 2 5 1 9 5 0 9 1 blocks [013:1] [2:0] [4:0] [5:0] [7:0] [8:2]
+112 0 1 count 8 prefix 360/360 threshold 360/360 p 4 1 3 12 1 3 4 2 4 blocks [0:0] [12:2] [3:0] [46:1] [5:0] [7:0] [8:0]
+112 1 0 count 4455
+116 0 1 count 3 prefix 8100/8100 threshold 8100/8100 p 6 6 4 1 2 5 1 5 4 blocks [0:0] [1:0] [2:0] [35:0] [4:0] [67:0] [8:2]
+116 1 1 count 5 prefix 8100/8100 threshold 8100/8100 p 4 1 6 2 6 5 4 5 1 blocks [0:0] [15:0] [2:0] [3:1] [4:0] [6:1] [78:0]
+120 0 0 count 0
+120 1 0 count 0
+124 0 1 count 17 prefix 2/2 threshold 2/2 p 1 4 1 4 4 0 10 6 4 blocks [02:1] [1:0] [3:0] [4:0] [6:1] [7:0] [8:2]
+124 1 1 count 59 prefix 2/2 threshold 2/2 p 4 1 4 10 0 1 4 4 6 blocks [0:0] [15:1] [2:0] [3:2] [6:0] [7:1] [8:0]
+128 0 0 count 0
+128 1 0 count 0
+132 0 0 count 9720
+132 1 0 count 9720
+136 0 0 count 90
+136 1 0 count 90
+140 0 1 count 738 prefix 72/72 threshold 72/72 p 2 2 2 3 1 8 6 2 8 blocks [0:0] [12:2] [3:0] [47:0] [5:0] [6:0] [8:2]
+140 1 1 count 269 prefix 180/180 threshold 180/180 p 2 6 2 8 2 8 3 1 2 blocks [0:0] [1:0] [2:0] [3:2] [47:0] [5:2] [68:1]
+144 0 0 count 108
+144 1 0 count 108
+148 0 0 count 0
+148 1 0 count 0
+152 0 1 count 9 prefix 6/6 threshold 6/6 p 2 3 11 3 2 4 6 1 2 blocks [0:0] [1:0] [2:0] [3:0] [4:2] [5:2] [6:0] [78:0]
+152 1 1 count 1464 prefix 6/6 threshold 6/6 p 11 6 1 4 3 2 3 2 2 blocks [0:0] [1:0] [25:0] [3:0] [4:0] [6:0] [7:1] [8:2]
+156 0 1 count 12 prefix 6/6 threshold 6/6 p 4 10 6 1 2 2 2 3 4 blocks [0:0] [1:0] [2:0] [34:0] [5:1] [6:0] [7:0] [8:2]
+156 1 1 count 8 prefix 6/6 threshold 6/6 p 6 2 4 1 4 10 2 3 2 blocks [0:0] [1:0] [2:0] [36:0] [4:0] [5:2] [7:0] [8:1]
+160 0 1 count 3058 prefix 144/144 threshold 144/144 p 8 3 0 2 2 2 8 8 1 blocks [0:0] [18:2] [3:1] [45:0] [6:2] [7:0]
+160 1 1 count 2034 prefix 144/144 threshold 144/144 p 8 0 8 8 3 2 2 1 2 blocks [0:0] [2:1] [3:0] [47:2] [5:0] [68:2]
+164 0 1 count 8 prefix 90/90 threshold 90/90 p 0 5 0 2 1 2 2 4 18 blocks [1:0] [3:0] [4:2] [5:1] [67:0] [8:0]
+164 1 1 count 356 prefix 90/90 threshold 90/90 p 18 5 1 0 0 4 2 2 2 blocks [0:0] [12:0] [5:0] [6:0] [7:1] [8:1]
+168 0 0 count 486
+168 1 1 count 12 prefix 1080/1080 threshold 1080/1080 p 2 2 5 11 2 0 5 1 6 blocks [0:0] [14:2] [2:1] [3:0] [67:0] [8:0]
+172 0 0 count 27
+172 1 0 count 27
+176 0 1 count 196 prefix 12/12 threshold 12/12 p 5 3 5 13 2 0 3 2 1 blocks [0:0] [1:0] [2:1] [3:0] [47:0] [6:0] [8:2]
+176 1 1 count 174 prefix 90/90 threshold 90/90 p 0 13 5 2 1 3 2 3 5 blocks [1:0] [2:1] [3:0] [467:0] [5:0] [8:2]
+180 0 0 count 0
+180 1 0 count 0
+184 0 0 count 0
+184 1 0 count 0
+188 0 0 count 0
+188 1 0 count 0
+192 0 0 count 1458
+192 1 0 count 1458
+196 0 1 count 20 prefix 30/30 threshold 30/30 p 4 3 4 4 12 1 2 4 0 blocks [0:0] [1:0] [2:0] [3:2] [4:0] [57:1] [6:0]
+196 1 1 count 8 prefix 30/30 threshold 30/30 p 1 4 2 12 0 3 4 4 4 blocks [01:1] [2:0] [3:0] [5:0] [6:0] [7:0] [8:2]
+200 0 0 count 0
+200 1 0 count 0
+204 0 0 count 0
+204 1 0 count 0
+208 0 0 count 0
+208 1 0 count 0
+212 0 0 count 4860
+212 1 0 count 4860
+216 0 0 count 270
+216 1 0 count 270
+220 0 0 count 0
+220 1 0 count 0
+224 0 0 count 0
+224 1 0 count 0
+228 0 0 count 120
+228 1 0 count 120
+232 0 0 count 2016
+232 1 0 count 2016
+236 0 0 count 1944
+236 1 0 count 1944
+240 0 0 count 0
+240 1 0 count 0
+244 0 1 count 140 prefix 1080/1080 threshold 1080/1080 p 2 0 4 2 9 6 2 7 2 blocks [02:0] [36:1] [4:0] [5:0] [7:0] [8:1]
+244 1 0 count 432
+248 0 1 count 13 prefix 12/12 threshold 12/12 p 2 2 2 0 0 2 5 9 12 blocks [0:0] [1:1] [25:0] [6:1] [7:0] [8:0]
+248 1 1 count 6 prefix 12/12 threshold 12/12 p 12 9 0 2 2 5 2 0 2 blocks [0:0] [1:0] [3:0] [4:0] [5:1] [68:2]
+252 0 0 count 4374
+252 1 0 count 4374
+256 0 1 count 12 prefix 90/90 threshold 90/90 p 14 3 2 7 2 0 0 2 4 blocks [0:0] [1:0] [2:1] [3:0] [4:2] [78:0]
+256 1 0 count 729
+260 0 0 count 0
+260 1 0 count 0
+264 0 0 count 189
+264 1 0 count 189
+268 0 0 count 0
+268 1 0 count 0
+272 0 0 count 0
+272 1 0 count 0
+276 0 0 count 0
+276 1 0 count 0
+280 0 0 count 0
+280 1 0 count 0
+passed 65 of 142
