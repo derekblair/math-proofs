@@ -1,0 +1,2 @@
+'TokushigeLength30.flatBuckets_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeLength30.cutoff85' depends on axioms: [propext, Quot.sound]
