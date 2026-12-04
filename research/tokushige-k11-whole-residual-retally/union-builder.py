@@ -5,7 +5,7 @@ newbase=Path(sys.argv[2])
 prefix='for(const a of fs.readFileSync(process.argv[2]'
 for a in ('three','three-literal'):
  old=(base/('orthogonal'+('-literal' if a.endswith('literal') else '')+'.js')).read_text().split(prefix)[0]
- new=newbase/(a+'.js').read_text()
+ new=(newbase/(a+'.js')).read_text()
  s='const oldTest=(()=>{\n'+old+'return accepts;\n})();\n'+new
  s=s.replace("for(const a of fs.readFileSync(process.argv[2]", """const oldInputs=new Map(fs.readFileSync(process.env.ORTHOGONAL,'utf8').trim().split('\\n').map(l=>{const [q,w,P]=l.split('\\t');return [q,P.split(';').map(z=>z.split(',').map(Number))];}));
 for(const a of fs.readFileSync(process.argv[2]""")
