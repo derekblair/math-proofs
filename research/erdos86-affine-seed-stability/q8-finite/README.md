@@ -9,9 +9,11 @@ companion to the asymptotic construction barriers.
    uses the 682 odd-square upper bound and a classification of cubical
    square cocycles through weight 21. The code supplies controls, not the
    proof. No Lean or independent review yet.
-2. Both published 682-edge seeds have no unrestricted improvement
-   after deleting at most six seed edges, even ignoring squares with
-   three additions. This is local to two seeds, not all odd-square optima.
+2. [Exact local optima](RADIUS9.md): each of four published 682-edge
+   seeds has no unrestricted improvement after deleting up to nine seed
+   edges; all 49 single-vertex gauge variants have no improvement up to
+   seven deletions. These are local exclusions, not all odd-square optima.
+   The original Python replay checks two seeds through six deletions.
 3. Splicing two fixed square-free parallel facets reduces exactly to
    finding the largest independent vertex set in their intersection:
    a crossing square is present precisely when its two corresponding

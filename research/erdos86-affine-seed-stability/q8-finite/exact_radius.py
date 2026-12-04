@@ -69,7 +69,7 @@ def scan(source,rad):
         return R
 
 if __name__=='__main__':
-    for k,S in enumerate(json.loads(Path('sources.json').read_text())):
+    for k,S in enumerate(json.loads(Path(__import__('os').environ.get('Q8_SOURCES','sources.json')).read_text())):
         print('public source',k,flush=True)
         for r in map(int,sys.argv[1:]):
             z=scan(S,r)
