@@ -1,6 +1,6 @@
 # One and three flips force larger unpaired directions
 
-> **Coverage audit:** The one-flip size-fourteen reduction has been restored by checking all 94 rows with the strengthened key. Any three-flip statement about excluding fourteen sites and forcing fifteen remains withdrawn pending the corrected replay. All results through size 13 are unchanged.
+> **Coverage audit completed for the fourteen-site reductions.** All one-flip cases were rerun. At three flips 2,744 rows were rerun with the corrected key; the remaining row has exactly the same 26 positive-site representatives under both keys. The original separate exact checks of all 26 therefore remain valid.
 
 These are partial exact reductions in the rank-eight half-distance-160 case of [Lou–Xu–Wang, Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). Neither branch is closed, the overall half-distance bound stays 160, and the replays are not Lean verification.
 
@@ -125,3 +125,9 @@ for i in {0..25}; do
     /tmp/rm9-small-s14-paircuts 3 2 15 17 1 1 0 38 1 57 -1 71 1 112 1
 done
 ```
+
+## Three-flip fourteen-site reduction restored after coverage audit
+
+The corrected replay completes 2,744 of the 2,745 rows with zero survivors. The sole other row is the count-two weight-70 row described above. Both binaries give exactly the same 26 positive-site representative records (comparison SHA-256 `88d596d79a47f3ea4414272511be1f45adac40541c82fc9193b2c92b8dca6681`). Thus its 26 completed original exact shards retain full coverage. The audited opposite counts remain 3, 16, 200, and 3,030 at local counts zero through three.
+
+This restores the requirement of **77 unpaired fifteen-site directions** at three flips. The [audited fifteen-site replay](RANK-EIGHT-D160-THREE-FLIPS-EXCLUDED.md) subsequently rules these out.
