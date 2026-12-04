@@ -1,0 +1,183 @@
+
+function search(r,L,U){
+ const ids=r.map((x,i)=>i).filter(i=>r[i]), z=Array.from({length:3},()=>[0,0,0]);
+ function visit(j){
+  if(j===ids.length)return z.every((a,i)=>a.every(x=>L[i]<=x&&x<=U[i]));
+  let i=ids[j],v=[0,Math.floor(i/3),i%3],d=r[i];
+  for(let p=0;p<3;p++){
+   const w=v.flatMap((u,k)=>Array.from({length:d},(_,t)=>[k,(p+t+3-u)%3]));
+   for(let [k,c] of w)z[k][c]++;
+   const ok=z.every((a,k)=>a.every(x=>x<=U[k]))&&visit(j+1);
+   for(let [k,c] of w)z[k][c]--;
+   if(ok)return true;
+  }
+  return false;
+ }
+ return visit(0);
+}
+const neg=i=>((3-Math.floor(i/3))%3)*3 + ((3-i%3)%3);
+
+const sign=i=>[0,Math.floor(i/3),i%3];
+const I=[0,1,2,3,4,5,6,7,8];
+const leftovers=sel=>I.filter(i=>!sel.includes(i));
+function bounds(ids,offs,signs,norm){
+ return [0,1,2].map(r=>{let d=[norm,norm,norm];
+  ids.forEach((i,j)=>{let s=sign(i)[r];d[(offs[j]+3-s)%3]+=signs[j];});
+  return [Math.min(...d),Math.max(...d)];
+ });
+}
+function residues(ids,mod,fn){
+ for(let w=0;w<3**ids.length;w++){
+  const r=Array(9).fill(0);
+  ids.forEach((i,j)=>r[i]=Math.floor(w/3**j)%3);
+  const t=r.reduce((a,b)=>a+b,0);if(t%3===mod)fn(r,(t-mod)/3);
+ }
+}
+function check(r,h,u,v){
+ let L=u.map(([lo,hi],i)=>h-i-lo-v[i][0]),U=u.map(([lo,hi],i)=>h+i+1-hi-v[i][1]);
+ return search(r,L,U);
+}
+const strictExceptions=new Set([60,180,488,828,900,1476,1548,1620,2432,2674,4376,4618,4860,6594,6618,13128,13152,13176]);
+function pairC(i,j){return bounds([i,j],[0,0],[1,-1],0);}
+function totalPair(){
+ let caseNames={}, counts={}, examples={};
+ for(const a of I)if(a!==0&&a<neg(a))for(const b of I)if(b!==0&&b!==a)for(const c of I)if(c>0&&c!==a&&c>b){
+  const opts=[[pairC(0,b),pairC(a,c)],[pairC(0,c),pairC(a,b)]];
+  const type=opts.map(([u,v])=>[u[1][1]+v[1][1],u[2][1]+v[2][1]]);
+  const tone=type.some(([D2,D3])=>D2===0||(D2===1&&D3<2))?'all':type.some(([D2])=>D2===1)?'tight':'none';
+  caseNames[tone]=(caseNames[tone]??0)+1;
+  counts[tone]??=[0,0];
+  residues(leftovers([0,a,b,c]),1,(r,h)=>{
+   const k=r.reduce((s,v,i)=>s+v*3**i,0);
+   const ok=opts.some(([u,v])=>check(r,h,u,v));
+   if(ok!==(tone==='all'||(tone==='tight'&&!strictExceptions.has(k))))throw Error('pair characterization');
+   counts[tone][0]++;counts[tone][1]+=ok;
+   if(!ok&&!examples[tone])examples[tone]=[[0,a,b,c],r,type];
+  });
+ }
+ return {caseNames,counts,examples};
+}
+function minusPair(){
+ let N=0,pos=0,sh=0,univ=0,allbad=0,ex=null;
+ for(const a of I)if(a>0&&a<neg(a))for(const c of I)if(c>0&&c!==a)for(const d of I)if(d>0&&d!==a&&d!==c){
+  const V=pairC(c,d),U=[1,2].map(w=>bounds([0,a],[0,w],[-1,-1],1));
+  let count=0,n=0;
+  residues(leftovers([0,a,c,d]),0,(r,h)=>{
+   n++;const ok=U.some(u=>check(r,h,u,V));count+=ok;
+   if(!ok&&!ex)ex=[[0,a,c,d],r,U,V];
+  });
+  N+=n;pos+=count;sh++;univ+=count===n;allbad+=count===0;
+ }
+ return {N,pos,sh,univ,allbad,ex};
+}
+function triplePair(e){
+ let N=0,pos=0,sh=0,univ=0,allbad=0,ex=null;
+ for(const a of I)if(a>0)for(const b of I)if(b>a){
+  const t=[a,b],tn=t.map(neg).sort((x,y)=>x-y);
+  if(a>tn[0]||(a===tn[0]&&b>tn[1]))continue;
+  for(const c of leftovers([0,a,b]))if(t.join()!==tn.join()||c<neg(c))for(const d of leftovers([0,a,b,c])){
+   const V=pairC(c,d),U=[[0,1,2],[0,2,1]].map(w=>bounds([0,a,b],w,[e,e,e],-e));
+   let count=0,n=0;
+   residues(leftovers([0,a,b,c,d]),1,(r,h)=>{
+    n++;const ok=U.some(u=>check(r,h,u,V));count+=ok;
+    if(!ok&&!ex)ex=[[0,a,b,c,d],r,U,V];
+   });
+   N+=n;pos+=count;sh++;univ+=count===n;allbad+=count===0;
+ }
+ }
+ return {N,pos,sh,univ,allbad,ex};
+}
+
+function maxAccepted(r,h,A){
+ const ids=r.map((x,i)=>i).filter(i=>r[i]),R=Array(9).fill(0), M=ids.map(i=>[0,1,2].map(p=>sign(i).flatMap((v,j)=>Array.from({length:r[i]},(_,k)=>j*3+(p+k+3-v)%3))));
+ function variant(i,j,p){
+  const d=Array(9).fill(0);
+  sign(i).forEach((x,r)=>d[3*r+(p+3-x)%3]++);
+  sign(j).forEach((x,r)=>d[3*r+(p+3-x)%3]--);
+  return d;
+ }
+ const O=A.map(([[a,b],[c,d]])=>[0,1,2].flatMap(p=>[0,1,2].map(q=>variant(a,b,p).map((x,i)=>x+variant(c,d,q)[i]))));
+ let best=0;
+ function rec(i){
+  if(i===ids.length){
+   if(R.slice(0,3).some(x=>x<h||x>h+1))return;
+   for(const rows of O)best=Math.max(best,rows.filter(row=>row.every((x,j)=>x+R[j]>=h-Math.floor(j/3)&&x+R[j]<=h+1+Math.floor(j/3))).length);
+   return;
+  }
+  for(const m of M[i]){
+   for(const j of m)R[j]++;
+   if(R.slice(0,3).every(x=>x<=h+1))rec(i+1);
+   for(const j of m)R[j]--;
+   if(best===9)return;
+  }
+ }
+ rec(0);return best;
+}
+function partial(){
+ const counts={}, ex={}, by={}, rare=[];
+ for(const a of I)if(a!==0&&a<neg(a))for(const b of I)if(b!==0&&b!==a)for(const c of I)if(c>0&&c!==a&&c>b){
+  const pairs=[[[0,b],[a,c]],[[0,c],[a,b]]];
+  const opts=pairs.map(p=>p.map(([i,j])=>pairC(i,j)));
+  residues(leftovers([0,a,b,c]),1,(r,h)=>{
+   const ok=opts.some(([u,v])=>check(r,h,u,v));
+   const best=ok?9:maxAccepted(r,h,pairs);
+   if((best===9)!==ok)throw Error('partial checking mismatch');
+   const typ=opts.map(([u,v])=>[u[1][1]+v[1][1],u[2][1]+v[2][1]]);const name=typ.some(([d,c])=>d===0||(d===1&&c<2))?'all':typ.some(([d])=>d===1)?'tight':'none';
+   by[name+':'+best]=(by[name+':'+best]??0)+1;
+   if(best===5)rare.push([[0,a,b,c],r,typ]);
+   counts[best]=(counts[best]??0)+1;
+   if(!ex[best])ex[best]=[[0,a,b,c],r];
+  });
+ }
+ return [counts,ex,by,rare];
+}
+
+
+const fs=require('fs');
+const input=fs.readFileSync(process.argv[2],'utf8').trim().split('\n').map(l=>l.split(/\s+/)).filter(a=>a[2]==='yes');
+const memo=new Map();
+function accepted(r,a,b,c,d){
+ const ord=(a*9+b)>(c*9+d)?[c,d,a,b]:[a,b,c,d];
+ [a,b,c,d]=ord;
+ const lo=r.reduce((x,y,i)=>x+(i===a||i===b||i===c||i===d?0:y)*3**i,0);
+ const key=(((a*9+b)*9+c)*9+d)*3**9+lo;
+ if(!memo.has(key)){
+  const rc=r.slice();rc[a]=rc[b]=rc[c]=rc[d]=0;
+  const h=(rc.reduce((x,y)=>x+y,0)-1)/3;
+  if(!Number.isInteger(h)||h<0)throw Error('wrong residual');
+  const U=pairC(a,b),V=pairC(c,d);
+  memo.set(key,check(rc,h,U,V)?9:maxAccepted(rc,h,[[[a,b],[c,d]]]));
+ }
+ return memo.get(key);
+}
+function checkShape(q,w,sel,need){
+ const ns=q.split(',').map(Number);
+ while(ns.length<9)ns.unshift(0);
+ const vector=Array(9).fill(0), mult=Array(35).fill(0);
+ for(const n of ns)mult[n]++;
+ const labels=mult.map((n,i)=>[n,i]).filter(x=>x[0]).map(x=>x[1]);
+ let N=0,S=0;const H=Array(10).fill(0);
+ function rec(i){
+  if(i===9){
+   ++N;
+   const A=sel.map(n=>I.filter(i=>vector[i]===n));
+   const r=vector.map(n=>n%3);
+   let best=0;
+   outer:for(const a of A[0])for(const b of A[1])for(const c of A[2])if(a!==c)for(const d of A[3])if(b!==d){
+    best=Math.max(best,accepted(r,a,b,c,d));
+    if(best===9)break outer;
+   }
+   H[best]++;S+=best>=need;
+   return;
+  }
+  for(const n of labels)if(mult[n]){--mult[n];vector[i]=n;rec(i+1);++mult[n];}
+ }
+ rec(0);
+ const lower=Math.max(0,S+w-N);
+ return [q,w,sel.join(','),need,N,S,lower,H.join(','),memo.size];
+}
+for(const a of input){
+ const out=checkShape(a[0],Number(a[1]),a[3].split(',').map(Number),Number(a[7]));
+ console.log(out.join('\t'));
+}
+
