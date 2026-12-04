@@ -1,0 +1,7 @@
+# Exact later-rank certificates for the five-phase cross
+
+Three size shapes now have an exact suffix certificate for the five-phase cross with a pinned pair of complementary pairs. The full-labeled prefix test checks both the exact finite classification and literal phase masks with arbitrary translations of the cross. Every one of the 15,120 ordered shape labels in each of these three cases admits the necessary all-five prefix acceptance. The two suffix searches agree on all 19 rank-wise maxima; each shape has total bad bound strictly below the cross-pool mass. Pair-phase translations are absorbed independently by simultaneous test and later-center shifts in the two pairs, preserving suffix differences and ranging over all allowed center histograms.
+
+The two previously untouched shapes contribute 6,912 known remaining labels each. The third has exactly 6,480 remaining before adding the earlier opposite-phase method, which already certified 6,156 of them. Since the cross covers the entire shape, the safe extra is exactly 324. This adds **14,148 disjoint profiles**, giving a lower bound **115,858,224 of 118,030,185**, and at most **2,171,961** left uncertified. It is not a full dimension-34 proof or a Lean replay of the atlas.
+
+The large pilot includes timeouts and nonpassing envelopes; they are not conjecture counterexamples. This packet replays only the three positive cases and reconstructs their old residual and overlap from earlier source rosters. Use bash REPLAY.sh at repository path.
