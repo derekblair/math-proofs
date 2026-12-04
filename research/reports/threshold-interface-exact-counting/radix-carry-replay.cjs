@@ -117,3 +117,46 @@ for (let n=2;n<=8;n++) for(let f=0;f<17;f++) {
   gateBranches+=perBranch.filter(x=>x>0).length;
 }
 console.log(JSON.stringify({filterFixtures,gateAssignments,gateTies,gateBranches,registers,packTests}));
+
+let marginalOrders=0, pairedInputs=0, histograms=0, bucketComparisons=0;
+for (let r=2;r<=12;r++){
+  const K=Math.floor(r/2)+1, m=r+2+2*K;
+  let B=2n; while(B<=BigInt(m+1)) B*=2n;
+  const L=r+3;
+  const place=Array.from({length:L},(_,j)=>B**BigInt(j));
+  const W0=1n+(B-1n)*place[1]+(B-2n)*place.slice(2,-1).reduce((x,y)=>x+y,0n);
+  const D=(B-1n)*place.slice(0,-1).reduce((x,y)=>x+y,0n)+(B-3n-BigInt(K))*place.at(-1);
+  const w=[W0,B,...place.slice(2,-1),...Array(2*K).fill(place.at(-1))];
+  const t=B**BigInt(L)-D;
+  const p=compile(w,t);
+  assert.equal(p.B,B);assert.equal(p.L,L);
+  const hist=Array.from({length:r+1},()=>new Int16Array(1<<r));
+  const hit=[0,0];
+  for(let mask=0;mask<1<<r;mask++){
+    const x=Array.from({length:r},(_,j)=>(mask>>>j)&1);
+    const h=x.reduce((a,b)=>a+b,0);
+    for(let side=0;side<2;side++){
+      const cuts=Array.from({length:K},(_,j)=>2*j+side);
+      const bits=[1,1,...x,...cuts.flatMap(k=>[Number(h>=k),Number(h<=k)])];
+      const raw=p.coeff.map((a,j)=>val(a,bits)+p.bias[j]);
+      const variable=raw.slice(2).map((s,i)=>Number(s-(i===r?B-3n:2n*B-3n)));
+      assert.deepEqual(variable,[...x,Number(h%2===side)]);
+      hit[side]+=Number(val(w,bits)>=t);
+      pairedInputs++;
+      for(let del=0;del<=r;del++){
+        let bucket=0;
+        for(let j=0;j<=r;j++)if(j!==del)bucket=2*bucket+variable[j];
+        hist[del][bucket]+=side===0?1:-1;
+      }
+    }
+  }
+  for(const row of hist){
+    histograms++;
+    for(const c of row){assert.equal(c,0);bucketComparisons++;}
+  }
+  assert.equal(hit[r%2],1);
+  assert.equal(hit[1-r%2],0);
+  marginalOrders++;
+}
+console.log(JSON.stringify({marginalOrders,pairedInputs,histograms,bucketComparisons}));
+

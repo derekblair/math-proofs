@@ -106,3 +106,42 @@ tables, and verifies each branch count and their disjoint sum. The Lean
 kernel checks the local Boolean carry recurrence, the disjoint branch
 count identity and injective code decoding. The end-to-end compiler and
 complexity transfer are written proofs, not Lean theorems.
+
+### All proper register marginals can agree while #SAT differs
+
+For every r≥2 there are two explicit circuits on r input bits with O(r)
+bottom affine threshold gates, identical weights and threshold, and r+1
+varying raw digit registers. They have identical joint raw-score histograms
+on every proper subset of those registers, yet their exact acceptance
+counts are zero and one. The omitted dependence really can occur on the
+compiler's output; this is not an arbitrary synthetic register distribution.
+
+Use r literal outputs x_1,...,x_r and let Hamming weight be h(x).
+At the last register generate u(x) equal to the indicator that h(x) has
+a chosen parity. For each of K=floor(r/2)+1 target values k of that parity
+(use impossible k>r for padding), two ordinary bottom threshold gates
+`[h≥k]` and `[h≤k]` sum to `1+[h=k]`. Thus their sum is K+u,
+with the same 2K coefficients in both circuits. There are also two constant
+one bottom gates. Use B as in the compiler for m=r+2+2K gates and L=r+3.
+The first constant gate has digits 1 at site 0, B−1 at site 1, B−2 at
+sites 2 through L−2, and 0 at the last site. The second has digit 1 at
+site 1 only. Weight each x_i at site i+1 and each of the 2K last-register
+gates at site L−1 by the appropriate power of B. Take offset H−T
+with digits B−1 at sites 0 through L−2 and B−3−K at the last site
+(all nonnegative, since B>m+1). The compiler's choice of L holds. The highest digit contribution
+is exactly 2K B^{L−1}, and the sum of all remaining weight is less
+than 2 B^{L−1}: at each lower site at most B is contributed and the
+geometric sum is below 2 B^{L−1}. So total is below (2K+2) B^{L−1}<B^L.
+
+The raw trace is B, 2B−1, then 2B−3+x_i, then B−3+u. Site 1
+generates, subsequent sites propagate iff their input bit is 1 and
+otherwise kill, and the terminal quotient is zero. Acceptance is
+exactly x_1...x_r u. Under all 2^r inputs the variable trace
+(x_1,...,x_r,u) is uniform on one of the two parity classes of the
+(r+1)-cube, so each proper marginal is identical. The accepted
+all-ones trace belongs to precisely one class. This disproves any
+method restricted to such marginals, not a general algorithm that
+can read the given gates. Tested orders r=2 through 12, all 16,376
+literal assignments across both circuits, and 98,300 deletion-histogram
+buckets. The r=2 literal carry and its two-site marginals also check in Lean.
+

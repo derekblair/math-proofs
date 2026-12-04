@@ -52,4 +52,34 @@ theorem pack (M u v : Nat) (hu : u < M) :
 #print axioms branch_count
 #print axioms pack
 
+
+def testPair (s v : Nat) : Bool × Bool :=
+  (generate 16 (s % 16) (v / 16), propagate 16 (s % 16) (v / 16))
+
+def testTwo (x y p : Bool) : Bool :=
+  run [testPair (13+p.toNat) (29+y.toNat),
+    testPair (29+y.toNat) (29+x.toNat),
+    testPair (29+x.toNat) 31, testPair 31 16, testPair 16 0]
+
+theorem two_input_literal (x y p : Bool) :
+    testTwo x y p = (x && y && p) := by
+  cases x <;> cases y <;> cases p <;> decide
+
+def vectors (even : Bool) : List (List Bool) :=
+  [false, true].flatMap fun x =>
+    [false, true].map fun y => [x,y,if even then x == y else x != y]
+
+def bin (xs : List (List Bool)) (skipIndex : Nat) (x y : Bool) : Nat :=
+  (xs.filter fun z =>
+    (if skipIndex = 0 then [z[1]!, z[2]!]
+      else if skipIndex = 1 then [z[0]!, z[2]!] else [z[0]!, z[1]!]) == [x,y]).length
+
+theorem equal_two_marginals (skipIndex : Fin 3) (x y : Bool) :
+    bin (vectors true) skipIndex.val x y = bin (vectors false) skipIndex.val x y := by
+  have ho : skipIndex.val = 0 ∨ skipIndex.val = 1 ∨ skipIndex.val = 2 := by omega
+  obtain h | h | h := ho <;> rw [h] <;> cases x <;> cases y <;> decide
+
+#print axioms two_input_literal
+#print axioms equal_two_marginals
+
 end RadixCarry
