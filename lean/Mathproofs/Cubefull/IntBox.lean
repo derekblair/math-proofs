@@ -11,6 +11,7 @@ structure Row where
   a4 : ℤ
   a5 : ℤ
   b : ℤ
+  deriving DecidableEq
 
 def Row.zero : Row := ⟨0, 0, 0, 0, 0, 0, 0⟩
 
