@@ -4,10 +4,10 @@ The [latest primary bound](https://arxiv.org/abs/2611.27284v2) is
 682 or 683 edges. This checkpoint does not decide which. It is a finite
 companion to the asymptotic construction barriers.
 
-1. [Analytic defect exclusion](DEFECTS-21.md): any 683-edge square-free Q8
-   graph has at least **21 even squares**, not just at least one. It
+1. [Analytic defect exclusion](DEFECTS-23.md): any 683-edge square-free Q8
+   graph has at least **23 even squares**, not just at least one. It
    uses the 682 odd-square upper bound and a classification of cubical
-   square cocycles through weight 19. The code supplies controls, not the
+   square cocycles through weight 21. The code supplies controls, not the
    proof. No Lean or independent review yet.
 2. Both published 682-edge seeds have no unrestricted improvement
    after deleting at most six seed edges, even ignoring squares with
