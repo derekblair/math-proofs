@@ -1250,3 +1250,264 @@ theorem minimum_order_two_boundary_nonbipartite [DecidableEq V]
 
 #print axioms minimum_order_two_boundary_nonbipartite
 end EGIdentification
+
+namespace EGIdentification
+universe u
+variable {V : Type u}
+
+def OddCycleWithin (A : V → V → Prop) (P : V → Prop) : Prop :=
+  ∃ root l, Walk A root l root ∧ (root::l).Nodup ∧
+    3 ≤ l.length+1 ∧ (l.length+1)%2=1 ∧ ∀ x, x∈root::l → P x
+
+def Mixed (A : V → V → Prop) (P : V → Prop) (color : V → Bool) (t : V) : Prop :=
+  ∃ a b, P a ∧ P b ∧ A t a ∧ A t b ∧ color a≠color b
+
+def SimplePathFinder (A : V → V → Prop) (P : V → Prop) : Prop :=
+  ∀ a b, P a → P b → a≠b →
+    ∃ l, Walk A a l b ∧ (a::(l++[b])).Nodup ∧ ∀ x, x∈l → P x
+
+/-- A terminal with neighbors of both interior colors lies on an odd
+simple cycle with all other vertices in that interior. -/
+theorem mixed_terminal_odd_cycle
+    (A : V → V → Prop) (P : V → Prop) (color : V → Bool) (t : V)
+    (hs : ∀ x y, A x y → A y x)
+    (hc : ∀ x y, P x → P y → A x y → color x≠color y)
+    (hp : SimplePathFinder A P) (ht : ¬ P t) (hm : Mixed A P color t) :
+    OddCycleWithin A (fun x => x=t ∨ P x) := by
+  obtain ⟨a,b,ha,hb,hta,htb,hcols⟩ := hm
+  obtain ⟨l,hw,hn,hinside⟩ := hp a b ha hb (fun e => hcols (congrArg color e))
+  have hpar_aux (x y : V) (s : List V) (hx : P x) (hy : P y)
+      (hinside' : ∀ z, z∈s → P z) (h : Walk A x s y) :
+      (s.length+1)%2 = if color x=color y then 0 else 1 := by
+    induction s generalizing x with
+    | nil => simp [hc x y hx hy h]
+    | cons z s ih =>
+      have hz := hinside' z List.mem_cons_self
+      have hne := hc x z hx hz h.1
+      have hh := ih z hz (fun w h => hinside' w (List.mem_cons_of_mem _ h)) h.2
+      cases cx : color x <;> cases cz : color z <;> cases cy : color y <;>
+        simp [cx,cz,cy] at hne hh ⊢ <;> omega
+  have hpar := hpar_aux a b l ha hb hinside hw
+  rw [if_neg hcols] at hpar
+  have hmem (x : V) (hx : x∈a::(l++[b])) : P x := by
+    rcases List.mem_cons.mp hx with rfl|hx
+    · exact ha
+    · rcases List.mem_append.mp hx with hl|hl
+      · exact hinside x hl
+      · simpa using (show x=b → P x by intro e; exact e.symm ▸ hb) (by simpa using hl)
+  refine ⟨t,a::(l++[b]),⟨hta,(walk_splice A a b t l []).mpr ⟨hw,hs _ _ htb⟩⟩,
+    List.nodup_cons.mpr ⟨fun hm => ht (hmem t hm),hn⟩,?_,?_,?_⟩
+  · simp
+  · simp only [List.length_cons,List.length_append,List.length_nil]
+    omega
+  · intro x hx
+    exact (List.mem_cons.mp hx).elim Or.inl (fun h => Or.inr (hmem x h))
+
+theorem uniform_or_cross_mixed {I : Type u} (p q : I → Prop)
+    (i₀ i₁ : I) (hd : i₀≠i₁) (hall : ∀ i, p i ∨ q i) :
+    (∀ i, p i ∧ ¬ q i) ∨ (∀ i, q i ∧ ¬ p i) ∨
+    ∃ i j, i≠j ∧ p i ∧ q j := by
+  classical
+  by_cases hcross : ∃ i j, i≠j ∧ p i ∧ q j
+  · exact Or.inr (Or.inr hcross)
+  · have noCross (i j : I) (h : i≠j) (hi : p i) (hj : q j) : False :=
+      hcross ⟨i,j,h,hi,hj⟩
+    rcases hall i₀ with hp|hq
+    · have hnq₁ : ¬ q i₁ := noCross i₀ i₁ hd hp
+      have hp₁ : p i₁ := (hall _).resolve_right hnq₁
+      have hnq i : ¬ q i := by
+        by_cases he : i=i₀
+        · subst i
+          exact noCross _ _ hd.symm hp₁
+        · exact noCross _ _ (Ne.symm he) hp
+      exact Or.inl (fun i => ⟨(hall i).resolve_right (hnq i),hnq i⟩)
+    · have hnp₁ : ¬ p i₁ := fun h => noCross _ _ hd.symm h hq
+      have hq₁ : q i₁ := (hall _).resolve_left hnp₁
+      have hnp i : ¬ p i := by
+        by_cases he : i=i₀
+        · subst i
+          exact fun h => noCross _ _ hd h hq₁
+        · exact fun h => noCross _ _ he h hq
+      exact Or.inr (Or.inl (fun i => ⟨(hall i).resolve_left (hnp i),hnp i⟩))
+#print axioms mixed_terminal_odd_cycle
+#print axioms uniform_or_cross_mixed
+end EGIdentification
+
+namespace EGIdentification
+universe u
+variable {V I : Type u}
+
+noncomputable def terminalTint (A : V → V → Prop) (P : V → Prop)
+    (c : V → Bool) (t : V) : Bool := by
+  classical
+  exact if ∃ a, P a ∧ A t a ∧ c a=true then false else true
+
+theorem terminalTint_ne (A : V → V → Prop) (P : V → Prop)
+    (c : V → Bool) (t x : V) (hn : ¬ Mixed A P c t) (hx : P x) (ha : A t x) :
+    terminalTint A P c t ≠ c x := by
+  classical
+  unfold terminalTint
+  split
+  · rename_i h
+    obtain ⟨a,hp,hat,hc⟩ := h
+    have he : c a=c x := Classical.byContradiction (fun h => hn ⟨a,x,hp,hx,hat,ha,h⟩)
+    rw [←he,hc]
+    decide
+  · rename_i h
+    intro e
+    exact h ⟨x,hx,ha,e.symm⟩
+
+def Interior (u v : V) (owner : V → I) (i : I) (x : V) : Prop :=
+  x≠u ∧ x≠v ∧ owner x=i
+
+def Shore (u v : V) (owner : V → I) (i : I) (x : V) : Prop :=
+  x=u ∨ x=v ∨ Interior u v owner i x
+
+theorem shore_must_mix (A : V → V → Prop) (u v : V) (owner : V → I) (i : I)
+    (c : V → Bool) (hs : ∀ x y, A x y → A y x) (hi : ∀ x, ¬ A x x)
+    (hc : ∀ x y, Interior u v owner i x → Interior u v owner i y → A x y → c x≠c y)
+    (hn : ¬ ∃ f : Subtype (Shore u v owner i) → Bool,
+      ∀ x y, TwoBoundaryAdj A u v (Shore u v owner i) x y → f x≠f y) :
+    Mixed A (Interior u v owner i) c u ∨ Mixed A (Interior u v owner i) c v := by
+  classical
+  by_cases hu : Mixed A (Interior u v owner i) c u
+  · exact Or.inl hu
+  · by_cases hv : Mixed A (Interior u v owner i) c v
+    · exact Or.inr hv
+    · exfalso
+      apply hn
+      let f (x : Subtype (Shore u v owner i)) :=
+        if x.val=u then terminalTint A (Interior u v owner i) c u
+        else if x.val=v then terminalTint A (Interior u v owner i) c v
+        else c x.val
+      refine ⟨f,?_⟩
+      intro x y h
+      have hx (h₁ : x.val≠u) (h₂ : x.val≠v) : Interior u v owner i x.val :=
+        x.property.resolve_left h₁ |>.resolve_left h₂
+      have hy (h₁ : y.val≠u) (h₂ : y.val≠v) : Interior u v owner i y.val :=
+        y.property.resolve_left h₁ |>.resolve_left h₂
+      have hxy : x.val≠y.val := fun e => hi _ (e ▸ h.1)
+      have toU (e : x.val=u) : A u y.val := by
+        exact Eq.mp (congrArg (fun z : V => A z y.val) e) h.1
+      have toV (e : x.val=v) : A v y.val := by
+        exact Eq.mp (congrArg (fun z : V => A z y.val) e) h.1
+      have fromU (e : y.val=u) : A u x.val := by
+        exact Eq.mp (congrArg (fun z : V => A z x.val) e) (hs _ _ h.1)
+      have fromV (e : y.val=v) : A v x.val := by
+        exact Eq.mp (congrArg (fun z : V => A z x.val) e) (hs _ _ h.1)
+      by_cases xu : x.val=u <;> by_cases xv : x.val=v <;>
+        by_cases yu : y.val=u <;> by_cases yv : y.val=v
+      all_goals try solve
+        | exact False.elim (hxy (xu.trans yu.symm))
+        | exact False.elim (hxy (xv.trans yv.symm))
+        | exact False.elim (h.2 (Or.inl ⟨xu,yv⟩))
+        | exact False.elim (h.2 (Or.inr ⟨xv,yu⟩))
+        | simpa only [f,if_pos xu,if_neg yu,if_neg yv] using terminalTint_ne A (Interior u v owner i) c u y.val hu (hy yu yv) (toU xu)
+        | simpa only [f,if_neg xu,if_pos xv,if_neg yu,if_neg yv] using terminalTint_ne A (Interior u v owner i) c v y.val hv (hy yu yv) (toV xv)
+        | simpa only [f,if_neg xu,if_neg xv,if_pos yu] using (Ne.symm
+            (terminalTint_ne A (Interior u v owner i) c u x.val hu (hx xu xv) (fromU yu)))
+        | simpa only [f,if_neg xu,if_neg xv,if_neg yu,if_pos yv] using (Ne.symm
+            (terminalTint_ne A (Interior u v owner i) c v x.val hv (hx xu xv) (fromV yv)))
+        | simpa [f,xu,xv,yu,yv] using hc x.val y.val (hx xu xv) (hy yu yv) h.1
+
+def BipartiteAway (A : V → V → Prop) (u : V) : Prop :=
+  ∃ c : V → Bool, ∀ x y, x≠u → y≠u → A x y → c x≠c y
+
+theorem glue_unmixed_terminal (A : V → V → Prop) (u v : V) (owner : V → I)
+    (color : I → V → Bool) (hs : ∀ x y, A x y → A y x) (hi : ∀ x, ¬ A x x)
+    (hcls : ∀ x y, x≠u → x≠v → y≠u → y≠v → A x y → owner x=owner y)
+    (hc : ∀ i x y, Interior u v owner i x → Interior u v owner i y → A x y →
+      color i x≠color i y)
+    (hno : ∀ i, ¬ Mixed A (Interior u v owner i) (color i) v) :
+    BipartiteAway A u := by
+  classical
+  let f (x : V) := if x=v then false else
+    !(color (owner x) x == terminalTint A (Interior u v owner (owner x)) (color (owner x)) v)
+  refine ⟨f,?_⟩
+  intro x y hu hv h
+  by_cases xe : x=v <;> by_cases ye : y=v
+  · exact False.elim (hi _ (xe.trans ye.symm ▸ (hs _ _ h)))
+  · have ht := terminalTint_ne A (Interior u v owner (owner y)) (color (owner y)) v y
+        (hno _) ⟨hv,ye,rfl⟩ (xe ▸ h)
+    simp [f,xe,ye,Ne.symm ht]
+  · have ht := terminalTint_ne A (Interior u v owner (owner x)) (color (owner x)) v x
+        (hno _) ⟨hu,xe,rfl⟩ (ye ▸ hs _ _ h)
+    simp [f,xe,ye,Ne.symm ht]
+  · have ho := hcls x y hu xe hv ye h
+    have hcol := hc (owner y) x y ⟨hu,xe,ho⟩ ⟨hv,ye,rfl⟩ h
+    simp only [f,if_neg xe,if_neg ye,ho]
+    generalize terminalTint A (Interior u v owner (owner y)) (color (owner y)) v = t
+    cases hx : color (owner y) x <;> cases hy : color (owner y) y <;> cases t <;>
+      simp_all
+
+def DisjointOddCycles (A : V → V → Prop) : Prop :=
+  ∃ P Q : V → Prop, (∀ x, P x → ¬ Q x) ∧ OddCycleWithin A P ∧ OddCycleWithin A Q
+
+/-- Two-separator dichotomy when every interior has a supplied
+bipartition and explicit simple-path connectivity. -/
+theorem two_separator_bipartite_interiors_dichotomy (A : V → V → Prop)
+    (u v : V) (hne : u≠v) (owner : V → I) (color : I → V → Bool)
+    (i₀ i₁ : I) (hij : i₀≠i₁)
+    (hs : ∀ x y, A x y → A y x) (hi : ∀ x, ¬ A x x)
+    (hcls : ∀ x y, x≠u → x≠v → y≠u → y≠v → A x y → owner x=owner y)
+    (hc : ∀ i x y, Interior u v owner i x → Interior u v owner i y → A x y →
+      color i x≠color i y)
+    (hpaths : ∀ i, SimplePathFinder A (Interior u v owner i))
+    (hnon : ∀ i, ¬ ∃ f : Subtype (Shore u v owner i) → Bool,
+      ∀ x y, TwoBoundaryAdj A u v (Shore u v owner i) x y → f x≠f y) :
+    DisjointOddCycles A ∨ BipartiteAway A u ∨ BipartiteAway A v := by
+  have h := uniform_or_cross_mixed
+    (fun i => Mixed A (Interior u v owner i) (color i) u)
+    (fun i => Mixed A (Interior u v owner i) (color i) v) i₀ i₁ hij
+    (fun i => shore_must_mix A u v owner i (color i) hs hi (hc i) (hnon i))
+  rcases h with h|h|⟨i,j,hij',hu,hv⟩
+  · exact Or.inr (Or.inl (glue_unmixed_terminal A u v owner color hs hi hcls hc (fun i => (h i).2)))
+  · have hsI i x : Interior v u owner i x ↔ Interior u v owner i x :=
+      ⟨fun h => ⟨h.2.1,h.1,h.2.2⟩,fun h => ⟨h.2.1,h.1,h.2.2⟩⟩
+    apply Or.inr ∘ Or.inr
+    apply glue_unmixed_terminal A v u owner color hs hi
+      (fun x y hx hy hz hw h => hcls x y hy hx hw hz h)
+      (fun i x y hx hy => hc i x y ((hsI i x).mp hx) ((hsI i y).mp hy))
+    intro i hm
+    obtain ⟨a,b,ha,hb,hua,hub,hc'⟩ := hm
+    exact (h i).2 ⟨a,b,(hsI i a).mp ha,(hsI i b).mp hb,hua,hub,hc'⟩
+  · apply Or.inl
+    refine ⟨(fun x => x=u ∨ Interior u v owner i x),
+      (fun x => x=v ∨ Interior u v owner j x),?_,?_,?_⟩
+    · intro x h₁ h₂
+      rcases h₁ with rfl|h₁
+      · exact h₂.elim hne (fun h => h.1 rfl)
+      · exact h₂.elim h₁.2.1 (fun h => hij' (h₁.2.2.symm.trans h.2.2))
+    · exact mixed_terminal_odd_cycle A _ _ u hs (hc i) (hpaths i) (fun h => h.1 rfl) hu
+    · exact mixed_terminal_odd_cycle A _ _ v hs (hc j) (hpaths j) (fun h => h.2.1 rfl) hv
+
+/-- Minimum-order EG specialization: shore nonbipartiteness is derived
+from closure and the finite proper rosters, rather than assumed. -/
+theorem minimum_order_two_separator_bipartite_interiors [DecidableEq V]
+    (A : V → V → Prop) (xs : List V) (hmin : MinimumOrder A xs)
+    (u v : V) (hne : u≠v) (owner : V → I) (color : I → V → Bool)
+    (i₀ i₁ : I) (hij : i₀≠i₁)
+    (hcls : ∀ x y, x≠u → x≠v → y≠u → y≠v → A x y → owner x=owner y)
+    (hc : ∀ i x y, Interior u v owner i x → Interior u v owner i y → A x y →
+      color i x≠color i y)
+    (hpaths : ∀ i, SimplePathFinder A (Interior u v owner i))
+    (roster : ∀ i, List (Subtype (Shore u v owner i)))
+    (hn : ∀ i, (roster i).Nodup) (hf : ∀ i x, x∈roster i)
+    (hsize : ∀ i, 3≤(roster i).length) (hproper : ∀ i, (roster i).length<xs.length) :
+    DisjointOddCycles A ∨ BipartiteAway A u ∨ BipartiteAway A v := by
+  refine two_separator_bipartite_interiors_dichotomy A u v hne owner color i₀ i₁ hij
+    hmin.1.2.2.2.1 hmin.1.2.2.2.2.1 hcls hc hpaths ?_
+  intro i
+  apply minimum_order_two_boundary_nonbipartite A xs hmin u v (Shore u v owner i) ?_
+    (roster i) (hn i) (hf i) (hsize i) (hproper i)
+  intro x hx hxu hxv y hxy
+  by_cases hyu : y=u
+  · exact Or.inl hyu
+  · by_cases hyv : y=v
+    · exact Or.inr (Or.inl hyv)
+    · have hxi := (hx.resolve_left hxu).resolve_left hxv
+      exact Or.inr (Or.inr ⟨hyu,hyv,(hcls x y hxu hxv hyu hyv hxy).symm.trans hxi.2.2⟩)
+
+#print axioms minimum_order_two_separator_bipartite_interiors
+#print axioms two_separator_bipartite_interiors_dichotomy
+end EGIdentification
