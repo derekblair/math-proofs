@@ -149,3 +149,22 @@ The [orbit-once checker](rank-eight-d160-w9-orbit-once.py) applies the full grou
 ### Count-eight common chart
 
 The same exact orbit-once procedure compresses the common chart at count eight from **1,079,472 distinct local budget placements to 5,680** exact representatives under the same 192 signed automorphisms. There are 9 classes contributing 48 observed placements, 102 contributing 96, and 5,569 contributing 192 (their sum is the original count). The ordered representative manifest has SHA-256 `7f5b530519b4b8bffb9abe899656c4d1b890fb9191cc0adcecc2508d1c60b5f8`. The common count-six and count-eight manifest covers remain opposite-replay obligations, not solved templates.
+
+## Couple opposite occupancy with the Walsh orientation
+
+The mean-only replay previously intersected two separate relaxations: a mod-four parity lift of the antisymmetric spectrum, and cell occupancy intervals computed without using which orientations permit which occupancies. At a fully assigned mean, this loses an exact dependence.
+
+Index the four palette values by 0,1,2,3 in decreasing order. A spectral point is occupied precisely at index 1 or 2. For a radical pair write j for the sum of its two indices and u for the high bit modulo four of their signed difference (the mod-four Walsh orientation variable). The following occupancy table follows by checking the 16 pairs of indices:
+
+| j | Number of occupied points in the pair |
+| ---: | :--- |
+| 0 or 6 | 0 |
+| 1 or 5 | 1 |
+| 2 or 4 | 2−u |
+| 3 | 0 or 2 |
+
+The sign of the difference cannot alter the high bit at even j, so no orientation convention changes the 2−u entry. In particular, for an orientation satisfying the binary Walsh equations, the total occupancy is a now-fixed base count plus twice the number of active j=3 pairs. The prescribed total determines that number exactly. For each cut annihilating the radical, each pair stays in one cell. If cell i has base b_i and can activate at most t_i extra pairs, then both lower bounds L and the total are covered only when there exist integers z_i with `0 ≤ z_i ≤ t_i`, `b_i+2*z_i ≥ L`, and `z_0+z_1=(total−b_0−b_1)/2`. This is a two-bin integer interval. Passing every cut separately is still a relaxation; this checker never claims a common full spectrum exists.
+
+The [orientation occupancy patch](rank-eight-d160-opposite-oriented-occupancy.py) row-reduces the existing mod-four equations and enumerates every orientation when the free dimension is at most twelve. If the dimension is larger, it falls back to the previous consistency test. The new test matched all 32 signed palette-pair table cases, 2,600 independently enumerated cell-count cases, and 1,000 exhaustive small affine orientation systems. In 426 of the last controls, the parity system alone was consistent but no orientation had the required total.
+
+The count-eight common manifest is now being replayed in disjoint 240-key shards with exact advertised-key checking, the directional lower bound and this orientation filter enabled. At count six, the first two 400-key shards had terminal zero opposite means; the remaining 120-key shard is separate. The method is exact external work, not an end-to-end Lean certificate or a complete bound.
