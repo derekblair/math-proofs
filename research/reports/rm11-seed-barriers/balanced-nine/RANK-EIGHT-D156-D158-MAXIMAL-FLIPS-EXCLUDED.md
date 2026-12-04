@@ -2,17 +2,17 @@
 
 Following [the half-distance 154 exclusion](RANK-EIGHT-D154-FINAL-EXCLUSION.md), the weight-136 profile for [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4) retains half-distances 156 and 158. At those distances this note rules out correction counts 31 and 28, respectively. Neither whole half-distance is excluded. These are exact computational exclusions with written reductions, not end-to-end Lean proofs.
 
-In both cases (m+w= rac{3(256-d)-208}{2}), where (m) is the odd spectral size and (w) the number of corrections. The maximal (w) under the preceding bound (mge15) thus has (m=15).
+In both cases `m+w = (3(256-d)-208)/2`, where (m) is the odd spectral size and (w) the number of corrections. The maximal (w) under the preceding bound `m ≥ 15` thus has (m=15).
 
 ## A two- or four-site side
 
-Every affine split has two nonempty halves, since the spectral points span the eight-dimensional affine space. The small-side proof for (kle16) from the [distance-164 calculation](RANK-EIGHT-D164-SEVENTEEN-NINETEEN-FLIP-EXCLUSION.md) uses local correction count (k), not the total (w). Above that count, the same deficient-hull phase argument gives even (k), zero projected correction XOR, and the phase at zero centered Walsh support on all frequencies. This is independent of the new maximum (k). In particular (sigma Tequiv6pmod8), where (T) is the signed Walsh sum of the (k) local corrections.
+Every affine split has two nonempty halves, since the spectral points span the eight-dimensional affine space. The small-side proof for `k ≤ 16` from the [distance-164 calculation](RANK-EIGHT-D164-SEVENTEEN-NINETEEN-FLIP-EXCLUSION.md) uses local correction count (k), not the total (w). Above that count, the same deficient-hull phase argument gives even (k), zero projected correction XOR, and the phase at zero centered Walsh support on all frequencies. This is independent of the new maximum (k). In particular `σT ≡ 6 (mod 8)`, where (T) is the signed Walsh sum of the (k) local corrections.
 
-Let (a_j) count its magnitudes, where (j=2,6,10,ldots). Parseval gives (sum_j (j^2-4)a_j/32=4k-16). The [signed Walsh moment](RANK-EIGHT-D162-TWENTY-TWENTYTWO-FLIPS-EXCLUDED.md) is (16B), with (B) the number of correction sites in the phase Walsh support. The signed values for (j=2,6,10,14,ldots) are (-2,6,-10,14,ldots). Eliminating (a_6) gives the extended identity
-[
- B=2k-24-2(a_{10}+a_{14})-6(a_{18}+a_{22})-12(a_{26}+a_{30}).
-]
-Use (B=k) for correction affine rank six, (Bge4) for rank seven, and the existing exclusion below rank six. For each possible (j) the palette specifies allowed (|A|) by (|3sigma T+b|), (bin{6,-2,-10,-18}). The exact signed small-shape screen uses these constraints on the magnitudes and their counts. It rules out a one-site side for every allowed (k). Only the size-two centered weight 64 and the size-four centered weights 32, 80, and 128 occur in the cover used below.
+Let (a_j) count its magnitudes, where `j = 2,6,10,…`. Parseval gives `Σⱼ (j²−4)aⱼ/32 = 4k−16`. The [signed Walsh moment](RANK-EIGHT-D162-TWENTY-TWENTYTWO-FLIPS-EXCLUDED.md) is (16B), with (B) the number of correction sites in the phase Walsh support. The signed values for `j = 2,6,10,14,…` are `−2,6,−10,14,…`. Eliminating (a_6) gives the extended identity
+
+    B=2k-24-2(a_{10}+a_{14})-6(a_{18}+a_{22})-12(a_{26}+a_{30}).
+
+Use (B=k) for correction affine rank six, `B ≥ 4` for rank seven, and the existing exclusion below rank six. For each possible (j) the palette specifies allowed (|A|) by `|3σT+b|`, `b ∈ {6,−2,−10,−18}`. The exact signed small-shape screen uses these constraints on the magnitudes and their counts. It rules out a one-site side for every allowed (k). Only the size-two centered weight 64 and the size-four centered weights 32, 80, and 128 occur in the cover used below.
 
 If no two-site side exists, the affine code moment calculation on the 15 distinct sites gives at least 15 directions with a four-site side when the possible smaller sizes are (3,4,5,6,7). This calculation uses the exact second moment and nonnegative integral dual MacWilliams coefficients; it does not assume all retained distributions are realizable. Thus a candidate must have a two-site side, or, if none exists, a four-site side. The opposite side has full affine rank seven: a nonconstant tangent form constant on it would, by lifting in two ways, create a smaller side of size at most half the selected side. That contradicts the exclusion of size one for the two-site case, or the exclusion of sizes one and two in the chosen four-site case.
 
