@@ -72,3 +72,5 @@ g++ -O3 -std=c++20 /tmp/rm9-audited.cpp -o /tmp/rm9-audited
 ```
 
 Use `/tmp/rm9-audited` for the whole-manifest replay at its original argument layout. Recompute orbit counts before using any shard count from an older run. Audited replay outputs are pending.
+
+Concrete control: at total 3, local count 3, cap 0, signed extras `63:+,70:−,74:−,88:−,94:+,104:+,110:+` and centered weight 75, the former key generated 25 positive-site representatives. The strengthened key generates 27, restoring one list whose sole positive site is 34. This confirms that the omitted axis colors changed actual coverage, not just a theoretical possibility.
