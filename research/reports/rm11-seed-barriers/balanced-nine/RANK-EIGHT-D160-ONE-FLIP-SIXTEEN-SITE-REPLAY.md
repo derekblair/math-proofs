@@ -1,6 +1,6 @@
-# Direct one-flip search at size sixteen
+# One flip is excluded at half-distance 160
 
-This is a checkpoint, not a branch exclusion. The [reduction through fourteen sites](RANK-EIGHT-D160-ONE-THREE-FLIP-FOURTEEN-SITE-MINIMUM.md) requires an unpaired sixteen-site side if the one-flip branch survives. The global cap stays 160. Nothing here is a Lean verification.
+The completed replay excludes the one-flip branch. The [reduction through fourteen sites](RANK-EIGHT-D160-ONE-THREE-FLIP-FOURTEEN-SITE-MINIMUM.md) requires an unpaired sixteen-site side if the one-flip branch survives. The global cap stays 160. Nothing here is a Lean verification.
 
 ## Cover
 
@@ -14,7 +14,7 @@ The thirteen-site control retains all 1,640 distinct tested rows. At fourteen si
 
 Write `a` for the centered inverse ternary row. The necessary parity condition gives the local correction count `k = |supp(a)| mod 2` and fixes the XOR of the correction locations to the XOR of `supp(a)`. When `k=0`, that XOR must be zero. When `k=1`, it pins the single location. At zero collapsed pairs the site must be occupied and the correction sign is the sign of `a` at that site. Check the scalar Walsh palette, reconstruct its quadratic sign, and require polar rank six and the local signed pin. This is only a necessary local test; surviving rows still need exact opposite checks.
 
-The optimized extension updates positive and negative ternary occupancy masks by a one-step cyclic rotation on each character half. Against direct centering, the two extension modes match on 233,472 placements; sampled occupancy masks are also checked before any filtering. In the complete 779,831-coordinate size-fourteen control, the local filter keeps all 25 exact representative rows that passed the ordinary local signed-pin stage. The new sixteen-site replay is in progress.
+The optimized extension updates positive and negative ternary occupancy masks by a one-step cyclic rotation on each character half. Against direct centering, the two extension modes match on 233,472 placements; sampled occupancy masks are also checked before any filtering. In the complete 779,831-coordinate size-fourteen control, the local filter keeps all 25 exact representative rows that passed the ordinary local signed-pin stage. The sixteen-site replay results are given below.
 
 ## Run the direct front end
 
@@ -45,3 +45,19 @@ The unsigned covering route finished: 839 fourteen-site parents give 90,837 dist
 The sixteen-site front end tested all **87,622,912** signed placements from these representatives (`3029 * 128 * 113 * 2`). It found 2,464 rank-six rows at local count zero and 59,463 at local count one. All 2,464 of the first group pass the local pins; 44,430 of the second group pass. These are placement counts and can include equivalent rows. After radical capacity and exact coordinate deduplication, 35,797 rows from the combined stream await the relation-kernel reduction and opposite checks. No branch exclusion is claimed.
 
 The fifteen-site bank in this run has SHA-256 `9670b25eacadee2dbbcb6695445c8cefe5d7b7606424c8eb862e7aa02bd7efbf`. The 46,894-line direct output has SHA-256 `597ddb4c61bf14572ef1aa2a1ad7efec850f9a467b725423710303be5a4ff030`. An equivalent choice of normal forms can change the coordinate stream and its digest.
+
+
+## Complete one-flip exclusion
+
+Exact signed relation-kernel matching reduces the 35,797 radical-admissible coordinate rows to **843**. The matcher exhausted no search cap. At the actual opposite support size of 23 the replay gives:
+
+| Local correction count | Representatives | Local signed pins | Opposite mean checks | Survivors |
+|---:|---:|---:|---:|---:|
+| 0 | 52 | 36 | 36 | 0 |
+| 1 | 791 | 430 | 430 | 0 |
+
+The representative manifest in numeric tuple order has SHA-256 `bc200eebd48e992848ae4584fea605716c9548a6e4812893abcff3f12b80fd88`. Every one of its 843 rows has a completed output with zero opposite mean survivors.
+
+Since the one-flip branch forces at least 21 unpaired sixteen-site directions, zero is a contradiction. This excludes the **one-flip branch at half-distance 160** in the two remaining rank-eight profiles. The overall bound stays 160 because other flip counts remain. The exhaustive screen and its geometric hypotheses are not yet verified in Lean.
+
+To finish the replay, pass the direct output from the command above through `rank-eight-d160-few-larger-radical-fast.cpp` with its admitted size range extended from `s<=14` to `s<=16` (argument `1`). Keep nonnegative pair capacities. Write each row as `1,k,e1,e2,s1,s2,0,e3,s3,...,e8,s8,w` with spaces instead of commas, sort and deduplicate exact rows, apply `/tmp/rm9-kernel-match 16`, then run every representative through the full checker using all fields except the last weight (assertions enabled).
