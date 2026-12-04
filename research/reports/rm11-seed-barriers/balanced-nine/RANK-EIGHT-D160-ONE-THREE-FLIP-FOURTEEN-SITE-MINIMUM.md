@@ -95,3 +95,21 @@ The [covering bank and signed-kernel replay](RANK-EIGHT-D160-FIVE-FLIP-FOURTEEN-
 Thus the one-flip branch has minimum side size fifteen. Repeating the exact 39-site weight enumeration at that minimum leaves 1,177 admissible enumerators. Each has at least **21 directions of size exactly sixteen** (regardless of how many size-fifteen directions it has). With one correction, no direction uses a collapsed pair. It now suffices to exclude full-rank unpaired sides of size exactly sixteen; no separate fifteen-site opposite replay is necessary. The one-flip branch is not closed here. The earlier three-flip statement is unchanged.
 
 For the fourteen-site replay, follow the linked covering recipe but replace the filter total from 5 to 1 in both filters and the first awk output field, and compile the final checker after activating `TOTAL==1` as in the recipe above. The ordered representative manifest has SHA-256 `72d133eaf77f7bf8f8cf3d430acd412c9db861bdede80fc2f99ec8f08721c411`. The weight replay is `/tmp/rm9-shelf-cap 39 15 16 0 15`; it prints `single-min=21`.
+
+
+## Three flips force at least 77 unpaired fifteen-site directions
+
+The complete 779,831-row signed fourteen-site cover, at total count three, followed by zero-pair and radical-capacity filtering gives 106,202 exact coordinate cases. Exact signed-kernel matching reduces these first to 5,524 and then to 2,745 representatives. With actual opposite size 23, the following exact replay rejects all cases:
+
+| Local count | Representatives | Opposite mean checks |
+|---:|---:|---:|
+| 0 | 3 | 3 |
+| 1 | 41 | 16 |
+| 2 | 703 | 200 |
+| 3 | 1,998 | 3,030 |
+
+The last count-two row (extras 15, 17, 38, 57, 71 and 112, only negative sign at 57, centered weight 70) also rejects in 26 disjoint positive-orbit shards. The ordinary and strengthened pair-cut replays both perform eight opposite checks, without survivors. The ordered compact manifest has SHA-256 `e313fa1fa3eae02e9062de0930006d8469fa5171fc662b503ccfcd057f18bd16`. To replay, use the [fourteen-site covering recipe](RANK-EIGHT-D160-FIVE-FLIP-FOURTEEN-SITE-REPLAY.md) at total 3, activate `TOTAL==3` in the checker, and apply the additional `rm9-kernel-match 14` pass described in the [direct-search checkpoint](RANK-EIGHT-D160-ONE-FLIP-SIXTEEN-SITE-REPLAY.md).
+
+Every size-fourteen direction must therefore spend at least one of the three pairs, so there can be at most three such directions. The 37-site enumeration with minimum smaller-side size fourteen and that bound on fourteen leaves **18** admissible weight enumerators. Every one has at least 80 directions of size fourteen or fifteen. Hence **at least 77 directions of size fifteen have zero pairs**. The exact command is `/tmp/rm9-shelf-cap 37 14 15 3 15`. A fifteen-site side has full affine rank (a deficient side needs at least six corrections). The three-flip branch remains open pending size fifteen.
+
+The final budget subtraction is an instance of the [generic weighted charging lemma](../../../../lean/Mathproofs/BalancedNine/PairBudget.lean), checked on pinned Lean with its recorded axiom output. The MacWilliams enumerators and local/opposite exclusions in this report remain external exact checks, not Lean verification.
