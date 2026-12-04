@@ -1162,6 +1162,125 @@ theorem volume_bitSwap [CommSemiring R] : (bitSwap (R := R)).volume = 34 := by
 #print axioms volume_bitSwap
 
 
+/-- Carry comparison: copy the right digit, detect unequal digits, then select
+    the right digit on a difference and the suffix result on a tie. -/
+abbrev compareArity (k : Fin 3) : Nat := if k = 2 then 4 else 3
+
+def compareParts [CommSemiring R] (k : Fin 3) :
+    Network.{r,0,0,0} R (Fin (compareArity k)) :=
+  if h : k = 2 then
+    h ▸ mux (R := R)
+  else cast (by simp [compareArity,h])
+    (if k = 0 then splitter (R := R) else binaryGate (R := R) (fun a b => a != b))
+
+def compareLayout :
+    (Σ k : Fin 3, Fin (compareArity k)) ≃ Fin 4 ⊕ (Fin 3 × Bool) where
+  toFun
+    | ⟨k,i⟩ =>
+      if h : k = 2 then
+        ![Sum.inr (2,true), Sum.inl 2, Sum.inr (1,true), Sum.inl 3]
+          (Fin.cast (by simp [compareArity,h]) i)
+      else if k = 0 then
+        ![Sum.inl 1, Sum.inr (0,false), Sum.inr (1,false)]
+          (Fin.cast (by simp [compareArity,h]) i)
+      else
+        ![Sum.inl 0, Sum.inr (0,true), Sum.inr (2,false)]
+          (Fin.cast (by simp [compareArity,h]) i)
+  invFun
+    | .inl i => ![(⟨1,0⟩ : Σ k : Fin 3, Fin (compareArity k)),
+        ⟨0,0⟩, ⟨2,1⟩, ⟨2,3⟩] i
+    | .inr (i,false) => ![(⟨0,1⟩ : Σ k : Fin 3, Fin (compareArity k)),
+        ⟨0,2⟩, ⟨1,2⟩] i
+    | .inr (i,true) => ![(⟨1,1⟩ : Σ k : Fin 3, Fin (compareArity k)),
+        ⟨2,2⟩, ⟨2,0⟩] i
+  left_inv := by
+    rintro ⟨k,i⟩
+    fin_cases k <;> fin_cases i <;> rfl
+  right_inv := by
+    rintro (i | ⟨j,b⟩)
+    · fin_cases i <;> rfl
+    · fin_cases j <;> cases b <;> rfl
+
+def compareCell [CommSemiring R] : Network.{r,0,0,0} R (Fin 4) :=
+  (parallel (compareParts (R := R))).glue compareLayout
+
+def compareUpdate (a b q : Bool) : Bool := ((!a) && (b || q)) || (b && q)
+
+theorem compare_update_mux (a b q : Bool) :
+    (if a != b then b else q) = compareUpdate a b q := by
+  cases a <;> cases b <;> cases q <;> rfl
+
+def comparePins (u : Fin 4 → Bool) (t : Fin 3 → Bool) : Prop :=
+  t 0 = u 1 ∧ t 1 = u 1 ∧ t 2 = (u 0 != t 0)
+
+theorem comparePins_iff (u : Fin 4 → Bool) (t : Fin 3 → Bool) :
+    comparePins u t ↔ t = ![u 1,u 1,u 0 != u 1] := by
+  constructor
+  · rintro ⟨h₀,h₁,h₂⟩
+    funext i
+    fin_cases i
+    · exact h₀
+    · exact h₁
+    · simpa [h₀] using h₂
+  · rintro rfl
+    exact ⟨rfl,rfl,rfl⟩
+
+theorem eval_compareCell [CommSemiring R] (u : Fin 4 → Bool) :
+    (compareCell (R := R)).eval u =
+      if u 3 = compareUpdate (u 0) (u 1) (u 2) then 1 else 0 := by
+  classical
+  unfold compareCell
+  rw [eval_glue]
+  simp only [eval_parallel]
+  let g (t : Fin 3 → Bool) : R :=
+    if comparePins u t ∧ u 3 = (if t 2 then t 1 else u 2) then 1 else 0
+  trans (∑ t : Fin 3 → Bool, g t)
+  · refine Finset.sum_equiv (Equiv.refl (Fin 3 → Bool)) (by simp) ?_
+    intro t _
+    rw [Fin.prod_univ_three]
+    change (splitter (R := R)).eval _ *
+      (binaryGate (R := R) (fun a b => a != b)).eval _ *
+      (mux (R := R)).eval _ = g t
+    rw [eval_splitter, eval_binaryGate, eval_mux]
+    change ((if t 0 = u 1 ∧ t 1 = u 1 then 1 else 0) *
+      (if t 2 = (u 0 != t 0) then 1 else 0)) *
+      (if u 3 = (if t 2 then t 1 else u 2) then 1 else 0) = g t
+    by_cases h0 : t 0 = u 1 ∧ t 1 = u 1 <;>
+      by_cases h1 : t 2 = (u 0 != t 0) <;>
+      by_cases h2 : u 3 = (if t 2 then t 1 else u 2) <;>
+      simp [g, comparePins, ← and_assoc,h0,h1,h2]
+    all_goals split_ifs <;> simp_all
+  · let t₀ : Fin 3 → Bool := ![u 1,u 1,u 0 != u 1]
+    rw [Finset.sum_eq_single t₀]
+    · have h : comparePins u t₀ := (comparePins_iff u t₀).mpr rfl
+      change (if comparePins u t₀ ∧ u 3 = (if u 0 != u 1 then u 1 else u 2) then 1 else 0) = _
+      rw [compare_update_mux]
+      simp [h]
+    · intro t _ ht
+      have h : ¬comparePins u t := fun hp => ht ((comparePins_iff u t).mp hp)
+      simp [g,h]
+    · simp
+
+theorem volume_compareCell [CommSemiring R] : (compareCell (R := R)).volume = 19 := by
+  have h := volume_glue (parallel (compareParts (R := R))) compareLayout
+  rw [volume_parallel, Fin.sum_univ_three] at h
+  change (compareCell (R := R)).volume + 3 = (splitter (R := R)).volume +
+    (binaryGate (R := R) (fun a b => a != b)).volume + (mux (R := R)).volume at h
+  rw [volume_splitter,volume_binaryGate,volume_mux] at h
+  omega
+
+theorem compareCell_unique_connections (u : Fin 4 → Bool) :
+    ∃! t : Fin 3 → Bool, comparePins u t := by
+  refine ⟨![u 1,u 1,u 0 != u 1], (comparePins_iff u _).mpr rfl, ?_⟩
+  intro t h
+  exact (comparePins_iff u t).mp h
+
+#print axioms compareCell_unique_connections
+#print axioms comparePins_iff
+#print axioms eval_compareCell
+#print axioms volume_compareCell
+
+
 end Network
 
 #print axioms Network.twice_volume_le_five_size
