@@ -174,3 +174,19 @@ degree-six states), and verifies 2,499 total transitions/splices.
 its 511 canonical cuts, three deletion cycles, and the charge-sum
 conclusion. The general projection, connectivity and charge lemmas
 are written in this note, not end-to-end formalized.
+
+## 3. A fixed-presentation gap already on one doubled K4
+
+The dependence on the Euler tour is real even for a 6-edge-connected
+quotient. For the two words
+`013021230132` and `013201321203`, every pair of distinct labels occurs
+as an unordered ring adjacency exactly twice. Both quotients are
+therefore the same doubled K4, with graphic TSP optimum four.
+The corresponding cubic roots have minimum numbers of ring edges
+in a dominating cycle **four** and **six**, respectively. The latter
+has seventeen cycles of cost six. This is a strict fixed-presentation
+gap, not a lack of some alternate. The literal simple-cycle DFS and
+the independent exact ring-mask census agree; Lean checks the low
+costs via 4096 mask candidates and the degree, domination and
+connectivity predicates.
+
