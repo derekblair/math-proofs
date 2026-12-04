@@ -26,3 +26,7 @@ Reproduce with Python 3:
 python3 w9-sidon-opposite-fourier-0912.py w9-sidon-b-quadratic-survivors-0902.jsonl /tmp/w9-survivors.jsonl
 python3 w9-sidon-parseval-independent-0912.py w9-sidon-b-quadratic-survivors-0902.jsonl
 ```
+
+## Lean component
+
+`WalshParseval.lean` now verifies the integer Boolean-cube transform, the exact signed coefficient from the negative cut count, the Parseval equality for indicators, and the contradiction from a pointwise cap with sum at most 2,112 on a 19-point support. The corresponding run is in `WALSH-PARSEVAL-LEAN.log`. The enumeration producing the cap, and the previous chart reductions, remain outside Lean. This is not a Lean verification of the whole subcase.
