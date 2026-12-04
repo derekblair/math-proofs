@@ -1,6 +1,6 @@
-# One-flip coverage audit at half-distance 160
+# One flip is excluded at half-distance 160 after coverage audit
 
-> **Coverage audit: examination in progress.** The original opposite-side replay for sizes 14–16 used a positive-site orbit key that did not fix all extra sites. It could omit inequivalent cases. Any size 14–16 exclusion below is withdrawn until the strengthened key has been replayed over the full manifest. The independent affine-code counts, unsigned covers, scalar/radical filters, and results through size 13 are unchanged. The overall cap of 160 is unchanged.
+> **Coverage audit completed for one flip.** The original sizes 14–16 checker omitted extra sites from its positive-orbit key. The corrected full replay below restores the one-flip exclusion. No three-flip or five-flip result is restored here.
 
 The completed replay excludes the one-flip branch. The [reduction through fourteen sites](RANK-EIGHT-D160-ONE-THREE-FLIP-FOURTEEN-SITE-MINIMUM.md) requires an unpaired sixteen-site side if the one-flip branch survives. The global cap stays 160. Nothing here is a Lean verification.
 
@@ -75,4 +75,10 @@ python3 rank-eight-d160-fix-extended-orbits.py rank-eight-d160-small-flip-size16
 g++ -O3 -std=c++20 /tmp/rm9-audited.cpp -o /tmp/rm9-audited
 ```
 
-Use `/tmp/rm9-audited` for the whole-manifest replay at its original argument layout. Recompute orbit counts before using any shard count from an older run. Audited replay outputs are pending.
+Use `/tmp/rm9-audited` for the whole-manifest replay at its original argument layout. Recompute orbit counts before using any shard count from an older run. The one-flip audited output is recorded below.
+
+## Audited replay: one-flip exclusion restored
+
+The corrected checker rejects all **94** size-fourteen representatives (17 and 8 opposite checks at local counts zero and one). It rejects 842 size-sixteen representatives with the stronger key. For the sole remaining manifest row, extras `3:+,21:+,42:+,70:+,88:−,93:+,107:+,117:−`, centered weight 65 and local count one, the old and corrected drivers both list exactly one positive-site case: the empty list. No positive-site orbit identification occurs for that row, so its original exact opposite rejection is unaffected and can be used. Total size-sixteen counts are still 52 and 791 representatives, with 36 and 430 checks and no survivors. Both representative manifests are unchanged.
+
+Thus the exclusion of **one flip at half-distance 160** is restored, using corrected or independently unaffected exact checks. The three-flip results are a separate coverage audit. The overall cap is unchanged, and the whole branch replay is not verified in Lean.
