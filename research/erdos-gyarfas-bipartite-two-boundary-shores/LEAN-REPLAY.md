@@ -1,0 +1,5 @@
+# General even-cycle identification lemma
+
+The standalone module `lean/MathProofs/ErdosGyarfas/ParityIdentification.lean` proves that identifying opposite-part vertices cannot introduce a new even simple-cycle length. It reconstructs a same-length original cycle by rotating to a merged vertex, lifting the path, and using alternating parity to ensure the two lifted endpoints agree. Its second main theorem proves minimum degree three when both opposite nonadjacent terminals have at least two neighbors and every other vertex has at least three; no common-neighbor condition is needed beyond opposite parts.
+
+On Lean 4.34.1, run `lean --stdin < lean/MathProofs/ErdosGyarfas/ParityIdentification.lean`. The exact standalone kernel runs exited 0, and the two main declarations use only standard axioms (propext, Classical.choice, Quot.sound). This verifies the parity-safe identification step, not all leaf-pruning cases, the full two-separator theorem, or the conjecture. Prior terminal identification in the cut-vertex setting appears in [iis:2611.00577](https://isitsolved.com/journal/2611.00577/a-lean-formalization-of-iis-2611-00573-and-individual).
