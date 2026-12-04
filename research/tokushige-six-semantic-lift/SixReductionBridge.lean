@@ -118,4 +118,16 @@ theorem lift_from_bounded (cap : Nat)
   exact claim xs.length xs rfl h
 
 #print axioms lift_from_bounded
+
+/-- Cap 94 is a partial computer-assisted result. This specialization does
+not discharge either the neutral-block premise or bounded solvability. -/
+theorem lift_from_94
+    (small : ∀ xs : List Col, xs.length%3=1 → xs.length≤94 → Solves xs)
+    (peel : ∀ xs : List Col, xs.length%3=1 → 94<xs.length →
+      ∃ (b s : List Col) (bs : List Mark) (d : Nat),
+        (b++s).Perm xs ∧ 0<d ∧ Neutral b bs d) :
+    ∀ xs : List Col, xs.length%3=1 → Solves xs :=
+  lift_from_bounded 94 small peel
+
+#print axioms lift_from_94
 end TokushigeSixReduction

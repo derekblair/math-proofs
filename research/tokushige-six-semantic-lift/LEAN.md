@@ -9,8 +9,8 @@ restores the original column order without changing any hue count.
 The general cap theorem makes two hypotheses explicit: every instance
 at or below the cap is solvable, and every larger instance admits a
 nonempty neutral block decomposition. It proves the all-length version
-by strong induction on length. This instantiates at cap 106 with the
-[separate computer-assisted combinatorial reduction](https://github.com/derekblair/math-proofs/blob/3c2e9888966c5a20e2ac09b34b4cf4124455cfde/research/tokushige-six-overlapping-fibers/PROOF.md),
+by strong induction on length. This now specializes to cap 94 with the
+[separate computer-assisted combinatorial reduction](../tokushige-six-94-cutoff/PROOF.md),
 but that fact is not discharged in this Lean source. The bounded
 six-row problem itself is also still open.
  
