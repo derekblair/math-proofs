@@ -1,6 +1,6 @@
 Lean 4.35.0; Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
 Command: lake env lean --trust=0 -DwarningAsError=true <absolute-path-to-Sorting.lean>
-Exit 0. SHA-256 (Sorting.lean): f1d573b6cdf1b89d4194f3b592f288c9130cf70eb28c10765bb5a180b1e3a80a
+Exit 0. SHA-256 (Sorting.lean): 114ba5cbc5db305a09028b9ce11a71b8dbce2b616ce37f11a033124492c15983
 
 'Mathproofs.MatrixExponent.Batcher.merge_count' depends on axioms: [propext, Quot.sound]
 'Mathproofs.MatrixExponent.Batcher.sort_count' depends on axioms: [propext, Quot.sound]
@@ -20,3 +20,8 @@ Exit 0. SHA-256 (Sorting.lean): f1d573b6cdf1b89d4194f3b592f288c9130cf70eb28c1076
  Classical.choice,
  Quot.sound]
 'Mathproofs.MatrixExponent.Batcher.execute_merge_bool_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.opposite_halves_cyclic_zeros' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_sort_bool_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_sort_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
