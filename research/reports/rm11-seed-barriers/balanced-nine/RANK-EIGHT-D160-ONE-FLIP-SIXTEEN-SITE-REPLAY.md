@@ -1,4 +1,4 @@
-# One flip is excluded at half-distance 160
+# One-flip coverage audit at half-distance 160
 
 > **Coverage audit: examination in progress.** The original opposite-side replay for sizes 14–16 used a positive-site orbit key that did not fix all extra sites. It could omit inequivalent cases. Any size 14–16 exclusion below is withdrawn until the strengthened key has been replayed over the full manifest. The independent affine-code counts, unsigned covers, scalar/radical filters, and results through size 13 are unchanged. The overall cap of 160 is unchanged.
 
@@ -63,3 +63,16 @@ The representative manifest in numeric tuple order has SHA-256 `bc200eebd48e9928
 Since the one-flip branch forces at least 21 unpaired sixteen-site directions, zero is a contradiction. This excludes the **one-flip branch at half-distance 160** in the two remaining rank-eight profiles. The overall bound stays 160 because other flip counts remain. The exhaustive screen and its geometric hypotheses are not yet verified in Lean.
 
 To finish the replay, pass the direct output from the command above through `rank-eight-d160-few-larger-radical-fast.cpp` with its admitted size range extended from `s<=14` to `s<=16` (argument `1`). Keep nonnegative pair capacities. Write each row as `1,k,e1,e2,s1,s2,0,e3,s3,...,e8,s8,w` with spaces instead of commas, sort and deduplicate exact rows, apply `/tmp/rm9-kernel-match 16`, then run every representative through the full checker using all fields except the last weight (assertions enabled).
+
+## Corrected orbit key
+
+The [patch generator](exploratory/rank-eight-d160-fix-extended-orbits.py) refines the coordinate color by the bits of **all** extra points and of the chosen peak. For a given ordering of the positive sites, record the sorted multiset of complete coordinate patterns: each pattern contains the fixed color and membership bits in those sites. Equality witnesses a coordinate permutation fixing every extra and the peak, and taking one ordered positive list to the other. Taking the canonical minimum over positive-site orderings covers unordered lists. Thus the orbit reduction is legitimate; it is not sufficient to include only the first five extra points. The colored relation-kernel reduction of signed support shapes is separate and unchanged.
+
+Generate the audited solver before running the commands above:
+
+```bash
+python3 rank-eight-d160-fix-extended-orbits.py rank-eight-d160-small-flip-size16-mean-prefix.cpp /tmp/rm9-audited.cpp
+g++ -O3 -std=c++20 /tmp/rm9-audited.cpp -o /tmp/rm9-audited
+```
+
+Use `/tmp/rm9-audited` for the whole-manifest replay at its original argument layout. Recompute orbit counts before using any shard count from an older run. Audited replay outputs are pending.
