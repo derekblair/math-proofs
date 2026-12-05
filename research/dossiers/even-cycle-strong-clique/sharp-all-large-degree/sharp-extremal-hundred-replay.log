@@ -1,0 +1,6 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Normalized replay stream SHA-256: 8cfb06d7f4052acd76f30c10c73b2081060998e2bcb0f16955e4ca48f454f6b0
+Kernel exit: 0; filtered axiom output:
+'StrongCliqueWeighted.sharp_gain_hundred_single_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.strong_clique_upper_hundred' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.strong_clique_attainment_hundred' depends on axioms: [propext, Classical.choice, Quot.sound]
