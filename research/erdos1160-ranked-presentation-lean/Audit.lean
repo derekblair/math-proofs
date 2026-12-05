@@ -1,0 +1,6 @@
+import RankedPresentation
+#check RankedPresentation.elementary_presentation
+#check RankedPresentation.bounded_presentation
+#print axioms RankedPresentation.baseRelations_card
+#print axioms RankedPresentation.elementary_presentation
+#print axioms RankedPresentation.bounded_presentation

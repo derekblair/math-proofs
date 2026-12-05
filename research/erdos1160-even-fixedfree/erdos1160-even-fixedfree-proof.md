@@ -1,0 +1,34 @@
+# An all-exponent fixed-point-free near-dyadic slice of Erdős #1160
+
+Let C(a) be the number of isomorphism types of groups G of order 3·2^a for which a Sylow 3-subgroup acts by conjugation without nonidentity fixed points on O₂(G). Then C(a)<f(2^(a+2)) for every integer a≥0. This is a proper structural slice of the hardest nearby even family, not a bound on all groups of order 3·2^a. No priority or Lean verification claim.
+
+## Reduction to a coprime fixed-free pair
+
+A Sylow 2-subgroup has index three. Its coset action quotient is C3 if it is normal and S3 otherwise. In the former case N=O₂(G) has order 2^a and G=N⋊C3. In the latter case the coset kernel is N=O₂(G) of order 2^(a−1), since S3 has no nontrivial normal 2-subgroup. The preimage M of A3 is normal and equal to N⋊〈q〉 with |q|=3. Frattini's argument gives G=M N_G(〈q〉), so choose a normalizing t outside M. Its action on 〈q〉 is inversion, as seen in S3, and t²∈N centralizes q. The fixed-point-free hypothesis implies t²=1; hence G=N⋊S3 where the specified order-three action σ and the automorphism τ from t satisfy τ²=1 and τστ⁻¹=σ⁻¹. These data give all groups counted, and the split presentation yields at most one type per realized data. If N=1 the hypothesis is vacuous and the same bounds below hold.
+
+Let 2^k=|N|. Its nonidentity elements occur in length-three orbits under σ, so 3 divides 2^k−1 and k is even. Consequently only the normal-Sylow branch is possible when a is even, and only the nonnormal branch when a is odd (if the latter fits a≥1).
+
+## Counting the fixed-free pairs (N,σ)
+
+By the classical fixed-point-free order-three theorem of [B. H. Neumann](https://doi.org/10.1007/BF01900516), N has nilpotency class at most two. Write B=N/[N,N] of order 2^u and D=[N,N] of order 2^w, so u+w=k and D is central abelian. The action of σ on B is fixed-free as well. Explicitly if nD is fixed, then the conjugate of 〈σ〉 by n lies in D⋊〈σ〉 and is a complement to D; by coprime complement conjugacy, some representative nd centralizes σ, which is possible only for the identity coset. The same argument applies to any σ-invariant quotient of N used below.
+
+On both abelian groups, σ−1 is invertible, so σ²+σ+1=0. Thus B,D are finite modules over the unramified quadratic extension O=Z₂[ζ₃]. This is a discrete valuation ring with uniformizer 2, and modules of bit-order u or w correspond to integer partitions of u/2 or w/2 by the invariant-factor theorem. In particular u,w are even and B has at most u/2 generators over O.
+
+The alternating commutator map B×B→D is Z-bilinear and σ-equivariant. Work modulo a sufficiently large common power of 2 and extend scalars from Z/2^m to O/(2^m), which is free and faithful. The polynomial X²+X+1 splits into roots ζ₃ and ζ₃² with unit difference, so each module splits into its + and − eigenspaces. These are the two scalar embeddings of its O-module, conjugate by the involution of the unramified extension. Each B eigenspace has at most u/2 generators and each D eigenspace has order 2^w; equivalently use the ring isomorphism O⊗_{Z₂}O ≅ O×O and reduce modulo 2^m. Equivariance sends (+,+) into −, (−,−) into +, and (+,−) into the nonexistent fixed eigenspace, hence zero. The conjugation symmetry determines the (−,−) map from the (+,+) map. Thus all equivariant commutators are determined by at most binomial(u/2,2) values in a group of order 2^w. This gives at most 2^[w·binomial(u/2,2)] options.
+
+For each abelian cyclic-factor generating list of B (at most u generators), the power of each chosen lift corresponding to its cyclic factor order has at most |D| options. Given these powers and the commutators, the central extension is specified: add central D relations, lifted commutators and power equations so that normal forms have at most |B||D| choices. Every realized datum then presents the corresponding N. Finally for a fixed N with fixed maps on B,D, lifts of σ to Aut(N) are conjugate in the kernel of Aut(N)→Aut(B)×Aut(D). This kernel is a 2-group: it embeds into Hom(B,D) by recording the multiplier of each lift, since it fixes B and central D pointwise. Apply Schur–Zassenhaus to the pullback along the order-three action map. Consequently, with p(j) the partition function, the number of pairs (N,σ) is at most
+`S(k)=Σ_{u even,0≤u≤k} p(u/2)p((k−u)/2)·2^[(k−u)(binomial(u/2,2)+u)] .`
+
+## Counting the involution in the nonnormal branch
+
+The action on V=N/Φ(N) is fixed-free by the same coprime lifting, hence V is F₄^t of binary dimension 2t. An inverting involution on V is semilinear of order two for the nontrivial field automorphism. Every such involution is conjugate in GL(t,4) to coordinate Frobenius: its fixed F₂ subspace spans V over F₄ by writing each vector in terms of its sum with its conjugate and a corresponding weighted sum using a scalar of trace one; an F₂-independent fixed list is F₄-independent by conjugating any F₄ relation. Thus there are exactly |GL(t,4)|/|GL(t,2)| possibilities.
+
+For each possible induced map on V, two realized lifts τ differ by an automorphism centralizing σ and trivial on V. Choose a binary generating basis of V as t pairs (x_i,σx_i), possible over F₄. Lift each first member and use its actual σ-image as the second lift. By Burnside's basis theorem these lifts generate N. An automorphism in the given fiber is determined by the t first images, since it commutes with σ; each lies in a fixed Frattini coset of size 2^(k−2t). Therefore multiply S(k) by at most
+`T(k)=max_{0≤t≤k/2} (|GL(t,4)|/|GL(t,2)|)·2^[t(k−2t)]`
+in the nonnormal branch. The identity dimension t=0 has ratio one.
+
+## Comparison and replay
+
+Each partition count is at most 2 raised to its argument (replace partitions by ordered compositions with a harmless zero convention). Also binomial(u/2,2)≤u²/8 and wu≤k²/4; the maximum of wu²/8 is k³/54. Therefore S(k)≤2^[k³/54+k²/4+3k/2], using k+1≤2^k. The GL ratio is at most 2^(t²+2), from |GL(t,2)|≥2^(t²−2) and |GL(t,4)|≤2^(2t²). Thus T(k)≤2^(k²/4+2), and a conservative bound on both branches together is 2^[a³/54+a²/2+3a/2+3]. Higman's explicit lower log-exponent Q(a+2)=2a³/27−8a/9−32/27 exceeds that for every a≥13: multiply the difference by 108 and substitute a=13+x to get 6x³+180x²+1380x+250>0.
+
+For a=0,…,12 replay the exact S(k) and T(k) expressions with the appropriate parity, comparing with known dyadic counts through order 2^10 (Conway–Dietrich–O'Brien, corrected Burrell 1024 count) and the exact Higman lower E(m) thereafter, as in the prior odd proofs. The exact replay checks every small exponent and the tail polynomial `python3 erdos1160-even-fixedfree-control.py`. This uses the published class-two theorem as an input; the even conjecture remains open outside the stated slice.

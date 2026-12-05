@@ -1,0 +1,11 @@
+{"bad":[],"minimum":25,"exponents":448,"first":0,"mapRows":7567952,"fRows":205146648,"baseRows":854179424}
+q4 shift 10, finite 0..447 PASS
+{"bad":[],"minimum":59,"exponents":448,"first":0,"mapRows":7567952,"fRows":205146648,"baseRows":854179424}
+q4 shift 12, finite 0..447 PASS
+{"bad":[],"minimum":76,"exponents":448,"first":0,"mapRows":7567952,"fRows":205146648,"baseRows":854179424}
+q4 shift 14, finite 0..447 PASS
+low 199406971543391/2773475131392000 (294, 294)
+quartic H10 analytic PASS 2/5 230449/6272000 2141084093/21168000000 1961529/32000000 48747285917/21168000000
+quartic H12 analytic PASS 2/5 115287/3136000 8325225917/21168000000 1522553/24000000 37842825917/21168000000
+quartic H14 analytic PASS 2/5 32957/896000 114456994993/105840000000 480101/8000000 79750761917/21168000000
+quartic unified analytic 448 onward PASS

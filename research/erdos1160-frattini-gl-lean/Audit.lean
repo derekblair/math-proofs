@@ -1,0 +1,8 @@
+import FrattiniGL
+#check FrattiniGL.quotient_aut_card
+#check FrattiniGL.nilpotent_quotient_divisibility
+#print axioms FrattiniGL.quotient_aut_card
+#print axioms FrattiniGL.aut_dvd_gl_product
+#print axioms FrattiniGL.quotient_card_dvd_aut_of_self_centralizing
+#print axioms FrattiniGL.quotient_dvd_factor_gl
+#print axioms FrattiniGL.nilpotent_quotient_divisibility

@@ -1,0 +1,7 @@
+{"bad":[],"minimum":18,"exponents":203,"first":53,"mapRows":1422528,"fRows":21504672,"baseRows":92269184}
+q5 finite 53..255 PASS
+q5 analytic tail PASS 32409/102400 7307667/163840000 865377/160000 833416691/110592000
+9 33 65 True
+10 46 90 True
+11 103 118 True
+q5 small a9..11 PASS

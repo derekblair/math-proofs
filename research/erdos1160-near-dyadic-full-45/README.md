@@ -1,0 +1,5 @@
+# Exact near-dyadic comparison at exponent 45
+
+The [proof](proof.md) and [ordered exact receipts](REPLAY.log) certify $g(3\cdot 2^{45})<g(2^{47})$, completing the finite exact-order prefix $0\le a\le45$ together with the [preceding packet](../erdos1160-near-dyadic-full-44/README.md). The normalized undoubled bound is strictly below $102042/10^{24}$; even twice this amount is below the available reserve. The three guarded runs count 506,895,360 exact integer-power operations in total. The prior separate full tail from $2^{20}$ still leaves the finite gap $46\le a<2^{20}$. No cumulative count, general Erdős #1160 solution, asymptotic priority, or Lean verification is claimed.
+
+Use `sh run-cold-check.sh` to replay all three exact guarded source controllers from pinned bytes and compare their ordered terminal excerpts (not the full diagnostic output). This can take many minutes. `python3 receipt-check.py REPLAY.log REPLAY.log` validates the pinned excerpt format and its exact arithmetic bound without rerunning the controllers.
