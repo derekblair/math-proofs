@@ -8,10 +8,10 @@ public import K4D9S.SCCBridge
 
 /-!
 K4D9B.DL.Bridge — B3 item 5 `DeltaLe3` at the graph level (native, Neon review pending). For a strong clique `C` of a
-C₈-free `G` with 7-sparse `C` and a vertex set `Q` with `5 ≤ |Q| = n ≤ 11`: if the `n`-vertex DeltaLe3 trees refute
-every max-degree `D ∈ [4, n-1]` (`Ref n D (starL [1..D]) (starL [D+1..n-1])`), then some vertex of `Q` has at most 3
+C₈-free `G` with 7-sparse `C` and a vertex set `Q` with `5 ≤ |Q| = n ≤ 11` whose `C[Q]`-degrees are ≤ `Dm` and with
+`e(C[Q]) ≥ E`: if the `n`-vertex DeltaLe3 trees refute every max-degree `D ∈ [4, min(Dm, n-1)]` (`Ref n D (starL [1..D]) (starL [D+1..n-1])`), then some vertex of `Q` has at most 3
 `C`-neighbours in `Q`. Labelling: 0 ↦ a vertex `v₀` of maximum `C[Q]`-degree `D`, 1..D ↦ its neighbours, the rest ↦ its
-non-neighbours. Leaves: 8-cycles (C₈-freeness), 9..11-cycles (`K4D9S.SCC.sc_no_cyc`), two disjoint K₄ (`two_k4`),
+non-neighbours. Leaves: 8-cycles (C₈-freeness), 9..15-cycles (`K4D9S.SCC.sc_no_cyc`), two disjoint K₄ (`two_k4`),
 K₅−e + K₃ (`k5m_k3`), 7 vertices with ≥ 18 edges (7-sparsity).
 -/
 
@@ -84,11 +84,14 @@ theorem getD_inj {c : List ℕ} (hnd : c.Nodup) {i j : ℕ} (hi : i < c.length) 
 
 open Classical in
 /-- **DeltaLe3, refutation form** -/
-theorem dl_false (n : ℕ) (h5 : 5 ≤ n) (hn : n ≤ 11) (G : SimpleGraph V) (hC8 : IsC2kFree G 4)
+theorem dl_false (n : ℕ) (h5 : 5 ≤ n) (hn : n ≤ 15) (G : SimpleGraph V) (hC8 : IsC2kFree G 4)
     (C : Finset (Sym2 V)) (hC : CCKP43M.IsStrongCliqueSet G C)
     (hsp : ∀ K : Finset V, K.card = 7 → (inK C K).card ≤ 17) (Q : Finset V) (hQ : Q.card = n)
     (E : ℕ) (hE : E ≤ (inK C Q).card)
-    (hrefs : ∀ D, 4 ≤ D → D ≤ n - 1 → Ref n D E (starL (List.range' 1 D)) (starL (List.range' (D + 1) (n - 1 - D))))
+    (Dlo : ℕ) (hlo : ∀ D, 4 ≤ D → D < Dlo → n * D < 2 * E)
+    (Dm : ℕ) (hdm : ∀ v ∈ Q, (Q.filter ((edgeInducedGraph G C hC.1).Adj v)).card ≤ Dm)
+    (hrefs : ∀ D, 4 ≤ D → Dlo ≤ D → D ≤ Dm → D ≤ n - 1 →
+      Ref n D E (starL (List.range' 1 D)) (starL (List.range' (D + 1) (n - 1 - D))))
     (hmin : ∀ v ∈ Q, 4 ≤ (Q.filter ((edgeInducedGraph G C hC.1).Adj v)).card) : False := by
   classical
   set H := edgeInducedGraph G C hC.1 with hH
@@ -116,6 +119,23 @@ theorem dl_false (n : ℕ) (h5 : 5 ≤ n) (hn : n ≤ 11) (G : SimpleGraph V) (h
     rw [← hQ, hQe, Finset.card_insert_of_notMem (by simp [hv0N, hv0M]),
       Finset.card_union_of_disjoint (Finset.disjoint_left.2 hNM)]; omega
   have hD4 : 4 ≤ D := hmin v0 hv0
+  have hDlo : Dlo ≤ D := by
+    by_contra hlt
+    push_neg at hlt
+    have hEq : inK C Q = inducedEdges H Q := by
+      ext x
+      induction x using Sym2.ind with
+      | _ a b =>
+        simp only [inK, inducedEdges, Finset.mem_filter, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
+        rfl
+    have h2 : 2 * (inK C Q).card ≤ ∑ x ∈ Q, (Q.filter (H.Adj x)).card := by
+      rw [hEq]; exact (K4D10F.two_le_sum H Q).trans (Finset.sum_le_sum (fun x _ => K4D10W.edgesAt_le H Q x))
+    have h3 : ∑ x ∈ Q, (Q.filter (H.Adj x)).card ≤ Q.card * D := by
+      have := Finset.sum_le_card_nsmul Q (fun x => (Q.filter (H.Adj x)).card) D (fun x hx => hmax x hx)
+      simpa using this
+    have h4 := hlo D hD4 hlt
+    rw [hQ] at h3
+    omega
   have hlN : N.toList.length = D := Finset.length_toList N
   have hlM : M.toList.length = n - 1 - D := by rw [Finset.length_toList]; omega
   have hmemN : ∀ j < D, N.toList.getD j v0 ∈ N := fun j hj => by
@@ -196,7 +216,7 @@ theorem dl_false (n : ℕ) (h5 : 5 ≤ n) (hn : n ≤ 11) (G : SimpleGraph V) (h
       e (c.getD i 0) = e (c.getD j 0) → i = j := fun c hnd hlt i hi j hj h =>
     getD_inj hnd hi hj (heinj _ (getD_lt_of hlt hi) _ (getD_lt_of hlt hj) h)
   have hHG : H ⊑ G := ⟨Copy.ofLE _ _ hsc.1⟩
-  refine hrefs D hD4 (by omega) g ⟨fun a b => ?_, fun a => ?_, fun v hv => ?_, fun v hv => ?_,
+  refine hrefs D hD4 hDlo (hdm v0 hv0) (by omega) g ⟨fun a b => ?_, fun a => ?_, fun v hv => ?_, fun v hv => ?_,
     fun c hc => ?_, fun a b hab => ?_, fun a b hab => ?_, fun s hs => ?_, ?_⟩ ?_
   · apply Bool.eq_iff_iff.2; rw [hgt, hgt]
     exact ⟨fun h => ⟨h.2.1, h.1, h.2.2.symm⟩, fun h => ⟨h.2.1, h.1, h.2.2.symm⟩⟩
@@ -362,6 +382,23 @@ theorem dl_false (n : ℕ) (h5 : 5 ≤ n) (hn : n ≤ 11) (G : SimpleGraph V) (h
         rcases hF with ⟨rfl, hy1, hy2⟩ | ⟨rfl, hx1, hx2⟩
         · rw [he0] at hadj; exact (Finset.mem_filter.1 (heM y (by omega) (by omega))).2.2 hadj
         · rw [he0] at hadj; exact (Finset.mem_filter.1 (heM x (by omega) (by omega))).2.2 hadj.symm
+
+open Classical in
+theorem cdeg_le_card (G : SimpleGraph V) (C : Finset (Sym2 V)) (hC : CCKP43M.IsStrongCliqueSet G C) (Q : Finset V)
+    (v : V) (hv : v ∈ Q) : (Q.filter ((edgeInducedGraph G C hC.1).Adj v)).card ≤ Q.card - 1 := by
+  rw [← Finset.card_erase_of_mem hv]
+  refine Finset.card_le_card (fun w hw => ?_)
+  obtain ⟨hwQ, hadj⟩ := Finset.mem_filter.1 hw
+  exact Finset.mem_erase.2 ⟨fun h => (edgeInducedGraph G C hC.1).loopless.irrefl v (h ▸ hadj), hwQ⟩
+
+open Classical in
+theorem cdeg_le_degree (G : SimpleGraph V) [DecidableRel G.Adj] (C : Finset (Sym2 V))
+    (hC : CCKP43M.IsStrongCliqueSet G C) (Q : Finset V) (v : V) :
+    (Q.filter ((edgeInducedGraph G C hC.1).Adj v)).card ≤ G.degree v := by
+  rw [← card_neighborFinset_eq_degree]
+  refine Finset.card_le_card (fun w hw => ?_)
+  rw [mem_neighborFinset]
+  exact edgeInducedGraph_le G C hC.1 (Finset.mem_filter.1 hw).2
 
 end K4D9B.DL
 end

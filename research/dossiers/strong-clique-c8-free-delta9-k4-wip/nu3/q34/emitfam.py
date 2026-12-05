@@ -99,7 +99,9 @@ else:
     s += '  have hm : (i, j) ∈ LALL := by\n    rcases h1 with h1 | h1\n    · omega\n    · exact List.contains_iff_mem.1 h1\n'
     s += '  have key : ∀ p ∈ LALL, (%s) p := by\n' % P
 s += '    intro p hp\n    simp only [LALL, %sList.mem_append] at hp\n' % ('' if RS is None else '%s.LALL, ' % lm)
-s += '    rcases hp with %s\n' % ' | '.join('hp' for _ in chunks)
+_pat = 'hp'
+for _ in chunks[1:]: _pat = '(' + _pat + ' | hp)'
+s += '    rcases hp with %s\n' % _pat  # List.mem_append on a left-nested ++ gives left-nested ∨
 s += ''.join('    · exact %s.ok p hp\n' % c for c in chunks)
 s += '  exact key _ hm\n\nend %s\nend\n' % ns
 wr(ns, s)

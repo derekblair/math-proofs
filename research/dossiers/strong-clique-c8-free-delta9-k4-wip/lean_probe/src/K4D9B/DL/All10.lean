@@ -17,7 +17,7 @@ open SimpleGraph KGen K4D10F
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-theorem refs10 : ∀ D, 4 ≤ D → D ≤ 10 - 1 → Ref 10 D 0 (starL (List.range' 1 D)) (starL (List.range' (D + 1) (10 - 1 - D))) := by
+theorem refs10 : ∀ D, 4 ≤ D → D ≤ 9 → Ref 10 D 0 (starL (List.range' 1 D)) (starL (List.range' (D + 1) (10 - 1 - D))) := by
   intro D h4 hD
   interval_cases D
   · exact K4D9B.DL.N10D4.top'
@@ -34,7 +34,8 @@ theorem deltaLe3_10 (G : SimpleGraph V) (hC8 : IsC2kFree G 4) (C : Finset (Sym2 
     ∃ v ∈ Q, (Q.filter ((edgeInducedGraph G C hC.1).Adj v)).card ≤ 3 := by
   by_contra h
   push_neg at h
-  exact dl_false 10 (by decide) (by decide) G hC8 C hC hsp Q hQ 0 (Nat.zero_le _) refs10 (fun v hv => h v hv)
+  exact dl_false 10 (by decide) (by decide) G hC8 C hC hsp Q hQ 0 (Nat.zero_le _) 4 (by decide) 9
+    (fun v hv => by have := cdeg_le_card G C hC Q v hv; omega) (fun D _ h4 hD _ => refs10 D h4 hD) (fun v hv => h v hv)
 
 end K4D9B.DL
 end

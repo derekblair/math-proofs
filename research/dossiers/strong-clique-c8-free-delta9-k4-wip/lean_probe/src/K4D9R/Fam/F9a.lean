@@ -20,16 +20,16 @@ universe u
 
 def LALL : List (Nat) := K4D9R.Fam.F9a.K0.LK ++ K4D9R.Fam.F9a.K1.LK ++ K4D9R.Fam.F9a.K2.LK ++ K4D9R.Fam.F9a.K3.LK ++ K4D9R.Fam.F9a.K4.LK ++ K4D9R.Fam.F9a.K5.LK ++ K4D9R.Fam.F9a.K6.LK
 
-theorem chk : (List.range 247).all (fun j => LALL.contains j) = true := by decide +kernel
+theorem chk : LALL = List.range 247 := by decide +kernel
 
 theorem fam : ∀ j < L9a.length, ClassDone.{u} 9 (adjR (L9a.getD j [])) := by
   intro j hj
   have hl : L9a.length = 247 := by decide +kernel
-  have hm : j ∈ LALL := List.contains_iff_mem.1 (List.all_eq_true.1 chk j (List.mem_range.2 (by omega)))
+  have hm : j ∈ LALL := chk ▸ List.mem_range.2 (by omega)
   have key : ∀ p ∈ LALL, (fun j => ClassDone.{u} 9 (adjR (L9a.getD j []))) p := by
     intro p hp
     simp only [LALL, List.mem_append] at hp
-    rcases hp with hp | hp | hp | hp | hp | hp | hp
+    rcases hp with ((((((hp | hp) | hp) | hp) | hp) | hp) | hp)
     · exact K4D9R.Fam.F9a.K0.ok p hp
     · exact K4D9R.Fam.F9a.K1.ok p hp
     · exact K4D9R.Fam.F9a.K2.ok p hp
