@@ -1,0 +1,22 @@
+=== Structured Constructions + 5-Vertex-Cover Adversarial Search (Delta = 6..14) ===
+Delta | 5D-10 | HairyK5 | HairyK5+sib | G3(t) | 5VC-Search | Best 5VC details (n, |E(G[U])|, |E(H[U])|, |E(G)|, |E(H)|)
+    6 |    20 |      20 |          20 |    19 |         20 | (15, 10, 10, 20, 20)
+    7 |    25 |      25 |          25 |    23 |         25 | (20, 10, 10, 25, 25)
+    8 |    30 |      30 |          30 |    27 |         30 | (25, 10, 10, 30, 30)
+    9 |    35 |      35 |          35 |    31 |         35 | (30, 10, 10, 35, 35)
+   10 |    40 |      40 |          40 |    35 |         40 | (35, 10, 10, 40, 40)
+   11 |    45 |      45 |          45 |    39 |         45 | (40, 10, 10, 45, 45)
+   12 |    50 |      50 |          50 |    43 |         50 | (45, 10, 10, 50, 50)
+   13 |    55 |      55 |          55 |    47 |         55 | (50, 10, 10, 55, 55)
+   14 |    60 |      60 |          60 |    51 |         60 | (55, 10, 10, 60, 60)
+
+=== Testing K_{a, b} and C_5 / K_4 blow-ups (C_6-free) for Delta = 6..14 ===
+  Delta= 6: 5D-10=20, max C6-free C5-blowup=13, max bip C6-free=16
+  Delta= 7: 5D-10=25, max C6-free C5-blowup=15, max bip C6-free=19
+  Delta= 8: 5D-10=30, max C6-free C5-blowup=17, max bip C6-free=22
+  Delta= 9: 5D-10=35, max C6-free C5-blowup=19, max bip C6-free=25
+  Delta=10: 5D-10=40, max C6-free C5-blowup=21, max bip C6-free=28
+  Delta=11: 5D-10=45, max C6-free C5-blowup=23, max bip C6-free=31
+  Delta=12: 5D-10=50, max C6-free C5-blowup=25, max bip C6-free=34
+  Delta=13: 5D-10=55, max C6-free C5-blowup=27, max bip C6-free=37
+  Delta=14: 5D-10=60, max C6-free C5-blowup=29, max bip C6-free=40
