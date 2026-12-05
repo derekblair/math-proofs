@@ -1,0 +1,13 @@
+depth 1 reset path 11
+depth 1 reset path 14
+depth 2 reset path 121
+depth 2 reset path 154
+depth 3 reset path 1331
+depth 3 reset path 1694
+exact heights 14 190
+two-digit macro path 148 its square 21904
+strict rational log upper 27 11 437 -5663544173 / 10^12
+strict rational log upper 5 5 19 -19966122700 / 10^12
+strict rational log upper 5 1 23 -8952643331 / 10^12
+strict rational log upper 27 11 437 -1972999 / 10^12
+strict rational macro log upper -620575 / 10^12
