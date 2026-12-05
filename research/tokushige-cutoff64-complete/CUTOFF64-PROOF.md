@@ -17,3 +17,5 @@ A longer five-row array restricts to 23 positions and inherits a neutral block. 
 Run `bash cold-toku64.sh` beside the packet archives (or all their parts), with GNU C++20 and Python 3. It checks every archived file, rebuilds the phase and orbit tools, cold-replays the full finite phase cover and both terminal ledgers, and compares their exact logs. It audits the stored terminal evidence rather than recomputing every raw candidate. The supplied literal solvers, atlas, key lists, input and terminal rosters enable regenerating those reports; inherited key selection depends on the cited pinned prior packets. Run with `COLD_PHASE=0` to omit only the large phase replay and quickly check the terminal ledger. No network is needed for the packaged receipt audit.
 
 Run metadata: P=8 phase pivots, 1,483,393,126 phase words, 0 uncovered.
+
+The separate `Cutoff64.lean` formalizes the integer cutoff and the preservation of all row/shift discrepancy inequalities under an assumed balanced block. Official Lean 4.34.1 checked it, with the attached axiom audit. It does not formalize the computer-assisted width-23 premise or construct the three difference fibers.
