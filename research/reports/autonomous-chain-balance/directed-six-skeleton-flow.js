@@ -1,0 +1,11 @@
+// Pure V8/Node; integer directed-flow replay on representative six-run skeletons.
+console.log(JSON.stringify((()=>{
+const fixtures=[[[116,104,96,64,0,64,0],[0,1,2,3,4,5],[0,1,2,3,4,6]],[[104,148,128,64,128,64,0,0],[0,1,3,4,5,7],[0,2,3,4,6,7]],[[1018,736,832,912,768,576,512,0,512,0],[0,2,3,5,7,8],[1,2,4,6,7,9]],[[122,112,64,32,64,0,0],[0,2,3,4,5,6],[1,2,3,4,5,6]],[[1018,864,576,912,768,576,512,0,512,0],[0,2,3,5,7,8],[1,2,4,6,7,9]],[[218,208,32,192,128,0,128,0],[0,2,3,4,5,6],[1,2,3,4,5,7]]], weights=[[[2,3,1],[3,4,1],[4,5,1]],[[0,1,4],[2,3,6],[2,5,1],[3,4,4],[4,5,6],[6,7,4]],[[1,2,1],[2,3,1],[3,5,1]],[[1,2,1],[2,3,1],[3,4,1]],[[1,2,1],[2,3,1],[3,5,1]],[[1,2,142],[2,3,132],[2,4,43],[3,4,104],[3,5,67],[4,5,72],[4,6,4],[5,6,78]]];
+function verify([A,L,H],W){let n=A.length,F=(1<<n)-1,D=A.map((_,i)=>A.reduce((a,r,j)=>a|((r>>i&1)<<j),0)),E=[];function gen(I,e){if(I===F){E.push(e);return}for(let j=0;j<n;j++)if(!(I>>j&1)&&!(D[j]&~I))gen(I|1<<j,e+j)}gen(0,"");let N=E.length,map=new Map(E.map((e,i)=>[e,i])),P=H.slice(0,-1).map((u,i)=>[u,L[i+1]]),arcs=[];
+for(let i=0;i<N;i++)for(let [u,v] of P)if(E[i].indexOf(u+"")<E[i].indexOf(v+"")){let t=E[i].replace(u+"","X").replace(v+"",u+"").replace("X",v+""),j=map.get(t);if(j!==undefined)arcs.push([i,j]);}
+let score=E.map(e=>W.reduce((s,[x,y,c])=>s+c*(3*(e.indexOf(y+"")<e.indexOf(x+""))-1),0)),need=score.reduce((s,w)=>s+Math.max(0,-w),0),S=N,T=N+1,G=Array.from({length:N+2},()=>[]);function edge(i,j,c){G[i].push({j,c,r:G[j].length});G[j].push({j:i,c:0,r:G[i].length-1})}
+for(let [i,j] of arcs)edge(i,j,need);for(let i=0;i<N;i++){if(score[i]<0)edge(S,i,-score[i]);if(score[i]>0)edge(i,T,score[i]);}
+let flow=0;while(true){let lv=Array(N+2).fill(-1),queue=[S];lv[S]=0;for(let i=0;i<queue.length;i++)for(let q of G[queue[i]])if(q.c>0&&lv[q.j]<0){lv[q.j]=lv[queue[i]]+1;queue.push(q.j)}if(lv[T]<0)break;let next=Array(N+2).fill(0);function dfs(i,f){if(i===T)return f;for(;next[i]<G[i].length;next[i]++){let q=G[i][next[i]];if(q.c<=0||lv[q.j]!==lv[i]+1)continue;let h=dfs(q.j,Math.min(f,q.c));if(h){q.c-=h;G[q.j][q.r].c+=h;return h}}return 0}for(let h;(h=dfs(S,need));)flow+=h;}
+return {n,words:N,arcs:arcs.length,need,flow,pass:need===flow};}
+return fixtures.map((f,i)=>verify(f,weights[i]));
+})()));
