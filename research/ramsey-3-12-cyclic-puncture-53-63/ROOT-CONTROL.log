@@ -1,0 +1,48 @@
+n=53 all=24155 maximal=962 maxdeg=18 contenders=0 representatives=0
+n=54 all=43936 maximal=1123 maxdeg=27 contenders=0 representatives=0
+n=55 all=36109 maximal=1436 maxdeg=22 contenders=0 representatives=0
+n=56 all=66470 maximal=1830 maxdeg=28 contenders=0 representatives=0
+n=57 all=35857 maximal=1161 maxdeg=18 contenders=0 representatives=0
+n=58 all=101368 maximal=2332 maxdeg=29 contenders=0 representatives=0
+n=59 all=63685 maximal=1972 maxdeg=20 contenders=0 representatives=0
+n=60 all=112914 maximal=2581 maxdeg=30 contenders=0 representatives=0
+n=61 all=87382 maximal=2505 maxdeg=20 contenders=0 representatives=0
+n=62 all=196186 maximal=3736 maxdeg=31 contenders=0 representatives=0
+mask 5276170
+mask 5541890
+mask 8946188
+mask 25690692
+mask 9211908
+mask 50463312
+n=63 all=89272 maximal=2301 maxdeg=20 contenders=36 representatives=6
+literal n=53 dmax=11 goal=12 representatives=0
+literal n=54 dmax=11 goal=12 representatives=0
+literal n=55 dmax=11 goal=12 representatives=0
+literal n=56 dmax=11 goal=12 representatives=0
+literal n=57 dmax=11 goal=12 representatives=0
+literal n=58 dmax=12 goal=13 representatives=0
+literal n=59 dmax=12 goal=13 representatives=0
+literal n=60 dmax=12 goal=13 representatives=0
+literal n=61 dmax=12 goal=13 representatives=0
+literal n=62 dmax=13 goal=13 representatives=0
+mask 5276170
+mask 5541890
+mask 8946188
+mask 9211908
+mask 25690692
+mask 50463312
+literal n=63 dmax=13 goal=14 representatives=6
+mask 5276170: spectral squared margin > 2.48
+mask 5541890: spectral squared margin > 2.34
+mask 8946188: spectral squared margin > 2.41
+mask 25690692: spectral squared margin > 2.65
+mask 9211908: spectral squared margin > 2.28
+mask 50463312: spectral squared margin > 2.31
+Certified all six cyclic parent representatives; no possible deletion set.
+mask 5276170: spectral squared margin > 2.48
+mask 5541890: spectral squared margin > 2.34
+mask 8946188: spectral squared margin > 2.41
+mask 25690692: spectral squared margin > 2.65
+mask 9211908: spectral squared margin > 2.28
+mask 50463312: spectral squared margin > 2.31
+Certified all six cyclic parent representatives; no possible deletion set.
