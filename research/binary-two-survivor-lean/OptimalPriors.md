@@ -1,0 +1,13 @@
+# All optimizing priors for the two-survivor channel
+
+This is a written consequence of the exact n≥2 optimum and its strict minimizer, not part of the kernel-checked Lean endpoint. The accompanying independent `SmallRatioStrict.lean` checks the exact integer strict off-balance comparisons for n=2…7 without axioms.
+
+Let j=floor(n/2), let (u,v,s) be the probabilities of 00,11,and mixed at weight j, and let Q=(a,b,b,a) be the optimal dual. Put h=b/s. From the tight equality
+H(u,v,s)=(log₂ a−log₂ b)s and H(u,v,s)≥−s log₂s, obtain b/a≤s, hence h≤a.
+
+For n≥8 the proof of the balanced minimizer in the two-survivor dossier is strict off balance. Its g(2)>0 and concavity give g(b)>0 for every real b with 2≤b<n/2. The ratio strictly increases with imbalance there, and the b=1 comparison is already strict. For n≤7 clear positive powers as in the earlier proof; `SmallRatioStrict.lean` independently checks all strict comparisons excluding the balanced counts j,n−j. Thus precisely these balanced weights minimize the ratio.
+
+The equality case in the information-radius identity is exact: D(output||Q)=0 requires output=Q (the scalar log inequality is strict except at ratio one, with the zero mass case handled separately), and every supported input row must attain the common dual divergence. A nonconstant row ties iff its weight minimizes the ratio and the two mixed orientations do not both occur, because the entropy excess of the mixed split is s h₂(t/s). No split means every zero precedes every one or vice versa. Constants always tie. Conversely a prior supported on these tied rows with marginal Q is optimal.
+
+- Even n: the two constant words and the ascending and descending words of weight n/2 are the four tied words. The mixed masses force both nonconstant weights to be h; since u=v, both constant weights are necessarily 1/2−h. Hence the optimal prior is unique.
+- Odd n: the two constants and both orientations at each of the two complementary balanced weights yield six tied words. Each orientation's prior weights sum to h, and may be split arbitrarily. If x,y∈[0,h] are the weights assigned to the smaller duty in ascending and descending orientation, the constant-0 weight must be a−u(x+y)−v(2h−x−y); the constant-1 weight is the complementary formula exchanging u,v. These are nonnegative for the full square because h≤a and max(u,v)≤1/2. To see the last inequality, the larger balanced count is ceil(n/2)≤(n+1)/2, giving its diagonal probability at most (n+1)/(4n)≤1/2. The weights then sum to one because the marginal Q has total mass one. This square parameterizes all optimal priors.
