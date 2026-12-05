@@ -29,3 +29,27 @@ for p2 in range(13):
                             assert p2==p3==n000==n001==R==T==0
                             guarded+=1
 print('conservative integer profiles',tested,'guarded survivors',guarded)
+
+# Independently enumerate the digit profiles for at most one unguarded 001.
+from itertools import combinations_with_replacement
+words=[''.join(map(str,w)) for w in combinations_with_replacement(range(3),3)]
+digit={w:tuple(w.count(str(i)) for i in range(3)) for w in words}
+def profiles(W,n,slots,head=()):
+    if not W:
+        if n==0 and slots==(0,0,0):yield dict(head)
+        return
+    w=W[0]
+    for c in range(n+1):
+        r=tuple(x-c*y for x,y in zip(slots,digit[w]))
+        if min(r)<0:break
+        yield from profiles(W[1:],n-c,r,head+((w,c),) if c else head)
+found={0:[],1:[]}
+for b in range(2):
+    for p2 in range(2):
+        p1=24-2*p2;p0=32-p1-p2
+        for x in profiles([w for w in words if w!='000'],24,(3*p0,2*p1,p2)):
+            G=x.get('001',0)-b
+            if not 0<=G<=2*(x.get('012',0)+x.get('022',0)):continue
+            found[b].append(x)
+assert found=={0:[{'011':24}],1:[{'001':1,'011':22,'111':1},{'001':3,'011':20,'012':1}]},found
+print('roster if at most one unguarded 001',found)

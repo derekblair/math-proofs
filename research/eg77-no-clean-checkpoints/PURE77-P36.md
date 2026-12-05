@@ -21,3 +21,11 @@ Write R=n012 and T=n022. If every 001 had a high guard, the 000 restriction give
 In the conditional all-011 case the core has an exact alternative description. The 24 cubic plus points form a simple 2-factor, since each type-one line supplies one edge through its two cubic neighbors. Each cycle length is at least five because its corresponding cycle in the incidence graph is twice as long. Subdivide all 24 edges once to restore the type-one lines. The 12 deficient plus points pair those 24 type-one lines, giving a perfect matching whose edges are each subdivided once. The eight type-zero lines partition the original 24 points into disjoint triples, each with a new common neighbor. Conversely these data recover the incidence graph and its degree profile; the resulting graph still has to pass the C4/C6/C8/C16 exclusions. The support count is 26 cycle-length partitions before these remaining tests. This is a potential exact search parameterization, not a claim to have exhausted the partitions.
 
 Run the companion control to check the small exterior inequalities, the aggregate guard implication, and the partition count.
+
+## If there is at most one unguarded 001
+
+Let B count 001 roots having no high guard, and G count the guarded 001 roots. The same incidence estimate gives G+3n000≤2(R+T); hence the sum of cubic word digits is at least 48−B+n000−R. Comparing it with 48−2p2−6p3 gives
+
+`B ≥ n000 + 2p2 − R + 6p3 ≥ n000 + p2 + 2T + 6p3,`
+
+since p2≥R+2T. In particular, a 000 forces at least five unguarded 001 roots: it forces T≥1 and p2≥2. For B=1, there is no 000, T=p3=0 and p2≤1. If p2=0, there are no high guards, so there is exactly one 001. Slots only use 0 and 1. With 24 cubic words and sum 48, the remaining words are 22 copies of 011 and one 111. If p2=1, then R=1 is forced and the same bound is sharp. There must be two guarded 001 in addition to the unguarded one; otherwise the digit sum is already too large. The sole 012 consumes the type-two slot, and the other 20 words are 011. These two guarded 001 share the unique zero line of the sole 012. The table is a necessary roster reduction, not a contradiction for either roster.
