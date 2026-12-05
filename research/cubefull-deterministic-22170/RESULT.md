@@ -1,3 +1,7 @@
+# Withdrawn: arithmetic audit hold
+
+This packet is not a valid global certificate for 0.22170. Two transposed branches recover the cube base, which need not be squarefree. Arguments in the dispatcher and its supporting notes use squarefreeness. The exact tape replays the stated inequalities, not this missing arithmetic hypothesis. The last unaffected exponent is 0.22180. The original report follows for audit only; do not cite it as a proved bound.
+
 # O_epsilon(X^(2217/10000+epsilon)) exact deterministic cubefull-pair listing
 
 The preceding 1109/5000 (=0.22180) proved exponent is lowered to
