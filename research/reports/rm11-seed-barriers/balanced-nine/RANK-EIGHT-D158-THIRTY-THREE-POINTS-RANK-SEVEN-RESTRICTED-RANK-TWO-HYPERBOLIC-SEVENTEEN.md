@@ -70,7 +70,7 @@ and untar. The archive SHA-256 is
 `ba68aa05749069c25bc2e934ca882abd62cbb11f4d67cdd9ec1c824b9b786836`.
 Pass the [public cubic representative data](https://langevin.univ-tln.fr/project/agl7/data/B-2-3-7.dat)
 to the replay script. The archive includes shard and representative
-hashes and the integer certificates.
+hashes and the integer certificates. The [fresh source replay](w136-m33-min12-rank7-restricted-r2-hyperbolic-seventeen-1053-fresh.log) matched all 27 expected hashes and certified all 574 gaps.
 
 The remaining singleton counts for restricted polar rank two are 19 and 21.
 This does not exclude other restricted polar ranks or minimum span eight.
