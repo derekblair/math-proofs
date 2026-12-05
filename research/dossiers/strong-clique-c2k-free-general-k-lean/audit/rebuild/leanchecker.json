@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/leanchecker",
+    "KGen.Main",
+    "KGen.Sanity_HairyK",
+    "KGen.StabilityUnique"
+  ],
+  "lean_path": "/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run1/olean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/plausible/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/importGraph/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/proofwidgets/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/aesop/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/Qq/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/batteries/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/mathlib/.lake/build/lib/lean:/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/lib/lean",
+  "started_utc": "2026-12-05T03:56:27.628571+00:00",
+  "exit_code": 0,
+  "finished_utc": "2026-12-05T03:56:35.621197+00:00"
+}
