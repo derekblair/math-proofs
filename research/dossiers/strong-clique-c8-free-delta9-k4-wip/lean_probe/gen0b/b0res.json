@@ -1,0 +1,221 @@
+{
+ "config": {
+  "D": 9,
+  "emin9": 19,
+  "emin10": 22,
+  "emin11": 25,
+  "target": 43,
+  "use_dense7_in_9v": true,
+  "hereditary_sc_prune": true
+ },
+ "stage0_sccyc": {
+  "per_L": {
+   "9": {
+    "nodes": 8,
+    "leaves": 5,
+    "forbs": 55
+   },
+   "10": {
+    "nodes": 3,
+    "leaves": 2,
+    "forbs": 45
+   },
+   "11": {
+    "nodes": 3,
+    "leaves": 2,
+    "forbs": 35
+   },
+   "12": {
+    "nodes": 3,
+    "leaves": 2,
+    "forbs": 70
+   },
+   "13": {
+    "nodes": 1,
+    "leaves": 1,
+    "forbs": 53
+   },
+   "14": {
+    "nodes": 3,
+    "leaves": 2,
+    "forbs": 41
+   },
+   "15": {
+    "nodes": 1,
+    "leaves": 1,
+    "forbs": 80
+   }
+  },
+  "leaves": 15,
+  "forbs": 379,
+  "time": 0.009548664093017578
+ },
+ "stage1_9v_tree": {
+  "stats": {
+   "roots": 70,
+   "nodes": 75850,
+   "leaves": 37960,
+   "deg": 15589,
+   "sum": 20146,
+   "dense7": 367,
+   "surv": 1858,
+   "forbs": 69176
+  },
+  "weight": 44877.6,
+  "gen9lean_mods": 725,
+  "gen_time": 5.851590633392334,
+  "ver_time": 0.41773176193237305,
+  "ver_info": {
+   "roots": 70,
+   "leaves_verified": 37960,
+   "forbs_verified": 69176
+  }
+ },
+ "stage2_9v_canon": {
+  "labelled_survs": 1858,
+  "post_dense7_closed": 0,
+  "canon_9v_all": 397,
+  "canon_9v_by_e": {
+   "19": 326,
+   "20": 64,
+   "21": 6,
+   "22": 1
+  },
+  "sc_cut_closed_9v": 13,
+  "viable_9v": 384,
+  "part41_closed": 1,
+  "time": 1.3842382431030273
+ },
+ "stage3_9v_to_10v": {
+  "parents_9v": 384,
+  "attachments_total": 34687,
+  "attach_counts": {
+   "c8": 33706,
+   "iso": 881,
+   "dense7": 100
+  },
+  "canon_10v_reached": 307,
+  "canon_10v_by_e": {
+   "22": 246,
+   "23": 56,
+   "24": 4,
+   "25": 1
+  },
+  "sc_cut_closed_10v": 166,
+  "viable_10v": 141,
+  "viable_10v_by_e": {
+   "22": 117,
+   "23": 19,
+   "24": 4,
+   "25": 1
+  },
+  "e25_10v_closed": 1,
+  "gen_time": 1.23785400390625,
+  "ver_time": 0.11461448669433594,
+  "sc_time": 0.08023643493652344
+ },
+ "stage4_10v_to_11v": {
+  "parents_10v": 141,
+  "attachments_total": 18051,
+  "attach_counts": {
+   "c8": 14471,
+   "iso": 390,
+   "deg_gt": 3170,
+   "dense7": 20
+  },
+  "canon_11v_reached": 155,
+  "canon_11v_by_e": {
+   "25": 149,
+   "26": 6
+  },
+  "close_counts": {
+   "e25_deg9_sat_also_qh": 22,
+   "e25_named_surv_deg9_sat": 3,
+   "e25_qh25": 14,
+   "e25_sc_cut": 110,
+   "e26_deg9_sat_also_qh": 5,
+   "e26_sc_cut": 1
+  },
+  "u_sc_11_le_26_open": 0,
+  "post_sc_qh_named_survs": [
+   [
+    113,
+    25,
+    [
+     9,
+     9,
+     9,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     2
+    ],
+    true
+   ],
+   [
+    121,
+    25,
+    [
+     9,
+     9,
+     9,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     1
+    ],
+    true
+   ],
+   [
+    128,
+    25,
+    [
+     9,
+     9,
+     8,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    true
+   ]
+  ],
+  "still_open": 0,
+  "gen_time": 1.205019474029541,
+  "ver_time": 0.05745887756347656,
+  "close_time": 0.4571034908294678
+ },
+ "totals": {
+  "total_leaves": 92907,
+  "closure_pct": 100.0,
+  "runtime_sec": 10.816461563110352,
+  "peak_rss_kib": 78148,
+  "peak_rss_mib": 76.31640625,
+  "module_breakdown": {
+   "sccyc_9_15": 2,
+   "base_9v_tree": 729,
+   "canon_9v_and_sc": 20,
+   "attach_9_to_10": 347,
+   "sc_10v_and_e25": 8,
+   "attach_10_to_11": 181,
+   "close_11v_sc": 5,
+   "close_11v_deg9sat": 2,
+   "close_11v_qh25": 3,
+   "bridges_and_dispatch": 20
+  },
+  "projected_modules": 1317
+ }
+}

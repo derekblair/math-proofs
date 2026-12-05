@@ -1,0 +1,21 @@
+== E=5 20:44:35
+E 5 leaves 289 {'empty': 114, 'cyc': 172, 'job': 1, 'k3c': 1, 'k4c': 1} distinct jobs 1
+== E=6 20:44:35
+E 6 leaves 365 {'empty': 82, 'k3c': 5, 'cyc': 272, 'job': 6} distinct jobs 6
+== E=7 20:44:35
+    if best is None: raise Exception('OPEN genU job %s %s' % (F, m))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: OPEN genU job ((0, 1),) (6, 6, 5, 5, 5)
+== E=8 20:44:35
+    if best is None: raise Exception('OPEN genU job %s %s' % (F, m))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: OPEN genU job () (5, 5, 5, 5, 5)
+== E=9 20:44:36
+    if best is None: raise Exception('OPEN genU job %s %s' % (F, m))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: OPEN genU job () (5, 5, 5, 5, 4)
+== E=10 20:44:36
+    if best is None: raise Exception('OPEN genU job %s %s' % (F, m))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: OPEN genU job () (5, 5, 5, 5, 3)
+SURV52C DONE Thu Dec  3 20:44:36 PST 2026

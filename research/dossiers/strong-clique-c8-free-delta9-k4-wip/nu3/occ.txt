@@ -1,0 +1,215 @@
+Check:30:  (List.range q).map fun a => (List.range q).map fun b => (List.range 8).map fun j => pjRaw q cq a b j
+Check:38:def capU (F : List (Nat × Nat)) (x : Nat) : Nat := 9 - (3 - dF F x)
+Check:44:  (List.range 4).foldl (fun best v =>
+Check:66:  | L+1, used => (List.range 4).flatMap fun x => if used.contains x then [] else (seqs L (x :: used)).map (x :: ·)
+Check:74:  (List.range 4).flatMap fun L1 =>
+Check:85:  (List.range 4).map fun u => (List.range 4).map fun v => (List.range 9).map fun k =>
+Check:119:      (List.range 16).foldl (fun acc uv =>
+Check:120:        let u := uv / 4; let v := uv % 4
+Check:121:        if (List.range 8).any (fun j => j != 0 && pj a b j && (u != v || j == 7) && badUp v u (8 - j) j)
+Check:123:    r2bad := (List.range 4).map fun u => (List.range q).map fun b => (List.range 4).map fun v =>
+Check:126:    conf := (List.range 4).map fun u => (List.range 4).map fun v => (List.range q).map fun a =>
+Check:133:  f == 0 || (List.range 16).all fun uv => !(mem f uv && mem la (uv / 4) && mem lb (uv % 4))
+Check:137:    (List.range 4).foldl (fun acc2 v => if mem (lookup asg b) v then acc2 ||| ((((c.r2bad.getD u []).getD b []).getD v 0)) else acc2) acc) 0
+Check:159:  if (List.range 4).any (fun u => cnt u > capU c.F u) then false else
+Check:160:  let free := (List.range c.q).foldl (fun s b => s + (9 - popc 4 (lookup asg b) - getL c.degQ b)) 0
+Check:163:  if (List.range 4).any (fun u => nW u > 0 && ((A u).isEmpty || nW u * minL ((A u).map (popc c.q)) > free)) then false else
+Check:164:  (List.range 4).all fun u => (List.range 4).all fun v =>
+Check:172:  | a :: rest, asg => (List.range 16).any fun la =>
+Check:173:      popc 4 la + getL c.degQ a ≤ 9 && c.r1 a la a la && asg.all (fun p => c.r1 a la p.1 p.2) && c.recL rest ((a, la) :: asg)
+Cert:8:A certificate is the labelling tree: at each Q-vertex one child per label (16), `.skip` where `cond` fails; at a complete
+Cert:34:  popc 4 la + getL c.degQ a ≤ 9 && c.r1 a la a la && asg.all (fun p => c.r1 a la p.1 p.2)
+Cert:37:  decide (u < 4) && decide (c.m.getD u 0 - cntU c asg u > 0) && c.cq.contains (a, b) &&
+Cert:41:  | [], asg, .cap u => decide (u < 4) && decide (cntU c asg u > capU c.F u)
+Cert:45:      (List.range 16).all fun la => !(cond c a la asg) || chk c rest ((a, la) :: asg) (ch.getD la .skip)
+Cert:78:theorem wcheck_cap (c : Ctx) (asg : List (Nat × Nat)) (u : Nat) (hu : u < 4) (h : cntU c asg u > capU c.F u) :
+Cert:85:theorem wcheck_r2 (c : Ctx) (asg : List (Nat × Nat)) (u : Nat) (hu : u < 4)
+Cert:144:    (h : ∀ la, la < 16 → cond c a la asg = false ∨ c.recL rest ((a, la) :: asg) = false) :
+PathSpec:6:K4D9P.PathSpec — first step of the graph-level soundness of check43 (LEAN_PLAN rev 16, item S1; native, Neon review
+PathSpec:84:theorem get3_ptab (q : Nat) (cq : List (Nat × Nat)) (a b j : Nat) (ha : a < q) (hb : b < q) (hj : j < 8) :
+PathSpec:89:    a < q ∧ b < q ∧ j < 8 ∧ pjRaw q cq a b j = true := by
+PathSpec:92:    · by_cases hj : j < 8
+Bits:6:K4D9P.Bits — bit-level lemmas for the soundness of wcheck (LEAN_PLAN rev 16, item S6; native, Neon review pending).
+Bits:77:    ∃ b < c.q, ∃ v < 4, mem (lookup asg b) v = true ∧ mem (((c.r2bad.getD u []).getD b []).getD v 0) a = true := by
+Bits:79:  have inner : ∀ (acc b a : Nat), mem ((List.range 4).foldl (fun acc2 v => if mem (lookup asg b) v then
+Bits:81:      mem acc a = true ∨ ∃ v ∈ List.range 4, mem (lookup asg b) v = true ∧
+Bits:94:  rcases foldl_bit _ (fun b a => ∃ v ∈ List.range 4, mem (lookup asg b) v = true ∧
+TabSpec:6:K4D9P.TabSpec — soundness item S1b (LEAN_PLAN rev 16; native, Neon review pending). Core Lean only.
+TabSpec:76:    a < q ∧ b < q ∧ uv < 16 ∧ ∃ j, j < 8 ∧ j ≠ 0 ∧ pjT q cq a b j = true ∧ (uv / 4 ≠ uv % 4 ∨ j = 7) ∧
+TabSpec:77:      badUpT F m (uv % 4) (uv / 4) (8 - j) j = true := by
+TabSpec:83:      have e : ∀ (r : Nat → Bool), (List.range 16).foldl (fun acc uv => if r uv then acc + 2 ^ uv else acc) 0 =
+TabSpec:84:          maskOf 16 r := fun _ => rfl
+TabSpec:100:    u < 4 ∧ b < q ∧ v < 4 ∧ a < q ∧ ∃ j, j < 7 ∧ j ≠ 0 ∧ pjT q cq a b j = true ∧ (u ≠ v ∨ j = 6) ∧
+TabSpec:102:  by_cases hu : u < 4
+TabSpec:104:    · by_cases hv : v < 4
+TabSpec:137:    u < 4 ∧ v < 4 ∧ a < q ∧ b < q ∧ ∃ j, j < 6 ∧ j ≠ 0 ∧ pjT q cq a b j = true ∧ (u ≠ v ∨ j = 5) ∧
+TabSpec:139:  by_cases hu : u < 4
+TabSpec:140:  · by_cases hv : v < 4
+UpSpec:6:K4D9P.UpSpec — soundness item S2 (LEAN_PLAN rev 16; native, Neon review pending). Core Lean only.
+UpSpec:17:    sq.length = L ∧ sq.Nodup ∧ ∀ x ∈ sq, x < 4 ∧ x ∉ used := by
+UpSpec:146:  hlt : ∀ x ∈ sq, x < 4
+UpSpec:160:  have hv : v < 4 := by
+UpSpec:163:  have hu : u < 4 := by
+UpSpec:166:  have hk : k < 9 := by
+CertX:6:K4D9P.CertX — extended certificate checker for the (4,3) labelling search `recL` (native, Neon review pending). Core Lean only.
+CertX:188:  let free := (List.range c.q).foldl (fun s b => s + (9 - popc 4 (lookup asg b) - getL c.degQ b)) 0
+CertX:189:  (List.range 4).any (fun u => decide (cntU c asg u > capU c.F u)) ||
+CertX:190:  (List.range 4).any (fun u => decide (nW u > 0) &&
+CertX:192:  (List.range 4).any (fun u => (List.range 4).any fun v =>
+CertX:358:    mem (c.bmask asg u) i = true ↔ ∃ b ∈ List.range c.q, ∃ v ∈ List.range 4,
+CertX:361:  have hin : ∀ acc b, mem ((List.range 4).foldl (fun acc2 v => if mem (lookup asg b) v then
+CertX:363:      (mem acc i = true ∨ ∃ v ∈ List.range 4, mem (lookup asg b) v = true ∧
+CertX:407:theorem capE_sound (c : Ctx) (u : Nat) (hu : u < 4) : ∀ (rest : List Nat) (asg : List (Nat × Nat)),
+CertX:423:    (h : ((List.range 4).any fun u => decide (cntU c asg u > capU c.F u)) = true) : c.recL rest asg = false := by
+CertX:427:theorem r2E_sound (c : Ctx) (u a b : Nat) (hu : u < 4) (he : (a, b) ∈ c.cq) : ∀ (rest : List Nat) (asg : List (Nat × Nat)),
+CertX:464:def capAny (c : Ctx) (asg : List (Nat × Nat)) : Bool := (List.range 4).any fun u => decide (cntU c asg u > capU c.F u)
+CertX:467:  decide (u < 4) && decide (c.m.getD u 0 > cntU c asg u + n) && c.cq.contains (a, b) && assignedB asg a &&
+CertX:472:  | [], asg, .cap u => decide (u < 4) && decide (cntU c asg u > capU c.F u)
+CertX:477:      (List.range 16).all fun la => !(cond c a la asg) || capAny c ((a, la) :: asg) || chkX c rest ((a, la) :: asg) (ch.getD la .skip)
+CertX:535:    (h : ∀ la, la < 16 → cond c a la asg = false ∨ capAny c ((a, la) :: asg) = true ∨
+WFB:14:    (List.range 4).all (fun v => dF F v == ((List.range 4).filter fun w => w != v && isF F v w).length)
+CtxT:23:      (List.range 16).foldl (fun acc uv =>
+CtxT:24:        let u := uv / 4; let v := uv % 4
+CtxT:25:        if (List.range 8).any (fun j => j != 0 && pj a b j && (u != v || j == 7) && badUp v u (8 - j) j)
+CtxT:27:    r2bad := (List.range 4).map fun u => (List.range q).map fun b => (List.range 4).map fun v =>
+CtxT:30:    conf := (List.range 4).map fun u => (List.range 4).map fun v => (List.range q).map fun a =>
+CtxT:37:  (List.range q).map fun b => (List.range 8).map fun j => pjRaw q cq a b j
+UPathG:7:K4D9P.UPathG — soundness item S3 (LEAN_PLAN rev 16; native, Neon review pending). Mathlib.
+UPathG:10:uu v to uu u avoiding A. `c8_of_vchain`: 8 distinct vertices along a closed G-chain give a C8.
+UPathG:42:theorem c8_of_vchain (G : SimpleGraph V) (l : List V) (hl : l.length = 8) (hnd : l.Nodup) (hc : vchain G.Adj l)
+UPathG:43:    (hclose : ∀ x ∈ l.getLast?, ∀ y ∈ l.head?, G.Adj x y) : cycleGraph 8 ⊑ G := by
+UPathS:6:K4D9P.UPathS — soundness item S3b (LEAN_PLAN rev 16; native, Neon review pending). Mathlib.
+UPathS:58:    (huu : ∀ x < 4, ∀ y < 4, uu x = uu y → x = y) (X : Nat → Nat → Finset V)
+UPathS:60:    (hXU : ∀ x y z, z ∈ X x y → ∀ w < 4, z ≠ uu w)
+UPathS:61:    (hXc : ∀ x < 4, ∀ y < 4, x ≠ y → rB F m x y ≤ (X x y).card)
+UPathS:62:    (hUe : ∀ x < 4, ∀ y < 4, x ≠ y → isF F x y = false → G.Adj (uu x) (uu y))
+UPathS:63:    (v0 : V) {v u k s : Nat} (sk : USkel F m v u k s) (A : Finset V) (hA : A.card ≤ s) (hAU : ∀ w < 4, uu w ∉ A) :
+UPathS:67:  have hcps : ∀ p ∈ cpsOf sq st, p.1 < 4 ∧ p.2 < 4 ∧ p.1 ≠ p.2 := fun p hp =>
+World:6:K4D9P.World — soundness item S4 (LEAN_PLAN rev 16; native, Neon review pending). Mathlib.
+World:7:`Hyp`: the (4,3) cell setting of PROOF §P for a concrete vector (q, cq, F, m): G ⊇ C strong clique, G C8-free, Δ ≤ 9,
+World:8:U = uu 0..3 with G[U] = K4 − F, Q = e 0..q−1 with C[Q] = cq, Q ∩ U = ∅, and n_x = |N^C(uu x) − U| ≥ m_x.
+World:18:def Uset (uu : Nat → V) : Finset V := (Finset.range 4).image uu
+World:24:  free : ¬ cycleGraph 8 ⊑ G
+World:25:  deg : ∀ v, G.degree v ≤ 9
+World:26:  uinj : ∀ x < 4, ∀ y < 4, uu x = uu y → x = y
+World:27:  gU : ∀ x < 4, ∀ y < 4, x ≠ y → (G.Adj (uu x) (uu y) ↔ isF F x y = false)
+World:28:  Fdeg : ∀ v < 4, dF F v = ((List.range 4).filter fun w => w != v && isF F v w).length
+World:29:  nbig : ∀ x < 4, m.getD x 0 ≤ ((C.neighborFinset (uu x)) \ Uset uu).card
+World:34:  free : ¬ cycleGraph 8 ⊑ G
+World:35:  deg : ∀ v, G.degree v ≤ 9
+World:36:  uinj : ∀ x < 4, ∀ y < 4, uu x = uu y → x = y
+World:38:  ue : ∀ x < 4, ∀ a < q, uu x ≠ e a
+World:39:  gU : ∀ x < 4, ∀ y < 4, x ≠ y → (G.Adj (uu x) (uu y) ↔ isF F x y = false)
+World:42:  Fdeg : ∀ v < 4, dF F v = ((List.range 4).filter fun w => w != v && isF F v w).length
+World:43:  nbig : ∀ x < 4, m.getD x 0 ≤ ((C.neighborFinset (uu x)) \ Uset uu).card
+World:57:theorem mem_Uset {uu : Nat → V} {z : V} : z ∈ Uset uu ↔ ∃ w < 4, uu w = z := by
+World:64:theorem XS_U (x y : Nat) (z : V) (h : z ∈ XS G uu x y) : ∀ w < 4, z ≠ uu w := by
+World:70:theorem XS_sl (H : HypU G C uu F m) (x y : Nat) (hx : x < 4) (hy : y < 4) (hxy : x ≠ y)
+World:104:theorem cSL_le (H : HypU G C uu F m) (x y : Nat) (hx : x < 4) (hy : y < 4) (hxy : x ≠ y) :
+World:112:theorem NO_cap (H : HypU G C uu F m) (v : Nat) (hv : v < 4) : (NO G uu v).card ≤ capU F v := by
+World:116:  let S := (List.range 4).filter fun w => w != v && !isF F v w
+World:133:  have hcount : S.length + dF F v = 3 := by
+World:145:    have := hsum (List.range 4)
+World:146:    have h3 : ((List.range 4).filter fun w => w != v).length = 3 := by
+World:147:      have h4 : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by omega
+World:169:theorem XS_rB (H : HypU G C uu F m) (x y : Nat) (hx : x < 4) (hy : y < 4) (hxy : x ≠ y) :
+WF:19:    (∀ v < 4, dF F v = ((List.range 4).filter fun w => w != v && isF F v w).length) := by
+WF:24:theorem wfX1 : wfB 7 [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 3), (2, 4), (2, 5), (2, 6), (3, 4), (3, 5), (4, 5)] [(0, 1), (0, 2), (0, 3), (1, 2), (2, 3)] = true := by decide
+WF:25:theorem wfX2 : wfB 8 [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4), (5, 6), (5, 7), (6, 7)] [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)] = true := by decide
+WF:26:theorem wfX3 : wfB 10 [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4), (5, 6), (5, 7), (5, 8), (5, 9), (6, 7), (6, 8), (6, 9), (7, 8), (7, 9), (8, 9)] [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)] = true := by decide
+WF:27:theorem wfK25 : wfB 7 [(0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6)] [(1, 2), (1, 3), (2, 3)] = true := by decide
+R1:6:K4D9P.R1 — soundness item S5 (LEAN_PLAN rev 16; native, Neon review pending). Mathlib.
+R1:21:  maskOf 4 fun x => decide (G.Adj (e a) (uu x))
+R1:49:theorem mem_lamN (a x : Nat) : mem (lamN G uu e a) x = true ↔ x < 4 ∧ G.Adj (e a) (uu x) := by
+R1:74:e a, avoiding the Q-path, of total length 8 -/
+R1:77:    (hlen : l.length + 1 + w.length = 8) (hw0 : w ≠ []) (hwnd : w.Nodup) (hwch : vchain G.Adj w)
+R1:100:    (extra : Finset V) (hex : ∀ z ∈ extra, ∀ w < 4, z ≠ uu w)
+R1:110:  have hAU : ∀ w < 4, uu w ∉ ((a :: l).map e).toFinset ∪ extra := by
+R1:133:  cases h : (mem (getLL (mkCtx q cq F m).r1forb a b) uv && mem (lamN G uu e a) (uv / 4) &&
+R1:134:      mem (lamN G uu e b) (uv % 4))
+R1:140:    obtain ⟨_, hau⟩ := (mem_lamN a (uv / 4)).1 hla
+R1:141:    obtain ⟨_, hbv⟩ := (mem_lamN b (uv % 4)).1 hlb
+W:7:K4D9P.W — soundness item S6 (R2, R3; LEAN_PLAN rev 16; native, Neon review pending). Mathlib.
+W:40:theorem notU_of_NWC {t : V} {u : Nat} (ht : t ∈ NWC C uu e q u) : ∀ w < 4, t ≠ uu w := by
+W:152:    (hlk : ∀ a < q, lookup asg a = lamN G uu e a) {u : Nat} (hu : u < 4) {t : V} (ht : t ∈ NWC C uu e q u) :
+W:183:    (hlk : ∀ a < q, lookup asg a = lamN G uu e a) {u : Nat} (hu : u < 4) {t : V} (ht : t ∈ NWC C uu e q u) :
+W:221:      have hex : ∀ z ∈ ({t, t'} : Finset V), ∀ w < 4, z ≠ uu w := by
+Count:7:K4D9P.Count — soundness item S7 (R4, R5, W-supply; LEAN_PLAN rev 16; native, Neon review pending). Mathlib.
+Count:8:* `deg_ok`: |lam a| + deg_C[Q](a) ≤ 9 (R4 degree), and `cnt_cap`: #{a : u ∈ lam a} ≤ cap_u (R4 cap).
+Count:10:* `r5`: for W0 ⊆ N^C(uu u) ∩ W, |W0| · min_{S ∈ adm} |S| ≤ Σ_b (9 − |lam b| − deg_C[Q] b) (R5, per u).
+Count:45:    popc 4 (lamN G uu e a) ≤ (G.neighborFinset (e a) ∩ Uset uu).card := by
+Count:70:    (G.neighborFinset (e a) \ (Uset uu ∪ Qset e q)).card + popc 4 (lamN G uu e a) + degQb q cq a ≤ 9 := by
+Count:85:    popc 4 (lamN G uu e a) + getL (mkCtx q cq F m).degQ a ≤ 9 := by
+Count:93:theorem cnt_cap (H : Hyp G C uu e q cq F m) (u : Nat) (hu : u < 4) :
+Count:108:theorem nW_le (H : Hyp G C uu e q cq F m) (u : Nat) (hu : u < 4) :
+Count:165:    (u : Nat) (hu : u < 4) (W0 : Finset V) (hW : W0 ⊆ NWC C uu e q u) :
+Count:167:      ∑ b ∈ Finset.range q, (9 - popc 4 (lamN G uu e b) - degQb q cq b) := by
+Sound:6:K4D9P.Sound — graph-level soundness of check43 (LEAN_PLAN rev 3.3 item 2 / rev 16, item S8; Δ=9 port of K4D10G (only the Δ constants changed); native, Neon review
+Sound:8:`check43_sound`: in the (4,3) cell setting `Hyp` (G ⊇ C strong clique, G C8-free, Δ ≤ 9, G[U] = K4 − F, C[Q] = cq,
+Sound:25:    (List.range q).foldl (fun s b => s + (9 - popc 4 (lookup asg b) - getL (mkCtx q cq F m).degQ b)) 0 =
+Sound:26:      ∑ b ∈ Finset.range q, (9 - popc 4 (lamN G uu e b) - degQb q cq b) := by
+Sound:33:theorem nwc_pos (H : Hyp G C uu e q cq F m) (u : Nat) (hu : u < 4)
+Sound:132:theorem lamN_lt (a : Nat) : lamN G uu e a < 16 := maskOf_lt _ 4
+QH:6:K4D9P.QH — Lemma QH (PROOF §J/§N 2; bridge item B2, LEAN_PLAN rev 17; Δ = 9 port of K4D10G.QH for phase B1; native, Neon review pending). Mathlib.
+QH:87:    (hc : qhCert q cq pw Lf A = true) {u : Nat} (hu : u < 4) {t : V} (ht : t ∈ NWC C uu e q u) : False := by
+QH:126:    (hc : qhCert q cq pw Lf A = true) (u : Nat) (hu : u < 4) : m.getD u 0 ≤ A := by
+QH:149:    (hm : ((List.range 4).any fun u => decide (A < m.getD u 0)) = true) : False := by
+R6B:7:K4D9P.R6B — Bool part of rule R6 (W-pair C8 + per-Q-vertex spare) for the Δ=9 (4,3) checker (native, Neon review pending).
+R6B:16:  * else cap6 S = min_{b ∈ S} (9 − |lam b| − deg_Q b) (spare degree of e b).
+R6B:44:      (a :: l ++ b :: l2).all (fun x => decide (x < c.q)) && (l.length + l2.length == 4) &&
+R6B:53:  else minL (((List.range c.q).filter fun b => mem S b).map fun b => 9 - popc 4 (lookup asg b) - getL c.degQ b)
+R6B:56:  (List.range 4).all fun u => decide (c.m.getD u 0 - cntW asg c.q u ≤ ((c.adm asg u).map (cap6 c asg wit)).sum)
+R6B:60:  | a :: rest, asg => (List.range 16).any fun la =>
+R6B:61:      popc 4 la + getL c.degQ a ≤ 9 && c.r1 a la a la && asg.all (fun p => c.r1 a la p.1 p.2) &&
+R6B:92:      (List.range 16).all fun la => !(cond c a la asg) || capAny c ((a, la) :: asg) ||
+R6B:143:    (h : ∀ la, la < 16 → cond c a la asg = false ∨ capAny c ((a, la) :: asg) = true ∨
+R6:7:K4D9P.R6 — graph part of rule R6 (W-pair C8 + per-Q-vertex spare) for the Δ=9 (4,3) checker (native, Neon review pending).
+R6:16:  * else cap6 S = min_{b ∈ S} (9 − |lam b| − deg_Q b) (spare degree of e b).
+R6:134:        fun b => 9 - popc 4 (lookup asg b) - getL (mkCtx q cq F m).degQ b) ≠ [] :=
+UCyc:6:K4D9P.UCyc — the U-only 4-connector rule of ext43 (PROOF §N 3; bridge item B1, LEAN_PLAN rev 17; Δ = 9 port of K4D10G.UCyc for phase B1; native, Neon review
+UCyc:21:def uOrders : List (List Nat) := [[0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 1, 3], [0, 2, 3, 1], [0, 3, 1, 2], [0, 3, 2, 1]]
+UCyc:24:  [(o.getD 0 0, o.getD 1 0), (o.getD 1 0, o.getD 2 0), (o.getD 2 0, o.getD 3 0), (o.getD 3 0, o.getD 0 0)]
+UCyc:32:theorem c8_ucyc (H : HypU G C uu F m) (x0 x1 x2 x3 : Nat) (hx : x0 < 4 ∧ x1 < 4 ∧ x2 < 4 ∧ x3 < 4)
+UCyc:42:  have u_ne : ∀ a b, a < 4 → b < 4 → a ≠ b → uu a ≠ uu b := fun a b ha hb hab e => hab (H.uinj a ha b hb e)
+UCyc:43:  have cu : ∀ x y z, z ∈ XS G uu x y → ∀ w < 4, z ≠ uu w := fun x y z h => XS_U x y z h
+UCyc:74:  have hgen : ∀ x0 x1 x2 x3, o = [x0, x1, x2, x3] → x0 < 4 ∧ x1 < 4 ∧ x2 < 4 ∧ x3 < 4 →
+UCyc:77:    have hlt : ∀ p ∈ cycPairs o, p.1 < 4 ∧ p.2 < 4 ∧ p.1 ≠ p.2 := by
+UCyc:102:  · exact hgen 0 1 2 3 rfl (by decide) (by decide) (by decide)
+UCyc:103:  · exact hgen 0 1 3 2 rfl (by decide) (by decide) (by decide)
+UCyc:104:  · exact hgen 0 2 1 3 rfl (by decide) (by decide) (by decide)
+UCyc:105:  · exact hgen 0 2 3 1 rfl (by decide) (by decide) (by decide)
+UCyc:106:  · exact hgen 0 3 1 2 rfl (by decide) (by decide) (by decide)
+UCyc:107:  · exact hgen 0 3 2 1 rfl (by decide) (by decide) (by decide)
+Box:8:K4D9P.Box — vector reduction for one (4,3) job (PROOF §J/§N; bridge item B3, LEAN_PLAN rev 17; Δ = 9 port of K4D10G.Box for phase B1; native, Neon review
+Box:31:      m.getD 0 0 ≤ n0 ∧ m.getD 1 0 ≤ n1 ∧ m.getD 2 0 ≤ n2 ∧ m.getD 3 0 ≤ n3 := by
+Box:47:  free : ¬ cycleGraph 8 ⊑ G
+Box:48:  deg : ∀ v, G.degree v ≤ 9
+Box:49:  uinj : ∀ x < 4, ∀ y < 4, uu x = uu y → x = y
+Box:51:  ue : ∀ x < 4, ∀ a < q, uu x ≠ e a
+Box:52:  gU : ∀ x < 4, ∀ y < 4, x ≠ y → (G.Adj (uu x) (uu y) ↔ isF F x y = false)
+Box:55:  Fdeg : ∀ v < 4, dF F v = ((List.range 4).filter fun w => w != v && isF F v w).length
+Box:56:  big : need ≤ nC C uu 0 + nC C uu 1 + nC C uu 2 + nC C uu 3
+Box:59:    (hm : ∀ x < 4, m.getD x 0 ≤ nC C uu x) : Hyp G C uu e q cq F m :=
+Box:62:theorem HypJ.ncap {need : Nat} (H : HypJ G C uu e q cq F need) (x : Nat) (hx : x < 4) : nC C uu x ≤ capU F x := by
+Box:72:  (boxVecs (capU F 0) (capU F 1) (capU F 2) (capU F 3) need).all fun m => closesU F m || R.contains m
+Box:78:    (H.ncap 2 (by omega)) (H.ncap 3 (by omega)) H.big
+Box:79:  have hm : ∀ x < 4, m.getD x 0 ≤ nC C uu x := by
+Box:81:    rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) with rfl | rfl | rfl | rfl <;> assumption
+Box:93:    (hall : (R.all fun m => (List.range 4).any fun u => decide (A < m.getD u 0)) = true) : False :=
+Aut:6:K4D9P.Aut — Aut(F) transport for the (4,3) jobs at Δ = 9 (phase B1 link; native, Neon review pending). Mathlib.
+Aut:7:The vector list gen/vectors43.json holds one representative per Aut(F)-orbit: canon(m) = min_p (m_{p 0}, …, m_{p 3}) over the
+Aut:18:  [[0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 1, 3], [0, 2, 3, 1], [0, 3, 1, 2], [0, 3, 2, 1],
+Aut:19:   [1, 0, 2, 3], [1, 0, 3, 2], [1, 2, 0, 3], [1, 2, 3, 0], [1, 3, 0, 2], [1, 3, 2, 0],
+Aut:20:   [2, 0, 1, 3], [2, 0, 3, 1], [2, 1, 0, 3], [2, 1, 3, 0], [2, 3, 0, 1], [2, 3, 1, 0],
+Aut:21:   [3, 0, 1, 2], [3, 0, 2, 1], [3, 1, 0, 2], [3, 1, 2, 0], [3, 2, 0, 1], [3, 2, 1, 0]]
+Aut:23:theorem perms4_ok : ∀ p ∈ perms4, (∀ a < 4, p.getD a 0 < 4) ∧ (∀ a < 4, ∀ b < 4, p.getD a 0 = p.getD b 0 → a = b) := by
+Aut:28:  (List.range 4).all fun x => (List.range 4).all fun y => isF F (p.getD x 0) (p.getD y 0) == isF F x y
+Aut:31:def permV (p m : List Nat) : List Nat := (List.range 4).map fun x => m.getD (p.getD x 0) 0
+Aut:33:theorem permV_getD (p m : List Nat) (x : Nat) (hx : x < 4) : (permV p m).getD x 0 = m.getD (p.getD x 0) 0 := by
+Aut:34:  rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) with rfl | rfl | rfl | rfl <;> rfl
+Aut:41:theorem image_perm4 (σ : Nat → Nat) (hσ : ∀ a < 4, σ a < 4) (hinj : ∀ a < 4, ∀ b < 4, σ a = σ b → a = b) :
+Aut:42:    (Finset.range 4).image σ = Finset.range 4 := by
+Aut:50:theorem Hyp.relabel (H : Hyp G C uu e q cq F m) (σ : Nat → Nat) (hσ : ∀ a < 4, σ a < 4)
+Aut:51:    (hinj : ∀ a < 4, ∀ b < 4, σ a = σ b → a = b) (hF : ∀ x < 4, ∀ y < 4, isF F (σ x) (σ y) = isF F x y)
+Aut:52:    (m' : List Nat) (hm : ∀ x < 4, m'.getD x 0 ≤ m.getD (σ x) 0) : Hyp G C (fun x => uu (σ x)) e q cq F m' := by
+Aut:76:  have hF : ∀ x < 4, ∀ y < 4, isF F (p.getD x 0) (p.getD y 0) = isF F x y := by

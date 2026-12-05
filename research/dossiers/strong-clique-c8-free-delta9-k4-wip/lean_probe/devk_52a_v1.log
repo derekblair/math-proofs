@@ -1,0 +1,110 @@
+VmHWM_MiB=880
+K4D9W52/Le3.lean:98:25: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9W52/Le3.lean:98:67: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9W52/Le3.lean:98:109: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9W52/Le3.lean:98:151: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9W52/Le3.lean:98:193: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9W52/Le3.lean:100:2: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+rc=0 K4D9W52.Le3
+VmHWM_MiB=720
+rc=0 K4D9Y.Defs
+VmHWM_MiB=748
+rc=0 K4D9Y.Var
+VmHWM_MiB=748
+rc=0 K4D9Y.T00
+VmHWM_MiB=794
+rc=0 K4D9Y.T01
+VmHWM_MiB=766
+rc=0 K4D9Y.T02
+VmHWM_MiB=785
+rc=0 K4D9Y.T03
+VmHWM_MiB=773
+rc=0 K4D9Y.T04
+VmHWM_MiB=781
+rc=0 K4D9Y.T05
+VmHWM_MiB=749
+rc=0 K4D9Y.T06
+VmHWM_MiB=790
+rc=0 K4D9Y.T07
+VmHWM_MiB=786
+rc=0 K4D9Y.T08
+VmHWM_MiB=790
+rc=0 K4D9Y.T09
+VmHWM_MiB=749
+rc=0 K4D9Y.T10
+VmHWM_MiB=773
+rc=0 K4D9Y.T11
+VmHWM_MiB=823
+rc=0 K4D9Y.T12
+VmHWM_MiB=741
+rc=0 K4D9Y.T13
+VmHWM_MiB=767
+rc=0 K4D9Y.T14
+VmHWM_MiB=791
+rc=0 K4D9Y.T15
+VmHWM_MiB=798
+rc=0 K4D9Y.T16
+VmHWM_MiB=777
+rc=0 K4D9Y.T17
+VmHWM_MiB=808
+rc=0 K4D9Y.T18
+VmHWM_MiB=809
+rc=0 K4D9Y.T19
+VmHWM_MiB=812
+rc=0 K4D9Y.T20
+VmHWM_MiB=821
+rc=0 K4D9Y.T21
+VmHWM_MiB=785
+rc=0 K4D9Y.T22
+VmHWM_MiB=887
+K4D9Y/Graph.lean:69:62: error: Application type mismatch: The argument
+  n3v
+has type
+  ¬k3 = v ∧ ¬False
+but is expected to have type
+  k3 ≠ v
+in the application
+  Ne.symm n3v
+K4D9Y/Graph.lean:82:50: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  0 ≤ b_1 ≤ 4
+  0 ≤ a_1 ≤ 4
+  a_1 - b_1 ≥ 1
+  0 ≤ z ≤ 4
+  z - a_1 ≥ 1
+  z - b_1 ≥ 1
+  0 ≤ y ≤ 4
+  y - z ≤ -1
+  y - a_1 ≥ 1
+  y - b_1 ≥ 1
+  0 ≤ x ≤ 4
+  x - y ≥ 1
+  x - z ≥ 1
+  x - a_1 ≥ 1
+  x - b_1 ≥ 1
+  0 ≤ w ≤ 2
+  t ≥ 0
+  s ≥ 0
+  r ≥ 0
+  q ≥ 0
+  p ≥ 0
+  o ≥ 0
+  n ≥ 0
+  m ≥ 0
+  l ≥ 0
+  j ≥ 0
+  j + l + m + n + o - t ≥ -4
+  i ≥ 0
+  h ≥ 3

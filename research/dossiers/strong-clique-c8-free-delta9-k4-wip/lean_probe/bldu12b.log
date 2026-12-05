@@ -1,0 +1,45 @@
+VmHWM_MiB=173
+rc=0 K4D9B.U12.Via
+16:09:03 K4D9B.U12.Via done
+VmHWM_MiB=848
+rc=0 K4D9B.U12.All0
+16:09:49 K4D9B.U12.All0 done
+VmHWM_MiB=840
+rc=0 K4D9B.U12.All1
+16:10:37 K4D9B.U12.All1 done
+VmHWM_MiB=1003
+rc=99 K4D9B.U12.Cov
+16:11:24 K4D9B.U12.Cov done
+VmHWM_MiB=914
+K4D9B/U12/Cov.lean:18:25: error: Tactic `subst` failed: invalid equality proof, it is not of the form (x = t) or (t = x)
+rc=1 K4D9B.U12.Cov
+16:18:08 K4D9B.U12.Cov done
+K4D9B/U12/Cov.lean:18:25: error: Tactic `subst` failed: invalid equality proof, it is not of the form (x = t) or (t = x)
+  k.beq x = true
+
+case inl.inl
+k : ℕ
+hk : k < 155
+hv : k ∉ cut11
+x : ℕ
+hx : x ∈ cut11
+VmHWM_MiB=931
+K4D9B/U12/Cov.lean:19:20: error: Application type mismatch: The argument
+rc=1 K4D9B.U12.Cov
+16:18:59 K4D9B.U12.Cov done
+K4D9B/U12/Cov.lean:19:20: error: Application type mismatch: The argument
+  hv
+has type
+  k ∉ cut11
+but is expected to have type
+  x ∉ cut11
+in the application
+  absurd hx hv
+rc=1 K4D9B.U12.Cov
+VmHWM_MiB=935
+rc=0 K4D9B.U12.Cov
+16:19:47 K4D9B.U12.Cov done
+VmHWM_MiB=824
+rc=0 K4D9B.U12.All
+16:20:36 K4D9B.U12.All done
+ALLDONE

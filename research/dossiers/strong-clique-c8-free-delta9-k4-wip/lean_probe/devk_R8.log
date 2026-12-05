@@ -1,0 +1,167 @@
+VmHWM_MiB=926
+K4D9F/C34.lean:46:18: error(lean.unknownIdentifier): Unknown identifier `L7.length`
+
+Note: A public declaration `L7` exists but is imported privately; consider adding `public import K4D9Q.D.L7`.
+K4D9F/C34.lean:46:34: error(lean.unknownIdentifier): Unknown identifier `ec`
+
+Note: A public declaration `ec` exists but is imported privately; consider adding `public import K4D9Q.Defs`.
+K4D9F/C34.lean:46:63: error(lean.unknownIdentifier): Unknown identifier `ClassDone`
+
+Note: A public declaration `ClassDone` exists but is imported privately; consider adding `public import K4D9R.Job`.
+K4D9F/C34.lean:47:18: error(lean.unknownIdentifier): Unknown identifier `L8s.length`
+
+Note: A public declaration `L8s` exists but is imported privately; consider adding `public import K4D9Q.D.L8s`.
+K4D9F/C34.lean:47:30: error(lean.unknownIdentifier): Unknown identifier `ClassDone`
+
+Note: A public declaration `ClassDone` exists but is imported privately; consider adding `public import K4D9R.Job`.
+K4D9F/C34.lean:48:18: error(lean.unknownIdentifier): Unknown identifier `L9a.length`
+
+Note: A public declaration `L9a` exists but is imported privately; consider adding `public import K4D9Q.D.L9a`.
+K4D9F/C34.lean:48:30: error(lean.unknownIdentifier): Unknown identifier `ClassDone`
+
+Note: A public declaration `ClassDone` exists but is imported privately; consider adding `public import K4D9R.Job`.
+K4D9F/C34.lean:49:18: error(lean.unknownIdentifier): Unknown identifier `L7.length`
+
+Note: A public declaration `L7` exists but is imported privately; consider adding `public import K4D9Q.D.L7`.
+K4D9F/C34.lean:49:43: error(lean.unknownIdentifier): Unknown identifier `ec`
+
+Note: A public declaration `ec` exists but is imported privately; consider adding `public import K4D9Q.Defs`.
+K4D9F/C34.lean:50:6: error(lean.unknownIdentifier): Unknown identifier `ec`
+
+Note: A public declaration `ec` exists but is imported privately; consider adding `public import K4D9Q.Defs`.
+K4D9F/C34.lean:50:61: error(lean.unknownIdentifier): Unknown identifier `ClassDone`
+
+Note: A public declaration `ClassDone` exists but is imported privately; consider adding `public import K4D9R.Job`.
+K4D9F/C34.lean:51:18: error(lean.unknownIdentifier): Unknown identifier `L5.length`
+
+Note: A public declaration `L5` exists but is imported privately; consider adding `public import K4D9Q.D.L5`.
+K4D9F/C34.lean:51:35: error(lean.unknownIdentifier): Unknown identifier `L5.length`
+
+Note: A public declaration `L5` exists but is imported privately; consider adding `public import K4D9Q.D.L5`.
+K4D9F/C34.lean:51:51: error(lean.unknownIdentifier): Unknown identifier `ec`
+
+Note: A public declaration `ec` exists but is imported privately; consider adding `public import K4D9Q.Defs`.
+K4D9F/C34.lean:52:6: error(lean.unknownIdentifier): Unknown identifier `ClassDone`
+
+Note: A public declaration `ClassDone` exists but is imported privately; consider adding `public import K4D9R.Job`.
+K4D9F/C34.lean:119:43: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  {e ∈ C | ∀ v ∈ e, v ∉ U}.card
+in the target expression
+  16 ≤ {e ∈ C | ∀ v ∈ e, v ∉ U}.card
+
+V : Type u
+inst✝² : Fintype V
+inst✝¹ : DecidableEq V
+hF7s : (j : ?m.5) → j < sorry → 16 ≤ sorry → sorry
+hF8s : (j : ?m.123 hF7s) → j < sorry → sorry
+hF9a : (j : ?m.125 hF7s hF8s) → j < sorry → sorry
+hF73 : (i : ?m.127 hF7s hF8s hF9a) → i < sorry → (j : ℕ) → j < 4 → 16 ≤ sorry → sorry ≤ 23 → sorry
+hF55 :
+  (i : ?m.129 hF7s hF8s hF9a hF73) → i < sorry → (j : ?m.131 hF7s hF8s hF9a hF73 i) → j < sorry → 16 ≤ sorry → sorry
+G : SimpleGraph V
+inst✝ : DecidableRel G.Adj
+hC8 : IsC2kFree G 4
+C : Finset (Sym2 V)
+hC : CCKP43M.IsStrongCliqueSet G C
+hdeg : ∀ (v : V), G.degree v ≤ 9
+U : Finset V
+hU : U.card = 3
+hT : compHalfSum (edgeInducedGraph G C ⋯) U = 4
+hsp : ∀ (K : Finset V), K.card = 7 → (inK C K).card ≤ 17
+a✝ : C.card + (inducedEdges G U).card ≤ 3 * 9 + hD 4
+hgt : 42 < C.card
+x✝ : DecidableRel (edgeInducedGraph G C ⋯).Adj := Classical.decRel (edgeInducedGraph G C ⋯).Adj
+hloop : ∀ (v : V), s(v, v) ∉ C
+hsc : SC G (edgeInducedGraph G C ⋯)
+hfree : ¬cycleGraph 8 ⊑ G
+hadj : ∀ (x y : V), (edgeInducedGraph G C ⋯).Adj x y ↔ s(x, y) ∈ C
+hh : ∀ (e : ℕ → V) (a b : ℕ), hOf (edgeInducedGraph G C ⋯) e a b = true ↔ s(e a, e b) ∈ C
+E : ℕ := {e ∈ C | ∀ v ∈ e, v ∉ U}.card
+hEdef : E = {e ∈ C | ∀ v ∈ e, v ∉ U}.card
+hE23 : E ≤ 23
+uu : ℕ → V
+uinj : ∀ a < 3, ∀ b < 3, uu a = uu b → a = b
+uU : ∀ a < 3, uu a ∈ U
+Uu : ∀ v ∈ U, ∃ a < 3, uu a = v
+hacct :
+  C.card ≤
+    3 - (Fof3 (pat3 G uu)).length +
+        (nC (edgeInducedGraph G C ⋯) uu 0 + nC (edgeInducedGraph G C ⋯) uu 1 + nC (edgeInducedGraph G C ⋯) uu 2) +
+      E
+hF3 : (Fof3 (pat3 G uu)).length ≤ 3
+r : ℕ
+hr : r < 4
+s : List ℕ
+hs : s ∈ S3
+hlen : (REPS3.getD r []).length = (Fof3 (pat3 G uu)).length
+hFiso : ∀ x < 3, ∀ y < 3, isF (REPS3.getD r []) x y = isF (Fof3 (pat3 G uu)) (s.getD x 0) (s.getD y 0)
+hslt : ∀ x < 3, s.getD x 0 < 3
+hsinj : ∀ x < 3, ∀ y < 3, s.getD x 0 = s.getD y 0 → x = y
+H0 : HypJ G (edgeInducedGraph G C ⋯) uu uu 0 [] (Fof3 (pat3 G uu)) (40 + (Fof3 (pat3 G uu)).length - E)
+hrl : (REPS3.getD r []).length = r
+H1 : HypJ G (edgeInducedGraph G C ⋯) (fun x => uu (s.getD x 0)) uu 0 [] (REPS3.getD r []) (40 + r - E)
+hcs : capU (REPS3.getD r []) 0 + capU (REPS3.getD r []) 1 + capU (REPS3.getD r []) 2 = 21 + 2 * r
+hE16 : 16 ≤ E
+uU' : ∀ x < 3, uu (s.getD x 0) ∈ U
+closeDeg :
+  ∀ (e : ℕ → V) (q A : ℕ),
+    3 * A < 40 + r - E →
+      (∀ a < q, e a ∉ U) →
+        (∀ (x : V), (∀ a < q, x ≠ e a) → ((edgeInducedGraph G C ⋯).neighborFinset x).card ≤ A) → False
+closeCls :
+  ∀ (e : ℕ → V) (q : ℕ) (adj : ℕ → ℕ → Bool) (σ : ℕ → ℕ),
+    ClassDone q adj →
+      Bij σ q →
+        (∀ a < q, ∀ b < q, e a = e b → a = b) →
+          (∀ a < q, e a ∉ U) →
+            (∀ a < q, ∀ b < q, adj a b = hOf (edgeInducedGraph G C ⋯) e (σ a) (σ b)) → ec adj q = E → False
+hcount :
+  ∀ (e : ℕ → V) (q : ℕ),
+    (∀ a < q, ∀ b < q, e a = e b → a = b) →
+      (∀ a < q, e a ∉ U) → (∀ v ∈ Wset C U, ∃ a < q, e a = v) → E = ec (hOf (edgeInducedGraph G C ⋯) e) q
+ecIso :
+  ∀ (e : ℕ → V) (q : ℕ) (adj : ℕ → ℕ → Bool) (σ : ℕ → ℕ),
+    Bij σ q →
+      (∀ a < q, ∀ b < q, adj a b = hOf (edgeInducedGraph G C ⋯) e (σ a) (σ b)) →
+        ec adj q = ec (hOf (edgeInducedGraph G C ⋯) e) q
+classify :
+  ∀ (e : ℕ → V) (q : ℕ) (cores : List Core) (L : List (List ℕ)) (A : ℕ),
+    (∀ a < q, ∀ b < q, e a = e b → a = b) →
+      (∀ a < q, e a ∉ U) →
+        3 * A < 40 + r - E →
+          (∀ c < cores.length, ∃ pw Lf, K4D9P.qhCert (cores.getD c (0, [])).1 (cores.getD c (0, [])).2 pw Lf A = true) →
+            (∀ c < cores.length,
+                ∀ p ∈ (cores.getD c (0, [])).2, p.1 < (cores.getD c (0, [])).1 ∧ p.2 < (cores.getD c (0, [])).1) →
+              Good q cores L false (hOf (edgeInducedGraph G C ⋯) e) →
+                ∃ j < L.length,
+                  ∃ σ, Bij σ q ∧ ∀ a < q, ∀ b < q, adjR (L.getD j []) a b = hOf (edgeInducedGraph G C ⋯) e (σ a) (σ b)
+⊢ 16 ≤ {e ∈ C | ∀ v ∈ e, v ∉ U}.card
+K4D9F/C34.lean:165:86: error: Application type mismatch: The argument
+  hWAB hv
+has type
+  v ∈ @Union.union (Finset V) (@Finset.instUnion V fun a b => Classical.propDecidable (a = b)) A B
+but is expected to have type
+  v ∈ @Union.union (Finset V) (@Finset.instUnion V inst✝¹) A B
+in the application
+  cat2_cover A B AeA BeB v (hWAB hv)
+K4D9F/C34.lean:185:86: error: Application type mismatch: The argument
+  hWAB hv
+has type
+  v ∈ @Union.union (Finset V) (@Finset.instUnion V fun a b => Classical.propDecidable (a = b)) A B
+but is expected to have type
+  v ∈ @Union.union (Finset V) (@Finset.instUnion V inst✝¹) A B
+in the application
+  cat2_cover A B AeA BeB v (hWAB hv)
+K4D9F/C34.lean:214:10: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  inst✝¹
+inferred
+  fun a b => Classical.propDecidable (a = b)
+K4D9F/C34.lean:215:67: error: Application type mismatch: The argument
+  hv'
+has type
+  v ∈ A ∪ @Union.union (Finset V) (@Finset.instUnion V fun a b => Classical.propDecidable (a = b)) B B'
+but is expected to have type
+  v ∈ A ∪ @Union.union (Finset V) (@Finset.instUnion V inst✝¹) B B'
+in the application
+  cat2_cover A (B ∪ B') AeA (cat2_cover B B' BeB BeB') v hv'
+rc=1 K4D9F.C34

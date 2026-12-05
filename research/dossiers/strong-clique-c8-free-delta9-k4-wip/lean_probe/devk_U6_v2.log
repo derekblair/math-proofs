@@ -1,0 +1,61 @@
+VmHWM_MiB=292
+rc=0 K4D9U6.UWr.R0
+VmHWM_MiB=298
+rc=0 K4D9U6.UWr.R1
+VmHWM_MiB=277
+rc=0 K4D9U6.UWr.R2
+VmHWM_MiB=288
+rc=0 K4D9U6.UWr.R3
+VmHWM_MiB=281
+rc=0 K4D9U6.UWr.R4
+VmHWM_MiB=300
+rc=0 K4D9U6.UWr.R5
+VmHWM_MiB=290
+rc=0 K4D9U6.UWr.R6
+VmHWM_MiB=290
+rc=0 K4D9U6.UWr.R7
+VmHWM_MiB=302
+rc=0 K4D9U6.UWr.R8
+VmHWM_MiB=286
+rc=0 K4D9U6.UWr.R9
+VmHWM_MiB=286
+rc=0 K4D9U6.UWr.R10
+VmHWM_MiB=292
+rc=0 K4D9U6.UWr.R11
+VmHWM_MiB=294
+rc=0 K4D9U6.UWr.R12
+VmHWM_MiB=296
+rc=0 K4D9U6.UWr.R13
+VmHWM_MiB=294
+rc=0 K4D9U6.UWr.R14
+VmHWM_MiB=294
+rc=0 K4D9U6.UWr.R15
+VmHWM_MiB=311
+rc=0 K4D9U6.UWr.R16
+VmHWM_MiB=254
+rc=0 K4D9U6.UWr.R17
+VmHWM_MiB=264
+rc=0 K4D9U6.UW
+VmHWM_MiB=259
+rc=0 K4D9U6.Check
+VmHWM_MiB=257
+rc=0 K4D9U6.Cert
+VmHWM_MiB=250
+rc=0 K4D9U6.CtxT
+VmHWM_MiB=255
+rc=0 K4D9U6.PathSpec
+VmHWM_MiB=255
+rc=0 K4D9U6.Bits
+VmHWM_MiB=256
+rc=0 K4D9U6.TabSpec
+VmHWM_MiB=266
+K4D9U6/UpSpec.lean:143:60: error(lean.unknownIdentifier): Unknown constant `List.contains_eq_false_iff_not_mem`
+K4D9U6/UpSpec.lean:144:29: error: Application type mismatch: The argument
+  h.left
+has type
+  xs.contains x = false
+but is expected to have type
+  ¬x ∈ xs
+in the application
+  And.intro h.left
+rc=1 K4D9U6.UpSpec

@@ -1,0 +1,4 @@
+DONE n 10 nodes 161357 leaves {'deg': 31936, 'cyc': 48616, 'dense': 127} surv 0 t 5.4
+DONE n 10 nodes 191297 leaves {'deg': 31889, 'cyc': 63569, 'dense': 191} surv 0 t 5.9
+DONE n 10 nodes 164523 leaves {'deg': 26199, 'cyc': 55960, 'dense': 103} surv 0 t 5.1
+DONE n 10 nodes 128633 leaves {'deg': 20680, 'cyc': 43407, 'dense': 230} surv 0 t 4.8

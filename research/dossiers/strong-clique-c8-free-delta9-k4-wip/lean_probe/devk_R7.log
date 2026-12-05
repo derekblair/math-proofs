@@ -1,0 +1,50 @@
+VmHWM_MiB=835
+K4D9R/Close.lean:72:4: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+rc=0 K4D9R.Close
+VmHWM_MiB=749
+rc=0 K4D9R.Cls3
+VmHWM_MiB=844
+K4D9R/Glue2.lean:23:0: warning: automatically included section variable(s) unused in theorem `K4D9R.cat2_lt`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9R/Glue2.lean:26:0: warning: automatically included section variable(s) unused in theorem `K4D9R.cat2_ge`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9R/Glue2.lean:103:56: warning: This simp argument is unused:
+  false_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [adjS, sig2, ha1, hb1, if_true, if_false, and_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+K4D9R/Glue2.lean:110:67: warning: This simp argument is unused:
+  and_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [adjS, sig2, ha1, hb1, if_true, if_false, false_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+K4D9R/Glue2.lean:125:0: warning: automatically included section variable(s) unused in theorem `K4D9R.Sep2.symm`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9R/Glue2.lean:129:0: warning: automatically included section variable(s) unused in theorem `K4D9R.Sep2.union`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+rc=0 K4D9R.Glue2

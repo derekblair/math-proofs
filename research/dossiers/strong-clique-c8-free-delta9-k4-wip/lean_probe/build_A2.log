@@ -1,0 +1,20 @@
+K4D10M.K4P	rc=0		0
+K4D10M.Classes	rc=0		0
+K4D10M.Class15	rc=0		0
+K4D9A.Defs	rc=0		0
+K4D9A.T.T0	rc=0		0
+K4D9A.T.T1	rc=0		0
+K4D9A.Close	rc=0	775	3
+K4D9A.Ax	rc=0	715	1
+'K4D9A.k13p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9A.p3w' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9A.p5pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9A.p5p4pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9A.p4edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9A.nW_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9A.cl9a_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9A.T.L0' depends on axioms: [propext, Quot.sound]
+'K4D9A.T.L44' depends on axioms: [propext, Quot.sound]
+'K4D9A.T.L140' depends on axioms: [propext, Quot.sound]
+rc=0 K4D9A.Ax
+=== buildA done 2026-12-03 10:21:35 PST

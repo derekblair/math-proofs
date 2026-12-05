@@ -1,0 +1,4 @@
+Delta9 certs verified: 141 / 141; failures: []
+Delta10 certs verified: 13 / 13
+targeted invalidating mutations: 597, rejected 597
+random mutations: 2820, rejected 1739, accepted 1081 (accepted & confirmed by independent finder: 1081)

@@ -1,0 +1,5 @@
+K13P_sum>=cap-1 gaps detected: 0
+P5_slack0 gaps detected: 587
+P5_mv>=1 gaps detected: 2865
+P4E_nomax4 gaps detected: 3
+{"K13P_sum>=cap-1": 0, "P5_slack0": 587, "P5_mv>=1": 2865, "P4E_nomax4": 3}

@@ -1,0 +1,12 @@
+== E=5 20:32:16
+E 5 leaves 289 {'empty': 114, 'cyc': 172, 'job': 1, 'k3c': 1, 'k4c': 1} distinct jobs 1
+== E=6 20:32:18
+E 6 leaves 365 {'empty': 82, 'k3c': 5, 'cyc': 272, 'job': 6} distinct jobs 6
+== E=7 20:33:44
+E 7 leaves 458 {'empty': 39, 'k4c': 3, 'cyc': 366, 'job': 44, 'k3c': 6} distinct jobs 44
+== E=8 20:35:28
+E 8 leaves 585 {'job': 149, 'empty': 36, 'k3c': 7, 'k4c': 4, 'cyc': 389} distinct jobs 149
+== E=9 20:39:57
+E 9 leaves 712 {'job': 328, 'empty': 28, 'k3c': 8, 'cyc': 348} distinct jobs 328
+== E=10 21:22:27
+SURV52 DONE Thu Dec  3 22:26:12 PST 2026

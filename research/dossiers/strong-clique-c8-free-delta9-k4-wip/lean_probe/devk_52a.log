@@ -1,0 +1,89 @@
+resume: K4D9W52.Le3 already built
+rc=0 K4D9W52.Le3
+resume: K4D9Y.Defs already built
+rc=0 K4D9Y.Defs
+resume: K4D9Y.Var already built
+rc=0 K4D9Y.Var
+resume: K4D9Y.T00 already built
+rc=0 K4D9Y.T00
+resume: K4D9Y.T01 already built
+rc=0 K4D9Y.T01
+resume: K4D9Y.T02 already built
+rc=0 K4D9Y.T02
+resume: K4D9Y.T03 already built
+rc=0 K4D9Y.T03
+resume: K4D9Y.T04 already built
+rc=0 K4D9Y.T04
+resume: K4D9Y.T05 already built
+rc=0 K4D9Y.T05
+resume: K4D9Y.T06 already built
+rc=0 K4D9Y.T06
+resume: K4D9Y.T07 already built
+rc=0 K4D9Y.T07
+resume: K4D9Y.T08 already built
+rc=0 K4D9Y.T08
+resume: K4D9Y.T09 already built
+rc=0 K4D9Y.T09
+resume: K4D9Y.T10 already built
+rc=0 K4D9Y.T10
+resume: K4D9Y.T11 already built
+rc=0 K4D9Y.T11
+resume: K4D9Y.T12 already built
+rc=0 K4D9Y.T12
+resume: K4D9Y.T13 already built
+rc=0 K4D9Y.T13
+resume: K4D9Y.T14 already built
+rc=0 K4D9Y.T14
+resume: K4D9Y.T15 already built
+rc=0 K4D9Y.T15
+resume: K4D9Y.T16 already built
+rc=0 K4D9Y.T16
+resume: K4D9Y.T17 already built
+rc=0 K4D9Y.T17
+resume: K4D9Y.T18 already built
+rc=0 K4D9Y.T18
+resume: K4D9Y.T19 already built
+rc=0 K4D9Y.T19
+resume: K4D9Y.T20 already built
+rc=0 K4D9Y.T20
+resume: K4D9Y.T21 already built
+rc=0 K4D9Y.T21
+resume: K4D9Y.T22 already built
+rc=0 K4D9Y.T22
+VmHWM_MiB=904
+K4D9Y/Graph.lean:62:45: warning: This simp argument is unused:
+  List.not_mem_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.nodup_cons, List.mem_cons, or_false, not_or, List.nodup_nil, and_true, List.mem_nil_iff,
+    not_false_eq_true] at hnd
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+K4D9Y/Graph.lean:98:45: warning: This simp argument is unused:
+  List.not_mem_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.nodup_cons, List.mem_cons, or_false, not_or, List.nodup_nil, and_true, List.mem_nil_iff,
+    not_false_eq_true] at hnd
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+K4D9Y/Graph.lean:195:25: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9Y/Graph.lean:195:67: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9Y/Graph.lean:195:109: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9Y/Graph.lean:195:151: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9Y/Graph.lean:195:193: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9Y/Graph.lean:197:2: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+rc=0 K4D9Y.Graph
+52A ALL OK Thu Dec  3 20:49:49 PST 2026

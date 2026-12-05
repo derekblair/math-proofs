@@ -1,0 +1,208 @@
+module
+
+public import K4D9B.Cnt
+public import K4D9B.SCB
+public import K4D9B.BankD
+public import K4D9B.Step10.C
+import K4D9B.S10.M0
+import K4D9B.S10.M1
+import K4D9B.S10.M2
+import K4D9B.S10.M3
+import K4D9B.S10.M4
+import K4D9B.S10.M5
+import K4D9B.S10.M6
+
+/-!
+K4D9B.S10.K — the 166 SC-cut bank10 reps `cut10` admit no labelled copy in a C8-free SC graph (native, Neon review pending).
+Dispatch by a `List.forall_mem_cons` chain over `cut10` (generated from the former `not_cut10` rcases in K4D9B.Usc11).
+-/
+
+@[expose] public section
+namespace K4D9B.S10.K
+open SimpleGraph KGen K4D10F K4D10S.CS K4D10M K4D9B K4D9B.L
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+set_option linter.unusedSectionVars false
+
+theorem nsc {G H : SimpleGraph V} (hsc : SC G H) (hfree : ¬ cycleGraph 8 ⊑ G) {Q : Finset V} {e : ℕ → V}
+    {T M : ℕ} (hL : Lab 10 H Q e T) {Am Bm : List Nat} {tA tB : List (Nat × Nat × Nat)} {pA pB : List (List Nat)}
+    (h : scOK 10 M Am Bm tA tB pA pB = true) (hM : T = M) : False := by
+  subst hM
+  obtain ⟨-, hinj, -, hadj⟩ := hL
+  exact hfree (scOK_sound hsc hinj (fun x hx y hy hxy => (hadj x hx y hy).2 hxy) h)
+
+set_option maxRecDepth 8000 in
+theorem cut10_ok {G H : SimpleGraph V} (hsc : SC G H) (hfree : ¬ cycleGraph 8 ⊑ G) {Q : Finset V} {e : ℕ → V} :
+    ∀ k ∈ K4D9B.St.cut10, ¬ Lab 10 H Q e (bank10.getD k 0) := by
+  unfold K4D9B.St.cut10
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s0) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s1) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s2) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s3) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s5) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s6) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s7) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s8) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s9) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s10) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s12) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s13) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s14) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s15) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s17) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s18) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s19) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s20) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s21) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s22) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s23) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s24) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s26) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s27) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M0.s29) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s30) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s32) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s34) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s35) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s36) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s38) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s39) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s40) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s41) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s43) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s44) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s46) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s47) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s48) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s49) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s50) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s51) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s52) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s53) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s55) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s56) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s57) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s58) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s60) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M1.s61) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s62) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s63) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s64) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s65) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s66) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s67) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s68) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s69) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s70) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s71) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s72) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s73) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s74) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s75) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s76) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s77) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s78) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s80) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s82) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s85) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s86) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s87) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s88) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s90) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M2.s91) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s92) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s93) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s94) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s95) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s96) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s98) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s99) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s100) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s103) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s104) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s105) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s106) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s109) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s110) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s111) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s112) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s113) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s114) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s115) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s116) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s117) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s118) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s119) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s120) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M3.s121) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s122) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s123) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s124) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s126) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s129) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s131) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s132) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s133) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s135) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s136) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s139) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s140) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s141) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s143) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s144) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s146) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s147) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s148) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s149) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s150) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s151) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s152) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s154) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s155) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M4.s157) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s158) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s159) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s160) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s163) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s166) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s168) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s169) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s170) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s174) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s210) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s211) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s212) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s213) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s214) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s218) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s219) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s220) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s221) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s223) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s224) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s227) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s228) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s229) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s231) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M5.s232) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s233) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s235) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s237) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s238) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s240) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s241) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s242) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s243) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s245) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s251) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s252) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s253) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s255) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s256) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s257) (hM := by decide), ?_⟩
+  refine List.forall_mem_cons.2 ⟨fun hL => nsc hsc hfree hL (h := K4D9B.S10.M6.s262) (hM := by decide), ?_⟩
+  intro _ h
+  cases h
+
+end K4D9B.S10.K
+end
