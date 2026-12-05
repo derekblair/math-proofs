@@ -61,8 +61,9 @@ adding the singleton transform gives at least eleven.
 Thus the six doubletons form a linear basis. A tangent
 frequency evaluates to one on all six, giving transform
 $-6$ and a paired mean at most $-9$, also impossible.
-Only $d=5$ and $d=7$ remain. Both have zero radical digit.
-Weight 72 of the restricted quadratic is impossible from the
-moments: with $n_0=0$, the general equations give
-$4v=188-3g_0$, negative at $g_0=72$. Hence weight 56 is
-forced, and the exceptional branch requires $v=5$.
+Only $d=5$ and $d=7$ remain. Both have zero radical digit, so the restricted quadratic
+has weight 56 or 72. The origin is not a singleton, but may be
+empty or a doubleton: $n_0=0$ or $2$. The general moment equations
+give $4v=188+16n_0-3g_0$. Thus the possible $(n_0,g_0,v)$
+are $(0,56,5)$, $(2,56,13)$ and $(2,72,1)$. In particular
+weight 72 is excluded only when the origin is empty.
