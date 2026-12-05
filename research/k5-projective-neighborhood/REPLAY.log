@@ -1,0 +1,12 @@
+checks 4050
+empty_rows 287
+high 4817
+low 4352
+negative_results 34
+nonzero_results 74
+pin_ED_triangles 3864
+triangle_budget_checks 450
+zero_groups 501
+exact pin/core exponents 14239/8000 315453121/177240000
+refined pin/core exponents 14721783/8296000 31010153409/17474800000
+explicit cancellation/reject/threshold controls passed
