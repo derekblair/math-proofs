@@ -1,0 +1,9 @@
+F-link types at degree 8 7
+F-link types at degree 9 49
+all protected degree-nine rows forbid low twins with two nonhigh witnesses
+D2 high/high active chart counts exceptional/P/no-high [3,3,4]
+D2 high/high exact mode 0 {"n":453905,"max":22,"cap":0,"complete":24}
+Fano flag positive exact typed-completion control passes mode 0
+D2 high/high exact mode 1 {"n":287099,"max":22,"cap":0,"complete":8}
+Fano flag positive exact typed-completion control passes mode 1
+PASS high/high exceptional matching with two reciprocals

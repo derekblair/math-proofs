@@ -1,0 +1,159 @@
+F-link types at degree 8 7 {"2,6":1,"2,4":1,"2,2":1,"0,4":2,"0,2":1,"0,0":1}
+F-link types at degree 9 4 {"2,1":2,"2,3":1,"3,0":1}
+F-link types at degree 10 19 {"3,1":4,"4,0":6,"10,0":1,"6,0":1,"4,2":6,"5,3":1}
+F-link types at degree 11 61 {"1,2":1,"0,1":1,"6,1":22,"5,0":17,"7,0":7,"9,0":5,"11,0":1,"3,2":1,"4,1":4,"5,2":1,"2,1":1}
+F-link types at degree 12 86 {"4,0":1,"3,1":1,"2,0":1,"4,2":2,"6,0":8,"6,2":2,"8,0":43,"7,1":5,"8,2":1,"10,0":7,"9,1":13,"12,0":2}
+six9 r 2 high-mask orbits 30
+mask 3 packet 0 skeletons 61 {"skeletonRoles":61,"rawWords":1031} unique 1031 sha256 964b5181d57a5e2b25ecd3c635869db9d4d9aca7759483614103425feb336d66
+mask 3 packet 1 skeletons 61 {"skeletonRoles":61,"rawWords":1031} unique 1031 sha256 964b5181d57a5e2b25ecd3c635869db9d4d9aca7759483614103425feb336d66
+mask 3 isomorphism representatives 406
+mask 3 completion 0 {"nodes":13503,"max":19,"cap":0,"closed":0}
+mask 3 completion 1 {"nodes":13987,"max":19,"cap":0,"closed":0}
+mask 7 packet 0 skeletons 83 {"skeletonRoles":121,"rawWords":1870} unique 1870 sha256 857e3db78f6bc5f1f8d8c99203b7a038e5ec43627a453f3d5be763f4565e2242
+mask 7 packet 1 skeletons 83 {"skeletonRoles":121,"rawWords":1870} unique 1870 sha256 857e3db78f6bc5f1f8d8c99203b7a038e5ec43627a453f3d5be763f4565e2242
+mask 7 isomorphism representatives 824
+mask 7 completion 0 {"nodes":17432,"max":21,"cap":0,"closed":0}
+mask 7 completion 1 {"nodes":17760,"max":21,"cap":0,"closed":0}
+mask 36 packet 0 skeletons 58 {"skeletonRoles":58,"rawWords":2642} unique 2642 sha256 8f442ea0ac76082be25cf243f0222db986866faef862f7e656b8cd2e4e896a31
+mask 36 packet 1 skeletons 58 {"skeletonRoles":58,"rawWords":2642} unique 2642 sha256 8f442ea0ac76082be25cf243f0222db986866faef862f7e656b8cd2e4e896a31
+mask 36 isomorphism representatives 859
+mask 36 completion 0 {"nodes":28627,"max":23,"cap":0,"closed":0}
+mask 36 completion 1 {"nodes":30728,"max":23,"cap":0,"closed":0}
+mask 37 packet 0 skeletons 307 {"skeletonRoles":421,"rawWords":11655} unique 11655 sha256 ec4a212aa8c7b42b02980efaac7ad17faf0b802a01fb5a98c8d6522ae6f43679
+mask 37 packet 1 skeletons 307 {"skeletonRoles":421,"rawWords":11655} unique 11655 sha256 ec4a212aa8c7b42b02980efaac7ad17faf0b802a01fb5a98c8d6522ae6f43679
+mask 37 isomorphism representatives 7095
+mask 37 completion 0 {"nodes":143723,"max":22,"cap":0,"closed":0}
+mask 37 completion 1 {"nodes":148011,"max":22,"cap":0,"closed":0}
+mask 44 packet 0 skeletons 380 {"skeletonRoles":508,"rawWords":14582} unique 14582 sha256 a00fef8b2d04efbfdce2fd9805e43bf5b7a07d9102d2d7a66d3332eb7b99c241
+mask 44 packet 1 skeletons 380 {"skeletonRoles":508,"rawWords":14582} unique 14582 sha256 a00fef8b2d04efbfdce2fd9805e43bf5b7a07d9102d2d7a66d3332eb7b99c241
+mask 44 isomorphism representatives 9600
+mask 44 completion 0 {"nodes":235518,"max":23,"cap":0,"closed":0}
+mask 44 completion 1 {"nodes":259056,"max":23,"cap":0,"closed":0}
+mask 45 packet 0 skeletons 423 {"skeletonRoles":718,"rawWords":20331} unique 20331 sha256 42e6186f696aedf0ff23857d102d0d9f6b166915d8c16cf4cd5c089a77c0756c
+mask 45 packet 1 skeletons 423 {"skeletonRoles":718,"rawWords":20331} unique 20331 sha256 42e6186f696aedf0ff23857d102d0d9f6b166915d8c16cf4cd5c089a77c0756c
+mask 45 isomorphism representatives 14796
+mask 45 completion 0 {"nodes":372794,"max":22,"cap":0,"closed":0}
+mask 45 completion 1 {"nodes":395605,"max":22,"cap":0,"closed":0}
+mask 60 packet 0 skeletons 115 {"skeletonRoles":193,"rawWords":3016} unique 3016 sha256 3dac0b7346a6978c15664cea7d0c2084395c1c1b5f8f6016faf601d8ecd17800
+mask 60 packet 1 skeletons 115 {"skeletonRoles":193,"rawWords":3016} unique 3016 sha256 3dac0b7346a6978c15664cea7d0c2084395c1c1b5f8f6016faf601d8ecd17800
+mask 60 isomorphism representatives 1855
+mask 60 completion 0 {"nodes":45035,"max":22,"cap":0,"closed":0}
+mask 60 completion 1 {"nodes":48840,"max":22,"cap":0,"closed":0}
+mask 102 packet 0 skeletons 109 {"skeletonRoles":191,"rawWords":8671} unique 8671 sha256 4d6c2c14cdf9b8baff44bb54604f3b3eb92e36fff154f3389ca51a4d249f02d2
+mask 102 packet 1 skeletons 109 {"skeletonRoles":191,"rawWords":8671} unique 8671 sha256 4d6c2c14cdf9b8baff44bb54604f3b3eb92e36fff154f3389ca51a4d249f02d2
+mask 102 isomorphism representatives 3593
+mask 102 completion 0 {"nodes":49088,"max":21,"cap":0,"closed":0}
+mask 102 completion 1 {"nodes":50204,"max":21,"cap":0,"closed":0}
+mask 106 packet 0 skeletons 668 {"skeletonRoles":1109,"rawWords":33913} unique 33913 sha256 ac02704998c9c3c6cbca478c4bae23006eab57eec50335edb24ba6367ecee678
+mask 106 packet 1 skeletons 668 {"skeletonRoles":1109,"rawWords":33913} unique 33913 sha256 ac02704998c9c3c6cbca478c4bae23006eab57eec50335edb24ba6367ecee678
+mask 106 isomorphism representatives 27506
+mask 106 completion 0 {"nodes":709488,"max":23,"cap":0,"closed":0}
+mask 106 completion 1 {"nodes":769671,"max":23,"cap":0,"closed":0}
+mask 110 packet 0 skeletons 246 {"skeletonRoles":513,"rawWords":20602} unique 20602 sha256 e5fb24c6b122280744a08e016fdd461f63a8abc02ec0bf0236c6d63aea7c65da
+mask 110 packet 1 skeletons 246 {"skeletonRoles":513,"rawWords":20602} unique 20602 sha256 e5fb24c6b122280744a08e016fdd461f63a8abc02ec0bf0236c6d63aea7c65da
+mask 110 isomorphism representatives 15709
+mask 110 completion 0 {"nodes":166525,"max":21,"cap":0,"closed":0}
+mask 110 completion 1 {"nodes":181017,"max":22,"cap":0,"closed":0}
+mask 120 packet 0 skeletons 299 {"skeletonRoles":504,"rawWords":15704} unique 15704 sha256 6890d8765281464572543164f93f8a08fd61f5bf6d8946e994f3816f168d51b9
+mask 120 packet 1 skeletons 299 {"skeletonRoles":504,"rawWords":15704} unique 15704 sha256 6890d8765281464572543164f93f8a08fd61f5bf6d8946e994f3816f168d51b9
+mask 120 isomorphism representatives 8983
+mask 120 completion 0 {"nodes":361399,"max":23,"cap":0,"closed":0}
+mask 120 completion 1 {"nodes":416694,"max":23,"cap":0,"closed":0}
+mask 121 packet 0 skeletons 72 {"skeletonRoles":161,"rawWords":9606} unique 9606 sha256 0d9dc520be39540ac5ca6e863ee631638c18e0de1281dd3a51764a5b8c9b47a6
+mask 121 packet 1 skeletons 72 {"skeletonRoles":161,"rawWords":9606} unique 9606 sha256 0d9dc520be39540ac5ca6e863ee631638c18e0de1281dd3a51764a5b8c9b47a6
+mask 121 isomorphism representatives 4242
+mask 121 completion 0 {"nodes":201440,"max":22,"cap":0,"closed":0}
+mask 121 completion 1 {"nodes":233314,"max":22,"cap":0,"closed":0}
+mask 122 packet 0 skeletons 354 {"skeletonRoles":739,"rawWords":23362} unique 23362 sha256 130f484cf14a25ba4923f75a7a1b5d27b07f83f5619d523f9990ab06a0e492cc
+mask 122 packet 1 skeletons 354 {"skeletonRoles":739,"rawWords":23362} unique 23362 sha256 130f484cf14a25ba4923f75a7a1b5d27b07f83f5619d523f9990ab06a0e492cc
+mask 122 isomorphism representatives 19345
+mask 122 completion 0 {"nodes":548323,"max":23,"cap":0,"closed":0}
+mask 122 completion 1 {"nodes":620359,"max":23,"cap":0,"closed":0}
+mask 238 packet 0 skeletons 22 {"skeletonRoles":52,"rawWords":922} unique 922 sha256 40cf65d037c584febec848eefaccbbd19ca127de2fced904b6817efa609b1a73
+mask 238 packet 1 skeletons 22 {"skeletonRoles":52,"rawWords":922} unique 922 sha256 40cf65d037c584febec848eefaccbbd19ca127de2fced904b6817efa609b1a73
+mask 238 isomorphism representatives 464
+mask 238 completion 0 {"nodes":231085,"max":22,"cap":0,"closed":0}
+mask 238 completion 1 {"nodes":258176,"max":22,"cap":0,"closed":0}
+mask 246 packet 0 skeletons 59 {"skeletonRoles":150,"rawWords":9461} unique 9461 sha256 4de6368a38592b12dd1c265bc2602796d06cc246e127a6b78bac44fdfc539186
+mask 246 packet 1 skeletons 59 {"skeletonRoles":150,"rawWords":9461} unique 9461 sha256 4de6368a38592b12dd1c265bc2602796d06cc246e127a6b78bac44fdfc539186
+mask 246 isomorphism representatives 4540
+mask 246 completion 0 {"nodes":817056,"max":22,"cap":0,"closed":0}
+mask 246 completion 1 {"nodes":1281908,"max":22,"cap":0,"closed":0}
+mask 656 packet 0 skeletons 47 {"skeletonRoles":65,"rawWords":3145} unique 3145 sha256 9a44ba5c210600792e9ec70d3d9d04a06a041b6bb784ef32f5d73e3c631737b6
+mask 656 packet 1 skeletons 47 {"skeletonRoles":65,"rawWords":3145} unique 3145 sha256 9a44ba5c210600792e9ec70d3d9d04a06a041b6bb784ef32f5d73e3c631737b6
+mask 656 isomorphism representatives 1512
+mask 656 completion 0 {"nodes":48093,"max":21,"cap":0,"closed":0}
+mask 656 completion 1 {"nodes":52017,"max":22,"cap":0,"closed":0}
+mask 657 packet 0 skeletons 451 {"skeletonRoles":734,"rawWords":22989} unique 22989 sha256 e2697b0acb9cd9e57e76da02a56ccca0ac6c441d579071386d4cd7e5cda0eb18
+mask 657 packet 1 skeletons 451 {"skeletonRoles":734,"rawWords":22989} unique 22989 sha256 e2697b0acb9cd9e57e76da02a56ccca0ac6c441d579071386d4cd7e5cda0eb18
+mask 657 isomorphism representatives 17480
+mask 657 completion 0 {"nodes":481839,"max":22,"cap":0,"closed":0}
+mask 657 completion 1 {"nodes":551146,"max":22,"cap":0,"closed":0}
+mask 659 packet 0 skeletons 326 {"skeletonRoles":677,"rawWords":28156} unique 28156 sha256 e095a3cf5bdd99521c44969e3762cc2e7d88250717a567ada9b2c6489aa2e00e
+mask 659 packet 1 skeletons 326 {"skeletonRoles":677,"rawWords":28156} unique 28156 sha256 e095a3cf5bdd99521c44969e3762cc2e7d88250717a567ada9b2c6489aa2e00e
+mask 659 isomorphism representatives 22337
+mask 659 completion 0 {"nodes":830873,"max":22,"cap":0,"closed":0}
+mask 659 completion 1 {"nodes":929213,"max":22,"cap":0,"closed":0}
+mask 684 packet 0 skeletons 90 {"skeletonRoles":187,"rawWords":7402} unique 7402 sha256 86968e9e5d9d10785e9a8a413c8d475e654bd0e360afa362eacff9920a970d2a
+mask 684 packet 1 skeletons 90 {"skeletonRoles":187,"rawWords":7402} unique 7402 sha256 86968e9e5d9d10785e9a8a413c8d475e654bd0e360afa362eacff9920a970d2a
+mask 684 isomorphism representatives 5242
+mask 684 completion 0 {"nodes":87854,"max":21,"cap":0,"closed":0}
+mask 684 completion 1 {"nodes":98052,"max":21,"cap":0,"closed":0}
+mask 692 packet 0 skeletons 602 {"skeletonRoles":1236,"rawWords":42766} unique 42766 sha256 53eeaad941db4046b8d477db3788677cbe19dbb4289c23a5c884355640303042
+mask 692 packet 1 skeletons 602 {"skeletonRoles":1236,"rawWords":42766} unique 42766 sha256 53eeaad941db4046b8d477db3788677cbe19dbb4289c23a5c884355640303042
+mask 692 isomorphism representatives 35245
+mask 692 completion 0 {"nodes":1271111,"max":23,"cap":0,"closed":0}
+mask 692 completion 1 {"nodes":1489053,"max":23,"cap":0,"closed":0}
+mask 693 packet 0 skeletons 85 {"skeletonRoles":214,"rawWords":15020} unique 15020 sha256 3f2afc3ef8293cffe6d3852f0f9c5261226045a4cc7baecf826e599c13423ae5
+mask 693 packet 1 skeletons 85 {"skeletonRoles":214,"rawWords":15020} unique 15020 sha256 3f2afc3ef8293cffe6d3852f0f9c5261226045a4cc7baecf826e599c13423ae5
+mask 693 isomorphism representatives 8575
+mask 693 completion 0 {"nodes":2500788,"max":24,"cap":0,"closed":0}
+mask 693 completion 1 {"nodes":3373537,"max":24,"cap":0,"closed":0}
+mask 700 packet 0 skeletons 148 {"skeletonRoles":373,"rawWords":18898} unique 18898 sha256 4df21a1a20de1f74e04b3671d52585862039a142b8558acff15d7977f034afb8
+mask 700 packet 1 skeletons 148 {"skeletonRoles":373,"rawWords":18898} unique 18898 sha256 4df21a1a20de1f74e04b3671d52585862039a142b8558acff15d7977f034afb8
+mask 700 isomorphism representatives 14563
+mask 700 completion 0 {"nodes":3273219,"max":23,"cap":0,"closed":0}
+mask 700 completion 1 {"nodes":5587230,"max":24,"cap":0,"closed":0}
+mask 920 packet 0 skeletons 104 {"skeletonRoles":209,"rawWords":7820} unique 7820 sha256 25e4e534865e9d5a1cc5d86d3be2d44a00d5b7c3f996356c2f4d06e159f512f2
+mask 920 packet 1 skeletons 104 {"skeletonRoles":209,"rawWords":7820} unique 7820 sha256 25e4e534865e9d5a1cc5d86d3be2d44a00d5b7c3f996356c2f4d06e159f512f2
+mask 920 isomorphism representatives 4278
+mask 920 completion 0 {"nodes":53014,"max":22,"cap":0,"closed":0}
+mask 920 completion 1 {"nodes":64689,"max":22,"cap":0,"closed":0}
+mask 922 packet 0 skeletons 157 {"skeletonRoles":393,"rawWords":17242} unique 17242 sha256 16592e12d6a590dc5aee4725ab8a685baae16cd0e9c794789f848e1bde39945e
+mask 922 packet 1 skeletons 157 {"skeletonRoles":393,"rawWords":17242} unique 17242 sha256 16592e12d6a590dc5aee4725ab8a685baae16cd0e9c794789f848e1bde39945e
+mask 922 isomorphism representatives 12565
+mask 922 completion 0 {"nodes":4255155,"max":23,"cap":0,"closed":0}
+mask 922 completion 1 {"nodes":6915603,"max":23,"cap":0,"closed":0}
+mask 954 packet 0 skeletons 13 {"skeletonRoles":37,"rawWords":545} unique 545 sha256 fe36cfd88c4f6b3d887437b6674104dc5291ce5815063e781dccbb3992e793c9
+mask 954 packet 1 skeletons 13 {"skeletonRoles":37,"rawWords":545} unique 545 sha256 fe36cfd88c4f6b3d887437b6674104dc5291ce5815063e781dccbb3992e793c9
+mask 954 isomorphism representatives 233
+mask 954 completion 0 {"nodes":4661135,"max":22,"cap":0,"closed":0}
+mask 954 completion 1 {"nodes":5179744,"max":22,"cap":0,"closed":0}
+mask 956 packet 0 skeletons 24 {"skeletonRoles":67,"rawWords":878} unique 878 sha256 f51407e3d5d114b39d108e165b22676a628dc18b1bacdfd209f76642b545cb69
+mask 956 packet 1 skeletons 24 {"skeletonRoles":67,"rawWords":878} unique 878 sha256 f51407e3d5d114b39d108e165b22676a628dc18b1bacdfd209f76642b545cb69
+mask 956 isomorphism representatives 169
+mask 956 completion 0 {"nodes":72017,"max":21,"cap":0,"closed":0}
+mask 956 completion 1 {"nodes":75125,"max":21,"cap":0,"closed":0}
+mask 1880 packet 0 skeletons 74 {"skeletonRoles":188,"rawWords":2270} unique 2270 sha256 99ccb6f486f3e1af1d7ac387142a28ba0fc5c2dd669775d02a651237c435b49a
+mask 1880 packet 1 skeletons 74 {"skeletonRoles":188,"rawWords":2270} unique 2270 sha256 99ccb6f486f3e1af1d7ac387142a28ba0fc5c2dd669775d02a651237c435b49a
+mask 1880 isomorphism representatives 929
+mask 1880 completion 0 {"nodes":569253,"max":25,"cap":0,"closed":0}
+mask 1880 completion 1 {"nodes":779712,"max":25,"cap":0,"closed":0}
+mask 1884 packet 0 skeletons 24 {"skeletonRoles":67,"rawWords":503} unique 503 sha256 8652de921d224b8f26a4eb567f6294401b8ea69bb68bc7e25fafba0a9675b33d
+mask 1884 packet 1 skeletons 24 {"skeletonRoles":67,"rawWords":503} unique 503 sha256 8652de921d224b8f26a4eb567f6294401b8ea69bb68bc7e25fafba0a9675b33d
+mask 1884 isomorphism representatives 96
+mask 1884 completion 0 {"nodes":29996,"max":19,"cap":0,"closed":0}
+mask 1884 completion 1 {"nodes":30439,"max":19,"cap":0,"closed":0}
+mask 2012 packet 0 skeletons 4 {"skeletonRoles":12,"rawWords":347} unique 347 sha256 e2cdc4f4f79726173e75daf20d37c517fcfc7f87ee50b09c4413b19019d52ba1
+mask 2012 packet 1 skeletons 4 {"skeletonRoles":12,"rawWords":347} unique 347 sha256 e2cdc4f4f79726173e75daf20d37c517fcfc7f87ee50b09c4413b19019d52ba1
+mask 2012 isomorphism representatives 23
+mask 2012 completion 0 {"nodes":84088,"max":19,"cap":0,"closed":0}
+mask 2012 completion 1 {"nodes":84088,"max":19,"cap":0,"closed":0}
+mask 4060 packet 0 skeletons 0 {"skeletonRoles":0,"rawWords":0} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mask 4060 packet 1 skeletons 0 {"skeletonRoles":0,"rawWords":0} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mask 4060 isomorphism representatives 0
+mask 4060 completion 0 {"nodes":0,"max":0,"cap":0,"closed":0}
+mask 4060 completion 1 {"nodes":0,"max":0,"cap":0,"closed":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS six degree-nine scoped bridge projection r=2
