@@ -1,0 +1,4 @@
+normalized chains 2, all chains 4970
+no 22-point DAG; counts 252 468 1694 3302 0
+chain-43 contribution < .002344; replacement requires power > .024
+all weight schedules have low moment < 20 vs required > 20.7
