@@ -1,0 +1,4 @@
+('SYNTHETIC', 'phase-test 2 shared-parity 1 full 1', 'physical-cache records 0 repeated 0', 0.0551, 0.0432)
+('17-604.ok', 'phase-test 12 shared-parity 3 full 0', 'physical-cache records 108 repeated 756', 1.1878, 0.7079)
+('18-247.ok', 'phase-test 1124 shared-parity 12 full 0', 'physical-cache records 720 repeated 2736', 64.1839, 32.1195)
+VERIFIED 3 physical-rejection memoization comparisons
