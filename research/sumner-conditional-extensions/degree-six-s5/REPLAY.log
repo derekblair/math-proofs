@@ -1,0 +1,100 @@
+v24.22.3
+{
+  "P": [
+    {
+      "s": 1,
+      "pool": 12,
+      "cases": 11
+    },
+    {
+      "s": 2,
+      "pool": 12,
+      "cases": 7
+    },
+    {
+      "s": 3,
+      "pool": 12,
+      "cases": 5
+    },
+    {
+      "s": 4,
+      "pool": 12,
+      "cases": 3
+    },
+    {
+      "s": 5,
+      "pool": 8,
+      "cases": 2
+    }
+  ],
+  "B": [
+    {
+      "b": 7,
+      "m": 19,
+      "E": 21,
+      "pred": 16,
+      "eligible": 7,
+      "fallback": {
+        "E4": 7,
+        "high": 4,
+        "seats": 6
+      }
+    },
+    {
+      "b": 8,
+      "m": 18,
+      "E": 20,
+      "pred": 15,
+      "eligible": 8,
+      "fallback": {
+        "E4": 4,
+        "high": 3,
+        "seats": 7
+      }
+    },
+    {
+      "b": 9,
+      "m": 17,
+      "E": 18,
+      "pred": 14,
+      "eligible": 9,
+      "fallback": {
+        "E4": 0,
+        "high": 2,
+        "seats": 9
+      }
+    },
+    {
+      "b": 10,
+      "m": 16,
+      "E": 15,
+      "pred": 13,
+      "eligible": 10,
+      "fallback": null
+    },
+    {
+      "b": 11,
+      "m": 15,
+      "E": 11,
+      "pred": 12,
+      "eligible": 11,
+      "fallback": null
+    },
+    {
+      "b": 12,
+      "m": 14,
+      "E": 6,
+      "pred": 11,
+      "eligible": 10,
+      "fallback": null
+    },
+    {
+      "b": 13,
+      "m": 13,
+      "E": 0,
+      "pred": 13,
+      "eligible": 13,
+      "fallback": null
+    }
+  ]
+}
