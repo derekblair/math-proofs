@@ -1,0 +1,12 @@
+9 complete 254 pending 0 raw totals (3987583, 4637576, 0)
+9 pending weights {}
+9 partial shards {}
+9 nonzero means {}
+10 complete 323 pending 0 raw totals (5307763, 5307763, 0)
+10 pending weights {}
+10 partial shards {}
+10 nonzero means {}
+Exact source replay: k9-upper-1507/mid-prefix/136.log
+Exact source replay: k9-upper-1507/k10-mid-1520/123.log
+Exact source replay: k9-upper-1507/k10-shard-1522/495-0.log
+Exact source replay: k9-upper-1507/k10-low-1534/15.log
