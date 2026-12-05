@@ -9,3 +9,5 @@ At ten corrections the entire correction budget is used locally. Exact signed ma
 See the [terminal audit](w136-m33-min10-r6-0552-terminal.log). Concatenate the numbered base64 source parts, decode and unpack (compressed SHA-256 `7cc1b1ed166ef48397ebb09e2384f79672ecfa9f9de367e75b15ec54f346dfc9`), then run `bash replay.sh`. The original staged calculation completed; a fresh combined replay is in progress. The full-rank ten-cut and the original conjecture remain open. There is no Lean verification or priority claim.
 
 Separately, the fresh replay of the [33-point eleven-cut rank restriction](RANK-EIGHT-D158-THIRTY-THREE-POINT-ELEVEN-CUT-FULL-RANK.md) reproduced all [3,055 checks](w136-m33-min11-r6-0542-fresh.log).
+
+**Replay addendum:** The fresh source-only run reproduced the [rank-six terminal counts](w136-m33-min10-r6-0552-fresh.log), with all 1,042 opposite means rejected.
