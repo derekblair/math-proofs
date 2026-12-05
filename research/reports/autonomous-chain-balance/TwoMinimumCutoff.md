@@ -1,0 +1,42 @@
+# Two-minimum two-by-three branches: cutoff 101/400
+
+**Statement.** Let P be a finite poset with exactly two minimal elements a,b. Suppose
+$S=\{z:b\le z,\ a\not\le z\}$ consists of b and two labeled arms x<X and y<Y<Z above it, with arbitrary further cross-arm relations. If $\Pr(a<b)\le101/400=0.2525$ in the uniform linear extension, some pair among $\{a\}\cup S$ has comparison probability in $[1/3,2/3]$. No bound on ambient width or exterior size is required. This is a local threshold theorem, not the full width-three or finite-poset conjecture.
+
+[Malek v2, Theorem 1](https://aixiv.online/html/2612.00670v2) proves a 7/30 threshold with a weaker predecessor assumption and reaches 1/4 with the extra cross comparison x<Z. The exactly-two-minima hypothesis here removes that cross comparison, while keeping the stated shape fixed. The slot-cone argument below is distinct from Malek's cutoff relaxation; this report makes no priority claim. See also the [exact open target](https://lefttosolve.com/p/Conjecture_1_3_to_2_3.conjecture_1_3_to_2_3).
+
+## Exact reduction from an arbitrary exterior to a finite cone
+
+S is an ideal: a predecessor of a branch element is not above a and hence is above b because a,b are the only minima. Every element of Q=P minus S minus a is above a. Fix any linear extension $(w_1,\dots,w_r)$ of Q. In slot i after the first i exterior elements, allowed branch points are those below none of those exterior elements. The slot gates are nested upsets of S, with slot 0 unrestricted. There are no exterior predecessors of S. The point a must remain in slot 0, and is incomparable with each branch point. It can therefore be inserted into any gap of the slot-0 prefix, including its sole gap when the prefix is empty.
+
+For each increasing subsequence of occupied positive slots, take each branch order, put its optional prefix in slot 0 and cut its suffix into that many nonempty consecutive blocks, one per positive slot. Test that each block is contained in its gate. Count all gaps for a in the prefix. This is a bijection for that choice of exterior order and occupied slot indices, not an approximation. Allow repeated equal gates, a first gate equal to the full branch, no positive slots, and an empty slot-0 block. Summing across exterior orders and occupied indices gives a nonnegative mixture of the finite ray counts. At most six positive slots are occupied. The 50 possible rosters of legal branch words are obtained by testing every nonempty subset of the ten arm interleavings against the intersection of its orders. A roster for a finite poset is closed under this test, since its relations are precisely the comparisons common to all its linear extensions.
+
+The interactive public audit independently recovered the slot-0 insertion condition, including the b-past-first-exterior example where the initial block is empty. It also gave an equivalent organization by strictly nested actual suffix unions of occupied branch blocks; this is not a requirement that the *allowed* gates in the verifier be strictly nested.
+
+## Majority and association constraints
+
+If there is no marked balanced pair, every majority direction has probability strictly above 2/3. The tournament is transitive: three cyclic majority events have a common outcome by the union bound, which is impossible. Order b first since p is small and b is below every branch point. There are 1,050 possible shape/order pairs. The 875 with a later than second are eliminated by the original Farkas rows with no b<a coefficient. The exact verifier rechecks the 44-row palette and explicitly requires that zero coefficient for every late placement. Rows with ordinary strict-comparison terms need a weak ray inequality, while a row with no such term needs a strict one. Either suffices when summed over actual extensions.
+
+For the 175 orders with a second, denote each comparison count by C and total mass by N. The forward ordinary slacks (3C-2N) are nonnegative. For two majority events X,Y with the same anchor and direction (both before it or both after it), [Shepp's XYZ inequality](https://doi.org/10.1214/aop/1176993791), or its order dual, gives positive association. Writing J for the joint count, $9J+4N-6(C_X+C_Y)\ge0$ follows by expanding $(3C_X-2N)(3C_Y-2N)\ge0$ and using $NJ\ge C_XC_Y$. Do not assume those slacks are nonnegative on individual rays; they apply to the actual mixture.
+
+### Conditional rank constraints
+
+Write $r_x\in\{0,1,2\}$ and $r_y\in\{0,1,2,3\}$ for the numbers of vertices on the two arms preceding a. For any rectangle of ranks, condition on membership in it by adding at most four order relations to P: an upper or lower bound on each rank is just a comparison with one chain element. If its mass is zero the condition is trivial. Otherwise the resulting uniform linear extension is that of an augmented poset. Bisect each rank interval into adjacent lower and upper subintervals. Applying Shepp to the two upper events in that poset gives $AD\ge BC$ for the four counts in the rectangle, with A the low-low cell, D the high-high cell. This works for arbitrary lengths of two marked chains, not just two and three.
+
+For any nonnegative rational (u/v) with (v>0), the determinant implies at least one of $u A-v B\ge0$ or $v D-u C\ge0$. The verifier checks a complete binary decision tree of these alternatives where needed. In particular neither the use of a feasible rounded LP optimizer nor a sign assumption on the whole rank covariance substitutes for verifying a conditional determinant branch.
+
+## Exact certificate and reproduction
+
+At each leaf, let P0 count a<b on a ray. The verifier checks
+$
+10^9 P0-252500000N-\sum_j c_j L_j>0
+$
+with positive integral c_j, and L_j one of the comparison, association, or branch slacks just described. The tree and signs of all coefficients are checked. Every legal ray is covered; the 57,528 checks count distinct ray histograms separately for each applicable leaf. Summing over any actual extension mixture belonging to the signature/branch, each slack in the sum is nonnegative, contradicting $P0/N\le101/400$. Numerical optimization was only a way to find rows; no solver tolerance is trusted by reproduction. The three un-crossed x-first tight orders use 4, 5 and 6 leaves respectively. The remaining leading-majority orders use one leaf each. Minimum integer residual in the replay was 121,662 at the displayed scale.
+
+Run `node two-minimum-strong-cutoff.cjs`. The older case palette has 1,342,241 integer checks over 41,162 nonzero raw rays. The new cutoff has 175 leading orders, 187 leaves, 12 true binary splits and 57,528 exact signed checks. The same file's separate literal replay of the slot decomposition used 310 actual posets and 494,382 linear extensions. `lean TwoMinimumCutoffFinite.lean` kernel-checks the full finite certificate for both the 1/4 checkpoint and 101/400: all shape coverage, later-order rows, leading-order split trees and integer leaf tests. It independently generates branch words, gates and admissible arrangements. Cases with the same remaining ordered block masks are aggregated because every subsequent gate tests them identically; all-sign branches can then be pruned. Both Boolean theorems report only `propext`. `lean TwoMinimumCutoffArithmetic.lean` kernel-checks the six algebra facts. The reduction from arbitrary posets to the finite certificate and Shepp's theorem are written mathematics, not imported theorem proofs in this Lean file.
+
+## Next structural target
+
+Two minima with arbitrary tails: if b has only two covers x,y and a beats both strictly, then every extension with b<a<x,y admits swapping a and b. No descendant of b can lie between them, because every such descendant lies above one of the covers; a is minimal. Thus $\Pr(a<x,a<y)\le 2\Pr(a<b)$; Shepp gives $\Pr(a<b)>2/9$ under those strict head directions, independent of tail lengths. If extra branch points are treated as exterior, the first positive slot may allow a but must omit b and at least one head, a real extra class of allowable rays. A preliminary larger relaxation reaches the 2/9 boundary numerically; that is a direction to attack with conditional association and stronger global constraints, not a sharpness proof. No general width-three range is claimed here.
+
+Indexed primary checks included Malek v2 and Shepp. Direct Google retrieval did not load in this environment, so this is not a priority or original-solution notice.
