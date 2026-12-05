@@ -19,3 +19,17 @@ Finally wt(p)≡2 (mod 4). Expanding the XOR of its monomials as an integer sum 
 In the [remaining minimum-seventeen case](RANK-EIGHT-D158-FORTY-THREE-POINTS-MANY-MINIMUM-CUTS.md), the quartic digit has weight 16z−10+2A, with z the XOR-membership indicator and A the minimum-cut multiplicity. When the quadratic weight digit has polar rank eight, the new bound forces **A≥18** if the XOR point belongs to the spectrum and **A≥26** otherwise. These are necessary conditions, not a solution of the 43-point case or of the original Boolean nonlinearity problem.
 
 Related prior computation: [Langevin and Leander classify the quartic leading forms](https://langevin.univ-tln.fr/project/quartics/), and [Markov and Borissov compute coset weight enumerators](https://arxiv.org/abs/2309.10462) in their fourth-order Reed–Muller weight-distribution calculation. This note is a short direct argument; it makes no priority or sharpness claim.
+
+## Higher rank and an explicit eight-variable example
+
+The same argument gives a uniform bound. In n binary variables, suppose the quartic part is the divided square of an alternating form of rank 2r, with r≥3. Then
+
+`wt(p) ≥ 2^(n−2r) · (3·2^(2r−4) − 2^(r−1)).`
+
+Restrict to any translate of the 2r-dimensional active space complementary to the radical. Its quartic leading part is unchanged. For a nonzero direction in that space, the two quotient halves have quadratics on 2s variables, where s=r−1, and their polar ranks 2a and 2b satisfy a+b≥s. If both are positive, their total weight is at least 2^(2s−1)(2−2^(−a)−2^(−b)) ≥ 3·2^(2s−2)−2^s. The last inequality follows by maximizing the sum of two powers at a=1,b=s−1. If one is affine but nonzero, the total weight is at least 2^(2s)−2^(s−1), also above that threshold. Below the displayed bound, every derivative therefore has a zero half. The coherence proof applies unchanged: the incompatible intersection would give an isotropic hyperplane of dimension 2s−1>s in a nondegenerate space of dimension 2s. Count the disjoint active-space translates to get the factor outside the parentheses.
+
+For eight variables, put yᵢ=x₂ᵢ₋₁x₂ᵢ for 1≤i≤4. A polynomial with the required leading form and weight 46 is
+
+`Σ_(i<j) yᵢyⱼ + x₅x₆x₈ + x₁x₃x₄`
+
+over the binary field. Direct evaluation at all 256 points gives weight 46. Thus in eight variables the minimum weight in this fixed quartic coset of RM(3,8) is **either 42 or 46**, using the congruence above. The example does not decide which.
