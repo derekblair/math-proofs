@@ -40,7 +40,7 @@ for q in range(6,22):
   ncase+=1;trials+=n;hit+=p
   if tag!='G' or p or mode=='full':
    exe={'G':'lift-orbit','P':'pair-first-lift','L':'late-lift','C':'two-cheap'}[tag]
-   if (q,i)==(18,89): exe='late-lift'
+   if (q,i) in {(18,89),(20,42)}: exe='late-lift'
    jobs.append((q,i,r,x,exe))
 assert ncase==4878==len(rows) and lpos==len(lifts)
 print(f'RECORDED row 14: {ncase} profiles; {trials} phase trials; {hit} compatible representative phases in {lpos} scopes')
