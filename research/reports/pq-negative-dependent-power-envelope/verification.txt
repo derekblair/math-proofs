@@ -1,0 +1,3 @@
+120 exact prescribed-law flow checks; 600 nonuniform inputs; 10120 conditioned pair inequalities
+Positive-correlation counterexample and strict finite sufficiency checked.
+Four scalar Lean theorems checked; axioms propext, Classical.choice, Quot.sound.
