@@ -1,0 +1,3 @@
+PASS: 1188 graph states; 2254 seed unit edges; 2160 axis probes; 33032 mixed snapshot unions
+PASS: 512 fixture supports; pair optimum 960 wrapped edges, max 16 wrapped projection hops
+PASS: 192 protected B; 184320 public graph B; totals 1016416 greedy / 1062048 unchanged

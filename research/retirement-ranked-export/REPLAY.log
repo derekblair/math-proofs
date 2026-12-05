@@ -1,0 +1,5 @@
+equal ideal adaptive laws 260 atoms; 5103 complete and 8019 aborted weighted tapes per world
+rank-defective fixed comparison; ideal relation mass 9/27
+exhaustive two-lane Vandermonde checks 1161 including 30 distinct sole-hidden contributor cases
+exact shield inclusion-exclusion witness controls 600
+matched batch accounting 1024 -> 64 PRF calls, 7168 field multiplications, same 8704/18176 bootstrap bytes

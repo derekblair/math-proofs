@@ -1,0 +1,5 @@
+# Branching linear catalogues: exact storage and randomness tradeoffs
+
+[Proof](proof.md): the model is a finite announced action tree with one history, an uncommitted virtual uniform vector, isolated private sinks, and exact scripted row distributions. For optional public readback we require that it grow only from already public values and the newly emitted edge block (B_child contained in B_parent + W_e). There is no free late readback of previously isolated private rows. Protected memory is constrained by the sum of same-path intersections. A separate recurrence gives the exact additional reserve for edge-by-edge fresh randomness. It also identifies when full-state snapshots can be explained without access to future outputs.
+
+Run `sh run-cold-check.sh` for exact finite-field and entropy-budget controls. This is an ideal-model theorem with a conditional, separately scoped ephemeral KEM hybrid. It is not a new KEM, a wire-size or ML-KEM speed claim, actual physical erasure, deployment security, priority, or Lean verification.
