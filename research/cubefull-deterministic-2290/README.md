@@ -1,0 +1,9 @@
+# Deterministic adjacent cubefull listing in X^(0.229+o(1)) bit operations
+
+For positive integers n,n+1≤X, call an integer cubefull when every prime dividing it occurs to exponent at least three. An exact deterministic algorithm lists all such consecutive pairs in **X^(229/1000+o(1))** bit operations, improving the earlier proven exponent 0.2317 in the same model. This is an upper bound for an exact listing algorithm: it does not produce a new pair, determine whether any pair exists, establish a lower bound, claim a production benchmark, or claim a Lean proof.
+
+The key new [recovery lemma](proof.md) handles a bidegree-(2,2) auxiliary factor in the real-ratio branch. Parity of the nine Laurent exponents reduces the order of the linear transverse correction from eight to seven. Exact resultant and real root isolation give a constant number of intervals of width O(N^(-1/7)); rational recovery in one projection then replaces the expensive old low-degree branch. Other mixed cusp-eligible factors have strictly higher bidegree weight; the high-degree branch and existing modular and real-strip estimates stay unchanged.
+
+The updated dispatcher bounds all six real dyadic size variables in the complete unit box. It covers all twelve endpoint cases. At 229/1000 there are 6,847 queries, 2,954 strict rational infeasibility witnesses, 192 subdivision nodes and maximum depth 15. The solver-free checker reconstructs the actual affine inequalities, verifies each nonnegative rational witness strictly, and consumes the entire certificate. NumPy/SciPy are needed only to propose a new tape; replay uses Python 3 standard library only.
+
+Run `bash REPLAY.sh`. It also checks the 480 exact local identities and 240 planted exact zeros. The comparison is to the matched earlier deterministic bit bound; no claim about external priority or other search models is made.

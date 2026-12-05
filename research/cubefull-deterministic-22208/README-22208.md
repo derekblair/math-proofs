@@ -1,0 +1,7 @@
+# Exact deterministic consecutive cubefull listing at exponent 0.22208
+
+For binary input X, list all positive n with n+1≤X and both n and n+1 cubefull in O_epsilon(X^(694/3125+epsilon)) deterministic bit operations for every fixed epsilon>0. This improves 0.2221=2221/10000 in the same model. The arithmetic dispatcher is unchanged from the [first nonminimal cusp proof](../cubefull-deterministic-2221/README.md); the improvement comes from exact coverage of its normalized work-exponent region at a slightly smaller threshold. It is not an existence theorem, priority claim, practical speed benchmark or Lean proof.
+
+Cases 2 and 4 use the existing first-nonminimal cusp rules; the other ten use the earlier half-safe rules. The complete independent rational replay verifies 112,372 queries, 94,128 strict separations and 264 spatial nodes, maximum depth 19; the minimum positive normalized-face thickness is 14129/62912500. This positive margin includes nearby dyadic profiles rather than only the ideal equality face.
+
+Archive SHA-256: 3167a56029f7ac303c05a4a64ab3da530eb554105a5a557cb8b8ace55a0b4039. Extract its parts in lexical order with `cat cubefull-22208-source.tar.gz.part-* | tar xz`, verify the combined hash, then run `bash REPLAY-22208.sh`. The independent verification uses only Python integer and rational arithmetic. The optional proposal scripts additionally use SciPy. No case is closed by a floating-point output.

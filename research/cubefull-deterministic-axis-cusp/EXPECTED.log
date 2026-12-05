@@ -1,0 +1,19 @@
+old (2,2) exact work exponents: 91801491432543/392000000000000,1873499681093/8000000000000,33722993409137/144000000000000
+balanced lower-envelope witness: 89/384
+lattice axis/nonaxis/nonaxis-tail/forced-axis: (125, 415, 67, 60)
+basic cusp contact controls: 2542
+case 0 0 1 True Counter({'lp': 588, 'exact infeasible': 212, 'nodes': 19}) depth 9
+case 0 0 2 True Counter({'lp': 589, 'exact infeasible': 213, 'nodes': 20}) depth 9
+case 0 1 1 True Counter({'lp': 2458, 'exact infeasible': 1119, 'nodes': 71}) depth 15
+case 0 1 2 True Counter({'lp': 2459, 'exact infeasible': 1120, 'nodes': 72}) depth 15
+progress 1159/5000 Counter({'lp': 3542, 'exact infeasible': 1605, 'nodes': 100}) depth 15
+case 0 2 1 True Counter({'lp': 4109, 'exact infeasible': 1882, 'nodes': 117}) depth 15
+case 0 2 2 True Counter({'lp': 4110, 'exact infeasible': 1883, 'nodes': 118}) depth 15
+case 1 1 1 True Counter({'lp': 5176, 'exact infeasible': 2431, 'nodes': 147}) depth 15
+case 1 1 2 True Counter({'lp': 5177, 'exact infeasible': 2432, 'nodes': 148}) depth 15
+progress 1159/5000 Counter({'lp': 7134, 'exact infeasible': 3346, 'nodes': 200}) depth 15
+case 1 2 1 True Counter({'lp': 7150, 'exact infeasible': 3361, 'nodes': 201}) depth 15
+case 1 2 2 True Counter({'lp': 7151, 'exact infeasible': 3362, 'nodes': 202}) depth 15
+case 2 2 1 True Counter({'lp': 8456, 'exact infeasible': 3980, 'nodes': 237}) depth 15
+case 2 2 2 True Counter({'lp': 8457, 'exact infeasible': 3981, 'nodes': 238}) depth 15
+EXACT CERTIFIED 1159/5000 Counter({'lp': 8457, 'exact infeasible': 3981, 'nodes': 238}) max depth 15

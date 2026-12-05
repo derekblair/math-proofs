@@ -1,0 +1,14 @@
+case 0 0 1 True Counter({'lp': 6098, 'exact infeasible': 4475, 'nodes': 13}) depth 6
+case 0 0 2 True Counter({'lp': 6099, 'exact infeasible': 4476, 'nodes': 14}) depth 6
+case 0 1 1 True Counter({'lp': 17328, 'exact infeasible': 13080, 'nodes': 33}) depth 6
+case 0 1 2 True Counter({'lp': 17329, 'exact infeasible': 13081, 'nodes': 34}) depth 6
+case 0 2 1 True Counter({'lp': 31667, 'exact infeasible': 25180, 'nodes': 49}) depth 6
+case 0 2 2 True Counter({'lp': 31668, 'exact infeasible': 25181, 'nodes': 50}) depth 6
+case 1 1 1 True Counter({'lp': 37972, 'exact infeasible': 30139, 'nodes': 61}) depth 6
+case 1 1 2 True Counter({'lp': 37973, 'exact infeasible': 30140, 'nodes': 62}) depth 6
+case 1 2 1 True Counter({'lp': 69738, 'exact infeasible': 59270, 'nodes': 77}) depth 6
+case 1 2 2 True Counter({'lp': 69739, 'exact infeasible': 59271, 'nodes': 78}) depth 6
+case 2 2 1 True Counter({'lp': 78888, 'exact infeasible': 66347, 'nodes': 93}) depth 6
+case 2 2 2 True Counter({'lp': 78889, 'exact infeasible': 66348, 'nodes': 94}) depth 6
+EXACT CERTIFIED 47/200 Counter({'lp': 78889, 'exact infeasible': 66348, 'nodes': 94}) max depth 6
+distinct rows 900 distinct supports 33877

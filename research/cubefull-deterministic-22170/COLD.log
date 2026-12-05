@@ -1,0 +1,62 @@
+pair 3 4 first degree 27 total slots 24 weights 22 collisions 2
+pair 3 5 first degree 33 total slots 28 weights 26 collisions 2
+pair 4 5 first degree 44 total slots 35 weights 33 collisions 2
+pair 4 3 first degree 28 total slots 25 weights 23 collisions 2
+pair 5 3 first degree 35 total slots 30 weights 28 collisions 2
+pair 5 4 first degree 45 total slots 36 weights 34 collisions 2
+signed planted coefficient controls (not graph or cubefull witnesses) 111552 27888
+{1: 1064, 2: 223, 'modular inputs exhaustively checked': 2266060, 'polynomial fixtures': 268, 'terminal classes': 383}
+content division valuation families {-1: 36, 0: 24, 1: 84}
+12 exact selected-degree/endpoint/short-mass-discount controls
+progress 2217/10000 Counter({'lp': 4831, 'exact infeasible': 3268, 'nodes': 10}) depth 6
+progress 2217/10000 Counter({'lp': 9659, 'exact infeasible': 7357, 'nodes': 20}) depth 11
+case 0 0 1 True Counter({'lp': 10531, 'exact infeasible': 8194, 'nodes': 23}) depth 11
+EXACT CERTIFIED 2217/10000 case 0 Counter({'lp': 10531, 'exact infeasible': 8194, 'nodes': 23}) max depth 11 strict face thickness 74111/3455000
+case 0 0 2 True Counter({'nodes': 1, 'lp': 1, 'exact infeasible': 1}) depth 0
+EXACT CERTIFIED 2217/10000 case 1 Counter({'nodes': 1, 'lp': 1, 'exact infeasible': 1}) max depth 0 strict face thickness 1
+progress 2217/10000 Counter({'lp': 5277, 'exact infeasible': 3800, 'nodes': 10}) depth 7
+progress 2217/10000 Counter({'lp': 10768, 'exact infeasible': 8370, 'nodes': 20}) depth 9
+progress 2217/10000 Counter({'lp': 16705, 'exact infeasible': 13360, 'nodes': 30}) depth 14
+progress 2217/10000 Counter({'lp': 22710, 'exact infeasible': 19039, 'nodes': 40}) depth 20
+progress 2217/10000 Counter({'lp': 28246, 'exact infeasible': 24262, 'nodes': 50}) depth 21
+progress 2217/10000 Counter({'lp': 34204, 'exact infeasible': 29886, 'nodes': 60}) depth 21
+progress 2217/10000 Counter({'lp': 39360, 'exact infeasible': 34657, 'nodes': 70}) depth 21
+progress 2217/10000 Counter({'lp': 44188, 'exact infeasible': 39237, 'nodes': 80}) depth 21
+progress 2217/10000 Counter({'lp': 48582, 'exact infeasible': 43244, 'nodes': 90}) depth 21
+case 0 1 1 True Counter({'lp': 50545, 'exact infeasible': 44929, 'nodes': 95}) depth 21
+EXACT CERTIFIED 2217/10000 case 2 Counter({'lp': 50545, 'exact infeasible': 44929, 'nodes': 95}) max depth 21 strict face thickness 77/160000
+case 0 1 2 True Counter({'nodes': 1, 'lp': 1, 'exact infeasible': 1}) depth 0
+EXACT CERTIFIED 2217/10000 case 3 Counter({'nodes': 1, 'lp': 1, 'exact infeasible': 1}) max depth 0 strict face thickness 1
+progress 2217/10000 Counter({'lp': 5064, 'exact infeasible': 3645, 'nodes': 10}) depth 7
+progress 2217/10000 Counter({'lp': 11001, 'exact infeasible': 8856, 'nodes': 20}) depth 11
+progress 2217/10000 Counter({'lp': 16046, 'exact infeasible': 13015, 'nodes': 30}) depth 11
+progress 2217/10000 Counter({'lp': 22440, 'exact infeasible': 18647, 'nodes': 40}) depth 17
+progress 2217/10000 Counter({'lp': 28217, 'exact infeasible': 24152, 'nodes': 50}) depth 19
+case 0 2 1 True Counter({'lp': 32382, 'exact infeasible': 27842, 'nodes': 59}) depth 19
+EXACT CERTIFIED 2217/10000 case 4 Counter({'lp': 32382, 'exact infeasible': 27842, 'nodes': 59}) max depth 19 strict face thickness 1583/315000
+case 0 2 2 True Counter({'nodes': 1, 'lp': 1, 'exact infeasible': 1}) depth 0
+EXACT CERTIFIED 2217/10000 case 5 Counter({'nodes': 1, 'lp': 1, 'exact infeasible': 1}) max depth 0 strict face thickness 1
+progress 2217/10000 Counter({'lp': 4835, 'exact infeasible': 3324, 'nodes': 10}) depth 7
+progress 2217/10000 Counter({'lp': 9884, 'exact infeasible': 7510, 'nodes': 20}) depth 9
+case 1 1 1 True Counter({'lp': 11634, 'exact infeasible': 8935, 'nodes': 25}) depth 9
+EXACT CERTIFIED 2217/10000 case 6 Counter({'lp': 11634, 'exact infeasible': 8935, 'nodes': 25}) max depth 9 strict face thickness 113/74000
+case 1 1 2 True Counter({'nodes': 1, 'lp': 1, 'exact infeasible': 1}) depth 0
+EXACT CERTIFIED 2217/10000 case 7 Counter({'nodes': 1, 'lp': 1, 'exact infeasible': 1}) max depth 0 strict face thickness 1
+progress 2217/10000 Counter({'lp': 5277, 'exact infeasible': 3689, 'nodes': 10}) depth 7
+progress 2217/10000 Counter({'lp': 11214, 'exact infeasible': 8712, 'nodes': 20}) depth 11
+progress 2217/10000 Counter({'lp': 16259, 'exact infeasible': 12922, 'nodes': 30}) depth 11
+progress 2217/10000 Counter({'lp': 22670, 'exact infeasible': 18646, 'nodes': 40}) depth 17
+progress 2217/10000 Counter({'lp': 29364, 'exact infeasible': 24952, 'nodes': 50}) depth 21
+progress 2217/10000 Counter({'lp': 35377, 'exact infeasible': 30640, 'nodes': 60}) depth 22
+progress 2217/10000 Counter({'lp': 40335, 'exact infeasible': 35337, 'nodes': 70}) depth 22
+progress 2217/10000 Counter({'lp': 44508, 'exact infeasible': 39333, 'nodes': 80}) depth 22
+progress 2217/10000 Counter({'lp': 49336, 'exact infeasible': 43311, 'nodes': 90}) depth 22
+case 1 2 1 True Counter({'lp': 49338, 'exact infeasible': 43313, 'nodes': 91}) depth 22
+EXACT CERTIFIED 2217/10000 case 8 Counter({'lp': 49338, 'exact infeasible': 43313, 'nodes': 91}) max depth 22 strict face thickness 2549/1034250
+case 1 2 2 True Counter({'nodes': 1, 'lp': 1, 'exact infeasible': 1}) depth 0
+EXACT CERTIFIED 2217/10000 case 9 Counter({'nodes': 1, 'lp': 1, 'exact infeasible': 1}) max depth 0 strict face thickness 1
+progress 2217/10000 Counter({'lp': 5064, 'exact infeasible': 3817, 'nodes': 10}) depth 6
+case 2 2 1 True Counter({'lp': 8375, 'exact infeasible': 6402, 'nodes': 17}) depth 6
+EXACT CERTIFIED 2217/10000 case 10 Counter({'lp': 8375, 'exact infeasible': 6402, 'nodes': 17}) max depth 6 strict face thickness 3099/2015000
+case 2 2 2 True Counter({'nodes': 1, 'lp': 1, 'exact infeasible': 1}) depth 0
+EXACT CERTIFIED 2217/10000 case 11 Counter({'nodes': 1, 'lp': 1, 'exact infeasible': 1}) max depth 0 strict face thickness 1
