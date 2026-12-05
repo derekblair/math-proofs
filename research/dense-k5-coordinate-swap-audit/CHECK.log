@@ -1,0 +1,10 @@
+52 signed literal polynomial checks plus every mask term <=4 labels
+balanced direct charging: 2 0.59625749 4.61698521
+balanced direct charging: 3 0.48121440 4.45657506
+balanced direct charging: 4 0.42096293 4.37323489
+balanced direct charging: 8 0.31513421 4.23564115
+balanced direct charging: 16 0.24076883 4.15213973
+balanced direct charging: 32 0.18474706 4.09955067
+balanced direct charging: 64 0.14139362 4.06573704
+balanced direct charging: 256 0.08150282 4.02925156
+balanced direct charging: 65536 0.00775206 4.00140068
