@@ -111,3 +111,20 @@ also excludes the doubleton origin at thirteen, so
 no count at most thirteen remains in this polar-rank-four
 branch. The open singleton counts here are fifteen,
 seventeen and nineteen.
+
+A [fresh source replay](w136-rank7-r4-positive-fifteen-sevenzeros-1259-fresh.log)
+regenerated the cubic-plus-flat intake and the 2,740
+outer groups. Its 69 full terminal lines match the first
+pass exactly.
+
+The same parity observation gives a general pruning rule
+at weight 48: if the sheet half-transform residues
+disagree at a nonzero digit-zero frequency, at least
+two centered zeros must be spent on that fibre.
+For partially assigned sheet transforms, projecting
+the ternary Walsh palette while recording the least
+possible zero count gives a stronger lower bound.
+Summing those bounds across digit-zero fibres, plus
+the known radical count, is safe because the fibres
+are disjoint. This allows early rejection against
+the smaller zero budgets at seventeen.
