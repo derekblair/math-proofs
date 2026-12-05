@@ -1,0 +1,10 @@
+w=21 cost=0 shapes=192 layouts=192 unsigned=0 opposite-masks=0
+w=20 cost=1 shapes=4224 layouts=84480 unsigned=20736 opposite-masks=20736
+w=19 cost=2 shapes=75904 layouts=986752 unsigned=366848 opposite-masks=361184
+unique cost-one weight-20 masks 4224; cost-two weight-19 masks 75904; repeated phase masks 2240; compatible layout candidates 4992; requested weight-20 masks 3264; cost-four phases 3840; pairs checked 15744; compatible signings 0
+clean masks 32 each one phase; minimum distance 8; compatible distinct clean pairs 0
+cost-three source masks 690752; common layouts 1041216; unsigned layouts 123840; phase-pair work 276960; matches 0
+scope 42 tested 18336; unsigned layouts 7296; requested last-family masks 7296; phase attempts 27648; compatible phases 0
+scope 48 tested 69440; unsigned layouts 1760; requested last-family masks 1760; phase attempts 3968; compatible phases 0
+scope 49 tested 32; unsigned layouts 0; requested last-family masks 0; phase attempts 0; compatible phases 0
+scope 50 tested 32; unsigned layouts 0; requested last-family masks 0; phase attempts 0; compatible phases 0
