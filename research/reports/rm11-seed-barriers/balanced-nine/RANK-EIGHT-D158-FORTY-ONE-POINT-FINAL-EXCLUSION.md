@@ -1,0 +1,13 @@
+# The 41-point spectrum is impossible at distance 158
+
+This rules out all 41-point spectra in the weight-136, rank-eight reduction of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). It also rules out minimum cut sixteen for the 43-point spectra. This is exact integer replay, not Lean verification or a solution of the original problem.
+
+The [lower bound](RANK-EIGHT-D158-FORTY-ONE-OR-MORE-POINTS-MINIMUM-AT-LEAST-SIXTEEN.md) and [41-point upper bound](RANK-EIGHT-D158-LARGE-SPECTRA-TOP-CUT-STRUCTURE.md) leave only minimum cut sixteen at size 41, with correction budget two. If a 43-point spectrum has minimum sixteen, it has correction budget zero. In both cases the short side has affine rank seven. For any nonconstant tangent form, with smaller side sizes a on the short set and b on the opposite set, the ambient cuts require a+b≥16. Since b≤12 at ambient 41 and b≤13 at ambient 43, the short affine evaluation code must have minimum distance at least four or three, respectively. Its binary affine relation code has dimension eight. The dual distance restriction says its columns are nonzero and distinct; at ambient 41 no three columns may sum to zero.
+
+Regenerate the even relation codes by row extensions from dimension four, preserving minimum nonzero relation weight four. The requirement of nonzero distinct final columns supplies a necessary prefix cap: at dimension d a column type has multiplicity at most 2^(8−d), with one fewer available descendant for the zero type. This keeps all projected ancestors of every final code. The last extension gives 1,656,668 candidates. Complete word-weight linear isometry reduces them to 6,597 unsigned classes. For speed, each isometry search is sharded by the word-weight histogram, which is invariant under every linear isometry. The histogram alone is never used to identify two codes. At ambient 41 the no-three-sum filter leaves 1,292 classes.
+
+Allow all 256 sign syndromes per retained class. The scalar filter leaves 78 centered local rows at budget zero and 7,595 at budget two. The signed correction search yields 73 pins for budget zero and 2,755 for budget two. At the actual opposite sizes 27 and 25, there are respectively 30 and 1,083 necessary opposite-mean tests, all failing. The driver checks the ambient size before each replay.
+
+Thus the 41-point branch is excluded, and if a 43-point spectrum remains it must have minimum cut seventeen by the [upper bound](RANK-EIGHT-D158-FORTY-THREE-POINTS-MINIMUM-AT-MOST-SEVENTEEN.md). No size-seventeen claim is made.
+
+Concatenate the base64 parts [0](w136-d158-min16-w2-complete-0246-part0.b64) and [1](w136-d158-min16-w2-complete-0246-part1.b64), then decode, extract and run `bash replay.sh` using C++20, Python 3 and Bash.
