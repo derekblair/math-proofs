@@ -1,0 +1,7 @@
+# All opposite completions of the 481 four-correction bank are excluded
+
+In the weight-136, rank-eight, distance-158 reduction of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4), take the 33-point twelve-cut, centered short row 481 of weight 78, and four local corrections. The opposite calculation is negative for every global collapsed-pair count. This excludes one short-row and correction-count scope, not the entire short row or minimum-twelve case.
+
+The local palette search gives 8,197 eligible rows and 3,160 oriented orbit representatives. A source-only replay regenerated the bank byte-for-byte (SHA-256 `0dfa08611c92fbf13378c8827f4a2a1d3f9501b63557eb963d54d766dad6acb8`). Each collapsed-pair count zero through six uses 32 exhaustive shards of the same bank. The [terminal audit](w136-m33-min12-row481-0754-terminal.log) records **11,884 exact opposite tests**, none live. Count one uses the exact signed-lift filter; the other counts use the widened exact mean search. The number of distinct bank representatives is 3,160, not seven times that number.
+
+Concatenate [part 0](w136-m33-min12-row481-0754-part-0.b64) and [part 1](w136-m33-min12-row481-0754-part-1.b64), decode and unpack (compressed SHA-256 `fd52853cbca85684a6c7e14ed54c8c7e3c4f2fcda666e41a300412e231a16ac4`). Run `bash replay.sh`, or `bash replay.sh --intake-only` to regenerate the bank. The full opposite replay is the recorded computation, not a second full run or a Lean proof.
