@@ -1,0 +1,3 @@
+# Whole unquotiented control
+
+The optional `bash FULL-REPLAY.sh` reruns the entire joint-fiber census with every one of the 9! assignments for every residual shape with a target plan, not just the normal 10,080 representatives. Its majority loss is recalculated by trying all possible labels directly. It uses the same structural candidate-plan generator as the primary checker, so it cross-checks the label quotient and the accepted counts, not an independent proof of the plan lemma. The resulting 1,119 lines independently matched NEW.log byte for byte after removing the known per-assignment factor of 36, including all 1,118 positive shapes and 12,873,330 additional profiles. The full replay can take several minutes.
