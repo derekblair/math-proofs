@@ -1,0 +1,7 @@
+10: 4960 keys (30 independently feasible local differences), 17910832 exact pairs, 17910832 literal sixes, 0 residual
+9: 4960 keys (30 independently feasible local differences), 44620256 exact pairs, 44620256 literal sixes, 0 residual
+8: 5456 keys (31 independently feasible local differences), 48682144 exact pairs, 48682144 literal sixes, 0 residual
+7: 4960 keys (30 independently feasible local differences), 27924920 exact pairs, 27924920 literal sixes, 0 residual
+6: 4960 keys (30 independently feasible local differences), 9471260 exact pairs, 9470800 literal sixes, 460 residual
+total 148609412 residual 460
+direct and bitmap terminal agree: 460 4109262 190873706 157970896 32902810 0
