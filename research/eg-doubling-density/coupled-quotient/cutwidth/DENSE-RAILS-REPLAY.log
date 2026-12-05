@@ -1,0 +1,7 @@
+Three-wire labelled first-four words with literal C8 lifts: 24
+Widths 4 six reduced-density fixtures, total events 6912
+Widths 5 six reduced-density fixtures, total events 14400
+Widths 6 six reduced-density fixtures, total events 25920
+Widths 8 six reduced-density fixtures, total events 64512
+Widths 10 six reduced-density fixtures, total events 129600
+Full constants fixture (events, visits, lifted dyadic, intervals): (8192, 8192, 2048, 231)

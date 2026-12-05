@@ -1,0 +1,7 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'EG69.pure_core_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG69.seven_profiles' depends on axioms: [propext, Quot.sound]
+'EG69.seven_profile_positive_margin' depends on axioms: [propext, Quot.sound]
+'EG69.pure_core_arithmetic_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit_code=0
+51099ad9e553c6cf307a96e7945b210616b27fe8162998c0e8c5692a36bbcb0a  -

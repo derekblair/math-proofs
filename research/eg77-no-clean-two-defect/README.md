@@ -1,0 +1,5 @@
+# Exclusion of the order-77 (34,32,94) core with two defective minus lines
+
+This is the exact conditional core with 34 plus vertices, 32 minus vertices, 94 edges, girth at least 10 and no cycle of length 16, in the order-77 no-clean branch. The scanner's 19,950 numerical escapes fall to 10,840, then 2,380, then 129, then zero under four incidence checks. The refined third check explicitly allows a deficient parent with one ordinary incidence and one defective-line incidence; it charges at most two roots per such endpoint. The minimum final medium-incidence deficit is 22.
+
+Archive SHA-256: `4f017bb4b6afe3fb40d2f893278a341b4c74d8e85341f87ed5ce065d96e4b45b`. Extract and run `sha256sum -c SOURCE.sha256`, `node local.js > escapes.json`, `python3 guards.py | cmp - ROOT-GUARDS.log`, and `python3 strong.py | cmp - ROOT-STRONG.log`. The archive includes the exact geometric arguments and scanner. Root replay verified both original and cold extraction. Computer-assisted scope only; the residual one-defect and pure no-clean cores and the no-ear clean shells are not excluded here.

@@ -1,0 +1,148 @@
+import Lean
+
+namespace TorusHNF
+set_option maxRecDepth 10000
+set_option maxHeartbeats 0
+
+abbrev HNF := Nat × Nat × Nat
+abbrev Vertex := Nat × Int × Int
+
+def small (a b d : Nat) : Prop := 0 < a ∧ 0 < d ∧ b < a ∧ a*d ≤ 16
+
+def roster : List HNF :=
+  (List.range 17).flatMap fun a =>
+    (List.range 17).flatMap fun d =>
+      ((List.range a).filter fun _ => decide (0 < a ∧ 0 < d ∧ a*d ≤ 16)).map
+        fun b => (a,b,d)
+
+theorem mem_roster (a b d : Nat) : (a,b,d) ∈ roster ↔ small a b d := by
+  unfold roster small
+  simp only [List.mem_flatMap, List.mem_map, List.mem_filter, List.mem_range,
+    Prod.mk.injEq, decide_eq_true_eq]
+  constructor
+  · rintro ⟨a', _, d', _, b', ⟨hb, ha, hd, h⟩, hxy⟩
+    rcases hxy with ⟨rfl, rfl, rfl⟩
+    exact ⟨ha, hd, hb, h⟩
+  · rintro ⟨ha, hd, hb, h⟩
+    have hap : a * 1 ≤ a*d := Nat.mul_le_mul_left _ (by omega)
+    have hdp : 1 * d ≤ a*d := Nat.mul_le_mul_right _ (by omega)
+    simp only [Nat.mul_one, Nat.one_mul] at hap hdp
+    exact ⟨a, by omega, d, by omega, b, ⟨hb, ha, hd, h⟩, rfl, rfl, rfl⟩
+
+def can (h : HNF) (x y : Int) : Int × Int :=
+  let (a,b,d) := h
+  ((x - (y / (d : Int)) * (b : Int)) % (a : Int), y % (d : Int))
+
+/-- Zero reduction is exactly membership in the lattice spanned by
+(a,0) and (b,d). -/
+theorem can_zero_iff (a b d : Nat) (hd : 0 < d) (x y : Int) :
+    can (a,b,d) x y = (0,0) ↔
+    ∃ k l : Int, x = k*(a : Int) + l*(b : Int) ∧ y = l*(d : Int) := by
+  simp only [can, Prod.mk.injEq]
+  constructor
+  · rintro ⟨hx,hy⟩
+    obtain ⟨k,hk⟩ := Int.dvd_of_emod_eq_zero hx
+    have hy' := Int.ediv_mul_cancel (Int.dvd_of_emod_eq_zero hy)
+    refine ⟨k,y/(d : Int),?_,hy'.symm⟩
+    rw [Int.mul_comm (a : Int) k] at hk
+    omega
+  · rintro ⟨k,l,rfl,rfl⟩
+    rw [Int.mul_ediv_cancel l (by omega)]
+    constructor
+    · rw [Int.add_sub_cancel]
+      exact Int.mul_emod_left k (a : Int)
+    · exact Int.mul_emod_left l (d : Int)
+
+def short (x y : Int) : Prop :=
+  (x ≠ 0 ∨ y ≠ 0) ∧ x.natAbs ≤ 2 ∧ y.natAbs ≤ 2 ∧ (x+y).natAbs ≤ 2
+
+instance (x y : Int) : Decidable (short x y) := by unfold short; infer_instance
+
+def box : List (Int × Int) :=
+  (List.range 5).flatMap fun i => (List.range 5).map fun j =>
+    (Int.ofNat i - 2, Int.ofNat j - 2)
+
+theorem short_mem_box {x y : Int} (h : short x y) : (x,y) ∈ box := by
+  obtain ⟨_, hx, hy, _⟩ := h
+  simp only [box, List.mem_flatMap, List.mem_map, List.mem_range, Prod.mk.injEq]
+  have hxc : Int.ofNat (x + 2).toNat = x + 2 := Int.toNat_of_nonneg (by omega)
+  have hyc : Int.ofNat (y + 2).toNat = y + 2 := Int.toNat_of_nonneg (by omega)
+  exact ⟨(x+2).toNat, by omega, (y+2).toNat, by omega, by omega, by omega⟩
+
+def compatible (h : HNF) : Bool :=
+  box.all fun (x,y) => decide (short x y → can h x y ≠ (0,0))
+
+theorem compatible_iff (h : HNF) :
+    compatible h = true ↔ ∀ x y, short x y → can h x y ≠ (0,0) := by
+  simp only [compatible, List.all_eq_true]
+  constructor
+  · intro hb x y hs
+    exact of_decide_eq_true (hb (x,y) (short_mem_box hs)) hs
+  · intro hp xy _
+    exact decide_eq_true (hp xy.1 xy.2)
+
+def vertexOK (h : HNF) (v : Vertex) : Prop :=
+  v.1 < 2 ∧ can h v.2.1 v.2.2 = (v.2.1, v.2.2)
+
+instance (h : HNF) (v : Vertex) : Decidable (vertexOK h v) := by
+  unfold vertexOK; infer_instance
+
+def neighbors (h : HNF) (u : Vertex) : List Vertex :=
+  let (s,i,j) := u
+  let r : Int := 2 * (s : Int) - 1
+  let nb := fun x y => (1-s, (can h x y).1, (can h x y).2)
+  [nb i j, nb (i+r) j, nb i (j+r)]
+
+def Cycle8 (h : HNF) (p : List Vertex) : Prop :=
+  p.length = 8 ∧ p.Nodup ∧
+  (p.all fun v => decide (vertexOK h v)) = true ∧
+  ((p.zip (p.drop 1 ++ p.take 1)).all fun (u,v) =>
+    decide (v ∈ neighbors h u)) = true
+
+instance (h : HNF) (p : List Vertex) : Decidable (Cycle8 h p) := by
+  unfold Cycle8
+  infer_instance
+
+def witnesses : List (HNF × List Vertex) :=
+@@ROWS@@
+
+def compatibleRoster : List HNF := roster.filter compatible
+
+theorem roster220 : roster.length = 220 := by decide
+theorem compatible97 : compatibleRoster.length = 97 := by decide
+theorem witnessRoster_exact : witnesses.map Prod.fst = compatibleRoster := by decide
+theorem witnessRoster_distinct : (witnesses.map Prod.fst).Nodup := by decide
+
+theorem everyWitness :
+    witnesses.all (fun (h,p) => decide (Cycle8 h p)) = true := by decide
+
+theorem hnf_cycle8 (a b d : Nat) (hm : small a b d)
+    (hp : ∀ x y, short x y → can (a,b,d) x y ≠ (0,0)) :
+    ∃ p, Cycle8 (a,b,d) p := by
+  have hr : (a,b,d) ∈ compatibleRoster := List.mem_filter.mpr
+    ⟨(mem_roster a b d).mpr hm, (compatible_iff _).mpr hp⟩
+  rw [← witnessRoster_exact] at hr
+  obtain ⟨⟨h,p⟩, hw, he⟩ := List.mem_map.mp hr
+  change h = (a,b,d) at he
+  subst h
+  exact ⟨p, of_decide_eq_true (List.all_eq_true.mp everyWitness _ hw)⟩
+
+theorem hnf_cycle8_lattice (a b d : Nat) (hm : small a b d)
+    (hp : ∀ x y, short x y →
+      ¬ ∃ k l : Int, x = k*(a : Int) + l*(b : Int) ∧ y = l*(d : Int)) :
+    ∃ p, Cycle8 (a,b,d) p :=
+  hnf_cycle8 a b d hm (fun x y hs hz => hp x y hs ((can_zero_iff a b d hm.2.1 x y).mp hz))
+
+#print axioms can_zero_iff
+#print axioms hnf_cycle8_lattice
+#print axioms mem_roster
+#print axioms short_mem_box
+#print axioms compatible_iff
+#print axioms roster220
+#print axioms compatible97
+#print axioms witnessRoster_exact
+#print axioms witnessRoster_distinct
+#print axioms everyWitness
+#print axioms hnf_cycle8
+
+end TorusHNF
