@@ -8,4 +8,6 @@ At k=18 and weight 68 the previous [local charts](RANK-EIGHT-D158-TWENTY-THREE-P
 
 The source and capacity-screened inputs are in the exact replay. The raw local banks are regenerable from the earlier linked source archives. The replay performs the new means independently of those earlier opposite-side calculations.
 
-Concatenate the exact base64 parts [0](w136-large-d158-m25-min7-r5-complete-0135-part0.b64), [1](w136-large-d158-m25-min7-r5-complete-0135-part1.b64) and [2](w136-large-d158-m25-min7-r5-complete-0135-part2.b64), then decode, extract and run `bash replay.sh` with C++20.
+Concatenate the exact base64 parts [0](w136-large-d158-m25-min7-r5-complete-0143-part0.b64), [1](w136-large-d158-m25-min7-r5-complete-0143-part1.b64) and [2](w136-large-d158-m25-min7-r5-complete-0143-part2.b64), then decode, extract and run `bash replay.sh` with C++20.
+
+The corrected archive above replaces the earlier capacity-screened archive. Its filter counts a zero-centered ordinary correction in the initial zero pool, as the verifier does. The original unfiltered result is unchanged, and the corrected clean replay independently reproduces all 4,279 tests.
