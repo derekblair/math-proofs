@@ -1,0 +1,21 @@
+generic-0 weight 83 basis [2, 4, 1, 8, 16, 32, 64] targets [12, 11, 11, 11] groups 2 symmetries 48
+generic-0 number of profiles [(21, 7), (20, 35), (19, 168), (18, 335), (17, 487), (16, 553), (15, 314), (14, 139), (13, 59), (12, 29), (11, 11), (10, 10), (9, 1), (8, 0), (7, 0), (6, 0)]
+generic-1 weight 86 basis [1, 2, 4, 8, 16, 32, 64] targets [11, 10, 11, 10] groups 2 symmetries 24
+generic-1 number of profiles [(21, 8), (20, 73), (19, 139), (18, 276), (17, 421), (16, 664), (15, 500), (14, 345), (13, 248), (12, 169), (11, 105), (10, 18), (9, 3), (8, 0), (7, 0), (6, 0)]
+generic-7 weight 80 basis [1, 16, 2, 4, 8, 32, 64] targets [12, 12, 12, 12] groups 1 symmetries 48
+generic-7 number of profiles [(21, 12), (20, 8), (19, 51), (18, 144), (17, 214), (16, 241), (15, 292), (14, 147), (13, 66), (12, 29), (11, 16), (10, 12), (9, 1), (8, 0), (7, 0), (6, 0)]
+profiles 3840768; masks 3643328; canonical anchors 3030; tried 763560; unsigned 169435; joined 3643; parity 0
+RECORDED orbit 0: 2148 profiles; 21880 phase trials
+RECORDED orbit 1: 2969 profiles; 19035 phase trials
+RECORDED orbit 7: 1232 profiles; 66350 phase trials
+FULL LIFT 0 17 244 phase-test 217 shared-parity 2 full 0
+FULL LIFT 0 18 261 phase-test 180 shared-parity 3 full 0
+FULL LIFT 0 18 260 phase-test 704 shared-parity 5 full 0
+FULL LIFT 0 19 143 phase-test 4 shared-parity 1 full 0
+FULL LIFT 0 19 142 phase-test 688 shared-parity 1 full 0
+FULL LIFT 0 18 37 phase-test 298 shared-parity 2 full 0
+FULL LIFT 0 20 8 phase-test 310 shared-parity 8 full 0
+FULL LIFT 7 18 77 phase-test 36 shared-parity 3 full 0
+FULL LIFT 7 18 76 phase-test 348 shared-parity 1 full 0
+FULL LIFT 0 20 26 phase-test 576 shared-parity 2 full 0
+COMPLETE: special joins and all ten full-space lifts verified
