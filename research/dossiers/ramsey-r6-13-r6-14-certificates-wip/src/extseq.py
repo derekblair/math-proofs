@@ -2,7 +2,7 @@
 # no red K_{s-1} in N, no blue K_{t-1} in V\N). Writes runs/<tag>_<n>_red.txt for every success. Resumable: starts from the largest existing file.
 import sys, subprocess, time, glob, os
 from pysat.solvers import Solver
-tag=sys.argv[1]; s=int(sys.argv[2]); t=int(sys.argv[3]); target=int(sys.argv[4])
+tag=sys.argv[1]; s=int(sys.argv[2]); t=int(sys.argv[3]); target=int(sys.argv[4]); BL=int(sys.argv[5]) if len(sys.argv)>5 else 30
 def files(): 
     fs=sorted(glob.glob(f'../runs/{tag}_*_red.txt'),key=lambda f:int(f.split('_')[-2])); return fs[-1]
 def load(p):
@@ -29,7 +29,7 @@ while True:
             if not c: break
             S.add_clause([-(u+1) for u in c]); nr+=1; added+=1; N=[u for u in N if u!=c[0]]
         if added==0:
-            for _ in range(30):
+            for _ in range(BL):
                 c=clq(blue,t-1,B)
                 if not c: break
                 S.add_clause([(u+1) for u in c]); nb+=1; added+=1; B=[u for u in B if u!=c[0]]

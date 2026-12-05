@@ -36,3 +36,19 @@ but no witness for either bound is publicly available. Nothing was contacted or 
 ## 4. What would be worth doing (low profile)
 - Rebuild Kuznetsov's 346-vertex (6,13) and 356-vertex (6,14) circulants with his doubling heuristic from a 108-vertex (6,7) circulant, and publish verified witnesses.
   That would be certificate hygiene, not a new bound, unless something larger turns up.
+
+## 5. CORRECTION (2026-12-05 ~15:20 PST, after reading the source papers)
+- Xu-Xie-Radziszowski (J. Graph Theory 47 (2004) 231-239; refs/xxr2004.pdf) restate BEFS precisely. From an (s,t-1;n)-graph **containing K_{s-2}**, BEFS build an (s,t;n+2s-3)-graph,
+  so R(s,t) >= R(s,t-1) + 2s - 3 for s >= 2, t >= 3. They note BEFS's stated bound fails for t = 2.
+  The K_{s-2} hypothesis holds here: Kuznetsov's 333-vertex (6,13)-graph has red clique number 5.
+- **Stronger:** Xu-Shao-Radziszowski, *More constructive lower bounds on classical Ramsey numbers*, SIAM J. Discrete Math. 25 (2011) (refs/xsr2011.pdf), Theorem 3 and Corollary 3:
+  for k >= 5, R(k,s+1) >= R(k,s) + 2k - 2. The construction is the special case H = M = K_{k-1}, with M split as W1 = K2, W2 = K_{k-3}, applied to any critical (k,s)-graph that contains K_{k-1}.
+  With k = 6: **R(6,14) >= R(6,13) + 10 = 357**, not 356. This equals the bound implied by Kuznetsov's (unpublished) 356-vertex (6,14) colouring.
+- Explicit use: the XSR construction applied to Kuznetsov's **public** 333-vertex (6,13) circulant (which contains a red K5) gives a (6,14)-graph on 333 + 5 + 5 = 343 vertices,
+  hence a checkable certificate R(6,14) >= 344. Built as runs/xsr614_343_red.txt by src/xsr_build.py; exact checks in progress. This is an application of published constructions to a published graph: certificate hygiene, not a new bound.
+
+## 6. Superseded (2026-12-05 ~15:40 PST)
+chrispbsmolen/ramsey-witnesses (cloned to refs/ramsey-witnesses) already publishes Kuznetsov's **346-vertex (6,13)** and **356-vertex (6,14)** circulants.
+He sent them on 22 Nov 2026 and they are published with his permission, credited as personal communication. Both are verified there (`phase2/COVERAGE.md`, `intake/checks/2026-11-22_kuznetsov_R6_14_n356/`).
+So public, checkable witnesses for R(6,13) >= 347 and R(6,14) >= 357 already exist. Our 343-vertex XSR certificate (R(6,14) >= 344) is dominated and will not be submitted.
+Leaps-in-bounds' certified 334 is just behind that repository. Telling them would be outreach, and we are not doing outreach.
