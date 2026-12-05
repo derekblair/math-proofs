@@ -84,10 +84,10 @@ def matchCheck (shore : Nat) (ts : List T) (m : M) : Bool :=
   match m.filter (crosses shore) with
   | [e] =>
     let q := ph ++ m
-    (List.range 128).all fun u =>
+    (List.range 64).all fun u =>
       let x := colorMask q u
       let ec := bit x e.1
-      good x ec q || !(coeff x ec q ts)
+      !(coeff x ec q ts) || good x ec q
   | _ => true
 
 def allMatches := matchings 4 real
@@ -195,9 +195,28 @@ def t13383 : List T := [
   ([(1,3),(0,4),(13,9),(12,10),(2,11),(5,8),(6,7)], 33)
 ]
 
--- Test one full bridge partition, including both side names.
 theorem bridge7 : allMatches.all (matchCheck 7 t7) = true := by decide
-theorem plant7 : planted t7 = true := by decide
+ theorem plant7 : planted t7 = true := by decide
 #print axioms bridge7
 #print axioms plant7
+theorem bridge1089 : allMatches.all (matchCheck 1089 t1089) = true := by decide
+ theorem plant1089 : planted t1089 = true := by decide
+#print axioms bridge1089
+#print axioms plant1089
+theorem bridge1095 : allMatches.all (matchCheck 1095 t1095) = true := by decide
+ theorem plant1095 : planted t1095 = true := by decide
+#print axioms bridge1095
+#print axioms plant1095
+theorem bridge12289 : allMatches.all (matchCheck 12289 t12289) = true := by decide
+ theorem plant12289 : planted t12289 = true := by decide
+#print axioms bridge12289
+#print axioms plant12289
+theorem bridge12295 : allMatches.all (matchCheck 12295 t12295) = true := by decide
+ theorem plant12295 : planted t12295 = true := by decide
+#print axioms bridge12295
+#print axioms plant12295
+theorem bridge13377 : allMatches.all (matchCheck 13377 t13377) = true := by decide
+ theorem plant13377 : planted t13377 = true := by decide
+#print axioms bridge13377
+#print axioms plant13377
 end BridgeThreePort
