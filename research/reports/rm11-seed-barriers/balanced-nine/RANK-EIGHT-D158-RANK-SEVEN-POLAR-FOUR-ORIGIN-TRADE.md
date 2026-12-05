@@ -77,3 +77,19 @@ origin multiplicity, and it excludes counts at most
 fifteen outright. At weight 48, the empty-origin and
 singleton-origin cases at seventeen still require
 separate treatment.
+
+The same comparison continues at the next lower counts. For
+a pair $(s,1)$ and $(s-2,2)$, the effective unit count is
+$s-1$, the retained doubleton count is $(33-s)/2$, and
+the moments agree. If the doubleton origin is on $C$ and
+there are $m$ exterior units, the centered mass on $C$ is
+$s-1-m+2d$, where $d$ counts retained doubletons there.
+The actual mass on $C$ is one more, as it is in the
+through-origin singleton case. If the doubleton origin
+is off $C$, one exterior unit represents that canceled
+location in the centered reconstruction; the centered
+mass on $C$ is again $s-1-m+2d$, with no add-back on $C$.
+This has the away-origin singleton mass bound. Thus the
+same shape-and-occupancy relaxation covers the doubleton
+origin at fifteen using the singleton case at seventeen,
+and at thirteen using the singleton case at fifteen.
