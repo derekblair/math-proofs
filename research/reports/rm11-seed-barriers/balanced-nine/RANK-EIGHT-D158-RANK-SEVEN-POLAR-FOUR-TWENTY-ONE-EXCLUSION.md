@@ -133,3 +133,8 @@ Together with the prior exclusions, this gives the odd
 singleton ceiling nineteen at restricted polar rank four.
 Lower counts and the full eight-dimensional minimum span
 are not excluded here.
+
+A [fresh source replay](w136-rank7-r4-positive-twenty-one-1234-fresh.log)
+regenerated the cubic-plus-flat intake and all 41 shard
+results. Each shard's terminal counts matched the first
+pass exactly.
