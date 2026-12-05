@@ -72,7 +72,7 @@ a completion requires ten. No signed support in this branch survives.
 Join [part 0](w136-rank7-r2-twenty-one-signed-1108-part-00.b64)
 and [part 1](w136-rank7-r2-twenty-one-signed-1108-part-01.b64),
 decode and extract (gzip SHA-256
-`50ee865c9c9a33fd0a64264a654e34abfb942c8b7788271a8af827d1c7fe9c11`).
+`f638197c4e848959a016dae0435657a049954c121ec2eb756d4cb01660fc5f81`).
 Run the replay with the
 [public cubic representative data](https://langevin.univ-tln.fr/project/agl7/data/B-2-3-7.dat).
 The [terminal](w136-rank7-r2-twenty-one-signed-1108-terminal.log)

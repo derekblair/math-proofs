@@ -85,7 +85,7 @@ counterexamples to the original conjecture.
 Concatenate [part 0](w136-rank7-r2-nineteen-signed-1105-part-00.b64)
 and [part 1](w136-rank7-r2-nineteen-signed-1105-part-01.b64),
 decode and extract (gzip SHA-256
-`92b2bb0d2cec7fa56914ec381d2cbd4edc88e67a64fe2015fba5bce30b371ac0`).
+`665afe6f3b5dc01b68c628c6833a0f48913a46062f53b88121bdc99a36ff839a`).
 Run the replay script with the
 [public cubic representative data](https://langevin.univ-tln.fr/project/agl7/data/B-2-3-7.dat).
 The [terminal](w136-rank7-r2-nineteen-signed-1105-terminal.log)
