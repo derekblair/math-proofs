@@ -1,0 +1,8 @@
+1008 exhaustive partition-word/product instances passed
+alternating 2 width 1 native 0 extra 0 total 0
+alternating 2 width 2 native 3 extra 2 total 5
+alternating 4 width 1 native 0 extra 2 total 2
+alternating 4 width 2 native 15 extra 18 total 33
+alternating 31 width 1 native 0 extra 29 total 29
+alternating 31 width 2 native 960 extra 1018 total 1978
+6930 exact small partition budget comparisons passed

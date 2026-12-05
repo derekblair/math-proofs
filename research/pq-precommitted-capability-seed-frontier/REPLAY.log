@@ -1,0 +1,6 @@
+3 1 1 13/28 1/8
+3 1 2 1/2 3/16
+3 2 2 5/28 3/16
+3 2 3 1/4 387/1024
+3 2 4 1/4 3471/8192
+PASS 582 exact scaling points; labelled bucket and private-group finite controls

@@ -1,0 +1,5 @@
+strict full cycle witness: directs (3),(1,2),(); edges (4,1,1)
+large star bags 4096 edits 384 peak summary callbacks 14
+large path bags 4096 edits 384 peak summary callbacks 13
+literal target fiber counts 864
+random 6800 infeasible 3205 strict partial 640 strict cycles 1 gray 256

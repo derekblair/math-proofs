@@ -1,0 +1,3 @@
+bounded exhaustive serialized release states 3698 ; 59168 attempts, 1376 valid publishes; 6192 guard commutations, 576 with live successful output
+exact split-gate, ABA, spent rollback, caller/route, object retire and delayed-delivery controls
+ideal adaptive same-object typed-role law 8 atoms; identical unscoped comparator 4/4 vs independent 2/4
