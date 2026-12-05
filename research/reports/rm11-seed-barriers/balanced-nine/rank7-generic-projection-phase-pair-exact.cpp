@@ -404,7 +404,10 @@ int main(int argc,char**argv){
        if(pc(a[j])<cnt3[j]||(j&&pc(a[j])!=cnt3[j]))return;
       }
       if(!cutRange(a,multiplicity3,8))return;
-      if(d[last]){
+      // Full membership can also be a four-point exceptional fibre.
+      // Use the complete placement loop in that case to choose which
+      // full-mask sites are exceptional and which are singleton core.
+      if(d[last] && std::find(m.begin(),m.end(),15)==m.end()){
        int lastCount[8]{},offCount[8]{};
        for(int l:m)(l>>last&1?lastCount:offCount)[bin3(l)]++;
        lastCount[7]+=u;
