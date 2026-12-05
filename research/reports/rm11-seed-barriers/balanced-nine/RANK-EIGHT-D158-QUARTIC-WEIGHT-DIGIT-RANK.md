@@ -18,3 +18,20 @@ When the polar rank of q is 2r with r≥2, this quartic exterior form has contra
 **43 points, minimum cut seventeen.** If the XOR point is absent, the previous formula again leaves either five or at least thirteen minimum cuts. In the five-cut case the third bit vanishes, leaving nonzero even weights 18, 24 and 26, with five words of weight 26. The first moment gives 18a + 24(250−a) + 26·5 = 128·43, where a counts words of weight 18. This requires 6a=626, impossible. There are therefore **at least thirteen minimum cuts** when the XOR point is absent.
 
 In either ambient size, the borderline case in which the third bit has weight sixteen also fixes the quadratic rank to exactly four. These restrictions use no assumptions about the spectral signs or the local mean solver.
+
+## Below twice the quartic minimum weight
+
+The [Kasami–Tokura normal-form theorem](https://doi.org/10.1109/TIT.1970.1054545) also excludes third-digit weights 24, 28 and 30 here. In eight variables and degree four, apart from a single product of four linear forms, its low-weight forms are:
+
+- A product of two common factors times a quadratic with two or three symplectic pairs, giving weights 24 or 28.
+- A product of one common factor times two products on disjoint triples, giving weight 28.
+- A sum of two products on disjoint fours, giving weight 30.
+
+In the first case the quartic exterior form has contraction rank six or eight and a nonzero common linear factor. The divided-square form of a symplectic quadratic of rank at least six cannot have such a factor. For every nonzero linear form ℓ, its wedge with the divided-square is nonzero: inside the active space send ℓ to the first symplectic coordinate and use the product of two other complete pairs; outside the active space use its nonzero outside component. The second case has odd contraction rank seven, which also cannot be a divided-square form. Finally a sum on disjoint fours has a nonzero vector whose contraction is a decomposable three-form. For the divided-square at rank eight, every nonzero vector has a contraction equivalent to one linear factor wedged with the rank-six alternating form on the other three pairs. That three-form has contraction rank seven, not three. Rank eight is necessary here by the contraction rank of the quartic itself.
+
+Consequently a third digit (also when XORed with the second digit) of weight below 32 has weight **zero or sixteen**, and the earlier rank conclusions apply. For the 41-point minimum-sixteen and 43-point minimum-seventeen cases:
+
+- In the case where the moment formula is p=6+2A, there are either exactly five or at least thirteen minimum cuts.
+- In the case where it is p=−10+2A, there are either exactly thirteen or at least twenty-one minimum cuts, since the p=0 possibilities were ruled out above.
+
+The smaller count in either line requires polar rank four for the quadratic weight digit.
