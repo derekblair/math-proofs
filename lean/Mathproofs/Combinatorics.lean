@@ -1,6 +1,32 @@
--- Root module for `Mathproofs.Combinatorics` (5 modules).
+-- Root module for `Mathproofs.Combinatorics` (30 modules).
 import Mathproofs.Combinatorics.Girth5Extremal
 import Mathproofs.Combinatorics.Girth5Floor3v
 import Mathproofs.Combinatorics.Girth5Floor3vRegression
 import Mathproofs.Combinatorics.SidonSat184
 import Mathproofs.Combinatorics.SidonSat184Census
+import Mathproofs.Combinatorics.HammingBurningNumerical
+import Mathproofs.Combinatorics.HammingBurningCoverMass
+import Mathproofs.Combinatorics.HammingBurningAnchors
+import Mathproofs.Combinatorics.HammingBurningCaseReduction
+import Mathproofs.Combinatorics.HammingBurningCertificates
+import Mathproofs.Combinatorics.HammingBurningExact12
+import Mathproofs.Combinatorics.HammingBurningExact25
+import Mathproofs.Combinatorics.TernaryBandDisjoint
+import Mathproofs.Combinatorics.TernaryBandMarginals
+import Mathproofs.Combinatorics.TernaryCartesianBudget
+import Mathproofs.Combinatorics.TernaryInitialBands
+import Mathproofs.Combinatorics.TernaryPairConvolution
+import Mathproofs.Combinatorics.TernaryPairConvolutionCover
+import Mathproofs.Combinatorics.TernaryContingency
+import Mathproofs.Combinatorics.FullSignatureResidual
+import Mathproofs.Combinatorics.TernaryMultinomial
+import Mathproofs.Combinatorics.TernaryContingencyNumeric
+
+import Mathproofs.Combinatorics.TernaryForcedRows
+import Mathproofs.Combinatorics.TernaryOneCenterBudget
+import Mathproofs.Combinatorics.TernarySmallResidual
+import Mathproofs.Combinatorics.TernarySmallResidual4
+import Mathproofs.Combinatorics.TernarySmallResidual5
+import Mathproofs.Combinatorics.FullSignatureResidualAdapter
+import Mathproofs.Combinatorics.FullSignatureResidualBounded
+import Mathproofs.Combinatorics.TernaryColumnGrouping
