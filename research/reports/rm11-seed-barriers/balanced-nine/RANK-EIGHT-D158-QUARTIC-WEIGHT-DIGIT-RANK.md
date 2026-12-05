@@ -35,3 +35,9 @@ Consequently a third digit (also when XORed with the second digit) of weight bel
 - In the case where it is p=−10+2A, there are either exactly thirteen or at least twenty-one minimum cuts, since the p=0 possibilities were ruled out above.
 
 The smaller count in either line requires polar rank four for the quadratic weight digit.
+
+## A weight congruence
+
+In eight variables the weight of the quartic digit is 2 modulo 4 when q has polar rank eight, and 0 modulo 4 otherwise. This also holds for p xor q. To see it, expand the mod-two sum of the polynomial's monomials as an integer sum modulo four. The individual monomials all contribute counts divisible by sixteen. Among pair products only unions of size eight contribute modulo four, with coefficient −2; all higher products have coefficients divisible by four. Thus the weight modulo four is twice the parity of the complementary pairs of quartic monomials in the leading form.
+
+For rank at most six those monomials use at most six active variables, so there is no complementary pair. For rank eight they are the six products of two of the four symplectic pairs. Exactly three unordered pairs are complementary. In particular the digit cannot have weight 32 at rank eight; together with the low-weight classification above, it must have weight at least 34. In the ambient cases p=6+2A or p=−10+2A, the number A of minimum cuts is therefore even at rank eight and odd at lower rank. This congruence follows directly from the Boolean polynomial, independent of a tabulated weight enumerator.
