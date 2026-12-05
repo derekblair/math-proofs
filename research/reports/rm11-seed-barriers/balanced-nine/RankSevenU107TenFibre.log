@@ -1,0 +1,7 @@
+Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'BalancedNine.U107.existence_of_thirteen' depends on axioms: [propext]
+'BalancedNine.U107.impossible_with_eleven_cap' depends on axioms: [propext, Quot.sound]
+'BalancedNine.U107.flat_mass' depends on axioms: [propext, Quot.sound]
+'BalancedNine.U107.four_channel_weights' depends on axioms: [propext, Quot.sound]
+'BalancedNine.U107.singleton_sign_product' does not depend on any axioms
+Lean compiler exit: 0

@@ -1,0 +1,91 @@
+9
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=514
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+17
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=13707
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+18
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=90414
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+19
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=1475
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+34
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=692
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+41
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=110691
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+42
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=12280
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+43
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=1602
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+59
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+all nine exact disjoint projected-plane shards terminal, no opposite means

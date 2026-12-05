@@ -1,0 +1,137 @@
+SHARD 0 100 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 150 odd geometries 3059 extensible unsigned 100 even geometries 4121304 full checks 509717504 scalar 3889 best 24 hits 0
+SHARD 100 200 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 125 odd geometries 3059 extensible unsigned 100 even geometries 3269634 full checks 245162752 scalar 1871 best 27 hits 0
+SHARD 200 300 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 239 odd geometries 3059 extensible unsigned 100 even geometries 3803510 full checks 620011520 scalar 4731 best 27 hits 0
+SHARD 300 400 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 254 odd geometries 3059 extensible unsigned 100 even geometries 3917606 full checks 645589056 scalar 4926 best 24 hits 0
+SHARD 400 500 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 155 odd geometries 3059 extensible unsigned 100 even geometries 4382601 full checks 390213184 scalar 2978 best 24 hits 0
+SHARD 500 600 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 163 odd geometries 3059 extensible unsigned 100 even geometries 3641030 full checks 354714560 scalar 2707 best 27 hits 0
+SHARD 600 700 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 153 odd geometries 3059 extensible unsigned 100 even geometries 3477740 full checks 290442048 scalar 2216 best 27 hits 0
+SHARD 700 800 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 266 odd geometries 3059 extensible unsigned 100 even geometries 2512230 full checks 416456000 scalar 3178 best 27 hits 0
+SHARD 800 900 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 232 odd geometries 3059 extensible unsigned 100 even geometries 2926205 full checks 550062912 scalar 4197 best 27 hits 0
+SHARD 900 1000 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 256 odd geometries 3059 extensible unsigned 100 even geometries 2574315 full checks 422722368 scalar 3226 best 27 hits 0
+SHARD 1000 1100 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 243 odd geometries 3059 extensible unsigned 100 even geometries 2173747 full checks 320088192 scalar 2443 best 27 hits 0
+SHARD 1100 1200 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 243 odd geometries 3059 extensible unsigned 100 even geometries 1992265 full checks 282885504 scalar 2159 best 27 hits 0
+SHARD 1200 1300 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 247 odd geometries 3059 extensible unsigned 100 even geometries 2346850 full checks 409332864 scalar 3123 best 27 hits 0
+SHARD 1300 1400 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 257 odd geometries 3059 extensible unsigned 100 even geometries 1975208 full checks 350816128 scalar 2677 best 27 hits 0
+SHARD 1400 1500 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 303 odd geometries 3059 extensible unsigned 98 even geometries 1479403 full checks 291320640 scalar 2223 best 27 hits 0
+SHARD 1500 1600 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 282 odd geometries 3059 extensible unsigned 100 even geometries 1421519 full checks 239535040 scalar 1828 best 27 hits 0
+SHARD 1600 1700 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 336 odd geometries 3059 extensible unsigned 100 even geometries 1876844 full checks 379345408 scalar 2895 best 27 hits 0
+SHARD 1700 1800 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 352 odd geometries 3059 extensible unsigned 100 even geometries 3518434 full checks 757470208 scalar 5780 best 27 hits 0
+SHARD 1800 1900 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 330 odd geometries 3059 extensible unsigned 100 even geometries 6707932 full checks 1375132160 scalar 10492 best 27 hits 0
+SHARD 1900 2000 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 208 odd geometries 3059 extensible unsigned 100 even geometries 6050472 full checks 787058176 scalar 6005 best 30 hits 0
+SHARD 2000 2100 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 154 odd geometries 3059 extensible unsigned 100 even geometries 4984289 full checks 505482944 scalar 3857 best 27 hits 0
+SHARD 2100 2200 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 203 odd geometries 3059 extensible unsigned 100 even geometries 1963022 full checks 211306432 scalar 1613 best 27 hits 0
+SHARD 2200 2300 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 175 odd geometries 3059 extensible unsigned 100 even geometries 2370277 full checks 231453632 scalar 1766 best 27 hits 0
+SHARD 2300 2400 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 362 odd geometries 3059 extensible unsigned 100 even geometries 1614512 full checks 352954880 scalar 2693 best 27 hits 0
+SHARD 2400 2500 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 306 odd geometries 3059 extensible unsigned 100 even geometries 1469928 full checks 298732928 scalar 2280 best 27 hits 0
+SHARD 2500 2600 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 208 odd geometries 3059 extensible unsigned 100 even geometries 5114388 full checks 485909504 scalar 3708 best 27 hits 0
+SHARD 2600 2700 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 211 odd geometries 3059 extensible unsigned 100 even geometries 1552836 full checks 221750784 scalar 1692 best 27 hits 0
+SHARD 2700 2800 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 184 odd geometries 3059 extensible unsigned 100 even geometries 2475279 full checks 288987328 scalar 2205 best 27 hits 0
+SHARD 2800 2900 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 215 odd geometries 3059 extensible unsigned 100 even geometries 1942020 full checks 305274304 scalar 2330 best 27 hits 0
+SHARD 2900 3000 of 3059 tested 100
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 223 odd geometries 3059 extensible unsigned 100 even geometries 2349878 full checks 317197312 scalar 2421 best 30 hits 0
+SHARD 3000 3059 of 3059 tested 59
+TOTAL 0003033f/00000000 raw 7304 distinct odd-sign triples 138 odd geometries 3059 extensible unsigned 59 even geometries 315480 full checks 44372224 scalar 339 best 27 hits 0
+
+SHARD 0 100 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 208 odd geometries 2957 extensible unsigned 100 even geometries 2272772 full checks 279434240 scalar 2132 best 27 hits 0
+SHARD 100 200 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 262 odd geometries 2957 extensible unsigned 100 even geometries 2350708 full checks 357942016 scalar 2731 best 30 hits 0
+SHARD 200 300 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 203 odd geometries 2957 extensible unsigned 100 even geometries 2221427 full checks 282514944 scalar 2156 best 30 hits 0
+SHARD 300 400 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 209 odd geometries 2957 extensible unsigned 100 even geometries 2410431 full checks 320214656 scalar 2444 best 24 hits 0
+SHARD 400 500 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 275 odd geometries 2957 extensible unsigned 100 even geometries 2933575 full checks 541622976 scalar 4133 best 24 hits 0
+SHARD 500 600 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 224 odd geometries 2957 extensible unsigned 100 even geometries 2784301 full checks 413307264 scalar 3154 best 24 hits 0
+SHARD 600 700 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 213 odd geometries 2957 extensible unsigned 100 even geometries 3027009 full checks 407257024 scalar 3108 best 27 hits 0
+SHARD 700 800 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 209 odd geometries 2957 extensible unsigned 100 even geometries 3050285 full checks 411000896 scalar 3136 best 24 hits 0
+SHARD 800 900 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 191 odd geometries 2957 extensible unsigned 100 even geometries 3041096 full checks 381420288 scalar 2911 best 24 hits 0
+SHARD 900 1000 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 166 odd geometries 2957 extensible unsigned 100 even geometries 1910402 full checks 208393280 scalar 1590 best 27 hits 0
+SHARD 1000 1100 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 290 odd geometries 2957 extensible unsigned 100 even geometries 3325987 full checks 580541184 scalar 4430 best 24 hits 0
+SHARD 1100 1200 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 226 odd geometries 2957 extensible unsigned 100 even geometries 3497028 full checks 475708864 scalar 3630 best 27 hits 0
+SHARD 1200 1300 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 239 odd geometries 2957 extensible unsigned 100 even geometries 3195726 full checks 491890880 scalar 3753 best 24 hits 0
+SHARD 1300 1400 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 234 odd geometries 2957 extensible unsigned 100 even geometries 3572203 full checks 528986048 scalar 4036 best 24 hits 0
+SHARD 1400 1500 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 209 odd geometries 2957 extensible unsigned 100 even geometries 2996652 full checks 398586880 scalar 3041 best 27 hits 0
+SHARD 1500 1600 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 238 odd geometries 2957 extensible unsigned 100 even geometries 3389385 full checks 455807680 scalar 3478 best 30 hits 0
+SHARD 1600 1700 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 213 odd geometries 2957 extensible unsigned 100 even geometries 2764976 full checks 347640704 scalar 2653 best 27 hits 0
+SHARD 1700 1800 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 206 odd geometries 2957 extensible unsigned 100 even geometries 2748154 full checks 346574400 scalar 2645 best 27 hits 0
+SHARD 1800 1900 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 257 odd geometries 2957 extensible unsigned 100 even geometries 2764588 full checks 454794880 scalar 3470 best 24 hits 0
+SHARD 1900 2000 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 218 odd geometries 2957 extensible unsigned 100 even geometries 2747672 full checks 385155328 scalar 2939 best 27 hits 0
+SHARD 2000 2100 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 191 odd geometries 2957 extensible unsigned 100 even geometries 3621207 full checks 394523776 scalar 3011 best 27 hits 0
+SHARD 2100 2200 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 234 odd geometries 2957 extensible unsigned 100 even geometries 2971109 full checks 430881280 scalar 3288 best 27 hits 0
+SHARD 2200 2300 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 184 odd geometries 2957 extensible unsigned 100 even geometries 3292688 full checks 371241472 scalar 2833 best 27 hits 0
+SHARD 2300 2400 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 212 odd geometries 2957 extensible unsigned 100 even geometries 2591363 full checks 356364800 scalar 2719 best 27 hits 0
+SHARD 2400 2500 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 207 odd geometries 2957 extensible unsigned 100 even geometries 2308593 full checks 290029120 scalar 2213 best 27 hits 0
+SHARD 2500 2600 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 246 odd geometries 2957 extensible unsigned 100 even geometries 2736038 full checks 442035968 scalar 3373 best 27 hits 0
+SHARD 2600 2700 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 265 odd geometries 2957 extensible unsigned 100 even geometries 2761471 full checks 449632768 scalar 3431 best 24 hits 0
+SHARD 2700 2800 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 197 odd geometries 2957 extensible unsigned 100 even geometries 3349480 full checks 388773504 scalar 2967 best 27 hits 0
+SHARD 2800 2900 of 2957 tested 100
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 205 odd geometries 2957 extensible unsigned 100 even geometries 2370603 full checks 309129024 scalar 2359 best 27 hits 0
+SHARD 2900 2957 of 2957 tested 57
+TOTAL 000f8117/00008000 raw 6557 distinct odd-sign triples 90 odd geometries 2957 extensible unsigned 57 even geometries 1512632 full checks 134784576 scalar 1029 best 27 hits 0
+
+SHARD 0 100 of 586 tested 100
+TOTAL 00031557/00001440 raw 1400 distinct odd-sign triples 219 odd geometries 586 extensible unsigned 100 even geometries 4828841 full checks 497561472 scalar 3797 best 30 hits 0
+SHARD 100 200 of 586 tested 100
+TOTAL 00031557/00001440 raw 1400 distinct odd-sign triples 215 odd geometries 586 extensible unsigned 100 even geometries 2457397 full checks 249049152 scalar 1901 best 27 hits 0
+SHARD 200 300 of 586 tested 100
+TOTAL 00031557/00001440 raw 1400 distinct odd-sign triples 211 odd geometries 586 extensible unsigned 100 even geometries 992173 full checks 106944128 scalar 816 best 30 hits 0
+SHARD 300 400 of 586 tested 100
+TOTAL 00031557/00001440 raw 1400 distinct odd-sign triples 251 odd geometries 586 extensible unsigned 100 even geometries 1159956 full checks 162155072 scalar 1238 best 33 hits 0
+SHARD 400 500 of 586 tested 100
+TOTAL 00031557/00001440 raw 1400 distinct odd-sign triples 289 odd geometries 586 extensible unsigned 100 even geometries 836397 full checks 116800064 scalar 892 best 27 hits 0
+SHARD 500 586 of 586 tested 86
+TOTAL 00031557/00001440 raw 1400 distinct odd-sign triples 173 odd geometries 586 extensible unsigned 86 even geometries 374426 full checks 39436096 scalar 301 best 30 hits 0
+

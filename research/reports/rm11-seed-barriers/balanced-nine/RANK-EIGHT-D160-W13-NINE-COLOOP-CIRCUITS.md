@@ -1,0 +1,23 @@
+# Low-pair nine-site cuts: correction count and circuit geometry
+
+In the thirteen-correction endpoint of [balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4), a nine-site spectral cut with at most one collapsed pair now requires **at least ten local corrections**. Separately, if the spectral XOR is a point, all but at most 295 of the 35,257 classified spectra require such a cut with a circuit of length four or six. These are exact necessary reductions, not an endpoint exclusion, a Lean proof, or a change of the overall bound.
+
+## Nine local corrections
+
+The low-pair nine-site cut has full affine rank by the earlier deficient-case exclusion. Its short side has one circuit; in a signed affine basis the three possibilities have extras 3, 15 and 63. The scalar screen and existing terminal rows reject all counts through eight and the extra-3 count-nine row. The remaining count-nine row has positive extra 15 and centered weight 81. Partition its exact positive-placement checkpoints by their canonical index modulo four. The four terminal shards have no surviving opposite means, covering 43,776 mean budgets at pair count zero and 47,808 at pair count one. The incomplete higher counts are not counted as exclusions.
+
+## Circuit length on the punctured spectra
+
+The [published classification replay](RANK-EIGHT-D160-W13-PUNCTURED-NINE-LOW-PAIR.md) has 35,257 punctured projective spectra. For each actual nine-site cut, compute the support of its unique even affine relation and mark whether it contains the origin, the translated spectral XOR z. Every spectrum has at least four nine-site cuts whose circuit length is four or six. The set of these short-circuit normals spans all eight dimensions in 34,981 spectra. In those spectra every original correction span of rank at most seven misses at least one such normal, yielding a nine-site cut with zero pairs. Correction rank nine has repeated-pair span at most six, so the same 34,981 spectra also have a short-circuit cut with at most one pair in that rank.
+
+For correction rank eight, the only possible full-rank repeated-pair set consists of the twelve directions of four independent binary two-planes. A subset of c normals that spans all eight dimensions meets every plane in two or three normals; it has exactly c−8 additive lines, with disjoint lines. Only 19 of the rank-eight short-circuit sets pass this necessary test. Adding the 276 lower-rank short-circuit sets gives the conservative bound of 295 exceptions, across all correction ranks.
+
+If z is a coloop (outside the circuit) of a nine-site side, separate it from the other eight. Both extensions agree on that half; since the entire translated spectrum has XOR zero, the opposite eighteen-point side has even local weight, and the imbalance bound forces weights eight and ten. Exactly one extension is another nine-site direction, the other an eleven-site direction. The partner also has z as coloop, forming a matching on these marked nine-site cuts. At a non-z coloop the local parity is odd, so the opposite side splits 9/9 and both extensions are ten-site directions. The implementation checks all 313,240 z-coloop incidences in the classified spectra.
+
+## Correction XOR identifies the coloops
+
+Normalize a positive signed affine basis in a full-rank nine-site side. For extra sites 3, 15, 63, the XOR of the nonzero spatial centered positions is respectively 124, 112, 64, independently of the extra sign. In these coordinates its linear form is zero on the circuit and one on the coloops, up to an affine constant. The local correction XOR equals the centered spatial XOR by the scalar parity identity.
+
+In an arbitrary signed chart, multiplying the spectrum by an affine sign character translates the spatial centered support; the XOR changes by the translation exactly when the centered weight is odd, equivalently when the local correction count is odd. Thus in an even-count chart the correction XOR alone distinguishes the circuit and coloops up to a constant. In an odd-count chart, its linear evaluation must be added to the spectral sign bit to make that distinction. The odd sign pattern is affine on the side, since the normalized positive extra is the only sign giving odd centered weight. The replay checks all 1,536 signed normal forms and 720 independently affinely relabelled cases. This is a constraint for the remaining search, not a completed correction placement census.
+
+The code-census program reads the same exact dataset replay stream as the prior checkpoint. The newly completed count-nine shards and their registration manifest are archived separately.

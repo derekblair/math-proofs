@@ -1,0 +1,11 @@
+# The 39-point spectrum is impossible at distance 158
+
+This excludes the entire 39-point branch within the weight-136, rank-eight reduction of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). The [verified lower bound](RANK-EIGHT-D158-THIRTY-NINE-OR-MORE-POINTS-MINIMUM-AT-LEAST-FIFTEEN.md) and [residual code obstruction](RANK-EIGHT-D158-THIRTY-NINE-POINTS-MINIMUM-AT-MOST-FIFTEEN.md) force minimum cut exactly fifteen. Its short side must have affine rank seven, and the correction budget is four. The following exact search excludes that last size. This is not Lean verification and does not settle the original problem.
+
+The exact [relation-code search](RANK-EIGHT-D158-FORTY-ONE-OR-MORE-POINTS-MINIMUM-AT-LEAST-SIXTEEN.md), now with budget four, leaves 67,234 distinct centered ternary rows. Across 181,026 local scopes there are 249,954,765 signed correction tests, 1,824,833 scalar passes, 1,459,060 quadratic rank-six phases and 539,179 signed pins. The pins occupy 19,864 local groups.
+
+For each of the 127 nonconstant tangent characters, write U and V for the unsigned Walsh coefficients of the short and opposite sides. The two ambient lifts have signed weights U+V and U−V. Their larger absolute value is |U|+|V|. Since the ambient minimum small side is fifteen, |U|+|V|≤39−30=9. Thus max |U|≤9. The opposite-side Parseval equality and |V|≤9−|U| give Σ|U|≤64·9+15−64. These necessary conditions leave 11,419 groups; no signed assumption is needed for this filter.
+
+The exact opposite-mean solver, asserting the ambient size 39, rejects 120,513 tests in 11,417 ordinary groups. In the last two groups it rejects another 146 tests on 82 split pins. The remaining eight pins are tested separately at each of the three possible numbers of collapsed pairs, making 24 more tests. For the eight zero-pair tests the exact meet-in-the-middle search is extended to loss fifteen. The membership-bit index is widened to cover all counts through fifteen, and the independent exact leaf checks are unchanged. All 120,683 opposite-mean tests fail.
+
+Concatenate the base64 source replay parts [0](w136-d158-m39-min15-complete-0237-part0.b64) and [1](w136-d158-m39-min15-complete-0237-part1.b64), decode and extract, and run `bash replay.sh` using Python 3 and C++20. No other spectrum size or distance is excluded by this note.

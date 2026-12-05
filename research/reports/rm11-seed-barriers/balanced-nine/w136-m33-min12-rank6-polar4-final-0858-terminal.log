@@ -1,0 +1,112 @@
+polar rank 0 representatives 1
+polar rank 2 representatives 16
+polar rank 4 representatives 92
+polar rank 6 representatives 47
+terminal all 156 graphs
+graph 36 polar 4 templates 0 retained 0
+graph 37 polar 4 templates 0 retained 0
+graph 39 polar 4 templates 0 retained 0
+graph 44 polar 4 templates 0 retained 0
+graph 45 polar 4 templates 0 retained 0
+graph 47 polar 4 templates 0 retained 0
+graph 60 polar 4 templates 0 retained 0
+graph 61 polar 4 templates 0 retained 0
+graph 63 polar 4 templates 0 retained 0
+graph 106 polar 4 templates 0 retained 0
+graph 107 polar 4 templates 0 retained 0
+graph 110 polar 4 templates 0 retained 0
+graph 111 polar 4 templates 0 retained 0
+graph 120 polar 4 templates 0 retained 0
+graph 121 polar 4 templates 0 retained 0
+graph 122 polar 4 templates 0 retained 0
+graph 123 polar 4 templates 0 retained 0
+graph 126 polar 4 templates 0 retained 0
+graph 127 polar 4 templates 0 retained 0
+graph 246 polar 4 templates 0 retained 0
+graph 247 polar 4 templates 0 retained 0
+graph 254 polar 4 templates 0 retained 0
+graph 255 polar 4 templates 0 retained 0
+graph 615 polar 4 templates 0 retained 0
+graph 616 polar 4 templates 0 retained 0
+graph 617 polar 4 templates 0 retained 0
+graph 619 polar 4 templates 0 retained 0
+graph 623 polar 4 templates 0 retained 0
+graph 632 polar 4 templates 0 retained 0
+graph 633 polar 4 templates 0 retained 0
+graph 635 polar 4 templates 0 retained 0
+graph 639 polar 4 templates 0 retained 0
+graph 655 polar 4 templates 0 retained 0
+graph 684 polar 4 templates 0 retained 0
+graph 685 polar 4 templates 0 retained 0
+graph 687 polar 4 templates 0 retained 0
+graph 750 polar 4 templates 0 retained 0
+graph 751 polar 4 templates 0 retained 0
+graph 920 polar 4 templates 0 retained 0
+graph 921 polar 4 templates 0 retained 0
+graph 922 polar 4 templates 0 retained 0
+graph 923 polar 4 templates 0 retained 0
+graph 926 polar 4 templates 0 retained 0
+graph 927 polar 4 templates 0 retained 0
+graph 954 polar 4 templates 0 retained 0
+graph 955 polar 4 templates 0 retained 0
+graph 956 polar 4 templates 0 retained 0
+graph 957 polar 4 templates 0 retained 0
+graph 958 polar 4 templates 0 retained 0
+graph 959 polar 4 templates 0 retained 0
+graph 1022 polar 4 templates 0 retained 0
+graph 1023 polar 4 templates 0 retained 0
+graph 1749 polar 4 templates 0 retained 0
+graph 1751 polar 4 templates 0 retained 0
+graph 1759 polar 4 templates 0 retained 0
+graph 1775 polar 4 templates 0 retained 0
+graph 1780 polar 4 templates 0 retained 0
+graph 1781 polar 4 templates 0 retained 0
+graph 1783 polar 4 templates 0 retained 0
+graph 1788 polar 4 templates 0 retained 0
+graph 1789 polar 4 templates 0 retained 0
+graph 1791 polar 4 templates 0 retained 0
+graph 1880 polar 4 templates 0 retained 0
+graph 1881 polar 4 templates 0 retained 0
+graph 1883 polar 4 templates 0 retained 0
+graph 1915 polar 4 templates 0 retained 0
+graph 2012 polar 4 templates 0 retained 0
+graph 2013 polar 4 templates 0 retained 0
+graph 2014 polar 4 templates 0 retained 0
+graph 2015 polar 4 templates 0 retained 0
+graph 2046 polar 4 templates 0 retained 0
+graph 2047 polar 4 templates 0 retained 0
+graph 4061 polar 4 templates 0 retained 0
+graph 4095 polar 4 templates 0 retained 0
+graph 5871 polar 4 templates 0 retained 0
+graph 5905 polar 4 templates 0 retained 0
+graph 5911 polar 4 templates 0 retained 0
+graph 5941 polar 4 templates 0 retained 0
+graph 5950 polar 4 templates 0 retained 0
+graph 5951 polar 4 templates 0 retained 0
+graph 6007 polar 4 templates 0 retained 0
+graph 6010 polar 4 templates 0 retained 0
+graph 6011 polar 4 templates 0 retained 0
+graph 6142 polar 4 templates 0 retained 0
+graph 6143 polar 4 templates 0 retained 0
+graph 6654 polar 4 templates 0 retained 0
+graph 7100 polar 4 templates 0 retained 0
+graph 7103 polar 4 templates 0 retained 0
+graph 7166 polar 4 templates 0 retained 0
+graph 8159 polar 4 templates 0 retained 0
+graph 15871 polar 4 templates 0 retained 0
+graph 16383 polar 4 templates 0 retained 0
+terminal templates 0 retained 0
+terminal templates 1856 exact certificates 1332 unexcluded 524
+excluded counts [((0, 96), 44), ((0, 112), 51), ((0, 120), 55), ((0, 128), 281), ((0, 136), 48), ((0, 144), 66), ((0, 160), 6), ((1, 96), 44), ((1, 112), 224), ((1, 120), 86), ((1, 128), 307), ((1, 136), 48), ((1, 144), 66), ((1, 160), 6)]
+unexcluded origin-included [((1, 128, 24, 2), 103), ((1, 144, 24, 7), 44)]
+terminal examined 524 exact {'unexcluded': 119, 'farkas': 405} unchecked 0
+terminal examined 119 exact {'farkas': 88, 'unexcluded': 31} unchecked 0
+radical coset count types 10
+overlap-moment survivors 13 Counter({3: 13})
+surviving tuples [[3, 19, 24, 1, 1408, 1312, 2], [3, 19, 22, 3, 1344, 1344, 1], [3, 21, 20, 1, 1408, 1312, 2], [3, 21, 18, 3, 1344, 1344, 1], [3, 23, 16, 1, 1408, 1312, 2], [3, 23, 14, 3, 1344, 1344, 1], [3, 25, 12, 1, 1408, 1312, 2], [3, 25, 10, 3, 1344, 1344, 1], [3, 27, 8, 1, 1408, 1312, 2], [3, 27, 6, 3, 1344, 1344, 1], [3, 29, 4, 1, 1408, 1312, 2], [3, 29, 2, 3, 1344, 1344, 1], [3, 31, 0, 1, 1408, 1312, 2]]
+terminal independently enumerated all five exact histogram types
+terminal v3 outer moment cases 1 menu live 0
+terminal v1-low outer moment cases 0 menu live 0
+terminal v1-triple outer moment cases 0 menu live 0
+terminal v1-A-double outer moment cases 3 menu live 0
+terminal v1-A-singles outer moment cases 1 menu live 0

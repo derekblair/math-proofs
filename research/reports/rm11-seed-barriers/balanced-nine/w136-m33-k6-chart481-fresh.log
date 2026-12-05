@@ -1,0 +1,14 @@
+In file included from mean12-wide.cpp:2:
+mean12-wide.inc: In function ‘int OldInputDriver(int, char**)’:
+mean12-wide.inc:1764:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1764 | }
+      | ^
+stabilizer 8
+terminal sym 8 rows 222997 capacity 222997 orbits 92260
+In file included from liftall33.cpp:2:
+mean33-liftall.inc: In function ‘int OldInputDriver(int, char**)’:
+mean33-liftall.inc:1787:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1787 | }
+      | ^
+lift_calls 32
+terminal 10 0 rows 32 tests 32 live 0

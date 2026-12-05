@@ -1,0 +1,10 @@
+35 8 14 1 0
+33 8 13 6 0
+31 9 12 15 0
+29 9 11 28 75
+quadratic controls 160 6400
+profile filters 1545 831 149 81
+minimum baseline pair cost 80
+minimizers [(8, 26, 2, 108, 75, 36), (8, 28, 0, 104, 79, 36)]
+At least 42 short dirs cost at least 84 without the census.
+For actual pair budget 55, 2*zero-pair + one-pair qualifying directions >=25.

@@ -1,0 +1,23 @@
+# The nineteen-point branch is excluded at both remaining half-distances
+
+For the weight-136 rank-eight residue in [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4), there are no nineteen-point candidates at half-distance 156 or 158. Together with the fifteen- and seventeen-point exclusions, the respective correction ceilings drop to 25 and 22. Both half-distances and the original problem remain open. This is a written reduction with exact integer replays, not Lean verification.
+
+The affine moment bound gave minimum cut at most six. The one-site Walsh peak is 128 and exceeds the scalar upper bound 3w+18. The [two-site](RANK-EIGHT-D156-D158-NINETEEN-POINT-TWO-CUT-FINAL.md), [three-site](RANK-EIGHT-D156-D158-NINETEEN-POINT-THREE-CUT-EXCLUDED.md), [minimum-five](RANK-EIGHT-D156-D158-NINETEEN-POINT-MINIMUM-FIVE-EXCLUDED.md), and [minimum-six](RANK-EIGHT-D156-D158-NINETEEN-POINT-MINIMUM-SIX-EXCLUDED.md) obstructions leave minimum four. Its rank-two possibilities of centered weights [32](RANK-EIGHT-D156-D158-NINETEEN-POINT-FOUR-CUT-WEIGHT32-EXCLUDED.md) and [128](RANK-EIGHT-D156-D158-NINETEEN-POINT-FOUR-PLANE-FULL-SUPPORT-EXCLUDED.md) are excluded. The only short type is an affine-basis four-site row, rank three, centered weight 80.
+
+## Exhaustive opposite-side cover
+
+Normalize the fifteen-site opposite side by a signed affine basis. It must have full tangent rank seven: if not, a nonzero tangent form constant on it could be extended in two ways, with one lift cutting at most two of the four short-side points. The normalized signed census uses the same basis-exchange cover and scalar parity lookup as the [seventeen-point argument](RANK-EIGHT-D156-D158-SEVENTEEN-FINAL-EXCLUSION.md).
+
+For an opposite tangent count c (take its smaller side), the two lift counts arise by adding s and 4−s, where s is the smaller short-side count. Thus c≥2, any c=2 needs s=2, and c=3 needs s≥1. On the rank-three four-point basis, 48 tangent directions have s=2 and 112 have s≥1. These necessary checks safely discard unsigned charts before the signs. The numeric target list uses the ordinary short-side moment screen (counts through sixteen already excluded), the w−k−p opposite correction formula, and opposite centered weight 48+w−3p.
+
+There are 1,788,661 unsigned normalized charts, 222,086,656 normalized signings after the unsigned check, and 36,659,062 signing/count pairs passing the relaxed scalar test. The optional rank-two side screens in the same census are redundant, since the paper arguments above exclude them. The weight-80 short side has exactly three zero cosets in a three-dimensional quotient. Any three distinct points in that quotient form an affine plane minus one point. Therefore the three cosets lie in a common affine half, are three of its four quarters, and their intersection with opposite zeros must have size exactly p. The optimized parent-half test agrees with direct three-coset enumeration on 1,200 exact controls. There are 940 surviving weight-80 rows.
+
+## Exact local exclusion
+
+For each surviving row, enumerate every allowed union of three zero cosets and check the correction prefix on the two zero sets. An ordinary correction has the sign of the nonzero centered opposite entry and lies outside both zero sets. A paired correction lies in the intersection and can use either sign in this relaxed check. Every candidate correction subset has the XOR of the opposite centered support: A−3T≡2 mod 4 follows from the palette, and the Walsh row of a signed set has linear variation modulo four given by the XOR of its entries.
+
+The constrained local checker terminates on all 940 groups, with 986 distinct zero-pool occurrences across those groups and no scalar survivor. An independent implementation directly enumerates the three cosets and performs a different exact signed subset traversal, using only interval bounds at a few Walsh coordinates to prune prefixes. Across 1,296,867 visited nodes, it reaches 3,956 XOR-compatible leaves. No leaf passes the integer palette at all coordinates. No timeout, relaxed positive result, affine phase assumption beyond the necessary scalar equation, or floating-point solve is used for the final exclusion.
+
+Since m is odd and m+w equals 46 at half-distance 156 and 43 at half-distance 158, the next possible spectral count is at least 21, giving w≤25 and w≤22 respectively.
+
+Decode and unpack [the replay](w136-m19-min-four-2029.tar.gz.b64). Run `bash replay.sh` to check the target construction, exact geometry and both local verifiers against the terminal signed bank, or add `--rebuild-bank` to regenerate the signed bank as well.

@@ -1,0 +1,17 @@
+# A minimum six-point affine basis at distance 158 cannot have four support corrections at k=16
+
+For the [distance-158, 23-point branch](RANK-EIGHT-D158-TWENTY-THREE-POINT-SIX-CUT-REQUIRES-AFFINE-BASIS.md) of Lou–Xu–Wang Open Problem 1, take a six-point affine-basis minimum cut and 16 centered corrections. Exactly four corrections on the quadratic phase's Walsh-support half is impossible. With six such corrections, no transverse radical and no loss-zero case is possible. These are exact finite exclusions, not Lean proofs or a solution to the conjecture.
+
+## Four support corrections
+
+The [previous reduction](RANK-EIGHT-D158-TWENTY-THREE-POINT-SIX-BASIS-SIXTEEN-FOUR-SUPPORT-REDUCTION.md) leaves only interior radical classes z=7,h=1 and z=31,h=0. Write p for the total loss in the opposite-mean budget and q for the number of actual corrections in zero centered cells, so q≤p. At p=2 in class (7,1), the exact capacity requires two ordinary zero-cell corrections; both losses are on the ordinary half. At p=1 it suffices to examine q=1: the loss-zero local replay already shows no fully aligned correction geometry in this class. In class (31,0), that same replay excludes q=0 and we check every q=1,2,3,4.
+
+Fix the signed support plane up to the established normal forms. The ordinary projected search distributes signed zero-cell corrections with their true occupancy, including opposite signs in the same low cell if supported by distinct high sites. The aligned corrections use exact integer count bounds and the paired low scalar palette. At a high character outside the low hull, let U and V be support and ordinary signed Walsh values. The radical makes the two scalar signed values a pair in {-2,6}, and their half-sum is the signed U. Since |U|≤4, |U|=2 and V must be 0 or ±4. The replay uses this necessary condition on every such high character before the full direct scalar, rank and pin check.
+
+All seven (7,1) charts at loss one fail already at the paired projection. At loss two, two charts give 55 projected rows, 150,528 actual lifts with zero XOR and 86,016 signed pins. Affine shears of the high coordinates that fix the support projection let the selected ordinary anchor cells contain high zero. After deduplication, all 2,592 resulting rows fail the exact opposite-mean test. In class (31,0), the four actual-zero counts give 3, 4, 4 and 6 charts, all excluded by the paired projection.
+
+## Six support corrections
+
+There are ten ordinary corrections. Using the same capacity notation as the earlier reduction, the necessary inequality is Z−10+e≥10+4p, so 3p≤Z−20. A transverse radical gives Z=22 and forces p=0. The [six-support normal forms](RANK-EIGHT-D156-D158-TWENTY-THREE-POINT-AFFINE-BASIS-AT-LEAST-SIXTEEN.md) follow from the support XOR and apply unchanged. In 49 fully aligned transverse charts the exact paired-palette and direct lift check gives zero signed pins. In 143 interior charts it gives 15,616 signed pins, all in class (7,0), where Z=16 violates capacity even at loss zero. The remaining interior classes are therefore (1,0) at p=1, (7,1) at p=1–2 and (31,0) at p=1–4. Other support counts, larger correction counts and distance 156 are not covered here.
+
+Unpack the [four-support replay](w136-m23-min6-r5-k16-b4-positive-2323.tar.gz.b64) and the [six-support replay](w136-m23-min6-r5-k16-b6-aligned-2325.tar.gz.b64) separately and run `bash replay.sh` in each, with Python 3 and a C++20 compiler.

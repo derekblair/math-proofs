@@ -1,0 +1,15 @@
+terminal {'canonical': 312, 'unsigned autocorrelation': 312}
+terminal quadratic orbits 4 312
+menus 697024359977073248 144 48 512 128 512
+terminal 697024359977073248 {'filtered rows 1': 32, 'filtered rows 2': 128, 'filtered rows 3': 32, 'pair': 128}
+menus 697033225050667616 72 48 128 512 512
+terminal 697033225050667616 {'filtered rows 1': 128, 'filtered rows 2': 32, 'filtered rows 3': 32, 'pair': 128}
+menus 1769392051647184616 24 16 512 512 512
+terminal 1769392051647184616 {'filtered rows 1': 128, 'filtered rows 2': 128, 'filtered rows 3': 128, 'pair': 1024, 'complete': 512}
+menus 1779524997196563176 72 48 128 512 512
+terminal 1779524997196563176 {'filtered rows 1': 128, 'filtered rows 2': 32, 'filtered rows 3': 32, 'pair': 128}
+terminal {'input': 512, 'wrong amplitude': 512}
+rank7-r6-s19-exceptional-autocorr.json: OK
+rank7-r6-s19-exceptional-autocorr-orbits.json: OK
+rank7-r6-s19-exceptional-phase-open.json: OK
+rank7-r6-s19-exceptional-exterior-open.json: OK

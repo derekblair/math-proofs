@@ -1,0 +1,4 @@
+classes [12] permutations 479001600
+accepted partial maps 2029
+budget 3864 distinct 3864 automorphisms 192 orbits 27
+observed orbit sizes [(24, 1), (48, 2), (96, 9), (192, 15)]

@@ -1,0 +1,3 @@
+state {'local complete': 170, 'opp complete': 170} local [19834608, 106097431, 2851369843, 5156456, 4306983, 752456, 261367] opp [128450, 141835, 0] relaxed survivors []
+terminal rank seven 170 scopes 141835 opposite means; zero live
+terminal rank six 1 scope, 2640 opposite means; zero live

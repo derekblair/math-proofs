@@ -1,0 +1,64 @@
+--- mean12-wide.inc	2026-12-04 22:43:09.582010412 -0800
++++ mean31-quotient.inc	2026-12-04 22:45:56.504187434 -0800
+@@ -1,3 +1,4 @@
++#include <numeric>
+ #include <map>
+ #include <set>
+ #include <unordered_set>
+@@ -411,7 +412,56 @@
+    if(w11ThreePairFloor&&SIZ==10&&p==1&&a==5&&bound<5)
+      w11BalancedExceptions.push_back(b);
+   }
++  // A 31-point eleven-cut projects its 20-point side onto the
++  // unit-word directions with the rigid d=2,3,4 occupancy profiles.
++  vector<pair<U,int>> quotientGroups;
++  vector<array<int,16>> quotientProfiles;
++  if(ambientSites()==31&&SIZ==11&&ambientMinimum==11&&!getenv("NO_QUOTIENT31")){
++   vector<int> unit;
++   for(int h=1;h<128;h++){
++    int a=0;
++    for(int x:spectralSites)a+=chi(x,h)<0;
++    if(min(a,SIZ-a)==1)unit.push_back(h);
++   }
++   const int d=unit.size();
++   assert(d<=4);
++   if(d>=2){
++    const int n=1<<d;
++    auto q=[&](int x){int z=0;for(int j=0;j<d;j++)z|=int(chi(x,unit[j])<0)<<j;return z;};
++    const int rho=q(radical);
++    array<U,16> groups{};
++    for(int i=0;i<64;i++){int b=q(ys[i]);groups[min(b,b^rho)]|=U(1)<<i;}
++    for(int j=0;j<n;j++)if(groups[j])quotientGroups.emplace_back(groups[j],j);
++    array<int,16> occupancy{};
++    for(int x=0;x<n;x++){
++     int f=20;
++     if(d==3)f+=4*chi(x,7);
++     if(d==4)for(int h:{7,11,13,14,15})f+=4*(h==15?-1:1)*chi(x,h);
++     assert(f>=0&&f%n==0);occupancy[x]=f/n;
++    }
++    for(int t=0;t<n;t++){
++     array<int,16> counts{};
++     for(auto [mask,j]:quotientGroups)counts[j]=occupancy[j^t]+(rho?occupancy[j^rho^t]:0);
++     const int total=accumulate(counts.begin(),counts.end(),0);
++     assert(total==20);
++     if(find(quotientProfiles.begin(),quotientProfiles.end(),counts)==quotientProfiles.end())
++      quotientProfiles.push_back(counts);
++    }
++   }
++  }
+   auto geometryOK=[&](U one,U two,U forced){
++   if(!quotientProfiles.empty()){
++    array<int,16> low{},high{};
++    for(auto [mask,j]:quotientGroups){low[j]=pc(mask&forced);high[j]=pc(mask&one)+pc(mask&two);}
++    bool compatible=false;
++    for(const auto& profile:quotientProfiles){
++     bool ok=true;
++     for(auto [mask,j]:quotientGroups)if(profile[j]<low[j]||profile[j]>high[j]){ok=false;break;}
++     if(ok){compatible=true;break;}
++    }
++    if(!compatible)return false;
++   }
++
+ 
+    constexpr U full=(U(1)<<64)-1;
+    int forcedExceptions=0;

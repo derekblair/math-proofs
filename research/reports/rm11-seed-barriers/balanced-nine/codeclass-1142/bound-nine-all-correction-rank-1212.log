@@ -1,0 +1,30 @@
+180 literal brute-force clique and 96 subset-cover controls passed
+all-correction nine-cut compatibility maximum 14 over 35257 spectra
+maximum per spectrum 2 count 2
+maximum per spectrum 3 count 572
+maximum per spectrum 4 count 9757
+maximum per spectrum 5 count 15109
+maximum per spectrum 6 count 7026
+maximum per spectrum 7 count 2010
+maximum per spectrum 8 count 539
+maximum per spectrum 9 count 143
+maximum per spectrum 10 count 69
+maximum per spectrum 11 count 23
+maximum per spectrum 12 count 5
+maximum per spectrum 14 count 2
+at least one lower-count low-pair nine-cut: rank <=7 1261, rank <=6 30121, rank8 9856, rank9 30121
+actual clique-complement test forced ranks <=6,7,8,9: 35127,31366,31506,35127; maximal cliques tested 795605
+unpaired minimum minus maximum all-correction -14 count 1
+unpaired minimum minus maximum all-correction -9 count 1
+unpaired minimum minus maximum all-correction -8 count 3
+unpaired minimum minus maximum all-correction -7 count 27
+unpaired minimum minus maximum all-correction -6 count 71
+unpaired minimum minus maximum all-correction -5 count 258
+unpaired minimum minus maximum all-correction -4 count 1000
+unpaired minimum minus maximum all-correction -3 count 3625
+unpaired minimum minus maximum all-correction -2 count 9308
+unpaired minimum minus maximum all-correction -1 count 12805
+unpaired minimum minus maximum all-correction 0 count 6897
+unpaired minimum minus maximum all-correction 1 count 1191
+unpaired minimum minus maximum all-correction 2 count 67
+unpaired minimum minus maximum all-correction 3 count 3

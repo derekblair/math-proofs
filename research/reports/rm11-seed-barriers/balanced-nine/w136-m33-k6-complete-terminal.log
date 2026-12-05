@@ -1,0 +1,7 @@
+other charts: 236 scopes, 135456 rows, 312058 tests, 32 means at chart481
+separate chart481 signed replay excludes all 32
+first pass 32/32 shards, 475924 rows, 1057996 tests, 1484 explicit unfinished
+retry 96 terminal groups, 1484 tests, 0 still unfinished
+0 listed obligations remain (plus any missing initial shards)
+all chart580 mean-and-lift tests excluded
+all 237 six-correction chart scopes excluded by the combined replays

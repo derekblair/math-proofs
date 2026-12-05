@@ -1,0 +1,241 @@
+1 0 5 11 14 rank7-e57-orbit-shards-0942
+FILTERED p=0 0 5 11 14
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=9572
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+2 0 5 17 20 rank7-e57-orbit-shards-0942
+FILTERED p=0 0 5 17 20
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=1
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+3 0 5 34 39 rank7-e57-orbit-shards-0942
+FILTERED p=0 0 5 34 39
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=6915
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+4 0 5 48 53 rank7-e57-orbit-shards-0942
+FILTERED p=0 0 5 48 53
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=4167
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+5 0 5 107 110 rank7-e57-orbit-shards-0942
+FILTERED p=0 0 5 107 110
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=7068
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+6 0 7 18 21 rank7-e57-orbit-shards-0942
+FILTERED p=0 0 7 18 21
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=4131
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+7 0 7 50 53 rank7-e57-orbit-shards-0942
+FILTERED p=0 0 7 50 53
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=4039
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+8 0 7 81 86 rank7-e57-orbit-shards-0942
+FILTERED p=0 0 7 81 86
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=4171
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+9 0 17 45 60 rank7-e57-orbit-shards-0942
+FILTERED p=0 0 17 45 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=4005
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+10 0 17 109 124 rank7-e57-orbit-shards-0942
+FILTERED p=0 0 17 109 124
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=4235
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+11 5 7 20 22 rank7-e57-orbit-shards-0942
+FILTERED p=0 5 7 20 22
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=14140
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+12 5 7 53 55 rank7-e57-orbit-shards-0942
+FILTERED p=0 5 7 53 55
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=24135
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+13 5 7 81 83 rank7-e57-orbit-shards-0942
+FILTERED p=0 5 7 81 83
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=38602
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+14 5 7 89 91 rank7-e57-orbit-shards-0942
+FILTERED p=0 5 7 89 91
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=48824
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+15 5 11 22 24 rank7-e57-orbit-shards-0942
+FILTERED p=0 5 11 22 24
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=30316
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+16 5 11 48 62 rank7-e57-orbit-shards-0942
+FILTERED p=0 5 11 48 62
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=38979
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+17 5 11 50 60 rank7-e57-orbit-shards-0942
+FILTERED p=0 5 11 50 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=32565
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+18 5 11 55 57 rank7-e57-orbit-shards-0942
+FILTERED p=0 5 11 55 57
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=29185
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+19 5 17 39 51 rank7-e57-orbit-shards-0942
+FILTERED p=0 5 17 39 51
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=8141
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+20 5 18 78 89 rank7-e57-orbit-shards-0942
+FILTERED p=0 5 18 78 89
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=24305
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+21 5 21 39 55 rank7-e57-orbit-shards-0942
+FILTERED p=0 5 21 39 55
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=8569
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+22 7 11 21 25 rank7-e57-orbit-shards-0942
+FILTERED p=0 7 11 21 25
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=273505
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+23 7 11 48 60 rank7-e57-orbit-shards-0942
+FILTERED p=0 7 11 48 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=158744
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+24 7 13 51 57 rank7-e57-orbit-shards-0942
+FILTERED p=0 7 13 51 57
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=163939
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+terminal 24 of 27 remaining [25, 26, 27]
