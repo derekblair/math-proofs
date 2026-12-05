@@ -1,0 +1,5 @@
+{"k":1,"n":4,"individualMaxima":[3],"mass":36,"total":3,"slack":33}
+{"k":2,"n":7,"individualMaxima":[177,21,3],"mass":630,"total":201,"slack":429}
+{"k":3,"n":10,"individualMaxima":[5139,1440,198,27,3],"mass":12600,"total":6807,"slack":5793}
+{"k":4,"n":13,"individualMaxima":[134037,52389,12789,2001,321,33,3],"mass":270270,"total":201573,"slack":68697}
+{"k":5,"n":16,"individualMaxima":[3400449,1600524,531624,122124,21024,3624,474,39,3],"mass":6054048,"total":5679885,"slack":374163}
