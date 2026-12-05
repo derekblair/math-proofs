@@ -1,0 +1,9 @@
+Literal per-choice/subinterval cycle audit: 2904 simple cycles across lags 2,3,5 and distances 1..12
+Fixed-map branch: actual C8 at lags 2,3,5
+Arbitrary permutation theorem literal: 2 2 layers 65 simple dyadic 256
+Arbitrary permutation theorem literal: 2 3 layers 67 simple dyadic 256
+Arbitrary permutation theorem literal: 3 2 layers 245 simple dyadic 256
+Arbitrary permutation theorem literal: 3 3 layers 247 simple dyadic 1024
+Arbitrary permutation theorem literal: 4 2 layers 965 simple dyadic 1024
+Arbitrary permutation theorem literal: 4 3 layers 967 simple dyadic 256
+Four-term progression/period arithmetic replay (includes d=p=1)

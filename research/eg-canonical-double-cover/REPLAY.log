@@ -1,0 +1,6 @@
+path lengths (1,2,4), exact base cycle multiset [3, 5, 6], upstairs simple C8
+path lengths (1,6,8), exact base cycle multiset [7, 9, 14], upstairs simple C16
+path lengths (1,14,16), exact base cycle multiset [15, 17, 30], upstairs simple C32
+path lengths (1,30,32), exact base cycle multiset [31, 33, 62], upstairs simple C64
+path lengths (1,62,64), exact base cycle multiset [63, 65, 126], upstairs simple C128
+path lengths (1,126,128), exact base cycle multiset [127, 129, 254], upstairs simple C256

@@ -1,0 +1,4 @@
+Triple-subdivision K4 control: all half cuts; exact cycles 9,12; defects 12/16
+Early-leaf-parity failure audited; first-entry port invariant checked
+4680 exact parity-pair classes and every pair-boundary prefix
+Static-port disjoint branch counts: PASS

@@ -1,0 +1,3 @@
+'PairedTrail.exact_interval_of_independent_counts' depends on axioms: [propext, Quot.sound]
+'PairedTrail.simple_specialization' depends on axioms: [propext, Quot.sound]
+'PairedTrail.petals_length_step' depends on axioms: [propext, Quot.sound]

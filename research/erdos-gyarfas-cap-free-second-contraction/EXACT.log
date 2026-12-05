@@ -1,0 +1,4 @@
+clean short palette and six clean pair families: exact
+dirty expensive palette: [(3, 1, 0, 2, 2), (4, 1, 2, 1, 1), (5, 1, 4, 0, 0), (5, 1, 0, 4, 4), (6, 1, 2, 3, 3)]
+all six feasible M-shared expensive pairs forbidden; S-shared require two long corners
+bare charge bound 10; original order coefficient 682/3
