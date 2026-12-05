@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Verify the exact MatrixExponent Part 1 file family in a fresh object directory.
 set -euo pipefail
+export PATH="$HOME/.elan/bin:$PATH"
+lake_cmd=(lake)
 if [[ "$#" -eq 0 ]]; then
   root="$(cd "$(dirname "$0")/../.." && pwd -P)"
   mathlib="$root/.lake/packages/mathlib"
@@ -15,19 +17,62 @@ else
 fi
 expected_toolchain=leanprover/lean4:v4.35.0
 expected_mathlib=56a005855ea17e0b0958f73ec801ae140b0a1679
+test "$(cat "$root/lean-toolchain")" = "$expected_toolchain"
 test "$(cat "$lake_root/lean-toolchain")" = "$expected_toolchain"
 test "$(git -C "$mathlib" rev-parse HEAD)" = "$expected_mathlib"
-version="$(cd "$lake_root" && lake env lean --version)"
-case "$version" in 'Lean (version 4.35.0,'*) ;; *) printf 'Unexpected Lean version: %s\n' "$version" >&2; exit 1 ;; esac
-base_path="$(cd "$lake_root" && lake env printenv LEAN_PATH)"
-test -n "$base_path"
 export ELAN_TOOLCHAIN="$expected_toolchain"
+if [[ "$#" -eq 0 ]]; then
+  # Reuse installed packages without letting Lake reconcile their remote URLs.
+  # Every revision must match before the ignored path override is written.
+  python3 - "$root" <<'PY'
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+root = Path(sys.argv[1])
+manifest = json.loads((root / 'lake-manifest.json').read_text())
+packages_dir = (root / manifest.get('packagesDir', '.lake/packages')).resolve()
+overrides = []
+for package in manifest['packages']:
+    if package['type'] != 'git':
+        raise SystemExit('Expected pinned git package: ' + package['name'])
+    checkout = packages_dir / package['name']
+    if not checkout.is_dir():
+        raise SystemExit('Missing installed package: ' + str(checkout))
+    head = subprocess.check_output(
+        ['git', '-C', str(checkout), 'rev-parse', 'HEAD'], text=True).strip()
+    print('DEPENDENCY', package['name'], head, flush=True)
+    if head != package['rev']:
+        raise SystemExit('Package pin mismatch: ' + package['name'])
+    source = checkout / package['subDir'] if package.get('subDir') else checkout
+    overrides.append(dict(type='path', name=package['name'],
+        scope=package.get('scope', ''), dir=str(source),
+        configFile=package['configFile'], manifestFile=package['manifestFile'],
+        inherited=package.get('inherited', False)))
+relative = '.lake/matrix-exponent-packages.json'
+subprocess.run(['git', 'check-ignore', '--quiet', relative], cwd=root, check=True)
+override = root / relative
+if override.is_symlink():
+    raise SystemExit('Refusing symlink for local package overrides: ' + str(override))
+override.write_text(json.dumps(dict(version=manifest['version'], packages=overrides),
+                               indent=2) + '\n')
+print('PACKAGE_OVERRIDES', relative, flush=True)
+PY
+  lake_cmd+=(--packages=.lake/matrix-exponent-packages.json)
+fi
+version="$(cd "$lake_root" && "${lake_cmd[@]}" env lean --version)"
+case "$version" in 'Lean (version 4.35.0,'*) ;; *) printf 'Unexpected Lean version: %s\n' "$version" >&2; exit 1 ;; esac
+base_path="$(cd "$lake_root" && "${lake_cmd[@]}" env printenv LEAN_PATH)"
+test -n "$base_path"
 printf 'MATHLIB %s\n%s\n' "$expected_mathlib" "$version"
 cd "$root"
+sources=()
 while read -r expected rel; do
   actual="$(git hash-object "$rel")"
   test "$actual" = "$expected"
   printf 'SOURCE %s %s\n' "$actual" "$rel"
+  sources+=("$rel")
 done <<'PINNED_SOURCES'
 fda36ad26e76fcfd47c708a010ebfb279a29ca48 Mathproofs/MatrixExponent.lean
 477a42366d9770fde41b958b4f178a062c8e44c2 Mathproofs/MatrixExponent/Acceptance.lean
@@ -66,6 +111,29 @@ modules=(
   Mathproofs.MatrixExponent.Regression
   Mathproofs.MatrixExponent
 )
+python3 - "${sources[@]}" -- "${modules[@]}" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+separator = sys.argv.index('--')
+pinned = sys.argv[1:separator]
+compiled = [module.replace('.', '/') + '.lean' for module in sys.argv[separator+1:]]
+actual = {str(path) for path in Path('Mathproofs/MatrixExponent').rglob('*.lean')}
+actual.add('Mathproofs/MatrixExponent.lean')
+if len(pinned) != len(set(pinned)) or len(compiled) != len(set(compiled)):
+    raise SystemExit('Duplicate source pin or module entry')
+if set(pinned) != actual or set(compiled) != actual:
+    raise SystemExit('Family inventory mismatch: actual=' + repr(sorted(actual)) +
+                     '; pinned=' + repr(sorted(pinned)) + '; compiled=' + repr(sorted(compiled)))
+for source in sorted(actual):
+    prohibited = re.findall(
+        r'\b(?:sorry|sorryAx|admit|axiom|native_decide|ofReduceBool|unsafe|implemented_by)\b',
+        Path(source).read_text())
+    if prohibited:
+        raise SystemExit('Prohibited proof token in ' + source + ': ' + repr(prohibited))
+print('SOURCE_AUDIT', len(actual), 'files; exact inventory; no prohibited proof tokens')
+PY
 objs="$(mktemp -d "${TMPDIR:-/tmp}/matrix-exponent-verify.XXXXXXXX")"
 trap 'rm -rf -- "$objs"' EXIT
 for module in "${modules[@]}"; do
@@ -79,3 +147,25 @@ for module in "${modules[@]}"; do
   test "$rc" -eq 0 || exit "$rc"
 done
 printf 'terminal %s strict Lean module checks\n' "${#modules[@]}"
+# Anonymous examples are checked during source compilation; Lean does not export
+# them. Audit all exported family declarations, including private helper names.
+LEAN_PATH="$objs:$base_path" lean --stdin --trust=0 -DwarningAsError=true <<'LEAN'
+import Mathproofs.MatrixExponent
+import Lean.Util.CollectAxioms
+
+run_cmd do
+  let env ← Lean.getEnv
+  let names := env.constants.fold (init := #[]) fun names name _ =>
+    if (`Mathproofs.MatrixExponent).isPrefixOf (Lean.privateToUserName name) then
+      names.push name
+    else names
+  if names.isEmpty then
+    throwError "No MatrixExponent declarations found for axiom audit"
+  for name in names do
+    let axioms ← Lean.collectAxioms name
+    for axiomName in axioms do
+      unless #[`propext, `Classical.choice, `Quot.sound].contains axiomName do
+        throwError "Nonstandard axiom {axiomName} used by {name}"
+  Lean.logInfo m!"AXIOM_AUDIT {names.size} exported family declarations; standard axioms only"
+LEAN
+printf 'EXIT family axiom audit 0\n'
