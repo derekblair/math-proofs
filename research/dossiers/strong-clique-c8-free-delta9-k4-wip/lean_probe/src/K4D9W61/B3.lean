@@ -3,73 +3,13 @@ module
 public import K4D9W61.Bridge
 public import K4D9S.Graph
 import K4D9T3.T572
-import K4D9W61.J.E3_0
-import K4D9W61.J.E3_1
-import K4D9W61.J.E3_2
-import K4D9W61.J.E3_3
-import K4D9W61.J.E3_4
-import K4D9W61.J.E3_5
-import K4D9W61.J.E3_6
-import K4D9W61.J.E3_7
-import K4D9W61.J.E3_8
-import K4D9W61.J.E3_9
-import K4D9W61.J.E3_10
-import K4D9W61.J.E3_11
-import K4D9W61.J.E3_12
-import K4D9W61.J.E3_13
-import K4D9W61.J.E3_14
-import K4D9W61.J.E3_15
-import K4D9W61.J.E3_16
-import K4D9W61.J.E3_17
-import K4D9W61.J.E3_18
-import K4D9W61.J.E3_19
-import K4D9W61.J.E3_20
-import K4D9W61.J.E3_21
-import K4D9W61.J.E3_22
-import K4D9W61.J.E3_23
-import K4D9W61.J.E3_24
-import K4D9W61.J.E3_25
-import K4D9W61.J.E3_26
-import K4D9W61.J.E3_27
-import K4D9W61.J.E3_28
-import K4D9W61.J.E3_29
-import K4D9W61.J.E3_30
-import K4D9W61.J.E3_31
-import K4D9W61.J.E3_32
-import K4D9W61.J.E3_33
-import K4D9W61.J.E3_34
-import K4D9W61.J.E3_35
-import K4D9W61.J.E3_36
-import K4D9W61.J.E3_37
-import K4D9W61.J.E3_38
-import K4D9W61.J.E3_39
-import K4D9W61.J.E3_40
-import K4D9W61.J.E3_41
-import K4D9W61.J.E3_42
-import K4D9W61.J.E3_43
-import K4D9W61.J.E3_44
-import K4D9W61.J.E3_45
-import K4D9W61.J.E3_46
-import K4D9W61.J.E3_47
-import K4D9W61.J.E3_48
-import K4D9W61.J.E3_49
-import K4D9W61.J.E3_50
-import K4D9W61.J.E3_51
-import K4D9W61.J.E3_52
-import K4D9W61.J.E3_53
-import K4D9W61.J.E3_54
-import K4D9W61.J.E3_55
-import K4D9W61.J.E3_56
-import K4D9W61.J.E3_57
-import K4D9W61.J.E3_58
-import K4D9W61.J.E3_59
-import K4D9W61.J.E3_60
-import K4D9W61.J.E3_61
-import K4D9W61.J.E3_62
-import K4D9W61.J.E3_63
-import K4D9W61.J.E3_64
-import K4D9W61.J.E3_65
-import K4D9W61.J.E3_66
+import K4D9W61.S3_0
+import K4D9W61.S3_1
+import K4D9W61.S3_2
+import K4D9W61.S3_3
+import K4D9W61.S3_4
+import K4D9W61.S3_5
+import K4D9W61.S3_6
 
 /-!
   `K4D9W61.B3`: **cell (6,1) at Δ = 9, band E = 3** (E = number of C-edges avoiding U; w61d9/s61b.py, gen61e.py,
@@ -170,207 +110,73 @@ theorem cell61_e3 (G : SimpleGraph V) [DecidableRel G.Adj] (hC8 : IsC2kFree G 4)
     hb, hs, hd, (q 0 1), (q 0 2), (q 0 3), (q 0 4), (q 0 5), (q 1 2), (q 1 3), (q 1 4), (q 1 5), (q 2 3), (q 2 4), (q 2 5), (q 3 4), (q 3 5), (q 4 5), ?_,
     (by clear * - E0 N0; beta_reduce; omega), (by clear * - E1 N1; beta_reduce; omega), (by clear * - E2 N2; beta_reduce; omega), (by clear * - E3 N3; beta_reduce; omega), (by clear * - E4 N4; beta_reduce; omega), (by clear * - E5 N5; beta_reduce; omega),
     (hanti (by decide : (0 : Fin 6) ≤ 1)), (hanti (by decide : (1 : Fin 6) ≤ 2)), (hanti (by decide : (2 : Fin 6) ≤ 3)), (hanti (by decide : (3 : Fin 6) ≤ 4)), (hanti (by decide : (4 : Fin 6) ≤ 5)),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_0 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1)] [5, 5, 4, 4, 4, 4] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_1 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 4), (2, 5)] [6, 6, 5, 4, 2, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_2 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4)] [7, 6, 5, 4, 2, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_3 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 4), (3, 5)] [6, 6, 5, 4, 2, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_4 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 5), (3, 4)] [6, 6, 5, 4, 2, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_5 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (2, 4), (2, 5), (3, 4), (3, 5)] [7, 6, 5, 4, 2, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_6 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5)] [7, 6, 5, 4, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_7 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5), (4, 5)] [7, 6, 6, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_8 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (4, 5)] [7, 6, 5, 4, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_9 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 4), (1, 5), (2, 4), (3, 4), (3, 5), (4, 5)] [7, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_10 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 4), (2, 4), (3, 4), (3, 5), (4, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_11 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 3), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5)] [7, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_12 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 3), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (4, 5)] [7, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_13 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 3), (1, 4), (2, 4), (2, 5), (3, 4), (4, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_14 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 4), (1, 5), (2, 3), (2, 4), (3, 4), (4, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_15 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_16 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 5), (2, 5), (3, 5)] [6, 5, 5, 4, 3, 1] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_17 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 5), (2, 5), (3, 5), (4, 5)] [6, 5, 5, 5, 4, 1] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_18 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 5), (2, 5), (4, 5)] [6, 5, 5, 4, 4, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_19 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 4), (2, 5), (3, 4), (3, 5)] [6, 6, 5, 4, 2, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_20 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5), (4, 5)] [7, 6, 6, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_21 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (4, 5)] [6, 6, 5, 4, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_22 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 4), (1, 5), (2, 4), (3, 4), (3, 5), (4, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_23 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 4), (2, 4), (3, 4), (3, 5), (4, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_24 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (1, 3), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (4, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_25 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (1, 3), (1, 4), (2, 4), (2, 5), (3, 4), (4, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_26 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (1, 4), (1, 5), (2, 3), (2, 4), (3, 4), (4, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_27 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (2, 5), (3, 5)] [6, 5, 5, 4, 3, 1] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_28 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (2, 5), (4, 5)] [6, 5, 5, 4, 4, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_29 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 5), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_30 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 5), (1, 5), (2, 5), (3, 5)] [6, 6, 5, 4, 3, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_31 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (0, 5), (1, 5), (2, 5), (4, 5)] [6, 5, 5, 4, 4, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_32 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (1, 5), (2, 5), (3, 5)] [6, 6, 5, 4, 3, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_33 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 3), (1, 5), (2, 5), (4, 5)] [6, 5, 5, 4, 4, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_34 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5)] [7, 6, 6, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_35 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (2, 4), (2, 5), (3, 4), (3, 5), (4, 5)] [7, 6, 6, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_36 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (2, 4), (2, 5), (3, 4), (4, 5)] [6, 6, 5, 4, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_37 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (2, 4), (3, 4), (3, 5), (4, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_38 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (0, 5), (1, 2), (1, 4), (1, 5), (2, 3), (2, 4), (2, 5), (3, 4), (3, 5)] [7, 6, 6, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_39 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (0, 5), (1, 2), (1, 4), (1, 5), (2, 3), (2, 4), (3, 4), (3, 5), (4, 5)] [7, 6, 6, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_40 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (0, 5), (1, 2), (1, 4), (1, 5), (2, 3), (2, 4), (3, 4), (4, 5)] [6, 6, 5, 4, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_41 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (0, 5), (1, 2), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4)] [7, 6, 5, 4, 3, 1] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_42 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (0, 5), (1, 2), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5)] [6, 6, 5, 4, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_43 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (0, 5), (1, 3), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_44 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (0, 5), (1, 5), (2, 5), (3, 5)] [6, 5, 5, 4, 4, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_45 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (0, 5), (1, 5), (2, 5), (3, 5), (4, 5)] [6, 5, 5, 5, 4, 3] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_46 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 4), (1, 5), (2, 5), (3, 5)] [6, 5, 5, 4, 4, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_47 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 5), (1, 2), (1, 5), (2, 5), (3, 5)] [7, 6, 5, 4, 3, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_48 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 5), (1, 2), (1, 5), (2, 5), (3, 5), (4, 5)] [6, 6, 5, 4, 4, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_49 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 5), (1, 2), (1, 5), (3, 5), (4, 5)] [6, 5, 5, 4, 4, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_50 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 5), (1, 2), (3, 5), (4, 5)] [6, 5, 5, 4, 4, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_51 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (0, 5), (1, 5), (2, 5), (3, 5), (4, 5)] [6, 5, 5, 5, 4, 3] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_52 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 2), (1, 2), (3, 5), (4, 5)] [5, 5, 5, 4, 4, 2] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_53 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (2, 4), (2, 5), (3, 4), (4, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_54 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 3), (0, 4), (0, 5), (1, 2), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_55 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 1), (0, 5), (1, 5), (2, 3), (2, 5), (3, 5), (4, 5)] [6, 6, 5, 5, 4, 3] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_56 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 3), (2, 4), (3, 4)] [6, 6, 5, 4, 2, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_57 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 5), (3, 5)] [6, 6, 5, 4, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_58 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 5), (3, 5), (4, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_59 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 5), (4, 5)] [6, 6, 5, 4, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_60 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (3, 5), (4, 5)] [6, 6, 5, 5, 4, 1] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_61 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (2, 5), (3, 5), (4, 5)] [6, 6, 5, 5, 3, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_62 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 2), (0, 5), (1, 3), (1, 5), (2, 5), (3, 5), (4, 5)] [6, 6, 5, 5, 4, 3] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_63 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 3), (0, 4), (0, 5), (1, 3), (1, 4), (1, 5), (2, 3), (2, 4), (2, 5), (3, 5)] [6, 6, 6, 5, 4, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_64 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 3), (0, 4), (0, 5), (1, 3), (1, 4), (1, 5), (2, 3), (2, 4), (2, 5), (3, 5), (4, 5)] [6, 6, 6, 5, 4, 1] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_65 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 3), (0, 4), (0, 5), (1, 3), (1, 4), (1, 5), (2, 3), (2, 4), (2, 5), (4, 5)] [6, 6, 6, 5, 4, 0] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5))),
-    (fun h01 h02 h03 h04 h05 h12 h13 h14 h15 h23 h24 h25 h34 h35 h45 m0 m1 m2 m3 m4 m5 => K4D9W61.J.e3_66 (hyp_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg e 3 [(0, 1), (0, 2), (1, 2)] einj eU hcQ
-      (by decide) [(0, 3), (0, 5), (1, 2), (1, 5), (2, 5), (3, 5), (4, 5)] [6, 6, 5, 5, 4, 3] (bits_all _ hs _ (by rw [h01]; decide) (by rw [h02]; decide) (by rw [h03]; decide) (by rw [h04]; decide) (by rw [h05]; decide) (by rw [h12]; decide) (by rw [h13]; decide) (by rw [h14]; decide) (by rw [h15]; decide) (by rw [h23]; decide) (by rw [h24]; decide) (by rw [h25]; decide) (by rw [h34]; decide) (by rw [h35]; decide) (by rw [h45]; decide))
-      (by decide) (fun x hx => by rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5) with rfl | rfl | rfl | rfl | rfl | rfl <;> first | simpa using m0 | simpa using m1 | simpa using m2 | simpa using m3 | simpa using m4 | simpa using m5)))⟩
+    (sl3_0 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_1 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_2 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_3 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_4 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_5 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_6 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_7 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_8 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_9 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_10 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_11 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_12 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_13 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_14 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_15 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_16 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_17 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_18 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_19 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_20 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_21 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_22 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_23 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_24 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_25 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_26 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_27 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_28 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_29 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_30 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_31 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_32 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_33 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_34 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_35 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_36 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_37 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_38 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_39 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_40 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_41 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_42 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_43 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_44 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_45 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_46 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_47 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_48 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_49 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_50 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_51 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_52 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_53 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_54 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_55 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_56 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_57 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_58 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_59 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_60 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_61 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_62 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_63 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_64 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_65 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs),
+    (sl3_66 G hC8 C hC hdeg U u hu_mem hu_inj hUimg e einj eU hcQ hs)⟩
   beta_reduce
   clear * - hgt hA hE hI h2E hsE E0 E1 E2 E3 E4 E5
   omega
