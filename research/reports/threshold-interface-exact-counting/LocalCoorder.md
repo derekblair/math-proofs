@@ -1,4 +1,4 @@
-# Local agreement of all bottom threshold orders does not simplify exact SAT by itself
+# An exact SAT reduction to local agreement of bottom threshold orders
 
 **Scope.** Deterministic, dimension-preserving oracle reduction for arbitrary integer-weight `THR ∘ THR`, for both decision SAT and exact counting. It is not an unconditional time lower bound or a resolution of a circuit lower-bound conjecture.
 
@@ -33,3 +33,7 @@ Suppose, instead, that on **all** assignments each bottom activation is an upper
 - `LocalCoorderArithmetic.lean`: seven Lean 4.36 kernel-checked facts for score lift, tie-exact fiber agreement, strict key gap, off-fiber saturation, adjacent flags, exact top isolation, and generic finite list count partition. Axioms are among `propext`, `Classical.choice`, `Quot.sound`; no `sorry` or native reduction. The general greedy combinatorics, bit/time bound and global meet-in-the-middle proof are written, not fully formalized.
 - `local-coorder-replay.cjs`: 180 exact seeded circuits, 2,786,964 local pairs / 10,505,612 gate-order checks; 15,778 fibers / 5,577,432 exact slice evaluations / 20,966,968 off-fiber saturation checks. Each exact count and 180 independent global coordering counts agreed with exhaustive evaluation.
 - Primary background checked Dec. 5: [Williams, threshold SAT and lower bounds](https://theoryofcomputing.org/articles/v014a017/); [Alman–Chan–Williams, threshold representations and SAT](https://tmc.web.engr.illinois.edu/thr8_16.pdf); [Chen–Tal–Wang, bounded-size depth-two threshold circuits](https://eccc.weizmann.ac.il/report/2026/039/); [Bose–Chowla, the known additive set construction](https://www.cs.umd.edu/users/gasarch/COURSES/858/S13/BoseChowla.pdf). Indexed primary-source search did not establish priority. The actual Google results page was unavailable; no priority claim, unrestricted speedup, or general circuit lower bound is asserted.
+
+## A direct promise algorithm and why it does not transfer
+
+With a supplied local key, fix the same n−k coordinates in turn and apply the preceding global algorithm on each resulting k-dimensional face. The raw score order agrees with the key throughout each such face; subtract the fixed contribution from each threshold and count exactly. This gives O*(2^(n−k/2)) for the promised class, so the promise does give a modest algorithmic speedup when k is large. Any separating key already needs 2^k distinct values on a single k-face, and the ball bound can be larger. Consequently the one-call-per-key reduction followed by this literal face enumeration does not produce an unrestricted speedup. The reduction transfers savings beyond its overhead; it does not say this promise is useless or has no fast algorithms.
