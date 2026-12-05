@@ -1,0 +1,4 @@
+'EdgeH0.same_opposite_bits' depends on axioms: [propext, Quot.sound]
+'EdgeH0.different_ones' depends on axioms: [propext, Quot.sound]
+'EdgeH0.same_zeros' depends on axioms: [propext, Quot.sound]
+'EdgeH0.vertical_against_horizontal' depends on axioms: [propext, Quot.sound]

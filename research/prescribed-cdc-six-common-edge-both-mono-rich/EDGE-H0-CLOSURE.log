@@ -1,0 +1,29 @@
+direct H0/H0V births 294
+vertical seeds 2000 relevant 435455 H0 roots 301
+vertical seeds 4000 relevant 907970 H0 roots 309
+vertical seeds 6000 relevant 1232245 H0 roots 312
+vertical seeds 8000 relevant 1380485 H0 roots 312
+vertical seeds 10000 relevant 1797410 H0 roots 319
+vertical seeds 12000 relevant 1982710 H0 roots 325
+vertical seeds 14000 relevant 2492285 H0 roots 369
+vertical seeds 16000 relevant 2751705 H0 roots 373
+vertical seeds 18000 relevant 3094510 H0 roots 382
+vertical seeds 20000 relevant 3752325 H0 roots 388
+vertical seeds 22000 relevant 4215575 H0 roots 389
+vertical seeds 24000 relevant 4817800 H0 roots 400
+vertical seeds 26000 relevant 5188400 H0 roots 403
+vertical seeds 28000 relevant 5318110 H0 roots 404
+vertical seeds 30000 relevant 5568265 H0 roots 405
+vertical seeds 32000 relevant 5883275 H0 roots 405
+vertical seeds 34000 relevant 6179755 H0 roots 405
+vertical seeds 36000 relevant 6466970 H0 roots 405
+vertical seeds 38000 relevant 6587415 H0 roots 406
+vertical seeds 40000 relevant 6781980 H0 roots 406
+vertical seeds 42000 relevant 6939485 H0 roots 406
+starting x-absent closure 406 with 9265 side profiles
+queue 0 / 424 shapes 406 joins 9265
+queue 100 / 428 shapes 409 joins 907970
+queue 200 / 429 shapes 409 joins 1815940
+queue 300 / 431 shapes 410 joins 2714645
+queue 400 / 432 shapes 411 joins 3594820
+DONE reachable H0V 411 total 411 actual products 3835710

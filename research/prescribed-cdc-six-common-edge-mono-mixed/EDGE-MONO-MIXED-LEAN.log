@@ -1,0 +1,2 @@
+'EdgeMonoMixed.no_two_support_private_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeMonoMixed.cannot_glue_mono_to_narrow_two_support' depends on axioms: [propext, Classical.choice, Quot.sound]

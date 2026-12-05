@@ -1,0 +1,2 @@
+PASS robust min4; exact odd matching certified cuts 23 ; guards missed 15782 only-star hits 0
+PASS complete full 4-flows 870 literal 1 2 3 1 2 1 2 1 2 3 1 2 3 2 1 2 3 3 2 3 1 2 1 3 1 3 1 3 2

@@ -1,0 +1,7 @@
+lateral stencils 3 6 201
+shape 3 lower 1 cuts 1 arms 6 eligible 1608 width>=16 1608 scalar 1554 H 396 V 426 thin containment 3324 thin ghosts 336
+shape 9 lower 1 cuts 1 arms 6 eligible 1608 width>=16 1608 scalar 1515 H 48 V 734 thin containment 407 thin ghosts 77
+shape 6 lower 1 cuts 1 arms 6 eligible 3408 width>=16 3408 scalar 3288 H 645 V 896 thin containment 14679 thin ghosts 925
+shape 10 lower 1 cuts 1 arms 6 eligible 3408 width>=16 3362 scalar 3064 H 140 V 611 thin containment 1485 thin ghosts 226
+shape 24 lower 1 cuts 1 arms 6 eligible 3408 width>=16 3408 scalar 3408 H 1182 V 1276 thin containment 2217 thin ghosts 722
+unique rich target masks 2087; cached complete thin inverse masks 4808

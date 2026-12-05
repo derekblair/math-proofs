@@ -1,0 +1,4 @@
+'SingletonCutFlux.eval_valid' depends on axioms: [propext, Quot.sound]
+'SingletonCutFlux.scalar_full_of_cuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SingletonCutFlux.one_full_of_two_arms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SingletonCutFlux.all_states_reached' depends on axioms: [propext, Quot.sound]

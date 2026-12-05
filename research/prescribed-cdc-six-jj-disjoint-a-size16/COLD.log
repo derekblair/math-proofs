@@ -1,0 +1,530 @@
+anchors.cpp: OK
+coverage.cpp: OK
+domain.cpp: OK
+helpers.cpp: OK
+inventory.cpp: OK
+inverse.cpp: OK
+owners.cpp: OK
+packed.cpp: OK
+AnchoredQuotient.lean: OK
+DenseInverse.lean: OK
+InverseSixteenControl.lean: OK
+OppositeArmPair.lean: OK
+TauClosure.lean: OK
+replay.sh: OK
+aggregate.py: OK
+row_control.py: OK
+BANDS.txt: OK
+IDS.txt: OK
+RESULT0.txt: OK
+RESULT1.txt: OK
+RESULT103.txt: OK
+RESULT130.txt: OK
+RESULT201.txt: OK
+RESULT319.txt: OK
+RESULT414.txt: OK
+RESULT821.txt: OK
+ROWS.txt: OK
+SHARD0.txt: OK
+SHARD1.txt: OK
+SHARD103.txt: OK
+SHARD130.txt: OK
+SHARD1981.txt: OK
+SHARD1993.txt: OK
+SHARD2.txt: OK
+SHARD201.txt: OK
+SHARD202.txt: OK
+SHARD203.txt: OK
+SHARD204.txt: OK
+SHARD205.txt: OK
+SHARD206.txt: OK
+SHARD231.txt: OK
+SHARD234.txt: OK
+SHARD235.txt: OK
+SHARD236.txt: OK
+SHARD293.txt: OK
+SHARD294.txt: OK
+SHARD319.txt: OK
+SHARD37.txt: OK
+SHARD382.txt: OK
+SHARD414.txt: OK
+SHARD46.txt: OK
+SHARD483.txt: OK
+SHARD555.txt: OK
+SHARD570.txt: OK
+SHARD75.txt: OK
+SHARD821.txt: OK
+SHARD833.txt: OK
+SHARD841.txt: OK
+SHARD9.txt: OK
+SHARD9315.txt: OK
+SHARD9316.txt: OK
+SHARD9327.txt: OK
+README.md: OK
+FROZEN0.sha256: OK
+FROZEN1.sha256: OK
+FROZEN103.sha256: OK
+FROZEN130.sha256: OK
+FROZEN201.sha256: OK
+FROZEN319.sha256: OK
+FROZEN414.sha256: OK
+FROZEN821.sha256: OK
+INPUT.sha256: OK
+aggregate: {'ACD': 4572213411, 'anchored': 1904785135, 'post': 2667428276, 'full': 2622378504, 'dense': 113260, 'strict': 44936512, 'unresolved': 0, 'right': 969334509, 'outer': 1691413604, 'controls': 1146880}
+/tmp/peter-cdc-eff-replay-0038/profiles.txt: OK
+residual.txt: OK
+profiles.txt: OK
+owners.txt: OK
+literal bad edges 14364072 bad+affine-isolation 5025612
+independent hard-domain inventory: 35 size-16 A rows, 0 empty, 4572213411 A/C/D triples including A0
+/tmp/tmp.vVhLD89Gqz/rows.txt: OK
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=0 old size=16; roles 13996 10608 12428
+General anchored rank-six head 0 ACD 131836224 bases 300 type pairs 299538, proofs with multiplicity 211204628, solves 43047083 residual 88789141
+General anchored rank-six head 0 ACD 131836224 bases 300 type pairs 299538, proofs with multiplicity 211204628, solves 43047083 residual 88789141
+domain0.txt: OK
+anchor0.bin: OK
+union right domains 10608 12428
+outer pairs 10000000 unique Q computed 8648966
+outer pairs 20000000 unique Q computed 16332788
+outer pairs 30000000 unique Q computed 24474928
+outer pairs 40000000 unique Q computed 30755927
+outer pairs 50000000 unique Q computed 36631673
+outer pairs 60000000 unique Q computed 42183379
+outer pairs 70000000 unique Q computed 48647274
+outer pairs 80000000 unique Q computed 55793807
+outer pairs 90000000 unique Q computed 63130823
+outer pairs 100000000 unique Q computed 70186034
+outer pairs 110000000 unique Q computed 75018589
+outer pairs 120000000 unique Q computed 82297968
+outer pairs 130000000 unique Q computed 87863049
+extra stratified deep inverse controls: 3328
+group inverse A 0 ACD 131836224 anchored 43047083 post 88789141 full 88784802 dense 4326 strict 13 unresolved 0
+shared C,D right outputs 88789141 emitted outer pairs 131836224 literal controls 32768
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=130 old size=16; roles 14063 13727 13727
+General anchored rank-six head 130 ACD 188430529 bases 300 type pairs 313710, proofs with multiplicity 529840402, solves 89346632 residual 99083897
+General anchored rank-six head 130 ACD 188430529 bases 300 type pairs 313710, proofs with multiplicity 529840402, solves 89346632 residual 99083897
+domain130.txt: OK
+anchor130.bin: OK
+union right domains 13727 13727
+outer pairs 10000000 unique Q computed 7552505
+outer pairs 20000000 unique Q computed 14554594
+outer pairs 30000000 unique Q computed 21157253
+outer pairs 40000000 unique Q computed 27711674
+outer pairs 50000000 unique Q computed 32490045
+outer pairs 60000000 unique Q computed 37353139
+outer pairs 70000000 unique Q computed 42053328
+outer pairs 80000000 unique Q computed 46258124
+outer pairs 90000000 unique Q computed 51027412
+outer pairs 100000000 unique Q computed 55590076
+outer pairs 110000000 unique Q computed 61744218
+outer pairs 120000000 unique Q computed 68113847
+outer pairs 130000000 unique Q computed 73716739
+outer pairs 140000000 unique Q computed 78505556
+outer pairs 150000000 unique Q computed 82164544
+outer pairs 160000000 unique Q computed 88053360
+outer pairs 170000000 unique Q computed 92497065
+outer pairs 180000000 unique Q computed 96631619
+extra stratified deep inverse controls: 20736
+group inverse A 130 ACD 188430529 anchored 89346632 post 99083897 full 99081230 dense 2586 strict 81 unresolved 0
+shared C,D right outputs 99083897 emitted outer pairs 188430529 literal controls 32768
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=103 old size=16; roles 14063 13727 13727
+General anchored rank-six head 103 ACD 188430529 bases 300 type pairs 313710, proofs with multiplicity 538389196, solves 89112557 residual 99317972
+General anchored rank-six head 103 ACD 188430529 bases 300 type pairs 313710, proofs with multiplicity 538389196, solves 89112557 residual 99317972
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=9316 old size=16; roles 14063 13727 13727
+General anchored rank-six head 9316 ACD 188430529 bases 300 type pairs 313710, proofs with multiplicity 531801934, solves 83327102 residual 105103427
+General anchored rank-six head 9316 ACD 188430529 bases 300 type pairs 313710, proofs with multiplicity 531801934, solves 83327102 residual 105103427
+domain103.txt: OK
+anchor103.bin: OK
+domain9316.txt: OK
+anchor9316.bin: OK
+union right domains 14731 14731
+outer pairs 10000000 unique Q computed 8203383
+outer pairs 20000000 unique Q computed 16011091
+outer pairs 30000000 unique Q computed 22886288
+outer pairs 40000000 unique Q computed 30579171
+outer pairs 50000000 unique Q computed 36187507
+outer pairs 60000000 unique Q computed 42191523
+outer pairs 70000000 unique Q computed 47301333
+outer pairs 80000000 unique Q computed 52474968
+outer pairs 90000000 unique Q computed 56850587
+outer pairs 100000000 unique Q computed 62696458
+outer pairs 110000000 unique Q computed 67451255
+outer pairs 120000000 unique Q computed 73599159
+outer pairs 130000000 unique Q computed 80616381
+outer pairs 140000000 unique Q computed 87086824
+outer pairs 150000000 unique Q computed 93176710
+outer pairs 160000000 unique Q computed 98521908
+outer pairs 170000000 unique Q computed 102605980
+outer pairs 180000000 unique Q computed 108588380
+outer pairs 190000000 unique Q computed 114738637
+outer pairs 200000000 unique Q computed 120254560
+outer pairs 210000000 unique Q computed 124479770
+extra stratified deep inverse controls: 34560
+group inverse A 103 ACD 188430529 anchored 89112557 post 99317972 full 99314967 dense 2924 strict 81 unresolved 0
+group inverse A 9316 ACD 188430529 anchored 83327102 post 105103427 full 105100576 dense 2797 strict 54 unresolved 0
+shared C,D right outputs 127098031 emitted outer pairs 217002361 literal controls 65536
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=1 old size=16; roles 14063 13727 12428
+General anchored rank-six head 1 ACD 170599156 bases 300 type pairs 322088, proofs with multiplicity 452014944, solves 78349345 residual 92249811
+General anchored rank-six head 1 ACD 170599156 bases 300 type pairs 322088, proofs with multiplicity 452014944, solves 78349345 residual 92249811
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=570 old size=16; roles 14059 12428 13727
+General anchored rank-six head 570 ACD 170599156 bases 300 type pairs 322088, proofs with multiplicity 445296060, solves 79792660 residual 90806496
+General anchored rank-six head 570 ACD 170599156 bases 300 type pairs 322088, proofs with multiplicity 445296060, solves 79792660 residual 90806496
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=293 old size=16; roles 14047 12574 12574
+General anchored rank-six head 293 ACD 158105476 bases 300 type pairs 317740, proofs with multiplicity 557296790, solves 80838967 residual 77266509
+General anchored rank-six head 293 ACD 158105476 bases 300 type pairs 317740, proofs with multiplicity 557296790, solves 80838967 residual 77266509
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=1993 old size=16; roles 14047 12428 12428
+General anchored rank-six head 1993 ACD 154455184 bases 300 type pairs 322828, proofs with multiplicity 459585352, solves 79744579 residual 74710605
+General anchored rank-six head 1993 ACD 154455184 bases 300 type pairs 322828, proofs with multiplicity 459585352, solves 79744579 residual 74710605
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=234 old size=16; roles 14043 12574 12574
+General anchored rank-six head 234 ACD 158105476 bases 300 type pairs 319588, proofs with multiplicity 557979702, solves 83214217 residual 74891259
+General anchored rank-six head 234 ACD 158105476 bases 300 type pairs 319588, proofs with multiplicity 557979702, solves 83214217 residual 74891259
+domain1.txt: OK
+anchor1.bin: OK
+domain570.txt: OK
+anchor570.bin: OK
+domain293.txt: OK
+anchor293.bin: OK
+domain1993.txt: OK
+anchor1993.bin: OK
+domain234.txt: OK
+anchor234.bin: OK
+union right domains 15430 15447
+outer pairs 10000000 unique Q computed 7870323
+outer pairs 20000000 unique Q computed 15633551
+outer pairs 30000000 unique Q computed 21780953
+outer pairs 40000000 unique Q computed 29295805
+outer pairs 50000000 unique Q computed 35385241
+outer pairs 60000000 unique Q computed 40508063
+outer pairs 70000000 unique Q computed 45150849
+outer pairs 80000000 unique Q computed 50257692
+outer pairs 90000000 unique Q computed 54372324
+outer pairs 100000000 unique Q computed 58478003
+outer pairs 110000000 unique Q computed 63950509
+outer pairs 120000000 unique Q computed 67819445
+outer pairs 130000000 unique Q computed 73465804
+outer pairs 140000000 unique Q computed 80064641
+outer pairs 150000000 unique Q computed 86392296
+outer pairs 160000000 unique Q computed 92272684
+outer pairs 170000000 unique Q computed 97766915
+outer pairs 180000000 unique Q computed 101711280
+outer pairs 190000000 unique Q computed 105438963
+outer pairs 200000000 unique Q computed 112340109
+outer pairs 210000000 unique Q computed 117654985
+outer pairs 220000000 unique Q computed 121993676
+outer pairs 230000000 unique Q computed 125777559
+group inverse A 1 ACD 170599156 anchored 78349345 post 92249811 full 92249531 dense 276 strict 4 unresolved 0
+group inverse A 570 ACD 170599156 anchored 79792660 post 90806496 full 90806183 dense 309 strict 4 unresolved 0
+group inverse A 293 ACD 158105476 anchored 80838967 post 77266509 full 77266296 dense 211 strict 2 unresolved 0
+group inverse A 1993 ACD 154455184 anchored 79744579 post 74710605 full 74708055 dense 2538 strict 12 unresolved 0
+group inverse A 234 ACD 158105476 anchored 83214217 post 74891259 full 74888179 dense 3066 strict 14 unresolved 0
+shared C,D right outputs 128752939 emitted outer pairs 238347210 literal controls 163840
+extra stratified deep inverse controls: 9216
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=414 old size=16; roles 14059 10608 13727
+General anchored rank-six head 414 ACD 145616016 bases 300 type pairs 302628, proofs with multiplicity 322590638, solves 63343309 residual 82272707
+General anchored rank-six head 414 ACD 145616016 bases 300 type pairs 302628, proofs with multiplicity 322590638, solves 63343309 residual 82272707
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=2 old size=16; roles 14063 13727 12428
+General anchored rank-six head 2 ACD 170599156 bases 300 type pairs 322088, proofs with multiplicity 427557437, solves 70362397 residual 100236759
+General anchored rank-six head 2 ACD 170599156 bases 300 type pairs 322088, proofs with multiplicity 427557437, solves 70362397 residual 100236759
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=841 old size=16; roles 14045 10608 12428
+General anchored rank-six head 841 ACD 131836224 bases 300 type pairs 299538, proofs with multiplicity 206218469, solves 43153649 residual 88682575
+General anchored rank-six head 841 ACD 131836224 bases 300 type pairs 299538, proofs with multiplicity 206218469, solves 43153649 residual 88682575
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=37 old size=16; roles 14047 12574 12574
+General anchored rank-six head 37 ACD 158105476 bases 300 type pairs 317740, proofs with multiplicity 517518633, solves 77976322 residual 80129154
+General anchored rank-six head 37 ACD 158105476 bases 300 type pairs 317740, proofs with multiplicity 517518633, solves 77976322 residual 80129154
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=833 old size=16; roles 14035 11674 12428
+General anchored rank-six head 833 ACD 145084472 bases 300 type pairs 301308, proofs with multiplicity 324794382, solves 58096036 residual 86988436
+General anchored rank-six head 833 ACD 145084472 bases 300 type pairs 301308, proofs with multiplicity 324794382, solves 58096036 residual 86988436
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=206 old size=16; roles 14051 10608 12428
+General anchored rank-six head 206 ACD 131836224 bases 300 type pairs 298682, proofs with multiplicity 271594247, solves 53266004 residual 78570220
+General anchored rank-six head 206 ACD 131836224 bases 300 type pairs 298682, proofs with multiplicity 271594247, solves 53266004 residual 78570220
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=9 old size=16; roles 14001 12574 12574
+General anchored rank-six head 9 ACD 158105476 bases 300 type pairs 319588, proofs with multiplicity 550314096, solves 76425094 residual 81680382
+General anchored rank-six head 9 ACD 158105476 bases 300 type pairs 319588, proofs with multiplicity 550314096, solves 76425094 residual 81680382
+domain414.txt: OK
+anchor414.bin: OK
+domain2.txt: OK
+anchor2.bin: OK
+domain841.txt: OK
+anchor841.bin: OK
+domain37.txt: OK
+anchor37.bin: OK
+domain833.txt: OK
+anchor833.bin: OK
+domain206.txt: OK
+anchor206.bin: OK
+domain9.txt: OK
+anchor9.bin: OK
+union right domains 15431 15437
+outer pairs 10000000 unique Q computed 8538581
+outer pairs 20000000 unique Q computed 16880436
+outer pairs 30000000 unique Q computed 23731351
+outer pairs 40000000 unique Q computed 31730280
+outer pairs 50000000 unique Q computed 38712262
+outer pairs 60000000 unique Q computed 44415858
+outer pairs 70000000 unique Q computed 49934670
+outer pairs 80000000 unique Q computed 55831687
+outer pairs 90000000 unique Q computed 60648810
+outer pairs 100000000 unique Q computed 65310011
+outer pairs 110000000 unique Q computed 71625907
+outer pairs 120000000 unique Q computed 76235526
+outer pairs 130000000 unique Q computed 82340429
+outer pairs 140000000 unique Q computed 89652411
+outer pairs 150000000 unique Q computed 96686181
+outer pairs 160000000 unique Q computed 103218544
+outer pairs 170000000 unique Q computed 109354469
+outer pairs 180000000 unique Q computed 113902614
+outer pairs 190000000 unique Q computed 118308367
+outer pairs 200000000 unique Q computed 125829601
+outer pairs 210000000 unique Q computed 131913662
+outer pairs 220000000 unique Q computed 136973302
+outer pairs 230000000 unique Q computed 141381860
+group inverse A 414 ACD 145616016 anchored 63343309 post 82272707 full 82270392 dense 2311 strict 4 unresolved 0
+group inverse A 2 ACD 170599156 anchored 70362397 post 100236759 full 100236477 dense 269 strict 13 unresolved 0
+group inverse A 841 ACD 131836224 anchored 43153649 post 88682575 full 88680454 dense 2118 strict 3 unresolved 0
+group inverse A 37 ACD 158105476 anchored 77976322 post 80129154 full 80128961 dense 191 strict 2 unresolved 0
+group inverse A 833 ACD 145084472 anchored 58096036 post 86988436 full 86986547 dense 1885 strict 4 unresolved 0
+group inverse A 206 ACD 131836224 anchored 53266004 post 78570220 full 78569406 dense 773 strict 41 unresolved 0
+group inverse A 9 ACD 158105476 anchored 76425094 post 81680382 full 81675886 dense 4469 strict 27 unresolved 0
+shared C,D right outputs 144717947 emitted outer pairs 238208347 literal controls 229376
+extra stratified deep inverse controls: 24064
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=821 old size=16; roles 14033 11674 10608
+General anchored rank-six head 821 ACD 123837792 bases 300 type pairs 280100, proofs with multiplicity 300967802, solves 54313946 residual 69523846
+General anchored rank-six head 821 ACD 123837792 bases 300 type pairs 280100, proofs with multiplicity 300967802, solves 54313946 residual 69523846
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=46 old size=16; roles 14051 13727 10608
+General anchored rank-six head 46 ACD 145616016 bases 300 type pairs 302628, proofs with multiplicity 335531890, solves 64698634 residual 80917382
+General anchored rank-six head 46 ACD 145616016 bases 300 type pairs 302628, proofs with multiplicity 335531890, solves 64698634 residual 80917382
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=204 old size=16; roles 14043 10608 12428
+General anchored rank-six head 204 ACD 131836224 bases 300 type pairs 298682, proofs with multiplicity 307241020, solves 56454798 residual 75381426
+General anchored rank-six head 204 ACD 131836224 bases 300 type pairs 298682, proofs with multiplicity 307241020, solves 56454798 residual 75381426
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=9327 old size=16; roles 14007 12428 12428
+General anchored rank-six head 9327 ACD 154455184 bases 300 type pairs 322828, proofs with multiplicity 435709716, solves 71709583 residual 82745601
+General anchored rank-six head 9327 ACD 154455184 bases 300 type pairs 322828, proofs with multiplicity 435709716, solves 71709583 residual 82745601
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=202 old size=16; roles 13995 11674 12428
+General anchored rank-six head 202 ACD 145084472 bases 300 type pairs 301308, proofs with multiplicity 383678808, solves 66715313 residual 78369159
+General anchored rank-six head 202 ACD 145084472 bases 300 type pairs 301308, proofs with multiplicity 383678808, solves 66715313 residual 78369159
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=75 old size=16; roles 14045 13727 10608
+General anchored rank-six head 75 ACD 145616016 bases 300 type pairs 302628, proofs with multiplicity 299521717, solves 58132067 residual 87483949
+General anchored rank-six head 75 ACD 145616016 bases 300 type pairs 302628, proofs with multiplicity 299521717, solves 58132067 residual 87483949
+domain821.txt: OK
+anchor821.bin: OK
+domain46.txt: OK
+anchor46.bin: OK
+domain204.txt: OK
+anchor204.bin: OK
+domain9327.txt: OK
+anchor9327.bin: OK
+domain202.txt: OK
+anchor202.bin: OK
+domain75.txt: OK
+anchor75.bin: OK
+union right domains 15629 15226
+outer pairs 10000000 unique Q computed 7981609
+outer pairs 20000000 unique Q computed 15776461
+outer pairs 30000000 unique Q computed 22141872
+outer pairs 40000000 unique Q computed 29641435
+outer pairs 50000000 unique Q computed 35726623
+outer pairs 60000000 unique Q computed 41199639
+outer pairs 70000000 unique Q computed 45924582
+outer pairs 80000000 unique Q computed 51191425
+outer pairs 90000000 unique Q computed 55559695
+outer pairs 100000000 unique Q computed 59782445
+outer pairs 110000000 unique Q computed 65080289
+outer pairs 120000000 unique Q computed 69152842
+outer pairs 130000000 unique Q computed 74918396
+outer pairs 140000000 unique Q computed 81645291
+outer pairs 150000000 unique Q computed 88049106
+outer pairs 160000000 unique Q computed 94104542
+outer pairs 170000000 unique Q computed 99501544
+outer pairs 180000000 unique Q computed 103683882
+outer pairs 190000000 unique Q computed 108052698
+outer pairs 200000000 unique Q computed 114476502
+outer pairs 210000000 unique Q computed 119336246
+outer pairs 220000000 unique Q computed 123857610
+outer pairs 230000000 unique Q computed 127772452
+extra stratified deep inverse controls: 31232
+group inverse A 821 ACD 123837792 anchored 54313946 post 69523846 full 69522210 dense 1594 strict 42 unresolved 0
+group inverse A 46 ACD 145616016 anchored 64698634 post 80917382 full 80914942 dense 2436 strict 4 unresolved 0
+group inverse A 204 ACD 131836224 anchored 56454798 post 75381426 full 75380353 dense 1073 strict 0 unresolved 0
+group inverse A 9327 ACD 154455184 anchored 71709583 post 82745601 full 82723734 dense 21815 strict 52 unresolved 0
+group inverse A 202 ACD 145084472 anchored 66715313 post 78369159 full 78365639 dense 3509 strict 11 unresolved 0
+group inverse A 75 ACD 145616016 anchored 58132067 post 87483949 full 87480913 dense 3023 strict 13 unresolved 0
+shared C,D right outputs 130443672 emitted outer pairs 237967154 literal controls 196608
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=201 old size=16; roles 13934 10608 6220
+General anchored rank-six head 201 ACD 65981760 bases 300 type pairs 247422, proofs with multiplicity 70521945, solves 19508594 residual 46473166
+General anchored rank-six head 201 ACD 65981760 bases 300 type pairs 247422, proofs with multiplicity 70521945, solves 19508594 residual 46473166
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=203 old size=16; roles 13989 13727 6220
+General anchored rank-six head 203 ACD 85381940 bases 300 type pairs 264472, proofs with multiplicity 109492711, solves 27386401 residual 57995539
+General anchored rank-six head 203 ACD 85381940 bases 300 type pairs 264472, proofs with multiplicity 109492711, solves 27386401 residual 57995539
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=205 old size=16; roles 13999 13727 6220
+General anchored rank-six head 205 ACD 85381940 bases 300 type pairs 264472, proofs with multiplicity 109011975, solves 26810928 residual 58571012
+General anchored rank-six head 205 ACD 85381940 bases 300 type pairs 264472, proofs with multiplicity 109011975, solves 26810928 residual 58571012
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=231 old size=16; roles 13958 12574 6050
+General anchored rank-six head 231 ACD 76072700 bases 300 type pairs 259488, proofs with multiplicity 102503476, solves 23214375 residual 52858325
+General anchored rank-six head 231 ACD 76072700 bases 300 type pairs 259488, proofs with multiplicity 102503476, solves 23214375 residual 52858325
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=235 old size=16; roles 13953 12428 6220
+General anchored rank-six head 235 ACD 77302160 bases 300 type pairs 272010, proofs with multiplicity 81483753, solves 20926431 residual 56375729
+General anchored rank-six head 235 ACD 77302160 bases 300 type pairs 272010, proofs with multiplicity 81483753, solves 20926431 residual 56375729
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=236 old size=16; roles 13984 11674 10608
+General anchored rank-six head 236 ACD 123837792 bases 300 type pairs 280100, proofs with multiplicity 312585641, solves 56442927 residual 67394865
+General anchored rank-six head 236 ACD 123837792 bases 300 type pairs 280100, proofs with multiplicity 312585641, solves 56442927 residual 67394865
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=294 old size=16; roles 14003 6050 12574
+General anchored rank-six head 294 ACD 76072700 bases 300 type pairs 259488, proofs with multiplicity 78412011, solves 16398789 residual 59673911
+General anchored rank-six head 294 ACD 76072700 bases 300 type pairs 259488, proofs with multiplicity 78412011, solves 16398789 residual 59673911
+domain201.txt: OK
+anchor201.bin: OK
+domain203.txt: OK
+anchor203.bin: OK
+domain205.txt: OK
+anchor205.bin: OK
+domain231.txt: OK
+anchor231.bin: OK
+domain235.txt: OK
+anchor235.bin: OK
+domain236.txt: OK
+anchor236.bin: OK
+domain294.txt: OK
+anchor294.bin: OK
+union right domains 15614 14433
+outer pairs 10000000 unique Q computed 7902642
+outer pairs 20000000 unique Q computed 15158395
+outer pairs 30000000 unique Q computed 21703143
+outer pairs 40000000 unique Q computed 28794337
+outer pairs 50000000 unique Q computed 34084254
+outer pairs 60000000 unique Q computed 39539134
+outer pairs 70000000 unique Q computed 43732981
+outer pairs 80000000 unique Q computed 48900440
+outer pairs 90000000 unique Q computed 53041998
+outer pairs 100000000 unique Q computed 57943698
+outer pairs 110000000 unique Q computed 62150530
+outer pairs 120000000 unique Q computed 66359795
+outer pairs 130000000 unique Q computed 72833411
+outer pairs 140000000 unique Q computed 79223495
+outer pairs 150000000 unique Q computed 84955297
+outer pairs 160000000 unique Q computed 90568830
+outer pairs 170000000 unique Q computed 94758130
+outer pairs 180000000 unique Q computed 98282423
+outer pairs 190000000 unique Q computed 104542408
+outer pairs 200000000 unique Q computed 109132841
+outer pairs 210000000 unique Q computed 113285696
+outer pairs 220000000 unique Q computed 117466045
+group inverse A 201 ACD 65981760 anchored 19508594 post 46473166 full 46461553 dense 11328 strict 285 unresolved 0
+group inverse A 203 ACD 85381940 anchored 27386401 post 57995539 full 57993955 dense 1513 strict 71 unresolved 0
+group inverse A 205 ACD 85381940 anchored 26810928 post 58571012 full 58569332 dense 1668 strict 12 unresolved 0
+group inverse A 231 ACD 76072700 anchored 23214375 post 52858325 full 52855390 dense 2931 strict 4 unresolved 0
+group inverse A 235 ACD 77302160 anchored 20926431 post 56375729 full 56369258 dense 6458 strict 13 unresolved 0
+group inverse A 236 ACD 123837792 anchored 56442927 post 67394865 full 67392160 dense 2698 strict 7 unresolved 0
+group inverse A 294 ACD 76072700 anchored 16398789 post 59673911 full 59671289 dense 2615 strict 7 unresolved 0
+shared C,D right outputs 119261660 emitted outer pairs 225356862 literal controls 229376
+extra stratified deep inverse controls: 61952
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=319 old size=16; roles 13999 13727 6220
+General anchored rank-six head 319 ACD 85381940 bases 300 type pairs 264472, proofs with multiplicity 121090081, solves 31180884 residual 54201056
+General anchored rank-six head 319 ACD 85381940 bases 300 type pairs 264472, proofs with multiplicity 121090081, solves 31180884 residual 54201056
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=382 old size=16; roles 14041 12428 10608
+General anchored rank-six head 382 ACD 131836224 bases 300 type pairs 298682, proofs with multiplicity 307192884, solves 57166458 residual 74669766
+General anchored rank-six head 382 ACD 131836224 bases 300 type pairs 298682, proofs with multiplicity 307192884, solves 57166458 residual 74669766
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=483 old size=16; roles 13987 12428 6220
+General anchored rank-six head 483 ACD 77302160 bases 300 type pairs 272010, proofs with multiplicity 82084968, solves 20790914 residual 56511246
+General anchored rank-six head 483 ACD 77302160 bases 300 type pairs 272010, proofs with multiplicity 82084968, solves 20790914 residual 56511246
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=555 old size=16; roles 13985 10608 6220
+General anchored rank-six head 555 ACD 65981760 bases 300 type pairs 247422, proofs with multiplicity 83669130, solves 22012473 residual 43969287
+General anchored rank-six head 555 ACD 65981760 bases 300 type pairs 247422, proofs with multiplicity 83669130, solves 22012473 residual 43969287
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=1981 old size=16; roles 14023 10608 10608
+General anchored rank-six head 1981 ACD 112529664 bases 300 type pairs 288864, proofs with multiplicity 170669866, solves 30601625 residual 81928039
+General anchored rank-six head 1981 ACD 112529664 bases 300 type pairs 288864, proofs with multiplicity 170669866, solves 30601625 residual 81928039
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=9315 old size=16; roles 13979 10608 10608
+General anchored rank-six head 9315 ACD 112529664 bases 300 type pairs 288864, proofs with multiplicity 171796084, solves 30924042 residual 81605622
+General anchored rank-six head 9315 ACD 112529664 bases 300 type pairs 288864, proofs with multiplicity 171796084, solves 30924042 residual 81605622
+domain319.txt: OK
+anchor319.bin: OK
+domain382.txt: OK
+anchor382.bin: OK
+domain483.txt: OK
+anchor483.bin: OK
+domain555.txt: OK
+anchor555.bin: OK
+domain1981.txt: OK
+anchor1981.bin: OK
+domain9315.txt: OK
+anchor9315.bin: OK
+union right domains 15273 14029
+outer pairs 10000000 unique Q computed 8357075
+outer pairs 20000000 unique Q computed 16223230
+outer pairs 30000000 unique Q computed 23641859
+outer pairs 40000000 unique Q computed 31410090
+outer pairs 50000000 unique Q computed 36865915
+outer pairs 60000000 unique Q computed 43133222
+outer pairs 70000000 unique Q computed 48607434
+outer pairs 80000000 unique Q computed 54007060
+outer pairs 90000000 unique Q computed 58833167
+outer pairs 100000000 unique Q computed 65159701
+outer pairs 110000000 unique Q computed 70113376
+outer pairs 120000000 unique Q computed 77068673
+outer pairs 130000000 unique Q computed 83729304
+outer pairs 140000000 unique Q computed 89826580
+outer pairs 150000000 unique Q computed 96799110
+outer pairs 160000000 unique Q computed 101845641
+outer pairs 170000000 unique Q computed 106268312
+outer pairs 180000000 unique Q computed 113610117
+outer pairs 190000000 unique Q computed 119674797
+outer pairs 200000000 unique Q computed 124727320
+outer pairs 210000000 unique Q computed 129542502
+extra stratified deep inverse controls: 286720
+group inverse A 319 ACD 85381940 anchored 31180884 post 54201056 full 54199432 dense 1612 strict 12 unresolved 0
+group inverse A 382 ACD 131836224 anchored 57166458 post 74669766 full 74668431 dense 1335 strict 0 unresolved 0
+group inverse A 483 ACD 77302160 anchored 20790914 post 56511246 full 56507275 dense 3924 strict 47 unresolved 0
+group inverse A 555 ACD 65981760 anchored 22012473 post 43969287 full 43959647 dense 9267 strict 373 unresolved 0
+group inverse A 1981 ACD 112529664 anchored 30601625 post 81928039 full 59458803 dense 1636 strict 22467600 unresolved 0
+group inverse A 9315 ACD 112529664 anchored 30924042 post 81605622 full 59136246 dense 1776 strict 22467600 unresolved 0
+shared C,D right outputs 131187222 emitted outer pairs 214264917 literal controls 196608
+DenseInverse.lean:24:48: warning: This simp argument is unused:
+  hp
+
+Hint: Omit it from the simp argument list.
+  simp [hp̵,̵h̵q]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+DenseInverse.lean:24:51: warning: This simp argument is unused:
+  hq
+
+Hint: Omit it from the simp argument list.
+  simp [hp,̵h̵q̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'DenseInverse.physical_256' depends on axioms: [propext, Quot.sound]
+'TauClosure.hits_closed_under_involution' does not depend on any axioms
+'TauClosure.exact_fixed_marker_inverse' does not depend on any axioms

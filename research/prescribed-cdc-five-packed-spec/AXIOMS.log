@@ -1,0 +1,16 @@
+'MarkedTreeCut.flux_sum_eq_stem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.demand_is_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.prescribedFluxEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePalette.normalized_fork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePalette.zero_join_iff_profile_intersection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MarkedTreeCut.FivePalette.code_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePalette.code_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePalette.code_xor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePalette.code_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePalette.code_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePalette.code_tau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePalette.packed_leaf_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePalette.packed_fork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.FivePalette.zero_join_iff_packed_intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
