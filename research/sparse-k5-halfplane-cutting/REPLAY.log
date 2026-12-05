@@ -1,0 +1,2 @@
+{"cases":216,"strictBoundary":353,"weakBoundary":347,"artificialBoundary":533,"coarsePairs":1507,"conflictTrue":1483,"conflictFalse":1111,"nonzero":390}
+exact rational cutting/peeling budget PASS
