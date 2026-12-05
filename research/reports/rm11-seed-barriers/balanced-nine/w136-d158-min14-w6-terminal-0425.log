@@ -1,0 +1,2 @@
+scopes 4150 states {'local complete': 4150, 'no pins': 1525, 'opposite complete': 2625} local 499174455 158563526 5801980128 8185344 6763965 2290420 opposite 2290420 1214659 0
+terminal size 37 min 14; 4150 local scopes, 1214659 opposite means, zero live
