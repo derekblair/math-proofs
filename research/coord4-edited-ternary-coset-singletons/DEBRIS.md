@@ -1,0 +1,23 @@
+# Hidden nonparallel affine pieces in a list with arbitrary debris
+
+This is an output-sensitive extension of the nonparallel affine-piece theorem. Let B⊆F_3^d be an input of edited ternary addition T, with all lengths d=O(log n) and all three lists of size at most n. Suppose B contains pairwise disjoint unknown full affine flats U_i=y_i+V_i of size Q_i≥Q0, where Q0 is supplied. Set R=B\⋃_i U_i. For each a∈U_i require only that its ternary line-star F_B(a)={x∈B:−a−x∈B} satisfies |F_B(a)\U_i|<Q_i/3. No regularity or line restriction is imposed on the debris points R, the directions may all be distinct, and no host is supplied. Then T can be decided with constant success on YES, no false YES, and expected time O~(n²/Q0^.139+n|R|). The same holds for fixed ternary-sum subrelations supported by the companion sketch.
+
+## Recover candidates from immutable B
+
+Independently sample O((|B|/Q0)log(2n)) anchors from the original B. All samples and neighborhood scans use the original immutable set: a candidate found at a debris anchor must not delete genuine points before they are sampled. For an anchor a construct F_B(a) by scanning B. If its star is affine and sufficiently large, keep it as a candidate. If not, use the verified approximate-period separator from the companion proof: sample O(log n) uniform x from F_B(a), take shifts t=x−a satisfying |F_B(a)△(F_B(a)+t)|<|F_B(a)|, and form a+span(retained shifts). Check the candidate is large enough and has size at most |B|, then explicitly verify all its points belong to B before storing it. If the checks fail, take no candidate from that anchor.
+
+A genuine anchor a in U_i produces its true U_i with failure probability at most n^-5, using sufficient logarithmic sample count. Indeed a non-affine star is close enough that the exact separator gives precisely V_i, and independent samples span V_i as in the companion proof. If its star is affine then it already equals U_i since |U_i|≤|F_B(a)|<4|U_i|/3. Each hidden piece contains at least a Q0/|B| fraction of anchors, so all hidden pieces are represented among the candidates with high probability by a union bound. Each candidate computation is O~(n), and the total time is O~(n²/Q0). Nothing is assumed about the candidates from debris anchors: affine membership is independently verified.
+
+## Greedy selection is protected against debris
+
+Sort verified candidates by decreasing cardinality and accept one if it is disjoint from all previously accepted candidates. Duplicate candidates are harmless. Claim that if a true U_i was generated, it cannot be blocked by any earlier distinct candidate U. Suppose instead a point a belongs to U∩U_i. As U is a full affine flat in B, all of U is contained in F_B(a). If U⊆U_i properly, it is smaller and cannot precede U_i. Otherwise U∩U_i is a proper affine subspace of U, so it has at most |U|/3 points. This follows by translating the nonempty intersection to its tangent subspace and using codimension at least one over F_3. Therefore
+
+    2|U|/3 ≤ |U\U_i| ≤ |F_B(a)\U_i| < |U_i|/3.
+
+Hence |U|<|U_i|/2, also too small to appear first. Every generated true piece survives greedy selection. The greedy cover contains only B points, the selected pieces are disjoint and each of size at least Q0, and their total volume is at most |B|. Sorting and checking membership in greedy order fits within the total time already spent assembling the candidate lists.
+
+## Decide and account for failures
+
+Run the nonparallel affine sketch on the selected verified flats, and normal deterministic pair enumeration on the remaining points of B. On complete recognition the remainder is a subset of R, giving O~(n²/Q0^.139+n|R|) total. Even in a failed recognition run the tail covers every omitted point of B, so the decision never assumes a missing point or manufactures a witness. Its excess time is at most quadratic up to logarithms, and logarithmic sampling makes incomplete recognition probability at most n^-3 with suitable constants, so this does not affect the expected bound on promised input. The singleton sketch retains its original one-sided success/error guarantees.
+
+The sibling debris replay imports the standalone nonparallel verifier. It checks 16 independently seeded recoveries on three hidden nonparallel flats plus five arbitrary points, including a witness available only in the debris. The earlier deterministic minimum-anchor method stops immediately on this example. It also puts all nine exact transversal-line blockers before the true pieces in the *input list* to the greedy selector, then checks that sorting by size keeps the three larger intended pieces. These are finite correctness controls, not performance measurements.
