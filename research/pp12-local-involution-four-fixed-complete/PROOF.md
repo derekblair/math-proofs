@@ -1,0 +1,9 @@
+# Full exclusion of local involutions with four fixed vertices
+
+In an order-12 elation semibiplane, no derived K12 one-factorization supports a vertex involution of cycle type 2^4 1^4. This is an unsigned necessary condition, not an assumption that an automorphism of a local factorization extends to the quotient.
+
+The independent matching-orbit censuses agree on 38,751 marked normalizer classes. Of these, 4,709 have extra normalizer symmetry and are excluded by the earlier local group order≤2 bound. Every remaining one of the 34,042 free classes is covered by two exact rooted overlap checks on six disjoint invariant matching packs: 978 in pack zero, 10,584 in pack five, and 22,480 across the four middle packs. The exact necessary overlap and the adaptive empty-domain/zero-pair certificate are explained in [the combined write-up](remaining/README.md). The explicit grouped census and independently regenerated search traces are shipped alongside the solver source. No simulation constraint forces chosen partitions to respect the local involution.
+
+Together with the separate exclusion of local groups of order>2 and involutions with exactly two fixed vertices, every possible nonidentity local symmetry is fixed-point-free. An actual quotient automorphism fixing a row then fixes no column class or column, via [the separate fixed-row consequence](remaining/QUOTIENT-CONSEQUENCE.md). Involutions of type 2^6, asymmetric derived factorizations, and overall existence of order-12 projective planes are not excluded. Lean verifies local finite geometry/pruning lemmas, not the whole incident design or census.
+
+Run `sh replay.sh` with Python 3, C++17, and Lean. The compact text shards reconstruct byte-identical original logs with SHA-256 verification. Each original replay runs both distinct checks, and all three directories are replayed serially.

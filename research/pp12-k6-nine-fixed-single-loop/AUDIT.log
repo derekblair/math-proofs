@@ -1,0 +1,2 @@
+primary cases 264 certificate types [(1, 186), (2, 78)] domains per pack [(0, [1, 2]), (16, [70, 177]), (66, [15, 36]), (77, [104, 288]), (124, [48, 136]), (181, [22, 32]), (206, [4, 8])] probe checks 10346263 fallback links, paths, triangles, quartets [327, 3, 0, 0]
+alternate cases 264 certificate types [(1, 186), (2, 78)] domains per pack [(0, [1, 2]), (16, [70, 189]), (66, [15, 46]), (77, [104, 318]), (124, [48, 130]), (181, [22, 39]), (206, [4, 6])] probe checks 10340342 fallback links, paths, triangles, quartets [327, 3, 0, 0]

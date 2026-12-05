@@ -1,0 +1,2 @@
+primary cases 10224 certificate types [(0, 31), (1, 10191), (2, 2)] domains per pack [(4, [10224, 11494])] probe checks 191024783 fallback links, paths, triangles, quartets [2, 0, 0, 0]
+alternate cases 10224 certificate types [(0, 24), (1, 10198), (2, 2)] domains per pack [(4, [10224, 11550])] probe checks 206847379 fallback links, paths, triangles, quartets [2, 0, 0, 0]

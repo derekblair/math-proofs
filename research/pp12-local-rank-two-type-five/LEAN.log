@@ -1,0 +1,3 @@
+'PP12TypeFive.normalizedMaps' depends on axioms: [propext]
+'PP12TypeFive.commuteRelabel' depends on axioms: [propext]
+'PP12TypeFive.sizeArithmetic' does not depend on any axioms
