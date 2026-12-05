@@ -1,0 +1,15 @@
+integral lower bound 10626095343/63692800000 strict margin 12778189/191078400000
+literal kernel derivative checks 2835
+T 16 unrestricted-raw -73361/750 capped-raw -2821391/30000
+T 32 unrestricted-raw -483767/1250 capped-raw -3527253/10000
+T 64 unrestricted-raw -11921621/7500 capped-raw -4994407/3750
+T 128 unrestricted-raw -341777/50 capped-raw -6028397/1250
+T 256 unrestricted-raw -47169631/1500 capped-raw -465650129/30000
+T 512 unrestricted-raw -397962779/2500 capped-raw -40573673/1250
+T 1024 unrestricted-raw -27151827023/30000 capped-raw 1591705091/15000
+T 2048 unrestricted-raw -28845239957/5000 capped-raw 23099223653/10000
+T 4096 unrestricted-raw -302033247749/7500 capped-raw 364787265527/15000
+menu h 619/20000 T 10000 extra 1/4000 strict gain 589685525549/60000
+menu h 31/1000 T 4096 extra 1/2500 strict gain 4005185329/7500
+menu h 311/10000 T 4096 extra 1/1250 strict gain 55398606839/15000
+menu h 623/20000 T 4096 extra 1/1000 strict gain 15806754799/3000
