@@ -1,0 +1,27 @@
+# Disjoint transition spanning trees: geometry and a sharp obstruction to the general route
+
+A natural extension of the three-complementary-cycle Sheehan stencil would merge blue components using a forest of pairwise vertex-disjoint red transition edges. This note separates the geometry from the parity problem.
+
+## Four components always have the matching geometry
+
+In a cyclic word on four symbols, each occurring at least twice, **any** chosen adjacent unequal pair extends to three pairwise vertex-disjoint adjacent unequal pairs whose symbol edges form a tree on the four symbols.
+
+Proof. Delete the two vertices of the chosen pair a,b, producing a linear word. Merge a and b into one symbol *. Each of *,c,d occurs at least twice. We use the following elementary three-symbol path lemma: if all three symbols occur at least twice, there are disjoint transition edges of two different unordered symbol types. Otherwise choose two differing transition types (they exist because the path's color quotient is connected); they must share a positional vertex. Write this consecutive triple as x,y,z, three distinct symbols. Any other edge of type xy must touch the yz edge; the only remaining adjacent edge starts at z, which is neither x nor y. Similarly no other yz edge can exist, and a third type would have to touch both selected edges, impossible in a path. Thus those two edges are the only transitions; the middle y-run is a singleton, contradiction. The two selected edge types form a tree on *,c,d. Undo the contraction and reinsert the chosen ab edge to obtain the stated tree. All positions are disjoint since the original two endpoints were deleted. This proof was independently obtained by authenticated interactive Gemini 4 Neon XHigh on the public four-symbol question, and checked directly.
+
+The geometry is therefore not a reason for failure of the unrestricted four-component parity stencil. A separate exact state-machine certificate proves the same existence for five symbols, each occurring at least twice (without the assertion about any fixed initial edge). It works for arbitrary word length.
+
+## Finite state proof for five symbols
+
+Track partial path forests on the positional sequence. A state stores (1) the color partition linked by selected transition edges, (2) whether the first and last positions already belong to selected edges. Include all feasible such states, starting from two letters. When a letter is appended either skip its joining edge, freeing the last position, or select it if the preceding last position is free and its colors lie in different partition blocks, then merge the two blocks and mark the new last occupied. The first flag stays fixed after the initial two-letter case. A transition within one existing block is unnecessary because only a spanning tree is required. On closing the cyclic word, accept either a full partition already reached or a full partition obtained by selecting the wrap edge when both endpoint flags are free. Saturate each symbol occurrence counter at two. By renaming colors in order of first appearance, only append already-seen symbols or the next new one.
+
+The resulting finite machine prunes absorbing successes and explores all reachable non-success states. It has 257 reachable canonical states for k=4 and 6,070 for k=5, with 1,010 and 30,155 allowed outgoing transitions respectively (including those entering success). Every reachable state with saturated counters accepts the wrap. The companion exact JS independently generates and exhausts this closed graph, and separately checks 92,400 balanced four-symbol words of length 12. The four-symbol Lean certificate includes all 257 states, checked row transitions and an induction proving that every arbitrary-length reachable full-counter state is accepted; the correspondence of the partition-machine semantics with graph matching and the five-symbol finite proof are written rather than completely mechanized. No native_decide or sorry.
+
+## General obstruction
+
+The analogous unbounded-color statement fails even when every component of a genuine simple quartic has size at least three. Take the cyclic word
+
+    A L1^5 A L2^5 A L3^5 B L4^5 B L5^5 B L6^5.
+
+Each unequal adjacent pair touches one of the six singleton A/B positions. A positional matching of such edges therefore has at most six edges, while a spanning tree on its eight symbols needs seven. Realize it as a simple quartic graph with red numeric Hamilton cycle, blue triangles on the A positions and B positions, and for each 5-position leaf block its internal pentagram (step two modulo five). All blue edges avoid red adjacency, so this is an actual simple 36-vertex quartic. More generally t≥2 central colors with m≥3 occurrences each as singletons, alternating with tm distinct long leaf blocks, give t(m+1) components but at most tm disjoint transition edges. Odd block lengths ≥5 suffice. Thus a method that requires a spanning tree of **disjoint** transitions cannot prove unrestricted Sheehan solely via the cyclic component word; reuse of vertices or nonlocal operations is unavoidable.
+
+For minimum occurrence two, already the six-symbol word 441300325521 fails (red-position matching check). In contrast the exact four/five-symbol result above succeeds. This is geometry, not a Hamilton-cycle counterexample. Current literature and hosted search did not locate the exact matching-word statement; actual Google unavailable. No priority or full Sheehan solution claimed.
