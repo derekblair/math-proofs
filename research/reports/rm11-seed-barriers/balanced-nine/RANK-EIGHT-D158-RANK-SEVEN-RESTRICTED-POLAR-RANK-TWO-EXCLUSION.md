@@ -77,7 +77,15 @@ Run the replay with the
 [public cubic representative data](https://langevin.univ-tln.fr/project/agl7/data/B-2-3-7.dat).
 The [terminal](w136-rank7-r2-twenty-one-signed-1108-terminal.log)
 includes the dual check, unsigned census and end-to-end signing count.
-The integer verifier does not call a numerical optimizer.
+The integer verifier does not call a numerical optimizer. The
+[fresh source replay](w136-rank7-r2-final-fresh-replay-1116.log)
+matched the full bank and every sign histogram.
+
+As an independent cross-check, Gemini Neon (XHigh) supplied an
+[unsigned example](w136-rank7-r2-independent-peer-witness-1116.json)
+for the weaker palette-only problem. Direct integer evaluation
+verified it, and a checked linear map sends both of its supports
+to bank row 203. It is not a signed solution.
 
 Together with the earlier [polar-rank-zero exclusion](RANK-EIGHT-D158-THIRTY-THREE-POINTS-RANK-SEVEN-NONZERO-RESTRICTED-DIGIT.md),
 only restricted polar ranks four and six remain in this seven-dimensional
