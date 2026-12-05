@@ -1,0 +1,11 @@
+starting 76 jobs, 713 canonical values, threads=2
+HIT(reversed) 8 9
+HIT(reversed) 12167 12168
+ceiling_on_3full=10000000 B=26 kernels=76 tested=713 wheel=167 hits=2
+directional [] reverse [(8, 9), (12167, 12168)]
+starting 162069 jobs, 21055958 canonical values, threads=1
+ceiling_on_3full=100000000000000000000 B=10001 kernels=162027 tested=21055957 wheel=6088609 hits=0
+
+real	0m10.261s
+user	0m9.134s
+sys	0m0.020s

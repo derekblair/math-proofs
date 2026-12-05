@@ -1,0 +1,6 @@
+'Quartic366.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quartic366.shared_plus_minus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quartic366.shared_minus_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quartic366.shared_plus_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quartic366.two_adic_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quartic366.residual_patterns' depends on axioms: [propext, Classical.choice, Quot.sound]
