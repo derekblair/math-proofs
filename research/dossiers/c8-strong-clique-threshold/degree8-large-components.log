@@ -1,0 +1,40 @@
+component 6 28
+order threshold raw representatives
+7 5 2089184 1018
+8 8 10026 5649
+9 12 37775 20772
+10 16 56998 28206
+11 20 17419 7869
+12 24 384 167
+13 28 0 0
+exact FC 0
+component 7 36
+order threshold raw representatives
+7 3 2096499 1033
+8 6 10338 5820
+9 10 45648 25012
+10 14 121745 61493
+11 18 94548 44179
+12 22 11023 4613
+13 26 47 29
+14 31 0 0
+15 36 0 0
+exact FC 0
+component 6 33
+order threshold raw representatives
+7 10 1400871 663
+8 13 4313 2536
+9 17 3749 1927
+10 21 638 245
+11 25 1 1
+12 29 0 0
+13 33 0 0
+exact FC 0
+component 4 18
+order threshold raw representatives
+7 11 1048155 515
+8 14 2683 1600
+9 18 1558 761
+FC 18 510 93 59 151 271 5 3 9 17
+split d6 J9+J5
+18 10 0

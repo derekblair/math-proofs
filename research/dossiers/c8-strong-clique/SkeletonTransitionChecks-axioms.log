@@ -1,0 +1,10 @@
+Lean version 4.34.1, ARM64 Apple, commit 5045d0056413266e57c625dcd7c365b10e377c52
+Read-only Lean stdin replay: exit 0, on pinned project Mathlib.
+Source SHA256: b2318aa6ea731f402771a361216ee57e633d1136905a9ba7025ecb96aa3a1510
+C8Skeleton.certified_2_0: propext.
+C8Skeleton.certified_4_0: propext.
+C8Skeleton.certified_5_0: propext.
+C8Skeleton.certified_6_0: propext.
+C8Skeleton.certified_7_0: propext.
+All 43 concrete certificate computations are kernel terms via decide.
+Axiom output requested for the five representative statements above.
