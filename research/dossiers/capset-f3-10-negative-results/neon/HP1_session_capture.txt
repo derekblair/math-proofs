@@ -1,0 +1,119 @@
+
+      ▄▀▀▄        Antigravity CLI 1.5.25
+     ▀▀▀▀▀▀       derekjblair@gmail.com (Google AI Ultra)
+    ▀▀▀▀▀▀▀▀      Gemini 4 Neon (XHigh)
+   ▄▀▀    ▀▀▄     /workspace/research/HIGHPROFILE
+  ▄▀▀      ▀▀▄
+
+────────────────────────────────────────────────────────────
+> Please read /workspace/research/HIGHPROFILE/neon/NEON_BRIEF_HP1.md (including the 'Update 11:50' section at the end, which overrides the asks order) and follow it exactly. Write your files under
+  /workspace/research/HIGHPROFILE/neon/ incrementally. Real new ideas, not polish.
+
+○ Thought for 27m 23s (Anti-Rainbow sumset growth hits a distinct threshold governed by $r_3(K)$ scaling factor. Large cardinalities in initial components force rapid saturation of the ambient sp...)
+● Explored 1 file (NEON_BRIEF_HP1.md)
+● Ran 2 commands (ls -la /workspace/research/HIGHPROFILE /workspace/research/HIGHPROFILE/neon · find /workspace/research/HIGHPROFILE -maxdepth 3 -ls)
+… 98 more actions (18 reads, 19 searches, 6 edits, 31 commands, 24 tasks: 6 failed) …
+● Edited 1 file (CAPSET_IDEAS.md)
+● Ran 1 command, listed tasks (ls -la /workspace/research/HIGHPROFILE/neon && head -n 1 /workspace/research/HIGHPROFILE/neon/CAPSET_IDEAS.md /workspace/research/HIGHPROFILE/n...) (ctrl+o to expand)
+▸ Thought for 3s, 175 tokens
+  Done. Following the Update 11:50 order in neon/NEON_BRIEF_HP1.md, I wrote the findings incrementally under /workspace/research/HIGHPROFILE/neon/:
+
+  1. **neon/CAPSET_IDEAS.md** (and reusable parity-code Kramer–Mesner script neon/km_parity_test.py) — covers reverse-engineered Edel 1216 + two exhaustive no-go proofs, Part (a) prescribed
+  automorphism groups, Part (b) projective/order-3/order-4/complementary-rule lifts, and Part (c) 2025–26 literature check:
+      • Exhaustive No-Go results: (1) All 2¹⁹ 2-colorings of C₂₀ in AG(4, 3) + exact RC2 MaxSAT prove {H, H', E₆} over AG(4, 3) cannot exceed 2432. (2) Checking all 3280 hyperplanes of FunSearch's
+      512-cap B₊ (max central 200, max non-central 208) and pairwise intersecting all 272 affine 7-flats of size ≥ 190 proves every affine 6-flat of B₊ has size ≤ 96, so |R₂(B₊, g)| ≤ 4(512 + 96) =
+      2432 for all reflections g.
+      • Part (a) — Orbit-union / Kramer–Mesner groups: Proved computationally why irreducible Singer subgroups of 𝔽_{3¹⁰}^* fail (C₂₄₄, C₁₂₂, C₄₄ peak at 244/488/506 in PG(9, 3) due to 75% pair-
+      conflict dispersion), and introduced the binary parity-code signed-support family G = C^⊥ ⋊ G_{perm} with its exact parity-syndrome collinearity criterion. Benchmarks in
+      neon/km_parity_test.py:
+          • Edel [10,1,6] + S3xA5 (35 cap-orbits) recovers EXACT 1216 (2432) via RC2 in 13.6s; SplitEdel [10,2,4] (41–101 cap-orbits) recovers 1216 in < 2s and strictly enlarges the space (next
+          step: relax A₅ → D₁₀/A₄/S₃ or add a 3rd parity check for 180–450 orbits).
+          • Non-Hill K₅ even-cycle [10,5,4] + F20 (93 cap-orbits) hit 1056 (2112) in 9.7s; K₅ cut [10,4,4] + D10 (188 cap-orbits) hit 1040 (2080) in 5.8s.
+          • Also lists concrete reducible non-monomial groups (C₅ × (E₃₂ ⋊ A₅), 53 vars; (C₂₂ × C₂₂)/ ±, 264 orbits) and high-leverage PG(8, 3) > 541 and PG(11, 3) > 6464 (E₃₂ × (E₃₂ ⋊ A₅), 390
+          vars) targets.
+      • Part (b) — Projective & higher-order lifts:
+          • Projective PR₂ (PG(m + 1, 3) → PG(m + 3, 3), size 4(|S| + |C₀|)) cuts the m = 6 search space in half (PG(5, 3), 364 pts ×5; need sum ≥ 153 ⟹ 1224/2448). Prescribing E₃₂/{±1} reduces it
+          to 64 cap-orbits (320 vars), where unseeded Python ILS jumped to sum=144 (1152 in PG(9, 3) / 2304 in 𝔽₃¹⁰, independently verified via hp_cap.py:is_cap) in 3.3s with a new fiber profile
+          [32,24,24,32,32].
+          • Complementary-rule product duality: Derives the Order-4 rotation lift L₄, its flipped version L₄^* on 𝔽₃⁶ (weights (16, 8, 12), starting right at Edel's 2432 seed with a targeted
+          bipartite vertex-cover insertion move), Anti-Rainbow Φ^* (tested at K = 4, 5: collapses to 112 r₃(K)), and the C₆ = C₃ × C₂ order-3 cyclic-shift lift on 𝔽₃³ with its exact verified 11-
+          type allowed carrier-triple table.
+      • Part (c) — 2025–26 literature: Summarizes Holden (2611.19543), Kable–Mills–Wright (2604.26989), Lu (2611.30110), X-evolve (2508.07932), AlphaEvolve (2025), and PG(7, 3) ≥ 256 from B₊/{±1},
+      with explicit caveats on non-arXiv venues not queried.
+  2. **neon/CRITIQUE_SHORTLIST.md** — sanity-checks all 13 probabilities in PLAN.md, flags 2026-settled/shifted items (e.g., Heilbronn n ≤ 9 certified optimal in 2603.11107/2607.15021, Hadamard <
+  2000 in 2610.27175, Ramsey R(6, 8)/R(8, 10) in 2610.12122, Kissing 19 dims in 2609.35051, vdW in 2608.20824/2610.32000), names 4 missing 2-core-friendly targets ((k, g)-cages, PG(8, 3)/Grassl
+  code tables, small Turán/Zarankiewicz tables, r₃(N)/Moser cubes), and ranks the top 3 for a 2-core box: #1 Small Ramsey DS1 cells (25–35%), #2 Hadwiger–Nelson <509 (8–15%), #3 Cap sets pivoted to
+  the new orbit/lift routes (3–5% on 𝔽₃¹⁰, 10–15% across PG(8, 3)/PG(9, 3)/PG(11, 3)).
+
+  Stopping here and ready to review any claims in this session.
+
+────────────────────────────────────────────────────────────
+> Reminder: please write CAPSET_IDEAS.md now with what you have (the VM freezes), then keep appending. Also FYI: we tested Singer-cycle (cyclic GF(3^10)*) orbit caps in PG(9,3): best 671 with
+  d=11+Frobenius, 610 with d=61, far below 1216 - so cyclic Singer symmetry is the wrong group; prefer groups of known record caps / product structures.
+
+○ Thought for 1m 8s (Relaxing constraints yields a sharp performance jump across multiple variants, closing the gap significantly against target records. The bridge configurations paired with exp...)
+● Ran 2 commands, checked 2 tasks (nice -n 19 bash -c 'ulimit -v 1500000; timeout 600 python3 -c " import sys, itertools, random, time sys.path.insert(0, \"/workspace/research/HIGHPROFILE/neon\")...)
+● Edited 1 file (CAPSET_IDEAS.md) (ctrl+o to expand)
+
+  Both neon/CAPSET_IDEAS.md and neon/CRITIQUE_SHORTLIST.md are written and saved under /workspace/research/HIGHPROFILE/neon/ (along with neon/km_parity_test.py), and I just appended Section 5 to
+  neon/CAPSET_IDEAS.md with:
+
+  • Cross-confirmation on cyclic Singer symmetry: Your d=11+Frobenius -> 671 and d=61 -> 610 match our independent 𝔽_{3¹⁰}^* analysis (C₂₄₄ → 244, C₁₂₂ → 488, C₄₄ → 506 due to uniform secant
+  dispersion).
+  • New relaxed-A₅ & cross-block "Bridge" parity-code benchmarks (strictly containing Edel's 1216 while breaking both A₅ and pure 4 + 6 parity separation):
+      • Bridge [10,3,2] + S3xD10 (149 cap-orbits) and Bridge [10,3,4] + S3xS3 (134 cap-orbits) both recover 1216 (2432) in 4–6s of Python ILS and are ready for hg_ils or CaDiCaL SAT (>= 1217).
+      • On PG(8, 3) (record 541), relaxing A₅ → D₁₀ jumped immediately from 512 to 528 in 0.4s (44–119 cap-orbits).
+  • Exact L₄^ barrier around Edel's 2432 seed:* Minimum deletion cost to insert any single point z ∈ 𝔽₃⁶ ∖ E₆ into X₀ (+16 gain) is 100 (11 in H + 1 in H'), showing a barrier ≥ 84 for single-point
+  X₀ insertions and favoring PR_2 (64–364 vars) and the Bridge parity-code hypergraphs (134–149 vars).
+
+  Stopping here and ready to review claims when you have them.
+
+────────────────────────────────────────────────────────────
+> CLAIM REVIEW (please be adversarial). Candidate: m2(7,3) >= 256 (PG(7,3) cap), vs 248 in Edel's table. Points: /workspace/research/HIGHPROFILE/capset/pg73/pg73_256.txt (256 normalized vectors in
+  F3^8). Construction: projective quotient of the 512-cap B+ = R2(Hill) in F3^8 (centrally symmetric, 0 not in it). Checker: capset/pg73/check_proj_cap.py. Tasks: (1) write your OWN independent
+  checker (do not reuse ours) and verify no 3 collinear points and 256 distinct projective points; (2) is it actually known? Note the general fact: any affine cap K in F3^(d+1) with K=-K, 0 not in K
+  gives a PG(d,3) cap of size |K|/2, and r3(8)=512 is old (2023 FunSearch / earlier?) - is the 512-cap centrally symmetric in prior literature, which would make 256 implicitly known? Also check
+  Edel's table definition (maybe 248 is for something else, e.g. complete caps or a different table). Write verdict to neon/REVIEW_PG73.md. Keep compute tiny (<1.5GB, 1 core). Then stop.
+
+○ Thought for 2m 0s (Verification confirms the mathematical object is completely valid, with all 256 nonzero vectors in the finite field maintaining pairwise projective distinctness. Initial conc...)
+● Explored 3 files, 10 searches (pg73_256.txt, check_proj_cap.py, verify_funsearch.py)
+● Ran (nice -n 19 bash -c 'ulimit -v 1500000; timeout 600 python3 -c " import itertools, sys from collections import Counter import numpy as np path = \"/workspace/research/HIGHPROFILE/capset/pg7...)
+● Edited 1 file (REVIEW_PG73.md)
+● Ran (head -n 1 /workspace/research/HIGHPROFILE/neon/REVIEW_PG73.md && wc -l /workspace/research/HIGHPROFILE/neon/REVIEW_PG73.md) (ctrl+o to expand)
+
+  Adversarial review written to neon/REVIEW_PG73.md.
+
+  Summary Verdict:
+
+  1. Math / Independent Verification (pg73_256.txt) — PASS (100% valid & complete):
+      • Verified with an independent checker (two separate methods: explicit all-
+
+
+    ⎛ 256 ⎞
+    ⎝  2  ⎠
+
+  -pairs line check and rank-8 parity-check syndrome check) that capset/pg73/pg73_256.txt contains 256 nonzero, pairwise projectively distinct vectors in 𝔽₃⁸ with 0 collinear triples (dual code
+  [256, 248, 4]₃, cap-code [256, 8, 156]₃).
+
+  • Also verified completeness: all 3024 external points of PG(7, 3) are covered by secants (256 + 3024 = 3280; 0 uncovered), so it cannot extend to 257.
+  • Audited capset/pg73/check_proj_cap.py: mathematically sound on valid {0,1,2} inputs, with one minor sanitization bug (missing check that digits are in {0,1,2}; '3' would silently collapse a
+  vector to zero).
+
+  2. Novelty / Prior Literature — REJECT AS A NEW DISCOVERY (trivial corollary of FunSearch 2023/2024):
+      • Checked against the published FunSearch 512-cap predicate in refs/capset-constructions/code/verify_funsearch.py (Romera-Paredes et al., Nature 625 (2024), Fig. 4c & Supp. E.23): the
+      published FunSearch 512-cap is already manifestly centrally symmetric (-FS == FS) and avoids 0 (0 not in FS, weights 4, 5, 8), and Holden's rank-8 strictly linear map (to_funsearch(0) == 0)
+      maps pg73_256 u -pg73_256 identically onto FS_512.
+      • Thus pg73_256.txt is projectively equivalent to K_{FS}/{±1}, which is a one-line converse of doubling (Mukhopadhyay 1978).
+      • Edel's 248^c in refs/capsurvey.txt Table 1 does define the exact same m₂(7, 3), but that survey is from 2012 (11 years before FunSearch broke 496 = 2 · 248 → 512). While arxiv.org/abs
+      searches and Holden (2611.19543) did not explicitly state m₂(7, 3) ≥ 256, non-arXiv sources (Nature Supp. E.2, live yvesedel.de, live codetables.de for [256,248,4]_3) were not checked under
+      the network rule.
+      • Recommendation: Do not claim m₂(7, 3) ≥ 256 as our own new record; at most it is a table-hygiene footnote crediting FunSearch (2024) if live tables still list 248.
+
+
+  Stopping here.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+>
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+? for shortcuts                                                                                                                                                             auto · Gemini 4 Neon · xhigh
+
