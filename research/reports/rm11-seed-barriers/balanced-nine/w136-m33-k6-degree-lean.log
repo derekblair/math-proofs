@@ -1,0 +1,3 @@
+'WalshLowDegree.secondDifference' does not depend on any axioms
+'WalshLowDegree.thirdDifference' does not depend on any axioms
+'WalshLowDegree.multDelta_all' depends on axioms: [propext, Quot.sound]
