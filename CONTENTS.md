@@ -10,6 +10,10 @@ Built with **Lean 4.34.1** + **Mathlib v4.34.1**. See [`lean/formalization.yaml`
 
 The corrected `.tex` sources govern the October 23–24, 2026 changes. The overview, ES identity, ES barrier, `r47-sat184`, sieve-inverse, and absorption-forcing PDFs are historical pre-correction artifacts pending regeneration; see each preprint's `README.md`.
 
+## Formalization-only entry
+
+**018. Matrix exponent, Theorem 2.2 Part 1.** [Lean network construction and sorting upper bound](lean/docs/018.md). This formalizes the known Part 1 construction only; it does not establish the full theorem or an exponent bound.
+
 ## Manuscript map
 
 Each result description is followed by its constituent manuscripts and their abstracts. Paper titles link directly to PDFs.

@@ -39,3 +39,5 @@ import MathProofs.SeamB.C085.Solution
 import MathProofs.SeamB.C064.Solution
 
 import Mathproofs.JacobiStirling
+
+import Mathproofs.MatrixExponent
