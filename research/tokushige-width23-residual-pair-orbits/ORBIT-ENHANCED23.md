@@ -1,0 +1,11 @@
+# Reference/anchor transpose doubles the residual-pair symmetry
+
+Retain the width-23 geometry, with reference row E normalized to zero at every coordinate, anchor row A equal to its fiber a in F3, and three remaining relative rows r. In addition to the earlier six row permutations and independent row translations, interchange E and A, re-normalize by subtracting the new reference per position, then negate all hues. On a position this is
+    (0,a,r_1,r_2,r_3) -> (0,a,a-r_1,a-r_2,a-r_3).
+It fixes the fiber width triple and is its own inverse. Under the same change a candidate mark m maps to a-m at that position. Each old mark-minus-center difference becomes its negative in the corresponding row; hence each neutral block maps to a neutral block, and the reverse follows by involution. Pairwise center differences are also negated and permuted, so all admissible margin tests survive. These statements hold for every third-fiber profile, not just the measured sample.
+
+The two nonzero fibers' stored raw triples are Araw and Braw with actual latter offsets Braw+2; the transformer gives (1-Araw,1-Braw) in the raw representation. That is a common translation by 1 of simultaneous raw negation. It is therefore enough to include common sign choices ±1 alongside the earlier affine group (324 elements). Sorting within each fiber has exactly the same role as before. The zero fiber maps by sign inversion, preserving atlas membership up to its permitted shifts. All remaining representative inputs are still actual original retained pairs.
+
+This tightens the geometric enumeration of residual pair equivalence classes and does not prove the width-23 exclusion until every needed representative has an exact terminal receipt.
+
+The frozen comparison uses the same input ledger as the preceding subgroup run. All 565,165 residual pairs map to 252,249 classes, of which 73,698 already have a terminal covered member and 178,551 are pending. This reduces pending work from 249,085 to 178,551 at matched coverage. The independent literal check of this extra involution covers 136,080 mark assignments (including nine positive controls); the class count is an exact census, not a coverage claim for pending classes.

@@ -1,0 +1,27 @@
+# Tokushige length 30: exclude the 4+1 row-sum partition
+
+This is one exact computer-assisted subcase of five-row neutral-block irreducibility at length 30. It does not exclude the other row-sum partitions or give a Lean proof. Dependencies: the earlier exhaustive four-row length-11/12 atlas and the two-eleven-fibres obstruction (the latter did not assume length 31 or any ambient pair margins). Irreducibility means no marked block of size 3, 6, 9, or 12 that exactly balances all five rows.
+
+## Forced margins and gauging
+
+For each pair (i,j), form the three buckets of columnwise difference x_j-x_i in F3. A fixed-difference slice collapses those two rows for neutrality, leaving the four-row model. Accordingly each bucket has size at most 11, and two size-11 buckets for the same pair are impossible by the replayable two-eleven result. At length 30 the remaining sorted margins are (10,10,10) and (9,10,11). The F3 sum of differences is 0 in the former. In the latter it is h-l, with distinct heavy and light residues h,l, since subtracting 10 from each multiplicity leaves +1 at h and -1 at l. Thus it is nonzero. Equivalently equal row sums force the flat margin and unequal row sums force the skew margin.
+
+Assume four equal row sums and one distinct. Relabel the outlier as row 0. Applying common sign if necessary, its difference in row sum from each leaf, taken leaf minus outlier, is +1. Independent constant translations of the four leaves align the four heavy residues on edges from row 0 to zero. This does not change row sums because 30 is zero in F3. Then normalize each column by subtracting row 0; all four star margins are exactly (11,10,9) in residue order, and all six leaf-leaf margins are (10,10,10). Neutrality is preserved throughout.
+
+## Exact star compatibility
+
+Each of four star edges has a size-11 equality fiber, hence a domain of 72 four-row atlas patterns times 27 relative translations. On an overlap between two star edges, two nonbase coordinates are zero, leaving nine normalized raw types. A global profile requires equality of all nine integer counts, not simply their sum.
+
+There is a second useful required equality. Let A be the 3-by-3 histogram table of the two leaf colors with the normalized base fixed at zero. Its row and column marginals are the same (11,10,9), so the skew matrix B=A-A^T has zero row sums. Every such 3-by-3 skew matrix has B_01=B_12=B_20=t. The leaf pair difference is flat; its counts on cyclic signed diagonals +1 and -1 are both 10, so their difference is 3t=0, over the integers. Therefore A=A^T. In particular the ordered marginal on leaf j within the heavy slice for leaf i is identical, component by component, to the ordered marginal on leaf i within the heavy slice for leaf j. This is checked in addition to equality of all nine raw overlap counts.
+
+Choose the first star fiber at leaf 1. The remaining three leaves may be permuted without changing any gauged requirement. This gives exactly 396 possible first representatives, comparing complete raw count vectors modulo the six actual permutations. The search assigns a domain with least remaining values; its selected states directly filter all remaining domains by both compatibility tests. Every partial union is well-defined, since the chosen local counts agree on any overlap used. If a union exceeds an ambient prescribed bin, extension is impossible. If a union already contains a neutral block, every extension is reducible. The code checks positive neutral 3/6 witnesses using the exact dual-signature triple oracle from the length-31 packet, and evaluates the reported marked positions literally on every rejection.
+
+Replay totals: explicit cap 4,500 not hit; 604 visited nodes = 396 at depth one + 208 at depth two. Another 832 proposed branches had no possible remaining domain. Of the 208 two-fiber unions, 66 overflowed an ambient margin and all other 142 had a literal neutral 3/6 witness. No depth-three or final candidate remained. Thus the 4+1 row-sum partition is impossible for an irreducible 30-column profile.
+
+## If a later variant reaches the uncovered binary cells
+
+After four viable star fibers, the only uncovered types have all four nonbase coordinates nonzero. Treat 2 as binary 1 and 1 as binary 0. Residual total and all four positive one-marginals are determined; the six positive pair-marginals (both coordinates 2) are determined by subtracting the prescribed remaining signed off-diagonal counts from the relevant one-marginals. The two ways to recover each pair-marginal must agree. Enumerate only the five binary cells of Hamming weight at least three, with multiplicity in {0,1,2}: at most 3^5=243 tuples. For each, take missing pair cells, singleton cells and the zero cell in decreasing Hamming weight and subtract the multiplicities of their proper supersets from the prescribed moments. This gives every valid completion without any 16-variable product. The control includes this exact fallback but it was not invoked in this subcase.
+
+## Replay
+
+Run Node with tokushige-30-singleton-control.js and the frozen tokushige-91-four-row-length11-profiles.json (SHA 7cd191d0c3c15bc632cd10d8d853a25a59d6528522374400366886da27333b77) as sole argument. Source SHA 11c00fee3b4308388d026867482534de620c01ce6bb92baa1fef776fe1b022be; exact V8 log SHA 937dadcfb85e4eb35343701eb8a7c0b8edc4c4ed24adc5a4314dc57da6207720. No cap or unresolved branch in this subcase.

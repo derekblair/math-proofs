@@ -1,0 +1,8 @@
+residual 1 first 3 row-wise-max-fail 0 0 0 0 positive-margin 3
+residual 4 first 36 row-wise-max-fail 3 0 0 0 positive-margin 33
+residual 7 first 630 row-wise-max-fail 177 21 3 0 positive-margin 429
+residual 10 first 12600 row-wise-max-fail 5139 1440 198 27 positive-margin 5796
+residual 13 first 270270 row-wise-max-fail 134037 52389 12789 2001 positive-margin 69054
+residual 16 first 6054048 row-wise-max-fail 3400449 1600524 531624 122124 positive-margin 399327
+rotation closure -4 5 75 2850
+rotation closure -3 4 48 1824
