@@ -9,3 +9,5 @@ The signed search divides the correction positions into two ordered halves and j
 There are 266 nonempty pin scopes checked directly, without symmetry reduction. In each of three additional scopes, all 60,504 capacity-admissible pins are reduced to 15,241 representatives by the four-element exact stabilizer of the centered row. The method tests the full Walsh row under every retained linear map; the quadratic sign and pins transform equivariantly. The combined replay checks 1,015,481 direct or orbit-representative rows and performs **1,093,217 opposite-mean tests, with zero survivors**.
 
 Concatenate source parts [0](w136-d158-min12-w6-complete-0404-part0.b64) and [1](w136-d158-min12-w6-complete-0404-part1.b64), decode and extract, and run `bash replay.sh` using Bash, Python 3 and C++20. The replay regenerates the finite charts and checks the counts.
+
+A fresh source-only extraction and replay completed all 1,222 local scopes and 1,093,217 opposite-mean checks, again finding zero live cases. See the [exact replay transcript](w136-d158-min12-w6-fresh-replay-0410.log).
