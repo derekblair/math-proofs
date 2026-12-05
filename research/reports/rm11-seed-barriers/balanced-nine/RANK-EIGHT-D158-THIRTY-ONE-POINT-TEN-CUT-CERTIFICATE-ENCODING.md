@@ -30,4 +30,6 @@ python3 short-extension-fixed-control.py
 python3 short-extension-cnf.py 0003033f 0 case.cnf --xor-normal --sign-count
 ```
 
-Unverified: exclusion of the six full cases, a complete refutation trace, Lean formalization, and the other branches of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4).
+[Lean 4.34.1](CutTenSignedUnsigned.lean) verifies the signed/unsigned overlap bounds, the per-pair ternary zero count, and the complete list of ten unsigned tuples at short magnitude six. For the last check, odd coefficients are indexed as -3,1,5 and even coefficients as -6,-4,-2,0,2,4,6. The four exact signed transforms admit either all three odd coefficients equal to 1 and even coefficient in {-4,-2,0,2}, or exactly one odd -3 and the even coefficient in {0,2}. The [compiler output](CutTenSignedUnsigned.lean.log) shows only standard axioms. These statements do not formalize the complete generator or its link to the ambient problem.
+
+Unverified: exclusion of the six full cases, a complete refutation trace, end-to-end Lean formalization, and the other branches of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4).
