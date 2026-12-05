@@ -1,0 +1,22 @@
+# Four-dimensional minimum-direction spans: at most nine directions and degenerate restriction
+
+Scope: the 33-point, minimum-cut-12 branch of the weight-136 rank-eight, half-distance-158 reduction for [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). If the minimum directions span a four-dimensional space U, there are at most nine such directions and the polar form of the normalized quadratic restricted to U has rank zero or two. Neither result settles all of U dimension four, the 33-point case, or the original problem. These are written reductions with replayable integer computations, not Lean proofs.
+
+## Ten minimum directions are impossible
+
+Start with the same 826 quotient orbits generated in [the orthogonal-projection replay](RANK-EIGHT-D158-THIRTY-THREE-POINTS-RANK-FOUR-ORTHOGONAL-PROJECTION.md). For exactly ten directions, enumerate the unrestricted quadratic cross-type templates and admissible local rows. Group by stabilizers of the quotient occupancy profile and impose the necessary Walsh and Parseval moment intervals. The 11 remaining profiles have respectively 172, 769, 267, 324, 580, 448, 786, 1,225, 1,880, 1,225 and 774 states. Each of the **8,450** states has an integer separating vector. The replay rebuilds the rows and the list of states and checks that each vector is nonnegative on every allowed column and strictly negative on the required right-hand side. No optimizer is used in the replay. Along with the previous exclusions of 11 and above, this gives the bound of nine.
+
+## Full polar rank is impossible
+
+For polar rank four the orthogonal gauge sets the entire cross map to zero. The quadratic on the inner four-space is an anchored quadratic Q_T; the previous canonical enumeration has just one full-polar class with at least six minimum directions, represented by truth mask 854. The outer restriction has weight six, so the combined quadratic weight is g = 96 + 4·wt(Q_T). The coarse scan yields 610 states across 202 quotient profiles, and 598 are excluded by exact integer separating vectors.
+
+For the other 12 states use parity of each quotient fiber. Write n_x for the size of fiber x and X_x(t) for its inner Walsh coefficient. Then ((n_x−X_x(t))/2) mod 2 is the pairing of t with the XOR of the points in that fiber. Thus the 16-bit mask of these parities depends linearly on t. Enumerate every image subspace of dimension d≤4 in the set of allowable row masks; every mask occurs 16/2^d times except that zero occurs once less when t=0 is omitted. When zero is unavailable rank four is still tested, because its zero multiplicity is then zero. The basis enumeration uses increasing highest pivots, with each new basis row zero at all earlier pivots and each newly introduced element forced to be in the allowable mask set. This is exactly the unique reduced echelon basis written from low to high pivots; a missing coset cannot be regained by appending rows. Componentwise moment intervals retain 14 images in three profiles. The largest loop count is 54,443,691, below the program's 200-million guard.
+
+For each surviving parity image, use its ordered basis as the first d coordinate images. Any surjective linear map with the same image has this form after an invertible change of domain coordinates; the allowed anchored quadratics are invariant under that change. Enumerate all 1,024 anchored quadratics in those coordinates. Filter by g and join the parity masks with the quadratic row bits and moment intervals. This leaves only 2 states in profile 663 and 6 in profile 802, and none in 825. The last 8 states are excluded by exact integer separating vectors using the joint parity/bit classes.
+
+## Reproduce
+
+Run the archived replay scripts with C++20, Python 3 and NumPy. Their rank-four occupancy input is the byte-identical output of the earlier orthogonal-projection source replay. Each archive contains only the sources, quotient census input, and integer certificates. Concatenate the numbered Base64 parts, decode, verify the compressed SHA-256, unpack and run `bash replay.sh` for each. The [ten-direction terminal](w136-m33-min12-rank4-a10-0803-terminal.log) and [full-polar terminal](w136-m33-min12-rank4-qfull-0802-terminal.log) are provided.
+
+- Ten directions: `w136-m33-min12-rank4-a10-0803.tar.gz.b64.part*`, SHA-256 `5fe7740377a7f199008e43a980cfef24e7dd2a9ddbbc60ebb9158f4443db0995`.
+- Full polar rank: `w136-m33-min12-rank4-qfull-0802.tar.gz.b64.part*`, SHA-256 `edebbaa9ba0b9912c4eac1d1d285e4d0ce6e5c062eb0260a98c1c4232afaa832`.
