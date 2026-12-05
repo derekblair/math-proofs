@@ -1,8 +1,22 @@
-# Weight at least 42 for the full-rank quartic divided square
+# Exact minimum weight 46 for the full-rank eight-variable quartic divided square
 
-Let p be a Boolean polynomial on eight binary variables. Suppose its degree-four part, viewed as an exterior form, is the divided square of a nondegenerate alternating form B. Equivalently, in symplectic coordinates its leading part is the sum of the six products of two distinct symplectic coordinate pairs. Then **p has at least 42 nonzero values**. This written lemma strengthens the [quartic weight-digit argument](RANK-EIGHT-D158-QUARTIC-WEIGHT-DIGIT-RANK.md). It has not been formalized in Lean.
+Let p be a Boolean polynomial on eight binary variables. Suppose its degree-four part, viewed as an exterior form, is the divided square of a nondegenerate alternating form B. Equivalently, in symplectic coordinates its leading part is the sum of the six products of two distinct symplectic coordinate pairs. Then **p has at least 46 nonzero values**, and equality is attained by the example below. This written lemma strengthens the [quartic weight-digit argument](RANK-EIGHT-D158-QUARTIC-WEIGHT-DIGIT-RANK.md). It has not been formalized in Lean.
 
-Write D_v p(x)=p(x+v)+p(x) over the binary field. Suppose wt(p)<40. For every nonzero v, the derivative has weight at most 2 wt(p)<80. Choose symplectic coordinates in which v is the first vector, and write t=B(v,x) for its partner coordinate function. The derivative descends to the seven-dimensional quotient by v. Its leading cubic on that quotient is t times a nondegenerate quadratic leading form on the other six variables: this follows by contracting the divided square with v. Splitting the derivative on t=0 and t=1 gives two Boolean quadratics in six variables whose polar forms differ by a nondegenerate form.
+## Exact eight-variable lower bound
+
+Write D_v p(x)=p(x+v)+p(x) over the binary field. For nonzero v, use symplectic coordinates with v the first vector and t=B(v,x) its partner coordinate. The derivative descends to the seven-dimensional quotient by v. Its homogeneous cubic part is t times a nondegenerate quadratic leading form on the other six variables, by contraction of the divided square. Therefore the two quadratics on t=0 and t=1 in this quotient have polar forms whose difference has rank six. Since alternating ranks are even, at least one of these polar forms has rank at least four. That quadratic has weight at least 24 on the six-cube.
+
+For each quotient point where the derivative is one, exactly one of the two original points x and x+v belongs to the support S of p. Thus for every v≠0, at least one of the two hyperplanes B(v,x)=0 or 1 contains at least 24 points of S. If w=|S|≤42, the absolute Walsh coefficient of 1_S in every nonzero direction is at least 48−w≥6. Character orthogonality gives
+
+`sum_(v≠0) |Σ_(x∈S) (−1)^B(v,x)|² = 256w−w².`
+
+The left side is at least 255·36=9,180, while the right side is at most 256·42−42²=8,988. This contradiction excludes w≤42. The weight congruence w≡2 (mod 4), proved below, therefore gives w≥46. Together with the explicit weight-46 polynomial this determines the minimum exactly.
+
+For the [43-point spectrum with rank-eight quadratic digit](RANK-EIGHT-D158-FORTY-THREE-POINTS-MANY-MINIMUM-CUTS.md), p=16z−10+2A now forces **A≥20** if the XOR point is present and **A≥28** otherwise.
+
+## Alternative derivative-coherence bound
+
+The following saturation argument also generalizes to other ranks. Suppose wt(p)<40. For every nonzero v, the derivative has weight at most 2 wt(p)<80. Choose symplectic coordinates in which v is the first vector, and write t=B(v,x) for its partner coordinate function. The derivative descends to the seven-dimensional quotient by v. Its leading cubic on that quotient is t times a nondegenerate quadratic leading form on the other six variables: this follows by contracting the divided square with v. Splitting the derivative on t=0 and t=1 gives two Boolean quadratics in six variables whose polar forms differ by a nondegenerate form.
 
 If both polar ranks are positive, their even ranks sum to at least six by the rank inequality. Their two weights add to at least 16+24=40: a rank-2 quadratic on six variables has weight at least 16, rank 4 at least 24, and rank 6 at least 28, by completing squares or the quadratic Gauss sum. This would give derivative weight at least 80 on the eight-cube, because the quotient counts each value twice. Thus one polar rank is zero and the other is six. The first restriction is affine; if nonzero it has weight at least 32, again too much. Consequently D_v p vanishes identically on exactly one of the two halves, namely t=ε(v). On its other half it is a quadratic with nondegenerate polar form on the six-dimensional quotient.
 
@@ -14,11 +28,7 @@ If ε is linear, choose x₀ with B(v,x₀)=ε(v) for all v, using nondegeneracy
 
 Finally wt(p)≡2 (mod 4). Expanding the XOR of its monomials as an integer sum modulo four, individual monomial contributions are multiples of sixteen. Among pairs only unions covering all eight coordinates can survive; only quartic pairs can have that union. In the symplectic form above there are three complementary pairs, each contributing −2 modulo four. Higher products contribute multiples of four. This gives the claimed lower bound 42.
 
-## Consequence for the 43-point spectrum
-
-In the [remaining minimum-seventeen case](RANK-EIGHT-D158-FORTY-THREE-POINTS-MANY-MINIMUM-CUTS.md), the quartic digit has weight 16z−10+2A, with z the XOR-membership indicator and A the minimum-cut multiplicity. When the quadratic weight digit has polar rank eight, the new bound forces **A≥18** if the XOR point belongs to the spectrum and **A≥26** otherwise. These are necessary conditions, not a solution of the 43-point case or of the original Boolean nonlinearity problem.
-
-Related prior computation: [Langevin and Leander classify the quartic leading forms](https://langevin.univ-tln.fr/project/quartics/), and [Markov and Borissov compute coset weight enumerators](https://arxiv.org/abs/2309.10462) in their fourth-order Reed–Muller weight-distribution calculation. This note is a short direct argument; it makes no priority or sharpness claim.
+Related prior computation: [Langevin and Leander classify the quartic leading forms](https://langevin.univ-tln.fr/project/quartics/), and [Markov and Borissov compute coset weight enumerators](https://arxiv.org/abs/2309.10462) in their fourth-order Reed–Muller weight-distribution calculation. [Gao, §5](https://globals.ieice.org/en_transactions/fundamentals/10.1587/transfun.2025EAP1015/_f) reports having computed the third-order nonlinearity of all 999 eight-variable quartic classes; that computation covers this class, although its individual value is not listed in the cited display. This note supplies a direct proof and an explicit witness rather than claiming this value as a new discovery.
 
 ## Higher rank and an explicit eight-variable example
 
@@ -32,4 +42,10 @@ For eight variables, put yᵢ=x₂ᵢ₋₁x₂ᵢ for 1≤i≤4. A polynomial w
 
 `Σ_(i<j) yᵢyⱼ + x₅x₆x₈ + x₁x₃x₄`
 
-over the binary field. Direct evaluation at all 256 points gives weight 46. Thus in eight variables the minimum weight in this fixed quartic coset of RM(3,8) is **either 42 or 46**, using the congruence above. The example does not decide which.
+over the binary field. Direct evaluation at all 256 points gives weight 46. Thus the minimum weight in this fixed eight-variable quartic coset of RM(3,8) is **46**. This determines the distance of one quartic coset, not the covering radius of RM(3,8) or the original Boolean nonlinearity problem.
+
+The exact eight-variable argument also gives a second, often stronger general estimate. On a full-rank 2r-dimensional active slice, set N=2^(2r), t=⌊r/2⌋ and U=2^(2r−3)(1−2^(−t)). The two quadratic polar ranks in the derivative quotient sum to at least 2(r−1), so one has rank at least 2t. Each nonzero direction therefore has a half whose support size is at least U. If w<2U, Walsh orthogonality gives
+
+`(N−1)(2U−w)² ≤ w(N−w).`
+
+If w≥2U the half-support bound already gives at least the smaller root of that inequality. The resulting lower bounds before using weight congruences are 43, 180 and 870 in dimensions 8, 10 and 12. For a form with a radical, apply the bound separately on each active affine slice, then sum. This estimate and the coherence estimate may be combined by taking their maximum.
