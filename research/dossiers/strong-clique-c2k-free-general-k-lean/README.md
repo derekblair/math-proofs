@@ -9,14 +9,15 @@ This is the conjectured bound of Cames van Batenburg, Kang and Pirot (CvBKP, Con
 Δ ≥ 5k − 2 (see "What is not covered"). We know of no earlier proof of it for any k ≥ 3 in any range of Δ, other than this
 series' k = 3 results (see "Prior work").
 
-The PR is stacked on #217, and so on #214, #210, #208, #204 and #188, to keep the series in order. The Lean package imports only
+The PR is based on master, where #217 and its preceding stack are already merged. The Lean package imports only
 Mathlib: it contains versioned copies (`KGen.CCKP43M.*`, `KGen.TutteBerge*`, `KGen.Defs`) of the corrected CCKP Lemma 4.3 from
-#188 and the Tutte–Berge files from #204. Their proofs are unchanged; `audit/PORT_DIFF_LOG.md` lists every diff, and
+#188 and the Tutte–Berge files from #204. The ports include generalization, module splitting and visibility changes;
+`audit/PORT_DIFF_LOG.md` lists every diff, and
 `tools/check_port_diff.py` checks them.
 
 ## Exact statements
 
-All are in namespace `KGen`. The elaborated statements are in `audit/VERIFY_KG.md` §4.1.
+All are in namespace `KGen`. The review's statement checks are recorded in `audit/VERIFY_KG.md` §4.1.
 
 - **Main theorem** `c2kfree_strongClique_le` (`lean/KGen/Main.lean`). Assume:
   - `V` is any `Fintype` and `G : SimpleGraph V` has `[DecidableRel G.Adj]`;
@@ -82,6 +83,16 @@ the same theorem, and a fresh adversarial critique found it sound (`proof/CRITIQ
 
 ## How it was checked
 
+**Forward-fix provenance (bakkie, 2026-12-04 PST):** The original session claims below are retained as history, not
+reconstructed evidence. The five cited `proof/` files remain missing and require the author; the original critique and
+verify session identities have not been recovered. `audit/VERIFY_KG.md` instead records the identifiable Neon crossed
+review on dominic (2026-11-30, session `neon-review-mp-pr220-20261130`), whose technical checks passed but whose overall
+verdict was **FAIL** on dossier completeness. Its six recorded tamper tests do not substantiate the additional original
+tamper-test claims below. `audit/BUILD_REPORT.md`, `audit/BUILD_PROGRESS.md`, `lean/axioms.out`, the hash manifests and
+`audit/vmhwm_submitter_rebuild.tsv` record the new `fix-mp-pr220` lane's runs, not the original submitter's. Memory peaks
+are host-dependent; the original 944.3 MiB figure is not a ceiling for other hosts. Check 9 remains blocked by the missing
+author documents.
+
 - **Brainstorm:** `proof/KGEN.md` ranked three routes and chose the general-k theorem.
 - **Plan and critique:**
   - The paper proof and Lean plan are `proof/PROOF_A1.md` and `proof/PLAN_KG.md`.
@@ -128,7 +139,7 @@ Pin Mathlib to `lean/MATHLIB-REVISION.txt`. The script:
 2. records per-module VmHWM;
 3. writes the `#print axioms` output to `<out>/CheckAxioms.out`.
 
-The scripts in `tools/` are the build's drivers. They are kept for transparency, but they hard-code the build machine's paths.
+`tools/check_port_diff.py` checks the documented source ports; `lean/replay_kg.py` drives the rebuild.
 
 ## Prior work
 
