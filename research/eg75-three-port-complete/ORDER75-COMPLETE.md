@@ -48,10 +48,10 @@ g++ -std=c++20 -O3 -D_GLIBCXX_ASSERTIONS -DMITM suffix75-noear-orbits.cc -o mitm
 g++ -std=c++20 -O3 -D_GLIBCXX_ASSERTIONS -DTRANSFER suffix75-bidir.cc -o ear-literal75
 g++ -std=c++20 -O3 -D_GLIBCXX_ASSERTIONS -DTRANSFER -DMITM suffix75-bidir.cc -o ear-mitm75
 for solver in literal75 mitm75; do
-  while read -r row; do CAP=5000000 bash run75.sh none "$solver" $row; done < CANON75-final2.roster
+  while read -r row; do CAP=10000000 bash run75.sh none "$solver" $row; done < CANON75-final2.roster
 done
 for solver in ear-literal75 ear-mitm75; do
-  while read -r row; do CAP=5000000 bash run75.sh ear "$solver" $row; done < EAR75.roster
+  while read -r row; do CAP=10000000 bash run75.sh ear "$solver" $row; done < EAR75.roster
 done
 python3 audit75-mixed.py all | cmp - ROOT-NOEAR75-MIXED.log
 python3 audit75-mixed.py ear | cmp - ROOT-EAR75.log
