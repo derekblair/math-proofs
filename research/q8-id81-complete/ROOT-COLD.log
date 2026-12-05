@@ -1,0 +1,16 @@
+bases.py: OK
+decoder.py: OK
+id81.py: OK
+parity57.py: OK
+pilot.py: OK
+pilot81.py: OK
+rooted.py: OK
+sizing.py: OK
+markers.in: OK
+even16-pair.out: OK
+design.log: OK
+pilot.log: OK
+PROOF.md: OK
+replay.sh: OK
+summary 5 8060 41160
+lifted totals [('axis count', 6), ('coface', 234), ('raw', 41160)]
