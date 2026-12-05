@@ -20,4 +20,4 @@ For each resulting fixed set, use the paired palette and its exact square-norm e
 
 Decode [the source bundle](w136-m33-k5-full-lift.tar.gz.b64), verify compressed SHA-256 `b17f772eac1954d6c80a0b6cb9f0c7a1c31677bdf33c8eaf7f090a37ea4b370a`, extract, and run `bash replay.sh` with Python 3 and C++20. The [terminal record](w136-m33-k5-full-lift-terminal.log) gives the independent character-sum results and the 36 complete opposite tests. The original 155-scope enumeration remains in the previous audit; the new bundle does not redo it.
 
-The [folded cancellation lemma](CutTwelveCollapsedPin.lean) passed Lean 4.34.1. The 34 concrete rows, all 36 opposite lifts and the earlier bank coverage are supported here by exact external checks, not an end-to-end Lean proof.
+The [folded cancellation lemma](CutTwelveCollapsedPin.lean) passed Lean 4.34.1. Lean 4.34.1 also recomputed the chart spectrum and checked a specific impossible pin on [each of the 34 concrete rows](CutTwelvePins.lean), using kernel `decide`. The 36 opposite lifts and the earlier bank coverage still rely on external exact checks, so this is not an end-to-end Lean proof.
