@@ -34,5 +34,7 @@ so its quotient by +-1 already gives 256. This is an implicit corollary of FunSe
 Scripts expect Holden's repository at `../refs/capset-constructions` (https://github.com/holdenmatt/capset-constructions; `code/hill.py`) and the absolute path
 `/workspace/research/HIGHPROFILE/...` in `bridge/km_dump.py` / `neon/km_parity_test.py`. Compile C with `gcc -O2 -o hg_ils hg_ils.c` etc. Python needs `python-sat` for SAT/MaxSAT.
 
-## Pending
-- Exact MaxSAT optimum of the 134-orbit model Bridge[10,3,4]+S3xS3 (`bridge/rc2_hg.py`): running at the time of this commit; result to be appended.
+## Exact solve (inconclusive)
+- RC2 MaxSAT (`bridge/rc2_hg.py`, CaDiCaL 1.9 backend, stratified) on the 134-orbit model Bridge[10,3,4]+S3xS3 (1316 pair + 10977 triple conflicts)
+  did **not** finish within its 50-minute limit (1 core, about 195 MB) and printed no bound. So optimality of 1216 in this model is **not** proved;
+  only local search (best 1216) is reported.

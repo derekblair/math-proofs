@@ -20,3 +20,4 @@ Target: r3(F3^10) > 2432 (also 1104 n=9, 5744 n=11, 512 n=8, 236 n=7).
 - L4 order-4 rotation lift (complementary-rule product): alternating carrier(K=4)/fiber(F3^6) ILS converges to fixed point 2304 (X=(6,20,16), (C,A1,A2)=(32,80,32)). < 2432.
 - Kramer-Mesner sign/permutation orbit caps in PG(9,3) (Neon's parity-code groups, rebuilt in capset/bridge/): Bridge[10,3,2]+S3xD10 (149 orbits) 1216; Bridge[10,3,4]+S3xS3 (134) 1216; b2+D10 (344) 1216; b2+S3 (624) 992 unseeded / 1216 seeded. Never > 1216 (=2432 affine).
 - PG(7,3) 256-cap: verified (complete), but Neon REVIEW_PG73.md: FunSearch 512-cap is centrally symmetric, so 256 is an implicit corollary of FunSearch 2024 -> NOT a new result.
+- RC2 exact MaxSAT on Bridge[10,3,4]+S3xS3 (134 orbits): timed out after 50 min, no bound (inconclusive).
