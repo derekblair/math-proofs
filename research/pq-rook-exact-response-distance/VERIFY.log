@@ -1,0 +1,3 @@
+GEOMETRY-CONTROLS-PASS cohorts=65 occupancy_profiles=12870 mixed_line_unions_per_cohort=4368 endpoints=(8, 14, 15, 16, 22)
+ERROR-CONTROLS-PASS single_substitutions=22528 pivotal14=14
+HALL-PARITY-CONTROLS-PASS comparisons=256 affine_matchings_toy_labels=1/40320

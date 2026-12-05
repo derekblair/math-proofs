@@ -1,0 +1,8 @@
+all 3125 three-epoch f=b=1 profiles pass degree3, even both-version; degree2 failures: 24
+exact worst-case anchor controls: 176 clamped sizes plus actual 64-worker degree11/12 boundary
+60 additional seven-epoch exact rank controls with both-version reads
+Lean (version 4.27.0, x86_64-unknown-linux-gnu, commit db93fe1608548721853390a10cd40580fe7d22ae, Release)
+'MobileThreshold.splice_sequence' depends on axioms: [propext]
+'MobileThreshold.union_root_budget' depends on axioms: [propext, Quot.sound]
+'MobileThreshold.q_floor' depends on axioms: [propext, Quot.sound]
+'MobileThreshold.fixture' does not depend on any axioms

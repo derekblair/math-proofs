@@ -1,0 +1,4 @@
+exact greedy vs brute closed-window cases: 11790
+exact equal-window closed-form instances: 2358
+reference operation counts: exact
+one-extra-epoch overlap test: exact
