@@ -20,3 +20,11 @@ Run the archived replay scripts with C++20, Python 3 and NumPy. Their rank-four 
 
 - Ten directions: `w136-m33-min12-rank4-a10-0803.tar.gz.b64.part*`, SHA-256 `5fe7740377a7f199008e43a980cfef24e7dd2a9ddbbc60ebb9158f4443db0995`.
 - Full polar rank: `w136-m33-min12-rank4-qfull-0802.tar.gz.b64.part*`, SHA-256 `edebbaa9ba0b9912c4eac1d1d285e4d0ce6e5c062eb0260a98c1c4232afaa832`.
+
+## Extension: nine minimum directions are impossible
+
+There are now **at most eight** minimum directions when their span has dimension four. For a=9, the third-moment parity makes the ambient quadratic weight 120 or 136, hence its polar form is nondegenerate. If Q vanishes on U, U is totally singular and the cross map onto its dual is an isomorphism. In the exterior row with nonzero cross character b, the default entries −7 and 5 have inverse magnitude six in cell b. Each replacement by 1 or −3 changes this entry by magnitude 1/2. Therefore at least 12−2n_b replacements are needed on that row. All fifteen nonzero cross characters occur once, forcing at least 114+2n_0 replacements altogether. But the global moments allow only 51+2a−16z ≤69 entries of those two types. This excludes the zero restriction for a=9 without searching its coarse states.
+
+At least ten zeros of the restricted quadratic are required, including zero itself. The ordinary four-variable quadratic classification leaves only the zero form, rank-two weight four, and full polar rank of weight six. The full-polar case was excluded above. For the remaining rank-two form, apply the same orthogonal gauge and moment screening. Do **not** quotient the resulting row-type counts by the full occupancy stabilizer; it need not preserve the chosen nondegenerate core. Keeping all labels gives **288** states in 17 profiles, each excluded by an exact integer separator, independently replayed from source. This says neither that eight is attained nor that every dimension-four configuration is impossible.
+
+[Terminal](w136-m33-min12-rank4-a9-0805-terminal.log); [standalone source and certificates](w136-m33-min12-rank4-a9-0805.tar.gz.b64), compressed SHA-256 `01735fdf66e33ab3e5ef56e920658da1a440c73160093900cb797522f3dcc7d4`.
