@@ -1,0 +1,7 @@
+# Improvement to 60 nonisolated vertices
+
+Keep the tile and amortization hypotheses in PROOF.md, but replace its N≥61 threshold by N≥60. For either of the exceptional classes A and B, pad the triangle-bearing link to nine vertices. For bipartite links the independent-set counts are bounded termwise below by K_{4,5}, by discrete convexity of binomial coefficients in the part sizes. Its independent-sampling probability is (1−x)^4+(1−x)^5−(1−x)^9. Integrating up to 1/2 with the external penalty (1−x)^e gives p_A≥2641/10240 at e=0 and p_B≥20981/114688 at e=2.
+
+For nonbipartite links the shortest induced odd cycle has length ℓ=5,7,9. There are at most ℓ+(9−ℓ)floor(ℓ/2)+floor((9−ℓ)^2/4) edges, at most 17 in all three cases. Thus i₂≥19, and the earlier i₃≥12 still holds. Integrating only the first four terms now gives 84043/322560 and 500471/2703360 respectively, strictly above the two bipartite values. Thus the universal minima are exact for the independent-link sampling expressions (not asserted to be attained by actual priority correlations in G). The expectation bound is strictly above 1/5 per group of one A and at most three B, since the worst average is (p_A+3p_B)/4>1/5. Every leftover vertex satisfies the old strict bound. Hence 60 nonisolated vertices suffice.
+
+Replay: Lean 4.27.0 Sharp60.lean verifies the fractions, inequalities and edge bounds with kernel decision. The graph and probability proof remains written.

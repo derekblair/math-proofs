@@ -1,0 +1,369 @@
+'use strict';
+const assert=require('node:assert/strict');
+const pop=x=>{let p=0;for(;x;x&=x-1)p++;return p;};
+function independent(A,m){return A.every((v,i)=>!(m>>i&1)||!(v&m));}
+const maskCache={}; function masks(n,k){const key=n*13+k;if(maskCache[key])return maskCache[key];const out=[];for(let i=0;i<1<<n;i++)if(pop(i)===k)out.push(i);return maskCache[key]=out;}
+function colors(A){
+ let c=A.map(pop),prev=-1;
+ while(true){
+  const sig=A.map((v,i)=>[c[i],...c.filter((_,j)=>v>>j&1).sort((a,b)=>a-b)].join(','));
+  const uni=[...new Set(sig)].sort();
+  c=sig.map(s=>uni.indexOf(s));
+  if(uni.length===prev)return [uni.join(';')+'|'+c.slice().sort((a,b)=>a-b).join(','),c];
+  prev=uni.length;
+ }
+}
+function equivalent(A,B,ca,cb){
+ const n=A.length, image=Array(n).fill(-1);let used=0;
+ function rec(left){
+  if(left===0)return true;
+  let q=-1, choices=0,best=Infinity;
+  for(let i=0;i<n;i++)if(image[i]<0){
+   let cmp=0;
+   for(let j=0;j<n;j++)if(cb[j]===ca[i]&&!(used>>j&1)){
+    let ok=true;
+    for(let k=0;k<n;k++)if(image[k]>=0&&((A[i]>>k&1)!==(B[j]>>image[k]&1))){ok=false;break;}
+    if(ok)cmp|=1<<j;
+   }
+   const count=pop(cmp);if(count===0)return false;
+   if(count<best){best=count;choices=cmp;q=i;if(best===1)break;}
+  }
+  for(let s=choices;s;s&=s-1){
+   const bit=s&-s,j=31-Math.clz32(bit);
+   image[q]=j;used|=bit;
+   if(rec(left-1))return true;
+   image[q]=-1;used^=bit;
+  }
+  return false;
+ }
+ return rec(n);
+}
+function atlas(limit){
+ const out=[[[]]];
+ for(let size=1;size<=limit;size++){
+  const buckets=new Map(),next=[];
+  const f=masks(size-1,4);
+  for(const A of out[size-1]){
+   const I4=f.filter(m=>independent(A,m));
+   const d=A.map(pop);
+   for(let N=0;N<1<<(size-1);N++){
+    if(pop(N)>4||!independent(A,N)||d.some((a,j)=>a===4&&(N>>j&1))||I4.some(i=>!(i&N)))continue;
+    const G=A.map((v,i)=>v|((N>>i&1)<<(size-1))).concat(N);
+    const [key,c]=colors(G);
+    let b=buckets.get(key);if(!b){b=[];buckets.set(key,b);}
+    if(b.some(([H,h])=>equivalent(G,H,c,h)))continue;
+    b.push([G,c]);next.push(G);
+   }
+  }
+  out.push(next);
+ }
+ return out;
+}
+const bonusAt=[0,0,3,6,12,18,25,32,43,54];
+const minPenalty=[17,24,34,44,57,70,84,98,116,134];
+for(let h=0;h<10;h++)assert.equal(bonusAt[h],Math.min(...minPenalty.map((x,j)=>j>=h?x-17-7*j:Infinity)));
+const G=atlas(12);
+assert.deepEqual(G.map(L=>L.length),[1,1,2,3,7,13,32,71,179,290,313,105,12]);
+
+const J4=masks(12,4),profiles={},cache=new Map();
+function badColorability(a,F) {
+ const V=Array.from({length:12},(_,i)=>i).filter(i=>F>>i&1);
+ const L=V.map(i=>V.reduce((m,j,h)=>m|((a[i]>>j&1)<<h),0));
+ const [key,c]=colors(L);let B=cache.get(key);if(!B){B=[];cache.set(key,B);}
+ for(const [H,h,r] of B)if(equivalent(L,H,c,h))return r;
+ const E=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(L[i]>>j&1)E.push((1<<i)|(1<<j));
+ const result=E.length>0&&hasUnsat(E,L.length);
+ B.push([L,c,result]);return result;
+}
+function hasUnsat(E,n){
+ const k=E.length,N=1<<k,full=N-1;
+ const clauses=Array.from({length:1<<n},(_,x)=>{let R=0,B=0;E.forEach((e,i)=>{if((x&e)===e)R|=1<<i;if(!(x&e))B|=1<<i;});return [R,B];});
+ for(let x=0;x<N/2;x++){if(!clauses.some(([r,b])=>!(r&x)&&!(b&(full^x))))return true;}
+ return false;
+}
+
+function process(a,F,X,delta,record){
+ const active=F|X,p=pop(active)-3,k=29-p,d=a.map(pop),J=J4.filter(m=>(m&active)===m&&independent(a,m)&&pos(m).every(i=>d[i]));
+ const ed=[]; for(let i=0;i<12;i++)if(F>>i&1) for(let j=i+1;j<12;j++)if((F&a[i])>>j&1)ed.push([i,j]);
+ function oldPass(){
+ for(const w of J){let K=0,I=0,M=0,Hwing=0,bonus=0;
+  for(let i=0;i<12;i++){if(w>>i&1){K+=pop(a[i]&(active^w));I+=pop(a[i]&~active);Hwing+=d[i];bonus+=bonusAt[d[i]]}else if(active>>i&1) M+=4-d[i];}
+  const H=Math.max(Hwing,5*p-33+K+M+2*I+delta),E=Math.floor((1166-7*k-H)/2);
+  if(17*k+7*H+bonus>33*E-15794)return true;
+ }
+ return false;
+ }
+ if(oldPass()||!badColorability(a,F))return null;
+ const A=a.map((v,i)=>F>>i&1?v&F:0);
+ const counts=[0,0,0,0];
+ function step(e){
+  if(e!==ed.length){
+    const [i,j]=ed[e];
+    step(e+1);
+    if(pop(A[i])>2&&pop(A[j])>2){A[i]^=1<<j;A[j]^=1<<i;step(e+1);A[i]^=1<<j;A[j]^=1<<i;}
+    return;
+  }
+  counts[0]++;
+  const c=A.map(pop),haz=c.some((v,i)=>v===4&&c.filter((w,j)=>w===2&&(A[i]>>j&1)).length<=1);
+  if(haz)counts[1]++;
+  let needed=Infinity;
+  for(const w of J){
+   let K=0,I=0,M=0,Hwing=0,bonus=0;
+   for(let i=0;i<12;i++){if(w>>i&1){
+     K+=pop(a[i]&(active^w));const iw=pop(a[i]&(((F>>i&1)?F&~A[i]:0)|~active));I+=iw;
+     const hh=d[i]+iw+(!(F>>i&1)?1:0); Hwing+=hh; if(hh>9)return; bonus+=bonusAt[hh];
+   }else if(active>>i&1) M+=4-d[i]+pop(a[i]&F&~A[i]&~w)*((F>>i&1)?1:0);}
+   for(let dd=delta;dd<needed&&dd<=35;dd++){
+    const H=Math.max(Hwing,5*p-33+K+M+2*I+dd),E=Math.floor((1166-7*k-H)/2);
+    if(17*k+7*H+bonus>33*E-15794){needed=dd;break;}
+   }
+   if(needed<=delta)return;
+  }
+  if(!badColorability(A,F))return;
+  record(A,needed); countTail();
+  function countTail(){counts[2]++;if(haz)counts[3]++;}
+ }
+ step(0);
+ return counts;
+}
+
+
+const pos=x=>Array.from({length:12},(_,i)=>i).filter(i=>x>>i&1);
+
+function compact(A,F){return pos(F).map(u=>pos(F).reduce((m,v,i)=>m|((A[u]>>v&1)<<i),0));}
+const todo=[8,9,10,11,12];let tableau={};
+for(const f of todo){
+ if(!Number.isSafeInteger(f))continue;
+ const types=[];
+ let raw=0, counts=[0,0,0,0];
+ const base=6-2*(f-8);
+ const hazardCount=new Map();
+ for(let n=f;n<=12;n++)for(const word of G[n]){
+  const a=word.concat(Array(12-n).fill(0)),d=a.map(pop);
+  if(d.slice(0,n).some(x=>x===0))continue;
+  for(const F of masks(n,f)){
+   if(a.some((v,i)=>(F>>i&1)&&pop(v&F)<2))continue;
+   const rest=4095^F;
+   for(let X=rest;;X=(X-1)&rest){
+    const out=process(a,F,X,base,(A,t)=>{
+     const L=compact(A,F), [key,c]=colors(L), lp=L.map(pop),hz=lp.some((v,i)=>v===4&&lp.filter((x,j)=>x===2&&(L[i]>>j&1)).length<2);
+     const e=types.find(pair=>pair.key===key&&equivalent(L,pair.L,c,pair.c));
+     if(e)e.t=Math.max(e.t,t);else types.push({L,c,key,t,hz});
+     if(hz)hazardCount.set(t,(hazardCount.get(t)||0)+1);
+    });
+    if(out){raw++;out.forEach((x,i)=>counts[i]+=x);}
+    if(!X)break;
+   }
+  }
+ }
+ const catalogue=types.map(x=>x.L); tableau[f]=catalogue; const S={};for(const L of catalogue){const d=L.map(pop),k=d.filter(x=>x===4).length+','+d.filter(x=>x===2).length;S[k]=(S[k]||0)+1;} console.log('F-link types at degree',f,catalogue.length,JSON.stringify(S));
+}
+
+
+
+
+const ord=tableau[8], exc=tableau[9];
+assert.deepEqual(Object.values(tableau).map(A=>A.length),[7,4,19,61,86]);
+assert.equal(exc.length,4);
+const EF=[9,9,9,9,9,9], ne=EF.length;
+const slots=(A,d)=>A.map((x,i)=>pop(x)===d?i:-1).filter(i=>i>=0);
+const key=(A)=>[slots(A,4).length,slots(A,2).length].join(',');
+const subset=(xs)=>xs.reduce((m,j)=>m|1<<j,0);
+const edges=(A,V)=>V.reduce((s,j)=>s+pop(A[j]&subset(V)),0)/2;
+assert.deepEqual(ord.map(key).sort(),['0,0','0,2','0,4','0,4','2,2','2,4','2,6']);
+for(const A of ord) {
+ const H=slots(A,4), L=slots(A,2);
+ if(H.length) {
+  assert.equal(H.length,2);assert.equal(edges(A,H),0);
+  const [h,i]=H, T=A[h]&A[i];
+  assert.equal(pop(T),2);assert(pos(T).every(j=>L.includes(j)));
+  assert.equal(pop(A[h]|A[i]),6);
+  if(L.length===6) {
+   const N=L.filter(i=>!(T>>i&1));
+   assert.equal(edges(A,N),2);
+   assert(N.every(i=>pop(A[i]&subset(N))===1));
+  }
+  if(L.length===4) {
+   const N=L.filter(i=>!(T>>i&1));
+   assert.equal(A[N[0]]&A[N[1]],0);
+   assert(N.every(i=>pop(A[i]&subset(H))===1));
+  }
+ }
+ for (const i of L) for(const j of L) if(i<j&&A[i]===A[j])assert.equal(A[i]&subset(H),A[i]);
+ for (const i of L) for(const j of L) for(const k of L) if (i<j&&j<k&&new Set([A[i],A[j],A[k]]).size===3)assert.notEqual(pop(A[i]|A[j]|A[k]),3);
+ if(key(A)==='0,2') {
+  assert.equal(edges(A,L),0);
+  const [i,j]=L;
+  assert.equal(A[i]&A[j],0);
+  assert(pos(A[i]).every(u=>pop(A[u]&A[j])===1));assert(pos(A[j]).every(u=>pop(A[u]&A[i])===1));
+ }
+ if(key(A)==='0,4') {
+  assert([0,2].includes(edges(A,L)));
+  assert(L.every(i=>pop(A[i]&subset(L))<=1));
+  assert.equal(edges(A,slots(A,3)),edges(A,L)+2);
+ }
+}
+assert.equal(Math.max(...exc.map(A=>slots(A,4).length)),3);
+assert(exc.every(A=>edges(A,slots(A,4))===0));
+
+
+const wide=x=>{let xs=[];for(;x;x&=x-1)xs.push(31-Math.clz32(x&-x));return xs;};
+const choose=[...new Set(EF)].map(f=>tableau[f]).concat([ord]);
+let high=[];
+let stats={n:0,max:0,cap:0,complete:0},fixed=0,special=ne,goal=29,lowCount=10;
+const ORD=new Map(choose.flat().map(W=>[W,W.map(pop)]));
+function autos(W){
+ const X=[];function rec(P,u){
+  let i=P.length;if(i===W.length){X.push(P.slice());return;}
+  for(let j=0;j<W.length;j++)if(!(u>>j&1)&&P.every((k,h)=>(W[i]>>h&1)===(W[j]>>k&1))){
+   P.push(j);rec(P,u|1<<j);P.pop();
+  }
+ }rec([],0);return X;
+}
+const AUT=new Map(choose.flat().map(W=>[W,autos(W)]));
+const deg=i=>i<special?EF[i]:8;
+let want=[],Csets=[],Psets=[];
+const isH=(i,j)=>((high[i]||0)>>j)&1;
+function rec(A,N,L,M,C,mode){
+ stats.n++;const n=A.length,all=(1<<n)-1;
+ stats.max=Math.max(stats.max,n);
+ 
+ function edge(i,j,z){
+  const p=1<<i,q=1<<j;
+  if(z){
+   if(N[i]&q)return -1;
+   if(A[i]&q)return 0;
+   if((C&(p|q))||pop(A[i])>=deg(i)||pop(A[j])>=deg(j))return -1;
+   A[i]|=q;A[j]|=p;return 1;
+  }else{
+   if(A[i]&q)return -1;
+   if(N[i]&q)return 0;
+   N[i]|=q;N[j]|=p;return 1;
+  }
+ }
+ let changed=1;
+ while(changed){
+  changed=0;
+  if(L.reduce((s,x)=>s+pop(x),0)>2*lowCount)return null;
+  for(let i=0;i<n;i++){
+   const p=pop(A[i]);if(p>deg(i))return null;
+   if(p===deg(i))for(const j of wide(all&~(A[i]|N[i]))){const z=edge(i,j,0);if(z<0)return null;changed+=z;}
+  }
+  for(let i=0;i<n;i++)for(const j of wide(A[i]&~((1<<(i+1))-1))){
+   const common=A[i]&A[j], k=pop(common), isL=L[i]>>j&1, ex=isH(i,j)?4:isL?2:3;
+   const exact=isH(i,j)||isL||(M[i]>>j&1);
+   if(k>ex||wide(common).some(v=>A[v]&common))return null;
+   if(k===3&&!exact){M[i]|=1<<j;M[j]|=1<<i;}
+   const poss=all&~(N[i]|N[j]),sealed=(C>>i&1)||(C>>j&1)||pop(A[i])===deg(i)||pop(A[j])===deg(j);
+   if(sealed&&pop(poss)<(exact?ex:2))return null;
+   if(k===ex){
+    for(const a of wide(A[i]&poss&~A[j])){const z=edge(j,a,0);if(z<0)return null;changed+=z;}
+    for(const a of wide(A[j]&poss&~A[i])){const z=edge(i,a,0);if(z<0)return null;changed+=z;}
+   }else if(mode===0&&sealed&&pop(poss)===(exact?ex:2)){
+    for(const a of wide(poss)){let z=edge(i,a,1);if(z<0)return null;changed+=z;z=edge(j,a,1);if(z<0)return null;changed+=z;}
+   }
+  }
+ }
+ const open=wide(all&~C).sort((i,j)=>pop(A[j])-pop(A[i])||deg(j)-deg(i)||i-j);
+ if(!open.length){
+  stats.complete++;
+  if(n!==goal||!want.includes(L.reduce((s,x)=>s+pop(x),0)/2))return null;
+  if(A.some((a,i)=>pop(a)!==deg(i)||wide(a).some(j=>pop(a&A[j])!==(isH(i,j)?4:L[i]>>j&1?2:3))))return null;
+  return {A,L};
+ }
+ const i=open[0],K=wide(A[i]).sort((v,w)=>pop((A[w]|N[w])&A[i])-pop((A[v]|N[v])&A[i])), U=wide(all&~(A[i]|N[i]|C));
+ for(const W of (i<special?Csets[i]:Psets[i]||[ord.find(W=>key(W)==='0,0')])){
+  const Wd=ORD.get(W),per=AUT.get(W), m=(1<<W.length)-1, x=Array(W.length).fill(-1),seq=[];
+  function fit(v,t){
+   if(Wd[t]===4)return !!isH(i,v);
+   if(isH(i,v)||Wd[t]===2&&(M[i]>>v&1)||Wd[t]===3&&(L[i]>>v&1))return false;
+   return true;
+  }
+  function adj(u,v,z){
+   if(u>=n||v>=n){const w=u<n?u:v;return !z||w>=n||!(C>>w&1)&&pop(A[w])<deg(w);}
+   if(!z)return !(A[u]>>v&1);
+   return !(N[u]>>v&1)&&((A[u]>>v&1)||!(C>>u&1)&&!(C>>v&1)&&pop(A[u])<deg(u)&&pop(A[v])<deg(v));
+  }
+  function fill(todo,k,newc,u){
+   if(k===todo.length){
+    const a=[...A,...Array(newc).fill(0)], b=[...N,...Array(newc).fill(0)];
+    const l=[...L,...Array(newc).fill(0)], w=[...M,...Array(newc).fill(0)];
+    const nn=n+newc, mask=(1<<nn)-1, extra=mask^all;
+    for(const t of wide(C))b[t]|=extra;
+    for(let t=n;t<nn;t++)b[t]=C|1<<t;
+    function set(v,h,vv){if(vv){if(b[v]>>h&1)return false;a[v]|=1<<h;a[h]|=1<<v;return pop(a[v])<=deg(v)&&pop(a[h])<=deg(h);}
+     if(a[v]>>h&1)return false;b[v]|=1<<h;b[h]|=1<<v;return true;}
+    for(let t=0;t<W.length;t++){
+     const v=x[t];if(!set(i,v,1))return null;
+     if(Wd[t]===2){l[i]|=1<<v;l[v]|=1<<i;}
+     if(Wd[t]===3){w[i]|=1<<v;w[v]|=1<<i;}
+     for(let q=t+1;q<W.length;q++)if(!set(v,x[q],W[t]>>q&1))return null;
+    }
+    for(const q of wide(mask&~a[i]))if(!set(i,q,0))return null;
+    return rec(a,b,l,w,C|1<<i,mode);
+   }
+   const t=todo[k],vals=U.filter(v=>!(u>>v&1));
+   if(n+newc<goal)vals.push(n+newc);else stats.cap++;
+   for(const v of vals)if(fit(v,t)&&x.every((w,s)=>w<0||adj(v,w,W[t]>>s&1))){
+    x[t]=v;const z=fill(todo,k+1,newc+Number(v>=n),u|1<<v);x[t]=-1;if(z)return z;
+   }
+   return null;
+  }
+  function place(k,u){
+   if(k===K.length){
+    if(per.some(p=>{for(const t of seq){if(p[t]!==t)return p[t]<t;}return false;}))return null;
+    const todo=wide(m^u).sort((s,t)=>pop(W[t]&u)-pop(W[s]&u));
+    return fill(todo,0,0,0);
+   }
+   const v=K[k];for(const t of wide(m^u))if(fit(v,t)&&x.every((w,s)=>w<0||adj(v,w,W[t]>>s&1))){
+    seq[k]=t;x[t]=v;const z=place(k+1,u|1<<t);seq.length=k;x[t]=-1;if(z)return z;
+   }
+   return null;
+  }
+  const z=place(0,0);if(z)return z;
+ }
+ return null;
+}
+
+
+
+
+
+
+
+const N=(Array.from({length:9},(_,i)=>1<<i)),A=Array(9).fill(0),L=A.slice(),M=A.slice();
+high=A.slice();
+function edge(P,i,j){P[i]|=1<<j;P[j]|=1<<i;}
+for(let i=0;i<6;i++){const j=(i+1)%6;edge(high,i,j);edge(A,i,j);}
+for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)if(!(high[i]>>j&1))edge(N,i,j);
+for(let i=0;i<6;i++)for(let j=0;j<3;j++){edge(A,i,6+j);edge(i%3===j?L:M,i,6+j);}
+for(let i=6;i<9;i++)for(let j=i+1;j<9;j++)edge(N,i,j);
+const satHigh=high.slice();
+for(const mode of [0,1]){
+ high=satHigh;fixed=9;special=6;goal=29;lowCount=6;want=[6];
+ Csets=Array.from({length:6},()=>exc.filter(W=>key(W)==='2,1'));
+ Psets=Array.from({length:9},()=>ord.filter(W=>key(W)==='0,2'));
+ stats={n:0,max:0,cap:0,complete:0};
+ const q=rec(A.slice(),N.slice(),L.slice(),M.slice(),0,mode);
+ if(q)throw Error('typed candidate '+JSON.stringify(q));
+ console.log('all-six degree9 high-two-only control mode',mode,JSON.stringify(stats));
+}
+function fano(){
+ const lines=new Map();
+ for(let a=1;a<=7;a++)for(let b=a+1;b<=7;b++){
+  const x=[a,b,a^b].sort((a,b)=>a-b);lines.set(x.join(","),x);
+ }
+ const V=[...lines.values()].flatMap(L=>L.map(p=>[p,L]));
+ return V.map(([p,L])=>V.map(([q,M])=>Number(!L.includes(q)&&!M.includes(p))));
+}
+const Gpos=fano();
+
+for(const mode of [0,1]){
+ high=[];fixed=0;special=0;goal=21;lowCount=0;want=[0];Psets=[];Csets=[];
+ stats={n:0,max:0,cap:0,complete:0};
+ const t=Gpos.slice(0,19).map(R=>R.slice(0,19).reduce((S,x,i)=>S|x<<i,0)),z=Array(19).fill(0);
+ const ret=rec(t,t.map(x=>((1<<19)-1)^x),z.slice(),z.slice(),0,mode);
+ assert(ret&&[false,true].some(flip=>ret.A.every((a,i)=>Gpos.every((_,j)=>(a>>j&1)===Gpos[flip&&i>=19?39-i:i][flip&&j>=19?39-j:j]))));
+ console.log('Fano flag positive signed typed-completion passes mode',mode);
+}
+console.log('PASS six-exception all-high-degrees-two necessary seed excluded');

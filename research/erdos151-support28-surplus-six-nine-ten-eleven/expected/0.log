@@ -1,0 +1,12 @@
+atlas 9 52 48
+atlas 10 494 335
+atlas 11 1977 482
+exception caps [ 3, 5, 3 ]
+0 statuses  packet mode 0 raw 497 {"d2/0/c0/2":4} unique 4 sha256 30632b8d10a029422688f96c97460143a7e56dd44b20e1ed0c7645c4cb687930
+0 statuses  packet mode 1 raw 497 {"d2/0/c0/2":4} unique 4 sha256 30632b8d10a029422688f96c97460143a7e56dd44b20e1ed0c7645c4cb687930
+0 statuses  fixed-exception signed-isomorphism reps 2
+0 statuses  completion mode 0 {"nodes":1146,"max":19,"cap":0,"whole":0}
+0 statuses  completion mode 1 {"nodes":1196,"max":19,"cap":0,"whole":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS scoped packet and typed completion replay 0

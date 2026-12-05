@@ -1,0 +1,6 @@
+'Erdos151ExcessTwo.compose_forbidden' depends on axioms: [propext, Quot.sound]
+'Erdos151ExcessTwo.theta_three' depends on axioms: [propext, Quot.sound]
+'Erdos151ExcessTwo.unary_loop' depends on axioms: [propext]
+'Erdos151ExcessTwo.reduce_exact' depends on axioms: [propext, Quot.sound]
+'Erdos151ExcessTwo.reduce_signed_exact' depends on axioms: [propext, Quot.sound]
+'Erdos151ExcessTwo.signed_cycle_sat' depends on axioms: [propext, Quot.sound]

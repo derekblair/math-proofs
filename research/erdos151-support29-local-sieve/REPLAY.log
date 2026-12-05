@@ -1,0 +1,30 @@
+degree-eight F-link 80,96,192,192,129,130,15,60
+degree-eight F-link 112,96,192,192,129,131,15,60
+degree-eight F-link 112,112,192,192,131,131,15,60
+degree-eight F-link 48,144,96,192,67,133,28,42
+degree-eight F-link 40,80,224,193,130,5,14,28
+degree-eight F-link 168,112,224,65,130,7,14,21
+degree-eight F-link 56,112,224,193,131,7,14,28
+sieve 8 delta 0 raw 6029 counts 162338,0,18188,0 max sufficient delta not universal cubic charts at delta zero 0
+sieve 9 delta 0 raw 2068 counts 253029,26490,4264,2090 max sufficient delta 5 cubic charts at delta zero 0
+cubic degree-ten F-link 112,224,448,896,769,515,7,14,28,56
+cubic degree-ten F-link 112,224,832,896,385,515,7,26,28,44
+cubic degree-ten F-link 112,416,704,832,385,515,13,22,26,44
+cubic degree-ten F-link 560,336,224,896,131,261,518,28,42,73
+sieve 10 delta -2 raw 2889 counts 2317659,594131,19458,16905 max sufficient delta 3 cubic charts at delta zero 4
+sieve 11 delta -2 raw 296 counts 2931456,1156618,6397,6396 max sufficient delta 3 cubic charts at delta zero 0
+sieve 12 delta -4 raw 12 counts 2016154,1084382,5699,5699 max sufficient delta 4 cubic charts at delta zero 0
+PASS local seven-type classification and support29 reductions
+exterior: max active wings 0 sufficient surplus 0 placements 17736
+exterior: max active wings 0 sufficient surplus 1 placements 292
+exterior: max active wings 0 sufficient surplus 2 placements 32
+exterior: max active wings 0 sufficient surplus 3 placements 4407
+exterior: max active wings 0 sufficient surplus 4 placements 643
+exterior: max active wings 0 sufficient surplus 5 placements 152
+exterior: max active wings 0 sufficient surplus 6 placements 8
+exterior: max active wings 1 sufficient surplus 0 placements 227088
+exterior: max active wings 1 sufficient surplus 1 placements 4
+exterior: max active wings 2 sufficient surplus 0 placements 957217
+exterior: max active wings 3 sufficient surplus 0 placements 1681253
+exterior: max active wings 4 sufficient surplus 0 placements 965504
+PASS exterior anchor sieve

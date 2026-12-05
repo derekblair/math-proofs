@@ -1,0 +1,8 @@
+protected row counts: 7 48 335
+P4 endpoint pairs by (degree-ten high slots, coincide): [((4, True), 30), ((5, True), 30)]
+identical low receivers at degree nine by (parent codegrees, high slots): [(((3, 4), 1), 1), (((4, 4), 2), 3), (((4, 4), 3), 1)]
+identical low receivers at degree eight by (parent codegrees, high slots): [(((4, 4), 2), 3)]
+four high slots selected at degree ten, by (all high slots, induced edges): [((4, 1), 2), ((4, 2), 6), ((4, 3), 15), ((5, 3), 15)]
+five high slots induce: [((2, 2, 2, 2, 2), 3)]
+extra high vertices meeting a high P3, by (number high, adjacent endpoints, adjacent middle): [((4, 1, 0), 30), ((5, 1, 0), 30)]
+degree-nine low slots with both neighbors high, by (number high, induced edges): [((2, 0), 14), ((3, 1), 8)]

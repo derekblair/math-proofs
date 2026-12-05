@@ -1,0 +1,3 @@
+Wagner nonadjacent overlap 1–2; four nonneighbors induce P4
+one pure: surviving Wagner X masks C4=4, C5=8; both fail shared socket budget
+zero pure: only e>26 arithmetic case [n0,n1,e]=[1,0,27]; impossible via K333 link

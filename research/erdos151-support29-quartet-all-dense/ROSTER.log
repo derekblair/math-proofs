@@ -1,0 +1,12 @@
+empty 1 1
+edge 18 3
+p3 108 6
+matching 27 6
+triangle 108 10
+star 108 10
+p4 324 18
+paw 972 54
+c4 243 21
+diamond 1458 81
+PASS all 10 untyped and 210 edge-code assignments up to isomorphism; 194 dense orbits
+PASS every dense status word and both completion-mode counts match exact independent roster

@@ -1,0 +1,6 @@
+literal reciprocal shapes/d3,d4,d5 18 [["1:0,4:3","4:3"],["1:0,1:0,4:4","1:0,4:4","4:4"],["5:5"]]
+induced high C5 normalized exact odd auxiliary pair footprints 33
+induced high P4 possible ordered endpoint exits / distinct exits 182 0 major row counts [160,6,2,1,1,10,2]
+degree-nine low-twin pair rows 1
+restricted path parity controls 96
+PASS reciprocal cycle and three-edge exit controls

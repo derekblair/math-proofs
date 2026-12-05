@@ -1,0 +1,2 @@
+'SquareDiscard.atPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareDiscard.union_add_overlaps' depends on axioms: [propext, Classical.choice, Quot.sound]

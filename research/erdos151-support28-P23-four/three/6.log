@@ -1,0 +1,16 @@
+atlas 9 52 48
+atlas 10 494 335
+exception caps [ 3, 3, 5, 5 ]
+6 statuses 34 packet mode 0 raw 1764 {"d3/0/c/4":120} unique 120 sha256 45259b6d42888ba526747e76274ca03edc29c7172f878854baf5e5b2ab928a25
+6 statuses 34 packet mode 1 raw 1764 {"d3/0/c/4":120} unique 120 sha256 45259b6d42888ba526747e76274ca03edc29c7172f878854baf5e5b2ab928a25
+6 statuses 34 fixed-exception signed-isomorphism reps 6
+6 statuses 34 completion mode 0 {"nodes":76,"max":18,"cap":0,"whole":0}
+6 statuses 34 completion mode 1 {"nodes":80,"max":18,"cap":0,"whole":0}
+6 statuses 44 packet mode 0 raw 408 {"d3/0/c/5":1392,"d3/2/0c/4":228} unique 1620 sha256 be55348873f1cf4e166bf67230b9441c45a880cf65bc44dbbcce480a97649f62
+6 statuses 44 packet mode 1 raw 408 {"d3/0/c/5":1392,"d3/2/0c/4":228} unique 1620 sha256 be55348873f1cf4e166bf67230b9441c45a880cf65bc44dbbcce480a97649f62
+6 statuses 44 fixed-exception signed-isomorphism reps 49
+6 statuses 44 completion mode 0 {"nodes":8608,"max":20,"cap":0,"whole":0}
+6 statuses 44 completion mode 1 {"nodes":8544,"max":20,"cap":0,"whole":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS scoped packet and typed completion replay 6
