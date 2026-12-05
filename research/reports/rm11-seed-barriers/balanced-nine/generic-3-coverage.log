@@ -1,0 +1,5 @@
+generic-3 weight 83 basis [1, 8, 2, 4, 16, 32, 64] targets [12, 11, 11, 11] groups 2 symmetries 36
+generic-3 number of profiles [(21, 14), (20, 35), (19, 168), (18, 372), (17, 586), (16, 574), (15, 321), (14, 100), (13, 20), (12, 4), (11, 2), (10, 2), (9, 0), (8, 0), (7, 0), (6, 0)]
+phase-test 12 shared-parity 3 full 0 18 17 17 16 16 10 2 0 0
+phase-test 24 shared-parity 9 full 0 19 18 19 19 19 12 0 0 0
+RECORDED orbit 3: 2198 profiles; 37513 phase trials; both physical exceptions replayed
