@@ -1,0 +1,11 @@
+cycle 3 even 1 odd 3
+cycle 4 even 3 odd 6
+cycle 5 even 3 odd 18
+cycle 6 even 10 odd 45
+cycle 7 even 15 odd 132
+cycle 8 even 44 odd 380
+base 5 6 even 3 odd 16
+base 5 6 even 3 odd 16
+base 5 10 even 1 odd 4
+30 independent exact signed controls passed
+EULERIAN-QUOTIENT-SURGERY-COLD-PASS

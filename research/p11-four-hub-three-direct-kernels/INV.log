@@ -1,0 +1,6 @@
+path-endpoint-2 occurrences 29 kernel ((0, 1, 1, 1), (0, 1, 2, 1), (0, 2, 1, 1), (1, 3, 1, 1), (2, 3, 2, 2)) witness (0, 1, 2, 3, 4, 5, 6, 3, 2, 0, 5)
+path-endpoint-1 occurrences 56 kernel ((0, 1, 1, 1), (0, 1, 2, 1), (0, 2, 1, 1), (1, 3, 2, 1), (2, 3, 1, 1), (2, 3, 2, 1)) witness (0, 1, 2, 3, 4, 5, 6, 4, 6, 0, 2)
+star occurrences 22 kernel ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 1, 1), (1, 2, 2, 1), (1, 3, 2, 1), (2, 3, 2, 1)) witness (0, 1, 2, 3, 4, 5, 4, 6, 0, 5, 2)
+triangle occurrences 22 kernel ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 2, 1), (1, 2, 1, 1), (1, 3, 2, 1), (2, 3, 2, 1)) witness (0, 1, 2, 3, 4, 5, 4, 0, 5, 6, 2)
+path-full occurrences 66 kernel ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 2, 1), (1, 2, 2, 1), (1, 3, 1, 1), (2, 3, 2, 1)) witness (0, 1, 2, 3, 4, 5, 6, 2, 6, 0, 4)
+complete support obligations {'path-endpoint-1': 1, 'path-endpoint-2': 1, 'path-full': 1, 'star': 1, 'triangle': 1}
