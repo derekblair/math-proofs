@@ -33,3 +33,14 @@ recover three fibre multiplicities from the other two. It also
 proves the sum of the four projected weights is divisible by 3
 when the long support has size 21. This certifies the algebra of
 the aggregate totals, not completeness of the signed search.
+
+The [physical replay certificate](RankSevenRow26PhysicalCuts.lean)
+checks every distinct support produced from the seven projected
+matches by 48 linear actions and six channel permutations per
+action. Among all 2,016 emitted placements, 1,440 had the wrong
+physical cardinality (48 distinct supports) and 576 violated an
+unsigned Walsh cut (32 distinct support/cut pairs). Lean checks
+the exclusions for all 80 explicit entries. Exhaustiveness of
+the projection enumeration and the lift generator remains
+external to Lean. To reproduce the certificate, run
+`bash replay-rank7-row26-cuts.sh` with Lean 4.34.1.
