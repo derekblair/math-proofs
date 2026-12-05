@@ -1,0 +1,14 @@
+regions [(0, 36, 40, 46), (1, 18, 8, 4), (2, 18, 8, 4), (3, 9, 1, 1), (4, 18, 8, 4), (5, 9, 1, 1), (6, 9, 1, 1)]
+bases 2944
+0 relaxed count 1080 demand Counter({0: 4, 2: 2, 4: 2, 6: 1})
+1 relaxed count 1080 demand Counter({0: 4, 1: 2, 4: 2, 5: 1})
+2 relaxed count 1080 demand Counter({0: 4, 1: 2, 2: 2, 3: 1})
+axis 0 cover attempted 64 live cases 28 row-hist {72: 18, 168: 9, 648: 1}
+axis 1 cover attempted 64 live cases 28 row-hist {72: 18, 648: 1, 168: 9}
+axis 2 cover attempted 64 live cases 28 row-hist {168: 9, 72: 18, 648: 1}
+orbit 27 representative {0: 1, 1: 1, 2: 3, 4: 0, 3: 0, 5: 0, 6: 0}
+raw candidates,solutions [(72, 12), (72, 12), (168, 6)]
+pair counts 0 0 0
+no triangle in orbit 27
+orbit 1 representative {0: 13, 1: 0, 2: 0, 4: 0, 3: 0, 5: 0, 6: 0}
+natural control: use Tomar Prop 4.6 only for this orbit, no claim exhaustive replay

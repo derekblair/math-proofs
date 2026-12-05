@@ -1,0 +1,81 @@
+building Mathlib.LinearAlgebra.Matrix.Defs
+building Mathlib.Data.Matrix.Diagonal
+building Mathlib.Data.Matrix.Mul
+building Mathlib.Tactic.NoncommRing
+built 4
+Gram.lean:20:84: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Gram.lean:20:112: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Gram.lean:23:19: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Gram.lean:23:47: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Gram.lean:29:0: warning: automatically included section variable(s) unused in theorem `ForcedExternal.tangent_gram_square`:
+  [DecidableEq U]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq U] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Gram.lean:52:0: warning: automatically included section variable(s) unused in theorem `ForcedExternal.reverse_gram_square`:
+  [DecidableEq T]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq T] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'ForcedExternal.adjacency_polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForcedExternal.tangent_gram_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForcedExternal.reverse_gram_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cliques.lean:30:8: warning: automatically included section variable(s) unused in theorem `_private.Cliques.0.ForcedExternal.count_indicator`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Cliques.lean:43:8: warning: automatically included section variable(s) unused in theorem `_private.Cliques.0.ForcedExternal.interior_neighbor`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Cliques.lean:54:8: warning: automatically included section variable(s) unused in theorem `_private.Cliques.0.ForcedExternal.interior_common`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Cliques.lean:67:0: warning: automatically included section variable(s) unused in theorem `ForcedExternal.exact_mean_three`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Cliques.lean:297:0: warning: automatically included section variable(s) unused in theorem `ForcedExternal.thirteen_defects_single`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'ForcedExternal.clique_outside_degree_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForcedExternal.thirteen_clique_edge_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForcedExternal.coclique_outside_degree_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForcedExternal.thirteen_defects_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.lean:15:0: warning: automatically included section variable(s) unused in theorem `ForcedExternal.square_entry`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'ForcedExternal.tangent_gram_forces_srg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForcedExternal.srg_from_adjacency_polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForcedExternal.polynomial_forces_clique_uniqueness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForcedExternal.deficit_one_from_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForcedExternal.equality_fourteen_deficits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForcedExternal.steiner_not_ten_to_twelve' depends on axioms: [propext, Quot.sound]

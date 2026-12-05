@@ -1,0 +1,3 @@
+PASS 1600 triple-backed planted exact mixed-row controls; 798 with nonbinary coordinates; 0 with two valid completions
+PASS exactly two completions in planted genuine row slice 5 1 (2, 18, 32, 51, 61, 76, 82, 102, 116) (0, 24, 32, 52, 62, 76, 82, 102, 110)
+PASS exactly two completions in planted genuine row slice 5 2 (2, 18, 32, 51, 61, 76, 82, 102, 116) (0, 24, 32, 52, 62, 76, 82, 102, 110)

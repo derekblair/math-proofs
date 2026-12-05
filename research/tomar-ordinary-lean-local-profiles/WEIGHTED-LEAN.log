@@ -1,0 +1,4 @@
+'SubplaneCounts.eight_counts' depends on axioms: [propext]
+'SubplaneCounts.seven_counts' depends on axioms: [propext]
+'SubplaneCounts.six_counts' depends on axioms: [propext]
+'SubplaneCounts.five_counts' depends on axioms: [propext]

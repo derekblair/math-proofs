@@ -1,0 +1,29 @@
+{
+  "blocks": [
+    {
+      "archiveSHA256": "a571d18d226f04efe96d67b2e2abdc63ca7d2b0898c575b0b706dda86721e69a",
+      "hi": 2752512,
+      "lo": 2719744,
+      "manifestSHA256": "0bdce34a2b9170f7d408b7f342d1799a2a432bfb3fcfff09c1c69e2d7d5cf23a",
+      "scopeDigest": "c96a79de437463b5b53a2e9c38248446f9e31152e33c3915146ce94451c27388"
+    }
+  ],
+  "census": {
+    "charts": 32768,
+    "cover": 0,
+    "empty": 32558,
+    "exteriors": 229,
+    "inside": 2,
+    "lines": 196608,
+    "nonempty": 210,
+    "pre": 0,
+    "support": 227,
+    "survivors": 0
+  },
+  "newRange": [
+    2719744,
+    2752512
+  ],
+  "prefixExclusive": 2752512,
+  "receipts": 32
+}

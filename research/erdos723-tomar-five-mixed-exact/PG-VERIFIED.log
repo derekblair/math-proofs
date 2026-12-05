@@ -1,0 +1,4 @@
+Mixed near miss: all thirteen independent first-point auxiliary resolutions exist; three closed subplanes share the indicated line.
+Exact PG(3,3) isomorphism verified, 40 subplanes, every line in 4.
+Images by source point: [(1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1, 2, 2, 0), (0, 0, 0, 1), (1, 2, 0, 2), (0, 1, 1, 1), (1, 1, 2, 2), (1, 0, 1, 2), (0, 1, 1, 2), (1, 0, 2, 1), (0, 1, 2, 1), (1, 0, 2, 2), (1, 1, 1, 1), (1, 1, 0, 0), (1, 2, 1, 0), (1, 2, 0, 1), (1, 1, 1, 0), (0, 1, 2, 0), (1, 1, 0, 1), (0, 1, 0, 2), (1, 2, 1, 2), (1, 2, 2, 1), (1, 0, 1, 1), (0, 0, 1, 1), (1, 2, 1, 1), (1, 0, 0, 1), (1, 1, 0, 2), (1, 1, 2, 1), (1, 0, 1, 0), (1, 1, 2, 0), (1, 1, 1, 2), (0, 1, 2, 2), (1, 0, 2, 0), (1, 0, 0, 2), (0, 0, 1, 2), (1, 2, 2, 2), (0, 1, 0, 1), (0, 1, 1, 0), (1, 2, 0, 0)]
+All 65 individual auxiliary support tests pass, but the global cap fails.

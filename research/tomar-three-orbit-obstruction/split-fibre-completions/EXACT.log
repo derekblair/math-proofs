@@ -1,0 +1,30 @@
+altered fibre 0 packets 954 walk nodes 12033
+cross base 0 stats {'aligned': 14, 'live_exacts': 1, 'nodes': 66, 'covers': 7, 'valid_altered': 7} buckets 3
+cross base 1 stats {'aligned': 8, 'live_exacts': 1, 'nodes': 37, 'covers': 4, 'valid_altered': 4} buckets 2
+cross base 2 stats {'aligned': 38, 'live_exacts': 2, 'nodes': 130, 'covers': 19, 'valid_altered': 19} buckets 3
+cross base 3 stats {'aligned': 38, 'live_exacts': 3, 'nodes': 129, 'covers': 19, 'valid_altered': 19} buckets 3
+cross base 4 stats {'aligned': 14, 'live_exacts': 2, 'nodes': 65, 'covers': 7, 'valid_altered': 7} buckets 3
+cross base 5 stats {'aligned': 20, 'live_exacts': 2, 'nodes': 94, 'covers': 10, 'valid_altered': 10} buckets 3
+cross base 6 stats {'aligned': 14, 'live_exacts': 2, 'nodes': 65, 'covers': 7, 'valid_altered': 7} buckets 3
+cross base 7 stats {'aligned': 26, 'live_exacts': 3, 'nodes': 122, 'covers': 13, 'valid_altered': 13} buckets 3
+TOTAL 0 stats {'aligned': 172, 'live_exacts': 16, 'nodes': 708, 'covers': 86, 'valid_altered': 86} variant systems with at least a second line 1 bases with any second line 23 additional line resolutions 172 compatible pairs of added lines 12 no four True
+altered fibre 1 packets 954 walk nodes 12002
+cross base 0 stats {'aligned': 14, 'live_exacts': 1, 'nodes': 66, 'covers': 7, 'valid_altered': 7} buckets 3
+cross base 1 stats {'aligned': 8, 'live_exacts': 1, 'nodes': 37, 'covers': 4, 'valid_altered': 4} buckets 2
+cross base 2 stats {'aligned': 38, 'live_exacts': 2, 'nodes': 130, 'covers': 19, 'valid_altered': 19} buckets 3
+cross base 3 stats {'aligned': 38, 'live_exacts': 3, 'nodes': 129, 'covers': 19, 'valid_altered': 19} buckets 3
+cross base 4 stats {'aligned': 14, 'live_exacts': 2, 'nodes': 65, 'covers': 7, 'valid_altered': 7} buckets 3
+cross base 5 stats {'aligned': 20, 'live_exacts': 2, 'nodes': 94, 'covers': 10, 'valid_altered': 10} buckets 3
+cross base 6 stats {'aligned': 14, 'live_exacts': 2, 'nodes': 65, 'covers': 7, 'valid_altered': 7} buckets 3
+cross base 7 stats {'aligned': 26, 'live_exacts': 3, 'nodes': 122, 'covers': 13, 'valid_altered': 13} buckets 3
+TOTAL 1 stats {'aligned': 172, 'live_exacts': 16, 'nodes': 708, 'covers': 86, 'valid_altered': 86} variant systems with at least a second line 1 bases with any second line 23 additional line resolutions 172 compatible pairs of added lines 12 no four True
+altered fibre 2 packets 954 walk nodes 11997
+cross base 0 stats {'aligned': 14, 'live_exacts': 1, 'nodes': 66, 'covers': 7, 'valid_altered': 7} buckets 3
+cross base 1 stats {'aligned': 8, 'live_exacts': 1, 'nodes': 37, 'covers': 4, 'valid_altered': 4} buckets 2
+cross base 2 stats {'aligned': 38, 'live_exacts': 2, 'nodes': 130, 'covers': 19, 'valid_altered': 19} buckets 3
+cross base 3 stats {'aligned': 38, 'live_exacts': 3, 'nodes': 129, 'covers': 19, 'valid_altered': 19} buckets 3
+cross base 4 stats {'aligned': 14, 'live_exacts': 2, 'nodes': 65, 'covers': 7, 'valid_altered': 7} buckets 3
+cross base 5 stats {'aligned': 20, 'live_exacts': 2, 'nodes': 94, 'covers': 10, 'valid_altered': 10} buckets 3
+cross base 6 stats {'aligned': 14, 'live_exacts': 2, 'nodes': 65, 'covers': 7, 'valid_altered': 7} buckets 3
+cross base 7 stats {'aligned': 26, 'live_exacts': 3, 'nodes': 122, 'covers': 13, 'valid_altered': 13} buckets 3
+TOTAL 2 stats {'aligned': 172, 'live_exacts': 16, 'nodes': 708, 'covers': 86, 'valid_altered': 86} variant systems with at least a second line 1 bases with any second line 23 additional line resolutions 172 compatible pairs of added lines 12 no four True

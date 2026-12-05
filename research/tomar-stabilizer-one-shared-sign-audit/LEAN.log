@@ -1,0 +1,2 @@
+'TomarSharedSign.selectedPairing' depends on axioms: [propext]
+'TomarSharedSign.selectorAdditive' does not depend on any axioms
