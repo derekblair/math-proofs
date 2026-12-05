@@ -111,3 +111,14 @@ The positive and balanced reconstructions are both
 excluded. The origin trade transfers these exclusions
 to the remaining lower-count cases, so restricted
 polar rank four is impossible in this branch.
+
+A [fresh source replay](w136-rank7-r4-positive-nineteen-mod8-1328-fresh.log)
+regenerated the intake, screened all 2,994 groups,
+and ran the single exact skeleton pipeline over all
+flagged supports without reusing the direct-run
+groups. It reconstructed **882,688** residue
+skeletons across the 30 shard ranges and reached
+zero complete spectra. The
+[streaming source archive](w136-rank7-r4-positive-nineteen-mod8-1328-stream.tar.gz.b64)
+includes a replay that retains only one temporary
+skeleton file per worker.
