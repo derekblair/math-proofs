@@ -1,0 +1,7 @@
+# A 31-point eleven-cut needs at least six local corrections
+
+This narrows the weight-136, rank-eight, distance-158 branch of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). The claim is specific to a 31-point candidate with minimum cut eleven, and to its short half. It does not exclude the full eleven-cut or the original problem.
+
+The short half has full tangent rank seven by the [unsigned rank restriction](RANK-EIGHT-D158-THIRTY-ONE-POINT-ELEVEN-CUT-PROJECTIONS.md). An independent enumeration of its even relation codes verifies 1,135 column tuples and 24 linear orbits. Signed normalization gives 111 syndrome representatives and 109 centered rows. Scalar and joint Walsh moments at total correction budget twelve reduce 396 moment representatives to 381 live local scopes, of which 45 have at most five local corrections. The recompiled standalone intake exactly reproduced the 109 centered base rows and their menus.
+
+The [terminal audit](w136-m31-min11-low-0723-terminal.log) checks all 45 low scopes: 6,568 oriented orbit rows and 24,837 actual exact opposite tests, with none surviving. The ambient geometry uses 31 points, cut eleven, and the projected occupancy filter. Decode and unpack the [standalone replay](w136-m31-min11-low-0723.tar.gz.b64) (compressed SHA-256 `19b8c3f4cba5d5d1aff43c1bf11db9f17ecb3f67b72d383c20d77363c8c817eb`) and run `bash replay.sh`. The original opposite run, not a second full run, supplies the recorded terminals. This is exact computation, not Lean verification; six or more local corrections remain.
