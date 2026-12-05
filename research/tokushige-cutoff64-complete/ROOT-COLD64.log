@@ -1,0 +1,4 @@
+exact independent bounded-coordinate solves 1152 ordered local widths 8 canonical keys 10640
+fresh keys=591 pair checks=18312136276 residuals=565165 prior_direct_files=2027 supplement_batches=141
+fresh terminal chunks=523/523 pair representatives=133382/133382 third profiles=78265402921 missing=0 unresolved=0
+{'whole': 86, 'inputs': 115470, 'profiles': 46139784147, 'unresolved': 0, 'pieces': 483, 'split_complete': 25, 'split_pending': 0}
