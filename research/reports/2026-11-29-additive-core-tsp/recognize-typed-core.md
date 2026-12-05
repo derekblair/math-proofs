@@ -1,0 +1,33 @@
+# Recognize a one-sided typed core without supplying it
+
+**Theorem.** Given a signed binary-integer directed cost matrix on n physical labels, a type cap a≥1, and deletion budget m≥0, find a retained set U with |U|≥n−m and integer fitting data
+```
+w(u,v)=f(u)+K[type(u),v]    for all distinct u,v in U,
+```
+or certify that no such core exists. There are at most a row types. No core, type map or potentials are supplied. The algorithm is deterministic, uses polynomial space, and takes (a+1)^m n^O(a) times polynomial bit overhead. Transpose for the one-sided incoming-profile version. This is not recognition of a general min-plus factorization.
+
+## 1. Fix representatives and preserve the anchors
+
+If the target size n−m is at most 2a, enumerate subsets of exactly that size and assignments of types on those subsets. Fitting the additive row and type-specific column potentials is a bipartite edge-equation consistency test, solved by propagation along a spanning forest. Exact-size enumeration suffices because restricting a valid core preserves it. This branch has n^O(a) time.
+
+Otherwise guess the number of nonempty classes g≤a, one protected representative for each singleton class, two distinct protected rows for each nonsingleton class, and a protected anchor column c outside these representatives. Guess a second protected label d≠c. Every target core has at most 2a representatives and hence admits an anchor outside them. No protected label may be deleted.
+
+For each row u≠c, its normalized shift is w(u,c). In a valid class this shifts its prototype so K[i,c]=0. For a nonsingleton type i, fill each column v of K[i] using an off-diagonal entry from one of its two representatives after subtracting its shift. At least one representative does not equal v. If both give different values at v, every valid continuation of this branch must delete v. If v is protected, reject. For a singleton type, pin its only row and give it its own prototype; its missing diagonal never needs a value. Other rows may not join a singleton guessed as such. The anchor row c is outside the representative set, so it belongs to a nonsingleton type. Test each candidate type i for this row using normalized shift w(c,d)−K[i,d]; the chosen d is protected and different from c.
+
+## 2. Branch on one useful conflicting column per type
+
+On the retained labels, check every row against its allowed types, testing all off-diagonal entries. Representatives must match their declared type, and the other rows may choose any nonsingleton prototype. If a row fits none, select one failed column for each allowed type. Any feasible continuation must delete the row or at least one selected column: if it kept the row, its chosen type would still disagree at the particular retained witness for that type. Discard protected labels from these alternatives and branch on the remaining ones. The budget decreases by one, and there are at most a+1 children.
+
+If all rows have some compatible type, choose one independently and recheck the complete certificate entrywise. This is sound regardless of whether the guessed groups came from a real solution. For completeness, fix any actual solution and choose the outer protected representatives and anchors from it. Its row normalization produces these same prototypes on every retained coordinate. The forced columns are truly absent there, and at every interior failure at least one of the branch choices is absent there. Thus one search path succeeds. The number of outer guesses is n^O(a), and a depth-first search is polynomial space. Signed binary weights affect polynomial bit work only.
+
+## 3. A shorter 4^m bound when the types are already fixed
+
+If the entire label set already has a fixed global type map (including a=1), the following direct test is also available. For each type form the bipartite graph of its row copies and all column copies, with one edge for each observed off-diagonal equation. An inconsistent component has a simple cycle with nonzero alternating edge sum, witnessed by a spanning-forest potential conflict. A chord splits any such cycle into two shorter cycles, at least one of which remains inconsistent. A chordless cycle has length four or six: for four or more rows/columns around the cycle, each row has at least two possible chords while at most one is missing (its own diagonal). A chordless six-cycle uses the same three physical row and column labels, because each row misses exactly its nonneighbor column. The four-cycle uses four physical labels. Hence a violated six-cycle is detected by comparing the two directed triangle sums on three labels of the same type, and a violated four-cycle by its rectangle identity on disjoint row and column pairs, with the two rows in the same type. Branching on one of its at most four physical labels gives O*(4^m) time and polynomial space. Propagate the potentials when no test fails.
+
+## 4. Link to exact TSP and verification
+
+A successful recognition returns a certificate for the [one-sided typed algorithm](one-sided-core-tsp.md). Run that solver **once** on the original full weighted graph and the discovered certificate. The costs add, not multiply. The proof-level composition with the color solver remains 2^O(m) times polynomial input size and polynomial space for fixed a. For example, at a≤8 and m≤.10n, recognition has leading base at most 9^.10<1.25, so even with no supplied typed core the [hybrid](minplus-factor-core-tsp.md) still gives O*(1.960^n) on that promise class. This corollary is for a bounded number of one-sided profiles, not arbitrary factor rank. If no such core exists the recognizer reports that exact failure; the structural exponential estimate is not asserted on those inputs.
+
+The Python reference `recognize-typed-core.py` checks 480 signed unknown-type instances against literal subset/type search, 180 fixed-type instances against literal subset search, and 30 full tour optima with no core or type map supplied via the actual one-sided hybrid. The integrated entry point uses that hybrid, not the proof-level colored variant. The independent `recognize-typed-core-independent.py` checks 3,000 recognition cases against exact rational elimination over all small deletion subsets. The Lean file checks the two obstruction identities and branching necessity, not the complete recognizer.
+
+Related but different models include [Ganian, Kanj, Ordyniak and Szeider on matrix completion with few distinct rows](https://proceedings.mlr.press/v80/ganian18a.html) and [matrix editing with color-balanced rows](https://arxiv.org/abs/2512.03718). These do not use the same signed row-shift model, simultaneous deletion of a physical row and column, or the promise TSP composition. No priority claim.
