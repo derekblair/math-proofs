@@ -1,0 +1,4 @@
+Known positive for synthetic masks; exact defect 75 on original row-24 masks.
+rank7-generic-projection-vector-lift LIVE 0 5 10 14 24 27 32 36 41 44 62 66 74 86 94 100 101 108 115 125 127
+rank7-generic-projection-distance-join LIVE 0 5 10 14 24 27 32 36 41 44 62 66 74 86 94 100 101 108 115 125 127
+rank7-generic-projection-pair-stabilizer LIVE 0 5 10 14 24 27 32 36 41 44 62 66 74 86 94 100 101 108 115 125 127
