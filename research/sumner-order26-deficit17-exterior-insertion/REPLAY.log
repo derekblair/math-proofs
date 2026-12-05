@@ -1,0 +1,6 @@
+FORWARD CHAIN 55 {'target': 74834252, 'miss': 49151873, 'pass': 25682379, 'mode0': 20635437, 'mode1': 5046942}
+FORWARD CHAIN INDEPENDENT DEADLINES CacheInfo(hits=197, misses=29, maxsize=None, currsize=29)
+HEAVY NEGATIVE 33 {'target': 76480803, 'miss': 64492009, 'pass': 11988794, 'kind0': 10286186, 'kind7': 25376, 'kind1': 1677232}
+NEGATIVE INDEPENDENT DEADLINES CacheInfo(hits=407, misses=85, maxsize=None, currsize=85)
+OVERALL OPEN 143635360 nonempty groups 127
+LARGEST REMAINING [(0, 17338947, '15'), (1, 14433587, '15'), (2, 11573591, '15'), (10, 7983832, '15'), (7, 7344118, '15'), (4, 5936233, '15'), (18, 4560222, '15'), (3, 4417856, '15'), (13, 3744048, '15'), (5, 3741825, '1+14'), (8, 3421678, '1+14'), (27, 2680288, '15')]
