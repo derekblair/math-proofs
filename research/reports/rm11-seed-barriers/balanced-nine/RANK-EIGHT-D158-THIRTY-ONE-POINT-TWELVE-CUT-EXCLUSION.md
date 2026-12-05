@@ -31,3 +31,7 @@ Run from this directory. Python uses GF(2) elimination on all 28 polynomial coef
     /tmp/independent31
 
 Expected outputs are in [terminal-quad31.log](terminal-quad31.log).
+
+## Sharpness of the unsigned bound
+
+The maximum possible minimum cut for 31 points of affine rank eight is exactly eleven. The explicit 31-point support in [witness31-min11.py](witness31-min11.py) attains eleven: each of the 255 nonconstant linear directions cuts off at least eleven and at most twenty points, and some attain eleven. The test also rules out any containing affine hyperplane, so the support has full rank. This support is an unsigned extremizer; no signing or balanced Boolean function is claimed.
