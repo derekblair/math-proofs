@@ -66,12 +66,17 @@ for d in (4,5,6):
    counts[d,'cosets']+=1
    for z in C:
     counts[d,len(z),'rank6']+=1
-    v=[(w[0]-sum(w[j]for j in z))*(1<<(6-d))for w in W]
-    assert all(x in (-16,0,16) for x in v)
-    if min(v)>=0:
-     counts[d,len(z),'pins']+=1
-     if len(examples)<20:examples.append((d,B,offset,z,v))
+    phase={0:[()],1:[(1,),(-1,)],3:[(a,b,a*b)for a in (-1,1)for b in (-1,1)]}[len(z)]
+    for p in phase:
+     v=[(w[0]-sum(a*w[j]for a,j in zip(p,z)))*(1<<(6-d))for w in W]
+     assert all(x in (-16,0,16) for x in v)
+     counts[d,len(z),'affine']+=1
+     if min(v)>=0:
+      counts[d,len(z),'pins']+=1
+      if len(examples)<20:examples.append((d,B,offset,z,p,v))
 print('terminal',dict(counts))
 for t in examples:print('feasible',t)
 assert sum(v for k,v in counts.items() if len(k)==3 and k[-1]=='rank6')==3864
+
+assert sum(v for k,v in counts.items() if len(k)==3 and k[-1]=='affine')==6888
 assert not examples
