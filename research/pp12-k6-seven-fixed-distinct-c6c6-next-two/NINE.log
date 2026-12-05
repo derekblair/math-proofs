@@ -1,0 +1,36 @@
+mask 1940
+residual 61 17 loop profiles [((2, 2, 2), 12), ((2, 4), 4), ((6,), 1)]
+residual 61 17 loop profiles [((2, 2, 2), 12), ((2, 4), 4), ((6,), 1)]
+skeleton-equality 1940 17
+mask 2956
+residual 79 15 loop profiles [((2, 2, 2), 12), ((2, 4), 2), ((6,), 1)]
+residual 79 15 loop profiles [((2, 2, 2), 12), ((2, 4), 2), ((6,), 1)]
+skeleton-equality 2956 15
+mask 4920
+residual 77 26 loop profiles [((2, 2, 2), 20), ((2, 4), 5), ((6,), 1)]
+residual 77 26 loop profiles [((2, 2, 2), 20), ((2, 4), 5), ((6,), 1)]
+skeleton-equality 4920 26
+mask 5010
+residual 130 71 loop profiles [((2, 2, 2), 51), ((2, 4), 18), ((6,), 2)]
+residual 130 71 loop profiles [((2, 2, 2), 51), ((2, 4), 18), ((6,), 2)]
+skeleton-equality 5010 71
+mask 6324
+residual 326 186 loop profiles [((2, 2, 2), 145), ((2, 4), 38), ((6,), 3)]
+residual 326 186 loop profiles [((2, 2, 2), 145), ((2, 4), 38), ((6,), 3)]
+skeleton-equality 6324 186
+mask 6801
+residual 221 142 loop profiles [((2, 2, 2), 108), ((2, 4), 31), ((6,), 3)]
+residual 221 142 loop profiles [((2, 2, 2), 108), ((2, 4), 31), ((6,), 3)]
+skeleton-equality 6801 142
+mask 6921
+residual 130 53 loop profiles [((2, 2, 2), 41), ((2, 4), 10), ((6,), 2)]
+residual 130 53 loop profiles [((2, 2, 2), 41), ((2, 4), 10), ((6,), 2)]
+skeleton-equality 6921 53
+mask 13571
+residual 268 71 loop profiles [((2, 2, 2), 52), ((2, 4), 16), ((6,), 3)]
+residual 268 71 loop profiles [((2, 2, 2), 52), ((2, 4), 16), ((6,), 3)]
+skeleton-equality 13571 71
+mask 14467
+residual 599 118 loop profiles [((2, 2, 2), 91), ((2, 4), 23), ((6,), 4)]
+residual 599 118 loop profiles [((2, 2, 2), 91), ((2, 4), 23), ((6,), 4)]
+skeleton-equality 14467 118
