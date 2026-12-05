@@ -1,0 +1,4 @@
+PASS recovered raw hosts, signed injective TD expansion against a literal independent count: 140
+PASS exact forced nonedges (induced embeddings): 49
+Includes empty motif, isolated roles, disconnected motif, C4, C6, and K2,3
+PASS exact C8 with literal injectivity: 8
