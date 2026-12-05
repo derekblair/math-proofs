@@ -17,6 +17,8 @@ from ctx3 import Ctx, pjRaw, upTab, capU, popc, mem, nsub
 OUT = os.path.abspath(sys.argv[1]); V = json.load(open(os.path.join(HERE, os.environ.get('VFILE', 'vectors43.json'))))  # VFILE: extra vector lists (K5)
 FR = int(sys.argv[2]) if len(sys.argv) > 2 else 0; TO = int(sys.argv[3]) if len(sys.argv) > 3 else len(V)
 CUT = int(os.environ.get("CUT", "100"))
+WDE = os.environ.get("WDE", "0") == "1"   # single-clause fullD leaves over the de-duplicated covers DFE (K4D9U3.CertE)
+WDSPLIT = WDE or os.environ.get("WDSPLIT", "0") == "1"   # single-clause fullD leaves via K4D9U3.CertW (Neon WD1)
 def lp(ps): return '[' + ', '.join('(%d, %d)' % tuple(p) for p in ps) + ']'
 def ln(xs): return '[' + ', '.join(str(x) for x in xs) + ']'
 def lnn(xs): return '[' + ', '.join(ln(x) for x in xs) + ']'
@@ -70,27 +72,46 @@ def vec(v):
         if not mem(B, a) and c.hamfree(cur | (1 << a)): o += covD(B, es, cur | (1 << a))
         if not mem(B, b) and c.hamfree(cur | (1 << b)): o += covD(B, es, cur | (1 << b))
         return o
+    def covE(B, es, cur):   # = K4D9U3.covE (branch 2 forbids e.1 below it)
+        if not es: return [cur]
+        (a, b) = es[0]; es = es[1:]
+        if mem(cur, a) or mem(cur, b): return covE(B, es, cur)
+        o = []
+        if not mem(B, a) and c.hamfree(cur | (1 << a)): o += covE(B, es, cur | (1 << a))
+        if not mem(B, b) and c.hamfree(cur | (1 << b)): o += covE(B | (1 << a), es, cur | (1 << b))
+        return o
+    def DFE(asg, u):
+        unc = [e for e in c.cq if not mem(c.lookup(asg, e[0]), u) and not mem(c.lookup(asg, e[1]), u)]
+        return covE(c.bmask(asg, u), unc, 0)
     def DF(asg, u):
         unc = [e for e in c.cq if not mem(c.lookup(asg, e[0]), u) and not mem(c.lookup(asg, e[1]), u)]
         return covD(c.bmask(asg, u), unc, 0)
     def gate(nu, nv, u, v): return not (v < u or nu == 0 or nv == 0) and not (u == v and nu < 2) and not (u != v and max(nu, nv) < 2)
-    def wD(asg):
+    def wDc(asg):   # which wD clause fires (None if none): ('cap',), ('w1', u) or ('w2', u, w)   [WDSPLIT, CertW]
         nW = lambda u: nsub(c.m[u], cntU(asg, u))
         free = sum(nsub(nsub(9, popc(c.lookup(asg, b))), c.degQ[b]) for b in range(c.q))
-        if capAny(asg): return True
-        D = {u: DF(asg, u) for u in range(3)}
+        if capAny(asg): return ('cap',)
+        D = {u: (DFE if WDE else DF)(asg, u) for u in range(3)}
         for u in range(3):
-            if nW(u) > 0 and (not D[u] or all(nW(u) * popc(d, c.q) > free for d in D[u])): return True
+            if nW(u) > 0 and (not D[u] or all(nW(u) * popc(d, c.q) > free for d in D[u])): return ('w1', u)
+        best = None   # WDSPLIT: among firing family-(2) pairs pick the cheapest |DF u|*|DF w| (Neon WD1 Ask 3 #2); any firing pair is sound
         for u in range(3):
             for w in range(3):
-                if gate(nW(u), nW(w), u, w) and all(not c.compat(u, d, w, e) for d in D[u] for e in D[w]): return True
-        return False
+                if gate(nW(u), nW(w), u, w) and all(not c.compat(u, d, w, e) for d in D[u] for e in D[w]):
+                    if not WDSPLIT: return ('w2', u, w)
+                    k = (len(D[u]) * len(D[w]), u == w)
+                    if best is None or k < best[0]: best = (k, u, w)
+        return None if best is None else ('w2', best[1], best[2])
+    def wD(asg): return wDc(asg) is not None
     def treeX(rest, asg):
         if not rest:
             if c.wcheck(asg): raise Exception('OPEN labelling %s in %s' % (asg, v['key']))
             r = c.cheap(asg)
             if r is not None: return r
-            if wD(asg): return ('fullD',)
+            if WDSPLIT:
+                cl = wDc(asg)
+                if cl is not None: return ('fullD',) + cl
+            elif wD(asg): return ('fullD',)
             return ('full',)
         if asg:
             r = r2E(asg, len(rest))
@@ -107,18 +128,21 @@ def vec(v):
         k = t[0]
         if k == 'skip': return '.skip'
         if k == 'full': return '.full'
-        if k == 'fullD': return '.fullD'
+        if k == 'fullD': return '.fullD'   # (WDSPLIT tags ignored inside chkX trees)
         if k == 'cap': return '(.cap %d)' % t[1]
         if k == 'r2': return '(.r2 %d %d %d)' % t[1:]
         if k == 'r2E': return '(.r2E %d %d %d)' % t[1:]
         return '(.node [%s])' % ', '.join(leanX(x) for x in t[1])
     t = treeX(ordr, [])
     def nleaf(tt): return sum(nleaf(x) for x in tt[1]) if tt[0] == 'node' else (0 if tt[0] == 'skip' else 1)
-    def ispart(tt): return tt[0] != 'node' or nleaf(tt) <= CUT
+    def hasD(tt): return tt[0] == 'fullD' or (tt[0] == 'node' and any(hasD(x) for x in tt[1]))
+    def ispart(tt): return tt[0] != 'node' or (nleaf(tt) <= CUT and not (WDSPLIT and hasD(tt)))
     parts = []; partmod = []; groups = [[]]; gl = [0]; combs = [[]]; cimps = [set()]; nth = [0]
     def addpart(asg, d, tt):
         k = nleaf(tt)
-        if groups[-1] and gl[0] + k > CUT: groups.append([]); gl[0] = 0
+        solo = WDSPLIT and tt[0] == 'fullD'   # WDSPLIT: each single-clause fullD leaf in its own Part module
+        if groups[-1] and (gl[0] + k > CUT or solo or gl[0] >= CUT + 1): groups.append([]); gl[0] = 0
+        if solo: gl[0] = CUT + 1
         groups[-1].append(len(parts)); gl[0] += k
         parts.append((asg, d, tt)); partmod.append(len(groups) - 1); return len(parts) - 1
     def need(mod):
@@ -138,17 +162,25 @@ def vec(v):
                          % (k, ln(ordr[d:]), lp(asg), a, ln(ordr[d + 1:]), lp(asg), '\n'.join(arms)))
         return 'r%d' % k
     top = walk(t, 0, [])
+    def part1(i, asg, d, tt):
+        if WDSPLIT and tt[0] == 'fullD' and len(tt) > 1 and tt[1] != 'cap':
+            assert d == len(ordr)   # fullD leaves only at rest = []
+            E = 'E' if WDE else ''
+            if tt[1] == 'w1': pf = 'recL_nil_wD1%s ctxLit %s %d (by decide) (by decide +kernel)' % (E, lp(asg), tt[2])
+            else: pf = 'recL_nil_wD2%s ctxLit %s %d %d (by decide) (by decide) (by decide +kernel)' % (E, lp(asg), tt[2], tt[3])
+            return 'theorem part%d : ctxLit.recL [] %s = false :=\n  %s\n\n' % (i, lp(asg), pf)
+        return ('theorem part%d : ctxLit.recL %s %s = false :=\n  chkX_sound ctxLit %s %s %s (by decide) (by decide +kernel)\n\n'
+                % (i, ln(ordr[d:]), lp(asg), ln(ordr[d:]), lp(asg), leanX(tt)))
     def parttxt(g):
-        return ''.join('theorem part%d : ctxLit.recL %s %s = false :=\n  chkX_sound ctxLit %s %s %s (by decide) (by decide +kernel)\n\n'
-                       % (i, ln(ordr[d:]), lp(asg), ln(ordr[d:]), lp(asg), leanX(tt)) for i in g for (asg, d, tt) in [parts[i]])
+        return ''.join(part1(i, asg, d, tt) for i in g for (asg, d, tt) in [parts[i]])
     inline = len(groups) == 1 and len(combs) == 1
     if not inline:
         wr(ns + '.Ctx', ctxfull); order.append(ns + '.Ctx')
         for j, g in enumerate(groups):
-            s = HDR % (imp(['%s.Ctx' % ns, 'K4D9U3.CertX']), 'CertX parts %d..%d of %s (%d leaves)' % (g[0], g[-1], v['key'], sum(nleaf(parts[i][2]) for i in g)), ns)
+            s = HDR % (imp(['%s.Ctx' % ns, 'K4D9U3.CertX'] + (['K4D9U3.CertE' if WDE else 'K4D9U3.CertW'] if WDSPLIT else [])), 'CertX parts %d..%d of %s (%d leaves)' % (g[0], g[-1], v['key'], sum(nleaf(parts[i][2]) for i in g)), ns)
             wr('%s.Part%d' % (ns, j), s + parttxt(g) + end); order.append('%s.Part%d' % (ns, j))
     for j, body in enumerate(combs):
-        imps = ([] if inline else sorted(cimps[j])) + (['%s.Comb%d' % (ns, j - 1)] if j > 0 else []) + (['K4D9U3.Cert', 'K4D9U3.CtxT', '%s.Pt' % Qns] if inline else ['%s.Ctx' % ns]) + ['K4D9U3.CertX']
+        imps = ([] if inline else sorted(cimps[j])) + (['%s.Comb%d' % (ns, j - 1)] if j > 0 else []) + (['K4D9U3.Cert', 'K4D9U3.CtxT', '%s.Pt' % Qns] if inline else ['%s.Ctx' % ns]) + ['K4D9U3.CertX'] + (['K4D9U3.CertE' if WDE else 'K4D9U3.CertW'] if WDSPLIT else [])
         if j == len(combs) - 1: imps.append('K4D9U3.WFB')
         s = HDR % (imp(imps), 'CertX combine %d of %s' % (j, v['key']), ns)
         if inline: s += ctxbody + parttxt(groups[0])

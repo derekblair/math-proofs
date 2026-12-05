@@ -1,0 +1,49 @@
+VmHWM_MiB=376
+rc=0 K4D9U3.V.F55_0_13.Pt
+VmHWM_MiB=561
+rc=0 K4D9U3.V.F55_0_13.G3_999.Comb0
+VmHWM_MiB=376
+rc=0 K4D9U3.V.F55_1_13.Pt
+VmHWM_MiB=494
+rc=0 K4D9U3.V.F55_1_13.G3_999.Ctx
+VmHWM_MiB=1301
+gate eff=4593 ok 13:03:39 K4D9U3.V.F55_1_13.G3_999.Part0
+VmHWM_MiB=1301
+rc=137 K4D9U3.V.F55_1_13.G3_999.Part0
+
+rc=137 K4D9U3.V.F55_1_13.G3_999.Part0
+vec 1 leaves so far 452 modules 24 sec 2
+done vectors 1 2 R6-deferred 0 leaves 452 modules 24 sec 2
+reemit 55/1_13/F3/[9, 9, 9] CUT 25 modules 24
+VmHWM_MiB=495
+rc=0 K4D9U3.V.F55_1_13.G3_999.Ctx
+VmHWM_MiB=1294
+gate eff=1121 ok 13:14:52 K4D9U3.V.F55_1_13.G3_999.Part0
+VmHWM_MiB=1294
+rc=99 K4D9U3.V.F55_1_13.G3_999.Part0
+
+rc=99 K4D9U3.V.F55_1_13.G3_999.Part0
+vec 1 leaves so far 452 modules 80 sec 2
+done vectors 1 2 R6-deferred 0 leaves 452 modules 80 sec 2
+reemit 55/1_13/F3/[9, 9, 9] CUT 6 modules 80
+VmHWM_MiB=497
+rc=0 K4D9U3.V.F55_1_13.G3_999.Ctx
+VmHWM_MiB=1157
+gate eff=533 ok 13:18:20 K4D9U3.V.F55_1_13.G3_999.Part0
+VmHWM_MiB=1157
+rc=99 K4D9U3.V.F55_1_13.G3_999.Part0
+
+rc=99 K4D9U3.V.F55_1_13.G3_999.Part0
+vec 1 leaves so far 452 modules 460 sec 2
+done vectors 1 2 R6-deferred 0 leaves 452 modules 460 sec 2
+closing module changed K4D9U3.V.F55_1_13.G3_999.Comb0 -> K4D9U3.V.F55_1_13.G3_999.Comb5 retarget []
+reemit 55/1_13/F3/[9, 9, 9] CUT 1 modules 460
+VmHWM_MiB=497
+rc=0 K4D9U3.V.F55_1_13.G3_999.Ctx
+VmHWM_MiB=1157
+gate eff=253 ok 13:23:28 K4D9U3.V.F55_1_13.G3_999.Part0
+VmHWM_MiB=1157
+rc=99 K4D9U3.V.F55_1_13.G3_999.Part0
+
+rc=99 K4D9U3.V.F55_1_13.G3_999.Part0
+STOP at K4D9U3.V.F55_1_13.G3_999.Part0 rc 99 after 2039 s
