@@ -1,0 +1,84 @@
+O4 done 455395
+PG2 done 521687
+PG3 done 690873
+random done 1179062
+  B ⊆ A'_θ ⊆ A3 ∩ S: 13098 checks, 0 violations
+  DS (Δ-J)|X|<=8D0: 998 checks, 0 violations
+  DS A1 deficit <= jΔ': 998 checks, 0 violations
+  DS A2 deficit <= jΔ'+D1+2δ*+8δq+16δe: 998 checks, 0 violations
+  DS S1: D0+D1+dq+de+d* <= L(Δ)-|E(H)|: 998 checks, 0 violations
+  DS W(A*)<=2δ*: 998 checks, 0 violations
+  DS X deficit <= 8δq+8D0: 998 checks, 0 violations
+  DS s>=0: 998 checks, 0 violations
+  DS |A2|<=jΔ': 998 checks, 0 violations
+  DS |X|<=4W3/j<=4Δ'^2: 998 checks, 0 violations
+  DS Σ_X s <= 8Jδq/j: 998 checks, 0 violations
+  DS2 Σ(w-m)<=8δq+16δe: 998 checks, 0 violations
+  DS3: Σ_C0(Δ-deg) <= 16(L(Δ)-|E|)+2jΔ'+(Δ-j): 998 checks, 0 violations
+  F3 W3<=jΔ'^2: 2183 checks, 0 violations
+  L1a edge: 10193 checks, 0 violations
+  L1a summed: 4366 checks, 0 violations
+  L1a x+y>=j: 10193 checks, 0 violations
+  L1b CS Σ|x-y|<=sqrt(|E'|T): 4366 checks, 0 violations
+  L1b Q+>=(x-y)^2+2θj(x+y-j): 10193 checks, 0 violations
+  L1b sum: 4366 checks, 0 violations
+  L1b Σ(x+y-j)<=T/(2θj): 4366 checks, 0 violations
+  L1c edge j((x-m)+(y-n))<=8Q+: 10193 checks, 0 violations
+  L1c q+s>θj: 4366 checks, 0 violations
+  L1c θjΣ(w-m)<=8ΣQ+/j+Σsw: 4366 checks, 0 violations
+  L1d W(A')=W3-W(A*): 4366 checks, 0 violations
+  L1d |E'|+Σ_{A'}m<=|E(H)|: 4366 checks, 0 violations
+  L1d |E(H)|<=L(Δ)<=1.5Δ³: 4366 checks, 0 violations
+  L1e (1/2-η)jΣ_B s<=Σsw: 13098 checks, 0 violations
+  L1e (1/2-η)jΣ_B(w-m)<=8ΣQ+/j+Σsw: 13098 checks, 0 violations
+  L1e (1/2-η)jΣ_B|w-j/2|<=Σ|x-y|+Σ(x+y-j)+ηjΣ_B s: 13098 checks, 0 violations
+  L1e (j/2-m)+<=|w-j/2|+(w-m): 13098 checks, 0 violations
+  L1e J-m>=(1/2-η)j on B: 13098 checks, 0 violations
+  L1e chain with S2'/S3'/CS: 13098 checks, 0 violations
+  L1f #unbal<=ΣQ+/(η²j²): 13098 checks, 0 violations
+  L1f Q+<=η²j² ⇒ balanced: 13728 checks, 0 violations
+  L2.1 W(A3\B)<=W3-W(B): 13098 checks, 0 violations
+  L2.1 j#bal<=Σ_bal(x+y): 13098 checks, 0 violations
+  L2.1 j/(J-j/2)>=2(1-2ζ) and <=2: 13098 checks, 0 violations
+  L2.1 Σ_B(J-m)w<=(J-j/2)W(B)+(1/2+η)jΣ(j/2-m)+: 13098 checks, 0 violations
+  L2.1 Σ_bal(x+y)<=Σ_B(J-m)w: 13098 checks, 0 violations
+  L2.2 cover*(Δ-1)>=Σ_B m: 13098 checks, 0 violations
+  L2.2 |B|<=(2/j)(W3+Σ(j/2-w)+): 13098 checks, 0 violations
+  L2.2 |B|>=(2/j)(W(B)-Σ(w-j/2)+): 13098 checks, 0 violations
+  L2.2 Σ_B m>=|B|j/2-Σ(j/2-m)+: 13098 checks, 0 violations
+  L2.3 cover⊆S∩N2: 13098 checks, 0 violations
+  L2.3 k2<=Δ²: 13098 checks, 0 violations
+  L2.3 k2>=|cover|: 13098 checks, 0 violations
+  L2.3 k3>=|B|: 13098 checks, 0 violations
+  L2.3 k≥4+|S∩N3\B| identity: 13098 checks, 0 violations
+  L2.3 Σ_{N2}(p-1)<=ΔΔ'-k2: 13098 checks, 0 violations
+  L2.4 X_DS ⊆ {a∈A3:w>=j/4}: 5988 checks, 0 violations
+  L2.4 |A≤2|<=1+jΔ<=Δ²+Δ: 5988 checks, 0 violations
+  L2.4 |V(H)|<=|A≤2|+|X|+|V(H)\C0|: 5988 checks, 0 violations
+  L2.4 |{a∈A3:w>=j/4}|<=|B|+4W(A3\B)/j: 5988 checks, 0 violations
+  L3.1 latG2 = lateral edges: 4366 checks, 0 violations
+  L3.1 pointwise N22<=Σmin(w,j/2)+E0: 64056 checks, 0 violations
+  L3.1 ΣE0 bound: 4366 checks, 0 violations
+  L3.1 Σ_A3(w-j/2)+<=Σ_B(w-j/2)++W(A3\B): 13098 checks, 0 violations
+  L3.2 (Δ-m)j/2<=Δ²/4+Δ(j/2-m)+/2: 19938 checks, 0 violations
+  L3.2 B class N22<=(Δ-m)j/2+E0: 19938 checks, 0 violations
+  L3.2 N2 class a<=1/2+E0/Δ²: 36760 checks, 0 violations
+  L3.2 |N(w)∩A3|<=Δ-m: 19938 checks, 0 violations
+  L3.3 a<=1: 13098 checks, 0 violations
+  L3.3 identity Σ_{2<=d<=4}N22=Σ_x|S∩N2(x)\N≤1(v)|: 13098 checks, 0 violations
+  L3.3 Σ_tgt N22 >= Σ_x(k2(x)-1-Δ)-Δ²#nont: 13098 checks, 0 violations
+  L3.3 Στ = k2/2+|B|/4 <= Δ²/2+(Δ²/2)(1+Lw) form: 13098 checks, 0 violations
+  L4.3 (A³)_{vw}<=w+r on A3 (S-walks): 77376 checks, 0 violations
+  L4.3 split: 13098 checks, 0 violations
+  L4.4 (A⁴)_{vw}>=Σ_{y∈N(w)∩B}m(y): 258762 checks, 0 violations
+  L4.4 aggregated M4 lower bound: 13098 checks, 0 violations
+  L4.4 n_B<=Δ: 13098 checks, 0 violations
+  L4.4 pair m x²>=(j/2)g-(j/2-m)+gmax: 73034 checks, 0 violations
+  L4.4 Σ_B n_B>=2#bal: 13098 checks, 0 violations
+  L4.4 Σ_{N2∩S}n_B>=Σ_B m: 13098 checks, 0 violations
+  S2' Σsw<=2Jδq: 4366 checks, 0 violations
+  S3' ΣQ+<=2J²δe: 4366 checks, 0 violations
+  m<=w: 10193 checks, 0 violations
+  s>=0: 4366 checks, 0 violations
+  x range |x|<=13: 13098 checks, 0 violations
+TOTAL seed 2 1179062 checks 0 violations
