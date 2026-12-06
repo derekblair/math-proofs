@@ -639,6 +639,13 @@ The proposition is a statement about polynomials and the formal moments only. It
 \end{remark}
 
 %======================================================================
+\begin{remark}[Beyond the barrier: candidate sketch]\label{rem:beyond}
+The dossier note \texttt{notes/BEYOND\_BARRIER.md} (candidate, not independently verified) records three things.
+(i) A level-two extension of Proposition~\ref{prop:barrier}: on the formal array, for \emph{every} positive semidefinite test matrix $T$ (including non-polynomial kernels), Schur-pair certificates have formal margin at most $C_t4^{-t}\|T\|_{\ell^1}$, with $C_t\in\{12,15\}$.
+(ii) A rooted argument outside the Bose--Mesner algebra. Along lateral edges of $H[B(v_0)]$ the sign vectors $f_x=2\mathbf 1_{S(x)}-1$ flip, since $S(x)\cup S(y)=N_H(v_0)$. Propagating this along non-backtracking $(t-1)$-walks forces $\mathbb E\,C_B(u,u')^2\gtrsim2^{-t}$, while a depth-two variance bound forces it to be $O(t\eps)$. This would give $c_t=\Omega(1/(t2^t))$. It is a sketch: no certified budget, and not independently verified.
+(iii) The sticking point for polynomial or $t$-uniform $c_t$: excluding conductance-$\frac12$ splittings of the lateral graph by a non-Frobenius argument.
+\end{remark}
+
 \section{A cheap sharpening of the bookkeeping (candidate)}
 \label{sec:sharp}
 The bound $|x|\le12.1$ is crude off the two classes. Since $0\le a\le1$, $\kappa_{t-1}(v)\ge1-\rho(v)$ and $\kappa_t(w)-2\kappa_{t-1}(w)\le\kappa_t(w)+\kappa_{t-1}(w)\le|C|/\Delta^{t-1}\le3+\lambda_C$, we have
