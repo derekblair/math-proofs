@@ -93,6 +93,9 @@ c_t = 10^{-(4.4t+25)}\qquad(4\le t\le 200),
 \]
 and the sharper values in Table~\ref{tab:ct}, e.g.\ $c_4=10^{-39}$, $c_5=10^{-45}$, $c_6=10^{-48}$, $c_7=10^{-54}$, $c_8=10^{-57}$, $c_9=10^{-63}$, $c_{10}=10^{-66}$, $c_{11}=10^{-72}$, $c_{12}=10^{-75}$. For $t>200$ the existence of some $c_t>0$ is proved; the uniform formula is expected but not proved there.
 \end{theorem}
+\begin{remark}[candidate]
+Section~\ref{sec:tgenl2} ports the degree-weighted test and the soft balance of Sections~\ref{sec:weighted} and~\ref{sec:l2} to every $t\ge4$. This gives the candidate constants $c_t=10^{-(1.25t+7)}$ for $4\le t\le200$, for example $c_4=10^{-12}$, $c_5=10^{-14}$, $c_6=10^{-15}$ and $c_{10}=10^{-20}$. These are not yet independently verified.
+\end{remark}
 
 \begin{corollary}[Erd\H{o}s--Ne\v{s}et\v{r}il, Problem \#934]\label{cor:ht}
 For every $t\ge3$ and $\Delta$, $h_t(\Delta)\le(\frac32-c_t)\Delta^t+1$, with $c_3=10^{-11}$ and $c_t$ as in Theorem~\ref{thm:allt}. This improves the bound $h_t(\Delta)\le\frac32\Delta^t+1$ of~\cite{CCJK}, which~\cite{KMP} and~\cite{EP934} list as the best known for $t\ge3$.
@@ -547,6 +550,28 @@ $t$ & test & $\eps_0$ & quoted $c_t$\\\midrule
 12 & $u^{12}(1-u)$ & $10^{-73.93}$ & $10^{-75}$\\\bottomrule
 \end{tabular}
 \end{table}
+
+%======================================================================
+\section{Soft balance for all $t\ge4$ (candidate)}
+\label{sec:tgenl2}
+We run the argument of Section~\ref{sec:gent} with the three changes of Sections~\ref{sec:weighted} and~\ref{sec:l2}:
+\begin{itemize}
+\item the test set is $S=V(H)$, with per-root defects $\zeta_v$ and fixed $\theta=1/5$, so that $\eps'_v=\eps+5\zeta_v$ (using $|E_H(A')|\le J\Dp^{t-1}\le\Delta^t$);
+\item $B$ has fixed width $\eta_1=1/20$, and every use of the window width is replaced by the deviation sums $L_w,L_m=O(\sqrt{\eps'})$;
+\item the transfer-matrix bound of Lemma $P_t$ uses the exact matrix $M=\begin{pmatrix}0&1\\ 1/2&1/2\end{pmatrix}$.
+\end{itemize}
+In the third change, the excess over $M$ at $z\in B$, namely $(w-j/2)^+$ towards $A_{t-1}$ and $(j/2-m)^++(\Delta-j)/2$ towards $B$, is propagated by an induction in which the excess at step $k$ carries the weights $(M^{k-1})_{\cdot,A}$. This gives the error $C_A(t)L_w+C_B(t)(L_m+1.05\zeta)$, where $C_A,C_B\approx(t-1)/3$, in place of $3.1\delta_t$.
+
+Two new points arise for $t\ge4$. First, the set $D$ of level-$(t-1)$ vertices without a parent chain inside $S$ is no longer empty. Its size is at most $\sum_{m=1}^{t-3}\Delta^{t-2-m}\sum_{y\in A_m\cap S}(\Delta-\deg_Hy)$, and by double counting with Lemma~\ref{lem:DS}(3),(5) its root average is $O(t^2\eps)$. Second, the identity $x=3(a-\kappa_{t-1}(v))+3(a-\kappa_{t-1}(w))+3a+\kappa_{t-1}(w)+\kappa_t(w)$ gives $-5\le x(v,w)\le 6+\lambda_C$ for all $v,w\in S$.
+
+\paragraph{Result (candidate).} With $h=u^t(1-u)$ for even $t$ and $h_t^o$ for odd $t$, the averaged bound is negative at
+\begin{itemize}
+\item $\eps=10^{-12}$ ($t=4$; threshold $10^{-10.78}$),
+\item $10^{-14}$ ($t=5$; $10^{-12.34}$),
+\item $10^{-15}$ ($t=6$; $10^{-13.11}$),
+\item $10^{-20}$ ($t=10$; $10^{-18.00}$),
+\end{itemize}
+and at $10^{-(1.25t+7)}$ for every $4\le t\le200$ (worst normalised total $-0.63$, at $t=5$). Every quoted value survives tripling the constant of Lemma~\ref{lem:DS}(3). The exponent improves from about $4.4t$ to about $1.22t$, because the window scale drops from $\eps^{\alpha/6}$ to $\sqrt\eps$ against the margin $54\cdot4^{-t}$. The new deterministic inequalities were audited exactly at $t=4,5,6$ (about $2.0\cdot10^6$ checks, no violation). An adversarial AI review found no fatal error and three fixable gaps: the cap $1-\zeta^*$ in the bad-step error, a linearized bound for $M_{t+1}$, and the arithmetic precision. All three were fixed. The numbers above are those after the fixes (300-digit arithmetic), and an independent re-implementation reproduces them. Independent verification is pending. Details are in \texttt{notes/TGEN\_L2.md}.
 
 %======================================================================
 \section{A cheap sharpening of the bookkeeping (candidate)}
