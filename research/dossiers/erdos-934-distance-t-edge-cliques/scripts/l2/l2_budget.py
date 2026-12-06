@@ -67,7 +67,8 @@ def budget(eps,zstar,theta=mpf('0.2'),eta1=mpf('0.1'),verbose=False,lam_override
               B_le_2p1=rcap['Lw']<=mpf('0.05'),            # |B| <= 2(1+Lw)Delta^2 <= 2.1 Delta^2 at every good root
               bal_pos=mpf('0.5')-eps-mpf('2.5')*ep_cap-rcap['U']-(mpf('0.5')+eta1)*rcap['Lm']>=0,
               om_le_1=rcap['om']<=1, eps_small=eps<=mpf(1)/216000,
-              phi_monotone_main_neg=main<0, phi_monotone_rho=rhobar<=RHO_LOW)
+              phi_monotone_main_neg=main<0, phi_monotone_rho=rhobar<=RHO_LOW,
+              z0_lt_zstar=mpf('2.1')*eps<zstar)   # max-root constants dominated by cap constants (Neon E934-9 2.4.3)
     if verbose:
         print(f"eps=1e{float(log10(eps)):.3f} zstar={float(zstar):.2e} eta1={float(eta1)} phi={float(phi):.2e} eps'bar={float(epbar):.3e} sqrt={float(sbar):.3e}")
         print(f"  kL={float(C['kL']):.4f} kL2={float(C['kL2']):.2f} KB={float(C['KB']):.1f} KU={float(C['KU']):.1f} e_up={float(C['e_up']):.6f}")

@@ -95,8 +95,8 @@ def audit(adj,E,label='',roots=None,seed=0):
             p={z:sum(1 for u in adj[z] if u in N1s) for z in N2}
             ok('L2.3_p',sum(p[z]-1 for z in N2)<=Delta*Dp-k[v][2])
             if j==J:
-                big=sum(1 for a in Ap if 4*w[a]>=j); WnB=sum(w[x] for x in A3 if x not in B)
-                ok('L2.4_count',big<=len(B)+Fr(4,j)*WnB)
+                big=sum(1 for a in A3 if 4*w[a]>=j); WnB=sum(w[x] for x in A3 if x not in B)
+                ok('L2.4_count',big<=len(B)+Fr(4,j)*WnB); ok('L2.4_Ale2',1+len(N1)+len(N2)<=1+Delta*Delta)   # big over all of A3 (contains A'_DS), Neon E934-9 2.4
             # L3.1 Lemma P with cap j/2
             cap=Fr(j,2); latdeg={z:sum(1 for y in adj[z] if y in N2s) for z in N2}; Esum=0
             def N22(x1,x2): return sum(1 for y in S if dist[x1][y]==2 and dist[x2][y]==2)
