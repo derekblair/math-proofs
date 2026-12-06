@@ -1,6 +1,6 @@
 # TGEN_L2.md: the weighted, soft-window test for every t ≥ 4
 
-**Status: CANDIDATE. Not independently verified, not peer reviewed.** Written 2026-12-06 (PST).
+**Status: INDEPENDENTLY AI-VERIFIED, not peer reviewed (verify/VERDICT6.md: no GAP, no FATAL). Caveats: B is rarely nonempty on true cliques at t ≥ 6; DS-3 (verifier: ≈ 20.02), DS-5 (≈ 259t) and the non-max-root G4 averaging are hand-proved.** Written 2026-12-06 (PST).
 Neon reviews: E934-10 (brainstorm and sharpenings) and E934-11 (adversarial review). E934-11 found no FATAL error and three fixable gaps, all applied: (1) the cap q = 1−ζ\* in e_P; (2) a linearized M_{t+1}; (3) mpmath at 300 digits. Its independent 300-digit re-implementation reproduces ε₀ to within 10⁻⁹ in log₁₀ and confirms the uniform formula.
 This ports WEIGHTED.md and L2.md (both t = 3, independently AI-verified, not peer reviewed; verify/VERDICT4.md, VERDICT5.md) onto T_GEN.md (all t ≥ 4, independently AI-verified, not peer reviewed; verify/VERDICT3.md).
 
