@@ -1,0 +1,29 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+ab219d143454e3eb314cdf4ec1507a9da0ffafda9a902aadb100f245f350a0c1  Audit.lean
+299648b74541e7998e8913a023dbd0e0bad5d491101717060f948084bbf8a71d  CompositeFittingComparison.lean
+CompositeFittingComparison.exact_two_prime_count.{u_1, u_2} {I : Type u_1} (G : I → Type u_2) [(i : I) → Group (G i)]
+  [∀ (i : I), Finite (G i)] [∀ (i : I), Group.IsSolvable (G i)] (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j)
+  {n : ℕ} (h2 : CompositeFittingComparison.Ω n = 2) (hc : ∀ (i : I), Nat.card (G i) = n) : Finite I ∧ Nat.card I ≤ n ^ 3
+CompositeFittingComparison.fitting_two_bound.{u_1, u_2} {I : Type u_1} (G : I → Type u_2) [(i : I) → Group (G i)]
+  [∀ (i : I), Finite (G i)] [∀ (i : I), Group.IsSolvable (G i)] (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j)
+  {k q : ℕ} (hk0 : k ≠ 0) (hq0 : q ≠ 0) (hlo : 1 ≤ CompositeFittingComparison.Ω q)
+  (hhi : CompositeFittingComparison.Ω q ≤ 2) (hk : ∀ (i : I), Nat.card ↥SolubleFitting.fitting = k)
+  (hq : ∀ (i : I), Nat.card (G i ⧸ SolubleFitting.fitting) = q) :
+  Finite I ∧
+    Nat.card I ≤
+      (∏ p, (k.factorization ↑p + 1) * ↑p ^ (k.factorization ↑p ^ 3 / 8)) * q ^ 3 *
+        k ^ (2 * NilpotentOddComparison.omegaCount k + 3)
+CompositeFittingComparison.strict_index_omega_at_most_two.{u_1, u_2} {I : Type u_1} (G : I → Type u_2)
+  [(i : I) → Group (G i)] [∀ (i : I), Finite (G i)] [∀ (i : I), Group.IsSolvable (G i)]
+  (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j) {n m : ℕ} (hn : ¬2 ∣ n) (hNm : n ≤ 2 ^ m) (h75 : 75 ≤ m)
+  (hcard : ∀ (i : I), Nat.card (G i) = n)
+  (index_length :
+    ∀ (i : I),
+      1 ≤ CompositeFittingComparison.Ω (Nat.card (G i ⧸ SolubleFitting.fitting)) ∧
+        CompositeFittingComparison.Ω (Nat.card (G i ⧸ SolubleFitting.fitting)) ≤ 2) :
+  Finite I ∧ Nat.card I < Nat.card (PrimePowerComparison.DyadicTypes m)
+'CompositeFittingComparison.exact_two_prime_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFittingComparison.fitting_two_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFittingComparison.strict_index_omega_at_most_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+COLD_PASS

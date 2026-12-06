@@ -1,0 +1,23 @@
+# Exact ordered terminal excerpts. Controllers also print diagnostics.
+$ python3 six-eight-receiver.py pinned-low/control.py a39/normal-residual.py
+DOUBLED-LOW 44 (6287, 6074, [(11, 19), (12, 21)])
+COMBINED-HIGH-CZ-LEFTOVER 5761
+ALLOCATION 10 29 NORMAL-MASKED-S 12 25 S3-MASK s-rr>=10 and s+5<=29 CLEAN-RANK 30
+DEFECT6-CHART-BOUND 6188053037861185 < 18014398509481984
+COMBINED-DEFECT6-LEFTOVER 6139
+WEIGHTED-Z-CHECKED-INTEGER-POWERS 46020945
+
+$ python3 power-audit.py normal-residual.py
+44 6287 6074 6096 0 6096
+BY-Y [(0, 5993), (1, 6038), (2, 6095), (3, 6092), (4, 5318), (5, 4662), (6, 4113), (7, 3664), (8, 3331), (9, 3293), (10, 3291), (11, 3308), (12, 3295), (13, 3231), (14, 3114), (15, 2946), (16, 2725), (17, 2453), (18, 2145), (19, 1713), (20, 1143), (21, 423)]
+Y-ZERO-RATIO 0 1000000000000 QUARTILE True
+NORMAL-QUARTILE True
+NORMAL-RATIO 0 1000000000000 QUARTILE True
+CHECKED-INTEGER-POWERS 164867149
+
+$ python3 power-audit.py s3-residual.py
+S3 MASKED [((1, 1, 0), 15), ((1, 1, 1), 14), ((1, 1, 2), 13), ((1, 1, 3), 12), ((1, 1, 4), 11), ((1, 1, 5), 10), ((1, 1, 6), 9), ((1, 1, 7), 8), ((1, 1, 8), 7), ((1, 1, 9), 6), ((1, 1, 10), 5), ((1, 1, 11), 3), ((1, 1, 12), 1), ((2, 0, 0), 15), ((2, 0, 1), 14), ((2, 0, 2), 13), ((2, 0, 3), 12), ((2, 0, 4), 11), ((2, 0, 5), 10), ((2, 0, 6), 9), ((2, 0, 7), 8), ((2, 0, 8), 7), ((2, 0, 9), 6), ((2, 0, 10), 5), ((2, 0, 11), 3), ((2, 0, 12), 1)]
+S3 RESIDUAL 44 6287 6197 0 True
+JOINT-INCLUDING-UPPER True
+EXACT-BOUND-JOINT-RATIO 0 1000000000000000000000000
+CHECKED-INTEGER-POWERS 213454892

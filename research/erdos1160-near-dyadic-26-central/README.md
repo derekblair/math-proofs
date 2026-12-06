@@ -1,0 +1,6 @@
+# Full near-dyadic exponent 26 and a central-Frattini joint comparison
+
+- [Exponent 26](erdos1160-near-dyadic-small-26-proof.md) compares the entire group count at order 3·2^26 with that at order 2^28. With the [first finite packet](../erdos1160-near-dyadic-full-finite/README.md) and [two-row addendum](../erdos1160-near-dyadic-extra-finite/README.md) this covers all a from 0 through 26.
+- [Central Frattini subgroups](erdos1160-near-dyadic-joint-central-proof.md) gives a joint bound for every exponent for the union of three classes: normal Sylow-three groups, substantially moving actions, and groups whose largest normal two-subgroup has central Frattini subgroup. This last subgroup need not be elementary abelian. Arbitrary-depth defect-two can be included in the same comparison at the exponents stated in the proof. This is not a whole-count result for all a≥27.
+
+Use `sh replay.sh`. There are no source-order group classification inputs. The exact scalars and written group arguments were independently checked. Neither result is a Lean proof or a full resolution of Erdős #1160. Earlier high/low reservoir references are collected [here](../erdos1160-near-dyadic-effective-tail/README.md).

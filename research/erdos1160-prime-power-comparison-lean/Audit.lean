@@ -1,0 +1,11 @@
+import PrimePowerComparison
+#check PrimePowerComparison.allRank
+#check PrimePowerComparison.expo_strict
+#check PrimePowerComparison.DyadicOrder
+#check PrimePowerComparison.DyadicDistinct
+#check PrimePowerComparison.oddPrimePowerComparison
+#print axioms PrimePowerComparison.allRank
+#print axioms PrimePowerComparison.expo_strict
+#print axioms PrimePowerComparison.DyadicOrder
+#print axioms PrimePowerComparison.DyadicDistinct
+#print axioms PrimePowerComparison.oddPrimePowerComparison

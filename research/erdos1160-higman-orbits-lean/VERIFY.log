@@ -1,0 +1,31 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+18e1cc87c49e0ae40e22d0720986917eb5ab8d018181cec04245db0d1b1df904  Audit.lean
+940d43a28de590fb9894d3a77605495c8035afa8e90944c4e7faa81cfef96898  CentralFrattini.lean
+db5b5498d4a5fe7bb4f97ef7b2c7002f1d5d38c55466225f537dfb783f5435f7  FrattiniRank.lean
+d7c0ed66443be9acbae8fafb8cd529c9e4dd51f6198859e6cf0fd00ee928fe9a  HigmanCocycle.lean
+24ce468716fd3fbe2aae260a4edb431294ce1587367d4d5024c5830d0842034c  HigmanOrbits.lean
+Higman.coefficient_orbit_bound.{u_1} {I : Type u_1} [Finite I] (m n : ℕ)
+  (B : I → Higman.Cocycle (Higman.V2 m) (Higman.V2 n))
+  (hspan : ∀ (i : I), Subgroup.closure (Set.range fun v => Multiplicative.ofAdd (((B i).B v) v)) = ⊤)
+  (huniq : Function.Injective fun i v => ((B i).B v) v) :
+  Nat.card I ≤ Nat.card (Quotient (Higman.extIsoSetoid B)) * (Nat.card (Higman.GL2 m) * Nat.card (Higman.GL2 n))
+Higman.triangular_unique {m n : ℕ} {A D : Fin m → Fin m → Higman.V2 n} (hA : ∀ (i j : Fin m), j < i → A i j = 0)
+  (hD : ∀ (i j : Fin m), j < i → D i j = 0)
+  (h : ∀ (x : Higman.V2 m), ((Higman.matrixB A) x) x = ((Higman.matrixB D) x) x) : A = D
+Higman.familySpan {m n : ℕ} (e : Fin n ↪ Fin m) (p : Higman.GL2 n × (Higman.Free e → Higman.V2 n)) :
+  Subgroup.closure (Set.range fun v => Multiplicative.ofAdd (((Higman.matrixB (Higman.familyMatrix e p)) v) v)) = ⊤
+Higman.card_upper (m : ℕ) : Nat.card (Higman.Upper m) = m * (m + 1) / 2
+Higman.card_free {m n : ℕ} (e : Fin n ↪ Fin m) : Nat.card (Higman.Free e) = Nat.card (Higman.Upper m) - n
+Higman.familyGroup_order {m n : ℕ} (e : Fin n ↪ Fin m) (q : Higman.familyTypes e) :
+  Nat.card (Higman.familyGroup e q) = 2 ^ (m + n)
+Higman.familyGroup_pairwise {m n : ℕ} (e : Fin n ↪ Fin m) {q r : Higman.familyTypes e}
+  (iso : Higman.familyGroup e q ≃* Higman.familyGroup e r) : q = r
+Higman.higman_exp_lower {m n : ℕ} (e : Fin n ↪ Fin m) :
+  2 ^ (n * (m * (m + 1) / 2 - n) - m * m) ≤ Nat.card (Higman.familyTypes e)
+'Higman.coefficient_orbit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Higman.familySpan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Higman.familyGroup_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Higman.familyGroup_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Higman.higman_exp_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+COLD_PASS

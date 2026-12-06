@@ -1,0 +1,13 @@
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+FixedQuotient.realizationIso.{u_1, u_2, u_3} {N : Type u_1} {X : Type u_2} [Group N] (R : Set (FreeGroup X))
+  (action : X → N ≃* N) (value : ↑R → N) {G : Type u_3} [Group G] (i : N →* G) (g : X → G) (q : G →* PresentedGroup R)
+  (hi : Function.Injective ⇑i) (hk : q.ker = i.range) (hq : ∀ (x : X), q (g x) = PresentedGroup.of x)
+  (ha : ∀ (x : X) (n : N), g x * i n * (g x)⁻¹ = i ((action x) n))
+  (hr : ∀ (r : ↑R), (FreeGroup.lift g) ↑r = i (value r)) : PresentedGroup (FixedQuotient.relations R action value) ≃* G
+'FixedQuotient.kernelRangeNormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedQuotient.quotientCover_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedQuotient.realizes_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedQuotient.realizationIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+ce51561d0a8a35f305cba56d3ca47f528f23b0f9e83414518c90dcb6208b9639  FixedQuotient.lean
+17007ba3dd6481bd776e1ab9441a31e0fb0459765339e6947a8025e23c28e092  Audit.lean

@@ -1,0 +1,21 @@
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+SolubleFitting.fitting_self_centralizing.{u_1} {G : Type u_1} [Group G] [Finite G] [Group.IsSolvable G] :
+  Subgroup.centralizer ↑SolubleFitting.fitting ≤ SolubleFitting.fitting
+SolubleFitting.fitting_quotient_divisibility.{u_1} {G : Type u_1} [Group G] [Finite G] [Group.IsSolvable G]
+  (P : (i : ↥(Nat.card ↥SolubleFitting.fitting).primeFactors) → Sylow ↑i ↥SolubleFitting.fitting) :
+  ∃ h s,
+    (∀ (i : ↥(Nat.card ↥SolubleFitting.fitting).primeFactors), Nat.card ↥↑(P i) = ↑i ^ h i) ∧
+      (∀ (i : ↥(Nat.card ↥SolubleFitting.fitting).primeFactors), Nat.card (↥↑(P i) ⧸ frattini ↥↑(P i)) = ↑i ^ s i) ∧
+        Nat.card (G ⧸ SolubleFitting.fitting) ∣ ∏ i, ↑i ^ (s i * (h i - s i)) * ∏ j, (↑i ^ s i - ↑i ^ ↑j)
+'SolubleFitting.self_centralizing_of_classTwo_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SolubleFitting.fitting_nilpotent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SolubleFitting.le_fitting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SolubleFitting.fitting_self_centralizing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SolubleFitting.fitting_quotient_divisibility' depends on axioms: [propext, Classical.choice, Quot.sound]
+04259c39f5250e6f7e577a0e9ba60aea6f341f88d8bf21a5ac357f2c577b6d07  Audit.lean
+940d43a28de590fb9894d3a77605495c8035afa8e90944c4e7faa81cfef96898  CentralFrattini.lean
+1d6553b33ebb240038d3f7230741d6b3fe31743f5f2cbd6db04453eb9de2dffa  FrattiniAutKernel.lean
+1c251f76cd6bfe732e4d6bd9e570a52255e41e700baa09ca7f78fede604b4fb4  FrattiniGL.lean
+db5b5498d4a5fe7bb4f97ef7b2c7002f1d5d38c55466225f537dfb783f5435f7  FrattiniRank.lean
+2778a1ab80b3e7b187d036706c3d9b8c674382b65bab20162fd4340705feeb93  SolubleFitting.lean

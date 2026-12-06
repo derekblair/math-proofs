@@ -1,0 +1,29 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+e82910d38184ecaa3e118edaafc0f9503f847fc8d6d5f3f91a07642730c02d7f  Audit.lean
+ce51561d0a8a35f305cba56d3ca47f528f23b0f9e83414518c90dcb6208b9639  FixedQuotient.lean
+c2d3c277b9c0a634e9f60108b548a7f2db86e6c7d9568b4e261a0245980844a0  SolublePresentation.lean
+SolublePresentation.extend.{u_1, u_2} {X : Type u_1} {G : Type u_2} [Group G] (K : Subgroup G) [K.Normal] [Finite ↥K]
+  (R : Set (FreeGroup X)) (e : PresentedGroup R ≃* ↥K) {p : ℕ} [Fact (Nat.Prime p)] (hp : Nat.card (G ⧸ K) = p) :
+  ∃ w c, Nonempty (PresentedGroup (SolublePresentation.extensionRels R p w c) ≃* G)
+SolublePresentation.extensionRels_card.{u_1} {X : Type u_1} [Finite X] (R : Set (FreeGroup X)) (hR : R.Finite) (p : ℕ)
+  (w : FreeGroup X) (c : X → FreeGroup X) :
+  (SolublePresentation.extensionRels R p w c).Finite ∧
+    (SolublePresentation.extensionRels R p w c).ncard ≤ R.ncard + Nat.card X + 1
+SolublePresentation.exists_prime_quotient.{u_2} {G : Type u_2} [Group G] [Finite G] [Nontrivial G]
+  [Group.IsSolvable G] : ∃ K, ∃ (_ : K.Normal), Nat.Prime (Nat.card (G ⧸ K))
+SolublePresentation.bounded_soluble.{u} (l : ℕ) {G : Type u} [Group G] [Finite G] [Group.IsSolvable G]
+  (hl : (Nat.card G).primeFactorsList.length = l) :
+  ∃ X R, Finite X ∧ Nat.card X = l ∧ R.Finite ∧ R.ncard ≤ l * (l + 1) / 2 ∧ Nonempty (PresentedGroup R ≃* G)
+SolublePresentation.fixed_soluble_quotient_count.{u_3, u_4, u_5, u_6} {I : Type u_3} {N : Type u_4} {Q : Type u_5}
+  [Group N] [Finite N] [Group Q] [Finite Q] [Group.IsSolvable Q] (G : I → Type u_6) [(i : I) → Group (G i)]
+  (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j)
+  (exactness : ∀ (i : I), ∃ q, Function.Surjective ⇑q ∧ Nonempty (N ≃* ↥q.ker)) :
+  have l := (Nat.card Q).primeFactorsList.length;
+  Finite I ∧ Nat.card I ≤ Nat.card (N ≃* N) ^ l * Nat.card N ^ (l * (l + 1) / 2)
+'SolublePresentation.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SolublePresentation.extensionRels_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SolublePresentation.exists_prime_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SolublePresentation.bounded_soluble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SolublePresentation.fixed_soluble_quotient_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+COLD_PASS

@@ -1,0 +1,5 @@
+# Independent replay note
+
+The primary source checks read the Besche–Eick–O'Brien catalogue, the corrected SmallGrp value at order 1,024, and the prior Li–Qiao eventual theorem. Inspect the written joint allocation before interpreting the comparisons: the same good-form pool is not counted twice.
+
+The replay recomputed the cyclic exact finite upper bounds (233 rows and a minimum 14-bit outward gap), the two cyclic small/tail checks, the elementary exact finite upper bounds (43 rows), the elementary coarse upper bounds (269 rows), and the rational tail and mesh checks. The independent run caught a serialization discrepancy in the tiny-mass equality check: comparing object dumps with integer and string keys sorted in different orders could fail despite equal numbers. The published check compares parsed dictionaries structurally; no numeric input or bound changed. The two inner source manifests and the root manifest authenticate the final staged sources. This is exact arithmetic plus a written proof, not Lean evidence.
