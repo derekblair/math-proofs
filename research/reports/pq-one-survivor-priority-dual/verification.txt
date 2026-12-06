@@ -1,0 +1,38 @@
+{
+  samples: 1000,
+  atoms: 71425,
+  perturbations: 5000,
+  graphs: 1098,
+  certificate: [
+    {
+      ascending: [Array],
+      column: [Array],
+      num: '2067800',
+      den: '18727800'
+    },
+    {
+      ascending: [Array],
+      column: [Array],
+      num: '6370000',
+      den: '18727800'
+    },
+    {
+      ascending: [Array],
+      column: [Array],
+      num: '1372000',
+      den: '18727800'
+    },
+    {
+      ascending: [Array],
+      column: [Array],
+      num: '8918000',
+      den: '18727800'
+    }
+  ],
+  bounds: { lower: 0.9633986529461174, upper: 0.96339868119164 }
+}
+180 rational fixtures: 27572 proper rank subsets, 631 baseline conic blocks
+Lean 4.34.1, exit 0:
+'ConicCuts.positive_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConicCuts.zero_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConicCuts.baseline_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
