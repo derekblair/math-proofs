@@ -1,0 +1,5 @@
+5-edge cut bound; no Petersen Hamilton cycle; 10 hypohamiltonian witnesses
+v, omitted port neighbor a, double singleton neighbor b, matching t: 0 1 4 5
+eight-vertex complementary path: (1, 2, 3, 8, 6, 9, 7, 5)
+all 15 four-port choices with literal disjoint-path certificates
+5-regular 178-vertex graph, literal spanning cycle crossing the five-edge seam four times

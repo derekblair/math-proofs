@@ -1,0 +1,10 @@
+2304 exhaustive binary 2-state models, 1854 yes; 140 weighted random models, 12 yes
+5 20 Counter({'cross': 1917, 'unit entries': 546, 'no live': 34})
+3 4 Counter({'unit entries': 39, 'cross': 17, 'no live': 2})
+343 graphs, 76 matrices, max F 12 max B 3 neutral graph nodes 1718 arcs 0 no cycle
+4 graphs, 4 matrices, max F 7 max B 3 neutral graph nodes 50 arcs 0 no cycle
+5 20 Counter({'cross': 1917, 'unit entries': 546, 'no live': 34})
+3 4 Counter({'unit entries': 39, 'cross': 17, 'no live': 2})
+qualified matrix cell types 399
+supports 9 6
+no cycle 38 0
