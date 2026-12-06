@@ -96,6 +96,9 @@ c_t = 10^{-(0.62t+8)}\qquad(4\le t\le 200)
 \begin{remark}
 The constants $10^{-(0.62t+8)}$ come from Section~\ref{sec:sqf}, which removes the square-root loss from Section~\ref{sec:tgenl2}; that section ports the degree-weighted test and the soft balance of Sections~\ref{sec:weighted} and~\ref{sec:l2} to every $t\ge4$. An independent AI verifier re-derived both sections and re-checked every quoted constant with its own code (dossier \texttt{verify/VERDICT6.md}, \texttt{verify/VERDICT7.md}); they have not been peer reviewed. Every quoted value survives tripling the constant of Lemma~\ref{lem:DS}(3).
 \end{remark}
+\begin{remark}[$t=3$ candidate]
+Section~\ref{sec:sqf3} runs the argument of Section~\ref{sec:sqf} at $t=3$ and gives the \emph{candidate} constant $10^{-10}$ in place of $10^{-11}$ (not independently verified).
+\end{remark}
 \begin{remark}[scope of the $4^{-t}$ rate]
 Proposition~\ref{prop:barrier} (\aiver) and the remark after it show the following, in a specific error model: for test arguments that compare monomial moments with the formal values $S_j$ at a cost of at least $\kappa\eps$ per unit of $\|c\|_1$, the rate $4^{-t}$ cannot be improved beyond constant or $\mathrm{poly}(t)$ factors. Arguments outside this model (operator-norm arguments that avoid the monomial expansion, or arguments not based on $\mathbb R[A]$ tests) are not covered, and polynomial gains are not excluded.
 \end{remark}
@@ -603,6 +606,18 @@ These values use $\mathrm{Err}_G$ with $7\bar\rho$ (Remark~\ref{rem:rho7}).
 Every value survives tripling the constant of Lemma~\ref{lem:DS}(3). The thresholds are $\eps_0\approx4^{-t}/\mathrm{poly}(t)$. By the remark after Proposition~\ref{prop:barrier}, this is the best possible rate, up to constant or polynomial factors, for test arguments in the error model stated there: monomial moments compared with $S_j$ at a cost of at least $\kappa\eps$ per unit of $\|c\|_1$. The new inequalities were audited exactly at $t=4,5,6$ (about $7.3\cdot10^5$ checks, no violation).
 
 \emph{Status.} An independent AI verifier re-derived Lemmas~A--D and re-checked every quoted constant and the uniform formula with its own code (dossier \texttt{verify/VERDICT7.md}): no fatal error; one gap, inherited from Lemma~\ref{lem:gapprox} and fixed (Remark~\ref{rem:rho7}). With the fix every value above is certified and survives $K_3=132$ and tripling the DS(5) constant; the uniform worst case is $-0.715$ at $K_3=44$ and $-0.217$ at $K_3=132$. The case $t=3$ is not certified by this section. Caveats: $K_3$ ($44$ used, about $20.02$ derived), the DS(5) constant ($1000t$ used, about $259t$ derived), the averaging step of Lemma~$P_t$ and the telescoped bound $W(A_t)\ge j\Dp^{t-1}-\eps'\Delta^t$ are proved by hand. Lemmas~A--D are due in idea to the AI reviewer and were re-derived by us. Not peer reviewed.
+
+\section{The square-root-free argument at $t=3$ (candidate)}
+\label{sec:sqf3}
+Run the argument of Section~\ref{sec:sqf} at $t=3$, with the test $\hat h_3(u)=(1-u^2)(u-\frac14)^2$ of Section~\ref{sec:t3} in place of $h^o_t$. The general-$t$ ingredients specialise as follows (details in \texttt{notes/T3\_SQF.md}):
+\begin{itemize}
+\item The targets are $\tau_N=a_2=\frac12$, $\tau_B=a_3=\frac14$, $x_N=\frac32$, $x_B=-\frac34$. These are the class targets of Section~\ref{sec:l2}, and the per-root bounds reproduce the formal moments $(36,9,2.25,0.5625,1.40625)$ at $\eps=0$.
+\item The set $D$ is empty ($d(v)$ is an empty sum, as in Section~\ref{sec:l2}).
+\item Lemmas A and B have no $t$-dependence beyond the terms $(t-1)\eps$. Lemma~C runs for $k=1,2$. In Lemma~D the sums over $i\le t-2=1$ give $c_\Delta=55/\Delta$ for $\Delta\ge324$.
+\item In $M_1$ the lateral step lies at level $1$ or $2$. In $M_4$, $(A^4)_{vw}\ge\sum_{y\in N(w)\cap B}m(y)$ since $D=\emptyset$. The signs are $c_0,c_2,c_3>0$ (upper bounds) and $c_1,c_4<0$ (lower bounds).
+\item Lemma~\ref{lem:DS} is stated for $t\ge2$. We use $K_3=44$ (or $20.01$, Lemma~\ref{lem:K3}) and the DS(5) constant $1000t=3000$, which is at least the constant $2000$ used in Section~\ref{sec:l2}. $\mathrm{Err}_G$ carries $7\bar\rho$ (Remark~\ref{rem:rho7}).
+\end{itemize}
+\paragraph{Result (candidate).} With $\theta=\frac15$ and $\eta_1=\frac16$ the averaged bound is negative for $\eps\le10^{-9.10}$ ($K_3=44$) and for $\eps\le10^{-8.77}$ ($K_3=20.01$). At $\eps=10^{-10}$ it is $-1.087$ (formal value $-\frac{81}{64}$), and still $-0.772$ with $K_3=132$ and $-1.083$ with the DS(5) constant tripled. This would give $\omega(L(G)^3)\le(\frac32-10^{-10})\Delta^3$, improving the constant $10^{-11}$ of Theorem~\ref{thm:t3}. The value $10^{-9}$ is negative only with $K_3=20.01$, at a margin of a few tenths of an order, so it is only a lead. Exact audits at $t=3$ ($3{,}487{,}396$ checks of every deterministic inequality of Sections~\ref{sec:tgenl2} and~\ref{sec:sqf}, on Odd graph, projective-plane, $C_7$-blow-up and random instances, with $B\neq\emptyset$ at $9{,}003$ roots) found no violation. This section is a \emph{candidate}: the $t=3$ instance of the general-$t$ derivation has been checked step by step and audited, and reviewed by the AI reviewer, but it has not been independently verified.
 
 \section{A $4^{-t}$ barrier for test arguments (\aiver)}
 \label{sec:barrier4t}

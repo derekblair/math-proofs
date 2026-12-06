@@ -1,0 +1,40 @@
+# T3_SQF.md: the SQRT_FREE argument at t = 3 (round 8) — CANDIDATE
+
+**Status: CANDIDATE. Not independently verified, not peer reviewed.** Written 2026-12-06 (PST). Neon review: see below (E934-15).
+
+**Claim (candidate).** For every graph G with maximum degree at most Δ,
+  ω(L(G)³) ≤ (3/2 − 10⁻¹⁰)Δ³.
+This improves the verified 10⁻¹¹ (L2.md, VERDICT5) by one order. Budget at ε = 10⁻¹⁰ (θ = 1/5, η₁ = 1/6, K₃ = 44): **−1.087** (formal value −81/64 = −1.266), threshold ε₀ = 10^-9.10. With the proved K₃ = 20.01 (Lemma K3, already in the paper with its derivation) the threshold is 10^-8.77, a full order above 10⁻¹⁰. Robustness at 10⁻¹⁰: K₃ = 60.03 → −1.029, K₃ = 132 → −0.772, DS(5)×3 → −1.083. All include Err_G with 7ρ̄ (Remark rem:rho7) and c_Δ = 55/Δ.
+**Lead only (not claimed):** 10⁻⁹ holds only with K₃ = 20.01 (−0.50 at θ = 1/5, −0.71 at θ = 1/4), at a 0.2–0.4-order margin, and fails with K₃ = 60.03. So it is not robust.
+
+## What was done
+The SQRT_FREE argument (notes/SQRT_FREE.md, verified for t ≥ 4 in VERDICT7) was run at t = 3. It consists of TGEN_L2 (soft balance, S = V(H), per-root ζ_v, fixed θ) plus Lemmas A–D. The test is the verified t = 3 test ĥ₃(u) = (1−u²)(u−¼)², c = (1/16, −1/2, 15/16, 1/2, −1), instead of h_t^o, which is stated only for odd t ≥ 5. Every general-t ingredient was re-checked at t = 3:
+
+| ingredient | t = 3 check |
+|---|---|
+| Targets | a_k = 1/3 + (2/3)(−1/2)^k: τ_N = a₂ = 1/2, τ_B = a₃ = 1/4, x_N = 3/2, x_B = −3/4. These are exactly L2.md's class targets (L3.2), and the formal moments are S = (36, 9, 2.25, 0.5625, 1.40625). The bounds below reproduce S at ε = 0. |
+| D-set (TGEN_L2 G4) | d(v) ≤ Σ_{m=1}^{t−3}(…) is an empty sum, so D = ∅ and d̄ = 0. This is exactly L2.md's "D = ∅" (L4.4). Audited: T5_Dset at every t = 3 root. |
+| Lemma A (ω linear) | Level-t argument with no t-dependence. Audited (A_qsum, A_W). |
+| Lemma B (identity, L², S_δ, B5) | No t-dependence except the (t−1)ε terms in d₂, d₃ (2ε, 4ε at t = 3). Audited (B_identity exact, B_qdelta, B_edge_d2, B_L2, B_Bhi). |
+| Lemma C (recursion h_k = Ph_{k−1} + u_k + b_k on G-edges) | Runs for k = 1, 2, with (t−1) = 2 in ‖h^b‖₁, Σbad and rem. Exact recursion audited at every k (C_recursion), and m ≤ d_A ≤ w. |
+| Lower side −Σ(a−τ) (TGEN_L2 G5 (3.4)) | The non-class levels ≤ t−2 = {0, 1} have 1 + Δ ≤ 1.01Δ vertices, which gives the 1.01/Δ term. L2.md's t = 3 form (1.5ρ + R₂ + 2/Δ + Lw/2) is sharper in ρ; the general form is used here, which is conservative. |
+| e_P (bad steps) | e_up ≤ Δ|N₁| ≤ Δ² = Δ^{t−1}. The other pieces have no t-dependence. Audited (T4_*). |
+| Per-root M₀, M₁ (edge lemma), M₂ = M_{t−1}, M₃ = M_t, M₄ = M_{t+1} | The derivations are t-generic. M₁: one lateral step at level ℓ ∈ {1, 2}, giving (t−1)ζ = 2ζ. M_t: (A³)_{vy} = w + r on B. M₄: (A⁴)_{vw} ≥ Σ_{y∈N(w)∩B} m(y), since D = ∅, as in L2.md L4.4. Envelope \|x\| ≤ 6 + λ_C from the identity x = 3(a−κ₂(v)) + 3(a−κ₂(w)) + 3a + κ₂(w) + κ₃(w), audited (X_upper, X_lower). |
+| Signs | c₀, c₂, c₃ > 0 take upper bounds; c₁, c₄ < 0 take lower bounds (same pattern as odd t). |
+| Lemma D (c_Δ = 55/Δ) | The sums over i ≤ t−2 = 1 give (3 + 2/(Δ−2))(Δ/4)/(1−4/Δ)·64/Δ² ≤ 48.71/Δ for Δ ≥ 324, and the marginal corrections are 6·1.01/Δ since k_{≤1} = 1 + Δ ≤ 1.01Δ. So Lemma D holds at t = 3 as stated. |
+| Err_G | Σ\|c_j\| = 2.875, (6.2 + X_m)(55/Δ + 7ρ̄_S), with the 3ρ(v) + 4ρ(w) form of (1.2). |
+| Globalisation | Lemma DS is stated for t ≥ 2. K₃: 44 (hand, all t) or 20.01 (Lemma K3, t = 3, in the paper). DS(5): 1000t = 3000 ≥ the t = 3 constant 2000 used in L2. Small Δ: DS(1) gives Δ ≥ 1/(2ε), and the budget uses 1/Δ ≤ 2ε. |
+| Side conditions | (1−θ)(1−ζ*) ≥ 0.737, ζ* ≤ 1/20, η₁ ≤ min(2θ, 1/6), λ_C ≤ 0.1, S_δ,cap ≤ 0.05, bal_pos, ω_cap ≤ 1, ε ≤ 1/216000, ρ ≤ 3.1, ζ₀ < ζ*, 1/Δ ≤ 1/324. All hold at the quoted points. |
+
+## Exact audits at t = 3 (scripts/sqf3/sqf3_audit.py)
+The SQRT_FREE audit, which includes every TGEN_L2 check, was run with t = 3 families: Odd graph O₄, PG(2,2) and PG(2,3) incidence graphs, C₇ blow-ups, Petersen, plus random subgraphs and perturbations, random regular graphs and greedy t-cliques.
+- seed 41: 405 instances, 1,243,447 checks, 0 violations;
+- seed 42: 706 instances, 2,243,949 checks, 0 violations.
+In total 3,487,396 exact checks with 0 violations. B is nonempty at 9,003 audited roots, so the Lemma A–C checks are exercised.
+
+## Scripts and logs
+scripts/sqf3/: sqf3_budget.py (the SQRT_FREE budget with the t = 3 test; general-t formulas at t = 3), table3.log, robust3.log, audit3_s41.log, audit3_s42.log.
+
+## Caveats
+- The per-root and Lemma C derivations are the general-t ones, verified for t ≥ 4 (VERDICT6/7). Their t = 3 instance is checked here by re-reading each step (table above) and by exact audits; it has not been independently verified.
+- K₃ = 44 is hand-derived (Lemma K3 proves 20.01 at t = 3). The quoted 10⁻¹⁰ holds with either, and with K₃ = 132.
