@@ -53,7 +53,11 @@ Proof.
 - Robustness ratios: |K4| / (the same sum with |c_j|) → 0.120 (walk-weighted). With |ψψ| inside G as well, |K4| / that sum = 0.0111, 0.0139, 0.0145, 0.0147, 0.01474 at Δ = 64 … 16384, tending to 81/5491 ≈ 0.01475.
   These are Δ-INDEPENDENT. G_ψ(h)/G_|ψ|(h) → (1, −3/5, 3/11, −1/7): no cancellation.
 - Real graphs (K4 must be ≥ 0), as K4/(nΔ⁴): O4 2.08e−3, PG(2,3) 9.48e−4, PG(2,5) 2.90e−4, PG(2,7) 1.56e−4, Witt 1.75e−4. All positive, as they must be (k4_verify.log).
-- Neon also claims (NOT verified by me): degree 4 is the minimum degree of a Δ-independent polynomial test with Φ < 0 (Markov–Lukács), and the test A_−/Δ gives Φ = −80.
+- Neon's two further claims, VERIFIED in round D (neon_claims_verify.py):
+  - Minimum degree 4. Analytically: Φ((1−u)(u−a)²) = 48(4a−1)², Φ((1+u)(u−a)²) = 80(4a−1)², Φ(1±u) = 768/1280 and Φ(1−u²) = 960, so by Markov–Lukács every degree ≤ 3 polynomial h ≥ 0 has Φ(h) ≥ 0. Also checked against the exact spectral sums at Δ = 65536.
+  - Φ(A_−/Δ) → −80: −49.6, −72.2, −78.0 at Δ = 256, 4096, 65536, converging like Δ^{−1/2}.
+  - Caveat: A_− is not a polynomial in A, so its statistics are not local walk counts and it cannot be used in the local stability chain. A larger |Φ| does not by itself widen the usable tolerance.
+- The best degree-4 test for the per-root first-order form is h ∝ (1−u²)(u−0.187)², with tolerance 0.1345 vs 0.120 for Neon's h (k4_optimize.py).
 
 **Conditional Theorem K′ (the missing hypothesis, now at constant precision).** Let H be a t=3 configuration with |E(H)| ≥ (3/2 − ε)Δ³, let C be its core (Theorem G), and let G be the distance graph on C.
 Define the statistics T_j := Σ_{v,w∈C} G_ψ(v,w)²(A^j)_{vw} (j = 0, …, 4) and their formal values T_j^f = n Σ_h k_h G_ψ(h)² W_j(h).
@@ -64,7 +68,8 @@ So the obstruction is no longer a precision barrier. The open step is a FIRST-OR
 - Spelled out: T_j = Σ_{x,y,v,w} ψ(vx)ψ(wx)ψ(vy)ψ(wy)(A^j)_{vw}, i.e. counts of configurations (x, y, v, w-walk) with all distances ≤ 3.
 - Lemma S and Theorem G control only rooted local layer structure (2-point at scale ≤ 2 plus types). The dominant terms need N_22, N_23, N_33 for pairs at distance 2 and 3 to relative accuracy ~1%,
   which is information about 3-point distance profiles at scale 3 that none of our lemmas yet provides.
-- This is the precise next target. It is NOT proved, and nothing below 3/2 is claimed.
+- Round D (T_STABILITY.md): a CANDIDATE proof that local stability does give a per-root version of (PP′_τ) (Lemma P: L¹ concentration of N_22 from rooted counts).
+  This yields |E(H)| ≤ (3/2 − 2.8·10⁻⁴⁴)Δ³. It is audited and Neon-reviewed, but NOT yet independently re-derived, so it is not claimed as proved.
 
 ## Bottom line
 - Verified: the cluster repair (restricted-U detail plus the E934-4 scale fix) and Theorem D (≤ 3/α⁴ + o(1) eigenvalues of size ≥ αΔ).
