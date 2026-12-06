@@ -2,7 +2,7 @@
 
 **Theorem.** Let G be a finite group with cyclic Sylow 2-subgroups, including odd-order groups. Every connected simple cubic right Haar graph on G has a simple cycle of power-of-two length. More generally, a simple bi-Cayley graph over G has such a cycle whenever each vertex has at least three neighbors in the other orbit. This is a paper deduction using the earlier odd two-orbit theorem and cyclic-abelianization Haar motifs, with new exact quotient charts.
 
-**Companion result.** The ordinary two-rail graph with two noninvolutive marks and the identity matching has the same conclusion when G has cyclic Sylow 2 and noncyclic abelianization. When |G| is twice odd, it also has the conclusion whenever both rail marks are outside the unique odd subgroup, regardless of the abelianization.
+**Companion result.** The ordinary two-rail graph with two noninvolutive marks u,v and the identity matching has the same conclusion when ⟨u,v⟩=G (equivalently, the graph is connected) and G has cyclic Sylow 2 and noncyclic abelianization. When |G| is twice odd, it also has the conclusion whenever both rail marks are outside the unique odd subgroup, regardless of the abelianization.
 
 ## Keep the full 2-part in the quotient
 
@@ -26,7 +26,7 @@ Thus every noncyclic-abelianization case has an odd-kernel quotient with a usabl
 
 ## Companion two-rail cases
 
-For noncyclic abelianization, use the same quotient Q and ordered basis, swapping the rails if needed so the first mark is odd. The second 2-primary image b may have either parity. Distinct inverse signs survive in Q because both p-coordinates have odd order p. The replay has integral equal-arm-8 theta charts for p=3 with each parity of b, injective already on C2×C3². At all p≥5 one chart works for either parity and all d by widths 3 and 3. Apply odd-deck lifting. This does not require the arbitrary odd cover theorem for the four-vertex doubled square or looped path.
+When ⟨u,v⟩=G and G has cyclic Sylow 2 and noncyclic abelianization, use the same quotient Q and ordered basis, swapping the rails if needed so the first mark is odd. The second 2-primary image b may have either parity. Distinct inverse signs survive in Q because both p-coordinates have odd order p. The replay has integral equal-arm-8 theta charts for p=3 with each parity of b, injective already on C2×C3². At all p≥5 one chart works for either parity and all d by widths 3 and 3. Apply odd-deck lifting. This does not require the arbitrary odd cover theorem for the four-vertex doubled square or looped path.
 
 Now assume |G| is twice odd and both marks are outside U. If G has a nonabelian odd quotient, take a minimal nonabelian odd quotient Q₀. The ordered marks generate Q₀, so neither vanishes. The earlier odd proof supplies a literal motif in the marked two-rail graph of such a minimal quotient, or in a further noncyclic marked seed quotient used in that proof. Keep the 2-part by projecting G onto the product of the odd seed quotient and C2. The map is onto because its projections are onto and the factor orders are coprime. Each rail edge toggles the new sheet, while a matching edge toggles the rail layer. Thus the change in sheet plus rail layer equals path length modulo 2. Even barbell loops close, and all equal theta arms from the same start land in one sheet over the same endpoint. The motif survives intact, and the remaining deck is odd.
 
