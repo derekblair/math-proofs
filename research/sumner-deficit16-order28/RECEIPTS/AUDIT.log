@@ -1,0 +1,2 @@
+all literals 100879 independently enumerated median patterns {5: 17, 3: 2, 4: 4, 6: 108, 7: 1343} passes 100879 hist {5: 15191, 3: 44996, 4: 40462, 6: 222, 7: 8} model/tree checks 544807 open 0
+SINGLE14 HOST53 EXACT PASS

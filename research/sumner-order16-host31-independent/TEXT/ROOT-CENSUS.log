@@ -1,0 +1,17 @@
+README.md: OK
+PROOF.md: OK
+census16.js: OK
+CENSUS.log: OK
+scan16-robust.cpp: OK
+scan16-csp.cpp: OK
+adaptive16-robust.js: OK
+run-shard.sh: OK
+wide.sh: OK
+median-count.cpp: OK
+audit16.py: OK
+replay.sh: OK
+OUTPUT.sha256: OK
+AUDIT.log: OK
+SOLVER-PREFLIGHT.sha256: OK
+{"n":15,"validation":["1376","5743","24635"],"entireAbsolute":"50235931","entireReversal":"25119554","windowAbsolute":"41196532","windowFixed":"2508","windowReversal":"20599520","leafWindow":[{"l":6,"count":"13317470","fixed":"1298","reversal":"6659384"},{"l":7,"count":"14310512","fixed":"0","reversal":"7155256"},{"l":8,"count":"9085516","fixed":"928","reversal":"4543222"},{"l":9,"count":"3512568","fixed":"0","reversal":"1756284"},{"l":10,"count":"837421","fixed":"255","reversal":"418838"},{"l":11,"count":"122336","fixed":"0","reversal":"61168"},{"l":12,"count":"10709","fixed":"27","reversal":"5368"}]}
+{"n":16,"entireAbsolute":"240872654","entireReversal":"120441076","windowAbsolute":"160341980","windowFixed":"4378","windowReversal":"80173179","allLeaves":[{"l":2,"absolute":"16384","fixed":"128","reversal":"8256"},{"l":3,"absolute":"513248","fixed":"0","reversal":"256624"},{"l":4,"absolute":"5087232","fixed":"1400","reversal":"2544316"},{"l":5,"absolute":"22590864","fixed":"0","reversal":"11295432"},{"l":6,"absolute":"52322280","fixed":"3584","reversal":"26162932"},{"l":7,"absolute":"68922208","fixed":"0","reversal":"34461104"},{"l":8,"absolute":"54502574","fixed":"3134","reversal":"27252854"},{"l":9,"absolute":"26762632","fixed":"0","reversal":"13381316"},{"l":10,"absolute":"8304588","fixed":"1090","reversal":"4152839"},{"l":11,"absolute":"1633720","fixed":"0","reversal":"816860"},{"l":12,"absolute":"201180","fixed":"154","reversal":"100667"},{"l":13,"absolute":"15078","fixed":"0","reversal":"7539"},{"l":14,"absolute":"650","fixed":"8","reversal":"329"},{"l":15,"absolute":"16","fixed":"0","reversal":"8"}]}

@@ -1,0 +1,6 @@
+import TwoSatellites
+#check @HubEmbedding.two_satellites_two_n_sub_five
+#print HubEmbedding.TwoSatelliteArc
+#print axioms HubEmbedding.two_satellites_two_n_sub_five
+#print axioms HubEmbedding.two_satellite_seats
+#print axioms HubEmbedding.low_side_cross_count
