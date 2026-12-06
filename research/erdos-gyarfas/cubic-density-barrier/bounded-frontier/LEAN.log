@@ -1,0 +1,3 @@
+'StrandBudget.prefix_budget' depends on axioms: [propext, Quot.sound]
+'StrandBudget.bad_positions_budget' depends on axioms: [propext, Quot.sound]
+'StrandBudget.private_incidence_at_least_ten' depends on axioms: [propext, Quot.sound]

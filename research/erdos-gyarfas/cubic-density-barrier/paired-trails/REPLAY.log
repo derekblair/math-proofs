@@ -1,0 +1,3 @@
+Simultaneous shorten+lengthen actual simple C12 checked; all lengths [3, 11, 12, 13]
+Figure-eight actual simple C16 checked; simple-M windows [3, 6, 7, 11, 12, 13] all lengths [3, 6, 7, 11, 12, 13, 16, 17]
+500 deterministic controls: actual and all admissible trail spectra agree exactly

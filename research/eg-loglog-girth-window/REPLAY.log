@@ -1,0 +1,6 @@
+1093 literal chord-pair controls at girth ≥8r
+literal off-C interior and shared-endpoint controls: PASS
+Early-leaf-parity failure audited; first-entry port invariant checked
+4680 exact parity-pair classes and every pair-boundary prefix
+Static-port disjoint branch counts: PASS
+1000 literal triangle-free graphs, locally maximal flips and degree-two discharge controls

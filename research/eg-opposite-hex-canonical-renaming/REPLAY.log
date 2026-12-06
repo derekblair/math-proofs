@@ -1,0 +1,4 @@
+Lean 4.27.0 full stdin replay exit status 0.
+canonical_two_extensions, normalized_face_in_atlas, extend_inj: only [propext, Classical.choice, Quot.sound].
+ring_reflect: [propext].
+nodup_of_image: [propext, Quot.sound].

@@ -1,0 +1,2 @@
+n= 15 factorisations= [680, 652] min allowed degree= [(0, 282), (1, 678), (2, 372)]
+surviving prefix factor multiplicity= [(1, 6), (2, 68), (89, 6)] terminal cycles= [(8, 676)] fifth allowed= []

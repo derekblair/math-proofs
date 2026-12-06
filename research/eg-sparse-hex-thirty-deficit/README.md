@@ -1,0 +1,7 @@
+# Formal sparse-hexagon 30-deficit criterion
+
+For a finite simple cubic graph of ordinary girth at least five, let c6 be the graph's undirected six-cycle census, c the number of connected components, and gamma the minimum finite signed combinatorial Euler cost defined in the preceding package. Lean proves that n>6c6+30(gamma−2c) forces a literal simple C8 or C16. The actual C6-free specialization is a separate Lean declaration. No orientability or given facial boundary list is assumed, and equivalence with minimum topological Euler genus is not formalized. This strengthens the documented sparse-hexagon criterion when either cycle length is acceptable; the 50-deficit criterion still gives C8 alone.
+
+The proof normalizes actual heptagon-side mates, uses the proper pentagon/heptagon intersection test and simultaneously substitutes disjoint length-four ears to form a simple C16. 5/7 finite atlas checks inherit explicit compiler trust through the signed base; the geometry and formal graph transfer are ordinary Lean. LOCAL-BARRIER.md addresses why two separated pentagon ears alone cannot give a universal cap-one argument. This does not prove the full Erdős–Gyárfás conjecture.
+
+Use the pinned Lean/Mathlib environment and run `bash replay.sh`. The case-local exact JS control needs Node.js. The preexisting signed base directories are resolved as repository siblings; documented overrides allow using exact local copies.
