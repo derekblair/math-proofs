@@ -23,12 +23,12 @@ part=[]
 for j,k,w in jobs:
     prefix=f'{j}-{k}'
     q=root/'results'
-    full=[read(p) for p in (q/f'{prefix}-0-1-{v}.log' for v in ('m31-packed-cache','m31-right-xor-gate','m31-orbit-mask','m31-phase-table')) if p.is_file()]
+    full=[read(p) for p in (q/f'{prefix}-0-1-{v}.log' for v in ('m31-packed-cache','m31-right-xor-gate','m31-orbit-mask','m31-phase-table','m31-right-three-planes')) if p.is_file()]
     if full: assert all(samedomain(full[0],x) for x in full[1:]),prefix
     partition=None
     for n in (2,4,8,16,32,64,128):
         groups=[]
-        for variant in ('m31-right-xor-gate','m31-orbit-mask','m31-phase-table'):
+        for variant in ('m31-right-xor-gate','m31-orbit-mask','m31-phase-table','m31-right-three-planes'):
             files=[q/f'{prefix}-{s}-{n}-{variant}.log' for s in range(n)]
             pp={s:read(p) for s,p in enumerate(files) if p.is_file()}
             if pp and len(pp)<n:part.append((j,k,len(pp),n,variant))

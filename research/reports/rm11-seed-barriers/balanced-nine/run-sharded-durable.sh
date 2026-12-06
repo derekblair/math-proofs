@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 j=${1:?chart};k=${2:?corrections};w=${3:?weight};n=${4:?shards}; v=${5:-m31-orbit-mask}
-case "$v" in m31-orbit-mask|m31-phase-table) ;; *) exit 2;; esac
+case "$v" in m31-orbit-mask|m31-phase-table|m31-right-three-planes) ;; *) exit 2;; esac
 [[ "$j:$k:$w:$n" =~ ^[0-9]+:1[012]:[0-9]+:[0-9]+$ ]]
 ((n>=1 && n<=128 && (n & (n-1))==0))
 grep -qx "$j $k $w" k10-12/local.jobs

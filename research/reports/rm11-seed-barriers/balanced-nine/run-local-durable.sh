@@ -7,7 +7,7 @@ for i in "$J" "$K" "$W" "$H" "$N";do [[ "$i" =~ ^[0-9]+$ ]] || exit 2;done
 (( N>=1 && N<=128 && (N & (N-1))==0 && H<N ))
 grep -qx "$J $K $W" k10-12/local.jobs
 V=${6:-m31-orbit-mask}
-case "$V" in m31-orbit-mask|m31-phase-table) ;; *) exit 2;; esac
+case "$V" in m31-orbit-mask|m31-phase-table|m31-right-three-planes) ;; *) exit 2;; esac
 block_size=${MEAN_BLOCK_SIZE:-8192}
 [[ "$block_size" =~ ^[1-9][0-9]*$ ]]
 F="k10-12/rep-11-7-$J.base"
@@ -21,7 +21,7 @@ if [[ ! -d "$root/sealed" ]];then
  t=$(mktemp -d "$root/stage.XXXXXX")
  trap 'rm -rf "$t"' EXIT
  opt=(env PHASE_PREFIX=1 RIGHT_START_GATE=1 RIGHT_XOR_GATE=1 ORBIT_MASKS=1)
- if [[ "$V" = m31-phase-table ]];then opt+=(PHASE_TABLE=1);fi
+ if [[ "$V" = m31-phase-table || "$V" = m31-right-three-planes ]];then opt+=(PHASE_TABLE=1);fi
  "${opt[@]}" bin/"$V" 7 "$K" 12 "$H" "$N" <"$F" 2>"$t/local.err" |
  awk -v a="$t/local" '/^terminal /{print >a;next}{print}' | (cat "$F";cat) |
    bin/orbits12wide 7 "$W" "$K" 12 11 >"$t/pins" 2>"$t/orbit"
