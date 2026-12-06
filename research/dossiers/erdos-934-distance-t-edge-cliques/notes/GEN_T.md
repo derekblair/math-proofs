@@ -1,7 +1,7 @@
 # #934 for general t ≥ 3: the Krein/Schur argument beyond t = 3 (Round E, 2026-12-05)
 STATUS: the §1–§3 formal statements are PROVED. They are elementary derivations, checked to 120 digits by gen_t/check_formal.py, krein_t.py and phi_lp.py.
 - Neon E934-6 (ai_reviews/E934_6.md) re-derived them analytically and found them OK.
-§4 (the stability chain for t ≥ 4) is a PROOF PLAN whose components are identified; it is NOT a proof.
+§4 (the stability chain for t ≥ 4) is a PROOF PLAN whose components are identified; it is NOT a proof. **It has now been carried out in T_GEN.md (Theorem T_t, CANDIDATE: c_t > 0 for every t ≥ 4, e.g. c₄ = 10⁻³⁹, c₅ = 10⁻⁴⁵, and c_t = 10^{−(4.4t+25)} for 4 ≤ t ≤ 200; Neon E934-7: no fatal errors, fixable gaps applied).**
 - Neon E934-6 found 3 fixable gaps in the plan. They are applied below and marked [E934-6].
 §5 (a better t=3 constant, 10⁻³⁶) is VERIFIED (verify/VERDICT2.md). It relies on the hand-derived DS step-3 constant being ≤ ≈123 (the verifier re-derived it as ≈37; 44 is used). Not peer reviewed.
 
