@@ -1,0 +1,36 @@
+all cyclic outer matchings 133
+valid cyclic starter pairs and interior partitions 176
+resolutions modulo units 28
+0001.sts masks=0 parallel=1261
+0002.sts masks=0 parallel=1144
+0003.sts masks=0 parallel=1105
+0004.sts masks=39 max-trans=1 parallel=1144 total-trans=39
+0005.sts masks=78 max-trans=1 parallel=1001 total-trans=78
+0006.sts masks=0 parallel=1105
+0007.sts masks=0 parallel=1001
+0008.sts masks=0 parallel=1079
+0009.sts masks=13 max-trans=1 parallel=1027 total-trans=13
+0010.sts masks=26 max-trans=1 parallel=1092 total-trans=26
+0011.sts masks=13 max-trans=1 parallel=1066 total-trans=13
+0012.sts masks=0 parallel=1001
+0013.sts masks=13 max-trans=1 parallel=923 total-trans=13
+0014.sts masks=13 max-trans=1 parallel=1664 total-trans=13
+0015.sts masks=0 parallel=1300
+0016.sts masks=0 parallel=1066
+0017.sts masks=78 max-trans=1 parallel=1066 total-trans=78
+0018.sts masks=0 parallel=1066
+0019.sts masks=0 parallel=1066
+0020.sts masks=0 parallel=1300
+0021.sts masks=0 parallel=962
+0022.sts masks=0 parallel=1092
+0023.sts masks=0 parallel=1469
+0024.sts masks=0 parallel=1183
+0025.sts masks=39 max-trans=1 parallel=1092 total-trans=39
+0026.sts large=13 masks=13 max-trans=12 parallel=1469 total-trans=156
+0027.sts masks=39 max-trans=1 parallel=1443 total-trans=39
+0028.sts masks=0 parallel=1443
+total 28 sum-fields {'parallel': 32630, 'masks': 364, 'total-trans': 507, 'max-trans': 22, 'large': 13} positive lines 0
+PASS 13 high-count masks form one translation orbit; true maximum per mask = 12
+'DoubledThirteen.no_transversal_through_blocker' depends on axioms: [propext]
+'DoubledThirteen.cyclic_role_action' depends on axioms: [propext]
+'DoubledThirteen.one_large_mask_orbit' does not depend on any axioms
