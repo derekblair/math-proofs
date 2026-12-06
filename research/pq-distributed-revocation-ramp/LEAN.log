@@ -1,0 +1,8 @@
+'RevocationCut.optimalRampWidth' depends on axioms: [propext, Quot.sound]
+'RevocationCut.optimalRawShareBound' depends on axioms: [propext, Quot.sound]
+'RevocationCut.negativeCut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RevocationCut.leakyCut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RevocationCut.feasibleIff' depends on axioms: [propext, Quot.sound]
+'RevocationCut.arbitraryPendingNeedsAll' depends on axioms: [propext, Quot.sound]
+'RevocationCut.arbitraryPendingNotFaultAvailable' depends on axioms: [propext, Quot.sound]
+'RevocationCut.counterScheduleCounts' depends on axioms: [propext, Classical.choice, Quot.sound]

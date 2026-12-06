@@ -1,0 +1,2 @@
+bounded-shift DP vs independent exhaustive optimum: 1016
+alternating exact construction and DP cases: 512; n=8192 rank-1 optimum 2732

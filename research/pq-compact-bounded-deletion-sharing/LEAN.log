@@ -1,0 +1,4 @@
+'CompactRook.grantPasses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactRook.spillBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactRook.deletionLadder' depends on axioms: [propext, Quot.sound]
+'CompactRook.worked' does not depend on any axioms
