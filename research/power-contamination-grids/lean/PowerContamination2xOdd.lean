@@ -915,8 +915,42 @@ theorem conj2_exists (k : ℕ) (hk : 1 ≤ k) :
   simp only [mem_filter, mem_univ, true_and] at hS
   exact ⟨S, hS.2, hS.1⟩
 
+/-! ## Specification hardening (audit follow-up) -/
+
+/-- off-grid cells are never contaminated, so `Threat` reading `C` outside the grid is harmless -/
+theorem contam_in_grid {n m : ℕ} (S : Finset (Fin n × Fin m)) {i j : ℕ} (h : Contam S i j) :
+    i < n ∧ j < m := by
+  have := h (fun a b => a < n ∧ b < m ∧ Contam S a b)
+    (fun a b hab => ⟨(InS_bound hab).1, (InS_bound hab).2, InS_contam S hab⟩)
+    (fun a b ha hb hT => ⟨ha, hb, contam_closed S a b ha hb
+      (Threat_mono (fun _ _ hc => hc.2.2) hT)⟩)
+  exact ⟨this.1, this.2.1⟩
+
+/-- optimal (minimum-cardinality) contaminating sets -/
+def Optimal {n m : ℕ} (S : Finset (Fin n × Fin m)) : Prop :=
+  Contaminating S ∧ ∀ T : Finset (Fin n × Fin m), Contaminating T → S.card ≤ T.card
+
+/-- **Conjecture 2, single statement**: `α_{2,2k+1} = (k+1)(3k+2)2^(k-1)` for `k ≥ 1`. -/
+theorem conj2_alpha (k : ℕ) (hk : 1 ≤ k) :
+    (univ.filter (fun S : Finset (Fin 2 × Fin (2*k+1)) => Optimal S)).card
+      = (k+1)*(3*k+2)*2^(k-1) := by
+  rw [← conj2_count k hk]
+  congr 1
+  ext S
+  simp only [mem_filter, mem_univ, true_and]
+  constructor
+  · rintro ⟨hS, hmin⟩
+    obtain ⟨T, hT, hTc⟩ := conj2_exists k hk
+    have := hmin T hT
+    have := conj2_lower k S hS
+    exact ⟨by omega, hS⟩
+  · rintro ⟨hc, hS⟩
+    exact ⟨hS, fun T hT => by have := conj2_lower k T hT; omega⟩
+
 end PC2F
 
 #print axioms PC2F.conj2_lower
 #print axioms PC2F.conj2_exists
 #print axioms PC2F.conj2_count
+#print axioms PC2F.conj2_alpha
+#print axioms PC2F.contam_in_grid

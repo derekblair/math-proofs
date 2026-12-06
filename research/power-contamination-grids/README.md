@@ -54,3 +54,28 @@ The concluding section names settling both conjectures as an open direction.
   2509.12756, Mehiri, A084857 or "power contamination". GitHub issue search there for "contamination" and "Mehiri" also had no relevant hits.
 
 Nothing has been sent to the authors or posted anywhere.
+
+## Specification audit and priority re-check (2026-12-06)
+* **Specification audit** (SPEC_AUDIT.md). An independent AI auditor (agy) compared the Lean definitions with §2.1 of
+  arXiv:2509.12756v3. It checked:
+  * rules (a)–(h) under the 1-indexed → 0-indexed shift;
+  * equivalence with conditions (i)/(ii), including truncated neighbourhoods at boundary cells;
+  * off-grid cells;
+  * equivalence with Algorithm 1;
+  * orientation, k ranges and Schröder indexing.
+
+  Verdict: **FAITHFUL**, with no discrepancies. It suggested only optional hardening, which is now in the Lean files:
+  * `contam_in_grid`: off-grid cells are never contaminated, so `Threat` reading outside the grid is harmless.
+  * `Optimal`, plus the single-statement theorems `PC2F.conj2_alpha` and `PCBox.conj3_alpha`
+    (#optimal sets = the conjectured formula).
+  * `conj3_exists` and `schroeder_pos`.
+
+  Still not formalized in Lean: the bridges to conditions (i)/(ii) and to Algorithm 1. They are argued in SPEC_AUDIT.md.
+* **Priority re-check** (2026-12-06, 14:00 PST):
+  * arXiv full-text search ("power contamination"): only the source paper (v3).
+  * Semantic Scholar: no citing papers.
+  * trureturing.org conjecture index and the-omega-institute/trureturing issues: no entry.
+  * X: no posts.
+  * emergentmind still lists Conjecture 3 as open.
+
+  No prior or parallel settlement was found.

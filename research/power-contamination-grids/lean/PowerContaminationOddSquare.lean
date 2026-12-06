@@ -1643,6 +1643,51 @@ theorem conj3_count (k : ℕ) :
     ext p
     rw [mem_iff_InS, mem_iff_InS, InS_cfg k L hperm, hInS]
 
+/-! ## Specification hardening (audit follow-up) -/
+
+/-- off-grid cells are never contaminated, so `Threat` reading `C` outside the grid is harmless -/
+theorem contam_in_grid {n m : ℕ} (S : Finset (Fin n × Fin m)) {i j : ℕ} (h : Contam S i j) :
+    i < n ∧ j < m := by
+  have := h (fun a b => a < n ∧ b < m ∧ Contam S a b)
+    (fun a b hab => ⟨(InS_bound hab).1, (InS_bound hab).2, InS_contam S hab⟩)
+    (fun a b ha hb hT => ⟨ha, hb, contam_closed S a b ha hb
+      (Threat_mono (fun _ _ hc => hc.2.2) hT)⟩)
+  exact ⟨this.1, this.2.1⟩
+
+theorem schroeder_pos (k : ℕ) : 0 < SepPerm.schroeder k := by
+  induction k with
+  | zero => rw [SepPerm.schroeder_zero]; omega
+  | succ k ih => rw [SepPerm.schroeder_succ]; omega
+
+theorem conj3_exists (k : ℕ) :
+    ∃ S : Finset (Fin (2*k+1) × Fin (2*k+1)), Contaminating S ∧ S.card = k + 1 := by
+  have hpos : 0 < ((Finset.univ : Finset (Finset (Fin (2*k+1) × Fin (2*k+1)))).filter
+      (fun S => S.card = k + 1 ∧ Contaminating S)).card := by rw [conj3_count]; exact schroeder_pos k
+  obtain ⟨S, hS⟩ := Finset.card_pos.mp hpos
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hS
+  exact ⟨S, hS.2, hS.1⟩
+
+/-- optimal (minimum-cardinality) contaminating sets -/
+def Optimal {n m : ℕ} (S : Finset (Fin n × Fin m)) : Prop :=
+  Contaminating S ∧ ∀ T : Finset (Fin n × Fin m), Contaminating T → S.card ≤ T.card
+
+/-- **Conjecture 3, single statement**: `α_{2k+1,2k+1} = r_k` (large Schröder numbers). -/
+theorem conj3_alpha (k : ℕ) :
+    ((Finset.univ : Finset (Finset (Fin (2*k+1) × Fin (2*k+1)))).filter
+      (fun S => Optimal S)).card = SepPerm.schroeder k := by
+  rw [← conj3_count k]
+  congr 1
+  ext S
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨hS, hmin⟩
+    obtain ⟨T, hT, hTc⟩ := conj3_exists k
+    have := hmin T hT
+    have := conj3_lower k S hS
+    exact ⟨by omega, hS⟩
+  · rintro ⟨hc, hS⟩
+    exact ⟨hS, fun T hT => by have := conj3_lower k T hT; omega⟩
+
 end PCBox
 
 #print axioms SepPerm.card_SepF
@@ -1651,3 +1696,6 @@ end PCBox
 #print axioms PCBox.thmB
 #print axioms PCBox.conj3_lower
 #print axioms PCBox.conj3_count
+#print axioms PCBox.conj3_alpha
+#print axioms PCBox.conj3_exists
+#print axioms PCBox.contam_in_grid
