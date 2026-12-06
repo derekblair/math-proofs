@@ -1,0 +1,106 @@
+files: 105
+decide uses: 6716
+   6733 by decide
+      5 (by decide : 3 ≤ 4)
+      1 (by decide : 3 ≤ 8)
+      1 (by decide : 1 ≤ 7)
+      1 (by decide : (5 : Fin 7)
+      1 (by decide : (4 : Fin 7)
+      1 (by decide : (3 : Fin 7)
+      1 (by decide : (2 : Fin 7)
+      1 (by decide : (1 : Fin 7)
+      1 (by decide : (0 : Fin 7)
+HYGIENE PASS (0 sorry/admit/native_decide/axiom/unsafe)
+set_option lines:
+  K4D11/Acct.lean:18:set_option linter.unusedVariables false
+  K4D11/Acct.lean:19:set_option linter.unusedTactic false
+  K4D11/Acct.lean:20:set_option linter.unreachableTactic false
+  K4D11/Arith_D11.lean:18:set_option linter.unusedVariables false
+  K4D11/Arith_D11.lean:19:set_option linter.unusedTactic false
+  K4D11/Arith_D11.lean:20:set_option linter.unreachableTactic false
+  K4D11/Cell43S.lean:20:set_option linter.unusedVariables false
+  K4D11/Cell43S.lean:21:set_option linter.unusedTactic false
+  K4D11/Cell43S.lean:22:set_option linter.unreachableTactic false
+  K4D11/Cell43S.lean:23:set_option linter.unusedSimpArgs false
+  K4D11/Cell52.lean:22:set_option linter.unusedVariables false
+  K4D11/Cell52.lean:23:set_option linter.unusedTactic false
+  K4D11/Cell52.lean:24:set_option linter.unreachableTactic false
+  K4D11/CellGen.lean:17:set_option linter.unusedTactic false
+  K4D11/CellGen.lean:18:set_option linter.unreachableTactic false
+  K4D11/CellGen.lean:21:set_option linter.unusedVariables false
+  K4D11/Ex11_34.lean:22:set_option linter.unusedVariables false
+  K4D11/Ex11_34.lean:23:set_option linter.unusedTactic false
+  K4D11/Ex11_34.lean:24:set_option linter.unreachableTactic false
+  K4D11/Ex9_24.lean:19:set_option linter.unusedVariables false
+  K4D11/Ex9_24.lean:20:set_option linter.unusedTactic false
+  K4D11/Ex9_24.lean:21:set_option linter.unreachableTactic false
+  K4D11/HC7Base.lean:15:set_option linter.unusedVariables false
+  K4D11/HC7Base.lean:16:set_option linter.unusedTactic false
+  K4D11/HC7Base.lean:17:set_option linter.unreachableTactic false
+  K4D11/HC7Fin.lean:19:set_option linter.unusedVariables false
+  K4D11/HC7Fin.lean:20:set_option linter.unusedTactic false
+  K4D11/HC7Fin.lean:21:set_option linter.unreachableTactic false
+  K4D11/HC7S_0.lean:15:set_option linter.unusedVariables false
+  K4D11/HC7S_0.lean:16:set_option linter.unusedTactic false
+  K4D11/HC7S_0.lean:17:set_option linter.unreachableTactic false
+  K4D11/HC7S_1.lean:15:set_option linter.unusedVariables false
+  K4D11/HC7S_1.lean:16:set_option linter.unusedTactic false
+  K4D11/HC7S_1.lean:17:set_option linter.unreachableTactic false
+  K4D11/HC7S_2.lean:15:set_option linter.unusedVariables false
+  K4D11/HC7S_2.lean:16:set_option linter.unusedTactic false
+  K4D11/HC7S_2.lean:17:set_option linter.unreachableTactic false
+  K4D11/HC7S_3.lean:15:set_option linter.unusedVariables false
+  K4D11/HC7S_3.lean:16:set_option linter.unusedTactic false
+  K4D11/HC7S_3.lean:17:set_option linter.unreachableTactic false
+  K4D11/LemmaQ.lean:22:set_option linter.unusedVariables false
+  K4D11/LemmaQ.lean:23:set_option linter.unusedTactic false
+  K4D11/LemmaQ.lean:24:set_option linter.unreachableTactic false
+  K4D11/Main_D11.lean:22:set_option linter.unusedVariables false
+  K4D11/Main_D11.lean:23:set_option linter.unusedTactic false
+  K4D11/Main_D11.lean:24:set_option linter.unreachableTactic false
+  K4D11/QClose.lean:18:set_option linter.unusedVariables false
+  K4D11/QClose.lean:19:set_option linter.unusedTactic false
+  K4D11/QClose.lean:20:set_option linter.unreachableTactic false
+  K4D11/QExists.lean:16:set_option linter.unusedVariables false
+  K4D11/QExists.lean:17:set_option linter.unusedTactic false
+  K4D11/QExists.lean:18:set_option linter.unreachableTactic false
+  K4D11/QFin.lean:16:set_option linter.unusedVariables false
+  K4D11/QFin.lean:17:set_option linter.unusedTactic false
+  K4D11/QFin.lean:18:set_option linter.unreachableTactic false
+  K4D11/QTrans.lean:16:set_option linter.unusedVariables false
+  K4D11/QTrans.lean:17:set_option linter.unusedTactic false
+  K4D11/QTrans.lean:18:set_option linter.unreachableTactic false
+  K4D11/Realize.lean:19:set_option linter.unusedVariables false
+  K4D11/Realize.lean:20:set_option linter.unusedTactic false
+  K4D11/Realize.lean:21:set_option linter.unreachableTactic false
+  K4D11/Realize.lean:22:set_option linter.unusedSimpArgs false
+  K4D11/Sanity_D11.lean:17:set_option linter.unusedVariables false
+  K4D11/Sanity_D11.lean:18:set_option linter.unusedTactic false
+  K4D11/Sanity_D11.lean:19:set_option linter.unreachableTactic false
+  K4D11/W70Abs.lean:22:set_option linter.unusedVariables false
+  K4D11/W70Abs.lean:23:set_option linter.unusedTactic false
+  K4D11/W70Abs.lean:24:set_option linter.unreachableTactic false
+  K4D11/W70Abs.lean:25:set_option linter.unusedSimpArgs false
+  K4D11/W70Abs.lean:26:set_option linter.unnecessarySeqFocus false
+  K4D11/W70Graph.lean:24:set_option linter.unusedVariables false
+  K4D11/W70Graph.lean:25:set_option linter.unusedTactic false
+  K4D11/W70Graph.lean:26:set_option linter.unreachableTactic false
+  K4D11/W70Graph.lean:27:set_option linter.unusedSimpArgs false
+  K4D11/W70Graph.lean:28:set_option linter.unnecessarySeqFocus false
+  K4D11/W70Var.lean:14:set_option linter.unusedVariables false
+  K4D11/W70Var.lean:15:set_option linter.unusedTactic false
+  K4D11/W70Var.lean:16:set_option linter.unreachableTactic false
+  K4D11/W70Var.lean:17:set_option linter.unusedSimpArgs false
+  K4D11/W70Var.lean:18:set_option linter.unnecessarySeqFocus false
+  K4D11/Wall1_D11.lean:22:set_option linter.unusedVariables false
+  K4D11/Wall1_D11.lean:23:set_option linter.unusedTactic false
+  K4D11/Wall1_D11.lean:24:set_option linter.unreachableTactic false
+  K4D11/Wall2_Case2L_D11.lean:17:set_option linter.unusedVariables false
+  K4D11/Wall2_Case2L_D11.lean:18:set_option linter.unusedTactic false
+  K4D11/Wall2_Case2L_D11.lean:19:set_option linter.unreachableTactic false
+  K4D11/Wall2_Case2_D11.lean:16:set_option linter.unusedVariables false
+  K4D11/Wall2_Case2_D11.lean:17:set_option linter.unusedTactic false
+  K4D11/Wall2_Case2_D11.lean:18:set_option linter.unreachableTactic false
+  K4D11/Wall2_D11.lean:18:set_option linter.unusedVariables false
+  K4D11/Wall2_D11.lean:19:set_option linter.unusedTactic false
+  K4D11/Wall2_D11.lean:20:set_option linter.unreachableTactic false
