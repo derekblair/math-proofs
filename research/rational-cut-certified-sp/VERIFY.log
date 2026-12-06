@@ -1,0 +1,6 @@
+PASS 220 certified Gram layouts, valid-prime factors, no integer adjugate
+PASS odd-characteristic isotropy control
+PASS 96 complete nonsymmetric coarsened hierarchy products and transposes
+PASS 32 literal signed concatenated cactus counts under coarsened products
+PASS 64 signed nonsymmetric Hadamard + root Frobenius closures
+PASS 16 signed literal 2-connected three-bundle necklace hom counts
