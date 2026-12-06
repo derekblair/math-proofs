@@ -1,0 +1,24 @@
+support6 {'prior certified subset': 1563, 'Mordell': 406, 'congruence': 5258, 'Thue': 586} moduli 61 case SHA 706fe21cabef306f3e75ffb40ccffd7a199af99d9a40e7f1a8de66e131c14572 elimination SHA 80830a91040661ccda7c3201640e224879dcbb3af0febe2de1bd555d3e2a4cc0
+Shard 0/8 fields 29 signed cases 148 shard SHA 00ed5c74fcf828da1d5b3f4f937161b71b1696ccab9889b279fbc36d9bf7f972
+Verified transcript FULL-CUBE-NORMALIZED-END|support6|0|8 {'cases': 148, 'equation points': 106, 'positive model points': 1, 'fields': 29} 3-full pairs []
+support6 {'prior certified subset': 1563, 'Mordell': 406, 'congruence': 5258, 'Thue': 586} moduli 61 case SHA 706fe21cabef306f3e75ffb40ccffd7a199af99d9a40e7f1a8de66e131c14572 elimination SHA 80830a91040661ccda7c3201640e224879dcbb3af0febe2de1bd555d3e2a4cc0
+Shard 1/8 fields 29 signed cases 140 shard SHA e2161288835fd2b96103dfe14f257698430900d0ceb3e7bcf8b459770e026090
+Verified transcript FULL-CUBE-NORMALIZED-END|support6|1|8 {'cases': 140, 'equation points': 102, 'fields': 29} 3-full pairs []
+support6 {'prior certified subset': 1563, 'Mordell': 406, 'congruence': 5258, 'Thue': 586} moduli 61 case SHA 706fe21cabef306f3e75ffb40ccffd7a199af99d9a40e7f1a8de66e131c14572 elimination SHA 80830a91040661ccda7c3201640e224879dcbb3af0febe2de1bd555d3e2a4cc0
+Shard 2/8 fields 29 signed cases 168 shard SHA acdd598430db21b5b92c23775dace758d6da00db8782613b56ece183e0392cdc
+Verified transcript FULL-CUBE-NORMALIZED-END|support6|2|8 {'cases': 168, 'equation points': 112, 'fields': 29, 'positive model points': 3} 3-full pairs []
+support6 {'prior certified subset': 1563, 'Mordell': 406, 'congruence': 5258, 'Thue': 586} moduli 61 case SHA 706fe21cabef306f3e75ffb40ccffd7a199af99d9a40e7f1a8de66e131c14572 elimination SHA 80830a91040661ccda7c3201640e224879dcbb3af0febe2de1bd555d3e2a4cc0
+Shard 3/8 fields 29 signed cases 146 shard SHA b2e979c031c8743b455c25b7326e3738a0a0cf46e2352cbc274b610e9a546e79
+Verified transcript FULL-CUBE-NORMALIZED-END|support6|3|8 {'cases': 146, 'equation points': 104, 'fields': 29, 'positive model points': 1} 3-full pairs []
+support6 {'prior certified subset': 1563, 'Mordell': 406, 'congruence': 5258, 'Thue': 586} moduli 61 case SHA 706fe21cabef306f3e75ffb40ccffd7a199af99d9a40e7f1a8de66e131c14572 elimination SHA 80830a91040661ccda7c3201640e224879dcbb3af0febe2de1bd555d3e2a4cc0
+Shard 4/8 fields 29 signed cases 130 shard SHA 6d89237829d170a59ae669709880fc6936970bfb95c54b4bcd1b18614386931d
+Verified transcript FULL-CUBE-NORMALIZED-END|support6|4|8 {'cases': 130, 'equation points': 104, 'fields': 29, 'positive model points': 1} 3-full pairs []
+support6 {'prior certified subset': 1563, 'Mordell': 406, 'congruence': 5258, 'Thue': 586} moduli 61 case SHA 706fe21cabef306f3e75ffb40ccffd7a199af99d9a40e7f1a8de66e131c14572 elimination SHA 80830a91040661ccda7c3201640e224879dcbb3af0febe2de1bd555d3e2a4cc0
+Shard 5/8 fields 29 signed cases 160 shard SHA 0c19c9a06d0732262b62a1d44da4e02d0a4c3e644f40cac4f366c3a27e41d845
+Verified transcript FULL-CUBE-NORMALIZED-END|support6|5|8 {'cases': 160, 'equation points': 102, 'fields': 29} 3-full pairs []
+support6 {'prior certified subset': 1563, 'Mordell': 406, 'congruence': 5258, 'Thue': 586} moduli 61 case SHA 706fe21cabef306f3e75ffb40ccffd7a199af99d9a40e7f1a8de66e131c14572 elimination SHA 80830a91040661ccda7c3201640e224879dcbb3af0febe2de1bd555d3e2a4cc0
+Shard 6/8 fields 29 signed cases 140 shard SHA 2ee6c4fbffd32498c858be05ee303df20f4d53c2c56c5cbe77f3a83d1035bb8b
+Verified transcript FULL-CUBE-NORMALIZED-END|support6|6|8 {'cases': 140, 'equation points': 106, 'fields': 29} 3-full pairs []
+support6 {'prior certified subset': 1563, 'Mordell': 406, 'congruence': 5258, 'Thue': 586} moduli 61 case SHA 706fe21cabef306f3e75ffb40ccffd7a199af99d9a40e7f1a8de66e131c14572 elimination SHA 80830a91040661ccda7c3201640e224879dcbb3af0febe2de1bd555d3e2a4cc0
+Shard 7/8 fields 28 signed cases 140 shard SHA 6eb7a2c5cce994154ac4793525df53f88b46b28754eaa8c036d1351954401792
+Verified transcript FULL-CUBE-NORMALIZED-END|support6|7|8 {'cases': 140, 'equation points': 106, 'fields': 28, 'positive model points': 2} 3-full pairs []

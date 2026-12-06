@@ -1,0 +1,31 @@
+CubefullMordell.Input.large_scale (d : Input) :
+  have X := 4 * d.R * d.a * d.b;
+  have Y := 4 * d.R * d.S;
+  have k := 16 * d.R ^ 2;
+  0 < X ∧ 0 < Y ∧ 0 < k ∧ Y ^ 2 = X ^ 3 + k ∧ Y / (4 * d.R) = d.S
+CubefullMordell.Input.even_scale (d : Input) (s : ℤ) (hs : d.R = 2 * s) :
+  have X := d.R * d.a * d.b;
+  have Y := s * d.S;
+  have k := s ^ 2;
+  0 < X ∧ 0 < Y ∧ 0 < k ∧ Y ^ 2 = X ^ 3 + k ∧ Y / s = d.S
+CubefullMordell.Input.recover (d : Input) : Odd d.S ∧ (d.S - 1) / 2 = d.U ∧ (d.S + 1) / 2 = d.V
+CubefullMordell.canonical_to_cube {n : ℕ} (d : CubefullNormalForm.Decomposition n) :
+  have q := d.b * d.c ^ 2;
+  have A := d.a * d.b * d.c;
+  0 < q ∧ 0 < A ∧ n = q * A ^ 3 ∧ UniqueFactorizationMonoid.radical q ∣ A
+CubefullMordell.canonical_pair {u v : ℕ} (du : CubefullNormalForm.Decomposition u)
+  (dv : CubefullNormalForm.Decomposition v) (h : v = u + 1) : Input
+CubefullMordell.Input.parity_transfer (d : Input) :
+  ∃ X Y k,
+    0 < X ∧
+      0 < Y ∧
+        0 < k ∧
+          Y ^ 2 = X ^ 3 + k ∧
+            (Odd d.R ∧ X = 4 * d.R * d.a * d.b ∧ Y = 4 * d.R * d.S ∧ k = 16 * d.R ^ 2 ∨
+              ∃ s, d.R = 2 * s ∧ X = d.R * d.a * d.b ∧ Y = s * d.S ∧ k = s ^ 2)
+'CubefullMordell.Input.large_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullMordell.Input.even_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullMordell.Input.recover' depends on axioms: [propext, Quot.sound]
+'CubefullMordell.canonical_to_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullMordell.canonical_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullMordell.Input.parity_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
