@@ -1,0 +1,10 @@
+n=2 t=1 candidates=1 classes=1  by e: 1:1
+n=3 t=2 candidates=3 classes=2  by e: 2:1 3:1
+n=4 t=4 candidates=8 classes=4  by e: 4:2 5:1 6:1
+n=5 t=6 candidates=37 classes=14  by e: 6:6 7:4 8:2 9:1 10:1
+n=6 t=9 candidates=154 classes=54  by e: 9:21 10:15 11:9 12:5 13:2 14:1 15:1
+n=7 t=12 candidates=1233 classes=365  by e: 12:131 13:97 14:65 15:41 16:21 17:10
+n=8 t=15 candidates=14097 classes=913  by e: 15:489 16:261 17:118 18:43 19:2
+n=9 t=19 candidates=4192 classes=397  by e: 19:326 20:64 21:6 22:1
+n=10 t=23 candidates=2250 classes=77  by e: 23:67 24:8 25:2
+n=11 t=27 candidates=3184 classes=74  by e: 27:62 28:9 29:2 30:1

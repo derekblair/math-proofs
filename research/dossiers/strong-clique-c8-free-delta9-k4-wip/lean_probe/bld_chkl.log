@@ -1,0 +1,39 @@
+VmHWM_MiB=255
+rc=0 K4D9B.DL.ChkL
+VmHWM_MiB=957
+K4D9B/DL/BridgeL.lean:57:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+K4D9B/DL/BridgeL.lean:180:17: warning: This simp argument is unused:
+  List.cons_append
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.nil_append, List.map_cons, List.map_nil] at hm
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+K4D9B/DL/BridgeL.lean:180:35: warning: This simp argument is unused:
+  List.nil_append
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.cons_append, List.map_cons, List.map_nil] at hm
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+K4D9B/DL/BridgeL.lean:226:17: warning: This simp argument is unused:
+  List.cons_append
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.nil_append, List.map_cons, List.map_nil] at hm
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+K4D9B/DL/BridgeL.lean:226:35: warning: This simp argument is unused:
+  List.nil_append
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.cons_append, List.map_cons, List.map_nil] at hm
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+rc=0 K4D9B.DL.BridgeL

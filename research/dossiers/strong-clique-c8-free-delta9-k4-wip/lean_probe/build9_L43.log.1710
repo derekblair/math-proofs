@@ -1,0 +1,31 @@
+=== build9 start 2026-12-05 17:10:03 PST list=/workspace/research/STRC6/k4d9/lean_probe/buildL43_list.txt modules=1879
+1/1879	K4D9P.Cell43.BadQ	rc=0		0	resumed
+2/1879	K4D9P.Q5	rc=0		0	resumed
+3/1879	K4D9P.Full5	rc=0		0	resumed
+4/1879	K4D9P.GoN	rc=0		0	resumed
+5/1879	K4D9P.Cell43.Glue5	rc=0		0	resumed
+6/1879	K4D9P.Cell43.Glue6	rc=0	757	5	built
+7/1879	K4D9P.Cell43.Glue8	rc=0		0	resumed
+8/1879	K4D9P.L43.Cls0	rc=0		0	resumed
+9/1879	K4D9P.L43.Cls1	rc=0		0	resumed
+10/1879	K4D9P.L43.Cls2	rc=0		0	resumed
+11/1879	K4D9P.L43.Cls3	rc=0		0	resumed
+12/1879	K4D9P.L43.Cls4	rc=0		0	resumed
+13/1879	K4D9P.L43.Cls5	rc=0		0	resumed
+14/1879	K4D9P.L43.Cls6	rc=0		0	resumed
+15/1879	K4D9P.L43.Cls7	rc=0		0	resumed
+16/1879	K4D9P.L43.Cls8	rc=0		0	resumed
+17/1879	K4D9P.L43.Cls9	rc=0		0	resumed
+18/1879	K4D9P.L43.Cls10	rc=0		0	resumed
+19/1879	K4D9P.L43.Cls11	rc=0		0	resumed
+20/1879	K4D9P.L43.Cls12	rc=0		0	resumed
+21/1879	K4D9P.L43.Cls13	rc=0		0	resumed
+22/1879	K4D9P.L43.Cls14	rc=0		0	resumed
+23/1879	K4D9P.L43.Cls15	rc=0		0	resumed
+24/1879	K4D9P.L43.Cls16	rc=0	794	4	built
+25/1879	K4D9P.L43.Cls17	rc=0	814	5	built
+26/1879	K4D9P.L43.Cls18	rc=0	861	7	built
+27/1879	K4D9P.L43.Cls19	rc=0	887	7	built
+28/1879	K4D9P.L43.Cls20	rc=0	969	8	built
+29/1879	K4D9P.L43.Cls21	rc=99	1140	16	built
+=== build9 STOP 2026-12-05 17:10:55 PST at K4D9P.L43.Cls21

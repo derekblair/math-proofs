@@ -1,0 +1,98 @@
+VmHWM_MiB=258
+rc=0 K4D9U3.Check
+VmHWM_MiB=257
+rc=0 K4D9U3.Cert
+VmHWM_MiB=254
+rc=0 K4D9U3.PathSpec
+VmHWM_MiB=254
+rc=0 K4D9U3.Bits
+VmHWM_MiB=255
+rc=0 K4D9U3.TabSpec
+VmHWM_MiB=264
+rc=0 K4D9U3.UpSpec
+environmental abort (try 1): retrying K4D9U3.CertX
+VmHWM_MiB=274
+rc=0 K4D9U3.CertX
+VmHWM_MiB=66
+rc=0 K4D9U3.WFB
+VmHWM_MiB=218
+rc=0 K4D9U3.CtxT
+VmHWM_MiB=753
+K4D9U3/UPathG.lean:25:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.vchain_append`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/UPathG.lean:42:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.c8_of_vchain`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/UPathG.lean:94:27: warning: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cpsOf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+K4D9U3/UPathG.lean:112:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.expand_len`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/UPathG.lean:129:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.expand_head`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/UPathG.lean:137:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.expand_last`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/UPathG.lean:152:14: warning: This simp argument is unused:
+  List.getLastD_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+K4D9U3/UPathG.lean:154:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.expand_mem`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+rc=0 K4D9U3.UPathG
+VmHWM_MiB=734
+rc=0 K4D9U3.UPathS
+VmHWM_MiB=752
+K4D9U3/World.lean:57:0: warning: automatically included section variable(s) unused in theorem `K4D9U3.mem_Uset`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9U3/World.lean:144:46: warning: This simp argument is unused:
+  hf
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hav] at ih ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+rc=0 K4D9U3.World
+VmHWM_MiB=708
+K4D9U3/WF.lean:24:188: error: Tactic `decide` proved that the proposition
+  wfB 8 [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4), (5, 6), (5, 7), (6, 7)]
+      [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)] =
+    true
+is false
+K4D9U3/WF.lean:25:141: error: Tactic `decide` proved that the proposition
+  wfB 7 [(0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6)] [(1, 2), (1, 3), (2, 3)] = true
+is false
+rc=1 K4D9U3.WF

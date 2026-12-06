@@ -1,0 +1,6 @@
+69
+11 27 conn=1 delta=3 maxdeg=10 c8=0 longcyc=0 sccut=0 qh_adm=0 a=3 s9edge=1 asat=1 wA=0 wB=0
+11 27 conn=1 delta=3 maxdeg=10 c8=0 longcyc=0 sccut=0 qh_adm=1 a=4 s9edge=1 asat=1 wA=0 wB=0
+11 27 conn=1 delta=3 maxdeg=10 c8=0 longcyc=0 sccut=0 qh_adm=0 a=3 s9edge=0 asat=2 wA=0 wB=0
+11 28 conn=1 delta=3 maxdeg=10 c8=0 longcyc=0 sccut=0 qh_adm=0 a=3 s9edge=1 asat=1 wA=0 wB=0
+11 27 conn=1 delta=2 maxdeg=10 c8=0 longcyc=0 sccut=0 qh_adm=0 a=3 s9edge=1 asat=1 wA=0 wB=0

@@ -1,0 +1,3 @@
+witnesses valid 2432 invalid 0; perturbations 4864 rejected 3738; negatives exhaustively re-checked 0, wrongly-negative 0
+witnesses valid 179 invalid 0; perturbations 358 rejected 297; negatives exhaustively re-checked 0, wrongly-negative 0
+witnesses valid 390 invalid 0; perturbations 780 rejected 504; negatives exhaustively re-checked 0, wrongly-negative 0

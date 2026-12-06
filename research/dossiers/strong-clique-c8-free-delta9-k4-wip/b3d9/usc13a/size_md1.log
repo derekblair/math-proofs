@@ -1,0 +1,7 @@
+bank11 parents (non-SC-cut): 44 e: {25: 39, 26: 5}
+11->12 attachments: 35673 {'mindeg': 12729, 'deg_gt': 22741, 'c8': 201, 'iso': 2} classes12: 2 0s
+classes12 by e: {29: 2}
+12v SC-cut closed: 2 viable: 0 by e: {}
+12->13 attachments: 0 {} classes13: 0 0s
+13v classes by e: {} non-SC-cut: 0 {}
+DONE

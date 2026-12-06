@@ -1,0 +1,212 @@
+VmHWM_MiB=740
+rc=0 K4D9X.T86
+VmHWM_MiB=836
+rc=0 K4D9X.T87
+VmHWM_MiB=711
+rc=0 K4D9X.T88
+VmHWM_MiB=743
+rc=0 K4D9X.T89
+VmHWM_MiB=713
+rc=0 K4D9X.T90
+VmHWM_MiB=739
+rc=0 K4D9X.T91
+VmHWM_MiB=678
+rc=0 K4D9X.T92
+VmHWM_MiB=735
+rc=0 K4D9X.T93
+VmHWM_MiB=711
+rc=0 K4D9X.T94
+VmHWM_MiB=805
+rc=0 K4D9X.T95
+VmHWM_MiB=762
+rc=0 K4D9X.T96
+VmHWM_MiB=698
+rc=0 K4D9X.T97
+VmHWM_MiB=714
+rc=0 K4D9X.T98
+VmHWM_MiB=763
+rc=0 K4D9X.T99
+VmHWM_MiB=786
+rc=0 K4D9X.T100
+VmHWM_MiB=740
+rc=0 K4D9X.T101
+VmHWM_MiB=715
+rc=0 K4D9X.T102
+VmHWM_MiB=722
+rc=0 K4D9X.T103
+VmHWM_MiB=715
+rc=0 K4D9X.T104
+VmHWM_MiB=784
+rc=0 K4D9X.T105
+VmHWM_MiB=745
+rc=0 K4D9X.T106
+VmHWM_MiB=817
+rc=0 K4D9X.T107
+VmHWM_MiB=679
+rc=0 K4D9X.T108
+VmHWM_MiB=740
+rc=0 K4D9X.T109
+VmHWM_MiB=715
+rc=0 K4D9X.T110
+VmHWM_MiB=671
+rc=0 K4D9X.T111
+VmHWM_MiB=783
+rc=0 K4D9X.T112
+VmHWM_MiB=741
+rc=0 K4D9X.T113
+VmHWM_MiB=713
+rc=0 K4D9X.T114
+VmHWM_MiB=747
+rc=0 K4D9X.T115
+VmHWM_MiB=797
+rc=0 K4D9X.T116
+VmHWM_MiB=700
+rc=0 K4D9X.T117
+VmHWM_MiB=749
+rc=0 K4D9X.T118
+VmHWM_MiB=722
+rc=0 K4D9X.T119
+VmHWM_MiB=704
+rc=0 K4D9X.T120
+VmHWM_MiB=706
+rc=0 K4D9X.T121
+VmHWM_MiB=711
+rc=0 K4D9X.T122
+VmHWM_MiB=680
+rc=0 K4D9X.T123
+VmHWM_MiB=774
+rc=0 KGen.CycleInterp_Main
+VmHWM_MiB=816
+rc=0 KGLow.Staircase_Expand
+VmHWM_MiB=813
+rc=0 KGLow.Step5Bipartite_Sharp
+VmHWM_MiB=857
+K4D10W/Gen.lean:46:26: warning: Variable name `e` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _e
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+rc=0 K4D10W.Gen
+VmHWM_MiB=899
+K4D9X/Graph.lean:28:0: warning: automatically included section variable(s) unused in theorem `K4D9X.bInd_zero`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9X/Graph.lean:32:0: warning: automatically included section variable(s) unused in theorem `K4D9X.bInd_one`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9X/Graph.lean:97:0: warning: automatically included section variable(s) unused in theorem `K4D9X.degU`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9X/Graph.lean:189:25: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9X/Graph.lean:189:67: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9X/Graph.lean:189:109: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9X/Graph.lean:189:151: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9X/Graph.lean:189:193: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9X/Graph.lean:189:235: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9X/Graph.lean:191:2: warning: Unused tactic linter: `beta_reduce` does nothing
+VmHWM_MiB=726
+rc=0 K4D10V.Defs
+VmHWM_MiB=731
+rc=0 K4D9V.Defs
+VmHWM_MiB=754
+rc=0 K4D9V.Var
+VmHWM_MiB=771
+rc=0 K4D9V.T00
+VmHWM_MiB=788
+rc=0 K4D9V.T01
+VmHWM_MiB=825
+rc=0 K4D9V.T02
+VmHWM_MiB=743
+rc=0 K4D9V.T03
+VmHWM_MiB=757
+rc=0 K4D9V.T04
+VmHWM_MiB=760
+rc=0 K4D9V.T05
+VmHWM_MiB=816
+rc=0 K4D9V.T06
+VmHWM_MiB=825
+rc=0 K4D9V.T07
+VmHWM_MiB=771
+rc=0 K4D9V.T08
+VmHWM_MiB=764
+rc=0 K4D9V.T09
+VmHWM_MiB=864
+rc=0 K4D9V.T10
+VmHWM_MiB=871
+rc=0 K4D9V.T11
+VmHWM_MiB=877
+rc=0 K4D9V.T12
+VmHWM_MiB=893
+K4D9V/Graph.lean:28:0: warning: automatically included section variable(s) unused in theorem `K4D9V.bInd_zero`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9V/Graph.lean:32:0: warning: automatically included section variable(s) unused in theorem `K4D9V.bInd_one`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9V/Graph.lean:97:0: warning: automatically included section variable(s) unused in theorem `K4D9V.degU`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9V/Graph.lean:186:25: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9V/Graph.lean:186:67: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9V/Graph.lean:186:109: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9V/Graph.lean:186:151: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9V/Graph.lean:186:193: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+K4D9V/Graph.lean:188:2: warning: Unused tactic linter: `beta_reduce` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+rc=0 K4D9V.Graph
+VmHWM_MiB=829
+rc=0 K4D9F.B5
+VmHWM_MiB=946
+'K4D9F.le42_of_cells9' depends on axioms: [propext, Classical.choice, Quot.sound]
+axiom audit: 145 constants under [K4D9F,
+ K4D9V,
+ K4D9X,
+ K4D9P.Cell43.cell42_d9,
+ K4D9P.Cell43.comp_shape9_2]: axioms ⊆ [Quot.sound, Classical.choice, propext] (standard only)
+rc=0 K4D9F.AxB5

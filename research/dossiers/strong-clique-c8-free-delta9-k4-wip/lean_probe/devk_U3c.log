@@ -1,0 +1,16 @@
+environmental abort (try 1): retrying K4D9U3.R6B
+environmental abort (try 2): retrying K4D9U3.R6B
+VmHWM_MiB=268
+rc=0 K4D9U3.R6B
+VmHWM_MiB=757
+rc=0 K4D9U3.R6
+VmHWM_MiB=747
+K4D9U3/Box.lean:71:63: warning: Variable name `v0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _v0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+rc=0 K4D9U3.Box
+VmHWM_MiB=742
+rc=0 K4D9U3.Aut

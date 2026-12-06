@@ -1,0 +1,8 @@
+55 classes 44 vectors 196
+vec 0 leaves so far 89 modules 2 sec 2
+done vectors 0 196 R6-deferred 1 leaves 73481 modules 1141 sec 792
+Traceback (most recent call last):
+  File "/workspace/research/STRC6/k4d9/nu3/q34/emitdone.py", line 46, in <module>
+    assert not r6, 'R6-deferred vectors %s' % r6
+           ^^^^^^
+AssertionError: R6-deferred vectors [171]

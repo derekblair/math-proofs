@@ -1,0 +1,14 @@
+73p 0 E 16 vecs 1 open 0 [] 5.3s
+73p 1 E 16 vecs 1 open 0 [] 5.5s
+73p 2 E 17 vecs 4 open 0 [] 29.0s
+73p 3 E 16 vecs 1 open 0 [] 9.0s
+73p 4 E 16 vecs 1 open 0 [] 9.1s
+73p 5 E 16 vecs 1 open 0 [] 5.3s
+73p 6 E 16 vecs 1 open 0 [] 9.6s
+73p 7 E 16 vecs 1 open 0 [] 10.0s
+73p 8 E 16 vecs 1 open 0 [] 9.5s
+73p 9 E 16 vecs 1 open 0 [] 51.9s
+73p 10 E 17 vecs 4 open 0 [] 47.4s
+73p 11 E 17 vecs 4 open 0 [] 45.8s
+73p 12 E 17 vecs 4 open 0 [] 263.4s
+73p 13 E 18 vecs 10 open 0 [] 175.6s

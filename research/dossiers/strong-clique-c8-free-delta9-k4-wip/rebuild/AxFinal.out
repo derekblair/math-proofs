@@ -1,0 +1,16 @@
+gate eff=7699 ok 03:13:39 K4D9F.AxFinal
+VmHWM_MiB=974
+'K4D9F.strongClique_le42_C8free_delta9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K4D9F.openCell9_43' depends on axioms: [propext, Classical.choice, Quot.sound]
+axiom audit: 20 constants under [K4D9F.strongClique_le42_C8free_delta9,
+ K4D9F.openCell9_43,
+ K4D9F,
+ K4D9P,
+ K4D9B,
+ K4D9R,
+ K4D9U3,
+ K4D9U5,
+ K4D9U6,
+ K4D9W52,
+ K4D9W61]: axioms ⊆ [Quot.sound, Classical.choice, propext] (standard only)
+rc=0 K4D9F.AxFinal

@@ -1,0 +1,17 @@
+VmHWM_MiB=688
+rc=0 K4D9Q.Lv
+VmHWM_MiB=650
+rc=0 K4D9Q.Post
+VmHWM_MiB=244
+rc=0 K4D9Q.D.L8s
+VmHWM_MiB=253
+K4D9Q/P8.lean:17:45: error: Function expected at
+  postOK
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  8
+
+Hint: The identifier `postOK` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+rc=1 K4D9Q.P8

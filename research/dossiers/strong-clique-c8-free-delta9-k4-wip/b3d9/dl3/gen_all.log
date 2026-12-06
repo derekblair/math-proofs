@@ -1,0 +1,136 @@
+n 10 D 4 nodes 84651
+n 10 D 5 nodes 83779
+n 10 D 6 nodes 86715
+n 10 D 7 nodes 93315
+n 10 D 8 nodes 103263
+n 10 D 9 nodes 134309
+n 11 D 4 nodes 663791
+n 11 D 5 nodes 468059
+n 11 D 6 nodes 438633
+n 11 D 7 nodes 464727
+Traceback (most recent call last):
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 76, in <module>
+    t=rec(adj,non,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  [Previous line repeated 1 more time]
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  [Previous line repeated 1 more time]
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  [Previous line repeated 3 more times]
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  [Previous line repeated 2 more times]
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  [Previous line repeated 3 more times]
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  [Previous line repeated 2 more times]
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 63, in rec
+    if best is None: raise Exception("SURVIVOR %s"%adj)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: SURVIVOR [510, 525, 531, 531, 525, 1217, 1313, 1313, 1217, 30, 480]
+n 11 D 9 nodes 669829
+Traceback (most recent call last):
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 76, in <module>
+    t=rec(adj,non,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  [Previous line repeated 3 more times]
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  [Previous line repeated 1 more time]
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  [Previous line repeated 3 more times]
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  [Previous line repeated 2 more times]
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 70, in rec
+    t2=rec(adj,b,None)
+  [Previous line repeated 1 more time]
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 68, in rec
+    t1=rec(a,non,(v,w))
+  File "/workspace/research/STRC6/k4d9/b3d9/dl3/gendl2.py", line 63, in rec
+    if best is None: raise Exception("SURVIVOR %s"%adj)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: SURVIVOR [2046, 29, 27, 23, 15, 449, 1569, 1569, 1569, 449, 449]

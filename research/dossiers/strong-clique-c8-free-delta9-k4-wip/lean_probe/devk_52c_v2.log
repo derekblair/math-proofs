@@ -1,0 +1,18 @@
+VmHWM_MiB=866
+K4D9W52/Bridge.lean:47:0: warning: automatically included section variable(s) unused in theorem `K4D9W52.uu5_lt`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9W52/Bridge.lean:70:0: warning: automatically included section variable(s) unused in theorem `K4D9W52.nb_eq5`:
+  [DecidableRel G.Adj]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableRel G.Adj] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+rc=0 K4D9W52.Bridge
+VmHWM_MiB=1604
+rc=99 K4D9W52.Ext5
+52C STOP Thu Dec  3 22:08:46 PST 2026

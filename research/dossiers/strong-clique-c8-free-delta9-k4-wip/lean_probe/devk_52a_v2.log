@@ -1,0 +1,92 @@
+resume: K4D9W52.Le3 already built
+rc=0 K4D9W52.Le3
+resume: K4D9Y.Defs already built
+rc=0 K4D9Y.Defs
+resume: K4D9Y.Var already built
+rc=0 K4D9Y.Var
+resume: K4D9Y.T00 already built
+rc=0 K4D9Y.T00
+resume: K4D9Y.T01 already built
+rc=0 K4D9Y.T01
+resume: K4D9Y.T02 already built
+rc=0 K4D9Y.T02
+resume: K4D9Y.T03 already built
+rc=0 K4D9Y.T03
+resume: K4D9Y.T04 already built
+rc=0 K4D9Y.T04
+resume: K4D9Y.T05 already built
+rc=0 K4D9Y.T05
+resume: K4D9Y.T06 already built
+rc=0 K4D9Y.T06
+resume: K4D9Y.T07 already built
+rc=0 K4D9Y.T07
+resume: K4D9Y.T08 already built
+rc=0 K4D9Y.T08
+resume: K4D9Y.T09 already built
+rc=0 K4D9Y.T09
+resume: K4D9Y.T10 already built
+rc=0 K4D9Y.T10
+resume: K4D9Y.T11 already built
+rc=0 K4D9Y.T11
+resume: K4D9Y.T12 already built
+rc=0 K4D9Y.T12
+resume: K4D9Y.T13 already built
+rc=0 K4D9Y.T13
+resume: K4D9Y.T14 already built
+rc=0 K4D9Y.T14
+resume: K4D9Y.T15 already built
+rc=0 K4D9Y.T15
+resume: K4D9Y.T16 already built
+rc=0 K4D9Y.T16
+resume: K4D9Y.T17 already built
+rc=0 K4D9Y.T17
+resume: K4D9Y.T18 already built
+rc=0 K4D9Y.T18
+resume: K4D9Y.T19 already built
+rc=0 K4D9Y.T19
+resume: K4D9Y.T20 already built
+rc=0 K4D9Y.T20
+resume: K4D9Y.T21 already built
+rc=0 K4D9Y.T21
+resume: K4D9Y.T22 already built
+rc=0 K4D9Y.T22
+VmHWM_MiB=901
+K4D9Y/Graph.lean:82:50: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  0 ≤ b_1 ≤ 4
+  0 ≤ a_1 ≤ 4
+  a_1 - b_1 ≥ 1
+  0 ≤ z ≤ 4
+  z - a_1 ≥ 1
+  z - b_1 ≥ 1
+  0 ≤ y ≤ 4
+  y - z ≤ -1
+  y - a_1 ≥ 1
+  y - b_1 ≥ 1
+  0 ≤ x ≤ 4
+  x - y ≥ 1
+  x - z ≥ 1
+  x - a_1 ≥ 1
+  x - b_1 ≥ 1
+  0 ≤ w ≤ 2
+  t ≥ 0
+  s ≥ 0
+  r ≥ 0
+  q ≥ 0
+  p ≥ 0
+  o ≥ 0
+  n ≥ 0
+  m ≥ 0
+  l ≥ 0
+  j ≥ 0
+  j + l + m + n + o - t ≥ -4
+  i ≥ 0
+  h ≥ 3
+  h - i ≤ -2
+  h - s ≤ 0
+  g ≥ 0
+  g - h ≥ 2
+  f ≥ 3
+  f - i ≤ -2
+  f - r ≤ 0
+  e ≥ 0

@@ -1,0 +1,20 @@
+VmHWM_MiB=872
+K4D9W52/Bridge.lean:47:0: warning: automatically included section variable(s) unused in theorem `K4D9W52.uu5_lt`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9W52/Bridge.lean:70:0: warning: automatically included section variable(s) unused in theorem `K4D9W52.nb_eq5`:
+  [DecidableRel G.Adj]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableRel G.Adj] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+K4D9W52/Bridge.lean:101:0: error: Unexpected name `K4D9W52` after `end`: The current section is unnamed
+
+Hint: Delete the name `K4D9W52` to end the current unnamed scope; outer named scopes can then be closed using additional `end` command(s):
+  end ̵K̵4̵D̵9̵W̵5̵2̵
+rc=1 K4D9W52.Bridge
+52C STOP Thu Dec  3 21:39:33 PST 2026

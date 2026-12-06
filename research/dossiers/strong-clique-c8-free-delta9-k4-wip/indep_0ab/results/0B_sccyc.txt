@@ -1,0 +1,7 @@
+L=9 clauses=18 nodes=29 C8free_models=0
+L=10 clauses=25 nodes=9 C8free_models=0
+L=11 clauses=33 nodes=33 C8free_models=0
+L=12 clauses=42 nodes=46 C8free_models=0
+L=13 clauses=52 nodes=78 C8free_models=0
+L=14 clauses=63 nodes=138 C8free_models=0
+L=15 clauses=75 nodes=131 C8free_models=0

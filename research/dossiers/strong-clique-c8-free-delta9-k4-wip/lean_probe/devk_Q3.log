@@ -1,0 +1,14 @@
+VmHWM_MiB=835
+rc=0 K4D9Q.S9a.C0
+VmHWM_MiB=799
+rc=0 K4D9Q.S8.C0
+VmHWM_MiB=3
+K4D9Q/S7/C0.lean:1:0: error: unknown module prefix 'K4D9Q'
+
+No directory 'K4D9Q' or file 'K4D9Q.olean' in the search path entries:
+/home/box/.elan/toolchains/leanprover--lean4---v4.33.1/lib/lean
+rc=1 K4D9Q.S7.C0
+
+real	0m19.408s
+user	0m12.928s
+sys	0m4.319s

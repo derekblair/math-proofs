@@ -1,0 +1,1 @@
+7s 0 E 16 vecs 1 open 0 [] 0.2s

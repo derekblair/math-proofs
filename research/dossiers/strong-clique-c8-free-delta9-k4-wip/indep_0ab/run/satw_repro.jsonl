@@ -1,0 +1,9 @@
+{"orig_idx": 32, "g": 0, "status": "UNSAT", "iters": 2007, "cuts": 401200, "sec": 50.0}
+{"orig_idx": 45, "g": 0, "status": "UNSAT", "iters": 853, "cuts": 170400, "sec": 5.7}
+{"orig_idx": 79, "g": 0, "status": "UNSAT", "iters": 539, "cuts": 107600, "sec": 25.8}
+{"orig_idx": 88, "g": 0, "status": "UNSAT", "iters": 757, "cuts": 151200, "sec": 11.8}
+{"orig_idx": 94, "g": 0, "status": "UNSAT", "iters": 673, "cuts": 134400, "sec": 6.6}
+{"orig_idx": 101, "g": 0, "status": "UNSAT", "iters": 349, "cuts": 69600, "sec": 1.5}
+{"orig_idx": 134, "g": 1, "status": "UNSAT", "iters": 180, "cuts": 35800, "sec": 1.7}
+{"orig_idx": 137, "g": 2, "status": "UNSAT", "iters": 599, "cuts": 119600, "sec": 13.8}
+{"orig_idx": 140, "g": 2, "status": "UNSAT", "iters": 540, "cuts": 107800, "sec": 6.5}
