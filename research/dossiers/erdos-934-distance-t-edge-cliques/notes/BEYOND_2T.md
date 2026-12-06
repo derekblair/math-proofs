@@ -119,3 +119,9 @@ I checked, in order:
 **Exact script:** in `piece_l61_audit.py`. Combinatorics are exact; Π_u (bottom-s eigenvectors of I + N(u), s ∈ {1, 2, 4}), σ₂ and u₁ are float64 with 1e−7 relative slack. It checks (1), (2) (r, mean and binary forms), (3) with the actual Σ𝓔_i, Y_low, M ≤ S, the 𝓜_i split, and v₀ ∉ S_u.
 ### 8.3 Audit totals (piece_l61_audit.py, logs10/p61_*)
 250,161 checks, 0 violations (t = 3: 244,724; t = 4: 2,574; t = 5: 2,863). The tightest observed ratios are 6.1(1) lhs/rhs = 0.50, 6.1(2) mean 0.13, 6.1(3) 0.057, and P_size rhs/n = 1/3 at t = 3. Earlier logs show a "22.5" ratio for 6.1(1); that is float noise at rhs ≈ 1e−10, and the ratio is now recorded only for rhs > 1e−6. Coverage at t = 4, 5 is thin, as for Lemma 5.1, because the small test graphs have tiny balanced sets.
+
+## 9. Round 10c summary (14:05 PT)
+- Lemma P (§8.1) is proved and audited. Taken alone it needs tree-likeness ("Escape 3"). **Neon's Lemma 6.4 (E934-19) removes that need:** a multi-root Cauchy–Schwarz over excess NB walks in L₁(v₁) ∩ L₁(v₂), whose degree is ≈ Δ/4, gives mass in small pieces ᾱ² ≤ O(tε + t⁵ε²2^t). I re-derived the structure: the 2^t cancels because (Δ/4)^{t−1}Δ^{t−1} = (Δ/2)^{2t−2}. I also audited its pointwise ingredients exactly.
+- Lemma 6.1 has a line-by-line audit (§8.2). Lemma 6.3(2) now has explicit constants (Neon, E934-19 §2), and the exact trace bound tr(C_XC_Y) ≤ j + ΣC²/(2α_Xα_Y) is re-derived.
+- **Assembled: `COND_2T3_PACKET.md`.** Theorem C (conditional on H_exp: expander large pieces and Δ ≥ Δ₀) gives ε ≥ c·min(2^{−2t/3}/t, t^{−5/2}2^{−t/2}). Its gaps are listed in the packet's §4.
+- Escape 1, aligned at t ≥ 4: partially refuted (s > r; balanced r × r). The unbalanced Hadamard r × r is a feasible array at ε = 1/(2r), but there is no graph. Neither a construction nor an exclusion was found.
