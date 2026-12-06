@@ -111,7 +111,7 @@ theorem c6free_strong_clique_bound_deg5_mathlib
     C.card ≤ 15 := by
   refine c6free_strong_clique_bound_deg5_conditional hUNSAT G
     (fun v => ?_) C hC_edges ?_ (c6Free_of_no_isCycle6 G hC6)
-  · convert le_trans (G.degree_le_maxDegree v) hΔ; rfl
+  · convert le_trans (G.degree_le_maxDegree v) hΔ <;> rfl
   · intro e₁ he₁ e₂ he₂
     exact strongAdj_of_lineGraph_edist_le_two G
       (hC_edges e₁ he₁) (hC_edges e₂ he₂) (hC_strong e₁ he₁ e₂ he₂ (hC_edges e₁ he₁) (hC_edges e₂ he₂))
