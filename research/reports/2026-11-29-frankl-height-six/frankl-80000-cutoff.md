@@ -1,0 +1,51 @@
+# An 80,000 ground-point cutoff for minimum height-six counterexamples
+
+In the empty-set-free strict-majority formulation of Frankl's conjecture, any smallest counterexample of inclusion height at most six must have **fewer than 80,000 ground labels**. Previously this draft gave 990,000. The range below the new bound is not enumerated, and the conjecture is not settled.
+
+We use the [same normalized complement](frankl-height-six-finite-reduction.md): an intersection-closed family G of rank at most five with 2t members, ∅ present, full ground absent, every label in at least t members, and 2n−1≤t. The minimum normalization gives the point-closure transfer and closed constituent singletons of all sufficiently long rank-two lines. Write g(X) for the count of closed sets containing X. Rank-at-least-four sets have at most n containers, refined to n−|X|+1 where needed.
+
+## 1. High mass: t>20.3n is impossible
+
+Suppose n≥80,000 and call a rank-two line long when it has at least 151 labels. For each long line the trace argument gives g(H)≥(149/150)t. We use the [rank-three plane cap](frankl-990k-cutoff.md) g(P)<.69t, valid here: t>1,624,000; the scalar proof with ε=2+2√(2t) has ε/t<.0025 throughout that range, so uses the same inequalities. The structural part requires only the complement rank hypothesis. In the other scalar branch, 1.5u ≤ t+ε is impossible for u≥g(P)≥.69t.
+
+If a long triple were not coplanar, the sum of its pair counts would be at least (1−3/150)t=.98t. The [three-class decomposition](frankl-height-six-linear-20.md) gives A≥.98t−2n for the union of the occurrence classes of its existing pair planes. Keep each plane with original pure class at least .008t. There is at least one; otherwise A<.024t+n. All members in more than one plane class contain each existing pair plane and still belong to the retained union. There is therefore no loss if three survive, and in all cases a loss of at most .016t:
+
+- Three survive: A'≥.98t−2n; any at most four exterior labels share at least .94t−18n>n common residual containers.
+- One or two survive: A'≥.964t−2n; any at most four exterior labels share at least .892t−14n>n common residual containers.
+
+These are the prior residual lower bound 3A'−2t−4s'n with s' retained planes. As in the previous proof, greedy generation gives one exterior closure W with g(W)>n (if the exterior is empty use ∅). The retained pure classes have sum A' minus multiple-plane members, more than .816t because each multi-plane member is in the rank-four ball of all three long lines and there are at most n. A single retained plane would exceed the .69 cap. With two, the largest has frequency >.408t and the other >.126t; with three, the largest >.272t, the second >.063t and the last ≥.008t. The earlier independent intersection-recovery map ((Xᵢ),Y)↦(Xᵢ∩Y) gives g(W)<80 for two retained planes and g(W)<59,000 for three. Both contradict n≥80,000. This proves every long triple coplanar.
+
+Five long lines would lie in one plane, but then 5·(149/150)t≤2t+4g(P)<4.76t. So at most four. Start with a trace bound of 150 on the complement of all long lines. At ranks 3, 4 and 5 the earlier propagation multipliers 131/31, 189/92 and 2.001 still apply (t>20.3n is stronger than t>19.4n). Averaging using half-frequency shows the exterior has fewer than 5,220 labels. Discard lines of size less than .008n. If q≥1 remain, the new exterior satisfies d<5220+(4−q)·.008n. At least one remains; a singleton union exceeds .88n, a two-line union exceeds .913n, and a three- or four-line union exceeds .921n.
+
+We reuse the [geometric case arguments at .88/.913/.921](frankl-990k-cutoff.md), with the few n-dependent margins made explicit:
+
+- **One line.** The .88n exclusion uses the uniform trace bound, at least 16 projected blocks, and the five-high-block bound; all its size requirements hold here. For example, k≥.88n≥70,400 supplies the prior k≥2000 bound. With d≤.12n, t≤4.01(d²/2+1+n) gives s>.846n in the H-containers. The high-block contradiction uses only t>19.4n; the common at-most-four low class has >n containers. Thus a low-block frequency cannot exceed 6d+1≤.72n+1.
+- **Two noncoplanar lines.** Distinct exclusive sides and kᵢ−1 exceed .032n; the lines themselves exceed .033n. The joint class J≤d+1, d<.087n. The uniform trace bound from the larger line gives t≤2.5n², and the neither-line class |R|<157n. Existing pair avoidance gives demand >.826n−2 of non-joint containers per exclusive pair. If the lines intersect, these must be in R and their demands are disjoint, impossible since `(.032n)^2 > 314`. If disjoint, the product of two unsupported counts is ≤314 and the product of the supported counts is at most |R|. Choose the supported side of size at least k₂/2; there is such a side since kᵢ/2>√314. On the reverse side at most 2|R|/k₂ < 9,520 labels are supported, and the reverse support occupies less than half: |I₁|/k₁≤314/(.033·.4565n)<.261, since the larger line is at least half their union and k₁k₂≥.033·.4565 n². Averaging over the half without reverse support loses at most 2|R|/k₁<9,520. Thus each H₁-only frequency f(y) exceeds .826n−9,522>.70n. The distinct rank-three fibers imply t>(.033·.70/2)n²>405n. The [same sixteen-plane argument](frankl-height-six-two-line-close.md#1-no-common-rank-three-plane) bounds a low f(y) by 5d+6≤.435n+6, contradiction.
+- **Two coplanar lines.** The inherited trace computation with d<.087n gives s=|U−P|≤d, r<.0038n², M<.119n, and all pure block frequencies >.70n>2s. Here the sharp cubic lower bound gives each pure line-only class >13n because .70⁴·80,000/8>13³. Accordingly Δ=t−r>12n, whereas failure of the top-two cover would give Δ≤8M+21s<3n. Both top frequencies exceed n by the earlier lower bound 2Δ/3−M/3−2s. The two-block cover injection would therefore put more than n² pairs in R, impossible.
+- **Three or four coplanar lines.** The original argument applies at d<.079n and exclusive sides >.00796n, since a line loses at most q−1≤3 labels to the other marked lines. Use the resulting bounds: s<.079n, p≤B(s), r≤p/(1−2ε/q)<.00314n², and averaging loss M<.395n. Thus pure exterior frequencies exceed (.921−.079−.395)n=.447n>2s, with their top-block product >r. The crowded-plane inequality (q/2−1)(t−p)≤εr+(1+3q/2)s contradicts the lower bound >3n or >6n on the left and upper bounds 3·.395n+5.5·.079n<1.62n or 4·.395n+7·.079n<2.14n on the right.
+
+Therefore t≤20.3n.
+
+## 2. Low mass: restrict long lines in the projected rank-three family
+
+Suppose a rank-two H has k>4.7√n. The [transferred-point witness](frankl-height-six-finite-billion.md) gives
+g(H+y)≥ n−(n+|G∖A|)/k > n−22n/k =s
+for every exterior label, where A is the H-container class. Indeed |G∖A|≤(1+1/(k−1))t, and (1+1/(k−1))·20.3+1<22. Since 4.7²>22, s>n−k and every H+y closes at rank three. Project the H-containers to the b≤n−k distinct exterior blocks. The relative closed family D has rank at most three, h members, all b singleton blocks, and each block is present at least s>.9834 n times. In particular s>b, and singleton upper-fiber capacity gives b²≥2s; hence b≥75.
+
+For a relative rank-two line L of length ℓ, any proper closed trace on it uses at most one block. Its count g_L of containers satisfies g_L≤b−ℓ+1 from disjoint strict excesses. Summing the ℓ block marginals gives ℓs≤h+(ℓ−1)g_L, hence
+ℓ(s−b)+(ℓ−1)²≤h−b.
+The prior q-block overlap bound at q=7 gives h≤7t/6+7b/2<27.2n. Consequently ℓ<5.22√n. Also every ℓ≥80 line has g_L≥s−(h−s)/(ℓ−1)>.651n. Two distinct such lines have at most one common container, as their union can only close at rank three or not occur. Inclusion–exclusion on any 42 would imply h>42·.651n−861>27.2n. There are at most 41.
+
+Count incidences of block triples with members of D, normalized by multiplying by 6/b³; call this value z. Each noncollinear triple contributes at most once. Each short line (ℓ≤79) contributes at most g_L binom(ℓ,3)≤b·77 binom(ℓ,2)/3, and all lines' block pairs are disjoint, so z≤78 plus the long-line contribution. A long line of length ≤L contributes at most L³/b² to z. Conversely, the mean block size is at least bs/h, so the sum of binom(|D_i|,3) is at least h(bs/h−2)^3/6 whenever bs/h≥2. This follows by applying Jensen to the convex function (max(x−2,0))³ and the elementary pointwise binomial bound. Thus z≥(s−2h/b)^3/h². In the bands below the asserted positive lower bound verifies bs/h≥2:
+
+- If b≥.92n, the global length limit gives z<78+41·5.22³/(.92²√n)<102.4. But s−2h/b>.98265n, so Jensen gives z>102.5.
+- If .30n≤b<.92n, then ℓ≤h/(s−b)<430. Now z<78+41·430³/(.30²n²)<84, while s−2h/b>.9811n gives z>102.
+- If .005n≤b<.30n, then ℓ<40. No separate long lines are needed; the same pair packing gives the conservative z≤39. But s−2h/b≥.8474n gives z>65.
+
+Therefore b<.005n. The q=75 overlap inequality gives h≤75t/74+75b/2<20.77n. On the other hand s>2b, so the [sharp block-frequency inequality](frankl-height-six-block-frequency.md) gives h≥s^(4/3)/2>21n at n≥80,000. This contradiction rules out every rank-two line of size >4.7√n.
+
+Thus the maximal line size K satisfies K/n<.01662. For this low regime, the weaker g(P)<.70t follows from the same plane-cap scalar inequality using ε/t<.0071 at t≥159,999; the other branch is also impossible because 1.5·.70>1+.0071. A rank-three plane of size ≥.08n would have g(P)≥[1−K/(.08n−K)]t>.70t by summing point frequencies and bounding every proper trace by K. Hence every set of rank at most three has size at most .08n. The rank-four and rank-five propagation gives max |X|≤.08·3·2.001 n<n/2, inconsistent with half-frequency. This completes the finite reduction.
+
+## Verification and limits
+
+[Lean companion](frankl-80000-cutoff-audit.lean) kernel-checks the normalized piecewise contraction, the final cubic contradiction, and exact scalar boundaries, using only standard axioms. [Exact replay](frankl-80000-cutoff-replay.py) independently checks the boundary inequalities, including the two mass regimes and altered multiple-line constants. The full normalization, geometric transfer, and incidence-count arguments are written proofs, not fully formalized here. The remaining range n<80,000 is not enumerated. No priority claim.
