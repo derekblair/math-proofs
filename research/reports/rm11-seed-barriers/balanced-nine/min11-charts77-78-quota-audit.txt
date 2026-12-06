@@ -1,0 +1,24 @@
+k10-12/checkpoints/77-10-0-8-m31-right-three-planes/sealed/pins rows 19828 tests 26435 quota 577 6035 19823
+k10-12/checkpoints/77-10-1-8-m31-right-three-planes/sealed/pins rows 19508 tests 25831 quota 584 5750 19497
+k10-12/checkpoints/77-10-2-8-m31-right-three-planes/sealed/pins rows 19403 tests 26074 quota 589 6091 19394
+k10-12/checkpoints/77-10-3-8-m31-right-three-planes/sealed/pins rows 18776 tests 24582 quota 444 5369 18769
+k10-12/checkpoints/77-10-4-8-m31-right-three-planes/sealed/pins rows 21102 tests 28173 quota 640 6440 21093
+k10-12/checkpoints/77-10-5-8-m31-right-three-planes/sealed/pins rows 19804 tests 26225 quota 541 5886 19798
+k10-12/checkpoints/77-10-6-8-m31-right-three-planes/sealed/pins rows 20043 tests 27122 quota 656 6430 20036
+k10-12/checkpoints/77-10-7-8-m31-right-three-planes/sealed/pins rows 18657 tests 24979 quota 500 5826 18653
+k10-12/checkpoints/77-12-0-8-m31-right-three-planes/sealed/pins rows 13378 tests 13378 quota 13378
+k10-12/checkpoints/77-12-1-8-m31-right-three-planes/sealed/pins rows 13315 tests 13315 quota 13315
+k10-12/checkpoints/77-12-2-8-m31-right-three-planes/sealed/pins rows 12385 tests 12385 quota 12385
+k10-12/checkpoints/77-12-3-8-m31-right-three-planes/sealed/pins rows 12596 tests 12596 quota 12596
+k10-12/checkpoints/77-12-4-8-m31-right-three-planes/sealed/pins rows 13828 tests 13828 quota 13828
+k10-12/checkpoints/77-12-5-8-m31-right-three-planes/sealed/pins rows 13603 tests 13603 quota 13603
+k10-12/checkpoints/77-12-6-8-m31-right-three-planes/sealed/pins rows 13379 tests 13379 quota 13379
+k10-12/checkpoints/77-12-7-8-m31-right-three-planes/sealed/pins rows 11859 tests 11859 quota 11859
+k10-12/checkpoints/78-11-0-8-m31-right-three-planes/sealed/pins rows 0 tests 0 quota 0 0
+k10-12/checkpoints/78-11-1-8-m31-right-three-planes/sealed/pins rows 0 tests 0 quota 0 0
+k10-12/checkpoints/78-11-2-8-m31-right-three-planes/sealed/pins rows 0 tests 0 quota 0 0
+k10-12/checkpoints/78-11-3-8-m31-right-three-planes/sealed/pins rows 0 tests 0 quota 0 0
+k10-12/checkpoints/78-11-4-8-m31-right-three-planes/sealed/pins rows 0 tests 0 quota 0 0
+k10-12/checkpoints/78-11-5-8-m31-right-three-planes/sealed/pins rows 0 tests 0 quota 0 0
+k10-12/checkpoints/78-11-6-8-m31-right-three-planes/sealed/pins rows 0 tests 0 quota 0 0
+k10-12/checkpoints/78-11-7-8-m31-right-three-planes/sealed/pins rows 0 tests 0 quota 0 0
