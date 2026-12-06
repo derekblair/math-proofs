@@ -11,7 +11,7 @@ mp.dps = 50
 def cond(t, eps, zs, ceta, cp, c64, alpha, lam, mu, dp, K0, out=False, Kpsi=mpf(1), mode='Hmass'):
     t = int(t); eps = mpf(eps); zs = mpf(zs); theta = mpf('0.2'); eta1 = mpf(1)/6
     eta0 = mpf(ceta)/t; etap = mpf(cp)/t; e64 = mpf(c64)/t; e0p = eta0 - zs/2
-    if e0p <= 0: return mpf(10)**30, dict(e0p=False)
+    if e0p <= 0 or etap <= 0 or etap >= mpf('0.5') or (mode == 'L64' and e64 >= mpf('0.25')): return mpf(10)**30, dict(e0p=False)   # round 11: guards (referee E934-20)
     invD = 2*eps; nlo = 3 - 2*eps
     smax = 3 + LB.lamC_of(t, eps, theta, eta1); lamC = smax - 3
     C = LB.consts(t, theta, eta1, zs, eps + zs/theta, eps); q = C['q']
@@ -23,7 +23,7 @@ def cond(t, eps, zs, ceta, cp, c64, alpha, lam, mu, dp, K0, out=False, Kpsi=mpf(
     D3 = 4*(t-1)*eps + 2*(1 + C['Kom'])*EG/q + 2*C['KSd']*EG     # \hat D_3
     d3cap = 4*(t-1)*eps + 2*(epc + C['Kom']*epc)/q + 2*C['KSd']*epc
     Sd = C['KSd']*epc; bmin = 2 - d3cap; bmax = 2 + 2*Sd; ymax = bmax - mpf(3)/4
-    _, o = LB.budget(t, eps, zs, zs, mpf(t)/4, alpha=mpf('0.5'), lam=lam, mu=mu, out=True)
+    _, o = LB.budget(t, eps, zs, zs, mpf(t)/4, alpha=mpf('0.5'), lam=lam, mu=mu, out=True, strict=True)   # round 11: strict caps (VERDICT9)
     UB = o['UB']; sideL = o['side']
     Dsum = 2*(t-1)*eps + (1 + C['Kom'] + C['KS'])*EG             # sum_{E_Gamma} D / (Delta^t |S|)
     gam = 1/(q*(1 - phi) - phi - 8*Dsum)                          # Delta|S| / |E^good|
@@ -65,7 +65,7 @@ def cond(t, eps, zs, ceta, cp, c64, alpha, lam, mu, dp, K0, out=False, Kpsi=mpf(
     L = Nbar - 4*Bbar
     Rr = Rt**(mpf(2)/5)*Abar**(mpf(2)/5)*Bbar**(mpf(1)/5)
     side = dict(L=L > 0, e0p=e0p > 0, c0=c0 > 0, gam=gam > 0, e1=e1 > 0, bmin=bmin > 1, q=q >= mpf('0.75'),
-                etap=etap < mpf('0.5'), UBinputs=all(sideL[k] for k in ('theta_ok', 'zs', 'eta1_ok', 'eps_small', 'bmin', 'lamC', 'z0')))
+                etap=etap < mpf('0.5'), UBinputs=all(sideL[k] for k in ('theta_ok', 'zs', 'eta1_ok', 'eps_small', 'bmin', 'lamC', 'z0', 'Sdcap', 'om1', 'bal')))
     tot = Rr - L                                                  # < 0  <=> contradiction
     if out: return tot, side, dict(Nbar=Nbar, Bbar=Bbar, Abar=Abar, Rt=Rt, eh=eh, psi=psi, abar=abar, flow=flow, Kz=Kz, gam=gam, Btr=Btr, UB=UB, sig=sig)
     return tot, side

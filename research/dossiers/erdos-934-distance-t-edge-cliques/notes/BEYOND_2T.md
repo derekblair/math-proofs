@@ -146,3 +146,10 @@ I checked, in order:
   - Transversal designs realise the local twin geometry.
   - The global realisation is still open.
   - H_exp cannot be removed by Lemma 6.4 plus an E1 exclusion (packet §5).
+
+## 11. Round 11 (2026-12-06): Theorem C′ referee pass, H_mass, Escape 1 at r ≈ 8
+- **C′ survives an adversarial referee pass with fixes** (NEON_E934_20). No mathematical error was found in A.1–A.6, A.3/A.4, or the budget.
+  - Fixes: (a) parameter binding (ζ_Γ, c_η, c_p) for both hypotheses, which are not monotone in c_η; (b) H_exp(i) stated on A.2's reduced rows; (c) claims restricted to the certified t values, with the asymptotic labelled SKETCH; (d) script guards and VERDICT9 strict caps (re-run: identical ε₀).
+  - New exact audit `cprime_audit.py`: 0 violations. On small graphs it checks the A.5 assembly only vacuously.
+- **H_mass is essential relative to current rooted constraints** (HEURISTIC). The sharpest combined rooted ceiling is α ≲ 2^{t/2}√t·ε (Lemma 4.3 collisions plus LATERAL §4–5). Lemma 6.4's √(tε) is tight on evenly spread model configurations. Neither beats 2^{−t} after Hölder, so removing H_mass needs a new cross-root constraint.
+- **Escape 1 at t = 4:** PG(3,7) gives the exact local twin geometry at r = 8.12 (Δ = 57, |C| = 400, pool 0.877Δ², p = 8). The global lift is open.

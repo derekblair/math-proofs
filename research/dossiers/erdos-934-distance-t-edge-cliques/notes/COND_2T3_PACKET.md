@@ -1,4 +1,8 @@
-# COND_2T3_PACKET — conditional ε ≥ c·2^{−2t/3}/poly(t) for expander lateral pieces (round 10d)
+# COND_2T3_PACKET — conditional ε ≥ c·2^{−2t/3}/poly(t) for expander lateral pieces (round 11)
+
+**Status (round 11).** Theorem C′ **survived an adversarial referee pass with fixes** (NEON_E934_20.md; one interactive session against the frozen snapshot of 9b7955d). Items A.1–A.6, the A.3/A.4 constants and the budget-script fidelity: all OK, with no mathematical error found. Fixes applied this round: (1) H_exp and H_mass are now stated at the full parameter triple (ζ_Γ, c_η, c_p) of the certifying row. The referee showed neither is monotone in c_η, so the old wording "c_p from the params column" was a quantifier gap. (2) H_exp(i) now refers to A.2's reduced row set Y'*_b. This is weaker than 6.1's set, by interlacing. (3) The numerical claim is restricted to the tested t values, and the all-t asymptotic is labelled SKETCH. (4)–(5) In `cond2t3_budget.py`: an etap/e64 guard, and VERDICT9's strict caps are now enforced. The re-run reproduces every §3 quote exactly (`logs11/cond2t3_strict_*.log`). New exact audits of A.2/A.5/A.6 (`cprime_audit.py`) ran 0 violations. H_mass is essential relative to all current rooted constraints (§5, HEURISTIC). See §7.
+
+(round 10d text follows)
 
 **Status (round 10d).** **Theorem C′ (§1) is VERIFIER-READY (candidate).** Every input is now either verified (LATERAL_2T, VERDICT9) or re-derived by me with explicit constants (App. A). The numeric budget `scripts/lat2t/cond2t3_budget.py` certifies the contradiction at 60 digits (§3).
 **Correction to round 10c.** Theorem C as stated in round 10c (hypothesis H_exp only, conclusion min(2^{−2t/3}/t, t^{−5/2}2^{−t/2})) is **not proved**, and the packet's step 6 was wrong. The mass ψ_rem of B(v) outside the large pieces enters 𝔼A (= 𝔼Σν̃μ) and 𝔼B *linearly*, so the Hölder step needs ψ_rem ≲ R_t^{−2/3} ≈ 2^{−2t/3}, not ψ_rem ≪ 1. Two parts of ψ_rem were then too big:
@@ -13,13 +17,14 @@ Setting: LATERAL_2T §0. Fixed values: θ = 1/5, η₁ = 1/6, a single cap ζ_Γ
 𝓔^good is the set of directed edges (v₀, u) with v₀, u ∈ Γ and D_u(v₀), D_{v₀}(u) ≤ ¼Δ^{t−1}.
 
 **H_exp(C, δ').** For every (v₀, u) ∈ 𝓔^good, both of the following hold.
-- (i) For every large piece K'_b of L₁(u), the truncated fibre matrix B^{≤1}_b of Lemma 6.1, run in the reverse direction (u, v₀), has σ₂ ≤ C√Δ.
+- (i) For every large piece K'_b of L₁(u), the truncated fibre matrix B^{≤1}_b of Lemma 6.1, run in the reverse direction (u, v₀), has σ₂ ≤ C√Δ. Here B^{≤1}_b is the matrix with A.2's reduced row set Y'*_b (R'(v₀) deleted; Y'_low by L₁-degree). Since that set is contained in 6.1's, interlacing makes this weaker than the 6.1 version (round 11).
 - (ii) For every large piece K of L₁(v₀), the second-smallest eigenvalue of I + N_{L₁[K]} is ≥ δ'.
 
 Equivalently to (i) together with the Δ₀ condition, one may assume σ₂ ≤ tεΔ/√(K₀2^t). That is the weak form: no Δ₀ condition is needed.
+**Parameter binding (round 11).** H_exp and H_mass are assumed with Γ, 𝓔^good, Z₀ and L₁ defined at the *same* triple (ζ_Γ, c_η, c_p) as the §3 row that certifies the budget. Neither hypothesis is monotone in c_η (NEON_E934_20 Item 8a: a bridge vertex in the band can merge two expanders, and deleting a cut can shatter a large piece).
 **H_mass(K_ψ).** (1/|S|) Σ_{v∈Γ} |⋃{K : K a component of L₁(v), |K| < σΔ^{t−1}, d̄_K ≥ (½ − η')Δ}| / Δ^{t−1} ≤ K_ψ·tε.
 
-**Theorem C′ (conditional; VERIFIER-READY candidate).** Let t ≥ 3, and let H be a t-strong clique as in LATERAL_2T with |E(H)| ≥ (3/2 − ε)Δ^t. Assume H_exp(C, δ'), Δ ≥ K₀C²2^t/(tε)², and H_mass(K_ψ). If the budget inequality (A.7) holds at (t, ε; parameters), then we reach a contradiction. Hence ε ≥ ε₀(t; δ', K₀, K_ψ), with the values in §3. In particular, at δ' = ½, K₀ = 10⁶ and K_ψ = 1, ε₀·t·2^{2t/3} ∈ [10^{−11.54}, 10^{−10.03}] for 10 ≤ t ≤ 200, and ε₀ ≈ 10^{−8.9}·2^{−2t/3}·t^{−2.15}. This beats LATERAL_2T's verified 10^{−(0.31t+7)} for every t ≥ 50 tested (+15.0 decades at t = 200). Asymptotically ε₀ = c(δ', K₀, K_ψ)·2^{−2t/3}·t^{−O(1)}.
+**Theorem C′ (conditional; VERIFIER-READY candidate).** Let t ≥ 3, and let H be a t-strong clique as in LATERAL_2T with |E(H)| ≥ (3/2 − ε)Δ^t. Assume H_exp(C, δ'), Δ ≥ K₀C²2^t/(tε)², and H_mass(K_ψ). If the budget inequality (A.7) holds at (t, ε; parameters), then we reach a contradiction. Hence ε ≥ ε₀(t; δ', K₀, K_ψ), with the values in §3. In particular, at δ' = ½, K₀ = 10⁶ and K_ψ = 1, ε₀·t·2^{2t/3} ∈ [10^{−11.54}, 10^{−10.03}] for t ∈ {10, 20, 30, 40, 50, 60, 80, 100, 120, 150, 200} (the certified points; round 11), and ε₀ ≈ 10^{−8.9}·2^{−2t/3}·t^{−2.15}. This beats LATERAL_2T's verified 10^{−(0.31t+7)} for every t ≥ 50 tested (+15.0 decades at t = 200). Asymptotically ε₀ = c(δ', K₀, K_ψ)·2^{−2t/3}·t^{−O(1)} (**SKETCH**, not certified for all t).
 **What the hypotheses exclude.**
 - H_exp(i) excludes Escape 1 (aligned O₄-quotients). Neon's Hadamard array has σ₂ = Δ/(2√r).
 - H_mass excludes Escape 3 (small cycle-rich pieces).
@@ -75,7 +80,7 @@ Fit to the main run: log₁₀(ε₀·t·2^{2t/3}) ≈ −8.88 − 1.15·log₁�
 
 
 ## 4. Gaps
-None are known for Theorem C′. A verifier should look hardest at A.2 (block-diagonal Π inside Lemma 6.1), A.5 (the new 𝔼Σν̃ bracket) and A.6 (the Hölder averaging).
+None are known for Theorem C′ after the round-11 referee pass (statement-level fixes applied). A verifier should still look hardest at A.2 (block-diagonal Π inside Lemma 6.1), A.5 (the new 𝔼Σν̃ bracket) and A.6 (the Hölder averaging).
 Open problems (not gaps):
 - (a) remove H_mass, which needs a linear-in-ε small-piece bound;
 - (b) remove H_exp(i), the Escape 1 Hadamard case (§5);
@@ -86,6 +91,7 @@ Open problems (not gaps):
 - **Unbalanced Hadamard r × r (Neon's feasible array).** There is still no graph and no exclusion. New this round (`scripts/lat2t/e1_twin_design.py`, exact):
   - (a) **The exact array is not a graph.** Its twin class C(u) (|C(u)| = n = Δ²/r, pairwise at distance ≤ 2, all neighbours in a pool of Δ² vertices with p(v') ≡ Δ/r) violates the covering count Σ_{v'} C(p(v'), 2) ≥ C(n, 2): the left side is (Δ⁴/r² − Δ³/r)/2 and the right side is (Δ⁴/r² − Δ²/r)/2. Any realisation needs Var(p) ≥ mean(p)(1 − 1/Δ). Checked for 885 (Δ, r) pairs.
   - (b) **The local twin structure is realisable.** Transversal designs TD(k, n) (n prime) give linear spaces with replication Δ = n + 1, v = kn points (r ≈ Δ²/(kn)), and n² + k ≤ Δ² blocks (32 built, all exact). So the 2-neighbourhood twin geometry of the array exists. The global conditions (N₂(u₂) ⊆ Y_unbal(u₁), N₃(u₂) = N₃(u₁)) remain the open part. The next step is a TD-based lift at t = 4, r = 8.
+  - (c) **Round 11: r ≈ 8 at t = 4 via PG(3,7)** (`e1_r8_design.py`, exact). The points and lines of PG(3,q) form twins/pool with Δ = q²+q+1, |C| = q³+q²+q+1, pool (q²+1)Δ ≤ Δ², uniform p = q+1, and every twin pair covered exactly once. At q = 7: Δ = 57, |C| = 400, pool 2850 = 0.877Δ², p = 8, r = Δ²/|C| = 8.12. Also verified for q = 2, 3, 5 (r = 3.27, 4.23, 6.16), with 0 violations. The design gets around the covering obstruction (a) by shrinking the pool to (1 − O(1/q))Δ² and raising p by about 1. No exact r = 8 linear space with uniform blocks Δ/8 and pool Δ² exists: the arithmetic search over Δ ≤ 2000 is empty. **The global lift (N₂(u₂) ⊆ Y_unbal(u₁), N₃(u₂) = N₃(u₁)) is still not achieved.** Only the 2-neighbourhood is realised. Whether the pool shrinkage changes the array's κ/β costs has not been computed.
 - **Can H_exp be removed with Lemma 6.4 plus an Escape-1 exclusion? No, not with the present tools.**
   - (1) Lemma 6.4's ᾱ ≳ √(tε) floor already destroys the gain (§3, mode L64: ε₀ ≈ 2^{−4t/3}). A linear small-piece bound is needed whatever is done about Escape 1.
   - (2) Even with H_mass, removing H_exp(i) needs every large piece to have σ₂ ≤ c·tεΔ/√R_t ≈ Δ·2^{−7t/6}/t (weak form, §1). An exclusion of the exact Hadamard family (σ₂ = Δ/(2√r)) would not cover intermediate σ₂.
@@ -98,8 +104,30 @@ Open problems (not gaps):
 - `cond2t3_budget.py`: this round.
 - `e1_twin_design.py`: this round. 885 + 32 exact checks, 0 failures.
 - Neon's scripts: `neon18_audit.py` and `neon19/`.
+- **Round 11: `cprime_audit.py`** runs exact audits of A.2 (block-diagonal Π, Rayleigh identity, gap bound, ΣQ_K ≤ E_flip, Σ𝓔 ≤ E_flip/λ_min, the L₁-degree lower bound, Y'_low, the cut in Z₀, 6.1(1) and 6.1(3) with per-piece s_i), A.5 (S1–S4, classes (i)–(iv), the (iii) bound, the Markov (iv) bound, the retained split, and the assembled chain) and A.6 (n_b ≤ |S∩Q|, the exact δ_bE_b identity, the two-case split, 6.3(1), the not-G bound, and Hölder per edge and averaged). Runs: t = 3 (4 seeds), t = 4 (2), t = 5 (1). Results: **0 violations**, 160–198k checks per t = 3 seed (`logs11/cp_*.log`). Worst ratios: 6.1(1) 0.5, 6.1(3) 0.058, (iv)/Markov 0.018, 6.3(1) 0.5. **Coverage limits:** on these small graphs (Δ ≤ 6) the assembled A.5 lower bound, even with steps (i)–(iii) at their bounds and (iv) at its true value, is never positive, so it is checked only vacuously. A.6 case 1 never triggers. The t = 4/5 families give few pieces (s_i = 1 only). The step-level inequalities are the non-trivial content.
+- **Round 11: `hmass_probe.py`.** It finds no small high-degree pieces in any small instance (t = 3, 4), because σΔ^{t−1} < 2 there. So H_mass cannot be probed empirically at this size.
+- **Round 11: referee** NEON_E934_20.md, with its scripts in `scripts/neon20/`.
 
 ---
+## 7. Round 11: referee outcome, H_mass attack, Escape 1 lift
+**Referee (NEON_E934_20, adversarial, frozen 9b7955d snapshot).** Verdict: SURVIVES WITH FIXES. All five fixes are applied (Status block).
+- A.2 OK. A footnote: |Y'_low| ≤ 12(K_sB+K_U+K_z)ε'Δ^{t−1}/q already holds, so the constant 24 is valid but loose.
+- A.5 OK (S1–S4, constants 19/292/38/32, J ≥ ¾Δ, exact single classification).
+- A.6 OK (Hölder exponents, r ≤ R_t, the not-G ≤ 4B̄, Jensen direction).
+- A.1/A.3/A.4/γ/D̄^sum OK.
+- Budget fidelity OK: all 11 quotes reproduce, and VERDICT9's strict caps hold (Sdcap ≤ 0.0043, om1 ≤ 0.030, bal ≥ 0.48). The strict-mode re-run (`logs11/cond2t3_strict_dp05_K0e6_Kpsi1.log`) gives the same ε₀ at every t. The t = 4 and t = 8 crash is fixed: ε₀ = 10^{−11.70} and 10^{−12.55}, both worse than LATERAL.
+- Global logic: the hypotheses are non-vacuous (Escape 2′ with Ramanujan pieces satisfies both). The Δ₀ condition and 1/Δ ≤ 2ε are both lower bounds on Δ, so they don't conflict. The parameter-binding gap is fixed (§1).
+
+**H_mass attack (task 2): no proof and no graph counterexample. H_mass is essential relative to current tools (HEURISTIC; Neon Item 8b, with the arithmetic re-checked by me).**
+- Per-root collision cost: a small piece of size c₀(Δ/2)^{t−1} costs κ ≈ (1 − c₀)2^{−(t−1)} per vertex for each piece through x. Lemma 4.3 then gives only ρm ≲ 2^t·tε (ρ = density of small-piece vertices, m = pieces per vertex).
+- The LATERAL §4–5 L¹/L² bounds give ρm ≳ α²/ε. Combining the two gives the sharpest rooted ceiling, α ≲ 2^{t/2}√t·ε. That is linear in ε, but with a 2^{t/2} factor.
+- Lemma 6.4 (α ≲ √(tε)) is matched exactly by evenly spread model configurations (A: m = t; B: m = α/ε). Its Cauchy–Schwarz is tight on them.
+- In the C′ regime ε ≥ 2^{−t} (t ≳ 130 along §3), α ≡ √(tε) is consistent with every known rooted constraint.
+- Even the ceiling 2^{t/2}√t·ε fed into Hölder gives only ε ≪ 2^{−7t/6}/√t, which is worse than 2^{−t}. Beating 2^{−t} needs ψ̄ ≲ 2^{ct}ε with c < 1/3.
+- **Conclusion:** H_mass cannot be removed by any combination of the current rooted constraints. A new cross-root, non-rooted constraint is needed. These are model configurations (rooted-constraint arrays), not graphs, so this is not a counterexample to H_mass itself.
+
+**Escape 1 lift (task 3):** §5(c). The PG(3,7) local twin geometry is exact at r = 8.12. The global lift is still open.
+
 ## Appendix A. Constants of Theorem C′ (all re-derived by me; the notation is that of NEON_E934_19 §2 unless redefined)
 Normalisation: |X(u)| ≥ ¾Δ^{t−1} on 𝓔^good, j ≥ qΔ, Σ_bν̃_b ≤ ⅔.
 Averaging factor: γ := Δ|S|/|𝓔^good| ≤ 1/(q(1 − φ) − φ − 8D̄^sum). This is my version. It uses Σ_Γ deg ≥ q|Γ|Δ and needs no total edge count; Neon's form assumed one.

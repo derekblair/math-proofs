@@ -1,0 +1,6 @@
+PG(3,2): Delta=7 |C|=v=15 pool=35 (0.7143 Delta^2) p=3 (Delta/r=2.143) r=Delta^2/v=3.2667  covering sum C(p,2)=105 = C(v,2) (exact, each pair once)
+PG(3,3): Delta=13 |C|=v=40 pool=130 (0.7692 Delta^2) p=4 (Delta/r=3.077) r=Delta^2/v=4.2250  covering sum C(p,2)=780 = C(v,2) (exact, each pair once)
+PG(3,5): Delta=31 |C|=v=156 pool=806 (0.8387 Delta^2) p=6 (Delta/r=5.032) r=Delta^2/v=6.1603  covering sum C(p,2)=12090 = C(v,2) (exact, each pair once)
+PG(3,7): Delta=57 |C|=v=400 pool=2850 (0.8772 Delta^2) p=8 (Delta/r=7.018) r=Delta^2/v=8.1225  covering sum C(p,2)=79800 = C(v,2) (exact, each pair once)
+PG(3,q) twin-geometry checks, violations: 0
+Delta with an exact uniform-block linear space at r=8 (v=Delta^2/8, block Delta/8, replication Delta): []
