@@ -15,8 +15,9 @@ Lower bounds and context: Kumar–Mohar–Pragada (arXiv:2607.02698), Cames van 
 |---|---|---|
 | STABILITY.md | Master inequality |E(H)| ≤ L(j) − Def proved directly for arbitrary H (no maximality reduction). Lemma S: near-extremal ⇒ near-DRG pattern {Δ,Δ−1,…;1,…,1,Δ/2} from every max-degree root. Lemma O: odd-cycle isolation, |E(H)| ≤ Δ^t + |I_v|. | routine extension of CCJK; audited (~55k root audits plus an independent checker); Neon E934-1 found 2 proof-step gaps in S5/S6, both fixed |
 | GLOBAL_S.md | Lemma S′: master inequality at ARBITRARY roots of H-degree j ≥ 1, with error Err ≤ |E_H(A')|(J−j)/(J−(1−θ)j). Lemma DS: near-extremal ⇒ all but O(ε/ζ)Δ^{t−1} vertices of H have H-degree ≥ (1−ζ)Δ. Theorem G: Lemma S holds at all those roots with ε′ = ε + 1.5√ζ. | S′: mine, 160,701 exact root audits (92,325 with j < J). DS vertex-count proof: by Neon (E934-3), re-derived by me. Neon E934-3 found gaps in my first version (j = 0 case, a DS constant, missing edge class); all fixed |
+| SPECTRAL.md | (1) Cluster repair audited: verified with a restricted-U Cauchy–Schwarz detail and a scale fix from Neon E934-4. (2) Theorem D: on the core of a near-extremal H, the number of distance-graph eigenvalues with absolute value ≥ αΔ is ≤ 3/α⁴ + o(1). (3) Robust Krein: Neon's degree-4 PSD test K4 (h(u) = (1−u²)(u−1/4)², ψ = (−1/2)^d) is first-order robust on the formal array (K4/(nΔ⁴) → −81/262144; tolerance ≈ 1.47%, Δ-independent). This gives the conditional Theorem K′: constant-accuracy stability of five 4-point distance/walk statistics would imply ≤ (3/2 − c)Δ³. | (1), (2): verified, mine with Neon review. (3): test found by Neon (E934-4), retracting my Δ^{−1/2} barrier claim; independently re-verified (k4_verify.py, exact). The hypothesis of K′ is OPEN; nothing below 3/2 is proved |
 | APPROACH1_T3.md | Faron–Postle-style Ore-degree transfer at t = 3: the reduction is O(1/Δ) (lower order). | dead end, confirmed by Neon E934-1 |
-| APPROACH2_T3.md | Neon's multi-root/type-cluster sketch (E934-1 §3). Steps (i)–(iii) give a conditional cluster lemma: ≤ 4 well-separated type-clusters of size ≥ (1/2 − o(1))Δ². Step (iv) fails. | dead end for bounding |E(H)|. My first refutation was itself partly wrong; Neon E934-2 corrected it, and both sides are recorded. The type-drift caveat and its repair are in GLOBAL_S.md (repair not audited) |
+| APPROACH2_T3.md | Neon's multi-root/type-cluster sketch (E934-1 §3). Steps (i)–(iii) give a conditional cluster lemma: ≤ 4 well-separated type-clusters of size ≥ (1/2 − o(1))Δ². Step (iv) fails. | dead end for bounding |E(H)|. My first refutation was itself partly wrong; Neon E934-2 corrected it, and both sides are recorded. The type-drift caveat and its repair are in GLOBAL_S.md (repair audited: SPECTRAL.md §1) |
 | ASSESSMENT.md | First assessment: literature status, local tightness, DRG feasibility scan | — |
 
 ## The barrier (APPROACH2_T3.md, scripts/pk_sym.py)
@@ -39,5 +40,5 @@ the dimension of the approximate −Δ/2 eigenspace. Neon outlined a route to th
 - `python3 scripts/drg_scan2.py` — DRG multiplicity feasibility scan.
 
 ## AI reviews (ai_reviews/)
-E934_1.md (stability lemma audit, approach 1, multi-root sketch), E934_2.md (attack on my refutation of the sketch), E934_3.md (audit of GLOBAL_S.md).
+E934_1.md (stability lemma audit, approach 1, multi-root sketch), E934_2.md (attack on my refutation of the sketch), E934_3.md (audit of GLOBAL_S.md), E934_4.md (audit of SPECTRAL.md; found the robust K4 test).
 These are adversarial reviews by an AI model, not human refereeing.

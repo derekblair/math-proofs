@@ -56,13 +56,14 @@ For ε-near-extremal H (ε ≤ 1/60) and 0 < ζ ≤ 1/20:
 With ζ = ε^{2/3}: an O(ε^{1/3}) fraction of exceptional vertices, and ε′ = O(ε^{1/3}). This removes the "max-degree roots only" condition everywhere it was used
 (E934-2's coincidence bound (b) now holds at all good roots, with O(ε^{1/9})Δ²).
 
-## Type drift in the cluster lemma (caveat; repair by E934-3, NOT audited)
+## Type drift in the cluster lemma (caveat; repair by E934-3, AUDITED 2026-12-05: verified by hand with the restricted-U detail, SPECTRAL.md §1; cluster_audit.py 2,020 exact checks, no violation)
 Step (iii) of the APPROACH2 cluster lemma used X = {x : |S(x)△S(c)| ≤ 4ηj}. But in-layer 2-walks move the type by up to 4ηj, so X is not closed under them and
 Σ_{a∈X}coinc(a) ≥ |X|(Δ²/4 − |X|/2) is not justified as written.
 Repair (E934-3): take centres c only in the good set B_good (good degree, and (1/4 − o(1))Δ² balanced 2-walks), initial radius r = 0, and nested balls Y_m of radius 4mηj,
 intersected with B_good at each step. Then |Y_m| ≥ Δ²/4 + |Y_{m−1} ∩ B_good|/2 − o(Δ²) iterates to |Y_k| ≥ (1/2 − 2^{−k−1} − o(1))Δ², provided kη → 0.
 With k = 3: every good centre has ≥ (7/16 − o(1))Δ² vertices within type-distance 12ηj. So a maximal 24ηj-separated set of good centres has ≤ 4 elements
 (5 · 7/16 > 2 ≥ |B(v)|/Δ²), and B_good is covered by ≤ 4 type-balls of radius 24ηj. No bound below 3/2 follows from this.
+Detail added in the audit: the up-walk Cauchy–Schwarz must count only up-neighbours in N_2(v, S(c)) (unions of the drifting origins S(a) need not be small). Each good a keeps ≥ (1/2 − O(mη) − o(1))j such up-edges, hence the kη → 0 requirement.
 
 ## Audits
 gen_audit.py (exact Fractions) checks, at EVERY root (not only max-degree roots) and θ ∈ {0, 1/10, 1/4}: the classification, the generalized identity edge by edge,
