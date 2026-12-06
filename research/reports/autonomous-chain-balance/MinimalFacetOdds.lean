@@ -547,6 +547,32 @@ theorem deletion_boundary_fixture :
     beforeCount fiveFull 0 1 = 12 ∧
     beforeCount fiveDeleted 1 3 = 8 ∧ beforeCount fiveFull 1 3 = 11 := by decide
 
+-- Shuffle enumeration: each component has two orders (swapping its roots).
+def interleave : Nat → List Nat → List Nat → List (List Nat)
+  | 0, _, _ => [[]]
+  | k+1, [], ys => [ys]
+  | k+1, xs, [] => [xs]
+  | k+1, x::xs, y::ys =>
+      (interleave k xs (y::ys)).map (fun t => x::t) ++
+      (interleave k (x::xs) ys).map (fun t => y::t)
+
+def armOrders : List (List Nat) := [[1,2,3,4,5],[2,1,3,4,5]]
+def otherArmOrders : List (List Nat) := [[6,7,8,9,10],[7,6,8,9,10]]
+def elevenFull : List (List Nat) :=
+  armOrders.flatMap (fun a => otherArmOrders.flatMap
+    (fun b => interleave 11 (0::a) b))
+def elevenDeleted : List (List Nat) :=
+  armOrders.flatMap (fun a => otherArmOrders.flatMap (fun b => interleave 10 a b))
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 3000000 in
+theorem exact_half_deletion_fixture :
+    elevenFull.length = 1848 ∧ elevenDeleted.length = 1008 ∧
+    earlyCount elevenFull 0 = 1008 ∧ earlyCount elevenFull 6 = 420 ∧
+    earlyCount elevenFull 7 = 420 ∧
+    beforeCount elevenFull 6 0 = 588 ∧ beforeCount elevenFull 7 0 = 588 ∧
+    beforeCount elevenDeleted 1 6 = 504 ∧ beforeCount elevenFull 1 6 = 609 := by decide
+
 end MinimalFacet
 #print axioms MinimalFacet.wedge_odds
 #print axioms MinimalFacet.better_first
@@ -570,3 +596,4 @@ end MinimalFacet
 #print axioms MinimalFacet.leading_coefficient
 #print axioms MinimalFacet.shifted_box
 #print axioms MinimalFacet.deletion_boundary_fixture
+#print axioms MinimalFacet.exact_half_deletion_fixture
