@@ -1,0 +1,5 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612.
+Concatenated stdin SHA256: fe90ab1ceb240cbbc5512f643a48612334565ec59e6e03c7b207e1848061957c.
+Kernel exit status: 0. Final axiom checks:
+'StrongCliqueWeighted.singleton_chain_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.singleton_chain_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]

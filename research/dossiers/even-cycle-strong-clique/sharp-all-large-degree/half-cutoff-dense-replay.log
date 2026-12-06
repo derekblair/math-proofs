@@ -1,0 +1,7 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612.
+Concatenated stdin SHA256: f5704292c61b85b8d755ac1a3650ebe8dca388f7ddb06b1d10cb648cceacf9f2.
+Kernel exit status: 0. Final axiom checks:
+'StrongCliqueWeighted.sharp_gain_half_dense_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.missing_core_handshake' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.sharp_gain_half_dense_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.strong_clique_upper_half_capped' depends on axioms: [propext, Classical.choice, Quot.sound]
