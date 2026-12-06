@@ -86,3 +86,36 @@ Full report: `NEON_E934_18.md`. Neon's labels are quoted; mine are in **bold**.
 - **Correction to E934-17 (important).** Neon's earlier "ε = Ω(2^{−t/2}) for all expander pieces, even with sign duplication" assumed G_h ≈ I. Neon now exhibits **Escape 2′ (Johnson-block smooth-twin expanders)**: k ≈ 1/(tε) blocks, r ≈ k² girth-2t expander components with Johnson-adjacent block sign vectors. It satisfies C ≈ I (rank k − 1), Lemma 5.1 in both directions, Lemma 5.2, and the flip at every root. It is feasible for all rooted constraints once ε ≳ 2^{−t/2}/t. **So for expander pieces the attainable rate with these tools lies between 2^{−2t/3} (Hölder, conditional) and 2^{−t/2} (Escape 2′ barrier).** The user's target ε = Ω(2^{−t/2}) for expanders is not yet proved, and cannot be beaten by these constraints.
 - **Escapes (Neon).** Original Escape 2: refuted at ε = Θ(1/t) when Δ ≫ C²k (via reversed Lemma 6.1; conditional on 6.1). Escape 1: refuted at t = 3 (C₄-freeness) and in the transverse case for Δ ≫ 2^{3t}r^{t−2} (trace bound tr((BᵀB)^{t−1}) ≤ |Y_i|C_{t−1}(Δ/2)^{t−1}). The **globally aligned O₄-quotient (Escape 1, t ≥ 4) survives** as a feasible exact configuration.
 **Verifier-ready now:** Neon's Lemma 5.1 (with my §4 audit) and Lemma 5.2 (tightened). Neither alone improves c_t. **Not verifier-ready:** Lemmas 6.1 and 6.3(2–3), the piece bound r ≤ 2^{t−1}, and the conditional 2^{−2t/3}.
+
+## 8. Round 10c (13:20– PT): piece-size lemma, audit of Lemma 6.1
+### 8.1 Lemma P (piece size from Blakley–Roy + collision count) — PROVED here, exact audit
+For a vertex x, put waste(x) := ΔΔ'^{t−2} − |N_{t−1}(x)| ≥ 0 and κ̂(x) := waste(x)/Δ^{t−1}. This is ≤ κ(x) = 1 − |N_{t−1}(x)|/Δ^{t−1} (LATERAL_2T 4.3), and κ̂ = 0 exactly when the (t−1)-ball of x is a Moore tree.
+**Lemma P.** Let L be any subgraph of G and K ⊆ V(L) any vertex set. Put n = |K|, d = 2e(L[K])/n, D = maxdeg L[K]. Then
+  n ≥ d^{t−1} − (t−2)D^{t−2} − Δ^{t−1}·κ̂̄_K,   with κ̂̄_K = mean_{x∈K} κ̂(x).
+*Proof.* Let NB be the number of non-backtracking walks of length t−1 in L[K].
+(i) Blakley–Roy plus the backtrack count (exactly as in LATERAL_2T 4.2(4)): NB ≥ (nd)^{t−1}/n^{t−2} − (t−2)nD^{t−2}.
+(ii) For a fixed x, let c_y be the number of NB walks of length t−1 in G from x that end at y. Then Σ_y c_y ≤ ΔΔ'^{t−2}, and c_y ≥ 1 on N_{t−1}(x) because geodesics are NB. So Σ_y (c_y − 1[y ∈ N_{t−1}(x)]) ≤ waste(x). Walks in L[K] are a subfamily, with c'_y ≤ c_y, and (c'_y − 1)^+ ≤ c_y − 1[y ∈ N_{t−1}(x)]. So the number of distinct endpoints, all of which lie in K, is ≥ NB(x) − waste(x). Hence NB ≤ Σ_x (n + waste(x)) = n² + Δ^{t−1}Σ_K κ̂.
+Combining (i) and (ii) and dividing by n gives the claim. ∎
+**Corollary P (mass-weighted piece count).** Let a family of disjoint pieces K_b ⊆ B (for example the components of L₁(u)) all have d_{K_b} ≥ (½ − η)Δ, D ≤ (½ + η)Δ and κ̂̄_{K_b} ≤ κ*. Then
+  #pieces ≤ |B| / ([(½−η)^{t−1} − (t−2)(½+η)^{t−2}/Δ − κ*]Δ^{t−1}) ≤ (2 + 2S_δ)·2^{t−1}(1−2η)^{−(t−1)}·(4/3)(1 + o(1)),
+provided κ* ≤ ¼(½−η)^{t−1}. In short: r ≤ 2^t·e^{O(ηt)} for tree-like pieces.
+**The gap this exposes (important; "Escape 3").** All we know about κ̂ is the average bound κ ≤ d₂ = O(tε) at capped roots (Lemma B5: |N_{t−1}(v)| ≥ |A_{t−1}(v)| ≥ (1 − d₂)Δ^{t−1}). Pieces of size s·Δ^{t−1} with s < 2^{−(t−1)} need κ̂ ≳ 2^{−(t−1)} − s on their vertices, so their total mass is only bounded by O(2^t·tε). That is ≥ 1 once ε ≳ 2^{−t}/t, which is exactly the regime we want to enter. **So the piece bound cannot be proved unconditionally from these inputs. The conditional 2^{−2t/3} result needs a tree-likeness hypothesis (H_tree): κ̂ ≤ κ* ≤ ¼(½−η)^{t−1} on all but a negligible mass.** The same κ-loss is what caps LATERAL_2T itself at 2^{−t}. It is asked of Neon (E934-19) whether small, cycle-rich pieces are feasible for all rooted constraints.
+**Audit** (`scripts/lat2t/piece_l61_audit.py`, exact integers, NB walks by transfer on directed edges): for every component K of L(v₀), at every root, the checks are P_waste (0 ≤ waste ≤ κΔ^{t−1}), P_distinct (distinct endpoints ≥ NB(x) − waste(x), the key step), P_ends_in_K, P_BR, P_upper and P_size. All pass (counts in §8.3). The size bound is non-vacuous only where κ̂ is small: the worst rhs/n is 1/3 at t = 3, and the bound is vacuous on the small t = 4, 5 families.
+
+### 8.2 Lemma 6.1 (Neon, robust Step 1): line-by-line audit — I agree with every step
+I checked, in order:
+- 0 ≤ M_i ≤ S_i (Lemma 5.1(2) on clean fibres), and ‖S_i − M_i‖_F² = 𝓜_i, since the entries are 0/1;
+- 𝓜_i ≤ 𝓜_i^glob + e_{L(v₀)}(Y_i^*, X(u)∖X_i);
+- rank Q ≤ s + 1, because the ĝ_w|_{Y_i^*} span at most s dimensions;
+- ‖QB‖ ≤ σ₂ (Q ⊥ u₁);
+- the L-split (|W^big| ≤ |X_i|/L, ‖H̃^small‖² ≤ L), with the optimum L giving 2√2σ₂√((s+1)|X_i||Y_i^*|);
+- the R-term: ‖RS‖² = ¼‖RF‖² ≤ ¼Σ_w‖(g_w − ĝ_w)|_Y‖² ≤ 𝓔_i/j_u, using deg_{L(u)} ≥ j_u/4 off Y_low;
+- the Y_low Markov bound: bal ≥ (½ − η₁)j − s − unb, so |Y_low| ≤ 12(K_sB + K_U)ε'Δ^{t−1}/q;
+- Perron–Frobenius u₁ ≥ 0, so a ≥ 0;
+- ‖r_y − â‖ ≤ 2‖r_y − u₁(y)a‖ + |√|S_u(y)| − √(j_u/2)|, by the reverse triangle inequality with ‖r_y‖² = |S_u(y)|, using v₀ ∉ S_u(y);
+- |S_u| − j_u/2 = δ_u − def_u; the factors 8, 32 and the rounding ×4;
+- the summation in (3) (Cauchy–Schwarz on Σ√(|X_i||Y_i^*|)), and Σ𝓔_i ≤ (τ_u + α')·2E(L(u))·j_u, which follows from the definition of r*_δ(α) together with Lemma 1.1's Σ‖(I − P)h‖² ≤ E_flip/δ.
+**Caveats.** (a) The bound τ_u ≤ 4ε'_u/(θq_u²e_uδ') is BEYOND_2T §1's "size of τ". It uses Lemma 4.1 and 2E ≥ eΔ^t; it is unverified and its constant e is not yet pinned. (b) σ₂ is that of the truncated B_i^{≤1}; the expander hypothesis must be stated for that matrix. (c) Lemma 6.1 is unconditional, but it is only useful when s = r*_δ'(u; α') ≪ j_u²/(C²Δ), the "small-Δ loophole".
+**Exact script:** in `piece_l61_audit.py`. Combinatorics are exact; Π_u (bottom-s eigenvectors of I + N(u), s ∈ {1, 2, 4}), σ₂ and u₁ are float64 with 1e−7 relative slack. It checks (1), (2) (r, mean and binary forms), (3) with the actual Σ𝓔_i, Y_low, M ≤ S, the 𝓜_i split, and v₀ ∉ S_u.
+### 8.3 Audit totals (piece_l61_audit.py, logs10/p61_*)
+250,161 checks, 0 violations (t = 3: 244,724; t = 4: 2,574; t = 5: 2,863). The tightest observed ratios are 6.1(1) lhs/rhs = 0.50, 6.1(2) mean 0.13, 6.1(3) 0.057, and P_size rhs/n = 1/3 at t = 3. Earlier logs show a "22.5" ratio for 6.1(1); that is float noise at rhs ≈ 1e−10, and the ratio is now recorded only for rhs > 1e−6. Coverage at t = 4, 5 is thin, as for Lemma 5.1, because the small test graphs have tiny balanced sets.

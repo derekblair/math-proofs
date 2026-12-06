@@ -1,0 +1,3 @@
+piece+6.1 audit t 4 seed 11 instances 66 checks 884 NO VIOLATION
+worst lhs/rhs: {'P_size(rhs/n)': 0, '6.1(1)': 0, '6.1(3)': 0, '6.1(2)_mean': 0}
+[('6.1(1)', 56), ('6.1(2)_bin', 56), ('6.1(2)_mean', 56), ('6.1(2)_r', 56), ('6.1(3)', 56), ('6.1(3)_Esum', 56), ('6.1_0<=M<=S', 56), ('6.1_Mi<=glob+cut', 56), ('6.1_Ylow', 30), ('6.1_v0notinSu', 28), ('P_BR', 34), ('P_distinct', 69), ('P_ends_in_K', 69), ('P_pieces_tight', 0), ('P_size', 34), ('P_upper', 34), ('P_waste<=kappa', 69), ('P_waste>=0', 69)]
