@@ -1,0 +1,63 @@
+# sha256 and exact terminal lines
+# Chart 3, k10 covers each residue 0..7 exactly once.
+# Chart 3, k12 is a cross-check, not a new exclusion.
+da68db72fe2abd21e1e41617a53cd160ab69f05cbb6eeb8dd1374a020d8cade4  3-10-0-8-m31-right-xor-gate.log
+422354f842b396c1f30c57b90796fca041d3c1b035eab06906db29efb42020eb  3-10-1-8-m31-right-xor-gate.log
+f38ceaf6d1445618065e43a787a55b2ebed767ae59f23cb130d6ad6ec2e2d358  3-10-2-8-m31-right-xor-gate.log
+092d82e8914d82539cc84ece3bd4da9091c55cc4859bdedc3c880856de0c95bc  3-10-3-8-m31-right-xor-gate.log
+e6095350459451fa41ceabeba3ada6490cd215146f5e2c463cb2763ef6b24863  3-10-4-8-m31-right-xor-gate.log
+74d60e0f89e403fe19214a84ea80fe614643cccb13e03189406c6e9e44a5d613  3-10-5-8-m31-right-xor-gate.log
+0e353f58a1ca70c17fb2220bbff944435663c2f4cb5461c32d6965cb6fd6369a  3-10-6-8-m31-right-xor-gate.log
+7a25f6883172e37c5c2d64bf7edd5ae0a5b3367cf8b9e4d0906864388171668a  3-10-7-8-m31-right-xor-gate.log
+d2d79b30d40931eea1d5a6a09785466b8bfbc8e10b99c0cbd10c2be6f2d28f61  4-12-0-1-m31-right-xor-gate.log
+58a0ec7b747b5ef3482434aceefc0122ad58590ddac542240e301cbe7e61b180  3-12-0-1-m31-right-xor-gate.log
+
+[3-10-0-8-m31-right-xor-gate.log]
+terminal 398942 22195824 6593000498 79365 79365 534 534
+terminal sym 288 rows 534 capacity 534 orbits 205
+terminal 12 0 rows 205 tests 205 live 0
+
+[3-10-1-8-m31-right-xor-gate.log]
+terminal 364872 21923187 5839891875 76024 76024 310 310
+terminal sym 288 rows 310 capacity 310 orbits 154
+terminal 12 0 rows 154 tests 154 live 0
+
+[3-10-2-8-m31-right-xor-gate.log]
+terminal 326912 20549066 5569814589 65396 65396 319 319
+terminal sym 288 rows 319 capacity 319 orbits 155
+terminal 12 0 rows 155 tests 155 live 0
+
+[3-10-3-8-m31-right-xor-gate.log]
+terminal 353846 21533544 6366606592 77262 77262 485 485
+terminal sym 288 rows 485 capacity 485 orbits 210
+terminal 12 0 rows 210 tests 210 live 0
+
+[3-10-4-8-m31-right-xor-gate.log]
+terminal 400355 21851141 6572027978 74414 74414 367 367
+terminal sym 288 rows 367 capacity 367 orbits 161
+terminal 12 0 rows 161 tests 161 live 0
+
+[3-10-5-8-m31-right-xor-gate.log]
+terminal 363602 21789778 5777115972 76722 76722 370 370
+terminal sym 288 rows 370 capacity 370 orbits 173
+terminal 12 0 rows 173 tests 173 live 0
+
+[3-10-6-8-m31-right-xor-gate.log]
+terminal 324995 21593984 5563723188 64527 64527 332 332
+terminal sym 288 rows 332 capacity 332 orbits 149
+terminal 12 0 rows 149 tests 149 live 0
+
+[3-10-7-8-m31-right-xor-gate.log]
+terminal 354933 22160375 6349215446 74808 74808 350 350
+terminal sym 288 rows 350 capacity 350 orbits 158
+terminal 12 0 rows 158 tests 158 live 0
+
+[4-12-0-1-m31-right-xor-gate.log]
+terminal 6029615 128410742 127380272572 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+
+[3-12-0-1-m31-right-xor-gate.log]
+terminal 1733160 79908758 31725949515 1445603 1445603 3926 3926
+terminal sym 288 rows 3926 capacity 3926 orbits 310
+terminal 12 0 rows 310 tests 310 live 0
