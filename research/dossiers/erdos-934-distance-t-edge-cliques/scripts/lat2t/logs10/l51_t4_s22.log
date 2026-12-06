@@ -1,0 +1,3 @@
+Lemma5.1 audit t 4 seed 22 instances 86 checks 4895 NO VIOLATION
+{'pairs': 267, 'Wgood_nonempty': 0, 'Yboth_nonempty': 146, 'excess>0': 0, 'miss>0': 0, 'phi!=0': 294, 'CBz': 296}
+[('CB_abs', 296), ('CB_lo', 296), ('CB_sum', 267), ('CB_up', 296), ('Wbad', 267), ('X0_in_R', 267), ('Y\\B(u)', 267), ('c<=w', 273), ('d2act_ge_Adef', 267), ('def>=0', 146), ('exc<=defB+M', 146), ('exc<=defY+M', 146), ('exc_y', 146), ('frobWp<=miss/min|Xw|', 146), ('impl', 146), ('miss<=M', 146), ('sum(w-1)<=d2', 267), ('sumN<=m<=w', 146), ('v0_notin_Su', 146), ('|X0|<=zeta', 267), ('|Xge2|<=sum(w-1)', 267), ('|Xw|<=Dp^(t-2)', 284)]
