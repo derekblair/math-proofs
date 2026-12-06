@@ -1,9 +1,9 @@
 # Ore-degree bound for bipartite strong cliques: β ≤ 2975/10000 (DRAFT, not peer reviewed)
 
-**Claim.** If H ⊆ G is bipartite and E(H) is a clique in L(G)², then |E(H)| ≤ (2991/10000)·σ_G(H)²,
+**Claim.** If H ⊆ G is bipartite and E(H) is a clique in L(G)², then |E(H)| ≤ (2975/10000)·σ_G(H)²,
 where σ_G(H) = max_{xy∈E(H)} deg_G x + deg_G y. Previous best: 620/1987 ≈ 0.31203 (Kumar–Mohar–Pragada,
 arXiv:2607.02698); Faron–Postle conjecture 1/4. Via the Faron–Postle reduction: any strong clique has
-|E(H)| ≤ (12991/40000)·σ_G(H)² (was 2607/7948 ≈ 0.32801), hence ω(L(G)²) ≤ 1.2991·Δ².
+|E(H)| ≤ 0.324375·σ_G(H)² (was 2607/7948 ≈ 0.32801), hence ω(L(G)²) ≤ 1.2975·Δ². (The first, simpler step gives 2991/10000; see below.)
 
 **Credit.** The proof is Kumar–Mohar–Pragada's Lemma 2.2 argument with one inequality sharpened
 (f_x, f_y ≤ Δ(F) rather than Δ(H)) and |E(F)| bounded by their own one-step bound applied to F. The
@@ -34,5 +34,13 @@ outward-rounded floats; stage-1 cell values are checkpointed in the .ckpt files)
 
 Lean: LEAN_STATEMENTS.md, LEAN_PLAN.md (kernel-checked box cover via `decide +kernel`, no native_decide), LEAN_SKELETON.md — text only, not compiled. AI_ADVERSARIAL_REVIEW.md: independent AI review
 asked to break the proof (verdict SURVIVES; its notes are folded into NOTE.md).
+
+**Paper draft (internal review only, not for submission):** `paper/ore_beta.tex` (self-contained LaTeX write-up of the
+2975/10000 theorem, NEW-1, certificate method, credit, limitations; not compiled on the authoring machine — no TeX installed).
+
+**Uncertified lead (not part of any claim):** `leads/LEADS_ANALYSIS.md`. The two leads (pair overlap in B_Y, second root in F)
+are dead ends as local inequalities. A C-side cover constraint (H-edges at C = N_G(v)∖A force a cover of E_H(A,B_X) ∪ E(F)
+of size ≥ (|E_H(A,B_X)|+|E(F)|)/Δ inside a set of size ≤ σ) does bind at the extremum, but a heuristic numerical model
+(`leads/cside/*.py`, numpy random search, NOT rigorous) suggests only β ≈ 0.296. Not certified, not pursued.
 
 Status: draft for internal review. Do not merge.

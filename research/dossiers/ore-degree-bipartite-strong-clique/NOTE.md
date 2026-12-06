@@ -85,7 +85,7 @@ Hence |E(H)| ≤ β₀σ². ∎
 - Is d ≤ t used? Only via k ≥ 1; certificate uses k ≥ max(1,t0/d1), valid since d ≤ t. ✓
 - Domain: certificate covers all t ∈ (0,1), d ∈ (0, min(t,1−t)); boxes with d0 ≥ min(t1,1−t0) are empty. ✓
 - Induction: hypothesis used on F (in Step 3: only through F' ⊊ F, plus E ≤ β₀(σ−Δ)²). ✓
-- Open risk: none found yet; Neon review pending. Literature: no improvement of KMP's β found
+- Open risk: none found yet (round-1 note; the independent AI review later returned SURVIVES). Literature: no improvement of KMP's β found
   (arXiv listing/websearch Dec 5 2026); KMP v1 only.
 
 ## Adversarial self-check (round 2, strict)
@@ -159,8 +159,8 @@ Pilots: both certify 2980/10000. Main runs, two-stage (F0 = min(2982/10000, g_{2
 previous section; F1 = min(F0, T₆[F0]) step function; check sup T₆[F1] ≤ target):
 - iter3_exact.py 2975/10000, NC=768: CERTIFIED (stage 2: 22,329 boxes; log sc/iter3x_2975.log).
 - iter3_float.py 2975/10000, NC=1024: CERTIFIED (stage 2: 29,701 boxes; log sc/iter3_2975.log).
-⇒ β ≤ 2975/10000 = 119/400 (double-certified, NOT yet reviewed by an independent reader; the AI review
-of NEW-1 is pending because the agy slot is reserved for another worker).
+⇒ β ≤ 2975/10000 = 119/400 (double-certified; independent AI review AI_ADVERSARIAL_REVIEW_NEW1.md: SURVIVES;
+NOT peer reviewed).
 Consequences: general strong cliques |E(H)| ≤ (1.2975/4)σ² = 0.324375σ²; ω(L(G)²) ≤ 1.2975Δ².
 Numerical limit of the NEW-1 recursion ≈ 0.297283 (a third iterate would give ≈ 0.29729).
 
