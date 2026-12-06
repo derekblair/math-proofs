@@ -93,6 +93,13 @@ c_t = 10^{-(4.4t+25)}\qquad(4\le t\le 200),
 and the sharper values in Table~\ref{tab:ct}, e.g.\ $c_4=10^{-39}$, $c_5=10^{-45}$, $c_6=10^{-48}$, $c_7=10^{-54}$, $c_8=10^{-57}$, $c_9=10^{-63}$, $c_{10}=10^{-66}$, $c_{11}=10^{-72}$, $c_{12}=10^{-75}$. For $t>200$ the existence of some $c_t>0$ is proved; the uniform formula is expected but not proved there.
 \end{theorem}
 
+\begin{corollary}[Erd\H{o}s--Ne\v{s}et\v{r}il, Problem \#934]\label{cor:ht}
+For every $t\ge3$ and $\Delta$, $h_t(\Delta)\le(\frac32-c_t)\Delta^t+1$, with $c_3=10^{-36}$ and $c_t$ as in Theorem~\ref{thm:allt}. This improves the bound $h_t(\Delta)\le\frac32\Delta^t+1$ of~\cite{CCJK}, which~\cite{KMP} and~\cite{EP934} list as the best known for $t\ge3$.
+\end{corollary}
+\begin{proof}
+If $G$ has maximum degree at most $\Delta$ and $L(G)$ has diameter at most $t$, then $E(G)$ is a clique of $L(G)^t$, so $h_t(\Delta)-1\le\omega_t(\Delta)$; apply Theorems~\ref{thm:t3} and~\ref{thm:allt}.
+\end{proof}
+
 The constants come from an explicit error budget: every inequality in the chain is written down with numerical constants and the final contradiction is a finite evaluation. Section~\ref{sec:sharp} records cheap sharpenings of this bookkeeping which give, as \emph{candidates} (not independently checked), $c_t=10^{-(4.3t+24)}$ for $4\le t\le200$, $c_4=10^{-38}$, and $10^{-35}$ for $t=3$.
 
 \paragraph{Side results.}
