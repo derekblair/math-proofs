@@ -24,3 +24,6 @@ For a hypothetical unbalanced poset with (m≥2) minima and (n) points this yiel
 [SharperNearTieMinima.lean](SharperNearTieMinima.lean) kernel-checks the exact cubic bound, polynomial monotonicity and the complete homogeneous rational arithmetic (natural rescaling); normal Lean axioms only and no sorry/native_decide. The order-polytope integration and first-facet arguments are still written, not fully formalized. [sharper-near-tie-replay.cjs](sharper-near-tie-replay.cjs) gives 269,476 exterior orders, 900 fixtures and 1,375 one-sided qualifying pairs (457 low, 918 high) with exact rational moments.
 
 Current public research-index search on December 6, 2026, found the related Chan–Pak correlation survey and Aires–Chan–Pak–Panova preprint, not the exact explicit numerical bound. The earlier base theorem's actual Google audit is recorded in NearTieMinima.md; the fresh actual Google browser was unavailable on Bakkie (native pipe missing), so no new priority claim.
+
+
+**Further refinement:** [clone second-moment bound and 41/40 near-tie window](VarianceFacetOdds.md).
