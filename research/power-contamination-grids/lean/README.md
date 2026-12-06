@@ -56,8 +56,13 @@ counting ingredient of Conjecture 3: separable permutations are counted by the l
   also uses closure of separability under that split (`split_sep`) and the complement involution
   ⊕ ↔ ⊖ (`comp`).
 
-Still pending for Conjecture 3: the grid side.
-* the stability lemma;
-* the box-merging bound γ_c ≥ (n+m+2)/4;
+`GridLowerBound.lean` is self-contained, has no `sorry`, and uses only the standard axioms. It proves the general
+bound `PCBox.lower_bound` : every contaminating `S` of the `n × m` grid satisfies `n + m + 2 ≤ 4·|S|`, i.e.
+γ_c(G(n,m)) ≥ ⌈(n+m+2)/4⌉. The rules are encoded the same way as in the Conjecture 2 file.
+* The stability lemma `PCBox.stable`: a union of boxes at pairwise Chebyshev distance ≥ 3 is closed under (a)–(h).
+* The box-merging argument `PCBox.exists_sep`: merging uses weight height+width+2, which never increases.
+* For the odd square G(2k+1,2k+1) this gives the lower bound k+1 used in Conjecture 3.
+
+Still pending for Conjecture 3:
 * minimum sets on G(2k+1,2k+1) are permutation configurations;
 * Theorem B (such a configuration contaminates iff the permutation is separable).
