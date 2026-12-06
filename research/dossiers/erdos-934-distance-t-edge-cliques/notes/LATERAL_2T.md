@@ -2,7 +2,7 @@
 
 **Status: CANDIDATE.** Not independently verified, not peer reviewed. The *route* (lateral graph L = H[B(v₀)], sign vectors f_x, the correlation matrix C_B, Blakley–Roy on non-backtracking walks, and the distance-2 variance of a(u,u')) is due to the AI reviewer **Neon** (E934-14, Theorem 4.2 and Lemmas 4.1–4.4; notes/NEON_E934_14.md). Neon E934-15 found a GAP in its Lemma 4.4(1) and an ERROR in 4.4(2) (notes/NEON_E934_15.md). This note re-derives the whole route with explicit constants. The repairs of 4.4(1) and 4.4(2), Lemma 2.1, and the linearised lower bound (which removes Neon's t³ cut-off) are mine. Every deterministic inequality is audited in exact arithmetic on true cliques (§8). The budget is certified at 300 digits (§7).
 
-**Claim (candidate).** For every t ≥ 3 and every graph G with Δ(G) ≤ Δ, ω(L(G)^t) ≤ (3/2 − c_t)Δ^t with c_t = 10^{−(a t + b)} as in §7. Values: c₃ = c₄ = c₅ = 10⁻⁸, c₆ = c₈ = 10⁻⁹, …; uniform form in §7. Asymptotically this is c_t ≈ 10^{−0.30t}, i.e. 2^{−t} up to polynomial factors, against the verified 10^{−(0.62t+8)} (4^{−t} rate; SQRT_FREE). At t = 3 the candidate 10⁻⁸ would improve the verified 10⁻¹⁰ (T3_SQF, VERDICT8).
+**Claim (candidate).** For every t ≥ 3 and every graph G with Δ(G) ≤ Δ, ω(L(G)^t) ≤ (3/2 − c_t)Δ^t with c_t = 10^{−(a t + b)} as in §7. Robust values (they survive K₃ = 132, DS(5)×3 and strict caps): c₃ = 10⁻⁸, c₄ = c₅ = c₆ = 10⁻⁹, c₈ = 10⁻¹⁰, c₁₀ = 10⁻¹¹, c₂₀ = 10⁻¹⁴, c₅₀ = 10⁻²³, c₁₀₀ = 10⁻³⁸. Uniformly, c_t = 10^{−(0.31t+7.5)} for 3 ≤ t ≤ 200 (§7). Asymptotically this is c_t ≈ 10^{−0.30t}, i.e. 2^{−t} up to polynomial factors, against the verified 10^{−(0.62t+8)} (4^{−t} rate; SQRT_FREE). At t = 3 the candidate 10⁻⁸ would improve the verified 10⁻¹⁰ (T3_SQF, VERDICT8).
 
 **Relation to the barrier.** BARRIER_4T says test arguments in the monomial-ℓ¹ error model cannot beat 4^{−t}. This route is not such a test: it does not use the positivity test K_h at all. It compares one rooted second-moment quantity, Σ C_B², computed two ways.
 
@@ -14,7 +14,7 @@ Setting, notation, and inputs are those of TGEN_L2.md / SQRT_FREE.md (VERDICT6/7
 - Lemma B: Σ_B δ² ≤ K_L2 ε' j²Δ^{t−1}; |Σ_B δ| ≤ S_δ jΔ^{t−1} with S_δ = K_Sδ ε'; (2 − d₃)Δ^{t−1} ≤ |B| ≤ (2 + 2S_δ)Δ^{t−1}; Σ_B m ≥ (1 − d₂)Δ^t, with d₂ = ζ + 2(t−1)ε + (1+K_B)ε' + ω and d₃ = 4(t−1)ε + 2(ε'+ω)/q + 2S_δ;
 - L1(e): Σ_B (w − m) ≤ K_B ε' jΔ^{t−1}.
 The constants K_B, K_U, K_sB, K_ω, K_L2, K_Sδ are the formulas of scripts/sqf/sqf_budget.py, evaluated at a cap q ≤ q_v (they decrease in q).
-Global (Lemma DS): 1/Δ ≤ 2ε; Σ_{C₀} ζΔ ≤ K₃εΔ^t with K₃ = 44 (Lemma K3 gives 20.01); |S∖C₀| ≤ K₅tεΔ^{t−1} with K₅ = 1000; hence #{v ∈ S: ζ_v > z} ≤ (K₃/z + K₅t)εΔ^{t−1}; (3 − 2ε)Δ^{t−1} ≤ |S| ≤ (3 + λ_C)Δ^{t−1}.
+Global (Lemma DS): 1/Δ ≤ 2ε; Σ_{C₀} ζΔ ≤ K₃εΔ^t with K₃ = 44 (Lemma K3 gives 20.01 at t = 3; the verifier's general-t derivation gives ≈ 20.02); |S∖C₀| ≤ K₅tεΔ^{t−1} with K₅ = 1000; hence #{v ∈ S: ζ_v > z} ≤ (K₃/z + K₅t)εΔ^{t−1}; (3 − 2ε)Δ^{t−1} ≤ |S| ≤ (3 + λ_C)Δ^{t−1}.
 - F1 (paper Lemma 2.2): there are no G-edges from A_k to R_{k+1}.
 - F2: for xy ∈ E(H) with x, y ∈ A_t, S(x) ∪ S(y) = N_H(v) (the t-strong clique condition for the edges vu and xy), and w(x) ≥ |S(x)|.
 
@@ -32,7 +32,7 @@ The argument computes Φ := Σ_{v₀ ∈ G_ok} Σ_{u≠u' ∈ U} C_{uu'}² two w
   Σ_B def ≤ K_S ε'Δ^t, with K_S = [1/(θq²) + (½+η₁)(K_sB + K_U)]/(½ − η₁).
 *Proof.* For a balanced edge xy, F2 gives |S(x)| + |S(y)| = j + |S(x) ∩ S(y)| ≥ j. So def(x) + def(y) ≤ w(x) + w(y) − j. Let bal(x) be the number of balanced edges at x and unb(x) the number of other E'-edges at x. Then bal = q − unb and q = J − m − s ≥ (½ − η₁)j − s, because J ≥ j and m ≤ (½+η₁)j. Summing def(x) + def(y) over balanced edges and using def ≤ w ≤ (½+η₁)j:
   (½−η₁)j Σ_B def ≤ Σ_bal (w(x) + w(y) − j) + (½+η₁)j (Σ_B s + Σ_B unb).
-An unbalanced E'-edge has at most one endpoint in B, so Σ_B unb ≤ #unbal ≤ K_Uε'Δ^t. On a balanced edge, 2J − w(x) − w(y) ≥ (1 − 2η₁)j ≥ 2θj, and every other term of Q is nonnegative, so Q(x,y) ≥ 2θj(w(x) + w(y) − j). By S3′, Σ_bal (w(x)+w(y)−j) ≤ J²ε'Δ^t/(θj) ≤ ε'Δ^{t+1}/(θq). Divide by (½−η₁)j = (½−η₁)qΔ. ∎ [audit L2.1_*]
+An unbalanced E'-edge has at most one endpoint in B, so Σ_B unb ≤ #unbal ≤ K_Uε'Δ^t. On a balanced edge, 2J − w(x) − w(y) ≥ (1 − 2η₁)j ≥ 2θj, and every other term of Q is nonnegative (w ≥ m), so Q(x,y) ≥ (2J − w(x) − w(y))(w(x) + w(y) − j) ≥ 2θj(w(x) + w(y) − j). By S3′, Σ_bal (w(x)+w(y)−j) ≤ J²ε'Δ^t/(θj) ≤ ε'Δ^{t+1}/(θq). Divide by (½−η₁)j = (½−η₁)qΔ. ∎ [audit L2.1_*]
 
 **Lemma 2.2 (refined F3 telescope).** For y ∈ A_k (k ≥ 1), let p(y) be the number of G-neighbours at level k−1 and lat(y) the number at level k. Put X_k = Σ_{A_k} w(p − 1 + lat). Then Σ_{k=1}^{t−1} Δ'^{t−1−k} X_k ≤ jΔ'^{t−1} − W_t ≤ ε'Δ^t.
 *Proof.* For z ∈ A_{k+1}, w(z) = Σ_{y ∈ A_k ∩ N(z)} w(y), and y has at most Δ − p(y) − lat(y) neighbours at level k+1. So W_{k+1} ≤ Σ_{A_k} w(Δ' − (p − 1 + lat)) = Δ'W_k − X_k. With W₁ = j, iterate and use S1′. ∎ [audit F3_refined]
@@ -57,14 +57,14 @@ Fix v₀ with ζ_{v₀} ≤ ζ_ok, and a trimming parameter η = c_η/t with η'
 2. With σ_t = (−1)^{t−1}, σ_t Σ_{x,y} T̃_{xy}⟨f_x, f_y⟩ ≥ jΣ_T − Λ, where Λ = (t−1)²(D−1)^{t−2}E_flip.
    *Proof:* Choose one NB walk x₀…x_{t−1} for each pair with T̃ = 1. Telescoping gives f_{x₀} − σ_t f_{x_{t−1}} = Σ_r (−1)^r(f_{x_r} + f_{x_{r+1}}). Then Cauchy–Schwarz and ‖f_x − σf_y‖² = 2j − 2σ⟨f_x, f_y⟩ apply. A given edge, at a given position, in a given orientation, lies in at most (D−1)^{t−2} NB walks, so Σ over the chosen walks of Σ_r ‖f_{x_r} + f_{x_{r+1}}‖² ≤ 2(t−1)(D−1)^{t−2}E_flip(L₁) ≤ 2(t−1)(D−1)^{t−2}E_flip.
 3. ‖C‖_F²/j² ≥ Σ_T/|B|² − 2Λ/(j|B|²), unconditionally.
-   *Proof:* |tr(T̃FFᵀ)| ≤ ‖T̃‖_F‖FFᵀ‖_F = √Σ_T · |B|‖C‖_F. Put X = |B|‖C‖_F/j. Then X√Σ_T ≥ Σ_T − Λ/j. If the right side is positive, X² ≥ (Σ_T − Λ/j)²/Σ_T ≥ Σ_T − 2Λ/j; otherwise Σ_T − 2Λ/j < 0 ≤ X². ∎ [L4.3_*]
+   *Proof:* |tr(T̃FFᵀ)| ≤ ‖T̃‖_F‖FFᵀ‖_F = √Σ_T · |B|‖C‖_F. Put X = |B|‖C‖_F/j. Then X√Σ_T ≥ Σ_T − Λ/j. If the right side is positive, X² ≥ (Σ_T − Λ/j)²/Σ_T ≥ Σ_T − 2Λ/j; otherwise Σ_T − 2Λ/j ≤ 0 ≤ X². ∎ (If V₁ = ∅ then e ≤ 0, and the per-root bound below is negative, hence trivial.) [L4.3_*]
 
 **Per-root lower bound (linearised).** Use |V₁| ≤ |B| = bΔ^{t−1}, b ∈ [b_min, 2 + 2S_δ], and e^{t−1}(1 + S_δ)^{−t} ≥ 1 − (t−1)(1−e) − tS_δ, which is trivial when the right side is negative. Also κ(x) ≤ d₂(x) for x ∈ Γ := {ζ ≤ ζ_Γ}, because |N_{t−1}(x)| ≥ |A_{t−1}(x)| ≥ Σ_{B(x)} m/Δ. Hence Σ_{x∈V₁} κ ≤ Σ_{x∈S} κ ≤ (D̂₂ + φ_Γ)|S|, which is the same for every v₀. Removing the diagonal costs j/j² = 1/(qΔ). Altogether:
   (1/j²) Σ_{u≠u'} C_{uu'}² ≥ 2^{−t}[1 − (t−1)(2ε + (5 + 2K_U + 2K_z)ε') − tK_Sδ ε'] − 2ε(t−2)(½+η)^{t−2}/b_min − s_max(D̂₂ + φ_Γ)/b_min² − 2ε/q − 8(t−1)²(½+η)^{t−2}ε'/(θq²b_min²).
 Here D̂₂ = Σ_Γ d₂/|S| ≤ Z_Γ + 2(t−1)ε + (1 + K_B + K_ω)E_Γ, φ_Γ = |S∖Γ|/|S|, Z_Γ = Σ_Γ ζ/|S|, E_Γ = ε + Z_Γ/θ, and b_min = 2 − d₃ at the cap ζ_ok.
 Multiply by j² ≥ q_ok²Δ² (main term) and by j² ≤ Δ² (error terms), then sum over G_ok = {ζ ≤ ζ_ok}. Every error term is affine in ε'_{v₀}. So
   Φ ≥ Δ²|S|·LB, with LB = q_ok²(1 − φ_ok)2^{−t} − Λ̄,
-where Λ̄ is the display above with ε' replaced by E_ok = ε + Z_ok/θ and Z_ok = (K₃ + K₅tζ_ok)ε/(3 − 2ε) (DS(3), DS(5)). Neon's t³ cut-off on G_ok is no longer needed: ζ_ok is a small absolute cap.
+where Λ̄ is the display above with ε' replaced by E_ok = ε + Z_ok/θ and Z_ok = (K₃ + K₅tζ_ok)ε/(3 − 2ε) (DS(3), DS(5)). Neon's t³ cut-off on G_ok is no longer needed: Lemma 4.2(2) only requires ζ_ok < 2c_η/t = O(1/t), and one value, ζ_ok = 3·10⁻⁶, works for every 3 ≤ t ≤ 200 (E934-16 wording fix).
 
 ## 4. Upper side I: the distance-2 variance (Lemma 4.4(1), repaired)
 Let 𝒯 be the set of triples (v₀, u, u') with v₀ ∈ S and u ≠ u' ∈ N_H(v₀). Then |𝒯| = Σ j(j−1) ≤ Δ²|S|. Fix ζ_Γ and split 𝒯:
@@ -121,31 +121,36 @@ with D̂₃ = 4(t−1)ε + 2(1 + K_ω)E_ok/q_ok + 2K_Sδ E_ok and D̄ = 2(t−1)
 ## 6. Assembly
 C² ≤ (1+λ)(2a−1)² + (1 + 1/λ)(C − (2a−1))², and (2a−1)² = 4(a−½)². Extend the sum of (a−½)² from G_ok to S. Then
   LB·Δ²|S| ≤ Φ ≤ Δ²|S|·[4(1+λ)V + (1+1/λ)Comp] =: Δ²|S|·UB.
-**Contradiction whenever UB − LB < 0** with all side conditions: (1−θ)(1−ζ_Γ) ≥ 0.737, ζ_Γ ≤ 1/20, η₁ ≤ min(2θ, 1/6), η' > 0, η ≤ ½, ε ≤ 1/216000, b_min ≥ 1, s_max ≤ 3.1, φ_ok < ½, LB > 0. In that case no such H exists, so ω(L(G)^t) < (3/2 − ε)Δ^t.
+**Contradiction whenever UB − LB < 0** with all side conditions: ζ_ok ≤ ζ_Γ, ζ₀ (max root, DS(1)) < ζ_ok, (1−θ)(1−ζ_Γ) ≥ 0.737, ζ_Γ ≤ 1/20, η₁ ≤ min(2θ, 1/6), η' > 0, η ≤ ½, ε ≤ 1/216000, b_min ≥ 1, s_max ≤ 3.1, φ_ok < ½, LB > 0. In that case no such H exists, so ω(L(G)^t) < (3/2 − ε)Δ^t.
 **Why 2^{−t}, and no better.** LB has main term 2^{−t}: L₁ has degree ≈ Δ/2 on ≈ 2Δ^{t−1} vertices. UB is O(tε). Hence ε₀ ≈ 2^{−t}/poly(t). Neon E934-14 §4.3 gives a configuration (2^{t−1} disjoint bipartite components carrying independent sign patterns) in which E C_B² really is ≈ 2^{−(t−1)}. Then |a − ½| ≈ 2^{−t/2} costs only ε ≈ 2^{−t}. So this one-root argument cannot do better than 2^{−t}.
 
 ## 7. Certified budget (scripts/lat2t/lat2t_budget.py)
 mpmath, 300 digits. A deterministic grid over (ζ_Γ, ζ_ok, c_η, λ, α, μ) is searched at 30 digits. The total at the chosen point is then re-evaluated at 300 digits, with every side condition checked. ε₀ is found by bisection in log₁₀ε. The quoted c_t is the next full power of ten below ε₀, and the "norm" column is 2^t × total there.
-| t | ε₀ (minimal caps) | quoted c_t | norm at quote | ε₀ (strict caps) | strict quote, norm | verified (SQRT_FREE / T3_SQF) | 10^-(0.62t+8) |
-|---|---|---|---|---|---|---|---|
-| 3 | 10^-7.315 | **10^-8** | -0.7935 | 10^-7.479 | 10^-8, -0.6986 | 10⁻¹⁰ (T3_SQF) | — |
-| 4 | 10^-7.611 | **10^-8** | -0.5920 | 10^-7.771 | 10^-8, -0.4092 | 10^-11 | 10^-10.48 |
-| 5 | 10^-7.908 | **10^-8** | -0.1910 | 10^-8.067 | 10^-9, -0.8832 | 10^-12 | 10^-11.10 |
-| 6 | 10^-8.209 | **10^-9** | -0.8383 | 10^-8.366 | 10^-9, -0.7679 | 10^-13 | 10^-11.72 |
-| 8 | 10^-8.812 | **10^-9** | -0.3516 | 10^-8.962 | 10^-9, -0.0833 | 10^-14 | 10^-12.96 |
-| 10 | 10^-9.419 | **10^-10** | -0.7374 | 10^-9.563 | 10^-10, -0.6345 | 10^-15 | 10^-14.20 |
-| 12 | 10^-10.029 | **10^-11** | -0.8931 | 10^-10.165 | 10^-11, -0.8537 | 10^-16 | 10^-15.44 |
-| 16 | 10^-11.250 | **10^-12** | -0.8221 | 10^-11.372 | 10^-12, -0.7647 | 10^-19 | 10^-17.92 |
-| 20 | 10^-12.470 | **10^-13** | -0.7051 | 10^-12.578 | 10^-13, -0.6213 | 10^-21 | 10^-20.40 |
-| 30 | 10^-15.496 | **10^-16** | -0.6867 | 10^-15.595 | 10^-16, -0.6066 | 10^-27 | 10^-26.60 |
-| 50 | 10^-21.547 | **10^-22** | -0.6478 | 10^-21.628 | 10^-22, -0.5755 | 10^-40 | 10^-39.00 |
-| 100 | 10^-36.664 | **10^-37** | -0.5389 | pending | pending | 10^-70 | 10^-70.00 |
-| 150 | 10^-51.768 | **10^-52** | -0.4137 | pending | pending | — | 10^-101.00 |
+| t | ε₀ (minimal caps) | ε₀ (strict caps) | thin quote (K₃=44; next power of 10) | **robust c_t** (K₃=132, DS(5)×3, strict caps): value, norm | verified (SQRT_FREE; t=3: T3_SQF) | gain (orders) |
+|---|---|---|---|---|---|---|
+| 3 | 10^-7.315 | 10^-7.479 | 10^-8 | **10^-8**, -0.1009 | 10^-10 | 2 |
+| 4 | 10^-7.611 | 10^-7.771 | 10^-8 | **10^-9**, -0.8237 | 10^-11 | 2 |
+| 5 | 10^-7.908 | 10^-8.067 | 10^-8 | **10^-9**, -0.6515 | 10^-12 | 3 |
+| 6 | 10^-8.209 | 10^-8.366 | 10^-9 | **10^-9**, -0.3074 | 10^-13 | 4 |
+| 8 | 10^-8.812 | 10^-8.962 | 10^-9 | **10^-10**, -0.7266 | 10^-14 | 4 |
+| 10 | 10^-9.419 | 10^-9.563 | 10^-10 | **10^-11**, -0.8910 | 10^-15 | 4 |
+| 12 | 10^-10.029 | 10^-10.165 | 10^-11 | **10^-11**, -0.5636 | 10^-16 | 5 |
+| 16 | 10^-11.250 | 10^-11.372 | 10^-12 | **10^-12**, -0.2983 | 10^-19 | 7 |
+| 20 | 10^-12.470 | 10^-12.578 | 10^-13 | **10^-14**, -0.8871 | 10^-21 | 7 |
+| 30 | 10^-15.496 | 10^-15.595 | 10^-16 | **10^-17**, -0.8827 | 10^-27 | 10 |
+| 50 | 10^-21.547 | 10^-21.628 | 10^-22 | **10^-23**, -0.8734 | 10^-40 | 17 |
+| 100 | 10^-36.664 | 10^-36.709 | 10^-37 | **10^-38**, -0.8475 | 10^-70 | 32 |
+| 150 | 10^-51.768 | 10^-51.788 | 10^-52 | **10^-53**, -0.8170 | 10^-101 (uniform) | 48 |
+| 200 | 10^-66.865 | 10^-66.865 | 10^-67 | **10^-68**, -0.7813 | 10^-132 (uniform) | 64 |
 
-(Logs: scripts/lat2t/logs/table_*.log. "pending" rows are being filled by the running chain. Parameters at the optimum, for t ≤ 16 with minimal caps: ζ_Γ = 10⁻³, ζ_ok = 3·10⁻⁶ to 3·10⁻⁵, c_η = 1.2, λ = 0.7–1, α = 0.7, μ = 0.5.)
+**Quote convention (round 9, after E934-16).** The *robust* c_t is the headline. It is the largest power of ten that certifies with K₃ tripled (132), the DS(5) constant tripled, and the strict caps (robust_quotes.py, logs/robust_quotes.log). The thin quotes at K₃ = 44 also certify (logs/recheck_*.log), but some sit only 0.04–0.4 orders below ε₀. At t = 4, 5, 8, 100 they fail with K₃ = 132 (Neon E934-16), and they are labelled thin. Columns for K₃ = 132 alone are in logs/table_K132*.log.
+(Logs: scripts/lat2t/logs/table_*.log. Parameters at the optimum, for t ≤ 16 with minimal caps: ζ_Γ = 10⁻³, ζ_ok = 3·10⁻⁶ to 3·10⁻⁵, c_η = 1.2, λ = 0.7–1, α = 0.7, μ = 0.5.)
 
-**Uniform form (certified, every t with 3 ≤ t ≤ 200): c_t = 10^{−(0.31t+7)}.** Worst normalised total −0.757 at t = 3 with minimal caps (uni_031_7_min.log), and −0.646 at t = 3 with strict caps (uni_031_7_strict.log). Against the verified 10^{−(0.62t+8)}, the gain is 0.31t + 1 orders: 2.2 orders at t = 4, 32 at t = 100, and 63 at t = 200. At t = 3 the candidate 10⁻⁸ improves the verified 10⁻¹⁰ by two orders.
-**Robustness.** Results for K₃ = 132 and for K₃ = 132 with DS(5)×3 are in table_K132*.log (ROBUST_PLACEHOLDER).
+**Uniform forms (certified at 300 digits for every t with 3 ≤ t ≤ 200).**
+- **Robust: c_t = 10^{−(0.31t+7.5)}.** It holds with K₃ = 132, DS(5)×3 and strict caps all at once (logs/uni_031_75_K132_K5x3_strict.log, worst −0.666, at t = 3).
+- Baseline: c_t = 10^{−(0.31t+7)}, at K₃ = 44. Worst −0.757 at t = 3 with minimal caps and −0.646 with strict caps (uni_031_7_{min,strict}.log). Under K₃ = 132 + DS(5)×3 + strict caps it **fails at t = 3 (+0.056) and t = 4 (+0.014)** and holds for t ≥ 5 (uni_031_7_K132_K5x3_strict.log). Neon's statement that it survives K₃ = 132 + DS(5)×3 refers to its spot checks with minimal caps.
+Against the verified 10^{−(0.62t+8)}, the robust form gains 0.31t + 0.5 orders: 1.7 at t = 4, 31.5 at t = 100, 62.5 at t = 200.
+**Robustness.** See the robust column and the quote convention above. With K₃ = 132 alone, the thin quotes fail at t = 4, 5, 8 and 100 (E934-16) and survive elsewhere.
 **Asymptotics.** ε₀(t) ≈ 10^{−(0.302t + 6.4)}. The slope is log₁₀2 = 0.301 plus a slowly varying correction (the t² in K_z and Λ, and the t in UB). This matches Ω(1/(t·2^t)) up to the polynomial factor.
 
 
@@ -169,4 +174,12 @@ Total (seeds 41–43): **2,948,432 checks, 0 violations** (logs: scripts/lat2t/l
 1. Inherited from SQRT_FREE/TGEN_L2 (verified, but hand-proved): K₃ (44 used; 20.01 by Lemma K3), the DS(5) constant 1000t, and the constants of S1′–S4′, Lemma A and Lemma B at non-maximum roots. The robustness columns (K₃ = 132; DS(5)×3) are in §7.
 2. The "minimal caps" claim (§0) is new and unverified. The strict column does not depend on it.
 3. In the small audits B is often small, and Lemma 4.3 is then checked on small L₁. Blakley–Roy and the walk counts are exact theorems, and the audit only guards against transcription errors.
-4. This is a candidate. It has not been independently verified. Neon's review of these repairs is E934-16 (notes/NEON_E934_16.md).
+4. This is a candidate. It has not been independently verified. Neon (the author of the route, so not independent) reviewed the repairs in E934-16 (notes/NEON_E934_16.md): **ACCEPT-WITH-FIXES**, no FATAL error, no GAP or ERROR in the repaired proofs or the budget. Its independent 300-digit re-implementation agrees to 0.00e+00 at 16 points, and its rerun reproduces every printed digit. The fixes, all applied in round 9:
+   - the O(1/t) wording for ζ_ok;
+   - ζ_ok ≤ ζ_Γ and ζ₀ < ζ_ok listed as side conditions, and checked in the script;
+   - the strict bal check now includes the L_m term, as in sqf_budget.py;
+   - the unused grid key was dropped;
+   - notation (Q ≥ (2J − w − w)(w + w − j); K3 = 20.01 is a t = 3 result);
+   - placeholders filled;
+   - robustness of the thin per-t quotes stated (§7).
+5. **Quote margins.** The per-t quotes are the next power of ten below ε₀, and some sit only 0.04–0.4 orders below it. Unlike the SQRT_FREE tables, they are not a full order below. The robust statements are c₃ = 10⁻⁸ and the uniform form 10^{−(0.31t+7)}. Both survive K₃ = 132 together with DS(5)×3 (§7).

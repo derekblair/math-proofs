@@ -4,7 +4,7 @@
 #   S1'-S4' at fixed theta=1/5 with eps'_v = eps + zeta_v/theta; Lemma A (K_om), Lemma B (K_L2, K_Sd, |B|, d2, d3), L1(e) (K_B),
 #   #unbal <= K_U eps' Delta^t, sum_B s <= K_sB eps' Delta^t; DS(1),(3),(5),(6) with K3=44, KOUT=1000 (as in the verified scripts).
 # Contradiction: LBn > UBn  (both normalised by Delta^2 |S|), see LATERAL_2T.md section 6.
-from mpmath import mp, mpf, log10
+from mpmath import mp, mpf, log10, sqrt
 import sys
 mp.dps = 300
 K3 = mpf(44); KOUT = mpf(1000)
@@ -17,13 +17,18 @@ def consts(t, theta, eta1, zc, epc, eps):      # copied from scripts/sqf/sqf_bud
     c = max(mpf('0.5'), eta1/(2*theta))
     KL2 = (2*c/q**3 + eta1**2*(KsB + 2*KU)/q)/h
     KSd = 2*(1/(theta*q**3) + eta1*KU/q + KL2 + eta1*KB + eta1*KsB/q)
+    Kwm = (16/q**2 + 2/q)/theta                                              # (copied, for the strict L_m cap only)
+    e_up = min(mpf(1), mpf('0.5') + zc + 2*t*eps + (8 + Kwm)*epc)
+    kL = sqrt(2*e_up)/(h*q**2); kL2 = 1/(theta*q**3*h) + 2*eta1/(h**2*q**2)
     KS = (1/(theta*q**2) + (mpf('0.5') + eta1)*(KsB + KU))/h                 # new: sum_B (w-|S|) <= KS eps' Delta^t   (Lemma 2.1)
-    return dict(q=q, KB=KB, KU=KU, KsB=KsB, Kom=Kom, KL2=KL2, KSd=KSd, KS=KS)
+    return dict(q=q, KB=KB, KU=KU, KsB=KsB, Kom=Kom, KL2=KL2, KSd=KSd, KS=KS, kL=kL, kL2=kL2)
 def lamC_of(t, eps, theta, eta1):              # as in sqf_budget.py: |S| <= (3 + lamC) Delta^{t-1}
     z0 = mpf('1.01')*2*eps/(1-2*eps)**(t-1)
     C = consts(t, theta, eta1, z0, eps, eps)
     om = C['Kom']*eps; Sd = C['KSd']*eps
     return 2*2*eps + 2*Sd + 4*om/(1-z0) + KOUT*t*eps
+def z0_of(t, eps):                              # zeta at the maximum root (DS(1)), as in sqf_budget.py
+    return mpf('1.01')*2*eps/(1-2*eps)**(t-1)
 def budget(t, eps, zs, zok, ceta, alpha=mpf('0.5'), lam=mpf(1), mu=mpf(1), theta=mpf('0.2'), eta1=None, out=False, strict=False):
     if eta1 is None: eta1 = mpf(1)/6   # created at the working precision
     t = int(t); eps = mpf(eps); zs = mpf(zs)
@@ -68,16 +73,16 @@ def budget(t, eps, zs, zok, ceta, alpha=mpf('0.5'), lam=mpf(1), mu=mpf(1), theta
     total = UB - LB
     side = dict(theta_ok=(1-theta)*(1-zs) >= mpf('0.737'), zs=zs <= mpf(1)/20, eta1_ok=eta1 <= min(2*theta, mpf(1)/6) + mpf(10)**(-mp.dps+5),
                 etap=etap > 0, eta_le=eta <= mpf('0.5'), eps_small=eps <= mpf(1)/216000, bmin=bmin >= 1, lamC=smax <= mpf('3.1'),
-                phi=phiok < mpf('0.5'), LBpos=LB > 0)
+                phi=phiok < mpf('0.5'), LBpos=LB > 0, zok_le_zG=zok <= zs, z0=z0_of(t, eps) < zok)
     if strict:   # the SQRT_FREE per-root side conditions, imposed also at the pivot cap zs (not needed by the inputs used here)
         epG = eps + zs/theta
         side.update(Sdcap=CG['KSd']*epG <= mpf('0.05'), om1=CG['Kom']*epG <= 1,
-                    bal=mpf('0.5') - eps - mpf('2.5')*epG - CG['KU']*epG >= 0)
+                    bal=mpf('0.5') - eps - mpf('2.5')*epG - CG['KU']*epG - (mpf('0.5') + eta1)*(CG['kL']*sqrt(epG) + (CG['kL2'] + CG['KB'])*epG) >= 0)
     if out:
         return total, dict(UB=UB, LB=LB, V=V, Comp=Comp, Lam=Lam, main=qo**2*(1-phiok)*mpf(2)**(-t), Kz=Kz, Kkap=Kkap, side=side)
     return total, side
 GRID = dict(zs=[mpf(1)/20, mpf('1e-2'), mpf('3e-3'), mpf('1e-3'), mpf('3e-4'), mpf('1e-4'), mpf('3e-5'), mpf('1e-5')],
-            fok=[1, mpf('0.3'), mpf('0.1'), mpf('0.03')], zokmax=[mpf('1e-3'), mpf('3e-4'), mpf('1e-4'), mpf('3e-5'), mpf('1e-5'), mpf('3e-6')],
+            zokmax=[mpf('1e-3'), mpf('3e-4'), mpf('1e-4'), mpf('3e-5'), mpf('1e-5'), mpf('3e-6')],
             ceta=[mpf('0.4'), mpf('0.8'), mpf('1.2')], lam=[mpf('0.35'), mpf('0.5'), mpf('0.7'), mpf(1)],
             al=[mpf('0.5'), mpf('0.7'), mpf('0.85')], mu=[mpf('0.5'), mpf(1), mpf(2)])
 def best(t, eps, strict=False, dps=30):
@@ -118,6 +123,16 @@ if __name__ == '__main__':
         if x.startswith('K3='): K3 = mpf(x[3:]); args.remove(x)
         elif x == 'K5x3': KOUT = 3*KOUT; args.remove(x)
     print(f"# K3={float(K3)} KOUT={float(KOUT)} strict={strict}")
+    if args and args[0] == 'recheck':          # recheck FILE...: re-certify every quoted point of a table log with the current side conditions
+        import re
+        for fn in args[1:]:
+            for l in open(fn):
+                m = re.match(r"t=(\d+) eps0=.* params=\[([^\]]*)\] \| quote 1e-(\d+):", l)
+                if not m: continue
+                t = int(m[1]); qv = int(m[3]); prm = tuple(mpf(x) for x in m[2].split(','))
+                rb = best(t, mpf(10)**(-qv), strict); tq, okq = certify(t, mpf(10)**(-qv), rb[1], strict)
+                print(f"{fn}: t={t} quote 1e-{qv} total={float(tq):.4e} norm={float(tq*2**t):.4f} side={okq}")
+        sys.exit(0)
     if args and args[0] == 'uniform':          # uniform A B tmin tmax: c_t = 10^-(A t + B)
         A, B, t0, t1 = mpf(args[1]), mpf(args[2]), int(args[3]), int(args[4]); worst = None
         for t in range(t0, t1 + 1):

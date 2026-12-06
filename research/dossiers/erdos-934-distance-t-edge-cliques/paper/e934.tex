@@ -668,7 +668,7 @@ On a balanced edge, $|S(x)|+|S(y)|\ge j$, so the deficits satisfy $\mathrm{def}(
 \[
 \frac1{j^2}\sum_{u\ne u'}C_{uu'}^2\ \ge\ 2^{-t}\big(1-O(t\eps'+t^3\eps')\big)-O\big(t\eps+\eps'\,t^2(\tfrac12+\eta)^{t-2}\big)
 \]
-at each root with $\zeta_{v_0}\le\zeta_{\rm ok}$. Every loss is affine in $\eps'_{v_0}$, so the bound averages over $G_{\rm ok}=\{\zeta\le\zeta_{\rm ok}\}$ for a small \emph{absolute} cap $\zeta_{\rm ok}$.
+at each root with $\zeta_{v_0}\le\zeta_{\rm ok}$. Every loss is affine in $\eps'_{v_0}$, so the bound averages over $G_{\rm ok}=\{\zeta\le\zeta_{\rm ok}\}$. This needs only $\zeta_{\rm ok}<2c_\eta/t$ (one value, $3\cdot10^{-6}$, serves all $t\le200$) and no $t^3$ cut-off.
 
 \paragraph{Upper bound (repaired).} (1) Let $u$ be a good root, $\zeta_u\le\zeta_\Gamma$, and $u'\in A_2(u)$. Classify each geodesic $u'\to N_{t-1}(u)$ as rising to level $t$ and then stepping down once, or as having a first non-rising step. Using the weight identity $\sum_{u'}w_u(u')P_{u'}(y)=w_u(y)$ and the refined telescope $\sum_k\Delta'^{t-1-k}\sum_{A_k}w(p-1+\mathrm{lat})\le\eps'\Delta^t$, this gives $a-\frac12\le\sigma+\beta$ with $\beta\ge0$, $\sum w\beta=O(\eps'_u)\Delta^2$, $\sum w\sigma^2=O(\eps'_u)\Delta^2$ and $|\sum w\sigma|=O(\eps'_u)\Delta^2$. The pair $(u,u')$ occurs with multiplicity $m=|N_H(u)\cap N_H(u')|\le w_u(u')$. The signed term is corrected by $\eta_1\sum(w-m)\le\eta_1\Delta^2\sum_S\zeta$ (this was the gap). Triangles are bounded through the level-one telescope. A reverse double count over good $x$ bounds $\sum(a-\frac12)$ from below, and the $L^1$ trick $|f|=2f^+-f$ then gives $\frac1{\Delta^2|S|}\sum_{v_0}\sum_{u\ne u'}(a-\frac12)^2=O(t\eps)$.
 (2) There is an exact identity
@@ -680,14 +680,15 @@ Combining $C^2\le(1+\lambda)(2a-1)^2+(1+\lambda^{-1})(C-(2a-1))^2$ contradicts t
 
 \paragraph{Result (candidate).} The certified budget (\texttt{scripts/lat2t/lat2t\_budget.py}, $300$ digits, all side conditions) gives the following (\texttt{notes/LATERAL\_2T.md}, \S7):
 \begin{center}\small
-\begin{tabular}{c|ccccccccccc}
-$t$ & 3 & 4 & 5 & 6 & 8 & 10 & 12 & 20 & 50 & 100 & 150\\\hline
-$\eps_0$ & $10^{-7.32}$ & $10^{-7.61}$ & $10^{-7.91}$ & $10^{-8.21}$ & $10^{-8.81}$ & $10^{-9.42}$ & $10^{-10.03}$ & $10^{-12.47}$ & $10^{-21.55}$ & $10^{-36.66}$ & $10^{-51.77}$\\
-$c_t$ & $10^{-8}$ & $10^{-8}$ & $10^{-8}$ & $10^{-9}$ & $10^{-9}$ & $10^{-10}$ & $10^{-11}$ & $10^{-13}$ & $10^{-22}$ & $10^{-37}$ & $10^{-52}$
+\begin{tabular}{c|cccccccccccc}
+$t$ & 3 & 4 & 5 & 6 & 8 & 10 & 12 & 20 & 50 & 100 & 150 & 200\\\hline
+$\eps_0$ & $10^{-7.32}$ & $10^{-7.61}$ & $10^{-7.91}$ & $10^{-8.21}$ & $10^{-8.81}$ & $10^{-9.42}$ & $10^{-10.03}$ & $10^{-12.47}$ & $10^{-21.55}$ & $10^{-36.66}$ & $10^{-51.77}$ & $10^{-66.87}$\\
+$c_t$ (robust) & $10^{-8}$ & $10^{-9}$ & $10^{-9}$ & $10^{-9}$ & $10^{-10}$ & $10^{-11}$ & $10^{-11}$ & $10^{-14}$ & $10^{-23}$ & $10^{-38}$ & $10^{-53}$ & $10^{-68}$\\
+verified & $10^{-10}$ & $10^{-11}$ & $10^{-12}$ & $10^{-13}$ & $10^{-14}$ & $10^{-15}$ & $10^{-16}$ & $10^{-21}$ & $10^{-40}$ & $10^{-70}$ & $10^{-101}$ & $10^{-132}$
 \end{tabular}
 \end{center}
-Uniformly, $c_t=10^{-(0.31t+7)}$ for $3\le t\le200$ (worst normalised total $-0.757$, at $t=3$). With the stricter per-root caps of Section~\ref{sec:sqf} imposed as well, the uniform form still holds (worst $-0.646$), and $\eps_0$ moves by at most $0.17$ orders. The value at $t=5$ sits only $0.09$ orders below $\eps_0$.
-The deterministic inequalities were checked in exact arithmetic on true cliques at $t=3,4,5$: $2{,}948{,}432$ checks, no violation. If verified, these constants would improve Theorem~\ref{thm:t3} ($10^{-10}$) and Theorem~\ref{thm:allt} ($10^{-(0.62t+8)}$), and the rate would change from $4^{-t}$ to $2^{-t}$. By the construction in \texttt{notes/NEON\_E934\_14.md} (\S4.3), this one-root argument cannot do better than $2^{-t}$.
+Here $\eps_0$ is the threshold with $K_3=44$. The robust $c_t$ is the largest power of ten that certifies with $K_3$ tripled ($132$), the DS(5) constant tripled, and the stricter per-root caps of Section~\ref{sec:sqf}. The last row gives the verified constants (Theorems~\ref{thm:t3} and~\ref{thm:allt}; for $t=150,200$, the uniform $10^{-(0.62t+8)}$). Uniformly, $c_t=10^{-(0.31t+7.5)}$ for $3\le t\le200$ under the same robust conditions; with $K_3=44$, $10^{-(0.31t+7)}$ holds (worst normalised total $-0.757$; $-0.646$ with the strict caps); the robust form has worst normalised total $-0.666$. The thinner quotes at $K_3=44$ (e.g.\ $10^{-8}$ at $t=4,5$) are recorded in \texttt{notes/LATERAL\_2T.md} but are not claimed, because they fail with $K_3=132$.
+The deterministic inequalities were checked in exact arithmetic on true cliques at $t=3,4,5$: $2{,}948{,}432$ checks, no violation. The AI reviewer (the author of the route, so not independent) reviewed the repairs (E934-16): accept with fixes, no gap and no error found, with an independent $300$-digit re-implementation of the budget; all fixes have been applied. If verified, these constants would improve Theorem~\ref{thm:t3} ($10^{-10}$) and Theorem~\ref{thm:allt} ($10^{-(0.62t+8)}$), and the rate would change from $4^{-t}$ to $2^{-t}$. By the construction in \texttt{notes/NEON\_E934\_14.md} (\S4.3), this one-root argument cannot do better than $2^{-t}$.
 
 \section{A cheap sharpening of the bookkeeping (candidate)}
 \label{sec:sharp}
