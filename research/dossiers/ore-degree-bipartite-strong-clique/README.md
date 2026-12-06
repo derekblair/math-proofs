@@ -1,4 +1,4 @@
-# Ore-degree bound for bipartite strong cliques: β ≤ 2991/10000 (DRAFT, not peer reviewed)
+# Ore-degree bound for bipartite strong cliques: β ≤ 2975/10000 (DRAFT, not peer reviewed)
 
 **Claim.** If H ⊆ G is bipartite and E(H) is a clique in L(G)², then |E(H)| ≤ (2991/10000)·σ_G(H)²,
 where σ_G(H) = max_{xy∈E(H)} deg_G x + deg_G y. Previous best: 620/1987 ≈ 0.31203 (Kumar–Mohar–Pragada,
@@ -24,6 +24,13 @@ if correct, our Δ-form corollary is superseded. The Ore-degree statements are n
 `python3 certificates/iter2_check2.py 2982/10000 1024`, outward-rounded floats, ~10 min). Consequences:
 |E(H)| ≤ (12982/40000)σ² for all strong cliques, ω(L(G)²) ≤ 1.2982Δ². The limit of this recursion is ≈ 0.29804
 (numerics, `certificates/opt2.py`).
+
+**NEW-1 (second structural inequality; two independent certificates agree; independent review pending):**
+|E_H(A,B_X)| + Π + Δ ≤ Δ(σ−Δ) turns KMP's linear Π-bound into a quadratic constraint (NOTE.md, "NEW-1"),
+breaking the ≈0.2980 limit of the first recursion: β ≤ 2975/10000
+(`certificates/iter3_exact.py 2975/10000 768`, exact rationals; `certificates/iter3_float.py 2975/10000 1024`,
+outward-rounded floats; stage-1 cell values are checkpointed in the .ckpt files). Consequences:
+|E(H)| ≤ 0.324375σ² for all strong cliques, ω(L(G)²) ≤ 1.2975Δ². Limit of this recursion ≈ 0.29728.
 
 Lean: LEAN_STATEMENTS.md, LEAN_PLAN.md (kernel-checked box cover via `decide +kernel`, no native_decide), LEAN_SKELETON.md — text only, not compiled. AI_ADVERSARIAL_REVIEW.md: independent AI review
 asked to break the proof (verdict SURVIVES; its notes are folded into NOTE.md).

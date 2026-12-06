@@ -139,3 +139,27 @@ iterate is unconditionally valid.
 - Extra cap S ≤ Δ·Δ(F)/Δ (from f_x ≤ Δ(F)) gives no gain (sc/opt1.py).
 - Going further needs a new structural inequality (e.g. a better |E_H(C)| bound; Neon's estimate: even
   |E_H(C)| = 0 gains only ~5e-4 in the KMP frame).
+
+## NEW-1: a second structural inequality (breaks the ≈0.2980 limit of the recursion above)
+(Idea surfaced in the AI brainstorm neon/STRUCT3.md §(d); re-derived here.)
+Let h := Σ_{x∈B_X} h_x = |E_H(A, B_X)|. The edges counted by h, the Π edges, and the Δ edges av are pairwise
+distinct G-edges incident to A, so
+  h + Π + Δ ≤ Σ_{a∈A} deg_G a ≤ Δ(σ − deg_G v) ≤ Δ(σ − Δ) =: 𝒜.            (5)
+(KMP only used h ≤ Δ².) In Step 2 use the AM-GM weights p = E/(h+E), q = h/(h+E):
+S ≤ p²h + q²E = hE/(h+E), hence by (2): Π ≥ k(E − S) ≥ kE²/(h+E), k := Δ/Δ_F ≥ 1.
+With h ≤ min(Δ², 𝒜 − Π) (from (5)) and |E(H)| ≤ 𝒜 + E − Π (from (1)), put w := 𝒜 + E − Π. Then
+𝒜 − Π + E = w, so Π(h+E) ≥ kE² gives (𝒜+E−w)·w ≥ kE², i.e. w² − (𝒜+E)w + kE² ≤ 0. Therefore
+  |E(H)| ≤ min{ 𝒜 + E − kE²/(Δ²+E),  w₊ },  w₊ = ((𝒜+E) + √((𝒜+E)² − 4kE²))/2,             (6)
+and if (𝒜+E)² < 4kE² the configuration is impossible. (E = 0: bound 𝒜 ≤ σ²/4.)
+Recursion with (6) in place of (4) (same Step 3 / functional caps): numerical limit ≈ 0.297283
+(sc/opt3.py; iterates from F0 = min(0.2982, g): 0.2982, 0.297354, 0.297286, 0.2972834, …).
+Certification: two independent checkers, sc/iter3_float.py (outward-rounded floats) and
+sc/iter3_exact.py (exact rationals, sqrt-free root test: v ≥ w₊ ⇔ v ≥ (𝒜+E)/2 ∧ v² − (𝒜+E)v + kE² ≥ 0).
+Pilots: both certify 2980/10000. Main runs, two-stage (F0 = min(2982/10000, g_{2982/10000}) valid by the
+previous section; F1 = min(F0, T₆[F0]) step function; check sup T₆[F1] ≤ target):
+- iter3_exact.py 2975/10000, NC=768: CERTIFIED (stage 2: 22,329 boxes; log sc/iter3x_2975.log).
+- iter3_float.py 2975/10000, NC=1024: CERTIFIED (stage 2: 29,701 boxes; log sc/iter3_2975.log).
+⇒ β ≤ 2975/10000 = 119/400 (double-certified, NOT yet reviewed by an independent reader; the AI review
+of NEW-1 is pending because the agy slot is reserved for another worker).
+Consequences: general strong cliques |E(H)| ≤ (1.2975/4)σ² = 0.324375σ²; ω(L(G)²) ≤ 1.2975Δ².
+Numerical limit of the NEW-1 recursion ≈ 0.297283 (a third iterate would give ≈ 0.29729).
