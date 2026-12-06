@@ -73,6 +73,6 @@ The right side is itself nondecreasing in p, by the power mean inequality under 
 | separate-density filters | 20,000 | 20,000 | 180,046 | 140,046 |
 | total | 57,366 | 107,411 | 705,331 | 490,509 |
 
-No violation of either conjectured rank inequality was found. These tests are exact but finite, not a proof. In the artificial rank mixture the exact forward and reverse coefficient lists are independently replayed.
+No violation of either conjectured rank inequality was found. A separate literal DFS enumerated 474,782 full exterior extensions over 3,156 ordered minimum pairs, verifying both complete DP histograms exactly. These tests are exact but finite, not a proof. In the artificial rank mixture the exact forward and reverse coefficient lists are independently replayed.
 
 `RankTailBarrier.lean` kernel-checks the two exact coefficient lists, strict discrete failure, rank support and homogeneous quadratic positivity on integers (hence on rationals by scaling; real polynomial positivity follows by continuity). Axioms printed are none for the exact coefficients/failure, and propext/Quot.sound for the arithmetic inequality. Full Beta/Dirichlet identity and the stronger rank condition are not Lean formalized. No novelty or full-resolution claim.
