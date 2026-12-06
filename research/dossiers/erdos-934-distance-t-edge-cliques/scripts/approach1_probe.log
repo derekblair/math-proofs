@@ -1,0 +1,6 @@
+O4: Δ=4 |E|=70 |E|/Δ^3=1.0938  |I_v|=18 |I_v|/Δ^3=0.2812 frac=0.257  I_v t-clique in G_v: True  avg s3=24.0 (2Δ(Δ-1)=24) avg reduction=4.00 ratio=0.1667
+W: Δ=15 |E|=3795 |E|/Δ^3=1.1244  |I_v|=840 |I_v|/Δ^3=0.2489 frac=0.221  I_v t-clique in G_v: True  avg s3=420.0 (2Δ(Δ-1)=420) avg reduction=18.00 ratio=0.0429
+PG(2,2): |E|=21 |E|/Δ^3=0.7778 I_v empty (no odd closed walks of length 2t+1 through v)
+PG(2,3): |E|=52 |E|/Δ^3=0.8125 I_v empty (no odd closed walks of length 2t+1 through v)
+PG(2,5): |E|=186 |E|/Δ^3=0.8611 I_v empty (no odd closed walks of length 2t+1 through v)
+PG(2,7): |E|=456 |E|/Δ^3=0.8906 I_v empty (no odd closed walks of length 2t+1 through v)
