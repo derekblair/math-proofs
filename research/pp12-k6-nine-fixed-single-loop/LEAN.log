@@ -1,0 +1,5 @@
+'PP12Adaptive.emptyDomainReject' does not depend on any axioms
+'PP12Adaptive.zeroPairReject' does not depend on any axioms
+'PP12Adaptive.noTriangleReject' does not depend on any axioms
+'PP12CyclePhase.cycleParity' depends on axioms: [propext]
+'PP12CyclePhase.selectedArithmetic' does not depend on any axioms

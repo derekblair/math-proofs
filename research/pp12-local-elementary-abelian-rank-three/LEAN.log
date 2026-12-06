@@ -1,0 +1,3 @@
+'PP12RankThree.subgroups' depends on axioms: [propext]
+'PP12RankThree.quotientWeights' depends on axioms: [propext]
+'PP12RankThree.kernelMultisets' depends on axioms: [propext]
