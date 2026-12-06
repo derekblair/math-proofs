@@ -163,3 +163,23 @@ previous section; F1 = min(F0, T₆[F0]) step function; check sup T₆[F1] ≤ t
 of NEW-1 is pending because the agy slot is reserved for another worker).
 Consequences: general strong cliques |E(H)| ≤ (1.2975/4)σ² = 0.324375σ²; ω(L(G)²) ≤ 1.2975Δ².
 Numerical limit of the NEW-1 recursion ≈ 0.297283 (a third iterate would give ≈ 0.29729).
+
+### NEW-1 adversarial self-check (strict)
+- Distinctness in (5): h counts H-edges a–x with x ∈ B_X; Π counts G-edges a–y (y ∈ B_Y) and non-H G-edges a–x
+  (x ∈ B_X): disjoint by B_X ∩ B_Y = ∅ and by "∖E(H)". The Δ edges va have v ∉ B (B = V ∖ N_G[v]), so they
+  are in neither. All are G-edges with exactly one end in A counted once from that end. ✓
+- v ∉ A (A = N_H(v), loopless). Budget: each a ∈ A has va ∈ E(H), so deg_G a ≤ σ − deg_G v; summing,
+  Σ_A deg_G a ≤ Δ(σ − deg_G v) ≤ Δ(σ − Δ) since deg_G v ≥ deg_H v = Δ. (Degrees are in the reduced host
+  G[V(H)], as is σ, consistently with KMP's WLOG.) ✓
+- (1) and (5) are two separate consequences of the same budget, used as two separate valid inequalities
+  (no double use): |E(H)| ≤ (Σ_A deg − Π) + Δ(deg v − Δ) + E ≤ 𝒜 − Π + E and h ≤ Σ_A deg − Π − Δ ≤ 𝒜 − Π. ✓
+- Quadratic direction: w_true := 𝒜 + E − Π ≥ |E(H)|, and w_true ≥ h + E > 0 (E ≥ 1), so Π ≥ kE²/(h+E) ≥ kE²/w_true,
+  i.e. q(w_true) = w_true² − (𝒜+E)w_true + kE² ≤ 0; hence w_true lies between the real roots and
+  |E(H)| ≤ w_true ≤ w₊ (the larger root). q(w_true) ≤ 0 also forces disc ≥ 0. ✓
+- Checker test: for k ≥ klo, 𝒜 ≤ Ahi, ε ∈ [e0,e1] and v ≥ 0: q_true(v) ≥ v² − (Ahi+e1)v + klo·e0², and
+  v ≥ (Ahi+e1)/2 ≥ vertex; so the test certifies v ≥ w₊ (or no root ⇒ infeasible). ✓
+- Brute force (theory/bf/bf_new1.py, exact Fractions): random G (n ≤ 24) with random 2-colourings and greedy
+  maximal bipartite strong cliques, plus C5 blow-ups with random extra edges; for EVERY max-degree root v the
+  script asserts: v ∉ A, the budget, distinctness h+Π+Δ ≤ Σ_A deg, (5), (1), Step 1, (2), AM-GM with total h,
+  Π(h+E) ≥ kE², q(w_true) ≤ 0, disc ≥ 0, |E(H)| ≤ min(b1, w₊). 22,359 (instance, root) audits with E(F) > 0
+  (seeds 1, 7, 11, 12, 13): NO VIOLATION (max |E(H)|/w₊ = 0.877).
