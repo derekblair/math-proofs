@@ -1,12 +1,14 @@
 from pathlib import Path
 from sys import argv
 import re
-j,k,n=map(int,argv[1:])
+j,k,n=map(int,argv[1:4])
+variant=argv[4] if len(argv)==5 else "m31-right-xor-gate"
+assert variant in ("m31-right-xor-gate","m31-orbit-mask")
 assert 1<=n<=128 and n&(n-1)==0
 root=Path(__file__).resolve().parent
 out=[]
 for h in range(n):
- f=root/f'k10-12/results/{j}-{k}-{h}-{n}-m31-right-xor-gate.log'
+ f=root/f'k10-12/results/{j}-{k}-{h}-{n}-{variant}.log'
  if not f.exists():continue
  x=f.read_text().splitlines()
  a=tuple(map(int,re.fullmatch(r'terminal '+' '.join([r'(\d+)']*7),x[0]).groups()))

@@ -22,17 +22,24 @@ part=[]
 for j,k,w in jobs:
     prefix=f'{j}-{k}'
     q=root/'results'
-    full=[read(p) for p in (q/f'{prefix}-0-1-{v}.log' for v in ('m31-packed-cache','m31-right-xor-gate')) if p.is_file()]
+    full=[read(p) for p in (q/f'{prefix}-0-1-{v}.log' for v in ('m31-packed-cache','m31-right-xor-gate','m31-orbit-mask')) if p.is_file()]
     if full: assert all(samedomain(full[0],x) for x in full[1:]),prefix
     partition=None
     for n in (2,4,8,16,32,64,128):
-        files=[q/f'{prefix}-{s}-{n}-m31-right-xor-gate.log' for s in range(n)]
-        parts=[read(p) for p in files if p.is_file()]
-        if len(parts)==n:
+        groups=[]
+        for variant in ('m31-right-xor-gate','m31-orbit-mask'):
+            files=[q/f'{prefix}-{s}-{n}-{variant}.log' for s in range(n)]
+            pp={s:read(p) for s,p in enumerate(files) if p.is_file()}
+            if pp and len(pp)<n:part.append((j,k,len(pp),n,variant))
+            groups.append(pp)
+        for s in groups[0].keys() & groups[1].keys():
+            assert groups[0][s]==groups[1][s],(prefix,n,s)
+        complete=[p for p in groups if len(p)==n]
+        if complete:
             assert partition is None,prefix
             # Orbit counts and mean-test counts can repeat across partitions.
+            parts=complete[0].values()
             partition=(sum(a[2] for a,_,_ in parts),sum(c[1] for _,_,c in parts),sum(c[2] for _,_,c in parts))
-        elif parts: part.append((j,k,len(parts),n))
     if full:
         a,b,c=full[0]
         if partition is not None:
@@ -45,5 +52,5 @@ for (j,k),(pair,tests,live,kind) in done.items():
 for k,total in sorted(Counter(k for j,k,w in jobs).items()):
     band=[v for (j,b),v in done.items() if b==k]
     print(f'band {k} total {total} terminal {len(band)} zero {sum(v[2]==0 for v in band)} live {sum(v[2]>0 for v in band)}')
-for j,k,c,n in part:
-    print(f'incomplete-partition {j} {k} {c}/{n}')
+for j,k,c,n,variant in part:
+    print(f'incomplete-partition {j} {k} {c}/{n} {variant}')
