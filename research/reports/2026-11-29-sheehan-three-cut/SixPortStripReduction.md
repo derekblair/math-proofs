@@ -64,3 +64,8 @@ Independent replay of the two-edge parity argument covered 991 edge-disjoint pai
 216 full small quartic hosts (54 independently generated exterior patches, each using lengths 4,5,6,8) had literal Hamilton cycle counts equal to the sums over enumerated exact exterior traces; 2,328 exterior trace occurrences and 15,978 full Hamilton cycles. Pointwise shortening did not increase the counts in any fixture. This is a separate test of the graph-to-transfer glue, not only the recurrence.
 
 Lean: finite table certificates for 75 states plus symbolic transfer induction, positivity/monotonicity, unique shrink gates and exceptional/substitution states, standard axioms only, no sorry/native_decide. The graph replacement theorem is a written proof backed by literal host checks rather than end-to-end SimpleGraph Lean. The all-length recurrence is explicitly credited to the public Deldor14 result; the minimum-order structural consequence and outside constraints are our derivations. No novelty claim after hosted search; direct Google unavailable. Full Sheehan remains open.
+
+
+## December 6 follow-up
+
+[Shared recombination barrier and local count reformulation](SHARED-RECOMBINATION-BARRIER.md) refutes the unrestricted shared-edge recombination disjunction on 15 vertices and the full macro-trace variant in a simple 4-edge-connected quartic host. The latter host has many actual exterior traversals, not a unique Q. It also gives an exact h^5 construction from a 2+2 marked Hamilton-cycle count, yielding an equivalent local formulation of Sheehan. Actual uniqueness in the exterior remains unresolved.
