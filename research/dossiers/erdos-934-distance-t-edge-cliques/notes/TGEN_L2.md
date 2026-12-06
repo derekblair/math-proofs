@@ -123,7 +123,7 @@ using a ≤ min(κ_{t−1}(v), κ_{t−1}(w)) ≤ 1 and N_{t−1}(w) ∩ N_t(w) 
   - √ is concave, so the average of √ε′_v is ≤ √ε̄′ (Jensen);
   - R̄₁, R̄_{t−1} ≤ ρ̄ + 3.1φ/(1−φ), and R̄_t ≤ 3.1(ρ̄ + 3.1φ/(1−φ)).
   - Once the constants are fixed at the cap (ζ\*, ε′_cap), the per-root bound Φ is affine and nondecreasing in (√ε′_v, ε′_v, ζ_v, ρ, R, d). Substituting φ_ub is legitimate because main < 0 and ρ̄ ≤ 3.1 (both asserted), as in WEIGHTED W4(g).
-- **Krein error.** ErrG = Σ|c_j|·(6.2 + X_m)((2^{t+3}+6)·1.01/Δ + 6ρ̄_S), with ρ̄_S = (1−φ)ρ̄ + 3.1φ. This is T_GEN (1.4) over S = V(H).
+- **Krein error.** ErrG = Σ|c_j|·(6.2 + X_m)((2^{t+3}+6)·1.01/Δ + 7ρ̄_S), with ρ̄_S = (1−φ)ρ̄ + 3.1φ. This is T_GEN (1.4) over S = V(H). *(Erratum, round 10: this prose line said 6ρ̄_S. It is corrected to 7ρ̄_S to match Remark rem:rho7 (VERDICT7). The rerun budgets in scripts/rho7_logs already use 7ρ̄_S, so the verified mathematics is unchanged.)*
 - **Total** = (1−φ)·main + φ·low + ErrG < 0 contradicts K_h(V(H)) ≥ 0.
 - **Side conditions** (asserted at every quoted point): (1−θ)(1−ζ\*) ≥ 0.737; ζ\* ≤ 1/20; η₁ ≤ min(2θ, 1/6); λ_C ≤ 0.1; Lw_cap ≤ 0.05; bal_pos and ω̂_cap ≤ 1; ε ≤ 1/216000; main < 0; ρ̄ ≤ 3.1; ζ₀ < ζ\*; 1/Δ ≤ 1/324.
 

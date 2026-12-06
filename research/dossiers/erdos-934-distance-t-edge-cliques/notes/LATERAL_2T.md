@@ -1,8 +1,17 @@
-# LATERAL_2T.md: c_t = Ω(1/(t·2^t)) via the lateral graph (round 9) — CANDIDATE
+# LATERAL_2T.md: c_t = Ω(1/(t·2^t)) via the lateral graph (round 9) — INDEPENDENTLY AI-VERIFIED for 3 ≤ t ≤ 200 (VERDICT9); all-t asymptotic: SKETCH
 
-**Status: CANDIDATE.** Not independently verified, not peer reviewed. The *route* (lateral graph L = H[B(v₀)], sign vectors f_x, the correlation matrix C_B, Blakley–Roy on non-backtracking walks, and the distance-2 variance of a(u,u')) is due to the AI reviewer **Neon** (E934-14, Theorem 4.2 and Lemmas 4.1–4.4; notes/NEON_E934_14.md). Neon E934-15 found a GAP in its Lemma 4.4(1) and an ERROR in 4.4(2) (notes/NEON_E934_15.md). This note re-derives the whole route with explicit constants. The repairs of 4.4(1) and 4.4(2), Lemma 2.1, and the linearised lower bound (which removes Neon's t³ cut-off) are mine. Every deterministic inequality is audited in exact arithmetic on true cliques (§8). The budget is certified at 300 digits (§7).
+> **Status update (round 10).** The independent verifier ACCEPTED this note (verify/VERDICT9.md, [VER934-9]). It re-derived every step by hand, ran its own audits (9,243,196 exact checks at t = 3–6, 0 violations, including a new family built to stress the lateral graph) and its own 330-digit budget, which uses strict caps only.
+> - **Certified, robust** (K₃ = 132, DS(5)×3, strict caps): **c_t = 10^{−(0.31t+7)} for every 3 ≤ t ≤ 200** (worst normalised total −0.134, at t = 3), plus the per-t robust table of §7: c₃ = 10⁻⁸, c₄ = c₅ = c₆ = 10⁻⁹, c₈ = 10⁻¹⁰, c₁₀ = c₁₂ = 10⁻¹¹, c₂₀ = 10⁻¹⁴, c₅₀ = 10⁻²³, c₁₀₀ = 10⁻³⁸.
+> - My earlier report that 10^{−(0.31t+7)} fails at t = 3, 4 under these conditions was an artefact of my coarse μ grid (μ ∈ {½, 1, 2}). The verifier's optimiser uses μ ≈ 0.065, and my own script certifies at its parameter points (t = 3: −0.136; t = 4: −0.169).
+> - **Thin upgrades** (certified, but with little margin): c₁₀ = 10⁻¹⁰ (−0.107), c₂₀ = 10⁻¹³ (−0.077), c₃₀ = 10⁻¹⁶ (−0.040).
+> - **c₃ = 10⁻⁷ fails** (ε₀ = 10^-7.058 even with K₃ = 20.01 and strict caps).
+> - The Lemma 4.4(1) multiplicity repair is load-bearing: the unrepaired Σmσ ≤ Σwσ fails at 407 pivots in the verifier's audit. The 4.4(2) repair rests on an exact identity, and my audits did not exhibit a case where the dropped term matters.
+> - **Beyond t = 200 the claim c_t = Ω(1/(t·2^t)) is a SKETCH.** The scaling argument of §6–7 is not certified there.
+> - The "minimal caps" columns below are informational only: the verifier certified with strict caps only.
 
-**Claim (candidate).** For every t ≥ 3 and every graph G with Δ(G) ≤ Δ, ω(L(G)^t) ≤ (3/2 − c_t)Δ^t with c_t = 10^{−(a t + b)} as in §7. Robust values (they survive K₃ = 132, DS(5)×3 and strict caps): c₃ = 10⁻⁸, c₄ = c₅ = c₆ = 10⁻⁹, c₈ = 10⁻¹⁰, c₁₀ = 10⁻¹¹, c₂₀ = 10⁻¹⁴, c₅₀ = 10⁻²³, c₁₀₀ = 10⁻³⁸. Uniformly, c_t = 10^{−(0.31t+7.5)} for 3 ≤ t ≤ 200 (§7). Asymptotically this is c_t ≈ 10^{−0.30t}, i.e. 2^{−t} up to polynomial factors, against the verified 10^{−(0.62t+8)} (4^{−t} rate; SQRT_FREE). At t = 3 the candidate 10⁻⁸ would improve the verified 10⁻¹⁰ (T3_SQF, VERDICT8).
+**Original status (round 9): CANDIDATE.**
+
+**Claim (verified for 3 ≤ t ≤ 200, VERDICT9).** For every 3 ≤ t ≤ 200 and every graph G with Δ(G) ≤ Δ, ω(L(G)^t) ≤ (3/2 − c_t)Δ^t with **c_t = 10^{−(0.31t+7)}** (robust), and the per-t robust values of §7. At t = 3 this gives 10⁻⁸, improving the verified 10⁻¹⁰ (T3_SQF, VERDICT8). Asymptotically c_t ≈ 10^{−0.30t}, i.e. 2^{−t} up to polynomial factors, against the 4^{−t} rate of SQRT_FREE. For t > 200, Ω(1/(t·2^t)) is a sketch.
 
 **Relation to the barrier.** BARRIER_4T says test arguments in the monomial-ℓ¹ error model cannot beat 4^{−t}. This route is not such a test: it does not use the positivity test K_h at all. It compares one rooted second-moment quantity, Σ C_B², computed two ways.
 
@@ -145,6 +154,8 @@ mpmath, 300 digits. A deterministic grid over (ζ_Γ, ζ_ok, c_η, λ, α, μ) i
 
 **Quote convention (round 9, after E934-16).** The *robust* c_t is the headline. It is the largest power of ten that certifies with K₃ tripled (132), the DS(5) constant tripled, and the strict caps (robust_quotes.py, logs/robust_quotes.log). The thin quotes at K₃ = 44 also certify (logs/recheck_*.log), but some sit only 0.04–0.4 orders below ε₀. At t = 4, 5, 8, 100 they fail with K₃ = 132 (Neon E934-16), and they are labelled thin. Columns for K₃ = 132 alone are in logs/table_K132*.log.
 (Logs: scripts/lat2t/logs/table_*.log. Parameters at the optimum, for t ≤ 16 with minimal caps: ζ_Γ = 10⁻³, ζ_ok = 3·10⁻⁶ to 3·10⁻⁵, c_η = 1.2, λ = 0.7–1, α = 0.7, μ = 0.5.)
+
+**VERDICT9 (round 10).** Headline: **robust c_t = 10^{−(0.31t+7)} for 3 ≤ t ≤ 200** (verifier, worst −0.134 at t = 3; small μ ≈ 0.065). Thin upgrades: c₁₀ = 10⁻¹⁰, c₂₀ = 10⁻¹³, c₃₀ = 10⁻¹⁶. c₃ = 10⁻⁷ fails. The paragraph below is the round-9 record, where the 0.31t+7.5 form was my conservative fallback.
 
 **Uniform forms (certified at 300 digits for every t with 3 ≤ t ≤ 200).**
 - **Robust: c_t = 10^{−(0.31t+7.5)}.** It holds with K₃ = 132, DS(5)×3 and strict caps all at once (logs/uni_031_75_K132_K5x3_strict.log, worst −0.666, at t = 3).

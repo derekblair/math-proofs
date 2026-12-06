@@ -1,0 +1,75 @@
+  4.4 #triples<=Δ²|S|: 381 checks, 0 violations
+  4.4(1) GLOBAL raw Σ_T(a-1/2)²<=Σ_u[...]+(1+μ)(1/2+η1)(-Σ_T(a-1/2)+#ii/2)+#ii/4: 1143 checks, 0 violations
+  4.4(2) 0<=e<=min(d_u,d_u'): 1044 checks, 0 violations
+  4.4(2) D_u>=0: 345 checks, 0 violations
+  4.4(2) average (1/j²)Σ(C-(2a-1))²<=4|2-b|/b+8d̄/b: 345 checks, 0 violations
+  4.4(2) identity C-(2a-1)=(2a-2)(2/b-1)+(2du+2du'-4e)/b: 1044 checks, 0 violations
+  4.4(2) jΔ^{t-1}-W(B)<=j(t-1)Δ^{t-2}+(jΔ'^{t-1}-W_t)+W(A_t∖B): 345 checks, 0 violations
+  4.4(2) pointwise: 1044 checks, 0 violations
+  4.4(2) |C-(2a-1)|<=2: 1044 checks, 0 violations
+  4.4(2) ΣD_u=jΔ^{t-1}-W(B)+Σdef (exact): 345 checks, 0 violations
+  4.4a A2 at distance 2: 24450 checks, 0 violations
+  4.4a CS Σm(m-1)>=(Σm)²/|B|-Σm: 345 checks, 0 violations
+  4.4a a-1/2<=σ+β: 24450 checks, 0 violations
+  4.4a classification aΔ^{t-1}<=class: 24450 checks, 0 violations
+  4.4a lower count identity: 127 checks, 0 violations
+  4.4a m<=w: 24450 checks, 0 violations
+  4.4a n>=m_x on B(x): 788 checks, 0 violations
+  4.4a p<=w+r on A_t: 24450 checks, 0 violations
+  4.4a per-pivot L1 trick: 15336 checks, 0 violations
+  4.4a tri(u)<=X1(u): 5112 checks, 0 violations
+  4.4a weight identity Σ_{u'}w(u')P_{u'}(y)=w(y): 5112 checks, 0 violations
+  4.4a |R_{t-1}|<=(Δ-j)Δ'^{t-2}: 5112 checks, 0 violations
+  4.4a |f|<=1/2+η1: 24450 checks, 0 violations
+  4.4a |σ|<=η1: 24450 checks, 0 violations
+  4.4a Σ_B wr<=(1/2+η1)jΔ|R_{t-1}|: 5112 checks, 0 violations
+  4.4a Σ_u Σ_u'(w-m)<=Σ_v0 deg_H(Δ-deg_H): 381 checks, 0 violations
+  4.4a Σ_{A_t}P<=Δ'^{t-2}: 24450 checks, 0 violations
+  4.4a Σ_{B(x)}m<=Δ^t: 5112 checks, 0 violations
+  4.4a Σmσ<=Σwσ+η1Σ(w-m): 5112 checks, 0 violations
+  4.4a Σw·Bad=W2Δ'^{t-2}+Δ'ΣΔ'^{t-1-k}X_k: 5112 checks, 0 violations
+  4.4a Σwβ raw: 5112 checks, 0 violations
+  4.4a Σwσ identity: 5112 checks, 0 violations
+  4.4a Σwσ²<=(1/2+η1)jΔ'^{t-2}Σδ²/Δ^{2(t-1)}: 5112 checks, 0 violations
+  4.4a Σwσ²<=Δ'^{t-2}Σ_B wδ²/Δ^{2(t-1)}: 5112 checks, 0 violations
+  E(L)=balanced edges: 345 checks, 0 violations
+  F1 rising paths stay in A: 24450 checks, 0 violations
+  F2 S(x)∪S(y)=U: 434 checks, 0 violations
+  F2 w>=|S(x)|: 788 checks, 0 violations
+  H is a t-clique: 127 checks, 0 violations
+  L2.1 2θjΣ_bal(w+w-j)<=ΣQ+: 345 checks, 0 violations
+  L2.1 def(x)+def(y)<=w+w-j: 434 checks, 0 violations
+  L2.1 raw (1/2-η1)jΣdef<=Σ_bal(w+w-j)+(1/2+η1)j(Σs+Σunb): 345 checks, 0 violations
+  L2.1 Σ_B unb<=#unbal: 345 checks, 0 violations
+  L2.2 W_{k+1}<=Δ'W_k-X_k: 1704 checks, 0 violations
+  L2.2 X1=Σ_{N_H(v)}lat: 1704 checks, 0 violations
+  L2.2 ΣΔ'^{t-1-k}X_k<=jΔ'^{t-1}-W_t: 1704 checks, 0 violations
+  L4.1 ||fx+fy||²=4|S∩S|<=4(w+w-j): 434 checks, 0 violations
+  L4.2(1) deg_L<=q<=Δ-m: 1725 checks, 0 violations
+  L4.2(1) Δ(L1)<=(1/2+η)Δ: 1725 checks, 0 violations
+  L4.2(2) Markov |Z0|: 1890 checks, 0 violations
+  L4.2(2) x∈Z0 ⇒ -δ>αη'Δ or w-m>(1-α)η'Δ: 1890 checks, 0 violations
+  L4.2(3) |E(L)|-|E(L1)|<=Δ|Z0|: 1725 checks, 0 violations
+  L4.2(4) Blakley-Roy: 1147 checks, 0 violations
+  L4.2(4) backtracking<=(t-2)|V1|D^{t-2}: 1147 checks, 0 violations
+  L4.3 per-root chain (1/j²)Σ_{u≠u'}C²>=[W1lo-Δ^{t-1}Σκ-2Λ/j]/|B|²-1/j: 1147 checks, 0 violations
+  L4.3(1) #{N^G>=1}>=|N_{t-1}(x)|: 2510 checks, 0 violations
+  L4.3(1) N^L1<=N^G: 2510 checks, 0 violations
+  L4.3(1) W1-Σ_T<=Δ^{t-1}Σκ: 1147 checks, 0 violations
+  L4.3(1) Σ_y N^G<=Δ(Δ-1)^{t-2}: 2510 checks, 0 violations
+  L4.3(1) Σ_y(N-1)+<=Δ^{t-1}κ(x): 2510 checks, 0 violations
+  L4.3(2) chosen-walk form σΣT<f,f> >= jΣ_T-(t-1)/2 Σ_best: 1147 checks, 0 violations
+  L4.3(2) ordered pairs with walks = Σ_T: 1147 checks, 0 violations
+  L4.3(2) per-walk CS ||f_x0-σf_xe||²<=(t-1)Σ||f_r+f_r+1||²: 502 checks, 0 violations
+  L4.3(2) telescoping f_x0-σf_x_{t-1}=Σ(-1)^r(f_r+f_{r+1}): 502 checks, 0 violations
+  L4.3(2) Λ(Δ(L1))<=Λ(D): 1147 checks, 0 violations
+  L4.3(2) Σ_walks Σ_r||.||²<=2(t-1)(Δ(L1)-1)^{t-2}E_flip(L1): 1147 checks, 0 violations
+  L4.3(2) σΣT<f,f> >= jΣ_T-Λ: 1147 checks, 0 violations
+  L4.3(3) ||C||²/j²>=Σ_T/|B|²-2Λ/(j|B|²): 1147 checks, 0 violations
+  NB symmetric: 1147 checks, 0 violations
+  NB walk count: 1147 checks, 0 violations
+  β>=0: 24450 checks, 0 violations
+  κ<=d2 raw: Δ|N_{t-1}(x)|>=Δ|A_{t-1}(x)|>=Σ_{B(x)}m: 5112 checks, 0 violations
+STAT {'instances': 127, 'roots(v0,eta1)': 5112, '(iii) pairs with |a-1/2|>1/4': 10938, 'B nonempty': 345, 'L has edges': 345, 'Z0 nonempty': 660, '4.4(2) roots checked': 345, 'Σ_T>0': 212, 'Σdef>0 (4.4(2) repair exercised)': 7, 'CONTROL: unrepaired Σmσ<=Σwσ fails': 5}
+MINR {(3, 'max Σ_T(a-1/2)²/(Δ²|S|)'): 0.08514599255339995, (3, '2^t·(1/j²)ΣC² min over roots with B≠∅'): 0.5925925925925926}
+TOTAL t 3 seed 103 rand 372373 checks 0 violations
