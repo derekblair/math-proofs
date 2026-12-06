@@ -1,0 +1,53 @@
+--- original/mean31-quotient.inc	2026-12-04 16:00:00.000000000 -0800
++++ mean-cube-cached/mean31-quotient.inc	2026-12-05 22:12:50.326000886 -0800
+@@ -217,7 +217,28 @@
+   auto proj=[&](int x){return (x&(pivot-1))|((x>>1)&-pivot);};
+   U eta=0,odd=0;
+   array<int,64> yc{};
+-  array<U,64> face{},plus{},suffix{};
++  struct CubeMasks {
++   array<U,64> face{},plus{},suffix{};
++   array<int,64> scale{};
++  };
++  auto makeCube=[](){
++   CubeMasks c{};
++   for(unsigned t=0;t<64;t++){
++    const int deg=popcount(t);
++    if(deg<2)continue;
++    for(unsigned u=0;u<64;u++){
++     if((u&t)==u){
++      c.face[t]|=U(1)<<u;
++      if(!(popcount(t^u)&1))c.plus[t]|=U(1)<<u;
++     }
++     if((u&t)==t)c.suffix[t]|=U(1)<<u;
++    }
++    c.scale[t]=((deg&1)?-1:1)*(1<<(deg-2));
++   }
++   return c;
++  };
++  static const CubeMasks cached=makeCube();
++  const auto &face=cached.face,&plus=cached.plus,&suffix=cached.suffix;
+   array<int,64> target{},fixedRhs{};
+   for(int i=0;i<64;i++){
+    const int y=ys[i],r=proj(y);
+@@ -226,18 +247,8 @@
+   }
+   for(int x=0;x<128;x++)
+    if(W[x]&&(!a[x]||find(X.begin(),X.end(),x)!=X.end()))odd|=U(1)<<proj(x);
+-  for(unsigned t=0;t<64;t++){
+-   const int deg=popcount(t);
+-   if(deg<2)continue;
+-   for(unsigned u=0;u<64;u++){
+-    if((u&t)==u){
+-     face[t]|=U(1)<<u;
+-     if(!(popcount(t^u)&1))plus[t]|=U(1)<<u;
+-    }
+-    if((u&t)==t)suffix[t]|=U(1)<<u;
+-   }
+-   target[t]=((deg&1)?-1:1)*(1<<(deg-2))*pc(odd&suffix[t]);
+-  }
++  for(unsigned t=0;t<64;t++)if(cached.scale[t])
++   target[t]=cached.scale[t]*pc(odd&suffix[t]);
+   auto mob=[&](U z,int t){return 2*pc(z&plus[t])-pc(z&face[t]);};
+   if(!p){
+    for(unsigned t=0;t<64;t++)if(popcount(t)>=2){
