@@ -113,7 +113,7 @@ Hence |E(H)| ≤ β₀σ². ∎
   larger than our clique bound, not comparable as a statement about cliques.
 - Davey et al. 2607.17421 / 2611.22031: strong chromatic index bounds (1.73, 1.6388 Δ²); not Ore.
 
-## Optimisation: two-step functional induction ⇒ β ≤ 2982/10000 (single certificate so far)
+## Optimisation: two-step functional induction ⇒ β ≤ 2982/10000 (two independent certificates)
 Let u = Δ(H)/σ_G(H). F0(u) := min(β₀, g(u)), g(u) = u(1−u) + β₀u²(1−u)²/(u² + β₀(1−u)²), is a valid bound
 |E(H)| ≤ F0(u)σ² for EVERY bipartite strong clique: β₀ by the Theorem; g by KMP's one-step argument with the
 Theorem applied to F' (for |E(H)| = 1: u = 1/σ ≤ 1/2 and |E|/σ² = u² ≤ u(1−u) ≤ g(u)).
@@ -126,8 +126,11 @@ iterate is unconditionally valid.
 - Check sup_t T[F1](t) ≤ 2982/10000 by exact-rational B&B in (t, d, r) (cap ≤ max F1 over the cells meeting
   [d0/r1, d1/r0], times r1²): CERTIFIED, 54,465 boxes (sc/iter2.py, log sc/iter2_2982.log, ~105 s).
 - Consequences: general strong cliques |E(H)| ≤ (1.2982/4)σ² = 0.32455σ²; ω(L(G)²) ≤ 1.2982Δ².
-- STATUS: one certificate only (exact rationals). An independent second checker for this stage is
-  still to do before the 0.2982 claim is promoted.
+- Independent second checker (sc/iter2_check2.py): IEEE floats with outward rounding (nextafter),
+  closed-form ψ-maximum (max_{ε≥0} ψ = c(√k − √(k−1))², attained at ε* = c(√(k/(k−1)) − 1); ψ(U) used when
+  U ≤ ε*), different F1 grid (1024 cells, depth-first guess-and-verify), stage-2 split order t → r → d
+  round-robin. CERTIFIED 2982/10000: 124,301 boxes (log sc/check2_2982.log). Both checkers agree.
+- STATUS: β ≤ 2982/10000 double-certified (still not peer reviewed).
 
 ## Is this the limit of the method?
 - One-step (constant-β) induction: fixed point ≈ 0.299054 (so 2991/10000 is essentially optimal for it).

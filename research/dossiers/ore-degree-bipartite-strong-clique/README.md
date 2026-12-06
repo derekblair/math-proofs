@@ -19,11 +19,13 @@ if correct, our Δ-form corollary is superseded. The Ore-degree statements are n
 - `python3 certificates/cert2.py 2991/10000` — independent interval arithmetic, ~3 min, 18.9M boxes
 - `certificates/num1.py` — numerical (non-rigorous) location of the sup (needs numpy)
 
-**Optimisation (single certificate, second checker pending):** two-step functional induction gives
-β ≤ 2982/10000 (`python3 certificates/iter2.py 2982/10000 2048`, ~2 min). The limit of this recursion is ≈ 0.29804
+**Optimisation (two independent certificates agree):** two-step functional induction gives
+β ≤ 2982/10000 (`python3 certificates/iter2.py 2982/10000 2048`, exact rationals, ~2 min; independent
+`python3 certificates/iter2_check2.py 2982/10000 1024`, outward-rounded floats, ~10 min). Consequences:
+|E(H)| ≤ (12982/40000)σ² for all strong cliques, ω(L(G)²) ≤ 1.2982Δ². The limit of this recursion is ≈ 0.29804
 (numerics, `certificates/opt2.py`).
 
-Lean: LEAN_STATEMENTS.md (text only, not compiled). AI_ADVERSARIAL_REVIEW.md: independent AI review
+Lean: LEAN_STATEMENTS.md, LEAN_PLAN.md (kernel-checked box cover via `decide +kernel`, no native_decide), LEAN_SKELETON.md — text only, not compiled. AI_ADVERSARIAL_REVIEW.md: independent AI review
 asked to break the proof (verdict SURVIVES; its notes are folded into NOTE.md).
 
 Status: draft for internal review. Do not merge.
