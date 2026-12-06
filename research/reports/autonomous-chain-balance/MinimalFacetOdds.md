@@ -91,3 +91,8 @@ An unbounded family has the same behavior. Take both copies A_r followed by a ch
 $$H_a(I,J)=\frac{\sum_{h=I}^{I+J-1}\binom{I+J-1}{h}\binom{2a+2-I-J}{a+1-h}}{\binom{2a+1}{a+1}}.$$
 
 Therefore the risk of a given second-copy root preceding v is the mean of 1−H_a(1,j), while the marked comparison is the mean of H_a(i+1,j). At r=2,a=5 and a=6 the exact risk/comparison are 7/22,29/88 and 17/52,371/1144, all strictly below one third. At r=3, as a→∞ a fixed finite shuffle prefix tends to independent fair binary choices, giving risk (1/2+1/4+1/8)/3=7/24 and comparison 190/576=95/288, again strictly below one third. Thus for all sufficiently large a this is a strongly preceding minimum with a destroyed half-witness. The first-position probabilities of v and the other roots are (a+1)/(2a+1) and a/[r(2a+1)], respectively. This obstruction is structural, not finite-order noise. [Exact replay](exact-half-deletion-replay.cjs) tests both small examples and r=3 at a=100,1000. A successful deletion approach must retain **some** comparison and exploit interplay between multiple possible witnesses rather than require preservation of an arbitrary exact-half witness.
+
+
+## Follow-up: uniform near ties and live Google
+
+[NearTieMinima.md](NearTieMinima.md) strengthens the one-sided bound to a strict inequality for first-count ratio at least 1999/2000 and establishes strictly balanced near ties. Live Google was successfully accessed on 2026-12-06 after the earlier local-browser failure; the follow-up records the exact public search terms and relevant primary papers by Chan–Pak and Aires–Kahn. No novelty/priority or full conjecture-resolution claim.
