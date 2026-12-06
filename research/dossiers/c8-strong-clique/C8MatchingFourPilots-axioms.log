@@ -1,0 +1,17 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+atlas composed stdin SHA-256: 42731dd8b1e85771d9175835c59f53e9d6a9884f98473f15087bde78379c4c65 (exit 0)
+stock composed stdin SHA-256: 0d555446b35f202e5180c8aa5a9a3abb114ef80f3b32997ccac5469dd82800cb (exit 0)
+Selected axiom reports:
+'C8Skeleton.support4_atlas_of_certificates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.normalized_support4_of_certificates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.support4ShardedCase8' depends on axioms: [propext]
+'C8Skeleton.support4ShardedCase14' depends on axioms: [propext]
+'C8Skeleton.ContactMask.pairIndexEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.graph_pair_stock_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.graph_pair_stock_of_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.graph_admitted_pair_stocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.split_active_types' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.cap_four_stable_stock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.pilotSound' depends on axioms: [propext, Quot.sound]
+'C8Skeleton.ContactMask.pilotArithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.singleton_clique_stock_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

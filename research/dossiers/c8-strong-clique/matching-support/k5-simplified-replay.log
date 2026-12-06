@@ -1,0 +1,9 @@
+total 15590 unique 471
+feasible: 5498
+pointwise residual: 60
+hairy geometry: 12
+fixed dual: 23
+pointwise: 5438
+other geometry: 24
+charge geometry: 1
+Matching-five simplified census and geometry passed.
