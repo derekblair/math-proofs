@@ -1,0 +1,1 @@
+PASS 45 adjacency-only recovered instances with all vertex counts through length 7; {'delete': 7, 'insert': 15, 'star': 7}
