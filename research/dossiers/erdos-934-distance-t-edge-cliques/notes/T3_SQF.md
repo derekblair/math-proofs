@@ -1,11 +1,11 @@
 # T3_SQF.md: the SQRT_FREE argument at t = 3 (round 8) — CANDIDATE
 
-**Status: CANDIDATE. Not independently verified, not peer reviewed.** Written 2026-12-06 (PST). Neon review: see below (E934-15).
+**Status: CANDIDATE. Not independently verified, not peer reviewed.** Written 2026-12-06 (PST). Neon review E934-15: **ACCEPT-WITH-FIXES**; the fixes are applied (see the end of this file).
 
 **Claim (candidate).** For every graph G with maximum degree at most Δ,
   ω(L(G)³) ≤ (3/2 − 10⁻¹⁰)Δ³.
 This improves the verified 10⁻¹¹ (L2.md, VERDICT5) by one order. Budget at ε = 10⁻¹⁰ (θ = 1/5, η₁ = 1/6, K₃ = 44): **−1.087** (formal value −81/64 = −1.266), threshold ε₀ = 10^-9.10. With the proved K₃ = 20.01 (Lemma K3, already in the paper with its derivation) the threshold is 10^-8.77, a full order above 10⁻¹⁰. Robustness at 10⁻¹⁰: K₃ = 60.03 → −1.029, K₃ = 132 → −0.772, DS(5)×3 → −1.083. All include Err_G with 7ρ̄ (Remark rem:rho7) and c_Δ = 55/Δ.
-**Lead only (not claimed):** 10⁻⁹ holds only with K₃ = 20.01 (−0.50 at θ = 1/5, −0.71 at θ = 1/4), at a 0.2–0.4-order margin, and fails with K₃ = 60.03. So it is not robust.
+**Lead only (not claimed):** 10⁻⁹ gives −0.50 (θ = 1/5) and −0.71 (θ = 1/4) with K₃ = 20.01. With K₃ = 44 it fails at θ = 1/5 but gives −0.115 at θ = 1/4 (−0.079 with DS(5)×3). It fails with K₃ = 60.03. So it is not robust.
 
 ## What was done
 The SQRT_FREE argument (notes/SQRT_FREE.md, verified for t ≥ 4 in VERDICT7) was run at t = 3. It consists of TGEN_L2 (soft balance, S = V(H), per-root ζ_v, fixed θ) plus Lemmas A–D. The test is the verified t = 3 test ĥ₃(u) = (1−u²)(u−¼)², c = (1/16, −1/2, 15/16, 1/2, −1), instead of h_t^o, which is stated only for odd t ≥ 5. Every general-t ingredient was re-checked at t = 3:
@@ -38,3 +38,18 @@ scripts/sqf3/: sqf3_budget.py (the SQRT_FREE budget with the t = 3 test; general
 ## Caveats
 - The per-root and Lemma C derivations are the general-t ones, verified for t ≥ 4 (VERDICT6/7). Their t = 3 instance is checked here by re-reading each step (table above) and by exact audits; it has not been independently verified.
 - K₃ = 44 is hand-derived (Lemma K3 proves 20.01 at t = 3). The quoted 10⁻¹⁰ holds with either, and with K₃ = 132.
+
+## Neon review E934-15 (round 8; AI review, not independent verification)
+**Verdict: ACCEPT-WITH-FIXES.**
+- Every ingredient was checked at t = 3: test signs, targets, D = ∅, DS / K_OUT, Lemma A, Lemma B (B5 at t = 3), Lemma C at k = 1, 2 on G-edges, M₀–M₄, Lemma D (direct t = 3 enumeration gives 46.57/Δ < 55/Δ) and the 7ρ̄ term. All are OK.
+- Its independent 300-digit rerun (/var/tmp/e934neon15) reproduces every total in table3.log and robust3.log.
+
+Fixes, all applied:
+1. The 10⁻⁹ wording: it also gives −0.115 with K₃ = 44 at θ = 1/4.
+2. The review-status wording (this section, plus a citation in sec:sqf3).
+3. Audit scope in the paper narrowed: sqf3_audit.py does not audit Lemma D, the M₁ edge lemma, or f ≤ bad/Δ².
+4. scripts/sqf3 added to sec:audit, and the candidates added to sec:limits.
+5. sqf3_budget.py now prints norm with denominator 81 at t = 3 (was 54; cosmetic, TOTAL unaffected), and the default t is 3 in both scripts.
+
+Upstream note, not changed because that file is verified: SQRT_FREE.md L147 prose says 6ρ̄; the scripts use 7ρ̄ (Remark rem:rho7).
+Full report: notes/NEON_E934_15.md.

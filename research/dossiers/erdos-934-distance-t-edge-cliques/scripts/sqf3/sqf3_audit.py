@@ -278,6 +278,6 @@ def run(seed,Nrand,t):
         inst+=audit(adj,H,t,roots=(8 if len(adj)>45 else None),seed=seed+it)
     return inst
 if __name__=='__main__':
-    seed=int(sys.argv[1]); Nr=int(sys.argv[2]); t=int(sys.argv[3]) if len(sys.argv)>3 else 4
+    seed=int(sys.argv[1]); Nr=int(sys.argv[2]); t=int(sys.argv[3]) if len(sys.argv)>3 else 3
     inst=run(seed,Nr,t)
     print('t',t,'seed',seed,'instances',inst,'checks',sum(cnt.values()),'NO VIOLATION'); print(sorted(cnt.items()))

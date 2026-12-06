@@ -85,7 +85,7 @@ def budget(t, eps, zstar, theta=mpf('0.2'), eta1=mpf(1)/6, verbose=False):
     if verbose:
         f = float
         print(f" t={t} eps=1e{f(log10(eps)):.2f} z*={f(zstar):.2e} phi={f(phi):.2e} rho={f(rho):.2e} P1={f(P1):.2e} P2sq={f(P2sq):.2e} Lw={f(Lw):.2e}")
-        print("   M:", {jj: f(v) for jj, v in M.items()}, f" main={f(main):.4e} Gerr={f(Gerr):.3e} TOTAL={f(total):.4e} norm={f(total*4**t/54):.3f}")
+        print("   M:", {jj: f(v) for jj, v in M.items()}, f" main={f(main):.4e} Gerr={f(Gerr):.3e} TOTAL={f(total):.4e} norm={f(total*4**t/(81 if t==3 else 54)):.3f}")
         print("   side", all(side.values()), {k: v for k, v in side.items() if not v})
     return total, side
 def best(t, eps, **kw):
@@ -103,6 +103,6 @@ def threshold(t, lo=-200, hi=-6, **kw):
     return lo
 if __name__ == '__main__':
     import sys
-    for t in [int(x) for x in sys.argv[1:]] or [4, 5, 6]:
+    for t in [int(x) for x in sys.argv[1:]] or [3]:
         l = threshold(t); c = int(floor(l)) - 1; b = best(t, mpf(10)**c)
         print(f"== t={t}: eps0=10^{float(l):.3f} quote 1e{c}: total {float(b[0]):.4e}", flush=True); budget(t, mpf(10)**c, b[1], verbose=True)

@@ -74,6 +74,18 @@ Setup: fix a root v₀ with j = deg_H v₀, A₁ = N_H(v₀) and B = B(v₀) ⊆
 | Route (a) obstruction (SRG blow-up) | SKETCH | no |
 | Precision principle | HEURISTIC | — |
 | Thm 4.1, exact DRG with the formal array | PROVED (short) | no |
-| **Thm 4.2, c_t = Ω(1/(t·2^t))** | **CANDIDATE / SKETCH** | **no; needs an independent verifier plus a budget script** |
+| **Thm 4.2, c_t = Ω(1/(t·2^t))** | **CANDIDATE / SKETCH**: GAP in 4.4(1), ERROR (fixable) in 4.4(2), per E934-15; repairs proposed but not yet written into a full proof | **no; needs repairs written out, an independent verifier, and a budget script** |
 | Explicit constants (≈10^{-(0.3t+7)}) | HEURISTIC | no |
 | t-uniform / polynomial c_t | OPEN (sticking point above) | — |
+
+## Neon review E934-15, Part 2: hostile self-referee of Thm 4.2 (AI review, *not* independent; full text in notes/NEON_E934_15.md)
+- **OK:** Lemma 4.1; Lemma 4.2; Lemma 4.3(1) (the collision bound: sound, with the implicit hypotheses ε ≤ 1/216000 and tε = O(1), and the DS(3)+(5)+(6) breakdown to be written out); 4.3(2) (the edge multiplicity 2D_max^{t−2} is exact, tight on K₂ at t=2); 4.3(3).
+- **GAP, fixable, in Lemma 4.4(1).** The 2-step classification, the identity Σ w_u P = w_u, the Cauchy–Schwarz on S_u and the bad-walk telescope are sound. But:
+  - (a) The *signed* term S_u is controlled under G-weights w_u(u'), while the target uses H-weights m_H(u,u') ≤ w_u. Proposed repair: use |S_u| ≤ η₁ together with Σ(w_u − m_H) ≤ Δ²Σζ = O(tε)|S|Δ².
+  - (b) The reverse double counting must restrict to good x, and it contains a Δ² vs Δ^{t+1} typo.
+  - (c) The triangle contribution is unproved. Proposed repair: (F3) at m = 1.
+  - (d) E[S_u] is O(tε), not O(ε).
+  - (e) The probability space must be made explicit.
+- **ERROR, fixable, in Lemma 4.4(2).** The displayed pointwise inequality is false as stated. Counterexample: deg u = 1 gives LHS = 1 but RHS = O(tε). Repair: add (2Δ^{t−1}/|B|)(d₂(u) + d₂(u')); on average this costs O(tε) by 4.3(1).
+- **Thm 4.2 proof** omits the factor Δ²/j² ≤ 4 and the step C_B² ≤ 8(a−½)² + 2(C_B − (2a−1))². These are harmless.
+- **Neon's conclusion:** after the repairs, c_t = Ω(1/(t·2^t)) survives. **My status: CANDIDATE.** The repairs look routine, but they have only been described, not written out. Neon authored this route, so its self-review is not independent.
