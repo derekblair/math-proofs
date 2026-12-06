@@ -33,8 +33,10 @@ The concluding section names settling both conjectures as an open direction.
     lean/GridLowerBound.lean.
   * Also done for Conjecture 3: minimum sets on odd squares are permutation configurations (`tight_square`), in
     the same file.
-  * Pending for Conjecture 3: Theorem B (a permutation configuration contaminates iff the permutation is separable),
-    and the final assembly.
+  * Also done for Conjecture 3: the "if" direction of Theorem B (a separable permutation configuration contaminates
+    the odd square, `PCBox.thmB_if`, via the fill lemmas `fill_pl`/`fill_mi` and `sep_fill`), in
+    `lean/Conj3_TheoremB_If.lean`.
+  * Pending for Conjecture 3: the "only if" direction of Theorem B, and the final assembly.
 * **Exhaustive brute force over all subsets of size γ_c** (checks/pcc.c): 2×m for m = 3,…,13 and n×n for n = 3,5,7,9.
   All counts match both conjectures, and every minimum set on the odd squares has the permutation structure.
 * **Permutation characterisation** (checks/pcperm.c): contaminating ⇔ avoids 2413/3142, checked for k ≤ 8

@@ -67,5 +67,12 @@ bound `PCBox.lower_bound` : every contaminating `S` of the `n × m` grid satisfi
   * The proof reruns the merging with point sets attached to boxes. Equality forces every merge to be tight
     (diagonal, exactly one empty row and one empty column between the boxes).
 
+`Conj3_TheoremB_If.lean` (self-contained; includes the separable-permutation definitions and the grid rules):
+* `PCBox.fill_pl` / `PCBox.fill_mi`: if two full boxes sit diagonally (⊕ or ⊖ position) with exactly one empty row
+  and one empty column between them, the closure fills their whole bounding box.
+* `PCBox.sep_fill`: by induction on separability, the closure of `{(r0+2·L[t], c0+2t)}` contains the full box.
+* `PCBox.thmB_if`: if `L` is a separable permutation of length k+1 and `S ⊇ {(2·L[t], 2t)}`, then `S` contaminates
+  G(2k+1,2k+1). Axioms: propext, choice, Quot.sound (no sorry). Peak memory about 610 MiB.
+
 Still pending for Conjecture 3:
-* Theorem B (such a configuration contaminates iff the permutation is separable).
+* The "only if" direction of Theorem B (a non-separable configuration does not contaminate), and the final count.
