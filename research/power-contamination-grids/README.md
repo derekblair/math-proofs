@@ -7,7 +7,7 @@ The concluding section names settling both conjectures as an open direction.
 | Conjecture | Statement | Status here |
 |---|---|---|
 | 2 | α_{2,2k+1} = (k+1)(3k+2)2^{k-1} (= A084857(k+1)) | **Proved**: hand proof (PROOF.md §1) + exhaustive checks + AI review + **Lean 4, sorry-free** (lean/) |
-| 3 | α_{2k+1,2k+1} = A006318(k) (large Schröder numbers) | **Proved**: hand proof (PROOF.md §2) + exhaustive checks + AI review; **Lean pending** |
+| 3 | α_{2k+1,2k+1} = A006318(k) (large Schröder numbers) | **Proved**: hand proof (PROOF.md §2) + exhaustive checks + AI review + **Lean 4, sorry-free** (lean/PowerContaminationOddSquare.lean) |
 
 α_{n,m} is the number of minimum contaminating sets of the n×m grid under rules (a)–(h).
 
@@ -26,17 +26,15 @@ The concluding section names settling both conjectures as an open direction.
   * Conjecture 2 is fully formalized in Lean 4/Mathlib in lean/PowerContamination2xOdd.lean. It has no `sorry`
     and uses only the standard axioms; see lean/README.md.
   * The formal statement covers the rules (a)–(h) closure, Theorem A, the set↔word bijection and the count.
-  * Conjecture 3 is **not fully** formalized yet (Lean pending). Its status is hand proof + exhaustive checks + AI review.
-  * Done for Conjecture 3: the counting ingredient (separable permutations ↔ large Schröder numbers) is in
-    lean/Conj3_SeparableSchroeder.lean.
-  * Also done for Conjecture 3: the general lower bound γ_c ≥ (n+m+2)/4 (stability lemma + box merging), in
-    lean/GridLowerBound.lean.
-  * Also done for Conjecture 3: minimum sets on odd squares are permutation configurations (`tight_square`), in
-    the same file.
-  * Also done for Conjecture 3: the "if" direction of Theorem B (a separable permutation configuration contaminates
-    the odd square, `PCBox.thmB_if`, via the fill lemmas `fill_pl`/`fill_mi` and `sep_fill`), in
-    `lean/Conj3_TheoremB_If.lean`.
-  * Pending for Conjecture 3: the "only if" direction of Theorem B, and the final assembly.
+  * Conjecture 3 is fully formalized in lean/PowerContaminationOddSquare.lean (self-contained, no `sorry`, standard
+    axioms only, same encoding of rules (a)–(h) as the Conjecture 2 file). Main results:
+    * `PCBox.conj3_lower`: every contaminating set of G(2k+1,2k+1) has at least k+1 cells.
+    * `PCBox.conj3_count`: `#{S ⊆ G(2k+1,2k+1) | |S| = k+1 ∧ S contaminating} = schroeder k` (OEIS A006318).
+    * Ingredients: `SepPerm.card_SepF` (separable permutations ↔ large Schröder numbers), `PCBox.lower_bound`
+      (γ_c ≥ (n+m+2)/4), `PCBox.tight_square` (minimum sets are spaced permutation configurations) and
+      `PCBox.thmB` (such a configuration contaminates iff the permutation is separable).
+  * The earlier piece files (Conj3_SeparableSchroeder.lean, GridLowerBound.lean, Conj3_TheoremB_If.lean) are kept as
+    intermediate checkpoints; the full file subsumes them.
 * **Exhaustive brute force over all subsets of size γ_c** (checks/pcc.c): 2×m for m = 3,…,13 and n×n for n = 3,5,7,9.
   All counts match both conjectures, and every minimum set on the odd squares has the permutation structure.
 * **Permutation characterisation** (checks/pcperm.c): contaminating ⇔ avoids 2413/3142, checked for k ≤ 8

@@ -42,7 +42,23 @@ Together these give γ_c(G(2,2k+1)) = k+2 and α_{2,2k+1} = (k+1)(3k+2)2^{k-1}, 
 * `PC2.cnt_main` / `PC2.cnt_small`: word counting by a transfer recursion that prepends column pairs, with
   closed forms proved by induction.
 
-# Conjecture 3: partial formalization (in progress)
+# Conjecture 3: full formalization
+
+`PowerContaminationOddSquare.lean` is self-contained, has no `sorry`, and uses only the standard axioms
+(propext, Classical.choice, Quot.sound). It proves Conjecture 3:
+* `PCBox.conj3_lower k S : Contaminating S → k + 1 ≤ S.card` on G(2k+1,2k+1).
+* `PCBox.conj3_count k : #{S | S.card = k+1 ∧ Contaminating S} = SepPerm.schroeder k`.
+* Theorem B (`PCBox.thmB`), "only if" direction: run box merging with the invariant that every box is the doubled
+  bounding box of an interval block of the permutation whose pattern is separable, with blocks pairwise disjoint in
+  rows and columns. Two close blocks must be adjacent in both rows and columns, so their union is a ⊕ or ⊖ sum. If the
+  configuration contaminates, the final (closed, by the stability lemma) union must be one block covering the grid.
+* The assembly is a bijection between separable permutations of length k+1 and minimum contaminating sets
+  (`cfg`, using `tight_square` for surjectivity).
+* Build: Lean v4.33.1, Mathlib 0df444a360; about 25 s, peak memory about 840 MiB.
+
+The sections below describe the earlier piece files, which are kept as checkpoints.
+
+## Pieces
 
 `Conj3_SeparableSchroeder.lean` is self-contained, has no `sorry`, and uses only the standard axioms. It formalizes the
 counting ingredient of Conjecture 3: separable permutations are counted by the large Schröder numbers.
@@ -74,5 +90,4 @@ bound `PCBox.lower_bound` : every contaminating `S` of the `n × m` grid satisfi
 * `PCBox.thmB_if`: if `L` is a separable permutation of length k+1 and `S ⊇ {(2·L[t], 2t)}`, then `S` contaminates
   G(2k+1,2k+1). Axioms: propext, choice, Quot.sound (no sorry). Peak memory about 610 MiB.
 
-Still pending for Conjecture 3:
-* The "only if" direction of Theorem B (a non-separable configuration does not contaminate), and the final count.
+(The "only if" direction and the final count are in `PowerContaminationOddSquare.lean`, above.)
