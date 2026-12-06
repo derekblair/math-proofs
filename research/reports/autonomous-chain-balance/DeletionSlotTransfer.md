@@ -25,3 +25,8 @@ Choosing the kth smallest and kth largest thresholds gives equality in the worst
 400 deterministic random naturally labelled posets of orders 5–8, all 2,600 deletions: 10,189 balanced deletion witnesses. Variance certified 3,780, range 3,548, exact histogram 4,558, floor 1,274. Of these 635 passed histogram but neither variance nor range. Every claimed transfer succeeded in literal extension enumeration and every centered Cauchy inequality held. The proof above is general arithmetic; enumeration is regression, not proof of the full conjecture. Lean file verifies the integer arithmetic and list inequalities, not the insertion-to-poset bijection, which is written. No novelty claim; further main problem is an event-aware structural deletion transfer or a counterexample, not improving histogram-only inequalities.
 
 Additional exact ideal-DP exploratory scans (not exhaustive): 12,600 random posets orders 9–15 found no disjunction counterexample with non-chain deletion; 10,594 most-likely-minimum cases orders 5–12 without an incident balanced pair found no exactly-half deletion witness that became unbalanced. No proof of either strengthened conjecture.
+
+
+## General reduction of the most-likely-minimum case
+
+[Minimal facet odds](MinimalFacetOdds.md) proves that the most-likely first minimum either has an incident balanced pair or precedes every other element with probability strictly above two thirds. The remaining deletion route must retain at least one witness, not all: the linked Lean-checked five-element example destroys an individual boundary witness despite this strong hypothesis.

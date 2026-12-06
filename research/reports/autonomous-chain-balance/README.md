@@ -28,3 +28,8 @@ Let P_k be the disjoint union of d0<c1<⋯<ck and z1<z2<z3<z4. C is autonomous. 
 ## Verification and scope
 
 Two independent exact enumerations check the combined-tail inequality and balanced witness. The primary replay covers 29,166 constrained insertion profiles, including 24,459 meeting the sufficient length condition, and 992,902 interior-atom checks. These finite results complement the written proof and are not a proof of all posets. The Lean companion checks the final integer threshold and exact numerical contraction comparison, not the Pólya coupling or full theorem. See [Aires–Chan–Pak–Panova, 2026 preprint](https://arxiv.org/abs/2609.30888) for the recent universal partial bound. This note gives a sufficient structural condition, not a solution of the general conjecture, a reduction for short modules, or a priority claim.
+
+
+## General two-minimum odds theorem
+
+[First-position odds control comparisons of two minimal elements](MinimalFacetOdds.md): for arbitrary finite posets, B e(P−v) ≤ 2 A e(P−u) and the reverse bound, using explicit finite-box swap injections and weak-order-map counting. A most-likely minimum is before every other minimum with probability at least one third; ties imply a balanced pair. Full conjecture and end-to-end Lean assembly remain open.
