@@ -1,0 +1,1 @@
+23204 exact homogeneous transfer checks over five envelope types; 96 unary residue sequence samples; slope optimum n=600 verified
