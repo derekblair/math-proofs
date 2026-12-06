@@ -60,3 +60,6 @@ Kao v1.18.0, §9.4, identifies b=20, a≡31 mod 40 as missing a rule in that ext
 ## Replay and limitations
 
 Exact literal Hamilton-path walk checks (integer adjacency, distinct vertices, length, endpoints, spoke count): 13,267 even-k pairs and 13,333 odd-k pairs for odd m≤801, totaling 28,497,644 vertex occurrences. Further test: family b=20 through t=11 and broad normalized root counts through 10,000. The affine piece definitions were independently expanded and compared to the literal generator on all 925 eligible pairs through m=151 (189,350 positions), with exact equality. The boundary and smaller k are not claimed. No proof of unrestricted Gillibert, no independent novelty claim.
+
+### Additional formal interface
+Both files also define an actual noncomputable path function from the finite interval of positions to labeled vertices, and prove vertex validity, injection, surjection, consecutive adjacency, and existence of every retained spoke as a path edge. `Parameters.lean` checks the exact parity reparameterizations and that the even boundary m=3k−1 with m dividing k²+1 forces m=5,k=2. All these additions passed Lean 4.36 kernel checks, with only standard axioms.

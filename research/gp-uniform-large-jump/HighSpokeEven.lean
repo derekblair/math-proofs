@@ -270,4 +270,74 @@ theorem fair_balance_arithmetic (m s : Int) (hm : 2<m) (hs : 2*m-1≤3*s) :
     · omega
     · grind
 #print axioms fair_balance_arithmetic
+
+abbrev Position (a b : Int) := {i : Int // 0≤i ∧ i<2*M a b}
+
+theorem exists_pair (ha : 0<a) (hb : 0≤b) (i : Position a b) :
+    ∃ p : Int × Int, At a b i.val p.1 p.2 := by
+  obtain ⟨s,x,h⟩ := total ha hb i.property
+  exact ⟨(s,x),h⟩
+
+noncomputable def pathFn (ha : 0<a) (hb : 0≤b) (i : Position a b) : Int × Int :=
+  Classical.choose (exists_pair ha hb i)
+
+theorem pathFn_spec (ha : 0<a) (hb : 0≤b) (i : Position a b) :
+    At a b i.val (pathFn ha hb i).1 (pathFn ha hb i).2 :=
+  Classical.choose_spec (exists_pair ha hb i)
+
+theorem pathFn_vertex (ha : 0<a) (hb : 0≤b) (i : Position a b) :
+    ((pathFn ha hb i).1=0 ∨ (pathFn ha hb i).1=1) ∧
+     0≤(pathFn ha hb i).2 ∧ (pathFn ha hb i).2<M a b := by
+  have h := ranges ha hb (pathFn_spec ha hb i)
+  exact h.2.2
+
+theorem pathFn_injective (ha : 0<a) (hb : 0≤b) (i j : Position a b)
+    (h : pathFn ha hb i=pathFn ha hb j) : i=j := by
+  have hi := pathFn_spec ha hb i
+  have hj := pathFn_spec ha hb j
+  rw [h] at hi
+  exact Subtype.ext (injective hi hj ha hb)
+
+theorem pathFn_surjective (ha : 0<a) (hb : 0≤b) (hs : s=0 ∨ s=1)
+    (hx : 0≤x ∧ x<M a b) : ∃ i : Position a b, pathFn ha hb i=(s,x) := by
+  obtain ⟨i,h⟩ := coverage ha hb hs hx
+  have hr := ranges ha hb h
+  let j : Position a b := ⟨i,hr.1,hr.2.1⟩
+  have hj := pathFn_spec ha hb j
+  have hf := functional hj h ha hb
+  exact ⟨j, Prod.ext hf.1 hf.2⟩
+
+theorem pathFn_adjacent (ha : 0<a) (hb : 0≤b) (i j : Position a b)
+    (h : j.val=i.val+1) :
+    Adj a b (pathFn ha hb i).1 (pathFn ha hb i).2 (pathFn ha hb j).1 (pathFn ha hb j).2 := by
+  have hi := pathFn_spec ha hb i
+  have hj := pathFn_spec ha hb j
+  rw [h] at hj
+  exact consecutive hi hj ha hb
+
+theorem pathFn_spoke (ha : 0<a) (hb : 0≤b) (hx : R b≤x ∧ x<M a b) :
+    ∃ i j : Position a b, j.val=i.val+1 ∧
+     ((pathFn ha hb i=(0,x) ∧ pathFn ha hb j=(1,x)) ∨
+      (pathFn ha hb i=(1,x) ∧ pathFn ha hb j=(0,x))) := by
+  obtain ⟨i,h⟩ := all_spokes ha hb hx
+  rcases h with ⟨h0,h1⟩ | ⟨h1,h0⟩
+  · have hr0 := ranges ha hb h0
+    have hr1 := ranges ha hb h1
+    let p : Position a b := ⟨i,hr0.1,hr0.2.1⟩
+    let q : Position a b := ⟨i+1,hr1.1,hr1.2.1⟩
+    have hp := functional (pathFn_spec ha hb p) h0 ha hb
+    have hq := functional (pathFn_spec ha hb q) h1 ha hb
+    exact ⟨p,q,rfl,Or.inl ⟨Prod.ext hp.1 hp.2,Prod.ext hq.1 hq.2⟩⟩
+  · have hr1 := ranges ha hb h1
+    have hr0 := ranges ha hb h0
+    let p : Position a b := ⟨i,hr1.1,hr1.2.1⟩
+    let q : Position a b := ⟨i+1,hr0.1,hr0.2.1⟩
+    have hp := functional (pathFn_spec ha hb p) h1 ha hb
+    have hq := functional (pathFn_spec ha hb q) h0 ha hb
+    exact ⟨p,q,rfl,Or.inr ⟨Prod.ext hp.1 hp.2,Prod.ext hq.1 hq.2⟩⟩
+#print axioms pathFn_vertex
+#print axioms pathFn_injective
+#print axioms pathFn_surjective
+#print axioms pathFn_adjacent
+#print axioms pathFn_spoke
 end HighSpoke
