@@ -1,6 +1,6 @@
 # WEIGHTED.md: Krein test on all of V(H), with per-root weights (t = 3)
 
-**Status: CANDIDATE. Not independently verified, not peer reviewed.** Written 2026-12-06 (PST). Builds on T_STABILITY.md (independently AI-verified, not peer reviewed; VERDICT.md and VERDICT2.md) and on GLOBAL_S.md / Lemma DS.
+**Status: INDEPENDENTLY AI-VERIFIED, not peer reviewed** (verify/VERDICT4.md, 2026-12-06: every item VERIFIED, ε₀ = 10^-16.5422 reproduced, c₃ = 10⁻¹⁷ survives tripling the DS-3 constant). Previously CANDIDATE. Written 2026-12-06 (PST). Builds on T_STABILITY.md (independently AI-verified, not peer reviewed; VERDICT.md and VERDICT2.md) and on GLOBAL_S.md / Lemma DS.
 
 **Result (candidate).** ω(L(G)³) ≤ (3/2 − c₃)Δ³ with **c₃ = 10⁻¹⁷**.
 - Budget root ε₀ = 10^{−16.54}. At ε = 10⁻¹⁷ the averaged Krein bound is −0.375 < 0 (weighted_budget.py, θ = 1/5).

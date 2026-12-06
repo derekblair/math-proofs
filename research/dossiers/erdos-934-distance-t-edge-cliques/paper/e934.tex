@@ -39,7 +39,7 @@ For a graph $G$ of maximum degree at most $\Delta$ and an integer $t\ge 2$, let 
 two edges are adjacent when they are joined by a path of at most $t-1$ further edges, i.e.\ when their closest endpoints are at distance at most $t-1$.
 Cambie, Cames van Batenburg, de Joannis de Verclos and Kang proved $\omega(L(G)^t)\le \tfrac32\Delta^t$ for every $t$, and this has remained the best known upper bound for every $t\ge 3$.
 We prove that the constant $\tfrac32$ is not sharp for any $t\ge 3$:
-$\omega(L(G)^3)\le (\tfrac32-10^{-36})\Delta^3$, and for every $t\ge 4$, $\omega(L(G)^t)\le (\tfrac32-c_t)\Delta^t$ with an explicit $c_t>0$;
+$\omega(L(G)^3)\le (\tfrac32-10^{-17})\Delta^3$, and for every $t\ge 4$, $\omega(L(G)^t)\le (\tfrac32-c_t)\Delta^t$ with an explicit $c_t>0$;
 for instance $c_4=10^{-39}$, $c_5=10^{-45}$, and $c_t=10^{-(4.4t+25)}$ for all $4\le t\le 200$.
 The constants are tiny; the point is that $\tfrac32$ is not the truth.
 The proof combines (i) a stability version of the CCJK counting argument, globalised to almost all vertices of the clique;
@@ -77,12 +77,13 @@ so that $h_t(\Delta)-1\le\omega_t(\Delta)$; all our upper bounds are for $\omega
 A literature search (December 2026; arXiv, Semantic Scholar citations of~\cite{CCJK}, the problem's discussion forum, and general web search; Google Scholar could not be checked) found no upper bound below $\tfrac32\Delta^t$ for any $t\ge3$, and no use of Krein or Schur-product positivity for this problem.
 
 \subsection{Main results}
-\begin{theorem}[$t=3$]\label{thm:t3}
+\begin{theorem}[$t=3$; \aiver]\label{thm:t3}
 For every graph $G$ with maximum degree at most $\Delta$,
 \[
-\omega(L(G)^3)\le\Big(\frac32-10^{-36}\Big)\Delta^3 .
+\omega(L(G)^3)\le\Big(\frac32-10^{-17}\Big)\Delta^3 .
 \]
-With the parameter choice $\zeta=\eps^{2/3}$ in Section~\ref{sec:t3} the same proof gives the constant $10^{-44}$, which does not depend on the hand-derived constant discussed in Remark~\ref{rem:DS3}; the constant $10^{-36}$ uses $\zeta=\eps^{0.832}$ and requires that constant to be at most about $123$ (we use $44$; an independent re-derivation gives about $37$).
+The constant $10^{-17}$ comes from the degree-weighted test of Section~\ref{sec:weighted} (threshold $\eps_0=10^{-16.54}$, budget $-0.375$ at $10^{-17}$); it survives tripling the hand-derived constant of Remark~\ref{rem:DS3} (independent check: $\eps_0=10^{-16.92}$ with $132$ in place of $44$).
+The core-based argument of Section~\ref{sec:t3}, which the weighted test refines, gives $10^{-36}$. With the parameter choice $\zeta=\eps^{2/3}$ in Section~\ref{sec:t3} the same proof gives the constant $10^{-44}$, which does not depend on the hand-derived constant discussed in Remark~\ref{rem:DS3}; the constant $10^{-36}$ uses $\zeta=\eps^{0.832}$ and requires that constant to be at most about $123$ (we use $44$; an independent re-derivation gives about $37$).
 \end{theorem}
 
 \begin{theorem}[all $t\ge4$; \aiver]\label{thm:allt}
@@ -94,7 +95,7 @@ and the sharper values in Table~\ref{tab:ct}, e.g.\ $c_4=10^{-39}$, $c_5=10^{-45
 \end{theorem}
 
 \begin{corollary}[Erd\H{o}s--Ne\v{s}et\v{r}il, Problem \#934]\label{cor:ht}
-For every $t\ge3$ and $\Delta$, $h_t(\Delta)\le(\frac32-c_t)\Delta^t+1$, with $c_3=10^{-36}$ and $c_t$ as in Theorem~\ref{thm:allt}. This improves the bound $h_t(\Delta)\le\frac32\Delta^t+1$ of~\cite{CCJK}, which~\cite{KMP} and~\cite{EP934} list as the best known for $t\ge3$.
+For every $t\ge3$ and $\Delta$, $h_t(\Delta)\le(\frac32-c_t)\Delta^t+1$, with $c_3=10^{-17}$ and $c_t$ as in Theorem~\ref{thm:allt}. This improves the bound $h_t(\Delta)\le\frac32\Delta^t+1$ of~\cite{CCJK}, which~\cite{KMP} and~\cite{EP934} list as the best known for $t\ge3$.
 \end{corollary}
 \begin{proof}
 If $G$ has maximum degree at most $\Delta$ and $L(G)$ has diameter at most $t$, then $E(G)$ is a clique of $L(G)^t$, so $h_t(\Delta)-1\le\omega_t(\Delta)$; apply Theorems~\ref{thm:t3} and~\ref{thm:allt}.
@@ -389,6 +390,34 @@ All bounds of Lemma~\ref{lem:five} are linear in $(b_i,\rho,R_i,P)$, and the sig
 \end{proof}
 
 %======================================================================
+
+\section{The degree-weighted test on all of $V(H)$ ($t=3$; \aiver)}
+\label{sec:weighted}
+The argument of Section~\ref{sec:t3} runs the test on a core $C$ with a single global $\zeta$ and pays three times for the cut-off: the bad set ($\beta_0=44\eps/\zeta$), the global $\zeta$, and $\sqrt\zeta$ inside $\eps'$ (from $\theta=\sqrt\zeta$). We remove all three.
+
+\paragraph{Set-up.} Take $S:=V(H)$. The test $K_h(S)=\tr\big((G_\psi\circ G_\psi)h(A_S/\Delta)\big)\ge0$ holds for any vertex set, since $G_\psi$ is a Gram matrix and $\|A_S\|\le\Delta$. Now $\Bad=\emptyset$, so $b_1=b_2=b_3=0$; the set $D(v)$ of (4.4) is empty, because every $z\in N_H(y)\cap A_2$ has a parent in $N_H(v)\subseteq S$. Every root $v$ gets its own defect $\zeta_v:=1-\deg_H(v)/\Delta$, and the $A^*$-threshold is fixed at $\theta=1/5$.
+
+\paragraph{Per-root stability.} The map $J\mapsto (J-j)/(J-(1-\theta)j)$ is increasing, so with $J\le\Delta$ the error factor of Lemma~S$'$ is at most $\zeta_v/\theta$. Every edge $a_1a_2$ of $E_H(A')$ has $w(a_1)+w(a_2)\ge j$, hence $|E_H(A')|\le \frac1j\sum_{A'}q\,w\le J\Delta'^2\le\Delta^3$. So Lemma~S$'$ holds at $v$ with $\eps'_v=\eps+\zeta_v/\theta=\eps+5\zeta_v$. The constants of (S1$'$)--(S6$'$) need only $(1-\theta)(1-\zeta_v)\ge0.737$.
+
+\paragraph{Good and low roots.} Fix $\zeta^*$ and call $v$ \emph{good} if $\zeta_v\le\zeta^*$.
+\begin{itemize}
+\item At a good root, the inputs of Section~\ref{sec:inputs} hold with $(\eps'_v,\eta_v=\eps_v'^{1/3},\zeta_v)$, with $\rho(v)=\lambda_C+50\eta_v+\zeta_v$.
+\item At a second vertex $w$, the per-root bounds use only $\kappa_2(w)\ge1-\rho(w)$, $2-\rho(w)\le\kappa_3(w)\le2+2\rho(w)$, $k_{\ge4}(w)\le\rho(w)\Delta^2$ and $\kappa_2(w)\le1$. For low $w$ we put $\rho(w):=3.1$, using $|S|\le3.1\Delta^2$.
+\item At a low root, $\sum_jc_jM_j(v)\le\sum_{c_j>0}c_jM_j(v)\le\frac32\cdot169$.
+\end{itemize}
+
+\paragraph{Averaging.} Lemma~\ref{lem:DS}(3),(5) give:
+\begin{itemize}
+\item the low fraction is $\varphi\le(44/\zeta^*+2000)\eps/(3-2\eps)$;
+\item $\sum_{\text{good}}\zeta_v\le(44+2000\zeta^*)\eps\Delta^2$.
+\end{itemize}
+After the product $(\frac12+\eta_v)(\cdots)$ is capped at $\eta_v\le\eta_{\rm cap}$, the per-root bound is affine and nondecreasing in $(\eta_v,\zeta_v,\eps'_v,\rho(v),R_i(v))$. Concavity of $t\mapsto t^{1/3}$ gives $\overline{\eta}\le(\overline{\eps'})^{1/3}$. Neighbour sums are double counted, and substituting the upper bound $\varphi_{\rm ub}$ is legitimate because $\Phi(\varphi_{\rm ub})<0$ and $\bar\rho\le3.1$ (both asserted).
+
+\paragraph{Result.} The bound is negative for $\eps\le10^{-16.54}$: it is $-0.375$ at $10^{-17}$ ($\zeta^*=2.4\cdot10^{-9}$) and $-0.852$ at $10^{-18}$, and all side conditions hold.
+The remaining loss is the balance scale $\eta\asymp\eps'^{1/3}$, which is forced by the hard-threshold balanced set.
+
+\paragraph{Checks.} An adversarial AI review found two fixable gaps, both fixed, and an independent AI verification (dossier \texttt{verify/VERDICT4.md}) reproduced $\eps_0=10^{-16.5422}$. Exact audits: $397{,}569$ top-level and $2{,}189{,}107$ inner checks, plus the verifier's own, with no violation.
+
 \section{General $t\ge4$ \aiver}
 \emph{Status.} An independent AI verifier re-derived every step of this section and re-checked every quoted constant of Table~\ref{tab:ct} and the uniform constant $10^{-(4.4t+25)}$ ($4\le t\le200$) with the test used in the table. Caveats: the stability constants of (S$'$) and of the globalisation (Section~\ref{sec:glob}) at general $t$ are hand-derived, and in the small audit instances the balanced set $B$ is rarely nonempty, so the class bounds on $\cB$ are exercised by few instances. Not peer reviewed.
 \label{sec:gent}
@@ -535,9 +564,9 @@ Audits check inequalities on finite instances; they do not replace the proofs, a
 \section{Limitations}
 \label{sec:limits}
 \begin{itemize}[leftmargin=1.2em]
-\item \textbf{The constants are tiny.} The improvement $10^{-36}$ at $t=3$ leaves essentially the whole interval $[\frac{253}{225},\frac32]$ open. The size is governed by $\eta\approx\eps^{\alpha/6}$ against a margin of order $4^{-t}$; better constants need a stability lemma with a better exponent, not only better bookkeeping.
+\item \textbf{The constants are tiny.} The improvement $10^{-17}$ at $t=3$ leaves essentially the whole interval $[\frac{253}{225},\frac32]$ open. The size is governed by $\eta\approx\eps^{\alpha/6}$ against a margin of order $4^{-t}$; better constants need a stability lemma with a better exponent, not only better bookkeeping.
 \item \textbf{Verification status.} Theorem~\ref{thm:t3} has been re-derived by an independent AI verifier with its own code, and the AI reviewer found no remaining gaps; it has not been refereed by a human. Theorem~\ref{thm:allt} (all quoted $c_t$, $4\le t\le12$, and the uniform $10^{-(4.4t+25)}$ for $t\le200$) was likewise re-derived and re-checked by the independent AI verifier, with the caveats that the general-$t$ stability and globalisation constants are hand-derived and that the balanced set $B$ is rarely nonempty in the small audit instances; it has not been peer reviewed. The sharpened constants of Section~\ref{sec:sharp} are candidates and have not been independently checked.
-\item \textbf{Hand-derived constants.} The constants $20,44,64$ of Lemma~\ref{lem:DS}(3), the constants in (S4$'$)--(S6$'$) at non-maximum roots, and the averaging steps (I5) are proved by hand and checked by re-derivation, not by machine. Theorem~\ref{thm:t3} with $10^{-36}$ relies on the degree-deficit constant of Lemma~\ref{lem:DS}(3) being at most about $123$; $10^{-44}$ does not.
+\item \textbf{Hand-derived constants.} The constants $20,44,64$ of Lemma~\ref{lem:DS}(3), the constants in (S4$'$)--(S6$'$) at non-maximum roots, and the averaging steps (I5) are proved by hand and checked by re-derivation, not by machine. The core-based constant $10^{-36}$ relies on the degree-deficit constant of Lemma~\ref{lem:DS}(3) being at most about $123$, and $10^{-44}$ does not; the weighted constant $10^{-17}$ of Theorem~\ref{thm:t3} survives the constant $132$ (break-even about $108$ at $\eps=10^{-17}$ in the reviewer's computation of the first version, before the factor $|E_H(A')|\le\Delta^3$).
 \item \textbf{Uniformity in $t$.} For $t>200$ only existence of $c_t>0$ is proved; we expect $c_t=10^{-(4.4t+25)}$ to hold for all $t$ (the normalised budget tends to $-1$), but we did not write a tail argument.
 \item \textbf{Formal values.} Lemma~\ref{lem:formal} is used only to identify the limits of the proven bounds and for the side results; the limiting Krein functional statements for $t\le12$ were verified numerically to high precision, and the general-$t$ moment formulas rest on the two-state-chain argument.
 \end{itemize}

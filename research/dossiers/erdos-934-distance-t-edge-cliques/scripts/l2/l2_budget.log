@@ -1,0 +1,63 @@
+formal limit (-81/64 = -1.265625):
+eps=1e-80.000 zstar=1.00e-30 eta1=0.1 phi=1.47e-49 eps'bar=7.433e-79 sqrt=8.622e-40
+  kL=2.5000 kL2=13.75 KB=45.0 KU=200.0 e_up=0.500000
+  lamC=1.700e-39 Lw=2.155e-39 Lm=2.155e-39 U=1.49e-76 om=2.587e-39 rho=1.808e-38 P=5.792e-38
+  M=36.00000 9.00000 2.25000 0.56250 1.40625  good -1.265625 low 3.72e-47 Gerr 0.000000 TOTAL -1.265625
+  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta1_ok': True, 'lamC_le_01': True, 'B_le_2p1': True, 'bal_pos': True, 'om_le_1': True, 'eps_small': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True}
+
+== theta=1/5 eta1=0.05: eps0 = 10^-10.5728  zstar 3.98e-05
+eps=1e-10.573 zstar=3.98e-05 eta1=0.05 phi=9.86e-06 eps'bar=1.989e-09 sqrt=4.460e-05
+  kL=2.2654 kL2=11.61 KB=40.0 KU=800.1 e_up=0.519548
+  lamC=7.374e-05 Lw=1.011e-04 Lm=1.011e-04 U=1.59e-06 om=1.145e-04 rho=8.215e-04 P=2.667e-03
+  M=36.00088 8.92041 2.82202 1.14987 1.33105  good -0.320615 low 2.50e-03 Gerr 0.317463 TOTAL -0.000652
+  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta1_ok': True, 'lamC_le_01': True, 'B_le_2p1': True, 'bal_pos': True, 'om_le_1': True, 'eps_small': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True}
+ at eps=1e-12:
+eps=1e-12.000 zstar=1.78e-05 eta1=0.05 phi=8.25e-07 eps'bar=7.439e-11 sqrt=8.625e-06
+  kL=2.2416 kL2=11.61 KB=40.0 KU=800.0 e_up=0.508732
+  lamC=1.423e-05 Lw=1.934e-05 Lm=1.934e-05 U=5.95e-08 om=2.139e-05 rho=1.557e-04 P=5.024e-04
+  M=36.00017 8.98499 2.35784 0.67336 1.39211  good -1.087432 low 2.09e-04 Gerr 0.058985 TOTAL -1.028237
+  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta1_ok': True, 'lamC_le_01': True, 'B_le_2p1': True, 'bal_pos': True, 'om_le_1': True, 'eps_small': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True}
+ at eps=1e-11:
+eps=1e-11.000 zstar=3.16e-05 eta1=0.05 phi=4.64e-06 eps'bar=7.444e-10 sqrt=2.728e-05
+  kL=2.2566 kL2=11.61 KB=40.0 KU=800.1 e_up=0.515528
+  lamC=4.506e-05 Lw=6.158e-05 Lm=6.161e-05 U=5.96e-07 om=6.896e-05 rho=4.983e-04 P=1.614e-03
+  M=36.00054 8.95182 2.59620 0.91815 1.36078  good -0.693645 low 1.18e-03 Gerr 0.191026 TOTAL -0.501442
+  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta1_ok': True, 'lamC_le_01': True, 'B_le_2p1': True, 'bal_pos': True, 'om_le_1': True, 'eps_small': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True}
+
+== theta=1/5 eta1=0.1: eps0 = 10^-10.6984  zstar 3.55e-05
+eps=1e-10.699 zstar=3.55e-05 eta1=0.1 phi=8.28e-06 eps'bar=1.489e-09 sqrt=3.859e-05
+  kL=2.5434 kL2=13.75 KB=45.0 KU=200.0 e_up=0.517422
+  lamC=7.611e-05 Lw=9.817e-05 Lm=9.824e-05 U=2.98e-07 om=1.185e-04 rho=8.244e-04 P=2.667e-03
+  M=36.00091 8.92025 2.82255 1.15101 1.33105  good -0.319465 low 2.10e-03 Gerr 0.316721 TOTAL -0.000644
+  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta1_ok': True, 'lamC_le_01': True, 'B_le_2p1': True, 'bal_pos': True, 'om_le_1': True, 'eps_small': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True}
+ at eps=1e-12:
+eps=1e-12.000 zstar=1.58e-05 eta1=0.1 phi=9.26e-07 eps'bar=7.439e-11 sqrt=8.625e-06
+  kL=2.5195 kL2=13.75 KB=45.0 KU=200.0 e_up=0.507782
+  lamC=1.700e-05 Lw=2.173e-05 Lm=2.173e-05 U=1.49e-08 om=2.611e-05 rho=1.823e-04 P=5.868e-04
+  M=36.00020 8.98243 2.37605 0.69219 1.38973  good -1.057290 low 2.35e-04 Gerr 0.068981 TOTAL -0.988074
+  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta1_ok': True, 'lamC_le_01': True, 'B_le_2p1': True, 'bal_pos': True, 'om_le_1': True, 'eps_small': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True}
+ at eps=1e-11:
+eps=1e-11.000 zstar=2.82e-05 eta1=0.1 phi=5.21e-06 eps'bar=7.443e-10 sqrt=2.728e-05
+  kL=2.5345 kL2=13.75 KB=45.0 KU=200.0 e_up=0.513839
+  lamC=5.380e-05 Lw=6.916e-05 Lm=6.919e-05 U=1.49e-07 om=8.333e-05 rho=5.804e-04 P=1.876e-03
+  M=36.00065 8.94389 2.65276 0.97657 1.35337  good -0.600026 low 1.32e-03 Gerr 0.222288 TOTAL -0.376417
+  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta1_ok': True, 'lamC_le_01': True, 'B_le_2p1': True, 'bal_pos': True, 'om_le_1': True, 'eps_small': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True}
+
+== theta=1/5 eta1=1/6: eps0 = 10^-10.8955  zstar 2.82e-05
+eps=1e-10.896 zstar=2.82e-05 eta1=0.16666666666666666 phi=6.62e-06 eps'bar=9.457e-10 sqrt=3.075e-05
+  kL=3.0414 kL2=18.00 KB=54.0 KU=72.0 e_up=0.513839
+  lamC=7.846e-05 Lw=9.355e-05 Lm=9.360e-05 U=6.81e-08 om=1.249e-04 rho=8.275e-04 P=2.667e-03
+  M=36.00094 8.92007 2.82303 1.15232 1.33108  good -0.318298 low 1.68e-03 Gerr 0.315979 TOTAL -0.000641
+  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta1_ok': True, 'lamC_le_01': True, 'B_le_2p1': True, 'bal_pos': True, 'om_le_1': True, 'eps_small': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True}
+ at eps=1e-12:
+eps=1e-12.000 zstar=1.41e-05 eta1=0.16666666666666666 phi=1.04e-06 eps'bar=7.438e-11 sqrt=8.624e-06
+  kL=3.0208 kL2=18.00 KB=54.0 KU=72.0 e_up=0.506936
+  lamC=2.200e-05 Lw=2.605e-05 Lm=2.606e-05 U=5.36e-09 om=3.476e-05 rho=2.305e-04 P=7.401e-04
+  M=36.00026 8.97780 2.40912 0.72640 1.38540  good -1.002530 low 2.63e-04 Gerr 0.087080 TOTAL -0.915186
+  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta1_ok': True, 'lamC_le_01': True, 'B_le_2p1': True, 'bal_pos': True, 'om_le_1': True, 'eps_small': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True}
+ at eps=1e-11:
+eps=1e-11.000 zstar=2.51e-05 eta1=0.16666666666666666 phi=5.85e-06 eps'bar=7.442e-10 sqrt=2.728e-05
+  kL=3.0369 kL2=18.00 KB=54.0 KU=72.0 e_up=0.512334
+  lamC=6.960e-05 Lw=8.286e-05 Lm=8.290e-05 U=5.36e-08 om=1.106e-04 rho=7.330e-04 P=2.362e-03
+  M=36.00084 8.92920 2.75757 1.08494 1.33967  good -0.426520 low 1.48e-03 Gerr 0.279871 TOTAL -0.145167
+  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta1_ok': True, 'lamC_le_01': True, 'B_le_2p1': True, 'bal_pos': True, 'om_le_1': True, 'eps_small': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True}
