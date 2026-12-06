@@ -96,6 +96,7 @@
 - **Conclusion: ω(L(G)³) ≤ (3/2 − 10⁻⁴⁴)Δ³ for all G.** For small Δ (Δ < 1/(2c)) the bound already follows from (3/2)Δ³ − L(Δ) ≥ Δ²/2. The threshold computed is 10^{−43.55}; we quote 10⁻⁴⁴ for margin (C1).
 - The constants are crude (e.g. 1323.8 in (1.4) and 169 = 13²). With the optimised degree-4 test (tolerance 0.1345 vs 0.120; k4_optimize.py) and sharper bookkeeping, c could be
   raised by many orders of magnitude, but it stays tiny because of the chain ε → ε′ ~ ε^{1/3} → η ~ ε^{1/9}.
+- Round E (GEN_T.md §5): choosing ζ = ε^{0.832} instead of ε^{2/3} changes no lemma (Theorem G holds for any ζ ≤ 1/20) and gives the CANDIDATE c = 10⁻³⁶ (ε₀ = 10^{−35.36}). Neon E934-6 found it OK and the verifier's budget script agrees, but a verifier sign-off is pending. Until then, the verified constant remains 10⁻⁴⁴.
 
 ## 6. Audit status and caveats
 - tstab_audit.py checked every deterministic inequality used above (C1–C13), exactly, at every core root, with several (ζ, η, θ) choices.
