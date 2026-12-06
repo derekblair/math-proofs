@@ -1,0 +1,4 @@
+'Erdos366SparsePrimes.pell_factor_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos366SparsePrimes.pell_mod8' does not depend on any axioms
+'Erdos366SparsePrimes.pell_mod3' does not depend on any axioms
+'Erdos366SparsePrimes.small_checks' does not depend on any axioms
