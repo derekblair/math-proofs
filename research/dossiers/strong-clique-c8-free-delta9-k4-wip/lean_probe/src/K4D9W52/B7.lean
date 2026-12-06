@@ -183,7 +183,7 @@ theorem cell52_e7 (G : SimpleGraph V) [DecidableRel G.Adj] (hC8 : IsC2kFree G 4)
   rw [Fin.sum_univ_five, hs 4 0, hs 4 1, hs 4 2, hs 4 3, hd 4] at E4
   have N4 := hN (u 4)
   obtain ⟨e5, qm, einj5, eU5, hcq5, hqm, hpop⟩ := ext5_label G C hC.1 U hloop ht (by omega)
-  obtain ⟨σ, hk | hk⟩ := tab78 qm hqm (by omega)
+  obtain ⟨σ, hk | hk⟩ := tab78 qm hqm (Or.inl (hpop.symm.trans hE))
   · obtain ⟨einj, eU, hcQ⟩ := restrict U e5 einj5 eU5 qm hcq5 4 cqK4E σ hk
     refine K4D9YE7.w5_ (n := fun i => (extNbrs C U (u i)).card) ⟨K4D9V.w50Closes_of_graph G hC8 C hC U u hu_mem hu_inj,
       K4D9Y.k4c_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg, K4D9Y.k3c_of G hC8 C hC hdeg U u hu_mem hu_inj hUimg,

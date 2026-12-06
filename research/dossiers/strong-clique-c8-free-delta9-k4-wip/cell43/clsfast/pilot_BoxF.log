@@ -1,0 +1,8 @@
+VmHWM_MiB=731
+K4D9P/BoxF.lean:30:12: error(lean.unknownIdentifier): Unknown identifier `capU`
+K4D9P/BoxF.lean:30:23: error(lean.unknownIdentifier): Unknown identifier `capU`
+K4D9P/BoxF.lean:30:34: error(lean.unknownIdentifier): Unknown identifier `capU`
+K4D9P/BoxF.lean:30:45: error(lean.unknownIdentifier): Unknown identifier `capU`
+rc=1 K4D9P.BoxF
+secs=3 K4D9P.BoxF
+PILOT END

@@ -600,7 +600,7 @@ theorem cell52_e10 (G : SimpleGraph V) [DecidableRel G.Adj] (hC8 : IsC2kFree G 4
   rw [Fin.sum_univ_five, hs 4 0, hs 4 1, hs 4 2, hs 4 3, hd 4] at E4
   have N4 := hN (u 4)
   obtain ⟨e5, qm, einj5, eU5, hcq5, hqm, hpop⟩ := ext5_label G C hC.1 U hloop ht (by omega)
-  obtain ⟨t4, t5⟩ := tab10 qm hqm (by omega)
+  obtain ⟨t4, t5⟩ := tab10 qm hqm (hpop.symm.trans hE)
   obtain ⟨einj4, eU4, hcQ4⟩ := restrict U e5 einj5 eU5 qm hcq5 4 cqK4 [0, 1, 2, 3] t4
   obtain ⟨einjK, eUK, hcQK⟩ := restrict U e5 einj5 eU5 qm hcq5 5 cqK5 [0, 1, 2, 3, 4] t5
   refine K4D9YE10.w5_ (n := fun i => (extNbrs C U (u i)).card) ⟨K4D9V.w50Closes_of_graph G hC8 C hC U u hu_mem hu_inj,
