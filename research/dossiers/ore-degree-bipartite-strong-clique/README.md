@@ -1,0 +1,25 @@
+# Ore-degree bound for bipartite strong cliques: β ≤ 2991/10000 (DRAFT, not peer reviewed)
+
+**Claim.** If H ⊆ G is bipartite and E(H) is a clique in L(G)², then |E(H)| ≤ (2991/10000)·σ_G(H)²,
+where σ_G(H) = max_{xy∈E(H)} deg_G x + deg_G y. Previous best: 620/1987 ≈ 0.31203 (Kumar–Mohar–Pragada,
+arXiv:2607.02698); Faron–Postle conjecture 1/4. Via the Faron–Postle reduction: any strong clique has
+|E(H)| ≤ (12991/40000)·σ_G(H)² (was 2607/7948 ≈ 0.32801), hence ω(L(G)²) ≤ 1.2991·Δ².
+
+**Credit.** The proof is Kumar–Mohar–Pragada's Lemma 2.2 argument with one inequality sharpened
+(f_x, f_y ≤ Δ(F) rather than Δ(H)) and |E(F)| bounded by their own one-step bound applied to F. The
+resulting 3-variable real inequality is certified by two independent computer checks. See NOTE.md
+for the full proof, both adversarial passes, and the novelty check.
+
+**Context / caveat.** Lu–Qiao–Ying–Song (arXiv:2611.38638, Nov 2026) claim ω(L(G)²) ≤ Δ² + ⌊Δ/2⌋²;
+if correct, our Δ-form corollary is superseded. The Ore-degree statements are not implied by any
+Δ-bound, so the β improvement is the content of this dossier.
+
+**Reproduce** (Python 3, stdlib only):
+- `python3 certificates/cert.py 2991/10000`  — exact rationals, ~2 s, 39,977 boxes
+- `python3 certificates/cert2.py 2991/10000` — independent interval arithmetic, ~3 min, 18.9M boxes
+- `certificates/num1.py` — numerical (non-rigorous) location of the sup (needs numpy)
+
+Lean: LEAN_STATEMENTS.md (text only, not compiled). AI_ADVERSARIAL_REVIEW.md: independent AI review
+asked to break the proof (verdict SURVIVES; its notes are folded into NOTE.md).
+
+Status: draft for internal review. Do not merge.
