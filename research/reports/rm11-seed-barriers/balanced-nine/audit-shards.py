@@ -3,7 +3,7 @@ from sys import argv
 import re
 j,k,n=map(int,argv[1:4])
 variant=argv[4] if len(argv)==5 else "m31-right-xor-gate"
-assert variant in ("m31-right-xor-gate","m31-orbit-mask")
+assert variant in ("m31-right-xor-gate","m31-orbit-mask","m31-phase-table")
 assert 1<=n<=128 and n&(n-1)==0
 root=Path(__file__).resolve().parent
 out=[]
