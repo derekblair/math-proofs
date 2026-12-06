@@ -1,0 +1,706 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Dp}{\Delta'}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\epsp}{\varepsilon'}
+\newcommand{\Bad}{\mathrm{Bad}}
+\newcommand{\lat}{\mathrm{lat}}
+\newcommand{\latG}{\mathrm{latG}}
+\newcommand{\Def}{\mathrm{Def}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\aiver}{\textbf{[independently AI-verified, not peer reviewed]}}
+
+\title{Beating $\tfrac32\Delta^t$ for distance-$t$ edge cliques:\\
+a Krein--Schur positivity argument for Erd\H{o}s Problem \#934}
+\author{[AUTHOR LINE: placeholder, to be decided by the owner]}
+\date{Draft of 6 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a graph $G$ of maximum degree at most $\Delta$ and an integer $t\ge 2$, let $L(G)^t$ be the $t$-th power of its line graph:
+two edges are adjacent when they are joined by a path of at most $t-1$ further edges, i.e.\ when their closest endpoints are at distance at most $t-1$.
+Cambie, Cames van Batenburg, de Joannis de Verclos and Kang proved $\omega(L(G)^t)\le \tfrac32\Delta^t$ for every $t$, and this has remained the best known upper bound for every $t\ge 3$.
+We prove that the constant $\tfrac32$ is not sharp for any $t\ge 3$:
+$\omega(L(G)^3)\le (\tfrac32-10^{-11})\Delta^3$, and for every $t\ge 4$, $\omega(L(G)^t)\le (\tfrac32-c_t)\Delta^t$ with an explicit $c_t>0$;
+for instance $c_4=10^{-11}$, $c_5=10^{-12}$, $c_6=10^{-13}$, $c_{10}=10^{-15}$, and $c_t=10^{-(0.62t+8)}$ for all $4\le t\le 200$.
+The constants are tiny; the point is that $\tfrac32$ is not the truth.
+The proof combines (i) a stability version of the CCJK counting argument, globalised to almost all vertices of the clique;
+(ii) a positivity test: for the Gram matrix $G_\psi$ of the functions $x\mapsto(-\tfrac12)^{d(v,x)}$ and any polynomial $h\ge 0$ on $[-1,1]$, the Schur product theorem gives $\tr\big((G_\psi\circ G_\psi)\,h(A/\Delta)\big)\ge0$; and
+(iii) a ``three-point'' stability lemma showing that, near the extremal value, this trace is first-order close to its value on the formal extremal intersection array, which is strictly negative (a robust form of a Krein condition violation).
+As side results we determine the minimal degree $t+1$ of a polynomial test that sees the extremal array, and we record a barrier: all two-point (distance-pattern) intersection numbers of the extremal array are nonnegative integers, so distance-pattern double counting alone cannot improve $\tfrac32$.
+Both the $t=3$ and the $t\ge4$ results have been independently re-derived by an AI verifier with its own code; neither has been peer reviewed.
+\end{abstract}
+
+\paragraph{Status and AI-assistance disclosure.}
+This manuscript was drafted with substantial assistance from AI systems. The arguments, scripts and numerical certificates were produced in an AI-assisted workflow (an AI research agent, a separate AI reviewer, and an independent AI verifier that re-derived the $t=3$ chain and, separately, the general-$t$ chain with its own code). No human referee has checked the proofs. The $t=3$ theorem (Theorem~\ref{thm:t3}) has been independently re-derived and machine-audited by that AI verifier; so has the $t\ge4$ theorem (Theorem~\ref{thm:allt}), including every quoted $c_t$, with the caveats stated in Section~\ref{sec:gent}. Several constants inherited from the stability lemmas are hand-derived and flagged as such in the text. Readers should treat all claims accordingly.
+
+\tableofcontents
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{The problem}
+Let $G$ be a simple graph with maximum degree at most $\Delta$. For $t\ge1$, the graph $L(G)^t$ has vertex set $E(G)$, and two distinct edges are adjacent if some path in $G$ containing both has at most $t+1$ edges; equivalently, the distance in $G$ between their closest endpoints is at most $t-1$ (as in~\cite{DSN,CCJK}). A clique in $L(G)^t$ (a \emph{$t$-strong clique}) is a set $H\subseteq E(G)$ of edges any two of which satisfy this condition. Erd\H{o}s and Ne\v{s}et\v{r}il asked for the minimal $h_t(\Delta)$ such that every graph with $h_t(\Delta)$ edges and maximum degree at most $\Delta$ contains two edges at distance at least $t$; this is Erd\H{o}s Problem \#934~\cite{EP934}. Equivalently, $h_t(\Delta)-1$ is the largest number of edges of a graph of maximum degree at most $\Delta$ whose line graph has diameter at most $t$~\cite{CCJK}. Write
+\[
+\omega_t(\Delta):=\max\{\omega(L(G)^t): \Delta(G)\le \Delta\},
+\]
+so that $h_t(\Delta)-1\le\omega_t(\Delta)$; all our upper bounds are for $\omega_t(\Delta)$. It is easy to see that $h_t(\Delta)\le2\Delta^t$~\cite{CCJK,EP934}, and $\liminf_{\Delta\to\infty}h_t(\Delta)/\Delta^t\ge1$ for every $t\ge2$~\cite{CvBK}.
+
+\subsection{History}
+\begin{itemize}[leftmargin=1.5em]
+\item $t\le2$: $h_1(\Delta)=\Delta+1$. Erd\H{o}s and Ne\v{s}et\v{r}il, and independently Bermond, Bond, Paoli and Peyrat, conjectured $h_2(\Delta)\le\frac54\Delta^2+1$ (tight for blow-ups of $C_5$); this was proved by Chung, Gy\'arf\'as, Tuza and Trotter~\cite{CGTT} (see~\cite{CCJK,EP934}). For cliques the question is harder: $\omega(L(G)^2)$ is the \emph{strong clique index}, Faudree, Gy\'arf\'as, Schelp and Tuza conjectured $\omega(L(G)^2)\le\frac54\Delta^2$, and the best bound is $\frac{2607}{1987}\Delta^2$ due to Kumar, Mohar and Pragada~\cite{KMP}, improving $\frac43\Delta^2$ of Faron and Postle (see~\cite{KMP}). This is the clique analogue of the Erd\H{o}s--Ne\v{s}et\v{r}il strong edge-colouring conjecture $\chi(L(G)^2)\le\frac54\Delta^2$, on which there is a large literature (e.g.~\cite{MR,HdJK}).
+\item General $t$: D\k{e}bski and \'Sleszy\'nska-Nowak~\cite{DSN} proved $\omega(L(G)^t)\le1.75\Delta^t+O(\Delta^{t-1})$ in general and $\Delta^t+O(\Delta^{t-1})$ for bipartite $G$.
+\item Cambie, Cames van Batenburg, de Joannis de Verclos and Kang (CCJK)~\cite{CCJK} proved $\omega(L(G)^t)\le\tfrac32\Delta^t$ for all $t$ (their Theorem~8, which gives $h_t(\Delta)\le\frac32\Delta^t+1$), and a bound of at most $\Delta^t$ for $C_{2t+1}$-free $G$ (their Theorem~10). They note that the exact maximum in their local counting (Proposition~13) is $\sum_{m=1}^{t-1}\Delta(\Delta-1)^{m-1}+\frac32\Delta(\Delta-1)^{t-1}$ and is attained for even $\Delta$, so beating $\tfrac32$ requires information beyond that local count. They conjectured $h_3(\Delta)\le\Delta^3-\Delta^2+\Delta+2$ and $h_t(\Delta)\le(1+o(1))\Delta^t$ for $t\ge3$.
+\item Kumar, Mohar and Pragada (KMP)~\cite{KMP} disproved both conjectures at $t=3$, showing $\liminf_{\Delta}h_3(\Delta)/\Delta^3\ge 253/225$ via the Odd graph $O_4$, the truncated Witt graph and a projective-plane construction; they state that the CCJK bound gives the best known upper bound on $h_t(\Delta)$ for $t\ge3$, and ask (their Problem~1.12) whether $h_3(\Delta)\le\frac{253}{225}\Delta^3$ for all sufficiently large $\Delta$.
+\item Cames van Batenburg and Korsky~\cite{CvBK} constructed, for every fixed $t\ge2$, graphs of maximum degree at most $\Delta$ with $(1+o(1))\Delta^t$ edges whose line graph has diameter at most $t$.
+\item Working group~1 of the BIRS workshop \emph{Algebraic Graph Theory and Applications} (25w5432, October 2025) posed ``Obtain sharp eigenvalue bounds for $\omega(L(G)^t)$'' as an open problem, listing $0.629^t\Delta^t$ (large $t$) and $\frac32\Delta^t$ as the best general bounds~\cite{BIRS}. Abiad, Coutinho, Kumar, Juliano and Tait~\cite{ACKJT} give spectral bounds for $\omega(L(G)^t)$ in terms of the signless Laplacian spectral radius, polynomial (expander-mixing) bounds, and a Delsarte LP bound for anticodes in distance-regular graphs; none of these is a uniform constant below $\tfrac32$ for all graphs.
+\end{itemize}
+A literature search (December 2026; arXiv, Semantic Scholar citations of~\cite{CCJK}, the problem's discussion forum, and general web search; Google Scholar could not be checked) found no upper bound below $\tfrac32\Delta^t$ for any $t\ge3$, and no use of Krein or Schur-product positivity for this problem.
+
+\subsection{Main results}
+\begin{theorem}[$t=3$; \aiver]\label{thm:t3}
+For every graph $G$ with maximum degree at most $\Delta$,
+\[
+\omega(L(G)^3)\le\Big(\frac32-10^{-11}\Big)\Delta^3 .
+\]
+The constant $10^{-11}$ comes from the soft-window analysis of Section~\ref{sec:l2} (threshold $\eps_0=10^{-10.61}$, budget $-0.470$ at $10^{-11}$, computed with the conservative degree-deficit constant $44$). With the constant $20.01$ of Lemma~\ref{lem:K3} the threshold is $10^{-10.30}$, and $10^{-11}$ survives tripling that constant (budget $-0.345$). The degree-weighted test of Section~\ref{sec:weighted}, which the soft-window analysis refines, gives $10^{-17}$ (threshold $10^{-16.60}$). All numbers include the correction of Remark~\ref{rem:rho7}.
+The core-based argument of Section~\ref{sec:t3}, which both refine, gives $10^{-36}$. With the parameter choice $\zeta=\eps^{2/3}$ in Section~\ref{sec:t3} the same proof gives the constant $10^{-44}$, which does not depend on the hand-derived constant discussed in Remark~\ref{rem:DS3}; the constant $10^{-36}$ uses $\zeta=\eps^{0.832}$ and requires that constant to be at most about $107$ (we use $44$; an independent re-derivation gives about $37$).
+\end{theorem}
+
+\begin{theorem}[all $t\ge4$; \aiver]\label{thm:allt}
+For every $t\ge4$ there is an explicit $c_t>0$ such that $\omega(L(G)^t)\le(\frac32-c_t)\Delta^t$ for every graph $G$ with $\Delta(G)\le\Delta$. One may take
+\[
+c_t = 10^{-(0.62t+8)}\qquad(4\le t\le 200)
+\]
+(soft balance without the square-root loss, Section~\ref{sec:sqf}), and in particular $c_4=10^{-11}$, $c_5=10^{-12}$, $c_6=c_7=10^{-13}$, $c_8=c_9=10^{-14}$, $c_{10}=10^{-15}$, $c_{11}=c_{12}=10^{-16}$, $c_{16}=10^{-19}$, $c_{20}=10^{-21}$, $c_{30}=10^{-27}$, $c_{50}=10^{-40}$, $c_{100}=10^{-70}$. The soft-balance argument of Section~\ref{sec:tgenl2}, which this refines, gives $c_t=10^{-(1.25t+7)}$, and the windowed argument of Section~\ref{sec:gent}, which that refines, gives $c_t=10^{-(4.4t+25)}$ (Table~\ref{tab:ct}). For $t>200$ the existence of some $c_t>0$ is proved; the uniform formula is expected but not proved there.
+\end{theorem}
+\begin{remark}
+The constants $10^{-(0.62t+8)}$ come from Section~\ref{sec:sqf}, which removes the square-root loss from Section~\ref{sec:tgenl2}; that section ports the degree-weighted test and the soft balance of Sections~\ref{sec:weighted} and~\ref{sec:l2} to every $t\ge4$. An independent AI verifier re-derived both sections and re-checked every quoted constant with its own code (dossier \texttt{verify/VERDICT6.md}, \texttt{verify/VERDICT7.md}); they have not been peer reviewed. Every quoted value survives tripling the constant of Lemma~\ref{lem:DS}(3).
+\end{remark}
+\begin{remark}[scope of the $4^{-t}$ rate]
+Proposition~\ref{prop:barrier} (\aiver) and the remark after it show the following, in a specific error model: for test arguments that compare monomial moments with the formal values $S_j$ at a cost of at least $\kappa\eps$ per unit of $\|c\|_1$, the rate $4^{-t}$ cannot be improved beyond constant or $\mathrm{poly}(t)$ factors. Arguments outside this model (operator-norm arguments that avoid the monomial expansion, or arguments not based on $\mathbb R[A]$ tests) are not covered, and polynomial gains are not excluded.
+\end{remark}
+
+\begin{corollary}[Erd\H{o}s--Ne\v{s}et\v{r}il, Problem \#934]\label{cor:ht}
+For every $t\ge3$ and $\Delta$, $h_t(\Delta)\le(\frac32-c_t)\Delta^t+1$, with $c_3=10^{-11}$ and $c_t$ as in Theorem~\ref{thm:allt}. This improves the bound $h_t(\Delta)\le\frac32\Delta^t+1$ of~\cite{CCJK}, which~\cite{KMP} and~\cite{EP934} list as the best known for $t\ge3$.
+\end{corollary}
+\begin{proof}
+If $G$ has maximum degree at most $\Delta$ and $L(G)$ has diameter at most $t$, then $E(G)$ is a clique of $L(G)^t$, so $h_t(\Delta)-1\le\omega_t(\Delta)$; apply Theorems~\ref{thm:t3} and~\ref{thm:allt}.
+\end{proof}
+
+The constants come from an explicit error budget: every inequality in the chain is written down with numerical constants and the final contradiction is a finite evaluation. Section~\ref{sec:sharp} records cheap sharpenings of this bookkeeping which give, as \emph{candidates} (not independently checked), $c_t=10^{-(4.3t+24)}$ for $4\le t\le200$, $c_4=10^{-38}$, and $10^{-35}$ for $t=3$.
+
+\paragraph{Side results.}
+\begin{theorem}[minimal test degree]\label{thm:mindeg}
+Let $\Phi_t$ be the limiting Krein functional of the formal extremal array (Section~\ref{sec:krein}). For every polynomial $h\ge0$ on $[-1,1]$ of degree at most $t$, $\Phi_t(h)=4^{2t-1}h(1/4)\ge0$. For degree $t+1$ with leading coefficient $L$, $\Phi_t(h)=4^{2t-1}h(1/4)+9\cdot4^{t-2}L$, and $\hat h_t(u)=(1-u)(1+u)^{t-2}(u-\tfrac14)^2$ gives $\Phi_t(\hat h_t)=-9\cdot4^{t-2}<0$. Hence the minimal degree of a positivity test violated by the extremal array is exactly $t+1$; for even $t$, $u^t(1-u)$ is such a test.
+\end{theorem}
+
+\begin{theorem}[two-point barrier, $t=3$]\label{thm:barrier}
+For every even $\Delta\ge2$, all intersection numbers $p^k_{ij}$ of the formal intersection array $\{\Delta,\Delta-1,\Delta-1;1,1,\Delta/2\}$ are nonnegative integers (explicit formulas in Section~\ref{sec:barrier}). The array has $n=3\Delta^2-3\Delta+3$ vertices and $\tfrac32\Delta^3-O(\Delta^2)$ edges and has diameter $3$ and girth $\ge5$; for $\Delta=4$ it is realised by the Odd graph $O_4$, whose edge set is a clique of $L(O_4)^3$. Consequently an argument that uses only the linear identities, nonnegativity and integrality of the two-point counts $\#\{x:d(v,x)=i,\ d(w,x)=j\}$ cannot exclude this array, and so cannot by itself prove $(\tfrac32-c)\Delta^3$ with $c>0$ fixed.
+\end{theorem}
+
+\subsection{Proof overview}
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Stability (Section~\ref{sec:stab}).} We re-prove the CCJK bound for an arbitrary clique $H$ (no maximality reduction), keeping every loss as an explicit nonnegative deficit. If $|E(H)|\ge(\frac32-\eps)\Delta^t$, the deficits are $O(\eps\Delta^t)$, which forces, seen from a vertex of maximum $H$-degree, the layer structure of the formal distance-regular array $\{\Delta,\Delta-1,\dots,\Delta-1;1,\dots,1,\Delta/2\}$: about $\Delta^{t-1}$ vertices at distance $t-1$, about $2\Delta^{t-1}$ ``balanced'' vertices at distance $t$, each with about $\Delta/2$ neighbours one level up and $\Delta/2$ in its own level.
+\item \textbf{Globalisation (Section~\ref{sec:glob}).} We extend this to every root of $H$-degree at least $(1-\zeta)\Delta$ and show that all but $O(\eps/\zeta)\Delta^{t-1}$ vertices of $H$ are such roots (degree stability). This defines the core $C$.
+\item \textbf{Positivity test (Section~\ref{sec:krein}).} On the core, $G_\psi:=FF^{\mathsf T}$ with $F(v,x)=(-\frac12)^{d(v,x)}$ ($d\le t$) is positive semidefinite, hence so is $G_\psi\circ G_\psi$, and $K_h:=\tr((G_\psi\circ G_\psi)h(A/\Delta))\ge0$ for every $h\ge0$ on $[-1,1]$. On the formal array, $K_h$ is first-order negative for suitable $h$ of degree $t+1$; this is a robust version of the failure of a Krein condition.
+\item \textbf{Three-point stability (Sections~\ref{sec:t3}, \ref{sec:gent}).} $K_h$ reduces to root sums of $x(v,w)^2$ weighted by walk counts, where $x$ depends on one \emph{three-point} statistic $a(v,w)=\#\{x: d(v,x)=d(w,x)=t-1\}/\Delta^{t-1}$. The new ingredient (Lemma P) is an $L^1$-concentration of $a(v,w)$ around its formal values, derived only from rooted counts. Inserting it into the walk sums gives $K_h<0$, a contradiction.
+\end{enumerate}
+The final constant is tiny because of the exponent chain $\eps\to\zeta=\eps^\alpha\to\eps'\approx1.5\sqrt\zeta\to\eta=\eps'^{1/3}$, so that $\eta\approx\eps^{\alpha/6}$, while the first-order margin is of order $4^{-t}$ and the error coefficients are of order $10^4\eta$.
+
+%======================================================================
+\section{The CCJK count with explicit deficits, and stability}
+\label{sec:stab}
+
+\subsection{Setting and notation}
+Throughout, $G$ is a simple graph with $\Delta(G)\le\Delta$, $\Delta\ge2$, $t\ge2$, $\Dp:=\Delta-1$, and $H\subseteq E(G)$, $E(H)\ne\emptyset$, is a clique in $L(G)^t$: any two $H$-edges have endpoints at $G$-distance at most $t-1$. All distances are in $G$. $V(H)$ denotes the set of non-isolated vertices of $H$.
+
+Fix a root $v$ with $j:=\deg_H v\ge1$ and $H$-neighbours $u_1,\dots,u_j$; let $J:=\Delta(H)$. Write $D(x)=d(v,x)$, $N_m=\{x:D(x)=m\}$, and $S(x):=\{i: d(x,\{v,u_i\})\le t-1\}$.
+The clique condition applied to the pairs $(ab, vu_i)$ says: for every $H$-edge $ab$, $S(a)\cup S(b)=[j]$. If $D(x)\le t-1$ then $S(x)=[j]$; if $D(x)=t$ then $S(x)=\{i:d(u_i,x)=t-1\}$; if $D(x)\ge t+1$ then $S(x)=\emptyset$.
+
+\begin{definition}
+$A_0=\{v\}$, $A_1=\{u_1,\dots,u_j\}$, and for $m\ge2$, $A_m:=\{x\in N_m: d(u_i,x)=m-1\text{ for some }i\}$; $R_m:=N_m\setminus A_m$. Set $w(u_i)=1$ and $w(x):=\sum_{y\in N(x)\cap A_{m-1}}w(y)$ for $x\in A_m$, $m\ge2$: the number of level-increasing paths from $\{u_i\}$ to $x$. $W_m:=\sum_{x\in A_m}w(x)$, $W(X):=\sum_{x\in X}w(x)$. Fix $\theta\in[0,1)$. At level $t$: $A^*:=\{a\in A_t: w(a)\ge(1-\theta)j\}$, $A':=A_t\setminus A^*$, and for $a\in A'$, $m(a):=|N_H(a)\cap A_{t-1}|$, $q(a):=|N_H(a)\cap A'|$. For $1\le m\le t-1$, $\lat_m:=|E_H(A_m)|$ and $\latG_m:=|E_G(A_m)|$; for a vertex $y$ at level $m$, $\lat(y):=|N(y)\cap N_m|$.
+\end{definition}
+
+\begin{lemma}[basic facts]\label{lem:facts}
+\begin{enumerate}[label=(F\arabic*)]
+\item Every $x\in A_m$ ($m\ge1$) has a neighbour in $A_{m-1}$, so $w(x)\ge1$. For $m\ge1$ there are no $G$-edges between $A_m$ and $R_{m+1}$. Every $r\in R_m$ ($m\ge2$) has a neighbour in $R_{m-1}$; hence $|R_m|\le(\deg v-j)\Dp^{m-1}$.
+\item For $x\in A_t$, $w(x)\ge|S(x)|$.
+\item $W_1=j$ and $W_{m+1}\le\Dp W_m-\sum_{y\in A_m}w(y)\lat(y)\le \Dp W_m-2\latG_m$; consequently
+$W_t\le j\Dp^{t-1}-\sum_{m=1}^{t-1}\Dp^{t-1-m}\sum_{y\in A_m}w(y)\lat(y)$ and $W_m\le j\Dp^{m-1}$.
+\item (Classification.) Every $H$-edge lies in exactly one of the following classes, taken in order: (a) edges touching $A^*$, at most $J|A^*|$; (b) edges touching $R:=\bigcup R_m$, at most $\sum_{m=1}^{t-1}|R_m|\Dp$; (c) edges between $A_{m-1}$ and $A_m$, $m\le t-1$, at most $W_m$; (d) edges inside $A_m$, $m\le t-1$: $\lat_m$; (e) edges between $A_{t-1}$ and $A'$: $\sum_{A'}m(a)$; (f) edges inside $A'$: $|E_H(A')|$. An $H$-edge with an endpoint at level $\ge t+1$, or in $R_t$, has its other endpoint in $A^*$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(F1) Take a geodesic from $u_i$ to $x\in A_m$; its last-but-one vertex $y$ has $d(u_i,y)=m-2$ and $D(y)=m-1$, so $y\in A_{m-1}$ (or $y=v$ when $m=1$). If $x\in A_m$ and $r\in N_{m+1}\cap N(x)$ then $d(u_i,r)\le m$, so $r\in A_{m+1}$. If $r\in R_m$ and $y$ is a neighbour of $r$ in $N_{m-1}$, then $y\notin A_{m-1}$ by the previous sentence (applied at level $m-1$), so $y\in R_{m-1}$; for $m=1$, $R_1=N(v)\setminus N_H(v)$ has $|R_1|=\deg v-j$. Iterating gives $|R_m|\le|R_1|\Dp^{m-1}$.
+(F2) Each $i\in S(x)$ gives a geodesic $u_i\to x$ of length $t-1$; along it $D$ increases by one per step (since $D(u_i)=1$, $D(x)=t$), so it is level-increasing and inside $A$.
+(F3) A vertex $y\in A_m$ has at least one neighbour in $A_{m-1}$ and $\lat(y)$ neighbours at its own level, hence at most $\Dp-\lat(y)$ neighbours in $A_{m+1}$; as $w(y)\ge1$, summing $w(y)\cdot\#(\text{down-neighbours})$ gives the first inequality, and $\sum_y w(y)\lat(y)\ge\sum_{y\in A_m}|N(y)\cap A_m|=2\latG_m$. Telescoping gives the rest.
+(F4) Class (a): each vertex of $A^*$ has $H$-degree at most $J$. Class (b): count an $H$-edge touching $R$ at its endpoint $r$ of minimal level. If $r\in R_t$, then $S(r)=\emptyset$ (a vertex at level $t$ with $d(u_i,r)=t-1$ would lie in $A_t$), so the other endpoint $b$ has $S(b)=[j]$; then either $D(b)\le t-1$, in which case $b\in R_{t-1}$ by (F1) and the edge is counted at $b$, or $b\in A_t$ with $w(b)\ge|S(b)|=j$ by (F2), so $b\in A^*$ and the edge is in class (a). Similarly an endpoint at level $\ge t+1$ has $S=\emptyset$, which forces the other endpoint into $A^*$. So in class (b) the minimal-level endpoint $r$ has level $m\le t-1$; we charge the edge to $r$. Fix for each $r\in R_m$ a ``chosen'' up-neighbour, which lies in $R_{m-1}$ by (F1), or is $v$ if $m=1$. The chosen up-edge is never charged to $r$: if it goes to $R_{m-1}$ its minimal-level $R$-endpoint is the lower one, and if it goes to $v$ it is not an $H$-edge because $r\notin N_H(v)$. Thus at most $\deg r-1\le\Dp$ class-(b) edges are charged to each $r$, and only $r$ at levels $\le t-1$ receive charges. Classes (c)--(f) are the remaining edges with both endpoints in $A$, sorted by levels; an $H$-edge between $A_{m-1}$ and $A_m$ is at most one per unit of $w$-weight, because $w(x)\ge$ the number of up-neighbours of $x$. Edges joining non-consecutive levels do not exist.
+\end{proof}
+
+\begin{lemma}[CCJK Claim 14, exact form]\label{lem:claim14}
+Let $J\ge j$, and define for $a\in A'$ the quantity $f'(a):=\big(\tfrac32w(a)-m(a)\big)/(J-m(a))$. For an $H$-edge $a_1a_2$ inside $A'$ write $x=w(a_1)$, $y=w(a_2)$, $m=m(a_1)$, $n=m(a_2)$. Then $j\le x+y$, $m\le x<(1-\theta)j$, $n\le y<(1-\theta)j$, and
+\[
+2(J-m)(J-n)\big(f'(a_1)+f'(a_2)-1\big)=Q^+-(2J-x-y)(J-j),
+\]
+where $Q^+:=(2J-x-y)(x+y-j)+(x-y)^2+y(x-m)+x(y-n)+2(x-m)(y-n)\ge0$.
+\end{lemma}
+\begin{proof}
+$x+y\ge|S(a_1)|+|S(a_2)|\ge|S(a_1)\cup S(a_2)|=j$ by (F2) and the clique condition; $m\le x$ since each $H$-up-neighbour of $a$ starts a distinct family of level-increasing paths. The identity is a direct polynomial identity (expand both sides; it was also verified symbolically). Each term of $Q^+$ is nonnegative because $x+y\le 2J$, $x\ge m$, $y\ge n$.
+\end{proof}
+
+\subsection{The master inequality}
+Let $L(j):=(\Delta-j)\sum_{m=1}^{t-1}\Dp^m+j\sum_{m=1}^{t-1}\Dp^{m-1}+\tfrac32 j\Dp^{t-1}$ and $|T_{t,\Delta}|:=\Delta\sum_{m=0}^{t-1}\Dp^m$ (the Moore tree).
+
+\begin{lemma}[master inequality at an arbitrary root]\label{lem:master}
+With $\delta'_q:=\sum_{A'}(J-m-q)f'\ge0$, $\delta'_e:=\sum_{a_1a_2\in E_H(A')}Q^+/(2(J-m)(J-n))\ge0$, $\delta'_*:=\sum_{A^*}(\tfrac32w-J)$, and
+$\mathrm{Err}:=\sum_{a_1a_2\in E_H(A')}(J-j)(2J-x-y)/(2(J-m)(J-n))$,
+\[
+|E(H)|\le L(j)-\Def'+\mathrm{Err},\qquad
+\Def':=\tfrac32\big(j\Dp^{t-1}-W_t\big)-\sum_m\lat_m+\delta'_q+\delta'_e+\delta'_*\ \ge\ (j\Dp^{t-1}-W_t)+\delta'_q+\delta'_e+\delta'_* .
+\]
+Moreover $\mathrm{Err}\le|E_H(A')|\,(J-j)/(J-(1-\theta)j)$, $\mathrm{Err}=0$ if $j=J$, and $\delta'_*\ge(\tfrac32-J/((1-\theta)j))W(A^*)$.
+\end{lemma}
+\begin{proof}
+By (F4), $|E(H)|\le J|A^*|+\sum_{m\le t-1}|R_m|\Dp+\sum_{m<t}W_m+\sum_m\lat_m+\sum_{A'}m+|E_H(A')|$.
+By Lemma~\ref{lem:claim14}, $1=f'(a_1)+f'(a_2)-Q^+/(2(J-m)(J-n))+\mathrm{err}(a_1a_2)$ edge by edge, so $|E_H(A')|=\sum_{A'}q f'-\delta'_e+\mathrm{Err}$, and $m+qf'=\tfrac32w-(J-m-q)f'$; note $q\le J-m$ since $\deg_H a\le J$. Hence $\sum_{A'}m+|E_H(A')|=\tfrac32W(A')-\delta'_q-\delta'_e+\mathrm{Err}$. Also $J|A^*|=\tfrac32W(A^*)-\delta'_*$. Now use (F1) for $|R_m|\le(\Delta-j)\Dp^{m-1}$ (as $\deg v\le\Delta$) and (F3) for $W_m\le j\Dp^{m-1}$, and write $\tfrac32W_t=\tfrac32j\Dp^{t-1}-\tfrac32(j\Dp^{t-1}-W_t)$. The lower bound for $\Def'$ uses $\sum\lat_m\le\sum\latG_m\le\tfrac12(j\Dp^{t-1}-W_t)$ by (F3). For Err: $J-m\ge J-x>J-(1-\theta)j$ and $2J-x-y\le(J-x)+(J-y)$, so each term is at most $\tfrac12(J-j)\big(\frac1{J-x}+\frac1{J-y}\big)\le(J-j)/(J-(1-\theta)j)$. The bound on $\delta'_*$ follows from $w\ge(1-\theta)j$ on $A^*$.
+\end{proof}
+
+\begin{corollary}[CCJK~\cite{CCJK}, Thm.~8]
+$|E(H)|\le L(\Delta)\le\tfrac32|T_{t,\Delta}|\le\tfrac32\Delta^t$. Moreover $\tfrac32\Delta^t-L(\Delta)\ge\tfrac12\Delta(\Delta^{t-1}-\Dp^{t-1})\ge\tfrac12\Delta^{t-1}$.
+\end{corollary}
+\begin{proof}
+Take $v$ of maximum $H$-degree ($j=J$, $\theta=0$): $\mathrm{Err}=0$, $\Def'\ge0$, and $L(j)$ is increasing in $j$. $L(\Delta)=|T_{t,\Delta}|+\tfrac12\Delta\Dp^{t-1}\le\tfrac32|T_{t,\Delta}|$, and $|T_{t,\Delta}|\le\Delta^t$ by expanding $\Delta^{t}=\Delta(\Dp+1)^{t-1}$ binomially. For the last claim, $\tfrac32\Delta^t-L(\Delta)=\tfrac32(\Delta^t-|T_{t,\Delta}|)+\tfrac{\Delta}{2}\sum_{m=0}^{t-2}\Dp^m\ge\tfrac\Delta2\big(\Delta^{t-1}-\sum_{m=0}^{t-1}\Dp^m+\sum_{m=0}^{t-2}\Dp^m\big)=\tfrac\Delta2(\Delta^{t-1}-\Dp^{t-1})$, and $\Delta^{t-1}-\Dp^{t-1}=\sum_{k=0}^{t-2}\Delta^k\Dp^{t-2-k}\ge\Delta^{t-2}$.
+\end{proof}
+
+\begin{lemma}[odd-cycle isolation]\label{lem:O}
+For a root of maximum $H$-degree, $|E(H)|\le|T_{t,\Delta}|+|E_H(A'_t)|$. In particular $|E_H(A')|\ge|E(H)|-\Delta^t$.
+\end{lemma}
+\begin{proof}
+In (F4), $\sum_{A'}m+j|A^*|\le W_t$; and $\sum_{m<t}W_m+\sum\lat_m+W_t\le j\sum_{m=1}^t\Dp^{m-1}$ by (F3) (each lateral edge costs at least $2$ in $W_t$). Finally $(\Delta-j)\sum_{m\ge1}^{t-1}\Dp^m+j\sum_{m=1}^t\Dp^{m-1}$ is nondecreasing in $j$ and equals $|T_{t,\Delta}|$ at $j=\Delta$.
+\end{proof}
+
+\subsection{Stability at a root}
+\begin{lemma}[stability, Lemma S]\label{lem:S}
+Suppose $|E(H)|\ge(\tfrac32-\eps)\Delta^t$. Let $v$ be a root with $j\ge(1-\zeta)J$, $0<\zeta\le\frac1{20}$, take $\theta=\sqrt\zeta$, and put $\eps':=\eps+1.5\sqrt\zeta$ (if $v$ has maximum $H$-degree one may take $\zeta=\theta=0$, $\eps'=\eps$). Then:
+\begin{enumerate}[label=(S\arabic*$'$)]
+\item $(\Delta-j)(\Dp^{t-1}/2+1)+(j\Dp^{t-1}-W_t)+\delta'_q+\delta'_e+\delta'_*\le\eps'\Delta^t$; hence $W(A^*)\le7\eps'\Delta^t$, $j\Dp^{t-1}-W_t\le\eps'\Delta^t$, and $\sum_{m}\Dp^{t-1-m}\sum_{A_m}w\lat\le\eps'\Delta^t$.
+\item $\sum_{a\in A'}(J-m(a)-q(a))w(a)\le2J\eps'\Delta^t$.
+\item $\sum_{E_H(A')}Q\le2J^2\eps'\Delta^t$, where $Q:=(2j-x-y)(x+y-j)+(x-y)^2+y(x-m)+x(y-n)$.
+\item $|E_H(A')|\ge(\tfrac12-\eps-2.5\eps')\Delta^t$.
+\item (Balanced edges.) Fix $\eta\in(0,\frac1{60}]$. An edge of $E_H(A')$ is \emph{balanced} if both endpoints have $w,m\in[(\tfrac12-\eta)j,(\tfrac12+\eta)j]$. Then $\#\text{unbalanced}\le 2.3\eps'\Delta^t/\eta^2+(2.5\eta+1.4\zeta)j\Dp^{t-1}$.
+\item (Balanced mass.) With $B$ the set of endpoints of balanced edges, $W(B)\ge2(1-4\eta-2.2\zeta)\#\text{bal}$, and $W(A_t\setminus B)=O(\eta+\zeta+\eps'/\eta^2)\Delta^t$; with $\eta=\eps'^{1/3}$ and the side condition $3.5\eps'+1.4\zeta\le0.2\eta$, $W(A_t\setminus B)\le15\eta\Delta^t$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(S1$'$) Since $(1-\theta)(1-\zeta)\ge0.737>2/3$, $\delta'_*\ge0.143W(A^*)\ge0$. $J-(1-\theta)j\ge\theta J$, so $\mathrm{Err}\le\sqrt\zeta|E_H(A')|\le\tfrac32\sqrt\zeta\Delta^t$. Combine Lemma~\ref{lem:master} with $L(\Delta)\le\tfrac32\Delta^t$ and $L(\Delta)-L(j)=(\Delta-j)(\Dp^{t-1}/2+1)$. The consequences: $0.143W(A^*)\le\eps'\Delta^t$; and the telescoped (F3).
+(S2$'$) $f'\ge w/(2J)$ because $\tfrac32w-m\ge w/2$ and $J-m\le J$.
+(S3$'$) $Q\le Q^+$ since $J\ge j$ and $(J-m)(J-n)\le J^2$; then use $\delta'_e\le\eps'\Delta^t$.
+(S4$'$) By Lemma~\ref{lem:master} (in the form of Lemma~\ref{lem:O} at $v$ with the $A^*$ correction): $|E(H)|\le|T_{t,\Delta}|+|E_H(A')|+(J/((1-\theta)j)-1)W(A^*)$, and the last term is at most $\big(\frac{1}{(1-\theta)(1-\zeta)}-1\big)\cdot7\eps'\Delta^t\le0.36\cdot7\eps'\Delta^t\le2.5\eps'\Delta^t$ for $\zeta\le1/20$ (this inequality is proved exactly like Lemma~\ref{lem:O}, with class (a) bounded by $J|A^*|$).
+(S5$'$) If $Q\le\eta^2j^2$ then $\min(2j-x-y,x+y-j)\le\eta j$, $|x-y|\le\eta j$, and $y(x-m),x(y-n)\le\eta^2j^2$. If $x+y\le(1+\eta)j$, then $x,y\in[(1-\eta)j/2,(1+2\eta)j/2]$ and $x-m\le\eta^2j^2/y\le3\eta^2j$, so $m\ge(\tfrac12-\eta)j$: the edge is balanced. If $x+y\ge(2-\eta)j$, both endpoints lie in $B_2:=\{a\in A':m(a)\ge(1-2\eta)j\}$; there $q\le J-m\le(2\eta+1.06\zeta)j$ and $w\ge m$, so such edges number at most $\sum_{B_2}q\le(2\eta+1.06\zeta)jW_t/((1-2\eta)j)\le(2.5\eta+1.4\zeta)j\Dp^{t-1}$. Edges with $Q>\eta^2j^2$ number at most $2J^2\eps'\Delta^t/(\eta^2j^2)\le2.3\eps'\Delta^t/\eta^2$.
+(S6$'$) For $a\in B$: $w(a)\ge(\frac12-\eta)j$, and $a$ lies on at most $q(a)\le J-m(a)\le(\tfrac12+\eta+1.06\zeta)j$ balanced edges; so $W(B)\ge|B|(\tfrac12-\eta)j\ge 2\#\text{bal}\cdot\frac{1/2-\eta}{1/2+\eta+1.06\zeta}$. Then $W(A_t\setminus B)\le W_t-W(B)\le j\Dp^{t-1}-2(1-4\eta-2.2\zeta)(\tfrac12-5\eta)\Delta^t\le 15\eta\Delta^t$, using (S4$'$), (S5$'$) and the side condition (which gives $\#\text{bal}\ge(\tfrac12-5\eta)\Delta^t$).
+\end{proof}
+\begin{remark}
+Constants in (S4$'$)--(S6$'$) at non-maximum roots are hand-derived; the identities and deficit signs behind Lemma~\ref{lem:master} were machine-checked exactly on many instances (Section~\ref{sec:audit}). For maximum-degree roots the constants were also checked by an independent re-derivation.
+\end{remark}
+
+%======================================================================
+\section{Globalisation: degree stability and the core}
+\label{sec:glob}
+
+\begin{lemma}[degree stability, Lemma DS]\label{lem:DS}
+Let $|E(H)|\ge(\tfrac32-\eps)\Delta^t$ with $\eps\le\frac1{60}$, $t\ge2$, and let $v$ have maximum $H$-degree.
+\begin{enumerate}[label=(\arabic*)]
+\item $\Delta\ge1/(2\eps)$.
+\item $\sum_{a\in A'}(w(a)-m(a))\le8\delta_q+16\delta_e\le16\eps\Delta^t$.
+\item Let $C_0:=A_{\le t-1}\cup\{a\in A':w(a)\ge j/4\}$. Then $|E(H)\setminus E_H(C_0)|\le20\eps\Delta^t$ and $\sum_{x\in C_0}(\Delta-\deg_Hx)\le44\eps\Delta^t$; hence $|E_G(C_0,\overline{C_0})|\le64\eps\Delta^t$.
+\item Every $u\in V(H)\setminus C_0$ satisfies $|B_{t-1}(u)\cap C_0|\ge(\frac12-21\eps)\Delta^{t-1}$, where $B_{t-1}(u)$ is the ball of radius $t-1$.
+\item $|V(H)\setminus C_0|\le 523\,t\,\eps\,\Delta^{t-1}$ when $\eps\le1/216000$ (always the case below, by the side conditions).
+\item For $0<\zeta\le1$: $\#\{x\in V(H):\deg_Hx<(1-\zeta)\Delta\}\le(44\eps/\zeta+523t\eps)\Delta^{t-1}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) $\eps\Delta^t\ge\tfrac32\Delta^t-L(\Delta)\ge\tfrac12\Delta^{t-1}$.
+(2) Per edge of $E_H(A')$, $\hat Q/(2(j-m)(j-n))\ge(x-m)/(8(j-m))$: if $y\ge j/4$ use the term $y(x-m)$; otherwise use $(x-y)^2>j^2/4$. Also $f(a)\ge(x-m)/(j-m)$. Summing over the $q(a)$ incident $A'$-edges of $a$ and its slack $(j-m-q)$ gives at least $(x-m)/8$ per vertex.
+(3) (Sketch; the constants are hand-derived, see Remark~\ref{rem:DS3}.)  Edges not inside $C_0$ are: class (a) and (b) edges ($\le 2\eps\Delta^t$ by (S1) and $|R_m|\le(\Delta-j)\Dp^{m-1}$), and edges of classes (e),(f) touching $\{w<j/4\}$, which are controlled by $\delta_q,\delta_e$ via $f\ge w/(2j)$ and (2); in total at most $20\eps\Delta^t$. For degrees: at level $t-1$, $\sum_{A'}m\ge W_t-W(A^*)-16\eps\Delta^t\ge j\Dp^{t-1}-19\eps\Delta^t$ and $j|A_{t-1}|\le j\Dp^{t-1}+2\eps\Delta^t$, so $\sum_{A_{t-1}}(j-\deg_H)\le21\eps\Delta^t$; similarly at the other levels and on $C_0\cap A'$ via (S2); in total $44\eps\Delta^t$. Each cut edge either is an $H$-edge leaving $C_0$ or contributes to the degree deficit, giving $64\eps\Delta^t$.
+(4) Let $uy\in E(H)$. The $G$-edges with an endpoint in $B_{t-1}(y)$ number at most $\Delta\sum_{m=0}^{t-1}\Dp^m=|T_{t,\Delta}|\le\Delta^t$ (count each at its endpoint closer to $y$). Every $H$-edge has an endpoint within distance $t-1$ of $u$ or of $y$, by the clique condition with $uy$. Hence at least $|E_H(C_0)|-\Delta^t\ge(\frac32-21\eps)\Delta^t-\Delta^t$ edges of $E_H(C_0)$ have an endpoint in $B_{t-1}(u)\cap C_0$, and each vertex is an endpoint of at most $\Delta$ edges.
+(5) For $u\in V(H)\setminus C_0$ and $x\in C_0\cap B_{t-1}(u)$, a shortest $u$--$x$ path crosses some cut edge $pq$ ($p\notin C_0$, $q\in C_0$) with $d(u,p)=s$, $d(q,x)\le t-2-s$. Since $|B_r(\cdot)|\le2\Delta^r$, each cut edge accounts for at most $\sum_{s=0}^{t-2}2\Delta^s\cdot2\Delta^{t-2-s}\le4t\Delta^{t-2}$ pairs. With (3) and (4): $|V(H)\setminus C_0|(\frac12-21\eps)\Delta^{t-1}\le64\eps\Delta^t\cdot4t\Delta^{t-2}$, so $|V(H)\setminus C_0|\le\frac{256t\eps}{1/2-21\eps}\Delta^{t-1}\le523t\eps\Delta^{t-1}$ for $\eps\le1/216000$.
+(6) Vertices of $C_0$ with $H$-degree $<(1-\zeta)\Delta$ number at most $44\eps\Delta^t/(\zeta\Delta)$ by (3); add (5).
+\end{proof}
+\begin{remark}\label{rem:DS3}
+The constants $20$, $44$, $64$ in step (3) are hand-derived. An independent re-derivation obtained $12$ and $41.04$ (for $\Delta\ge102$, all $t$). For $t=3$, Lemma~\ref{lem:K3} gives a complete proof of the degree-deficit bound with $20.01$ in place of $44$. The $t=3$ constant $10^{-36}$ of Theorem~\ref{thm:t3} stays valid as long as the step-(3) degree-deficit constant is at most about $123$; the constant $10^{-44}$ does not depend on it.
+\end{remark}
+
+\begin{theorem}[globalisation]\label{thm:G}
+Let $|E(H)|\ge(\tfrac32-\eps)\Delta^t$, $\eps\le\frac1{60}$, $0<\zeta\le\frac1{20}$, and let $C:=\{x\in V(H):\deg_Hx\ge(1-\zeta)\Delta\}$ (the \emph{core}) and $\Bad:=V(H)\setminus C$. Then $|\Bad|\le\beta_0\Delta^{t-1}$ with $\beta_0:=44\eps/\zeta+1000t\eps$, and Lemma~\ref{lem:S} (S1$'$)--(S6$'$) holds at every $v\in C$ with $\eps'=\eps+1.5\sqrt\zeta$, $\theta=\sqrt\zeta$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:DS}(6), and Lemma~\ref{lem:S} with $j\ge(1-\zeta)\Delta\ge(1-\zeta)J$.
+\end{proof}
+
+%======================================================================
+\section{The positivity test and the formal array}
+\label{sec:krein}
+
+\subsection{The test}
+Let $C$ be the core, $A:=A(G[C])$ (so $\|A\|\le\Delta$), and for $v,x\in C$ let $F(v,x):=\psi(d(v,x))$ with $\psi(d)=(-\frac12)^d$ for $d\le t$ and $\psi(d)=0$ for $d>t$ (distances in $G$). Put $G_\psi:=FF^{\mathsf T}\succeq0$.
+\begin{lemma}\label{lem:schur}
+For every real polynomial $h=\sum_jc_ju^j$ with $h\ge0$ on $[-1,1]$,
+\[K_h:=\tr\big((G_\psi\circ G_\psi)\,h(A/\Delta)\big)=\sum_{v,w\in C}G_\psi(v,w)^2\sum_jc_j\Delta^{-j}(A^j)_{vw}\ \ge\ 0.\]
+\end{lemma}
+\begin{proof}
+$G_\psi\circ G_\psi\succeq0$ by the Schur product theorem; the eigenvalues of $A/\Delta$ lie in $[-1,1]$, so $h(A/\Delta)\succeq0$; the trace of a product of two PSD matrices is nonnegative.
+\end{proof}
+
+\subsection{The formal extremal array}
+The CCJK equality analysis and Lemma~\ref{lem:S} suggest the formal intersection array
+$\{\Delta,\Delta-1,\dots,\Delta-1;1,\dots,1,\Delta/2\}$ of diameter $t$: tree-like to depth $t-1$, and every vertex at distance $t$ has $c_t=\Delta/2$ neighbours at distance $t-1$ and $a_t=\Delta/2$ at distance $t$. It has $n=(3+o(1))\Delta^{t-1}$ vertices and $(\frac32+o(1))\Delta^t$ edges. Its walk statistics beyond depth $t$ are governed by the two-state chain on layers $\{t-1,t\}$ with transition matrix
+\[ M=\begin{pmatrix}0&1\\ \tfrac12&\tfrac12\end{pmatrix},\qquad \text{eigenvalues }1,-\tfrac12,\ \text{stationary law }\pi=(\tfrac13,\tfrac23).\]
+\begin{lemma}[formal values]\label{lem:formal}
+In the formal array, for $w$ at distance $h$ from $v$, the normalised count $a_h:=\#\{x:d(v,x)=d(w,x)=t-1\}/\Delta^{t-1}$ tends to $\tfrac13+\tfrac23(-\tfrac12)^h$; in particular $\tau_N:=a_{t-1}=(M^{t-1})_{11}$ and $\tau_B:=a_t=(M^{t-1})_{21}$, and $a_{t-1}+2a_t=1$. With $\kappa_{t-1}=1$, $\kappa_t=2$ the statistic $x:=9a-3\kappa_{t-1}(v)-2\kappa_{t-1}(w)+\kappa_t(w)$ of Section~\ref{sec:reduction} takes the values $x(h)=6(-\tfrac12)^h$, and
+$M_j:=\Delta^{-j}\sum_w(A^j)_{vw}x(v,w)^2\to S_j$ with $S_j=36\cdot4^{-j}$ ($0\le j\le t$) and $S_{t+1}=\tfrac12(x(t-1)^2+x(t)^2)=90\cdot4^{-t}$.
+\end{lemma}
+\begin{proof}[Proof sketch and verification]
+For $j\le t$, almost all $j$-walks from $v$ are geodesic (non-geodesic ones are an $O(1/\Delta)$ fraction), so $M_j\to x(j)^2$. A $(t+1)$-walk is, to leading order, a geodesic to layer $t$ followed by one step of the chain: to layer $t-1$ or within layer $t$, with probability $\frac12$ each. For $a_h$: $x$ at distance $t-1$ from both $v$ and $w$ corresponds to the chain started at layer $t-1$ returning to layer $t-1$ after $h$ steps; $(M^h)_{11}=\frac13+\frac23(-\frac12)^h$, and $(M^{h})_{21}=\frac12(M^h)_{12}=a_{h+1}$ by reversibility with respect to $\pi$. All of these were confirmed by exact computation of the intersection numbers of the formal array for $t\le12$ at $\Delta=2^{40}$ (relative error $<10^{-10}$; script \texttt{check\_formal.py}). Only the values at $h\in\{0,1,t-1,t\}$ and $S_j$ for $j\in\{0,1,t-1,t,t+1\}$ enter the proofs below, and there they are the limits of the proven bounds of Sections~\ref{sec:t3}--\ref{sec:gent}.
+\end{proof}
+
+For a polynomial $h=\sum_jc_ju^j$ define the \emph{formal per-root value} $V_t(h):=\sum_jc_jS_j=36h(\tfrac14)+81\cdot4^{-t}c_{t+1}$ (when $\deg h\le t+1$).
+It is proportional to the limiting Krein functional $\Phi_t(h):=\lim_\Delta\sum_k m_kq^k_{ss}h(\theta_k/\Delta)$ of the formal array at the eigenvalue $s=-\Delta/2$: $\Phi_t=\frac{4^{2t-1}}{36}V_t$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:mindeg}]
+If $\deg h\le t$, $V_t(h)=\sum_jc_j\,36\cdot4^{-j}=36h(1/4)\ge0$. If $\deg h=t+1$ with leading coefficient $L=c_{t+1}$, $V_t(h)=36\sum_{j\le t}c_j4^{-j}+90\cdot4^{-t}L=36h(\frac14)+(90-36/4)4^{-t}L=36h(\frac14)+81\cdot4^{-t}L$. For $\hat h_t=(1-u)(1+u)^{t-2}(u-\frac14)^2\ge0$ on $[-1,1]$: $h_t(\frac14)=0$, $L=-1$, so $V_t(\hat h_t)=-81\cdot4^{-t}$, i.e.\ $\Phi_t(\hat h_t)=-9\cdot4^{t-2}$. For even $t$, $u^t(1-u)\ge0$ on $[-1,1]$, $h(\frac14)=\frac34 4^{-t}$, $V_t=27\cdot4^{-t}-81\cdot4^{-t}=-54\cdot4^{-t}$.
+\end{proof}
+\begin{remark}
+The moments $\Phi_t(u^p)$ of the formal array are $4^{2t-1-p}$ for $p\le t$ and $2^{2t-1}+(-1)^{t+1}2^{3t-2}(-\frac12)^p$ for $p\ge t+1$: the limiting functional has atoms at $1$ and $-\frac12$ plus a part supported on degrees $\le t-2$. For even $t$ the atom at $-\frac12$ is negative, i.e.\ $q^s_{ss}<0$ directly. At any fixed $\Delta$ the Krein inequality may hold (e.g.\ for $t=3$ it holds at $\Delta=8$ and fails from about $\Delta=16$); the robust per-root statement used here is first-order and $\Delta$-independent.
+\end{remark}
+
+%======================================================================
+\section{Reduction to one three-point statistic}
+\label{sec:reduction}
+
+Fix $\eps$, $\alpha\in(0,1)$, $\zeta:=\eps^\alpha$, $\eps':=\eps+1.5\sqrt\zeta$, $\eta:=\eps'^{1/3}$, $\eta_0:=\eps^{1/3}$, and let $H$ be a clique of $L(G)^t$ with $|E(H)|\ge(\frac32-\eps)\Delta^t$. By Lemma~\ref{lem:DS}(1), $1/\Delta\le2\eps$. We impose the \emph{side conditions}
+\begin{equation}\label{eq:side}
+\eps\le\tfrac1{60},\ \zeta\le\tfrac1{20},\ \eta\le\tfrac1{60},\ 3.5\eps'+1.4\zeta\le0.2\eta,\ \lambda_C\le0.1,\ \beta_0\le\tfrac12,\ 1/\Delta\le\tfrac1{324},
+\end{equation}
+($\lambda_C$ is defined in \eqref{eq:lamC}); they imply $\zeta\le1/420$, $\theta=\sqrt\zeta\le0.0488$, $\eps\le\eta^3\le1/216000$ and $t\eps\le10^{-4}$, and they are checked at every quoted constant.
+
+\subsection{Pair statistics}
+For $v,w\in C$ let $k_d(v):=\#\{x\in C:d(v,x)=d\}$, $\kappa_d:=k_d/\Delta^{t-1}$,
+\[N'(v,w):=\#\{x\in C:d(v,x)=d(w,x)=t-1\},\quad a(v,w):=N'(v,w)/\Delta^{t-1}\in[0,1],\]
+\[x(v,w):=9a(v,w)-3\kappa_{t-1}(v)-2\kappa_{t-1}(w)+\kappa_t(w).\]
+Let $g:=4^tG_\psi/\Delta^{t-1}$.
+\begin{lemma}[approximation of $G_\psi$]\label{lem:gapprox}
+For all $v,w\in C$:
+\[|g(v,w)-x(v,w)|\le\frac{\big(2^{t+3}+6\big)1.01}{\Delta}+\frac{3k_{\ge t+1}(v)+4k_{\ge t+1}(w)}{\Delta^{t-1}}\]
+(for $t\ge4$; for $t=3$ the sharper explicit form $|G_\psi-\Delta^2x/64|\le2(1+\Delta)+\frac1{64}(6+6\Delta+3k_{\ge4}(v)+4k_{\ge4}(w))$ is used). (Corrected; see Remark~\ref{rem:rho7}.) Moreover $g(v,v)\le4\kappa_{t-1}(v)+\kappa_t(v)+16.2/\Delta$, $|g|\le6.2$, and $-5\le x\le9+|C|/\Delta^{t-1}$.
+\end{lemma}
+\begin{proof}
+Let $\psi_{\rm int}(d):=(-2)^{t-d}=(-1)^t2^t\psi(d)$; then $\Delta^{t-1}g(v,w)=\sum_{x\in C}\psi_{\rm int}(d(v,x))\psi_{\rm int}(d(w,x))$. Split $x$ by the pair $(d(v,x),d(w,x))$. On $\{t-1,t\}^2$ the weights are $4,-2,-2,1$. Writing $N_{ij}$ for the number of $x\in C$ with that pair, eliminate $N_{t-1,t},N_{t,t-1},N_{t,t}$ through $k_{t-1}(v)=\sum_jN_{t-1,j}$, $k_{t-1}(w)=\sum_iN_{i,t-1}$, $k_t(w)=\sum_iN_{i,t}$:
+$4N_{11}-2N_{10}-2N_{01}+N_{00}=9N_{11}-3k_{t-1}(v)-2k_{t-1}(w)+k_t(w)+(\text{corrections})$, where (indices $1\leftrightarrow t-1$, $0\leftrightarrow t$) the corrections are combinations of counts of $x$ with $d(v,x)$ or $d(w,x)$ outside $\{t-1,t\}$. The part with $\max(d(v,x),d(w,x))=t+1$ is exactly $4N_{t-1,t+1}+3N_{t+1,t-1}-\tfrac32N_{t+1,t}-\tfrac12N_{t,t+1}+\tfrac14N_{t+1,t+1}$ (a point at distance $t-1$ from $v$ and $t+1$ from $w$ contributes $4$), so the corrections are at most $3k_{\le t-2}(v)+3k_{\le t-2}(w)+3k_{\ge t+1}(v)+4k_{\ge t+1}(w)$. The terms with $d(v,x)=i\le t-2$ (or $d(w,x)\le t-2$) contribute at most $4^t\sum_{i\le t-2}k_i2^{-i}$ each; with $k_i\le\Delta(\Delta-1)^{i-1}\le\Delta^i$ and $\sum_{i\le t-2}(\Delta/2)^i\le1.01(\Delta/2)^{t-2}$ (valid for $\Delta\ge202$) this gives $2^{t+3}\cdot1.01\,\Delta^{t-2}$ in total, and $k_{\le t-2}\le1.01\Delta^{t-2}$. Dividing by $\Delta^{t-1}$ proves the bound.
+The diagonal: $g(v,v)=\sum_dk_d(v)4^{t-d}/\Delta^{t-1}$; the terms $d\le t-2$ give at most $16.2/\Delta$ (using $k_0=1$, $k_d\le\Delta(\Delta-1)^{d-1}$, $\Delta\ge250$). Since $\kappa_{t-1}\le1$ and $\kappa_{t-1}+\kappa_t\le|C|/\Delta^{t-1}\le3.1$ (by (\ref{eq:Csize}) below), $g(v,v)\le6.2$; $|g(v,w)|\le\sqrt{g(v,v)g(w,w)}$ since $G_\psi\succeq0$. Finally $0\le a\le\kappa_{t-1}(v)\le1$ and $\kappa_t(w)\le|C|/\Delta^{t-1}$.
+\end{proof}
+
+\subsection{Root sums}
+Write $K_h=(\Delta^{t-1}/4^t)^2\sum_{v\in C}\sum_wg(v,w)^2\sum_jc_j\Delta^{-j}(A^j)_{vw}$ and define the per-root sums
+\[M_j(v):=\Delta^{-j}\sum_{w\in C}(A^j)_{vw}\,x(v,w)^2 .\]
+\begin{lemma}\label{lem:Mreduction}
+Let $\rho(\cdot)$ be any function with $k_{\ge t+1}(v)\le\rho(v)\Delta^{t-1}$ for all $v\in C$, and $\bar\rho$ its average over $C$. Then
+\[0\le\frac{4^{2t}}{\Delta^{2t-2}|C|}K_h\le\frac1{|C|}\sum_{v\in C}\sum_jc_jM_j(v)+\mathrm{Err}_G,\qquad
+\mathrm{Err}_G:=\sum_j|c_j|\cdot(6.2+X_m)\big(c_\Delta+7\bar\rho\big),\]
+where $c_\Delta:=(2^{t+3}+6)1.01/\Delta$ and $X_m$ is any upper bound for $|x|$ (we use $X_m=12.1$; Section~\ref{sec:sharp} uses $X_m=9+\lambda_C+3\rho_{\max}$).
+\end{lemma}
+\begin{proof}
+$|g^2-x^2|=|g-x||g+x|\le(6.2+X_m)|g-x|$, and $|g-x|\le c_\Delta+3\rho(v)+4\rho(w)$ by Lemma~\ref{lem:gapprox}. The matrices $\Delta^{-j}A^j$ are symmetric with nonnegative entries and row and column sums at most $1$; so $\sum_{v,w}\Delta^{-j}(A^j)_{vw}(c_\Delta+3\rho(v)+4\rho(w))\le|C|(c_\Delta+7\bar\rho)$.
+\end{proof}
+\begin{remark}[correction, credited to the independent verifier]\label{rem:rho7}
+Earlier versions of this paper stated Lemma~\ref{lem:gapprox} with $3\rho(v)+3\rho(w)$ and $\mathrm{Err}_G$ with $6\bar\rho$ (and, at $t=3$, the constant $124.2$ below). The independent AI verifier (dossier \texttt{verify/VERDICT7.md}) found that this is wrong: a point $x$ at distance $t-1$ from $v$ and $t+1$ from $w$ contributes $4$, and the $3+3$ form is exceeded at $973$ of $100{,}419$ audited pairs. The corrected bound is $c_\Delta+3\rho(v)+4\rho(w)$, so $\mathrm{Err}_G$ carries $7\bar\rho$, and at $t=3$ the constant $124.2$ becomes $124.2\cdot\frac76\approx144.9$. All verified budgets in this paper (Sections~\ref{sec:t3}, \ref{sec:weighted}, \ref{sec:l2}, \ref{sec:gent}, \ref{sec:tgenl2}, \ref{sec:sqf}) have been recomputed with the corrected constant; of the candidate sharpenings of Section~\ref{sec:sharp}, the uniform $10^{-(4.3t+24)}$ (both versions) and all constants of Section~\ref{sec:split} were recomputed and still hold, while the per-$t$ thresholds of the first sharpening are from the uncorrected budget. Every previously quoted constant still holds: $10^{-44}$, $10^{-36}$, $10^{-17}$ and $10^{-11}$ at $t=3$, every entry of Table~\ref{tab:ct}, $10^{-(4.4t+25)}$, $10^{-(1.25t+7)}$ and $10^{-(0.62t+8)}$. Margins shrink slightly; the changed thresholds and tolerances are stated where they occur. At $t=4,5,12$ the quoted values of Table~\ref{tab:ct} now lie $0.90$, $0.96$ and $0.97$ orders below the threshold, instead of the full order used as a convention there; the budgets at the quoted values are negative ($-0.080$, $-0.021$, $-8.8\cdot10^{-7}$) with all side conditions.
+\end{remark}
+Thus a contradiction follows as soon as the average of $\sum_jc_jM_j(v)$ plus $\mathrm{Err}_G$ is negative. Formally (Lemma~\ref{lem:formal}) the average tends to $V_t(h)<0$; the work is to prove first-order bounds on $M_j(v)$ that are \emph{linear} in per-root error quantities, so that averaging is immediate.
+
+%======================================================================
+\section{Inputs at a core root}
+\label{sec:inputs}
+
+Fix $v\in C$; Theorem~\ref{thm:G} applies at $v$ with $j=\deg_Hv\ge(1-\zeta)\Delta$, $\theta=\sqrt\zeta$, $\eps'$, $\eta$. Let $\mathrm{lo}:=(\frac12-\eta)j$, $\mathrm{hi}:=(\frac12+\eta)j$; $B$ is the balanced set of (S5$'$), $\omega:=W(A_t\setminus B)/\Delta^t$.
+\begin{lemma}\label{lem:inputs}
+Under \eqref{eq:side}:
+\begin{enumerate}[label=(I\arabic*)]
+\item $\#\text{unbal}\le(4.8\eta+1.4\zeta)\Delta^t$, $\#\text{bal}\ge(\frac12-5\eta)\Delta^t$, $\omega\le15\eta$, $W(A^*)\le7\eps'\Delta^t$, $j\Dp^{t-1}-W_t\le\eps'\Delta^t$, $|R_m|\le\zeta\Delta^m$, and $j\Dp^{t-1}\ge(1-\zeta)(1-2t\eps)\Delta^t$.
+\item $W(B)\ge(1-\zeta-2t\eps-8\eps'-\omega)\Delta^t$; $\sum_Bm\ge(1-4\eta)W(B)\ge(1-19\eta-\zeta-8\eps'-2t\eps)\Delta^t$; $2(1-18\eta-2t\eps)\Delta^{t-1}\le|B|\le2(1+3\eta)\Delta^{t-1}\le2.1\Delta^{t-1}$.
+\item \label{eq:Csize} $|C|\le|V(H)|\le(3+\lambda_C)\Delta^{t-1}$ with
+\begin{equation}\label{eq:lamC}\lambda_C:=6\eta_0+61.5\eta_0+1000t\eps+3/\Delta.\end{equation}
+\item With $b_m(v):=|\Bad\cap N_m(v)|/\Delta^{\min(m,t-1)}$ and $\rho(v):=\lambda_C+56\eta+\zeta+6t\eps+b_{t-1}(v)+b_t(v)$:
+$1-\rho\le\kappa_{t-1}(v)\le1$, $2-\rho\le\kappa_t(v)\le2+2\rho$, and $k_{\ge t+1}(v)+|C\cap N_t(v)\setminus B|\le\rho(v)\Delta^{t-1}$.
+\item Root averages: $\bar b_m\le1.2\beta_0$ ($m\le t-1$), $\bar b_t\le\beta_0$; for $R_1(v):=\Delta^{-1}\sum_{N_C(v)}\rho$, $R_{t-1}(v):=\Delta^{1-t}\sum_{C\cap N_{t-1}(v)}\rho$, $R_t(v):=\Delta^{1-t}\sum_{C\cap N_t(v)}\rho$: $\bar R_1,\bar R_{t-1}\le\bar\rho$ and $\bar R_t\le3.1\bar\rho$.
+\item (D-set.) Let $D_m:=\{u\in A_m: u\notin C$, or $u$ has no level-increasing parent chain inside $C$ back to $v\}$. Then $|D_{t-1}\cap V(H)|\le d(v)\Delta^{t-1}$ with $d(v):=\sum_{i=1}^{t-1}b_i(v)+(t-3)\zeta$, and $\bar d\le1.2(t-1)\beta_0+(t-3)\zeta$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(I1) From (S4$'$)--(S6$'$) with $\eta^3=\eps'$: $2.3\eps'/\eta^2=2.3\eta$; $\#\text{bal}\ge\frac12-\eps-2.5\eps'-4.8\eta-1.4\zeta\ge\frac12-5\eta$ by the side condition; (S6$'$); (S1$'$); (F1) with $\deg v-j\le\zeta\Delta$; and $\Dp^{t-1}\ge\Delta^{t-1}(1-(t-1)/\Delta)\ge\Delta^{t-1}(1-2t\eps)$.
+(I2) $W(B)=W_t-W(A^*)-W(A'\setminus B)$ and $W(A'\setminus B)\le\omega\Delta^t$. On $B$, $m\ge\mathrm{lo}$ and $w\le\mathrm{hi}$, so $m\ge\frac{1/2-\eta}{1/2+\eta}w\ge(1-4\eta)w$. $|B|\ge W(B)/\mathrm{hi}$ and $8\eps'+\zeta\le\eta$ give the lower bound; $|B|\le W_t/\mathrm{lo}$.
+(I3) Use a root of maximum degree ($\zeta=0$, $\eta_0=\eps^{1/3}$ there): $|A_{\le t-1}|\le(1+2/\Delta)\Delta^{t-1}$; vertices of $A'$ with $w\ge j/4$ are in $B$ ($\le2(1+3\eta_0)\Delta^{t-1}$) or in $A_t\setminus B$ ($\le4W(A_t\setminus B)/j\le61.5\eta_0\Delta^{t-1}$, using $\Delta/j\le1.025$, which holds since $j\ge\Delta-2\eps\Delta^t/\Dp^{t-1}$ and $t\eps\le10^{-4}$); and Lemma~\ref{lem:DS}(5).
+(I4) $\kappa_{t-1}\le1$ since $|N_{t-1}|\le\Delta\Dp^{t-2}$. $k_{t-1}(v)\ge|A_{t-1}\cap V(H)|-|\Bad\cap N_{t-1}|$, and $|A_{t-1}\cap V(H)|\ge\sum_Bm/\Dp$ (each $H$-edge from $B$ to $A_{t-1}$ ends in $V(H)$, each vertex receives at most $\Dp$ of them). $k_t(v)\ge|B|-|\Bad\cap N_t|$. The last claim: $k_{\ge t+1}+|C\cap N_t\setminus B|\le|C|-k_{\le t-1}-|B\cap C|\le(\lambda_C+55\eta+\zeta+8\eps'+6t\eps+b_{t-1}+b_t)\Delta^{t-1}$, and $8\eps'\le\eta$. The upper bound on $\kappa_t$ follows from $|B|\le2(1+3\eta)\Delta^{t-1}$ and $6\eta\le\rho$.
+(I5) Double count $\sum_{v\in C}|\Bad\cap N_m(v)|=\sum_{b\in\Bad}|C\cap N_m(b)|\le|\Bad|\cdot\min(\Delta^m,|C|)$ and use $|C|\ge(3-2\eps-\beta_0)\Delta^{t-1}$ (from $|V(H)|\ge2|E(H)|/\Delta$). For $R$: $d$ is symmetric, $|C\cap N_{t-1}(w)|\le\Delta^{t-1}$ and $|C\cap N_t(w)|\le|C|\le3.1\Delta^{t-1}$.
+(I6) Every $u\in D_m$ ($2\le m\le t-2$) has a parent $y\in A_{m-1}$; either $u\in\Bad$, or $y\in D_{m-1}$ (at most $\Delta|D_{m-1}|$ such $u$), or $y\in A_{m-1}\setminus D_{m-1}\subseteq C$ and $u\notin V(H)$, so $yu$ is a non-$H$ edge at a core vertex ($\le\sum_{y\in A_{m-1}\cap C}(\Delta-\deg_Hy)\le\zeta\Delta\cdot|A_{m-1}|\le\zeta\Delta^m$). $D_1=A_1\cap\Bad$. At level $t-1$, restricted to $V(H)$, the third case is empty (a vertex of $V(H)\setminus\Bad$ is in $C$). Unrolling gives the claim.
+\end{proof}
+
+%======================================================================
+\section{Three-point stability and the proof for $t=3$}
+\label{sec:t3}
+
+Here $t=3$, the test is $\hat h_3(u)=(1-u^2)(u-\frac14)^2$, i.e.\ $c=(\frac1{16},-\frac12,\frac{15}{16},\frac12,-1)$, and the formal values are $S=(36,9,2.25,0.5625,1.40625)$ with $\sum_jc_jS_j=-\frac{81}{64}$. We use the $t=3$ constants of the verified chain (they differ slightly from the general-$t$ ones of Section~\ref{sec:inputs}): $\rho(v):=\lambda_C+50\eta+\zeta+b_2(v)+b_3(v)$, $\lambda_C:=6\eta_0+4.1\cdot15\eta_0+2000\eps+3/\Delta$, $\beta_0:=44\eps/\zeta+2000\eps$, $\bar b_1,\bar b_2\le1.2\beta_0$, $\bar b_3\le\beta_0$. The $G_\psi$-approximation costs $\mathrm{Err}_G\le3(2913/\Delta+144.9\bar\rho)$ in units of $\Delta^4/4096$ (here $144.9=124.2\cdot\frac76$, after the correction of Remark~\ref{rem:rho7}).
+
+\begin{lemma}[Lemma P, $t=3$]\label{lem:P3}
+For $w\in C\cap(N_2(v)\cup N_3(v))$,
+$N'(v,w)\le\sum_{z\in N(w)\cap A_3}\min(w(z),\mathrm{hi})+E(w)$ with
+$E(w):=\Delta|N(w)\cap N_1|+\sum_{z\in N(w)\cap N_2}\lat(z)+\sum_{z\in N(w)\cap N_3}|N(z)\cap R_2|+\sum_{z\in N(w)\cap A_3}(w(z)-\mathrm{hi})^+$,
+and $\sum_wE(w)\le\Delta^4(1/\Delta+\eps'+3.3\zeta+\omega)$. With $\tau=\frac12$ on $N_2\cap C$ and $\tau=\frac14$ on $B\cap C$,
+\[\sum_{N_2\cap C}|a-\tfrac12|+\sum_{B\cap C}|a-\tfrac14|\le P(v)\Delta^2,\qquad P(v):=2u_1+1.5\rho(v)+R_2(v)+2/\Delta+1.5\eta,\]
+where $u_1:=3.6\eta+5.4\zeta+\eps'+\omega+1/\Delta$.
+\end{lemma}
+\begin{proof}
+Classify the middle vertex $z$ of each path $w$--$z$--$x$ ($x\in N_2(v)\cap C$, $d(w,x)=2$) by its level. Level $1$: at most $\Delta$ per $z$. Level $2$: the edge $zx$ is lateral. Level $3$: $|N(z)\cap A_2|\le w(z)$, and by (F1) the level-$2$ neighbours of $z\in R_3$ lie in $R_2$. Level $4$: impossible. For $w\in N_2\cap C$, $|N(w)\cap A_3|\le\Delta-1$, so $a\le\frac12+\eta+E/\Delta^2$; for $w\in B\cap C$, $|N(w)\cap A_3|\le\Delta-m(w)\le(\frac12+\eta+\zeta)\Delta$, so $a\le\frac14+1.2\eta+\zeta+E/\Delta^2$. Summing, $\sum(a-\tau)^+\le u_1\Delta^2$. For the total: $\sum_{w\in C,2\le d(v,w)\le4}N'=\sum_{x\in C\cap N_2(v)}\#(C\cap N_2(x)\setminus N_{\le1}(v))\ge\sum_x(k_2(x)-1-\Delta)$; with $\kappa_2(x)\ge1-\rho(x)$ and removing the at most $\rho\Delta^2$ non-class $w$ (where $a\le1$), $\sum(a-\tau)\ge-\Delta^2(1.5\rho+R_2+2/\Delta+1.5\eta)$. Finally $\sum|a-\tau|=2\sum(a-\tau)^+-\sum(a-\tau)$.
+\end{proof}
+
+\begin{lemma}[the five sums, $t=3$]\label{lem:five}
+At every $v\in C$:
+\begin{align*}
+M_0&\le(6+\lambda_C)^2,\qquad M_1\ge9-162\eps'-246.6\zeta-9b_1-72\rho-24R_1,\\
+M_2&\le2.25+14.5(9P+3\rho+4R_2)+169/\Delta+338(\eps'+1.1\zeta)+169\rho,\\
+M_3&\le0.5625+3\eta+(\tfrac12+\eta)13.75(9P+6.3\rho+4R_3)+169(\omega+1.1\zeta)+169(2/\Delta+3\eps'+4.2\zeta+2\rho),\\
+M_4&\ge(\tfrac12-\eta-\tfrac\zeta2)2.8125-\tfrac12\big[2.25(4\eta+\zeta+\omega+b_2+\tfrac{b_3}2)+0.5625(10\eta+2b_3)+3(9P+3\rho+4R_2)+1.5(9P+6.3\rho+4R_3)\big]-169(b_1+b_2).
+\end{align*}
+\end{lemma}
+\begin{proof}
+$M_0=x(v,v)^2=(4\kappa_2+\kappa_3)^2$. For $M_1$ (edge lemma): $\sum_{w\in N_C(v)}N'\le2\Delta\latG(N_1)+\sum_{z\in N_2}p(z)\lat(z)\le\Delta^3(3\eps'+4.4\zeta+\rho)$, where $p(z):=|N(z)\cap N_1|$; then $x^2\ge-6x-9$ and $x\le9a-3+3\rho(v)+4\rho(w)$. For $M_2$: $(A^2)_{vw}\le p(w)$ on $N_2$, $\sum(p-1)\le\rho\Delta^2$, triangle walks $\le2\latG(N_1)$, the diagonal costs $\le169/\Delta$; and $x^2\le2.25+14.5|x-1.5|$ with $|x-1.5|\le9|a-\frac12|+3\rho(v)+4\rho(w)$. For $M_3$: non-geodesic $3$-walks number $\le\Delta^3(2/\Delta+3\eps'+4.2\zeta+2\rho)$; geodesic $3$-walks to $w\in A_3$ number $\le w(w)+r(w)$ with $\sum r\le|R_1|\Dp^2\le\zeta\Delta^3$; on $B$, $w\le\mathrm{hi}$, and $\sum_{A_3\setminus B}w\le\omega\Delta^3$; then $x^2\le0.5625+13.75|x+0.75|$ with $|x+0.75|\le9|a-\frac14|+3\rho(v)+4\rho(w)$. For $M_4$: $(A^4)_{vw}\ge\sum_{y\in N_C(w)\cap B}(\mathrm{lo}-|N_H(y)\cap A_2\cap D|)^+$, where $z$ ranges over $H$-neighbours of $y$ in $A_2$ and $D=D_2$ with $|D\cap V(H)|\le(b_1+b_2)\Delta^2$ (each $z\notin D$ gives a $C$-walk $v$--$u$--$z$--$y$); $\sum_{N_2\cap C}n_B\ge\Delta^3(1-19\eta-\zeta-b_2-\frac{b_3}{2})$ and $\sum_{B\cap C}n_B\ge2\#\text{bal}_C\ge\Delta^3(1-10\eta-2b_3)$, where $n_B(w):=|N(w)\cap B\cap C|$; the tangent bounds $x^2\ge2.25-3|x-1.5|$ and $x^2\ge0.5625-1.5|x+0.75|$ are multiplied by the nonnegative lower bound for $(A^4)_{vw}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:t3}]
+All bounds of Lemma~\ref{lem:five} are linear in $(b_i,\rho,R_i,P)$, and the signs match ($c_0,c_2,c_3>0$ take upper bounds, $c_1,c_4<0$ lower bounds); averaging over $v\in C$ inserts $\bar b_i$, $\bar\rho$, $\bar R_1,\bar R_2\le\bar\rho$, $\bar R_3\le3.1\bar\rho$. As $\eps\to0$ the bound tends to $-\frac{81}{64}$. With $\zeta=\eps^{2/3}$ it is negative for $\eps\le10^{-43.71}$ ($-0.092$ at $10^{-44}$); with $\zeta=\eps^{0.832}$ it is negative for $\eps\le10^{-35.48}$ ($-0.200$ at $10^{-36}$); all side conditions hold. By Lemma~\ref{lem:Mreduction} (with the $t=3$ error constant) this contradicts $K_{h_3}\ge0$. If $\Delta<1/(2\cdot10^{-36})$ the bound follows from $\frac32\Delta^3-L(\Delta)\ge\Delta^2/2$.
+\end{proof}
+
+%======================================================================
+
+\section{The degree-weighted test on all of $V(H)$ ($t=3$; \aiver)}
+\label{sec:weighted}
+The argument of Section~\ref{sec:t3} runs the test on a core $C$ with a single global $\zeta$ and pays three times for the cut-off: the bad set ($\beta_0=44\eps/\zeta$), the global $\zeta$, and $\sqrt\zeta$ inside $\eps'$ (from $\theta=\sqrt\zeta$). We remove all three.
+
+\paragraph{Set-up.} Take $S:=V(H)$. The test $K_h(S)=\tr\big((G_\psi\circ G_\psi)h(A_S/\Delta)\big)\ge0$ holds for any vertex set, since $G_\psi$ is a Gram matrix and $\|A_S\|\le\Delta$. Now $\Bad=\emptyset$, so $b_1=b_2=b_3=0$; the set $D(v)$ of (4.4) is empty, because every $z\in N_H(y)\cap A_2$ has a parent in $N_H(v)\subseteq S$. Every root $v$ gets its own defect $\zeta_v:=1-\deg_H(v)/\Delta$, and the $A^*$-threshold is fixed at $\theta=1/5$.
+
+\paragraph{Per-root stability.} The map $J\mapsto (J-j)/(J-(1-\theta)j)$ is increasing, so with $J\le\Delta$ the error factor of Lemma~S$'$ is at most $\zeta_v/\theta$. Every edge $a_1a_2$ of $E_H(A')$ has $w(a_1)+w(a_2)\ge j$, hence $|E_H(A')|\le \frac1j\sum_{A'}q\,w\le J\Delta'^2\le\Delta^3$. So Lemma~S$'$ holds at $v$ with $\eps'_v=\eps+\zeta_v/\theta=\eps+5\zeta_v$. The constants of (S1$'$)--(S6$'$) need only $(1-\theta)(1-\zeta_v)\ge0.737$.
+
+\paragraph{Good and low roots.} Fix $\zeta^*$ and call $v$ \emph{good} if $\zeta_v\le\zeta^*$.
+\begin{itemize}
+\item At a good root, the inputs of Section~\ref{sec:inputs} hold with $(\eps'_v,\eta_v=\eps_v'^{1/3},\zeta_v)$, with $\rho(v)=\lambda_C+50\eta_v+\zeta_v$.
+\item At a second vertex $w$, the per-root bounds use only $\kappa_2(w)\ge1-\rho(w)$, $2-\rho(w)\le\kappa_3(w)\le2+2\rho(w)$, $k_{\ge4}(w)\le\rho(w)\Delta^2$ and $\kappa_2(w)\le1$. For low $w$ we put $\rho(w):=3.1$, using $|S|\le3.1\Delta^2$.
+\item At a low root, $\sum_jc_jM_j(v)\le\sum_{c_j>0}c_jM_j(v)\le\frac32\cdot169$.
+\end{itemize}
+
+\paragraph{Averaging.} Lemma~\ref{lem:DS}(3),(5) give:
+\begin{itemize}
+\item the low fraction is $\varphi\le(44/\zeta^*+2000)\eps/(3-2\eps)$;
+\item $\sum_{\text{good}}\zeta_v\le(44+2000\zeta^*)\eps\Delta^2$.
+\end{itemize}
+After the product $(\frac12+\eta_v)(\cdots)$ is capped at $\eta_v\le\eta_{\rm cap}$, the per-root bound is affine and nondecreasing in $(\eta_v,\zeta_v,\eps'_v,\rho(v),R_i(v))$. Concavity of $t\mapsto t^{1/3}$ gives $\overline{\eta}\le(\overline{\eps'})^{1/3}$. Neighbour sums are double counted, and substituting the upper bound $\varphi_{\rm ub}$ is legitimate because $\Phi(\varphi_{\rm ub})<0$ and $\bar\rho\le3.1$ (both asserted).
+
+\paragraph{Result.} The bound is negative for $\eps\le10^{-16.60}$: it is $-0.338$ at $10^{-17}$ ($\zeta^*=2.5\cdot10^{-9}$) and $-0.835$ at $10^{-18}$, and all side conditions hold (with the correction of Remark~\ref{rem:rho7}; before it, $10^{-16.54}$ and $-0.375$).
+The remaining loss is the balance scale $\eta\asymp\eps'^{1/3}$, which is forced by the hard-threshold balanced set; Section~\ref{sec:l2} removes it.
+
+\paragraph{Checks.} An adversarial AI review found two fixable gaps, both fixed, and an independent AI verification (dossier \texttt{verify/VERDICT4.md}) reproduced $\eps_0=10^{-16.5422}$. Exact audits: $397{,}569$ top-level and $2{,}189{,}107$ inner checks, plus the verifier's own, with no violation.
+
+\section{Soft balance: the per-root analysis without a window ($t=3$; \aiver)}
+\label{sec:l2}
+In Section~\ref{sec:weighted}, the balanced set $B=\{a:|w(a)-j/2|\le\eta j\}$ has a hard threshold, which forces $\eta\asymp\eps'^{1/3}$. Here we fix the width at $\eta_1=1/20$ (any $\eta_1\le\min(2\theta,1/6)$ works) and replace every use of the window width by $L^1$ deviation sums over $B$:
+\[
+L_w:=\sum_{a\in B}\frac{|w(a)-j/2|}{j\Delta^2},\qquad L_m:=\sum_{a\in B}\frac{(j/2-m(a))^+}{j\Delta^2}.
+\]
+
+\paragraph{Deviation lemma.} For an edge $xy$ of $E_H(A')$ with weights $x,y$ we have $|x-\tfrac j2|+|y-\tfrac j2|\le|x-y|+(x+y-j)$. Also $\hat Q^+\ge(x-y)^2+2\theta j(x+y-j)$. Summing, and using (S3$'$) with Cauchy--Schwarz on the antisymmetric part, gives
+\[
+L_w\le\kappa_L\sqrt{\eps'}+\kappa_L'\eps',\qquad L_m\le L_w+K_B\eps',
+\]
+with $\kappa_L\approx2.27$, $\kappa_L'\approx11.6$, $K_B\approx40$ at the cap. The number of unbalanced vertices is $O(\eps'/\eta_1^2)$, which is linear in $\eps'$. So the only square root comes from $\sum|x-y|$.
+
+\paragraph{Inputs and the five sums.} The inputs of Section~\ref{sec:inputs} become two-sided bounds with deviation terms:
+\begin{itemize}
+\item $|B|\in[2(1-\hat\omega-L_w),\,2(1+L_w)]\Delta^2$;
+\item the $A_2$-cover is at least $(1-\zeta)(1-\hat\omega-L_w-L_m)\Delta^2$;
+\item $\rho=\lambda_C+d_2+d_3$, with $d_2=\zeta+\hat\omega+L_w+L_m$ and $d_3=2\hat\omega+2L_w$.
+\end{itemize}
+At the maximum-degree root, $\lambda_C=1/\Delta+2L_w+4\hat\omega/(1-\zeta)+2000\eps=O(\sqrt\eps)$. Lemma P is used with the cap $j/2$, and $M_3,M_4$ use $m x^2\ge\frac j2g-(\frac j2-m)^+g_{\max}$. The pieces $M_0,M_1,M_2$ and (3.3) never used the window and are unchanged. The per-root bound is affine and nondecreasing in $(\sqrt{\eps'_v},\eps'_v,\zeta_v,\rho,R_i)$, and Jensen applies to the concave $\sqrt{\cdot}$.
+
+\begin{lemma}[degree deficit at $t=3$; derivation due to the independent verifier]\label{lem:K3}
+Let $t=3$, $|E(H)|\ge(\frac32-\eps)\Delta^3$ with $\eps\le1/216000$, let $v$ have maximum $H$-degree $j$, and let $C_0=A_{\le2}\cup\{a\in A_3:w(a)<j,\ w(a)\ge j/4\}$. Then
+\[
+\sum_{x\in C_0}(\Delta-\deg_Hx)\le16\eps\Delta^3+2\Delta^2+\Delta\le20.01\,\eps\Delta^3 .
+\]
+\end{lemma}
+\begin{proof}
+Write the (S1) budget as $D_0+D_1+\delta_q+\delta_e+\delta_*\le\eps\Delta^3$, with $D_0=(\Delta-j)(\Dp^2/2+1)$ and $D_1=j\Dp^2-W_3$.
+\begin{itemize}
+\item On $A_2$: $\sum(\Delta-\deg)\le\Delta|A_2|-\sum_{A'}m\le j\Dp+D_1+2\delta_*+8\delta_q+16\delta_e$, by $W(A^*)\le2\delta_*$ and Lemma~\ref{lem:DS}(2).
+\item On $X=\{a\in A':w\ge j/4\}$: $\Delta-\deg\le s+(\Delta-J)$. Here $\sum_Xs\le4\sum sw/j\le8\delta_q$ and $(\Delta-J)|X|\le(\Delta-j)\,4\Dp^2\le8D_0$.
+\item $A_1\cup\{v\}$ contributes at most $j\Dp+(\Delta-j)$.
+\end{itemize}
+Summing gives at most $8D_0+D_1+2\delta_*+16\delta_q+16\delta_e+2j\Dp+(\Delta-j)\le16\eps\Delta^3+2\Delta^2+\Delta$. Finally, $1/\Delta\le2\eps$ by Lemma~\ref{lem:DS}(1).
+\end{proof}
+Every step of this proof was checked exactly at every maximum root of the audit instances.
+
+\paragraph{Result.} With $\theta=1/5$ and $\eta_1=1/20$, the bound is negative for $\eps\le10^{-10.61}$: it is $-0.470$ at $10^{-11}$ and $-1.018$ at $10^{-12}$, and all side conditions hold (with the correction of Remark~\ref{rem:rho7}; before it, $10^{-10.57}$ and $-0.501$). This uses the degree-deficit constant $44$. With $20.01$ (Lemma~\ref{lem:K3}) the threshold is $10^{-10.30}$, and with $3\times20.01$ the bound at $10^{-11}$ is $-0.345$. The least comfortable side condition is $|B|\le2.1\Delta^2$ ($L_w=0.030$ at the cap, against $0.05$).
+
+\paragraph{Checks.} An adversarial AI review found one fixable gap (the domain of $C_0$, now $A'_{\rm DS}$), which was fixed. An independent AI verification (dossier \texttt{verify/VERDICT5.md}) reproduced $\eps_0=10^{-10.5728}$, re-derived Lemma~\ref{lem:K3}, and reported no gap. Exact audits: $1{,}058{,}073+677{,}423$ checks by the author and $3{,}672{,}880$ by the verifier, with no violation.
+
+\section{General $t\ge4$ \aiver}
+\emph{Status.} An independent AI verifier re-derived every step of this section and re-checked every quoted constant of Table~\ref{tab:ct} and the uniform constant $10^{-(4.4t+25)}$ ($4\le t\le200$) with the test used in the table. After the correction of Remark~\ref{rem:rho7} all quoted values and the uniform constant still hold (uniform worst normalised total $-0.296$, at $t=5$). Caveats: the stability constants of (S$'$) and of the globalisation (Section~\ref{sec:glob}) at general $t$ are hand-derived, and in the small audit instances the balanced set $B$ is rarely nonempty, so the class bounds on $\cB$ are exercised by few instances. Not peer reviewed.
+\label{sec:gent}
+
+Let $t\ge4$, $v\in C$, and use the inputs of Lemma~\ref{lem:inputs}. Classes: $\cN:=A_{t-1}\cap C$ with target $\tau_N=a_{t-1}$, and $\cB:=B\cap C$ with target $\tau_B=a_t$; let $L:=A_{t-1}\sqcup B$, $x_N:=6(-\frac12)^{t-1}=9\tau_N-3$, $x_B:=6(-\frac12)^t=9\tau_B-3$.
+
+\subsection{Lemma $P_t$}
+\begin{lemma}[good walks]\label{lem:good}
+Call a walk in $G$ of length $t-1$ starting in $L$ \emph{good} if every step is of type $A_{t-1}\to B$, $B\to A_{t-1}$ or $B\to B$. For $w\in L$ in state $s(w)\in\{N,B\}$, the number of good walks from $w$ ending in $A_{t-1}$ is at most $\Delta^{t-1}(P^{t-1})_{s(w),N}\le\Delta^{t-1}(\tau_{s(w)}+\delta_t)$, where $P:=\begin{pmatrix}0&1\\ \mathrm{hi}/\Delta&1-\mathrm{lo}/\Delta\end{pmatrix}$ and $\delta_t:=(1+2\eta+\zeta)^{t-1}-1$.
+\end{lemma}
+\begin{proof}
+From $z\in A_{t-1}$ there are at most $\Delta$ good steps. From $z\in B$: $|N(z)\cap A_{t-1}|\le w(z)\le\mathrm{hi}$ (each such neighbour is a parent of $z$, carrying $w$-weight $\ge1$), and $|N(z)\cap B|\le\Delta-m(z)\le\Delta-\mathrm{lo}$ (the $m(z)$ $H$-neighbours in $A_{t-1}$ are not in $B$). Induction on the length with the nonnegative matrix $P$ gives the first bound. Since $\mathrm{hi}/\Delta\le\frac12(1+2\eta)$ and $1-\mathrm{lo}/\Delta\le1-(\frac12-\eta)(1-\zeta)\le\frac12(1+2\eta+\zeta)$, $P\le(1+2\eta+\zeta)M$ entrywise, so $(P^{t-1})_{s,N}\le(1+\delta_t)(M^{t-1})_{s,N}$, and $(M^{t-1})_{N,N}=a_{t-1}$, $(M^{t-1})_{B,N}=a_t$ (Lemma~\ref{lem:formal}; these are exact identities for the matrix $M$), both $\le1$.
+\end{proof}
+
+\begin{lemma}[first bad step]\label{lem:bad}
+For $w\in L$ let $\mathrm{bad}(w)$ be the number of non-good walks of length $t-1$ from $w$ ending in $N_{t-1}(v)$. Then $N'(v,w)\le\mathrm{good}(w)+\mathrm{bad}(w)$ and
+\[\sum_{w\in L}\mathrm{bad}(w)\le(t-1)\Delta^{2t-2}e_P,\qquad e_P:=\frac1\Delta+12.8\eps'+\omega+4.8\eta+6.5\zeta.\]
+\end{lemma}
+\begin{proof}
+Each $x$ counted by $N'(v,w)$ gives a geodesic $w\to x$ of length $t-1$, a walk ending in $N_{t-1}(v)$; good walks ending in $N_{t-1}(v)$ end in $L\cap N_{t-1}(v)=A_{t-1}$. A non-good walk has a first bad step $(z,z')$ at some index $r\in\{0,\dots,t-2\}$, with $z\in L$ reached by good steps; there are at most $\Delta^r$ prefixes ending at $z$ (in $G$) and $\Delta^{t-2-r}$ suffixes. Hence $\sum_{w\in L}\mathrm{bad}(w)\le(t-1)\Delta^{t-2}E_{\rm bad}$, where $E_{\rm bad}$ is the number of ordered bad steps out of $L$, and $E_{\rm bad}\le e_{\rm up}+e_{\rm lat}+e_{\rm down}+e_{\rm esc}$:
+\begin{itemize}[leftmargin=1.2em]
+\item steps from $A_{t-1}$ up to $N_{t-2}$: $e_{\rm up}\le\Delta|N_{t-2}|\le\Delta^{t-1}$;
+\item lateral steps from $A_{t-1}$: $e_{\rm lat}\le2\latG(A_{t-1})+\Delta|R_{t-1}|\le(\eps'+\zeta)\Delta^t$, by (S1$'$) (the telescoped (F3) at level $t-1$) and (I1);
+\item steps from $A_{t-1}$ to $N_t\setminus B$: by (F1) these end in $A_t\setminus B$, and $a\in A_t$ has at most $w(a)$ neighbours in $A_{t-1}$, so $e_{\rm down}\le W(A_t\setminus B)=\omega\Delta^t$;
+\item the $B$-escape, steps from $B$ to $V\setminus(A_{t-1}\cup B)$: $e_{\rm esc}\le\Delta|R_{t-1}|+\sum_B(\Delta-\deg_H)+\#\text{unbal}+J|A^*|$. Here non-$H$ edges contribute $|B|(\Delta-J)+\sum_B(J-m-q)\le(2.1\zeta+2J\eps'/\mathrm{lo})\Delta^t\le(2.1\zeta+4.3\eps')\Delta^t$ by (S2$'$) and $\deg_H\ge m+q$ (and $4/((1-2\eta)(1-\zeta))\le4.15$ since $\zeta\le1/420$); $H$-edges from $B$ to $A'\setminus B$ are unbalanced; $H$-edges to $A^*$ number $\le J|A^*|\le7\eps'\Delta^t/((1-\theta)(1-\zeta))\le7.5\eps'\Delta^t$; there are no $H$-edges from $B\subseteq A'$ to $R_t\cup N_{\ge t+1}$ by (F4). In total $e_{\rm esc}\le(4.8\eta+4.5\zeta+11.8\eps')\Delta^t$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Lemma $P_t$]\label{lem:Pt}
+\[P(v):=\Delta^{1-t}\Big[\sum_{\cN}|a-\tau_N|+\sum_{\cB}|a-\tau_B|\Big]\le2\big(3.1\delta_t+(t-1)e_P\big)+2\rho(v)+R_{t-1}(v)+\zeta+\frac{1.01}\Delta+6\tau_B\eta.\]
+\end{lemma}
+\begin{proof}
+Upper part: by Lemmas~\ref{lem:good} and \ref{lem:bad}, $\sum_{\cN\cup\cB}(a-\tau)^+\le(3.1\delta_t+(t-1)e_P)\Delta^{t-1}$, using $|\cN|+|\cB|\le3.1\Delta^{t-1}$.
+Lower part: $\sum_{w\in C}N'(v,w)=\sum_{x\in C\cap N_{t-1}(v)}k_{t-1}(x)\ge\Delta^{2t-2}(1-\rho(v)-R_{t-1}(v))$ by (I4) at each $x$. The non-class $w\in C$ (levels $\le t-2$, $R_{t-1}$, $C\cap N_t\setminus B$, $N_{\ge t+1}$) have $a\le1$ and number at most $(1.01/\Delta+\zeta+\rho)\Delta^{t-1}$. And $\sum_{\rm class}\tau\le a_{t-1}\Delta^{t-1}+a_t\cdot2(1+3\eta)\Delta^{t-1}=(1+6\tau_B\eta)\Delta^{t-1}$ because $a_{t-1}+2a_t=1$. So $\sum_{\rm class}(a-\tau)\ge-\Delta^{t-1}(2\rho+R_{t-1}+\zeta+1.01/\Delta+6\tau_B\eta)$. Conclude with $|y|=2y^+-y$.
+\end{proof}
+
+\subsection{Per-root bounds}
+Let $X_m:=12.1$, $K_B:=X_m+|x_B|$, $K_N:=X_m+|x_N|$. By (I4), on $\cN$: $|x-x_N|\le9|a-\tau_N|+3\rho(v)+4\rho(w)$; on $\cB$: $|x-x_B|\le9|a-\tau_B|+3\rho(v)+4\rho(w)$.
+\begin{lemma}\label{lem:Mbounds}
+At every $v\in C$, with $\lambda_B:=19\eta+\zeta+8\eps'+2t\eps+0.6b_t+d$:
+\begin{align*}
+M_0&\le(6+\lambda_C)^2,\qquad M_1\ge9(1-\zeta-b_1)-54(\eps'+(t-1)\zeta)-18\rho-24R_1,\\
+M_{t-1}&\le x_N^2+(X_m^2-x_N^2+K_N^2)(\rho+\zeta+d)+K_N(9P+3\rho+4R_{t-1}),\\
+M_t&\le x_B^2+(X_m^2-x_B^2)\lambda_B+K_B(\tfrac12+\eta)(9P+6.3\rho+4R_t)+13.4K_B\zeta,\\
+M_{t+1}&\ge(\tfrac12-\eta)(1-\zeta)(x_N^2S_N+x_B^2S_B)-x_N^2d-|x_N|(9P+3\rho+4R_{t-1})-|x_B|(\tfrac12+\eta+\zeta)(9P+6.3\rho+4R_t),
+\end{align*}
+where $S_N:=1-19\eta-\zeta-8\eps'-2t\eps-b_{t-1}-0.6b_t$ and $S_B:=1-10\eta-2\eps-2b_t$.
+\end{lemma}
+\begin{proof}
+($M_0$) $x(v,v)=4\kappa_{t-1}+\kappa_t\le3+|C|/\Delta^{t-1}$.
+($M_1$, edge lemma) For $w\in N_C(v)$ and $x$ counted by $N'(v,w)$, prepend $v$ to a geodesic $w\to x$: a walk of length $t$ from $v$ to level $t-1$ with exactly one lateral step, at some level $\ell\in\{1,\dots,t-1\}$, and all other steps increasing. So $\sum_{N_C(v)}N'\le\sum_{\ell}\sum_{y\in N_\ell}g_{\rm geo}(y)\lat(y)\Dp^{t-1-\ell}$, $g_{\rm geo}(y)=w(y)+r(y)$ the number of geodesics $v\to y$. The $w$-part is $\le j\Dp^{t-1}-W_t\le\eps'\Delta^t$ by (F3); the $r$-part is $\le|R_1|\Dp^{\ell-1}\Delta\Dp^{t-1-\ell}\le\zeta\Delta^t$ for each $\ell$. So $\sum_{N_C(v)}a\le(\eps'+(t-1)\zeta)\Delta$; use $x^2\ge-6x-9$, $x\le9a-3+3\rho(v)+4\rho(w)$, $|N_C(v)|\ge(1-\zeta-b_1)\Delta$.
+($M_{t-1}$) $S:=\cN\setminus D_{t-1}$ has $(A^{t-1})_{vw}\ge1$ (an all-$C$ geodesic) and $|S|\ge(1-\rho-\zeta-d)\Delta^{t-1}$. The walk mass $\Delta^{1-t}\sum_w(A^{t-1})_{vw}$ is $\le1$. Use $x^2\le x_N^2+K_N|x-x_N|$ on one walk per $w\in S$ and $x^2\le X_m^2$ on all remaining walk mass ($\le\rho+\zeta+d$).
+($M_t$) For $y\in\cB$, $(A^t)_{vy}\ge m(y)-|N_H(y)\cap D_{t-1}|$ (each $H$-parent of $y$ outside $D_{t-1}$ gives an all-$C$ geodesic). Summing, with $\sum_{B\setminus C}m\le0.6b_t\Delta^t$ and $\sum_y|N_H(y)\cap D_{t-1}|\le\Delta|D_{t-1}\cap V(H)|$, the walk mass on $\cB$ is $\ge1-\lambda_B$ by (I2), (I6). On $\cB$ all $t$-walks are geodesic and $(A^t)_{vw}\le w(w)+r(w)\le\mathrm{hi}+r(w)$ with $\sum r\le\zeta\Delta^t$. Use $x^2\le x_B^2+K_B|x-x_B|$ on $\cB$, $x^2\le X_m^2$ elsewhere, $|\cB|\le2.1\Delta^{t-1}$, $\sum_{\cB}\rho(w)\le R_t\Delta^{t-1}$, and $K_B\le13.4$.
+($M_{t+1}$) $(A^{t+1})_{vw}\ge L(w):=\sum_{y\in N_C(w)\cap B}(\mathrm{lo}-|N_H(y)\cap D_{t-1}|)^+\in[0,\mathrm{lo}\,n_B(w)]$, $n_B(w):=|N(w)\cap\cB|$. Multiply $x^2\ge x_N^2-2|x_N||x-x_N|$ (on $\cN$) and $x^2\ge x_B^2-2|x_B||x-x_B|$ (on $\cB$) by $L(w)\ge0$. Use $n_B\le\Delta$ on $\cN$, $n_B\le\Delta-m\le(\frac12+\eta+\zeta)\Delta$ on $\cB$; the $D$-loss is $\le x_N^2\Delta^{-t-1}\sum_{y\in\cB}|N_H(y)\cap D_{t-1}|\cdot|N(y)|\le x_N^2d$ (as $x_B^2\le x_N^2$); finally $\Delta^{-t}\sum_{\cN}n_B\ge\Delta^{-t}(\sum_{\cB}m-\Delta|\Bad\cap A_{t-1}|)\ge S_N$ and $\Delta^{-t}\sum_{\cB}n_B\ge2\#\text{bal}_C/\Delta^t\ge S_B$, where $\#\text{bal}_C\ge\#\text{bal}-\Delta|B\setminus C|$.
+\end{proof}
+
+\subsection{The tests and the contradiction}
+\textbf{Even $t$:} $h=u^t(1-u)$, so only $M_t$ (upper) and $M_{t+1}$ (lower) enter, $\sum|c_j|=2$, and $V_t=-54\cdot4^{-t}$.
+
+\textbf{Odd $t$:} $h=c_0+c_1u+c_{t-1}u^{t-1}+c_tu^t+c_{t+1}u^{t+1}$ with $c_0,c_{t-1},c_t\ge0\ge c_1$, $c_{t+1}<0$, so that $M_0,M_{t-1},M_t$ take upper bounds and $M_1,M_{t+1}$ lower bounds.
+\begin{lemma}[closed-form odd test]\label{lem:oddtest}
+For odd $t\ge5$, $h^o_t(u):=3(t-2)4^{-t}-\kappa u+\kappa u^t+u^{t-1}-u^{t+1}$ with $\kappa:=12(t-1)4^{-t}$ satisfies $h_t^o\ge0$ on $[-1,1]$ and $V_t(h^o_t)=-54\cdot4^{-t}+432(t-1)4^{-2t}<0$.
+\end{lemma}
+\begin{proof}
+On $[-1,0]$, with $s=-u$: $-\kappa u+\kappa u^t=\kappa s(1-s^{t-1})\ge0$ and $u^{t-1}(1-u^2)\ge0$ ($t-1$ even). On $[0,\frac12]$: $1-u^2\ge\frac34$ and $\kappa u^t\ge0$, so $h\ge f(u):=c_0-\kappa u+\frac34u^{t-1}$, which is convex with $f'(u)=0$ iff $u^{t-2}=\frac{4\kappa}{3(t-1)}=4^{-(t-2)}$, i.e.\ $u=\frac14$, and $f(\frac14)=(3(t-2)-3(t-1)+3)4^{-t}=0$. On $[\frac12,1]$: $\kappa u(1-u^{t-1})\le\kappa(t-1)(1-u)$, so $h\ge(1-u)\big(u^{t-1}(1+u)-\kappa(t-1)\big)\ge(1-u)(2^{1-t}-12(t-1)^24^{-t})\ge0$ when $6(t-1)^2\le2^t$, i.e.\ $t\ge9$. For $t=5,7$ (indeed all odd $5\le t\le41$) positivity on $[-1,1]$ was certified exactly: $h^o_t$ has rational coefficients, no real root in $[-1,1]$ (Sturm count), and $h^o_t(0)>0$. Finally $V_t=36h(\frac14)-81\cdot4^{-t}$ and $h(\frac14)=\frac34 4^{-t}+12(t-1)4^{-2t}$.
+\end{proof}
+Per-$t$ linear programs over the same support give better tests; their rational coefficients are listed in the supplementary logs (\texttt{t\_table.log}) and certified in the same way (sign pattern asserted, no root in $[-1,1]$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:allt}]
+Average the bounds of Lemma~\ref{lem:Mbounds} over $v\in C$ (they are linear in $b_i,\rho,R_\cdot,P,d$; insert (I5), (I6) and Lemma~\ref{lem:Pt} with $\bar\rho$), combine with signs as above, and add $\mathrm{Err}_G$ from Lemma~\ref{lem:Mreduction}. For fixed $t$ and fixed $h$ every error term is a polynomial in $(\eps,\zeta,\eps',\eta,\eta_0,\beta_0,1/\Delta,\delta_t)$ vanishing at $\eps=0$, so the total tends to $V_t(h)<0$; this proves existence of $c_t>0$ for every $t\ge4$. The explicit values are obtained by evaluating the total (exactly, in high-precision arithmetic with at least $40$ and up to $300$ digits) at $\eps=c_t$, with $\alpha$ optimised, and checking \eqref{eq:side}; see Table~\ref{tab:ct}. For the uniform statement, $\alpha=0.85$ and $\eps=10^{-(4.4t+25)}$ give a negative total for every $4\le t\le200$, the worst normalised value $4^t\cdot\mathrm{total}/54$ being $-0.31$ (at $t=5$). Small $\Delta$ is handled as in the proof of Theorem~\ref{thm:t3}.
+\end{proof}
+
+\begin{table}[ht]\centering
+\caption{Thresholds $\eps_0$ (largest $\eps$ with a negative budget, $\alpha$ optimised) and quoted constants $c_t$ (one full order below $\eps_0$ in the original computation). ``LP'' = certified per-$t$ five-term test. Thresholds recomputed with the correction of Remark~\ref{rem:rho7}; the quoted values are unchanged and still have negative budgets. Theorem~\ref{thm:allt}, \aiver.}\label{tab:ct}
+\begin{tabular}{@{}llll@{}}\toprule
+$t$ & test & $\eps_0$ & quoted $c_t$\\\midrule
+4 & $u^4(1-u)$ / LP & $10^{-39.18}$ / $10^{-38.10}$ & $10^{-39}$\\
+5 & LP / $h_5^o$ & $10^{-44.04}$ / $10^{-45.38}$ & $10^{-45}$\\
+6 & $u^6(1-u)$ / LP & $10^{-47.84}$ / $10^{-46.62}$ & $10^{-48}$\\
+7 & LP & $10^{-52.72}$ & $10^{-54}$\\
+8 & $u^8(1-u)$ / LP & $10^{-56.58}$ / $10^{-55.35}$ & $10^{-57}$\\
+9 & LP & $10^{-61.56}$ & $10^{-63}$\\
+10 & $u^{10}(1-u)$ / LP & $10^{-65.32}$ / $10^{-64.26}$ & $10^{-66}$\\
+11 & LP & $10^{-70.97}$ & $10^{-72}$\\
+12 & $u^{12}(1-u)$ & $10^{-74.03}$ & $10^{-75}$\\\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Soft balance for all $t\ge4$ \aiver}
+\label{sec:tgenl2}
+We run the argument of Section~\ref{sec:gent} with the three changes of Sections~\ref{sec:weighted} and~\ref{sec:l2}:
+\begin{itemize}
+\item the test set is $S=V(H)$, with per-root defects $\zeta_v$ and fixed $\theta=1/5$, so that $\eps'_v=\eps+5\zeta_v$ (using $|E_H(A')|\le J\Dp^{t-1}\le\Delta^t$);
+\item $B$ has fixed width $\eta_1=1/20$, and every use of the window width is replaced by the deviation sums $L_w,L_m=O(\sqrt{\eps'})$;
+\item the transfer-matrix bound of Lemma $P_t$ uses the exact matrix $M=\begin{pmatrix}0&1\\ 1/2&1/2\end{pmatrix}$.
+\end{itemize}
+In the third change, the excess over $M$ at $z\in B$, namely $(w-j/2)^+$ towards $A_{t-1}$ and $(j/2-m)^++(\Delta-j)/2$ towards $B$, is propagated by an induction in which the excess at step $k$ carries the weights $(M^{k-1})_{\cdot,A}$. This gives the error $C_A(t)L_w+C_B(t)(L_m+1.05\zeta)$, where $C_A,C_B\approx(t-1)/3$, in place of $3.1\delta_t$.
+
+Two new points arise for $t\ge4$. First, the set $D$ of level-$(t-1)$ vertices without a parent chain inside $S$ is no longer empty. Its size is at most $\sum_{m=1}^{t-3}\Delta^{t-2-m}\sum_{y\in A_m\cap S}(\Delta-\deg_Hy)$, and by double counting with Lemma~\ref{lem:DS}(3),(5) its root average is $O(t^2\eps)$. Second, the identity $x=3(a-\kappa_{t-1}(v))+3(a-\kappa_{t-1}(w))+3a+\kappa_{t-1}(w)+\kappa_t(w)$ gives $-5\le x(v,w)\le 6+\lambda_C$ for all $v,w\in S$.
+
+\paragraph{Result.} With $h=u^t(1-u)$ for even $t$ and $h_t^o$ for odd $t$, the averaged bound is negative at
+\begin{itemize}
+\item $\eps=10^{-12}$ ($t=4$; threshold $10^{-10.83}$),
+\item $10^{-14}$ ($t=5$; $10^{-12.37}$),
+\item $10^{-15}$ ($t=6$; $10^{-13.16}$),
+\item $10^{-20}$ ($t=10$; $10^{-18.05}$),
+\end{itemize}
+and at $10^{-(1.25t+7)}$ for every $4\le t\le200$ (worst normalised total $-0.620$, at $t=5$). These numbers include the correction of Remark~\ref{rem:rho7}, rechecked by us and by the independent verifier (\texttt{verify/VERDICT7.md}). Every quoted value survives tripling the constant of Lemma~\ref{lem:DS}(3). The exponent improves from about $4.4t$ to about $1.22t$, because the window scale drops from $\eps^{\alpha/6}$ to $\sqrt\eps$ against the margin $54\cdot4^{-t}$. The new deterministic inequalities were audited exactly at $t=4,5,6$ (about $2.0\cdot10^6$ checks, no violation). An adversarial AI review found no fatal error and three fixable gaps: the cap $1-\zeta^*$ in the bad-step error, a linearized bound for $M_{t+1}$, and the arithmetic precision. All three were fixed. The numbers above are those after the fixes (300-digit arithmetic), and an independent re-implementation reproduces them. An independent AI verifier then re-derived the section and re-checked the numbers with its own code: no gap, no fatal error, 644{,}563 further exact checks with no violation, and the set $D$ forced to be nonempty at about $45\%$ of the audited roots. Every quoted value and the uniform formula were confirmed and survive tripling $K_3$. The verifier obtains $K_3\approx20.02$ and a DS(5) constant of about $259t$, both below the values $44$ and $1000t$ used here. Caveats: on true cliques the balanced set $B$ is rarely nonempty for $t\ge6$ (never, in the audits at $t=6$), so the clique-dependent $L^1$ checks there rest on the hand proof, whose algebra does not depend on $t$; and DS(3), DS(5) and the averaging of $\bar d$ at non-maximum roots are proved by hand and checked by re-derivation rather than by a dedicated search. This has not been peer reviewed. Details are in \texttt{notes/TGEN\_L2.md}.
+
+%======================================================================
+\section{Removing the square-root loss (\aiver)}
+\label{sec:sqf}
+The thresholds of Section~\ref{sec:tgenl2} behave like $\eps_0\approx16^{-t}$, because the deviation sums $L_w,L_m$ are of order $\sqrt\eps$ and they multiply the $O(1)$ envelope $X_m$, while the formal margin is $54\cdot4^{-t}$. Four elementary lemmas, proposed by the AI reviewer and re-derived by us with our own constants, remove this loss.
+\begin{itemize}
+\item \emph{Lemma A.} Every $H$-edge of $A'$ at a vertex of $A'\setminus B$ is unbalanced, so $W(A_t\setminus B)\le K_\omega\eps'\Delta^t$, which is linear in $\eps'$.
+\item \emph{Lemma B.} With $\delta=w-j/2$ on $B$, there is an exact identity
+\[
+(J-\tfrac j2)\textstyle\sum_B\delta=\sum_B q\delta+\sum_B\delta^2-\sum_B(w-m)\delta+\sum_B s\delta .
+\]
+Together with $\sum_B\delta^2\le K_{L2}\eps' j^2\Delta^{t-1}$, it gives $|\sum_B\delta|=O(\eps')j\Delta^{t-1}$. Hence $|B|$, $\lambda_C$, $\rho$ and every mass loss are $O(\eps'+t\eps)$.
+\item \emph{Lemma C.} On $L=A_{t-1}\sqcup B$, with good steps along edges of $G$, the normalised good-walk counts obey the exact recursion $h_k=Ph_{k-1}+u_k+b_k$. Here $P$ is a symmetric substochastic matrix, the source $u_k=\mathbf 1_B(-\frac12)^{k-1}\delta/\Delta$ comes from the balance deviation, and $\|b_k\|_1=O(\eps'+\zeta+t\eps)\Delta^{t-1}$. This yields an $L^1$ bound $P_1\le2L_w+O(t\eps')$ and an $L^2$ bound $P_2^2=O(t\eps')$ for $a(v,w)-\tau$. Expanding $x^2-x_*^2=2x_*(x-x_*)+(x-x_*)^2$ then makes the $\sqrt{\eps}$ terms carry the factor $|x_*|=6\cdot2^{-t}$.
+\item \emph{Lemma D.} Bounding $N_{ij}(v,w)\le\Delta^{\min(i,j)}$ in (1.2) replaces $c_\Delta=(2^{t+3}+6)\cdot1.01/\Delta$ by $55/\Delta$.
+\end{itemize}
+With these changes (\texttt{notes/SQRT\_FREE.md}, \texttt{scripts/sqf/}) the budget is negative at
+\begin{itemize}
+\item $c_4=10^{-11}$, $c_5=10^{-12}$, $c_6=10^{-13}$, $c_{10}=10^{-15}$;
+\item $c_{20}=10^{-21}$, $c_{50}=10^{-40}$, $c_{100}=10^{-70}$;
+\item uniformly $c_t=10^{-(0.62t+8)}$ for $4\le t\le200$ (worst normalised total $-0.715$, at $t=21$).
+\end{itemize}
+These values use $\mathrm{Err}_G$ with $7\bar\rho$ (Remark~\ref{rem:rho7}).
+Every value survives tripling the constant of Lemma~\ref{lem:DS}(3). The thresholds are $\eps_0\approx4^{-t}/\mathrm{poly}(t)$. By the remark after Proposition~\ref{prop:barrier}, this is the best possible rate, up to constant or polynomial factors, for test arguments in the error model stated there: monomial moments compared with $S_j$ at a cost of at least $\kappa\eps$ per unit of $\|c\|_1$. The new inequalities were audited exactly at $t=4,5,6$ (about $7.3\cdot10^5$ checks, no violation).
+
+\emph{Status.} An independent AI verifier re-derived Lemmas~A--D and re-checked every quoted constant and the uniform formula with its own code (dossier \texttt{verify/VERDICT7.md}): no fatal error; one gap, inherited from Lemma~\ref{lem:gapprox} and fixed (Remark~\ref{rem:rho7}). With the fix every value above is certified and survives $K_3=132$ and tripling the DS(5) constant; the uniform worst case is $-0.715$ at $K_3=44$ and $-0.217$ at $K_3=132$. The case $t=3$ is not certified by this section. Caveats: $K_3$ ($44$ used, about $20.02$ derived), the DS(5) constant ($1000t$ used, about $259t$ derived), the averaging step of Lemma~$P_t$ and the telescoped bound $W(A_t)\ge j\Dp^{t-1}-\eps'\Delta^t$ are proved by hand. Lemmas~A--D are due in idea to the AI reviewer and were re-derived by us. Not peer reviewed.
+
+\section{A $4^{-t}$ barrier for test arguments (\aiver)}
+\label{sec:barrier4t}
+On the formal extremal array the per-root moments are $S_j=36\cdot4^{-j}$ for $j\le t$ and $S_{t+k}=36\cdot4^{-t}(2-(-\frac12)^k)$ for $k\ge1$. Write $V(h)=\sum_jc_jS_j$ for the formal value of a test $h(u)=\sum_jc_ju^j$.
+\begin{proposition}[\aiver]\label{prop:barrier}
+Let $h(u)=\sum_{j=0}^Dc_ju^j$, of any degree $D$, be nonnegative on $[-1,1]$.
+\begin{enumerate}
+\item $-V(h)\le\frac{81}{2}4^{-t}\sum_j|c_j|$.
+\item If $c_j=0$ for $j\le t-2$, then $V(h)=72\cdot4^{-t}h(1)+(-1)^{t+1}36\cdot2^{-t}h(-\frac12)$. In particular $V(h)\ge0$ for odd $t$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Let $\mu=36\delta_{1/4}+\frac{81}{2}4^{-t}\delta_1$. Then $|S_j-\int u^j\,d\mu|\le\frac{81}{2}4^{-t}$ for all $j$, since $\frac{27}{16}\le2-(-\frac12)^k-4^{-k}\le\frac94$. Hence $V(h)\ge\int h\,d\mu-\frac{81}{2}4^{-t}\sum_j|c_j|\ge-\frac{81}{2}4^{-t}\sum_j|c_j|$.
+
+(2) For $j\ge t-1$ one checks $S_j=72\cdot4^{-t}+(-1)^{t+1}36\cdot2^{-t}(-\frac12)^j$.
+\end{proof}
+\begin{remark}[scope]
+The proposition is a statement about polynomials and the formal moments only. Its consequence for proofs needs an error model. \emph{Error model:} the test is expanded in monomials, the per-root moments are compared with the formal values $S_j$ as the main term ($\Delta\to\infty$), and the total error is at least $\kappa\eps\sum_j|c_j|$. In this model the argument can only succeed for $\eps<\frac{81}{2\kappa}4^{-t}$. (Heuristic, not proved: such an error is expected as soon as an $\eps$-fraction of the walk mass may lie on pairs with $|x(v,w)|=\Theta(1)$.) The test $u^t(1-u)$ attains $27\cdot4^{-t}$. So in this error model no test, of any degree and including Chebyshev or Christoffel--Darboux tests expanded in monomials, improves the rate $4^{-t}$; polynomial factors in $t$ are not excluded. Operator-norm arguments that avoid the monomial expansion are not covered. Part~2 shows that tests insensitive to the bulk spectrum (those vanishing to order $t-1$ at $0$) give at most $36\cdot2^{-t}$ for even $t$ and never fail for odd $t$. A constant $c$ independent of $t$, or one decaying only polynomially, would therefore need an argument of a different kind. Known constructions do not exceed about $\Delta^t$ for $t\ge4$, so the barrier concerns the method, not the problem. (The statement and the dual-measure proof are due to the AI reviewer; we re-proved them and checked the identities exactly, and the independent AI verifier re-proved both parts, \texttt{verify/VERDICT7.md}.)
+\end{remark}
+
+%======================================================================
+\section{A cheap sharpening of the bookkeeping (candidate)}
+\label{sec:sharp}
+The bound $|x|\le12.1$ is crude off the two classes. Since $0\le a\le1$, $\kappa_{t-1}(v)\ge1-\rho(v)$ and $\kappa_t(w)-2\kappa_{t-1}(w)\le\kappa_t(w)+\kappa_{t-1}(w)\le|C|/\Delta^{t-1}\le3+\lambda_C$, we have
+\[-5\le x(v,w)\le X_m:=9+\lambda_C+3\rho_{\max},\qquad \rho_{\max}:=\lambda_C+56\eta+\zeta+6t\eps+2\beta_0,\]
+using $b_{t-1}(v),b_t(v)\le|\Bad|/\Delta^{t-1}\le\beta_0$ pointwise. Replacing $12.1$ by $X_m\approx9$ in $X_m^2$, $K_B$, $K_N$ and in the factor $6.2+X_m$ of $\mathrm{Err}_G$, replacing $13.4K_B\zeta$ by $K_B^2\zeta$, and dropping the redundant $K_N^2$ term in the $M_{t-1}$ bound (the remaining walk mass is already charged $X_m^2$) gives the thresholds
+$10^{-37.17}$ ($t=4$), $10^{-42.58}$ (5), $10^{-45.61}$ (6), $10^{-51.28}$ (7), $10^{-54.33}$ (8), $10^{-60.18}$ (9), $10^{-63.25}$ (10), $10^{-69.50}$ (11), $10^{-72.99}$ (12), i.e.\ about $0.8$--$1.4$ orders better; with the same one-order margin the quoted constants improve to $c_5=10^{-44}$, $c_6=10^{-47}$, $c_7=10^{-53}$, $c_8=10^{-56}$, $c_9=10^{-62}$, $c_{10}=10^{-65}$, $c_{11}=10^{-71}$, $c_{12}=10^{-74}$ ($c_4=10^{-39}$ unchanged), and uniformly
+\[c_t=10^{-(4.3t+24)}\qquad(4\le t\le200;\ \text{worst normalised total }-0.097\text{ at }t=51\text{ after the correction of Remark~\ref{rem:rho7}}).\]
+These are \emph{candidates}: the changes are elementary but have not been independently checked.
+
+\subsection{Splitting $\rho$ (candidate)}\label{sec:split}
+The single quantity $\rho(v)$ of (I4) plays three different roles. Define, pointwise at $v\in C$,
+\begin{align*}
+\sigma(v)&:=20\eta+\zeta+2t\eps+b_{t-1}(v)\ \ge\ 1-\kappa_{t-1}(v),\\
+\tau(v)&:=\lambda_C+36\eta+\zeta+4t\eps+b_{t-1}(v)+b_t(v)\ \ge\ |\kappa_t(v)-2|,\\
+\nu(v)&:=\rho(v)\ \ge\ \Delta^{1-t}\big(k_{\ge t+1}(v)+|C\cap N_t(v)\setminus B|\big).
+\end{align*}
+The first follows from the proof of (I4): $k_{t-1}(v)\ge\sum_Bm/\Dp-|\Bad\cap N_{t-1}|$ and (I2), with $8\eps'\le\eta$. For the second, $\kappa_t\ge(|B|-|\Bad\cap N_t|)/\Delta^{t-1}\ge2-36\eta-4t\eps-b_t$, and $\kappa_t\le|C|/\Delta^{t-1}-\kappa_{t-1}\le2+\lambda_C+\sigma$. The third is (I4) itself; note $\nu=\lambda_C+\sigma+(36\eta+4t\eps+b_t)$. Since $x(v,w)-x^*=9(a-\tau^*)-3(\kappa_{t-1}(v)-1)-2(\kappa_{t-1}(w)-1)+(\kappa_t(w)-2)$ on both classes,
+\[|x-x^*|\le9|a-\tau^*|+3\sigma(v)+2\sigma(w)+\tau(w),\]
+which replaces $3\rho(v)+4\rho(w)$ in all of Lemma~\ref{lem:Mbounds} (with neighbour averages of $2\sigma+\tau$ in place of $4R_\cdot$, averaged exactly as in (I5)). In addition, the walk-mass loss in the $M_{t-1}$ bound is $\sigma+\zeta+d$, $X_m=9+\lambda_C+3\sigma_{\max}$ with $\sigma_{\max}:=20\eta+\zeta+2t\eps+\beta_0$, and in Lemma~\ref{lem:Pt} the term $2\rho(v)+R_{t-1}(v)$ becomes $\sigma(v)+\nu(v)+R^\sigma_{t-1}(v)$ (the lower count uses $\kappa_{t-1}$ at $v$ and at each $x$; the non-class mass is $\nu$). $\mathrm{Err}_G$ keeps $\nu$, since it needs $k_{\ge t+1}$.
+
+With these changes on top of the sharpening above (\texttt{split\_table.py}, \texttt{uniform\_split.py}; flag \texttt{SPLIT} in \texttt{tstab\_t\_budget.py}, default off) the thresholds become (after the correction of Remark~\ref{rem:rho7}) $10^{-36.65}$ ($t=4$), $10^{-41.96}$ (5), $10^{-45.21}$ (6), $10^{-50.74}$ (7), $10^{-53.98}$ (8), $10^{-59.71}$ (9), $10^{-62.93}$ (10), $10^{-69.11}$ (11), $10^{-72.72}$ (12), and the candidate constants (one order below the threshold, rechecked there) are
+\[c_4=10^{-38},\ c_5=10^{-43},\ c_6=10^{-47},\ c_7=10^{-52},\ c_8=10^{-55},\ c_9=10^{-61},\ c_{10}=10^{-64},\ c_{11}=10^{-71},\ c_{12}=10^{-74}.\]
+The uniform candidate stays $10^{-(4.3t+24)}$ for $4\le t\le200$ (worst normalised total now $-0.136$, at $t=55$); $10^{-(4.2t+24)}$ fails at $t=15$. For $t=3$, the same split applied to the budget of Section~\ref{sec:t3} ($\sigma=18\eta+\zeta+b_2$, $\tau=\lambda_C+32\eta+\zeta+b_2+b_3$; the $\rho$-terms coming from $\sum(p-1)$, non-geodesic walks, the non-target mass in Lemma~\ref{lem:P3} and $\mathrm{Err}_G$ are kept as $\nu=\rho$) moves the threshold (after the correction of Remark~\ref{rem:rho7}) from $10^{-35.48}$ to $10^{-34.99}$ ($\zeta=\eps^{0.8325}$) and from $10^{-43.71}$ to $10^{-43.05}$ ($\zeta=\eps^{2/3}$): candidates $10^{-35}$ (budget $-0.004$ there, a very thin margin; $-0.061$ before the correction) and $10^{-43}$; the first carries the same caveat on Lemma~\ref{lem:DS}(3) as $10^{-36}$ in Theorem~\ref{thm:t3}. The gain is about $0.5$--$0.7$ orders. After the split, at $t=4$, $P\approx340\eta$, of which $2(t-1)e_P\approx119\eta$ and $\sigma+\nu+R^\sigma\approx182\eta$; within $\sigma$ the term $1.2\beta_0\approx22\eta$ (from $|\Bad|\le(44\eps/\zeta)\Delta^{t-1}$) is now as large as the $20\eta$. Further gains need better control of $\Bad$ or of $e_P$, not more splitting.
+
+%======================================================================
+\section{The two-point barrier}
+\label{sec:barrier}
+For $t=3$ and the formal array $\{\Delta,\Delta-1,\Delta-1;1,1,\Delta/2\}$ (valencies $k_0=1$, $k_1=\Delta$, $k_2=\Delta(\Delta-1)$, $k_3=2(\Delta-1)^2$, so $n=3\Delta^2-3\Delta+3$ and $n\Delta/2=\frac32\Delta^3-O(\Delta^2)$ edges), the intersection numbers are, by exact symbolic computation (\texttt{pk\_sym.py}):
+\begin{gather*}
+p^3_{12}=p^3_{13}=\tfrac\Delta2,\quad p^1_{12}=p^2_{13}=\Delta-1,\quad p^3_{22}=\tfrac{\Delta^2}4,\quad p^2_{22}=\tfrac{(\Delta-2)(\Delta+1)}2,\quad p^0_{22}=\Delta(\Delta-1),\\
+p^3_{23}=\tfrac{3\Delta(\Delta-2)}4,\quad p^2_{23}=\tfrac{\Delta(\Delta-1)}2,\quad p^1_{23}=(\Delta-1)^2,\quad
+p^3_{33}=\tfrac{(\Delta-2)(5\Delta-2)}4,\quad p^2_{33}=\tfrac{3(\Delta-2)(\Delta-1)}2,\\ p^1_{33}=(\Delta-1)^2,\quad p^0_{33}=2(\Delta-1)^2,
+\end{gather*}
+and the remaining ones are $0$, $1$, $\Delta$ or $\Delta-1$. Writing $\Delta=2k$, each is a nonnegative integer (e.g.\ $p^3_{23}=3k(k-1)$, $p^3_{33}=(k-1)(5k-1)$, $p^2_{33}=3(k-1)(2k-1)$).
+\begin{proof}[Proof of Theorem~\ref{thm:barrier}]
+The formulas are polynomial identities derived from the array by the standard recurrences $p^k_{1j}$ from $b_i,c_i$ and $A_1A_j=b_{j-1}A_{j-1}+a_jA_j+c_{j+1}A_{j+1}$, computed symbolically; nonnegativity and integrality for $\Delta=2k$ are immediate from the displayed forms. The vertex count is $\sum_ik_i$, and $c_1=c_2=1$ gives girth $\ge5$. $O_4$ is distance-regular with array $\{4,3,3;1,1,2\}$ and has diameter $3$, so any two of its edges are within distance $3$ in $L(O_4)$, i.e.\ $E(O_4)$ is a clique of $L(O_4)^3$. The consequence is then formal: the array provides a consistent assignment of all two-point counts.
+\end{proof}
+\begin{remark}
+The formal array is excluded, for exact distance-regular graphs, by integrality of eigenvalue multiplicities (only $\Delta=4$ survives for $\Delta\le1000$) and by the Krein condition $q^2_{33}\ge0$, which fails for all even $\Delta\ge8$. Neither is robust under $o(1)$ perturbations; the point of Sections~\ref{sec:krein}--\ref{sec:gent} is a version of the Krein obstruction that \emph{is} robust, because it is first order and tested on the clique core of an arbitrary graph. Theorem~\ref{thm:barrier} explains why three-point information (the statistic $a(v,w)$) is unavoidable.
+\end{remark}
+
+%======================================================================
+\section{Computations and audits}
+\label{sec:audit}
+All scripts and logs are in the supplementary material (dossier \texttt{erdos-934-distance-t-edge-cliques}, folders \texttt{scripts/} and \texttt{scripts/gen\_t/}).
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Exact audits of every deterministic inequality.} For $t=3$: $537{,}716$ exact checks (rational arithmetic) of the inequalities of Sections~\ref{sec:inputs}--\ref{sec:t3} at every core root of $O_4$, $PG(2,q)$ incidence graphs ($q=2,3$), the truncated Witt graph, perturbations with deleted $H$-edges, and random greedy cliques. The independent verifier wrote its own code and ran $5{,}753{,}493$ further checks. For general $t$: $4{,}142{,}858$ exact checks of Lemmas~\ref{lem:gapprox}--\ref{lem:Mbounds} at $t=4$ (generalised quadrangles $GQ(2,2)$ and $W(3)$ via incidence graphs, $O_4$, blow-ups $C_9[s]$, greedy cliques in $O_5$, perturbed and random instances; $591$ root audits with a nonempty balanced set), plus sanity runs at $t=3$ and $t=5$. No violation was found.
+\item \textbf{Stability lemmas.} About $55{,}000$ root audits of Lemmas~\ref{lem:facts}--\ref{lem:S} and $160{,}701$ root audits of Lemma~\ref{lem:master} at non-maximum roots.
+\item \textbf{Budgets.} The totals are evaluated by explicit formulas in high precision (\texttt{tstab\_budget.py} for $t=3$; \texttt{tstab\_t\_budget.py}, \texttt{tstab\_t\_odd.py}, \texttt{odd\_family.py}, \texttt{t\_table.py}, \texttt{uniform\_ct.py}, \texttt{sharp\_table.py} for $t\ge4$). Polynomial tests are certified with exact rational arithmetic.
+\item \textbf{Formal values.} \texttt{check\_formal.py}, \texttt{krein\_t.py}, \texttt{phi\_lp.py} (120-digit and exact computations on the formal arrays, $t\le12$).
+\end{itemize}
+Audits check inequalities on finite instances; they do not replace the proofs, and the hand-derived constants of Lemma~\ref{lem:DS}(3) and of (S4$'$)--(S6$'$) at non-maximum roots are not machine-audited.
+
+%======================================================================
+\section{Limitations}
+\label{sec:limits}
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{The constants are tiny.} The improvement $10^{-11}$ at $t=3$ leaves essentially the whole interval $[\frac{253}{225},\frac32]$ open. The size is governed by $\eta\approx\eps^{\alpha/6}$ against a margin of order $4^{-t}$; better constants need a stability lemma with a better exponent, not only better bookkeeping.
+\item \textbf{Verification status.} Theorem~\ref{thm:t3} has been re-derived by an independent AI verifier with its own code, and the AI reviewer found no remaining gaps; it has not been refereed by a human. Theorem~\ref{thm:allt} (all quoted $c_t$, $4\le t\le12$, and the uniform $10^{-(4.4t+25)}$ for $t\le200$) was likewise re-derived and re-checked by the independent AI verifier, with the caveats that the general-$t$ stability and globalisation constants are hand-derived and that the balanced set $B$ is rarely nonempty in the small audit instances; it has not been peer reviewed. The soft-balance constants of Section~\ref{sec:tgenl2} ($c_t=10^{-(1.25t+7)}$, $4\le t\le200$), now the values stated in Theorem~\ref{thm:allt}, were likewise re-derived and re-checked by the independent AI verifier. Its caveats: $B$ is rarely nonempty on true cliques for $t\ge6$, and DS(3), DS(5) and the non-maximum-root averaging of Lemma~$P_t$'s $D$-set term are hand-proved. This has not been peer reviewed. The constants of Section~\ref{sec:sqf} ($c_t=10^{-(0.62t+8)}$, now the values stated in Theorem~\ref{thm:allt}) and Proposition~\ref{prop:barrier} were re-derived and re-checked by the independent AI verifier (\texttt{verify/VERDICT7.md}), which also found the error in Lemma~\ref{lem:gapprox} corrected in Remark~\ref{rem:rho7}; every constant was recomputed after that correction. Not peer reviewed. The barrier applies only in the error model of the remark after Proposition~\ref{prop:barrier}. The $t=3$ constant $10^{-9}$ suggested by the general-$t$ per-root bounds is only a lead and is not claimed. The sharpened constants of Section~\ref{sec:sharp} are candidates and have not been independently checked.
+\item \textbf{Hand-derived constants.} The constants $20,44,64$ of Lemma~\ref{lem:DS}(3), the constants in (S4$'$)--(S6$'$) at non-maximum roots, and the averaging steps (I5) are proved by hand and checked by re-derivation, not by machine. The core-based constant $10^{-36}$ relies on the degree-deficit constant of Lemma~\ref{lem:DS}(3) being at most about $107$ (about $123$ before the correction of Remark~\ref{rem:rho7}), and $10^{-44}$ does not; the constant $10^{-11}$ of Theorem~\ref{thm:t3} needs the degree-deficit constant to be at most about $116.5$ (previously $126.69$); Lemma~\ref{lem:K3} gives $20.01$, and the computation uses $44$. The weighted constant $10^{-17}$ survives the constant $132$ (budget $-0.023$ with $\theta=1/5$; break-even about $141$, after the correction).
+\item \textbf{Uniformity in $t$.} For $t>200$ only existence of $c_t>0$ is proved; we expect $c_t=10^{-(0.62t+8)}$ to hold for all $t$ (the normalised budget tends to $-1$), but we did not write a tail argument. Any test argument of the present type yields only $c_t=O(4^{-t})$ (Proposition~\ref{prop:barrier} and the error model stated after it); a constant independent of $t$, or one decaying only polynomially, would need an argument outside that model.
+\item \textbf{Formal values.} Lemma~\ref{lem:formal} is used only to identify the limits of the proven bounds and for the side results; the limiting Krein functional statements for $t\le12$ were verified numerically to high precision, and the general-$t$ moment formulas rest on the two-state-chain argument.
+\end{itemize}
+
+\paragraph{Acknowledgements and AI disclosure.}
+Most of the mathematics, code and text of this draft was produced with AI assistance: an AI research agent derived the arguments and wrote the scripts; a separate AI model (``Neon'') acted as an adversarial reviewer and contributed the degree-4 test for $t=3$, the vertex-count form of Lemma~\ref{lem:DS}, and several corrections; an independent AI verifier re-derived the $t=3$ chain with its own code. All findings of the reviewer and the verifier are incorporated and credited in the supplementary notes. The human author(s) are responsible for the decision to release this draft; it has not been peer reviewed.
+
+\begin{thebibliography}{99}
+\bibitem{ACKJT} A.~Abiad, G.~Coutinho, H.~Kumar, E.~Juliano, M.~Tait, Clique and chromatic numbers of graph powers: spectral bounds and anticodes, arXiv:2610.13852 (2026).
+\bibitem{BIRS} A.~Chan, G.~Coutinho, C.~Godsil, H.~Zhan (organisers), Algebraic Graph Theory and Applications, BIRS workshop 25w5432, October 12--17, 2025, final report, Section~3 (Working group~1: Spectral approach to distance-$t$ (strong) cliques), \url{https://www2.birs.ca/workshops/2025/25w5432/report25w5432.pdf}.
+\bibitem{CCJK} S.~Cambie, W.~Cames van Batenburg, R.~de Joannis de Verclos, R.~J.~Kang, Maximizing line subgraphs of diameter at most $t$, SIAM J.\ Discrete Math.\ 36(2) (2022) 939--950, doi:10.1137/21M1437354; arXiv:2103.11898 (as ``Maximising\dots'').
+\bibitem{CvBK} W.~Cames van Batenburg, S.~Korsky, Asymptotically attaining the Moore bound, arXiv:2608.03965 (2026).
+\bibitem{CGTT} F.~R.~K.~Chung, A.~Gy\'arf\'as, Zs.~Tuza, W.~T.~Trotter, The maximum number of edges in $2K_2$-free graphs of bounded degree, Discrete Math.\ 81(2) (1990) 129--135, doi:10.1016/0012-365X(90)90144-7.
+\bibitem{DSN} M.~D\k{e}bski, M.~\'Sleszy\'nska-Nowak, $t$-strong cliques and the degree-diameter problem, SIAM J.\ Discrete Math.\ 35(4) (2021) 3017--3029, doi:10.1137/21M1406970. (An extended abstract with the same title appeared in Acta Math.\ Univ.\ Comenian.\ 88(3) (2019) 1057--1061, as cited in~\cite{CCJK,BIRS}.)
+\bibitem{EP934} Erd\H{o}s Problems, Problem \#934, \url{https://www.erdosproblems.com/934} (accessed 6 December 2026).
+\bibitem{HdJK} E.~Hurley, R.~de Joannis de Verclos, R.~J.~Kang, An improved procedure for colouring graphs of bounded local density, in: Proc.\ 2021 ACM-SIAM Symposium on Discrete Algorithms (SODA), 2021, pp.~135--148, doi:10.1137/1.9781611976465.10; journal version Adv.\ Comb.\ 2022:7, doi:10.19086/aic.2022.7.
+\bibitem{KMP} H.~Kumar, B.~Mohar, S.~Pragada, An improved bound for the strong clique index of graphs, arXiv:2607.02698 (2026).
+\bibitem{MR} M.~Molloy, B.~Reed, A bound on the strong chromatic index of a graph, J.\ Combin.\ Theory Ser.\ B 69(2) (1997) 103--109, doi:10.1006/jctb.1997.1724.
+\end{thebibliography}
+\end{document}
