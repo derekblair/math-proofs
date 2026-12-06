@@ -6,6 +6,7 @@
 from mpmath import mp, mpf, cbrt, sqrt
 mp.dps=max(mp.dps,40)
 SHARP=False
+SPLIT=False   # candidate: split rho into sigma (kappa_{t-1} deficit), tau (|kappa_t - 2|), nu (= rho, non-class mass); see paper Sec. 'split'
 def quantities(t, eps, alpha):
     eps=mpf(eps); zeta=eps**alpha; epsp=eps+mpf('1.5')*sqrt(zeta); eta=cbrt(epsp)
     invD=2*eps                                     # DS step 1
@@ -16,12 +17,23 @@ def quantities(t, eps, alpha):
     rho=lamC+56*eta+zeta+6*t*eps+bl+bt             # (2.3) average
     Rt1=rho; Rt=mpf('3.1')*rho; R1=rho             # (2.7)
     d=(t-1)*bl+(t-3)*zeta                          # (2.8) D-set, normalised by Δ^{t-1}
+    # SPLIT (candidate). Pointwise: sigma(v) := 20eta+zeta+2t eps+b_{t-1}(v) >= 1-kappa_{t-1}(v)  [Σ_B m/Δ' and 8eps'<=eta];
+    # tau(v) := lamC+36eta+zeta+4t eps+b_{t-1}(v)+b_t(v) >= |kappa_t(v)-2|  [|B|-|Bad∩N_t| below; |C|-k_{t-1} above];
+    # nu(v) := rho(v) >= Δ^{1-t}(k_{>=t+1}+|C∩N_t\B|).  Averages below; neighbour averages as (2.7): R_1,R_{t-1} <= avg, R_t <= 3.1 avg.
+    sig=20*eta+zeta+2*t*eps+bl
+    tau=lamC+36*eta+zeta+4*t*eps+bl+bt
+    sig_max=20*eta+zeta+2*t*eps+beta0
+    # per-root deviation terms (|x - x*| <= 9|a-tau*| + 3 sigma(v) + 2 sigma(w) + tau(w)):
+    devN=(3*sig+2*sig+tau) if SPLIT else (3*rho+4*Rt1)            # on N (w at level t-1), averaged
+    devB=(mpf('6.3')*sig+mpf('3.1')*(2*sig+tau)) if SPLIT else (mpf('6.3')*rho+4*Rt)   # on B (|B|<=2.1, R_t<=3.1 avg)
+    dev1=(18*sig+6*(2*sig+tau)) if SPLIT else (18*rho+24*R1)       # M_1 (x <= 9a-3+dev, times 6)
+    kap=sig if SPLIT else rho                                      # 1-kappa_{t-1}(v) and walk-mass loss in M_{t-1}
     xB=6*mpf(-0.5)**t; xN=6*mpf(-0.5)**(t-1)
     aB=mpf(1)/3+mpf(2)/3*mpf(-0.5)**t
     # Lemma P_t (3.1)-(3.4)
     delta=mp.expm1((t-1)*mp.log1p(2*eta+zeta))   # E934-7 6a: no cancellation at large t
     eP=invD+mpf('12.8')*epsp+omega+mpf('4.8')*eta+mpf('6.5')*zeta
-    P=2*(mpf('3.1')*delta+(t-1)*eP)+2*rho+Rt1+zeta+mpf('1.01')*invD+6*aB*eta
+    P=2*(mpf('3.1')*delta+(t-1)*eP)+((sig+rho+sig) if SPLIT else (2*rho+Rt1))+zeta+mpf('1.01')*invD+6*aB*eta
     side=dict(eps=eps<=mpf(1)/60, zeta=zeta<=mpf(1)/20, eta=eta<=mpf(1)/60, sc=mpf('3.5')*epsp+mpf('1.4')*zeta<=mpf('0.2')*eta,
               lamC=lamC<=mpf('0.1'), beta0=beta0<=mpf('0.5'), Dlarge=invD<=mpf(1)/324)
     return locals()
@@ -31,23 +43,24 @@ def sums(q):
     # SHARP (paper, candidate): |x| <= Xm := 9 + lamC + 3*rho_max instead of 12.1, using kappa_{t-1}(v) >= 1 - rho(v),
     # kappa_t(w) - 2 kappa_{t-1}(w) <= |C|/Δ^{t-1} <= 3 + lamC, and rho(v) <= rho_max := lamC+56eta+zeta+6t eps+2 beta0 (b_m(v) <= beta0 pointwise).
     if SHARP:
-        rho_max=lamC+56*eta+zeta+6*t*eps+2*q['beta0']; Xm=9+lamC+3*rho_max
+        rho_max=lamC+56*eta+zeta+6*t*eps+2*q['beta0']; Xm=9+lamC+3*(q['sig_max'] if SPLIT else rho_max)
     else:
         Xm=mpf('12.1')
     X2=Xm**2; KB=Xm+abs(xB); KN=Xm+abs(xN); gx=mpf('6.2')+Xm
     # (4.0) M_0 upper
     M0u=(6+lamC)**2
     # (4.1) M_1 lower (edge lemma_t)
-    M1l=9*(1-zeta-bl)-54*(epsp+(t-1)*zeta)-18*rho-24*R1
+    devN,devB,dev1,kap=q['devN'],q['devB'],q['dev1'],q['kap']
+    M1l=9*(1-zeta-bl)-54*(epsp+(t-1)*zeta)-dev1
     # (4.2) M_{t-1} upper
-    Mt1u=xN**2+(X2-xN**2+(0 if SHARP else KN**2))*(rho+zeta+d)+KN*(9*P+3*rho+4*Rt1)
+    Mt1u=xN**2+(X2-xN**2+(0 if SHARP else KN**2))*(kap+zeta+d)+KN*(9*P+devN)
     # (4.3) M_t upper
     lamB=19*eta+zeta+8*epsp+2*t*eps+mpf('0.6')*bt+d
-    Mtu=xB**2+(X2-xB**2)*lamB+KB*(mpf('0.5')+eta)*(9*P+mpf('6.3')*rho+4*Rt)+(KB if SHARP else mpf('13.4'))*KB*zeta
+    Mtu=xB**2+(X2-xB**2)*lamB+KB*(mpf('0.5')+eta)*(9*P+devB)+(KB if SHARP else mpf('13.4'))*KB*zeta
     # (4.4) M_{t+1} lower
     SN=1-19*eta-zeta-8*epsp-2*t*eps-bl-mpf('0.6')*bt
     SB=1-10*eta-2*eps-2*bt
-    Mt2l=(mpf('0.5')-eta)*(1-zeta)*(xN**2*SN+xB**2*SB)-xN**2*d-abs(xN)*(9*P+3*rho+4*Rt1)-abs(xB)*(mpf('0.5')+eta+zeta)*(9*P+mpf('6.3')*rho+4*Rt)
+    Mt2l=(mpf('0.5')-eta)*(1-zeta)*(xN**2*SN+xB**2*SB)-xN**2*d-abs(xN)*(9*P+devN)-abs(xB)*(mpf('0.5')+eta+zeta)*(9*P+devB)
     cD=(2**(t+3)+6)*mpf('1.01')*q['invD']
     errG_unit=gx*(cD+6*rho)                # (1.4) per unit of Σ|c_j|
     return dict(M0u=M0u,M1l=M1l,Mt1u=Mt1u,Mtu=Mtu,Mt2l=Mt2l,errG_unit=errG_unit)

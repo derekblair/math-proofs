@@ -24,7 +24,7 @@
 \newcommand{\one}{\mathbf{1}}
 \newcommand{\cN}{\mathcal{N}}
 \newcommand{\cB}{\mathcal{B}}
-\newcommand{\pend}{\textbf{[pending verification]}}
+\newcommand{\aiver}{\textbf{[independently AI-verified, not peer reviewed]}}
 
 \title{Beating $\tfrac32\Delta^t$ for distance-$t$ edge cliques:\\
 a Krein--Schur positivity argument for Erd\H{o}s Problem \#934}
@@ -46,11 +46,11 @@ The proof combines (i) a stability version of the CCJK counting argument, global
 (ii) a positivity test: for the Gram matrix $G_\psi$ of the functions $x\mapsto(-\tfrac12)^{d(v,x)}$ and any polynomial $h\ge 0$ on $[-1,1]$, the Schur product theorem gives $\tr\big((G_\psi\circ G_\psi)\,h(A/\Delta)\big)\ge0$; and
 (iii) a ``three-point'' stability lemma showing that, near the extremal value, this trace is first-order close to its value on the formal extremal intersection array, which is strictly negative (a robust form of a Krein condition violation).
 As side results we determine the minimal degree $t+1$ of a polynomial test that sees the extremal array, and we record a barrier: all two-point (distance-pattern) intersection numbers of the extremal array are nonnegative integers, so distance-pattern double counting alone cannot improve $\tfrac32$.
-The $t=3$ result has been independently re-derived by an AI verifier; the $t\ge4$ part is \pend.
+Both the $t=3$ and the $t\ge4$ results have been independently re-derived by an AI verifier with its own code; neither has been peer reviewed.
 \end{abstract}
 
 \paragraph{Status and AI-assistance disclosure.}
-This manuscript was drafted with substantial assistance from AI systems. The arguments, scripts and numerical certificates were produced in an AI-assisted workflow (an AI research agent, a separate AI reviewer, and an independent AI verifier that re-derived the $t=3$ chain with its own code). No human referee has checked the proofs. The $t=3$ theorem (Theorem~\ref{thm:t3}) has been independently re-derived and machine-audited by that AI verifier; the $t\ge4$ theorem (Theorem~\ref{thm:allt}) is \pend. Several constants inherited from the stability lemmas are hand-derived and flagged as such in the text. Readers should treat all claims accordingly.
+This manuscript was drafted with substantial assistance from AI systems. The arguments, scripts and numerical certificates were produced in an AI-assisted workflow (an AI research agent, a separate AI reviewer, and an independent AI verifier that re-derived the $t=3$ chain and, separately, the general-$t$ chain with its own code). No human referee has checked the proofs. The $t=3$ theorem (Theorem~\ref{thm:t3}) has been independently re-derived and machine-audited by that AI verifier; so has the $t\ge4$ theorem (Theorem~\ref{thm:allt}), including every quoted $c_t$, with the caveats stated in Section~\ref{sec:gent}. Several constants inherited from the stability lemmas are hand-derived and flagged as such in the text. Readers should treat all claims accordingly.
 
 \tableofcontents
 
@@ -59,20 +59,20 @@ This manuscript was drafted with substantial assistance from AI systems. The arg
 \label{sec:intro}
 
 \subsection{The problem}
-Let $G$ be a simple graph with maximum degree at most $\Delta$. For $t\ge1$, the graph $L(G)^t$ has vertex set $E(G)$, and two distinct edges are adjacent if some path in $G$ containing both has at most $t+1$ edges; equivalently, the distance in $G$ between their closest endpoints is at most $t-1$. A clique in $L(G)^t$ is a set $H\subseteq E(G)$ of edges any two of which satisfy this condition. Write
+Let $G$ be a simple graph with maximum degree at most $\Delta$. For $t\ge1$, the graph $L(G)^t$ has vertex set $E(G)$, and two distinct edges are adjacent if some path in $G$ containing both has at most $t+1$ edges; equivalently, the distance in $G$ between their closest endpoints is at most $t-1$ (as in~\cite{DSN,CCJK}). A clique in $L(G)^t$ (a \emph{$t$-strong clique}) is a set $H\subseteq E(G)$ of edges any two of which satisfy this condition. Erd\H{o}s and Ne\v{s}et\v{r}il asked for the minimal $h_t(\Delta)$ such that every graph with $h_t(\Delta)$ edges and maximum degree at most $\Delta$ contains two edges at distance at least $t$; this is Erd\H{o}s Problem \#934~\cite{EP934}. Equivalently, $h_t(\Delta)-1$ is the largest number of edges of a graph of maximum degree at most $\Delta$ whose line graph has diameter at most $t$~\cite{CCJK}. Write
 \[
-h_t(\Delta):=\max\{\omega(L(G)^t): \Delta(G)\le \Delta\}.
+\omega_t(\Delta):=\max\{\omega(L(G)^t): \Delta(G)\le \Delta\},
 \]
-Erd\H{o}s Problem \#934 \cite{EP934} asks for the behaviour of $h_t(\Delta)$. A Moore-type bound shows $h_t(\Delta)\le(2+o(1))\Delta^t$; constructions show $h_t(\Delta)\ge(1-o(1))\Delta^t$.
+so that $h_t(\Delta)-1\le\omega_t(\Delta)$; all our upper bounds are for $\omega_t(\Delta)$. It is easy to see that $h_t(\Delta)\le2\Delta^t$~\cite{CCJK,EP934}, and $\liminf_{\Delta\to\infty}h_t(\Delta)/\Delta^t\ge1$ for every $t\ge2$~\cite{CvBK}.
 
 \subsection{History}
 \begin{itemize}[leftmargin=1.5em]
-\item $t=1$: trivially $\omega(L(G))\le\max(\Delta,3)$. $t=2$: cliques in $L(G)^2$ are the \emph{strong cliques}, and the bound $\omega(L(G)^2)\le\tfrac54\Delta^2$ (tight for blow-ups of $C_5$) is due to Chung, Gy\'arf\'as, Tuza and Trotter~\cite{CGTT}. This is the clique analogue of the Erd\H{o}s--Ne\v{s}et\v{r}il strong edge-colouring conjecture, on which there is a large literature (e.g.~\cite{MR,HdJK}).
-\item General $t$: D\k{e}bski and \'Sleszy\'nska-Nowak~\cite{DSN} proved $1.75\Delta^t+O(\Delta^{t-1})$ in general and $\Delta^t+O(\Delta^{t-1})$ for bipartite $G$.
-\item Cambie, Cames van Batenburg, de Joannis de Verclos and Kang (CCJK)~\cite{CCJK} proved $\omega(L(G)^t)\le\tfrac32\Delta^t$ for all $t$, and $\Delta^t$ for $C_{2t+1}$-free $G$ (their Theorems 8 and 10). They also showed that their local counting argument is tight: the bound is attained by the local configuration at a vertex for even $\Delta$, so beating $\tfrac32$ requires global information.
-\item Kumar, Mohar and Pragada (KMP)~\cite{KMP} disproved conjectures of CCJK at $t=3$ by showing $\liminf h_3(\Delta)/\Delta^3\ge 253/225$, using the Odd graph $O_4$ and the truncated Witt graph; they state explicitly that $\tfrac32\Delta^t$ is still the best known upper bound for $t\ge3$, and ask whether $h_3(\Delta)\le\frac{253}{225}\Delta^3$.
-\item Cames van Batenburg and Korsky~\cite{CvBK} constructed graphs with $(1-o(1))\Delta^t$ edges whose line graph has diameter at most $t$, i.e.\ $h_t(\Delta)\ge(1-o(1))\Delta^t$.
-\item The BIRS workshop 25w5432 (2025) listed \emph{sharp eigenvalue bounds for $\omega(L(G)^t)$} as an open problem~\cite{BIRS}. Recent spectral work~\cite{ACKJT} gives eigenvalue and Delsarte-type bounds for distance-regular graphs, but no uniform constant below $\tfrac32$.
+\item $t\le2$: $h_1(\Delta)=\Delta+1$. Erd\H{o}s and Ne\v{s}et\v{r}il, and independently Bermond, Bond, Paoli and Peyrat, conjectured $h_2(\Delta)\le\frac54\Delta^2+1$ (tight for blow-ups of $C_5$); this was proved by Chung, Gy\'arf\'as, Tuza and Trotter~\cite{CGTT} (see~\cite{CCJK,EP934}). For cliques the question is harder: $\omega(L(G)^2)$ is the \emph{strong clique index}, Faudree, Gy\'arf\'as, Schelp and Tuza conjectured $\omega(L(G)^2)\le\frac54\Delta^2$, and the best bound is $\frac{2607}{1987}\Delta^2$ due to Kumar, Mohar and Pragada~\cite{KMP}, improving $\frac43\Delta^2$ of Faron and Postle (see~\cite{KMP}). This is the clique analogue of the Erd\H{o}s--Ne\v{s}et\v{r}il strong edge-colouring conjecture $\chi(L(G)^2)\le\frac54\Delta^2$, on which there is a large literature (e.g.~\cite{MR,HdJK}).
+\item General $t$: D\k{e}bski and \'Sleszy\'nska-Nowak~\cite{DSN} proved $\omega(L(G)^t)\le1.75\Delta^t+O(\Delta^{t-1})$ in general and $\Delta^t+O(\Delta^{t-1})$ for bipartite $G$.
+\item Cambie, Cames van Batenburg, de Joannis de Verclos and Kang (CCJK)~\cite{CCJK} proved $\omega(L(G)^t)\le\tfrac32\Delta^t$ for all $t$ (their Theorem~8, which gives $h_t(\Delta)\le\frac32\Delta^t+1$), and a bound of at most $\Delta^t$ for $C_{2t+1}$-free $G$ (their Theorem~10). They note that the exact maximum in their local counting (Proposition~13) is $\sum_{m=1}^{t-1}\Delta(\Delta-1)^{m-1}+\frac32\Delta(\Delta-1)^{t-1}$ and is attained for even $\Delta$, so beating $\tfrac32$ requires information beyond that local count. They conjectured $h_3(\Delta)\le\Delta^3-\Delta^2+\Delta+2$ and $h_t(\Delta)\le(1+o(1))\Delta^t$ for $t\ge3$.
+\item Kumar, Mohar and Pragada (KMP)~\cite{KMP} disproved both conjectures at $t=3$, showing $\liminf_{\Delta}h_3(\Delta)/\Delta^3\ge 253/225$ via the Odd graph $O_4$, the truncated Witt graph and a projective-plane construction; they state that the CCJK bound gives the best known upper bound on $h_t(\Delta)$ for $t\ge3$, and ask (their Problem~1.12) whether $h_3(\Delta)\le\frac{253}{225}\Delta^3$ for all sufficiently large $\Delta$.
+\item Cames van Batenburg and Korsky~\cite{CvBK} constructed, for every fixed $t\ge2$, graphs of maximum degree at most $\Delta$ with $(1+o(1))\Delta^t$ edges whose line graph has diameter at most $t$.
+\item Working group~1 of the BIRS workshop \emph{Algebraic Graph Theory and Applications} (25w5432, October 2025) posed ``Obtain sharp eigenvalue bounds for $\omega(L(G)^t)$'' as an open problem, listing $0.629^t\Delta^t$ (large $t$) and $\frac32\Delta^t$ as the best general bounds~\cite{BIRS}. Abiad, Coutinho, Kumar, Juliano and Tait~\cite{ACKJT} give spectral bounds for $\omega(L(G)^t)$ in terms of the signless Laplacian spectral radius, polynomial (expander-mixing) bounds, and a Delsarte LP bound for anticodes in distance-regular graphs; none of these is a uniform constant below $\tfrac32$ for all graphs.
 \end{itemize}
 A literature search (December 2026; arXiv, Semantic Scholar citations of~\cite{CCJK}, the problem's discussion forum, and general web search; Google Scholar could not be checked) found no upper bound below $\tfrac32\Delta^t$ for any $t\ge3$, and no use of Krein or Schur-product positivity for this problem.
 
@@ -85,7 +85,7 @@ For every graph $G$ with maximum degree at most $\Delta$,
 With the parameter choice $\zeta=\eps^{2/3}$ in Section~\ref{sec:t3} the same proof gives the constant $10^{-44}$, which does not depend on the hand-derived constant discussed in Remark~\ref{rem:DS3}; the constant $10^{-36}$ uses $\zeta=\eps^{0.832}$ and requires that constant to be at most about $123$ (we use $44$; an independent re-derivation gives about $37$).
 \end{theorem}
 
-\begin{theorem}[all $t\ge4$; \pend]\label{thm:allt}
+\begin{theorem}[all $t\ge4$; \aiver]\label{thm:allt}
 For every $t\ge4$ there is an explicit $c_t>0$ such that $\omega(L(G)^t)\le(\frac32-c_t)\Delta^t$ for every graph $G$ with $\Delta(G)\le\Delta$. One may take
 \[
 c_t = 10^{-(4.4t+25)}\qquad(4\le t\le 200),
@@ -93,11 +93,11 @@ c_t = 10^{-(4.4t+25)}\qquad(4\le t\le 200),
 and the sharper values in Table~\ref{tab:ct}, e.g.\ $c_4=10^{-39}$, $c_5=10^{-45}$, $c_6=10^{-48}$, $c_7=10^{-54}$, $c_8=10^{-57}$, $c_9=10^{-63}$, $c_{10}=10^{-66}$, $c_{11}=10^{-72}$, $c_{12}=10^{-75}$. For $t>200$ the existence of some $c_t>0$ is proved; the uniform formula is expected but not proved there.
 \end{theorem}
 
-The constants come from an explicit error budget: every inequality in the chain is written down with numerical constants and the final contradiction is a finite evaluation. Section~\ref{sec:sharp} records a cheap sharpening of this bookkeeping which gives, as a \emph{candidate} (not independently checked), $c_t=10^{-(4.3t+24)}$ for $4\le t\le200$.
+The constants come from an explicit error budget: every inequality in the chain is written down with numerical constants and the final contradiction is a finite evaluation. Section~\ref{sec:sharp} records cheap sharpenings of this bookkeeping which give, as \emph{candidates} (not independently checked), $c_t=10^{-(4.3t+24)}$ for $4\le t\le200$, $c_4=10^{-38}$, and $10^{-35}$ for $t=3$.
 
 \paragraph{Side results.}
 \begin{theorem}[minimal test degree]\label{thm:mindeg}
-Let $\Phi_t$ be the limiting Krein functional of the formal extremal array (Section~\ref{sec:krein}). For every polynomial $h\ge0$ on $[-1,1]$ of degree at most $t$, $\Phi_t(h)=4^{2t-1}h(1/4)\ge0$. For degree $t+1$ with leading coefficient $L$, $\Phi_t(h)=4^{2t-1}h(1/4)+9\cdot4^{t-2}L$, and $h_t(u)=(1-u)(1+u)^{t-2}(u-\tfrac14)^2$ gives $\Phi_t(h_t)=-9\cdot4^{t-2}<0$. Hence the minimal degree of a positivity test violated by the extremal array is exactly $t+1$; for even $t$, $u^t(1-u)$ is such a test.
+Let $\Phi_t$ be the limiting Krein functional of the formal extremal array (Section~\ref{sec:krein}). For every polynomial $h\ge0$ on $[-1,1]$ of degree at most $t$, $\Phi_t(h)=4^{2t-1}h(1/4)\ge0$. For degree $t+1$ with leading coefficient $L$, $\Phi_t(h)=4^{2t-1}h(1/4)+9\cdot4^{t-2}L$, and $\hat h_t(u)=(1-u)(1+u)^{t-2}(u-\tfrac14)^2$ gives $\Phi_t(\hat h_t)=-9\cdot4^{t-2}<0$. Hence the minimal degree of a positivity test violated by the extremal array is exactly $t+1$; for even $t$, $u^t(1-u)$ is such a test.
 \end{theorem}
 
 \begin{theorem}[two-point barrier, $t=3$]\label{thm:barrier}
@@ -273,7 +273,7 @@ For a polynomial $h=\sum_jc_ju^j$ define the \emph{formal per-root value} $V_t(h
 It is proportional to the limiting Krein functional $\Phi_t(h):=\lim_\Delta\sum_k m_kq^k_{ss}h(\theta_k/\Delta)$ of the formal array at the eigenvalue $s=-\Delta/2$: $\Phi_t=\frac{4^{2t-1}}{36}V_t$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:mindeg}]
-If $\deg h\le t$, $V_t(h)=\sum_jc_j\,36\cdot4^{-j}=36h(1/4)\ge0$. If $\deg h=t+1$ with leading coefficient $L=c_{t+1}$, $V_t(h)=36\sum_{j\le t}c_j4^{-j}+90\cdot4^{-t}L=36h(\frac14)+(90-36/4)4^{-t}L=36h(\frac14)+81\cdot4^{-t}L$. For $h_t=(1-u)(1+u)^{t-2}(u-\frac14)^2\ge0$ on $[-1,1]$: $h_t(\frac14)=0$, $L=-1$, so $V_t(h_t)=-81\cdot4^{-t}$, i.e.\ $\Phi_t(h_t)=-9\cdot4^{t-2}$. For even $t$, $u^t(1-u)\ge0$ on $[-1,1]$, $h(\frac14)=\frac34 4^{-t}$, $V_t=27\cdot4^{-t}-81\cdot4^{-t}=-54\cdot4^{-t}$.
+If $\deg h\le t$, $V_t(h)=\sum_jc_j\,36\cdot4^{-j}=36h(1/4)\ge0$. If $\deg h=t+1$ with leading coefficient $L=c_{t+1}$, $V_t(h)=36\sum_{j\le t}c_j4^{-j}+90\cdot4^{-t}L=36h(\frac14)+(90-36/4)4^{-t}L=36h(\frac14)+81\cdot4^{-t}L$. For $\hat h_t=(1-u)(1+u)^{t-2}(u-\frac14)^2\ge0$ on $[-1,1]$: $h_t(\frac14)=0$, $L=-1$, so $V_t(\hat h_t)=-81\cdot4^{-t}$, i.e.\ $\Phi_t(\hat h_t)=-9\cdot4^{t-2}$. For even $t$, $u^t(1-u)\ge0$ on $[-1,1]$, $h(\frac14)=\frac34 4^{-t}$, $V_t=27\cdot4^{-t}-81\cdot4^{-t}=-54\cdot4^{-t}$.
 \end{proof}
 \begin{remark}
 The moments $\Phi_t(u^p)$ of the formal array are $4^{2t-1-p}$ for $p\le t$ and $2^{2t-1}+(-1)^{t+1}2^{3t-2}(-\frac12)^p$ for $p\ge t+1$: the limiting functional has atoms at $1$ and $-\frac12$ plus a part supported on degrees $\le t-2$. For even $t$ the atom at $-\frac12$ is negative, i.e.\ $q^s_{ss}<0$ directly. At any fixed $\Delta$ the Krein inequality may hold (e.g.\ for $t=3$ it holds at $\Delta=8$ and fails from about $\Delta=16$); the robust per-root statement used here is first-order and $\Delta$-independent.
@@ -350,7 +350,7 @@ $1-\rho\le\kappa_{t-1}(v)\le1$, $2-\rho\le\kappa_t(v)\le2+2\rho$, and $k_{\ge t+
 \section{Three-point stability and the proof for $t=3$}
 \label{sec:t3}
 
-Here $t=3$, the test is $h_3(u)=(1-u^2)(u-\frac14)^2$, i.e.\ $c=(\frac1{16},-\frac12,\frac{15}{16},\frac12,-1)$, and the formal values are $S=(36,9,2.25,0.5625,1.40625)$ with $\sum_jc_jS_j=-\frac{81}{64}$. We use the $t=3$ constants of the verified chain (they differ slightly from the general-$t$ ones of Section~\ref{sec:inputs}): $\rho(v):=\lambda_C+50\eta+\zeta+b_2(v)+b_3(v)$, $\lambda_C:=6\eta_0+4.1\cdot15\eta_0+2000\eps+3/\Delta$, $\beta_0:=44\eps/\zeta+2000\eps$, $\bar b_1,\bar b_2\le1.2\beta_0$, $\bar b_3\le\beta_0$. The $G_\psi$-approximation costs $\mathrm{Err}_G\le3(2913/\Delta+124.2\bar\rho)$ in units of $\Delta^4/4096$.
+Here $t=3$, the test is $\hat h_3(u)=(1-u^2)(u-\frac14)^2$, i.e.\ $c=(\frac1{16},-\frac12,\frac{15}{16},\frac12,-1)$, and the formal values are $S=(36,9,2.25,0.5625,1.40625)$ with $\sum_jc_jS_j=-\frac{81}{64}$. We use the $t=3$ constants of the verified chain (they differ slightly from the general-$t$ ones of Section~\ref{sec:inputs}): $\rho(v):=\lambda_C+50\eta+\zeta+b_2(v)+b_3(v)$, $\lambda_C:=6\eta_0+4.1\cdot15\eta_0+2000\eps+3/\Delta$, $\beta_0:=44\eps/\zeta+2000\eps$, $\bar b_1,\bar b_2\le1.2\beta_0$, $\bar b_3\le\beta_0$. The $G_\psi$-approximation costs $\mathrm{Err}_G\le3(2913/\Delta+124.2\bar\rho)$ in units of $\Delta^4/4096$.
 
 \begin{lemma}[Lemma P, $t=3$]\label{lem:P3}
 For $w\in C\cap(N_2(v)\cup N_3(v))$,
@@ -382,7 +382,8 @@ All bounds of Lemma~\ref{lem:five} are linear in $(b_i,\rho,R_i,P)$, and the sig
 \end{proof}
 
 %======================================================================
-\section{General $t\ge4$ \pend}
+\section{General $t\ge4$ \aiver}
+\emph{Status.} An independent AI verifier re-derived every step of this section and re-checked every quoted constant of Table~\ref{tab:ct} and the uniform constant $10^{-(4.4t+25)}$ ($4\le t\le200$) with the test used in the table. Caveats: the stability constants of (S$'$) and of the globalisation (Section~\ref{sec:glob}) at general $t$ are hand-derived, and in the small audit instances the balanced set $B$ is rarely nonempty, so the class bounds on $\cB$ are exercised by few instances. Not peer reviewed.
 \label{sec:gent}
 
 Let $t\ge4$, $v\in C$, and use the inputs of Lemma~\ref{lem:inputs}. Classes: $\cN:=A_{t-1}\cap C$ with target $\tau_N=a_{t-1}$, and $\cB:=B\cap C$ with target $\tau_B=a_t$; let $L:=A_{t-1}\sqcup B$, $x_N:=6(-\frac12)^{t-1}=9\tau_N-3$, $x_B:=6(-\frac12)^t=9\tau_B-3$.
@@ -454,7 +455,7 @@ Average the bounds of Lemma~\ref{lem:Mbounds} over $v\in C$ (they are linear in 
 \end{proof}
 
 \begin{table}[ht]\centering
-\caption{Thresholds $\eps_0$ (largest $\eps$ with a negative budget, $\alpha$ optimised) and quoted constants $c_t$ (one full order below $\eps_0$). ``LP'' = certified per-$t$ five-term test. Theorem~\ref{thm:allt}, \pend.}\label{tab:ct}
+\caption{Thresholds $\eps_0$ (largest $\eps$ with a negative budget, $\alpha$ optimised) and quoted constants $c_t$ (one full order below $\eps_0$). ``LP'' = certified per-$t$ five-term test. Theorem~\ref{thm:allt}, \aiver.}\label{tab:ct}
 \begin{tabular}{@{}llll@{}}\toprule
 $t$ & test & $\eps_0$ & quoted $c_t$\\\midrule
 4 & $u^4(1-u)$ / LP & $10^{-39.04}$ / $10^{-37.96}$ & $10^{-39}$\\
@@ -477,7 +478,22 @@ The bound $|x|\le12.1$ is crude off the two classes. Since $0\le a\le1$, $\kappa
 using $b_{t-1}(v),b_t(v)\le|\Bad|/\Delta^{t-1}\le\beta_0$ pointwise. Replacing $12.1$ by $X_m\approx9$ in $X_m^2$, $K_B$, $K_N$ and in the factor $6.2+X_m$ of $\mathrm{Err}_G$, replacing $13.4K_B\zeta$ by $K_B^2\zeta$, and dropping the redundant $K_N^2$ term in the $M_{t-1}$ bound (the remaining walk mass is already charged $X_m^2$) gives the thresholds
 $10^{-37.17}$ ($t=4$), $10^{-42.58}$ (5), $10^{-45.61}$ (6), $10^{-51.28}$ (7), $10^{-54.33}$ (8), $10^{-60.18}$ (9), $10^{-63.25}$ (10), $10^{-69.50}$ (11), $10^{-72.99}$ (12), i.e.\ about $0.8$--$1.4$ orders better; with the same one-order margin the quoted constants improve to $c_5=10^{-44}$, $c_6=10^{-47}$, $c_7=10^{-53}$, $c_8=10^{-56}$, $c_9=10^{-62}$, $c_{10}=10^{-65}$, $c_{11}=10^{-71}$, $c_{12}=10^{-74}$ ($c_4=10^{-39}$ unchanged), and uniformly
 \[c_t=10^{-(4.3t+24)}\qquad(4\le t\le200;\ \text{worst normalised total }-0.10\text{ at }t=53).\]
-These are \emph{candidates}: the changes are elementary but have not been independently checked. At $t=4$ the remaining budget is dominated by the term $K_B(\frac12+\eta)\cdot9P$ in the $M_t$ bound, and $P$ is dominated by $3\rho$, i.e.\ by the $56\eta$ in $\rho$; separating the roles of $\kappa_{t-1}$ and $\kappa_t$ in $\rho$ is the next cheap target. Each factor $k$ gained in the $\eta$-coefficient is worth about $k^{6/\alpha}\approx k^{7}$ in $c_t$.
+These are \emph{candidates}: the changes are elementary but have not been independently checked.
+
+\subsection{Splitting $\rho$ (candidate)}\label{sec:split}
+The single quantity $\rho(v)$ of (I4) plays three different roles. Define, pointwise at $v\in C$,
+\begin{align*}
+\sigma(v)&:=20\eta+\zeta+2t\eps+b_{t-1}(v)\ \ge\ 1-\kappa_{t-1}(v),\\
+\tau(v)&:=\lambda_C+36\eta+\zeta+4t\eps+b_{t-1}(v)+b_t(v)\ \ge\ |\kappa_t(v)-2|,\\
+\nu(v)&:=\rho(v)\ \ge\ \Delta^{1-t}\big(k_{\ge t+1}(v)+|C\cap N_t(v)\setminus B|\big).
+\end{align*}
+The first follows from the proof of (I4): $k_{t-1}(v)\ge\sum_Bm/\Dp-|\Bad\cap N_{t-1}|$ and (I2), with $8\eps'\le\eta$. For the second, $\kappa_t\ge(|B|-|\Bad\cap N_t|)/\Delta^{t-1}\ge2-36\eta-4t\eps-b_t$, and $\kappa_t\le|C|/\Delta^{t-1}-\kappa_{t-1}\le2+\lambda_C+\sigma$. The third is (I4) itself; note $\nu=\lambda_C+\sigma+(36\eta+4t\eps+b_t)$. Since $x(v,w)-x^*=9(a-\tau^*)-3(\kappa_{t-1}(v)-1)-2(\kappa_{t-1}(w)-1)+(\kappa_t(w)-2)$ on both classes,
+\[|x-x^*|\le9|a-\tau^*|+3\sigma(v)+2\sigma(w)+\tau(w),\]
+which replaces $3\rho(v)+4\rho(w)$ in all of Lemma~\ref{lem:Mbounds} (with neighbour averages of $2\sigma+\tau$ in place of $4R_\cdot$, averaged exactly as in (I5)). In addition, the walk-mass loss in the $M_{t-1}$ bound is $\sigma+\zeta+d$, $X_m=9+\lambda_C+3\sigma_{\max}$ with $\sigma_{\max}:=20\eta+\zeta+2t\eps+\beta_0$, and in Lemma~\ref{lem:Pt} the term $2\rho(v)+R_{t-1}(v)$ becomes $\sigma(v)+\nu(v)+R^\sigma_{t-1}(v)$ (the lower count uses $\kappa_{t-1}$ at $v$ and at each $x$; the non-class mass is $\nu$). $\mathrm{Err}_G$ keeps $\nu$, since it needs $k_{\ge t+1}$.
+
+With these changes on top of the sharpening above (\texttt{split\_table.py}, \texttt{uniform\_split.py}; flag \texttt{SPLIT} in \texttt{tstab\_t\_budget.py}, default off) the thresholds become $10^{-36.46}$ ($t=4$), $10^{-41.83}$ (5), $10^{-45.04}$ (6), $10^{-50.63}$ (7), $10^{-53.83}$ (8), $10^{-59.61}$ (9), $10^{-62.79}$ (10), $10^{-69.02}$ (11), $10^{-72.59}$ (12), and the candidate constants (one order below the threshold, rechecked there) are
+\[c_4=10^{-38},\ c_5=10^{-43},\ c_6=10^{-47},\ c_7=10^{-52},\ c_8=10^{-55},\ c_9=10^{-61},\ c_{10}=10^{-64},\ c_{11}=10^{-71},\ c_{12}=10^{-74}.\]
+The uniform candidate stays $10^{-(4.3t+24)}$ for $4\le t\le200$ (worst normalised total now $-0.14$, at $t=55$); $10^{-(4.2t+24)}$ fails at $t=15$. For $t=3$, the same split applied to the budget of Section~\ref{sec:t3} ($\sigma=18\eta+\zeta+b_2$, $\tau=\lambda_C+32\eta+\zeta+b_2+b_3$; the $\rho$-terms coming from $\sum(p-1)$, non-geodesic walks, the non-target mass in Lemma~\ref{lem:P3} and $\mathrm{Err}_G$ are kept as $\nu=\rho$) moves the threshold from $10^{-35.36}$ to $10^{-34.85}$ ($\zeta=\eps^{0.8325}$) and from $10^{-43.55}$ to $10^{-42.87}$ ($\zeta=\eps^{2/3}$): candidates $10^{-35}$ (budget $-0.061$ there, a thin margin) and $10^{-43}$ ($-0.32$); the first carries the same caveat on Lemma~\ref{lem:DS}(3) as $10^{-36}$ in Theorem~\ref{thm:t3}. The gain is about $0.5$--$0.7$ orders. After the split, at $t=4$, $P\approx340\eta$, of which $2(t-1)e_P\approx119\eta$ and $\sigma+\nu+R^\sigma\approx182\eta$; within $\sigma$ the term $1.2\beta_0\approx22\eta$ (from $|\Bad|\le(44\eps/\zeta)\Delta^{t-1}$) is now as large as the $20\eta$. Further gains need better control of $\Bad$ or of $e_P$, not more splitting.
 
 %======================================================================
 \section{The two-point barrier}
@@ -513,7 +529,7 @@ Audits check inequalities on finite instances; they do not replace the proofs, a
 \label{sec:limits}
 \begin{itemize}[leftmargin=1.2em]
 \item \textbf{The constants are tiny.} The improvement $10^{-36}$ at $t=3$ leaves essentially the whole interval $[\frac{253}{225},\frac32]$ open. The size is governed by $\eta\approx\eps^{\alpha/6}$ against a margin of order $4^{-t}$; better constants need a stability lemma with a better exponent, not only better bookkeeping.
-\item \textbf{Verification status.} Theorem~\ref{thm:t3} has been re-derived by an independent AI verifier with its own code, and the AI reviewer found no remaining gaps; it has not been refereed by a human. Theorem~\ref{thm:allt} and Section~\ref{sec:sharp} are \pend.
+\item \textbf{Verification status.} Theorem~\ref{thm:t3} has been re-derived by an independent AI verifier with its own code, and the AI reviewer found no remaining gaps; it has not been refereed by a human. Theorem~\ref{thm:allt} (all quoted $c_t$, $4\le t\le12$, and the uniform $10^{-(4.4t+25)}$ for $t\le200$) was likewise re-derived and re-checked by the independent AI verifier, with the caveats that the general-$t$ stability and globalisation constants are hand-derived and that the balanced set $B$ is rarely nonempty in the small audit instances; it has not been peer reviewed. The sharpened constants of Section~\ref{sec:sharp} are candidates and have not been independently checked.
 \item \textbf{Hand-derived constants.} The constants $20,44,64$ of Lemma~\ref{lem:DS}(3), the constants in (S4$'$)--(S6$'$) at non-maximum roots, and the averaging steps (I5) are proved by hand and checked by re-derivation, not by machine. Theorem~\ref{thm:t3} with $10^{-36}$ relies on the degree-deficit constant of Lemma~\ref{lem:DS}(3) being at most about $123$; $10^{-44}$ does not.
 \item \textbf{Uniformity in $t$.} For $t>200$ only existence of $c_t>0$ is proved; we expect $c_t=10^{-(4.4t+25)}$ to hold for all $t$ (the normalised budget tends to $-1$), but we did not write a tail argument.
 \item \textbf{Formal values.} Lemma~\ref{lem:formal} is used only to identify the limits of the proven bounds and for the side results; the limiting Krein functional statements for $t\le12$ were verified numerically to high precision, and the general-$t$ moment formulas rest on the two-state-chain argument.
@@ -523,15 +539,15 @@ Audits check inequalities on finite instances; they do not replace the proofs, a
 Most of the mathematics, code and text of this draft was produced with AI assistance: an AI research agent derived the arguments and wrote the scripts; a separate AI model (``Neon'') acted as an adversarial reviewer and contributed the degree-4 test for $t=3$, the vertex-count form of Lemma~\ref{lem:DS}, and several corrections; an independent AI verifier re-derived the $t=3$ chain with its own code. All findings of the reviewer and the verifier are incorporated and credited in the supplementary notes. The human author(s) are responsible for the decision to release this draft; it has not been peer reviewed.
 
 \begin{thebibliography}{99}
-\bibitem{ACKJT} A.~Abiad, G.~Coutinho, H.~Kumar, J.~Juliano, M.~Tait, Clique and chromatic numbers of graph powers: spectral bounds and anticodes, arXiv:2610.13852 (2026).
-\bibitem{BIRS} Banff International Research Station, workshop 25w5432, final report (2025), \url{https://www2.birs.ca/workshops/2025/25w5432/report25w5432.pdf}.
-\bibitem{CCJK} S.~Cambie, W.~Cames van Batenburg, R.~de Joannis de Verclos, R.~J.~Kang, Maximising line subgraphs of diameter at most $t$, SIAM J.\ Discrete Math.\ 36 (2022) 939--950, doi:10.1137/21M1437354; arXiv:2103.11898.
+\bibitem{ACKJT} A.~Abiad, G.~Coutinho, H.~Kumar, E.~Juliano, M.~Tait, Clique and chromatic numbers of graph powers: spectral bounds and anticodes, arXiv:2610.13852 (2026).
+\bibitem{BIRS} A.~Chan, G.~Coutinho, C.~Godsil, H.~Zhan (organisers), Algebraic Graph Theory and Applications, BIRS workshop 25w5432, October 12--17, 2025, final report, Section~3 (Working group~1: Spectral approach to distance-$t$ (strong) cliques), \url{https://www2.birs.ca/workshops/2025/25w5432/report25w5432.pdf}.
+\bibitem{CCJK} S.~Cambie, W.~Cames van Batenburg, R.~de Joannis de Verclos, R.~J.~Kang, Maximizing line subgraphs of diameter at most $t$, SIAM J.\ Discrete Math.\ 36(2) (2022) 939--950, doi:10.1137/21M1437354; arXiv:2103.11898 (as ``Maximising\dots'').
 \bibitem{CvBK} W.~Cames van Batenburg, S.~Korsky, Asymptotically attaining the Moore bound, arXiv:2608.03965 (2026).
-\bibitem{CGTT} F.~R.~K.~Chung, A.~Gy\'arf\'as, Zs.~Tuza, W.~T.~Trotter, The maximum number of edges in $2K_2$-free graphs of bounded degree, Discrete Math.\ 81 (1990) 129--135.
-\bibitem{DSN} M.~D\k{e}bski, M.~\'Sleszy\'nska-Nowak, SIAM J.\ Discrete Math., doi:10.1137/21M1406970 [title and volume to be confirmed].
-\bibitem{EP934} T.~Bloom, Erd\H{o}s Problem \#934, \url{https://www.erdosproblems.com/934} (accessed December 2026).
-\bibitem{HdJK} E.~Hurley, R.~de Joannis de Verclos, R.~J.~Kang, An improved procedure for colouring graphs of bounded local density, Proc.\ SODA 2021.
-\bibitem{KMP} H.~Kumar, B.~Mohar, A.~Pragada, arXiv:2607.02698 (2026) [title to be confirmed].
-\bibitem{MR} M.~Molloy, B.~Reed, A bound on the strong chromatic index of a graph, J.\ Combin.\ Theory Ser.\ B 69 (1997) 103--109.
+\bibitem{CGTT} F.~R.~K.~Chung, A.~Gy\'arf\'as, Zs.~Tuza, W.~T.~Trotter, The maximum number of edges in $2K_2$-free graphs of bounded degree, Discrete Math.\ 81(2) (1990) 129--135, doi:10.1016/0012-365X(90)90144-7.
+\bibitem{DSN} M.~D\k{e}bski, M.~\'Sleszy\'nska-Nowak, $t$-strong cliques and the degree-diameter problem, SIAM J.\ Discrete Math.\ 35(4) (2021) 3017--3029, doi:10.1137/21M1406970. (An extended abstract with the same title appeared in Acta Math.\ Univ.\ Comenian.\ 88(3) (2019) 1057--1061, as cited in~\cite{CCJK,BIRS}.)
+\bibitem{EP934} Erd\H{o}s Problems, Problem \#934, \url{https://www.erdosproblems.com/934} (accessed 6 December 2026).
+\bibitem{HdJK} E.~Hurley, R.~de Joannis de Verclos, R.~J.~Kang, An improved procedure for colouring graphs of bounded local density, in: Proc.\ 2021 ACM-SIAM Symposium on Discrete Algorithms (SODA), 2021, pp.~135--148, doi:10.1137/1.9781611976465.10; journal version Adv.\ Comb.\ 2022:7, doi:10.19086/aic.2022.7.
+\bibitem{KMP} H.~Kumar, B.~Mohar, S.~Pragada, An improved bound for the strong clique index of graphs, arXiv:2607.02698 (2026).
+\bibitem{MR} M.~Molloy, B.~Reed, A bound on the strong chromatic index of a graph, J.\ Combin.\ Theory Ser.\ B 69(2) (1997) 103--109, doi:10.1006/jctb.1997.1724.
 \end{thebibliography}
 \end{document}
