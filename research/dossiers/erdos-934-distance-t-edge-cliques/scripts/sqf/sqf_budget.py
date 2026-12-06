@@ -72,7 +72,7 @@ def budget(t, eps, zstar, theta=mpf('0.2'), eta1=mpf(1)/6, verbose=False):
     low = X2*sum(cj for cj in c.values() if cj > 0)
     rho_S = (1-phi)*rho + phi*RHO_LOW
     cD = 55*invD
-    Gerr = sum(abs(cj) for cj in c.values())*(mpf('6.2') + Xm)*(cD + 6*rho_S)
+    Gerr = sum(abs(cj) for cj in c.values())*(mpf('6.2') + Xm)*(cD + 7*rho_S)
     total = (1-phi)*main + phi*low + Gerr
     side = dict(theta_ok=(1-theta)*(1-zstar) >= mpf('0.737'), zs=zstar <= mpf(1)/20, eta1_ok=eta1 <= min(2*theta, mpf(1)/6),
                 lam=lam <= mpf('0.1'), Sd_cap=rc['Sd'] <= mpf('0.05'),

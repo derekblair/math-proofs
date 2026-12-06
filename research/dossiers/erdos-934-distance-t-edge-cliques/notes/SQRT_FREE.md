@@ -1,6 +1,8 @@
 # SQRT_FREE.md: removing the √ε loss in TGEN_L2 (all t ≥ 4)
 
-**Status: CANDIDATE. Not independently verified, not peer reviewed.** Written 2026-12-06 (PST).
+**Status: INDEPENDENTLY AI-VERIFIED (verifier round 7, verify/VERDICT7.md), with the 7ρ̄ fix; not peer reviewed.** Written 2026-12-06 (PST); relabelled after VERDICT7.
+
+**Correction (credit: the independent verifier, VERDICT7 GAP 1).** The T_GEN pointwise bound (1.2) used here was |g−x| ≤ c_Δ + 3ρ(v) + 3ρ(w). The correct bound is c_Δ + 3ρ(v) + 4ρ(w): an x at distance t−1 from v and t+1 from w contributes 4. So Err_G carries 7ρ̄, not 6ρ̄ (scripts/sqf/sqf_budget.py now uses 7*rho_S). With 7ρ̄ every quoted value below and the uniform 10^{−(0.62t+8)} still hold (uniform worst −0.71491 at t = 21 with K₃ = 44, −0.217 at K₃ = 132; verifier and my rerun agree). The ε₀ column below is from the 6ρ̄ run; the 7ρ̄ thresholds differ by at most about 0.01 in the exponent (scripts/rho7_logs/sqf_table_rho7.log). Lemmas A–D themselves are VERIFIED. Verifier caveats: K₃ (44 used, ≈20.02 derived), DS-5 (1000tε used, ≈259t derived), the G4 averaging and the telescoped W(A_t) ≥ jΔ′^{t−1} − ε′Δ^t are hand-proved. t = 3 is not certified (10⁻⁹ at t = 3 is a lead only).
 
 **Credit.** Lemmas A–D and the overall plan are due to Neon (neon/E934_12.md, §2.3). I re-derived every lemma, wrote my own budget (scripts/sqf/sqf_budget.py, mpmath at 300 digits) and my own exact audit (scripts/sqf/sqf_audit.py). My re-derivation takes a few different (conservative) routes:
 - in B3 I sum over balanced edges only, with c = max(½, η₁/(2θ)), plus a term for unbalanced edges. E934-12 sums over all of E′ with c = max(½, 1/(4θ)) and needs no such term. Both are valid; Neon E934-13 confirmed that E934-12 has no gap here, contrary to my first reading;
@@ -24,7 +26,7 @@ Base: TGEN_L2.md (independently AI-verified, VERDICT6). Notation as there: root 
 
 A balanced edge has both endpoints "window vertices" (w, m ∈ [(½−η₁)j, (½+η₁)j]). B is the set of endpoints of balanced edges.
 
-## Result (candidate)
+## Result (verified with the 7ρ̄ fix, VERDICT7)
 TGEN_L2's thresholds ε₀ ≈ 16^{−t} improve to ε₀ ≈ 4^{−t}/poly(t). This matches the method barrier of BARRIER_4T.md up to the polynomial factor.
 
 | t | ε₀ (SQRT_FREE, mine) | quoted c_t | total at c_t (norm.) | with K₃ = 132 | TGEN_L2 (verified) | T_GEN (verified) |

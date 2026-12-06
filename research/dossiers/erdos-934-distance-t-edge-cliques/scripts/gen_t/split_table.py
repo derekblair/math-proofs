@@ -35,7 +35,7 @@ def budget3(eps, alpha=mpf(2)/3, split=False):
     M4l=(mpf('0.5')-eta-zeta/2)*mpf('2.8125')-mpf('0.5')*br_err-169*(b1+b2)
     c=[mpf(1)/16,mpf(-1)/2,mpf(15)/16,mpf(1)/2,mpf(-1)]
     main=c[0]*M0u+c[1]*M1l+c[2]*M2u+c[3]*M3u+c[4]*M4l
-    tot=main+sum(abs(x) for x in c)*(2913*invD+mpf("124.2")*rho)
+    tot=main+sum(abs(x) for x in c)*(2913*invD+mpf("124.2")*7/6*rho)
     side=(eps<=mpf(1)/60, zeta<=mpf(1)/20, eta<=mpf(1)/60, mpf('3.5')*epsp+mpf('1.4')*zeta<=mpf('0.2')*eta, lamC<=mpf('0.1'), 2*eps+beta0<=2)
     return tot, all(side)
 def eps0_3(alpha,split):

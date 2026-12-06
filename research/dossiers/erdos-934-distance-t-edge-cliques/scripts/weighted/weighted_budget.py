@@ -40,7 +40,7 @@ def budget(eps,zstar,theta=mpf('0.2'),lam_override=None,eta_fn=None,verbose=Fals
     R1=R2=rhobar+extra; R3=mpf('3.1')*(rhobar+extra)
     main,info=phi_good(eps,etabar,zbar,epsbar,rhobar,R1,R2,R3,eta_cap,lamC,invD)
     rho_S=(1-phi)*rhobar+phi*RHO_LOW
-    Gerr=3*(2913*invD+mpf('124.2')*rho_S)                # (1.4) averaged over all of S
+    Gerr=3*(2913*invD+mpf('124.2')*7/6*rho_S)                # (1.4) averaged over all of S
     total=(1-phi)*main+phi*LOWBOUND+Gerr
     side=dict(theta_ok=(1-theta)*(1-zstar)>=mpf('0.737'), zstar_le_1_20=zstar<=mpf(1)/20,
               eta_cap_le_1_60=eta_cap<=mpf(1)/60,

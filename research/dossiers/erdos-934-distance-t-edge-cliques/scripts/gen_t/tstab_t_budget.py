@@ -62,7 +62,7 @@ def sums(q):
     SB=1-10*eta-2*eps-2*bt
     Mt2l=(mpf('0.5')-eta)*(1-zeta)*(xN**2*SN+xB**2*SB)-xN**2*d-abs(xN)*(9*P+devN)-abs(xB)*(mpf('0.5')+eta+zeta)*(9*P+devB)
     cD=(2**(t+3)+6)*mpf('1.01')*q['invD']
-    errG_unit=gx*(cD+6*rho)                # (1.4) per unit of Σ|c_j|
+    errG_unit=gx*(cD+7*rho)                # (1.4) per unit of Σ|c_j|
     return dict(M0u=M0u,M1l=M1l,Mt1u=Mt1u,Mtu=Mtu,Mt2l=Mt2l,errG_unit=errG_unit)
 def total_even(t,eps,alpha,verbose=False):
     q=quantities(t,eps,alpha); s=sums(q)

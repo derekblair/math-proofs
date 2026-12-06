@@ -1,6 +1,8 @@
 # BARRIER_4T.md: a 4^{-t} barrier for monomial-expanded Krein/test arguments
 
-**Status: CANDIDATE. Not independently verified, not peer reviewed.** Written 2026-12-06 (PST).
+**Status: the mathematics (parts 1–2) is INDEPENDENTLY AI-VERIFIED (verifier round 7, verify/VERDICT7.md); not peer reviewed.** Written 2026-12-06 (PST); relabelled after VERDICT7.
+
+**Scope (VERDICT7 GAP 2).** The consequence (3) holds only in a specific error model: the test is expanded in monomials, per-root moments are compared with the formal values S_j as the main term (Δ → ∞), and the total error is at least κε‖c‖₁. For such arguments the rate 4^{−t} cannot be improved beyond constant or poly(t) factors. Operator-norm arguments that avoid the monomial expansion and tests outside ℝ[A] are not covered, and poly(t) gains are not excluded. The sentence that such an error arises whenever an ε-fraction of walk mass sits on pairs with |x| = Θ(1) is a heuristic, not a proved statement.
 The statement and the dual-measure proof idea are due to Neon (neon/E934_12.md, §2 and §5). I re-proved it below, and checked the identities exactly (scripts: scripts/sqf/barrier_check.py, 9,266 exact rational checks). The wording follows the Neon review E934-13, which found the mathematics sound and asked for the qualifications now stated.
 
 ## Setting
@@ -10,7 +12,7 @@ yields 0 ≤ (16^t/(nΔ^{2t−2}))·K_h(S) ≤ avg_v Σ_j c_j M_j(v) + Err_G (T_
   S_j = 36·4^{−j} for 0 ≤ j ≤ t,  and  S_{t+k} = 36·4^{−t}(2 − (−1/2)^k) for k ≥ 1.
 The formal value of the test is V(h) := Σ_j c_j S_j. For example, h = u^t(1−u) has V = S_t − S_{t+1} = −54·4^{−t}.
 
-## Proposition (barrier; candidate)
+## Proposition (barrier; verified, VERDICT7)
 Let t ≥ 2 and let h(u) = Σ_{j=0}^{D} c_j u^j, of any degree D, satisfy h ≥ 0 on [−1, 1]. Write ‖c‖₁ := Σ_j |c_j|.
 
 (1) **ℓ¹ barrier.** −V(h) ≤ (81/2)·4^{−t}·‖c‖₁.
@@ -19,7 +21,7 @@ Let t ≥ 2 and let h(u) = Σ_{j=0}^{D} c_j u^j, of any degree D, satisfy h ≥ 
   V(h) = 72·4^{−t}h(1) + (−1)^{t+1}·36·2^{−t}·h(−1/2).
   Hence V(h) ≥ 0 for odd t (no such test fails at all), and −V(h) ≤ 36·2^{−t}·max_{[−1,1]}h for even t.
 
-(3) **Consequence.** Suppose a proof bounds Σ_j c_j M_j by Σ_j c_j S_j + E, with an error E ≥ κ·ε·‖c‖₁ for some absolute κ > 0. This happens whenever an ε-fraction of walk mass can sit on pairs with |x(v,w)| = Θ(1), since |x| ≤ 6 + o(1) is the only pointwise control. Such a proof can reach a contradiction only for ε < (81/(2κ))·4^{−t}. So within this monomial-ℓ¹ error model, c_t = O(4^{−t}), whatever the test.
+(3) **Consequence.** Suppose a proof bounds Σ_j c_j M_j by Σ_j c_j S_j + E, with an error E ≥ κ·ε·‖c‖₁ for some absolute κ > 0. (Heuristic, not proved: this is expected whenever an ε-fraction of walk mass can sit on pairs with |x(v,w)| = Θ(1), since |x| ≤ 6 + o(1) is the only pointwise control.) Such a proof can reach a contradiction only for ε < (81/(2κ))·4^{−t}. So within this monomial-ℓ¹ error model, c_t = O(4^{−t}), whatever the test.
 
 Whether the error model applies is a property of the proof's abstraction, not of real cliques. In the current per-root stability framework, |x| ≤ 6 + o(1) is the only pointwise control on exceptional mass. Such mass costs Θ(ε)·c_j only for c_j > 0 (for c_j < 0 it helps the lower bound). But h(1) = Σc_j ≥ 0 gives Σ_{c_j>0} c_j ≥ ½‖c‖₁, so an error ≥ κ′ε·Σ_{c_j>0} c_j already gives E ≥ (κ′/2)ε‖c‖₁.
 
@@ -51,4 +53,4 @@ Summing against c_j (which vanish for j ≤ t − 2) gives the identity. For odd
   - Part (2) is exactly the bulk-stable case (vanishing to order t−1 at 0). There the scale is 2^{−t}, not 4^{−t}, for even t, and there is no failing test for odd t.
   - Non-polynomial PSD test matrices outside ℝ[A] are not addressed.
 - **What the barrier does not say.** It is a statement about the method: monomial-expanded per-root moment bounds for G_ψ∘G_ψ against the formal moments S_j. It says nothing about the problem itself. No known construction exceeds about 1·Δ^t for t ≥ 4 (Kumar–Mohar–Pragada; Cames van Batenburg–Korsky), so a t-uniform c is plausible but would need a genuinely different argument (Neon E934-12 §3–4).
-- **Matching upper side.** TGEN_L2 has ε₀ ≈ 16^{−t}, i.e. the square of the barrier, because its errors are O(√ε). SQRT_FREE.md (candidate) removes the √ε loss and reaches ε₀ ≈ 4^{−t}/poly(t), which matches this barrier up to the polynomial factor.
+- **Matching upper side.** TGEN_L2 has ε₀ ≈ 16^{−t}, i.e. the square of the barrier, because its errors are O(√ε). SQRT_FREE.md (independently AI-verified, VERDICT7) removes the √ε loss and reaches ε₀ ≈ 4^{−t}/poly(t), which matches this barrier up to the polynomial factor.

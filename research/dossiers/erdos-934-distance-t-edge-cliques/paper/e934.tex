@@ -40,7 +40,7 @@ two edges are adjacent when they are joined by a path of at most $t-1$ further e
 Cambie, Cames van Batenburg, de Joannis de Verclos and Kang proved $\omega(L(G)^t)\le \tfrac32\Delta^t$ for every $t$, and this has remained the best known upper bound for every $t\ge 3$.
 We prove that the constant $\tfrac32$ is not sharp for any $t\ge 3$:
 $\omega(L(G)^3)\le (\tfrac32-10^{-11})\Delta^3$, and for every $t\ge 4$, $\omega(L(G)^t)\le (\tfrac32-c_t)\Delta^t$ with an explicit $c_t>0$;
-for instance $c_4=10^{-12}$, $c_5=10^{-14}$, $c_6=10^{-15}$, $c_{10}=10^{-20}$, and $c_t=10^{-(1.25t+7)}$ for all $4\le t\le 200$.
+for instance $c_4=10^{-11}$, $c_5=10^{-12}$, $c_6=10^{-13}$, $c_{10}=10^{-15}$, and $c_t=10^{-(0.62t+8)}$ for all $4\le t\le 200$.
 The constants are tiny; the point is that $\tfrac32$ is not the truth.
 The proof combines (i) a stability version of the CCJK counting argument, globalised to almost all vertices of the clique;
 (ii) a positivity test: for the Gram matrix $G_\psi$ of the functions $x\mapsto(-\tfrac12)^{d(v,x)}$ and any polynomial $h\ge 0$ on $[-1,1]$, the Schur product theorem gives $\tr\big((G_\psi\circ G_\psi)\,h(A/\Delta)\big)\ge0$; and
@@ -82,22 +82,22 @@ For every graph $G$ with maximum degree at most $\Delta$,
 \[
 \omega(L(G)^3)\le\Big(\frac32-10^{-11}\Big)\Delta^3 .
 \]
-The constant $10^{-11}$ comes from the soft-window analysis of Section~\ref{sec:l2} (threshold $\eps_0=10^{-10.57}$, budget $-0.501$ at $10^{-11}$, computed with the conservative degree-deficit constant $44$). With the constant $20.01$ of Lemma~\ref{lem:K3} the threshold is $10^{-10.27}$, and $10^{-11}$ survives tripling that constant (budget $-0.382$). The degree-weighted test of Section~\ref{sec:weighted}, which the soft-window analysis refines, gives $10^{-17}$ (threshold $10^{-16.54}$).
-The core-based argument of Section~\ref{sec:t3}, which both refine, gives $10^{-36}$. With the parameter choice $\zeta=\eps^{2/3}$ in Section~\ref{sec:t3} the same proof gives the constant $10^{-44}$, which does not depend on the hand-derived constant discussed in Remark~\ref{rem:DS3}; the constant $10^{-36}$ uses $\zeta=\eps^{0.832}$ and requires that constant to be at most about $123$ (we use $44$; an independent re-derivation gives about $37$).
+The constant $10^{-11}$ comes from the soft-window analysis of Section~\ref{sec:l2} (threshold $\eps_0=10^{-10.61}$, budget $-0.470$ at $10^{-11}$, computed with the conservative degree-deficit constant $44$). With the constant $20.01$ of Lemma~\ref{lem:K3} the threshold is $10^{-10.30}$, and $10^{-11}$ survives tripling that constant (budget $-0.345$). The degree-weighted test of Section~\ref{sec:weighted}, which the soft-window analysis refines, gives $10^{-17}$ (threshold $10^{-16.60}$). All numbers include the correction of Remark~\ref{rem:rho7}.
+The core-based argument of Section~\ref{sec:t3}, which both refine, gives $10^{-36}$. With the parameter choice $\zeta=\eps^{2/3}$ in Section~\ref{sec:t3} the same proof gives the constant $10^{-44}$, which does not depend on the hand-derived constant discussed in Remark~\ref{rem:DS3}; the constant $10^{-36}$ uses $\zeta=\eps^{0.832}$ and requires that constant to be at most about $107$ (we use $44$; an independent re-derivation gives about $37$).
 \end{theorem}
 
 \begin{theorem}[all $t\ge4$; \aiver]\label{thm:allt}
 For every $t\ge4$ there is an explicit $c_t>0$ such that $\omega(L(G)^t)\le(\frac32-c_t)\Delta^t$ for every graph $G$ with $\Delta(G)\le\Delta$. One may take
 \[
-c_t = 10^{-(1.25t+7)}\qquad(4\le t\le 200)
+c_t = 10^{-(0.62t+8)}\qquad(4\le t\le 200)
 \]
-(soft balance, Section~\ref{sec:tgenl2}), and in particular $c_4=10^{-12}$, $c_5=10^{-14}$, $c_6=10^{-15}$, $c_7=10^{-16}$, $c_8=10^{-17}$, $c_9=10^{-19}$, $c_{10}=10^{-20}$, $c_{11}=10^{-21}$, $c_{12}=10^{-22}$, $c_{16}=10^{-27}$, $c_{20}=10^{-32}$, $c_{30}=10^{-44}$, $c_{50}=10^{-68}$, $c_{100}=10^{-129}$. The windowed argument of Section~\ref{sec:gent}, which this refines, gives $c_t=10^{-(4.4t+25)}$ (Table~\ref{tab:ct}). For $t>200$ the existence of some $c_t>0$ is proved; the uniform formula is expected but not proved there.
+(soft balance without the square-root loss, Section~\ref{sec:sqf}), and in particular $c_4=10^{-11}$, $c_5=10^{-12}$, $c_6=c_7=10^{-13}$, $c_8=c_9=10^{-14}$, $c_{10}=10^{-15}$, $c_{11}=c_{12}=10^{-16}$, $c_{16}=10^{-19}$, $c_{20}=10^{-21}$, $c_{30}=10^{-27}$, $c_{50}=10^{-40}$, $c_{100}=10^{-70}$. The soft-balance argument of Section~\ref{sec:tgenl2}, which this refines, gives $c_t=10^{-(1.25t+7)}$, and the windowed argument of Section~\ref{sec:gent}, which that refines, gives $c_t=10^{-(4.4t+25)}$ (Table~\ref{tab:ct}). For $t>200$ the existence of some $c_t>0$ is proved; the uniform formula is expected but not proved there.
 \end{theorem}
 \begin{remark}
-The constants $10^{-(1.25t+7)}$ come from Section~\ref{sec:tgenl2}, which ports the degree-weighted test and the soft balance of Sections~\ref{sec:weighted} and~\ref{sec:l2} to every $t\ge4$. An independent AI verifier re-derived that section and re-checked every quoted constant with its own code; it has not been peer reviewed. Every quoted value survives tripling the constant of Lemma~\ref{lem:DS}(3).
+The constants $10^{-(0.62t+8)}$ come from Section~\ref{sec:sqf}, which removes the square-root loss from Section~\ref{sec:tgenl2}; that section ports the degree-weighted test and the soft balance of Sections~\ref{sec:weighted} and~\ref{sec:l2} to every $t\ge4$. An independent AI verifier re-derived both sections and re-checked every quoted constant with its own code (dossier \texttt{verify/VERDICT6.md}, \texttt{verify/VERDICT7.md}); they have not been peer reviewed. Every quoted value survives tripling the constant of Lemma~\ref{lem:DS}(3).
 \end{remark}
-\begin{remark}[candidates]
-Section~\ref{sec:sqf} removes the square-root loss in this argument. This gives the candidate constants $c_t=10^{-(0.62t+8)}$ for $4\le t\le200$, for example $c_4=10^{-11}$, $c_{10}=10^{-15}$ and $c_{100}=10^{-70}$. Proposition~\ref{prop:barrier} (also a candidate) shows that, for test arguments of this type, the rate $4^{-t}$ cannot be improved. Neither has been independently verified.
+\begin{remark}[scope of the $4^{-t}$ rate]
+Proposition~\ref{prop:barrier} (\aiver) and the remark after it show the following, in a specific error model: for test arguments that compare monomial moments with the formal values $S_j$ at a cost of at least $\kappa\eps$ per unit of $\|c\|_1$, the rate $4^{-t}$ cannot be improved beyond constant or $\mathrm{poly}(t)$ factors. Arguments outside this model (operator-norm arguments that avoid the monomial expansion, or arguments not based on $\mathbb R[A]$ tests) are not covered, and polynomial gains are not excluded.
 \end{remark}
 
 \begin{corollary}[Erd\H{o}s--Ne\v{s}et\v{r}il, Problem \#934]\label{cor:ht}
@@ -310,12 +310,12 @@ For $v,w\in C$ let $k_d(v):=\#\{x\in C:d(v,x)=d\}$, $\kappa_d:=k_d/\Delta^{t-1}$
 Let $g:=4^tG_\psi/\Delta^{t-1}$.
 \begin{lemma}[approximation of $G_\psi$]\label{lem:gapprox}
 For all $v,w\in C$:
-\[|g(v,w)-x(v,w)|\le\frac{\big(2^{t+3}+6\big)1.01}{\Delta}+\frac{3\big(k_{\ge t+1}(v)+k_{\ge t+1}(w)\big)}{\Delta^{t-1}}\]
-(for $t\ge4$; for $t=3$ the sharper explicit form $|G_\psi-\Delta^2x/64|\le2(1+\Delta)+\frac3{64}(2+2\Delta+k_{\ge4}(v)+k_{\ge4}(w))$ is used). Moreover $g(v,v)\le4\kappa_{t-1}(v)+\kappa_t(v)+16.2/\Delta$, $|g|\le6.2$, and $-5\le x\le9+|C|/\Delta^{t-1}$.
+\[|g(v,w)-x(v,w)|\le\frac{\big(2^{t+3}+6\big)1.01}{\Delta}+\frac{3k_{\ge t+1}(v)+4k_{\ge t+1}(w)}{\Delta^{t-1}}\]
+(for $t\ge4$; for $t=3$ the sharper explicit form $|G_\psi-\Delta^2x/64|\le2(1+\Delta)+\frac1{64}(6+6\Delta+3k_{\ge4}(v)+4k_{\ge4}(w))$ is used). (Corrected; see Remark~\ref{rem:rho7}.) Moreover $g(v,v)\le4\kappa_{t-1}(v)+\kappa_t(v)+16.2/\Delta$, $|g|\le6.2$, and $-5\le x\le9+|C|/\Delta^{t-1}$.
 \end{lemma}
 \begin{proof}
 Let $\psi_{\rm int}(d):=(-2)^{t-d}=(-1)^t2^t\psi(d)$; then $\Delta^{t-1}g(v,w)=\sum_{x\in C}\psi_{\rm int}(d(v,x))\psi_{\rm int}(d(w,x))$. Split $x$ by the pair $(d(v,x),d(w,x))$. On $\{t-1,t\}^2$ the weights are $4,-2,-2,1$. Writing $N_{ij}$ for the number of $x\in C$ with that pair, eliminate $N_{t-1,t},N_{t,t-1},N_{t,t}$ through $k_{t-1}(v)=\sum_jN_{t-1,j}$, $k_{t-1}(w)=\sum_iN_{i,t-1}$, $k_t(w)=\sum_iN_{i,t}$:
-$4N_{11}-2N_{10}-2N_{01}+N_{00}=9N_{11}-3k_{t-1}(v)-2k_{t-1}(w)+k_t(w)+(\text{corrections})$, where (indices $1\leftrightarrow t-1$, $0\leftrightarrow t$) the corrections are combinations, with coefficients of absolute value $\le3$, of counts of $x$ with $d(v,x)$ or $d(w,x)$ outside $\{t-1,t\}$; they are at most $3(k_{\le t-2}+k_{\ge t+1})(v)+3(k_{\le t-2}+k_{\ge t+1})(w)$. The terms with $d(v,x)=i\le t-2$ (or $d(w,x)\le t-2$) contribute at most $4^t\sum_{i\le t-2}k_i2^{-i}$ each; with $k_i\le\Delta(\Delta-1)^{i-1}\le\Delta^i$ and $\sum_{i\le t-2}(\Delta/2)^i\le1.01(\Delta/2)^{t-2}$ (valid for $\Delta\ge202$) this gives $2^{t+3}\cdot1.01\,\Delta^{t-2}$ in total, and $k_{\le t-2}\le1.01\Delta^{t-2}$. Dividing by $\Delta^{t-1}$ proves the bound.
+$4N_{11}-2N_{10}-2N_{01}+N_{00}=9N_{11}-3k_{t-1}(v)-2k_{t-1}(w)+k_t(w)+(\text{corrections})$, where (indices $1\leftrightarrow t-1$, $0\leftrightarrow t$) the corrections are combinations of counts of $x$ with $d(v,x)$ or $d(w,x)$ outside $\{t-1,t\}$. The part with $\max(d(v,x),d(w,x))=t+1$ is exactly $4N_{t-1,t+1}+3N_{t+1,t-1}-\tfrac32N_{t+1,t}-\tfrac12N_{t,t+1}+\tfrac14N_{t+1,t+1}$ (a point at distance $t-1$ from $v$ and $t+1$ from $w$ contributes $4$), so the corrections are at most $3k_{\le t-2}(v)+3k_{\le t-2}(w)+3k_{\ge t+1}(v)+4k_{\ge t+1}(w)$. The terms with $d(v,x)=i\le t-2$ (or $d(w,x)\le t-2$) contribute at most $4^t\sum_{i\le t-2}k_i2^{-i}$ each; with $k_i\le\Delta(\Delta-1)^{i-1}\le\Delta^i$ and $\sum_{i\le t-2}(\Delta/2)^i\le1.01(\Delta/2)^{t-2}$ (valid for $\Delta\ge202$) this gives $2^{t+3}\cdot1.01\,\Delta^{t-2}$ in total, and $k_{\le t-2}\le1.01\Delta^{t-2}$. Dividing by $\Delta^{t-1}$ proves the bound.
 The diagonal: $g(v,v)=\sum_dk_d(v)4^{t-d}/\Delta^{t-1}$; the terms $d\le t-2$ give at most $16.2/\Delta$ (using $k_0=1$, $k_d\le\Delta(\Delta-1)^{d-1}$, $\Delta\ge250$). Since $\kappa_{t-1}\le1$ and $\kappa_{t-1}+\kappa_t\le|C|/\Delta^{t-1}\le3.1$ (by (\ref{eq:Csize}) below), $g(v,v)\le6.2$; $|g(v,w)|\le\sqrt{g(v,v)g(w,w)}$ since $G_\psi\succeq0$. Finally $0\le a\le\kappa_{t-1}(v)\le1$ and $\kappa_t(w)\le|C|/\Delta^{t-1}$.
 \end{proof}
 
@@ -325,12 +325,15 @@ Write $K_h=(\Delta^{t-1}/4^t)^2\sum_{v\in C}\sum_wg(v,w)^2\sum_jc_j\Delta^{-j}(A
 \begin{lemma}\label{lem:Mreduction}
 Let $\rho(\cdot)$ be any function with $k_{\ge t+1}(v)\le\rho(v)\Delta^{t-1}$ for all $v\in C$, and $\bar\rho$ its average over $C$. Then
 \[0\le\frac{4^{2t}}{\Delta^{2t-2}|C|}K_h\le\frac1{|C|}\sum_{v\in C}\sum_jc_jM_j(v)+\mathrm{Err}_G,\qquad
-\mathrm{Err}_G:=\sum_j|c_j|\cdot(6.2+X_m)\big(c_\Delta+6\bar\rho\big),\]
+\mathrm{Err}_G:=\sum_j|c_j|\cdot(6.2+X_m)\big(c_\Delta+7\bar\rho\big),\]
 where $c_\Delta:=(2^{t+3}+6)1.01/\Delta$ and $X_m$ is any upper bound for $|x|$ (we use $X_m=12.1$; Section~\ref{sec:sharp} uses $X_m=9+\lambda_C+3\rho_{\max}$).
 \end{lemma}
 \begin{proof}
-$|g^2-x^2|=|g-x||g+x|\le(6.2+X_m)|g-x|$, and $|g-x|\le c_\Delta+3\rho(v)+3\rho(w)$ by Lemma~\ref{lem:gapprox}. The matrices $\Delta^{-j}A^j$ are symmetric with nonnegative entries and row and column sums at most $1$; so $\sum_{v,w}\Delta^{-j}(A^j)_{vw}(c_\Delta+3\rho(v)+3\rho(w))\le|C|(c_\Delta+6\bar\rho)$.
+$|g^2-x^2|=|g-x||g+x|\le(6.2+X_m)|g-x|$, and $|g-x|\le c_\Delta+3\rho(v)+4\rho(w)$ by Lemma~\ref{lem:gapprox}. The matrices $\Delta^{-j}A^j$ are symmetric with nonnegative entries and row and column sums at most $1$; so $\sum_{v,w}\Delta^{-j}(A^j)_{vw}(c_\Delta+3\rho(v)+4\rho(w))\le|C|(c_\Delta+7\bar\rho)$.
 \end{proof}
+\begin{remark}[correction, credited to the independent verifier]\label{rem:rho7}
+Earlier versions of this paper stated Lemma~\ref{lem:gapprox} with $3\rho(v)+3\rho(w)$ and $\mathrm{Err}_G$ with $6\bar\rho$ (and, at $t=3$, the constant $124.2$ below). The independent AI verifier (dossier \texttt{verify/VERDICT7.md}) found that this is wrong: a point $x$ at distance $t-1$ from $v$ and $t+1$ from $w$ contributes $4$, and the $3+3$ form is exceeded at $973$ of $100{,}419$ audited pairs. The corrected bound is $c_\Delta+3\rho(v)+4\rho(w)$, so $\mathrm{Err}_G$ carries $7\bar\rho$, and at $t=3$ the constant $124.2$ becomes $124.2\cdot\frac76\approx144.9$. All verified budgets in this paper (Sections~\ref{sec:t3}, \ref{sec:weighted}, \ref{sec:l2}, \ref{sec:gent}, \ref{sec:tgenl2}, \ref{sec:sqf}) have been recomputed with the corrected constant; of the candidate sharpenings of Section~\ref{sec:sharp}, the uniform $10^{-(4.3t+24)}$ (both versions) and all constants of Section~\ref{sec:split} were recomputed and still hold, while the per-$t$ thresholds of the first sharpening are from the uncorrected budget. Every previously quoted constant still holds: $10^{-44}$, $10^{-36}$, $10^{-17}$ and $10^{-11}$ at $t=3$, every entry of Table~\ref{tab:ct}, $10^{-(4.4t+25)}$, $10^{-(1.25t+7)}$ and $10^{-(0.62t+8)}$. Margins shrink slightly; the changed thresholds and tolerances are stated where they occur. At $t=4,5,12$ the quoted values of Table~\ref{tab:ct} now lie $0.90$, $0.96$ and $0.97$ orders below the threshold, instead of the full order used as a convention there; the budgets at the quoted values are negative ($-0.080$, $-0.021$, $-8.8\cdot10^{-7}$) with all side conditions.
+\end{remark}
 Thus a contradiction follows as soon as the average of $\sum_jc_jM_j(v)$ plus $\mathrm{Err}_G$ is negative. Formally (Lemma~\ref{lem:formal}) the average tends to $V_t(h)<0$; the work is to prove first-order bounds on $M_j(v)$ that are \emph{linear} in per-root error quantities, so that averaging is immediate.
 
 %======================================================================
@@ -364,7 +367,7 @@ $1-\rho\le\kappa_{t-1}(v)\le1$, $2-\rho\le\kappa_t(v)\le2+2\rho$, and $k_{\ge t+
 \section{Three-point stability and the proof for $t=3$}
 \label{sec:t3}
 
-Here $t=3$, the test is $\hat h_3(u)=(1-u^2)(u-\frac14)^2$, i.e.\ $c=(\frac1{16},-\frac12,\frac{15}{16},\frac12,-1)$, and the formal values are $S=(36,9,2.25,0.5625,1.40625)$ with $\sum_jc_jS_j=-\frac{81}{64}$. We use the $t=3$ constants of the verified chain (they differ slightly from the general-$t$ ones of Section~\ref{sec:inputs}): $\rho(v):=\lambda_C+50\eta+\zeta+b_2(v)+b_3(v)$, $\lambda_C:=6\eta_0+4.1\cdot15\eta_0+2000\eps+3/\Delta$, $\beta_0:=44\eps/\zeta+2000\eps$, $\bar b_1,\bar b_2\le1.2\beta_0$, $\bar b_3\le\beta_0$. The $G_\psi$-approximation costs $\mathrm{Err}_G\le3(2913/\Delta+124.2\bar\rho)$ in units of $\Delta^4/4096$.
+Here $t=3$, the test is $\hat h_3(u)=(1-u^2)(u-\frac14)^2$, i.e.\ $c=(\frac1{16},-\frac12,\frac{15}{16},\frac12,-1)$, and the formal values are $S=(36,9,2.25,0.5625,1.40625)$ with $\sum_jc_jS_j=-\frac{81}{64}$. We use the $t=3$ constants of the verified chain (they differ slightly from the general-$t$ ones of Section~\ref{sec:inputs}): $\rho(v):=\lambda_C+50\eta+\zeta+b_2(v)+b_3(v)$, $\lambda_C:=6\eta_0+4.1\cdot15\eta_0+2000\eps+3/\Delta$, $\beta_0:=44\eps/\zeta+2000\eps$, $\bar b_1,\bar b_2\le1.2\beta_0$, $\bar b_3\le\beta_0$. The $G_\psi$-approximation costs $\mathrm{Err}_G\le3(2913/\Delta+144.9\bar\rho)$ in units of $\Delta^4/4096$ (here $144.9=124.2\cdot\frac76$, after the correction of Remark~\ref{rem:rho7}).
 
 \begin{lemma}[Lemma P, $t=3$]\label{lem:P3}
 For $w\in C\cap(N_2(v)\cup N_3(v))$,
@@ -392,7 +395,7 @@ $M_0=x(v,v)^2=(4\kappa_2+\kappa_3)^2$. For $M_1$ (edge lemma): $\sum_{w\in N_C(v
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:t3}]
-All bounds of Lemma~\ref{lem:five} are linear in $(b_i,\rho,R_i,P)$, and the signs match ($c_0,c_2,c_3>0$ take upper bounds, $c_1,c_4<0$ lower bounds); averaging over $v\in C$ inserts $\bar b_i$, $\bar\rho$, $\bar R_1,\bar R_2\le\bar\rho$, $\bar R_3\le3.1\bar\rho$. As $\eps\to0$ the bound tends to $-\frac{81}{64}$. With $\zeta=\eps^{2/3}$ it is negative for $\eps\le10^{-43.55}$ ($-0.1375$ at $10^{-44}$); with $\zeta=\eps^{0.832}$ it is negative for $\eps\le10^{-35.36}$ ($-0.241$ at $10^{-36}$); all side conditions hold. By Lemma~\ref{lem:Mreduction} (with the $t=3$ error constant) this contradicts $K_{h_3}\ge0$. If $\Delta<1/(2\cdot10^{-36})$ the bound follows from $\frac32\Delta^3-L(\Delta)\ge\Delta^2/2$.
+All bounds of Lemma~\ref{lem:five} are linear in $(b_i,\rho,R_i,P)$, and the signs match ($c_0,c_2,c_3>0$ take upper bounds, $c_1,c_4<0$ lower bounds); averaging over $v\in C$ inserts $\bar b_i$, $\bar\rho$, $\bar R_1,\bar R_2\le\bar\rho$, $\bar R_3\le3.1\bar\rho$. As $\eps\to0$ the bound tends to $-\frac{81}{64}$. With $\zeta=\eps^{2/3}$ it is negative for $\eps\le10^{-43.71}$ ($-0.092$ at $10^{-44}$); with $\zeta=\eps^{0.832}$ it is negative for $\eps\le10^{-35.48}$ ($-0.200$ at $10^{-36}$); all side conditions hold. By Lemma~\ref{lem:Mreduction} (with the $t=3$ error constant) this contradicts $K_{h_3}\ge0$. If $\Delta<1/(2\cdot10^{-36})$ the bound follows from $\frac32\Delta^3-L(\Delta)\ge\Delta^2/2$.
 \end{proof}
 
 %======================================================================
@@ -419,7 +422,7 @@ The argument of Section~\ref{sec:t3} runs the test on a core $C$ with a single g
 \end{itemize}
 After the product $(\frac12+\eta_v)(\cdots)$ is capped at $\eta_v\le\eta_{\rm cap}$, the per-root bound is affine and nondecreasing in $(\eta_v,\zeta_v,\eps'_v,\rho(v),R_i(v))$. Concavity of $t\mapsto t^{1/3}$ gives $\overline{\eta}\le(\overline{\eps'})^{1/3}$. Neighbour sums are double counted, and substituting the upper bound $\varphi_{\rm ub}$ is legitimate because $\Phi(\varphi_{\rm ub})<0$ and $\bar\rho\le3.1$ (both asserted).
 
-\paragraph{Result.} The bound is negative for $\eps\le10^{-16.54}$: it is $-0.375$ at $10^{-17}$ ($\zeta^*=2.4\cdot10^{-9}$) and $-0.852$ at $10^{-18}$, and all side conditions hold.
+\paragraph{Result.} The bound is negative for $\eps\le10^{-16.60}$: it is $-0.338$ at $10^{-17}$ ($\zeta^*=2.5\cdot10^{-9}$) and $-0.835$ at $10^{-18}$, and all side conditions hold (with the correction of Remark~\ref{rem:rho7}; before it, $10^{-16.54}$ and $-0.375$).
 The remaining loss is the balance scale $\eta\asymp\eps'^{1/3}$, which is forced by the hard-threshold balanced set; Section~\ref{sec:l2} removes it.
 
 \paragraph{Checks.} An adversarial AI review found two fixable gaps, both fixed, and an independent AI verification (dossier \texttt{verify/VERDICT4.md}) reproduced $\eps_0=10^{-16.5422}$. Exact audits: $397{,}569$ top-level and $2{,}189{,}107$ inner checks, plus the verifier's own, with no violation.
@@ -462,12 +465,12 @@ Summing gives at most $8D_0+D_1+2\delta_*+16\delta_q+16\delta_e+2j\Dp+(\Delta-j)
 \end{proof}
 Every step of this proof was checked exactly at every maximum root of the audit instances.
 
-\paragraph{Result.} With $\theta=1/5$ and $\eta_1=1/20$, the bound is negative for $\eps\le10^{-10.57}$: it is $-0.501$ at $10^{-11}$ and $-1.028$ at $10^{-12}$, and all side conditions hold. This uses the degree-deficit constant $44$. With $20.01$ (Lemma~\ref{lem:K3}) the threshold is $10^{-10.27}$, and with $3\times20.01$ the bound at $10^{-11}$ is $-0.382$. The least comfortable side condition is $|B|\le2.1\Delta^2$ ($L_w=0.030$ at the cap, against $0.05$).
+\paragraph{Result.} With $\theta=1/5$ and $\eta_1=1/20$, the bound is negative for $\eps\le10^{-10.61}$: it is $-0.470$ at $10^{-11}$ and $-1.018$ at $10^{-12}$, and all side conditions hold (with the correction of Remark~\ref{rem:rho7}; before it, $10^{-10.57}$ and $-0.501$). This uses the degree-deficit constant $44$. With $20.01$ (Lemma~\ref{lem:K3}) the threshold is $10^{-10.30}$, and with $3\times20.01$ the bound at $10^{-11}$ is $-0.345$. The least comfortable side condition is $|B|\le2.1\Delta^2$ ($L_w=0.030$ at the cap, against $0.05$).
 
 \paragraph{Checks.} An adversarial AI review found one fixable gap (the domain of $C_0$, now $A'_{\rm DS}$), which was fixed. An independent AI verification (dossier \texttt{verify/VERDICT5.md}) reproduced $\eps_0=10^{-10.5728}$, re-derived Lemma~\ref{lem:K3}, and reported no gap. Exact audits: $1{,}058{,}073+677{,}423$ checks by the author and $3{,}672{,}880$ by the verifier, with no violation.
 
 \section{General $t\ge4$ \aiver}
-\emph{Status.} An independent AI verifier re-derived every step of this section and re-checked every quoted constant of Table~\ref{tab:ct} and the uniform constant $10^{-(4.4t+25)}$ ($4\le t\le200$) with the test used in the table. Caveats: the stability constants of (S$'$) and of the globalisation (Section~\ref{sec:glob}) at general $t$ are hand-derived, and in the small audit instances the balanced set $B$ is rarely nonempty, so the class bounds on $\cB$ are exercised by few instances. Not peer reviewed.
+\emph{Status.} An independent AI verifier re-derived every step of this section and re-checked every quoted constant of Table~\ref{tab:ct} and the uniform constant $10^{-(4.4t+25)}$ ($4\le t\le200$) with the test used in the table. After the correction of Remark~\ref{rem:rho7} all quoted values and the uniform constant still hold (uniform worst normalised total $-0.296$, at $t=5$). Caveats: the stability constants of (S$'$) and of the globalisation (Section~\ref{sec:glob}) at general $t$ are hand-derived, and in the small audit instances the balanced set $B$ is rarely nonempty, so the class bounds on $\cB$ are exercised by few instances. Not peer reviewed.
 \label{sec:gent}
 
 Let $t\ge4$, $v\in C$, and use the inputs of Lemma~\ref{lem:inputs}. Classes: $\cN:=A_{t-1}\cap C$ with target $\tau_N=a_{t-1}$, and $\cB:=B\cap C$ with target $\tau_B=a_t$; let $L:=A_{t-1}\sqcup B$, $x_N:=6(-\frac12)^{t-1}=9\tau_N-3$, $x_B:=6(-\frac12)^t=9\tau_B-3$.
@@ -539,18 +542,18 @@ Average the bounds of Lemma~\ref{lem:Mbounds} over $v\in C$ (they are linear in 
 \end{proof}
 
 \begin{table}[ht]\centering
-\caption{Thresholds $\eps_0$ (largest $\eps$ with a negative budget, $\alpha$ optimised) and quoted constants $c_t$ (one full order below $\eps_0$). ``LP'' = certified per-$t$ five-term test. Theorem~\ref{thm:allt}, \aiver.}\label{tab:ct}
+\caption{Thresholds $\eps_0$ (largest $\eps$ with a negative budget, $\alpha$ optimised) and quoted constants $c_t$ (one full order below $\eps_0$ in the original computation). ``LP'' = certified per-$t$ five-term test. Thresholds recomputed with the correction of Remark~\ref{rem:rho7}; the quoted values are unchanged and still have negative budgets. Theorem~\ref{thm:allt}, \aiver.}\label{tab:ct}
 \begin{tabular}{@{}llll@{}}\toprule
 $t$ & test & $\eps_0$ & quoted $c_t$\\\midrule
-4 & $u^4(1-u)$ / LP & $10^{-39.04}$ / $10^{-37.96}$ & $10^{-39}$\\
-5 & LP / $h_5^o$ & $10^{-43.96}$ / $10^{-45.30}$ & $10^{-45}$\\
-6 & $u^6(1-u)$ / LP & $10^{-47.71}$ / $10^{-46.49}$ & $10^{-48}$\\
-7 & LP & $10^{-52.65}$ & $10^{-54}$\\
-8 & $u^8(1-u)$ / LP & $10^{-56.46}$ / $10^{-55.23}$ & $10^{-57}$\\
-9 & LP & $10^{-61.50}$ & $10^{-63}$\\
-10 & $u^{10}(1-u)$ / LP & $10^{-65.22}$ / $10^{-64.15}$ & $10^{-66}$\\
-11 & LP & $10^{-70.91}$ & $10^{-72}$\\
-12 & $u^{12}(1-u)$ & $10^{-73.93}$ & $10^{-75}$\\\bottomrule
+4 & $u^4(1-u)$ / LP & $10^{-39.18}$ / $10^{-38.10}$ & $10^{-39}$\\
+5 & LP / $h_5^o$ & $10^{-44.04}$ / $10^{-45.38}$ & $10^{-45}$\\
+6 & $u^6(1-u)$ / LP & $10^{-47.84}$ / $10^{-46.62}$ & $10^{-48}$\\
+7 & LP & $10^{-52.72}$ & $10^{-54}$\\
+8 & $u^8(1-u)$ / LP & $10^{-56.58}$ / $10^{-55.35}$ & $10^{-57}$\\
+9 & LP & $10^{-61.56}$ & $10^{-63}$\\
+10 & $u^{10}(1-u)$ / LP & $10^{-65.32}$ / $10^{-64.26}$ & $10^{-66}$\\
+11 & LP & $10^{-70.97}$ & $10^{-72}$\\
+12 & $u^{12}(1-u)$ & $10^{-74.03}$ & $10^{-75}$\\\bottomrule
 \end{tabular}
 \end{table}
 
@@ -569,15 +572,15 @@ Two new points arise for $t\ge4$. First, the set $D$ of level-$(t-1)$ vertices w
 
 \paragraph{Result.} With $h=u^t(1-u)$ for even $t$ and $h_t^o$ for odd $t$, the averaged bound is negative at
 \begin{itemize}
-\item $\eps=10^{-12}$ ($t=4$; threshold $10^{-10.78}$),
-\item $10^{-14}$ ($t=5$; $10^{-12.34}$),
-\item $10^{-15}$ ($t=6$; $10^{-13.11}$),
-\item $10^{-20}$ ($t=10$; $10^{-18.00}$),
+\item $\eps=10^{-12}$ ($t=4$; threshold $10^{-10.83}$),
+\item $10^{-14}$ ($t=5$; $10^{-12.37}$),
+\item $10^{-15}$ ($t=6$; $10^{-13.16}$),
+\item $10^{-20}$ ($t=10$; $10^{-18.05}$),
 \end{itemize}
-and at $10^{-(1.25t+7)}$ for every $4\le t\le200$ (worst normalised total $-0.63$, at $t=5$). Every quoted value survives tripling the constant of Lemma~\ref{lem:DS}(3). The exponent improves from about $4.4t$ to about $1.22t$, because the window scale drops from $\eps^{\alpha/6}$ to $\sqrt\eps$ against the margin $54\cdot4^{-t}$. The new deterministic inequalities were audited exactly at $t=4,5,6$ (about $2.0\cdot10^6$ checks, no violation). An adversarial AI review found no fatal error and three fixable gaps: the cap $1-\zeta^*$ in the bad-step error, a linearized bound for $M_{t+1}$, and the arithmetic precision. All three were fixed. The numbers above are those after the fixes (300-digit arithmetic), and an independent re-implementation reproduces them. An independent AI verifier then re-derived the section and re-checked the numbers with its own code: no gap, no fatal error, 644{,}563 further exact checks with no violation, and the set $D$ forced to be nonempty at about $45\%$ of the audited roots. Every quoted value and the uniform formula were confirmed and survive tripling $K_3$. The verifier obtains $K_3\approx20.02$ and a DS(5) constant of about $259t$, both below the values $44$ and $1000t$ used here. Caveats: on true cliques the balanced set $B$ is rarely nonempty for $t\ge6$ (never, in the audits at $t=6$), so the clique-dependent $L^1$ checks there rest on the hand proof, whose algebra does not depend on $t$; and DS(3), DS(5) and the averaging of $\bar d$ at non-maximum roots are proved by hand and checked by re-derivation rather than by a dedicated search. This has not been peer reviewed. Details are in \texttt{notes/TGEN\_L2.md}.
+and at $10^{-(1.25t+7)}$ for every $4\le t\le200$ (worst normalised total $-0.620$, at $t=5$). These numbers include the correction of Remark~\ref{rem:rho7}, rechecked by us and by the independent verifier (\texttt{verify/VERDICT7.md}). Every quoted value survives tripling the constant of Lemma~\ref{lem:DS}(3). The exponent improves from about $4.4t$ to about $1.22t$, because the window scale drops from $\eps^{\alpha/6}$ to $\sqrt\eps$ against the margin $54\cdot4^{-t}$. The new deterministic inequalities were audited exactly at $t=4,5,6$ (about $2.0\cdot10^6$ checks, no violation). An adversarial AI review found no fatal error and three fixable gaps: the cap $1-\zeta^*$ in the bad-step error, a linearized bound for $M_{t+1}$, and the arithmetic precision. All three were fixed. The numbers above are those after the fixes (300-digit arithmetic), and an independent re-implementation reproduces them. An independent AI verifier then re-derived the section and re-checked the numbers with its own code: no gap, no fatal error, 644{,}563 further exact checks with no violation, and the set $D$ forced to be nonempty at about $45\%$ of the audited roots. Every quoted value and the uniform formula were confirmed and survive tripling $K_3$. The verifier obtains $K_3\approx20.02$ and a DS(5) constant of about $259t$, both below the values $44$ and $1000t$ used here. Caveats: on true cliques the balanced set $B$ is rarely nonempty for $t\ge6$ (never, in the audits at $t=6$), so the clique-dependent $L^1$ checks there rest on the hand proof, whose algebra does not depend on $t$; and DS(3), DS(5) and the averaging of $\bar d$ at non-maximum roots are proved by hand and checked by re-derivation rather than by a dedicated search. This has not been peer reviewed. Details are in \texttt{notes/TGEN\_L2.md}.
 
 %======================================================================
-\section{Removing the square-root loss (candidate)}
+\section{Removing the square-root loss (\aiver)}
 \label{sec:sqf}
 The thresholds of Section~\ref{sec:tgenl2} behave like $\eps_0\approx16^{-t}$, because the deviation sums $L_w,L_m$ are of order $\sqrt\eps$ and they multiply the $O(1)$ envelope $X_m$, while the formal margin is $54\cdot4^{-t}$. Four elementary lemmas, proposed by the AI reviewer and re-derived by us with our own constants, remove this loss.
 \begin{itemize}
@@ -594,14 +597,17 @@ With these changes (\texttt{notes/SQRT\_FREE.md}, \texttt{scripts/sqf/}) the bud
 \begin{itemize}
 \item $c_4=10^{-11}$, $c_5=10^{-12}$, $c_6=10^{-13}$, $c_{10}=10^{-15}$;
 \item $c_{20}=10^{-21}$, $c_{50}=10^{-40}$, $c_{100}=10^{-70}$;
-\item uniformly $c_t=10^{-(0.62t+8)}$ for $4\le t\le200$.
+\item uniformly $c_t=10^{-(0.62t+8)}$ for $4\le t\le200$ (worst normalised total $-0.715$, at $t=21$).
 \end{itemize}
-Every value survives tripling the constant of Lemma~\ref{lem:DS}(3). The thresholds are $\eps_0\approx4^{-t}/\mathrm{poly}(t)$, which by Proposition~\ref{prop:barrier} is the best possible rate for this method up to the polynomial factor. The new inequalities were audited exactly at $t=4,5,6$ (about $7.3\cdot10^5$ checks, no violation). These constants are candidates and have not been independently verified.
+These values use $\mathrm{Err}_G$ with $7\bar\rho$ (Remark~\ref{rem:rho7}).
+Every value survives tripling the constant of Lemma~\ref{lem:DS}(3). The thresholds are $\eps_0\approx4^{-t}/\mathrm{poly}(t)$. By the remark after Proposition~\ref{prop:barrier}, this is the best possible rate, up to constant or polynomial factors, for test arguments in the error model stated there: monomial moments compared with $S_j$ at a cost of at least $\kappa\eps$ per unit of $\|c\|_1$. The new inequalities were audited exactly at $t=4,5,6$ (about $7.3\cdot10^5$ checks, no violation).
 
-\section{A $4^{-t}$ barrier for test arguments (candidate)}
+\emph{Status.} An independent AI verifier re-derived Lemmas~A--D and re-checked every quoted constant and the uniform formula with its own code (dossier \texttt{verify/VERDICT7.md}): no fatal error; one gap, inherited from Lemma~\ref{lem:gapprox} and fixed (Remark~\ref{rem:rho7}). With the fix every value above is certified and survives $K_3=132$ and tripling the DS(5) constant; the uniform worst case is $-0.715$ at $K_3=44$ and $-0.217$ at $K_3=132$. The case $t=3$ is not certified by this section. Caveats: $K_3$ ($44$ used, about $20.02$ derived), the DS(5) constant ($1000t$ used, about $259t$ derived), the averaging step of Lemma~$P_t$ and the telescoped bound $W(A_t)\ge j\Dp^{t-1}-\eps'\Delta^t$ are proved by hand. Lemmas~A--D are due in idea to the AI reviewer and were re-derived by us. Not peer reviewed.
+
+\section{A $4^{-t}$ barrier for test arguments (\aiver)}
 \label{sec:barrier4t}
 On the formal extremal array the per-root moments are $S_j=36\cdot4^{-j}$ for $j\le t$ and $S_{t+k}=36\cdot4^{-t}(2-(-\frac12)^k)$ for $k\ge1$. Write $V(h)=\sum_jc_jS_j$ for the formal value of a test $h(u)=\sum_jc_ju^j$.
-\begin{proposition}[candidate]\label{prop:barrier}
+\begin{proposition}[\aiver]\label{prop:barrier}
 Let $h(u)=\sum_{j=0}^Dc_ju^j$, of any degree $D$, be nonnegative on $[-1,1]$.
 \begin{enumerate}
 \item $-V(h)\le\frac{81}{2}4^{-t}\sum_j|c_j|$.
@@ -613,7 +619,9 @@ Let $h(u)=\sum_{j=0}^Dc_ju^j$, of any degree $D$, be nonnegative on $[-1,1]$.
 
 (2) For $j\ge t-1$ one checks $S_j=72\cdot4^{-t}+(-1)^{t+1}36\cdot2^{-t}(-\frac12)^j$.
 \end{proof}
-Consequently, any argument that expands the test in monomials and compares per-root moments with $S_j$, with an error of at least $\kappa\eps\sum_j|c_j|$, can only succeed for $\eps<\frac{81}{2\kappa}4^{-t}$. Such an error arises as soon as an $\eps$-fraction of the walk mass may lie on pairs with $|x(v,w)|=\Theta(1)$. The test $u^t(1-u)$ attains $27\cdot4^{-t}$. So in this error model no test, of any degree and including Chebyshev or Christoffel--Darboux tests expanded in monomials, improves the rate $4^{-t}$; polynomial factors in $t$ are not excluded. Operator-norm arguments that avoid the monomial expansion are not covered. Part~2 shows that tests insensitive to the bulk spectrum (those vanishing to order $t-1$ at $0$) give at most $36\cdot2^{-t}$ for even $t$ and never fail for odd $t$. A constant $c$ independent of $t$, or one decaying only polynomially, would therefore need an argument of a different kind. Known constructions do not exceed about $\Delta^t$ for $t\ge4$, so the barrier concerns the method, not the problem. (The statement and the dual-measure proof are due to the AI reviewer; we re-proved them and checked the identities exactly.)
+\begin{remark}[scope]
+The proposition is a statement about polynomials and the formal moments only. Its consequence for proofs needs an error model. \emph{Error model:} the test is expanded in monomials, the per-root moments are compared with the formal values $S_j$ as the main term ($\Delta\to\infty$), and the total error is at least $\kappa\eps\sum_j|c_j|$. In this model the argument can only succeed for $\eps<\frac{81}{2\kappa}4^{-t}$. (Heuristic, not proved: such an error is expected as soon as an $\eps$-fraction of the walk mass may lie on pairs with $|x(v,w)|=\Theta(1)$.) The test $u^t(1-u)$ attains $27\cdot4^{-t}$. So in this error model no test, of any degree and including Chebyshev or Christoffel--Darboux tests expanded in monomials, improves the rate $4^{-t}$; polynomial factors in $t$ are not excluded. Operator-norm arguments that avoid the monomial expansion are not covered. Part~2 shows that tests insensitive to the bulk spectrum (those vanishing to order $t-1$ at $0$) give at most $36\cdot2^{-t}$ for even $t$ and never fail for odd $t$. A constant $c$ independent of $t$, or one decaying only polynomially, would therefore need an argument of a different kind. Known constructions do not exceed about $\Delta^t$ for $t\ge4$, so the barrier concerns the method, not the problem. (The statement and the dual-measure proof are due to the AI reviewer; we re-proved them and checked the identities exactly, and the independent AI verifier re-proved both parts, \texttt{verify/VERDICT7.md}.)
+\end{remark}
 
 %======================================================================
 \section{A cheap sharpening of the bookkeeping (candidate)}
@@ -622,7 +630,7 @@ The bound $|x|\le12.1$ is crude off the two classes. Since $0\le a\le1$, $\kappa
 \[-5\le x(v,w)\le X_m:=9+\lambda_C+3\rho_{\max},\qquad \rho_{\max}:=\lambda_C+56\eta+\zeta+6t\eps+2\beta_0,\]
 using $b_{t-1}(v),b_t(v)\le|\Bad|/\Delta^{t-1}\le\beta_0$ pointwise. Replacing $12.1$ by $X_m\approx9$ in $X_m^2$, $K_B$, $K_N$ and in the factor $6.2+X_m$ of $\mathrm{Err}_G$, replacing $13.4K_B\zeta$ by $K_B^2\zeta$, and dropping the redundant $K_N^2$ term in the $M_{t-1}$ bound (the remaining walk mass is already charged $X_m^2$) gives the thresholds
 $10^{-37.17}$ ($t=4$), $10^{-42.58}$ (5), $10^{-45.61}$ (6), $10^{-51.28}$ (7), $10^{-54.33}$ (8), $10^{-60.18}$ (9), $10^{-63.25}$ (10), $10^{-69.50}$ (11), $10^{-72.99}$ (12), i.e.\ about $0.8$--$1.4$ orders better; with the same one-order margin the quoted constants improve to $c_5=10^{-44}$, $c_6=10^{-47}$, $c_7=10^{-53}$, $c_8=10^{-56}$, $c_9=10^{-62}$, $c_{10}=10^{-65}$, $c_{11}=10^{-71}$, $c_{12}=10^{-74}$ ($c_4=10^{-39}$ unchanged), and uniformly
-\[c_t=10^{-(4.3t+24)}\qquad(4\le t\le200;\ \text{worst normalised total }-0.10\text{ at }t=53).\]
+\[c_t=10^{-(4.3t+24)}\qquad(4\le t\le200;\ \text{worst normalised total }-0.097\text{ at }t=51\text{ after the correction of Remark~\ref{rem:rho7}}).\]
 These are \emph{candidates}: the changes are elementary but have not been independently checked.
 
 \subsection{Splitting $\rho$ (candidate)}\label{sec:split}
@@ -636,9 +644,9 @@ The first follows from the proof of (I4): $k_{t-1}(v)\ge\sum_Bm/\Dp-|\Bad\cap N_
 \[|x-x^*|\le9|a-\tau^*|+3\sigma(v)+2\sigma(w)+\tau(w),\]
 which replaces $3\rho(v)+4\rho(w)$ in all of Lemma~\ref{lem:Mbounds} (with neighbour averages of $2\sigma+\tau$ in place of $4R_\cdot$, averaged exactly as in (I5)). In addition, the walk-mass loss in the $M_{t-1}$ bound is $\sigma+\zeta+d$, $X_m=9+\lambda_C+3\sigma_{\max}$ with $\sigma_{\max}:=20\eta+\zeta+2t\eps+\beta_0$, and in Lemma~\ref{lem:Pt} the term $2\rho(v)+R_{t-1}(v)$ becomes $\sigma(v)+\nu(v)+R^\sigma_{t-1}(v)$ (the lower count uses $\kappa_{t-1}$ at $v$ and at each $x$; the non-class mass is $\nu$). $\mathrm{Err}_G$ keeps $\nu$, since it needs $k_{\ge t+1}$.
 
-With these changes on top of the sharpening above (\texttt{split\_table.py}, \texttt{uniform\_split.py}; flag \texttt{SPLIT} in \texttt{tstab\_t\_budget.py}, default off) the thresholds become $10^{-36.46}$ ($t=4$), $10^{-41.83}$ (5), $10^{-45.04}$ (6), $10^{-50.63}$ (7), $10^{-53.83}$ (8), $10^{-59.61}$ (9), $10^{-62.79}$ (10), $10^{-69.02}$ (11), $10^{-72.59}$ (12), and the candidate constants (one order below the threshold, rechecked there) are
+With these changes on top of the sharpening above (\texttt{split\_table.py}, \texttt{uniform\_split.py}; flag \texttt{SPLIT} in \texttt{tstab\_t\_budget.py}, default off) the thresholds become (after the correction of Remark~\ref{rem:rho7}) $10^{-36.65}$ ($t=4$), $10^{-41.96}$ (5), $10^{-45.21}$ (6), $10^{-50.74}$ (7), $10^{-53.98}$ (8), $10^{-59.71}$ (9), $10^{-62.93}$ (10), $10^{-69.11}$ (11), $10^{-72.72}$ (12), and the candidate constants (one order below the threshold, rechecked there) are
 \[c_4=10^{-38},\ c_5=10^{-43},\ c_6=10^{-47},\ c_7=10^{-52},\ c_8=10^{-55},\ c_9=10^{-61},\ c_{10}=10^{-64},\ c_{11}=10^{-71},\ c_{12}=10^{-74}.\]
-The uniform candidate stays $10^{-(4.3t+24)}$ for $4\le t\le200$ (worst normalised total now $-0.14$, at $t=55$); $10^{-(4.2t+24)}$ fails at $t=15$. For $t=3$, the same split applied to the budget of Section~\ref{sec:t3} ($\sigma=18\eta+\zeta+b_2$, $\tau=\lambda_C+32\eta+\zeta+b_2+b_3$; the $\rho$-terms coming from $\sum(p-1)$, non-geodesic walks, the non-target mass in Lemma~\ref{lem:P3} and $\mathrm{Err}_G$ are kept as $\nu=\rho$) moves the threshold from $10^{-35.36}$ to $10^{-34.85}$ ($\zeta=\eps^{0.8325}$) and from $10^{-43.55}$ to $10^{-42.87}$ ($\zeta=\eps^{2/3}$): candidates $10^{-35}$ (budget $-0.061$ there, a thin margin) and $10^{-43}$ ($-0.32$); the first carries the same caveat on Lemma~\ref{lem:DS}(3) as $10^{-36}$ in Theorem~\ref{thm:t3}. The gain is about $0.5$--$0.7$ orders. After the split, at $t=4$, $P\approx340\eta$, of which $2(t-1)e_P\approx119\eta$ and $\sigma+\nu+R^\sigma\approx182\eta$; within $\sigma$ the term $1.2\beta_0\approx22\eta$ (from $|\Bad|\le(44\eps/\zeta)\Delta^{t-1}$) is now as large as the $20\eta$. Further gains need better control of $\Bad$ or of $e_P$, not more splitting.
+The uniform candidate stays $10^{-(4.3t+24)}$ for $4\le t\le200$ (worst normalised total now $-0.136$, at $t=55$); $10^{-(4.2t+24)}$ fails at $t=15$. For $t=3$, the same split applied to the budget of Section~\ref{sec:t3} ($\sigma=18\eta+\zeta+b_2$, $\tau=\lambda_C+32\eta+\zeta+b_2+b_3$; the $\rho$-terms coming from $\sum(p-1)$, non-geodesic walks, the non-target mass in Lemma~\ref{lem:P3} and $\mathrm{Err}_G$ are kept as $\nu=\rho$) moves the threshold (after the correction of Remark~\ref{rem:rho7}) from $10^{-35.48}$ to $10^{-34.99}$ ($\zeta=\eps^{0.8325}$) and from $10^{-43.71}$ to $10^{-43.05}$ ($\zeta=\eps^{2/3}$): candidates $10^{-35}$ (budget $-0.004$ there, a very thin margin; $-0.061$ before the correction) and $10^{-43}$; the first carries the same caveat on Lemma~\ref{lem:DS}(3) as $10^{-36}$ in Theorem~\ref{thm:t3}. The gain is about $0.5$--$0.7$ orders. After the split, at $t=4$, $P\approx340\eta$, of which $2(t-1)e_P\approx119\eta$ and $\sigma+\nu+R^\sigma\approx182\eta$; within $\sigma$ the term $1.2\beta_0\approx22\eta$ (from $|\Bad|\le(44\eps/\zeta)\Delta^{t-1}$) is now as large as the $20\eta$. Further gains need better control of $\Bad$ or of $e_P$, not more splitting.
 
 %======================================================================
 \section{The two-point barrier}
@@ -674,9 +682,9 @@ Audits check inequalities on finite instances; they do not replace the proofs, a
 \label{sec:limits}
 \begin{itemize}[leftmargin=1.2em]
 \item \textbf{The constants are tiny.} The improvement $10^{-11}$ at $t=3$ leaves essentially the whole interval $[\frac{253}{225},\frac32]$ open. The size is governed by $\eta\approx\eps^{\alpha/6}$ against a margin of order $4^{-t}$; better constants need a stability lemma with a better exponent, not only better bookkeeping.
-\item \textbf{Verification status.} Theorem~\ref{thm:t3} has been re-derived by an independent AI verifier with its own code, and the AI reviewer found no remaining gaps; it has not been refereed by a human. Theorem~\ref{thm:allt} (all quoted $c_t$, $4\le t\le12$, and the uniform $10^{-(4.4t+25)}$ for $t\le200$) was likewise re-derived and re-checked by the independent AI verifier, with the caveats that the general-$t$ stability and globalisation constants are hand-derived and that the balanced set $B$ is rarely nonempty in the small audit instances; it has not been peer reviewed. The soft-balance constants of Section~\ref{sec:tgenl2} ($c_t=10^{-(1.25t+7)}$, $4\le t\le200$), now the values stated in Theorem~\ref{thm:allt}, were likewise re-derived and re-checked by the independent AI verifier. Its caveats: $B$ is rarely nonempty on true cliques for $t\ge6$, and DS(3), DS(5) and the non-maximum-root averaging of Lemma~$P_t$'s $D$-set term are hand-proved. This has not been peer reviewed. The constants of Section~\ref{sec:sqf} and Proposition~\ref{prop:barrier} are candidates, reviewed by the AI reviewer but not independently verified. The sharpened constants of Section~\ref{sec:sharp} are candidates and have not been independently checked.
-\item \textbf{Hand-derived constants.} The constants $20,44,64$ of Lemma~\ref{lem:DS}(3), the constants in (S4$'$)--(S6$'$) at non-maximum roots, and the averaging steps (I5) are proved by hand and checked by re-derivation, not by machine. The core-based constant $10^{-36}$ relies on the degree-deficit constant of Lemma~\ref{lem:DS}(3) being at most about $123$, and $10^{-44}$ does not; the constant $10^{-11}$ of Theorem~\ref{thm:t3} needs the degree-deficit constant to be at most $126.69$; Lemma~\ref{lem:K3} gives $20.01$, and the computation uses $44$. The weighted constant $10^{-17}$ survives the constant $132$ (break-even about $108$ at $\eps=10^{-17}$ in the reviewer's computation of the first version, before the factor $|E_H(A')|\le\Delta^3$).
-\item \textbf{Uniformity in $t$.} For $t>200$ only existence of $c_t>0$ is proved; we expect $c_t=10^{-(1.25t+7)}$ to hold for all $t$ (the normalised budget tends to $-1$), but we did not write a tail argument. Any test argument of the present type yields only $c_t=O(4^{-t})$ (Proposition~\ref{prop:barrier}, candidate); a constant independent of $t$ would need a different method.
+\item \textbf{Verification status.} Theorem~\ref{thm:t3} has been re-derived by an independent AI verifier with its own code, and the AI reviewer found no remaining gaps; it has not been refereed by a human. Theorem~\ref{thm:allt} (all quoted $c_t$, $4\le t\le12$, and the uniform $10^{-(4.4t+25)}$ for $t\le200$) was likewise re-derived and re-checked by the independent AI verifier, with the caveats that the general-$t$ stability and globalisation constants are hand-derived and that the balanced set $B$ is rarely nonempty in the small audit instances; it has not been peer reviewed. The soft-balance constants of Section~\ref{sec:tgenl2} ($c_t=10^{-(1.25t+7)}$, $4\le t\le200$), now the values stated in Theorem~\ref{thm:allt}, were likewise re-derived and re-checked by the independent AI verifier. Its caveats: $B$ is rarely nonempty on true cliques for $t\ge6$, and DS(3), DS(5) and the non-maximum-root averaging of Lemma~$P_t$'s $D$-set term are hand-proved. This has not been peer reviewed. The constants of Section~\ref{sec:sqf} ($c_t=10^{-(0.62t+8)}$, now the values stated in Theorem~\ref{thm:allt}) and Proposition~\ref{prop:barrier} were re-derived and re-checked by the independent AI verifier (\texttt{verify/VERDICT7.md}), which also found the error in Lemma~\ref{lem:gapprox} corrected in Remark~\ref{rem:rho7}; every constant was recomputed after that correction. Not peer reviewed. The barrier applies only in the error model of the remark after Proposition~\ref{prop:barrier}. The $t=3$ constant $10^{-9}$ suggested by the general-$t$ per-root bounds is only a lead and is not claimed. The sharpened constants of Section~\ref{sec:sharp} are candidates and have not been independently checked.
+\item \textbf{Hand-derived constants.} The constants $20,44,64$ of Lemma~\ref{lem:DS}(3), the constants in (S4$'$)--(S6$'$) at non-maximum roots, and the averaging steps (I5) are proved by hand and checked by re-derivation, not by machine. The core-based constant $10^{-36}$ relies on the degree-deficit constant of Lemma~\ref{lem:DS}(3) being at most about $107$ (about $123$ before the correction of Remark~\ref{rem:rho7}), and $10^{-44}$ does not; the constant $10^{-11}$ of Theorem~\ref{thm:t3} needs the degree-deficit constant to be at most about $116.5$ (previously $126.69$); Lemma~\ref{lem:K3} gives $20.01$, and the computation uses $44$. The weighted constant $10^{-17}$ survives the constant $132$ (budget $-0.023$ with $\theta=1/5$; break-even about $141$, after the correction).
+\item \textbf{Uniformity in $t$.} For $t>200$ only existence of $c_t>0$ is proved; we expect $c_t=10^{-(0.62t+8)}$ to hold for all $t$ (the normalised budget tends to $-1$), but we did not write a tail argument. Any test argument of the present type yields only $c_t=O(4^{-t})$ (Proposition~\ref{prop:barrier} and the error model stated after it); a constant independent of $t$, or one decaying only polynomially, would need an argument outside that model.
 \item \textbf{Formal values.} Lemma~\ref{lem:formal} is used only to identify the limits of the proven bounds and for the side results; the limiting Krein functional statements for $t\le12$ were verified numerically to high precision, and the general-$t$ moment formulas rest on the two-state-chain argument.
 \end{itemize}
 

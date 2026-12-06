@@ -26,7 +26,7 @@ def budget(eps, verbose=False):
     M4l=(mpf('0.5')-eta-zeta/2)*mpf('2.8125')-mpf('0.5')*br_err-169*(b1+b2)
     c=[mpf(1)/16,mpf(-1)/2,mpf(15)/16,mpf(1)/2,mpf(-1)]
     main=c[0]*M0u+c[1]*M1l+c[2]*M2u+c[3]*M3u+c[4]*M4l
-    Gerr=sum(abs(x) for x in c)*(2913*invD+mpf("124.2")*rho)            # (1.4)
+    Gerr=sum(abs(x) for x in c)*(2913*invD+mpf("124.2")*7/6*rho)            # (1.4)
     total=main+Gerr
     if verbose:
         print(f"eps={float(eps):.3e} eta={float(eta):.3e} rho_bar={float(rho):.3e} P_bar={float(P):.3e}")
