@@ -31,7 +31,10 @@ The concluding section names settling both conjectures as an open direction.
     lean/Conj3_SeparableSchroeder.lean.
   * Also done for Conjecture 3: the general lower bound γ_c ≥ (n+m+2)/4 (stability lemma + box merging), in
     lean/GridLowerBound.lean.
-  * Pending for Conjecture 3: minimum sets are permutation configurations, and Theorem B.
+  * Also done for Conjecture 3: minimum sets on odd squares are permutation configurations (`tight_square`), in
+    the same file.
+  * Pending for Conjecture 3: Theorem B (a permutation configuration contaminates iff the permutation is separable),
+    and the final assembly.
 * **Exhaustive brute force over all subsets of size γ_c** (checks/pcc.c): 2×m for m = 3,…,13 and n×n for n = 3,5,7,9.
   All counts match both conjectures, and every minimum set on the odd squares has the permutation structure.
 * **Permutation characterisation** (checks/pcperm.c): contaminating ⇔ avoids 2413/3142, checked for k ≤ 8

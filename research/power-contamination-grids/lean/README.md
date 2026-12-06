@@ -62,7 +62,10 @@ bound `PCBox.lower_bound` : every contaminating `S` of the `n × m` grid satisfi
 * The stability lemma `PCBox.stable`: a union of boxes at pairwise Chebyshev distance ≥ 3 is closed under (a)–(h).
 * The box-merging argument `PCBox.exists_sep`: merging uses weight height+width+2, which never increases.
 * For the odd square G(2k+1,2k+1) this gives the lower bound k+1 used in Conjecture 3.
+* `PCBox.tight_square` (tightness): if `S` contaminates G(2k+1,2k+1) and `|S| = k+1`, then every point of `S` has
+  even coordinates and no two points share a row or a column. So `S = {(2π(j), 2j)}` for a permutation π.
+  * The proof reruns the merging with point sets attached to boxes. Equality forces every merge to be tight
+    (diagonal, exactly one empty row and one empty column between the boxes).
 
 Still pending for Conjecture 3:
-* minimum sets on G(2k+1,2k+1) are permutation configurations;
 * Theorem B (such a configuration contaminates iff the permutation is separable).
