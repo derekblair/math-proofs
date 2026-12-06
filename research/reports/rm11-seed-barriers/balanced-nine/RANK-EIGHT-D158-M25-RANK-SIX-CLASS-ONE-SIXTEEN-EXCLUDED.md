@@ -38,3 +38,8 @@ gzip SHA-256
 `77067a29c48cb1fa0c5e87c5471ab1ff4e4d561ca8df246b2c392fccca05a2c5`.
 Run `bash replay-k16.sh` after extraction. Upstream chart,
 radical and moment reductions are in the preceding reports.
+
+[Integer palette and sum identities](M25ZeroPairTypes.lean)
+are kernel-checked with Lean 4.34.1 at trust level zero using
+only standard axioms. The chart reductions, physical census
+and opposite exclusions remain external.
