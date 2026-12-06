@@ -55,3 +55,8 @@ An exact JavaScript replay uses primitive integer row elimination, meet-in-middl
 Truncated repair: 420 random rank-cut fixtures, 60,960 literal assignments, 6,493 truncated flats, 12,995 deduplicated high-rank points (summed over fixtures), 17,735 emitted solution occurrences. Three additional high-rank selector examples n=9,12,15 verified directly (26,57,247 high-rank points). No arithmetic rounding. Local Lean 5 lemmas verify triangular edge-sweep inversion, rising-label obstruction, pivot bit condition and meet equality, with no sorry/native_decide; the whole algorithm and lattice correctness proof are not end-to-end Lean.
 
 This is a research handoff for a parameterized exact algorithm. Hosted primary literature includes known fast zeta/Möbius transforms and threshold representation conversion; still no direct Google novelty audit. Neither unrestricted #SAT speedup nor any major conjecture resolution is claimed.
+
+
+## Dec. 6 extension
+
+[Output-sensitive sparse boundary repair](SparseBoundaryRepair.md) replaces repeated high-point occurrences with a sparse Boolean product and signed-weighted exact orthogonal pair counts. The explicit boundary regime gives deterministic 2^{n−Omega(n/log n)} exact counting; no unrestricted result.
