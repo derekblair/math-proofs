@@ -1,0 +1,33 @@
+chart-k 99-11
+residue 0
+terminal 468452 78200753 12443514543 22345 22345 535 535
+terminal sym 72 rows 535 capacity 535 orbits 410
+terminal 12 0 rows 410 tests 414 live 0
+residue 1
+terminal 427036 73463734 10842921682 21282 21282 483 483
+terminal sym 72 rows 483 capacity 483 orbits 384
+terminal 12 0 rows 384 tests 388 live 0
+residue 2
+terminal 408292 77824409 11021742141 26197 26197 568 568
+terminal sym 72 rows 568 capacity 568 orbits 454
+terminal 12 0 rows 454 tests 461 live 0
+residue 3
+terminal 447740 81997575 12495377372 25639 25639 581 581
+terminal sym 72 rows 581 capacity 581 orbits 445
+terminal 12 0 rows 445 tests 455 live 0
+residue 4
+terminal 469944 79210070 12754081024 24074 24074 501 501
+terminal sym 72 rows 501 capacity 501 orbits 380
+terminal 12 0 rows 380 tests 384 live 0
+residue 5
+terminal 430076 73932622 11095274723 21405 21405 516 516
+terminal sym 72 rows 516 capacity 516 orbits 419
+terminal 12 0 rows 419 tests 430 live 0
+residue 6
+terminal 410117 86796352 11200004999 27477 27477 587 587
+terminal sym 72 rows 587 capacity 587 orbits 504
+terminal 12 0 rows 504 tests 517 live 0
+residue 7
+terminal 451655 81917502 12755234270 25154 25154 617 617
+terminal sym 72 rows 617 capacity 617 orbits 477
+terminal 12 0 rows 477 tests 481 live 0
