@@ -125,3 +125,24 @@ I checked, in order:
 - Lemma 6.1 has a line-by-line audit (§8.2). Lemma 6.3(2) now has explicit constants (Neon, E934-19 §2), and the exact trace bound tr(C_XC_Y) ≤ j + ΣC²/(2α_Xα_Y) is re-derived.
 - **Assembled: `COND_2T3_PACKET.md`.** Theorem C (conditional on H_exp: expander large pieces and Δ ≥ Δ₀) gives ε ≥ c·min(2^{−2t/3}/t, t^{−5/2}2^{−t/2}). Its gaps are listed in the packet's §4.
 - Escape 1, aligned at t ≥ 4: partially refuted (s > r; balanced r × r). The unbalanced Hadamard r × r is a feasible array at ε = 1/(2r), but there is no graph. Neither a construction nor an exclusion was found.
+
+## 10. Round 10d summary
+- **Correction to round 10c.** Theorem C as stated (hypothesis H_exp only) is not proved. The mass ψ_rem outside the large pieces enters 𝔼Σν̃μ and 𝔼Σν̃(δ^eff)² linearly, so the Hölder step needs ψ_rem ≲ 2^{−2t/3}. Round 10c's step 6 had silently treated ψ_rem as O(tε).
+  - Low-degree components: repaired. A new CS/Markov bound, linear in ε, is in COND_2T3_PACKET A.1.
+  - Small cycle-rich components: Lemma 6.4 only gives ᾱ ≳ √(tε). Fed into the budget (mode L64), it yields ε₀ ≈ 2^{−4t/3}, which is worse than LATERAL at every t tested.
+  - So the packet now states **Theorem C′**, which assumes H_exp **and** H_mass (small-piece mass ≤ K_ψtε).
+- **τ pinned (A.2).** With Π block-diagonal over the large pieces of L₁(v₀), Σ𝓔_i ≤ E_flip/δ' ≤ 4ε'Δ^{t+1}/(θqδ'). This needs no α' and no constant e. In the τ-form, e_L = 1 − 2ε − (5+2K_U)ε'.
+- **Lemma 6.3(2) re-derived (A.3–A.5).** Neon's constants are confirmed for T1–T5, R1, R2, B_tr and the case split. Changes:
+  - Y'_low is now defined by the L₁-degree, with constant 24 (was 12, which used the L-degree).
+  - Σdef² uses K_S/q².
+  - γ is re-based on Σ_Γ deg ≥ q|Γ|Δ.
+  - D̄^sum without /q is correct, which resolves my query.
+  - The 𝔼Σν̃ bracket has a new, fully explicit proof (A.5), because Neon's "(iv) Markov" step was not explicit.
+- **Lemma 6.4: one constant fix.** c₀'s second term is 4(t−2)(1+2η₀)^{t−2}ε (Neon wrote 2).
+- **E1-A/E1-B re-derived (App. B).** Both are correct; E1-A holds as an averaged statement. The "Consequence" paragraph after E1-B is heuristic.
+- **Budget:** `scripts/lat2t/cond2t3_budget.py`, with 60-digit certified quotes. Results are in the packet's §3.
+- **Escape 1, Hadamard case.**
+  - The exact array (uniform p ≡ Δ/r) is not a graph: the twin-class covering count fails.
+  - Transversal designs realise the local twin geometry.
+  - The global realisation is still open.
+  - H_exp cannot be removed by Lemma 6.4 plus an E1 exclusion (packet §5).
