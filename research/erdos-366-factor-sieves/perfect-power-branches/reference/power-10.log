@@ -1,0 +1,4 @@
+POWER 10 bases 2 1000000000 candidates 112784 sum 37787809864253 exception_ok 112784 answers 0
+PHI 2 tested 112784 wheel 59166 pass 43
+PHI 5 tested 43 wheel 31 pass 1
+PHI 10 tested 1 wheel 1 pass 0
