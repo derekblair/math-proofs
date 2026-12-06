@@ -214,4 +214,21 @@ theorem double_substitution_positive :
 #print axioms sole_five_exception
 #print axioms single_substitution_positive
 #print axioms double_substitution_positive
+
+def portStates : List (List (Nat×Nat)) := [[(4,5)],[(3,4)],[(3,5)],[(2,3)],[(2,3),(4,5)],[(2,4)],[(2,4),(3,5)],[(2,5)],[(2,5),(3,4)],[(1,2)],[(1,2),(4,5)],[(1,2),(3,4)],[(1,2),(3,5)],[(1,3)],[(1,3),(4,5)],[(1,3),(2,4)],[(1,3),(2,5)],[(1,4)],[(1,4),(3,5)],[(1,4),(2,3)],[(1,4),(2,5)],[(1,5)],[(1,5),(3,4)],[(1,5),(2,3)],[(1,5),(2,4)],[(0,1)],[(0,1),(4,5)],[(0,1),(3,4)],[(0,1),(3,5)],[(0,1),(2,3)],[(0,1),(2,3),(4,5)],[(0,1),(2,4)],[(0,1),(2,4),(3,5)],[(0,1),(2,5)],[(0,1),(2,5),(3,4)],[(0,2)],[(0,2),(4,5)],[(0,2),(3,4)],[(0,2),(3,5)],[(0,2),(1,3)],[(0,2),(1,3),(4,5)],[(0,2),(1,4)],[(0,2),(1,4),(3,5)],[(0,2),(1,5)],[(0,2),(1,5),(3,4)],[(0,3)],[(0,3),(4,5)],[(0,3),(2,4)],[(0,3),(2,5)],[(0,3),(1,2)],[(0,3),(1,2),(4,5)],[(0,3),(1,4)],[(0,3),(1,4),(2,5)],[(0,3),(1,5)],[(0,3),(1,5),(2,4)],[(0,4)],[(0,4),(3,5)],[(0,4),(2,3)],[(0,4),(2,5)],[(0,4),(1,2)],[(0,4),(1,2),(3,5)],[(0,4),(1,3)],[(0,4),(1,3),(2,5)],[(0,4),(1,5)],[(0,4),(1,5),(2,3)],[(0,5)],[(0,5),(3,4)],[(0,5),(2,3)],[(0,5),(2,4)],[(0,5),(1,2)],[(0,5),(1,2),(3,4)],[(0,5),(1,3)],[(0,5),(1,3),(2,4)],[(0,5),(1,4)],[(0,5),(1,4),(2,3)]]
+def twoVertex (i : Fin 75) : Bool :=
+  let L := portStates[i.val]!
+  (L.length==1 || L.length==2) && L.all (fun (a,b) => a<3 && 3≤b)
+def missing : List (Fin 75) := [63,73]
+theorem two_vertex_exceptions (i : Fin 75) :
+    twoVertex i = true → transfer 1 i=0 → i∈missing := by
+  exact (by decide : ∀ j : Fin 75, twoVertex j=true → transfer 1 j=0 → j∈missing) i
+theorem two_vertex_special_survives : twoVertex (3 : Fin 75)=true := by decide
+theorem four_cells_odd (a b c d : Nat)
+    (h0 : (a+d)%2=0) (h1 : (b+d)%2=0) (h2 : (c+d)%2=0)
+    (ha : a%2=1) : b%2=1 ∧ c%2=1 ∧ d%2=1 := by omega
+
+#print axioms two_vertex_exceptions
+#print axioms two_vertex_special_survives
+#print axioms four_cells_odd
 end SixPortStrip
