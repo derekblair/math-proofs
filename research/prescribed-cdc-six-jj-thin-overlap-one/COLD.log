@@ -1,0 +1,36 @@
+A.cpp: OK
+B-DENSE.cpp: OK
+ORB.cpp: OK
+helpers.cpp: OK
+index.cpp: OK
+minima.cpp: OK
+packed.cpp: OK
+Dominance.lean: OK
+OppositeArmPair.lean: OK
+audit_opposite_overlap_one.py: OK
+verify_v_line_projection.py: OK
+README.md: OK
+replay.sh: OK
+/tmp/peter-five-closure/profiles.txt: OK
+common omitted pair cap-free lower input 164 x 17595; nonboth-full 61511
+common omitted pair cap-free lower input 164 x 17595; nonboth-full 61511
+preorbits minima 19432/61511
+labelled representatives 1225770/1225770
+preorbits minima 19432/61511
+left first 4275 vs 24505
+checks 5000000 min 42,47 unresolved 717992,133527
+checks 10000000 min 42,47 unresolved 1032367,147295
+checks 15000000 min 42,47 unresolved 1217429,159223
+checks 20000000 min 42,47 unresolved 1374307,166573
+checks 25000000 min 42,47 unresolved 1462771,168620
+checks 30000000 min 42,47 unresolved 1524912,169311
+checks 35000000 min 42,47 unresolved 1582800,169582
+checks 40000000 min 42,47 unresolved 1639177,169778
+checks 45000000 min 42,47 unresolved 1694438,169886
+checks 50000000 min 42,47 unresolved 1753081,169991
+checks 55000000 min 42,47 unresolved 1813579,170150
+singleton feasible oriented lower joins 56034342, nonfull paired codes 170150, small 1824469, min 42,47
+singleton feasible oriented lower joins 56034342, nonfull paired codes 170150, small 1824469, min 42,47
+indexed overlap-one terminal 1225770 x 170150; filtered by sizes 140581, sparse queries 29569, shortlist sum 140703, max 369, residual 0
+indexed overlap-one terminal 1225770 x 170150; filtered by sizes 140581, sparse queries 29569, shortlist sum 140703, max 369, residual 0
+overlap-one pair-code control [miss,hit]: [447, 1353]

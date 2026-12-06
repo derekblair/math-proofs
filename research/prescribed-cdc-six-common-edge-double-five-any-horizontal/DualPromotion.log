@@ -1,0 +1,5 @@
+'DualPromotion.vertical_twins' depends on axioms: [propext]
+'DualPromotion.horizontal_twins' depends on axioms: [propext]
+'DualPromotion.equal_hi_exchange' depends on axioms: [propext]
+'DualPromotion.equal_lo_exchange' depends on axioms: [propext]
+'DualPromotion.opposite_vertical_companion' depends on axioms: [propext]

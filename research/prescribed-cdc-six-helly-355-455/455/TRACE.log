@@ -1,0 +1,55 @@
+cut-capped minimal stencils 18675
+seed input 1000 candidate 190711 screened 72390 retained 118321 masks 10311
+seed input 2000 candidate 238612 screened 92851 retained 145761 masks 11030
+seed input 3000 candidate 239365 screened 92853 retained 146512 masks 11033
+seed input 4000 candidate 243045 screened 92857 retained 150188 masks 11170
+seed input 5000 candidate 244026 screened 92859 retained 151167 masks 11211
+seed input 6000 candidate 249538 screened 92859 retained 156679 masks 11448
+seed input 7000 candidate 261841 screened 92859 retained 168982 masks 11753
+seed input 8000 candidate 271430 screened 92859 retained 178571 masks 11792
+seed input 9000 candidate 273210 screened 92859 retained 180351 masks 11802
+seed input 10000 candidate 274624 screened 92859 retained 181765 masks 11812
+seed input 11000 candidate 275133 screened 92859 retained 182274 masks 11813
+seed input 12000 candidate 275150 screened 92859 retained 182291 masks 11813
+start 182295 canonical 11813 candidates 275154 screened 92859
+reverse color closure 41775 probes 263354850
+size 205 states 1 rounds 1
+size 200 states 73 rounds 1
+size 195 states 29 rounds 1
+size 190 states 108 rounds 3
+size 185 states 66 rounds 1
+size 180 states 157 rounds 1
+size 175 states 59 rounds 2
+size 170 states 374 rounds 1
+size 165 states 170 rounds 1
+size 160 states 644 rounds 2
+size 155 states 150 rounds 1
+size 150 states 446 rounds 1
+size 145 states 151 rounds 1
+size 140 states 656 rounds 1
+size 135 states 133 rounds 1
+size 130 states 1573 rounds 2
+size 125 states 192 rounds 1
+size 120 states 427 rounds 1
+size 115 states 73 rounds 1
+size 110 states 290 rounds 1
+size 105 states 173 rounds 2
+size 100 states 644 rounds 2
+size 95 states 100 rounds 1
+size 90 states 611 rounds 1
+size 85 states 98 rounds 1
+size 80 states 556 rounds 1
+size 75 states 19 rounds 1
+size 70 states 2 rounds 1
+size 65 states 6 rounds 1
+size 60 states 13 rounds 1
+size 55 states 8 rounds 1
+size 50 states 38 rounds 1
+size 45 states 44 rounds 1
+size 40 states 49 rounds 1
+size 35 states 37 rounds 1
+size 30 states 27 rounds 1
+size 25 states 10 rounds 1
+size 20 states 8 rounds 1
+refine 0 queued 3 joins 2 no color 0 no cut 0 roots 0
+REFINEMENT DONE births 1 queued 3 actual joins 4 no color 0 no cut 0 accepted 4 roots 1

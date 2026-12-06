@@ -1,0 +1,59 @@
+cut-capped minimal stencils 18675
+start 2381 literal 688 canonical targets
+reverse color closure 1964 probes 12418875
+size 220 states 2 rounds 1
+size 210 states 11 rounds 1
+size 200 states 6 rounds 1
+size 190 states 17 rounds 2
+size 185 states 2 rounds 1
+size 180 states 18 rounds 1
+size 175 states 4 rounds 1
+size 170 states 31 rounds 1
+size 165 states 8 rounds 1
+size 160 states 41 rounds 2
+size 155 states 9 rounds 1
+size 150 states 17 rounds 1
+size 145 states 10 rounds 1
+size 140 states 26 rounds 1
+size 135 states 6 rounds 1
+size 130 states 36 rounds 1
+size 125 states 6 rounds 1
+size 120 states 44 rounds 1
+size 115 states 1 rounds 1
+size 110 states 10 rounds 1
+size 105 states 4 rounds 1
+size 100 states 11 rounds 1
+size 95 states 3 rounds 1
+size 90 states 13 rounds 1
+size 85 states 5 rounds 1
+size 80 states 22 rounds 1
+size 75 states 1 rounds 1
+size 60 states 1 rounds 1
+size 55 states 2 rounds 1
+size 50 states 1 rounds 1
+size 45 states 1 rounds 1
+size 40 states 1 rounds 1
+size 35 states 1 rounds 1
+size 25 states 3 rounds 1
+literal births 4973981
+terminal 0 checks 45136 color 0 cut root 0 adv 0 states 0
+terminal 100 checks 57891193 color 18 cut root 0 adv 0 states 0
+terminal 200 checks 249668731 color 166 cut root 0 adv 0 states 0
+terminal 300 checks 440139351 color 1701 cut root 0 adv 0 states 0
+terminal 400 checks 543022204 color 1875 cut root 0 adv 0 states 0
+terminal 500 checks 667339141 color 2595 cut root 0 adv 0 states 0
+terminal 600 checks 798731368 color 2993 cut root 0 adv 0 states 0
+terminal 700 checks 1008511739 color 5635 cut root 0 adv 0 states 0
+terminal 800 checks 1070229080 color 5635 cut root 0 adv 0 states 0
+terminal 900 checks 1133831820 color 5637 cut root 0 adv 0 states 0
+terminal 1000 checks 1212858104 color 5655 cut root 0 adv 0 states 0
+terminal 1100 checks 1268137394 color 5703 cut root 0 adv 0 states 0
+terminal 1200 checks 1340814491 color 5801 cut root 0 adv 0 states 0
+terminal 1300 checks 1422688602 color 6216 cut root 0 adv 0 states 0
+terminal 1400 checks 1481705879 color 6264 cut root 0 adv 0 states 0
+terminal 1500 checks 1523212175 color 6264 cut root 0 adv 0 states 0
+terminal 1600 checks 1577486389 color 6264 cut root 0 adv 0 states 0
+terminal 1700 checks 1622516783 color 6266 cut root 0 adv 0 states 0
+terminal 1800 checks 1658377885 color 6282 cut root 0 adv 0 states 0
+terminal 1900 checks 1702742875 color 6282 cut root 0 adv 0 states 0
+DONE states 1964 checks 1717929209 color 6282 cut root 0 adv 0 states 0

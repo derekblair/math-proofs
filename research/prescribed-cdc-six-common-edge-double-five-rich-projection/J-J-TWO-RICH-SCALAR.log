@@ -1,0 +1,8 @@
+reachable exact support sizes [1, 1, 4, 1, 4, 4, 68]
+0 1 full tested 256 block misses 0 types [] example None
+1 0 full tested 256 block misses 0 types [] example None
+0 2 full tested 4352 block misses 0 types [] example None
+2 0 full tested 4352 block misses 0 types [] example None
+1 2 full tested 4352 block misses 0 types [] example None
+2 1 full tested 4352 block misses 0 types [] example None
+2 3 full tested 73984 block misses 0 types [] example None

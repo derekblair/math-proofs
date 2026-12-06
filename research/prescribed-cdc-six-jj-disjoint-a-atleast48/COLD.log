@@ -1,0 +1,21 @@
+coverage.cpp: OK
+helpers.cpp: OK
+inverse.cpp: OK
+owners.cpp: OK
+packed.cpp: OK
+InverseSixteenControl.lean: OK
+OppositeArmPair.lean: OK
+replay.sh: OK
+row_control.py: OK
+RESULT.txt: OK
+ROWS.txt: OK
+README.md: OK
+FROZEN.sha256: OK
+/tmp/peter-five-closure/profiles.txt: OK
+residual.txt: OK
+profiles.txt: OK
+owners.txt: OK
+literal bad edges 14364072 bad+affine-isolation 5025612
+deep independent counters: tau/card 12845, support 697, actual domain 10, physical controls 17599488
+cardinality >= 48, reps 4203, empty 183, exact ACD 144226841, full 144162111, >240 51178, strict 13552, unresolved 0
+/tmp/tmp.vVhLD89Gqz/rows.txt: OK

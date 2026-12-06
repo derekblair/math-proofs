@@ -1,0 +1,22 @@
+helpers.cpp: OK
+packed.cpp: OK
+pair.cpp: OK
+spectrum.cpp: OK
+AffineMatching.lean: OK
+AffineSupport.lean: OK
+OppositeArmPair.lean: OK
+OrbitSpectrum.lean: OK
+independent.py: OK
+verify_v_line_projection.py: OK
+README.md: OK
+replay.sh: OK
+/tmp/peter-five-closure/profiles.txt: OK
+classes 0 0 relabeled 4496818 codes 266266 1542704 0 0 0 0 124668 2563180
+classes 0 1 relabeled 6884558 codes 382803 1892026 0 0 0 0 193179 4416550
+classes 1 0 relabeled 7711150 codes 529737 2345766 0 0 0 0 221542 4614105
+classes 1 1 relabeled 11805650 codes 771457 3024154 0 0 0 0 337995 7672044
+classes 0 0 relabeled 4496818 codes 266266 1542704 0 0 0 0 124668 2563180
+classes 0 1 relabeled 6884558 codes 382803 1892026 0 0 0 0 193179 4416550
+classes 1 0 relabeled 7711150 codes 529737 2345766 0 0 0 0 221542 4614105
+classes 1 1 relabeled 11805650 codes 771457 3024154 0 0 0 0 337995 7672044
+literal affine split checks 665 line-support rank full 112 of 1000

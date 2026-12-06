@@ -1,0 +1,8 @@
+0 1 literal exact pairs 1048576
+1 0 literal exact pairs 1048576
+0 2 literal exact pairs 1048576
+2 0 literal exact pairs 1048576
+1 2 literal exact pairs 1048576
+2 1 literal exact pairs 1048576
+2 3 literal exact pairs 1048576
+PASS total 7340032

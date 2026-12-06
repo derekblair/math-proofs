@@ -1,0 +1,19 @@
+initial rich anchors 3326 thin side projections 64
+anchor closure 8937 joins 22476555
+sat score 1 count 5 transitions 9160 rounds 2
+sat score 2 count 13 transitions 6277 rounds 2
+sat score 3 count 48 transitions 9106 rounds 2
+sat score 4 count 111 transitions 8937 rounds 2
+sat score 5 count 202 transitions 7769 rounds 2
+sat score 6 count 348 transitions 7487 rounds 2
+sat score 7 count 596 transitions 7707 rounds 2
+sat score 8 count 863 transitions 6552 rounds 2
+sat score 9 count 1089 transitions 5248 rounds 2
+sat score 10 count 1198 transitions 3493 rounds 2
+sat score 11 count 941 transitions 1689 rounds 2
+sat score 12 count 964 transitions 986 rounds 2
+sat score 13 count 858 transitions 415 rounds 2
+sat score 14 count 852 transitions 419 rounds 2
+sat score 15 count 532 transitions 0 rounds 1
+sat score 16 count 317 transitions 0 rounds 1
+FINISHED anchor seeds 1462 eliminated 55 ghosts 1407 first cut-possible 1407

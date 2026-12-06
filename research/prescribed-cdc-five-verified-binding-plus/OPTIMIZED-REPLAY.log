@@ -1,0 +1,14 @@
+proof 32
+Closure indices [0,32): true
+17.593 s
+prior 32
+Closure indices [0,32): true
+19.701 s
+proof 1024
+Closure indices [0,1024): true
+306.998 s
+prior 1024
+Closure indices [0,1024): true
+397.079 s
+Closure indices [1024,3796): true
+3195.091 s

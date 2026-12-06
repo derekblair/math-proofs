@@ -1,0 +1,2 @@
+literal 42-vertex connected simple cubic bridgeless graph; tree complement; 21 prescribed CDC members verified
+exact independent tree DP: NZ4 absent on original quotient and on each of 22 single leaf-edge deletions

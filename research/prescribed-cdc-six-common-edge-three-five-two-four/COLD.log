@@ -1,0 +1,104 @@
+EDGE-MONO-RICH-BACK.cpp: OK
+EDGE-OVERLAP-ONE.cpp: OK
+EDGE-RICH-BACK-MARK.cpp: OK
+EDGE-SMALL-AUDIT.cpp: OK
+GA-audit.cpp: OK
+GA-exact.cpp: OK
+GA-rich-refine.cpp: OK
+GA-thin-refine.cpp: OK
+GA-thin-restore-index.cpp: OK
+backward.cpp: OK
+lower.cpp: OK
+screen.cpp: OK
+zero_h.cpp: OK
+EDGE-SMALL-DATA.py: OK
+literal.py: OK
+Geometries.lean: OK
+ReverseCut.lean: OK
+replay.sh: OK
+AUDIT.log: OK
+GEOMETRIES.log: OK
+LOWER.log: OK
+RICH-EXACT.log: OK
+RICH-MARK.log: OK
+RICH-REFINE.log: OK
+ReverseLean.log: OK
+THIN-LOWER.log: OK
+THIN-REFINE.log: OK
+README.md: OK
+INPUT.sha256: OK
+DATA.sha256: OK
+/tmp/peter-cdc-eff-replay-0038/profiles.txt: OK
+/tmp/peter-cdc-eff-replay-0038/four.txt: OK
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from GA-exact.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from GA-audit.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from GA-thin-restore-index.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from GA-thin-refine.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from GA-rich-refine.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from backward.cpp:2,
+                 from EDGE-RICH-BACK-MARK.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from backward.cpp:2,
+                 from EDGE-MONO-RICH-BACK.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from lower.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+counts 3 58 9011
+profiles.txt: OK
+caps.txt: OK
+small.txt: OK
+literal thin placed 298615
+targets-lower.txt: OK
+thin-lower-ghosts-lower.txt: OK
+thin-allowed-index.txt: OK
+AUDIT.txt: OK
+rich-live-masks.txt: OK
+rich-exact-targets.txt: OK
+A/G COMPLETE, five geometries and all literal and inherited cases
