@@ -112,3 +112,27 @@ Hence |E(H)| ≤ β₀σ². ∎
 - 2612.02357 (random star forests): χ'_s ≤ 0.33332 θ² for large Ore-degree θ — colouring bound,
   larger than our clique bound, not comparable as a statement about cliques.
 - Davey et al. 2607.17421 / 2611.22031: strong chromatic index bounds (1.73, 1.6388 Δ²); not Ore.
+
+## Optimisation: two-step functional induction ⇒ β ≤ 2982/10000 (single certificate so far)
+Let u = Δ(H)/σ_G(H). F0(u) := min(β₀, g(u)), g(u) = u(1−u) + β₀u²(1−u)²/(u² + β₀(1−u)²), is a valid bound
+|E(H)| ≤ F0(u)σ² for EVERY bipartite strong clique: β₀ by the Theorem; g by KMP's one-step argument with the
+Theorem applied to F' (for |E(H)| = 1: u = 1/σ ≤ 1/2 and |E|/σ² = u² ≤ u(1−u) ≤ g(u)).
+Define the operator T[F](t) := sup{ Φ(t,d,ε) : 0 < d ≤ t, d < 1−t, 0 ≤ ε ≤ sup_{d<r≤1−t} F(d/r) r² } ∨ t(1−t).
+If F is valid for all bipartite strong cliques then so is min(F, T[F]): this is Steps 1–2 above with Step 3
+replaced by "|E(F)| ≤ F(Δ_F/σ_F)σ_F², r = σ_F/σ ∈ (d, 1−t]". No fixed-point argument is needed; each
+iterate is unconditionally valid.
+- F1 := min(F0, T[F0]) as a step function on 2048 u-cells (upper bounds per closed cell from a best-first
+  exact-rational B&B; note sup_r F0(d/r)r² = min(β₀s², Γ(d,s)) by monotonicity in r).
+- Check sup_t T[F1](t) ≤ 2982/10000 by exact-rational B&B in (t, d, r) (cap ≤ max F1 over the cells meeting
+  [d0/r1, d1/r0], times r1²): CERTIFIED, 54,465 boxes (sc/iter2.py, log sc/iter2_2982.log, ~105 s).
+- Consequences: general strong cliques |E(H)| ≤ (1.2982/4)σ² = 0.32455σ²; ω(L(G)²) ≤ 1.2982Δ².
+- STATUS: one certificate only (exact rationals). An independent second checker for this stage is
+  still to do before the 0.2982 claim is promoted.
+
+## Is this the limit of the method?
+- One-step (constant-β) induction: fixed point ≈ 0.299054 (so 2991/10000 is essentially optimal for it).
+- Functional induction (iterating T): numerics converge to ≈ 0.298044 (t* ≈ 0.431); iterate values
+  0.29906, 0.29814, 0.29805, 0.298044, … (sc/opt2.py). So ≈ 0.2980 is the limit of this recursion.
+- Extra cap S ≤ Δ·Δ(F)/Δ (from f_x ≤ Δ(F)) gives no gain (sc/opt1.py).
+- Going further needs a new structural inequality (e.g. a better |E_H(C)| bound; Neon's estimate: even
+  |E_H(C)| = 0 gains only ~5e-4 in the KMP frame).

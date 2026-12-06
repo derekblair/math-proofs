@@ -19,6 +19,10 @@ if correct, our Δ-form corollary is superseded. The Ore-degree statements are n
 - `python3 certificates/cert2.py 2991/10000` — independent interval arithmetic, ~3 min, 18.9M boxes
 - `certificates/num1.py` — numerical (non-rigorous) location of the sup (needs numpy)
 
+**Optimisation (single certificate, second checker pending):** two-step functional induction gives
+β ≤ 2982/10000 (`python3 certificates/iter2.py 2982/10000 2048`, ~2 min). The limit of this recursion is ≈ 0.29804
+(numerics, `certificates/opt2.py`).
+
 Lean: LEAN_STATEMENTS.md (text only, not compiled). AI_ADVERSARIAL_REVIEW.md: independent AI review
 asked to break the proof (verdict SURVIVES; its notes are folded into NOTE.md).
 
