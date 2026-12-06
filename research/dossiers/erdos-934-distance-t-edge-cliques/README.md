@@ -19,7 +19,7 @@
   - **General t:** the formal Krein failure is PROVED for every t ≥ 3, for all sufficiently large Δ (verified for t = 3…12 in VERDICT2) (Φ_t(h) = 4^{2t−1}h(1/4) + 9·4^{t−2}L at degree t+1). The minimal test degree is t+1. For even t there is the simple test u^t(1−u), with tolerance 3/7.
     The stability chain for t ≥ 4 is a PROOF PLAN, not a proof: Neon E934-6 found 3 fixable gaps, now applied.
   - **Better t=3 constant:** choosing ζ = ε^{0.832} gives (3/2 − 10⁻³⁶)Δ³. VERIFIED (verify/VERDICT2.md).
-- **Round F (notes/T_GEN.md) — INDEPENDENTLY AI-VERIFIED, not peer reviewed (verifier round 3, VERDICT3.md in the verifier workspace; caveats: hand-derived S′/G constants at general t; the balanced set B is rarely nonempty in the small audits):** Theorem T_t gives ω(L(G)^t) ≤ (3/2 − c_t)Δ^t with an explicit c_t > 0 for EVERY t ≥ 4.
+- **Round F (notes/T_GEN.md) — INDEPENDENTLY AI-VERIFIED, not peer reviewed (verifier round 3, verify/VERDICT3.md, with its code verify/v_tgen_*.py and logs; caveats: hand-derived S′/G constants at general t; the balanced set B is rarely nonempty in the small audits):** Theorem T_t gives ω(L(G)^t) ≤ (3/2 − c_t)Δ^t with an explicit c_t > 0 for EVERY t ≥ 4.
   - Tests: u^t(1−u) for even t; for odd t, a closed-form h_t^o ≥ 0 (proved for t ≥ 9, exactly certified for 5 ≤ t ≤ 41) or a certified per-t LP test.
   - It includes the full t-version of Lemma P (2-state good-walk bound plus first-bad-step decomposition) and the per-root bounds.
   - Values: c₄ = 10⁻³⁹, c₅ = 10⁻⁴⁵, c₆ = 10⁻⁴⁸, c₇ = 10⁻⁵⁴, c₈ = 10⁻⁵⁷, …, c₁₂ = 10⁻⁷⁵; uniformly c_t = 10^{−(4.4t+25)} for 4 ≤ t ≤ 200.
@@ -71,6 +71,7 @@ the dimension of the approximate −Δ/2 eigenspace. Neon outlined a route to th
 
 ## Independent verification (verify/)
 - verify/VERDICT.md: re-derivation by an independent adversarial AI verifier (an executor subagent, credited as such), which wrote new code (v_formal.py, v_graphs.py, v_budget.py) and did not use mine.
+- verify/VERDICT3.md: round-3 independent verification of T_GEN.md (all t ≥ 4): every item VERIFIED; every quoted c_t (t=4..12) and the uniform 10^-(4.4t+25) (t ≤ 200) hold with the table's tests; own code v_tgen_budget.py, v_tgen_tests.py, v_tgen_audit.py (2,429,368 t=4 checks, 0 violations). Caveats: hand-derived S′/G constants at general t; B rarely nonempty in small audits. Not peer reviewed.
 - verify/NEON_VER934.md: that verifier's own Neon review (AGREE).
 - Caveats C1–C4 are listed in VERDICT.md. C1 and C2 are applied in T_STABILITY.md. C4 (novelty) is addressed in notes/NOVELTY.md.
 
