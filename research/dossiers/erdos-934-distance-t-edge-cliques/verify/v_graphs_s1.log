@@ -1,0 +1,26 @@
+O4 n 35 Δ 4 |E| 70 E/Δ^3 1.0938 clique? True
+PG2 n 14 Δ 3 |E| 21 E/Δ^3 0.7778 clique? True
+PG3 n 26 Δ 4 |E| 52 E/Δ^3 0.8125 clique? True
+PG5 n 62 Δ 6 |E| 186 E/Δ^3 0.8611 clique? True
+Witt n 506 Δ 15 |E| 3795 E/Δ^3 1.1244 clique? skip
+  Err bound: 9893 checks, 0 violations
+  K4>=0 on core: 338 checks, 0 violations
+  P1 N22 pointwise: 475300 checks, 0 violations
+  P1b |N(w)∩N3|<=Δ-m: 83349 checks, 0 violations
+  P2 double count: 26048 checks, 0 violations
+  P3 G_psi approx: 597384 checks, 0 violations
+  P3b G(v,v): 26048 checks, 0 violations
+  P4 A4>=sum_y: 597384 checks, 0 violations
+  P4b L<=Δ^2/2: 597384 checks, 0 violations
+  P5 A2<=p: 262082 checks, 0 violations
+  P5b geo3<=w+r: 205148 checks, 0 violations
+  P6 edge lemma: 26048 checks, 0 violations
+  P7 hitB: 26048 checks, 0 violations
+  P7b |B|<=W3/lo: 5266 checks, 0 violations
+  Q+>=0: 100061 checks, 0 violations
+  S' master: 13024 checks, 0 violations
+  d*>=0: 11203 checks, 0 violations
+  lambda_min(M)>=0: 338 checks, 0 violations
+  x+y>=j: 100061 checks, 0 violations
+TOTAL 3162407 checks 0 violations
+K4/(nΔ^4) min over instances: 3.2153867074378905e-06 full-H values: [('O4', 0.002078), ('PG2', 0.002449), ('PG3', 0.000948), ('PG5', 0.00029), ('Witt', 0.000175)]

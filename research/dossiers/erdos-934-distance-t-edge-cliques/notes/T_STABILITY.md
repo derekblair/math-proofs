@@ -1,8 +1,12 @@
-# #934, t = 3: first-order stability of the K4 statistics. A CANDIDATE proof of ω(L(G)³) ≤ (3/2 − c)Δ³ with explicit c ≈ 2.8·10⁻⁴⁴
-(DRAFT 2026-12-05, round D. STATUS: CANDIDATE, NOT PROVED.)
-- What has been done: a full chain written by me, every deterministic inequality machine-audited on finite instances (tstab_audit.py), the constants compiled by tstab_budget.py, and a Neon review (neon/E934_5.md): verdict GAP-FOUND with 4 minor bookkeeping/side-condition gaps, all fixed here, and "no substantive or fatal flaw".
-- What is missing before it can be called proved: an independent re-derivation of the whole chain and of the inherited constants (S′, DS, G), which have not been audited separately.
-- Builds on: STABILITY.md (Lemma S), GLOBAL_S.md (S′, DS, Theorem G), SPECTRAL.md (test K4, found by Neon E934-4).
+# #934, t = 3: first-order stability of the K4 statistics, and a proof of ω(L(G)³) ≤ (3/2 − c)Δ³ with explicit c = 10⁻⁴⁴
+(2026-12-05. STATUS: INDEPENDENTLY AI-VERIFIED, NOT PEER REVIEWED.)
+- An independent adversarial verifier (an executor subagent that wrote its own code and did not use mine) re-derived the whole chain: verdict PROVED-VERIFIED.
+  It ran 5,753,493 new exact checks with 0 violations. Its Neon review agrees. See verify/VERDICT.md and verify/NEON_VER934.md.
+- The verifier's caveats are applied here:
+  - C1: quote c = 10⁻⁴⁴, not 10^{−43.55}. The budget at the edge is razor-thin; at ε = 10⁻⁴⁴ it is −0.1375.
+  - C2: in (4.4), take z among y's H-neighbours in A₂, and use positive parts in the per-y terms.
+- My own checks: every deterministic inequality is machine-audited on finite instances (tstab_audit.py, 537,716 checks), the constants are compiled by tstab_budget.py, and Neon reviewed it (neon/E934_5.md: 4 minor gaps, fixed).
+- Builds on: STABILITY.md (Lemma S), GLOBAL_S.md (S′, DS, Theorem G), SPECTRAL.md (test K4, found by Neon E934-4). It builds on CCJK 2022. Novelty is checked separately (NOVELTY.md).
 
 ## 0. Setup and the test
 - Notation:
@@ -15,7 +19,7 @@
   - A := A(G[C]) (max degree ≤ Δ), and M := h(A/Δ) with h(u) = (1−u²)(u−1/4)² ≥ 0 on [−1,1].
   - Then K4 := Σ_{v,w∈C} G_ψ(v,w)² M(v,w) = tr((G_ψ∘G_ψ)M) ≥ 0, by the Schur product theorem and M ⪰ 0.
   - Write K4 = Σ_v K4(v) with K4(v) := Σ_w G_ψ(v,w)² Σ_j c_jΔ^{−j}(A^j)_{vw}, where c = (1/16, −1/2, 15/16, 1/2, −1).
-- **Theorem T (candidate).** avg_{v∈C} 4096·K4(v)/Δ⁴ ≤ −81/64 + Err(ε), with Err(ε) explicit (tstab_budget.py). Err(ε) < 81/64 for ε ≤ ε₀ = 10^{−43.55}.
+- **Theorem T.** avg_{v∈C} 4096·K4(v)/Δ⁴ ≤ −81/64 + Err(ε), with Err(ε) explicit (tstab_budget.py). Err(ε) < 81/64 for ε ≤ 10^{−43.55}. We quote ε₀ = c = 10⁻⁴⁴, where the bound is −0.1375 (C1).
   This contradicts K4 ≥ 0. Hence **|E(H)| < (3/2 − ε₀)Δ³ for every such H**. Large Δ is automatic, since DS step 1 forces Δ ≥ 1/(2ε).
 
 ## 1. Reduction to one pair statistic (pointwise, deterministic)
@@ -75,7 +79,9 @@
   - Use x² ≤ 0.5625 + 13.75|x+0.75| with |x+0.75| ≤ 9|a−1/4| + 3ρ(v) + 4ρ(w):
   M_3 ≤ 0.5625 + 3η + (1/2+η)·13.75(9P + 6.3ρ + 4R_3) + 169(ω + 1.1ζ) + 169(2/Δ + 3ε′ + 4.2ζ + 2ρ).
 - (4.4) Four-walks [C8, C13].
-  - (A⁴)_{vw} ≥ Σ_{y∈N_C(w)∩B}((1/2−η)j − |N(y)∩D(v)|), where D(v) := {z∈A_2 : z bad or all parents bad} and |D| ≤ (b_1+b_2)Δ².
+  - (A⁴)_{vw} ≥ Σ_{y∈N_C(w)∩B}((1/2−η)j − |N_H(y)∩A_2∩D(v)|)⁺, where D(v) := {z∈A_2 : z bad or all parents bad} and |D| ≤ (b_1+b_2)Δ².
+    [C2: z ranges over N_H(y)∩A_2, so z ∈ V(H) = C ⊔ Bad, and each z ∉ D gives a C-walk v–u–z–y. The positive part keeps every per-y term ≥ 0, so the tangent step is legitimate.
+    Equivalently, (A⁴)x² ≥ (1/2−η)j·n_B·x² − 169·d_B.]
   - Σ_{w∈N_2∩C} n_B(w) ≥ Δ³(1 − 18η − ζ − b_2 − b_3/2) (the budget uses the weaker 4η + ω = 19η) (H-edges from B into A_2).
   - Σ_{w∈B∩C} n_B(w) ≥ 2·#(balanced edges inside C) ≥ Δ³(1 − 10η − 2b_3).
   - Tangent lower bounds: x² ≥ 2.25 − 3|x−1.5| and x² ≥ 0.5625 − 1.5|x+0.75|. Then
@@ -85,9 +91,9 @@
 
 ## 5. Numbers (tstab_budget.py)
 - As ε → 0 the bound tends to −81/64 (checked: −1.26551 at ε = 10⁻⁸⁰).
-- The bound stays < 0 for ε ≤ ε₀ = 10^{−43.55} ≈ 2.8·10⁻⁴⁴. At ε₀, η = 1.66·10⁻⁵ and ρ̄ = 8.3·10⁻⁴.
+- The bound stays < 0 for ε ≤ 10^{−43.55} (it is −1.4·10⁻⁴ at the edge, so razor-thin). At the quoted c = 10⁻⁴⁴ it is −0.1375. At ε₀, η = 1.66·10⁻⁵ and ρ̄ = 8.3·10⁻⁴.
 - The side conditions all hold: ε ≤ 1/60, ζ ≤ 1/20, η ≤ 1/60 (tightened after E934-5; needed for u₁ and 6.3ρ), 3.5ε′ + 1.4ζ ≤ 0.2η, λ_C ≤ 0.1 (|C| ≤ 3.1Δ²), and 2ε + β₀ ≤ 2 (|C| ≥ Δ²). tstab_budget.py checks them.
-- **Candidate conclusion: ω(L(G)³) ≤ (3/2 − 2.8·10⁻⁴⁴)Δ³ for all G (with Δ ≥ 1; for small Δ the bound already follows from DS step 1).**
+- **Conclusion: ω(L(G)³) ≤ (3/2 − 10⁻⁴⁴)Δ³ for all G.** For small Δ (Δ < 1/(2c)) the bound already follows from (3/2)Δ³ − L(Δ) ≥ Δ²/2. The threshold computed is 10^{−43.55}; we quote 10⁻⁴⁴ for margin (C1).
 - The constants are crude (e.g. 1323.8 in (1.4) and 169 = 13²). With the optimised degree-4 test (tolerance 0.1345 vs 0.120; k4_optimize.py) and sharper bookkeeping, c could be
   raised by many orders of magnitude, but it stays tiny because of the chain ε → ε′ ~ ε^{1/3} → η ~ ε^{1/9}.
 
@@ -103,4 +109,5 @@
   - (2.4): the |C_0| bound;
   - the claim that (2.3) holds at every v ∈ C (it needs S′ at v, i.e. Theorem G);
   - (3.3): the w with d(v,w) = 4 and R_3 are absorbed in ρ.
-- Per the owner's rule this is NOT reported as proved until an independent re-derivation and audit are done (Neon E934-5 is one review, not a full re-derivation).
+- Independent re-derivation: DONE (verify/VERDICT.md, PROVED-VERIFIED; Neon AGREE). Status: independently AI-verified, not peer reviewed.
+- The verifier notes (C3): a factor-k error in an η-linear constant would change ε₀ by about k⁹, but could not break the theorem.
