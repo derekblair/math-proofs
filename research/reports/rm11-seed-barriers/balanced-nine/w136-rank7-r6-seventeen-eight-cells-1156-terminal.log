@@ -1,0 +1,21 @@
+terminal 3 1 1
+terminal 4 10 1
+terminal 5 10 1
+H supports 3 shifted supports 91 exact linear support orbits 5 sizes [4, 7, 24, 24, 32]
+terminal 0 2 64 0 0 0 0 0 0
+terminal 0 6 64 0 0 0 0 0 0
+terminal 1 2 32 1 109368 28 0 0 0
+terminal 1 6 32 1 109368 508364 24576 0 0
+terminal 2 2 16 6 651 156 96 0 0
+terminal 2 6 16 6 651 3046860 82944 0 0
+terminal 3 2 16 6 651 150 90 0 0
+terminal 3 6 16 6 651 2720406 72000 0 0
+terminal 4 2 32 1 109368 27 0 0 0
+terminal 4 6 32 1 109368 453909 21504 0 0
+terminal 5 2 64 0 0 0 0 0 0
+terminal 5 6 64 0 0 0 0 0 0
+terminal 6 2 32 1 109368 27 0 0 0
+terminal 6 6 32 1 109368 453821 24576 0 0
+terminal 7 2 16 6 651 151 96 0 0
+terminal 7 6 16 6 651 2720417 76800 0 0
+total 9904316 302682 0 0

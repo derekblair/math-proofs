@@ -1,0 +1,13 @@
+# The 37-point distance-158 case has no eleven-point minimum cut
+
+In the weight-136, rank-eight reduction of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4), a 37-point spectrum at distance 158 has correction budget six. The previous exact replay [excluded size ten](RANK-EIGHT-D158-THIRTY-SEVEN-POINTS-MINIMUM-AT-LEAST-ELEVEN.md), while the [self-complementary code bound](RANK-EIGHT-D158-THIRTY-SEVEN-POINTS-MINIMUM-AT-MOST-FOURTEEN.md) leaves no size above fourteen as a minimum. The new exact replay therefore leaves **only twelve, thirteen or fourteen**. It is not Lean verification or a solution of the original problem.
+
+The size-eleven short side has affine rank four through seven. The affine-basis scalar sieve covers 29,568, 2,104,960, 6,320,160 and 2,246,720 normalized signed charts respectively. Rank four is empty. Compute the exact joint energy, cross term and signed phase mass on the other ranks, grouping equal short Fourier histograms. There are 2,186 scopes across 566 histograms. Rank five is empty, and only 182 moment histograms survive.
+
+Regenerate the charts in the surviving ranks and match them against those exact histograms and local correction counts. There are 5,250 charts of rank six and 1,753,416 of rank seven. Classify them by the weight function of the affine relation code, marked by the parity of each relation against the sign vector. The linear isometry is checked in full; the weight function determines the relation columns up to permutation by Walsh inversion. Matching the parity gives precisely the compatible affine sign freedom. The classes consist of one rank-six representative and 59 rank-seven representatives. A separate control compares the representative output byte-for-byte against the independent implementation for the size-ten budget-six intake.
+
+The local signed correction search has 82 scopes. Split the ordered correction sites into two halves and join on the XOR fixed by the modulo-four constraints. The exact scalar palette, the required rank-six phase, and its signed pins are then checked directly. Of 90,060,230 joined assignments, 408,604 pass the scalar check, 311,892 pass the phase check, and 94,622 yield signed pins.
+
+Test all 94,622 pins without an orbit reduction. The opposite-side driver checks that the ambient size is 37, the short side has eleven sites and the correction budget is six. The capacity filter leaves 57,138 necessary opposite-mean tests, all of which fail.
+
+Concatenate source archive parts [0](w136-d158-min11-w6-complete-0344-part0.b64) and [1](w136-d158-min11-w6-complete-0344-part1.b64), decode and extract, then run `bash replay.sh` with Bash, Python 3 and C++20. The script independently regenerates and checks all the counts above.

@@ -1,0 +1,12 @@
+terminal rank11 geometry/spectral charts 1095 Counter({(6, 1, 2, 15): 360, (6, 0, 0, 7): 360, (5, 1, 2, 15): 144, (5, 0, 0, 7): 144, (6, 0, 1, 11): 32, (5, 1, 1, 11): 27, (5, 0, 1, 11): 22, (4, 1, 2, 15): 3, (4, 0, 0, 7): 3})
+distinct actual cubic/granularity targets 776
+terminal {'words tested': 3040, 'quotient': 3232, 'local': 1024}
+local types Counter({(6, 1, 2, 15, (3, 8)): 832, (6, 1, 2, 15, (5, 6)): 192})
+terminal {'origin triples tried': 19456} unique triple cases 0
+terminal rank13 geometry/spectral charts 16078 Counter({(6, 0, 0, 11): 4956, (6, 1, 2, 19): 4956, (6, 0, 1, 15): 1944, (7, 0, 1, 15): 1920, (5, 1, 2, 19): 910, (5, 0, 0, 11): 910, (5, 0, 1, 15): 244, (5, 1, 1, 15): 139, (6, 1, 1, 15): 97, (4, 1, 1, 15): 1, (4, 0, 1, 15): 1})
+distinct actual cubic/granularity targets 6647
+terminal {'words tested': 226280, 'quotient': 229016, 'local': 7884}
+local types Counter({(6, 1, 2, 19, (2, 8)): 2532, (6, 0, 1, 15, (2, 8)): 2496, (6, 0, 1, 15, (4, 6)): 2368, (6, 1, 1, 15, (4, 6)): 448, (6, 1, 1, 15, (2, 8)): 40})
+terminal {'tested': 11264, ('Gram rank', 4): 5120, ('Gram rank', 2): 6144}
+valid unique 0
+terminal {'origin pairs tried': 61052} unique pair cases 0

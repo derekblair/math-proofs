@@ -1,0 +1,70 @@
+coverage 8 8 shards present [0, 1, 2, 3, 4, 5, 6, 7]
+ordered pairs, physical replay sum, live sum 28374503615 113 0
+terminal coverage; physical replay sums may contain repeated orbits
+chart 24 budget 10 shard 0
+terminal 647828 19720657 4387701035 6491 6491 20 20
+terminal sym 192 rows 20 capacity 20 orbits 15
+terminal 12 0 rows 15 tests 15 live 0
+chart 24 budget 10 shard 1
+terminal 614826 19357132 4218871864 5541 5541 16 16
+terminal sym 192 rows 16 capacity 16 orbits 14
+terminal 12 0 rows 14 tests 14 live 0
+chart 24 budget 10 shard 2
+terminal 395082 18352948 2719567682 4433 4433 8 8
+terminal sym 192 rows 8 capacity 8 orbits 6
+terminal 12 0 rows 6 tests 6 live 0
+chart 24 budget 10 shard 3
+terminal 405400 18511137 2977568753 4625 4625 19 19
+terminal sym 192 rows 19 capacity 19 orbits 14
+terminal 12 0 rows 14 tests 14 live 0
+chart 24 budget 10 shard 4
+terminal 403430 18456153 2826532698 5853 5853 30 30
+terminal sym 192 rows 30 capacity 30 orbits 19
+terminal 12 0 rows 19 tests 19 live 0
+chart 24 budget 10 shard 5
+terminal 395762 18290646 2827756797 4299 4299 17 17
+terminal sym 192 rows 17 capacity 17 orbits 14
+terminal 12 0 rows 14 tests 14 live 0
+chart 24 budget 10 shard 6
+terminal 605948 18627915 3973829458 5529 5529 27 27
+terminal sym 192 rows 27 capacity 27 orbits 18
+terminal 12 0 rows 18 tests 18 live 0
+chart 24 budget 10 shard 7
+terminal 648161 19370466 4442675328 6709 6709 19 19
+terminal sym 192 rows 19 capacity 19 orbits 13
+terminal 12 0 rows 13 tests 13 live 0
+coverage 8 8 shards present [0, 1, 2, 3, 4, 5, 6, 7]
+ordered pairs, physical replay sum, live sum 16635618661 784 0
+terminal coverage; physical replay sums may contain repeated orbits
+chart 24 budget 12 shard 0
+terminal 363838 9019934 2406238710 30816 30816 176 176
+terminal sym 192 rows 176 capacity 176 orbits 113
+terminal 12 0 rows 113 tests 113 live 0
+chart 24 budget 12 shard 1
+terminal 341849 8065087 2178803675 29531 29531 153 153
+terminal sym 192 rows 153 capacity 153 orbits 101
+terminal 12 0 rows 101 tests 101 live 0
+chart 24 budget 12 shard 2
+terminal 258937 8287895 1824911380 25770 25770 123 123
+terminal sym 192 rows 123 capacity 123 orbits 91
+terminal 12 0 rows 91 tests 91 live 0
+chart 24 budget 12 shard 3
+terminal 268336 7822995 1953628131 29003 29003 110 110
+terminal sym 192 rows 110 capacity 110 orbits 83
+terminal 12 0 rows 83 tests 83 live 0
+chart 24 budget 12 shard 4
+terminal 262350 8387849 1829421547 29173 29173 139 139
+terminal sym 192 rows 139 capacity 139 orbits 104
+terminal 12 0 rows 104 tests 104 live 0
+chart 24 budget 12 shard 5
+terminal 257832 7469432 1734208579 26567 26567 129 129
+terminal sym 192 rows 129 capacity 129 orbits 102
+terminal 12 0 rows 102 tests 102 live 0
+chart 24 budget 12 shard 6
+terminal 342006 8690315 2302810966 29140 29140 145 145
+terminal sym 192 rows 145 capacity 145 orbits 100
+terminal 12 0 rows 100 tests 100 live 0
+chart 24 budget 12 shard 7
+terminal 364074 8572685 2405595673 30898 30898 121 121
+terminal sym 192 rows 121 capacity 121 orbits 90
+terminal 12 0 rows 90 tests 90 live 0

@@ -1,0 +1,14 @@
+# An interior radical at fourteen corrections cannot have four support-half sites
+
+In the 23-point branch of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4), an affine-basis seven-cut with fourteen local corrections and an interior radical cannot have four corrections on the quadratic Walsh-support half. Both distances are covered. Together with the [transverse and interior-two exclusions](RANK-EIGHT-D156-D158-TWENTY-THREE-POINT-SEVEN-BASIS-FOURTEEN-TRANSVERSE-EXCLUDED.md), this leaves only interior radicals with at least six support-half corrections at fourteen. No full conjecture or Lean claim is made.
+
+The peak forces one positive and thirteen negative corrections. As in the preceding reduction, let −C be the signed mass on the support half, h its bit and z the radical. The mate palette at z is `(−1)^h A(z)−3(12−2C)∈{6,−2,−10,−18}`. With four support-half sites there are two cases:
+
+1. The positive is ordinary, so C=4. Substitution gives h=0. The four support sites have XOR e (the high period vector). Their projected low points must be distinct and form an affine plane, since two doubled sites would give XOR zero. Their high bits have odd parity and can be normalized by a spatial affine shear to one high bit. The ordinary positive has low weight 0, 1 or 6, so is not among those four low sites. An affine shear zero on the plane can independently make its own high bit zero.
+2. The positive is on support, so C=2. Substitution gives h=1 and A(z)=−6. The support-half XOR is zero. The four sites form an affine plane, projecting to an affine plane or a line. In the former case an affine high-bit shear sends their even-parity high bits to zero. In the latter case both fibers occupy both high bits, and the positive, which is paired in its mixed-sign fiber, can be normalized to bit zero.
+
+The exact signed chart code keeps all six radical weights in the first case and weights three and four in the second. Coordinate permutations stabilizing the radical give 727 representatives. With the positive fixed, enumerate the remaining negatives on the complementary half, restricted to the two negative ordinary weight layers. Check the exact signed palette at both entries of each radical pair, its Fourier rank and Walsh-support half, and the actual signs at the distinguished sites. There are 278,432 scalar rows, 123,840 rank-six phases and 62,336 signed local pin rows.
+
+Filter by the opposite capacity bound and group the remaining rows under the coordinate stabilizer and high-bit affine shears fixing the distinguished support and positive. Closure is checked directly on the survivor sets. This gives 1,596 representatives. The exact opposite means make 596 budget checks at w=20 and 3,248 at w=23, with no survivor.
+
+Decode [the replay](w136-m23-min7-r6-k14-b4-interior-2154.tar.gz.b64), unpack it and run `bash replay.sh`.

@@ -1,0 +1,7 @@
+generic-14 weight 77 basis [6, 10, 1, 2, 16, 32, 64] targets [12, 13, 13, 13] groups 2 symmetries 12
+MISSING 0 []
+NEED LIFT 0 []
+COUNTS 4878 [356902, 641, 0] {'G': 4845, 'C': 1, 'L': 31, 'P': 1} positive scopes 50
+Exact cross-check 17-186:
+phase-test 2820 shared-parity 0 full 0
+phase-test 2820 shared-parity 0 full 0

@@ -1,0 +1,4 @@
+wrong-chart rejected before output, exit 2
+wrong-k rejected before output, exit 2
+malformed rejected before output, exit 2
+valid chart 65 control byte-identical

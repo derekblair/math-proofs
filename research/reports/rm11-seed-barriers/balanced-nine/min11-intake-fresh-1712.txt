@@ -1,0 +1,4 @@
+terminal 11 {(7, 'codes'): 24, (7, 'syndromes'): 111, (7, 'kept'): 109}
+byte-identical intake and 109 representative files
+all 167 signed intake rows at corrections 10..12 present
+c95842a0d58e0ff6c73d9b4135cf0c5356714b249214bc347481a80020a67436

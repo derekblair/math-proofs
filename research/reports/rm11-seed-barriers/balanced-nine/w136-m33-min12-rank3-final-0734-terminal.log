@@ -1,0 +1,5 @@
+terminal 2 {'all': 374, 'allowed': 374} unresolved global cases 110 joint states 3895
+verified 2 states 656 certificates 656 unexcluded {}
+terminal 1 {'all': 29084, 'allowed': 14216} unresolved global cases 76 joint states 14792
+verified 1 states 1000 certificates 1000 unexcluded {}
+terminal 1656 exact separating certificates; all sixteen previous six-direction macro configurations excluded

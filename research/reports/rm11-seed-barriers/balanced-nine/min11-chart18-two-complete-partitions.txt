@@ -1,0 +1,96 @@
+
+[18-10-0-8-m31-orbit-mask.log]
+b75b9f5a25f4feb4eef483f915df4cc3d9666a9b2549e41bbae14fbe90a1d719  18-10-0-8-m31-orbit-mask.log
+terminal 673558 15519929 4992474653 372229 372229 35758 35758
+terminal sym 96 rows 35758 capacity 35758 orbits 26323
+terminal 12 0 rows 26323 tests 28867 live 0
+
+[18-10-1-8-m31-orbit-mask.log]
+22446f8f85b58c71a5fb436ce4a21a02b9acfffe8eb5cd3deda2416665ddb980  18-10-1-8-m31-orbit-mask.log
+terminal 631082 15308474 4921901677 356549 356549 34827 34827
+terminal sym 96 rows 34827 capacity 34827 orbits 26091
+terminal 12 0 rows 26091 tests 28609 live 0
+
+[18-10-2-8-m31-orbit-mask.log]
+05968704e1a8568d0577a7063619053aec1cd2d30f5d5d18f95b726181ce31e2  18-10-2-8-m31-orbit-mask.log
+terminal 643443 15649678 4710606061 334898 334898 32471 32471
+terminal sym 96 rows 32471 capacity 32471 orbits 25078
+terminal 12 0 rows 25078 tests 27615 live 0
+
+[18-10-3-8-m31-orbit-mask.log]
+f18505b9c0cdcf4e3b4face0aaf8cde096a34fbf6cf7a724ddbccf56c91b943d  18-10-3-8-m31-orbit-mask.log
+terminal 603729 15510488 4657913056 343458 343458 34804 34804
+terminal sym 96 rows 34804 capacity 34804 orbits 26592
+terminal 12 0 rows 26592 tests 29226 live 0
+
+[18-10-4-8-m31-orbit-mask.log]
+ec732e0d4db65a4b961c74b65cc65858ca6c1e74433b20a7c5b659ab0b9c2186  18-10-4-8-m31-orbit-mask.log
+terminal 646370 15697523 4822030811 359230 359230 36082 36082
+terminal sym 96 rows 36082 capacity 36082 orbits 27782
+terminal 12 0 rows 27782 tests 30508 live 0
+
+[18-10-5-8-m31-orbit-mask.log]
+e9bd33038313e35618cafb519e0ba56ed57b5912eb4314dbdf625b0b82fcd83e  18-10-5-8-m31-orbit-mask.log
+terminal 607948 15342496 4728012294 365672 365672 37049 37049
+terminal sym 96 rows 37049 capacity 37049 orbits 28188
+terminal 12 0 rows 28188 tests 31065 live 0
+
+[18-10-6-8-m31-orbit-mask.log]
+b9e433859c9eb4e8c67cc17a0ce7c358596f13bb029207daeda52d2c2c95f8b5  18-10-6-8-m31-orbit-mask.log
+terminal 679538 15485470 5090042958 370166 370166 36974 36974
+terminal sym 96 rows 36974 capacity 36974 orbits 26860
+terminal 12 0 rows 26860 tests 29399 live 0
+
+[18-10-7-8-m31-orbit-mask.log]
+f3255c7ab228bdf4c7adfe85e617749d6f25a0313a4ad3a92169d592d9d3e659  18-10-7-8-m31-orbit-mask.log
+terminal 633693 15607311 4989739552 361570 361570 35859 35859
+terminal sym 96 rows 35859 capacity 35859 orbits 26546
+terminal 12 0 rows 26546 tests 29143 live 0
+
+[18-12-0-8-m31-orbit-mask.log]
+fb3f259118cd18fe4dead97ca1befda46267919385a894588b755303ad3495fa  18-12-0-8-m31-orbit-mask.log
+terminal 510496 8193017 3696660413 443407 443407 16997 16997
+terminal sym 96 rows 16997 capacity 16997 orbits 12709
+terminal 12 0 rows 12709 tests 12709 live 0
+
+[18-12-1-8-m31-orbit-mask.log]
+a89ec025b91c1fc3f80047ee0006d63cb82b58178c2fe6bce63d7f8a1f521f23  18-12-1-8-m31-orbit-mask.log
+terminal 475767 7662320 3674693126 432912 432912 17329 17329
+terminal sym 96 rows 17329 capacity 17329 orbits 13018
+terminal 12 0 rows 13018 tests 13018 live 0
+
+[18-12-2-8-m31-orbit-mask.log]
+353332f529006b14ed262bedae02c84684838184d2a5e8f7a1527afeea623aa4  18-12-2-8-m31-orbit-mask.log
+terminal 487594 8195345 3388788863 428540 428540 16303 16303
+terminal sym 96 rows 16303 capacity 16303 orbits 12582
+terminal 12 0 rows 12582 tests 12582 live 0
+
+[18-12-3-8-m31-orbit-mask.log]
+9894dbebce5b7e757ce7520b570ed74d757cc7b1ebc448dea3db463cfaeefba7  18-12-3-8-m31-orbit-mask.log
+terminal 455528 8055063 3379912117 425280 425280 16442 16442
+terminal sym 96 rows 16442 capacity 16442 orbits 12903
+terminal 12 0 rows 12903 tests 12903 live 0
+
+[18-12-4-8-m31-orbit-mask.log]
+53cf790c0d708d2b3312feeb0550242585b5b1081df86e6277ce4ce1e35f5c61  18-12-4-8-m31-orbit-mask.log
+terminal 489673 7803262 3469257310 426429 426429 16845 16845
+terminal sym 96 rows 16845 capacity 16845 orbits 12971
+terminal 12 0 rows 12971 tests 12971 live 0
+
+[18-12-5-8-m31-orbit-mask.log]
+aefe7303b53daf37aa87ab630745540611d7f7bec35909e9230d4b51a4a9652f  18-12-5-8-m31-orbit-mask.log
+terminal 457455 8193957 3434612965 419877 419877 16137 16137
+terminal sym 96 rows 16137 capacity 16137 orbits 12578
+terminal 12 0 rows 12578 tests 12578 live 0
+
+[18-12-6-8-m31-orbit-mask.log]
+9d63cd1ab71be2edaaa3e5fc8e405cd14e19cf5ffef5968cc1672137e48a8651  18-12-6-8-m31-orbit-mask.log
+terminal 510278 8195940 3688429064 399148 399148 14331 14331
+terminal sym 96 rows 14331 capacity 14331 orbits 11127
+terminal 12 0 rows 11127 tests 11127 live 0
+
+[18-12-7-8-m31-orbit-mask.log]
+4a6029922047a0d6fe87adb855b6bf8fe549e8d0664b4d61deea3e369d45de3d  18-12-7-8-m31-orbit-mask.log
+terminal 474566 8193886 3630594014 430647 430647 16196 16196
+terminal sym 96 rows 16196 capacity 16196 orbits 12440
+terminal 12 0 rows 12440 tests 12440 live 0

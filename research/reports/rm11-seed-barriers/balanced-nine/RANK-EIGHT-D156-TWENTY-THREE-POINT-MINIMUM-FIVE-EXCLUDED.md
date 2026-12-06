@@ -1,0 +1,11 @@
+# A 23-point spectrum at distance 156 cannot have minimum cut five
+
+This concerns the weight-136, rank-eight residue of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). It excludes a minimum cut of size five at distance 156. It does not exclude the other remaining cut sizes or solve the original problem.
+
+Five signed points have affine rank three or four. The [rank-three exclusion](RANK-EIGHT-D156-D158-TWENTY-THREE-POINT-FIVE-CUT-RANK-THREE-EXCLUDED.md) applies at both distances. At rank four the points form an affine basis. Normalize the signs and center the four-dimensional chart at the Walsh peak. Its weight is 88, peak 72, and local correction count is even and at least 18 by the signed scalar palette. The 23-correction budget leaves only 18, 20 or 22. The 18-correction [interior](RANK-EIGHT-D156-TWENTY-THREE-POINT-FIVE-BASIS-EIGHTEEN-INTERIOR-EXCLUDED.md) and [transverse](RANK-EIGHT-D156-TWENTY-THREE-POINT-FIVE-BASIS-EIGHTEEN-TRANSVERSE-EXCLUDED.md) cases were previously excluded. At 20 the only centered signed sum is 18; at 22 it is 18 or 22.
+
+For 20 and 22 the centered Walsh values are multiples of eight. The exact ordinary-phase congruence and the radical mate equation constrain the projected half transforms to residues 2 and 0 modulo 4. For k corrections, at most 23−k can be on the centered zero set. With q actual zero corrections, e of them on the ordinary half, the ordinary zero capacity Z and ordinary count O obey Z−O+e ≥ 2k−28+4q. Enumerate all signed half-cell occupancies subject to these conditions, keep the full paired palette, and retain explicit low linear orbit representatives. On each high lift check the exact palette, half XOR, rank six and signed pins before the complementary means.
+
+The replay tests 124 scopes, finding 8,385 projected rows and 94 linear-orbit representatives. These give 9,024 local pins. The high-basis orbit check retains all 9,024 of these original rows. All 13,760 opposite-mean tests fail. Decode and extract [the exact replay](w136-m23-min5-r4-k20-k22-d156-0016.tar.gz.b64), then run `bash replay.sh` with Python 3 and C++20.
+
+This is an exact computer-assisted exclusion. It is not Lean-verified, and distance 156 is not ruled out as a whole.

@@ -1,0 +1,26 @@
+orthogonal complement q 0 core 0 allowed cross 16
+quadratic templates 0 6485
+bank q 0 rows 1048576 parity classes 32
+orthogonal complement q 60 core 2 allowed cross 4
+quadratic templates 60 98
+bank q 60 rows 262144 parity classes 32
+terminal 826 representative profiles
+profiles 17 labeled states 288
+verified profile 256 minimum cuts 9 independent exact certificates 16
+verified profile 377 minimum cuts 9 independent exact certificates 16
+verified profile 436 minimum cuts 9 independent exact certificates 16
+verified profile 461 minimum cuts 9 independent exact certificates 16
+verified profile 476 minimum cuts 9 independent exact certificates 16
+verified profile 478 minimum cuts 9 independent exact certificates 16
+verified profile 496 minimum cuts 9 independent exact certificates 16
+verified profile 502 minimum cuts 9 independent exact certificates 16
+verified profile 503 minimum cuts 9 independent exact certificates 16
+verified profile 504 minimum cuts 9 independent exact certificates 16
+verified profile 522 minimum cuts 9 independent exact certificates 16
+verified profile 523 minimum cuts 9 independent exact certificates 16
+verified profile 551 minimum cuts 9 independent exact certificates 24
+verified profile 552 minimum cuts 9 independent exact certificates 24
+verified profile 553 minimum cuts 9 independent exact certificates 16
+verified profile 561 minimum cuts 9 independent exact certificates 16
+verified profile 563 minimum cuts 9 independent exact certificates 16
+terminal 17 profiles; 288 independently checked exact separators

@@ -1,0 +1,13 @@
+# The 35-point distance-158 residue can only have a thirteen-cut
+
+This excludes minimum cut twelve in the 35-point, weight-136, rank-eight distance-158 branch of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). The [lower bound of twelve](RANK-EIGHT-D158-THIRTY-FIVE-POINTS-MINIMUM-AT-LEAST-TWELVE.md) and the [unsigned upper bound of thirteen](RANK-EIGHT-D158-THIRTY-FIVE-POINTS-MINIMUM-AT-MOST-THIRTEEN.md) therefore leave only minimum cut thirteen. This is an exact computation supporting a written reduction, not a Lean-verified result.
+
+A deficient short-side affine hull would have a second direction constant on it. The two ambient hyperplane lifts of that direction then require both bins of the 23-point complement to have at least twelve points. This is impossible, so the short side has affine rank seven.
+
+The unsigned relation check gives 80 shapes. Signed affine equivalence gives 592 syndrome representatives and 536 centered rows after the scalar screen. The joint moments leave 1,101 local scopes. Each joins exact XOR partners, enforces the scalar palette on all frequencies, computes actual quadratic rank and pins, and retains the necessary physical capacity. The opposite screen uses the true ambient size and cut minimum. For 1,099 scopes it rejects 2,521,617 tests on 2,074,550 orbit rows.
+
+Chart 437 has two larger remaining scopes. Checking every collapsed-pair count from zero through the unspent correction budget gives 839 tests on 213 rows at three corrections and 56,164 tests on 30,931 rows at five corrections. The exact bitset join extends through loss fifteen while retaining the original leaf; the branch case that passes the earlier relaxation is discharged by the [saturated pair-difference lift test](RANK-EIGHT-D158-THIRTY-FIVE-POINT-TWELVE-CUT-PAIR-LIFT.md). Its extra filter is conditional: outside the stated saturation assumptions it keeps the relaxation rather than rejecting candidates. Separate count sweeps overlap in their scanned orbit rows, not in their tests.
+
+All **2,578,620 opposite tests over 2,105,694 orbit rows** terminate with no surviving candidate. See the [terminal audit](w136-m35-min12-0523-terminal.log). Concatenate the numbered base64 parts, decode and extract (compressed SHA-256: 80210b3c98b6a4a0e386b9bc4d7d407d5852d1f07a2e6ce0dd9bbe0ee54fe3f6), then run `bash replay.sh`. The audit above is complete; a fresh combined replay is in progress at this writing. This does not exclude the thirteen-cut, other remaining sizes, other distances, or the original conjecture.
+
+**Replay addendum:** A fresh source-only run now reproduces the complete [terminal audit](w136-m35-min12-0523-fresh.log), including both dedicated chart 437 counts.

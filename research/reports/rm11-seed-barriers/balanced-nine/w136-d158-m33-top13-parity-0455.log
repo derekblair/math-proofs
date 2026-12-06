@@ -1,0 +1,11 @@
+class 0 forced zero directions 12 nonzero XOR choices 0 max e+2o 0
+class 1 forced zero directions 10 nonzero XOR choices 1 max e+2o 101
+class 2 forced zero directions 10 nonzero XOR choices 0 max e+2o 0
+class 3 forced zero directions 12 nonzero XOR choices 0 max e+2o 0
+class 4 forced zero directions 10 nonzero XOR choices 0 max e+2o 0
+class 5 forced zero directions 10 nonzero XOR choices 0 max e+2o 0
+class 6 forced zero directions 8 nonzero XOR choices 0 max e+2o 0
+class 7 forced zero directions 8 nonzero XOR choices 1 max e+2o 89
+class 8 forced zero directions 4 nonzero XOR choices 7 max e+2o 101
+class 9 forced zero directions 6 nonzero XOR choices 3 max e+2o 89
+terminal all ten classes; zero energy-compatible XOR choices
