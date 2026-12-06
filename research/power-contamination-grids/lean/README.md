@@ -41,3 +41,23 @@ Together these give γ_c(G(2,2k+1)) = k+2 and α_{2,2k+1} = (k+1)(3k+2)2^{k-1}, 
   `|S|` equals the word weight.
 * `PC2.cnt_main` / `PC2.cnt_small`: word counting by a transfer recursion that prepends column pairs, with
   closed forms proved by induction.
+
+# Conjecture 3: partial formalization (in progress)
+
+`Conj3_SeparableSchroeder.lean` is self-contained, has no `sorry`, and uses only the standard axioms. It formalizes the
+counting ingredient of Conjecture 3: separable permutations are counted by the large Schröder numbers.
+
+* Separable permutations are lists over ℕ generated from `[0]` by the direct sum `⊕` (`pl`) and the skew sum `⊖`
+  (`mi`). This is the inductive predicate `IsSep`.
+* `SepPerm.card_SepF n` : `#{L | IsSep L ∧ L.length = n+1} = schroeder n`.
+  * `schroeder` is defined by the standard recurrence of OEIS A006318.
+  * `schroeder_values` checks r_1..r_4 = 2, 6, 22, 90.
+* The proof uses a canonical first-block decomposition: the shortest prefix that uses exactly the smallest values. It
+  also uses closure of separability under that split (`split_sep`) and the complement involution
+  ⊕ ↔ ⊖ (`comp`).
+
+Still pending for Conjecture 3: the grid side.
+* the stability lemma;
+* the box-merging bound γ_c ≥ (n+m+2)/4;
+* minimum sets on G(2k+1,2k+1) are permutation configurations;
+* Theorem B (such a configuration contaminates iff the permutation is separable).

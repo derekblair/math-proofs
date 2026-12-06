@@ -26,7 +26,10 @@ The concluding section names settling both conjectures as an open direction.
   * Conjecture 2 is fully formalized in Lean 4/Mathlib in lean/PowerContamination2xOdd.lean. It has no `sorry`
     and uses only the standard axioms; see lean/README.md.
   * The formal statement covers the rules (a)–(h) closure, Theorem A, the set↔word bijection and the count.
-  * Conjecture 3 is **not** formalized yet (Lean pending). Its status is hand proof + exhaustive checks + AI review.
+  * Conjecture 3 is **not fully** formalized yet (Lean pending). Its status is hand proof + exhaustive checks + AI review.
+  * Done for Conjecture 3: the counting ingredient (separable permutations ↔ large Schröder numbers) is in
+    lean/Conj3_SeparableSchroeder.lean.
+  * Pending for Conjecture 3: the grid side (stability lemma, box merging, Theorem B).
 * **Exhaustive brute force over all subsets of size γ_c** (checks/pcc.c): 2×m for m = 3,…,13 and n×n for n = 3,5,7,9.
   All counts match both conjectures, and every minimum set on the odd squares has the permutation structure.
 * **Permutation characterisation** (checks/pcperm.c): contaminating ⇔ avoids 2413/3142, checked for k ≤ 8
