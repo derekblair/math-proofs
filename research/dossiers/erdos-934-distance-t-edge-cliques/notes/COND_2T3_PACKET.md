@@ -30,7 +30,8 @@ Equivalently to (i) together with the Δ₀ condition, one may assume σ₂ ≤ 
 - H_mass excludes Escape 3 (small cycle-rich pieces).
 - Escape 2′ (Johnson-block expanders) satisfies both, at ε ≈ 2^{−t/2}/t. So the true conditional rate lies between 2^{−2t/3} and 2^{−t/2}.
 
-**Target for external checks.** Before this round's commit, the PR #310 branch `dee/erdos934-distance-t-edge-cliques-20261205` had head **0d1832e1ad47701cdd7f54476a35e7a02bf980b5** (round 10c), confirmed with `git ls-remote` at 14:55 PT on 2026-12-06. The round-10d commit that adds this text is its child. The commit report gives its hash, and `git ls-remote` on the branch returns it.
+**Target for external checks (round 11).** The round-11 content is at commit **5810a87162a888c781d9090b5ae30894284b6a6b**, the PR #310 branch head confirmed with `git ls-remote` at 15:37 PT on 2026-12-06. The commit that adds this line is its child and changes only this line.
+**Earlier target (round 10d).** Before this round's commit, the PR #310 branch `dee/erdos934-distance-t-edge-cliques-20261205` had head **0d1832e1ad47701cdd7f54476a35e7a02bf980b5** (round 10c), confirmed with `git ls-remote` at 14:55 PT on 2026-12-06. The round-10d commit that adds this text is its child. The commit report gives its hash, and `git ls-remote` on the branch returns it.
 
 ## 2. Inputs
 | item | statement | proof status | audit |
