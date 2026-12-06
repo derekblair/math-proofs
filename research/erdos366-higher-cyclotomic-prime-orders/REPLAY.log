@@ -1,0 +1,3 @@
+short signed cases [(-2, 43, 6), (2, 127, 11), (-3, 547, 23), (3, 1093, 33), (-4, 3277, 57), (4, 5461, 73), (-5, 13021, 114), (5, 19531, 139), (-6, 39991, 199), (6, 55987, 236)]
+Reciprocal quotient, minimal-model map and exact good point counts passed.
+78 signed exact split witnesses passed.
