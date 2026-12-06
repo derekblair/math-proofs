@@ -333,7 +333,7 @@ int main(int ac,char**av){
  const int py=ord[1];
  int pivotDepth=r>=2?r-2:0;
  if(const char* p=getenv("RIGHT_SIGNED_PIVOT_DEPTH")) pivotDepth=atoi(p);
- assert(!pivotGate||(0<=pivotDepth&&pivotDepth<r));
+ assert(!pivotGate||(l>0&&0<=pivotDepth&&pivotDepth<r));
  array<array<array<U,7>,6>,128> pivotAvail{};
  vector<Reach> pivotReach;
  auto ip=[&](int i,int n,int q,int b){return ix(i,n,q)*(r+1)+b;};
