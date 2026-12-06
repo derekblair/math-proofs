@@ -6,8 +6,8 @@ The concluding section names settling both conjectures as an open direction.
 
 | Conjecture | Statement | Status here |
 |---|---|---|
-| 2 | α_{2,2k+1} = (k+1)(3k+2)2^{k-1} (= A084857(k+1)) | **Proved** (paper proof, PROOF.md §1) |
-| 3 | α_{2k+1,2k+1} = A006318(k) (large Schröder numbers) | **Proved** (paper proof, PROOF.md §2) |
+| 2 | α_{2,2k+1} = (k+1)(3k+2)2^{k-1} (= A084857(k+1)) | **Proved**: hand proof (PROOF.md §1) + exhaustive checks + AI review + **Lean 4, sorry-free** (lean/) |
+| 3 | α_{2k+1,2k+1} = A006318(k) (large Schröder numbers) | **Proved**: hand proof (PROOF.md §2) + exhaustive checks + AI review; **Lean pending** |
 
 α_{n,m} is the number of minimum contaminating sets of the n×m grid under rules (a)–(h).
 
@@ -22,7 +22,11 @@ The concluding section names settling both conjectures as an open direction.
 * By-product: γ_c(G(n,m)) ≥ ⌈(n+m+2)/4⌉ for all grids.
 
 ## Verification
-* **Lean: NOT formalized yet** (pending). The proofs are hand proofs.
+* **Lean:**
+  * Conjecture 2 is fully formalized in Lean 4/Mathlib in lean/PowerContamination2xOdd.lean. It has no `sorry`
+    and uses only the standard axioms; see lean/README.md.
+  * The formal statement covers the rules (a)–(h) closure, Theorem A, the set↔word bijection and the count.
+  * Conjecture 3 is **not** formalized yet (Lean pending). Its status is hand proof + exhaustive checks + AI review.
 * **Exhaustive brute force over all subsets of size γ_c** (checks/pcc.c): 2×m for m = 3,…,13 and n×n for n = 3,5,7,9.
   All counts match both conjectures, and every minimum set on the odd squares has the permutation structure.
 * **Permutation characterisation** (checks/pcperm.c): contaminating ⇔ avoids 2413/3142, checked for k ≤ 8
