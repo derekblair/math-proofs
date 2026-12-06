@@ -1,0 +1,16 @@
+terminal 8 6 0 8 82 1 pairs 1128696235 scalar 22766 phase 22766 pins 0 orbit entries 0 tests 0 live 0 new
+terminal 8 6 0 10 82 1 pairs 19896891473 scalar 1229602 phase 1229602 pins 0 orbit entries 0 tests 0 live 0 new
+terminal 8 6 5 8 112 1 pairs 37589221 scalar 0 phase 0 pins 0 orbit entries 0 tests 0 live 0 new
+terminal 8 7 0 3 85 1 pairs 147 scalar 0 phase 0 pins 0 orbit entries 0 tests 0 live 0 prior
+terminal 8 7 0 5 85 1 pairs 126755 scalar 36 phase 36 pins 36 orbit entries 2 tests 6 live 0 new
+terminal 8 7 0 7 85 1 pairs 38096455 scalar 4036 phase 4036 pins 1340 orbit entries 28 tests 47 live 0 new
+terminal 8 7 0 9 85 8 pairs 2289567675 scalar 79061 phase 79061 pins 6176 orbit entries 997 tests 1009 live 0 new
+terminal 9 6 8 8 78 1 pairs 4579187323 scalar 221908 phase 221908 pins 0 orbit entries 0 tests 0 live 0 new
+terminal 9 6 10 8 66 1 pairs 20045981 scalar 0 phase 0 pins 0 orbit entries 0 tests 0 live 0 prior
+terminal 9 6 12 6 72 1 pairs 104152 scalar 0 phase 0 pins 0 orbit entries 0 tests 0 live 0 new
+terminal 9 6 12 8 72 1 pairs 69012895 scalar 423934 phase 423934 pins 191771 orbit entries 408 tests 1113 live 0 new
+terminal 9 7 1 6 84 1 pairs 318549 scalar 1769 phase 1769 pins 0 orbit entries 0 tests 0 live 0 new
+terminal 9 7 1 8 84 1 pairs 286370561 scalar 77489 phase 77489 pins 9087 orbit entries 578 tests 636 live 0 new
+terminal 9 7 2 7 81 1 pairs 1903395 scalar 3713 phase 3713 pins 717 orbit entries 23 tests 40 live 0 new
+terminal 9 7 3 8 90 1 pairs 26191939 scalar 0 phase 0 pins 0 orbit entries 0 tests 0 live 0 new
+coverage 60 9 15 13 22 38
