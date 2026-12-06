@@ -1,0 +1,7 @@
+# Additional conditional independent-pair shape certificates
+
+Fifteen additional shape/paired-size choices pass the exact prefix budget on the specified number of labels; thirteen of them prove a positive gain beyond the conservative preceding coverage. This gives **at least 86,058** new normalized profiles, for a total **lower bound 115,796,808 of 118,030,185**, and an upper bound of 2,233,377 not yet certified. This is not a Lean formalization of the atlas or a solution of the open dimension-34 case.
+
+Use the preceding two-pair phase pool and exact rank failure calculation. Compare a literal all-labeled prefix census with a separate memoized census; the literal code also checks a complete 34-coordinate accepting and rejecting witness for each shape when present. Both exact suffix computations agree at all 19 ranks. Each shape differs from the earlier whole-shape and conditional packet shapes. Since earlier baseline labels may be unknown individually, use max(0,R+A−N) after comparing the R previously uncovered labels with A certified out of N. Counts are lower bounds on the union, not an assertion of an exact remaining set. Two rows have a zero guaranteed increment; their method passes for some labels but a new label need not be proved by this calculation.
+
+Run bash REPLAY.sh from the repository. It checks sources, repeated prefix/suffix comparisons and the conservative scope.

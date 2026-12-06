@@ -1,0 +1,22 @@
+conditional-prefix34.cpp: OK
+exact-joint34-fast.cpp: OK
+independent-prefix.py: OK
+replay-tail.py: OK
+conditional-shapes.tsv: OK
+BASELINE-0.log: OK
+BASELINE-1.log: OK
+BASELINE-2.log: OK
+BASELINE-3.log: OK
+CONDITIONAL-0.log: OK
+CONDITIONAL-1.log: OK
+CONDITIONAL-2.log: OK
+CONDITIONAL-3.log: OK
+INDEPENDENT.log: OK
+PROOF.md: OK
+REPLAY.sh: OK
+564 sampled labels; 284 baseline; 385 exact conditional; 101 gained; 0 lost
+385 literal prefix certificates independently verified
+tail envelope (5, 7, 22): mass 6913939032000, bad 4560162095068
+tail envelope (2, 2, 6, 24): mass 3407584237200, bad 2360866720842
+tail envelope (3, 5, 6, 20): mass 2154993984000, bad 1534222462477
+3 exact tail envelopes replayed
