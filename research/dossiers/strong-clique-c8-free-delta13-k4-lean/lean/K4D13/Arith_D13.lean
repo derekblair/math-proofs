@@ -70,7 +70,7 @@ theorem shift_d13_ge {Δ δ δ₀ d b j : Int} (hΔ : 13 ≤ Δ)
 
 /-- **Lemma 6.3(3) (`Case 2a, m ≤ 2`):** `(m - j)(m - j - 1) ≤ 2` and `20 ≤ lowerZ 4 13 δ₀ d b j`. -/
 theorem lemma_case2a_d13 {δ₀ d b j : Int} (hδ₀ : δ₀ = 0 ∨ δ₀ = 1)
-    (hd0 : 0 ≤ d) (hd2 : d ≤ 2) (hb1 : 1 ≤ b)
+    (hd0 : 0 ≤ d) (hd2 : d ≤ 2) (_hb1 : 1 ≤ b)
     (hm2 : 7 - d - b ≤ 2) (hj0 : 0 ≤ j) (hjm : j ≤ 7 - d - b) :
     (7 - d - b - j) * (6 - d - b - j) ≤ 2 ∧ 20 ≤ lowerZ 4 13 δ₀ d b j := by
   constructor
