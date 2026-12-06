@@ -1,0 +1,7 @@
+100 {'graphs': 100, 'open_ok': 100, 'bump_closes': 72} 83
+200 {'graphs': 200, 'open_ok': 200, 'bump_closes': 150} 154
+300 {'graphs': 300, 'open_ok': 300, 'bump_closes': 232} 232
+400 {'graphs': 400, 'open_ok': 400, 'bump_closes': 310} 293
+500 {'graphs': 500, 'open_ok': 500, 'bump_closes': 390} 372
+600 {'graphs': 600, 'open_ok': 600, 'bump_closes': 469} 440
+700 {'graphs': 700, 'open_ok': 700, 'bump_closes': 551} 464

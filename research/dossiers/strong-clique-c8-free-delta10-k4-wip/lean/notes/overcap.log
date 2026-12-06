@@ -1,0 +1,27 @@
+2026-12-01 22:31:53 PST K7Path first attempt VmHWM 1327 MiB (over cap), rc=1, no olean kept; rewritten.
+2026-12-01 22:53:37 PST K4D10G.Cert: INTERNAL PANIC out of memory at ~240 MiB peak, nondeterministic (same source passed on rerun); box MemAvailable fluctuating 2.7-4.9 GB
+2026-12-02 00:32 PST K4D10G.Cell.E17C4 1083 MiB, K4D10G.Cell.E17C5 1078 MiB (> 1000 cap): oleans discarded; regenerating with fewer QH certificates per module (grok, native, Neon review pending)
+2026-12-02 00:36 PST K4D10G.Cell.E17C19 1046 MiB (> 1000 cap, one QH cert with 56 Ham-free masks): olean discarded; splitting the pair scan into chunk theorems (grok, native, Neon review pending)
+2026-12-02 00:53:48 K4D10G.Cell43.Setup VmHWM 1130 MiB (rc=1, failed run; no olean kept) — decide (not +kernel) over 64 Bool patterns; switched to decide +kernel
+2026-12-02 00:54:04 K4D10G.Cell43.Setup VmHWM 1052 MiB (rc=1, failed run; no olean) — moving Bool-pattern decides to a core-only module Cell43/Pat
+2026-12-02 01:05:24 K4D10G.Cell.E13D VmHWM=1237 rc=1 (maxRecDepth line 64), no olean kept
+2026-12-02 01:08:39 K4D10G.Cell.E13D VmHWM=1239 rc=0 (297-arm match dispatcher) OVER CAP, olean discarded
+2026-12-02 05:21 PST K4D10W.P2_00 VmHWM=1740 MiB (buildW; olean discarded)
+2026-12-02 05:33 PST K4D10X.T00 VmHWM=1218 MiB (buildM; olean discarded)
+2026-12-02 05:48 PST K4D10W.P5_97 VmHWM=1073 MiB (buildW; olean discarded)
+2026-12-02 05:55 PST K4D10X.T80 VmHWM=1001 MiB (buildM; olean discarded)
+2026-12-02 05:58 PST K4D10X.T87 VmHWM=1009 MiB (buildM; olean discarded)
+2026-12-02 06:01 PST K4D10X.T80 and T87 hand-split by w60d10/split6.py (T80p/T87p)
+2026-12-02 06:03 PST K4D10X.T101 VmHWM=1035 MiB (buildM; olean discarded)
+2026-12-02 06:05 PST K4D10X.T101 hand-split (T101p)
+2026-12-02 06:04 PST K4D10X.T103 VmHWM=1034 MiB (buildM; olean discarded)
+2026-12-02 06:08 PST K4D10X.T103 VmHWM=1034 MiB (buildM; olean discarded)
+2026-12-02 06:08 PST K4D10X.T103 hand-split by autoX (T103p)
+2026-12-02 06:08 PST K4D10X.T104 VmHWM=1007 MiB (buildM; olean discarded)
+2026-12-02 06:08 PST K4D10X.T104 hand-split by autoX (T104p)
+2026-12-02 07:40 PST K4D10Z.P.R521_3 (Big34_9 part test, 43 leaves/16 qh) VmHWM 1029 MiB anon 799 -> olean discarded
+2026-12-02 07:41 PST K4D10Z.P.R512 VmHWM 1274 MiB -> olean discarded (b9c.sh)
+2026-12-02 07:42 PST K4D10Z.P.R513 VmHWM 1278 MiB -> olean discarded (b9c.sh)
+2026-12-02 07:44 PST K4D10Z.P.R521 VmHWM 1276 MiB -> olean discarded (b9c.sh)
+2026-12-02 07:53 PST K4D10Z.P.R530 VmHWM 1278 MiB -> olean discarded (b9c.sh)
+2026-12-02 22:59 PST K4D10F.MainC VmHWM 1001 MiB > 1000 in the VERDICT7 scratch rebuild (cK.sh cap) -> olean discarded there; fixed by interface K4D10F.C43

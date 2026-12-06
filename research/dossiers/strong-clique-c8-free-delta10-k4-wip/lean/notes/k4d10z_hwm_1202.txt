@@ -1,0 +1,11 @@
+# K4D10Z (Big34_9) VmHWM, MiB, measured with run_low_lean_candidate_v3.sh + lean/hwm.sh (same method as assembly_hwm_1202.txt); native, Neon review pending
+K4D10Z.Sound 268
+K4D10Z.Chk ~270 (07:3x build; exact figure not kept)
+K4D10Z.Root 259
+K4D10Z.Surv 358
+K4D10Z.Norm 724
+K4D10Z.Bridge 903
+K4D10Z.Big9 838
+K4D10Z.Thm 855
+K4D10Z.P.* + K4D10Z.Roots: 396 modules, max 619, median 438 (per module: /tmp/K4D10/b9/builds.tsv, copied to big9/builds_1202.tsv)
+Discarded over-cap test builds (oleans removed): lean/notes/overcap.log 2026-12-02 07:40-07:53

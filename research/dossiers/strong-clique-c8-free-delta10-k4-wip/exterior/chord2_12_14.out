@@ -1,0 +1,15 @@
+12 4 12  {'nodes': 48, 'leafDEG': 29, 'wit': 466}
+12 4 11  {'nodes': 108, 'leafDEG': 57, 'wit': 674}
+12 4 10  {'nodes': 133, 'leafDEG': 75, 'wit': 855}
+12 4 9  {'nodes': 371, 'leafDEG': 202, 'wit': 2058}
+13 4 13  {'nodes': 85, 'leafDEG': 48, 'wit': 835}
+13 4 12  {'nodes': 187, 'leafDEG': 97, 'wit': 1439}
+13 4 11  {'nodes': 506, 'leafDEG': 256, 'wit': 2907}
+13 4 10  {'nodes': 709, 'leafDEG': 351, 'wit': 4248}
+13 4 9  {'nodes': 2087, 'leafDEG': 1050, 'wit': 12228}
+14 4 14  {'nodes': 455, 'leafDEG': 258, 'wit': 4643}
+14 4 13  {'nodes': 469, 'leafDEG': 248, 'wit': 3282}
+14 4 12  {'nodes': 1286, 'leafDEG': 635, 'wit': 7649}
+14 4 11  {'nodes': 3972, 'leafDEG': 1976, 'wit': 20971}
+14 4 10  {'nodes': 6590, 'leafDEG': 3615, 'wit': 48797}
+14 4 9  {'nodes': 15768, 'leafDEG': 8090, 'wit': 97959}

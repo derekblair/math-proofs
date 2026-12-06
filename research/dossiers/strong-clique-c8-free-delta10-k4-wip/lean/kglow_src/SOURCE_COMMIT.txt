@@ -1,0 +1,2 @@
+f6e42d9 2026-12-01 11:26:35 -0800
+Staircase_Expand.lean, Step5Bipartite_Sharp.lean added 2026-12-02 (copied verbatim from /workspace/research/STRC6/kglow/src/KGLow; sums in SHA256SUMS.extra) for K4D10W (cells (7,0),(6,·)).
