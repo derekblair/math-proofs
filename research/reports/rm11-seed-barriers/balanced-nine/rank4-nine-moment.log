@@ -1,0 +1,5 @@
+(-48, -32, -16, -16, -16, -16, -16, -16, 0, 0, 0, 0, 0, 0, 16, 32) weight 48 corrections 12 charts 60 relaxed [(0, -96)]
+(-48, -16, -16, -16, -16, 0, 0, 0, 0, 0, 0, 16, 16, 16, 32, 32) weight 48 corrections 12 charts 60 relaxed [(0, -96)]
+(-32, -16, -16, -16, -16, -16, 0, 0, 0, 0, 0, 0, 16, 16, 32, 48) weight 48 corrections 12 charts 60 relaxed [(0, -96)]
+(-16, -16, -16, 0, 0, 0, 0, 0, 0, 16, 16, 16, 16, 32, 32, 48) weight 48 corrections 12 charts 10 relaxed [(0, -96)]
+normalized rows 5280 distinct signed histograms 36 scalar-compatible rows 190 signed-pin compatible 0
