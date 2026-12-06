@@ -1,0 +1,65 @@
+# Certifiable Gaussian CAPP for succinct signed threshold scores
+
+Working research report. This is a deterministic *conditional-accuracy* circuit analysis algorithm: it always outputs a rigorous interval for a signed threshold circuit, but that interval can be vacuous. It does not solve unrestricted THR∘THR CAPP or exact SAT. Its positive regime includes high effective rank and Fourier degree tending to infinity, without the algorithm being given a structured score representation.
+
+## The theorem
+
+Input an explicitly encoded rational signed score S(x)=c+Σ_{a=1}^m w_a 1[L_a(x)≥0] on n uniform independent cube bits and a rational comparison threshold t. Each L_a is an affine rational form. Let μ=E S, σ²=Var S, W=(S−μ)/σ. If σ²=0 return the exact constant label. Otherwise for 0<η<1 construct a potential U from W and compute the following using exact finite moments:
+  A := η + (E(1−Γ)^2)^{1/2}, Γ=Σ_i (D_i U)(D_i W),
+  B_3 := Σ_i [E(D_i U)^2]^{1/2}[E(D_i W)^4]^{1/2},
+  B_4 := Σ_i [E(D_i U)^4]^{1/4}[E(D_i W)^4]^{3/4}.
+Here R_i flips bit i, D_i=(I−R_i)/2, L=Σ_iD_i. U guarantees ||W−LU||₂≤η. Then the Kolmogorov error versus N(0,1) is at most either bound below, minimizing over positive rational ℓ:
+  ℓ/√(2π)+(A+2B_3)/ℓ;
+  ℓ/√(2π)+3 A/(2ℓ)+4B_4/ℓ².
+Equivalently bounds of O(sqrt(A+2B_3)) or O(sqrt(A)+B_4^{1/3}) suffice when optimizing; exact cutoff choice can be rounded upwards. The Gaussian probability at (t−μ)/σ plus/minus the certified error, clipped to [0,1] and adjusted for certified numerical evaluation, brackets either tie convention. For inverse-poly η, total deterministic time is 2^{ceil(n/2)}·poly(encoded circuit size)·2^{O(log n (log log n)^2)}, including all exact moments; no rank assumption. More generally replace n by n/η inside the quasi-poly overhead. Assume polynomially many encoded bits for the stated sub-brute regime, or keep their indicated polynomial cost. The method queries the given score, not an abstract scalar histogram oracle.
+
+## Certified spectral inverse via a Fourier-shape PRG
+
+On the uniform cube each Walsh character χ_A is an eigenvector for D_i with eigenvalue [i∈A] and for L with eigenvalue |A|. Let M be a power of two ≥2n/η and choose ρ_j=j/M for j=1,...,M. The right Riemann sum satisfies
+  |Σ_j ρ_j^{d}/j − 1/d| ≤ 1/M  for all 1≤d≤n,
+because this is the Riemann sum for ∫_0^1 ρ^{d−1}dρ, whose integrand is monotone increasing and bounded by 1 (constant for d=1).
+
+Let α≤η/(2nM). On uniform independent symbols u_i∈{0,...,2M−1} define the shift sign b_j(u_i) as −1 if u_i<M−j and +1 otherwise, so E b_j=ρ_j. Instead of independent symbols, use the Gopalan–Kane–Meka explicit Fourier-shape generator ([arXiv:1506.04350](https://arxiv.org/abs/1506.04350), Theorem 1.1): alphabet 2M, n positions, error α, seed length r=O(log(2Mn/α) [log log(2Mn/α)]²). For every j and subset A the function ∏_{i∈A} b_j(u_i) is a Fourier shape (unit-modulus factors, identity elsewhere). Thus for every j,A simultaneously (deterministically), the average over all PRG seeds of that product differs from ρ_j^{|A|} by at most α. No union bound, randomness, or independence between j is required.
+
+For each j, let T_j be the average of x↦x XOR shift(j,seed) over all seeds. Every T_j is diagonal in the Walsh basis. Put U=Σ_{j=1}^M T_j W/j. The λ_A eigenvalue of this scalar operator depends on A and need NOT depend only on its size after PRG approximation; only the ideal integral multiplier is symmetric. For d=|A|≥1,
+  |d λ_A−1| ≤ n(1/M+α Σ_j1/j)≤η.
+W is centered, so the constant mode plays no role and ||W−LU||₂≤η by Parseval. The mean of U is zero as each shift preserves uniformity.
+
+There are at most M 2^r translated copies of the original LTF score, each translation preserves affineness exactly (complement input bits and adjust bias). Construct instead U_raw=Σ_j T_j(S−μ)/j with rational coefficients and use U=U_raw/σ only mathematically. A common coefficient denominator for shifts is 2^r·lcm(1,...,M), with O(r+M log M) bits; multiply by denominators of original supplied score and μ, whose aggregate bit size is polynomial in the description, n and M. Therefore exact expansions/products through degree four never require summing arbitrary independently given denominators for every input. For inverse-poly η, all arithmetic operands have polynomial bit length. Generating all seed outputs is bounded by the same quasipolynomial factor, as GKM is explicit.
+
+## Normal approximation proof with constants
+
+D_i is an orthogonal projection in L² (R_i is a measure-preserving self-adjoint involution). Thus for any φ,
+  E[(LU) φ(W)] = Σ_i E[(D_iU) D_i(φ(W))].
+For the Stein solution ψ of ψ'(x)−xψ(x)=h(x)−Eh(Z), with Z standard Gaussian and 1-Lipschitz h, standard bounds are ||ψ||∞≤1, ||ψ'||∞≤sqrt(2/π)≤1, and Lip(ψ')≤2. For h with Lipschitz first derivative, also ||ψ'''||∞≤2||h''||∞ in the essential bounded sense. These are stated in [Gaunt arXiv:2410.05475](https://arxiv.org/abs/2410.05475) equations (1.4)–(1.5) including the improved first bound; first derivatives suffice by smooth approximation. Key prior probability framework: [Nourdin–Peccati–Reinert arXiv:0810.2890](https://arxiv.org/abs/0810.2890), Theorem 3.1 applies the exact discrete Malliavin inverse to Rademacher scores. The new ingredient here is low-cost deterministic *verification* from a succinct LTF sum, not a priority claim on a Stein bound or central limit theorem.
+
+First-order Taylor:
+  |D_i(ψ(W))−(D_iW)ψ'(W)|≤||ψ''||∞(D_iW)^2.
+Plugging into the identity, inserting W−LU, and using Cauchy–Schwarz gives
+  |Eh(W)−Eh(Z)| ≤ ||W−LU||₂ + (E(1−Γ)^2)^{1/2} + 2 B_3.
+To extract the CDF, bound below/above a half-line indicator by two ramps of Lipschitz constant 1/ℓ on intervals of width ℓ on each respective side of the cutoff. Gaussian probability in either strip is ≤ℓ/√(2π); using the previous bound rescaled yields the first result.
+
+Optional stronger fourth-order certificate with the same maximum joint query arity: set w'=R_i W. Trapezoid quadrature on the interval between W and w' gives
+  |D_i(ψ(W))−(D_iW)(ψ'(W)+ψ'(w'))/2| ≤ (1/3)||ψ'''||∞ |D_iW|³.
+Indeed integral error for ψ' is at most interval-length cubed times ||ψ'''||∞/12, and the D_i formula divides by 2 while interval length is 2|D_iW|. D_iU·D_iW is invariant under flipping i, so replacing ψ'(W) with the endpoint average does not change its expected product. Hölder bounds E|D_iU||D_iW|³ by its respective fourth-moment product. Smooth upper/lower ramps use the cubic profile 1−3v²+2v³ for v in [0,1], extended by constants; derivative ≤3/(2ℓ), second derivative a.e. ≤6/ℓ²; the first derivative is globally Lipschitz. Use the third Stein bound (and Cauchy for the covariance and spectral residual) to obtain the second result. Integrability is automatic on finite cube; if desired use smooth approximation of this ramp with bounds tending to the given constants.
+
+For atom/tie behavior: cap bounds |Pr(W≤a)−Φ(a)| for all a. For strict <a take a sequence from below and use continuity of Φ, so both upper threshold tie conventions get the same error. If numerical output is desired, approximate square roots, reciprocals and Φ with outward rounding to extra tolerance. Simple deterministic Gaussian integration/truncation to inverse-poly accuracy costs polynomial time: use a bounded interval with tail controlled by Gaussian variance or standard Gaussian tail, bounded derivative Riemann quadrature and rational approximations to exp, plus saturation outside. The rational score variance exact test avoids division by zero. For fixed large encoded parameters require only polynomial extra bits for an inverse-poly interval error, using exact rational variance scales before roots.
+
+## Exact moment backend
+
+A product of at most k≤4 LTF indicators is a conjunction of k affine comparisons. Split variables into left/right nearly equal halves and list their contribution vectors. For each left assignment, count right points coordinatewise ≥ a query defined by the left contributions and fixed thresholds. Rank compress each coordinate (ties included according to ≥, or shift integer strict forms by one). Standard offline dominance sweep/range tree takes O(2^{ceil(n/2)} poly(n,k)) arithmetic/bit-poly operations when k fixed: sort by first coordinate, process ties in included order, maintain dynamic orthant counts in the remaining k−1 coordinates by range trees on compressed ranks (each count/update O(log^{k−1}N), preprocessing/storage N polylogs). Count all conjunctions exactly including empty product and constant gates. Rational weights multiply outside. After expanding a product of at most four translated score differences, every term uses this fixed LTF arity; representation length raised to a fixed fourth power remains quasipolynomial. Mean and variance use degree one/two. Γ², (D_iW)^4, (D_iU)^4 and all other needed moments have total degree ≤4. Rescale raw moments using exact rational σ²: Γ is raw product divided by σ², and pure fourth moments divide by σ⁴. Thus the irrational standard deviation never appears in an exact count.
+
+## A provably high-degree, high-effective-rank regime
+
+Take disjoint blocks of size d and let X_i,Y_j be their ±1 parities, hence independent uniform signs (left and right separately). For an r×r real/integer matrix A_0 let A=A_0/||A_0||_F and W=XᵀAY. It is centered with variance one and is exactly in Walsh level 2d. For A_0 integer this raw score is a signed LTF sum: each parity of 2d bits is the alternating sum of Hamming thresholds, with a constant and factor ±2 for the ±1 convention. This uses O(r²d) bottom gates. The exact potential U*=W/(2d) yields
+  Γ*=½(||AY||²+||AᵀX||²),
+since each of d bits in a block contributes the same square. EΓ*=1. Variance ≤||AᵀA||_F²≤||A||_op², as Var(YᵀCY)=2Σ_{i≠j} C_ij² and X,Y are independent. Let row squared norms r_i and column squared norms c_j. Rademacher fourth moments of a linear form are at most 3 times its variance squared. Summing across repeated block directions gives B_3*≤(√3/2)(Σ_i r_i^{3/2}+Σ_j c_j^{3/2})≤√3||A||_op, and B_4*≤(3/2)(Σ_i r_i²+Σ_j c_j²)≤3||A||_op². For normalized Hadamard A the variance is exactly zero, giving a stronger quartic bound O(r^{−1/3}) for the *exact* potential, and general stable-rank estimate O(sr(A_0)^{−1/4}) for exact-potential Kolmogorov with sr=||A_0||_F²/||A_0||_op².
+
+Important PRG robustness: U need NOT be a scalar multiple of W on homogeneous level. It preserves level 2d but fine Walsh multipliers can differ. Write ΔU=U−U*: for each Walsh coefficient of W its absolute multiplier error is ≤η/(2d). For this family this means expand ΔU=Xᵀ E Y/(2d) with |E_ij|≤η|A_ij|, Frobenius norm ≤η. Then Γ−Γ*=(1/2)((EY)·(AY)+(EᵀX)·(AᵀX)); its L² norm is ≤√3η from Cauchy using E||AY||⁴≤3||A||_F⁴, similarly for E and transpose, which follows by Cauchy–Schwarz over component fourth moments. In B3/B4, for row/column derivative of U, squared coefficient norm is multiplied by at most (1+η)² when compared to U*, so the displayed bounds increase by at most 1+η. Thus the actual deterministic certificate with η polynomially small has the claimed rates. With r→∞, d→∞, e.g. lengths based on powers of two and a Hadamard, this is neither bounded Fourier degree nor small stable rank. For independent block parity sums with varying block lengths d_i and weights a_i (normalized Σ a_i²=1), exact U*=Σ_i a_i χ_block/d_i, Γ*=1, B3*=Σ|a_i|³ and B4*=Σ a_i⁴. PRG perturbs each parity's inverse by relative ≤η independently by Parseval and pointwise constant derivative squares, yielding the same qualitative convergence on spread-out chaos levels.
+
+An optional no-promise adaptive portfolio: run this certificate on residual subcubes of a decision tree, computing each restricted raw threshold score directly. For leaf depths l_j, combine sound leaf intervals weighted by 2^{−l_j}; unresolved leaves may be assigned [0,1], and constant leaves exact. Total time is O*(2^{n/2} Σ_j2^{−l_j/2}) times quasipolynomial overhead and decision-tree construction. Exhaustive uniform depth b costs O*(2^{n/2+b/2}); it is useful when almost all leaf weight becomes certifiable quickly, not established universally. No need to assume independence of conditioned parts beyond uniformity of unpinned cube bits.
+
+
+## Independent replay
+
+Companion `replay-stein-poisson-capp.cjs` was run in an independent JavaScript isolate: 80 exact integer Poisson-mode inequalities, 19,096 literal product-noise/Walsh identities, 4,624 Hadamard whole-cube point checks of exact Laplacian eigenvalue and constant Gram proxy (including chaos degree six), 289 exact signed-cubic trapezoid errors, and 864 split orthogonal conjunction comparisons to full enumeration, including ties. The tiny conjunction checker uses a static coordinate-split tree as an independent oracle, not the range-count tree runtime data structure of the proof. This is not a replay of the GKM generator or an end-to-end implementation of the full algorithm; its generator/runtime uses the cited published theorem. None of this is Lean-verified.
