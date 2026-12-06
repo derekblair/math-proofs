@@ -1,0 +1,35 @@
+closed-search   0 12 full      pairs 673568051 tests 0 live 0
+closed-search   1 11 full      pairs 34351002422 tests 31 live 0
+closed-search   2 11 full      pairs 1641023372 tests 0 live 0
+closed-search   3 10 partition pairs 48631396138 tests 1365 live 0
+closed-search   3 12 full      pairs 31725949515 tests 310 live 0
+closed-search   4 10 full      pairs 99984525757 tests 0 live 0
+closed-search   4 12 full      pairs 127380272572 tests 0 live 0
+closed-search   5 11 full      pairs 28415622966 tests 2189 live 0
+closed-search   6 12 full      pairs 216746778290 tests 654 live 0
+closed-search   7 12 partition pairs 92366628338 tests 384455 live 0
+closed-search   8 11 full      pairs 168559862745 tests 14523 live 0
+closed-search   9 12 full      pairs 68126511410 tests 4 live 0
+closed-search  10 11 full      pairs 292958267257 tests 14277 live 0
+closed-search  11 12 full      pairs 89981290192 tests 60515 live 0
+closed-search  12 12 partition pairs 787715427504 tests 25148 live 0
+closed-search  13 11 partition pairs 557768984203 tests 0 live 0
+closed-search  14 11 partition pairs 475360071711 tests 8124526 live 0
+closed-search  15 10 partition pairs 39653489282 tests 2220 live 0
+closed-search  15 12 partition pairs 24973842292 tests 2048 live 0
+closed-search  16 11 partition pairs 124487056996 tests 0 live 0
+closed-search  17 11 partition pairs 252836870935 tests 12047 live 0
+closed-search  18 10 partition pairs 38912721062 tests 234432 live 0
+closed-search  18 12 partition pairs 28362947872 tests 100328 live 0
+closed-search  19 10 partition pairs 226542751626 tests 9241 live 0
+closed-search  19 12 partition pairs 232287430054 tests 663 live 0
+closed-search  20 11 partition pairs 896608400773 tests 569060 live 0
+closed-search  22 11 partition pairs 10391925388 tests 0 live 0
+closed-search  23 10 partition pairs 13715548805 tests 1904 live 0
+closed-search  23 12 partition pairs 6399591685 tests 6101 live 0
+band 10 total 58 terminal 6 zero 6 live 0
+band 11 total 49 terminal 11 zero 11 live 0
+band 12 total 60 terminal 12 zero 12 live 0
+incomplete-partition 21 10 3/32 m31-orbit-mask
+incomplete-partition 21 10 10/32 m31-phase-table
+incomplete-partition 24 10 1/8 m31-phase-table

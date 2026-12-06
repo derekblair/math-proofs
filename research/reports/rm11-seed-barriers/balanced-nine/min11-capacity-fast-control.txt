@@ -1,0 +1,3 @@
+terminal 40000 reject/accept/scan 24130 10748 5122
+8187f7788ca4a20821223dbc2c2d27af803d3b5984fc54892d57d08e0a02164f  k10-12/diagnostics/capacity-fast-38-9.out
+8187f7788ca4a20821223dbc2c2d27af803d3b5984fc54892d57d08e0a02164f  k10-12/diagnostics/right-xor-gate-38.out
