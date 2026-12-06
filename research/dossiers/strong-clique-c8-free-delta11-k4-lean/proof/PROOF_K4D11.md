@@ -11,7 +11,7 @@ Tutte–Berge barrier U of the C-graph H, T = Σ⌊|Q_i|/2⌋ over components of
 Sharp lemma (Step5Bipartite_Sharp): x≁y in U ⇒ r_xy := |N^ext(x)∩N^ext(y)| ≥ min(n_x,n_y) − 2.
 Weight-8 cycle lemma (Staircase_Expand.c2k_of_simpleCycle_2k_list): a cycle in K_U of weight 8 (1 per G-edge, 2 per
 F-edge) whose F-edges admit distinct external realizers gives a C8.
-Staircase route (KGLow `Staircase_Ham.exists_simpleCycle_2k_of_strict_avg` + `Staircase_Realize_Low` [in Lean: `K4D12.stair_contra` from K4D12.W2Special; KGLow has only `Staircase_Realize`, 4k−2 ≤ Δ], valid Δ ≥ 7):
+Staircase route (KGLow `Staircase_Ham.exists_simpleCycle_2k_of_strict_avg` + `Staircase_Realize_Low` [in Lean: `K4D12.stair_contra` from K4D12.W2Special; KGLow has only `Staircase_Realize`, 4k−2 ≤ Δ], valid Δ ≥ 8):
 if S ⊆ U is staircase-valid (at Δ = 11: sorted by n decreasing, every vertex but the last has n ≥ 6, the last n ≥ 4) and
 2|F[S]| > (7−|S|)(|S|−1), then G has a C8.
 **Detour extension (native):** a G-edge xy of the cycle may also get a realizer (common ext neighbour) and weight 2,

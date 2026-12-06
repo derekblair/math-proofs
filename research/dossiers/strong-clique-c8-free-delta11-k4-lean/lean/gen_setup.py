@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import re
+from pathlib import Path
 from typing import Dict, List, Set, Tuple
 
 IMP_RE = re.compile(
@@ -63,6 +64,22 @@ def parse_lean_imports(path: str) -> List[str]:
     return imports
 
 
+def source_roots_for_olean(root: str) -> List[str]:
+    """Find sources by the artifact layout, independent of the toolchain owner.
+
+    Resolve links before inspecting the layout: LEAN_PATH may name a symlink to
+    a toolchain or a Lake build directory. Core artifacts live in lib/lean,
+    with Init/Lean/Std sources in src/lean and Lake sources in src/lean/lake.
+    """
+    path = Path(root).resolve()
+    if path.parts[-4:] == (".lake", "build", "lib", "lean"):
+        return [str(path.parents[3])]
+    if path.parts[-2:] == ("lib", "lean"):
+        source = path.parents[1] / "src" / "lean"
+        return [str(source), str(source / "lake")]
+    return []
+
+
 def discover_modules(
     olean_roots: List[str], src_roots: List[str]
 ) -> Tuple[Dict[str, List[List[str]]], Dict[str, str]]:
@@ -73,15 +90,7 @@ def discover_modules(
     for root in olean_roots:
         if not os.path.isdir(root):
             continue
-        extra_src_cands: List[str] = []
-        if root.startswith("/home/box/.elan/toolchains"):
-            base = os.path.dirname(os.path.dirname(root))
-            extra_src_cands = [
-                os.path.join(base, "src", "lean"),
-                os.path.join(base, "src", "lean", "lake"),
-            ]
-        elif "/.lake/build/lib/lean" in root:
-            extra_src_cands = [root.split("/.lake/build/lib/lean")[0]]
+        extra_src_cands = source_roots_for_olean(root)
 
         for r, _, fs in os.walk(root):
             for fn in fs:

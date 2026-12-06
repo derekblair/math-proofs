@@ -91,14 +91,39 @@ the build. The cap is enforced by the per-module VmHWM check in `audit/BUILD_PRO
 
 ## Reproduce
 
-```
-mkdir S && cp -r <#226 dossier>/lean/KGen <#226 dossier>/lean/KGLow <#237 dossier>/lean/K4D13 <#244 dossier>/lean/K4D12 lean/K4D11 S/
-python3 lean/replay_k4d11.py --lean <lean v4.33.1> --mathlib-path "<lake env printenv LEAN_PATH>" --src S --out <empty dir> \
+Run from this dossier, using an existing **direct Lean 4.33.1 binary** and a verified cache at the Mathlib revision in
+`lean/MATHLIB-REVISION.txt`. `MLP` must contain the colon-separated dependency `.lake/build/lib/lean` directories
+and the toolchain's `lib/lean` directory. The scripts do not install a toolchain or download a cache.
+
+```bash
+LEAN_BIN=/path/to/lean-4.33.1/bin/lean
+MLP="/path/to/mathlib/.lake/build/lib/lean:/path/to/other/dependencies/.lake/build/lib/lean:/path/to/lean-4.33.1/lib/lean"
+mkdir S
+cp -r ../strong-clique-c2k-free-general-k-4k-woodall-lean/lean/KGen \
+  ../strong-clique-c2k-free-general-k-4k-woodall-lean/lean/KGLow \
+  ../strong-clique-c8-free-delta13-k4-lean/lean/K4D13 \
+  ../strong-clique-c8-free-delta12-k4-lean/lean/K4D12 lean/K4D11 S/
+python3 -B lean/replay_k4d11.py --lean "$LEAN_BIN" --mathlib-path "$MLP" --src S --out replay-portable \
   --audit lean/audit/AuditAxioms.lean lean/audit/AuditTypes.lean
+python3 -B checks/w70tree_verify.py
+bash lean/audit/hygiene.sh </dev/null
+bash tools/replay.sh replay-certified --lean "$LEAN_BIN" --mathlib-path "$MLP"
 ```
 
-Pin Mathlib to `lean/MATHLIB-REVISION.txt`. `tools/` holds the build's drivers and generators (they hard-code the build
-machine's paths); `checks/` holds the Python cross-checks (`checks/CHECKS.sha256`; the McKay "Combinatorial Data" page
+Use fresh output directories. The portable driver builds all 208 modules in the dependency closure and both audits.
+Every invocation must have a measured, nonzero peak at most **1000 MiB**, taking the larger of sampled VmHWM and
+fork-isolated child `ru_maxrss`; this includes the audits. The axiom audit must report every requested declaration and
+use only `propext`, `Classical.choice`, and `Quot.sound`. An optional `--wrap "CMD"` must wait for its Lean child and
+propagate its exit status.
+
+`tools/replay.sh` assembles the same sources from the sibling dossiers, runs that driver with both audits, runs the
+107-file hygiene check, and requires exact parity of all 105 K4D11 oleans with `audit/OLEAN_HASHES_build.sha256`.
+A missing/empty manifest, hash mismatch, audit failure, incomplete hygiene coverage, or memory violation fails the
+command; only a complete pass prints `REPLAY_DONE`. Upstream sources are rebuilt as well; their path-sensitive
+`K4D13.Arith_D13` artifact is outside the K4D11 parity manifest, as documented above.
+
+The remaining historical drivers in `tools/` still use the original build machine's paths; they are not invoked by
+these commands. `checks/` holds the Python cross-checks (`checks/CHECKS.sha256`; the McKay "Combinatorial Data" page
 `checks/external/extremal.html` used by one check is not redistributed and is left out of the manifest).
 
 ## Not covered

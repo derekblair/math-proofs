@@ -46,7 +46,7 @@ def walk(t, bits, p):
 for p in range(2, 8):
     walk(pickle.load(open(os.path.join(HERE, f'w70tree_p{p}.pkl'), 'rb')), [None] * 21, p)
 print('tree leaves', tot, 'total', sum(tot.values()))
-src = os.path.join(HERE, '..', 'src', 'K4D11')
+src = os.path.join(HERE, '..', 'lean', 'K4D11')
 ex = om = 0
 for f in glob.glob(os.path.join(src, 'W70P*_*.lean')):
     for line in open(f):

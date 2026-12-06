@@ -1,5 +1,11 @@
 # K4D11 Lean Build Progress
 
+**Historical development log (2026-11-30 to 2026-12-01).** This table includes failed
+attempts and isolated rebuilds; its final rows do not describe a coherent cold build
+of every downstream module. It is retained as provenance, not as current replay
+certification. For a fresh run, use the shipped replay commands in `../README.md`;
+their output directory records each module and audit in `vmhwm.tsv` and `replay.log`.
+
 | Timestamp | Phase | Module | rc | Wall | VmHWM (MiB) | ru_maxrss (MiB) | PassMax (MiB) | Notes |
 |---|---|---|---:|---:|---:|---:|---:|---|
 | 2026-11-30 20:30:54 PST | Native | `K4D11.W70Defs` | 0 | 2.05s | 732.6 | 738.0 | 738.0 | need=600 smaps(Rss=730.4MiB,Anon=117.1MiB,File=613.7MiB) |
