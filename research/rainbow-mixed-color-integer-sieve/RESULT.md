@@ -1,0 +1,62 @@
+# Exact integer rainbow counting with uneven color-class sizes
+
+Given an edge-colored simple graph on n vertices with n named colors, count spanning undirected 2-factors using every color once. This includes any deleted-root restriction of a proper complete one-factorization. Write \(s_c\) for the number of allowed edges of color c. If any \(s_c=0\), return zero immediately. Set
+\[
+\mu_0=\sum_c\frac1{2s_c+1}.
+\]
+There is a deterministic polynomial-space algorithm running in
+\[
+O^*\left(3^n\exp[-(\log3)\mu_0/8]\right)
+\]
+bit operations, where O* suppresses polynomial factors. This is an exact integer count, not a residue or existence inference. It gives a constant exponential base below 3 whenever a fixed positive fraction of the colors have bounded class size, **without any bound on the remaining color sizes or on the size of the answer**. For example if at least half the colors have at most three allowed edges, it gives \(O^*(2.952^n)\). The large classes may have size growing linearly with n. No such promise is established for unrestricted dense one-factorizations.
+
+If \(\prod_c s_c\le D^n\) for fixed D, the method gives the sharpened exact bound in the following table. The small-D entries need context: the ordinary exact meet-in-the-middle procedure has time \(O^*(D^{n/2})\) and exponential space. In particular D=3 through D=8 figures here are not competitive time bounds against that procedure, although our algorithm uses polynomial workspace. The D≥9 examples beat both that explicit meet-in-the-middle bound and the previously derived dense ternary bound. There is no claim of beating a verified fastest published specialized algorithm.
+
+| D | Rational beta = j/10000 | Proven base below |
+|---:|---:|---:|
+| 3 | 306/10000 | 2.902 |
+| 4 | 235/10000 | 2.924 |
+| 5 | 191/10000 | 2.938 |
+| 8 | 122/10000 | 2.961 |
+| 9 | 109/10000 | 2.965 |
+| 10 | 99/10000 | 2.968 |
+| 16 | 62/10000 | 2.980 |
+| 32 | 32/10000 | 2.990 |
+
+## Exact arithmetic and unequal shift ranges
+
+For color c put \(F_c=\sum_{uv\in E_c}x_ux_v\). The coefficient of \(\prod_vx_v^2\) in \(\prod_c F_c\) counts each undirected factor once. Every shift \(P_a=\prod_c(F_c-a_c)\) agrees on the total-degree-2n part. Use the integer three-point functional \(L(f)=f(-1)-2f(0)+f(1)\), zero on degrees 0 and 1 and equal to 2 on degree 2. On a polynomial with a total-degree cap equal to the target degree, the tensor of these functionals extracts the target times \(2^n\): each surviving monomial has individual degrees at least two.
+
+Split off b low variables, with h=n−b high. At each high grid point let \(C_c\) be the unshifted constant of its low-specialized factor and \(s_c^H\) be the number of high-high allowed edges of that color. Since high values lie in \(\{-1,0,1\}\), \(|C_c|\le s_c^H\). Choose shift \(a_c\) uniformly in the integer interval \([-s_c^H,s_c^H]\), independently for each color. The size \(Q_c=2s_c^H+1\) may differ across colors, but at every fixed high point there is exactly one matching shift per color, so the hits are independent Bernoullis of probabilities \(p_c=1/Q_c\) and common distribution across high points. No matching property or independence across different high points is needed for this part.
+
+Any point with more than 2b hits is rigorously dead, because all those factors have positive minimum low degree. On a live point, stream the low ternary grid while substituting \(x_i=t\xi_i\) for low i. Multiply the resulting univariate color factors modulo \(t^{2b+1}\), read the top coefficient, and apply the low signed weights. This extracts the low coefficient times \(2^b\) without aliasing terms of larger low total degree; the high-degree cap after exact low extraction is \(2h\). Apply high weights and divide by \(2^n\) once at the end. The work per live point is \(O^*(3^b)\), with polynomial workspace and polynomial bit lengths.
+
+Fix the shifts one by one by conditional expectation of live point count. The integer suffix numerator \(T_i(k)\) for at most k hits, with denominator \(\prod_{j\ge i}Q_j\), obeys
+\[
+T_i(k)=(Q_i-1)T_{i+1}(k)+T_{i+1}(k-1),\quad T_{n+1}(k)=1\ (k\ge0),\ T_i(k)=0\ (k<0).
+\]
+At stage i stream the grid, count preceding hits, and score all \(Q_i\) choices for the next shift, subtracting one from the allowable suffix hit limit exactly when the candidate equals \(C_i\). Every score uses the same suffix denominator. Choose a minimum numerator. The average conditional expectation cannot increase, so the deterministic final live count is at most its original mean. There is no grid table. Numerators are bounded by \(3^h\prod Q_i\), with \(O(n\log n)\) bits. Weighted contributions are likewise \(O(n\log n)\) bits because each factor has at most O(n²) bounded terms and shifts of size O(n²) (O(n) in the proper case).
+
+## Quantitative saving and the large-color case
+
+Let \(\mu=\sum p_c\ge\mu_0\). Taking \(b=\lfloor\mu_0/8\rfloor\) makes \(2b\le\mu/4\). The independent nonidentical Bernoulli lower tail is at most \(\exp(-9\mu/32)\). Conditional selection and processing dead points cost \(O^*(3^{n-b})\), and the total live work costs \(O^*(3^n\exp(-9\mu/32))\), giving the stated base.
+
+More sharply, if any input-derived lower bound \(\sum p_c/n\ge p_0\) is available, choose \(b=\lfloor\beta n\rfloor\) with \(2\beta<p_0\). For any negative tilt t, the product of the individual Bernoulli MGFs is at most \((1-p_0+p_0e^t)^n\) by arithmetic/geometric means and monotonicity in average probability. The usual optimization gives \(\Pr[X\le2b]\le\exp[-nD_{\mathrm{KL}}(2\beta\|p_0)]\). Hence the base is at most \(\max(3^{1-\beta},3\exp[-D_{\mathrm{KL}}(2\beta\|p_0)])\). For geometric mean D, Jensen on \(f(x)=1/(2e^x+1)\), convex for \(x\ge0\) since \(f''(x)=u(u-1)/(1+u)^3\) for \(u=2e^x\), gives \(p_0=1/(2D+1)\). If at least half the colors have size at most three, simply \(p_0=1/14\), independent of the sizes of all remaining colors. Take beta=149/10000 in that case. All displayed bounds are certified using integer powers only: with \(p_0=1/q\), \(\beta=j/d\), \(a=2j\), check the strict comparisons to \(L/1000\) using \(3^{d-j}1000^d<L^d\) and \(3^d d^d(q-1)^{d-a}1000^d<L^d q^d a^a(d-a)^{d-a}\).
+
+## Independent prime-power route, slower here
+
+For an odd prime p, a positive integer k, and shift residues uniform in \(\{0,\dots,p-1\}\), the same filter computes the count modulo \(p^k\) in the ring \(\mathbb Z/p^k\mathbb Z\). The final factor \(2^n\) is invertible. A high point with \(X\) shifted constants divisible by p may be pruned if \(X>2b+k-1\): a degree-2b product term can use no more than 2b nonconstant factors, so at least k of the p-divisible factors are used as constants. Importantly, the weaker cutoff \(X>2b\) is false for k>1; a concrete counterexample is replayed. A positive answer can also be zero modulo an entire prime power.
+
+For each fixed p choose \(k=\lfloor3n/(4p)\rfloor\), \(b=\lfloor n/(32p)\rfloor\), considering large n. Then \(X\sim\mathrm{Bin}(n,1/p)\), cutoff at most \(13n/(16p)\), and the lower tail is at most \(\exp[-9n/(512p)]\). Selection is the same exact conditional computation, now modulo p for matching. This gives polynomial-space worst-case \(O^*(3^n\exp[-9n/(512p)])\). For fixed D, choose finitely many odd primes with \(\sum(3\log p)/(4p)>\log D\), possible by divergence of reciprocals of primes. For large n their prime powers have product \(>D^n\) (the floors cost only a constant multiplicative factor). An ordinary integer CRT then reconstructs the count uniquely in \([0,\prod s_c]\). Exact rational logarithm bounds certify plans with largest primes 17,29,37,73,103 for D=3,4,5,8,10; the corresponding time bases are below 2.9970, 2.9982, 2.9986, 2.9993, 2.9995. These are small savings and all slower than the unequal integer shift bounds for the same D. The residue theorem has a separate use when residues rather than full integers are sought. Constant primes with these precisions do not justify exact reconstruction on an unrestricted dense input whose elementary output upper bound is superexponential in n.
+
+## What the published methods do and do not compare
+
+An explicit strong exact bound under the real color-size promise comes from balancing the products of class sizes between two color groups, enumerating their degree vectors, and joining complementary signatures. Greedy assignment to the smaller running product keeps the product ratio at most the largest class size (O(n²), or O(n) for matching classes). The running time is \(O^*(\sqrt{\prod_c s_c})\), not \(O^*(\prod_c s_c)\). Standard [Schroeppel–Shamir](https://doi.org/10.1137/0210033) style four-way sorted sums give space \(O^*((\prod s_c)^{1/4})\) at the same time: encode a degree vector in base n+1 so additions never carry, merge the two sorted pair-sum streams, and multiply multiplicities of complementary sums. This is an exact-count adaptation, not a claim that the 1981 paper studied this colored graph problem. The new integer sieve keeps polynomial space.
+
+[Björklund–Husfeldt–Lyckberg](https://doi.org/10.1016/j.ipl.2017.04.015) is direct methodological prior for faster odd-prime-power **ordinary permanent** and reconstruction, while [Björklund–Williams](https://doi.org/10.4230/LIPIcs.ICALP.2019.25) and [Counting Perfect Matchings and Hamiltonian Cycles Faster](https://doi.org/10.4230/LIPIcs.ICALP.2026.138) give different sparse or dense exact-count algorithms for ordinary permanents, hafnians, and Hamiltonian cycles. Exact-cover literature also has fast randomized determinant **decision** algorithms, for example [Björklund](https://arxiv.org/abs/0910.0460). None of these checked results is the globally rainbow undirected 2-factor count with arbitrary matching-color restrictions; no base-preserving reduction is asserted. [Rainbow cycle cover optimization](https://doi.org/10.1002/net.21869) has a different objective and does not impose each color globally once. Searches did not verify a same-task sparse exact-count benchmark or novelty priority. The bounds are compared only to the explicit direct and meet-in-the-middle methods.
+
+A recent comparator changes the fully sparse interpretation. [Chen–Jiang–Zhu, arXiv:2611.00994](https://arxiv.org/abs/2611.00994) claims subexponential polynomial-space exact counting for bounded-demand integer equations in the number of Boolean variables, depending on the [OpenAI fixed-width exact-counting preprint](https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026). Our counting problem has one Boolean variable per edge, one exact-one constraint per named color and one exact-two constraint per vertex. Independently of the bounded-equation compiler, truncated counters provide a parsimonious fixed-width reduction with linear size in the edge incidence count: each color counter saturates at two and each vertex counter at three, with a deterministic transition for each incident edge, and final states forced to one and two respectively. Each edge assignment has one extension to those state bits. Thus that claimed framework is asymptotically faster where the allowed edge total is O(n), including uniformly bounded color sizes. The geometric mean promise and the mixed small/large color promise here do not imply O(n) edges. The benchmark does not yield a sub-3 base in n from this reduction when the edge total is quadratic. Separately [Curticapean, arXiv:2611.03636](https://arxiv.org/abs/2611.03636) gives a breaking-2 bound for the ordinary permanent with a different exponential-table method, not a known direct improvement for this exact rainbow count. We did not certify these external papers end-to-end. This packet gives an unconditional direct polynomial-space bound, not a priority or fastest-known claim in any regime.
+
+## Replay
+
+The reference checker validates proper matching colors. Run python3 replay.py. It checks rational bases and prime-power CRT logarithm certificates; exact unequal-domain conditional scores; 1,032 complete K4/K6 restrictions against independent direct, degree-DP and meet-in-the-middle oracles; 3,096 residue computations at actual prime powers; exact mixed-size and full dense K8/K10 CRT batches; a positive answer zero modulo 9; and an actual invalid-cutoff witness. Weighted/truncated low evaluations are independently compared to capped multivariate coefficients at the same high points. These are finite exact controls, not substitutes for the asymptotic arguments. No Lean or remote changes.
