@@ -7,6 +7,7 @@ for f in direct_pure pure prime_count2; do
   if [[ "$f" != prime_count2 ]]; then args=(-lgmpxx -lgmp); fi
   "${CXX:-g++}" -std=c++17 -O3 -o "$f" "$f.cc" "${args[@]}"
 done
+python3 wheel_audit.py --output wheel-audit --cxx "${CXX:-g++}"
 python3 brute_small.py
 ./direct_pure fwd 100000 > direct-fwd.log
 ./direct_pure rev 100000 > direct-rev.log

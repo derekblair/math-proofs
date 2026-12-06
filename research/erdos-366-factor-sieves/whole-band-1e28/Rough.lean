@@ -11,11 +11,9 @@ theorem rough_count (n B X : ℕ) (hn : n≠0) (bounds : n≤X ∧ X<(B+1)^5)
     (∑ p∈n.primeFactors,n.factorization p) ≤ 4 := by
   have L : (∏ p∈n.primeFactors,(B+1)^(n.factorization p)) ≤
           (∏ p∈n.primeFactors,p^(n.factorization p)) := by
-    apply Finset.prod_le_prod
-    · intro p _
-      exact Nat.zero_le _
-    · intro p hp
-      exact Nat.pow_le_pow_left (rough p hp) _
+    apply Finset.prod_le_prod'
+    intro p hp
+    exact Nat.pow_le_pow_left (rough p hp) _
   rw [Finset.prod_pow_eq_pow_sum] at L
   have N : (∏ p∈n.primeFactors,p^(n.factorization p))=n := Nat.factorization_prod_pow_eq_self hn
   rw [N] at L
@@ -165,7 +163,8 @@ theorem gcd_radical (n B : ℕ) (hn : n≠0) (p : ℕ) :
   by_cases pp : p≤B
   · by_cases pv : 0<n.factorization p
     · have hpr : p.Prime := Nat.prime_of_mem_primeFactors ((mem_primes_pos n p).2 pv)
-      simp [pp,pv,hpr,min_eq_right (show 1≤n.factorization p by omega)]
+      rw [if_pos ⟨pp,hpr⟩, if_pos ⟨pp,pv⟩]
+      exact min_eq_right (show 1≤n.factorization p by omega)
     · have v : n.factorization p=0 := by omega
       simp [v]
   · simp [pp]

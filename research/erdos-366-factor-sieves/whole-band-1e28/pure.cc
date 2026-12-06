@@ -3,8 +3,14 @@
 #undef main
 
 static bool wheel_q(U q){
- constexpr V WM=49ULL*169*361*961*1369*1849*3721;
- const V x=q%WM;
+ // The product is 27059103482512229401 (> UINT64_MAX); both the
+ // multiplication and the residue must stay in 128-bit arithmetic.
+ constexpr U WM=U(49)*169*361*961*1369*1849*3721;
+ static_assert(WM == U(2705910348251222940ULL)*10+1);
+ static_assert(WM > UINT64_MAX);
+ static_assert(WM%49==0 && WM%169==0 && WM%361==0 && WM%961==0
+               && WM%1369==0 && WM%1849==0 && WM%3721==0);
+ const U x=q%WM;
  return !((x%7==0&&x%49)||(x%13==0&&x%169)||(x%19==0&&x%361)
        ||(x%31==0&&x%961)||(x%37==0&&x%1369)||(x%43==0&&x%1849)||(x%61==0&&x%3721));
 }

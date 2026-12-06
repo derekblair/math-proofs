@@ -13,6 +13,6 @@ for k,H in cases.items():
     assert all(s.startswith('PHI ') for s in a[1:])
 assert row('independent-3.log')==row('reference/independent-3.log')
 ind_c=re.fullmatch(r'POWER 3 2 10000000000000000 candidates (\d+) sum (\d+) prime_entries \d+',row('independent-3.log')[0])
-cu=re.fullmatch(r'ROOTS 2 10000000000000000 total=(\d+) sum=(\d+) wheel=201662151 root_hits=0 batch_hits=0',row('pure48.log')[0])
+cu=re.fullmatch(r'ROOTS 2 10000000000000000 total=(\d+) sum=(\d+) wheel=141677706 root_hits=0 batch_hits=0',row('pure48.log')[0])
 assert ind_c and cu and ind_c.groups()==cu.groups()
 print('Independent weighted prime-power census agrees for cubes and all five added exponent branches.')

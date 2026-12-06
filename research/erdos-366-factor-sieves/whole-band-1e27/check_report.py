@@ -26,5 +26,5 @@ assert s==f'({10**26+1},{10**27+1}] primes=50847534 count=2482329060'
 assert int(s.split('=')[-1])==tot['cube_full']+tot['ignored_cubes']
 assert tot['ignored_cubes']==10**9-464158883
 q=(p/'pure39.log').read_text().strip()
-assert q=='ROOTS 2 10000000000000 total=9050013 sum=30200656241816526905 wheel=6321261 root_hits=0 batch_hits=0'
+assert q=='ROOTS 2 10000000000000 total=9050013 sum=30200656241816526905 wheel=4464190 root_hits=0 batch_hits=0'
 print('Eight contiguous exact shards, 2,482,329,060 successors, independent counts agree, zero forward pairs.')
