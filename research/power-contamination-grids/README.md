@@ -38,5 +38,7 @@ The concluding section names settling both conjectures as an open direction.
 * OEIS: A084857 cites the paper with no proof; A006318 does not mention it.
 * X search ("power contamination", "2509.12756"): 0 results.
 * Not in the DannyExperiments/Resolved-Open-Problems or Javiops/conjeturas-resultados lists.
+* Not in the trureturing (the-omega-institute) resolved-conjectures index (2,609 entries, fetched 2026-12-06): no hits for
+  2509.12756, Mehiri, A084857 or "power contamination". GitHub issue search there for "contamination" and "Mehiri" also had no relevant hits.
 
 Nothing has been sent to the authors or posted anywhere.
