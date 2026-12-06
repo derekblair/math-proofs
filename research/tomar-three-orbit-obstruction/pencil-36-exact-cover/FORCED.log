@@ -1,0 +1,5 @@
+'Residual.three_into_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Residual.three_distinct_cannot_all_use_same_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Residual.shared_anchor_candidate_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Residual.two_linear_blocks_do_not_cover_three' does not depend on any axioms
+'Residual.residual_cardinality' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,2 @@
+512 rank controls: {"seen":512,"negative":294,"oldProjection":7,"oldPositive":3,"raw":1102,"unique":1102,"tests":1985,"nodes":150424,"hist":{"0":187,"1":60,"2":47}}
+batch complement: {"packets":6,"queried":92,"full":13,"unknown":79,"rejected":36,"confirmed":3,"nodes":2157882}

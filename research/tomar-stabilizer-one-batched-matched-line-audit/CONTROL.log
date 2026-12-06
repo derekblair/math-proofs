@@ -1,0 +1,136 @@
+{
+  mask: [ 29387, 5637428, 128550912 ],
+  ordinal: 0,
+  p: 0,
+  q: 1,
+  n: 512,
+  projected: 1406,
+  pairs: 604,
+  pass: 176,
+  insidePass: 0,
+  oldNodes: 951936,
+  totalRows: 28768,
+  prepared: 30,
+  batchMs: 8,
+  oldMs: 115
+}
+{
+  mask: [ 29387, 5931316, 128257024 ],
+  ordinal: 0,
+  p: 0,
+  q: 1,
+  n: 512,
+  projected: 1460,
+  pairs: 604,
+  pass: 112,
+  insidePass: 0,
+  oldNodes: 948720,
+  totalRows: 26720,
+  prepared: 13,
+  batchMs: 3,
+  oldMs: 112
+}
+{
+  mask: [ 29387, 111379460, 22808880 ],
+  ordinal: 0,
+  p: 0,
+  q: 1,
+  n: 512,
+  projected: 1306,
+  pairs: 603,
+  pass: 0,
+  insidePass: 0,
+  oldNodes: 948048,
+  totalRows: 27104,
+  prepared: 11,
+  batchMs: 2,
+  oldMs: 94
+}
+{
+  mask: [ 29387, 22741284, 111447056 ],
+  ordinal: 0,
+  p: 0,
+  q: 1,
+  n: 64,
+  projected: 1282,
+  pairs: 724,
+  pass: 0,
+  insidePass: 0,
+  oldNodes: 118048,
+  totalRows: 4096,
+  prepared: 10,
+  batchMs: 2,
+  oldMs: 12
+}
+{
+  mask: [ 22070433, 69802250, 42345044 ],
+  ordinal: 0,
+  p: 0,
+  q: 1,
+  n: 32,
+  projected: 954,
+  pairs: 774,
+  pass: 32,
+  insidePass: 10,
+  oldNodes: 53028,
+  totalRows: 1764,
+  prepared: 8,
+  batchMs: 1,
+  oldMs: 9
+}
+{
+  mask: [ 29145, 21138470, 113050112 ],
+  ordinal: 0,
+  p: 0,
+  q: 1,
+  n: 16,
+  projected: 1238,
+  pairs: 608,
+  pass: 0,
+  insidePass: 0,
+  oldNodes: 28844,
+  totalRows: 784,
+  prepared: 17,
+  batchMs: 2,
+  oldMs: 4
+}
+{
+  mask: [ 276122, 16976229, 116965376 ],
+  ordinal: 0,
+  p: 0,
+  q: 1,
+  n: 256,
+  projected: 1344,
+  pairs: 619,
+  pass: 0,
+  insidePass: 0,
+  oldNodes: 468564,
+  totalRows: 13352,
+  prepared: 9,
+  batchMs: 3,
+  oldMs: 64
+}
+{
+  mask: [ 287635, 3343468, 130586624 ],
+  ordinal: 0,
+  p: 0,
+  q: 1,
+  n: 2,
+  projected: 1079,
+  pairs: 657,
+  pass: 0,
+  insidePass: 0,
+  oldNodes: 3479,
+  totalRows: 82,
+  prepared: 22,
+  batchMs: 1,
+  oldMs: 0
+}
+{
+  n: 1906,
+  pass: 320,
+  insidePass: 10,
+  prepared: 120,
+  batchMs: 22,
+  oldMs: 410
+}

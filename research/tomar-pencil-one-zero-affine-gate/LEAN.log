@@ -1,0 +1,3 @@
+'TomarPencil.triple_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TomarPencil.choice_of_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TomarPencil.latin_cells' depends on axioms: [propext, Classical.choice, Quot.sound]

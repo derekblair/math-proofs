@@ -1,0 +1,5 @@
+# Completed chart 00 receipt
+
+The factorized calculation independently completed chart 00 (zero-pair map 0 through 9 in order, zero masks 28672 2336 1156 530 73). It checked 15,508 exteriors representing 120,590,208 ambient presentations by polynomially smaller cached tangent assignments. There was exactly one matched survivor, exterior 5143 with internal choices all zero. The literal expansion passes all 65 directed tangent checks including unmatched omitted lines, but its 40 closed order-three subplanes put four subplanes on the line (29,30,31,34). Tomar's Theorem A permits at most two. No survivor remains for chart 00.
+
+RECEIPTS records the full completed chart's output and checkpoints, the literal survivor and the independently verified witness. The other fifteen charts have no receipts in this specific archive; the executable supports them all, but replay one completed chart with sh replay.sh 00. This is an exact finite computation conditional on membership/chart coverage and Tomar's geometric cap; not a general projective-plane exclusion or an end-to-end Lean claim.
