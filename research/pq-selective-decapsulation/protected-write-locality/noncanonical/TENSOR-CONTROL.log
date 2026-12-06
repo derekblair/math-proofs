@@ -1,0 +1,4 @@
+$ python3 -B tensor_seed.py
+synchronized tensor prerequisites, exact physical checks: 126348
+two antichains of width 32: 54 protected bits, one bit per admission
+exit 0
