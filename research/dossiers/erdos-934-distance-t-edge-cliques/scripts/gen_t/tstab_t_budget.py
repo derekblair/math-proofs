@@ -5,6 +5,7 @@
 # chosen by an LP against this very budget (signs c0>=0, c1<=0, c_{t-1}>=0, c_t>=0, c_{t+1}<=0), then certified exactly (rational coeffs, sympy count_roots on [-1,1] == 0 and h(0) > 0).
 from mpmath import mp, mpf, cbrt, sqrt
 mp.dps=max(mp.dps,40)
+SHARP=False
 def quantities(t, eps, alpha):
     eps=mpf(eps); zeta=eps**alpha; epsp=eps+mpf('1.5')*sqrt(zeta); eta=cbrt(epsp)
     invD=2*eps                                     # DS step 1
@@ -27,22 +28,28 @@ def quantities(t, eps, alpha):
 def sums(q):
     t=q['t']; xB,xN=q['xB'],q['xN']; eta,zeta,epsp,eps=q['eta'],q['zeta'],q['epsp'],q['eps']
     P,rho,Rt1,Rt,R1,d,bl,bt,lamC=q['P'],q['rho'],q['Rt1'],q['Rt'],q['R1'],q['d'],q['bl'],q['bt'],q['lamC']
-    KB=mpf('12.1')+abs(xB); KN=mpf('12.1')+abs(xN)
+    # SHARP (paper, candidate): |x| <= Xm := 9 + lamC + 3*rho_max instead of 12.1, using kappa_{t-1}(v) >= 1 - rho(v),
+    # kappa_t(w) - 2 kappa_{t-1}(w) <= |C|/Δ^{t-1} <= 3 + lamC, and rho(v) <= rho_max := lamC+56eta+zeta+6t eps+2 beta0 (b_m(v) <= beta0 pointwise).
+    if SHARP:
+        rho_max=lamC+56*eta+zeta+6*t*eps+2*q['beta0']; Xm=9+lamC+3*rho_max
+    else:
+        Xm=mpf('12.1')
+    X2=Xm**2; KB=Xm+abs(xB); KN=Xm+abs(xN); gx=mpf('6.2')+Xm
     # (4.0) M_0 upper
     M0u=(6+lamC)**2
     # (4.1) M_1 lower (edge lemma_t)
     M1l=9*(1-zeta-bl)-54*(epsp+(t-1)*zeta)-18*rho-24*R1
     # (4.2) M_{t-1} upper
-    Mt1u=xN**2+(mpf('146.41')-xN**2+KN**2)*(rho+zeta+d)+KN*(9*P+3*rho+4*Rt1)
+    Mt1u=xN**2+(X2-xN**2+(0 if SHARP else KN**2))*(rho+zeta+d)+KN*(9*P+3*rho+4*Rt1)
     # (4.3) M_t upper
     lamB=19*eta+zeta+8*epsp+2*t*eps+mpf('0.6')*bt+d
-    Mtu=xB**2+(mpf('146.41')-xB**2)*lamB+KB*(mpf('0.5')+eta)*(9*P+mpf('6.3')*rho+4*Rt)+mpf('13.4')*KB*zeta
+    Mtu=xB**2+(X2-xB**2)*lamB+KB*(mpf('0.5')+eta)*(9*P+mpf('6.3')*rho+4*Rt)+(KB if SHARP else mpf('13.4'))*KB*zeta
     # (4.4) M_{t+1} lower
     SN=1-19*eta-zeta-8*epsp-2*t*eps-bl-mpf('0.6')*bt
     SB=1-10*eta-2*eps-2*bt
     Mt2l=(mpf('0.5')-eta)*(1-zeta)*(xN**2*SN+xB**2*SB)-xN**2*d-abs(xN)*(9*P+3*rho+4*Rt1)-abs(xB)*(mpf('0.5')+eta+zeta)*(9*P+mpf('6.3')*rho+4*Rt)
     cD=(2**(t+3)+6)*mpf('1.01')*q['invD']
-    errG_unit=mpf('18.3')*(cD+6*rho)                # (1.4) per unit of Σ|c_j|
+    errG_unit=gx*(cD+6*rho)                # (1.4) per unit of Σ|c_j|
     return dict(M0u=M0u,M1l=M1l,Mt1u=Mt1u,Mtu=Mtu,Mt2l=Mt2l,errG_unit=errG_unit)
 def total_even(t,eps,alpha,verbose=False):
     q=quantities(t,eps,alpha); s=sums(q)
