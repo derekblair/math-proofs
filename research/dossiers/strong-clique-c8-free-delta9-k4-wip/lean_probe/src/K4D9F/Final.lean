@@ -5,7 +5,7 @@ import K4D9F.C43
 
 /-!
 K4D9F.Final — **Theorem 1 at k = 4, Δ = 9**: in a C8-free graph of maximum degree ≤ 9, every strong clique (set of edges,
-pairwise at distance ≤ 1 in the line graph) has at most 42 edges. Unconditional: D5 (`le42_of_cells1_43`) with cell (4,3)
+pairwise at edge-distance ≤ 1, i.e. at distance ≤ 2 in the line graph) has at most 42 edges. Unconditional: D5 (`le42_of_cells1_43`) with cell (4,3)
 (`K4D9F.openCell9_43`) closed (native, Neon review pending). Private import of K4D9F.C43.
 -/
 
