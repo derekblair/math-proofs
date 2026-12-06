@@ -1,0 +1,26 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+2b98badcd6aad4d91388f89e4d4d7d2504fae04c6b9fea08fd86389ae434a6a1  -
+'CycleIncidence.marked_iff_anchored' depends on axioms: [propext, Quot.sound]
+'CycleIncidence.unpack_dependency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleIncidence.unpack_pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleIncidence.pack_unpack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleIncidence.eval_eq_fold' depends on axioms: [propext]
+'CycleIncidence.occurrences_ofOccurrences' depends on axioms: [propext]
+'CycleIncidence.dependency_iff_local' depends on axioms: [propext]
+'CycleIncidence.connected_trans' does not depend on any axioms
+'CycleIncidence.connected_symm' does not depend on any axioms
+'CycleIncidence.connected_eq' depends on axioms: [propext]
+'CycleIncidence.anchored_component_zero' depends on axioms: [propext]
+'CycleIncidence.dependency_iff_components' depends on axioms: [propext]
+'CycleIncidence.edge_pair_in_span' depends on axioms: [Quot.sound]
+'CycleIncidence.component_pair_in_span' depends on axioms: [propext, Quot.sound]
+'CycleIncidence.anchored_singleton_in_span' depends on axioms: [propext, Quot.sound]
+'CycleIncidence.columnSpan_iff_componentSpan' depends on axioms: [propext, Quot.sound]
+'CycleIncidence.representative_connected' depends on axioms: [propext, Classical.choice]
+'CycleIncidence.representative_eq' depends on axioms: [Classical.choice, Quot.sound]
+'CycleIncidence.componentParity_eq_zero_for_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleIncidence.affine_consistency_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleIncidence.exists_column_sum_iff_componentXor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleIncidence.affine_consistency_iff_literal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleIncidence.columnSpan_iff_sumColumns' depends on axioms: [propext, Quot.sound]
+EXIT=0
