@@ -1,0 +1,7 @@
+# Signed median queue offsets
+
+`Signed.Job.depth : Int` represents the actual offset (including negative offsets such as a signed coordinate 2c−d). If a single integer C satisfies 0≤depth+C for every job, `Signed.fits_normalize_iff` preserves the whole queue exactly: signed width W becomes W+C in the original Nat-depth queue. It does not change consumed prefix mass. `Signed.exists_common_shift` proves a nonnegative such C exists for any finite list.
+
+`Signed.fits_replace` is the signed, shift-free call for any fixed site and size increase Δ with no larger tail: choose C for the union of the old and new list, apply the frozen nonnegative-depth theorem, then undo C. Width increase remains 2Δ. `Signed.fits_replace_singleton_by_tight` handles a b-vertex branch with b seats at an arbitrary signed actual offset, with cost at most 2(b−1). `Signed.supply_iff_requirement` audits the ceiling formula using Euclidean integer division, including negative arguments.
+
+SHA-256 of MedianQueueSigned.lean: f23407c4e4c57958ea0cb4d37baef0ab7fd6800d10aa42d4690b438563c43062. Replay: concatenate the base MedianQueue.lean and the two companion modules in order, omitting their local import lines, and run Lean 4.34.1 Std with `-j1 --stdin`. Exits 0 on Nibbles. Modular read-only replay was not attempted; all declared logical dependencies are standard Lean axioms, no sorry or native decision. This is signed arithmetic/queue transport, not the geometric assertion that physical seats at such offsets have the stated supply.

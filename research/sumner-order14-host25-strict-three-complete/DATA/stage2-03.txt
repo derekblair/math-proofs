@@ -1,0 +1,188 @@
+       individual=Math.max(individual,Math.ceil((W+d)/2)-c);
+     }
+     const aggregate=Math.ceil((W*S.size+crossings)/2)-favorable;
+     const union=Math.max(individual,Math.ceil(aggregate/S.size))-P;
+     if(union<required)throw Error("unverified leaf subset Hall capacity");
+   }
+  }
+  tested++;
+ }
+ if(words.size)throw Error('missing independently enumerated model');
+ return tested;
+}
+
+const useHall=process.env.HALL1==="1";
+function solveWide(by,D,needed,target){
+ const h=D.length,max=target-h;
+ let cov=0;const found=[];
+ const pen=D.map((row,i)=>{
+  let x=0,y=0;
+  for(let j=0;j<i;j++)x+=D[j][i];
+  for(let j=i+1;j<h;j++)y+=row[j];
+  if(2*x<i||2*y<h-1-i)throw Error("not median");
+  return [2*x-i,2*y-(h-1-i)];
+ });
+ function width(J,side,pos){
+   if(!J.length)return 0;
+   const edges=[];
+   for(const j of J)edges.push([j.t+pen[pos[j.idx]][side],j.n]);
+   edges.sort((a,b)=>b[0]-a[0]);
+   let w=0,p=0;
+   for(const [t,n] of edges){p+=n;w=Math.max(w,2*p+t-1);}
+   return w;
+ }
+ for(let k=1;k<=h&&cov!==needed;k++)for(const K of by[k]){
+
+   if(!K.bounds)K.bounds=K.jobs.map(J=>{
+     const prep=V=>{let w=0,p=0;for(const j of [...V].sort((a,b)=>b.t-a.t)){p+=j.n;w=Math.max(w,2*p+j.t-1);}return w;};
+     const ordinary=prep(J), leaves=J.filter(j=>j.n===1), T=new Set(leaves.map(j=>j.idx)).size;
+     if(!useHall||T<2)return ordinary;
+     const P=J.reduce((p,j)=>p+j.n,0), B=prep(J.filter(j=>j.n>1));
+     return Math.min(ordinary,Math.max(B,2*P-2-Math.floor((T-1)/2)));
+   });
+   if(K.bounds[0]+K.bounds[1]>max)continue;
+   const pos=[];
+   function rec(i,used){
+     if(i===k){
+
+       const l=width(K.jobs[0],0,pos),r=width(K.jobs[1],1,pos);
+       const mark=(l,r)=>{
+        for(let x=l;x<=max-r;x++)if((needed&~cov)>>x&1){
+         found[x]={l:x,core:K.vs,pos:[...pos]};cov|=1<<x;
+        }
+       };
+       mark(l,r);
+       if(useHall&&cov!==needed)
+         mark(hallLeafWidth(K.jobs[0],0,pos,D,pen,l),hallLeafWidth(K.jobs[1],1,pos,D,pen,r));
+       return;
+     }
+     loop:for(let p=0;p<h&&cov!==needed;p++)if(!(used>>p&1)){
+       pos[i]=p;
+       for(const [a,b] of K.edges)if(Math.max(a,b)===i&&!D[pos[a]][pos[b]])continue loop;
+       rec(i+1,used|1<<p);
+     }
+   }
+   rec(0,0);
+   if(cov===needed)break;
+ }
+ return {cov,found};
+}
+function runWide(T,Fs,Gs,target=25){
+  const by=prepareT(T.A);
+  const tables=Array.from({length:9},()=>new Map());
+  const word=D=>D.map(a=>a.join("")).join("");
+  function tryModel(D,live){
+    const h=D.length,k=word(D), tab=tables[h];
+    // Exact direct search only for previously unclassified widths.
+    let x=tab.get(k);
+    if(!x){x={tested:0,cov:0,found:[]};tab.set(k,x);}
+    if(live&~x.tested){
+      const ask=live&~x.tested, r=solveWide(by,D,ask,target);
+      x.tested|=ask;x.cov|=r.cov;
+      for(const [i,w] of r.found.entries())if(w)x.found[i]=w;
+    }
+    return x;
+  }
+  for (const F of Fs) {
+   const h=F.h,m=target-h;
+   let live=(1<<(m+1))-1;
+   const per=[];
+   for(const D of F.A){
+     let cov=0;
+     const row=[];
+     // Length-six and length-seven subwindows have guaranteed optimal order.
+     // Reuse their concrete placements only on the given observed pattern.
+     if(h===8)for(let d of [1,2])for(let o=0;o<=d;o++){
+       if(cov===live)break;
+       const B=D.slice(o,h-d+o).map(r=>r.slice(o,h-d+o));
+       const result=tryModel(B,(live&~cov)<<o);
+       for(let i=0;i<=m;i++)if((live&~cov)>>i&1&&result.cov>>(i+o)&1){
+         row[i]={o,B,C:result.found[i+o]};cov|=1<<i;
+       }
+     }
+     if(cov!==live){
+       const result=tryModel(D,live&~cov);
+       for(let i=0;i<=m;i++)if((live&~cov)>>i&1&&result.cov>>i&1){
+         row[i]={o:0,B:D,C:result.found[i]};cov|=1<<i;
+       }
+     }
+     per.push(row);live&=cov;
+     if(!live)break;
+   }
+   if(!live)continue;
+   let l=0;while(!(live>>l&1))l++;
+   const direct=G=>({A:[G],all:[G]});
+   const tested=new Set();
+   let checkCount=0;
+   for(let i=0;i<F.A.length;i++){
+      const {o,B,C}=per[i][l], D=F.A[i], q=B.length;
+      const F2=D.slice(o,o+q).map(r=>r.slice(o,o+q));
+      if(o<0||o+q>h||word(B)!==word(F2)||C.l!==l+o)throw Error("bad subwindow feedback");
+      const rec=JSON.stringify([o,B,C]);
+      if(tested.has(rec))continue;tested.add(rec);
+      checkCount+=(useHall?verifyHallActual:verifyActual)(T,{L:l+o,h:q,R:target-q-l-o,receipts:[C]},direct(B),direct(B),target);
+   }
+   return {h,L:l,R:target-h-l,models:per.length,checked:checkCount};
+  }
+  return null;
+}
+function strict(A){
+ let exact=false;
+ for(const a of A){
+  let ins=0,outs=0,il=false,ol=false;
+  for(const [w,s] of a)if(s===1){outs++;if(A[w].length===1)ol=true;}else{ins++;if(A[w].length===1)il=true;}
+  if((ol&&ins>3)||(il&&outs>3))return false;
+  if((ol&&ins===3)||(il&&outs===3))exact=true;
+ }
+ return exact;
+}
+
+const fs=require("node:fs"), zlib=require("node:zlib"), {createHash}=require("node:crypto");
+const raw=JSON.parse(fs.readFileSync("STAGE1.json","utf8"));
+const roster=JSON.parse(zlib.gunzipSync(Buffer.from(raw.extra.base64,"base64")));
+const F=[3,4,5,6,7].map(h=>models(h,true)), G=[3,4,5,6].map(factorialModels).concat(modelWordsSeven());
+F.forEach((f,i)=>same(f.A,G[i].all));
+if(roster.length!==raw.extra.items||roster.length+raw.added!==42859||new Set(roster.map(x=>x[0])).size!==roster.length)throw Error("roster");
+const h=createHash("sha256"), all=[];
+for(const [keyWord, prior] of roster){
+ const A=[];decodeTree(keyWord,A,null,0);
+ if(A.length!==14||key(A)!==keyWord||!strict(A))throw Error("literal roster mismatch");
+ h.update(JSON.stringify([keyWord,prior])+"\n");
+ all.push({A,key:keyWord,prior});
+}
+if(h.digest("hex")!==raw.missSHA)throw Error("frozen roster stream mismatch");
+let remaining=[],by={},pass=[],checked=0;
+const sig=createHash("sha256");
+for (const [i,T] of all.entries()){
+ const u=atlasSolve(T.A,25,F.slice(0,4),true).solution;
+ let B=null;
+ if(u){
+   const {h,L,R}=u;
+   B={h,L,R,checked:verifyActual(T,u,F[h-3],G[h-3],25),method:"actual"};
+ } else if(process.env.HALL6==="1") {
+   B=runWide(T,F.slice(0,4),G,25);
+   if(B)B.method="rotation-Hall";
+ }
+ if(B){
+  by[B.h]=(by[B.h]??0)+1;
+  checked+=B.checked; pass.push(T.key);
+  sig.update(JSON.stringify([T.key,B])+"\n");
+ }else remaining.push(T);
+ if((i+1)%100===0)console.error("small feedback",i+1,pass.length,remaining.length);
+}
+const counts={input:all.length,added:pass.length,by,checked,sha:sig.digest("hex"),extra:{items:remaining.length,
+  base64:zlib.gzipSync(JSON.stringify(remaining.map(x=>[x.key,x.prior]))).toString("base64")}};
+console.log("FEEDBACK6",JSON.stringify(counts));
+if(process.env.RUN7==="1"){
+ const max=Number(process.env.RUN7_MAX??200);
+ const scanned=[],untested=[],cert=[];
+ let extraChecks=0;
+ for(const [i,T] of remaining.entries()){
+  if(i>=max){untested.push(T.key);continue;}
+  const s=runWide(T,[F[4]],G,25);
+  scanned.push(T.key);
+  if(s){cert.push([T.key,s]);extraChecks+=s.checked;}
+  if (i%5===4) console.error("h7",i+1,cert.length);
+ }
+ console.log("FEEDBACK7",JSON.stringify({scanned,untested,cert,checked:extraChecks}));
+}
