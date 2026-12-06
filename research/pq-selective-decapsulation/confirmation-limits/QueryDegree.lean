@@ -69,7 +69,7 @@ theorem diff_spike_nonzero (n : ℕ) (v : A) (hv : v ≠ 0) :
   classical
   induction n with
   | zero =>
-    simpa only [diff, spike, if_pos rfl] using hv
+    simpa only [diff, spike, if_pos rfl, if_true] using hv
   | succ n ih =>
     have t : (fun x : Fin n → Bool => spike (n+1) v (Fin.cons true x)) =
         (fun _ => 0) := by
