@@ -1,6 +1,8 @@
 # BEYOND_BARRIER — methods outside the 4^{-t} error model (Round 8, **CANDIDATE**)
 
-**Status: CANDIDATE / SKETCH. Nothing in this file has been independently verified.** The verified results are still c₃ = 10⁻¹¹ (VERDICT5) and c_t = 10^{-(0.62t+8)} for t ≥ 4 (VERDICT7).
+**Status: CANDIDATE / SKETCH. Nothing in this file has been independently verified.** The verified results are still c₃ = 10⁻¹⁰ (T3_SQF, VERDICT8; 10⁻¹¹ via VERDICT5) and c_t = 10^{-(0.62t+8)} for t ≥ 4 (VERDICT7).
+
+> **Round 9 pointer:** the lateral-bipartition route (item (ii) below) is now written out in full, with repairs, a certified budget and exact audits, in **notes/LATERAL_2T.md** (CANDIDATE; uniform 10^{−(0.31t+7)} for 3 ≤ t ≤ 200). The "repairs not yet written out" remarks below refer to round 8.
 Labels: **PROVED** means a complete argument has been written down, but it is *not* independently verified. **SKETCH** means the architecture is complete but the bookkeeping or constants are uncertified. **HEURISTIC** means a scaling argument. **REFUTED** means the route provably cannot beat 4^{-t}.
 Sources: my formal-array probes (scripts/beyond/formal_krein.py, absbound.py, krein_t*.log), Neon E934-14 (full report in notes/NEON_E934_14.md, scripts in scripts/beyond/neon14/), and the Neon review E934-15 (see the end of this file).
 

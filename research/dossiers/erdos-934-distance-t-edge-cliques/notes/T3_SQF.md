@@ -1,4 +1,7 @@
-# T3_SQF.md: the SQRT_FREE argument at t = 3 (round 8) — CANDIDATE
+# T3_SQF.md: the SQRT_FREE argument at t = 3 (round 8) — INDEPENDENTLY AI-VERIFIED (round 8, VERDICT8)
+
+> **Status update (round 9):** independently AI-verified in round 8 (verify/VERDICT8.md, ACCEPT). c₃ = 10⁻¹⁰ is now the paper's main t=3 theorem; 10⁻⁹ is a separate verified statement conditional on Lemma K3 (K₃ = 20.01) at θ = 1/4. Prose typo Σ|c_j| fixed (3, not 2.875).
+
 
 **Status: CANDIDATE. Not independently verified, not peer reviewed.** Written 2026-12-06 (PST). Neon review E934-15: **ACCEPT-WITH-FIXES**; the fixes are applied (see the end of this file).
 
@@ -22,7 +25,7 @@ The SQRT_FREE argument (notes/SQRT_FREE.md, verified for t ≥ 4 in VERDICT7) wa
 | Per-root M₀, M₁ (edge lemma), M₂ = M_{t−1}, M₃ = M_t, M₄ = M_{t+1} | The derivations are t-generic. M₁: one lateral step at level ℓ ∈ {1, 2}, giving (t−1)ζ = 2ζ. M_t: (A³)_{vy} = w + r on B. M₄: (A⁴)_{vw} ≥ Σ_{y∈N(w)∩B} m(y), since D = ∅, as in L2.md L4.4. Envelope \|x\| ≤ 6 + λ_C from the identity x = 3(a−κ₂(v)) + 3(a−κ₂(w)) + 3a + κ₂(w) + κ₃(w), audited (X_upper, X_lower). |
 | Signs | c₀, c₂, c₃ > 0 take upper bounds; c₁, c₄ < 0 take lower bounds (same pattern as odd t). |
 | Lemma D (c_Δ = 55/Δ) | The sums over i ≤ t−2 = 1 give (3 + 2/(Δ−2))(Δ/4)/(1−4/Δ)·64/Δ² ≤ 48.71/Δ for Δ ≥ 324, and the marginal corrections are 6·1.01/Δ since k_{≤1} = 1 + Δ ≤ 1.01Δ. So Lemma D holds at t = 3 as stated. |
-| Err_G | Σ\|c_j\| = 2.875, (6.2 + X_m)(55/Δ + 7ρ̄_S), with the 3ρ(v) + 4ρ(w) form of (1.2). |
+| Err_G | Σ\|c_j\| = 3 (erratum, round 9: the prose said 2.875; the code always used 3, VERDICT8), (6.2 + X_m)(55/Δ + 7ρ̄_S), with the 3ρ(v) + 4ρ(w) form of (1.2). |
 | Globalisation | Lemma DS is stated for t ≥ 2. K₃: 44 (hand, all t) or 20.01 (Lemma K3, t = 3, in the paper). DS(5): 1000t = 3000 ≥ the t = 3 constant 2000 used in L2. Small Δ: DS(1) gives Δ ≥ 1/(2ε), and the budget uses 1/Δ ≤ 2ε. |
 | Side conditions | (1−θ)(1−ζ*) ≥ 0.737, ζ* ≤ 1/20, η₁ ≤ min(2θ, 1/6), λ_C ≤ 0.1, S_δ,cap ≤ 0.05, bal_pos, ω_cap ≤ 1, ε ≤ 1/216000, ρ ≤ 3.1, ζ₀ < ζ*, 1/Δ ≤ 1/324. All hold at the quoted points. |
 

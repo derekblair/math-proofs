@@ -144,7 +144,7 @@ The total is ≤ (3 + 2/(Δ−2))(Δ/4)^{t−2}/(1 − 4/Δ). Multiplying by 4^t
 These are as in TGEN_L2 G7:
 - the low-root fraction φ, ζ̄, ε̄′ and d̄ are as there;
 - Jensen is applied to √ε′;
-- Err_G = Σ|c_j|(6.2 + X_m)(c_Δ + 6ρ̄_S);
+- Err_G = Σ|c_j|(6.2 + X_m)(c_Δ + 7ρ̄_S); *(erratum, round 9: this prose line said 6ρ̄_S; corrected to 7ρ̄_S to match Remark rem:rho7 and the correction at the top of this file. The scripts and the verified totals already used 7ρ̄_S, so the verified mathematics is unchanged.)*
 - Total = (1−φ)·main + φ·low + Err_G < 0.
 
 Side conditions (asserted at every quoted point):
