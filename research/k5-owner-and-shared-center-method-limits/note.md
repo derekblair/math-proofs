@@ -1,0 +1,29 @@
+# K5 frontier: two exact method limits, not arithmetic lower bounds
+
+## Improved owner-mass envelope still fails near the dense diagonal
+
+For the exact tagged sparse algorithm in the owner-mass packet, restrict to role degree exponents all in [.486,.5]. Use A at least their maximum (if larger than .5, it only worsens caps, so one can choose actual max), B at least one minus their minimum, and r the chosen smallest root exponent, so .486≤r≤A≤.5 and B≥1−A≥.5. This proof concerns the charged exponents under those degree bounds, not instance-specific empty-list shortcuts or a lower bound for any algorithm.
+
+Put D=B−T, a=2A−U, x0=1−D. For T>A, no edges can be strong, but then the actual weak degree/codegree envelope with T=A already has charge >2, so restrict T≤A. If x0>2A, then T>B+2A−1≥3A−1. The weak charge is already >2 by the last calculation below. x0≤0 is excluded by B≤.514 and T≥0 when using the true bucket cardinal exponent. Otherwise x0≤2A. If U≤A, the all-high strong charge obeys
+D+W(x0,2a,a)≥D+x0+2a=1+2a.
+Even if one caps the outside group at m actual edges rather than m^(2a), whenever a≥.5 the charge is ≥D+x0+1=2. Thus both variants require a<.5 for strictly subquadratic budget. In that case min(B,a)=a and the low-outside bound at u=U is at least
+D+a+W(A+U,A,U) ≥ D+a+2A+U = D+4A.
+It being below 2 forces T>B+4A−2≥3A−1. If instead U>A and the all-high branch is omitted, the low-outside envelope at u=A is at least D+A+W(2A,A,A)=D+33A/8>D+4A and forces the same condition. This statement only assumes both routes must cover arbitrary graph instances satisfying the degree-only restrictions.
+
+Finally r+T>.486+3·.486−1=.944 and r+T≤1, so the optimized all-weak root charge is
+1−r+W(r+T,r,r)=1+r+T+r²/[4(r+T)] > 1+.944+.486²/4 > 2.
+This is an exact obstruction to strict subquadratic certification by simultaneous threshold tuning of these owner charges, including the adaptive assigned-edge mass and true r-root rate. The standard dense and single-root alternatives also fail their degree-only caps on this whole cube as in companion proof. It says nothing about a different inside/outside contraction or actual hardness.
+
+## Shared center: no smaller fixed linear preprojection can restore arbitrary center gates
+
+The public rank-or-partial-swap construction of Vassilevska Williams–Zamir (https://arxiv.org/html/2611.09764v1#S4) uses pairs of n=2^ell label strings. Its orthogonal per-bit basis is e_00,e_11,e_01+e_10,e_01−e_10. The projector tail R acts diagonally in this tensor basis, retaining those basis rows with nonzero eigenvalue after subtracting partial swaps. Work over Q, and use their parity interpolation degree d≥1 and interval offset a≥1 (constant-size small ell can be excluded). At j=0 antisymmetric factors,
+Q(0)=(-1)^a Σ_{h=0}^d 2^h binom(a+h−1,h)
+by the negative-binomial identity. This has absolute value greater than 1, so the eigenvalue 1−Q(0) is nonzero. Consequently, for every full original label pair (u,v), the tensor basis row that uses e_uu on equal bits and the symmetric e_01+e_10 on mixed bits is retained. On its support, the first label uniquely determines the second (mixed bits are opposite, equal fixed bits unchanged).
+
+For dense K5 grouping as two pairs and a singleton Z, wedge folding requires splitting the two Z-incidences of each pair across its two occurrences in the contraction. This introduces z-dependent row/column gates f(u),g(s) *before* the selected rank-tail basis projections on the pair-to-pair block. Consider the family of operations
+(P D_f M D_g P^T)_{lambda,mu},
+where P consists of the retained tail basis rows (nonzero scalar normalizations immaterial) and M is the pair-to-pair four-cross-factor compatibility table. Suppose an architecture forms a fixed linear z-independent summary C(M) of dimension R and then obtains every desired scalar for arbitrary f,g by a linear functional of C(M) whose coefficients can depend arbitrarily on the requested rows and gates. This allows different chosen row requests but forbids nonlinear decoding that uses underlying factors or original M entries not present in the summary.
+
+For any coordinate (u,v),(s,t) of M, choose the two retained all-symmetric block rows just marked, and f,g to be the one-hot restrictions of the first labels u,s. By injectivity of the first-coordinate projections on these particular supports, the requested scalar equals a nonzero constant times M_{uv,st}, and no other coordinate contributes. Thus the required linear functionals include every independent coordinate evaluation of M. Even the genuine four-cross-factor class spans the full vector space as *linear input tests*: for each singleton coordinate make cross factors AC and BD one-hot at (u,s),(v,t) and the other two cross factors ones; M is precisely the corresponding matrix unit. An identity of linear functionals valid on this class is valid everywhere. Therefore rank C≥n^4. In the more general model allowing arbitrary M, linear C also cannot permit nonlinear decoding by a fiber argument, since all coordinates would be recoverable. For the nonlinear factored M class this stronger assertion is not claimed.
+
+This explains precisely why the z-independent projected table from the basic tail entropy trick cannot simply be repaired by post-projection z-weighting with a smaller shared linear summary. It does not prove an arithmetic time lower bound, rule out nonlinear recovery on the four factors, or prohibit joint processing of z gates that are known when assembling the summaries. The §6 source reports an unspecified prior dense five-clique detection improvement; this note is not an independent speedup or challenge to that report. Literal small control checks retained symmetric eigenvalues, coordinate recoverability with arbitrary signed cross factors, and the matrix-unit span witnesses.

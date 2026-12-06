@@ -1,0 +1,2 @@
+{"rows":[{"scale":"5000","tau":"7160","R":"2501","x0":"4661","budget":"9997","crossMargin":"9383"},{"scale":"7","tau":"7","R":"4","x0":"4","budget":"12","crossMargin":"0"}],"cross":1000,"derivativeSigns":9000}
+{"fixtures":96,"comparisons":480,"nonzero":69,"buckets":1089,"emptyNeighborhoods":3,"numericZeros":101440,"differentRootChoices":5}

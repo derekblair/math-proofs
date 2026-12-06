@@ -1,0 +1,3 @@
+512 rational rectangular substitutions; residual sparsity gap 2734/2001367
+70 signed rank edge controls, independent asymmetry and partition correction
+90 same-host integer decompositions (nonzero residual diagonals allowed), nonzero all-S tests by modulator size {0: 0, 1: 1, 2: 11}
