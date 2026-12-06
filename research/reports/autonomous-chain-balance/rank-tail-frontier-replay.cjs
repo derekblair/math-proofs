@@ -41,3 +41,11 @@ function coeff(w,rev=false){const k=(a,b)=>rev?b:a,j=(a,b)=>rev?a:b;let K=0n,L=0
 }
 const c=coeff(w),rev=coeff(w,true);if(c[2]!==-2n||rev.some(x=>x<0n))throw Error("barrier coefficients");
 console.log("abstract barrier",c.map(String),rev.map(String));
+
+// Independent literal DFS audit of both DP histograms.
+{
+let seed=0x3133abcd;function rnd(n){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)%n}
+let pairs=0,extensions=0;
+for(let trial=0;trial<700;trial++){let n=2+rnd(8),p=Array(n).fill(0),d=10+rnd(70);for(let j=1;j<n;j++)for(let i=0;i<j;i++)if(rnd(100)<d)p[j]|=1<<i;let mins=p.map((a,i)=>a===0?i:-1).filter(i=>i>=0);for(let v of mins)for(let u of mins){if(v===u)continue;let K=Array(n).fill(0n),L=Array(n).fill(0n),mask=(1<<v)|(1<<u);function rec(m,k,j){if(m===(1<<n)-1){K[k]++;L[Math.max(k-j,0)]++;extensions++;return}for(let i=0;i<n;i++)if(!(m&(1<<i))&&(p[i]&~m)===0){let rank=pop(m)-1;rec(m|(1<<i),k===n-1&&(p[i]&(1<<u))?rank:k,j===n-1&&(p[i]&(1<<v))?rank:j)}}rec(mask,n-1,n-1);let {kH,lH}=rankHist(p,v,u);if(K.some((x,i)=>x!==kH[i])||L.some((x,i)=>x!==lH[i]))throw Error(JSON.stringify({p,v,u}));pairs++}}
+console.log({pairs,extensions})
+}
