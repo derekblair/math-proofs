@@ -1,0 +1,19 @@
+# Dimension 12: complete Lean verification
+
+The theorem `TernaryCover.ternaryHamming12_burningNumber_ten` in
+`lean/Mathproofs/Combinatorics/HammingBurningExact12.lean` proves that an ordered Hamming-ball cover of length ten exists, and that no shorter cover exists. This is the standard ball-cover characterization of the burning number for the ternary Hamming graph of dimension 12, not the all-dimensions conjecture.
+
+The complete proof is built at commit `9d606842ca2c1c4b1c5019a161cc41db3be90d64` with Lean 4.35.0. The [CI job](https://github.com/derekblair/math-proofs/actions/runs/47284379600/job/144877419738) printed:
+```
+'TernaryCover.ternaryHamming12_burningNumber_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (18296 jobs).
+```
+
+Proof path:
+
+1. The four cap counters are related to literal word distances. For a nine-round cover, if the first three balls leave more than 47,646 words, the remaining balls have insufficient volume.
+2. Normalization of three column labels and monotonicity under coarsening reduce the small-residue branch to nine profiles. Eight extremal checks use the same semantic counting recurrence.
+3. Each normalized fourth-centre class appears in the 3,323-case roster. The complement-mask arithmetic is proved to equal the actual count of words outside the first four balls. Its exact lower bound exceeds 12,333, the volume budget for the final five balls.
+4. The three constant words give a ten-round cover; increasing radii with a longer schedule proves the lower bound for every shorter schedule.
+
+SHA-256 of the audited theorem source: `ee8e37bba83d437ec2519fdecb6dca210032d01f44f5f04cba3213a5faed7930`. The results for dimensions 15, 18, 20, 21, and 23 still have exact external replays, not complete Lean proofs.
