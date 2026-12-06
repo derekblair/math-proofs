@@ -18,6 +18,7 @@ case "$sector" in
   args=(4 11 "${common[@]}" --near-origin=1 "--origin-contact=$1");;
  *) exit 2;;
 esac
+mkdir -p proof
 l="proof/$l"
 python3 geom13_14.py "$l.cnf" "${args[@]}" >"$l.census"
 if [[ "$sector" = p6 ]];then grep -q "^extension census $expect " "$l.census";fi
