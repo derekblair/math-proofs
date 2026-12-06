@@ -1,7 +1,8 @@
-# #934, t = 3: first-order stability of the K4 statistics, and a proof of ω(L(G)³) ≤ (3/2 − c)Δ³ with explicit c = 10⁻⁴⁴
+# #934, t = 3: first-order stability of the K4 statistics, and a proof of ω(L(G)³) ≤ (3/2 − c)Δ³ with explicit c = 10⁻³⁶ (verified; the earlier verified value was 10⁻⁴⁴)
 (2026-12-05. STATUS: INDEPENDENTLY AI-VERIFIED, NOT PEER REVIEWED.)
 - An independent adversarial verifier (an executor subagent that wrote its own code and did not use mine) re-derived the whole chain: verdict PROVED-VERIFIED.
   It ran 5,753,493 new exact checks with 0 violations. Its Neon review agrees. See verify/VERDICT.md and verify/NEON_VER934.md.
+- Follow-up verification verify/VERDICT2.md: VERIFIED c = 10⁻³⁶ using ζ = ε^{0.832} (threshold 10^{−35.36}, bound −0.241 at 10⁻³⁶). It relies on the hand-derived DS step-3 constant being ≤ ≈123 (the verifier re-derived it as ≈37; 44 is used). The ζ = ε^{2/3} value 10⁻⁴⁴ does not depend on that constant.
 - The verifier's caveats are applied here:
   - C1: quote c = 10⁻⁴⁴, not 10^{−43.55}. The budget at the edge is razor-thin; at ε = 10⁻⁴⁴ it is −0.1375.
   - C2: in (4.4), take z among y's H-neighbours in A₂, and use positive parts in the per-y terms.
@@ -93,10 +94,10 @@
 - As ε → 0 the bound tends to −81/64 (checked: −1.26551 at ε = 10⁻⁸⁰).
 - The bound stays < 0 for ε ≤ 10^{−43.55} (it is −1.4·10⁻⁴ at the edge, so razor-thin). At the quoted c = 10⁻⁴⁴ it is −0.1375. At ε₀, η = 1.66·10⁻⁵ and ρ̄ = 8.3·10⁻⁴.
 - The side conditions all hold: ε ≤ 1/60, ζ ≤ 1/20, η ≤ 1/60 (tightened after E934-5; needed for u₁ and 6.3ρ), 3.5ε′ + 1.4ζ ≤ 0.2η, λ_C ≤ 0.1 (|C| ≤ 3.1Δ²), and 2ε + β₀ ≤ 2 (|C| ≥ Δ²). tstab_budget.py checks them.
-- **Conclusion: ω(L(G)³) ≤ (3/2 − 10⁻⁴⁴)Δ³ for all G.** For small Δ (Δ < 1/(2c)) the bound already follows from (3/2)Δ³ − L(Δ) ≥ Δ²/2. The threshold computed is 10^{−43.55}; we quote 10⁻⁴⁴ for margin (C1).
+- **Conclusion: ω(L(G)³) ≤ (3/2 − 10⁻⁴⁴)Δ³ for all G (with ζ = ε^{2/3}), and ≤ (3/2 − 10⁻³⁶)Δ³ with ζ = ε^{0.832} (verified, VERDICT2).** For small Δ (Δ < 1/(2c)) the bound already follows from (3/2)Δ³ − L(Δ) ≥ Δ²/2. The threshold computed is 10^{−43.55}; we quote 10⁻⁴⁴ for margin (C1).
 - The constants are crude (e.g. 1323.8 in (1.4) and 169 = 13²). With the optimised degree-4 test (tolerance 0.1345 vs 0.120; k4_optimize.py) and sharper bookkeeping, c could be
   raised by many orders of magnitude, but it stays tiny because of the chain ε → ε′ ~ ε^{1/3} → η ~ ε^{1/9}.
-- Round E (GEN_T.md §5): choosing ζ = ε^{0.832} instead of ε^{2/3} changes no lemma (Theorem G holds for any ζ ≤ 1/20) and gives the CANDIDATE c = 10⁻³⁶ (ε₀ = 10^{−35.36}). Neon E934-6 found it OK and the verifier's budget script agrees, but a verifier sign-off is pending. Until then, the verified constant remains 10⁻⁴⁴.
+- Round E (GEN_T.md §5): choosing ζ = ε^{0.832} instead of ε^{2/3} changes no lemma (Theorem G holds for any ζ ≤ 1/20) and gives the CANDIDATE c = 10⁻³⁶ (ε₀ = 10^{−35.36}). Neon E934-6 found it OK and the verifier's budget script agrees, It is now VERIFIED (verify/VERDICT2.md). It relies on the hand-derived DS step-3 constant being ≤ ≈123 (the verifier re-derived it as ≈37; 44 is used).
 
 ## 6. Audit status and caveats
 - tstab_audit.py checked every deterministic inequality used above (C1–C13), exactly, at every core root, with several (ζ, η, θ) choices.

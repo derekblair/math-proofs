@@ -69,7 +69,7 @@ So the obstruction is no longer a precision barrier. The open step is a FIRST-OR
 - Lemma S and Theorem G control only rooted local layer structure (2-point at scale ≤ 2 plus types). The dominant terms need N_22, N_23, N_33 for pairs at distance 2 and 3 to relative accuracy ~1%,
   which is information about 3-point distance profiles at scale 3 that none of our lemmas yet provides.
 - Round D (T_STABILITY.md, independently AI-verified, not peer reviewed): a proof that local stability does give a per-root version of (PP′_τ) (Lemma P: L¹ concentration of N_22 from rooted counts).
-  This yields |E(H)| ≤ (3/2 − 10⁻⁴⁴)Δ³. Independent verification: verify/VERDICT.md.
+  This yields |E(H)| ≤ (3/2 − 10⁻³⁶)Δ³ (ζ = ε^{0.832}; 10⁻⁴⁴ with ζ = ε^{2/3}). Independent verification: verify/VERDICT.md, VERDICT2.md.
 
 ## Bottom line
 - Verified: the cluster repair (restricted-U detail plus the E934-4 scale fix) and Theorem D (≤ 3/α⁴ + o(1) eigenvalues of size ≥ αΔ).

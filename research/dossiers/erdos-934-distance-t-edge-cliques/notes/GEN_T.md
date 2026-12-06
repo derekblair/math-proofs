@@ -3,7 +3,7 @@ STATUS: the §1–§3 formal statements are PROVED. They are elementary derivati
 - Neon E934-6 (ai_reviews/E934_6.md) re-derived them analytically and found them OK.
 §4 (the stability chain for t ≥ 4) is a PROOF PLAN whose components are identified; it is NOT a proof.
 - Neon E934-6 found 3 fixable gaps in the plan. They are applied below and marked [E934-6].
-§5 (a better t=3 constant) is a parameter re-choice inside the verified chain. Neon E934-6 found it OK, and the independent verifier's own budget script (verify/v_budget.py) gives the same ε₀. A full verifier re-run is still pending. Not peer reviewed.
+§5 (a better t=3 constant, 10⁻³⁶) is VERIFIED (verify/VERDICT2.md). It relies on the hand-derived DS step-3 constant being ≤ ≈123 (the verifier re-derived it as ≈37; 44 is used). Not peer reviewed.
 
 ## 1. The formal array and its Krein functional (all t ≥ 3)
 - The CCJK-extremal local pattern is the formal intersection array {Δ, Δ−1, …, Δ−1; 1, …, 1, Δ/2} (diameter t).
@@ -22,7 +22,9 @@ STATUS: the §1–§3 formal statements are PROVED. They are elementary derivati
   - For even t, μ(−Δ/2) < 0: q^s_ss < 0 is already a direct Krein violation.
 - **Corollary 2 (degree ≤ t is useless).** For deg h ≤ t, Φ_t(h) = 4^{2t−1}h(1/4) ≥ 0 whenever h ≥ 0. So no PSD test of degree ≤ t sees the array.
 - **Corollary 3 (exact form at degree t+1).** If deg h = t+1 with leading coefficient L, then Φ_t(h) = 4^{2t−1}h(1/4) + 9·4^{t−2}L.
-- **Theorem 4 (the Krein condition fails for every t ≥ 3).** h_t(u) := (1−u)(1+u)^{t−2}(u−1/4)² ≥ 0 on [−1,1] has Φ_t(h_t) = −9·4^{t−2} < 0.
+- **Theorem 4 (for every t ≥ 3, the Krein condition fails for all sufficiently large Δ).** This is a limit statement; at finite Δ it can hold. For example, at t = 3, Φ_Δ(h₃) = +3.72 at Δ = 8 and −1.45 at Δ = 16 (verify/VERDICT2.md).
+  - Verified independently for t = 3…12 (VERDICT2 B, direct Krein numbers at Δ = 2⁶⁰ and 2⁸⁰). For general t, the proof of Prop. 1 is the 2-state-chain argument.
+  - h_t(u) := (1−u)(1+u)^{t−2}(u−1/4)² ≥ 0 on [−1,1] has Φ_t(h_t) = −9·4^{t−2} < 0.
   - For t = 3 this is Neon's test, with Φ = −36. The minimal degree of a failing test is exactly t+1.
   - For EVEN t there is a simpler test: h(u) = u^t(1−u) ≥ 0 on [−1,1], with Φ_t = −6·4^{t−2}. (It is not PSD-valid for odd t.)
   - Checked numerically at Δ = 2^40: −36, −144/−96, −576, −2304/−1536, … exactly as predicted.
@@ -87,8 +89,8 @@ Tolerance := −V/Σ_j|c_j|S_j, i.e. the relative first-order accuracy that the 
 - The bottleneck is the exponent chain ε → ζ = ε^{2/3} → ε′ ≈ 1.5√ζ → η = ε′^{1/3} ≈ ε^{1/9}. Theorem G holds for ANY 0 < ζ ≤ 1/20, and nothing in T_STABILITY uses the exponent 2/3.
   - Choosing ζ = ε^α balances η ~ ε^{α/6} against β₀ = 44ε^{1−α}.
   - Best α ≈ 0.832 gives ε₀ = 10^{−35.36}. At ε = 10⁻³⁶ the bound is −0.241 (−0.528 at 10⁻³⁷), and every side condition holds.
-  - **Candidate: ω(L(G)³) ≤ (3/2 − 10⁻³⁶)Δ³** (quoting 10⁻³⁶ for margin, as with C1). This is 8 orders better than the verified 10⁻⁴⁴.
+  - **ω(L(G)³) ≤ (3/2 − 10⁻³⁶)Δ³ (verified)** (quoting 10⁻³⁶ for margin, as with C1). This is 8 orders better than the verified 10⁻⁴⁴.
   - It is a parameter change only. Neon E934-6: OK, with no hidden dependence on ζ = ε^{2/3} or on β₀ ≤ η.
   - The independent verifier's own budget (verify/v_budget.py with ζ = ε^{0.832}; gen_t/v_budget_alpha.log) gives ε₀ = 10^{−35.3559} and −0.2413 at 10⁻³⁶.
-  - A verifier sign-off is still needed before it replaces 10⁻⁴⁴.
+  - VERIFIED (verify/VERDICT2.md A). It relies on the hand-derived DS step-3 constant being ≤ ≈123 (the verifier re-derived it as ≈37; 44 is used).
 - Further gains need sharper constants (the 124.2ρ in (1.4), the 169 = 13² secants, the 50η in ρ). Each factor k in the η-coefficient is worth ≈ k^{7.2} in c.
