@@ -643,3 +643,6 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Next:** couple Σc² and ΣR², for example by branch-and-bound over B vectors with the decoupled bound as the cut, and verify the Moon–Moser τ charge (R10.4.3) before using β.
   - **R11 not advanced.**
   - **Decisive this round:** 6-regular girth-6 at 1305 and 1302 is independently verified (21.0 and 21.1 with 20.2), and the k = 4 profile list is confirmed (21.2).
+- **22.0 (03:56 PT): the two global charges (notes/CHARGES_22.md).**
+  - **X₂/X₃ charging: PROVED** (Lemma 22.1, needs only girth ≥ 5). So 1305 and 1302 at girth 6 no longer rest on any empirical step.
+  - **Moon–Moser β charge: GAP.** The constant N_{≥4}/6 needs to be 2N_{≥4}/6, because the k = 4 side of a cycle depends on v. With the corrected constant, R10 at β = 45 leaves 1150 survivors at 1299, not 276. Rescanning β ∈ {0, 15, 30} is running.
