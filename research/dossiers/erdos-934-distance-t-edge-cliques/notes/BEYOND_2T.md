@@ -1299,7 +1299,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 |---|---|---|---|---|
 | (c6,e) | 14 | 713 | 192k | **+87.5152** |
 | (c6,e,n4) | 131 | 14,405 | 2.07M | **+87.5152** (455 s) |
-| (c6,e,n1) | — | — | — | **+87.5152** (29 s) |
+| (c6,e,n1) | 32 | 4,948 | 341k | **+87.5152** (29 s) |
 | (c6,e,n4,n1) | 226 | 20,421 | 4.80M, 25.4M nnz | **did not fit in 8 GB**: the process died at the address-space cap, with no system OOM; I did not raise the cap |
 | (c6,e) + exact labels for the 4 c6≥1 support profiles (276254, 172976, 275707, 172070) | 18 | 717 | — | **+87.5152** |
 
