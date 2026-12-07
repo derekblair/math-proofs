@@ -52,3 +52,4 @@
 3 feasible 50 1538s 4 (((2, 4, 4, 0), 3), ((4, 4, 4, 0), 11))
   classes 2190 geometries 166 heur multisets 8259888 NW 4 11s
   it 0 heur phase1 398.000000 cols 0 new 1200 minrc -6 61s
+  it 1 heur phase1 388.332915 cols 1200 new 1200 minrc -6 106s

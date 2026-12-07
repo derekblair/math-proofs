@@ -1,3 +1,5 @@
+> **ERRATUM (round 37):** see `ERRATUM_35.md`. Theorem 5 Step 1 overstates the hand kills, and the complete-list hypothesis of Theorem 5 is not met by the upstream list. `notes/CLOSURE_1299.md` is the version of record.
+
 # Round 35 Response: Complete Elimination of All 41 Residual Profiles
 
 **Summary.** The results proved below eliminate **all 41 profiles** in `RESIDUAL_35.txt`:

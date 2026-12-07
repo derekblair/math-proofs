@@ -1123,3 +1123,19 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - The 5 MARGIN kills need exact-rational checks.
   - Enumeration completeness is computer-assisted (two independent codes agree).
   - Scope: non-regular H and H ⊊ G (stability) are still OPEN, so general Δ = 6 is not closed.
+
+## Round 37
+- **37.0 (11:55 PST): CORRECTION to 36.2 and 36.4 (my error).** I wrote that the complete-list hypothesis "holds by construction". It does not.
+  - The 508 profiles are the duality-alive **Stage 1/2 margin survivors**. Stage 1/2 kills (and MARGIN) are summed-inequality kills (r21/g6_stage1.py header; merge28 "not per-root"). So a root of G may carry a margin-killed profile, e.g. one with e ≥ 1.
+  - Therefore Theorem 3B's global use ("every root has e = 0 ⇒ R = 0", 23 lines) and Theorem 5 Steps 3–4 (7 lines) are **not established**.
+  - The single-root kills stand: Theorem 3 (25–28), Theorem 1 (10, 18), Theorem 2 (22, 24), Proposition 4 (34, 36, 39).
+  - **Per-root residual: 30 lines. 1299 at girth 6: OPEN.**
+  - Correct closure scheme: each of the 508 profiles is excluded per root, so that every root is margin-negative, which contradicts the summed inequality. Consequently the 42 IP+MARGIN and 5 MARGIN-only profiles need no per-root certificate; the 191 IP-only kills do.
+- **37.1 (11:56 PST): ERRATUM_35.md** (pointer added at the top of ANSWER_35_agy.md). Cleveland pointed out that ANSWER_35 Step 1 overstates the hand kills ("10–18, 20–28"). The true hand kills are 10, 18, 22, 24, 25–28, 34, 36, 39; lines 11–17, 20, 21, 23 are R-kills.
+  - Correct order: Theorem 3 → Theorem 3B (R = 0) → Theorem 1 / Theorem 2 / Proposition 4 → Theorem 5 Step 3 → Step 4.
+  - Cleveland independently confirmed Theorem 5 Step 4 (board thread thr_c03248eb). This is recorded in CLOSURE_1299.md, the version of record, together with the 37.0 caveat.
+- **37.2: certificate pipeline started (r37/).**
+  - vmodel37.py is the verifier's model: pure Python and integers only, with no gen27 import; the rows are re-derived (R1–R8).
+  - cmp37.py: its rows match gen27.build as signature multisets on 20 sampled profiles (0 diffs).
+  - verify37.py is the standalone checker. It uses only fractions, walks the B&B tree, and checks every leaf for exact Farkas infeasibility (with an integer-rounding strengthening when c is integral). It also covers all 15^cp2 anchor tuples via explicit S6 maps.
+  - prove37.py is the HiGHS B&B prover that writes the trees (gzip JSON, /var/tmp/e934/r37/certs).

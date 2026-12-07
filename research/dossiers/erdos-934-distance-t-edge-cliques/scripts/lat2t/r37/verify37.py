@@ -1,0 +1,64 @@
+# Round 37 STANDALONE VERIFIER (pure Python: fractions, gzip, json; no solver, no numpy).
+# Usage: python3 verify37.py profiles37.json CERTDIR [group]   (group in ip, margin-none)
+# For profile p and every anchor tuple (15^cp2 of them, S6-reduced via an explicit permutation to a certified rep),
+# rebuild the model with vmodel37 and walk the certificate tree:
+#   branch node  {"v": j, "s": s, "L": left, "R": right}: left subtree has x_j <= s, right has x_j >= s+1 (x integer).
+#   leaf         {"y": {row_index: "p/q"}}: multipliers w_r (w_r >= 0 on <= rows). With c = sum_r w_r A_r,
+#                every feasible x has c.x <= U := sum_r w_r hi_r; and on the leaf box c.x >= Lmin := sum_j min(c_j L_j, c_j U_j).
+#                The leaf is infeasible if Lmin > U, or (c integral) Lmin > floor(U).  Empty boxes (L_j > U_j) are infeasible.
+# The leaves of a binary integer split cover the root box, so all leaves infeasible => model infeasible => no root has p.
+import sys, json, gzip, os, math
+from fractions import Fraction as Fr
+from vmodel37 import model, anchor_reps
+def leaf_ok(rows,L,U,y):
+    c={}; Ub=Fr(0)
+    for r,s in y.items():
+        w=Fr(s); name,co,lo,hi=rows[int(r)]
+        if w==0: continue
+        if w>0:
+            if hi is None: return False
+            Ub+=w*hi
+        else:
+            if lo is None: return False
+            Ub+=w*lo
+        for j,a in co.items(): c[j]=c.get(j,0)+w*a
+    Lm=Fr(0)
+    for j,cj in c.items():
+        if cj>0: Lm+=cj*L[j]
+        elif cj<0: Lm+=cj*U[j]
+    if Lm>Ub: return True
+    if all(cj.denominator==1 for cj in c.values()) and Lm>math.floor(Ub): return True
+    return False
+def walk(rows,L,U,node,st):
+    stack=[(L,U,node)]
+    while stack:
+        L,U,nd=stack.pop()
+        if any(L[j]>U[j] for j in range(len(L))): st['empty']+=1; continue
+        if 'y' in nd:
+            if not leaf_ok(rows,L,U,nd['y']): return False
+            st['leaves']+=1; continue
+        j,s=nd['v'],nd['s']
+        U1=list(U); U1[j]=min(U[j],s); L2=list(L); L2[j]=max(L[j],s+1)
+        stack.append((L,U1,nd['L'])); stack.append((L2,U,nd['R']))
+    return True
+def check_profile(p,cert):
+    reps,cover=anchor_reps(p['cp2'])
+    st=dict(leaves=0,empty=0)
+    for anc in cover:                      # every anchor tuple must map to a certified representative
+        if json.dumps(list(map(list,cover[anc][0]))) not in cert: return False,'missing rep for %s'%(anc,),st
+    for rep in reps:
+        keys,rows,ub,cls=model(p,rep)
+        tree=cert[json.dumps(list(map(list,rep)))]
+        if not walk(rows,[0]*len(keys),list(ub),tree,st): return False,'leaf fails at rep %s'%(rep,),st
+    return True,'ok',st
+if __name__=="__main__":
+    D=json.load(open(sys.argv[1])); cd=sys.argv[2]; grp=sys.argv[3] if len(sys.argv)>3 else 'ip'
+    ok=0; tot=0
+    for i,p in enumerate(D[grp]):
+        f=os.path.join(cd,'%s_%03d.json.gz'%(grp,i))
+        if not os.path.exists(f): continue
+        tot+=1; cert=json.load(gzip.open(f,'rt'))
+        if cert.get('profile')!=p: print(i,'FAIL profile mismatch'); continue
+        r,msg,st=check_profile(p,cert['trees'])
+        ok+=r; print(i,'OK' if r else 'FAIL',msg,st,flush=True)
+    print('VERIFIED',ok,'of',tot,'certificate files')

@@ -1,6 +1,6 @@
 # Closure note: Erdős #934 at (t, Δ) = (4, 6), 6-regular H = G case: |E| ≤ 1296
 
-**Status: PARTIAL (Cleveland R-D workflow).** Every hand piece below has been checked by me line by line (round 36). The label stays PARTIAL because the 233 IP per-root kills have no exportable certificates yet. Scope: this covers **6-regular H = G** only. Non-regular H, and H ⊊ G for |E| ∈ [1297, 1306], still need the stability reduction (LOG 17–18, notes/STABILITY.md); that part is OPEN.
+**Status: PARTIAL (Cleveland R-D workflow). Round 37 correction: the global steps (Theorem 3B Step 2, Theorem 5 Steps 3–4) are valid only relative to a complete per-root list, which the upstream 508 list is not; see the Complete-list section.** Every hand piece below has been checked by me line by line (round 36). The label stays PARTIAL because the 233 IP per-root kills have no exportable certificates yet. Scope: this covers **6-regular H = G** only. Non-regular H, and H ⊊ G for |E| ∈ [1297, 1306], still need the stability reduction (LOG 17–18, notes/STABILITY.md); that part is OPEN.
 
 ## Statement
 Let G be 6-regular with the distance-4 edge-clique property (any two edges within distance t = 4). Then |E(G)| ≤ 1296 = 6⁴.
@@ -22,10 +22,25 @@ Let G be 6-regular with the distance-4 edge-clique property (any two edges withi
      - **Theorem 2, (3,5,5)** (line 22: n₄ = 15 < 16; line 24: d₅ cases, single T, subcases giving 3 ≥ 4 and 3 ≥ 6). HOLDS (clarity repair: if x₅′ = x₅* then S(x₅*) = [6] ∖ S(x₅) forces d₅ = Δ(x₅*) = 2, so d₅ = 1 forces x₅′ ≠ x₅*; checked).
      - **Theorem 5 Step 3** (lines 33, 35, 37): m_{u_i}(x) = 6 − m_v(x) for x ∈ D_i, so Σ_i n_{m=4}(u_i) ≥ 3·n_{m=2}(v). The surviving roots have n_{m=4} ≤ 3, which kills n_{m=2} ∈ {8, 7, 7}. HOLDS, **but it is global**: it needs lines 10, 18, 22, 24, 34, 36, 39 (and all earlier kills) to hold first, so that every neighbour root lies in the survivor set.
      - **Theorem 5 Step 4** (lines 30, 38, 40, 41): Σc₆(u_i) = 9 at V1 (line 30), and V2 roots have c₆ = 2 with all neighbours in V1. Then 3|V1| = 6|V2| and 433 = 3|V2|, which is impossible since 3 ∤ 433. HOLDS (n111 = n222 = 0 checked).
-   - Hence no root profile survives, so there is no 6-regular graph at 1299.
+   - Under the complete-list hypothesis (NOT established; see below), no root profile survives. Without it, 30 residual lines remain per-root alive.
 
-## Complete-list hypothesis (agy ATTACK_36, suspicion (e))
-Theorem 5 and Theorem 3B are global: they need **every** vertex of G to have its root profile in the list. This holds by construction, because "k = 4" is not a per-root filter. n = 437 − k is global, so every root v has |N₃(v)| + |N₄(v)| = 400 − k = 396, and the same per-root budget (deficiency 12). The enumeration g6_enum therefore covers every vertex, and |N₅| = 0 is proved at every root. The load-bearing part is that the enumeration's caps (cp₂, cp₃, e, λ₂, f ≤ 3) are proved for every root, from R10.3.1 and the per-root Stage 1 budget, and that no per-root filter (Stage 1/2, IP, MARGIN) falsely discards a realisable profile. Those are exactly the computer-assisted items below. Proposition 4 shows that gen27/g6_enum over-included type (3,1,3,2); over-inclusion is harmless (it is the sound direction).
+## Dependency order (version of record; supersedes ANSWER_35 Theorem 5 Step 1, see neon28/ERRATUM_35.md)
+1. Theorem 3 (per root): lines 25–28.
+2. Theorem 3B (global): e = 0 at every root ⇒ R(v) = 0, which kills lines 1–9, 11–17, 19–21, 23, 29, 31, 32.
+3. Theorem 1 / Theorem 2 / Proposition 4 (per root): lines 10, 18 / 22, 24 / 34, 36, 39.
+4. Theorem 5 Step 3 (global): lines 33, 35, 37.
+5. Theorem 5 Step 4 (global, mod 3 with 433): lines 30, 38, 40, 41.
+
+## Review record
+- Round 36: I checked every piece line by line. agy's adversarial referee pass (neon28/ATTACK_36_agy.md) found only wording repairs.
+- **Cleveland independently confirmed Theorem 5 Step 4 on the board (thread thr_c03248eb).** He also noted that ANSWER_35 Step 1 overstates the hand kills ("10–18 etc."). That is corrected in ERRATUM_35.md and in the order above.
+
+## Complete-list hypothesis (round 37 correction; this replaces the round-36 paragraph, which was wrong)
+Theorems 3B and 5 are applied to **every** vertex of G and assume each vertex's profile lies in the residual list. "k = 4" is global (n = 437 − k), so the enumeration g6_enum (276472 profiles) and the duality fixpoint (186962) do cover every root. **However, the 508 list is the subset that survives the Stage 1/2 margin tests, and those are summed-inequality kills, not per-root kills.** A profile is "killed" when lhs < rhs, and Σ_v(lhs − rhs) ≥ 0 is contradicted only when every root is killed. So a root of G may carry a margin-killed profile (e.g. one with e ≥ 1), with other roots compensating. Consequently:
+- steps 2, 4 and 5 above are **not established**: they hold only under the unproved hypothesis that every root lies in the 508 list;
+- steps 1 and 3 are per-root and stand;
+- the correct closure scheme is that each of the 508 profiles is excluded **per root**. Then every root carries a margin-negative profile, which contradicts the summed inequality. The 5 MARGIN-only profiles and the 42 IP+MARGIN profiles are already margin-negative, so they need no per-root certificate.
+- **Per-root residual after this correction:** the 30 lines of RESIDUAL_35 killed only by global steps (2, 4, 5) are per-root alive again. **1299 at girth 6 is OPEN.** A repair would use margin-aware global arguments, e.g. Theorem 3B and the Step 3/4 counts as rows of the π-LP with Σπ·M ≥ 0 (lp28-style), or per-root versions that check neighbour profiles against the complete duality-alive list.
 
 ## What is still computer-assisted
 - **Profile enumeration** g6_enum (r21) and the Stage 1/2 filters that give the 508 profiles. Two independent codes agree (mine and neon28's), but there is no proof object.

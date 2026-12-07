@@ -1,0 +1,107 @@
+# Round 37 VERIFIER MODEL (pure Python, integers only, no numpy/scipy, no import of gen27).
+# Re-derived from the per-root facts of a root v of a 6-regular girth-6 graph at n = 433 (t = 4, Delta = 6), profile p.
+# Every row below is a necessary condition on the integer vector of class counts of a real root, so infeasibility of the
+# system (all anchor configurations) proves that no root of G has profile p.  Facts used (all per-root, girth 6):
+#  V  variables (all nonnegative integers):
+#     n[c]   number of N4 vertices x of class c = (type t, support S = S(x), ordered f-vector f on S, anchor set an).
+#     e[c,c'] number of N4-N4 edges between classes c <= c' (only if S u S' = [6]: clique rule; and an & an' = {}:
+#            two N4-neighbours of the same p=2 vertex y_a are never adjacent, else a triangle).
+#     l[i]   loss of branch i: 125 - sum_x f_x(i).   z[q,t] one-hot: a_q := #k=2 vertices with support q equals t.
+#  R1 type counts: sum_{c of type t} n[c] = count(t).
+#  R2 branch i: the 125 = 5^3 N4-endpoints of geodesics in branch i: sum_c f_c(i) n[c] + l[i] = 125.
+#  R3 sum_i l[i] = 2cp2 + 6cp3 + 2e + lam2 (total geodesic loss from p>=2 vertices, lateral edges); 0 <= l[i] <= cp2+2cp3+e.
+#  R4 N4-degree: (6 - m_c) n[c] = sum of e incident to c (loop counted twice), since N5 is empty.
+#  R5 N4-N4 edge-class counts by (k,k') are the profile's E; every other class with k + k' >= 6 is 0.
+#  R6 cp2 = 2: each anchor carries exactly 4 - #mode2 mode-1 vertices.
+#  R7 (no C4) for each anchor a and class c: sum_{c' at a} e[c,c'] (loop twice) <= n[c].
+#  R8 z one-hot per pair q; sum_{k=2 classes on q} n = sum_t t z[q,t]; and the V2(q)-V4(q-bar) bipartite graph is C4-free,
+#     so its edge count is <= |V4(q-bar)| + C(a_q, 2).
+#  Anchors: a mode-1 class anchored at a has the anchor pair A_a inside S; a mode>=2 class has every anchor pair inside S.
+import itertools
+B=tuple(range(6)); Q=list(itertools.combinations(B,2)); FMAX=3
+def ftuples(k,w):
+    out=[]
+    for S in itertools.combinations(B,k):
+        for f in itertools.product(range(1,FMAX+1),repeat=k):
+            if sum(f)==w: out.append((S,f))
+    return out
+def model(p,anc):
+    """Returns (vars, rows, ub). vars: list of keys. rows: list of (name, {var_index: int}, lo, hi) with lo/hi int or None."""
+    T=[((1,1,1,0),p['n111']),((2,2,2,0),p['n222']),((3,3,3,0),p['n333'])]+[(tuple(t),c) for t,c in p['types']]
+    T=[(t,c) for t,c in T if c]
+    cp2,cp3,ee,lam2=p['cp2'],p['cp3'],p['e'],p['lam2']
+    E={tuple(a):b for a,b in p['E']}
+    cls=[]
+    for ti,(t,c) in enumerate(T):
+        md=t[3]
+        if md==0: opts=[()]
+        elif md==1: opts=[(a,) for a in range(cp2)]
+        else: opts=[tuple(range(cp2))]
+        for S,f in ftuples(t[0],t[2]):
+            for an in opts:
+                if all(set(anc[a])<=set(S) for a in an): cls.append((ti,t,S,f,an))
+    keys=[('n',ci) for ci in range(len(cls))]
+    pairs=[(i,j) for i in range(len(cls)) for j in range(i,len(cls))
+           if set(cls[i][2])|set(cls[j][2])==set(B) and not set(cls[i][4])&set(cls[j][4])]
+    keys+=[('e',i,j) for i,j in pairs]+[('l',i) for i in B]
+    n2=sum(c for t,c in T if t[0]==2)
+    keys+=[('z',qi,t) for qi in range(15) for t in range(n2+1)]
+    ix={k:j for j,k in enumerate(keys)}
+    rows=[]
+    def row(name,co,lo,hi):
+        d={}
+        for k,v in co:
+            if v: d[ix[k]]=d.get(ix[k],0)+v
+        rows.append((name,{a:b for a,b in d.items() if b},lo,hi))
+    for ti,(t,c) in enumerate(T): row(('R1',ti),[(('n',ci),1) for ci,cl in enumerate(cls) if cl[0]==ti],c,c)
+    for i in B: row(('R2',i),[(('n',ci),cl[3][cl[2].index(i)]) for ci,cl in enumerate(cls) if i in cl[2]]+[(('l',i),1)],125,125)
+    Ls=2*cp2+6*cp3+2*ee+lam2
+    row(('R3',),[(('l',i),1) for i in B],Ls,Ls)
+    inc={ci:[] for ci in range(len(cls))}
+    for i,j in pairs:
+        if i==j: inc[i].append((('e',i,j),2))
+        else: inc[i].append((('e',i,j),1)); inc[j].append((('e',i,j),1))
+    for ci,cl in enumerate(cls): row(('R4',ci),[(('n',ci),6-cl[1][1])]+[(k,-v) for k,v in inc[ci]],0,0)
+    kk={}
+    for i,j in pairs: kk.setdefault(tuple(sorted((cls[i][1][0],cls[j][1][0]))),[]).append(('e',i,j))
+    for key in sorted(kk): 
+        c=E.get(key,0); row(('R5',key),[(k,1) for k in kk[key]],c,c)
+    for key,c in E.items():
+        if c and tuple(sorted(key)) not in kk: row(('R5',tuple(sorted(key))),[],c,c)   # unsatisfiable row, kept explicit
+    if cp2==2:
+        nm2=sum(c for t,c in T if t[3]==2)
+        for a in range(2): row(('R6',a),[(('n',ci),1) for ci,cl in enumerate(cls) if cl[1][3]==1 and cl[4]==(a,)],4-nm2,4-nm2)
+    for a in range(cp2):
+        At=[ci for ci,cl in enumerate(cls) if a in cl[4]]
+        for c in range(len(cls)):
+            co=[]
+            for c2 in At:
+                k=('e',min(c,c2),max(c,c2))
+                if k in ix: co.append((k,2 if c==c2 else 1))
+            if co: row(('R7',a,c),co+[(('n',c),-1)],None,0)
+    for qi,q in enumerate(Q):
+        V2=[ci for ci,cl in enumerate(cls) if cl[1][0]==2 and cl[2]==q]
+        V4=[ci for ci,cl in enumerate(cls) if cl[1][0]==4 and set(cl[2])==set(B)-set(q)]
+        row(('R8z',qi),[(('z',qi,t),1) for t in range(n2+1)],1,1)
+        row(('R8a',qi),[(('n',ci),1) for ci in V2]+[(('z',qi,t),-t) for t in range(n2+1)],0,0)
+        es=[('e',min(i,j),max(i,j)) for i in V2 for j in V4 if ('e',min(i,j),max(i,j)) in ix]
+        if es: row(('R8c',qi),[(k,1) for k in es]+[(('n',j),-1) for j in V4]+[(('z',qi,t),-(t*(t-1)//2)) for t in range(n2+1)],None,0)
+    # Finite upper bounds, each implied by the rows and nonnegativity (so adding them loses no real root):
+    cnt={ti:c for ti,(t,c) in enumerate(T)}
+    ub=[]
+    for k in keys:
+        if k[0]=='n': ub.append(cnt[cls[k[1]][0]])                        # R1
+        elif k[0]=='e':                                                    # R4 at either end
+            i,j=k[1],k[2]; ub.append(min((6-cls[i][1][1])*cnt[cls[i][0]],(6-cls[j][1][1])*cnt[cls[j][0]]))
+        elif k[0]=='l': ub.append(cp2+2*cp3+ee)
+        else: ub.append(1)                                                 # R8z
+    return keys,rows,ub,cls
+def anchor_reps(cp2):
+    """Representatives of anchor tuples (A_0..A_{cp2-1}) under S6, plus for every tuple a permutation mapping it to its rep."""
+    perms=list(itertools.permutations(B))
+    def img(anc,pm): return tuple(tuple(sorted((pm[x],pm[y]))) for x,y in anc)
+    reps={}; cover={}
+    for anc in itertools.product(Q,repeat=cp2):
+        best=min((img(anc,pm),pm) for pm in perms)
+        reps[best[0]]=1; cover[anc]=best
+    return sorted(reps),cover
