@@ -1,3 +1,38 @@
   classes 350 geometries 94 heur multisets 8259888 NW 3 12s
   it 0 heur phase1 398.000000 cols 0 new 1200 minrc -6 41s
   it 1 heur phase1 385.512690 cols 1200 new 1200 minrc -6 68s
+  it 2 heur phase1 350.908482 cols 2400 new 1200 minrc -6 93s
+  it 3 heur phase1 181.376359 cols 3600 new 1200 minrc -6 117s
+  it 4 heur phase1 142.643376 cols 4800 new 1200 minrc -5.5 142s
+  it 5 heur phase1 127.544979 cols 6000 new 1200 minrc -4 169s
+  it 6 heur phase1 121.217066 cols 7200 new 1200 minrc -3.24 195s
+  it 7 heur phase1 100.130766 cols 8400 new 1200 minrc -2.87 221s
+  it 8 heur phase1 71.643169 cols 9600 new 1200 minrc -3.04 245s
+  it 9 heur phase1 46.226510 cols 10800 new 1200 minrc -3.68 272s
+  it 10 heur phase1 38.870458 cols 12000 new 1200 minrc -2.74 298s
+  it 11 heur phase1 9.684430 cols 13200 new 1200 minrc -3.48 326s
+  it 12 heur phase1 6.568108 cols 14400 new 1200 minrc -2.54 355s
+  it 13 heur phase1 5.885334 cols 15600 new 1200 minrc -1.21 393s
+  it 14 heur phase1 5.470392 cols 16800 new 1200 minrc -0.911 442s
+  it 15 heur phase1 5.400000 cols 18000 new 0 minrc 0 485s
+  it 16 exact phase1 5.400000 cols 18000 new 6 minrc -2.4 493s
+  it 17 heur phase1 5.400000 cols 18006 new 0 minrc 0 525s
+  it 18 exact phase1 5.400000 cols 18006 new 6 minrc -2.4 534s
+  it 19 heur phase1 5.400000 cols 18012 new 0 minrc 0 579s
+  it 20 exact phase1 5.400000 cols 18012 new 6 minrc -2.4 588s
+  it 21 heur phase1 3.900000 cols 18018 new 400 minrc -0.587 637s
+  it 22 heur phase1 3.900000 cols 18418 new 0 minrc 0 687s
+  it 23 exact phase1 3.900000 cols 18418 new 6 minrc -2.4 695s
+  it 24 heur phase1 3.720000 cols 18424 new 200 minrc -0.4 738s
+  it 25 heur phase1 3.720000 cols 18624 new 400 minrc -0.2 889s
+  it 26 heur phase1 3.720000 cols 19024 new 0 minrc 0 919s
+  it 27 exact phase1 3.720000 cols 19024 new 6 minrc -2.4 930s
+  it 28 heur phase1 3.067893 cols 19030 new 1200 minrc -0.875 965s
+  it 29 heur phase1 3.064865 cols 20230 new 0 minrc 0 997s
+  it 30 exact phase1 3.064865 cols 20230 new 6 minrc -2.31 1009s
+  it 31 heur phase1 2.193010 cols 20236 new 1200 minrc -0.634 1041s
+  it 32 heur phase1 2.120326 cols 21436 new 1200 minrc -0.33 1072s
+  it 33 heur phase1 2.015050 cols 22636 new 1200 minrc -0.00552 1105s
+  it 34 heur phase1 2.014345 cols 23836 new 1200 minrc -0.00354 1133s
+  it 35 heur phase1 2.014331 cols 25036 new 0 minrc 0 1165s
+  it 36 exact phase1 2.014331 cols 25036 new 6 minrc -2.27 1184s

@@ -1073,3 +1073,9 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - Running on the 4 e=1 profiles (g35e1.log).
 - **non-(2,3,3) #0:** the exact MIP round is still running (gen34 MIP, 300 s cap per branch).
 - **agy:** the brief file RESIDUAL_35.txt (41 profiles) is written in /workspace/e934_agy26. The quota resets at box time about 11:20, so the session is not started yet.
+
+### 35.2 (box 11:22 PST) Checkpoint
+- **agy:** the quota had reset. One interactive session (agy26, tmux send-keys) received BRIEF_35.md: (A) Theorem 1 for w>4, (B) cp2 families with mode-1/2 types, (C) Theorem 2 past |W|=4. It is working; ANSWER_35.md is not written yet.
+- **gen34 (2,3,3) #0: FEASIBLE** (16 rounds), matching gen32d. Per-type multiplicity does not kill it.
+- **gen35e1 e=1 #3** = (2,4,4)×3, (4,4,4)×11: Phase 1 at 3.07 after one exact-MIP round (6 new columns) and back to the heuristic. Still undecided.
+- **non-(2,3,3) #0:** the exact-MIP round has been running for more than 30 process-minutes (1525 classes). Undecided.
