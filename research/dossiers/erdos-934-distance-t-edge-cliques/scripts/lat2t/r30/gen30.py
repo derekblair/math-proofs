@@ -82,8 +82,8 @@ def build(p,a,anchors):
             for t in range(n2tot+1): V(('z',q,t))
     R=[];lo=[];hi=[]
     def add(cs,l,h):
-        r=np.zeros(len(var))
-        for k,cf in cs: r[var[k]]+=cf
+        r={}
+        for k,cf in cs: r[var[k]]=r.get(var[k],0)+cf
         R.append(r);lo.append(l);hi.append(h)
     for ti,(t,c) in enumerate(types): add([(('n',ci),1) for ci,cl in enumerate(cls) if cl[0]==ti],c,c)
     C3=p['cp2']+2*p['cp3']; Ls=2*p['cp2']+6*p['cp3']+2*p['e']+p['lam2']
@@ -139,7 +139,12 @@ def build(p,a,anchors):
         add([(('q',j,t),WT[j][t]) for j in B for t in range(len(PATS[j])) if WT[j][t]>0],-np.inf,Tb)   # (B)
     ub=[np.inf]*len(var)
     for i in B: ub[var[('l',i)]]=C3+p['e']
-    return var,np.array(R),lo,hi,ub
+    from scipy.sparse import csr_matrix
+    data=[];ri=[];cj=[]
+    for t,r in enumerate(R):
+        for j,v in r.items():
+            if v: data.append(v); ri.append(t); cj.append(j)
+    return var,csr_matrix((data,(ri,cj)),shape=(len(R),len(var))),lo,hi,ub
 def configs(p):
     n2=p['n222']+sum(c for t,c in p['types'] if t[0]==2); cp2=p['cp2']
     def gen(rem,start,cur):
