@@ -153,3 +153,11 @@ I checked, in order:
   - New exact audit `cprime_audit.py`: 0 violations. On small graphs it checks the A.5 assembly only vacuously.
 - **H_mass is essential relative to current rooted constraints** (HEURISTIC). The sharpest combined rooted ceiling is α ≲ 2^{t/2}√t·ε (Lemma 4.3 collisions plus LATERAL §4–5). Lemma 6.4's √(tε) is tight on evenly spread model configurations. Neither beats 2^{−t} after Hölder, so removing H_mass needs a new cross-root constraint.
 - **Escape 1 at t = 4:** PG(3,7) gives the exact local twin geometry at r = 8.12 (Δ = 57, |C| = 400, pool 0.877Δ², p = 8). The global lift is open.
+
+## 12. Round 12 (2026-12-06): cross-root constraints (CROSS_ROOT.md, NEON_E934_21)
+- Two new global constraints kill the H_mass model configurations at the model level, with Neon's proofs re-derived and checked by me:
+  - **C3** (global spectral piece energy, ‖E‖_F² = ‖(A_H+Δ/2)M_{t−1} − (Δ/2)J‖_F² = O(tε)Δ^{2t}) kills M2-A.
+  - **C4** (geodesic cut-conductance of U_small plus out-edge root excess; I fixed a d = t+1 gap) kills M2-B.
+- Combined M2 ceiling α ≲ 2^{t/3}t^{8/3}ε, under D = O(1) and uniform p. That is exactly at the Hölder threshold, so H_mass is **not** removed.
+- **No-go:** none of seven candidates (entropy/Shearer, two spectral, conductance, p-moment, KST/odd cycles, flag averaging) kills repaired block-sign M1 (k = c/ε) or TD/PG-repaired Hadamard M3. All are L¹/L²-averaged and blind to the L^∞ twin spike C = +1. The 2^{−t/2} wall stands; C6 only tightens it from 2^{−t/2}/t to 2^{−t/2}.
+- PG(3,7) Escape-1 costs: κ = q³/Δ² = (1/r)(1 − O(1/q)), X₃ ≈ 1/r², twin correlation 1 − O(1/Δ). The rooted costs match the array to leading order.
