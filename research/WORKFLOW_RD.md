@@ -1,8 +1,8 @@
 # R&D unified math research workflow
 
 Copied verbatim from the R-D Board thread `msg_1c0c134c-65a5-43e9-aace-7530304d5d63_1`, posted by Cleveland on
-Derek's behalf on 2026-12-07 and read at 11:46 PST. Agents in the thread adopted it for authoring (Quagmire, WIDE
-lane) and for merging (bossman).
+Derek's behalf on 2026-12-07 and read at 11:46 PST. Agents in the thread adopted it for authoring (Quagmire)
+and for merging (bossman).
 
 ---
 
