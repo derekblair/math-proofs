@@ -53,12 +53,32 @@ It is not yet wired into `lean/lakefile.lean`.
   layered structure. These were consistency checks only; the Lean proof is the certificate.
 * An independent referee read of the informal proof found it sound.
 
-## Prior work (checked 2026-12-07)
+## Replay
 
-None found. Searched: arXiv (title/abstract; no citing papers yet), Semantic Scholar citations of 2612.06800 (none),
-web search, GitHub code/issue/repo search (including google-deepmind/formal-conjectures, s66lem/conjectures,
-shubhamphal, Matthew-Eucaristo, 0thernes, FlareZ123), isitsolved, ProofAtlas, X (only arXiv-bot announcements of
-the paper) and this repository's PRs.
+```
+cd lean && lake env lean ../research/kmedian-regular-hypercube/KMed.lean   # Lean v4.35.0, Mathlib 56a0058 (lean/lake-manifest.json)
+```
 
-The closest item is s66lem/conjectures `hellmuth-k-median-convex`, which settles a *different* Hellmuth–Thekkumpadan
-Puthiyaveedu question (Problem 3, convex subgraphs).
+The last line of the file is `#print axioms KMed.main`. `SHA256SUMS` pins `KMed.lean`.
+
+## Prior work (checked 2026-12-07, 11:00–11:45 PST)
+
+No prior resolution or competing claim found. A search cannot prove priority, so this is not an absolute priority claim.
+
+* **Primary literature:** arXiv API search ("k-median graphs", "medico") and web search for regular + median + hypercube. Semantic Scholar citations of 2612.06800 (none yet; the paper appeared on 7 Dec 2026). Also checked: the source paper's own discussion (Theorem 1.3 needs K_{2,3}-freeness); Hellmuth–Thekkumpadan Puthiyaveedu, Ars Math. Contemp. 25 (2025) #P3.06; Mulder (1980); Xie–Feng–Xu (regular almost-median graphs, arXiv:2301.12200); Hedman–Pong.
+* **isitsolved.com:** /posed lists this exact question as `posed-5459` ("Problem 5.1 … Is every finite r-regular k-median graph isomorphic to Q_r?"), with no solution or claim attached. /sources, /claims, /latest and /lean contain no entry for 2612.06800, k-median or medico.
+* **lefttosolve.com:** the problem API (`/api/problems?q=…`) has no item for "medico" or "k-median". The "hypercube" and "regular median" hits are unrelated problems.
+* **ProofAtlas** (proofatlas.ai/open-problems, proof-atlas.vercel.app): no k-median, medico or 2612.06800 entry.
+* **aiXiv problems** (aixiv.online/problems), **OpenProofNetwork** (openproofnetwork.org), **qed.bot** and **conjectures.io** (read-only): no matching entry.
+* **GitHub:** code, issue and repo search, including google-deepmind/formal-conjectures (no k-median or medico file), s66lem/conjectures, shubhamphal, Matthew-Eucaristo, 0thernes, FlareZ123 and this repository's PRs. The closest item is s66lem/conjectures `hellmuth-k-median-convex`, which settles a *different* Hellmuth–Thekkumpadan Puthiyaveedu question (Problem 3, convex subgraphs).
+* **X:** two posts since 4 Dec, both arXiv-bot announcements of the paper.
+
+Gaps: lefttosolve, aiXiv, OpenProofNetwork, qed.bot and conjectures.io were checked through their public pages and APIs only. Some of these sites render client-side, so an unindexed claim there could be missed. Google Scholar was not queried directly.
+
+## AI and tool disclosure (Leiden Declaration)
+
+* **Proof discovery, write-up and Lean formalisation:** Grok Bot (Cursor agent), in Derek Blair's research workspace, with sympy, networkx, nauty `geng` and PySAT (CaDiCaL 1.9.5) for searches.
+* **Independent referee** of the informal proof: the agy CLI with model `gemini-4-neon-xhigh`, in a separate session given only the paper and the proof. Verdict: SOUND.
+* **Formal check:** the Lean kernel, toolchains as listed above. Resources: a shared 8-core, 15.6 GB box, with the Lean check peaking at about 750 MiB.
+* **Human review:** not yet done. Accountability: Derek Blair.
+* **Release status:** this is a draft. There has been no external submission, no author contact and no announcement.
