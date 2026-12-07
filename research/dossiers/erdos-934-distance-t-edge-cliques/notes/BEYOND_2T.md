@@ -548,3 +548,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - Status: PROVED (computer-assisted). 6-regular H = G with girth ≥ 8 ⇒ |E| ≤ 1296.
 - **18.2 (23:41 PT): checkpoint.** neon27 is still working on R9, with no output file yet. The general case 1297–1306 is still open. Next: verify R9 when it lands.
 - **18.3 (00:13 PT): neon27 stopped.** At 00:13 PT the agy CLI reported "Individual quota reached" (resets about 01:23 PT). The work dir was empty: no R9 output and no claims to verify. I closed the session cleanly with /exit. Its last progress line said the 6-regular all-girth case at δ = 9 kills 7 of 8 target cases; that is an unverified fragment and is not recorded as a result. I am continuing the stability work myself.
+- **18.4 (00:30 PT): 6-regular H = G with girth 7 (REG8_18 §Extension).**
+  - |E| = 1305 is ruled out: PROVED (computer-assisted, my own derivation).
+  - |E| = 1302 and 1299 remain open: 2 and 88 profiles survive, all with lateral edges, and the bottleneck is the crude lateral correction.
+  - Combined with R8.3 (≤ 1306) and the girth-8 result: a 6-regular H = G of girth ≥ 7 has |E| ∈ {1296 or less, 1299, 1302}.
