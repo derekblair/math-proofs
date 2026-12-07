@@ -196,3 +196,43 @@ I checked, in order:
   - The robust routing (M1/M3) is neither excluded nor constructed. No t = 4 graph above ratio 1 is known, so a construction would itself be new.
   - H_mass is now a theorem when δ ≡ 0. In general it reduces to an L¹ bound on σ, or equivalently to breaking the explicit c = 1/3 boundary model (two named levers).
   - **Next:** an L^∞-sensitive obstruction across three or more roots for the robust routing; a computer search at Δ ∈ {6, 7, 8} for t = 4 cliques above ratio 1; the L¹(σ) bound on U.
+
+## LOG (round 14; started 17:10 PT 2026-12-06)
+Plan, in the order given:
+(1) an L¹(σ) bound on the small-piece set U for general δ, giving Theorem C″ (expander-only);
+(2) an obstruction across three or more roots that is sensitive to L^∞ correlations, aimed at the robust twin routing;
+(3) a capped search at Δ ∈ {6, 7, 8}, t = 4, for cliques above ratio 1;
+plus a line-by-line audit of the robust-subclass exclusions (Thms 1.3–1.5 of NEON_E934_22).
+Neon (one interactive agy session, neon23) takes (1) and (2); I run (3) and the audit, then review Neon's output.
+
+- **14.1 (17:10–17:25 PT): my line-by-line audit of NEON_E934_22 Thms 1.3–1.5.**
+  - **Thm 1.3 (pool with p_C ≡ 1).**
+    - (1) **PROVED.** I re-derived the path classification.
+      - The level patterns of a geodesic u₂–x–y–z with u₂ ∈ A₂(u₁) and z ∈ A₃(u₁) are exactly: (2,1,2,3), (2,2,·,3), (2,3,2,3), (2,3,3,3), (2,3,4,3).
+      - A (2,3,2,3) path with y ∈ C₂ ends in N₁(C₂) ∩ A₃ = P, so it is already counted in |P|.
+      - In a (2,3,4,3) path, x ∈ N₁(u₂) ∩ A₃ ⊆ P.
+      - The bounds per y ∈ B and per y ∈ Y, the exchange of sums (Σ_{u₂} 1[x ∈ N₁(u₂)] = p_C(x)), and the dropped nonnegative term 1 − e(C₂,P)/(|C₂|Δ) are all correct.
+    - (2) **PROVED after two fixes.**
+      - (a) The final display is wrong in the case ω < 2γ. There the minimum is ½ − ω/(8γ) ≥ ¼, and ω·¼ < γ/2, so "(η̄ + γ + Err)·ω ≥ γ/2" does not follow. The correct conclusion is η̄ ≥ min(γ/(2ω), ¼)·(1 − δ_B − O(1/Δ))² − γ − Err, which is Ω(1) in both cases, so the exclusion stands.
+      - (b) e(P,Y) ≥ (1 − δ_B − O(1/Δ))γΔ⁴ silently assumes that C₂ and P are H-regular of degree Δ with no lateral edges and no back-edges beyond p_C. That has to be a stated hypothesis or charged to Err_non-C.
+      - The draft's "Wait…" passages are superseded by the Y₁/Y₂ split. I re-derived that split: on Y₂, d_{P̄}(y) ≤ w(y) − d_P(y) < λΔ − d_P(y).
+    - (3) **PROVED at t = 4.** The substitution checks out: p/Δ, (1/(pα_Y))(1 − p/Δ)², −γ/p, AM–GM. The "identical t-step extension" to general t is **SKETCH**.
+  - **Thm 1.4 (twin-quotient collapse).**
+    - A missing step, which I supply: collapse gives every u ∈ S exactly Δ/r · r = Δ H-neighbours, which is the maximum degree. So no G-edge leaves H at S, the component of G containing S equals H, and G-distances equal H-distances. Without this, the 1-Lipschitz projection gives no information about G-distances.
+    - (1) **PROVED** with that step.
+      - Q is an r-regular t-clique, so M ≤ 3r^{t−1}(1 + o_r(1)).
+      - Strengthening: since |E(H)| = M·sΔ/2 ≥ (3/2 − ε)Δ^t, we need s ≥ (1 − O(ε))(Δ/r)^{t−1}. Twin classes inside N_{≤2}(u) have s ≤ Δ² + 1, so collapse with such classes is impossible once Δ^{t−3} > (1 + o(1))r^{t−1}, i.e. Δ > r³ at t = 4.
+    - (2) The sphere inequality |N^H_{t−1}(u)| ≤ (1 − 1/r)^{t−2}Δ^{t−1} + 2r^{t−3}s is **PROVED**. The non-backtracking (NB) lift count is r(r−1)^{t−2}(Δ/r)^{t−1}. A backtracking walk ends within Q-distance t−3.
+    - **The claimed exclusion "for t > 2 + (1 + K_B + K_ω)/2" is NOT established.**
+      - It uses "the 2(t−1)ε in d₂ is really (t−1)/Δ". That holds for LATERAL's d̄ (§5, line 126), not for Lemma B's d₂ (line 23), which keeps 2(t−1)ε.
+      - With 2(t−1)ε kept, κ ≥ 1 − (1 − 1/r)^{t−2} ≈ 2(t−2)ε never exceeds D̂₂ ≥ 2(t−1)ε.
+      - Even granting the claim, the certified constants (K_ω ≈ 605, K_B ≈ 16–45) push the threshold to t ≳ 300.
+      - Status of (2): the inequality is proved; the exclusion is retracted. Collapse is excluded only through (1), for large Δ.
+  - **Thm 1.5 (twin clusters swallowing Y_unbal).** **PROVED**, conditional on the cited lemmas, with these hypotheses made explicit:
+    - Y_unbal requires m_{u₁}(y) ≥ (1 − η_m)Δ;
+    - η_m + 8η ≤ ½;
+    - V_low uses the lateral degree inside B(u₁) (COND A.2).
+    - |P*| = O(ε)Δ³: the five edge classes from z ∈ A₃(u₁) partition N(z). The A₂ class contributes ≤ e(A₂, A₃) ≤ Δ³ = o(Δ⁴). The rest comes from Lemma 2.2 (lateral), Lemma DS (deficit), Lemma A (ω) and A.2 (|V_low|).
+    - Step 2 can be sharpened. The NB 3-walks from u ending in B(u₁) avoid N₃(u₁) ⊇ N₃(u) ∩ N₃(u₁), so there are at most Δ³ − (1 − η)Δ³ = ηΔ³ of them (κ is not needed). Hence Σ_z |N_H(z) ∩ (B ∖ V_low)| ≤ 4ηΔ², and at most 8ηΔ neighbours of u lie outside P*.
+    - Step 3: the number of walks landing in P* is at most min(|P*| + κ(u)Δ³, ηΔ³ + |P*|). Both are correct, and the Cauchy–Schwarz step gives |T| ≤ 4|P*|(O(η + ε) + 1/Δ).
+  - **Net effect on round 13.** Three of the four exclusions stand: exact routing, p ≡ 1, and Y_unbal-swallowing. Twin-quotient collapse is excluded only for Δ > (1 + o(1))r^{(t−1)/(t−3)}, through the strengthened (1). The large-t κ route in (2) is withdrawn.
