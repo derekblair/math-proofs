@@ -976,3 +976,19 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - Consequence: Case A of Theorem 2 extends verbatim to the family with (2,3,3) (x0 ∈ W3 with deg_H = 0 needs ≥ 3 distinct suppliers, so |W| ≥ 4).
   - The residual (2,3,3) profiles have |W| = n233 + n344 ∈ {4..7}, beyond what Theorem 2's counting reaches. **No new kill.** A finite search over W-configurations is needed; it is next.
 - agy: quota resets around 11:20, so no session this round.
+
+## Round 32
+
+### 32.1 (box 09:56 PST) run31 results; exact Farkas certificates for cg31 kills; gen32 started
+- **run31 e=0** (cg31 = gen30 by column generation): 12 of 27 profiles done, with **2 KILLED** and 10 feasible.
+  - Killed (a): n222=5, (2,4,4)×1, (3,5,5)×1, (4,4,4)×14. All 132 placements infeasible.
+  - Killed (b): n222=5, (2,4,4)×1, (3,4,4)×2, (4,4,4)×12, (4,5,5)×1. All 132 placements infeasible.
+- **run31 e=1** (extra=42): 3 of 4 profiles done, all feasible.
+- **Exact certificates (cert32.py).** For each placement:
+  - Rerun cg31, round the final Phase-1 duals (λ for = rows, μ ≤ 0 for ≤ rows) to multiples of 1/D with D ∈ {60, 720, 5040, 10^6}.
+  - Check in exact rationals over ALL pattern columns (re-enumerated with exact weights; not only the generated ones): h = Aeqᵀλ + Aubᵀμ, h_j ≤ 0 on every column with u = ∞, and val = λ·b + μ·c − Σ_{h_j>0} h_j u_j > 0.
+  - Pattern u = 25 comes from (Y2). Patterns with exact weight > T are dropped, which is IP-valid because wt·q ≤ T forces q = 0.
+  - Results for profile (a): 78 of 132 placements certified so far, with val ∈ [1.43, 8.8] and D ∈ {60, 720, 5040}. No failures. Files are in scripts/lat2t/r31/certs32/*.json. Profile (b) is queued.
+  - **Kind: FARKAS-CG**, i.e. an exact Farkas certificate for the gen30 relaxation as encoded by gen31.build. The checker reuses gen31.build for the matrix, so it is not an independent re-encoding.
+- **gen32** (exact-pattern class LP, no averaging, no untidy y): classes (type, S, f, D-vector), per-branch D-supply rows, pattern pricing by MIP. Sound by the facts in its header.
+  - It is slow: about 90 s per CG iteration (6 pricing MIPs over about 875 classes). It is running on profile 0 as a test (g32_test.log).
