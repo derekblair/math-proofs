@@ -34,5 +34,7 @@ Concatenate [part 0](m25-r7-k17-ten-active-part-00) and
 Gzip SHA-256:
 `606753dd595cd88f1bb06bd3e60d7eb7f6ed3c316aa3814ab3285c66b43b1d02`.
 Extract and run `bash replay.sh` with Python 3 and a C++20 compiler.
-The three live campaigns and independent checks completed; the
-full archived replay has not been repeated.
+A fresh run from the extracted archive also passed. The
+[recorded replay](m25-r7-k17-ten-active-replay.log) has SHA-256
+`08d7169a296ad9453f1c2c3a4c14803572c1ec1c8cad59c9472d563b75bfe155`.
+It repeats the finite exact computation, not a Lean proof.
