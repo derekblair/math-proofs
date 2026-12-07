@@ -1286,8 +1286,29 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **Mode 'ga' (new).** The same construction over the full k=2 pair vector a = (a_q), fixing z[q,a_q]=1. Rep counts: n2=5/cp2=0: 52; n2=7/cp2=0: 313; n2=5/cp2=1: 415; n2=6/cp2=1: 1201.
 - **New certificates, all verify37 OK** (independent bounds, exact cuts):
   - 171: gb, 16 subproblems, all root-infeasible.
-  - 170: gb, 69×… subproblems, 205 leaves.
+  - 170: gb, 69 subproblems, 205 leaves.
   - 187: gb, 1204 subproblems, all root-infeasible.
 - 173: gb solved 15/16 subproblems; one hit the 20k cap. Rerun at 60k with 8 cut rounds.
 - ga on 63 stalled on its first subproblem (stopped, SIGTERM, my process). The g+cuts batch was stopped too (SIGTERM, my process): it had added nothing beyond 188.
 - **Open: 63, 74, 75, 98, 99, 173.** gb is running on 98/99/63, ga on 74/75.
+
+### 41.3 Which refinement moves the LP bound? None of them (15:10 PST)
+- These are exact optima of the compact grouped pair LP (`r41/lp41.py`, HiGHS IPM, 8 GB cap):
+
+| labels | nL | groups | columns | max Σπ·Mub |
+|---|---|---|---|---|
+| (c6,e) | 14 | 713 | 192k | **+87.5152** |
+| (c6,e,n4) | 131 | 14,405 | 2.07M | **+87.5152** (455 s) |
+| (c6,e,n1) | — | — | — | **+87.5152** (29 s) |
+| (c6,e,n4,n1) | 226 | 20,421 | 4.80M, 25.4M nnz | **did not fit in 8 GB**: the process died at the address-space cap, with no system OOM; I did not raise the cap |
+| (c6,e) + exact labels for the 4 c6≥1 support profiles (276254, 172976, 275707, 172070) | 18 | 717 | — | **+87.5152** |
+
+- **Conclusion:** at this optimum no neighbour-label refinement binds. The n4/n1 Step 3/4 rows and the exact split of the c6≥1 support leave the bound unchanged to 4 decimals. The full (c6,e,n4,n1) LP is at most each of these, but the refinements give no sign it would move.
+- **What-if exclusions (exploratory only, not proofs):**
+  - Without 276254 (cp2=2, Mub 176.3): +81.79.
+  - Without 96127 (line 1, Mub 122.7): +74.61.
+  - Without both: +67.49. Next in the support: 90036 (Mub 104.0), 275989 (Mub 113.0), 55721 (Mub 162.3).
+- So the LP route needs either sharper per-root margins (Mub) over a broad family, or new non-label global rows. Killing a few support profiles only shifts the mass. **No LP closure; 1299 OPEN.**
+- **IP:** 185/191.
+  - 98 under gb: 7 of 122 subproblems solved before the 8th hit the cap. The prover stops at the first failure; next round it should keep going and certify per subproblem.
+  - Running: gb on 99 then 63; gb at 60k with 8 cut rounds on 173; ga on 74 then 75 (313 subproblems each); and the old cuts_run.

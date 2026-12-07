@@ -68,10 +68,13 @@ for a in range(nL):
 M=coo_matrix((vv,(ri,ci)),shape=(r[0],NV)).tocsr(); lo=np.array(lo); hi=np.array(hi); del ri,ci,vv
 print("LP rows",M.shape[0],"cols",NV,"nnz",M.nnz,"sym rows",nsym,flush=True)
 c=np.zeros(NV); c[:n]=-mu
+EXCL=set(int(a) for a in os.environ.get('EXCL','').split(',') if a)   # exploratory only: what-if a profile were killed per root
+xb=[(0,0) if int(idx[j]) in EXCL else (0,None) for j in range(n)]+[(0,None)]*(NV-n)
+if EXCL: print("WHAT-IF excluded",sorted(EXCL),flush=True)
 eq=(lo==hi); ub_=np.isfinite(hi)&~eq; lb_=np.isfinite(lo)&~eq
 from scipy.sparse import vstack as svstack
 t0=time.time()
-res=linprog(c,A_eq=M[eq],b_eq=lo[eq],A_ub=svstack([M[ub_],-M[lb_]]).tocsr(),b_ub=np.concatenate([hi[ub_],-lo[lb_]]),bounds=(0,None),method=os.environ.get('METHOD','highs-ipm'))
+res=linprog(c,A_eq=M[eq],b_eq=lo[eq],A_ub=svstack([M[ub_],-M[lb_]]).tocsr(),b_ub=np.concatenate([hi[ub_],-lo[lb_]]),bounds=xb,method=os.environ.get('METHOD','highs-ipm'))
 print("status",res.status,res.message,"%.0fs"%(time.time()-t0),flush=True)
 if res.status==0:
     print("PAIR41 [%s split=%d] max sum pi Mub = %.4f"%(','.join(sorted(F)),len(SPLIT),-res.fun),flush=True)
