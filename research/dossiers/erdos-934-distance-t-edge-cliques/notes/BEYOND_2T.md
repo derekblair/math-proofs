@@ -626,3 +626,11 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Result:** it reproduces R10 exactly. k = 2: K₆ = 60, 0 survivors, worst −771.00. k = 3: K₆ = 74, the same 8 survivors, worst kill −6.35.
   - **With 20.2** (those 8 are infeasible, my own code): **6-regular H = G of girth 6 with |E| ∈ {1305, 1302} is excluded, independently verified.**
   - **6-regular status:** |E| ≤ 1299 for every girth. 1299 is open only at girth 6.
+- **21.2 (03:32 PT): k = 4 profile list confirmed, and my own Stage 2 is written.**
+  - **k = 4 list:** 276472 profiles, identical as a set to neon28's (r21/cmp_agy.py).
+  - **Stage 2 (r21/g6_stage2.py):** a relaxed but exact upper bound on ‖E_bad‖² over balance-feasible placements, valid for any c_{p2}, c_{p3}, e:
+    - It uses the modified branch counts 125 − loss_i.
+    - Every k = 2 vertex is counted exactly as f_a f_b · E_Q; this is the (2,4,4)/(2,3,3) tightening.
+    - Σc² is maximized exactly by DP, and ΣR² is minimized exactly by water-filling.
+  - **Regression at k = 3:** 7 of the 8 Stage-1 survivors are infeasible and 1 is killed (−344.9); consistent with 20.2.
+  - The k = 4 run (α₂ = 40, α₃ = 240, no Moon–Moser β charge) is in progress.
