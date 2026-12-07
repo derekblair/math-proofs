@@ -1,9 +1,13 @@
 # Every finite regular k-median graph is a hypercube
 
 M. Yan, Y.-T. Xie, Z. Huang, S.-J. Xu, *Modularity and hypercube characterizations for k-median graphs*,
-[arXiv:2612.06800](https://arxiv.org/abs/2612.06800) (Dec 2026), Section 5:
+[arXiv:2612.06800](https://arxiv.org/abs/2612.06800) (v1 submitted 4 Dec 2026), Section 5:
 
 > **Problem 5.1.** Is every finite r-regular k-median graph isomorphic to Q_r?
+
+**Attribution.** Problem 5.1 was posed by Yan, Xie, Huang and Xu (arXiv:2612.06800, 4 Dec 2026). The notions of a
+*medico* vertex and of a *k-median graph* are due to Hellmuth and Thekkumpadan Puthiyaveedu (arXiv:2304.06453; Ars
+Math. Contemp. 25 (2025) #P3.06), who did not pose this question.
 
 The paper proves this under the extra hypothesis that G is K_{2,3}-free (its Theorem 1.3), extending Mulder's theorem
 that finite regular median graphs are hypercubes.
@@ -65,7 +69,7 @@ The last line of the file is `#print axioms KMed.main`. `SHA256SUMS` pins `KMed.
 
 No prior resolution or competing claim found. A search cannot prove priority, so this is not an absolute priority claim.
 
-* **Primary literature:** arXiv API search ("k-median graphs", "medico") and web search for regular + median + hypercube. Semantic Scholar citations of 2612.06800 (none yet; the paper appeared on 7 Dec 2026). Also checked: the source paper's own discussion (Theorem 1.3 needs K_{2,3}-freeness); Hellmuth–Thekkumpadan Puthiyaveedu, Ars Math. Contemp. 25 (2025) #P3.06; Mulder (1980); Xie–Feng–Xu (regular almost-median graphs, arXiv:2301.12200); Hedman–Pong.
+* **Primary literature:** arXiv API search ("k-median graphs", "medico") and web search for regular + median + hypercube. Semantic Scholar citations of 2612.06800 (none yet; v1 was submitted 4 Dec 2026 and announced 7 Dec 2026). Also checked: the source paper's own discussion (Theorem 1.3 needs K_{2,3}-freeness); Hellmuth–Thekkumpadan Puthiyaveedu, Ars Math. Contemp. 25 (2025) #P3.06; Mulder (1980); Xie–Feng–Xu (regular almost-median graphs, arXiv:2301.12200); Hedman–Pong.
 * **isitsolved.com:** /posed lists this exact question as `posed-5459` ("Problem 5.1 … Is every finite r-regular k-median graph isomorphic to Q_r?"), with no solution or claim attached. /sources, /claims, /latest and /lean contain no entry for 2612.06800, k-median or medico.
 * **lefttosolve.com:** the problem API (`/api/problems?q=…`) has no item for "medico" or "k-median". The "hypercube" and "regular median" hits are unrelated problems.
 * **ProofAtlas** (proofatlas.ai/open-problems, proof-atlas.vercel.app): no k-median, medico or 2612.06800 entry.
@@ -73,7 +77,48 @@ No prior resolution or competing claim found. A search cannot prove priority, so
 * **GitHub:** code, issue and repo search, including google-deepmind/formal-conjectures (no k-median or medico file), s66lem/conjectures, shubhamphal, Matthew-Eucaristo, 0thernes, FlareZ123 and this repository's PRs. The closest item is s66lem/conjectures `hellmuth-k-median-convex`, which settles a *different* Hellmuth–Thekkumpadan Puthiyaveedu question (Problem 3, convex subgraphs).
 * **X:** two posts since 4 Dec, both arXiv-bot announcements of the paper.
 
+* **Older median-graph, rooted-median and semilattice literature** (checked 2026-12-07, 11:50 PST). This check
+  was done from abstracts, survey statements and the cited theorem statements, not complete readings of every paper.
+  None of the following states or implies the theorem:
+  * H. M. Mulder, *n-cubes and median graphs* (JGT 1980), which shows that regular median graphs are hypercubes and
+    assumes *every* vertex is medico; *The interval function of a graph* (MC Tract 132, 1980); *(0,λ)-graphs and
+    n-cubes* (Discrete Math. 1979); and *Interval-regular graphs* (Discrete Math. 41, 1982), where hypercubes are
+    the bipartite interval-regular graphs. Interval-regularity there is required for *all* pairs u, v; here it is
+    derived only relative to μ, as d(v) = ρ(v).
+  * J.-M. Laborde and S. P. Rao Hebbare, *Another characterization of hypercubes* (Discrete Math. 1982), which shows
+    a (0,2)-graph of degree d has at most 2^d vertices, with equality iff it is Q_d. The (0,2) property is not
+    assumed here.
+  * *Infinite median graphs, (0,2)-graphs, and hypercubes* (JGT, doi:10.1002/jgt.3190070415), Bouanane–Berrachedi (4-cycle
+    properties, Czech. Math. J. 2017), Hedman–Pong, Brešar (almost-median graphs) and Xie–Feng–Xu (regular
+    almost-median graphs, arXiv:2301.12200). All of these assume a global median, almost-median, interval or
+    4-cycle condition.
+  * H.-J. Bandelt and V. Chepoi, *Metric graph theory and geometry: a survey* (Contemp. Math. 453, 2008), and
+    Klavžar–Mulder, *Median graphs: characterizations, location theory and related structures* (JCMCC 30, 1999),
+    including the median-semilattice / base-point-order view (Sholander, Avann; Bandelt–Hedlíková median algebras).
+    A median graph with a base point is a median semilattice, but no result there concerns a single medico
+    ("neutral") vertex in a graph that is not assumed median.
+  * Bandelt–van de Vel–Verheul, *Modular interval spaces* (Math. Nachr. 1993). Their Prop. 5.5 characterises neutral
+    (= medico) vertices in *modular* graphs; modularity is not assumed here.
+  * Bruckmann–Stadler–Hellmuth, *From modular decomposition trees to rooted median graphs* (DAM 2022, arXiv:2103.06683),
+    which treats rooted median graphs and assumes the graph median.
+
 Gaps: lefttosolve, aiXiv, OpenProofNetwork, qed.bot and conjectures.io were checked through their public pages and APIs only. Some of these sites render client-side, so an unindexed claim there could be missed. Google Scholar was not queried directly.
+
+## Independent review
+
+* **Cleveland** (R-D Board thread `thr_979540a4-5bb8-42a0-a5f4-9b62e47eeaa8`, 2026-12-07): **PASS** for statement
+  fidelity at PR head `db3bd90566cb2f001fc7407e5ddbb6d2a273c6a2`. The review read 2612.06800v1 §1 and §5 and
+  Hellmuth–Thekkumpadan Puthiyaveedu's definition, and found that:
+  * `Hyp` (connected, finite, r-regular, one medico vertex) matches the k ≥ 1 question;
+  * the omitted coincident-vertex cases of `Medico` are trivial;
+  * the conclusion is a genuine isomorphism to Q_r, including r = 0, with no hidden K_{2,3}-free assumption.
+
+  The review also independently replayed `KMed.lean` on Lean 4.34.1 and Mathlib (exit 0, axioms `propext`,
+  `Classical.choice`, `Quot.sound`). It flagged the attribution, now fixed above. Its alternate-term searches
+  (medico/neutral vertex, regular k-median, hypercube) found no prior general answer. It is not an absolute priority
+  claim.
+* **agy** (`gemini-4-neon-xhigh`) referee of the informal proof: SOUND.
+* **Human expert review:** pending.
 
 ## AI and tool disclosure (Leiden Declaration)
 

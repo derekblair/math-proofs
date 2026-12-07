@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # A finite connected regular graph with a medico vertex is a hypercube
 
-Answers Problem 5.1 of M. Yan, Y.-T. Xie, Z. Huang, S.-J. Xu,
+Answers Problem 5.1 posed by M. Yan, Y.-T. Xie, Z. Huang, S.-J. Xu (4 Dec 2026),
 "Modularity and hypercube characterizations for k-median graphs", arXiv:2612.06800,
 affirmatively (in fact for any graph with at least one medico vertex).
 -/
@@ -20,7 +20,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 noncomputable def I (G : SimpleGraph V) (a b : V) : Finset V :=
   univ.filter (fun w => G.dist a w + G.dist w b = G.dist a b)
 
-/-- Medico vertex (Hellmuth–Thekkumpadan Puthiyaveedu). -/
+/-- Medico vertex (definition of Hellmuth–Thekkumpadan Puthiyaveedu, arXiv:2304.06453). -/
 def Medico (G : SimpleGraph V) (μ : V) : Prop :=
   ∀ u v, u ≠ μ → v ≠ μ → u ≠ v → (I G μ u ∩ I G μ v ∩ I G u v).card = 1
 

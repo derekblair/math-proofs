@@ -1,5 +1,8 @@
 # Proof
 
+Answers Problem 5.1 posed by Yan, Xie, Huang and Xu (arXiv:2612.06800, 4 Dec 2026). Medico vertices and
+k-median graphs are due to Hellmuth and Thekkumpadan Puthiyaveedu (arXiv:2304.06453).
+
 G is finite, connected and r-regular, and μ is a medico vertex. Write ρ(v) = d(μ,v), L_i = {ρ = i}. D(v) is the set
 of neighbours with ρ = ρ(v) − 1, and U(v) the set with ρ = ρ(v) + 1. Write d(v) = |D(v)| and u(v) = |U(v)|. The atoms
 are A = L_1 = N(μ), so |A| = r. The label of v is φ(v) = {a ∈ A : a ∈ I(μ,v)}. Lemma names in brackets refer to
