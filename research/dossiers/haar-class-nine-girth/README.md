@@ -3,8 +3,7 @@
 **Result.** Any three distinct ports in any group of nilpotency class at
 most nine give a simple even cycle of length at most 72. The proof is an
 exact integer Magnus certificate plus the classical free-group
-Magnus theorem. Not kernel-checked in Lean, not a sharpness claim,
-and not a power-of-two cycle result.
+Magnus theorem. The ordinary bound is also [kernel-checked in Lean](LEAN.md) by a direct group proof. This is not a sharpness claim or a power-of-two cycle result.
 
 Normalize the ports to 1,a,b by multiplying all right-layer labels
 on the right by the inverse of the original first port. Encode these
@@ -84,4 +83,4 @@ The integral free-group Magnus criterion used here is discussed
 in [Sjögren’s proof of the Magnus–Witt theorem](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/F41432EB75C7143B37052F27ACDC6DB5/S1446788700007734a.pdf/note_on_a_theorem_of_magnus.pdf).
 Targeted literature review December 7, 2026 found no matching
 class-nine port bound in the sources inspected; priority is not
-established. Independent review and Lean graph proof remain open.
+established. Peter independently checked the written proof and exact arithmetic at the preceding pin; independent replay of the new Lean graph proof remains open.
