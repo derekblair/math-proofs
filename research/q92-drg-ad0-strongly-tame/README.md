@@ -29,6 +29,8 @@ Results (Lean, sorry-free):
     outward layer on both sides when `c_{d+1} > c_d` and empty on both sides otherwise.
   - `TQ.B1_full_regular`: in the zero case `B¹` lives on both full outward layers and is `a_{d+1}`-regular.
   - `TQ.plus_empty_of_diameter`: at the diameter both outward layers are empty.
+- Non-vacuity check (`TQ/Example.lean`): `K₂` satisfies `IsDRG` and `IsBipartite`, and the corollary is applied
+  to it. This is a trivial instance (diameter 1); it only shows the hypotheses can be met.
 
 Scope and fidelity notes:
 - Every distance-transitive graph is distance-regular, so this covers all `a_d = 0` pair classes of DT graphs, and
@@ -43,13 +45,13 @@ Scope and fidelity notes:
 
 | Toolchain | Mathlib | Result | Peak RSS per module |
 |---|---|---|---|
-| Lean v4.33.1 (via formal-conjectures) | 0df444a | fresh replay of all 6 modules passes | 419 MiB |
+| Lean v4.33.1 (via formal-conjectures) | 0df444a | fresh replay of all 7 modules passes | 419 MiB |
 | Lean v4.35.0 (repo toolchain) | 56a0058 | fresh replay passes (see AXIOMS.txt) | ≤ 389 MiB |
 
-Modules, in order: `TQ/Defs`, `TQ/Match`, `TQ/Main`, `TQ/Bip`, `TQ/Fidelity`, `TQ/Audit`. Run them with
+Modules, in order: `TQ/Defs`, `TQ/Match`, `TQ/Main`, `TQ/Bip`, `TQ/Fidelity`, `TQ/Example`, `TQ/Audit`. Run them with
 `lean -o` (each imports only the previous ones and `Mathlib`); compile one at a time.
 
-`#print axioms` for the main theorem, the corollary and the three fidelity lemmas gives
+`#print axioms` for the main theorem, the corollary, the three fidelity lemmas and `K2_isDRG` gives
 `[propext, Classical.choice, Quot.sound]`. See AXIOMS.txt; SHA256SUMS lists hashes for all sources.
 
 ## 3. Proof

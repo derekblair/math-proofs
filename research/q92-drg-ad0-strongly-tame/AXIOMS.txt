@@ -1,20 +1,23 @@
 # axiom audit, 2026-12-07 PST
-## Lean v4.33.1 / Mathlib 0df444a (fresh replay 14:31 PST)
+## Lean v4.33.1 / Mathlib 0df444a (fresh replay 14:47 PST)
 'TQ.stronglyTame_of_a_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.stronglyTame_of_bipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.L0_all_or_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.B1_full_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.plus_empty_of_diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
-## Lean v4.35.0 / Mathlib 56a0058 (fresh replay 14:43 PST)
+'TQ.K2_isDRG' depends on axioms: [propext, Classical.choice, Quot.sound]
+## Lean v4.35.0 / Mathlib 56a0058 (fresh replay 14:48 PST)
 'TQ.stronglyTame_of_a_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.stronglyTame_of_bipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.L0_all_or_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.B1_full_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.plus_empty_of_diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
-## per-module (v4.33.1 / v4.35.0) exit and peak anon RSS
-LEANW exit=0 elapsed=6s peak_anon=407MiB	LEANW exit=0 elapsed=117s peak_anon=385MiB
-LEANW exit=0 elapsed=6s peak_anon=403MiB	LEANW exit=0 elapsed=18s peak_anon=388MiB
-LEANW exit=0 elapsed=6s peak_anon=419MiB	LEANW exit=0 elapsed=10s peak_anon=386MiB
-LEANW exit=0 elapsed=7s peak_anon=401MiB	LEANW exit=0 elapsed=6s peak_anon=389MiB
-LEANW exit=0 elapsed=6s peak_anon=409MiB	LEANW exit=0 elapsed=6s peak_anon=386MiB
-LEANW exit=0 elapsed=6s peak_anon=239MiB	LEANW exit=0 elapsed=6s peak_anon=317MiB
+'TQ.K2_isDRG' depends on axioms: [propext, Classical.choice, Quot.sound]
+## per-module (v4.33.1 | v4.35.0): Defs Match Main Bip Fidelity Example Audit
+LEANW exit=0 elapsed=18s peak_anon=411MiB	LEANW exit=0 elapsed=25s peak_anon=389MiB
+LEANW exit=0 elapsed=9s peak_anon=405MiB	LEANW exit=0 elapsed=6s peak_anon=391MiB
+LEANW exit=0 elapsed=7s peak_anon=413MiB	LEANW exit=0 elapsed=6s peak_anon=399MiB
+LEANW exit=0 elapsed=7s peak_anon=402MiB	LEANW exit=0 elapsed=5s peak_anon=386MiB
+LEANW exit=0 elapsed=7s peak_anon=405MiB	LEANW exit=0 elapsed=5s peak_anon=386MiB
+LEANW exit=0 elapsed=7s peak_anon=402MiB	LEANW exit=0 elapsed=6s peak_anon=388MiB
+LEANW exit=0 elapsed=6s peak_anon=398MiB	LEANW exit=0 elapsed=5s peak_anon=381MiB
