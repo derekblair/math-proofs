@@ -1,0 +1,5 @@
+k 2 profiles 154 crude-Minkowski survivors 0 Counter()
+k 3 profiles 788 crude-Minkowski survivors 4 Counter({0: 4})
+k 4 profiles 3038 crude-Minkowski survivors 178 Counter({0: 142, 1: 30, 2: 5, 3: 1})
+k 3 stage1 4 infeasible 4 stage2 survivors 0 Counter()
+k 4 stage1 178 infeasible 176 stage2 survivors 0 Counter()

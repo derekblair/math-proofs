@@ -560,3 +560,9 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **What a fix needs:** replace the global constants M_P and M_Q in the lateral cross term with root-local bounds. The row sums R_i(v) = Σ_{x ∋ i}(k(x) − 1) − 250 are local to v, which may help. Also use the exact lateral-forest structure: the lateral graph is a forest when e ≤ 6, by girth 7.
   - **Lean plan (3):** not started, since the case is not closed; it stays queued behind the disk gate.
   - The PR body is updated.
+
+### Round 19
+- **19.0 (00:34 PT): 6-regular H = G with girth ≥ 7 ⇒ |E| ≤ 1296. PROVED (computer-assisted, my own work; REG8_18 §Round 19).**
+  - The new ingredient is a per-vertex Minkowski split D = M + ε, where both terms are local to the root. It removes the global M_P and M_Q constants and the λ-inflation.
+  - With it, 1302 and 1299 are closed.
+  - Next: regular graphs of girth ≤ 6.
