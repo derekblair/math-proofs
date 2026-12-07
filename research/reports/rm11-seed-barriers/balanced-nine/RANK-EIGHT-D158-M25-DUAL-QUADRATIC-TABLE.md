@@ -26,7 +26,7 @@ interleaved runs, including process startup and table loading, were:
 Eight count-13 and count-15 controls reproduce the same phase streams
 and terminal counts byte for byte. These are measurements of this
 kernel, not a new algorithmic complexity bound or an end-to-end speed
-claim. The production exclusion runs still use the reference kernel.
+claim. The initial exclusion runs used the reference kernel.
 
 [Replay archive, base64](m25-r7-dual-table-1342-part-00). Gzip SHA-256:
 `ccf3650b6c0a48993e5c66a3fd6bc65632357a3dcff4b598b6a0b09db1f36a42`.
@@ -51,3 +51,8 @@ After generating `qtable.bin` from the archive, build and run
 [m25-dual-table-verify-symplectic.cpp](m25-dual-table-verify-symplectic.cpp)
 with a C++20 compiler, passing `qtable.bin` as its only argument.
 [Verification output](m25-dual-table-verify-symplectic.log).
+
+The table checker then matched the reference byte for byte in
+[64 additional rooted rows](m25-r7-dual-table-64-orbits.log).
+Subsequent active-side runs use the table checker, while reference
+regeneration remains available for the exclusion archives.
