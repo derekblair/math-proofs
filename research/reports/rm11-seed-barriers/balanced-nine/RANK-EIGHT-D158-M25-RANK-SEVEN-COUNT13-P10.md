@@ -25,8 +25,9 @@ computations, not Lean proofs or a solution of the full open problem.
 Concatenate the archive parts in order and base64-decode. Gzip SHA-256:
 `d4c240c29500726eba4eebacd22c8b2a97eb51ea2128b02d5257aec4ead6dcef`.
 Extract and run `bash replay.sh` with Python 3 and a C++20 compiler.
-Live exact computations and terminal audits passed; a fresh end-to-end
-replay from the archive is pending.
+A fresh replay from the extracted archive passed after resuming at
+sealed slots. The [replay receipt](m25-r7-k13-p10-1232-replay.log)
+records the successful digest checks.
 
 - [Part 00](m25-r7-k13-p10-1232-part-00)
 
