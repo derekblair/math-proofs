@@ -567,3 +567,4 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - With it, 1302 and 1299 are closed.
   - Next: regular graphs of girth ≤ 6.
 - **19.1 (00:37 PT):** wrote a self-contained summary with a Lean plan, notes/DELTA6_REGULAR_19.md. The Lean plan is queued behind the disk gate. Prepared brief E934-28 (girth ≤ 6 regular, then stability) for agy once its quota resets.
+- **19.2 (01:00 PT):** opened neon28. It is still over quota (resets about 01:18 PT); I will resend the prompt once it resets. No purchase was made.
