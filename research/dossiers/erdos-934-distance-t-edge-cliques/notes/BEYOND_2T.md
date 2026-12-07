@@ -573,3 +573,4 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   Its main-term row sum is Σ_z f_z(v)(w₄ − f_z(v) − 2) in the u_i frame. The girth-6 extension can be built on this.
 - **19.4 (01:37 PT): checkpoint.** neon28 has been running R10 (girth-6 regular) since 01:24 PT and is still deriving the profile equations; no output yet.
 - **19.5 (02:03 PT): checkpoint.** neon28 is building the R10 exhaustive verifier (explore_r10.py, stage1_r10.py). There are no claims yet.
+- **19.6 (02:21 PT): checkpoint.** neon28 is still iterating on the R10 verifier (now at stage2b). No claims yet.
