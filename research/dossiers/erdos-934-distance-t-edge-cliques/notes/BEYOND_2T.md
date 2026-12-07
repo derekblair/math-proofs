@@ -575,3 +575,4 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **19.5 (02:03 PT): checkpoint.** neon28 is building the R10 exhaustive verifier (explore_r10.py, stage1_r10.py). There are no claims yet.
 - **19.6 (02:21 PT): checkpoint.** neon28 is still iterating on the R10 verifier (now at stage2b). No claims yet.
 - **19.7 (02:41 PT): checkpoint.** neon28 is iterating stage2c/2d on k = 4, which suggests k = 4 is the bottleneck. I asked it for an interim R10.md.
+- **19.8 (02:50 PT): checkpoint.** neon28's status line claims girth-6 k = 2 and 3 are eliminated. This is UNVERIFIED, and there is no R10.md yet. k = 4 is still in progress (stage2e).
