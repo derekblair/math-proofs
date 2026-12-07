@@ -568,3 +568,6 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - Next: regular graphs of girth ≤ 6.
 - **19.1 (00:37 PT):** wrote a self-contained summary with a Lean plan, notes/DELTA6_REGULAR_19.md. The Lean plan is queued behind the disk gate. Prepared brief E934-28 (girth ≤ 6 regular, then stability) for agy once its quota resets.
 - **19.2 (01:00 PT):** opened neon28. It is still over quota (resets about 01:18 PT); I will resend the prompt once it resets. No purchase was made.
+- **19.3 (01:22 PT): girth-6 row identity verified (rowid6.py, my own; 750/750 exact checks).** The check ran on an 8-lift of the PG(2,5) incidence graph, which has girth 6 and a C₆ through every sampled root. The identity is
+  a_v(i, j) = Σ_{z ∈ ch(br_j) ∩ N₄(u_i)} [w₄^{(u_i)}(z) − Σ_{y par z} w₃^{(u_i)}(y) − λ′_i(z)] + Σ_{z ∈ ch(br_j) ∩ N₃(u_i)} c_i(z).
+  Its main-term row sum is Σ_z f_z(v)(w₄ − f_z(v) − 2) in the u_i frame. The girth-6 extension can be built on this.
