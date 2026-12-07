@@ -404,3 +404,12 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - (3) Cayley families: done, negative.
   - **Audit of the Thm 1.3–1.5 fixes (agy R1):** several of my 14.1 verdicts were corrected (see 15.2). Notably, Thm 1.4(2)'s large-t exclusion is restored, and Thm 1.3(3) is restricted to pα_Y ≥ 4(1−p/Δ).
   - **No new verifiable claim beyond the verified 2^{−t} bound.**
+
+## Round 16
+- **16.0 (20:07 PT): wording correction.** "Realization in an actual graph is impossible / ruled out" was a logic error. The Cambie et al. conjecture h_t ≤ (1+o(1))Δ^t is OPEN, so a collar graph at ε → 0 would be a counterexample to it. Building one is therefore equivalent to finding a counterexample. That makes it unlikely, but it is NOT ruled out. Fixed in 15.1, the round-15 bottom line and COLLAR_15 §4/§7 (commit e386250).
+- **16.1 (20:07 PT): R3(d) independently verified line by line (target 1). It HOLDS.** It is recorded as **Theorem 16.1, a VERIFIED CONDITIONAL THEOREM**: under G1 (ζ* = 2^{−βt} on R₁(u)) plus D_max = O(1), the piece floor and H_exp, with NO ζ-cap on Γ, the C″ chain closes at ε ≪ poly(t)^{−1} 2^{−max(1−β/3, 14/15)t}. For β ≥ 1/5 this is 2^{−14t/15}.
+  - (iii) enters Thm 1.3 only at C3 Term 1, via the pointwise ‖E_x‖². That is replaced by M‖E‖_F² = O(Mtε), at a cost of t² in M.
+  - (iii) also enters the ζ-term of Thm 1.2(2). That is replaced by the per-root G1 bound, then CS (Term 1) and Hölder (4, 4/3) (Term 2).
+  - Added fix: roots violating Lemma A's side condition contribute O(ε) via the trivial bound.
+  - Exact checks: 25,152 (sympy exponent algebra for all branches, plus exact rational inequality steps, plus the 1,281-point threshold grid), 0 failures. See notes/V16_CHAIN.md and scripts/lat2t/r16/.
+  - **Remark 16.2 (new):** an averaged G1 (G1-avg′: Σ_{S_ok} ζ² + e(Γ, B_*)/Δ ≤ ζ* ε|S|) suffices, by the same CS step. This reduces target (2) to a deficit second-moment bound plus a Γ-to-corridor edge bound.
