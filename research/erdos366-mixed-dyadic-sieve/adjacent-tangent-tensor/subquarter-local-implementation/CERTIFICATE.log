@@ -1,0 +1,13 @@
+case 0 0 1 True Counter({'lp': 457, 'exact infeasible': 330, 'nodes': 7}) depth 3
+case 0 0 2 True Counter({'lp': 458, 'exact infeasible': 331, 'nodes': 8}) depth 3
+case 0 1 1 True Counter({'lp': 1102, 'exact infeasible': 748, 'nodes': 21}) depth 6
+case 0 1 2 True Counter({'lp': 1103, 'exact infeasible': 749, 'nodes': 22}) depth 6
+case 0 2 1 True Counter({'lp': 1554, 'exact infeasible': 1073, 'nodes': 29}) depth 6
+case 0 2 2 True Counter({'lp': 1555, 'exact infeasible': 1074, 'nodes': 30}) depth 6
+case 1 1 1 True Counter({'lp': 1652, 'exact infeasible': 1111, 'nodes': 35}) depth 6
+case 1 1 2 True Counter({'lp': 1653, 'exact infeasible': 1112, 'nodes': 36}) depth 6
+case 1 2 1 True Counter({'lp': 2341, 'exact infeasible': 1568, 'nodes': 49}) depth 6
+case 1 2 2 True Counter({'lp': 2342, 'exact infeasible': 1569, 'nodes': 50}) depth 6
+case 2 2 1 True Counter({'lp': 2514, 'exact infeasible': 1649, 'nodes': 57}) depth 6
+case 2 2 2 True Counter({'lp': 2515, 'exact infeasible': 1650, 'nodes': 58}) depth 6
+EXACT CERTIFIED 247/1000 Counter({'lp': 2515, 'exact infeasible': 1650, 'nodes': 58}) max depth 6
