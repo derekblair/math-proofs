@@ -12,9 +12,30 @@ for i in "$@";do
  [[ $id == "$i" ]]
  d="k12-q2-fixed/case-$i";mkdir -p "$d";o="$d/residue-0"
  if [[ ! -s $o.tsv ]];then
-  { time ./M25K12FixedZeroPair 6 12 18 0 1 1 < <(cat tree/case-6-0.base;printf '\n%s %s %s %s\n' "$x" "$sx" "$y" "$sy") >"$o.part"; } 2>"$o.stderr"
-  grep -qxE 'terminal( [0-9]+){7}' <(tail -1 "$o.part")
-  mv "$o.part" "$o.tsv"
+  mod=1
+  if [[ "$i" == 27 || -e "$d/requires-split" ]];then mod=8;fi
+  if ((mod==1));then
+   if ! { time ./M25K12FixedZeroPair 6 12 18 0 1 1 < <(cat tree/case-6-0.base;printf '\n%s %s %s %s\n' "$x" "$sx" "$y" "$sy") >"$o.part"; } 2>"$o.stderr";then
+    if grep -q 'std::bad_alloc' "$o.stderr";then cp "$o.stderr" "$d/unsplit-memory-stop.log";touch "$d/requires-split";mod=8;else cat "$o.stderr" >&2;exit 1;fi
+   else
+    grep -qxE 'terminal( [0-9]+){7}' <(tail -1 "$o.part")
+    mv "$o.part" "$o.tsv"
+   fi
+  fi
+  if ((mod>1));then
+   paths=()
+   for ((j=0;j<mod;j++));do
+    b="$d/split-$j-of-$mod"
+    if [[ ! -s $b.tsv ]];then
+     { time ./M25K12FixedZeroPair 6 12 18 "$j" "$mod" 1 < <(cat tree/case-6-0.base;printf '\n%s %s %s %s\n' "$x" "$sx" "$y" "$sy") >"$b.part"; } 2>"$b.stderr"
+     grep -qxE 'terminal( [0-9]+){7}' <(tail -1 "$b.part")
+     mv "$b.part" "$b.tsv"
+    fi
+    paths+=("$b.tsv")
+   done
+   { awk '/^pin /' "${paths[@]}"; awk '/^terminal /{for(i=2;i<=8;i++)t[i]+=$i}END{printf "terminal";for(i=2;i<=8;i++)printf " %.0f",t[i];print ""}' "${paths[@]}"; } >"$o.part"
+   mv "$o.part" "$o.tsv";printf 'completed in %s exact residue splits (see split stderr)\n' "$mod" >>"$o.stderr"
+  fi
  fi
  if [[ ! -s $d/direct.log ]];then
   OPENBLAS_NUM_THREADS=1 python3 audit-k12-residue.py tree/case-6-0.base "$d" 1 2 >"$d/direct.part";mv "$d/direct.part" "$d/direct.log"

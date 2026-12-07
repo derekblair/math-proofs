@@ -42,8 +42,9 @@ int main(int ac,char**av){
   U m=0;for(unsigned x=0;x<64;x++)if(std::popcount((x|64)&a)&1)m|=U(1)<<x;shears[a]=m;
  }
  auto parse=[&](const std::string& line,Sites& sites,Key& t){
-  std::istringstream s(line);std::string tag;int k,z,h;assert(bool(s>>tag>>k>>z>>h));
-  if(tag!="pin")return false;
+  std::istringstream s(line);std::string tag;int k,z,h;assert(bool(s>>tag));
+  if(tag!="pin"){assert(tag=="terminal");return false;}
+  assert(bool(s>>k>>z>>h));
   assert(k==12&&1<=z&&z<128&&(h==0||h==1));t={};int off=0;
   for(auto&[i,sign]:sites){
    char colon;assert(bool(s>>i>>colon>>sign)&&colon==':'&&i<128&&(sign==1||sign==-1));
