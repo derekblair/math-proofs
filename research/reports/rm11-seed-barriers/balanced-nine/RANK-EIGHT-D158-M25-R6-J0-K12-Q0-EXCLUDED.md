@@ -63,3 +63,29 @@ cat k12-q0-mod16/residue-*.tsv | ./AuditK12OrbitCoverage tree/case-6-0.base k12-
 The orbit bank supplied separately decodes with `base64 -d | xz -dc`.
 Compressed SHA-256: `b0e4aa79570d84f3ec0a4e671ef9925ef51655e45d66cd73cbe94e4db1b9d506`.
 Decompressed SHA-256: `9d9af4b9758c3810d265b91f21d8fb616f7ee5641bc9eee776da8d23d1266636`.
+
+### Independent opposite-side occupancy replay
+
+A separate integer-only route uses the direct menu builder from the
+count-ten archive and the new standalone ordinary audit. Across all
+1,674 representatives it makes the same 5,022 quota calls. It
+expands 1,055,980 exact ordinary menus, of which 6,851 pass the
+coordinate-wise mean bound. The standalone audit exhausts their
+ordinary selections by exact count intervals (43,985,551 search
+nodes); 232 pass all scalar mean and total weighted-mean checks.
+
+The 232 are eliminated by the exact occupancy total, without the
+recursive production checker. For each projected pair, a mean from
+`{-18,-14,-10,-6,-2,2,6}` comes from two values in
+`{-18,-10,-2,6}`. Count how many of the two values are interior
+(`-10` or `-2`). The attainable counts, in increasing mean order,
+are `{0},{1},{1,2},{0,2},{1,2},{1},{0}`. Sum the 64 such sets
+by bitset convolution. The required total is 25−8=17; none of the
+232 mean-feasible leaves can have that total.
+
+From the decoded bank, run
+`python3 previous-k10/audit-m25-scalar-means.py tree/case-6-0.base k12-q0-mod16/orbit.pins ordinary.txt`.
+Compile the attached `AuditK12OrdinaryOccupancy.cpp` with C++20,
+then run it on `ordinary.txt`. It depends on neither of the original
+opposite solvers. The reduction from the open problem to these
+finite menus is still written mathematics, not Lean-certified.
