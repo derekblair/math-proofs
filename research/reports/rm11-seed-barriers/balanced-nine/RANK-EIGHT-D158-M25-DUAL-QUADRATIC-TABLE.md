@@ -33,3 +33,21 @@ claim. The production exclusion runs still use the reference kernel.
 Decode, extract and run `bash replay.sh` using a C++20 compiler.
 
 [Fresh replay transcript](m25-r7-dual-table-1342-replay.log)
+
+## Independent table audit
+
+A second checker verifies all 32,768 table entries. It constructs
+the polar alternating form and splits off symplectic planes, without
+using a Walsh transform. In a full-rank plane spanned by `u,v`,
+the character sum is twice the sign determined by
+`(Q(u)+y·u)(Q(v)+y·v)` over the two-element field. The three
+plane sums multiply to give the sign and magnitude of the full
+coefficient. A nonzero radical makes the candidate non-bent.
+This independently reproduces all 888,832 bent Walsh signs and
+all non-bent sentinels. It does not check the subsequent lift or
+opposite-side search.
+
+After generating `qtable.bin` from the archive, build and run
+[m25-dual-table-verify-symplectic.cpp](m25-dual-table-verify-symplectic.cpp)
+with a C++20 compiler, passing `qtable.bin` as its only argument.
+[Verification output](m25-dual-table-verify-symplectic.log).
