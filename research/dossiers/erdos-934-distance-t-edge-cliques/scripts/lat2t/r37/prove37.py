@@ -5,7 +5,7 @@ import sys, json, gzip, os, time, math, numpy as np
 from fractions import Fraction as Fr
 from scipy.optimize import linprog
 from scipy.sparse import csr_matrix, hstack, identity
-from vmodel37 import model, anchor_reps, G1_REPS, avec_reps
+from vmodel37 import model, anchor_reps, G1_REPS, avec_reps, bvec_reps, n3nf
 from verify37 import leaf_ok, derive_cut
 CUTS=int(os.environ.get('CUTS','0'))
 if CUTS:
@@ -39,7 +39,7 @@ def cert_from(r,eq,ubr,rows,L,U):
         ys={str(k):str(v) for k,v in y.items() if v}
         if leaf_ok(rows,L,U,ys): return ys
     return None
-SB=(os.environ.get('SB') if os.environ.get('SB') in ('g','g1','ga') else os.environ.get('SB')=='1')
+SB=(os.environ.get('SB') if os.environ.get('SB') in ('g','g1','ga','gb') else os.environ.get('SB')=='1')
 def prove(p,anc,cap,sbarg=None):
     keys,rows,ub,cls=model(p,anc,sb=(SB if sbarg is None else sbarg)); nv=len(keys); cutlist=[]
     rows=list(rows)
@@ -76,6 +76,9 @@ if __name__=="__main__":
         if os.path.exists(f): continue
         p=D[grp][i]; reps,_=anchor_reps(p['cp2']); t0=time.time(); trees={}; info=[]
         jobs=[(json.dumps([list(map(list,rep)),list(q0)]),rep,('g1',q0)) for rep in reps for q0 in G1_REPS[p['cp2']]] if SB=='g1' else [(json.dumps(list(map(list,rep))),rep,None) for rep in reps]
+        if SB=='gb':
+            jobs=[(json.dumps([list(map(list,rep)),list(b0)]),rep,('gb',b0)) for rep in reps for b0 in bvec_reps(n3nf(p),p['cp2'])]
+            print('  gb subproblems',len(jobs),flush=True)
         if SB=='ga':
             n2=p['n222']+sum(c for t,c in p['types'] if t[0]==2)
             jobs=[(json.dumps([list(map(list,rep)),list(a0)]),rep,('ga',a0)) for rep in reps for a0 in avec_reps(n2,p['cp2'])]

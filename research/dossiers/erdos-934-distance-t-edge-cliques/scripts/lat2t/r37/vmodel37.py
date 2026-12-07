@@ -66,6 +66,39 @@ def avec_blocks(a,cp2):
     prod=1
     for o in orb: prod*=factorial(len(o))
     return [list(o) for o in orb if len(o)>1] if prod==len(St) else []
+
+# ---- Round 41: decomposition by the support-count vector b = (b_T)_T of the NON-FREE k=3 vertices (T a 3-subset) ----
+T3=list(itertools.combinations(B,3))
+_PM3={}
+def _act3(bv,pm):
+    if pm not in _PM3: _PM3[pm]=[T3.index(tuple(sorted(pm[x] for x in T))) for T in T3]
+    out=[0]*20; mp=_PM3[pm]
+    for k in range(20): out[mp[k]]=bv[k]
+    return tuple(out)
+def _vec(n,L):
+    def rec(k,left):
+        if k==L-1: yield (left,); return
+        for v in range(left+1):
+            for rest in rec(k+1,left-v): yield (v,)+rest
+    return rec(0,n)
+_BREP={}
+def bvec_reps(n3,cp2):
+    if (n3,cp2) not in _BREP:
+        H=_H(cp2); seen=set(); reps=[]
+        for bv in _vec(n3,20):
+            if bv in seen: continue
+            orb={_act3(bv,pm) for pm in H}; seen|=orb; reps.append(min(orb))
+        _BREP[(n3,cp2)]=sorted(reps)
+    return _BREP[(n3,cp2)]
+def bvec_blocks(bv,cp2):
+    from math import factorial
+    St=[pm for pm in _H(cp2) if _act3(bv,pm)==tuple(bv)]
+    orb=sorted({tuple(sorted({pm[i] for pm in St})) for i in B})
+    prod=1
+    for o in orb: prod*=factorial(len(o))
+    return [list(o) for o in orb if len(o)>1] if prod==len(St) else []
+def n3nf(p):
+    return sum(c for t,c in p['types'] if t[0]==3 and tuple(t)!=(3,3,3,0))
 def model(p,anc,sb=False):
     """Returns (vars, rows, ub). vars: list of keys. rows: list of (name, {var_index: int}, lo, hi) with lo/hi int or None."""
     T=[((1,1,1,0),p['n111']),((2,2,2,0),p['n222']),((3,3,3,0),p['n333'])]+[(tuple(t),c) for t,c in p['types']]
@@ -131,7 +164,18 @@ def model(p,anc,sb=False):
         row(('R8a',qi),[(('n',ci),1) for ci in V2]+[(('z',qi,t),-t) for t in range(n2+1)],0,0)
         es=[('e',min(i,j),max(i,j)) for i in V2 for j in V4 if ('e',min(i,j),max(i,j)) in ix]
         if es: row(('R8c',qi),[(k,1) for k in es]+[(('n',j),-1) for j in V4]+[(('z',qi,t),-(t*(t-1)//2)) for t in range(n2+1)],None,0)
-    if isinstance(sb,tuple) and sb[0]=='ga':
+    if isinstance(sb,tuple) and sb[0]=='gb':
+        # Round 41: subproblem "support counts of non-free k=3 vertices = b0" for an H-orbit representative b0 (bvec_reps covers
+        # every vector with the right total, so the subproblems cover all roots); then sort g inside the full-symmetric orbits
+        # of Stab_H(b0).
+        b0=tuple(sb[1]); assert b0 in bvec_reps(n3nf(p),cp2) and ((cp2==0 and tuple(anc)==()) or (cp2==1 and tuple(map(tuple,anc))==((0,1),)))
+        FREE={(1,1,1,0),(2,2,2,0),(3,3,3,0)}
+        for ti_,T_ in enumerate(T3):
+            row(('SBb',ti_),[(('n',ci),1) for ci,cl in enumerate(cls) if cl[1][0]==3 and cl[1] not in FREE and tuple(cl[2])==T_],b0[ti_],b0[ti_])
+        def g(i): return [(('n',ci),cl[3][cl[2].index(i)]) for ci,cl in enumerate(cls) if i in cl[2] and cl[1] not in FREE]
+        for ch in bvec_blocks(b0,cp2):
+            for a_,b_ in zip(ch,ch[1:]): row(('SBg',a_,b_),g(b_)+[(k,-v) for k,v in g(a_)],None,0)
+    elif isinstance(sb,tuple) and sb[0]=='ga':
         # Round 41: subproblem "a-vector = a0" for an orbit representative a0 (avec_reps); every real root maps by some
         # element of H to a root whose a-vector is a representative, so the representatives cover all cases. Stab_H(a0) still
         # acts; when it is a full product of symmetric groups on its point orbits (avec_blocks), sort g inside each orbit.

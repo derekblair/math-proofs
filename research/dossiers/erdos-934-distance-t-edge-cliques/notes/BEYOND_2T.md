@@ -1280,3 +1280,14 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - I aggregated the neighbour vectors y over **groups**: same label plus identical local-row data. The local rows are homogeneous and identical within a group, so this is an **exact reformulation** (split back proportionally), not a relaxation. It gives a true LP optimum with no column generation.
 - (c6,e) labels: 14 labels, 713 groups, 192k columns. Solved in 6 s with HiGHS IPM: **max Σπ·Mub = +87.52**. The round 38 per-profile pair LP gave +88.76; the difference comes from the refined Mub values now in r38_mub.pkl. Support: 96127 (line 1, Mub 122.7), 276254 (cp2=2, Mub 176.3), 172976, 275707, 172070, 132466.
 - Incremental refinements are running in sequence as the one big job under the 8 GB cap: n4 (131 labels, 14,405 groups, 2.07M columns, 10.6M nnz), then n1, then n4+n1.
+
+### 41.2 IP certificates by support-vector orbit decomposition: **185/191** (14:58 PST)
+- **Mode 'gb' (new).** Subproblems are indexed by the vector b = (b_T) of support counts of the NON-FREE k=3 vertices, one entry per 3-subset T (20 of them). `bvec_reps` visits every vector with the right total, generates its full H-orbit and keeps the orbit minimum, so the subproblems cover every root. Each subproblem fixes Σ_{non-free k=3 classes with S=T} n = b_T, then sorts g inside the point orbits of Stab_H(b0), but only when that stabiliser is the full product of symmetric groups on those orbits (checked by order). The verifier recomputes the representatives itself.
+- **Mode 'ga' (new).** The same construction over the full k=2 pair vector a = (a_q), fixing z[q,a_q]=1. Rep counts: n2=5/cp2=0: 52; n2=7/cp2=0: 313; n2=5/cp2=1: 415; n2=6/cp2=1: 1201.
+- **New certificates, all verify37 OK** (independent bounds, exact cuts):
+  - 171: gb, 16 subproblems, all root-infeasible.
+  - 170: gb, 69×… subproblems, 205 leaves.
+  - 187: gb, 1204 subproblems, all root-infeasible.
+- 173: gb solved 15/16 subproblems; one hit the 20k cap. Rerun at 60k with 8 cut rounds.
+- ga on 63 stalled on its first subproblem (stopped, SIGTERM, my process). The g+cuts batch was stopped too (SIGTERM, my process): it had added nothing beyond 188.
+- **Open: 63, 74, 75, 98, 99, 173.** gb is running on 98/99/63, ga on 74/75.
