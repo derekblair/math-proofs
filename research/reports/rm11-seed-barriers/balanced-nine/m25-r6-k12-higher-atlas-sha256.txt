@@ -1,0 +1,6 @@
+68f6b1515ae100f00c2b7aa88cf57b67937a84e30d4889f88f3ac2ef4e699edf  k12-q3-zero-atlas.tsv
+f704300a821cb037285006b600ce5a2e07d662e6d47a42501b6de50d451395b8  k12-q4-zero-atlas.tsv
+c94cd5cfa9a41a7d5fc7abd71ddadb07bc16813509d0ac22d6a46ed7ad90ab9e  k12-q5-zero-atlas.tsv
+f9121f2e0c063cca44e93fb64c8848dcde25a2fa0a3a40bcc04e29cc2d9a58d9  k12-q6-zero-atlas.tsv
+c657e7bd5faf17b00f0c4ee38b3adcc87a6439b3ad664e8eedcba63ef3b0dcdd  k12-q6-directional.tsv
+9c14f2adb8501037efc2a998f2f993a218dd2b1beba624a3bfcd37fe41faaca1  k12-phase-table.bin
