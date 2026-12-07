@@ -96,3 +96,7 @@
   it 54 heur phase1 2.859116 cols 64800 new 1200 minrc -0.406 2279s
   it 55 heur phase1 2.857350 cols 66000 new 1200 minrc -0.36 2351s
   it 56 heur phase1 2.851940 cols 67200 new 1200 minrc -0.366 2423s
+  it 57 heur phase1 2.847030 cols 68400 new 1200 minrc -0.318 2495s
+  it 58 heur phase1 2.833158 cols 69600 new 1200 minrc -0.229 2574s
+  it 59 heur phase1 2.833030 cols 70800 new 1200 minrc -0.354 2654s
+  it 60 heur phase1 2.830986 cols 72000 new 1200 minrc -0.339 2716s

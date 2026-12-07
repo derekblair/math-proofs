@@ -1191,3 +1191,11 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - Size: 696,553 rows × 2,737,695 columns, 4.6 GB RSS, with box memory watched.
 - **38.3: K3 packet** at /var/tmp/e934/k3_packet/ (README, K3_LEMMA.md, stdlib-only k3_arith.py → PASS, SHA256SUMS OK). It is **not uploaded**, pending Derek's confirmation to Bossman. Open items: the lemma is stated at θ = 0 and needs re-checking at θ = 1/4; stdlib port of the audit not done.
 - **38.4: the 13 uncertified IP kills.** Symmetry breaking was added to vmodel37 (sb=True): WLOG a_01 = max pair, then a_02 max among pairs meeting {0,1} once, then a_34 ≥ a_35, a_45. It is valid because the model is invariant under the anchor stabiliser. Re-running with a 60k cap, the first result (177) still hit the cap. **New proof step: needs agy review.**
+- **38.5 (13:08 PST): pair LP result: FEASIBLE, max Σπ·Mub = +88.76.** It is lower than lp38 (+93.75 with the same margins), but it does not close 1299 (r38/pair38.log). 1299 stays OPEN.
+  - **What the optimum looks like.** π puts 0.37 on line 1 (cp = e = 0, (2,3,3)×3, (3,4,4)×3, (4,4,4)×12; R = 3; Mub 122.7) and 0.25 on a cp2 = 2 survivor ((3,2,3,1)×5, (3,2,4,2), (3,3,4,1); Mub 176.3). These are balanced by margin-killed neighbours:
+    - a cp2 = 1 profile with Mub 0, which is still the placeholder and needs refinement;
+    - e ≥ 1 roots: (1,0,2,0) with Mub −5.8, and the pure e = 6 profile with Mub −20.9.
+  - Line 1's R = 3 is paid by neighbours labelled (0,6), (1,1) and (1,2). Its 6-loc demand is paid by c6 = 1, 2 neighbours.
+  - **What the dual says to refine.** Per-root S3 (Step 3) content needs neighbour labels that carry n_{m=4} and n_{m=1} (it is only aggregated now), and the labels with c6 ≥ 1 should be split into exact neighbour profiles, of which there are few. The two Mub = 0 placeholders (172634, 271908) need refine38. Also needed: the actual negative margins of e ≥ 1 neighbours beyond their stage-1 values.
+  - **agy is unavailable:** its quota was reached (resets in about 122 h). There was no purchase, so no agy review this round; the new proof steps are UNREVIEWED.
+  - **The 13 IP kills:** symmetry-broken reruns of 169, 187, 63, 98 and 177 all hit the 60k cap. Still 178/191 certified.
