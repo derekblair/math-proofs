@@ -923,3 +923,19 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **loop29** iteration 2: two survivors were left 'unknown' at the 240 s cap, and one stage2e-killed cp2 = 2 partner was killed (HiGHS and CP-SAT).
 - **gen_run** is still at 70 of 508. It is superseded by zrun (gen27 is stronger), but I am leaving it to run as instructed.
 - agy's ANSWER_29b is still pending.
+
+## Round 30 (no more installs: they are a reserved gate; the existing OR-Tools is still in use until Derek decides)
+
+### 30.1 (08:50 PST) Theorem 3B verified; adjacent-root-pair LP; agy hit its quota
+- **agy:** it hit "Individual quota reached … resets in 2h30m". ANSWER_29b was never written. No credits were bought, as the rules say.
+- **agy Theorem 3B: VERIFIED** by me. Setting: a root with e(v) = 0, N5 = ∅ at every root (true for all k = 4 profiles), any cp.
+  - N1(u_i) = {v} ∪ N2^(i). N2(u_i) = (N1 \ u_i) ∪ N3^(i), because N2 is independent and C4-freeness stops z ∈ N2^(i) from seeing u_j.
+  - N3(u_i) = A_i ⊔ B_i, with A_i = N2 \ N2^(i) and B_i = {x ∈ N4 : i ∈ S(x)}. Since e = 0, the non-N2 neighbours of N3^(i) are exactly B_i.
+  - A_i is independent and has no edges to B_i (N2 and N4 are not adjacent). So E(N3(u_i)) = {ab ∈ E44 : i ∈ S(a) ∩ S(b)}. Summing over i gives **Σ_i e(u_i) = Σ_{ab}(k_a + k_b − 6) = R(v)**.
+  - N4(u_i) = C_i ⊔ D_i is bipartite: C_i is independent because e = 0, and D_i is independent by the clique rule. Every x ∈ D_i has m_{u_i}(x) = 6 − m_v(x).
+  - If cp = 0, then cp_r(u_i) = #{x : f_x(i) = r}. Each z ∈ A_i has a single parent u_j, and x ∈ B_i has exactly f_x(i) parents in N3^(i).
+- **r30/lp30.py:** lp28 plus pair coupling aggregated over 14 neighbour classes (cp2, cp3, e). Variables Y[c,c'] are edge fractions.
+  - Constraints: (Y1) row sums equal class mass; (Y2) symmetry; (Y3) Σ_c' Y[c,c'] e(c') = Σ_{p∈c} π_p R(p)/6 for every e = 0 class; (Y4) at the cp = e = 0 class, Σ Y·cp_r lies in [Σπ lo_r/6, Σπ hi_r/6].
+  - These are sound aggregations of per-root equalities. **max = +176.0**, down from 228.
+  - Support: a cp = e = 0 profile ((3,4,4)×6, (4,4,4)×11, n222 = 5; Mub 381, IP 'unknown'). Its neighbours are classes (0,0,0), (2,0,0) and (1,0,2).
+- **r30/gen30.py:** gen28 with an exact D-budget. Sum over clean-surrounded y of wt(pattern) ≤ T = Σ(6 − m)(w − k), where wt = Σ_x Σ_{i∉S(x)} (m_x − 1 − c_i)^+ / m_x. This is sound because D_i(x) is at least the average need over the m_x neighbours of x, and Σ D ≤ T. The LP-mode run on the 27 cp = e = 0 residual profiles has started.
