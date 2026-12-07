@@ -100,3 +100,15 @@
   it 58 heur phase1 2.833158 cols 69600 new 1200 minrc -0.229 2574s
   it 59 heur phase1 2.833030 cols 70800 new 1200 minrc -0.354 2654s
   it 60 heur phase1 2.830986 cols 72000 new 1200 minrc -0.339 2716s
+  it 61 heur phase1 2.830986 cols 73200 new 1200 minrc -0.276 2785s
+  it 62 heur phase1 2.830986 cols 74400 new 1200 minrc -0.391 2863s
+  it 63 heur phase1 2.830986 cols 75600 new 1200 minrc -0.246 2943s
+  it 64 heur phase1 2.830986 cols 76800 new 1200 minrc -0.251 3026s
+  it 65 heur phase1 2.830986 cols 78000 new 1200 minrc -0.218 3112s
+  it 66 heur phase1 2.830986 cols 79200 new 1200 minrc -0.299 3201s
+  it 67 heur phase1 2.830986 cols 80400 new 1200 minrc -0.212 3327s
+  it 68 heur phase1 2.830986 cols 81600 new 1200 minrc -0.244 3432s
+  it 69 heur phase1 2.830986 cols 82800 new 1200 minrc -0.233 3521s
+  it 70 heur phase1 2.830986 cols 84000 new 1200 minrc -0.128 3611s
+  it 71 heur phase1 2.830986 cols 85200 new 1189 minrc -0.185 3707s
+  it 72 heur phase1 2.830986 cols 86389 new 1196 minrc -0.227 3893s
