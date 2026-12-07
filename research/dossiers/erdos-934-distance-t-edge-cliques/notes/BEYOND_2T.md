@@ -657,3 +657,8 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Effect on the 12-profile diagnostic:** one more profile killed. It is still far from R10's Stage 2.
   - **Coupling bad-k3 edges against E₃₄ fails:** I tried charging each bad k = 3 vertex's non-good edges against the E₃₄ budget. It is not valid, because bad–bad (complementary-triple) edges consume neither budget. I reverted it.
   - The full rerun on all 4066 survivors is in progress.
+- **22.3 (04:04 PT): exact-degree search and the corrected β charge added to my Stage 2.**
+  - **Exact-degree search (r22/exactdeg.py):** at each leaf, a DFS over multigraphs b with the exact degree vector B. This removes the last decoupling. It changed nothing on the diagnostic: the survivors are genuinely near-extremal in my relaxed model (all V₂ on one pair, so c_Q ≈ 17 against θ² ≈ 350).
+  - **Moon–Moser charge:** −βτ(b) per pair from the triangle bound on the contracted graph, with m_Q ≥ e_Q − b_Q − Δ₄⁺. The supply uses the **corrected** constant β·(2N_{≥4}/6)·c₆ (r22/stage1_beta.py, N_{≥4} = 16, matching).
+  - **Samples of 120:** β = 15 → 58 survive, 56 killed, 6 time out (Stage-1 survivors 5000+). β = 45 → 68 survive (13139 Stage-1). β = 120 → 93 survive (75630 Stage-1).
+  - Full β = 15 run in progress.

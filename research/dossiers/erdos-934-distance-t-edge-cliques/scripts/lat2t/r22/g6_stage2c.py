@@ -11,6 +11,7 @@ import sys, itertools
 sys.path.insert(0,'../r21')
 from fractions import Fraction as F
 from g6_stage1 import sqlo, sqhi, tstats, Neps
+from exactdeg import exists
 from contrasts import contrast_ranges, check
 from g6_stage2 import resid4, k2weights, parts, placements, maxsumsq, minsumR2, PAIRS, INC
 def setup(p,fmax):
@@ -27,7 +28,7 @@ def setup(p,fmax):
     T=E.get((3,4),0)+E.get((3,5),0)+E.get((3,6),0)+Q3b
     return dict(n4=n4,v2w=v2w,v2q=v2q,Dtot=(T+R)//3+X24+oth+C3+e,Dl4=Dl4,resid=resid,other=other,
                 dtot=E.get((2,5),0)+E.get((2,6),0))
-def stage2c(p,x,lhs,fmax,Cmax,node_cap=200000):
+def stage2c(p,x,lhs,fmax,Cmax,node_cap=200000,beta=0):
     s=setup(p,fmax); n4=s['n4']; Dtot=s['Dtot']; v2w=s['v2w']; n2=len(v2w)
     qmin=min(s['v2q']) if s['v2q'] else 4
     theta=sqlo(x['LB0'])-s['resid']-s['other']-Neps(p,Cmax)-sqhi(max(lhs,0))
@@ -78,7 +79,24 @@ def stage2c(p,x,lhs,fmax,Cmax,node_cap=200000):
                             if nodes[0]>node_cap: raise TimeoutError
                             u=ub(fixed)
                             if u is None or u<th2: return False
-                            if len(fixed)==6: return check(fixed,A,ex2,CR)
+                            if len(fixed)==6:
+                                if not check(fixed,A,ex2,CR): return False
+                                fr6=sum((Aw[i]+fixed[i])**2 for i in range(6))
+                                need=(th2+F(fr6,2)-F(S*S,5))/2
+                                if not beta: return exists(alpha,L,fixed,need)
+                                # With beta: at each full b, charge -beta * tau(b) (Moon-Moser, per pair). The pruning above used tau = 0,
+                                # which is conservative.
+                                def leaf(cur):
+                                    bb=exists.bs; tau=0
+                                    for q in occ:
+                                        eQ=max(0,qmin*a[q]-s['dtot']); mQ=min(max(0,eQ-bb[q]-s['Dl4']),a[q]*(a[q]-1)//2)
+                                        if mQ>0: tau+=max(0,-(-(mQ*(4*mQ-a[q]*a[q]))//(3*a[q])))
+                                    lhs2=lhs-beta*tau
+                                    if lhs2<0: return False
+                                    th=sqlo(x['LB0'])-s['resid']-s['other']-Neps(p,Cmax)-sqhi(lhs2)
+                                    if th<=0: return True
+                                    return 2*cur-F(fr6,2)+F(S*S,5)>=th*th
+                                return exists(alpha,L,fixed,need,leaf=leaf)
                             j=len(fixed)
                             for bj in range(lo[j],hi[j]+1):
                                 if rec(fixed+[bj]): return True
