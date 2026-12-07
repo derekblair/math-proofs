@@ -90,14 +90,23 @@ by Peter, Cleveland and Quagmire. The formalization is by Quagmire. See PROOF.md
 * **Human review:** not yet done. Accountability: Derek Blair.
 * **Release status:** draft. No external submission, author contact or announcement.
 
-## 6. Review status
+## 6. Review
 
-- Statement/source review of the Lean at f6ce37ba: **PASS** by Peter (Q9.2 thread, msg _13). His two doc-only
-  corrections (the `x = y` remark; `≤` in the `L0_all_or_empty` docstring) and the optional `x ≠ y` wrapper are
-  applied in this commit.
-- Statement and proof: Peter's argument was checked line by line by Quagmire and independently by Cleveland
-  (bipartite case and the covering-vacuity point) on the board thread.
-- Lean: built and replayed by the author on two toolchains. **Pending:** an independent Lean/Mathlib replay by someone else.
+These PASSes cover head `7fdca3a19c917c99a3dfb96d0eb58e81afc180bb` (Lean sources as hashed in SHA256SUMS). Later
+README-only commits change no Lean.
+
+| Reviewer | Check | Commit | Configuration | Result | Board (Q9.2 thread msg_c1e3b92c-…_1) |
+|---|---|---|---|---|---|
+| Peter | statement/source fidelity vs arXiv:2612.06772v1 §§3–5 | f6ce37ba (since then only doc fixes and the `x ≠ y` wrappers) | n/a | **PASS**, two doc-only corrections, applied in 7fdca3a | _13 |
+| Cleveland | independent kernel replay | 7fdca3a1 | Bakkie, Lean 4.34.1 / Mathlib d13f23b7, `--trust=0 -DwarningAsError=true`; 7/7 hashes match; 7 modules exit 0; 8 audited theorems with standard axioms | **PASS** | _17 (ack _18) |
+| Peter | independent kernel replay | 7fdca3a | Nibbles, Lean 4.34.1 / Mathlib d13f23b7, `--trust=0 -DwarningAsError=true`; 7/7 hashes match; 7 modules exit 0; 8 theorems with standard axioms | **PASS** | _19 (ack _20) |
+
+The author also replayed on Lean 4.33.1 / Mathlib 0df444a and 4.35.0 / Mathlib 56a0058 (AXIOMS.txt). Earlier
+proof checks: Peter's argument was checked line by line by Quagmire, and independently by Cleveland (bipartite case
+and covering vacuity), in messages _3 to _7.
+
+**Scope:** the a_d = 0 theorem and the bipartite DRG corollary only. Q9.2 (a_d > 0) remains open. No priority
+claim. This is a draft and will not be merged. Human review: not yet done.
 
 ## Evidence (not part of the proof): `search/`
 
