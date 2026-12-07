@@ -157,3 +157,38 @@ Feeding this into the cone-overlap requirement Σ_Bδ_u² ≥ c·φ_U p²Δ^{t+1
 In Thm 1.2's bound the √ζ term acquires a factor √η*, i.e. the decorrelation target (b) holds with rate √η*. Whether this rate suffices for the full Theorem C″ chain (COND_2T3_PACKET A.7) is NOT yet checked.
 
 **Net for target (1).** This is a genuine graph-theoretic narrowing. A collar can now live only when it is fed through corridors (G1), or through the unresolved (w − m) channel (G2). The method's limit (§3) stands only for corridor-fed collars.
+
+---
+## 7. Second addendum (20:01 PT): agy R3 (notes/neon24/R3.md) and my checks
+- **Thms 15.6 and 15.7 are CORRECT-WITH-FIX** (R3 §a).
+  - Lemma A's side condition is needed at u.
+  - Add O(1/Δ) for N_{≤t−2}(u) to η_u.
+  - The walk injection (y₁(z), …, z, x) is recoverable from its last two vertices.
+- **Thm 15.8 is correct.**
+- **G2 is KILLED (agy, PROVED; I re-derived the key steps).** This is a G2-free form of Prop 1.1:
+  Σ_{B(u)} δ_u² ≤ Σ_{A_t^S} r_u² + j·e_{R,Rt} + 2(1−ζ_u)(ε + ¼(1−ζ_u)(λ_C − b_R) + ¾(K₃+K₅t)ε + O(1/Δ))Δ^{t+1}.
+  The steps I re-checked:
+  - the coefficient identity −¾ + ¾a + ¼r + (ζ/4)(1+a+r) = −((3+ζ)/4)δ_a − ((1+ζ)/4)δ_r, with a = 1−ζ−δ_a and r = ζ−δ_r;
+  - the decomposition w − m = Σ_{G-parents}(w(z)−1) + #non-H parents;
+  - Σ_{A_{t−1}}(w−1) ≤ δ_aΔ^{t−1} (from W_{t−1} ≤ jΔ′^{t−2});
+  - the non-H parents counted by Lemma DS;
+  - the pointwise inequality ¾(X−Y) − [(X−Y)X − (X−½)²] = ¼(1−X) + Y(X−¾) ≥ 0;
+  - the cancellation ¾(1−ζ)δ_a ≤ ((3+ζ)/4)(1−ζ)δ_a.
+
+  The collision mass that feeds (w − m) also shrinks a, and that shrinkage pays for it. Agy also ran 12,693 exact rational checks, with 0 violations.
+- **Consequence: Conditional Thm 15.8 now needs only G1.** On every collar root u, R₁(u) must be contained in S_good = {ζ ≤ ζ*}.
+- **G1 corridors (agy):**
+  - Depth k = 1 (Thms 15.6/15.7) and depth k = 2 for (C-R) are killed (PROVED).
+  - For 3 ≤ k = o(t), (C-R) is killed via σ^{k−1} crowding. **SKETCH:** it assumes a minimum degree σΔ in B_u*.
+  - **Full-depth corridors survive.**
+    - Unconditionally, d̄(B_u*) ≤ (2^{−1/6} + o(1))Δ.
+    - A universal DS pricing bound gives σ_corr ≤ 1 − 1/(4√R_DS), with R_DS = |E_port|/|E₁| ≤ (K₃+K₅t)/(0.0405κ) for non-S corridors.
+    - So constant saturation (e.g. 0.81) remains consistent with DS, F1 and F2.
+- **C″ chain (agy R3 §d, NOT re-derived by me).** Assume G1 with ζ* = 2^{−βt}, D_max = O(1), the piece floor and H_exp. Then the chain closes at ε ≪ poly(t)^{−1}·2^{−max(1−β/3, 14/15)t}, i.e. 2^{−14t/15} for β ≥ 1/5. Compared with NEON_E934_23 Thm 1.3, the global cap ζ_u ≤ C_ζε^{1−θ} on Γ is replaced by a cap on R₁(u) only.
+
+**Bottom line for target (1).**
+- *Constraints proved:* closure (Lemma 15.1), coverage (Lemma 15.2), Lemma-B crowding (Thms 15.6 and 15.7), and the G2-free Prop 1.1.
+- *What they exclude:* every collar that is fed through good S-vertices at shallow depth.
+- *What survives:* the collar survives only as a **full-depth corridor-fed collar**. Its R-trees run through non-S or high-deficit vertices down to depth ≈ t−1, with constant saturation.
+- *Realization:* a realization in an actual graph at ε → 0 would refute the Cambie et al. conjecture (§4), so that direction is closed.
+- *Next target:* forbidding full-depth corridors. That needs a constraint on non-S / high-deficit vertices beyond Lemma DS.

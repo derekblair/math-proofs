@@ -377,3 +377,30 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - Δ = 7: AGL(1,29) 0.206, AGL(1,31) 0.262, PGL(2,7)×Z₃ 0.307.
     - Δ = 8: PSL(2,13) 0.178, PGL(2,11) 0.250, SL(2,11) 0.237, AGL(1,37) 0.247, PSL(2,11)×Z₂ 0.258.
   - No family comes near a full clique. With round 14, all 26 listed Cayley families at Δ = 6, 7, 8 are now done, best 0.163 (S₅×Z₆).
+- **15.5 (20:01 PT): agy R3 (notes/neon24/R3.md) and COLLAR_15 §7.**
+  - **G2, the (w−m) channel, is KILLED (PROVED).** This gives a G2-free Prop 1.1: the collision mass shrinks a = |A_{t−1}^S|/Δ^{t−1}, and that exactly pays for it. I re-derived the key identity, the decomposition, the δ_a bound and the pointwise inequality. Agy ran 12,693 exact checks with 0 violations.
+  - **Hence Conditional Thm 15.8 needs only G1**, i.e. R₁(u) ⊆ S_good on collar roots.
+  - **Corridors:** depth 1 and depth 2 are killed for (C-R) (PROVED). Sublinear depth is a SKETCH.
+  - **Full-depth corridor-fed collars survive** at constant saturation. The bounds are d̄(B_u*) ≤ 0.891Δ, and σ_corr ≤ 1 − 1/(4√R_DS) (universal DS pricing).
+  - **C″ chain (agy; not re-derived by me):** under G1 with ζ* ≤ 2^{−t/5}, plus D_max = O(1), the piece floor and H_exp, it closes at 2^{−14t/15}. This weakens Thm 1.3's global ζ-cap to a cap on R₁(u) only.
+- **15.6 (20:01 PT): structured search seeded by Escape A and Escape B at t = 4 (target 2). NEGATIVE.**
+  - **Method:** a new Z_m-voltage-lift search with mixed fibre sizes (scripts/lat2t/search15/lift_search.py). The group action reduces the incompatible-pair count to one representative edge per orbit.
+    - The score was checked exactly against brute force on 6/6 lifts.
+    - Positive control: at Δ = 3 it finds a full clique of ratio 5/9 (the W(2) level) in 40 iterations.
+  - **Seeds:**
+    - A: two-scale biregular pools, i.e. 1/3 of the fibres at half size.
+    - B: K_{2,2} twin bridges from voltage pairs {g, g + m/2}.
+    - AB: both.
+    - R: random-voltage control.
+  - **Runs:** 32 runs at Δ = 5, 6, 7, 8 with N ∈ (2Δ³, 2.5Δ³], so a full clique would have ratio 1.02–1.22. Each run had 240 s, under ulimit -v 4 GB.
+  - **Results:**
+    - Best incompatible-pair fractions: Δ = 5: 0.212; Δ = 6: 0.178; Δ = 7: 0.209; Δ = 8: 0.193.
+    - Peeled true cliques reach ratio ≤ 0.096.
+    - The escape seeds perform no better than the random control (A/B/AB vs R within noise).
+  - **Also (PROVED, elementary):** the vertex cover Ball₃(a) ∪ Ball₃(b) bounds every 4-clique by 1 + 2Σ_{k=1}^{4}(Δ−1)^k edges. That is 61 at Δ = 3 and 241 < 256 at Δ = 4, so ratio > 1 at t = 4 is impossible for Δ ≤ 4. Δ = 5 is the first open case, with a cap of 681/625 = 1.09.
+- **Round-15 bottom line.**
+  - (1) The collar is NOT killed, but it is sharply narrowed by genuine distance-t constraints. All shallow-fed collars are excluded (Thms 15.6, 15.7 and the G2 kill). What survives is a full-depth corridor-fed collar. A realization in an actual graph is impossible without refuting Cambie et al.
+  - (2) Escape A/B search: negative.
+  - (3) Cayley families: done, negative.
+  - **Audit of the Thm 1.3–1.5 fixes (agy R1):** several of my 14.1 verdicts were corrected (see 15.2). Notably, Thm 1.4(2)'s large-t exclusion is restored, and Thm 1.3(3) is restricted to pα_Y ≥ 4(1−p/Δ).
+  - **No new verifiable claim beyond the verified 2^{−t} bound.**
