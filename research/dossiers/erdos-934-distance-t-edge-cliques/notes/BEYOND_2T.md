@@ -815,7 +815,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - P3 and P4 are still **FEASIBLE** (r27/p34.log).
 - **r27/loop27.py:** column generation. Solve the LP, kill the support profiles per root with gen27 (LP mode), and repeat. It is running.
 
-### 27.2 (07:26 PST) agy's (★) and (6-LP) verified by me; P3 killed (IP); faster encoding
+### 27.2 (07:25 PST) agy's (★) and (6-LP) verified by me; P3 killed (IP); faster encoding
 - **(★) Branch-Coverage lemma: VERIFIED** by me, line by line. Setting: e(v) = 0, N5 = ∅, x ∈ N4, y ∈ N(x) ∩ N3, i ∉ S(x).
   - d(u_i, x) ≥ 4, because d ≥ 3 and i ∉ S(x).
   - d(u_i, y) ≥ 4. Distance 2 would force i ∈ S(x). Distance 3 would need u_i–a–b–y with a ∈ N2, which makes by lateral, since N2 has no internal edges by girth.
@@ -839,3 +839,12 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **test_z** (r27/tz2.py) matches enumeration on 12 of 12 profiles and is up to 1000× faster, since it needs one MILP per anchor configuration.
 - **r27/zrun.py:** runs test_z in IP mode on the 508 residual profiles (3 workers, 240 s each). It is running.
 - **loop27:** stopped. The LP takes about 3 min per iteration, so per-root sweeps make more progress.
+
+### 27.3 (07:39 PST) zrun progress
+- **zrun (test_z, IP mode, anchors):** 101 of 508 residual profiles done.
+  - 92 killed per root, 6 feasible, 3 unknown (time cap).
+  - The feasible ones are all cp = e = 0 with n111 = 0 and types (3,4,4)/(4,4,4) or (2,4,4)/(4,4,4), with n222 = 3 or 6. The corollary of (★) does not reach them: its case analysis assumes every non-free type is (4,4,4).
+  - Next step: extend the (★) case analysis to m > k types, i.e. (3,4,4) with N4-degree 2.
+- **stage2f:** 475 of 588 done.
+- **gen_run (r26):** 50 done (40 killed, 9 feasible, 2 timeout).
+- **PR #310 body:** updated with round 27.
