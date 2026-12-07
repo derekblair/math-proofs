@@ -25,4 +25,4 @@ Concatenate [part 0](m25-r7-k17-p13-z31-part-00) and
 [part 1](m25-r7-k17-p13-z31-part-01) and base64-decode.
 Gzip SHA-256: `a3ce7b42dbde1861ac36da7d5eef4948c539f40b60ea9ad6878ecdc0b6a39d35`.
 Run `bash replay.sh` after extraction. All stages completed in the
-live campaign.
+live campaign, and an independent clean extracted replay reproduced the result.
