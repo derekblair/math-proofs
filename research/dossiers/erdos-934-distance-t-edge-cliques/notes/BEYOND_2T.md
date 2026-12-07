@@ -905,3 +905,13 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **Merged residual (r28/merge28.py):** 463 of 508 killed. By first kill kind: 232 IP (HiGHS + CP-SAT), 200 HAND-T1, 24 HAND-T2, 5 MARGIN, 2 FARKAS.
   - **45 remain:** 28 with cp = e = 0, 9 with cp2 = 2, 4 with e = 1, 4 with cp2 = 1. A few have not been processed by zrun yet.
 - **loop29** (column generation, before the Theorem 1/2 filters were added): the LP max fell from 491 to 274 to 246. Its next iterations pick up the filters.
+
+### 29.3 (08:41 PST) agy Theorem 3A verified; (6-eq) added to the LP; LP max +228
+- **agy Theorem 3A (6-eq): VERIFIED.**
+  - Statement: 4Σc6 = Σ_v [Σ_{x,i} C(f_x(i),2) + P2same + Q2]. It needs neither the L(G)^4 hypothesis nor N5 = ∅.
+  - A 6-cycle through u_i that avoids v has the form u_i z1 y1 w y2 z2 with z ∈ N2^(i) and y ∈ N3^(i). The vertex w ∉ N2^(i) by C4-freeness. So w ∈ N4 (C(f,2) terms), w ∈ N3 (two lateral edges, at most 3·C(e,2)), or w ∈ N2 outside branch i (both y have p ≥ 2, at most C(cp2+cp3,2) + C(cp3,2)).
+  - lp28 now carries the sharpened forward row 4c6 − Σ min C(f,2) and the reverse row Σ max C(f,2) + 3C(e,2) + C(cp2+cp3,2) + C(cp3,2) − 4c6. Min and max are taken over f-vectors with f ≤ 3.
+- **Theorem 3B** (N1-coupling, e.g. Σ_i e(u_i) = R(v) at e = 0 roots): read but not yet verified. It needs an edge-frequency LP to use.
+- **lp28** with all per-root kills (Farkas, (★) corollary, Thm 1, Thm 2, IP) excluded, plus duality, 7-LP, 6-LP forward and reverse: max = **+228.1**, down from 491.
+  - The support is a cp = 0 survivor ((2,3,3)×2, (3,4,4)×1, (4,4,4)×16, n222 = 5, Mub 357), a cp2 = 2 survivor (Mub 113), the pure e = 6 profile (Mub −20.9), and a stage2e-killed cp2 = 2 profile.
+- agy was sent the 45-profile residual (RESIDUAL_29.txt) asking for extensions of Theorems 1 and 2. Its answer ANSWER_29b is pending.

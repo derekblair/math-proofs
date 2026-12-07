@@ -47,7 +47,22 @@ b=np.zeros(len(pairs)+1); b[-1]=1
 mu=np.array([0.0 if ST.get(i)=='killed' else float(M1[i]) for i in idx])
 g7=np.array([4*c7ub(P[i])-R(P[i]) for i in idx],dtype=float)
 g6=np.array([4*(P[i]['cp2']+3*P[i]['cp3'])-sum(n*(t[2]-t[0]) for t,n in P[i]['types']) for i in idx],dtype=float)
-res=linprog(-mu,A_ub=-np.vstack([g7,g6]),b_ub=[0,0],A_eq=A.tocsr(),b_eq=b,bounds=(0,None),method='highs')
+import itertools
+from math import comb
+_CC={}
+def cbounds(k,w):
+    if (k,w) not in _CC:
+        vals=[sum(comb(f,2) for f in fv) for fv in itertools.product(range(1,4),repeat=k) if sum(fv)==w]
+        _CC[(k,w)]=(min(vals),max(vals))
+    return _CC[(k,w)]
+def csum(p,which):
+    T=[((1,1,1,0),p['n111']),((2,2,2,0),p['n222']),((3,3,3,0),p['n333'])]+list(p['types'])
+    return sum(c*cbounds(t[0],t[2])[which] for t,c in T if c)
+# (6-eq) [agy Theorem 3A, verified 29.3]: 4 sum c6 = sum_v [sum_{x,i} C(f_x(i),2) + P2same + Q2], with
+#   0 <= P2same <= 3 C(e,2) and 0 <= Q2 <= C(cp2+cp3,2) + C(cp3,2).
+g6=np.array([4*(P[i]['cp2']+3*P[i]['cp3'])-csum(P[i],0) for i in idx],dtype=float)     # forward, sharpened
+g6r=np.array([csum(P[i],1)+3*comb(P[i]['e'],2)+comb(P[i]['cp2']+P[i]['cp3'],2)+comb(P[i]['cp3'],2)-4*(P[i]['cp2']+3*P[i]['cp3']) for i in idx],dtype=float)
+res=linprog(-mu,A_ub=-np.vstack([g7,g6,g6r]),b_ub=[0,0,0],A_eq=A.tocsr(),b_eq=b,bounds=(0,None),method='highs')
 print("status",res.status,res.message)
 if res.status==0:
     print("max sum pi Mub = %.4f"%(-res.fun))
