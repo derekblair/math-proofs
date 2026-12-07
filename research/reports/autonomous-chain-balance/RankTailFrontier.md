@@ -1,6 +1,8 @@
 # Discrete rank-gap frontier and exact Bernstein barrier
 
-Partial progress on the full 1/3–2/3 conjecture, December 6, 2026. This develops the rank-level frontier of [IntegratedTailDominance.md](IntegratedTailDominance.md). It proves an exact reduction and a barrier to a stronger rank argument, not the stronger rank conjecture itself and not the full 1/3–2/3 conjecture.
+Partial progress on the full 1/3–2/3 conjecture, December 6, 2026. **Follow-up, Dec 7:** [DeletedPrefixHazards.md](DeletedPrefixHazards.md) proves the survival-ratio strengthening below via a fixed-deletion prefix coupling. The abstract coefficient-extraction barrier still stands; the original frontier report is preserved as historical context.
+
+This develops the rank-level frontier of [IntegratedTailDominance.md](IntegratedTailDominance.md). It proves an exact reduction and a barrier to a stronger rank argument, not the stronger rank conjecture itself and not the full 1/3–2/3 conjecture.
 
 ## Rank mixture identity
 
