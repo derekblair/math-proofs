@@ -866,7 +866,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **zrun:** 201 of 508 done (155 killed, 33 feasible, 13 unknown). **stage2f:** 550 of 588. **gen_run:** 51 done.
 
 ### 28.2 (08:11 PST) Merged verdicts; LP rerun; status
-- **stage2f FINAL** (588 total): 355 surv→surv, 137 timeout→timeout, 78 timeout→killed, 6 surv→killed (some counts may be off by one or two). Among the 508 duality-alive profiles, 45 are newly killed by margin.
+- **stage2f FINAL** (588 total): 359 surv→surv, 141 timeout→timeout, 81 timeout→killed, 7 surv→killed. Among the 508 duality-alive profiles, 45 are newly killed by margin.
 - **r28/merge28.py → r28/residual28.json:** one record per profile with its list of verdicts. Kill kinds:
   - FARKAS: per root, with exact certificates. P1 and P2 only.
   - HAND: the (★) corollary. None of the 508 needed it beyond P1 and P2.
