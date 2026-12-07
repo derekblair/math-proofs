@@ -577,3 +577,12 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **19.7 (02:41 PT): checkpoint.** neon28 is iterating stage2c/2d on k = 4, which suggests k = 4 is the bottleneck. I asked it for an interim R10.md.
 - **19.8 (02:50 PT): checkpoint.** neon28's status line claims girth-6 k = 2 and 3 are eliminated. This is UNVERIFIED, and there is no R10.md yet. k = 4 is still in progress (stage2e).
 - **19.9 (03:03 PT): imported neon28 R10 (notes/neon28/R10.md, scripts/lat2t/r19/verify_r10.py). UNVERIFIED.** It claims girth-6 regular is closed at k = 2 and k = 3 (|E| = 1305, 1302), and that k = 4 (1299) is open with 276 survivors, all with non-0-1 f.
+- **19.10 (03:05 PT): R10 review (partial) and close-out.**
+  - **Rerun:** verify_r10.py reproduces its results (log in r19/verify_r10.log):
+    - k = 2: 0 of 1090 survive; worst margin −771.
+    - k = 3: 0 of 15225 survive; worst margin −6.35, which is thin.
+    - k = 4: 276 survive, all with X_ov > 0.
+  - **Re-derived by hand:** the L₃^{(γ)} formula (7 − 4γ, 15 − 6γ, the λ₂ coefficient); c_γ = w/2 + γ(w − m) − y_k(6 − m); the identity Δ_wm = 4c_{p2} + 6c_{p3} − λ₂ − 2λ₃; and the symmetry of w₄ used in the Moon–Moser charge. The row identity it uses is consistent with my rowid6.py.
+  - **Not verified independently:** the global C₆ charges (K₆ and N_{≥4}), the KST and balance contrasts of Stage 2, and the completeness of the 276k-profile enumeration.
+  - **Status:** girth-6 regular at |E| ∈ {1305, 1302} is excluded **by agy, script-reproduced, partly hand-checked, not independently verified.** 1299 is open.
+  - neon28 was closed cleanly with /exit; R11 was not reached.
