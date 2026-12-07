@@ -1,0 +1,28 @@
+[1] Verifying R6.2 LP certificates for t = 4, Delta = 6 (j = 1..6)...
+    j=1: alpha=0, gamma=1, exact=931 (931.0000), int cap = 931
+    j=2: alpha=1/2, gamma=1/2, exact=1057 (1057.0000), int cap = 1057
+    j=3: alpha=2/5, gamma=4/5, exact=1083 (1083.0000), int cap = 1083
+    j=4: alpha=1/2, gamma=11/18, exact=1184 (1184.0000), int cap = 1184
+    j=5: alpha=6/13, gamma=9/13, exact=15905/13 (1223.4615), int cap = 1223
+    j=6: alpha=1/2, gamma=5/8, exact=1311 (1311.0000), int cap = 1311
+[2] Verifying exact |S_v(x)|-refined R6.1 deficit identity on 30 random graphs...
+    Passed 60 exact deficit identity checks (gamma=5/8 and 1), all diff == 0.
+[3] Verifying exact P_0 projection identities and Gram matrices...
+    Passed all exact rational P_0 Gram & norm identities.
+[4] Verifying exact a_all(u_i, u_j) decomposition on 12-lift of PG(2,5)...
+    Passed 600 exact ordered-pair a_all decompositions, 0 mismatches.
+[5] Verifying exact rational certificates for Unconditional |E| <= 1306...
+    delta=0 (|E|=1311): R_clean=1.0000, U_max=0.0, LHS=0.00 < RHS=2500.00 (margin=-2500.00) [EXACT RATIONAL KILL]
+    delta=1 (|E|=1310): R_clean=1.0499, U_max=28.0, LHS=76.65 < RHS=2292.00 (margin=-2215.35) [EXACT RATIONAL KILL]
+    delta=2 (|E|=1309): R_clean=1.1051, U_max=112.0, LHS=316.54 < RHS=2084.00 (margin=-1767.46) [EXACT RATIONAL KILL]
+    delta=3 (|E|=1308): R_clean=1.1665, U_max=252.0, LHS=736.85 < RHS=1876.00 (margin=-1139.15) [EXACT RATIONAL KILL]
+    delta=4 (|E|=1307): R_clean=1.2352, U_max=448.0, LHS=1509.89 < RHS=1668.00 (margin=-158.11) [EXACT RATIONAL KILL]
+[6] Exhaustive exact rational check: 6-regular girth >= 8 => |E| <= 1296...
+    k=0 (delta= 0, n=437, |E|=1311, lam=1): profiles=   1, mantel/bal-killed=  0, survivors=0, worst_margin=-2500.0000 [EXACT RATIONAL]
+    k=1 (delta= 3, n=436, |E|=1308, lam=1): profiles=  16, mantel/bal-killed=  0, survivors=0, worst_margin=-2265.6000 [EXACT RATIONAL]
+    k=2 (delta= 6, n=435, |E|=1305, lam=1): profiles= 113, mantel/bal-killed=  0, survivors=0, worst_margin=-1242.4000 [EXACT RATIONAL]
+    k=3 (delta= 9, n=434, |E|=1302, lam=3/2): profiles= 512, mantel/bal-killed=  4, survivors=0, worst_margin=-23.8000 [EXACT RATIONAL]
+    k=4 (delta=12, n=433, |E|=1299, lam=8/5): profiles=1770, mantel/bal-killed=140, survivors=0, worst_margin=-7.7292 [EXACT RATIONAL]
+    Total 6-regular girth >= 8 profiles checked: 2412, 0 survivors.
+
+ALL VERIFICATIONS PASSED: 16638 exact checks, 0 violations.
