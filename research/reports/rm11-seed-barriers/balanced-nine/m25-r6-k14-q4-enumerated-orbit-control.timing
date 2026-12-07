@@ -1,0 +1,5 @@
+linear-map checks 2344896; quotient misses 1194816; raw quotient buckets 933888
+
+real	0m37.221s
+user	0m36.950s
+sys	0m0.228s
