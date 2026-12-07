@@ -47,3 +47,18 @@ concatenated in part order. The xz SHA-256 is
 `1da9c176e5c2a109c5ab5773c8151b55f8d3d09ebc25b2ffcc32e0b1caa7fecf`.
 The decompressed 4,278-line pin bank SHA-256 is
 `1c99930b33915d13d39c1b0e145f0cbe3e4798db12ebee89125bdfc862d8e4ea`.
+
+### Independent zero-loss opposite check
+
+Quota zero and the five occupied inactive sites leave capacity exactly 18:
+23 zero positions minus five occupied nonzero positions. The required
+capacity is also 18, so the ordinary loss is zero. There are no blank or
+double-pair changes at quota zero. Thus the 64 opposite means are
+determined by the pin alone. The standalone check reconstructs these
+means from the signed support without calling the recursive solver.
+Every pin has a mean outside the allowed set: the first forbidden mean
+is 10 for 3,449 pins, 14 for 730, and 18 for 99.
+
+Run the attached zero-loss script with the centered base and decoded
+orbit bank as its two arguments. This independently checks the
+opposite-side exclusions for all 4,278 retained representatives.
