@@ -1230,3 +1230,19 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - The restricted master has both missing columns (a restriction) and missing rows (a relaxation), so **−77.39 is not a bound in either direction**. No conclusion. I stopped the job (SIGTERM, my own process, pid 997562; log saved as r38/cg39_run1.log; no pkl written).
 - Fix for next round: add all symmetry rows up front, one per label pair, about 25.6k equalities, rather than lazily. Add dual stabilisation (Wentges smoothing or a box step), and use a phase-1 with no big-M. Only then the exact c6≥1 SPLIT.
 - **1299 stays OPEN.**
+
+## Round 40
+
+### 40.1 Brian's status bug (board c03248eb _14): fixed; the 3 pair kills are re-established with exact certificates (13:55 PST)
+- **The bug.** `r38/cg39.py` local() returned "Y_p empty" for *any* non-optimal linprog status. Only status 2 means infeasible: 3 means unbounded (nonempty), and 1 and 4 are unknown. Fixed: status 2 counts as a kill; any other non-optimal status now raises "UNRESOLVED (not a kill)". cg40 inherits the fix.
+- **Re-run (`r40/yp40.py`) on all 20,421 pricing groups:** 20,419 have status 0 and 2 have status 2. There were no other statuses, so nothing is unresolved. The 2 groups hold the same 3 profiles as in round 39: roster ids **17, 18, 216** (cp=e=0; types (5,5,5)×7, with n111=1, or n111=1, n222=1, (4,4,4)×1).
+- **Exact Farkas ray.** It is found over the label set of the *whole* 276,472-profile roster (232 labels, no exclusions), so it does not depend on any upstream exclusion. The multipliers are 1·[Σy = 6], 3·[Σc6(L)y_L ≤ 2c6+Xhi] and 1·[−Σn1(L)y_L ≤ −D1].
+  - Column check: 1 + 3c6(L) − n1(L) ≥ 0 for every label, i.e. a c6=0 profile has at most one m=1 vertex.
+  - Right-hand side: 6 + 3·0 − 7 = −1 < 0. Here Xhi = 0 because every f is 0/1, and D1 = 7 counts the seven (5,5,5) vertices, each with 6−k = 1.
+  - In words: the 6 neighbours would need 7 m=1 vertices in total, but Σc6(u) ≤ 0 forces every neighbour to c6 = 0, which has n1 ≤ 1.
+- **`r40/verify_yp40.py`** (fractions only, stdlib, own re-derivation of labels and Xlo/Xhi/R/D4/D1 from the raw roster): **3/3 KILL-OK**. The certificates are in `r40/yp_kills40.json`.
+- **N5 check (`r40/n5_check40.py`), with no 508 list and no margin filter:**
+  - (a) Per-root lemma R10.2.3, re-derived. For all 35 N3 configurations with L3 ≤ 12, an N5 vertex forces L3 + Σc(6,m_i,w_i) ≥ **24 > 12**, subject to Σ(w−m) ≤ 4cp2+6cp3−λ2. So **N5(v) = ∅ at every root**. This also confirms c(k,m,w) ≥ 0 for all types.
+  - (b) Bookkeeping over the full roster: all 276,472 profiles, including 228,915 with e=0, have |N5| = 0 and Σm = 750−6C3−2e.
+  - Per Brian, the Step 3/4 rows need only e(v)=0 and N5(v)=∅, not N5(u_i)=∅. (a) gives N5 at every vertex anyway.
+- **CG cuts (step 4).** `verify37.indep_ub` now re-derives every variable bound from p and the class list: n ≤ type count; e ≤ min over ends of (6−m)·count; z ≤ 1; l ≤ cp2+2cp3+e, which is the one trusted model fact. A profile FAILs if the model's ub list disagrees. The cuts and the B&B both use these independent bounds. Cut certs ip 0/1 re-verify OK, and the tamper test is still rejected. A full re-verify of the 179 certs is running (verify_r40.log).

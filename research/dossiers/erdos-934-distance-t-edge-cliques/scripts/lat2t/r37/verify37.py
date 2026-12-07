@@ -70,6 +70,20 @@ def derive_cut(rows,w,ub=None):
         for j,a in co.items(): c[j]=c.get(j,0)+v*a
     cf={j:math.floor(a) for j,a in c.items() if math.floor(a)!=0}
     return (('CG',),cf,None,math.floor(Ub))
+def indep_ub(p,keys,cls):
+    # Round 40 (parent/Brian step 4): every variable bound a CG cut ('u<j>') or a B&B node may use, re-derived from p and the
+    # class list: n_c <= count(type of c) [R1 + nonnegativity]; e_{c,c'} <= min over ends of (6-m)*count [R4 + R1];
+    # z <= 1 [R8z]; l_i <= cp2 + 2cp3 + e [trusted per-root fact, agy ANSWER_37 Q2; the only bound not implied by rows].
+    T=[((1,1,1,0),p['n111']),((2,2,2,0),p['n222']),((3,3,3,0),p['n333'])]+[(tuple(t),c) for t,c in p['types']]
+    T=[(t,c) for t,c in T if c]; out=[]
+    for k in keys:
+        if k[0]=='n': out.append(T[cls[k[1]][0]][1])
+        elif k[0]=='e':
+            a,b=cls[k[1]],cls[k[2]]; out.append(min((6-a[1][1])*T[a[0]][1],(6-b[1][1])*T[b[0]][1]))
+        elif k[0]=='l': out.append(p['cp2']+2*p['cp3']+p['e'])
+        elif k[0]=='z': out.append(1)
+        else: return None
+    return out
 def check_profile(p,cert,sb=False):
     reps,cover=anchor_reps(p['cp2'])
     st=dict(leaves=0,empty=0)
@@ -77,6 +91,9 @@ def check_profile(p,cert,sb=False):
         if json.dumps(list(map(list,cover[anc][0]))) not in cert: return False,'missing rep for %s'%(anc,),st
     for rep in reps:
         keys,rows,ub,cls=model(p,rep,sb=sb)
+        iub=indep_ub(p,keys,cls)            # round 40: bounds re-derived here, independently of vmodel37's ub list
+        if iub is None or list(iub)!=list(ub): return False,'model ub disagrees with independent ub',st
+        ub=iub
         tree=cert[json.dumps(list(map(list,rep)))]
         if isinstance(tree,dict) and set(tree)=={'cuts','tree'}:     # optional root CG cuts, appended in order
             rows=list(rows)

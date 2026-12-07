@@ -42,7 +42,8 @@ def local(j,w):
         Aeq.append(Le.astype(float)); beq.append(float(Rv[j]))
         Aub.append(-Ln4.astype(float)); bub.append(-float(D4[j])); Aub.append(-Ln1.astype(float)); bub.append(-float(D1[j]))
     r=linprog(-w,A_eq=np.array(Aeq),b_eq=beq,A_ub=np.array(Aub),b_ub=bub,bounds=(0,None),method='highs')
-    if r.status!=0: return None,None
+    if r.status==2: return None,None          # round 40 fix (Brian, c03248eb _14): ONLY status 2 = infeasible = Y_p empty
+    if r.status!=0: raise RuntimeError('local LP status %d: UNRESOLVED (not a kill)'%r.status)
     return -r.fun, r.x
 gkey=[(la[j],c6[j],Xlo[j],Xhi[j],ee[j]==0,Rv[j] if ee[j]==0 else 0,D4[j] if ee[j]==0 else 0,D1[j] if ee[j]==0 else 0) for j in range(n)]
 groups={}
