@@ -489,3 +489,9 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - The clique hypothesis is the full pairwise condition: for all distinct f, f′ ∈ E there are endpoints joined by a walk with length + 1 ≤ 4.
   - **Build cost:** `lake build Mathproofs.Combinatorics.Erdos934SmallDelta` takes 21 s. I did **not** wire the file into the Mathproofs/Combinatorics.lean aggregate. That aggregate's other 5 modules have no built oleans, so the incremental build is not cheap.
   - **Disk-gate note:** /workspace had only 7 GiB free during the final module build, below the 17 GiB gate; /var/tmp had 105 GiB. The build wrote about 11 MB. No further Lean jobs were run on /workspace.
+- **17.2 (21:14 PT): literature check done (notes/LIT_17.md).**
+  - **585** equals CCJK's own Prop 13 bound (their remark after Prop 13). **NOT new.**
+  - **"Δ ≤ 5 closed at t = 4"** is an immediate corollary of that bound. **Not new** (folklore-level, not stated explicitly anywhere found).
+  - **572** (the R6.2 LP refinement) **appears new.**
+  - **Correction to rounds 15–16:** KMP (arXiv 2607.02698) disproved the CCJK t = 3 conjectures, including the upper asymptotic clause at t = 3 (liminf h₃/Δ³ ≥ 253/225). The upper clause is open only for t ≥ 4, so "equivalent to a counterexample" applies for t ≥ 4 only.
+  - **VERIFIABLE CLAIM:** CCJK Prop 13 / R6.1 at (3, 4) gives |E| ≤ 70, so h₃(4) ≤ 71 directly. With KMP's O₄ (re-checked: scripts/lat2t/r17/o4.py) this gives h₃(4) = 71, and R6.1 is tight at (3, 4). The Lean corollary is queued behind the disk gate.
