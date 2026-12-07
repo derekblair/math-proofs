@@ -566,3 +566,4 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - The new ingredient is a per-vertex Minkowski split D = M + ε, where both terms are local to the root. It removes the global M_P and M_Q constants and the λ-inflation.
   - With it, 1302 and 1299 are closed.
   - Next: regular graphs of girth ≤ 6.
+- **19.1 (00:37 PT):** wrote a self-contained summary with a Lean plan, notes/DELTA6_REGULAR_19.md. The Lean plan is queued behind the disk gate. Prepared brief E934-28 (girth ≤ 6 regular, then stability) for agy once its quota resets.
