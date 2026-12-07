@@ -607,3 +607,9 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Status:** girth-6 at k = 2 and 3 remains "agy, partly audited". The remaining dependencies are the Stage 2 balance and the C₆-in-B* LB loss.
   - **1299 not attempted;** the (2,4,4)/(2,3,3) tightening was out of time.
   - **R11 started (notes/R11_START_20.md):** Lemma 20.1 (local regularity at full roots) is proved, but there is no reduction yet.
+- **20.2 (03:11 PT): independent check of R10's Stage 2 at k = 3 (1302), done.**
+  - **Profiles checked:** the 8 Stage-1 survivors (r20/s2probe.py). All have c_{p2} = c_{p3} = e = 0, so B₃(v) is a tree.
+  - **Method (r20/g6_k3_stage2.py, g6_k3_stage2b.py, my own code):** my r18 per-branch balance (125 edges per branch, F2 complementarity, spread of n₃(i) ≤ ⌊T/3⌋), plus the no-C₄ bound b_Q ≥ max(⌈e_Q/2⌉, e_Q − C(a_Q, 2)) in place of Mantel, which is invalid at girth 6. Each non-0-1 vertex is charged as extra spread: 2 for (3,4,4), 1 for (2,3,3).
+  - **Result:** all 8 are **INFEASIBLE.** Sanity: balanced placements (n₂ = 3, 6) are found feasible.
+  - **Consequence:** for k = 3, R10's Stage 2 is now independently confirmed, and these 8 profiles cannot occur at all, whatever the bracket says.
+  - **Still unverified at k = 2 and 3:** R10's Stage-1 bracket for profiles with c₆ > 0 or X_ov > 0. That bracket uses N_ε, the P/Q type bounds, the K₆ supply and the X₂ credit; all of these are hand- or empirically checked, but I have not re-implemented them.
