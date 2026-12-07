@@ -37,6 +37,10 @@ def build(p,a,anchors):
         for j in range(i,len(cls)):
             if set(cls[i][2])|set(cls[j][2])==set(B) and not (cls[i][4]&cls[j][4]): pairs.append((i,j)); V(('e',i,j))   # (A3)
     for i in B: V(('l',i))
+    n2tot=p['n222']+sum(c for t,c in p['types'] if t[0]==2)
+    if a is None:   # V2 placement as variables: a_q = sum_t t z_{q,t}, with sum_t z_{q,t} = 1 (binary)
+        for q in Q:
+            for t in range(n2tot+1): V(('z',q,t))
     R=[];lo=[];hi=[]
     def add(cs,l,h):
         r=np.zeros(len(var))
@@ -71,11 +75,16 @@ def build(p,a,anchors):
                 if k in var: es.append((k,2 if c==c2 else 1))
             if es: add(es+[(('n',c),-1)],-np.inf,0)
     for q in Q:
-        add([(('n',ci),1) for ci,cl in enumerate(cls) if cl[1][0]==2 and cl[2]==q],a[q],a[q])
         V2=[ci for ci,cl in enumerate(cls) if cl[1][0]==2 and cl[2]==q]
         V4=[ci for ci,cl in enumerate(cls) if cl[1][0]==4 and set(cl[2])==set(B)-set(q)]
         es=[(('e',min(i,j),max(i,j)),1) for i in V2 for j in V4 if ('e',min(i,j),max(i,j)) in var]
-        if es: add(es+[(('n',j),-1) for j in V4],-np.inf,a[q]*(a[q]-1)//2)
+        if a is not None:
+            add([(('n',ci),1) for ci in V2],a[q],a[q])
+            if es: add(es+[(('n',j),-1) for j in V4],-np.inf,a[q]*(a[q]-1)//2)
+        else:
+            add([(('z',q,t),1) for t in range(n2tot+1)],1,1)
+            add([(('n',ci),1) for ci in V2]+[(('z',q,t),-t) for t in range(n2tot+1)],0,0)
+            if es: add(es+[(('n',j),-1) for j in V4]+[(('z',q,t),-(t*(t-1)//2)) for t in range(n2tot+1)],-np.inf,0)
     ub=[np.inf]*len(var)
     for i in B: ub[var[('l',i)]]=C3+p['e']
     return var,np.array(R),lo,hi,ub
@@ -105,4 +114,25 @@ def test(p,lp=False,tl=120):
     for a,anc in configs(p):
         res=solve(p,a,anc,lp,tl); n+=1
         if res.status!=2: return ('feasible' if res.status==0 else 'unknown'),(a,anc),n
+    return 'killed',None,n
+
+def test_z(p,lp=False,tl=600):
+    """One MILP per anchor configuration, with the V2 placement as variables (no S6 reduction for V2)."""
+    perms=list(itertools.permutations(B)); seen=set(); ancs=[]
+    for anc in itertools.product(Q,repeat=p['cp2']):
+        cf=min(tuple(sorted(tuple(sorted((pm[x],pm[y]))) for x,y in anc)) for pm in perms)
+        if cf not in seen: seen.add(cf); ancs.append(cf)
+    n=0
+    for anc in ancs:
+        var,A,lo,hi,ub=build(p,None,anc)
+        integ=np.zeros(len(var)) if lp else np.ones(len(var))
+        if lp:
+            for k,ix in var.items():
+                if k[0]=='z': integ[ix]=1
+            ub=list(ub)
+        for k,ix in var.items():
+            if k[0]=='z': ub[ix]=1
+        res=milp(np.zeros(len(var)),constraints=LinearConstraint(A,lo,hi),integrality=integ,bounds=Bounds(0,ub),options={'time_limit':tl})
+        n+=1
+        if res.status!=2: return ('feasible' if res.status==0 else 'unknown'),anc,n
     return 'killed',None,n

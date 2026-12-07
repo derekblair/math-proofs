@@ -814,3 +814,28 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - (A4) each vertex has at most one neighbour in N(y_a) ∩ N4.
   - P3 and P4 are still **FEASIBLE** (r27/p34.log).
 - **r27/loop27.py:** column generation. Solve the LP, kill the support profiles per root with gen27 (LP mode), and repeat. It is running.
+
+### 27.2 (07:26 PST) agy's (★) and (6-LP) verified by me; P3 killed (IP); faster encoding
+- **(★) Branch-Coverage lemma: VERIFIED** by me, line by line. Setting: e(v) = 0, N5 = ∅, x ∈ N4, y ∈ N(x) ∩ N3, i ∉ S(x).
+  - d(u_i, x) ≥ 4, because d ≥ 3 and i ∉ S(x).
+  - d(u_i, y) ≥ 4. Distance 2 would force i ∈ S(x). Distance 3 would need u_i–a–b–y with a ∈ N2, which makes by lateral, since N2 has no internal edges by girth.
+  - So for each of the 5 vertices z ∈ N2^(i), the L(G)^4 condition on the edges u_i z and xy gives d(z,x) = 3 or d(z,y) = 3.
+  - **Case d(z,x) = 3:** the path is z–w1–x'–x with w1 a child of z and x' ∈ N(x) ∩ N4. A middle vertex in N3 would give a lateral edge, and N2 has no N4 neighbours. The map (x', w1) → z is injective by C4-freeness.
+  - **Case d(z,y) = 3:** the path is z–w1–w2–y. Here w1 = u_i is impossible, and N(z) ∩ N(y) = ∅. If w2 ∈ N2, then w1 has two parents, which is the β term. Otherwise w2 = x'' ∈ N(y) ∩ N4.
+  - Conclusion: 5 ≤ β_i(y) + Σ_{x''∈N(y)∩N4} f_{x''}(i) + Σ_{x'∈N(x)∩N4} f_{x'}(i). ∎
+- **Corollary: VERIFIED** (I checked all three cases, a4 = 0, a4 = 1 and a4 ∈ {2,3,4}).
+  - It applies to a root with cp = e = 0, n111 = 0 and every non-free type equal to (4,4,4).
+  - At such a root, any y adjacent to a (2,2,2) vertex has all five of its N4-neighbours of type (2,2,2). Hence 2·n222 = 5q, and the (2,2,2) vertices form a simple 5-regular graph on q vertices, so q ≥ 6.
+  - So n222 is either 0 or at least 15 and divisible by 5. This gives a hand proof that **P1 (n222 = 6) and P2 (n222 = 7) are impossible at every root**, agreeing with the Farkas kill in 26.3.
+  - Among the duality-alive profiles, 76 more are killed per root by this corollary; loop27 excludes them.
+- **(6-LP): VERIFIED.**
+  - c6(v) = Σ_y C(p(y),2) = cp2 + 3cp3. This is exact: a 6-cycle through v cannot shortcut, and two geodesics in different branches are internally disjoint.
+  - Each x ∈ N4 and branch i give C(f_x(i),2) six-cycles u_i z1 y1 x y2 z2 that avoid v. Here z1 ≠ z2 by C4-freeness, and these cycles contain no other vertex of N1.
+  - C(f,2) ≥ f − 1, so Σ_{u∈N(v)} c6(u) ≥ 2c6(v) + Σ_x (w − k). Summing over v gives **4Σc6 ≥ ΣXov**, with no need for N5 = ∅. It has been added to loop27.
+- **P3 KILLED in IP mode** by gen27 with cp2 anchors: (3,3,4,1)×4, (4,4,4)×4, n222 = 1, n333 = 238.
+  - Its LP relaxation is feasible, so the kill depends on integrality and there is **no Farkas certificate**.
+  - Two independent encodings agree: V2 placements enumerated up to S6 (gen27.test) and V2 placements as binary variables (gen27.test_z). Both run on HiGHS.
+  - **P4 remains FEASIBLE** even in IP mode: (3,3,4,1)×3, (3,4,4)×1, (4,3,4,1)×1, (4,4,4)×3.
+- **test_z** (r27/tz2.py) matches enumeration on 12 of 12 profiles and is up to 1000× faster, since it needs one MILP per anchor configuration.
+- **r27/zrun.py:** runs test_z in IP mode on the 508 residual profiles (3 workers, 240 s each). It is running.
+- **loop27:** stopped. The LP takes about 3 min per iteration, so per-root sweeps make more progress.
