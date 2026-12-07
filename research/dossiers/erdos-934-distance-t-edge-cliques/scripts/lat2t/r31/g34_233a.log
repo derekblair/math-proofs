@@ -1,0 +1,10 @@
+  classes 1075 vars 1075 geometries 65 heur multisets 3175380 NW 4 5s
+  it 0 heur phase1 396.000000 cols 0 new 1200 minrc -6 23s
+  it 1 heur phase1 378.994545 cols 1200 new 1200 minrc -6 41s
+  it 2 heur phase1 372.072780 cols 2400 new 1200 minrc -6 59s
+  it 3 heur phase1 352.393915 cols 3600 new 1200 minrc -5.69 79s
+  it 4 heur phase1 271.383736 cols 4800 new 1200 minrc -5.26 100s
+  it 5 heur phase1 195.380301 cols 6000 new 1200 minrc -4.12 121s
+  it 6 heur phase1 177.463076 cols 7200 new 1200 minrc -3.89 149s
+  it 7 heur phase1 169.474111 cols 8400 new 1200 minrc -3.15 174s
+  it 8 heur phase1 162.526074 cols 9600 new 1200 minrc -2.71 197s

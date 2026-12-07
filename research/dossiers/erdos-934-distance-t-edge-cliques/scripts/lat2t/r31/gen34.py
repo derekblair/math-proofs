@@ -149,6 +149,7 @@ if __name__=='__main__':
     V=pickle.load(open('/var/tmp/e934/r28_verdicts.pkl','rb'))
     E=1 if '-e1' in sys.argv else 0
     sel=[KP[k] for k,v in V.items() if not v and KP[k]['cp2']==KP[k]['cp3']==0 and KP[k]['e']==E]
+    if '-233' in sys.argv: sel=[p for p in sel if any(t[:3]==(2,3,3) for t,c in p['types'])]
     if '-non233' in sys.argv: sel=[p for p in sel if not any(t[:3]==(2,3,3) for t,c in p['types'])]
     idx=[int(x) for x in sys.argv[1:] if x[0]!='-'] or range(len(sel))
     for n in idx:

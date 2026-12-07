@@ -1059,3 +1059,17 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **gen34 non-(2,3,3) #0** = (3,4,4)×2, (3,5,5)×2, (4,4,4)×11: the heuristic pricing has converged with **Phase 1 = 4.0 > 0**. The exact MIP pricing round is now running and will decide it.
 - Still running: gen32d (2,3,3) #4, #5, #6 (Phase 1 at 280 / 104 / …), then #9, #10, #11, #1, #3, #8, #12, followed by gen34 on the remaining non-(2,3,3) profiles.
 - Residual is unchanged at 41. agy is not run yet (box time is before the 11:20 reset).
+
+## Round 35
+
+### 35.1 (box 11:08 PST) gen34 on the (2,3,3) profiles; e=1 partly-free model (gen35e1); agy brief ready
+- **Stopped the gen32d streams.** gen34 is strictly stronger (it adds per-type multiplicity in patterns). The gen32d kill #7 already has its certificate.
+  - gen34 is running on all 12 (2,3,3) profiles in 2 streams (g34_233a/b.log), with OMP_NUM_THREADS=1 and about 1 GB each.
+- **gen35e1.py: e=1 without free y.**
+  - Setup: the lateral edge y1y2 lies in branches j1 ≠ j2 (the same branch would give a C3 or C5); take j1 = 0, j2 = 1 by symmetry. X* = N4-neighbours of y1 and y2 is exactly 8 vertices (4 + 4, distinct by triangle-freeness). They are modelled as tagged class copies s1 (0 ∈ S) and s2 (1 ∈ S), with Σ n(s1) = Σ n(s2) = 4.
+  - Every y ∉ {y1,y2} gets an exact pattern. (★') applies to its untagged members (30.3); tagged members are exempt but count in F. A pattern has at most 1 s1 member and at most 1 s2 member (otherwise a 4-cycle through y1 or y2).
+  - Linking subtracts the edges to y1 and y2; Q(0) = Q(1) = 24.
+  - This replaces the 42 allowance entirely. The 42 of 30.3 already included y1 and y2, so the 44 used in round 34 was loose but sound.
+  - Running on the 4 e=1 profiles (g35e1.log).
+- **non-(2,3,3) #0:** the exact MIP round is still running (gen34 MIP, 300 s cap per branch).
+- **agy:** the brief file RESIDUAL_35.txt (41 profiles) is written in /workspace/e934_agy26. The quota resets at box time about 11:20, so the session is not started yet.
