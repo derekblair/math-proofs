@@ -651,3 +651,9 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - At β = 0 its Stage-1 survivor count is 4066, exactly matching my own Stage 1. Its Stage 2 then kills 3519 of the 4066, mostly as infeasible, using the 2-vs-4 and 1-vs-5 contrasts with sign cancellation. I have not verified those contrasts.
   - **Coupled B&B Stage 2 (r22/g6_stage2c.py, my own):** it branch-and-bounds over the per-branch degree vector B and places each non-0-1 V₂ vertex's f-excess exactly. On a 12-profile diagnostic it kills only 4.
   - **The bottleneck is not the Σc²/ΣR² decoupling.** It is the window width Dtot: crude spread allowances for the V₄ excess and for the bad k = 3 vertices (up to 16), which make balance nearly vacuous for concentrated placements. Full run in progress.
+- **22.2 (04:00 PT): exact contrast constraints added to my Stage 2 (r22/contrasts.py, my own derivation).**
+  - **What they are:** 15 two-vs-four and 6 one-vs-five contrasts on the vector B − A − ex₂, derived from the branch identity.
+  - **Key step:** the per-vertex form Σ_i w_i·n3good(i) = (1/3) Σ_{good x} w(S(x))(T_x − ρ_x). A good–bad k = 3 edge then cancels against the bad vertex's own f-contribution, which gives a range of [−3 − ex, 3 + 2ex] per bad (3, ·, ·) vertex for 2-vs-4.
+  - **Effect on the 12-profile diagnostic:** one more profile killed. It is still far from R10's Stage 2.
+  - **Coupling bad-k3 edges against E₃₄ fails:** I tried charging each bad k = 3 vertex's non-good edges against the E₃₄ budget. It is not valid, because bad–bad (complementary-triple) edges consume neither budget. I reverted it.
+  - The full rerun on all 4066 survivors is in progress.

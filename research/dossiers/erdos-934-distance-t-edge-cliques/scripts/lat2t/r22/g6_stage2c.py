@@ -11,6 +11,7 @@ import sys, itertools
 sys.path.insert(0,'../r21')
 from fractions import Fraction as F
 from g6_stage1 import sqlo, sqhi, tstats, Neps
+from contrasts import contrast_ranges, check
 from g6_stage2 import resid4, k2weights, parts, placements, maxsumsq, minsumR2, PAIRS, INC
 def setup(p,fmax):
     E=p['E']; cp2,cp3,e=p['cp2'],p['cp3'],p['e']; C3=cp2+2*cp3
@@ -34,6 +35,7 @@ def stage2c(p,x,lhs,fmax,Cmax,node_cap=200000):
     if theta<=0: return 'surv',('theta<=0',)
     th2=theta*theta
     special=[ws for ws in v2w if ws!=[(1,1)]]
+    CR=contrast_ranges(p,fmax)
     nodes=[0]
     for part in parts(n2):
         if len(part)>15: continue
@@ -76,7 +78,7 @@ def stage2c(p,x,lhs,fmax,Cmax,node_cap=200000):
                             if nodes[0]>node_cap: raise TimeoutError
                             u=ub(fixed)
                             if u is None or u<th2: return False
-                            if len(fixed)==6: return True
+                            if len(fixed)==6: return check(fixed,A,ex2,CR)
                             j=len(fixed)
                             for bj in range(lo[j],hi[j]+1):
                                 if rec(fixed+[bj]): return True
