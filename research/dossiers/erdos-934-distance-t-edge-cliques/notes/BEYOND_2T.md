@@ -646,3 +646,8 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **22.0 (03:56 PT): the two global charges (notes/CHARGES_22.md).**
   - **X₂/X₃ charging: PROVED** (Lemma 22.1, needs only girth ≥ 5). So 1305 and 1302 at girth 6 no longer rest on any empirical step.
   - **Moon–Moser β charge: GAP.** The constant N_{≥4}/6 needs to be 2N_{≥4}/6, because the k = 4 side of a cycle depends on v. With the corrected constant, R10 at β = 45 leaves 1150 survivors at 1299, not 276. Rescanning β ∈ {0, 15, 30} is running.
+- **22.1 (03:58 PT): rescanning β with the corrected constant (neon28's verifier, r22/beta2_b*.log).**
+  - k = 4 survivors: β = 0 → 547, β = 15 → **399**, β = 30 → 558. The earlier 276 used the unproven N/6 constant.
+  - At β = 0 its Stage-1 survivor count is 4066, exactly matching my own Stage 1. Its Stage 2 then kills 3519 of the 4066, mostly as infeasible, using the 2-vs-4 and 1-vs-5 contrasts with sign cancellation. I have not verified those contrasts.
+  - **Coupled B&B Stage 2 (r22/g6_stage2c.py, my own):** it branch-and-bounds over the per-branch degree vector B and places each non-0-1 V₂ vertex's f-excess exactly. On a 12-profile diagnostic it kills only 4.
+  - **The bottleneck is not the Σc²/ΣR² decoupling.** It is the window width Dtot: crude spread allowances for the V₄ excess and for the bad k = 3 vertices (up to 16), which make balance nearly vacuous for concentrated placements. Full run in progress.
