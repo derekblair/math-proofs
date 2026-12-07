@@ -1325,7 +1325,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - Compact (c6,e) pair LP with the two sharpened values: **+87.5152 → +70.0423**. New support: 276254 (Mub 176.3, 0.29), 172070 (0, 0.29), 90369 (86.7, 0.22), 248309 (−0.1), 132466 (−20.9).
 - Next: `r42/loop42.sh`, which alternates (solve LP → sharpen the positive-Mub support) until the support is exhausted.
 
-### 42.3 Sharpen/solve loop converges at +63.95; 276254 is the obstruction (15:45 PST)
+### 42.3 Sharpen/solve loop converges at +63.95; 276254 is the obstruction (15:20 PST)
 - I stopped the 55721 sharpening run (SIGTERM, my process) after about 20 min and started `loop42.sh` (TL 60 per stage2f call). 55721 never came back into the support.
 - Trajectory of the (c6,e) compact pair LP with sharpened Mub:
 
@@ -1346,3 +1346,10 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - 74 under ga: 312/313 certified; only a0 = (0,…,0,7) fails, with all 7 pair-vertices on one pair, i.e. the largest stabiliser. Retrying it at cap 150k with 10 cut rounds of 120 after 75.
   - 173 under gb: 14/16; the failures are b0 = e3·2 and e2+e3 (anchor (0,1)).
   - 98 under gb: running (122 subproblems).
+
+### 42.4 IP cert 75; the cp2=2 family is the LP obstruction (15:30 PST)
+- **IP 75 CERT** (ga, 313/313 subproblems, 316 leaves). It finished in the r41 ga run at 15:01 just before that loop was stopped. Independently verified by `verify37.check_profile`: ok, 316 leaves, 0 empty. Copied to `r40/certs/ip_075.json.gz`, and SHA256SUMS was updated and re-checked. **IP certificates: 186/191. Open: 63, 74, 98, 99, 173.**
+- Longer TL retry (400 s): 276254 and 275989 still unsharpenable (stage2f does not kill even at lhs − M1). **72663: 80.77 → 51.**
+- What-if chain at the current Mub (exploratory only, not proofs): full **+63.95** → without 276254, **+50.65** (support 275989 Mub 113, 72807 Mub 67.6) → also without 275989, **+47.50** (support 72807 67.6, 55721 162.3, 276209 125.0).
+- **Pattern:** the hard positive-Mub profiles 276254, 275989 and 276209 are all **cp2=2, cp3=0, e=0, n111=n222=0, built almost entirely from (3,2,3,1) types**. stage2f cannot sharpen them, and 276254 is integer-feasible in the per-root IP. A new valid global row bounding the density of such cp2=2 roots (or of their (3,2,3,1) incidences) is the natural next target. Label refinements (41.x) and per-root sharpening (42.2–42.3) are exhausted on this family.
+- Queued: 74's last subproblem (ga, cap 150k, 10×120 cuts), then 173's two failed gb subproblems at the same cap; gb on 98 → 99 → 63 is still running (cap 20k).
