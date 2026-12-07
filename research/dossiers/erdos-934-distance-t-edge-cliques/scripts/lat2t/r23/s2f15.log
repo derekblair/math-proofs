@@ -1,0 +1,3 @@
+rerun 588 Counter({'surv': 366, 'timeout': 222})
+0 {('surv', 'surv'): 1}
+25 {('surv', 'surv'): 18, ('timeout', 'timeout'): 8}

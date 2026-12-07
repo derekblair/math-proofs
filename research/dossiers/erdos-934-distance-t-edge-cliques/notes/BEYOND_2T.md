@@ -723,3 +723,22 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - two cp2 = 1 profiles built from (3,3,4,1)/(4,3,4,1) types.
   - The other 383 need killed profiles to balance them. So the margin-weighted LP, with real negative margins, is a genuine test for those 383.
   - stage2e is at 4000/5441: 3568 killed / 276 surv / 157 timeout.
+- **24.4 (06:10 PT): resumed after the host restart.** The stage2e run had completed before the restart, at 05:57 PT.
+  - **FINAL stage2e β = 15:** 4853 killed / **366 surv** / 222 timeout out of 5441 (r23/s2e15.log, /var/tmp/e934/r23_s2e15.pkl).
+  - The chain (r23/chain24.sh) survived and started stage2f automatically on the 588 survivors and timeouts (300 s cap, node cap 2e6).
+  - The PR #310 body has been pushed with the final count.
+- **24.5 (06:10 PT): cross-tabulation, mine × neon28 × duality (r23/s2e_dual.py).**
+  - **Mine survive and neon28 survive:** 364, of which 352 are duality-alive.
+  - **Disagreements:**
+    - Mine kill, neon28 survive: 35.
+    - Mine survive, neon28 infeasible: 2.
+    - Mine time out: 222, all of which neon28 kills or finds infeasible.
+  - **Duality-alive:**
+    - Mine alone: 508 (352 + 2 surv + 154 timeouts).
+    - Intersection of every sound verdict (mine ∩ neon28 ∩ duality): **352**.
+  - **Self-balanced core:** the 4 self-balanced profiles from 24.3 survive in both mine and neon28.
+    - (4,4,4)×18 with n222 = 6, margin 123.7.
+    - (4,4,4)×19 with n222 = 7, margin 40.5.
+    - Two cp2 = 1 profiles, with margins 5.9 and 47.9.
+    - **No type-count LP can remove these.** Any duality or averaging argument still leaves them.
+- **24.6 (06:10 PT): stage2f early.** At 26 of 588, the joint-budget τ has changed no verdict (18 surv→surv, 8 timeout→timeout). Its leverage looks small, because the survivors mostly have V_tot = 0 already.
