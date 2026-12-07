@@ -28,3 +28,8 @@ Its argument picks "y₁ ∈ C with k = 4" and uses v ∈ N₄(y₁) with w₄^{
 - **What is fine:** the per-pair Moon–Moser triangle bound τ(a_Q, m_Q), via contracting the degree-2 V₄ vertices into a simple graph that has no C₄ (triangle count t ≥ m(4m − n²)/(3n)).
 - **Test graphs:** I found no counterexample, and none was needed (r22/c6_parity.py). On a PG(2,5) 6-lift, no root sees a 6-cycle with alternating k = 2/4, so the parity question does not arise there. The gap is in the argument; it is not a refutation of the claim.
 - **Impact:** rerunning neon28's verifier with the corrected constant (r22/verify_r10_beta2.py, β = 45) leaves **1150** k = 4 survivors instead of 276. k = 2 and 3 do not use β and are unaffected.
+
+## Using the corrected β charge (my own Stage 2, r22)
+- **Stage 1 supply:** β·(2N_{≥4}/6)·c₆, with N_{≥4} = 16 (r22/stage1_beta.py). At β = 15 this gives 5441 Stage-1 survivors, the same count as neon28's verifier with the corrected constant.
+- **Stage 2 cost:** −β·Σ_Q τ(a_Q, m_Q(b)), evaluated at every exact multigraph b (r22/g6_stage2c.py and exactdeg.py), with m_Q = min(C(a_Q, 2), max(0, e_Q − b_Q − Δ₄⁺)).
+- **Lemma for m_Q:** e_Q ≤ b_Q + #{d_y ≥ 2} + Σ(d_y − 2)⁺. The V₄ vertices with d_y ≥ 2 give distinct pairs (no C₄), i.e. a simple contracted graph. Its triangles correspond to distinct 6-cycles of H[V₂(Q), V₄(Q)], and Moon–Moser gives t ≥ m(4m − a²)/(3a).

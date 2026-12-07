@@ -662,3 +662,4 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Moon–Moser charge:** −βτ(b) per pair from the triangle bound on the contracted graph, with m_Q ≥ e_Q − b_Q − Δ₄⁺. The supply uses the **corrected** constant β·(2N_{≥4}/6)·c₆ (r22/stage1_beta.py, N_{≥4} = 16, matching).
   - **Samples of 120:** β = 15 → 58 survive, 56 killed, 6 time out (Stage-1 survivors 5000+). β = 45 → 68 survive (13139 Stage-1). β = 120 → 93 survive (75630 Stage-1).
   - Full β = 15 run in progress.
+- **22.4 (04:12 PT): full β = 15 run is at "1500 {'surv': 640, 'killed': 773, 'timeout': 88}"** (≈ 42% surviving so far). It will leave on the order of 2000+ survivors, far more than neon28's 399 with the same corrected constant. Most of the gap is neon28's unverified Stage-2 balance machinery (strong 6-vertex balance and the U_diff pair bound).
