@@ -13,7 +13,7 @@ from scipy.sparse import csr_matrix, hstack
 import gen32, gen32b, gen32c, gen32d
 B=range(6); sig=gen32b.sig
 class HPricer(gen32d.PricerAR):
-    def __init__(s,types,C,R=2,maxms=30_000_000):
+    def __init__(s,types,C,R=2,maxms=5_000_000):   # memory cap: the box has about 3-4 GB free
         s.C=C; s.geo=[]; seen=set()
         for c in C:
             g=(c['ti'],c['S'],tuple(c['f'][i] for i in c['S']))
@@ -28,7 +28,7 @@ class HPricer(gen32d.PricerAR):
             NM=[nm for nm in itertools.combinations_with_replacement(gn,r)
                 if all(sum(1 for x in nm if s.geo[x][0][0]==ti)<=cnt[ti] for ti in noncl_ti)]
             CM=list(itertools.combinations_with_replacement(gc,5-r))
-            if len(NM)*len(CM)>maxms: continue
+            if len(out)+len(NM)*len(CM)>maxms: continue
             for nm in NM:
                 for cm in CM: out.append(cm+nm)
         s.M=np.array(out,dtype=np.int16); s.nms=len(out)

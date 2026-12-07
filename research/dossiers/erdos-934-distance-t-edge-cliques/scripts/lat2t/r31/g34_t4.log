@@ -10,3 +10,18 @@
   it 8 heur phase1 235.131702 cols 9600 new 1200 minrc -4.05 196s
   it 9 heur phase1 225.692378 cols 10800 new 1200 minrc -3.4 222s
   it 10 heur phase1 213.547684 cols 12000 new 1200 minrc -3.68 246s
+  it 11 heur phase1 176.335946 cols 13200 new 1200 minrc -3.65 357s
+  it 12 heur phase1 136.887899 cols 14400 new 1200 minrc -4 390s
+  it 13 heur phase1 77.248927 cols 15600 new 1200 minrc -3.84 418s
+  it 14 heur phase1 59.289145 cols 16800 new 1200 minrc -3.72 449s
+  it 15 heur phase1 50.012922 cols 18000 new 1200 minrc -3.2 481s
+  it 16 heur phase1 11.448754 cols 19200 new 1200 minrc -2.66 511s
+  it 17 heur phase1 4.138350 cols 20400 new 1200 minrc -3.48 548s
+  it 18 heur phase1 3.541393 cols 21600 new 1200 minrc -2.38 618s
+  it 19 heur phase1 3.053512 cols 22800 new 1200 minrc -2.43 661s
+  it 20 heur phase1 2.705624 cols 24000 new 1200 minrc -1.51 693s
+  it 21 heur phase1 2.141276 cols 25200 new 1200 minrc -1.31 725s
+  it 22 heur phase1 1.318779 cols 26400 new 1200 minrc -1.91 756s
+  it 23 heur phase1 1.137343 cols 27600 new 1200 minrc -1.28 789s
+  it 24 heur phase1 0.875757 cols 28800 new 1200 minrc -1.04 820s
+4 feasible 25 828s 3 (((3, 4, 4, 0), 6), ((4, 4, 4, 0), 9))

@@ -1039,3 +1039,12 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **e=1:** at most 44 free y (the 42 of 30.3 plus y1, y2), via a_j and u_{j,c} with Σu ≤ 5a_j and Σa ≤ 44.
   - Running on the 12 non-(2,3,3) cp=e=0 survivors (g34_t4.log, g34_non233.log) and the 4 e=1 profiles (g34_e1.log).
 - gen32d on the 12 (2,3,3) profiles: Phase 1 at 118 / 174 / 310 in the three streams. No verdicts yet.
+
+### 34.2 (box 10:45 PST) e=1 results; memory incident; correction
+- **Correction to 34.1:** the bound in 30.3 is 2 + Σ(m_x − 1) ≤ 42, which already counts y1 and y2. So extra = 44 is looser than needed (still sound).
+- **gen34 on e=1: all 4 profiles FEASIBLE** (3–4 CG rounds). With 44 fully free y the relaxation is too weak.
+  - Next step: a free y ∉ {y1,y2} still satisfies (★') for its members x ∉ N(y1) ∪ N(y2). So use 'semi-free' patterns instead of fully free y, plus exact counts of N(y1), N(y2).
+- **Memory incident:** gen34's first launch on non-(2,3,3) profile 0 (115 geometries; the R=2 heuristic enumeration took more than 3 GB) hit OOM. The OOM killer also took some chrome processes belonging to the box browser, and later gen34 profile 4 died too.
+  - Fix: the heuristic multiset cap is now 5M in total, and jobs run with OMP_NUM_THREADS=1 (each numpy process had 18 threads).
+  - gen34 non-(2,3,3) is running sequentially in one process; profile 4 is chained after it.
+- gen32d (2,3,3) streams: Phase 1 at 22.8 / 147 / 286.
