@@ -776,3 +776,11 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - The LP relaxation is infeasible in every case, and **each has an exact rational Farkas certificate** (all 3915 verified in Fractions).
   - **Why Stage 2 missed it:** Stage 2 used a balance window D3 = ⌊(T+R)/3⌋ = 4. The exact per-class degree equations 3n_T − h_T = 3n_{T^c} − h_{T^c}, combined with coverage, are much stronger.
   - **Remaining:** the hard core is now P3 and P4 (cp2 = 1). The same exact program, generalised, is the next tool for the whole 508-profile residual.
+- **26.2 (06:51 PT): generalised exact count program (r26/gen_exact.py), a sound relaxation for any |N5| = 0 profile.**
+  - **Classes:** (type, support, f-vector).
+  - **Constraints:** the branch identity with loss_i ∈ [0, C3 + e]; class-pair edges only between covering supports; class degrees 6 − m; the E(k,k') totals; and KST in the relaxed form e(V2_Q, V4_Q) ≤ b_Q + C(a_Q, 2).
+  - **Placements:** V2 placements are enumerated up to S6, which is valid because the profile data is label-free.
+  - **Check:** it re-kills P1 (132 canonical placements) and P2 (313), both LP-infeasible.
+  - **Not killed:** P3 and P4 (cp2 = 1, n222 = 1) are **feasible** in this relaxation. They need the finer cp2 structure: where the p2 vertex and its branches sit, the λ2 placement, and the mode-1 vertices adjacent to the p2 vertex.
+  - **Running:** the full 508-profile run, in LP mode with 4 workers and a 900 s cap, writes to r26/gen_run.log and /var/tmp/e934/r26_gen.pkl.
+- **26.3 (06:51 PT): agy** (one interactive tmux session `agy26`, in /workspace/e934_agy26) is still working on BRIEF_26.md: referee Lemma 24.1, and brainstorm on the hard core. Its answer will go to ANSWER_26.md.
