@@ -91,8 +91,8 @@ Let M-rep_κ be M-rep with the collar deficit multiplied by κ ≥ 1 (ζ_{V₁} 
 - (a) **o(ζ) saturation:** e_{R,Rt}(u) + e_H(R_{t−1}, A_t)·1[δ_u<0] = o(ζ_u)Δ^t on collar roots, i.e. P_r → 0. Coverage gives only P_r ≤ ¼. A kill needs the leaked walks to be nearly injective and useful at rate 1 − o(1), which contradicts nothing local.
 - (b) **a global decorrelation:** (1/(Δ|S|))Σ_Γ d_U(u)√ζ_u = o(√(ρε)). Equivalently, the deficit mass in N_H(U) is o(ε)|S| while U has density ρ. No per-root argument can see this, because it is a correlation between two different roots' data (u's deficit and x's piece membership).
 
-## 4. Actual-graph realization (PROVED observation)
-A graph realizing M-rep (or M-rep_κ) at ε → 0 has ω(L(G)^t) ≥ (3/2 − ε)Δ^t. That refutes the Cambie–Cames van Batenburg–de Joannis de Verclos–Kang conjecture h_t = (1+o(1))Δ^t. So an "actual graph" realization of the collar in the regime where it matters cannot be constructed without disproving that conjecture. At ε bounded away from 0 (known constructions have ratio ≤ 1, i.e. ε ≥ ½), the collar parameters ρ = 2^{2t/3}ε exceed 1 and the model is vacuous.
+## 4. Actual-graph realization (observation; wording corrected in round 16)
+A graph realizing M-rep (or M-rep_κ) at ε → 0 has ω(L(G)^t) ≥ (3/2 − ε)Δ^t. That would be a counterexample to the Cambie–Cames van Batenburg–de Joannis de Verclos–Kang conjecture h_t = (1+o(1))Δ^t. The conjecture is OPEN, so this does NOT rule the realization out. It only shows that building one is equivalent to (and would be) a counterexample, which makes it unlikely but not excluded. At ε bounded away from 0 (known constructions have ratio ≤ 1, i.e. ε ≥ ½), the collar parameters ρ = 2^{2t/3}ε exceed 1 and the model is vacuous.
 
 The method's limit is therefore shown *relative to per-root constraints* (§3), which is the strongest form available.
 
@@ -190,5 +190,5 @@ In Thm 1.2's bound the √ζ term acquires a factor √η*, i.e. the decorrelati
 - *Constraints proved:* closure (Lemma 15.1), coverage (Lemma 15.2), Lemma-B crowding (Thms 15.6 and 15.7), and the G2-free Prop 1.1.
 - *What they exclude:* every collar that is fed through good S-vertices at shallow depth.
 - *What survives:* the collar survives only as a **full-depth corridor-fed collar**. Its R-trees run through non-S or high-deficit vertices down to depth ≈ t−1, with constant saturation.
-- *Realization:* a realization in an actual graph at ε → 0 would refute the Cambie et al. conjecture (§4), so that direction is closed.
+- *Realization:* a realization in an actual graph at ε → 0 would be a counterexample to the open Cambie et al. conjecture (§4). That makes it unlikely, but it is NOT ruled out.
 - *Next target:* forbidding full-depth corridors. That needs a constraint on non-S / high-deficit vertices beyond Lemma DS.

@@ -342,7 +342,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - Thm 15.4: in general, only e_{R,Rt} ≤ (1 − Θ(1/t))ζ_uΔ^t, via Alon–Hoory–Linial.
   - **Leak channel (PROVED):** coverage forces ≥ ¾ of the R-walks to leak into A_t. Those leaks feed the second ζ-linear channel −Σr_uδ_u in Prop 1.1, so the ζ-mass moves rather than disappears.
   - **Scaling no-go (PROVED relative to the listed constraints):** M-rep_κ (collar deficit × κ) passes every listed constraint, and κ = 4 suffices against Thm 15.3. **Corollary 15.5:** no per-root inequality of the form Σ_Bδ² ≤ (Kε + cζ_u)Δ^{t+1} with an absolute c > 0 can kill the collar. A kill needs either o(ζ) saturation, or a *two-root decorrelation* (1/(Δ|S|))Σ_Γ d_U√ζ = o(√(ρε)).
-  - **Actual-graph realization:** impossible in the relevant regime without refuting the Cambie et al. (1+o(1))Δ^t conjecture, since it would give ratio (3/2 − ε).
+  - **Actual-graph realization:** NOT ruled out. Such a graph would give ratio (3/2 − ε), so it would be a counterexample to the Cambie et al. (1+o(1))Δ^t conjecture. Building one is therefore equivalent to finding a counterexample to an OPEN conjecture, which is unlikely but not excluded. (Wording corrected in round 16.)
   - **HEURISTIC:** "non-S corridors" (R₁(u) ⊄ S) let one deficit edge feed Θ(Δ^{t−2}) collar roots, so Lemma DS cannot price the R-structure. This is exactly the hypothesis of Thm 15.3.
   - **Status:** decisive *negative for per-root methods*. The collar is not killed. Sent to agy as R2.
 - **15.2 (19:04 PT): agy R1, a review of my 14.1 fixes to NEON_E934_22 Thms 1.3–1.5** (notes/neon24/R1.md).
@@ -399,7 +399,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - The escape seeds perform no better than the random control (A/B/AB vs R within noise).
   - **Also (PROVED, elementary):** the vertex cover Ball₃(a) ∪ Ball₃(b) bounds every 4-clique by 1 + 2Σ_{k=1}^{4}(Δ−1)^k edges. That is 61 at Δ = 3 and 241 < 256 at Δ = 4, so ratio > 1 at t = 4 is impossible for Δ ≤ 4. Δ = 5 is the first open case, with a cap of 681/625 = 1.09.
 - **Round-15 bottom line.**
-  - (1) The collar is NOT killed, but it is sharply narrowed by genuine distance-t constraints. All shallow-fed collars are excluded (Thms 15.6, 15.7 and the G2 kill). What survives is a full-depth corridor-fed collar. A realization in an actual graph is impossible without refuting Cambie et al.
+  - (1) The collar is NOT killed, but it is sharply narrowed by genuine distance-t constraints. All shallow-fed collars are excluded (Thms 15.6, 15.7 and the G2 kill). What survives is a full-depth corridor-fed collar. A realization in an actual graph is not ruled out. It would be a counterexample to the open Cambie et al. conjecture, so it is unlikely (wording corrected in round 16).
   - (2) Escape A/B search: negative.
   - (3) Cayley families: done, negative.
   - **Audit of the Thm 1.3–1.5 fixes (agy R1):** several of my 14.1 verdicts were corrected (see 15.2). Notably, Thm 1.4(2)'s large-t exclusion is restored, and Thm 1.3(3) is restricted to pα_Y ≥ 4(1−p/Δ).
