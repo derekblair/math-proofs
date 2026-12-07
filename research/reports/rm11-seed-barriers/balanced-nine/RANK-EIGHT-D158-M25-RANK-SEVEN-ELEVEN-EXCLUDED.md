@@ -25,8 +25,13 @@ The combined stream contains 4,199,630 local pins. The exact refined
 global quotient keeps 64,096 representatives. The optimized opposite-side
 checker makes 93,342 calls and finds no survivor. The independent audit
 recounts every quota and verifies 256 direct Walsh controls from the
-representative stream. The slower plain checker is not claimed complete
-on this combined bank.
+representative stream. The [plain checker](m25-r7-k11-plain.log)
+independently completed the same 93,342 calls with zero survivors. To
+repeat it after the archive replay, run:
+
+```sh
+W14_TOTAL=18 ./oppPlain 11 85 7 0 1 stage-1852/m25-moments/case-7-0.base 8 <global.pins
+```
 
 Concatenate [part 0](m25-r7-k11-final-part-00),
 [part 1](m25-r7-k11-final-part-01), and
