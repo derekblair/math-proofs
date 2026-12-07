@@ -1223,3 +1223,10 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - `r39/gomory39.py`: Gomory-fractional style cuts taken from B^{-1} rows. It uses the HiGHS basis inverse that ships inside scipy 1.18 (`scipy.optimize._highspy._core`), so nothing was installed. Each candidate is re-derived by derive_cut and kept only if violated. On 177 it ran 5 rounds and found 48/30/54/7/20 cuts (max violation 0.89–0.97), then found no more. B&B on top of those cuts (sb, 20k cap) still capped: **177 is not closed**.
 - Priority tries (sb, 20k cap): lnze, enzl and nlze all capped on 177 and on 63. HiGHS's own branching order can't be reused: the scipy wrapper does not expose the MIP tree.
 - Certificates: still 179/191.
+
+### 39.4 CG pair LP (labels c6,e,n4,n1): stalled, no bound (13:36 PST)
+- Ran `r38/cg39.py` under prlimit 8 GB as the only big job, at about 1.2 GB. Setup: 182,513 profiles, 226 labels, 20,421 pricing groups. **3 profiles have an empty Y_p**: these are per-root pair kills, using the per-root Step 3/4 rows n4 and n1 for e=0 roots.
+- Master objective by iteration: −0 (slack 1) for it 1–3, then −881.8, −180.8, …, −77.39 at it 12. It stayed at exactly −77.39 for it 12–18, with min reduced cost fixed at −6.693e4. That is several times BIG (1e4), so the symmetry-row duals sit at the big-M box: dual degeneracy. Each priced column opens new label-pair symmetry rows that only it touches.
+- The restricted master has both missing columns (a restriction) and missing rows (a relaxation), so **−77.39 is not a bound in either direction**. No conclusion. I stopped the job (SIGTERM, my own process, pid 997562; log saved as r38/cg39_run1.log; no pkl written).
+- Fix for next round: add all symmetry rows up front, one per label pair, about 25.6k equalities, rather than lazily. Add dual stabilisation (Wentges smoothing or a box step), and use a phase-1 with no big-M. Only then the exact c6≥1 SPLIT.
+- **1299 stays OPEN.**
