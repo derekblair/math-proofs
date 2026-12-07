@@ -189,7 +189,7 @@ I checked, in order:
     - Robust version (mine): Σ_x Σ|C_B(x)| ≤ (4β̂ + 4·L¹(σ) + O(1/Δ))Δ²|S|. So ᾱ ≤ O(t³)(β̂ + L¹(σ) + ε)/(1−3ρ)². **H_mass reduces to an L¹ bound on σ.** That bound is O(ε) when δ ≡ 0; the general L¹ bound is only O(√ε).
     - *C3's real requirement* is a piece-size lower bound, not bounded D. This agrees with my 13.1b computation. For pieces with |K| ≥ c₀(Δ/2)^{t−1}, the D-term is controlled by κ² (Neon 3(a)2).
     - *Generalized (t−1)-gon pieces:* by Feit–Higman, balanced thick ones exist only for t ∈ {4, 5, 7}. Pieces of girth ≤ 2t−4 are exponentially penalized through Lemma 2.2. The remaining window is girth-(2t−2) pieces with |K| ≪ (Δ/2)^{t−1}. Their existence is tied to the Erdős girth problem.
-    - *Exponent c < 1/3:* this holds when δ ≡ 0, and when ζ ≡ 0 with transverse pieces; both give ε ≪ 2^{−5t/6}. In general there is an explicit c = 1/3 boundary model (α = 2^{t/3}ε, ρ = 2^{2t/3}ε, m = 2^{t/3}, ζ = ε/ρ on U). Two levers would break it: bounding δ² on U without the ζ penalty, and ‖DZ‖_F² ≪ m‖D‖_F².
+    - *Exponent c < 1/3:* this holds when δ ≡ 0, and when ζ ≡ 0 with transverse pieces; both give ε ≪ 2^{−5t/6} [round-17 label: CONDITIONAL on (P)]. In general there is an explicit c = 1/3 boundary model (α = 2^{t/3}ε, ρ = 2^{2t/3}ε, m = 2^{t/3}, ζ = ε/ρ on U). Two levers would break it: bounding δ² on U without the ζ penalty, and ‖DZ‖_F² ≪ m‖D‖_F².
 - **13.3 (17:07 PT).** I wrote my own exact check of Theorem 3.2's two-sided cancellation identity (`scripts/lat2t/thm32_check.py`, `logs13/`), on true and greedy cliques at t = 3 and 4 with random piece families. 6,000 checks, 0 violations; 483 edges carry nonzero root sets, and 17 have nonzero error terms.
 - **Round-13 bottom line.**
   - The exact twin routing is proved impossible.
@@ -262,7 +262,7 @@ Neon (one interactive agy session, neon23) takes (1) and (2); I run (3) and the 
   - **The barrier.** The literal round-13 c = 1/3 model (M-old, ζ = 0 off U) is inconsistent. I confirm this: one out-edge (u,x) puts δ_u ≈ ±(p/2)Δ on a cone of ≈ φ_UΔ^{t−1} vertices of B(u), so Σδ_u² ≈ φ_Up²Δ^{t+1}/4 ≫ K_L2εΔ^{t+1} (a factor of about 2^{t/12}).
     - Neon's repaired M-rep instead puts a 1-hop deficit collar V₁ = N_H(U)∖U of density 0.3ρ, with ζ_u = 2φ_U²ε/ρ and |R_t(u)| = ζ_uΔ^{t−1}. It passes every listed constraint (VERIFIED-NUMERICALLY by Neon at t = 60–200; I checked the δ² accounting by hand).
     - **So the general-ζ L¹(σ) target is false relative to all known constraints.** The single missing constraint is: rule out a deficit collar of density O(ρ) carrying ζ ≈ ε/ρ around U.
-  - **Theorem 1.3, a partial Theorem C″ (PROVED, modulo the items below; I re-derived the chain).**
+  - **Theorem 1.3, a partial Theorem C″ (round-17 label: CONDITIONAL on (P), and on (D) for non-regular H — see LOG 16.3/17.0; originally recorded as PROVED, modulo the items below).**
     - Hypotheses: H_exp; a piece-size floor |K| ≥ c₀(Δ/2)^{t−1} on small pieces; ζ_u ≤ C_ζε^{1−θ} pointwise on Γ (θ = 0 for Δ-regular H).
     - Conclusion: α ≤ O(t⁵c₀^{−1/2}2^{t/2}ε^{(5−θ)/4}) when D_max = O(1), so Theorem C′'s Hölder step closes down to ε ≈ 2^{−14t/15}. With no D bound, it closes down to 2^{−20t/21}. **Both beat 2^{−t}.**
     - Checks:
@@ -316,7 +316,7 @@ Neon (one interactive agy session, neon23) takes (1) and (2); I run (3) and the 
     - **Reading.** Generic Cayley or random Δ-regular graphs sit about 16–30 % of pairs away from a full clique. SA from random starts does not approach even ratio 5/9 (the W(q) level). These graphs are far from the structured extremal regime, so the search gives no evidence either way about the existence of ratio > 1 at t = 4. Any hit must contain C₉ (Cambie et al. Thm 7). A meaningful next search would seed with structured lifts (PG/TD Escape A/B pools) rather than random starts.
   - **Round-14 bottom line.**
     - (1) **Not achieved as stated.** The general-δ L¹(σ) bound is false relative to the known constraints (the M-rep deficit collar). Proved instead:
-      - partial Theorem C″ (Thm 1.3): H_exp + piece floor + pointwise ζ ≤ C_ζε^{1−θ} ⇒ c_t ≈ 2^{−14t/15} (D_max = O(1)) or 2^{−20t/21}, beating 2^{−t};
+      - partial Theorem C″ (Thm 1.3): H_exp + piece floor + pointwise ζ ≤ C_ζε^{1−θ} ⇒ c_t ≈ 2^{−14t/15} (D_max = O(1)) or 2^{−20t/21}, beating 2^{−t} [round-17 label: CONDITIONAL on (P), and (D) for non-regular H];
       - this is not expander-only. The missing constraint is to exclude a deficit collar.
     - (2) **Partial.** Thm 2.3 kills clean uniform C₄-free global lifts for Δ > 2r⁵ (t = 4). Thm 2.2, with the added lateral-A₂ hypothesis, kills minimal-slack small-p routings. Escapes A and B survive. The M3 target ratio is corrected to about 1.25 at r = 8.
     - (3) **Negative** (above).
@@ -453,3 +453,22 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Checks:** 5,099 brute-force cliques, 0 violations, 28 tight cases.
   - **Literature:** R6.1 matches the "exact maximum" stated, without a separate proof, after Cambie et al. Prop. 13. Their proved bound, 637.5, does not close Δ = 5.
   - **Next case:** Δ = 6 (cap 1311 vs 1296) is the first open case. It needs multi-root counting, since the single-root maximum is attained for even Δ.
+
+## Round 17
+- **17.0 (20:52 PT): C′ does NOT depend on (P) or (D).**
+  - **Theorem C′** (expander + H_mass, the 11 certified t values) **does NOT depend on (P) or (D).** I checked every input of COND_2T3_PACKET §2 and Appendix A.1–A.7:
+    - Its only small-piece input is the *hypothesis* H_mass. That is a per-root union bound, and the pieces of one L₁(v) are disjoint, so no cross-root multiplicity can arise. It enters only as K_ψtε in ψ̄ (A.7).
+    - A.1, the low-degree small components, is a per-root bound.
+    - Lemma 6.4 is used only to show insufficiency, and C3 is not used at all, so (D) cannot enter.
+    - ζ is general throughout, via the LATERAL_2T inputs at cap ζ_Γ.
+    - Its labels are unchanged: conditional on H_exp + H_mass, numerically certified at t ∈ {10, 20, 30, 40, 50, 60, 80, 100, 120, 150, 200}, with the all-t asymptotic a SKETCH.
+  - **Affected claims, now relabelled CONDITIONAL on (P):**
+    - NEON_E934_23 Thm 1.3. It is also conditional on (D) for non-regular H.
+    - V16 Thm 16.1′.
+    - NEON_E934_22 Thm 3.3(1) (the zero-δ 2^{−5t/6}, via Lemma 4.3) and Thm 3.3(3); the latter also assumes ζ ≡ 0.
+    - The ρm ≤ O(2^t ε) bound via Lemma 2.2 in NEON_E934_22 §3(a).
+    - The NEON_E934_21 combined C3 + C4 + Lemma 4.3 theorem, and CROSS_ROOT's α ≤ O(2^{t/3}t^{8/3}ε) for general graphs.
+  - **Unaffected:**
+    - Theorems C3, C4 and 3.2 themselves, NEON_E934_23 Thm 1.2 and Lemma 1.1, and the model evaluations.
+    - The verified LATERAL_2T 2^{−t} headline, which is per root.
+  - Banners were added to NEON_E934_21/22/23, CROSS_ROOT and COND_2T3_PACKET. The inline labels in this LOG at 12.x/14.x were fixed. A PR-body status section was added.

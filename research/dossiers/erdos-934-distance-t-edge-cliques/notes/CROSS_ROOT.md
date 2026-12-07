@@ -1,5 +1,8 @@
 # CROSS_ROOT — round 12 (2026-12-06): global constraints vs the model configurations
 
+> **Status banner (round 17, 20:52 PT).** The combined C3 + C4(3a) + Lemma 4.3 bound (α ≤ O(2^{t/3}t^{8/3}ε) for uniform-p models) uses ρm ≤ O(2^t tε) and is **CONDITIONAL on (P)** for general graphs; it stands as a statement about the uniform model configurations. (P): the step Σ_K|K| = Σ_x m(x) ≤ C·2^t·tε|S| (equivalently ρm ≤ O(2^t tε)) for overlapping small pieces from different roots is NOT proved. Lemma P / Lemma 4.3 / Lemma 2.2 bound per-piece mean κ̂ (or collisions), which only controls Σ_x m(x)κ̂(x), not Σ_x κ̂(x) (agy R4 §1.1; accepted, round 16.3).
+
+
 Brainstorm and tests: NEON_E934_21.md (one interactive agy session; scripts in `scripts/neon21/`). This note gives my assessment and independent checks.
 Models: M1 = Escape 2′ block-sign / Johnson-block expanders (the 2^{−t/2} wall). M2-A and M2-B = even-spread small pieces meeting Lemma 6.4's √(tε) (NEON_E934_20 Item 8b). M3 = Hadamard Escape 1.
 
