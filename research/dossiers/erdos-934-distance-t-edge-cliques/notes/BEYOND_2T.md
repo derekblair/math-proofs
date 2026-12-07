@@ -1353,3 +1353,52 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - What-if chain at the current Mub (exploratory only, not proofs): full **+63.95** → without 276254, **+50.65** (support 275989 Mub 113, 72807 Mub 67.6) → also without 275989, **+47.50** (support 72807 67.6, 55721 162.3, 276209 125.0).
 - **Pattern:** the hard positive-Mub profiles 276254, 275989 and 276209 are all **cp2=2, cp3=0, e=0, n111=n222=0, built almost entirely from (3,2,3,1) types**. stage2f cannot sharpen them, and 276254 is integer-feasible in the per-root IP. A new valid global row bounding the density of such cp2=2 roots (or of their (3,2,3,1) incidences) is the natural next target. Label refinements (41.x) and per-root sharpening (42.2–42.3) are exhausted on this family.
 - Queued: 74's last subproblem (ga, cap 150k, 10×120 cuts), then 173's two failed gb subproblems at the same cap; gb on 98 → 99 → 63 is still running (cap 20k).
+
+## Round 43
+
+### 43.1 Neighbour-budget rows R9/R10 (paper proof) (15:50 PST)
+Setting: a root v of a 6-regular girth-6 G at n = 433; branches i = 0..5 with neighbours u_i. For y ∈ N3(v), p(y) is the number of parents in N2(v) and A(y) is the set of their branches; y has at most one parent per branch, since two would close a C4 through u_i. For x ∈ N4(v), f_x(i) is the number of geodesics v–u_i–z–y–x.
+
+**Roster premise (P).** Every vertex u of G is itself a root with a roster profile, so cp2(u) ≤ 2, cp3(u) ≤ 1, never both (L3 ≤ δ = 12; the same guards vmodel37 asserts). Hence P(u) := Σ_{w ∈ N3(u)} (p_u(w) − 1) = cp2(u) + 2cp3(u) ≤ 2.
+
+**Lemma 43.1 (R9).** For every branch i:
+N_i := Σ_{y ∈ N3(v): i ∈ A(y)} (p(y) − 1) + Σ_{x ∈ N4(v)} (f_x(i) − 1)^+ ≤ P(u_i) ≤ 2.
+
+*Proof.* All distances are from u_i.
+- (a) Let y be a p ≥ 2 vertex of v with i ∈ A(y), and let z_i be its parent in branch i. For each other branch j ∈ A(y), the parent z_j ∈ B_j is at distance 3 from u_i via u_i–v–u_j–z_j; it is not closer, by girth 6. Its parents in N2(u_i) include u_j (through v) and y (through z_i). Each such y adds a distinct parent to z_j beyond the base parent u_j. In total y adds p(y) − 1 extra parent incidences, spread over the z_j.
+- (b) Let x ∈ N4(v) with f_x(i) ≥ 1. Then d(u_i,x) = 3: it is at least 3 because d(v,x) = 4, and at most 3 because of the path. The f_x(i) geodesics through u_i end in distinct neighbours y of x, one parent per branch, and each such y lies in N2(u_i). So p_{u_i}(x) ≥ f_x(i), and x adds at least f_x(i) − 1.
+- The vertices in (a) lie in N2(v) and those in (b) in N4(v), so they are distinct, and the incidences are distinct parent edges. Hence N_i ≤ P(u_i). Lateral edges only add parents, so ignoring them keeps the bound valid. ∎
+
+**R9 as a model row (vmodel37, opt-in `R43=1`).** For each i: #{anchors a : i ∈ A_a} + Σ_c (f_c(i) − 1)^+ n_c ≤ 2. cp3 anchors are not modelled, so their term (2 per branch of the triple) is dropped, which keeps the row valid.
+
+**R10 (anchor f-floor, cp3 = 0).** A class anchored at a set `an` is adjacent to y_a for each a ∈ an. Each y_a contributes one geodesic on each branch of A_a. So f ≥ Σ_{a ∈ an} 1_{A_a} componentwise, and classes violating this are set to n_c = 0. (The old rule only asked A_a ⊆ S.)
+
+**Corollary 43.2 (paper; kills 276254 and 276209 in every anchor case).** Let v have cp2 = 2 and a mode-2 N4 vertex x\*, i.e. a vertex adjacent to both p=2 vertices; with cp3 = 0, w − m = 2 forces m-neighbours y1 and y2.
+- If A1 ∩ A2 ∋ i, then N_i ≥ 1 + 1 + (f_{x\*}(i) − 1) = 3 > 2, since f_{x\*}(i) ≥ 2 by R10.
+- So A1 ∩ A2 = ∅ and k(x\*) = |A1 ∪ A2| = 4.
+- Hence a cp2 = 2 root has no mode-2 vertex of type (3,·,·,2). This kills 276254, whose (3,2,4,2) needs |A1 ∪ A2| = 3, and 276209, which has the same (3,2,4,2).
+- Round 42's IP case split agrees: (01,23) was already infeasible, and (01,01) and (01,02) are now root-infeasible in one node each.
+- This answers 43 task (2): the anchor split ends with all 3 cases killed, so no per-case Mub is needed. stage2f is anchor-blind anyway.
+
+**Empirical check (r43/check_r9.py, real graphs).** On every (v, i) of the PG(2,5) incidence graph (62 vertices, 6-regular, girth 6) and of 8 random girth ≥ 6 graphs with max degree 6 (n = 120–433), the script recomputes:
+- the R10 identity f_x(i) = Σ_{y ∈ N(x) ∩ N3} [i ∈ A(y)], checked against direct path counts;
+- the inequality N_i ≤ P(u_i).
+
+Result: 12,652 (v, i) tests, **0 violations**. Equality holds in all 372 tests of PG(2,5), and in 456 random tests. Only the graph inequality is tested; premise (P) is the roster fact and does not hold in these non-extremal graphs.
+
+### 43.2 R9/R10 per-root kills move the pair LP +63.95 → +36.58; IP 63, 74, 98, 99 certified (15:55 PST)
+- `r43/loop43.py` alternates two steps. First it solves the compact (c6,e) LP with the sharpened Mub, excluding every per-root kill so far (`KILLFILE`). Then it runs the per-root IP with R9/R10 (`R43=1`, no cuts, cap 3000) on each support profile not yet tested.
+- Trajectory: 63.95, 50.65, 48.97, 43.25, 41.34, 40.34, 39.46, 39.02, 37.51, …, **36.58** after 19 iterations. That is 53 support profiles killed, plus 276209 (Cor. 43.2).
+- **Every one of these 54 kills has an R43 certificate**: `r43/certs/roster_<id>.json.gz`, checked by `r43/verify43.py`, which is solver-free (exact fractions, verify37 with R9/R10). **59/59 certificates OK.**
+- Final support: 97514 (Mub 0, weight 0.52; IP capped at 3000), **275989** (cp2=2, (3,2,3,1)×6 + (3,3,4,1)×2, Mub 113.0, weight 0.35) and 132466 (e=6, Mub −20.9).
+- 275989 is **IP-feasible even with R9/R10/R12** (R12 is in 43.3) in all three anchor cases. For example, in case (01,01) each anchor carries three (3,2,3,1) of type f = (1,1,1) on {0,1,2} and one (3,3,4,1) of type f = (1,1,2). It is now the **only** positive-Mub profile in the support. What-if without it (exploratory): +33.82.
+- The summed form of R9 as an LP row (Σ_L P(L) y ≥ (2cp2 + 6cp3 + Σ n(w−k)) Λ, `NB43=1`) does not move the bound (36.5781 both ways). As expected, it only differs from the c6 window on c6 = 3 labels.
+- **IP certificates with R9/R10** (`R43=1`; flagged `r43: true` in the certificate; `verify37` turns the rows on only for such certificates):
+  - 63: 1 node tree after 2 cut rounds, 13 leaves.
+  - 98: 117 leaves.
+  - 99: 29 leaves.
+  - **74**: ga, 313/313 subproblems, 313 leaves, 19 s.
+  - All verified.
+  - Negative control: the certificates for 63, 98 and 99 **fail** when R9/R10 are switched off ("invalid cut").
+  - **173**: gb, 15/16 subproblems at cap 20k; b0 = 2·e3 is retrying at cap 150k with 10 × 120 cuts.
+- **IP total: 190/191 with R9/R10, pending peer review of Lemma 43.1; 186/191 without.** The R43-free runs keep going: old ga 74 at cap 150k, gb 98 → 99 → 63, then 173 at cap 150k.

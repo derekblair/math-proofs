@@ -38,6 +38,11 @@ D4=[sum(v*(6-t[0]) for t,v in c.items() if t[1]==2) for c in TC]; D1=[sum(v*(6-t
 def gk(j):
     e0=ee[j]==0
     return (LI[LABS[j]],int(c6[j]),Xlo[j],Xhi[j],e0,Rv[j] if e0 else 0,D4[j] if (e0 and 'n4' in F) else 0,D1[j] if (e0 and 'n1' in F) else 0)
+NB43=os.environ.get('NB43')=='1'
+def Pc6(c):   # P = cp2 + 2cp3 from the label's c6 = cp2 + 3cp3 (cp2 <= 2, cp3 <= 1, never both)
+    return {0:0,1:1,2:2,3:2}[c]
+LP_=[Pc6(c) for c in Lc6]
+NB=[2*P[i]['cp2']+6*P[i]['cp3']+sum(n*(t[2]-t[0]) for t,n in c.items()) for i,c in zip(idx,TC)]
 groups={}
 for j in range(n): groups.setdefault(gk(j),[]).append(j)
 G=list(groups); ngp=len(groups)
@@ -59,6 +64,8 @@ for g,key_ in enumerate(G):
     addrow(yc+js,[1.0]*nL+[-6.0]*len(js),0,0)
     c6c=[yv(g,L) for L in allL if Lc6[L]]; c6w=[float(Lc6[L]) for L in allL if Lc6[L]]
     addrow(c6c+js,c6w+[-(2*c6g+xl)]*len(js),0,np.inf); addrow(c6c+js,c6w+[-(2*c6g+xh)]*len(js),-np.inf,0)
+    if NB43:   # round 43: summed R9 (Lemma 43.1) over the 6 branches: sum_i P(u_i) >= 2cp2 + 6cp3 + sum_x (w_x - k_x), P = cp2+2cp3 of the label
+        addrow([yv(g,L) for L in allL if LP_[L]]+js,[float(LP_[L]) for L in allL if LP_[L]]+[-float(NB[j]) for j in js],0,np.inf)
     if e0:
         addrow([yv(g,L) for L in allL if Le[L]]+js,[float(Le[L]) for L in allL if Le[L]]+[-float(Rg)]*len(js),0,0)
         if 'n4' in F: addrow([yv(g,L) for L in allL if Ln4[L]]+js,[float(Ln4[L]) for L in allL if Ln4[L]]+[-float(D4g)]*len(js),0,np.inf)
@@ -75,6 +82,10 @@ M=coo_matrix((vv,(ri,ci)),shape=(r[0],NV)).tocsr(); lo=np.array(lo); hi=np.array
 print("LP rows",M.shape[0],"cols",NV,"nnz",M.nnz,"sym rows",nsym,flush=True)
 c=np.zeros(NV); c[:n]=-mu
 EXCL=set(int(a) for a in os.environ.get('EXCL','').split(',') if a)   # exploratory only: what-if a profile were killed per root
+# round 43: KILLFILE = json {roster id: verdict}; ids with verdict 'killed' are per-root kills (R9/R10 IP, r43/loop43.py), excluded like EXCL
+if os.environ.get('KILLFILE') and os.path.exists(os.environ['KILLFILE']):
+    import json as _j; KD=_j.load(open(os.environ['KILLFILE'])); KS={int(k) for k,v in KD.items() if v=='killed'}
+    print("KILLFILE per-root kills applied:",len(KS),flush=True); EXCL=EXCL|KS
 xb=[(0,0) if int(idx[j]) in EXCL else (0,None) for j in range(n)]+[(0,None)]*(NV-n)
 if EXCL: print("WHAT-IF excluded",sorted(EXCL),flush=True)
 eq=(lo==hi); ub_=np.isfinite(hi)&~eq; lb_=np.isfinite(lo)&~eq

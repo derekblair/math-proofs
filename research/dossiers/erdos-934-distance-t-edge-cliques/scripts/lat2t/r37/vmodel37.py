@@ -17,7 +17,8 @@
 #  R8 z one-hot per pair q; sum_{k=2 classes on q} n = sum_t t z[q,t]; and the V2(q)-V4(q-bar) bipartite graph is C4-free,
 #     so its edge count is <= |V4(q-bar)| + C(a_q, 2).
 #  Anchors: a mode-1 class anchored at a has the anchor pair A_a inside S; a mode>=2 class has every anchor pair inside S.
-import itertools
+import itertools, os
+R43=os.environ.get('R43')=='1'   # round 43 rows R9/R10 (opt-in)
 B=tuple(range(6)); Q=list(itertools.combinations(B,2)); FMAX=3
 def ftuples(k,w):
     out=[]
@@ -229,6 +230,33 @@ def model(p,anc,sb=False):
         for q in one:
             if q!=(0,2): ge((0,2),q)
         ge((3,4),(3,5)); ge((3,4),(4,5))
+    if R43:
+        # Round 43 (opt-in; appended after all other rows so old certificate row indices are unchanged).
+        # R9  neighbour budget. For branch i, the neighbour u_i is itself a root, so sum_{w in N3(u_i)} (p(w) - 1) = cp2(u_i) +
+        #     2 cp3(u_i) <= 2 (roster: cp2 <= 2, cp3 <= 1, never both). Each p=2 vertex y of v with i in A(y) = {i,j} gives z_j
+        #     (its parent in branch j) the extra parent y at u_i (base parent u_j); each x in N4(v) has f_x(i) parents at u_i
+        #     (its N3(v)-neighbours with a parent in branch i; one each, else C4). All these are distinct parent incidences at
+        #     distance 3 from u_i (girth 6), so  #{a : i in A_a} + sum_c (f_c(i) - 1)^+ n_c <= 2.   (cp3 anchors are not modelled,
+        #     so their contribution is omitted: weaker, still valid.)
+        # R10 anchor f-floor (cp3 = 0). A class anchored at an is adjacent to y_a for a in an, and y_a contributes 1 to f on each
+        #     branch of A_a, so f >= sum_{a in an} 1_{A_a} componentwise; classes violating it are empty.
+        for i in B:
+            na=sum(1 for a in range(cp2) if i in anc[a])
+            co=[(('n',ci),cl[3][cl[2].index(i)]-1) for ci,cl in enumerate(cls) if i in cl[2] and cl[3][cl[2].index(i)]>1]
+            row(('R9',i),co,None,2-na)
+        if cp3==0:
+            for ci,cl in enumerate(cls):
+                fl={}
+                for a in cl[4]:
+                    for j in anc[a]: fl[j]=fl.get(j,0)+1
+                if any((cl[3][cl[2].index(j)] if j in cl[2] else 0)<v for j,v in fl.items()): row(('R10',ci),[(('n',ci),1)],0,0)
+        # (appended last so R9/R10-only certificates keep their row indices)
+        # R12 budget at an anchor vertex y_a (A_a = {b,c}), Lemma 43.3: P(y_a) >= 1 + sum_{x ~ y_a, x in N4} sum_{t in A_a} (f_x(t) - 1)
+        #     (v has parents u_b, u_c in N2(y_a); each other N3(v)-neighbour y'' of x with parent z'' in B_t gives z'' the extra
+        #     parent y'' at y_a), and P(y_a) <= 2.  Classes adjacent to y_a are exactly those with a in an.
+        for a in range(cp2):
+            co=[(('n',ci),sum(cl[3][cl[2].index(t)]-1 for t in anc[a])) for ci,cl in enumerate(cls) if a in cl[4]]
+            row(('R12',a),[q for q in co if q[1]],None,1)
     # Finite upper bounds. n, e, z bounds are implied by R1 / R4+R1 / R8z and nonnegativity. The l bound is NOT implied by
     # the rows: it is the per-branch bound l_i <= cp2 + 2cp3 + e used by gen27 (round 27; agy ANSWER_37 Q2 calls it SOUND per
     # root under girth 6 and p <= 3). Not re-derived in round 37: listed as a trusted model fact.
