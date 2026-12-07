@@ -941,8 +941,16 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **r30/gen30.py:** gen28 with an exact D-budget. Sum over clean-surrounded y of wt(pattern) ≤ T = Σ(6 − m)(w − k), where wt = Σ_x Σ_{i∉S(x)} (m_x − 1 − c_i)^+ / m_x. This is sound because D_i(x) is at least the average need over the m_x neighbours of x, and Σ D ≤ T. The LP-mode run on the 27 cp = e = 0 residual profiles has started.
 
 ### 30.2 Plan for exportable certificates of the IP kills (plan only, not executed)
-1. **Independent re-encoding.** Write a fresh model directly from the proved statements (G1–G4, A1–A4, (★')), in a separate file that does not import gen27. Solve it with CP-SAT and keep its DRAT/LRAT-style proof log; CP-SAT can emit a proof for pure-SAT encodings only. A cheaper option is to compare the two models' infeasibility on every case. This guards against modelling errors that a shared model would hide.
+1. **Independent re-encoding.** Write a fresh model directly from the proved statements (G1–G4, A1–A4, (★')), in a separate file that does not import gen27. Solve it with CP-SAT, and check separately whether the installed CP-SAT can emit an independently checkable proof log. A cheaper option is to compare the two models' infeasibility on every case. This guards against modelling errors that a shared model would hide.
 2. **Certificates.** For each IP kill, export a branch tree whose leaves are LPs, each with an exact rational Farkas certificate (bb28 already does the leaf check), plus a small checker in pure Python Fractions.
    - bb28's plain depth-first search blew up on P3 (more than 50k nodes). Fixes to try: branch on CP-SAT's decisions, take the tree from HiGHS's own B&B log, or add strong valid cuts (Chvátal–Gomory with exact rational multipliers) so that most cases die at the root LP.
 3. **Priority.** Certify the kills that a closure argument actually needs first (support-relevant profiles from the final LP), not all 400+.
 - gen30's first run crashed with out-of-memory: a dense 466 × 713k matrix. It is now rebuilt with sparse rows and rerunning in LP mode on the 27 cp = e = 0 residual profiles.
+
+### 30.3 (09:14 PST) Status at report time
+- **gen30, LP mode:** the first of the 27 profiles has used about 10 CPU-minutes and has not finished. The model has 713k pattern variables.
+  - It needs a smaller formulation, for example patterns aggregated up to the stabiliser of the support data, or (B) imposed through x-level need variables instead of y-patterns. It keeps running in the background.
+- **(★) at e = 1 (my derivation; not yet used in code).** With a single lateral edge y1y2, the proof of (★) goes through unchanged for every pair (x,y) with y ∉ {y1,y2} and x ∉ N(y1) ∪ N(y2). The e = 0 assumption is used at exactly three places, and each needs y ∈ {y1,y2} or x adjacent to y1 or y2.
+  - So gen30 extends to e = 1 by allowing at most 2 + Σ_{x∈N(y1,y2)∩N4} (m_x − 1) ≤ 42 extra unconstrained y.
+- **cp2 families:** mode-1 types such as (3,2,3,1) have w = k but m = k − 1, so (★') needs m − 1 rather than k − 1. They also need β slack, which is nonzero only at y_a and its at most 8 siblings per p=2 vertex. So patterns must carry (S, m), and up to 9·cp2 exception y must be allowed. This is not built yet.
+- Theorem 1 beyond w ≤ 4 and Theorem 2 with (2,3,3) types (hand extensions) were not attempted this round. agy was unavailable (quota).
