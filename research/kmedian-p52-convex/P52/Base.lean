@@ -7,13 +7,14 @@ set_option linter.unusedVariables false
 
 namespace P52
 
-variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {V : Type*} [DecidableEq V]
 
-noncomputable def I (G : SimpleGraph V) (a b : V) : Finset V :=
-  univ.filter (fun w => G.dist a w + G.dist w b = G.dist a b)
+/-- The interval `I(a,b)` as a set (no finiteness needed). -/
+def I (G : SimpleGraph V) (a b : V) : Set V :=
+  {w | G.dist a w + G.dist w b = G.dist a b}
 
 def Medico (G : SimpleGraph V) (μ : V) : Prop :=
-  ∀ u v, u ≠ μ → v ≠ μ → u ≠ v → (I G μ u ∩ I G μ v ∩ I G u v).card = 1
+  ∀ u v, u ≠ μ → v ≠ μ → u ≠ v → ∃! w, w ∈ I G μ u ∩ I G μ v ∩ I G u v
 
 def K23free (G : SimpleGraph V) : Prop :=
   ∀ a b c1 c2 c3 : V, a ≠ b → c1 ≠ c2 → c1 ≠ c3 → c2 ≠ c3 →
@@ -54,8 +55,7 @@ variable {G : SimpleGraph V}
 
 lemma d1 {u v : V} (h : G.Adj u v) : G.dist u v = 1 := dist_eq_one_iff_adj.mpr h
 
-lemma mem_I {a b w : V} : w ∈ I G a b ↔ G.dist a w + G.dist w b = G.dist a b := by
-  simp [I]
+lemma mem_I {a b w : V} : w ∈ I G a b ↔ G.dist a w + G.dist w b = G.dist a b := Iff.rfl
 
 lemma POK.symm {P : V → Prop} {a b : V} (h : POK G P a b) : POK G P b a := by
   intro w hw; apply h w; rw [SimpleGraph.dist_comm (u := a), SimpleGraph.dist_comm (u := w) (v := b),
@@ -158,9 +158,8 @@ lemma layer_adj {u v : V} (h : G.Adj u v) :
       intro e; subst e
       have : G.dist v u = 0 := by rw [← h1]; simp
       exact huv ((dz hc).mp this).symm
-    have hcard := hμ u v hu hv huv
-    obtain ⟨w, hw⟩ := card_pos.mp (by omega : 0 < (I G μ u ∩ I G μ v ∩ I G u v).card)
-    simp only [mem_inter, mem_I] at hw
+    obtain ⟨w, hw, -⟩ := hμ u v hu hv huv
+    simp only [Set.mem_inter_iff, mem_I] at hw
     obtain ⟨⟨hw1, hw2⟩, hw3⟩ := hw
     rw [d1 h] at hw3
     have : G.dist u w = 0 ∨ G.dist w v = 0 := by omega
@@ -231,10 +230,9 @@ lemma meetUn {u v m1 m2 : V} (h1 : Meet G μ u v m1) (h2 : Meet G μ u v m2) : m
     have e1 : G.dist v m1 = 0 := by omega
     have e2 : G.dist v m2 = 0 := by omega
     exact ((dz hc).mp e1).symm.trans ((dz hc).mp e2)
-  have hcard := hμ u v hu hv huv
-  have m1m : m1 ∈ I G μ u ∩ I G μ v ∩ I G u v := by simp only [mem_inter, mem_I]; exact ⟨⟨a1, a2⟩, a3⟩
-  have m2m : m2 ∈ I G μ u ∩ I G μ v ∩ I G u v := by simp only [mem_inter, mem_I]; exact ⟨⟨b1, b2⟩, b3⟩
-  exact card_le_one.mp (by omega) _ m1m _ m2m
+  have m1m : m1 ∈ I G μ u ∩ I G μ v ∩ I G u v := ⟨⟨a1, a2⟩, a3⟩
+  have m2m : m2 ∈ I G μ u ∩ I G μ v ∩ I G u v := ⟨⟨b1, b2⟩, b3⟩
+  exact (hμ u v hu hv huv).unique m1m m2m
 
 lemma meetEx (u v : V) : ∃ m, Meet G μ u v m := by
   by_cases huv : u = v
@@ -243,9 +241,8 @@ lemma meetEx (u v : V) : ∃ m, Meet G μ u v m := by
   · subst hu; exact ⟨u, by simp [Meet]⟩
   by_cases hv : v = μ
   · subst hv; refine ⟨v, ?_⟩; simp [Meet, SimpleGraph.dist_comm]
-  have hcard := hμ u v hu hv huv
-  obtain ⟨m, hm⟩ := card_pos.mp (by omega : 0 < (I G μ u ∩ I G μ v ∩ I G u v).card)
-  simp only [mem_inter, mem_I] at hm
+  obtain ⟨m, hm, -⟩ := hμ u v hu hv huv
+  simp only [Set.mem_inter_iff, mem_I] at hm
   exact ⟨m, hm.1.1, hm.1.2, hm.2⟩
 
 lemma qual {u v m : V} (a b : ℕ) (hd : G.dist u v = a + b) (h1 : G.dist μ m + a = G.dist μ u)

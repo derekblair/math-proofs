@@ -1,4 +1,6 @@
-# lean v4.35.0, Mathlib 56a0058, fresh build 2026-12-07 13:36-13:38 PST
+# lean v4.35.0, Mathlib 56a0058, fresh build 2026-12-07 13:44-13:48 PST (general V, no Fintype)
 'P52.problem_5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
-# lean v4.33.1, Mathlib 0df444a, fresh build 2026-12-07 13:34-13:36 PST
+'P52.Fin.problem_5_2_fin' depends on axioms: [propext, Classical.choice, Quot.sound]
+# lean v4.33.1, Mathlib 0df444a, fresh build 2026-12-07 13:41-13:45 PST (general V, no Fintype)
 'P52.problem_5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P52.Fin.problem_5_2_fin' depends on axioms: [propext, Classical.choice, Quot.sound]

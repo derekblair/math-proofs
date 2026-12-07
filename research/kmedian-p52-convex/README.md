@@ -11,7 +11,7 @@ M. Yan, Y.-T. Xie, Z. Huang, S.-J. Xu, *Modularity and hypercube characterizatio
 
 **Answer: yes, for every k ≥ 1.** One medico vertex suffices:
 
-> **Theorem.** Let G be a finite connected graph with a vertex μ such that |I(μ,u) ∩ I(μ,v) ∩ I(u,v)| = 1 for all
+> **Theorem.** Let G be a connected graph (finite or infinite) with a vertex μ such that |I(μ,u) ∩ I(μ,v) ∩ I(u,v)| = 1 for all
 > distinct u, v ≠ μ. If G is not median and has no K_{2,4}, then G contains a convex K_{2,3} or a convex induced Q_3^-.
 
 The informal proof is in [PROOF.md](PROOF.md). Outline:
@@ -26,28 +26,36 @@ The informal proof is in [PROOF.md](PROOF.md). Outline:
 ## Statement fidelity
 * `Medico G μ` is Definition 3.1 of Hellmuth–Thekkumpadan Puthiyaveedu for distinct u, v ≠ μ (the omitted cases are
   trivial). A k-median graph (k ≥ 1) is connected and has a medico vertex, so the theorem covers every k ≥ 1.
-* `K24free` forbids *induced* K_{2,4}. Medico graphs are bipartite, so every K_{2,4} subgraph is induced and the two
-  readings coincide.
+* Medico graphs are bipartite, so a K_{2,4} *subgraph* is automatically induced; the subgraph reading gives the same
+  theorem.
 * `IsMedian G`: every triple u, v, w has exactly one vertex in I(u,v) ∩ I(v,w) ∩ I(u,w).
 * `IsQ` is an *induced* Q_3^- (9 edges, the other 12 pairs non-adjacent); `IsK23` is an induced K_{2,3}.
   `Convex G S`: I(a,b) ⊆ S for all a, b ∈ S. A convex vertex set induces a convex subgraph, as in the paper.
-* Finite (`Fintype V`) and connected (`G.Connected`) are hypotheses; the paper's graphs are finite and connected.
+* **Finiteness is not assumed.** Problem 5.2 (unlike Problem 5.1) does not say "finite", so the main theorem is
+  stated for an arbitrary vertex type `V` (intervals are `Set`s; `Medico` and `IsMedian` say "exactly one" via `∃!`).
+  `G.Connected` is a hypothesis; the paper notes (§2) that every k-median graph is connected.
+* For finite graphs, `P52.Fin.problem_5_2_fin` restates the theorem with `Finset` intervals and `card = 1`, and
+  derives it from the general one.
+* Paper §2: "A graph G is H-free if it contains no induced subgraph isomorphic to H", so `K24free` (no induced
+  K_{2,4}) is the paper's hypothesis verbatim.
 
 ## Lean
-Six modules in [`P52/`](P52), importing only Mathlib: `Base` (definitions, medico layer facts), `Conv` (convexity
-dispatch), `L1`, `L2` (quadrangle condition), `LM` (Lemma M), `Main`. No `sorry`, `axiom`, `native_decide` or
+Seven modules in [`P52/`](P52), importing only Mathlib: `Base` (definitions, medico layer facts), `Conv` (convexity
+dispatch), `L1`, `L2` (quadrangle condition), `LM` (Lemma M), `Main` (general theorem), `Fin` (finite restatement). No `sorry`, `axiom`, `native_decide` or
 `decide` on large data.
 
 ```lean
+-- V : Type*, [DecidableEq V]; no Fintype / Finite assumption
 theorem P52.problem_5_2 (hc : G.Connected) (hk : ∃ μ, Medico G μ) (hnm : ¬ IsMedian G) (hK24 : K24free G) :
     (∃ t x1 x2 x3 y12 y13 y23, IsQ G t x1 x2 x3 y12 y13 y23 ∧ Convex G {t, x1, x2, x3, y12, y13, y23}) ∨
     (∃ a b c1 c2 c3, IsK23 G a b c1 c2 c3 ∧ Convex G {a, b, c1, c2, c3})
 ```
 
-`#print axioms P52.problem_5_2` (last line of `Main.lean`; see [AXIOMS.txt](AXIOMS.txt)):
+`#print axioms` (last lines of `Main.lean` and `Fin.lean`; see [AXIOMS.txt](AXIOMS.txt)):
 
 ```
 'P52.problem_5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P52.Fin.problem_5_2_fin' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 A fresh sequential build (empty output directory, modules in dependency order) gave zero errors under two
@@ -61,12 +69,12 @@ The modules are not yet wired into `lean/lakefile.lean`. Compile them in depende
 ```
 cd lean      # Mathlib-enabled project (this repository's lean/, or any v4.33+ Mathlib checkout)
 R=$PWD/../research/kmedian-p52-convex; OUT=$(mktemp -d); mkdir -p $OUT/P52
-for m in Base Conv L1 L2 LM Main; do
+for m in Base Conv L1 L2 LM Main Fin; do
   lake env bash -c "LEAN_PATH=\$LEAN_PATH:$OUT lean --root=$R -o $OUT/P52/$m.olean $R/P52/$m.lean" || break
 done
 ```
 
-`SHA256SUMS` pins the six `.lean` files. Each module peaks below 1 GiB RSS (largest: `L2`, about 950 MiB).
+`SHA256SUMS` pins the seven `.lean` files. Each module peaks below 1 GiB RSS (largest: `L2`, about 950 MiB).
 
 ## Checks (consistency only; the Lean proof is the certificate)
 An exhaustive search with nauty `geng -cbq n` (connected bipartite graphs) piped into [`search/kmed52.c`](search/kmed52.c)
@@ -104,6 +112,14 @@ Gaps: client-rendered sites may hide unindexed claims; Google Scholar was not qu
 re-checked for this problem.
 
 ## Review status
+* **Self-review against the source (2026-12-07, 13:40–14:00 PST).** Re-read 2612.06800v1 (abstract, §1, §2
+  definitions, §5). Findings:
+  * The k-median definition (≥ k medico vertices, uniqueness for *all* u, v) implies our `∃ μ, Medico G μ`.
+  * "H-free" is defined as no *induced* H, matching `K24free`.
+  * "Convex Q_3^-" means G[S] ≅ Q_3^- with S convex; `IsQ` lists all 21 vertex pairs (9 edges, 12 non-edges), so it
+    is the induced Q_3^-, and `Convex` is the paper's I(u,v) ⊆ S.
+  * **Gap found and fixed:** the first version assumed `Fintype V`, but Problem 5.2 does not restrict to finite
+    graphs. The formalisation now has no finiteness assumption, and the finite form is a corollary.
 * **agy referee:** not done. The agy CLI quota is exhausted until about 12 Dec 2026, so no adversarial model review
   has been run on this proof.
 * **R-D Board review:** requested; pending.

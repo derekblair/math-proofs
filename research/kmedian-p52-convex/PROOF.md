@@ -70,7 +70,7 @@ own §3 argument (re-checked) and the medico facts (F),(M),(P),(P') (re-proved i
 ## Remarks on hypotheses
 * Medico ⇒ bipartite, so any K_{2,4} (resp. K_{2,3}) subgraph is automatically induced; the Lean statement
   excludes only *induced* K_{2,4}, which is therefore the same hypothesis.
-* Connectedness is assumed (k-median graphs are connected by definition). Finiteness is assumed (`Fintype V`).
+* Connectedness is assumed (k-median graphs are connected by definition). Finiteness is not used anywhere (the Lean proof has no `Fintype`/`Finite` assumption).
 * "Median" = every triple has exactly one median (`IsMedian`), equivalently every vertex is medico.
 * The Lean proof of L2 follows the paper's §3 route (Lemmas 3.1/3.2, Props 3.3/3.4) re-done from scratch
   (`P52/L2.lean`: `QC`, `prop33`, `QC_all`), then Lemma M (`P52/LM.lean`: `medEx`, `medUn`). No result of the paper

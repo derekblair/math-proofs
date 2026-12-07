@@ -7,7 +7,7 @@ set_option linter.unusedVariables false
 
 namespace P52
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+variable {V : Type*} [DecidableEq V] {G : SimpleGraph V}
 
 /-- Quadrangle condition rooted at `v` (`G` is `v`-meshed). -/
 def QC (G : SimpleGraph V) (v : V) : Prop :=

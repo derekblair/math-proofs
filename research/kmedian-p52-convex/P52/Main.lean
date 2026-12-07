@@ -15,14 +15,14 @@ set_option linter.unusedVariables false
 
 namespace P52
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+variable {V : Type*} [DecidableEq V] {G : SimpleGraph V}
 
 /-- Median graph: every triple has exactly one median. -/
 def IsMedian (G : SimpleGraph V) : Prop :=
-  ∀ u v w : V, (I G u v ∩ I G v w ∩ I G u w).card = 1
+  ∀ u v w : V, ∃! m, m ∈ I G u v ∩ I G v w ∩ I G u w
 
 /-- Convex vertex set. -/
-def Convex (G : SimpleGraph V) (S : Finset V) : Prop := ∀ a ∈ S, ∀ b ∈ S, I G a b ⊆ S
+def Convex (G : SimpleGraph V) (S : Set V) : Prop := ∀ a ∈ S, ∀ b ∈ S, I G a b ⊆ S
 
 /-- No induced `K_{2,4}`. -/
 def K24free (G : SimpleGraph V) : Prop :=
@@ -59,10 +59,9 @@ lemma isMedian (hK : K23free G) (hcube : Cube G) : IsMedian G := by
   have hQ := QC_all hc hμ hcube
   intro u v w
   obtain ⟨m, m1, m2, m3⟩ := medEx hc hμ hQ _ u v w rfl
-  refine Finset.card_eq_one.mpr ⟨m, Finset.eq_singleton_iff_unique_mem.mpr ⟨?_, ?_⟩⟩
-  · simp only [mem_inter, mem_I]; exact ⟨⟨m1, m2⟩, m3⟩
+  refine ⟨m, ⟨⟨m1, m2⟩, m3⟩, ?_⟩
   · intro m' hm'
-    simp only [mem_inter, mem_I] at hm'
+    simp only [Set.mem_inter_iff, mem_I] at hm'
     exact medUn hc hμ hQ hK _ u v w m' m rfl ⟨hm'.1.1, hm'.1.2, hm'.2⟩ ⟨m1, m2, m3⟩
 
 /-- Lemma A, oriented case. -/
@@ -175,7 +174,7 @@ lemma convK23 (hK24 : K24free G) {a b c1 c2 c3 : V} (K : IsK23 G a b c1 c2 c3) :
   have hq' : InK a b c1 c2 c3 q := by simpa [InK] using hq
   have := key p q hp' hq' w (mem_I.mp hw)
   unfold InK at this
-  simp only [mem_insert, mem_singleton]
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
   exact this
 
 /-- **Main theorem (Problem 5.2, affirmative).** -/
@@ -208,12 +207,12 @@ theorem main (hnm : ¬ IsMedian G) (hK24 : K24free G) :
     have hq' : InQ t x1 x2 x3 y12 y13 y23 q := by simpa [InQ] using hq
     have := L1 hc hμ hK hQ hinc p q hp' hq' w (mem_I.mp hw)
     unfold InQ at this
-    simp only [mem_insert, mem_singleton]
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
     exact this
 
 end main
 
-/-- Statement in the paper's terms: `G` is a (finite, connected) `k`-median graph, i.e. has a
+/-- Statement in the paper's terms: `G` is a connected (possibly infinite) `k`-median graph, i.e. has a
 medico vertex. -/
 theorem problem_5_2 (hc : G.Connected) (hk : ∃ μ, Medico G μ) (hnm : ¬ IsMedian G)
     (hK24 : K24free G) :

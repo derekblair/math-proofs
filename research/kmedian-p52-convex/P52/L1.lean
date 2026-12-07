@@ -7,7 +7,7 @@ set_option linter.unusedVariables false
 
 namespace P52
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+variable {V : Type*} [DecidableEq V] {G : SimpleGraph V}
 
 section med
 variable {μ : V} (hc : G.Connected) (hμ : Medico G μ)

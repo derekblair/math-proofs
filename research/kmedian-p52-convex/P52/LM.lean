@@ -7,7 +7,7 @@ set_option linter.unusedVariables false
 
 namespace P52
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+variable {V : Type*} [DecidableEq V] {G : SimpleGraph V}
 
 /-! ### Lemma M: meshed at every root + `K_{2,3}`-free ⇒ unique medians. -/
 section M
