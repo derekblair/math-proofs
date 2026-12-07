@@ -190,3 +190,9 @@ I checked, in order:
     - *C3's real requirement* is a piece-size lower bound, not bounded D. This agrees with my 13.1b computation. For pieces with |K| ≥ c₀(Δ/2)^{t−1}, the D-term is controlled by κ² (Neon 3(a)2).
     - *Generalized (t−1)-gon pieces:* by Feit–Higman, balanced thick ones exist only for t ∈ {4, 5, 7}. Pieces of girth ≤ 2t−4 are exponentially penalized through Lemma 2.2. The remaining window is girth-(2t−2) pieces with |K| ≪ (Δ/2)^{t−1}. Their existence is tied to the Erdős girth problem.
     - *Exponent c < 1/3:* this holds when δ ≡ 0, and when ζ ≡ 0 with transverse pieces; both give ε ≪ 2^{−5t/6}. In general there is an explicit c = 1/3 boundary model (α = 2^{t/3}ε, ρ = 2^{2t/3}ε, m = 2^{t/3}, ζ = ε/ρ on U). Two levers would break it: bounding δ² on U without the ζ penalty, and ‖DZ‖_F² ≪ m‖D‖_F².
+- **13.3 (17:22 PT).** I wrote my own exact check of Theorem 3.2's two-sided cancellation identity (`scripts/lat2t/thm32_check.py`, `logs13/`), on true and greedy cliques at t = 3 and 4 with random piece families. 6,000 checks, 0 violations; 483 edges carry nonzero root sets, and 17 have nonzero error terms.
+- **Round-13 bottom line.**
+  - The exact twin routing is proved impossible.
+  - The robust routing (M1/M3) is neither excluded nor constructed. No t = 4 graph above ratio 1 is known, so a construction would itself be new.
+  - H_mass is now a theorem when δ ≡ 0. In general it reduces to an L¹ bound on σ, or equivalently to breaking the explicit c = 1/3 boundary model (two named levers).
+  - **Next:** an L^∞-sensitive obstruction across three or more roots for the robust routing; a computer search at Δ ∈ {6, 7, 8} for t = 4 cliques above ratio 1; the L¹(σ) bound on U.
