@@ -113,7 +113,7 @@ def stage2(p,x,lhs,fmax,Cmax):
                     Aw=[sum(alpha[q] for q in INC[i]) for i in range(6)]
                     S=sum(alpha)+n4
                     BL=[sum(L[q] for q in INC[i]) for i in range(6)]
-                    for t in range(-max(A)-1, 2*n4+1):
+                    for t in range(-max(A)-Dtot-1, n4+1):
                         lo=[max(BL[i],A[i]+t) for i in range(6)]; hi=[A[i]+t+Dtot for i in range(6)]
                         if any(l>h for l,h in zip(lo,hi)): continue
                         r2=minsumR2(Aw,lo,hi,2*n4)

@@ -634,3 +634,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - Σc² is maximized exactly by DP, and ΣR² is minimized exactly by water-filling.
   - **Regression at k = 3:** 7 of the 8 Stage-1 survivors are infeasible and 1 is killed (−344.9); consistent with 20.2.
   - The k = 4 run (α₂ = 40, α₃ = 240, no Moon–Moser β charge) is in progress.
+- **21.3 (03:44 PT): k = 4 (1299), run in progress.**
+  - **My own Stage 1 at k = 4:** K₆ = 87, which matches. 4066 profiles survive. I use no Moon–Moser β charge, which I have not verified. Worst kill −0.18.
+  - **By N₃ type** (c_{p2}, c_{p3}, e): (0,0,0) 2463, (1,0,0) 1191, (0,0,1) 331, and 81 others.
+  - **Stage 2** (r21/g6_stage2.py) is running in parallel (r21/s2par.py, 120 s cap per profile). Early samples: a good fraction is infeasible, but some survive with margins of +50 to +230. Decoupling max Σc² from min ΣR² is loose for concentrated placements.
