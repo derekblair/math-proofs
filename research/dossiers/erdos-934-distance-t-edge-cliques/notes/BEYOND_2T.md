@@ -1104,3 +1104,22 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - agy's claimed kills for them: Theorem 1 Conclusion 1/2 (10, 18), Theorem 2 for (3,5,5) (22, 24), Proposition 4 ((3,1,3,2) is impossible at cp3 = 0: 34, 36, 39), and Theorem 5 Steps 3–4 (n_{m=2} counting via 3B and a mod-3 count with 433: 30, 33, 35, 37, 38, 40, 41).
   - **None of these are verified yet.** They are next.
 - gen34 non-(2,3,3) #0 ended **stalled** (the exact MIP hit its time cap without proof). That profile (line 23) is now dead by R = 2 anyway.
+
+## Round 36
+- **36.1 (11:45 PST): per-piece verification of agy ANSWER_35 residual pieces (my own, line by line).** Kill kind for every item: **hand proof.**
+  - **Theorem 5 Step 3 (lines 33, 35, 37): HOLDS.** For x ∈ D_i (i ∉ S(x)), the N₃(v)-neighbours of x lie in C_i ⊆ N₄(u_i), and the N₄(v)-neighbours lie in B_i ⊆ N₃(u_i) (clique rule). So m_{u_i}(x) = 6 − m_v(x), and Σ_i n_{m=4}(u_i) ≥ 3·n_{m=2}(v). Survivors have n_{m=4} ≤ 3, so n_{m=2} ∈ {8, 7, 7} dies. **Global; it depends on** lines 10, 18, 22, 24, 34, 36, 39 being killed first (no circularity: those are single-root kills).
+  - **Theorem 5 Step 4 (lines 30, 38, 40, 41): HOLDS.** Line 30 has c₆ = 1, P2same = 0 (e = 0) and Q2 = 0 (needs two p ≥ 2 vertices), with 7 vertices f = (2,1,1), so Σc₆(u_i) = 9. V2 roots have c₆ = 2 and n_{m=2} = 6, so every neighbour is in V1. Then 3|V1| = 6|V2| and |V1| + |V2| = 433 give 3 | 433, a contradiction. n111 = n222 = 0 checked.
+  - **Proposition 4 (lines 34, 36, 39): HOLDS.** w = Σ_{y∈N(x)∩N₃} p(y) ≤ m + cp-excess ≤ 2 at m = 1, cp₃ = 0, so (3,1,3,2) (w = 3) is impossible. This was an over-inclusion in gen27, which is harmless.
+  - **Theorem 1, w = 5 (lines 18, 10): HOLDS.** Line 18: 16 < 17. Line 10: d₀ = 1, S_r bounds 4/8 and 2/5, totals 14/21, Σ(6−m)Δ excluding x₀, x₅ = 9 < 14.
+  - **Theorem 2, (3,5,5) (lines 22, 24): HOLDS.** Line 22: n₄ = 15 < 16. Line 24: d₅ ∈ {0, 1} contradictions; d₅ = 2 gives x₅ ~ x₅*; the V2–V4 bipartite bound gives a single T; subcases give 3 ≥ 4 and 3 ≥ 6.
+- **36.2 (11:46 PST): agy adversarial referee (one interactive tmux session; notes/neon28/BRIEF_36_attack.md → ATTACK_36_agy.md).** It found no internal flaw in any piece.
+  - **Wording repairs, each checked by me:**
+    - Theorem 1 Step 3 and Theorem 3 should say "m_v ≤ 2", not "= 2". An m_v = 1 vertex contributes 0, so the bound is unaffected.
+    - Theorem 2 needs one sentence: x₅′ = x₅* forces S(x₅*) = [6] ∖ S(x₅), so d₅ = 2, and d₅ = 1 ⇒ x₅′ ≠ x₅*.
+  - **Load-bearing hypothesis (suspicion (e)), resolved in scope:** Theorems 3B and 5 need every vertex's profile in the list. "k = 4" is global (n = 437 − k), not a per-root filter, so the enumeration covers every root. The remaining dependence is the soundness of the enumeration caps and of the per-root kills; these are the computer-assisted items.
+- **36.3 (11:47 PST): g34_R0 independent check: UNDECIDED.** gen34 on lines 10/18/22/24 (first profile, 2455 classes) is still in column-generation phase 1 (it 13, phase-1 objective 165, falling; 568 s). It gives no verdict yet, so the single-root kills of those lines rest on the hand proofs only. It keeps running at OMP_NUM_THREADS=1.
+- **36.4: closure note notes/CLOSURE_1299.md written.** It covers the 6-regular H = G case at (4, 6), |E| ≤ 1296, with the full dependency chain. **Label: PARTIAL.** Blockers:
+  - The 233 IP kills have no exportable certificates.
+  - The 5 MARGIN kills need exact-rational checks.
+  - Enumeration completeness is computer-assisted (two independent codes agree).
+  - Scope: non-regular H and H ⊊ G (stability) are still OPEN, so general Δ = 6 is not closed.
