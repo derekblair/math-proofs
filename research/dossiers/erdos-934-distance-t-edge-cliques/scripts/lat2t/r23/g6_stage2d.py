@@ -42,6 +42,7 @@ def setup(p,fmax):
     T=E.get((3,4),0)+E.get((3,5),0)+E.get((3,6),0)+Q3b
     return dict(n4=n4,v2w=v2w,v2q=v2q,Dtot=(T+R)//3+X24+oth+C3+e,Dl4=Dl4,resid=resid,other=other,
                 dtot=E.get((2,5),0)+E.get((2,6),0))
+LAST=[]
 def stage2d(p,x,lhs,fmax,Cmax,node_cap=200000,beta=0):
     s=setup(p,fmax); n4=s['n4']; Dtot=s['Dtot']; v2w=s['v2w']; n2=len(v2w)
     qmin=min(s['v2q']) if s['v2q'] else 4
@@ -100,7 +101,10 @@ def stage2d(p,x,lhs,fmax,Cmax,node_cap=200000,beta=0):
                                 if not contrasts_ok(z,CR) or not leaf_ok(z,BP,[t]): return False
                                 fr6=sum((Aw[i]+fixed[i])**2 for i in range(6))
                                 need=(th2+F(fr6,2)-F(S*S,5))/2
-                                if not beta: return exists(alpha,L,fixed,need)
+                                if not beta:
+                                    r_=exists(alpha,L,fixed,need)
+                                    if r_: LAST[:]=[list(fixed),A,list(a),list(L),list(exists.bs)]
+                                    return r_
                                 # With beta: at each full b, charge -beta * tau(b) (Moon-Moser, per pair). The pruning above used tau = 0,
                                 # which is conservative.
                                 def leaf(cur):
@@ -113,7 +117,9 @@ def stage2d(p,x,lhs,fmax,Cmax,node_cap=200000,beta=0):
                                     th=sqlo(x['LB0'])-s['resid']-s['other']-Neps(p,Cmax)-sqhi(lhs2)
                                     if th<=0: return True
                                     return 2*cur-F(fr6,2)+F(S*S,5)>=th*th
-                                return exists(alpha,L,fixed,need,leaf=leaf)
+                                r_=exists(alpha,L,fixed,need,leaf=leaf)
+                                if r_: LAST[:]=[list(fixed),A,list(a),list(L),list(exists.bs)]
+                                return r_
                             j=len(fixed)
                             for bj in range(lo[j],hi[j]+1):
                                 if rec(fixed+[bj]): return True

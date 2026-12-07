@@ -670,15 +670,24 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - The Moon–Moser β charge in R10 had a factor-2 error. The corrected constant 2N_{≥4}/6 is proved.
   - **R11 not attempted.**
   - **Next:** re-derive neon28's strong 6-vertex balance and U_diff pair bound (R10 §4.2–4.3) and add them to my Stage 2. The remaining slack is in the window width Dtot, not in the E_bad maximization.
-- **23.1 (04:52 PT): branch balance re-derived from scratch (notes/BALANCE_23.md, r23/balance23.py, r23/g6_stage2d.py).**
+- **23.1 (04:48 PT): branch balance re-derived from scratch (notes/BALANCE_23.md, r23/balance23.py, r23/g6_stage2d.py).**
   - **Pooled excess cap E_i ≤ Cmax: PROVED** from Lemma 22.1. This is exactly what neon28's `3·min(Xov,2Cmax) − Xov` term needs.
   - **Wider allowances removed:** the additive X24/oth/bad-k3 spread allowances in Dtot are replaced by an M-pinned, exact interval-sum leaf test plus a prefix prune. Bad k = 3 vertices now have exact per-vertex contrast terms.
   - **Pair bound:** a two-sided KST cherry bound. It is identical to neon28's `L_kst`, which I re-proved.
   - **Regression:** all 8 k = 3 survivors are still killed.
   - **β = 15 rerun on all 5441 Stage-1 survivors (14 workers, 60 s cap):** at 1700 profiles the result is 581 surv / 1067 killed / 53 timeout, a 34% survival rate against 44% for r22.
-- **23.2 (04:52 PT): neon28's U_diff checked.**
+- **23.2 (04:48 PT): neon28's U_diff checked.**
   - Pair contrast: 6d_Q + 3Σ_{R meets Q} d_R ≤ Φ⁺ + 2(n4 − n2), with d_R = b_R − a_R.
   - Lower bound on the other pairs: d_R ≥ −v_R/2 (KST lemma, a finite check for a ≤ 13 with n2 ≤ 13 asserted), and d_R = b_R ≥ 0 for unoccupied pairs.
   - Together these give d_Q ≤ ⌊(4(n4 − n2) + 2Φ⁺ + 3V)/12⌋ = U_diff. **Sound.**
   - Φ⁺/Ψ⁺ are bounded by my per-term greedy maxima, the capped-Σc² Gram path (c_Q ≤ 2a + U_diff, R_i ≥ 2A_i + z_min, water-filling) is sound, and check_balance_strong is sound.
   - **No gap found in §4.2–4.3 so far.** A per-profile comparison of neon28 versus mine is running to locate where my relaxation is weaker.
+- **23.3 (04:59 PT): stage2d full β = 15 result:** 3406 killed, **1847 survive**, 188 time out, out of 5441. Round 22 had 2375 survivors. The gain comes from the pooled E_i ≤ Cmax, the M-pinned leaf test, and the exact bad-k3 contrasts.
+- **23.4 (05:03 PT): per-profile comparison with neon28 (r23/agy_perprof.py → /var/tmp/e934/r23_agy15.pkl, reproducing 4407 infeas / 635 killed / 399 surv).**
+  - I took profiles that neon28 calls infeasible and I keep, then tested my witness z = B − A against neon28's own z-contrast and check_balance_strong (r23/gapdiag*.py). **It passes them.**
+  - The difference is the V₂→V₄ edge lower bound. I used e_Q ≥ q_min·a_Q − (e25 + e26) **per pair**. neon28 uses a **joint** budget, e_Q ≥ 4a_Q − v_Q with Σ_Q v_Q ≤ V_tot = e25 + e26 + Σ_{V₂}(4 − q_x), and Pareto-minimal L tuples.
+  - **The joint budget is sound.** Each x ∈ V₂(Q) has q_x = 6 − m_x ≤ 4 edges into N₄, and at girth 6 these go only to V₄(Q) (the complement pair) or to k ∈ {5, 6} vertices.
+  - Examples my per-pair bound got wrong:
+    - A (2,6,6) vertex made q_min = 0, so L ≡ 0.
+    - With a = (5, 1, 1) and V_tot = 2, mine gave L = (9, 2, 2), but jointly L ∈ {(10,3,3), (10,4,2), (10,2,4), (9,4,4)}.
+  - Implemented in r23/g6_stage2e.py (Ltuples). The τ charge stays per-pair with e_Q ≥ 4a_Q − V_tot, which is conservative. The k = 3 regression still kills all 8. The full β = 15 run is in progress.
