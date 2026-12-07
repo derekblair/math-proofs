@@ -1,0 +1,2 @@
+# Addendum to BRIEF_KGLPLAN.md (coordinator, 2026-11-30 09:57 PST)
+If a complete self-contained proof of the Woodall special case is not achievable, do NOT stop: find the cheapest self-contained substitute (e.g. a weaker Turán-type bound for C_{2k}-free graphs on n <= 4k-1 vertices that still closes Wall 1, possibly at a slightly higher threshold), prove it completely in PROOF_R1.md, and plan it as M2. State the resulting f(k) honestly.
