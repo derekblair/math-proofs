@@ -24,3 +24,32 @@
   it 22 heur phase1 121.699476 cols 26400 new 1200 minrc -3.59 944s
   it 23 heur phase1 117.204651 cols 27600 new 1200 minrc -2.88 986s
   it 24 heur phase1 116.466574 cols 28800 new 1200 minrc -3.25 1036s
+  it 25 heur phase1 89.355940 cols 30000 new 1200 minrc -2.55 1077s
+  it 26 heur phase1 65.229404 cols 31200 new 1200 minrc -3.84 1118s
+  it 27 heur phase1 62.839599 cols 32400 new 1200 minrc -3.55 1168s
+  it 28 heur phase1 43.574069 cols 33600 new 1200 minrc -2.88 1209s
+  it 29 heur phase1 17.455874 cols 34800 new 1200 minrc -2.5 1249s
+  it 30 heur phase1 15.584495 cols 36000 new 1200 minrc -2.63 1294s
+  it 31 heur phase1 13.009078 cols 37200 new 1200 minrc -2.43 1338s
+  it 32 heur phase1 3.190445 cols 38400 new 1200 minrc -1.93 1390s
+  it 33 heur phase1 2.545379 cols 39600 new 1200 minrc -1.73 1483s
+  it 34 heur phase1 1.649955 cols 40800 new 1200 minrc -1.8 1539s
+  it 35 heur phase1 1.202130 cols 42000 new 1200 minrc -1.91 1609s
+  it 36 heur phase1 0.497271 cols 43200 new 1200 minrc -2.14 1660s
+  it 37 heur phase1 0.235680 cols 44400 new 1200 minrc -1.23 1715s
+26 feasible 38 1732s 4 (((2, 3, 3, 0), 3), ((2, 4, 4, 0), 1), ((4, 4, 4, 0), 13), ((4, 5, 5, 0), 1))
+  classes 1570 vars 1570 geometries 130 heur multisets 2268630 NW 6 2s
+  it 0 heur phase1 396.000000 cols 0 new 1200 minrc -6 21s
+  it 1 heur phase1 335.033333 cols 1200 new 1200 minrc -6 42s
+  it 2 heur phase1 228.922917 cols 2400 new 1200 minrc -5.94 65s
+  it 3 heur phase1 202.942081 cols 3600 new 1200 minrc -6 85s
+  it 4 heur phase1 173.071611 cols 4800 new 1200 minrc -5.73 105s
+  it 5 heur phase1 170.971137 cols 6000 new 1200 minrc -4.63 125s
+  it 6 heur phase1 169.941247 cols 7200 new 1200 minrc -5.08 144s
+  it 7 heur phase1 162.574825 cols 8400 new 1200 minrc -4.34 163s
+  it 8 heur phase1 155.119943 cols 9600 new 1200 minrc -3.74 183s
+  it 9 heur phase1 113.317730 cols 10800 new 1200 minrc -4.09 201s
+  it 10 heur phase1 86.723942 cols 12000 new 1200 minrc -3.18 220s
+  it 11 heur phase1 55.813665 cols 13200 new 1200 minrc -4 242s
+  it 12 heur phase1 46.907573 cols 14400 new 1200 minrc -4.55 266s
+  it 13 heur phase1 41.106649 cols 15600 new 1200 minrc -3.68 290s

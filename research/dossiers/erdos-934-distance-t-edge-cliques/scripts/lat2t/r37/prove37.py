@@ -8,7 +8,7 @@ from scipy.sparse import csr_matrix, hstack, identity
 from vmodel37 import model, anchor_reps
 from verify37 import leaf_ok
 OUT='/var/tmp/e934/r37/certs'; os.makedirs(OUT,exist_ok=True)
-PRIO={'z':0,'n':1,'l':2,'e':3}
+PRIO=dict(zip(os.environ.get('PRIO','znle'),range(4)))
 def mats(rows,nv):
     eq=[k for k,r in enumerate(rows) if r[2] is not None]; ubr=[k for k,r in enumerate(rows) if r[2] is None]
     def M(ix):
@@ -60,7 +60,8 @@ def prove(p,anc,cap):
 if __name__=="__main__":
     grp=sys.argv[1]; i0,i1,cap=int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4])
     D=json.load(open('profiles37.json'))
-    for i in range(i0,min(i1,len(D[grp]))):
+    only=[int(a) for a in os.environ.get('ONLY','').split(',') if a]
+    for i in (only or range(i0,min(i1,len(D[grp])))):
         f=os.path.join(OUT,'%s_%03d.json.gz'%(grp,i))
         if os.path.exists(f): continue
         p=D[grp][i]; reps,_=anchor_reps(p['cp2']); t0=time.time(); trees={}; info=[]

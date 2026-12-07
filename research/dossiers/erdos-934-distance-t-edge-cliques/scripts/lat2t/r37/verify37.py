@@ -1,5 +1,7 @@
 # Round 37 STANDALONE VERIFIER (pure Python: fractions, gzip, json; no solver, no numpy).
-# Usage: python3 verify37.py profiles37.json CERTDIR [group]   (group in ip, margin-none)
+# Usage: python3 verify37.py profiles37.json CERTDIR ip   (group 'ip' = the 191 IP-only kills; exit code 0 iff ALL verified)
+# Hardened after agy's round-37 review (ANSWER_37 Q4/Q5): integer split points enforced, row indices range-checked,
+# multipliers must be strings, missing certificate files count as failures, NaN/Infinity rejected.
 # For profile p and every anchor tuple (15^cp2 of them, S6-reduced via an explicit permutation to a certified rep),
 # rebuild the model with vmodel37 and walk the certificate tree:
 #   branch node  {"v": j, "s": s, "L": left, "R": right}: left subtree has x_j <= s, right has x_j >= s+1 (x integer).
@@ -13,6 +15,7 @@ from vmodel37 import model, anchor_reps
 def leaf_ok(rows,L,U,y):
     c={}; Ub=Fr(0)
     for r,s in y.items():
+        if not (isinstance(r,str) and r.isdigit() and int(r)<len(rows)) or not isinstance(s,str): return False
         w=Fr(s); name,co,lo,hi=rows[int(r)]
         if w==0: continue
         if w>0:
@@ -34,10 +37,13 @@ def walk(rows,L,U,node,st):
     while stack:
         L,U,nd=stack.pop()
         if any(L[j]>U[j] for j in range(len(L))): st['empty']+=1; continue
+        if not isinstance(nd,dict): return False
         if 'y' in nd:
-            if not leaf_ok(rows,L,U,nd['y']): return False
+            if set(nd)!={'y'} or not isinstance(nd['y'],dict) or not leaf_ok(rows,L,U,nd['y']): return False
             st['leaves']+=1; continue
+        if set(nd)!={'v','s','L','R'}: return False
         j,s=nd['v'],nd['s']
+        if type(j) is not int or not (0<=j<len(L)) or type(s) is not int: return False
         U1=list(U); U1[j]=min(U[j],s); L2=list(L); L2[j]=max(L[j],s+1)
         stack.append((L,U1,nd['L'])); stack.append((L2,U,nd['R']))
     return True
@@ -53,12 +59,14 @@ def check_profile(p,cert):
     return True,'ok',st
 if __name__=="__main__":
     D=json.load(open(sys.argv[1])); cd=sys.argv[2]; grp=sys.argv[3] if len(sys.argv)>3 else 'ip'
-    ok=0; tot=0
+    def bad_const(c): raise ValueError('non-finite constant '+c)
+    ok=0; tot=len(D[grp]); missing=[]
     for i,p in enumerate(D[grp]):
         f=os.path.join(cd,'%s_%03d.json.gz'%(grp,i))
-        if not os.path.exists(f): continue
-        tot+=1; cert=json.load(gzip.open(f,'rt'))
+        if not os.path.exists(f): missing.append(i); print(i,'FAIL missing certificate'); continue
+        cert=json.load(gzip.open(f,'rt'),parse_constant=bad_const)
         if cert.get('profile')!=p: print(i,'FAIL profile mismatch'); continue
         r,msg,st=check_profile(p,cert['trees'])
         ok+=r; print(i,'OK' if r else 'FAIL',msg,st,flush=True)
-    print('VERIFIED',ok,'of',tot,'certificate files')
+    print('VERIFIED',ok,'of',tot,'profiles in group',grp,'; missing',missing)
+    sys.exit(0 if ok==tot else 1)

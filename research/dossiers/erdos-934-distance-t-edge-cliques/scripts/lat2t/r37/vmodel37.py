@@ -30,7 +30,11 @@ def model(p,anc):
     T=[((1,1,1,0),p['n111']),((2,2,2,0),p['n222']),((3,3,3,0),p['n333'])]+[(tuple(t),c) for t,c in p['types']]
     T=[(t,c) for t,c in T if c]
     cp2,cp3,ee,lam2=p['cp2'],p['cp3'],p['e'],p['lam2']
-    E={tuple(a):b for a,b in p['E']}
+    E={tuple(sorted(a)):b for a,b in p['E']}
+    # Guards for the facts R3/R6/anchor rules rely on (agy ANSWER_37 Q1): enumeration never has cp2 and cp3 together,
+    # cp2 = 2 forces lam2 = 0 (L3 budget at delta = 12), modes are 0..3, mode 3 only with cp3.
+    assert not (cp2 and cp3) and cp2<=2 and cp3<=1 and (cp2<2 or lam2==0)
+    assert all(t[3] in (0,1,2,3) and (t[3]!=3 or cp3) and (t[3] not in (1,2) or cp2) for t,c in T)
     cls=[]
     for ti,(t,c) in enumerate(T):
         md=t[3]
@@ -86,7 +90,9 @@ def model(p,anc):
         row(('R8a',qi),[(('n',ci),1) for ci in V2]+[(('z',qi,t),-t) for t in range(n2+1)],0,0)
         es=[('e',min(i,j),max(i,j)) for i in V2 for j in V4 if ('e',min(i,j),max(i,j)) in ix]
         if es: row(('R8c',qi),[(k,1) for k in es]+[(('n',j),-1) for j in V4]+[(('z',qi,t),-(t*(t-1)//2)) for t in range(n2+1)],None,0)
-    # Finite upper bounds, each implied by the rows and nonnegativity (so adding them loses no real root):
+    # Finite upper bounds. n, e, z bounds are implied by R1 / R4+R1 / R8z and nonnegativity. The l bound is NOT implied by
+    # the rows: it is the per-branch bound l_i <= cp2 + 2cp3 + e used by gen27 (round 27; agy ANSWER_37 Q2 calls it SOUND per
+    # root under girth 6 and p <= 3). Not re-derived in round 37: listed as a trusted model fact.
     cnt={ti:c for ti,(t,c) in enumerate(T)}
     ub=[]
     for k in keys:

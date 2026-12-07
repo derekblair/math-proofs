@@ -1139,3 +1139,16 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - cmp37.py: its rows match gen27.build as signature multisets on 20 sampled profiles (0 diffs).
   - verify37.py is the standalone checker. It uses only fractions, walks the B&B tree, and checks every leaf for exact Farkas infeasibility (with an integer-rounding strengthening when c is integral). It also covers all 15^cp2 anchor tuples via explicit S6 maps.
   - prove37.py is the HiGHS B&B prover that writes the trees (gzip JSON, /var/tmp/e934/r37/certs).
+- **37.3 (12:10 PST): checkpoint.**
+  - **MARGIN-only (5): all re-killed by stage2f at β = 15 with exactness assertions** (r37/margin37.py, /var/tmp/e934/r37/margin37.log). lhs, LB0, resid, other and Neps are all int or Fraction, and stage2f, the DP and the √ bounds use only integers, Fractions and isqrt brackets. These are summed-margin kills, valid in the corrected closure scheme (37.0), so no per-root certificate is needed.
+  - **IP-only (191):** prove37 has written 119 certificates so far, and **117 of 117 pass the standalone verifier** (pure python3, no numpy/scipy). Four profiles (63, 155, 169, 170) hit the 20k-node cap; they are being retried with cap 120k and n-first branching. Certificates are gzip JSON in /var/tmp/e934/r37/certs (about 50 KB each).
+  - **agy review of the verifier (notes/neon28/ANSWER_37_agy.md), checked by me:**
+    - The model rows R1–R8 are SOUND per root on this data.
+    - **Two real verifier holes**, both fixed:
+      - a non-integer split point s let a 2-node tree "certify" any model (I reproduced the spoof; it is now rejected);
+      - missing certificate files were silently skipped; they now count as FAIL, with a nonzero exit code.
+    - Hardening: row indices are range-checked, multipliers must be strings, and NaN/Infinity are rejected.
+    - Guards added to vmodel37: never cp2 and cp3 together, cp2 = 2 ⇒ λ2 = 0, mode/anchor consistency, E keys sorted.
+    - A comment was corrected: l_i ≤ cp2 + 2cp3 + e is a model fact (from gen27), not implied by the rows.
+    - These changes do not alter the rows on this data; the re-verification of all files with the hardened verifier is running.
+  - agy's Task B (stability brainstorm, UNVERIFIED) is in the same file.
