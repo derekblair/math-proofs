@@ -50,7 +50,10 @@ def master(phase):
     Aub=hstack([C(-G),C((ng,2*neq)),-identity(ng)]).tocsr()
     beq=np.zeros(neq); beq[nr-1]=1.0
     cvec=np.concatenate([[(-mu[cols[c][0]] if phase==2 else 0.0) for c in range(m)],(PEN if phase==2 else 1.0)*np.ones(2*neq+ng)])
-    r=linprog(cvec,A_eq=Aeq,b_eq=beq,A_ub=Aub,b_ub=np.zeros(ng),bounds=(0,None),method='highs')
+    # phase 2: artificials fixed at 0 (phase 1 ended with a feasible restricted master, and adding columns keeps it feasible),
+    # so the RMP is the true restricted LP and its duals are exact (no penalty box).
+    bnds=[(0,None)]*m+([(0,None)]*(2*neq+ng) if phase==1 else [(0,0)]*(2*neq+ng))
+    r=linprog(cvec,A_eq=Aeq,b_eq=beq,A_ub=Aub,b_ub=np.zeros(ng),bounds=bnds,method='highs')
     return r,m,neq
 # init: price at u=0
 ud_s=np.zeros(nd); us_s=np.zeros(ns); v_s=np.zeros(ng)
@@ -65,6 +68,13 @@ def add(cands):
         if k>=NADD: break
     return k
 add(sorted(out,key=lambda t:-t[0]))
+if os.environ.get('INIT'):
+    D0=pickle.load(open(os.environ['INIT'],'rb'))
+    for j,y in D0['cols']:
+        key=(j,tuple(np.round(y,9)))
+        if key in seen: continue
+        seen.add(key); cols.append((j,y)); r_,v_=colvec(j,y); CR.append(r_); CV.append(v_)
+    print("INIT: loaded",len(D0['cols']),"columns; total",len(cols),flush=True)
 t0=time.time(); hist=[]; phase=1; zero=np.zeros(len(mu)); stab_set=False
 for it in range(1,MAXIT+1):
     r,m,neq=master(phase)
@@ -97,7 +107,7 @@ for it in range(1,MAXIT+1):
     cand.sort(key=lambda t:-t[0]); k=add(cand)
     hist.append((it,zr,art,best_ub))
     print("it %d P2 cols %d RMP %.4f art %.3g | UB(sep) %.4f %s | best UB %.4f | added %d (posrc %d) %.0fs"%(it,m,zr,art,ub,tag,best_ub,k,len(cand),time.time()-t0),flush=True)
-    pickle.dump(dict(cols=cols,x=r.x[:m],labs=LSET,idx=idx,best_ub=best_ub,stab=(ud_s,us_s,v_s),hist=hist),open('/var/tmp/e934/r40_cg.pkl','wb'))
+    pickle.dump(dict(cols=cols,x=r.x[:m],labs=LSET,idx=idx,best_ub=best_ub,stab=(ud_s,us_s,v_s),hist=hist),open(os.environ.get('OUTPKL','/var/tmp/e934/r40_cg.pkl'),'wb'))
     if best_ub<0: print("CLOSES: true LP bound < 0",flush=True); break
     if art<1e-9 and best_ub-zr<TOL: print("CONVERGED",flush=True); break
     if k==0 and tag=='null': ALPHA=max(0.0,ALPHA-0.25); print("  no new columns; alpha ->",ALPHA,flush=True)
