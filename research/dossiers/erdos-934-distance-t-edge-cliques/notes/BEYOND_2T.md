@@ -511,3 +511,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - **Regime D2 (D_max = O(1) plus global ζ_max ≤ 2/t³):** agy's Neumann-series argument. Status: SKETCH-CHECKED. I did not re-derive its constants.
     - **Without either hypothesis it stays a GAP.** Agy's K_{Δ/2,Δ/2} blocks in S∖Γ give an obstruction to the method.
   - **Net:** Thm 1.3 and Thm 16.1′ remain conditional on (P). (D) can now be discharged by adding girth ≥ 2t − 5 near U (or D_max = O(1) plus ζ_max ≤ 2/t³) to the hypotheses.
+- **17.5 (21:20 PT): Δ = 6 at t = 4, my own work (notes/DELTA6_17.md).**
+  - **PROVED:** |E| > 1296 forces j = 6. The R6.2 certificates give ≤ 1223 for j ≤ 5.
+  - **PROVED (hand, from the equality analysis of R6.1):** |E| ≤ 1310. Equality at 1311 would force a distance-regular graph with array {6,5,5,5; 1,1,1,3} on 437 vertices. That graph cannot exist: its 8-cycle count would be 163875/4, and its eigenvalue multiplicities are not integers (script and log are in scripts/lat2t/r17/).
+  - **Δ = 6 stays OPEN** (1310 vs 1296). Closing it needs a stability argument.
