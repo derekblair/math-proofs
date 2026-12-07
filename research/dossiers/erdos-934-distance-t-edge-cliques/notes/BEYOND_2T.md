@@ -1268,3 +1268,15 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - `cg41` (box step, |u−uc| ≤ 20 on the duality and symmetry rows, box columns in the primal) is running as the one big job, about 1.5 GB under the 8 GB cap. **Best true Lagrangian bound so far: UB = 277.72.** This is valid for any dual vector, but it is still weak (round 38's coarser pair LP had optimum +88.76).
   - The exact c6≥1 split and the refined-margin re-solve wait on a converged master. **No LP closure claimed.**
 - **1299: OPEN.**
+
+## Round 41
+
+### 41.0 Board peer review (thread c03248eb, read via the board CLI)
+- Brian (_14) and Cleveland (_15) found the root CG cut rule sound: "floor rule sound even for negative coefficients since x≥0; ... sequential derived rows valid by induction". Cleveland adds that every bound must be a genuine model bound. This is covered by `indep_ub` (40.1); the only trusted bound is l ≤ cp2+2cp3+e.
+- Both accept the per-root lower rows (S3/D4/D1) using only e(v)=0 and N5(v)=∅ over the full pre-margin roster; N5(u_i)=∅ is not needed. Brian's argument: the 6−k_v(x) missed branches, each z forced into B_i, m_{u_i}(x) = 6−m_v(x). This, 40.1's N5 check and the exact Farkas rays cover the review items.
+- The round 40 symmetry steps (g / g1) were posted at _18. **No review of them yet.**
+
+### 41.1 The pair LP as one compact LP (`r41/lp41.py`)
+- I aggregated the neighbour vectors y over **groups**: same label plus identical local-row data. The local rows are homogeneous and identical within a group, so this is an **exact reformulation** (split back proportionally), not a relaxation. It gives a true LP optimum with no column generation.
+- (c6,e) labels: 14 labels, 713 groups, 192k columns. Solved in 6 s with HiGHS IPM: **max Σπ·Mub = +87.52**. The round 38 per-profile pair LP gave +88.76; the difference comes from the refined Mub values now in r38_mub.pkl. Support: 96127 (line 1, Mub 122.7), 276254 (cp2=2, Mub 176.3), 172976, 275707, 172070, 132466.
+- Incremental refinements are running in sequence as the one big job under the 8 GB cap: n4 (131 labels, 14,405 groups, 2.07M columns, 10.6M nnz), then n1, then n4+n1.

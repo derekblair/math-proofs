@@ -27,6 +27,45 @@ def ftuples(k,w):
     return out
 G1_REPS={0:[(0,1)],1:[(0,1),(0,2),(2,3)]}
 G1_BLOCKS={(0,(0,1)):[[0,1],[2,3,4,5]],(1,(0,1)):[[0,1],[2,3,4,5]],(1,(0,2)):[[3,4,5]],(1,(2,3)):[[0,1],[2,3],[4,5]]}
+
+# ---- Round 41: decomposition by the FULL k=2 pair vector a = (a_q)_q (orbit representatives under H = Stab(anchors)) ----
+def _H(cp2):
+    import itertools as it
+    if cp2==0: return list(it.permutations(B))
+    return [pm for pm in it.permutations(B) if {pm[0],pm[1]}=={0,1}]
+_PM={}
+def _pmap(pm):
+    if pm not in _PM: _PM[pm]=[Q.index(tuple(sorted((pm[x],pm[y])))) for x,y in Q]
+    return _PM[pm]
+def _act(a,pm):  # (pm.a)_{pm(q)} = a_q
+    out=[0]*15; mp=_pmap(pm)
+    for k in range(15): out[mp[k]]=a[k]
+    return tuple(out)
+def _vectors(n2):
+    def rec(k,left):
+        if k==14: yield (left,); return
+        for v in range(left+1):
+            for rest in rec(k+1,left-v): yield (v,)+rest
+    return rec(0,n2)
+_AREP={}
+def avec_reps(n2,cp2):
+    """All orbit representatives (lexicographic minimum image) of a-vectors with sum n2 under H. Complete by construction."""
+    if (n2,cp2) not in _AREP:
+        # every vector is visited; each unseen vector's whole H-orbit is generated and marked; the orbit minimum is its rep
+        H=_H(cp2); seen=set(); reps=[]
+        for a in _vectors(n2):
+            if a in seen: continue
+            orb={_act(a,pm) for pm in H}; seen|=orb; reps.append(min(orb))
+        _AREP[(n2,cp2)]=sorted(reps)
+    return _AREP[(n2,cp2)]
+def avec_blocks(a,cp2):
+    """Blocks on which Stab_H(a) is the FULL symmetric group product (else [] = no sorting rows)."""
+    from math import factorial
+    St=[pm for pm in _H(cp2) if _act(a,pm)==tuple(a)]
+    orb=sorted({tuple(sorted({pm[i] for pm in St})) for i in B})
+    prod=1
+    for o in orb: prod*=factorial(len(o))
+    return [list(o) for o in orb if len(o)>1] if prod==len(St) else []
 def model(p,anc,sb=False):
     """Returns (vars, rows, ub). vars: list of keys. rows: list of (name, {var_index: int}, lo, hi) with lo/hi int or None."""
     T=[((1,1,1,0),p['n111']),((2,2,2,0),p['n222']),((3,3,3,0),p['n333'])]+[(tuple(t),c) for t,c in p['types']]
@@ -92,7 +131,18 @@ def model(p,anc,sb=False):
         row(('R8a',qi),[(('n',ci),1) for ci in V2]+[(('z',qi,t),-t) for t in range(n2+1)],0,0)
         es=[('e',min(i,j),max(i,j)) for i in V2 for j in V4 if ('e',min(i,j),max(i,j)) in ix]
         if es: row(('R8c',qi),[(k,1) for k in es]+[(('n',j),-1) for j in V4]+[(('z',qi,t),-(t*(t-1)//2)) for t in range(n2+1)],None,0)
-    if isinstance(sb,tuple) and sb[0]=='g1':
+    if isinstance(sb,tuple) and sb[0]=='ga':
+        # Round 41: subproblem "a-vector = a0" for an orbit representative a0 (avec_reps); every real root maps by some
+        # element of H to a root whose a-vector is a representative, so the representatives cover all cases. Stab_H(a0) still
+        # acts; when it is a full product of symmetric groups on its point orbits (avec_blocks), sort g inside each orbit.
+        a0=tuple(sb[1]); assert a0 in avec_reps(n2,cp2) and ((cp2==0 and tuple(anc)==()) or (cp2==1 and tuple(map(tuple,anc))==((0,1),)))
+        for qi_ in range(15):
+            if a0[qi_]<=n2: row(('SBa',qi_),[(('z',qi_,a0[qi_]),1)],1,1)
+        FREE={(1,1,1,0),(2,2,2,0),(3,3,3,0)}
+        def g(i): return [(('n',ci),cl[3][cl[2].index(i)]) for ci,cl in enumerate(cls) if i in cl[2] and cl[1] not in FREE]
+        for ch in avec_blocks(a0,cp2):
+            for a_,b_ in zip(ch,ch[1:]): row(('SBg',a_,b_),g(b_)+[(k,-v) for k,v in g(a_)],None,0)
+    elif isinstance(sb,tuple) and sb[0]=='g1':
         # Round 40: DECOMPOSITION by the k=2 pair vector + orbital step, for profiles with exactly ONE k=2 vertex (n2 = 1,
         # counting n222). Let H = stabiliser of anc (S6 if cp2 = 0; Sym{0,1} x Sym{2..5} if cp2 = 1, anc = ((0,1),)). The k=2
         # vertex has some support q; H maps q to one orbit representative (G1_REPS[cp2]), so the problem splits into one

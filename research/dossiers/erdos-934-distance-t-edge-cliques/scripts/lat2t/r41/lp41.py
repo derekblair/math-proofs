@@ -1,0 +1,83 @@
+# Round 41: the pair LP as ONE compact LP (no column generation), with neighbour labels refined incrementally.
+# Same per-root facts as r38/lp38p.py and r38/cg39.py, but the per-profile neighbour vectors y[p,.] are aggregated over
+# GROUPS: profiles with the same label and the same local-row data (c6, Xlo, Xhi, e=0?, R, D4, D1 as used). The local rows are
+# homogeneous and identical inside a group, so sum_{p in g} y[p,.] satisfies them with Lambda_g = sum_{p in g} pi_p, and any
+# group solution splits back proportionally: the aggregated LP has exactly the same optimum (an exact reformulation).
+#   vars: pi_p (all 182,513 profiles), y[g,L] >= 0.
+#   rows: duality + normalisation (pi), aggregated 7LP/6fwd/6rev/3Bagg/S3agg (pi) >= 0;
+#         per group: sum_L y = 6 Lam;  (2c6+Xlo) Lam <= sum c6(L) y <= (2c6+Xhi) Lam;
+#                    e(g)=0: sum e(L) y = R Lam;  [n4 in labels] sum n4(L) y >= D4 Lam;  [n1 in labels] sum n1(L) y >= D1 Lam;
+#         symmetry: for labels a<b: sum_{g: lab a} y[g,b] = sum_{g: lab b} y[g,a].
+# LABELS env: comma list from c6,e,n4,n1 (c6 and e always). SPLIT env: profile roster ids that get their own exact label.
+import sys, os, time, pickle, numpy as np
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','r38'))
+src=open('lp38.py').read(); src=src[:src.index("G=np.array(rows,dtype=float)")]
+sys.argv=[sys.argv[0]]; exec(src)
+from scipy.optimize import linprog
+from scipy.sparse import coo_matrix
+F=set(os.environ.get('LABELS','c6,e').split(','))|{'c6','e'}
+SPLIT=set(int(a) for a in os.environ.get('SPLIT','').split(',') if a)
+n=len(idx)
+c6=np.array([P[i]['cp2']+3*P[i]['cp3'] for i in idx]); ee=np.array([P[i]['e'] for i in idx])
+def nm(c,m): return sum(v for t,v in c.items() if t[1]==m)
+n4=np.array([nm(c,4) for c in TC]); n1=np.array([nm(c,1) for c in TC])
+def labf(j):   # label "value vector" (c6,e,n4,n1) restricted to F; split profiles get their own label
+    base=(int(c6[j]),int(ee[j]),int(n4[j]) if 'n4' in F else None,int(n1[j]) if 'n1' in F else None)
+    return ('P',int(idx[j]))+base if int(idx[j]) in SPLIT else ('L',-1)+base
+LABS=[labf(j) for j in range(n)]; LSET=sorted(set(LABS),key=str); LI={L:k for k,L in enumerate(LSET)}; nL=len(LSET)
+Lc6=[L[2] for L in LSET]; Le=[L[3] for L in LSET]; Ln4=[L[4] for L in LSET]; Ln1=[L[5] for L in LSET]
+Xlo=[csum(P[i],0) for i in idx]; Xhi=[csum(P[i],1)+3*comb(P[i]['e'],2)+comb(P[i]['cp2']+P[i]['cp3'],2)+comb(P[i]['cp3'],2) for i in idx]
+Rv=[R(c) for c in TC]
+D4=[sum(v*(6-t[0]) for t,v in c.items() if t[1]==2) for c in TC]; D1=[sum(v*(6-t[0]) for t,v in c.items() if t[1]==5) for c in TC]
+def gk(j):
+    e0=ee[j]==0
+    return (LI[LABS[j]],int(c6[j]),Xlo[j],Xhi[j],e0,Rv[j] if e0 else 0,D4[j] if (e0 and 'n4' in F) else 0,D1[j] if (e0 and 'n1' in F) else 0)
+groups={}
+for j in range(n): groups.setdefault(gk(j),[]).append(j)
+G=list(groups); ngp=len(groups)
+print("labels",sorted(F),"split",len(SPLIT),"nL",nL,"groups",ngp,"y vars",ngp*nL,flush=True)
+NV=n+ngp*nL
+def yv(g,L): return n+g*nL+L
+ri=[];ci=[];vv=[];lo=[];hi=[]; r=[0]
+def addrow(cols,vals,l,h):
+    k=r[0]; ri.extend([k]*len(cols)); ci.extend(cols); vv.extend(vals); lo.append(l); hi.append(h); r[0]+=1
+Acsr=A.tocsr()
+for rr in range(Acsr.shape[0]):
+    st,en=Acsr.indptr[rr],Acsr.indptr[rr+1]; addrow(Acsr.indices[st:en].tolist(),Acsr.data[st:en].tolist(),b[rr],b[rr])
+for k in range(len(rows)):
+    nzj=[j for j in range(n) if rows[k][j]]; addrow(nzj,[float(rows[k][j]) for j in nzj],0,np.inf)
+allL=list(range(nL))
+for g,key_ in enumerate(G):
+    js=groups[key_]; la,c6g,xl,xh,e0,Rg,D4g,D1g=key_
+    yc=[yv(g,L) for L in allL]
+    addrow(yc+js,[1.0]*nL+[-6.0]*len(js),0,0)
+    c6c=[yv(g,L) for L in allL if Lc6[L]]; c6w=[float(Lc6[L]) for L in allL if Lc6[L]]
+    addrow(c6c+js,c6w+[-(2*c6g+xl)]*len(js),0,np.inf); addrow(c6c+js,c6w+[-(2*c6g+xh)]*len(js),-np.inf,0)
+    if e0:
+        addrow([yv(g,L) for L in allL if Le[L]]+js,[float(Le[L]) for L in allL if Le[L]]+[-float(Rg)]*len(js),0,0)
+        if 'n4' in F: addrow([yv(g,L) for L in allL if Ln4[L]]+js,[float(Ln4[L]) for L in allL if Ln4[L]]+[-float(D4g)]*len(js),0,np.inf)
+        if 'n1' in F: addrow([yv(g,L) for L in allL if Ln1[L]]+js,[float(Ln1[L]) for L in allL if Ln1[L]]+[-float(D1g)]*len(js),0,np.inf)
+byl={}
+for g,key_ in enumerate(G): byl.setdefault(key_[0],[]).append(g)
+nsym=0
+for a in range(nL):
+    for bb in range(a+1,nL):
+        ga=byl.get(a,[]); gb=byl.get(bb,[])
+        if not ga and not gb: continue
+        addrow([yv(g,bb) for g in ga]+[yv(g,a) for g in gb],[1.0]*len(ga)+[-1.0]*len(gb),0,0); nsym+=1
+M=coo_matrix((vv,(ri,ci)),shape=(r[0],NV)).tocsr(); lo=np.array(lo); hi=np.array(hi); del ri,ci,vv
+print("LP rows",M.shape[0],"cols",NV,"nnz",M.nnz,"sym rows",nsym,flush=True)
+c=np.zeros(NV); c[:n]=-mu
+eq=(lo==hi); ub_=np.isfinite(hi)&~eq; lb_=np.isfinite(lo)&~eq
+from scipy.sparse import vstack as svstack
+t0=time.time()
+res=linprog(c,A_eq=M[eq],b_eq=lo[eq],A_ub=svstack([M[ub_],-M[lb_]]).tocsr(),b_ub=np.concatenate([hi[ub_],-lo[lb_]]),bounds=(0,None),method=os.environ.get('METHOD','highs-ipm'))
+print("status",res.status,res.message,"%.0fs"%(time.time()-t0),flush=True)
+if res.status==0:
+    print("PAIR41 [%s split=%d] max sum pi Mub = %.4f"%(','.join(sorted(F)),len(SPLIT),-res.fun),flush=True)
+    x=res.x[:n]; sup=sorted([(x[j],j) for j in range(n) if x[j]>1e-9],reverse=True)
+    for w,j in sup[:20]:
+        i=idx[j]; p=P[i]; print("  %.4f Mub %.1f"%(w,mu[j]),i,(p['cp2'],p['cp3'],p['e'],p['lam2']),p['n111'],p['n222'],p['types'],'lab',LABS[j][2:],flush=True)
+    print("SUPPORT_C6POS",','.join(str(idx[j]) for w,j in sup if c6[j]>=1))
+    tag=os.environ.get('TAG','x')
+    pickle.dump(dict(F=sorted(F),split=sorted(SPLIT),obj=-res.fun,x=res.x[:n],idx=idx,yeq=res.eqlin.marginals,yub=res.ineqlin.marginals),open('/var/tmp/e934/r41_lp_%s.pkl'%tag,'wb'))
