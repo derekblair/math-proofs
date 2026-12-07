@@ -12,7 +12,7 @@ import gen27
 from ortools.sat.python import cp_model
 P=pickle.load(open('/var/tmp/e934/r21_prof4.pkl','rb')); keep=pickle.load(open('/var/tmp/e934/r24_s2e_alive_keys.pkl','rb'))
 L={key(p):p for p in P if key(p) in keep}
-TL=float(sys.argv[2])
+TL=float(sys.argv[2]) if __name__=="__main__" else 120.0
 def ancs(p):
     perms=list(itertools.permutations(range(6))); seen=set(); out=[]
     for anc in itertools.product(gen27.Q,repeat=p['cp2']):

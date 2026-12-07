@@ -9,6 +9,7 @@ from scipy.optimize import linprog
 from scipy.sparse import lil_matrix
 from collections import Counter
 from g6_enum import key
+sys.path.insert(0,'../r29'); import thm29
 P=pickle.load(open('/var/tmp/e934/r21_prof4.pkl','rb')); alive=pickle.load(open('/var/tmp/e934/r24_dual_alive.pkl','rb'))
 M1=pickle.load(open('/var/tmp/e934/r27_M1.pkl','rb'))
 surv1=[i for i in range(len(P)) if M1[i]>=0]; random.Random(2).shuffle(surv1)
@@ -32,7 +33,7 @@ def R(p): return sum(n*(6-t[1])*(t[0]-3) for t,n in tc(p).items())
 def starkill(p):
     n=p['n222']
     return p['cp2']==p['cp3']==p['e']==0 and p['n111']==0 and all(t==(4,4,4,0) for t,c in p['types']) and n>0 and not (n>=15 and n%5==0)
-idx=[i for i in alive if not starkill(P[i]) and key(P[i]) not in dead_keys]
+idx=[i for i in alive if not starkill(P[i]) and not thm29.thm1(P[i]) and not thm29.thm2(P[i]) and key(P[i]) not in dead_keys]
 print("profiles",len(alive),"after per-root exclusions",len(idx),flush=True)
 TC=[tc(P[i]) for i in idx]
 pairs=sorted({tuple(sorted([t,(t[1],t[0],t[2])])) for c in TC for t in c if t[0]!=t[1]})
@@ -51,5 +52,7 @@ print("status",res.status,res.message)
 if res.status==0:
     print("max sum pi Mub = %.4f"%(-res.fun))
     sup=sorted([(res.x[j],j) for j in range(len(idx)) if res.x[j]>1e-9],reverse=True)
-    for w,j in sup[:12]:
-        i=idx[j]; p=P[i]; print("  %.4f Mub %.1f g7 %d g6 %d st %s"%(w,mu[j],g7[j],g6[j],ST.get(i,'s1kill')),(p['cp2'],p['cp3'],p['e'],p['lam2']),p['n111'],p['n222'],p['types'])
+    for w,j in sup[:40]:
+        i=idx[j]; p=P[i]
+        if '--keys' in sys.argv: print("KEY",repr(key(p)))
+        print("  %.4f Mub %.1f g7 %d g6 %d st %s"%(w,mu[j],g7[j],g6[j],ST.get(i,'s1kill')),(p['cp2'],p['cp3'],p['e'],p['lam2']),p['n111'],p['n222'],p['types'])

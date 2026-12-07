@@ -887,3 +887,21 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - So far 171 of 340 profiles are **infeasible in CP-SAT as well**, with 0 disagreements.
 - **bb28 on P3:** hit its 50,001-node cap after 957 s, with 24,963 leaves exactly certified. The tree is too large to finish, so P3 is now covered by HiGHS (two encodings) plus the CP-SAT check.
 - **agy:** the single tmux session agy26 has been briefed with notes/neon28/BRIEF_29_agy.md, covering Family A (cp = e = 0) and Family B (cp2 ≥ 1). Its answer is pending.
+
+### 29.2 (08:39 PST) CP-SAT confirms all 340 IP kills; agy Theorems 1 and 2 verified; residual down to 45
+- **cpsat29 FINAL:** all 340 zrun/zrunB kills are **INFEASIBLE in CP-SAT as well** (exact integer arithmetic, a different solver from HiGHS), with 0 disagreements.
+  - Caveat: both solvers read the same gen27 model, so a modelling error would be shared. The model's constraints are the proved items listed in gen27/gen_exact.
+  - Kills made after this point are confirmed inside loop29.
+- **agy ANSWER_29** (notes/neon28/ANSWER_29_agy.md). I verified Theorems 1 and 2 line by line. Theorem 3 is not yet checked or used.
+  - **(★')** is the rewrite of (★) with D_i(x) = Σ_{x'∈N(x)∩N4} δ_{x'}(i), using the clique rule to get f_{x'}(i) = 1 + δ.
+  - I checked that (★) also holds when cp2 > 0, with β exactly as defined.
+  - **Theorem 1 (VERIFIED).** Hypotheses: e = 0, cp3 = 0, all w ≤ 4, and some (2,4,4) vertex x0. Then n_{w=4} ≥ 17 − cp2. If cp2 = 0, also Σ(6−m)Δ ≥ 20 (≥ 28 when f = (3,1)).
+    - Steps checked: D_i(x0) = 0 because x0's N4-neighbours have k ≥ 4 = w. Each p(y_r) = 1 and the parents z_r are distinct. B = Σβ ≤ cp2, since each p=2 vertex is counted at most once.
+    - The bounds (1) and (2) at each y_r give a_{w=4}(r) ≥ 4 − B_r. The A_r are disjoint.
+    - The equality case forces j' ∉ S(x) and D_{j'}(x) ≥ 3 − f_{x0}(j'). The double count over A excludes x0 (no triangles).
+  - **Theorem 2 (VERIFIED).** Hypotheses: cp = e = 0, and the only types are (2,2,2), (3,3,3), (3,4,4), (4,4,4). Then n_(3,4,4) ∉ {1,2,3,4}.
+    - I checked (4), Lemma 2a (all four cases), Lemma 2b (all five cases), Case A including the |W| = 4 pigeonhole step, and Case B for K2, P3, P4 and 2K2 with the Type I/II split.
+  - **r29/thm29.py** implements both filters. Among the duality-alive profiles, Theorem 1 kills 3726 and Theorem 2 kills 244.
+- **Merged residual (r28/merge28.py):** 463 of 508 killed. By first kill kind: 232 IP (HiGHS + CP-SAT), 200 HAND-T1, 24 HAND-T2, 5 MARGIN, 2 FARKAS.
+  - **45 remain:** 28 with cp = e = 0, 9 with cp2 = 2, 4 with e = 1, 4 with cp2 = 1. A few have not been processed by zrun yet.
+- **loop29** (column generation, before the Theorem 1/2 filters were added): the LP max fell from 491 to 274 to 246. Its next iterations pick up the filters.

@@ -9,6 +9,7 @@ import pickle,sys,os,random,json
 sys.path.insert(0,'../r21')
 from collections import Counter
 from g6_enum import key
+sys.path.insert(0,'../r29'); import thm29
 P=pickle.load(open('/var/tmp/e934/r21_prof4.pkl','rb')); keep=pickle.load(open('/var/tmp/e934/r24_s2e_alive_keys.pkl','rb'))
 M1=pickle.load(open('/var/tmp/e934/r27_M1.pkl','rb'))
 surv1=[i for i in range(len(P)) if M1[i]>=0]; random.Random(2).shuffle(surv1)
@@ -22,6 +23,8 @@ def isP12(p):
 for k,p in L.items():
     if isP12(p): V[k].append('FARKAS')
     if starkill(p): V[k].append('HAND')
+    if thm29.thm1(p): V[k].append('HAND-T1')
+    if thm29.thm2(p): V[k].append('HAND-T2')
 src=[('/var/tmp/e934/r26_gen.pkl','LPKILL'),('/var/tmp/e934/r27_zrun.pkl','IP'),('/var/tmp/e934/r27_zrunB.pkl','IP'),('/var/tmp/e934/r28_gen28.pkl','IP28')]
 for f,tag in src:
     if os.path.exists(f):
