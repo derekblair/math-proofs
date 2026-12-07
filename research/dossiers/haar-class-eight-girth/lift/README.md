@@ -52,3 +52,16 @@ python3 verify27.py packed27.txt
 ```
 
 The packed code is obtained from Peter's pinned projection enumerator by writing fingerprints at the leaves and reconstructing the full endpoints in matching buckets. The C++ compiler used was g++ 14.2.0. The depth-27 roster's SHA256, the counts, and the exact/dyadic cases are checked by the Python replay. This supplement has not been Lean-verified or independently reviewed.
+
+## Depth 28: all sixteen longer examples have girth at least 58
+
+The exact 28-edge half-path census has 402,653,184 projected paths and 6,522 complete endpoint collision pairs. It uses 16 temporary shards keyed by the top four bits of the same deterministic fingerprint. Equal endpoints therefore share a shard, and each repeated fingerprint is rechecked in full. Replaying at depth 24 matches the original 138 exact pairs. At depth 28 the set of 20 forbidden lift parameters is unchanged from depth 27, so all sixteen longer examples have no cycles of length ≤56 and have girth at least 58. The eight verbatim C54 witnesses keep exact girth 54, and all 24 retain least dyadic length 64. The depth-28 computation has not been Lean-verified.
+
+```sh
+g++ -O3 -std=c++17 -Wall -Wextra shard.cpp -o shard
+mkdir -p scratch-shards
+./shard 28 scratch-shards/d28 > shard28.txt
+python3 verify28.py shard28.txt
+```
+
+This shard implementation writes about 4.8 GB of temporary binary records and releases each completed shard; peak live record memory is about 300 MB rather than 4.8 GB. This is a memory reduction, not a time-complexity or best-known performance claim.
