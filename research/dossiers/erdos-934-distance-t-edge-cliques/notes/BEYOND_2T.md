@@ -496,3 +496,18 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Correction to rounds 15–16:** KMP (arXiv 2607.02698) disproved the CCJK t = 3 conjectures, including the upper asymptotic clause at t = 3 (liminf h₃/Δ³ ≥ 253/225). The upper clause is open only for t ≥ 4, so "equivalent to a counterexample" applies for t ≥ 4 only.
   - **VERIFIABLE CLAIM:** CCJK Prop 13 / R6.1 at (3, 4) gives |E| ≤ 70, so h₃(4) ≤ 71 directly. With KMP's O₄ (re-checked: scripts/lat2t/r17/o4.py) this gives h₃(4) = 71, and R6.1 is tight at (3, 4). The Lean corollary is queued behind the disk gate.
 - **17.3 (21:16 PT): 't ≥ 4' wording fixed.** LOG 16.0 and COLLAR_15 §4/§7 now say the 'counterexample to an open conjecture' reading applies for t ≥ 4 only, because the t = 3 upper clause is false (KMP 2026). The COLLAR_15 parenthetical 'known constructions have ratio ≤ 1' was also corrected.
+- **17.4 (21:19 PT): R7, closing (P) and (D). Agy (neon26) analysed both; I reviewed the result (notes/neon26/R7.md).**
+  - **(P): NOT closed.** Gap (P) stays a GAP. Thm 1.3, Thm 16.1′ and the general uses of ρm ≤ O(2^t tε) in NEON_21/22 stay **CONDITIONAL on (P)**.
+    - **Multiplicity route fails.** Bounded root-degree only caps m(x) by b_max·Δ^{t−1}: distinct pieces containing x have disjoint root sets, but nothing better follows. Agy's model M-ov has collision walks shared by Ω(m) pieces. That rules out the multiplicity and disjoint-witness routes *relative to the listed constraints*.
+    - **Labelling correction:** agy labelled raw (P) "FALSE". That is an overclaim; the model shows only that (P) does not follow from the constraints we have. I relabelled it as a GAP / method limit.
+    - **A weaker sufficient condition (agy, plausible; NOT independently re-derived by me):** bounded walk-overlap μ_walk ≤ poly(t) would restore Σ_F|K| ≤ O(μ_walk·2^t tε)|S| with no exponent loss.
+    - **Union-bound bypass, Prop R7.1:** it gives α ≤ O(2^t t³ε^{(3−θ)/2}). That only closes at ε ≪ 2^{−10t/(3(3−θ))}, i.e. 2^{−10t/9} at θ = 0, which does **not** beat 2^{−t}. I checked this exponent algebra by hand and it is correct.
+  - **(D): closed only under extra hypotheses.** It is NOT closed unconditionally.
+    - **Exact identities (I verified them independently: scripts/lat2t/r17/verify_green_r7.py, 480 exact integer-matrix checks on random non-regular graphs, 0 failures):**
+      - the non-regular NB recurrence W_k = AW_{k−1} − (D_H − I)W_{k−2}, checked against brute-force walk counts;
+      - Green's formula Δ_k = q_k(A) − W_k = −Σ_{j=0}^{k−2} U_j(A)ΛW_{k−2−j}, where Λ = ΔI − D_H.
+    - **Tree operator bound:** ‖U_j(A_T)‖ ≤ (j + 1)(Δ − 1)^{j/2} on trees of max degree ≤ Δ. I checked it on 200 random trees.
+    - **Regime D1 (local girth ≥ 2t − 5 at the roots in U, any ζ):** ‖Δ_{t−1}Z̃‖_F² = O(Mt⁵ε)Δ^{2t−2}. I checked the localisation step (girth ≥ 2t − 5 makes B_{t−3} minus the edges inside N_{t−3} a tree) and the Δ^{t−1} scaling by hand. **PROVED** under that added hypothesis, with no exponent loss in Thm 1.3 or Thm 16.1′.
+    - **Regime D2 (D_max = O(1) plus global ζ_max ≤ 2/t³):** agy's Neumann-series argument. Status: SKETCH-CHECKED. I did not re-derive its constants.
+    - **Without either hypothesis it stays a GAP.** Agy's K_{Δ/2,Δ/2} blocks in S∖Γ give an obstruction to the method.
+  - **Net:** Thm 1.3 and Thm 16.1′ remain conditional on (P). (D) can now be discharged by adding girth ≥ 2t − 5 near U (or D_max = O(1) plus ζ_max ≤ 2/t³) to the hypotheses.
