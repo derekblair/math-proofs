@@ -1,6 +1,6 @@
 # Likelihood-ratio order for shifted rank windows and endpoint-anchor cross-product inequalities
 
-December 7, 2026. A consequence of the independently reviewed [GeneralShiftedWindowCoupling.md](GeneralShiftedWindowCoupling.md): the marginal rank comparison in two translated constrained word spaces strengthens from stochastic order to **monotone likelihood-ratio order**. This proves the exact Brightwell–Felsner–Trotter cross-product inequality for arbitrary-width posets with a global minimum as the first anchor (or global maximum as the last anchor), and additionally an isolated first or last anchor. It also gives a more general family conditional on multiple marked spacings. This is a substantial restricted CPC theorem, not the unrestricted CPC or 1/3–2/3 conjecture. Related prior work: [Chan–Pak–Panova, On the cross-product conjecture for the number of linear extensions](https://arxiv.org/abs/2306.09240), [width-two theorem](https://arxiv.org/abs/2104.09009), and [Virtanen's single-mark prefix coupling](https://arxiv.org/abs/2610.25227). No literature priority claim.
+December 7, 2026. A consequence of the independently reviewed [GeneralShiftedWindowCoupling.md](GeneralShiftedWindowCoupling.md): the marginal rank comparison in two translated constrained word spaces strengthens from stochastic order to **monotone likelihood-ratio order**. This proves the exact Brightwell–Felsner–Trotter cross-product inequality for arbitrary-width posets with a global minimum as the first anchor (or global maximum as the last anchor), and additionally a first or last anchor with a constant insertion window (including isolated anchors). It also gives a more general family conditional on multiple marked spacings. This is a substantial restricted CPC theorem, not the unrestricted CPC or 1/3–2/3 conjecture. Related prior work: [Chan–Pak–Panova, On the cross-product conjecture for the number of linear extensions](https://arxiv.org/abs/2306.09240), [width-two theorem](https://arxiv.org/abs/2104.09009), and [Virtanen's single-mark prefix coupling](https://arxiv.org/abs/2610.25227). No literature priority claim.
 
 ## 1. The general one-coordinate likelihood-ratio theorem
 
@@ -94,7 +94,27 @@ This proves exact CPC for an isolated first anchor x, and by duality for an isol
 
 `node isolated-anchor-cpc-replay.cjs` exactly checked 10,000 random Q posets (3–9 elements): 169,256 tail-sum CPC identities, 38,598 strict, and 764,954 nonlocal two-row summands, all nonnegative and equal to the stated expansion.
 
-## 5. Exact replay
+## 5. Generalization: constant insertion-window anchor
+
+Let x be a first anchor such that, for every extension of Q=P−x, the exact allowable insertion slots for x form the SAME integer interval [a,b]. The interval need not be a singleton and x need not be isolated. This occurs, for instance, if Q is an ordinal sum A ⊕ M ⊕ B, all A precedes x, all B succeeds x, and x is incomparable with M; then [a,b]=[|A|+1,|A|+|M|+1]. Empty blocks are permitted.
+
+In Q the same insertion calculation gives
+
+    F(k,l)=sum_{i=k+a−1}^{k+b−1} C(i,l),
+
+where C is the two-marker rank-gap matrix of Q (zero outside its range). All rows of C are ordered by the nonlocal likelihood-ratio inequality from Section 4. Sliding sums preserve this cross-product property: write L=C(k+a−1,·), H=C(k+b,·), M as the sum of common rows in between. The old row sum is L+M and the new row sum M+H (if a=b the common sum is zero). For gap values l<l', the difference of the cross-products expands into
+
+    [M(l)L(l')−L(l)M(l')]
+    +[H(l)M(l')−M(l)H(l')]
+    +[H(l)L(l')−L(l)H(l')],
+
+each term nonnegative by summing the pairwise ordered-row inequalities. This proves exact CPC for constant insertion-window first anchors, and dually for last anchors. It includes global and isolated anchors, and permits genuine multi-position anchors with predecessor and successor constraints.
+
+A related automatic-order case: if x is minimal and every successor of x is y or z, or lies above y or z in Q, then its relations are redundant in every counted extension with x<y<z. Isolating x does not change F(k,l) for k,l≥1, and the isolated-anchor theorem applies. The dual statement holds for z maximal with all predecessors below the earlier markers. No claim is made for arbitrary nonconstant, order-dependent insertion windows.
+
+`node constant-insertion-anchor-cpc-replay.cjs`: 5,760 randomly generated qualifying instances, including 2,272 with genuinely nontrivial constant insertion intervals other than the full interval. Literal full-poset counts agreed with the sliding-sum formula in every instance; 156,142 exact CPC comparisons, 10,013 strict, no failures.
+
+## 6. Exact replay
 
 `node shifted-window-rank-mlr-replay.cjs`:
 - 21,822 feasible random heterogeneous-window pairs (orders 2–8), including 1,662 instances with an interior tight block.
