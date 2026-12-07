@@ -371,3 +371,9 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - Thm 15.7 (mine): the same crowding with Y_λ = {r_u ≥ λΔ}, λ = √ζ_u, gives Σ r_u² ≤ (η_u + 2√ζ_u)ζ_uΔ^{t+1}. So (C-leak) is also o(ζ_u).
   - **Conditional Thm 15.8:** M-rep-type collars are excluded asymptotically if every collar root u has R₁(u) ⊆ S_good (G1) and the (w−m) channel is O(tε)Δ^{t+1} (G2).
   - **Remaining gaps:** G1 (corridor-fed collars, shown consistent with DS/F1/F2) and G2 (the ζ-part of L1(e)). Sent to agy as R3.
+- **15.4 (19:49 PT): the capped-out Cayley families are finished (target 3). NEGATIVE.**
+  - **Root cause:** these families never ran in round 14, because of a bug. The family-list argument was split on ',' and every name with a comma, such as 'AGL(1,29)', was broken. The fix is a ';' separator, so no extra pruning was needed. I reran them with 320 s per family under ulimit -v 4 GB (scripts/lat2t/search15/).
+  - **Best incompatible-pair fraction over S:**
+    - Δ = 7: AGL(1,29) 0.206, AGL(1,31) 0.262, PGL(2,7)×Z₃ 0.307.
+    - Δ = 8: PSL(2,13) 0.178, PGL(2,11) 0.250, SL(2,11) 0.237, AGL(1,37) 0.247, PSL(2,11)×Z₂ 0.258.
+  - No family comes near a full clique. With round 14, all 26 listed Cayley families at Δ = 6, 7, 8 are now done, best 0.163 (S₅×Z₆).
