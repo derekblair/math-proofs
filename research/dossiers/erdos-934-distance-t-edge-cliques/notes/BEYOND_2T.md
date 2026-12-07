@@ -670,3 +670,15 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - The Moon–Moser β charge in R10 had a factor-2 error. The corrected constant 2N_{≥4}/6 is proved.
   - **R11 not attempted.**
   - **Next:** re-derive neon28's strong 6-vertex balance and U_diff pair bound (R10 §4.2–4.3) and add them to my Stage 2. The remaining slack is in the window width Dtot, not in the E_bad maximization.
+- **23.1 (04:52 PT): branch balance re-derived from scratch (notes/BALANCE_23.md, r23/balance23.py, r23/g6_stage2d.py).**
+  - **Pooled excess cap E_i ≤ Cmax: PROVED** from Lemma 22.1. This is exactly what neon28's `3·min(Xov,2Cmax) − Xov` term needs.
+  - **Wider allowances removed:** the additive X24/oth/bad-k3 spread allowances in Dtot are replaced by an M-pinned, exact interval-sum leaf test plus a prefix prune. Bad k = 3 vertices now have exact per-vertex contrast terms.
+  - **Pair bound:** a two-sided KST cherry bound. It is identical to neon28's `L_kst`, which I re-proved.
+  - **Regression:** all 8 k = 3 survivors are still killed.
+  - **β = 15 rerun on all 5441 Stage-1 survivors (14 workers, 60 s cap):** at 1700 profiles the result is 581 surv / 1067 killed / 53 timeout, a 34% survival rate against 44% for r22.
+- **23.2 (04:52 PT): neon28's U_diff checked.**
+  - Pair contrast: 6d_Q + 3Σ_{R meets Q} d_R ≤ Φ⁺ + 2(n4 − n2), with d_R = b_R − a_R.
+  - Lower bound on the other pairs: d_R ≥ −v_R/2 (KST lemma, a finite check for a ≤ 13 with n2 ≤ 13 asserted), and d_R = b_R ≥ 0 for unoccupied pairs.
+  - Together these give d_Q ≤ ⌊(4(n4 − n2) + 2Φ⁺ + 3V)/12⌋ = U_diff. **Sound.**
+  - Φ⁺/Ψ⁺ are bounded by my per-term greedy maxima, the capped-Σc² Gram path (c_Q ≤ 2a + U_diff, R_i ≥ 2A_i + z_min, water-filling) is sound, and check_balance_strong is sound.
+  - **No gap found in §4.2–4.3 so far.** A per-profile comparison of neon28 versus mine is running to locate where my relaxation is weaker.
