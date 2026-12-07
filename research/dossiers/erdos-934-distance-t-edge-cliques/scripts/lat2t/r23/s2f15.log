@@ -5,3 +5,5 @@ rerun 588 Counter({'surv': 366, 'timeout': 222})
 75 {('surv', 'surv'): 45, ('timeout', 'timeout'): 22, ('timeout', 'killed'): 8, ('surv', 'killed'): 1}
 100 {('surv', 'surv'): 62, ('timeout', 'timeout'): 26, ('timeout', 'killed'): 12, ('surv', 'killed'): 1}
 125 {('surv', 'surv'): 82, ('timeout', 'timeout'): 28, ('timeout', 'killed'): 15, ('surv', 'killed'): 1}
+150 {('surv', 'surv'): 97, ('timeout', 'timeout'): 31, ('timeout', 'killed'): 22, ('surv', 'killed'): 1}
+175 {('surv', 'surv'): 113, ('timeout', 'timeout'): 33, ('timeout', 'killed'): 28, ('surv', 'killed'): 2}
