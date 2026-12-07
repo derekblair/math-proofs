@@ -165,7 +165,7 @@ I checked, in order:
 ## LOG (round 13; checkpointed after each sub-step because the host interrupts often)
 - **13.1 (16:16–16:59 PT).** Interactive agy session neon22 (brief `BRIEF_E934_22`) finished, and I closed it. Report: NEON_E934_22.md; scripts in `scripts/neon22/`. I have not yet verified its claims; review follows in 13.2+.
 - **13.1b (mine).** `scripts/lat2t/gp_piece_D.py`: inside a generalised-quadrangle piece W(q) (q = 2, 3), the column term ‖D_K z‖² = q⁸ = (Δ/2 − 1)^{2t−2} at t = 5, which is the same order as C3's Term 2 per piece. So the D-term is **not** what defeats C3 for generalised-polygon pieces. The real obstruction is the piece count: N ≈ 3m·2^{t−3}·Δ for pieces of size ≈ 2(Δ/2)^{t−2}, which makes Term 2 ≈ m·2^{−t}·Δ·Δ^{2t−2}, growing with Δ. C3 can only handle pieces with |K| ≳ (Δ/2)^{t−1}·m·2^{−t}/α.
-- **13.2 (17:05–17:20 PT): my review of NEON_E934_22.**
+- **13.2 (17:04–17:06 PT): my review of NEON_E934_22.**
   - **Exclusion of the twin-spike routing (Part 1).**
     - *Exact routing is impossible.* I re-derived Theorem 1.1. If N_{t−1}(u₁) = N_{t−1}(u₂) and d(u₁,u₂) = 2, the connected ball B_{t−2}(u₂) cannot cross the cut N_{t−1}(u₁), so the two (t−2)-balls are equal. Consequences:
       - exact (E-b) and exact (E-c) are mutually exclusive;
@@ -190,7 +190,7 @@ I checked, in order:
     - *C3's real requirement* is a piece-size lower bound, not bounded D. This agrees with my 13.1b computation. For pieces with |K| ≥ c₀(Δ/2)^{t−1}, the D-term is controlled by κ² (Neon 3(a)2).
     - *Generalized (t−1)-gon pieces:* by Feit–Higman, balanced thick ones exist only for t ∈ {4, 5, 7}. Pieces of girth ≤ 2t−4 are exponentially penalized through Lemma 2.2. The remaining window is girth-(2t−2) pieces with |K| ≪ (Δ/2)^{t−1}. Their existence is tied to the Erdős girth problem.
     - *Exponent c < 1/3:* this holds when δ ≡ 0, and when ζ ≡ 0 with transverse pieces; both give ε ≪ 2^{−5t/6}. In general there is an explicit c = 1/3 boundary model (α = 2^{t/3}ε, ρ = 2^{2t/3}ε, m = 2^{t/3}, ζ = ε/ρ on U). Two levers would break it: bounding δ² on U without the ζ penalty, and ‖DZ‖_F² ≪ m‖D‖_F².
-- **13.3 (17:22 PT).** I wrote my own exact check of Theorem 3.2's two-sided cancellation identity (`scripts/lat2t/thm32_check.py`, `logs13/`), on true and greedy cliques at t = 3 and 4 with random piece families. 6,000 checks, 0 violations; 483 edges carry nonzero root sets, and 17 have nonzero error terms.
+- **13.3 (17:07 PT).** I wrote my own exact check of Theorem 3.2's two-sided cancellation identity (`scripts/lat2t/thm32_check.py`, `logs13/`), on true and greedy cliques at t = 3 and 4 with random piece families. 6,000 checks, 0 violations; 483 edges carry nonzero root sets, and 17 have nonzero error terms.
 - **Round-13 bottom line.**
   - The exact twin routing is proved impossible.
   - The robust routing (M1/M3) is neither excluded nor constructed. No t = 4 graph above ratio 1 is known, so a construction would itself be new.
