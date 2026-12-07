@@ -16,9 +16,9 @@ pairs_ab=[(a,b) for a in range(nL) for b in range(a+1,nL)]; SR={symrow(a,b):k fo
 nd=nr-1   # duality rows 0..nr-2, row nr-1 = normalisation
 print("sym rows (all, up front)",ns,"duality rows",nd,"agg rows",ng,flush=True)
 live=[g for g,js in groups.items() if [j for j in js if j not in dead_local]]
-def price(ud,us,v):
+def price(ud,us,v,muv=None):
     """UB(u,v) and best (j,y) per group. ud: duality duals (nd), us: sym duals (ns), v>=0 (ng)."""
-    base=mu-(Ad[:nd,:].T@ud)+AG.T@v
+    base=(mu if muv is None else muv)-(Ad[:nd,:].T@ud)+AG.T@v
     out=[]; ub=-np.inf
     for g in live:
         js=[j for j in groups[g] if j not in dead_local]; a=g[0]
@@ -40,7 +40,7 @@ def colvec(j,y):
         ri.append(nr+SR[symrow(a,L)]); vv.append(float(y[L]) if a<L else -float(y[L]))
     return ri,vv
 cols=[]; CR=[];CV=[]
-def master():
+def master(phase):
     m=len(cols); neq=nr+ns
     ri=[];ci=[];vv=[]
     for c in range(m): ri+=CR[c]; ci+=[c]*len(CR[c]); vv+=CV[c]
@@ -49,7 +49,7 @@ def master():
     Aeq=hstack([Meq,identity(neq),-identity(neq),C((neq,ng))]).tocsr()
     Aub=hstack([C(-G),C((ng,2*neq)),-identity(ng)]).tocsr()
     beq=np.zeros(neq); beq[nr-1]=1.0
-    cvec=np.concatenate([[-mu[cols[c][0]] for c in range(m)],PEN*np.ones(2*neq+ng)])
+    cvec=np.concatenate([[(-mu[cols[c][0]] if phase==2 else 0.0) for c in range(m)],(PEN if phase==2 else 1.0)*np.ones(2*neq+ng)])
     r=linprog(cvec,A_eq=Aeq,b_eq=beq,A_ub=Aub,b_ub=np.zeros(ng),bounds=(0,None),method='highs')
     return r,m,neq
 # init: price at u=0
@@ -65,21 +65,30 @@ def add(cands):
         if k>=NADD: break
     return k
 add(sorted(out,key=lambda t:-t[0]))
-t0=time.time(); hist=[]
+t0=time.time(); hist=[]; phase=1; zero=np.zeros(len(mu)); stab_set=False
 for it in range(1,MAXIT+1):
-    r,m,neq=master()
+    r,m,neq=master(phase)
     if r.status!=0: print("master status",r.status,r.message,flush=True); break
     ye=r.eqlin.marginals; yu=r.ineqlin.marginals
-    ud_r=-ye[:nd]; us_r=-ye[nr:nr+ns]; v_r=np.maximum(-yu,0)
-    art=r.x[m:].sum(); zr=-(r.fun-PEN*art)
+    ud_r=-ye[:nd]; us_r=-ye[nr:nr+ns]; v_r=np.maximum(-yu,0); u_conv=-ye[nr-1]
+    art=r.x[m:].sum()
+    if phase==1:
+        # Farkas pricing: columns have cost 0; profit = -(u . a_col) (incl. conv dual); add those with profit > 0
+        _,out=price(ud_r,us_r,v_r,zero); tag='farkas'
+        cand=[(tot-u_conv,j,y) for tot,j,y in out if tot-u_conv>1e-9]
+        cand.sort(key=lambda t:-t[0]); k=add(cand)
+        print("it %d P1 cols %d art %.6g | farkas cols %d added %d %.0fs"%(it,m,art,len(cand),k,time.time()-t0),flush=True)
+        if art<1e-9: phase=2; print("  phase 1 done: restricted master feasible",flush=True); continue
+        if not cand: print("PHASE1 INFEASIBLE: no column can reduce artificials => LP infeasible (needs exact Farkas cert)",flush=True); break
+        continue
+    zr=-(r.fun-PEN*art)
+    if not stab_set and art<1e-9: ud_s,us_s,v_s=ud_r.copy(),us_r.copy(),v_r.copy(); stab_set=True; ub0,_o=price(ud_s,us_s,v_s); best_ub=min(best_ub,ub0); print("  center <- first phase-2 duals, UB %.4f"%best_ub,flush=True)
     a=ALPHA
     ud=a*ud_s+(1-a)*ud_r; us=a*us_s+(1-a)*us_r; v=a*v_s+(1-a)*v_r
     ub,out=price(ud,us,v)
     if ub<best_ub-1e-9: best_ub=ub; ud_s,us_s,v_s=ud,us,v; tag='serious'
     else: tag='null'
-    # reduced profit w.r.t. u_rmp for the priced columns (only those can improve the RMP)
     base_r=mu-(Ad[:nd,:].T@ud_r)+AG.T@v_r
-    u_conv=-ye[nr-1]
     cand=[]
     for tot,j,y in out:
         ri_,vv_=colvec(j,y)
@@ -87,12 +96,13 @@ for it in range(1,MAXIT+1):
         if pr>1e-7: cand.append((pr,j,y))
     cand.sort(key=lambda t:-t[0]); k=add(cand)
     hist.append((it,zr,art,best_ub))
-    print("it %d cols %d RMP %.4f art %.3g | UB(sep) %.4f %s | best UB %.4f | added %d (posrc %d) %.0fs"%(it,m,zr,art,ub,tag,best_ub,k,len(cand),time.time()-t0),flush=True)
+    print("it %d P2 cols %d RMP %.4f art %.3g | UB(sep) %.4f %s | best UB %.4f | added %d (posrc %d) %.0fs"%(it,m,zr,art,ub,tag,best_ub,k,len(cand),time.time()-t0),flush=True)
     pickle.dump(dict(cols=cols,x=r.x[:m],labs=LSET,idx=idx,best_ub=best_ub,stab=(ud_s,us_s,v_s),hist=hist),open('/var/tmp/e934/r40_cg.pkl','wb'))
     if best_ub<0: print("CLOSES: true LP bound < 0",flush=True); break
     if art<1e-9 and best_ub-zr<TOL: print("CONVERGED",flush=True); break
-    if k==0 and tag=='null': a=ALPHA=max(0.0,ALPHA-0.25); print("  no new columns; alpha ->",ALPHA,flush=True)
-print("FINAL best UB %.4f, RMP %.4f art %.3g"%(best_ub,zr,art),flush=True)
+    if k==0 and tag=='null': ALPHA=max(0.0,ALPHA-0.25); print("  no new columns; alpha ->",ALPHA,flush=True)
+zr=-(r.fun-PEN*r.x[m:].sum()) if phase==2 else float('nan')
+print("FINAL phase",phase,"best UB %.4f, RMP %.4f art %.3g"%(best_ub,zr,art),flush=True)
 x=r.x[:m]; sup=sorted([(x[c],c) for c in range(m) if x[c]>1e-9],reverse=True)
 for w,c in sup[:25]:
     j,y=cols[c]; i=idx[j]; p=P[i]

@@ -11,7 +11,7 @@
 # The leaves of a binary integer split cover the root box, so all leaves infeasible => model infeasible => no root has p.
 import sys, json, gzip, os, math
 from fractions import Fraction as Fr
-from vmodel37 import model, anchor_reps
+from vmodel37 import model, anchor_reps, G1_REPS
 def leaf_ok(rows,L,U,y):
     c={}; Ub=Fr(0)
     for r,s in y.items():
@@ -87,14 +87,19 @@ def indep_ub(p,keys,cls):
 def check_profile(p,cert,sb=False):
     reps,cover=anchor_reps(p['cp2'])
     st=dict(leaves=0,empty=0)
-    for anc in cover:                      # every anchor tuple must map to a certified representative
-        if json.dumps(list(map(list,cover[anc][0]))) not in cert: return False,'missing rep for %s'%(anc,),st
-    for rep in reps:
-        keys,rows,ub,cls=model(p,rep,sb=sb)
+    def subs(rep):   # round 40: mode 'g1' splits each anchor rep into one subproblem per k=2-support orbit rep q0
+        rk=list(map(list,rep))
+        if sb=='g1': return [(json.dumps([rk,list(q0)]),('g1',q0)) for q0 in G1_REPS[p['cp2']]]
+        return [(json.dumps(rk),sb)]
+    for anc in cover:                      # every anchor tuple must map to a certified representative (all its subproblems)
+        for kk,_ in subs(cover[anc][0]):
+            if kk not in cert: return False,'missing rep/subproblem for %s'%(anc,),st
+    for rep,(kk,sbarg) in [(r,x) for r in reps for x in subs(r)]:
+        keys,rows,ub,cls=model(p,rep,sb=sbarg)
         iub=indep_ub(p,keys,cls)            # round 40: bounds re-derived here, independently of vmodel37's ub list
         if iub is None or list(iub)!=list(ub): return False,'model ub disagrees with independent ub',st
         ub=iub
-        tree=cert[json.dumps(list(map(list,rep)))]
+        tree=cert[kk]
         if isinstance(tree,dict) and set(tree)=={'cuts','tree'}:     # optional root CG cuts, appended in order
             rows=list(rows)
             for w in tree['cuts']:
@@ -115,7 +120,7 @@ if __name__=="__main__":
         try: cert=json.load(gzip.open(f,'rt'),parse_constant=bad_const)
         except Exception as ex: print(i,'FAIL unreadable certificate',type(ex).__name__); continue
         if cert.get('profile')!=p: print(i,'FAIL profile mismatch'); continue
-        r,msg,st=check_profile(p,cert['trees'],sb=bool(cert.get('sb',False)))
+        r,msg,st=check_profile(p,cert['trees'],sb=(cert.get('sb') if cert.get('sb') in ('g','g1') else bool(cert.get('sb',False))))
         ok+=r; print(i,'OK' if r else 'FAIL',msg,st,flush=True)
     print('VERIFIED',ok,'of',tot,'profiles in group',grp,'; missing',missing)
     sys.exit(0 if ok==tot else 1)

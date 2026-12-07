@@ -25,6 +25,8 @@ def ftuples(k,w):
         for f in itertools.product(range(1,FMAX+1),repeat=k):
             if sum(f)==w: out.append((S,f))
     return out
+G1_REPS={0:[(0,1)],1:[(0,1),(0,2),(2,3)]}
+G1_BLOCKS={(0,(0,1)):[[0,1],[2,3,4,5]],(1,(0,1)):[[0,1],[2,3,4,5]],(1,(0,2)):[[3,4,5]],(1,(2,3)):[[0,1],[2,3],[4,5]]}
 def model(p,anc,sb=False):
     """Returns (vars, rows, ub). vars: list of keys. rows: list of (name, {var_index: int}, lo, hi) with lo/hi int or None."""
     T=[((1,1,1,0),p['n111']),((2,2,2,0),p['n222']),((3,3,3,0),p['n333'])]+[(tuple(t),c) for t,c in p['types']]
@@ -90,7 +92,32 @@ def model(p,anc,sb=False):
         row(('R8a',qi),[(('n',ci),1) for ci in V2]+[(('z',qi,t),-t) for t in range(n2+1)],0,0)
         es=[('e',min(i,j),max(i,j)) for i in V2 for j in V4 if ('e',min(i,j),max(i,j)) in ix]
         if es: row(('R8c',qi),[(k,1) for k in es]+[(('n',j),-1) for j in V4]+[(('z',qi,t),-(t*(t-1)//2)) for t in range(n2+1)],None,0)
-    if sb:
+    if isinstance(sb,tuple) and sb[0]=='g1':
+        # Round 40: DECOMPOSITION by the k=2 pair vector + orbital step, for profiles with exactly ONE k=2 vertex (n2 = 1,
+        # counting n222). Let H = stabiliser of anc (S6 if cp2 = 0; Sym{0,1} x Sym{2..5} if cp2 = 1, anc = ((0,1),)). The k=2
+        # vertex has some support q; H maps q to one orbit representative (G1_REPS[cp2]), so the problem splits into one
+        # subproblem per representative q0 with z[q0,1] = 1. The stabiliser of q0 in H, Stab(q0), still acts on that
+        # subproblem, and is a product of symmetric groups on the blocks G1_BLOCKS[(cp2,q0)]; sort g inside each block.
+        q0=tuple(sb[1]); assert n2==1 and q0 in G1_REPS[cp2] and ((cp2==0 and tuple(anc)==()) or (cp2==1 and tuple(map(tuple,anc))==((0,1),)))
+        row(('SBg1',q0),[(('z',Q.index(q0),1),1)],1,1)
+        FREE={(1,1,1,0),(2,2,2,0),(3,3,3,0)}
+        def g(i): return [(('n',ci),cl[3][cl[2].index(i)]) for ci,cl in enumerate(cls) if i in cl[2] and cl[1] not in FREE]
+        for ch in G1_BLOCKS[(cp2,q0)]:
+            for a_,b_ in zip(ch,ch[1:]): row(('SBg',a_,b_),g(b_)+[(k,-v) for k,v in g(a_)],None,0)
+    elif sb=='g':
+        # Round 40 symmetry breaking by BRANCH SORTING (orbital-style, for profiles with no k=2 vertex, where the round-38 a_q
+        # rows are vacuous). Let H = stabiliser of anc in S6: S6 for cp2 = 0 (anc = ()), Sym{0,1} x Sym{2,3,4,5} for cp2 = 1
+        # (anc = ((0,1),)). Every row of this model is defined label-free (from S, f, q, i, an), so H acts on feasible integer
+        # points. Put g_i = sum over NON-FREE classes c with i in S_c of f_c(i) n_c; applying the element of H that sorts g
+        # inside each H-block to a feasible point gives a feasible point with g sorted. So WLOG
+        #   cp2 = 0: g_0 >= g_1 >= ... >= g_5;   cp2 = 1: g_0 >= g_1 and g_2 >= g_3 >= g_4 >= g_5.
+        assert ((cp2==0 and tuple(anc)==()) or (cp2==1 and tuple(map(tuple,anc))==((0,1),)))
+        FREE={(1,1,1,0),(2,2,2,0),(3,3,3,0)}
+        def g(i): return [(('n',ci),cl[3][cl[2].index(i)]) for ci,cl in enumerate(cls) if i in cl[2] and cl[1] not in FREE]
+        chains=[[0,1,2,3,4,5]] if cp2==0 else [[0,1],[2,3,4,5]]
+        for ch in chains:
+            for a,b in zip(ch,ch[1:]): row(('SBg',a,b),g(b)+[(k,-v) for k,v in g(a)],None,0)     # g_b - g_a <= 0
+    elif sb:
         # Symmetry breaking (round 38). The model for anchor tuple anc is invariant under every branch permutation that fixes
         # anc (each row is defined label-free from S, f, q, i). So WLOG (apply such a permutation to a real root):
         #   cp2 = 0, anc = ():        a_01 >= every a_q;  then a_02 >= a_q for the 8 pairs meeting {0,1} in one point;

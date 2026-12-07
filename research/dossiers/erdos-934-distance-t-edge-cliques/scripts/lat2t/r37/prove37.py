@@ -5,7 +5,7 @@ import sys, json, gzip, os, time, math, numpy as np
 from fractions import Fraction as Fr
 from scipy.optimize import linprog
 from scipy.sparse import csr_matrix, hstack, identity
-from vmodel37 import model, anchor_reps
+from vmodel37 import model, anchor_reps, G1_REPS
 from verify37 import leaf_ok, derive_cut
 CUTS=int(os.environ.get('CUTS','0'))
 if CUTS:
@@ -39,9 +39,9 @@ def cert_from(r,eq,ubr,rows,L,U):
         ys={str(k):str(v) for k,v in y.items() if v}
         if leaf_ok(rows,L,U,ys): return ys
     return None
-SB=os.environ.get('SB')=='1'
-def prove(p,anc,cap):
-    keys,rows,ub,cls=model(p,anc,sb=SB); nv=len(keys); cutlist=[]
+SB=(os.environ.get('SB') if os.environ.get('SB') in ('g','g1') else os.environ.get('SB')=='1')
+def prove(p,anc,cap,sbarg=None):
+    keys,rows,ub,cls=model(p,anc,sb=(SB if sbarg is None else sbarg)); nv=len(keys); cutlist=[]
     rows=list(rows)
     for rnd in range(CUTS):                  # round 39: Gomory/CG root cuts (multipliers re-derived exactly by verify37.derive_cut)
         x,cs=gomory_cuts(rows,nv,ub,maxc=int(os.environ.get('MAXC','60')))
@@ -75,11 +75,12 @@ if __name__=="__main__":
         f=os.path.join(OUT,'%s_%03d.json.gz'%(grp,i))
         if os.path.exists(f): continue
         p=D[grp][i]; reps,_=anchor_reps(p['cp2']); t0=time.time(); trees={}; info=[]
-        for rep in reps:
-            tr,inf=prove(p,rep,cap); info.append(inf)
+        jobs=[(json.dumps([list(map(list,rep)),list(q0)]),rep,('g1',q0)) for rep in reps for q0 in G1_REPS[p['cp2']]] if SB=='g1' else [(json.dumps(list(map(list,rep))),rep,None) for rep in reps]
+        for kk,rep,sbarg in jobs:
+            tr,inf=prove(p,rep,cap,sbarg); info.append(inf)
             if tr is None: break
-            trees[json.dumps(list(map(list,rep)))]=tr
-        okk=len(trees)==len(reps)
+            trees[kk]=tr
+        okk=len(trees)==len(jobs)
         print(grp,i,'CERT' if okk else 'FAIL',info,'%.0fs'%(time.time()-t0),flush=True)
         if okk:
             with gzip.open(f+'.tmp','wt') as fh: json.dump(dict(profile=p,trees=trees,sb=SB),fh)
