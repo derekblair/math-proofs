@@ -187,7 +187,7 @@ def FirstIdealFiber (lt : V → V → Prop) (A T : V → Bool) (h : Nat) :=
 
 def DegreeOn (A : V → Bool) (lt : V → V → Prop) (h : Nat) : Prop :=
   ∀ a, A a = true → ∀ w : List V, w.Nodup →
-    (∀ b ∈ w, b ≠ a ∧ ¬ lt b a ∧ ¬ lt a b) → w.length ≤ h
+    (∀ b ∈ w, A b = false ∧ b ≠ a ∧ ¬ lt b a ∧ ¬ lt a b) → w.length ≤ h
 
 theorem budget_on (A : V → Bool) (lt : V → V → Prop) (h : Nat) (w : List V)
     (ha : Ideal lt A) (hd : DegreeOn A lt h) (hw : Legal lt w) : Budget A h w := by
@@ -200,7 +200,7 @@ theorem budget_on (A : V → Bool) (lt : V → V → Prop) (h : Nat) (w : List V
   have hb' := List.mem_filter.mp hb
   have bc := pairs.2.2 b hb'.1 a (by simp)
   have bo := (complement A b).mp hb'.2
-  refine ⟨bc.1,?_,bc.2⟩
+  refine ⟨bo,bc.1,?_,bc.2⟩
   intro rel
   have contra := ha a b ha' rel
   rw [bo] at contra
