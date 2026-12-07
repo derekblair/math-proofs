@@ -12,7 +12,7 @@ with prefixes capped at m. Equivalently B(y)≤A(y)+1 for every label.
 
 ### Common canonical word and connectedness
 
-By replacing each D deadline by the minimum over its D successors (including itself), and each U release by the maximum over its U predecessors (including itself), we may assume the deadline and release functions are nondecreasing in the partial order. This replacement leaves each admissible word space unchanged: if y precedes z, its rank is less than z's, so every inherited weak bound is already satisfied. It commutes with the one-position shift.
+By replacing each D deadline by the minimum over its D successors (including itself), and each U release by the maximum over its U predecessors (including itself), we may assume the deadline and release functions are nondecreasing in the partial order. This replacement leaves each admissible word space unchanged: if y precedes z, its rank is less than z's, so every inherited weak bound is already satisfied. It commutes with the one-position shift. This monotonicity is load-bearing for the internal block sorting step: every adjacent inversion relative to the canonical order is an incomparable pair.
 
 Fix a canonical word consisting of D sorted by nondecreasing deadline, then Q−(D∪U) in any fixed extension order, then U sorted by nondecreasing release. Resolve ties by any fixed topological order. This is a linear extension: D is an ideal, U a filter, and the three internal orders respect the poset.
 
@@ -23,7 +23,7 @@ Both legal adjacent-transposition graphs are connected. From any valid word:
 2. Bubble all U labels to the right across non-U labels, preserving internal order. The filter property gives incomparability, and these moves likewise respect constraints.
 3. Sort the D block into its canonical order by adjacent inversions. Incomparability follows from the two extension orders. The later D label b moving earlier is safe; the earlier a moving later has d(a)≥d(b), and the old rank of b was ≤d(b). For U sort similarly: b moving earlier has r(b)≤r(a), and the old rank of a was ≥r(a). The free middle block is the ordinary connected extension graph.
 
-The same argument works for both schedules, which have identical ordering of deadlines and releases. In particular the joint nested space contains the pair of identical canonical words.
+The same argument works for both schedules, which have identical ordering of deadlines and releases. In particular the joint nested space contains the pair of identical canonical words. Only the marginal chains need be connected; the joint chain need only be finite, closed and nonempty.
 
 ### Coupled swap generator
 
@@ -44,7 +44,7 @@ Proof. Remove S, obtaining Q of size m=n−s. A predecessor y of a marker x_j ha
 
 Reinsert the markers in increasing order of their specified original ranks. At each insertion the earlier word inserts at p=k_j−1 and the later at p+1. The elementary map I_p(a)=a if a≤p and a+1 otherwise satisfies I_{p+1}(b)≤I_p(a)+1 whenever b≤a+1. Induction preserves the inequality on unmarked ranks. All cross-marker comparisons in the original poset are exactly captured by the bounds and the specified marked order. Uniformity follows by the bijection with residual extensions.
 
-For fixed feasible spacings and marked order, the feasible translation locations form an interval: the canonical word criterion above reduces feasibility to finitely many lower and upper bounds on the translation. Consequently all conditional distributions of the relative-rank vector (F(y)−F(x_j)) are jointly stochastically nonincreasing with the common translation, not only for consecutive ranks. The same independent-copy covariance argument as in [RelativeRankCovariance.md](RelativeRankCovariance.md) gives nonpositive covariance between any increasing function of the common translation and any coordinatewise increasing function of the joint vector.
+For fixed feasible spacings and marked order, the feasible translation locations form an interval: the canonical word criterion above reduces feasibility to finitely many lower and upper bounds on the translation, intersected with the bounds that all marked original ranks remain in [1,n]. Consequently all conditional distributions of the relative-rank vector (F(y)−F(x_j)) are jointly stochastically nonincreasing with the common translation, not only for consecutive ranks. The same independent-copy covariance argument as in [RelativeRankCovariance.md](RelativeRankCovariance.md) gives nonpositive covariance between any increasing function of the common translation and any coordinatewise increasing function of the joint vector.
 
 ## Limits and exact replay
 
@@ -56,3 +56,5 @@ The convexity hypothesis is load-bearing for this *proof*, not necessarily the t
 - 620 fixtures are convex marked sets of size at least two in the original poset; 106,777 nested pairs are reinserted and checked as literal valid full permutations.
 
 `ConvexMarkedRankCoupling.lean` kernel-checks the arbitrary-length repeated reinsertion inequality and the relative-rank implication (Lean 4.36.0, only propext and Quot.sound). The stationary coupling proof is written, not yet formalized end to end. Neither major open conjecture is claimed resolved.
+
+Independent peer review at e49a828a (Quagmire): checked the canonical connectedness and corollary arguments without finding an error; 584 heterogeneous schedules and 1,168 connectedness tests, 8,498 convex marked translations via independent max-flow, and 18,170 feasible spacing classes with zero gaps. Also 2,390 nonconvex translation pairs coupled, numerical evidence only. No priority or full conjecture claim.
