@@ -758,7 +758,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - At this rate the full 588 takes about 3 h. It keeps running under r23/chain24.sh, and r23/classify24.py runs afterwards.
   - **1299 at girth 6: OPEN.** The current residual is the 352 profiles that every sound verdict keeps, all of diameter 4, plus the 4-profile self-balanced core.
 - **25.1 (06:30 PT): Lemma 24.1 stress-tested on 12 graphs (r25/lemma24_test.log).** 113,898 distance-4 pairs, **0 failures**, symmetric aggregate type counts. The lemma is purely metric; girth >= 6 is used only for w = Σ f.
-- **25.2 (06:42 PT): diameter-4 spectral moment test built (notes/SPEC_25.md, r25/spec25*.py). Proved constraints are S1–S4 there.**
+- **25.2 (06:33 PT): diameter-4 spectral moment test built (notes/SPEC_25.md, r25/spec25*.py). Proved constraints are S1–S4 there.**
   - Degree 8 is feasible for all 508 profiles, so no mixture can be killed (convexity).
   - Degree 10 for the core (4,4,4)×18 profile: the m10 window is [295889, 296623] against the profile's lower bound 295344. **Not killed.** It only forces a variance budget of about 545–1279 on the N3/N4 incidence sums.
   - **Verdict:** the spectral method is too weak at n = 433. The next tool is an exact ILP at a core root on the N3–N4–N4 incidence structure, with the variance budget from S4.
