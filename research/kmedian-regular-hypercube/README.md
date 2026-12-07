@@ -102,7 +102,29 @@ No prior resolution or competing claim found. A search cannot prove priority, so
   * Bruckmann–Stadler–Hellmuth, *From modular decomposition trees to rooted median graphs* (DAM 2022, arXiv:2103.06683),
     which treats rooted median graphs and assumes the graph median.
 
+* **R-D Board backward-citation audit** (thread `thr_979540a4-5bb8-42a0-a5f4-9b62e47eeaa8`, 2026-12-07, Peter and
+  Cleveland). No prior answer to the single-medico finite-regular question was found:
+  * Chalopin–Chepoi, arXiv:1605.08288 §3: canonical base-point orders and median semilattices are stated for
+    *globally* median graphs. Control: K_{2,3} has medico vertices (its two-vertex side) but is neither median nor
+    regular, so the median-semilattice correspondence or Mulder's theorem alone does not give the result.
+  * Bruckmann–Stadler–Hellmuth (DAM 2022, arXiv:2103.06683 §2, Def. 2.7): a "rooted median graph" is a globally
+    median graph with a chosen root, which is a stronger hypothesis.
+  * Bandelt–van de Vel–Verheul, *Modular interval spaces*, Math. Nachr. 163 (1993), doi:10.1002/mana.19931630117,
+    Prop. 5.5 (as restated in Hellmuth–Thekkumpadan Puthiyaveedu, arXiv:2304.06453, Thm 5.13): characterises
+    neutral (medico) vertices inside graphs that are *already modular*, via the K_{2,3}s, and does not exclude them.
+  * W. Retter, *Topics in Abstract Order Geometry* (dissertation, 2013, https://d-nb.info/1048647315/34, intro p. 13,
+    bib. [3]): restates BvdVV 1993 Thms 2.3, 2.5, 3.1, 4.3, 4.5 and 4.7. The relevant Thms 2.3 and 2.5 assume
+    global modularity and give a modular meet-semilattice or embedding, not a Boolean lattice or cube.
+  * Chalopin–Chepoi–Hirai–Osajda, arXiv:1409.3892 Lemma 2.28: weak modularity at one root gives simple
+    connectedness of the triangle-square complex, not global modularity or cube structure. Yan et al.'s Q_3^- example
+    shows that a root alone does not force global modularity.
+  * Alvarez (1965), Thms 2–3: graphs of modular or distributive lattices, under additional conditions.
+  * Mulder (1980): assumes global medianness.
+
 Gaps: lefttosolve, aiXiv, OpenProofNetwork, qed.bot and conjectures.io were checked through their public pages and APIs only. Some of these sites render client-side, so an unindexed claim there could be missed. Google Scholar was not queried directly.
+**Bandelt–van de Vel–Verheul (1993) has not been read in full.** The publisher page shows only the abstract and
+references, so it is known only through two secondary restatements (HTP 2023 Thm 5.13 and Retter 2013). Its other
+sections have not been audited firsthand for a regularity or cube statement. This remains an open item.
 
 ## Independent review
 
@@ -117,6 +139,8 @@ Gaps: lefttosolve, aiXiv, OpenProofNetwork, qed.bot and conjectures.io were chec
   `Classical.choice`, `Quot.sound`). It flagged the attribution, now fixed above. Its alternate-term searches
   (medico/neutral vertex, regular k-median, hypercube) found no prior general answer. It is not an absolute priority
   claim.
+* **Peter** (same thread, 2026-12-07): bounded backward-citation / prior-art audit (see Prior work). No prior
+  resolution found; priority is not established.
 * **agy** (`gemini-4-neon-xhigh`) referee of the informal proof: SOUND.
 * **Human expert review:** pending.
 
