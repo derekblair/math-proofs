@@ -406,7 +406,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **No new verifiable claim beyond the verified 2^{−t} bound.**
 
 ## Round 16
-- **16.0 (20:07 PT): wording correction.** "Realization in an actual graph is impossible / ruled out" was a logic error. The Cambie et al. conjecture h_t ≤ (1+o(1))Δ^t is OPEN, so a collar graph at ε → 0 would be a counterexample to it. Building one is therefore equivalent to finding a counterexample. That makes it unlikely, but it is NOT ruled out. Fixed in 15.1, the round-15 bottom line and COLLAR_15 §4/§7 (commit e386250).
+- **16.0 (20:07 PT): wording correction.** "Realization in an actual graph is impossible / ruled out" was a logic error. The upper clause of the Cambie et al. conjecture, h_t ≤ (1+o(1))Δ^t, is OPEN for t ≥ 4 (at t = 3 it is false, per Kumar–Mohar–Pragada 2026; round-17 correction, LIT_17). So for t ≥ 4 a collar graph at ε → 0 would be a counterexample to it. Building one is therefore equivalent to finding a counterexample. That makes it unlikely, but it is NOT ruled out. Fixed in 15.1, the round-15 bottom line and COLLAR_15 §4/§7 (commit e386250).
 - **16.1 (20:07 PT): R3(d) independently verified line by line (target 1). It HOLDS.** It is recorded as **Theorem 16.1, a VERIFIED CONDITIONAL THEOREM**: under G1 (ζ* = 2^{−βt} on R₁(u)) plus D_max = O(1), the piece floor and H_exp, with NO ζ-cap on Γ, the C″ chain closes at ε ≪ poly(t)^{−1} 2^{−max(1−β/3, 14/15)t}. For β ≥ 1/5 this is 2^{−14t/15}.
   - (iii) enters Thm 1.3 only at C3 Term 1, via the pointwise ‖E_x‖². That is replaced by M‖E‖_F² = O(Mtε), at a cost of t² in M.
   - (iii) also enters the ζ-term of Thm 1.2(2). That is replaced by the per-root G1 bound, then CS (Term 1) and Hölder (4, 4/3) (Term 2).
@@ -495,3 +495,4 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **572** (the R6.2 LP refinement) **appears new.**
   - **Correction to rounds 15–16:** KMP (arXiv 2607.02698) disproved the CCJK t = 3 conjectures, including the upper asymptotic clause at t = 3 (liminf h₃/Δ³ ≥ 253/225). The upper clause is open only for t ≥ 4, so "equivalent to a counterexample" applies for t ≥ 4 only.
   - **VERIFIABLE CLAIM:** CCJK Prop 13 / R6.1 at (3, 4) gives |E| ≤ 70, so h₃(4) ≤ 71 directly. With KMP's O₄ (re-checked: scripts/lat2t/r17/o4.py) this gives h₃(4) = 71, and R6.1 is tight at (3, 4). The Lean corollary is queued behind the disk gate.
+- **17.3 (21:16 PT): 't ≥ 4' wording fixed.** LOG 16.0 and COLLAR_15 §4/§7 now say the 'counterexample to an open conjecture' reading applies for t ≥ 4 only, because the t = 3 upper clause is false (KMP 2026). The COLLAR_15 parenthetical 'known constructions have ratio ≤ 1' was also corrected.
