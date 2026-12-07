@@ -147,3 +147,7 @@
   it 105 heur phase1 2.830986 cols 108212 new 428 minrc -0.0617 7594s
   it 106 heur phase1 2.830986 cols 108640 new 215 minrc -0.0724 7713s
   it 107 heur phase1 2.830986 cols 108855 new 171 minrc -0.0846 7830s
+  it 108 heur phase1 2.830986 cols 109026 new 254 minrc -0.0751 7979s
+  it 109 heur phase1 2.830986 cols 109280 new 294 minrc -0.185 8079s
+  it 110 heur phase1 2.830986 cols 109574 new 374 minrc -0.123 8181s
+  it 111 heur phase1 2.830986 cols 109948 new 369 minrc -0.185 8295s

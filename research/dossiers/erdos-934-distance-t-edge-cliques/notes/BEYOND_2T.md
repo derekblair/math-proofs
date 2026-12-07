@@ -1254,3 +1254,17 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **177** (cp2=1, n2=1): with g1 and 8 rounds of root Gomory/CG cuts (148, 78 and 48 cuts), **each of the 3 subproblems is infeasible at the root (1 node each)**. Without cuts, g1 hit the 20k cap. `verify37` (independent ub, exact cut re-derivation): **177 OK**. The cert is `r40/certs/ip_177.json.gz` (SHA256SUMS).
 - The cuts_run job (old sb plus cuts, 60k cap) failed on 63, and also on 98 and 169 at the time of this entry (see log). g+cuts on the rest is running (`/var/tmp/e934/r40/sbgc.log`).
 - **IP certificates: 180/191.** Open: 63, 74, 75, 98, 99, 169, 170, 171, 173, 187, 188.
+
+### 40.3 Status at 14:30 PST
+- **IP certificates: 182/191**, all verified by verify37 with independent bounds:
+  - **169**: old sb + root cuts, from cuts_run, 127 nodes.
+  - **177**: g1 + cuts.
+  - **188**: g + cuts, infeasible at the root.
+  - Open: 63, 74, 75, 98, 99, 170, 171, 173, 187.
+  - Failed attempts: cuts_run failed 63 and 98 at the 60k cap; g + cuts failed 187 at 20k. The g + cuts job continues on the rest (`/var/tmp/e934/r40/sbgc.log`); cuts_run continues.
+- **(A) Column generation, no closure yet.**
+  - `cg40`: phase-1 Farkas pricing works. The restricted master became feasible with no artificials after 6 iterations (12k columns).
+  - Phase 2 with exact duals: UB(u) is 1e6–6e8, so the dual degeneracy is confirmed. Wentges smoothing with center = the first exact duals does not help.
+  - `cg41` (box step, |u−uc| ≤ 20 on the duality and symmetry rows, box columns in the primal) is running as the one big job, about 1.5 GB under the 8 GB cap. **Best true Lagrangian bound so far: UB = 277.72.** This is valid for any dual vector, but it is still weak (round 38's coarser pair LP had optimum +88.76).
+  - The exact c6≥1 split and the refined-margin re-solve wait on a converged master. **No LP closure claimed.**
+- **1299: OPEN.**
