@@ -304,7 +304,7 @@ Neon (one interactive agy session, neon23) takes (1) and (2); I run (3) and the 
 - **14.7 (18:45 PT): capped search outcome (target 3) and the round-14 bottom line.**
   - **Search (NEGATIVE, no hit).** Artifacts are in scripts/lat2t/search14/ (README, scripts, logs).
     - Cayley graphs. We minimised incompatible pairs over S for each group. Best incompatible-pair fraction per Δ:
-      - Δ = 6, 12 groups of order 436–610: 0.185 (Z₃₁⋊Z₁₅); Z₆₁⋊Z₁₀ gives 0.312.
+      - Δ = 6, 11 groups of order 436–610: 0.185 (Z₃₁⋊Z₁₅); Z₆₁⋊Z₁₀ gives 0.312.
       - Δ = 7: S₅×Z₆ 0.163, S₆ 0.178, Z₉₇⋊Z₈ 0.215, S₅×Z₈ 0.296.
       - Δ = 8: S₅×Z₁₀ 0.217, Heis(11) 0.243.
       - The other rerun families (AGL(1,29/31/37), PGL(2,7)×Z₃, PSL(2,13), PGL(2,11), SL(2,11), PSL(2,11)×Z₂) hit the 2400 s cap and produced no output. That is untested, not negative.
