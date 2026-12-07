@@ -26,7 +26,7 @@ Equivalently, if H_R(k) is the count of extensions of R whose first k−1 labels
 
     H_Q(p+1) H_{Q−x−y}(p) ≥ H_{Q−x}(p+1) H_{Q−y}(p).      (2)
 
-The unconditional version comes from p=1 only when U is empty. In contrast to the failed same-horizon square, (2) has an essential one-step horizon shift. It does not follow by merely multiplying independent log-concavity bounds.
+Taking p=1 and U empty recovers the unconditional comparison. In contrast to the failed same-horizon square, (2) has an essential one-step horizon shift. It does not follow by merely multiplying independent log-concavity bounds.
 
 ## 2. Monotone coupling of whole words
 
@@ -53,6 +53,8 @@ For any inclusion-increasing event on all prefix sets, or any coordinatewise non
 - 158,150 defined mixed-rank comparisons (2), all passing, all strict in this finite test (no general strictness claim).
 - 103,281 explicit nested-state next-label couplings: 18,933 conditioned and 84,348 ordinary.
 - 82,702 matched retained-label choices and 268,587 positive routed mass entries, all preserving idealness and inclusion; exact row and column marginals recovered.
+
+[ConditionalPrefixPaths.lean](ConditionalPrefixPaths.lean) kernel-checks the cancellation of the two endpoint size factors and finite greedy residual mass conservation, standard axioms only. Theorems (1)–(3) still need a full combinatorial Lean formalization.
 
 The proofs rely on the earlier independently reviewed deleted-prefix coupling (PR #262 at 072978e4 / 6dc05308) and opposite-endpoint correlation. The new conditional path theorem is a written result awaiting independent review and formalization. No claim of full conjecture resolution, priority, or unconditional multi-deadline extension.
 
