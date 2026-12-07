@@ -515,3 +515,4 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **PROVED:** |E| > 1296 forces j = 6. The R6.2 certificates give ≤ 1223 for j ≤ 5.
   - **PROVED (hand, from the equality analysis of R6.1):** |E| ≤ 1310. Equality at 1311 would force a distance-regular graph with array {6,5,5,5; 1,1,1,3} on 437 vertices. That graph cannot exist: its 8-cycle count would be 163875/4, and its eigenvalue multiplicities are not integers (script and log are in scripts/lat2t/r17/).
   - **Δ = 6 stays OPEN** (1310 vs 1296). Closing it needs a stability argument.
+- **17.6 (22:56 PT): checkpoint.** neon26 is still working on R8 (Δ = 6 multi-root, plus the per-j LP); there is no work/R8.md yet. At 22:17 PT I asked it to write up what it has. Nothing from R8 is recorded until I have verified it independently. The disk gate is still in force (/workspace has 6.9 GiB free), so no Lean has been run.
