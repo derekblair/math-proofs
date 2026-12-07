@@ -59,3 +59,17 @@ For any inclusion-increasing event on all prefix sets, or any coordinatewise non
 The proofs rely on the earlier independently reviewed deleted-prefix coupling (PR #262 at 072978e4 / 6dc05308) and opposite-endpoint correlation. The new conditional path theorem is a written result awaiting independent review and formalization. No claim of full conjecture resolution, priority, or unconditional multi-deadline extension.
 
 A tentative stronger frontier is arbitrary label release times (several distinct avoidance deadlines). The single-horizon argument above does not establish it: the conditional distribution of prefix sets is no longer simply proportional to e(prefix)e(suffix). Do not assume the same stationary coupling is unchanged.
+
+## 4. Sharp scope distinction: exact-hit conditioning fails
+
+Replacing survival conditioning by an exact-hit condition is false even on five elements. Let Q be the chain 0<1<2 and two isolated labels 3,4. Let U={2,3}, a genuine upset, delete minimum x=0 (outside U), and consider y=4. Condition on first U hit exactly at rank 2, not on merely avoiding U for the preceding step.
+
+The complete valid words in Q are
+
+    03124, 03142, 03412, 43012.
+
+After deleting 0 they are
+
+    1234, 1243, 1324, 1342, 4312.
+
+Thus first-choice probability of 4 *decreases* from 1/4 to 1/5. In particular the desired coordinatewise word coupling is impossible for exact-hit conditioning, by the event that the retained label 4 occupies the first position. This is not a counterexample to (1) or the survival-conditioned whole-word theorem. Exact tiny list enumeration and its strict cross product are kernel-checked in ConditionalPrefixPaths.lean, using a transparent recursive permutation generator and no extra axioms beyond propext. This shows why the single avoidance event in the proved theorem must not be casually replaced by general rank conditioning.
