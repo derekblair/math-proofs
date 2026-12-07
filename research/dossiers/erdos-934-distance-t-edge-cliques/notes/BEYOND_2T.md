@@ -694,3 +694,9 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **23.5 (05:11 PT): stage2e (joint budget) at β = 15, in progress:** 1100 of 5441 profiles done, 984 killed / 73 surv / 44 timeout (6.6% surviving, against 34% for stage2d). It projects to about 360 survivors plus about 200 timeouts, comparable to neon28's 399.
   - Output goes to r23/s2e15.log and /var/tmp/e934/r23_s2e15.pkl, with an ETA of about 05:55 PT.
   - **No gap in R10 §4.2–4.3:** strong balance, U_diff, KST L_pair and the joint V budget are all re-derived and sound (BALANCE_23.md §5). **1299 at girth 6 is still OPEN.**
+- **24.0 (05:20 PT): round 24.** stage2e at 2000 of 5441: 1780 killed / 138 surv / 83 timeout.
+  - **New: r23/g6_stage2f.py.** The Moon–Moser τ charge now uses the joint budget, via `joint_tau`. A DP over occupied pairs finds min Σ_Q τ_Q(4a_Q − v_Q) subject to Σ v_Q ≤ V_tot and b_Q ≥ kst_L(a_Q, 4a_Q − v_Q).
+    - **Valid:** τ is nondecreasing in e_Q, since m(4m − a²)/(3a) is clipped at 0, and the true split is one of those minimized over.
+    - **Leaf infeasibility:** if no split is consistent with b, the leaf is infeasible.
+    - **Regression:** the k = 3 survivors are all still killed.
+  - Driver: r23/s2f_par.py, which reruns the stage2e survivors and timeouts with a raised cap. Classifier: r23/classify24.py.
