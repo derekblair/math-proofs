@@ -753,3 +753,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Combined with:** the duality-balanced π, a Delsarte/moment LP in the spectral measure (tr A^r for r ≤ 7 from the profile data: tree counts + 12·#C6 + lateral 7-cycles), and the mass ≥ 6/433 on cp ≥ 1 roots.
   - **Target:** the self-balanced core and the margin-weighted mixtures that duality alone cannot kill.
   - **R11 not advanced.**
+- **24.9 (06:25 PT): stage2f partial (300 s cap):** `125 {('surv', 'surv'): 82, ('timeout', 'timeout'): 28, ('timeout', 'killed'): 15, ('surv', 'killed'): 1}`, as (stage2e verdict, stage2f verdict) pairs.
+  - No stage2e survivor has been killed so far. Some former timeouts are now killed, from the longer cap and/or the joint τ.
+  - At this rate the full 588 takes about 3 h. It keeps running under r23/chain24.sh, and r23/classify24.py runs afterwards.
+  - **1299 at girth 6: OPEN.** The current residual is the 352 profiles that every sound verdict keeps, all of diameter 4, plus the 4-profile self-balanced core.
