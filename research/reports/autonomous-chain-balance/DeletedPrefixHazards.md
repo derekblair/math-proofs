@@ -58,7 +58,7 @@ For a nested pair A⊂J=A∪{d}, with x∈J, use B=J−x, S=Q−A, T=Q−J=S−d
 
 The new issue is comparison of last probabilities under fixed deletion:
 - If d=x then B=A and λ'=λ on A, while λ'(d)=0.
-- If d≠x then x∈A; put C=A−x, so B=C∪{d}, where d is maximal in B. For a common label a, if it is maximal in B then it is maximal in C and A (x minimal). By (5), removing x from A increases λ(a) by at most p/(p−1). Adding maximal d to C decreases it by at least the reciprocal factor (p−1)/p by Fishburn. Thus λ'(a)≤λ(a). If a is not maximal in B this is automatic. The common set is empty when p=1, so no division by zero. For a=x, λ'(x)=0.
+- If d≠x then x∈A; put C=A−x, so B=C∪{d}, where d is maximal in B. For a common label a, if it is maximal in B then it is maximal in C and A (x minimal). By (5), removing x from A increases λ(a) by at most p/(p−1). For the second step apply factorial Fishburn to the ideals C and B−a of B, of size p−1, with union B and intersection C−a. It gives p·e(B−a)e(C) ≤ (p−1)e(B)e(C−a), so adding maximal d to C decreases the last probability by at least (p−1)/p. Thus λ'(a)≤λ(a). If a is not maximal in B this is automatic. The common set is empty when p=1, so no division by zero. For a=x, λ'(x)=0.
 
 Therefore in every case
 
@@ -69,12 +69,12 @@ This is exactly the endpoint order and mass identity needed to adapt the adjacen
 
 Define r_ab and t_ab as the lower and upper legal exchange rates a→b for a∈A, b∈T\U, respectively (upper rate zero if a=x, since x is frozen in J). Define ρ_a as the lower legal special rate a→d, and σ_b as the upper legal special rate d→b (zero if d=x). Set E_ab=(r_ab−t_ab)_+, F_ab=(t_ab−r_ab)_+.
 
-For nonspecial legal exchanges the endpoint comparison gives
+For common a,b, if a lower move is legal and the corresponding upper one is illegal, its upper last probability must be zero (since b minimal in S remains minimal in T and comparability is unchanged). Conversely if the upper exchange is legal and the lower one is illegal then the lower suffix probability β(b) is zero (λ'(a)>0 forces λ(a)>0). For nonspecial legal exchanges the endpoint comparison gives
 
     E_ab ≤ (λ(a)−λ'(a)) β(b),
     F_ab ≤ λ'(a)(β'(b)−β(b)).                       (7)
 
-The same bounds hold with illegal exchanges zero. More explicitly, when a,b are common to the two chains, comparability is unchanged by deleting x; with positive endpoint probabilities, legality amounts to a∥b and b avoiding U. If a=x, the upper rate is zero and the lower bound in (7) is equality for a legal lower move. If E_ab>0 then β(b)>0; b and d are distinct minima of S, hence incomparable, so the upper special σ_b is a legal move if λ'(d)>0. If d=x, the endpoint comparisons force E_ab=0. If F_ab>0 then λ'(a)>0. If d≠x, a,d are both maximal in B and incomparable; if d=x, d is a minimum outside the ideal A and incomparable with every element of A. Thus the lower special move is legal. All exchanged-in labels avoid U.
+The same bounds hold with illegal exchanges zero. More explicitly, when a,b are common to the two chains, comparability is unchanged by deleting x; with positive endpoint probabilities, legality amounts to a∥b and b avoiding U. If a=x, the upper rate is zero and the lower bound in (7) is equality for a legal lower move. If E_ab>0 then β(b)>0; b and d are distinct minima of S, hence incomparable, so the upper special σ_b is a legal move if λ'(d)>0. If d=x, a legal lower swap gives an ideal contained in Q−x, hence a legal upper swap on B=A; the suffix endpoint only increases. Therefore the endpoint comparison and this legality implication force E_ab=0. If F_ab>0 then λ'(a)>0. If d≠x, a,d are both maximal in B and incomparable; if d=x, d is a minimum outside the ideal A and incomparable with every element of A. Thus the lower special move is legal. All exchanged-in labels avoid U.
 
 Summing the local excesses using (6) and the suffix surplus identity gives the budgets
 
@@ -91,7 +91,7 @@ Use the following coupled jumps, adapting the rate-allocation construction of Vi
 
 For a positive-rate jump, each moving coordinate is a legal move, and its lower ideal is contained in its lifted upper ideal by the displayed set identities. The lifted upper coordinate never loses x: any rate that would remove frozen x is zero. Each original exchange rate is recovered by adding its matched and surplus contributions; the residual special rates restore exactly the original special marginals. Thus the joint generator has the required marginal generators and exit rate ≤2.
 
-The finite nested state space is nonempty: take any allowed lifted upper ideal and remove one maximal element to obtain a lower ideal. A stochastic matrix obtained by adding half this generator to the identity has a stationary probability (e.g. a subsequential Cesàro limit). Its marginals are stationary for their respective exchange chains and therefore equal the two conditional laws proved above. This constructs the desired deleted-prefix inclusion coupling.
+The finite nested state space is nonempty: take any allowed lifted upper ideal and remove one maximal element to obtain a lower ideal. A stochastic matrix obtained by adding half this generator to the identity has a stationary probability (e.g. a subsequential Cesàro limit). Because the marginal generator applied to a function of one coordinate depends only on that coordinate, projecting the joint stationary law yields a stationary law for each full marginal generator, even if the nested-pair state space omits some marginal states. Uniqueness therefore identifies the two conditional laws. This constructs the desired deleted-prefix inclusion coupling.
 
 ## 4. From coupling to a scaled hazard inequality
 
@@ -111,5 +111,7 @@ Exact replay `node deleted-prefix-replay.cjs`:
 - 39,766 Q/U fixtures (all naturally ordered DAG masks on 2..5 vertices and all nonempty generating subsets U, plus 7,000 random cases through 12 vertices). 288,977 scaled hazard comparisons with nonzero survivals, 158,879 strict; no violation.
 - 4,000 separate random coupling fixtures; 42,846 nested pairs, 137,367 common rate allocations, 252,083 endpoint comparisons, 368,826 exact marginal comparisons, 37,024 mixed endpoint checks; no failure. Uses BigInt counts and a common denominator; every positive joint destination checked for idealness, containment and frozen-label retention.
 - [DeletedPrefixRates.lean](DeletedPrefixRates.lean) checks the arithmetic excess bounds, marginal splitting, scaled-to-unscaled implication, and explicit same-horizon antichain barrier. Only ordinary kernel axioms; no sorry or native_decide. The mixed-endpoint geometry, exchange coupling, stationary argument, and full combinatorial theorem are written, not yet end-to-end Lean.
+
+Independent review at exact head 072978e4: Quagmire verified both frozen-label cases, mixed-endpoint comparison, special-rate legality and stationary projection. Independent Python exact DP reported 25,273 mixed-endpoint checks, 634,739 endpoint/mass checks, and 5,661 scaled-hazard checks without violations; a separate literal-extension replay reported 2,875, 28,729 and 5,363 checks, respectively. No independent full Lean proof or full joint-generator replay was claimed. See [DeletedPrefixEnvelope.md](DeletedPrefixEnvelope.md) for the resulting stronger balance test.
 
 This is substantial partial progress on the finite-poset program, not a proof of the 1/3–2/3 conjecture. The strongest next question is whether the new integer hazard factor can close a structural obstruction not reachable from continuous second moments. Hosted primary-source research found the related Virtanen prefix-rank coupling and the Leake–Lindberg–Oveis Gharan extended Stanley work (arXiv:2503.01005v3 §6.2); no claim of priority or independent human review.
