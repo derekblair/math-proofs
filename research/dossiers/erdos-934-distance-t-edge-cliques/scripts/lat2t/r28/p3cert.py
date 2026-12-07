@@ -11,5 +11,5 @@ for anc in itertools.product(gen27.Q,repeat=p['cp2']):
     seen.add(cf)
     var,A,lo,hi,ub=gen27.build(p,None,cf)
     lo=np.array(lo,dtype=float); hi=np.array(hi,dtype=float); ub=np.array(ub,dtype=float); ub[~np.isfinite(ub)]=2000.0   # implied: every variable is <= one of its equality-row totals (< 2000)
-    t=time.time(); r=bb28.bb(A,lo,hi,np.zeros(len(var)),ub,np.ones(len(var)),maxnodes=int(sys.argv[1]))
+    t=time.time(); r=bb28.bb(A,lo,hi,np.zeros(len(var)),ub,np.ones(len(var)),maxnodes=int(sys.argv[1]),prio=[{'z':0,'n':1,'l':2,'e':3}[k[0]] for k in sorted(var,key=var.get)])
     print("anchor",cf,"vars",len(var),"rows",len(lo),r,"%.0fs"%(time.time()-t),flush=True)

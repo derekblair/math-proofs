@@ -41,7 +41,7 @@ def leaf_cert(A,lo,hi,lb,ub):
         if ok and val<0:
             return dict(z={str(t):str(z[t]) for t in range(k1) if z[t]},zu={str(j):str(v) for j,v in zu.items()},zl={str(j):str(v) for j,v in zl.items()},val=str(val))
     return None
-def bb(A,lo,hi,lb,ub,integ,maxnodes=20000):
+def bb(A,lo,hi,lb,ub,integ,maxnodes=20000,prio=None):
     stack=[(lb.copy(),ub.copy(),0)]; leaves=0; nodes=0; certs=0
     while stack:
         L,U,dep=stack.pop(); nodes+=1
@@ -55,6 +55,8 @@ def bb(A,lo,hi,lb,ub,integ,maxnodes=20000):
         if res.status!=0: return ('lperr',nodes,certs)
         x=res.x; frac=[(abs(x[j]-round(x[j])),j) for j in range(len(x)) if integ[j] and abs(x[j]-round(x[j]))>1e-6]
         if not frac: return ('feasible',nodes,certs)
+        if prio is not None:
+            best=min(prio[j] for _,j in frac); frac=[(fr,j) for fr,j in frac if prio[j]==best]
         _,j=max(frac); f=np.floor(x[j])
         U1=U.copy(); U1[j]=f; L2=L.copy(); L2[j]=f+1
         stack.append((L2,U,dep+1)); stack.append((L,U1,dep+1))

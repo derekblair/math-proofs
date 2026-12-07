@@ -864,3 +864,17 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - The added variable bounds (2000) are implied by the equality rows.
   - On P3, the leaf certificates work, but the tree did not finish within 700 s. The kill stays IP-only (two encodings) for now.
 - **zrun:** 201 of 508 done (155 killed, 33 feasible, 13 unknown). **stage2f:** 550 of 588. **gen_run:** 51 done.
+
+### 28.2 (08:11 PST) Merged verdicts; LP rerun; status
+- **stage2f FINAL** (588 total): 355 surv→surv, 137 timeout→timeout, 78 timeout→killed, 6 surv→killed (some counts may be off by one or two). Among the 508 duality-alive profiles, 45 are newly killed by margin.
+- **r28/merge28.py → r28/residual28.json:** one record per profile with its list of verdicts. Kill kinds:
+  - FARKAS: per root, with exact certificates. P1 and P2 only.
+  - HAND: the (★) corollary. None of the 508 needed it beyond P1 and P2.
+  - LPKILL: r26 gen_run. Its pickle has not been written yet.
+  - IP: zrun and zrunB, gen27.test_z on HiGHS. **Single encoding, no certificate.** The cross-check against enumeration (r27/tz2) agreed on 12 of 12.
+  - MARGIN: stage2f. This comes from the summed inequality, so it is not a per-root kill.
+- **Current merge:** 297 of 508 killed (250 IP, 45 MARGIN, 2 FARKAS). That leaves 211 not killed, about 140 of which have not been processed yet.
+  - The processed survivors are 73 feasible or unknown, all cp = 0 with e ≤ 2, or cp2 = 1 or 2.
+  - I added a second worker pool, r27/zrunB.py, which runs the profiles in reverse order with 4 workers, now that stage2f has freed its CPUs.
+- **r28/lp28.py** (all per-root kills so far excluded, plus duality, 7-LP and 6-LP): max = **+965.7**. The support is a stage2e-timeout profile ((2,3,3)×2, (4,4,4)×21, n222 = 9) together with a cp2 = 2 survivor. Both are still waiting for zrun.
+- **P3 certificate:** bb28 with priority branching (z, then n, then l, then e) has been running since 07:59 with a 50,000-node cap. It has not finished, so P3 stays IP-only (two encodings).
