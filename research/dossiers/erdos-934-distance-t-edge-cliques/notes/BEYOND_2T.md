@@ -1152,3 +1152,14 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - A comment was corrected: l_i ≤ cp2 + 2cp3 + e is a model fact (from gen27), not implied by the rows.
     - These changes do not alter the rows on this data; the re-verification of all files with the hardened verifier is running.
   - agy's Task B (stability brainstorm, UNVERIFIED) is in the same file.
+- **37.4 (12:25 PST): independent AI verification of the round 8/9 constants (record only; this is not peer review).** Bossman's second Neon lane worked at commit e6169177, and the verdict still applies at the current head (R-D board msg_2203b707-..._31 and thr_be5268d2 _9).
+  - T3_SQF c₃ = 10⁻¹⁰: PASS, including stress tests. This makes it **twice independently AI-verified** (VERDICT8 + Neon lane 2).
+  - c₃ = 10⁻⁹: PASS conditional on Lemma K3 (DS-3 ≤ 20.01) at θ = 1/4. It is thin: it fails at K₃ = 132, with break-even near K₃ ≈ 48.7.
+  - LATERAL_2T c₃ = 10⁻⁸: PASS; per-t t = 3..200: PASS; beyond 200 there is only a sketch.
+  - Checks reported: 171,005 exact checks with 0 violations; 33/33 SHA256SUMS OK; run_all --full ALL PASS; a 2,081,032-check adversarial audit with 0 violations. That last count rests on the verdict text, because adv_audit.py was not on dominic. The mpmath/numpy/networkx scripts could not run in that lane.
+  - Fixed the title/body mismatch in T3_SQF.md (the body still said CANDIDATE). Updated README.md and the PR body.
+- **37.5: attack list (in order).**
+  1. Finish the IP certificates (11 capped profiles: bigger cap, other branching, or cuts).
+  2. Repair the per-root gap of 37.0 (a margin-aware Theorem 3B / Theorem 5, or per-root neighbour checks against the complete duality-alive list).
+  3. **Lemma K3 at θ = 1/4** (DS-3 ≤ 20.01), so that c₃ = 10⁻⁹ is unconditional. Margin is thin (break-even ≈ 48.7).
+  4. The stability step (agy brainstorm in ANSWER_37_agy.md, UNVERIFIED).

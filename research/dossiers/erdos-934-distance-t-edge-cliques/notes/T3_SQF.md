@@ -1,9 +1,9 @@
-# T3_SQF.md: the SQRT_FREE argument at t = 3 (round 8) — INDEPENDENTLY AI-VERIFIED (round 8, VERDICT8)
+# T3_SQF.md: the SQRT_FREE argument at t = 3 — c₃ = 10⁻¹⁰ INDEPENDENTLY AI-VERIFIED; c₃ = 10⁻⁹ verified only CONDITIONAL on Lemma K3 at θ = 1/4 (not peer reviewed)
 
 > **Status update (round 9):** independently AI-verified in round 8 (verify/VERDICT8.md, ACCEPT). c₃ = 10⁻¹⁰ is now the paper's main t=3 theorem; 10⁻⁹ is a separate verified statement conditional on Lemma K3 (K₃ = 20.01) at θ = 1/4. Prose typo Σ|c_j| fixed (3, not 2.875).
 
 
-**Status: CANDIDATE. Not independently verified, not peer reviewed.** Written 2026-12-06 (PST). Neon review E934-15: **ACCEPT-WITH-FIXES**; the fixes are applied (see the end of this file).
+**Status (current):** c₃ = 10⁻¹⁰ is independently AI-verified (VERDICT8, round 8; and again by a second Neon lane at commit e6169177, see AI_VERIFICATION_LOG below). c₃ = 10⁻⁹ is verified only conditional on Lemma K3 (K₃ = 20.01) at θ = 1/4. This is AI verification, **not peer review**. *Original status at writing (2026-12-06 PST): CANDIDATE.* Neon review E934-15: **ACCEPT-WITH-FIXES**; the fixes are applied (see the end of this file).
 
 **Claim (candidate).** For every graph G with maximum degree at most Δ,
   ω(L(G)³) ≤ (3/2 − 10⁻¹⁰)Δ³.
@@ -56,3 +56,11 @@ Fixes, all applied:
 
 Upstream note, not changed because that file is verified: SQRT_FREE.md L147 prose says 6ρ̄; the scripts use 7ρ̄ (Remark rem:rho7).
 Full report: notes/NEON_E934_15.md.
+
+
+## AI_VERIFICATION_LOG
+- **Round 37 (2026-12-07): independent AI verification, not peer review.** Bossman's second Neon lane checked the round 8/9 constants at commit e6169177; that verdict still applies at the current head (R-D board msg_2203b707-..._31).
+  - **T3_SQF:** c₃ = 10⁻¹⁰ PASSES, including the stress tests. c₃ = 10⁻⁹ PASSES but still depends on Lemma K3 at θ = 1/4.
+  - **LATERAL_2T:** c₃ = 10⁻⁸ PASSES. The per-t bound PASSES for t = 3..200; beyond t = 200 there is only a sketch.
+  - 171,005 exact checks found 0 violations. The mpmath/numpy/networkx scripts could not run in that lane, so those checks were not reproduced there.
+  - Addendum (board thr_be5268d2 _9): 33/33 SHA256SUMS OK, run_all --full ALL PASS, and a 2,081,032-check adversarial audit with 0 violations. adv_audit.py was not present on dominic, so that count rests on the verdict text. **c₃ = 10⁻¹⁰ is therefore twice independently AI-verified (VERDICT8 + Neon lane 2).** The 10⁻⁹ statement is thin: it fails at K₃ = 132, break-even is near K₃ ≈ 48.7, and it needs DS-3 ≤ 20.01 (Lemma K3) at θ = 1/4.

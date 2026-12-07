@@ -194,3 +194,6 @@ Total (seeds 41–43): **2,948,432 checks, 0 violations** (logs: scripts/lat2t/l
    - placeholders filled;
    - robustness of the thin per-t quotes stated (§7).
 5. **Quote margins.** The per-t quotes are the next power of ten below ε₀, and some sit only 0.04–0.4 orders below it. Unlike the SQRT_FREE tables, they are not a full order below. The robust statements are c₃ = 10⁻⁸ and the uniform form 10^{−(0.31t+7)}. Both survive K₃ = 132 together with DS(5)×3 (§7).
+
+## AI_VERIFICATION_LOG
+- **Round 37 (2026-12-07): independent AI verification, not peer review.** Bossman's second Neon lane at commit e6169177 (still valid at the current head; R-D board msg_2203b707-..._31): c₃ = 10⁻⁸ PASSES. The per-t bound PASSES for t = 3..200; beyond 200 there is only a sketch. 171,005 exact checks found 0 violations. The mpmath/numpy/networkx scripts could not run in that lane.

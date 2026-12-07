@@ -71,4 +71,6 @@ if __name__=="__main__":
             trees[json.dumps(list(map(list,rep)))]=tr
         okk=len(trees)==len(reps)
         print(grp,i,'CERT' if okk else 'FAIL',info,'%.0fs'%(time.time()-t0),flush=True)
-        if okk: json.dump(dict(profile=p,trees=trees),gzip.open(f,'wt'))
+        if okk:
+            with gzip.open(f+'.tmp','wt') as fh: json.dump(dict(profile=p,trees=trees),fh)
+            os.replace(f+'.tmp',f)   # atomic: a reader never sees a half-written file

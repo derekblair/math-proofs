@@ -64,7 +64,8 @@ if __name__=="__main__":
     for i,p in enumerate(D[grp]):
         f=os.path.join(cd,'%s_%03d.json.gz'%(grp,i))
         if not os.path.exists(f): missing.append(i); print(i,'FAIL missing certificate'); continue
-        cert=json.load(gzip.open(f,'rt'),parse_constant=bad_const)
+        try: cert=json.load(gzip.open(f,'rt'),parse_constant=bad_const)
+        except Exception as ex: print(i,'FAIL unreadable certificate',type(ex).__name__); continue
         if cert.get('profile')!=p: print(i,'FAIL profile mismatch'); continue
         r,msg,st=check_profile(p,cert['trees'])
         ok+=r; print(i,'OK' if r else 'FAIL',msg,st,flush=True)
