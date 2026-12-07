@@ -10,4 +10,4 @@ assert g==p==6522 and not f and len(b)==20 and sum(b.values())==6522
 S={int(s.split()[0]) for s in open("w64param.txt")}
 B={int(s.split()[0]) for s in open("w54param.txt")}
 assert len(S)==24 and set(b)&S==B
-print("gir​th at least 58:".replace("\u200b",""),sorted(S-B))
+print("girth at least 58:", sorted(S-B))
