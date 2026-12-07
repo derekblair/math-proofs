@@ -663,3 +663,10 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Samples of 120:** β = 15 → 58 survive, 56 killed, 6 time out (Stage-1 survivors 5000+). β = 45 → 68 survive (13139 Stage-1). β = 120 → 93 survive (75630 Stage-1).
   - Full β = 15 run in progress.
 - **22.4 (04:12 PT): full β = 15 run is at "1500 {'surv': 640, 'killed': 773, 'timeout': 88}"** (≈ 42% surviving so far). It will leave on the order of 2000+ survivors, far more than neon28's 399 with the same corrected constant. Most of the gap is neon28's unverified Stage-2 balance machinery (strong 6-vertex balance and the U_diff pair bound).
+- **22.5 (04:31 PT): round 22 close-out.**
+  - **Full β = 15 run of my Stage 2, on 5441 Stage-1 survivors:** 2740 killed, **2375 survive**, 326 time out (counted as surviving). **1299 at girth 6 is still OPEN.** The best count, from neon28's machinery with the corrected constant, is 399, but that machinery's balance part is unverified.
+  - **Decisive this round:**
+    - X₂/X₃ charging is proved, so 1305 and 1302 at girth 6 are now fully proved (computer-assisted, with no empirical step).
+    - The Moon–Moser β charge in R10 had a factor-2 error. The corrected constant 2N_{≥4}/6 is proved.
+  - **R11 not attempted.**
+  - **Next:** re-derive neon28's strong 6-vertex balance and U_diff pair bound (R10 §4.2–4.3) and add them to my Stage 2. The remaining slack is in the window width Dtot, not in the E_bad maximization.
