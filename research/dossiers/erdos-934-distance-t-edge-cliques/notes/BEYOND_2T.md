@@ -784,3 +784,17 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Not killed:** P3 and P4 (cp2 = 1, n222 = 1) are **feasible** in this relaxation. They need the finer cp2 structure: where the p2 vertex and its branches sit, the λ2 placement, and the mode-1 vertices adjacent to the p2 vertex.
   - **Running:** the full 508-profile run, in LP mode with 4 workers and a 900 s cap, writes to r26/gen_run.log and /var/tmp/e934/r26_gen.pkl.
 - **26.3 (06:51 PT): agy** (one interactive tmux session `agy26`, in /workspace/e934_agy26) is still working on BRIEF_26.md: referee Lemma 24.1, and brainstorm on the hard core. Its answer will go to ANSWER_26.md.
+
+### 26.4 (07:03 PST) agy referee and ideas; (7-LP) proved by me; first global LP
+- **agy referee of Lemma 24.1** (notes/neon28/ANSWER_26_agy.md): the lemma is sound. The use step needs three things: (a) a complete per-root profile list with no averaging filters, (b) S(x) to include every branch of a multi-parent y, and (c) types aggregated to (k,m,w). Our duality code meets all three: it uses the complete 276,472 list and aggregates via t[:3].
+- **(7-loc), checked by me:** Σ_{u∈N(v)} c7(u) ≥ 2c7(v) + R(v), with R(v) = Σ_{x∈N4}(6−m_x)(k_x−3).
+  - First, c7(v) = Σ_{lateral yy'} p(y)p(y'). This is exact: a 7-cycle through v cannot shortcut, because a shortcut would close a cycle of length ≤ 5.
+  - Each u_i also lies on the cycles u_i–z1–y1–a–b–y2–z2 for ab ∈ E(N4), with y1 ∈ N(a) ∩ branch i and y2 ∈ N(b) ∩ branch i. The z's are unique by C4-freeness and distinct by girth 6.
+  - The clique rule gives S(a) ∪ S(b) = [6], so these cycles number ≥ |S(a)∩S(b)| ≥ k_a+k_b−6.
+  - Every k=4 profile has |N5| = 0, so deg_{N4}(x) = 6−m_x. Summing over v gives the global inequality **(7-LP): 4Σ_v c7(v) ≥ Σ_v R(v)**.
+  - Numerical check (test_7loc.py): 0 violations on n=120 cubic and n=150 max-degree-6 girth-6 graphs.
+- **(★) Branch-Coverage lemma and (6-LP):** agy's claims, not yet verified.
+- **lp7.py:** maximises Σπ(4c7_ub − R) over all 186,962 duality-alive profiles, subject to the duality balance.
+  - The maximum is +24, reached by the pure (3,3,3) e=6 profile. So duality plus (7-LP) alone does not close the case.
+  - Next step: add the per-profile stage-1/2 margin row Σπ·M ≥ 0. This needs the margins to be pickled first.
+- **Running:** stage2f is at 300/588 (182 surv→surv, 63 to→to, 51 to→killed, 5 surv→killed). gen_run is at 10/508 (10 killed, 1 feasible).
