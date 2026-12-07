@@ -992,3 +992,10 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Kind: FARKAS-CG**, i.e. an exact Farkas certificate for the gen30 relaxation as encoded by gen31.build. The checker reuses gen31.build for the matrix, so it is not an independent re-encoding.
 - **gen32** (exact-pattern class LP, no averaging, no untidy y): classes (type, S, f, D-vector), per-branch D-supply rows, pattern pricing by MIP. Sound by the facts in its header.
   - It is slow: about 90 s per CG iteration (6 pricing MIPs over about 875 classes). It is running on profile 0 as a test (g32_test.log).
+
+### 32.2 (box 09:59 PST) Status at report time
+- cert32 profile (a): 119 of 132 placements certified, none failed. Profile (b) is queued behind it.
+- gen32 now has the clique-rule filter: D = 0 for a type with k when no non-clean type has k' ≥ 6−k. This gives D = 0 for (2,3,3) and (2,2,2) in the (2,3,3) family, which is the new hand fact used. Class counts are 212 to 2455.
+  - It is running on the 13 cp=e=0 profiles that contain (2,3,3) (g32_233.log), and on profile #7 with 212 classes (g32_233_7.log).
+  - Column generation adds 1 column per branch per iteration and stalls: Phase 1 was 319.8 after 33 iterations on #7. It needs multi-column pricing, e.g. several MIP solves with no-good cuts, or enumeration restricted to D=0 classes. **No verdict yet.**
+- The explicit W-arrangement search (item 2) is not built yet. gen32 is its class-level relaxation. The plan is to fix the W arrangement (supports, doubled branches, the H graph among the (3,4,4) vertices, and which (4,4,4) gets which D-unit, enumerated up to S6), pin the corresponding n-classes in gen32, and add the at-most-one-unit-per-A_r rule.

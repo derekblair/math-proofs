@@ -26,6 +26,9 @@ def dvecs(nb,cap_each,cap_sum):
 def classes(p):
     types=[((1,1,1,0),p['n111']),((2,2,2,0),p['n222']),((3,3,3,0),p['n333'])]+list(p['types'])
     C=[]
+    # clique rule: an N4-neighbour x' of x has |S(x)|+|S(x')| >= 6. So D(x) can be > 0 only if some non-clean type has k' >= 6-k.
+    # Example: a (2,3,3) or (2,2,2) vertex has D = 0 when there is no non-clean type with k' >= 4.
+    nck=[t[0] for t,cnt in types if cnt and t[0]!=t[2]]
     for ti,(t,cnt) in enumerate(types):
         if cnt==0: continue
         k,m,w,mode=t; assert mode==0
@@ -33,7 +36,7 @@ def classes(p):
             for f in itertools.product(range(1,FMAX+1),repeat=k):
                 if sum(f)!=w: continue
                 miss=[i for i in B if i not in S]
-                for D in dvecs(len(miss),max(0,m-1),6-m):
+                for D in dvecs(len(miss),max(0,m-1),(6-m) if any(kk>=6-k for kk in nck) else 0):
                     C.append(dict(ti=ti,t=t,S=S,f=dict(zip(S,f)),D=dict(zip(miss,D)),m=m))
     return types,C
 def build(p):
@@ -118,7 +121,8 @@ if __name__=='__main__':
     P=pickle.load(open('/var/tmp/e934/r21_prof4.pkl','rb')); KP={key(p):p for p in P}
     V=pickle.load(open('/var/tmp/e934/r28_verdicts.pkl','rb'))
     sel=[KP[k] for k,v in V.items() if not v and KP[k]['cp2']==KP[k]['cp3']==KP[k]['e']==0]
-    idx=[int(x) for x in sys.argv[1:] if x!='-v'] or range(len(sel))
+    if '-233' in sys.argv: sel=[p for p in sel if any(t[:3]==(2,3,3) for t,c in p['types'])]
+    idx=[int(x) for x in sys.argv[1:] if x[0]!='-'] or range(len(sel))
     for n in idx:
         p=sel[n]; t=time.time(); st,it,_=lp(p,verbose='-v' in sys.argv)
         print(n,st,it,'%.0fs'%(time.time()-t),p['n222'],p['types'],flush=True)
