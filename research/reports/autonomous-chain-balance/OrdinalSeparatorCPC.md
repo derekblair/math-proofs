@@ -2,7 +2,7 @@
 
 December 7, 2026. Written consequences of the independently reviewed rank-window likelihood-ratio theorems. These are exact classes of the nonlocal cross-product conjecture, with a structural reduction for its smallest counterexample and a barrier to a natural attempted closure operation. The full Brightwell–Felsner–Trotter CPC and the full 1/3–2/3 conjecture remain open; no priority claim.
 
-For distinct marked labels x,y,z in a finite poset P, let F(k,l) count linear extensions with rank(y)-rank(x)=k>0 and rank(z)-rank(y)=l>0. The target is reverse TP2: F(k',l)F(k,l') >= F(k,l)F(k',l') for all k<k', l<l'. All infeasible counts are zero.
+For distinct marked labels x,y,z in a finite poset P, let F(k,l) count linear extensions with rank(y)-rank(x)=k>0 and rank(z)-rank(y)=l>0. The target is reverse TP2: F(k',l)F(k,l') >= F(k,l)F(k',l') for all k<k', l<l'. All infeasible counts are zero. Here nonlocal CPC means only positive gaps. The signed generalized cross-product conjecture (GCPC) is false on an infinite width-three family, as Chan–Pak–Panova, Theorem 1.6 and Proposition 7.2, show by swapping the first two markers so the first gap is negative. This does not refute the positive-gap restriction addressed here.
 
 ## 1. The ordinal separator theorem
 
@@ -22,7 +22,7 @@ Add x<y<z to P, taking transitive closure. If this creates a cycle all F entries
 
 In any finite poset, the connected components of the incomparability graph are totally ordered as ordinal summands. To see this, a label outside a component is comparable to every member, and must have the same orientation relative to both ends of an incomparability edge (opposite orientations force those ends comparable). Propagate along the component; then apply the same reasoning in each other component. All cross-component comparisons have one uniform direction. Transitivity orders the components.
 
-If x,y,z split across two or more of these components of the **conditioned** poset, the ordinal separator theorem resolves the triple. If they all lie in one component, the other ordinal components contribute only the positive multiplicative factor given by their extension counts; they leave all gaps inside the marked component unchanged. Hence:
+If x,y,z split across two or more of these components of the **conditioned** poset, the ordinal separator theorem resolves the triple. If they all lie in one component, the other ordinal components contribute only the positive multiplicative factor given by their extension counts; they leave all gaps inside the marked component unchanged. Removing those other components yields a strictly smaller poset when any exist. Hence:
 - Every smallest counterexample to nonlocal CPC (and to adjacent CPC) has connected incomparability graph after conditioning on x<y<z.
 - Every marked triple in an arbitrary poset reduces exactly to a triple in one conditioned incomparability component or is already resolved.
 
@@ -30,7 +30,7 @@ This is not a claim that the incomparability-connected class is resolved. The pr
 
 ## 2. Freely insertable middle marker
 
-Let Q=P without y. Assume that for every extension of Q with x before z, every insertion slot strictly between x and z is legal for y. A sufficient explicit condition is that every predecessor of y is at or below x, and every successor of y is at or above z (in P); this includes no nonredundant y relations except x<y<z, and includes a completely isolated y.
+Let Q=P without y. Assume that for every extension of Q with x before z, every insertion slot strictly between x and z is legal for y. A sufficient explicit condition is that every predecessor of y is at or below x, and every successor of y is at or above z (in P); for example, y may be isolated, or its only relations may be those inherited from x<y<z.
 
 For old gap d=rank_Q(z)-rank_Q(x), inserting y between them increases their distance to d+1. For desired positive k,l there is exactly one possible insertion slot if d=k+l-1, and none otherwise. Therefore F(k,l)=D(k+l-1), where D(d) counts Q extensions with x-to-z gap d.
 
@@ -38,7 +38,7 @@ Kahn–Saks (1984, Theorem 2.5) proves D log-concave. On positive gaps its suppo
 
 ## 3. Generalization to jointly comparable downstream spacing vectors
 
-Let Q have a distinguished y and arbitrarily many other marked labels z_1,...,z_d; write C(i,v) for extensions of Q with y at rank i and each z_j at relative rank v_j>0. Infeasible or noninjective assignments have count zero. By JointRankWindowLikelihoodRatio.md, the nonlocal joint rank theorem gives
+Let Q have a distinguished y and arbitrarily many other marked labels z_1,...,z_d; write C(i,v) for extensions of Q with y at rank i and each z_j at relative rank v_j>0. Infeasible or noninjective assignments have count zero. By the independently reviewed written theorem in JointRankWindowLikelihoodRatio.md, the nonlocal joint rank theorem gives
 
     C(i',v) C(i,v') >= C(i,v) C(i',v')   if i<i', v<=v' componentwise.
 
@@ -60,7 +60,7 @@ Do not confuse the interval padding operation (where the new labels must be betw
 
 with negative-index or outside-simplex entries zero. Proof: for a given old word the inserted new label either lands in the first marked interval (a available slots), second (b), or one of the two exterior portions (n+2-a-b slots in total). These cases are disjoint.
 
-Reverse TP2 plus log-concavity in all three lattice directions, even with all three coordinate projections reverse TP2, is **not enough** to prove closure of this free-insertion transform. An exact positive-on-the-simplex degree-two abstract integer array (rows a=0,1,2 and columns b) is
+Reverse TP2 plus log-concavity in all three lattice directions, even with all three coordinate projections reverse TP2, is **not enough** to prove closure of this free-insertion transform. The outside coordinate c is not itself a gap in a rotated marked triple, so these extra rotated inequalities are abstract assumptions, not known universal actual-poset properties. An exact positive-on-the-simplex degree-two abstract integer array (rows a=0,1,2 and columns b) is
 
     f = [[4,2,1],[6,3],[1]],
 
@@ -83,6 +83,8 @@ strictly below one for M>1 and tending to 3/4. The cross-product difference is M
 - conditional-ordinal-cpc-replay.cjs: 2,400 freely insertable middle fixtures, 69,990 equalities and 48,314 minors; 1,410 feasible marked-order conditioned posets, 640 split triples (551 originally incomparability-connected), 55 same-component reductions, 33,464 count equalities and 8,886 split CPC minors; no failures.
 - multi-endpoint-cpc-replay.cjs: 1,800 detached multi-marker fixtures, 600 constant-window cases; 6,054 nonzero-support formula equalities and 105,745 comparable-vector minors (10,975 strict, 10,080 changed-order), no failures.
 - free-shuffle-cpc-barrier-replay.cjs: exact abstract witness, rotated pair CPC/LC, all 1,024 naturally labeled order generators at order five and all marked triples; no scaled realization.
-- OrdinalCPC.lean: arbitrary finite TP2/reverse-TP2 composition (compose), exact abstract barrier, symbolic family cross-product failure. Lean 4.36.0. Arithmetic/finitary results kernel-checked; standard propext, Quot.sound, Classical.choice only. The structural and inherited MLR proofs are written, not end-to-end Lean. External peer review pending.
+- OrdinalCPC.lean: arbitrary finite TP2/reverse-TP2 composition (compose), exact abstract barrier, symbolic family cross-product failure. Lean 4.36.0. Arithmetic/finitary results kernel-checked; standard propext, Quot.sound, Classical.choice only. The structural and inherited MLR proofs are written, not end-to-end Lean. External peer review of these derived classes passed (see below).
 
 Classical primary sources: Richard Stanley, Two Combinatorial Applications of the Aleksandrov–Fenchel Inequalities (1981), https://math.mit.edu/~rstan/pubs/pubfiles/48.pdf; Jeff Kahn and Michael Saks, Balancing poset extensions, Order 1 (1984), 113–126, DOI https://doi.org/10.1007/BF00565647; Brightwell, Felsner and Trotter (1995), original CPC https://trotter.math.gatech.edu/papers/97.pdf. The related modern result is Chan–Pak–Panova, On the cross-product conjecture for the number of linear extensions, https://arxiv.org/abs/2306.09240. These sources establish background and the cited classical LC results, not a priority claim for the above derived classes.
+
+Independent written review at 3194429e (Quagmire, Board replies _46/_47): all four sections, count identities, determinant signs, structural reduction, and abstract symbolic family passed. Two independent Python batches: 600 + 1,200 ordinal fixtures; 600 + 1,114 freely insertable middle fixtures; 992 conditioned posets; 114,436 joint comparable-vector minors (27,636 changed-order), 173,093 composed minors; 300 actual isolated insertion checks, no failures. Inherited joint MLR was tested rather than re-proved in this audit. Signed GCPC distinction confirmed against original paper; review's 2,274,420 positive-gap checks of a limited published counterexample family found no positive-gap failures, not a general theorem. Wording clarifications incorporated. See DetachedMiddleSeparatorCPC.md for the subsequent disconnected-middle-separator extension.
