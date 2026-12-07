@@ -523,3 +523,14 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **agy's verify_r8.py passes** on rerun (16638 exact checks; output in verify_r8.log).
   - **The core mechanism checks out.** I re-derived it by hand: in the extremal structure, each class K_r is a cubic bipartite graph of girth ≥ 8, so the Moore bound gives s_r ∈ {0} ∪ [30, ∞), which is incompatible with Σ s_r = 250 being spread evenly over 10 classes. That gives ‖E_good‖² ≥ N(300 − N)/5 ≥ 2500. The multi-root side bounds the deviation of a_all from 50 by the slack at the neighbouring roots.
   - Still to review: the R8.3 Step 1/3 charging constants and the completeness of the R8.4 profile enumeration.
+- **17.9 (23:09 PT): second round of independent checks on R8.3.**
+  - **The P_0 Gram values and the norm formula are correct.** My own sympy computation (p0_check.py) gives norms² of 0, 0, 6/5, 9/5, 6/5, 0, 0. It also gives Z_a·Z_b = −1/5 and an E_Q Gram of 6/5, −3/10 and 1/5, and confirms the ‖P_0 D‖² formula.
+  - **One allocation in Step 2 is flawed, but the bound survives.** agy's S_F2 credit for T ≤ 4A (q(y_k − ½) given to each k ≥ 3 endpoint) can over-credit edges whose other endpoint has k ≤ 2. However, T ≤ 4A holds with no credit at all: max q/c_tot = 4 (t_check.py).
+  - **Re-derived by hand and correct:**
+    - Lemma R8.3b: the cubic Moore and C_6 count, and the C4-free path-disjointness.
+    - Step 1: the S_clean charging ratios 10, 10/3 and 160/9, and the potential signs on R_4 edges.
+    - Step 2: f ∈ {0, 1} from c_6 = 0, so w = k on S_clean.
+    - Step 3: the sign split and the Σ_v b ≤ Σ ℓ_3 ≤ L_3 step.
+    - Step 4: Minkowski, and the piecewise maximisation over P_s in 5e.
+  - **Not independently re-derived:** the row-sum bound on c_2 (e_lat(e_lat − 1)), and the exhaustiveness of R8.4's 2412-profile enumeration (I have only rerun the script). Lemma R8.3c is checked by agy on a 12-lift of PG(2,5); its proof sketch reads correctly.
+  - **Status:** |E| ≤ 1306 at (t, Δ) = (4, 6) is PROVED, modulo the c_2 row-sum item. R8.4 (6-regular, girth ≥ 8 ⇒ ≤ 1296) is computer-verified and its enumeration is partly reviewed. Δ = 6 stays OPEN in general (1306 vs 1296).
