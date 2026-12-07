@@ -161,3 +161,7 @@ I checked, in order:
 - Combined M2 ceiling α ≲ 2^{t/3}t^{8/3}ε, under D = O(1) and uniform p. That is exactly at the Hölder threshold, so H_mass is **not** removed.
 - **No-go:** none of seven candidates (entropy/Shearer, two spectral, conductance, p-moment, KST/odd cycles, flag averaging) kills repaired block-sign M1 (k = c/ε) or TD/PG-repaired Hadamard M3. All are L¹/L²-averaged and blind to the L^∞ twin spike C = +1. The 2^{−t/2} wall stands; C6 only tightens it from 2^{−t/2}/t to 2^{−t/2}.
 - PG(3,7) Escape-1 costs: κ = q³/Δ² = (1/r)(1 − O(1/q)), X₃ ≈ 1/r², twin correlation 1 − O(1/Δ). The rooted costs match the array to leading order.
+
+## LOG (round 13; checkpointed after each sub-step because the host interrupts often)
+- **13.1 (16:16–16:59 PT).** Interactive agy session neon22 (brief `BRIEF_E934_22`) finished, and I closed it. Report: NEON_E934_22.md; scripts in `scripts/neon22/`. I have not yet verified its claims; review follows in 13.2+.
+- **13.1b (mine).** `scripts/lat2t/gp_piece_D.py`: inside a generalised-quadrangle piece W(q) (q = 2, 3), the column term ‖D_K z‖² = q⁸ = (Δ/2 − 1)^{2t−2} at t = 5, which is the same order as C3's Term 2 per piece. So the D-term is **not** what defeats C3 for generalised-polygon pieces. The real obstruction is the piece count: N ≈ 3m·2^{t−3}·Δ for pieces of size ≈ 2(Δ/2)^{t−2}, which makes Term 2 ≈ m·2^{−t}·Δ·Δ^{2t−2}, growing with Δ. C3 can only handle pieces with |K| ≳ (Δ/2)^{t−1}·m·2^{−t}/α.
