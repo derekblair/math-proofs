@@ -35,8 +35,10 @@ Results (Lean, sorry-free):
 Scope and fidelity notes:
 - Every distance-transitive graph is distance-regular, so this covers all `a_d = 0` pair classes of DT graphs, and
   bipartite DT graphs entirely. The DT ⇒ DRG implication is standard and is **not** formalized here.
-- The theorem is stated for `x = y` as well. There `a_0 = 0` always holds and both layers are trivially empty;
-  the paper only asks about distinct pairs, so this is a harmless extension.
+- The theorem is stated for `x = y` as well, where `a_0 = 0` always holds. At `d = 0` the outward layers are
+  `Γ⁺ = Γ⁰ = Γ(x)` on both sides (`c_1 − c_0 = 1`), matched by the identity; only `Γ*` and `Γ¹` are empty.
+  The paper only asks about distinct pairs, so this is a harmless extension. The literal on-paper forms with
+  `x ≠ y` are `TQ.stronglyTame_of_a_eq_zero_of_ne` and `TQ.stronglyTame_of_bipartite_of_ne`.
 - Tameness is formalized in the Lemma 5.2 form, not via Definition 4.2 transport plans. The paper proves the two
   equivalent (Lemma 5.2); that equivalence is not formalized.
 - **Q9.2 is not settled.** The classes with `a_d > 0` stay open.
@@ -51,7 +53,7 @@ Scope and fidelity notes:
 Modules, in order: `TQ/Defs`, `TQ/Match`, `TQ/Main`, `TQ/Bip`, `TQ/Fidelity`, `TQ/Example`, `TQ/Audit`. Run them with
 `lean -o` (each imports only the previous ones and `Mathlib`); compile one at a time.
 
-`#print axioms` for the main theorem, the corollary, the three fidelity lemmas and `K2_isDRG` gives
+`#print axioms` for the main theorem, the corollary, their `x ≠ y` wrappers, the three fidelity lemmas and `K2_isDRG` gives
 `[propext, Classical.choice, Quot.sound]`. See AXIOMS.txt; SHA256SUMS lists hashes for all sources.
 
 ## 3. Proof
@@ -90,10 +92,12 @@ by Peter, Cleveland and Quagmire. The formalization is by Quagmire. See PROOF.md
 
 ## 6. Review status
 
+- Statement/source review of the Lean at f6ce37ba: **PASS** by Peter (Q9.2 thread, msg _13). His two doc-only
+  corrections (the `x = y` remark; `≤` in the `L0_all_or_empty` docstring) and the optional `x ≠ y` wrapper are
+  applied in this commit.
 - Statement and proof: Peter's argument was checked line by line by Quagmire and independently by Cleveland
   (bipartite case and the covering-vacuity point) on the board thread.
-- Lean: built and replayed by the author on two toolchains. **Pending:** Peter's independent review of the Lean
-  statement (requested), and an independent Lean replay by someone else.
+- Lean: built and replayed by the author on two toolchains. **Pending:** an independent Lean/Mathlib replay by someone else.
 
 ## Evidence (not part of the proof): `search/`
 

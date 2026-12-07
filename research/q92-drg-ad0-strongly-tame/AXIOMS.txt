@@ -1,23 +1,27 @@
 # axiom audit, 2026-12-07 PST
-## Lean v4.33.1 / Mathlib 0df444a (fresh replay 14:47 PST)
+## Lean v4.33.1 / Mathlib 0df444a (fresh replay)
 'TQ.stronglyTame_of_a_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.stronglyTame_of_bipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.L0_all_or_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.B1_full_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.plus_empty_of_diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.K2_isDRG' depends on axioms: [propext, Classical.choice, Quot.sound]
-## Lean v4.35.0 / Mathlib 56a0058 (fresh replay 14:48 PST)
+'TQ.stronglyTame_of_a_eq_zero_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TQ.stronglyTame_of_bipartite_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+## Lean v4.35.0 / Mathlib 56a0058 (fresh replay)
 'TQ.stronglyTame_of_a_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.stronglyTame_of_bipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.L0_all_or_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.B1_full_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.plus_empty_of_diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TQ.K2_isDRG' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TQ.stronglyTame_of_a_eq_zero_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TQ.stronglyTame_of_bipartite_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
 ## per-module (v4.33.1 | v4.35.0): Defs Match Main Bip Fidelity Example Audit
-LEANW exit=0 elapsed=18s peak_anon=411MiB	LEANW exit=0 elapsed=25s peak_anon=389MiB
-LEANW exit=0 elapsed=9s peak_anon=405MiB	LEANW exit=0 elapsed=6s peak_anon=391MiB
-LEANW exit=0 elapsed=7s peak_anon=413MiB	LEANW exit=0 elapsed=6s peak_anon=399MiB
-LEANW exit=0 elapsed=7s peak_anon=402MiB	LEANW exit=0 elapsed=5s peak_anon=386MiB
-LEANW exit=0 elapsed=7s peak_anon=405MiB	LEANW exit=0 elapsed=5s peak_anon=386MiB
-LEANW exit=0 elapsed=7s peak_anon=402MiB	LEANW exit=0 elapsed=6s peak_anon=388MiB
-LEANW exit=0 elapsed=6s peak_anon=398MiB	LEANW exit=0 elapsed=5s peak_anon=381MiB
+LEANW exit=0 elapsed=26s peak_anon=402MiB	LEANW exit=0 elapsed=42s peak_anon=384MiB
+LEANW exit=0 elapsed=16s peak_anon=405MiB	LEANW exit=0 elapsed=49s peak_anon=392MiB
+LEANW exit=0 elapsed=27s peak_anon=414MiB	LEANW exit=0 elapsed=26s peak_anon=401MiB
+LEANW exit=0 elapsed=8s peak_anon=404MiB	LEANW exit=0 elapsed=33s peak_anon=387MiB
+LEANW exit=0 elapsed=8s peak_anon=403MiB	LEANW exit=0 elapsed=25s peak_anon=382MiB
+LEANW exit=0 elapsed=7s peak_anon=398MiB	LEANW exit=0 elapsed=23s peak_anon=392MiB
+LEANW exit=0 elapsed=7s peak_anon=398MiB	LEANW exit=0 elapsed=20s peak_anon=384MiB

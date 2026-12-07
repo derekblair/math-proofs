@@ -46,4 +46,14 @@ theorem stronglyTame_of_bipartite (hG : IsDRG G b c a) (hbip : G.IsBipartite) (x
   rw [← hG.ha x y]
   exact a_eq_zero_of_bipartite hG.conn hbip x y
 
+/-- On-paper form (the paper asks about pairs of distinct vertices): for `x ≠ y` with `a_{d(x,y)} = 0`. -/
+theorem stronglyTame_of_a_eq_zero_of_ne (hG : IsDRG G b c a) {x y : V} (_hxy : x ≠ y)
+    (h0 : a (G.dist x y) = 0) : StronglyTame G x y :=
+  stronglyTame_of_a_eq_zero hG x y h0
+
+/-- On-paper form of the corollary: a bipartite DRG is strongly tame at every pair of distinct vertices. -/
+theorem stronglyTame_of_bipartite_of_ne (hG : IsDRG G b c a) (hbip : G.IsBipartite) {x y : V}
+    (_hxy : x ≠ y) : StronglyTame G x y :=
+  stronglyTame_of_bipartite hG hbip x y
+
 end TQ

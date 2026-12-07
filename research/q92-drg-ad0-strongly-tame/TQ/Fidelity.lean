@@ -15,7 +15,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableR
   {b c a : ℕ → ℕ}
 
 /-- (1) All-or-empty: with `a_d = 0`, either `Γ⁰` is the whole outward layer on both sides
-(when `c_{d+1} > c_d`), or it is empty on both sides (when `c_{d+1} = c_d`). -/
+(when `c_{d+1} > c_d`), or it is empty on both sides (when `c_{d+1} ≤ c_d`; `≤` rather than `=` because `c_{diameter+1}` is unconstrained). -/
 theorem L0_all_or_empty (hG : IsDRG G b c a) (x y : V) (h0 : a (G.dist x y) = 0) :
     (c (G.dist x y) < c (G.dist x y + 1) ∧ L0 G y x = plus G y x ∧ L0 G x y = plus G x y) ∨
     (c (G.dist x y + 1) ≤ c (G.dist x y) ∧ L0 G y x = ∅ ∧ L0 G x y = ∅) := by
