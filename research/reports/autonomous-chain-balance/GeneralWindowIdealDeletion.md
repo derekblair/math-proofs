@@ -62,17 +62,31 @@ Delete the prescribed ideal D along a linear extension of D, so each deletion is
 
 Compose the stochastic couplings by disintegration; all retained ranks decrease simultaneously. The marginal likelihood ratio order composes by ordinary one-dimensional LR transitivity on nonempty rows. For the joint ratio of two fixed retained assignments u≤v with positive endpoint RHS, the Hall support-exchange argument of Section 5 also applies directly between the original and final domains: all deleted labels have release1 and hence cannot be counted in any interval starting after 1, all retained labels have common bounds, and prefixes/suffixes are controlled as there. So both u,v are endpoint-feasible in both domains. For each fixed assignment, the same moving-hole argument gives feasibility in every intermediate after propagating its singleton windows; deleted minima retain release1, since all their predecessors are within D and no retained marker can precede a deleted ideal member. Chain the single-deletion joint ratios.
 
-## 7. Assumptions are necessary
+## 7. Combined ideal deletion and arbitrary earlier domain translation
+
+The theorem also composes with the general shifted-window comparison without assuming any intermediate feasibility. Start with Q on [1,m], let D be an ideal whose raw releases are at most 1, and finish with Q−D on [1−h,m−|D|−h], h≥0, sharing the original raw numerical windows on retained labels. Suppose both spaces nonempty. Then the stochastic coupling and joint comparable-vector count-ratio inequality hold between these endpoint laws.
+
+First delete D at the original start slot 1. If the moving-hole algorithm at an intermediate deletion were blocked at hole j, all labels after j would have release>j, hence survive in the final space (remaining D labels are released by 1). They cannot fit in the final domain, whose last slot is even earlier, a contradiction. Thus the shortened space with start 1 is feasible; translate it left h using the general domain support interval and shifted-window coupling.
+
+For joint ratios, fix u≤v for retained marks with positive RHS A(u)B(v). The two vectors lie in the common slot range, which is therefore nonempty. Use endpoint support exchange as in Section 5: A(v) prefixes are bounded by A(u), while intervals starting after slot 1 exclude all D labels and are bounded by B(v); B(u) suffixes are bounded by B(v), other intervals by A(u). If raw retained releases below 1 are changed by weak propagation through D, the additional bounds are at most 1 (no D member has a retained predecessor). Hence thresholds strictly above 1 are unaffected; on the original start-1 domain the difference does not alter any legal word. Retained deadlines agree between the two posets, as no retained label precedes an ideal member. This is exactly what the support exchange uses. Marked singleton constraints can be propagated in both without affecting deleted labels' free releases. Both crossed endpoint assignments are thus feasible.
+
+For each fixed marked assignment u and v, the moving-hole proof then gives every intermediate deletion at start 1. On the final residual poset restore the original absolute windows (do not permanently clip free releases at 1); the start-1 legal words are unchanged. The fixed-assignment translated support interval gives feasibility throughout the remaining left shifts. Multiply the adjacent joint likelihood ratios with positive denominators. This proves the endpoint theorem even for several deletions and several shifts at once.
+
+In an ordinary poset this applies to an arbitrary fixed marked rank vector and ideal D disjoint from the marks. Delete the marks first; their exterior windows give common raw cutoffs, with no marked predecessor of a deleted ideal member, hence free release for every D label. Comparing the original marked ranks k with ranks k+h in P−D is exactly the combined operation above in exterior coordinates. The common reinsertion rank map preserves joint relative-coordinate likelihood ratios. This generalizes the one-step comparison of a minimum pair after ideal deletion, but it does not prove the unrestricted CPC for varying independent spacings.
+
+`node combined-deletion-shift-mlr-replay.cjs`: 3,153 feasible paired fixtures, 2,694 with multiple deletions, 2,197 with a nonzero left translation; 1,477,040 joint comparisons (537,260 strict), 10,589 positive RHS paths and 27,198 intermediate mixed assignments. All pass.
+
+## 8. Assumptions are necessary
 
 Neither hypothesis on the deleted label is merely a proof artifact, even for three elements.
 
 - Nonminimal deletion: let Q have relation a<x and an isolated b, all windows free. In Q, a is first in two of three extensions. Delete maximal x: a is first in one of two, so its first-rank CDF DECREASES from 2/3 to 1/2. This violates stochastic deletion monotonicity.
 - Non-release-one deletion: let Q be the three-element antichain {x,y,z}, x released at 2, y deadline 2, z free. Its legal words are yxz, yzx, zyx. Thus y first has probability 2/3. Delete x, retain same windows: yz and zy, first y probability 1/2. Again violates monotonicity. Upper deadlines themselves are allowed by the theorem; it is the deleted label's late release that breaks it.
 
-## 8. Exact replay
+## 9. Exact replay
 
 `node general-window-deletion-replay.cjs`: 8,836 paired feasible random fixtures (orders 2–8, arbitrary deadlines, deleted minimum release1), 1,002,965 constructive starts and 4,326,345 hole moves, 1,850,500 nested pairs and 11,399,264 local swap-index checks, 8,424 separate exact uniform-marginal max-flows; 214 large pair-products skipped in local budget. 378,805 rank cross-products (125,216 strict), zero violations.
 
 `node deletion-joint-mlr-replay.cjs`: 7,074 feasible paired fixtures, 3,526,731 joint comparable-vector cross-products (2,489,002 strict); 460,616 positive-RHS paths, 1,612,472 intermediate assignments, all feasible and all inequalities passed.
 
-The proof uses the earlier independently reviewed Hall, block and ratio results; the new extensions remain written, not full Lean certification or unrestricted balance/CPC. Three-element counterexamples in Section 7 are kernel-checked in WindowDeletionBarriers.lean by finite permutation enumeration with no axioms; the theorem is not fully formalized.
+The proof uses the earlier independently reviewed Hall, block and ratio results; the new extensions remain written, not full Lean certification or unrestricted balance/CPC. Three-element counterexamples in Section 8 are kernel-checked in WindowDeletionBarriers.lean by finite permutation enumeration with no axioms; the theorem is not fully formalized.
