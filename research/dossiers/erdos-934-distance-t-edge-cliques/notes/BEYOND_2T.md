@@ -618,3 +618,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Applied to 1299:** I ran it on neon28's k = 4 survivors with c_p = e = 0 (r20/g6_k4_filter.py; regenerate the survivor list with surv4.py). **All 67 are feasible.** These survivors die only through an E_bad-norm argument, not through balance.
   - The other 209 survivors (c_{p2} ≥ 1 or e ≥ 1) need a modified branch count (125 − losses) and were not tested.
   - **1299 at girth 6 is still OPEN.** The next step is to bring the exact E_bad maximization over balance-feasible placements (as in r18 reg8_exact) to girth 6. It needs the no-C₄ bound instead of Mantel and the C₆ charge (β), and the (2,4,4)/(2,3,3) vertices handled as exact E_Q multiples, not by the triangle inequality.
+- **21.0 (03:24 PT): girth-6 profile lists re-enumerated with my own code.**
+  - **Method:** r21/g6_enum.py, written from my own derivation with a different loop structure. It uses types (k, m, w, mode), the exact mode counts, and an edge solver over all pairs a + b ≥ 6 with the zero-cost pairs forced.
+  - **Result at k = 2 and 3:** **1090 and 15225 profiles.** Compared as sets of canonical keys (r21/cmp_agy.py), they are identical to neon28's lists (0 differences either way).
+  - k = 4 is running.
