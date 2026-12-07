@@ -954,3 +954,25 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - So gen30 extends to e = 1 by allowing at most 2 + Σ_{x∈N(y1,y2)∩N4} (m_x − 1) ≤ 42 extra unconstrained y.
 - **cp2 families:** mode-1 types such as (3,2,3,1) have w = k but m = k − 1, so (★') needs m − 1 rather than k − 1. They also need β slack, which is nonzero only at y_a and its at most 8 siblings per p=2 vertex. So patterns must carry (S, m), and up to 9·cp2 exception y must be allowed. This is not built yet.
 - Theorem 1 beyond w ≤ 4 and Theorem 2 with (2,3,3) types (hand extensions) were not attempted this round. agy was unavailable (quota).
+
+## Round 31
+
+### 31.1 (09:39 PST) gen30 solved by column generation (cg31); local check of Theorem 2 with (2,3,3)
+- **cg31 = gen30 solved by column generation** (scripts/lat2t/r31/gen31.py and cg31.py). Nothing was installed; it uses HiGHS through scipy in venv_opt.
+  - Pattern columns are priced per branch by mapping branch 0 to branch j with the transposition sigma(j,·).
+  - It runs Phase 1 (minimise total artificial slack). If the optimum is positive after full pricing (min reduced cost ≥ 0), the LP is infeasible, and so is the IP.
+  - Speed: about 2 s per V2 placement, against about 18 s for the full 713k-column LP (once the placement is fixed, the full LP itself turns out to be fine; the earlier slowness came from the binary z placement variables). A whole profile with 52 placements takes about 100 s.
+  - **Validation (val31.py):** cg31 and the full-pattern gen30 LP agree on profile 0 placements 0 and 1 and on profile 1 placement 0 (all infeasible).
+- **run31 on the 27 cp=e=0 residual profiles** is still running. So far: 6 FEASIBLE and 1 KILLED.
+  - Killed: n222=5, (2,4,4)×1, (3,5,5)×1, (4,4,4)×14. All 132 placements are LP-infeasible. Kill kind: **LP (column generation)**. The certificate is the Phase-1 dual and is not exported yet.
+  - Conclusion: the averaged D-budget relaxation (gen30) is too weak for most survivors.
+- **gen31b/cg31b** add patterns with exactly one non-clean neighbour, with F computed exactly from the f-vectors. The untidy count drops to ½Σ_noncl m n. On profile 0's last placement it is **still feasible** (Phase 1 = 0 after 13.7k columns), so this is not a closer either.
+- **Theorem 2 with (2,3,3), done by hand plus brute force** (t2ext.py, t2ext_b.py: full enumeration of the 4-sets A at y, using only (★'), the F-sum and the D-capacities).
+  - New facts, by hand:
+    - A (2,3,3) vertex has only (4,4,4) N4-neighbours (clique rule, the complement has size 4), so D(x) = 0 for every (2,3,3) vertex.
+    - A supplier x' gives at most 1 unit of D to each A_r. Two neighbours of x' inside A_r would form the 4-cycle x'-x-y_r-x''.
+  - Brute force: agy's **Lemma 2a is reproduced** (minimum demand 3 on A_r) and **still holds when (2,3,3) types are allowed**.
+  - For x0 of type (2,3,3): the minimum demand is 2 at each of its two y's in the doubled branch, and 0 at the y in its other branch.
+  - Consequence: Case A of Theorem 2 extends verbatim to the family with (2,3,3) (x0 ∈ W3 with deg_H = 0 needs ≥ 3 distinct suppliers, so |W| ≥ 4).
+  - The residual (2,3,3) profiles have |W| = n233 + n344 ∈ {4..7}, beyond what Theorem 2's counting reaches. **No new kill.** A finite search over W-configurations is needed; it is next.
+- agy: quota resets around 11:20, so no session this round.
