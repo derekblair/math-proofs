@@ -539,3 +539,6 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - DELTA6_17 now carries a banner pointing to it.
   - The PR body is updated, and the PR is still a draft.
   - neon26 printed R7-DONE and R8-DONE, then closed with /exit; the session is gone.
+
+### Round 18 (goal: close Δ = 6 at t = 4)
+- **18.0 (23:13 PT): launched.** Peer session neon27 is working on R9, stability for δ = 5..14 (brief in notes/neon27/BRIEF_E934_27.md). In parallel I am re-verifying R8.4 (the 6-regular girth ≥ 8 case) myself. The disk gate is still in force: no Lean.
