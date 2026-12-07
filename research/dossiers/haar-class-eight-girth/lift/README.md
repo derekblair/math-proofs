@@ -38,3 +38,17 @@ python3 witness8.py w64param.txt
 ## Evidence status
 
 Dated Dec 7, 2026. Formal upper result in this draft is written, not Lean. This lower result is exact computation plus a mathematical reduction, with separate dense cycle checks but no independent review of the new lower result or Lean replay. The #319 source and prior reviewed results are credited; no edits to that branch. Initial keyword search for class-eight nilpotent Haar constructions, UT₉ and girth in the 48–54 range did not identify a matching lower example; this does not establish priority. Related work includes [Exoo–Jajcay's voltage method](https://www.sciencedirect.com/science/article/pii/S0195669810001757), [#319's class-seven girth 46](https://github.com/derekblair/math-proofs/pull/319), and [#74's class-eight one-matching results](https://github.com/derekblair/math-proofs/pull/74) for a different graph form. No general conjecture, universal dyadic claim, optimality, or publication clearance.
+
+## Follow-up: exact girth 54 for eight parameters; at least 56 for sixteen
+
+At depth 27 we compared 201,326,592 projected endpoints and obtained 2,985 exact collision pairs. The packed implementation lowers memory consumption by sorting 12-byte (fingerprint, word) records. A fingerprint is used only as a filter: for every repeated fingerprint, the entire 28-coordinate endpoint is reconstructed and compared exactly, so even an accidental hash collision cannot produce a false equality. Equal endpoints always have equal fingerprints. At depths 24 and 26 this implementation returned the identical sorted list of exact pairs as the original explicit projection sort.
+
+The affine test finds 20 forbidden parameters at depth 27. Of the 24 choices listed in `w64param.txt`, 16 avoid all forbidden values and hence have girth ≥56. The other eight admit explicit, densely replayed 54-cycles in `w54param.txt`, so their girth is exactly 54 by the depth-26 lower bound. All 24 retain least dyadic length exactly 64. This refines the examples, not the universal upper bound or dyadic conjecture.
+
+```sh
+g++ -O3 -std=c++17 -Wall -Wextra packed.cpp -o packed
+./packed 27 > packed27.txt
+python3 verify27.py packed27.txt
+```
+
+The packed code is obtained from Peter's pinned projection enumerator by writing fingerprints at the leaves and reconstructing the full endpoints in matching buckets. The C++ compiler used was g++ 14.2.0. The depth-27 roster's SHA256, the counts, and the exact/dyadic cases are checked by the Python replay. This supplement has not been Lean-verified or independently reviewed.
