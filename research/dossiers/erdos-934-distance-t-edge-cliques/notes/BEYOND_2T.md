@@ -1048,3 +1048,14 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - Fix: the heuristic multiset cap is now 5M in total, and jobs run with OMP_NUM_THREADS=1 (each numpy process had 18 threads).
   - gen34 non-(2,3,3) is running sequentially in one process; profile 4 is chained after it.
 - gen32d (2,3,3) streams: Phase 1 at 22.8 / 147 / 286.
+
+### 34.3 (box 10:58 PST) Status at report time
+- **Verdicts so far (none is a kill):**
+  - gen32d (2,3,3) #0 = (2,3,3)×1, (3,4,4)×3, (4,4,4)×12: FEASIBLE.
+  - gen32d (2,3,3) #2 = (2,3,3)×1, (3,4,4)×4, (4,4,4)×11: FEASIBLE.
+  - gen34 non-(2,3,3) #4 = (3,4,4)×6, (4,4,4)×9, n222 = 3: FEASIBLE (the profile 4 run had in fact finished; g34_t4.log).
+  - gen34 e=1: all 4 FEASIBLE (44 free y).
+  - Note: gen32d's enumeration does not apply per-type multiplicity (a pattern may use a type more times than its count). gen34 does apply it, so it is strictly stronger, and the gen32d-feasible (2,3,3) profiles should be re-run under gen34.
+- **gen34 non-(2,3,3) #0** = (3,4,4)×2, (3,5,5)×2, (4,4,4)×11: the heuristic pricing has converged with **Phase 1 = 4.0 > 0**. The exact MIP pricing round is now running and will decide it.
+- Still running: gen32d (2,3,3) #4, #5, #6 (Phase 1 at 280 / 104 / …), then #9, #10, #11, #1, #3, #8, #12, followed by gen34 on the remaining non-(2,3,3) profiles.
+- Residual is unchanged at 41. agy is not run yet (box time is before the 11:20 reset).

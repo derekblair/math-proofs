@@ -22,3 +22,9 @@
 0 feasible 19 1952s 3 (((2, 3, 3, 0), 1), ((3, 4, 4, 0), 3), ((4, 4, 4, 0), 12))
   classes 1075 geometries 65 multisets 11238513 9s
   it 0 phase1 396.000000 cols 0 new 1200 minrc -6 123s
+  it 1 phase1 389.451267 cols 1200 new 1200 minrc -6 219s
+  it 2 phase1 376.783138 cols 2400 new 1200 minrc -6 317s
+  it 3 phase1 354.207179 cols 3600 new 1200 minrc -6 431s
+  it 4 phase1 299.774402 cols 4800 new 1200 minrc -5.77 538s
+  it 5 phase1 280.231247 cols 6000 new 1200 minrc -5.53 648s
+  it 6 phase1 262.508661 cols 7200 new 1200 minrc -5.24 771s

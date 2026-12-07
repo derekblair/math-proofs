@@ -20,3 +20,14 @@
   it 18 heur phase1 11.545687 cols 21600 new 1200 minrc -2.66 289s
   it 19 heur phase1 8.087360 cols 22800 new 1200 minrc -2.24 307s
   it 20 heur phase1 7.671879 cols 24000 new 1200 minrc -1.87 345s
+  it 21 heur phase1 7.263369 cols 25200 new 1200 minrc -1.84 364s
+  it 22 heur phase1 7.098196 cols 26400 new 1200 minrc -1.44 384s
+  it 23 heur phase1 6.220272 cols 27600 new 1200 minrc -2.04 407s
+  it 24 heur phase1 6.000628 cols 28800 new 1200 minrc -2.07 428s
+  it 25 heur phase1 5.853636 cols 30000 new 1200 minrc -2.21 452s
+  it 26 heur phase1 5.637648 cols 31200 new 1200 minrc -1.7 477s
+  it 27 heur phase1 5.034102 cols 32400 new 1200 minrc -1.27 501s
+  it 28 heur phase1 4.067581 cols 33600 new 1200 minrc -2.49 529s
+  it 29 heur phase1 4.000000 cols 34800 new 194 minrc -1.2 567s
+  it 30 heur phase1 4.000000 cols 34994 new 50 minrc -1.2 605s
+  it 31 heur phase1 4.000000 cols 35044 new 0 minrc 0 641s
