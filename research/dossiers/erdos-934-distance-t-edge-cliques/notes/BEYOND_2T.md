@@ -1171,3 +1171,14 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **MARGIN-only: 5 of 5** re-killed exactly (37.3). They are summed-margin kills, so no per-root certificate is needed.
   - **IP+MARGIN (42):** these are margin-negative, so no per-root certificate is needed under the 37.0 closure scheme.
   - **Next for the 13:** exact rational Chvátal–Gomory cuts at the root (the verifier already accepts integral-c rounding), symmetry-aware branching on the V2 placement (stabiliser of the anchor), or importing the HiGHS branching sequence.
+
+## Round 38 (1299 stays OPEN)
+- **38.1 (12:45 PST): global LP with the per-root facts aggregated (r38/lp38.py). UNVERIFIED; agy review pending.**
+  - **Setup:** π ranges over the complete duality-alive list (186,962 profiles, any margin). 182,513 remain after excluding every per-root kill: FARKAS, the (★) corollary, Theorem 1/2 filters, IP kills (178 certified + 13 uncertified, labelled), kills33, Proposition 4 (no mode-2 vertex with m = 1 at cp3 = 0, applied to all profiles) and the residual lines 10, 18, 22, 24, 25–28, 34, 36, 39.
+  - **Objective:** max Σπ·Mub.
+  - **Rows:**
+    - existing: duality, 7-LP, 6-LP forward and reverse;
+    - (3B-agg): Σ_{e=0} π R ≤ 6 Σ π e;
+    - (S3-agg), for m′ = 1..5: 6 Σ π n_{m=m′} ≥ Σ_{e=0} π Σ_x [m_x = 6 − m′](6 − k_x). This uses x ∈ D_i ⇒ x ∈ N4(u_i) with m_{u_i}(x) = 6 − m_v(x), at e(v) = 0.
+  - **Result: max = +93.75, down from 228.1 in lp28.** So it does not close yet. The binding rows are 7-LP and S3agg (m′ = 1).
+  - **The support has 5 profiles.** Two of them are stage2-killed and enter with Mub = 0, the weak placeholder bound. refine38.py is computing their true negative margins (stage2f still kills at lhs + s ⇒ Mub = −s). The LP will be re-solved iteratively.
