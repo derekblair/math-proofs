@@ -586,3 +586,11 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Not verified independently:** the global C₆ charges (K₆ and N_{≥4}), the KST and balance contrasts of Stage 2, and the completeness of the 276k-profile enumeration.
   - **Status:** girth-6 regular at |E| ∈ {1305, 1302} is excluded **by agy, script-reproduced, partly hand-checked, not independently verified.** 1299 is open.
   - neon28 was closed cleanly with /exit; R11 was not reached.
+- **20.0 (03:07 PT): round 20, first checkpoint (R10 audit).**
+  - **New script:** r20/charges_check.py (my own code) tests the generic-girth-6 lemmas of R10 on two random 6-lifts of the PG(2,5) incidence graph (n = 372). All of the following pass, with 0 violations:
+    - R10.3.1: f_x(i) ≤ p₃^{(u_i)}(x).
+    - R10.3.2: E_i(v) ≤ C₃(u_i).
+    - R10.4.2, pointwise: f = r ⇒ p₃^{(u)}(x) = r.
+    - R10.4.2, global: ΣX₂ ≤ 4Σc_{p2} holds with equality in both graphs; ΣX₃ ≤ 3Σc_{p3} also holds.
+    - The indicator inequality used for K₆.
+  - **K₆ hand-check:** I re-derived compute_K6 by hand. The bound is |M_C| ≤ |N₄(x₁)| − (W(x₂) + W(x₆)) + a + E-terms, with W = 125 − losses. That gives 250 − k + C₃ − 250 + 50 + P_max + ε⁺ + 2C_max + loss, which matches the code's 50 − k + P_max + 2C_max + (C₃ + loss₂₆ + ε⁺). The loss₂₆ term (2c_{p2} + 4c_{p3} + 2e + λ₂) and the ε⁺ term (2e + 2c_{p2} + c_{p3} + (e + c_{p2} + c_{p3})·min(X_ov, C_max)) agree with my own term-by-term bounds. **Status: hand-checked, consistent.**
