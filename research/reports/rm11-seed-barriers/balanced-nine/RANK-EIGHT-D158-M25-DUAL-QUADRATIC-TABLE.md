@@ -56,3 +56,10 @@ The table checker then matched the reference byte for byte in
 [64 additional rooted rows](m25-r7-dual-table-64-orbits.log).
 Subsequent active-side runs use the table checker, while reference
 regeneration remains available for the exclusion archives.
+
+For later slots, an empty phase stream with a verified zero-phase
+terminal can bypass lift and pin generation. The [terminal writer](m25-empty-phase-terminal.sh)
+reproduces the full inner log byte for byte on
+[64 previously generated empty-phase controls](m25-empty-phase-controls.log).
+Resumed slots also build moment inputs only for unsealed representatives.
+The reference regenerators remain unchanged.
