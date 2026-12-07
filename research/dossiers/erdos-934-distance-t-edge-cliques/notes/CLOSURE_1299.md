@@ -50,6 +50,11 @@ Theorems 3B and 5 are applied to **every** vertex of G and assume each vertex's 
 - **HAND-T1 / HAND-T2 kills** (200 / 24): hand theorems, applied to profiles through the thm29.py filters (script application of hand-proved statements).
 - **Upstream:** the girth-7 and girth-8 results (LOG 18/19), and the girth-6 k = 2, 3 Stage 1/2 (LOG 20–21), are computer-assisted.
 
+## Certificate status (round 37)
+- IP-only per-root kills: **178 of 191 have exact B&B certificates** that pass the standalone fractions-only verifier (scripts/lat2t/r37/verify37.py with model vmodel37.py; trees on /var/tmp/e934/r37/certs, SHA256 manifest in r37/SHA256SUMS_certs37.txt). The 13 still uncertified are 63, 74, 75, 98, 99, 155, 169, 170, 171, 173, 177, 187, 188.
+- The 5 MARGIN-only and 42 IP+MARGIN profiles are margin-negative: closure needs only the exact margin computation (re-run with exactness assertions, r37/margin37.log).
+- Trusted base of the verifier: the model facts R1–R8 (agy ANSWER_37 Q1: SOUND per root), the l_i bound from gen27, profiles37.json as exported from the enumeration pickles, the enumeration itself, and the Python runtime.
+
 ## To remove PARTIAL
 1. Export Farkas or dual certificates for the 233 IP kills (e.g. LP relaxation plus branch tree with exact rational checks), or kill them by hand theorems.
 2. Write a certificate check for the MARGIN kills in exact rational arithmetic.

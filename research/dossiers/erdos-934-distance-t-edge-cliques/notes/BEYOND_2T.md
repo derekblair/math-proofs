@@ -1163,3 +1163,11 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   2. Repair the per-root gap of 37.0 (a margin-aware Theorem 3B / Theorem 5, or per-root neighbour checks against the complete duality-alive list).
   3. **Lemma K3 at θ = 1/4** (DS-3 ≤ 20.01), so that c₃ = 10⁻⁹ is unconditional. Margin is thin (break-even ≈ 48.7).
   4. The stability step (agy brainstorm in ANSWER_37_agy.md, UNVERIFIED).
+- **37.6 (12:35 PST): certificate status at the end of round 37.**
+  - **IP-only kills: 178 of 191 certified and verified** by the hardened standalone verifier (r37/verify_d.log; pure python3 + fractions; exit 1 only because 13 are missing).
+    - 13 are uncertified because they hit the B&B cap: indices 63, 74, 75, 98, 99, 155, 169, 170, 171, 173, 177, 187, 188.
+    - A retry of 63 at a 120k cap with n-first branching also hit the cap (1400 s). The retry worker is still going through 155/169 at 1 CPU.
+    - The certificates are 21 MB on /var/tmp/e934/r37/certs; SHA256 manifest in r37/SHA256SUMS_certs37.txt.
+  - **MARGIN-only: 5 of 5** re-killed exactly (37.3). They are summed-margin kills, so no per-root certificate is needed.
+  - **IP+MARGIN (42):** these are margin-negative, so no per-root certificate is needed under the 37.0 closure scheme.
+  - **Next for the 13:** exact rational Chvátal–Gomory cuts at the root (the verifier already accepts integral-c rounding), symmetry-aware branching on the V2 placement (stabiliser of the anchor), or importing the HiGHS branching sequence.
