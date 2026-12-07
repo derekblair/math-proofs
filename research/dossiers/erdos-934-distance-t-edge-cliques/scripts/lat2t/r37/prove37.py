@@ -83,12 +83,28 @@ if __name__=="__main__":
             n2=p['n222']+sum(c for t,c in p['types'] if t[0]==2)
             jobs=[(json.dumps([list(map(list,rep)),list(a0)]),rep,('ga',a0)) for rep in reps for a0 in avec_reps(n2,p['cp2'])]
             print('  ga subproblems',len(jobs),flush=True)
+        CONT=os.environ.get('CONT')=='1'   # round 42: keep going past a failed subproblem; per-subproblem partial certificates
+        pf=f.replace('.json.gz','.partial.json.gz'); failed=[]
+        if CONT and os.path.exists(pf):
+            with gzip.open(pf,'rt') as fh: P0=json.load(fh)
+            if P0.get('sb')==SB: trees=dict(P0['trees'])
+            print('  resume: %d/%d subproblems already certified'%(len(trees),len(jobs)),flush=True)
         for kk,rep,sbarg in jobs:
+            if kk in trees: continue
             tr,inf=prove(p,rep,cap,sbarg); info.append(inf)
-            if tr is None: break
+            if tr is None:
+                failed.append(kk)
+                if not CONT: break
+                continue
             trees[kk]=tr
+            if CONT and len(trees)%20==0:
+                with gzip.open(pf+'.tmp','wt') as fh: json.dump(dict(profile=p,trees=trees,sb=SB),fh)
+                os.replace(pf+'.tmp',pf)
+        if CONT:
+            with gzip.open(pf+'.tmp','wt') as fh: json.dump(dict(profile=p,trees=trees,sb=SB,failed=failed),fh)
+            os.replace(pf+'.tmp',pf)
         okk=len(trees)==len(jobs)
-        print(grp,i,'CERT' if okk else 'FAIL',info,'%.0fs'%(time.time()-t0),flush=True)
+        print(grp,i,'CERT' if okk else 'FAIL','certified %d/%d'%(len(trees),len(jobs)),'failed',failed[:20],'%.0fs'%(time.time()-t0),flush=True)
         if okk:
             with gzip.open(f+'.tmp','wt') as fh: json.dump(dict(profile=p,trees=trees,sb=SB),fh)
             os.replace(f+'.tmp',f)   # atomic: a reader never sees a half-written file

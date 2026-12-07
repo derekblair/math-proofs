@@ -18,6 +18,12 @@ from scipy.sparse import coo_matrix
 F=set(os.environ.get('LABELS','c6,e').split(','))|{'c6','e'}
 SPLIT=set(int(a) for a in os.environ.get('SPLIT','').split(',') if a)
 n=len(idx)
+# round 42: sharpened per-root margins for stage-2 survivors (r42/sharpen42.py), applied as mu <- min(mu, Mub_sharp)
+if os.environ.get('MUBPOS') and os.path.exists(os.environ['MUBPOS']):
+    SH=pickle.load(open(os.environ['MUBPOS'],'rb')); pos={int(i):k for k,i in enumerate(idx)}; nsh=0
+    for i,v in SH.items():
+        if i in pos and v[0]!='killed-at-0' and v[0]<mu[pos[i]]: mu[pos[i]]=v[0]; nsh+=1
+    print("MUBPOS applied to",nsh,"profiles",flush=True)
 c6=np.array([P[i]['cp2']+3*P[i]['cp3'] for i in idx]); ee=np.array([P[i]['e'] for i in idx])
 def nm(c,m): return sum(v for t,v in c.items() if t[1]==m)
 n4=np.array([nm(c,4) for c in TC]); n1=np.array([nm(c,1) for c in TC])
@@ -81,6 +87,7 @@ if res.status==0:
     x=res.x[:n]; sup=sorted([(x[j],j) for j in range(n) if x[j]>1e-9],reverse=True)
     for w,j in sup[:20]:
         i=idx[j]; p=P[i]; print("  %.4f Mub %.1f"%(w,mu[j]),i,(p['cp2'],p['cp3'],p['e'],p['lam2']),p['n111'],p['n222'],p['types'],'lab',LABS[j][2:],flush=True)
+    print("SUPPORT_MUPOS",",".join(str(idx[j]) for w,j in sup if mu[j]>0))
     print("SUPPORT_C6POS",','.join(str(idx[j]) for w,j in sup if c6[j]>=1))
     tag=os.environ.get('TAG','x')
     pickle.dump(dict(F=sorted(F),split=sorted(SPLIT),obj=-res.fun,x=res.x[:n],idx=idx,yeq=res.eqlin.marginals,yub=res.ineqlin.marginals),open('/var/tmp/e934/r41_lp_%s.pkl'%tag,'wb'))

@@ -1312,3 +1312,15 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **IP:** 185/191.
   - 98 under gb: 7 of 122 subproblems solved before the 8th hit the cap. The prover stops at the first failure; next round it should keep going and certify per subproblem.
   - Running: gb on 99 then 63; gb at 60k with 8 cut rounds on 173; ga on 74 then 75 (313 subproblems each); and the old cuts_run.
+
+## Round 42
+
+### 42.1 Per-subproblem certification (CONT mode) (15:15 PST)
+- `prove37.py` with `CONT=1` keeps going after a subproblem fails. It writes `ip_XXX.partial.json.gz` (the certified subtrees plus the failed keys), resumes from it, and writes the final cert only when every subproblem is certified. The verifier is unchanged and needs the full key set.
+- I stopped (SIGTERM, my processes) the old cuts_run (about 90 min, redundant), the r41 gb/ga loops and the 60k rerun of 173. They restart in CONT mode: gb with 6 cut rounds on 173, 98, 99, 63; ga with 4 on 74, 75.
+
+### 42.2 Per-root margin sharpening moves the LP: +87.52 → +70.04 with two profiles
+- `r42/sharpen42.py` uses the same per-root stage-2 model as refine38 (stage2f, β = 15), now on positive-Mub survivors. If stage2f kills with lhs replaced by lhs − t, then M(v) < t at every root with that profile, so Mub = t. I take the smallest integer t by bisection; a timeout counts as "not killed", which can only weaken the bound. It also checks that the stage-1 survivor order matches.
+- **96127 (line 1): Mub 122.75 → 36. 90036: 104.03 → 31.** No change for 276254 (176.29) or 275989 (113.01): stage2f does not kill even at lhs − M1. 55721 is still running.
+- Compact (c6,e) pair LP with the two sharpened values: **+87.5152 → +70.0423**. New support: 276254 (Mub 176.3, 0.29), 172070 (0, 0.29), 90369 (86.7, 0.22), 248309 (−0.1), 132466 (−20.9).
+- Next: `r42/loop42.sh`, which alternates (solve LP → sharpen the positive-Mub support) until the support is exhausted.
