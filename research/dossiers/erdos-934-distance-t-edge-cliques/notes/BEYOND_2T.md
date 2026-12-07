@@ -1203,3 +1203,16 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - The two Mub-0 placeholders in the pair-LP support were refined: 172634 and 271908 both get Mub ≤ −1275.
   - **The pair-LP re-solve with these margins was OOM-killed** (my lp38p process only, 4.6 GB anon RSS, global OOM). My memory watchdog had exited before the LP reached its peak. My error; there is no result for the re-solve. Next time it needs an exclusive slot, or a smaller formulation (column generation over profiles).
   - **IP certificates: 155 is now certified** with the symmetry-broken model (sb=True, 1008 leaves). **179 of 191 are verified** by the hardened verifier (r37/verify_e.log). The other 12 symmetry-broken reruns hit the 60k cap, or are still running for 74/75/99/171/173. **The symmetry-breaking lemma is unreviewed by agy (out of quota); I checked it myself.**
+
+## Round 39 (1299 OPEN; memory rule: every LP/IP under prlimit --as=8e9, one big job at a time)
+- **39.1 (13:25 PST): refined pair LP by column generation (r38/cg39.py), running.**
+  - **Formulation (Dantzig–Wolfe over profiles).** Neighbour label = (c6, e, n_{m=4}, n_{m=1}): 226 labels. The local polytope Y_p is built from per-root facts only:
+    - Σ y = 6;
+    - 6-loc two-sided;
+    - at e(p) = 0: Theorem 3B (Σ e(L)·y = R(p)), and Step 3 per root (Σ n4(L)·y ≥ D4(p) = Σ_{m_x=2}(6 − k_x), Σ n1(L)·y ≥ D1(p) = Σ_{m_x=5}(6 − k_x)).
+    - Master: Σλ = 1, duality, the aggregated rows, and edge symmetry between label classes.
+  - **Pricing:** one local LP per group (20,421 groups).
+  - **Soundness of truncation:** symmetry rows are generated with the columns, and absent rows make a relaxation. So the converged value is a valid upper bound on max Σπ·Mub.
+  - **Per-root pair kills:** 3 profiles have an empty Y_p, so they are impossible at any root (neighbour labels range over the per-root-alive list).
+  - Memory: about 1 GB.
+- **39.2: IP branching priorities** (r37/prio_try39.sh, sequential, 1 CPU): priority lnze on 177 still hits the 20k cap.
