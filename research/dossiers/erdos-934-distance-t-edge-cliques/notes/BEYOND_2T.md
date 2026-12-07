@@ -1216,3 +1216,10 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Per-root pair kills:** 3 profiles have an empty Y_p, so they are impossible at any root (neighbour labels range over the per-root-alive list).
   - Memory: about 1 GB.
 - **39.2: IP branching priorities** (r37/prio_try39.sh, sequential, 1 CPU): priority lnze on 177 still hits the 20k cap.
+
+### 39.3 Root CG/Gomory cuts for the 12 open IP certificates (13:28 PST)
+- `verify37.derive_cut(rows,w,ub)`: a CG cut from multipliers w (w>=0 on <= rows, any sign on = rows, and weights 'u<j>' >= 0 on the bounds x_j <= ub_j); the cut is floor(c).x <= floor(U(w)), valid since x>=0 is integer. Cert format `{'cuts':[w...],'tree':...}`: the verifier re-derives each cut exactly in order (later cuts may use earlier ones). No cut is trusted from the prover.
+- Rank-1 single-row cuts (d=2..6) and {0,1/2} row pairs, even with at-upper bound strengthening: **0 violated cuts** at the root of 177. The fractional LP point sits in the interior (n19=n30=112.33...), so these families cannot see it.
+- `r39/gomory39.py`: Gomory-fractional style cuts taken from B^{-1} rows. It uses the HiGHS basis inverse that ships inside scipy 1.18 (`scipy.optimize._highspy._core`), so nothing was installed. Each candidate is re-derived by derive_cut and kept only if violated. On 177 it ran 5 rounds and found 48/30/54/7/20 cuts (max violation 0.89–0.97), then found no more. B&B on top of those cuts (sb, 20k cap) still capped: **177 is not closed**.
+- Priority tries (sb, 20k cap): lnze, enzl and nlze all capped on 177 and on 63. HiGHS's own branching order can't be reused: the scipy wrapper does not expose the MIP tree.
+- Certificates: still 179/191.

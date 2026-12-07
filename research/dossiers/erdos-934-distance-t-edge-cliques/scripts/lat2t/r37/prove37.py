@@ -1,12 +1,15 @@
 # Round 37 PROVER: depth-first B&B on the vmodel37 rows (HiGHS LPs via scipy), writing a JSON tree whose leaves carry
 # rational Farkas multipliers from the phase-1 duals. Each leaf is re-checked exactly (verify37.leaf_ok) before it is kept.
 # Usage: prove37.py group i0 i1 nodecap   -> /var/tmp/e934/r37/certs/<group>_<i>.json.gz
-import sys, json, gzip, os, time, numpy as np
+import sys, json, gzip, os, time, math, numpy as np
 from fractions import Fraction as Fr
 from scipy.optimize import linprog
 from scipy.sparse import csr_matrix, hstack, identity
 from vmodel37 import model, anchor_reps
-from verify37 import leaf_ok
+from verify37 import leaf_ok, derive_cut
+CUTS=int(os.environ.get('CUTS','0'))
+if CUTS:
+    sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','r39')); from gomory39 import gomory_cuts
 OUT='/var/tmp/e934/r37/certs'; os.makedirs(OUT,exist_ok=True)
 PRIO=dict(zip(os.environ.get('PRIO','znle'),range(4)))
 def mats(rows,nv):
@@ -38,7 +41,13 @@ def cert_from(r,eq,ubr,rows,L,U):
     return None
 SB=os.environ.get('SB')=='1'
 def prove(p,anc,cap):
-    keys,rows,ub,cls=model(p,anc,sb=SB); nv=len(keys)
+    keys,rows,ub,cls=model(p,anc,sb=SB); nv=len(keys); cutlist=[]
+    rows=list(rows)
+    for rnd in range(CUTS):                  # round 39: Gomory/CG root cuts (multipliers re-derived exactly by verify37.derive_cut)
+        x,cs=gomory_cuts(rows,nv,ub,maxc=int(os.environ.get('MAXC','60')))
+        if x is None or not cs: break
+        for v,w,c in cs: rows.append(c); cutlist.append(w)
+        print('   cut round',rnd,'added',len(cs),'max viol %.3f'%cs[0][0],flush=True)
     eq,ubr,Ae,Au,be,bu=mats(rows,nv)
     pr=np.array([PRIO[k[0]] for k in keys])
     root={}; stack=[([0]*nv,list(ub),root)]; nodes=0
@@ -57,7 +66,7 @@ def prove(p,anc,cap):
         nd['v']=j; nd['s']=s; nd['L']={}; nd['R']={}
         U1=list(U); U1[j]=s; L2=list(L); L2[j]=s+1
         stack.append((L2,U,nd['R'])); stack.append((L,U1,nd['L']))
-    return root,('ok',nodes)
+    return ({'cuts':cutlist,'tree':root} if cutlist else root),('ok',nodes)
 if __name__=="__main__":
     grp=sys.argv[1]; i0,i1,cap=int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4])
     D=json.load(open('profiles37.json'))

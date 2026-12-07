@@ -47,6 +47,29 @@ def walk(rows,L,U,node,st):
         U1=list(U); U1[j]=min(U[j],s); L2=list(L); L2[j]=max(L[j],s+1)
         stack.append((L,U1,nd['L'])); stack.append((L2,U,nd['R']))
     return True
+def derive_cut(rows,w,ub=None):
+    # Chvatal-Gomory cut (round 39): multipliers w_r (w_r >= 0 on <= rows; any sign on equality rows). Every feasible x has
+    # sum_r w_r A_r x <= U(w); with x >= 0 integer, floor(c) . x <= floor(U(w)). Returns the new <= row or None if invalid.
+    c={}; Ub=Fr(0)
+    # keys 'u<j>' (weight >= 0) use the variable bound x_j <= ub[j] (ub[j] a finite integer from the model).
+    for r,s in w.items():
+        if not isinstance(s,str): return None
+        if isinstance(r,str) and r[:1]=='u' and r[1:].isdigit():
+            j=int(r[1:]); v=Fr(s)
+            if ub is None or j>=len(ub) or v<0 or ub[j] is None or ub[j]!=ub[j] or ub[j]==float('inf') or int(ub[j])!=ub[j]: return None
+            Ub+=v*int(ub[j]); c[j]=c.get(j,0)+v; continue
+        if not (isinstance(r,str) and r.isdigit() and int(r)<len(rows)): return None
+        v=Fr(s); name,co,lo,hi=rows[int(r)]
+        if v==0: continue
+        if v>0:
+            if hi is None: return None
+            Ub+=v*hi
+        else:
+            if lo is None: return None
+            Ub+=v*lo
+        for j,a in co.items(): c[j]=c.get(j,0)+v*a
+    cf={j:math.floor(a) for j,a in c.items() if math.floor(a)!=0}
+    return (('CG',),cf,None,math.floor(Ub))
 def check_profile(p,cert,sb=False):
     reps,cover=anchor_reps(p['cp2'])
     st=dict(leaves=0,empty=0)
@@ -55,6 +78,14 @@ def check_profile(p,cert,sb=False):
     for rep in reps:
         keys,rows,ub,cls=model(p,rep,sb=sb)
         tree=cert[json.dumps(list(map(list,rep)))]
+        if isinstance(tree,dict) and set(tree)=={'cuts','tree'}:     # optional root CG cuts, appended in order
+            rows=list(rows)
+            for w in tree['cuts']:
+                if not isinstance(w,dict): return False,'bad cut',st
+                cut=derive_cut(rows,w,list(ub))
+                if cut is None: return False,'invalid cut',st
+                rows.append(cut)
+            tree=tree['tree']
         if not walk(rows,[0]*len(keys),list(ub),tree,st): return False,'leaf fails at rep %s'%(rep,),st
     return True,'ok',st
 if __name__=="__main__":
