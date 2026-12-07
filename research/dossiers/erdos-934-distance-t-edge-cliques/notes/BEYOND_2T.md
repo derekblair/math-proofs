@@ -376,7 +376,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Best incompatible-pair fraction over S:**
     - Δ = 7: AGL(1,29) 0.206, AGL(1,31) 0.262, PGL(2,7)×Z₃ 0.307.
     - Δ = 8: PSL(2,13) 0.178, PGL(2,11) 0.250, SL(2,11) 0.237, AGL(1,37) 0.247, PSL(2,11)×Z₂ 0.258.
-  - No family comes near a full clique. With round 14, all 26 listed Cayley families at Δ = 6, 7, 8 are now done, best 0.163 (S₅×Z₆).
+  - No family comes near a full clique. With round 14, all 25 runnable listed Cayley families (SL(2,7)×Z₂ skipped as out of degree range) at Δ = 6, 7, 8 are now done, best 0.163 (S₅×Z₆).
 - **15.5 (20:01 PT): agy R3 (notes/neon24/R3.md) and COLLAR_15 §7.**
   - **G2, the (w−m) channel, is KILLED (PROVED).** This gives a G2-free Prop 1.1: the collision mass shrinks a = |A_{t−1}^S|/Δ^{t−1}, and that exactly pays for it. I re-derived the key identity, the decomposition, the δ_a bound and the pointwise inequality. Agy ran 12,693 exact checks with 0 violations.
   - **Hence Conditional Thm 15.8 needs only G1**, i.e. R₁(u) ⊆ S_good on collar roots.
