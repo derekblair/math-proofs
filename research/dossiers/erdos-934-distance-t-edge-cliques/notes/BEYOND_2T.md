@@ -325,3 +325,37 @@ Neon (one interactive agy session, neon23) takes (1) and (2); I run (3) and the 
       - Thm 1.4: (1) proved and strengthened to Δ > r³; the large-t exclusion in (2) is retracted.
       - Thm 1.5: proved and sharpened.
     - **No new verifiable claim beyond the verified 2^{−t} bound.** All new results are conditional or partial.
+
+## LOG (round 15; started 18:46 PT 2026-12-06)
+Plan, in the order given:
+(1) attack the deficit collar directly: find a genuine constraint that forbids it, or show the method's limit; agy peer-reviews whatever is claimed;
+(2) a structured t = 4 search seeded by Escape A and Escape B lifts;
+(3) finish the capped-out Cayley families;
+plus an agy review of the Thm 1.3–1.5 fixes.
+One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (collar review).
+
+- **15.1 (19:02 PT): the collar attack, in notes/COLLAR_15.md.**
+  - **New genuine constraints (PROVED):**
+    - Lemma 15.1 (closure): an H-neighbour of z' ∈ R_t(u) ∩ S lies in R_{t−1}(u) or in Heavy_u. Hence |R_t ∩ S| ≤ ζ_uΔ^{t−1} + O(K_ωε'_u + tε)Δ^{t−1}.
+    - Lemma 15.2 (coverage): Ball_{t−1}(a) ∪ Ball_{t−1}(b) is a vertex cover of H for every H-edge ab.
+    - Thm 15.3: if R₁(u) ⊆ S and the rc-edges are in H, then e_{R,Rt}(u) ≤ (¼ + o(1))ζ_uΔ^t (modulo a walk-weighted deficit term 𝔇_u). So the Prop 1.1 ζ-channel drops from ¼ζ_u to (1/16)ζ_u.
+    - Thm 15.4: in general, only e_{R,Rt} ≤ (1 − Θ(1/t))ζ_uΔ^t, via Alon–Hoory–Linial.
+  - **Leak channel (PROVED):** coverage forces ≥ ¾ of the R-walks to leak into A_t. Those leaks feed the second ζ-linear channel −Σr_uδ_u in Prop 1.1, so the ζ-mass moves rather than disappears.
+  - **Scaling no-go (PROVED relative to the listed constraints):** M-rep_κ (collar deficit × κ) passes every listed constraint, and κ = 4 suffices against Thm 15.3. **Corollary 15.5:** no per-root inequality of the form Σ_Bδ² ≤ (Kε + cζ_u)Δ^{t+1} with an absolute c > 0 can kill the collar. A kill needs either o(ζ) saturation, or a *two-root decorrelation* (1/(Δ|S|))Σ_Γ d_U√ζ = o(√(ρε)).
+  - **Actual-graph realization:** impossible in the relevant regime without refuting the Cambie et al. (1+o(1))Δ^t conjecture, since it would give ratio (3/2 − ε).
+  - **HEURISTIC:** "non-S corridors" (R₁(u) ⊄ S) let one deficit edge feed Θ(Δ^{t−2}) collar roots, so Lemma DS cannot price the R-structure. This is exactly the hypothesis of Thm 15.3.
+  - **Status:** decisive *negative for per-root methods*. The collar is not killed. Sent to agy as R2.
+- **15.2 (19:04 PT): agy R1, a review of my 14.1 fixes to NEON_E934_22 Thms 1.3–1.5** (notes/neon24/R1.md).
+  - I accept the following after spot re-derivation:
+    - **1.3(2)(a):** the algebra is correct, but "Ω(1), so the exclusion stands" is a **GAP**. Err_non-C is not o(1) from the rooted budgets (lateral edges inside Lemma 2.2 allow ≥ 0.01), and ω = O(ε) needs ζ_{u₁} = O(ε), not just u₁ ∈ Γ.
+    - **1.3(2)(b):** my added regularity hypothesis is **WRONG** as a fix: insufficient (C₂→A₁ extra parents, C₂→R₁, P→R₂) and not chargeable to Err. It is also unnecessary: keeping (1 − α_B − α_E) + ½α_B gives η̄_c + γ + Err ≥ min(γ/(2ω), ¼) unconditionally.
+    - **1.3(3) at t = 4:** my "PROVED" is **WRONG**. I re-derived the minimisation of F(b,y) = 1 − b/2 − y + y²/(pα_Y) over b + y ≤ 1 − p/Δ. The stated bound holds iff pα_Y ≥ 4(1 − p/Δ); otherwise min F = ½(1 + p/Δ) − pα_Y/16. This covers PG/TD (p = Δ/r) and p = √Δ, but not small pα_Y (counterexample at p = 1, α_Y = 1). The general t is still a SKETCH.
+    - **1.4:** the supplied step and (1) with its strengthening stand (minor fix). The sphere inequality stands.
+      - **My retraction of 1.4(2)'s large-t exclusion was WRONG.** In SQRT_FREE (B5), the 2(t−1)ε in d₂ is the Δ′-vs-Δ conversion (t−1)/Δ ≤ 2(t−1)ε, so κ(u) ≤ (t−1)/Δ + 648ε at ζ_u = 0.
+      - This restores the exclusion of maximal-quotient collapse s = O((Δ/r)^{t−1}) for t ≥ 327 (taking r = 1/(2ε)) and Δ ≫ tr.
+      - My caveat: with Prop 2.4(1)'s ε ≈ 2/r, the threshold rises to t ≳ 1300. It is still a valid large-t exclusion.
+    - **1.5:** the step-2 sharpening and the step-3 upper bound are PROVED-CORRECT. The overall "PROVED" is a **GAP**: O(ε) needs ζ_{u₁} = O(ε), else O(ε′_{u₁}). There are also three minor proof bugs (z′ = z backtracking, A₃∖S, R₂→A₃ edges), all fixable.
+  - **Net:** the robust-subclass exclusions are weaker than I recorded in 14.1.
+    - Thm 1.3(3) holds only for pα_Y ≥ 4(1 − p/Δ).
+    - Thms 1.3(2) and 1.5 need ζ_{u₁} = O(ε) at the root.
+    - Thm 1.4(2) is restored for large t.
