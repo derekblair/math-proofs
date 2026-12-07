@@ -5,3 +5,8 @@
   it 3 phase1 314.629131 cols 3600 new 1200 minrc -6 489s
   it 4 phase1 290.829243 cols 4800 new 1200 minrc -4.9 753s
   it 5 phase1 274.606286 cols 6000 new 1200 minrc -4.75 868s
+  it 6 phase1 258.829714 cols 7200 new 1200 minrc -4.21 978s
+  it 7 phase1 235.998135 cols 8400 new 1200 minrc -3.84 1073s
+  it 8 phase1 213.011462 cols 9600 new 1200 minrc -3.97 1153s
+  it 9 phase1 187.492277 cols 10800 new 1200 minrc -3.54 1240s
+  it 10 phase1 174.379384 cols 12000 new 1200 minrc -3.31 1326s

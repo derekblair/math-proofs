@@ -1025,3 +1025,17 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - run31 is finished for e=1: all 4 profiles feasible under cg31 with extra = 42.
 - gen32d is still running on the other 12 (2,3,3) profiles: about 100 s per CG iteration under load (load average 11–14 on 8 cores), Phase 1 falling (e.g. 396 → 220 at iteration 4). Verdicts will need roughly 20–30 more iterations each.
 - agy: not run. Box time is 10:25, before the 11:20 quota reset.
+
+## Round 34
+
+### 34.1 (box 10:36 PST) Load cleanup; gen34 (gen32d for all cp=0 survivors and for e=1)
+- **Stopped:** the 4 `gen_run.py 4 900 lp` processes (r26, running 3.5 h). Their gen_exact LP verdicts are superseded by merge28 (r28_verdicts) and the r31–r33 kills, so nothing in the residual depends on them.
+- **Already gone (not stopped by me in this round):** `run31.py 0` stopped after 13 of 27 profiles, and val31 is no longer running (the last line is still the 3 AGREE checks). Both are superseded by gen32d/gen34. loop29 was not running.
+- **Not touched:** tosrun.py and ltsym.py under /var/tmp/wide (not mine), and the idle agy process.
+- **gen34.py** = the gen32d model (exact patterns + PS + AR) with hybrid pricing:
+  - Cheap exact enumeration over multisets with at most 2 non-clean members.
+  - Then an **exact MIP** over all classes, with (★') validity, AR as the linear row Σ z_c(lev_c + [non-clean]) ≤ N_W, and per-type multiplicity ≤ count (pattern members are distinct vertices). Solved with gap 0.
+  - 'infeasible' only if the MIP proves no column with rc < −1e-7 on every branch.
+  - **e=1:** at most 44 free y (the 42 of 30.3 plus y1, y2), via a_j and u_{j,c} with Σu ≤ 5a_j and Σa ≤ 44.
+  - Running on the 12 non-(2,3,3) cp=e=0 survivors (g34_t4.log, g34_non233.log) and the 4 e=1 profiles (g34_e1.log).
+- gen32d on the 12 (2,3,3) profiles: Phase 1 at 118 / 174 / 310 in the three streams. No verdicts yet.
