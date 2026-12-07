@@ -878,3 +878,12 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - I added a second worker pool, r27/zrunB.py, which runs the profiles in reverse order with 4 workers, now that stage2f has freed its CPUs.
 - **r28/lp28.py** (all per-root kills so far excluded, plus duality, 7-LP and 6-LP): max = **+965.7**. The support is a stage2e-timeout profile ((2,3,3)×2, (4,4,4)×21, n222 = 9) together with a cp2 = 2 survivor. Both are still waiting for zrun.
 - **P3 certificate:** bb28 with priority branching (z, then n, then l, then e) has been running since 07:59 with a 50,000-node cap. It has not finished, so P3 stays IP-only (two encodings).
+
+## Round 29
+
+### 29.1 (08:20 PST) Independent CP-SAT check of the IP kills; agy briefed
+- I installed OR-Tools 9.15 into the existing /var/tmp venv with pip, which was allowed earlier.
+- **r29/cpsat29.py:** re-solves every zrun/zrunB kill with CP-SAT on the same gen27 z-model. CP-SAT is an exact-integer solver, so this is independent of HiGHS's floating-point MILP. The model code itself is shared.
+  - So far 171 of 340 profiles are **infeasible in CP-SAT as well**, with 0 disagreements.
+- **bb28 on P3:** hit its 50,001-node cap after 957 s, with 24,963 leaves exactly certified. The tree is too large to finish, so P3 is now covered by HiGHS (two encodings) plus the CP-SAT check.
+- **agy:** the single tmux session agy26 has been briefed with notes/neon28/BRIEF_29_agy.md, covering Family A (cp = e = 0) and Family B (cp2 ≥ 1). Its answer is pending.
