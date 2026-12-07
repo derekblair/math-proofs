@@ -638,3 +638,8 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **My own Stage 1 at k = 4:** K₆ = 87, which matches. 4066 profiles survive. I use no Moon–Moser β charge, which I have not verified. Worst kill −0.18.
   - **By N₃ type** (c_{p2}, c_{p3}, e): (0,0,0) 2463, (1,0,0) 1191, (0,0,1) 331, and 81 others.
   - **Stage 2** (r21/g6_stage2.py) is running in parallel (r21/s2par.py, 120 s cap per profile). Early samples: a good fraction is infeasible, but some survive with margins of +50 to +230. Decoupling max Σc² from min ΣR² is loose for concentrated placements.
+- **21.4 (03:52 PT): 1299 not closed by my Stage 2. Round 21 close-out.**
+  - **Sample result:** on a random sample of my 4066 Stage-1 survivors (20 s cap per profile; stopped at "300 {'surv': 185, 'infeas': 49, 'timeout': 54, 'killed': 13}"), my decoupled Stage 2 leaves roughly 60% surviving, often with margins in the hundreds. It is much weaker than R10's Stage 2, which reaches 276 using the Moon–Moser β charge and the 2-vs-4 contrasts; I have not verified either of those.
+  - **Next:** couple Σc² and ΣR², for example by branch-and-bound over B vectors with the decoupled bound as the cut, and verify the Moon–Moser τ charge (R10.4.3) before using β.
+  - **R11 not advanced.**
+  - **Decisive this round:** 6-regular girth-6 at 1305 and 1302 is independently verified (21.0 and 21.1 with 20.2), and the k = 4 profile list is confirmed (21.2).
