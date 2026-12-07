@@ -764,3 +764,15 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Verdict:** the spectral method is too weak at n = 433. The next tool is an exact ILP at a core root on the N3–N4–N4 incidence structure, with the variance budget from S4.
   - stage2f is at 150/588: 97 surv→surv, 1 surv→killed, 22 timeout→killed, 31 timeout→timeout.
   - **R11 not attempted.**
+- **26.1 (06:44 PT): HARD-CORE PROFILES P1 AND P2 KILLED (r26/core_exact.py, core_lp.py, core_farkas.py).**
+  - P1 is (4,4,4)×18 with n222 = 6; P2 is (4,4,4)×19 with n222 = 7.
+  - **Exact count-level integer program at a root.** Variables: n_T (20 triple supports), b_Q (V4 supports Q^c), and the edge-class counts g (T–T^c), h (T–V4_Q with Q ⊂ T), c (V2_Q–V4_Q).
+  - **Constraints, all proved at the root:**
+    - **(C1) coverage:** #{x ∈ N4 : i ∈ S(x)} = 125 for every branch. Here cp = e = 0 and w = k, so each N3 vertex has exactly 5 N4-children and f ≤ 1.
+    - **(C2) clique rule:** an N4 edge needs S ∪ S' = [6]. Hence V2_Q is adjacent only to V4 with support Q^c; V4 is adjacent to V2_Q, to T ⊇ Q, or to V4 (E44 = 0 here); T is adjacent to T^c or to V4_Q with Q ⊂ T. Degrees are 4 / 2 / 3, and N5 = ∅.
+    - **(C3)** the class totals E33, E34 and E24.
+    - **(C4) KST:** b_Q ≥ L(a_Q), with L = 0, 4, 7, 9, 10, 10, 12, 14. This holds because V2(Q)–V4(Q) is C4-free with V4 degree ≤ 2: 2d2 + d1 = 4a and d2 ≤ C(a,2).
+  - **Every V2 placement was enumerated** with Σ L(a_Q) ≤ n4: 1905 for P1 and 2010 for P2.
+  - The LP relaxation is infeasible in every case, and **each has an exact rational Farkas certificate** (all 3915 verified in Fractions).
+  - **Why Stage 2 missed it:** Stage 2 used a balance window D3 = ⌊(T+R)/3⌋ = 4. The exact per-class degree equations 3n_T − h_T = 3n_{T^c} − h_{T^c}, combined with coverage, are much stronger.
+  - **Remaining:** the hard core is now P3 and P4 (cp2 = 1). The same exact program, generalised, is the next tool for the whole 508-profile residual.
