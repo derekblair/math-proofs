@@ -34,7 +34,9 @@ def job(i):
 if __name__=="__main__":
     todo=[int(a) for a in sys.argv[1].split(',')]
     f='/var/tmp/e934/r42_mubpos.pkl'; D=pickle.load(open(f,'rb')) if os.path.exists(f) else {}
-    todo=[i for i in todo if i not in D and i in POS]
+    RETRY=os.environ.get('RETRY')=='1'   # round 42b: retry unsharpened (Mub==M1) profiles with a longer TL; keep the min
+    todo=[i for i in todo if i in POS and (i not in D or (RETRY and D[i][0]!='killed-at-0' and D[i][0]>=D[i][1]))]
     with Pool(int(sys.argv[2])) as pool:
         for i,v in pool.imap_unordered(job,todo):
+            if i in D and v[0]!='killed-at-0' and D[i][0]!='killed-at-0': v=(min(v[0],D[i][0]),v[1])
             D[i]=v; print(i,'Mub_sharp %s (M1 %s)'%v if v[0]!='killed-at-0' else 'KILLED at s=0 (stage2)',flush=True); pickle.dump(D,open(f,'wb'))

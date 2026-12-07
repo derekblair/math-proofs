@@ -11,5 +11,5 @@ for it in $(seq 1 ${ITERS:-12}); do
 import pickle,os;f='/var/tmp/e934/r42_mubpos.pkl';D=pickle.load(open(f,'rb')) if os.path.exists(f) else {};print(sum(1 for i in '$sup'.split(',') if int(i) not in D))")
   echo "   unsharpened support profiles: $new"
   [ "$new" = "0" ] && break
-  prlimit --as=8000000000 env OMP_NUM_THREADS=1 TL=120 /var/tmp/e934/venv_opt/bin/python sharpen42.py "$sup" 3 2>&1 | grep -v "^$"
+  prlimit --as=8000000000 env OMP_NUM_THREADS=1 TL=${TL:-60} /var/tmp/e934/venv_opt/bin/python sharpen42.py "$sup" 3 2>&1 | grep -v "^$"
 done

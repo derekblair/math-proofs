@@ -1324,3 +1324,25 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **96127 (line 1): Mub 122.75 → 36. 90036: 104.03 → 31.** No change for 276254 (176.29) or 275989 (113.01): stage2f does not kill even at lhs − M1. 55721 is still running.
 - Compact (c6,e) pair LP with the two sharpened values: **+87.5152 → +70.0423**. New support: 276254 (Mub 176.3, 0.29), 172070 (0, 0.29), 90369 (86.7, 0.22), 248309 (−0.1), 132466 (−20.9).
 - Next: `r42/loop42.sh`, which alternates (solve LP → sharpen the positive-Mub support) until the support is exhausted.
+
+### 42.3 Sharpen/solve loop converges at +63.95; 276254 is the obstruction (15:45 PST)
+- I stopped the 55721 sharpening run (SIGTERM, my process) after about 20 min and started `loop42.sh` (TL 60 per stage2f call). 55721 never came back into the support.
+- Trajectory of the (c6,e) compact pair LP with sharpened Mub:
+
+| it | max Σπ·Mub | sharpened this step |
+|---|---|---|
+| 0 | +87.5152 | — |
+| 1 | +70.0423 | 90369: 86.68 → 27 |
+| 2 | +65.3121 | 71638: 96.11 → 53 |
+| 3 | +64.6429 | 72334: 90.28 → 20 |
+| 4 | **+63.9514** | support_mupos = {276254} only, already tried → loop stops |
+
+- At the fixed point the only positive-Mub support is **276254** (cp2=2; types (3,2,3,1)×5, (3,2,4,2), (3,3,4,1); weight 0.4167, Mub 176.3). The other support has Mub ≤ 0: 98412 (−13.8), 168545 (−29.4), 172070 (0.0).
+- 276254 is also **integer-feasible in the per-root IP** (vmodel37, CUTS=4). Anchor reps ((0,1),(0,1)) and ((0,1),(0,2)) have integer points, so no per-root certificate exists for it in the current model. Only ((0,1),(2,3)) is infeasible.
+- What-if without 276254 (exploratory only): **+53.13**. Next support: 275989 (Mub 113.0), 72663 (80.8).
+- Running: a retry of 276254, 275989 and 72663 with TL 400 (`RETRY=1`, keeps the min).
+- Conclusion: per-root sharpening has run out for 276254. Any further progress on the LP route needs a genuinely new global row that limits the cp2=2 / c6=2 roots of this type, or new per-root structure (a model extension) that kills 276254's anchor reps (0,1),(0,1) and (0,1),(0,2). **1299 OPEN.**
+- IP (CONT):
+  - 74 under ga: 312/313 certified; only a0 = (0,…,0,7) fails, with all 7 pair-vertices on one pair, i.e. the largest stabiliser. Retrying it at cap 150k with 10 cut rounds of 120 after 75.
+  - 173 under gb: 14/16; the failures are b0 = e3·2 and e2+e3 (anchor (0,1)).
+  - 98 under gb: running (122 subproblems).
