@@ -534,3 +534,8 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - Step 4: Minkowski, and the piecewise maximisation over P_s in 5e.
   - **Not independently re-derived:** the row-sum bound on c_2 (e_lat(e_lat − 1)), and the exhaustiveness of R8.4's 2412-profile enumeration (I have only rerun the script). Lemma R8.3c is checked by agy on a 12-lift of PG(2,5); its proof sketch reads correctly.
   - **Status:** |E| ≤ 1306 at (t, Δ) = (4, 6) is PROVED, modulo the c_2 row-sum item. R8.4 (6-regular, girth ≥ 8 ⇒ ≤ 1296) is computer-verified and its enumeration is partly reviewed. Δ = 6 stays OPEN in general (1306 vs 1296).
+- **17.10 (23:10 PT): closing round 17.**
+  - **c_2 row-sum bound: checked.** The bound Σ_v c_2(u, v) ≤ e_lat(e_lat − 1) holds: each ordered lateral 2-path gives at most one walk, and the number of cherries is at most C(e, 2). With this, **Thm R8.3 (|E| ≤ 1306 at (4, 6)) is PROVED, independently reviewed.**
+  - DELTA6_17 now carries a banner pointing to it.
+  - The PR body is updated, and the PR is still a draft.
+  - neon26 printed R7-DONE and R8-DONE, then closed with /exit; the session is gone.

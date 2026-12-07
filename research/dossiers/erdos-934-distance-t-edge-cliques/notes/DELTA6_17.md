@@ -30,7 +30,9 @@ Suppose |E| = 1311 and take a root v with j = 6. Every inequality in R6.1 (with 
    - **Counting 8-cycles.** Girth 8 makes every 8-cycle isometric. Each vertex at distance 4 is joined to v by 3 branch-disjoint geodesics. So each vertex lies on 250·C(3,2) = 750 eight-cycles, and the total number of 8-cycles is 437·750/8 = 163875/4, which is not an integer.
    - **Eigenvalue multiplicities.** The non-trivial eigenvalues of the intersection matrix are the roots of x⁴ + 3x³ − 13x² − 30x + 15. Their multiplicities are ≈ 29.40, 127.98, 166.29 and 112.33, none of them integers (scripts/lat2t/r17/drg_6_5_5_5_1_1_1_3.log).
 
-**So |E| ≤ 1310 at (t, Δ) = (4, 6).** This beats R6.1 by one edge, and Δ = 6 is still **OPEN** (1310 > 1296).
+**So |E| ≤ 1310 at (t, Δ) = (4, 6).**
+
+> **Update (round 17, LOG 17.9):** this is superseded by |E| ≤ 1306 (notes/neon26/R8.md Thm R8.3, independently reviewed). For 6-regular graphs of girth ≥ 8 the bound is ≤ 1296 (Thm R8.4, computer-verified). The general Δ = 6 case is still OPEN. This beats R6.1 by one edge, and Δ = 6 is still **OPEN** (1310 > 1296).
 
 ## 3. What is needed for 1296 (status: OPEN)
 - Getting to 1296 needs a *stability* version of §2. If the total slack of R6.1 is ≤ 14 at every root of H-degree 6, the graph must be close to the impossible distance-regular graph above, and one would have to rule that out robustly.
