@@ -25,7 +25,7 @@ def ftuples(k,w):
         for f in itertools.product(range(1,FMAX+1),repeat=k):
             if sum(f)==w: out.append((S,f))
     return out
-def model(p,anc):
+def model(p,anc,sb=False):
     """Returns (vars, rows, ub). vars: list of keys. rows: list of (name, {var_index: int}, lo, hi) with lo/hi int or None."""
     T=[((1,1,1,0),p['n111']),((2,2,2,0),p['n222']),((3,3,3,0),p['n333'])]+[(tuple(t),c) for t,c in p['types']]
     T=[(t,c) for t,c in T if c]
@@ -90,6 +90,24 @@ def model(p,anc):
         row(('R8a',qi),[(('n',ci),1) for ci in V2]+[(('z',qi,t),-t) for t in range(n2+1)],0,0)
         es=[('e',min(i,j),max(i,j)) for i in V2 for j in V4 if ('e',min(i,j),max(i,j)) in ix]
         if es: row(('R8c',qi),[(k,1) for k in es]+[(('n',j),-1) for j in V4]+[(('z',qi,t),-(t*(t-1)//2)) for t in range(n2+1)],None,0)
+    if sb:
+        # Symmetry breaking (round 38). The model for anchor tuple anc is invariant under every branch permutation that fixes
+        # anc (each row is defined label-free from S, f, q, i). So WLOG (apply such a permutation to a real root):
+        #   cp2 = 0, anc = ():        a_01 >= every a_q;  then a_02 >= a_q for the 8 pairs meeting {0,1} in one point;
+        #   cp2 = 1, anc = ((0,1),):  a_02 >= a_q for those 8 pairs (the stabiliser of {0,1} is transitive on them);
+        #   then (both) a_34 >= a_35, a_45 (the remaining stabiliser contains Sym{3,4,5}).
+        # Each step uses only permutations fixing everything chosen before, so the conditions hold simultaneously.
+        assert (cp2==0 and tuple(anc)==()) or (cp2==1 and tuple(map(tuple,anc))==((0,1),))
+        qi={q:k for k,q in enumerate(Q)}
+        def A(q): return [(('z',qi[q],t),t) for t in range(n2+1)]
+        def ge(q1,q2): row(('SB',q1,q2),A(q2)+[(k,-v) for k,v in A(q1)],None,0)   # a_q2 - a_q1 <= 0
+        if cp2==0:
+            for q in Q:
+                if q!=(0,1): ge((0,1),q)
+        one=[q for q in Q if len(set(q)&{0,1})==1]
+        for q in one:
+            if q!=(0,2): ge((0,2),q)
+        ge((3,4),(3,5)); ge((3,4),(4,5))
     # Finite upper bounds. n, e, z bounds are implied by R1 / R4+R1 / R8z and nonnegativity. The l bound is NOT implied by
     # the rows: it is the per-branch bound l_i <= cp2 + 2cp3 + e used by gen27 (round 27; agy ANSWER_37 Q2 calls it SOUND per
     # root under girth 6 and p <= 3). Not re-derived in round 37: listed as a trusted model fact.

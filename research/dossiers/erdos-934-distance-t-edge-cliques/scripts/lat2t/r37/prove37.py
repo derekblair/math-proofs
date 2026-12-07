@@ -36,8 +36,9 @@ def cert_from(r,eq,ubr,rows,L,U):
         ys={str(k):str(v) for k,v in y.items() if v}
         if leaf_ok(rows,L,U,ys): return ys
     return None
+SB=os.environ.get('SB')=='1'
 def prove(p,anc,cap):
-    keys,rows,ub,cls=model(p,anc); nv=len(keys)
+    keys,rows,ub,cls=model(p,anc,sb=SB); nv=len(keys)
     eq,ubr,Ae,Au,be,bu=mats(rows,nv)
     pr=np.array([PRIO[k[0]] for k in keys])
     root={}; stack=[([0]*nv,list(ub),root)]; nodes=0
@@ -72,5 +73,5 @@ if __name__=="__main__":
         okk=len(trees)==len(reps)
         print(grp,i,'CERT' if okk else 'FAIL',info,'%.0fs'%(time.time()-t0),flush=True)
         if okk:
-            with gzip.open(f+'.tmp','wt') as fh: json.dump(dict(profile=p,trees=trees),fh)
+            with gzip.open(f+'.tmp','wt') as fh: json.dump(dict(profile=p,trees=trees,sb=SB),fh)
             os.replace(f+'.tmp',f)   # atomic: a reader never sees a half-written file

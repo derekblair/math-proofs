@@ -47,13 +47,13 @@ def walk(rows,L,U,node,st):
         U1=list(U); U1[j]=min(U[j],s); L2=list(L); L2[j]=max(L[j],s+1)
         stack.append((L,U1,nd['L'])); stack.append((L2,U,nd['R']))
     return True
-def check_profile(p,cert):
+def check_profile(p,cert,sb=False):
     reps,cover=anchor_reps(p['cp2'])
     st=dict(leaves=0,empty=0)
     for anc in cover:                      # every anchor tuple must map to a certified representative
         if json.dumps(list(map(list,cover[anc][0]))) not in cert: return False,'missing rep for %s'%(anc,),st
     for rep in reps:
-        keys,rows,ub,cls=model(p,rep)
+        keys,rows,ub,cls=model(p,rep,sb=sb)
         tree=cert[json.dumps(list(map(list,rep)))]
         if not walk(rows,[0]*len(keys),list(ub),tree,st): return False,'leaf fails at rep %s'%(rep,),st
     return True,'ok',st
@@ -67,7 +67,7 @@ if __name__=="__main__":
         try: cert=json.load(gzip.open(f,'rt'),parse_constant=bad_const)
         except Exception as ex: print(i,'FAIL unreadable certificate',type(ex).__name__); continue
         if cert.get('profile')!=p: print(i,'FAIL profile mismatch'); continue
-        r,msg,st=check_profile(p,cert['trees'])
+        r,msg,st=check_profile(p,cert['trees'],sb=bool(cert.get('sb',False)))
         ok+=r; print(i,'OK' if r else 'FAIL',msg,st,flush=True)
     print('VERIFIED',ok,'of',tot,'profiles in group',grp,'; missing',missing)
     sys.exit(0 if ok==tot else 1)

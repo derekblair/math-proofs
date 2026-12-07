@@ -1182,3 +1182,12 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - (S3-agg), for m′ = 1..5: 6 Σ π n_{m=m′} ≥ Σ_{e=0} π Σ_x [m_x = 6 − m′](6 − k_x). This uses x ∈ D_i ⇒ x ∈ N4(u_i) with m_{u_i}(x) = 6 − m_v(x), at e(v) = 0.
   - **Result: max = +93.75, down from 228.1 in lp28.** So it does not close yet. The binding rows are 7-LP and S3agg (m′ = 1).
   - **The support has 5 profiles.** Two of them are stage2-killed and enter with Mub = 0, the weak placeholder bound. refine38.py is computing their true negative margins (stage2f still kills at lhs + s ⇒ Mub = −s). The LP will be re-solved iteratively.
+- **38.2 (13:00 PST): margin refinement and the pair LP.**
+  - **Iterated refinement** (r38/loop38.sh, refine38.py): the stage2f-killed support profiles get true negative margins between −990 and −1275. That moves the LP max only from 93.75 → 92.24 → 90.16, because the positive mass sits on genuine stage-1/2 survivors (e.g. line 1: (2,3,3)×3, (3,4,4)×3, (4,4,4)×12, Mub 122.7). The loop was interrupted after iteration 2.
+  - **Neighbour-sums version** (Peter/Cleveland on board thread c03248eb): this is lp38 itself (the full pre-margin list with aggregated 6-loc, 7-loc, 3B and S3 rows): **feasible, max +90.2.**
+  - **c6/e pair LP (r38/lp38p.py), running.** Neighbour labels are (c6, e), 14 of them, with edge variables y[p, L].
+    - Per-root rows: Σ_L y = 6π_p; 6-loc as two-sided per-root bounds; Theorem 3B per root (Σ e(L) y = R(p)π_p at e = 0, which also kills R < 0 profiles per root).
+    - Plus edge symmetry between label classes.
+    - Size: 696,553 rows × 2,737,695 columns, 4.6 GB RSS, with box memory watched.
+- **38.3: K3 packet** at /var/tmp/e934/k3_packet/ (README, K3_LEMMA.md, stdlib-only k3_arith.py → PASS, SHA256SUMS OK). It is **not uploaded**, pending Derek's confirmation to Bossman. Open items: the lemma is stated at θ = 0 and needs re-checking at θ = 1/4; stdlib port of the audit not done.
+- **38.4: the 13 uncertified IP kills.** Symmetry breaking was added to vmodel37 (sb=True): WLOG a_01 = max pair, then a_02 max among pairs meeting {0,1} once, then a_34 ≥ a_35, a_45. It is valid because the model is invariant under the anchor stabiliser. Re-running with a 60k cap, the first result (177) still hit the cap. **New proof step: needs agy review.**
