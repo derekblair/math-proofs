@@ -999,3 +999,18 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - It is running on the 13 cp=e=0 profiles that contain (2,3,3) (g32_233.log), and on profile #7 with 212 classes (g32_233_7.log).
   - Column generation adds 1 column per branch per iteration and stalls: Phase 1 was 319.8 after 33 iterations on #7. It needs multi-column pricing, e.g. several MIP solves with no-good cuts, or enumeration restricted to D=0 classes. **No verdict yet.**
 - The explicit W-arrangement search (item 2) is not built yet. gen32 is its class-level relaxation. The plan is to fix the W arrangement (supports, doubled branches, the H graph among the (3,4,4) vertices, and which (4,4,4) gets which D-unit, enumerated up to S6), pin the corresponding n-classes in gen32, and add the at-most-one-unit-per-A_r rule.
+
+## Round 33
+
+### 33.1 (box 10:15 PST) Both cg31 kills fully certified; gen32 pricing fixed; first gen32d kill
+- **cert32: kills (a) and (b) are certified on all 132 + 132 placements** (264 JSON files in r31/certs32).
+  - The 3 + 1 placements that failed at first (a: 70, 85, 109; b: 121) failed because rounding left a tiny positive h_j on a column with u = ∞.
+  - Fix: use implied finite bounds, each read off a model row: n_c ≤ type count, e ≤ 6·type count, a_j ≤ 25, u ≤ 125. After that all 4 certify (the smallest margin is val = 0.19 on b/121).
+  - Kind FARKAS-CG, exact rationals, for the gen30 relaxation as encoded by gen31.build. The checker reuses that builder.
+- **gen32b:** exact enumeration pricing with top-200 columns per branch per round.
+  - Every 5-multiset of geometries (type, S, f) containing j is enumerated once (5–11M) and mapped by σ_j. For a fixed multiset, F is fixed, and each member takes its best valid D-variant independently, so the pricing is exact.
+  - About 3 to 12 s per CG iteration (the earlier MIP pricing took about 90 s per iteration and added one column per branch).
+- **gen32c** adds the pinned-supply rows (PS): for each branch i and missing set M ∋ i, Σ_{M_c=M} n_c D_c(i) ≤ Σ_{c' non-clean, S_c' ⊇ M} n_c' (6−m_c') δ_c'(i). This is the clique rule at the supplier level.
+- **gen32d** adds the one-unit-per-A_r rule (AR) as pattern validity: Σ_{x∈P} ⌈|D(x)|/Dmax⌉ ≤ N_W − #(non-clean in P). This is girth 6: no triangle x'-x-y, and no 4-cycle x'-x1-y-x2. Pricing is still exact, via a knapsack DP over the levels.
+  - Profile #7 of the 13 (2,3,3) profiles, n222=4, (2,3,3)×1, (2,4,4)×2, (4,4,4)×12, (5,5,5)×1: gen32b and gen32c both say FEASIBLE; **gen32d says INFEASIBLE** (Phase 1 = 0.675 after full exact pricing). Kind: LP-CG; the certificate is not exported yet.
+  - gen32d is running on all 13 (2,3,3) profiles in 3 parallel streams (g32d_*.log).
