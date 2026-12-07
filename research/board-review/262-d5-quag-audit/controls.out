@@ -1,0 +1,4 @@
+NC1 perturbed records 9627 rejected 7915
+NC1b largest-weight-minus-1 records 6442 rejected 4168
+NC2 node 4 1 3 7 25 perturbed weights 0 3 1 5 2 1 3 55 4 2 6 1 11 1 12 4 13 4 14 4 15 3 16 3 17 3 18 3 dropped type 295 full-roster negative columns 1 reduced-roster negative columns 0
+NC2b roster columns checked full 296 with type dropped 295
