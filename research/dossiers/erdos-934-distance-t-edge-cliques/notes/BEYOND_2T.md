@@ -798,3 +798,19 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - The maximum is +24, reached by the pure (3,3,3) e=6 profile. So duality plus (7-LP) alone does not close the case.
   - Next step: add the per-profile stage-1/2 margin row Σπ·M ≥ 0. This needs the margins to be pickled first.
 - **Running:** stage2f is at 300/588 (182 surv→surv, 63 to→to, 51 to→killed, 5 surv→killed). gen_run is at 10/508 (10 killed, 1 feasible).
+
+## Round 27
+
+### 27.1 (07:11 PST) Margins pickled; the global LP does not close yet
+- **r27/margins27.py:** computes the exact stage-1 margins M1 for all 276,472 k=4 profiles, using run_beta(4,40,240,15): K6 = 87, N = 16. Result: 5441 are nonnegative, matching stage2e's 4853 + 366 + 222. Saved to /var/tmp/e934/r27_M1.pkl.
+- **r27/lp27.py:** maximises Σπ·Mub subject to duality, (7-LP) and Σπ = 1.
+  - Mub = M1 for stage-1 kills, stage-2 survivors and timeouts; Mub = 0 for stage2e kills. P1 and P2 are excluded.
+  - **Max = +1028.6**, with or without (7-LP). The support is 3/4 on a stage2e-timeout profile ((2,4,4)×1, (4,4,4)×21, n222 = 10, M1 = 1371) and 1/4 on a cp3 = 1 profile ((4,2,4,3)×3) that stage2e kills, which supplies the dual (4,2,4) types.
+  - So the summed-margin LP is not a closer while the timeouts and survivors carry their weak stage-1 margins. Closure has to come from per-root kills of the residual (gen_run, stage2f).
+- **r27/gen27.py:** gen_exact plus cp2 anchor structure.
+  - (A1) mode-1 support contains the parent pair A_a.
+  - (A2) per-anchor counts.
+  - (A3) no N4 edges between two neighbours of the same y_a.
+  - (A4) each vertex has at most one neighbour in N(y_a) ∩ N4.
+  - P3 and P4 are still **FEASIBLE** (r27/p34.log).
+- **r27/loop27.py:** column generation. Solve the LP, kill the support profiles per root with gen27 (LP mode), and repeat. It is running.
