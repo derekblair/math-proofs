@@ -23,3 +23,14 @@
   it 21 heur phase1 45.414130 cols 25200 new 1200 minrc -3.31 1231s
   it 22 heur phase1 36.361764 cols 26400 new 1200 minrc -2.66 1277s
   it 23 heur phase1 28.265670 cols 27600 new 1200 minrc -3.08 1331s
+  it 24 heur phase1 21.279202 cols 28800 new 1200 minrc -2.47 1401s
+  it 25 heur phase1 13.488473 cols 30000 new 1200 minrc -3.06 1470s
+  it 26 heur phase1 7.232851 cols 31200 new 1200 minrc -2.72 1522s
+  it 27 heur phase1 1.849178 cols 32400 new 1200 minrc -2.08 1575s
+10 feasible 28 1585s 3 (((2, 3, 3, 0), 2), ((3, 4, 4, 0), 5), ((4, 4, 4, 0), 10))
+  classes 1075 vars 1075 geometries 65 heur multisets 3336255 NW 6 3s
+  it 0 heur phase1 396.000000 cols 0 new 1200 minrc -6 36s
+  it 1 heur phase1 384.657554 cols 1200 new 1200 minrc -6 70s
+  it 2 heur phase1 363.785438 cols 2400 new 1200 minrc -6 105s
+  it 3 heur phase1 333.884277 cols 3600 new 1200 minrc -6 140s
+  it 4 heur phase1 311.127949 cols 4800 new 1200 minrc -6 172s

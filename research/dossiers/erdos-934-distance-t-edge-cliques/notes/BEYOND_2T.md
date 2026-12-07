@@ -1079,3 +1079,28 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **gen34 (2,3,3) #0: FEASIBLE** (16 rounds), matching gen32d. Per-type multiplicity does not kill it.
 - **gen35e1 e=1 #3** = (2,4,4)×3, (4,4,4)×11: Phase 1 at 3.07 after one exact-MIP round (6 new columns) and back to the heuristic. Still undecided.
 - **non-(2,3,3) #0:** the exact-MIP round has been running for more than 30 process-minutes (1525 classes). Undecided.
+
+### 35.3 (box 11:30 PST) agy ANSWER_35: Theorem 3 (e=1) and the global R = 0 step VERIFIED; residual 41 → 14
+- agy (one interactive session) wrote ANSWER_35.md (copied to notes/neon28/ANSWER_35_agy.md). It claims all 41 profiles die. I have verified two parts line by line so far.
+- **Lemma 3a, (★_{e=1}): VERIFIED.** F_i(y) + D_i(x) + ε_i(x) ≥ m_x − 1 for (y,i) ∉ {(y*,b**),(y**,b*)}, with ε_i(x) = 1 iff x~y* and i = b**, or x~y** and i = b*.
+  - I checked each of the 4 distance cases (u_i x, u_i y, z x, z y), including:
+    - b* ≠ b** (C3/C5).
+    - Only the lateral edge can make d(u_i,y) = 3.
+    - w2 ∈ N4 paths hit at most (6−m)+D_i(x) vertices z (clique rule: f_{w2}(i) = 1 + δ).
+    - w2 ∈ N3 needs w1w2 = y*y**, which gives ε.
+    - In the z–y case, w2 ∉ N3 (two lateral edges) and w2 ∉ N2 (cp = 0).
+- **Theorem 3 (x0 = (2,4,4), cp = 0, e = 1, m ≤ 4, n4 = 14 ⇒ Σ_{x'≠x0}(6−m)Δ ≥ 11): VERIFIED.**
+  - D(x0) = 0, since x0's N4-neighbours are (4,4,4).
+  - Case 1: no defect, so a4(r) = 4 for all r, giving n4 ≥ 17.
+  - Case 2, subcase b** = 2: |A4| = 3 gives f(2)+12 > f(2)+9.
+  - Case 2, subcase b** = 3, at y*: equality forces D_2 ≥ 3 − f(2) on A4.
+  - Case 2, subcase b** = 3, at y_r: a4(r) ≥ 3, and at most one r has a4 = 4.
+  - The defect facts: no x ∈ A_r is adjacent to y* (C4), and at most one is adjacent to y** (C4).
+  - I re-derived all 8 S_r bounds (4/8, 2/5, 3/6, 2/4) from the equality and slack cases. The totals are 11 / 19 / 16 for f = (2,2) / (3,1) / (1,3), and A-vertices are not adjacent to x0 (C3).
+  - Lines 25–28 have Σ_{x'≠x0}(6−m)Δ = 6, 8, 8, 8, all < 11, so **all 4 e=1 profiles are dead (HAND-T35.3)**.
+- **Global step (Theorem 5 Step 2): VERIFIED.** Every e ≥ 2 profile was already dead, and now every e = 1 profile is dead too, so every root has e = 0. Theorem 3B (verified 30.1) gives Σ_i e(u_i) = R(v), so **R(v) = 0 at every root**.
+  - My own computation of R = Σ(6−m)(k−3) on RESIDUAL_35 (my numbers differ slightly from agy's listed values but are nonzero for the same lines) kills **lines 1–9, 11–17, 19–21, 23, 29, 31, 32 (27 profiles)**. This includes (3,4,4)×6, (4,4,4)×9 and (3,4,4)×6, (4,4,4)×11.
+- **Residual if the above holds: 14 profiles.** These are lines 10, 18, 22, 24 (cp = e = 0, R = 0) and lines 30, 33–41 (cp2 ∈ {1,2}, R = 0).
+  - agy's claimed kills for them: Theorem 1 Conclusion 1/2 (10, 18), Theorem 2 for (3,5,5) (22, 24), Proposition 4 ((3,1,3,2) is impossible at cp3 = 0: 34, 36, 39), and Theorem 5 Steps 3–4 (n_{m=2} counting via 3B and a mod-3 count with 433: 30, 33, 35, 37, 38, 40, 41).
+  - **None of these are verified yet.** They are next.
+- gen34 non-(2,3,3) #0 ended **stalled** (the exact MIP hit its time cap without proof). That profile (line 23) is now dead by R = 2 anyway.

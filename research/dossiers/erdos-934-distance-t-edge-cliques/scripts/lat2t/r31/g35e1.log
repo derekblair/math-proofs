@@ -36,3 +36,19 @@
   it 34 heur phase1 2.014345 cols 23836 new 1200 minrc -0.00354 1133s
   it 35 heur phase1 2.014331 cols 25036 new 0 minrc 0 1165s
   it 36 exact phase1 2.014331 cols 25036 new 6 minrc -2.27 1184s
+  it 37 heur phase1 0.609451 cols 25042 new 0 minrc 0 1227s
+  it 38 exact phase1 0.609451 cols 25042 new 6 minrc -1.82 1245s
+  it 39 heur phase1 0.214347 cols 25048 new 400 minrc -0.47 1284s
+  it 40 heur phase1 0.198315 cols 25448 new 0 minrc 0 1322s
+  it 41 exact phase1 0.198315 cols 25448 new 6 minrc -1.92 1334s
+  it 42 heur phase1 0.054094 cols 25454 new 0 minrc 0 1366s
+  it 43 exact phase1 0.054094 cols 25454 new 6 minrc -1.31 1379s
+  it 44 heur phase1 0.050189 cols 25460 new 0 minrc 0 1410s
+  it 45 exact phase1 0.050189 cols 25460 new 6 minrc -1.22 1424s
+  it 46 heur phase1 0.021347 cols 25466 new 1200 minrc -0.00254 1462s
+  it 47 heur phase1 0.021064 cols 26666 new 200 minrc -0.00294 1492s
+  it 48 heur phase1 0.021064 cols 26866 new 0 minrc 0 1525s
+  it 49 exact phase1 0.021064 cols 26866 new 6 minrc -1.01 1536s
+3 feasible 50 1538s 4 (((2, 4, 4, 0), 3), ((4, 4, 4, 0), 11))
+  classes 2190 geometries 166 heur multisets 8259888 NW 4 11s
+  it 0 heur phase1 398.000000 cols 0 new 1200 minrc -6 61s
