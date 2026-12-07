@@ -165,3 +165,28 @@ I checked, in order:
 ## LOG (round 13; checkpointed after each sub-step because the host interrupts often)
 - **13.1 (16:16–16:59 PT).** Interactive agy session neon22 (brief `BRIEF_E934_22`) finished, and I closed it. Report: NEON_E934_22.md; scripts in `scripts/neon22/`. I have not yet verified its claims; review follows in 13.2+.
 - **13.1b (mine).** `scripts/lat2t/gp_piece_D.py`: inside a generalised-quadrangle piece W(q) (q = 2, 3), the column term ‖D_K z‖² = q⁸ = (Δ/2 − 1)^{2t−2} at t = 5, which is the same order as C3's Term 2 per piece. So the D-term is **not** what defeats C3 for generalised-polygon pieces. The real obstruction is the piece count: N ≈ 3m·2^{t−3}·Δ for pieces of size ≈ 2(Δ/2)^{t−2}, which makes Term 2 ≈ m·2^{−t}·Δ·Δ^{2t−2}, growing with Δ. C3 can only handle pieces with |K| ≳ (Δ/2)^{t−1}·m·2^{−t}/α.
+- **13.2 (17:05–17:20 PT): my review of NEON_E934_22.**
+  - **Exclusion of the twin-spike routing (Part 1).**
+    - *Exact routing is impossible.* I re-derived Theorem 1.1. If N_{t−1}(u₁) = N_{t−1}(u₂) and d(u₁,u₂) = 2, the connected ball B_{t−2}(u₂) cannot cross the cut N_{t−1}(u₁), so the two (t−2)-balls are equal. Consequences:
+      - exact (E-b) and exact (E-c) are mutually exclusive;
+      - |C| + |N₁(C)| ≤ Δ² + 1 at t = 4;
+      - |C| ≤ ε'Δ² + 1 via Lemma 2.2. **PROVED.**
+    - *PG(3,q) identity (O2).* |points| + |lines| = Δ² + 1 holds identically in q. So PG(3,q) is extremal for the exact bound, but it is not an exact-twin structure. Δ = 57 being a Moore degree is a coincidence.
+    - *Three robust subclasses are excluded:* (a) a collision-free pool (p ≡ 1); (b) twin-quotient collapse; (c) twin clusters swallowing Y_unbal. I checked Thm 1.3's double count in outline; I have not re-derived 1.4/1.5 line by line.
+    - *Forced twin slack (Thm 1.3(3)).* With uniform pool multiplicity p, η̄_twin ≥ p/Δ + (1/(pα_Y))(1 − p/Δ)² − γ/p. For PG/TD (p = Δ/r) this forces a(u₁,u₂) ≤ 1 − 2ε + O(1/Δ). So the spike cannot be exact, but 1 − O(ε) is allowed.
+    - **Not excluded:** the non-collapsed robust routing with p ∈ [√Δ, Δ/r] survives every sphere-count, rooted, adjacent-root and quotient-spectral check (HEURISTIC budget table, §1.5). **Status: neither excluded nor constructed.**
+  - **Construction (Part 2).** Six algebraic families were built exactly at t = 4:
+    - W(q); Tits polarity graphs and their Z_m-lifts; GH(2,2)-derived graphs; abelian and non-abelian Singer Cayley graphs; PG(3,q)/TD completions; distance-regular benchmarks.
+    - **None exceeds |E(H)|/Δ⁴ = 1.** W(8) reaches 0.802, and W(q) → 1 remains the best family.
+    - New small fact: 14 of 200 Z₂-lifts of Π(W(2)) with loops are non-bipartite 4-cliques at ratio 5/9, equal to W(2).
+    - Proved ceilings: abelian Cayley graphs ≤ 1/4 + O(1/Δ) (general t: 3/(2(t−1)!)). Δ-regular, tree-like, balanced cliques with Δ ≤ 5 stay below 1.
+    - A 3-fold cover of Π(W(q)) would predict 3/2 but is blocked by loop parity and by the tree-like vertex-count bound.
+    - Realizing M3 in a graph would need a 4-clique at about (1.5 − 1/(2r))Δ⁴. No known graph exceeds Δ⁴.
+  - **H_mass window (Part 3). Key new result, which I re-derived:**
+    - *Theorem 3.2 (non-uniform p, PROVED).* It combines geodesic co-area, p(x) ≤ Σ(p(y_{i−1}) − p(y_i))⁺ along geodesics out of U, with the exact two-sided cancellation 2Δ^{t−1}(p(a) − p(b)) = Σ_{R_B(a)} f^{(a)}(b) − Σ_{R_B(b)} f^{(b)}(a) ± err. Here the induced-L₁ argument gives f = −1 when b ∈ V₁(v), and the bad set includes N_{≥t+1}, as in the CROSS_ROOT fix.
+    - Then Cauchy–Schwarz over roots and Hölder (4/3, 4) give ᾱ ≤ O(t³ε) or ᾱ² ≤ O(t⁵ερ)/(1−3ρ)⁴ for arbitrary δ.
+    - **For δ ≡ 0: ᾱ ≤ O(t³ε)/(1−3ρ)², i.e. H_mass holds as a theorem (K_ψ = O(t²)) in the zero-δ regime.** Why: Σ_{u,u'} C_B = (4/|B|)Σδ² = 0, so Σ|C_B| = 2ΣC_B⁺ ≤ 4Σβ + diagonal.
+    - Robust version (mine): Σ_x Σ|C_B(x)| ≤ (4β̂ + 4·L¹(σ) + O(1/Δ))Δ²|S|. So ᾱ ≤ O(t³)(β̂ + L¹(σ) + ε)/(1−3ρ)². **H_mass reduces to an L¹ bound on σ.** That bound is O(ε) when δ ≡ 0; the general L¹ bound is only O(√ε).
+    - *C3's real requirement* is a piece-size lower bound, not bounded D. This agrees with my 13.1b computation. For pieces with |K| ≥ c₀(Δ/2)^{t−1}, the D-term is controlled by κ² (Neon 3(a)2).
+    - *Generalized (t−1)-gon pieces:* by Feit–Higman, balanced thick ones exist only for t ∈ {4, 5, 7}. Pieces of girth ≤ 2t−4 are exponentially penalized through Lemma 2.2. The remaining window is girth-(2t−2) pieces with |K| ≪ (Δ/2)^{t−1}. Their existence is tied to the Erdős girth problem.
+    - *Exponent c < 1/3:* this holds when δ ≡ 0, and when ζ ≡ 0 with transverse pieces; both give ε ≪ 2^{−5t/6}. In general there is an explicit c = 1/3 boundary model (α = 2^{t/3}ε, ρ = 2^{2t/3}ε, m = 2^{t/3}, ζ = ε/ρ on U). Two levers would break it: bounding δ² on U without the ζ penalty, and ‖DZ‖_F² ≪ m‖D‖_F².
