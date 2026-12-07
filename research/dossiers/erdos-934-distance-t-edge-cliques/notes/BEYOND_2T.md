@@ -301,3 +301,27 @@ Neon (one interactive agy session, neon23) takes (1) and (2); I run (3) and the 
     - robust Thm 1.1 cut (η ≥ Δ^{−2} only);
     - C_{2t+1} stability. Every balanced level-t edge closes about Δ²/4 cycles C_{2t+1}, through twins too, so M3 has the full ≈ Δ^{t+2}/8 per vertex. My own count before reading Neon's agreed.
   - **Net for target (2): partial.** Clean (uniform, C₄-free) global lifts and minimal-slack small-p routings are excluded. Routings with O(ε) slack and non-uniform or C₄-rich pools survive.
+- **14.7 (18:45 PT): capped search outcome (target 3) and the round-14 bottom line.**
+  - **Search (NEGATIVE, no hit).** Artifacts are in scripts/lat2t/search14/ (README, scripts, logs).
+    - Cayley graphs. We minimised incompatible pairs over S for each group. Best incompatible-pair fraction per Δ:
+      - Δ = 6, 12 groups of order 436–610: 0.185 (Z₃₁⋊Z₁₅); Z₆₁⋊Z₁₀ gives 0.312.
+      - Δ = 7: S₅×Z₆ 0.163, S₆ 0.178, Z₉₇⋊Z₈ 0.215, S₅×Z₈ 0.296.
+      - Δ = 8: S₅×Z₁₀ 0.217, Heis(11) 0.243.
+      - The other rerun families (AGL(1,29/31/37), PGL(2,7)×Z₃, PSL(2,13), PGL(2,11), SL(2,11), PSL(2,11)×Z₂) hit the 2400 s cap and produced no output. That is untested, not negative.
+    - Non-bipartite SA:
+      - (6,440): 192,143 incompatible pairs left; the peeled clique H has 49 edges (ratio 0.038).
+      - (6,480): 269,522 left; H = 52 (0.040).
+      - (7,700): 688,471 left; H = 72 (0.030).
+      - (8,1040): hit the 1200 s cap and produced no output.
+    - **Reading.** Generic Cayley or random Δ-regular graphs sit about 16–30 % of pairs away from a full clique. SA from random starts does not approach even ratio 5/9 (the W(q) level). These graphs are far from the structured extremal regime, so the search gives no evidence either way about the existence of ratio > 1 at t = 4. Any hit must contain C₉ (Cambie et al. Thm 7). A meaningful next search would seed with structured lifts (PG/TD Escape A/B pools) rather than random starts.
+  - **Round-14 bottom line.**
+    - (1) **Not achieved as stated.** The general-δ L¹(σ) bound is false relative to the known constraints (the M-rep deficit collar). Proved instead:
+      - partial Theorem C″ (Thm 1.3): H_exp + piece floor + pointwise ζ ≤ C_ζε^{1−θ} ⇒ c_t ≈ 2^{−14t/15} (D_max = O(1)) or 2^{−20t/21}, beating 2^{−t};
+      - this is not expander-only. The missing constraint is to exclude a deficit collar.
+    - (2) **Partial.** Thm 2.3 kills clean uniform C₄-free global lifts for Δ > 2r⁵ (t = 4). Thm 2.2, with the added lateral-A₂ hypothesis, kills minimal-slack small-p routings. Escapes A and B survive. The M3 target ratio is corrected to about 1.25 at r = 8.
+    - (3) **Negative** (above).
+    - **Audit.**
+      - Thm 1.3: proved after two fixes.
+      - Thm 1.4: (1) proved and strengthened to Δ > r³; the large-t exclusion in (2) is retracted.
+      - Thm 1.5: proved and sharpened.
+    - **No new verifiable claim beyond the verified 2^{−t} bound.** All new results are conditional or partial.
