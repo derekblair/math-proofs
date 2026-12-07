@@ -594,3 +594,16 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - R10.4.2, global: ΣX₂ ≤ 4Σc_{p2} holds with equality in both graphs; ΣX₃ ≤ 3Σc_{p3} also holds.
     - The indicator inequality used for K₆.
   - **K₆ hand-check:** I re-derived compute_K6 by hand. The bound is |M_C| ≤ |N₄(x₁)| − (W(x₂) + W(x₆)) + a + E-terms, with W = 125 − losses. That gives 250 − k + C₃ − 250 + 50 + P_max + ε⁺ + 2C_max + loss, which matches the code's 50 − k + P_max + 2C_max + (C₃ + loss₂₆ + ε⁺). The loss₂₆ term (2c_{p2} + 4c_{p3} + 2e + λ₂) and the ε⁺ term (2e + 2c_{p2} + c_{p3} + (e + c_{p2} + c_{p3})·min(X_ov, C_max)) agree with my own term-by-term bounds. **Status: hand-checked, consistent.**
+- **20.1 (03:09 PT): R10 audit, continued.**
+  - **Completeness of R10's profile list (hand audit of enumerate_profiles):** consistent. I checked the following against my own derivations:
+    - Class equations: |N₃| = 150 − C₃, |N₄| = 250 − k + C₃, Σm = 750 − 6C₃ − 2e, and the r12 equation.
+    - The F2 edge classes: only edges with k + k′ ≥ 6, which is forced by the clique condition; all 14 costs y_k + y_k′ − 1 checked.
+    - N_{≥5} = ∅.
+    - The w − m patterns for c_{p2} ∈ {1, 2} and c_{p3} = 1.
+    - Type ranges.
+    I did not re-enumerate with my own code, so the counts 1090 / 15225 / 276472 are not independently reproduced.
+  - **The thin 1302 margin (r20/thin3.py):** the closest kill (−6.35) is a profile with c_{p2} = c_{p3} = e = 0, X_ov = 1, n₂₂₂ = 7 and types (3,4,4)×1, (4,4,4)×15. Without the α₂·X_ov credit of 20 it would **survive** Stage 1 (+13.65). So k = 3 depends on the X₂ charge. That charge is checked empirically (20.0, tight) and by hand, but it is not a formal proof.
+  - **Stage 2 is not verified.** The 8 Stage-1 survivors at k = 3 are all "girth-8-like" locally (c_{p2} = c_{p3} = e = 0, X_ov ≤ 2) and are killed only by Stage 2 infeasibility. My r18 Mantel argument does **not** transfer, because H[V₂, V₄] may contain 6-cycles at girth 6. Also unverified: the 24·#C₆(H[B*]) loss in LB, which is absorbed by K₆.
+  - **Status:** girth-6 at k = 2 and 3 remains "agy, partly audited". The remaining dependencies are the Stage 2 balance and the C₆-in-B* LB loss.
+  - **1299 not attempted;** the (2,4,4)/(2,3,3) tightening was out of time.
+  - **R11 started (notes/R11_START_20.md):** Lemma 20.1 (local regularity at full roots) is proved, but there is no reduction yet.
