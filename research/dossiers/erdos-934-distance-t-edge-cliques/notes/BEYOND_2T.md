@@ -272,3 +272,9 @@ Neon (one interactive agy session, neon23) takes (1) and (2); I run (3) and the 
       - (d) Step 3's algebra: α*² ≤ t⁶2^tε^{(5−θ)/2}/c₀, and the Hölder requirement α ≪ 2^{−2t/3} gives ε ≪ 2^{−14t/(3(5−θ))}. The other terms need only ε ≪ 2^{−5t/6}.
       - (e) Hypothesis (iii) is a genuine gap hypothesis. It cannot be had by shrinking ζ_Γ, because then φ_Γ ≈ ε^θ/C, which breaks the O(tε) error terms.
     - **Status: conditional, NOT expander-only.** It trades H_mass for (piece floor + bounded deficit + H_exp). The ultra-small pieces (|K| ≪ (Δ/2)^{t−1}, the generalized-polygon window) and deficit collars remain the two gaps.
+- **14.5 (17:58 PT, resumed after a host interrupt).** Branch c47cebd was clean and pushed. My own processes were still alive: neon23 (in Part 2), the SA batch, and the Cayley run.
+  - Search fixes:
+    - (i) The bipartite SA runs are dropped as futile. Cambie, Cames van Batenburg, de Joannis de Verclos and Kang (SIDMA 2022, Thm 7 / Thm 10, arXiv:2103.11898) show that a C_{2t+1}-free G has ω(L(G)^t) ≤ |E(T_{t,Δ})| < Δ^t. **So any t = 4 graph above ratio 1 must contain C₉.** This also confirms the bipartite Moore count in 14.2.
+    - (ii) The Cayley run hung on Z₆₁⋊Z₁₀. That group has a unique involution, and rand_S looped when Δ − |S| = 1 and the involution was already in S. Fixed with a try cap; the remaining Δ = 6 group and all Δ = 7, 8 groups are rerunning with per-family caps.
+  - Δ = 6 Cayley results so far (11 groups, orders 436–600): the best incompatible-pair fraction is 0.185 (Z₃₁⋊Z₁₅). No full or near-full clique.
+  - I passed Neon the Cambie et al. lever for Part 2: the robust routing's layers are locally bipartite, but ratio > 1 needs many C_{2t+1}. In Prop. 11's proof, C_{2t+1}-freeness is used only to kill H-edges inside N_t(v), the "red scenario". Those level-t lateral edges are exactly the (3/2)-excess in LATERAL.
