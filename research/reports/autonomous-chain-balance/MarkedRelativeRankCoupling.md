@@ -46,7 +46,7 @@ Indeed if y preceded x in the first word, its exterior rank ≤p forces its seco
 
     F'(y)−F'(x) ≤ F(y)−F(x) for every y.
 
-The entire relative-rank vector is coordinatewise stochastically nonincreasing as the conditioned rank of x increases. Gluing the adjacent finite couplings gives the stochastic comparison for all feasible ranks. In particular predecessor sets are nested as in Virtanen Theorem 1.2(1); the above relative-rank statement is a stronger simultaneous word-level comparison. We do not assert the cross-product conjecture or an unqualified likelihood-ratio strengthening.
+The entire relative-rank vector is nonincreasing in the multivariate usual stochastic order (one simultaneous coupling, so every coordinatewise increasing test function has nonincreasing expectation) as the conditioned rank of x increases. Gluing the adjacent finite couplings gives the stochastic comparison for all feasible ranks. In particular predecessor sets are nested as in Virtanen Theorem 1.2(1); the above relative-rank statement is a stronger simultaneous word-level comparison. We do not assert the cross-product conjecture or an unqualified likelihood-ratio strengthening.
 
 ## 5. Exact verification
 
@@ -57,3 +57,5 @@ The entire relative-rank vector is coordinatewise stochastically nonincreasing a
 - Every resulting word valid and every prefix inclusion preserved; no failure.
 
 Local inclusion, shifted release/deadline arithmetic, and the general marked-reinsertion rank inequality are kernel-checked in [ReleaseWordCoupling.lean](ReleaseWordCoupling.lean). The full graph coupling and stationary projection remain written, not fully formalized in Lean. The central 1/3–2/3 conjecture remains open.
+
+Independent review by Quagmire at 457c2641: no error found in the nested start, exchange graph or reinsertion; independent literal permutation/max-flow replay on 4,552 adjacent feasible conditional rank pairs on posets of orders 3–6, zero infeasible. This is an independent agent review and exact finite test, not end-to-end Lean or a novelty claim.
