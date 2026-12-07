@@ -416,3 +416,8 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **16.2 (20:12 PT): the small-Δ bound is written up and formalized in Lean (target 3).** It is in notes/SMALLDELTA_16.md and lean/Mathproofs/Combinatorics/Erdos934SmallDelta.lean (255 lines, no sorry, standard axioms only).
   - Every clique in L(G)^t has |E| ≤ 1 + 2Σ_{k=1}^{t}(Δ−1)^k, proved via BFS layers |L_k| ≤ 2(Δ−1)^k.
   - Hence at t = 4, ratio ≤ 1 for Δ ≤ 4, with strict inequality for 2 ≤ Δ ≤ 4. Δ = 5 is the first open case, with cap 681/625 ≈ 1.0896.
+- **16.3 (20:31 PT): agy R4 review of V16. Thm 16.1 is DOWNGRADED.** Agy found two pre-existing gaps, which I checked against the sources and accept:
+  - **(P):** Σ_𝓕|K| ≤ C_L 2^t tε|S| does not follow from Lemma P for overlapping pieces from different roots (NEON_E934_23 L186).
+  - **(D):** the non-regularity term Δ_{t−1} in C3 Term 3 was dropped (L202).
+  - **Consequences:** NEON_E934_23 Thm 1.3 and the "ρm ≤ 2^t tε" uses in NEON_E934_21/22 are now conditional on (P). Thm 16.1 becomes 16.1′, conditional on (P) + (D) + G1. The verified 2^{−t} (LATERAL_2T) is unaffected, since its Lemma 4.3 is per root with no multiplicity.
+  - **Remark 16.2:** the averaged and d_U-weighted G1 are PROVED. G1-avg′ is fixed by splitting b̃ before CS. The G1 requirement reduces to the corridor functional 𝔅. See V16_CHAIN.md (post-review) and notes/neon24/R4.md.

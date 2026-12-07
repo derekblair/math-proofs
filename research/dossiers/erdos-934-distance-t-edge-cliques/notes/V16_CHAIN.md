@@ -76,3 +76,24 @@ By Lemma A at good r (d₂(r) ≤ K_ω ε′_r), together with the trivial bound
 (G1-avg′)  Σ_{r∈S_ok} ζ_r² + e_G(Γ, B_*)/Δ ≤ ζ* · O(ε)|S|.
 
 Here S_ok is the set of r satisfying the side condition, and B_* is the non-S plus high-deficit set. In words: (a) a deficit second moment that is small relative to the first moment, and (b) few Γ-to-corridor edges. Without (a)/(b), Σ ζ_r² ≤ Σ ζ_r = O(ε)|S| only gives the old rate.
+
+---
+## Post-review status (20:31 PT, after agy R4, notes/neon24/R4.md). Thm 16.1 is DOWNGRADED from "verified conditional" to CONDITIONAL WITH TWO INHERITED GAPS.
+I checked agy's two gaps against the sources and accept both.
+- **GAP P (piece overlap), inherited from NEON_E934_23 Thm 1.3, L186.** The step Σ_{K∈𝓕}|K| = Σ_x m(x) ≤ C_L 2^t tε|S| is NOT proved.
+  - Lemma P (BEYOND_2T §8.1) is a per-piece statement in mean_{x∈K} κ̂(x). Summing it over distinct, overlapping pieces from different roots bounds Σ_x m(x)κ̂(x), not Σ_x κ̂(x). The κ̂-cost of x is a property of x alone and is not additive over pieces.
+  - Agy's model has many distinct pieces carved from one near-bipartite W with κ̂ ≈ e²2^{−(t−1)} (R4 §1.1). It respects every per-piece constraint while Σ|K| ≫ 2^t tε|S|. I have not checked that it is realizable as an actual set of L₁(v)-components.
+  - The step is load-bearing for the bucketing (L₁, L₂ = O(t)), for C3 Term 2, for ρ_τ ≤ O(2^t tε/M), and for the ρ_{2τ} > ¼ branch.
+  - **This also downgrades NEON_E934_23 Thm 1.3 itself**, and every "ρm ≤ O(2^t tε)" use in NEON_E934_21/22, to conditional on (P). The repair needs (P): Σ_{K∈𝓕}|K| ≤ C 2^t tε|S|, e.g. from piece transversality or a deduplication lemma.
+  - **The verified 2^{−t} result (LATERAL_2T, VERDICT9) is NOT affected.** It uses Lemma 4.3 per root, with Σ_{x∈V₁}κ ≤ Σ_{x∈S}κ, and has no cross-root multiplicity.
+- **GAP D (non-regularity), inherited from NEON_E934_23 Case-1 Term 3, L202.** D = q_{t−1}(A_H) − M_{t−1} includes Δ_{t−1} = q_{t−1}(A_H) − W^{NB}_{t−1}(H). This term vanishes only for Δ-regular H and was dropped. With no ζ-cap it is unbounded under D_max = O(1) alone. Under girth ≥ 2t−2 agy sketches ‖Δ_{t−1}‖_F² ≤ O(t⁴ε)Δ^{2t−2} (SKETCH). Rows in S∖Γ also need D_max to hold globally.
+- **Accepted fixes:**
+  - Item 1: x ranges over S, not only Γ, so the sum is O(tε)|S|; the O(Mt³ε) bound stands.
+  - My "added fix" in Item 2 was redundant and wrong. Γ already forces ζ_u ≤ ζ_Γ ≪ 0.0787; Γ must be pinned at ζ_Γ = min(10⁻⁴, c_η/t).
+  - Statement fixes: U_τ needs to be bound; ζ* ≤ 0.0787 is required; the c₀ term is c₀^{−1}ε, not c₀^{−1/2}ε; Thm C′ for all t is a SKETCH (COND_2T3_PACKET §1).
+- **Remark 16.2:**
+  - (G1-avg) is PROVED-CORRECT. Its sharper d_U-weighted form, Σ_Γ (d_{U_τ}/Δ) b(u) ≤ ζ*O(ε)|S|, is also PROVED-CORRECT.
+  - (G1-avg′) as I stated it was WRONG: it drops the ζ_u^{3/2} term. It is CORRECT-WITH-FIX once b(u) is split into b̃(u) := (K_ω/Δ)Σ_{r∈R₁(u)∩S_ok} ζ_r + |R₁(u)∩B_*|/Δ before CS. The ζ_u^{3/2} part then goes to Term 2 unconditionally.
+  - The G1 requirement thus reduces to the single corridor functional 𝔅 := Σ_Γ (d_U/Δ)|R₁(u)∩B_*|/Δ ≤ ζ*O(ε)|S|, plus a deficit second moment.
+
+**Corrected statement (Thm 16.1′, CONDITIONAL).** Assume (P), (D) (e.g. Δ-regular H, or girth ≥ 2t−2 under the SKETCH), G1 (or its d_U-weighted average), D_max = O(1), the piece floor and H_exp. Then the C″ chain closes at ε ≪ poly(t)^{−1} 2^{−max(1−β/3, 14/15)t}. The chain algebra (25,152 exact checks) and the replacement of (iii) are verified. Hypotheses (P) and (D) are pre-existing gaps that the chain inherits from Thm 1.3.
