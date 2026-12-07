@@ -1014,3 +1014,14 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **gen32d** adds the one-unit-per-A_r rule (AR) as pattern validity: Σ_{x∈P} ⌈|D(x)|/Dmax⌉ ≤ N_W − #(non-clean in P). This is girth 6: no triangle x'-x-y, and no 4-cycle x'-x1-y-x2. Pricing is still exact, via a knapsack DP over the levels.
   - Profile #7 of the 13 (2,3,3) profiles, n222=4, (2,3,3)×1, (2,4,4)×2, (4,4,4)×12, (5,5,5)×1: gen32b and gen32c both say FEASIBLE; **gen32d says INFEASIBLE** (Phase 1 = 0.675 after full exact pricing). Kind: LP-CG; the certificate is not exported yet.
   - gen32d is running on all 13 (2,3,3) profiles in 3 parallel streams (g32d_*.log).
+
+### 33.2 (box 10:25 PST) gen32d kill #7 certified exactly; status at report time
+- **cert33.py** gives exact Farkas certificates for gen32d.
+  - Round the duals to 1/Dd and compute h exactly for every n column (box n_c ≤ type count).
+  - For the patterns of each branch j, compute exactly (integer knapsack DP over the full AR-valid enumeration) δ_j = max over all valid patterns of h.
+  - Lower λ_Q(j) by δ_j⁺, so every pattern has h ≤ 0. The cost is 25·δ_j⁺ in val. Certified if val > 0.
+- **Profile #7: certified, Dd = 720, val = 27/40 = 0.675.** Kind FARKAS-CG (gen32d model).
+- **Residual: 44 → 41** (kills a, b and #7; listed in r31/kills33.json).
+- run31 is finished for e=1: all 4 profiles feasible under cg31 with extra = 42.
+- gen32d is still running on the other 12 (2,3,3) profiles: about 100 s per CG iteration under load (load average 11–14 on 8 cores), Phase 1 falling (e.g. 396 → 220 at iteration 4). Verdicts will need roughly 20–30 more iterations each.
+- agy: not run. Box time is 10:25, before the 11:20 quota reset.

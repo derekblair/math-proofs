@@ -1,1 +1,9 @@
   classes 1075 geometries 65 multisets 11238513 18s
+  it 0 phase1 396.000000 cols 0 new 1200 minrc -6 89s
+  it 1 phase1 389.284247 cols 1200 new 1200 minrc -6 158s
+  it 2 phase1 367.786184 cols 2400 new 1200 minrc -6 264s
+  it 3 phase1 295.444825 cols 3600 new 1200 minrc -5.91 386s
+  it 4 phase1 219.933811 cols 4800 new 1200 minrc -5.29 487s
+  it 5 phase1 181.940000 cols 6000 new 1200 minrc -4.38 729s
+  it 6 phase1 171.785404 cols 7200 new 1200 minrc -3.52 817s
+  it 7 phase1 163.834613 cols 8400 new 1200 minrc -3.24 906s
