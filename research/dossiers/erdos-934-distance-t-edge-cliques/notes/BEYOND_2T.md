@@ -683,7 +683,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - Φ⁺/Ψ⁺ are bounded by my per-term greedy maxima, the capped-Σc² Gram path (c_Q ≤ 2a + U_diff, R_i ≥ 2A_i + z_min, water-filling) is sound, and check_balance_strong is sound.
   - **No gap found in §4.2–4.3 so far.** A per-profile comparison of neon28 versus mine is running to locate where my relaxation is weaker.
 - **23.3 (04:59 PT): stage2d full β = 15 result:** 3406 killed, **1847 survive**, 188 time out, out of 5441. Round 22 had 2375 survivors. The gain comes from the pooled E_i ≤ Cmax, the M-pinned leaf test, and the exact bad-k3 contrasts.
-- **23.4 (05:03 PT): per-profile comparison with neon28 (r23/agy_perprof.py → /var/tmp/e934/r23_agy15.pkl, reproducing 4407 infeas / 635 killed / 399 surv).**
+- **23.4 (05:00 PT): per-profile comparison with neon28 (r23/agy_perprof.py → /var/tmp/e934/r23_agy15.pkl, reproducing 4407 infeas / 635 killed / 399 surv).**
   - I took profiles that neon28 calls infeasible and I keep, then tested my witness z = B − A against neon28's own z-contrast and check_balance_strong (r23/gapdiag*.py). **It passes them.**
   - The difference is the V₂→V₄ edge lower bound. I used e_Q ≥ q_min·a_Q − (e25 + e26) **per pair**. neon28 uses a **joint** budget, e_Q ≥ 4a_Q − v_Q with Σ_Q v_Q ≤ V_tot = e25 + e26 + Σ_{V₂}(4 − q_x), and Pareto-minimal L tuples.
   - **The joint budget is sound.** Each x ∈ V₂(Q) has q_x = 6 − m_x ≤ 4 edges into N₄, and at girth 6 these go only to V₄(Q) (the complement pair) or to k ∈ {5, 6} vertices.
@@ -691,3 +691,6 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - A (2,6,6) vertex made q_min = 0, so L ≡ 0.
     - With a = (5, 1, 1) and V_tot = 2, mine gave L = (9, 2, 2), but jointly L ∈ {(10,3,3), (10,4,2), (10,2,4), (9,4,4)}.
   - Implemented in r23/g6_stage2e.py (Ltuples). The τ charge stays per-pair with e_Q ≥ 4a_Q − V_tot, which is conservative. The k = 3 regression still kills all 8. The full β = 15 run is in progress.
+- **23.5 (05:11 PT): stage2e (joint budget) at β = 15, in progress:** 1100 of 5441 profiles done, 984 killed / 73 surv / 44 timeout (6.6% surviving, against 34% for stage2d). It projects to about 360 survivors plus about 200 timeouts, comparable to neon28's 399.
+  - Output goes to r23/s2e15.log and /var/tmp/e934/r23_s2e15.pkl, with an ETA of about 05:55 PT.
+  - **No gap in R10 §4.2–4.3:** strong balance, U_diff, KST L_pair and the joint V budget are all re-derived and sound (BALANCE_23.md §5). **1299 at girth 6 is still OPEN.**
