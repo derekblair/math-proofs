@@ -359,3 +359,15 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - Thm 1.3(3) holds only for pα_Y ≥ 4(1 − p/Δ).
     - Thms 1.3(2) and 1.5 need ζ_{u₁} = O(ε) at the root.
     - Thm 1.4(2) is restored for large t.
+- **15.3 (19:30 PT): agy R2 (review of COLLAR_15 §1–5, in notes/neon24/R2.md) and my addendum COLLAR_15 §6.**
+  - **I accept from R2:**
+    - Leak-channel remark: WRONG. The real (C-leak) mechanism is r_u ≈ Δ concentrated on ζ_uΔ^{t−1} vertices with w_u = 1.
+    - "κ = 4": WRONG. Sharp cone-overlap keeps φ_U, so M-rep at κ = 1 violates it by 10/3, and the collar needs κ ≥ 13.3 (stacked) or 178 (uniform). Both still pass DS (κ ≤ 1012).
+    - Thm 15.3 has three fixable bugs, and 𝔇_u is removable via BFS-tree walks.
+    - Thm 15.4's e-form is a GAP.
+    - The non-S corridor is REAL: σ = 0.81 at |E_port| ≈ 1.09εΔ|S|.
+  - **New (PROVED):**
+    - Thm 15.6 (agy; I re-derived it): Lemma-B crowding at good roots r ∈ R₁(u) gives e_{R,Rt}(u) ≤ η_uζ_uΔ^t, with η_u = O(K_ω(ζ_r + ζ_u) + tε). So (C-R) is o(ζ_u).
+    - Thm 15.7 (mine): the same crowding with Y_λ = {r_u ≥ λΔ}, λ = √ζ_u, gives Σ r_u² ≤ (η_u + 2√ζ_u)ζ_uΔ^{t+1}. So (C-leak) is also o(ζ_u).
+  - **Conditional Thm 15.8:** M-rep-type collars are excluded asymptotically if every collar root u has R₁(u) ⊆ S_good (G1) and the (w−m) channel is O(tε)Δ^{t+1} (G2).
+  - **Remaining gaps:** G1 (corridor-fed collars, shown consistent with DS/F1/F2) and G2 (the ζ-part of L1(e)). Sent to agy as R3.

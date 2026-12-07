@@ -100,3 +100,60 @@ The method's limit is therefore shown *relative to per-root constraints* (§3), 
 - **New genuine constraints:** Lemma 15.1 (closure of R_t), Lemma 15.2 + Theorem 15.3 (coverage: e_{R,Rt} ≤ ¼ζΔ^t when R₁ ⊆ S), Theorem 15.4 (general, 1 − Θ(1/t)).
 - **Outcome:** the collar survives, rescaled by κ = 4. Decisive negative for per-root methods (Corollary 15.5).
 - **What would decide it:** a two-root decorrelation (b), or a kill of the non-S corridor (Theorem 15.3's hypothesis).
+
+---
+## 6. Post-review addendum (19:29 PT): agy R2 (notes/neon24/R2.md) and my verification
+
+### 6.1 R2 verdicts I accept after re-derivation
+- **Lemmas 15.1, 15.1′, 15.2: correct.** Lemma 15.1(a) needs Lemma A's side condition (1−θ)(1−ζ_u) ≥ 0.737, stated explicitly.
+- **Thm 15.3 needs three fixes.**
+  - P_c must be restricted to y_t ∈ R_t ∩ S.
+  - The 𝔇_u normalisation is off by a factor of Δ.
+  - With 1/(Δ−1)Σ_c, the coefficient of 𝔇 is 1. 𝔇 is removable by using a BFS-tree walk family (w^tree ≤ Δ).
+- **Thm 15.4's e_{R,Rt} form is a GAP.** The channel form, via the 2-core, holds.
+- **The leak-channel remark is WRONG.**
+  - Coverage does not route the leaks into e_H(R_{t−1}, A_t).
+  - The ± halves give only O(ζ^{3/2}).
+  - The real (C-leak) mechanism concentrates r_u(x) ≈ Δ on ζ_uΔ^{t−1} vertices Y⁻ ⊆ A_t^S ∖ B with w_u = 1. This is worth ≤ ¼ζ_uΔ^{t+1}.
+- **"κ = 4" is WRONG.**
+  - Sharp cone-overlap CS keeps a factor φ_U (Σ_B w^act ≤ ½φ_UΔ^t). So M-rep at κ = 1 already violates it by 10/3, and the model needs κ ≥ 2/φ_U ≈ 13.3 (stacked cones) or κ ≥ 4/φ_U² ≈ 178 (uniform cones).
+  - Both still pass Lemma DS (Z/ε ≤ K₃/3 ≈ 14.7, so κ ≤ 1012). **The collar survives, but as M-rep_κ with κ ≥ 13.3, not M-rep itself.**
+- **Corollary 15.5 needs c ≳ 4·10⁻⁴.** For c < (1−2^{−1/6})²/(2(K₃/3 − 1)) ≈ 4.4·10⁻⁴, Lemma P + DS already kill the collar.
+- **The non-S corridor is REAL.** Portal saturation σ = 0.81 costs |E_port| ≈ 1.09εΔ|S|, far below the DS cap of 14.7εΔ|S|. (1 − δ) saturation needs |E_port| ≳ δ⁻²|E₁|, so DS forces δ = Ω(t^{−1/2}).
+- **§4 is correct.**
+
+### 6.2 Theorem 15.6 (agy R2 §7.1; I re-derived it): Lemma-B crowding kills (C-R) at good roots (PROVED)
+Let r ∈ R₁(u) ∩ S satisfy Lemma B's side condition. Then |N_{t−1}(r) ∩ S| ≥ |A_{t−1}(r) ∩ S| ≥ (1 − d₂(r))Δ^{t−1}.
+Let Z ⊇ I_u ∪ Heavy_u be any set, and let W_r(Z) be the number of NB (t−1)-walks from r (first step ≠ u) ending in Z.
+- Sphere vertices outside Z are endpoints of the remaining ≤ (Δ−1)^{t−1} − W_r(Z) walks (walks via u end in N_{t−2}(u) ⊆ I_u). So (1 − d₂(r))Δ^{t−1} ≤ |Z ∩ S| + (Δ−1)^{t−1} − W_r(Z).
+- Hence **W_r(Z) ≤ (d₂(r) + |Z∩S|/Δ^{t−1})Δ^{t−1}.**
+- With Z = I_u ∪ Heavy_u, the down-stay walks give e_{R,Rt}(u) ≤ ζ_uΔ^t·η_u, where η_u := max_{r∈R₁(u)} d₂(r) + 2ζ_u + 2K_ωε'_u/(1−ζ_u) + (K₃+K₅t)ε.
+- So η_u = O(K_ω(ζ_r + ζ_u) + tε), and **(C-R) = o(ζ_u)** whenever R₁(u) ⊆ S_good.
+- No rc ∈ E(H), Lemma 15.2 or 𝔇_u is needed. This supersedes Thm 15.3.
+
+### 6.3 Theorem 15.7 (mine): the same crowding kills (C-leak) (PROVED; sent to agy as R3)
+Assume R₁(u) ⊆ S_good, as in 15.6. For λ ∈ (0,1], put Y_λ := {x ∈ A_t^S : r_u(x) ≥ λΔ}. Then
+- |Y_λ| ≤ e_H(R_{t−1}, A_t)/(λΔ) ≤ (ζ_u/λ)Δ^{t−1};
+- for every (u-geodesic u→z with z ∈ R_{t−1}, H-edge zx with x ∈ Y_λ), its suffix r→…→z→x is a distinct NB (t−1)-walk from r ending in Y_λ. By Lemma 15.1′, every z has ≥ 1 R-geodesic.
+
+So Σ_{x∈Y_λ} r_u(x) ≤ Σ_r W_r(Z ∪ Y_λ) ≤ ζ_uΔ·(η_u + ζ_u/λ)Δ^{t−1}. Then
+  Σ_{A_t^S} r_u² ≤ λΔ·Σ_{x∉Y_λ} r_u + Δ·Σ_{Y_λ} r_u ≤ ζ_uΔ^{t+1}(λ + η_u + ζ_u/λ) = ζ_uΔ^{t+1}(η_u + 2√ζ_u) at λ = √ζ_u.
+
+Combine with Prop 1.1(1) and r δ ≥ −½δ² − ½r²:
+  **Σ_{A_t^S} δ_u² ≤ 2(1−ζ_u)(ε + ¼(λ_C − b_R) + O(1/Δ))Δ^{t+1} + 2Σ_{A_t^S}(w_u − m_u)w_u + (3η_u + 2√ζ_u)ζ_uΔ^{t+1}.**
+So both ζ-channels of §0 become o(ζ_u) on roots u whose R₁ consists of good S-vertices.
+
+### 6.4 What is left for the collar (precise)
+- **(G1) Corridors.** R₁(u) ⊄ S_good: non-S corridors, or high-deficit S-corridors (ζ_r ≥ 0.1, which fit inside DS). R2 shows they are consistent with DS, F1 and F2 at saturation σ up to 1 − Θ(t^{−1/2}).
+- **(G2) The (w − m) channel.** Σ_{A_t^S}(w_u − m_u)w_u is bounded via L1(e) by K_Bε'_uΔ^{t+1}, which contains ζ_u/θ. It is open whether its ζ_u-part is genuine (deficit or non-S parents at level t−1, or collisions) or an artefact of normalising j against Δ.
+
+**Conditional Theorem 15.8 (PROVED, given 15.7).** Suppose that on every collar root u ∈ V₁:
+- R₁(u) ⊆ {v ∈ S : ζ_v ≤ ζ*};
+- the (w − m) channel is ≤ O(tε)Δ^{t+1}.
+Then Σ_{B(u)}δ_u² ≤ O(tε)Δ^{t+1} + η*ζ_uΔ^{t+1}, with η* = O(K_ω(ζ* + ζ_u) + tε + √ζ_u).
+
+Feeding this into the cone-overlap requirement Σ_Bδ_u² ≥ c·φ_U p²Δ^{t+1} (p² = ε/ρ ≫ tε) forces ζ_u ≥ cφ_U p²/η*. The collar's deficit mass is then ρ₁ζ_u ≥ Ω(ε/η*), which violates Lemma DS once η* < c'/K₃. **So M-rep-type collars are excluded asymptotically under (G1) and (G2).**
+
+In Thm 1.2's bound the √ζ term acquires a factor √η*, i.e. the decorrelation target (b) holds with rate √η*. Whether this rate suffices for the full Theorem C″ chain (COND_2T3_PACKET A.7) is NOT yet checked.
+
+**Net for target (1).** This is a genuine graph-theoretic narrowing. A collar can now live only when it is fed through corridors (G1), or through the unresolved (w − m) channel (G2). The method's limit (§3) stands only for corridor-fed collars.
