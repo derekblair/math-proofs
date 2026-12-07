@@ -542,3 +542,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 
 ### Round 18 (goal: close Δ = 6 at t = 4)
 - **18.0 (23:13 PT): launched.** Peer session neon27 is working on R9, stability for δ = 5..14 (brief in notes/neon27/BRIEF_E934_27.md). In parallel I am re-verifying R8.4 (the 6-regular girth ≥ 8 case) myself. The disk gate is still in force: no Lean.
+- **18.1 (23:18 PT): R8.4 independently re-verified (notes/REG8_18.md).**
+  - My own enumeration also gives 2412 profiles, so the case set is complete.
+  - My own Stage-2 argument (exact integer maximisation with Mantel and a balance condition I derived myself) leaves 0 survivors. It does not use agy's U_diff, which I could not re-derive.
+  - Status: PROVED (computer-assisted). 6-regular H = G with girth ≥ 8 ⇒ |E| ≤ 1296.
