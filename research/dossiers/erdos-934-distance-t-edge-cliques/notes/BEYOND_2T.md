@@ -576,3 +576,4 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **19.6 (02:21 PT): checkpoint.** neon28 is still iterating on the R10 verifier (now at stage2b). No claims yet.
 - **19.7 (02:41 PT): checkpoint.** neon28 is iterating stage2c/2d on k = 4, which suggests k = 4 is the bottleneck. I asked it for an interim R10.md.
 - **19.8 (02:50 PT): checkpoint.** neon28's status line claims girth-6 k = 2 and 3 are eliminated. This is UNVERIFIED, and there is no R10.md yet. k = 4 is still in progress (stage2e).
+- **19.9 (03:03 PT): imported neon28 R10 (notes/neon28/R10.md, scripts/lat2t/r19/verify_r10.py). UNVERIFIED.** It claims girth-6 regular is closed at k = 2 and k = 3 (|E| = 1305, 1302), and that k = 4 (1299) is open with 276 survivors, all with non-0-1 f.
