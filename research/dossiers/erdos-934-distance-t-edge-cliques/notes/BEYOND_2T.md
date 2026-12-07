@@ -552,3 +552,11 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - |E| = 1305 is ruled out: PROVED (computer-assisted, my own derivation).
   - |E| = 1302 and 1299 remain open: 2 and 88 profiles survive, all with lateral edges, and the bottleneck is the crude lateral correction.
   - Combined with R8.3 (≤ 1306) and the girth-8 result: a 6-regular H = G of girth ≥ 7 has |E| ∈ {1296 or less, 1299, 1302}.
+- **18.5 (00:31 PT): round 18 status. Δ = 6 at t = 4 is NOT closed.**
+  - **Done:**
+    - (1) The girth ≥ 8 regular case is fully verified: exhaustive (2412 profiles) and independently re-derived.
+    - (2, partial) The 6-regular girth-7 case at |E| = 1305 is excluded.
+  - **Open:** girth-7 regular at 1302 and 1299; girth ≤ 6 regular; and all non-regular cases or H ⊊ G for 1297–1306. Stability reduction (2) is therefore not achieved.
+  - **What a fix needs:** replace the global constants M_P and M_Q in the lateral cross term with root-local bounds. The row sums R_i(v) = Σ_{x ∋ i}(k(x) − 1) − 250 are local to v, which may help. Also use the exact lateral-forest structure: the lateral graph is a forest when e ≤ 6, by girth 7.
+  - **Lean plan (3):** not started, since the case is not closed; it stays queued behind the disk gate.
+  - The PR body is updated.
