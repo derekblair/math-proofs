@@ -413,3 +413,6 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - Added fix: roots violating Lemma A's side condition contribute O(ε) via the trivial bound.
   - Exact checks: 25,152 (sympy exponent algebra for all branches, plus exact rational inequality steps, plus the 1,281-point threshold grid), 0 failures. See notes/V16_CHAIN.md and scripts/lat2t/r16/.
   - **Remark 16.2 (new):** an averaged G1 (G1-avg′: Σ_{S_ok} ζ² + e(Γ, B_*)/Δ ≤ ζ* ε|S|) suffices, by the same CS step. This reduces target (2) to a deficit second-moment bound plus a Γ-to-corridor edge bound.
+- **16.2 (20:12 PT): the small-Δ bound is written up and formalized in Lean (target 3).** It is in notes/SMALLDELTA_16.md and lean/Mathproofs/Combinatorics/Erdos934SmallDelta.lean (255 lines, no sorry, standard axioms only).
+  - Every clique in L(G)^t has |E| ≤ 1 + 2Σ_{k=1}^{t}(Δ−1)^k, proved via BFS layers |L_k| ≤ 2(Δ−1)^k.
+  - Hence at t = 4, ratio ≤ 1 for Δ ≤ 4, with strict inequality for 2 ≤ Δ ≤ 4. Δ = 5 is the first open case, with cap 681/625 ≈ 1.0896.
