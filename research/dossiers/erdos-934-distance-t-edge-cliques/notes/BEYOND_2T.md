@@ -848,3 +848,19 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **stage2f:** 475 of 588 done.
 - **gen_run (r26):** 50 done (40 killed, 9 feasible, 2 timeout).
 - **PR #310 body:** updated with round 27.
+
+## Round 28
+
+### 28.1 (07:59 PST) (★) y-patterns for cp = e = 0; first attempt at B&B certificates
+- **r28/gen28.py:** gen27 plus a (★) pattern layer for cp = e = 0 roots.
+  - **Patterns:** a tidy y is one whose five N4-neighbours and their N4-neighbours are all clean (w = k). For a tidy y, (★) reduces to (P): c_i(y) ≥ m_x − 1 for every neighbour x and every i ∉ S(x). There are 4732 neighbour-support multisets obeying (P) per branch.
+  - **Linking constraints:**
+    - (Y1) every clean x has exactly one N3-neighbour per branch in S(x).
+    - (Y2) each branch has 25 vertices in N3.
+    - (Y3) the number of untidy y is at most Σ_noncl m·n + Σ_{noncl–c edges} m_c.
+  - **Results on the 9 zrun survivors and unknowns (r28/t28.log):** 1 killed in IP mode, (3,4,4)×3, (3,5,5)×2, (4,4,4)×10, n222 = 5. Six are still feasible and 2 are unknown.
+  - **Why it is weak:** (Y3) allows up to about 12 untidy y per non-clean vertex. The remaining step is exact slack accounting with f-vector patterns, but that pattern space is about 5M per branch at the class level.
+- **r28/bb28.py:** depth-first B&B on HiGHS LPs, with an exact rational Farkas certificate checked at each pruned leaf.
+  - The added variable bounds (2000) are implied by the equality rows.
+  - On P3, the leaf certificates work, but the tree did not finish within 700 s. The kill stays IP-only (two encodings) for now.
+- **zrun:** 201 of 508 done (155 killed, 33 feasible, 13 unknown). **stage2f:** 550 of 588. **gen_run:** 51 done.
