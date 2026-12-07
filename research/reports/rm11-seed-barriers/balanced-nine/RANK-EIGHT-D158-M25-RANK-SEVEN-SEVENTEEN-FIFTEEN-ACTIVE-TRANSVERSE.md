@@ -43,4 +43,4 @@ Concatenate [part 0](m25-r7-k17-p15-part-00),
 [part 1](m25-r7-k17-p15-part-01), and
 [part 2](m25-r7-k17-p15-part-02), then base64-decode.
 Gzip SHA-256: `3c49675aa62cf720db0ae5127f45b20ef8f4c96bb42e25ff8c3bfce2aec3fad9`.
-Run `bash replay.sh` after extraction. All live stages completed.
+Run `bash replay.sh` after extraction. The complete extracted replay also passed.
