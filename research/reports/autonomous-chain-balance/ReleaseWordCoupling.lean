@@ -47,4 +47,23 @@ theorem shifted_release_earlier (r r' i : Nat)
 #print axioms extra_extra_upper_alone
 #print axioms shifted_release_iff
 
+
+/-- Moving a label later in a paired swap respects the shifted deadline. -/
+theorem shifted_deadline_iff (d d' i m : Nat)
+    (hi : i+2 ≤ m) (h : d'=d+1 ∨ (d=m ∧ d'=m)) :
+    i+1 ≤ d ↔ i+2 ≤ d' := by
+  rcases h with h | ⟨h1,h2⟩ <;> omega
+
+def insertRank (p r : Nat) : Nat := if r ≤ p then r else r+1
+
+/-- Reinserting the marked label one rank later preserves the one-step
+upper bound for every other label's rank. -/
+theorem reinsert_marked (p r r' : Nat) (h : r' ≤ r+1) :
+    insertRank (p+1) r' ≤ insertRank p r + 1 := by
+  unfold insertRank
+  split <;> split <;> omega
+
+#print axioms shifted_deadline_iff
+#print axioms reinsert_marked
+
 end ReleaseWordCoupling
