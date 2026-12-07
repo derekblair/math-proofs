@@ -9,16 +9,14 @@
 #include <sstream>
 #include <vector>
 using namespace std;
-using V=array<int,128>;
-using K=array<unsigned,18>;
+using V=array<int,64>;
 int dot(int a,int b){return __builtin_parity(unsigned(a&b));}
 int main(int ac,char**av){
- assert(ac==6);int budget=atoi(av[4]),siz=atoi(av[5]);assert(budget==6||budget==8||budget==10||budget==12||budget==18);int dim=atoi(av[1]),n=1<<dim,u=atoi(av[2]),k=atoi(av[3]);
+ assert(ac==6);int budget=atoi(av[4]),siz=atoi(av[5]);assert(budget==6||budget==8||budget==10||budget==12||budget==18);int dim=atoi(av[1]),u=atoi(av[2]),k=atoi(av[3]);
  assert(dim==6);
- assert(0<=k&&k<=int(K{}.size()));
+ constexpr int n=64;
  V F{},A{};char s[8];assert(scanf("%7s",s)==1);
  for(int x=0;x<n;x++)assert(scanf("%d",&F[x])==1);
- for(int x=n;x<128;x++)F[x]=F[x&(n-1)];
  for(int x=0;x<n;x++)assert(scanf("%d",&A[x])==1);
  vector<int>S,L;
  for(int x=0;x<n;x++)if(A[x]%3)S.push_back(x);
@@ -34,7 +32,8 @@ int main(int ac,char**av){
  V M{};
  vector<V>G;
  auto gen=[&](auto self,int i)->void{
-  if(i==dim){
+  if(i>=dim){
+   assert(i==dim);
    V dual{};
    for(int x=0;x<n;x++)if(A[coord[x]]!=A[M[x]])return;
    V idx{};for(int x=0;x<n;x++){int z=0;for(int j=0;j<dim;j++)z|=dot(x,M[1<<j])<<j;idx[z]=x;}
