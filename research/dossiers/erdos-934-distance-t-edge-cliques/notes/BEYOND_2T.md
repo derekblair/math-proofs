@@ -613,3 +613,8 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Result:** all 8 are **INFEASIBLE.** Sanity: balanced placements (n₂ = 3, 6) are found feasible.
   - **Consequence:** for k = 3, R10's Stage 2 is now independently confirmed, and these 8 profiles cannot occur at all, whatever the bracket says.
   - **Still unverified at k = 2 and 3:** R10's Stage-1 bracket for profiles with c₆ > 0 or X_ov > 0. That bracket uses N_ε, the P/Q type bounds, the K₆ supply and the X₂ credit; all of these are hand- or empirically checked, but I have not re-implemented them.
+- **20.3 (03:14 PT): 1299 attempt and close-out.**
+  - **Feasibility test:** r20/g6_balance.py (my own) is an exact, fast balance + no-C₄ feasibility test. It uses the degree sequence of a loopless multigraph on the s_Q slack. It reproduces 20.2 (all 8 k = 3 profiles infeasible, and the sanity cases feasible).
+  - **Applied to 1299:** I ran it on neon28's k = 4 survivors with c_p = e = 0 (r20/g6_k4_filter.py; regenerate the survivor list with surv4.py). **All 67 are feasible.** These survivors die only through an E_bad-norm argument, not through balance.
+  - The other 209 survivors (c_{p2} ≥ 1 or e ≥ 1) need a modified branch count (125 − losses) and were not tested.
+  - **1299 at girth 6 is still OPEN.** The next step is to bring the exact E_bad maximization over balance-feasible placements (as in r18 reg8_exact) to girth 6. It needs the no-C₄ bound instead of Mantel and the C₆ charge (β), and the (2,4,4)/(2,3,3) vertices handled as exact E_Q multiples, not by the triangle inequality.
