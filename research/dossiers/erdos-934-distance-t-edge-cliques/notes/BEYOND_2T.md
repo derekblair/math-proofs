@@ -700,7 +700,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - **Leaf infeasibility:** if no split is consistent with b, the leaf is infeasible.
     - **Regression:** the k = 3 survivors are all still killed.
   - Driver: r23/s2f_par.py, which reruns the stage2e survivors and timeouts with a raised cap. Classifier: r23/classify24.py.
-- **24.1 (05:41 PT): residual classification (preview, on neon28's 399 β = 15 survivors, a proxy until stage2f is final).**
+- **24.1 (05:35 PT): residual classification (preview, on neon28's 399 β = 15 survivors, a proxy until stage2f is final).**
   - **By (cp2, cp3, e, λ2):** (0,0,0,0) 228, (1,0,0,0) 136, (0,0,1,0) 23, (2,0,0,0) 9, other 3.
   - **Xov:** mostly 3–6.
   - **Dominant types:** (4,4,4), (3,4,4) (bad k = 3), (2,4,4), (2,3,3), (4,3,4), (3,2,3).
@@ -708,7 +708,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - Its θ budget: √LB0 = 53.28, √lhs = 30.20, and the six bad-k3 vectors cost 6√6 = 14.70 by the triangle inequality.
     - **The joint Gram does not save it.** With 17·e_Q plus six aligned (2,1,1) vectors, F = 346.8 + 2·6·25.5 + 216 = 868.8 (norm 29.5), above the 23.08² needed. So the triangle inequality is nearly tight there.
   - **Conclusion:** the residual is not a Stage-2 relaxation artifact. Closing it needs information beyond a single root.
-- **24.2 (05:41 PT): NEW exact tool, type duality (r23/duality24.py). PROVED.**
+- **24.2 (05:35 PT): NEW exact tool, type duality (r23/duality24.py). PROVED.**
   - **Lemma 24.1:** for d(v,x) = 4 in a girth-6 graph, k_v(x) = m_x(v), m_v(x) = k_x(v), w_v(x) = w_x(v).
     - k counts the neighbours of v at distance 3 from x, and m counts the neighbours of x at distance 3 from v.
     - Every 4-path v..x is a geodesic, and by girth ≥ 6 a branch's 3-path to a given N₃ vertex is unique, so w is the 4-path count, which is symmetric.
@@ -717,3 +717,9 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - Effect on neon28's 399: 12 removed, 387 left.
   - **LP form (r23/duallp24.py, killed-profile margins taken as 0, which is valid but weak): FEASIBLE.** A single surviving profile is already self-balanced.
   - **Next exact tool:** a margin-weighted duality LP, with Σ_p π_p M_p ≥ 0, true negative margin certificates for the killed profiles (rerun stage2 with lhs + s), and more symmetric invariants (N₄–N₄ edge classes, c6, X_r totals).
+- **24.3 (05:42 PT): self-balanced survivors.** Only 4 of neon28's 387 duality-alive survivors are self-balanced, and these are what keep the weak LP feasible:
+  - (4,4,4)×18 with n222 = 6;
+  - (4,4,4)×19 with n222 = 7;
+  - two cp2 = 1 profiles built from (3,3,4,1)/(4,3,4,1) types.
+  - The other 383 need killed profiles to balance them. So the margin-weighted LP, with real negative margins, is a genuine test for those 383.
+  - stage2e is at 4000/5441: 3568 killed / 276 surv / 157 timeout.
