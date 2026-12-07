@@ -20,3 +20,15 @@ beta 15 K6 87 N>=4 16 stage1 survivors 5441
 1800 {'killed': 1601, 'surv': 129, 'timeout': 71}
 1900 {'killed': 1693, 'surv': 134, 'timeout': 74}
 2000 {'killed': 1780, 'surv': 138, 'timeout': 83}
+2100 {'killed': 1870, 'surv': 142, 'timeout': 89}
+2200 {'killed': 1953, 'surv': 152, 'timeout': 96}
+2300 {'killed': 2039, 'surv': 159, 'timeout': 103}
+2400 {'killed': 2123, 'surv': 170, 'timeout': 108}
+2500 {'killed': 2212, 'surv': 178, 'timeout': 111}
+2600 {'killed': 2297, 'surv': 185, 'timeout': 119}
+2700 {'killed': 2392, 'surv': 189, 'timeout': 120}
+2800 {'killed': 2480, 'surv': 198, 'timeout': 123}
+2900 {'killed': 2575, 'surv': 201, 'timeout': 125}
+3000 {'killed': 2659, 'surv': 211, 'timeout': 131}
+3100 {'killed': 2753, 'surv': 216, 'timeout': 132}
+3200 {'killed': 2845, 'surv': 223, 'timeout': 133}
