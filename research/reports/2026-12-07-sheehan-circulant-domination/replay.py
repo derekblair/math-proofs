@@ -100,3 +100,54 @@ steps = list(zip(alt, alt[1:] + alt[:1]))
 assert all(b in g[a] for a, b in steps)
 assert sum(b in green[a] for a, b in steps) == 3
 print(f"no-two-edge witness: {deleted_checks} deletions, {checked_masks} masks, histogram {hist}")
+
+# Four-component test that requires at least four red-edge replacements.
+n = 16
+cycles = [(0,6,14,4), (1,15,2,13), (5,8,3,11), (10,12,9,7)]
+assert sorted(v for row in cycles for v in row) == list(range(n))
+red = [{(i-1) % n, (i+1) % n} for i in range(n)]
+green = [set() for i in range(n)]
+for row in cycles:
+    for a, b in zip(row, row[1:] + row[:1]):
+        green[a].add(b)
+        green[b].add(a)
+assert all(len(green[i]) == 2 and not red[i] & green[i] for i in range(n))
+g = [red[i] | green[i] for i in range(n)]
+deleted_checks = 0
+for s in range(4):
+    for deleted in combinations(range(n), s):
+        alive = set(range(n)) - set(deleted)
+        frontier = [min(alive)]
+        seen = set(frontier)
+        for a in frontier:
+            expand = (g[a] & alive) - seen
+            seen.update(expand)
+            frontier.extend(expand)
+        assert seen == alive
+        deleted_checks += 1
+assert deleted_checks == 697
+checked_masks = 0
+for mask in independent_masks(n):
+    if mask:
+        marker = {i for i in range(n) if (mask >> i) & 1}
+        assert any((red[i] & marker) and not (green[i] & marker)
+                   for i in range(n) if i not in marker)
+        checked_masks += 1
+assert checked_masks == 2206
+hist = [0] * (n+1)
+def hamilton(path, seen, green_count):
+    a = path[-1]
+    if len(path) == n:
+        if 0 in g[a] and path[1] < a:
+            hist[green_count + (0 in green[a])] += 1
+        return
+    for b in g[a] - seen:
+        hamilton(path + (b,), seen | {b}, green_count + (b in green[a]))
+hamilton((0,), {0}, 0)
+assert hist == [1,0,0,0,4,43,89,90,48,48,96,76,12,0,0,0,0]
+alt = (0,1,2,15,14,13,12,11,10,9,7,8,3,4,5,6)
+assert sorted(alt) == list(range(n))
+steps = list(zip(alt, alt[1:] + alt[:1]))
+assert all(b in g[a] for a, b in steps)
+assert sum(b in green[a] for a, b in steps) == 4
+print(f"no-three-edge witness: {deleted_checks} deletions, {checked_masks} masks, histogram {hist}")
