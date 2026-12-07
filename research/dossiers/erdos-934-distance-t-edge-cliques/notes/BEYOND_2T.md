@@ -547,3 +547,4 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - My own Stage-2 argument (exact integer maximisation with Mantel and a balance condition I derived myself) leaves 0 survivors. It does not use agy's U_diff, which I could not re-derive.
   - Status: PROVED (computer-assisted). 6-regular H = G with girth ≥ 8 ⇒ |E| ≤ 1296.
 - **18.2 (23:41 PT): checkpoint.** neon27 is still working on R9, with no output file yet. The general case 1297–1306 is still open. Next: verify R9 when it lands.
+- **18.3 (00:13 PT): neon27 stopped.** At 00:13 PT the agy CLI reported "Individual quota reached" (resets about 01:23 PT). The work dir was empty: no R9 output and no claims to verify. I closed the session cleanly with /exit. Its last progress line said the 6-regular all-girth case at δ = 9 kills 7 of 8 target cases; that is an unverified fragment and is not recorded as a result. I am continuing the stability work myself.
