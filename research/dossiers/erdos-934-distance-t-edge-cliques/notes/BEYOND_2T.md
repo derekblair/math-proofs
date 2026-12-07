@@ -278,3 +278,26 @@ Neon (one interactive agy session, neon23) takes (1) and (2); I run (3) and the 
     - (ii) The Cayley run hung on Z₆₁⋊Z₁₀. That group has a unique involution, and rand_S looped when Δ − |S| = 1 and the involution was already in S. Fixed with a try cap; the remaining Δ = 6 group and all Δ = 7, 8 groups are rerunning with per-family caps.
   - Δ = 6 Cayley results so far (11 groups, orders 436–600): the best incompatible-pair fraction is 0.185 (Z₃₁⋊Z₁₅). No full or near-full clique.
   - I passed Neon the Cambie et al. lever for Part 2: the robust routing's layers are locally bipartite, but ratio > 1 needs many C_{2t+1}. In Prop. 11's proof, C_{2t+1}-freeness is used only to kill H-edges inside N_t(v), the "red scenario". Those level-t lateral edges are exactly the (3/2)-excess in LATERAL.
+- **14.6 (18:10 PT): my review of Neon E934-23, Part 2** (DONE-E934-23 at 18:04).
+  - **Lemma 2.A / Lemma 2.B / Thm 2.1 (PROVED; I checked the walk counts and both VISE inequalities).** W_high = {x : |N(x) ∩ A₃(u₁)| > 2Δ/3} has size ≤ O(ε'_{u₁})Δ³. Any y with |N₃(y) ∩ A₃(u₁)| ≥ (1−η₀)Δ³ has ≥ (1 − 7η₀)Δ neighbours in P* (vertices with ≥ Δ/2 neighbours in W_high). Hence the near-twins T* of u₁ satisfy |T*| ≤ O(ε'(η₀ + 2/Δ)²log⁴(1/η₀))Δ³. This sharpens Thm 1.5 and needs neither V_low nor κ.
+    - VISE-2 (bounds q_* via T* → Q* → W_high → Q*): I re-derived the exchange of sums and the Cauchy–Schwarz step, giving q_* ≤ 32L·y_tot(η₀ + 2/Δ).
+    - VISE-1 (bounds τ via T* → Q* → T* → Q*): τ ≤ 64L³q_*(q_* + η₀).
+  - **Thm 2.2, a 3-root slack floor (PROVED with one added hypothesis).** It uses roots (u₁, u₂, y) with u₂ ∈ C₂(u₁) and y ∈ C₂(u₂) ∩ Y. Steps:
+    - transitivity of near-twins without κ-loss;
+    - a double count giving Σ_{T*} s_P ≳ γ²Δ⁴(1 − rp/Δ);
+    - Cauchy–Schwarz into Thm 1.3(1), then Thm 2.1.
+    - **Gap I found:** the count of C₂(u₁)-vertices at distance 2 from u₂ omits 2-paths through lateral A₂-edges. These can total X₂Δ ≈ ε'Δ⁴ ≫ γ²Δ⁴. So the theorem needs the routing hypothesis Σ_{u₂∈C₂} lat_{A₂}(u₂) = o(γ²Δ³), which is true in the PG/TD routing (C₂ has no lateral edges).
+    - **Scope:** it forces η ≥ Ω(r^{−1/2}Δ^{−1/4}/log Δ) when p ≤ Δ/(2r). It excludes the *minimal-slack* small-p routings, but **not** routings with slack η ≈ c/r. There the master inequality's right side is ≈ p·log⁴r/r ≫ 1. Neon's summary wording "the entire small-p band is killed" overstates this.
+  - **Thm 2.3, exclusion of clean global lifts (PROVED; I re-derived it).**
+    - Hypotheses: twin classes of size ≤ s partition all but δ₀ of S; uniform pool degree ≥ p_min into every adjacent class; ≤ C₀ common neighbours of two twins inside any class.
+    - Then e_H(T_α, T_β) ≥ p_min²(p_min − 1)/C₀ (cherry count), so the quotient degree is D ≤ C₀sΔ/p_min³.
+    - Reachability gives (1 − κ_eff)Δ^{t−1} ≤ 2sD^{t−1}.
+    - **For PG/TD-type lifts (s = Δ²/r, p = Δ/r, C₀ = 1): impossible once Δ^{t−3} > (2 + o(1))r^{2t−3}, i.e. Δ > 2r⁵ at t = 4.** Since r = O(1/ε) is fixed while Δ → ∞, clean lifts are dead asymptotically. PG(3,q) itself has Δ ≤ 57 ≪ 2r⁵.
+    - Survivors: Escape A (two-scale, non-uniform but C₄-free pools) and Escape B (C₄-rich K_{Δ/r,Δ/r} bridges). Both are budget-consistent per Neon; I checked only the cherry and degree arithmetic.
+  - **Prop 2.4(1), a correction to the M3 table (plausible; I checked the outline).** κ = 1/r forces |A₃| ≤ (1 − 1/r)Δ³, hence |S| ≤ (3 − (3+α_Y)/r)Δ³ and ε ≥ (3+α_Y)/(2r) ≈ 2/r, not 1/(2r). So M3 at r = 8 targets ratio about 1.25, not 1.4375. Still above 1.
+  - **No-gos (agreed):**
+    - re-rooting at y ∈ Y_unbal (a constraint, not a kill);
+    - twin-quotient rank + trace;
+    - robust Thm 1.1 cut (η ≥ Δ^{−2} only);
+    - C_{2t+1} stability. Every balanced level-t edge closes about Δ²/4 cycles C_{2t+1}, through twins too, so M3 has the full ≈ Δ^{t+2}/8 per vertex. My own count before reading Neon's agreed.
+  - **Net for target (2): partial.** Clean (uniform, C₄-free) global lifts and minimal-slack small-p routings are excluded. Routings with O(ε) slack and non-uniform or C₄-rich pools survive.
