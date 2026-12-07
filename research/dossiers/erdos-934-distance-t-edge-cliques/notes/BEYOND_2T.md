@@ -421,3 +421,8 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **(D):** the non-regularity term Δ_{t−1} in C3 Term 3 was dropped (L202).
   - **Consequences:** NEON_E934_23 Thm 1.3 and the "ρm ≤ 2^t tε" uses in NEON_E934_21/22 are now conditional on (P). Thm 16.1 becomes 16.1′, conditional on (P) + (D) + G1. The verified 2^{−t} (LATERAL_2T) is unaffected, since its Lemma 4.3 is per root with no multiplicity.
   - **Remark 16.2:** the averaged and d_U-weighted G1 are PROVED. G1-avg′ is fixed by splitting b̃ before CS. The G1 requirement reduces to the corridor functional 𝔅. See V16_CHAIN.md (post-review) and notes/neon24/R4.md.
+- **16.4 (20:36 PT): t = 4, Δ = 5, a targeted exhaustive check over circulants (target 4). NEGATIVE.**
+  - **Necessary condition.** A clique with more than 625 edges needs n ≥ 251 vertices. Every member e must also have |N₄(e)| ≥ 626, where N₄(e) is the set of edges with an endpoint within distance 3 of e.
+  - **Family.** All 5-regular circulants C_n(±s₁, ±s₂, n/2) with even n ∈ [252, 400]: 995,650 graphs, each checked over its 3 edge orbits (scripts/lat2t/r16/circ/).
+  - **Result.** The maximum |N₄(e)| is 158 (at C_252(1, 8, 126)), against the 626 required. So no circulant even comes close; abelian 4-cycles cap the ball.
+  - **Exhaustive SAT for general G is out of reach.** It would need ≥ 251 vertices and ≥ 626 edges, with every edge-ball at least 92% Moore-full: 626 of the 681 possible edges within L-distance 4, so the depth-3 BFS from each edge is almost a tree. A rigorous refinement of the 681 count is delegated to agy R6 (pending).
