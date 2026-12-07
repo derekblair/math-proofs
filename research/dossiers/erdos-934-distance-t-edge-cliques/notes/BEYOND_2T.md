@@ -915,3 +915,11 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
 - **lp28** with all per-root kills (Farkas, (★) corollary, Thm 1, Thm 2, IP) excluded, plus duality, 7-LP, 6-LP forward and reverse: max = **+228.1**, down from 491.
   - The support is a cp = 0 survivor ((2,3,3)×2, (3,4,4)×1, (4,4,4)×16, n222 = 5, Mub 357), a cp2 = 2 survivor (Mub 113), the pure e = 6 profile (Mub −20.9), and a stage2e-killed cp2 = 2 profile.
 - agy was sent the 45-profile residual (RESIDUAL_29.txt) asking for extensions of Theorems 1 and 2. Its answer ANSWER_29b is pending.
+
+### 29.4 (08:47 PST) Status at report time
+- **zrun and zrunB have now covered all 508 profiles**; their runs overlap from both ends.
+- **Final merge:** 464 of 508 killed. **44 remain:** 27 with cp = e = 0, 9 with cp2 = 2, 4 with e = 1, 4 with cp2 = 1. They are listed in r28/residual45.txt, now 44 since one more was killed.
+  - Several of these are 'unknown' (IP time cap of 240 s) rather than feasible.
+- **loop29** iteration 2: two survivors were left 'unknown' at the 240 s cap, and one stage2e-killed cp2 = 2 partner was killed (HiGHS and CP-SAT).
+- **gen_run** is still at 70 of 508. It is superseded by zrun (gen27 is stronger), but I am leaving it to run as instructed.
+- agy's ANSWER_29b is still pending.

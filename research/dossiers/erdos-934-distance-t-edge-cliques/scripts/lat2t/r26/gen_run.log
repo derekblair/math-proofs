@@ -1,0 +1,8 @@
+0 {'killed': 1}
+10 {'killed': 10, 'feasible': 1}
+20 {'killed': 18, 'feasible': 3}
+30 {'killed': 28, 'feasible': 3}
+40 {'killed': 36, 'feasible': 5}
+50 {'killed': 40, 'feasible': 9, 'timeout': 2}
+60 {'killed': 42, 'feasible': 11, 'timeout': 8}
+70 {'killed': 45, 'feasible': 11, 'timeout': 15}
