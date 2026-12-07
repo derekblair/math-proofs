@@ -447,3 +447,9 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - *Checks.* It passes DS, F1, F2, Lemmas A/B, 15.1–15.2, Thms 15.6–15.7, the G2-free Prop 1.1, C3, C4, Thm 1.2, Lemma P and R5.2, at t = 60, 120, 200.
     - **So the c = 1/3 barrier survives every proved constraint up to poly(t).** Breaking it needs a constraint separating true u-geodesics through an unlayered expander from generic NB walks.
   - **Outcome for target (2):** a genuine polynomial kill of constant-saturation corridor collars (R5.2/R5.3), but no exponential kill. The method limit is now explicit (M-mix).
+- **16.6 (20:50 PT): VERIFIABLE CLAIM. At t = 4, ratio > 1 is impossible for every Δ ≤ 5.** This comes from agy R6 (notes/neon24/R6.md), independently verified by me (SMALLDELTA_16.md addendum, check_r6.py).
+  - **Thm R6.1:** |E| ≤ j + ΔΣ_{r=1}^{t−1}(Δ−1)^r + ½j(Δ−1)^{t−1}. It is proved by the single-root F2 argument with exact collision cancellation, and gives 585 < 625 at (4, 5).
+  - **Thm R6.2:** odd-j LP certificates give **572 = 0.915·5⁴**.
+  - **Checks:** 5,099 brute-force cliques, 0 violations, 28 tight cases.
+  - **Literature:** R6.1 matches the "exact maximum" stated, without a separate proof, after Cambie et al. Prop. 13. Their proved bound, 637.5, does not close Δ = 5.
+  - **Next case:** Δ = 6 (cap 1311 vs 1296) is the first open case. It needs multi-root counting, since the single-root maximum is attained for even Δ.

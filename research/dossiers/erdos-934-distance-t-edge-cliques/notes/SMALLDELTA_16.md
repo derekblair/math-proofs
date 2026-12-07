@@ -30,3 +30,41 @@ Let B_k be the set of vertices at distance ≤ k from {a, b}, and let L_k := B_k
 - `SimpleGraph.e934_t4_small_delta` is the t = 4, Δ ≤ 4 corollary: |E| ≤ Δ⁴, and |E| < Δ⁴ when 2 ≤ Δ.
 - Both are checked with `lake env lean` against Mathlib 56a0058 (Lean v4.35.0), under ulimit -v 24 GB (virtual; needed for the olean mmap), with one job. The compile takes about 6 s.
 - The file is not yet added to the `Mathproofs.Combinatorics` aggregate import. It is standalone, to avoid triggering a full library rebuild.
+
+---
+## Addendum (20:50 PT): Δ = 5 is closed at t = 4 (agy R6, independently verified by me)
+**Thm R6.1 (PROVED; I re-derived every step).** Let H be a clique in L(G)^t with j = Δ(H), and root it at a vertex v with deg_H(v) = j. Then
+
+  |E(H)| ≤ j + Δ Σ_{r=1}^{t−1} (Δ−1)^r + ½ j (Δ−1)^{t−1}.
+
+**Proof.**
+- **Notation.** Use BFS layers N_r from v, rising layers A_r with walk weights w_r, and R_r = N_r∖A_r. F1 holds: no edges from A_r to R_{r+1}.
+- **Edges below level t.** Edges with an endpoint at level ≤ t−1 number at most j + ΔΣ_{r=1}^{t−1}(Δ−1)^r − Δ_coll. Here Δ_coll = (Δ−1)C_{t−1} + #(non-H edges A_{t−1}A_t), and C_{t−1} = Σ_{A_{t−1}}(w−1).
+- **Edges at level ≥ t.**
+  - F2 gives w̃(x) + w̃(y) ≥ j on these edges, with w̃ = min(j, w_t).
+  - Take weights y_k = k/(2(j−k)) for k ≤ j/2, and y_k = 1 − (j−k)/(2k) otherwise. They satisfy y_k + y_{j−k} = 1 and y_k(j−m) ≤ k/2 + max(0, k−m).
+  - These weights give |E_{t,t}| ≤ ½Σw̃ + Δ_coll ≤ ½j(Δ−1)^{t−1} + Δ_coll.
+- **Total.** Adding the two bounds, Δ_coll cancels exactly. ∎
+
+**Thm R6.2 (PROVED; I checked the certificates in exact Fraction arithmetic).** At t = 4 and Δ = 5, LP certificates (y, α, γ ≤ 1) for each j = Δ(H) ∈ {1, …, 5} give |E| ≤ 421, 486, 499, 552 and **572** respectively.
+
+**Consequences.**
+
+| t = 4 | R6.1 cap | ratio | with R6.2 |
+|---|---|---|---|
+| Δ = 3 | 57 | 0.704 | |
+| Δ = 4 | 214 | 0.836 | |
+| Δ = 5 | 585 | 0.936 | **572, ratio 0.9152 < 1** |
+| Δ = 6 | 1311 | 1.0116 | open |
+
+**So ratio > 1 is impossible at t = 4 for every Δ ≤ 5.** Δ = 6 is the first open case.
+
+**Exact checks** (scripts/lat2t/r16/check_r6.py), all with 0 failures:
+- the certificate inequalities and the weight properties for j ≤ 40;
+- brute force over all maximal cliques of L(G)^t on 600 random graphs with Δ ≤ 4 and t ∈ {2, 3, 4}, plus C5, C7, C9, Petersen and Heawood: 5,099 cliques. 28 cases are tight, e.g. C5 at t = 2 and C9 at t = 4.
+
+**Literature.**
+- R6.1 is the sharp single-root form of Cambie–Cames van Batenburg–de Joannis de Verclos–Kang, Prop. 13 (SIAM J. Discrete Math. 2022). Their remark after Prop. 13 says the exact maximum under Prop. 13's conditions is Σ_{m=1}^{t−1}Δ(Δ−1)^{m−1} + (3/2)Δ(Δ−1)^{t−1}, which is 585 at (t, Δ) = (4, 5), and that it is attained for even Δ. The bound they actually prove is (3/2)|E(T_{t,Δ})|, which is 637.5 > 625 there.
+- So the 585 cap is essentially in the literature, as a stated remark. R6.1 gives a complete proof. The odd-j LP refinement (572) and the explicit "Δ ≤ 5 closed at t = 4" consequence are, as far as I know, not stated in that paper. I have not done a full literature search.
+- By their remark, single-root counting cannot close Δ = 6, since its exact maximum is attained for even Δ. Δ = 6 needs a multi-root argument.
+- The Lean file (Δ ≤ 4, cap 681) is superseded mathematically. R6.1 is formalizable (finite BFS plus rational weights) but is NOT yet formalized.
