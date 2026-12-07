@@ -1,6 +1,6 @@
 # Likelihood-ratio order for shifted rank windows and endpoint-anchor cross-product inequalities
 
-December 7, 2026. A consequence of the independently reviewed [GeneralShiftedWindowCoupling.md](GeneralShiftedWindowCoupling.md): the marginal rank comparison in two translated constrained word spaces strengthens from stochastic order to **monotone likelihood-ratio order**. This proves the exact Brightwell–Felsner–Trotter cross-product inequality for arbitrary-width posets with a global minimum as the first anchor (or global maximum as the last anchor). It also gives a more general family conditional on multiple marked spacings. This is a substantial restricted CPC theorem, not the unrestricted CPC or 1/3–2/3 conjecture. Related prior work: [Chan–Pak–Panova, On the cross-product conjecture for the number of linear extensions](https://arxiv.org/abs/2306.09240), [width-two theorem](https://arxiv.org/abs/2104.09009), and [Virtanen's single-mark prefix coupling](https://arxiv.org/abs/2610.25227). No literature priority claim.
+December 7, 2026. A consequence of the independently reviewed [GeneralShiftedWindowCoupling.md](GeneralShiftedWindowCoupling.md): the marginal rank comparison in two translated constrained word spaces strengthens from stochastic order to **monotone likelihood-ratio order**. This proves the exact Brightwell–Felsner–Trotter cross-product inequality for arbitrary-width posets with a global minimum as the first anchor (or global maximum as the last anchor), and additionally an isolated first or last anchor. It also gives a more general family conditional on multiple marked spacings. This is a substantial restricted CPC theorem, not the unrestricted CPC or 1/3–2/3 conjecture. Related prior work: [Chan–Pak–Panova, On the cross-product conjecture for the number of linear extensions](https://arxiv.org/abs/2306.09240), [width-two theorem](https://arxiv.org/abs/2104.09009), and [Virtanen's single-mark prefix coupling](https://arxiv.org/abs/2610.25227). No literature priority claim.
 
 ## 1. The general one-coordinate likelihood-ratio theorem
 
@@ -77,7 +77,24 @@ If x is a global minimum of P, every extension places x first. Remove x. The cou
 
 This does NOT prove CPC after summing over the unknown rank of a non-global anchor x. Conditional comparison with x fixed at an interior rank is not a direct application of the common-window-shift theorem (its constraints remain fixed in original rather than translated coordinates). We do not claim the general conjecture or its false generalized signed-gap variant. The endpoint anchor is a genuine exact special case, not a numerical bound.
 
-## 4. Exact replay
+## 4. Exact CPC with an isolated first or last anchor
+
+A different restricted class follows from the same theorem: x may be an isolated element, rather than a global minimum. Remove this isolated x and call the remaining poset Q. For an extension of Q with y at original rank i and z at rank i+l (l≥1), there is exactly one insertion of x yielding y−x=k, namely original insertion rank i+1−k, and it exists iff i≥k. Since x is inserted before y, the z−y gap remains l. Thus if C(i,l) is the two-marker rank-gap count in Q,
+
+    F(k,l) = sum_{i≥k} C(i,l).
+
+The single-mark instance of (MLR) orders the entire signed gap distribution as the conditioned rank i of y increases. The feasible ranks i of y form an interval, so the likelihood-ratio order compares any two nonempty rows by transitivity. For clarity, transitivity on finite ordered support with zeros follows directly: if f≤lr g≤lr h and the right-hand product f(b)h(a) for a<b is positive, both g(a),g(b) must be positive. Otherwise if g(a)=0, g≤lr h forces no support of g above a and f≤lr g then contradicts f(b)>0; if g(b)=0, f≤lr g forces no support of g below b and g≤lr h contradicts h(a)>0. Multiply the two cross-products and cancel. Zero right-hand products require no argument.
+
+Consequently C(i,l) C(k,l+1) ≥ C(k,l) C(i,l+1) for i>k, with empty rows contributing zero. Expanding the tail sums now gives
+
+    F(k+1,l) F(k,l+1) − F(k,l) F(k+1,l+1)
+      = sum_{i>k}[C(i,l) C(k,l+1) − C(k,l) C(i,l+1)] ≥ 0.
+
+This proves exact CPC for an isolated first anchor x, and by duality for an isolated last anchor z. Unlike the global-endpoint case this includes summation over many possible anchor positions, but the isolated-label insertion makes the weights a simple tail sum. Arbitrary non-isolated anchor insertion has extra order-dependent restrictions and is not covered.
+
+`node isolated-anchor-cpc-replay.cjs` exactly checked 10,000 random Q posets (3–9 elements): 169,256 tail-sum CPC identities, 38,598 strict, and 764,954 nonlocal two-row summands, all nonnegative and equal to the stated expansion.
+
+## 5. Exact replay
 
 `node shifted-window-rank-mlr-replay.cjs`:
 - 21,822 feasible random heterogeneous-window pairs (orders 2–8), including 1,662 instances with an interior tight block.
