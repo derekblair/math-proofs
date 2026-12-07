@@ -472,3 +472,20 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - Theorems C3, C4 and 3.2 themselves, NEON_E934_23 Thm 1.2 and Lemma 1.1, and the model evaluations.
     - The verified LATERAL_2T 2^{−t} headline, which is per root.
   - Banners were added to NEON_E934_21/22/23, CROSS_ROOT and COND_2T3_PACKET. The inline labels in this LOG at 12.x/14.x were fixed. A PR-body status section was added.
+- **17.1 (21:11 PT): Lean formalization of R6.1 (585) and R6.2 (572) is DONE.** It lives in lean/Mathproofs/Combinatorics/Erdos934SmallDelta.lean (1,300 lines). Everything compiles with no sorry, and the only axioms are propext, Classical.choice and Quot.sound.
+  - **`e934_root_bound`** is the general certificate theorem for all t = n + 2.
+    - Hypotheses: a root v of maximum H-degree j, and weights (y, α, γ) satisfying:
+      - y ≥ 0;
+      - y_a + y_b ≥ 1 whenever a + b ≥ j;
+      - y_k(j − m) ≤ αk + γ·max(0, k − m);
+      - α ≥ 0 and 0 ≤ γ ≤ 1.
+    - Conclusion: |E| ≤ j + ΔΣ_{r=1}^{t−1}(Δ−1)^r + αj(Δ−1)^{t−1}.
+    - Proof structure:
+      - BFS layers, with geodesic counts e934P and per-u rising counts e934W;
+      - the F2 lemma, via the rising-walk lemma;
+      - the per-vertex certificate step, and the Δ_coll cancellation through a level-t−1 charge e934T.
+  - **`e934_t4_le_585`** uses the R6.1 weights (α = ½, γ = 1) to give |E| ≤ 585 at t = 4, Δ ≤ 5.
+  - **`e934_t4_le_572`** uses the R6.2 LP certificates to give |E| ≤ 572, |E| ≤ Δ⁴, and |E| < Δ⁴ for Δ ≥ 2.
+  - The clique hypothesis is the full pairwise condition: for all distinct f, f′ ∈ E there are endpoints joined by a walk with length + 1 ≤ 4.
+  - **Build cost:** `lake build Mathproofs.Combinatorics.Erdos934SmallDelta` takes 21 s. I did **not** wire the file into the Mathproofs/Combinatorics.lean aggregate. That aggregate's other 5 modules have no built oleans, so the incremental build is not cheap.
+  - **Disk-gate note:** /workspace had only 7 GiB free during the final module build, below the 17 GiB gate; /var/tmp had 105 GiB. The build wrote about 11 MB. No further Lean jobs were run on /workspace.

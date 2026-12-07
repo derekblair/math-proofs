@@ -68,3 +68,6 @@ Let B_k be the set of vertices at distance ≤ k from {a, b}, and let L_k := B_k
 - So the 585 cap is essentially in the literature, as a stated remark. R6.1 gives a complete proof. The odd-j LP refinement (572) and the explicit "Δ ≤ 5 closed at t = 4" consequence are, as far as I know, not stated in that paper. I have not done a full literature search.
 - By their remark, single-root counting cannot close Δ = 6, since its exact maximum is attained for even Δ. Δ = 6 needs a multi-root argument.
 - The Lean file (Δ ≤ 4, cap 681) is superseded mathematically. R6.1 is formalizable (finite BFS plus rational weights) but is NOT yet formalized.
+
+## Round 17: Lean
+Theorems R6.1 (|E| ≤ 585) and R6.2 (|E| ≤ 572) at t = 4, Δ ≤ 5 are now formalized in Lean: `e934_t4_le_585` and `e934_t4_le_572`, from the general `e934_root_bound`, in lean/Mathproofs/Combinatorics/Erdos934SmallDelta.lean. The only axioms used are propext, Classical.choice and Quot.sound. So ratio > 1 at t = 4 is ruled out for every Δ ≤ 5, and this is machine-checked.
