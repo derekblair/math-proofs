@@ -723,11 +723,11 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - two cp2 = 1 profiles built from (3,3,4,1)/(4,3,4,1) types.
   - The other 383 need killed profiles to balance them. So the margin-weighted LP, with real negative margins, is a genuine test for those 383.
   - stage2e is at 4000/5441: 3568 killed / 276 surv / 157 timeout.
-- **24.4 (06:10 PT): resumed after the host restart.** The stage2e run had completed before the restart, at 05:57 PT.
+- **24.4 (06:04 PT): resumed after the host restart.** The stage2e run had completed before the restart, at 05:57 PT.
   - **FINAL stage2e β = 15:** 4853 killed / **366 surv** / 222 timeout out of 5441 (r23/s2e15.log, /var/tmp/e934/r23_s2e15.pkl).
   - The chain (r23/chain24.sh) survived and started stage2f automatically on the 588 survivors and timeouts (300 s cap, node cap 2e6).
   - The PR #310 body has been pushed with the final count.
-- **24.5 (06:10 PT): cross-tabulation, mine × neon28 × duality (r23/s2e_dual.py).**
+- **24.5 (06:04 PT): cross-tabulation, mine × neon28 × duality (r23/s2e_dual.py).**
   - **Mine survive and neon28 survive:** 364, of which 352 are duality-alive.
   - **Disagreements:**
     - Mine kill, neon28 survive: 35.
@@ -741,13 +741,13 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
     - (4,4,4)×19 with n222 = 7, margin 40.5.
     - Two cp2 = 1 profiles, with margins 5.9 and 47.9.
     - **No type-count LP can remove these.** Any duality or averaging argument still leaves them.
-- **24.6 (06:10 PT): stage2f early.** At 26 of 588, the joint-budget τ has changed no verdict (18 surv→surv, 8 timeout→timeout). (Correction: V_tot > 0 for 393 of the 508 alive profiles, so the small leverage is not because V_tot = 0. More likely the τ bound itself is near 0 at the survivors' m_Q.)
-- **24.7 (06:14 PT): classification of the 508 duality-alive stage2e survivors and timeouts.**
+- **24.6 (06:04 PT): stage2f early.** At 26 of 588, the joint-budget τ has changed no verdict (18 surv→surv, 8 timeout→timeout). (Correction: V_tot > 0 for 393 of the 508 alive profiles, so the small leverage is not because V_tot = 0. More likely the τ bound itself is near 0 at the survivors' m_Q.)
+- **24.7 (06:05 PT): classification of the 508 duality-alive stage2e survivors and timeouts.**
   - **(cp2, cp3, e):** (0,0,0) 348, (1,0,0) 116, (0,0,1) 30, (2,0,0) 11, other 3.
   - **V_tot:** 0 for 115, 1–4 for 308, 5–8 for 85.
   - **|N₅| = 0 for all 508.** Every surviving root has eccentricity 4, so any counterexample at 1299 would have **diameter 4** (n = 433).
   - **Since girth is 6:** some root lies on a 6-cycle and has cp2 + cp3 ≥ 1. So π puts mass ≥ 6/433 on the 130 profiles with cp2 ≥ 1.
-- **24.8 (06:14 PT): next exact tool, a distance-matrix spectral test for diameter 4.**
+- **24.8 (06:05 PT): next exact tool, a distance-matrix spectral test for diameter 4.**
   - **Why:** all survivors have N₅ = 0, so A₄ = J − I − A − A₂ − A₃ exactly, with A₂ = A² − 6I (girth ≥ 5). A₃ = A·A₂ − 5A − C, where C is the 0/1/2 coincidence matrix of the p2/p3 vertices, and these are exactly the profile's cp data.
   - **Test:** A₄ ≥ 0 entrywise, its row sums equal |N₄| at every root (π-averaged), and for each eigenvalue θ ≠ 6 of A the eigenvalue of A₄ is ≥ −(max row sum).
   - **Combined with:** the duality-balanced π, a Delsarte/moment LP in the spectral measure (tr A^r for r ≤ 7 from the profile data: tree counts + 12·#C6 + lateral 7-cycles), and the mass ≥ 6/433 on cp ≥ 1 roots.
