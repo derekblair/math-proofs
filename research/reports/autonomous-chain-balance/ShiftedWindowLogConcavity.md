@@ -61,4 +61,4 @@ This proves log-concavity in the remaining case, completing the induction. The k
 - 43,085 positive count triples, 22,405 strict log-concavity checks. Of these 645 contained a common interior block forced by a zero overlap; all had the predicted shared tight block in all three domains.
 - Every remaining triple satisfied both monotone overlap probability comparisons exactly by integer multiplication.
 
-The combinatorial proof relies on the written general shifted-window theorem, not on untrusted numerical computation. It is not an end-to-end Lean formalization.
+The combinatorial proof relies on the written general shifted-window theorem, not on untrusted numerical computation. The local Lean file ShiftedWindowLogConcavity.lean kernel-checks the intersection-length midpoint inequality and the exact cross-product algebra of the two overlap probabilities (Lean 4.36.0, only propext and Quot.sound). It is not an end-to-end Lean formalization.
