@@ -426,3 +426,24 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Family.** All 5-regular circulants C_n(±s₁, ±s₂, n/2) with even n ∈ [252, 400]: 995,650 graphs, each checked over its 3 edge orbits (scripts/lat2t/r16/circ/).
   - **Result.** The maximum |N₄(e)| is 158 (at C_252(1, 8, 126)), against the 626 required. So no circulant even comes close; abelian 4-cycles cap the ball.
   - **Exhaustive SAT for general G is out of reach.** It would need ≥ 251 vertices and ≥ 626 edges, with every edge-ball at least 92% Moore-full: 626 of the 681 possible edges within L-distance 4, so the depth-3 BFS from each edge is almost a tree. A rigorous refinement of the 681 count is delegated to agy R6 (pending).
+- **16.5 (20:44 PT): attack on G1 / full-depth corridors (target 2), with agy R5 (notes/neon24/R5.md) and my verdicts.**
+  - **Thm R5.2 (spectral corridor bound): PROVED. I re-derived every step.**
+    - *Statement.* For ANY corridor graph K_corr ⊆ B_*, with entry vector a, exit vector c, and a + c + deg_K ≤ Δ pointwise:
+      σ_corr ≤ c_k √R_DS, where c_k = (2/(k+2))(k/(k+2))^{k/2} < 2/(e(t−2)) and k = t−3.
+    - *Proof outline.* From D = diag(p_a+p_c) ⪯ I ∓ P one gets ‖D^{1/2}P^kD^{1/2}‖ ≤ sup_{|λ|≤1} |λ|^k(1−λ²) = c_k. Then CS applies with ‖p_a/√D‖² ≤ Σp_a and ‖p_c/√D‖² ≤ Σp_c.
+    - *Overlap case.* When entry and exit sets overlap, the bound gains a factor 2.
+    - **Cor R5.3 (PROVED):** for pure non-S corridors (|E_port| ≤ (K₃+K₅t)εΔ^t, by Lemma DS), 𝔅_walk ≤ O(t^{−1/2})ε|S|. So constant-saturation M-rep_κ collars with non-S corridors are excluded for large t: they need κ ≥ Ω(t), against κ ≤ 1012. The same holds for high-deficit S-corridors when ζ* ≫ t^{−2}.
+    - **This is the first genuine constraint on non-S / high-deficit vertices in this line.** It gains only poly(t), not 2^{−Ω(t)}.
+  - **Thm R5.1 (layered corridors): PROVED for globally layered corridors.** The bound is σ ≤ √R_DS · 2^{−(t−2)}, via edge-transfer operators with ‖T_i‖ = max√(d⁻d⁺) ≤ Δ/2. I verified it.
+    - *Caveat (mine):* per-root geodesic layerings differ from root to root. Applying the theorem root by root would count port edges with cross-root multiplicity, so it does NOT kill general corridors.
+    - It also corrects R3 §(c)2's layered saturation, which was valid only at t = 4.
+  - **Thm R5.4 ("deletion impossibility"): the mathematics is correct, but agy's label "PROVED IMPOSSIBLE" is an OVERCLAIM (the same logic slip as 16.0).**
+    - *What it proves.* Delete edges from any (3/2 − ε/2)Δ^t clique. The result is a (3/2 − ε)Δ^t clique with Σζ² = Θ(ε)|S|, e(Γ, B_*) = Θ(εΔ|S|), and unweighted 𝔅 = Θ(ε)|S|.
+    - *What follows.* A second-moment or edge-count lemma of type (b) would imply that no (3/2 − ε/2)Δ^t clique exists. Such lemmas are therefore at least as hard as the target itself (circular), not impossible.
+    - *Correct conclusion.* The right intermediate target is the walk-saturated functional 𝔅_walk = Σ_Γ (d_U/Δ) b(u), not unweighted 𝔅 or Σζ².
+  - **Model M-mix (agy; model consistency only, not a graph): SURVIVES.**
+    - *Construction.* An unlayered girth-2t expander corridor in V(G)∖S, with exit rate 1/(t−2) and R_DS = 10.
+    - *Behaviour.* It sustains σ_corr = e^{−1.1}/(t−2), 𝔅_walk = Θ(t^{−1})ε|S| and α = Θ(t^{−1/2})2^{t/3}ε.
+    - *Checks.* It passes DS, F1, F2, Lemmas A/B, 15.1–15.2, Thms 15.6–15.7, the G2-free Prop 1.1, C3, C4, Thm 1.2, Lemma P and R5.2, at t = 60, 120, 200.
+    - **So the c = 1/3 barrier survives every proved constraint up to poly(t).** Breaking it needs a constraint separating true u-geodesics through an unlayered expander from generic NB walks.
+  - **Outcome for target (2):** a genuine polynomial kill of constant-saturation corridor collars (R5.2/R5.3), but no exponential kill. The method limit is now explicit (M-mix).
