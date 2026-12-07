@@ -1,0 +1,11 @@
+original
+14 0 8 0 36 0 nodes 1042919 18751 banks 32454 168 joins 124368
+filter 124368 124368 21 65 13008
+indexed screened 3119616 of 5452272
+elapsed 0.354 user 0.295 system 0.060
+xor
+14 0 8 0 36 0 nodes 564964 6995 banks 32454 168 joins 124368
+filter 124368 124368 21 65 13008
+indexed screened 3119616 of 5452272
+projected XOR rejects 248963 3453
+elapsed 0.270 user 0.228 system 0.043
