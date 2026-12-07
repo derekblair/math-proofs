@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 q=$1;[[ $q == 4 || $q == 5 ]]
-if [[ $q == 4 ]];then input=k12-q4-batch;else input=k12-q5-static;fi
+if [[ $q == 4 ]];then input=${Q4_BATCH_SOURCE:-k12-q4-batch};else input=k12-q5-static;fi
 d=k12-q$q-full;mkdir -p "$d"
 exec 9>"$d/lock";flock -n 9||exit 72
 base=tree/case-6-0.base
