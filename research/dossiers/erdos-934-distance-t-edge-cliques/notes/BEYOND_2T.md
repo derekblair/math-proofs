@@ -622,3 +622,7 @@ One agy session (neon24, interactive), with tasks R1 (fixes review) and R2 (coll
   - **Method:** r21/g6_enum.py, written from my own derivation with a different loop structure. It uses types (k, m, w, mode), the exact mode counts, and an edge solver over all pairs a + b ≥ 6 with the zero-cost pairs forced.
   - **Result at k = 2 and 3:** **1090 and 15225 profiles.** Compared as sets of canonical keys (r21/cmp_agy.py), they are identical to neon28's lists (0 differences either way).
   - k = 4 is running.
+- **21.1 (03:25 PT): girth-6 Stage 1 rewritten by me (r21/g6_stage1.py, derivation in notes/G6_ROUND21.md).**
+  - **Result:** it reproduces R10 exactly. k = 2: K₆ = 60, 0 survivors, worst −771.00. k = 3: K₆ = 74, the same 8 survivors, worst kill −6.35.
+  - **With 20.2** (those 8 are infeasible, my own code): **6-regular H = G of girth 6 with |E| ∈ {1305, 1302} is excluded, independently verified.**
+  - **6-regular status:** |E| ≤ 1299 for every girth. 1299 is open only at girth 6.
