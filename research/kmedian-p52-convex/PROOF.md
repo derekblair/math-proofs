@@ -33,11 +33,17 @@ different layers ⇒ t,yij both at 0. Let k = #{i: ρ(xi)=-1}.
   (a) y12,y13: other common nbr u must be up (+3); u≁y23 (incomplete); Meet(u,y23) at +1: x2 and x3 qualify. ✗
   (b) geodesic x1-a-b-y23: a at 0 ⇒ Meet(x1,y23) (layer 0) gives a=t ⇒ b∈{x2,x3} (else t,y23 have 3 common nbrs).
       a at +2, b at +3: a∉S (else violates (a)); b≁y12 (by (a)); Meet(b,y12) at +1: x1 and x2 qualify. ✗
+      [Exclusion E1: the +3 middle vertex b cannot touch y12. If b~y12, then b ∈ N(y12)∩N(y23) and b ≠ x2
+      (b is at +3, x2 at +1). By (a) applied to the pair (y12,y23) (type A is symmetric in 1,2,3),
+      N(y12)∩N(y23) = {x2}. Contradiction.]
       a at +2, b at +1: b∈{x2,x3} ⇒ a=yij by (P'); else e:=common down of (b,x1); e qualifies for Meet(x1,y23) ⇒ e=t ⇒ K23. ✗
 - k=1 ("type B"): x1 at -1; x2,x3 at +1; y12,y13 at 0; y23 at +2.
   (a1) y12,y13: extra common nbr u is up (+1); u≁y23; Meet(u,y23) at 0: y12,y13 qualify. ✗
   (a2) y12,y23: extra common nbr u (+1). e:=common down(u,x3); Meet(u,t) at -1 is x1 (t≁u by K23-free);
        f:=common down(e,t) qualifies ⇒ f=x1 ⇒ x1~e ⇒ e∈N(x1)∩N(x3)={t,y13}; e=y13 ⇒ u completes. ✗ (y13,y23 symmetric)
+       [Exclusion E2: t≁u. K_{2,3}-freeness gives N(t)∩N(y12) = {x1,x2}. If t~u, then u ∈ N(t)∩N(y12) with
+       u ≠ x2 (u is the extra common neighbour) and u ≠ x1 (u at +1, x1 at -1). Contradiction. Hence d(u,t)=2 and
+       Meet(u,t) is at layer -1.]
   (b1) x1→y23 geodesic is strictly ascending x1-a-b-y23; b∈{x2,x3} fine; else e:=common down(b,x2), Meet(b,t)=x1,
        f:=common down(e,t)=x1 ⇒ e∈{t,y12} ⇒ contradiction (t≁b by K23; y12≁b by (a2)).
   (b2) x2→y13 geodesic x2-a-b-y13 (b3 symmetric):
@@ -45,6 +51,9 @@ different layers ⇒ t,yij both at 0. Let k = #{i: ρ(xi)=-1}.
        (ii) a:0,b:+1: b=x3 ⇒ a=t; else a∉{t,y12} (K23 / (a1)); Meet(b,t)=x1; f:=common down(a,t)=x1 ⇒ a∈{t,y12}. ✗
        (iii) a:+2,b:+1: b=x3 ⇒ a=y23 (P'); else a≠y23 (by (a2)); e:=common down(b,x2); Meet(b,t)=x1;
              common down(e,t)=x1 ⇒ e∈{t,y12} ⇒ ✗ (t≁b; y12≁b by (a1)).
+       [Exclusion E3, used in (ii) and (iii): t≁b. K_{2,3}-freeness gives N(t)∩N(y13) = {x1,x3}. If t~b, then
+       b ∈ N(t)∩N(y13) with b ≠ x3 (the case hypothesis of the "else" branch) and b ≠ x1 (b at +1, x1 at -1).
+       Contradiction. Hence d(b,t)=2 and Meet(b,t)=x1 applies.]
   Pairs t-yij, xi-xj: K23-free. Adjacent pairs trivial. Hence S convex.
 
 ## 3. L2: a K_{2,3}-free non-median graph with a medico vertex has an incomplete induced Q3^-
