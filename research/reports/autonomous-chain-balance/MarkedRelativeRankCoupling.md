@@ -56,4 +56,4 @@ The entire relative-rank vector is coordinatewise stochastically nonincreasing a
 - 58,288 paired, 61,104 lower-only, 17,078 upper-only, 21,000 independent-two-move and 38,391 no-move cases.
 - Every resulting word valid and every prefix inclusion preserved; no failure.
 
-Local inclusion and shifted-rank arithmetic are already checked in ReleaseWordCoupling.lean. The full graph coupling and stationary projection remain written, not fully formalized in Lean. The central 1/3–2/3 conjecture remains open.
+Local inclusion, shifted release/deadline arithmetic, and the general marked-reinsertion rank inequality are kernel-checked in [ReleaseWordCoupling.lean](ReleaseWordCoupling.lean). The full graph coupling and stationary projection remain written, not fully formalized in Lean. The central 1/3–2/3 conjecture remains open.
