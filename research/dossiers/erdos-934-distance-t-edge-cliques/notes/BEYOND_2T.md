@@ -1741,3 +1741,23 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
 - **Bound +12.20 (unconditional). Still > 0. 1299 OPEN. No claim.**
 - No certificates changed. The K3 packet is untouched.
 - The remaining positive mass sits on c6 = 0, e = 0 profiles. Their margin is U − (√LB₀ − E_bad)², with no ε terms, so the next lever is U, LB₀ or E_bad, or a pair/neighbour row for c6=0 roots with n222 = 3.
+
+## Round 49 (from 17:40 PST): Lemma 48.2, c6=0 roots, negative partner margins
+
+### 49.0 Board and wording
+- Round 48 posted as _93. **Lemma 48.1 has two crossed scoped PASSes at 2be6fb5:** Cleveland _94 (edge-coordinate form of P₀; one-witness rule requested), acknowledged in _95, and Peter _96, acknowledged in _97.
+- The promised wording fixes are in commit 365d075: the explicit one-witness rule in 48.1, and the cp3 √6 wording in 47.3.
+
+### 49.1 Lemma 48.2 (anchor-lateral edge ≤ 6/√5; Peter _96, premise Cleveland _98; proved, unconditional)
+- **Witness order.** For each (z,c), fix one witnessing lateral neighbour first, then expand j.
+- **Premise, checked against the R10.3 definition** (r48/check48.py builds ε₂ exactly this way):
+  - ε^(2,base)_{cj} = Σ_{z: d(u_c,z)=3} r_j(z)·(#{x ∈ N(z) ∩ N₄(v): f_x(c) ≥ 1} − 2).
+  - For the {a,b} anchor z, r_a(z) = r_b(z) = 1, and the bracket depends on (z,c) only.
+  - So (c,a) and (c,b) carry one shared value u ∈ [−2,2], or both are absent.
+- **Bound.**
+  - The reverse coefficients v at (a,c) and w at (b,c) depend on (t,a) and (t,b). They are left free in [−2,2], possibly 0, which is conservative.
+  - Set x = (u+v)/2 and y = (u+w)/2. Then f = (6/5)(x²+y²) − (3/5)xy is convex, so the maximum is at a corner: 36/5, at (2,2,2).
+  - With u absent the maximum is ≤ 3. So the anchor-edge charge is √(36/5) = 6/√5 (was √12). ∎
+- **Margins** (`r48/hmub482.py` → `/var/tmp/e934/r49_m1p0_482.pkl`): 2,361 cp2=1, λ₂>0 columns are lowered, each ≤ its 48.1 value (asserted). Every other column is identical to 48.1.
+- **Graph check** (r48/check48.py, which writes check482.log): 5 random girth-≥6 graphs, 841 roots with anchor-lateral edges. ‖P₀ sym ε₂base‖ ≤ 2√(6/5)·e₁₁ + (6/√5)·e_anc: **0 violations**. The 48.1 checks rerun with 0 violations.
+- **LP** (48.1 inputs with 48.2 margins): **+12.1967, unchanged.** The support is the same: 90036, plus 267189/268789/220384/126295 at margin 0. As Peter and Cleveland predicted, 48.2 cannot reach 90036 (N_ε = 0), and the λ₂>0 rows aren't binding.

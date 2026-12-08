@@ -13,7 +13,7 @@ _B=np.array([[1.0 if a in q else 0.0 for q in PR] for a in range(6)]).T; _Q,_=np
 def p0sym(D):
     d=np.array([(D[i][j]+D[j][i])/2 for i,j in PR],float); pr=d-_Q@(_Q.T@d); return float(math.sqrt(2)*np.linalg.norm(pr))
 def run(G,name):
-    tests=v1=v2=vb=skip=0; tight1=tight2=0.0; byc=[0,0,0]
+    v3=[0]; na=[0]; tests=v1=v2=vb=skip=0; tight1=tight2=0.0; byc=[0,0,0]
     for v in G:
         if len(G[v])!=6: continue
         d,L=bfs(G,v)
@@ -46,13 +46,13 @@ def run(G,name):
                     E1[i][j]-=r[z][j]*lam
                     if hasl: E2[i][j]+=r[z][j]*bs
         l1=sum(abs(E1[i][j]) for i in range(6) for j in range(6))
-        a1=p0sym(E1); a2=p0sym(E2); b1=math.sqrt(0.3)*l1; b2=2*math.sqrt(1.2)*e11+math.sqrt(12)*e_anc
-        tests+=1; byc[len(anc)]+=1; v1+=a1>b1+1e-9; v2+=a2>b2+1e-9
+        a1=p0sym(E1); a2=p0sym(E2); b1=math.sqrt(0.3)*l1; b2=2*math.sqrt(1.2)*e11+math.sqrt(12)*e_anc; b2b=2*math.sqrt(1.2)*e11+math.sqrt(36/5)*e_anc
+        tests+=1; byc[len(anc)]+=1; v1+=a1>b1+1e-9; v2+=a2>b2+1e-9; v3[0]+=a2>b2b+1e-9; na[0]+=(e_anc>0)
         if b1>0: tight1=max(tight1,a1/b1)
         if b2>0: tight2=max(tight2,a2/b2)
     print(name,"roots",tests,"by cp2",byc,"skipped(anchor-anchor lateral)",skip,"viol eps1",v1,"viol eps2",v2,"base>2",vb,
-          "max ratio eps1 %.3f eps2 %.3f"%(tight1,tight2),flush=True)
-    return v1+v2+vb
+          "max ratio eps1 %.3f eps2 %.3f"%(tight1,tight2),"| 48.2: roots with anchor-lateral edges",na[0],"viol(6/sqrt5)",v3[0],flush=True)
+    return v1+v2+vb+v3[0]
 if __name__=="__main__":
     tot=0
     for n,seed in [(1500,1),(2000,2),(2500,3),(3000,4),(4000,5)]:
