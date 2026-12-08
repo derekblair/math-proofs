@@ -36,13 +36,22 @@ if HSPLIT:
 n=len(idx)
 # round 51: STRICT[k] = the current mu[k] comes from a kill (stage2f kill => m < mu strictly); stage-1 values (M1, M1^h) are not strict.
 STRICT=np.array([ST.get(int(i))=='killed' for i in idx])
+# round 52: exact rational mu (MUQ) and provenance (PROV) tracked in parallel with the float mu; asserted to agree.
+from fractions import Fraction as _Fr
+def _base(i):
+    if ST.get(i)=='killed': return (_Fr(int(MUB[i])),'R38') if MUB.get(i) is not None else (_Fr(0),'KILL0')
+    return (_Fr(M1[i]),'M1')
+MUQ=[];PROV=[]
+for k,i in enumerate(idx):
+    q,pv=_base(int(i)); assert float(q)==float(mu[k]), ('base mu mismatch',i); MUQ.append(q); PROV.append(pv)
 # round 42: sharpened per-root margins for stage-2 survivors (r42/sharpen42.py), applied as mu <- min(mu, Mub_sharp)
 if os.environ.get('MUBPOS') and os.path.exists(os.environ['MUBPOS']):
     SH=pickle.load(open(os.environ['MUBPOS'],'rb')); pos={}; nsh=0
     for k,i in enumerate(idx): pos.setdefault(int(i),[]).append(k)   # round 43: all h-copies of a profile
     for i,v in SH.items():
         for k in pos.get(i,[]):
-            if v[0]!='killed-at-0' and v[0]<mu[k]: mu[k]=v[0]; nsh+=1; STRICT[k]=True
+            if v[0]!='killed-at-0' and v[0]<mu[k]:
+                assert v[0]==int(v[0]); mu[k]=v[0]; nsh+=1; STRICT[k]=True; MUQ[k]=_Fr(int(v[0])); PROV[k]='MUBPOS'   # Lemma 49.3 with s=-t
     print("MUBPOS applied to",nsh,"profiles",flush=True)
 # round 47: h-aware stage-1 margin (Lemma 47.1, r47/hmub47.py): at h<=1 the eps^(3,base) norm is 4, not 4 sqrt2, so
 # mu[(p,h)] <- min(mu, M1^h(p)).  Unconditional.  M1^2 == M1 (merged h reproduces r27 exactly).
@@ -50,7 +59,7 @@ if os.environ.get('HMUB') and HSPLIT:
     HM=pickle.load(open(os.environ['HMUB'],'rb')); nh=0
     for k,i in enumerate(idx):
         v=HM.get((int(i),int(HH[k])))
-        if v is not None and float(v)<mu[k]: mu[k]=float(v); nh+=1; STRICT[k]=False
+        if v is not None and float(v)<mu[k]: mu[k]=float(v); nh+=1; STRICT[k]=False; MUQ[k]=_Fr(v); PROV[k]='HMUB'
     print("HMUB applied to",nh,"columns",flush=True)
 # round 49: negative Mub for stage2-killed profiles (r49/neg49.py, refine38 logic: stage2f kills at lhs+s => Mub = -s).
 if os.environ.get('MUBNEG'):
@@ -58,7 +67,7 @@ if os.environ.get('MUBNEG'):
         NG=pickle.load(open(fn,'rb')); nn=0
         for k,i in enumerate(idx):
             v=NG.get(int(i))
-            if v is not None and isinstance(v[0],(int,float)) and v[0]<mu[k]: mu[k]=float(v[0]); nn+=1; STRICT[k]=True
+            if v is not None and isinstance(v[0],(int,float)) and v[0]<mu[k]: assert v[0]==int(v[0]); mu[k]=float(v[0]); nn+=1; STRICT[k]=True; MUQ[k]=_Fr(int(v[0])); PROV[k]='MUBNEG'
         print("MUBNEG",fn,"applied to",nn,"columns",flush=True)
 c6=np.array([P[i]['cp2']+3*P[i]['cp3'] for i in idx]); ee=np.array([P[i]['e'] for i in idx])
 def nm(c,m): return sum(v for t,v in c.items() if t[1]==m)
@@ -212,6 +221,6 @@ if res.status==0:
     print("SUPPORT_C6POS",','.join(str(idx[j]) for w,j in sup if c6[j]>=1))
     tag=os.environ.get('TAG','x')
     if os.environ.get('DUMPLP'):   # round 51: everything an exact dual check needs
-        pickle.dump(dict(M=M.tocsr(),lo=lo,hi=hi,c=c,xb=xb,n=n,NV=NV,nL=nL,ngp=ngp,groups=[groups[k] for k in G],idx=idx,mu=mu,strict=STRICT,
+        pickle.dump(dict(M=M.tocsr(),lo=lo,hi=hi,c=c,xb=xb,n=n,NV=NV,nL=nL,ngp=ngp,groups=[groups[k] for k in G],idx=idx,hh=HH,mu=mu,strict=STRICT,muq=MUQ,prov=PROV,
                          yeq=res.eqlin.marginals,yub=res.ineqlin.marginals,eq=eq,ub_=ub_,lb_=lb_,obj=-res.fun),open(os.environ['DUMPLP'],'wb'))
     pickle.dump(dict(F=sorted(F),split=sorted(SPLIT),obj=-res.fun,x=res.x[:n],idx=idx,xall=res.x,G=G,LSET=LSET,HH=HH,nL=nL,yeq=res.eqlin.marginals,yub=res.ineqlin.marginals,mu=mu,strict=STRICT),open('/var/tmp/e934/r41_lp_%s.pkl'%tag,'wb'))
