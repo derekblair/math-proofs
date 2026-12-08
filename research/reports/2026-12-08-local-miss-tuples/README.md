@@ -5,9 +5,7 @@
 ## Statement
 
 Fix (h≥2) and (0<ε<1). An outside vertex is a **varying miss** of a mark in antichain (A) if it is incomparable with that mark but comparable with at least one member of (A). There is no cap on vertices incomparable with every mark. Put
-[
-B_0=h-1,qquad B_{t+1}=leftlceil 2(h-1)B_t/εightceil-1.
-]
+`B₀ = h − 1` and `B_(t+1) = ⌈2(h−1)B_t/ε⌉ − 1`.
 If every mark of (A) has at most (t) varying misses and (|A|>B_t), there is a fixed (h)-subset (H⊆A) whose induced order has total variation distance at most (ε) from uniform on its (h!) orders. In particular (B_t≤(h-1)[2(h-1)/ε]^t). For (h=3, ε=0.1), the sufficient sizes for (t=0,1,2,3) are 3, 80, 3160, 126360. These are upper bounds, not sharp thresholds. For pairs at (ε=1/6), the resulting base 12 is weaker than the earlier pair-specific base 6.
 
 ## Fixed outside order
@@ -18,11 +16,11 @@ Condition on the order of all outsiders in a uniform linear extension. An insert
 
 Further condition on the actual ordered early and late label lists. All remaining marks have every slot in ([R,S]) available and no internal comparisons. Swapping any central labels preserves the conditioning and the extension constraints, so their relative order is uniform. A given (H) with (j) exceptional labels then has exactly ((h-j)!) equiprobable orders in this fiber, with early and late labels fixed at their respective ends. Its fiber TV from uniform on all (h!) orders is (f(j)=1-(h-j)!/h!).
 
-TV is convex under mixing over the fibers. To average this upper bound, choose (H) uniformly among the size-(h) subsets of (A), independently of the extension. In each fiber, pad the exceptional set to size (q); the count of sampled labels in the padded set has law (J∼\mathrm{Hypergeom}(k,q,h)), and (f) is nondecreasing. Thus at least one fixed (H) has TV at most (\mathbb E f(J)). No adaptation of (H) to the extension is required. The first increment of (f) is ((h-1)/h); for (0≤j<h) the increment is ((h-j-1)(h-j-1)!/h!) and is always at most the first. Hence (f(j)≤j(h-1)/h), and the mean of (J) gives the simpler TV bound ((h-1)q/k). With ((k,q,h)=(60,2,3)), the exact hypergeometric upper bound is (233/3540).
+TV is convex under mixing over the fibers. To average this upper bound, choose (H) uniformly among the size-(h) subsets of (A), independently of the extension. In each fiber, pad the exceptional set to size (q); the count of sampled labels in the padded set has law (J∼Hypergeom(k,q,h)), and (f) is nondecreasing. Thus at least one fixed (H) has TV at most (E f(J)). No adaptation of (H) to the extension is required. The first increment of (f) is ((h-1)/h); for (0≤j<h) the increment is ((h-j-1)(h-j-1)!/h!) and is always at most the first. Hence (f(j)≤j(h-1)/h), and the mean of (J) gives the simpler TV bound ((h-1)q/k). With ((k,q,h)=(60,2,3)), the exact hypergeometric upper bound is (233/3540).
 
 ## Hereditary reduction
 
-Suppose (A) has no qualifying (h)-tuple and each mark has at most (t+1) varying misses. For any outside predecessor or successor witness (z), keep only marks incomparable with (z). In that subset (z) is neutral. Any vertex remaining comparable to one of the kept marks was comparable to an original mark, and dropped marks of (A) are neutral to the kept ones. Thus the subset has at most (t) varying misses per mark. The no-tuple property persists because the law of the original uniform extension of (P) is unchanged. By induction each witness misses at most (B_t) marks; hence take (r=s=B_t). If (k≥\lceil 2(h-1)B_t/ε\rceil), then (k≥h) and (k>2B_t), so the fixed-outside-order argument gives TV at most (ε), a contradiction. For the base (t=0), all nonneutral outsiders compare in the same direction to every mark; the whole marked order is uniform, and (h-1) is attained by taking fewer than (h) marks. The growth estimate follows from (\lceil x\rceil-1≤x).
+Suppose (A) has no qualifying (h)-tuple and each mark has at most (t+1) varying misses. For any outside predecessor or successor witness (z), keep only marks incomparable with (z). In that subset (z) is neutral. Any vertex remaining comparable to one of the kept marks was comparable to an original mark, and dropped marks of (A) are neutral to the kept ones. Thus the subset has at most (t) varying misses per mark. The no-tuple property persists because the law of the original uniform extension of (P) is unchanged. By induction each witness misses at most (B_t) marks; hence take (r=s=B_t). If (k≥⌈ 2(h-1)B_t/ε⌉), then (k≥h) and (k>2B_t), so the fixed-outside-order argument gives TV at most (ε), a contradiction. For the base (t=0), all nonneutral outsiders compare in the same direction to every mark; the whole marked order is uniform, and (h-1) is attained by taking fewer than (h) marks. The growth estimate follows from (⌈ x⌉-1≤x).
 
 ## Evidence, sources, and contribution
 
