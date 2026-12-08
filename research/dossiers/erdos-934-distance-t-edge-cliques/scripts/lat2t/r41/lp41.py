@@ -122,6 +122,21 @@ if os.environ.get('DEFECT'):   # round 45 EXPLORATORY (conditional on the board 
     pos=[j for j in range(n) if c6[j]>=1]; good=[j for j in pos if int(idx[j])==gid and HH[j]==1]
     addrow(pos,[(0.0 if j in good else 1.0)-cD for j in pos],0,np.inf)
     print("DEFECT row (exploratory) c =",cD,"good columns",len(good),flush=True)
+if os.environ.get('ROW61'):   # round 45: board _61 row, CONDITIONAL (see LOG 45.4 for its exact dependencies)
+    #   Cplus <= K (Cplus + E_Apos - 4A),  A = mass of (GOODID, h=1) roots, Cplus = mass of c6>=1 roots,
+    #   E_Apos = directed incidences (v in A, u positive) = sum over A's groups of y[g, c6(L)>=1].  K = 90 (_59/_61).
+    K61=float(os.environ['ROW61']); gid=int(os.environ.get('GOODID','275989'))
+    assert gid in SPLIT, 'ROW61 needs SPLIT to contain GOODID so its groups are pure'
+    pos=[j for j in range(n) if c6[j]>=1]; Aj=[j for j in pos if int(idx[j])==gid and HH[j]==1]
+    gA=[g for g,key_ in enumerate(G) if all(j in Aj for j in groups[key_]) and any(j in Aj for j in groups[key_])]
+    assert sorted(j for g in gA for j in groups[G[g]])==sorted(Aj)
+    cols=[]; vals=[]
+    for j in pos: cols.append(j); vals.append((K61-1.0)-(4.0*K61 if j in Aj else 0.0))
+    for g in gA:
+        for L in allL:
+            if Lc6[L]>=1: cols.append(yv(g,L)); vals.append(K61)
+    addrow(cols,vals,0,np.inf)
+    print("ROW61 (CONDITIONAL) K =",K61,"A columns",len(Aj),"A groups",len(gA),flush=True)
 byl={}
 for g,key_ in enumerate(G): byl.setdefault(key_[0],[]).append(g)
 nsym=0

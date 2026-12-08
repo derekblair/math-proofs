@@ -1558,3 +1558,36 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
 
 ### 45.3 IP without R43
 - gb **63 (no R43) finished: 1270/1270 subproblems certified.** `verify37.check_profile` returns ok (1293 leaves, 0 empty), and the profile matches ip[63]. Copied to `r40/certs/ip_063.json.gz` (SHA256SUMS). 99 (no R43) also finished; see 45.4 for its verification.
+
+### 45.4 Board _52–_63: the _61 defect row (CONDITIONAL), its dependencies, G24 (17:05 PST)
+- **The row (Cleveland _61, linearisation checked in _63).** Cplus ≤ 90·(Cplus + E_Apos − 4A).
+  - A is the mass of (275989, h=1) roots, and Cplus is the mass of all c6 ≥ 1 roots.
+  - E_Apos is the number of directed (v ∈ A, u positive) incidences, i.e. y over A's groups at labels with c6 ≥ 1.
+  - Implemented as `lp41.py ROW61=90` with SPLIT=275989, so A's groups are pure; the script asserts this.
+- **STATUS: CONDITIONAL.** Exact dependencies:
+  - (D1) cross-to-SDR: _49, with _52/_57 deriving cross from perfect C1, C2.
+  - (D2) the radius-3 perfect-ball lemma (_53, reviewed in _56).
+  - (D3) the count: two perfect neighbours per bad hexagon (_58), mixed-bad B′ ≤ 2D (_59/_62), giving D ≥ Cplus/90.
+  - (D4) the roster facts (i) and (ii) below.
+  - (D5) D ≤ Cplus + E_Apos − 4A (_61/_63).
+- **Solve (HSPLIT, TYPEX, 159 certified kills, MUBPOS; with and without SP44): max Σπ·Mub = +36.5781, unchanged. Not ≤ 0.**
+  - The LP leaves the D = 0 support at no cost. It moves a third of the mass to **275989 at h=2**, which has the same Mub 113 and is IP-feasible: 275989-h1 0.232 and 275989-h2 0.116.
+  - Here A2 = A1/2, i.e. every pair of meeting hexagons shares a 2-path (P1 = 0, all ℓ = 2).
+  - Neighbour labels: every positive root has 3 c6=0 neighbours, 2 positive h1 neighbours and 1 positive h2 neighbour. That holds for the h1 and the h2 roots alike.
+  - The h2 defects make up D = Cplus/3 ≫ Cplus/90, so the row is slack. The same thing happens with the plain floor of 45.2 for every c up to 0.2.
+- **So the defect row cannot bite while 275989-h2 is a free alternative with the same margin.**
+  - Next: the analogue of the dual argument for the ℓ=2 world. There each hexagon meets exactly 2 others (dual 2-regular, "necklaces"). An h2 interior vertex c has 2 cycle edges and one off-cycle positive neighbour c′, also h2: both its (3,3,4,1) double the same fresh branch c′, and c′'s two doubling hexagons share z–c′–z′.
+  - Alternatively, sharpen Mub for 275989 at h=2 separately.
+- **Dependency checks done here (b).**
+  - **Roster (D4), checked on all 276,472 profiles:** cp2 ≤ 2 and cp3 ≤ 1, never both (0 violations); max c6 = cp2 + 3cp3 = 3; max P = 2. Profiles carry only cp2 and cp3, so p ≥ 4 antipodes do not occur (p = 4 alone would give P ≥ 3).
+  - **Lemma 45.1 (≤3 hexagons; the case split for B ≤ 3D and B′ ≤ 2D).** In girth 6, c6(w) = Σ_t C(p_t, 2) over the antipodes t, and P(w) = Σ_t (p_t − 1) ≤ 2. Either every p_t ≤ 2 and at most two have p_t = 2, so c6 ≤ 2. Or exactly one has p_t = 3, all others have p ≤ 1, and c6 = 3, with all three hexagons in that theta. So every vertex lies on at most 3 hexagons, and on at most 2 outside its theta (0 for a theta endpoint), which is (i) and (ii) of _62.
+    - Theta interior vertices: each lies on 2 of the 3 theta hexagons, which share both of its theta edges, so h = 2 and the vertex is not good. That is _59's "entirely bad". The cases are complete because P ≤ 2 admits no other antipode multiset.
+  - **(D1), steps of _57, corroborated in the vertex-level WORLD model (`r45/same45.py`, exploratory).** With the (3,3,4,1) at y1, doubling u0: INFEASIBLE; doubling its own private branch 1 (SAME): INFEASIBLE; doubling branch 2: FEASIBLE (cross). Both (3,3,4,1) on one anchor: INFEASIBLE (45.1). That matches _57 steps 2, 3 and 4 and my 44.4 derivation.
+  - (D2) and (D3) are the board's hand proofs, reviewed in _56/_58–_62. I re-read them and found no gap, but have not formalised them in code.
+- **(c) G24 (`r45/g24cross45.py`, networkx, exploratory).** Rebuilt from `/workspace/research/dual-check/build.py`: 8 assignments, H with 24 vertices, 36 edges, girth 6 and 8 hexagons.
+  - For each vertex v, I tested the structure forced by cross at v (_49/_55): the hexagon C4 through y1–x1 shares a1y1 with C1 and x1z2 with C3 (u2's other hexagon), with z2 ~ b2; symmetrically on the C2 side.
+  - **0 of 24 vertices pass, on either side.** That is consistent with _51 (every dual square has exactly 3 crossings, so none has 4).
+  - By _57 contraposed, no vertex of G24 can have all of C1 ∪ C2 good. Exact support breaks at every vertex, not only at the uncrossed edges.
+  - Caveat: G24 is only the cubic H. The 6-regular G around it (N4 types, the (3,3,4,1) positions) is not determined, so a G-level profile cannot be computed on G24 itself.
+- **IP without R43: 63 and 99 verified** (verify37 check_profile: 63 ok with 1293 leaves; 99 ok with 1904 leaves; profiles match). Both are copied to `r40/certs` (SHA256SUMS OK). **Without R43: 188/191. With R43: 191/191.**
+- **Bound +36.58 (also with the CONDITIONAL _61 row). 1299 OPEN. No claim.**
