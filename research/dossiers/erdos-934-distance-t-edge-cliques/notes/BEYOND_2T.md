@@ -2092,3 +2092,26 @@ Observation: many kills have **zero** window tuples, i.e. they die on the balanc
 **Full run** (`r53/run53.py`) covers every kill the r52c certificate depends on: live MUBNEG at their s, live KILL0 at s = 0 with the recording file's kind, and live MUBPOS at s = −t. That is 3,605 distinct (profile, s, kind) jobs.
 - Run settings: fp e87d3460…, 2 workers, `prlimit --as=8000000000`, OMP_NUM_THREADS=1, output /var/tmp/e934/r53_certs/certs.jsonl.
 - It is resumable (rerun skips finished jobs and refuses a foreign fp) and was started at 19:46 PST.
+
+### 53.3 Full stage2 kill-certificate run and full standalone verification (finished Dec 8 2026)
+
+**Recording** (`r53/run53.py`, fp e87d3460d599a638948f658e; finished 00:01 PST). Results:
+- 3,605 certificates (3,478 s2f and 127 s2e), 0 errors, no certificate refused for a capped exists-search;
+- 294,698 window-passing outer tuples, 70,807 recorded trees; 2,354 certificates have no tree at all, so they die on the window lemmas alone;
+- file: certs.jsonl, 26.9 MB raw, sha256 b6e0f599…; committed gzipped as `r53/certs53.jsonl.gz` (0.73 MB, sha256 0c649f8a…);
+- sizes: tree bytes total 29.4 MB, largest one 1.28 MB;
+- cost: 8.4 CPU-h to record, against the 4 CPU-h estimate in 52.5.
+
+**Verification** (`r53/vrun53.py`, vleaf53 on every certificate, 4 workers, resumable). Results:
+- **3,605/3,605 PASS, 0 failures**; verification took 5.2 CPU-h;
+- the verifier's totals equal the recorder's: 294,698 tuples, 70,807 trees; it also made 67,593 leaf searches, and 223,891 tuples died at their root;
+- the verdicts are in `r53/verdicts53.jsonl.gz` (per-certificate line sha, tuple, tree and leaf counts);
+- **coverage:** every (profile, s) kill the r52c LP export depends on (3,605 of them: live MUBNEG, MUBPOS at −t, and KILL0 at 0) has a PASSing certificate.
+
+**What this does and does not establish.** It replaces "the stage2e/2f search said killed" with an independently re-enumerated, exact-arithmetic check of every enumerated case. It does *not* cover:
+- the stage-1 inputs in each header (LB0, resid, other, N_ε, ℓ), which are taken from r21/r22 code and are cited rather than re-derived;
+- the coverage of the enumeration, i.e. that (parts, placements, L-vectors, spots, weights, M) exhausts all configurations (the relaxation lemma);
+- the BALANCE_23 window and contrast lemmas that the verifier re-implements;
+- the validity of the LP rows or the model.
+
+No reviewer has looked at vleaf53. No closure claim.
