@@ -50,6 +50,14 @@ if os.environ.get('HMUB') and HSPLIT:
         v=HM.get((int(i),int(HH[k])))
         if v is not None and float(v)<mu[k]: mu[k]=float(v); nh+=1
     print("HMUB applied to",nh,"columns",flush=True)
+# round 49: negative Mub for stage2-killed profiles (r49/neg49.py, refine38 logic: stage2f kills at lhs+s => Mub = -s).
+if os.environ.get('MUBNEG'):
+    for fn in os.environ['MUBNEG'].split(','):
+        NG=pickle.load(open(fn,'rb')); nn=0
+        for k,i in enumerate(idx):
+            v=NG.get(int(i))
+            if v is not None and isinstance(v[0],(int,float)) and v[0]<mu[k]: mu[k]=float(v[0]); nn+=1
+        print("MUBNEG",fn,"applied to",nn,"columns",flush=True)
 c6=np.array([P[i]['cp2']+3*P[i]['cp3'] for i in idx]); ee=np.array([P[i]['e'] for i in idx])
 def nm(c,m): return sum(v for t,v in c.items() if t[1]==m)
 n4=np.array([nm(c,4) for c in TC]); n1=np.array([nm(c,1) for c in TC])

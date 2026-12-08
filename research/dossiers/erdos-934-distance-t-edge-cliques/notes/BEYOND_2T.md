@@ -1761,3 +1761,18 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
 - **Margins** (`r48/hmub482.py` → `/var/tmp/e934/r49_m1p0_482.pkl`): 2,361 cp2=1, λ₂>0 columns are lowered, each ≤ its 48.1 value (asserted). Every other column is identical to 48.1.
 - **Graph check** (r48/check48.py, which writes check482.log): 5 random girth-≥6 graphs, 841 roots with anchor-lateral edges. ‖P₀ sym ε₂base‖ ≤ 2√(6/5)·e₁₁ + (6/√5)·e_anc: **0 violations**. The 48.1 checks rerun with 0 violations.
 - **LP** (48.1 inputs with 48.2 margins): **+12.1967, unchanged.** The support is the same: 90036, plus 267189/268789/220384/126295 at margin 0. As Peter and Cleveland predicted, 48.2 cannot reach 90036 (N_ε = 0), and the λ₂>0 rows aren't binding.
+
+### 49.2 STOP: an unreviewed LP run reached bound ≤ 0 (−0.0000). NOT A CLAIM.
+- **What ran.** Negative Mub bounds for stage-2-killed LP columns (`r49/neg49.py`, the same logic as r38/refine38.py: if stage2f kills with lhs replaced by lhs + s, Mub = −s). These columns had defaulted to Mub 0.
+  - Original R10 N_ε (NEPS=old). Integer grid; step 1 for the first ~900 profiles, then step 50 with TL 30 s. A timeout counts as not killed.
+  - Bulk over the 3,657 live columns with M1 ≥ 0 is still running (resumable pickle /var/tmp/e934/r49_negA.pkl). 1,235 columns had a negative value at the snapshot.
+- **Findings.**
+  - The margin-0 partners of 90036/71638 have true stage-2 bounds of about −1000 to −2000 (e.g. 268789 −1004, 267189 −1454, 220384 −1572).
+  - With those, plus HMUB = 47.x/48.1/48.2: the LP gives **max Σπ·Mub = −0.0000**. The support is all Mub-0 columns (219070, 89542, 127521, 123786, 245652, …), and 90036 and 71638 have left it.
+  - Interim loop (step 1, 47.x only): 18.31 → 14.96 over 12 iterations.
+- **Stopped here as instructed. Not checked, not claimed.** Open points before any claim:
+  - (i) independent review of the negative-Mub (refine38) step: stage2f kill at lhs+s ⇒ per-root contribution < −s;
+  - (ii) the optimum is exactly 0, not < 0, so whether 0 suffices depends on strictness of the remaining Mub-0 columns and on the bulk finishing;
+  - (iii) stage2f has no certificates (only IP kills are certified), so a claim would need certified stage-2 kills or an equivalent check;
+  - (iv) reproducibility of the snapshot pickle.
+- 1299 still OPEN.
