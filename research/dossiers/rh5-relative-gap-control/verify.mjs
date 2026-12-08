@@ -10,12 +10,16 @@ function oracle(cells,information,target) {
  return [...tables.values()].reduce((s,t)=>s+Math.max(...t.values()),0);
 }
 function disjoint(values){const a=[...new Set(values)].sort((a,b)=>a-b);return a.slice(1).every((t,i)=>t-a[i]>2*W);}
-let count=0, lead=L, tail=L, clear=L;
+let count=0, lead=L, tail=L, clear=L, unaligned=0;
 for(const [p,q] of scales) {
  const a=shifts.map((shift,id)=>{
   const c=[];
   for(let i=0;i<m;i++)for(let j=0;j<m;j++)for(let swap=0;swap<2;swap++){
-   const x=p*(900+i*400)/q, y=p*(3500+shift+j*400)/q, du=p*sourceDuration/q;
+   const x0=p*(900+i*400)/q, y0=p*(3500+shift+j*400)/q;
+   const dist=t=>Math.min(t%100,100-t%100), phase=q===2?50:0;
+   if(dist(x0)>W||dist(y0)>W)unaligned++;
+   const x=x0+phase, y=y0+phase, du=p*sourceDuration/q;
+   assert(x%100===0&&y%100===0&&dist(y-x)===0);
    assert(Number.isInteger(x)&&Number.isInteger(y)&&x>W&&y+du+W<L);
    assert(y-x-du>W); lead=Math.min(lead,x);tail=Math.min(tail,L-y-du);clear=Math.min(clear,y-x-du);
    c.push({x,y,d:y-x,swap,A:swap?y:x,B:swap?x:y});
@@ -37,7 +41,8 @@ for(const [p,q] of scales) {
  });
  assert([...a[0]].every(d=>[...a[1]].every(e=>Math.abs(d-e)>2*W)));
 }
-assert.deepEqual([count,lead,tail,clear],[192,450,1400,250]);
+assert.deepEqual([count,lead,tail,clear],[192,500,1400,250]);
+assert.equal(unaligned,64);
 let grids=0;
 function subsets(n,k,i=0,t=[]){
  if(k===0)return [t];if(i===n)return [];
