@@ -137,6 +137,20 @@ if os.environ.get('ROW61'):   # round 45: board _61 row, CONDITIONAL (see LOG 45
             if Lc6[L]>=1: cols.append(yv(g,L)); vals.append(K61)
     addrow(cols,vals,0,np.inf)
     print("ROW61 (CONDITIONAL) K =",K61,"A columns",len(Aj),"A groups",len(gA),flush=True)
+if os.environ.get('ROW9048'):   # round 46: board _67/_68/_71 refinement, CONDITIONAL (_53/_56, _66/_69, _70/_71, roster (i)/(ii)):
+    #   Cplus <= Ks (Cplus - H1) + Kh (H1 - A + E_Apos - 3A),  H1 = mass of c6=2, h=1 roots (structural h1), Ks=90, Kh=48.
+    Ks,Kh=[float(t) for t in os.environ['ROW9048'].split(',')]; gid=int(os.environ.get('GOODID','275989'))
+    assert gid in SPLIT
+    pos=[j for j in range(n) if c6[j]>=1]; Aj=set(j for j in pos if int(idx[j])==gid and HH[j]==1)
+    H1j=set(j for j in pos if c6[j]==2 and HH[j]==1)
+    gA=[g for g,key_ in enumerate(G) if groups[key_] and all(j in Aj for j in groups[key_])]
+    cols=[];vals=[]
+    for j in pos: cols.append(j); vals.append(Ks-1.0-(Ks-Kh if j in H1j else 0.0)-(4*Kh if j in Aj else 0.0))
+    for g in gA:
+        for L in allL:
+            if Lc6[L]>=1: cols.append(yv(g,L)); vals.append(Kh)
+    addrow(cols,vals,0,np.inf)
+    print("ROW9048 (CONDITIONAL)",Ks,Kh,"A",len(Aj),"H1",len(H1j),flush=True)
 byl={}
 for g,key_ in enumerate(G): byl.setdefault(key_[0],[]).append(g)
 nsym=0
