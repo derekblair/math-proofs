@@ -1827,3 +1827,34 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
   - (a) the bulk run finishes (~2,100 of 2,754 profiles left as of this entry, several hours);
   - (b) Peter's exact route: a rational LP rebuild with a pinned roster, an exact dual, and a feasibility check on the optimal face with certified-strict columns set to zero. On top of that, stage2f leaf certificates (open point iii).
 - 1299 OPEN. No claim. The PR body is unchanged.
+
+## Round 51 (from 18:57 PST): fingerprinting, exact-route scoping (no claim)
+
+### 51.1 Fingerprinting (board _103 hazard)
+- `r49/fp49.py` computes a fingerprint over sha256 of:
+  - the roster pickle (r21_prof4.pkl);
+  - the stage-1/2 sources (g6_stage1, g6_stage2, stage1_beta, exactdeg, g6_stage2f, balance23), plus hmub47p0/hmub48 if NEPS=new;
+  - NEPS, (kp,a2,a3,β), and a semantics tag for the neg49 shift rule.
+- neg49 stamps `__fp__` on new outputs and refuses to merge into an output with a different or missing fingerprint. loop50 refuses to combine bulk and chase files whose fingerprints differ.
+- The running bulk job is untouched (it holds the old code in memory).
+- **Post hoc** (`r49/verify51.py`): random numeric entries are re-killed at exactly the recorded s with NEPS=old, and only then is a stamped copy written.
+  - Chase file: 8/8 re-killed.
+  - Bulk snapshot (1,798 entries): 12/12 re-killed.
+  - Stamp: 9cbe03cb43992d44770cdb9e.
+  - The stage-1/2 sources are unchanged since commit 2170961 (round 24).
+
+### 51.2 Strictness split (scoping step 1 of Peter's exact route)
+- lp41 now tracks STRICT[k], meaning μ[k] came from a kill:
+  - strict sources: the stage-2 kill default, MUBPOS sharpening, and MUBNEG;
+  - non-strict sources: M1 and M1^h (HMUB), which are stage-1 values with m ≤ μ.
+- **Argument shape** (to be certified, not a claim): for any feasible π, Σπm ≤ Σπμ ≤ LP_max.
+  - If π puts mass on a strict column, the first inequality is strict.
+  - If not, π is feasible for the restricted LP with strict columns zeroed.
+  - So LP_max ≤ 0 together with max(restricted LP) < 0 gives Σπm < 0, against Σ m ≥ 0.
+- **Restricted LP** (NONSTRICT=1; inputs: bulk snapshot fp + chase + HMUB 47/48 + MUBPOS + killfile + TYPEX): 3,191 strict columns zeroed out of 182,600. **max = −0.8119** (HiGHS, floating point). Support: 163620 (Mub −1.0), 127519 (−0.5).
+- **What certification still needs** (all open):
+  - (a) An exact proof of LP_max ≤ 0 for the full LP. A rounded dual gives only ≤ small ε. The strict kills have no quantified gap, so ε > 0 doesn't suffice. Either an exact rational basis solve is needed, or a quantified gap: re-kill the μ = 0 strict columns at small s > 0 (STEP = 1), so that the full LP becomes ≤ −γ, which a rounded dual can certify.
+  - (b) A rational dual certificate for the restricted LP. Implied box bounds π ≤ 1 and y ≤ 6 absorb rounding.
+  - (c) The stage2f leaf certificates (open point iii).
+  - (d) Pinned hashes of all μ inputs.
+- No claim. 1299 OPEN.

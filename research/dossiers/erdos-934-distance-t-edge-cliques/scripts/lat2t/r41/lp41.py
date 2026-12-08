@@ -34,13 +34,15 @@ if HSPLIT:
     rows=[[r[j] for j in J] for r in rows]
     print("HSPLIT columns",len(J),"cp2=2 profiles with no feasible h (killed per root):",len(HKILL),flush=True)
 n=len(idx)
+# round 51: STRICT[k] = the current mu[k] comes from a kill (stage2f kill => m < mu strictly); stage-1 values (M1, M1^h) are not strict.
+STRICT=np.array([ST.get(int(i))=='killed' for i in idx])
 # round 42: sharpened per-root margins for stage-2 survivors (r42/sharpen42.py), applied as mu <- min(mu, Mub_sharp)
 if os.environ.get('MUBPOS') and os.path.exists(os.environ['MUBPOS']):
     SH=pickle.load(open(os.environ['MUBPOS'],'rb')); pos={}; nsh=0
     for k,i in enumerate(idx): pos.setdefault(int(i),[]).append(k)   # round 43: all h-copies of a profile
     for i,v in SH.items():
         for k in pos.get(i,[]):
-            if v[0]!='killed-at-0' and v[0]<mu[k]: mu[k]=v[0]; nsh+=1
+            if v[0]!='killed-at-0' and v[0]<mu[k]: mu[k]=v[0]; nsh+=1; STRICT[k]=True
     print("MUBPOS applied to",nsh,"profiles",flush=True)
 # round 47: h-aware stage-1 margin (Lemma 47.1, r47/hmub47.py): at h<=1 the eps^(3,base) norm is 4, not 4 sqrt2, so
 # mu[(p,h)] <- min(mu, M1^h(p)).  Unconditional.  M1^2 == M1 (merged h reproduces r27 exactly).
@@ -48,7 +50,7 @@ if os.environ.get('HMUB') and HSPLIT:
     HM=pickle.load(open(os.environ['HMUB'],'rb')); nh=0
     for k,i in enumerate(idx):
         v=HM.get((int(i),int(HH[k])))
-        if v is not None and float(v)<mu[k]: mu[k]=float(v); nh+=1
+        if v is not None and float(v)<mu[k]: mu[k]=float(v); nh+=1; STRICT[k]=False
     print("HMUB applied to",nh,"columns",flush=True)
 # round 49: negative Mub for stage2-killed profiles (r49/neg49.py, refine38 logic: stage2f kills at lhs+s => Mub = -s).
 if os.environ.get('MUBNEG'):
@@ -56,7 +58,7 @@ if os.environ.get('MUBNEG'):
         NG=pickle.load(open(fn,'rb')); nn=0
         for k,i in enumerate(idx):
             v=NG.get(int(i))
-            if v is not None and isinstance(v[0],(int,float)) and v[0]<mu[k]: mu[k]=float(v[0]); nn+=1
+            if v is not None and isinstance(v[0],(int,float)) and v[0]<mu[k]: mu[k]=float(v[0]); nn+=1; STRICT[k]=True
         print("MUBNEG",fn,"applied to",nn,"columns",flush=True)
 c6=np.array([P[i]['cp2']+3*P[i]['cp3'] for i in idx]); ee=np.array([P[i]['e'] for i in idx])
 def nm(c,m): return sum(v for t,v in c.items() if t[1]==m)
@@ -189,6 +191,9 @@ if os.environ.get('TYPEX')=='1':
     print("TYPEX per-root type exclusions applied:",nx_,flush=True); EXCL=EXCL|TX
 EXCL=EXCL|HKILL
 xb=[(0,0) if int(idx[j]) in EXCL else (0,None) for j in range(n)]+[(0,None)]*(NV-n)
+if os.environ.get('NONSTRICT')=='1':   # round 51: restricted LP over non-strict columns only (every strict column forced to 0)
+    xb=[(0,0) if STRICT[j] else xb[j] for j in range(n)]+xb[n:]
+    print("NONSTRICT: strict columns zeroed",int(STRICT.sum()),"of",n,"; non-strict mu>=0:",int(((~STRICT)&(mu>=0)).sum()),flush=True)
 if EXCL: print("WHAT-IF excluded",sorted(EXCL),flush=True)
 eq=(lo==hi); ub_=np.isfinite(hi)&~eq; lb_=np.isfinite(lo)&~eq
 from scipy.sparse import vstack as svstack
@@ -203,4 +208,4 @@ if res.status==0:
     print("SUPPORT_MUPOS",",".join(str(idx[j]) for w,j in sup if mu[j]>0))
     print("SUPPORT_C6POS",','.join(str(idx[j]) for w,j in sup if c6[j]>=1))
     tag=os.environ.get('TAG','x')
-    pickle.dump(dict(F=sorted(F),split=sorted(SPLIT),obj=-res.fun,x=res.x[:n],idx=idx,xall=res.x,G=G,LSET=LSET,HH=HH,nL=nL,yeq=res.eqlin.marginals,yub=res.ineqlin.marginals),open('/var/tmp/e934/r41_lp_%s.pkl'%tag,'wb'))
+    pickle.dump(dict(F=sorted(F),split=sorted(SPLIT),obj=-res.fun,x=res.x[:n],idx=idx,xall=res.x,G=G,LSET=LSET,HH=HH,nL=nL,yeq=res.eqlin.marginals,yub=res.ineqlin.marginals,mu=mu,strict=STRICT),open('/var/tmp/e934/r41_lp_%s.pkl'%tag,'wb'))
