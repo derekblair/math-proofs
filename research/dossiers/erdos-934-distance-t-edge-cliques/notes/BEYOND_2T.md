@@ -1559,7 +1559,7 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
 ### 45.3 IP without R43
 - gb **63 (no R43) finished: 1270/1270 subproblems certified.** `verify37.check_profile` returns ok (1293 leaves, 0 empty), and the profile matches ip[63]. Copied to `r40/certs/ip_063.json.gz` (SHA256SUMS). 99 (no R43) also finished; see 45.4 for its verification.
 
-### 45.4 Board _52–_63: the _61 defect row (CONDITIONAL), its dependencies, G24 (17:05 PST)
+### 45.4 Board _52–_63: the _61 defect row (CONDITIONAL), its dependencies, G24 (16:55 PST)
 - **The row (Cleveland _61, linearisation checked in _63).** Cplus ≤ 90·(Cplus + E_Apos − 4A).
   - A is the mass of (275989, h=1) roots, and Cplus is the mass of all c6 ≥ 1 roots.
   - E_Apos is the number of directed (v ∈ A, u positive) incidences, i.e. y over A's groups at labels with c6 ≥ 1.
