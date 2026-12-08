@@ -2005,3 +2005,29 @@ It makes **no implied-box assumption**. Result: PASS, 459 nonzero λ (393 '=', 5
 - Crossed review of 52.1–52.4.
 
 **No claim; 1299 OPEN.**
+
+### 52.5 Stage2e/2f leaf certificates: design and cost probe (scoping only, not built)
+
+**Design.** Each kill is a finite search. A certificate is the list of every outer tuple (part, placement, L-tuple, special spots, weights, t), each with its death reason:
+- (W) a window or sum infeasibility;
+- (P) a B-prefix with ub(prefix) = None or ub < θ² (with the exact Fraction values);
+- (C) contrasts_ok / leaf_ok / partial_ok failing;
+- (L) a full-B leaf where `exists` fails, or the τ-leaf fails, with the witnessing bound values.
+
+A standalone verifier would then:
+1. re-enumerate the outer tuples with an independent, small enumerator. This is the *coverage* lemma, and it is the part that needs review;
+2. re-evaluate each recorded reason in exact arithmetic;
+3. check that the reasons cover the whole B-tree.
+
+The bound functions maxsumsq, minsumR2, exists and joint_tau have to be re-implemented independently in the verifier.
+
+**Cost probe** (`r49/leafcost52.py`, 14 kills re-run at their recorded s, NEPS=old):
+- 10 random MUBNEG stage2f kills: 0–1,136 B-nodes, 0.0–4.1 s each;
+- 90036 at s = −31: 7,448 B-nodes, 0.4 s;
+- 3 KILL0 stage2e kills: 0–5,568 B-nodes, 35–44 s each. The time goes into the outer enumeration, which the node count does not measure.
+
+**Estimate** for the kills the r52c certificate depends on (3,493 MUBNEG columns, the 9 rekills inside them, 258 KILL0 columns, all distinct profiles):
+- re-run with recording: about 3,500 × ~1 s + 258 × ~40 s ≈ 4 CPU-hours;
+- certificate size scales with the outer-tuple count, which is not yet instrumented. That is the next step: instrument the outer loops in a copy of g6_stage2f/2e, emit JSON per kill for 90036 and the 10 sampled kills, and write the verifier.
+
+The prototype was **not** built this round; Peter's and Cleveland's blockers came first.
