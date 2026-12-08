@@ -1662,7 +1662,7 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
   - h=0: 56/5 (√ = 3.347);
   - h=1: 36/5 (2.683);
   - h=2: 96/5 (4.382, versus 5.657).
-  - cp2=1: (6/5)(2 − λ₂)², versus 2(2 − λ₂)². cp3 is unchanged: its 4 profiles have e = 0, so √6 is exact.
+  - cp2=1: (6/5)(2 − λ₂)², versus 2(2 − λ₂)². cp3 is unchanged here: its 4 profiles have e = 0, so √6 is the exact *raw* (Frobenius) anchor norm. It is not the projected norm, which is √(9/5) (Peter _89), and that is used from Lemma 48.1 on.
 - **Graph check.** In `check47.py`, the explicit orthogonal projection (QR onto span{r1ᵀ + 1rᵀ}) equals the formula on every tested root. On the 2,181 roots with lat = 0 at both anchors, it equals the per-h constant. **0 mismatches.**
 - **Effect.** 275989: M1 = −48.8 at h=0, −97.2 at h=1, and **+25.0 at h=2** (was 113.0). `r47/hmub47p0.py` → `/var/tmp/e934/r47_m1hp0.pkl`. Every value is ≤ M1 (0 exceptions).
 
@@ -1711,7 +1711,7 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
 ### 48.2 Lemma 48.1 (P₀-projected ε^(1) and ε^(2,base); proved, unconditional)
 - **Setting.** Same Minkowski step as 47.2: ‖P₀ sym ε‖ ≤ Σ over pieces of ‖P₀ sym(piece)‖, for any decomposition into pieces.
 - **ε^(1).** It is a signed sum of unit ordered entries E_ij with l1 mass ≤ Π₁. ‖P₀ sym E_ij‖² = p0norm2(d = ½ on one pair) = 3/10. So the ε₁ term becomes √(3/10)·Π₁.
-- **ε^(2,base).** Each entry (i,j) comes from a z in branch j at distance 3 from u_i, has |base| ≤ 2, and is charged to one lateral edge zt with t in branch i. (A same-branch lateral edge would give a C3 or C5.)
+- **ε^(2,base).** Each entry (i,j) comes from a z in branch j at distance 3 from u_i, has |base| ≤ 2, and is charged to one lateral edge zt with t in branch i. **Witness rule (explicit, _94/_95):** for each pair (z,i), fix one witnessing lateral neighbour t of z in branch i, even when there are several, and charge the whole (z,i) contribution to the directed edge z→t. Since r_j(z) ∈ {0,1}, a directed edge then carries at most one coefficient per j ∈ br(z), and nothing is counted twice. (A same-branch lateral edge would give a C3 or C5.)
   - A p=1/p=1 edge carries (i,j) and (j,i). sym gives one pair with |d| ≤ 2, so the norm is ≤ 2√(6/5) (was 2√2).
   - An anchor-lateral edge carries (c,a), (c,b), (a,c), (b,c), with anchor z on {a,b} and t in branch c ∉ {a,b}; c ∈ {a,b} would give a C5. sym gives pairs {a,c}, {b,c} with |d| ≤ 2. The max p0norm2 is 12, at d = (2, −2). So the norm is ≤ √12 (was 4).
   - Hence the ε₂ term becomes 2√(6/5)(e − λ₂) + √12·λ₂. ∎
