@@ -1,0 +1,24 @@
+# Grundy total domination with an arbitrary augmented subdivision core
+
+**Partial result toward the symmetric finite extremal question.** Let H be a connected simple graph on t >= 2 vertices A. Subdivide every edge of H exactly once to create an independent set B. Add an arbitrary simple graph J on A, giving G. Then the Grundy total domination number g(G) is exactly 2t-2, irrespective of J, even if the new graph has four-cycles. Here a step must cover at least one previously uncovered vertex in its **open** neighborhood. Maximally long legal sequences dominate all vertices because G has no isolates.
+
+If G is C4-free, then N <= (g+2)(g+4)/8, with equality precisely when H=K_t and J is a matching (possibly empty). Thus for each even g >= 2 this class attains the conjectural triangular capacity, with nonbipartite equality for every g >= 4. The general symmetric finite bound for arbitrary C4-free graphs with minimum degree two is not proved here. In particular the representation demands that the graph of original subdivided edges is connected and uses every core vertex.
+
+## Exact value
+
+**Lower bound.** First select the subdivision vertices of a growing spanning tree of H: start at one tree edge, then attach one new original vertex per edge until A is covered. These t-1 steps are legal and cover no B vertex. Next, root that tree and select its t-1 nonroot original vertices in descendants-before-ancestors order. Each witnesses the subdivision vertex of its parent edge: neither endpoint was selected previously, and B is independent. Edges of J do not affect these witnesses.
+
+**Upper bound in a broader setting.** Let A be any vertex cover of size t >= 2, and let each vertex of B=V-A have at least two neighbors. For any legal sequence let a,b be the number of its choices in A,B. Each B choice must find a fresh vertex of A. If some earlier A choice has already covered a vertex of A, or if the first B choice covers at least two fresh vertices, then b <= t-1. The latter necessarily happens if the former has not happened by the first B choice. This also holds for b=0. Thus a <= t-1 is sufficient.
+
+If a=t, let u be the last A choice. Every neighbor of u in B has at least one other A neighbor, which was selected earlier. So u must newly cover some v in A, joined to u in J. Vertex v was selected earlier. If any earlier A choice newly covered an A vertex, these two separate A steps reserve at least two distinct A vertices; hence b <= t-2. Otherwise u was already covered when v was selected, since v was adjacent to u but covered no fresh A vertex. As no earlier A choice could have been first to cover u in A, at least one B step precedes v. The first such step covers at least two fresh A vertices because no A step has covered any at that time. Those two first-hit vertices count for only one B step, while v is separately first hit by u, so again b <= t-2.
+
+## Capacity and equality
+
+Simple H gives N=t+|E(H)| <= t(t+1)/2 = (g+2)(g+4)/8, with equality exactly for H complete. When H is complete, two incident edges xy and yz of J give a four-cycle x-y-z-b_xz-x. Conversely, if J is a matching a four-cycle could contain neither two consecutive J edges nor a cycle inside J; a four-cycle involving exactly one subdivision vertex needs two consecutive J edges, and one involving two subdivision vertices needs parallel edges of H. Hence equality among C4-free graphs allows exactly the matchings J. A nonempty matching creates a triangle through any of its edges and the corresponding subdivision vertex. N=6 with degree multiset (2,2,2,2,3,3) is the t=3, one-edge instance.
+
+## Evidence and scope
+
+- Original context: Bresar, Henning and Rall, [Total Dominating Sequences in Graphs, Question 1](https://arxiv.org/pdf/1601.07525). Their question is bipartite; the symmetric extension investigated here is a different question.
+- Dated literature screen (2026-12-08): [Total dominating sequences in trees, split graphs, and under modular decomposition](https://arxiv.org/pdf/1608.06804), Proposition 3.2, gives the general 2*tau vertex-cover upper bound. The upper bound above saves two when the outside vertices have degree at least two; this scoped screen does not establish priority. Earlier project draft #381 treated a single new core edge and gave an explicit star-based equality certificate.
+- Exact tests: node check.cjs (exhaustive labeled connected H and arbitrary J through t=4; each labeled connected H at t=5 with deterministic J samples, including the empty and full graphs). It independently computes g by covered-mask DP, and checks the equality criterion on K_t. These are finite checks, not a proof of the unrestricted symmetric bound.
+- Verification pending: independent written review, Lean replay and axiom audit, human review, broader novelty audit. No new full open-problem solution or priority claim.
