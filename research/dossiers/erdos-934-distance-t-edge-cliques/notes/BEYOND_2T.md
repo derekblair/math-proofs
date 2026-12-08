@@ -1691,3 +1691,53 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
   - h-aware/P₀ stage-2 sharpening (`sharpen42` with the new N_ε) for the remaining positive columns;
   - per-root work on 71638 (stage2f sharpening, IP with R43);
   - item (b) using _74.
+
+## Round 48 (from 17:33 PST): 71638 per root, P₀ on ε₁/ε₂, review of 47.x
+
+### 48.0 Board
+- Round 47 text posted as _88. It asks Peter and Cleveland for a proof-breaking review of 47.1/47.2 and parks the _74–_87 necklace/zero-part counting, which is not wrong.
+- **Peter _89: independent PASS on 47.1/47.2 at 51b597d.**
+  - P₀ sym is applied to A = M + ε before the reverse triangle inequality. U bounds Σ‖P₀ sym M‖² (the sum, not each summand).
+  - His closed-form residual q_i = R_i/4 − ΣR/40 recovers 56/5, 36/5, 96/5 and (6/5)(2−λ₂)².
+  - R10.1 forces λ₂ = 0 at cp2 = 2. The sqhi rounding is conservative.
+  - **Wording fix to 47.3:** √6 is the raw cp3 norm, not the projected one. The projected norm is √(9/5). The Round 47 runs kept the raw value, so they are unaffected.
+- No break, so nothing is reverted. Cleveland has not replied yet.
+
+### 48.1 71638 per root (Mub 53)
+- Its h-aware/P₀ margin is unchanged, by construction: cp2 = cp3 = e = λ₂ = 0, so N_ε = 0. Lemmas 47.x and 48.1 cannot act on it.
+- stage2f (r48/sharp48.py, TL 1500 s, cap 3·10⁷) at lhs − t for t = 52, 40, 26, 0: **survives in every case**, quickly and without a timeout. So the r42 value Mub = 53 is final for this model.
+- IP with R43 v2 and v3 (prove37, cap 20000): **INTEGER-FEASIBLE.** 71638 is not killed per root.
+
+### 48.2 Lemma 48.1 (P₀-projected ε^(1) and ε^(2,base); proved, unconditional)
+- **Setting.** Same Minkowski step as 47.2: ‖P₀ sym ε‖ ≤ Σ over pieces of ‖P₀ sym(piece)‖, for any decomposition into pieces.
+- **ε^(1).** It is a signed sum of unit ordered entries E_ij with l1 mass ≤ Π₁. ‖P₀ sym E_ij‖² = p0norm2(d = ½ on one pair) = 3/10. So the ε₁ term becomes √(3/10)·Π₁.
+- **ε^(2,base).** Each entry (i,j) comes from a z in branch j at distance 3 from u_i, has |base| ≤ 2, and is charged to one lateral edge zt with t in branch i. (A same-branch lateral edge would give a C3 or C5.)
+  - A p=1/p=1 edge carries (i,j) and (j,i). sym gives one pair with |d| ≤ 2, so the norm is ≤ 2√(6/5) (was 2√2).
+  - An anchor-lateral edge carries (c,a), (c,b), (a,c), (b,c), with anchor z on {a,b} and t in branch c ∉ {a,b}; c ∈ {a,b} would give a C5. sym gives pairs {a,c}, {b,c} with |d| ≤ 2. The max p0norm2 is 12, at d = (2, −2). So the norm is ≤ √12 (was 4).
+  - Hence the ε₂ term becomes 2√(6/5)(e − λ₂) + √12·λ₂. ∎
+- **ε₃.** As in 47.2, plus cp3 → √(9/5) (_89; all 4 cp3 profiles have e = 0). ε_ex is unchanged.
+- `r48/hmub48.py` → `/var/tmp/e934/r48_m1p0all.pkl`. 177,712 columns are lowered, 0 are above M1, and the new N_ε ≤ the old N_ε is asserted for every column.
+- **Graph check (r48/check48.py,** 5 random girth-≥6 graphs, n = 1500–4000, 5,787 roots with cp3 = 0 and cp2 ≤ 2): computed directly from the R10.3 definitions with an explicit QR projection.
+  - ‖P₀ sym ε₁‖ ≤ √(3/10)·Σ|ε₁|: 0 violations (max ratio 1.000, tight).
+  - ‖P₀ sym ε₂base‖ ≤ bound: 0 violations (max ratio 1.000, tight).
+  - |base| ≤ 2: 0 violations.
+  - 2 roots with an anchor–anchor lateral edge were skipped. That case doesn't occur in the roster (cp2 = 2 ⇒ λ₂ = 0).
+
+### 48.3 LP (same inputs as 47.4, HMUB = r48_m1p0all.pkl)
+- **+19.2727 → +12.1967** (unconditional). The value is the same with and without the cp3 √(9/5) change.
+- Support:
+  - **90036** (c6=0, e=0, (2,3,3)², (3,4,4)³, (4,4,4)¹², n222=3, **Mub 31**) 0.393;
+  - 267189 (cp2=1, e=1, Mub 0) 0.295;
+  - 268789 0.197;
+  - 245665 0.066;
+  - 126295 (e=2, Mub 0) 0.049.
+- **71638 has left the support.**
+- 90036 per root:
+  - stage2f at t = 30, 20, 10, 0 survives, so Mub 31 is final;
+  - IP with R43 v2 is INTEGER-FEASIBLE;
+  - N_ε = 0, so no projection can help it.
+
+### 48.4 Status
+- **Bound +12.20 (unconditional). Still > 0. 1299 OPEN. No claim.**
+- No certificates changed. The K3 packet is untouched.
+- The remaining positive mass sits on c6 = 0, e = 0 profiles. Their margin is U − (√LB₀ − E_bad)², with no ε terms, so the next lever is U, LB₀ or E_bad, or a pair/neighbour row for c6=0 roots with n222 = 3.
