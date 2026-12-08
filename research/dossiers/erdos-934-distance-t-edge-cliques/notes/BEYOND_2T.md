@@ -2031,3 +2031,18 @@ The bound functions maxsumsq, minsumR2, exists and joint_tau have to be re-imple
 - certificate size scales with the outer-tuple count, which is not yet instrumented. That is the next step: instrument the outer loops in a copy of g6_stage2f/2e, emit JSON per kill for 90036 and the 10 sampled kills, and write the verifier.
 
 The prototype was **not** built this round; Peter's and Cleveland's blockers came first.
+
+### 53.1 prov reviewer-runnable (round 53)
+
+`r49/src53.py` exports the source data that the provenance check reads to `r49/r53_src.json.gz` (gzip JSON, 3.3 MB, sha256 77baa3d6…). It contains:
+- M1 for every one of the 276,472 profiles (needed to rebuild the stage-1 survivor order);
+- HMUB for exactly the (i,h) keys the export uses;
+- all 8 r42 MUBPOS records;
+- the full r23_s2e15 / r24_s2f15 status lists;
+- the full fingerprinted neg49 kill files (bulkfinal, chase snapshot, rekill52);
+- the sha256 of every original pickle and of the LP export.
+
+`r49/prov53.py` (plain python3, no pickle) runs the prov52 checks on the two committed JSON files only. It also checks that the source export names this LP export by sha and that every input sha agrees.
+- Result: **PROV53 PASS**, 4 s.
+- Reproduce: `python3 prov53.py r52c_lp.json.gz r53_src.json.gz 4409870d2f4fc25dfef33f23335c1f6c090c4a61b82601ca96e620c27612cf93 77baa3d69ad87f549fa47eecd1286f4faedaab20e20a02768fe8d5688e27a8c3`
+- Scope: it proves the export's μ and kill records *match* the cited sources. The values in those sources (the M1/M1^h Fractions and the kills themselves) rest on the stage-1 code (reviewed earlier rounds) and on stage2e/2f; the latter are what 53.2 makes checkable.
