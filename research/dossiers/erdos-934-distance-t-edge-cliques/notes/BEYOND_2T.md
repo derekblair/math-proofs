@@ -1421,7 +1421,7 @@ Model row (`R43=1`): for each anchor a, Σ_{c : a ∈ an(c)} n_c Σ_{t ∈ A_a} 
 
 Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, with the general form (p(y) − 1) + Σ_x Σ_{t ∈ A(y)} (f_x(t) − 1) ≤ P(y), over the same 9 graphs: 49,986 tests, 0 violations. R12 does not kill 275989.
 
-### 43.4 Board _23–_32 folded in: type exclusions, h-split, the A_h row (16:15 PST)
+### 43.4 Board _23–_32 folded in: type exclusions, h-split, the A_h row (16:00 PST)
 - **Board.** Replies after _22: Cleveland _23/_24 (the 276254 motif: two p=2 vertices with a common N4 neighbour must have disjoint branch pairs), the _25/_27/_28/_31/_32 posts on the thread, Peter _26 (transpose (3,2,4) → (2,3,4) pointwise), and Cleveland _29/_30 (a global A_h row and local neighbour rows, stress-tested on 2,237 fixtures).
   - _28's "branchwise antipode budget" is exactly Lemma 43.1 (R9), derived independently here.
   - _23/_24 is Cor. 43.2.
@@ -1444,3 +1444,12 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
   - Support: 97515 (c6=0, (2,3,3)×4, Mub 0), **275989 at h=1** (weight 0.348, Mub 113.0) and 132466 (e=6, Mub −20.9).
   - Before 97514 was killed, 275989 split into h=1 (0.232) and h=2 (0.116), and the A2 ≤ A1/2 row was tight.
 - **Remaining obstruction: 275989 at h = 1** (anchors (01,02)). It is IP-feasible with R9/R10/R12, and stage2f cannot sharpen it. In the IP point, each anchor carries three (3,2,3,1) with f = (1,1,1) and one (3,3,4,1) with f = (1,1,2) on a fresh branch.
+
+### 43.5 Certificates, IP status, what-if (16:10 PST)
+- **All 159 per-root kills in the killfile used for the +36.58 bound are certified.** `r43/verify43.py certs killfile43.json`: **VERIFIED 163, FAILED 0, killed-without-cert 0** (159 roster certificates plus the IP certificates 63, 74, 98, 99). The 355 all-h cp2=2 kills are verified by `verify_h43.py`. The type exclusions are the paper argument in 43.4 together with `typex43.py`.
+- **Row versions.** R43 = 1 means R9/R10; R43 = 2 adds R12. Certificates store the version (`True` is read as 1).
+  - The first 173 run mixed v1 and v2 trees. Its cuts are indexed after the model rows, so the extra R12 row shifted them, and the verifier correctly rejected the certificate ("leaf fails").
+  - I renamed that file to `ip_173.mixed_v1v2_INVALID.json.gz.bak` (not deleted) and am re-running all 16 subproblems of 173 under v2 at cap 150k with 10 × 120 cuts.
+  - The cp2=0 certificates (63, 74, 98, 99 and the roster cp2=0 kills) have no R12 rows, so v1 and v2 coincide for them.
+- **IP status: 190/191 with R43** (63, 74, 98, 99 new; 173 re-running under v2). **186/191 without R43.** The R43-free runs continue: gb 98 reached 120/122, and gb 99 (410 subproblems) is running.
+- **What-if without 275989** (exploratory, not a proof; no TYPEX or h-split; 30-iteration cap; kills after the snapshot not yet certified): 33.82 → … → **+21.23**. The support moves to cp2=0/1 profiles, e.g. 71638 (Mub 53) and 165562, plus 275965 (cp2=2).
