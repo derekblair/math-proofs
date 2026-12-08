@@ -11,7 +11,7 @@ CUTS=int(os.environ.get('CUTS','0'))
 if CUTS:
     sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','r39')); from gomory39 import gomory_cuts
 OUT=os.environ.get('CERTDIR','/var/tmp/e934/r37/certs'); os.makedirs(OUT,exist_ok=True)
-PRIO=dict(zip(os.environ.get('PRIO','znle'),range(4)))
+PRIO=dict(zip(os.environ.get('PRIO','znle'),range(4))); PRIO.setdefault('g',4)   # round 44: R13 auxiliaries branch last
 def mats(rows,nv):
     eq=[k for k,r in enumerate(rows) if r[2] is not None]; ubr=[k for k,r in enumerate(rows) if r[2] is None]
     def M(ix):

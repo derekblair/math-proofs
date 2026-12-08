@@ -89,6 +89,17 @@ for g,key_ in enumerate(G):
             hg=Lh_g[g]
             addrow([yv(g,L) for L in allL if Lc6[L]>=1]+js,[1.0]*sum(1 for L in allL if Lc6[L]>=1)+[-float(4-hg)]*len(js),0,np.inf)
             if hg: addrow([yv(g,L) for L in allL if Lc6[L]>=2]+js,[1.0]*sum(1 for L in allL if Lc6[L]>=2)+[-float(hg)]*len(js),0,np.inf)
+        if c6g==2 and Lh_g[g]>=1 and os.environ.get('SP44')=='1':
+            # round 44 shared-path rows (Lemma 44.1): the two 6-cycles of a cp2=2 root v meet in a path of length l in {0..3}.
+            # h=1: v is an endpoint and its neighbour on the shared path is cp2=2 with h in {1,2} (l=1: h=1; l=2: interior h=2).
+            # h=2: v is an interior vertex; its two path-neighbours are endpoints (cp2=2, h=1) when l=2, or one cp3 endpoint and
+            #      one interior (h=2) when l=3 (theta):  #nb(c6=2,h=1) + 2 #nb(c6=3) >= 2.
+            if Lh_g[g]==1:
+                cl=[L for L in allL if Lc6[L]==2 and LSET[L][6] in (1,2)]
+                addrow([yv(g,L) for L in cl]+js,[1.0]*len(cl)+[-1.0]*len(js),0,np.inf)
+            else:
+                cl=[L for L in allL if (Lc6[L]==2 and LSET[L][6]==1)]; c3=[L for L in allL if Lc6[L]==3]
+                addrow([yv(g,L) for L in cl+c3]+js,[1.0]*len(cl)+[2.0]*len(c3)+[-2.0]*len(js),0,np.inf)
         if c6g==3:
             cl=[L for L in allL if Lc6[L]==2 and LSET[L][6]==2]
             addrow([yv(g,L) for L in cl]+js,[1.0]*len(cl)+[-3.0]*len(js),0,np.inf)

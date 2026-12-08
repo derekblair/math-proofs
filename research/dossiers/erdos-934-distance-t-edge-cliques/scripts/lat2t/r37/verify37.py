@@ -82,6 +82,7 @@ def indep_ub(p,keys,cls):
             a,b=cls[k[1]],cls[k[2]]; out.append(min((6-a[1][1])*T[a[0]][1],(6-b[1][1])*T[b[0]][1]))
         elif k[0]=='l': out.append(p['cp2']+2*p['cp3']+p['e'])
         elif k[0]=='z': out.append(1)
+        elif k[0]=='g': out.append(2*T[cls[k[1]][0]][1])   # round 44 R13: sum_i g_{c,i} <= 2 n_c <= 2 count
         else: return None
     return out
 def check_profile(p,cert,sb=False):
@@ -124,7 +125,7 @@ if __name__=="__main__":
         try: cert=json.load(gzip.open(f,'rt'),parse_constant=bad_const)
         except Exception as ex: print(i,'FAIL unreadable certificate',type(ex).__name__); continue
         if cert.get('profile')!=p: print(i,'FAIL profile mismatch'); continue
-        import vmodel37; r=cert.get('r43'); vmodel37.R43=(1 if r is True else (r if isinstance(r,int) and not isinstance(r,bool) and r in (1,2) else 0))   # round 43: rows by declared version (True = 1)
+        import vmodel37; r=cert.get('r43'); vmodel37.R43=(1 if r is True else (r if isinstance(r,int) and not isinstance(r,bool) and r in (1,2,3) else 0))   # round 43: rows by declared version (True = 1)
         r,msg,st=check_profile(p,cert['trees'],sb=(cert.get('sb') if cert.get('sb') in ('g','g1','ga','gb') else bool(cert.get('sb',False))))
         ok+=r; print(i,'OK' if r else 'FAIL',msg,st,flush=True)
     print('VERIFIED',ok,'of',tot,'profiles in group',grp,'; missing',missing)

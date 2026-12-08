@@ -125,6 +125,7 @@ def model(p,anc,sb=False):
     keys+=[('e',i,j) for i,j in pairs]+[('l',i) for i in B]
     n2=sum(c for t,c in T if t[0]==2)
     keys+=[('z',qi,t) for qi in range(15) for t in range(n2+1)]
+    if R43>=3: keys+=[('g',ci,i) for ci in range(len(cls)) for i in B]   # round 44: R13 auxiliaries (appended last)
     ix={k:j for j,k in enumerate(keys)}
     rows=[]
     def row(name,co,lo,hi):
@@ -257,6 +258,23 @@ def model(p,anc,sb=False):
         for a in (range(cp2) if R43>=2 else []):
             co=[(('n',ci),sum(cl[3][cl[2].index(t)]-1 for t in anc[a])) for ci,cl in enumerate(cls) if a in cl[4]]
             row(('R12',a),[q for q in co if q[1]],None,1)
+    if R43>=3:
+        # R13 (round 44; board _39 family, budget at x in N4(v)). For x in class c: with F_i(x) = sum_{w in N(x) cap N4(v)} f_w(i),
+        # the paths x-w-b-t (b in N(w) cap N3(v), t in N(b) cap B_i) are distinct 3-geodesics to targets t outside
+        # Z = N(N(x) cap N3(v)) cap N2(v) (else a 5-cycle), and |B_i \ Z| = 5 - f_x(i). So x has >= (F_i + f_x(i) - 5)^+ extra
+        # parents in branch-i targets, disjoint from its u_i collisions:  sum_i (f_x(i)-1)^+ + sum_i (F_i(x)+f_x(i)-5)^+ <= P(x) <= 2.
+        # Summed over the class (convexity): g_{c,i} >= sum_{x in c} F_i(x) + n_c (f_c(i) - 5), g >= 0,
+        #   sum_i g_{c,i} <= (2 - sum_i (f_c(i)-1)^+) n_c,   sum_{x in c} F_i(x) = sum_{c'} e[c,c'] f_{c'}(i) (loop twice).
+        def fci(cl,i): return cl[3][cl[2].index(i)] if i in cl[2] else 0
+        for ci,cl in enumerate(cls):
+            ex=sum(max(0,f-1) for f in cl[3])
+            for i in B:
+                co=[(('g',ci,i),1),(('n',ci),-(fci(cl,i)-5))]
+                for k_,v_ in inc[ci]:
+                    oth=k_[2] if k_[1]==ci else k_[1]
+                    co.append((k_,-(v_*fci(cls[oth],i)) if oth!=ci else -(2*fci(cl,i))))
+                row(('R13a',ci,i),[(k_,-v_) for k_,v_ in co],None,0)   # written as <= 0 (the model's row form)
+            row(('R13b',ci),[(('g',ci,i),1) for i in B]+[(('n',ci),ex-2)],None,0)
     # Finite upper bounds. n, e, z bounds are implied by R1 / R4+R1 / R8z and nonnegativity. The l bound is NOT implied by
     # the rows: it is the per-branch bound l_i <= cp2 + 2cp3 + e used by gen27 (round 27; agy ANSWER_37 Q2 calls it SOUND per
     # root under girth 6 and p <= 3). Not re-derived in round 37: listed as a trusted model fact.
@@ -267,6 +285,7 @@ def model(p,anc,sb=False):
         elif k[0]=='e':                                                    # R4 at either end
             i,j=k[1],k[2]; ub.append(min((6-cls[i][1][1])*cnt[cls[i][0]],(6-cls[j][1][1])*cnt[cls[j][0]]))
         elif k[0]=='l': ub.append(cp2+2*cp3+ee)
+        elif k[0]=='g': ub.append(2*cnt[cls[k[1]][0]])                      # R13b + R1
         else: ub.append(1)                                                 # R8z
     return keys,rows,ub,cls
 def anchor_reps(cp2):

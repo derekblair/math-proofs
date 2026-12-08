@@ -49,7 +49,7 @@ def P3(G,u):
     if len(L)<4: return 0
     return sum(sum(1 for z in G[w] if d.get(z)==2)-1 for w in L[3])
 def check(G,name):
-    viol=0; tests=0; tight=0; mx=0; tests12=[0]; viol12=[0]
+    viol=0; tests=0; tight=0; mx=0; tests12=[0]; viol12=[0]; tests13=[0]; viol13=[0]; mx13=[0]
     for v in G:
         d,L=bfs(G,v)
         if len(L)<4: continue
@@ -81,10 +81,18 @@ def check(G,name):
             lhs=(len(A[y])-1)+sum(fxt(x,t)-1 for x in G[y] if d.get(x)==4 for t in A[y])
             Py=P3(G,y); tests12[0]+=1
             if lhs>Py: viol12[0]+=1
-    print(name,'n',len(G),'tests',tests,'R9 violations',viol,'tight',tight,'max N_i',mx,'| R12 tests',tests12[0],'violations',viol12[0],flush=True)
-    viol+=viol12[0]
+        # Round 44 R13 (board _39 family) at every x in N4(v):
+        #   P(x) >= sum_i (f_x(i)-1)^+ + sum_i (F_i(x)+f_x(i)-5)^+,  F_i(x) = sum_{w in N(x) cap N4(v)} f_w(i)
+        fxi={x:[sum(1 for yy in G[x] if d.get(yy)==3 and i in A[yy]) for i in range(len(nb))] for x in N4}
+        for x in N4:
+            F=[sum(fxi[w][i] for w in G[x] if d.get(w)==4) for i in range(len(nb))]
+            lhs=sum(max(0,f-1) for f in fxi[x])+sum(max(0,F[i]+fxi[x][i]-5) for i in range(len(nb)))
+            Px=P3(G,x); tests13[0]+=1; mx13[0]=max(mx13[0],lhs)
+            if lhs>Px: viol13[0]+=1
+    print(name,'n',len(G),'tests',tests,'R9 violations',viol,'tight',tight,'max N_i',mx,'| R12 tests',tests12[0],'violations',viol12[0],'| R13 tests',tests13[0],'violations',viol13[0],'max lhs',mx13[0],flush=True)
+    viol+=viol12[0]+viol13[0]
     return viol
 bad=check(pg25(),'PG(2,5) incidence')
 for s in range(int(sys.argv[1]) if len(sys.argv)>1 else 6):
     n=[120,200,300,433][s%4]; bad+=check(randgraph(n,6,s),'random girth>=6 n=%d seed=%d'%(n,s))
-print('TOTAL R9 violations',bad)
+print('TOTAL R9+R12+R13 violations',bad)
