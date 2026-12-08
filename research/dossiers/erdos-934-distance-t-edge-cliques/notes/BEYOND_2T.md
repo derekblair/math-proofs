@@ -1628,3 +1628,66 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
 - The cheaper alternative is a structural row that charges σ-pairs. That needs a pair label "the edge vu is off-cycle with both ends positive". For an h1 root that count is 0, and for an h2 root it is exactly 1, both by the realizations above, but those hold only inside the world. No row added.
 - **No new proven rows this round, so no new certificates or graph checks are needed. ROW61 and ROW9048 are CONDITIONAL and only exploratory.**
 - **Bound +36.58. 1299 OPEN. No claim.**
+
+## Round 47 (from 17:02 PST): h-aware stage-1 margin for cp2=2 roots
+
+### 47.0 Board
+- Round 46 text posted as _73. Peter _74 (zero-part geometry around a positive root: z ∈ Z has H-neighbours pairwise ≥5 apart; Z-edges only between depth-2 vertices under different depth-1 vertices of B₂^H(v)), reviewed in _75. These are tools for item (b); no row from them yet.
+
+### 47.1 Where h enters the margin
+- In the stage-1 test (R10, `r21/g6_stage1.py`), rhs = (√LB₀ − E_bad − N_ε)₊². The only per-root ingredient that depends on the anchor overlap h = |A₁ ∩ A₂| is ε₃ = ‖ε^(3,base)‖ in N_ε. U, LB₀, E_bad, Π₁, ε₂ and ε_ex don't depend on h, and neither does the global charge K₆.
+- Stage 2 (`g6_stage2f`) sees the same N_ε through θ, so the stage-1 change below is the h-aware piece. The doubled fresh branch and the off-cycle h2 neighbour do not enter stage 1: the (3,3,4,1) f-vectors are already maximised over in tstats.
+
+### 47.2 Lemma 47.1 (h-aware Frobenius ε₃; proved, unconditional)
+- **Statement.** Let v be a cp2=2, cp3=0 root with anchors z₁, z₂ (p₃=2) and branch pairs A₁, A₂. Then ‖ε^(3,base)(v)‖_F ≤ 4 if h ≤ 1, and ≤ 4√2 if h = 2.
+- **Proof.** By R10.3, ε^(3)_ij sums over z with r_i(z) = 1 and r_j(z) ≥ 1. Then p₃(z) ≥ 2, so only z₁ and z₂ contribute, at the ordered pairs inside A₁ and A₂. r_j(z_t) = 1 (two parents in one branch make a C4).
+  - The base value is 4 − p₃ − lat(z_t) = 2 − lat(z_t). Since lat ≤ 4 (6 neighbours, 2 parents), it lies in [−2, 2].
+  - For h ≤ 1 the four ordered pairs are distinct, so the squared norm is ≤ 4·2² = 16.
+  - For h = 2 they coincide in two entries of size ≤ 4, so the squared norm is ≤ 2·4² = 32. This is the old bound, and it is tight.
+  - The ex parts are unchanged and stay in ε_ex. ∎
+- **Margin.** M1^h = lhs − (√LB₀ − E_bad − N_ε^h)₊², with N_ε^h = N_ε − (4√2 − 4)[h ≤ 1]. Since g′ ∈ [0, 1] still holds, the K₆ push-through is unchanged. `r47/hmub47.py` → `/var/tmp/e934/r47_m1h.pkl`.
+- **Validation (1), merge.** M1^2 = M1 exactly, and max_h M1^h = M1, for all 570 cp2=2 profiles: **0 mismatches**. Merging h reproduces r27_M1.
+- **Validation (3), graphs.** `r47/check47.py` runs on 5 random girth-≥6 graphs (n = 1500–4000). For 2,786 roots with exactly two p₃=2 vertices (h=0: 1150, h=1: 1466, h=2: 170):
+  - max ‖base‖_F = 4.000 at h=0, 4.000 at h=1, 5.657 at h=2. **0 violations.**
+  - ex = ε^(3) − base ≥ 0 entrywise.
+  - r_i(z) = 1 ⇔ d(u_i, z) = 2, which is the u_i-frame definition, with 0 mismatches.
+- **Effect.** 275989: M1^0 = M1^1 = **−1.97** and M1^2 = 113.0. So 275989 at h=0 and h=1 is killed per root.
+
+### 47.3 Lemma 47.2 (P₀-projected ε₃; proved, unconditional)
+- **Statement.** N_ε may use ‖P₀ sym ε^(3,base)‖ in place of ‖ε^(3,base)‖_F.
+- **Proof.** The per-root Minkowski step is ‖P₀ sym M‖ ≥ ‖P₀ sym(a − 50)‖ − ‖P₀ sym ε‖, using E_good, E_bad and U, which are all P₀ quantities.
+  - P₀ sym ε = Σ_k P₀ sym ε^(k) by linearity, and ‖P₀ sym X‖ ≤ ‖X‖_F. So each piece may be bounded separately.
+  - This is the remark in neon28 R10.md (Remaining slack 2): "applying P₀ to ε^(3) alone reduces 4√2 to 4√(6/5)". ∎
+- **Values.** Every cp2=2 profile has λ₂ = 0, so lat = 0 at both anchors and the entries are exactly 2. Using ‖P₀D‖² = 2Σd² − ½ΣR² + S²/5:
+  - h=0: 56/5 (√ = 3.347);
+  - h=1: 36/5 (2.683);
+  - h=2: 96/5 (4.382, versus 5.657).
+  - cp2=1: (6/5)(2 − λ₂)², versus 2(2 − λ₂)². cp3 is unchanged: its 4 profiles have e = 0, so √6 is exact.
+- **Graph check.** In `check47.py`, the explicit orthogonal projection (QR onto span{r1ᵀ + 1rᵀ}) equals the formula on every tested root. On the 2,181 roots with lat = 0 at both anchors, it equals the per-h constant. **0 mismatches.**
+- **Effect.** 275989: M1 = −48.8 at h=0, −97.2 at h=1, and **+25.0 at h=2** (was 113.0). `r47/hmub47p0.py` → `/var/tmp/e934/r47_m1hp0.pkl`. Every value is ≤ M1 (0 exceptions).
+
+### 47.4 LP (lp41, the same inputs as the +36.58 run: TYPEX, HSPLIT, killfile43, MUBPOS r42, SPLIT=275989, SP44; `HMUB` = new env, μ ← min(μ, M1^h))
+- **Baseline** reproduced: **+36.5781** (`r47/lp_r47_base.log`).
+- **Lemma 47.1** (`HMUB=r47_m1h.pkl`, 438 columns lowered): **+20.2294**. Support:
+  - 220384 (cp2=1, Mub 0) 0.353;
+  - **71638** (c6=0, Mub 53) 0.353;
+  - 131455 (e=3, Mub 0) 0.206;
+  - 275989-h1 (Mub −2.0) 0.039;
+  - 132466 0.029;
+  - 275989-h2 (Mub 113) 0.020.
+- **Lemmas 47.1 + 47.2** (`HMUB=r47_m1hp0.pkl`, 110,373 columns lowered): **+19.2727**. Support:
+  - 268789 (cp2=1, e=1, Mub 0) 0.364;
+  - **71638** (Mub 53) 0.364;
+  - 131455 0.152;
+  - 245665 (cp2=1, Mub 0) 0.121.
+  - **275989 has left the support.**
+- Both rows are unconditional. No conditional rows (ROW61/ROW9048/DEFECT) are used in these numbers.
+- The new obstruction is 71638 (c6=0, (2,3,3)×1, (3,4,4)×3, (4,4,4)×12, n222=3, Mub 53 = M1, not sharpened). It already appeared in the 43.5 what-if.
+
+### 47.5 Status
+- **Bound +36.58 → +19.27 (unconditional). Still > 0. 1299 OPEN. No claim.**
+- No certificates changed. The margin lemmas are paper arguments plus `hmub47*.py` (exact Fractions with sqlo/sqhi rounding in the safe direction: N_ε uses sqhi, so it is an upper bound).
+- Next:
+  - h-aware/P₀ stage-2 sharpening (`sharpen42` with the new N_ε) for the remaining positive columns;
+  - per-root work on 71638 (stage2f sharpening, IP with R43);
+  - item (b) using _74.

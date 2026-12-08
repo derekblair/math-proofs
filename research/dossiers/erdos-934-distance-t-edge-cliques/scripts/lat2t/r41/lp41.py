@@ -42,6 +42,14 @@ if os.environ.get('MUBPOS') and os.path.exists(os.environ['MUBPOS']):
         for k in pos.get(i,[]):
             if v[0]!='killed-at-0' and v[0]<mu[k]: mu[k]=v[0]; nsh+=1
     print("MUBPOS applied to",nsh,"profiles",flush=True)
+# round 47: h-aware stage-1 margin (Lemma 47.1, r47/hmub47.py): at h<=1 the eps^(3,base) norm is 4, not 4 sqrt2, so
+# mu[(p,h)] <- min(mu, M1^h(p)).  Unconditional.  M1^2 == M1 (merged h reproduces r27 exactly).
+if os.environ.get('HMUB') and HSPLIT:
+    HM=pickle.load(open(os.environ['HMUB'],'rb')); nh=0
+    for k,i in enumerate(idx):
+        v=HM.get((int(i),int(HH[k])))
+        if v is not None and float(v)<mu[k]: mu[k]=float(v); nh+=1
+    print("HMUB applied to",nh,"columns",flush=True)
 c6=np.array([P[i]['cp2']+3*P[i]['cp3'] for i in idx]); ee=np.array([P[i]['e'] for i in idx])
 def nm(c,m): return sum(v for t,v in c.items() if t[1]==m)
 n4=np.array([nm(c,4) for c in TC]); n1=np.array([nm(c,1) for c in TC])
