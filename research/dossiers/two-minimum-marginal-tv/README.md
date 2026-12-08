@@ -6,14 +6,14 @@ Let P have exactly two minimal elements u,c and let R=P−{u,c}. In a uniform R 
 
 Let H be P with the relations u<x added for each x in R. Thus the H extensions are exactly the P extensions starting u or c,u. Each R extension has W+1 H preimages: W choices with u first, plus the single c,u prefix. Let K=U−1, k=E K, w=E W, and T=1+w+k. The lost mass and full total variation are τ=k/T. After deleting the two minima, the respective densities of P and H with respect to the uniform R extension law are (U+W)/T and (1+W)/(1+w).
 
-Their difference is [K−k(1+W)/(1+w)]/T. It is nonpositive on K=0 and K>0 forces W=1. The positive part therefore integrates to the exact projected total variation
-[
-ho = rac{mathbb{E}left[mathbf{1}_{K>0}(K-2k/(1+w))_+ight]}{T}.
-]
- In particular, if q=Pr_P(c<u)=(1+k)/T≤1/3 then w≥2(1+k) and the threshold 2k/(1+w) is strictly below 1. Since K is an integer, the exact formula simplifies to
-[
-ho=	auleft(1-rac{2Pr_R(K>0)}{1+w}ight).
-]
+Their difference is [K−k(1+W)/(1+w)]/T. It is nonpositive on K=0 and K>0 forces W=1. The positive part therefore integrates to the exact projected total variation:
+
+    ρ = E[1{K>0} (K − 2k/(1+w))₊] / T.
+
+In particular, if q=Pr_P(c<u)=(1+k)/T≤1/3 then w≥2(1+k) and the threshold 2k/(1+w) is strictly below 1. Since K is an integer, the exact formula simplifies to
+
+    ρ = τ (1 − 2 Pr_R(K>0)/(1+w)).
+
 If τ>0 this is strictly smaller than the full variation. Each comparison involving only R vertices changes by at most ρ on replacing P by H. This is an additive comparison control and does not give the existence of a comparison with the balance margin required to settle Regime 3. It does not cover comparisons involving u or c.
 
 ## Replay
