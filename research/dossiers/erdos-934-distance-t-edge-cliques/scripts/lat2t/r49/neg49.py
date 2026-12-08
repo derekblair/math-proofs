@@ -36,7 +36,11 @@ def job(i):
     return i,(-lo*STEP,None)
 if __name__=="__main__":
     todo=[int(a) for a in sys.argv[1].split(',')]; f=os.environ.get('OUT','/var/tmp/e934/r49_neg.pkl')
-    D=pickle.load(open(f,'rb')) if os.path.exists(f) else {}
+    from fp49 import fingerprint
+    FP,FD=fingerprint(os.environ.get('NEPS','new'))
+    D=pickle.load(open(f,'rb')) if os.path.exists(f) else {'__fp__':FP,'__fpdata__':FD}
+    if D.get('__fp__')!=FP:   # round 51: refuse to merge into an output made with different inputs/settings (board _103)
+        sys.exit('REFUSED: %s has fingerprint %s, current %s'%(f,D.get('__fp__'),FP))
     with Pool(min(len(todo),int(os.environ.get('NP','6')))) as pool:
         for i,v in pool.imap_unordered(job,todo):
             D[i]=v; print(i,v,flush=True); pickle.dump(D,open(f,'wb'))

@@ -2,11 +2,14 @@
 # negative bound yet, run neg49 (NEPS=old) into the chase pickle; repeat.  Prints the exact objective (repr of res.fun).
 import os,sys,subprocess,re,pickle,shutil
 PY='/var/tmp/e934/venv_opt/bin/python'; H=os.path.dirname(os.path.abspath(__file__))
-CH='/var/tmp/e934/r50_negsup.pkl'; SNAP='/var/tmp/e934/r50_bulksnap.pkl'
+CH=os.environ.get('CH','/var/tmp/e934/r50_negsup.pkl'); SNAP='/var/tmp/e934/r50_bulksnap.pkl'
+BULK=os.environ.get('BULK','/var/tmp/e934/r49_negA.pkl')
 base=dict(os.environ,TYPEX='1',HSPLIT='1',KILLFILE='/var/tmp/e934/r43_killfile.json',MUBPOS='/var/tmp/e934/r42_mubpos.pkl',
           SPLIT='275989',SP44='1',TAG='loop50',OMP_NUM_THREADS='2',HMUB=os.environ.get('HMUB','/var/tmp/e934/r49_m1p0_482.pkl'))
 for it in range(int(os.environ.get('ITERS','30'))):
-    shutil.copy('/var/tmp/e934/r49_negA.pkl',SNAP)
+    shutil.copy(BULK,SNAP)
+    fa=pickle.load(open(SNAP,'rb')).get('__fp__'); fb=pickle.load(open(CH,'rb')).get('__fp__') if os.path.exists(CH) else fa
+    if fa!=fb: sys.exit('REFUSED: fingerprint mismatch %s (bulk) vs %s (chase)'%(fa,fb))   # round 51
     env=dict(base,MUBNEG=SNAP+','+CH)
     out=subprocess.run(['prlimit','--as=8000000000',PY,os.path.join(H,'..','r41','lp41.py')],env=env,capture_output=True,text=True).stdout
     d=pickle.load(open('/var/tmp/e934/r41_lp_loop50.pkl','rb')); obj=d['obj']; x=d['x']; idx=d['idx']
