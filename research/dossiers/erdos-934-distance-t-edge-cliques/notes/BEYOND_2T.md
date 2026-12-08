@@ -1814,3 +1814,16 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
 6. *β cost per root vs global supply.* The Moon–Moser accounting is unchanged from R10/CHARGES_22. The lemma is applied at the same β = 15.
 
 **Status:** awaiting crossed review (asked in _100). No claim. 1299 OPEN.
+
+### 49.4 Reviews of 49.3, reproduction, chase (no claim)
+- **Reviews.** The negative-margin shift (i) has **two scoped PASSes at 264475f**: Peter _101 and Cleveland _103. Both are conditional on the unshifted stage2f coverage/pruning lemmas and on exact inputs.
+  - Peter: a certified kill at s gives M < −s and nothing stronger. Don't broadcast a NEPS=new fixed-h run across h.
+  - Cleveland: the bisection emits only tested lower endpoints. **Hazard:** neg49 merges an existing OUT pickle without a metadata check.
+  - **Audit of what was merged:** r49_negA.pkl = r49_neg_old.pkl (NEPS=old) + loop49A (NEPS=old) + bulk/bulk2 (NEPS=old), all on the same roster (r21_prof4 + run_beta(4,40,240,15)). The one NEPS=new file (/var/tmp/e934/r49_neg.pkl) was never merged. r50_negsup.pkl is NEPS=old, a fresh file. Fingerprinting the outputs is still to do.
+- **Reproduction.** From the committed snapshot r49/r49_negA_snap.pkl (1,235 columns) plus HMUB r49_m1p0_482.pkl: the LP returns res.fun = −0.0 exactly in floating point. The printed −0.0000 is reproduced, with 9 support columns, all μ = 0.
+- **Chase (r49/loop50.py, NEPS=old, STEP 50, TL 60).** Every support column turned out to be stage-2-killable, mostly at s ≥ 50, e.g. 89542 −1650, 129810 −1500, 245652 −1050. One exception, 119816, is killed at s = 0 only, so it stays at μ = 0 with strict m < 0.
+  - After every pass, the LP finds another set of μ = 0 columns. The objective stays exactly −0.0 through iterations 0–5+. With ~2,000 zero columns not yet processed, the LP keeps a zero-valued feasible mixture.
+- **Not strictly negative.** The bound is not < 0, so the stop rule did not fire. Two routes remain:
+  - (a) the bulk run finishes (~2,100 of 2,754 profiles left as of this entry, several hours);
+  - (b) Peter's exact route: a rational LP rebuild with a pinned roster, an exact dual, and a feasibility check on the optimal face with certified-strict columns set to zero. On top of that, stage2f leaf certificates (open point iii).
+- 1299 OPEN. No claim. The PR body is unchanged.
