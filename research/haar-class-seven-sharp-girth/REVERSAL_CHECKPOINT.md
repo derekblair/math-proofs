@@ -17,3 +17,13 @@ Strict author replay passed for all four modules. Printed audits use only propex
 `Haar319SelectedTree` carries both signed charges in the existing prefix tree and only reads the owner table at selected leaves. `Haar319SelectedJoin` proves binary shard joins, conversion of all three roots to the selected certificate, and reuse of unfiltered `OwnerShard` proofs; prior unfiltered receipts do not need to be replayed. After the builds above and the existing owner modules/dispatcher/join modules described in the draft PR, append `Haar319SelectedTree`, `Haar319SelectedJoin`, and `Haar319SelectedTreePilot` in that order. Use the same strict command.
 
 One sequential comparison on Nibbles: on indices 0–4095 the unfiltered prefix proof took 12.40 s (3,849,756 KiB reported by time), the filtered prefix proof took 6.25 s (2,849,552 KiB). Both were axiom-free. The filtered predicate retains 1,819 indices in this shard in the independent exact enumeration; the count is not used by the proof. This is one fixed shard, not an all-roots timing guarantee. The full proof and independent crossed exact-source replay remain open.
+
+## Resumable filtered batches
+
+With the exact map data and all named modules prebuilt as above, set `LEAN` to the pinned Lean binary and `FILTERDIR` to the directory containing the selected modules. Run from the certificate source directory:
+
+```sh
+bash run-selected-batch.sh "$MAPDIR" "$WORKDIR" "$JOINDIR" "$DIRECTDIR" ROOT DEPTH PREFIX
+```
+
+`WORKDIR` is an existing dedicated work directory; `ROOT` is 0, 1 or 2; `DEPTH` is 6 to 8; `PREFIX` is the integer of the fixed-width prefix. Leaf depth is always 9 (4,096 indexed words). Each call is bounded to at most eight leaves and two concurrent proof processes. The runner stamps replay inputs including the compiled maps, imports, scripts and Lean executable. It checks a receipt before reusing a leaf or join; finish all three root proofs before claiming the conditional graph result. Fresh and resume paths for root 0, depth 8, prefix 3 passed on Nibbles. No all-roots proof or merge is requested.
