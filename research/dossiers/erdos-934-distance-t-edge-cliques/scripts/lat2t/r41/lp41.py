@@ -152,4 +152,4 @@ if res.status==0:
     print("SUPPORT_MUPOS",",".join(str(idx[j]) for w,j in sup if mu[j]>0))
     print("SUPPORT_C6POS",','.join(str(idx[j]) for w,j in sup if c6[j]>=1))
     tag=os.environ.get('TAG','x')
-    pickle.dump(dict(F=sorted(F),split=sorted(SPLIT),obj=-res.fun,x=res.x[:n],idx=idx,yeq=res.eqlin.marginals,yub=res.ineqlin.marginals),open('/var/tmp/e934/r41_lp_%s.pkl'%tag,'wb'))
+    pickle.dump(dict(F=sorted(F),split=sorted(SPLIT),obj=-res.fun,x=res.x[:n],idx=idx,xall=res.x,G=G,LSET=LSET,HH=HH,nL=nL,yeq=res.eqlin.marginals,yub=res.ineqlin.marginals),open('/var/tmp/e934/r41_lp_%s.pkl'%tag,'wb'))

@@ -1453,3 +1453,70 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
   - The cp2=0 certificates (63, 74, 98, 99 and the roster cp2=0 kills) have no R12 rows, so v1 and v2 coincide for them.
 - **IP status: 190/191 with R43** (63, 74, 98, 99 new; 173 re-running under v2). **186/191 without R43.** The R43-free runs continue: gb 98 reached 120/122, and gb 99 (410 subproblems) is running.
 - **What-if without 275989** (exploratory, not a proof; no TYPEX or h-split; 30-iteration cap; kills after the snapshot not yet certified): 33.82 → … → **+21.23**. The support moves to cp2=0/1 profiles, e.g. 71638 (Mub 53) and 165562, plus 275965 (cp2=2).
+
+## Round 44 (from 16:12 PST): the 275989 (h=1) obstruction, R13, IP 173
+
+### 44.1 Shared-path structure and exact neighbour c6 (proved)
+- **Lemma 44.1.** Let v be a cp2=2 root, with 6-cycles C1, C2 (antipodes y1, y2). Then C1 ∩ C2 is a path of length ℓ ∈ {0,1,2,3}. A disconnected intersection would give some vertex p ≥ 3 on a cp2 root, or a cycle of length ≤ 5. ℓ = 3 is a theta (both endpoints cp3).
+  - The ends of the shared path have h=1, and interior vertices have h=2. ℓ=0 means h=0.
+  - ℓ(v) = 2 iff y1 and y2 share their parent in the common branch.
+  - Hence A1 = 2(P1+P2) and A2 = P2 + 3B, where P_ℓ is the number of cycle pairs meeting in an ℓ-path. These are the _29/_32 global rows.
+- **Lemma 44.2 (exact neighbour c6, e(v)=0).** c6(u_i) = cyc_v(i) + Σ_x C(f_x(i),2) + s_i.
+  - A 6-cycle through u_i that avoids v has the form u_i–z–a–b–c–z′, with z, z′ ∈ B_i and a, c ∈ N3(v).
+  - If b ∈ N4, b is an x with two geodesics through u_i. If b ∈ N2, a and c are two p=2 vertices on the same branch pair sharing their other parent. That is only possible when h=2, with at most one such branch, so s_i ∈ {0,1} and Σ s_i ≤ 1.
+- `r44/c6split44.py` (HiGHS MILP on vmodel37 with R43 v2; exploratory) lists the feasible neighbour-c6 multisets (#c6 = 0,1,2,3) for 275989:
+  - h=2: (2,2,1,1), (2,2,2,0), (3,0,2,1), (3,0,3,0);
+  - h=1: (1,4,1,0), (2,2,2,0), (3,0,3,0);
+  - h=0: (0,6,0,0), (1,4,1,0), (2,2,2,0).
+- **SP44 rows (lp41 `SP44=1`).**
+  - An h=1 root has a c6=2 neighbour with h ∈ {1,2} (its shared-path neighbour).
+  - An h=2 root has #nb(c6=2, h=1) + 2·#nb(c6=3) ≥ 2.
+  - Both are valid but leave the bound unchanged (+36.5781).
+
+### 44.2 R13: the _39 x–w–b–t family, as R43 version 3 (proved; graph-checked; no kill)
+- **Statement.** Fix x ∈ N4(v). Let S = N(x) ∩ N3(v) and Z = N(S) ∩ N2(v), so |Z ∩ B_i| = f_x(i), with distinct owners by C4. Let F_i(x) = Σ_{w ∈ N(x)∩N4(v)} f_w(i).
+- **Proof.** The paths x–w–b–t, with b ∈ N(w) ∩ N3 and t ∈ N(b) ∩ B_i, are simple and pairwise distinct.
+  - t ∉ Z, since otherwise x–a–t–b–w–x is a 5-cycle (b ≠ a by the triangle).
+  - So t is at distance exactly 3 from x, and t is distinct from the u_i targets of the f-collisions.
+  - In branch i at most 5 − f_x(i) targets are available, so the family gives ≥ (F_i + f_x(i) − 5)^+ extra parents.
+  - Together: **Σ_i (f_x(i)−1)^+ + Σ_i (F_i(x)+f_x(i)−5)^+ ≤ P(x) ≤ 2.**
+- **Class level.** Summing over the class by convexity, with auxiliaries g_{c,i} ≥ 0:
+  - g_{c,i} ≥ Σ_{c′} e[c,c′] f_{c′}(i) + n_c (f_c(i) − 5), with loops counted twice;
+  - Σ_i g_{c,i} ≤ (2 − Σ_i (f_c(i)−1)^+) n_c.
+  - Implemented as `R43=3` in vmodel37: the g keys are appended after z, and the rows are appended last, so v1/v2 certificates are unchanged.
+  - verify37.indep_ub re-derives g ≤ 2·count, and the verifier accepts r43 ∈ {1,2,3}.
+  - prove37 branches on g last (PRIO).
+- **Graph check (`r43/check_r9.py`).** PG(2,5) incidence plus 6 random girth-6 graphs (n = 120–433): **R13 0 violations in 182,812 tests**; R9 and R12 also have 0. PG(2,5) has diameter 3, so it has no N4 and gives no R13 tests.
+- **On 275989: no kill.** `t43.py 275989` with R43=3 is integer-feasible at all three h, as predicted in _39: its N4 neighbours are (3,3,3,0).
+- **Brian's _36 corridor family x–a–w–y (y ∈ N3 \ S)** needs vertex-level N3–N4 incidence, i.e. which y a given w touches. The class model only has N4–N4 class edges e[c,c′] and the f vectors, so that family cannot be written without a type refinement, which is not done.
+- **Peter _34/_35.** The p(y)−1 strengthening of 43.3 coincides with R12 for p=2 anchors, which covers every anchor vmodel models.
+  - For a p=3 vertex it says every N4 neighbour x of y has f_x(t) ≤ 1 on all three t ∈ A(y).
+  - vmodel37 has no cp3 anchor variables (cl[4] indexes cp2 anchors only), so this needs a cp3 anchor model. Not done; it does not touch 275989 (cp3=0).
+  - check_r9 already tests the p(y)−1 form, with 0 violations.
+
+### 44.3 IP 173: single-version certificate
+- The 173 rerun under R43 v2 (gb, CUTS=4, cap 20k, CONT) finished: **16/16 subproblems certified**.
+- `verify37.check_profile` (exact, independent bounds; r43=2 from the cert): **ok, 16 leaves, 0 empty**. The profile equals profiles37.json ip[173].
+- Copied to `r43/certs/ip_173.json.gz` and SHA256SUMS updated (`sha256sum -c` OK).
+- **IP certificates: 191/191 with R43** (v1 or v2 per certificate) and 186/191 without. The no-new-rows runs (ga 150k; gb 98/99/63 chain) continue.
+
+### 44.4 What the LP optimum is: a self-consistent "ℓ=1 world" (analysis; no kill)
+- Inputs: HSPLIT + TYPEX + the 159 certified kills + MUBPOS. Result: **+36.5781** (`r41_lp_r44a.pkl`, which now stores the full y).
+- The neighbour distributions at the optimum:
+  - 275989-h1 (0.348): 3 neighbours with c6=0 and 3 neighbours labelled (c6=2, h=1), i.e. config (3,0,3,0);
+  - 97515 (c6=0, X=4): 2 neighbours that are 275989-h1;
+  - 132466 (e=6).
+- **There is no h=0, h=2 or cp3 column.** So every vertex on a 6-cycle is a 275989-h1 root, A2 = B = 0, and every pair of meeting hexagons shares exactly one edge (ℓ=1).
+  - Each hexagon is then perfectly matched by its 3 shared edges, and the hexagon-adjacency graph is 3-regular. Pure cycle counting (A_h rows) cannot refute this.
+- **Forced local pattern (proved in that world).** Take the anchors y1 (A={0,1}), y2 (A={0,2}); z_b is y_b's parent in branch b.
+  - u_1 has c6=2. Its second cycle D is a doubling cycle u_1–z–a–x–c–z′ of a (3,3,4,1) vertex x with f_x(1)=2. s=0 at h=1, and the (3,2,3,1) have f ≤ 1.
+  - D must contain the shared edge u_1–z1 and must not contain y1, since otherwise C1 ∩ D ⊇ u_1–z1–y1 gives ℓ=2.
+  - So x is not the (3,3,4,1) attached to y1, because its branch-1 neighbours include y1. Hence **x is the (3,3,4,1) attached to y2, its fresh branch is 1, and one of its p=1 branch-1 neighbours is a child of z1 other than y1.** Symmetrically at u_2. This is the "cross" pattern.
+  - The pattern is self-similar. From u_1's view the anchors are z0 (A = {v, z1}) and x2 (A = {z1, z″}). The doubling on the v-branch is y2, which is attached to x2 and has a branch-v neighbour z0′, a child of u_0, the anchor z0's v-branch parent. That is exactly the cross pattern again.
+  - The budgets at z1, x2 and y* (43.1/43.3/R13-type collision counts) give no extra collision at radius ≤ 3. Each anchor y1 lies on a second hexagon E through its common-branch parent z0, E = z0–y1–a–b–c–d with a, c ∈ N4 and d a p=1 child of z0. That is also locally consistent.
+- **Consequence.** Killing 275989-h1 needs information the current model does not carry:
+  - z-identity (which p=1 N3 vertices share a parent with an anchor; this is Brian's N2-owner data);
+  - or an ℓ label on h=1 columns (ℓ=1/ℓ=2) together with radius ≥ 4 facts;
+  - or a non-local argument.
+- In the cross pattern every doubled branch is on-cycle (u_1, u_2 are on C1, C2). So the on-C6 edge flag proposed in _40 does not separate the optimum: all three c6=2 neighbours sit on on-C6 edges.
+- **Bound unchanged: +36.58, with 275989 (h=1) the only positive-Mub support. 1299 OPEN.**
