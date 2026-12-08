@@ -2091,4 +2091,4 @@ Observation: many kills have **zero** window tuples, i.e. they die on the balanc
 
 **Full run** (`r53/run53.py`) covers every kill the r52c certificate depends on: live MUBNEG at their s, live KILL0 at s = 0 with the recording file's kind, and live MUBPOS at s = −t. That is 3,605 distinct (profile, s, kind) jobs.
 - Run settings: fp e87d3460…, 2 workers, `prlimit --as=8000000000`, OMP_NUM_THREADS=1, output /var/tmp/e934/r53_certs/certs.jsonl.
-- It is resumable (rerun skips finished jobs and refuses a foreign fp) and was started at 19:58 PST.
+- It is resumable (rerun skips finished jobs and refuses a foreign fp) and was started at 19:46 PST.
