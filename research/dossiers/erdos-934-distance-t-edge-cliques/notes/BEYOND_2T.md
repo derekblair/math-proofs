@@ -1888,3 +1888,71 @@ Conditions before this can be called a certificate (all open):
    r51_pert_dump ce27df6d…, r51_bulksnap1.fp b3c39566…, r51_chase e415507c…, r49_m1p0_482 f3168de1…, r42_mubpos b357db3a…,
    r43_killfile b2352684…, r43_typex cd7a8188…, r21_prof4 9faa202f….
 5. Independent re-check of the exact dual (different code) not done.
+
+### 52.1 Lemma 52.1: initial `ST=='killed'` columns are strict at μ = 0 (condition (ii) of 51.3; proved, for review)
+
+**Where these columns come from.** lp38 sets `ST[i]='killed'` when either of two runs returned `killed` at ℓ = lhs(p):
+- `r23_s2e15.pkl` (stage2e, `r23/s2e_par.py`, β = 15);
+- `r24_s2f15.pkl` (stage2f, `r23/s2f_par.py`, β = 15, rerun only on the stage2e survivors and timeouts).
+
+The column's μ is r38_mub[i] (refine38, i.e. stage2f at lhs + s, so μ = −s by Lemma 49.3) when present, and 0 otherwise. In the r52 dump the live exact-class columns are:
+- KILL0: 1,310 (1,305 from stage2e, 5 from stage2f);
+- R38: 2;
+- MUBNEG: 1,741 (Lemma 49.3).
+
+**Lemma 52.1.** If stage2e(p, x, lhs(p), 3, 2, β = 15) or stage2f(…) returns `killed`, then m(v) < 0 for every root v of profile p.
+
+*Proof.* For stage2f this is Lemma 49.3 with s = 0. stage2e has the same structure; the differences are in r23/g6_stage2e.py, lines 63–145:
+- (a) **θ is decreasing in ℓ and the pruning is conservative.** θ(ℓ) = sqlo(LB₀) − resid − other − N_ε − sqhi(ℓ), and both its terms depend on p, not on the branch.
+  - A node is pruned iff UB < θ(lhs)².
+  - Leaves use ℓ₂ = lhs − βτ_lb ≤ lhs, so θ(ℓ₂) ≥ θ(lhs).
+  - So a pruned branch also fails the leaf test.
+- (b) **The leaf charge τ_lb is a lower bound on the true Moon–Moser charge τ(v).**
+  - Each pair Q has e_Q = 4a_Q − v_Q with v_Q ≤ Vtot, so e_Q ≥ max(0, 4a_Q − Vtot).
+  - tau1 is nondecreasing in e_Q, so τ_lb is a lower bound for each pair, and summing gives τ_lb ≤ τ(v). This is the same bound that stage2f's joint DP improves on.
+  - β ≥ 0, so ℓ − βτ(v) ≤ ℓ − βτ_lb.
+- (c) **The survive test is non-strict, so a kill gives a strict inequality.** A leaf survives iff ℓ₂ ≥ 0 and (θ(ℓ₂) ≤ 0, or 2c₂ − fr/2 + S²/5 ≥ θ(ℓ₂)²). Killed therefore means that every configuration consistent with p has one of:
+  - (i) ℓ₂ < 0. Then ℓ − βτ(v) < 0 ≤ L².
+  - (ii) ‖ΣcE‖² ≤ UB < θ(ℓ₂)² with θ(ℓ₂) > 0. Then L(v) ≥ sqlo(LB₀) − resid − other − N_ε − ‖ΣcE‖ > sqhi(ℓ₂) ≥ √ℓ₂, so L² > ℓ₂ ≥ ℓ − βτ(v).
+
+  Either way L(v)² + βτ(v) > ℓ = lhs, i.e. m(v) = lhs − βτ − L² < 0. ∎
+
+**Dependencies** (shared with 49.3):
+- the stage2e/2f coverage and pruning lemmas (the relaxations are valid for every configuration), which are what the leaf certificates (52.4) are meant to make checkable;
+- N_ε = the original R10 `Neps` (h-independent, so valid on every h copy).
+
+The `MUBPOS` integer values (Lemma 49.3 with s = −t < 0) are kill-based but positive. The certificate does not use their strictness: they are in the padded (slack ≥ γ) class.
+
+### 52.2 Exact μ, no float padding (condition (iii); commit b0ed61c)
+
+lp41 now carries MUQ, the exact rational μ, and PROV, the provenance of each column. Every μ comes from exact sources:
+- r27_M1 and r49_m1p0_482 are already Fractions, built with the directed rational sqlo/sqhi;
+- MUBNEG, R38 and MUBPOS kill values are integers;
+- KILL0 is 0.
+
+Each value is asserted equal to the float that the LP used.
+
+`r49/exactdual52.py` repeats the 51.3 null-space repair with c = −MUQ exactly and no padding:
+- rank 226, nullity 27, limit_denominator 10⁶;
+- 253 row multipliers;
+- **UB = 0 exactly**, and every live non-kill column has slack ≥ γ = 12468999165741/12469000000000000 ≈ 9.99999933·10⁻⁴.
+
+The certificate is in `r49/r52_exactdual.json`, as per-original-row w with μ ≤ Mᵀw, bound to the dump by its sha256 d5c612d9…. The dump is `/var/tmp/e934/r52_pert_dump.pkl`; it is too large for git and is rebuilt deterministically by lp41 with the 51.3 settings plus DUMPLP.
+
+### 52.3 Independent checker (condition (v))
+
+`r49/check52.py` shares no code with exactdual5x. It:
+- checks the dump's sha256;
+- uses only pure-Python Fractions, with its own row-sign rules (w > 0 needs a finite hi, w < 0 a finite lo);
+- re-derives the implied boxes itself: the sum-π normalisation row, and for each group a row with +1 on exactly that group's y block and −6 on π;
+- **recomputes every μ from the source pickles by provenance** (KILL0/R38 require membership in the s2e/s2f killed sets; MUBNEG files must carry `__fp__`);
+- treats only KILL0, R38 and MUBNEG as kill-based.
+
+Result: B = 0, penalty = 0, UB = 0, γ = 12468999165741/12469000000000000. **PASS**, in 23 s.
+
+What it does *not* check: that the rows of M are valid inequalities. That is the soundness of the reviewed lp41 rows (duality, 7LP, 6fwd/rev, 3B/S3agg, group/local rows, symmetry, HSPLIT, TYPEX, killfile), which it takes as given.
+
+Still open after 52.1–52.3:
+- (i) the stage2e/2f leaf certificates (52.4);
+- (iv) the full bulk run;
+- crossed review of 52.1–52.3.
