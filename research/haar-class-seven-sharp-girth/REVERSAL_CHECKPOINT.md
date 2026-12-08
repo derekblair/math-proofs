@@ -27,3 +27,7 @@ bash run-selected-batch.sh "$MAPDIR" "$WORKDIR" "$JOINDIR" "$DIRECTDIR" ROOT DEP
 ```
 
 `WORKDIR` is an existing dedicated work directory; `ROOT` is 0, 1 or 2; `DEPTH` is 6 to 8; `PREFIX` is the integer of the fixed-width prefix. Leaf depth is always 9 (4,096 indexed words). Each call is bounded to at most eight leaves and two concurrent proof processes. The runner stamps replay inputs including the compiled maps, imports, scripts and Lean executable. It checks a receipt before reusing a leaf or join; finish all three root proofs before claiming the conditional graph result. Fresh and resume paths for root 0, depth 8, prefix 3 passed on Nibbles. No all-roots proof or merge is requested.
+
+## Experimental suffix classification
+
+Using Brian’s closed-form suffix extrema, `Haar319SuffixBounds` proves both pruning decisions agree with the selected checker, including for an actual length-22 prefix plus suffix. The scalar charge 12A+B retains zero. After the dependencies above, compile `Haar319SuffixBounds`, then `Haar319PrunedPilot` with the same strict pinned command. Both passed on Nibbles, with standard axioms only. On the first 4,096 indexed words, the selected traversal took 8.18 s and the suffix version 7.68 s on a retry after a syntax repair (about 2.84 million KiB for each). The improvement is small and slower than a previous selected-only 6.25 s run, so this is not evidence of a reliable speedup. No runner switch, full replay or new proof coverage. Existing receipts still apply.
