@@ -1486,7 +1486,7 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
   - Implemented as `R43=3` in vmodel37: the g keys are appended after z, and the rows are appended last, so v1/v2 certificates are unchanged.
   - verify37.indep_ub re-derives g ≤ 2·count, and the verifier accepts r43 ∈ {1,2,3}.
   - prove37 branches on g last (PRIO).
-- **Graph check (`r43/check_r9.py`).** PG(2,5) incidence plus 6 random girth-6 graphs (n = 120–433): **R13 0 violations in 182,812 tests**; R9 and R12 also have 0. PG(2,5) has diameter 3, so it has no N4 and gives no R13 tests.
+- **Graph check (`r43/check_r9.py`).** PG(2,5) incidence plus 6 random girth-6 graphs (n = 120–433): **R13 0 violations in 178,812 tests**; R9 and R12 also have 0. PG(2,5) has diameter 3, so it has no N4 and gives no R13 tests.
 - **On 275989: no kill.** `t43.py 275989` with R43=3 is integer-feasible at all three h, as predicted in _39: its N4 neighbours are (3,3,3,0).
 - **Brian's _36 corridor family x–a–w–y (y ∈ N3 \ S)** needs vertex-level N3–N4 incidence, i.e. which y a given w touches. The class model only has N4–N4 class edges e[c,c′] and the f vectors, so that family cannot be written without a type refinement, which is not done.
 - **Peter _34/_35.** The p(y)−1 strengthening of 43.3 coincides with R12 for p=2 anchors, which covers every anchor vmodel models.
