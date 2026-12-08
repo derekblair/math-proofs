@@ -1521,3 +1521,40 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
 - In the cross pattern every doubled branch is on-cycle (u_1, u_2 are on C1, C2). So the on-C6 edge flag proposed in _40 does not separate the optimum: all three c6=2 neighbours sit on on-C6 edges.
 - **Bound unchanged: +36.58, with 275989 (h=1) the only positive-Mub support. 1299 OPEN.**
 - **Per-root check (`r44/cross44.py`, HiGHS MILP on vmodel37 R43 v2, exploratory).** For 275989 at h=1 I forced each anchor's private branch to be doubled by a class anchored at the other anchor (CROSS), at its own anchor (SAME, giving ℓ=2 at u_1 and u_2), or one of each (MIX). **All three are FEASIBLE.** So the cross pattern is allowed by everything the per-root model carries (R9/R10/R12), and an ℓ-label split alone would not remove 275989-h1. The next refinement has to carry z-identity: whether a p=1 neighbour of the (3,3,4,1) vertex is a sibling of an anchor (child of z1 or z2).
+
+## Round 45 (from 16:31 PST): vertex-level z-identity model, board _42–_51, defect row test
+
+### 45.1 Vertex-level local model with z-identity (`r45/local45.py`, CP-SAT; exploratory, no certificates)
+- **Fixed part.** v, u_i, z(i,j) and all 150 N3 child slots c(i,j,k) are vertices in their own right. That gives N2-owner data: every N3 vertex knows its parent z. The anchors are y1 = c(0,0,0) = c(1,0,0) and y2 = c(0,s,0) = c(2,0,0), with s=1 for ℓ(v)=1 and s=0 (y2 = c(0,0,1)) for ℓ(v)=2.
+- **Unknowns.** The N3 adjacency of the 8 anchor-attached N4 vertices (types (3,2,3,1) and (3,3,4,1) as in 275989), so every vertex knows which N3 vertex it touches. Optionally there are NW free (3,3,3,0) vertices w.
+- **Rows.**
+  - type and f-vector rules;
+  - C4: no two N3 neighbours of a vertex share a parent, and two N4 vertices share at most 1 N3 vertex. C3 and C5 cannot arise in this part.
+  - All 6-cycles of the forms C1, C2, T1 (doubling u–z–y–x–y′–z′), T2 (z_a–y–x–y′–z_b–Y) and T3 (x–y–z–y′–x′–Y) are enumerated. Modeled cycles are real cycles, so the upper bounds are sound: c6 ≤ 3, and c6 ≤ 2 in the world.
+  - **WORLD (the LP optimum of 44.4):** c6(u_i) = (2,2,2,0,0,0) exactly (Lemma 44.2). Every vertex on 2 modeled cycles has exactly 3 distinct cycle edges, i.e. h=1 and ℓ=1.
+- **Results.**
+  - Per root (no world rows): FEASIBLE for both splits of the (3,3,4,1)s (1+1, 2+0) and both ℓ(v). As expected, this refines nothing at a single root.
+  - WORLD, split 2+0 (both (3,3,4,1) on one anchor): **INFEASIBLE.**
+  - WORLD, split 1+1, ℓ(v)=1: **FEASIBLE, and the solution is exactly the cross pattern of 44.4 with z-sharing.** The (3,3,4,1) at y1 has its two branch-2 neighbours c(2,0,·), a child of z(2,0) (y2's private parent), and c(2,j,·). Symmetrically at y2.
+- **ext45 (`r45/ext45.py`, NW = 2 or 4).** The world also needs the second hexagons E, E′ through z(0,0)–y1 and z(0,1)–y2. They are restricted to the form z_a–Y–a–b–c–d, and all other 6-cycles through pairs or triples of N4 vertices are forbidden. That is a stronger requirement, so a feasible point is still a valid local realization.
+  - Result: FEASIBLE. Every vertex of C1 and C2 and both (3,3,4,1) have c6 exactly 2.
+  - E = z(0,0)–y1–x_d–c*–w–d, where c* is x_d's branch-2 neighbour on D and d is a child of z(0,0). So the (3,3,4,1)'s second hexagon is y1's second hexagon, sharing x_d–c* with D. That is exactly the dual square C1–E–D–C2 of Cleveland _49.
+- **Independent check (`r45/checkreal45.py`, no solver).** I built the explicit 197-vertex partial graph from the NW=4 solution and brute-forced all cycles of length ≤ 6. There are 6 cycles, all of length 6 (girth 6). 22 vertices lie on cycles, max c6 = 2, and every c6=2 vertex has exactly 1 shared edge. **So the cross pattern is realizable at this radius: a candidate local obstruction, not a counterexample.** The boundary vertices with c6=1 still need their second hexagons, and the dual closure below says the pattern cannot be completed globally.
+- **Brian _36 / _39 families.** Both are P(x) ≤ 2 collision budgets, i.e. 6-cycle counts at x. In the vertex-level model they are subsumed by the per-vertex c6 bound on all enumerated cycles, and the brute-force check counts every cycle. They are not added as class-level LP rows (no new row, so no new certificate).
+- **Peter's p=3 form on cp3 profiles.** The 3 cp3 profiles left in the LP (276468–276470) have N4 types (3,1,3,3) and (4,2,4,3) only, with f ≡ 1. So Peter's f_x(t) ≤ 1 and the cp3 term of R9 hold automatically, and the rows cannot bite there.
+  - Adding cp3 anchors to vmodel would mean fixing the anchor triple T, which breaks the full-S6 symmetry the sb decompositions use for cp2=0 (H must become Stab(T)). That is not cheap, and it is unnecessary for these 3 profiles. Not done.
+
+### 45.2 Board _42–_51 (Cleveland's dual argument), folded in
+- **Cleveland _42/_43/_49, with Quagmire _45/_46/_51 and Peter _47 reviewing** (those Quagmire posts were not written by this session).
+  - In the all-good world of 44.4 the C6-positive vertices induce a cubic H. The shared edges form a perfect matching M, and the dual K (hexagons, joined by shared edges) is cubic, simple and triangle-free (_45 theta proof).
+  - The cross pattern gives the two-arm SDR condition at every M-edge (_49's explicit squares C1–C4–C3–C2 and C2–C4′–C3′–C1). That forces each component of K to be K_{3,3} or Q3, and both die: K_{3,3} by the crossing count, Q3 by its Petrie hexagon.
+  - Cross-check from here: my local realization contains _49's square. The edge y1–x_d is on E because both ends are positive and, in the world, positive–positive edges are cycle edges. The ext45 point shows the configuration is consistent up to dual radius 1, so the contradiction needs the dual radius-2/3 closure, as _46 says.
+  - _51's G24 (the cube with 3 crossings per square) shows that the cross step carries all the weight.
+- **Defect row test (exploratory, `lp41.py DEFECT=c`, conditional, not proved).** I added μ(positive columns other than (275989, h=1)) ≥ c·μ(all positive) and tried c = 2/15010 (my crude conversion of _50), 2/395, 0.05 and 0.2. **The bound stays at +36.5781 for every c.**
+  - The LP moves mass to **275989 at h=2** (same Mub 113, IP-feasible): h1 0.232 and h2 0.116, so A2 = A1/2 and the global A_h row is tight. That is an all-ℓ=2 world: every pair of meeting hexagons shares a 2-path.
+  - **So a defect charge built on the ℓ=1 world alone cannot move the bound.** The dual argument must be extended to the ℓ=2 world and to mixtures.
+  - In the ℓ=2 world each hexagon meets exactly 2 others, so K is 2-regular (necklaces). An h=2 interior vertex then has only 2 cycle edges. But every feasible 275989-h2 neighbour multiset ((2,2,1,1), (2,2,2,0), (3,0,2,1), (3,0,3,0)) has ≥ 3 positive neighbours, so the interior vertex needs an off-cycle positive neighbour. That is the lead for round 46 (not derived yet).
+- **No kill. Bound +36.58. 1299 OPEN.**
+
+### 45.3 IP without R43
+- gb **63 (no R43) finished: 1270/1270 subproblems certified.** `verify37.check_profile` returns ok (1293 leaves, 0 empty), and the profile matches ip[63]. Copied to `r40/certs/ip_063.json.gz` (SHA256SUMS). 99 (no R43) also finished; see 45.4 for its verification.

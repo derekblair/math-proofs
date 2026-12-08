@@ -116,6 +116,12 @@ if HSPLIT:   # global row from board _29 (re-derived _32): A_h = #cp2=2 roots wi
     jA={h:[j for j in range(n) if P[idx[j]]['cp2']==2 and HH[j]==h] for h in (0,1,2)}; jB=[j for j in range(n) if P[idx[j]]['cp3']==1]
     addrow(jA[2]+jB,[1.0]*len(jA[2])+[-3.0]*len(jB),0,np.inf)
     addrow(jA[2]+jB+jA[1],[-1.0]*len(jA[2])+[3.0]*len(jB)+[0.5]*len(jA[1]),0,np.inf)
+if os.environ.get('DEFECT'):   # round 45 EXPLORATORY (conditional on the board _42-_51 dual argument, NOT proved here):
+    # mu(positive columns other than the good column (GOODID, h=1)) >= c * mu(all positive columns)
+    cD=float(os.environ['DEFECT']); gid=int(os.environ.get('GOODID','275989'))
+    pos=[j for j in range(n) if c6[j]>=1]; good=[j for j in pos if int(idx[j])==gid and HH[j]==1]
+    addrow(pos,[(0.0 if j in good else 1.0)-cD for j in pos],0,np.inf)
+    print("DEFECT row (exploratory) c =",cD,"good columns",len(good),flush=True)
 byl={}
 for g,key_ in enumerate(G): byl.setdefault(key_[0],[]).append(g)
 nsym=0
