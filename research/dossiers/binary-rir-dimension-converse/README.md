@@ -22,7 +22,7 @@ Indeed m−i≥u/4 and the difference of denominator and numerator is at most 2(
 
 If b≤δL, the finite bound now forces u=Ω(δ⁻² ln(1/δ)) as δ tends to zero. Theorem 8 of the source has this order in its explicit binary dimension, so the dimension order cannot improve under that advice budget by substituting a different binary address map or nonlinear exact hints.
 
-The original full-family GIR packing enumerates g^(2u) ordered address pairs. If it is to enumerate polynomially many pairs and g≥δ^-a for a fixed a>0, then δ⁻² ln²(1/δ)=O(ln N); equivalently the scheme cannot take δ=o(ln ln N/√ln N). This limits the parameters of that explicit full-family template, not the time complexity of general counting or alternative retrieval methods. It does not validate the source's counting theorem.
+The original full-family GIR packing enumerates g^(2u) ordered address pairs. If it is to enumerate polynomially many pairs and g≥δ^-a for a fixed a>0, then δ⁻² ln²(1/δ)=O(ln N); in particular δ=Ω(ln ln N/√ln N) in the vanishing-δ regime. This limits the parameters of that explicit full-family template, not the time complexity of general counting or alternative retrieval methods. It does not validate the source's counting theorem.
 
 ## Optional bounded-error extension
 
