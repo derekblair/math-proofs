@@ -1858,3 +1858,33 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
   - (c) The stage2f leaf certificates (open point iii).
   - (d) Pinned hashes of all μ inputs.
 - No claim. 1299 OPEN.
+
+### 51.3 Exact dual certificate for the strictness split (round 51; candidate, unreviewed; no claim)
+
+Construction (`r41/lp41.py` with `PERTURB=0.001 DUMPLP=…`, then `r49/exactdual51.py`; settings as 51.2 with
+`MUBNEG=r51_bulksnap1.fp.pkl,r51_chase.pkl HMUB=r49_m1p0_482.pkl`).
+
+* Column classes. *Exact*: STRICT and μ an integer ≤ 0 (kill-based, μ = −s; 3,185 columns). *Padded*: every other π column
+  (179,415); in the certificate their μ is replaced by μ_up = μ_float(1±10⁻⁹)+10⁻⁹ ≥ μ.
+* The perturbed LP max Σπ(μ + δ·[padded]) with δ = 10⁻³ still has value −0.0000 (HiGHS dual simplex).
+* Exact repair: 254 rows carry nonzero HiGHS multipliers; on the 7,315 active exact/y columns the equations r_j = 0 are
+  homogeneous with integer (×2) coefficients; their rational null space (rank 229, nullity 25) is computed exactly, the float
+  dual is projected onto it and its 25 coordinates rounded (limit_denominator 10⁶). Coefficients of A and b are integers or ½
+  (checked), so the weak-duality check is exact in ℚ. Implied boxes π ≤ 1 (normalisation row) and y ≤ 6 (all 740 group rows)
+  are checked as in `dualcert51.py`.
+* Result (exact, `r49/r51_exactdual.json`, 254 rational multipliers): dual part 0, box penalty 0, so
+  **max Σπ μ_up ≤ 0 exactly**, and every live padded column has exact reduced cost ≥ 9.997·10⁻⁴.
+  Hence for every feasible (π,y): Σπμ ≤ −9.997·10⁻⁴·(π-mass on padded columns).
+
+Consequence (if all inputs are valid): if any π-mass sits on padded columns then Σπm ≤ Σπμ < 0; otherwise all mass is on
+exact kill-based columns, where m < μ strictly (Lemma 49.3 / stage-2 kill), so Σπm < Σπμ ≤ 0. Either way Σπm < 0.
+This replaces route (a)/(b) of 51.2: the restricted LP is not needed (its own rational bound, `dualcert51.py`, is ≤ −0.81185).
+
+Conditions before this can be called a certificate (all open):
+1. Lemma 49.3 is reviewed only conditionally (stage2f coverage/pruning lemmas, exact inputs); stage2f leaf certificates (51.2 (c)) do not exist yet.
+2. Initial `ST=='killed'` columns are treated as strict with μ = 0 — needs a cited lemma that those kills give m < 0 strictly.
+3. Float μ on padded columns: relative/absolute padding 10⁻⁹ assumed to dominate the float error of the M1/M1^h/MUBPOS evaluations; the slack is 10⁻³, so a coarser padding (e.g. 10⁻⁵·|μ|, |μ| ≤ 2568) also fits — to be re-run with exact μ sources.
+4. Bulk run still in progress; certificate uses the stamped snapshot 1,798 entries + chase. Pins (sha256):
+   r51_pert_dump ce27df6d…, r51_bulksnap1.fp b3c39566…, r51_chase e415507c…, r49_m1p0_482 f3168de1…, r42_mubpos b357db3a…,
+   r43_killfile b2352684…, r43_typex cd7a8188…, r21_prof4 9faa202f….
+5. Independent re-check of the exact dual (different code) not done.

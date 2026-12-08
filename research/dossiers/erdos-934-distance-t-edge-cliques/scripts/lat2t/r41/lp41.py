@@ -180,6 +180,9 @@ for a in range(nL):
 M=coo_matrix((vv,(ri,ci)),shape=(r[0],NV)).tocsr(); lo=np.array(lo); hi=np.array(hi); del ri,ci,vv
 print("LP rows",M.shape[0],"cols",NV,"nnz",M.nnz,"sym rows",nsym,flush=True)
 c=np.zeros(NV); c[:n]=-mu
+if os.environ.get('PERTURB'):   # round 51: raise mu by delta on every column whose mu is not an exact kill-based integer (strict & integer & <=0)
+    _d=float(os.environ['PERTURB']); _ex=STRICT&(mu==np.round(mu))&(mu<=0)
+    c[:n][~_ex]-=_d; print("PERTURB delta",_d,"on",int((~_ex).sum()),"columns",flush=True)
 EXCL=set(int(a) for a in os.environ.get('EXCL','').split(',') if a)   # exploratory only: what-if a profile were killed per root
 # round 43: KILLFILE = json {roster id: verdict}; ids with verdict 'killed' are per-root kills (R9/R10 IP, r43/loop43.py), excluded like EXCL
 if os.environ.get('KILLFILE') and os.path.exists(os.environ['KILLFILE']):
@@ -208,4 +211,7 @@ if res.status==0:
     print("SUPPORT_MUPOS",",".join(str(idx[j]) for w,j in sup if mu[j]>0))
     print("SUPPORT_C6POS",','.join(str(idx[j]) for w,j in sup if c6[j]>=1))
     tag=os.environ.get('TAG','x')
+    if os.environ.get('DUMPLP'):   # round 51: everything an exact dual check needs
+        pickle.dump(dict(M=M.tocsr(),lo=lo,hi=hi,c=c,xb=xb,n=n,NV=NV,nL=nL,ngp=ngp,groups=[groups[k] for k in G],idx=idx,mu=mu,strict=STRICT,
+                         yeq=res.eqlin.marginals,yub=res.ineqlin.marginals,eq=eq,ub_=ub_,lb_=lb_,obj=-res.fun),open(os.environ['DUMPLP'],'wb'))
     pickle.dump(dict(F=sorted(F),split=sorted(SPLIT),obj=-res.fun,x=res.x[:n],idx=idx,xall=res.x,G=G,LSET=LSET,HH=HH,nL=nL,yeq=res.eqlin.marginals,yub=res.ineqlin.marginals,mu=mu,strict=STRICT),open('/var/tmp/e934/r41_lp_%s.pkl'%tag,'wb'))
