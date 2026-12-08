@@ -1874,7 +1874,7 @@ Construction (`r41/lp41.py` with `PERTURB=0.001 DUMPLP=…`, then `r49/exactdual
   are checked as in `dualcert51.py`.
 * Result (exact, `r49/r51_exactdual.json`, 254 rational multipliers): dual part 0, box penalty 0, so
   **max Σπ μ_up ≤ 0 exactly**, and every live padded column has exact reduced cost ≥ 9.997·10⁻⁴.
-  Hence for every feasible (π,y): Σπμ ≤ −9.997·10⁻⁴·(π-mass on padded columns).
+  Hence for every feasible (π,y): Σπμ ≤ −γ·(π-mass on padded columns), with γ ≈ 0.00099974634 (the exact value is in the JSON; it is *not* 10⁻³ — corrected per Peter _107).
 
 Consequence (if all inputs are valid): if any π-mass sits on padded columns then Σπm ≤ Σπμ < 0; otherwise all mass is on
 exact kill-based columns, where m < μ strictly (Lemma 49.3 / stage-2 kill), so Σπm < Σπμ ≤ 0. Either way Σπm < 0.
@@ -1883,7 +1883,7 @@ This replaces route (a)/(b) of 51.2: the restricted LP is not needed (its own ra
 Conditions before this can be called a certificate (all open):
 1. Lemma 49.3 is reviewed only conditionally (stage2f coverage/pruning lemmas, exact inputs); stage2f leaf certificates (51.2 (c)) do not exist yet.
 2. Initial `ST=='killed'` columns are treated as strict with μ = 0 — needs a cited lemma that those kills give m < 0 strictly.
-3. Float μ on padded columns: relative/absolute padding 10⁻⁹ assumed to dominate the float error of the M1/M1^h/MUBPOS evaluations; the slack is 10⁻³, so a coarser padding (e.g. 10⁻⁵·|μ|, |μ| ≤ 2568) also fits — to be re-run with exact μ sources.
+3. Float μ on padded columns: relative/absolute padding 10⁻⁹ assumed to dominate the float error of the M1/M1^h/MUBPOS evaluations; to be re-run with exact μ sources. *(Withdrawn, Peter _107: an earlier suggestion here of a 10⁻⁵·|μ| envelope could cost 0.02568 at |μ| = 2568, more than γ. Superseded by 52.2: exact per-column μ, no padding.)*
 4. Bulk run still in progress; certificate uses the stamped snapshot 1,798 entries + chase. Pins (sha256):
    r51_pert_dump ce27df6d…, r51_bulksnap1.fp b3c39566…, r51_chase e415507c…, r49_m1p0_482 f3168de1…, r42_mubpos b357db3a…,
    r43_killfile b2352684…, r43_typex cd7a8188…, r21_prof4 9faa202f….
@@ -1956,3 +1956,52 @@ Still open after 52.1–52.3:
 - (i) the stage2e/2f leaf certificates (52.4);
 - (iv) the full bulk run;
 - crossed review of 52.1–52.3.
+
+### 52.4 Board _107 (Peter) / _109 (Cleveland): reviews and blockers, worked in (no claim)
+
+**Reviews.** Both are scoped reviews of the 51.3 perturbation/strictness argument at d201ab6, conditional on exact LP data, true rational upper margins, a signed dual, normalised π ≥ 0 and certified kills. Neither is a PASS on the certificate, the code or the inputs.
+- Errors accepted:
+  - γ ≈ 0.00099974634 for the 51.3 dual, not 10⁻³ (51.3 reworded);
+  - the 10⁻⁵·|μ| envelope is withdrawn;
+  - the ce27df6d dump was never committed.
+
+**Provenance fix** (lp41, Cleveland _109 and Peter _107 (2)). Strictness now comes only from a recorded kill (KREC), never from a float landing on an integer or from the order sources are loaded.
+- **KILL0.** The ST roster is rebuilt from r23_s2e15 / r24_s2f15. Each record is (file, sha256, survivor position j, 'killed'), and the roster is asserted equal to ST. μ = 0 by Lemma 52.1.
+- **R38.** The legacy r38_mub.pkl has no record, so its −s is no longer used by default. All 9 entries were re-killed at exactly their recorded s by `r49/rekill52.py` (NEPS=old, fingerprinted; 9/9 killed) and enter as MUBNEG from `r52_r38rekill.fp.pkl`. That file carries `__src__` = sha256 of r38_mub.pkl.
+- **MUBPOS.** Strict only if v[0] < v[1] == float(pinned M1) (so hi was actually tested in sharpen42) and v[0] is an integer. The fallback min(hi, m1) = M1 path is never strict. These columns are non-exact in the certificate either way.
+- **MUBNEG.** Only files carrying `__fp__` are accepted, and the entry must be a Python int (an observed kill, neg49).
+- EXACT = STRICT ∧ a kill record ∧ an exact rational integer μ ≤ 0. PERTURB uses EXACT.
+
+**Bulk run finished.** r49_negA.pkl has 3,657 entries (3,543 kills, 114 surv-at-0). It was frozen as r52_bulkfinal.pkl (sha ea9d9158…) and stamped by verify51: 20/20 random entries re-killed, fp 9cbe03cb….
+
+**Rerun** with MUBNEG = r52_bulkfinal.fp + r52_chase_snap (a copy of the live chase file) + r52_r38rekill.fp:
+- LP max = −0.0000 at PERTURB = 0 and at PERTURB = 10⁻³ (178,849 non-exact columns perturbed);
+- `exactdual52.py`: 459 multipliers, rank 429, nullity 30, UB = 0 exactly, live non-exact slack ≥ γ.
+
+**Committed, non-pickle export** `r49/r52c_lp.json.gz` (gzip JSON) contains:
+- every constraint, with sense in {≤, ≥, =} (two-sided rows split; the ≥ rows are the inverted lower rows) and exact ½-integer coefficients;
+- every column: lb = 0, ub free or 0 (the fixed-zero mask), exact rational μ, provenance, the exact flag, the kill record, profile i and h;
+- λ per constraint (max form: μ_j ≤ (Aᵀλ)_j; ≤ → λ ≥ 0, ≥ → λ ≤ 0);
+- meta: the dump sha256 cddaa06a…, the sha256 of every input, the rebuild command and the lp41 commit.
+
+**Minimal verifier** `r49/verify52.py` uses only system python3 and json/fractions; no numpy, pickle or solver state. It replays the exported λ directly and asserts:
+- the sign rule;
+- λ·b = 0 exactly;
+- the bound mask;
+- every LIVE r_j ≥ 0;
+- mr > 0;
+- every exact column has a kill record and an integer μ ≤ 0;
+- a Σπ = 1 constraint exists.
+
+It makes **no implied-box assumption**. Result: PASS, 459 nonzero λ (393 '=', 59 '≥', 7 '≤'), 191,369 live columns of which 3,601 are exact, **mr = γ = 205400177333393281/221967493160000000000 ≈ 0.00092536**.
+
+**Provenance check** `r49/prov52.py` checks every input sha in the export meta. For every π column it then recomputes μ from its source (M1, M1^h, r42, the kill files) and checks each kill record against its source entry and sha. Exact columns must be KILL0 or MUBNEG. PASS: M1 49,161; HMUB 129,682; MUBNEG 3,493; KILL0 258; MUBPOS 6.
+
+`exactdual51.py`'s acceptance "not bad and UB ≤ 0" is retired. exactdual52 requires mr > 0, and acceptance now rests on verify52 alone.
+
+**Still open:**
+- (i) stage2e/2f leaf certificates. Every KILL0/MUBNEG/rekill kill in the certificate rests on the uncertified stage2e/2f search.
+- What verify52 takes as given: the validity of lp41's rows (the reviewed LP facts).
+- Crossed review of 52.1–52.4.
+
+**No claim; 1299 OPEN.**

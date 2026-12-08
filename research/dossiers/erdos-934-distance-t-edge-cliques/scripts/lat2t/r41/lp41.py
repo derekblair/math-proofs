@@ -34,41 +34,60 @@ if HSPLIT:
     rows=[[r[j] for j in J] for r in rows]
     print("HSPLIT columns",len(J),"cp2=2 profiles with no feasible h (killed per root):",len(HKILL),flush=True)
 n=len(idx)
-# round 51: STRICT[k] = the current mu[k] comes from a kill (stage2f kill => m < mu strictly); stage-1 values (M1, M1^h) are not strict.
-STRICT=np.array([ST.get(int(i))=='killed' for i in idx])
-# round 52: exact rational mu (MUQ) and provenance (PROV) tracked in parallel with the float mu; asserted to agree.
+# round 51/52: STRICT[k] means the current mu[k] is backed by a RECORDED kill (KREC[k]); stage-1 values (M1, M1^h) are not strict.
+# Round 52 (board _107/_109): strictness comes only from a kill record, never from float comparisons or source order.
+#   KILL0 : ST=='killed' with record (file sha, survivor position j, 'killed') in r23_s2e15 / r24_s2f15; mu = 0 (Lemma 52.1).
+#   R38   : legacy r38_mub.pkl has no kill record -> by default (LEGACY_R38 unset) its -s is NOT used; mu = 0 as KILL0.
+#   MUBPOS: strict only if v[0] < v[1] == float(pinned M1) (so hi was tested, sharpen42) ; record (sha, i, v).
+#   MUBNEG: only from files carrying __fp__; record (sha, fp, i, v) with v[0] = -s an observed kill (neg49).
+import hashlib as _hl
 from fractions import Fraction as _Fr
-def _base(i):
-    if ST.get(i)=='killed': return (_Fr(int(MUB[i])),'R38') if MUB.get(i) is not None else (_Fr(0),'KILL0')
-    return (_Fr(M1[i]),'M1')
-MUQ=[];PROV=[]
+def _sha(f): return _hl.sha256(open(f,'rb').read()).hexdigest()
+_F2E='/var/tmp/e934/r23_s2e15.pkl'; _F2F='/var/tmp/e934/r24_s2f15.pkl'; _SH={_F2E:_sha(_F2E),_F2F:_sha(_F2F)}
+_R0={}
+_s2r=pickle.load(open(_F2E,'rb')); _s2r=_s2r[1] if isinstance(_s2r,tuple) else _s2r
+for j,st in _s2r:
+    if st=='killed': _R0[surv1[j]]=('KILL0',_F2E,_SH[_F2E],int(j),'killed')
+_s3r=pickle.load(open(_F2F,'rb')); _s3r=_s3r[1] if isinstance(_s3r,tuple) else _s3r
+for j,st in _s3r:
+    if st=='killed' and surv1[j] not in _R0: _R0[surv1[j]]=('KILL0',_F2F,_SH[_F2F],int(j),'killed')
+assert set(_R0)=={i for i,v in ST.items() if v=='killed'}, 'ST roster != recorded kills'
+LEG=os.environ.get('LEGACY_R38')=='1'
+STRICT=np.zeros(n,bool); MUQ=[];PROV=[];KREC=[None]*n
 for k,i in enumerate(idx):
-    q,pv=_base(int(i)); assert float(q)==float(mu[k]), ('base mu mismatch',i); MUQ.append(q); PROV.append(pv)
-# round 42: sharpened per-root margins for stage-2 survivors (r42/sharpen42.py), applied as mu <- min(mu, Mub_sharp)
+    i=int(i)
+    if i in _R0:
+        if LEG and MUB.get(i) is not None: q,pv=_Fr(int(MUB[i])),'R38'
+        else: q,pv=_Fr(0),'KILL0'; mu[k]=0.0
+        STRICT[k]=True; KREC[k]=_R0[i]
+    else: q,pv=_Fr(M1[i]),'M1'
+    assert float(q)==float(mu[k]), ('base mu mismatch',i); MUQ.append(q); PROV.append(pv)
+print("kill-record roster",len(_R0),"columns",int(STRICT.sum()),"(LEGACY_R38=%s)"%LEG,flush=True)
 if os.environ.get('MUBPOS') and os.path.exists(os.environ['MUBPOS']):
-    SH=pickle.load(open(os.environ['MUBPOS'],'rb')); pos={}; nsh=0
-    for k,i in enumerate(idx): pos.setdefault(int(i),[]).append(k)   # round 43: all h-copies of a profile
+    SH=pickle.load(open(os.environ['MUBPOS'],'rb')); _shp=_sha(os.environ['MUBPOS']); pos={}; nsh=0
+    for k,i in enumerate(idx): pos.setdefault(int(i),[]).append(k)
     for i,v in SH.items():
+        if v[0]=='killed-at-0': continue
+        tested=(v[0]<v[1]) and v[1]==float(M1[i]) and v[0]==int(v[0])
         for k in pos.get(i,[]):
-            if v[0]!='killed-at-0' and v[0]<mu[k]:
-                assert v[0]==int(v[0]); mu[k]=v[0]; nsh+=1; STRICT[k]=True; MUQ[k]=_Fr(int(v[0])); PROV[k]='MUBPOS'   # Lemma 49.3 with s=-t
-    print("MUBPOS applied to",nsh,"profiles",flush=True)
-# round 47: h-aware stage-1 margin (Lemma 47.1, r47/hmub47.py): at h<=1 the eps^(3,base) norm is 4, not 4 sqrt2, so
-# mu[(p,h)] <- min(mu, M1^h(p)).  Unconditional.  M1^2 == M1 (merged h reproduces r27 exactly).
+            if tested and _Fr(int(v[0]))<MUQ[k]:
+                mu[k]=float(v[0]); nsh+=1; STRICT[k]=True; MUQ[k]=_Fr(int(v[0])); PROV[k]='MUBPOS'; KREC[k]=('MUBPOS',os.environ['MUBPOS'],_shp,int(i),[float(a) for a in v])
+    print("MUBPOS applied to",nsh,"columns (tested kills only)",flush=True)
 if os.environ.get('HMUB') and HSPLIT:
     HM=pickle.load(open(os.environ['HMUB'],'rb')); nh=0
     for k,i in enumerate(idx):
         v=HM.get((int(i),int(HH[k])))
-        if v is not None and float(v)<mu[k]: mu[k]=float(v); nh+=1; STRICT[k]=False; MUQ[k]=_Fr(v); PROV[k]='HMUB'
+        if v is not None and _Fr(v)<MUQ[k]: mu[k]=float(v); nh+=1; STRICT[k]=False; MUQ[k]=_Fr(v); PROV[k]='HMUB'; KREC[k]=None
     print("HMUB applied to",nh,"columns",flush=True)
-# round 49: negative Mub for stage2-killed profiles (r49/neg49.py, refine38 logic: stage2f kills at lhs+s => Mub = -s).
 if os.environ.get('MUBNEG'):
     for fn in os.environ['MUBNEG'].split(','):
-        NG=pickle.load(open(fn,'rb')); nn=0
+        NG=pickle.load(open(fn,'rb')); nn=0; assert '__fp__' in NG, fn+': no fingerprint'; _fs=_sha(fn)
         for k,i in enumerate(idx):
             v=NG.get(int(i))
-            if v is not None and isinstance(v[0],(int,float)) and v[0]<mu[k]: assert v[0]==int(v[0]); mu[k]=float(v[0]); nn+=1; STRICT[k]=True; MUQ[k]=_Fr(int(v[0])); PROV[k]='MUBNEG'
+            if v is not None and isinstance(v[0],int) and _Fr(v[0])<MUQ[k]:
+                mu[k]=float(v[0]); nn+=1; STRICT[k]=True; MUQ[k]=_Fr(v[0]); PROV[k]='MUBNEG'; KREC[k]=('MUBNEG',fn,_fs,NG['__fp__'],int(i),list(v))
         print("MUBNEG",fn,"applied to",nn,"columns",flush=True)
+EXACT=np.array([bool(STRICT[k]) and KREC[k] is not None and MUQ[k].denominator==1 and MUQ[k]<=0 for k in range(n)])
 c6=np.array([P[i]['cp2']+3*P[i]['cp3'] for i in idx]); ee=np.array([P[i]['e'] for i in idx])
 def nm(c,m): return sum(v for t,v in c.items() if t[1]==m)
 n4=np.array([nm(c,4) for c in TC]); n1=np.array([nm(c,1) for c in TC])
@@ -190,7 +209,7 @@ M=coo_matrix((vv,(ri,ci)),shape=(r[0],NV)).tocsr(); lo=np.array(lo); hi=np.array
 print("LP rows",M.shape[0],"cols",NV,"nnz",M.nnz,"sym rows",nsym,flush=True)
 c=np.zeros(NV); c[:n]=-mu
 if os.environ.get('PERTURB'):   # round 51: raise mu by delta on every column whose mu is not an exact kill-based integer (strict & integer & <=0)
-    _d=float(os.environ['PERTURB']); _ex=STRICT&(mu==np.round(mu))&(mu<=0)
+    _d=float(os.environ['PERTURB']); _ex=EXACT
     c[:n][~_ex]-=_d; print("PERTURB delta",_d,"on",int((~_ex).sum()),"columns",flush=True)
 EXCL=set(int(a) for a in os.environ.get('EXCL','').split(',') if a)   # exploratory only: what-if a profile were killed per root
 # round 43: KILLFILE = json {roster id: verdict}; ids with verdict 'killed' are per-root kills (R9/R10 IP, r43/loop43.py), excluded like EXCL
@@ -221,6 +240,6 @@ if res.status==0:
     print("SUPPORT_C6POS",','.join(str(idx[j]) for w,j in sup if c6[j]>=1))
     tag=os.environ.get('TAG','x')
     if os.environ.get('DUMPLP'):   # round 51: everything an exact dual check needs
-        pickle.dump(dict(M=M.tocsr(),lo=lo,hi=hi,c=c,xb=xb,n=n,NV=NV,nL=nL,ngp=ngp,groups=[groups[k] for k in G],idx=idx,hh=HH,mu=mu,strict=STRICT,muq=MUQ,prov=PROV,
+        pickle.dump(dict(M=M.tocsr(),lo=lo,hi=hi,c=c,xb=xb,n=n,NV=NV,nL=nL,ngp=ngp,groups=[groups[k] for k in G],idx=idx,hh=HH,mu=mu,strict=STRICT,muq=MUQ,prov=PROV,krec=KREC,exact=EXACT,
                          yeq=res.eqlin.marginals,yub=res.ineqlin.marginals,eq=eq,ub_=ub_,lb_=lb_,obj=-res.fun),open(os.environ['DUMPLP'],'wb'))
     pickle.dump(dict(F=sorted(F),split=sorted(SPLIT),obj=-res.fun,x=res.x[:n],idx=idx,xall=res.x,G=G,LSET=LSET,HH=HH,nL=nL,yeq=res.eqlin.marginals,yub=res.ineqlin.marginals,mu=mu,strict=STRICT),open('/var/tmp/e934/r41_lp_%s.pkl'%tag,'wb'))

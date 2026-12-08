@@ -17,7 +17,7 @@ live=np.array([x!=(0,0) for x in D['xb']]); r=c-A.T@lam
 S=np.nonzero(np.abs(lam)>TOL)[0]; act=np.nonzero(live&(np.abs(r)<ATOL))[0]
 mu=D['mu']; ST=D['strict']
 MUQ=D['muq']
-ex=np.zeros(NV,bool); ex[:n]=[bool(ST[j]) and MUQ[j].denominator==1 and MUQ[j]<=0 for j in range(n)]
+ex=np.zeros(NV,bool); ex[:n]=D['exact'] if 'exact' in D else [bool(ST[j]) and MUQ[j].denominator==1 and MUQ[j]<=0 for j in range(n)]   # r52b: exact = recorded kill (lp41 EXACT)
 npad=int((act<n).sum()-ex[act[act<n]].sum()); act=act[(act>=n)|ex[act]]   # padded columns keep >= delta slack, not equated
 print('support rows',len(S),'active exact/y cols',len(act),'(padded active dropped:',npad,')',flush=True)
 assert np.all(c[act]==0) and np.all(ex[act[act<n]]), 'active column with nonzero/non-exact cost'
