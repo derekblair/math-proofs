@@ -175,3 +175,27 @@
   it 133 heur phase1 2.830986 cols 115464 new 267 minrc -0.0449 10980s
   it 134 heur phase1 2.830986 cols 115731 new 256 minrc -0.0787 11104s
   it 135 heur phase1 2.830986 cols 115987 new 220 minrc -0.0906 11208s
+  it 136 heur phase1 2.830986 cols 116207 new 200 minrc -0.0404 11334s
+  it 137 heur phase1 2.830986 cols 116407 new 299 minrc -0.185 11512s
+  it 138 heur phase1 2.830986 cols 116706 new 308 minrc -0.0529 11633s
+  it 139 heur phase1 2.830986 cols 117014 new 193 minrc -0.0435 11761s
+  it 140 heur phase1 2.830986 cols 117207 new 344 minrc -0.389 11897s
+  it 141 heur phase1 2.830986 cols 117551 new 170 minrc -0.185 12037s
+  it 142 heur phase1 2.830986 cols 117721 new 184 minrc -0.0806 12160s
+  it 143 heur phase1 2.830986 cols 117905 new 138 minrc -0.106 12288s
+  it 144 heur phase1 2.830986 cols 118043 new 199 minrc -0.357 12412s
+  it 145 heur phase1 2.830986 cols 118242 new 191 minrc -0.0764 12528s
+  it 146 heur phase1 2.830986 cols 118433 new 180 minrc -0.0471 12659s
+  it 147 heur phase1 2.830986 cols 118613 new 213 minrc -0.185 12765s
+  it 148 heur phase1 2.830986 cols 118826 new 112 minrc -0.0537 12899s
+  it 149 heur phase1 2.830986 cols 118938 new 163 minrc -0.0761 13006s
+  it 150 heur phase1 2.830986 cols 119101 new 167 minrc -0.066 13144s
+  it 151 heur phase1 2.830986 cols 119268 new 198 minrc -0.0834 13267s
+  it 152 heur phase1 2.830986 cols 119466 new 225 minrc -0.0792 13377s
+  it 153 heur phase1 2.830986 cols 119691 new 211 minrc -0.0917 13498s
+  it 154 heur phase1 2.830986 cols 119902 new 159 minrc -0.0667 13633s
+  it 155 heur phase1 2.830986 cols 120061 new 214 minrc -0.131 13758s
+  it 156 heur phase1 2.830986 cols 120275 new 144 minrc -0.185 13886s
+  it 157 heur phase1 2.830986 cols 120419 new 173 minrc -0.0576 14018s
+  it 158 heur phase1 2.830986 cols 120592 new 255 minrc -0.0976 14134s
+  it 159 heur phase1 2.830986 cols 120847 new 110 minrc -0.0475 14254s

@@ -124,7 +124,7 @@ if __name__=="__main__":
         try: cert=json.load(gzip.open(f,'rt'),parse_constant=bad_const)
         except Exception as ex: print(i,'FAIL unreadable certificate',type(ex).__name__); continue
         if cert.get('profile')!=p: print(i,'FAIL profile mismatch'); continue
-        import vmodel37; vmodel37.R43=(cert.get('r43') is True)   # round 43: R9/R10 rows only for certificates that declare them
+        import vmodel37; r=cert.get('r43'); vmodel37.R43=(1 if r is True else (r if isinstance(r,int) and not isinstance(r,bool) and r in (1,2) else 0))   # round 43: rows by declared version (True = 1)
         r,msg,st=check_profile(p,cert['trees'],sb=(cert.get('sb') if cert.get('sb') in ('g','g1','ga','gb') else bool(cert.get('sb',False))))
         ok+=r; print(i,'OK' if r else 'FAIL',msg,st,flush=True)
     print('VERIFIED',ok,'of',tot,'profiles in group',grp,'; missing',missing)

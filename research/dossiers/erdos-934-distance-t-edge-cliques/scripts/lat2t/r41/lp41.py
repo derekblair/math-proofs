@@ -17,18 +17,37 @@ from scipy.optimize import linprog
 from scipy.sparse import coo_matrix
 F=set(os.environ.get('LABELS','c6,e').split(','))|{'c6','e'}
 SPLIT=set(int(a) for a in os.environ.get('SPLIT','').split(',') if a)
+# round 43: HSPLIT=1 -> every cp2=2 column is split by its anchor overlap h = |A1 cap A2| in {0,1,2} (board _29-_32), keeping only
+# the h whose anchor rep is not IP-infeasible (r43/hsplit43.py, /var/tmp/e934/r43_hfeas.pkl; missing entry = all h).
+# Duality / aggregated rows / Mub are identical on the copies (pi_p = sum over its h columns). Labels gain h (-1 if cp2 != 2).
+HSPLIT=os.environ.get('HSPLIT')=='1'; HH=[-1]*len(idx); HKILL=set()
+if HSPLIT:
+    HF=pickle.load(open('/var/tmp/e934/r43_hfeas.pkl','rb')) if os.path.exists('/var/tmp/e934/r43_hfeas.pkl') else {}
+    J=[];HH=[]
+    for j,i in enumerate(idx):
+        if P[i]['cp2']==2:
+            hs=HF.get(i,[0,1,2])
+            if not hs: HKILL.add(int(i)); hs=[0]
+            for h in hs: J.append(j); HH.append(h)
+        else: J.append(j); HH.append(-1)
+    idx=[idx[j] for j in J]; TC=[TC[j] for j in J]; mu=np.array([mu[j] for j in J]); A=A.tocsc()[:,J].tolil()
+    rows=[[r[j] for j in J] for r in rows]
+    print("HSPLIT columns",len(J),"cp2=2 profiles with no feasible h (killed per root):",len(HKILL),flush=True)
 n=len(idx)
 # round 42: sharpened per-root margins for stage-2 survivors (r42/sharpen42.py), applied as mu <- min(mu, Mub_sharp)
 if os.environ.get('MUBPOS') and os.path.exists(os.environ['MUBPOS']):
-    SH=pickle.load(open(os.environ['MUBPOS'],'rb')); pos={int(i):k for k,i in enumerate(idx)}; nsh=0
+    SH=pickle.load(open(os.environ['MUBPOS'],'rb')); pos={}; nsh=0
+    for k,i in enumerate(idx): pos.setdefault(int(i),[]).append(k)   # round 43: all h-copies of a profile
     for i,v in SH.items():
-        if i in pos and v[0]!='killed-at-0' and v[0]<mu[pos[i]]: mu[pos[i]]=v[0]; nsh+=1
+        for k in pos.get(i,[]):
+            if v[0]!='killed-at-0' and v[0]<mu[k]: mu[k]=v[0]; nsh+=1
     print("MUBPOS applied to",nsh,"profiles",flush=True)
 c6=np.array([P[i]['cp2']+3*P[i]['cp3'] for i in idx]); ee=np.array([P[i]['e'] for i in idx])
 def nm(c,m): return sum(v for t,v in c.items() if t[1]==m)
 n4=np.array([nm(c,4) for c in TC]); n1=np.array([nm(c,1) for c in TC])
 def labf(j):   # label "value vector" (c6,e,n4,n1) restricted to F; split profiles get their own label
     base=(int(c6[j]),int(ee[j]),int(n4[j]) if 'n4' in F else None,int(n1[j]) if 'n1' in F else None)
+    if HSPLIT: base=base+(int(HH[j]),)
     return ('P',int(idx[j]))+base if int(idx[j]) in SPLIT else ('L',-1)+base
 LABS=[labf(j) for j in range(n)]; LSET=sorted(set(LABS),key=str); LI={L:k for k,L in enumerate(LSET)}; nL=len(LSET)
 Lc6=[L[2] for L in LSET]; Le=[L[3] for L in LSET]; Ln4=[L[4] for L in LSET]; Ln1=[L[5] for L in LSET]
@@ -58,18 +77,34 @@ for rr in range(Acsr.shape[0]):
 for k in range(len(rows)):
     nzj=[j for j in range(n) if rows[k][j]]; addrow(nzj,[float(rows[k][j]) for j in nzj],0,np.inf)
 allL=list(range(nL))
+Lh_g=[LSET[key_[0]][6] if HSPLIT else -1 for key_ in G]
 for g,key_ in enumerate(G):
     js=groups[key_]; la,c6g,xl,xh,e0,Rg,D4g,D1g=key_
     yc=[yv(g,L) for L in allL]
     addrow(yc+js,[1.0]*nL+[-6.0]*len(js),0,0)
     c6c=[yv(g,L) for L in allL if Lc6[L]]; c6w=[float(Lc6[L]) for L in allL if Lc6[L]]
     addrow(c6c+js,c6w+[-(2*c6g+xl)]*len(js),0,np.inf); addrow(c6c+js,c6w+[-(2*c6g+xh)]*len(js),-np.inf,0)
+    if HSPLIT:  # round 43 neighbour rows from board _30 (re-derived _32): labels carry c6 and h
+        if c6g==2 and Lh_g[g]>=0:
+            hg=Lh_g[g]
+            addrow([yv(g,L) for L in allL if Lc6[L]>=1]+js,[1.0]*sum(1 for L in allL if Lc6[L]>=1)+[-float(4-hg)]*len(js),0,np.inf)
+            if hg: addrow([yv(g,L) for L in allL if Lc6[L]>=2]+js,[1.0]*sum(1 for L in allL if Lc6[L]>=2)+[-float(hg)]*len(js),0,np.inf)
+        if c6g==3:
+            cl=[L for L in allL if Lc6[L]==2 and LSET[L][6]==2]
+            addrow([yv(g,L) for L in cl]+js,[1.0]*len(cl)+[-3.0]*len(js),0,np.inf)
+        if c6g==1:
+            cl=[L for L in allL if Lc6[L]>=1]
+            addrow([yv(g,L) for L in cl]+js,[1.0]*len(cl)+[-2.0]*len(js),0,np.inf)
     if NB43:   # round 43: summed R9 (Lemma 43.1) over the 6 branches: sum_i P(u_i) >= 2cp2 + 6cp3 + sum_x (w_x - k_x), P = cp2+2cp3 of the label
         addrow([yv(g,L) for L in allL if LP_[L]]+js,[float(LP_[L]) for L in allL if LP_[L]]+[-float(NB[j]) for j in js],0,np.inf)
     if e0:
         addrow([yv(g,L) for L in allL if Le[L]]+js,[float(Le[L]) for L in allL if Le[L]]+[-float(Rg)]*len(js),0,0)
         if 'n4' in F: addrow([yv(g,L) for L in allL if Ln4[L]]+js,[float(Ln4[L]) for L in allL if Ln4[L]]+[-float(D4g)]*len(js),0,np.inf)
         if 'n1' in F: addrow([yv(g,L) for L in allL if Ln1[L]]+js,[float(Ln1[L]) for L in allL if Ln1[L]]+[-float(D1g)]*len(js),0,np.inf)
+if HSPLIT:   # global row from board _29 (re-derived _32): A_h = #cp2=2 roots with overlap h, B = #cp3=1 roots: 3B <= A2 <= 3B + A1/2
+    jA={h:[j for j in range(n) if P[idx[j]]['cp2']==2 and HH[j]==h] for h in (0,1,2)}; jB=[j for j in range(n) if P[idx[j]]['cp3']==1]
+    addrow(jA[2]+jB,[1.0]*len(jA[2])+[-3.0]*len(jB),0,np.inf)
+    addrow(jA[2]+jB+jA[1],[-1.0]*len(jA[2])+[3.0]*len(jB)+[0.5]*len(jA[1]),0,np.inf)
 byl={}
 for g,key_ in enumerate(G): byl.setdefault(key_[0],[]).append(g)
 nsym=0
@@ -86,6 +121,11 @@ EXCL=set(int(a) for a in os.environ.get('EXCL','').split(',') if a)   # explorat
 if os.environ.get('KILLFILE') and os.path.exists(os.environ['KILLFILE']):
     import json as _j; KD=_j.load(open(os.environ['KILLFILE'])); KS={int(k) for k,v in KD.items() if v=='killed'}
     print("KILLFILE per-root kills applied:",len(KS),flush=True); EXCL=EXCL|KS
+# round 43: TYPEX=1 -> per-root type exclusions (r43/typex43.py: Lemma 43.1 on a single N4 vertex, plus pointwise transposes)
+if os.environ.get('TYPEX')=='1':
+    TX=set(pickle.load(open('/var/tmp/e934/r43_typex.pkl','rb'))['kill']); nx_=sum(1 for i in idx if i in TX)
+    print("TYPEX per-root type exclusions applied:",nx_,flush=True); EXCL=EXCL|TX
+EXCL=EXCL|HKILL
 xb=[(0,0) if int(idx[j]) in EXCL else (0,None) for j in range(n)]+[(0,None)]*(NV-n)
 if EXCL: print("WHAT-IF excluded",sorted(EXCL),flush=True)
 eq=(lo==hi); ub_=np.isfinite(hi)&~eq; lb_=np.isfinite(lo)&~eq

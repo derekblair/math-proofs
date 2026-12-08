@@ -2,7 +2,7 @@
 # on every support profile not yet tested -> repeat until no support profile dies. Kills here are IP-infeasibility at the
 # tested node cap (CUTS=0); each one used in a claimed bound gets a verify37 certificate separately (r43/cert43.py).
 import os, sys, json, pickle, subprocess, re
-os.environ['R43']='1'; os.environ.setdefault('CUTS','0')
+os.environ.setdefault('R43','2'); os.environ.setdefault('CUTS','0')
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H)
 import t43, prove37
 from vmodel37 import anchor_reps

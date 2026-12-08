@@ -18,7 +18,7 @@
 #     so its edge count is <= |V4(q-bar)| + C(a_q, 2).
 #  Anchors: a mode-1 class anchored at a has the anchor pair A_a inside S; a mode>=2 class has every anchor pair inside S.
 import itertools, os
-R43=os.environ.get('R43')=='1'   # round 43 rows R9/R10 (opt-in)
+R43=int(os.environ.get('R43','0') or 0)   # round 43 rows (opt-in): 1 = R9/R10, 2 = R9/R10/R12 (version is stored in certificates)
 B=tuple(range(6)); Q=list(itertools.combinations(B,2)); FMAX=3
 def ftuples(k,w):
     out=[]
@@ -254,7 +254,7 @@ def model(p,anc,sb=False):
         # R12 budget at an anchor vertex y_a (A_a = {b,c}), Lemma 43.3: P(y_a) >= 1 + sum_{x ~ y_a, x in N4} sum_{t in A_a} (f_x(t) - 1)
         #     (v has parents u_b, u_c in N2(y_a); each other N3(v)-neighbour y'' of x with parent z'' in B_t gives z'' the extra
         #     parent y'' at y_a), and P(y_a) <= 2.  Classes adjacent to y_a are exactly those with a in an.
-        for a in range(cp2):
+        for a in (range(cp2) if R43>=2 else []):
             co=[(('n',ci),sum(cl[3][cl[2].index(t)]-1 for t in anc[a])) for ci,cl in enumerate(cls) if a in cl[4]]
             row(('R12',a),[q for q in co if q[1]],None,1)
     # Finite upper bounds. n, e, z bounds are implied by R1 / R4+R1 / R8z and nonnegativity. The l bound is NOT implied by

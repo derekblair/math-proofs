@@ -1394,7 +1394,7 @@ Result: 12,652 (v, i) tests, **0 violations**. Equality holds in all 372 tests o
 - 275989 is **IP-feasible even with R9/R10/R12** (R12 is in 43.3) in all three anchor cases. For example, in case (01,01) each anchor carries three (3,2,3,1) of type f = (1,1,1) on {0,1,2} and one (3,3,4,1) of type f = (1,1,2). It is now the **only** positive-Mub profile in the support. What-if without it (exploratory): +33.82.
 - The summed form of R9 as an LP row (Σ_L P(L) y ≥ (2cp2 + 6cp3 + Σ n(w−k)) Λ, `NB43=1`) does not move the bound (36.5781 both ways). As expected, it only differs from the c6 window on c6 = 3 labels.
 - **IP certificates with R9/R10** (`R43=1`; flagged `r43: true` in the certificate; `verify37` turns the rows on only for such certificates):
-  - 63: 1 node tree after 2 cut rounds, 13 leaves.
+  - 63: 13 leaves, after 2 cut rounds.
   - 98: 117 leaves.
   - 99: 29 leaves.
   - **74**: ga, 313/313 subproblems, 313 leaves, 19 s.
@@ -1402,3 +1402,45 @@ Result: 12,652 (v, i) tests, **0 violations**. Equality holds in all 372 tests o
   - Negative control: the certificates for 63, 98 and 99 **fail** when R9/R10 are switched off ("invalid cut").
   - **173**: gb, 15/16 subproblems at cap 20k; b0 = 2·e3 is retrying at cap 150k with 10 × 120 cuts.
 - **IP total: 190/191 with R9/R10, pending peer review of Lemma 43.1; 186/191 without.** The R43-free runs keep going: old ga 74 at cap 150k, gb 98 → 99 → 63, then 173 at cap 150k.
+
+### 43.3 Budget at an anchor vertex (R12), proof and check
+**Lemma 43.3.** Let y be a p=2 vertex of v with A(y) = {b,c}, and let X(y) = N(y) ∩ N4(v). Then
+P(y) ≥ 1 + Σ_{x ∈ X(y)} Σ_{t ∈ A(y)} (f_x(t) − 1), and P(y) ≤ 2 by (P).
+
+*Proof.* All distances are from y.
+- v ∈ N3(y), and its parents u_b and u_c lie in N2(y). This contributes 1.
+- For x ∈ X(y) and t ∈ A(y): x has f_x(t) − 1 neighbours y'' ∈ N3(v) other than y with a parent z'' ∈ B_t.
+  - z'' is not y's own parent in B_t, else z''–y–x–y'' is a C4.
+  - d(y, z'') = 3: there is the path y–z_t–u_t–z''. Distance 2 is impossible: N2(v) is independent, and z'' and x are in different layers.
+  - y'' ∈ N2(y) through x. A lateral edge y~y'' would close a triangle with x.
+  - So y'' is an extra parent of z'' at y, beyond u_t.
+- Distinct (x, y'') pairs give distinct y'': if y'' were adjacent to two vertices of X(y), that would close a C4 through y.
+- So the extra incidences are distinct. ∎
+
+Model row (`R43=1`): for each anchor a, Σ_{c : a ∈ an(c)} n_c Σ_{t ∈ A_a} (f_c(t) − 1) ≤ 1. It is appended after R9/R10, so older R43 certificates keep their row indices.
+
+Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, with the general form (p(y) − 1) + Σ_x Σ_{t ∈ A(y)} (f_x(t) − 1) ≤ P(y), over the same 9 graphs: 49,986 tests, 0 violations. R12 does not kill 275989.
+
+### 43.4 Board _23–_32 folded in: type exclusions, h-split, the A_h row (16:15 PST)
+- **Board.** Replies after _22: Cleveland _23/_24 (the 276254 motif: two p=2 vertices with a common N4 neighbour must have disjoint branch pairs), the _25/_27/_28/_31/_32 posts on the thread, Peter _26 (transpose (3,2,4) → (2,3,4) pointwise), and Cleveland _29/_30 (a global A_h row and local neighbour rows, stress-tested on 2,237 fixtures).
+  - _28's "branchwise antipode budget" is exactly Lemma 43.1 (R9), derived independently here.
+  - _23/_24 is Cor. 43.2.
+- **Type exclusions (`r43/typex43.py`).** Apply Lemma 43.1 to one N4 vertex x and its own parents only. That is a necessary condition, and the roster cap at v allows at most two p=2 parents, or one p=3 and no p=2. Enumerating all parent configurations shows which (k,m,w) are impossible at every root:
+  - impossible directly: (2,1,3), (2,4,5), (2,5,6), (3,2,4), (3,3,5);
+  - impossible because their transpose is (Lemma 24.1 pointwise, as in Peter _26): (2,3,4), (2,5,5), (2,6,6), (3,5,6), (3,6,6), (3,6,7), (4,6,7).
+  - Of these, (2,3,4) is new for the LP: its transpose (3,2,4) occurs in 17 profiles. The others' transposes never occur, so duality already zeroed them.
+  - This excludes 77,864 of the 276,472 roster profiles; 6,246 of them were still in the pair LP (6,288 columns after the h-split).
+  - Note: (2,1,3,2) cannot exist even by girth: one parent with w = 3 needs p = 3, hence k = 3. The roster generator is looser than the graph here, which is harmless.
+- **h-split (`r43/hsplit43.py`, `verify_h43.py`).** For each of the 386 cp2=2 profiles left in the LP, I ran the per-root IP (R43 v2 = R9/R10/R12) at each anchor rep: (01,01) is h=2, (01,02) is h=1, (01,23) is h=0. An h is dropped only on an IP infeasibility tree, and every tree is re-checked solver-free.
+  - **355 of the 386 are killed in all three h.** 7 keep only h=0, 1 only h=2, 1 keeps {1,2}, and 22 keep all three.
+  - Verified: 386 profiles, 0 errors.
+- **LP (`HSPLIT=1`).** cp2=2 columns are split by h, and labels carry h. Rows from _29/_30, re-derived in _32 and checked again here:
+  - cp2=2 with overlap h: Σ_{c6(L) ≥ 1} y ≥ (4−h)Λ and Σ_{c6(L) ≥ 2} y ≥ hΛ;
+  - cp3=1: Σ_{c6=2, h=2} y ≥ 3Λ;
+  - cp2=1: Σ_{c6 ≥ 1} y ≥ 2Λ;
+  - global: 3B ≤ A2 ≤ 3B + A1/2.
+  - My check of the global row: two distinct 6-cycles meet in a path of length 0–3; a disconnected meet would need p ≥ 4. A shared 3-path makes a theta, with 2 cp3 endpoints and 6 interior h=2 roots. Every cp2=2 root lies on exactly its two cycles. A shared-path endpoint with c6 = 3 would put the pair inside a theta. So A1 = 2(P1+P2) and A2 = P2 + 3B.
+- **Bound.** Inputs: TYPEX, HSPLIT, the killfile (159 per-root kills; the uncertified ones are being certified now, see 43.5), and the sharpened Mub. Result: **max Σπ·Mub = +36.5781, unchanged.**
+  - Support: 97515 (c6=0, (2,3,3)×4, Mub 0), **275989 at h=1** (weight 0.348, Mub 113.0) and 132466 (e=6, Mub −20.9).
+  - Before 97514 was killed, 275989 split into h=1 (0.232) and h=2 (0.116), and the A2 ≤ A1/2 row was tight.
+- **Remaining obstruction: 275989 at h = 1** (anchors (01,02)). It is IP-feasible with R9/R10/R12, and stage2f cannot sharpen it. In the IP point, each anchor carries three (3,2,3,1) with f = (1,1,1) and one (3,3,4,1) with f = (1,1,2) on a fresh branch.

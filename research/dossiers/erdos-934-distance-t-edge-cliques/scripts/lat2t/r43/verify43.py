@@ -8,14 +8,14 @@ _P=pickle.load(open('/var/tmp/e934/r21_prof4.pkl','rb'))
 def prof(i):   # same conversion as t43.prof (kept solver-free here)
     q=_P[i]; p={k:q[k] for k in ('cp2','cp3','e','lam2','n111','n222','n333')}
     p['types']=[[list(t),c] for t,c in q['types']]; p['E']=[[list(a),b] for a,b in q['E'].items()]; return p
-vmodel37.R43=True
 cd=sys.argv[1]; bad=0; ok=0
 D=json.load(open(os.path.join(H,'..','r37','profiles37.json')))
 for f in sorted(glob.glob(os.path.join(cd,'*.json.gz'))):
     b=os.path.basename(f); c=json.load(gzip.open(f,'rt'))
     if b.startswith('roster_'): p=prof(int(b[7:-8]))
     else: p=D['ip'][int(b[3:6])]
-    if c.get('profile')!=p or c.get('r43') is not True: print(b,'FAIL profile/r43 flag'); bad+=1; continue
+    r43=c.get('r43'); vmodel37.R43=1 if r43 is True else (r43 if r43 in (1,2) else 0)
+    if c.get('profile')!=p or not vmodel37.R43: print(b,'FAIL profile/r43 flag'); bad+=1; continue
     r,msg,st=verify37.check_profile(p,c['trees'],sb=(c.get('sb') if c.get('sb') in ('g','g1','ga','gb') else bool(c.get('sb',False))))
     ok+=r; bad+=not r
     if not r: print(b,'FAIL',msg)
