@@ -2046,3 +2046,49 @@ The prototype was **not** built this round; Peter's and Cleveland's blockers cam
 - Result: **PROV53 PASS**, 4 s.
 - Reproduce: `python3 prov53.py r52c_lp.json.gz r53_src.json.gz 4409870d2f4fc25dfef33f23335c1f6c090c4a61b82601ca96e620c27612cf93 77baa3d69ad87f549fa47eecd1286f4faedaab20e20a02768fe8d5688e27a8c3`
 - Scope: it proves the export's μ and kill records *match* the cited sources. The values in those sources (the M1/M1^h Fractions and the kills themselves) rest on the stage-1 code (reviewed earlier rounds) and on stage2e/2f; the latter are what 53.2 makes checkable.
+
+### 53.2 Stage2e/2f kill certificates: format, standalone verifier, prototype (round 53)
+
+**Format** (`r53/rec53.py`, recorder; `r53/cert53.py`, driver). One JSON object per kill holds:
+- the profile, kind (s2e|s2f), s and ℓ = lhs + s;
+- the stage-1 inputs LB0, the sqlo(LB0) used, resid, other and N_ε (original R10), plus fmax = 3, Cmax = 2, β = 15;
+- `trees`: for every outer tuple (part, placement, L-tuple, spots, weights, M) that passes the window test *and is not killed at its root*, the B-tree, keyed by the canonical JSON of the tuple.
+
+Tree codes:
+- `u`: ub is None or ub < θ²;
+- `p`: partial_ok fails;
+- `c`: contrasts or leaf_ok fail at depth 6;
+- `x`: no admissible b at depth 6;
+- a list: the children for B_j = lo_j…hi_j.
+
+The recorder raises an error (no certificate) if any leaf's exists-search would hit its node cap; the original code counts a cap hit as "survive".
+
+**Verifier** `r53/vleaf53.py` runs on plain python3 and shares **no code** with r21/r22/r23. It has its own:
+- partition enumerator, and a placement enumerator that is a different algorithm: largest part on pair 0, the rest as a multiset over pairs 1..14;
+- C4-free kst bound and Pareto L-vectors;
+- balance windows, M-range, prefix and leaf tests, and contrast ranges;
+- max Σ(α+b)² DP and R² water-filling;
+- b-search for a degree vector, and both τ rules (per-pair for s2e, joint DP for s2f).
+
+It checks sqlo(LB0)² ≤ LB0 and recomputes the upper square roots on a 10⁻⁹ grid, checking s² ≥ v. That can only *raise* θ, so the bound stays valid. Every enumerated tuple must die, either at its root (absent from the certificate) or along its recorded tree. Every recorded tree must be used.
+
+**Trusted inputs:** the stage-1 quantities LB0, resid, other, N_ε and ℓ, and the mathematical validity of the relaxations (Lemma 49.3 / 52.1 coverage). The verifier makes their *implementation* checkable; the lemmas themselves still need review.
+
+**Prototype** (`r53/r53_proto.json.gz`, 12 kills, 2,237 bytes):
+- 90036 at s = −31 (s2f): 1,892 window tuples, 20 recorded trees, 120 leaf searches;
+- 8 MUBNEG s2f kills (s = 350…1824);
+- 3 KILL0 s2e kills (s = 0).
+
+The verifier passes all 12, and its tuple counts equal the recorder's (e.g. 1,892 and 5,568). Recording took 119 s and verifying 288 s.
+
+Tamper tests on 90036, all as expected:
+- ℓ + 1 (s = −30, where 90036 survives) → FAIL ("tree node not dead");
+- dropping one tree → FAIL ("unrecorded tuple not dead at root");
+- N_ε + 5 → FAIL;
+- N_ε − 5 (a larger θ) → PASS, as it should.
+
+Observation: many kills have **zero** window tuples, i.e. they die on the balance/window lemmas alone (BALANCE_23), which is where review effort should go.
+
+**Full run** (`r53/run53.py`) covers every kill the r52c certificate depends on: live MUBNEG at their s, live KILL0 at s = 0 with the recording file's kind, and live MUBPOS at s = −t. That is 3,605 distinct (profile, s, kind) jobs.
+- Run settings: fp e87d3460…, 2 workers, `prlimit --as=8000000000`, OMP_NUM_THREADS=1, output /var/tmp/e934/r53_certs/certs.jsonl.
+- It is resumable (rerun skips finished jobs and refuses a foreign fp) and was started at 19:58 PST.
