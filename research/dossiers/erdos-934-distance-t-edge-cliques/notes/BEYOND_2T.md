@@ -1776,3 +1776,41 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
   - (iii) stage2f has no certificates (only IP kills are certified), so a claim would need certified stage-2 kills or an equivalent check;
   - (iv) reproducibility of the snapshot pickle.
 - 1299 still OPEN.
+
+### 49.3 The negative-margin step, self-contained (for review; NOT a claim)
+**Setting (R10, stage 1 and 2 as implemented in r21/g6_stage1.py, r22/stage1_beta.py, r23/g6_stage2f.py).** For a root v with profile p:
+- lhs(p) = U(p) + 4K₆c₆ + 4a₂cp2 + 3a₃cp3 − a₂X_ov − (a₃−2a₂)X₃min + β(2N/6)c₆, with (k,a₂,a₃,β) = (4,40,240,15), K₆ = 87, N = 16. This is the same lhs as r27_M1 and r42 (run_beta).
+- The summed inequality: with L(v) := (√LB₀ − ‖E_bad(v)‖ − N_ε(v))₊ ≤ ‖P₀ sym M(v)‖ (reverse triangle inequality after P₀ sym, _91), every graph satisfies
+  Σ_v [lhs(v) − βτ(v) − L(v)²] ≥ 0.
+  - Σ‖P₀ sym M‖² ≤ ΣU (summed only).
+  - The C₆ deficit is pushed into lhs by g′ ∈ [0,1].
+  - The Moon–Moser supply β(2N/6)c₆ is in lhs, and the cost βτ(v) ≥ 0 is charged per root.
+- Write m(v) := lhs(v) − βτ(v) − L(v)². Any valid upper bound μ_p ≥ m(v) for all roots of profile p may be the LP objective coefficient. The LP shows Σπ_pμ_p ≥ 0 must be attainable.
+
+**What stage2f(p, x, ℓ, …, β) computes (ℓ is a free parameter, the "budget").**
+- It splits ‖E_bad‖ ≤ resid + other + ‖Σ_Q c_Q E_Q‖, where the last term is the V2 placement part.
+- It enumerates every placement, weight and branch-degree vector allowed by the relaxations (balance windows, no-C4 lower bounds, contrasts, exact degree existence). None of these depends on ℓ.
+- At a leaf with Moon–Moser charge τ, it returns "survive" iff ℓ − βτ ≥ 0 and the configuration can have ‖Σ c E_Q‖ ≥ θ(ℓ − βτ), where θ(t) := sqlo(LB₀) − resid − other − N_ε − sqhi(t). Pruning above the leaves uses τ = 0, which is conservative.
+- In the code, ℓ enters only through `theta`, `if lhs<0`, and the leaf's `lhs2 = lhs − beta·tau` (r23/g6_stage2f.py lines 85, 86, 149–151).
+- **"killed" therefore means:** for every configuration consistent with p, either ℓ − βτ < 0, or ‖Σ c E_Q‖ < θ(ℓ−βτ), which gives L(v) > √(ℓ − βτ). In both cases **L(v)² + βτ(v) > ℓ.** (If ℓ − βτ < 0 this is immediate from L² ≥ 0.)
+
+**Lemma 49.3.** If stage2f(p, x, lhs(p) + s) returns killed (or killed-s1) for some real s ≥ 0, then m(v) < −s for every root v of profile p. So μ_p = −s is valid.
+
+*Proof.* Take ℓ = lhs + s. Then m(v) = lhs − βτ − L² < lhs − ℓ = −s. For killed-s1 (ℓ < 0): m(v) ≤ lhs ≤ ℓ − s < −s. ∎
+
+**Which N_ε.** The bulk run and the round-50 chase use NEPS=old, the original R10 N_ε (`g6_stage1.Neps`), and are independent of Lemmas 47–48. For cp2=2 that is the h-independent 4√2 bound, so the value is valid for every h-copy. The combined LP then takes μ = min(μ_old, M1^{47/48}, −s). Each term is valid on its own, so the min is valid.
+
+**Implementation (r49/neg49.py).**
+- Bisection on the grid s ∈ STEP·ℤ, in [0, HI]. Only values s at which a kill was actually observed are returned, so the result doesn't rely on monotonicity in s.
+- A timeout or node cap counts as "not killed", which can only weaken the bound.
+- The profile ↔ stage-1 survivor map is by object identity in run_beta. A profile that isn't a stage-1 survivor is skipped.
+
+**Self-attack. Where this could break:**
+1. *Hidden ℓ-dependence in the relaxations.* Checked by grep: bal_params, Mrange, windows, contrasts, partial_ok/leaf_ok and exists take no lhs. exists' `need` depends on θ² only.
+2. *Rounding.* sqlo on LB₀ and sqhi on ℓ both shrink θ, which makes kills harder. Conservative.
+3. *Stage-2 soundness itself.* Not new: the reviewed +12.20 LP already sets μ = 0 for stage-2-killed profiles, which is exactly the s = 0 case of the lemma. The negative step adds only the parametric reading in ℓ.
+4. *Strictness.* A kill gives the strict m(v) < −s. A column whose μ is exactly 0 because of a kill at s = 0 only (e.g. 119816) has m < 0 strictly. But the LP objective uses μ = 0, so an LP optimum of exactly 0 is **not** by itself a contradiction. It would need an argument that every optimal support has positive mass on strict columns, or simply a strictly negative LP optimum.
+5. *Uncertified search.* stage2f kills have no certificate (unlike the IP kills). This was already true for the +12.20 bound.
+6. *β cost per root vs global supply.* The Moon–Moser accounting is unchanged from R10/CHARGES_22. The lemma is applied at the same β = 15.
+
+**Status:** awaiting crossed review (asked in _100). No claim. 1299 OPEN.
