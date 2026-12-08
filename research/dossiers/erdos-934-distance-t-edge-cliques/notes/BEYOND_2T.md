@@ -1591,3 +1591,40 @@ Empirical check (`r43/check_r9.py`): for every p ≥ 2 vertex y of every root, w
   - Caveat: G24 is only the cubic H. The 6-regular G around it (N4 types, the (3,3,4,1) positions) is not determined, so a G-level profile cannot be computed on G24 itself.
 - **IP without R43: 63 and 99 verified** (verify37 check_profile: 63 ok with 1293 leaves; 99 ok with 1904 leaves; profiles match). Both are copied to `r40/certs` (SHA256SUMS OK). **Without R43: 188/191. With R43: 191/191.**
 - **Bound +36.58 (also with the CONDITIONAL _61 row). 1299 OPEN. No claim.**
+
+## Round 46 (from 16:56 PST): the escape to 275989-h2 and the ℓ=2 world
+
+### 46.1 The 90/48 refinement (board _67/_68/_71), CONDITIONAL
+- **Row.** Cplus ≤ 90(Cplus − H1) + 48(H1 − A + E_Apos − 3A), where H1 is the mass of c6=2, h=1 roots. Implemented as `lp41.py ROW9048=90,48`.
+- **CONDITIONAL on** _53/_56 (radius 3), _66/_69 (one non-full-good vertex blocks at most one orientation), _70/_71 (reach count 28) and the roster facts (i)/(ii) (Lemma 45.1).
+- **Solve, with ROW61 and SP44 also on: +36.5781, unchanged.** The support is the same: 275989 h1 0.232 and h2 0.116.
+- Every h2 root is a structural defect (D_s), so D_s = Cplus/3 and the row is slack. Posted as _72.
+
+### 46.2 The ℓ=2 world is locally realizable (`r46/local46.py`, `r46/l2world46.py`; CP-SAT plus a solver-free brute-force check; exploratory)
+- **Model.** local46 is local45 generalised:
+  - anchor case h2 (y1 = c(0,0,0) = c(1,0,0), y2 = c(0,1,0) = c(1,1,0), with distinct parents, so v is the interior of u0–v–u1) or h1 with ℓ(v) = 2 (y1, y2 share z(0,0));
+  - an **ℓ=2 world rule:** an edge is "shared" if it lies on 2 modeled cycles, and every vertex on 2 cycles has k ∈ {1,2} shared edges. A k=1 endpoint's shared neighbour has k=2, and a k=2 interior's two shared neighbours have k=1. So every meeting pair shares exactly a 2-path.
+  - The E-type cycle list now also includes the other anchor when it shares z_a. That was a missed 6-cycle, caught by the brute-force check on the first run and fixed.
+- **Results (WORLD neighbour labels as in the LP optimum: three c6=2 neighbours, three c6=0):**
+  - **h2 root (interior), split 1+1, u2 = off-cycle h2 neighbour: FEASIBLE.** Brute force: girth 6, 4 hexagons, max c6 = 2, every meeting pair shares a 2-path, 0 violations.
+    - Both (3,3,4,1) double the same fresh branch 2 through the same pair of parents z(2,0), z(2,1), so u2 is the interior of D1 ∩ D2 = z20–u2–z21. That is exactly the structure predicted in 45.4.
+  - h2 root, split 2+0: INFEASIBLE.
+  - **h1 root (endpoint, ℓ(v) = 2), split 1+1: FEASIBLE.** Brute force clean, with the same checks.
+    - Each (3,3,4,1) doubles its own anchor's private branch through the anchor (the SAME pattern). That is forced here, because u1's second hexagon must share the 2-path u1–z10–y1 with C1.
+  - h1 root, split 2+0: INFEASIBLE.
+- **So the h1/h2 mix of the LP escape is realizable at local radius: a candidate obstruction, not a counterexample.**
+- **Global structure of the ℓ=2 world (hand analysis, from the realizations).**
+  - Every hexagon meets exactly 2 others in disjoint 2-paths, so the dual is 2-regular: necklaces C_1 … C_m with C_k ∩ C_{k+1} = Q_k = a_k–c_k–b_k.
+  - Around-the-necklace cycles have length m + 2t (t = number of Q traversals), so m ≥ 7 keeps girth 6 and c6 = 2. There is no H-level contradiction, unlike K3,3/Q3 in the ℓ=1 world.
+  - Each interior c_k has exactly one off-cycle positive (h2) neighbour σ(c_k). From c_k's frame, σ(c_k) is the doubled fresh branch u2, and the (3,3,4,1) at y1 = c_{k−1} is σ(c_{k−1}).
+  - So **σ maps necklace N onto a necklace N′ of the same length, preserving consecutive interiors**, and σ is an involution.
+  - The shortest new cycles through σ-edges, c_k–σc_k–…–σc_{k−1}–c_{k−1}–…–c_k, have length 8. No contradiction at this level.
+  - From an endpoint a_k's frame, the SAME doubling cycle at u1 = a_{k−1} is C_{k−1}, and its (3,3,4,1) is b_{k−2}. That is consistent.
+  - A refutation of the ℓ=2 world will need the c6=0 part (the 97515 and 132466 neighbours, the remaining N4 types and counts), not hexagon combinatorics alone.
+
+### 46.3 A separate Mub for 275989 at h=2: not done, and why
+- Mub is the stage-1/2 margin (r21/r22 stage1_beta and stage2f via r42/sharpen42.py). That model has no anchor data, so it cannot tell h=1 from h=2. stage2f could not sharpen 275989 at all, even at lhs − M1 (42.x).
+- An h-aware margin means adding the anchor rep, and with it the doubled-fresh-branch and off-cycle-h2 structure, to the stage-2 model. That is a separate model change, not attempted this round.
+- The cheaper alternative is a structural row that charges σ-pairs. That needs a pair label "the edge vu is off-cycle with both ends positive". For an h1 root that count is 0, and for an h2 root it is exactly 1, both by the realizations above, but those hold only inside the world. No row added.
+- **No new proven rows this round, so no new certificates or graph checks are needed. ROW61 and ROW9048 are CONDITIONAL and only exploratory.**
+- **Bound +36.58. 1299 OPEN. No claim.**
