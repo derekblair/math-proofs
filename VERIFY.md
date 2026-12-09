@@ -1,105 +1,140 @@
-# PR #294 — Lean and paper verification
+# PR #317: proof and PDF verification
 
-Date: 2026-12-09. Exact Lean head: `d2ba8108a137a0a2fd3be6f31c44ffe964dd5bb8`.
+**Proof: VERIFIED. Paper PDF: BUILT AND PRESENT IN THIS WORKTREE.**
 
-**Lean: VERIFIED. Paper PDF: PRESENT in this worktree.** The paper was absent from the PR head. The exact pinned upstream PDF has now been added as a local, untracked artifact and verified against its Git blob. A local source rebuild was attempted and stopped at a missing TeX package. The delivered PDF is the existing upstream build; no local PDF-build success is claimed and no TeX package installation was performed.
+This is the proof-plus-PDF receipt requested by Derek on 2026-12-09. It supersedes the earlier crossed-review merge gate. No further PR review gate or Comparator run was performed for this task. `REVIEW-317.md` remains a historical record, not a current gate.
 
-This is a proof-and-artifact verification record under Derek's 2026-12-09 rule. There is no crossed-review gate. `REVIEW-294.md` records the earlier completed workflow and is not the current merge criterion.
-
-## Fresh Lean build
-
-The fresh compilation was completed in this worktree during this session, before the workflow change, at the same unchanged head. Initially `lean/.lake` did not exist. Only the authorized golden dependency cache was reused; no prior lane's project build artifacts were used. Source SHA-256 checks repeated after the new instruction confirm all 17 family files are byte-identical to the fresh build inputs (`lean/.lake/verify-294/proof-identity.json`). No redundant rebuild was substituted for that evidence.
-
-Pins verified before building:
-
-- Lean: `leanprover/lean4:v4.35.0`.
-- Mathlib: `56a005855ea17e0b0958f73ec801ae140b0a1679` in the Lake source, manifest and cached checkout.
-- All nine cached dependency HEADs match their manifest revisions, with no tracked differences.
-- Cache: `/home/derekblair/lean-cache/mathlib-56a00585/packages`, linked at `lean/.lake/packages`. No cache download or permission change.
-
-Commands and observed results:
-
-```sh
-# From repository root:
-bash lean/Mathproofs/MatrixExponent/verify.sh
-# Exit 0: 17 strict module checks;
-# AXIOM_AUDIT 1072 exported family declarations; standard axioms only
-
-# From lean/, using the verifier's pin-checked local package overrides:
-export PATH="$HOME/.elan/bin:$PATH"
-export ELAN_TOOLCHAIN=leanprover/lean4:v4.35.0
-lake --no-cache --packages=.lake/matrix-exponent-packages.json build
-# Exit 0: Build completed successfully (18318 jobs).
-```
-
-The default build produced **120 fresh project modules**: `Mathproofs` 101, `MathProofs` 13, `SeamC` 5 and `Main` 1. It includes all 17 MatrixExponent modules and no challenge modules. The family script independently recompiles all 17 modules into a fresh temporary object directory using `--trust=0 -DwarningAsError=true`.
-
-Evidence:
-
-- `lean/.lake/review-294/build.log`, `build.exit`, `build-summary.json`.
-- `lean/.lake/review-294/verify.log`, `verify.exit`, `verification-summary.json`.
-- `lean/.lake/review-294/dependency-cleanliness.json`.
-
-The full build has ordinary module-system/deprecation/style warnings, zero error lines and zero `sorry` warnings. The stricter family replay passed with warnings treated as errors.
-
-## Zero placeholders and standard axioms
-
-Independent scans of all 17 submitted family sources and all 19 changed Lean files found **0** occurrences each of `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` and `ofReduceBool`. The family scan was repeated after the new task instruction. This is a scoped proof claim, not a claim about deliberately unproved challenge/statement stubs elsewhere in the repository.
-
-The fresh family audit checked **1,072 exported declarations**, including private helper names. Every dependency axiom belongs to `{propext, Classical.choice, Quot.sound}`; no custom axiom or `sorryAx` was present.
-
-Independent command, from `lean/`, exit **0**:
-
-```sh
-lake --no-cache --packages=.lake/matrix-exponent-packages.json env lean \
-  --trust=0 -DwarningAsError=true .lake/review-294/IndependentAxioms.lean
-```
-
-Actual headline output, with wrapping normalized:
-
-```text
-'Mathproofs.MatrixExponent.Network.eval_distinctNetwork' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mathproofs.MatrixExponent.Network.volume_distinctNetwork' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mathproofs.MatrixExponent.Network.distinctNetwork_upperBound' depends on axioms: [propext, Classical.choice, Quot.sound]
-```
-
-The same independent run checks six additional helper theorems, all standard-only. Its full `#print` of the headline supplies the explicit constant `93` and constructed network. Raw evidence: `lean/.lake/review-294/independent-axioms.log` and `.exit`; scan inventory: `lean/.lake/review-294/source-audit.json` and `lean/.lake/verify-294/proof-identity.json`.
+Verified proof head: `df5f02113420607c88185e4f8d4ebd04685d226b`.
 
 ## Paper PDF
 
-**Path:** [research/reports/matrix-exponent-theorem22/source-paper/paper.pdf](research/reports/matrix-exponent-theorem22/source-paper/paper.pdf)
+**PDF path:** [research/poset-coupled-suffix-peter/paper.pdf](research/poset-coupled-suffix-peter/paper.pdf)
 
-- Title: *The matrix multiplication exponent is nine fourths*; upstream author OpenAI, November 24, 2026.
-- Source repository/commit: `openai/math@92b516ef8e2abf66c3db7aa31438d3010bc7956f`.
-- Upstream path: `preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf`.
-- Git blob: `d8fd1a42b9cc685eb564b49aca9e947dccce9fba`; local `git hash-object` matches exactly.
-- SHA-256: `ddde9ab7755596c6f0210c148985f9761f2c291582e4d0a045987ad1766e5a01`.
-- Size: **1,075,142 bytes**; **111 pages**; PDF 1.5; not encrypted, no JavaScript.
-- `pdfinfo`, `pdftotext`, and a strict `pypdf` parse of all 111 pages succeeded. Rendered and visually inspected title page 1, relevant section pages 7–9 and final page 111; text, mathematics and pagination are legible. Evidence is under `lean/.lake/verify-294/pdf-render/` , `pdfinfo.txt`, and `pdf-validation.json`.
-
-All 29 original TeX/BibTeX build files, the upstream README and Apache-2.0 license are retained alongside the PDF. All 31 source/README/license Git blobs match the pinned tree. Their provenance and hashes are in `source-paper/provenance.json` and `source-hashes.json`. No upstream mathematics was rewritten.
-
-### Local build attempt
-
-An existing bundled **Tectonic 0.17.0** was found and invoked from `source-paper/build/`:
-
-```sh
-/home/derekblair/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic \
-  --only-cached --keep-logs --untrusted \
-  --outdir /home/derekblair/projects/math/math-proofs/worktrees/math-review-294/lean/.lake/verify-294/pdf-build \
-  main.tex
-```
-
-Exit **1**, before producing pages. Exact error:
+Absolute path:
 
 ```text
-error: style:6: ! LaTeX Error: File `mathtools.sty' not found.
+/home/derekblair/projects/math/math-proofs/worktrees/math-review-317/research/poset-coupled-suffix-peter/paper.pdf
 ```
 
-Logs: `lean/.lake/verify-294/pdf-build.log`, `pdf-build.exit`, `pdf-build/main.log`. Existing local caches and bundled runtimes were checked; no cached `mathtools`, `microtype`, TikZ/PGF bodies or full TeX bundle were found. Available Docker images contain no TeX build image. No missing package was installed or downloaded. The readable PDF above was instead retrieved from the exact pinned upstream commit and checked byte-for-byte against its advertised blob.
+The frozen PR head had no paper PDF or paper source for this result: its four added files were the Lean module, dossier README, replay script and hash manifest. The missing paper was prepared from the existing dossier and formalization, then built in this worktree. It is **new and uncommitted**, together with its source and build script; it is not claimed to be present in the remote PR commit. The PDF and source are available for Bossman to include before merging.
 
-## Scope and handoff
+- Title: *Fixed exterior order: exact truncation and shared weights*.
+- PDF: 3 A4 pages, PDF 1.7, 179,607 bytes, unencrypted, no JavaScript.
+- Editable source: [paper.html](research/poset-coupled-suffix-peter/paper.html).
+- Rebuild script: [build-paper.sh](research/poset-coupled-suffix-peter/build-paper.sh).
+- All three rendered pages were visually inspected: readable text and mathematical symbols, no clipping, overlap, missing glyphs or extra blank pages.
+- The paper describes the proved fiber bijection and list-count identity. It explicitly distinguishes the additional global actual-extension enumeration assembly; no broader theorem is attributed to this Lean module.
 
-The verified Lean theorem is **Part 1 only**: exact list-distinctness evaluation by a finite-slot network, with volume at most `93*(2*w*2^w)*w^2` for `w ≥ 1`, over every commutative semiring. The PDF is the complete original source paper. Including it does **not** mean the paper's full Theorem 2.2, Proposition 2.3, section-4 lower bound or exponent consequence has been proved in Lean.
+Build command from the worktree root, **exit 0**:
 
-The PDF/source directory and `VERIFY.md` are local untracked deliverables for Bossman to include. They are **not yet in the remote PR's exact head**; no commit, push, merge or GitHub comment was made. Lean sources and pins remain unchanged. The existing pinned PDF is the supplied artifact. A successful local source rebuild remains unavailable with the installed/cached dependencies; its exact failure is recorded above. Bossman must include the new PDF/source directory when preparing the merge, because the remote head currently lacks this paper.
+```sh
+bash research/poset-coupled-suffix-peter/build-paper.sh
+```
+
+The script uses the installed LibreOffice 26.8.3.1 with a task-local profile:
+
+```sh
+libreoffice \
+  -env:UserInstallation=file:///home/derekblair/projects/math/math-proofs/worktrees/math-review-317/.verify-317/libreoffice-profile \
+  --headless --nologo --norestore \
+  --convert-to pdf:writer_pdf_Export \
+  --outdir /home/derekblair/projects/math/math-proofs/worktrees/math-review-317/research/poset-coupled-suffix-peter \
+  /home/derekblair/projects/math/math-proofs/worktrees/math-review-317/research/poset-coupled-suffix-peter/paper.html
+```
+
+The documented Tectonic symlink and bundled executable were absent; the application's detection script also reported no available Tectonic. The already installed LibreOffice supplied the build without any installation or change to the normal application profile. Build output: [.verify-317/pdf-build.log](.verify-317/pdf-build.log).
+
+PDF validation commands, each **exit 0**:
+
+```sh
+pdfinfo research/poset-coupled-suffix-peter/paper.pdf
+pdftotext -layout research/poset-coupled-suffix-peter/paper.pdf .verify-317/paper-text.txt
+pdftoppm -r 100 -png research/poset-coupled-suffix-peter/paper.pdf .verify-317/pdf-preview/page
+```
+
+PDF metadata: [.verify-317/pdfinfo.log](.verify-317/pdfinfo.log). Extracted text: [.verify-317/paper-text.txt](.verify-317/paper-text.txt).
+
+## Fresh proof build
+
+- Proof: `lean/MathProofs/PosetCoupledSuffix.lean`.
+- Toolchain: `leanprover/lean4:v4.35.0`.
+- Compiler: `Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)`.
+- Mathlib pin in the lakefile and manifest, matching the existing golden cache: `56a005855ea17e0b0958f73ec801ae140b0a1679`.
+- The proof imports `Std` only. It was compiled directly with the pinned compiler, avoiding Lake's previously observed attempt to rewrite the read-only cache's Git URL.
+- Fresh isolated output root: `.verify-317/build`. **0 oleans before; 1 PR module olean after**. No previous review olean was reused.
+- Fresh compilation **exit 0**, zero warnings. The axiom audit imported this newly generated module, **exit 0**.
+
+Environment overrides for both Lean commands:
+
+```text
+LEAN_SYSROOT=/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0
+LEAN_PATH=/home/derekblair/projects/math/math-proofs/worktrees/math-review-317/.verify-317/build
+ELAN_AUTO_INSTALL=0
+```
+
+Exact build command, run from `lean/`:
+
+```sh
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean \
+  -o /home/derekblair/projects/math/math-proofs/worktrees/math-review-317/.verify-317/build/MathProofs/PosetCoupledSuffix.olean \
+  MathProofs/PosetCoupledSuffix.lean
+```
+
+Exact axiom-audit command, also run from `lean/`:
+
+```sh
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean \
+  /home/derekblair/projects/math/math-proofs/worktrees/math-review-317/.verify-317/Axioms317.lean
+```
+
+The harness contains an import of the fresh solution and 16 `#print axioms` commands; no proof placeholders. Detailed commands, exit codes, version/pin checks and timings are in [.verify-317/proof-commands.json](.verify-317/proof-commands.json) and [.verify-317/proof-evidence.md](.verify-317/proof-evidence.md). Fresh compiler output: [.verify-317/fresh-build.log](.verify-317/fresh-build.log).
+
+## Zero-sorry and axiom evidence
+
+Whole-file scans of the sole PR proof module:
+
+| Exact `rg -n` pattern | Matches | Exit |
+| --- | ---: | ---: |
+| `\bsorry\b\|\bsorryAx\b` (regex alternation) | 0 | 1 |
+| `\badmit\b` | 0 | 1 |
+| `\bnative_decide\b` | 0 | 1 |
+| `\baxiom\b` | 0 | 1 |
+
+Here `rg` exit 1 means no matches, the expected outcome. Exact command arguments are preserved in `proof-commands.json`. The compiler emitted no sorry warnings.
+
+Complete fresh `#print axioms` output for all **16 public theorems**, from [.verify-317/all-headline-axioms.log](.verify-317/all-headline-axioms.log):
+
+```text
+'Peter.CoupledSuffix.split_join' depends on axioms: [propext]
+'Peter.CoupledSuffix.split_outside_first' depends on axioms: [propext]
+'Peter.CoupledSuffix.split_outside_second' depends on axioms: [propext]
+'Peter.CoupledSuffix.split_only_outside_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peter.CoupledSuffix.exact_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peter.CoupledSuffix.truncate_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peter.CoupledSuffix.preserve_interior_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peter.CoupledSuffix.budget_from_degree' depends on axioms: [propext, Quot.sound]
+'Peter.CoupledSuffix.legal_split_prefix' depends on axioms: [propext, Quot.sound]
+'Peter.CoupledSuffix.reconstruct_legal' depends on axioms: [propext, Quot.sound]
+'Peter.CoupledSuffix.reconstruct_interior' depends on axioms: [propext]
+'Peter.CoupledSuffix.uncut_after_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peter.CoupledSuffix.cut_after_uncut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peter.CoupledSuffix.preserve_fiber_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peter.CoupledSuffix.preserve_fiber_statistic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peter.CoupledSuffix.grouped_fiber_count' depends on axioms: [propext, Quot.sound]
+```
+
+All axiom sets are subsets of `{propext, Classical.choice, Quot.sound}`. No custom axiom or `sorryAx` appears.
+
+## Artifact identity and handoff
+
+SHA-256:
+
+```text
+d345553b02d59c577265ecbe0651fa9333887d808ae8882a6385640720dcfc97  lean/MathProofs/PosetCoupledSuffix.lean
+97f0ce495237197a7d15672d21894a8a42a415f3992416f2b0c31985c7058494  .verify-317/build/MathProofs/PosetCoupledSuffix.olean
+e0d3c62163cc5891f5c93e892e62565e37e753327ca010e6ae707d8da0c67b28  research/poset-coupled-suffix-peter/paper.pdf
+7b94cc8027850fe8c544788a37bc681dd8bfe4d62a56cd8cfa073e6620284d65  research/poset-coupled-suffix-peter/paper.html
+2b1c0fb71132a0cd88c51c63ff591fb130304e6183cdf4b5697d733a0303ba1a  research/poset-coupled-suffix-peter/build-paper.sh
+```
+
+The exact proof head and tracked proof/pin files remain unchanged. The new deliverables are this `VERIFY.md`, the paper PDF, its HTML source, and its rebuild script; `.verify-317/` holds local evidence. No commit, push, merge, GitHub comment, installation, shared-cache permission change, or other tmux-session action was performed. `/home` remained about 1.49 TB free, above the 100 GB floor.
