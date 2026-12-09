@@ -1,0 +1,2 @@
+'Mathproofs.MatrixExponent.Batcher.merge_count' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.sort_count' depends on axioms: [propext, Quot.sound]

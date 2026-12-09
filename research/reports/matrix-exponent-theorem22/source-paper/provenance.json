@@ -1,0 +1,191 @@
+{
+  "repository": "openai/math",
+  "ref": "92b516ef8e2abf66c3db7aa31438d3010bc7956f",
+  "source_directory": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026",
+  "build_tree_sha1": "e73cd495789c7236907cb8be395eba584de54e99",
+  "retrieval_date_utc": "2026-12-09",
+  "retrieval_method": "GitHub connector fetch_file at exact commit; all returned blobs compared to tree inventory",
+  "source_changes": "none; original README saved as README.upstream.md; repository license saved as LICENSE.upstream",
+  "entrypoint": "build/main.tex",
+  "upstream_build_command": "latexmk -pdf -halt-on-error -interaction=nonstopmode main.tex",
+  "upstream_pdf": {
+    "path": "paper.pdf",
+    "git_blob_sha1": "d8fd1a42b9cc685eb564b49aca9e947dccce9fba",
+    "size": 1075142,
+    "retrieved": true,
+    "retrieval_method": "curl from raw.githubusercontent.com at exact pinned commit; verified git hash-object against upstream blob",
+    "local_path": "paper.pdf",
+    "sha256": "ddde9ab7755596c6f0210c148985f9761f2c291582e4d0a045987ad1766e5a01",
+    "pages": 111
+  },
+  "scope": "Unmodified full upstream paper. Local Lean verification covers only network construction and sorting upper bound (Part 1); this artifact is not proof verification of full paper.",
+  "files": [
+    {
+      "path": "build/assembly.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/assembly.tex",
+      "git_blob_sha1": "ea0295b5c2744565bb129f49aeffa95bb0f19dce"
+    },
+    {
+      "path": "build/background.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/background.tex",
+      "git_blob_sha1": "ecfeb36718c435f4cb5d76ff1d09cc285559b421"
+    },
+    {
+      "path": "build/boundary.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/boundary.tex",
+      "git_blob_sha1": "0740c567d31c9ab742316ee83bdde160d080344c"
+    },
+    {
+      "path": "build/consequences.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/consequences.tex",
+      "git_blob_sha1": "61e5d4c58aafaac610a5b848a5f68dd04cb303c5"
+    },
+    {
+      "path": "build/contact.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/contact.tex",
+      "git_blob_sha1": "93cafcb85f937b660041fd91b4edb91b9b05b013"
+    },
+    {
+      "path": "build/core-width.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/core-width.tex",
+      "git_blob_sha1": "821a20f4214f54be2d03cdd8cb816228b515bb41"
+    },
+    {
+      "path": "build/fermions.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/fermions.tex",
+      "git_blob_sha1": "5ec27d9858464052f3cb4f04686bacc99d675d9b"
+    },
+    {
+      "path": "build/history.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/history.tex",
+      "git_blob_sha1": "ad7b6c535c1e7a0f7c32a0aa6c888e617a26a122"
+    },
+    {
+      "path": "build/incidence.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/incidence.tex",
+      "git_blob_sha1": "cc1ff8343028f3ad8e718a1f1f374e6efd88266a"
+    },
+    {
+      "path": "build/intro.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex",
+      "git_blob_sha1": "82b36d928a495e72a27fd6bb666443e802d8fd5b"
+    },
+    {
+      "path": "build/list.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex",
+      "git_blob_sha1": "2d09e2ab48a3f3435ffb68122d51a57b0d63f6fb"
+    },
+    {
+      "path": "build/local-motion.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/local-motion.tex",
+      "git_blob_sha1": "df853a62914d1ec8a174a90c767224d53c0e6855"
+    },
+    {
+      "path": "build/local-plant.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/local-plant.tex",
+      "git_blob_sha1": "332945fd4c37dbf7b390c7c91bf88a87ce967c29"
+    },
+    {
+      "path": "build/local.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/local.tex",
+      "git_blob_sha1": "fb039677d9fd88ba3de28fe970acabf9a06be15b"
+    },
+    {
+      "path": "build/locators.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/locators.tex",
+      "git_blob_sha1": "b874241faa85be5e7df081937da234db6d0057d1"
+    },
+    {
+      "path": "build/lookup.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/lookup.tex",
+      "git_blob_sha1": "de9a72481b09915b4dbf7d5a288d40e8b27382a3"
+    },
+    {
+      "path": "build/main.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/main.tex",
+      "git_blob_sha1": "4dc9f5c516b8fef5c179042fa4d6c59762000377"
+    },
+    {
+      "path": "build/motion.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/motion.tex",
+      "git_blob_sha1": "9432d77608822598aec611fbe4c7119a35acfb9a"
+    },
+    {
+      "path": "build/obstruction.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/obstruction.tex",
+      "git_blob_sha1": "e817b4580eb69a590234ddd2dc50982d366e6939"
+    },
+    {
+      "path": "build/prices.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/prices.tex",
+      "git_blob_sha1": "873481c9be8c257b89848f75da4e7546427e65a8"
+    },
+    {
+      "path": "build/references.bib",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/references.bib",
+      "git_blob_sha1": "759c54791e5cd50486c28759eebdc1bf38d72cd3"
+    },
+    {
+      "path": "build/round-iteration.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/round-iteration.tex",
+      "git_blob_sha1": "1198e4e39197ef1bde4a8cf2709e6b7795a3d126"
+    },
+    {
+      "path": "build/rounds.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/rounds.tex",
+      "git_blob_sha1": "fef8e5ff5817944ab99d4f13ee9f69992bb13f77"
+    },
+    {
+      "path": "build/shaving.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/shaving.tex",
+      "git_blob_sha1": "ce3de9bb50ae58f5e015cf330ba981e5037c00e5"
+    },
+    {
+      "path": "build/sorting.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/sorting.tex",
+      "git_blob_sha1": "dc93da058eecbea4f4a09c6adabffbb6f3be5f17"
+    },
+    {
+      "path": "build/sphere.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/sphere.tex",
+      "git_blob_sha1": "4089d600fee89ca282ff1ab4ea18afc6cf5d290a"
+    },
+    {
+      "path": "build/style.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/style.tex",
+      "git_blob_sha1": "0529337a5851fa4487a502d0539c67945aae020e"
+    },
+    {
+      "path": "build/sync.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/sync.tex",
+      "git_blob_sha1": "9187222deb47d0c00b668c4721081e81d7c30673"
+    },
+    {
+      "path": "build/valued.tex",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/valued.tex",
+      "git_blob_sha1": "8474d3a4396f465dc4bb5d1a835ce799c05eef45"
+    },
+    {
+      "path": "README.upstream.md",
+      "upstream_path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/README.md",
+      "git_blob_sha1": "c9b902564933531951aac69de94d638f92a723f7"
+    },
+    {
+      "path": "LICENSE.upstream",
+      "upstream_path": "LICENSE",
+      "git_blob_sha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+    }
+  ],
+  "local_build_attempt": {
+    "engine": "Tectonic 0.17.0",
+    "options": [
+      "--only-cached",
+      "--keep-logs",
+      "--untrusted"
+    ],
+    "exit_code": 1,
+    "error": "error: style:6: ! LaTeX Error: File `mathtools.sty' not found.",
+    "log": "../../../../lean/.lake/verify-294/pdf-build.log",
+    "package_downloads": false
+  }
+}
