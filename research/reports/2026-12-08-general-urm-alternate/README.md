@@ -6,7 +6,7 @@
 
 ## 1. Theorem candidate and certificate
 
-Given a simple undirected graph G and a tree decomposition of width t, maximum uniquely restricted matching (URM) can be computed in time 2^{O((t+1) log(t+2))} times a polynomial in the input size. Combined with the cited conditional lower bound even in bipartite graphs, this would close the exponent gap under ETH. The proof below concerns the upper bound only.
+Given a simple undirected graph G and a tree decomposition of width t, maximum uniquely restricted matching (URM) can be computed in time 2^{O((t+1) log(t+2))} times a polynomial in the input size. Combined with the cited conditional lower bound even in bipartite graphs, this would close the exponent gap under ETH. The lower-bound implication assumes ETH; the hypothesis is under active challenge, so this does not establish unconditional optimality. The proof below concerns the upper bound only, independently of ETH.
 
 A matching M is UR precisely when G[S], S the vertices saturated by M, has M as its unique perfect matching. Regard each pair in M as a node with two distinguished endpoints, called sides 0 and 1. A *certificate forest* is a rooted forest on these pair nodes with a bit on each parent-to-child edge. For two distinct nodes x,y, define R(x,y) to be undefined if x is not a proper ancestor of y, and otherwise the bit on the FIRST edge along the x-to-y tree path. Every graph edge between two distinct saturated pairs must satisfy either (i) x is ancestor of y and its endpoint in x has side R(x,y), or (ii) the reverse condition.
 
