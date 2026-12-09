@@ -2115,3 +2115,115 @@ Observation: many kills have **zero** window tuples, i.e. they die on the balanc
 - the validity of the LP rows or the model.
 
 No reviewer has looked at vleaf53. No closure claim.
+
+## Round 54 (from 21:02 PST Dec 8): roster / exclusion / h / zero-mask provenance (board _141). No claim; 1299 OPEN.
+
+### 54.1 What _141 asked and what was built
+
+At c5bb0b261, prov53 bound μ and the kill records of the included π columns only. Cleveland (_140/_141) listed what was still unbound: profile contents, the dual-alive roster, TYPEX, KILLFILE, the h-feasibility sets, the 93,959 absent profiles (1,553 with M1>0), the 6,771 fixed-zero π columns, and the optional lp38 inputs (r27_zrun, r27_zrunB, r28_gen28, RESIDUAL_35.txt). Acknowledged in _142.
+
+Two new fresh-process scripts. Neither imports nor execs lp38/lp41.
+
+**`r54/roster54.py`** (REGEN=1).
+- Re-enumerates `g6_enum.profiles(4)` and compares it with r21_prof4.pkl in order: all 276,472 profiles are identical (281 s).
+- Writes a canonical-JSON content digest for every profile and the full contents to `r54_profiles.json.gz`.
+- Re-runs the Lemma 24.1 fixpoint (2 iterations). The result equals r24_dual_alive.pkl: 186,962 profiles.
+- Re-enumerates the Lemma 43.1 parent configurations. The result equals r43_typex.pkl: the same 12 types and the same 77,864 kill ids.
+- Re-evaluates every per-root exclusion predicate and every dead-key source, recording *all* reasons per profile.
+- Builds the HSPLIT h roster (killed h included), HKILL and the fixed-zero mask with per-column reasons.
+- Pins the sha256 of every input, optional files included (present/ABSENT is recorded), and of the source files.
+
+**`r54/rows54.py`.** Reads only the roster54 outputs (ordered columns + profile contents) and re-implements every lp41 row for the R52 configuration:
+- duality + normalisation;
+- 7LP, 6fwd, 6rev, 3Bagg, S3agg_m1..5;
+- per group: Σy = 6Λ, the two-sided c6 row, the round-43 h rows, the round-44 SP44 rows, the c6=3 and c6=1 rows, and the e=0 row;
+- the global 3B ≤ A2 ≤ 3B + A1/2 row;
+- the label symmetry rows.
+
+It then diffs against `r49/r52c_lp.json.gz` (sha 4409870d…) exactly, in Fractions.
+
+### 54.2 Results (no mismatch)
+
+| check | result |
+|---|---|
+| ordered π roster (i, h) vs R52 export | identical, 182,600 = 182,600 |
+| fixed-zero mask (ub = 0) vs R52 | identical, 6,771 = 6,771 π columns; no y column fixed |
+| sparse rows vs R52 | **identical in order**: 3,369 cons, 2,922,480 nonzeros, 198,140 columns (21 labels, 740 groups). R52 also carries 10,922 explicit-zero entries (coefficient 0 on π in group rows, harmless); they are dropped on both sides |
+| profile contents vs fresh g6_enum k=4 | identical in order; content digest 80347748… |
+| dual-alive vs fresh Lemma 24.1 fixpoint | identical |
+| TYPEX vs fresh Lemma 43.1 enumeration | identical |
+| export52 INP digests vs this run | all 15 agree |
+
+**Outputs** (deterministic gzip, mtime 0):
+- `r54_roster.json.gz`: sha 762fe8dc…, content 7152385a…;
+- `r54_profiles.json.gz`: sha c5b00b62…;
+- `r54_summary.json`, `r54_rows_diff.json` and `r54_outputs_sha.json`.
+
+**Optional inputs:**
+- r27_zrun.pkl: 2f2d2b40…
+- r27_zrunB.pkl: d60104ca…
+- r28_gen28.pkl: 480cc7d2…
+- RESIDUAL_35.txt: 7b4f624e…
+- r24_s2e_alive_keys.pkl: 628a28fc…
+- r26_gen.pkl is **ABSENT** (merge28's LPKILL source), so no profile carries an LPKILL tag.
+
+### 54.3 Trust ledger (each excluded object's best certificate class)
+
+Classes:
+- **RECOMPUTED:** re-done from profile contents in roster54; it rests only on the cited lemma.
+- **RULE:** the predicate is re-evaluated on profile contents; correctness rests on a written hand proof.
+- **TRUSTED:** a HiGHS verdict with no exported certificate, i.e. **unbound**.
+
+**Absent profiles: 93,959** (1,553 of them with M1>0).
+
+| class | profiles | M1>0 | content |
+|---|---|---|---|
+| RECOMPUTED | 89,510 | 548 | not dual-alive (Lemma 24.1) |
+| RULE | 4,208 | 764 | Theorem 1: 3,726; Theorem 2: 244; Prop 4: 145; (★)/starkill: 78; RESIDUAL_35 hand lines: 11; k33: 10. Overlaps: 3 prop4+thm1, 3 RESIDUAL_35+prop4 |
+| **TRUSTED** | **241** | **241** | IP+zrun+zrunB 230; gen28 7; zrunB only 2; IP+zrun 1; IP+zrunB 1 |
+
+The 2 FARKAS profiles are also starkill, so they count as RULE.
+
+**Fixed-zero π columns: 6,771.**
+
+| class | columns | content |
+|---|---|---|
+| RECOMPUTED | 6,288 | TYPEX: 6,280, plus 8 that are also KILLFILE (Lemma 43.1 + 24.1) |
+| **TRUSTED** | **483** | KILLFILE (r43 loop43 R9/R10 IP) 128; HKILL (r43 hsplit43, no feasible h) 323; both 32 |
+
+**h roster.**
+- 407 cp2=2 roster profiles; 364 have a killed h.
+- In total **1,082 killed (i,h) pairs, all TRUSTED** (hsplit43 anchor-rep IP):
+  - 355 HKILL profiles, all three h killed (h=0 kept as a zeroed column);
+  - 17 h killed in 9 partial profiles: 275956, 275962, 276216, 276217, 276227, 276241, 276245, 276257, 276289.
+
+The KILLFILE has 171 entries: 164 killed (all in the roster), 4 alive:INTEGER-FEASIBLE and 3 alive:cap.
+
+### 54.4 What is now bound and what is not
+
+**Bound by fresh-process recomputation from pinned inputs:**
+- the profile list and contents (back to g6_enum source 7765f418…);
+- the dual-alive roster;
+- TYPEX;
+- the per-root predicate evaluations;
+- the ordered roster, h split and zero mask;
+- every sparse row and coefficient of the R52 LP.
+
+So, given the prov53/vleaf53 μ binding and verify52, the R52 certificate's LP is now reproducible from pinned inputs plus the code. The exceptions are the **TRUSTED** items:
+- 241 absent profiles;
+- 483 zero-mask columns;
+- 1,082 killed h pairs.
+
+These rest on HiGHS MILP verdicts with no certificate. RULE items rest on written proofs: Theorems 1/2 (LOG 29.2), Prop 4, (★) 27.2, k33, and the 11 RESIDUAL_35 lines. This audit does not establish their crossed-review status.
+
+**Still open:**
+- (a) certificates (or independent re-solves) for the TRUSTED IP kills (zrun/zrunB/gen28, loop43 KILLFILE, hsplit43);
+- (b) crossed review of the RULE lemmas and of the row semantics themselves;
+- (c) the 53.3 caveats (stage-1 header inputs, enumeration coverage, BALANCE_23 lemmas).
+
+Reviews folded in:
+- Peter _122 and Cleveland _121 (vleaf53 samples), so the "no reviewer" line in 53.3 is superseded;
+- Cleveland _124–_139 (scoped written passes and source replays);
+- Cleveland _132/_139: g6_enum k=2 and k=3 replayed, k=4 not finished. Now done here.
+
+**No closure claim. 1299 OPEN.**
