@@ -1,0 +1,417 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\BuildSummary}{On December 9, 2026, all 51 dossier Lean files were freshly compiled from source with the repository pin, after checking for stale dossier module artifacts, using matching cached Mathlib dependencies without rebuilding Mathlib. All 51 builds exited 0. The PR module emitted one unused-variable warning; no placeholder-proof warning occurred. The source scan found zero occurrences of the prohibited tokens \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or an \texttt{axiom} declaration.}
+\newcommand{\AxiomSummary}{Separate imports of the freshly built modules printed axiom dependencies for all 300 public theorem and lemma declarations; all 51 inspection commands exited 0. The twelve declarations listed below depend exactly on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Every other audited declaration uses a subset of these standard axioms (possibly none). The full output is preserved in \texttt{VERIFY-325.md}.}
+\newcommand{\Pred}{\operatorname{Pred}}
+\newcommand{\Succ}{\operatorname{Succ}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\before}{\mathrel{\prec}}
+\title{Zero- and one-blocker pruning in strict-majority orders}
+\author{Derek Blair}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a finite injection argument for two local pruning rules in searches
+for strict counterexamples to the finite-poset $1/3$--$2/3$ conjecture.
+Swapping two ranks sends a suitable set of forward linear extensions
+injectively into reverse extensions. When there is no blocker, or a single
+extreme predecessor or successor blocker, the resulting count inequality
+contradicts the stipulated strict-majority counts. The Lean companion proves
+the legal swap, its involution, the injection bound, and the conditional
+rules for an exact complete roster of legal rank equivalences. The passage
+from a hypothetical counterexample to its majority order and the conversion
+of blocker extrema into the formal hypotheses are written arguments, not
+an end-to-end formalization. We also distinguish exact prefix data from a
+conservative estimate of future blocker minima. These results certify local
+exclusions; they do not establish a new degree-class theorem or resolve the
+unrestricted conjecture.
+\end{abstract}
+
+\section{Setting and scope}
+For a finite poset $P$, write $x<_P y$ for its strict order. A linear
+extension is a total order respecting $<_P$, chosen uniformly when
+probabilities are discussed. A pair is $1/3$-balanced if the probability
+that one element precedes the other lies in $[1/3,2/3]$. Thus a strict
+counterexample would have, for each incomparable pair, one orientation
+with probability greater than $2/3$ and the reverse with probability less
+than $1/3$.
+
+This note concerns the two structural tests documented in the source
+dossier~\cite{dossier}. Their mathematical content is a local exclusion:
+certain predecessor and successor configurations cannot occur in the
+majority order of such a counterexample. Nothing here asserts that every
+nonchain poset contains one of these configurations. A complete search or
+a separate structural theorem would be needed to make that additional
+step. In particular, the known results on thin posets, including
+Peczarski's work~\cite{peczarski}, are context rather than a new consequence
+claimed by this note.
+
+The formal core is stated for an arbitrary binary relation $r$ on a finite
+vertex set. A legal rank assignment is a bijection
+\[
+ q:V\longrightarrow\{0,1,\ldots,n-1\},\qquad
+ r(a,b)\Longrightarrow q(a)<q(b).
+\]
+For a poset, take $r(a,b)$ to mean $a<_P b$. This representation counts
+each linear extension once. The complete roster of legal assignments is
+denoted by $E$. Completeness and legality are both essential: an arbitrary
+sample of extensions cannot be substituted for $E$ in the rules below.
+
+\newpage
+\section{The conditional rank-roster theorem}
+Fix distinct vertices $i,j\in V$ with $\neg r(i,j)$ and $\neg r(j,i)$.
+Let $E$ be exactly the finite set of legal rank bijections, and define
+\[
+ F=\{q\in E:q(i)<q(j)\},\qquad
+ R=\{q\in E:q(j)<q(i)\}.
+\]
+Injectivity and totality of ranks give
+\begin{equation}\label{eq:partition}
+ \card F+\card R=\card E.
+\end{equation}
+The Lean rule declarations take this equality as an explicit argument;
+the separately proved \texttt{forward\_reverse\_partition} derives it
+from these definitions and $i\ne j$.
+
+\begin{theorem}[Conditional zero- and one-blocker rules]\label{thm:rules}
+Under the preceding assumptions, suppose
+\begin{equation}\label{eq:reverse}
+ 3\card R<\card E.
+\end{equation}
+Each of the following additional sets of hypotheses is impossible.
+\begin{enumerate}
+\item \textbf{No blocker:}
+\[
+ \forall a,\ r(a,j)\Longrightarrow r(a,i),\qquad
+ \forall b,\ r(i,b)\Longrightarrow r(j,b).
+\]
+\item \textbf{One predecessor blocker:} there is $z\ne i$ such that
+\begin{align*}
+ &\forall a,\ r(a,j)\Longrightarrow
+       \bigl(r(a,i)\ \lor\ a=z\ \lor\ r(a,z)\bigr),\\
+ &\forall b,\ r(i,b)\Longrightarrow r(j,b).
+\end{align*}
+For the exact event
+\[
+ B_{\mathrm{pred}}=\{q\in E:q(i)<q(z)\},
+ \qquad 3\card{B_{\mathrm{pred}}}<\card E.
+\]
+\item \textbf{One successor blocker:} there is $z\ne j$ such that
+\begin{align*}
+ &\forall a,\ r(a,j)\Longrightarrow r(a,i),\\
+ &\forall b,\ r(i,b)\Longrightarrow
+       \bigl(r(j,b)\ \lor\ b=z\ \lor\ r(z,b)\bigr).
+\end{align*}
+For the exact event
+\[
+ B_{\mathrm{succ}}=\{q\in E:q(z)<q(j)\},
+ \qquad 3\card{B_{\mathrm{succ}}}<\card E.
+\]
+\end{enumerate}
+\end{theorem}
+
+These are the statements formalized as \texttt{no\_blocker\_rule},
+\texttt{predecessor\_rule}, and \texttt{successor\_rule}. The event bounds
+are hypotheses, not conclusions of the formalization. The written
+majority-order argument in Section~\ref{sec:majority} supplies them in the
+intended poset setting. No probability measure or maximal-element operator
+is hidden in the Lean statement.
+
+The assumptions do not exploit an empty roster: \eqref{eq:reverse}
+forces $\card E>0$. Moreover, \eqref{eq:partition} and
+\eqref{eq:reverse} imply $3\card F>2\card E$, so the forward majority
+is derived from the actual partition rather than stipulated independently.
+
+\newpage
+\section{Legal swapping and the counting contradiction}
+Define $Tq$ by transposing the ranks of $i$ and $j$:
+\[
+ (Tq)(i)=q(j),\quad (Tq)(j)=q(i),\quad
+ (Tq)(a)=q(a)\quad(a\notin\{i,j\}).
+\]
+In Lean this is \texttt{(Equiv.swap i j).trans q}. It is again a rank
+bijection, and $T(Tq)=q$. Consequently $T$ is injective.
+
+\begin{lemma}[Legal swap]\label{lem:swap}
+If $q\in F$ and
+\[
+ \forall a,\ r(a,j)\Longrightarrow q(a)<q(i),\qquad
+ \forall b,\ r(i,b)\Longrightarrow q(j)<q(b),
+\]
+then $Tq$ is legal and belongs to $R$.
+\end{lemma}
+\begin{proof}
+Only order constraints incident to $i$ or $j$ can change. The vertex $j$
+moves earlier, so its incoming constraints are precisely those protected
+by the first hypothesis. The vertex $i$ moves later, so its outgoing
+constraints are protected by the second. Incoming constraints at $i$
+and outgoing constraints at $j$ remain valid because $q(i)<q(j)$.
+There is no constraint in either direction between $i$ and $j$.
+All remaining ranks are unchanged. Finally, $(Tq)(j)<(Tq)(i)$, and
+completeness of $E$ places the legal assignment $Tq$ in $R$.
+\end{proof}
+
+More generally, let $B$ be any exceptional set of assignments such that
+every $q\in F\setminus B$ has a legal swap. Lemma~\ref{lem:swap} and
+the involution give the exact finite injection bound
+\begin{equation}\label{eq:injection}
+ \card{F\setminus B}\leq\card R.
+\end{equation}
+This is the content of \texttt{swap\_count\_bound}. If
+$3\card B<\card E$, the partition yields
+\[
+ \card{F\setminus B}
+ =\card F-\card{F\cap B}
+ \geq\card F-\card B
+ >\tfrac13\card E
+ >\card R,
+\]
+contradicting \eqref{eq:injection}. The subtraction display is an ordinary
+integer count identity; the Lean proof uses the equivalent addition
+identity and integer inequalities.
+
+\begin{proof}[Proof of Theorem~\ref{thm:rules}]
+With no blocker, legality of $q$ and the two containment hypotheses
+imply the conditions of Lemma~\ref{lem:swap} for every $q\in F$.
+Take $B=\varnothing$; its strict bound follows from $\card E>0$.
+
+For a predecessor blocker, $q\in F\setminus B_{\mathrm{pred}}$ implies
+$q(z)<q(i)$, using $z\ne i$ and distinct ranks. If $r(a,j)$, the three
+alternatives in the theorem give, respectively,
+$q(a)<q(i)$, $q(a)=q(z)<q(i)$, or $q(a)<q(z)<q(i)$.
+The successor containment gives the other legal-swap condition.
+Apply \eqref{eq:injection} with $B=B_{\mathrm{pred}}$.
+
+For a successor blocker, being outside $B_{\mathrm{succ}}$ implies
+$q(j)<q(z)$. The three successor alternatives give $q(j)<q(b)$,
+while predecessor containment gives $q(a)<q(i)$. Apply the same count
+argument with $B=B_{\mathrm{succ}}$.
+\end{proof}
+
+\newpage
+\section{Written reduction from majority orders}\label{sec:majority}
+This section explains the intended poset application. Its reductions are
+not proved by the conditional Lean declarations.
+
+\textbf{Majority order.}
+In a hypothetical strict counterexample, orient each incomparable pair
+in its probability-greater-than-$2/3$ direction and orient comparable
+pairs by the poset order. Every oriented edge fails in fewer than one
+third of the linear extensions; a comparable edge never fails. A directed
+triangle would force every linear extension to fail at least one of its
+three edges. The union bound would then give
+$1\leq$ the sum of three failure probabilities $<1$, a contradiction.
+A tournament without a directed triangle is transitive. Thus its vertices
+can be labelled in majority order, which is also a natural labelling of
+the poset.
+
+For incomparable labels $i<j$, set
+\[
+ A=\Pred(j)\setminus\Pred(i),\qquad
+ C=\Succ(i)\setminus\Succ(j),
+\]
+where predecessor and successor sets use the strict poset order. We use
+$C$ for the successor blocker set to distinguish it from the exceptional
+event $B$ in the counting proof.
+
+\textbf{Zero blockers.}
+If $A=C=\varnothing$, the two containment hypotheses in the no-blocker
+rule hold. The majority orientation of $i,j$ supplies
+$3\card R<\card E$, contradicting Theorem~\ref{thm:rules}.
+Adjacency of the labels is not required.
+
+\textbf{One extreme blocker.}
+Assume now that $j=i+1$ and that
+\[
+ \card{\max_P A}+\card{\min_P C}\leq1.
+\]
+Every nonempty finite poset has a maximal and a minimal element, so
+either both sets are empty, or exactly one is nonempty and has a unique
+relevant extremum.
+
+Suppose $C=\varnothing$ and $A$ has unique maximum $z$. Every member of
+$A$ equals $z$ or lies below it: from any element, ascend within the finite
+induced poset to a maximal element, necessarily $z$. This gives the
+predecessor alternatives in Theorem~\ref{thm:rules}. As $z<_Pj$, its
+majority label precedes $j$; it is not $i$ since $i,j$ are incomparable.
+Adjacency therefore places $z$ before $i$ in majority order.
+Furthermore $z$ is incomparable with $i$: $z<_Pi$ contradicts $z\in A$,
+whereas $i<_Pz<_Pj$ contradicts incomparability of $i,j$. Consequently
+$\Pr(i\text{ precedes }z)<1/3$, which is exactly the required bound
+on $B_{\mathrm{pred}}$.
+
+Dually, if $A=\varnothing$ and $C$ has unique minimum $z$, every member
+of $C$ equals $z$ or lies above it. Since $i<_Pz$ and $z\ne j$,
+adjacency places $z$ after $j$ in majority order. The vertex $z$ is
+incomparable with $j$: $j<_Pz$ contradicts $z\in C$, and $z<_Pj$
+would imply $i<_Pj$. Thus
+$\Pr(z\text{ precedes }j)<1/3$, supplying the successor-event bound.
+
+This proves the written local structural exclusion. Adjacency is needed
+for the locations of $z$ in the majority order, and hence for the
+exceptional-event estimates. The formal count theorem alone does not
+justify dropping it from the structural application.
+
+\newpage
+\section{Prefix interpretation and a conservative estimate}
+The search stores forward incomparability masks for a naturally labelled
+prefix of length $m$. Suppose the incomparability degree is at most $D$.
+If $i<j$ are incomparable, every intervening vertex is incomparable with
+at least one endpoint; otherwise natural labelling and transitivity give
+$i<_Pj$. Each endpoint has at most $D-1$ incomparable neighbours other
+than the other endpoint. Hence $j-i-1\leq2D-2$, or
+\[
+ j-i\leq b:=2D-1.
+\]
+Thus pairs farther apart than $b$ are forced comparable in label order.
+
+For $i,j$ already in the prefix, their masks determine the sets $A,C$:
+predecessors occur before $j$, and the successor difference is determined
+by the masks of $i,j$. No label later than $j+b$ belongs to $C$, since
+it is comparable to both endpoints. If a mask requires an incomparable
+future vertex that never appears, there is no valid completion satisfying
+that mask.
+
+The implementation evaluates a comparison by
+\[
+ \operatorname{cmp}(x,y)\iff x<y\ \text{ and }\
+ \bigl(y-x>b\ \text{ or }\
+       (x<m\text{ and the stored incomparability bit is zero})\bigr).
+\]
+This is exact when the earlier vertex is in the prefix. It can omit a
+true comparison between two future vertices at distance at most $b$.
+Consequently, while maximal elements of $A$ are known exactly, the
+computed minimal elements of $C$ need not equal its actual minima in a
+completion.
+
+The correct safety argument is an implication. Every comparison recorded
+by $\operatorname{cmp}$ holds in every valid completion. Therefore every
+actual minimal element of $C$ is also a computed minimal element:
+\[
+ \min_P C\ \subseteq\ \min_{\operatorname{cmp}} C.
+\]
+It follows that
+\[
+ \card{\max_{\operatorname{cmp}}A}
+   +\card{\min_{\operatorname{cmp}}C}\leq1
+ \quad\Longrightarrow\quad
+ \card{\max_PA}+\card{\min_PC}\leq1.
+\]
+Thus missing future comparisons can cause a missed pruning opportunity,
+but cannot invalidate an accepted application of this local rule.
+
+\textbf{Example.}
+Take $D=3$, $b=5$ and prefix masks $[1,3]$. The completion $[1,3,0,0]$
+represents the chain $0<_P2<_P3$ together with isolated vertex $1$.
+For $i=0,j=1$, one has $A=\varnothing$ and $C=\{2,3\}$.
+Both 2 and 3 are future vertices, so the prefix computes
+$\operatorname{cmp}(2,3)=\mathrm{false}$ and reports two minima;
+the actual minimum set is $\{2\}$. This example concerns valid poset
+completions of the stored masks; it is not a strict-majority counterexample.
+It corrects the source note's assertion of exact extrema for every
+completion~\cite{dossier} while preserving the conservative pruning
+argument.
+
+These are written observations about the prefix representation. Neither
+JavaScript execution nor the complete search-tree coverage has been
+certified by the Lean module considered here.
+
+\newpage
+\section{Lean verification and limitations}
+The companion file, \texttt{MajorityStructuralPruning.lean}, belongs to
+the dossier \nolinkurl{research/reports/autonomous-chain-balance/}.
+Verification used the repository toolchain pin Lean 4.35.0 and these
+exact source revisions:
+\begin{center}
+\small
+\begin{tabular}{ll}
+PR head & \texttt{bc82058a153051ce37d0de5a6287b95d6025a8da}\\
+Mathlib & \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}
+\end{tabular}
+\end{center}
+The dossier's earlier
+statement about a Lean 4.34.1 replay is historical and does not substitute
+for verification at this pin.
+
+\textbf{Build evidence.} \BuildSummary
+
+\textbf{Axiom evidence.} \AxiomSummary
+
+The twelve declarations in namespace \texttt{MajorityStructural} form
+the following proof chain. Axiom checks for these declarations audit the
+formal statements actually present, including their explicit hypotheses.
+\begin{center}
+\small
+\begin{tabular}{ll}
+\textbf{Declaration} & \textbf{Role}\\[3pt]
+\texttt{blocker\_contradiction} & Abstract count contradiction\\
+\texttt{no\_blocker\_contradiction} & Empty-exception arithmetic\\
+\texttt{swap\_legal} & Preservation of legal ranks\\
+\texttt{swap\_rank\_involution} & Applying the swap twice\\
+\texttt{one\_pred\_blocker\_swap} & Predecessor-event specialization\\
+\texttt{one\_succ\_blocker\_swap} & Successor-event specialization\\
+\texttt{swap\_count\_bound} & Finite injection inequality\\
+\texttt{strict\_counterexample\_blocker\_impossible}
+ & Roster count contradiction\\
+\texttt{predecessor\_rule} & First one-blocker rule\\
+\texttt{successor\_rule} & Dual one-blocker rule\\
+\texttt{no\_blocker\_rule} & Zero-blocker rule\\
+\texttt{forward\_reverse\_partition} & Exhaustive rank-event partition
+\end{tabular}
+\end{center}
+
+The formal results establish the conditional rank-roster theorem, not
+the unrestricted conjecture. In particular, this paper does not promote
+the dossier README's broader autonomous-chain balance claim to an
+end-to-end Lean theorem. That README itself distinguishes its written
+coupling argument from the arithmetic companion. Other finite fixtures,
+arithmetic results and conditional lemmas in the dossier retain their own
+scopes even when their files compile successfully.
+The README also cites the recent preprint of Aires, Chan, Pak and
+Panova~\cite{aires}; its results are not premises of the local swap proof.
+
+The record \texttt{VERIFY-325.md}, alongside this paper, supplies the
+per-file build commands and exit codes, prohibited-proof scans, complete
+axiom output, and PDF integrity checks. It is the audit record for this
+verification run. No priority claim or new solved-problem claim is made.
+
+\begingroup
+\raggedright
+\begin{thebibliography}{9}
+\bibitem{dossier}
+Derek Blair,
+\emph{Structural pruning rules for the coupled suffix-cone search},
+\texttt{MajorityStructuralPruning.md} and
+\texttt{MajorityStructuralPruning.lean},
+\texttt{math-proofs} repository, research dossier
+\texttt{autonomous-chain-balance}, source head \texttt{bc82058a},
+examined December 9, 2026.
+
+\bibitem{peczarski}
+Marcin Peczarski,
+\emph{The Gold Partition Conjecture for 6-Thin Posets},
+Order \textbf{25} (2008), 91--103.
+\href{https://doi.org/10.1007/s11083-008-9081-9}{doi:10.1007/s11083-008-9081-9}.
+
+\bibitem{aires}
+Max Aires, Swee Hong Chan, Igor Pak and Greta Panova,
+\emph{Breaking the Infinite Barrier in the 1/3--2/3 Conjecture},
+arXiv:2609.30888v2 (2026).
+\url{https://arxiv.org/abs/2609.30888v2}.
+\end{thebibliography}
+\endgroup
+\end{document}
