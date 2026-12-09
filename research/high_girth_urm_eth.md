@@ -2,6 +2,8 @@
 
 **Claim.** For each fixed integer $g$, unless the Exponential Time Hypothesis fails, maximum uniquely restricted matching on simple bipartite graphs of maximum degree at most three and girth at least $g$ cannot be solved in time $2^{o(t\log(t+2))}n^{O(1)}$, where $t$ is treewidth. The claim also holds if a width-$O(t)$ decomposition is required as part of the algorithm's input, and for Grundy total domination on the same graphs.
 
+The lower-bound implication assumes ETH; the hypothesis is under active challenge, so this does not establish unconditional optimality. See [the community examination](https://ethdiscussion.blog/). The reduction and exact identities are independent of ETH.
+
 ## 1. Route directed feedback vertex set through a decomposition
 
 Let $D$ be a loopless simple digraph with a width-$t$ decomposition of its underlying undirected graph. Root the decomposition and make it binary by inserting copies of bags. For each directed arc choose a bag containing its endpoints. Immediately above each chosen bag insert a chain of unary copies, one event node per assigned arc. The preprocessing preserves width, including when a chain is inserted above the root.
