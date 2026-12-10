@@ -1,0 +1,13 @@
+OK target SHA-256: 17/17 exact files
+OK cckp-defs: 53 raw diff lines
+OK cckp-special: 35 raw diff lines
+OK cckp-bipartite: 21 raw diff lines
+OK cckp-path: 46 raw diff lines
+OK cckp-claims44-45: 53 raw diff lines
+OK cckp-claim46: 62 raw diff lines
+OK kgen-defs: 70 raw diff lines
+OK tutte-berge-easy: 29 raw diff lines
+OK tutte-berge: 30 raw diff lines
+OK hairy-k-from-pr214: 731 raw diff lines
+OK hairy-k-vs-pr217: 517 raw diff lines
+PORT DIFF PASS: 11 comparisons; 17 covered modules (16 direct ports, 1 generalization); 16 new modules inventoried; 33 total

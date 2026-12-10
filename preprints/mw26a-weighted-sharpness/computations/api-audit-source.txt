@@ -1,0 +1,12 @@
+import Mathlib.Algebra.Polynomial.Splits
+import Mathlib.Algebra.Polynomial.Sturm.Sequence
+import Mathlib.RingTheory.Polynomial.Hermite.Basic
+import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
+#check Polynomial.Splits
+#check Submonoid.closure_induction
+#check Polynomial.Splits.eval_derivative_eq_eval_mul_sum
+#check Polynomial.derivative_mul
+#check Polynomial.sturmSeq
+#check Polynomial.sturmSeq_cons
+#check Polynomial.hermite
+#check MvPolynomial.psum_eq_mul_esymm_sub_sum

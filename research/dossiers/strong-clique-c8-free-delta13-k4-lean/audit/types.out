@@ -1,0 +1,45 @@
+[K4D13Audit.AuditTypes] rc=0 wall=0.881s VmHWM=780.2MiB ru_maxrss=780.2MiB pass=780.2MiB smaps={'rss_mib': 780.5, 'anon_mib': 127.6, 'file_mib': 654.7} arts=2778 sha=
+STDOUT:
+@K4D13.c8free_strongClique_le_d13 : ∀ {V : Type u_1} [inst : Fintype V] (G : SimpleGraph V)
+  [inst_1 : DecidableRel G.Adj] {Δ : ℕ},
+  13 ≤ Δ →
+    G.maxDegree ≤ Δ →
+      (¬∃ u p, p.IsCycle ∧ p.length = 8) →
+        ∀ (C : Finset (Sym2 V)),
+          (∀ e ∈ C, e ∈ G.edgeSet) →
+            (∀ e₁ ∈ C,
+                ∀ e₂ ∈ C, ∀ (he₁ : e₁ ∈ G.edgeSet) (he₂ : e₂ ∈ G.edgeSet), G.lineGraph.edist ⟨e₁, he₁⟩ ⟨e₂, he₂⟩ ≤ 2) →
+              C.card ≤ 7 * (Δ - 3)
+@K4D13.c8free_strongClique_le_maxDegree_d13 : ∀ {V : Type u_1} [inst : Fintype V] (G : SimpleGraph V)
+  [inst_1 : DecidableRel G.Adj],
+  13 ≤ G.maxDegree →
+    (¬∃ u p, p.IsCycle ∧ p.length = 8) →
+      ∀ (C : Finset (Sym2 V)),
+        (∀ e ∈ C, e ∈ G.edgeSet) →
+          (∀ e₁ ∈ C,
+              ∀ e₂ ∈ C, ∀ (he₁ : e₁ ∈ G.edgeSet) (he₂ : e₂ ∈ G.edgeSet), G.lineGraph.edist ⟨e₁, he₁⟩ ⟨e₂, he₂⟩ ≤ 2) →
+            C.card ≤ 7 * (G.maxDegree - 3)
+@K4D13.c8free_strongClique_le_fin_d13 : ∀ {N Δ : ℕ} (G : SimpleGraph (Fin N)) [inst : DecidableRel G.Adj],
+  13 ≤ Δ →
+    G.maxDegree ≤ Δ →
+      (¬∃ u p, p.IsCycle ∧ p.length = 8) →
+        ∀ (C : Finset (Sym2 (Fin N))),
+          (∀ e ∈ C, e ∈ G.edgeSet) →
+            (∀ e₁ ∈ C,
+                ∀ e₂ ∈ C, ∀ (he₁ : e₁ ∈ G.edgeSet) (he₂ : e₂ ∈ G.edgeSet), G.lineGraph.edist ⟨e₁, he₁⟩ ⟨e₂, he₂⟩ ≤ 2) →
+              C.card ≤ 7 * (Δ - 3)
+K4D13.boundary_k4_d13 : (KGLow.hairyKDelta 4 13).edgeFinset.card = 70 ∧
+  (KGLow.hairyKDelta 4 13).maxDegree = 13 ∧
+    (KGLow.hairyKDelta 4 13).edgeFinset.card ≤ 7 * ((KGLow.hairyKDelta 4 13).maxDegree - 3)
+@K4D13.c8free_strongClique_unique_d13 : ∀ {V : Type u_1} [inst : Fintype V] (G : SimpleGraph V)
+  [inst_1 : DecidableRel G.Adj] {Δ : ℕ},
+  13 ≤ Δ →
+    G.maxDegree ≤ Δ →
+      (¬∃ u p, p.IsCycle ∧ p.length = 8) →
+        ∀ (C : Finset (Sym2 V)),
+          (∀ e ∈ C, e ∈ G.edgeSet) →
+            (∀ e₁ ∈ C,
+                ∀ e₂ ∈ C, ∀ (he₁ : e₁ ∈ G.edgeSet) (he₂ : e₂ ∈ G.edgeSet), G.lineGraph.edist ⟨e₁, he₁⟩ ⟨e₂, he₂⟩ ≤ 2) →
+              C.card = 7 * (Δ - 3) →
+                Nonempty
+                  (SimpleGraph.induce {v | ∃ w, s(v, w) ∈ C} (SimpleGraph.fromEdgeSet ↑C) ≃g KGLow.hairyKDelta 4 Δ)
