@@ -1,0 +1,735 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{5em}
+\tolerance=1000
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\begingroup\ttfamily\def\_{\textunderscore\allowbreak}#1\endgroup}
+\newcommand{\Z}{\mathbf{Z}}
+\newcommand{\N}{\mathbf{N}}
+\newcommand{\Int}{\mathrm{Int}}
+\newcommand{\Sh}{\mathrm{Sh}}
+\newcommand{\cls}{\mathcal{C}}
+\title{Minimal Erd\H{o}s--Gy\'arf\'as counterexamples:\\
+Lean-checked components and a computer-assisted\\ cubic-vertex bound}
+\author{}
+\date{Draft, 9 December 2026}
+\hypersetup{pdftitle={Minimal Erdos-Gyarfas counterexamples: Lean-checked components and a computer-assisted cubic-vertex bound}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Erd\H{o}s--Gy\'arf\'as conjecture asserts that every finite simple
+graph of minimum degree at least three contains a cycle whose length is
+a power of two. This note records the results of pull request \#291 of
+the math-proofs repository at exactly the scope at which they are
+established. Part~I states the Lean~4 theorems of the pull request.
+For counterexamples of minimum order, they give a two-separator
+dichotomy, lower bounds on the degree of a vertex whose deletion leaves
+a bipartite graph, and nonbipartiteness of small shores. For Halin
+graphs, deleting any one edge leaves a $4$-cycle or an $8$-cycle. The
+remaining theorems classify the $C_4$- and $C_8$-free open-fringe trees,
+establish exact finite facts about the honeycomb lattice and its
+quotients of index at most~$16$,
+and prove a collection of finite and arithmetic lemmas. All of them
+compile from source on Lean~4.35.0. The only axioms they use are
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+Part~II gives the pull request's title result with its proof outline:
+a counterexample of minimum order, and then minimum size, with
+$n\ge 54$ vertices has at least $(2n+9)/3$ vertices of degree three.
+Ducoffe and Dumitru proved $(2n+3)/3$. This result is computer-assisted.
+It rests on lemmas of Ducoffe and Dumitru, on an order-quotient argument
+given in writing, and on five exhaustive searches, which we re-ran with
+identical node counts. It is \emph{not} formalized in Lean, and no Lean
+theorem of Part~I implies it. Nothing here proves or refutes the
+conjecture.
+\end{abstract}
+
+\section{Introduction and status of the claims}\label{sec:intro}
+
+A \emph{counterexample} is a finite simple graph of minimum degree at
+least three with no cycle of length $2^k$ for any $k\ge 2$. Ducoffe and
+Dumitru~\cite{DD} call a counterexample \emph{minimal} if it minimizes
+the pair (number of vertices, number of edges) in lexicographic order.
+They prove that a minimal counterexample on $n$ vertices has at least
+$2n/3+1=(2n+3)/3$ vertices of degree three~\cite[Theorem~3.7]{DD}.
+
+Pull request \#291 (head \lean{efb4be99}) adds a large research dossier
+on minimal counterexamples, $25$ Lean files, five Lean source chunks,
+one archived Lean file and several search programs. Its title result is Claim~\ref{cl:main} below.
+Table~\ref{tab:status} lists its main claims and the status we assign to
+each. We use three levels of evidence.
+\begin{description}
+\item[Lean-verified.] Compiled by the Lean kernel from source with the
+repository's pinned toolchain, using standard axioms only
+(Section~\ref{sec:verify}). Sections~\ref{sec:conv}--\ref{sec:finite}
+state these theorems in mathematical notation. The transcriptions are
+ours; the exact Lean text is in the files named, whose SHA-256 digests
+are recorded in \lean{VERIFY-291.md} at the repository root.
+\item[Computer-assisted.] A written argument together with programs on
+whose exhaustive output it relies. We re-ran the programs
+(Section~\ref{sec:replay}). Neither the argument nor the programs are
+formally verified.
+\item[Not re-checked.] Claims of the pull request that this note neither
+verifies nor uses.
+\end{description}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright}p{5.6cm}>{\raggedright}p{4.7cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}
+\toprule
+Claim & Location in the pull request & Status in this note\\
+\midrule
+At least $(2n+9)/3$ cubic vertices in a minimal counterexample with
+$n\ge54$; deficit table & \path{research/eg-doubling-density} &
+Computer-assisted, searches re-run (Section~\ref{sec:count}); not Lean\\
+High-girth strip barrier & \path{research/eg-doubling-density} &
+Written argument; its finite $\mathrm{SL}(2,11)$ fixture re-run; not Lean\\
+Two-separator dichotomy, apex degree, small shores nonbipartite &
+\path{lean/MathProofs/ErdosGyarfas/ParityIdentification.lean} &
+Lean (Section~\ref{sec:minorder})\\
+Edge-deleted Halin graphs contain $C_4$ or $C_8$; open-fringe
+classification & \path{research/erdos-gyarfas-halin-edge-deletion} &
+Lean (Section~\ref{sec:halin})\\
+Four-hexagon patch, nine wrap paths, $220$/$97$ lattices, torus
+closing lemmas & \path{lean/MathProofs/ErdosGyarfas/Torus*.lean} &
+Lean (Section~\ref{sec:torus}); the geometric reduction to them is not\\
+Cut-mask criteria, turn tables, near-girth and order-specific
+arithmetic, static receipts at orders $61$ and $63$ &
+\path{lean/} and \path{research/} & Lean (Section~\ref{sec:finite})\\
+Full orientable toroidal three-port theorem; genus cutoff
+$630(g-1)+378$; exclusion of order $79$ and the scoped bound $260$;
+other order checkpoints; cut-shore obligations & \path{research/}
+(several dossiers) & Written or computer-assisted in the pull request;
+not Lean; not re-checked here\\
+\bottomrule
+\end{tabular}
+\caption{Claims of pull request \#291 and their status here.}
+\label{tab:status}
+\end{table}
+
+\medskip
+\noindent\textbf{Part I. Lean-verified statements}
+
+\section{Conventions}\label{sec:conv}
+
+A graph on a type $V$ is a relation $A\colon V\to V\to\mathrm{Prop}$.
+Symmetry and irreflexivity are stated as hypotheses where they are used.
+\lean{Walk A x [z1,...,zk] y} means $A(x,z_1),A(z_1,z_2),\dots,A(z_k,y)$;
+such a walk has $k+1$ edges. \lean{Cycle A n} holds if $n\ge 3$ and there
+are $x$ and a list $zs$ with \lean{Walk A x zs x}, the list $x{::}zs$
+duplicate-free and $|zs|+1=n$: a simple cycle with $n$ vertices.
+\lean{ThreeNeighbors A x} says that $x$ has three distinct neighbours,
+and \lean{MinDegreeThree A} says that every vertex does. A \emph{roster}
+of a type is a duplicate-free list containing every element. A type with
+a roster is finite, and the length of the roster is its cardinality.
+\lean{AtMostTwoDeficient A} says that at most two vertices lack three
+distinct neighbours.
+
+\begin{definition}[\lean{EGIdentification}]\label{def:ce}
+A number $n$ is \emph{dyadic} if $n=2^{k+2}$ for some $k\in\N$.
+\lean{Counterexample A xs} holds if $xs$ is a roster of $V$, $|xs|>0$,
+$A$ is symmetric and irreflexive, \lean{MinDegreeThree A} holds, and
+$A$ has no cycle of dyadic length. \lean{MinimumOrder A xs} holds if
+\lean{Counterexample A xs} holds and $|xs|\le|ys|$ whenever
+\lean{Counterexample B ys} holds for a relation $B$ on any type $W$ in
+the same universe as~$V$.
+\end{definition}
+
+\begin{remark}
+\lean{MinimumOrder} assumes minimality of the order only; no edge
+minimality is assumed. A minimal counterexample in the sense
+of~\cite{DD} has minimum order, so it satisfies \lean{MinimumOrder}
+once represented on a type of the relevant universe. The universe
+restriction is harmless mathematically, because every finite graph has
+an isomorphic copy on \lean{ULift (Fin n)} in any universe. This remark
+is not itself formalized.
+\end{remark}
+
+\section{Counterexamples of minimum order}\label{sec:minorder}
+
+The theorems of this section are in the namespace
+\lean{EGIdentification} of the file
+\path{lean/MathProofs/ErdosGyarfas/ParityIdentification.lean}.
+Fix a counterexample $(A,xs)$ of
+minimum order, distinct vertices $u\ne v$, a type $I$ of labels in the
+same universe and a map $\mathrm{owner}\colon V\to I$. For $i\in I$ put
+\[
+\Int_i=\{x : x\ne u,\ x\ne v,\ \mathrm{owner}(x)=i\},\qquad
+\Sh_i=\{u,v\}\cup\Int_i .
+\]
+Consider the hypotheses
+\begin{itemize}
+\item[(S1)] every edge $xy$ of $A$ with $x,y\notin\{u,v\}$ has
+$\mathrm{owner}(x)=\mathrm{owner}(y)$;
+\item[(S2)] for every $i$, any two distinct vertices of $\Int_i$ are
+joined by a simple path of $A$ whose internal vertices lie in $\Int_i$
+(\lean{SimplePathFinder});
+\item[(S3)] for every $i\in I$, $\Sh_i$ has a roster of length at
+least $3$ and less than $|xs|$.
+\end{itemize}
+Thus $\{u,v\}$ separates the interiors from each other, and by (S3)
+every label is used by at least one interior vertex. We say that $A-u$
+is \emph{bipartite} (\lean{BipartiteAway A u}) if some
+$c\colon V\to\{0,1\}$ has $c(x)\ne c(y)$ for every edge $xy$ with
+$x\ne u$ and $y\ne u$. An \emph{odd cycle within} a vertex set $P$ is a
+simple cycle of odd length at least $3$ whose vertices all lie in $P$.
+
+\begin{theorem}[\lean{minimum\_order\_two\_separator\_dichotomy}]\label{thm:dich}
+Assume \textup{(S1)--(S3)} and that $I$ contains two distinct labels.
+Then at least one of the following holds: $A$ has odd cycles within two
+disjoint vertex sets (\lean{DisjointOddCycles A}); $A-u$ is bipartite;
+$A-v$ is bipartite.
+\end{theorem}
+
+\begin{theorem}[\lean{minimum\_order\_apex\_degree\_finite\_shores},
+\lean{minimum\_order\_apex\_degree\_two\_shores}]\label{thm:apex}
+Assume \textup{(S1)} and \textup{(S3)}, and that $A-u$ is bipartite.
+For every duplicate-free list of $m$ labels, $u$ has at least $2m$
+distinct neighbours, and at least $2m+1$ if $u$ is adjacent to $v$. In
+particular, if two distinct labels exist, then $u$ has at least four
+distinct neighbours, and at least five if $uv$ is an edge.
+\end{theorem}
+
+\begin{theorem}[\lean{minimum\_order\_apex\_mixed\_each\_shore}]
+Assume \textup{(S1)} and \textup{(S3)}, and let $c\colon V\to\{0,1\}$
+satisfy $c(x)\ne c(y)$ for every edge $xy$ with $x,y\ne u$. Then for
+every label $i$ there are $a,b\in\Int_i$, both adjacent to $u$, with
+$c(a)\ne c(b)$.
+\end{theorem}
+
+\begin{theorem}[small shores are not bipartite]\label{thm:shore}
+Let $(B,xs)$ be a counterexample of minimum order.
+\begin{enumerate}
+\item[(a)] \textup{(\lean{minimum\_order\_excludes\_bipartite\_shore})}
+Let $A$ be a symmetric relation on a type $W$ of the same universe with
+a roster $ys$, $3\le|ys|<|xs|$, and \lean{AtMostTwoDeficient A}.
+Suppose that an injective $f\colon W\to V$ maps edges of $A$ to edges
+of $B$. Then $A$ is not bipartite.
+\item[(b)] \textup{(\lean{minimum\_order\_two\_boundary\_nonbipartite})}
+Let $u,v\in V$ and $S\subseteq V$ be such that every $B$-neighbour of
+every $x\in S\setminus\{u,v\}$ lies in $S$, and $S$ has a roster of
+length at least $3$ and less than $|xs|$. Then the graph on $S$ whose
+edges are the edges of $B$ inside $S$ other than $uv$ is not bipartite.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[\lean{bipartite\_at\_most\_two\_deficient\_competitor}]
+Let $A$ be a symmetric relation on $V$ with a roster $xs$,
+$|xs|\ge 3$, that is properly $2$-coloured, has no cycle of length $4$,
+and satisfies \lean{AtMostTwoDeficient A}. Then there are a type $W$ of
+the same universe, a relation $B$ on $W$ with a roster $ys$,
+$0<|ys|\le|xs|$, such that $B$ is symmetric, irreflexive and of minimum
+degree three, and every cycle of $B$ of even length $n$ yields a cycle
+of $A$ of length~$n$.
+\end{theorem}
+
+Since dyadic lengths are even, if $A$ has no cycle of dyadic length then
+$(B,ys)$ is a counterexample on at most $|xs|$ vertices. The same file
+also proves the following (each with its own \lean{\#print axioms}
+line).
+\begin{itemize}
+\item \lean{even\_cycle\_lifts}, \lean{quotient\_min\_degree},
+\lean{quotient\_roster}, \lean{opposite\_part\_competitor}: if $c$
+properly colours $A$ and $c(p)\ne c(q)$, then identifying $p$ and $q$
+(\lean{QAdj}) lifts every even cycle to a cycle of $A$ of the same
+length. If moreover $A$ is symmetric, $p,q$ are nonadjacent with at
+least two neighbours each and all other vertices have three, the
+identified graph has minimum degree three and one vertex fewer.
+\item \lean{added\_even\_iff}, \lean{same\_part\_competitor},
+\lean{one\_defect\_competitor}: if $c(p)=c(q)$, adding the edge $pq$
+does not change which even cycle lengths occur. A properly coloured
+symmetric graph in which only $p$ may lack a third neighbour (and $p$
+has two) has some $q\ne p$ of the same colour whose addition gives
+minimum degree three.
+\item \lean{nonadjacent\_two\_defects\_competitor},
+\lean{adjacent\_two\_defects\_competitor},
+\lean{two\_defects\_competitor},
+\lean{at\_most\_two\_deficient\_core\_competitor}: bipartite $C_4$-free
+graphs with at most two deficient vertices, each with two neighbours
+(exactly two in the adjacent case), have a symmetric irreflexive
+competitor of minimum degree three on at most as many vertices (exactly
+three fewer in the adjacent case) whose even cycles lift to cycles of
+the same length.
+\item \lean{prune\_to\_min\_degree\_two},
+\lean{deficiency\_preserved\_by\_pruning}: deleting vertices with fewer
+than two neighbours from a bipartite graph with at most two deficient
+vertices and at least three vertices leaves a bipartite graph on at
+least four vertices with minimum degree two and at most two deficient
+vertices, whose cycles are cycles of the original graph.
+\item \lean{roster\_three\_impossible}: an irreflexive graph with at most
+two vertices lacking three neighbours does not have exactly three
+vertices.
+\item \lean{mixed\_terminal\_odd\_cycle}, \lean{odd\_closed\_walk\_to\_simple},
+\lean{bipartite\_or\_odd\_connected}: odd closed walks inside $P$ contain
+odd cycles within $P$. A set $P$ satisfying (S2) is bipartite or has an
+odd cycle within it. If $c$ properly colours $P$ and $t\notin P$ has
+neighbours in $P$ of both colours, then $P\cup\{t\}$ has an odd cycle
+within it.
+\item \lean{two\_separator\_dichotomy},
+\lean{two\_separator\_bipartite\_interiors\_dichotomy},
+\lean{minimum\_order\_two\_separator\_bipartite\_interiors},
+\lean{uniform\_or\_cross\_mixed}: variants of
+Theorem~\ref{thm:dich} for arbitrary symmetric irreflexive graphs (with
+nonbipartite shores, or with supplied interior bipartitions, as
+hypotheses) and the elementary case split they use.
+\end{itemize}
+
+\section{Halin graphs}\label{sec:halin}
+
+Sources: \path{research/erdos-gyarfas-halin-edge-deletion/}, namespace
+\lean{HalinFringe}. The edge-deletion theorem is stated in a source of
+six chunks that the dossier's \lean{REPLAY-LEAN.sh} concatenates; we
+compiled the concatenation as one module (Section~\ref{sec:verify}).
+
+\begin{definition}
+A \emph{labelled plane tree} over $X$ is either a leaf with a label in
+$X$, or a node with a label and an ordered list of $k\ge 2$ labelled
+plane trees, its children. Its tree edges join each node to the roots of
+its children, and its leaves are listed from left to right. A
+\emph{Halin representation} $H=(f,R)$ is a label $f$ together with a
+labelled plane tree $R$ that is not a single leaf, such that $f$ and
+the labels of all vertices of $R$ are pairwise distinct. The graph of
+$H$ has the tree edges of $R$, the edge from $f$ to the root of $R$, and
+the ring edges joining cyclically consecutive entries of the list
+$(f,\ell_1,\dots,\ell_m)$, where $\ell_1,\dots,\ell_m$ are the leaves
+of~$R$.
+\end{definition}
+
+The tree $R+f$ has at least four vertices and no vertex of degree two,
+and its leaves are joined by a cycle in plane order. Hence the graph of
+$H$ is a Halin graph, and every Halin graph arises in this way by
+choosing any leaf as $f$. This correspondence is standard and is not
+formalized.
+
+\begin{theorem}[\lean{HalinFringe.PlaneBridge.Halin.without\_edge\_short\_cycle}]\label{thm:halin}
+For every Halin representation $H$ and every edge $ab$ of its graph,
+the graph obtained by deleting the edge $ab$ contains a simple cycle of
+length $4$ or a simple cycle of length~$8$.
+\end{theorem}
+
+The same source proves \lean{Halin.without\_edge\_model}: the
+edge-deleted graph receives an adjacency-preserving map from a model
+graph of one of two explicit kinds (\lean{RemovedEdgeModel}), built
+from unlabelled trees, injective on the model vertices that have a
+neighbour.
+
+\begin{theorem}[\lean{HalinFringe.openFringe\_classify}]
+Let $t$ be an unlabelled ordered tree in which every internal node has
+at least two children. Let $F(t)$ be the graph formed by the tree edges
+of $t$ and the path through the leaves of $t$ in left-to-right order.
+If $F(t)$ has no cycle of length $4$ and none of length $8$, then $t$
+is a single leaf, a cherry (a root with two leaf children), or a double
+cherry (a root with two cherry children).
+\end{theorem}
+
+\section{Honeycomb tori}\label{sec:torus}
+
+Sources: \path{lean/MathProofs/ErdosGyarfas/TorusPatch.lean},
+\lean{TorusWrap.lean}, \lean{TorusHNF.lean} and
+\lean{TorusClosing.lean}. The honeycomb graph has vertices $(s,i,j)$
+with $s\in\{0,1\}$ and $i,j\in\Z$. The neighbours of $(s,i,j)$ are
+$(1-s,i,j)$, $(1-s,i+r,j)$ and $(1-s,i,j+r)$, where $r=2s-1$. It is
+cubic and bipartite with sides $s=0,1$, and translations act on $(i,j)$.
+
+\begin{theorem}[four-hexagon patch, \lean{TorusPatch}]
+Let $F_0$ be the cyclic list $(0,0,0)$, $(1,0,0)$, $(0,1,0)$,
+$(1,1,-1)$, $(0,1,-1)$, $(1,0,-1)$, and let $F_1,F_2,F_3$ be its translates by
+$(-2,0)$, $(-2,1)$ and $(-1,0)$.
+\begin{enumerate}
+\item[(a)] Each $F_k$ consists of six distinct vertices, and cyclically
+consecutive vertices are adjacent (\lean{face\_cycles},
+\lean{face\_edges\_unit}).
+\item[(b)] The four faces have $24$ edge occurrences. Every edge occurs
+once or twice, exactly four edges occur twice, and the faces have $17$
+distinct vertices (\lean{face\_edge\_count},
+\lean{face\_edge\_multiplicities}, \lean{shared\_edge\_count},
+\lean{vertex\_count}).
+\item[(c)] The edges occurring once are exactly the edges of one closed
+walk through $16$ distinct vertices (\lean{boundary\_is\_cycle},
+\lean{boundary\_length}, \lean{boundary\_nodup},
+\lean{boundary\_cycle\_edges\_unit}).
+\item[(d)] In the graph of face edges, every vertex of the patch is
+within distance $4$ of $(1,-1,0)$, and some vertex is not within
+distance $3$ (\lean{marked\_root\_radius\_le4},
+\lean{marked\_root\_radius\_ge4}; \lean{in\_ball\_iff} identifies the
+computed balls with the inductive distance predicate).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[wrap paths, \lean{TorusWrap}]
+\begin{enumerate}
+\item[(a)] Exactly nine points $p=(x,y)\in\Z^2$ satisfy
+$\max(|x|,|y|,|x+y|)=3$ and either $x>0$ or $x=0<y$
+(\lean{roster9}, \lean{mem\_roster}).
+\item[(b)] For each such $p$ there is a path with $8$ edges through $9$
+distinct vertices with sides in $\{0,1\}$, from $(0,0,0)$ to
+$(0,x,y)$, such that its endpoints form the only pair of its vertices
+on the same side whose coordinates differ by $\pm p$
+(\lean{normThree\_hasWrap}; one explicit witness per point is checked
+by \lean{everyWitness}).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[small lattices, \lean{TorusHNF}]
+Call $(a,b,d)\in\N^3$ \emph{small} if $0<a$, $0<d$, $b<a$ and
+$ad\le16$, and let $\Lambda(a,b,d)=\Z(a,0)+\Z(b,d)$. Call
+$(x,y)\ne(0,0)$ \emph{short} if $|x|,|y|,|x+y|\le 2$.
+\begin{enumerate}
+\item[(a)] Exactly $220$ triples are small (\lean{roster220},
+\lean{mem\_roster}).
+\item[(b)] Let $d>0$ and write $y=qd+(y\bmod d)$ with $0\le y\bmod d<d$
+(Euclidean division, as for Lean's \lean{Int} operations). The
+reduction $\mathrm{can}(x,y)=((x-qb)\bmod a,\ y\bmod d)$ equals
+$(0,0)$ if and only if $(x,y)\in\Lambda(a,b,d)$
+(\lean{can\_zero\_iff}).
+\item[(c)] Exactly $97$ small triples have no short vector in
+$\Lambda(a,b,d)$ (\lean{compatible97}, \lean{compatible\_iff}).
+\item[(d)] For each of these $97$ triples, the quotient honeycomb has a
+simple cycle of length $8$ (\lean{hnf\_cycle8\_lattice}). Its vertices
+are the $(s,x,y)$ with $s\in\{0,1\}$ and $\mathrm{can}(x,y)=(x,y)$, and
+neighbours are the reductions of the honeycomb neighbours. Explicit
+witnesses are checked by \lean{everyWitness}.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[closing lemmas, \lean{TorusClosing}]
+Let $v,e,f,s\in\N$ and let $x_1,\dots,x_m$ be positive integers.
+\begin{enumerate}
+\item[(a)] If $v+f=e$ and $3v=2e$, then $2e=6f$
+(\lean{torus\_incidence}).
+\item[(b)] If moreover $2e+2s=6f+2\sum_k x_k$ and $s\le 2$, then
+$(s;x_1,\dots,x_m)$ is one of $(0;\,)$, $(1;1)$, $(2;2)$ and
+$(2;1,1)$ (\lean{torus\_face\_patterns}). The same conclusion follows
+from $\sum_k x_k=s\le 2$ (\lean{excess\_patterns}).
+\item[(c)] There are no $a,b,c,d,e,f\in\{0,1\}$ such that each of them
+equals exactly one of its two neighbours in the cyclic order
+$a,b,c,d,e,f$ (\lean{six\_wedge\_signs}).
+\item[(d)] Let $\mathrm{adj}$ be any relation and let $z,u$ be
+vertices. Let $a,p,q,x,b,r,s,y$ be vertices other than $z,u$ with
+$\mathrm{adj}$-edges $ap$, $pq$, $br$, $rs$, $xa$ and $yb$. Suppose
+that either $qx$ and $sy$ are edges and $a,p,q,x$ are distinct, or $qy$
+and $sx$ are edges and all eight vertices are distinct. Then the
+relation restricted to the vertices other than $z,u$ has a closed walk
+through $4$ or through $8$ distinct vertices (\lean{decagon\_offHub},
+via \lean{decagon\_same} and \lean{decagon\_crossed}).
+\end{enumerate}
+\end{theorem}
+
+These are finite and arithmetic facts. The pull request's reduction of
+the geometric torus case to them, and its toroidal three-port theorem,
+are not formalized.
+
+\section{Further finite and arithmetic lemmas}\label{sec:finite}
+
+Each item below is a Lean theorem with a \lean{\#print axioms} line in
+its source. Exact statements are in the files named.
+\begin{itemize}
+\item \lean{ErdosGyarfas.CutMasks.matching\_criterion}: for every
+$3\times3$ Boolean matrix, every permutation (transversal) meets a true
+entry if and only if the matrix has a true row, a true column or a true
+$2\times2$ submatrix. This is the $3\times3$ case of the
+Frobenius--K\"onig theorem, proved by evaluating all $512$ cases.
+\lean{joins\_criterion} is a second explicit Boolean identity in nine
+variables, proved the same way.
+\item \path{Mathproofs/Combinatorics/ErdosGyarfasFiniteTurns.lean}
+(its header states that it gives no theorem about adjacency, girth or
+specified cycles): \lean{opposite\_turn\_pairs} (a relation on
+$\{0,1\}$ with no empty row or column contains $\{(0,0),(1,1)\}$ or
+$\{(0,1),(1,0)\}$); three properties of turn tables; uniqueness of
+first-return paths of a functional relation
+(\lean{first\_return\_unique}); and the resulting uniqueness of good
+first-return cycles (\lean{good\_step\_deterministic},
+\lean{good\_cycles\_route\_unique}).
+\item \path{Mathproofs/Combinatorics/ErdosGyarfasNearGirth.lean}
+(header: arithmetic only; the one file using Mathlib): for example
+\lean{overlap\_count}: if $m,k\ge2$, $k\le s\le 2m+1$ and
+$k(m-1)\le 2m+1-s$, then $k=2$ and $2\le s\le 3$. Three further
+inequality lemmas (\lean{second\_shared\_weight},
+\lean{k4\_triangle\_target}, \lean{parallel\_quadrilateral\_target})
+are of the same kind.
+\item \path{research/eg69-lean-components/}: \lean{pure\_core\_size} (if
+$p\le32$, $q\le28$, $h+u=p$, $3h+2u=3q$, $p+24\le 2q$ and $h\le 2u$,
+then $(p,q,h,u)=(32,28,20,12)$), \lean{seven\_profiles},
+\lean{seven\_profile\_positive\_margin},
+\lean{pure\_core\_arithmetic\_contradiction}, \lean{exterior\_count},
+\lean{full\_lines\_le\_four}, \lean{unhealthy\_branch\_budget},
+\lean{two\_constant\_coordinates} (a set of Boolean triples at pairwise
+Hamming distance at most one is constant on two coordinates),
+\lean{lower\_bounds\_of\_exterior} and \lean{three\_arm\_lower\_bound}
+(if $n=17+a+b+c$ with $a,b,c$ odd and greater than $67$, then
+$n\ge224$).
+\item \path{research/eg73-three-port-no-clean/}:
+\lean{no\_two\_edge\_shortcut\_to\_six\_path} and
+\lean{length\_eight\_prefix\_forbidden} (two configurations of eight
+incidences are impossible in a bipartite relation satisfying the
+source's hypothesis \lean{NoShort}); \lean{tangent\_lower},
+\lean{exact\_integer\_jensen} (the balanced integer list with sum $S$
+and length $n$ has the stated sum of squares) and
+\lean{midpoint\_lower\_from\_classes}.
+\item \path{research/eg75-three-port-no-clean-single-defect/}:
+\lean{coordinate\_constant}, \lean{exterior\_pair\_rigidity} and
+\lean{single\_defect\_port\_contradiction} (an infeasible system of
+integer inequalities).
+\item \path{research/eg79-no-clean-pure-scout/Pure79P36.lean}:
+\lean{pure79\_p36\_roster} (a system of linear inequalities over $\N$
+forces $X=p_2=p_3=z=H=n_{002}=0$, $x=18$ and $M=9$).
+\item \lean{MooreArithmetic*.lean} (six files): with $b=m-4$ and
+$a=2m-14$,
+$(2m-8)\,b^4<2(b^4+ab^3+a^2b^2+a^3b+a^4)$ for $12\le m\le 16$, and in
+the order-specific copies for $35,37,39,41,43$ for $12\le m\le
+17,\dots,21$ respectively (\lean{moore\_exceeds\_selected\_order}).
+\item \lean{CleanCycleCertificate.lean}: \lean{saturated\_rows},
+\lean{safe\_transfer} and \lean{safe\_report} (a generic soundness
+statement for clean-transfer certificates: under the stated
+saturation, attachment and complete-neighbour-certificate hypotheses,
+no port lies in the first shell of the ring, and every port in the
+second shell is among the computed candidates), and
+\lean{order57\_roster} (one evaluation of the candidate filter).
+\lean{Order57CleanHexTransfer.transfer} treats one explicitly labelled
+local configuration (six tripods, an ear edge and three port
+conditions, in a symmetric loopless graph with at most three neighbours
+at each ring vertex): it identifies the first shell and shows that
+exactly the ports $15$ and $16$ lie in the second shell.
+\item \lean{StaticTransfer.lean}, from the archive
+\path{research/erdos-gyarfas-static-transfer-lean/static-transfer61-63-lean.tar.gz}:
+the Boolean checker \lean{check} accepts all $254$ static receipts at
+order $61$ and all $254$ at order $63$ (\lean{checked\_order61},
+\lean{checked\_order63}). \lean{snapshot\_sound} and
+\lean{safe\_possible} are its soundness lemmas.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Part II. The cubic-vertex count (computer-assisted, not Lean)}
+
+\section{The cubic-vertex count}\label{sec:count}
+
+Everything in this section is computer-assisted and is not formalized
+in Lean. Source: \path{research/eg-doubling-density/}.
+
+\subsection{Setting and input from Ducoffe--Dumitru}
+Let $G$ be a minimal counterexample on $n$ vertices. Let $H$ be the set
+of vertices of degree at least four, $h=|H|$, and $L$ the set of
+vertices of degree three, $\ell=|L|=n-h$. Let $L_i\subseteq L$ consist
+of the vertices with exactly $i$ neighbours in $H$, $\ell_i=|L_i|$, and
+$E=\sum_{x\in H}(\deg x-4)\ge0$. We use the following facts
+from~\cite{DD}.
+\begin{itemize}
+\item[(F1)] $H$ is independent~\cite[Lemma~3.2(1)]{DD}.
+\item[(F2)] Every vertex of $L$ has a neighbour in
+$L$~\cite[Lemma~3.2(2)]{DD}, so it has at most two neighbours in $H$
+and $L=L_0\cup L_1\cup L_2$ (as used in the proof
+of~\cite[Proposition~3.4]{DD}).
+\item[(F3)] \cite[Lemma~3.5]{DD} Let $M$ be the multigraph on $H$ with
+one edge $xy$ for each $v\in L_2$ with $N(v)\cap H=\{x,y\}$. Then $M$
+is simple, has no cycle of length $2^k$ for any $k\ge1$, and is
+$2$-degenerate; moreover $|E(M)|=\ell_2\le 2h-3$ when $h\ge2$.
+\end{itemize}
+
+\subsection{An exact identity}
+By (F1) every edge at a vertex of $H$ ends in $L$, so counting these
+edges gives $4h+E=\ell_1+2\ell_2$. Hence
+$\ell=\ell_0+\ell_1+\ell_2=\ell_0+4h+E-\ell_2$, that is,
+\begin{equation}\label{eq:id}
+\ell-2h=\ell_0+E+\delta(M),\qquad \delta(M)=2h-|E(M)|.
+\end{equation}
+For $h\ge2$, (F3) gives $\delta(M)\ge3$, so $\ell\ge 2h+3$; with
+$\ell=n-h$ this is $\ell\ge(2n+3)/3$.
+
+\subsection{Deficits of $2$-degenerate $C_4$- and $C_8$-free graphs}
+Let $\cls$ be the class of finite simple $2$-degenerate graphs with no
+cycle of length $4$ or $8$. For $M\in\cls$ on $h$ vertices put
+$\delta(M)=2h-|E(M)|$.
+
+\begin{claim}[computer-assisted]\label{cl:excl}
+For each $(k,D)\in\{(6,4),(9,5),(11,6),(14,7),(16,8)\}$, every graph in
+$\cls$ with at least $k$ vertices satisfies $\delta\ge D+1$.
+\end{claim}
+
+\emph{Reduction to finite searches.} A $2$-degenerate graph has an
+ordering $v_1,\dots,v_h$ in which each $v_j$ has $e_j\le2$ neighbours
+among $v_1,\dots,v_{j-1}$. Then $\delta=\sum_j(2-e_j)$, and the partial
+sums are nondecreasing. The first $k$ vertices induce a graph in $\cls$,
+with the same kind of ordering, whose deficit is at most $\delta$. So it
+suffices to show that no $k$-vertex graph in $\cls$ has such an ordering
+with deficit at most $D$. A new vertex with two earlier neighbours $a,b$
+closes a $4$-cycle or an $8$-cycle exactly when the current graph has an
+$a$--$b$ path of length $2$ or $6$. With fewer earlier neighbours it
+closes no cycle. The programs enumerate all orderings, inserting
+vertices with two, one or no earlier neighbours (deficit increments
+$0,1,2$), and prune when the running deficit exceeds $D$ or a $4$- or
+$8$-cycle appears.
+
+\emph{Order quotient.} Among the valid orderings of a fixed graph,
+choose one whose sequence of earlier-neighbour masks is lexicographically
+minimal, comparing masks as unsigned integers. If $v_j$ and $v_{j+1}$
+are nonadjacent, swapping them gives another valid ordering. The masks
+at positions $j$ and $j+1$ are exchanged, since neither uses the other
+vertex, and earlier masks are unchanged. Hence in the minimal ordering
+every such nonadjacent consecutive pair has nondecreasing masks.
+\lean{count\_ordered.cc}, \lean{count\_midpoint.cc} and
+\lean{replay.py} restrict the enumeration to orderings with this
+property; \lean{count.cc} does not. The cases $(14,7)$ and $(16,8)$
+therefore depend on this written argument.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$(k,D)$ & \lean{count.cc} & \lean{count\_ordered.cc} &
+\lean{count\_midpoint.cc} & \lean{replay.py}\\
+\midrule
+$(6,4)$ & exhausted & exhausted & --- & ---\\
+$(9,5)$ & exhausted & exhausted & --- & ---\\
+$(11,6)$ & exhausted & exhausted & --- & exhausted\\
+$(14,7)$ & --- & exhausted & exhausted & exhausted\\
+$(16,8)$ & --- & exhausted & exhausted & ---\\
+\bottomrule
+\end{tabular}
+\caption{Searches re-run for this note. Every run reported
+``exhausted''. Where two programs ran the same case with the order
+quotient, their node counts per depth agree; at $(16,8)$ both C++
+oracles visit $36{,}137{,}117$ nodes.}
+\label{tab:runs}
+\end{table}
+
+\subsection{The bound}
+\begin{claim}[title result of pull request \#291; computer-assisted, not
+Lean]\label{cl:main}
+Let $G$ be a minimal counterexample, with the notation above. Put
+$d(h)=5$ for $6\le h\le8$, $6$ for $h\in\{9,10\}$, $7$ for
+$11\le h\le13$, $8$ for $h\in\{14,15\}$ and $9$ for $h\ge16$. Then
+$\ell\ge 2h+d(h)+\ell_0+E$ for every $h\ge6$. In particular, if
+$n\ge54$, then $G$ has at least $(2n+9)/3$ vertices of degree three.
+\end{claim}
+
+\begin{proof}[Proof, assuming (F1)--(F3) and Claim~\ref{cl:excl}]
+By (F3), $M\in\cls$: it is simple and $2$-degenerate, and $4=2^2$ and
+$8=2^3$. It has $h$ vertices, so Claim~\ref{cl:excl} gives
+$\delta(M)\ge d(h)$ for $h\ge6$, and \eqref{eq:id} gives the first
+statement. If $h\ge16$, then $\ell\ge2h+9$ and $h=n-\ell$ give
+$3\ell\ge2n+9$. If $h\le15$, then $n\ge54\ge3h+9$, so
+$3\ell=3n-3h\ge2n+9$.
+\end{proof}
+
+The pull request also supplies five graphs in $\cls$ with $8,10,13,15$
+and $21$ vertices and deficits $5,6,7,8$ and $9$. Prefixes of their
+orderings realize $\delta=d(h)$ for every $6\le h\le21$, and \lean{replay.py}
+checks them literally. So within $\cls$ the values $d(h)$ cannot be
+improved for $6\le h\le21$. These graphs do not have minimum degree
+three and say nothing about whether counterexamples exist.
+
+\subsection{A barrier}
+The dossier also argues in writing that, for every $R$, $2$-degenerate
+graphs of girth greater than $R$ with bounded deficit exist on all
+sufficiently large numbers of vertices. They are level strips over a $4$-regular Cayley
+graph of girth greater than $R$. Hence $2$-degeneracy together with the
+exclusion of any fixed finite list of cycle lengths cannot force the
+deficit $\delta$ to grow with $h$. \lean{replay.py} checks a
+finite fixture for this argument: in $\mathrm{SL}(2,11)$, none of the
+$13{,}120$ nonempty reduced words of length at most $8$ in the four
+generators $\begin{pmatrix}1&\pm2\\0&1\end{pmatrix}$ and
+$\begin{pmatrix}1&0\\\pm2&1\end{pmatrix}$ is the identity, and the two
+positive generators generate a group of order $1{,}320$. The general
+argument is not formalized.
+
+\section{Verification record}\label{sec:verify}
+
+All commands, exit codes, log excerpts and digests are recorded in
+\lean{VERIFY-291.md}; this section summarizes them.
+
+\emph{Toolchain.} Lean \lean{leanprover/lean4:v4.35.0}, as pinned by
+\path{lean/lean-toolchain}; Mathlib revision \lean{56a00585} from
+\path{lean/lake-manifest.json}, used only by
+\lean{ErdosGyarfasNearGirth}. Nothing was installed or upgraded.
+
+\emph{Builds.} Each Lean file of the pull request was compiled from
+source by the pinned \lean{lean} binary into empty output directories,
+one module at a time: the eight new \path{lean/} modules, the modified
+\lean{Mathproofs.Combinatorics} together with its five unchanged
+imports, the $16$ standalone research files, the six-chunk Halin source
+concatenated as in \lean{REPLAY-LEAN.sh}, and the archived
+\lean{StaticTransfer.lean}. Every compilation exited with status $0$.
+The only diagnostics were linter and deprecation warnings.
+
+\emph{Axioms.} The $126$ \lean{\#print axioms} lines in these sources
+report subsets of $\{$\lean{propext}, \lean{Classical.choice},
+\lean{Quot.sound}$\}$. Some theorems use none, for example
+\lean{matching\_criterion}, \lean{six\_wedge\_signs}, \lean{roster220}
+and \lean{moore\_exceeds\_selected\_order}. An independent audit applied
+\lean{Lean.collectAxioms} to every constant of every module. It found
+no \lean{axiom} declarations and no constant depending on any other
+axiom.
+
+\emph{Source scan.} No occurrence of \lean{sorry}, \lean{admit},
+\lean{native\_decide}, \lean{axiom} declarations, \lean{unsafe},
+\lean{implemented\_by}, \lean{extern}, \lean{opaque} or custom
+elaborators in the $31$ Lean sources involved.
+
+\emph{Kernel replay.} \lean{leanchecker --fresh} from the same toolchain
+re-checked from scratch each of the $25$ modules that do not import
+Mathlib; all exited with status~$0$. The research files with hyphenated
+names were checked as byte-identical copies under plain module names.
+The Mathlib-importing modules were replayed without \lean{--fresh}; the
+root \lean{Mathproofs.Combinatorics} itself, which declares no
+constants, exceeded a $24$~GB memory cap and was not replayed.
+
+\emph{Searches.}\label{sec:replay} The three C++ programs were compiled
+with \lean{g++ -O3 -std=c++20} (GCC 16.2.1) after their SHA-256
+manifest matched. Every run in Table~\ref{tab:runs} reported
+``exhausted''. Every run that the committed \lean{VERDICTS.log}
+records reproduced its per-depth node counts exactly. \lean{python3 -I replay.py} printed the strip
+control \lean{(13120, 1320)}, confirmed the five witness graphs and, with
+arguments \lean{11 6} and \lean{14 7}, reproduced the ordered traces.
+The largest case, \lean{./count\_ordered 16 8}, took $40$ seconds.
+
+\section{Scope and limitations}
+
+\begin{itemize}
+\item Claim~\ref{cl:main} is not a Lean theorem. Its proof uses
+results of~\cite{DD} that are not formalized, the written
+order-quotient argument and unverified search programs.
+\item The Lean theorems of Part~I are components. They do not prove the
+conjecture, Claim~\ref{cl:main}, the toroidal three-port theorem or any
+order exclusion listed in Table~\ref{tab:status}. Sections~\ref{sec:torus}
+and~\ref{sec:finite} are finite or arithmetic facts whose link to graphs
+is argued only in the dossiers.
+\item \lean{MinimumOrder} is minimality of order within one universe;
+the theorems of Section~\ref{sec:minorder} assume nothing about edge
+minimality.
+\item The repository's continuous integration builds the default
+\lean{mathproofs} target. That target imports \lean{ErdosGyarfasNearGirth}
+and \lean{ErdosGyarfasFiniteTurns} but not the six
+\lean{MathProofs/ErdosGyarfas} modules, and no research file. Those
+were built only by the separate commands recorded in
+\lean{VERIFY-291.md}.
+\item No priority or novelty claim is made, and the pull request makes
+none.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{DD} G.~Ducoffe and B.~Dumitru, \emph{Towards a more structured
+search for Erd\H{o}s--Gy\'arf\'as counter-examples},
+arXiv:2609.28594v1 [math.CO], 23~September 2026.
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem
+prover and programming language}, in: Automated Deduction -- CADE~28,
+Lecture Notes in Computer Science 12699, Springer, 2021, 625--635.
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical
+library}, in: Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020), 367--381.
+\end{thebibliography}
+
+\end{document}
