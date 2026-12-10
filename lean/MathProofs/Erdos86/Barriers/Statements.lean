@@ -206,6 +206,21 @@ def WeightBlocks_density : Prop :=
     Function.Surjective blk → IsBlockWeightDescription blk H → G ⊆ cubeEdges n → SquareFree G →
       density H ≤ 1 / 2 + b / (2 * n) + Real.sqrt (deletionFraction H G)
 
+/-- **WEIGHT-BLOCKS.md, Theorem**, "In particular": no sequence with a vanishing fraction of blocks
+and a vanishing edit distance to a block Hamming-weight description can give a constant surplus
+above half ("The approximate statement follows by also bounding `|E(G) \ E(H)|`"). Here the
+square-free graphs `G t ⊆ Q_{dim t}` satisfy `b t / dim t → 0` and
+`|E(G t) Δ E(H t)| / (n 2^{n-1}) → 0`; no separate hypothesis `dim t → ∞` is imposed. -/
+def WeightBlocks_approximate : Prop :=
+  ∀ (dim b : ℕ → ℕ) (blk : ∀ t, Fin (dim t) → Fin (b t))
+    (H G : ∀ t, Finset (Fin (dim t) × Finset (Fin (dim t)))),
+    Tendsto (fun t => (b t : ℝ) / dim t) atTop (nhds 0) →
+    (∀ t, Function.Surjective (blk t) ∧ IsBlockWeightDescription (blk t) (H t) ∧
+      G t ⊆ cubeEdges (dim t) ∧ SquareFree (G t)) →
+    Tendsto (fun t => (((G t \ H t) ∪ (H t \ G t)).card : ℝ) / ((dim t : ℝ) * 2 ^ (dim t - 1)))
+      atTop (nhds 0) →
+    ∀ ε : ℝ, 0 < ε → ∀ᶠ t in atTop, density (G t) ≤ 1 / 2 + ε
+
 /-- **WEIGHT-BLOCKS.md, Theorem**, last sentence: with a single block, the exact maximum edge
 count of a square-free description is `(n + 1) 2^{n-2}` for `n ≥ 2`. -/
 def WeightBlocks_singleBlockExact : Prop :=

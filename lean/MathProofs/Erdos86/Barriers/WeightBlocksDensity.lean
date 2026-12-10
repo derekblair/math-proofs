@@ -19,6 +19,9 @@ Cauchy–Schwarz over the `2^{n-2}` weighted cells bounds the block by
 `(s + 1) 2^{n-2} + √(2^{n-1} s R_I)`; singleton blocks have at most `2^{n-1}` edges. Summing over
 blocks with Cauchy–Schwarz again and dividing by `n 2^{n-1}` gives the theorem. (The constant `s`
 in place of the notes' `s - 1` is harmless since `Σ s = n`.)
+
+The notes' "In particular" sequence statement, `WeightBlocks_approximate`, follows from the
+per-graph bound `ρ(G) ≤ ρ(H) + |E(G) \ E(H)| / (n 2^{n-1})`.
 -/
 
 namespace MathProofs.Erdos86.Barriers
@@ -517,6 +520,55 @@ theorem weightBlocks_density : WeightBlocks_density := by
       ((n : ℝ) + b) * 2 ^ (n - 1) / 2 + (n : ℝ) * 2 ^ (n - 1) * Real.sqrt (deletionFraction H G) := by
     field_simp
   rw [e, hsqrt]
+  linarith
+
+/-- Per-graph form of the approximate statement: a square-free `G` within edit fraction
+`e = |E(G) Δ E(H)| / (n 2^{n-1})` of a block Hamming-weight description `H` with `b` blocks has
+`ρ(G) ≤ 1/2 + (b/n)/2 + √e + e`. -/
+theorem density_le_blockWeight_edit {n b : ℕ} {blk : Fin n → Fin b}
+    {H G : Finset (Fin n × Finset (Fin n))} (hsurj : Function.Surjective blk)
+    (hH : IsBlockWeightDescription blk H) (hG : G ⊆ cubeEdges n) (hsf : SquareFree G) :
+    density G ≤ 1 / 2 + (b : ℝ) / n / 2 +
+      Real.sqrt ((((G \ H) ∪ (H \ G)).card : ℝ) / ((n : ℝ) * 2 ^ (n - 1))) +
+      (((G \ H) ∪ (H \ G)).card : ℝ) / ((n : ℝ) * 2 ^ (n - 1)) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h0 : density G = 0 := by simp [density]
+    rw [h0]
+    positivity
+  have hD : (0 : ℝ) < (n : ℝ) * 2 ^ (n - 1) := by positivity
+  have hHd := weightBlocks_density n b blk H G hn hsurj hH hG hsf
+  have hcard : (G.card : ℝ) ≤ H.card + (G \ H).card := by
+    have := card_le_card_sdiff_add_card (s := G) (t := H)
+    exact_mod_cast (by omega : G.card ≤ H.card + (G \ H).card)
+  have hGH : ((G \ H).card : ℝ) / ((n : ℝ) * 2 ^ (n - 1)) ≤
+      (((G \ H) ∪ (H \ G)).card : ℝ) / ((n : ℝ) * 2 ^ (n - 1)) :=
+    div_le_div_of_nonneg_right (by exact_mod_cast card_le_card subset_union_left) hD.le
+  have hdel : deletionFraction H G ≤
+      (((G \ H) ∪ (H \ G)).card : ℝ) / ((n : ℝ) * 2 ^ (n - 1)) :=
+    div_le_div_of_nonneg_right (by exact_mod_cast card_le_card subset_union_right) hD.le
+  have hsq := Real.sqrt_le_sqrt hdel
+  have hdens : density G ≤ density H + ((G \ H).card : ℝ) / ((n : ℝ) * 2 ^ (n - 1)) := by
+    unfold density
+    rw [← add_div]
+    exact div_le_div_of_nonneg_right hcard hD.le
+  have hb : (b : ℝ) / (2 * n) = (b : ℝ) / n / 2 := by ring
+  linarith
+
+/-- **WEIGHT-BLOCKS.md, "In particular"**: square-free graphs with a vanishing fraction of blocks
+and a vanishing edit distance to a block Hamming-weight description have `limsup` density at most
+`1/2`. -/
+theorem weightBlocks_approximate : WeightBlocks_approximate := by
+  intro dim b blk H G hb hall hedit ε hε
+  have h1 := (tendsto_order.1 hb).2 (ε / 2) (div_pos hε (by norm_num))
+  have h2 := (tendsto_order.1 hedit).2 (ε / 4) (div_pos hε (by norm_num))
+  have h3 := (tendsto_order.1 hedit).2 ((ε / 4) ^ 2) (pow_pos (div_pos hε (by norm_num)) 2)
+  filter_upwards [h1, h2, h3] with t ht1 ht2 ht3
+  obtain ⟨hsurj, hH, hG, hsf⟩ := hall t
+  have key := density_le_blockWeight_edit hsurj hH hG hsf
+  have hsq : Real.sqrt ((((G t \ H t) ∪ (H t \ G t)).card : ℝ) /
+      ((dim t : ℝ) * 2 ^ (dim t - 1))) < ε / 4 := by
+    rw [← Real.sqrt_sq (div_pos hε (by norm_num : (0 : ℝ) < 4)).le]
+    exact Real.sqrt_lt_sqrt (by positivity) ht3
   linarith
 
 end MathProofs.Erdos86.Barriers
