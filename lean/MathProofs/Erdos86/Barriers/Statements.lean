@@ -8,11 +8,14 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 Every headline claim of `research/erdos86-affine-seed-stability/PROOF.md` (Theorems 1–7, including
 the unnumbered "every square-free affine seed" theorem, here `Theorem5`), `SPECTRAL.md` and
 `WEIGHT-BLOCKS.md` is stated below as a `Prop`. A statement here is **not** a proof: the
-propositions proved in Lean are exactly those with a `theorem` in the sibling modules
-(`WeightBlocksExact`, `LayerExact`, …); see the PR's `VERIFY-293.md` for the current list.
+propositions proved in Lean are exactly those inhabited by a `theorem` in the sibling modules
+`LayerSeed`, `LayerDensity`, `WeightBlocksExact` and `WeightBlocksDensity`; all others are open
+in Lean. See the PR's `VERIFY-293.md` for the list and the build record.
 
 Conventions (see `Cube`, `Seeds`): `G ⊆ cubeEdges n` is a spanning subgraph of `Q_n`;
-`SquareFree G` means no full coordinate square, i.e. `C₄`-free; `density G = |G| / (n 2^{n-1})`;
+`SquareFree G` means no coordinate square has all four edges in `G`, which
+`C4Free.squareFree_iff_cycleGraph_free` proves equivalent to `C₄`-freeness of the graph
+(Mathlib's `(cycleGraph 4).Free (toGraph G)`); `density G = |G| / (n 2^{n-1})`;
 `deletionFraction S G = |S \ G| / (n 2^{n-1})` is the notes' `δ`.
 
 Two asymptotic idioms are used. "`O(·)`" claims carry an explicit universal constant `∃ C`.
