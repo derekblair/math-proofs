@@ -10,7 +10,7 @@
 \hypersetup{
   pdftitle={A Shared Middle-Anchor Budget for Linear Extensions of Posets of Bounded Range},
   pdfauthor={Derek Blair},
-  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318 and of the argument of Aires, Chan, Pak and Panova; conditional margin}
+  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, and of the cross product inequality of Brightwell, Felsner and Trotter; conditional margin}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -58,12 +58,13 @@ These results, and the arithmetic needed to substitute them into the argument
 of Aires, Chan, Pak and Panova, are formally verified in Lean~4 with Mathlib,
 using only the standard axioms. So is that argument itself, in a parametric
 form, together with its Appendix~A and the parts of the case analysis of
-Brightwell, Felsner and Trotter that it uses, except for four results from the
-literature that these proofs cite: the bound of Kahn and Linial, the packing
-lemma of Kahn and Saks, and Theorems~3.2 and~4.2 of Brightwell, Felsner and
-Trotter. Substituted into the argument, our bounds give
+Brightwell, Felsner and Trotter that it uses, including their cross product
+inequality (their Theorem~3.2) and Fishburn's inequality, except for three
+results from the literature that these proofs cite: the bound of Kahn and
+Linial, the packing lemma of Kahn and Saks, and Theorem~4.2 of Brightwell,
+Felsner and Trotter. Substituted into the argument, our bounds give
 $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when $D\ge 4$.
-Lean proves this bound only \emph{conditionally}, from the four cited results,
+Lean proves this bound only \emph{conditionally}, from the three cited results,
 which are not formalized. We do not claim a formal proof of the bound. We also
 observe that Lemma~2.2 of Brightwell, Felsner and Trotter is false as printed;
 the proofs apply it only to posets, whose sequences satisfy two of its
@@ -123,6 +124,10 @@ lies in it.
   proofs cite: the packing lemma of Kahn and Saks~\cite{KS}, and Theorems~3.2
   and~4.2 of~\cite{BFT}. So the margin follows from Lemma~2.1 and these three
   (Corollary~\ref{cor:bft}).
+\item \textbf{The cross product inequality} (Theorem~\ref{thm:cross}).
+  \cite[Theorem~3.2]{BFT} is proved as in~\cite{BFT}, with Fishburn's
+  inequality~\cite{Fish}. So the margin follows from Lemma~2.1, the
+  packing lemma and~\cite[Theorem~4.2]{BFT} (Corollary~\ref{cor:lit}).
 \end{itemize}
 
 \paragraph{What Lean proves.}
@@ -138,8 +143,13 @@ inequalities of~\cite{BFT} used in~\cite[(2.1)--(2.2)]{ACPP}) together
 with~\cite[Lemma~2.3]{ACPP}. The seventh formalizes the proof of Lemma~2.3
 in~\cite[Appendix~A]{ACPP}, and~\cite[Theorem~4.1, \S5, \S6]{BFT}. Together they
 give \lean{headline\_of\_bft}: the margin follows from Lemma~2.1, the packing
-lemma, and Theorems~3.2 and~4.2 of~\cite{BFT}. These four are not formalized,
-so \lean{Headline}, the margin itself, is \emph{not} formally proved. All proofs
+lemma, and Theorems~3.2 and~4.2 of~\cite{BFT}. The eighth formalizes
+\cite[\S3]{BFT}: Theorem~3.2, with Fishburn's inequality and Lemma~3.5. So the
+inequalities of~\cite{BFT} used in~\cite[(2.1)--(2.2)]{ACPP} hold outright
+(\lean{bftCaseDIneq}), and \lean{headline\_of\_kahnLinial\_packing\_caseB}
+gives the margin from Lemma~2.1, the packing lemma and Theorem~4.2
+of~\cite{BFT}. These three are not formalized, so \lean{Headline}, the margin itself, is \emph{not} formally
+proved. All proofs
 use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound};
 none uses \lean{sorry} or \lean{native\_decide}.
 
@@ -545,7 +555,9 @@ $\eta_D$; they use only $\cz+\eta<67/242$ and $(5+3\sqrt5)\eta<q$.
 
 The proofs of inputs~2--4 in~\cite{ACPP} and~\cite{BFT} rest on further
 results, which they cite. We formalize these proofs and take the cited results
-as hypotheses. Write $p(i,j)=\Prob[f(y)-f(x)=i,\ f(z)-f(y)=j]$.
+as hypotheses; Section~\ref{sec:cross} then proves one of them,
+\cite[Theorem~3.2]{BFT}. Write
+$p(i,j)=\Prob[f(y)-f(x)=i,\ f(z)-f(y)=j]$.
 
 Following~\cite[\S2]{BFT} and~\cite[Appendix~A]{ACPP}, a pair of non-negative
 sequences $(a_i)_{i\ge1}$, $(b_i)_{i\ge1}$ is \emph{packed} with parameters
@@ -650,6 +662,108 @@ $B\le1/3$ in the $5{,}230$ naturally labelled posets on $2$ to $6$ elements and
 in $420$ random posets on $7$ and $8$ elements.
 \end{remark}
 
+\section{The cross product inequality}\label{sec:cross}
+
+The third cited result of Definition~\ref{def:bft} is proved in Lean, by the
+proof of~\cite[\S3]{BFT}. That proof uses Fishburn's inequality, which~\cite{BFT}
+state without proof; Lean proves it as outlined below. For a subset $C$ of the
+ground set, $L(C)$ denotes
+the number of linear extensions of the subposet induced on~$C$, and, for
+$x\in C$ and $i\ge1$, $S_i(C;x)$ the number of those in which $x$ is in
+position~$i$.
+
+\begin{theorem}[Fishburn~\cite{Fish}, {\cite[Theorem~3.4]{BFT}}; Lean
+  \lean{fishburn}, \lean{fishburn\_weak}]\label{thm:fishburn}
+If $V$ and $W$ are up-sets of a finite poset, then
+\[
+  \frac{L(V)\,L(W)}{L(V\cup W)\,L(V\cap W)}
+  \le\frac{|V|!\,|W|!}{|V\cup W|!\,|V\cap W|!}\le1 .
+\]
+\end{theorem}
+
+Lean proves the theorem, cross-multiplied, whenever $V$ and $W$ are up-sets of
+$V\cup W$.
+
+\begin{proof}[Proof outline]
+For $M\ge1$ let $N_M(Y)$ be the number of strictly order-preserving maps from
+$Y$ to $\{0,\dots,M-1\}$. Extend maps on $V$ and on $W$ by $0$. Since $V$ and
+$W$ are up-sets of $V\cup W$, the pointwise minimum of a map on $V$ and a map
+on $W$ is strictly order-preserving on $V\cap W$, and their pointwise maximum
+is strictly order-preserving on $V\cup W$. The four functions
+theorem~\cite{AD}, in the form
+$|\mathcal A|\,|\mathcal B|\le|\mathcal A\wedge\mathcal B|\,|\mathcal A\vee\mathcal B|$
+for families in a distributive lattice, gives
+$N_M(V)\,N_M(W)\le N_M(V\cap W)\,N_M(V\cup W)$. Counting by a minimal element
+that takes the least value gives
+$L(Y)\binom{M}{|Y|}\le N_M(Y)\le L(Y)\binom{M+|Y|-1}{|Y|}$. So
+$N_M(Y)\,|Y|!/M^{|Y|}\to L(Y)$ as $M\to\infty$, and the first inequality
+follows in the limit. The second holds because
+$|V\cap W|\le|V|,|W|\le|V\cup W|$ and $|V|+|W|=|V\cap W|+|V\cup W|$.
+\end{proof}
+
+\begin{lemma}[{\cite[Lemma~3.5]{BFT}}; Lean \lean{posCount\_ratio\_mono}]\label{lem:bft35}
+If $x$ is a minimal element of a finite poset $Y$ and $Z$ is an up-set of $Y$
+containing $x$, then $S_2(Z;x)/S_1(Z;x)\le S_2(Y;x)/S_1(Y;x)$.
+\end{lemma}
+
+\begin{proof}[Proof outline]
+As in~\cite{BFT}: $S_1(Z;x)-S_2(Z;x)=\sum_{v}L(Z\setminus\{x,v\})$, over the
+elements $v$ of $Z$ whose only lower element in $Z$ is $x$. These include the
+corresponding elements of $Y$, and Theorem~\ref{thm:fishburn} for
+$Z\setminus\{x\}$ and $Y\setminus\{x,v\}$ compares the terms.
+\end{proof}
+
+\begin{theorem}[{\cite[Theorem~3.2]{BFT}}; Lean \lean{crossCount\_mul\_le},
+  \lean{bftCrossProduct}]\label{thm:cross}
+Let $x,y,z$ be elements of a finite poset $P$, and let $L(i,j)$ be the number of
+linear extensions $f$ of $P$ with $f(y)-f(x)=i$ and $f(z)-f(y)=j$. Then
+$L(1,1)\,L(2,2)\le L(1,2)\,L(2,1)$, and so $p(1,1)\,p(2,2)\le p(1,2)\,p(2,1)$.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+The elements before $y$ in a linear extension form a set $S$ with $y\notin S$
+that is closed downward and contains every element below $y$; call such sets
+\emph{splits}. Conversely, a linear extension of a split $S$, then $y$, then a
+linear extension of $T(S)=X\setminus(S\cup\{y\})$ is a linear extension of~$P$.
+So $L(i,j)=\sum_S g_i(S)\,f_j(T(S))$, where $g_i(S)$ counts the linear
+extensions of $S$ with exactly $i-1$ elements after $x$, and
+$f_j(T)=S_j(T;z)$. The splits are closed under $\cap$ and $\cup$, and $T$
+exchanges the two. The four functions theorem, applied to the splits with
+$\alpha=g_1f_1$, $\beta=g_2f_2$, $\gamma=g_1f_2$ and $\delta=g_2f_1$ (each $f_j$
+evaluated at $T(S)$), gives the theorem once
+\begin{equation*}
+  f_1(A)\,f_2(B)\le f_2(A\cup B)\,f_1(A\cap B)\tag{$**$}
+\end{equation*}
+holds for up-sets $A,B$, together with the same inequality for $g$ and
+down-sets, which is~($**$) for the dual order. The left side of~($**$) is $0$
+unless $z$ is minimal in $A$ and $z\in B$. If two elements of $B$ lie below
+$z$, then $f_2(B)=0$. If exactly one does, say $v$, then each term of~($**$) is
+the number of linear extensions of its set with $z$, or $v$ and $z$, removed,
+and ($**$) is Theorem~\ref{thm:fishburn} for $A\setminus\{z\}$ and
+$B\setminus\{v,z\}$. If $z$ is minimal in $B$, then Lemma~\ref{lem:bft35} for
+$B\subseteq A\cup B$, together with
+$f_1(A)\,f_1(B)\le f_1(A\cup B)\,f_1(A\cap B)$, which is
+Theorem~\ref{thm:fishburn} for $A\setminus\{z\}$ and $B\setminus\{z\}$,
+gives~($**$).
+\end{proof}
+
+Unlike~\cite{BFT}, the proof does not first reduce to the case $x<y<z$ with $y$
+the only element between $x$ and $z$. The decomposition holds for all $x,y,z$,
+since $g_i(S)=0$ unless $x\in S$, and $f_j(T)=0$ unless $z\in T$.
+
+With Theorem~\ref{thm:bft}(3), Theorem~\ref{thm:cross} proves input~3 of
+Definition~\ref{def:inputs} outright (Lean \lean{bftCaseDIneq}).
+
+\begin{corollary}[Lean \lean{headline\_of\_kahnLinial\_packing\_caseB}]\label{cor:lit}
+Assume input~1 of Definition~\ref{def:inputs}, the packing lemma
+and~\cite[Theorem~4.2]{BFT}. Then for $D\ge4$ every finite non-chain poset of
+range at most $D$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+Corollary~\ref{cor:bft} and Theorem~\ref{thm:cross}.
+\end{proof}
+
 \section{The Lean formalization}\label{sec:lean}
 
 The development is in \path{lean/MathProofs/PosetSharedMiddle/} of the
@@ -721,6 +835,18 @@ Theorem~\ref{thm:bft}(3); \cite[\S5]{BFT} & \lean{bftIneq51},
   \lean{bftCaseDIneq\_of\_crossProduct} (\lean{ACPP.CaseDIneq})\\
 Corollary~\ref{cor:bft} & \lean{citedInputs\_of\_bft},
   \lean{headline\_of\_bft} (\lean{Main})\\
+\midrule
+Theorem~\ref{thm:fishburn} & \lean{fishburn}, \lean{fishburn\_weak},
+  \lean{card\_strictMaps\_mul\_le} (\lean{ACPP.Fishburn}); \lean{listExts},
+  \lean{extCount} (\lean{ACPP.ListExt})\\
+Lemma~\ref{lem:bft35}; ($**$) & \lean{posCount\_ratio\_mono},
+  \lean{posCount\_cross}, \lean{rposCount\_cross} (\lean{ACPP.Positions})\\
+Theorem~\ref{thm:cross} & \lean{card\_filter\_listExts\_split}
+  (\lean{ACPP.ListExt}); \lean{linExtEquiv} (\lean{ACPP.LinExtList});
+  \lean{card\_bftEvent\_eq}, \lean{crossCount\_mul\_le},
+  \lean{bftCrossProduct} (\lean{ACPP.CrossProduct})\\
+Input~3; Corollary~\ref{cor:lit} & \lean{bftCaseDIneq},
+  \lean{headline\_of\_kahnLinial\_packing\_caseB} (\lean{Main})\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -754,11 +880,15 @@ Lean proves each of them in general.
 
 \begin{itemize}
 \item The margin $\delta(P)>\cz+1/(12F(D))$ is not formally proved. It is
-  proved conditionally on input~1 of Definition~\ref{def:inputs} and the three
-  cited results of Definition~\ref{def:bft}, none of which is formalized.
-  Input~1 is transcribed from~\cite{ACPP} and was not compared
-  with~\cite{KL}. The three cited results were compared with the
+  proved conditionally on input~1 of Definition~\ref{def:inputs}, the packing
+  lemma and~\cite[Theorem~4.2]{BFT} (Corollary~\ref{cor:lit}), none of which is
+  formalized. Input~1 is transcribed from~\cite{ACPP} and was not compared
+  with~\cite{KL}. The three cited results of Definition~\ref{def:bft}, and
+  Theorem~3.4 and Lemma~3.5 of~\cite{BFT}, were compared with the
   published~\cite{BFT}; for the packing lemma, see Remark~\ref{rem:lemma22}.
+  Theorem~\ref{thm:fishburn} was not compared with~\cite{Fish}.
+\item The cross product conjecture~\cite[Conjecture~3.1]{BFT} is proved only in
+  the case $i=j=1$ of~\cite[Theorem~3.2]{BFT}.
 \item No new bound for posets of unbounded range is claimed, and the
   $1/3$--$2/3$ conjecture is not addressed.
 \item The following claims made in the PR are not formalized: the sharpness of
@@ -767,7 +897,7 @@ Lean proves each of them in general.
   $F(D)\le8^D$ is proved.
 \end{itemize}
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 \bibitem{ACPP}
 M.~Aires, S.~H.~Chan, I.~Pak and G.~Panova,
 \emph{Breaking the infinite barrier in the $1/3$--$2/3$ conjecture},
@@ -787,6 +917,17 @@ Combinatorica \textbf{11} (1991), 363--368.
 J.~Kahn and M.~Saks,
 \emph{Balancing poset extensions},
 Order \textbf{1} (1984), 113--126.
+
+\bibitem{Fish}
+P.~C.~Fishburn,
+\emph{A correlational inequality for linear extensions of a poset},
+Order \textbf{1} (1984), 127--137.
+
+\bibitem{AD}
+R.~Ahlswede and D.~E.~Daykin,
+\emph{An inequality for the weights of two families of sets, their unions and
+intersections},
+Z. Wahrscheinlichkeitstheorie verw. Gebiete \textbf{43} (1978), 183--185.
 
 \bibitem{FT}
 S.~Felsner and W.~T.~Trotter,

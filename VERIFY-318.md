@@ -10,12 +10,15 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 | 2026-12-10 | `math-formalize-318` | `3aa0c35ea`; the Lean sources are final as of `45714a532` | **PARTIAL.** The definitions and the headline statement are in Lean. All four new ingredients of the PR are kernel-checked: the shared middle-anchor budget, the marked-path bound, the first-vertex bound and the margin arithmetic. So is the reduction `ACPPParametric → Headline`. The headline itself is **not** proved: it rests on `ACPPParametric`, the unformalized argument of Aires–Chan–Pak–Panova v2, §§2–4, stated in Lean as an explicit hypothesis (§I.13). Report: Part I. |
 | 2026-12-10 | `math-formalize2-318` | `bf755a81c` (Lean sources final; the report commit follows) | **PARTIAL.** Master is merged in (`7f1aef190`) and CI is green. The argument of ACPP v2, §§2–4 is now formalized: `ACPPParametric` is proved from four explicit statements, `CitedInputs` (Lemma 2.1, [BFT95, Thms 4.1, 4.2], and the Case D inequalities (2.1)–(2.2), all cited by ACPP without proof) and `ACPPLemma23` (ACPP's Lemma 2.3, proved in its Appendix A). This hypothesis is strictly smaller than `ACPPParametric`, and `Headline` is proved from it (`headline_of_cited`). `Headline` itself is still **not** proved. Report: Part II. |
 | 2026-12-10 | `math-formalize3-318` | `760278068` (Lean sources final; the report commit follows) | **PARTIAL.** Master is merged in again (`dabf5c365`). Three of the four hypotheses of `headline_of_cited` are now proved from results that their proofs in the literature cite: `ACPPLemma23` from Lemma 2.1 and the packing lemma of Kahn and Saks (ACPP's Appendix A, with [BFT95, §§2, 6]); Case A of `BFTCasesAB` outright ([BFT95, Thm 4.1]); and `BFTCaseDIneq` from [BFT95, Thm 3.2] ([BFT95, §5]), of whose three inequalities two are proved outright. `Headline` follows from four results that are not formalized, `KahnLinial`, `KSPacking`, `BFTCaseB` and `BFTCrossProduct` (`headline_of_bft`). `Headline` itself is still **not** proved. [BFT95, Lemma 2.2] is false as printed; the poset form that the proofs use is not refuted (§III.3). Report: Part III. |
+| 2026-12-10 | `math-formalize4-318` | `b953381e5` (Lean sources final; the report commit follows) | **PARTIAL.** [BFT95, Thm 3.2] (`BFTCrossProduct`) is proved (`bftCrossProduct`), with Fishburn's inequality ([BFT95, Thm 3.4], which BFT cite without proof), [BFT95, Lemma 3.5] and the inequality (\*\*) of [BFT95, §3]. So the Case D inequalities hold outright (`bftCaseDIneq`), and `Headline` follows from three results from the literature that are not formalized: `KahnLinial`, `KSPacking` and `BFTCaseB` (`headline_of_kahnLinial_packing_caseB`). `Headline` itself is still **not** proved. Report: Part IV. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
 
 Part II supersedes Part I where they differ. In particular, the remaining gap of §I.13 is now the smaller one of §II.11, and §II.2 replaces the reading notes of §I.1.
 
 Part III supersedes Part II where they differ. In particular, the remaining gap of §II.11 is now that of §III.11, and §III.2 adds the reading of [BFT95] and [FT93].
+
+Part IV supersedes Part III where they differ. In particular, the remaining gap of §III.11 is now that of §IV.10, and §IV.2 adds the reading of [BFT95, §3].
 
 # Part I: formalization lane `math-formalize-318` (nibbles), 2026-12-10
 
@@ -1597,4 +1600,447 @@ def main():
 
 
 main()
+```
+
+# Part IV: formalization lane `math-formalize4-318` (nibbles), 2026-12-10
+
+- **Brief.** Tranche 4, after Part III's PARTIAL verdict. In order:
+  1. merge current `master` if it has moved, resolving conflicts by union; push fast-forward; confirm CI green;
+  2. discharge the four hypotheses of `headline_of_bft`, largest faithful increment first, each transcription checked against its source verbatim before proving: `BFTCrossProduct` ([BFT95, Thm 3.2]), `KahnLinial` (ACPP Lemma 2.1), `KSPacking` (the packing lemma for posets, with its conditions from `i = 1`) and `BFTCaseB` ([BFT95, Thm 4.2], whose published proof is a sketch, so that a complete proof must be derived and checked, not assumed). If all four are infeasible, deliver the largest proved increment and restate the gap as a strictly smaller explicit hypothesis, PARTIAL. Never weaken `Headline` or the earlier hypotheses;
+  3. update the paper to claim exactly what Lean proves, and the `CONTENTS.md` entry.
+- **Start.** PR #318 at `529024e38`, draft, MERGEABLE and CLEAN, CI green on both events (§IV.8). `master` at `1847c25b3`, already merged (§III.1). Same worktree, detached HEAD; pushes are fast-forward.
+- **Lane commits.**
+  - `0f3d07b1c`: new modules `ACPP/ListExt`, `Fishburn`, `Positions`, `LinExtList` and `CrossProduct`; `Main` proves `headline_of_kahnLinial_packing_caseB`; docstrings of `Defs` and `Main`.
+  - `a22f02bb1`: `Main` states the Case D inequalities as a theorem with no hypothesis (`bftCaseDIneq`).
+  - `b953381e5`: the docstring of `Fishburn.lean` no longer calls the proof "the standard one". It says that [BFT95] state Theorem 3.4 without proof, and that the Lean proof was not compared with the proofs they cite (§IV.2). The Lean sources are final as of this commit.
+  - A last commit adds this Part IV, updates `lean/docs/poset-shared-middle-budget.md` and `CONTENTS.md`, and rebuilds the paper (§IV.9). It makes no Lean change.
+- **Toolchain.** Unchanged: Lean 4.35.0, Mathlib `56a005855ea1`. Nothing was installed. Modules were built one at a time under `systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0`; the largest RSS was 3.64 GB. Free disk stayed at about 507 GB.
+
+## Verdict: PARTIAL
+
+**Proved in Lean** (namespace `PosetSharedMiddle`), with only the standard axioms:
+
+| Source | Lean | Hypotheses |
+|---|---|---|
+| [BFT95, Thm 3.4], Fishburn's inequality, multiplied out | `fishburn`, `fishburn_weak` | none |
+| [BFT95, Lemma 3.5], multiplied out | `posCount_ratio_mono` | none |
+| (\*\*) of [BFT95, §3], and its dual | `posCount_cross`, `rposCount_cross` | none |
+| [BFT95, proof of Thm 3.2]: `L(i, j)` as a sum over the elements before `y` | `card_filter_listExts_split`, `card_bftEvent_eq` | none |
+| [BFT95, Thm 3.2], in counts and in probabilities | `crossCount_mul_le`, `bftCrossProduct : BFTCrossProduct` | none |
+| ACPP (2.1)–(2.2), as cited from [BFT95] | `bftCaseDIneq : BFTCaseDIneq` | none |
+| PR #318's headline | `headline_of_kahnLinial_packing_caseB : KahnLinial → KSPacking → BFTCaseB → Headline` | Lemma 2.1, the packing lemma, [BFT95, Thm 4.2] |
+
+`Headline`, `ACPPParametric`, `CitedInputs`, `ACPPLemma23`, the components of `CitedInputs`, and the four hypotheses of `headline_of_bft` are unchanged from Part III. `git diff 529024e38 b953381e5` changes no line of `Statement.lean`, and in `ACPP/Defs.lean` and `Main.lean` it removes only docstring lines. The definitions of `KSPacking`, `BFTCaseB` and `BFTCrossProduct` printed in §IV.5 are word for word those printed in §III.6. `headline_of_kahnLinial_packing_caseB` is `headline_of_bft` applied to `bftCrossProduct`. `Headline` is **not** proved: it rests on three results from the literature that are not formalized (§IV.10).
+
+Against the brief's list:
+
+- `BFTCrossProduct`: proved (`bftCrossProduct`), with Fishburn's inequality, which [BFT95] cite without proof.
+- `KahnLinial`: not formalized.
+- `KSPacking`: not formalized.
+- `BFTCaseB`: not formalized; no complete proof was derived (§IV.10).
+
+## IV.1 Merging `master`
+
+`git fetch origin master` gave `1847c25b3`, the commit merged in §III.1 and an ancestor of `529024e38`, so there was nothing to merge; it was fetched again before each push, with the same result. Before each push, `git merge-base --is-ancestor origin/brian/poset-shared-middle-budget-20261207 HEAD` succeeded. The three pushes were fast-forwards: `529024e38..0f3d07b1c`, `0f3d07b1c..a22f02bb1` and `a22f02bb1..b953381e5`.
+
+## IV.2 Reading the sources
+
+[BFT95, §3] was read on the scan of the published article (SHA-256 `3c42167f…a372`, §III.2), pages 335–338, rendered at 110 dpi. Each statement below was checked against the scan before it was proved.
+
+- **Theorem 3.2** (p. 335): "For any finite poset P, L(1, 1)L(2, 2) ≤ L(1, 2)L(2, 1), and therefore p(1, 1)p(2, 2) ≤ p(1, 2)p(2, 1)". For distinct `x, y, z` and `i, j ≥ 1`, `L(i, j)` is "the number of linear extensions λ of P in which h_λ(y) − h_λ(x) = i and h_λ(z) − h_λ(y) = j", and `p(i, j) = L(i, j)/L(P)`. This is `BFTCrossProduct`, unchanged since Part III. Its `bftP x y z i j` is the probability that `f(y) − f(x) = i` and `f(z) − f(y) = j`; positions in `LinExt` are counted from `0`, which leaves the differences unchanged.
+- **Theorem 3.4** (p. 336): "Let P be a finite poset, and suppose that V and W are two up-sets in P. Then L(V)L(W)/(L(V ∪ W)L(V ∩ W)) ≤ |V|!|W|!/(|V ∪ W|!|V ∩ W|!) ≤ 1". Here `L(X)` is the number of linear extensions of the subposet on `X`.
+  - BFT do not prove it: "This result was first proved by Fishburn [7], and a simpler proof, based on an inequality of Shepp [19], was supplied by Brightwell [2]." They use only "that, with V and W as above, L(V)L(W) ≤ L(V ∪ W)L(V ∩ W)".
+  - `fishburn` is the first inequality multiplied out, and `fishburn_weak` is the weak form.
+  - Both are stated for subsets `V, W` of an ambient finite poset that are up-sets of `V ∪ W`. This is Theorem 3.4 for the subposet on `V ∪ W`, and it includes up-sets of the ambient poset. The proof of Lemma 3.5 applies it to `V = Z \ {x}` and `W = Y \ {v, x}`, up-sets of the subposet on `Y \ {x}`.
+- **Lemma 3.5** (p. 336): "Suppose x is a minimal element in a poset Y, and Z is an up-set of Y containing x. Then S₂(Z; x)/S₁(Z; x) ≤ S₂(Y; x)/S₁(Y; x)". Here `S_i(P; x)` is "the number of linear extensions λ of P in which h_λ(x) = i". `posCount_ratio_mono` is this inequality multiplied out, with `S_i(C; x) = posCount C x (i − 1)`.
+- **(\*\*)** (p. 337): "f₁(A)f₂(B) ≤ f₂(A ∪ B)f₁(A ∩ B)". Here `f_j(A)` is the number "of linear extensions μ of U ∪ A in which h_μ(z) = j", for up-sets `A, B` of the set `I` of elements incomparable to `y`; `posCount_cross` states it for up-sets of the poset, such as `U ∪ A`. On p. 338, "the analogous inequality for the g_j follows by symmetry"; that is `rposCount_cross`, for down-sets, through the dual order.
+
+The proof of Theorem 3.2 says "Our aim is to apply the Four Functions Inequality, Theorem 3.2, to the lattice 𝒰". The Four Functions Theorem is BFT's Theorem 3.3, so "Theorem 3.2" there is a misprint. It does not affect the proof.
+
+The bibliography entries added to the paper for Fishburn and for Ahlswede and Daykin match BFT's references 7 and 1 (pp. 348–349). Fishburn's paper and Brightwell's proof were not obtained.
+
+## IV.3 Proof architecture
+
+`lean/docs/poset-shared-middle-budget.md` has the module table. The five new modules, in dependency order:
+
+- `ListExt`: linear extensions of a finite subposet `C` as lists (`listExts`, `extCount`).
+  - Counting by the first element (`card_filter_listExts`), and `L(C) = ∑_{w minimal} L(C \ {w})` (`extCount_eq_sum`).
+  - Reversal and the dual order (`card_filter_listExts_toDual`).
+  - Splitting at an element `y` (`splits`, `card_filter_listExts_split`). The splits are closed under `∩` and `∪`.
+- `Fishburn`: [BFT95, Thm 3.4].
+  - Let `N_M(Y)` count the strictly order-preserving maps from `Y` to `{0, …, M − 1}` (`strictMaps`). Then `N_M(V) N_M(W) ≤ N_M(V ∩ W) N_M(V ∪ W)` (`card_strictMaps_mul_le`), by Mathlib's four functions theorem for set families (`Finset.le_card_infs_mul_card_sups`).
+  - `L(Y) C(M, |Y|) ≤ N_M(Y) ≤ L(Y) C(M + |Y| − 1, |Y|)` (`extCount_mul_choose_le`, `card_strictMaps_le`).
+  - The theorem follows as `M → ∞`.
+- `Positions`: `S_i` (`posCount`) and positions from the end (`rposCount`); [BFT95, Lemma 3.5] and (\*\*), by BFT's proofs. (\*\*) is trivial if `f₁(A) = 0` or `f₂(B) = 0`. If `B` has an element below `z`, it follows from Fishburn's inequality; if `z` is minimal in `B`, from Lemma 3.5 and Fishburn's inequality.
+- `LinExtList`: the linear extensions of `Statement.lean` (`LinExt`, strictly monotone bijections to `Fin n`) as lists (`linExtEquiv`, `natCard_linExt_eq`); positions as list indices.
+- `CrossProduct`: [BFT95, Thm 3.2].
+  - A linear extension splits at `y` into a linear extension of the set `S` of elements before `y` (a split), then `y`, then a linear extension of `T(S) = X \ (S ∪ {y})`.
+  - So `L(i + 1, j + 1) = ∑_S g(S) f(T(S))` (`crossCount`, `card_bftEvent_eq`).
+  - Mathlib's `four_functions_theorem`, with (\*\*), gives `crossCount_mul_le`.
+  - `bftCrossProduct` divides by `L(P)²`.
+
+`Main` adds `bftCaseDIneq := bftCaseDIneq_of_crossProduct bftCrossProduct` and `headline_of_kahnLinial_packing_caseB`, and imports `ACPP/CrossProduct`. `Defs` changes in docstrings only. `lean/Mathproofs.lean`, the lakefile, the toolchain, the manifest and the workflow are unchanged. The lakefile builds every submodule of `MathProofs`, so it picks up the new modules.
+
+Where the formal proof is organized differently from the source:
+
+- **Theorem 3.4.** [BFT95] cite it, so the Lean proof is not BFT's. It was not compared with the proofs of Fishburn or Brightwell.
+- **The reduction in Theorem 3.2.** BFT first "suppose that x < y < z in P, since we are counting only linear extensions where these relations are satisfied", and that `y` is the only element between `x` and `z`, "since otherwise L(1, 1) = 0". Lean does not reduce. In the decomposition, `g(S) = 0` unless `x ∈ S`, and `f(T) = 0` unless `z ∈ T`, so `crossCount_mul_le` holds for all `x, y, z`.
+- **The lattice.** BFT apply the four functions theorem to the up-sets `A` of `I`, with `U ∪ A` the elements after `y` and `D ∪ Aᶜ` those before. Lean sums over the sets `S = D ∪ Aᶜ` of elements before `y`, in the lattice of all subsets of the poset, with the summands set to `0` off the splits. Complementation exchanges `∩` and `∪`, so BFT's condition `α(A) β(B) ≤ γ(A ∪ B) δ(A ∩ B)` becomes `α(S) β(S') ≤ γ(S ∩ S') δ(S ∪ S')`.
+
+## IV.4 Fresh build (final sources, empty output directory, warnings as errors)
+
+Every module was compiled with `lean -DwarningAsError=true -R . -o … -i …`, one at a time, into a new empty directory, in dependency order, at `b953381e5` (log start `2026-12-10T17:36:15Z`, end `17:37:11Z`, 32 oleans):
+
+| Module | exit | wall | max RSS | source SHA-256 (prefix) |
+|---|---|---|---|---|
+| `PosetSharedMiddle/Statement` | 0 | 1.05 s | 2.14 GB | `95ef323ddb1c4031` |
+| `MathProofs/PosetPairShuffle` | 0 | 1.63 s | 3.43 GB | `00b4895d1f46c3ff` |
+| `PosetSharedMiddle/Extension` | 0 | 1.24 s | 3.39 GB | `6aaeafaba8286c13` |
+| `PosetSharedMiddle/Imposed` | 0 | 1.29 s | 3.39 GB | `cbda6f0724a27dbb` |
+| `PosetSharedMiddle/Chain` | 0 | 1.64 s | 3.41 GB | `85f9ab35613e2537` |
+| `PosetSharedMiddle/Binomial` | 0 | 1.26 s | 2.23 GB | `98e46d8e4a20641b` |
+| `PosetSharedMiddle/SharedMiddle` | 0 | 1.24 s | 3.38 GB | `bf455cee747e1ace` |
+| `PosetSharedMiddle/MarkedPath` | 0 | 1.35 s | 3.40 GB | `cbd24ec039422490` |
+| `PosetSharedMiddle/FirstVertex` | 0 | 1.20 s | 3.38 GB | `805184897e068ea1` |
+| `PosetSharedMiddle/Margin` | 0 | 0.94 s | 2.22 GB | `142e6d9d1300d0d0` |
+| `PosetSharedMiddle/Balance` | 0 | 1.25 s | 3.39 GB | `c37db6d06b264720` |
+| `PosetSharedMiddle/ACPP/Expect` | 0 | 1.36 s | 3.42 GB | `352335474b90415b` |
+| `PosetSharedMiddle/ACPP/Packed` | 0 | 4.57 s | 2.45 GB | `5698f96a9cfbf636` |
+| `PosetSharedMiddle/ACPP/Defs` | 0 | 1.28 s | 3.41 GB | `f3d11b0652f6d337` |
+| `PosetSharedMiddle/ACPP/Swap` | 0 | 1.53 s | 3.42 GB | `91ab1980747bd741` |
+| `PosetSharedMiddle/ACPP/Component` | 0 | 1.46 s | 3.45 GB | `415ba7c1ef187eb4` |
+| `PosetSharedMiddle/ACPP/CaseD` | 0 | 3.59 s | 3.61 GB | `acccbef50f230734` |
+| `PosetSharedMiddle/ACPP/Dual` | 0 | 1.30 s | 3.42 GB | `77c58f96f790df77` |
+| `PosetSharedMiddle/ACPP/Structure` | 0 | 1.55 s | 3.56 GB | `c3cd5f3d62fc2d27` |
+| `PosetSharedMiddle/ACPP/ChooseTriple` | 0 | 2.12 s | 3.54 GB | `9f7e232b4117ff5b` |
+| `PosetSharedMiddle/ACPP/Displacement` | 0 | 2.53 s | 3.63 GB | `068807fd3d6bb45b` |
+| `PosetSharedMiddle/ACPP/Theorem13` | 0 | 1.39 s | 3.53 GB | `2709f0fcdaee4019` |
+| `PosetSharedMiddle/ACPP/CaseA` | 0 | 1.58 s | 3.43 GB | `3d56f2723700bdfa` |
+| `PosetSharedMiddle/ACPP/PackedMono` | 0 | 3.43 s | 2.94 GB | `f17ce9447b202c70` |
+| `PosetSharedMiddle/ACPP/CaseC` | 0 | 2.49 s | 3.58 GB | `314888e10879bc36` |
+| `PosetSharedMiddle/ACPP/CaseDIneq` | 0 | 3.91 s | 3.64 GB | `b6269e0281fda5fa` |
+| `PosetSharedMiddle/ACPP/ListExt` | 0 | 0.87 s | 1.74 GB | `06c88e37df7ede77` |
+| `PosetSharedMiddle/ACPP/Fishburn` | 0 | 1.95 s | 2.32 GB | `9c65ab0077009109` |
+| `PosetSharedMiddle/ACPP/Positions` | 0 | 1.12 s | 2.31 GB | `248fa533df60cca1` |
+| `PosetSharedMiddle/ACPP/LinExtList` | 0 | 0.97 s | 2.15 GB | `2400d6f33bad58d5` |
+| `PosetSharedMiddle/ACPP/CrossProduct` | 0 | 1.52 s | 3.43 GB | `c6d348ca9a7ac7eb` |
+| `PosetSharedMiddle/Main` | 0 | 1.26 s | 3.51 GB | `76c951658467ffbc` |
+
+All 32 sources are byte-identical to the blobs of `b953381e5` (`git show b953381e5:<path> | sha256sum`). The 25 modules that this lane did not change have the same hashes as in §III.5; `Defs` and `Main` changed as described in §IV.3, and the other five are new. The per-module logs contain no warning or error; the only output is that of the two `#print axioms` commands in `PosetPairShuffle.lean` (PR #122), which list `[propext, Classical.choice, Quot.sound]`. An earlier fresh build of `a22f02bb1`'s sources, into another empty directory, also passed for all 32 modules, and so did `leanchecker` and the axiom audit against it.
+
+## IV.5 Axiom audit
+
+The driver `Audit318d.lean` (Appendix K, SHA-256 `9401a172…41d9`) imports `MathProofs.PosetSharedMiddle.Main`. It prints the axioms of the main new lemmas of this lane and of three earlier theorems, the new statements, and the definitions that the hypotheses use. `#print axioms` follows dependencies transitively, so the line for `headline_of_kahnLinial_packing_caseB` covers every lemma that it uses. It was run against the oleans of §IV.4:
+
+```
+$ systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+    env LEAN_PATH=<toolchain lib>:<Mathlib and its dependencies>:<oleans of §IV.4> lean Audit318d.lean
+```
+
+Exit 0 (1.22 s, 3.50 GB). Output:
+
+```
+'PosetSharedMiddle.headline_of_kahnLinial_packing_caseB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_bft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftCaseDIneq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftCrossProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.crossCount_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.card_bftEvent_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.card_filter_listExts_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.inter_mem_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.union_mem_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.upClosed_of_mem_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.linExtEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.natCard_linExt_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.LinExt.reverse_take_getElem?' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.LinExt.drop_getElem?' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.posCount_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.rposCount_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.rposCount_eq_posCount_toDual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.posCount_ratio_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.posCount_zero_eq_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.posCount_one_of_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.posCount_one_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.posCount_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.posCount_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.fishburn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.fishburn_weak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.card_strictMaps_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.extCount_mul_choose_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.card_strictMaps_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.extCount_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.extCount_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.card_filter_listExts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.card_filter_listExts_toDual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_cited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.components' depends on axioms: [propext, Classical.choice, Quot.sound]
+headline_of_kahnLinial_packing_caseB : KahnLinial → KSPacking → BFTCaseB → Headline
+headline_of_bft : KahnLinial → KSPacking → BFTCaseB → BFTCrossProduct → Headline
+bftCaseDIneq : BFTCaseDIneq
+bftCrossProduct : BFTCrossProduct
+@crossCount_mul_le : ∀ {β : Type} [inst : PartialOrder β] [inst_1 : Fintype β] [inst_2 : DecidableEq β]
+  [inst_3 : DecidableLT β] (x y z : β),
+  crossCount x y z 0 0 * crossCount x y z 1 1 ≤ crossCount x y z 0 1 * crossCount x y z 1 0
+@fishburn : ∀ {Q : Type u_1} [inst : PartialOrder Q] [inst_1 : DecidableEq Q] [inst_2 : DecidableLT Q] [Fintype Q]
+  {V W : Finset Q},
+  (∀ a ∈ V, ∀ b ∈ W, a < b → b ∈ V) →
+    (∀ a ∈ W, ∀ b ∈ V, a < b → b ∈ W) →
+      extCount V * extCount W * ((V ∩ W).card.factorial * (V ∪ W).card.factorial) ≤
+        extCount (V ∩ W) * extCount (V ∪ W) * (V.card.factorial * W.card.factorial)
+@fishburn_weak : ∀ {Q : Type u_1} [inst : PartialOrder Q] [inst_1 : DecidableEq Q] [inst_2 : DecidableLT Q] [Fintype Q]
+  {V W : Finset Q},
+  (∀ a ∈ V, ∀ b ∈ W, a < b → b ∈ V) →
+    (∀ a ∈ W, ∀ b ∈ V, a < b → b ∈ W) → extCount V * extCount W ≤ extCount (V ∩ W) * extCount (V ∪ W)
+@posCount_ratio_mono : ∀ {Q : Type u_1} [inst : PartialOrder Q] [inst_1 : DecidableEq Q] [inst_2 : DecidableLT Q]
+  [Fintype Q] {Y Z : Finset Q} {z : Q},
+  Z ⊆ Y →
+    z ∈ Z →
+      z ∈ minElts Y →
+        (∀ a ∈ Z, ∀ b ∈ Y, a < b → b ∈ Z) → posCount Z z 1 * posCount Y z 0 ≤ posCount Y z 1 * posCount Z z 0
+@posCount_cross : ∀ {Q : Type u_1} [inst : PartialOrder Q] [inst_1 : DecidableEq Q] [inst_2 : DecidableLT Q] [Fintype Q]
+  {A B : Finset Q},
+  (∀ a ∈ A, ∀ (b : Q), a < b → b ∈ A) →
+    (∀ a ∈ B, ∀ (b : Q), a < b → b ∈ B) →
+      ∀ (z : Q), posCount A z 0 * posCount B z 1 ≤ posCount (A ∪ B) z 1 * posCount (A ∩ B) z 0
+@rposCount_cross : ∀ {Q : Type u_1} [inst : PartialOrder Q] [inst_1 : DecidableEq Q] [inst_2 : DecidableLT Q]
+  [Fintype Q] {S S' : Finset Q},
+  (∀ a ∈ S, ∀ b < a, b ∈ S) →
+    (∀ a ∈ S', ∀ b < a, b ∈ S') →
+      ∀ (x : Q), rposCount S x 0 * rposCount S' x 1 ≤ rposCount (S ∪ S') x 1 * rposCount (S ∩ S') x 0
+def PosetSharedMiddle.BFTCrossProduct : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y z : β),
+  x ≠ y → x ≠ z → y ≠ z → bftP x y z 1 1 * bftP x y z 2 2 ≤ bftP x y z 1 2 * bftP x y z 2 1
+def PosetSharedMiddle.bftP.{u} : {α : Type u} → [PartialOrder α] → [Fintype α] → α → α → α → ℤ → ℤ → ℝ :=
+fun {α} [PartialOrder α] [Fintype α] x y z i j => prob fun L => ↑↑(↑L y) - ↑↑(↑L x) = i ∧ ↑↑(↑L z) - ↑↑(↑L y) = j
+def PosetSharedMiddle.prob.{u} : {α : Type u} →
+  [inst : PartialOrder α] → [inst_1 : Fintype α] → (LinExt α → Prop) → ℝ :=
+fun {α} [PartialOrder α] [Fintype α] E => ↑(Nat.card { L // E L }) / ↑(Nat.card (LinExt α))
+def PosetSharedMiddle.LinExt.{u} : (α : Type u) → [PartialOrder α] → [Fintype α] → Type u :=
+fun α [PartialOrder α] [Fintype α] => { r // StrictMono ⇑r }
+def PosetSharedMiddle.KahnLinial : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y : β),
+  x ≠ y → height x ≤ height y → (prob fun L => L.Before y x) ≤ 1 - Real.exp (-1)
+def PosetSharedMiddle.KSPacking : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y : β),
+  Incomp x y →
+    (prob fun L => L.Before y x) ≤ 67 / 242 →
+      ∃ a b,
+        IsPacked (prob fun L => L.Before y x) ((prob fun L => ↑(↑L x) = ↑(↑L y) + 1) / prob fun L => L.Before y x) a b ∧
+          seqHeight a b ≤ height y - height x
+def PosetSharedMiddle.BFTCaseB : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y z : β),
+  IsBFTTriple x y z → CaseB x y z → 1 / 3 ≤ prob fun L => L.Before y x
+```
+
+All 34 declarations depend only on `propext`, `Classical.choice` and `Quot.sound`. The same driver gave the same output, byte for byte, against the oleans of `a22f02bb1`.
+
+## IV.6 Source scan (forbidden constructs)
+
+```
+$ grep -rnw "sorry\|admit\|native_decide" lean/MathProofs/PosetSharedMiddle/
+$ grep -rnE "^\s*(axiom|unsafe|@\[implemented_by|@\[extern)" lean/MathProofs/PosetSharedMiddle/
+$ grep -rnw "sorry\|admit\|native_decide" lean/MathProofs/PosetPairShuffle.lean
+```
+
+No match; each exits 1.
+
+## IV.7 Independent kernel replay (`leanchecker`)
+
+The command of §I.6 (`MemoryMax=4G`, `timeout 600`), against the oleans of §IV.4, for all 32 modules (log start `2026-12-10T17:37:20Z`, end `17:38:03Z`):
+
+| Module | exit | wall | max RSS |
+|---|---|---|---|
+| `MathProofs.PosetSharedMiddle.Statement` | 0 | 1.19 s | 1.83 GB |
+| `MathProofs.PosetPairShuffle` | 0 | 1.46 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Extension` | 0 | 1.27 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Imposed` | 0 | 1.27 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Chain` | 0 | 1.29 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.Binomial` | 0 | 1.16 s | 1.88 GB |
+| `MathProofs.PosetSharedMiddle.SharedMiddle` | 0 | 1.27 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.MarkedPath` | 0 | 1.27 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.FirstVertex` | 0 | 1.24 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Margin` | 0 | 1.03 s | 1.88 GB |
+| `MathProofs.PosetSharedMiddle.Balance` | 0 | 1.24 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Expect` | 0 | 1.28 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Packed` | 0 | 1.19 s | 2.05 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Defs` | 0 | 1.26 s | 2.99 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Swap` | 0 | 1.36 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Component` | 0 | 1.37 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseD` | 0 | 1.49 s | 3.10 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Dual` | 0 | 1.25 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Structure` | 0 | 1.36 s | 3.08 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.ChooseTriple` | 0 | 1.36 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Displacement` | 0 | 1.51 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Theorem13` | 0 | 1.31 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseA` | 0 | 1.31 s | 2.99 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.PackedMono` | 0 | 1.39 s | 2.41 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseC` | 0 | 1.39 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseDIneq` | 0 | 2.16 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.ListExt` | 0 | 0.91 s | 1.45 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Fishburn` | 0 | 1.22 s | 1.95 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Positions` | 0 | 1.04 s | 1.95 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.LinExtList` | 0 | 1.04 s | 1.83 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CrossProduct` | 0 | 1.30 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.Main` | 0 | 1.29 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.NoSuchModule` | 1 | 0.55 s | 0.13 GB |
+
+The control prints `uncaught exception: Could not find any oleans for: MathProofs.PosetSharedMiddle.NoSuchModule`.
+
+## IV.8 Negative control and continuous integration
+
+`Neg318d.lean` (Appendix L, SHA-256 `4b7d1187…a4e2`) postulates the packing lemma, proves `BFTCaseB` with `sorry`, and derives `Headline` from `KahnLinial` with them. Same command as §IV.5; exit 0 (1.19 s, 3.48 GB). Output:
+
+```
+Neg318d.lean:4:8: warning: declaration uses `sorry`
+'neg_headline' depends on axioms: [neg_packing, propext, sorryAx, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_kahnLinial_packing_caseB' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+So a postulated or `sorry`-proved hypothesis shows up in `#print axioms`, and `headline_of_kahnLinial_packing_caseB` itself uses neither.
+
+**Continuous integration.** The same workflow as §I.8. Every push of this lane passed, on both events.
+
+| Commit | Event | Run | Conclusion | Created → updated (UTC, 2026-12-10) |
+|---|---|---|---|---|
+| `529024e38` (Part III's last) | push | [48587803439](https://github.com/derekblair/math-proofs/actions/runs/48587803439) | success | 16:03:07 → 16:05:22 |
+| `529024e38` | pull_request | [48587822369](https://github.com/derekblair/math-proofs/actions/runs/48587822369) | success | 16:03:13 → 16:05:03 |
+| `0f3d07b1c` | push | [48603060586](https://github.com/derekblair/math-proofs/actions/runs/48603060586) | success | 17:21:48 → 17:39:27 |
+| `0f3d07b1c` | pull_request | [48603071550](https://github.com/derekblair/math-proofs/actions/runs/48603071550) | success | 17:21:51 → 17:39:33 |
+| `a22f02bb1` | push | [48604374514](https://github.com/derekblair/math-proofs/actions/runs/48604374514) | success | 17:27:29 → 17:51:03 |
+| `a22f02bb1` | pull_request | [48604394381](https://github.com/derekblair/math-proofs/actions/runs/48604394381) | success | 17:27:35 → 17:53:44 |
+| `b953381e5` (final Lean sources) | push | [48606659258](https://github.com/derekblair/math-proofs/actions/runs/48606659258) | success | 17:38:38 → 18:01:28 |
+| `b953381e5` | pull_request | [48606675647](https://github.com/derekblair/math-proofs/actions/runs/48606675647) | success | 17:38:43 → 18:00:34 |
+
+The log of run 48606659258 (final Lean sources) was downloaded with `gh run view 48606659258 --log` and checked:
+
+- Its build step ends with `Build completed successfully (18504 jobs).`
+- It builds exactly the 32 modules of the PR: `MathProofs.PosetPairShuffle` and the 31 `MathProofs.PosetSharedMiddle` modules, the five new ones among them.
+- It contains no `declaration uses 'sorry'` and no `error:`.
+- On these files it shows only two kinds of line:
+  - Lake's repository-wide module-system notice (§I.8), on the 16 modules that import Mathlib directly;
+  - the `info:` lines of the two `#print axioms` commands in `PosetPairShuffle.lean` (PR #122), which list `[propext, Classical.choice, Quot.sound]`.
+
+The log of run 48603060586 (`0f3d07b1c`) gave the same results.
+
+The commit that adds this Part IV changes no Lean file, so its own CI runs are not listed.
+
+## IV.9 Paper
+
+- **What it claims now.**
+  - Abstract and §1: the margin is proved only conditionally, from three results from the literature: Lemma 2.1, the packing lemma, and [BFT95, Thm 4.2]. [BFT95, Thm 3.2] and Fishburn's inequality are among the results formalized.
+  - New §13, "The cross product inequality":
+    - Theorem 13.1, Fishburn's inequality, which [BFT95] state without proof, with an outline of the Lean proof;
+    - Lemma 13.2, [BFT95, Lemma 3.5];
+    - Theorem 13.3, [BFT95, Thm 3.2], with an outline of the proof, including (\*\*);
+    - a remark that the proof needs no reduction to `x < y < z`;
+    - the consequence that input 3 of Definition 11.1 holds outright (`bftCaseDIneq`);
+    - Corollary 13.4, `headline_of_kahnLinial_packing_caseB`.
+  - The Lean table in §14 gains four rows.
+  - §15 now says that the margin rests on three unformalized results, which results were compared with which source (Theorem 13.1 was not compared with Fishburn's paper), and that the cross product conjecture is proved only for `i = j = 1`.
+  - Fishburn [Fish84] and Ahlswede–Daykin [AD78] are added to the references.
+- **Build.** As in §I.12, in the preprint folder:
+  ```
+  SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted paper.tex
+  ```
+  Exit 0. The TeX log has no warnings, overfull or underfull boxes, or undefined references. A second build in a scratch directory gave a byte-identical PDF.
+  - `paper.tex` SHA-256: `f9cd67db6840f4623e25520c0f37c3f8813c0f9d644c0d88b581cc48fdd2acc7`
+  - `paper.pdf` SHA-256: `64db4ce41d4f43b479fbb5c678bc86e5fba98ed3717f273a4e1622d728f0a450`
+  - 13 pages, US letter.
+- **Visual check.** All 13 pages were rendered with `pdftoppm -r 70` and inspected. The last change added one sentence at the start of §13 (page 9); pages 9–13, which it reflowed, were inspected again.
+
+## IV.10 The exact remaining gap
+
+`headline_of_kahnLinial_packing_caseB : KahnLinial → KSPacking → BFTCaseB → Headline`. The hypotheses, in `ACPP/Defs.lean`, are unchanged from §III.11 and printed in §IV.5:
+
+- `KahnLinial` (ACPP Lemma 2.1, cited from [KL91, p. 365] and [AK25a, Cor. 5.1(b)]): for distinct `x, y` with `h(x) ≤ h(y)`, `P[f(y) < f(x)] ≤ 1 − e⁻¹`.
+- `KSPacking` (the packing lemma of Kahn and Saks, [KS84, §3]; [BFT95, Lemmas 2.1–2.2]), for posets, as ACPP's (A.5) applies it: for incomparable `x, y` with `B = P[f(y) < f(x)] ≤ 67/242`, some packed pair with parameters `B` and `ε = P[f(x) = f(y) + 1]/B` has height at most `h(y) − h(x)`.
+- `BFTCaseB` ([BFT95, Thm 4.2]): a BFT triple in Case B has `P[f(y) < f(x)] ≥ 1/3`.
+
+This gap is strictly smaller than that of §III.11: the fourth hypothesis there, `BFTCrossProduct`, is now proved, and the other three are the same formulas. Closing it means formalizing the following. None was done in this tranche.
+
+- **The Kahn–Linial bound.** [KL91] prove it with the Brunn–Minkowski inequality. The pinned Mathlib has no Brunn–Minkowski inequality: `grep -rn "Brunn"` over its sources finds only a bibliography entry, in `Analysis/Convex/Intrinsic.lean`.
+- **The packing lemma, for posets.** This needs (2.5) and (2.6) from `i = 1` for the sequences of a poset ([FT93, Lemma 2.3, Thm 2.4], after [KS84]). The proof of (2.6) uses the Aleksandrov–Fenchel inequalities, and the pinned Mathlib has no mixed volumes: `grep -rni "fenchel\|mixedVolume\|mixed volume"` finds nothing. It also needs a proof of [BFT95, Lemma 2.2] under these conditions, which this lane does not have (§III.3).
+- **[BFT95, Thm 4.2].** The proof (p. 339) shows `h(y) − h(x) ≤ 1 − 3b₁ + 2b₂`. It then takes sequences satisfying (2.1)–(2.6) with `∑ i(a_i − b_i) ≤ 1 − 3b₁ + 2b₂` and `∑ b_i ≤ B`, and asserts: "Then the packed sequences a_i = b(1 + ε)^i and b_i = b(1 − ε)^i also satisfy all these conditions. Therefore we can analyze the situation with the techniques of [13]. It turns out that the worst case occurs in Case (ii) with k = 3. For this value of k, it may be verified that B ≥ 0.335". Two steps are missing:
+  - The bound depends on `b₂`, which packing changes. [BFT95, Lemma 2.2] keeps only `B`, `ε = b₁/B` and a height bound, so it does not by itself give the first assertion.
+  - The case analysis is not given.
+
+  The argument would also apply the packing lemma for every `B < 1/3`, beyond the range `B ≤ 67/242` of `KSPacking`. No complete proof of `BFTCaseB` was derived, even from the other two hypotheses.
+
+## IV.11 Files changed by this lane
+
+- `lean/MathProofs/PosetSharedMiddle/ACPP/` (new): `ListExt`, `Fishburn`, `Positions`, `LinExtList`, `CrossProduct`.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/Defs.lean`: docstrings.
+- `lean/MathProofs/PosetSharedMiddle/Main.lean`: imports `ACPP/CrossProduct`; adds `bftCaseDIneq` and `headline_of_kahnLinial_packing_caseB`; updates the module docstring.
+- `CONTENTS.md`: the #318 entry names `headline_of_kahnLinial_packing_caseB` and the three results, and lists the cross product inequality among the results proved.
+- `lean/docs/poset-shared-middle-budget.md`, `preprints/poset-shared-middle-budget/paper.tex` and `paper.pdf`, and `VERIFY-318.md`.
+
+## Appendix K: `Audit318d.lean` (SHA-256 `9401a172b2b7d7e8023bfb9e30fa8d66297fae0999b65455df9cbfeafdd141d9`)
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open PosetSharedMiddle
+#print axioms headline_of_kahnLinial_packing_caseB
+#print axioms headline_of_bft
+#print axioms bftCaseDIneq
+#print axioms bftCrossProduct
+#print axioms crossCount_mul_le
+#print axioms card_bftEvent_eq
+#print axioms card_filter_listExts_split
+#print axioms inter_mem_splits
+#print axioms union_mem_splits
+#print axioms upClosed_of_mem_splits
+#print axioms linExtEquiv
+#print axioms natCard_linExt_eq
+#print axioms LinExt.reverse_take_getElem?
+#print axioms LinExt.drop_getElem?
+#print axioms posCount_cross
+#print axioms rposCount_cross
+#print axioms rposCount_eq_posCount_toDual
+#print axioms posCount_ratio_mono
+#print axioms posCount_zero_eq_add
+#print axioms posCount_one_of_unique
+#print axioms posCount_one_eq_zero
+#print axioms posCount_zero
+#print axioms posCount_succ
+#print axioms fishburn
+#print axioms fishburn_weak
+#print axioms card_strictMaps_mul_le
+#print axioms extCount_mul_choose_le
+#print axioms card_strictMaps_le
+#print axioms extCount_eq_sum
+#print axioms extCount_pos
+#print axioms card_filter_listExts
+#print axioms card_filter_listExts_toDual
+#print axioms headline_of_cited
+#print axioms components
+#check @headline_of_kahnLinial_packing_caseB
+#check @headline_of_bft
+#check @bftCaseDIneq
+#check @bftCrossProduct
+#check @crossCount_mul_le
+#check @fishburn
+#check @fishburn_weak
+#check @posCount_ratio_mono
+#check @posCount_cross
+#check @rposCount_cross
+#print BFTCrossProduct
+#print bftP
+#print prob
+#print LinExt
+#print KahnLinial
+#print KSPacking
+#print BFTCaseB
+```
+
+## Appendix L: `Neg318d.lean` (SHA-256 `4b7d1187ad98ddae95bffd419d65ad2449cdbc2b4cfc24141d8cc84e8a27a4e2`)
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open PosetSharedMiddle
+axiom neg_packing : KSPacking
+theorem neg_caseB : BFTCaseB := sorry
+theorem neg_headline (h : KahnLinial) : Headline :=
+  headline_of_kahnLinial_packing_caseB h neg_packing neg_caseB
+#print axioms neg_headline
+#print axioms headline_of_kahnLinial_packing_caseB
 ```
