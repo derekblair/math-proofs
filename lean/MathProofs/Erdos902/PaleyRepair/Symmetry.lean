@@ -105,6 +105,18 @@ structure Auto where
   hT : ∀ x y, T (σ x) (σ y) ↔ T x y
   hA : ∀ x, InA (σ x) ↔ InA x
 
+/-- The inverse automorphism. -/
+def Auto.symm (a : Auto) : Auto where
+  σ := a.σ.symm
+  hT x y := by
+    have h := a.hT (a.σ.symm x) (a.σ.symm y)
+    simp only [Equiv.apply_symm_apply] at h
+    exact h.symm
+  hA x := by
+    have h := a.hA (a.σ.symm x)
+    simp only [Equiv.apply_symm_apply] at h
+    exact h.symm
+
 /-- The multiplier by a nonzero square, as an automorphism of `T` preserving `A`. -/
 def mulAuto (s : ZMod 67) (hs : s ≠ 0) (hsq : IsSquare s) : Auto where
   σ := mulPerm s hs

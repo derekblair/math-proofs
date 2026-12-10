@@ -15,7 +15,9 @@ import MathProofs.Erdos902.PaleyRepair.Kernel
 * `InA`: the out-neighbourhood `A = N⁺(66)` of the deleted vertex
   (`InA_iff`: `InA x ↔ paley 66 (emb x)`).
 
-Every table is a literal that is re-checked against its definition by the kernel.
+Every table is a literal (printed by `preprints/erdos-902-paley67-repair/lean_literals.py`)
+that is re-checked against its definition by the kernel. `toFS` turns index lists into vertex
+sets.
 -/
 
 namespace PaleyRepair
@@ -195,5 +197,25 @@ theorem InA_iff (x : V) : InA x ↔ paley (66 : ZMod 67) (emb x) := by
     exact ⟨by omega, by rwa [show x.val + (67 - 66) = x.val + 1 by omega]⟩
   · rintro ⟨_, hb⟩
     rwa [show x.val + (67 - 66) = x.val + 1 by omega] at hb
+
+/-! ## Vertex sets from index lists -/
+
+/-- The vertices of `V` whose index occurs in the list `l`. -/
+def toFS (l : List ℕ) : Finset V := Finset.univ.filter fun x => x.val ∈ l
+
+@[simp] theorem mem_toFS {l : List ℕ} {x : V} : x ∈ toFS l ↔ x.val ∈ l := by
+  simp [toFS]
+
+theorem card_toFS {l : List ℕ} (hnd : l.Nodup) (hlt : ∀ i ∈ l, i < 66) :
+    (toFS l).card = l.length := by
+  have h : (toFS l).map Fin.valEmbedding = l.toFinset := by
+    ext i
+    simp only [Finset.mem_map, mem_toFS, Fin.valEmbedding_apply, List.mem_toFinset]
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact hx
+    · intro hi
+      exact ⟨⟨i, hlt i hi⟩, hi, rfl⟩
+  rw [← Finset.card_map Fin.valEmbedding, h, List.toFinset_card_of_nodup hnd]
 
 end PaleyRepair

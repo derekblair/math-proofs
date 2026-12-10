@@ -17,29 +17,11 @@ namespace PaleyRepair
 
 open List
 
-/-- The vertices of `V` whose index occurs in the list `l`. -/
-def toFS (l : List ℕ) : Finset V := Finset.univ.filter fun x => x.val ∈ l
-
-@[simp] theorem mem_toFS {l : List ℕ} {x : V} : x ∈ toFS l ↔ x.val ∈ l := by
-  simp [toFS]
-
-theorem card_toFS {l : List ℕ} (hnd : l.Nodup) (hlt : ∀ i ∈ l, i < 66) :
-    (toFS l).card = l.length := by
-  have h : (toFS l).map Fin.valEmbedding = l.toFinset := by
-    ext i
-    simp only [Finset.mem_map, mem_toFS, Fin.valEmbedding_apply, List.mem_toFinset]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact hx
-    · intro hi
-      exact ⟨⟨i, hlt i hi⟩, hi, rfl⟩
-  rw [← Finset.card_map Fin.valEmbedding, h, List.toFinset_card_of_nodup hnd]
-
 /-- A hole of `T`: a 4-element vertex set with no common dominator. -/
 def IsHole (H : Finset V) : Prop := H.card = 4 ∧ ∀ w, ∃ x ∈ H, ¬ T w x
 
-/-- The holes of `T`, as increasing lists of vertex indices (generated externally and
-re-checked below). -/
+/-- The holes of `T`, as increasing lists of vertex indices (printed by
+`preprints/erdos-902-paley67-repair/lean_literals.py` and re-checked below). -/
 def holeLists : List (List ℕ) := [
   [0, 3, 5, 53], [0, 3, 13, 22], [0, 5, 8, 58], [0, 5, 18, 53], [0, 5, 20, 34], [0, 5, 25, 28],
   [0, 5, 53, 63], [0, 8, 13, 25], [0, 8, 14, 54], [0, 8, 22, 55], [0, 8, 32, 55], [0, 8, 55, 58],

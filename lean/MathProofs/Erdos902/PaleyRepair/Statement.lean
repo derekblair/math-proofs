@@ -40,8 +40,11 @@ def HasSchutte {α : Type*} (k : ℕ) (R : α → α → Prop) : Prop :=
   ∀ s : Finset α, s.card = k → ∃ w, ∀ x ∈ s, R w x
 
 open Classical in
-/-- The arcs `(x, y)` of `R` that are reversed in `S`, i.e. with `S y x`. -/
-noncomputable def reversedArcs {α : Type*} [Fintype α] (R S : α → α → Prop) :
+/-- The arcs `(x, y)` of `R` that are reversed in `S`, i.e. with `S y x`.
+
+It is irreducible so that elaboration never evaluates `Finset.univ` on a product of large
+types; use `mem_reversedArcs`. -/
+@[irreducible] noncomputable def reversedArcs {α : Type*} [Fintype α] (R S : α → α → Prop) :
     Finset (α × α) :=
   Finset.univ.filter fun p => R p.1 p.2 ∧ S p.2 p.1
 
