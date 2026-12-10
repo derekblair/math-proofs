@@ -1,0 +1,11 @@
+# Exact closure of the fixed dimension-34 pilot cohort
+
+This is a verified result for the **same 564 pinned labels** in the earlier conditional-prefix pilot, not the full k=11 case. Labels were selected as two deterministic shuffles for each of 282 sampled block-size types where the unmerged tail envelope did not suffice. There may be equivalent labels under symmetries. Nothing here bounds the untested cases or claims a Lean proof.
+
+Using exact conditional-prefix counts with the earlier shape roster covered 385 of the 564. Three bounded passes targeted replacement shapes reachable from the labels still unresolved and added 84, 107, and 48 certified tail shapes. The same unsplit grouping scheme then covered 492, 533, and 547 labels. Seventeen remained.
+
+For each of those seventeen, first split the coordinates of one homogeneous column type into two nonempty parts, and then regroup at most two collections of the resulting atoms into mixed blocks of size at most six. Atoms maintain their original labels for all first-three counts, but may now occupy separately constrained balanced histogram blocks. This adds exact certificates for every remaining label. The split preserves the original profile, and no coordinate word is identified or deleted. The tail bound depends only on the final balanced block sizes; it is unchanged by the phase rotations within blocks, as in the earlier exact method. The literal check re-enumerates each mixed block by all ternary tuples, rather than using the searcher's unique permutations, rechecks the typed split sizes, and proves the accepted prefix count strictly exceeds the recorded worst suffix envelope in all 564 cases. Thus every suffix of each pinned labeled prefix has a witness.
+
+Run \`bash REPLAY.sh\` to rebuild the prefix and split programs and reproduce every exact profile certificate. The 239 used tail envelopes are listed in \`USED-TAILS.tsv\`; \`bash REPLAY.sh --all-tail\` recomputes all of them independently from the recorded block sizes. This local cohort is not a sample estimate for arbitrary instances. The full dimension-34 case and the general problem remain open in this work.
+
+The exact cold replay completed all 239 selected tail envelopes; its output is stored in ALL-TAILS.log.
