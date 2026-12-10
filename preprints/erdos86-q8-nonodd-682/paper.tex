@@ -1,0 +1,442 @@
+% A non-odd-square 682-edge C4-free subgraph of the 8-cube (PR #293 verified component)
+% Build (offline, as recorded in VERIFY-293.md):
+%   SOURCE_DATE_EPOCH=1796774400 tectonic --only-cached --untrusted paper.tex
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A non-odd-square 682-edge C4-free subgraph of the 8-cube with a kernel-checked certificate},
+  pdfauthor={Derek Blair}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{Q_8}
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\xor}{\oplus}
+% Lean code blocks: typewriter at \small (10pt), ASCII plus math-mode connectives.
+\newenvironment{leancode}{\par\smallskip\begingroup\small\ttfamily\frenchspacing\raggedright\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}\obeylines}{\endgroup\par\smallskip}
+\newcommand{\ind}{\hspace*{2em}}
+\newcommand{\iind}{\hspace*{4em}}
+\newcommand{\caret}{\textasciicircum}
+\newcommand{\AND}{$\wedge$}
+\newcommand{\LE}{$\le$}
+\newcommand{\TO}{$\to$}
+
+\title{A non-odd-square 682-edge $C_4$-free subgraph of the 8-cube,\\ with a kernel-checked certificate}
+\author{Derek Blair}
+\date{December 9, 2026\\[4pt]\small Computer-assisted preprint; finite certificate formalized in Lean 4}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We record an explicit spanning subgraph $G$ of the $8$-dimensional hypercube $\Q$ with $682$ edges and no
+$4$-cycle. Its minimum degree is $5$, and exactly $12$ of the $1792$ coordinate squares of $\Q$ meet it in exactly
+two edges; in particular $G$ is not odd-square. The value $682$ equals the best known lower bound for
+$\ex(\Q,C_4)$, whose best known upper bound is $683$ (Zhou et al.). That lower bound was obtained from
+odd-square edge sets (Minamoto). We also record two further $682$-edge $C_4$-free subgraphs
+of $\Q$ that are not odd-square. Each is obtained from $G$ by one edge insertion and one edge deletion. Together
+with $G$ they are pairwise non-isomorphic. All of these finite properties, as stated in Section~\ref{sec:lean}, are
+certified in Lean~4 (v4.35.0, with Mathlib) by kernel evaluation (\texttt{decide +kernel}). The certificate uses no
+\texttt{sorry} and only the standard axioms. We make no claim about whether $\ex(\Q,C_4)$ equals $682$ or $683$,
+no claim about the asymptotic Erd\H{o}s problem \#86, and no priority claim.
+\end{abstract}
+
+\section{Introduction}
+
+Let $Q_n$ be the $n$-dimensional hypercube graph, with $2^n$ vertices and $n2^{n-1}$ edges, and let $\ex(Q_n,C_4)$ be
+the maximum number of edges of a subgraph of $Q_n$ with no $4$-cycle. Erd\H{o}s asked whether every subgraph of $Q_n$
+with at least $(\frac12+o(1))\,n2^{n-1}$ edges contains a $C_4$ \cite{bloom86}. This question is still open, and this
+note does not address it.
+
+In dimension eight, Zhou, Ma, Yang, Ren, Yang and Li give computer-assisted proofs that
+$\ex(Q_7,C_4)=304$ and $682\le \ex(\Q,C_4)\le 683$ \cite{zhou}. Minamoto \cite{minamoto} studies \emph{odd-square}
+edge sets, which meet every $4$-cycle of $Q_n$ in exactly one or three edges. Such a set is automatically $C_4$-free.
+Minamoto proves that the maximum size of an odd-square edge set of $\Q$ is $682$, which gives the lower bound
+$\ex(\Q,C_4)\ge 682$.
+
+This note records an explicit $682$-edge $C_4$-free subgraph of $\Q$ that is \emph{not} odd-square, together with
+two variants, and a machine-checked certificate of their stated finite properties. The witness shows that the
+known lower bound $682$ is also attained outside the odd-square class. It does not bear on the open case $683$.
+
+\paragraph{Provenance and scope.}
+The witnesses were produced in the research branch of math-proofs pull request \#293
+(\nolinkurl{research/erdos86-affine-seed-stability/q8-finite/NONODD-682.md} and
+\nolinkurl{research/erdos86-affine-seed-stability/q8-facet-local/README.md}). That pull request also contains
+other material: asymptotic
+construction barriers for Erd\H{o}s \#86 (affine, quadratic, Fourier-spectral and block Hamming-weight edge rules)
+and many computer-assisted exclusions of restricted classes of hypothetical $683$-edge graphs. That material is
+\emph{not} formalized in Lean and is \emph{not} claimed in this note. The results stated here are exactly the finite
+facts certified by the two Lean modules described in Section~\ref{sec:lean}. A few elementary bridging steps are
+done by hand and labelled as such, and some additional counts were checked by an independent script and are
+labelled as computed.
+
+\section{Setup}\label{sec:setup}
+
+Identify the vertex set $\{0,1\}^8$ of $\Q$ with $\{0,1,\dots,255\}$ via $x=\sum_{d=0}^{7}x_d2^d$. Write $e_d=2^d$
+and $x\xor y$ for bitwise exclusive or. The edges of $\Q$ are the pairs $\{x,x\xor e_d\}$; such an edge has
+\emph{direction} $d\in\{0,\dots,7\}$. Throughout, a graph $G\subseteq\Q$ means a spanning subgraph, that is, a set
+of edges of $\Q$.
+
+\begin{definition}
+For distinct directions $i,j$ and a vertex $x$, the \emph{coordinate square} $S(x;i,j)$ is the $4$-cycle
+$x,\ x\xor e_i,\ x\xor e_i\xor e_j,\ x\xor e_j$ of $\Q$. Its \emph{canonical corner} is the unique vertex of the
+square whose bits $i$ and $j$ are both $0$. Every square therefore has exactly one representation $S(x;i,j)$ with
+$i<j$ and $x_i=x_j=0$, and $\Q$ has $\binom82\cdot2^6=1792$ coordinate squares. For $G\subseteq \Q$ let
+$s_G(S)\in\{0,1,2,3,4\}$ be the number of edges of $S$ that lie in $G$. The square $S$ is \emph{even} for $G$ if
+$s_G(S)$ is even, and $G$ is \emph{odd-square} if no square is even.
+\end{definition}
+
+\begin{lemma}\label{lem:c4}
+Every $4$-cycle of $Q_n$ is the edge set of a coordinate square. Hence $G\subseteq Q_n$ is $C_4$-free if and only if
+$s_G(S)\le 3$ for every coordinate square $S$, and every odd-square $G$ is $C_4$-free.
+\end{lemma}
+
+\begin{proof}
+Let $v_0v_1v_2v_3v_0$ be a $4$-cycle, and let $d_k$ be the direction of the edge $v_{k-1}v_k$ (indices mod $4$).
+Then $e_{d_1}\xor e_{d_2}\xor e_{d_3}\xor e_{d_4}=0$, so every direction occurs an even number of times among
+$d_1,\dots,d_4$. Consecutive directions differ, since otherwise a vertex would repeat. Hence $d_1=d_3=i$ and
+$d_2=d_4=j$ with $i\ne j$, and the cycle is $S(v_0;i,j)$. The other two statements follow.
+\end{proof}
+
+\paragraph{Encoding by vertex masks.}
+A graph $G\subseteq\Q$ is encoded by a \emph{mask} $M:\{0,\dots,255\}\to\{0,\dots,255\}$. Bit $d$ of $M(x)$ is $1$
+exactly when the edge $\{x,x\xor e_d\}$ is in $G$. A mask describes an undirected graph exactly when it is
+\emph{consistent}, that is, when bit $d$ of $M(x)$ equals bit $d$ of $M(x\xor e_d)$ for all $x$ and $d$. Then
+$\deg_G(x)$ is the number of one bits of $M(x)$, and $|E(G)|=\frac12\sum_x\deg_G(x)$.
+
+\section{Results}\label{sec:results}
+
+Let $G$ be the graph whose mask is the table in Appendix~\ref{app:masks}. This is the array \texttt{edgeMasks} of
+the Lean module and the edge list \texttt{NONODD-682.json} of the research branch; Section~\ref{sec:replay}
+records the check that the two encode the same edge set. Define the two variants
+\[
+  G_A = G + \{145,147\} - \{19,147\},\qquad G_B = G + \{145,147\} - \{17,145\}.
+\]
+The inserted edge $\{145,147\}$ has direction $1$, and the deleted edges have direction $7$. On masks, $G_A$
+changes the entries at vertices $19,145,147$ to $75,219,62$, and $G_B$ changes the entries at $17,145,147$ to
+$54,91,190$. These are the definitions \texttt{maskA} and \texttt{maskB} of the Lean module.
+
+\begin{theorem}[base witness]\label{thm:base}
+The graph $G$ has the following properties.
+\begin{enumerate}
+\item[(a)] $G$ has exactly $682$ edges.
+\item[(b)] $G$ contains no $4$-cycle.
+\item[(c)] Every vertex of $G$ has degree at least $5$.
+\item[(d)] Of the $1792$ coordinate squares of $\Q$, exactly $295$, $12$ and $1485$ meet $G$ in one, two and three
+edges, respectively. No square meets $G$ in zero or four edges.
+\item[(e)] In particular, $G$ is not odd-square: it has exactly $12$ even squares.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[two variants]\label{thm:variants}
+Each of $G_A$ and $G_B$ has the following properties.
+\begin{enumerate}
+\item[(a)] It has exactly $682$ edges and contains no $4$-cycle.
+\item[(b)] Exactly $12$ coordinate squares meet it in exactly two edges, so it is not odd-square.
+\item[(c)] Its degree histogram is: one vertex of degree $4$, $170$ of degree $5$ and $85$ of degree $6$.
+\end{enumerate}
+Moreover, consider the number $\sigma$ of vertices of degree $5$ whose five neighbours are four vertices of degree $5$
+and one of degree $6$. Then $\sigma(G_A)=3$ and $\sigma(G_B)=4$.
+\end{theorem}
+
+\begin{corollary}\label{cor:noniso}
+The graphs $G$, $G_A$ and $G_B$ are pairwise non-isomorphic as abstract graphs.
+\end{corollary}
+
+\begin{proof}
+The minimum degree is an isomorphism invariant. It equals $5$ for $G$ by Theorem~\ref{thm:base}(c) and $4$ for
+$G_A$ and $G_B$ by Theorem~\ref{thm:variants}(c). The count $\sigma$ is also an isomorphism invariant, and
+$\sigma(G_A)=3\ne4=\sigma(G_B)$.
+\end{proof}
+
+\begin{remark}[computed, not formalized]\label{rem:computed}
+An independent script (Section~\ref{sec:replay}) computes the following further facts. $G$ has exactly $172$
+vertices of degree $5$ and $84$ of degree $6$. Its numbers of edges in directions $0,\dots,7$ are $85$, $85$,
+$87$, $81$, $85$, $85$, $89$ and $85$.
+Its $12$ even squares are all two-edge squares that use direction~$1$. In ten of them the two edges are adjacent,
+and in two they are opposite. Both $G_A$ and $G_B$ have square histogram $\{1\colon295,\ 2\colon12,\ 3\colon1485\}$.
+For all three graphs, no two vertices have two common neighbours, which re-checks (b) of both theorems directly
+from the definition of a $4$-cycle. The Lean certificate states the minimum degree of $G$ and its degree sum, but
+not its full degree histogram, and it does not state the one- and three-edge square counts of $G_A$ and $G_B$.
+\end{remark}
+
+\section{How the witness was found}\label{sec:construction}
+
+This section records the provenance described in the research branch. It is not needed for the verification:
+Theorems~\ref{thm:base} and~\ref{thm:variants} are checked directly on the explicit masks.
+
+Split $\Q$ along a direction $k$ into two parallel copies $A,B$ of $Q_7$ (the facets $x_k=0$ and $x_k=1$),
+joined by the $128$ edges of direction $k$, called the \emph{connector}. Fix the edge sets of both facets,
+each $C_4$-free. A crossing square, with directions $k$ and $j\ne k$, projects to an edge $uv$ of $Q_7$. It is full
+exactly when $uv$ is present in both facets and both connector edges at $u$ and $v$ are present. So the admissible
+connector vertex sets are exactly the independent sets of the graph $A\cap B$ on $V(Q_7)$, formed by the edges
+present in both facets. Since $Q_7$ is bipartite, K\"onig's theorem gives the maximum number of connector edges as
+$128-\nu(A\cap B)$, where $\nu$ is the matching number. Different maximum independent sets give different
+optimal connectors with the same facets.
+
+The research branch starts from the four $682$-edge odd-square edge sets cited by Minamoto \cite{minamoto},
+adapted from his MIT-licensed data. A \emph{single-vertex gauge move} toggles all eight cube edges at a vertex.
+Each square through that vertex contains exactly two of those edges, so the move preserves odd-square parity.
+It changes the edge count by $8-2\deg(v)$, so it preserves the count exactly when $\deg(v)=4$. The four seeds
+generate $49$ odd-square $682$-edge graphs under such moves. The branch takes one of them, $G_0$ (state $29$ in its
+ordering), and splits it along direction $k=1$. Choosing a different maximum independent set changes one connector
+edge: delete $\{145,147\}$ and insert $\{17,19\}$, both of direction~$1$. The result is $G$. Equivalently,
+$G_0=G-\{17,19\}+\{145,147\}$. The independent script confirms that this $G_0$ has $682$ edges and is odd-square,
+with square histogram $\{1\colon301,\ 3\colon1491\}$. Re-running the branch's two generation scripts on a scratch
+copy reproduces its file \texttt{NONODD-682.json} byte for byte.
+
+\begin{proposition}[why the swap leaves the odd-square class]\label{prop:parity}
+Let $G_0\subseteq\Q$ be odd-square. Let $G$ agree with $G_0$ on both facets perpendicular to a direction $k$, and
+let $C_0\ne C$ be the connector vertex sets of $G_0$ and $G$. If $|C|=|C_0|\ne 64$, then $G$ is not odd-square.
+\end{proposition}
+
+\begin{proof}
+Squares inside a facet are unchanged and odd. For a crossing square over the $Q_7$-edge $uv$, write $a,b\in\{0,1\}$
+for the presence of the two facet edges over $uv$ and $c$ for the indicator of the connector set. The square has
+$a+b+c(u)+c(v)$ edges, so the square is odd if and only if $c(u)\xor c(v)=1\xor a\xor b$. If all crossing squares are
+odd, this prescribes $c(u)\xor c(v)$ on every edge of the connected graph $Q_7$. So there are at most two such
+$c$, and they are complementary. $C_0$ is one of them, so the other is its complement, of size $128-|C_0|\ne|C_0|$.
+Since $C\ne C_0$ and $|C|=|C_0|$, some crossing square is even for $G$.
+\end{proof}
+
+Here $k=1$ and both graphs have $85$ edges of direction $1$, so $|C|=|C_0|=85\ne64$. This agrees with
+Remark~\ref{rem:computed}, where all $12$ even squares of $G$ are crossing squares for direction~$1$. The variants
+come from an exact one-facet search with connector re-optimization, which found two further labelled $682$-edge
+graphs. The research branch also reports exhaustive local searches around these states, with no $683$-edge graph
+found. Those searches are not part of this note's claims.
+
+\section{The formal certificate}\label{sec:lean}
+
+The certificate consists of two Lean~4 \cite{lean4} modules from pull request \#293:
+\begin{itemize}
+\item \nolinkurl{lean/MathProofs/Erdos86/NonOdd682.lean} (90 lines);
+\item \nolinkurl{lean/MathProofs/Erdos86/NonOddVariants.lean} (77 lines).
+\end{itemize}
+They are built against Mathlib \cite{mathlib}, but they use only
+core list and natural-number functions. In the listings below, the Unicode connectives of the source are typeset as
+$\wedge$, $\le$ and $\to$. Everything else is verbatim.
+
+\paragraph{Definitions (base module).} With \texttt{edgeMasks} the $256$-entry array of Appendix~\ref{app:masks}:
+\begin{leancode}
+def bit (x d : Nat) : Nat := (x / 2 \caret{} d) \% 2
+def step (x d : Nat) : Nat :=
+\ind if bit x d = 0 then x + 2 \caret{} d else x - 2 \caret{} d
+def edge (x d : Nat) : Nat := bit (edgeMasks[x]!) d
+def degree (x : Nat) : Nat := ((List.range 8).map (edge x)).sum
+def square (x i j : Nat) : Nat :=
+\ind edge x i + edge x j + edge (step x i) j + edge (step x j) i
+def directions : List Nat := List.range 8
+def vertices : List Nat := List.range 256
+def canonical (x i j : Nat) : Bool := decide (i < j \AND{} bit x i = 0 \AND{} bit x j = 0)
+def starOK (x : Nat) : Bool :=
+\ind decide (5 \LE{} degree x) \&\&
+\iind directions.all (fun i => decide (edge x i = edge (step x i) i))
+def squaresOK (x : Nat) : Bool :=
+\ind directions.all (fun i => directions.all (fun j =>
+\iind if canonical x i j then decide (square x i j < 4) else true))
+def squareCounts (x : Nat) : List Nat :=
+\ind directions.flatMap (fun i =>
+\iind (directions.filter (canonical x i)).map (square x i))
+def allCounts : List Nat := vertices.flatMap squareCounts
+\end{leancode}
+Here \texttt{bit x d} is the bit $x_d$, \texttt{step x d} is $x\xor e_d$, \texttt{edge x d} is the indicator of the
+edge $\{x,x\xor e_d\}$, and \texttt{square x i j} is $s_G(S(x;i,j))$. The function \texttt{canonical} selects the
+canonical corner, so \texttt{allCounts} lists $s_G(S)$ once for each of the $1792$ coordinate squares.
+
+\paragraph{Theorems (base module).} The base module proves the following three theorems.
+\begin{leancode}
+theorem certified :
+\ind vertices.all starOK = true \AND{}
+\ind vertices.all squaresOK = true \AND{}
+\ind (vertices.map degree).sum = 1364 \AND{}
+\ind (allCounts.filter (fun a => a == 1)).length = 295 \AND{}
+\ind (allCounts.filter (fun a => a == 2)).length = 12 \AND{}
+\ind (allCounts.filter (fun a => a == 3)).length = 1485 := by
+\ind decide +kernel
+\vspace{3pt}
+theorem degree\_ge\_five \{x : Nat\} (hx : x < 256) : 5 \LE{} degree x
+\vspace{3pt}
+theorem square\_free \{x i j : Nat\} (hx : x < 256)
+\ind (hi : i < 8) (hj : j < 8) (hij : i < j)
+\ind (hxi : bit x i = 0) (hxj : bit x j = 0) : square x i j < 4
+\end{leancode}
+The last two theorems are derived from \texttt{certified} by ordinary tactic proofs. Both modules set
+\texttt{maxRecDepth 100000} and \texttt{maxHeartbeats 0} for the kernel computations. These options affect resource
+limits only.
+
+\paragraph{Variant module.}
+It defines \texttt{maskA} and \texttt{maskB} as above. It defines mask-parametric versions \texttt{edgeFor},
+\texttt{degreeFor}, \texttt{squareFor} and \texttt{squareCountsFor} of the base functions, with the same
+\texttt{canonical} enumeration. It also defines \texttt{exactDegree m d}, the number of vertices of degree $d$,
+\texttt{neighborDegree m v k}, the number of neighbours of $v$ of degree $k$, and \texttt{degreeSignature}, the
+count $\sigma$ of Theorem~\ref{thm:variants}. It proves, all by \texttt{decide +kernel}:
+\begin{leancode}
+def properties (m : Nat \TO{} Nat) : Prop :=
+\ind vertices.all (fun v =>
+\iind directions.all (fun d =>
+\iind\ind decide (edgeFor m v d = edgeFor m (step v d) d))) = true \AND{}
+\ind (vertices.map (degreeFor m)).sum = 1364 \AND{}
+\ind exactDegree m 4 = 1 \AND{} exactDegree m 5 = 170 \AND{} exactDegree m 6 = 85 \AND{}
+\ind (squareCountsFor m).all (fun k => decide (k < 4)) = true \AND{}
+\ind ((squareCountsFor m).filter (fun k => decide (k = 2))).length = 12
+\vspace{3pt}
+theorem properties\_A : properties maskA
+theorem properties\_B : properties maskB
+theorem signature\_A : degreeSignature maskA = 3
+theorem signature\_B : degreeSignature maskB = 4
+\end{leancode}
+
+\paragraph{From the Lean statements to Theorems~\ref{thm:base} and~\ref{thm:variants}.}
+Through \texttt{starOK}, the first conjunct of \texttt{certified} states that every vertex has degree at least
+$5$ and that every mask is consistent. The first conjunct of \texttt{properties} states consistency. So the masks
+encode undirected graphs. The degree sum $1364$ gives $682$ edges. \texttt{square\_free} (respectively the
+\texttt{all (k < 4)} conjunct) says that no coordinate square is full, which by Lemma~\ref{lem:c4} is
+$C_4$-freeness. \texttt{degree\_ge\_five} is Theorem~\ref{thm:base}(c). The three counts in \texttt{certified}
+are the square counts of Theorem~\ref{thm:base}(d). Since $295+12+1485=1792$ is the length of
+\texttt{allCounts}, no square meets $G$ in zero edges. This length count is an elementary fact about the
+enumeration and is not itself a conjunct of the Lean statement. The \texttt{exactDegree} conjuncts give the full
+degree histogram of the variants, since $1+170+85=256$, and the \texttt{signature} theorems give
+$\sigma(G_A)=3$ and $\sigma(G_B)=4$. Lemma~\ref{lem:c4}, the identification of the masks with the stated edge sets,
+and Corollary~\ref{cor:noniso} are proved by hand in this note.
+
+\section{Verification summary}\label{sec:replay}
+
+The following was carried out on 2026-12-09 by an independent verification lane on a Linux build machine, at the
+pull-request head \texttt{2b3291c98307cbf6dc7bf83d615204fcc94be087}. The full record, with commands, exit codes
+and log excerpts, is \texttt{VERIFY-293.md} at the repository root of that pull request.
+
+\begin{itemize}
+\item \textbf{Toolchain.} Lean (version 4.35.0, commit \texttt{eb6cafb}), as pinned by \texttt{lean/lean-toolchain},
+with Mathlib at the pinned revision \texttt{56a0058}. The Mathlib build products came from the local Mathlib cache,
+and Mathlib was not rebuilt.
+\item \textbf{Fresh builds.} Starting from a worktree with no build directory, \texttt{lake build} compiled
+\texttt{MathProofs.Erdos86.NonOdd682} (exit 0) and \texttt{MathProofs.Erdos86.NonOddVariants} (exit 0). A second,
+independent compile of both modules with \texttt{lean -o} into an empty output directory also exited 0.
+\item \textbf{Axioms.} The output of \texttt{\#print axioms} is shown in Table~\ref{tab:axioms}. A sweep of all
+$36$ constants of the two modules finds no axiom other than the three standard ones (\texttt{propext},
+\texttt{Classical.choice}, \texttt{Quot.sound}). It also finds no \texttt{axiom}, \texttt{opaque},
+\texttt{unsafe} or \texttt{partial} declaration.
+\item \textbf{Source scan.} The two modules and the changed \texttt{lean/Main.lean} contain no \texttt{sorry},
+\texttt{admit}, \texttt{native\_decide} or \texttt{axiom}. The kernel computations use \texttt{decide +kernel},
+which needs no axiom beyond those listed. In contrast, \texttt{native\_decide} would add \texttt{Lean.ofReduceBool}.
+\item \textbf{Kernel replay.} \texttt{leanchecker} replays both compiled modules and exits 0. A negative control,
+asking it to check a nonexistent module, exits 1.
+\item \textbf{Independent replay.} A standalone Python script, separate from the research-branch verifiers,
+decodes the Lean masks. It checks that they equal the research branch's JSON edge lists for $G$, $G_A$ and $G_B$.
+It recomputes every quantity in Theorems~\ref{thm:base} and~\ref{thm:variants}, including $C_4$-freeness by
+common-neighbour counts. A second script checks the further facts of Remark~\ref{rem:computed} and
+Section~\ref{sec:construction}, and compares the mask table of Appendix~\ref{app:masks} with the Lean source. All checks
+pass.
+\item \textbf{Main module.} The changed \texttt{lean/Main.lean} imports both modules. Its $102$ local library
+imports were built one module at a time, and then \texttt{lake build +Main} compiled it. All $103$ builds exited 0.
+The \texttt{mathproofs} executable was not linked locally; the continuous-integration run for this head linked it.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Module & Theorem & \texttt{\#print axioms} output\\
+\midrule
+\texttt{NonOdd682} & \texttt{certified} & \texttt{[propext]}\\
+ & \texttt{degree\_ge\_five} & \texttt{[propext, Quot.sound]}\\
+ & \texttt{square\_free} & \texttt{[propext, Quot.sound]}\\
+\texttt{NonOddVariants} & \texttt{properties\_A} & \texttt{[propext]}\\
+ & \texttt{properties\_B} & \texttt{[propext]}\\
+ & \texttt{signature\_A} & \texttt{[propext]}\\
+ & \texttt{signature\_B} & \texttt{[propext]}\\
+\bottomrule
+\end{tabular}
+\caption{Axiom dependencies reported by Lean~4.35.0 for every theorem of the certificate. The output is identical
+in the \texttt{lake build} log, in the independent compile and in a separate audit file.}
+\label{tab:axioms}
+\end{table}
+
+\paragraph{Trust base.} The certificate is trusted to the extent of the Lean~4 kernel's evaluation of closed
+Boolean and natural-number terms, plus the elementary bridging steps stated by hand above. Those steps are
+Lemma~\ref{lem:c4}, the reading of masks as edge sets, the count of $1792$ squares and Corollary~\ref{cor:noniso}.
+The Lean statements concern the encoded masks. They are not phrased with Mathlib's \texttt{SimpleGraph} or
+hypercube API.
+
+\section{Scope}\label{sec:scope}
+
+This note proves the existence of three explicit, pairwise non-isomorphic, non-odd-square $C_4$-free subgraphs of
+$\Q$ with $682$ edges, with the properties stated in Theorems~\ref{thm:base} and~\ref{thm:variants}. It does
+\emph{not} decide whether $\ex(\Q,C_4)$ is $682$ or $683$. It does not prove any upper bound, and it does not
+address the asymptotic question of Erd\H{o}s \#86. It does not claim that these graphs are the first non-odd-square
+$682$-edge examples. The other results of pull request \#293 are outside the scope of this note and of its
+Lean certificate.
+
+\begin{thebibliography}{9}
+\bibitem{bloom86}
+T.~F. Bloom, \emph{Erd\H{o}s Problem \#86}, \url{https://www.erdosproblems.com/86}, accessed 2026-12-09.
+
+\bibitem{minamoto}
+M.~Minamoto, \emph{C4-free subgraphs of the hypercubes Q6, Q7, and Q8: odd squares, fully frustrated models, and
+computational structure}, arXiv:2603.29127v5, 2026.
+
+\bibitem{zhou}
+Z.~Zhou, H.~Ma, R.~Yang, T.~Ren, K.~Yang and S.~Li, \emph{The extremal number $\ex(Q_7,C_4)$ and further bounds for
+$C_4$-free hypercube subgraphs}, arXiv:2611.27284v2, 2026.
+
+\bibitem{lean4}
+L.~de Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: Automated Deduction --
+CADE 28, Lecture Notes in Computer Science 12699, Springer, 2021, 625--635.
+
+\bibitem{mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020, 367--381.
+\end{thebibliography}
+
+\appendix
+\section{The mask table of \texorpdfstring{$G$}{G}}\label{app:masks}
+
+Row $r$ lists $M(r),M(r+1),\dots,M(r+15)$. Bit $d$ of $M(x)$ indicates the edge $\{x,x\xor 2^d\}$. This is the
+array \texttt{edgeMasks} of \texttt{NonOdd682.lean} (SHA-256 of the source file
+\texttt{39e2c254\ldots 695a}). The research-branch edge list \texttt{NONODD-682.json} has SHA-256
+\texttt{02e5acdb\ldots 4b48}.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{r|*{16}{r}}
+\toprule
+$r$ & $+0$ & $+1$ & $+2$ & $+3$ & $+4$ & $+5$ & $+6$ & $+7$ & $+8$ & $+9$ & $+10$ & $+11$ & $+12$ & $+13$ & $+14$ & $+15$\\
+\midrule
+  0 & 187 & 93 & 87 & 233 & 187 & 229 & 175 & 121 & 238 & 126 & 103 & 159 & 93 & 229 & 220 & 236 \\
+ 16 & 188 & 182 & 181 & 203 & 87 & 237 & 175 & 217 & 236 & 244 & 229 & 125 & 119 & 79 & 158 & 174 \\
+ 32 & 167 & 93 & 87 & 109 & 252 & 126 & 252 & 246 & 181 & 171 & 117 & 159 & 95 & 171 & 206 & 246 \\
+ 48 & 167 & 249 & 123 & 205 & 87 & 185 & 123 & 157 & 115 & 175 & 190 & 122 & 179 & 79 & 206 & 122 \\
+ 64 & 143 & 243 & 126 & 94 & 189 & 219 & 189 & 199 & 121 & 227 & 217 & 63 & 234 & 122 & 123 & 199 \\
+ 80 & 143 & 181 & 179 & 245 & 126 & 118 & 179 & 207 & 219 & 227 & 118 & 214 & 234 & 242 & 151 & 47 \\
+ 96 & 159 & 107 & 234 & 218 & 103 & 217 & 227 & 217 & 188 & 188 & 217 & 189 & 117 & 175 & 241 & 79 \\
+112 & 151 & 107 & 110 & 118 & 229 & 59 & 229 & 159 & 211 & 63 & 190 & 214 & 179 & 237 & 87 & 237 \\
+128 & 199 & 117 & 63 & 241 & 220 & 188 & 213 & 121 & 214 & 118 & 79 & 179 & 109 & 207 & 229 & 155 \\
+144 & 199 & 217 & 250 & 188 & 63 & 219 & 242 & 182 & 183 & 157 & 203 & 93 & 110 & 110 & 227 & 183 \\
+160 & 219 & 59 & 110 & 110 & 218 & 122 & 151 & 175 & 220 & 252 & 93 & 249 & 63 & 205 & 183 & 217 \\
+176 & 214 & 214 & 47 & 235 & 117 & 159 & 125 & 235 & 115 & 151 & 218 & 94 & 241 & 109 & 248 & 124 \\
+192 & 250 & 238 & 63 & 87 & 242 & 188 & 206 & 252 & 121 & 219 & 249 & 55 & 242 & 122 & 123 & 143 \\
+208 & 244 & 238 & 244 & 186 & 63 & 87 & 206 & 186 & 182 & 188 & 118 & 252 & 221 & 215 & 221 & 47 \\
+224 & 229 & 59 & 229 & 215 & 111 & 243 & 158 & 174 & 231 & 219 & 230 & 230 & 61 & 243 & 189 & 79 \\
+240 & 235 & 117 & 47 & 117 & 235 & 31 & 214 & 230 & 237 & 55 & 237 & 227 & 222 & 222 & 87 & 227 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The variants differ from this table only at
+$M_A(19)=75$, $M_A(145)=219$, $M_A(147)=62$ and $M_B(17)=54$, $M_B(145)=91$, $M_B(147)=190$.
+
+\end{document}
