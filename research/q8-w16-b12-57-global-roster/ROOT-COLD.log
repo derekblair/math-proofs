@@ -1,0 +1,27 @@
+bases.py: OK
+decoder.py: OK
+next75.py: OK
+parity57.py: OK
+pilot.py: OK
+rooted.py: OK
+roster.py: OK
+sizing.py: OK
+markers.in: OK
+even16-pair.out: OK
+next75.log: OK
+revised.log: OK
+roster.log: OK
+tranche2.log: OK
+tranche3.log: OK
+PROOF.md: OK
+replay.sh: OK
+Whole-cube parity-preserving, focal-axis-preserving ordered-or-swap classes 84
+P2-impossible 8 0 [0, 1, 5, 9, 13, 54, 56, 61]
+affine-empty 4 243336 [6, 55, 59, 67]
+necessary-filter 12 73276 [7, 12, 17, 19, 20, 24, 29, 40, 70, 71, 73, 81]
+no-crossings 10 20580 [10, 21, 22, 26, 31, 39, 77, 79, 83, 86]
+terminal-excluded 1 1116 [82]
+unresolved 26 227694 [2, 3, 4, 8, 11, 14, 15, 16, 23, 25, 28, 30, 58, 60, 62, 63, 65, 66, 68, 69, 72, 74, 75, 76, 80, 90]
+zero-rooted-stems 31 0 [18, 27, 32, 33, 34, 35, 36, 37, 38, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 57, 64, 78, 84, 85, 87, 88, 89, 91]
+unresolved descending [(16600, 75), (16600, 25), (13544, 63), (13544, 58), (13544, 4), (12336, 30), (10008, 80), (9960, 62), (9960, 15), (9366, 76), (9068, 68), (7988, 72), (7794, 69), (7794, 11), (7794, 3), (7272, 65), (7200, 23), (5952, 60), (5952, 2), (5616, 66), (5616, 8), (5196, 16), (5166, 74), (4812, 28), (4812, 14), (4200, 90)]
+ID75 bounded sizing only 8 [(0, 2, 876), (2, 2, 1304), (4, 2, 2478), (6, 2, 1392), (8, 2, 2250)] rep raw 8300

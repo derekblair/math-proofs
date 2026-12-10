@@ -1,0 +1,43 @@
+audit.py: OK
+base-field.py: OK
+gen.py: OK
+sharp-fast.py: OK
+star-control.py: OK
+local-capped.js: OK
+fixed-inputs.json: OK
+repairs.json: OK
+admissible-control.log: OK
+audit.log: OK
+field.log: OK
+planted-rerun.log: OK
+visible.log: OK
+shards/000-016.log: OK
+shards/016-048.log: OK
+shards/048-080.log: OK
+shards/080-112.log: OK
+shards/112-144.log: OK
+shards/144-176.log: OK
+shards/176-208.log: OK
+shards/208-240.log: OK
+shards/240-272.log: OK
+shards/272-304.log: OK
+shards/304-336.log: OK
+shards/336-368.log: OK
+shards/368-400.log: OK
+shards/400-432.log: OK
+shards/432-464.log: OK
+shards/464-496.log: OK
+shards/496-528.log: OK
+shards/528-545.log: OK
+PROOF.md: OK
+replay.sh: OK
+generate.sh: OK
+literal planted partial star assignments 34424 strict over every singleton extension 346 visible centers 70 other centers 491
+conditional integer row controls 1000
+1 {"total":1,"E41":1,"baseMasks":256,"chordMasks":256,"degreeChecks":7858,"survivors":2689,"sat":256,"recursion":559385}
+full visible-field profiles 2689 545 Counter({8: 357, 7: 97, 9: 91})
+exact full relative partition 545 519 26 all drops [(0, 'EMPTY-DOMAIN'), (94, 'EMPTY-DOMAIN'), (127, 'EMPTY-DOMAIN'), (137, 'EMPTY-DOMAIN'), (144, 'EMPTY-DOMAIN'), (172, 'EMPTY-DOMAIN'), (190, 'EMPTY-DOMAIN'), (201, 'EMPTY-DOMAIN'), (208, 'EMPTY-DOMAIN'), (226, 'EMPTY-DOMAIN'), (245, 'EMPTY-DOMAIN'), (252, 'EMPTY-DOMAIN'), (253, 'EMPTY-DOMAIN'), (257, 'EMPTY-DOMAIN'), (285, 'EMPTY-DOMAIN'), (290, 'EMPTY-DOMAIN'), (323, 'EMPTY-DOMAIN'), (331, 'EMPTY-DOMAIN'), (334, 'EMPTY-DOMAIN'), (337, 'EMPTY-DOMAIN'), (358, 'EMPTY-DOMAIN'), (377, 'EMPTY-DOMAIN'), (419, 'EMPTY-DOMAIN'), (444, 'EMPTY-DOMAIN'), (497, 'EMPTY-DOMAIN'), (516, 'EMPTY-DOMAIN')]
+drop reason counts [('EMPTY-DOMAIN', 26)]
+drop witnesses [(0, (16, 21)), (94, (3, 5, 6, 18)), (127, (16, 21)), (137, (16, 21)), (144, (16, 21)), (172, (16, 21)), (190, (16, 21)), (201, (16, 21)), (208, (3, 5, 6, 18)), (226, (16, 21)), (245, (16, 21)), (252, (16, 21)), (253, (16, 21)), (257, (16, 21)), (285, (16, 21)), (290, (3, 18)), (323, (16, 21)), (331, (3, 18)), (334, (3, 18)), (337, (16, 21)), (358, (16, 21)), (377, (16, 21)), (419, (16, 21)), (444, (16, 21)), (497, (16, 21)), (516, (16, 21))]
+byte-open exact option columns 313 648 integer rows 819 1106 bytes 58261853 sha ac60a128691c0102b06a0767dafe67269792da3ebe755a82aad70920827c38ec
+cold pilot digest within full f2a4f6cf698d1202f633c7d4478decbfd69810e2b9962940f2cc569a90171bf1
