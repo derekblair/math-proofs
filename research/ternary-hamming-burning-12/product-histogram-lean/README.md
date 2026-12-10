@@ -1,9 +1,10 @@
-# Product-histogram Lean certificates: b(H(21,3)) = 16, and H(24,3)
+# Product-histogram Lean certificates: b(H(21,3)) = 16 and b(H(24,3)) = 18
 
-These files support the Lean proof of `TokushigeProblem.burningNumber_21` (module
-`Mathproofs.Combinatorics.TernaryProductBurning`). The argument is the one in
-`../dimension-21/DIM21.md`; here the Lean kernel checks it instead of C++ and Node. The same
-certificates for `H(24,3)` (`../dimension-24/DIM24.md`) are described at the end.
+These files support the Lean proofs of `TokushigeProblem.burningNumber_21` and
+`TokushigeProblem.burningNumber_24` (module `Mathproofs.Combinatorics.TernaryProductBurning`).
+The arguments are those in `../dimension-21/DIM21.md` and `../dimension-24/DIM24.md`; here the
+Lean kernel checks them instead of C++ and Node. `H(24,3)` also needs the mixed test, described
+at the end.
 
 ## The argument
 
@@ -64,23 +65,65 @@ The instance for `n = 24` (`L = 17`, packing base `2^40`) reads
 fourteen later balls hold 70,840,520,254 words) and the 14,342 ordinary rows of the
 certificate pass the product test with their field `m`. The certificate's bounds (`exact` or
 `envelope`) are not used: every shape bound is an exact maximum, checked by `shapeOK`. The
-other 1,452 rows are *mixed* (field `cut` nonzero): their test set has a joint block over
-several column types, which `ProductCheck` does not cover. They are the assumed profiles
-`ProductCheck.H24.mixed24`, so the result is
-`ProductCheck.H24.no_cover_17 : (∀ p ∈ mixed24, Blocked 24 17 p) → ¬ HasHammingBurningCover 24 17`.
+other 1,452 rows are *mixed* (field `cut` nonzero). `ProductCheck` treats them as assumed
+profiles, `ProductCheck.H24.mixed24`, so it gives
+`ProductCheck.H24.no_cover_17 : (∀ p ∈ mixed24, Blocked 24 17 p) → ¬ HasHammingBurningCover 24 17`,
+and `ProductCheck.H24.mixed24_blocked` discharges the hypothesis with the mixed test.
+
+### The mixed test
+
+`TernaryProductMixed` (namespace `ProductMixed`). A mixed row splits the nonzero column types
+into *large* types, whose histograms are fixed (field `m`), and *small* types: type `k` with
+`x_k > 0` is small when bit `k` of `cut - 32` is set if `cut ≥ 32`, and when `x_k ≤ cut`
+otherwise. The test set `S` is the union, over all *joint histograms* of the small types, of
+the product sets with the fixed histograms on the large types and the joint histogram on the
+small ones. A joint histogram is admissible when the agreements with the first three centres
+(`use`), added to those of the large blocks, stay within the caps `n - L`, `n - L + 1`,
+`n - L + 2`; then `S` misses the first three balls. `jointList` enumerates the admissible joint
+histograms without repetition, so the product sets are disjoint and
+`|S| = ∏_large multinomial(m_K) · Σ_joint ∏_small multinomial(m_K)`. A further centre meets
+`S` in a ball in a tail of the convolution of the large blocks' distributions with the *joint
+distribution* `Σ_joint ∗_small distL (m_K) (h_K)`. If the largest such tails for the later
+balls sum to less than `|S|`, the profile is blocked (`blocked_of_mixedFit`, through
+`ProductHist.blocked_of_testSet`).
+
+* `jointSum` evaluates a packed joint distribution from one row per small type of a *table*
+  (`distRow B p h`: the packed `distL x h` for every histogram `x` of size `p`), recursing
+  through the small types and skipping histograms that break the caps (`jointSum_distRow`).
+  `table_eq` checks a table row by row (`tableRowsOK`).
+* A *joint bank* contains the packed joint distribution for every choice of centre histograms
+  on the small types (`JointBankFor`). `jointBankFor_of_checks` checks it by one `jointSum`
+  per choice of table rows (`allChoices`), together with `validOK` and the mass `τ`.
+* A *mixed shape* (`MixedShape`) lists the large blocks' histograms, the joint block (types,
+  sizes and caps) and its position in the staged product, and the tail bounds.
+  `mixedSound_of_banks` gets `MixedSound` from `shapeOK` over the large banks with the joint
+  bank inserted.
+* `mixedCertsOK` checks, for every mixed profile, that its large types (with the small types, a
+  permutation of the five types), sizes and caps match its shape, and `blocked_of_mixedCerts`
+  concludes. `mixedUpTo_seg` joins segments of 300 certificates: one kernel evaluation over all
+  1,452 peaked at 6.7 GB.
 
 | Module | Contents |
 |---|---|
-| `TernaryProductBanks24A`–`L` | 39 banks (3,524,828 `pickZ` iterations) |
-| `TernaryProductTable24` | 385 shapes (14 tail bounds each), the 1,452 assumed profiles `mixed24` and `env24`; data only |
+| `TernaryProductBanks24A`–`L` | 47 banks (3,598,757 `pickZ` iterations), 8 of them used only by mixed shapes |
+| `TernaryProductTable24` | 385 shapes (14 tail bounds each), the 1,452 mixed profiles `mixed24` and `env24`; data only |
 | `TernaryProductShapes24A`–`W` | `ShapeSound` for every shape |
 | `TernaryProductRows24A`–`K` | the 20,475 certificates in 69 shards |
 | `TernaryProductRows24` | `ProductCheck.H24.no_cover_17` |
+| `TernaryProductJointTables24` | tables for the small block sizes 1, 2, 3, 4, 5 and 7 (75,657 `pickZ` iterations) |
+| `TernaryProductJointBanks24A`–`F` | 399 joint banks (33,869 entries), checked by 66,732 runs of `jointSum` in all |
+| `TernaryProductMixedTable24` | 983 mixed shapes and the certificates `mixedCerts24`; data only |
+| `TernaryProductMixedShapes24A`–`AC` | `MixedSound` for every mixed shape |
+| `TernaryProductMixed24` | the certificates in 5 segments; `ProductCheck.H24.mixed24_blocked` |
+
+`TernaryProductBurning` combines `no_cover_17` and `mixed24_blocked` into
+`TokushigeProblem.burningNumber_24` and proves `TokushigeProblem.sixBurningNumbers`.
 
 ## Regenerating
 
-Run `python3 generate_product.py <repo>/lean` to regenerate both instances (about 4 min;
-`--stats` prints the plan only). The script
+Run `python3 generate_product.py <repo>/lean` to regenerate both instances (about 6 min, almost
+all of it for the joint banks and mixed shapes of `n = 24`; `--stats` prints the plan only, and
+`python3 generate_product.py <repo>/lean 24` regenerates one instance). The script
 only produces data and chooses how the check is cut into pieces; it reuses `outside_three`
 from `../two-centre-lean/generate_rows.py` to confirm that every profile outside the pull
 request's certificate passes the volume test. Lean checks every piece; a wrong choice makes

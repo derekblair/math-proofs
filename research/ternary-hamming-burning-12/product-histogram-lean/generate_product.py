@@ -20,9 +20,13 @@ The instances (`INSTANCES`):
   `ProductCheck.H21.no_cover_15 : ¬ HasHammingBurningCover 21 15`.
 * `24` (`L = 17`): `volume` for the 4,681 profiles outside `../dimension-24/H24-CERT.tsv.gz`,
   `product` for its 14,342 ordinary rows (the rows' exact or envelope bounds are not used:
-  the shapes below bound every tail exactly), and `assumed` for its 1,452 mixed rows, whose
-  test set has a joint block over several column types (`mixed24`). Result:
+  the shapes below bound every tail exactly), and `assumed` for its 1,452 mixed rows
+  (`mixed24`). Result:
   `ProductCheck.H24.no_cover_17 : (∀ p ∈ mixed24, Blocked 24 17 p) → ¬ HasHammingBurningCover 24 17`.
+  The mixed rows are then checked by the mixed test (`ProductMixed`): their test set is a
+  union of product sets, with the histograms of the row's field `m` on the large column types
+  and every joint histogram within the remaining caps on the small types (field `cut`). Result:
+  `ProductCheck.H24.mixed24_blocked : ∀ p ∈ mixed24, Blocked 24 17 p`.
 
 A shape is the list of a profile's nonempty block histograms. Its bounds are the exact
 maxima, over all further centres, of the tails `T0 = n - L + 4, ..., n` of the product of
@@ -43,6 +47,21 @@ Generated modules (in `Mathproofs/Combinatorics/`, `<n>` the dimension):
   mentions no certificate, so a row or a cell may be split between modules.
 * `TernaryProductRows<n>`: joins the segments and applies `ProductCheck.no_cover_of_certs`.
 
+For an instance with mixed rows, also:
+
+* `TernaryProductJointTables<n>`: the packed block distributions of every block size of a
+  small type, for every centre (`ProductMixed.distRow`), checked row by row (`tableRowsOK`).
+* `TernaryProductJointBanks<n>*`: the joint bank of every joint block (small types, sizes and
+  caps), with `ProductMixed.JointBankFor` from one run of the evaluator `jointSum` per choice
+  of centre rows (`allChoices`). The types are ordered for the least kernel work.
+* `TernaryProductMixedTable<n>`: the mixed shapes and the certificate of every mixed row (the
+  column types of the large blocks and the shape); data only.
+* `TernaryProductMixedShapes<n>*`: `MixedSound` for every mixed shape, from the banks of its
+  large blocks, its joint bank and `shapeOK`, with the joint bank at the position of least
+  simulated work.
+* `TernaryProductMixed<n>`: checks the certificates (`mixedCertsOK`) and proves that the
+  assumed profiles are blocked.
+
 The script only produces data and chooses how the finite check is cut into pieces. Lean
 checks every piece; a wrong choice makes the build fail or run slowly, it cannot make it
 prove anything false.
@@ -52,6 +71,7 @@ Usage: generate_product.py <lean-root-dir> [21] [24]   (writes into Mathproofs/C
        generate_product.py --stats [21] [24]          (plan and costs only)
 """
 import base64
+import collections
 import gzip
 import itertools
 import os
@@ -77,6 +97,12 @@ ROW_MODULE_BUDGET = 4000
 BANK_SHARD_BUDGET = 40000
 BANK_MODULE_BUDGET = 300000
 SHAPE_MODULE_BUDGET = 15000
+# Joint banks: the evaluator's row reads plus the bank lookups plus 20 per bank entry
+# (validOK); about 30,000 units a second.
+JOINT_MODULE_BUDGET = 1200000
+# mixed certificates per kernel evaluation (`mixedUpTo_seg`): one evaluation over all 1,452
+# certificates of n = 24 peaked at 6.7 GB, a quarter of them at 2.1 GB
+MIXED_CERT_SHARD = 300
 VOLUME_UNITS = 0.35
 PRODUCT_UNITS = 2.5
 ASSUMED_UNITS = 0.2
@@ -100,24 +126,35 @@ def read_h21():
         product[p] = tuple(tuple(m[3 * i:3 * i + 3]) for i in range(5))
     path = os.path.join(HERE, "..", "dimension-21", "H21-LITERAL-PROFILES.txt")
     separate = {tuple(map(int, line.split())) for line in open(path) if line.strip()}
-    return product, separate, []
+    return product, separate, {}
+
+
+def is_small(cut, p, k):
+    """Field `cut` of a mixed row: the nonempty column types with at most `cut` columns are
+    small, or, when `cut >= 32`, those whose bit `k` of `cut - 32` is set (as in
+    `../dimension-24/replay24.js`)."""
+    return p[k] > 0 and (bool((cut - 32) >> k & 1) if cut >= 32 else p[k] <= cut)
 
 
 def read_h24():
-    """Product histograms of the ordinary rows of `H24-CERT.tsv.gz` (field `cut` is 0) and
-    the profiles of its mixed rows, in profile order."""
+    """Product histograms of the ordinary rows of `H24-CERT.tsv.gz` (field `cut` is 0), and
+    for each mixed row its small types and the histograms (field `m`) of its large types."""
     path = os.path.join(HERE, "..", "dimension-24", "H24-CERT.tsv.gz")
-    product, mixed = {}, []
+    product, mixed = {}, {}
     for line in gzip.decompress(open(path, "rb").read()).decode().splitlines():
         fields = line.split("\t")
         p = tuple(map(int, fields[0].split(",")))
-        if int(fields[5] or 0):
-            mixed.append(p)
-            continue
         m = list(map(int, fields[2].split(",")))
+        cut = int(fields[5] or 0)
+        if cut:
+            small = tuple(k for k in range(5) if is_small(cut, p, k))
+            large = [k for k in range(5) if p[k] > 0 and not is_small(cut, p, k)]
+            assert small and len(m) == 3 * len(large), p
+            mixed[p] = (small, tuple((k, tuple(m[3 * i:3 * i + 3])) for i, k in enumerate(large)))
+            continue
         assert len(m) == 15, p
         product[p] = tuple(tuple(m[3 * i:3 * i + 3]) for i in range(5))
-    return product, set(), sorted(mixed)
+    return product, set(), mixed
 
 
 class Instance:
@@ -241,16 +278,16 @@ def prune(items):
     return kept, cmps
 
 
-def run_stages(order, tdom):
-    """`stages` for the banks of `order`, innermost first. Returns the final products, the
-    number of multiplications and of comparisons."""
-    items = [(f, tails(f, tdom)) for f in bank(order[0])]
+def run_stages(banks, tdom):
+    """`stages` for `banks` (lists of distributions), innermost first. Returns the final
+    products, the number of multiplications and of comparisons."""
+    items = [(f, tails(f, tdom)) for f in banks[0]]
     mults = cmps = 0
-    for m in order[1:]:
+    for b in banks[1:]:
         kept, c = prune(items)
         cmps += c
         items = []
-        for q in bank(m):
+        for q in b:
             for x in kept:
                 g = conv(q, x[0])
                 items.append((g, tails(g, tdom)))
@@ -261,7 +298,7 @@ def run_stages(order, tdom):
 def plan_shape(inst, key):
     best = None
     for order in sorted(set(itertools.permutations(key))):
-        items, mults, cmps = run_stages(list(order), inst.TDOM)
+        items, mults, cmps = run_stages([bank(m) for m in order], inst.TDOM)
         cost = mults + cmps / 20
         if best is None or cost < best[0]:
             best = (cost, order, items)
@@ -278,8 +315,10 @@ def plan_shape(inst, key):
 
 
 def certificates(inst):
-    """The certificate of every profile, and the assumed profiles in order."""
-    product, separate, assumed = inst.read()
+    """The certificate of every profile, and the mixed rows. The assumed profiles are the
+    mixed rows' profiles, in profile order."""
+    product, separate, mixed = inst.read()
+    assumed = sorted(mixed)
     u = outside_three(inst.N, inst.L)
     assert len(u) == comb(inst.N + 4, 4)
     tested = [set(product), separate, set(assumed)]
@@ -297,7 +336,7 @@ def certificates(inst):
         else:
             assert val > inst.CAP3, p
             certs[p] = ("volume",)
-    return certs, assumed
+    return certs, mixed
 
 
 def check_fit(inst, p, m):
@@ -327,6 +366,191 @@ def cert_units(inst, p, cert):
     if cert[0] == "assumed":
         return ASSUMED_UNITS
     return PRODUCT_UNITS
+
+
+# ----------------------------------------------------------------------------------------
+# Mixed rows (`ProductMixed`): a joint block over the small column types
+
+
+def use(k, x):
+    """`ProductMixed.use`: the symbols of the first three centres on the columns of type `k`,
+    counted in the histogram `x`."""
+    return tuple(x[d] for d in REPS[k])
+
+
+def fits(u, c):
+    return all(a <= b for a, b in zip(u, c))
+
+
+def sub3(c, u):
+    return tuple(a - b for a, b in zip(c, u))
+
+
+def decode(x, base, length):
+    digits = []
+    for _ in range(length):
+        x, r = divmod(x, base)
+        digits.append(r)
+    assert x == 0
+    return tuple(digits)
+
+
+TABLES = {}
+
+
+def table(p, base):
+    """`ProductMixed.distRow` for every centre of size `p`: row `i` holds the packed
+    distributions of the histograms of `simplex p` against the centre `simplex p[i]`."""
+    if (p, base) not in TABLES:
+        TABLES[(p, base)] = [[enc(dist(x, h), base) for x in comps(p)] for h in comps(p)]
+    return TABLES[(p, base)]
+
+
+def table_row_cost(p, h):
+    """pickZ iterations of `distRow B p h`."""
+    return len(comps(p)) * (h[0] + 1) * (h[0] + 2) // 2 * (h[1] + 1) * (h[1] + 2) // 2
+
+
+def shared_cost(ks, ps, caps):
+    """Row reads of `allChoices` on `jointSum` with the types in the order `ks`. The kernel
+    evaluates a subtree once for each path to it and each choice of the deeper rows."""
+    sizes = [len(comps(p)) for p in ps]
+    nodes, cost = [caps], 0
+    for j, (k, p) in enumerate(zip(ks, ps)):
+        cost += len(nodes) * prod(sizes[j:]) * sizes[j]
+        nodes = [sub3(c, use(k, x)) for c in nodes for x in comps(p) if fits(use(k, x), c)]
+    return cost
+
+
+def joint_sum(ks, ps, rowsets):
+    """`ProductMixed.jointSum`, memoized: `go(j, c, idx)` sums over the joint histograms of
+    the types from `j` on within the caps `c`, reading row `idx[i]` of `rowsets[i]`."""
+    memo = {}
+
+    def go(j, c, idx):
+        if j == len(ks):
+            return 1
+        key = (j, c, idx[j:])
+        if key not in memo:
+            total = 0
+            for x, v in zip(comps(ps[j]), rowsets[j][idx[j]]):
+                u = use(ks[j], x)
+                if fits(u, c):
+                    total += v * go(j + 1, sub3(c, u), idx)
+            memo[key] = total
+        return memo[key]
+    return go
+
+
+JOINTS = {}
+
+
+def joint_bank(inst, small, caps):
+    """The joint block on the small types `small` (pairs of type and size) within `caps`,
+    with the types in the order of least kernel work: the bank (the distinct values of
+    `jointSum` over all choices of centre rows, the most frequent first), its distributions,
+    the number of words `τ` and the kernel units."""
+    key = (small, caps)
+    if key not in JOINTS:
+        cost, order = min((shared_cost([k for k, _ in o], [p for _, p in o], caps), o)
+                          for o in itertools.permutations(small))
+        ks, ps = [k for k, _ in order], [p for _, p in order]
+        tabs = [table(p, inst.BASE) for p in ps]
+        go = joint_sum(ks, ps, tabs)
+        vals = [go(0, caps, idx) for idx in itertools.product(*(range(len(t)) for t in tabs))]
+        bank_ = [v for v, _ in collections.Counter(vals).most_common()]
+        where = {v: i for i, v in enumerate(bank_)}
+        lookups = sum(where[v] + 1 for v in vals)
+        tau = joint_sum(ks, ps, [[[multi(*x) for x in comps(p)]] for p in ps])(
+            0, caps, (0,) * len(ps))
+        dists = [decode(v, inst.BASE, sum(ps) + 1) for v in bank_]
+        assert all(sum(d) == tau for d in dists)
+        JOINTS[key] = {"ks": ks, "ps": ps, "caps": caps, "bank": bank_, "dists": dists,
+                       "tau": tau, "units": cost + lookups + 20 * len(bank_)}
+    return JOINTS[key]
+
+
+def mixed_caps(inst, large):
+    """The caps of the joint block: the first three balls' caps less the large blocks' use."""
+    caps = (inst.N - inst.L, inst.N - inst.L + 1, inst.N - inst.L + 2)
+    for k, m in large:
+        caps = sub3(caps, use(k, m))
+    assert min(caps) >= 0
+    return caps
+
+
+def mixed_key(inst, p, row):
+    small, large = row
+    return ((tuple((k, p[k]) for k in small), mixed_caps(inst, large)),
+            tuple(sorted(m for _, m in large)))
+
+
+def plan_mixed_shape(inst, key):
+    """The packed order of least simulated work for the large blocks and the joint block,
+    and the exact maxima of the tails."""
+    (small, caps), hists = key
+    joint = joint_bank(inst, small, caps)
+    blocks = [("J",)] + [("H",) + m for m in hists]
+    best = None
+    for order in sorted(set(itertools.permutations(blocks))):
+        banks = [joint["dists"] if b == ("J",) else bank(b[1:]) for b in order]
+        items, mults, cmps = run_stages(banks, inst.TDOM)
+        cost = mults + cmps / 20
+        if best is None or cost < best[0]:
+            best = (cost, order, items)
+    cost, order, items = best
+    bound = [max(x[1][t] for x in items) for t in range(inst.T0, inst.N + 1)]
+    total = joint["tau"] * prod(multi(*m) for m in hists)
+    assert sum(bound) < total, (key, sum(bound), total)
+    outer_first = list(reversed(order))
+    ms = [b[1:] for b in outer_first if b != ("J",)]
+    ms += [(0, 0, 0)] * (5 - len(small) - len(ms))
+    return {"key": key, "joint": joint, "ms": ms, "jpos": outer_first.index(("J",)),
+            "bound": bound, "cost": cost, "total": total}
+
+
+def mixed_sigma(p, row, ms):
+    """σb: the column type of each large block of the shape, then the empty types."""
+    small, large = row
+    free = list(large)
+    empty = [k for k in range(5) if p[k] == 0]
+    sigma = []
+    for m in ms:
+        if m == (0, 0, 0):
+            sigma.append(empty.pop(0))
+        else:
+            i = next(i for i, (_, h) in enumerate(free) if h == m)
+            sigma.append(free.pop(i)[0])
+    assert not free and not empty
+    return sigma
+
+
+def plan_mixed(inst, mixed):
+    """Joint banks, mixed shapes (numbered in module order) and the certificate of every
+    mixed row, in profile order."""
+    key_of = {p: mixed_key(inst, p, row) for p, row in mixed.items()}
+    shapes = [plan_mixed_shape(inst, key) for key in sorted(set(key_of.values()))]
+    joint_keys = sorted({s["key"][0] for s in shapes})
+    joint_index = {jk: i for i, jk in enumerate(joint_keys)}
+    for s in shapes:
+        s["jidx"] = joint_index[s["key"][0]]
+    groups_raw = pack(range(len(shapes)), lambda i: shapes[i]["cost"], SHAPE_MODULE_BUDGET)
+    groups, index_of, j = [], {}, 0
+    for group in groups_raw:
+        groups.append([])
+        for i in group:
+            groups[-1].append((j, shapes[i]))
+            index_of[shapes[i]["key"]] = j
+            j += 1
+    by_key = {s["key"]: s for s in shapes}
+    certs = [(mixed_sigma(p, mixed[p], by_key[key_of[p]]["ms"]), index_of[key_of[p]])
+             for p in sorted(mixed)]
+    joints = [joint_bank(inst, *jk) for jk in joint_keys]
+    joint_groups = pack(list(enumerate(joints)), lambda ij: ij[1]["units"], JOINT_MODULE_BUDGET)
+    sizes = sorted({p for jt in joints for p in jt["ps"]})
+    return {"shapes": shapes, "groups": groups, "certs": certs, "joints": joints,
+            "joint_groups": joint_groups, "sizes": sizes,
+            "hists": {m for s in shapes for m in s["ms"]}}
 
 
 # ----------------------------------------------------------------------------------------
@@ -373,7 +597,10 @@ def header(title, body, imports):
 
 
 def suffix(i):
-    return chr(ord("A") + i)
+    """A, …, Z, then AA, AB, …"""
+    if i < 26:
+        return chr(ord("A") + i)
+    return chr(ord("A") + i // 26 - 1) + chr(ord("A") + i % 26)
 
 
 def take_runs(costs, budget):
@@ -694,12 +921,177 @@ def assembly_module(inst, row_modules, shape_groups, shards):
     return "\n".join(out)
 
 
+def kind_list(ks):
+    return lean_list("." + KINDS[k] for k in ks)
+
+
+def caps_text(c):
+    return f"({c[0]}, {c[1]}, {c[2]})"
+
+
+def table_name(p):
+    return f"jtab_{p}"
+
+
+def joint_name(i):
+    return f"jbank_{i}"
+
+
+def tables_module(inst, sizes):
+    B = inst.BASE
+    out = header(f"Block distribution tables for `H({inst.N},3)`",
+                 ["", "For each block size of a small column type: the packed distributions of",
+                  "every histogram against every centre (`ProductMixed.distRow`), checked row by",
+                  "row (`tableRowsOK`)."],
+                 ["TernaryProductMixed"])
+    out += [f"namespace {inst.NS}", "open ProductMixed TernaryNumericRows", ""]
+    for p in sizes:
+        name = table_name(p)
+        out.append(f"def {name} : List (List Nat) :=")
+        out += wrapped_list((lean_list(str(v) for v in row) for row in table(p, B)), 1, "  ")
+        out.append("")
+        runs = take_runs([table_row_cost(p, h) for h in comps(p)], BANK_SHARD_BUDGET)
+        chain = f"(tableRowsUpTo_zero {B} {p} {name})"
+        for a0, k, _ in runs:
+            shard = f"{name}_r{a0}"
+            out.append(f"theorem {shard} : tableRowsOK {B} {p} {name} {a0} {k} = true := "
+                       "by decide +kernel")
+            chain = f"(@tableRowsUpTo_shard {B} {p} {name} {a0} {k} {chain} {shard})"
+        out.append("")
+        out.append(f"theorem {name}_eq : {name} = (simplex {p}).map (distRow {B} {p}) :=")
+        out.append(f"  table_eq {chain} (by decide +kernel)")
+        out.append("")
+    out += [f"end {inst.NS}", ""]
+    return "\n".join(out)
+
+
+def joint_module(inst, index, group):
+    B = inst.BASE
+    out = header(f"Joint banks for `H({inst.N},3)`, part {suffix(index)}",
+                 ["", "For each joint block (small column types, block sizes, caps): the packed joint",
+                  "distributions of all centres (`jbank_*`), checked by one run of `jointSum` per",
+                  "choice of centre rows, giving `ProductMixed.JointBankFor`."],
+                 [inst.module("JointTables")])
+    out += [f"namespace {inst.NS}", "open ProductMixed PackedConv TernaryCover", ""]
+    for i, jt in group:
+        name = joint_name(i)
+        out.append(f"def {name} : List Nat :=")
+        out += wrapped_list((str(v) for v in jt["bank"]), 1, "  ")
+        out.append("")
+        forall2 = "Forall2.nil"
+        for p in reversed(jt["ps"]):
+            forall2 = f"(Forall2.cons {table_name(p)}_eq {forall2})"
+        out.append(f"theorem {name}_sound : JointBankFor {B} {kind_list(jt['ks'])} "
+                   f"{lean_list(str(p) for p in jt['ps'])} {caps_text(jt['caps'])} {jt['tau']} "
+                   f"{name} :=")
+        out.append(f"  jointBankFor_of_checks rfl {forall2}")
+        out.append("    (by decide +kernel) (by decide +kernel) (by decide +kernel)")
+        out.append("")
+    out += [f"end {inst.NS}", ""]
+    return "\n".join(out)
+
+
+def mixed_table_module(inst, plan):
+    n = inst.N
+    body = ["", "The mixed shapes: the large blocks' histograms in the order of the packed",
+            "computation, the joint block's position in it, its column types, block sizes and",
+            f"caps, and bounds on the tails {inst.T0}..{n}. `mixedCerts{n}` gives, for each profile",
+            f"of `{inst.assumed_name}`, the column types of the large blocks and the shape. Data only:",
+            f"the bounds are proved in `{inst.module('MixedShapes')}*`, the certificates in",
+            f"`{inst.module('Mixed')}`."]
+    out = header(f"Mixed shapes for `H({n},3)`", body, ["TernaryProductMixed"])
+    out += [f"namespace {inst.NS}", "open ProductMixed TernaryCover", ""]
+    for g, group in enumerate(plan["groups"]):
+        for j, s in group:
+            jt = s["joint"]
+            out.append(f"def mshape_{j} : MixedShape :=")
+            out.append(f"  ⟨{lean_list(hist(m) for m in s['ms'])}, {s['jpos']}, {kind_list(jt['ks'])}, "
+                       f"{lean_list(str(p) for p in jt['ps'])}, {caps_text(jt['caps'])},")
+            out.append(f"    {lean_list(str(b) for b in s['bound'])}⟩")
+        out.append("")
+        out.append(f"def mchunk{suffix(g)} : List MixedShape :=")
+        out.append("  " + lean_list(f"mshape_{j}" for j, _ in group))
+        out.append("")
+    out.append(f"def mixedTable{n} : List MixedShape :=")
+    out.append("  " + " ++ ".join(f"mchunk{suffix(g)}" for g in range(len(plan["groups"]))))
+    out.append("")
+    out.append(f"def mixedCerts{n} : List (List TripleKind × Nat) :=")
+    out += wrapped_list((f"({kind_list(sigma)}, {j})" for sigma, j in plan["certs"]), 4, "  ")
+    out += ["", f"end {inst.NS}", ""]
+    return "\n".join(out)
+
+
+def mixed_shape_module(inst, g, group, bank_module_of, joint_module_of):
+    banks_needed = sorted({bank_module_of[m] for _, s in group for m in s["ms"]})
+    joints_needed = sorted({joint_module_of[s["jidx"]] for _, s in group})
+    imports = [inst.module("MixedTable")] + [inst.module("Banks", b) for b in banks_needed]
+    imports += [inst.module("JointBanks", i) for i in joints_needed]
+    out = header(f"Mixed shape bounds for `H({inst.N},3)`, part {suffix(g)}",
+                 ["", f"`MixedSound` for the shapes of `mchunk{suffix(g)}`: the staged packed",
+                  "computation over the large blocks' banks and the joint bank (`shapeOK`), checked",
+                  "by the kernel."], imports)
+    out += [f"namespace {inst.NS}", "open ProductCheck ProductMixed PackedConv", ""]
+    B, N, T0 = inst.BASE, inst.N, inst.T0
+    for j, s in group:
+        banks = lean_list(bank_name(m) for m in s["ms"])
+        jb = joint_name(s["jidx"])
+        forall2 = "Forall2.nil"
+        for m in reversed(s["ms"]):
+            forall2 = f"(Forall2.cons {bank_name(m)}_sound {forall2})"
+        out.append(f"theorem mshape_{j}_ok : shapeOK {B} {N} {T0} ({banks}.take mshape_{j}.jpos ++ "
+                   f"{jb} :: {banks}.drop mshape_{j}.jpos) mshape_{j}.bound = true := "
+                   "by decide +kernel")
+        out.append(f"theorem mshape_{j}_sound : MixedSound {T0} mshape_{j} :=")
+        out.append(f"  mixedSound_of_banks (B := {B}) (T := {N}) (by decide) {forall2} {jb}_sound")
+        out.append(f"    (by decide +kernel) (by decide) (by decide +kernel) (by decide) mshape_{j}_ok"
+                   " (by decide +kernel)")
+        out.append("")
+    chain = f"(msound_nil {T0})"
+    for j, _ in reversed(group):
+        chain = f"(msound_cons mshape_{j}_sound {chain})"
+    out.append(f"theorem mchunk{suffix(g)}_sound : ∀ s ∈ mchunk{suffix(g)}, MixedSound {T0} s :=")
+    out.append(f"  {chain}")
+    out += ["", f"end {inst.NS}", ""]
+    return "\n".join(out)
+
+
+def mixed_assembly_module(inst, plan):
+    N, L, T0, name = inst.N, inst.L, inst.T0, inst.assumed_name
+    imports = [inst.module("Table")]
+    imports += [inst.module("MixedShapes", g) for g in range(len(plan["groups"]))]
+    out = header(f"The mixed profiles of `H({N},3)` are blocked",
+                 ["", "Collects the mixed shape bounds, checks the certificate of every profile of",
+                  f"`{name}` (`mixedCertsOK`, in segments of {MIXED_CERT_SHARD} profiles joined by",
+                  "`mixedUpTo_seg`) and applies `ProductMixed.blocked_of_mixedUpTo`."],
+                 imports)
+    out += [f"namespace {inst.NS}", "open ProductMixed", ""]
+    chain = "mchunkA_sound"
+    for g in range(1, len(plan["groups"])):
+        chain = f"(msound_append {chain} mchunk{suffix(g)}_sound)"
+    out += [f"theorem mixedTable{N}_sound : ∀ s ∈ mixedTable{N}, MixedSound {T0} s :=",
+            f"  {chain}", ""]
+    total = len(plan["certs"])
+    chain = f"(mixedUpTo_zero {N} {L} {name})"
+    for a0 in range(0, total, MIXED_CERT_SHARD):
+        k = min(MIXED_CERT_SHARD, total - a0)
+        seg = f"{name}_seg{a0}"
+        out.append(f"theorem {seg} : mixedCertsOK {N} {L} mixedTable{N} (({name}.drop {a0}).take {k}) "
+                   f"((mixedCerts{N}.drop {a0}).take {k}) = true := by decide +kernel")
+        chain = (f"(mixedUpTo_seg (n := {N}) (L := {L}) (a := {a0}) (k := {k}) (by decide) (by decide) "
+                 f"mixedTable{N}_sound\n      {chain} {seg})")
+    out += ["", f"theorem {name}_blocked : ∀ p ∈ {name}, TwoCentre.Blocked {N} {L} p :=",
+            f"  blocked_of_mixedUpTo\n      {chain}", "    (by decide +kernel)", "",
+            f"end {inst.NS}", ""]
+    return "\n".join(out)
+
+
 # ----------------------------------------------------------------------------------------
 
 
 def generate(inst, root):
     """Plan the instance; write its modules into `root` unless it is None."""
-    certs, assumed = certificates(inst)
+    certs, mixed = certificates(inst)
+    assumed = sorted(mixed)
     product = {p: c[1] for p, c in certs.items() if c[0] == "product"}
     for p, m in product.items():
         check_fit(inst, p, m)
@@ -730,8 +1122,10 @@ def generate(inst, root):
         else:
             lean_cert[key4] = cert_text(c)
         units[key4] = cert_units(inst, p, c)
-    # banks
-    hists = sorted({m for s in shapes for m in s["ms"]}, key=lambda m: (sum(m), m))
+    mplan = plan_mixed(inst, mixed) if mixed else None
+    # banks, for the product shapes and the large blocks of the mixed shapes
+    hists = {m for s in shapes for m in s["ms"]} | (mplan["hists"] if mplan else set())
+    hists = sorted(hists, key=lambda m: (sum(m), m))
     bank_groups = pack(hists, lambda m: sum(bank_row_cost(m, a) for a in range(sum(m) + 1)),
                        BANK_MODULE_BUDGET)
     bank_module_of = {m: g for g, group in enumerate(bank_groups) for m in group}
@@ -745,6 +1139,16 @@ def generate(inst, root):
     print(f"banks {len(hists)} in {len(bank_groups)} modules; pickZ iterations "
           f"{sum(sum(bank_row_cost(m, a) for a in range(sum(m) + 1)) for m in hists)}")
     print(f"row shards {len(shards)} in {len(row_groups)} modules; units {sum(units.values()):.0f}")
+    if mplan:
+        ms = mplan["shapes"]
+        print(f"mixed rows {len(mplan['certs'])}: shapes {len(ms)} in {len(mplan['groups'])} "
+              f"modules; simulated cost {sum(s['cost'] for s in ms):.0f}, heaviest "
+              f"{max(s['cost'] for s in ms):.0f}")
+        jts = mplan["joints"]
+        print(f"joint banks {len(jts)} in {len(mplan['joint_groups'])} modules; units "
+              f"{sum(jt['units'] for jt in jts)}, entries {sum(len(jt['bank']) for jt in jts)}; "
+              f"tables for sizes {mplan['sizes']}, pickZ iterations "
+              f"{sum(table_row_cost(p, h) for p in mplan['sizes'] for h in comps(p))}")
     if root is None:
         for s in sorted(shapes, key=lambda s: -s["cost"])[:5]:
             print("  shape", s["key"], "cost", round(s["cost"]), "ms", s["ms"])
@@ -769,6 +1173,25 @@ def generate(inst, root):
               f"units {sum(sh[-1] for sh in group):.0f}, "
               f"heaviest shard {max(sh[-1] for sh in group):.0f}")
     write(inst.module("Rows"), assembly_module(inst, len(row_groups), shape_groups, shards))
+    if mplan:
+        write_mixed(inst, mplan, bank_module_of, write)
+
+
+def write_mixed(inst, plan, bank_module_of, write):
+    write(inst.module("JointTables"), tables_module(inst, plan["sizes"]))
+    joint_module_of = {}
+    for g, group in enumerate(plan["joint_groups"]):
+        write(inst.module("JointBanks", g), joint_module(inst, g, group))
+        joint_module_of.update({i: g for i, _ in group})
+        print(f"  {inst.module('JointBanks', g)}: {len(group)} joint banks, "
+              f"units {sum(jt['units'] for _, jt in group)}")
+    write(inst.module("MixedTable"), mixed_table_module(inst, plan))
+    for g, group in enumerate(plan["groups"]):
+        write(inst.module("MixedShapes", g),
+              mixed_shape_module(inst, g, group, bank_module_of, joint_module_of))
+        print(f"  {inst.module('MixedShapes', g)}: {len(group)} shapes, "
+              f"cost {sum(s['cost'] for _, s in group):.0f}")
+    write(inst.module("Mixed"), mixed_assembly_module(inst, plan))
 
 
 def main():
