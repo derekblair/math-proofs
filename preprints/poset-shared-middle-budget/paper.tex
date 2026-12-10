@@ -1,0 +1,553 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={A Shared Middle-Anchor Budget for Linear Extensions of Posets of Bounded Range},
+  pdfauthor={Derek Blair},
+  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318; conditional margin}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\Prob}{\mathbf{P}}
+\newcommand{\ext}{e}
+\newcommand{\pre}{\prec}
+\newcommand{\inc}{\parallel}
+\newcommand{\cz}{c_0}
+\setlength{\emergencystretch}{3em}
+\frenchspacing
+
+\title{A Shared Middle-Anchor Budget for Linear Extensions\\
+of Posets of Bounded Range, with a Lean Formalization}
+\author{Derek Blair}
+\date{December 10, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $P$ be a finite poset in which every element is incomparable with at most
+$D$ others, and choose a linear extension of $P$ uniformly at random. We show
+that every feasible order $a\pre b\pre c$ of three elements has probability at
+least $1/F(D)$, where
+$F(D)=\binom{D+\lfloor D/2\rfloor}{\lfloor D/2\rfloor}\binom{D+\lceil D/2\rceil}{\lceil D/2\rceil}$.
+The two comparisons are imposed one after the other, and a directional shuffle
+bound is applied at each step. The two blocker sets charged to the middle
+element are disjoint sets of elements incomparable with it, so they share a
+single budget of $D$. The same argument shows that a feasible event determined
+by the relative order of a set $S$ has probability at least
+$\prod_{x\in S}\binom{2\pi(x)}{\pi(x)}^{-1/2}$, where $\pi(x)$ is the number of
+elements incomparable with $x$. It also shows that at least $1/(D+1)$ elements
+are expected to precede a vertex of least expected height that is
+incomparable with some element.
+
+These results, and the arithmetic needed to substitute them into the argument
+of Aires, Chan, Pak and Panova, are formally verified in Lean~4 with Mathlib,
+using only the standard axioms. For $D\ge 4$ they give the balance bound
+$\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$. Lean proves this
+bound \emph{conditionally}: it checks that the bound follows from a stated
+parametric form of the argument of Aires, Chan, Pak and Panova, which is not
+formalized. We do not claim a formal proof of the bound.
+\end{abstract}
+
+\section{Introduction}
+
+Let $P=(X,<)$ be a finite poset and let $L$ be a uniformly random linear
+extension of $P$. For distinct $x,y\in X$ write $\Prob[x\pre y]$ for the
+probability that $x$ precedes $y$ in $L$. The balance constant is
+\[
+  \delta(P)=\max_{x\neq y}\ \min\bigl(\Prob[x\pre y],\Prob[y\pre x]\bigr).
+\]
+The $1/3$--$2/3$ conjecture asserts $\delta(P)\ge 1/3$ for every finite poset
+that is not a chain. Brightwell, Felsner and Trotter~\cite{BFT} proved
+$\delta(P)\ge\cz:=(5-\sqrt5)/10\approx 0.2764$. Write $\pi(x)$ for the number
+of elements incomparable with $x$, and say that $P$ has \emph{range at most $D$}
+if $\pi(x)\le D$ for all $x$. Aires, Chan, Pak and Panova~\cite{ACPP} proved
+that a non-chain of range at most $D\ge 2$ satisfies
+$\delta(P)>\cz+\eta_D$ with $\eta_D=(D+1)^{-3(D+1)}/12$
+\cite[Theorem~1.3]{ACPP}. For $D\le 5$, Brightwell and Wright~\cite{BW}
+proved $\delta(P)\ge 1/3$, and Peczarski~\cite{Pec} extended this to $D\le 6$.
+
+Pull request \#318 of the \texttt{math-proofs} repository~\cite{repo} proposes a larger
+margin, $1/(12F(D))$ for $D\ge4$. This paper gives the proofs of the new
+ingredients and states exactly what the accompanying Lean formalization proves.
+
+\paragraph{Results.}
+Let $f_D(s)=\binom{D+s}{s}$, $F(D)=f_D(\lfloor D/2\rfloor)\,f_D(\lceil D/2\rceil)$
+and $H(d)=\binom{2d}{d}$. An event is \emph{feasible} if some linear extension
+lies in it.
+
+\begin{itemize}
+\item \textbf{Shared middle anchor} (Theorem~\ref{thm:A}). If $P$ has range at
+  most $D$ and the order $a\pre b\pre c$ is feasible, then
+  $\Prob[a\pre b\pre c]\ge 1/F(D)$.
+\item \textbf{Marked path} (Theorem~\ref{thm:path}). If an event is feasible and
+  is determined by the relative order of a set $S$, its probability is at least
+  $\prod_{x\in S}H(\pi(x))^{-1/2}$.
+\item \textbf{First vertex} (Theorem~\ref{thm:first}). If $v$ has the least
+  expected height and is incomparable with some element, then
+  $\sum_{w}\Prob[w\pre v]\ge 1/(D+1)$.
+\item \textbf{Margin arithmetic} (Lemma~\ref{lem:margin}). For $D\ge4$ the
+  constant $\eta=1/(12F(D))$ satisfies the three inequalities needed to
+  substitute these bounds into~\cite{ACPP}.
+\item \textbf{Conditional margin} (Theorem~\ref{thm:cond}). For $D\ge 4$,
+  $\delta(P)>\cz+1/(12F(D))$ for every non-chain $P$ of range at most $D$,
+  \emph{provided} that the argument of~\cite[\S\S2--4]{ACPP} holds in the
+  parametric form stated in Definition~\ref{def:acpp}.
+\end{itemize}
+
+\paragraph{What Lean proves.}
+The first four items are kernel-checked theorems of Lean~4.35.0 with Mathlib
+(Section~\ref{sec:lean}). The fifth is kernel-checked as an implication
+\lean{ACPPParametric -> Headline}. The hypothesis \lean{ACPPParametric} packages
+the parts of~\cite{ACPP} that are not formalized: Lemmas~2.1, 2.3 and 2.4 (the
+case analysis of Brightwell, Felsner and Trotter), Lemma~3.2, Lemmas~4.1
+and~4.2, and the reduction to a connected incomparability graph. So
+\lean{Headline}, the margin itself, is \emph{not} formally proved. All proofs
+use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound};
+none uses \lean{sorry} or \lean{native\_decide}.
+
+Since $F(D)\le 8^D<(D+1)^{3(D+1)}$, the margin $1/(12F(D))$ is larger than
+$\eta_D$ for every $D\ge1$ (Lemma~\ref{lem:Ffacts}). The theorems of Brightwell
+and Wright and of Peczarski already give $\delta(P)\ge1/3$ for $D\le6$, so the
+new margin matters for $D\ge7$.
+
+\section{Definitions}\label{sec:defs}
+
+Let $P=(X,\le)$ be a finite poset with $n=|X|$. A \emph{linear extension} is a
+bijection $L\colon X\to\{0,\dots,n-1\}$ with $L(x)<L(y)$ whenever $x<y$. Write
+$x\pre_L y$ if $L(x)<L(y)$. Let $\ext(P)$ be the number of linear extensions;
+it is positive. For a set $E$ of linear extensions (an \emph{event}) write
+$\ext(P;E)$ for its size and $\Prob[E]=\ext(P;E)/\ext(P)$.
+
+Elements $x,y$ are \emph{incomparable}, $x\inc y$, if neither $x\le y$ nor
+$y\le x$. Let $I(x)=\{y: y\inc x\}$ and $\pi(x)=|I(x)|$. The poset has
+\emph{range at most $D$} if $\pi(x)\le D$ for all $x$; this is ``$D$-thin''
+in~\cite{BW,Pec} and $\pi(P)\le D$ in~\cite{ACPP}. An event $E$ is
+\emph{determined by the relative order of} $S\subseteq X$ if any two linear
+extensions that order every pair of elements of $S$ in the same way are either
+both in $E$ or both outside it.
+
+The \emph{expected height} of $v$ is $h(v)=1+\sum_{w}\Prob[w\pre v]$, the
+expected position of $v$ counted from $1$. We write
+$d(v)=h(v)-1=\sum_w\Prob[w\pre v]$; for the vertex $v_1$ of least expected
+height this is $d_1$ of~\cite[\S4]{ACPP}.
+
+These definitions are the Lean definitions of Section~\ref{sec:lean}. Linear
+extensions are order-preserving bijections onto \lean{Fin n}, $\Prob$ is a
+ratio of cardinalities, and $\delta(P)$ is a supremum over ordered pairs of
+distinct elements. Lean also checks the expected sanity facts:
+$\Prob[x\pre y]+\Prob[y\pre x]=1$ for $x\ne y$, both orders of an incomparable
+pair have positive probability, and $0<\delta(P)\le1/2$ for a non-chain.
+
+\section{The directional bound and imposed comparisons}
+
+The basic tool is the directional shuffle bound of PR~\#122.
+
+\begin{theorem}[PR \#122]\label{thm:shuffle}
+Let $x,y\in X$ with $x\not\le y$. Put
+\[
+  A=\{x\}\cup\{z: x<z,\ y\not<z\},\qquad
+  B=\{y\}\cup\{z: z<y,\ z\not<x\}.
+\]
+Then $\ext(P)\le \ext(P;\,y\pre x)\cdot\binom{|A|+|B|}{|B|}$.
+\end{theorem}
+
+The Lean proof is \lean{PosetFiber.choose\_bound\_for\_rank\_extensions}, merged
+in PR~\#122. It is restated as \lean{card\_le\_before\_mul\_choose}.
+
+\begin{lemma}[Imposing a comparison]\label{lem:impose}
+Let $a,b\in X$ with $b\not\le a$. Define $z\le_Q w$ if $z\le w$, or $z\le a$ and
+$b\le w$. Then:
+\begin{enumerate}
+\item $Q=(X,\le_Q)$ is a partial order, and $a<_Q b$.
+\item The linear extensions of $Q$ are exactly the linear extensions of $P$ in
+  which $a$ precedes $b$. So $\ext(Q;E)=\ext(P;\,a\pre b\text{ and }E)$ for
+  every event $E$.
+\item $I_Q(z)\subseteq I_P(z)$ for every $z$.
+\item $\pi_Q(b)+|\{w\le a: w\inc_P b\}|\le\pi_P(b)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Reflexivity is clear. If $z\le_Q w\le_Q z$ and either step uses the second
+clause, then the two steps chain to $b\le a$, which is false. So both steps are
+$P$-comparisons, and $z=w$. Transitivity follows by the same case split.
+(2) A linear extension of $Q$ extends $P$ and puts $a$ before $b$. Conversely, if
+$L$ extends $P$ and $a\pre_L b$, then $z\le a$ and $b\le w$ give
+$L(z)\le L(a)<L(b)\le L(w)$. (3) $Q$ has more comparabilities than $P$.
+(4) If $w\le a$ then $w\le_Q b$, so the set $\{w\le a:w\inc_P b\}$ is disjoint
+from $I_Q(b)$. Both sets lie in $I_P(b)$, by~(3) for the second.
+\end{proof}
+
+\section{The charge bound for a chain of comparisons}
+
+\begin{lemma}[Chain charge bound]\label{lem:chain}
+Let $a_0,\dots,a_{m-1}$ be elements such that the order
+$a_0\pre a_1\pre\dots\pre a_{m-1}$ is feasible, and write $C$ for this event.
+Then there are integers $n_i,o_i\ge0$ $(0\le i<m)$ with
+$n_i+o_i\le\pi(a_i)$ and
+\[
+  \ext(P)\ \le\ \ext(P;C)\cdot\prod_{i=0}^{m-2}\binom{o_i+n_{i+1}}{n_{i+1}}.
+\]
+\end{lemma}
+
+The number $o_i$ is charged to $a_i$ by the comparison it makes with its
+successor (``out''), and $n_{i+1}$ is charged to $a_{i+1}$ by the comparison
+with its predecessor (``in'').
+
+\begin{proof}
+Induction on $m$. For $m\le1$ take all charges $0$; then $C$ is the whole
+space. Let $m\ge2$, $a=a_0$, $b=a_1$. The order $a\pre b$ is feasible, so
+$b\not\le a$.
+
+If $a<b$, the event $C$ is the event $a_1\pre\dots\pre a_{m-1}$. Apply the
+induction hypothesis to $a_1,\dots,a_{m-1}$ to get charges $n'_j,o'_j$, and
+set $n_0=o_0=n_1=0$, $o_1=o'_0$, $n_{j+1}=n'_j$ and $o_{j+1}=o'_j$ for
+$j\ge1$. The first factor is $\binom{0}{0}=1$, the remaining factors are those of
+the hypothesis, and $n_1+o_1=o'_0\le n'_0+o'_0\le\pi(b)$.
+
+Otherwise $a\inc b$. Theorem~\ref{thm:shuffle} with $x=b$, $y=a$ gives
+$\ext(P)\le\ext(P;a\pre b)\binom{|A|+|B|}{|B|}$ with
+$A=\{b\}\cup\{z:b<z,\ a\not<z\}$ and $B=\{a\}\cup\{z:z<a,\ z\not<b\}$. Every
+element of $A$ is incomparable with $a$: if $z\le a$ then $b<z\le a$, and $z=a$
+gives $b<a$. Every element of $B$ is $\le a$ and incomparable with $b$, for
+similar reasons. Let $Q$ be $P$ with $a\pre b$ imposed
+(Lemma~\ref{lem:impose}). By Lemma~\ref{lem:impose}(2),
+$\ext(P;a\pre b)=\ext(Q)$, and $C$ corresponds to the event
+$a_1\pre\dots\pre a_{m-1}$ in $Q$, which is feasible in $Q$. The induction
+hypothesis in $Q$ gives charges $n'_j,o'_j$ with $n'_j+o'_j\le\pi_Q(a_{j+1})$.
+Set $n_0=0$, $o_0=|A|$, $n_1=|B|$, $o_1=o'_0$, and $n_{j+1}=n'_j$,
+$o_{j+1}=o'_j$ for $j\ge1$. Then $n_0+o_0=|A|\le\pi(a)$. By
+Lemma~\ref{lem:impose}(4),
+$n_1+o_1\le|B|+\pi_Q(b)\le\pi_P(b)$. For $i\ge2$,
+$n_i+o_i\le\pi_Q(a_i)\le\pi_P(a_i)$ by Lemma~\ref{lem:impose}(3). Multiplying
+the two bounds gives the claim.
+\end{proof}
+
+\section{Binomial inequalities}
+
+\begin{lemma}[Exchange]\label{lem:exchange}
+If $s+t\le D$ then $f_D(s)f_D(t)\le F(D)$.
+\end{lemma}
+
+\begin{proof}
+From $(k+1)f_D(k+1)=(D+k+1)f_D(k)$, the ratio $f_D(k+1)/f_D(k)=1+D/(k+1)$ is
+nonincreasing in $k$, so $f_D(i)f_D(l+1)\le f_D(i+1)f_D(l)$ for $i\le l$. If
+$s\le t$, repeating this exchange gives $f_D(s)f_D(t)\le G_D(s+t)$, where
+$G_D(r)=f_D(\lfloor r/2\rfloor)f_D(\lceil r/2\rceil)$. The function $G_D$ is
+nondecreasing because $f_D$ is, and $G_D(D)=F(D)$.
+\end{proof}
+
+\begin{lemma}\label{lem:central}
+For all $s,t\ge0$: $\binom{s+t}{s}^2\le H(s)H(t)$, $H(s)H(t)\le H(s+t)$, and
+$H$ is nondecreasing.
+\end{lemma}
+
+\begin{proof}
+By Vandermonde's identity
+$\binom{s+t}{s}=\sum_j\binom{s}{j}\binom{t}{s-j}$, and by the
+Cauchy--Schwarz inequality its square is at most
+$\sum_j\binom sj^2\cdot\sum_j\binom{t}{s-j}^2\le H(s)H(t)$, since
+$\sum_j\binom dj^2=H(d)$. The product $H(s)H(t)$ is the term $j=s$ of
+$\binom{2s+2t}{s+t}=\sum_j\binom{2s}{j}\binom{2t}{s+t-j}$. Monotonicity follows
+because $H\ge1$.
+\end{proof}
+
+\begin{lemma}\label{lem:Ffacts}
+$F(4)=225$, $F$ is nondecreasing, $F(D)\ge D+1$ for $D\ge1$,
+$F(D)\le 8^D$, and $F(D)<(D+1)^{3(D+1)}$ for $D\ge1$.
+\end{lemma}
+
+\begin{proof}
+$F(4)=\binom62^2=225$. Since $f_D(s)\le f_{D+1}(s)$, we get
+$F(D)\le G_{D+1}(D)\le G_{D+1}(D+1)=F(D+1)$. Next,
+$F(D)\ge f_D(0)f_D(1)=D+1$, and $\binom{N}{k}\le2^N$ gives $F(D)\le2^{3D}$.
+Finally $8\le(D+1)^3$ for $D\ge1$.
+\end{proof}
+
+\section{The shared middle anchor}
+
+\begin{theorem}[Shared middle anchor]\label{thm:A}
+Let $P$ have range at most $D$, and let $a\pre b\pre c$ be feasible. Then
+$\Prob[a\pre b\pre c]\ge1/F(D)$.
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{lem:chain} with $m=3$ gives
+$\ext(P)\le\ext(P;a\pre b\pre c)\binom{o_0+n_1}{n_1}\binom{o_1+n_2}{n_2}$, with
+$o_0\le\pi(a)\le D$, $n_2\le\pi(c)\le D$ and $n_1+o_1\le\pi(b)\le D$. Hence
+$\binom{o_0+n_1}{n_1}\le\binom{D+n_1}{n_1}=f_D(n_1)$ and
+$\binom{o_1+n_2}{n_2}=\binom{o_1+n_2}{o_1}\le f_D(o_1)$.
+Lemma~\ref{lem:exchange} gives $f_D(n_1)f_D(o_1)\le F(D)$.
+\end{proof}
+
+The two charges $n_1$ and $o_1$ on the middle element are disjoint parts of
+$I(b)$, so they share one budget. Bounding each by $D$ separately would give
+the weaker denominator $f_D(D)^2$.
+
+\begin{remark}
+The PR notes a refinement in the case where $a\inc c$: the first step's
+opposing group then excludes $c$. This refinement is not used, and not
+formalized.
+\end{remark}
+
+\section{The marked-path bound}
+
+\begin{theorem}[Marked path]\label{thm:path}
+Let $P$ be any finite poset, $S\subseteq X$, and $E$ a feasible event determined
+by the relative order of $S$. Then
+$\Prob[E]\ge\bigl(\prod_{x\in S}H(\pi(x))\bigr)^{-1/2}$.
+\end{theorem}
+
+\begin{proof}
+Choose $L_0\in E$ and list $S$ in $L_0$-order as $a_0\pre\dots\pre a_{m-1}$.
+Every linear extension with this order agrees with $L_0$ on $S$, so it lies in
+$E$; let $C\subseteq E$ be this event. Lemma~\ref{lem:chain} gives
+$\ext(P)\le\ext(P;C)\,\Pi$ with $\Pi=\prod_{i=0}^{m-2}\binom{o_i+n_{i+1}}{n_{i+1}}$.
+By Lemma~\ref{lem:central},
+\[
+  \Pi^2\le\prod_{i=0}^{m-2}H(n_{i+1})H(o_i)\le\prod_{j=0}^{m-1}H(n_j)H(o_j)
+  \le\prod_{j=0}^{m-1}H(n_j+o_j)\le\prod_{j=0}^{m-1}H(\pi(a_j)),
+\]
+using $H\ge1$ for the factors $H(n_0)$ and $H(o_{m-1})$. So
+$\Prob[E]\ge\Prob[C]\ge1/\Pi$.
+\end{proof}
+
+\begin{corollary}\label{cor:path}
+If $P$ has range at most $D$, then $\Prob[E]^2\ge H(D)^{-|S|}$ and
+$\Prob[E]\ge(D+1)^{-|S|(D+1)}$. The second bound is the bound $q_{|S|}$
+of~\cite[Lemma~3.1]{ACPP}.
+\end{corollary}
+
+\begin{proof}
+$H$ is nondecreasing, and $H(D)\le 4^D\le(D+1)^{2(D+1)}$.
+\end{proof}
+
+The marked-path note in the PR also claims that $H(D)^{-|S|/2}$ is sharp for
+even $|S|$. That claim is not formalized.
+
+\section{The first-vertex bound}
+
+\begin{lemma}[Minimal pair]\label{lem:minpair}
+If $z\ne v$ are minimal elements of $P$, then
+$\Prob[z\pre v]\ge1/(\pi(z)+1)$.
+\end{lemma}
+
+\begin{proof}
+Apply Theorem~\ref{thm:shuffle} with $x=v$ and $y=z$; here $v\not\le z$ because
+$z$ is minimal and $v\ne z$. Since nothing lies below $z$, $B=\{z\}$. Every
+element of $A$ is incomparable with $z$. This holds for $v$. If $v<w$ and
+$z\not<w$, then $w\le z$ would give $v<z$, and $z\le w$ would force $z=w$,
+which again gives $v<z$. So
+$\ext(P)\le\ext(P;z\pre v)\,(|A|+1)\le\ext(P;z\pre v)(\pi(z)+1)$.
+\end{proof}
+
+\begin{theorem}[First vertex]\label{thm:first}
+Let $P$ have range at most $D$. Let $v$ minimize $d(v)=\sum_w\Prob[w\pre v]$,
+and let $v$ be incomparable with some $u$. Then $d(v)\ge1/(D+1)$.
+\end{theorem}
+
+\begin{proof}
+If $w<v$, then every element before $w$ is also before $v$, and $w$ itself is
+always before $v$. So $d(w)<d(v)$, and $v$ is minimal. Let $z\le u$ be minimal.
+Then $z\ne v$ because $v\not\le u$. By Lemma~\ref{lem:minpair},
+$d(v)\ge\Prob[z\pre v]\ge1/(D+1)$.
+\end{proof}
+
+In~\cite[\S4.3]{ACPP} the bound $d_1\ge q_2$ is used at this point, where
+$q_2=(D+1)^{-2(D+1)}$. Theorem~\ref{thm:first} replaces it by $d_1\ge1/(D+1)$.
+
+\section{The margin arithmetic}
+
+\begin{lemma}\label{lem:margin}
+Let $D\ge4$ and $\eta=1/(12F(D))$. Then
+\begin{enumerate}
+\item $\cz+\eta<67/242$;
+\item $(5+3\sqrt5)\,\eta<1/F(D)$;
+\item $\eta<M/6$ for every $M\ge1/(D+1)$.
+\end{enumerate}
+Moreover $\eta>\eta_D=(D+1)^{-3(D+1)}/12$ for every $D\ge1$.
+\end{lemma}
+
+\begin{proof}
+(1) $2.236^2<5$, so $\cz<0.2764$. Also $F(D)\ge F(4)=225$, so
+$\eta\le1/2700$, and $0.2764+1/2700<67/242$. (2) $\sqrt5<7/3$, so
+$5+3\sqrt5<12$. (3) $F(D)\ge D+1$, so $\eta<1/(6(D+1))\le M/6$. The last claim
+is $F(D)<(D+1)^{3(D+1)}$ (Lemma~\ref{lem:Ffacts}).
+\end{proof}
+
+These are the three places where the margin enters the argument
+of~\cite{ACPP}, as PR~\#318 reads it:
+\begin{itemize}
+\item Case~C of Lemma~2.3 gives $\delta(P)>67/242$;
+\item the correction bound~(3.7) needs $R\le(5+3\sqrt5)\eta<q_3$;
+\item \S4.3 needs $\eta<M/6$.
+\end{itemize}
+
+\section{The conditional margin}
+
+\begin{definition}[\lean{ACPPParametric}]\label{def:acpp}
+The \emph{parametric ACPP statement} asserts the following for every $D\ge2$
+and all reals $q,m,\eta$. Suppose that
+\begin{enumerate}
+\item every feasible order $a\pre b\pre c$ in every finite poset of range at
+  most $D$ has probability at least $q$;
+\item in every finite poset of range at most $D$, a vertex $v$ of least expected
+  height that is incomparable with some element has $d(v)\ge m$;
+\item $\eta>0$, $\cz+\eta<67/242$, $(5+3\sqrt5)\eta<q$ and $\eta<m/6$.
+\end{enumerate}
+Then every finite non-chain poset of range at most $D$ has
+$\delta(P)>\cz+\eta$.
+\end{definition}
+
+In~\cite{ACPP}, $q=q_3=(D+1)^{-3(D+1)}$ comes from Lemma~3.1 and is used in
+Lemma~3.2(iii) for the two events $y\pre w\pre x$ and $z\pre w\pre y$;
+$m=q_2$ is the bound $d_1\ge q_2$ of~\S4.3; and $\eta=\eta_D=q_3/12$. PR~\#318 reads the proof
+of~\cite[Theorem~1.3]{ACPP} as using these three quantities only through
+hypotheses~1--3. That reading is checked by hand only. It is the one
+unformalized input, and Lean states it as a hypothesis and does not assert it.
+
+\begin{theorem}[Conditional margin; Lean \lean{headline\_of\_acppParametric}]
+\label{thm:cond}
+Assume the parametric ACPP statement. Then for every $D\ge4$, every finite
+non-chain poset of range at most $D$ satisfies
+\[
+  \delta(P)>\cz+\frac1{12F(D)}.
+\]
+\end{theorem}
+
+\begin{proof}
+Take $q=1/F(D)$, $m=1/(D+1)$ and $\eta=1/(12F(D))$. Hypothesis~1 is
+Theorem~\ref{thm:A}, hypothesis~2 is Theorem~\ref{thm:first}, and
+hypothesis~3 is Lemma~\ref{lem:margin}.
+\end{proof}
+
+The statement \lean{ACPPParametric} quantifies hypotheses~1 and~2 over
+\emph{all} finite posets of range at most $D$. So it also covers the reduction
+in~\cite{ACPP} to a connected component of the incomparability graph: such a
+component, as a poset of its own, again has range at most~$D$.
+
+\section{The Lean formalization}\label{sec:lean}
+
+The development is in \path{lean/MathProofs/PosetSharedMiddle/} of the
+\texttt{math-proofs} repository. All names below are in the namespace
+\lean{PosetSharedMiddle}. The default build target imports the development
+through \path{lean/Mathproofs.lean}, so continuous integration checks it. The
+toolchain is Lean~4.35.0, with Mathlib at commit \texttt{56a005855ea1}. The
+directional bound of PR~\#122 is the module \lean{MathProofs.PosetPairShuffle},
+which was moved byte-identically from \path{research/dossiers/poset-pair-shuffle/}.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
+Definitions; all statements & \lean{Statement}: \lean{LinExt}, \lean{prob},
+  \lean{incompDeg}, \lean{IsThin}, \lean{balance}, \lean{expBefore},
+  \lean{Headline}, \lean{ACPPParametric}, \dots\\
+Theorem~\ref{thm:shuffle} (PR \#122) & \lean{card\_le\_before\_mul\_choose}
+  (\lean{Extension})\\
+Lemma~\ref{lem:impose} & \lean{Imposed}, \lean{card\_imposed\_eq},
+  \lean{incompDeg\_up\_le}, \lean{incompDeg\_up\_b\_add\_le}\\
+Lemma~\ref{lem:chain} & \lean{chain\_count} (\lean{Chain})\\
+Lemmas~\ref{lem:exchange}--\ref{lem:Ffacts} & \lean{f\_mul\_le\_F},
+  \lean{choose\_sq\_le\_H}, \lean{H\_mul\_le}, \lean{F\_four}, \lean{F\_lt\_acpp}
+  (\lean{Binomial})\\
+Theorem~\ref{thm:A} & \lean{shared\_middle}, \lean{sharedMiddleBound}\\
+Theorem~\ref{thm:path}, Corollary~\ref{cor:path} & \lean{marked\_path},
+  \lean{markedPathBound}, \lean{marked\_path\_thin}, \lean{marked\_path\_ge\_acpp}\\
+Lemma~\ref{lem:minpair}, Theorem~\ref{thm:first} & \lean{minimal\_pair},
+  \lean{first\_vertex}, \lean{firstVertexBound}\\
+Lemma~\ref{lem:margin} & \lean{marginArithmetic}, \lean{acpp\_margin\_lt}
+  (\lean{Margin})\\
+Sanity checks (Section~\ref{sec:defs}) & \lean{prob\_before\_add},
+  \lean{balance\_le\_half}, \lean{balance\_pos} (\lean{Balance})\\
+Theorem~\ref{thm:cond} & \lean{headline\_of\_acppParametric} (\lean{Main})\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{sloppypar}
+The theorem \lean{components} bundles the four statements that are proved
+outright, namely \lean{SharedMiddleBound}, \lean{MarkedPathBound},
+\lean{FirstVertexBound} and \lean{MarginArithmetic}. For every theorem in the
+table,
+\lean{\#print axioms}
+reports only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}
+(\lean{F\_four} uses no axioms). The development contains no \lean{sorry},
+\lean{admit}, \lean{native\_decide} or \lean{axiom} declarations. Each module
+was built from scratch with warnings treated as errors and replayed by
+\lean{leanchecker}. The repository file \path{VERIFY-318.md} records the
+commands and outputs.
+\end{sloppypar}
+
+\paragraph{Finite regressions.}
+The exact replay in the PR checks finitely many instances of these theorems:
+\begin{itemize}
+\item $F(D)\cdot\ext(P;a\pre b\pre c)\ge\ext(P)$ for all feasible triples of all
+  labelled posets on $3$ to $6$ elements (Theorem~\ref{thm:A});
+\item the block conditions in Lemma~\ref{lem:chain};
+\item $5{,}151$ instances of Lemma~\ref{lem:exchange} with $D\le100$;
+\item the rational constants of Lemma~\ref{lem:margin}.
+\end{itemize}
+Lean proves each of them in general.
+
+\section{What is not claimed}
+
+\begin{itemize}
+\item The margin $\delta(P)>\cz+1/(12F(D))$ is not formally proved. It is
+  proved conditionally on Definition~\ref{def:acpp}, a reading
+  of~\cite[\S\S2--4]{ACPP} that is not formalized.
+\item No new bound for posets of unbounded range is claimed, and the
+  $1/3$--$2/3$ conjecture is not addressed.
+\item The following claims made in the PR are not formalized: the sharpness of
+  the marked-path bound for an even number of marked elements; the refinement in
+  the case $a\inc c$; and the asymptotic $F(D)=\Theta((27/4)^D/D)$. Only
+  $F(D)\le8^D$ is proved.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{ACPP}
+M.~Aires, S.~H.~Chan, I.~Pak and G.~Panova,
+\emph{Breaking the infinite barrier in the $1/3$--$2/3$ conjecture},
+arXiv:2609.30888v2 [math.CO], October 28, 2026.
+
+\bibitem{BFT}
+G.~Brightwell, S.~Felsner and W.~T.~Trotter,
+\emph{Balancing pairs and the cross product conjecture},
+Order \textbf{12} (1995), 327--349.
+
+\bibitem{BW}
+G.~Brightwell and C.~Wright,
+\emph{The $1/3$--$2/3$ conjecture for $5$-thin posets},
+SIAM J. Discrete Math. \textbf{5} (1992), 467--474.
+
+\bibitem{Pec}
+M.~Peczarski,
+\emph{The gold partition conjecture for $6$-thin posets},
+Order \textbf{25} (2008), 91--103.
+
+\bibitem{repo}
+The \texttt{math-proofs} repository.\\
+PR~\#122, directional shuffle bound:
+\lean{PosetFiber.choose\_bound\_for\_rank\_extensions}.\\
+PR~\#318, this work:
+\path{research/reports/2026-12-07-poset-shared-middle-budget/}.
+\end{thebibliography}
+
+\end{document}
