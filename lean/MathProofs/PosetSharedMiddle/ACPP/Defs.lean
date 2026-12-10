@@ -32,15 +32,18 @@ Theorem 1.3 from them:
   proof of BFT to make the constant `67/242` explicit.
 
 The last three are proved here from `KahnLinial` and three results that [BFT95] and ACPP's
-Appendix A cite inside their proofs, which are the remaining hypotheses together with
-`KahnLinial` (`headline_of_bft`, `Main.lean`):
+Appendix A cite inside their proofs (`headline_of_bft`, `Main.lean`):
 
 * `KSPacking` — the packing lemma of Kahn and Saks ([BFT95, Lems. 2.1–2.2]) in the form of
   ACPP (A.5). With `KahnLinial` it gives `ACPPLemma23` (`acppLemma23_of_packing`).
 * `BFTCaseB` — Case B, [BFT95, Thm. 4.2]. With Case A, proved here (`bftCaseA`), it gives
   `BFTCasesAB` (`bftCasesAB_of_caseB`).
-* `BFTCrossProduct` — [BFT95, Thm. 3.2]. It gives (5.5), and with (5.7)–(5.8), proved here,
-  `BFTCaseDIneq` (`bftCaseDIneq_of_crossProduct`).
+* `BFTCrossProduct` — [BFT95, Thm. 3.2], proved in `CrossProduct.lean` (`bftCrossProduct`).
+  It gives (5.5), and with (5.7)–(5.8), proved here, `BFTCaseDIneq`
+  (`bftCaseDIneq_of_crossProduct`).
+
+The remaining hypotheses are `KahnLinial`, `KSPacking` and `BFTCaseB`
+(`headline_of_kahnLinial_packing_caseB`, `Main.lean`).
 
 ## ACPP's own results, stated exactly
 
@@ -222,7 +225,7 @@ def BFTCaseB : Prop :=
 finite poset `P`, `L(1,1) L(2,2) ≤ L(1,2) L(2,1)`, and therefore
 `p(1,1) p(2,2) ≤ p(1,2) p(2,1)`", for distinct `x, y, z` and
 `p(i, j) = P[f(y) - f(x) = i, f(z) - f(y) = j]` (`bftP`). [BFT95] derive (5.5),
-`4a₁a₃ ≤ a₂²`, from it. -/
+`4a₁a₃ ≤ a₂²`, from it. It is proved here (`bftCrossProduct`, `CrossProduct.lean`). -/
 def BFTCrossProduct : Prop :=
   ∀ (β : Type) [PartialOrder β] [Fintype β] (x y z : β), x ≠ y → x ≠ z → y ≠ z →
     bftP x y z 1 1 * bftP x y z 2 2 ≤ bftP x y z 1 2 * bftP x y z 2 1
