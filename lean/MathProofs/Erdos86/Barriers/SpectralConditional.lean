@@ -6,8 +6,8 @@ import MathProofs.Erdos86.Barriers.HeavyDirections
 
 `Spectral_main`, `Spectral_bounded` and `Spectral_linear` are not proved here. They need the
 quantitative idempotent theorem of Green and Sanders, which is not in Mathlib. This module states
-its direction form as an explicit hypothesis, `GreenSandersDir` (a `Prop`, not an axiom), and
-derives the three claims from it, so that this hypothesis is exactly the remaining gap.
+its direction form as a `Prop`, `GreenSandersDir`, and derives the three claims from it as an
+explicit hypothesis, so that this hypothesis is exactly the remaining gap.
 
 * `spectral_main_of_greenSanders`: under `GreenSandersDir`, a direction of algebra norm at most
   `M` is a Boolean function of membership in at most `k(M)` affine cosets, and `spectral_cosets`
