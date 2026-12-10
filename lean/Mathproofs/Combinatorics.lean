@@ -30,3 +30,4 @@ import Mathproofs.Combinatorics.TernarySmallResidual5
 import Mathproofs.Combinatorics.FullSignatureResidualAdapter
 import Mathproofs.Combinatorics.FullSignatureResidualBounded
 import Mathproofs.Combinatorics.TernaryColumnGrouping
+import Mathproofs.Combinatorics.TernaryTokushigeProblem
