@@ -1,9 +1,11 @@
--- Root module for `Mathproofs.Combinatorics` (30 modules).
+-- Root module for `Mathproofs.Combinatorics` (57 modules).
 import Mathproofs.Combinatorics.Girth5Extremal
 import Mathproofs.Combinatorics.Girth5Floor3v
 import Mathproofs.Combinatorics.Girth5Floor3vRegression
 import Mathproofs.Combinatorics.SidonSat184
 import Mathproofs.Combinatorics.SidonSat184Census
+import Mathproofs.Combinatorics.ErdosGyarfasNearGirth
+import Mathproofs.Combinatorics.ErdosGyarfasFiniteTurns
 import Mathproofs.Combinatorics.HammingBurningNumerical
 import Mathproofs.Combinatorics.HammingBurningCoverMass
 import Mathproofs.Combinatorics.HammingBurningAnchors
@@ -21,7 +23,6 @@ import Mathproofs.Combinatorics.TernaryContingency
 import Mathproofs.Combinatorics.FullSignatureResidual
 import Mathproofs.Combinatorics.TernaryMultinomial
 import Mathproofs.Combinatorics.TernaryContingencyNumeric
-
 import Mathproofs.Combinatorics.TernaryForcedRows
 import Mathproofs.Combinatorics.TernaryOneCenterBudget
 import Mathproofs.Combinatorics.TernarySmallResidual

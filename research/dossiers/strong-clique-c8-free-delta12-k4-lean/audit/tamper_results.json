@@ -1,0 +1,82 @@
+{
+ "A_main_12to11": {
+  "rc": 1,
+  "failed_at": "K4D12.Main",
+  "verdict": "REJECTED"
+ },
+ "B_fin_12to11": {
+  "rc": 1,
+  "failed_at": "K4D12.Main",
+  "verdict": "REJECTED"
+ },
+ "C_bound_minus1": {
+  "rc": 1,
+  "failed_at": "K4D12.Main",
+  "verdict": "REJECTED"
+ },
+ "D_cycle8to9": {
+  "rc": 1,
+  "failed_at": "K4D12.Main",
+  "verdict": "REJECTED"
+ },
+ "E_maxdeg_plus1": {
+  "rc": 1,
+  "failed_at": "K4D12.Main",
+  "verdict": "REJECTED"
+ },
+ "F_hD12_27to26": {
+  "rc": 1,
+  "failed_at": "K4D12.Wall1_D12",
+  "verdict": "REJECTED"
+ },
+ "G_ex9_27to26": {
+  "rc": 1,
+  "failed_at": "K4D12.Ex9_27",
+  "verdict": "REJECTED"
+ },
+ "H_cell43_40to39": {
+  "rc": 1,
+  "failed_at": "K4D12.Cell43",
+  "verdict": "REJECTED"
+ },
+ "I_star5_4to3": {
+  "rc": 1,
+  "failed_at": "K4D12.Star5",
+  "verdict": "REJECTED"
+ },
+ "J_w2a_64to63": {
+  "rc": 1,
+  "failed_at": "K4D12.W2Special",
+  "verdict": "REJECTED"
+ },
+ "K_l7a_16to15": {
+  "rc": 1,
+  "failed_at": "K4D12.L7Gen",
+  "verdict": "REJECTED"
+ },
+ "L_drop_hC8": {
+  "rc": 1,
+  "failed_at": "K4D12.Main",
+  "verdict": "REJECTED"
+ },
+ "M_drop_hmax": {
+  "rc": 1,
+  "failed_at": "K4D12.Main",
+  "verdict": "REJECTED"
+ },
+ "N_edist_3": {
+  "rc": 1,
+  "failed_at": "K4D12.Main",
+  "verdict": "REJECTED"
+ },
+ "S_sorry_star5": {
+  "chain_ok": true,
+  "sorryAx_in_main": true,
+  "verdict": "PROPAGATED"
+ },
+ "S_sorry_l7aP6": {
+  "chain_ok": true,
+  "sorryAx_in_main": true,
+  "verdict": "PROPAGATED"
+ }
+}
