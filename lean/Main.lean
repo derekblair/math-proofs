@@ -36,6 +36,12 @@ import MathProofs.Erdos86.Barriers.AlmostInteger
 import MathProofs.Erdos86.Barriers.SubgroupConcentration
 import MathProofs.Erdos86.Barriers.GreenSandersTheorem
 import MathProofs.Erdos86.Barriers.GreenSandersSlices
+import MathProofs.Erdos86.Barriers.PathsOfLengthThree
+import MathProofs.Erdos86.Barriers.BalogSzemerediGowers
+import MathProofs.Erdos86.Barriers.ArithEnergy
+import MathProofs.Erdos86.Barriers.RuzsaSpan
+import MathProofs.Erdos86.Barriers.ArithConcentration
+import MathProofs.Erdos86.Barriers.SpectralTheorem
 
 def main : IO Unit :=
   IO.println "Mathproofs: Erdős–Straus formalizations (ESIdentity, ESBarrier)."

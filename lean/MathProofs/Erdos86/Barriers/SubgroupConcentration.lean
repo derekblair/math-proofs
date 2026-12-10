@@ -13,8 +13,8 @@ average of `f` is at least `c(M)` in absolute value.
 * `isArithConnected_support`: hence the support of `f_ℤ` is `m`-arithmetically connected (their
   Definition 5.2) once `m > 12 M⁴`.
 * `exists_large_avg`: the final Plancherel step.
-* `concentration`: Proposition 5.1, from their Lemma 5.3, which enters as the explicit hypothesis
-  `ArithConnectedConcentration`.
+* `concentration`: Proposition 5.1, from their Lemma 5.3 (`ArithConnectedConcentration`), which
+  enters as a hypothesis here and is proved in `ArithConcentration`.
 -/
 
 namespace MathProofs.Erdos86.Barriers.GreenSanders
@@ -93,13 +93,16 @@ def spanSub (T : Finset (V ι)) : Sub ι where
     · exact mem_powerset.1 hS h
     · exact mem_powerset.1 hS' h
 
+/-- The span of `T` consists of the subset sums of `T`. -/
 lemma mem_spanSub {T : Finset (V ι)} {x : V ι} :
     x ∈ (spanSub T).carrier ↔ ∃ S ⊆ T, ∑ y ∈ S, y = x := by
   simp only [spanSub, mem_image, mem_powerset]
 
+/-- `T` lies in its span. -/
 lemma subset_spanSub (T : Finset (V ι)) : T ⊆ (spanSub T).carrier := fun a ha =>
   mem_image.2 ⟨{a}, mem_powerset.2 (singleton_subset_iff.2 ha), sum_singleton _ _⟩
 
+/-- The span of `T` has at most `2^|T|` elements. -/
 lemma card_spanSub_le (T : Finset (V ι)) : (spanSub T).carrier.card ≤ 2 ^ T.card :=
   card_image_le.trans (card_powerset T).le
 
@@ -165,6 +168,7 @@ lemma fhat_of_support {T : Finset (V ι)} {w : V ι → ℝ} (hw : ∀ x, x ∉ 
   refine sum_subset (subset_univ T) fun x _ hx => ?_
   rw [hw x hx, zero_mul]
 
+/-- **Orthogonality of characters**: `Σ_r χ_r(a) χ_r(b)` is `|V|` if `a = b` and `0` otherwise. -/
 lemma sum_chi_mul_chi (a b : V ι) :
     ∑ r, chi r a * chi r b = if a = b then (Fintype.card (V ι) : ℝ) else 0 := by
   simp_rw [← chi_add_right]
@@ -569,8 +573,9 @@ theorem exists_large_avg {f : V ι → ℝ} {M b : ℝ} (hM : 0 < M) (hfM : anor
 
 /-- **Green–Sanders, Lemma 5.3**, in qualitative form: an `m`-arithmetically connected set `A` with
 `0 ∉ A` has a `c(m)`-fraction of its elements in a subgroup `H` in which it has density at least
-`c(m)`. Their proof uses the Balog–Szemerédi–Gowers theorem and Ruzsa's analogue of Freiman's
-theorem; here it is an explicit hypothesis. -/
+`c(m)`. Their proof uses the Balog–Szemerédi–Gowers theorem and their refinement (Proposition 4.1)
+of Ruzsa's analogue of Freiman's theorem; `ArithConcentration` proves it with Ruzsa's theorem
+itself (`arithConnectedConcentration`). -/
 def ArithConnectedConcentration : Prop :=
   ∀ m : ℕ, ∃ c : ℝ, 0 < c ∧ ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (A : Finset (V κ)),
     A.Nonempty → (0 : V κ) ∉ A → IsArithConnected m A →

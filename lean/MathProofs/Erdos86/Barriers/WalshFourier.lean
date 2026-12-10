@@ -28,14 +28,17 @@ abbrev V (ι : Type) := ι → ZMod 2
 
 section ZModTwo
 
+/-- Every element of `ZMod 2` is `0` or `1`. -/
 lemma zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
   fin_cases a
   · exact Or.inl rfl
   · exact Or.inr rfl
 
+/-- `a + a = 0` in `ZMod 2`. -/
 lemma zmod2_add_self (a : ZMod 2) : a + a = 0 := by
   rcases zmod2_cases a with rfl | rfl <;> rfl
 
+/-- `1 ≠ 0` in `ZMod 2`. -/
 lemma zmod2_one_ne_zero : (1 : ZMod 2) ≠ 0 := by decide
 
 end ZModTwo
@@ -44,11 +47,14 @@ section Vectors
 
 variable {ι : Type}
 
+/-- Every vector is its own negative: `x + x = 0`. -/
 lemma add_self_V (x : V ι) : x + x = 0 := funext fun i => zmod2_add_self (x i)
 
+/-- `x + y + y = x`. -/
 lemma add_add_cancel_V (x y : V ι) : x + y + y = x := by
   rw [add_assoc, add_self_V, add_zero]
 
+/-- `x + y = 0` exactly when `x = y`. -/
 lemma add_eq_zero_iff_V {x y : V ι} : x + y = 0 ↔ x = y := by
   constructor
   · intro h
@@ -68,26 +74,34 @@ variable {ι : Type} [Fintype ι]
 /-- The `𝔽₂`-bilinear pairing `r · x = Σᵢ rᵢ xᵢ`. -/
 def dot (r x : V ι) : ZMod 2 := ∑ i, r i * x i
 
+/-- The pairing is symmetric. -/
 lemma dot_comm (r x : V ι) : dot r x = dot x r := by
   simp only [dot, mul_comm]
 
+/-- The pairing is additive in its second argument. -/
 lemma dot_add_right (r x y : V ι) : dot r (x + y) = dot r x + dot r y := by
   simp only [dot, Pi.add_apply, mul_add, sum_add_distrib]
 
+/-- The pairing is additive in its first argument. -/
 lemma dot_add_left (r s x : V ι) : dot (r + s) x = dot r x + dot s x := by
   simp only [dot, Pi.add_apply, add_mul, sum_add_distrib]
 
+/-- `r · 0 = 0`. -/
 @[simp] lemma dot_zero_right (r : V ι) : dot r 0 = 0 := by simp [dot]
 
+/-- `0 · x = 0`. -/
 @[simp] lemma dot_zero_left (x : V ι) : dot 0 x = 0 := by simp [dot]
 
 /-- The sign `(-1)^a` of `a : 𝔽₂`. -/
 def sgn (a : ZMod 2) : ℝ := if a = 0 then 1 else -1
 
+/-- `(-1)^0 = 1`. -/
 @[simp] lemma sgn_zero : sgn 0 = 1 := by simp [sgn]
 
+/-- `(-1)^1 = -1`. -/
 @[simp] lemma sgn_one : sgn 1 = -1 := by simp [sgn]
 
+/-- `sgn` turns sums into products. -/
 lemma sgn_add (a b : ZMod 2) : sgn (a + b) = sgn a * sgn b := by
   rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
   · simp
@@ -95,35 +109,46 @@ lemma sgn_add (a b : ZMod 2) : sgn (a + b) = sgn a * sgn b := by
   · simp
   · rw [zmod2_add_self]; simp
 
+/-- `|sgn a| = 1`. -/
 lemma abs_sgn (a : ZMod 2) : |sgn a| = 1 := by
   rcases zmod2_cases a with rfl | rfl <;> simp
 
+/-- `sgn a * sgn a = 1`. -/
 lemma sgn_mul_self (a : ZMod 2) : sgn a * sgn a = 1 := by
   rcases zmod2_cases a with rfl | rfl <;> simp
 
 /-- The character `x ↦ (-1)^{r · x}`. -/
 def chi (r x : V ι) : ℝ := sgn (dot r x)
 
+/-- `χ_r(x) = χ_x(r)`. -/
 lemma chi_comm (r x : V ι) : chi r x = chi x r := by
   rw [chi, chi, dot_comm]
 
+/-- Each character is a homomorphism: `χ_r(x + y) = χ_r(x) χ_r(y)`. -/
 lemma chi_add_right (r x y : V ι) : chi r (x + y) = chi r x * chi r y := by
   rw [chi, dot_add_right, sgn_add]; rfl
 
+/-- `χ_{r + s}(x) = χ_r(x) χ_s(x)`. -/
 lemma chi_add_left (r s x : V ι) : chi (r + s) x = chi r x * chi s x := by
   rw [chi, dot_add_left, sgn_add]; rfl
 
+/-- The trivial character: `χ_0(x) = 1`. -/
 @[simp] lemma chi_zero_left (x : V ι) : chi 0 x = 1 := by simp [chi]
 
+/-- `χ_r(0) = 1`. -/
 @[simp] lemma chi_zero_right (r : V ι) : chi r 0 = 1 := by simp [chi]
 
+/-- `|χ_r(x)| = 1`. -/
 lemma abs_chi (r x : V ι) : |chi r x| = 1 := abs_sgn _
 
+/-- `χ_r(x)² = 1`. -/
 lemma chi_mul_self (r x : V ι) : chi r x * chi r x = 1 := sgn_mul_self _
 
+/-- `χ_r(x) = 1` when `r · x = 0`. -/
 lemma chi_eq_one_of_dot {r x : V ι} (h : dot r x = 0) : chi r x = 1 := by
   rw [chi, h, sgn_zero]
 
+/-- `χ_r(x) = -1` when `r · x ≠ 0`. -/
 lemma chi_eq_neg_one_of_dot {r x : V ι} (h : dot r x ≠ 0) : chi r x = -1 := by
   simp [chi, sgn, h]
 
@@ -131,6 +156,7 @@ end Pairing
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
+/-- Pairing with a standard basis vector reads off a coordinate. -/
 lemma dot_single (r : V ι) (j : ι) : dot r (Pi.single j 1) = r j := by
   simp [dot, Pi.single_apply]
 
@@ -138,6 +164,7 @@ lemma dot_single (r : V ι) (j : ι) : dot r (Pi.single j 1) = r j := by
 lemma cardV_pos : (0 : ℝ) < Fintype.card (V ι) := by
   exact_mod_cast Fintype.card_pos
 
+/-- `|V| ≠ 0`. -/
 lemma cardV_ne_zero : (Fintype.card (V ι) : ℝ) ≠ 0 := cardV_pos.ne'
 
 /-- **Orthogonality.** `Σₓ (-1)^{r · x}` is `|V|` if `r = 0` and `0` otherwise. -/
@@ -174,6 +201,7 @@ noncomputable def fhat (f : V ι → ℝ) (r : V ι) : ℝ :=
 /-- The algebra (Wiener, spectral) norm `‖f‖_A = Σ_r |f̂(r)|`. -/
 noncomputable def anorm (f : V ι → ℝ) : ℝ := ∑ r, |fhat f r|
 
+/-- The algebra norm is nonnegative. -/
 lemma anorm_nonneg (f : V ι → ℝ) : 0 ≤ anorm f := sum_nonneg fun _ _ => abs_nonneg _
 
 /-- **Fourier inversion.** -/
@@ -222,18 +250,22 @@ lemma fhat_expansion (c : V ι → ℝ) (r : V ι) :
         simp only [key, mul_ite, mul_zero, sum_ite_eq', mem_univ, ite_true]
         field_simp [cardV_ne_zero]
 
+/-- The Fourier transform is additive. -/
 lemma fhat_add (f g : V ι → ℝ) (r : V ι) :
     fhat (fun x => f x + g x) r = fhat f r + fhat g r := by
   simp only [fhat, add_mul, sum_add_distrib, add_div]
 
+/-- The Fourier transform commutes with subtraction. -/
 lemma fhat_sub (f g : V ι → ℝ) (r : V ι) :
     fhat (fun x => f x - g x) r = fhat f r - fhat g r := by
   simp only [fhat, sub_mul, sum_sub_distrib, sub_div]
 
+/-- The Fourier transform commutes with scalar multiplication. -/
 lemma fhat_const_mul (c : ℝ) (f : V ι → ℝ) (r : V ι) :
     fhat (fun x => c * f x) r = c * fhat f r := by
   simp only [fhat, mul_assoc, ← mul_sum, mul_div_assoc]
 
+/-- The Fourier transform of a constant is supported at `0`. -/
 lemma fhat_const (c : ℝ) (r : V ι) : fhat (fun _ => c) r = if r = 0 then c else 0 := by
   simp only [fhat, ← mul_sum, sum_chi, mul_ite, mul_zero]
   split_ifs
@@ -246,20 +278,25 @@ lemma abs_le_anorm (f : V ι → ℝ) (x : V ι) : |f x| ≤ anorm f := by
   refine (abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
   simp only [abs_mul, abs_chi, mul_one, anorm]
 
+/-- The algebra norm is subadditive. -/
 lemma anorm_add_le (f g : V ι → ℝ) : anorm (fun x => f x + g x) ≤ anorm f + anorm g := by
   simp only [anorm, fhat_add, ← sum_add_distrib]
   exact sum_le_sum fun r _ => abs_add_le _ _
 
+/-- `‖f − g‖_A ≤ ‖f‖_A + ‖g‖_A`. -/
 lemma anorm_sub_le (f g : V ι → ℝ) : anorm (fun x => f x - g x) ≤ anorm f + anorm g := by
   simp only [anorm, fhat_sub, ← sum_add_distrib]
   exact sum_le_sum fun r _ => abs_sub _ _
 
+/-- `‖c f‖_A = |c| ‖f‖_A`. -/
 lemma anorm_const_mul (c : ℝ) (f : V ι → ℝ) : anorm (fun x => c * f x) = |c| * anorm f := by
   simp only [anorm, fhat_const_mul, abs_mul, mul_sum]
 
+/-- `‖c‖_A = |c|`. -/
 lemma anorm_const (c : ℝ) : anorm (fun _ : V ι => c) = |c| := by
   simp only [anorm, fhat_const, apply_ite, abs_zero, sum_ite_eq', mem_univ, ite_true]
 
+/-- `‖f − c‖_A ≤ ‖f‖_A + |c|`. -/
 lemma anorm_sub_const_le (f : V ι → ℝ) (c : ℝ) :
     anorm (fun x => f x - c) ≤ anorm f + |c| := by
   have := anorm_sub_le f (fun _ => c)
@@ -349,10 +386,13 @@ structure Sub (ι : Type) [Fintype ι] [DecidableEq ι] where
 
 namespace Sub
 
+/-- A subgroup is nonempty. -/
 lemma carrier_nonempty (H : Sub ι) : H.carrier.Nonempty := ⟨0, H.zero_mem⟩
 
+/-- A subgroup has positive size. -/
 lemma card_pos (H : Sub ι) : 0 < H.carrier.card := H.carrier_nonempty.card_pos
 
+/-- Adding an element of `H` does not change membership in `H`. -/
 lemma add_mem_iff (H : Sub ι) {x y : V ι} (hy : y ∈ H.carrier) :
     x + y ∈ H.carrier ↔ x ∈ H.carrier := by
   refine ⟨fun h => ?_, fun h => H.add_mem _ h _ hy⟩
@@ -391,6 +431,7 @@ def adjoin (W : Sub ι) (r : V ι) : Sub ι where
       have := W.add_mem _ hx _ hy
       rwa [add_add_add_comm, add_self_V, add_zero] at this
 
+/-- `W` lies in the subgroup generated by `W` and `r`. -/
 lemma subset_adjoin (W : Sub ι) (r : V ι) : W.carrier ⊆ (W.adjoin r).carrier := fun _ hx =>
   mem_filter.2 ⟨mem_univ _, Or.inl hx⟩
 
@@ -414,6 +455,7 @@ def ann (H : Sub ι) : Sub ι where
     intro h hh
     rw [dot_add_left, hx h hh, hy h hh, add_zero]
 
+/-- Membership in the annihilator. -/
 lemma mem_ann {H : Sub ι} {r : V ι} : r ∈ (ann H).carrier ↔ ∀ h ∈ H.carrier, dot r h = 0 := by
   simp [ann]
 
@@ -451,6 +493,7 @@ lemma card_mul_card_ann (H : Sub ι) :
     simp [ann, mul_comm]
   exact_mod_cast h2.symm.trans h1
 
+/-- The annihilator has positive size. -/
 lemma card_ann_pos (H : Sub ι) : 0 < (ann H).carrier.card := (ann H).card_pos
 
 /-- **Double annihilator.** -/
@@ -476,6 +519,7 @@ lemma ann_ann (H : Sub ι) : ann (ann H) = H := by
     rw [this]; exact hx
   · intro hx; exact hsub hx
 
+/-- The annihilator reverses inclusion. -/
 lemma ann_anti {H K : Sub ι} (h : H.carrier ⊆ K.carrier) : (ann K).carrier ⊆ (ann H).carrier :=
   fun _ hr => mem_ann.2 fun x hx => mem_ann.1 hr x (h hx)
 
@@ -500,6 +544,7 @@ lemma card_inf_perp (H : Sub ι) (r : V ι) :
     linarith
   exact_mod_cast this
 
+/-- The annihilator of `W` with `r` adjoined is that of `W` cut by the hyperplane `r^⊥`. -/
 lemma ann_adjoin (W : Sub ι) (r : V ι) : (ann (W.adjoin r)).carrier =
     ((ann W).inf (Sub.perp r)).carrier := by
   ext x
@@ -550,6 +595,7 @@ lemma anorm_indicator (H : Sub ι) :
 noncomputable def proj (W : Sub ι) (f : V ι → ℝ) (x : V ι) : ℝ :=
   ∑ r ∈ W.carrier, fhat f r * chi r x
 
+/-- `proj W f` keeps the Fourier coefficients of `f` on `W` and kills the rest. -/
 lemma fhat_proj (W : Sub ι) (f : V ι → ℝ) (r : V ι) :
     fhat (proj W f) r = if r ∈ W.carrier then fhat f r else 0 := by
   have h : proj W f = fun x => ∑ s, (if s ∈ W.carrier then fhat f s else 0) * chi s x := by
@@ -609,6 +655,7 @@ lemma proj_add_of_mem_ann (W : Sub ι) (f : V ι → ℝ) (x : V ι) {h : V ι}
   rw [chi_add_right,
     chi_eq_one_of_dot (r := r) (x := h) (by rw [dot_comm]; exact mem_ann.1 hh r hr), mul_one]
 
+/-- `f − proj W f` keeps the Fourier coefficients of `f` off `W`. -/
 lemma fhat_sub_proj (W : Sub ι) (f : V ι → ℝ) (r : V ι) :
     fhat (fun x => f x - proj W f x) r = if r ∈ W.carrier then 0 else fhat f r := by
   rw [fhat_sub, fhat_proj]
@@ -621,6 +668,7 @@ lemma anorm_proj_add_anorm_sub (W : Sub ι) (f : V ι → ℝ) :
   refine sum_congr rfl fun r _ => ?_
   split_ifs <;> simp
 
+/-- Projection does not increase the algebra norm. -/
 lemma anorm_proj_le (W : Sub ι) (f : V ι → ℝ) : anorm (proj W f) ≤ anorm f := by
   have h := anorm_proj_add_anorm_sub W f
   have := anorm_nonneg (fun x => f x - proj W f x)
@@ -643,6 +691,7 @@ lemma proj_const (W : Sub ι) (c : ℝ) : proj W (fun _ => c) = fun _ => c := by
   · simp [hr, W.zero_mem]
   · simp [hr]
 
+/-- Projection commutes with subtracting a constant. -/
 lemma proj_sub_const (W : Sub ι) (f : V ι → ℝ) (c : ℝ) :
     proj W (fun x => f x - c) = fun x => proj W f x - c := by
   refine eq_of_fhat_eq fun r => ?_

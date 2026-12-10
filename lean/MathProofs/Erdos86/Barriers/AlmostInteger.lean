@@ -37,12 +37,15 @@ carries Fourier mass at most `η`. -/
 def SpecSupp (f : V ι → ℝ) (W : Sub ι) (η : ℝ) : Prop :=
   ∀ r, r ∉ W.carrier → mass f (coset W r) ≤ η
 
+/-- Fourier mass is nonnegative. -/
 lemma mass_nonneg (f : V ι → ℝ) (S : Finset (V ι)) : 0 ≤ mass f S :=
   sum_nonneg fun _ _ => abs_nonneg _
 
+/-- The Fourier mass on any set of frequencies is at most the algebra norm. -/
 lemma mass_le_anorm (f : V ι → ℝ) (S : Finset (V ι)) : mass f S ≤ anorm f :=
   sum_le_sum_of_subset_of_nonneg (subset_univ S) fun _ _ _ => abs_nonneg _
 
+/-- Fourier mass is monotone in the set of frequencies. -/
 lemma mass_mono (f : V ι → ℝ) {S T : Finset (V ι)} (h : S ⊆ T) : mass f S ≤ mass f T :=
   sum_le_sum_of_subset_of_nonneg h fun _ _ _ => abs_nonneg _
 
@@ -174,11 +177,13 @@ noncomputable def prodSub (g : V ι → ℝ) (c : ℕ → ℝ) (K : ℕ) : V ι 
   fun x => ∏ j ∈ range K, (g x - c j)
 
 omit [Fintype ι] [DecidableEq ι] in
+/-- One more factor of `prodSub`. -/
 lemma prodSub_succ (g : V ι → ℝ) (c : ℕ → ℝ) (K : ℕ) :
     prodSub g c (K + 1) = fun x => prodSub g c K x * (g x - c K) := by
   funext x
   simp only [prodSub, prod_range_succ]
 
+/-- `‖∏_{j < K} (g − c_j)‖_A ≤ (‖g‖_A + d)^K` when every `|c_j| ≤ d`. -/
 lemma anorm_prodSub_le (g : V ι → ℝ) (c : ℕ → ℝ) {d : ℝ} (hc : ∀ j, |c j| ≤ d) (K : ℕ) :
     anorm (prodSub g c K) ≤ (anorm g + d) ^ K := by
   induction K with
@@ -243,6 +248,7 @@ theorem anorm_proj_prodSub_sub_le {f : V ι → ℝ} {W : Sub ι} {η M d : ℝ}
 /-- The integers `-d, …, d`, listed as `j - d` for `j < 2d + 1`. -/
 def shiftInt (d : ℕ) (j : ℕ) : ℝ := (j : ℝ) - d
 
+/-- The integers `-d, …, d` have absolute value at most `d`. -/
 lemma abs_shiftInt_le (d : ℕ) {j : ℕ} (hj : j < 2 * d + 1) : |shiftInt d j| ≤ d := by
   rw [shiftInt, abs_le]
   have : (j : ℝ) ≤ 2 * d := by exact_mod_cast Nat.lt_succ_iff.mp hj
@@ -339,12 +345,14 @@ of an integer. -/
 def AlmostInt (ε : ℝ) (f : V ι → ℝ) : Prop := ∀ x, |f x - round (f x)| ≤ ε
 
 omit [Fintype ι] [DecidableEq ι] in
+/-- A function within `ε` of an integer at every point is `ε`-almost integer-valued. -/
 lemma almostInt_of_near {ε : ℝ} {f : V ι → ℝ} (h : ∀ x, ∃ z : ℤ, |f x - z| ≤ ε) :
     AlmostInt ε f := fun x => by
   obtain ⟨z, hz⟩ := h x
   exact (round_le (f x) z).trans hz
 
 omit [Fintype ι] [DecidableEq ι] in
+/-- Almost integer-valuedness is monotone in `ε`. -/
 lemma AlmostInt.mono {ε ε' : ℝ} {f : V ι → ℝ} (h : AlmostInt ε f) (hε : ε ≤ ε') :
     AlmostInt ε' f := fun x => (h x).trans hε
 
@@ -363,6 +371,7 @@ lemma AlmostInt.sub {ε ε' : ℝ} {f g : V ι → ℝ} (hf : AlmostInt ε f) (h
 noncomputable def piConst (M : ℝ) : ℝ :=
   4 ^ ⌈M⌉₊ * ((2 * ⌈M⌉₊ + 1) ^ (2 * ⌈M⌉₊) + (2 * ⌈M⌉₊ + 1) * (M + ⌈M⌉₊ + 1) ^ (2 * ⌈M⌉₊ + 1))
 
+/-- The constant of Proposition 3.7 is positive. -/
 lemma piConst_pos {M : ℝ} (hM : 0 ≤ M) : 0 < piConst M := by
   unfold piConst
   have : (0 : ℝ) < M + ⌈M⌉₊ + 1 := by positivity

@@ -2,12 +2,12 @@ import MathProofs.Erdos86.Barriers.SpectralCosets
 import MathProofs.Erdos86.Barriers.HeavyDirections
 
 /-!
-# SPECTRAL.md: the algebra-norm claims, conditional on Green–Sanders
+# SPECTRAL.md: the algebra-norm claims from Green–Sanders
 
-`Spectral_main`, `Spectral_bounded` and `Spectral_linear` are not proved here. They need the
-quantitative idempotent theorem of Green and Sanders, which is not in Mathlib. This module states
-its direction form as a `Prop`, `GreenSandersDir`, and derives the three claims from it as an
-explicit hypothesis, so that this hypothesis is exactly the remaining gap.
+`Spectral_main`, `Spectral_bounded` and `Spectral_linear` need the quantitative idempotent theorem
+of Green and Sanders, which is not in Mathlib. This module states its direction form as a `Prop`,
+`GreenSandersDir`, and derives the three claims from it. `SpectralTheorem` proves
+`GreenSandersDir` (`greenSandersDir`), and with it the three claims.
 
 * `spectral_main_of_greenSanders`: under `GreenSandersDir`, a direction of algebra norm at most
   `M` is a Boolean function of membership in at most `k(M)` affine cosets, and `spectral_cosets`
@@ -29,8 +29,8 @@ open Finset Filter HeavyDirections
 SPECTRAL.md draws from Green and Sanders (finite binary setting: *Boolean functions with small
 spectral norm*, arXiv math/0605524): a Boolean function on `F₂^{n-1}` of algebra norm at most `M`
 is a signed sum of boundedly many coset indicators, hence a function of their membership bits.
-It is not proved here and is not one of the `Statements.lean` propositions; it is used only as an
-explicit hypothesis. -/
+It is not one of the `Statements.lean` propositions; `SpectralTheorem` proves it
+(`greenSandersDir`). -/
 def GreenSandersDir : Prop :=
   ∀ M : ℝ, ∃ k : ℕ, ∀ (n : ℕ) (G : Finset (Fin n × Finset (Fin n))) (i : Fin n),
     algebraNorm G i ≤ M → DirFunOfCosets G k i

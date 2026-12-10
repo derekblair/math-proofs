@@ -11,13 +11,15 @@ indexed by the bits other than `i` (`enc`, `dec`). Its Walsh–Fourier coefficie
 the annihilator of the subgroup (`dirFunOfCosets_of_cosetDetermined`). The Green–Sanders theorem
 for Boolean functions (`greenSanders_boolean`) therefore yields `GreenSandersDir`, and with it
 `Spectral_main`, `Spectral_bounded` and `Spectral_linear`, from Green–Sanders Lemma 5.3
-(`ArithConnectedConcentration`) as the only hypothesis.
+(`ArithConnectedConcentration`) as the only hypothesis. `SpectralTheorem` discharges it with
+`ArithConcentration`.
 -/
 
 namespace MathProofs.Erdos86.Barriers.GreenSanders
 
 open Finset
 
+/-- `a + b = 0` forces `a = b` in `ZMod 2`. -/
 lemma zmod2_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
   calc a = a + (b + b) := by rw [zmod2_add_self, add_zero]
     _ = a + b + b := (add_assoc a b b).symm
@@ -51,6 +53,7 @@ noncomputable def sliceFun (G : Finset (Fin n × Finset (Fin n))) (i : Fin n) (v
     ℝ :=
   if (i, dec i v) ∈ G then 1 else 0
 
+/-- Membership in `dec i v`. -/
 lemma mem_dec {i : Fin n} {v : V (Rest i)} {j : Fin n} :
     j ∈ dec i v ↔ ∃ h : j ≠ i, v ⟨j, h⟩ = 1 := by
   simp only [dec, mem_map, mem_filter, mem_univ, true_and, Function.Embedding.coe_subtype]
@@ -60,19 +63,23 @@ lemma mem_dec {i : Fin n} {v : V (Rest i)} {j : Fin n} :
   · rintro ⟨h, hv⟩
     exact ⟨⟨j, h⟩, hv, rfl⟩
 
+/-- Bit `i` of `dec i v` is clear. -/
 lemma notMem_dec (i : Fin n) (v : V (Rest i)) : i ∉ dec i v := fun h => by
   obtain ⟨h', -⟩ := mem_dec.1 h
   exact h' rfl
 
+/-- `dec i v` avoids bit `i`. -/
 lemma dec_mem_powerset (i : Fin n) (v : V (Rest i)) : dec i v ∈ (univ.erase i).powerset :=
   mem_powerset.2 fun j hj => by
     obtain ⟨h, -⟩ := mem_dec.1 hj
     exact mem_erase.2 ⟨h, mem_univ _⟩
 
+/-- A set of bits other than `i` avoids bit `i`. -/
 lemma notMem_of_mem_powerset_erase {i : Fin n} {x : Finset (Fin n)}
     (hx : x ∈ (univ.erase i).powerset) : i ∉ x := fun h => by
   simpa using mem_powerset.1 hx h
 
+/-- `dec i` inverts `enc i` on vertices with bit `i` clear. -/
 lemma dec_enc {i : Fin n} {x : Finset (Fin n)} (hx : i ∉ x) : dec i (enc i x) = x := by
   ext j
   rw [mem_dec]
@@ -84,6 +91,7 @@ lemma dec_enc {i : Fin n} {x : Finset (Fin n)} (hx : i ∉ x) : dec i (enc i x) 
   · intro hj
     exact ⟨fun h => hx (h ▸ hj), by simp [enc, hj]⟩
 
+/-- `enc i` inverts `dec i`. -/
 lemma enc_dec {i : Fin n} (v : V (Rest i)) : enc i (dec i v) = v := by
   funext j
   rcases zmod2_cases (v j) with h | h
@@ -101,6 +109,7 @@ lemma sum_powerset_eq_sum_V (i : Fin n) {β : Type} [AddCommMonoid β] (g : Fins
     (fun _ hx => dec_enc (notMem_of_mem_powerset_erase hx)) (fun v _ => enc_dec v)
     (fun _ hx => by rw [dec_enc (notMem_of_mem_powerset_erase hx)])
 
+/-- There are `2^{n-1}` vectors on the bits other than `i`. -/
 lemma card_V_rest (i : Fin n) : (Fintype.card (V (Rest i)) : ℝ) = 2 ^ (n - 1) := by
   have h : Fintype.card (V (Rest i)) = ((univ : Finset (Fin n)).erase i).powerset.card := by
     rw [← card_univ]
@@ -120,6 +129,7 @@ lemma map_filter_rest {i : Fin n} {T : Finset (Fin n)} (hT : i ∉ T) :
   · intro hj
     exact ⟨⟨j, fun h => hT (h ▸ hj)⟩, hj, rfl⟩
 
+/-- The pairing of two encoded vertices is the parity of their common bits. -/
 lemma dot_enc_enc {i : Fin n} {S x : Finset (Fin n)} (hS : i ∉ S) :
     dot (enc i S) (enc i x) = ((S ∩ x).card : ZMod 2) := by
   have e : ∀ j : Rest i, enc i S j * enc i x j = if j.1 ∈ S ∩ x then 1 else 0 := by
@@ -129,11 +139,13 @@ lemma dot_enc_enc {i : Fin n} {S x : Finset (Fin n)} (hS : i ∉ S) :
   rw [dot, sum_congr rfl fun j _ => e j, sum_boole, ← card_map (Function.Embedding.subtype _),
     map_filter_rest hT]
 
+/-- `sgn k = (-1)^k`. -/
 lemma sgn_natCast (k : ℕ) : sgn (k : ZMod 2) = (-1) ^ k := by
   induction k with
   | zero => simp
   | succ k ih => rw [Nat.cast_succ, sgn_add, ih, sgn_one, pow_succ]
 
+/-- The character of two encoded vertices is `(-1)^{|S ∩ x|}`. -/
 lemma chi_enc_enc {i : Fin n} {S x : Finset (Fin n)} (hS : i ∉ S) :
     chi (enc i S) (enc i x) = (-1) ^ (S ∩ x).card := by
   rw [chi, dot_enc_enc hS, sgn_natCast]

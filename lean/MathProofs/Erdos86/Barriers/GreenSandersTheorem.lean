@@ -5,7 +5,7 @@ import MathProofs.Erdos86.Barriers.SubgroupConcentration
 
 Section 6 of Green and Sanders, *Boolean functions with small spectral norm* (GAFA 18 (2008);
 numbering of arXiv:math/0605524v2), on `V κ = 𝔽₂^κ`, from their Lemma 5.3, which enters as the
-explicit hypothesis `ArithConnectedConcentration`.
+hypothesis `ArithConnectedConcentration` (proved in `ArithConcentration`).
 
 * `CosetDetermined k F`: `F` is a function of membership in at most `k` cosets of subgroups.
 * `cosetDetermined_of_invariant`: a function invariant under a subgroup `H` with `Σ |F| ≤ B |H|`
@@ -64,11 +64,13 @@ namespace CosetDetermined
 
 variable {β γ δ : Type}
 
+/-- `CosetDetermined` is monotone in the number of cosets. -/
 lemma mono {k k' : ℕ} {F : V ι → β} (h : CosetDetermined k F) (hk : k ≤ k') :
     CosetDetermined k' F := by
   obtain ⟨𝒞, h1, h2, h3⟩ := h
   exact ⟨𝒞, h1.trans hk, h2, h3⟩
 
+/-- `CosetDetermined` respects pointwise equality. -/
 lemma congr {k : ℕ} {F G : V ι → β} (h : CosetDetermined k F) (hFG : ∀ x, F x = G x) :
     CosetDetermined k G := by
   obtain ⟨𝒞, h1, h2, h3⟩ := h
@@ -76,6 +78,7 @@ lemma congr {k : ℕ} {F G : V ι → β} (h : CosetDetermined k F) (hFG : ∀ x
   rw [← hFG, ← hFG]
   exact h3 x x' hx
 
+/-- A function of a coset-determined function is coset-determined. -/
 lemma comp {k : ℕ} {F : V ι → β} (h : CosetDetermined k F) (g : β → γ) :
     CosetDetermined k (fun x => g (F x)) := by
   obtain ⟨𝒞, h1, h2, h3⟩ := h
@@ -83,6 +86,7 @@ lemma comp {k : ℕ} {F : V ι → β} (h : CosetDetermined k F) (g : β → γ)
   show g (F x) = g (F x')
   rw [h3 x x' hx]
 
+/-- Combining two coset-determined functions adds their numbers of cosets. -/
 lemma map₂ {k₁ k₂ : ℕ} {F₁ : V ι → β} {F₂ : V ι → γ} (h₁ : CosetDetermined k₁ F₁)
     (h₂ : CosetDetermined k₂ F₂) (g : β → γ → δ) :
     CosetDetermined (k₁ + k₂) (fun x => g (F₁ x) (F₂ x)) := by
@@ -99,15 +103,18 @@ lemma map₂ {k₁ k₂ : ℕ} {F₁ : V ι → β} {F₂ : V ι → γ} (h₁ :
 
 end CosetDetermined
 
+/-- A constant function needs no cosets. -/
 lemma cosetDetermined_const {β : Type} (b : β) : CosetDetermined (ι := ι) 0 (fun _ => b) :=
   ⟨∅, by simp, by simp, fun _ _ _ => rfl⟩
 
 /-- The coset `x + H`. -/
 def cosetOf (H : Sub ι) (x : V ι) : Finset (V ι) := univ.filter fun z => z + x ∈ H.carrier
 
+/-- Membership in the coset `x + H`. -/
 lemma mem_cosetOf {H : Sub ι} {x z : V ι} : z ∈ cosetOf H x ↔ z + x ∈ H.carrier := by
   simp [cosetOf]
 
+/-- A coset of `H` has `|H|` elements. -/
 lemma card_cosetOf (H : Sub ι) (x : V ι) : (cosetOf H x).card = H.carrier.card := by
   refine card_nbij' (· + x) (· + x) (fun z hz => ?_) (fun h hh => ?_)
     (fun z _ => add_add_cancel_V z x) (fun h _ => add_add_cancel_V h x)
@@ -191,6 +198,7 @@ def CosetBound (t : ℕ) : Prop :=
   ∃ ε : ℝ, 0 < ε ∧ ∃ k : ℕ, ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (f : V κ → ℝ),
     anorm f ≤ (t : ℝ) / 2 → AlmostInt ε f → CosetDetermined k (fun x => round (f x))
 
+/-- **The base case**: `‖f‖_A ≤ 0` forces `f = 0`, so `f_ℤ` is constant. -/
 lemma cosetBound_zero : CosetBound 0 := by
   refine ⟨1, one_pos, 0, fun κ _ _ f hfM _ => ?_⟩
   have h0 : ∀ x, f x = 0 := fun x => by
