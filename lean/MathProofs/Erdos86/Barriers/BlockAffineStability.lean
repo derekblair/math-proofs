@@ -161,7 +161,7 @@ theorem block_affine_explicit : Theorem4_explicit := by
   obtain ⟨U, hAL, hU⟩ :=
     exists_card_large_le (blk := blk) (b := b) hn (isCompleteOn_block (T := T)) K hG hsf
   have hLK := card_largeBlocks_mul_le (blk := blk) K
-  have hES := card_smallEasy_le hn hT hC hCcard K b
+  have hES := card_smallEasy_le hn hT hC (inducesTournament_repBlockers hT hrep) hCcard K b
   have hHS := card_smallHard_sq_le (b := b) hT hC hCcard K hG hsf
   have hseed := two_mul_card_affineSeed_le (blockAffineMatrix_self (blk := blk) (T := T))
     (card_zeroRows_le_one hT) b

@@ -12,7 +12,8 @@ out-degree of the block `β` in `T` and `b_β` for its size.
   block.
 * Representatives (`repBlockers`): fix a direction `rep γ` in each block `γ`. The representatives
   of the out-neighbour blocks of `blk i` form a blocker system (`isBlockerSystem_repBlockers`)
-  with `|C i| = d_{blk i}`.
+  with `|C i| = d_{blk i}`, on which the matrix induces a tournament
+  (`inducesTournament_repBlockers`).
 * At most one direction has an all-zero row (`card_zeroRows_le_one`): it would be a singleton sink
   block.
 * No deletions (`card_added_le_of_subset`): the additions in block `β` number at most
@@ -148,15 +149,20 @@ theorem isBlockerSystem_repBlockers (hT : IsTournament T) (hrep : ∀ β, blk (r
       exact (ne_of_eq_one hT hT1).symm
     rw [blockAffineMatrix_of_blk_ne hne, hrep]
     exact eq_zero_of_eq_one hT hT1
-  tour _ j hj k hk hjk := by
-    obtain ⟨γ, -, rfl⟩ := mem_image.1 hj
-    obtain ⟨γ', -, rfl⟩ := mem_image.1 hk
-    have hne : γ ≠ γ' := fun h => hjk (by rw [h])
-    have h1 : blk (rep γ) ≠ blk (rep γ') := by
-      rw [hrep, hrep]
-      exact hne
-    rw [blockAffineMatrix_of_blk_ne h1, blockAffineMatrix_of_blk_ne h1.symm, hrep, hrep]
-    exact hT.2 γ γ' hne
+
+/-- Representatives of distinct blocks are joined as their blocks are in `T`, so the matrix
+induces a tournament on every set of representatives. -/
+theorem inducesTournament_repBlockers (hT : IsTournament T) (hrep : ∀ β, blk (rep β) = β)
+    (i : Fin n) : InducesTournament (blockAffineMatrix blk T) (repBlockers blk T rep i) := by
+  intro j hj k hk hjk
+  obtain ⟨γ, -, rfl⟩ := mem_image.1 hj
+  obtain ⟨γ', -, rfl⟩ := mem_image.1 hk
+  have hne : γ ≠ γ' := fun h => hjk (by rw [h])
+  have h1 : blk (rep γ) ≠ blk (rep γ') := by
+    rw [hrep, hrep]
+    exact hne
+  rw [blockAffineMatrix_of_blk_ne h1, blockAffineMatrix_of_blk_ne h1.symm, hrep, hrep]
+  exact hT.2 γ γ' hne
 
 /-! ### No deletions -/
 
@@ -190,7 +196,8 @@ theorem card_added_le_of_subset (hn : 0 < n) (hsurj : Function.Surjective blk)
         repBlockers blk T (Function.surjInv hsurj) (Function.surjInv hsurj β) := by
       intro i hi
       rw [repBlockers, repBlockers, mem_block.1 hi, hrep]
-    have h1 := card_addedIn_mul_le_of_subset hn hC (isCompleteOn_block β) hSG hG hsf hCD
+    have h1 := card_addedIn_mul_le_of_subset hn hC (inducesTournament_repBlockers hT hrep _)
+      (isCompleteOn_block β) hSG hG hsf hCD
     rw [card_repBlockers hrep, hrep] at h1
     set A := (addedIn (blockAffineMatrix blk T) b (block blk β) G).card
     set d := (outNbrs T β).card
@@ -312,7 +319,8 @@ variable {C : Fin n → Finset (Fin n)}
 /-- **Easy additions in small blocks.** At most `16 K 2^n` edges in directions of blocks of at
 most `K` directions are easy. -/
 theorem card_smallEasy_le (hn : 0 < n) (hT : IsTournament T) (hC : IsBlockerSystem a C)
-    (hCcard : ∀ i, (C i).card = (outNbrs T (blk i)).card) (K : ℕ) (b : Fin n → ZMod 2) :
+    (hCT : ∀ i, InducesTournament a (C i)) (hCcard : ∀ i, (C i).card = (outNbrs T (blk i)).card)
+    (K : ℕ) (b : Fin n → ZMod 2) :
     ((cubeEdges n).filter fun e => blk e.1 ∉ largeBlocks blk K ∧ IsEasy a b C e).card ≤
       16 * K * 2 ^ n := by
   have hB : 0 < B := Fin.pos (blk ⟨0, hn⟩)
@@ -333,7 +341,7 @@ theorem card_smallEasy_le (hn : 0 < n) (hT : IsTournament T) (hC : IsBlockerSyst
         intro x hx
         simp only [hE, mem_filter, mem_univ, true_and, mem_cubeEdges] at hx ⊢
         exact ⟨hx.1, hx.2.2⟩
-      have h1 := card_easy_dir_mul_le hC b i
+      have h1 := card_easy_dir_mul_le hC b i (hCT i)
       rw [hCcard i] at h1
       have hd := card_outNbrs_le hT (blk i)
       set c := (univ.filter fun x : Finset (Fin n) => i ∉ x ∧ IsEasy a b C (i, x)).card

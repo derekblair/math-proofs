@@ -15,9 +15,12 @@ coefficient matrix over `F₂`, `b` a vector of affine constants, `S = S(a, b)` 
   least `(|O| − 1)/2` (`TournamentRank`). By `AffineCounting`, few vertices give it at most
   `|O|/16` ones, and at most `2^{n − ⌊|O|/2⌋}` give it no ones.
 * Blocker systems (`IsBlockerSystem a C`): each direction `i` gets a set `C i` of candidate
-  blockers `j`, with `a_{ij} = 1` and `a_{ji} = 0`, on which `a` induces a tournament. Theorem 1
-  takes `C i = O_i`, the out-neighbourhood of `i` in the tournament `a`. Theorem 4 takes one
-  representative of each out-neighbour block of the block of `i`.
+  blockers `j`, with `a_{ij} = 1` and `a_{ji} = 0`. Theorem 1 takes `C i = O_i`, the
+  out-neighbourhood of `i` in the tournament `a`. Theorem 4 takes one representative of each
+  out-neighbour block of the block of `i`. The theorems on arbitrary square-free affine seeds take
+  a largest tournament among the out-neighbours (no deletions) and all non-constant out-neighbours
+  (with deletions). Only the rank-based counts need `a` to induce a tournament on `C i`; they
+  take that as a separate hypothesis.
 * Blocking (`blocked_square_seed`): let `(i, x)` be a non-seed edge and `j ∈ C i` with
   `f_j(x) = 1`. Then the other three edges of the `(i, j)`-square through `(i, x)` are seed edges.
   Without deletions an added edge therefore has no blockers (`blockers_eq_empty_of_subset`).
@@ -25,13 +28,16 @@ coefficient matrix over `F₂`, `b` a vector of affine constants, `S = S(a, b)` 
   where `k(e)` is the number of blockers of `e`. Code each blocking pair by a seed edge of its
   square that is missing from `G`, together with the other direction of the square. The code is
   injective, because a blocked square has exactly one non-seed edge.
-* Easy edges (`card_easy_dir_mul_le`): call `(i, x)` easy when `16 k(i, x) ≤ |C i|`. Then
-  `#{x ∌ i | (i, x) easy} · 16^{|C i|} ≤ 15^{|C i|} · 2^n`.
+* Halving (`card_filter_blockers_halve`): the blockers of `(i, x)` do not depend on bit `i`, so
+  any condition on their number holds at the same number of vertices with `i ∉ x` and `i ∈ x`.
+* Easy edges (`card_easy_dir_mul_le`): call `(i, x)` easy when `16 k(i, x) ≤ |C i|`. If `a`
+  induces a tournament on `C i`, then `#{x ∌ i | (i, x) easy} · 16^{|C i|} ≤ 15^{|C i|} · 2^n`.
 * Hard edges (`sum_hard_weight_le`): the added edges `e` that are not easy have
   `2 |C e.1| + 1 ≤ 32 k(e)`, so by charging their weights `2 |C e.1| + 1` sum to at most
   `32 (n − 1) |S \ G|`.
-* Seed size (`two_mul_card_affineSeed_le`): with zero diagonal, if at most one direction has
-  no `j` with `a_{ij} = 1`, then `2 |S| ≤ (n + 1) 2^{n-1}`.
+* Seed size (`two_mul_card_affineSeed_add_le`): with zero diagonal, call a direction constant
+  when it has no `j` with `a_{ij} = 1`. If at most one constant direction has `b_i = 1`, and `k₀`
+  constant directions have `b_i = 0`, then `2 |S| + k₀ 2^{n-1} ≤ (n + 1) 2^{n-1}`.
 -/
 
 namespace MathProofs.Erdos86.Barriers
@@ -193,13 +199,12 @@ theorem card_zeroSet_mul_le (hdiag : ∀ k, a k k = 0) {O : Finset (Fin n)}
 
 /-! ### Blocker systems -/
 
-/-- Candidate blockers: for every `j ∈ C i`, `a_{ij} = 1` and `a_{ji} = 0`; `a` has zero
-diagonal and induces a tournament on every `C i`. -/
+/-- Candidate blockers: `a` has zero diagonal, and `a_{ij} = 1` and `a_{ji} = 0` for every
+`j ∈ C i`. -/
 structure IsBlockerSystem (a : Fin n → Fin n → ZMod 2) (C : Fin n → Finset (Fin n)) : Prop where
   diag : ∀ k, a k k = 0
   out : ∀ i, ∀ j ∈ C i, a i j = 1
   back : ∀ i, ∀ j ∈ C i, a j i = 0
-  tour : ∀ i, InducesTournament a (C i)
 
 variable {C : Fin n → Finset (Fin n)}
 
@@ -458,36 +463,37 @@ theorem sum_card_blockers_le (hC : IsBlockerSystem a C) {G : Finset (Fin n × Fi
 
 /-! ### Easy edges in one direction -/
 
-/-- Half of the easy edges in direction `i` have `i ∉ x`: flipping bit `i` preserves easiness. -/
-theorem card_easy_halve (hC : IsBlockerSystem a C) (b : Fin n → ZMod 2) (i : Fin n) :
-    2 * (univ.filter fun x : Finset (Fin n) => i ∉ x ∧ IsEasy a b C (i, x)).card =
-      (univ.filter fun x : Finset (Fin n) => IsEasy a b C (i, x)).card := by
-  have heasy : ∀ x, IsEasy a b C (i, flipCoord i x) ↔ IsEasy a b C (i, x) := by
-    intro x
-    unfold IsEasy
-    rw [blockers_flip hC]
+/-- **Halving.** Flipping bit `i` preserves the blockers of `(i, x)`. So, for any condition `P`
+on their number, exactly half of the vertices where `P` holds have `i ∉ x`. -/
+theorem card_filter_blockers_halve (hC : IsBlockerSystem a C) (b : Fin n → ZMod 2) (i : Fin n)
+    (P : ℕ → Prop) [DecidablePred P] :
+    2 * (univ.filter fun x : Finset (Fin n) => i ∉ x ∧ P (blockers a b C (i, x)).card).card =
+      (univ.filter fun x : Finset (Fin n) => P (blockers a b C (i, x)).card).card := by
+  have hP : ∀ x, P (blockers a b C (i, flipCoord i x)).card ↔ P (blockers a b C (i, x)).card :=
+    fun x => by rw [blockers_flip hC]
   have hsplit := card_filter_add_card_filter_not
-    (s := univ.filter fun x : Finset (Fin n) => IsEasy a b C (i, x)) (fun x => i ∉ x)
+    (s := univ.filter fun x : Finset (Fin n) => P (blockers a b C (i, x)).card) (fun x => i ∉ x)
   rw [filter_filter, filter_filter] at hsplit
-  have h1 : (univ.filter fun x : Finset (Fin n) => IsEasy a b C (i, x) ∧ i ∉ x) =
-      univ.filter fun x : Finset (Fin n) => i ∉ x ∧ IsEasy a b C (i, x) := by
+  have h1 : (univ.filter fun x : Finset (Fin n) => P (blockers a b C (i, x)).card ∧ i ∉ x) =
+      univ.filter fun x : Finset (Fin n) => i ∉ x ∧ P (blockers a b C (i, x)).card := by
     ext x
     simp only [mem_filter, mem_univ, true_and]
     exact and_comm
-  have h2 : (univ.filter fun x : Finset (Fin n) => IsEasy a b C (i, x) ∧ ¬ i ∉ x).card =
-      (univ.filter fun x : Finset (Fin n) => i ∉ x ∧ IsEasy a b C (i, x)).card := by
+  have h2 : (univ.filter fun x : Finset (Fin n) =>
+        P (blockers a b C (i, x)).card ∧ ¬ i ∉ x).card =
+      (univ.filter fun x : Finset (Fin n) => i ∉ x ∧ P (blockers a b C (i, x)).card).card := by
     refine card_nbij' (flipCoord i) (flipCoord i) ?_ ?_ ?_ ?_
     · intro x hx
       rw [mem_coe, mem_filter] at hx ⊢
       refine ⟨mem_univ _, ?_, ?_⟩
       · rw [mem_flip_self]
         exact hx.2.2
-      · rw [heasy]
+      · rw [hP]
         exact hx.2.1
     · intro x hx
       rw [mem_coe, mem_filter] at hx ⊢
       refine ⟨mem_univ _, ?_, ?_⟩
-      · rw [heasy]
+      · rw [hP]
         exact hx.2.2
       · rw [mem_flip_self]
         exact not_not.2 hx.2.1
@@ -498,12 +504,20 @@ theorem card_easy_halve (hC : IsBlockerSystem a C) (b : Fin n → ZMod 2) (i : F
   rw [h1, h2] at hsplit
   omega
 
-/-- **Easy edges in one direction.** `#{x ∌ i | (i, x) easy} · 16^{|C i|} ≤ 15^{|C i|} · 2^n`. -/
-theorem card_easy_dir_mul_le (hC : IsBlockerSystem a C) (b : Fin n → ZMod 2) (i : Fin n) :
+/-- Half of the easy edges in direction `i` have `i ∉ x`. -/
+theorem card_easy_halve (hC : IsBlockerSystem a C) (b : Fin n → ZMod 2) (i : Fin n) :
+    2 * (univ.filter fun x : Finset (Fin n) => i ∉ x ∧ IsEasy a b C (i, x)).card =
+      (univ.filter fun x : Finset (Fin n) => IsEasy a b C (i, x)).card :=
+  card_filter_blockers_halve hC b i fun k => 16 * k ≤ (C i).card
+
+/-- **Easy edges in one direction.** If `a` induces a tournament on `C i`, then
+`#{x ∌ i | (i, x) easy} · 16^{|C i|} ≤ 15^{|C i|} · 2^n`. -/
+theorem card_easy_dir_mul_le (hC : IsBlockerSystem a C) (b : Fin n → ZMod 2) (i : Fin n)
+    (hT : InducesTournament a (C i)) :
     (univ.filter fun x : Finset (Fin n) => i ∉ x ∧ IsEasy a b C (i, x)).card *
         16 ^ (C i).card ≤ 15 ^ (C i).card * 2 ^ n := by
   have hhalf := card_easy_halve hC b i
-  have hrows := card_lowWeight_rows_mul_le hC.diag (hC.tour i) b
+  have hrows := card_lowWeight_rows_mul_le hC.diag hT b
   have heq : (univ.filter fun x : Finset (Fin n) => IsEasy a b C (i, x)) =
       univ.filter fun x : Finset (Fin n) =>
         16 * ((C i).filter fun j => b j + linForm (a j) x = 1).card ≤ (C i).card := rfl
@@ -600,39 +614,72 @@ theorem two_mul_card_dir_seed (b : Fin n → ZMod 2) {i j : Fin n} (hij : a i j 
   rw [hfilter]
   omega
 
-/-- **Seed size.** If `a` has zero diagonal and at most one direction `i` has no `j` with
-`a_{ij} = 1`, then `2 |S(a, b)| ≤ (n + 1) 2^{n-1}`. -/
-theorem two_mul_card_affineSeed_le (hdiag : ∀ k, a k k = 0)
-    (hZ : (univ.filter fun i => outNbrs a i = ∅).card ≤ 1) (b : Fin n → ZMod 2) :
-    2 * (affineSeed a b).card ≤ (n + 1) * 2 ^ (n - 1) := by
-  set Z := univ.filter fun i : Fin n => outNbrs a i = ∅ with hZdef
-  have hper : ∀ i, 2 * (univ.filter fun x : Finset (Fin n) => (i, x) ∈ affineSeed a b).card ≤
-      2 ^ (n - 1) + if i ∈ Z then 2 ^ (n - 1) else 0 := by
+/-- A direction `i` with no `j`, `a_{ij} = 1`, has the constant form `f_i ≡ b_i`. -/
+theorem linForm_eq_zero_of_outNbrs_eq_empty {i : Fin n} (hi : outNbrs a i = ∅)
+    (x : Finset (Fin n)) : linForm (a i) x = 0 :=
+  sum_eq_zero fun k _ => zmod2_eq_zero_of_ne_one fun h =>
+    (eq_empty_iff_forall_notMem.1 hi k) (mem_outNbrs.2 h)
+
+/-- **Seed size.** Let `a` have zero diagonal, and call `i` constant when `outNbrs a i = ∅`, so
+that `f_i ≡ b_i`. If at most one constant direction has `b_i = 1`, then
+`2 |S(a, b)| + k₀ 2^{n-1} ≤ (n + 1) 2^{n-1}`, where `k₀` counts the constant directions with
+`b_i = 0`. -/
+theorem two_mul_card_affineSeed_add_le (hdiag : ∀ k, a k k = 0) (b : Fin n → ZMod 2)
+    (hF : (univ.filter fun i => outNbrs a i = ∅ ∧ b i = 1).card ≤ 1) :
+    2 * (affineSeed a b).card +
+        (univ.filter fun i => outNbrs a i = ∅ ∧ b i = 0).card * 2 ^ (n - 1) ≤
+      (n + 1) * 2 ^ (n - 1) := by
+  set F := univ.filter fun i : Fin n => outNbrs a i = ∅ ∧ b i = 1 with hFdef
+  set Z := univ.filter fun i : Fin n => outNbrs a i = ∅ ∧ b i = 0 with hZdef
+  have hper : ∀ i, 2 * (univ.filter fun x : Finset (Fin n) => (i, x) ∈ affineSeed a b).card +
+      (if i ∈ Z then 2 ^ (n - 1) else 0) ≤ 2 ^ (n - 1) + if i ∈ F then 2 ^ (n - 1) else 0 := by
     intro i
     by_cases hi : outNbrs a i = ∅
-    · have hiZ : i ∈ Z := by
-        rw [hZdef, mem_filter]
-        exact ⟨mem_univ _, hi⟩
-      rw [ite_eq_left hiZ]
-      have := card_dir_seed_le (a := a) b i
-      omega
+    · rcases zmod2_cases (b i) with hb | hb
+      · have hiZ : i ∈ Z := mem_filter.2 ⟨mem_univ _, hi, hb⟩
+        have h0 : (univ.filter fun x : Finset (Fin n) => (i, x) ∈ affineSeed a b) = ∅ := by
+          refine filter_eq_empty_iff.2 fun x _ hx => ?_
+          rw [mem_affineSeed, linForm_eq_zero_of_outNbrs_eq_empty hi, hb] at hx
+          exact absurd hx.2 (by decide)
+        rw [h0, ite_eq_left hiZ]
+        simp
+      · have hiF : i ∈ F := mem_filter.2 ⟨mem_univ _, hi, hb⟩
+        have hiZ : i ∉ Z := fun h => by
+          rw [mem_filter, hb] at h
+          exact absurd h.2.2 (by decide)
+        rw [ite_eq_right hiZ, ite_eq_left hiF]
+        have := card_dir_seed_le (a := a) b i
+        omega
     · obtain ⟨j, hj⟩ := nonempty_iff_ne_empty.2 hi
       have hij := mem_outNbrs.1 hj
       have hne : i ≠ j := by
         rintro rfl
         rw [hdiag i] at hij
         exact absurd hij (by decide)
-      rw [two_mul_card_dir_seed b hij hne]
+      have hiZ : i ∉ Z := fun h => hi (mem_filter.1 h).2.1
+      rw [two_mul_card_dir_seed b hij hne, ite_eq_right hiZ]
       omega
-  calc 2 * (affineSeed a b).card
-      = ∑ i, 2 * (univ.filter fun x : Finset (Fin n) => (i, x) ∈ affineSeed a b).card := by
-        rw [card_eq_sum_dir, mul_sum]
-    _ ≤ ∑ i, (2 ^ (n - 1) + if i ∈ Z then 2 ^ (n - 1) else 0) := sum_le_sum fun i _ => hper i
-    _ = n * 2 ^ (n - 1) + Z.card * 2 ^ (n - 1) := by
+  calc 2 * (affineSeed a b).card + Z.card * 2 ^ (n - 1)
+      = ∑ i, (2 * (univ.filter fun x : Finset (Fin n) => (i, x) ∈ affineSeed a b).card +
+          if i ∈ Z then 2 ^ (n - 1) else 0) := by
+        rw [sum_add_distrib, ← mul_sum, ← card_eq_sum_dir, sum_ite_mem, univ_inter, sum_const,
+          smul_eq_mul]
+    _ ≤ ∑ i, (2 ^ (n - 1) + if i ∈ F then 2 ^ (n - 1) else 0) := sum_le_sum fun i _ => hper i
+    _ = n * 2 ^ (n - 1) + F.card * 2 ^ (n - 1) := by
         rw [sum_add_distrib, sum_const, card_univ, Fintype.card_fin, smul_eq_mul, sum_ite_mem,
           univ_inter, sum_const, smul_eq_mul]
-    _ ≤ n * 2 ^ (n - 1) + 1 * 2 ^ (n - 1) := Nat.add_le_add_left (Nat.mul_le_mul_right _ hZ) _
+    _ ≤ n * 2 ^ (n - 1) + 1 * 2 ^ (n - 1) := Nat.add_le_add_left (Nat.mul_le_mul_right _ hF) _
     _ = (n + 1) * 2 ^ (n - 1) := by ring
+
+/-- **Seed size, one constant direction.** If `a` has zero diagonal and at most one direction
+`i` has no `j` with `a_{ij} = 1`, then `2 |S(a, b)| ≤ (n + 1) 2^{n-1}`. -/
+theorem two_mul_card_affineSeed_le (hdiag : ∀ k, a k k = 0)
+    (hZ : (univ.filter fun i => outNbrs a i = ∅).card ≤ 1) (b : Fin n → ZMod 2) :
+    2 * (affineSeed a b).card ≤ (n + 1) * 2 ^ (n - 1) := by
+  have hF : (univ.filter fun i => outNbrs a i = ∅ ∧ b i = 1).card ≤ 1 :=
+    (card_le_card fun i hi => mem_filter.2 ⟨mem_univ _, (mem_filter.1 hi).2.1⟩).trans hZ
+  have := two_mul_card_affineSeed_add_le hdiag b hF
+  omega
 
 end BlockingSquares
 

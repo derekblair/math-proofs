@@ -40,7 +40,11 @@ theorem isBlockerSystem_outNbrs (ha : IsTournament a) : IsBlockerSystem a (outNb
   diag := ha.1
   out _ _ hj := mem_outNbrs.1 hj
   back _ _ hj := eq_zero_of_eq_one ha (mem_outNbrs.1 hj)
-  tour _ j _ k _ hjk := ha.2 j k hjk
+
+/-- A tournament induces a tournament on every out-neighbourhood. -/
+theorem inducesTournament_outNbrs (ha : IsTournament a) (i : Fin n) :
+    InducesTournament a (outNbrs a i) :=
+  fun j _ k _ hjk => ha.2 j k hjk
 
 /-! ### Easy edges -/
 
@@ -56,7 +60,8 @@ theorem card_easy_le (ha : IsTournament a) (b : Fin n → ZMod 2) (hn : 0 < n) :
       ext x
       simp only [hE, mem_filter, mem_univ, true_and, mem_cubeEdges]
     rw [hfilter]
-    have h1 := card_easy_dir_mul_le (isBlockerSystem_outNbrs ha) b i
+    have h1 :=
+      card_easy_dir_mul_le (isBlockerSystem_outNbrs ha) b i (inducesTournament_outNbrs ha i)
     have hd := card_outNbrs_le ha i
     set c := (univ.filter fun x : Finset (Fin n) => i ∉ x ∧ IsEasy a b (outNbrs a) (i, x)).card
     set d := (outNbrs a i).card
