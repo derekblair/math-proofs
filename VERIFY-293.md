@@ -22,12 +22,13 @@
 | 2026-12-10 | `math-formalize-293` | **PARTIAL.** Lean definitions and statements for all 24 headline barrier claims of PROOF.md, SPECTRAL.md and WEIGHT-BLOCKS.md. 7 of the 24 are proved: PROOF.md Theorem 3 (all four claims) and WEIGHT-BLOCKS.md (all three claims). A Lean proof that the square-free predicate is exactly C4-freeness is also added. The other 17 statements (PROOF.md Theorems 1, 2, 4–7; SPECTRAL.md) and the 33 finite Q8 "682 vs 683" paragraphs remain without Lean proof. Record: §12. |
 | 2026-12-10 | `math-formalize2-293` | **PARTIAL.** PROOF.md Theorem 2 (the exact extension optimum for the transitive seed) is now proved against its unchanged statement, so 8 of the 24 headline statements are proved. The rank step of Theorem 1 (`B + Bᵀ = J + I`, rank at least `d − 1`, `2·rank B ≥ d − 1`) is proved as a standalone lemma; Theorem 1 itself is not. 16 statements (PROOF.md Theorems 1, 4–7; SPECTRAL.md) and the 33 finite Q8 paragraphs remain without Lean proof. Record: §13. |
 | 2026-12-10 | `math-formalize3-293` | **PARTIAL.** PROOF.md Theorem 1 (stability of the affine odd-square seed of any tournament) and all three claims of Theorem 4 (block-affine seeds: no deletions, the explicit bound, and the rate, with `C = 70`) are now proved against their unchanged statements, so 12 of the 24 headline statements are proved. The proofs replace the notes' sorted-outdegree estimates by a Kraft-type inequality and a quadratic mass bound, reach smaller constants, and then weaken them to the stated ones. 12 statements (the unnumbered theorem and Theorems 6–7 of PROOF.md; SPECTRAL.md) and the 33 finite Q8 paragraphs remain without Lean proof. Record: §14. |
+| 2026-12-10 | `math-formalize4-293` | **PARTIAL.** After a conflict-free merge of `master` (`1847c25b3`), the unnumbered theorem and Theorem 6 of PROOF.md (square-free affine seeds, 3 propositions), all five claims of Theorem 7 (edge rules that are Boolean functions of boundedly many linear forms, and quadratic edge rules, with `c = 9` and `C = 2`) and the coset form of SPECTRAL.md (`Spectral_cosets`) are now proved against their unchanged statements, so 21 of the 24 headline statements are proved. The other three SPECTRAL.md claims (`Spectral_main`, `Spectral_bounded`, `Spectral_linear`) are proved only from an explicit hypothesis, `GreenSandersDir`, a consequence of the Green–Sanders quantitative idempotent theorem, which is not in Mathlib. Those three claims and the 33 finite Q8 paragraphs remain without unconditional Lean proof. Record: §15. |
 
 ## Original verdict (`math-verify-293`, 2026-12-09): **FAIL (headline)**. The Lean-verified component passes at its own scope, and the paper PDF is made at that scope.
 
 > *Status note, 2026-12-10.* This section is the verify lane's verdict on the PR as submitted, kept as written. The
 > formalize lane has since added Lean statements of the headline claims and proofs of some of them. See the verdict
-> history above, §12, §13 and §14.
+> history above, §12, §13, §14 and §15.
 
 The merge bar is "Lean proof verified + paper PDF made". For PR #293 it is **not met at the headline**: no Lean
 statement in the PR expresses the title result or any of the 34 claim paragraphs of the PR description. The PR
@@ -97,6 +98,12 @@ directions.
 >
 > *Update, 2026-12-10 (§14).* The `PROOF.md` Thm 1 and Thm 4 rows are now proved as well: `affine_stability`, and
 > `block_affine_noDeletions`, `block_affine_explicit` and `block_affine_rate`.
+>
+> *Update, 2026-12-10 (§15).* The `PROOF.md` rows of the unnumbered theorem, Thm 6 and Thm 7 are now proved as well:
+> `general_affine_noDeletions`, `general_affine_stability` and `general_affine_particular`, and
+> `linearForms_barrier`, `linearForms_constantGrowth`, `quadratic_barrier`, `quadratic_rate` and
+> `quadratic_approximate`. Of the `SPECTRAL.md` row, the coset form is proved (`spectral_cosets`). The algebra-norm
+> claims are proved only from the hypothesis `GreenSandersDir` (§15.8).
 
 ### 1.2 Finite Q8 (682 vs 683) claim paragraphs of the PR body
 
@@ -183,6 +190,9 @@ unlike a separately checked 682-edge certificate, are not Lean-formalized."
 * *Update, 2026-12-10 (§13).* 8 of the 24 are now proved: `Theorem2` was added.
 * *Update, 2026-12-10 (§14).* 12 of the 24 are now proved: `Theorem1` and the three `Theorem4` propositions were
   added.
+* *Update, 2026-12-10 (§15).* 21 of the 24 are now proved: `Theorem5`, `Theorem6`, `Theorem6_particular`, the five
+  `Theorem7` propositions and `Spectral_cosets` were added. `Spectral_main`, `Spectral_bounded` and
+  `Spectral_linear` are proved only from the hypothesis `GreenSandersDir`.
 
 ### 2.2 Component: Lean statements vs. the §1.3 claims: **PASS (scoped)**
 
@@ -637,6 +647,9 @@ The CI log of `47481074930` contains the same seven `depends on axioms` lines, t
 > pages.
 >
 > *Update, 2026-12-10 (§14.7).* A third revision adds PROOF.md Theorems 1 and 4. It has 19 pages.
+>
+> *Update, 2026-12-10 (§15.7).* A fourth revision adds the unnumbered theorem and Theorems 6 and 7 of PROOF.md, the
+> coset form of SPECTRAL.md, and the conditional reduction of its other claims. It has 26 pages.
 
 The PR contained no paper (`*.tex`/`*.pdf`/`*.bib`), so a new one was written.
 
@@ -740,7 +753,7 @@ $ sha256sum paper.tex paper.pdf
 
 ## 9. Changes made by this lane
 
-> *Note.* This section describes the verify lane. The formalize lanes did change Lean files; see §12.2, §13.2 and §14.2.
+> *Note.* This section describes the verify lane. The formalize lanes did change Lean files; see §12.2, §13.2, §14.2 and §15.2.
 
 * **Files added (only these three):**
   * `VERIFY-293.md` (this file);
@@ -785,6 +798,10 @@ $ sha256sum paper.tex paper.pdf
 > *Update, 2026-12-10 (§13).* PROOF.md Theorem 2 is now proved too, and so is the rank step of the proof of Theorem 1.
 >
 > *Update, 2026-12-10 (§14).* PROOF.md Theorems 1 and 4 are now proved as well.
+>
+> *Update, 2026-12-10 (§15).* The unnumbered theorem and Theorems 6 and 7 of PROOF.md and the coset form of
+> SPECTRAL.md are now proved as well. The other SPECTRAL.md claims are proved only from the hypothesis
+> `GreenSandersDir`.
 
 * The asymptotic barrier theorems (§1.1) and the finite 683-edge exclusions (§1.2) were read as stated but not
   re-proved or replayed. They have no Lean artifacts, so they cannot meet the Lean bar either way.
@@ -798,7 +815,10 @@ $ sha256sum paper.tex paper.pdf
 > *Forward note, 2026-12-10.* A second tranche, `math-formalize2-293`, has since proved `Theorem2` and the rank step
 > of Theorem 1. §13 records it, and §13.8 supersedes the gap table of §12.9. This section is kept as the record of
 > the first tranche. A third tranche, `math-formalize3-293`, has since proved `Theorem1` and the three `Theorem4`
-> propositions; §14 records it, and §14.8 is the current gap table.
+> propositions; §14 records it, and §14.8 superseded §13.8. A fourth tranche, `math-formalize4-293`, has since proved
+> `Theorem5`, `Theorem6`, `Theorem6_particular`, the five `Theorem7` propositions and `Spectral_cosets`, and proved
+> the other three SPECTRAL.md propositions from the hypothesis `GreenSandersDir`; §15 records it, and §15.8 is the
+> current gap table.
 
 * **Lane:** `math-formalize-293` (brief `/tmp/brief-math-formalize-293.md`), 2026-12-10, machine `nibbles`.
   Formalizer: Claude Code (Claude Opus 5.5).
@@ -1271,6 +1291,8 @@ $ sha256sum paper.tex paper.pdf; wc -l paper.tex
 > *Forward note, 2026-12-10.* Superseded by §13.8. `Theorem2` is now proved (`transitive_exact`, §13). The first
 > ingredient listed below for Theorem 1, the rank bound, is proved as a standalone lemma (`TournamentRank`).
 > `Theorem1` and the three `Theorem4` propositions are now proved as well (§14), and §14.8 supersedes §13.8.
+> `Theorem5`, `Theorem6`, `Theorem6_particular`, the five `Theorem7` propositions and `Spectral_cosets` are now proved
+> too (§15), and §15.8 supersedes §14.8.
 
 None of the following has a Lean proof. Each is stated faithfully in `Statements.lean` (§12.4) and can be proved
 against that statement unchanged.
@@ -1306,7 +1328,9 @@ statement layer and a large certificate, and the brief puts it last.
 
 > *Forward note, 2026-12-10.* A third tranche, `math-formalize3-293`, has since proved `Theorem1` and the three
 > `Theorem4` propositions. §14 records it, and §14.8 supersedes the gap table of §13.8. This section is kept as the
-> record of the second tranche.
+> record of the second tranche. A fourth tranche, `math-formalize4-293`, has since proved `Theorem5`, `Theorem6`,
+> `Theorem6_particular`, the five `Theorem7` propositions and `Spectral_cosets`; §15 records it, and §15.8 supersedes
+> §14.8.
 
 * **Lane:** `math-formalize2-293`, the second formalization tranche (brief `/tmp/brief-math-formalize2-293.md`),
   2026-12-10, machine `nibbles`. Formalizer: Claude Code (Claude Opus 5.5). It continued in the same worktree and
@@ -1825,6 +1849,8 @@ $ pdftotext paper.pdf - | grep -c U+FFFD
 
 > *Forward note, 2026-12-10.* Superseded by §14.8. `Theorem1` (`affine_stability`) and the three `Theorem4`
 > propositions (`block_affine_noDeletions`, `block_affine_explicit`, `block_affine_rate`) are now proved (§14).
+> `Theorem5`, `Theorem6`, `Theorem6_particular`, the five `Theorem7` propositions and `Spectral_cosets` are now proved
+> as well (§15), and §15.8 supersedes §14.8.
 
 None of the following has a Lean proof. Each is stated in `Statements.lean` (§12.4), which is unchanged, and can
 be proved against that statement.
@@ -1859,6 +1885,11 @@ tranche did not start the rest of Theorem 1 or the 33 Q8 paragraphs.
   * No merge, no un-draft and no PR comment.
 
 ## 14. Formalization lane `math-formalize3-293` (2026-12-10): **PARTIAL**
+
+> *Forward note, 2026-12-10.* A fourth tranche, `math-formalize4-293`, has since proved `Theorem5`, `Theorem6`,
+> `Theorem6_particular`, the five `Theorem7` propositions and `Spectral_cosets`, and proved the other three
+> SPECTRAL.md propositions from the hypothesis `GreenSandersDir`. §15 records it, and §15.8 supersedes the gap table
+> of §14.8. This section is kept as the record of the third tranche.
 
 * **Lane:** `math-formalize3-293`, the third formalization tranche (brief `/tmp/brief-math-formalize3-293.md`),
   2026-12-10, machine `nibbles`. Formalizer: Claude Code (Claude Opus 5.5). It continued in the same worktree and
@@ -2888,6 +2919,11 @@ $ pdftotext paper.pdf - | wc -w
 
 ### 14.8 Remaining gap (exact; supersedes §13.8)
 
+> *Forward note, 2026-12-10.* Superseded by §15.8. `Theorem5`, `Theorem6`, `Theorem6_particular`, the five
+> `Theorem7` propositions and `Spectral_cosets` are now proved (§15). `Spectral_main`, `Spectral_bounded` and
+> `Spectral_linear` are proved only from the hypothesis `GreenSandersDir`, a consequence of the Green–Sanders
+> theorem named below.
+
 None of the following has a Lean proof. Each is stated in `Statements.lean` (§12.4), which is unchanged, and can
 be proved against that statement.
 
@@ -2934,6 +2970,1977 @@ satisfy `IsBlockerSystem`. This tranche did not start Theorems 5–7, SPECTRAL.m
   * V1 deleted only this lane's build products, in the worktree's own `lean/.lake/build`.
   * Every push was fast-forward only, after the `git ls-remote` check.
   * No merge, no un-draft and no PR comment.
+
+## 15. Formalization lane `math-formalize4-293` (2026-12-10): **PARTIAL**
+
+* **Lane:** `math-formalize4-293`, the fourth formalization tranche (brief `/tmp/brief-math-formalize4-293.md`),
+  2026-12-10, machine `nibbles`. Formalizer: Claude Code (Claude Opus 5.5). It continued in the same worktree and
+  session after the coordinator harvested §14 as PARTIAL.
+* **Start state:**
+  * the worktree was clean, detached at `e81791393` (§14's commit);
+  * `git ls-remote` showed the same head for `peter/erdos86-affine-stability-20261204`;
+  * PR #293 was open, draft and mergeable, and CI had reported `success` for `e81791393` (push run 48559447543,
+    pull-request run 48559457846);
+  * `master` was at `1847c25b3`, which the branch did not yet contain.
+* **Task (brief), in order:**
+  1. merge the current `master` (`1847c25b` or later) if it has moved, resolve any conflict as a union, push, and
+     confirm that CI is green. No statement may be weakened, and `Statements.lean` stays unchanged;
+  2. prove the unnumbered theorem (`Theorem5`) and Theorem 6 (`Theorem6`, `Theorem6_particular`) of PROOF.md
+     against their existing propositions, building on `AffineCounting`, `BlockingSquares` and `BlockAffine`, and name
+     any missing ingredient precisely;
+  3. if those land, start Theorem 7 (5 claims), and then SPECTRAL.md (4 claims, Green–Sanders), or SPECTRAL.md
+     earlier if Theorem 7 blocks on a named ingredient. The 33 finite Q8 paragraphs stay out unless trivially closed;
+  4. if blocked, deliver the largest faithful increment, with verdict PARTIAL and the exact gap. No statement may be
+     weakened to make it provable.
+
+### 15.1 Verdict: **PARTIAL**
+
+**Done:**
+* **The merge.** Commit `cda59f805` merges `master` at `1847c25b3`. Git merged it automatically, with no conflict, and
+  it changed no file of this PR (§15.2). CI passed on it (§15.5).
+* **`Theorem5`, `Theorem6` and `Theorem6_particular` are proved,** in the new module `GeneralAffineStability`:
+  * `general_affine_noDeletions : Theorem5`;
+  * `general_affine_stability : Theorem6`;
+  * `general_affine_particular : Theorem6_particular`.
+* **All five Theorem 7 propositions are proved:**
+  * `linearForms_barrier : Theorem7_linearForms` and `linearForms_constantGrowth : Theorem7_constantGrowth`, with
+    `c = 9`, in the new module `LinearForms`;
+  * `quadratic_barrier : Theorem7_quadratic` and `quadratic_rate : Theorem7_quadraticRate`, with `C = 2`, in
+    `QuadraticBarrier`;
+  * `quadratic_approximate : Theorem7_approximate`, in `QuadraticApproximate`.
+* **`Spectral_cosets` is proved:** `spectral_cosets : Spectral_cosets`, in `SpectralCosets`.
+* **The other three SPECTRAL.md propositions are reduced to a stated hypothesis, not proved.** The new module
+  `SpectralConditional` defines `GreenSandersDir` as a `Prop`. It is the form of the Green–Sanders quantitative
+  idempotent theorem that SPECTRAL.md uses (SPECTRAL.md:24–34): for every `M` there is `k` such that every edge rule of
+  algebra norm at most `M` is a Boolean function of membership in `k` affine cosets. The module proves:
+  * `spectral_main_of_greenSanders (hGS : GreenSandersDir) : Spectral_main`;
+  * `spectral_bounded_of_main (hmain : Spectral_main) : Spectral_bounded`;
+  * `spectral_linear_of_main (hmain : Spectral_main) : Spectral_linear`.
+
+  `GreenSandersDir` is neither an axiom nor a `Statements` proposition, and nothing proves it. It occurs only as the
+  explicit hypothesis of `spectral_main_of_greenSanders`.
+* **The statements are unchanged.** `git diff --exit-code e81791393 HEAD` exits 0 over `Cube`, `Seeds`,
+  `Statements`, `C4Free`, the eight other unchanged barrier modules and the two Q8 modules (V42).
+  * 21 of the 24 headline statements are now proved, and the other 3 are proved from `GreenSandersDir`.
+* **Seven supporting modules** hold the new counting: `SquareFreeAffine`, `OutCliques`, `AffineVariance`,
+  `OrderedRamsey`, `HeavyDirections`, `QuadraticBias` and `Supersaturation` (§15.2, §15.3). Lemmas of
+  `BlockingSquares` and `CompleteBlocks` were generalized to arbitrary affine seeds. The theorems of §12–§14 keep their
+  types.
+* All checks are clean (§15.4–§15.6):
+  * a fresh build of each of the eighteen new or changed modules, and the default target;
+  * `#print axioms` of 111 theorems, among them the twelve new ones;
+  * a sweep of all 980 constants of the 30 barrier modules;
+  * `leanchecker` replays of all eighteen modules.
+
+  CI passed on all ten pushed heads (§15.5).
+* `paper.tex` and `paper.pdf` were revised to claim exactly this (§15.7).
+
+**Not done** (the remaining gap, §15.8):
+* `Spectral_main`, `Spectral_bounded` and `Spectral_linear` have no unconditional Lean proof. Each follows in Lean from
+  `GreenSandersDir`, which needs the quantitative idempotent theorem of Green and Sanders. That theorem is not in the
+  pinned Mathlib.
+* The 33 finite Q8 "682 vs 683" paragraphs of §1.2 are still not stated in Lean. The brief kept them out unless
+  trivially closed, and none is.
+
+**Headline status.** In Lean, now:
+* all six affine barriers of PROOF.md are proved: Theorems 1–4, the unnumbered theorem and Theorem 6;
+* the quadratic barrier is proved: all five claims of Theorem 7;
+* the block Hamming-weight barrier is proved (§12);
+* of the Fourier-spectral barrier (SPECTRAL.md), the coset form is proved. Its three Fourier algebra-norm claims are
+  proved only from the hypothesis `GreenSandersDir`.
+
+So the PR's headline (affine, quadratic and Fourier construction barriers) is proved in Lean except for its Fourier
+algebra-norm part, which rests on a theorem that is not formalized. The verdict stays **PARTIAL**.
+
+### 15.2 Changes made by this lane
+
+| Commit | Content |
+|---|---|
+| `cda59f805` | merge of `master` at `1847c25b3`, made by Git without conflicts (see "The merge" below) |
+| `dfdfd4652` | `SquareFreeAffine.lean`, `OutCliques.lean` and `GeneralAffineStability.lean` (with `general_affine_noDeletions : Theorem5`). The generalizations of `BlockingSquares.lean` and `CompleteBlocks.lean`, and the matching edits of `AffineStability.lean`, `BlockAffine.lean` and `BlockAffineStability.lean` (table below). 3 import lines in `lean/Main.lean` |
+| `e5219f69b` | `AffineVariance.lean`; `general_affine_stability : Theorem6` and `general_affine_particular : Theorem6_particular` in `GeneralAffineStability.lean`. 1 import line |
+| `4adbc621f` | `OrderedRamsey.lean` and `LinearForms.lean` (`linearForms_barrier`, `linearForms_constantGrowth`). 2 import lines |
+| `06404c623` | `QuadraticBias.lean` and `QuadraticBarrier.lean` (`quadratic_barrier`). In `LinearForms.lean`, the dense-direction count is stated for any set of directions with normal forms (`card_lt_of_isRep`), with `denseBound` as a definition. 2 import lines |
+| `bb752391a` | `quadratic_rate`, in `QuadraticBarrier.lean` |
+| `fb8d663c9` | `Supersaturation.lean` and `QuadraticApproximate.lean` (`quadratic_approximate`). In `LinearForms.lean`, good vertices now yield a full square (`exists_isFullSquare_of_good`), from which `false_of_good` follows. In `QuadraticBarrier.lean`, the heavy-direction count (`heavyDirs`, `density_le_heavy`, `exists_isRep_heavy`) is factored out of `density_le_of_quadratic`. 2 import lines |
+| `5ffaa1321` | `SpectralCosets.lean` (`spectral_cosets`). In `Supersaturation.lean`, the deletion count is restricted to the squares on a set `D` of directions (`card_squaresThrough_le`: at most `2 · |D|` per edge), and `QuadraticApproximate.lean` is adapted. `card_ker_mul` in `QuadraticBias.lean` now takes `c × n` matrices. 1 import line |
+| `94d4c1244` | `HeavyDirections.lean`, which takes `density_le_one`, `heavyDirs` and `density_le_heavy` out of `QuadraticBarrier.lean`, and `SpectralConditional.lean` (`GreenSandersDir` and the three conditional theorems). 2 import lines |
+| `56b426b79` | the module docstring of `SpectralConditional.lean`, reworded; no code change |
+| this commit | this §15, the verdict-history row, dated forward notes (status note, §1.1, §2.1, §8, §9, §11, §12, §12.9, §13, §13.8, §14, §14.8) and Appendices I and J; revised `paper.tex` and `paper.pdf` |
+
+**The merge.** `master` had moved from the merge base `4d1c100a7` to `1847c25b3`.
+* `git merge-tree --write-tree e81791393 1847c25b3` exits 0 and yields the tree `96338cc62f28…` of `cda59f805`. So the
+  merge commit is exactly Git's automatic merge, and nothing was resolved by hand.
+* It brought 2,920 files from `master` (+407,024 / −2): 2,777 under `research/`, 115 under `lean/`, 23 under
+  `preprints/`, and `CONTENTS.md`, `VERIFY.md`, `VERIFY-137.md`, `VERIFY-291.md` and `VERIFY-301.md`. The two deleted
+  lines are in `CONTENTS.md` and `lean/Mathproofs/Combinatorics.lean`.
+* In the Lean setup it added one target, `lean_lib Mathproofs.MatrixExponent`, to `lean/lakefile.lean`.
+  `lean-toolchain`, `lake-manifest.json` and `lean/Main.lean` are unchanged by it.
+* It touched no file of this PR: nothing under `lean/MathProofs/Erdos86/`, `research/erdos86-*` or
+  `preprints/erdos86-q8-nonodd-682/`, and not `VERIFY-293.md`.
+
+**New modules.** The thirteen new Lean files are in `lean/MathProofs/Erdos86/Barriers/` (3,853 lines). After its
+imports, each has a module docstring that states its results and the proof route.
+
+| Module | Lines | Contents |
+|---|---|---|
+| `SquareFreeAffine` | 252 | zero diagonal (`zeroDiag`, `affineSeed_zeroDiag`); non-constant directions (`nonconstDirs`); empty directions (`emptyDirections_affineSeed`); at most one full direction (`card_full_le_one`); complementary forms (`add_eq_one_of_squareFree`) and no two additions at a vertex in unlinked directions (`not_unlinked_at_vertex`); `asymOut`; the split of `G \ S` (`card_sdiff_le`) |
+| `OutCliques` | 338 | largest out-cliques (`maxOutClique`, `inducesTournament_maxOutClique`, `isBlockerSystem_maxOutClique`); additions per direction (`card_addedIn_singleton_mul_le`); the king lemma (`exists_king`); the tournament of added directions at a vertex (`addedDirs`, `inducesTournament_addedDirs`); the threshold bound (`card_addedAt_le`); weights (`two_mul_le_two_pow`, `mul_weight_mul_le`); the total (`card_addedIn_le`) |
+| `AffineVariance` | 437 | non-constant out-neighbours (`ncOut`, `isBlockerSystem_ncOut`); the signs `ε_j` (`formSign`) and their pairwise sums (`sum_eq_zero_of_flip`, `sum_formSign_mul_le`); the variance bound (`sum_sq_le`) and the Chebyshev counts (`card_filter_mul_le`, `card_lowBlockers_mul_le`); high and low directions (`highDirs`, `lowDirs`, `card_high_mul_le`, `card_lowAdded_le`); pairs at a vertex and the low count (`card_offDiag_le`, `card_low_sq_le`) |
+| `GeneralAffineStability` | 232 | `natLog_le_logb`, `noDeletions_arith`, `le_add_sqrt_of_sq_le`, `stability_arith`, `particular_arith`; `general_affine_noDeletions`, `general_affine_stability`, `general_affine_particular` |
+| `OrderedRamsey` | 93 | the greedy Ramsey bound for colourings of ordered pairs (`exists_greedy`, `exists_homogeneous`) |
+| `LinearForms` | 674 | states and columns of a normal form (`state`, `col`, `state_flip`, `state_symmDiff`, …); normal forms (`IsRep`, `exists_isRep`); halving (`card_filter_eq_two_mul_of_flip`, `card_filter_rep`); kernels (`two_pow_le_card_ker`); good vertices (`shiftCount`, `two_pow_le_card_good`); full squares (`PairOK`, `exists_isFullSquare_of_good`, `false_of_good`); homogeneous groups (`card_le_of_homogeneous`); dense directions (`denseBound`, `denseDirs`, `card_lt_of_isRep`, `card_dense_lt`); density (`density_le`, `density_le_of_dirFun`, `denseBound_le`); `linearForms_barrier`, `linearForms_constantGrowth` |
+| `HeavyDirections` | 84 | `density_le_one`; heavy directions (`heavyDirs`, `density_le_heavy`) |
+| `QuadraticBias` | 356 | signs over `F₂` (`sgn`); polar forms (`IsPolar`); the bias bound (`sq_sum_sgn_le`, `card_ker_mul`); the factorization through the range of the polar form (`exists_factor`); quadratic edge rules as quadratic functions on `F₂^n` (`qv`, `vec`, `upper`, `quadForm_eq`, `eraseMat`, `sum_sgn_eq`); heavy quadratic rules are functions of few forms (`exists_dirFun_of_quadratic`) |
+| `QuadraticBarrier` | 208 | `dirFunOfLinearForms_mono`; `formsBound` and its bounds (`succ_le_formsBound`, `two_pow_formsBound_le`, `denseBound_formsBound_le`); `heavyDirs_subset`, `exists_isRep_heavy`; `density_le_of_quadratic`; `quadratic_barrier`, `quadratic_rate` |
+| `Supersaturation` | 420 | full squares on ordered pairs (`fullSquares`); neighbourhood counts (`nbhd`, `sum_card_le_card_add_sum_inter`); good sets (`goodSet`, `card_good_inter_le`); squares in a homogeneous group (`two_pow_le_sixteen_mul_sum`); `superBound`; double counting over subsets (`mul_le_of_forall_powersetCard`, `two_pow_le_sixteen_mul_sum_of_card`); deletions (`squaresThrough`, `card_squaresThrough_le`, `sum_card_fullSquares_le`, `mul_two_pow_le`) |
+| `QuadraticApproximate` | 148 | `density_le_of_approx`; `quadratic_approximate` |
+| `SpectralCosets` | 496 | coset tests (`InCoset`, `sysRank`, `card_inCoset_mul_le`, `exists_forms`, `exists_pad`); coset data and truncation (`CosetData`, `pred`, `trunc`, `exists_forms_trunc`, `highSet`, `card_highSet_mul_le`, `truncGraph`, `dirFun_truncGraph`, `exists_cosetData`); one gap (`card_le_of_gap`); the thresholds (`gapSeq`, `gapSeq_strictMono`, `gapSeq_superBound`, `gapSeq_eta`); the pigeonhole over intervals (`CosetData.Meets`, `CosetData.card_meets_le`, `card_le`); `spectral_cosets` |
+| `SpectralConditional` | 115 | `GreenSandersDir`; `spectral_main_of_greenSanders`, `spectral_bounded_of_main`, `spectral_linear_of_main` |
+
+**Changed modules.** Five modules of §14 changed, all in commit `dfdfd4652` (+235 / −129 lines in all). The theorems of
+Table 2 that they hold keep their types, and the audit checks each against its proposition (§15.6).
+
+| Module | Lines (before → after) | Change |
+|---|---|---|
+| `BlockingSquares` | 639 → 686 | `IsBlockerSystem` no longer contains the tournament condition: it asks for zero diagonal and `a_ij = 1`, `a_ji = 0` for `j ∈ C i`, and the lemma that needs a tournament on `C i` takes it as a hypothesis (`card_easy_dir_mul_le`). Halving holds for any condition on the number of blockers (`card_filter_blockers_halve`). The seed size counts the constant directions: `2|S| + k₀m ≤ (n + 1)m` when at most one constant direction is full (`linForm_eq_zero_of_outNbrs_eq_empty`, `two_mul_card_affineSeed_add_le`). `two_mul_card_affineSeed_le` keeps its type and is now derived from it |
+| `CompleteBlocks` | 349 → 395 | a weighted handshake (`card_endpoints`, `sum_sum_addedAt`). The pair code counts *linked* pairs of additions (`linkedAt`: `a_ij = a_ji = 1`) in any set of directions, so `pairCode_mem` and `pairCode_injOn` no longer assume `IsCompleteOn` |
+| `AffineStability` | 176 → 181 | `inducesTournament_outNbrs`, passed where the tournament hypothesis is now explicit |
+| `BlockAffine` | 422 → 430 | `inducesTournament_repBlockers`, likewise |
+| `BlockAffineStability` | 268 → 268 | one call passes `inducesTournament_repBlockers` |
+
+SHA-256 (`logs/final-*`):
+
+```
+44a7ea80d907e5b415febd76ec28a76c088b28ee3696498f1d9dd20f9ba543f2  lean/MathProofs/Erdos86/Barriers/SquareFreeAffine.lean
+5b142d3827b20c212b652a8ac48be1d7ba9502a72e591e88bcd8a74d813201a1  lean/MathProofs/Erdos86/Barriers/OutCliques.lean
+986c34cd51275fbed1feaaec51074c86b44dba9a3c7cb08c92aa085bd70cca95  lean/MathProofs/Erdos86/Barriers/AffineVariance.lean
+75d79c9da6f664c7c745443621cbc5775a7b60b61469e7458b02d7a4d9013810  lean/MathProofs/Erdos86/Barriers/GeneralAffineStability.lean
+de25b14844ac6b3def1f249aa9ae3a249d001af8ddb919f31255bb38829d543f  lean/MathProofs/Erdos86/Barriers/OrderedRamsey.lean
+21d6f2c915b40b9c23a58a9bd918720c77e4f74f82f22308f4272901cd055986  lean/MathProofs/Erdos86/Barriers/LinearForms.lean
+0d889bda70a4bf0c88e4cd3190fcd672aae674956f327f60adca6d9c16b6ecd8  lean/MathProofs/Erdos86/Barriers/HeavyDirections.lean
+eeaa81c972a591e8cf7b1accec75d3bb28bfde9bba770572532d6c9b18cfa313  lean/MathProofs/Erdos86/Barriers/QuadraticBias.lean
+8af5445e6a356ec7a2db605dd81414cac5900c033c7a7f20aaa1e3bfb644ed4a  lean/MathProofs/Erdos86/Barriers/QuadraticBarrier.lean
+80e955ebb23e05c1cf975adc99cbd92d9be3e6726bdfe33cdb28919a1858fc63  lean/MathProofs/Erdos86/Barriers/Supersaturation.lean
+0819e8e3e35097370c3c2422c90665c747ff6d5c1641666c6e093b788e345449  lean/MathProofs/Erdos86/Barriers/QuadraticApproximate.lean
+240f086c64f6c960c97a523f776d4dacc0b6cdd2a012b35e10d65ad7756aaa15  lean/MathProofs/Erdos86/Barriers/SpectralCosets.lean
+a27a6d21e76e553eb49568c3bed98ead5b4d36d089493204f2469cdebb5bab04  lean/MathProofs/Erdos86/Barriers/SpectralConditional.lean
+d83064a92cb65c60025dc0fc8d2366a2f9bec311c8f301d78d7d327e686cc269  lean/MathProofs/Erdos86/Barriers/BlockingSquares.lean
+37947f6608537fe2648c77d66c65b49bd08dcdb0cbcf60ca40e871d04db9f874  lean/MathProofs/Erdos86/Barriers/CompleteBlocks.lean
+6674e4c62ac4e1a6f4c8441fac02495ba856eccb13c083a158a265433d985483  lean/MathProofs/Erdos86/Barriers/AffineStability.lean
+65a2218eb4efa61cce8c8fc008e2dd8a273ef47bef6a4776fa74065b8068107c  lean/MathProofs/Erdos86/Barriers/BlockAffine.lean
+4120867155a80f2913a718e4736b2792a8b3b8227a4d4347c054e4200830ee2f  lean/MathProofs/Erdos86/Barriers/BlockAffineStability.lean
+b82e19f3cc1b3f006c8f4773729754450b9800f33f1752c59af3cb00049383e8  lean/Main.lean
+```
+
+* **`lean/Main.lean`.** Thirteen import lines were added after the `AffineStability` import, in dependency order. The
+  default target, and so CI, builds all thirteen modules.
+* **Nothing else changed in Lean.** `git diff --stat cda59f805 HEAD` lists only these nineteen files: 4,101
+  insertions and 129 deletions.
+  * No lakefile, manifest, toolchain pin, research file or catalogue file was touched by this lane's own commits.
+  * Nothing was installed.
+* **Documentation and style** (`logs/final-43-*`, Appendix H). The eighteen modules have 299 declarations.
+  * The thirteen new modules have 201 declarations, and every one has a docstring.
+  * The 14 without one are all in tranche-3 modules, and they are the same as at `e81791393`:
+    `rowMatrix_mulVec_indicator`, `IsBlockerSystem.ne` and the anonymous `DecidablePred` instance for `IsEasy`
+    (`BlockingSquares`); `flipCoord_injective` and `mem_addedAt` (`CompleteBlocks`); and nine lemmas of `BlockAffine`
+    (`blockAffineMatrix_self`, `blockAffineMatrix_of_blk_eq`, `blockAffineMatrix_of_blk_ne`, `mem_block`,
+    `isCompleteOn_block`, `sum_card_block`, `card_repBlockers`, `isBlockerSystem_repBlockers`, `notMem_largeBlocks`).
+    They are a subset of the 18 that §14.2 lists. The other four of those 18 are in `TournamentCounting`, which this
+    lane did not change.
+  * No line is longer than 100 characters.
+* **Pushes.** Each commit was pushed on its own, and each push fast-forwarded the branch: `e81791393..cda59f805`, then
+  `..dfdfd4652`, `..e5219f69b`, `..4adbc621f`, `..06404c623`, `..bb752391a`, `..fb8d663c9`, `..5ffaa1321`,
+  `..94d4c1244` and `..56b426b79`. Each push was made only after `git ls-remote` showed the remote head equal to the
+  parent of the pushed commit. The PR was not merged, stayed draft, and was not commented on.
+
+### 15.3 Proofs: method and deviations from the notes
+
+Notation, as in the module docstrings:
+* `m = 2^(n−1)`, `R = |S \ G|`, `δ = R/(nm)` and `f_j(x) = b_j + Σ_{k∈x} a_jk`;
+* the diagonal of `a` does not enter `S(a, b)`, so the proofs first replace `a` by `zeroDiag a`, which has zero
+  diagonal and the same seed (`affineSeed_zeroDiag`);
+* a direction `i` is *constant* when `outNbrs a i = ∅`. Then `f_i ≡ b_i`, so `i` is empty (`b_i = 0`) or full
+  (`b_i = 1`). `k₀` counts the empty directions (`emptyDirections_affineSeed`).
+
+**Common steps of `Theorem5` and `Theorem6`** (`SquareFreeAffine`, PROOF.md:269–326 and 335–414).
+* **One full direction at most** (`card_full_le_one`): two full directions would span a full square of the seed.
+* **Seed size** (`two_mul_card_affineSeed_add_le`): `2|S| + k₀m ≤ (n + 1)m`.
+* **The edges of `G \ S`** (`card_sdiff_le`): at most `k₀m` lie in empty directions, and a full direction has none. The
+  others are additions in non-constant directions; `A` counts them.
+* **Complementary forms** (`add_eq_one_of_squareFree`). If `i ≠ j` are non-constant and `a_ij = a_ji = 0`, then
+  `f_i + f_j ≡ 1`.
+  * Neither form depends on the bits `i` and `j`. So where both equal 1, the `(i, j)`-square of `S` is full.
+  * If both vanish at a point, flipping a bit `p` with `a_ip = 1`, a bit `q` with `a_jq = 1`, or both, reaches a point
+    where both equal 1.
+* Hence two additions at a common vertex never have non-constant directions `i ≠ j` with `a_ij = a_ji = 0`
+  (`not_unlinked_at_vertex`).
+
+**`general_affine_noDeletions`** (`OutCliques`, `GeneralAffineStability`, PROOF.md:269–326). Here `R = 0`.
+* **Out-cliques** (`maxOutClique`, `inducesTournament_maxOutClique`, `isBlockerSystem_maxOutClique`). For each `i`,
+  `J_i` is a largest set of directions `j` with `a_ij = 1` and `a_ji = 0` on which `a` induces a tournament, and
+  `s_i = |J_i|`. The sets `J_i` form a blocker system in the sense of `BlockingSquares`, which no longer requires the
+  tournament (§15.2).
+* **Additions per direction** (`card_addedIn_singleton_mul_le`). An addition in direction `i` has no blocker in `J_i`.
+  So both its endpoints lie in the zero set of the forms `f_j`, `j ∈ J_i`, which has at most `2^(n−⌊s_i/2⌋)` points
+  (`card_zeroSet_mul_le` of `BlockingSquares`). Hence `A_i · 2^⌊s_i/2⌋ ≤ m`.
+* **Tournament at a vertex** (`addedDirs`, `inducesTournament_addedDirs`). The directions of the additions at a vertex
+  induce a tournament in `a`. `a_ij = a_ji = 0` is excluded by the complementary forms. If `a_ij = a_ji = 1`, the
+  other two edges of the square spanned by the two additions are seed edges, so the square would be full.
+* **King** (`exists_king`). A tournament on `d ≥ 1` vertices has a vertex that beats at least `(d − 1)/2` of the others.
+  So the number `d_v` of additions at `v` satisfies `d_v ≤ 2s_i + 1` for one of their directions `i`. Hence
+  `d_v ≤ T + Σ_{e at v} (2s_e + 1 − T)`, with truncated subtraction, for every `T` (`card_addedAt_le`).
+* **Threshold** (`two_mul_le_two_pow`, `mul_weight_mul_le`, `card_addedIn_le`).
+  * Take `n ≤ 2^t` and `T = 4t + 3`. The additions of each direction then carry total weight at most `2m/2^t`.
+  * Summing over the vertices with the weighted handshake of `CompleteBlocks` gives `2A ≤ 2mT + 4m`, that is,
+    `A ≤ (4t + 5)m`.
+* **Assembly** (`natLog_le_logb`, `noDeletions_arith`). With `t = ⌊log₂ n⌋ + 1` this gives
+  `ρ(G) ≤ 1/2 + k₀/(2n) + (4 log₂ n + 19/2)/n`, which is at most the stated bound.
+
+**`general_affine_stability`, `general_affine_particular`** (`AffineVariance`, `GeneralAffineStability`,
+PROOF.md:335–414).
+* **Blockers** (`ncOut`, `isBlockerSystem_ncOut`). `O_i` is the set of non-constant `j` with `a_ij = 1` and
+  `a_ji = 0`, and `d_i = |O_i|`. The charging of `BlockingSquares` bounds the total number of blockers of the
+  additions by `(n − 1)R` (`sum_card_blockers_le`).
+* **Pairwise independence** (`formSign`, `sum_eq_zero_of_flip`, `sum_formSign_mul_le`). With the signs
+  `ε_j = (−1)^(1 + f_j)`, distinct non-constant `j` and `k` satisfy `Σ_x ε_j(x) ε_k(x) ≤ 0`.
+  * If their coefficient rows differ in a bit `l`, flipping `l` negates the summand, so the sum is 0.
+  * Otherwise `a_jk = a_kj = 0`, the forms are complementary, and the sum is `−2^n`.
+* **Variance and Chebyshev** (`sum_sq_le`, `card_filter_mul_le`, `card_lowBlockers_mul_le`).
+  * For the number `Y` of forms equal to 1 among `d` of them, `Σ_x (2Y − d)² ≤ d · 2^n`. Hence
+    `#{x : 4Y ≤ d} · d ≤ 4 · 2^n`.
+  * The forms `f_j`, `j ∈ O_i`, do not depend on bit `i`. So in direction `i` at most `4m/d_i` vertices `x ∌ i` have
+    `4Y_i(x) ≤ d_i`.
+* **High directions** (`highDirs`, `card_high_mul_le`). Fix `K`. The additions `H` in non-constant directions with
+  `d_i ≥ K` satisfy `K · H ≤ 4nm + 4(n − 1)R`: at most `4nm/K` of them have few blockers, and every other one has more
+  than `K/4`.
+* **Low directions** (`lowDirs`, `card_lowAdded_le`, `card_offDiag_le`, `card_low_sq_le`). Let `L` count the other
+  additions in non-constant directions, and `l_v` those at the vertex `v`.
+  * Two of them at `v` never have `a_ij = a_ji = 0`.
+  * Their ordered pairs with `a_ij ≠ a_ji` number at most `2K · l_v`.
+  * Their linked pairs (`a_ij = a_ji = 1`) are coded injectively by deleted seed edges, with the linked-pair code of
+    `CompleteBlocks`.
+
+  Cauchy–Schwarz over the vertices then gives `L² ≤ m(nR + (2K + 1)L)`.
+* **Assembly** (`le_add_sqrt_of_sq_le`, `stability_arith`, `particular_arith`). `|G| ≤ |S| − R + k₀m + H + L` gives
+  `Theorem6` for every `K ≥ 1`. `Theorem6_particular` takes `K = ⌈√(n + δn²)⌉`, as in the notes.
+
+**`linearForms_barrier`, `linearForms_constantGrowth`** (`OrderedRamsey`, `LinearForms`, PROOF.md:430–482 and
+515–519).
+* **Normal forms** (`IsRep`, `exists_isRep`). Pad the forms of each direction `i` to exactly `r` and clear their
+  coordinate `i`, so that `(i, x) ∈ G` if and only if `g_i(L_i x)` for `x ∌ i`.
+* **Dense directions** (`denseDirs`, `density_le`). Call `i` dense if it keeps more than half of its edges. Then
+  `ρ(G) ≤ 1/2 + #dense/(2n)`.
+* **Ramsey** (`col`, `exists_homogeneous`). Colour each pair `k < l` of dense directions by the pair of columns
+  `(L_k e_l, L_l e_k)`, with `4^r` colours. Among `(4^r + 1)^(4^r M + 1)` directions, more than `M` have all their
+  pairs of one colour. `M = 2^r + 2` gives `denseBound r = (4^r + 1)^(4^r (2^r + 2) + 1)`.
+* **Good vertices** (`state_flip`, `shiftCount`, `two_pow_le_card_good`).
+  * Let `p < q` be the extremes of a homogeneous group. For an interior direction `k`, flipping the bits `p` and `q`
+    shifts the state `L_k x` by `β` and `α`.
+  * Call `x` good for `k` when `g_k` holds at more than two of the four states `L_k x + {0, α, β, α + β}`. A dense `k`
+    has at least `2^(n−r)` good vertices.
+* **Full squares** (`PairOK`, `exists_isFullSquare_of_good`, `false_of_good`, `card_le_of_homogeneous`). More than
+  `2^r` interior directions give two, `i < j`, with a common good vertex. Choosing its bits `p` and `q` suitably then
+  gives a full square on `i` and `j`.
+* **Conclusion** (`card_lt_of_isRep`, `card_dense_lt`, `density_le_of_dirFun`). Fewer than `denseBound r` directions are
+  dense, so `ρ(G) ≤ 1/2 + denseBound r / n`. This is `linearForms_barrier`, with `C = denseBound r`.
+* **Growth** (`denseBound_le`). `denseBound r ≤ 2^(9r · 2^(4r))` for `r ≥ 1`. This is `linearForms_constantGrowth`,
+  with `c = 9`.
+
+**`quadratic_barrier`, `quadratic_rate`** (`QuadraticBias`, `HeavyDirections`, `QuadraticBarrier`,
+PROOF.md:483–512 and 519–523).
+* **Bias** (`sgn`, `IsPolar`, `sq_sum_sgn_le`, `card_ker_mul`). If `q` has polar matrix `M` of rank `d`, then
+  `(Σ_v (−1)^q(v))² ≤ 2^n |ker M| = 4^n/2^d`.
+* **Factorization** (`exists_factor`). `q = λ + F(ℓ_1, …, ℓ_d)` for linear forms `λ, ℓ_1, …, ℓ_d` and a function `F`,
+  through the range of `M`.
+* **Quadratic edge rules** (`qv`, `vec`, `upper`, `quadForm_eq`, `eraseMat`, `sum_sgn_eq`,
+  `exists_dirFun_of_quadratic`). Erasing coordinate `i` turns the edge rule of direction `i` into a quadratic function
+  on `F₂^n`. If the direction keeps at least `(1/2 + η)2^(n−1)` edges, then `2^d (2η)² ≤ 1`, and the rule is a Boolean
+  function of `d + 1` linear forms.
+* **Heavy directions** (`heavyDirs`, `density_le_heavy`). Every `G ⊆ Q_n` has
+  `ρ(G) ≤ 1/2 + η + |heavyDirs G η| / n`.
+* **Fixed `η`** (`formsBound`, `succ_le_formsBound`, `heavyDirs_subset`, `exists_isRep_heavy`,
+  `density_le_of_quadratic`). With `r = formsBound η = ⌊log₂ ⌊(2η)^(−2)⌋⌋ + 1`, the heavy directions are dense and
+  have normal forms with `r` forms. So `ρ(G) ≤ 1/2 + η + denseBound r / n`. `quadratic_barrier` takes `η = ε/2` and
+  lets `n → ∞`.
+* **Rate** (`two_pow_formsBound_le`, `denseBound_formsBound_le`, `quadratic_rate`).
+  * `2^r ≤ 1/(2η²)`, so `denseBound r ≤ 2^(9/(32η^10))` when `η ≤ 1/2`.
+  * With `η = (ln n)^(−1/10)` this is `n^(9 ln 2/32) ≤ √n`, and `n^(−1/2) ≤ η`. So
+    `ρ(G) ≤ 1/2 + 2(ln n)^(−1/10)`, and `C = 2`.
+  * When `η > 1/2`, the bound exceeds 1.
+
+**`quadratic_approximate`** (`Supersaturation`, `QuadraticApproximate`, PROOF.md:525–577).
+* **Squares in a homogeneous group** (`fullSquares`, `nbhd`, `goodSet`, `card_good_inter_le`,
+  `two_pow_le_sixteen_mul_sum`). `H` need not be square-free. A homogeneous group of more than `2^(r+1) + 2` dense
+  directions with normal forms carries at least `2^n/16` full squares of `H` on its ordered pairs.
+* **Double counting** (`superBound`, `mul_le_of_forall_powersetCard`, `two_pow_le_sixteen_mul_sum_of_card`). Let
+  `K = superBound r = (4^r + 1)^(4^r (2^(r+1) + 2) + 1)`. Any `K` of `N ≥ K` dense directions contain such a group, so
+  the ordered pairs of the `N` directions carry at least `N(N − 1)2^n / (16K(K − 1))` full squares.
+* **Deletions** (`squaresThrough`, `card_squaresThrough_le`, `sum_card_fullSquares_le`, `mul_two_pow_le`). If `G` is
+  square-free, each of these squares has an edge of `H \ G`, and an edge lies on at most `2N` of them. Hence
+  `(N − 1)2^n ≤ 32K(K − 1)|H \ G|`.
+* **Assembly** (`density_le_of_approx`, `quadratic_approximate`). The heavy directions of `H` number fewer than `K`, or
+  at most `1 + 16K²δn`. If `16K²δ ≤ η`, then `ρ(G) ≤ 1/2 + 2η + (K + 1)/n + δ`. `quadratic_approximate` takes
+  `η = ε/4`.
+
+**`spectral_cosets`** (`SpectralCosets`, SPECTRAL.md:36–98).
+* **Coset tests** (`InCoset`, `sysRank`, `card_inCoset_mul_le`, `exists_forms`). A coset `{x : Lx = v}` of rank `d`
+  has at most `2^(n−d)` points and is cut out by `d` linear forms.
+* **Truncation** (`CosetData`, `trunc`, `highSet`, `card_highSet_mul_le`, `truncGraph`, `dirFun_truncGraph`).
+  Suppose no test of the counted directions has rank in `[lo, up)`.
+  * Keep the tests of rank below `lo` and replace the others by false. The new edge rules are Boolean functions of
+    `k · lo` linear forms.
+  * They define a graph that differs from `G` in at most `k · 2^(n−up)` edges in each counted direction.
+* **One gap** (`card_le_of_gap`). If `2k < η 2^up`, the counted directions stay dense. If also
+  `64 K² k < 2^up` with `K = superBound (k · lo)`, the supersaturation count, restricted to the counted directions,
+  leaves at most `K` of them.
+* **Thresholds** (`gapSeq`, `gapSeq_strictMono`, `gapSeq_superBound`, `gapSeq_eta`). `L_0 = 1` and
+  `L_{j+1} = L_j + 64 · superBound(k L_j)² · k + ⌈2k/η⌉ + 1`, so each pair `(L_j, L_{j+1})` satisfies both conditions.
+* **Pigeonhole** (`CosetData.Meets`, `CosetData.card_meets_le`, `card_le`). A direction has at most `k` tests, so they
+  meet at most `k` of the `2k + 1` intervals `[L_j, L_{j+1})`. Some interval is avoided by at least half of the counted
+  directions. Hence at most `C(k, η) = 2 Σ_{j ≤ 2k} superBound(k L_j)` directions are counted.
+
+**`SpectralConditional`.** All three theorems are short (SPECTRAL.md:13–34):
+* `spectral_main_of_greenSanders` composes `GreenSandersDir` with `spectral_cosets`;
+* `spectral_bounded_of_main` counts, with `η = ε/2`, every heavy direction by `Spectral_main`, so
+  `ρ ≤ 1/2 + ε/2 + C/n` (`density_le_heavy`);
+* `spectral_linear_of_main` uses `η = ε/4`. Density `1/2 + ε` forces at least `(3ε/4)n` heavy directions, and at most
+  `C ≤ (ε/4)n` of them have algebra norm at most `M`.
+
+Deviations from the notes. All of them are in the proofs; every statement is the one of §12.4.
+* **One threshold instead of a tail sum (Theorem 5).** The notes bound the probability that a vertex has at least
+  `k` added non-constant directions by a union bound over the directions. They sum this tail, split at
+  `⌈4 log₂ n + 3⌉`, and bound the mean added degree by `4 log₂ n + 10` (PROOF.md:307–318). The Lean proof bounds the
+  added degree at each vertex by one threshold `T = 4t + 3` plus a weight, and sums the weights by direction
+  (`card_addedAt_le`, `card_addedIn_le`). The mean added degree is then at most `4t + 5`. This gives the excess
+  `(4 log₂ n + 19/2)/n`, which the proof weakens to the stated `(4 log₂ n + 11)/n`.
+* **Smaller homogeneous groups (Theorem 7).** The notes ask for a homogeneous group of size `2^(2s) + 3` with a common
+  Boolean function, and for two interior directions on a common dense coset (PROOF.md:438–472). Flipping the extreme
+  bits shifts the states of all interior directions at once. So a group of more than `2^r + 2` directions suffices
+  (more than `2^(r+1) + 2` for the supersaturation count), and the predicates may differ.
+* **Constants.**
+  * The Lean witness of `Theorem7_linearForms` is `denseBound r = (4^r + 1)^(4^r (2^r + 2) + 1)`. The notes give no
+    formula.
+  * `Theorem7_constantGrowth` holds with `c = 9`, and `Theorem7_quadraticRate` with `C = 2`.
+  * `Spectral_cosets` holds with `C(k, η) = 2 Σ_{j ≤ 2k} superBound(k L_j)`. SPECTRAL.md:79 states
+    `2 max_{j ≤ 2k} K_{kL_j}`, with its own constants `K_r`. The sum is larger, but it still depends only on `k`
+    and `η`.
+* **Restricted deletion count.** SPECTRAL.md:46–52 counts the squares destroyed by one deletion within the restricted
+  set of directions. In Lean this is `card_squaresThrough_le` for a direction set `D`: at most `2 · |D|` ordered squares
+  per edge. `quadratic_approximate` uses it with `D` the heavy directions.
+* **Shared counting.** As in §14.9, the new proofs reuse the counting of earlier modules instead of copying it:
+  * the blocker charging of `BlockingSquares`, now without the tournament condition;
+  * the linked-pair code and the weighted handshake of `CompleteBlocks`;
+  * the zero-set bound and the rank step for `J_i`;
+  * the good-vertex lemma of `LinearForms`, for the supersaturation count.
+
+### 15.4 Builds, scans and kernel replay (commands, exit codes, logs)
+
+All Lean commands ran one after another from `lean/`, with `PATH=$HOME/.elan/bin:$PATH` and the repo-pinned
+toolchain, as in §12.6. The scans ran from `lean/`. The final pass V1–V43 ran on the final sources (`HEAD`
+`56b426b79`, worktree clean; the V1 log records `git rev-parse HEAD`) from 16:48:31Z (V1) to 16:50:36Z (V43). A
+script kept in the lane scratchpad ran it, and its logs are `logs/final-01-*` to `logs/final-43-*`. V39b was run
+separately, at 16:52:50Z, on the same sources (`logs/final-39b-*`). V1 deleted the
+build products of the eighteen new or changed modules. So the `Built` lines of V2–V19 show that Lake compiled each
+module from source in that run.
+
+| # | Command | Exit | Wall / peak RSS | Log line |
+|---|---|---|---|---|
+| V1 | delete the build products of the eighteen new or changed modules (`find .lake/build -path '*/Erdos86/Barriers/<module>.*'`, then `rm -f`) | **0** | – | `count=177`, then `count=0` |
+| V2 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.BlockingSquares` | **0** | 3.77 s / 2,820,400 KB | `✔ [2360/2360] Built MathProofs.Erdos86.Barriers.BlockingSquares (1.9s)` |
+| V3 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.CompleteBlocks` | **0** | 3.02 s / 2,789,896 KB | `⚠ [2370/2370] Built MathProofs.Erdos86.Barriers.CompleteBlocks (1.3s)` |
+| V4 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.AffineStability` | **0** | 3.33 s / 2,784,316 KB | `✔ [2361/2361] Built MathProofs.Erdos86.Barriers.AffineStability (1.5s)` |
+| V5 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.BlockAffine` | **0** | 3.09 s / 2,814,040 KB | `✔ [2371/2371] Built MathProofs.Erdos86.Barriers.BlockAffine (1.4s)` |
+| V6 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.BlockAffineStability` | **0** | 5.05 s / 2,835,676 KB | `⚠ [2372/2372] Built MathProofs.Erdos86.Barriers.BlockAffineStability (3.4s)` |
+| V7 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.SquareFreeAffine` | **0** | 2.88 s / 2,776,916 KB | `✔ [2371/2371] Built MathProofs.Erdos86.Barriers.SquareFreeAffine (1.3s)` |
+| V8 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.OutCliques` | **0** | 3.13 s / 2,792,900 KB | `✔ [2372/2372] Built MathProofs.Erdos86.Barriers.OutCliques (1.4s)` |
+| V9 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.AffineVariance` | **0** | 3.15 s / 2,820,540 KB | `✔ [2372/2372] Built MathProofs.Erdos86.Barriers.AffineVariance (1.5s)` |
+| V10 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.GeneralAffineStability` | **0** | 3.38 s / 2,833,356 KB | `⚠ [2374/2374] Built MathProofs.Erdos86.Barriers.GeneralAffineStability (1.7s)` |
+| V11 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.OrderedRamsey` | **0** | 2.01 s / 1,865,168 KB | `⚠ [1084/1084] Built MathProofs.Erdos86.Barriers.OrderedRamsey (921ms)` |
+| V12 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.LinearForms` | **0** | 3.02 s / 2,670,424 KB | `✔ [2122/2122] Built MathProofs.Erdos86.Barriers.LinearForms (1.6s)` |
+| V13 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.HeavyDirections` | **0** | 2.46 s / 2,016,228 KB | `⚠ [1295/1295] Built MathProofs.Erdos86.Barriers.HeavyDirections (1.2s)` |
+| V14 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.QuadraticBias` | **0** | 3.85 s / 2,698,276 KB | `⚠ [2224/2224] Built MathProofs.Erdos86.Barriers.QuadraticBias (2.3s)` |
+| V15 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.QuadraticBarrier` | **0** | 3.45 s / 2,705,752 KB | `⚠ [2226/2226] Built MathProofs.Erdos86.Barriers.QuadraticBarrier (1.7s)` |
+| V16 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.Supersaturation` | **0** | 3.00 s / 2,650,104 KB | `⚠ [2123/2123] Built MathProofs.Erdos86.Barriers.Supersaturation (1.4s)` |
+| V17 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.QuadraticApproximate` | **0** | 4.03 s / 2,700,668 KB | `✔ [2228/2228] Built MathProofs.Erdos86.Barriers.QuadraticApproximate (2.4s)` |
+| V18 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.SpectralCosets` | **0** | 4.02 s / 2,721,484 KB | `✔ [2226/2226] Built MathProofs.Erdos86.Barriers.SpectralCosets (2.3s)` |
+| V19 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.SpectralConditional` | **0** | 3.12 s / 2,680,728 KB | `✔ [2228/2228] Built MathProofs.Erdos86.Barriers.SpectralConditional (1.5s)` |
+| V20 | `/usr/bin/time lake build` (default target) | **0** | 9.11 s / 7,088,644 KB | `Built …:c.o` for the eighteen modules, `Built Main (2.8s)`, `Built mathproofs:exe (1.1s)`; `Build completed successfully (18504 jobs).` |
+| V21 | `leanchecker MathProofs.Erdos86.Barriers.BlockingSquares` | **0** | 2.21 s / 2,408,428 KB | (silent on success) |
+| V22 | `leanchecker MathProofs.Erdos86.Barriers.CompleteBlocks` | **0** | 2.14 s / 2,412,816 KB | (silent on success) |
+| V23 | `leanchecker MathProofs.Erdos86.Barriers.AffineStability` | **0** | 2.11 s / 2,412,820 KB | (silent on success) |
+| V24 | `leanchecker MathProofs.Erdos86.Barriers.BlockAffine` | **0** | 2.14 s / 2,411,616 KB | (silent on success) |
+| V25 | `leanchecker MathProofs.Erdos86.Barriers.BlockAffineStability` | **0** | 2.17 s / 2,420,996 KB | (silent on success) |
+| V26 | `leanchecker MathProofs.Erdos86.Barriers.SquareFreeAffine` | **0** | 2.08 s / 2,408,792 KB | (silent on success) |
+| V27 | `leanchecker MathProofs.Erdos86.Barriers.OutCliques` | **0** | 2.15 s / 2,411,844 KB | (silent on success) |
+| V28 | `leanchecker MathProofs.Erdos86.Barriers.AffineVariance` | **0** | 2.15 s / 2,414,156 KB | (silent on success) |
+| V29 | `leanchecker MathProofs.Erdos86.Barriers.GeneralAffineStability` | **0** | 2.16 s / 2,423,960 KB | (silent on success) |
+| V30 | `leanchecker MathProofs.Erdos86.Barriers.OrderedRamsey` | **0** | 1.82 s / 1,567,572 KB | (silent on success) |
+| V31 | `leanchecker MathProofs.Erdos86.Barriers.LinearForms` | **0** | 2.15 s / 2,248,380 KB | (silent on success) |
+| V32 | `leanchecker MathProofs.Erdos86.Barriers.HeavyDirections` | **0** | 1.90 s / 1,702,428 KB | (silent on success) |
+| V33 | `leanchecker MathProofs.Erdos86.Barriers.QuadraticBias` | **0** | 2.14 s / 2,311,160 KB | (silent on success) |
+| V34 | `leanchecker MathProofs.Erdos86.Barriers.QuadraticBarrier` | **0** | 2.12 s / 2,313,556 KB | (silent on success) |
+| V35 | `leanchecker MathProofs.Erdos86.Barriers.Supersaturation` | **0** | 2.17 s / 2,252,636 KB | (silent on success) |
+| V36 | `leanchecker MathProofs.Erdos86.Barriers.QuadraticApproximate` | **0** | 2.08 s / 2,314,652 KB | (silent on success) |
+| V37 | `leanchecker MathProofs.Erdos86.Barriers.SpectralCosets` | **0** | 2.14 s / 2,315,132 KB | (silent on success) |
+| V38 | `leanchecker MathProofs.Erdos86.Barriers.SpectralConditional` | **0** | 2.08 s / 2,314,544 KB | (silent on success) |
+| V39 | `lake env lean <scratch>/audit/AxiomAuditBarriers5.lean` (Appendix I) | **0** | 2.37 s / 2,886,312 KB | (§15.6) |
+| V39b | `lake env lean <scratch>/audit/OtherConsts.lean` (Appendix J.1) | **0** | – | six lines: `CosetData`, `CosetData.mk`, `CosetData.rec` and `IsBlockerSystem`, `.mk`, `.rec` (§15.6) |
+| V40 | `grep -n -w -E "sorry\|admit\|native_decide\|axiom\|implemented_by\|extern\|unsafe\|opaque\|partial"` over the eighteen modules and `lean/Main.lean` | 1 (no match) | – | (no output) |
+| V41 | `grep -n -E "set_option\|maxHeartbeats\|maxRecDepth"` over the eighteen modules | 1 (no match) | – | (no output) |
+| V42 | `git diff --exit-code e81791393 HEAD --` the twelve unchanged barrier modules (`Cube`, `Seeds`, `Statements`, `C4Free`, `WeightBlocksExact`, `LayerSeed`, `LayerDensity`, `WeightBlocksDensity`, `TransitiveExact`, `TournamentRank`, `AffineCounting`, `TournamentCounting`), `NonOdd682.lean` and `NonOddVariants.lean` | **0** | – | (no output) |
+| V43 | `python3 -I doccheck.py` over the eighteen modules (Appendix H) | 1 | – | `total declarations=299 undocumented=14` (§15.2) |
+
+Notes on the table:
+* **Warnings.** Every warning line in V2–V19 is Lake's module-system advisory, as in §12.6: no other warning line
+  occurs.
+  * Each module gets one advisory per Mathlib import: `CompleteBlocks` 2, `BlockAffineStability` 1,
+    `GeneralAffineStability` 1, `OrderedRamsey` 4, `HeavyDirections` 4, `QuadraticBias` 5, `QuadraticBarrier` 1 and
+    `Supersaturation` 1. The other ten import only project modules and get none.
+  * The other advisories are for modules replayed as dependencies.
+  * V20 has 859 lines that contain "warning", 441 of them advisories. No other warning line names an `Erdos86` file;
+    the largest source is `Mathproofs/Combinatorics/Girth5Floor3v.lean`, with 133, as in §14.4.
+* **V20.** Lake compiled the `c.o` objects of the eighteen modules, `Main` and the executable (21 `Built` lines).
+  Every other module was up to date. Lake prints a `Replayed` line, with the stored messages, only for an up-to-date
+  module whose build produced messages; V20 has 158 such lines.
+* **Kernel replay (V21–V38)** used the same setup as §12.6:
+  * an explicit module name;
+  * `systemd-run --user --scope -p MemoryMax=4G -p MemorySwapMax=0` and `timeout 900`;
+  * a non-`--fresh` replay.
+* **V39 and V39b** ran under `systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0` and `timeout 900`.
+  V39b lists the constants of `SpectralCosets` and `BlockingSquares` that are inductive types, constructors,
+  recursors or quotient constants (§15.6).
+* **V42** shows that the statement layer and the untouched proofs are unchanged since §14.
+* **V43** exits 1 by design whenever a declaration has no docstring. Docstrings are not required, and §15.2 lists the 14
+  declarations without one.
+* **Development runs** (`logs/t4-*` other than `t4-mathlib-gs-grep`, 58 logs, 14:42:13Z–16:47:59Z). The same
+  checks also ran while each module was written:
+  * 51 builds, 5 of them of the default target. 7 builds exited 1, and each was fixed and rebuilt before its commit:
+    * the first build of `AffineVariance` (an instance that failed to synthesize, a failed rewrite, an unknown name
+      and follow-on errors), the second and third builds of `GeneralAffineStability` ("No goals to be solved", an
+      `omega` goal, and an implicit argument that could not be synthesized) and the first build of `SpectralCosets`
+      (a failed rewrite, two instances that failed to synthesize and a type mismatch);
+    * after the heavy-direction lemmas moved, the builds of `HeavyDirections`, `QuadraticBarrier` and
+      `QuadraticApproximate` stopped in `HeavyDirections`, with "unknown tactic": the new module lacked a tactic
+      import. The reruns exited 0;
+  * 6 quick axiom checks (`t4-quick-axioms7` to `12`). Every axiom list they printed was exactly the three
+    standard axioms. `t4-quick-axioms12` exited 1: its scratch file imported only `SpectralConditional`, which after the move no longer imports
+    `QuadraticBarrier`, so `quadratic_barrier` and `quadratic_rate` were unknown there. Its other four outputs were
+    standard, and V39 covers both theorems;
+  * the audit of Appendix I at 16:47:01Z, after commit `94d4c1244` (`t4-audit5-dev`, exit 0). Its output is
+    identical to V39's, line for line.
+
+  The final pass supersedes them.
+* **Memory and disk.** Builds ran one at a time.
+  * The largest peak RSS of a single-module build was 2,835,676 KB (V6). The largest of any Lean command in this
+    tranche was 7,096,812 KB (`t4-dev-default5`, a development build of the default target).
+  * At the end of the lane, 507 GB were free on `/` (the floor is 100 GB). About 18 of the 30 GB of memory were
+    available.
+
+### 15.5 CI (cross-reference only, not first-hand)
+
+GitHub "Lean Action CI" (`leanprover/lean-action@v1`, which runs `lake build` of the default target) reported
+`success` on both the push run and the pull-request run of each pushed head. Times are UTC.
+
+| Commit | Push run | Pull-request run |
+|---|---|---|
+| `cda59f805` | 48568613254, `success` (14:30:29–14:49:24) | 48568621508, `success` (14:30:31–14:32:45) |
+| `dfdfd4652` | 48573294112, `success` (14:53:13–14:55:25) | 48573312858, `success` (14:53:18–14:55:33) |
+| `e5219f69b` | 48577077095, `success` (15:11:14–15:13:29) | 48577091695, `success` (15:11:17–15:13:52) |
+| `4adbc621f` | 48583235507, `success` (15:40:14–15:42:34) | 48583257115, `success` (15:40:19–15:42:53) |
+| `06404c623` | 48586567817, `success` (15:57:16–16:00:31) | 48586582574, `success` (15:57:20–15:59:30) |
+| `bb752391a` | 48587599384, `success` (16:02:08–16:04:06) | 48587618140, `success` (16:02:14–16:05:13) |
+| `fb8d663c9` | 48590706309, `success` (16:16:47–16:19:48) | 48590723310, `success` (16:16:52–16:19:29) |
+| `5ffaa1321` | 48595723050, `success` (16:40:42–16:43:41) | 48595744844, `success` (16:40:48–16:43:21) |
+| `94d4c1244` | 48596686072, `success` (16:45:17–16:47:38) | 48596701128, `success` (16:45:21–16:48:25) |
+| `56b426b79` | 48597298294, `success` (16:48:12–16:51:00) | 48597314356, `success` (16:48:16–16:50:10) |
+
+The twenty logs were fetched with `gh run view <id> --log`. None contains an `error:` line. For each run, the table
+gives the cache status and the log lines described below it:
+
+| Run | Cache | Lines |
+|---|---|---|
+| 48568613254 | not found | `Built …AffineStability (3.0s)`, `Built …BlockAffine (3.1s)`, `Built …BlockAffineStability (7.2s)`, `Built …BlockingSquares (4.0s)`, `Built …CompleteBlocks (2.7s)`, `Built Main (2.8s)`, `Built mathproofs:exe (2.7s)`, `Build completed successfully (18478 jobs).` |
+| 48568621508 | restored | 2 other lane modules `Replayed`, `Built Main (3.5s)`, `Built mathproofs:exe (1.7s)`, `Build completed successfully (18478 jobs).` |
+| 48573294112 | restored | `Built …AffineStability (3.4s)`, `Built …BlockAffine (3.6s)`, `Built …BlockAffineStability (8.0s)`, `Built …BlockingSquares (4.5s)`, `Built …CompleteBlocks (2.9s)`, `Built …GeneralAffineStability (3.4s)`, `Built …OutCliques (2.9s)`, `Built …SquareFreeAffine (2.9s)`, `Built Main (4.2s)`, `Built mathproofs:exe (1.9s)`, `Build completed successfully (18484 jobs).` |
+| 48573312858 | restored | `Built …AffineStability (3.6s)`, `Built …BlockAffine (3.7s)`, `Built …BlockAffineStability (8.9s)`, `Built …BlockingSquares (4.6s)`, `Built …CompleteBlocks (3.2s)`, `Built …GeneralAffineStability (3.7s)`, `Built …OutCliques (3.3s)`, `Built …SquareFreeAffine (3.0s)`, `Built Main (4.9s)`, `Built mathproofs:exe (2.1s)`, `Build completed successfully (18484 jobs).` |
+| 48577077095 | restored | `Built …AffineVariance (3.6s)`, `Built …GeneralAffineStability (3.1s)`, 2 other lane modules `Replayed`, `Built Main (4.4s)`, `Built mathproofs:exe (2.0s)`, `Build completed successfully (18486 jobs).` |
+| 48577091695 | restored | `Built …AffineVariance (2.8s)`, `Built …GeneralAffineStability (2.3s)`, 2 other lane modules `Replayed`, `Built Main (3.5s)`, `Built mathproofs:exe (2.5s)`, `Build completed successfully (18486 jobs).` |
+| 48583235507 | restored | `Built …LinearForms (2.5s)`, `Built …OrderedRamsey (1.4s)`, 3 other lane modules `Replayed`, `Built Main (3.7s)`, `Built mathproofs:exe (1.4s)`, `Build completed successfully (18490 jobs).` |
+| 48583257115 | restored | `Built …LinearForms (2.6s)`, `Built …OrderedRamsey (1.4s)`, 3 other lane modules `Replayed`, `Built Main (3.0s)`, `Built mathproofs:exe (2.9s)`, `Build completed successfully (18490 jobs).` |
+| 48586567817 | restored | `Built …LinearForms (3.3s)`, `Built …QuadraticBarrier (2.7s)`, `Built …QuadraticBias (3.7s)`, 4 other lane modules `Replayed`, `Built Main (4.3s)`, `Built mathproofs:exe (2.2s)`, `Build completed successfully (18494 jobs).` |
+| 48586582574 | restored | `Built …LinearForms (4.2s)`, `Built …QuadraticBarrier (3.4s)`, `Built …QuadraticBias (4.9s)`, 4 other lane modules `Replayed`, `Built Main (4.6s)`, `Built mathproofs:exe (1.9s)`, `Build completed successfully (18494 jobs).` |
+| 48587599384 | restored | `Built …QuadraticBarrier (4.6s)`, 5 other lane modules `Replayed`, `Built Main (4.8s)`, `Built mathproofs:exe (1.9s)`, `Build completed successfully (18494 jobs).` |
+| 48587618140 | restored | `Built …QuadraticBarrier (3.1s)`, 5 other lane modules `Replayed`, `Built Main (4.0s)`, `Built mathproofs:exe (1.8s)`, `Build completed successfully (18494 jobs).` |
+| 48590706309 | restored | `Built …LinearForms (3.6s)`, `Built …QuadraticApproximate (7.7s)`, `Built …QuadraticBarrier (3.3s)`, `Built …QuadraticBias (4.6s)`, `Built …Supersaturation (3.2s)`, 4 other lane modules `Replayed`, `Built Main (3.9s)`, `Built mathproofs:exe (2.1s)`, `Build completed successfully (18498 jobs).` |
+| 48590723310 | restored | `Built …LinearForms (2.5s)`, `Built …QuadraticApproximate (5.0s)`, `Built …QuadraticBarrier (2.4s)`, `Built …QuadraticBias (3.3s)`, `Built …Supersaturation (2.4s)`, 4 other lane modules `Replayed`, `Built Main (3.7s)`, `Built mathproofs:exe (1.5s)`, `Build completed successfully (18498 jobs).` |
+| 48595723050 | restored | `Built …QuadraticApproximate (3.0s)`, `Built …QuadraticBarrier (4.2s)`, `Built …QuadraticBias (6.1s)`, `Built …SpectralCosets (4.7s)`, `Built …Supersaturation (4.6s)`, 4 other lane modules `Replayed`, `Built Main (3.8s)`, `Built mathproofs:exe (1.8s)`, `Build completed successfully (18500 jobs).` |
+| 48595744844 | restored | `Built …QuadraticApproximate (3.0s)`, `Built …QuadraticBarrier (3.0s)`, `Built …QuadraticBias (4.3s)`, `Built …SpectralCosets (3.4s)`, `Built …Supersaturation (3.5s)`, 4 other lane modules `Replayed`, `Built Main (3.8s)`, `Built mathproofs:exe (1.5s)`, `Build completed successfully (18500 jobs).` |
+| 48596686072 | restored | `Built …HeavyDirections (2.0s)`, `Built …QuadraticApproximate (3.4s)`, `Built …QuadraticBarrier (2.9s)`, `Built …SpectralConditional (2.5s)`, 6 other lane modules `Replayed`, `Built Main (3.9s)`, `Built mathproofs:exe (1.5s)`, `Build completed successfully (18504 jobs).` |
+| 48596701128 | restored | `Built …HeavyDirections (1.0s)`, `Built …QuadraticApproximate (3.7s)`, `Built …QuadraticBarrier (3.9s)`, `Built …SpectralConditional (3.4s)`, 6 other lane modules `Replayed`, `Built Main (3.6s)`, `Built mathproofs:exe (2.1s)`, `Build completed successfully (18504 jobs).` |
+| 48597298294 | restored | `Built …SpectralConditional (2.9s)`, 8 other lane modules `Replayed`, `Built Main (4.1s)`, `Build completed successfully (18504 jobs).` |
+| 48597314356 | restored | `Built …SpectralConditional (2.7s)`, 8 other lane modules `Replayed`, `Built Main (4.0s)`, `Build completed successfully (18504 jobs).` |
+
+"Lines" lists the timed `Built` lines of the eighteen lane modules and the lines for `Main`, the executable and the
+end of the build. Lake prints a `Replayed` line only for an up-to-date module whose build produced messages, here
+module-system advisories. The table counts those lines for the other lane modules, so a module reused without
+messages is not counted. The first push run after the merge (48568613254) found no `.lake` cache (`Cache not
+found`) and compiled the repository's modules from source: all seventeen `Barriers` modules of §14, among them the
+five that the lane later changed, which the row lists. The thirteen new modules did not exist yet. Every later run
+restored a cache and recompiled the modules its commit changed or added, and the modules that import them. Since
+the merge, the branch contains `master`, so the push and pull-request runs of each head report the same number of
+jobs.
+
+### 15.6 Axioms: **standard only**
+
+The audit file is in Appendix I. It is Appendix G with these additions:
+* imports of the thirteen new modules;
+* nine `example` lines, which check that each new unconditional theorem has its proposition as its type;
+* three `example` lines, which check the types `GreenSandersDir → Spectral_main`, `Spectral_main → Spectral_bounded`
+  and `Spectral_main → Spectral_linear` of the conditional theorems;
+* `#print` of:
+  * the twelve propositions `Theorem5`, `Theorem6`, `Theorem6_particular`, the five `Theorem7` propositions and the
+    four `Spectral` propositions;
+  * the `Seeds` definitions behind them: `emptyDirections`, `dirCount`, `DirFunOfLinearForms`, `quadForm`,
+    `DirQuadratic`, `DirFunOfCosets`, `fourierCoeff` and `algebraNorm`;
+  * `GreenSandersDir`;
+  * 22 definitions of the new modules;
+* `#check` of 42 lemmas of the new modules;
+* `#print axioms` of the twelve new theorems and of the same 42 lemmas;
+* the thirteen new modules in the constant sweep.
+
+Result:
+* **`#print axioms`.** Each of the 111 theorems whose axioms are printed depends on exactly `propext`,
+  `Classical.choice` and `Quot.sound`. They are the 57 theorems of §14.6, the twelve new theorems and the 42 lemmas.
+* **Sweep.** It covers 980 constants in the 30 modules.
+  * The 17 modules of §14.6 now have 616 constants, 14 more than the 602 there: `BlockingSquares` 74 → 77,
+    `CompleteBlocks` 40 → 49, `BlockAffine` 39 → 40 and `AffineStability` 19 → 20. The other thirteen are
+    unchanged.
+  * The new modules have 364: `SquareFreeAffine` 23, `OutCliques` 34, `AffineVariance` 32, `GeneralAffineStability`
+    24, `OrderedRamsey` 4, `LinearForms` 75, `HeavyDirections` 7, `QuadraticBias` 35, `QuadraticBarrier` 15,
+    `Supersaturation` 40, `QuadraticApproximate` 4, `SpectralCosets` 65 and `SpectralConditional` 6.
+  * It finds no axiom, opaque, unsafe or partial declaration, and no dependency on a non-standard axiom.
+  * The three constants of kind "other" in `SpectralCosets` are the structure `CosetData`, its constructor and its
+    recursor. Those of `BlockingSquares` are `IsBlockerSystem` and its constructor and recursor, as in §14.6. The
+    listing of V39b (Appendix J.1) printed exactly these six:
+
+    ```
+    MathProofs.Erdos86.Barriers.SpectralCosets: MathProofs.Erdos86.Barriers.SpectralCosets.CosetData.mk (constructor)
+    MathProofs.Erdos86.Barriers.SpectralCosets: MathProofs.Erdos86.Barriers.SpectralCosets.CosetData (inductive)
+    MathProofs.Erdos86.Barriers.SpectralCosets: MathProofs.Erdos86.Barriers.SpectralCosets.CosetData.rec (recursor)
+    MathProofs.Erdos86.Barriers.BlockingSquares: MathProofs.Erdos86.Barriers.BlockingSquares.IsBlockerSystem.rec (recursor)
+    MathProofs.Erdos86.Barriers.BlockingSquares: MathProofs.Erdos86.Barriers.BlockingSquares.IsBlockerSystem (inductive)
+    MathProofs.Erdos86.Barriers.BlockingSquares: MathProofs.Erdos86.Barriers.BlockingSquares.IsBlockerSystem.mk (constructor)
+    ```
+* **`GreenSandersDir`** is printed in full below. It is a `def … : Prop`, which the sweep counts among the definitions
+  of `SpectralConditional`; that module has no axiom. The conditional theorems take it as a hypothesis, and no
+  theorem proves it.
+* **Statements.** `#print` of the twelve propositions shows the statements of §12.4, unchanged. The `example` lines
+  check that each new theorem has its proposition, or the stated implication, as its type.
+* **Development audit.** The development audit (`t4-audit5-dev`) printed the same output, line for line.
+
+Complete output (V39, `logs/final-39-*`):
+
+```
+def MathProofs.Erdos86.Barriers.Theorem3_seedSquareFree : Prop :=
+∀ (n p : ℕ), SquareFree (layerSeed n p)
+def MathProofs.Erdos86.Barriers.Theorem3_half : Prop :=
+∀ (n p : ℕ), 2 ≤ n → 2 * (layerSeed n p).card = (cubeEdges n).card
+def MathProofs.Erdos86.Barriers.Theorem3_exact : Prop :=
+∀ (n p : ℕ),
+  IsGreatest {c | ∃ G, layerSeed n p ⊆ G ∧ G ⊆ cubeEdges n ∧ SquareFree G ∧ (G \ layerSeed n p).card = c}
+    (∑ k ∈ Finset.range n with k % 2 ≠ p % 2, min (n.choose k) (n.choose (k + 1)))
+def MathProofs.Erdos86.Barriers.Theorem3_density : Prop :=
+∀ (n p : ℕ),
+  0 < n →
+    ∀ G ⊆ cubeEdges n,
+      SquareFree G →
+        density G ≤ 1 / 2 - deletionFraction (layerSeed n p) G + 1 / ↑n + √(2 * deletionFraction (layerSeed n p) G)
+def MathProofs.Erdos86.Barriers.WeightBlocks_density : Prop :=
+∀ (n b : ℕ) (blk : Fin n → Fin b) (H G : Finset (Fin n × Finset (Fin n))),
+  0 < n →
+    Function.Surjective blk →
+      IsBlockWeightDescription blk H →
+        G ⊆ cubeEdges n → SquareFree G → density H ≤ 1 / 2 + ↑b / (2 * ↑n) + √(deletionFraction H G)
+def MathProofs.Erdos86.Barriers.WeightBlocks_approximate : Prop :=
+∀ (dim b : ℕ → ℕ) (blk : (t : ℕ) → Fin (dim t) → Fin (b t))
+  (H G : (t : ℕ) → Finset (Fin (dim t) × Finset (Fin (dim t)))),
+  Filter.Tendsto (fun t => ↑(b t) / ↑(dim t)) Filter.atTop (nhds 0) →
+    (∀ (t : ℕ),
+        Function.Surjective (blk t) ∧
+          IsBlockWeightDescription (blk t) (H t) ∧ G t ⊆ cubeEdges (dim t) ∧ SquareFree (G t)) →
+      Filter.Tendsto (fun t => ↑(G t \ H t ∪ H t \ G t).card / (↑(dim t) * 2 ^ (dim t - 1))) Filter.atTop (nhds 0) →
+        ∀ (ε : ℝ), 0 < ε → ∀ᶠ (t : ℕ) in Filter.atTop, density (G t) ≤ 1 / 2 + ε
+def MathProofs.Erdos86.Barriers.WeightBlocks_singleBlockExact : Prop :=
+∀ (n : ℕ),
+  2 ≤ n →
+    IsGreatest {c | ∃ H, IsBlockWeightDescription (fun x => 0) H ∧ SquareFree H ∧ H.card = c} ((n + 1) * 2 ^ (n - 2))
+def MathProofs.Erdos86.Barriers.Theorem2 : Prop :=
+∀ (n : ℕ),
+  2 ≤ n →
+    ∀ (a : Fin n → Fin n → ZMod 2),
+      IsTransitiveTournament a →
+        IsGreatest {c | ∃ b G, affineSeed a b ⊆ G ∧ G ⊆ cubeEdges n ∧ SquareFree G ∧ G.card = c}
+          ((n - 1) * 2 ^ (n - 2) + 2 ^ (n + 1) / 3)
+def MathProofs.Erdos86.Barriers.Theorem1 : Prop :=
+∀ (n : ℕ) (a : Fin n → Fin n → ZMod 2) (b : Fin n → ZMod 2),
+  0 < n →
+    IsTournament a →
+      ∀ G ⊆ cubeEdges n,
+        SquareFree G →
+          density G ≤
+            1 / 2 - deletionFraction (affineSeed a b) G + 67 / ↑n + √(32 * deletionFraction (affineSeed a b) G)
+def MathProofs.Erdos86.Barriers.Theorem4_noDeletions : Prop :=
+∀ (n : ℕ) (S G : Finset (Fin n × Finset (Fin n))),
+  0 < n → IsBlockAffineSeed S → S ⊆ G → G ⊆ cubeEdges n → SquareFree G → density G ≤ 1 / 2 + 11 / ↑n
+def MathProofs.Erdos86.Barriers.Theorem4_explicit : Prop :=
+∀ (n : ℕ) (S G : Finset (Fin n × Finset (Fin n))),
+  0 < n →
+    IsBlockAffineSeed S →
+      G ⊆ cubeEdges n →
+        SquareFree G →
+          ∀ (K : ℕ),
+            1 ≤ K →
+              density G ≤
+                1 / 2 - deletionFraction S G + (66 * ↑K + 1 / 2) / ↑n + 1 / ↑K + √(deletionFraction S G) +
+                  √(32 * ↑K * deletionFraction S G)
+def MathProofs.Erdos86.Barriers.Theorem4_rate : Prop :=
+∃ C,
+  ∀ (n : ℕ) (S G : Finset (Fin n × Finset (Fin n))),
+    0 < n →
+      IsBlockAffineSeed S →
+        G ⊆ cubeEdges n → SquareFree G → density G ≤ 1 / 2 + C * (deletionFraction S G ^ (1 / 3) + ↑n ^ (-(1 / 2)))
+def MathProofs.Erdos86.Barriers.IsTransitiveTournament : {n : ℕ} → (Fin n → Fin n → ZMod 2) → Prop :=
+fun {n} a => ∃ σ, ∀ (i j : Fin n), a i j = if σ i < σ j then 1 else 0
+def MathProofs.Erdos86.Barriers.affineSeed : {n : ℕ} →
+  (Fin n → Fin n → ZMod 2) → (Fin n → ZMod 2) → Finset (Fin n × Finset (Fin n)) :=
+fun {n} a b => {e ∈ cubeEdges n | b e.1 + linForm (a e.1) e.2 = 1}
+def MathProofs.Erdos86.Barriers.linForm : {n : ℕ} → (Fin n → ZMod 2) → Finset (Fin n) → ZMod 2 :=
+fun {n} c x => ∑ j ∈ x, c j
+def MathProofs.Erdos86.Barriers.cubeEdges : (n : ℕ) → Finset (Fin n × Finset (Fin n)) :=
+fun n => {e | e.1 ∉ e.2}
+def MathProofs.Erdos86.Barriers.SquareFree : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → Prop :=
+fun {n} E => ∀ (i j : Fin n) (x : Finset (Fin n)), i ≠ j → i ∉ x → j ∉ x → ¬IsFullSquare E i j x
+def MathProofs.Erdos86.Barriers.IsFullSquare : {n : ℕ} →
+  Finset (Fin n × Finset (Fin n)) → Fin n → Fin n → Finset (Fin n) → Prop :=
+fun {n} E i j x => (i, x) ∈ E ∧ (j, x) ∈ E ∧ (j, insert i x) ∈ E ∧ (i, insert j x) ∈ E
+def MathProofs.Erdos86.Barriers.density : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → ℝ :=
+fun {n} E => ↑E.card / (↑n * 2 ^ (n - 1))
+def MathProofs.Erdos86.Barriers.deletionFraction : {n : ℕ} →
+  Finset (Fin n × Finset (Fin n)) → Finset (Fin n × Finset (Fin n)) → ℝ :=
+fun {n} S G => ↑(S \ G).card / (↑n * 2 ^ (n - 1))
+def MathProofs.Erdos86.Barriers.layerSeed : (n : ℕ) → ℕ → Finset (Fin n × Finset (Fin n)) :=
+fun n p => {e ∈ cubeEdges n | e.2.card % 2 = p % 2}
+def MathProofs.Erdos86.Barriers.IsBlockWeightDescription : {n b : ℕ} →
+  (Fin n → Fin b) → Finset (Fin n × Finset (Fin n)) → Prop :=
+fun {n b} blk H =>
+  H ⊆ cubeEdges n ∧ ∀ (i : Fin n), ∃ g, ∀ (x : Finset (Fin n)), i ∉ x → ((i, x) ∈ H ↔ g (blockWeights blk x))
+def MathProofs.Erdos86.Barriers.blockWeights : {n b : ℕ} → (Fin n → Fin b) → Finset (Fin n) → Fin b → ℕ :=
+fun {n b} blk x β => {j ∈ x | blk j = β}.card
+@squareFree_iff_cycleGraph_free : ∀ {n : ℕ} {E : Finset (Fin n × Finset (Fin n))},
+  E ⊆ cubeEdges n → (SquareFree E ↔ (SimpleGraph.cycleGraph 4).Free (toGraph E))
+@cubeGraph_adj_iff : ∀ {n : ℕ} {u v : Finset (Fin n)}, (toGraph (cubeEdges n)).Adj u v ↔ ∃ i, v = flipCoord i u
+@TournamentRank.rank_allOnes_add_one_ge : ∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι],
+  Fintype.card ι - 1 ≤ ((Matrix.of fun x x_1 => 1) + 1).rank
+@TournamentRank.tournament_add_transpose : ∀ {ι : Type u_1} [inst : DecidableEq ι] (B : ι → ι → ZMod 2),
+  (∀ (i : ι), B i i = 0) →
+    (∀ (i j : ι), i ≠ j → B i j + B j i = 1) → Matrix.of B + (Matrix.of B).transpose = (Matrix.of fun x x_1 => 1) + 1
+@TournamentRank.tournament_rank_ge : ∀ {ι : Type u_1} [inst : Fintype ι] [DecidableEq ι] (B : ι → ι → ZMod 2),
+  (∀ (i : ι), B i i = 0) → (∀ (i j : ι), i ≠ j → B i j + B j i = 1) → Fintype.card ι - 1 ≤ 2 * (Matrix.of B).rank
+@TournamentRank.induced_tournament_rank_ge : ∀ {n : ℕ} (a : Fin n → Fin n → ZMod 2),
+  IsTournament a → ∀ (S : Finset (Fin n)), S.card - 1 ≤ 2 * (Matrix.of fun j k => a ↑j ↑k).rank
+def MathProofs.Erdos86.Barriers.IsTournament : {m : ℕ} → (Fin m → Fin m → ZMod 2) → Prop :=
+fun {m} a => (∀ (i : Fin m), a i i = 0) ∧ ∀ (i j : Fin m), i ≠ j → a i j + a j i = 1
+def MathProofs.Erdos86.Barriers.outNbrs : {n : ℕ} → (Fin n → Fin n → ZMod 2) → Fin n → Finset (Fin n) :=
+fun {n} a i => {j | a i j = 1}
+def MathProofs.Erdos86.Barriers.IsBlockAffineSeed : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → Prop :=
+fun {n} S => ∃ B blk T b, Function.Surjective blk ∧ IsTournament T ∧ S = affineSeed (blockAffineMatrix blk T) b
+def MathProofs.Erdos86.Barriers.blockAffineMatrix : {n B : ℕ} →
+  (Fin n → Fin B) → (Fin B → Fin B → ZMod 2) → Fin n → Fin n → ZMod 2 :=
+fun {n B} blk T i j => if i = j then 0 else if blk i = blk j then 1 else T (blk i) (blk j)
+structure MathProofs.Erdos86.Barriers.BlockingSquares.IsBlockerSystem {n : ℕ} (a : Fin n → Fin n → ZMod 2)
+  (C : Fin n → Finset (Fin n)) : Prop
+number of parameters: 3
+fields:
+  MathProofs.Erdos86.Barriers.BlockingSquares.IsBlockerSystem.diag : ∀ (k : Fin n), a k k = 0
+  MathProofs.Erdos86.Barriers.BlockingSquares.IsBlockerSystem.out : ∀ (i j : Fin n), j ∈ C i → a i j = 1
+  MathProofs.Erdos86.Barriers.BlockingSquares.IsBlockerSystem.back : ∀ (i j : Fin n), j ∈ C i → a j i = 0
+constructor:
+  MathProofs.Erdos86.Barriers.BlockingSquares.IsBlockerSystem.mk {n : ℕ} {a : Fin n → Fin n → ZMod 2}
+    {C : Fin n → Finset (Fin n)} (diag : ∀ (k : Fin n), a k k = 0) (out : ∀ (i j : Fin n), j ∈ C i → a i j = 1)
+    (back : ∀ (i j : Fin n), j ∈ C i → a j i = 0) : BlockingSquares.IsBlockerSystem a C
+def MathProofs.Erdos86.Barriers.BlockingSquares.blockers : {n : ℕ} →
+  (Fin n → Fin n → ZMod 2) → (Fin n → ZMod 2) → (Fin n → Finset (Fin n)) → Fin n × Finset (Fin n) → Finset (Fin n) :=
+fun {n} a b C e => {j ∈ C e.1 | b j + linForm (a j) e.2 = 1}
+def MathProofs.Erdos86.Barriers.BlockingSquares.IsEasy : {n : ℕ} →
+  (Fin n → Fin n → ZMod 2) → (Fin n → ZMod 2) → (Fin n → Finset (Fin n)) → Fin n × Finset (Fin n) → Prop :=
+fun {n} a b C e => 16 * (BlockingSquares.blockers a b C e).card ≤ (C e.1).card
+def MathProofs.Erdos86.Barriers.CompleteBlocks.IsCompleteOn : {n : ℕ} →
+  (Fin n → Fin n → ZMod 2) → Finset (Fin n) → Prop :=
+fun {n} a D => ∀ i ∈ D, ∀ j ∈ D, i ≠ j → a i j = 1
+def MathProofs.Erdos86.Barriers.CompleteBlocks.addedIn : {n : ℕ} →
+  (Fin n → Fin n → ZMod 2) →
+    (Fin n → ZMod 2) → Finset (Fin n) → Finset (Fin n × Finset (Fin n)) → Finset (Fin n × Finset (Fin n)) :=
+fun {n} a b D G => {e ∈ G \ affineSeed a b | e.1 ∈ D}
+def MathProofs.Erdos86.Barriers.BlockAffine.block : {n B : ℕ} → (Fin n → Fin B) → Fin B → Finset (Fin n) :=
+fun {n B} blk β => {i | blk i = β}
+def MathProofs.Erdos86.Barriers.BlockAffine.repBlockers : {n B : ℕ} →
+  (Fin n → Fin B) → (Fin B → Fin B → ZMod 2) → (Fin B → Fin n) → Fin n → Finset (Fin n) :=
+fun {n B} blk T rep i => Finset.image rep (outNbrs T (blk i))
+def MathProofs.Erdos86.Barriers.BlockAffine.largeBlocks : {n B : ℕ} → (Fin n → Fin B) → ℕ → Finset (Fin B) :=
+fun {n B} blk K => {β | K < (BlockAffine.block blk β).card}
+@AffineCounting.card_ker_mul_pow_rank : ∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : DecidableEq ι]
+  [inst_2 : Fintype κ] (A : Matrix κ ι (ZMod 2)), {v | A.mulVec v = 0}.card * 2 ^ A.rank = 2 ^ Fintype.card ι
+@AffineCounting.card_filter_affine_mul_le : ∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : DecidableEq ι]
+  [inst_2 : Fintype κ] [inst_3 : DecidableEq κ] (A : Matrix κ ι (ZMod 2)) (c : κ → ZMod 2) (P : (κ → ZMod 2) → Prop)
+  [inst_4 : DecidablePred P],
+  {v | P (c + A.mulVec v)}.card * 2 ^ A.rank ≤ (Finset.filter P Finset.univ).card * 2 ^ Fintype.card ι
+@AffineCounting.card_lowWeight_mul_le : ∀ {κ : Type u_1} [inst : Fintype κ] [inst_1 : DecidableEq κ] {t : ℕ},
+  0 < t →
+    {w | t * {j | w j = 1}.card ≤ Fintype.card κ}.card * t ^ Fintype.card κ ≤
+      (t + 1) ^ Fintype.card κ * t ^ (Fintype.card κ / t)
+@TournamentCounting.card_filter_outNbrs_eq_empty_le_one : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2},
+  IsTournament a → {i | outNbrs a i = ∅}.card ≤ 1
+@TournamentCounting.sum_pow_mul_pow_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2},
+  IsTournament a → ∀ (t : ℕ), ∑ i, t ^ (outNbrs a i).card * (t + 1) ^ (n - 1 - (outNbrs a i).card) ≤ (t + 1) ^ n
+@TournamentCounting.sq_sum_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2},
+  IsTournament a →
+    ∀ (A : Fin n → ℕ) {M : ℕ}, (∀ (i : Fin n), A i ≤ M) → (∑ i, A i) ^ 2 ≤ M * ∑ i, (2 * (outNbrs a i).card + 1) * A i
+@BlockingSquares.card_zeroSet_mul_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2},
+  (∀ (k : Fin n), a k k = 0) →
+    ∀ {O : Finset (Fin n)},
+      BlockingSquares.InducesTournament a O →
+        ∀ (b : Fin n → ZMod 2), {x | ∀ j ∈ O, b j + linForm (a j) x = 0}.card * 2 ^ (O.card / 2) ≤ 2 ^ n
+@BlockingSquares.card_lowWeight_rows_mul_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2},
+  (∀ (k : Fin n), a k k = 0) →
+    ∀ {O : Finset (Fin n)},
+      BlockingSquares.InducesTournament a O →
+        ∀ (b : Fin n → ZMod 2),
+          {x | 16 * {j ∈ O | b j + linForm (a j) x = 1}.card ≤ O.card}.card * 16 ^ O.card ≤ 2 * 15 ^ O.card * 2 ^ n
+@BlockingSquares.flip_mem_affineSeed : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2} {i j : Fin n}
+  {x : Finset (Fin n)}, i ≠ j → a i j = 1 → i ∉ x → (i, x) ∉ affineSeed a b → (i, flipCoord j x) ∈ affineSeed a b
+@BlockingSquares.blocked_square_seed : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2}
+  {C : Fin n → Finset (Fin n)},
+  BlockingSquares.IsBlockerSystem a C →
+    ∀ {i j : Fin n} {x : Finset (Fin n)},
+      i ∉ x →
+        (i, x) ∉ affineSeed a b →
+          j ∈ BlockingSquares.blockers a b C (i, x) →
+            (i, flipCoord j x) ∈ affineSeed a b ∧
+              (j, x.erase j) ∈ affineSeed a b ∧ (j, insert i (x.erase j)) ∈ affineSeed a b
+@BlockingSquares.blockers_eq_empty_of_subset : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2}
+  {C : Fin n → Finset (Fin n)},
+  BlockingSquares.IsBlockerSystem a C →
+    ∀ {G : Finset (Fin n × Finset (Fin n))},
+      affineSeed a b ⊆ G →
+        G ⊆ cubeEdges n →
+          SquareFree G → ∀ {e : Fin n × Finset (Fin n)}, e ∈ G \ affineSeed a b → BlockingSquares.blockers a b C e = ∅
+@BlockingSquares.sum_card_blockers_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2}
+  {C : Fin n → Finset (Fin n)},
+  BlockingSquares.IsBlockerSystem a C →
+    ∀ {G : Finset (Fin n × Finset (Fin n))},
+      G ⊆ cubeEdges n →
+        SquareFree G →
+          ∑ e ∈ G \ affineSeed a b, (BlockingSquares.blockers a b C e).card ≤ (n - 1) * (affineSeed a b \ G).card
+@BlockingSquares.card_easy_dir_mul_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {C : Fin n → Finset (Fin n)},
+  BlockingSquares.IsBlockerSystem a C →
+    ∀ (b : Fin n → ZMod 2) (i : Fin n),
+      BlockingSquares.InducesTournament a (C i) →
+        {x | i ∉ x ∧ BlockingSquares.IsEasy a b C (i, x)}.card * 16 ^ (C i).card ≤ 15 ^ (C i).card * 2 ^ n
+@BlockingSquares.sum_hard_weight_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2}
+  {C : Fin n → Finset (Fin n)},
+  BlockingSquares.IsBlockerSystem a C →
+    ∀ {G : Finset (Fin n × Finset (Fin n))},
+      G ⊆ cubeEdges n →
+        SquareFree G →
+          ∑ e ∈ G \ affineSeed a b with ¬BlockingSquares.IsEasy a b C e, (2 * (C e.1).card + 1) ≤
+            32 * ((n - 1) * (affineSeed a b \ G).card)
+@BlockingSquares.two_mul_card_affineSeed_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2},
+  (∀ (k : Fin n), a k k = 0) →
+    {i | outNbrs a i = ∅}.card ≤ 1 → ∀ (b : Fin n → ZMod 2), 2 * (affineSeed a b).card ≤ (n + 1) * 2 ^ (n - 1)
+@AffineStability.isBlockerSystem_outNbrs : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2},
+  IsTournament a → BlockingSquares.IsBlockerSystem a (outNbrs a)
+@AffineStability.card_easy_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2},
+  IsTournament a →
+    ∀ (b : Fin n → ZMod 2),
+      0 < n → (Finset.filter (BlockingSquares.IsEasy a b (outNbrs a)) (cubeEdges n)).card ≤ 16 * 2 ^ n
+@AffineStability.card_hard_sq_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2},
+  IsTournament a →
+    ∀ {G : Finset (Fin n × Finset (Fin n))},
+      G ⊆ cubeEdges n →
+        SquareFree G →
+          {e ∈ G \ affineSeed a b | ¬BlockingSquares.IsEasy a b (outNbrs a) e}.card ^ 2 ≤
+            2 ^ (n - 1) * (32 * ((n - 1) * (affineSeed a b \ G).card))
+AffineStability.stability_arith : ∀ (N m g s r e h : ℝ),
+  0 < N →
+    0 < m →
+      g + r = s + e + h →
+        2 * s ≤ (N + 1) * m →
+          e ≤ 32 * m → h ^ 2 ≤ 32 * r * (N * m) → g / (N * m) ≤ 1 / 2 - r / (N * m) + 67 / N + √(32 * (r / (N * m)))
+@CompleteBlocks.not_full_at_vertex : ∀ {n : ℕ} {G : Finset (Fin n × Finset (Fin n))},
+  SquareFree G →
+    ∀ {i j : Fin n},
+      i ≠ j →
+        ∀ (v : Finset (Fin n)),
+          (i, v.erase i) ∈ G →
+            (j, v.erase j) ∈ G → (i, flipCoord j (v.erase i)) ∈ G → (j, flipCoord i (v.erase j)) ∈ G → False
+@CompleteBlocks.pairCode_injOn : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2} {D : Finset (Fin n)}
+  {G : Finset (Fin n × Finset (Fin n))}, Set.InjOn (CompleteBlocks.pairCode G) ↑(CompleteBlocks.pairsAt a b D G)
+@CompleteBlocks.sum_card_offDiag_addedAt_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2}
+  {D : Finset (Fin n)} {G : Finset (Fin n × Finset (Fin n))},
+  CompleteBlocks.IsCompleteOn a D →
+    SquareFree G →
+      ∑ v, (CompleteBlocks.addedAt a b D G v).offDiag.card ≤ {d ∈ affineSeed a b \ G | d.1 ∈ D}.card * (D.card * 2)
+@CompleteBlocks.card_addedIn_sq_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2} {D : Finset (Fin n)}
+  {G : Finset (Fin n × Finset (Fin n))},
+  0 < n →
+    CompleteBlocks.IsCompleteOn a D →
+      G ⊆ cubeEdges n →
+        SquareFree G →
+          (CompleteBlocks.addedIn a b D G).card ^ 2 ≤
+            2 ^ (n - 1) * (D.card * {d ∈ affineSeed a b \ G | d.1 ∈ D}.card + (CompleteBlocks.addedIn a b D G).card)
+@CompleteBlocks.two_mul_card_addedIn_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2}
+  {D : Finset (Fin n)} {G : Finset (Fin n × Finset (Fin n))},
+  CompleteBlocks.IsCompleteOn a D →
+    G ⊆ cubeEdges n →
+      SquareFree G →
+        (∀ d ∈ affineSeed a b \ G, d.1 ∉ D) →
+          ∀ {Z : Finset (Finset (Fin n))},
+            (∀ e ∈ CompleteBlocks.addedIn a b D G, ∀ (v : Finset (Fin n)), v.erase e.1 = e.2 → v ∈ Z) →
+              2 * (CompleteBlocks.addedIn a b D G).card ≤ Z.card
+@CompleteBlocks.card_addedIn_mul_le_of_subset : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2}
+  {D : Finset (Fin n)} {G : Finset (Fin n × Finset (Fin n))} {C : Fin n → Finset (Fin n)},
+  0 < n →
+    BlockingSquares.IsBlockerSystem a C →
+      ∀ {i₀ : Fin n},
+        BlockingSquares.InducesTournament a (C i₀) →
+          CompleteBlocks.IsCompleteOn a D →
+            affineSeed a b ⊆ G →
+              G ⊆ cubeEdges n →
+                SquareFree G →
+                  (∀ i ∈ D, C i = C i₀) → (CompleteBlocks.addedIn a b D G).card * 2 ^ ((C i₀).card / 2) ≤ 2 ^ (n - 1)
+@BlockAffine.card_zeroRows_le_one : ∀ {n B : ℕ} {blk : Fin n → Fin B} {T : Fin B → Fin B → ZMod 2},
+  IsTournament T → {i | outNbrs (blockAffineMatrix blk T) i = ∅}.card ≤ 1
+@BlockAffine.isCompleteOn_block : ∀ {n B : ℕ} {blk : Fin n → Fin B} {T : Fin B → Fin B → ZMod 2} (β : Fin B),
+  CompleteBlocks.IsCompleteOn (blockAffineMatrix blk T) (BlockAffine.block blk β)
+@BlockAffine.isBlockerSystem_repBlockers : ∀ {n B : ℕ} {blk : Fin n → Fin B} {T : Fin B → Fin B → ZMod 2}
+  {rep : Fin B → Fin n},
+  IsTournament T →
+    (∀ (β : Fin B), blk (rep β) = β) →
+      BlockingSquares.IsBlockerSystem (blockAffineMatrix blk T) (BlockAffine.repBlockers blk T rep)
+@BlockAffine.card_repBlockers : ∀ {n B : ℕ} {blk : Fin n → Fin B} {T : Fin B → Fin B → ZMod 2} {rep : Fin B → Fin n},
+  (∀ (β : Fin B), blk (rep β) = β) →
+    ∀ (i : Fin n), (BlockAffine.repBlockers blk T rep i).card = (outNbrs T (blk i)).card
+BlockAffine.pow_four_le : ∀ (d : ℕ), 4 ^ d ≤ 2 * 3 ^ d * 2 ^ (d / 2)
+@BlockAffine.card_added_le_of_subset : ∀ {n B : ℕ} {blk : Fin n → Fin B} {T : Fin B → Fin B → ZMod 2},
+  0 < n →
+    Function.Surjective blk →
+      IsTournament T →
+        ∀ {b : Fin n → ZMod 2} {G : Finset (Fin n × Finset (Fin n))},
+          affineSeed (blockAffineMatrix blk T) b ⊆ G →
+            G ⊆ cubeEdges n → SquareFree G → (G \ affineSeed (blockAffineMatrix blk T) b).card ≤ 4 * 2 ^ n
+@BlockAffine.card_largeBlocks_mul_le : ∀ {n B : ℕ} {blk : Fin n → Fin B} (K : ℕ),
+  (BlockAffine.largeBlocks blk K).card * K ≤ n
+@BlockAffine.exists_card_large_le : ∀ {n B : ℕ} {blk : Fin n → Fin B} {a : Fin n → Fin n → ZMod 2},
+  0 < n →
+    (∀ (β : Fin B), CompleteBlocks.IsCompleteOn a (BlockAffine.block blk β)) →
+      ∀ (K : ℕ) {b : Fin n → ZMod 2} {G : Finset (Fin n × Finset (Fin n))},
+        G ⊆ cubeEdges n →
+          SquareFree G →
+            ∃ U,
+              {e ∈ G \ affineSeed a b | blk e.1 ∈ BlockAffine.largeBlocks blk K}.card ≤
+                  (BlockAffine.largeBlocks blk K).card * 2 ^ (n - 1) + U ∧
+                U ^ 2 ≤ n * (2 ^ (n - 1) * (affineSeed a b \ G).card)
+@BlockAffine.card_smallEasy_le : ∀ {n B : ℕ} {blk : Fin n → Fin B} {T : Fin B → Fin B → ZMod 2}
+  {a : Fin n → Fin n → ZMod 2} {C : Fin n → Finset (Fin n)},
+  0 < n →
+    IsTournament T →
+      BlockingSquares.IsBlockerSystem a C →
+        (∀ (i : Fin n), BlockingSquares.InducesTournament a (C i)) →
+          (∀ (i : Fin n), (C i).card = (outNbrs T (blk i)).card) →
+            ∀ (K : ℕ) (b : Fin n → ZMod 2),
+              {e ∈ cubeEdges n | blk e.1 ∉ BlockAffine.largeBlocks blk K ∧ BlockingSquares.IsEasy a b C e}.card ≤
+                16 * K * 2 ^ n
+@BlockAffine.card_smallHard_sq_le : ∀ {n B : ℕ} {blk : Fin n → Fin B} {T : Fin B → Fin B → ZMod 2}
+  {a : Fin n → Fin n → ZMod 2} {C : Fin n → Finset (Fin n)},
+  IsTournament T →
+    BlockingSquares.IsBlockerSystem a C →
+      (∀ (i : Fin n), (C i).card = (outNbrs T (blk i)).card) →
+        ∀ (K : ℕ) {b : Fin n → ZMod 2} {G : Finset (Fin n × Finset (Fin n))},
+          G ⊆ cubeEdges n →
+            SquareFree G →
+              {e ∈ G \ affineSeed a b |
+                      blk e.1 ∉ BlockAffine.largeBlocks blk K ∧ ¬BlockingSquares.IsEasy a b C e}.card ^
+                  2 ≤
+                K * 2 ^ (n - 1) * (32 * ((n - 1) * (affineSeed a b \ G).card))
+BlockAffineStability.explicit_arith : ∀ (N m K g s r al l U e h : ℝ),
+  0 < N →
+    0 < m →
+      1 ≤ K →
+        g + r = s + al + e + h →
+          2 * s ≤ (N + 1) * m →
+            al ≤ l * m + U →
+              l * K ≤ N →
+                U ^ 2 ≤ N * (m * r) →
+                  e ≤ 32 * K * m →
+                    h ^ 2 ≤ K * m * (32 * (N * r)) →
+                      g / (N * m) ≤
+                        1 / 2 - r / (N * m) + (66 * K + 1 / 2) / N + 1 / K + √(r / (N * m)) + √(32 * K * (r / (N * m)))
+BlockAffineStability.rate_arith : ∀ (n K p q δ ρ : ℝ),
+  0 < n →
+    1 ≤ K →
+      0 ≤ p →
+        p ≤ 1 →
+          p ^ 3 = δ →
+            0 < q →
+              q ≤ 1 →
+                q ^ 2 * n = 1 →
+                  K * max p q ≤ 1 →
+                    1 < (K + 1) * max p q →
+                      ρ ≤ 1 / 2 - δ + (66 * K + 1 / 2) / n + 1 / K + √δ + √(32 * K * δ) → ρ ≤ 1 / 2 + 70 * (p + q)
+@BlockAffineStability.deletionFraction_le_one : ∀ {n : ℕ},
+  0 < n → ∀ {S G : Finset (Fin n × Finset (Fin n))}, S ⊆ cubeEdges n → deletionFraction S G ≤ 1
+def MathProofs.Erdos86.Barriers.Theorem5 : Prop :=
+∀ (n : ℕ) (a : Fin n → Fin n → ZMod 2) (b : Fin n → ZMod 2) (G : Finset (Fin n × Finset (Fin n))),
+  0 < n →
+    SquareFree (affineSeed a b) →
+      affineSeed a b ⊆ G →
+        G ⊆ cubeEdges n →
+          SquareFree G →
+            density G ≤ 1 / 2 + ↑(emptyDirections (affineSeed a b)).card / (2 * ↑n) + (4 * Real.logb 2 ↑n + 11) / ↑n
+def MathProofs.Erdos86.Barriers.Theorem6 : Prop :=
+∀ (n : ℕ) (a : Fin n → Fin n → ZMod 2) (b : Fin n → ZMod 2) (G : Finset (Fin n × Finset (Fin n))),
+  0 < n →
+    SquareFree (affineSeed a b) →
+      G ⊆ cubeEdges n →
+        SquareFree G →
+          ∀ (K : ℕ),
+            1 ≤ K →
+              density G ≤
+                1 / 2 + (↑(emptyDirections (affineSeed a b)).card + 1) / (2 * ↑n) -
+                        deletionFraction (affineSeed a b) G +
+                      √(deletionFraction (affineSeed a b) G) +
+                    (2 * ↑K + 1) / ↑n +
+                  4 * (1 + deletionFraction (affineSeed a b) G * (↑n - 1)) / ↑K
+def MathProofs.Erdos86.Barriers.Theorem6_particular : Prop :=
+∀ (n : ℕ) (a : Fin n → Fin n → ZMod 2) (b : Fin n → ZMod 2) (G : Finset (Fin n × Finset (Fin n))),
+  0 < n →
+    SquareFree (affineSeed a b) →
+      G ⊆ cubeEdges n →
+        SquareFree G →
+          density G ≤
+            1 / 2 + ↑(emptyDirections (affineSeed a b)).card / (2 * ↑n) - deletionFraction (affineSeed a b) G +
+                7 * √(deletionFraction (affineSeed a b) G + 1 / ↑n) +
+              4 / ↑n
+def MathProofs.Erdos86.Barriers.Theorem7_linearForms : Prop :=
+∀ (r : ℕ),
+  ∃ C,
+    ∀ (n : ℕ) (G : Finset (Fin n × Finset (Fin n))),
+      0 < n → G ⊆ cubeEdges n → SquareFree G → (∀ (i : Fin n), DirFunOfLinearForms G r i) → density G ≤ 1 / 2 + C / ↑n
+def MathProofs.Erdos86.Barriers.Theorem7_quadratic : Prop :=
+∀ (dim : ℕ → ℕ) (G : (t : ℕ) → Finset (Fin (dim t) × Finset (Fin (dim t)))),
+  Filter.Tendsto dim Filter.atTop Filter.atTop →
+    (∀ (t : ℕ), G t ⊆ cubeEdges (dim t) ∧ SquareFree (G t) ∧ ∀ (i : Fin (dim t)), DirQuadratic (G t) i) →
+      ∀ (ε : ℝ), 0 < ε → ∀ᶠ (t : ℕ) in Filter.atTop, density (G t) ≤ 1 / 2 + ε
+def MathProofs.Erdos86.Barriers.Theorem7_constantGrowth : Prop :=
+∃ c,
+  ∀ (r : ℕ),
+    1 ≤ r →
+      ∀ (n : ℕ) (G : Finset (Fin n × Finset (Fin n))),
+        0 < n →
+          G ⊆ cubeEdges n →
+            SquareFree G →
+              (∀ (i : Fin n), DirFunOfLinearForms G r i) → density G ≤ 1 / 2 + 2 ^ (c * ↑r * 2 ^ (4 * r)) / ↑n
+def MathProofs.Erdos86.Barriers.Theorem7_quadraticRate : Prop :=
+∃ C,
+  ∀ (n : ℕ) (G : Finset (Fin n × Finset (Fin n))),
+    2 ≤ n →
+      G ⊆ cubeEdges n →
+        SquareFree G → (∀ (i : Fin n), DirQuadratic G i) → density G ≤ 1 / 2 + C * Real.log ↑n ^ (-(1 / 10))
+def MathProofs.Erdos86.Barriers.Theorem7_approximate : Prop :=
+∀ (dim : ℕ → ℕ) (G H : (t : ℕ) → Finset (Fin (dim t) × Finset (Fin (dim t)))),
+  Filter.Tendsto dim Filter.atTop Filter.atTop →
+    (∀ (t : ℕ),
+        G t ⊆ cubeEdges (dim t) ∧
+          SquareFree (G t) ∧ H t ⊆ cubeEdges (dim t) ∧ ∀ (i : Fin (dim t)), DirQuadratic (H t) i) →
+      Filter.Tendsto (fun t => ↑(G t \ H t ∪ H t \ G t).card / (↑(dim t) * 2 ^ (dim t - 1))) Filter.atTop (nhds 0) →
+        ∀ (ε : ℝ), 0 < ε → ∀ᶠ (t : ℕ) in Filter.atTop, density (G t) ≤ 1 / 2 + ε
+def MathProofs.Erdos86.Barriers.Spectral_main : Prop :=
+∀ (M η : ℝ),
+  0 < η →
+    ∃ C,
+      ∀ (n : ℕ),
+        ∀ G ⊆ cubeEdges n,
+          SquareFree G → {i | (1 / 2 + η) * 2 ^ (n - 1) ≤ ↑(dirCount G i) ∧ algebraNorm G i ≤ M}.card ≤ C
+def MathProofs.Erdos86.Barriers.Spectral_bounded : Prop :=
+∀ (dim : ℕ → ℕ) (G : (t : ℕ) → Finset (Fin (dim t) × Finset (Fin (dim t)))) (M : ℝ),
+  Filter.Tendsto dim Filter.atTop Filter.atTop →
+    (∀ (t : ℕ), G t ⊆ cubeEdges (dim t) ∧ SquareFree (G t) ∧ ∀ (i : Fin (dim t)), algebraNorm (G t) i ≤ M) →
+      ∀ (ε : ℝ), 0 < ε → ∀ᶠ (t : ℕ) in Filter.atTop, density (G t) ≤ 1 / 2 + ε
+def MathProofs.Erdos86.Barriers.Spectral_linear : Prop :=
+∀ (M ε : ℝ),
+  0 < ε →
+    ε < 1 / 2 →
+      ∃ N,
+        ∀ (n : ℕ) (G : Finset (Fin n × Finset (Fin n))),
+          N ≤ n → G ⊆ cubeEdges n → SquareFree G → 1 / 2 + ε ≤ density G → ε / 2 * ↑n ≤ ↑{i | M < algebraNorm G i}.card
+def MathProofs.Erdos86.Barriers.Spectral_cosets : Prop :=
+∀ (k : ℕ) (η : ℝ),
+  0 < η →
+    ∃ C,
+      ∀ (n : ℕ),
+        ∀ G ⊆ cubeEdges n,
+          SquareFree G → {i | (1 / 2 + η) * 2 ^ (n - 1) ≤ ↑(dirCount G i) ∧ DirFunOfCosets G k i}.card ≤ C
+def MathProofs.Erdos86.Barriers.emptyDirections : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → Finset (Fin n) :=
+fun {n} S => {i | ∀ (x : Finset (Fin n)), (i, x) ∉ S}
+def MathProofs.Erdos86.Barriers.dirCount : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → Fin n → ℕ :=
+fun {n} G i => {x | (i, x) ∈ G}.card
+def MathProofs.Erdos86.Barriers.DirFunOfLinearForms : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → ℕ → Fin n → Prop :=
+fun {n} G r i => ∃ s ≤ r, ∃ L g, ∀ (x : Finset (Fin n)), i ∉ x → ((i, x) ∈ G ↔ g fun t => linForm (L t) x)
+def MathProofs.Erdos86.Barriers.quadForm : {n : ℕ} →
+  ZMod 2 → (Fin n → ZMod 2) → (Fin n → Fin n → ZMod 2) → Finset (Fin n) → ZMod 2 :=
+fun {n} c₀ c Q x => c₀ + ∑ j ∈ x, c j + ∑ j ∈ x, ∑ k ∈ x, if j < k then Q j k else 0
+def MathProofs.Erdos86.Barriers.DirQuadratic : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → Fin n → Prop :=
+fun {n} G i => ∃ c₀ c Q, ∀ (x : Finset (Fin n)), i ∉ x → ((i, x) ∈ G ↔ quadForm c₀ c Q x = 1)
+def MathProofs.Erdos86.Barriers.DirFunOfCosets : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → ℕ → Fin n → Prop :=
+fun {n} G k i =>
+  ∃ m ≤ k,
+    ∃ c L v g, ∀ (x : Finset (Fin n)), i ∉ x → ((i, x) ∈ G ↔ g fun t => ∀ (u : Fin (c t)), linForm (L t u) x = v t u)
+def MathProofs.Erdos86.Barriers.fourierCoeff : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → Fin n → Finset (Fin n) → ℝ :=
+fun {n} G i S =>
+  (∑ x ∈ (Finset.univ.erase i).powerset, (if (i, x) ∈ G then 1 else 0) * (-1) ^ (S ∩ x).card) / 2 ^ (n - 1)
+def MathProofs.Erdos86.Barriers.algebraNorm : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → Fin n → ℝ :=
+fun {n} G i => ∑ S ∈ (Finset.univ.erase i).powerset, |fourierCoeff G i S|
+def MathProofs.Erdos86.Barriers.GreenSandersDir : Prop :=
+∀ (M : ℝ), ∃ k, ∀ (n : ℕ) (G : Finset (Fin n × Finset (Fin n))) (i : Fin n), algebraNorm G i ≤ M → DirFunOfCosets G k i
+def MathProofs.Erdos86.Barriers.SquareFreeAffine.nonconstDirs : {n : ℕ} → (Fin n → Fin n → ZMod 2) → Finset (Fin n) :=
+fun {n} a => {i | outNbrs a i ≠ ∅}
+def MathProofs.Erdos86.Barriers.SquareFreeAffine.asymOut : {n : ℕ} →
+  (Fin n → Fin n → ZMod 2) → Fin n → Finset (Fin n) :=
+fun {n} a i => {j | a i j = 1 ∧ a j i = 0}
+def MathProofs.Erdos86.Barriers.OutCliques.maxOutClique : {n : ℕ} → (Fin n → Fin n → ZMod 2) → Fin n → Finset (Fin n) :=
+fun {n} a i => ⋯.choose
+def MathProofs.Erdos86.Barriers.OutCliques.addedDirs : {n : ℕ} →
+  (Fin n → Fin n → ZMod 2) → (Fin n → ZMod 2) → Finset (Fin n × Finset (Fin n)) → Finset (Fin n) → Finset (Fin n) :=
+fun {n} a b G v => Finset.image Prod.fst (CompleteBlocks.addedAt a b (SquareFreeAffine.nonconstDirs a) G v)
+def MathProofs.Erdos86.Barriers.AffineVariance.ncOut : {n : ℕ} → (Fin n → Fin n → ZMod 2) → Fin n → Finset (Fin n) :=
+fun {n} a i => {j ∈ SquareFreeAffine.asymOut a i | outNbrs a j ≠ ∅}
+def MathProofs.Erdos86.Barriers.AffineVariance.formSign : {n : ℕ} →
+  (Fin n → Fin n → ZMod 2) → (Fin n → ZMod 2) → Fin n → Finset (Fin n) → ℤ :=
+fun {n} a b j x => if b j + linForm (a j) x = 1 then 1 else -1
+def MathProofs.Erdos86.Barriers.AffineVariance.highDirs : {n : ℕ} → (Fin n → Fin n → ZMod 2) → ℕ → Finset (Fin n) :=
+fun {n} a K => {i ∈ SquareFreeAffine.nonconstDirs a | K ≤ (AffineVariance.ncOut a i).card}
+def MathProofs.Erdos86.Barriers.AffineVariance.lowDirs : {n : ℕ} → (Fin n → Fin n → ZMod 2) → ℕ → Finset (Fin n) :=
+fun {n} a K => {i ∈ SquareFreeAffine.nonconstDirs a | (AffineVariance.ncOut a i).card < K}
+def MathProofs.Erdos86.Barriers.LinearForms.IsRep : {n r : ℕ} →
+  Finset (Fin n × Finset (Fin n)) → Fin n → (Fin r → Fin n → ZMod 2) → ((Fin r → ZMod 2) → Bool) → Prop :=
+fun {n r} G i L g =>
+  LinearForms.col L i = 0 ∧ ∀ (x : Finset (Fin n)), i ∉ x → ((i, x) ∈ G ↔ g (LinearForms.state L x) = true)
+def MathProofs.Erdos86.Barriers.LinearForms.denseBound : ℕ → ℕ :=
+fun r => (4 ^ r + 1) ^ (4 ^ r * (2 ^ r + 2) + 1)
+def MathProofs.Erdos86.Barriers.LinearForms.denseDirs : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → Finset (Fin n) :=
+fun {n} G => {k | 2 ^ n < 4 * {x | (k, x) ∈ G}.card}
+def MathProofs.Erdos86.Barriers.QuadraticBias.sgn : ZMod 2 → ℤ :=
+fun z => if z = 0 then 1 else -1
+def MathProofs.Erdos86.Barriers.QuadraticBias.IsPolar : {n : ℕ} →
+  ((Fin n → ZMod 2) → ZMod 2) → Matrix (Fin n) (Fin n) (ZMod 2) → Prop :=
+fun {n} q M => ∀ (u v : Fin n → ZMod 2), q (u + v) = q u + q v + q 0 + u ⬝ᵥ M.mulVec v
+def MathProofs.Erdos86.Barriers.QuadraticBarrier.formsBound : ℝ → ℕ :=
+fun η => Nat.log 2 ⌊1 / (2 * η) ^ 2⌋₊ + 1
+def MathProofs.Erdos86.Barriers.HeavyDirections.heavyDirs : {n : ℕ} →
+  Finset (Fin n × Finset (Fin n)) → ℝ → Finset (Fin n) :=
+fun {n} G η => {k | (1 / 2 + η) * 2 ^ (n - 1) ≤ ↑(dirCount G k)}
+def MathProofs.Erdos86.Barriers.Supersaturation.fullSquares : {n : ℕ} →
+  Finset (Fin n × Finset (Fin n)) → Fin n → Fin n → Finset (Finset (Fin n)) :=
+fun {n} G i j => {y | i ∉ y ∧ j ∉ y ∧ IsFullSquare G i j y}
+def MathProofs.Erdos86.Barriers.Supersaturation.superBound : ℕ → ℕ :=
+fun r => (4 ^ r + 1) ^ (4 ^ r * (2 ^ (r + 1) + 2) + 1)
+def MathProofs.Erdos86.Barriers.SpectralCosets.InCoset : {n c : ℕ} →
+  Matrix (Fin c) (Fin n) (ZMod 2) → (Fin c → ZMod 2) → Finset (Fin n) → Prop :=
+fun {n c} L v x => ∀ (u : Fin c), linForm (L u) x = v u
+def MathProofs.Erdos86.Barriers.SpectralCosets.sysRank : {n c : ℕ} → Matrix (Fin c) (Fin n) (ZMod 2) → ℕ :=
+fun {n c} L => Module.finrank (ZMod 2) ↥L.mulVecLin.range
+structure MathProofs.Erdos86.Barriers.SpectralCosets.CosetData (n k : ℕ) : Type
+number of parameters: 2
+fields:
+  MathProofs.Erdos86.Barriers.SpectralCosets.CosetData.m : Fin n → ℕ
+  MathProofs.Erdos86.Barriers.SpectralCosets.CosetData.c : (i : Fin n) → Fin (self.m i) → ℕ
+  MathProofs.Erdos86.Barriers.SpectralCosets.CosetData.L : (i : Fin n) →
+      (t : Fin (self.m i)) → Matrix (Fin (self.c i t)) (Fin n) (ZMod 2)
+  MathProofs.Erdos86.Barriers.SpectralCosets.CosetData.v : (i : Fin n) →
+      (t : Fin (self.m i)) → Fin (self.c i t) → ZMod 2
+  MathProofs.Erdos86.Barriers.SpectralCosets.CosetData.g : (i : Fin n) → (Fin (self.m i) → Prop) → Prop
+  MathProofs.Erdos86.Barriers.SpectralCosets.CosetData.hm : ∀ (i : Fin n), self.m i ≤ k
+constructor:
+  MathProofs.Erdos86.Barriers.SpectralCosets.CosetData.mk {n k : ℕ} (m : Fin n → ℕ) (c : (i : Fin n) → Fin (m i) → ℕ)
+    (L : (i : Fin n) → (t : Fin (m i)) → Matrix (Fin (c i t)) (Fin n) (ZMod 2))
+    (v : (i : Fin n) → (t : Fin (m i)) → Fin (c i t) → ZMod 2) (g : (i : Fin n) → (Fin (m i) → Prop) → Prop)
+    (hm : ∀ (i : Fin n), m i ≤ k) : SpectralCosets.CosetData n k
+def MathProofs.Erdos86.Barriers.SpectralCosets.gapSeq : ℕ → ℝ → ℕ → ℕ :=
+fun k η x => Nat.brecOn x (SpectralCosets.gapSeq._f k η)
+def MathProofs.Erdos86.Barriers.SpectralCosets.CosetData.Meets : {n k : ℕ} →
+  SpectralCosets.CosetData n k → ℝ → Fin n → ℕ → Prop :=
+fun {n k} C η i j =>
+  ∃ t,
+    SpectralCosets.gapSeq k η j ≤ SpectralCosets.sysRank (C.L i t) ∧
+      SpectralCosets.sysRank (C.L i t) < SpectralCosets.gapSeq k η (j + 1)
+@SquareFreeAffine.affineSeed_zeroDiag : ∀ {n : ℕ} (a : Fin n → Fin n → ZMod 2) (b : Fin n → ZMod 2),
+  affineSeed (SquareFreeAffine.zeroDiag a) b = affineSeed a b
+@SquareFreeAffine.emptyDirections_affineSeed : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2},
+  (∀ (k : Fin n), a k k = 0) →
+    ∀ (b : Fin n → ZMod 2), emptyDirections (affineSeed a b) = {i | outNbrs a i = ∅ ∧ b i = 0}
+@SquareFreeAffine.card_full_le_one : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2},
+  SquareFree (affineSeed a b) → {i | outNbrs a i = ∅ ∧ b i = 1}.card ≤ 1
+@SquareFreeAffine.add_eq_one_of_squareFree : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2},
+  (∀ (k : Fin n), a k k = 0) →
+    SquareFree (affineSeed a b) →
+      ∀ {i j : Fin n},
+        i ≠ j →
+          a i j = 0 →
+            a j i = 0 →
+              outNbrs a i ≠ ∅ →
+                outNbrs a j ≠ ∅ → ∀ (x : Finset (Fin n)), b i + linForm (a i) x + (b j + linForm (a j) x) = 1
+@SquareFreeAffine.not_unlinked_at_vertex : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2},
+  (∀ (k : Fin n), a k k = 0) →
+    SquareFree (affineSeed a b) →
+      ∀ {i j : Fin n},
+        i ≠ j →
+          a i j = 0 →
+            a j i = 0 →
+              outNbrs a i ≠ ∅ →
+                outNbrs a j ≠ ∅ →
+                  ∀ {v : Finset (Fin n)}, (i, v.erase i) ∉ affineSeed a b → (j, v.erase j) ∉ affineSeed a b → False
+@OutCliques.isBlockerSystem_maxOutClique : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2},
+  (∀ (k : Fin n), a k k = 0) → BlockingSquares.IsBlockerSystem a (OutCliques.maxOutClique a)
+@OutCliques.exists_king : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2},
+  (∀ (k : Fin n), a k k = 0) →
+    ∀ {I : Finset (Fin n)},
+      BlockingSquares.InducesTournament a I → I.Nonempty → ∃ i ∈ I, I.card ≤ 2 * {j ∈ I | a i j = 1}.card + 1
+@OutCliques.card_addedAt_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2}
+  {G : Finset (Fin n × Finset (Fin n))},
+  (∀ (k : Fin n), a k k = 0) →
+    SquareFree (affineSeed a b) →
+      affineSeed a b ⊆ G →
+        SquareFree G →
+          ∀ (T : ℕ) (v : Finset (Fin n)),
+            (CompleteBlocks.addedAt a b (SquareFreeAffine.nonconstDirs a) G v).card ≤
+              T +
+                ∑ e ∈ CompleteBlocks.addedAt a b (SquareFreeAffine.nonconstDirs a) G v,
+                  (2 * (OutCliques.maxOutClique a e.1).card + 1 - T)
+@OutCliques.card_addedIn_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2}
+  {G : Finset (Fin n × Finset (Fin n))},
+  0 < n →
+    (∀ (k : Fin n), a k k = 0) →
+      SquareFree (affineSeed a b) →
+        affineSeed a b ⊆ G →
+          G ⊆ cubeEdges n →
+            SquareFree G →
+              ∀ {t : ℕ},
+                n ≤ 2 ^ t →
+                  (CompleteBlocks.addedIn a b (SquareFreeAffine.nonconstDirs a) G).card ≤ (4 * t + 5) * 2 ^ (n - 1)
+@AffineVariance.isBlockerSystem_ncOut : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2},
+  (∀ (k : Fin n), a k k = 0) → BlockingSquares.IsBlockerSystem a (AffineVariance.ncOut a)
+@AffineVariance.sum_formSign_mul_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2},
+  (∀ (k : Fin n), a k k = 0) →
+    SquareFree (affineSeed a b) →
+      ∀ {j k : Fin n},
+        j ≠ k →
+          outNbrs a j ≠ ∅ → outNbrs a k ≠ ∅ → ∑ x, AffineVariance.formSign a b j x * AffineVariance.formSign a b k x ≤ 0
+@AffineVariance.card_filter_mul_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2},
+  (∀ (k : Fin n), a k k = 0) →
+    SquareFree (affineSeed a b) →
+      ∀ {O : Finset (Fin n)},
+        (∀ j ∈ O, outNbrs a j ≠ ∅) →
+          {x | 4 * {j ∈ O | b j + linForm (a j) x = 1}.card ≤ O.card}.card * O.card ≤ 4 * 2 ^ n
+@AffineVariance.card_high_mul_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2}
+  {G : Finset (Fin n × Finset (Fin n))},
+  0 < n →
+    (∀ (k : Fin n), a k k = 0) →
+      SquareFree (affineSeed a b) →
+        G ⊆ cubeEdges n →
+          SquareFree G →
+            ∀ (K : ℕ),
+              K * (CompleteBlocks.addedIn a b (AffineVariance.highDirs a K) G).card ≤
+                4 * n * 2 ^ (n - 1) + 4 * ((n - 1) * (affineSeed a b \ G).card)
+@AffineVariance.card_low_sq_le : ∀ {n : ℕ} {a : Fin n → Fin n → ZMod 2} {b : Fin n → ZMod 2}
+  {G : Finset (Fin n × Finset (Fin n))},
+  0 < n →
+    (∀ (k : Fin n), a k k = 0) →
+      SquareFree (affineSeed a b) →
+        G ⊆ cubeEdges n →
+          SquareFree G →
+            ∀ (K : ℕ),
+              (CompleteBlocks.addedIn a b (AffineVariance.lowDirs a K) G).card ^ 2 ≤
+                2 ^ (n - 1) *
+                  (n * (affineSeed a b \ G).card +
+                    (2 * K + 1) * (CompleteBlocks.addedIn a b (AffineVariance.lowDirs a K) G).card)
+GeneralAffineStability.noDeletions_arith : ∀ (N m z g s A t L : ℝ),
+  0 < N →
+    0 < m →
+      g ≤ s + z * m + A →
+        2 * s + z * m ≤ (N + 1) * m →
+          A ≤ (4 * t + 5) * m → t ≤ L + 1 → g / (N * m) ≤ 1 / 2 + z / (2 * N) + (4 * L + 11) / N
+GeneralAffineStability.stability_arith : ∀ (N m z g s r h l K : ℝ),
+  0 < N →
+    0 < m →
+      0 < K →
+        0 ≤ r →
+          g + r ≤ s + z * m + h + l →
+            2 * s + z * m ≤ (N + 1) * m →
+              K * h ≤ 4 * N * m + 4 * ((N - 1) * r) →
+                l ^ 2 ≤ m * (N * r + (2 * K + 1) * l) →
+                  g / (N * m) ≤
+                    1 / 2 + (z + 1) / (2 * N) - r / (N * m) + √(r / (N * m)) + (2 * K + 1) / N +
+                      4 * (1 + r / (N * m) * (N - 1)) / K
+GeneralAffineStability.particular_arith : ∀ (N z δ : ℝ) (K : ℕ),
+  0 < N →
+    0 ≤ δ →
+      N * √(δ + 1 / N) ≤ ↑K →
+        ↑K < N * √(δ + 1 / N) + 1 →
+          1 / 2 + (z + 1) / (2 * N) - δ + √δ + (2 * ↑K + 1) / N + 4 * (1 + δ * (N - 1)) / ↑K ≤
+            1 / 2 + z / (2 * N) - δ + 7 * √(δ + 1 / N) + 4 / N
+@OrderedRamsey.exists_homogeneous : ∀ {α : Type u_1} {κ : Type u_2} [inst : LinearOrder α] [inst_1 : Fintype κ]
+  [DecidableEq κ] [Nonempty κ] (χ : α → α → κ) (M : ℕ) (X : Finset α),
+  (Fintype.card κ + 1) ^ (Fintype.card κ * M + 1) ≤ X.card →
+    ∃ I ⊆ X, M < I.card ∧ ∃ c0, ∀ k ∈ I, ∀ l ∈ I, k < l → χ k l = c0
+@LinearForms.exists_isRep : ∀ {n r : ℕ} {G : Finset (Fin n × Finset (Fin n))} {i : Fin n},
+  DirFunOfLinearForms G r i → ∃ L g, LinearForms.IsRep G i L g
+@LinearForms.card_le_of_homogeneous : ∀ {n r : ℕ} {G : Finset (Fin n × Finset (Fin n))},
+  SquareFree G →
+    ∀ {L : Fin n → Fin r → Fin n → ZMod 2} {g : Fin n → (Fin r → ZMod 2) → Bool} {I : Finset (Fin n)},
+      (∀ k ∈ I, LinearForms.IsRep G k (L k) (g k)) →
+        (∀ k ∈ I, 2 ^ n < 2 * {x | g k (LinearForms.state (L k) x) = true}.card) →
+          ∀ {a b : Fin r → ZMod 2},
+            (∀ k ∈ I, ∀ l ∈ I, k < l → LinearForms.col (L k) l = a ∧ LinearForms.col (L l) k = b) → I.card ≤ 2 ^ r + 2
+@LinearForms.card_lt_of_isRep : ∀ {n r : ℕ} {G : Finset (Fin n × Finset (Fin n))},
+  G ⊆ cubeEdges n →
+    SquareFree G →
+      ∀ {S : Finset (Fin n)},
+        S ⊆ LinearForms.denseDirs G →
+          ∀ {L : Fin n → Fin r → Fin n → ZMod 2} {g : Fin n → (Fin r → ZMod 2) → Bool},
+            (∀ k ∈ S, LinearForms.IsRep G k (L k) (g k)) → S.card < LinearForms.denseBound r
+@LinearForms.density_le_of_dirFun : ∀ {n r : ℕ} {G : Finset (Fin n × Finset (Fin n))},
+  0 < n →
+    G ⊆ cubeEdges n →
+      SquareFree G → (∀ (i : Fin n), DirFunOfLinearForms G r i) → density G ≤ 1 / 2 + ↑(LinearForms.denseBound r) / ↑n
+LinearForms.denseBound_le : ∀ (r : ℕ), 1 ≤ r → LinearForms.denseBound r ≤ 2 ^ (9 * r * 2 ^ (4 * r))
+@QuadraticBias.sq_sum_sgn_le : ∀ {n : ℕ} {q : (Fin n → ZMod 2) → ZMod 2} {M : Matrix (Fin n) (Fin n) (ZMod 2)},
+  QuadraticBias.IsPolar q M → (∑ v, QuadraticBias.sgn (q v)) ^ 2 ≤ 2 ^ n * ↑{h | M.mulVec h = 0}.card
+@QuadraticBias.card_ker_mul : ∀ {n c : ℕ} (M : Matrix (Fin c) (Fin n) (ZMod 2)),
+  {h | M.mulVec h = 0}.card * 2 ^ Module.finrank (ZMod 2) ↥M.mulVecLin.range = 2 ^ n
+@QuadraticBias.exists_factor : ∀ {n : ℕ} {q : (Fin n → ZMod 2) → ZMod 2} {M : Matrix (Fin n) (Fin n) (ZMod 2)},
+  QuadraticBias.IsPolar q M → ∃ l ℓ F, ∀ (v : Fin n → ZMod 2), q v = l ⬝ᵥ v + F fun t => ℓ t ⬝ᵥ v
+@QuadraticBias.exists_dirFun_of_quadratic : ∀ {n : ℕ} {G : Finset (Fin n × Finset (Fin n))},
+  G ⊆ cubeEdges n →
+    ∀ {i : Fin n},
+      DirQuadratic G i →
+        ∀ {η : ℝ},
+          0 < η →
+            (1 / 2 + η) * 2 ^ (n - 1) ≤ ↑{x | (i, x) ∈ G}.card →
+              ∃ d, 2 ^ d * (2 * η) ^ 2 ≤ 1 ∧ DirFunOfLinearForms G (d + 1) i
+@HeavyDirections.density_le_one : ∀ {n : ℕ} {G : Finset (Fin n × Finset (Fin n))},
+  0 < n → G ⊆ cubeEdges n → density G ≤ 1
+@HeavyDirections.density_le_heavy : ∀ {n : ℕ} {G : Finset (Fin n × Finset (Fin n))},
+  0 < n → G ⊆ cubeEdges n → ∀ {η : ℝ}, 0 ≤ η → density G ≤ 1 / 2 + η + ↑(HeavyDirections.heavyDirs G η).card / ↑n
+@QuadraticBarrier.exists_isRep_heavy : ∀ {n : ℕ} {G : Finset (Fin n × Finset (Fin n))},
+  G ⊆ cubeEdges n →
+    (∀ (i : Fin n), DirQuadratic G i) →
+      ∀ {η : ℝ}, 0 < η → ∃ L g, ∀ k ∈ HeavyDirections.heavyDirs G η, LinearForms.IsRep G k (L k) (g k)
+@QuadraticBarrier.density_le_of_quadratic : ∀ {n : ℕ} {G : Finset (Fin n × Finset (Fin n))},
+  0 < n →
+    G ⊆ cubeEdges n →
+      SquareFree G →
+        (∀ (i : Fin n), DirQuadratic G i) →
+          ∀ {η : ℝ}, 0 < η → density G ≤ 1 / 2 + η + ↑(LinearForms.denseBound (QuadraticBarrier.formsBound η)) / ↑n
+@QuadraticBarrier.denseBound_formsBound_le : ∀ {η : ℝ},
+  0 < η → η ≤ 1 / 2 → ↑(LinearForms.denseBound (QuadraticBarrier.formsBound η)) ≤ 2 ^ (9 / (32 * η ^ 10))
+@Supersaturation.two_pow_le_sixteen_mul_sum : ∀ {n r : ℕ} {G : Finset (Fin n × Finset (Fin n))}
+  {L : Fin n → Fin r → Fin n → ZMod 2} {g : Fin n → (Fin r → ZMod 2) → Bool} {I : Finset (Fin n)},
+  (∀ k ∈ I, LinearForms.IsRep G k (L k) (g k)) →
+    (∀ k ∈ I, 2 ^ n < 2 * {x | g k (LinearForms.state (L k) x) = true}.card) →
+      ∀ {a b : Fin r → ZMod 2},
+        (∀ k ∈ I, ∀ l ∈ I, k < l → LinearForms.col (L k) l = a ∧ LinearForms.col (L l) k = b) →
+          2 ^ (r + 1) + 2 < I.card → 2 ^ n ≤ 16 * ∑ kl ∈ I.offDiag, (Supersaturation.fullSquares G kl.1 kl.2).card
+@Supersaturation.mul_le_of_forall_powersetCard : ∀ {ι : Type u_1} [DecidableEq ι] {D : Finset ι} {K : ℕ},
+  2 ≤ K →
+    K ≤ D.card →
+      ∀ (f : ι × ι → ℕ) {A : ℕ},
+        (∀ S ∈ Finset.powersetCard K D, A ≤ ∑ kl ∈ S.offDiag, f kl) →
+          D.card * (D.card - 1) * A ≤ K * (K - 1) * ∑ kl ∈ D.offDiag, f kl
+@Supersaturation.sum_card_fullSquares_le : ∀ {n : ℕ} {G H : Finset (Fin n × Finset (Fin n))},
+  SquareFree G →
+    ∀ (D : Finset (Fin n)), ∑ kl ∈ D.offDiag, (Supersaturation.fullSquares H kl.1 kl.2).card ≤ 2 * D.card * (H \ G).card
+@Supersaturation.mul_two_pow_le : ∀ {n r : ℕ} {G H : Finset (Fin n × Finset (Fin n))},
+  H ⊆ cubeEdges n →
+    SquareFree G →
+      ∀ {D : Finset (Fin n)},
+        D ⊆ LinearForms.denseDirs H →
+          ∀ {L : Fin n → Fin r → Fin n → ZMod 2} {g : Fin n → (Fin r → ZMod 2) → Bool},
+            (∀ k ∈ D, LinearForms.IsRep H k (L k) (g k)) →
+              Supersaturation.superBound r ≤ D.card →
+                D.card * (D.card - 1) * 2 ^ n ≤
+                  Supersaturation.superBound r * (Supersaturation.superBound r - 1) * (32 * D.card * (H \ G).card)
+@QuadraticApproximate.density_le_of_approx : ∀ {n : ℕ} {G H : Finset (Fin n × Finset (Fin n))},
+  0 < n →
+    SquareFree G →
+      H ⊆ cubeEdges n →
+        (∀ (i : Fin n), DirQuadratic H i) →
+          ∀ {η δ : ℝ},
+            0 < η →
+              ↑(G \ H ∪ H \ G).card ≤ δ * (↑n * 2 ^ (n - 1)) →
+                16 * ↑(Supersaturation.superBound (QuadraticBarrier.formsBound η)) ^ 2 * δ ≤ η →
+                  density G ≤
+                    1 / 2 + 2 * η + (↑(Supersaturation.superBound (QuadraticBarrier.formsBound η)) + 1) / ↑n + δ
+@SpectralCosets.card_inCoset_mul_le : ∀ {n c : ℕ} (L : Matrix (Fin c) (Fin n) (ZMod 2)) (v : Fin c → ZMod 2),
+  {x | SpectralCosets.InCoset L v x}.card * 2 ^ SpectralCosets.sysRank L ≤ 2 ^ n
+@SpectralCosets.exists_forms : ∀ {n c : ℕ} (L : Matrix (Fin c) (Fin n) (ZMod 2)) (v : Fin c → ZMod 2),
+  ∃ ℓ F, ∀ (x : Finset (Fin n)), SpectralCosets.InCoset L v x ↔ F fun s => linForm (ℓ s) x
+@SpectralCosets.card_le_of_gap : ∀ {n k : ℕ} {G : Finset (Fin n × Finset (Fin n))},
+  G ⊆ cubeEdges n →
+    SquareFree G →
+      ∀ (C : SpectralCosets.CosetData n k) {D : Finset (Fin n)},
+        (∀ i ∈ D, ∀ (x : Finset (Fin n)), i ∉ x → ((i, x) ∈ G ↔ C.pred i x)) →
+          ∀ {lo up : ℕ},
+            (∀ i ∈ D,
+                ∀ (t : Fin (C.m i)), SpectralCosets.sysRank (C.L i t) < lo ∨ up ≤ SpectralCosets.sysRank (C.L i t)) →
+              ∀ {η : ℝ},
+                (∀ i ∈ D, (1 / 2 + η) * 2 ^ (n - 1) ≤ ↑(dirCount G i)) →
+                  2 * ↑k < η * 2 ^ up →
+                    64 * Supersaturation.superBound (k * lo) ^ 2 * k < 2 ^ up →
+                      D.card ≤ Supersaturation.superBound (k * lo)
+@SpectralCosets.CosetData.card_meets_le : ∀ {n k : ℕ} (C : SpectralCosets.CosetData n k) (η : ℝ) (i : Fin n)
+  (J : Finset ℕ), (Finset.filter (C.Meets η i) J).card ≤ k
+@SpectralCosets.card_le : ∀ {n k : ℕ} {η : ℝ},
+  0 < η →
+    ∀ {G : Finset (Fin n × Finset (Fin n))},
+      G ⊆ cubeEdges n →
+        SquareFree G →
+          ∀ {T : Finset (Fin n)},
+            (∀ i ∈ T, (1 / 2 + η) * 2 ^ (n - 1) ≤ ↑(dirCount G i) ∧ DirFunOfCosets G k i) →
+              T.card ≤ 2 * ∑ j ∈ Finset.range (2 * k + 1), Supersaturation.superBound (k * SpectralCosets.gapSeq k η j)
+'MathProofs.Erdos86.Barriers.layerSeed_squareFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.layerSeed_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.layerSeed_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.layerSeed_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.weightBlocks_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.weightBlocks_approximate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.weightBlocks_singleBlockExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.squareFree_iff_cycleGraph_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.cubeGraph_adj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.transitive_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentRank.rank_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentRank.rank_allOnes_add_one_ge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentRank.tournament_add_transpose' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentRank.tournament_rank_ge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentRank.induced_tournament_rank_ge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.affine_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.AffineCounting.card_ker_mul_pow_rank' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.AffineCounting.card_filter_affine_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.AffineCounting.card_lowWeight_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentCounting.card_filter_outNbrs_eq_empty_le_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentCounting.sum_pow_mul_pow_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentCounting.sq_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockingSquares.card_zeroSet_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockingSquares.card_lowWeight_rows_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockingSquares.flip_mem_affineSeed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockingSquares.blocked_square_seed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockingSquares.blockers_eq_empty_of_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockingSquares.sum_card_blockers_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockingSquares.card_easy_dir_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockingSquares.sum_hard_weight_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockingSquares.two_mul_card_affineSeed_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.AffineStability.isBlockerSystem_outNbrs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.AffineStability.card_easy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.AffineStability.card_hard_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.AffineStability.stability_arith' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.CompleteBlocks.not_full_at_vertex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.CompleteBlocks.pairCode_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.CompleteBlocks.sum_card_offDiag_addedAt_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.CompleteBlocks.card_addedIn_sq_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.CompleteBlocks.two_mul_card_addedIn_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.CompleteBlocks.card_addedIn_mul_le_of_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffine.card_zeroRows_le_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffine.isCompleteOn_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffine.isBlockerSystem_repBlockers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffine.card_repBlockers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffine.pow_four_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffine.card_added_le_of_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffine.card_largeBlocks_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffine.exists_card_large_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffine.card_smallEasy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffine.card_smallHard_sq_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffineStability.explicit_arith' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffineStability.rate_arith' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.BlockAffineStability.deletionFraction_le_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.block_affine_noDeletions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.block_affine_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.block_affine_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.SquareFreeAffine.affineSeed_zeroDiag' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.SquareFreeAffine.emptyDirections_affineSeed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.SquareFreeAffine.card_full_le_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.SquareFreeAffine.add_eq_one_of_squareFree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.SquareFreeAffine.not_unlinked_at_vertex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.OutCliques.isBlockerSystem_maxOutClique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.OutCliques.exists_king' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.OutCliques.card_addedAt_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.OutCliques.card_addedIn_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.AffineVariance.isBlockerSystem_ncOut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.AffineVariance.sum_formSign_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.AffineVariance.card_filter_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.AffineVariance.card_high_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.AffineVariance.card_low_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.GeneralAffineStability.noDeletions_arith' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GeneralAffineStability.stability_arith' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GeneralAffineStability.particular_arith' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.OrderedRamsey.exists_homogeneous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.LinearForms.exists_isRep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.LinearForms.card_le_of_homogeneous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.LinearForms.card_lt_of_isRep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.LinearForms.density_le_of_dirFun' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.LinearForms.denseBound_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.QuadraticBias.sq_sum_sgn_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.QuadraticBias.card_ker_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.QuadraticBias.exists_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.QuadraticBias.exists_dirFun_of_quadratic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.HeavyDirections.density_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.HeavyDirections.density_le_heavy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.QuadraticBarrier.exists_isRep_heavy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.QuadraticBarrier.density_le_of_quadratic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.QuadraticBarrier.denseBound_formsBound_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.Supersaturation.two_pow_le_sixteen_mul_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.Supersaturation.mul_le_of_forall_powersetCard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.Supersaturation.sum_card_fullSquares_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.Supersaturation.mul_two_pow_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.QuadraticApproximate.density_le_of_approx' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.SpectralCosets.card_inCoset_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.SpectralCosets.exists_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.SpectralCosets.card_le_of_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.SpectralCosets.CosetData.card_meets_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.SpectralCosets.card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.general_affine_noDeletions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.general_affine_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.general_affine_particular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.linearForms_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.linearForms_constantGrowth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.quadratic_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.quadratic_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.quadratic_approximate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.spectral_cosets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.spectral_main_of_greenSanders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.spectral_bounded_of_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.spectral_linear_of_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+MathProofs.Erdos86.Barriers.Cube: 30 constants (theorems 25, defs 5, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.Seeds: 19 constants (theorems 1, defs 18, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.Statements: 34 constants (theorems 10, defs 24, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.WeightBlocksExact: 26 constants (theorems 24, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.LayerSeed: 31 constants (theorems 29, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.LayerDensity: 39 constants (theorems 36, defs 3, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.WeightBlocksDensity: 49 constants (theorems 45, defs 4, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.C4Free: 20 constants (theorems 18, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.TransitiveExact: 126 constants (theorems 122, defs 4, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.TournamentRank: 7 constants (theorems 7, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.AffineCounting: 9 constants (theorems 9, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.TournamentCounting: 24 constants (theorems 22, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.BlockingSquares: 77 constants (theorems 60, defs 14, axioms 0, opaques 0, other 3; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.AffineStability: 20 constants (theorems 20, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.CompleteBlocks: 49 constants (theorems 43, defs 6, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.BlockAffine: 40 constants (theorems 37, defs 3, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.BlockAffineStability: 16 constants (theorems 16, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.SquareFreeAffine: 23 constants (theorems 20, defs 3, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.OutCliques: 34 constants (theorems 30, defs 4, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.AffineVariance: 32 constants (theorems 28, defs 4, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.GeneralAffineStability: 24 constants (theorems 24, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.OrderedRamsey: 4 constants (theorems 4, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.LinearForms: 75 constants (theorems 68, defs 7, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.HeavyDirections: 7 constants (theorems 6, defs 1, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.QuadraticBias: 35 constants (theorems 28, defs 7, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.QuadraticBarrier: 15 constants (theorems 14, defs 1, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.Supersaturation: 40 constants (theorems 35, defs 5, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.QuadraticApproximate: 4 constants (theorems 4, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.SpectralCosets: 65 constants (theorems 36, defs 26, axioms 0, opaques 0, other 3; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.SpectralConditional: 6 constants (theorems 5, defs 1, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+total constants swept: 980
+```
+
+### 15.7 Paper revision
+
+`preprints/erdos86-q8-nonodd-682/paper.tex` was revised again in place: 1,099 → 1,518 lines (494 insertions, 75
+deletions), 19 → 26 pages.
+
+* **Front matter.** The title, and the PDF title metadata, now end "… a non-odd-square 682-edge subgraph of Q8 and nine
+  construction barriers". The date line is unchanged.
+* **Abstract, introduction, "Provenance and scope".**
+  * They now name nine barriers, and state the bounds of the unnumbered theorem, Theorem 6, Theorem 7 and the coset
+    form.
+  * The abstract says that Lean derives the three remaining Fourier-spectral claims from a consequence of the
+    Green–Sanders theorem, taken as an explicit hypothesis, and that those claims are not proved and not claimed.
+  * The provenance paragraph cites Theorems 1–4, 6 and 7 of PROOF.md, its unnumbered theorem, WEIGHT-BLOCKS.md and the
+    coset form of SPECTRAL.md. It names the algebra-norm form of SPECTRAL.md as resting on Green–Sanders, not proved
+    in Lean and not claimed.
+* **Section 7, now "Nine construction barriers in every dimension".**
+  * New Definition 7.2 defines edge rules: Boolean functions of `r` linear forms, quadratic rules, Boolean functions
+    of membership in `k` affine cosets, `k₀(S)`, and the Fourier coefficients and algebra norm of an edge rule.
+  * New Theorems 7.7 (the unnumbered theorem), 7.8(a)–(b) (Theorem 6), 7.9(a)–(e) (Theorem 7, with the Lean constants
+    `C_r`, `c = 9` and `C = 2`) and 7.11 (the coset form, with the Lean constant `C(k, η)`).
+  * Renumbering: the WEIGHT-BLOCKS.md theorem is now Theorem 7.10, the rank step Lemma 7.12 and the bridge
+    Proposition 7.13. New Proposition 7.14 is the conditional reduction.
+  * Proofs: the paragraph of exceptions names the single threshold (7.7), the smaller homogeneous groups (7.9) and the
+    sum in place of a maximum (7.11). New sketches follow the Lean route of §15.3.
+  * §7.4: the module paragraph counts thirty modules and names the new supporting modules. New listings give the
+    eight definitions behind Definition 7.2, the nine new propositions and the nine new theorem lines.
+    `Real.logb 2` and `Real.log` are explained.
+  * §7.5: a new "Fourth revision" paragraph gives this lane's commits, the unchanged statements, the builds, the axioms
+    (111 theorems, 980 constants), the scans and the kernel replays. Table 2 has twelve new rows; the three
+    conditional ones sit below a rule, and the caption says that their hypotheses are not proved.
+  * Trust base: absolute values and logarithms join the definitions it relies on. Definition 7.2, Theorems 7.7–7.9
+    and 7.11 and Proposition 7.14 join the Lean statements whose reading is checked by hand.
+  * §7.6 is rewritten. It names the three unproved `Spectral` propositions and states (GS) with the Green–Sanders
+    references. Proposition 7.14 is marked "conditional on (GS)". The section lists `Spectral_main`,
+    `Spectral_bounded`, `Spectral_linear`, `GreenSandersDir` and the three conditional theorem lines, and says that
+    (GS) is neither an axiom nor a `Statements` proposition.
+* **Section 8 (Scope).** It now names the nine barrier theorems (7.3–7.11), Lemma 7.12, Proposition 7.13 and the
+  conditional Proposition 7.14, and lists the new classes of graphs. The claims of §7.6, (GS) and the 683-edge
+  exclusions are not claimed.
+* **References.** Two were added:
+  * B. Green and T. Sanders, *A quantitative version of the idempotent theorem in harmonic analysis*, Ann. of Math. (2)
+    168 (2008), 1025–1054;
+  * B. Green and T. Sanders, *Boolean functions with small spectral norm*, Geom. Funct. Anal. 18 (2008), 144–162,
+    arXiv:math/0605524.
+
+  The data were checked by web search against the Annals and Springer pages and arXiv.
+* **No overclaim.**
+  * The paper claims exactly the Section 3 certificate, Theorems 7.3–7.11, Lemma 7.12 and Proposition 7.13, and
+    Proposition 7.14 as a conditional statement.
+  * Table 2 ties each result of Section 7 to a named Lean theorem.
+  * Section 7.6 names the three unproved propositions and the hypothesis.
+* **Listings check** (`logs/paper4-03-*`). The checker is `listing_check4.py`: §13.7's `listing_check3.py` with three
+  more symbol substitutions, shown in the diff below. Its SHA-256 is
+  `71bd28ea3b21236271622cccbdc57d67f5c1dd0f9a639ff5b651d45dd4e0b70a`. On the final worktree it reports
+  `blocks=10 declarations=99 verbatim=99 leftover TeX macros=[]` and exits 0.
+
+  ```
+  $ diff listing_check3.py listing_check4.py
+  18c18
+  <         (r"\IOTA{}", "ι"), (r"\SIGMA{}", "σ"),
+  ---
+  >         (r"\IOTA{}", "ι"), (r"\SIGMA{}", "σ"), (r"\CAP{}", "∩"), (r"\ETA{}", "η"), (r"\ZEROSUB{}", "₀"),
+  ```
+* **Negative control** (`logs/paper4-04-*`). A scratch copy of the final `paper.tex` had exactly one edit, made by
+  `sed`: `+ 11) / n` became `+ 12) / n` in the listing of `Theorem5`. On that copy the checker printed
+  `MISS def Theorem5 …` and `blocks=10 declarations=99 verbatim=98 leftover TeX macros=[]`, and exited 1.
+* **Width check** (`logs/paper4-05-*`, new in this revision).
+  * The listings are set `\raggedright\obeylines` in `\small` LM Mono, so an overlong listing line wraps without any
+    TeX warning.
+  * `leancode_width.py` (Appendix J.2, SHA-256
+    `5ab2aae617f4449e2786a274da942f30e6af4b119dd910ff1c223f63cb5485db`) estimates the typeset width of every listing
+    line, at 5.25 pt per character, and fails if one exceeds the limit it is given, here 462 pt. The build log gives
+    `\textwidth=469.75502pt`.
+  * On the final worktree it reports `widest=459pt over_limit=0` and exits 0. On the first draft it flagged four lines
+    of 468–472 pt, in `Spectral_cosets` and `Spectral_main`, which were then broken by hand. The breaks change only
+    whitespace, which the listings check ignores.
+* **Build.** The setup is as in §13.7:
+  * Tectonic 0.17.0, offline (`--only-cached --untrusted`), with `SOURCE_DATE_EPOCH=1796860800`;
+  * a fresh scratch directory (`<scratch>/t4/tex2`) holding a copy of the worktree's `paper.tex`;
+  * only `paper.pdf` was copied back.
+
+  The log wrapper records the command without its environment prefix. The PDF's creation date, 2026-12-10
+  00:00:00 UTC (`Wed Dec  9 16:00:00 2026 PST`), is that epoch.
+* **Earlier builds of this revision.** The same pipeline ran four times on scratch copies before the logged run. The
+  worktree's `paper.tex` was edited only by the logged run (`logs/paper4-01-*`, 17:14:16Z). The earlier builds' logs
+  were overwritten; the lines below are quoted from the session transcript.
+  * The first build exited 0 but reported two overfull `\hbox`es:
+
+    ```
+    Overfull \hbox (12.9633pt too wide) in paragraph at lines 922--935
+    Overfull \hbox (14.87276pt too wide) in paragraph at lines 1312--1351
+    ```
+
+    The first is the module paragraph of §7.4, with long `\texttt` names, which is now set ragged-right. The second
+    is Table 2, whose new rows have longer names; it is now set in `\small`.
+  * The second build had no warning, and its 26 pages were inspected one at a time. That reading led to three wording
+    changes and one typesetting change:
+    * §7.6 said that the note "neither claims nor uses" the three claims, although Proposition 7.14(b)–(c) take
+      `Spectral_main` as a hypothesis. It now says that none of them is claimed.
+    * The "Fourth revision" paragraph spoke of "the nine new barrier theorems", which could be read as Theorems
+      7.3–7.11. It now names the propositions that the nine new unconditional theorems prove.
+    * The abstract, the provenance paragraph and the introduction of Section 7 said that Lean derives the three claims
+      from the theorem of Green and Sanders. Lean's hypothesis is a consequence of that theorem, and they now say so.
+    * Non-breaking spaces now keep `dirCount G i`, `fourierCoeff G i S` and `algebraNorm G i` on one line each, in
+      the sentence before the listing of the Definition 7.2 names.
+  * The third build reported one overfull `\hbox`, caused by those non-breaking spaces:
+
+    ```
+    Overfull \hbox (10.16356pt too wide) in paragraph at lines 987--989
+    ```
+
+    That sentence is now set ragged-right.
+  * The fourth build, in `<scratch>/t4/tex`, had no warning (its `paper.log` matches none of the patterns of
+    `logs/paper4-07-*`). The logged build gave a byte-identical PDF (`logs/paper4-11-*`).
+* **Visual check.** All 26 pages of the fourth build's PDF, which is byte-identical to the committed one, were
+  rendered with `pdftoppm -r 70` and inspected one at a time:
+  * the title and abstract;
+  * Sections 1–6, which are unchanged apart from the introduction and provenance paragraphs;
+  * all of Section 7: Definition 7.2, the theorem layout, the proof sketches, every Lean listing with its symbols, the
+    "Fourth revision" paragraph and Table 2;
+  * Sections 7.6 and 8, the references and the mask table.
+
+  No layout problem, clipped text or missing glyph was seen.
+
+Recorded output of the logged run (`logs/paper4-01-*` to `logs/paper4-10-*`, 17:14:16–17:14:17Z). Private paths are
+replaced by `<scratch>`, `<worktree>` and `<tectonic>`. The 99 per-declaration `OK` lines of `paper4-03` and the 98
+`OK` lines of `paper4-04` are left out:
+
+```
+$ date -u: 2026-12-10T17:14:16Z
+$ python3 -I <scratch>/t4/paper_edit4.py <worktree>/preprints/erdos86-q8-nonodd-682/paper.tex
+ok
+exit=0
+$ date -u: 2026-12-10T17:14:16Z
+$ cmp <worktree>/preprints/erdos86-q8-nonodd-682/paper.tex <scratch>/t4/tex/paper.tex
+exit=0
+$ date -u: 2026-12-10T17:14:16Z
+$ python3 -I <scratch>/t4/listing_check4.py <worktree>
+blocks=10 declarations=99 verbatim=99 leftover TeX macros=[]
+exit=0
+$ date -u: 2026-12-10T17:14:16Z
+$ python3 -I <scratch>/t4/listing_check4.py <scratch>/t4/neg
+blocks=10 declarations=99 verbatim=98 leftover TeX macros=[]
+exit=1
+$ date -u: 2026-12-10T17:14:16Z
+$ python3 -I <scratch>/t4/leancode_width.py <worktree>/preprints/erdos86-q8-nonodd-682/paper.tex 462
+widest=459pt over_limit=0
+exit=0
+$ date -u: 2026-12-10T17:14:16Z
+$ <tectonic> --only-cached --untrusted --keep-logs paper.tex
+note: using only cached resource files
+note: Running TeX ...
+note: Rerunning TeX because "paper.out" changed ...
+note: Running xdvipdfmx ...
+note: Writing `paper.log` (15.7705078125 KiB)
+note: Writing `paper.pdf` (210.8154296875 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+exit=0
+$ date -u: 2026-12-10T17:14:17Z
+$ grep -c -i -E overfull|underfull|missing character|undefined|Token not allowed|LaTeX Warning|Font Warning paper.log
+0
+exit=1
+$ date -u: 2026-12-10T17:14:17Z
+$ pdfinfo paper.pdf
+Title:           Kernel-checked results on C4-free subgraphs of hypercubes: a non-odd-square 682-edge subgraph of Q8 and nine construction barriers
+Author:          Derek Blair
+Creator:         LaTeX with hyperref
+Producer:        xdvipdfmx (0.1)
+CreationDate:    Wed Dec  9 16:00:00 2026 PST
+Custom Metadata: no
+Metadata Stream: no
+Tagged:          no
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           26
+Encrypted:       no
+Page size:       612 x 792 pts (letter)
+Page rot:        0
+File size:       215875 bytes
+Optimized:       no
+PDF version:     1.5
+exit=0
+$ date -u: 2026-12-10T17:14:17Z
+$ pdffonts paper.pdf
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+IHAIZV+LMRoman17-Regular             Type 1C           Custom           yes yes yes      4  0
+BZIVMZ+LMMathItalic12-Regular        Type 1C           Custom           yes yes yes      5  0
+IXFAWU+LMRoman12-Regular             Type 1C           WinAnsi          yes yes yes      6  0
+TQTHRL+LMRoman12-Regular             Type 1C           Custom           yes yes yes      7  0
+YEUUOC+LMRoman10-Regular             Type 1C           Custom           yes yes yes      8  0
+AKHCZK+LMRoman10-Bold                Type 1C           Custom           yes yes yes      9  0
+VDVGTR+LMMathItalic10-Regular        Type 1C           Custom           yes yes yes     10  0
+CAFSZL+LMRoman7-Regular              Type 1C           WinAnsi          yes yes yes     11  0
+DDIEWW+LMRoman10-Regular             Type 1C           WinAnsi          yes yes yes     12  0
+FKPJSN+LMMathSymbols10-Regular       Type 1C           Custom           yes yes no      13  0
+PVTTLK+LMMathItalic7-Regular         Type 1C           Custom           yes yes yes     14  0
+JAGKKY+MSBM10                        Type 1C           Builtin          yes yes yes     15  0
+NOMARO+LMMathSymbols7-Regular        Type 1C           Custom           yes yes no      16  0
+KPXLOM+LMRoman5-Regular              Type 1C           WinAnsi          yes yes yes     17  0
+UTACNV+LMMathExtension10-Regular     Type 1C           Custom           yes yes no      18  0
+FZDNHS+LMMathItalic5-Regular         Type 1C           Custom           yes yes yes     19  0
+DZGKAF+LMMono10-Regular              Type 1C           Custom           yes yes yes     20  0
+GJMHKB+LMRoman12-Bold                Type 1C           Custom           yes yes yes     25  0
+NITCSQ+LMMathItalic8-Regular         Type 1C           Custom           yes yes yes     26  0
+UBBQTN+LMMathSymbols8-Regular        Type 1C           Custom           yes yes no      27  0
+LPOGEQ+LMRoman8-Regular              Type 1C           WinAnsi          yes yes yes     28  0
+GQYLQL+LMRoman10-Italic              Type 1C           Custom           yes yes yes     32  0
+WXMALW+LMRoman6-Regular              Type 1C           WinAnsi          yes yes yes     41  0
+XKCNTN+LMRoman10-Regular             Type 1C           Custom           yes yes yes     58  0
+AIBCOH+LMMathItalic6-Regular         Type 1C           Custom           yes yes yes    107  0
+ALHFJP+LMMono10-Italic               Type 1C           Custom           yes yes yes    123  0
+exit=0
+$ date -u: 2026-12-10T17:14:17Z
+$ grep -c ?? paper.txt
+0
+exit=1
+```
+
+Checks run while writing this record (`logs/paper4-11-*` to `logs/paper4-17-*`), on the same files:
+
+```
+$ date -u: 2026-12-10T17:35:50Z
+$ cmp <scratch>/t4/tex/paper.pdf <scratch>/t4/tex2/paper.pdf
+exit=0
+$ date -u: 2026-12-10T17:35:50Z
+$ cmp <scratch>/t4/tex2/paper.pdf <worktree>/preprints/erdos86-q8-nonodd-682/paper.pdf
+exit=0
+$ date -u: 2026-12-10T17:35:50Z
+$ cmp <scratch>/t4/tex2/paper.tex <worktree>/preprints/erdos86-q8-nonodd-682/paper.tex
+exit=0
+$ date -u: 2026-12-10T17:35:50Z
+$ sha256sum preprints/erdos86-q8-nonodd-682/paper.tex preprints/erdos86-q8-nonodd-682/paper.pdf
+5e1d7878606d73d089b77ef59df21d8279ef89fa9f78b635b028749f1e553285  preprints/erdos86-q8-nonodd-682/paper.tex
+21cbc8c1bd797e47474dc7e32b162986945e2506d7b1eab65ac453d777862531  preprints/erdos86-q8-nonodd-682/paper.pdf
+exit=0
+$ date -u: 2026-12-10T17:35:50Z
+$ git diff --numstat HEAD -- preprints/erdos86-q8-nonodd-682/paper.tex
+494	75	preprints/erdos86-q8-nonodd-682/paper.tex
+exit=0
+$ date -u: 2026-12-10T17:35:50Z
+$ bash -c wc -l < preprints/erdos86-q8-nonodd-682/paper.tex; stat -c %s preprints/erdos86-q8-nonodd-682/paper.pdf; git show HEAD:preprints/erdos86-q8-nonodd-682/paper.pdf | wc -c
+1518
+215875
+167715
+exit=0
+$ date -u: 2026-12-10T17:35:50Z
+$ bash -c pdftotext preprints/erdos86-q8-nonodd-682/paper.pdf - | grep -c $'\xef\xbf\xbd'; pdftotext preprints/erdos86-q8-nonodd-682/paper.pdf - | wc -w
+0
+16551
+exit=0
+```
+
+* **Fonts** (`logs/paper4-09-*`). `pdffonts` lists 26 entries for 23 distinct fonts, all embedded and all subset. The
+  fonts are Latin Modern Roman, Mono, Math Italic, Math Symbols and Math Extension in several sizes and shapes, plus
+  `MSBM10`.
+* **Size** (`logs/paper4-15-*` and `paper4-16-*`). `paper.tex` has 1,518 lines (494 insertions and 75 deletions). The
+  PDF has 215,875 bytes, up from 167,715, and `pdftotext` finds 16,551 words in it (`logs/paper4-17-*`).
+
+### 15.8 Remaining gap (exact; supersedes §14.8)
+
+Only the following is left. Each Lean `Prop` is stated in `Statements.lean` (§12.4), which is unchanged.
+
+| Claim(s) | Lean `Prop`(s) | Status, and what an unconditional proof needs |
+|---|---|---|
+| SPECTRAL.md, the Fourier algebra-norm form (3 claims) | `Spectral_main`, `Spectral_bounded`, `Spectral_linear` | proved from `GreenSandersDir` (`SpectralConditional`). An unconditional proof needs `GreenSandersDir` itself: for every `M` a `k(M)` such that every edge rule of algebra norm at most `M` is a Boolean function of membership in `k(M)` affine cosets. That follows from the quantitative idempotent theorem of Green and Sanders: a Boolean function on `F₂^m` with algebra norm at most `M` is a signed sum of boundedly many coset indicators, and so a function of their membership bits. No file of the pinned Mathlib library (`56a00585`) matches: `grep -rl -i -E "Green.{0,3}Sanders\|idempotent theorem\|Cohen.{0,5}idempotent\|quantitative idempotent"` over `lean/.lake/packages/mathlib/Mathlib` exits 1 with no output (`logs/t4-mathlib-gs-grep.log`, 17:24:33Z). §12.9 recorded the same for its own search |
+| §1.2, 33 finite Q8 paragraphs | none | a Lean statement of each finite claim, plus a kernel-checkable certificate for each exclusion it asserts |
+
+Everything else in the brief's order is done: items 1 and 2, and item 3 for Theorem 7 and the coset form of
+SPECTRAL.md. A formalization of the Green–Sanders theorem itself would be a separate project; this tranche did not
+attempt it. The 33 Q8 paragraphs were out of scope.
+
+### 15.9 Placement and process
+
+* **Placement.** As in §12.10–§14.9:
+  * all thirteen new modules are in `lean/MathProofs/Erdos86/Barriers/` and are wired into `lean/Main.lean` like the
+    others;
+  * the preprint was revised in place under `preprints/erdos86-q8-nonodd-682/`;
+  * no new top-level structure was created.
+
+  The audit file, the constant listing and the width check are not in the repository. They are reproduced in
+  Appendices I and J. The listing checker is `listing_check4.py` (§15.7), and the documentation check is Appendix H's
+  `doccheck.py`, unchanged (SHA-256 `fd56d0a0…`).
+* **Catalogue.** Unchanged, as in §12.10.
+* **Structure.** Before the new theorems were proved, the shared counting was generalized instead of copied:
+  * the tournament condition moved out of `IsBlockerSystem`, and the pair code of `CompleteBlocks` counts linked pairs
+    in any set of directions (`dfdfd4652`);
+  * the good-vertex lemma of `LinearForms` yields a full square (`fb8d663c9`), so the supersaturation count reuses it;
+  * the heavy-direction count has its own module (`94d4c1244`), so that `SpectralConditional` does not depend on the
+    quadratic barrier.
+
+  The follow-ups of §14.9 remain: `LayerDensity` was left byte-identical, and `TournamentCounting` keeps
+  `not_mem_outNbrs_self`. The 14 undocumented declarations of the tranche-3 modules (§15.2) were left as they were.
+* **Process.**
+  * Only the repo-pinned toolchain was used, with no floating pin and no install.
+  * No `sorry`, `admit` or `native_decide`, no new `axiom`, and no options.
+  * Builds ran one at a time. `leanchecker` was always given an explicit module and a capped cgroup.
+  * V1 deleted only this lane's build products, in the worktree's own `lean/.lake/build`.
+  * The merge of `master` into the PR branch is an ordinary merge commit. Like every other push, it went out
+    fast-forward only, after the `git ls-remote` check.
+  * No merge to `master`, no un-draft and no PR comment.
 
 ## Appendix A: `AxiomAudit.lean` (lane-written, not committed as a separate file)
 
@@ -3855,5 +5862,469 @@ for p in sys.argv[1:]:
     for (ln, kind, name) in u:
         print(f"  UNDOCUMENTED line {ln}: {kind} {name}")
 print(f"total declarations={total} undocumented={bad}")
+sys.exit(1 if bad else 0)
+```
+
+## Appendix I: `AxiomAuditBarriers5.lean` (formalize4 lane, not committed as a separate file; §15.6)
+
+Run from `lean/` as `lake env lean <scratch>/audit/AxiomAuditBarriers5.lean`, under
+`systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0` and `timeout 900`, after the builds of §15.4. Its
+SHA-256 is `a67e38e0dcbfac9c2be7e2ed8de13f78df3c6df395ee9226689e9778f95634e1`. Its complete output is quoted in §15.6.
+
+```lean
+import MathProofs.Erdos86.Barriers.Statements
+import MathProofs.Erdos86.Barriers.WeightBlocksExact
+import MathProofs.Erdos86.Barriers.LayerSeed
+import MathProofs.Erdos86.Barriers.LayerDensity
+import MathProofs.Erdos86.Barriers.WeightBlocksDensity
+import MathProofs.Erdos86.Barriers.C4Free
+import MathProofs.Erdos86.Barriers.TransitiveExact
+import MathProofs.Erdos86.Barriers.TournamentRank
+import MathProofs.Erdos86.Barriers.AffineCounting
+import MathProofs.Erdos86.Barriers.TournamentCounting
+import MathProofs.Erdos86.Barriers.BlockingSquares
+import MathProofs.Erdos86.Barriers.AffineStability
+import MathProofs.Erdos86.Barriers.CompleteBlocks
+import MathProofs.Erdos86.Barriers.BlockAffine
+import MathProofs.Erdos86.Barriers.BlockAffineStability
+import MathProofs.Erdos86.Barriers.SquareFreeAffine
+import MathProofs.Erdos86.Barriers.OutCliques
+import MathProofs.Erdos86.Barriers.AffineVariance
+import MathProofs.Erdos86.Barriers.GeneralAffineStability
+import MathProofs.Erdos86.Barriers.OrderedRamsey
+import MathProofs.Erdos86.Barriers.LinearForms
+import MathProofs.Erdos86.Barriers.HeavyDirections
+import MathProofs.Erdos86.Barriers.QuadraticBias
+import MathProofs.Erdos86.Barriers.QuadraticBarrier
+import MathProofs.Erdos86.Barriers.Supersaturation
+import MathProofs.Erdos86.Barriers.QuadraticApproximate
+import MathProofs.Erdos86.Barriers.SpectralCosets
+import MathProofs.Erdos86.Barriers.SpectralConditional
+
+open Lean Elab Command
+open MathProofs.Erdos86.Barriers
+
+-- The proved theorems inhabit the statement propositions verbatim.
+example : Theorem3_seedSquareFree := layerSeed_squareFree
+example : Theorem3_half := layerSeed_half
+example : Theorem3_exact := layerSeed_exact
+example : Theorem3_density := layerSeed_density
+example : WeightBlocks_density := weightBlocks_density
+example : WeightBlocks_approximate := weightBlocks_approximate
+example : WeightBlocks_singleBlockExact := weightBlocks_singleBlockExact
+example : Theorem2 := transitive_exact
+example : Theorem1 := affine_stability
+example : Theorem4_noDeletions := block_affine_noDeletions
+example : Theorem4_explicit := block_affine_explicit
+example : Theorem4_rate := block_affine_rate
+example : Theorem5 := general_affine_noDeletions
+example : Theorem6 := general_affine_stability
+example : Theorem6_particular := general_affine_particular
+example : Theorem7_linearForms := linearForms_barrier
+example : Theorem7_constantGrowth := linearForms_constantGrowth
+example : Theorem7_quadratic := quadratic_barrier
+example : Theorem7_quadraticRate := quadratic_rate
+example : Theorem7_approximate := quadratic_approximate
+example : Spectral_cosets := spectral_cosets
+-- Conditional reductions (not proofs of the statements): the hypothesis is explicit.
+example : GreenSandersDir → Spectral_main := spectral_main_of_greenSanders
+example : Spectral_main → Spectral_bounded := spectral_bounded_of_main
+example : Spectral_main → Spectral_linear := spectral_linear_of_main
+
+#print Theorem3_seedSquareFree
+#print Theorem3_half
+#print Theorem3_exact
+#print Theorem3_density
+#print WeightBlocks_density
+#print WeightBlocks_approximate
+#print WeightBlocks_singleBlockExact
+#print Theorem2
+#print Theorem1
+#print Theorem4_noDeletions
+#print Theorem4_explicit
+#print Theorem4_rate
+#print IsTransitiveTournament
+#print affineSeed
+#print linForm
+#print cubeEdges
+#print SquareFree
+#print IsFullSquare
+#print density
+#print deletionFraction
+#print layerSeed
+#print IsBlockWeightDescription
+#print blockWeights
+#check @squareFree_iff_cycleGraph_free
+#check @cubeGraph_adj_iff
+#check @TournamentRank.rank_allOnes_add_one_ge
+#check @TournamentRank.tournament_add_transpose
+#check @TournamentRank.tournament_rank_ge
+#check @TournamentRank.induced_tournament_rank_ge
+#print IsTournament
+#print outNbrs
+#print IsBlockAffineSeed
+#print blockAffineMatrix
+#print BlockingSquares.IsBlockerSystem
+#print BlockingSquares.blockers
+#print BlockingSquares.IsEasy
+#print CompleteBlocks.IsCompleteOn
+#print CompleteBlocks.addedIn
+#print BlockAffine.block
+#print BlockAffine.repBlockers
+#print BlockAffine.largeBlocks
+#check @AffineCounting.card_ker_mul_pow_rank
+#check @AffineCounting.card_filter_affine_mul_le
+#check @AffineCounting.card_lowWeight_mul_le
+#check @TournamentCounting.card_filter_outNbrs_eq_empty_le_one
+#check @TournamentCounting.sum_pow_mul_pow_le
+#check @TournamentCounting.sq_sum_le
+#check @BlockingSquares.card_zeroSet_mul_le
+#check @BlockingSquares.card_lowWeight_rows_mul_le
+#check @BlockingSquares.flip_mem_affineSeed
+#check @BlockingSquares.blocked_square_seed
+#check @BlockingSquares.blockers_eq_empty_of_subset
+#check @BlockingSquares.sum_card_blockers_le
+#check @BlockingSquares.card_easy_dir_mul_le
+#check @BlockingSquares.sum_hard_weight_le
+#check @BlockingSquares.two_mul_card_affineSeed_le
+#check @AffineStability.isBlockerSystem_outNbrs
+#check @AffineStability.card_easy_le
+#check @AffineStability.card_hard_sq_le
+#check @AffineStability.stability_arith
+#check @CompleteBlocks.not_full_at_vertex
+#check @CompleteBlocks.pairCode_injOn
+#check @CompleteBlocks.sum_card_offDiag_addedAt_le
+#check @CompleteBlocks.card_addedIn_sq_le
+#check @CompleteBlocks.two_mul_card_addedIn_le
+#check @CompleteBlocks.card_addedIn_mul_le_of_subset
+#check @BlockAffine.card_zeroRows_le_one
+#check @BlockAffine.isCompleteOn_block
+#check @BlockAffine.isBlockerSystem_repBlockers
+#check @BlockAffine.card_repBlockers
+#check @BlockAffine.pow_four_le
+#check @BlockAffine.card_added_le_of_subset
+#check @BlockAffine.card_largeBlocks_mul_le
+#check @BlockAffine.exists_card_large_le
+#check @BlockAffine.card_smallEasy_le
+#check @BlockAffine.card_smallHard_sq_le
+#check @BlockAffineStability.explicit_arith
+#check @BlockAffineStability.rate_arith
+#check @BlockAffineStability.deletionFraction_le_one
+#print Theorem5
+#print Theorem6
+#print Theorem6_particular
+#print Theorem7_linearForms
+#print Theorem7_quadratic
+#print Theorem7_constantGrowth
+#print Theorem7_quadraticRate
+#print Theorem7_approximate
+#print Spectral_main
+#print Spectral_bounded
+#print Spectral_linear
+#print Spectral_cosets
+#print emptyDirections
+#print dirCount
+#print DirFunOfLinearForms
+#print quadForm
+#print DirQuadratic
+#print DirFunOfCosets
+#print fourierCoeff
+#print algebraNorm
+#print GreenSandersDir
+#print SquareFreeAffine.nonconstDirs
+#print SquareFreeAffine.asymOut
+#print OutCliques.maxOutClique
+#print OutCliques.addedDirs
+#print AffineVariance.ncOut
+#print AffineVariance.formSign
+#print AffineVariance.highDirs
+#print AffineVariance.lowDirs
+#print LinearForms.IsRep
+#print LinearForms.denseBound
+#print LinearForms.denseDirs
+#print QuadraticBias.sgn
+#print QuadraticBias.IsPolar
+#print QuadraticBarrier.formsBound
+#print HeavyDirections.heavyDirs
+#print Supersaturation.fullSquares
+#print Supersaturation.superBound
+#print SpectralCosets.InCoset
+#print SpectralCosets.sysRank
+#print SpectralCosets.CosetData
+#print SpectralCosets.gapSeq
+#print SpectralCosets.CosetData.Meets
+#check @SquareFreeAffine.affineSeed_zeroDiag
+#check @SquareFreeAffine.emptyDirections_affineSeed
+#check @SquareFreeAffine.card_full_le_one
+#check @SquareFreeAffine.add_eq_one_of_squareFree
+#check @SquareFreeAffine.not_unlinked_at_vertex
+#check @OutCliques.isBlockerSystem_maxOutClique
+#check @OutCliques.exists_king
+#check @OutCliques.card_addedAt_le
+#check @OutCliques.card_addedIn_le
+#check @AffineVariance.isBlockerSystem_ncOut
+#check @AffineVariance.sum_formSign_mul_le
+#check @AffineVariance.card_filter_mul_le
+#check @AffineVariance.card_high_mul_le
+#check @AffineVariance.card_low_sq_le
+#check @GeneralAffineStability.noDeletions_arith
+#check @GeneralAffineStability.stability_arith
+#check @GeneralAffineStability.particular_arith
+#check @OrderedRamsey.exists_homogeneous
+#check @LinearForms.exists_isRep
+#check @LinearForms.card_le_of_homogeneous
+#check @LinearForms.card_lt_of_isRep
+#check @LinearForms.density_le_of_dirFun
+#check @LinearForms.denseBound_le
+#check @QuadraticBias.sq_sum_sgn_le
+#check @QuadraticBias.card_ker_mul
+#check @QuadraticBias.exists_factor
+#check @QuadraticBias.exists_dirFun_of_quadratic
+#check @HeavyDirections.density_le_one
+#check @HeavyDirections.density_le_heavy
+#check @QuadraticBarrier.exists_isRep_heavy
+#check @QuadraticBarrier.density_le_of_quadratic
+#check @QuadraticBarrier.denseBound_formsBound_le
+#check @Supersaturation.two_pow_le_sixteen_mul_sum
+#check @Supersaturation.mul_le_of_forall_powersetCard
+#check @Supersaturation.sum_card_fullSquares_le
+#check @Supersaturation.mul_two_pow_le
+#check @QuadraticApproximate.density_le_of_approx
+#check @SpectralCosets.card_inCoset_mul_le
+#check @SpectralCosets.exists_forms
+#check @SpectralCosets.card_le_of_gap
+#check @SpectralCosets.CosetData.card_meets_le
+#check @SpectralCosets.card_le
+
+#print axioms layerSeed_squareFree
+#print axioms layerSeed_half
+#print axioms layerSeed_exact
+#print axioms layerSeed_density
+#print axioms weightBlocks_density
+#print axioms weightBlocks_approximate
+#print axioms weightBlocks_singleBlockExact
+#print axioms squareFree_iff_cycleGraph_free
+#print axioms cubeGraph_adj_iff
+#print axioms transitive_exact
+#print axioms TournamentRank.rank_add_le
+#print axioms TournamentRank.rank_allOnes_add_one_ge
+#print axioms TournamentRank.tournament_add_transpose
+#print axioms TournamentRank.tournament_rank_ge
+#print axioms TournamentRank.induced_tournament_rank_ge
+#print axioms affine_stability
+#print axioms AffineCounting.card_ker_mul_pow_rank
+#print axioms AffineCounting.card_filter_affine_mul_le
+#print axioms AffineCounting.card_lowWeight_mul_le
+#print axioms TournamentCounting.card_filter_outNbrs_eq_empty_le_one
+#print axioms TournamentCounting.sum_pow_mul_pow_le
+#print axioms TournamentCounting.sq_sum_le
+#print axioms BlockingSquares.card_zeroSet_mul_le
+#print axioms BlockingSquares.card_lowWeight_rows_mul_le
+#print axioms BlockingSquares.flip_mem_affineSeed
+#print axioms BlockingSquares.blocked_square_seed
+#print axioms BlockingSquares.blockers_eq_empty_of_subset
+#print axioms BlockingSquares.sum_card_blockers_le
+#print axioms BlockingSquares.card_easy_dir_mul_le
+#print axioms BlockingSquares.sum_hard_weight_le
+#print axioms BlockingSquares.two_mul_card_affineSeed_le
+#print axioms AffineStability.isBlockerSystem_outNbrs
+#print axioms AffineStability.card_easy_le
+#print axioms AffineStability.card_hard_sq_le
+#print axioms AffineStability.stability_arith
+#print axioms CompleteBlocks.not_full_at_vertex
+#print axioms CompleteBlocks.pairCode_injOn
+#print axioms CompleteBlocks.sum_card_offDiag_addedAt_le
+#print axioms CompleteBlocks.card_addedIn_sq_le
+#print axioms CompleteBlocks.two_mul_card_addedIn_le
+#print axioms CompleteBlocks.card_addedIn_mul_le_of_subset
+#print axioms BlockAffine.card_zeroRows_le_one
+#print axioms BlockAffine.isCompleteOn_block
+#print axioms BlockAffine.isBlockerSystem_repBlockers
+#print axioms BlockAffine.card_repBlockers
+#print axioms BlockAffine.pow_four_le
+#print axioms BlockAffine.card_added_le_of_subset
+#print axioms BlockAffine.card_largeBlocks_mul_le
+#print axioms BlockAffine.exists_card_large_le
+#print axioms BlockAffine.card_smallEasy_le
+#print axioms BlockAffine.card_smallHard_sq_le
+#print axioms BlockAffineStability.explicit_arith
+#print axioms BlockAffineStability.rate_arith
+#print axioms BlockAffineStability.deletionFraction_le_one
+#print axioms block_affine_noDeletions
+#print axioms block_affine_explicit
+#print axioms block_affine_rate
+#print axioms SquareFreeAffine.affineSeed_zeroDiag
+#print axioms SquareFreeAffine.emptyDirections_affineSeed
+#print axioms SquareFreeAffine.card_full_le_one
+#print axioms SquareFreeAffine.add_eq_one_of_squareFree
+#print axioms SquareFreeAffine.not_unlinked_at_vertex
+#print axioms OutCliques.isBlockerSystem_maxOutClique
+#print axioms OutCliques.exists_king
+#print axioms OutCliques.card_addedAt_le
+#print axioms OutCliques.card_addedIn_le
+#print axioms AffineVariance.isBlockerSystem_ncOut
+#print axioms AffineVariance.sum_formSign_mul_le
+#print axioms AffineVariance.card_filter_mul_le
+#print axioms AffineVariance.card_high_mul_le
+#print axioms AffineVariance.card_low_sq_le
+#print axioms GeneralAffineStability.noDeletions_arith
+#print axioms GeneralAffineStability.stability_arith
+#print axioms GeneralAffineStability.particular_arith
+#print axioms OrderedRamsey.exists_homogeneous
+#print axioms LinearForms.exists_isRep
+#print axioms LinearForms.card_le_of_homogeneous
+#print axioms LinearForms.card_lt_of_isRep
+#print axioms LinearForms.density_le_of_dirFun
+#print axioms LinearForms.denseBound_le
+#print axioms QuadraticBias.sq_sum_sgn_le
+#print axioms QuadraticBias.card_ker_mul
+#print axioms QuadraticBias.exists_factor
+#print axioms QuadraticBias.exists_dirFun_of_quadratic
+#print axioms HeavyDirections.density_le_one
+#print axioms HeavyDirections.density_le_heavy
+#print axioms QuadraticBarrier.exists_isRep_heavy
+#print axioms QuadraticBarrier.density_le_of_quadratic
+#print axioms QuadraticBarrier.denseBound_formsBound_le
+#print axioms Supersaturation.two_pow_le_sixteen_mul_sum
+#print axioms Supersaturation.mul_le_of_forall_powersetCard
+#print axioms Supersaturation.sum_card_fullSquares_le
+#print axioms Supersaturation.mul_two_pow_le
+#print axioms QuadraticApproximate.density_le_of_approx
+#print axioms SpectralCosets.card_inCoset_mul_le
+#print axioms SpectralCosets.exists_forms
+#print axioms SpectralCosets.card_le_of_gap
+#print axioms SpectralCosets.CosetData.card_meets_le
+#print axioms SpectralCosets.card_le
+#print axioms general_affine_noDeletions
+#print axioms general_affine_stability
+#print axioms general_affine_particular
+#print axioms linearForms_barrier
+#print axioms linearForms_constantGrowth
+#print axioms quadratic_barrier
+#print axioms quadratic_rate
+#print axioms quadratic_approximate
+#print axioms spectral_cosets
+#print axioms spectral_main_of_greenSanders
+#print axioms spectral_bounded_of_main
+#print axioms spectral_linear_of_main
+
+run_cmd do
+  let env ← getEnv
+  let mods : List Name := [`MathProofs.Erdos86.Barriers.Cube, `MathProofs.Erdos86.Barriers.Seeds,
+    `MathProofs.Erdos86.Barriers.Statements, `MathProofs.Erdos86.Barriers.WeightBlocksExact,
+    `MathProofs.Erdos86.Barriers.LayerSeed, `MathProofs.Erdos86.Barriers.LayerDensity,
+    `MathProofs.Erdos86.Barriers.WeightBlocksDensity, `MathProofs.Erdos86.Barriers.C4Free,
+    `MathProofs.Erdos86.Barriers.TransitiveExact, `MathProofs.Erdos86.Barriers.TournamentRank,
+    `MathProofs.Erdos86.Barriers.AffineCounting, `MathProofs.Erdos86.Barriers.TournamentCounting,
+    `MathProofs.Erdos86.Barriers.BlockingSquares, `MathProofs.Erdos86.Barriers.AffineStability,
+    `MathProofs.Erdos86.Barriers.CompleteBlocks, `MathProofs.Erdos86.Barriers.BlockAffine,
+    `MathProofs.Erdos86.Barriers.BlockAffineStability,
+    `MathProofs.Erdos86.Barriers.SquareFreeAffine, `MathProofs.Erdos86.Barriers.OutCliques,
+    `MathProofs.Erdos86.Barriers.AffineVariance,
+    `MathProofs.Erdos86.Barriers.GeneralAffineStability, `MathProofs.Erdos86.Barriers.OrderedRamsey,
+    `MathProofs.Erdos86.Barriers.LinearForms, `MathProofs.Erdos86.Barriers.HeavyDirections,
+    `MathProofs.Erdos86.Barriers.QuadraticBias, `MathProofs.Erdos86.Barriers.QuadraticBarrier,
+    `MathProofs.Erdos86.Barriers.Supersaturation, `MathProofs.Erdos86.Barriers.QuadraticApproximate,
+    `MathProofs.Erdos86.Barriers.SpectralCosets, `MathProofs.Erdos86.Barriers.SpectralConditional]
+  let mut total : Nat := 0
+  for modName in mods do
+    let some idx := env.getModuleIdx? modName
+      | throwError m!"module {modName} not found"
+    let consts : Array Name := (env.header.moduleData[idx.toNat]!).constNames
+    let mut nThm : Nat := 0
+    let mut nDef : Nat := 0
+    let mut nAx : Nat := 0
+    let mut nOpq : Nat := 0
+    let mut nOther : Nat := 0
+    let mut nUnsafe : Nat := 0
+    let mut nPartial : Nat := 0
+    let mut union : NameSet := {}
+    let mut bad : Array Name := #[]
+    for c in consts do
+      let some ci := env.find? c | continue
+      match ci with
+      | .thmInfo _ => nThm := nThm + 1
+      | .defnInfo d =>
+        nDef := nDef + 1
+        if d.safety == .unsafe then nUnsafe := nUnsafe + 1
+        if d.safety == .partial then nPartial := nPartial + 1
+      | .axiomInfo _ => nAx := nAx + 1
+      | .opaqueInfo _ => nOpq := nOpq + 1
+      | _ => nOther := nOther + 1
+      let axs : Array Name ← Lean.collectAxioms c
+      for a in axs do
+        union := union.insert a
+        if !([`propext, `Classical.choice, `Quot.sound].contains a) then
+          bad := bad.push c
+    total := total + consts.size
+    logInfo m!"{modName}: {consts.size} constants (theorems {nThm}, defs {nDef}, axioms {nAx}, opaques {nOpq}, other {nOther}; unsafe {nUnsafe}, partial {nPartial}); axiom union = {union.toList}; non-standard = {bad.size} {bad.toList}"
+  logInfo m!"total constants swept: {total}"
+```
+
+## Appendix J: other formalize4-lane scripts (not committed as separate files)
+
+### J.1 `OtherConsts.lean` (§15.6, V39b)
+
+Run from `lean/` as `lake env lean <scratch>/audit/OtherConsts.lean`, under the same limits as Appendix I. Its
+SHA-256 is `7c3298a689ddcf30b17e74aefe674b4bc650ff09843d2df62deda4bb431f50f9`. For `SpectralCosets` and `BlockingSquares`, it prints every constant that is an inductive
+type, a constructor, a recursor or a quotient constant, with its kind. Its output is quoted in §15.6.
+
+```lean
+import MathProofs.Erdos86.Barriers.SpectralCosets
+import MathProofs.Erdos86.Barriers.BlockingSquares
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  for modName in [`MathProofs.Erdos86.Barriers.SpectralCosets,
+      `MathProofs.Erdos86.Barriers.BlockingSquares] do
+    let some idx := env.getModuleIdx? modName
+      | throwError m!"module {modName} not found"
+    for c in (env.header.moduleData[idx.toNat]!).constNames do
+      let some ci := env.find? c | continue
+      let kind := match ci with
+        | .inductInfo _ => "inductive"
+        | .ctorInfo _ => "constructor"
+        | .recInfo _ => "recursor"
+        | .quotInfo _ => "quot"
+        | _ => ""
+      if kind != "" then logInfo m!"{modName}: {c} ({kind})"
+```
+
+### J.2 `leancode_width.py` (§15.7)
+
+Run from the worktree root as
+`python3 -I <scratch>/t4/leancode_width.py preprints/erdos86-q8-nonodd-682/paper.tex 462`. Its SHA-256 is
+`5ab2aae617f4449e2786a274da942f30e6af4b119dd910ff1c223f63cb5485db`. It exits 1 when the estimated width of some listing line exceeds the limit given as its second
+argument (466 pt if none is given). Its docstring rounds the text width to 468 pt; the build log gives
+`\textwidth=469.75502pt`.
+
+```python
+#!/usr/bin/env python3
+"""Estimate the typeset width (pt) of every leancode line of paper.tex at \\small tt (5.25pt/char), counting
+math-symbol macros by their approximate widths and \\ind/\\iind as 20/40pt. Lines wider than the 468pt text width
+would wrap. Prints lines over the limit and exits 1 if any."""
+import re, sys
+tex = open(sys.argv[1]).read()
+W = {r'\AND{}': 6.7, r'\LE{}': 7.8, r'\TO{}': 10, r'\caret{}': 5.25, r'\NN{}': 7.2, r'\RR{}': 7.2, r'\FAF{}': 9.6,
+     r'\FA{}': 5.6, r'\EX{}': 5.6, r'\NIN{}': 6.7, r'\IN{}': 6.7, r'\SUB{}': 7.8, r'\NE{}': 7.8, r'\NOT{}': 6.7,
+     r'\IFF{}': 10, r'\TIMES{}': 7.8, r'\CUP{}': 6.7, r'\SUM{}': 10.6, r'\EPS{}': 4.1, r'\BETA{}': 5.7,
+     r'\BS{}': 5.25, r'\EQUIV{}': 7.8, r'\TR{}': 5, r'\IOTA{}': 3.5, r'\SIGMA{}': 5.7, r'\CAP{}': 6.7,
+     r'\ETA{}': 4.9, r'\ZEROSUB{}': 3.5, r'\iind': 40, r'\ind': 20, r'\_': 5.25, r'\{': 5.25, r'\}': 5.25,
+     r'\%': 5.25, r'\#': 5.25, r'\&': 5.25}
+limit = float(sys.argv[2]) if len(sys.argv) > 2 else 466
+bad = 0; worst = 0
+for b in re.findall(r"\\begin\{leancode\}(.*?)\\end\{leancode\}", tex, re.S):
+    for line in b.strip('\n').split('\n'):
+        if line.startswith(r'\vspace'):
+            continue
+        w, rest = 0.0, line
+        for k in sorted(W, key=len, reverse=True):
+            c = rest.count(k); w += c * W[k]; rest = rest.replace(k, '')
+        w += 5.25 * len(rest.lstrip(' ')) if not line.startswith('\\') else 5.25 * len(rest.strip())
+        worst = max(worst, w)
+        if w > limit:
+            bad += 1; print(f'{w:6.0f}pt  {line}')
+print(f'widest={worst:.0f}pt over_limit={bad}')
 sys.exit(1 if bad else 0)
 ```

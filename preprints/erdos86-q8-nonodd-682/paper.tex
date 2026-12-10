@@ -10,7 +10,7 @@
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Kernel-checked results on C4-free subgraphs of hypercubes: a non-odd-square 682-edge subgraph of Q8 and five construction barriers},
+\hypersetup{pdftitle={Kernel-checked results on C4-free subgraphs of hypercubes: a non-odd-square 682-edge subgraph of Q8 and nine construction barriers},
   pdfauthor={Derek Blair}}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -55,8 +55,11 @@
 \newcommand{\TR}{$^{\top}$}
 \newcommand{\IOTA}{$\iota$}
 \newcommand{\SIGMA}{$\sigma$}
+\newcommand{\CAP}{$\cap$}
+\newcommand{\ETA}{$\eta$}
+\newcommand{\ZEROSUB}{$_0$}
 
-\title{Kernel-checked results on $C_4$-free subgraphs of hypercubes:\\ a non-odd-square 682-edge subgraph of $Q_8$\\ and five construction barriers}
+\title{Kernel-checked results on $C_4$-free subgraphs of hypercubes:\\ a non-odd-square 682-edge subgraph of $Q_8$\\ and nine construction barriers}
 \author{Derek Blair}
 \date{December 9, 2026; revised December 10, 2026\\[4pt]\small Computer-assisted preprint; certificate and barrier theorems
 formalized in Lean 4}
@@ -72,23 +75,31 @@ of $\Q$ meet it in exactly two edges; in particular $G$ is not odd-square. The v
 lower bound for $\ex(\Q,C_4)$, whose best known upper bound is $683$ (Zhou et al.). That lower bound was obtained
 from odd-square edge sets (Minamoto). We also record two further $682$-edge $C_4$-free subgraphs of $\Q$ that are
 not odd-square. Each is obtained from $G$ by one edge insertion and one edge deletion, and the three graphs are
-pairwise non-isomorphic. Second, five construction barriers for Erd\H{o}s problem \#86, valid in every
+pairwise non-isomorphic. Second, nine construction barriers for Erd\H{o}s problem \#86, valid in every
 dimension $n$. For the alternating-layer seed $S$, every $C_4$-free $G\subseteq Q_n$ has density at most
 $\frac12-\delta+\frac1n+\sqrt{2\delta}$, where $\delta$ is the fraction of cube edges in $S\setminus G$; without
 deletions, the largest number of edges that can be added to $S$ is determined exactly. For the affine odd-square
 seed of any tournament over $\mathbb{F}_2$, the bound becomes $\frac12-\delta+\frac{67}n+\sqrt{32\delta}$. For
 block-affine seeds, which combine these two constructions, the density is at most $\frac12+\frac{11}n$ without
-deletions and at most $\frac12+70(\delta^{1/3}+n^{-1/2})$ in general. For the affine seed of a
+deletions and at most $\frac12+70(\delta^{1/3}+n^{-1/2})$ in general. For an arbitrary $C_4$-free affine seed with
+$k_0$ identically empty directions, it is at most $\frac12+\frac{k_0}{2n}+\frac{4\log_2n+11}n$ without deletions and
+at most $\frac12+\frac{k_0}{2n}-\delta+7\sqrt{\delta+1/n}+\frac4n$ in general. For the affine seed of a
 transitive tournament, the largest $C_4$-free subgraph of $Q_n$ that contains it, maximized also over the constant
-terms of the seed, has exactly $(n-1)2^{n-2}+\lfloor2^{n+1}/3\rfloor$ edges for $n\ge2$. For a block Hamming-weight
+terms of the seed, has exactly $(n-1)2^{n-2}+\lfloor2^{n+1}/3\rfloor$ edges for $n\ge2$. If every direction keeps
+its edges by a Boolean function of at most $r\ge1$ linear forms of the vertex bits, the density is at most
+$\frac12+2^{9r2^{4r}}/n$. If every direction keeps its edges by a quadratic predicate, it is at most
+$\frac12+2(\ln n)^{-1/10}$ for $n\ge2$, and it is at most $\frac12+o(1)$ for graphs that differ from such a graph in
+$o(n2^{n-1})$ edges. For fixed $k$ and $\eta>0$, at most $C(k,\eta)$ directions keep a fraction $\frac12+\eta$ of
+their edges by a Boolean function of membership in $k$ affine cosets of any codimension. For a block Hamming-weight
 description $H$ with $b$ blocks and every $C_4$-free $G\subseteq Q_n$, the density of $H$ is at most
 $\frac12+\frac b{2n}+\sqrt\delta$, where $\delta$ is the fraction of cube edges in $H\setminus G$; with a single
 block, the largest $C_4$-free description has exactly $(n+1)2^{n-2}$ edges. The finite properties are certified in
 Lean~4 (v4.35.0, with Mathlib) by kernel evaluation, and the barrier theorems are proved in Lean~4. Neither part
-uses \texttt{sorry}, and both use only the standard axioms. The few bridging steps done by hand are labelled. The
-other barrier claims of the pull request are stated in Lean but not proved, and they are not claimed here. We make
-no claim about whether $\ex(\Q,C_4)$ equals $682$ or $683$, we do not settle Erd\H{o}s problem \#86, and we make no
-priority claim.
+uses \texttt{sorry}, and both use only the standard axioms. The few bridging steps done by hand are labelled. Lean
+also derives the three remaining Fourier-spectral claims of the pull request from a consequence of the quantitative
+idempotent theorem of Green and Sanders, taken as an explicit hypothesis; those claims are not proved and not claimed here. We
+make no claim about whether $\ex(\Q,C_4)$ equals $682$ or $683$, we do not settle Erd\H{o}s problem \#86, and we
+make no priority claim.
 \end{abstract}
 
 \section{Introduction}
@@ -108,28 +119,33 @@ This note records an explicit $682$-edge $C_4$-free subgraph of $\Q$ that is \em
 two variants, and a machine-checked certificate of their stated finite properties. The witness shows that the
 known lower bound $682$ is also attained outside the odd-square class. It does not bear on the open case $683$.
 
-Section~\ref{sec:barriers}, added in the revised versions, turns to arbitrary dimension. It proves five
-\emph{construction barriers} from the same pull request in Lean. Suppose a graph is obtained from the
-alternating-layer seed, from the affine seed of a tournament or from a block-affine seed by arbitrary additions and
-the deletion of a vanishing fraction of its edges, or from the affine seed of a transitive tournament by additions
-alone, or lies within a vanishing edit distance of a block Hamming-weight description with $o(n)$ blocks. If it is
-$C_4$-free, its density is at most $\frac12+o(1)$; for the transitive seed the largest number of edges is
-determined exactly. These results rule out five specific ways of building a counterexample to Erd\H{o}s's
-question. They do not settle the question.
+Section~\ref{sec:barriers}, added in the revised versions, turns to arbitrary dimension. It proves nine
+\emph{construction barriers} from the same pull request in Lean. Suppose a $C_4$-free graph is obtained by
+arbitrary additions and the deletion of a vanishing fraction of edges from the alternating-layer seed, from the
+affine seed of a tournament, from a block-affine seed or from a $C_4$-free affine seed with $o(n)$ empty directions.
+Or suppose that it lies within a vanishing edit distance of a block Hamming-weight description with $o(n)$ blocks or
+of a graph whose edge rules are quadratic, or that the edge rule of each direction is a Boolean function of a
+bounded number of linear forms. Then its density is at most $\frac12+o(1)$. For the affine seed of a transitive
+tournament, the largest number of edges of a $C_4$-free supergraph is determined exactly. Finally, in a $C_4$-free
+graph only a bounded number of directions can keep a fraction $\frac12+\eta$ of their edges by a Boolean function
+of membership in a bounded number of affine cosets. These results rule out nine specific ways of building a
+counterexample to Erd\H{o}s's question. They do not settle the question.
 
 \paragraph{Provenance and scope.}
 The witnesses were produced in the research branch of math-proofs pull request \#293
 (\nolinkurl{research/erdos86-affine-seed-stability/q8-finite/NONODD-682.md} and
 \nolinkurl{research/erdos86-affine-seed-stability/q8-facet-local/README.md}). The barrier theorems of
-Section~\ref{sec:barriers} are Theorems~1--4 of \texttt{PROOF.md} and the theorem of \texttt{WEIGHT-BLOCKS.md},
-all in the directory \nolinkurl{research/erdos86-affine-seed-stability/} of the same branch. That pull request also
-contains other material: further asymptotic construction barriers for Erd\H{o}s \#86 (arbitrary square-free affine
-seeds, quadratic and Fourier-spectral edge rules) and many computer-assisted exclusions of restricted
-classes of hypothetical $683$-edge graphs. That material is \emph{not} proved in Lean and is \emph{not} claimed in
-this note. The results stated here are exactly the finite facts certified by the two Lean modules described in
-Section~\ref{sec:lean} and the theorems proved by the Lean modules of Section~\ref{sec:barriers}. A few elementary
-bridging steps are done by hand and labelled as such, and some additional counts were checked by an independent
-script and are labelled as computed.
+Section~\ref{sec:barriers} are Theorems~1--4, 6 and~7 of \texttt{PROOF.md} and its unnumbered theorem on
+square-free affine seeds, the theorem of \texttt{WEIGHT-BLOCKS.md} and the coset form of the theorem of
+\texttt{SPECTRAL.md}, all in the directory \nolinkurl{research/erdos86-affine-seed-stability/} of the same branch.
+That pull request also contains other material, among it the Fourier-algebra-norm form of the theorem of
+\texttt{SPECTRAL.md}, which rests on the quantitative idempotent theorem of Green and Sanders, and many
+computer-assisted exclusions of restricted classes of hypothetical $683$-edge graphs. That material is \emph{not}
+proved in Lean and is \emph{not} claimed in this note; Section~\ref{sec:open} records the Lean reduction of the
+former to a consequence of the theorem of Green and Sanders. The results stated here are exactly the finite facts certified by the
+two Lean modules described in Section~\ref{sec:lean} and the theorems proved by the Lean modules of
+Section~\ref{sec:barriers}. A few elementary bridging steps are done by hand and labelled as such, and some
+additional counts were checked by an independent script and are labelled as computed.
 
 \section{Setup}\label{sec:setup}
 
@@ -420,22 +436,28 @@ The Lean statements concern the encoded masks. They are not phrased with Mathlib
 hypercube API. Proposition~\ref{prop:bridge} proves the content of Lemma~\ref{lem:c4} in Lean, but for the edge
 encoding of Section~\ref{sec:barriers}; the masks of this section are not linked to that encoding in Lean.
 
-\section{Five construction barriers in every dimension}\label{sec:barriers}
+\section{Nine construction barriers in every dimension}\label{sec:barriers}
 
 This section was added on 2026-12-10, after part of the barrier material of pull request \#293 had been formalized;
-Theorem~\ref{thm:transitive} and Lemma~\ref{lem:rank} were added in a second revision on the same day, and
-Theorems~\ref{thm:affine} and~\ref{thm:blockaffine} in a third.
+Theorem~\ref{thm:transitive} and Lemma~\ref{lem:rank} were added in a second revision on the same day,
+Theorems~\ref{thm:affine} and~\ref{thm:blockaffine} in a third, and Definition~\ref{def:rules},
+Theorems~\ref{thm:sqfree0}, \ref{thm:sqfree}, \ref{thm:forms} and~\ref{thm:cosets} and Proposition~\ref{prop:gs}
+in a fourth.
 Erd\H{o}s's question asks whether every $C_4$-free subgraph of $Q_n$ has at most $(\frac12+o(1))\,n2^{n-1}$ edges.
 One way to look for a counterexample is to start from a structured $C_4$-free graph of density about $\frac12$, a
 \emph{seed}, and edit it. The research notes of the pull request prove \emph{barriers} of the following form:
 every $C_4$-free graph obtained by a small edit from a seed of a given kind has density at most $\frac12+o(1)$.
-Five of these barriers are now proved in Lean~4 for every dimension: the stability of the alternating-layer seed
+Nine of these barriers are now proved in Lean~4 for every dimension: the stability of the alternating-layer seed
 (\texttt{PROOF.md}, Theorem~3), the exact extension optimum for the affine seed of a transitive tournament
 (\texttt{PROOF.md}, Theorem~2), the stability of affine odd-square seeds (\texttt{PROOF.md}, Theorem~1), the barrier
-for block-affine seeds (\texttt{PROOF.md}, Theorem~4) and the barrier for block Hamming-weight rules
-(\texttt{WEIGHT-BLOCKS.md}). This section states them, together with a rank bound for tournaments over
-$\mathbb{F}_2$ that the proofs of Theorems~\ref{thm:affine} and~\ref{thm:blockaffine} use. The other barrier claims
-of the notes are stated in Lean but not proved (Section~\ref{sec:open}), and they are not claimed here.
+for block-affine seeds (\texttt{PROOF.md}, Theorem~4), the barriers for arbitrary square-free affine seeds without
+and with deletions (the unnumbered theorem and Theorem~6 of \texttt{PROOF.md}), the barrier for edge rules given by
+boundedly many linear forms or by quadratic predicates (\texttt{PROOF.md}, Theorem~7, with its quantitative and
+approximate versions), the barrier for block Hamming-weight rules (\texttt{WEIGHT-BLOCKS.md}) and the coset form of
+the Fourier-spectral barrier (\texttt{SPECTRAL.md}). This section states them, together with a rank bound for
+tournaments over $\mathbb{F}_2$ that the proofs of Theorems~\ref{thm:affine} and~\ref{thm:blockaffine} use. The
+three other claims of \texttt{SPECTRAL.md} are stated in Lean and derived there from a consequence of the theorem
+of Green and Sanders, taken as a hypothesis (Section~\ref{sec:open}); they are not proved and not claimed here.
 
 \subsection{Setting}
 
@@ -478,6 +500,34 @@ at the lower endpoint $x\not\ni i$, so the diagonal of $a$ plays no role in $S(a
 With singleton blocks, $a(\beta,T)$ is the tournament $T$, relabelled by $\beta$. With a single block and
 constant $b$, the seed
 $S(a(\beta,T),b)$ is an alternating-layer seed, since then $f_i(x)=b_i+|x|$.
+
+\begin{definition}\label{def:rules}
+Let $G\subseteq Q_n$ and $i\in[n]$, and let $G_i=\{x:(i,x)\in G\}$, so that $|G_i|$ is the number of edges of $G$ in
+direction $i$. The \emph{edge rule} of $G$ in direction $i$ is the predicate $x\mapsto[x\in G_i]$ on the vertices
+$x\not\ni i$. A vector $c\in\mathbb{F}_2^n$ defines the linear form $\ell_c(x)=\sum_{j\in x}c_j$.
+\begin{enumerate}
+\item[(a)] The edge rule of $i$ is a \emph{Boolean function of $r$ linear forms} if there are $s\le r$ vectors
+$c^1,\dots,c^s\in\mathbb{F}_2^n$ and a predicate $g$ on $\mathbb{F}_2^s$ such that $x\in G_i$ if and only if
+$g(\ell_{c^1}(x),\dots,\ell_{c^s}(x))$, for every $x\not\ni i$.
+\item[(b)] It is \emph{quadratic} if there are $c_0\in\mathbb{F}_2$, $c\in\mathbb{F}_2^n$ and
+$Q\in\mathbb{F}_2^{n\times n}$ such that $x\in G_i$ if and only if
+$c_0+\sum_{j\in x}c_j+\sum_{j,k\in x,\,j<k}Q_{jk}=1$, for every $x\not\ni i$.
+\item[(c)] It is a \emph{Boolean function of membership in $k$ affine cosets} if there are $m\le k$ systems of
+linear equations, the $t$-th consisting of $e_t$ equations $\ell_{w^{t,u}}(x)=v_{t,u}$ for $u=1,\dots,e_t$, and a
+predicate $g$ on $\{\mathrm{true},\mathrm{false}\}^m$ such that $x\in G_i$ if and only if $g$ holds at the truth
+values of the $m$ systems at $x$, for every $x\not\ni i$.
+\item[(d)] For a seed $S\subseteq Q_n$, $k_0(S)$ is the number of directions $i$ with $S_i=\emptyset$, the
+\emph{identically empty} directions of $S$.
+\item[(e)] The \emph{Fourier coefficients} of the edge rule of $i$ are
+$\widehat{G_i}(T)=2^{-(n-1)}\sum_{x\subseteq[n]\setminus\{i\}}[x\in G_i](-1)^{|T\cap x|}$ for $T\subseteq[n]$, and
+its \emph{algebra norm} is $\|G_i\|_A=\sum_{T\subseteq[n]\setminus\{i\}}|\widehat{G_i}(T)|$.
+\end{enumerate}
+\end{definition}
+
+The predicate $g$ in (a) and (c) is arbitrary and may differ between directions, as in the notes. In (c) the
+numbers $e_t$ of equations, and so the codimensions of the cosets, are not bounded. The algebra norm in (e) is the
+normalized Fourier $\ell^1$ norm of the edge rule on the $n-1$ vertex bits other than $i$, as in
+\texttt{SPECTRAL.md}.
 
 \subsection{Statements}
 
@@ -534,6 +584,50 @@ $G$ as above. The Lean proof takes $C=70$.
 In Theorem~\ref{thm:blockaffine}(a) the number and the sizes of the blocks are arbitrary. In Lean, the constant $C$
 of part~(c) is quantified before $n$, $S$ and $G$, so it is universal.
 
+\begin{theorem}[\texttt{PROOF.md}, unnumbered theorem]\label{thm:sqfree0}
+Let $n\ge1$, let $S=S(a,b)$ be a square-free affine seed, for any $a\colon[n]\times[n]\to\mathbb{F}_2$ and
+$b\in\mathbb{F}_2^n$, and let $G$ be square-free with $S\subseteq G\subseteq Q_n$. Then
+\[
+  \rho(G)\le\tfrac12+\tfrac{k_0(S)}{2n}+\tfrac{4\log_2n+11}{n}.
+\]
+\end{theorem}
+
+\begin{theorem}[\texttt{PROOF.md}, Theorem 6]\label{thm:sqfree}
+Let $n\ge1$, let $S=S(a,b)$ be a square-free affine seed, let $G\subseteq Q_n$ be square-free and let
+$\delta=|S\setminus G|/(n2^{n-1})$.
+\begin{enumerate}
+\item[(a)] For every integer $K\ge1$,
+\[
+  \rho(G)\le\tfrac12+\tfrac{k_0(S)+1}{2n}-\delta+\sqrt\delta+\tfrac{2K+1}{n}+\tfrac{4(1+\delta(n-1))}{K}.
+\]
+\item[(b)] $\rho(G)\le\frac12+\frac{k_0(S)}{2n}-\delta+7\sqrt{\delta+1/n}+\frac4n$.
+\end{enumerate}
+\end{theorem}
+
+In Theorems~\ref{thm:sqfree0} and~\ref{thm:sqfree} the matrix $a$ is arbitrary: neither odd squares nor a
+tournament nor a block structure is assumed, only that the seed is square-free.
+
+\begin{theorem}[\texttt{PROOF.md}, Theorem 7, with its quantitative and approximate versions]\label{thm:forms}
+Edge rules are as in Definition~\ref{def:rules}.
+\begin{enumerate}
+\item[(a)] For every $r$ there is $C_r$ such that $\rho(G)\le\frac12+\frac{C_r}n$ for every $n\ge1$ and every
+square-free $G\subseteq Q_n$ whose edge rules are all Boolean functions of $r$ linear forms. The Lean proof takes
+$C_r=(4^r+1)^{4^r(2^r+2)+1}$.
+\item[(b)] There is a constant $c$ such that (a) holds with $C_r=2^{c\,r\,2^{4r}}$ for every $r\ge1$. The Lean
+proof takes $c=9$.
+\item[(c)] Let $n_t\to\infty$, and let $G_t\subseteq Q_{n_t}$ be square-free graphs whose edge rules are all
+quadratic. Then for every $\varepsilon>0$, eventually $\rho(G_t)\le\frac12+\varepsilon$.
+\item[(d)] There is a constant $C$ such that $\rho(G)\le\frac12+C(\ln n)^{-1/10}$ for every $n\ge2$ and every
+square-free $G\subseteq Q_n$ whose edge rules are all quadratic. The Lean proof takes $C=2$.
+\item[(e)] Let $n_t\to\infty$, let $G_t\subseteq Q_{n_t}$ be square-free, and let $H_t\subseteq Q_{n_t}$ be graphs
+whose edge rules are all quadratic, with $|G_t\mathbin{\triangle}H_t|/(n_t2^{n_t-1})\to0$. Then for every
+$\varepsilon>0$, eventually $\rho(G_t)\le\frac12+\varepsilon$.
+\end{enumerate}
+\end{theorem}
+
+In Lean, the constants of (a), (b) and (d) are quantified before $n$ and $G$, so they are uniform. Part~(e) does not
+require $H_t$ to be square-free.
+
 \begin{theorem}[\texttt{WEIGHT-BLOCKS.md}]\label{thm:blocks}
 Block Hamming-weight descriptions have the following properties.
 \begin{enumerate}
@@ -554,6 +648,15 @@ Part~(b) is the remark of the notes that no sequence with a vanishing fraction o
 distance to a block Hamming-weight description gives a constant surplus above one half. In Lean its conclusion
 reads: for every $\varepsilon>0$, eventually $\rho(G_t)\le\frac12+\varepsilon$. Part~(a) does not require $H$ to be
 square-free, and $G$ may contain edges outside $H$.
+
+\begin{theorem}[\texttt{SPECTRAL.md}, coset form]\label{thm:cosets}
+For every $k\in\mathbb{N}$ and $\eta>0$ there is $C(k,\eta)$ with the following property. For every $n$ and every
+square-free $G\subseteq Q_n$, at most $C(k,\eta)$ directions $i$ satisfy $|G_i|\ge(\frac12+\eta)2^{n-1}$ and have
+an edge rule that is a Boolean function of membership in $k$ affine cosets.
+\end{theorem}
+
+The Lean proof takes $C(k,\eta)=2\sum_{j=0}^{2k}K(kL_j)$, where $K(r)=(4^r+1)^{4^r(2^{r+1}+2)+1}$, $L_0=1$ and
+$L_{j+1}=L_j+64\,K(kL_j)^2\,k+\lceil2k/\eta\rceil+1$. The codimensions of the cosets are not bounded.
 
 \begin{lemma}[rank step of \texttt{PROOF.md}, Theorem 1]\label{lem:rank}
 Let $B$ be the adjacency matrix over $\mathbb{F}_2$ of a tournament on a finite set of $d$ vertices, that is,
@@ -579,11 +682,13 @@ Mathlib's \texttt{SimpleGraph.Free} applied to \texttt{cycleGraph 4}.
 
 \subsection{Proofs}
 
-The Lean proofs follow the notes, with two exceptions. The Lean proof of Theorem~\ref{thm:transitive} counts
+The Lean proofs follow the notes, with these exceptions. The Lean proof of Theorem~\ref{thm:transitive} counts
 directly instead of using K\"onig's theorem. The Lean proofs of Theorems~\ref{thm:affine} and~\ref{thm:blockaffine}
 replace the notes' estimates for sorted outdegrees by a Kraft-type inequality and a quadratic mass bound for
-tournaments; this gives slightly smaller constants, and the theorems are proved as stated. We sketch the proofs
-here; the Lean sources are the reference.
+tournaments, which gives slightly smaller constants. The proof of Theorem~\ref{thm:sqfree0} replaces a tail bound
+by a single threshold, the proof of Theorem~\ref{thm:forms} uses smaller homogeneous groups than the notes, and the
+proof of Theorem~\ref{thm:cosets} bounds a maximum by a sum. All theorems are proved as stated. We sketch the
+proofs here; the Lean sources are the reference.
 
 \emph{Theorem~\ref{thm:layer}(a), (b).} A square whose lower corner has weight $k$ has two edges in the transition
 $k\to k+1$ and two in $k+1\to k+2$, and $S_p$ keeps exactly one of these transitions. For (b), the retained and the
@@ -687,6 +792,89 @@ masses at most $Km$ per block. As in Theorem~\ref{thm:affine}, this gives (b) wi
 \emph{(c)} Let $p=\delta^{1/3}$, $q=n^{-1/2}$ and $K=\lfloor1/\max(p,q)\rfloor\ge1$. Then (b) gives
 $\rho(G)\le\frac12+9p+\frac{137}2q\le\frac12+70(p+q)$.
 
+\emph{Theorems~\ref{thm:sqfree0} and~\ref{thm:sqfree}: common steps.} Write $S=S(a,b)$, $m=2^{n-1}$ and
+$R=|S\setminus G|$. The diagonal of $a$ does not enter $S$, so we may take $a_{ii}=0$. Call $i$ \emph{constant} if
+$a_{ij}=0$ for all $j$; then $f_i\equiv b_i$, and $i$ is identically empty or full. A square-free seed has at most
+one full direction, and every non-constant direction has exactly $m/2$ seed edges, so $2|S|+k_0m\le(n+1)m$. A
+full direction admits no added edge and an empty one at most $m$, so $|G|+R\le|S|+k_0m+A$, where $A$ counts the
+edges of $G\setminus S$ in non-constant directions. If $i\ne j$ are non-constant and $a_{ij}=a_{ji}=0$, then
+$f_i+f_j\equiv1$. Indeed, neither form depends on the bits $i$ and $j$, so where both equal $1$ the $(i,j)$-square
+of $S$ is full; and if both vanished at some point, flipping a bit $p$ with $a_{ip}=1$, a bit $q$ with $a_{jq}=1$,
+or both, would reach a point where both equal $1$. Hence two added edges at a common vertex, in non-constant
+directions $i\ne j$, never have $a_{ij}=a_{ji}=0$.
+
+\emph{Theorem~\ref{thm:sqfree0}.} Here $R=0$. At a vertex $v$, the directions of the added edges at $v$ in
+non-constant directions induce a tournament in $a$: the previous paragraph excludes $a_{ij}=a_{ji}=0$, and if
+$a_{ij}=a_{ji}=1$, the other two edges of the square spanned by the two added edges are seed edges, so the square
+would be full. For each direction $i$, fix a largest set $J_i$ of directions $j$ with $a_{ij}=1$ and $a_{ji}=0$ on
+which $a$ induces a tournament, and put $s_i=|J_i|$. Since $S\subseteq G$, an added edge $(i,x)$ has no blocker in
+$J_i$, in the sense of Theorem~\ref{thm:affine}. So both of its endpoints lie in the common zero set of the forms
+$f_j$, $j\in J_i$, which has at most $2^{n-\lfloor s_i/2\rfloor}$ points by Lemma~\ref{lem:rank}, and direction $i$
+has at most $m/2^{\lfloor s_i/2\rfloor}$ added edges. A tournament on $d\ge1$ vertices has a vertex that beats at
+least $(d-1)/2$ of the others. So a vertex $v$ with $d_v$ added edges in non-constant directions has one, in a
+direction $i$, with $d_v\le2s_i+1$, and hence $d_v\le T+\sum\max(0,2s_i+1-T)$ for every threshold $T$, the sum
+running over the added edges $(i,\cdot)$ at $v$. Let $n\le2^t$ and $T=4t+3$. The added edges of each direction
+carry total weight at most $2m/2^t$, so summing over the vertices gives $2A\le2mT+4m$, that is, $A\le(4t+5)m$. With
+$t=\lfloor\log_2n\rfloor+1$ this gives $\rho(G)\le\frac12+\frac{k_0}{2n}+\frac{4\log_2n+19/2}{n}$. The notes
+instead split a tail bound for $d_v$ at $\lceil4\log_2n+3\rceil$.
+
+\emph{Theorem~\ref{thm:sqfree}.} Let $O_i$ be the set of non-constant $j$ with $a_{ij}=1$ and $a_{ji}=0$, and
+$d_i=|O_i|$. As in Theorem~\ref{thm:affine}, the blockers of an added edge $(i,x)$ are the $j\in O_i$ with
+$f_j(x)=1$, and charging bounds the total number of blockers of the added edges by $(n-1)R$. Pairwise independence
+replaces the rank argument. With the signs $\varepsilon_j=(-1)^{1+f_j}$, distinct non-constant $j$ and $k$ satisfy
+$\sum_x\varepsilon_j(x)\varepsilon_k(x)\le0$: if the coefficient rows of $j$ and $k$ differ in a bit $l$, flipping
+$l$ negates the summand, so the sum is $0$; otherwise $a_{jk}=a_{kj}=0$, the forms are complementary, and the sum
+is $-2^n$. So the number $Y_i(x)$ of blockers satisfies $\sum_x(2Y_i(x)-d_i)^2\le d_i2^n$, and a Chebyshev-type
+count bounds the number of $x\not\ni i$ with $4Y_i(x)\le d_i$ by $4m/d_i$. Fix $K$. Let $H$ count the added edges
+in non-constant directions with $d_i\ge K$. Those with $4Y_i\le d_i$ number at most $4nm/K$, and every other one has
+more than $K/4$ blockers, so $KH\le4nm+4(n-1)R$. Let $L$ count the remaining added edges in non-constant directions,
+and $l_v$ those at the vertex $v$. Two of them at $v$ never have $a_{ij}=a_{ji}=0$; their ordered pairs with
+$a_{ij}\ne a_{ji}$ number at most $2Kl_v$; and each pair with $a_{ij}=a_{ji}=1$ needs a deleted edge of its square,
+as in Theorem~\ref{thm:blockaffine}. Cauchy--Schwarz over the vertices then gives $L^2\le m(nR+(2K+1)L)$, hence
+$L/(nm)\le(2K+1)/n+\sqrt\delta$. Since $|G|\le|S|-R+k_0m+H+L$, this gives (a). Part~(b) takes
+$K=\lceil\sqrt{n+\delta n^2}\rceil$, as in the notes.
+
+\emph{Theorem~\ref{thm:forms}(a), (b).} Call a direction \emph{dense} if it keeps more than half of its edges; if
+fewer than $D$ directions are dense, then $\rho(G)\le\frac12+\frac Dn$. Pad the forms of each direction $i$ to
+exactly $r$ and clear their coordinate $i$, so that $x\in G_i$ if and only if $g_i(L_ix)$, for a predicate $g_i$ on
+$\mathbb{F}_2^r$ and a linear map $L_i$ whose value does not depend on bit $i$. Colour each pair $k<l$ of dense
+directions by the pair of columns $(L_ke_l,L_le_k)$, with $4^r$ colours. By the greedy Ramsey bound for ordered
+pairs, if at least $D_r=(4^r+1)^{4^r(2^r+2)+1}$ directions are dense, then more than $2^r+2$ of them have all their
+pairs of one colour $(\alpha,\beta)$. Let $p<q$ be the extreme directions of this group. For an interior direction
+$k$, flipping the bits $p$ and $q$ shifts $L_kx$ by $\beta$ and $\alpha$. Call $x$ \emph{good} for $k$ if $g_k$
+holds at more than two of the four points $L_kx+\{0,\alpha,\beta,\alpha+\beta\}$. Averaging over the four shifts, a
+dense direction has a good vertex, and translating it by the kernel of $L_k$ gives at least $2^{n-r}$ good vertices.
+So among more than $2^r$ interior directions, two, $i<j$, have a common good vertex. Clearing its bits $i$ and $j$
+and choosing its bits $p$ and $q$ suitably gives a full square on $i$ and $j$, a contradiction. Hence fewer than
+$D_r$ directions are dense, which is (a) with $C_r=D_r$, and $D_r\le2^{9r2^{4r}}$ for $r\ge1$ gives (b). The notes
+ask for a homogeneous group of size $2^{2s}+3$ with a common Boolean function and for two interior directions on a
+common dense coset. Since the flips of $p$ and $q$ shift the states of all interior directions at once, the smaller
+group above suffices.
+
+\emph{Theorem~\ref{thm:forms}(c), (d).} Identify the vertices with their indicator vectors in $\mathbb{F}_2^n$. A
+quadratic function $q$ whose polar form $(u,v)\mapsto u\cdot Mv$ has rank $d$ satisfies
+$(\sum_v(-1)^{q(v)})^2\le2^n|\ker M|=4^n/2^d$, and $q=\lambda+F(\ell_1,\dots,\ell_d)$ for linear forms
+$\lambda,\ell_1,\dots,\ell_d$ and some function $F$. Erasing coordinate $i$ turns a quadratic edge rule into a
+quadratic function on $\mathbb{F}_2^n$. If direction $i$ keeps at least $(\frac12+\eta)2^{n-1}$ edges, its bias is
+at least $2\eta$, so $2^d(2\eta)^2\le1$, and its edge rule is a Boolean function of
+$r=\lfloor\log_2(2\eta)^{-2}\rfloor+1$ linear forms. Every $G\subseteq Q_n$ has density at most
+$\frac12+\eta+h/n$, where $h$ counts such heavy directions, so the count of (a) gives
+$\rho(G)\le\frac12+\eta+D_r/n$. For (c), let $n\to\infty$ and then $\eta\to0$. For (d), $2^r\le1/(2\eta^2)$ gives
+$D_r\le2^{9/(32\eta^{10})}$ when $\eta\le\frac12$. With $\eta=(\ln n)^{-1/10}$ this is at most $\sqrt n$, so
+$D_r/n\le n^{-1/2}\le\eta$ and $\rho(G)\le\frac12+2(\ln n)^{-1/10}$; for $\eta>\frac12$ the bound exceeds $1$.
+
+\emph{Theorem~\ref{thm:forms}(e).} Let $K(r)=(4^r+1)^{4^r(2^{r+1}+2)+1}$. A supersaturated form of (a) holds
+whether or not $H$ is square-free. Let $H$ have $m\ge K(r)$ dense directions whose edge rules are Boolean functions
+of $r$ linear forms. Any $K(r)$ of them contain a homogeneous group of more than $2^{r+1}+2$ directions. The good
+vertices of its interior directions overlap so much that the ordered pairs of the group carry at least $2^n/16$
+full squares of $H$. Double counting over the $K(r)$-subsets gives at least $m(m-1)2^n/(16K(r)(K(r)-1))$ full
+squares on ordered pairs of the $m$ directions. If $G$ is square-free, each of these squares contains an edge of
+$H\setminus G$, and each edge lies on at most $2m$ of them, so $|H\setminus G|\ge(m-1)2^n/(32K(r)(K(r)-1))$. As
+\texttt{SPECTRAL.md} stresses, this count does not shrink when $m\ll n$. Now fix $\eta>0$, let $r$ be as in (c),
+$K=K(r)$ and $\delta=|G\mathbin{\triangle}H|/(n2^{n-1})$. The number $m$ of heavy directions of $H$ satisfies $m<K$
+or $m-1\le16K^2\delta n$. So if $16K^2\delta\le\eta$, then $\rho(G)\le\rho(H)+\delta\le\frac12+2\eta+\frac{K+1}n+
+\delta$, and $\eta=\varepsilon/4$ gives (e).
+
 \emph{Theorem~\ref{thm:blocks}(a).} Fix a block $I$ of size $s\ge2$. Slice the cube by the assignment $\sigma$ of
 the coordinates outside $I$ and the weight $k$ inside $I$. A direction $i\in I$ selects its edges by a bit
 $a_i(\sigma,k)$, so by Pascal's rule it has $\sum_{\sigma,k}\binom{s-2}{k}\bigl(a_i(\sigma,k)+a_i(\sigma,k+1)\bigr)$
@@ -709,6 +897,18 @@ selected some $k$ and $k+1$, every square on them with a lower corner of weight 
 $\sum_i\bigl(a_i(k)+a_i(k+1)\bigr)\le n+1$ for each $k$, and $|H|\le(n+1)2^{n-2}$. Equality holds for the description
 in which one direction is complete and every other direction keeps the edges of even lower weight.
 
+\emph{Theorem~\ref{thm:cosets}.} A coset $\{x:Lx=v\}$ of rank $d$ has at most $2^{n-d}$ points and is cut out by
+$d$ linear forms. Suppose that no coset test of the counted directions has rank in an interval $[l,u)$. Keep the
+tests of rank below $l$ and replace the others by false. The new edge rules are Boolean functions of $kl$ linear
+forms. They define a graph $H$ that differs from $G$ in at most $k2^{n-u}$ edges in each counted direction. If
+$2k<\eta2^u$, the counted directions stay dense in $H$. If moreover $64K^2k<2^u$ with $K=K(kl)$, the supersaturation
+count of Theorem~\ref{thm:forms}(e), restricted to the counted directions, leaves at most $K$ of them. The
+thresholds $L_j$ satisfy both conditions for $l=L_j$ and $u=L_{j+1}$. Each direction has at most $k$ tests, so its
+tests meet at most $k$ of the $2k+1$ intervals $[L_j,L_{j+1})$, and some interval is avoided by at least half of
+the counted directions. Hence at most $2\sum_{j\le2k}K(kL_j)$ directions are counted. \texttt{SPECTRAL.md} states
+the bound $2\max_{j\le2k}K_{kL_j}$, with its own constants $K_r$; the sum is larger, but it is still a constant
+that depends only on $k$ and $\eta$.
+
 \emph{Lemma~\ref{lem:rank}.} Over $\mathbb{F}_2$, $B+B^{\top}$ has zero diagonal and all off-diagonal entries
 equal to $1$, so it equals $J+I$. Rank is subadditive, because the range of $A+A'$ lies in the sum of the ranges.
 Since $I=(J+I)+J$ and $\operatorname{rank}J\le1$, this gives $d\le\operatorname{rank}(J+I)+1$. Finally,
@@ -719,15 +919,19 @@ to the start, with no immediate backtracking, flip $i,j,i,j$ for some $i\ne j$.
 
 \subsection{The Lean statements}
 
-The modules are in \nolinkurl{lean/MathProofs/Erdos86/Barriers/}. \texttt{Cube} and \texttt{Seeds} hold the
-definitions and \texttt{Statements} states the claims of the notes as propositions. The other fourteen modules
-hold the proofs. Table~\ref{tab:barriers} gives the module of each Lean theorem, and \texttt{AffineCounting},
+{\raggedright The modules are in \nolinkurl{lean/MathProofs/Erdos86/Barriers/}. \texttt{Cube} and \texttt{Seeds} hold the
+definitions and \texttt{Statements} states the claims of the notes as propositions. The other twenty-seven modules
+hold the proofs. Table~\ref{tab:barriers} gives the module of each Lean theorem. \texttt{AffineCounting},
 \texttt{TournamentCounting}, \texttt{BlockingSquares}, \texttt{CompleteBlocks} and \texttt{BlockAffine} hold the
-counting lemmas of Theorems~\ref{thm:affine} and~\ref{thm:blockaffine}. All seventeen modules are imported by
-\nolinkurl{lean/Main.lean}, so the default build target compiles them; that is the target the
-repository's continuous-integration workflow builds. In the listings below, \texttt{n : $\mathbb{N}$} is an implicit
-variable, and the Unicode symbols of the source are typeset as the corresponding mathematical symbols. Everything
-else is verbatim. The definitions are:
+counting lemmas of Theorems~\ref{thm:affine} and~\ref{thm:blockaffine}. \texttt{SquareFreeAffine},
+\texttt{OutCliques} and \texttt{AffineVariance}, which build on \texttt{BlockingSquares} and
+\texttt{CompleteBlocks}, hold those of Theorems~\ref{thm:sqfree0} and~\ref{thm:sqfree}. \texttt{OrderedRamsey},
+\texttt{QuadraticBias}, \texttt{HeavyDirections} and \texttt{Supersaturation} hold the Ramsey, bias, heavy-direction
+and supersaturation lemmas of Theorems~\ref{thm:forms} and~\ref{thm:cosets}. All thirty modules are imported by
+\nolinkurl{lean/Main.lean}, so the default build target compiles them; that is the target the repository's
+continuous-integration workflow builds. In the listings below, \texttt{n : $\mathbb{N}$} is an implicit variable, and
+the Unicode symbols of the source are typeset as the corresponding mathematical symbols. Everything else is
+verbatim. The definitions behind Definition~\ref{def:seeds} are:\par}
 \begin{leancode}
 def cubeEdges (n : \NN{}) : Finset (Fin n \TIMES{} Finset (Fin n)) :=
 \ind univ.filter (fun e => e.1 \NIN{} e.2)
@@ -780,11 +984,51 @@ def IsBlockAffineSeed (S : Finset (Fin n \TIMES{} Finset (Fin n))) : Prop :=
 \iind Function.Surjective blk \AND{} IsTournament T \AND{}
 \iind S = affineSeed (blockAffineMatrix blk T) b
 \end{leancode}
+{\raggedright The definitions behind Definition~\ref{def:rules} follow. Here \texttt{dirCount~G~i} is $|G_i|$, and
+\texttt{fourierCoeff~G~i~S} and \texttt{algebraNorm~G~i} are $\widehat{G_i}(S)$ and $\|G_i\|_A$:\par}
+\begin{leancode}
+def emptyDirections (S : Finset (Fin n \TIMES{} Finset (Fin n))) : Finset (Fin n) :=
+\ind univ.filter (fun i => \FA{} x : Finset (Fin n), (i, x) \NIN{} S)
+\vspace{3pt}
+def dirCount (G : Finset (Fin n \TIMES{} Finset (Fin n))) (i : Fin n) : \NN{} :=
+\ind (univ.filter (fun x : Finset (Fin n) => (i, x) \IN{} G)).card
+\vspace{3pt}
+def DirFunOfLinearForms (G : Finset (Fin n \TIMES{} Finset (Fin n))) (r : \NN{})
+\iind (i : Fin n) : Prop :=
+\ind \EX{} s \LE{} r, \EX{} L : Fin s \TO{} Fin n \TO{} ZMod 2, \EX{} g : (Fin s \TO{} ZMod 2) \TO{} Prop,
+\iind \FA{} x : Finset (Fin n), i \NIN{} x \TO{} ((i, x) \IN{} G \IFF{} g (fun t => linForm (L t) x))
+\vspace{3pt}
+def quadForm (c\ZEROSUB{} : ZMod 2) (c : Fin n \TO{} ZMod 2) (Q : Fin n \TO{} Fin n \TO{} ZMod 2)
+\iind (x : Finset (Fin n)) : ZMod 2 :=
+\ind c\ZEROSUB{} + \SUM{} j \IN{} x, c j + \SUM{} j \IN{} x, \SUM{} k \IN{} x, if j < k then Q j k else 0
+\vspace{3pt}
+def DirQuadratic (G : Finset (Fin n \TIMES{} Finset (Fin n))) (i : Fin n) : Prop :=
+\ind \EX{} (c\ZEROSUB{} : ZMod 2) (c : Fin n \TO{} ZMod 2) (Q : Fin n \TO{} Fin n \TO{} ZMod 2),
+\iind \FA{} x : Finset (Fin n), i \NIN{} x \TO{} ((i, x) \IN{} G \IFF{} quadForm c\ZEROSUB{} c Q x = 1)
+\vspace{3pt}
+def DirFunOfCosets (G : Finset (Fin n \TIMES{} Finset (Fin n))) (k : \NN{})
+\iind (i : Fin n) : Prop :=
+\ind \EX{} m \LE{} k, \EX{} (c : Fin m \TO{} \NN{}) (L : \FA{} t : Fin m, Fin (c t) \TO{} Fin n \TO{} ZMod 2)
+\iind (v : \FA{} t : Fin m, Fin (c t) \TO{} ZMod 2) (g : (Fin m \TO{} Prop) \TO{} Prop),
+\iind \FA{} x : Finset (Fin n), i \NIN{} x \TO{}
+\iind\ind ((i, x) \IN{} G \IFF{} g (fun t => \FA{} u : Fin (c t), linForm (L t u) x = v t u))
+\vspace{3pt}
+noncomputable def fourierCoeff (G : Finset (Fin n \TIMES{} Finset (Fin n))) (i : Fin n)
+\iind (S : Finset (Fin n)) : \RR{} :=
+\ind (\SUM{} x \IN{} (univ.erase i).powerset,
+\iind\ind (if (i, x) \IN{} G then (1 : \RR{}) else 0) * (-1) \caret{} (S \CAP{} x).card) /
+\iind 2 \caret{} (n - 1)
+\vspace{3pt}
+noncomputable def algebraNorm (G : Finset (Fin n \TIMES{} Finset (Fin n)))
+\iind (i : Fin n) : \RR{} :=
+\ind \SUM{} S \IN{} (univ.erase i).powerset, |fourierCoeff G i S|
+\end{leancode}
 The propositions of \texttt{Statements} that this note proves are the following. Here \texttt{IsGreatest s a}
 means that \texttt{a} belongs to \texttt{s} and bounds it from above, and \texttt{2 \caret{} (n + 1) / 3} is
 natural-number division, that is, $\lfloor2^{n+1}/3\rfloor$. In the inequalities, natural numbers such as
 \texttt{n} and \texttt{K} are cast to $\mathbb{R}$, so \texttt{67~/~n} and \texttt{1~/~K} are real divisions, and
-\texttt{\caret{}} with a real exponent is Mathlib's real power \texttt{Real.rpow}.
+\texttt{\caret{}} with a real exponent is Mathlib's real power \texttt{Real.rpow}. \texttt{Real.logb 2} is the
+binary logarithm and \texttt{Real.log} the natural one.
 \begin{leancode}
 def Theorem1 : Prop :=
 \ind \FA{} (n : \NN{}) (a : Fin n \TO{} Fin n \TO{} ZMod 2) (b : Fin n \TO{} ZMod 2),
@@ -858,6 +1102,74 @@ def WeightBlocks\_singleBlockExact : Prop :=
 \iind\ind IsBlockWeightDescription (fun \_ : Fin n => (0 : Fin 1)) H \AND{}
 \iind\ind SquareFree H \AND{} H.card = c\} ((n + 1) * 2 \caret{} (n - 2))
 \end{leancode}
+The propositions of the fourth revision follow. In \texttt{Statements}, \texttt{Spectral\_cosets} is declared
+after \texttt{open scoped Classical in}, which supplies the decidability of its filter predicate.
+\begin{leancode}
+def Theorem5 : Prop :=
+\ind \FA{} (n : \NN{}) (a : Fin n \TO{} Fin n \TO{} ZMod 2) (b : Fin n \TO{} ZMod 2)
+\iind (G : Finset (Fin n \TIMES{} Finset (Fin n))),
+\iind 0 < n \TO{} SquareFree (affineSeed a b) \TO{} affineSeed a b \SUB{} G \TO{} G \SUB{} cubeEdges n \TO{}
+\iind SquareFree G \TO{}
+\iind\ind density G \LE{} 1 / 2 + (emptyDirections (affineSeed a b)).card / (2 * n) +
+\iind\iind (4 * Real.logb 2 n + 11) / n
+\vspace{3pt}
+def Theorem6 : Prop :=
+\ind \FA{} (n : \NN{}) (a : Fin n \TO{} Fin n \TO{} ZMod 2) (b : Fin n \TO{} ZMod 2)
+\iind (G : Finset (Fin n \TIMES{} Finset (Fin n))),
+\iind 0 < n \TO{} SquareFree (affineSeed a b) \TO{} G \SUB{} cubeEdges n \TO{} SquareFree G \TO{}
+\iind \FA{} K : \NN{}, 1 \LE{} K \TO{}
+\iind density G \LE{} 1 / 2 + ((emptyDirections (affineSeed a b)).card + 1) / (2 * n) -
+\iind\ind deletionFraction (affineSeed a b) G +
+\iind\ind Real.sqrt (deletionFraction (affineSeed a b) G) + (2 * K + 1) / n +
+\iind\ind 4 * (1 + deletionFraction (affineSeed a b) G * (n - 1)) / K
+\vspace{3pt}
+def Theorem6\_particular : Prop :=
+\ind \FA{} (n : \NN{}) (a : Fin n \TO{} Fin n \TO{} ZMod 2) (b : Fin n \TO{} ZMod 2)
+\iind (G : Finset (Fin n \TIMES{} Finset (Fin n))),
+\iind 0 < n \TO{} SquareFree (affineSeed a b) \TO{} G \SUB{} cubeEdges n \TO{} SquareFree G \TO{}
+\iind\ind density G \LE{} 1 / 2 + (emptyDirections (affineSeed a b)).card / (2 * n) -
+\iind\iind deletionFraction (affineSeed a b) G +
+\iind\iind 7 * Real.sqrt (deletionFraction (affineSeed a b) G + 1 / n) + 4 / n
+\vspace{3pt}
+def Theorem7\_linearForms : Prop :=
+\ind \FA{} r : \NN{}, \EX{} C : \RR{}, \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))), 0 < n \TO{}
+\iind G \SUB{} cubeEdges n \TO{} SquareFree G \TO{} (\FA{} i, DirFunOfLinearForms G r i) \TO{}
+\iind\ind density G \LE{} 1 / 2 + C / n
+\vspace{3pt}
+def Theorem7\_quadratic : Prop :=
+\ind \FA{} (dim : \NN{} \TO{} \NN{}) (G : \FA{} t, Finset (Fin (dim t) \TIMES{} Finset (Fin (dim t)))),
+\iind Tendsto dim atTop atTop \TO{}
+\iind (\FA{} t, G t \SUB{} cubeEdges (dim t) \AND{} SquareFree (G t) \AND{}
+\iind\ind \FA{} i, DirQuadratic (G t) i) \TO{}
+\iind \FA{} \EPS{} : \RR{}, 0 < \EPS{} \TO{} \FAF{} t in atTop, density (G t) \LE{} 1 / 2 + \EPS{}
+\vspace{3pt}
+def Theorem7\_constantGrowth : Prop :=
+\ind \EX{} c : \RR{}, \FA{} r : \NN{}, 1 \LE{} r \TO{} \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))),
+\iind 0 < n \TO{} G \SUB{} cubeEdges n \TO{} SquareFree G \TO{} (\FA{} i, DirFunOfLinearForms G r i) \TO{}
+\iind\ind density G \LE{} 1 / 2 + (2 : \RR{}) \caret{} (c * r * 2 \caret{} (4 * r)) / n
+\vspace{3pt}
+def Theorem7\_quadraticRate : Prop :=
+\ind \EX{} C : \RR{}, \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))), 2 \LE{} n \TO{}
+\iind G \SUB{} cubeEdges n \TO{} SquareFree G \TO{} (\FA{} i, DirQuadratic G i) \TO{}
+\iind\ind density G \LE{} 1 / 2 + C * Real.log n \caret{} (-(1 / 10 : \RR{}))
+\vspace{3pt}
+def Theorem7\_approximate : Prop :=
+\ind \FA{} (dim : \NN{} \TO{} \NN{}) (G H : \FA{} t, Finset (Fin (dim t) \TIMES{} Finset (Fin (dim t)))),
+\iind Tendsto dim atTop atTop \TO{}
+\iind (\FA{} t, G t \SUB{} cubeEdges (dim t) \AND{} SquareFree (G t) \AND{} H t \SUB{} cubeEdges (dim t) \AND{}
+\iind\ind \FA{} i, DirQuadratic (H t) i) \TO{}
+\iind Tendsto (fun t => (((G t \BS{} H t) \CUP{} (H t \BS{} G t)).card : \RR{}) /
+\iind\iind ((dim t : \RR{}) * 2 \caret{} (dim t - 1)))
+\iind\ind atTop (nhds 0) \TO{}
+\iind \FA{} \EPS{} : \RR{}, 0 < \EPS{} \TO{} \FAF{} t in atTop, density (G t) \LE{} 1 / 2 + \EPS{}
+\vspace{3pt}
+def Spectral\_cosets : Prop :=
+\ind \FA{} (k : \NN{}) (\ETA{} : \RR{}), 0 < \ETA{} \TO{} \EX{} C : \NN{},
+\iind \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))),
+\iind\ind G \SUB{} cubeEdges n \TO{} SquareFree G \TO{}
+\iind\ind (univ.filter (fun i : Fin n => (1 / 2 + \ETA{}) * 2 \caret{} (n - 1) \LE{}
+\iind\iind (dirCount G i : \RR{}) \AND{} DirFunOfCosets G k i)).card \LE{} C
+\end{leancode}
 The theorems, and the definitions and statements behind Proposition~\ref{prop:bridge}, are:
 \begin{leancode}
 theorem layerSeed\_squareFree : Theorem3\_seedSquareFree
@@ -872,6 +1184,15 @@ theorem affine\_stability : Theorem1
 theorem block\_affine\_noDeletions : Theorem4\_noDeletions
 theorem block\_affine\_explicit : Theorem4\_explicit
 theorem block\_affine\_rate : Theorem4\_rate
+theorem general\_affine\_noDeletions : Theorem5
+theorem general\_affine\_stability : Theorem6
+theorem general\_affine\_particular : Theorem6\_particular
+theorem linearForms\_barrier : Theorem7\_linearForms
+theorem linearForms\_constantGrowth : Theorem7\_constantGrowth
+theorem quadratic\_barrier : Theorem7\_quadratic
+theorem quadratic\_rate : Theorem7\_quadraticRate
+theorem quadratic\_approximate : Theorem7\_approximate
+theorem spectral\_cosets : Spectral\_cosets
 \vspace{3pt}
 def toGraph (E : Finset (Fin n \TIMES{} Finset (Fin n))) : SimpleGraph (Finset (Fin n)) :=
 \ind SimpleGraph.fromRel (fun u v => \EX{} e \IN{} E, u = e.2 \AND{} v = insert e.1 e.2)
@@ -963,8 +1284,33 @@ declaration. The audit file also checks that each new theorem has the correspond
 options. \texttt{leanchecker} replays each of them and exits 0.
 \end{itemize}
 
+\paragraph{Fourth revision.}{\raggedright The modules \texttt{SquareFreeAffine}, \texttt{OutCliques},
+\texttt{AffineVariance}, \texttt{GeneralAffineStability}, \texttt{OrderedRamsey}, \texttt{LinearForms},
+\texttt{HeavyDirections}, \texttt{QuadraticBias}, \texttt{QuadraticBarrier}, \texttt{Supersaturation},
+\texttt{QuadraticApproximate}, \texttt{SpectralCosets} and \texttt{SpectralConditional} were added later the same
+day, in commits \texttt{dfdfd4652} to \texttt{56b426b79}; \S15 of \texttt{VERIFY-293.md} records their checks. The
+same commits generalized lemmas of \texttt{BlockingSquares} and \texttt{CompleteBlocks} so that they also serve
+arbitrary affine seeds, and adapted \texttt{AffineStability}, \texttt{BlockAffine} and \texttt{BlockAffineStability}
+to them; the theorems of the earlier revisions keep their types. \texttt{Statements.lean} and \texttt{Seeds.lean}
+are unchanged, so the nine new unconditional theorems prove \texttt{Theorem5}, \texttt{Theorem6},
+\texttt{Theorem6\_particular}, the five \texttt{Theorem7} propositions and \texttt{Spectral\_cosets} exactly as they
+were stated before the proofs were written.\par}
+\begin{itemize}\raggedright
+\item \textbf{Builds.} The build products of the thirteen new and five changed modules were deleted. Then
+\texttt{lake build} compiled each of them from source, in dependency order (exit 0 each), and the default target
+exited 0.
+\item \textbf{Axioms.} The audit was extended to all thirty modules. For each of the $111$ theorems whose axioms it
+prints, among them the twelve new theorems of Table~\ref{tab:barriers}, \texttt{\#print axioms} reports exactly
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A sweep of all $980$ constants of the thirty
+modules finds no other axiom and no \texttt{axiom}, \texttt{opaque}, \texttt{unsafe} or \texttt{partial}
+declaration. The audit file also checks that each new theorem has the corresponding proposition as its type.
+\item \textbf{Source scan and kernel replay.} The eighteen new and changed modules contain none of the tokens listed
+above and set no options. \texttt{leanchecker} replays each of them and exits 0.
+\end{itemize}
+
 \begin{table}[ht]
 \centering
+\small
 \begin{tabular}{@{}lll@{}}
 \toprule
 Lean theorem & Result & Module\\
@@ -978,61 +1324,126 @@ Lean theorem & Result & Module\\
 \texttt{block\_affine\_noDeletions} & Theorem~\ref{thm:blockaffine}(a) & \texttt{BlockAffineStability}\\
 \texttt{block\_affine\_explicit} & Theorem~\ref{thm:blockaffine}(b) & \texttt{BlockAffineStability}\\
 \texttt{block\_affine\_rate} & Theorem~\ref{thm:blockaffine}(c) & \texttt{BlockAffineStability}\\
+\texttt{general\_affine\_noDeletions} & Theorem~\ref{thm:sqfree0} & \texttt{GeneralAffineStability}\\
+\texttt{general\_affine\_stability} & Theorem~\ref{thm:sqfree}(a) & \texttt{GeneralAffineStability}\\
+\texttt{general\_affine\_particular} & Theorem~\ref{thm:sqfree}(b) & \texttt{GeneralAffineStability}\\
+\texttt{linearForms\_barrier} & Theorem~\ref{thm:forms}(a) & \texttt{LinearForms}\\
+\texttt{linearForms\_constantGrowth} & Theorem~\ref{thm:forms}(b) & \texttt{LinearForms}\\
+\texttt{quadratic\_barrier} & Theorem~\ref{thm:forms}(c) & \texttt{QuadraticBarrier}\\
+\texttt{quadratic\_rate} & Theorem~\ref{thm:forms}(d) & \texttt{QuadraticBarrier}\\
+\texttt{quadratic\_approximate} & Theorem~\ref{thm:forms}(e) & \texttt{QuadraticApproximate}\\
 \texttt{weightBlocks\_density} & Theorem~\ref{thm:blocks}(a) & \texttt{WeightBlocksDensity}\\
 \texttt{weightBlocks\_approximate} & Theorem~\ref{thm:blocks}(b) & \texttt{WeightBlocksDensity}\\
 \texttt{weightBlocks\_singleBlockExact} & Theorem~\ref{thm:blocks}(c) & \texttt{WeightBlocksExact}\\
+\texttt{spectral\_cosets} & Theorem~\ref{thm:cosets} & \texttt{SpectralCosets}\\
 \texttt{tournament\_add\_transpose} & Lemma~\ref{lem:rank}, $B+B^{\top}=J+I$ & \texttt{TournamentRank}\\
 \texttt{rank\_allOnes\_add\_one\_ge} & Lemma~\ref{lem:rank}, $\operatorname{rank}(J+I)\ge d-1$ & \texttt{TournamentRank}\\
 \texttt{tournament\_rank\_ge} & Lemma~\ref{lem:rank}, $2\operatorname{rank}B\ge d-1$ & \texttt{TournamentRank}\\
 \texttt{induced\_tournament\_rank\_ge} & Lemma~\ref{lem:rank}, induced tournament & \texttt{TournamentRank}\\
 \texttt{cubeGraph\_adj\_iff} & Proposition~\ref{prop:bridge}(a) & \texttt{C4Free}\\
 \texttt{squareFree\_iff\_cycleGraph\_free} & Proposition~\ref{prop:bridge}(b) & \texttt{C4Free}\\
+\midrule
+\texttt{spectral\_main\_of\_greenSanders} & Proposition~\ref{prop:gs}(a) & \texttt{SpectralConditional}\\
+\texttt{spectral\_bounded\_of\_main} & Proposition~\ref{prop:gs}(b) & \texttt{SpectralConditional}\\
+\texttt{spectral\_linear\_of\_main} & Proposition~\ref{prop:gs}(c) & \texttt{SpectralConditional}\\
 \bottomrule
 \end{tabular}
 \caption{The Lean theorems behind Section~\ref{sec:barriers}. For each of them, \texttt{\#print axioms} reports
-\texttt{[propext, Classical.choice, Quot.sound]}.}
+\texttt{[propext, Classical.choice, Quot.sound]}. The last three are the conditional reductions of
+Proposition~\ref{prop:gs}; their hypotheses are not proved.}
 \label{tab:barriers}
 \end{table}
 
 \paragraph{Trust base.} The barrier theorems are trusted to the extent of the Lean~4 kernel and of the Mathlib
-definitions used in the statements: finite sets, real numbers with their square roots and real powers, filters
-and limits, simple graphs, $\mathbb{F}_2$ as \texttt{ZMod 2}, equivalences, and matrices with their rank. The
-reading of the listed Lean definitions as Definition~\ref{def:seeds}, Theorems~\ref{thm:layer}--\ref{thm:blocks},
-Lemma~\ref{lem:rank} and Proposition~\ref{prop:bridge} is a direct transcription, checked by hand.
+definitions used in the statements: finite sets, real numbers with their square roots, absolute values, logarithms
+and real powers, filters and limits, simple graphs, $\mathbb{F}_2$ as \texttt{ZMod 2}, equivalences, and matrices
+with their rank. The reading of the listed Lean definitions as Definitions~\ref{def:seeds} and~\ref{def:rules},
+Theorems~\ref{thm:layer}--\ref{thm:cosets}, Lemma~\ref{lem:rank} and Propositions~\ref{prop:bridge}
+and~\ref{prop:gs} is a direct transcription, checked by hand.
 
 \subsection{Claims stated in Lean but not proved}\label{sec:open}
 
-\texttt{Statements} also states the remaining barrier claims of the notes as Lean propositions. None of them is
-proved, and this note neither claims nor uses them:
+\texttt{Statements} states three further claims of \texttt{SPECTRAL.md} as Lean propositions:
 \begin{itemize}\raggedright
-\item the unnumbered theorem of \texttt{PROOF.md} on square-free affine seeds without deletions, and its
-Theorem~6 on arbitrary square-free affine seeds (\texttt{Theorem5}, \texttt{Theorem6},
-\texttt{Theorem6\_particular});
-\item Theorem~7, for edge rules given by Boolean functions of boundedly many linear forms or by quadratic
-predicates, with its quantitative and approximate versions (\texttt{Theorem7\_linearForms},
-\texttt{Theorem7\_quadratic}, \texttt{Theorem7\_constantGrowth}, \texttt{Theorem7\_quadraticRate},
-\texttt{Theorem7\_approximate});
-\item the Fourier-spectral barrier of \texttt{SPECTRAL.md} (\texttt{Spectral\_main}, \texttt{Spectral\_bounded},
-\texttt{Spectral\_linear}, \texttt{Spectral\_cosets}).
+\item \texttt{Spectral\_main}: for fixed $M$ and $\eta>0$, at most $C(M,\eta)$ directions $i$ of a square-free
+$G\subseteq Q_n$ satisfy $|G_i|\ge(\frac12+\eta)2^{n-1}$ and $\|G_i\|_A\le M$;
+\item \texttt{Spectral\_bounded}: if $n_t\to\infty$ and all edge rules of the square-free graphs
+$G_t\subseteq Q_{n_t}$ have algebra norm at most $M$, then for every $\varepsilon>0$, eventually
+$\rho(G_t)\le\frac12+\varepsilon$;
+\item \texttt{Spectral\_linear}: for fixed $M$ and $0<\varepsilon<\frac12$, every square-free $G\subseteq Q_n$ with
+$n$ large enough and $\rho(G)\ge\frac12+\varepsilon$ has at least $\frac\varepsilon2n$ directions $i$ with
+$\|G_i\|_A>M$.
 \end{itemize}
-The proofs in the notes use tools that this formalization does not yet provide: the out-clique union bound, and
-pairwise independence with a variance bound over $\mathbb{F}_2$ (the unnumbered theorem and Theorem~6), Ramsey and
-bias lemmas for quadratic forms (Theorem~7) and the quantitative idempotent theorem of Green and Sanders
-(\texttt{SPECTRAL.md}). The finite claims of the pull request
-about hypothetical $683$-edge subgraphs of $\Q$ are not stated in Lean.
+None of them is proved, and none is claimed here. They rest on the quantitative idempotent theorem
+of Green and Sanders \cite{gs-annals,gs-gafa}, which is not in Mathlib. \texttt{SPECTRAL.md} uses it in the
+following form, which we call (GS): for every $M$ there is $k(M)$ such that, for every $n$, every $G\subseteq Q_n$
+and every direction $i$ with $\|G_i\|_A\le M$, the edge rule of $i$ is a Boolean function of membership in $k(M)$
+affine cosets. (By their theorem, a Boolean function of algebra norm at most $M$ is a signed sum of boundedly many
+indicator functions of cosets, and so a function of their membership bits.) Lean proves the reduction of the three
+claims to (GS):
+
+\begin{proposition}[conditional on (GS)]\label{prop:gs}
+\begin{enumerate}
+\item[(a)] (GS) implies \texttt{Spectral\_main}.
+\item[(b)] \texttt{Spectral\_main} implies \texttt{Spectral\_bounded}.
+\item[(c)] \texttt{Spectral\_main} implies \texttt{Spectral\_linear}.
+\end{enumerate}
+\end{proposition}
+
+Part~(a) follows from Theorem~\ref{thm:cosets}. For (b), every direction with at least
+$(\frac12+\frac\varepsilon2)2^{n-1}$ edges is counted by \texttt{Spectral\_main}, so
+$\rho(G)\le\frac12+\frac\varepsilon2+C/n$. For (c), density $\frac12+\varepsilon$ forces at least
+$\frac{3\varepsilon}4n$ directions with at least $(\frac12+\frac\varepsilon4)2^{n-1}$ edges, and at most
+$C(M,\frac\varepsilon4)\le\frac\varepsilon4n$ of them have algebra norm at most $M$. In Lean, (GS) is the proposition
+\texttt{GreenSandersDir} of the module \texttt{SpectralConditional}. It is neither an axiom nor one of the
+\texttt{Statements} propositions: it occurs only as the explicit hypothesis of the theorem for (a). This note proves
+Proposition~\ref{prop:gs}, but neither (GS) nor the three claims:
+\begin{leancode}
+def Spectral\_main : Prop :=
+\ind \FA{} (M \ETA{} : \RR{}), 0 < \ETA{} \TO{} \EX{} C : \NN{},
+\iind \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))),
+\iind\ind G \SUB{} cubeEdges n \TO{} SquareFree G \TO{}
+\iind\ind (univ.filter (fun i : Fin n => (1 / 2 + \ETA{}) * 2 \caret{} (n - 1) \LE{}
+\iind\iind (dirCount G i : \RR{}) \AND{} algebraNorm G i \LE{} M)).card \LE{} C
+\vspace{3pt}
+def Spectral\_bounded : Prop :=
+\ind \FA{} (dim : \NN{} \TO{} \NN{}) (G : \FA{} t, Finset (Fin (dim t) \TIMES{} Finset (Fin (dim t)))) (M : \RR{}),
+\iind Tendsto dim atTop atTop \TO{}
+\iind (\FA{} t, G t \SUB{} cubeEdges (dim t) \AND{} SquareFree (G t) \AND{}
+\iind\ind \FA{} i, algebraNorm (G t) i \LE{} M) \TO{}
+\iind \FA{} \EPS{} : \RR{}, 0 < \EPS{} \TO{} \FAF{} t in atTop, density (G t) \LE{} 1 / 2 + \EPS{}
+\vspace{3pt}
+def Spectral\_linear : Prop :=
+\ind \FA{} (M \EPS{} : \RR{}), 0 < \EPS{} \TO{} \EPS{} < 1 / 2 \TO{} \EX{} N : \NN{},
+\iind \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))),
+\iind N \LE{} n \TO{} G \SUB{} cubeEdges n \TO{} SquareFree G \TO{} 1 / 2 + \EPS{} \LE{} density G \TO{}
+\iind \EPS{} / 2 * n \LE{} ((univ.filter (fun i : Fin n => M < algebraNorm G i)).card : \RR{})
+\vspace{3pt}
+def GreenSandersDir : Prop :=
+\ind \FA{} M : \RR{}, \EX{} k : \NN{}, \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))) (i : Fin n),
+\iind algebraNorm G i \LE{} M \TO{} DirFunOfCosets G k i
+\vspace{3pt}
+theorem spectral\_main\_of\_greenSanders (hGS : GreenSandersDir) : Spectral\_main
+theorem spectral\_bounded\_of\_main (hmain : Spectral\_main) : Spectral\_bounded
+theorem spectral\_linear\_of\_main (hmain : Spectral\_main) : Spectral\_linear
+\end{leancode}
+The finite claims of the pull request about hypothetical $683$-edge subgraphs of $\Q$ are not stated in Lean.
 
 \section{Scope}\label{sec:scope}
 
 This note proves two things. First, it proves the existence of three explicit, pairwise non-isomorphic,
 non-odd-square $C_4$-free subgraphs of $\Q$ with $682$ edges, with the properties stated in
-Theorems~\ref{thm:base} and~\ref{thm:variants}. Second, it proves the five barrier theorems of
-Section~\ref{sec:barriers} (Theorems~\ref{thm:layer}--\ref{thm:blocks}), Lemma~\ref{lem:rank} and
-Proposition~\ref{prop:bridge}, in every dimension. It does \emph{not} decide whether $\ex(\Q,C_4)$ is $682$ or $683$, and it proves no upper bound on
-$\ex(\Q,C_4)$. It does not settle the asymptotic question of Erd\H{o}s \#86. The barriers concern graphs that are
-close to an alternating-layer seed, to the affine seed of a tournament, to a block-affine seed or to a block
-Hamming-weight description, or that contain the affine seed of a transitive tournament, not general $C_4$-free
-graphs. The claims listed in Section~\ref{sec:open} and the finite $683$-edge exclusions of pull request \#293 are
-not claimed.
+Theorems~\ref{thm:base} and~\ref{thm:variants}. Second, it proves the nine barrier theorems of
+Section~\ref{sec:barriers} (Theorems~\ref{thm:layer}--\ref{thm:cosets}), Lemma~\ref{lem:rank} and
+Proposition~\ref{prop:bridge}, in every dimension, and the conditional Proposition~\ref{prop:gs}. It does
+\emph{not} decide whether $\ex(\Q,C_4)$ is $682$ or $683$, and it proves no upper bound on $\ex(\Q,C_4)$. It does not
+settle the asymptotic question of Erd\H{o}s \#86. The barriers concern special graphs, not general $C_4$-free graphs:
+graphs that are close to an alternating-layer seed, to the affine seed of a tournament, to a block-affine seed, to
+a square-free affine seed with $o(n)$ identically empty directions, to a block Hamming-weight description or to a
+graph with quadratic edge rules; graphs that contain the affine seed of a transitive tournament; graphs whose edge
+rules are Boolean functions of boundedly many linear forms; and directions whose edge rules are Boolean functions of
+membership in boundedly many affine cosets. The claims listed in Section~\ref{sec:open}, the statement (GS) and the
+finite $683$-edge exclusions of pull request \#293 are not claimed.
 The note does not claim that the graphs of Section~\ref{sec:results} are the first non-odd-square $682$-edge
 examples. It makes no priority claim for the barrier theorems, which come from the research notes of the pull
 request.
@@ -1048,6 +1459,14 @@ computational structure}, arXiv:2603.29127v5, 2026.
 \bibitem{zhou}
 Z.~Zhou, H.~Ma, R.~Yang, T.~Ren, K.~Yang and S.~Li, \emph{The extremal number $\ex(Q_7,C_4)$ and further bounds for
 $C_4$-free hypercube subgraphs}, arXiv:2611.27284v2, 2026.
+
+\bibitem{gs-annals}
+B.~Green and T.~Sanders, \emph{A quantitative version of the idempotent theorem in harmonic analysis}, Ann.\ of
+Math.\ (2) 168 (2008), 1025--1054.
+
+\bibitem{gs-gafa}
+B.~Green and T.~Sanders, \emph{Boolean functions with small spectral norm}, Geom.\ Funct.\ Anal.\ 18 (2008),
+144--162; arXiv:math/0605524.
 
 \bibitem{lean4}
 L.~de Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: Automated Deduction --
