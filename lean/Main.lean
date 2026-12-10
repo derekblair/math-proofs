@@ -22,6 +22,8 @@ import MathProofs.Erdos86.Barriers.SquareFreeAffine
 import MathProofs.Erdos86.Barriers.OutCliques
 import MathProofs.Erdos86.Barriers.AffineVariance
 import MathProofs.Erdos86.Barriers.GeneralAffineStability
+import MathProofs.Erdos86.Barriers.OrderedRamsey
+import MathProofs.Erdos86.Barriers.LinearForms
 
 def main : IO Unit :=
   IO.println "Mathproofs: Erdős–Straus formalizations (ESIdentity, ESBarrier)."
