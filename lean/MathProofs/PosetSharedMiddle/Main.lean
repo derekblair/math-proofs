@@ -53,8 +53,9 @@ The statements are in `Statement.lean`.
   lemma of Kahn and Saks for posets is proved from the Kahn–Saks inequality
   (`ksPacking_of_logConcave`, `ACPP/Packing.lean`): [FT93, Lemma 2.3], the linear
   inequality (2.5) of [BFT95], is proved outright (`pairSeq_succ_le_add`, `ACPP/Lemma23.lean`),
-  and [BFT95, Lemma 2.2], false as printed, is proved for sequences satisfying (2.5) and
-  (2.6) from `i = 1` (`IsPacked.seqHeight_le_of_isLCSeq`, `ACPP/PackingSeq.lean`).
+  and the comparison of heights in [BFT95, Lemma 2.2], which is false as printed, is proved
+  for sequences satisfying (2.5) and (2.6) from `i = 1` (`IsPacked.seqHeight_le_of_isLCSeq`,
+  `ACPP/PackingSeq.lean`).
 
 `Headline` itself is not proved here. What remains are two published theorems, cited inside
 the proofs above and not formalized here (`ACPP/Defs.lean`): Lemma 2.1 of ACPP v2

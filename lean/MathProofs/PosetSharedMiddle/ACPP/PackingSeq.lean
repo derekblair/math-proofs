@@ -4,14 +4,17 @@ import MathProofs.PosetSharedMiddle.ACPP.LogConcave
 /-!
 # The packing lemma for sequences
 
-[BFT95, Lemma 2.2] ([KS84, §3]): a pair of sequences satisfying [BFT95, (2.1)–(2.6)] has
-height at least that of the packed pair with the same `B = ∑ b_i` and `θ = b₁/B`. Read
-literally, with (2.5)–(2.6) only for `i ≥ 2`, the statement is false (see `KSPacking`). It is
-proved here, for finitely supported sequences, with the log-concavity (2.6) from `i = 1`, as
-[FT93, Thm 2.4] states it, and the linear inequality (2.5) `a_{i+1} ≤ a_i + a_{i+2}` from
-`i = 1`, as [FT93, Lemma 2.3] states it, required for `a` only
-(`IsPacked.seqHeight_le_of_isLCSeq`). [BFT95] takes Lemma 2.2 from [KS84] without proof;
-[KS84] was not consulted, and the proof here was written without it.
+[BFT95, Lemma 2.2] ([KS84, §3]): for a pair of sequences satisfying [BFT95, (2.1)–(2.6)]
+there is a packed pair with the same `B = ∑ b_i` and `θ = b₁/B` and height no greater. Read
+literally, with (2.5)–(2.6) only for `i ≥ 2`, the statement is false (see `KSPacking`). With
+the log-concavity (2.6) from `i = 1`, as [FT93, Thm 2.4] states it, and the linear inequality
+(2.5) `a_{i+1} ≤ a_i + a_{i+2}` from `i = 1`, as [FT93, Lemma 2.3] states it, required for `a`
+only, the comparison of heights is proved here for finitely supported sequences: every packed
+pair with these parameters has height at most that of the sequences
+(`IsPacked.seqHeight_le_of_isLCSeq`). A packed pair exists when `B(1 + 2θ) ≤ 1`
+(`exists_isPacked`, with `exists_packLevel`), for instance when `B ≤ 1/3`. [BFT95] takes
+Lemma 2.2 from [KS84] without proof; [KS84] was not consulted, and the proof here was written
+without it.
 
 * `exists_isPacked`: every `(q, u)` on a level has a packed pair, the converse of
   `IsPacked.exists_level`.

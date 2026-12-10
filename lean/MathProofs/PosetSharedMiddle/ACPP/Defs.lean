@@ -217,9 +217,9 @@ sequence statement is false (`VERIFY-318.md`, Part III, gives a sequence with `B
 `b₁/B = 1/2` and height `0 < H(1/4, 1/2) = 47/32`); for the sequences of a poset, (2.6) also
 holds at `i = 1` ([KS84]; [FT93, Thm. 2.4]), which excludes that sequence. Stated for
 `B ≤ 67/242`, the range of ACPP v2, Appendix A ([BFT95] allows `B ≤ 1/3`). It is proved here
-from `KSLogConcave` (`ksPacking_of_logConcave`, `Packing.lean`), through Lemma 2.2 for
-sequences with (2.5) and (2.6) from `i = 1` (`IsPacked.seqHeight_le_of_isLCSeq`,
-`PackingSeq.lean`). -/
+from `KSLogConcave` (`ksPacking_of_logConcave`, `Packing.lean`), through the comparison of
+heights in Lemma 2.2, for sequences with (2.5) and (2.6) from `i = 1`
+(`IsPacked.seqHeight_le_of_isLCSeq`, `PackingSeq.lean`). -/
 def KSPacking : Prop :=
   ∀ (β : Type) [PartialOrder β] [Fintype β] (x y : β), Incomp x y →
     (prob fun L : LinExt β => L.Before y x) ≤ 67 / 242 →
