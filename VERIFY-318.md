@@ -7,7 +7,7 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 | Date | Lane | Head examined | Verdict |
 |---|---|---|---|
 | 2026-12-09 | `math-verify-318` | `3c244ca7e` | **FAIL headline bar.** The lane brief of `math-formalize-318` summarizes the result as: "3 Lean files hold numerical ingredients only, no poset margin statement; builds/axioms/PDF passed." That lane's own report was never committed: no `VERIFY-318.md` existed on any ref on 2026-12-10. So this one-line summary is the only record of it, and it is kept here unchanged. |
-| 2026-12-10 | `math-formalize-318` | the commit adding this file; Lean modules as of `212e94b78` | **PARTIAL.** The definitions and the headline statement are in Lean. All four new ingredients of the PR are kernel-checked: the shared middle-anchor budget, the marked-path bound, the first-vertex bound and the margin arithmetic. So is the reduction `ACPPParametric → Headline`. The headline itself is **not** proved: it rests on `ACPPParametric`, the unformalized argument of Aires–Chan–Pak–Panova v2, §§2–4, stated in Lean as an explicit hypothesis (§7). Report: Part I. |
+| 2026-12-10 | `math-formalize-318` | Lean modules as of the third lane commit (§I) | **PARTIAL.** The definitions and the headline statement are in Lean. All four new ingredients of the PR are kernel-checked: the shared middle-anchor budget, the marked-path bound, the first-vertex bound and the margin arithmetic. So is the reduction `ACPPParametric → Headline`. The headline itself is **not** proved: it rests on `ACPPParametric`, the unformalized argument of Aires–Chan–Pak–Panova v2, §§2–4, stated in Lean as an explicit hypothesis (§I.13). Report: Part I. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
 
@@ -22,9 +22,15 @@ The 2026-12-09 FAIL concerned the state before this lane: three standalone files
 - **Start.** PR #318 at head `3c244ca7e9c34b3a249ff00818b144166966a4fd`, fetched and confirmed (draft, open, base `master`). Worktree `worktrees/math-formalize-318`, detached at that commit.
 - **Lane commits.**
   - `212e94b78`: the Lean development and its import, and the move of #122's file.
-  - The next commit: this report, `lean/docs/poset-shared-middle-budget.md`, the preprint and the `CONTENTS.md` entry.
-  - A last commit records the CI runs of that commit (§I.8). It changes only this file.
-- **Toolchain.** `lean/lean-toolchain` is `leanprover/lean4:v4.35.0`; the binary reports `Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)`. Mathlib is at `56a005855ea17e0b0958f73ec801ae140b0a1679`, per `lean/lake-manifest.json`. Nothing was installed and no pin was changed. Modules were built one at a time under `systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0`; the largest RSS was 3.4 GB.
+  - `7f5625702`: this report, `lean/docs/poset-shared-middle-budget.md`, the preprint and the `CONTENTS.md` entry.
+  - The third commit tidies `Chain.lean` and `Imposed.lean` without changing any statement or proof step:
+    - `variable [Fintype α] in` replaces an `omit`/`variable` pair;
+    - one docstring cited a nonexistent lemma name;
+    - one docstring's indexing now matches the statement.
+
+    The audit and replay numbers below are for these final sources.
+  - A last commit records the CI runs (§I.8). It changes only this file.
+- **Toolchain.** `lean/lean-toolchain` is `leanprover/lean4:v4.35.0`; the binary reports `Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)`. Mathlib is at `56a005855ea17e0b0958f73ec801ae140b0a1679`, per `lean/lake-manifest.json`. Nothing was installed and no pin was changed. Modules were built one at a time under `systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0`; the largest RSS was 3.40 GB.
 
 ## Verdict: PARTIAL
 
@@ -40,7 +46,7 @@ The 2026-12-09 FAIL concerned the state before this lane: three standalone files
 
 `components` bundles the first four rows. Every theorem listed in §I.4 depends only on `propext`, `Classical.choice` and `Quot.sound`; `F_four` depends on no axioms. The development contains no `sorry`, `admit`, `native_decide`, `axiom`, `opaque`, `implemented_by` or `extern` (§I.5).
 
-**Not proved:** `Headline`, i.e. `δ(P) > (5−√5)/10 + 1/(12F(D))` for every finite non-chain poset of range at most `D ≥ 4`. The exact gap is `ACPPParametric` (§7).
+**Not proved:** `Headline`, i.e. `δ(P) > (5−√5)/10 + 1/(12F(D))` for every finite non-chain poset of range at most `D ≥ 4`. The exact gap is `ACPPParametric` (§I.13).
 
 ## I.1 Statement fidelity
 
@@ -124,20 +130,20 @@ LEAN_PATH=<toolchain lib>:<pinned Mathlib and dependency oleans>:$FRESH \
 
 | Module | exit | wall | max RSS | source SHA-256 (prefix) |
 |---|---|---|---|---|
-| `MathProofs/PosetPairShuffle` | 0 | 1.81 s | 3.40 GB | `00b4895d1f46c3ff` |
-| `PosetSharedMiddle/Statement` | 0 | 0.87 s | 2.11 GB | `95ef323ddb1c4031` |
-| `PosetSharedMiddle/Extension` | 0 | 1.27 s | 3.36 GB | `6aaeafaba8286c13` |
-| `PosetSharedMiddle/Imposed` | 0 | 1.41 s | 3.35 GB | `d4d44d35971d3e5b` |
-| `PosetSharedMiddle/Chain` | 0 | 1.75 s | 3.37 GB | `688114dafcfe5e58` |
-| `PosetSharedMiddle/Binomial` | 0 | 1.29 s | 2.20 GB | `98e46d8e4a20641b` |
-| `PosetSharedMiddle/SharedMiddle` | 0 | 1.26 s | 3.34 GB | `bf455cee747e1ace` |
-| `PosetSharedMiddle/MarkedPath` | 0 | 1.35 s | 3.38 GB | `cbd24ec039422490` |
-| `PosetSharedMiddle/FirstVertex` | 0 | 1.24 s | 3.35 GB | `805184897e068ea1` |
-| `PosetSharedMiddle/Margin` | 0 | 0.95 s | 2.19 GB | `142e6d9d1300d0d0` |
-| `PosetSharedMiddle/Balance` | 0 | 1.25 s | 3.36 GB | `c37db6d06b264720` |
-| `PosetSharedMiddle/Main` | 0 | 1.20 s | 3.35 GB | `63af53fd38f96032` |
+| `MathProofs/PosetPairShuffle` | 0 | 13.63 s | 3.39 GB | `00b4895d1f46c3ff` |
+| `PosetSharedMiddle/Statement` | 0 | 0.92 s | 2.13 GB | `95ef323ddb1c4031` |
+| `PosetSharedMiddle/Extension` | 0 | 1.18 s | 3.39 GB | `6aaeafaba8286c13` |
+| `PosetSharedMiddle/Imposed` | 0 | 1.28 s | 3.38 GB | `cbda6f0724a27dbb` |
+| `PosetSharedMiddle/Chain` | 0 | 1.68 s | 3.40 GB | `85f9ab35613e2537` |
+| `PosetSharedMiddle/Binomial` | 0 | 1.23 s | 2.23 GB | `98e46d8e4a20641b` |
+| `PosetSharedMiddle/SharedMiddle` | 0 | 1.21 s | 3.37 GB | `bf455cee747e1ace` |
+| `PosetSharedMiddle/MarkedPath` | 0 | 1.30 s | 3.40 GB | `cbd24ec039422490` |
+| `PosetSharedMiddle/FirstVertex` | 0 | 1.16 s | 3.38 GB | `805184897e068ea1` |
+| `PosetSharedMiddle/Margin` | 0 | 0.96 s | 2.22 GB | `142e6d9d1300d0d0` |
+| `PosetSharedMiddle/Balance` | 0 | 1.18 s | 3.39 GB | `c37db6d06b264720` |
+| `PosetSharedMiddle/Main` | 0 | 1.15 s | 3.37 GB | `63af53fd38f96032` |
 
-No module printed any message. The aggregate root `lean/Mathproofs.lean` changed by one import line (§I.9). It was not rebuilt locally, because that would rebuild the whole library; CI builds it (§I.8).
+No module printed any message. The first run took 13.6 s instead of about 1 s because the cache was cold on a shared machine. The sources at `212e94b78` gave the same result: every module exited 0, with the same RSS range. The aggregate root `lean/Mathproofs.lean` changed by one import line (§I.9). It was not rebuilt locally, because that would rebuild the whole library; CI builds it (§I.8).
 
 ## I.4 Axiom audit
 
@@ -195,19 +201,19 @@ PATH=$TC/bin:$PATH LEAN_PATH=<toolchain lib>:<dependency oleans>:$FRESH \
 
 | Module | exit | wall | max RSS |
 |---|---|---|---|
-| `MathProofs.PosetPairShuffle` | 0 | 1.83 s | 2.95 GB |
-| `MathProofs.PosetSharedMiddle.Statement` | 0 | 1.06 s | 1.80 GB |
-| `MathProofs.PosetSharedMiddle.Extension` | 0 | 1.71 s | 2.94 GB |
-| `MathProofs.PosetSharedMiddle.Imposed` | 0 | 1.45 s | 2.94 GB |
-| `MathProofs.PosetSharedMiddle.Chain` | 0 | 1.43 s | 2.95 GB |
-| `MathProofs.PosetSharedMiddle.Binomial` | 0 | 1.19 s | 1.86 GB |
-| `MathProofs.PosetSharedMiddle.SharedMiddle` | 0 | 1.53 s | 2.94 GB |
-| `MathProofs.PosetSharedMiddle.MarkedPath` | 0 | 1.45 s | 2.94 GB |
-| `MathProofs.PosetSharedMiddle.FirstVertex` | 0 | 1.38 s | 2.94 GB |
-| `MathProofs.PosetSharedMiddle.Margin` | 0 | 1.06 s | 1.86 GB |
-| `MathProofs.PosetSharedMiddle.Balance` | 0 | 1.29 s | 2.94 GB |
-| `MathProofs.PosetSharedMiddle.Main` | 0 | 1.27 s | 2.94 GB |
-| `MathProofs.PosetSharedMiddle.NoSuchModule` (control) | 1 | 0.53 s | 0.13 GB |
+| `MathProofs.PosetPairShuffle` | 0 | 1.81 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Statement` | 0 | 0.97 s | 1.83 GB |
+| `MathProofs.PosetSharedMiddle.Extension` | 0 | 1.23 s | 2.96 GB |
+| `MathProofs.PosetSharedMiddle.Imposed` | 0 | 1.24 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Chain` | 0 | 1.25 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.Binomial` | 0 | 1.11 s | 1.88 GB |
+| `MathProofs.PosetSharedMiddle.SharedMiddle` | 0 | 1.23 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.MarkedPath` | 0 | 1.22 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.FirstVertex` | 0 | 1.21 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Margin` | 0 | 1.00 s | 1.88 GB |
+| `MathProofs.PosetSharedMiddle.Balance` | 0 | 1.21 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Main` | 0 | 1.22 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.NoSuchModule` (control) | 1 | 0.52 s | 0.13 GB |
 
 The control prints `uncaught exception: Could not find any oleans for: MathProofs.PosetSharedMiddle.NoSuchModule`.
 

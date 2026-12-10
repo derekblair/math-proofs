@@ -3,15 +3,15 @@ import MathProofs.PosetSharedMiddle.Imposed
 /-!
 # Imposing a chain of comparisons: the charge bound
 
-Let `a₀, a₁, …, a_k` be anchors in a finite poset such that `a₀ ≺ a₁ ≺ ⋯ ≺ a_k` is
-feasible. PR #318 imposes the comparisons `aᵢ ≺ aᵢ₊₁` from left to right and applies
+Let `a₀, a₁, …, a_{k-1}` (a list of length `k`) be anchors in a finite poset such that
+`a₀ ≺ a₁ ≺ ⋯ ≺ a_{k-1}` is feasible. PR #318 imposes the comparisons `aᵢ ≺ aᵢ₊₁` from left to right and applies
 the directional bound of PR #122 at each step, in the closure of the comparisons imposed
 so far. The step `aᵢ ≺ aᵢ₊₁` charges its upper group to `aᵢ` (`oᵢ`, "out") and its lower
 group to `aᵢ₊₁` (`nᵢ₊₁`, "in").
 
 `chain_count` is the resulting inequality:
 
-  `#ext ≤ #{a₀ ≺ ⋯ ≺ a_k} · ∏_{i<k} C(oᵢ + nᵢ₊₁, nᵢ₊₁)`,  with `nᵢ + oᵢ ≤ π(aᵢ)`.
+  `#ext ≤ #{a₀ ≺ ⋯ ≺ a_{k-1}} · ∏_{i<k-1} C(oᵢ + nᵢ₊₁, nᵢ₊₁)`,  with `nᵢ + oᵢ ≤ π(aᵢ)`.
 
 The budget `nᵢ + oᵢ ≤ π(aᵢ)` holds for an interior anchor because the incoming group lies
 below `aᵢ` once `aᵢ₋₁ ≺ aᵢ` is imposed. The outgoing group must still be incomparable with
@@ -51,8 +51,7 @@ theorem groupB_le_incomp {a b z : α} (hba : ¬ b ≤ a) (hab : ¬ a < b) (hz : 
     · exact hzb hlt
     · exact hba hza.le
 
-omit [PartialOrder α] in
-variable [PartialOrder α] [Fintype α] in
+variable [Fintype α] in
 theorem card_groupA_le {a b : α} (hba : ¬ b ≤ a) (hab : ¬ a < b) :
     Nat.card {z : α // groupA b a z} ≤ incompDeg a := by
   unfold incompDeg
@@ -62,8 +61,7 @@ theorem card_groupA_le {a b : α} (hba : ¬ b ≤ a) (hab : ¬ a < b) :
   have e' := congrArg Subtype.val e
   exact Subtype.ext e'
 
-omit [PartialOrder α] in
-variable [PartialOrder α] [Fintype α] in
+variable [Fintype α] in
 theorem card_groupB_le {a b : α} (hba : ¬ b ≤ a) (hab : ¬ a < b) :
     Nat.card {z : α // groupB b a z} ≤ Nat.card {w : α // w ≤ a ∧ Incomp b w} := by
   refine Nat.card_le_card_of_injective

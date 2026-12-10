@@ -9,8 +9,8 @@ transitively:
   `z ≤ w` in the new order iff `z ≤ w`, or `z ≤ a` and `b ≤ w`.
 
 This is the closure `Q` of PR #318's proof. Its linear extensions are exactly the linear
-extensions of `α` in which `a` comes before `b` (`down`, `down_injective`,
-`exists_down_iff`). Imposing a comparison removes incomparabilities and creates none
+extensions of `α` in which `a` comes before `b` (`down`, `lift`, `down_lift`,
+`card_imposed_eq`). Imposing a comparison removes incomparabilities and creates none
 (`incomp_of_up`). For the element `b`, every element below `a` that was incomparable
 with `b` becomes comparable with it (`incompDeg_up_b_add_le`).
 -/
