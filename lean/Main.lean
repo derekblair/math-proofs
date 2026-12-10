@@ -11,6 +11,9 @@ import MathProofs.Erdos86.Barriers.WeightBlocksDensity
 import MathProofs.Erdos86.Barriers.C4Free
 import MathProofs.Erdos86.Barriers.TransitiveExact
 import MathProofs.Erdos86.Barriers.TournamentRank
+import MathProofs.Erdos86.Barriers.AffineCounting
+import MathProofs.Erdos86.Barriers.TournamentCounting
+import MathProofs.Erdos86.Barriers.AffineStability
 
 def main : IO Unit :=
   IO.println "Mathproofs: Erdős–Straus formalizations (ESIdentity, ESBarrier)."
