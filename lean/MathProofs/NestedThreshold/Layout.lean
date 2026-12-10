@@ -24,8 +24,8 @@ layout is a threshold vector `k` together with the number `w T` of sites of each
 full domain, and `f` is the number of site outages tolerated in addition to one domain
 outage. `k i + k j - min (s i j) (min (k i) (k j))` is the least number of sites that hold
 `k i` positions of `i` and `k j` positions of `j` (given `k i ≤ n i` and `k j ≤ n j`).
-That these two conditions are exactly privacy and recovery for nested perfect threshold
-sharing is the modelling step of the preprint; this file starts from the conditions.
+`Placement` proves that these conditions are exactly privacy and recovery of the access
+structure on actual sites (`Placement.layout_admissible`).
 
 The section `Expansion` writes every count as an explicit sum over the sixteen site types,
 and `occupancy_sum` sums the per-site `occupancy` inequality of `Envelope` over all sites.
