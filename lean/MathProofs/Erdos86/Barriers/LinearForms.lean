@@ -8,8 +8,9 @@ import MathProofs.Erdos86.Barriers.TransitiveExact
 Theorem7_constantGrowth` prove the `Statements.lean` propositions as stated there. Let `G ⊆ Q_n` be
 square-free, with every direction retaining its edges by a Boolean function of at most `r` linear
 forms of the vertex bits. Call direction `i` dense if it retains more than half its edges. Fewer
-than `D_r = (4^r + 1)^{4^r (2^r + 2) + 1}` directions are dense (`card_dense_lt`), so
-`ρ(G) ≤ 1/2 + D_r/n`, and `D_r ≤ 2^{9 r 2^{4r}}` for `r ≥ 1`.
+than `D_r = (4^r + 1)^{4^r (2^r + 2) + 1}` (`denseBound`) directions are dense (`card_dense_lt`),
+so `ρ(G) ≤ 1/2 + D_r/n`, and `D_r ≤ 2^{9 r 2^{4r}}` for `r ≥ 1`. The count holds for any set of
+dense directions with normal forms (`card_lt_of_isRep`); `QuadraticBarrier` uses this.
 
 * Normal form (`exists_isRep`): pad to exactly `r` forms `L_i` and zero their column `i`. Then
   the edge `(i, x)` is retained iff `g_i(L_i x)` for a Boolean function `g_i` on `F₂^r`, and the
@@ -116,6 +117,13 @@ theorem notMem_flip {a c : Fin n} {u : Finset (Fin n)} (hac : a ≠ c) (ha : a �
     a ∉ flipCoord c u :=
   fun h => ha ((mem_flip_of_ne hac u).1 h)
 
+/-- Flipping bit `k` does not change the vertex with bit `k` cleared. -/
+theorem erase_flipCoord (k : Fin n) (x : Finset (Fin n)) : (flipCoord k x).erase k = x.erase k := by
+  ext j
+  by_cases hj : j = k
+  · simp [hj]
+  · simp [mem_erase, hj, mem_flip_of_ne hj]
+
 /-! ### Normal form -/
 
 /-- Direction `i` of `G` retains the edge `(i, x)` iff `g(L x)`, and `L` has zero column `i`. -/
@@ -142,34 +150,35 @@ theorem exists_isRep {G : Finset (Fin n × Finset (Fin n))} {i : Fin n}
     have hki : k ≠ i := fun h => hx (h ▸ hk)
     simp [hki]
 
+/-- For a property invariant under flipping bit `k`, half the vertices with it avoid bit `k`. -/
+theorem card_filter_eq_two_mul_of_flip {k : Fin n} (P : Finset (Fin n) → Prop) [DecidablePred P]
+    (hP : ∀ x, P (flipCoord k x) ↔ P x) :
+    (univ.filter P).card = 2 * (univ.filter fun x : Finset (Fin n) => k ∉ x ∧ P x).card := by
+  have hC : (univ.filter fun x : Finset (Fin n) => k ∈ x ∧ P x).card =
+      (univ.filter fun x : Finset (Fin n) => k ∉ x ∧ P x).card := by
+    refine card_nbij' (flipCoord k) (flipCoord k) (fun x hx => ?_) (fun x hx => ?_)
+      (fun x _ => flip_flip k x) (fun x _ => flip_flip k x)
+    · rw [mem_coe, mem_filter] at hx ⊢
+      exact ⟨mem_univ _, fun h => (mem_flip_self k x).1 h hx.2.1, (hP x).2 hx.2.2⟩
+    · rw [mem_coe, mem_filter] at hx ⊢
+      exact ⟨mem_univ _, (mem_flip_self k x).2 hx.2.1, (hP x).2 hx.2.2⟩
+  have hsplit : univ.filter P = (univ.filter fun x : Finset (Fin n) => k ∉ x ∧ P x) ∪
+      (univ.filter fun x : Finset (Fin n) => k ∈ x ∧ P x) := by
+    ext x
+    simp only [mem_filter, mem_univ, true_and, mem_union]
+    tauto
+  have hdisj : Disjoint (univ.filter fun x : Finset (Fin n) => k ∉ x ∧ P x)
+      (univ.filter fun x : Finset (Fin n) => k ∈ x ∧ P x) := by
+    rw [disjoint_filter]
+    exact fun x _ h1 h2 => h1.1 h2.1
+  rw [hsplit, card_union_of_disjoint hdisj, hC, two_mul]
+
 /-- With zero column `k`, half the vertices where `g(L x)` holds avoid bit `k`. -/
 theorem card_filter_eq_two_mul {L : Fin r → Fin n → ZMod 2} {k : Fin n} (hk : col L k = 0)
     (g : (Fin r → ZMod 2) → Bool) :
     (univ.filter fun x : Finset (Fin n) => g (state L x) = true).card =
-      2 * (univ.filter fun x : Finset (Fin n) => k ∉ x ∧ g (state L x) = true).card := by
-  have hC : (univ.filter fun x : Finset (Fin n) => k ∈ x ∧ g (state L x) = true).card =
-      (univ.filter fun x : Finset (Fin n) => k ∉ x ∧ g (state L x) = true).card := by
-    refine card_nbij' (flipCoord k) (flipCoord k) (fun x hx => ?_) (fun x hx => ?_)
-      (fun x _ => flip_flip k x) (fun x _ => flip_flip k x)
-    · rw [mem_coe, mem_filter] at hx ⊢
-      refine ⟨mem_univ _, fun h => (mem_flip_self k x).1 h hx.2.1, ?_⟩
-      rw [state_flip, hk, add_zero]
-      exact hx.2.2
-    · rw [mem_coe, mem_filter] at hx ⊢
-      refine ⟨mem_univ _, (mem_flip_self k x).2 hx.2.1, ?_⟩
-      rw [state_flip, hk, add_zero]
-      exact hx.2.2
-  have hsplit : (univ.filter fun x : Finset (Fin n) => g (state L x) = true) =
-      (univ.filter fun x : Finset (Fin n) => k ∉ x ∧ g (state L x) = true) ∪
-        (univ.filter fun x : Finset (Fin n) => k ∈ x ∧ g (state L x) = true) := by
-    ext x
-    simp only [mem_filter, mem_univ, true_and, mem_union]
-    tauto
-  have hdisj : Disjoint (univ.filter fun x : Finset (Fin n) => k ∉ x ∧ g (state L x) = true)
-      (univ.filter fun x : Finset (Fin n) => k ∈ x ∧ g (state L x) = true) := by
-    rw [disjoint_filter]
-    exact fun x _ h1 h2 => h1.1 h2.1
-  rw [hsplit, card_union_of_disjoint hdisj, hC, two_mul]
+      2 * (univ.filter fun x : Finset (Fin n) => k ∉ x ∧ g (state L x) = true).card :=
+  card_filter_eq_two_mul_of_flip _ fun x => by rw [state_flip, hk, add_zero]
 
 /-- In a subgraph of `Q_n`, a direction with a normal form retains its edges at half the vertices
 where `g(L x)` holds. -/
@@ -479,29 +488,43 @@ theorem card_le_of_homogeneous {G : Finset (Fin n × Finset (Fin n))} (hsf : Squ
     (hhom i hiI j hjI hij).1 (hhom i hiI j hjI hij).2 (hhom p hp i hiI hpi).2
     (hhom i hiI q hq hiq).1 (hhom p hp j hjI hpj).2 (hhom j hjI q hq hjq).1 hzi.2 hzj.2
 
+/-- The bound `D_r = (4^r + 1)^{4^r (2^r + 2) + 1}` on the dense directions given by `r`
+linear forms. -/
+def denseBound (r : ℕ) : ℕ :=
+  (4 ^ r + 1) ^ (4 ^ r * (2 ^ r + 2) + 1)
+
 /-- The directions of `G` retaining more than half their edges. -/
 def denseDirs (G : Finset (Fin n × Finset (Fin n))) : Finset (Fin n) :=
   univ.filter fun k => 2 ^ n < 4 * (univ.filter fun x : Finset (Fin n) => (k, x) ∈ G).card
+
+/-- **Dense directions.** Fewer than `(4^r + 1)^{4^r (2^r + 2) + 1}` dense directions of a
+square-free `G ⊆ Q_n` have normal forms with `r` linear forms. -/
+theorem card_lt_of_isRep {G : Finset (Fin n × Finset (Fin n))} (hGc : G ⊆ cubeEdges n)
+    (hsf : SquareFree G) {S : Finset (Fin n)} (hS : S ⊆ denseDirs G)
+    {L : Fin n → Fin r → Fin n → ZMod 2} {g : Fin n → (Fin r → ZMod 2) → Bool}
+    (hrep : ∀ k ∈ S, IsRep G k (L k) (g k)) :
+    S.card < denseBound r := by
+  by_contra hX
+  have hκ : Fintype.card ((Fin r → ZMod 2) × (Fin r → ZMod 2)) = 4 ^ r := by
+    rw [Fintype.card_prod, Fintype.card_fun, ZMod.card, Fintype.card_fin, ← mul_pow]
+    norm_num
+  obtain ⟨I, hIS, hIcard, ⟨a, b⟩, hI⟩ := OrderedRamsey.exists_homogeneous
+    (fun k l : Fin n => (col (L k) l, col (L l) k)) (2 ^ r + 2) S
+    (by rw [hκ]; exact not_lt.mp hX)
+  have hle := card_le_of_homogeneous hsf (I := I) (fun k hk => hrep k (hIS hk)) (fun k hk => ?_)
+    (fun k hk l hl hkl => Prod.ext_iff.1 (hI k hk l hl hkl))
+  · omega
+  · have hkX := (mem_filter.1 (hS (hIS hk))).2
+    rw [card_filter_rep hGc (hrep k (hIS hk))]
+    omega
 
 /-- **Dense directions.** If every direction of a square-free `G ⊆ Q_n` has a normal form with
 `r` linear forms, fewer than `(4^r + 1)^{4^r (2^r + 2) + 1}` directions are dense. -/
 theorem card_dense_lt {G : Finset (Fin n × Finset (Fin n))} (hGc : G ⊆ cubeEdges n)
     (hsf : SquareFree G) {L : Fin n → Fin r → Fin n → ZMod 2}
     {g : Fin n → (Fin r → ZMod 2) → Bool} (hrep : ∀ k, IsRep G k (L k) (g k)) :
-    (denseDirs G).card < (4 ^ r + 1) ^ (4 ^ r * (2 ^ r + 2) + 1) := by
-  by_contra hX
-  have hκ : Fintype.card ((Fin r → ZMod 2) × (Fin r → ZMod 2)) = 4 ^ r := by
-    rw [Fintype.card_prod, Fintype.card_fun, ZMod.card, Fintype.card_fin, ← mul_pow]
-    norm_num
-  obtain ⟨I, hIX, hIcard, ⟨a, b⟩, hI⟩ := OrderedRamsey.exists_homogeneous
-    (fun k l : Fin n => (col (L k) l, col (L l) k)) (2 ^ r + 2) (denseDirs G)
-    (by rw [hκ]; exact not_lt.mp hX)
-  have hle := card_le_of_homogeneous hsf (I := I) (fun k _ => hrep k) (fun k hk => ?_)
-    (fun k hk l hl hkl => Prod.ext_iff.1 (hI k hk l hl hkl))
-  · omega
-  · have hkX := (mem_filter.1 (hIX hk)).2
-    rw [card_filter_rep hGc (hrep k)]
-    omega
+    (denseDirs G).card < denseBound r :=
+  card_lt_of_isRep hGc hsf subset_rfl fun k _ => hrep k
 
 /-! ### Density -/
 
@@ -555,20 +578,19 @@ theorem density_le {G : Finset (Fin n × Finset (Fin n))} (hGc : G ⊆ cubeEdges
 Boolean function of at most `r` linear forms, then `ρ(G) ≤ 1/2 + D_r/n`. -/
 theorem density_le_of_dirFun {G : Finset (Fin n × Finset (Fin n))} (hn : 0 < n)
     (hGc : G ⊆ cubeEdges n) (hsf : SquareFree G) (hdir : ∀ i, DirFunOfLinearForms G r i) :
-    density G ≤ 1 / 2 + (((4 ^ r + 1) ^ (4 ^ r * (2 ^ r + 2) + 1) : ℕ) : ℝ) / n := by
+    density G ≤ 1 / 2 + (denseBound r : ℝ) / n := by
   choose L g hrep using fun i => exists_isRep (hdir i)
   have hX := card_dense_lt hGc hsf hrep
   refine (density_le hGc hn).trans ?_
   have hN : (0 : ℝ) < n := by exact_mod_cast hn
-  have hXD : ((denseDirs G).card : ℝ) ≤ (((4 ^ r + 1) ^ (4 ^ r * (2 ^ r + 2) + 1) : ℕ) : ℝ) := by
+  have hXD : ((denseDirs G).card : ℝ) ≤ (denseBound r : ℝ) := by
     exact_mod_cast hX.le
   have hX0 : (0 : ℝ) ≤ (denseDirs G).card := Nat.cast_nonneg _
   rw [add_le_add_iff_left, div_le_div_iff₀ (by positivity) hN]
   nlinarith
 
 /-- `D_r ≤ 2^{9 r 2^{4r}}` for `r ≥ 1`. -/
-theorem dense_bound_le (r : ℕ) (hr : 1 ≤ r) :
-    (4 ^ r + 1) ^ (4 ^ r * (2 ^ r + 2) + 1) ≤ 2 ^ (9 * r * 2 ^ (4 * r)) := by
+theorem denseBound_le (r : ℕ) (hr : 1 ≤ r) : denseBound r ≤ 2 ^ (9 * r * 2 ^ (4 * r)) := by
   have hA : 2 ≤ 2 ^ r := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ r := Nat.pow_le_pow_right (by norm_num) hr
@@ -593,7 +615,7 @@ theorem dense_bound_le (r : ℕ) (hr : 1 ≤ r) :
           calc A * A * A = A * A * A * 1 := by ring
             _ ≤ A * A * A * A := Nat.mul_le_mul_left _ (by omega)
             _ = A ^ 4 := by ring
-  calc (4 ^ r + 1) ^ (4 ^ r * (2 ^ r + 2) + 1)
+  calc denseBound r
       ≤ (2 ^ (2 * r + 1)) ^ (4 ^ r * (2 ^ r + 2) + 1) := Nat.pow_le_pow_left hbase _
     _ = 2 ^ ((2 * r + 1) * (4 ^ r * (2 ^ r + 2) + 1)) := by rw [← pow_mul]
     _ ≤ 2 ^ (9 * r * 2 ^ (4 * r)) := Nat.pow_le_pow_right (by norm_num) hexp
@@ -616,6 +638,6 @@ theorem linearForms_constantGrowth : Theorem7_constantGrowth := by
   refine div_le_div_of_nonneg_right ?_ hN.le
   have e : (9 : ℝ) * r * 2 ^ (4 * r) = ((9 * r * 2 ^ (4 * r) : ℕ) : ℝ) := by push_cast; ring
   rw [e, Real.rpow_natCast]
-  exact_mod_cast dense_bound_le r hr
+  exact_mod_cast denseBound_le r hr
 
 end MathProofs.Erdos86.Barriers
