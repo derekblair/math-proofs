@@ -366,7 +366,69 @@ place for H1 and H2 only.
 
 ## 12. Paper
 
-*(Pending. Filled in at the paper milestone.)*
+**Location.**
+[`preprints/nested-threshold-site-frontier-December-10-2026/`](preprints/nested-threshold-site-frontier-December-10-2026/),
+containing `paper.tex`, `paper.pdf` and `README.md`. This is a new folder in the existing
+`preprints/<slug>/` layout. There is no new top-level structure.
+
+**Title.** *Exact capsule and site frontier for four nested threshold domains* (draft,
+10 December 2026).
+
+**Contents.**
+- The model (Definitions 2.1–2.2).
+- The reduction to the counting conditions (Proposition 2.5).
+- Theorem 3.1 (`C ≥ 12`, `2f ≤ C`), which is H2.
+- Corollary 3.2, which is the H1 table, and Example 3.3 (`U = 130`).
+- A complete proof: the lower bound in Lemmas 4.1–4.3, and the constructions in §5,
+  including the rounding repair.
+- A verification record (§6): what is Lean-checked, what is replayed, the
+  integer-programming cross-check, and what is not machine-checked.
+- The out-of-scope pooled-ramp material (§7), and scope and limitations (§8).
+
+**Scope statements.**
+- The status table on page 2 and §6.1 state explicitly that the theorem is **not**
+  Lean-verified end to end. The Lean statements take the counting inequalities as
+  hypotheses.
+- Remark 5.1 records that the argument needs only `C ≥ 8`, and that the integer programs
+  agree for `2 ≤ C ≤ 11`. It does not claim the theorem below `C = 12`.
+
+**Build.** Tectonic 0.17.0
+(`~/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic`),
+offline, with its cached bundle. No TeX installation was used or changed.
+
+```sh
+cd preprints/nested-threshold-site-frontier-December-10-2026
+SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --keep-logs --outdir <scratch> paper.tex
+```
+
+It exits 0, and two builds are **byte-identical**. `SOURCE_DATE_EPOCH` is
+2026-12-10T00:00:00Z.
+
+**Log.**
+- 0 overfull boxes, 0 undefined references, 0 missing characters, 0 hyperref warnings.
+- 1 underfull line (badness 1005), in the intro paragraph that contains the long branch
+  name.
+
+**PDF.**
+- 9 pages, US letter, PDF 1.5, 98,985 bytes, not encrypted.
+- `pdffonts`: 17 fonts, all embedded (Latin Modern, Type 1C).
+- The source is ASCII only: `LC_ALL=C grep -P '[^\x00-\x7F]' paper.tex` is empty.
+
+**Visual check.**
+- All 9 pages were rendered with `pdftoppm -r 70` and inspected one by one. There is no
+  clipping, overlap, missing glyph or blank page, and the tables, displayed formulas and
+  proof boxes are intact.
+- The inspected build differs from the committed one only in its `SOURCE_DATE_EPOCH`
+  metadata. Their `pdftotext` output is identical, and all 9 rendered pages are
+  byte-identical.
+
+**Digests (sha256).**
+
+```text
+34529ae16a5b5acce4f1d7eb3919f9a5d935702327d73d589e32c308f4c17689  paper.pdf
+26f7808990b1c99783dace31dd9b786cf41b0c82f20f592bfdf170b8835346f7  paper.tex
+82179fad328aec913dd4f6938413dce7ae71f48ee8fc56aacbf3a07a84ea3005  README.md
+```
 
 ## 13. Files at the verified head (sha256)
 
