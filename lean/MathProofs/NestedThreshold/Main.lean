@@ -21,8 +21,9 @@ A placement (`Placement`) puts each domain's positions on actual sites. It is va
 thresholds are positive, one disclosed domain plus `c` disclosed sites never reach three
 domains, and one domain outage plus `f` site outages leave the other three recoverable.
 `placements_eq` identifies the capsule counts of valid placements with those of admissible
-layouts (`feasible`, with `C = c + 1`), whose frontier `layout_frontier` holds for every
-`C ≥ 3`.
+layouts (`feasible`, with `C = c + 1`). The frontier holds for every `C ≥ 3`, for layouts
+(`layout_frontier`) and for placements (`frontier_of_two_le`); `frontier` keeps the hypothesis
+`C ≥ 12` of `GENERIC.md`.
 -/
 
 namespace NestedThreshold
@@ -77,14 +78,20 @@ theorem Placement.lower_bound {S : Type*} [Fintype S] [DecidableEq S] {c f U : �
     (by rw [A.layout_sites]; exact hU)
   rwa [A.layout_capsules] at h
 
+/-- The frontier for placements, for every `c ≥ 2` (`C = c + 1 ≥ 3`) and `2f ≤ c + 1`. -/
+theorem frontier_of_two_le {c f U : ℕ} (hc : 2 ≤ c) (hf : 2 * f ≤ c + 1) :
+    (U < c + 1 + f → placements c f U = ∅) ∧
+      (c + 1 + f ≤ U → IsLeast (placements c f U) (optimum (c + 1) f U)) := by
+  rw [placements_eq]
+  exact layout_frontier (by omega) hf
+
 /-- **Generic frontier** (`GENERIC.md`). For `c ≥ 11` disclosed sites (`C = c + 1 ≥ 12`) and
 `f` site outages with `2f ≤ C`: no valid placement fits on fewer than `C + f` sites, and on at
 most `U ≥ C + f` sites the least number of capsule positions is `optimum C f U`. -/
 theorem frontier {c f U : ℕ} (hc : 11 ≤ c) (hf : 2 * f ≤ c + 1) :
     (U < c + 1 + f → placements c f U = ∅) ∧
-      (c + 1 + f ≤ U → IsLeast (placements c f U) (optimum (c + 1) f U)) := by
-  rw [placements_eq]
-  exact layout_frontier (by omega) hf
+      (c + 1 + f ≤ U → IsLeast (placements c f U) (optimum (c + 1) f U)) :=
+  frontier_of_two_le (by omega) hf
 
 /-! ### The title instance: `c = 63`, `f = 6` -/
 
