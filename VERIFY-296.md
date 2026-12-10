@@ -1,4 +1,4 @@
-# VERIFY-296 — PR #296 verification lane (math-verify-296)
+# VERIFY-296 — PR #296 verification lane (math-verify-296) and formalization lane (math-formalize-296)
 
 - **Lane:** `math-verify-296` on bakkie (batch 13 verify+PDF, math-orchestrator 2026-12-09). Run 2026-12-09 to 2026-12-10 (machine local time).
 - **PR:** derekblair/math-proofs#296, "Prove Tokushige’s k=7, k=8 and k=9 cases and determine eight Hamming burning numbers". State recorded by `gh pr view 296`: draft, OPEN, base `master`.
@@ -6,8 +6,23 @@
 - **Merge-base with master:** `4d1c100a70299b6366216f0eeb3a2157457daaf5`.
 - **Toolchain:** `lean/lean-toolchain` = `leanprover/lean4:v4.35.0`. `lean --version` prints `Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)`.
 - **Mathlib pin:** `56a005855ea17e0b0958f73ec801ae140b0a1679`. The local cache `~/lean-cache/mathlib-56a00585` is at that commit.
+- **Formalization lane:** `math-formalize-296` on bakkie, 2026-12-10, the successor to the FAIL-headline verdict below. It added Lean commits `8843345dc` (Tokushige-form statements and reductions) and `dfcd6cad0` (b(H(20,3)) = 15 and b(H(23,3)) = 17) to the same branch, plus the commit that records this update. Before each push, `git fetch` confirmed that the remote branch was at the expected parent. The details are in §11.
 
-## Verdict
+## Current verdict (math-formalize-296, 2026-12-10): PARTIAL
+
+The whole headline is now **stated** in Lean, in Tokushige's original form, but only part of it is **proved**. Nothing below claims more than the Lean kernel checked (§11).
+
+- **Proved.** Each item is kernel-checked from a fresh build, depends only on `propext`, `Classical.choice` and `Quot.sound`, and passes a `leanchecker` replay.
+  - b(H(20,3)) = 15 and b(H(23,3)) = 17: `TokushigeProblem.burningNumber_20` and `burningNumber_23`. These are 2 of the 6 burning numbers that the PR claimed without Lean. Together with n = 12 and n = 25 from the PR, 4 of the 8 headline burning numbers are now proved.
+  - Tokushige's observation: `Statement k → b(H(3k+1,3)) = 2k+2` for k ≥ 1 (`burningNumber_of_statement`).
+  - `Statement k` for k ≤ 5 (`statement_le5`), and hence b(H(n,3)) = 4, 6, 8, 10, 12 for n = 4, 7, 10, 13, 16.
+  - Paper Lemma 1.1, the equivalence of the g-form and the band form: `g3_lt_iff`.
+- **Stated but not proved: the exact remaining gap (§11.9).**
+  - `TokushigeProblem.ProblemCases789 := Statement 7 ∧ Statement 8 ∧ Statement 9` (headline C1–C3). Only its consequences `burningNumber_22_of_statement7` and `burningNumber_28_of_statement9` are proved.
+  - `TokushigeProblem.RemainingFourLowerBounds`: no burning sequence of length 11, 13, 15 or 17 in H(15,3), H(18,3), H(21,3) or H(24,3) respectively. `sixBurningNumbers_iff` proves `SixBurningNumbers ↔ RemainingFourLowerBounds`, so these four non-existence statements are exactly what C4 still lacks. `FourBall.fineBoundFails_15`, `_18`, `_21` and `_24` prove that the four-ball criterion used for n = 20 and n = 23 cannot establish any of them.
+- **Not used.** The proofs above do not depend on the PR's C++, Node or Python certificates, which this lane did not rerun.
+
+## Original verdict (math-verify-296, 2026-12-09); superseded, kept for history
 
 **FAIL at the headline verified-proof + PDF bar.** The Lean statements that do exist are verified, at a narrower scope than the headline (**PASS, scoped partial**).
 
@@ -112,7 +127,7 @@ TernaryPhaseBridge.balanced_prefix_all_k : ∀ (n : BalancedNine.Size) (k : ℕ)
 | C4, n = 25 | `ternaryHamming25_burningNumber_eighteen` | **PASS full**, for the same reason. |
 | C4, n = 15, 18, 20, 21, 23, 24 | none | **FAIL.** No Lean statement; computer-assisted only. |
 | C1, C2, C3 (k = 7, 8, 9) | none | **FAIL.** No Lean statement. L2 and L3 are *not* substitutes: L2 covers only centre lists with ≤ 9 distinct normalized columns, and L3 covers only bands 1–3 at histogram level. |
-| L1 | `small_residual_le5` | **PASS full for k ≤ 5.** Tokushige's g(u_i,w) < i is equivalent to k+1−i ≤ c_s(w−u_i) ≤ k+i for all s ∈ Z₃. This is the elementary equivalence in paper Lemma 1.1; it is *not* formalized, so the Lean statements are in band form. A ℕ-indexed centre sequence subsumes finite lists (entry 0 needs length n but is otherwise unused), and bands with i > 2k are vacuous (`good_late`). A probe derives the `Fin (3k+1)` finite-list form in Lean (§6). |
+| L1 | `small_residual_le5` | **PASS full for k ≤ 5.** Tokushige's g(u_i,w) < i is equivalent to k+1−i ≤ c_s(w−u_i) ≤ k+i for all s ∈ Z₃. This is the elementary equivalence in paper Lemma 1.1; it is *not* formalized, so the Lean statements are in band form *(superseded on 2026-12-10: formalized as `TokushigeProblem.g3_lt_iff`, §11)*. A ℕ-indexed centre sequence subsumes finite lists (entry 0 needs length n but is otherwise unused), and bands with i > 2k are vacuous (`good_late`). A probe derives the `Fin (3k+1)` finite-list form in Lean (§6). |
 | L2 | `nine_normalized_columns` | **PASS scoped** (a subclass, every k). Columns are `ℕ → Symbol`; the (i+1)-st centre is `cols.map (fun c => c i)`; `normalizeColumns` subtracts the first centre; "roster of length ≤ 9 contains every normalized column" ⇔ ≤ 9 distinct normalized columns. |
 | L3 | `balanced_prefix_all_k` | **PASS scoped** (profile level, first three bands only, every k). Reading it as a statement about words is informal (paper Remark 1.1). |
 
@@ -356,7 +371,7 @@ What each probe proves:
 ## 8. Not verified here; caveats
 
 - **Computer-assisted claims not replayed.** None of the certificates and replays for k = 7, 8, 9 or for n = 15, 18, 20, 21, 23, 24 was rerun. This verdict does not depend on them, because they are not Lean.
-- **Band-form equivalence is informal.** The equivalence between Tokushige's g(u_i,w) < i and the band form is a three-line argument (paper Lemma 1.1), and it is not formalized.
+- **Band-form equivalence is informal.** The equivalence between Tokushige's g(u_i,w) < i and the band form is a three-line argument (paper Lemma 1.1), and it is not formalized. *(Superseded on 2026-12-10: `math-formalize-296` formalized it as `TokushigeProblem.g3_lt_iff`; see §11.)*
 - **Publication venue not checked.** Tokushige's problem and bounds were checked against arXiv:2406.19945v3. The EJC publication cited by the PR was not checked.
 - **Mathlib was not rebuilt.** It was used from the local cache at the pinned commit. Only the five pre-existing umbrella imports depend on it.
 - **No external kernel was run.** `lean4lean` and `nanoda` were not run (§6 used the toolchain's own kernel via `leanchecker`).
@@ -410,6 +425,417 @@ Total: 7,000 lines.
   - Lean and proof sources (no build fix was needed);
   - `CONTENTS.md`, `lean/docs/` and `lean/formalization.yaml`. Cataloguing is left to the merge decision, since the headline fails.
 - **Not done:** no merge, no un-draft, and no PR comment.
+
+## 11. Formalization lane (math-formalize-296, 2026-12-10)
+
+### 11.1 Brief and outcome
+
+The brief (`/tmp/brief-math-formalize-296.md`) asked for the headline to be formalized in this order of priority:
+1. Lean statements that faithfully express k = 7, 8, 9 of Problem 12 and the six missing burning numbers.
+2. A reduction of those statements to finite certificates that Lean can check (kernel-checked data, no `native_decide`, no oracle axioms).
+3. Proofs.
+
+The verdict is **PARTIAL**. By priority:
+
+| Priority | Item | Status |
+|---|---|---|
+| (1) statements | `Statement k`: Problem 12 in Tokushige's g-form. Also `ProblemCases789`, `BurningNumberIs` and `SixBurningNumbers` | **done**, in `TernaryTokushigeProblem` (commit `8843345dc`) |
+| (2) reductions | `Statement k → BurningNumberIs (3k+1) (2k+2)` (`burningNumber_of_statement`) | **done** |
+| (2) reductions | `SixBurningNumbers ↔ RemainingFourLowerBounds` (`sixBurningNumbers_iff`); all six upper halves (`six_upper_covers`) | **done** |
+| (2) reductions | Four-ball criterion. `¬ HasHammingBurningCover n L` follows from a finite check over the C(n+5,5) finest profiles (`no_cover_of_fine_bound`), and from its kernel-checkable Boolean form (`no_cover_of_rows`) | **done**, for every n and L with 4 ≤ L ≤ n |
+| (2) reductions | `Statement 7`, `Statement 8`, `Statement 9` reduced to finite certificates | **not done** |
+| (3) proofs | b(H(20,3)) = 15 and b(H(23,3)) = 17 | **done** (commit `dfcd6cad0`) |
+| (3) proofs | b(H(n,3)) for n = 15, 18, 21, 24 | **not done**. The four-ball certificate provably fails there (`fineBoundFails_*`) |
+| (3) proofs | `Statement 7`, `Statement 8`, `Statement 9` | **not done** |
+
+Proved by the way:
+- `g3_lt_iff`: paper Lemma 1.1, previously informal (§8).
+- `statement_le5`: `Statement k` for k ≤ 5.
+- `burningNumber_4`, `_7`, `_10`, `_13`, `_16`.
+
+### 11.2 Definitions as printed by Lean (`Probe296F.lean`)
+
+```
+def TokushigeProblem.Statement : Nat → Prop :=
+fun k =>
+  ∀ (u : Fin (3 * k + 1) → List Digit),
+    (∀ (j : Fin (3 * k + 1)), (u j).length = 3 * k + 1) →
+      ∃ w, w.length = 3 * k + 1 ∧ ∀ (j : Fin (3 * k + 1)), g3 (3 * k + 1) (u j) w < 3 * (↑j + 1)
+def TokushigeProblem.g3 : Nat → List Digit → List Digit → Nat :=
+fun n u v => max (f3 n u v) (max (f3 n u (shiftWord Digit.b v)) (f3 n u (shiftWord Digit.c v)))
+def TokushigeProblem.f3 : Nat → List Digit → List Digit → Nat :=
+fun n u v => (2 * ↑n - 3 * ↑(hamming u v)).natAbs
+def TokushigeProblem.shiftWord : Digit → List Digit → List Digit :=
+fun t v => List.map (fun x => addDigit x t) v
+def TokushigeProblem.addDigit : Digit → Digit → Digit :=
+fun x x_1 =>
+  match x, x_1 with
+  | x, Digit.a => x
+  | Digit.a, Digit.b => Digit.b
+  | Digit.b, Digit.b => Digit.c
+  | Digit.c, Digit.b => Digit.a
+  | Digit.a, Digit.c => Digit.c
+  | Digit.b, Digit.c => Digit.a
+  | Digit.c, Digit.c => Digit.b
+def TokushigeProblem.BurningNumberIs : Nat → Nat → Prop :=
+fun n b => HasHammingBurningCover n b ∧ ∀ (l : Nat), l < b → ¬HasHammingBurningCover n l
+def TokushigeProblem.ProblemCases789 : Prop :=
+Statement 7 ∧ Statement 8 ∧ Statement 9
+def TokushigeProblem.SixBurningNumbers : Prop :=
+BurningNumberIs 15 12 ∧
+  BurningNumberIs 18 14 ∧ BurningNumberIs 20 15 ∧ BurningNumberIs 21 16 ∧ BurningNumberIs 23 17 ∧ BurningNumberIs 24 18
+def TokushigeProblem.RemainingFourLowerBounds : Prop :=
+¬HasHammingBurningCover 15 11 ∧
+  ¬HasHammingBurningCover 18 13 ∧ ¬HasHammingBurningCover 21 15 ∧ ¬HasHammingBurningCover 24 17
+def TernaryCover.HasHammingBurningCover : Nat → Nat → Prop :=
+fun n k =>
+  ∃ center,
+    (∀ (i : Fin k), (center i).length = n) ∧ ∀ (w : List Digit), w ∈ words n → ∃ i, hamming (center i) w ≤ k - 1 - ↑i
+def FourBall.FineBoundFails : Nat → Nat → Prop :=
+fun n L =>
+  ∃ p,
+    p.total = n ∧
+      (mass FourBall.fineStep (PackedBox.inBox (FourBall.caps n L)) (FourBall.blocks p) fun x => 0) ≤
+        (ballSlice n 0 (L - 4)).sum
+```
+
+`Statement k` reads as follows:
+- for all `u : Fin (3k+1) → List Digit` whose entries all have length 3k+1 (Tokushige's u₁, …, uₙ ∈ 𝔽₃ⁿ),
+- there is a `w` of length 3k+1 (w ∈ 𝔽₃ⁿ)
+- with `g3 (3k+1) (u j) w < 3(j+1)` for every j, that is, g(u_{j+1}, w) < j+1.
+
+Here:
+- `f3 n u v = |2n − 3·d(u,v)| = 3·f(u,v)`, because Tokushige's f(u,v) = |2n/3 − d(u,v)|;
+- `g3` is the maximum of `f3` over v, v+𝟏 and v+2·𝟏, so `g3 = 3·g`.
+
+`BurningNumberIs n b` says that a burning sequence of length b exists and that no length l < b has one. `HasHammingBurningCover` is unchanged from the PR (§2.1).
+
+### 11.3 Headline theorem statements (`#check`, `Probe296F.lean`)
+
+```
+g3_lt_iff : ∀ (k i : Nat) (u w : List Digit),
+  u.length = 3 * k + 1 →
+    w.length = 3 * k + 1 →
+      (g3 (3 * k + 1) u w < 3 * i ↔
+        OneCenterBudget.good k i (TernaryContingency.wordCounts (TernaryContingency.differenceWord u w)) = true)
+statement_le5 : ∀ (k : Nat), k ≤ 5 → Statement k
+burningNumber_of_statement : ∀ (k : Nat), 1 ≤ k → Statement k → BurningNumberIs (3 * k + 1) (2 * k + 2)
+burningNumber_20 : BurningNumberIs 20 15
+burningNumber_23 : BurningNumberIs 23 17
+sixBurningNumbers_iff : SixBurningNumbers ↔ RemainingFourLowerBounds
+FourBall.no_cover_of_fine_bound : ∀ (n L : Nat),
+  4 ≤ L →
+    L ≤ n →
+      (∀ (p : FourBall.Profile),
+          p.total = n →
+            (ballSlice n 0 (L - 4)).sum <
+              mass FourBall.fineStep (PackedBox.inBox (FourBall.caps n L)) (FourBall.blocks p) fun x => 0) →
+        ¬HasHammingBurningCover n L
+FourBall.fineBoundFails_15 : FourBall.FineBoundFails 15 11
+FourBall.fineBoundFails_18 : FourBall.FineBoundFails 18 13
+FourBall.fineBoundFails_21 : FourBall.FineBoundFails 21 15
+FourBall.fineBoundFails_24 : FourBall.FineBoundFails 24 17
+```
+
+### 11.4 How b(H(20,3)) = 15 and b(H(23,3)) = 17 are proved
+
+**Upper halves.** `upper_cover n (2 ≤ n)` gives a burning sequence of length ⌊2n/3⌋+2 that starts with 0ⁿ, 1ⁿ, 2ⁿ. This is Tokushige's upper bound.
+
+**Lower halves.** The two results are `FourBall.Rows20.no_cover_14 : ¬ HasHammingBurningCover 20 14` and `FourBall.Rows23.no_cover_16 : ¬ HasHammingBurningCover 23 16`. Each is `no_cover_of_rows` applied to kernel-checked data. The chain of lemmas:
+- `prefix_obstruction` and `descending_capacity`: the words outside the first four balls must fit into the last L−4 balls, whose total size is `(ballSlice n 0 (L-4)).sum`. That size is 193,198,450 for n = 20 and 7,073,861,382 for n = 23.
+- `normalize_quad_columns`, then `FourBall.fineOf_le` (which uses `suffix_mass_rect`, the supermodularity of box counts), then `FourBall.exists_fine_profile_le`. Every column is normalized, and splitting an equal-symbol block never increases the outside count. So some profile of six *finest* columns (one pair and two singletons) has an outside count no larger than the actual one.
+- `mass_eq_word_count` and `FourBall.count_outside_four`: the DP `mass` equals the literal number of words outside the four balls.
+- `FourBall.no_cover_of_fine_bound`: the criterion.
+- `PackedBox.prun_mass` and `FourBall.evalSix_mass`: the packed evaluator returns exactly `mass`. It is one natural number in base 2^β, updated by one multiplication and one bitwise mask per column, and the count is its residue mod 2^β − 1.
+- `FourBall.no_cover_of_rows`: the Boolean shard checks are sound, and the `AllRows` chain proves that the shards cover every profile.
+
+**Kernel-checked data.** n = 20 has 39 shards covering 53,130 profiles, at most 2,380 per shard, with β = 32. n = 23 has 115 shards covering 98,280 profiles, at most 1,295 per shard, with β = 37. Each shard is `checkABs … = true` or `checkCs … = true`, proved by `decide +kernel`. The side conditions are also proved by `decide +kernel`:
+- `box_nodup`: the mixed-radix addresses are strictly increasing;
+- `digits_fit`: 3ⁿ < 2^β − 1;
+- `capacity`.
+
+**Generated files.** `research/ternary-hamming-burning-12/four-ball-lean/generate_rows.py lean` regenerates the nine `TernaryFourBallRows*` modules byte for byte; `cmp` found all nine identical. The script only chooses where the cuts fall. A wrong cut cannot prove anything, because the `AllRows` chain would fail to typecheck.
+
+**Independent cross-check.** `u4_reference.py` is a Python dictionary DP that shares no code with Lean. It agrees with the kernel evaluator on four profiles per dimension. `Probe296F.probe_reference_values` re-proves those eight values in Lean (§11.8).
+
+### 11.5 Fresh build
+
+**Isolation.**
+- Same method and driver as §3: `build.py`, copied unchanged.
+- Run at commit `dfcd6cad0`, with only `.tex`/`.md` files modified in the working tree.
+- Output directory: the new empty `OUT=/tmp/claude-1000/s/175668499768/scratchpad/f296/final/out`.
+- Targets: every `.lean` file changed against the merge-base `4d1c100a7`. That is the 25 PR modules, the 15 modules of this lane and the umbrella (41 targets), plus the 5 pre-existing Mathlib-importing modules that the umbrella imports. Total: 46 compilations, one at a time, each under `MemoryMax=24G`.
+
+**Command.** Identical to §3 except for `OUT`. For example:
+
+```
+$ systemd-run --user --scope --quiet -p MemoryMax=24G -p MemorySwapMax=0 -E LEAN_PATH=<MATHLIB_PKG_LIBS>:<OUT> timeout 5400 /home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -R /home/derekblair/projects/math/math-proofs/worktrees/math-verify-296/lean -o <OUT>/Mathproofs/Combinatorics/TernaryFourBallBurning.olean -i <OUT>/Mathproofs/Combinatorics/TernaryFourBallBurning.ilean /home/derekblair/projects/math/math-proofs/worktrees/math-verify-296/lean/Mathproofs/Combinatorics/TernaryFourBallBurning.lean
+```
+
+**Result.** The driver printed `ALL_OK 46 modules in 734.1s`. Every `lean` exit status was 0, and no log contains `: error`. The 15 new modules took 299.7 s with 0 warnings. Their largest peak RSS was 2857 MiB, for `TernaryFourBallRows23C`. The largest peak overall was 7165 MiB, for the pre-existing Mathlib-importing `Girth5Floor3v`. The `leanchecker` columns are filled for the 15 modules replayed in §11.8.
+
+| # | Module (`Mathproofs.Combinatorics.*`, umbrella = `Mathproofs.Combinatorics`) | Origin | `lean` exit | compile s | peak MiB | warnings | `leanchecker` exit | replay s |
+|---|---|---|---|---|---|---|---|---|
+| 1 | TernaryInitialBands | PR | 0 | 82.3 | 2454 | 3 | — | — |
+| 2 | HammingBurningCoverMass | PR | 0 | 23.4 | 1698 | 6 | — | — |
+| 3 | TernaryPairConvolution | PR | 0 | 1.9 | 1606 | 2 | — | — |
+| 4 | TernaryPairConvolutionCover | PR | 0 | 1.6 | 1575 | 0 | — | — |
+| 5 | TernaryContingency | PR | 0 | 2.9 | 1623 | 8 | — | — |
+| 6 | FullSignatureResidual | PR | 0 | 2.2 | 1620 | 5 | — | — |
+| 7 | TernaryMultinomial | PR | 0 | 2.5 | 1615 | 6 | — | — |
+| 8 | TernaryContingencyNumeric | PR | 0 | 1.3 | 1607 | 0 | — | — |
+| 9 | TernaryForcedRows | PR | 0 | 1.5 | 1598 | 4 | — | — |
+| 10 | TernaryCartesianBudget | PR | 0 | 1.3 | 1605 | 0 | — | — |
+| 11 | TernaryOneCenterBudget | PR | 0 | 1.8 | 1606 | 2 | — | — |
+| 12 | FullSignatureResidualAdapter | PR | 0 | 1.5 | 1588 | 0 | — | — |
+| 13 | TernarySmallResidual | PR | 0 | 8.2 | 2528 | 2 | — | — |
+| 14 | TernarySmallResidual4 | PR | 0 | 30.0 | 4008 | 3 | — | — |
+| 15 | TernarySmallResidual5 | PR | 0 | 32.0 | 2386 | 0 | — | — |
+| 16 | FullSignatureResidualBounded | PR | 0 | 0.7 | 1592 | 0 | — | — |
+| 17 | HammingBurningAnchors | PR | 0 | 50.8 | 4063 | 0 | — | — |
+| 18 | HammingBurningCaseReduction | PR | 0 | 1.3 | 1633 | 5 | — | — |
+| 19 | HammingBurningNumerical | PR | 0 | 8.4 | 2498 | 0 | — | — |
+| 20 | HammingBurningCertificates | PR | 0 | 3.1 | 1745 | 19 | — | — |
+| 21 | HammingBurningExact12 | PR | 0 | 2.8 | 1645 | 3 | — | — |
+| 22 | HammingBurningExact25 | PR | 0 | 1.0 | 1643 | 0 | — | — |
+| 23 | TernaryBandDisjoint | PR | 0 | 0.7 | 780 | 0 | — | — |
+| 24 | TernaryBandMarginals | PR | 0 | 0.5 | 783 | 0 | — | — |
+| 25 | TernaryColumnGrouping | PR | 0 | 0.7 | 1591 | 0 | — | — |
+| 26 | TernaryPackedBox | this lane | 0 | 0.9 | 1630 | 0 | 0 | 1.9 |
+| 27 | TernaryFourBallReduction | this lane | 0 | 3.1 | 1929 | 0 | 0 | 1.8 |
+| 28 | TernaryFourBallCheck | this lane | 0 | 0.7 | 1611 | 0 | 0 | 1.6 |
+| 29 | TernaryFourBallRows20A | this lane | 0 | 31.3 | 2642 | 0 | 0 | 58.9 |
+| 30 | TernaryFourBallRows20B | this lane | 0 | 25.6 | 2578 | 0 | 0 | 80.1 |
+| 31 | TernaryFourBallRows20 | this lane | 0 | 1.2 | 1763 | 0 | 0 | 6.4 |
+| 32 | TernaryFourBallRows23A | this lane | 0 | 48.1 | 2797 | 0 | 0 | 138.9 |
+| 33 | TernaryFourBallRows23B | this lane | 0 | 39.7 | 2658 | 0 | 0 | 138.5 |
+| 34 | TernaryFourBallRows23C | this lane | 0 | 56.7 | 2857 | 0 | 0 | 198.8 |
+| 35 | TernaryFourBallRows23D | this lane | 0 | 47.6 | 2827 | 0 | 0 | 167.5 |
+| 36 | TernaryFourBallRows23E | this lane | 0 | 38.3 | 2385 | 0 | 0 | 55.0 |
+| 37 | TernaryFourBallRows23 | this lane | 0 | 1.7 | 1869 | 0 | 0 | 4.9 |
+| 38 | TernaryTokushigeProblem | this lane | 0 | 1.1 | 1639 | 0 | 0 | 2.3 |
+| 39 | TernaryFourBallBurning | this lane | 0 | 0.6 | 1594 | 0 | 0 | 2.8 |
+| 40 | TernaryFourBallLimits | this lane | 0 | 3.1 | 1877 | 0 | 0 | 7.9 |
+| 41 | Girth5Floor3v | pre-existing dep | 0 | 101.9 | 7165 | 133 | — | — |
+| 42 | Girth5Extremal | pre-existing dep | 0 | 4.6 | 6801 | 0 | — | — |
+| 43 | Girth5Floor3vRegression | pre-existing dep | 0 | 6.2 | 6771 | 0 | — | — |
+| 44 | SidonSat184 | pre-existing dep | 0 | 29.4 | 5759 | 0 | — | — |
+| 45 | SidonSat184Census | pre-existing dep | 0 | 24.8 | 3811 | 0 | — | — |
+| 46 | (umbrella) | PR, changed | 0 | 3.0 | 7018 | 0 | — | — |
+
+**Load.** bakkie is shared, and its load average was 6 to 23 during the build. That is why the times of the PR modules are larger than in §3.
+
+### 11.6 Source scan (16 changed `.lean` files)
+
+`<16 files>` is `git diff --name-only 3a3824be3 dfcd6cad0 -- 'lean/*.lean'`: the 15 new modules and the umbrella.
+
+```
+$ grep -nE '\bsorry\b|\badmit\b|native_decide|^\s*axiom\b|\bunsafe\b|implemented_by|extern|set_option\s+(debug|trust)|ofReduceBool' <16 files>
+(no output; exit 1)
+$ grep -n 'set_option' <16 files>
+(no output; exit 1)
+$ grep -n '#eval' <16 files>
+(no output; exit 1)
+```
+
+The 16 files contain no `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `#eval`, and set no option at all. Large finite checks use `decide +kernel` only.
+
+### 11.7 Axioms
+
+The modules' own `#print axioms` commands, from the fresh-build logs:
+
+```
+'TokushigeProblem.burningNumber_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.sixBurningNumbers_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.evalSix_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.no_cover_of_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.fineBoundFails_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.fineBoundFails_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.exists_fine_profile_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.no_cover_of_fine_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PackedBox.land_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PackedBox.prun_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.g3_lt_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.statement_le5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.no_cover_of_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_of_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_22_of_statement7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_28_of_statement9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.six_upper_covers' depends on axioms: [propext, Quot.sound]
+```
+
+The probe's `#print axioms` (§11.8):
+
+```
+'TokushigeProblem.g3_lt_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.statement_le5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_of_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_22_of_statement7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_28_of_statement9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.upper_cover' depends on axioms: [propext, Quot.sound]
+'TokushigeProblem.no_cover_of_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumberIs_of_no_cover' depends on axioms: [propext, Quot.sound]
+'FourBall.exists_fine_profile_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.evalSix_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.sixBurningNumbers_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.six_upper_covers' depends on axioms: [propext, Quot.sound]
+'FourBall.no_cover_of_fine_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.no_cover_of_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.Rows20.no_cover_14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.Rows23.no_cover_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.fineBoundFails_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.fineBoundFails_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.fineBoundFails_21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourBall.fineBoundFails_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PackedBox.prun_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_min_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_min_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_band_nonvacuous' depends on axioms: [propext]
+'probe_fails_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_limits_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_reference_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Every headline theorem depends on exactly `[propext, Classical.choice, Quot.sound]`. `six_upper_covers`, `upper_cover` and `burningNumberIs_of_no_cover` depend on `[propext, Quot.sound]`, and `probe_band_nonvacuous` on `[propext]`. Neither listing contains `Lean.ofReduceBool` or a `*._native.native_decide.ax_*` constant.
+
+### 11.8 Replay with `leanchecker`, and statement probes
+
+**Replay.**
+- Each of the 15 new modules was replayed by `bin/leanchecker <module>`, against `OUT`, with `MemoryMax=12G`, `timeout 5400` and the toolchain `bin` on `PATH`. The driver is `lc3.py`, which times each run.
+- Leaf names match only themselves, because `Name.isPrefixOf` compares whole components.
+- The umbrella declares no constants and was not replayed (see §6.1 for why).
+- The 25 PR modules are byte-identical to those replayed in §6.1: `git diff --name-status 3a3824be3 dfcd6cad0 -- lean/` lists only the 15 additions and the umbrella.
+
+**Result.** All 15 runs exited 0 and printed nothing. The table in §11.5 gives the per-module times, 867.3 s in total. The certificate modules take 1.4 to 3.5 times their compile time, which shows that the replay re-checks every `decide +kernel` shard: `TernaryFourBallRows23C` 198.8 s, `TernaryFourBallRows23D` 167.5 s, `TernaryFourBallRows23A` 138.9 s.
+
+**Axiom sweep.** `Sweep296F.lean` (Appendix B) applies `Lean.collectAxioms` to every constant declared in the 15 new modules. It was compiled against `OUT` with `lean --trust=0`:
+
+```
+constants in Mathproofs.Combinatorics.TernaryTokushigeProblem: 78
+constants in Mathproofs.Combinatorics.TernaryPackedBox: 125
+constants in Mathproofs.Combinatorics.TernaryFourBallReduction: 77
+constants in Mathproofs.Combinatorics.TernaryFourBallCheck: 57
+constants in Mathproofs.Combinatorics.TernaryFourBallRows20A: 33
+constants in Mathproofs.Combinatorics.TernaryFourBallRows20B: 66
+constants in Mathproofs.Combinatorics.TernaryFourBallRows20: 8
+constants in Mathproofs.Combinatorics.TernaryFourBallRows23A: 39
+constants in Mathproofs.Combinatorics.TernaryFourBallRows23B: 33
+constants in Mathproofs.Combinatorics.TernaryFourBallRows23C: 54
+constants in Mathproofs.Combinatorics.TernaryFourBallRows23D: 51
+constants in Mathproofs.Combinatorics.TernaryFourBallRows23E: 77
+constants in Mathproofs.Combinatorics.TernaryFourBallRows23: 8
+constants in Mathproofs.Combinatorics.TernaryFourBallLimits: 18
+constants in Mathproofs.Combinatorics.TernaryFourBallBurning: 6
+SWEEP: 730 constants (626 theorems, 96 definitions, 8 other) in 15 lane modules
+SWEEP: axiom declarations in lane modules: []
+SWEEP: opaque constants in lane modules: []
+SWEEP: union of axioms used by all lane constants: [Classical.choice, Quot.sound, propext]
+SWEEP: constants depending on a non-standard axiom: 0 []
+EXIT 0 SECONDS 8.6 PEAK_RSS_MIB 1595
+```
+
+**Statement probes.** `Probe296F.lean` (Appendix B) imports `TernaryFourBallBurning` and `TernaryFourBallLimits` from `OUT`. It was compiled with `lean --trust=0`: `EXIT 0 SECONDS 7.2 PEAK_RSS_MIB 1886`.
+
+| Probe | Statement |
+|---|---|
+| `probe_min_20`, `probe_min_23` | `HasHammingBurningCover n b ∧ ∀ k, HasHammingBurningCover n k → b ≤ k` for (n,b) = (20,15), (23,17): a burning sequence of length b exists, and every burning sequence has length at least b |
+| `probe_band_nonvacuous` | `¬ g3 4 aaaa aaaa < 3·1`: the condition in `Statement` is not vacuous; w = u fails it at j = 0 |
+| `probe_fails_15` | The hypothesis of the four-ball criterion is false at (n,L) = (15,11), so it is not vacuous |
+| `probe_limits_exact` | The exact numbers quoted for n = 15, 18, 21, 24: four outside counts (`mass`, the literal count) and four capacities |
+| `probe_reference_values` | The two capacities 193,198,450 and 7,073,861,382, and the eight cross-check values of `u4_reference.py` |
+
+### 11.9 The exact remaining gap
+
+Two Lean propositions are stated but not proved.
+
+1. **`TokushigeProblem.ProblemCases789 := Statement 7 ∧ Statement 8 ∧ Statement 9`** (C1–C3).
+   - This lane has no reduction of these to a finite certificate.
+   - The PR's certificates cover 5,852,925, 13,884,156 and 30,260,340 type profiles of the first three centres. They are computed outside Lean, and nothing in Lean checks them.
+   - Only the consequences are proved: `burningNumber_22_of_statement7` and `burningNumber_28_of_statement9`.
+2. **`TokushigeProblem.RemainingFourLowerBounds`** (C4 at n = 15, 18, 21, 24):
+
+   ```
+   ¬ HasHammingBurningCover 15 11 ∧ ¬ HasHammingBurningCover 18 13 ∧
+     ¬ HasHammingBurningCover 21 15 ∧ ¬ HasHammingBurningCover 24 17
+   ```
+
+   - `sixBurningNumbers_iff : SixBurningNumbers ↔ RemainingFourLowerBounds` makes these four statements exactly what C4 still lacks. The other halves of C4 are proved: `six_upper_covers`, `burningNumber_20` and `burningNumber_23`.
+   - `fineBoundFails_15`, `_18`, `_21` and `_24` prove that the four-ball criterion cannot close this gap. In each dimension the profile (0,0,0,k−2,k+1,k+1), with n = 3k, leaves at most as many words outside four balls as the remaining balls hold.
+   - A proof needs more than four balls or a different argument.
+
+### 11.10 Paper
+
+`preprints/ternary-hamming-burning-December-9-2026/paper.tex` and `paper.pdf` were updated to state exactly what Lean now proves. The changes:
+- Title and date (10 December 2026).
+- Abstract.
+- New Theorem 3, b(H(20,3)) = 15 and b(H(23,3)) = 17.
+- New Theorem 4, Tokushige's observation, with the corollary b(H(3k+1,3)) = 2k+2 for k ≤ 5.
+- Lemma 1.1, now marked as formalized.
+- Table 1 rows.
+- New Section 5 with the four-ball proof and its limits.
+- Verification section.
+- The "not covered" section, which names the two unproved statements and the reduction.
+
+The paper does not claim C1–C3, does not claim n = 15, 18, 21, 24, and does not state a minimum over profiles, which was not computed.
+
+**Build.** The paper was built with Tectonic 0.17.0, the Codex-runtime binary, because the capability symlink is dangling on bakkie:
+
+```
+$ SOURCE_DATE_EPOCH=1796774400 tectonic --only-cached --keep-logs --outdir <scratch> paper.tex
+```
+
+- The run exited 0.
+- stderr had 90 Fontconfig lines, which are normal on bakkie, plus notes and underfull-box warnings. `paper.log` contains no overfull box, undefined reference, missing character or TeX error.
+- `pdfinfo` reports 12 pages; the previous version had 9.
+- `pdffonts` lists 21 fonts, all embedded and subset: Latin Modern Type 1C and MSBM10.
+- Every page was rendered with `pdftoppm` and inspected. Titles, tables, displayed formulas and the long Lean names in Table 1 and in the text lay out correctly.
+- SHA-256 of the committed `paper.pdf`: `da7be0a7759b6a07e5143f642dc3ee97b44bd2e554ee5589fb3c0d60d7ff17cd`.
+
+### 11.11 Files and commits
+
+Lean files added or changed by this lane, all under `lean/Mathproofs/`:
+
+| File | Lines | SHA-256 |
+|---|---|---|
+| `Combinatorics.lean` (umbrella, modified: +8 imports since `3a3824be3`) | 40 | `b69a37c9912e2b3d1bf7f06ecc2e9c200994265f41cdc092bd3489f56aadff86` |
+| `Combinatorics/TernaryFourBallBurning.lean` | 63 | `3a707040483b83e827050b3f8f93b24598d1846cd51ef64bf68e80227e7e38e0` |
+| `Combinatorics/TernaryFourBallCheck.lean` | 204 | `24648bf7f24636d72752ae903e4ebbebb564ccf58244125bff7bacdecac64100` |
+| `Combinatorics/TernaryFourBallLimits.lean` | 65 | `dc51a7ad9d2227e36a63f08f90d5fe70fc6ad970f7c6e86c02c23d53d57ef32b` |
+| `Combinatorics/TernaryFourBallReduction.lean` | 301 | `dd270f356f49373e906339988c758f2cd76487494afafc8e6cc4343efb4a416a` |
+| `Combinatorics/TernaryFourBallRows20A.lean` | 41 | `7df452601c1305ef00df18761b48bfbcf54ac0c238ab7f2961976512bf9d573f` |
+| `Combinatorics/TernaryFourBallRows20B.lean` | 110 | `ad5ed83346759fa4262dec362daec9cc568df955a9b73d38d0a7a161fb2f3505` |
+| `Combinatorics/TernaryFourBallRows20.lean` | 29 | `a801ce7b6d645d3347bde7cece59596294b832bb58825bbe98bfb7cfbf905184` |
+| `Combinatorics/TernaryFourBallRows23A.lean` | 37 | `9258869785acb915939588a4d2a1994ffdaeaa0f42ce2a2b8983d86e29064068` |
+| `Combinatorics/TernaryFourBallRows23B.lean` | 34 | `bdd398926b2d0c701cc0859d4089185528fbe91ebd1773367df64b334ffdb6e6` |
+| `Combinatorics/TernaryFourBallRows23C.lean` | 48 | `03eb7080014ae698756d46bbc5921581610035cf875e50a8e358b46bf7791f2c` |
+| `Combinatorics/TernaryFourBallRows23D.lean` | 50 | `04eff7f4ea4f4437b8a149d863feaa43f09835df1216f74c28fd5700723975b5` |
+| `Combinatorics/TernaryFourBallRows23E.lean` | 112 | `4a091b6f4c9d0e9fc2ae3b01da791569d9e2e21a93cf9d703bf16342fd33f4d3` |
+| `Combinatorics/TernaryFourBallRows23.lean` | 32 | `71fcda6ca18e7595f6519b1c08a65c94911e7f18154145747827cc60d643f439` |
+| `Combinatorics/TernaryPackedBox.lean` | 540 | `bd94def80665f3c281c8f58790cc3a1edcf59bf80eadbb2f15810765e05b9435` |
+| `Combinatorics/TernaryTokushigeProblem.lean` | 355 | `1cb566c37981811dae3ed715299a6ad677d3eb73a9646a416a1a2261c067a303` |
+
+Other files:
+- `research/ternary-hamming-burning-12/four-ball-lean/`: `README.md`, `generate_rows.py` and `u4_reference.py`.
+- A one-paragraph dated note appended to the PR's `research/ternary-hamming-burning-12/LEAN-VERIFICATION.md`. Its last sentence still said that dimensions 20 and 23 had only external replays.
+
+Commits on `peter/hamming-burning-12-ternary-20261204`:
+- `8843345dc`: statements and reductions.
+- `dfcd6cad0`: four-ball proofs.
+- The commit that adds this section, together with the paper and the note.
+
+**Not done:** no merge, no un-draft and no PR comment. `CONTENTS.md`, `lean/docs/` and `lean/formalization.yaml` are untouched, because cataloguing is left to the merge decision.
 
 ## Appendix A — `Probe296.lean` (verbatim)
 
@@ -624,4 +1050,221 @@ end Probe296
 #print axioms Probe296.problem12_le5
 #print axioms Probe296.least12
 #print axioms Probe296.least25
+```
+
+## Appendix B — `Probe296F.lean` and `Sweep296F.lean` (verbatim)
+
+Both files were compiled against the fresh build of §11.5. Neither is part of the repository's Lean library.
+
+`Probe296F.lean`:
+
+```lean
+import Mathproofs.Combinatorics.TernaryFourBallBurning
+import Mathproofs.Combinatorics.TernaryFourBallLimits
+
+open TernaryCover TokushigeProblem
+
+-- Definitions behind the headline statements, as Lean prints them.
+#print TokushigeProblem.Statement
+#print TokushigeProblem.g3
+#print TokushigeProblem.f3
+#print TokushigeProblem.shiftWord
+#print TokushigeProblem.addDigit
+#print TokushigeProblem.BurningNumberIs
+#print TokushigeProblem.ProblemCases789
+#print TokushigeProblem.SixBurningNumbers
+#print TokushigeProblem.RemainingFourLowerBounds
+#print TernaryCover.HasHammingBurningCover
+#print FourBall.FineBoundFails
+
+-- Headline theorem statements.
+#check @TokushigeProblem.g3_lt_iff
+#check @TokushigeProblem.statement_le5
+#check @TokushigeProblem.burningNumber_of_statement
+#check @TokushigeProblem.burningNumber_20
+#check @TokushigeProblem.burningNumber_23
+#check @TokushigeProblem.sixBurningNumbers_iff
+#check @FourBall.no_cover_of_fine_bound
+#check @FourBall.fineBoundFails_15
+#check @FourBall.fineBoundFails_18
+#check @FourBall.fineBoundFails_21
+#check @FourBall.fineBoundFails_24
+
+/-- Probe 1: the headline reads "a burning sequence of length b exists, and every burning
+sequence has length at least b". -/
+theorem probe_min_20 : HasHammingBurningCover 20 15 ∧ ∀ k, HasHammingBurningCover 20 k → 15 ≤ k :=
+  ⟨burningNumber_20.1, fun k hk => Nat.le_of_not_lt fun hlt => burningNumber_20.2 k hlt hk⟩
+
+theorem probe_min_23 : HasHammingBurningCover 23 17 ∧ ∀ k, HasHammingBurningCover 23 k → 17 ≤ k :=
+  ⟨burningNumber_23.1, fun k hk => Nat.le_of_not_lt fun hlt => burningNumber_23.2 k hlt hk⟩
+
+/-- Probe 2: the condition `g3 n (u j) w < 3(j+1)` is not vacuous: with `w = u` it fails
+at `j = 0` (here `k = 1`, `n = 4`). -/
+theorem probe_band_nonvacuous :
+    ¬ g3 4 [.a, .a, .a, .a] [.a, .a, .a, .a] < 3 * (0 + 1) := by decide
+
+/-- Probe 3: the four-ball criterion's hypothesis is a strict inequality between the
+capacity and the outside count, and it is not vacuous: it fails at `n = 15`. -/
+theorem probe_fails_15 :
+    ¬ ∀ p : FourBall.Profile, p.total = 15 →
+      (ballSlice 15 0 (11-4)).sum <
+        mass FourBall.fineStep (PackedBox.inBox (FourBall.caps 15 11)) (FourBall.blocks p)
+          (fun _ => 0) :=
+  FourBall.not_fine_bound_of_fails FourBall.fineBoundFails_15
+
+open FourBall PackedBox in
+/-- Probe 4: the exact numbers quoted in the paper and in the `fineBoundFails_*` docstrings.
+Each outside count is the specification-level DP `mass` (equal to the literal word count by
+`count_outside_four`), evaluated through `evalSix_mass`; each capacity is `Σ_{r<L-4} |B_r|`. -/
+theorem probe_limits_exact :
+    mass fineStep (inBox (caps 15 11)) (blocks (0, 0, 0, 3, 6, 6)) (fun _ => 0) = 560790 ∧
+    (ballSlice 15 0 7).sum = 594879 ∧
+    mass fineStep (inBox (caps 18 13)) (blocks (0, 0, 0, 4, 7, 7)) (fun _ => 0) = 12830769 ∧
+    (ballSlice 18 0 9).sum = 24298533 ∧
+    mass fineStep (inBox (caps 21 15)) (blocks (0, 0, 0, 5, 8, 8)) (fun _ => 0) = 299535796 ∧
+    (ballSlice 21 0 11).sum = 900016103 ∧
+    mass fineStep (inBox (caps 24 17)) (blocks (0, 0, 0, 6, 9, 9)) (fun _ => 0) = 7104973680 ∧
+    (ballSlice 24 0 13).sum = 31283271005 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [← evalSix_mass (β := 24) (n := 15) (L := 11) (by decide) (by decide +kernel)
+      (by decide +kernel) 0 0 0 3 6 6 rfl]; decide +kernel
+  · rw [← fastBallRow_eq_slice]; decide +kernel
+  · rw [← evalSix_mass (β := 29) (n := 18) (L := 13) (by decide) (by decide +kernel)
+      (by decide +kernel) 0 0 0 4 7 7 rfl]; decide +kernel
+  · rw [← fastBallRow_eq_slice]; decide +kernel
+  · rw [← evalSix_mass (β := 34) (n := 21) (L := 15) (by decide) (by decide +kernel)
+      (by decide +kernel) 0 0 0 5 8 8 rfl]; decide +kernel
+  · rw [← fastBallRow_eq_slice]; decide +kernel
+  · rw [← evalSix_mass (β := 39) (n := 24) (L := 17) (by decide) (by decide +kernel)
+      (by decide +kernel) 0 0 0 6 9 9 rfl]; decide +kernel
+  · rw [← fastBallRow_eq_slice]; decide +kernel
+
+open FourBall PackedBox in
+/-- Probe 5: the capacities of the two settled dimensions are exactly the numbers in the
+certificates, and four reference profiles per dimension (also computed by the independent
+Python DP `u4_reference.py`) give the stated outside counts. -/
+theorem probe_reference_values :
+    (ballSlice 20 0 10).sum = 193198450 ∧ (ballSlice 23 0 12).sum = 7073861382 ∧
+    mass fineStep (inBox (caps 20 14)) (blocks (0, 0, 0, 7, 7, 6)) (fun _ => 0) = 316901060 ∧
+    mass fineStep (inBox (caps 20 14)) (blocks (1, 2, 3, 5, 5, 4)) (fun _ => 0) = 432000816 ∧
+    mass fineStep (inBox (caps 20 14)) (blocks (20, 0, 0, 0, 0, 0)) (fun _ => 0) = 866043750 ∧
+    mass fineStep (inBox (caps 20 14)) (blocks (0, 0, 0, 20, 0, 0)) (fun _ => 0) = 349188840 ∧
+    mass fineStep (inBox (caps 23 16)) (blocks (0, 0, 0, 8, 8, 7)) (fun _ => 0) = 7509452728 ∧
+    mass fineStep (inBox (caps 23 16)) (blocks (1, 2, 3, 6, 6, 5)) (fun _ => 0) = 10262063781 ∧
+    mass fineStep (inBox (caps 23 16)) (blocks (23, 0, 0, 0, 0, 0)) (fun _ => 0) = 21525274914 ∧
+    mass fineStep (inBox (caps 23 16)) (blocks (4, 4, 4, 4, 4, 3)) (fun _ => 0) = 12832216260 := by
+  have h20 := @evalSix_mass 32 20 14 (by decide) (by decide +kernel) (by decide +kernel)
+  have h23 := @evalSix_mass 37 23 16 (by decide) (by decide +kernel) (by decide +kernel)
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [← fastBallRow_eq_slice]; decide +kernel
+  · rw [← fastBallRow_eq_slice]; decide +kernel
+  · rw [← h20 0 0 0 7 7 6 rfl]; decide +kernel
+  · rw [← h20 1 2 3 5 5 4 rfl]; decide +kernel
+  · rw [← h20 20 0 0 0 0 0 rfl]; decide +kernel
+  · rw [← h20 0 0 0 20 0 0 rfl]; decide +kernel
+  · rw [← h23 0 0 0 8 8 7 rfl]; decide +kernel
+  · rw [← h23 1 2 3 6 6 5 rfl]; decide +kernel
+  · rw [← h23 23 0 0 0 0 0 rfl]; decide +kernel
+  · rw [← h23 4 4 4 4 4 3 rfl]; decide +kernel
+
+#print axioms TokushigeProblem.g3_lt_iff
+#print axioms TokushigeProblem.statement_le5
+#print axioms TokushigeProblem.burningNumber_of_statement
+#print axioms TokushigeProblem.burningNumber_4
+#print axioms TokushigeProblem.burningNumber_16
+#print axioms TokushigeProblem.burningNumber_7
+#print axioms TokushigeProblem.burningNumber_10
+#print axioms TokushigeProblem.burningNumber_13
+#print axioms TokushigeProblem.burningNumber_12
+#print axioms TokushigeProblem.burningNumber_25
+#print axioms TokushigeProblem.burningNumber_22_of_statement7
+#print axioms TokushigeProblem.burningNumber_28_of_statement9
+#print axioms TokushigeProblem.upper_cover
+#print axioms TokushigeProblem.no_cover_of_statement
+#print axioms TokushigeProblem.burningNumberIs_of_no_cover
+#print axioms FourBall.exists_fine_profile_le
+#print axioms FourBall.evalSix_mass
+#print axioms TokushigeProblem.burningNumber_20
+#print axioms TokushigeProblem.burningNumber_23
+#print axioms TokushigeProblem.sixBurningNumbers_iff
+#print axioms TokushigeProblem.six_upper_covers
+#print axioms FourBall.no_cover_of_fine_bound
+#print axioms FourBall.no_cover_of_rows
+#print axioms FourBall.Rows20.no_cover_14
+#print axioms FourBall.Rows23.no_cover_16
+#print axioms FourBall.fineBoundFails_15
+#print axioms FourBall.fineBoundFails_18
+#print axioms FourBall.fineBoundFails_21
+#print axioms FourBall.fineBoundFails_24
+#print axioms PackedBox.prun_mass
+#print axioms probe_min_20
+#print axioms probe_min_23
+#print axioms probe_band_nonvacuous
+#print axioms probe_fails_15
+#print axioms probe_limits_exact
+#print axioms probe_reference_values
+```
+
+`Sweep296F.lean`:
+
+```lean
+import Mathproofs.Combinatorics.TernaryFourBallBurning
+import Mathproofs.Combinatorics.TernaryFourBallLimits
+
+/-! Formalization lane math-formalize-296: axiom sweep over every constant declared in the
+15 modules this lane added. Not part of the repository's Lean library. -/
+
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let laneMods : Array Name := #[
+    `Mathproofs.Combinatorics.TernaryTokushigeProblem,
+    `Mathproofs.Combinatorics.TernaryPackedBox,
+    `Mathproofs.Combinatorics.TernaryFourBallReduction,
+    `Mathproofs.Combinatorics.TernaryFourBallCheck,
+    `Mathproofs.Combinatorics.TernaryFourBallRows20A,
+    `Mathproofs.Combinatorics.TernaryFourBallRows20B,
+    `Mathproofs.Combinatorics.TernaryFourBallRows20,
+    `Mathproofs.Combinatorics.TernaryFourBallRows23A,
+    `Mathproofs.Combinatorics.TernaryFourBallRows23B,
+    `Mathproofs.Combinatorics.TernaryFourBallRows23C,
+    `Mathproofs.Combinatorics.TernaryFourBallRows23D,
+    `Mathproofs.Combinatorics.TernaryFourBallRows23E,
+    `Mathproofs.Combinatorics.TernaryFourBallRows23,
+    `Mathproofs.Combinatorics.TernaryFourBallLimits,
+    `Mathproofs.Combinatorics.TernaryFourBallBurning]
+  let std : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
+  let mut perMod : Array (Name × Nat) := laneMods.map (·, 0)
+  let mut total := 0
+  let mut thms := 0
+  let mut defs := 0
+  let mut others := 0
+  let mut axiomDecls : Array Name := #[]
+  let mut opaques : Array Name := #[]
+  let mut nonstd : Array (Name × Array Name) := #[]
+  let mut used : Array Name := #[]
+  for (n, ci) in env.constants.map₁.toList do
+    let some idx := env.getModuleIdxFor? n | continue
+    let modName := env.header.moduleNames[idx.toNat]!
+    let some k := laneMods.findIdx? (· == modName) | continue
+    total := total + 1
+    perMod := perMod.modify k (fun (m, c) => (m, c + 1))
+    match ci with
+    | .thmInfo _ => thms := thms + 1
+    | .defnInfo _ => defs := defs + 1
+    | .axiomInfo _ => axiomDecls := axiomDecls.push n
+    | .opaqueInfo _ => opaques := opaques.push n
+    | _ => others := others + 1
+    let axs ← Lean.collectAxioms n
+    for a in axs do
+      unless used.contains a do used := used.push a
+    let bad := axs.filter (fun a => !std.contains a)
+    unless bad.isEmpty do nonstd := nonstd.push (n, bad)
+  for (m, c) in perMod do
+    logInfo m!"constants in {m}: {c}"
+  logInfo m!"SWEEP: {total} constants ({thms} theorems, {defs} definitions, {others} other) in {laneMods.size} lane modules"
+  logInfo m!"SWEEP: axiom declarations in lane modules: {axiomDecls}"
+  logInfo m!"SWEEP: opaque constants in lane modules: {opaques}"
+  logInfo m!"SWEEP: union of axioms used by all lane constants: {used.qsort (·.toString < ·.toString)}"
+  logInfo m!"SWEEP: constants depending on a non-standard axiom: {nonstd.size} {nonstd.toList.take 20}"
 ```

@@ -17,3 +17,5 @@ Proof path:
 4. The three constant words give a ten-round cover; increasing radii with a longer schedule proves the lower bound for every shorter schedule.
 
 SHA-256 of the audited theorem source: `ee8e37bba83d437ec2519fdecb6dca210032d01f44f5f04cba3213a5faed7930`. The results for dimensions 15, 18, 20, 21, and 23 still have exact external replays, not complete Lean proofs.
+
+Update (math-formalize-296, 2026-12-10): dimensions 20 and 23 now have complete Lean proofs, `TokushigeProblem.burningNumber_20` and `TokushigeProblem.burningNumber_23` in `lean/Mathproofs/Combinatorics/TernaryFourBallBurning.lean`. They use a kernel-checked four-ball criterion (see `four-ball-lean/README.md`), not the external replays. Dimensions 15, 18, 21 and 24 still have no complete Lean proof; `TokushigeProblem.sixBurningNumbers_iff` reduces them to four non-existence statements.
