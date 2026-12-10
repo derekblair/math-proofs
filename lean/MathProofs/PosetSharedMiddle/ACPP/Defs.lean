@@ -43,18 +43,21 @@ Appendix A cite inside their proofs (`headline_of_bft`, `Main.lean`):
   (`bftCaseDIneq_of_crossProduct`).
 
 `KSPacking` and `BFTCaseB` are in turn proved from a result that the proofs in [BFT95] cite
-for their sequences, (2.6):
+for their sequences, (2.6), and so is `KahnLinial`:
 
 * `KSLogConcave` — the Kahn–Saks inequality ([KS84]), as [FT93, Thm. 2.4] states it: the
   sequences `P[f(y) - f(x) = i]` and `P[f(x) - f(y) = i]` are log-concave from `i = 1` on.
   It gives `KSPacking` (`ksPacking_of_logConcave`, `Packing.lean`), with (2.5), which is
-  [FT93, Lemma 2.3], proved outright (`pairSeq_succ_le_add`, `Lemma23.lean`), and it gives
-  `BFTCaseB` (`bftCaseB_of_logConcave`, `CaseB.lean`).
+  [FT93, Lemma 2.3], proved outright (`pairSeq_succ_le_add`, `Lemma23.lean`); it gives
+  `BFTCaseB` (`bftCaseB_of_logConcave`, `CaseB.lean`); and it gives `KahnLinial`
+  (`kahnLinial_of_logConcave`, `KahnLinial.lean`), through a bound for log-concave
+  sequences (`sum_le_one_sub_exp_mul`, `KahnLinialSeq.lean`).
 
-The remaining hypotheses are `KahnLinial` and `KSLogConcave`
-(`headline_of_kahnLinial_logConcave`, `Main.lean`). Both are published theorems, proved in
-[KL91] (by the Brunn–Minkowski inequality) and in [KS84] (by the Aleksandrov–Fenchel
-inequalities). Neither proof is formalized here, and neither paper was consulted.
+The one remaining hypothesis is `KSLogConcave` (`headline_of_logConcave`, `Main.lean`). It is
+a published theorem, proved in [KS84] by the Aleksandrov–Fenchel inequalities; that proof is
+not formalized here, and [KS84] was not consulted. [KL91] proves Lemma 2.1 by the
+Brunn–Minkowski inequality; the proof of `KahnLinial` here does not follow it, and [KL91] was
+not consulted either.
 
 ## ACPP's own results, stated exactly
 
@@ -157,7 +160,7 @@ noncomputable def etaD (D : ℕ) : ℝ :=
 
 /-- ACPP v2, Lemma 2.1 ([KL91, p. 365], [AK25a, Cor. 5.1(b)]): "Let `x, y` be distinct
 elements satisfying `h(x) ≤ h(y)`. Then `P[f(y) < f(x)] ≤ 1 - e⁻¹`." Cited, not proved, in
-ACPP v2. -/
+ACPP v2. It is proved here from `KSLogConcave` (`kahnLinial_of_logConcave`, `KahnLinial.lean`). -/
 def KahnLinial : Prop :=
   ∀ (β : Type) [PartialOrder β] [Fintype β] (x y : β), x ≠ y → height x ≤ height y →
     (prob fun L : LinExt β => L.Before y x) ≤ 1 - Real.exp (-1)
@@ -199,7 +202,8 @@ def CitedInputs : Prop :=
 `BFTCasesAB`, `BFTCaseDIneq` and `ACPPLemma23` are proved here (`CaseA.lean`,
 `CaseDIneq.lean`, `CaseC.lean`) from the following statements of [BFT95], [KS84] and [FT93],
 together with `KahnLinial`. `KSPacking` and `BFTCaseB` are proved from `KSLogConcave`
-(`Packing.lean`, `CaseB.lean`), and `BFTCrossProduct` outright (`CrossProduct.lean`). -/
+(`Packing.lean`, `CaseB.lean`), and `BFTCrossProduct` outright (`CrossProduct.lean`).
+`KahnLinial` is proved from `KSLogConcave` as well (`KahnLinial.lean`). -/
 
 /-- The packing lemma of Kahn and Saks ([KS84, §3]; [BFT95, Lemmas 2.1–2.2]), in the form
 ACPP v2 uses in Appendix A, (A.5): "The packing lemma [BFT95, Lem. 2.2] gives
@@ -238,8 +242,8 @@ sequences `{a_i : i ≥ 1}` and `{b_i : i ≥ 1}` are log-concave, i.e., for eac
 Saks: "Kahn and Saks also derive in [7] the following nonlinear inequality" ([7] = [KS84]).
 [BFT95, (2.6)] prints it for `i ≥ 2` only. Here `h_L` numbers positions from `1` and
 `L.1` from `0`; differences agree. It is a hypothesis of `bftCaseB_of_logConcave`
-(`CaseB.lean`) and `ksPacking_of_logConcave` (`Packing.lean`), which prove `BFTCaseB` and
-`KSPacking` from it. -/
+(`CaseB.lean`), `ksPacking_of_logConcave` (`Packing.lean`) and `kahnLinial_of_logConcave`
+(`KahnLinial.lean`), which prove `BFTCaseB`, `KSPacking` and `KahnLinial` from it. -/
 def KSLogConcave : Prop :=
   ∀ (β : Type) [PartialOrder β] [Fintype β] (x y : β), Incomp x y → ∀ i : ℕ, 1 ≤ i →
     (prob fun L : LinExt β => (L.1 y : ℕ) = L.1 x + i) *
