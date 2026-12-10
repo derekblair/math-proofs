@@ -31,19 +31,24 @@ In particular, 130 sites need exactly 163 positions.
 
 ## Status
 
-**The theorem is a written proof, checked in full for this note.** It is not
-Lean-verified end to end.
+**The theorem is proved in Lean 4 with Mathlib**, for the combinatorial form of the
+policy (Definition 2.5): one disclosed domain plus C − 1 disclosed sites never reconstruct
+three outer shares, and after one domain outage plus f site outages the surviving sites
+reconstruct the other three. The headline theorem is `NestedThreshold.frontier` in
+[`lean/MathProofs/NestedThreshold/Main.lean`](../../lean/MathProofs/NestedThreshold/Main.lean).
+The title instance is `frontier_63_6`, with `frontier_63_6_at_130`, `unrestricted_63_6` and
+`unrestricted_63_6_sites`. The scope document is
+[`lean/docs/nested-threshold-site-frontier.md`](../../lean/docs/nested-threshold-site-frontier.md).
 
-**What the Lean kernel checks.** These steps are in
-`research/dossiers/nested-threshold-site-frontier/Frontier.lean` and
-`AllParityEnvelope.lean`, using only standard axioms:
-- the integer envelope;
-- the occupancy inequalities;
-- the parity floor;
-- the rounding identity.
+- The Lean proof uses only the standard axioms `propext`, `Classical.choice` and
+  `Quot.sound`. It has no `sorry` and no `native_decide`.
+- The repository's CI builds it, through `lean/Mathproofs.lean`.
+- The Lean proof also gives the theorem for every C ≥ 3 (`frontier_of_two_le`).
 
-**What it does not check.** The Lean statements take the counting inequalities as
-hypotheses. `VERIFY-137.md` therefore records the Lean bar as **FAIL (headline)**.
+**Modelling step (written proof).** With perfect local threshold schemes, independent
+randomness and a perfect 3-of-4 outer scheme, the policy is equivalent to its combinatorial
+form. This is Proposition 2.6, (i)⇔(ii), and it is not formalized. The rest of
+Proposition 2.6, (ii)⇔(iii), is in Lean as `Placement.valid_iff`.
 
 **Independent check.** An `lp_solve` model of the exact combinatorics agrees with the
 theorem on every instance tried:

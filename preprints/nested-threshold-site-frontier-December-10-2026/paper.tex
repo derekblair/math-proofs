@@ -47,13 +47,17 @@ $130$ sites need exactly $163$ positions. The least number at any
 budget is $152$, and it is attainable exactly when at least $152$ sites
 are available. This is the title result of pull request \#137 of the
 math-proofs repository, stated at the scope at which it is established.
-The proof is a written argument, checked in full for this note. Its
-integer arithmetic is checked by the Lean~4 kernel with standard axioms
-only. The Lean statements take the counting inequalities as hypotheses,
-however, so the theorem is not formalized end to end. Independently, an
-integer-programming solution of the exact combinatorial model agrees
-with the theorem for every site budget $U\le 220$ at $C=64$, $f=6$, and
-for $45{,}936$ further parameter triples. The result concerns this
+The theorem is proved in Lean~4 with Mathlib, using only the standard
+axioms, for a combinatorial form of the policy. In that form, the
+disclosed domain and sites never reconstruct three outer shares, and
+after the outages the surviving positions reconstruct the outer shares
+of the three remaining domains. The passage from perfect threshold
+sharing to this combinatorial form is a short written argument. It is
+the one modelling step that is not formalized. The Lean proof gives the
+theorem for every $C\ge 3$. Independently, an integer-programming
+solution of the exact combinatorial model agrees with the theorem for
+every site budget $U\le 220$ at $C=64$, $f=6$, and for $45{,}936$
+further parameter triples. The result concerns this
 nested sharing design only. It is not a lower bound for other
 encodings, and it makes no claim of cryptographic security.
 \end{abstract}
@@ -85,25 +89,29 @@ commands, logs and digests.
 \toprule
 Part of the argument & Status\\
 \midrule
-Reduction of the privacy and recovery requirements to two counting
-conditions (Proposition~\ref{prop:reduce}) & Written proof\\
-Counting bounds in each of five cases (Lemma~\ref{lem:cases}) &
-Written proof\\
-Site-occupancy inequalities (Lemma~\ref{lem:occ}) & Lean kernel,
-\lean{PhysicalFrontier.occupancy}\\
-Parity floor for odd $C$ & Lean kernel,
-\lean{PhysicalAllParity.parity\_floor}\\
+The policy is equivalent to its combinatorial form
+(Proposition~\ref{prop:reduce}, (i)$\Leftrightarrow$(ii)) & Written
+proof: the modelling step\\
+The combinatorial form is equivalent to the counting conditions (A)
+and (P) (Lemma~\ref{lem:cover}; Proposition~\ref{prop:reduce},
+(ii)$\Leftrightarrow$(iii)) & Lean, \lean{Placement.valid\_iff}\\
+Site-occupancy inequalities (Lemma~\ref{lem:occ}) & Lean,
+\lean{Layout.occupancy\_sum}\\
+Counting bounds in each of five cases (Lemma~\ref{lem:cases}) & Lean,
+\lean{case\_zero}, \dots, \lean{case\_four}\\
 Integer envelope that combines the five cases
-(Lemma~\ref{lem:envelope}) & Lean kernel, \lean{PhysicalAllParity.lower};
-for $C=64$, $f=6$ also \lean{PhysicalFrontier.envelope}\\
-Constructions attaining the bound (Section~\ref{sec:constr}) & Written
-proof; rounding identity in Lean (\lean{boundary\_mix}); replayed
-exactly for $12\le C\le 100$\\
-Theorem as a whole & Not formalized end to end; cross-checked by
-integer programming (Section~\ref{sec:ilp})\\
+(Lemma~\ref{lem:envelope}), with the parity floor & Lean, \lean{lower},
+\lean{parity\_floor}\\
+Constructions attaining the bound (Section~\ref{sec:constr}) & Lean,
+\lean{attain}\\
+Theorem~\ref{thm:main} and Corollary~\ref{cor:table}, for the
+combinatorial form of the policy & Lean, \lean{frontier},
+\lean{frontier\_63\_6}; cross-checked by integer programming
+(Section~\ref{sec:ilp})\\
 \bottomrule
 \end{tabular}
-\caption{What is proved, and how it is checked.}\label{tab:status}
+\caption{What is proved, and how it is checked. Lean names are in the
+namespace NestedThreshold (Section~\ref{sec:lean}).}\label{tab:status}
 \end{table}
 
 The pull request also contains $26$ further documents on pooled local
@@ -191,45 +199,73 @@ it is at least $\max(a,b)\ge\max(k_i,k_j)$. Together these give at least
 $\rho_{ij}$.
 \end{proof}
 
-\begin{proposition}[Reduction to counting]\label{prop:reduce}
-A layout is admissible for $(C,f)$ if and only if
+\begin{definition}[Combinatorial form of the policy]\label{def:comb}
+A set $X$ of sites \emph{reads} domain $i$ if the sites of $X$ store at
+least $k_i$ positions of $i$. A layout satisfies the \emph{combinatorial
+policy} for $(C,f)$ if both of the following hold.
 \begin{itemize}
-\item[\textup{(A)}] $n_i\ge k_i+f$ for every domain $i$, and
-\item[\textup{(P)}] $\rho_{ij}\ge C$ for every pair $i<j$.
+\item For every domain $d$ and every set $X$ of at most $C-1$ sites,
+$X$ reads at most one domain other than $d$.
+\item For every domain $d$ and every set $Y$ of at most $f$ sites, the
+sites outside $Y$ read every domain other than $d$.
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[Reduction to counting]\label{prop:reduce}
+For a layout and integers $C\ge 1$ and $f\ge 0$, the following are
+equivalent:
+\begin{itemize}
+\item[\textup{(i)}] the layout is admissible for $(C,f)$;
+\item[\textup{(ii)}] it satisfies the combinatorial policy for $(C,f)$;
+\item[\textup{(iii)}] \textup{(A)} $n_i\ge k_i+f$ for every domain $i$,
+and \textup{(P)} $\rho_{ij}\ge C$ for every pair $i<j$.
 \end{itemize}
 \end{proposition}
 
 \begin{proof}
-\emph{Sufficiency.}
+\emph{(i)$\Leftrightarrow$(ii), the modelling step.}
 \begin{itemize}
-\item \emph{Recovery.} Let $d$ and $Y$ be given. Each domain
-$i\ne d$ keeps at least $n_i-f\ge k_i$ positions, so the three outer
-shares $\sigma_i$ with $i\ne d$, and hence $S$, are determined.
-\item \emph{Privacy.} Let $d$ and $X$ be given. By (P) and
-Lemma~\ref{lem:cover}, at most one domain $i\ne d$ has at least $k_i$
-positions at the sites of $X$. The view is a function of $\sigma_d$,
-$\sigma_i$ (if such an $i$ exists), the local randomness of $d$ and
-$i$, and fewer than $k_j$ positions of each remaining domain $j$. By
-perfectness and independence of the local schemes, those last
-positions are independent of $S$, of the outer shares and of the other
-local randomness. The pair $(\sigma_d,\sigma_i)$ is independent of $S$.
-Hence the view is independent of $S$.
-\end{itemize}
-
-\emph{Necessity.}
-\begin{itemize}
-\item \emph{If (A) fails} for $i$, choose $d\ne i$, and let $Y$ consist
-of $\min(f,n_i)$ sites storing $i$. Domain $i$ keeps at most $k_i-1$
-positions, which are independent of everything else. The other two
+\item \emph{Recovery.} Let $d$ and $Y$ be given. If the sites outside
+$Y$ read every domain $i\ne d$, then the three outer shares $\sigma_i$
+with $i\ne d$, and hence $S$, are determined. Otherwise some domain
+$i\ne d$ keeps at most $k_i-1$ positions, which are independent of
+everything else by perfectness and independence. The other two
 remaining domains reveal only two outer shares. So the remaining
 positions are independent of $S$, and they do not determine it.
-\item \emph{If (P) fails} for $\{i,j\}$, Lemma~\ref{lem:cover} gives a
-set $X$ of at most $C-1$ sites holding $k_i$ positions of $i$ and $k_j$
-positions of $j$ (here $n_i\ge k_i$ and $n_j\ge k_j$, or (A) already
-fails). Disclosing a domain $d\notin\{i,j\}$ together with $X$ reveals
-three outer shares, and hence $S$.\qedhere
+\item \emph{Privacy.} Let $d$ and $X$ be given. Suppose first that $X$
+reads at most one domain $i\ne d$. The view is a function of
+$\sigma_d$, $\sigma_i$ (if such an $i$ exists), the local randomness of
+$d$ and $i$, and fewer than $k_j$ positions of each remaining domain
+$j$. By perfectness and independence of the local schemes, those last
+positions are independent of $S$, of the outer shares and of the other
+local randomness. The pair $(\sigma_d,\sigma_i)$ is independent of $S$.
+Hence the view is independent of $S$. If instead $X$ reads two domains
+$i,j\ne d$, disclosing $d$ together with $X$ reveals three outer
+shares, and hence $S$.
+\end{itemize}
+
+\emph{(ii)$\Leftrightarrow$(iii), counting.} Every domain $i$ differs
+from some domain $d$, and every pair $\{i,j\}$ avoids some domain $d$.
+So the conditions of Definition~\ref{def:comb} concern each domain, and
+each pair, separately.
+\begin{itemize}
+\item \emph{Recovery and (A).} For domain $i$, the worst set $Y$
+consists of $\min(f,n_i)$ sites storing $i$. It leaves
+$n_i-\min(f,n_i)$ positions of $i$. Since $k_i\ge 1$, this is at least
+$k_i$ exactly when $n_i\ge k_i+f$.
+\item \emph{Privacy and (P).} Under (ii) and under (iii), (A) holds, so
+$n_i\ge k_i$ and $n_j\ge k_j$. By Lemma~\ref{lem:cover}, no set of at
+most $C-1$ sites reads both $i$ and $j$ exactly when
+$\rho_{ij}\ge C$.\qedhere
 \end{itemize}
 \end{proof}
+
+Lemma~\ref{lem:cover} and the equivalence (ii)$\Leftrightarrow$(iii) are
+formalized (Section~\ref{sec:lean}). The equivalence
+(i)$\Leftrightarrow$(ii) uses the perfectness and independence of the
+threshold schemes, which the Lean model does not represent. It is the
+modelling step, and the only part of the proof of
+Theorem~\ref{thm:main} that is not formalized.
 
 Call domain $i$ \emph{high} if $k_i\ge C$, and \emph{low} otherwise.
 
@@ -268,6 +304,14 @@ $(C,f)$ and uses at most $U$ sites. Then no admissible layout uses fewer
 than $C+f$ sites, and $M^*(U)=\Opt(U)$ for every $U\ge C+f$.
 \end{theorem}
 
+For the combinatorial policy, Theorem~\ref{thm:main} is the Lean
+theorem \lean{frontier} (Section~\ref{sec:lean}), with $c=C-1$
+disclosed sites. By Proposition~\ref{prop:reduce} the two forms of the
+policy have the same admissible layouts. Lean also allows sites that
+store nothing. Such sites change neither (A) nor (P), and removing them
+only lowers the site count, so the least number of positions is the
+same.
+
 The pull request's title instance is $C=64$ and $f=6$. There $B=456$,
 $H=216$ and $Q=152$. Comparing the three terms of $M_0$ gives the
 following table.
@@ -296,6 +340,14 @@ when $5U\le 456$, that is, when $U\le 91$. It is at least $216$ exactly
 when $U\le 80$. The term $\ceil{(456-U)/2}$ is at most $152$ exactly
 when $U\ge 152$.
 \end{proof}
+
+In Lean the table is the function \lean{table}, copied from the pull
+request, and \lean{optimum\_64\_6} checks that it agrees with
+\lean{optimum} at $C=64$, $f=6$ for every $U$. The corollary is \lean{frontier\_63\_6} (the table and
+infeasibility below $70$), \lean{frontier\_63\_6\_at\_130}
+($M^*(130)=163$), \lean{unrestricted\_63\_6} ($152$ is the least number
+at any budget) and \lean{unrestricted\_63\_6\_sites} ($152$ positions
+need $152$ sites).
 
 \begin{example}[$U=130$]\label{ex:130}
 Here $M_0=163$. Take thresholds $(35,35,35,34)$. Use $6$ sites of type
@@ -326,8 +378,9 @@ O_D\ge M_D-U,\qquad O_D\ge 2M_D-3U,\qquad O_D\ge 3M_D-6U.
 
 \begin{proof}
 The identities count incidences. The three inequalities are checked
-for $a=1,2,3,4$; this is \lean{PhysicalFrontier.occupancy}. Sum them
-over the at most $N\le U$ sites with $a(\sigma)\ge 1$.
+for $a=1,2,3,4$; this is \lean{occupancy}. Sum them over the at most
+$N\le U$ sites with $a(\sigma)\ge 1$. For $D$ the set of all domains,
+the summed form is \lean{Layout.occupancy\_sum}.
 \end{proof}
 
 \begin{lemma}[Five cases]\label{lem:cases}
@@ -356,7 +409,7 @@ least $C+f$ sites.
 
 \emph{Case $h=0$.} Let $K=\sum k_i$. The six pair sums are at least
 $C$, so $K\ge 2C+(C\cmod 2)$. For odd $C$ this is
-\lean{PhysicalAllParity.parity\_floor}: a total of exactly $2C$ would
+\lean{parity\_floor}: a total of exactly $2C$ would
 force all six pair sums to equal $C$, which makes all four thresholds
 equal to $C/2$. Hence $M\ge K+4f\ge Q$. Summing the six pair caps gives
 $O\le 3K-6C\le 3(M-4f)-6C=3M-B$. With $D$ the set of all domains,
@@ -378,6 +431,9 @@ $M\ge 2(C+f)+(k_i+k_j+2f)\ge 3C+4f$.
 
 \emph{Cases $h=3,4$.} Here $U\ge C+f$. Then
 $M\ge 3(C+f)+(1+f)=H+1$, and $M\ge 4(C+f)$, respectively.
+
+In Lean the five cases are \lean{case\_zero}, \dots,
+\lean{case\_four}.
 \end{proof}
 
 \begin{lemma}[Envelope]\label{lem:envelope}
@@ -387,9 +443,9 @@ and $M\ge\Opt(U)$.
 \end{lemma}
 
 \begin{proof}
-This is \lean{PhysicalAllParity.lower}. Its hypotheses are the five
-rows above, and its conclusion is $C+f\le U$ together with
-$\Opt(U)\le M$. The Lean function \lean{optimum} agrees with $\Opt$
+This is \lean{lower}, the pull request's
+\lean{PhysicalAllParity.lower}. Its hypotheses are the five rows above,
+and its conclusion is $C+f\le U$ together with $\Opt(U)\le M$. The Lean function \lean{optimum} agrees with $\Opt$
 for $U\ge C+f$. For the reader, here is the argument.
 \begin{itemize}
 \item For $h\in\{2,3,4\}$, note that $\Opt(U)\le H+1$, and
@@ -404,15 +460,19 @@ $2f\le C$. Finally $2M\ge 5C+8f$ gives $M\ge Q$. Hence $M\ge M_0(U)$.\qedhere
 
 Lemmas~\ref{lem:cases} and~\ref{lem:envelope} prove the lower half of
 Theorem~\ref{thm:main}: an admissible layout with at most $U$ sites has
-$U\ge C+f$ and $M\ge\Opt(U)$. For $C=64$ and $f=6$, the specialized
-statement \lean{PhysicalFrontier.envelope} checks the same step directly
-against the table of Corollary~\ref{cor:table}.
+$U\ge C+f$ and $M\ge\Opt(U)$. In Lean this is \lean{Layout.lower\_bound}.
+It splits on which of the four domains are high and applies the
+matching case of Lemma~\ref{lem:cases}, then Lemma~\ref{lem:envelope}.
 
 \section{Constructions}\label{sec:constr}
 
 In each construction, the site types and their numbers are listed
 explicitly. We then check (A), and (P) through Lemma~\ref{lem:highlow},
-together with the site count $N$ and the position count $M$.
+together with the site count $N$ and the position count $M$. In Lean
+each construction is a \lean{Plan}, and \lean{Plan.admissible} reduces
+(A) and (P) to arithmetic on its counts. The constructions below are
+\lean{threeHigh}, \lean{twoHigh}, \lean{tripleLayout} and
+\lean{pairLayout}.
 
 \subsection{\texorpdfstring{Three high domains, $U\ge C+f$: $M=H+1$}{Three high domains, U >= C+f: M = H+1}}\label{sec:c3}
 Take thresholds $(C,C,C,1)$, with $C-1$ sites of type $\{1,2,3\}$ and
@@ -468,7 +528,7 @@ $K-4A=5M_0-2B$, this means $5M_0>2B$. This cannot happen at the floor:
 $K=2C+(C\cmod 2)$ gives $5K\le 10C+5\le 12C+4f$, that is,
 $K\le 4A$. So $M_0=\ceil{(B-U)/2}\le(B-U+1)/2$, and also
 $M_0\ge B-3U$. From $5M_0>2B$ we get $U<B/5+1\le Q$, which is the
-extra hypothesis of \lean{PhysicalAllParity.boundary\_mix}. That lemma
+extra hypothesis of \lean{boundary\_mix}. That lemma
 then gives
 \[
 2M_0+U=B+1\qquad\text{and}\qquad \ell:=5M_0-2B\in\{1,2,3\}.
@@ -486,8 +546,13 @@ inside $t$;
 \item set $q_i=A-k_i+1$ for $i\in t$, and $q_i=A-k_i=0$ for
 $i\notin t$.
 \end{itemize}
-The removal is possible. From $20A+15\ge 5K>12C$ we get $2A>C$ for
-$C\ge 8$, so $p_{ij}\ge 2A-C\ge 1$.
+The removal is possible. From $K=4A+\ell$ and $A=3C+f-K$ we get
+$5A=3C+f-\ell$. The smallest pair sum inside $t$ is $2A+\ell-1$, so
+every pair inside $t$ has
+\[
+5p_{ij}\ge 5(2A+\ell-1-C)=C+2f+3\ell-5\ge C+2f-2>0
+\]
+for $C\ge 3$. Since $p_{ij}$ is an integer, $p_{ij}\ge 1$.
 
 All counts are now nonnegative. For $i\in t$, the new site adds one
 position, the two removed pair sites take away two, and $q_i$ grows by
@@ -499,14 +564,19 @@ The lower half is Section~\ref{sec:lower}. For $C+f\le U<C+2f$, the
 construction of Section~\ref{sec:c3} attains $H+1$. For $U\ge C+2f$:
 if $H\le M_0(U)$, the construction of Section~\ref{sec:c2} attains $H$;
 otherwise $M_0(U)<H$, and Section~\ref{sec:c0t} (when $M_0(U)=B-3U$) or
-Section~\ref{sec:c0p} (when $M_0(U)>B-3U$) attains $M_0(U)$.
+Section~\ref{sec:c0p} (when $M_0(U)>B-3U$) attains $M_0(U)$. In Lean
+this case analysis is \lean{attain}; Section~\ref{sec:c0p} is
+\lean{pairLayout} with the repair switched off in case~(a) and on in
+case~(b).
 \end{proof}
 
 \begin{remark}[The hypothesis $C\ge 12$]\label{rem:C}
 The hypothesis $C\ge 12$ is the pull request's. The argument above
-needs it only in the rounding repair, where $C\ge 8$ suffices. The
-integer programs of Section~\ref{sec:ilp} also agree with $\Opt$ for
-$2\le C\le 11$. We do not claim the theorem for $C<12$.
+needs only $C\ge 3$, which is used in case~(b) of the rounding repair.
+So Theorem~\ref{thm:main} holds for every $C\ge 3$, and the Lean proof
+establishes exactly that (\lean{frontier\_of\_two\_le}). The integer
+programs of Section~\ref{sec:ilp} also agree with $\Opt$ for $C=2$,
+which no proof here covers.
 \end{remark}
 
 For $C=64$ and $f=6$ the regimes are as follows:
@@ -526,34 +596,65 @@ threshold $32$.
 \section{Verification record}\label{sec:verify}
 
 \subsection{Lean}\label{sec:lean}
-The pull request's Lean files for this theorem are
-\path{Frontier.lean} (namespace \lean{PhysicalFrontier}) and
-\path{AllParityEnvelope.lean} (namespace \lean{PhysicalAllParity}).
-Both import only \lean{Init.Omega}. Their theorems are:
+The proof is formalized in the repository's Lean package, in the folder
+\path{lean/MathProofs/NestedThreshold/}, with namespace
+\lean{NestedThreshold}. The package root imports it, so the repository's
+continuous integration builds it on every push. There are six modules
+and an umbrella module:
 \begin{itemize}
-\item \lean{occupancy}: Lemma~\ref{lem:occ}'s inequalities;
-\item \lean{envelope}: Lemma~\ref{lem:envelope} at $C=64$, $f=6$,
-against the table;
-\item \lean{parity\_floor}, \lean{low\_capped},
-\lean{one\_high\_compare} and \lean{lower}: Lemma~\ref{lem:envelope}
-in general;
-\item \lean{boundary\_mix}: the rounding identity.
+\item \lean{Envelope}: the pull request's lemmas \lean{occupancy},
+\lean{parity\_floor}, \lean{low\_capped}, \lean{one\_high\_compare},
+\lean{lower} and \lean{boundary\_mix}, with the function \lean{optimum},
+carried over unchanged from \path{Frontier.lean} and
+\path{AllParityEnvelope.lean};
+\item \lean{Layout}: layouts given by thresholds and the counts $w_T$,
+with the conditions (A) and (P), and the summed occupancy bounds
+\lean{Layout.occupancy\_sum};
+\item \lean{Placement}: layouts on an explicit finite set of sites, with
+the combinatorial policy \lean{Placement.Valid}, Lemma~\ref{lem:cover}
+as \lean{Placement.pair\_iff}, and the equivalence
+(ii)$\Leftrightarrow$(iii) of Proposition~\ref{prop:reduce} as
+\lean{Placement.valid\_iff};
+\item \lean{Lower}: Lemma~\ref{lem:cases} and
+\lean{Layout.lower\_bound};
+\item \lean{Constructions}: the layouts of Section~\ref{sec:constr} and
+\lean{attain};
+\item \lean{Main}: Theorem~\ref{thm:main} and Corollary~\ref{cor:table}.
 \end{itemize}
-They compile from source on the branch's pinned Lean~4.34.1~\cite{Lean4}
-into an empty output directory, with no warnings. They also compile on
-Lean~4.35.0, the toolchain pinned on the repository's master branch. \lean{\#print axioms} reports
-\lean{propext} and \lean{Quot.sound}, together with
-\lean{Classical.choice} for \lean{envelope} and \lean{boundary\_mix}.
-Neither file contains \lean{sorry}, \lean{admit}, \lean{native\_decide}
-or an \lean{axiom} declaration. \lean{leanchecker} replays both modules
-from scratch.
 
-These theorems are exactly the arithmetic of Section~\ref{sec:lower}
-and the rounding identity. No Lean object represents a layout, a
-threshold scheme, privacy or recovery. Proposition~\ref{prop:reduce},
-Lemma~\ref{lem:cases} and the constructions of
-Section~\ref{sec:constr} enter the Lean files only as hypotheses, or
-not at all. In this sense the theorem is \emph{not} Lean-verified.
+In \lean{Placement} the sites form an arbitrary finite type $S$. A
+placement consists of the thresholds $k_i$ and, for each domain $i$, the
+set $P_i\subseteq S$ of sites storing one of its positions. It is
+\emph{valid} for $(c,f)$ if its thresholds are positive and it satisfies
+the combinatorial policy of Definition~\ref{def:comb} with $C=c+1$.
+Let $\mathcal{P}(c,f,U)$ be the set of the numbers $\sum_i|P_i|$ over
+valid placements with $|S|\le U$. The theorem \lean{frontier} states
+that for all $c\ge 11$ and $f$ with $2f\le c+1$:
+\begin{itemize}
+\item if $U<c+1+f$, then $\mathcal{P}(c,f,U)$ is empty;
+\item if $U\ge c+1+f$, then the least element of $\mathcal{P}(c,f,U)$
+is $\Opt(U)$ for $C=c+1$.
+\end{itemize}
+The Lean function \lean{optimum} agrees with $\Opt$ for $U\ge C+f$.
+\lean{frontier\_of\_two\_le} is the same statement for every $c\ge 2$.
+
+The modules were compiled from source with Lean~4.35.0~\cite{Lean4} and
+Mathlib~\cite{Mathlib} at commit \lean{56a00585}, the versions pinned on
+the repository's master branch. The output directory was empty, and
+warnings were treated as errors. Every module compiled with exit code
+$0$ and no messages. \lean{\#print axioms} reports \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound} for every theorem named in
+this note, except \lean{optimum\_64\_6}, which uses only \lean{propext}
+and \lean{Quot.sound}. No module contains \lean{sorry}, \lean{admit},
+\lean{native\_decide}, \lean{decide +kernel} or an \lean{axiom}
+declaration. \lean{leanchecker} replays every module. The finite steps
+are small goals closed by \lean{omega}, \lean{simp} and \lean{decide};
+nothing is evaluated by compiled code.
+
+The pull request's own Lean files, \path{Frontier.lean} and
+\path{AllParityEnvelope.lean}, remain in its dossier folder, outside the
+Lean package. They contain only the arithmetic, with the combinatorial
+steps as hypotheses.
 
 \subsection{Exact replays in the pull request}
 The pull request's \path{check_frontier.py} checks the constructions of
@@ -593,12 +694,13 @@ optimality half relies on the solver's branch and bound. The script and
 its full output summary are in \path{VERIFY-137.md}.
 
 \subsection{What is not machine-checked}
-Proposition~\ref{prop:reduce} (the modelling step), the derivations in
-Lemma~\ref{lem:cases}, and the constructions for general $C$ are written
-proofs. The constructions are checked numerically only in the ranges
-above. The pull request describes the proof as independently audited,
-but it contains no audit record. The proof here was checked line by line
-for this note.
+Only the equivalence (i)$\Leftrightarrow$(ii) of
+Proposition~\ref{prop:reduce} rests on a written proof. It is the
+modelling step from perfect threshold sharing to the combinatorial
+policy, and it uses perfectness and independence, which the Lean model
+does not represent. The pull request describes the proof as
+independently audited, but it contains no audit record. The written
+proof was checked line by line for this note.
 
 \section{Other material in the pull request}\label{sec:other}
 
@@ -637,6 +739,9 @@ schemes;
 Definition~\ref{def:policy}, with domain events confined to their
 domain.
 \end{itemize}
+The Lean proof covers the combinatorial form of the policy
+(Definition~\ref{def:comb}). Its equivalence with the policy itself is
+the modelling step of Proposition~\ref{prop:reduce}.
 It gives no lower bound for joint or nonlinear encodings, for other
 event models, or for byte counts after encryption. It makes no
 statement about the concrete or computational security of any

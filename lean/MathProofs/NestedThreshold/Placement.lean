@@ -17,11 +17,11 @@ position per domain. The access conditions of the model in `FRONTIER.md`:
   domains are reconstructed from the surviving sites.
 
 A domain event touches only that domain's share; a site event touches every position on the
-site. `valid_iff` is the counting half of the model reduction (paper, Proposition 2.4):
+site. `valid_iff` is the counting half of the preprint's model reduction (Proposition 2.6):
 validity holds exactly when the thresholds are positive, `k i + f ≤ #(P i)`, and every pair
-satisfies `c + 1 ≤ k i + k j - min #(P i ∩ P j) (min (k i) (k j))`. The other half, that
-perfect local threshold schemes with independent randomness and a perfect outer scheme leak
-nothing short of these access sets, is the stated modelling step.
+satisfies `c + 1 ≤ k i + k j - min #(P i ∩ P j) (min (k i) (k j))`. The other half is the
+stated modelling step: with perfect local threshold schemes, independent randomness and a
+perfect outer scheme, these access conditions are exactly distributional privacy and recovery.
 
 `Placement.layout` counts the sites of each type, and `Layout.placement` realizes a layout,
 with `placement_layout` showing the round trip; so valid placements and admissible layouts
