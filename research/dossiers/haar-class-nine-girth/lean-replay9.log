@@ -1,0 +1,6 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'HaarClassNineClosure.p_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HaarClassNineClosure.q_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HaarClassNineClosure.closes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HaarClassNineGraph.any_ports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HaarClassNine.any_ports' depends on axioms: [propext, Classical.choice, Quot.sound]

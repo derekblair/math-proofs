@@ -1,0 +1,7 @@
+r 2 graphs 2 masks 7 max 0 winners-by-absolute 1:2 2:1
+r 3 graphs 8 masks 42 max 1 winners-by-absolute 2:3
+r 4 graphs 54 masks 375 max 2 winners-by-absolute 3:4
+r 5 graphs 548 masks 4824 max 3 winners-by-absolute 4:5
+r 6 graphs 7984 masks 87441 max 4 winners-by-absolute 5:6
+r 7 graphs 163440 masks 2176396 max 5 winners-by-absolute 3:840 6:7
+r 8 graphs 4599908 masks 72913049 max 6 winners-by-absolute 4:6720 7:8

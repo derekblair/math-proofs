@@ -1,0 +1,7 @@
+# Order-79 pure no-clean core with one ordinary type-two line
+
+The pure (37,33,99) reduced core with line roster (10,22,1,0) is excluded under girth at least ten and no C16. Six of the 24 word rosters from the prior medium-contact filter fail the structural 000 guard; seventeen force a suitably unguarded no-full 001 root. The no-full solver closes all 177 templates, with 87,022,827 search nodes, no caps or witnesses, and ten independently verified relaxed incidence controls.
+
+The last word roster, four 001 points, one 002, and twenty 011, has its no-full cases in the same enumeration. The constant-full alternative fails analytically: every exterior representative choice forces two singleton exterior points outside the inactive B half's six exterior points. Those two points must be cubic, so at most three cubic points remain among the six. Four distinct zero lines must touch those six points, but each cubic exterior has only one zero incidence. The quota contradiction needs no full-corner incidence search.
+
+Use the combined archive, SHA-256 `1b1c9f7dbda83f6be6ede45278a6807c20f6a8d9fac9374bedc6159598a46548`. Extract and run `sha256sum -c SOURCE.sha256`, `python3 receipts.py | cmp - TERMINAL.log`, and `python3 quota.py | cmp - QUOTA.log`. For source-only no-full replay use `JOBS=4 sh replay.sh`. The earlier no-full archive is a historical intermediate checkpoint. The result is not Lean-verified and does not settle all order-79 cases or the conjecture.

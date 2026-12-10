@@ -1,0 +1,255 @@
+{'g': 'octahedron.am', 'n': 6, 'k': 4, 'D': 1, 'aD': 2, 'bD': 1, 'corr': {2: 1}, 'Bm1': {1: 2}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'petersen.am', 'n': 10, 'k': 3, 'D': 2, 'aD': 2, 'bD': 0, 'corr': {}, 'Bm1': {1: 2}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'icosahedron.am', 'n': 12, 'k': 5, 'D': 1, 'aD': 2, 'bD': 2, 'corr': {1: 2}, 'Bm1': {1: 2}, 'B0': {0: 2}, 'B0r': {0: 2}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'icosahedron.am', 'n': 12, 'k': 5, 'D': 2, 'aD': 2, 'bD': 1, 'corr': {2: 1}, 'Bm1': {1: 2}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'clebsch.am', 'n': 16, 'k': 5, 'D': 2, 'aD': 3, 'bD': 0, 'corr': {}, 'Bm1': {2: 3}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+ERR /var/tmp/wide/q92/drg/am/sp8.3.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/sp6.5.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/sp4.9.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/rudvalis.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/rank3_841.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/point-gq927.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/o5.9.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/o5.7.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/halvedfolded12cube.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/halfdualpolar-d5,5-2.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/fi22.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/doubled-grassmann352.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/dodecad.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/conway2300.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/conway1408.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/alt_forms_1024.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/2401valency960.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/2401valency720.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/2401valency480.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/2401valency240.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/2209valency1104.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/2-11.m24valency759.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/2-11.m24valency276.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+ERR /var/tmp/wide/q92/drg/am/2-11.m24valency1288.am invalid literal for int() with base 2: '>"dtd.tcirts/4lmth/RT/gro.3w.www//:ptth" "NE//10.4 LMTH DTD//C3W//-" CILBUP LMTH EPYTCOD!<'
+{'g': 'dodecahedron.am', 'n': 20, 'k': 3, 'D': 2, 'aD': 1, 'bD': 1, 'corr': {0: 1}, 'Bm1': {1: 1}, 'B0': {0: 1}, 'B0r': {0: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'dodecahedron.am', 'n': 20, 'k': 3, 'D': 3, 'aD': 1, 'bD': 1, 'corr': {1: 1}, 'Bm1': {0: 1}, 'B0': {0: 1}, 'B0r': {0: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'schlafli.am', 'n': 27, 'k': 16, 'D': 1, 'aD': 10, 'bD': 5, 'corr': {6: 5}, 'Bm1': {1: 10}, 'B0': {1: 5}, 'B0r': {1: 5}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'schlafli.am', 'n': 27, 'k': 16, 'D': 2, 'aD': 8, 'bD': 0, 'corr': {}, 'Bm1': {4: 8}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'coxeter.am', 'n': 28, 'k': 3, 'D': 3, 'aD': 1, 'bD': 1, 'corr': {0: 1}, 'Bm1': {1: 1}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'coxeter.am', 'n': 28, 'k': 3, 'D': 4, 'aD': 1, 'bD': 0, 'corr': {}, 'Bm1': {0: 1}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'armanios-wells.am', 'n': 32, 'k': 5, 'D': 2, 'aD': 3, 'bD': 1, 'corr': {3: 1}, 'Bm1': {1: 3}, 'B0': {0: 1}, 'B0r': {0: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'sylvester.am', 'n': 36, 'k': 5, 'D': 2, 'aD': 2, 'bD': 2, 'corr': {1: 2}, 'Bm1': {1: 2}, 'B0': {2: 2}, 'B0r': {2: 2}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'sylvester.am', 'n': 36, 'k': 5, 'D': 3, 'aD': 1, 'bD': 0, 'corr': {}, 'Bm1': {0: 1}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'g22graph.am', 'n': 36, 'k': 14, 'D': 1, 'aD': 4, 'bD': 9, 'corr': {2: 6, 0: 3}, 'Bm1': {1: 4}, 'B0': {3: 6, 5: 3}, 'B0r': {3: 6, 5: 3}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 2, 'Py': 2}}
+{'g': 'g22graph.am', 'n': 36, 'k': 14, 'D': 2, 'aD': 8, 'bD': 0, 'corr': {}, 'Bm1': {4: 8}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'point-dualgq33b.am', 'n': 40, 'k': 12, 'D': 1, 'aD': 2, 'bD': 9, 'corr': {0: 9}, 'Bm1': {1: 2}, 'B0': {3: 9}, 'B0r': {3: 9}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-dualgq33b.am', 'n': 40, 'k': 12, 'D': 2, 'aD': 8, 'bD': 0, 'corr': {}, 'Bm1': {3: 8}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'point-dualgq33a.am', 'n': 40, 'k': 12, 'D': 1, 'aD': 2, 'bD': 9, 'corr': {0: 9}, 'Bm1': {1: 2}, 'B0': {3: 9}, 'B0r': {3: 9}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-dualgq33a.am', 'n': 40, 'k': 12, 'D': 2, 'aD': 8, 'bD': 0, 'corr': {}, 'Bm1': {3: 8}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'hs-subconstit.am', 'n': 42, 'k': 6, 'D': 2, 'aD': 4, 'bD': 1, 'corr': {4: 1}, 'Bm1': {1: 4}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-gq42.am', 'n': 45, 'k': 12, 'D': 1, 'aD': 3, 'bD': 8, 'corr': {0: 8}, 'Bm1': {1: 3}, 'B0': {2: 8}, 'B0r': {2: 8}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-gq42.am', 'n': 45, 'k': 12, 'D': 2, 'aD': 9, 'bD': 0, 'corr': {}, 'Bm1': {2: 9}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'halved-foster.am', 'n': 45, 'k': 6, 'D': 1, 'aD': 1, 'bD': 4, 'corr': {0: 4}, 'Bm1': {1: 1}, 'B0': {0: 4}, 'B0r': {0: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'halved-foster.am', 'n': 45, 'k': 6, 'D': 2, 'aD': 3, 'bD': 2, 'corr': {2: 2}, 'Bm1': {0: 1, 1: 2}, 'B0': {1: 2}, 'B0r': {1: 2}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': 'halved-foster.am', 'n': 45, 'k': 6, 'D': 3, 'aD': 1, 'bD': 1, 'corr': {1: 1}, 'Bm1': {0: 1}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'hoffmansingleton.am', 'n': 50, 'k': 7, 'D': 2, 'aD': 6, 'bD': 0, 'corr': {}, 'Bm1': {1: 6}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'k17-triple-cover.am', 'n': 51, 'k': 16, 'D': 1, 'aD': 5, 'bD': 10, 'corr': {2: 10}, 'Bm1': {1: 5}, 'B0': {2: 10}, 'B0r': {2: 10}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'k17-triple-cover.am', 'n': 51, 'k': 16, 'D': 2, 'aD': 10, 'bD': 1, 'corr': {10: 1}, 'Bm1': {3: 5, 4: 5}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': 'flag-pg23.am', 'n': 52, 'k': 6, 'D': 1, 'aD': 2, 'bD': 3, 'corr': {0: 3}, 'Bm1': {1: 2}, 'B0': {0: 3}, 'B0r': {0: 3}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'flag-pg23.am', 'n': 52, 'k': 6, 'D': 2, 'aD': 2, 'bD': 3, 'corr': {0: 3}, 'Bm1': {0: 2}, 'B0': {1: 3}, 'B0r': {1: 3}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'flag-pg23.am', 'n': 52, 'k': 6, 'D': 3, 'aD': 4, 'bD': 0, 'corr': {}, 'Bm1': {1: 4}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'gosset.am', 'n': 56, 'k': 27, 'D': 1, 'aD': 16, 'bD': 10, 'corr': {8: 10}, 'Bm1': {1: 16}, 'B0': {1: 10}, 'B0r': {1: 10}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'gosset.am', 'n': 56, 'k': 27, 'D': 2, 'aD': 16, 'bD': 1, 'corr': {16: 1}, 'Bm1': {5: 16}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'gosset-dist2.am', 'n': 56, 'k': 27, 'D': 1, 'aD': 10, 'bD': 16, 'corr': {5: 16}, 'Bm1': {1: 10}, 'B0': {10: 16}, 'B0r': {10: 16}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'gosset-dist2.am', 'n': 56, 'k': 27, 'D': 2, 'aD': 10, 'bD': 1, 'corr': {10: 1}, 'Bm1': {8: 10}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'gewirtz.am', 'n': 56, 'k': 10, 'D': 2, 'aD': 8, 'bD': 0, 'corr': {}, 'Bm1': {2: 8}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'perkel.am', 'n': 57, 'k': 6, 'D': 2, 'aD': 3, 'bD': 2, 'corr': {1: 2}, 'Bm1': {1: 3}, 'B0': {1: 2}, 'B0r': {1: 2}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': 'perkel.am', 'n': 57, 'k': 6, 'D': 3, 'aD': 3, 'bD': 0, 'corr': {}, 'Bm1': {1: 3}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'sp62.am', 'n': 63, 'k': 30, 'D': 1, 'aD': 13, 'bD': 16, 'corr': {6: 16}, 'Bm1': {1: 13}, 'B0': {8: 16}, 'B0r': {8: 16}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': 'sp62.am', 'n': 63, 'k': 30, 'D': 2, 'aD': 15, 'bD': 0, 'corr': {}, 'Bm1': {8: 15}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'point-dualgh22b.am', 'n': 63, 'k': 6, 'D': 1, 'aD': 1, 'bD': 4, 'corr': {0: 4}, 'Bm1': {1: 1}, 'B0': {0: 4}, 'B0r': {0: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-dualgh22b.am', 'n': 63, 'k': 6, 'D': 2, 'aD': 1, 'bD': 4, 'corr': {0: 4}, 'Bm1': {0: 1}, 'B0': {2: 4}, 'B0r': {2: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-dualgh22b.am', 'n': 63, 'k': 6, 'D': 3, 'aD': 3, 'bD': 0, 'corr': {}, 'Bm1': {2: 3}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'point-dualgh22a.am', 'n': 63, 'k': 6, 'D': 1, 'aD': 1, 'bD': 4, 'corr': {0: 4}, 'Bm1': {1: 1}, 'B0': {0: 4}, 'B0r': {0: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-dualgh22a.am', 'n': 63, 'k': 6, 'D': 2, 'aD': 1, 'bD': 4, 'corr': {0: 4}, 'Bm1': {0: 1}, 'B0': {2: 4}, 'B0r': {2: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-dualgh22a.am', 'n': 63, 'k': 6, 'D': 3, 'aD': 3, 'bD': 0, 'corr': {}, 'Bm1': {2: 3}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'conwaysmith.am', 'n': 63, 'k': 10, 'D': 1, 'aD': 3, 'bD': 6, 'corr': {1: 6}, 'Bm1': {1: 3}, 'B0': {0: 6}, 'B0r': {0: 6}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'conwaysmith.am', 'n': 63, 'k': 10, 'D': 2, 'aD': 4, 'bD': 4, 'corr': {2: 4}, 'Bm1': {1: 4}, 'B0': {2: 4}, 'B0r': {2: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'conwaysmith.am', 'n': 63, 'k': 10, 'D': 3, 'aD': 3, 'bD': 1, 'corr': {3: 1}, 'Bm1': {2: 3}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-gq35.am', 'n': 64, 'k': 18, 'D': 1, 'aD': 2, 'bD': 15, 'corr': {0: 15}, 'Bm1': {1: 2}, 'B0': {5: 15}, 'B0r': {5: 15}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-gq35.am', 'n': 64, 'k': 18, 'D': 2, 'aD': 12, 'bD': 0, 'corr': {}, 'Bm1': {5: 12}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'halvedfolded8cube.am', 'n': 64, 'k': 28, 'D': 1, 'aD': 12, 'bD': 15, 'corr': {4: 15}, 'Bm1': {1: 12}, 'B0': {7: 15}, 'B0r': {7: 15}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'halvedfolded8cube.am', 'n': 64, 'k': 28, 'D': 2, 'aD': 16, 'bD': 0, 'corr': {}, 'Bm1': {6: 16}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'hall65.am', 'n': 65, 'k': 10, 'D': 1, 'aD': 3, 'bD': 6, 'corr': {1: 6}, 'Bm1': {1: 3}, 'B0': {0: 6}, 'B0r': {0: 6}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'hall65.am', 'n': 65, 'k': 10, 'D': 2, 'aD': 4, 'bD': 4, 'corr': {2: 4}, 'Bm1': {1: 4}, 'B0': {1: 4}, 'B0r': {1: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'hall65.am', 'n': 65, 'k': 10, 'D': 3, 'aD': 5, 'bD': 0, 'corr': {}, 'Bm1': {3: 5}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'doro68.am', 'n': 68, 'k': 12, 'D': 1, 'aD': 1, 'bD': 10, 'corr': {0: 10}, 'Bm1': {1: 1}, 'B0': {2: 10}, 'B0r': {2: 10}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'doro68.am', 'n': 68, 'k': 12, 'D': 2, 'aD': 6, 'bD': 3, 'corr': {4: 3}, 'Bm1': {2: 3, 3: 3}, 'B0': {1: 3}, 'B0r': {1: 3}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': 'doro68.am', 'n': 68, 'k': 12, 'D': 3, 'aD': 4, 'bD': 0, 'corr': {}, 'Bm1': {4: 4}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'm22graph.am', 'n': 77, 'k': 16, 'D': 2, 'aD': 12, 'bD': 0, 'corr': {}, 'Bm1': {4: 12}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'brouwerhaemers.am', 'n': 81, 'k': 20, 'D': 1, 'aD': 1, 'bD': 18, 'corr': {0: 18}, 'Bm1': {1: 1}, 'B0': {5: 18}, 'B0r': {5: 18}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'brouwerhaemers.am', 'n': 81, 'k': 20, 'D': 2, 'aD': 14, 'bD': 0, 'corr': {}, 'Bm1': {5: 6, 6: 8}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 0, 'Py': 0}}
+{'g': 'point-gq44.am', 'n': 85, 'k': 20, 'D': 1, 'aD': 3, 'bD': 16, 'corr': {0: 16}, 'Bm1': {1: 3}, 'B0': {4: 16}, 'B0r': {4: 16}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-gq44.am', 'n': 85, 'k': 20, 'D': 2, 'aD': 15, 'bD': 0, 'corr': {}, 'Bm1': {4: 15}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'k17-5cover.am', 'n': 85, 'k': 16, 'D': 1, 'aD': 3, 'bD': 12, 'corr': {0: 12}, 'Bm1': {1: 3}, 'B0': {2: 12}, 'B0r': {2: 12}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'k17-5cover.am', 'n': 85, 'k': 16, 'D': 2, 'aD': 12, 'bD': 1, 'corr': {12: 1}, 'Bm1': {2: 9, 3: 3}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 4, 'Sy': 4, 'Px': 1, 'Py': 1}}
+{'g': 'higmansims.am', 'n': 100, 'k': 22, 'D': 2, 'aD': 16, 'bD': 0, 'corr': {}, 'Bm1': {6: 16}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'halljanko.am', 'n': 100, 'k': 36, 'D': 1, 'aD': 14, 'bD': 21, 'corr': {6: 21}, 'Bm1': {1: 14}, 'B0': {5: 21}, 'B0r': {5: 21}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'halljanko.am', 'n': 100, 'k': 36, 'D': 2, 'aD': 24, 'bD': 0, 'corr': {}, 'Bm1': {8: 24}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'biggssmith.am', 'n': 102, 'k': 3, 'D': 4, 'aD': 1, 'bD': 1, 'corr': {0: 1}, 'Bm1': {1: 1}, 'B0': {0: 1}, 'B0r': {0: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'biggssmith.am', 'n': 102, 'k': 3, 'D': 5, 'aD': 1, 'bD': 1, 'corr': {0: 1}, 'Bm1': {0: 1}, 'B0': {0: 1}, 'B0r': {0: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'biggssmith.am', 'n': 102, 'k': 3, 'D': 6, 'aD': 1, 'bD': 1, 'corr': {1: 1}, 'Bm1': {0: 1}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': '1sub-mclaughlingraph.am', 'n': 112, 'k': 30, 'D': 1, 'aD': 2, 'bD': 27, 'corr': {0: 27}, 'Bm1': {1: 2}, 'B0': {9: 27}, 'B0r': {9: 27}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': '1sub-mclaughlingraph.am', 'n': 112, 'k': 30, 'D': 2, 'aD': 20, 'bD': 0, 'corr': {}, 'Bm1': {9: 20}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'zara126.am', 'n': 126, 'k': 45, 'D': 1, 'aD': 12, 'bD': 32, 'corr': {3: 32}, 'Bm1': {1: 12}, 'B0': {14: 32}, 'B0r': {14: 32}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'zara126.am', 'n': 126, 'k': 45, 'D': 2, 'aD': 27, 'bD': 0, 'corr': {}, 'Bm1': {12: 27}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'flag-pg24.am', 'n': 210, 'k': 8, 'D': 1, 'aD': 3, 'bD': 4, 'corr': {0: 4}, 'Bm1': {1: 3}, 'B0': {0: 4}, 'B0r': {0: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'flag-pg24.am', 'n': 210, 'k': 8, 'D': 2, 'aD': 3, 'bD': 4, 'corr': {0: 4}, 'Bm1': {0: 3}, 'B0': {1: 4}, 'B0r': {1: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'flag-pg24.am', 'n': 210, 'k': 8, 'D': 3, 'aD': 6, 'bD': 0, 'corr': {}, 'Bm1': {1: 6}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'sp4.5.am', 'n': 156, 'k': 30, 'D': 1, 'aD': 4, 'bD': 25, 'corr': {0: 25}, 'Bm1': {1: 4}, 'B0': {5: 25}, 'B0r': {5: 25}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'sp4.5.am', 'n': 156, 'k': 30, 'D': 2, 'aD': 24, 'bD': 0, 'corr': {}, 'Bm1': {5: 24}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'o5.5.am', 'n': 156, 'k': 30, 'D': 1, 'aD': 4, 'bD': 25, 'corr': {0: 25}, 'Bm1': {1: 4}, 'B0': {5: 25}, 'B0r': {5: 25}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'o5.5.am', 'n': 156, 'k': 30, 'D': 2, 'aD': 24, 'bD': 0, 'corr': {}, 'Bm1': {5: 24}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': '2sub-mclaughlingraph.am', 'n': 162, 'k': 105, 'D': 1, 'aD': 72, 'bD': 32, 'corr': {45: 32}, 'Bm1': {1: 72}, 'B0': {14: 32}, 'B0r': {14: 32}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': '2sub-mclaughlingraph.am', 'n': 162, 'k': 105, 'D': 2, 'aD': 45, 'bD': 0, 'corr': {}, 'Bm1': {24: 45}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'point-gq48.am', 'n': 165, 'k': 36, 'D': 1, 'aD': 3, 'bD': 32, 'corr': {0: 32}, 'Bm1': {1: 3}, 'B0': {8: 32}, 'B0r': {8: 32}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-gq48.am', 'n': 165, 'k': 36, 'D': 2, 'aD': 27, 'bD': 0, 'corr': {}, 'Bm1': {8: 27}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'rank3_169.am', 'n': 169, 'k': 72, 'D': 1, 'aD': 31, 'bD': 40, 'corr': {13: 24, 12: 8, 11: 8}, 'Bm1': {1: 31}, 'B0': {16: 24, 17: 8, 18: 8}, 'B0r': {16: 24, 18: 8, 17: 8}, 'tame': True, 'cells': {'Sx': 16, 'Sy': 16, 'Px': 10, 'Py': 10}}
+{'g': 'rank3_169.am', 'n': 169, 'k': 72, 'D': 2, 'aD': 42, 'bD': 0, 'corr': {}, 'Bm1': {15: 9, 17: 18, 19: 6, 18: 6, 13: 3}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 14, 'Sy': 14, 'Px': 0, 'Py': 0}}
+{'g': 'srg176b.am', 'n': 176, 'k': 105, 'D': 1, 'aD': 68, 'bD': 36, 'corr': {40: 24, 38: 12}, 'Bm1': {1: 68}, 'B0': {13: 24, 15: 12}, 'B0r': {13: 24, 15: 12}, 'tame': True, 'cells': {'Sx': 4, 'Sy': 4, 'Px': 3, 'Py': 3}}
+{'g': 'srg176b.am', 'n': 176, 'k': 105, 'D': 2, 'aD': 51, 'bD': 0, 'corr': {}, 'Bm1': {22: 9, 24: 42}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 0, 'Py': 0}}
+{'g': 'srg176a.am', 'n': 176, 'k': 70, 'D': 1, 'aD': 18, 'bD': 51, 'corr': {4: 9, 6: 42}, 'Bm1': {1: 18}, 'B0': {29: 9, 27: 42}, 'B0r': {29: 9, 27: 42}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 2, 'Py': 2}}
+{'g': 'srg176a.am', 'n': 176, 'k': 70, 'D': 2, 'aD': 36, 'bD': 0, 'corr': {}, 'Bm1': {23: 24, 21: 12}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 3, 'Sy': 3, 'Px': 0, 'Py': 0}}
+{'g': 'flag-pg25.am', 'n': 194, 'k': 10, 'D': 1, 'aD': 4, 'bD': 5, 'corr': {0: 4, 3: 1}, 'Bm1': {1: 4}, 'B0': {0: 5}, 'B0r': {1: 2, 0: 3}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 5, 'Py': 5}}
+{'g': 'flag-pg25.am', 'n': 194, 'k': 10, 'D': 2, 'aD': 4, 'bD': 0, 'corr': {}, 'Bm1': {0: 8, 3: 1}, 'B0': {}, 'B0r': {0: 5}, 'tame': False, 'cells': {'Sx': 8, 'Sy': 4, 'Px': 0, 'Py': 5}}
+{'g': 'flag-pg25.am', 'n': 194, 'k': 10, 'D': 3, 'aD': 5, 'bD': 0, 'corr': {}, 'Bm1': {}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 0, 'Sy': 5, 'Px': 0, 'Py': 0}}
+{'g': 'flag-pg25.am', 'n': 194, 'k': 10, 'D': 4, 'aD': 1, 'bD': 0, 'corr': {}, 'Bm1': {}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 0, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'unitary208.am', 'n': 208, 'k': 12, 'D': 1, 'aD': 1, 'bD': 10, 'corr': {0: 10}, 'Bm1': {1: 1}, 'B0': {0: 10}, 'B0r': {0: 10}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'unitary208.am', 'n': 208, 'k': 12, 'D': 2, 'aD': 6, 'bD': 5, 'corr': {4: 5}, 'Bm1': {1: 5, 0: 1}, 'B0': {3: 5}, 'B0r': {3: 5}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': 'unitary208.am', 'n': 208, 'k': 12, 'D': 3, 'aD': 4, 'bD': 0, 'corr': {}, 'Bm1': {4: 4}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'delsarte.am', 'n': 243, 'k': 110, 'D': 1, 'aD': 37, 'bD': 72, 'corr': {14: 36, 17: 36}, 'Bm1': {1: 37}, 'B0': {45: 36, 42: 36}, 'B0r': {45: 36, 42: 36}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 2, 'Py': 2}}
+{'g': 'delsarte.am', 'n': 243, 'k': 110, 'D': 2, 'aD': 50, 'bD': 0, 'corr': {}, 'Bm1': {33: 30, 36: 20}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 0, 'Py': 0}}
+{'g': 'bvls.am', 'n': 243, 'k': 22, 'D': 1, 'aD': 1, 'bD': 20, 'corr': {0: 20}, 'Bm1': {1: 1}, 'B0': {1: 20}, 'B0r': {1: 20}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'bvls.am', 'n': 243, 'k': 22, 'D': 2, 'aD': 20, 'bD': 0, 'corr': {}, 'Bm1': {1: 2, 2: 18}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 0, 'Py': 0}}
+{'g': 'm23.am', 'n': 253, 'k': 112, 'D': 1, 'aD': 36, 'bD': 75, 'corr': {15: 60, 12: 15}, 'Bm1': {1: 36}, 'B0': {44: 60, 47: 15}, 'B0r': {44: 60, 47: 15}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 2, 'Py': 2}}
+{'g': 'm23.am', 'n': 253, 'k': 112, 'D': 2, 'aD': 52, 'bD': 0, 'corr': {}, 'Bm1': {36: 36, 33: 16}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 0, 'Py': 0}}
+{'g': 'sp8.2.am', 'n': 255, 'k': 126, 'D': 1, 'aD': 61, 'bD': 64, 'corr': {30: 64}, 'Bm1': {1: 61}, 'B0': {32: 64}, 'B0r': {32: 64}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': 'sp8.2.am', 'n': 255, 'k': 126, 'D': 2, 'aD': 63, 'bD': 0, 'corr': {}, 'Bm1': {32: 63}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'halvedfolded10cube.am', 'n': 256, 'k': 45, 'D': 1, 'aD': 16, 'bD': 28, 'corr': {4: 28}, 'Bm1': {1: 16}, 'B0': {1: 28}, 'B0r': {1: 28}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'halvedfolded10cube.am', 'n': 256, 'k': 45, 'D': 2, 'aD': 39, 'bD': 0, 'corr': {}, 'Bm1': {3: 24, 6: 15}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 0, 'Py': 0}}
+{'g': '2.8.l2.17.am', 'n': 256, 'k': 102, 'D': 1, 'aD': 38, 'bD': 63, 'corr': {16: 36, 13: 24, 8: 3}, 'Bm1': {1: 38}, 'B0': {25: 36, 28: 24, 33: 3}, 'B0r': {25: 36, 28: 24, 33: 3}, 'tame': True, 'cells': {'Sx': 3, 'Sy': 3, 'Px': 4, 'Py': 4}}
+{'g': '2.8.l2.17.am', 'n': 256, 'k': 102, 'D': 2, 'aD': 60, 'bD': 0, 'corr': {}, 'Bm1': {24: 16, 28: 16, 25: 28}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 6, 'Sy': 6, 'Px': 0, 'Py': 0}}
+{'g': 'livingstone.am', 'n': 266, 'k': 11, 'D': 2, 'aD': 4, 'bD': 6, 'corr': {1: 6}, 'Bm1': {1: 4}, 'B0': {3: 6}, 'B0r': {3: 6}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': 'livingstone.am', 'n': 266, 'k': 11, 'D': 3, 'aD': 5, 'bD': 1, 'corr': {5: 1}, 'Bm1': {2: 5}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'mclaughlingraph.am', 'n': 275, 'k': 112, 'D': 1, 'aD': 30, 'bD': 81, 'corr': {10: 81}, 'Bm1': {1: 30}, 'B0': {45: 81}, 'B0r': {45: 81}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'mclaughlingraph.am', 'n': 275, 'k': 112, 'D': 2, 'aD': 56, 'bD': 0, 'corr': {}, 'Bm1': {36: 56}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'unitals-pg24.am', 'n': 280, 'k': 9, 'D': 2, 'aD': 2, 'bD': 6, 'corr': {0: 6}, 'Bm1': {1: 2}, 'B0': {2: 6}, 'B0r': {2: 6}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'unitals-pg24.am', 'n': 280, 'k': 9, 'D': 3, 'aD': 3, 'bD': 3, 'corr': {2: 3}, 'Bm1': {1: 3}, 'B0': {3: 3}, 'B0r': {3: 3}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'unitals-pg24.am', 'n': 280, 'k': 9, 'D': 4, 'aD': 1, 'bD': 0, 'corr': {}, 'Bm1': {0: 1}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'point-gq93.am', 'n': 280, 'k': 36, 'D': 1, 'aD': 8, 'bD': 27, 'corr': {0: 27}, 'Bm1': {1: 8}, 'B0': {3: 27}, 'B0r': {3: 27}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-gq93.am', 'n': 280, 'k': 36, 'D': 2, 'aD': 32, 'bD': 0, 'corr': {}, 'Bm1': {3: 32}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'point-gq84.am', 'n': 297, 'k': 40, 'D': 1, 'aD': 7, 'bD': 32, 'corr': {0: 32}, 'Bm1': {1: 7}, 'B0': {4: 32}, 'B0r': {4: 32}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-gq84.am', 'n': 297, 'k': 40, 'D': 2, 'aD': 35, 'bD': 0, 'corr': {}, 'Bm1': {4: 35}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'halljanko315.am', 'n': 315, 'k': 10, 'D': 1, 'aD': 1, 'bD': 8, 'corr': {0: 8}, 'Bm1': {1: 1}, 'B0': {0: 8}, 'B0r': {0: 8}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'halljanko315.am', 'n': 315, 'k': 10, 'D': 2, 'aD': 1, 'bD': 8, 'corr': {0: 8}, 'Bm1': {0: 1}, 'B0': {3: 8}, 'B0r': {3: 8}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'halljanko315.am', 'n': 315, 'k': 10, 'D': 3, 'aD': 4, 'bD': 2, 'corr': {0: 2}, 'Bm1': {3: 4}, 'B0': {1: 2}, 'B0r': {1: 2}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'halljanko315.am', 'n': 315, 'k': 10, 'D': 4, 'aD': 5, 'bD': 0, 'corr': {}, 'Bm1': {1: 5}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'point-gq4.16.am', 'n': 325, 'k': 68, 'D': 1, 'aD': 3, 'bD': 64, 'corr': {0: 64}, 'Bm1': {1: 3}, 'B0': {16: 64}, 'B0r': {16: 64}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-gq4.16.am', 'n': 325, 'k': 68, 'D': 2, 'aD': 51, 'bD': 0, 'corr': {}, 'Bm1': {16: 51}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'dtwitt.am', 'n': 330, 'k': 7, 'D': 2, 'aD': 2, 'bD': 4, 'corr': {0: 4}, 'Bm1': {1: 2}, 'B0': {0: 4}, 'B0r': {0: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'dtwitt.am', 'n': 330, 'k': 7, 'D': 3, 'aD': 2, 'bD': 4, 'corr': {1: 4}, 'Bm1': {0: 2}, 'B0': {4: 4}, 'B0r': {4: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'dtwitt.am', 'n': 330, 'k': 7, 'D': 4, 'aD': 1, 'bD': 0, 'corr': {}, 'Bm1': {0: 1}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'rank3_361_144.am', 'n': 361, 'k': 144, 'D': 1, 'aD': 59, 'bD': 84, 'corr': {27: 6, 24: 12, 21: 12, 23: 18, 22: 12, 25: 12, 18: 3, 26: 3, 20: 6}, 'Bm1': {1: 59}, 'B0': {28: 6, 31: 12, 34: 12, 32: 18, 33: 12, 30: 12, 37: 3, 29: 3, 35: 6}, 'B0r': {30: 12, 34: 12, 32: 18, 33: 12, 28: 6, 31: 12, 35: 6, 29: 3, 37: 3}, 'tame': True, 'cells': {'Sx': 31, 'Sy': 31, 'Px': 28, 'Py': 28}}
+{'g': 'rank3_361_144.am', 'n': 361, 'k': 144, 'D': 2, 'aD': 88, 'bD': 0, 'corr': {}, 'Bm1': {34: 16, 31: 8, 33: 16, 32: 16, 35: 8, 30: 12, 36: 8, 38: 4}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 44, 'Sy': 44, 'Px': 0, 'Py': 0}}
+{'g': 'sp6.3.am', 'n': 364, 'k': 120, 'D': 1, 'aD': 38, 'bD': 81, 'corr': {12: 81}, 'Bm1': {1: 38}, 'B0': {27: 81}, 'B0r': {27: 81}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': 'sp6.3.am', 'n': 364, 'k': 120, 'D': 2, 'aD': 80, 'bD': 0, 'corr': {}, 'Bm1': {27: 80}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'pointgraph-gh33.am', 'n': 364, 'k': 12, 'D': 1, 'aD': 2, 'bD': 9, 'corr': {0: 9}, 'Bm1': {1: 2}, 'B0': {0: 9}, 'B0r': {0: 9}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'pointgraph-gh33.am', 'n': 364, 'k': 12, 'D': 2, 'aD': 2, 'bD': 9, 'corr': {0: 9}, 'Bm1': {0: 2}, 'B0': {3: 9}, 'B0r': {3: 9}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'pointgraph-gh33.am', 'n': 364, 'k': 12, 'D': 3, 'aD': 8, 'bD': 0, 'corr': {}, 'Bm1': {3: 8}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'zara-cover.am', 'n': 378, 'k': 45, 'D': 1, 'aD': 12, 'bD': 32, 'corr': {3: 32}, 'Bm1': {1: 12}, 'B0': {2: 32}, 'B0r': {2: 32}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'zara-cover.am', 'n': 378, 'k': 45, 'D': 2, 'aD': 27, 'bD': 12, 'corr': {18: 12}, 'Bm1': {4: 27}, 'B0': {8: 12}, 'B0r': {8: 12}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'zara-cover.am', 'n': 378, 'k': 45, 'D': 3, 'aD': 12, 'bD': 1, 'corr': {12: 1}, 'Bm1': {8: 12}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'sp4.7.am', 'n': 400, 'k': 56, 'D': 1, 'aD': 6, 'bD': 49, 'corr': {0: 49}, 'Bm1': {1: 6}, 'B0': {7: 49}, 'B0r': {7: 49}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'sp4.7.am', 'n': 400, 'k': 56, 'D': 2, 'aD': 48, 'bD': 0, 'corr': {}, 'Bm1': {7: 48}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'g24graph.am', 'n': 416, 'k': 100, 'D': 1, 'aD': 36, 'bD': 63, 'corr': {12: 63}, 'Bm1': {1: 36}, 'B0': {7: 63}, 'B0r': {7: 63}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'g24graph.am', 'n': 416, 'k': 100, 'D': 2, 'aD': 80, 'bD': 0, 'corr': {}, 'Bm1': {14: 80}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'flags-gq44.am', 'n': 425, 'k': 8, 'D': 1, 'aD': 3, 'bD': 4, 'corr': {0: 4}, 'Bm1': {1: 3}, 'B0': {0: 4}, 'B0r': {0: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'flags-gq44.am', 'n': 425, 'k': 8, 'D': 2, 'aD': 3, 'bD': 4, 'corr': {0: 4}, 'Bm1': {0: 3}, 'B0': {0: 4}, 'B0r': {0: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'flags-gq44.am', 'n': 425, 'k': 8, 'D': 3, 'aD': 3, 'bD': 4, 'corr': {0: 4}, 'Bm1': {0: 3}, 'B0': {1: 4}, 'B0r': {1: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'flags-gq44.am', 'n': 425, 'k': 8, 'D': 4, 'aD': 6, 'bD': 0, 'corr': {}, 'Bm1': {1: 6}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'soicher2nd.am', 'n': 486, 'k': 56, 'D': 1, 'aD': 10, 'bD': 45, 'corr': {2: 45}, 'Bm1': {1: 10}, 'B0': {5: 45}, 'B0r': {5: 45}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'soicher2nd.am', 'n': 486, 'k': 56, 'D': 2, 'aD': 32, 'bD': 16, 'corr': {24: 16}, 'Bm1': {6: 32}, 'B0': {13: 16}, 'B0r': {13: 16}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'soicher2nd.am', 'n': 486, 'k': 56, 'D': 3, 'aD': 10, 'bD': 1, 'corr': {10: 1}, 'Bm1': {9: 10}, 'B0': {1: 1}, 'B0r': {1: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'truncwitt.am', 'n': 506, 'k': 15, 'D': 2, 'aD': 2, 'bD': 12, 'corr': {0: 12}, 'Bm1': {1: 2}, 'B0': {8: 12}, 'B0r': {8: 12}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'truncwitt.am', 'n': 506, 'k': 15, 'D': 3, 'aD': 6, 'bD': 0, 'corr': {}, 'Bm1': {6: 6}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'sporadicpeisert529.am', 'n': 529, 'k': 264, 'D': 1, 'aD': 131, 'bD': 132, 'corr': {66: 12, 63: 4, 68: 10, 69: 16, 60: 8, 65: 22, 64: 26, 62: 6, 61: 6, 58: 2, 70: 4, 67: 12, 71: 2, 72: 2}, 'Bm1': {1: 131}, 'B0': {65: 12, 68: 4, 63: 10, 62: 16, 71: 8, 66: 22, 67: 26, 69: 6, 70: 6, 73: 2, 61: 4, 64: 12, 60: 2, 59: 2}, 'B0r': {67: 26, 66: 22, 62: 16, 65: 12, 69: 6, 60: 2, 68: 4, 70: 6, 59: 2, 71: 8, 63: 10, 64: 12, 61: 4, 73: 2}, 'tame': True, 'cells': {'Sx': 131, 'Sy': 131, 'Px': 132, 'Py': 132}}
+{'g': 'sporadicpeisert529.am', 'n': 529, 'k': 264, 'D': 2, 'aD': 132, 'bD': 0, 'corr': {}, 'Bm1': {63: 6, 65: 26, 70: 16, 67: 12, 72: 2, 66: 22, 61: 8, 71: 4, 68: 12, 64: 4, 62: 6, 69: 10, 59: 2, 73: 2}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 132, 'Sy': 132, 'Px': 0, 'Py': 0}}
+{'g': 'point-gq88.am', 'n': 585, 'k': 72, 'D': 1, 'aD': 7, 'bD': 64, 'corr': {0: 64}, 'Bm1': {1: 7}, 'B0': {8: 64}, 'B0r': {8: 64}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-gq88.am', 'n': 585, 'k': 72, 'D': 2, 'aD': 63, 'bD': 0, 'corr': {}, 'Bm1': {8: 63}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'rank3_625_240.am', 'n': 625, 'k': 240, 'D': 1, 'aD': 95, 'bD': 144, 'corr': {36: 48, 35: 64, 33: 32}, 'Bm1': {1: 95}, 'B0': {53: 48, 54: 64, 56: 32}, 'B0r': {53: 48, 56: 32, 54: 64}, 'tame': True, 'cells': {'Sx': 9, 'Sy': 9, 'Px': 4, 'Py': 4}}
+{'g': 'rank3_625_240.am', 'n': 625, 'k': 240, 'D': 2, 'aD': 150, 'bD': 0, 'corr': {}, 'Bm1': {51: 30, 55: 60, 57: 40, 49: 20}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 6, 'Sy': 6, 'Px': 0, 'Py': 0}}
+{'g': 'rank3_625_144.am', 'n': 625, 'k': 144, 'D': 1, 'aD': 43, 'bD': 100, 'corr': {11: 60, 10: 40}, 'Bm1': {1: 43}, 'B0': {18: 60, 19: 40}, 'B0r': {18: 60, 19: 40}, 'tame': True, 'cells': {'Sx': 5, 'Sy': 5, 'Px': 6, 'Py': 6}}
+{'g': 'rank3_625_144.am', 'n': 625, 'k': 144, 'D': 2, 'aD': 114, 'bD': 0, 'corr': {}, 'Bm1': {22: 30, 23: 24, 20: 24, 21: 27, 19: 6, 25: 3}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 22, 'Sy': 22, 'Px': 0, 'Py': 0}}
+{'g': 'u62-polargraph.am', 'n': 693, 'k': 180, 'D': 1, 'aD': 51, 'bD': 128, 'corr': {12: 128}, 'Bm1': {1: 51}, 'B0': {32: 128}, 'B0r': {32: 128}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': 'u62-polargraph.am', 'n': 693, 'k': 180, 'D': 2, 'aD': 135, 'bD': 0, 'corr': {}, 'Bm1': {32: 135}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'point-gq525.am', 'n': 756, 'k': 130, 'D': 1, 'aD': 4, 'bD': 125, 'corr': {0: 125}, 'Bm1': {1: 4}, 'B0': {25: 125}, 'B0r': {25: 125}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-gq525.am', 'n': 756, 'k': 130, 'D': 2, 'aD': 104, 'bD': 0, 'corr': {}, 'Bm1': {25: 104}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'witt.am', 'n': 759, 'k': 30, 'D': 1, 'aD': 1, 'bD': 28, 'corr': {0: 28}, 'Bm1': {1: 1}, 'B0': {2: 28}, 'B0r': {2: 28}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'witt.am', 'n': 759, 'k': 30, 'D': 2, 'aD': 3, 'bD': 24, 'corr': {0: 24}, 'Bm1': {2: 3}, 'B0': {12: 24}, 'B0r': {12: 24}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'witt.am', 'n': 759, 'k': 30, 'D': 3, 'aD': 15, 'bD': 0, 'corr': {}, 'Bm1': {12: 15}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'rank3_961_360.am', 'n': 961, 'k': 360, 'D': 1, 'aD': 139, 'bD': 220, 'corr': {53: 20, 49: 40, 47: 30, 54: 20, 52: 30, 55: 30, 56: 10, 51: 10, 48: 20, 50: 10}, 'Bm1': {1: 139}, 'B0': {78: 20, 82: 40, 84: 30, 77: 20, 79: 30, 76: 30, 75: 10, 80: 10, 83: 20, 81: 10}, 'B0r': {76: 30, 84: 30, 82: 40, 78: 20, 77: 20, 79: 30, 81: 10, 83: 20, 80: 10, 75: 10}, 'tame': True, 'cells': {'Sx': 51, 'Sy': 51, 'Px': 44, 'Py': 44}}
+{'g': 'rank3_961_360.am', 'n': 961, 'k': 360, 'D': 2, 'aD': 228, 'bD': 0, 'corr': {}, 'Bm1': {88: 12, 81: 36, 78: 18, 85: 12, 79: 24, 82: 30, 80: 12, 87: 12, 83: 12, 74: 6, 84: 24, 77: 18, 75: 12}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 76, 'Sy': 76, 'Px': 0, 'Py': 0}}
+{'g': 'rank3_961_240.am', 'n': 961, 'k': 240, 'D': 1, 'aD': 71, 'bD': 168, 'corr': {16: 24, 20: 12, 21: 18, 14: 6, 15: 12, 17: 24, 18: 30, 19: 24, 22: 12, 13: 6}, 'Bm1': {1: 71}, 'B0': {39: 24, 35: 12, 34: 18, 41: 6, 40: 12, 38: 24, 37: 30, 36: 24, 33: 12, 42: 6}, 'B0r': {39: 24, 38: 24, 41: 6, 37: 30, 35: 12, 36: 24, 42: 6, 34: 18, 33: 12, 40: 12}, 'tame': True, 'cells': {'Sx': 43, 'Sy': 43, 'Px': 56, 'Py': 56}}
+{'g': 'rank3_961_240.am', 'n': 961, 'k': 240, 'D': 2, 'aD': 184, 'bD': 0, 'corr': {}, 'Bm1': {39: 40, 38: 22, 40: 22, 44: 8, 34: 6, 42: 20, 41: 32, 43: 14, 45: 2, 36: 6, 37: 10, 35: 2}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 184, 'Sy': 184, 'Px': 0, 'Py': 0}}
+{'g': 'iif.am', 'n': 990, 'k': 7, 'D': 2, 'aD': 2, 'bD': 4, 'corr': {0: 4}, 'Bm1': {1: 2}, 'B0': {0: 4}, 'B0r': {0: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'iif.am', 'n': 990, 'k': 7, 'D': 3, 'aD': 2, 'bD': 4, 'corr': {1: 4}, 'Bm1': {0: 2}, 'B0': {0: 4}, 'B0r': {0: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'iif.am', 'n': 990, 'k': 7, 'D': 4, 'aD': 1, 'bD': 4, 'corr': {0: 4}, 'Bm1': {0: 1}, 'B0': {2: 4}, 'B0r': {2: 4}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'iif.am', 'n': 990, 'k': 7, 'D': 5, 'aD': 2, 'bD': 1, 'corr': {0: 1}, 'Bm1': {2: 2}, 'B0': {0: 1}, 'B0r': {0: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'iif.am', 'n': 990, 'k': 7, 'D': 6, 'aD': 2, 'bD': 1, 'corr': {2: 1}, 'Bm1': {0: 2}, 'B0': {0: 1}, 'B0r': {0: 1}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'sp10.2.am', 'n': 1023, 'k': 510, 'D': 1, 'aD': 253, 'bD': 256, 'corr': {126: 256}, 'Bm1': {1: 253}, 'B0': {128: 256}, 'B0r': {128: 256}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': 'sp10.2.am', 'n': 1023, 'k': 510, 'D': 2, 'aD': 255, 'bD': 0, 'corr': {}, 'Bm1': {128: 255}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+ERR /var/tmp/wide/q92/drg/g/2-11.m24valency1288.g substring not found
+{'g': '2-11.m24valency276.g', 'n': 2048, 'k': 276, 'D': 1, 'aD': 44, 'bD': 231, 'corr': {4: 231}, 'Bm1': {1: 44}, 'B0': {31: 231}, 'B0r': {31: 231}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': '2-11.m24valency276.g', 'n': 2048, 'k': 276, 'D': 2, 'aD': 240, 'bD': 0, 'corr': {}, 'Bm1': {30: 240}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': '2-11.m24valency759.g', 'n': 2048, 'k': 759, 'D': 1, 'aD': 310, 'bD': 448, 'corr': {115: 448}, 'Bm1': {1: 310}, 'B0': {148: 448}, 'B0r': {148: 448}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': '2-11.m24valency759.g', 'n': 2048, 'k': 759, 'D': 2, 'aD': 495, 'bD': 0, 'corr': {}, 'Bm1': {160: 495}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+ERR /var/tmp/wide/q92/drg/g/2209valency1104.g substring not found
+{'g': '2401valency240.g', 'n': 2401, 'k': 240, 'D': 1, 'aD': 59, 'bD': 180, 'corr': {5: 54, 12: 72, 14: 54}, 'Bm1': {1: 59}, 'B0': {14: 54, 7: 72, 5: 54}, 'B0r': {14: 54, 5: 54, 7: 72}, 'tame': True, 'cells': {'Sx': 7, 'Sy': 7, 'Px': 5, 'Py': 5}}
+{'g': '2401valency240.g', 'n': 2401, 'k': 240, 'D': 2, 'aD': 220, 'bD': 0, 'corr': {}, 'Bm1': {18: 48, 17: 48, 16: 40, 12: 48, 13: 16, 19: 8, 14: 6, 15: 6}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 16, 'Sy': 16, 'Px': 0, 'Py': 0}}
+{'g': '2401valency480.g', 'n': 2401, 'k': 480, 'D': 1, 'aD': 119, 'bD': 360, 'corr': {20: 48, 26: 48, 22: 96, 24: 40, 28: 56, 29: 64, 16: 8}, 'Bm1': {1: 119}, 'B0': {69: 48, 63: 48, 67: 96, 65: 40, 61: 56, 60: 64, 73: 8}, 'B0r': {69: 48, 67: 96, 61: 56, 65: 40, 63: 48, 60: 64, 73: 8}, 'tame': True, 'cells': {'Sx': 24, 'Sy': 24, 'Px': 19, 'Py': 19}}
+{'g': '2401valency480.g', 'n': 2401, 'k': 480, 'D': 2, 'aD': 390, 'bD': 0, 'corr': {}, 'Bm1': {60: 12, 66: 48, 69: 52, 68: 60, 70: 40, 65: 14, 71: 84, 67: 36, 59: 2, 72: 24, 62: 12, 61: 6}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 69, 'Sy': 69, 'Px': 0, 'Py': 0}}
+{'g': '2401valency720.g', 'n': 2401, 'k': 720, 'D': 1, 'aD': 229, 'bD': 490, 'corr': {76: 84, 67: 42, 66: 84, 65: 84, 78: 42, 61: 84, 74: 28, 83: 14, 62: 28}, 'Bm1': {1: 229}, 'B0': {133: 84, 142: 42, 143: 84, 144: 84, 131: 42, 148: 84, 135: 28, 126: 14, 147: 28}, 'B0r': {142: 42, 133: 84, 143: 84, 144: 84, 131: 42, 148: 84, 126: 14, 135: 28, 147: 28}, 'tame': True, 'cells': {'Sx': 18, 'Sy': 18, 'Px': 17, 'Py': 17}}
+{'g': '2401valency720.g', 'n': 2401, 'k': 720, 'D': 2, 'aD': 510, 'bD': 0, 'corr': {}, 'Bm1': {142: 18, 143: 108, 150: 54, 145: 72, 138: 36, 141: 126, 148: 18, 146: 36, 137: 6, 144: 18, 155: 18}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 31, 'Sy': 31, 'Px': 0, 'Py': 0}}
+{'g': '2401valency960.g', 'n': 2401, 'k': 960, 'D': 1, 'aD': 389, 'bD': 570, 'corr': {157: 12, 159: 36, 152: 24, 153: 60, 160: 24, 155: 30, 158: 60, 149: 24, 162: 30, 146: 36, 144: 6, 156: 60, 164: 33, 151: 42, 161: 18, 154: 30, 150: 12, 145: 6, 148: 3, 147: 12, 171: 6, 142: 6}, 'Bm1': {1: 389}, 'B0': {222: 12, 220: 36, 227: 24, 226: 60, 219: 24, 224: 30, 221: 60, 230: 24, 217: 30, 233: 36, 235: 6, 223: 60, 215: 33, 228: 42, 218: 18, 225: 30, 229: 12, 234: 6, 231: 3, 232: 12, 208: 6, 237: 6}, 'B0r': {222: 12, 228: 42, 215: 33, 221: 60, 225: 30, 233: 36, 226: 60, 223: 60, 217: 30, 220: 36, 227: 24, 218: 18, 230: 24, 219: 24, 224: 30, 229: 12, 235: 6, 234: 6, 232: 12, 208: 6, 237: 6, 231: 3}, 'tame': True}
+{'g': '2401valency960.g', 'n': 2401, 'k': 960, 'D': 2, 'aD': 580, 'bD': 0, 'corr': {}, 'Bm1': {228: 56, 231: 48, 213: 8, 223: 44, 227: 48, 225: 32, 222: 40, 224: 28, 229: 44, 216: 8, 230: 44, 234: 16, 233: 56, 235: 16, 226: 20, 214: 8, 232: 8, 221: 20, 220: 16, 217: 12, 219: 8}, 'B0': {}, 'B0r': {}, 'tame': True}
+{'g': 'alt_forms_1024.g', 'n': 1024, 'k': 155, 'D': 1, 'aD': 42, 'bD': 112, 'corr': {9: 112}, 'Bm1': {1: 42}, 'B0': {10: 112}, 'B0r': {10: 112}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'alt_forms_1024.g', 'n': 1024, 'k': 155, 'D': 2, 'aD': 135, 'bD': 0, 'corr': {}, 'Bm1': {16: 120, 8: 15}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 0, 'Py': 0}}
+{'g': 'conway1408.g', 'n': 1408, 'k': 567, 'D': 1, 'aD': 246, 'bD': 320, 'corr': {99: 320}, 'Bm1': {1: 246}, 'B0': {116: 320}, 'B0r': {116: 320}, 'tame': True, 'cells': {'Sx': 3, 'Sy': 3, 'Px': 1, 'Py': 1}}
+{'g': 'conway1408.g', 'n': 1408, 'k': 567, 'D': 2, 'aD': 351, 'bD': 0, 'corr': {}, 'Bm1': {120: 108, 128: 243}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 0, 'Py': 0}}
+{'g': 'conway2300.g', 'n': 2300, 'k': 891, 'D': 1, 'aD': 378, 'bD': 512, 'corr': {147: 512}, 'Bm1': {1: 378}, 'B0': {176: 512}, 'B0r': {176: 512}, 'tame': True}
+{'g': 'conway2300.g', 'n': 2300, 'k': 891, 'D': 2, 'aD': 567, 'bD': 0, 'corr': {}, 'Bm1': {192: 567}, 'B0': {}, 'B0r': {}, 'tame': True}
+{'g': 'dodecad.g', 'n': 1288, 'k': 792, 'D': 1, 'aD': 476, 'bD': 315, 'corr': {296: 120, 292: 120, 300: 75}, 'Bm1': {1: 476}, 'B0': {207: 120, 211: 120, 203: 75}, 'B0r': {211: 120, 207: 120, 203: 75}, 'tame': True, 'cells': {'Sx': 6, 'Sy': 6, 'Px': 5, 'Py': 5}}
+{'g': 'dodecad.g', 'n': 1288, 'k': 792, 'D': 2, 'aD': 288, 'bD': 0, 'corr': {}, 'Bm1': {188: 288}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 0, 'Py': 0}}
+ERR /var/tmp/wide/q92/drg/g/doubled-grassmann352.g substring not found
+{'g': 'fi22.g', 'n': 3510, 'k': 693, 'D': 1, 'aD': 180, 'bD': 512, 'corr': {45: 512}, 'Bm1': {1: 180}, 'B0': {80: 512}, 'B0r': {80: 512}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'fi22.g', 'n': 3510, 'k': 693, 'D': 2, 'aD': 567, 'bD': 0, 'corr': {}, 'Bm1': {96: 567}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'halfdualpolar-d5,5-2.g', 'n': 2295, 'k': 310, 'D': 1, 'aD': 85, 'bD': 224, 'corr': {18: 224}, 'Bm1': {1: 85}, 'B0': {16: 224}, 'B0r': {16: 224}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 1, 'Py': 1}}
+{'g': 'halfdualpolar-d5,5-2.g', 'n': 2295, 'k': 310, 'D': 2, 'aD': 275, 'bD': 0, 'corr': {}, 'Bm1': {28: 240, 16: 35}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 2, 'Sy': 2, 'Px': 0, 'Py': 0}}
+{'g': 'halvedfolded12cube.g', 'n': 1024, 'k': 66, 'D': 1, 'aD': 20, 'bD': 45, 'corr': {4: 45}, 'Bm1': {1: 20}, 'B0': {1: 45}, 'B0r': {1: 45}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'halvedfolded12cube.g', 'n': 1024, 'k': 66, 'D': 2, 'aD': 32, 'bD': 28, 'corr': {8: 28}, 'Bm1': {3: 32}, 'B0': {16: 28}, 'B0r': {16: 28}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'halvedfolded12cube.g', 'n': 1024, 'k': 66, 'D': 3, 'aD': 36, 'bD': 0, 'corr': {}, 'Bm1': {10: 36}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+ERR /var/tmp/wide/q92/drg/g/o5.7.g substring not found
+ERR /var/tmp/wide/q92/drg/g/o5.9.g substring not found
+{'g': 'point-gq927.g', 'n': 2440, 'k': 252, 'D': 1, 'aD': 8, 'bD': 243, 'corr': {0: 243}, 'Bm1': {1: 8}, 'B0': {27: 243}, 'B0r': {27: 243}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'point-gq927.g', 'n': 2440, 'k': 252, 'D': 2, 'aD': 224, 'bD': 0, 'corr': {}, 'Bm1': {27: 224}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'rank3_841.g', 'n': 841, 'k': 168, 'D': 1, 'aD': 47, 'bD': 120, 'corr': {13: 8, 12: 24, 8: 56, 9: 24, 10: 8}, 'Bm1': {1: 47}, 'B0': {16: 8, 17: 24, 21: 56, 20: 24, 19: 8}, 'B0r': {16: 8, 17: 24, 20: 24, 21: 56, 19: 8}, 'tame': True, 'cells': {'Sx': 32, 'Sy': 32, 'Px': 30, 'Py': 30}}
+{'g': 'rank3_841.g', 'n': 841, 'k': 168, 'D': 2, 'aD': 138, 'bD': 0, 'corr': {}, 'Bm1': {23: 38, 22: 42, 25: 2, 19: 7, 21: 23, 24: 12, 20: 6, 17: 2, 18: 6}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 138, 'Sy': 138, 'Px': 0, 'Py': 0}}
+{'g': 'rudvalis.g', 'n': 4060, 'k': 1755, 'D': 1, 'aD': 730, 'bD': 1024, 'corr': {315: 1024}, 'Bm1': {1: 730}, 'B0': {464: 1024}, 'B0r': {464: 1024}, 'tame': True}
+{'g': 'rudvalis.g', 'n': 4060, 'k': 1755, 'D': 2, 'aD': 975, 'bD': 0, 'corr': {}, 'Bm1': {448: 975}, 'B0': {}, 'B0r': {}, 'tame': True}
+ERR /var/tmp/wide/q92/drg/g/sp4.9.g substring not found
+{'g': 'sp6.5.g', 'n': 3906, 'k': 780, 'D': 1, 'aD': 154, 'bD': 625, 'corr': {30: 625}, 'Bm1': {1: 154}, 'B0': {125: 625}, 'B0r': {125: 625}, 'tame': True}
+{'g': 'sp6.5.g', 'n': 3906, 'k': 780, 'D': 2, 'aD': 624, 'bD': 0, 'corr': {}, 'Bm1': {125: 624}, 'B0': {}, 'B0r': {}, 'tame': True}
+{'g': 'sp8.3.g', 'n': 3280, 'k': 1092, 'D': 1, 'aD': 362, 'bD': 729, 'corr': {120: 729}, 'Bm1': {1: 362}, 'B0': {243: 729}, 'B0r': {243: 729}, 'tame': True}
+{'g': 'sp8.3.g', 'n': 3280, 'k': 1092, 'D': 2, 'aD': 728, 'bD': 0, 'corr': {}, 'Bm1': {243: 728}, 'B0': {}, 'B0r': {}, 'tame': True}
+{'g': 'flag-pg25.am', 'n': 186, 'k': 10, 'D': 1, 'aD': 4, 'bD': 5, 'corr': {0: 5}, 'Bm1': {1: 4}, 'B0': {0: 5}, 'B0r': {0: 5}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'flag-pg25.am', 'n': 186, 'k': 10, 'D': 2, 'aD': 4, 'bD': 5, 'corr': {0: 5}, 'Bm1': {0: 4}, 'B0': {1: 5}, 'B0r': {1: 5}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'flag-pg25.am', 'n': 186, 'k': 10, 'D': 3, 'aD': 8, 'bD': 0, 'corr': {}, 'Bm1': {1: 8}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
+{'g': 'flag-pg27.am', 'n': 456, 'k': 14, 'D': 1, 'aD': 6, 'bD': 7, 'corr': {0: 7}, 'Bm1': {1: 6}, 'B0': {0: 7}, 'B0r': {0: 7}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'flag-pg27.am', 'n': 456, 'k': 14, 'D': 2, 'aD': 6, 'bD': 7, 'corr': {0: 7}, 'Bm1': {0: 6}, 'B0': {1: 7}, 'B0r': {1: 7}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 1, 'Py': 1}}
+{'g': 'flag-pg27.am', 'n': 456, 'k': 14, 'D': 3, 'aD': 12, 'bD': 0, 'corr': {}, 'Bm1': {1: 12}, 'B0': {}, 'B0r': {}, 'tame': True, 'cells': {'Sx': 1, 'Sy': 1, 'Px': 0, 'Py': 0}}
