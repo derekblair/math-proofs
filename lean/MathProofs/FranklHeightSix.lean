@@ -31,8 +31,11 @@ Umbrella module for the Lean formalization of PR #138
 * `FranklHeightSix.Trim`: per-coordinate cell bounds with trimmed fibres; averaging over pairs.
 * `FranklHeightSix.Band.Basic`: the band `|F| = 4n + 2k`, its cells and shared tools.
 * `FranklHeightSix.Band.Regular`: the three cases closed by averaging and low weight.
-* `FranklHeightSix.Band.Exceptional`: the exceptional case (rectangle, traces, incidence,
-  projection, height bounds) and its integer facts `ExceptionalBounds`.
+* `FranklHeightSix.Band.ExceptionalPair`: one member `E` beside the staircase, for any cell sizes
+  (rectangle, averaging over subfamilies, traces, incidence, projection, height bounds).
+* `FranklHeightSix.Band.Exceptional`: the exceptional case `N10 = N01 = n + k`, `N00 = n`
+  (averaged sums, a member of `F10` inside `E`, quotas) and its integer facts
+  `ExceptionalBounds`.
 * `FranklHeightSix.ThirdBand.Scalar`, `FranklHeightSix.ThirdBand`: the third band (`k = 1`),
   `|F| ≥ 4n + 4`.
 * `FranklHeightSix.FourthBand.Scalar`, `FranklHeightSix.FourthBand`: the fourth band (`k = 2`),

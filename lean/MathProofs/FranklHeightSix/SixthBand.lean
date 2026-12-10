@@ -73,7 +73,7 @@ theorem sixth_one_absurd (hp : BandPair F x y 4) (hF : IsMinimum 6 F)
   rcases Nat.lt_or_ge (ground F \ E).card 3 with hb | hb
   · exact hp.not_caseC hF (by omega) hEn hboth h10 h01 h00 (R := (ground F).card + 3) (c := 2) rfl
       le_rfl (by omega) (by omega)
-  · have he : Exceptional F x y E 4 := ⟨hp, h10, h01, h00, hboth, hEn, hb, by omega⟩
+  · have he : Exceptional F x y E 4 := ⟨⟨hp, hboth, hEn, hb, by omega⟩, h10, h01, h00⟩
     -- Vaughan's weight bound `W_t ≥ 4n - 2`
     have hV := hF.cell00_triple_weight_four (x := x) (y := y) htri (by omega)
     rw [h00] at hV

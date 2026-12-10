@@ -43,7 +43,7 @@ theorem IsMinimum.card_ne_four_mul_add_four (hF : IsMinimum 6 F) (h8 : 8 ≤ (gr
     · exact hp.not_caseC hF h8 hEn hboth (by omega) (by omega) (by omega)
         (R := (ground F).card + 1) (c := 2) rfl le_rfl (by omega) (by omega)
     · obtain ⟨d, u, v, W, Wt, T, hB⟩ :=
-        Exceptional.bounds ⟨hp, by omega, by omega, by omega, hboth, hEn, hb, h8⟩ hF
+        Exceptional.bounds ⟨⟨hp, hboth, hEn, hb, h8⟩, by omega, by omega, by omega⟩ hF
           (by norm_num) (R := (ground F).card + 1) rfl
       exact fourth_case_absurd hB.eight_le hB.three_le hB.d_le hB.avg_total hB.weight_gt
         hB.avg_inside hB.quota_two hB.quota_one hB.sq_le (by have := hB.outside; omega)

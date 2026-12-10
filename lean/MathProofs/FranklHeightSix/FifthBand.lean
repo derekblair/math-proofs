@@ -56,7 +56,7 @@ theorem IsMinimum.card_ne_four_mul_add_six (hF : IsMinimum 6 F) (h13 : 13 ≤ (g
     · exact hp.not_caseC hF h8 hEn hboth (by omega) (by omega) (by omega)
         (R := (ground F).card + 2) (c := 2) rfl le_rfl (by omega) (by omega)
     · obtain ⟨d, u, v, W, Wt, T, hB⟩ :=
-        Exceptional.bounds ⟨hp, by omega, by omega, by omega, hboth, hEn, hb, h8⟩ hF le_rfl
+        Exceptional.bounds ⟨⟨hp, hboth, hEn, hb, h8⟩, by omega, by omega, by omega⟩ hF le_rfl
           (R := (ground F).card + 2) rfl
       exact fifth_case_absurd h13 hB.three_le hB.d_le hB.avg_total hB.weight_gt hB.avg_inside
         hB.quota_two hB.quota_one hB.sq_le (by have := hB.outside; omega) hB.incidence hB.trace
