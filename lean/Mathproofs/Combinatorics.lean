@@ -46,7 +46,12 @@ import Mathproofs.Combinatorics.TernaryTwoCentreBurning
 import Mathproofs.Combinatorics.TernaryProfileBlocked
 import Mathproofs.Combinatorics.TernaryPackedConvolution
 import Mathproofs.Combinatorics.TernaryBlockDistribution
+import Mathproofs.Combinatorics.TernaryBlockProduct
 import Mathproofs.Combinatorics.TernaryProductHistogram
 import Mathproofs.Combinatorics.TernaryProductCheck
 import Mathproofs.Combinatorics.TernaryProductRows21
 import Mathproofs.Combinatorics.TernaryProductBurning
+import Mathproofs.Combinatorics.TernaryPackedWindows
+import Mathproofs.Combinatorics.TernaryTokushigeProduct
+import Mathproofs.Combinatorics.TernaryTokushige7Check
+import Mathproofs.Combinatorics.TernaryTokushige7

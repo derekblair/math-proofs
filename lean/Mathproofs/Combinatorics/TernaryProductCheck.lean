@@ -29,7 +29,7 @@ Nothing here is specific to a dimension.
 
 namespace ProductCheck
 open TernaryCover HammingCover TernaryContingency TernaryNumericRows PackedConv BlockDist
-open ProductHist TwoCentre PackedBox
+open BlockProduct ProductHist TwoCentre PackedBox
 
 /-! ## Shapes -/
 

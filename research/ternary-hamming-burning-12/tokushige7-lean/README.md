@@ -1,0 +1,87 @@
+# Tokushige's problem for k = 7: Lean certificates for the accepted shapes
+
+These files support two Lean theorems in `Mathproofs.Combinatorics.TernaryTokushige7`:
+
+* `Tokushige7.statement7_accepted`: Tokushige's statement for `n = 22` holds for every
+  centre sequence whose first three centres have a profile of one of 265 accepted shapes.
+* `Tokushige7.statement7_iff_remaining`: `TokushigeProblem.Statement 7` is equivalent to
+  `Tokushige7.Remaining7`, the same statement for the sequences whose shape is not accepted.
+
+This is a partial result. Statement 7 itself is not proved. The argument is the balanced-slice
+test of `../method-limits/problem12-k7/balanced-profiles/GOOD-PROFILES.md`; here the Lean
+kernel checks it instead of Node and C++.
+
+## The argument
+
+Number the centres `u₀, …, u₂₁` from `0`, so that centre `j` has Tokushige's index `j + 1`.
+Put `vⱼ = uⱼ − u₀`. Column `x` has the *type* `3·v₁[x] + v₂[x] ∈ {0, …, 8}`. The *profile*
+counts the columns of each type (`TokushigeProduct.profile`). Its *shape* is the sorted list of
+its nonzero entries (`Tokushige7.shapeOf`).
+
+1. **The first three centres.** `TernaryPhaseBridge.balanced_prefix_all_k` (already in the
+   repository) gives, for every profile, symbol counts on each type that differ by at most one
+   (*balanced*) and keep every word of the product set `S` good for centres 1, 2 and 3. `S` is
+   the set of words `u₀ + w'` where, on the columns of each type, `w'` has those counts
+   (`TokushigeProduct.agree_band`).
+2. **Counting bad words.** For a later centre, the words of `S` that are bad for it are counted
+   by a two-sided window of the convolution, over the nine types, of the block agreement
+   distributions `distL (m t) hₜ` (`TokushigeProduct.count_bad`). Centres 4 to 14 have windows
+   `(8 − i, 8 + i)`. Centres 15 to 22 are good for every word (`goodColor_late`).
+3. **Union bound.** If the bad counts of centres 4 to 14 are at most `β₄, …, β₁₄` for each of
+   the three shifts and `3 · Σ β < |S|`, some word is good for every centre
+   (`TokushigeProduct.exists_good_word`).
+4. **Certificates.** The bounds depend only on the shape, not on the order of the types or on
+   the further centres. A certificate (`Tokushige7.Cert`) gives the bounds for one shape, and
+   `certOK` checks them by one kernel evaluation over every centre histogram and every balanced
+   orientation (`cert_sound`).
+
+## How the kernel checks a certificate
+
+* `TernaryPackedWindows`: distributions are packed as base-`2^36` numbers, so that
+  convolution is multiplication. `windowsOK` multiplies the banks of the blocks stage by stage.
+  Before each multiplication it keeps only the entries a bit mask marks. For every other entry
+  the certificate gives a path to a kept entry, in a lookup tree built from the kept entries.
+  The kept entry must dominate it in every window that is still needed: its window has to be
+  at least as large for every shift that the remaining blocks can cause (`domW`, `Closed`). The
+  kernel checks only these dominations; it does not search. At the end every product must meet
+  the bounds (`winVal_le_of_windowsOK`).
+* `TernaryBlockProduct`: the word-level counting for blocks with any labels, shared with
+  `TernaryProductHistogram` (the five column types of `n = 21`).
+* `TernaryTokushige7Check`: banks (`BankFacts`, from `bankRowOK` of `TernaryBlockDistribution`
+  and `validOK`), certificates (`Cert`, `certOK`), the matching of sorted types to banks
+  (`cert_windows`) and `statement7_of_certs`.
+
+`generate_tokushige7.py` writes the instance:
+
+| Module | Contents |
+|---|---|
+| `TernaryTokushige7Banks` | `bankOf7`: banks for block sizes 1 to 16 (all balanced orientations, all centre histograms); data only |
+| `TernaryTokushige7BankChecksA`, `B` | `BankFacts bankOf7 s` for `s = 1, …, 16` from 64 kernel checks (577,786 `pickZ` iterations) |
+| `TernaryTokushige7ShapesA`–`J` | 265 certificates, `certOK bankOf7 c = true` for each by `decide +kernel`; cut into ten runs of about equal kernel cost |
+| `TernaryTokushige7Accepted` | `accepted7`, `accepted7_ok` and the list `acceptedShapes7` |
+
+The certificates contain 286,388 products and 4,768,171 witness window comparisons in total.
+Run `python3 generate_tokushige7.py <repo>/lean` to regenerate the modules (about 7 s, needs
+numpy), or `python3 generate_tokushige7.py --stats` for the costs. The script only produces
+data and chooses the block order and the pruning. Lean checks every piece; a wrong choice makes
+the build fail, it cannot make it prove anything false.
+
+## Coverage
+
+`GOOD-BALANCED-SHAPES.tsv` lists 281 shapes. The 265 accepted here are those whose parts are at
+most 16. The other 16 shapes have a part between 17 and 22; their banks would need 3,085,657
+more `pickZ` iterations (about seven minutes of kernel time, five times all the other banks
+together) for 7,929 profiles. They are left in `Remaining7`.
+
+`count_profiles.py` enumerates all 5,852,925 profiles of size 22 directly (about 5 s):
+
+```
+$ python3 count_profiles.py <repo>/lean/Mathproofs/Combinatorics/TernaryTokushige7Accepted.lean \
+    ../method-limits/problem12-k7/balanced-profiles/GOOD-BALANCED-SHAPES.tsv
+accepted shapes 265 tsv shapes 281 accepted subset of tsv True
+profiles 5852925 covered by accepted 1434726 covered by tsv 1442655 uncovered 4418199
+```
+
+So `statement7_accepted` covers 1,434,726 profiles. The 4,418,199 others are exactly the
+centre sequences of `Remaining7`. These counts are of ordered profiles, without further
+symmetry reduction; Lean does not prove the counts, only the statements above.

@@ -66,9 +66,10 @@ counts as in the pull request's `dimension-15` and `dimension-18` proofs.
 
 For `n = 21` and `n = 24` the pull request's own `dimension-21/DIM21.md` and
 `dimension-24/DIM24.md` need product-histogram certificates for most surviving profiles:
-separately maximized later balls do not exclude them. Those two lower bounds are not proved
-in Lean. `TokushigeProblem.sixBurningNumbers_iff_remaining` states the remaining gap
-exactly.
+separately maximized later balls do not exclude them. Dimension 21 is now proved in Lean
+that way (`../product-histogram-lean/`, `TokushigeProblem.burningNumber_21`). The lower bound
+for `n = 24` is not proved in Lean; `TokushigeProblem.sixBurningNumbers_iff_remaining24`
+states the remaining gap exactly.
 
 ## Regenerating
 
