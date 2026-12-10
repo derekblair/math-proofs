@@ -20,12 +20,13 @@
 |---|---|---|
 | 2026-12-09 | `math-verify-293` | **FAIL (headline)**; component PASS (682-edge non-odd C4-free Q8 witness certificates). Record: the original verdict below and §1–§11, kept as written apart from dated forward notes. |
 | 2026-12-10 | `math-formalize-293` | **PARTIAL.** Lean definitions and statements for all 24 headline barrier claims of PROOF.md, SPECTRAL.md and WEIGHT-BLOCKS.md. 7 of the 24 are proved: PROOF.md Theorem 3 (all four claims) and WEIGHT-BLOCKS.md (all three claims). A Lean proof that the square-free predicate is exactly C4-freeness is also added. The other 17 statements (PROOF.md Theorems 1, 2, 4–7; SPECTRAL.md) and the 33 finite Q8 "682 vs 683" paragraphs remain without Lean proof. Record: §12. |
+| 2026-12-10 | `math-formalize2-293` | **PARTIAL.** PROOF.md Theorem 2 (the exact extension optimum for the transitive seed) is now proved against its unchanged statement, so 8 of the 24 headline statements are proved. The rank step of Theorem 1 (`B + Bᵀ = J + I`, rank at least `d − 1`, `2·rank B ≥ d − 1`) is proved as a standalone lemma; Theorem 1 itself is not. 16 statements (PROOF.md Theorems 1, 4–7; SPECTRAL.md) and the 33 finite Q8 paragraphs remain without Lean proof. Record: §13. |
 
 ## Original verdict (`math-verify-293`, 2026-12-09): **FAIL (headline)**. The Lean-verified component passes at its own scope, and the paper PDF is made at that scope.
 
 > *Status note, 2026-12-10.* This section is the verify lane's verdict on the PR as submitted, kept as written. The
 > formalize lane has since added Lean statements of the headline claims and proofs of some of them. See the verdict
-> history above and §12.
+> history above, §12 and §13.
 
 The merge bar is "Lean proof verified + paper PDF made". For PR #293 it is **not met at the headline**: no Lean
 statement in the PR expresses the title result or any of the 34 claim paragraphs of the PR description. The PR
@@ -89,6 +90,9 @@ directions.
 > *Update, 2026-12-10 (§12.4).* The Lean column describes the PR as submitted. Every row of this table is now stated
 > in Lean, in `lean/MathProofs/Erdos86/Barriers/Statements.lean`. The `PROOF.md` Thm 3 and `WEIGHT-BLOCKS.md` rows are
 > proved in full; the other rows are statements only.
+>
+> *Update, 2026-12-10 (§13).* The `PROOF.md` Thm 2 row is now proved as well (`transitive_exact`). For Thm 1, only
+> the rank step of its proof is proved, as a standalone lemma.
 
 ### 1.2 Finite Q8 (682 vs 683) claim paragraphs of the PR body
 
@@ -172,6 +176,7 @@ unlike a separately checked 682-edge certificate, are not Lean-formalized."
 * *Update, 2026-12-10 (§12).* `lean/MathProofs/Erdos86/Barriers/Statements.lean` now states every headline barrier
   claim of §1.1 as a Lean proposition, and 7 of the 24 are proved. The finite claims of §1.2 are still not stated in
   Lean.
+* *Update, 2026-12-10 (§13).* 8 of the 24 are now proved: `Theorem2` was added.
 
 ### 2.2 Component: Lean statements vs. the §1.3 claims: **PASS (scoped)**
 
@@ -621,6 +626,9 @@ The CI log of `47481074930` contains the same seven `depends on axioms` lines, t
 
 > *Update, 2026-12-10.* The formalize lane revised this paper to cover the barrier theorems now proved in Lean
 > (§12.8). The facts below describe the 2026-12-09 version (8 pages); the revised version has 14 pages.
+>
+> *Update, 2026-12-10 (§13.7).* A second revision adds PROOF.md Theorem 2 and the rank step of Theorem 1. It has 16
+> pages.
 
 The PR contained no paper (`*.tex`/`*.pdf`/`*.bib`), so a new one was written.
 
@@ -724,7 +732,7 @@ $ sha256sum paper.tex paper.pdf
 
 ## 9. Changes made by this lane
 
-> *Note.* This section describes the verify lane. The formalize lane did change Lean files; see §12.2.
+> *Note.* This section describes the verify lane. The formalize lanes did change Lean files; see §12.2 and §13.2.
 
 * **Files added (only these three):**
   * `VERIFY-293.md` (this file);
@@ -765,6 +773,8 @@ $ sha256sum paper.tex paper.pdf
 > *Update, 2026-12-10 (§12).* The asymptotic barrier theorems of §1.1 are now stated in Lean, and PROOF.md Theorem 3
 > and all three WEIGHT-BLOCKS.md claims are proved. The formalize lane's default-target `lake build` also linked the
 > `mathproofs` executable locally (§12.6).
+>
+> *Update, 2026-12-10 (§13).* PROOF.md Theorem 2 is now proved too, and so is the rank step of the proof of Theorem 1.
 
 * The asymptotic barrier theorems (§1.1) and the finite 683-edge exclusions (§1.2) were read as stated but not
   re-proved or replayed. They have no Lean artifacts, so they cannot meet the Lean bar either way.
@@ -774,6 +784,10 @@ $ sha256sum paper.tex paper.pdf
 * `lean4lean` and `nanoda` were not run. `leanchecker` (§6) is the kernel replay used here.
 
 ## 12. Formalization lane `math-formalize-293` (2026-12-10): **PARTIAL**
+
+> *Forward note, 2026-12-10.* A second tranche, `math-formalize2-293`, has since proved `Theorem2` and the rank step
+> of Theorem 1. §13 records it, and §13.8 supersedes the gap table of §12.9. This section is kept as the record of
+> the first tranche.
 
 * **Lane:** `math-formalize-293` (brief `/tmp/brief-math-formalize-293.md`), 2026-12-10, machine `nibbles`.
   Formalizer: Claude Code (Claude Opus 5.5).
@@ -1243,6 +1257,9 @@ $ sha256sum paper.tex paper.pdf; wc -l paper.tex
 
 ### 12.9 Remaining gap (exact)
 
+> *Forward note, 2026-12-10.* Superseded by §13.8. `Theorem2` is now proved (`transitive_exact`, §13). The first
+> ingredient listed below for Theorem 1, the rank bound, is proved as a standalone lemma (`TournamentRank`).
+
 None of the following has a Lean proof. Each is stated faithfully in `Statements.lean` (§12.4) and can be proved
 against that statement unchanged.
 
@@ -1272,6 +1289,555 @@ statement layer and a large certificate, and the brief puts it last.
 * **Process.** Only the repo-pinned toolchain was used, with no floating pin and no install. Builds ran one at a
   time. `leanchecker` was always given an explicit module and a capped cgroup. Every push was fast-forward only. No
   merge, no un-draft and no PR comment.
+
+## 13. Formalization lane `math-formalize2-293` (2026-12-10): **PARTIAL**
+
+* **Lane:** `math-formalize2-293`, the second formalization tranche (brief `/tmp/brief-math-formalize2-293.md`),
+  2026-12-10, machine `nibbles`. Formalizer: Claude Code (Claude Opus 5.5). It continued in the same worktree and
+  session after the coordinator harvested §12 as PARTIAL.
+* **Start state:**
+  * the worktree was clean, detached at `6885acc39` (§12's commit);
+  * `git ls-remote` showed the same head for `peter/erdos86-affine-stability-20261204`;
+  * PR #293 was open and draft, and CI had reported `success` for `6885acc39` (push run 48520063407, pull-request
+    run 48520072696).
+* **Task (brief), in order:**
+  1. prove `Theorem2` (PROOF.md Theorem 2, the exact transitive extension) against the existing `Statements.lean`
+     proposition, unchanged;
+  2. if that lands, prove the rank lemma of Theorem 1 (`B + Bᵀ = J + I` has rank at least `d_i − 1`) as a
+     standalone lemma;
+  3. otherwise, deliver the largest faithful increment and name the exact remaining gap, without weakening any
+     statement. SPECTRAL.md (Green–Sanders) is out of scope for this tranche.
+
+### 13.1 Verdict: **PARTIAL**
+
+**Done:**
+* **`Theorem2` is proved:** `transitive_exact : Theorem2`, in the new module `TransitiveExact`. The proposition is
+  the one listed in §12.4, unchanged. `git diff --exit-code 6885acc39 HEAD` over `Statements.lean`, `Seeds.lean`,
+  `Cube.lean` and `C4Free.lean` exits 0 (`logs/51-*`). 8 of the 24 headline statements are now proved.
+* **The rank step of Theorem 1 is proved** as standalone lemmas, in the new module `TournamentRank`. Let `B` be the
+  adjacency matrix over `F₂` of a tournament on `d` vertices. Then:
+  * `B + Bᵀ = J + I`;
+  * `rank(J + I) ≥ d − 1`;
+  * `2·rank B ≥ d − 1`. This also holds for the tournament that any `a` with `IsTournament a` induces on any
+    `S ⊆ Fin n`.
+
+  These are the matrix facts of PROOF.md:56–59.
+* All checks are clean (§13.4–§13.6):
+  * single-module and default-target builds;
+  * `#print axioms`;
+  * a sweep of all 381 constants of the 10 barrier modules;
+  * `leanchecker` replays of both new modules.
+
+  CI results are in §13.5.
+* `paper.tex` and `paper.pdf` were revised to claim exactly this (§13.7).
+
+**Not done** (the remaining gap, §13.8):
+* 16 of the 24 statements still have no Lean proof:
+  * PROOF.md Theorem 1 (`Theorem1`); only its rank step is proved;
+  * Theorem 4 (3 claims) and the unnumbered square-free affine seed theorem;
+  * Theorem 6 (2 claims) and Theorem 7 (5 claims);
+  * all 4 SPECTRAL.md claims, which were out of scope for this tranche.
+* The 33 finite Q8 "682 vs 683" paragraphs of §1.2 are still not stated in Lean.
+
+**Headline status.** In Lean, now:
+* the block Hamming-weight barrier is fully proved (§12);
+* of the affine barriers, two are proved: Theorem 3 (the alternating-layer seed, §12) and Theorem 2 (the
+  transitive tournament seed, this lane). Theorem 1 (every affine odd-square seed), Theorem 4, the unnumbered
+  theorem and Theorem 6 are stated only;
+* the quadratic (Theorem 7) and Fourier-spectral (SPECTRAL.md) barriers are stated only.
+
+So the PR's headline (affine, quadratic and Fourier construction barriers) is still not proved in Lean. The
+verdict stays **PARTIAL**.
+
+### 13.2 Changes made by this lane
+
+| Commit | Content |
+|---|---|
+| `57091c1ad` | `TransitiveExact.lean` (`transitive_exact : Theorem2`); 1 import line in `lean/Main.lean` |
+| `b8b20a022` | `TournamentRank.lean` (the rank step of Theorem 1); 1 import line |
+| this commit | this §13, the verdict-history row, dated forward notes (status note, §12, §12.9) and Appendix F; revised `paper.tex` and `paper.pdf` |
+
+Both Lean files are new, in `lean/MathProofs/Erdos86/Barriers/` (833 lines):
+
+| Module | Lines | Contents |
+|---|---|---|
+| `TransitiveExact` | 741 | `F₂` and counting helpers; lemmas on the transitive matrix (`linForm_succ`); seed counts (`card_affineSeed`); the upper bound (`seed_blocks`, `eq_of_forall_eq_zero`, `pair_fiber_card_le`, `card_le`); the construction (`addedEdges`, `squareFree_seed_union`, `card_addedEdges_ge`); `transitive_exact` |
+| `TournamentRank` | 92 | `rank_add_le`, `rank_allOnes_add_one_ge`, `tournament_add_transpose`, `tournament_rank_ge`, `induced_tournament_rank_ge` |
+
+SHA-256 (`logs/50-*`):
+
+```
+cad4fd7e8a505d13340ab700e4c87ec9a5acb40fbf77e708e70d6e269b424fe4  lean/MathProofs/Erdos86/Barriers/TournamentRank.lean
+55c12a39b84870dcc5632a51f1ed7e693a12bca9296ce27fe17ca6a855819548  lean/MathProofs/Erdos86/Barriers/TransitiveExact.lean
+5e77b2bae896ee3e07b8c3629dca919af2e7aea7fe7a85c9e57df6d1a0fa83b8  lean/Main.lean
+```
+
+* **`lean/Main.lean`.** Two import lines were added after the `C4Free` import:
+  `import MathProofs.Erdos86.Barriers.TransitiveExact` and `import MathProofs.Erdos86.Barriers.TournamentRank`.
+  The default target, and so CI, builds both modules.
+* **Nothing else changed in Lean.** `git diff --stat 6885acc39 HEAD` lists only these three files: 835 insertions,
+  no deletions (`logs/51-*`).
+  * No lakefile, manifest, toolchain pin, research file or catalogue file was touched.
+  * Nothing was installed.
+  * Each of the 41 declarations of the new modules (36 and 5) has a docstring, and no line is longer than 99
+    characters.
+* **Pushes.** As in §12.2, each push fast-forwarded the branch: `6885acc39..57091c1ad`, then
+  `57091c1ad..b8b20a022`. Each was made only after `git ls-remote` showed the remote head equal to the new
+  commit's parent. The PR was not merged, stayed draft, and was not commented on.
+
+### 13.3 Proofs: method and deviations from the notes
+
+**`transitive_exact` (PROOF.md:103–164).** The notes:
+* order the coordinates and dispose of the case where the top direction is all present;
+* normalize the other affine constants to zero by a translation;
+* identify the addable edges with a rooted binomial tree;
+* solve the recursion `a_n = 2^(n−1) + b_(n−1)`, `b_n = a_(n−1)` with König's theorem.
+
+The Lean proof takes a different, self-contained route. It counts directly, for every `b` at once:
+* **Setting.**
+  * `σ` is the bijection of `IsTransitiveTournament`, `σ l` is the *level* of direction `l`, and `t` is the
+    direction on the top level `n − 1`.
+  * `f_l(x) = b_l + Σ_{j∈x} a_lj` (`linForm`). For the transitive matrix this is `b_l` plus the number of bits of
+    `x` above level `σ l`, so `f_t = b_t` is constant.
+* **Seed count** (`dir_card_seed`, `dir_card_seed_top`, `card_affineSeed`). Flipping bit `t` toggles every `f_i`
+  with `i ≠ t`, so each such direction has `2^(n−2)` seed edges. Direction `t` has `2^(n−1)` seed edges if
+  `b_t = 1` and none if `b_t = 0`.
+* **Blocking** (`not_both_of_seed`, `seed_blocks`, `forall_eq_zero_of_nonseed`). Suppose `(i, x) ∈ G \ S(a, b)`
+  and `σ l > σ i`. Then `f_l(x) = 0`. Otherwise the `(i, l)`-square at `x \ {l}` is full: both its `l`-edges and its
+  other `i`-edge are seed edges. With `l = t`, this rules out every non-seed edge when `b_t = 1`.
+* **Uniqueness** (`linForm_succ`, `eq_of_forall_eq_zero`). For directions `p` and `q` on consecutive levels,
+  `f_p(x) = f_q(x) + x_q + b_p + b_q`. So if every `f_l` with level `≥ K` vanishes at `x`, the bits of `x` at or
+  below level `K` determine the rest.
+* **Fibres** (`pair_fiber_card_le`, `pair_card_le`, `bottom_card_le`).
+  * The non-seed edges of `G` on levels `k, k+1` with a common trace below level `k` lie in one `(p, q)`-square.
+  * That square has one seed `p`-edge, so at most two of its other three edges are in `G`.
+  * Hence levels `k, k+1` carry at most `2^(k+1)` non-seed edges, and level 0 carries at most one.
+* **Upper bound** (`pair_induction_le`, `nonseed_card_le`, `card_le`). Induction over the pairs of levels gives
+  `|G \ S| ≤ 2^(n+1)/3` (natural-number division) when `b_t = 0`, and `G = S` when `b_t = 1`. In both cases
+  `|G| ≤ (n−1)·2^(n−2) + 2^(n+1)/3` for `n ≥ 2`.
+* **Construction** (`addedEdges`, `mem_addedEdges`, `disjoint_seed_added`, `squareFree_seed_union`,
+  `pair_card_ge`, `bottom_card_ge`, `card_addedEdges_ge`).
+  * Take `b = 0`. Add each edge `(l, y)` whose bits all lie below level `σ l` and which satisfies a parity rule.
+  * The rule: if `σ l ≡ n − 1 (mod 2)`, then `y` contains the direction one level below `l` or `|y|` is even. On the
+    other levels, `|y|` is odd.
+  * The added edges are not seed edges, and the union is square-free. There are at least `2^(n+1)/3` added edges
+    (`pair_induction_ge`).
+* **Assembly.** `IsGreatest` needs two facts. The construction, with `b = 0`, is a member of the set. `card_le`
+  bounds every member, for every `b`.
+
+Deviations from the notes:
+* **König's theorem is not used.** The pinned Mathlib (`56a00585`) does not contain it (`logs/56-*`).
+  * Its only "König" results are König's infinity lemma (`Mathlib/Order/KonigLemma.lean`, with a topological
+    version) and the cardinal inequality `Cardinal.sum_lt_prod`.
+  * `SimpleGraph.IsVertexCover` (`Mathlib/Combinatorics/SimpleGraph/VertexCover.lean`) is not related to matchings
+    anywhere in Mathlib.
+  * Hall's theorem is available, but it was not needed.
+* **Not formalized, because the counting proof replaces them:** the translation normalization, the binomial-tree
+  recursion and the two sequences `a_n` and `b_n`.
+* **The density remark after Theorem 2** (`1/2 + 5/(6n) + O(1/(n2^n))`, PROOF.md:112–114) is not stated in Lean. It
+  follows from the exact count by division; §12.4 lists it among the sentences that are not separately stated.
+
+**Rank step of Theorem 1 (PROOF.md:56–60).**
+* `tournament_add_transpose`: compare entries. On the diagonal, `0 + 0 = 0`, which equals `1 + 1` in `ZMod 2`. Off
+  the diagonal, `B i j + B j i = 1`.
+* `rank_add_le`: the range of `A + B` lies in the sum of the ranges (`LinearMap.range_add_le`,
+  `Matrix.mulVecLin_add`). Then apply `Submodule.finrank_mono` and `Submodule.finrank_add_le_finrank_add_finrank`.
+* `rank_allOnes_add_one_ge`: over `ZMod 2`, `1 = (J + 1) + J`. Also `rank 1 = card ι` (`Matrix.rank_one`) and
+  `rank J ≤ 1` (`Matrix.rank_vecMulVec_le`).
+* `tournament_rank_ge`: `rank(B + Bᵀ) ≤ rank B + rank Bᵀ = 2·rank B` (`Matrix.rank_transpose`).
+* `induced_tournament_rank_ge`: the previous lemma, applied on the subtype of `S` with `B j k = a j k`.
+
+Relation to the notes. PROOF.md:56–60 makes three statements:
+* the coefficient matrix of `x ↦ (f_j(x))_{j∈O_i}`, restricted to the columns `O_i`, is the adjacency `B` of the
+  induced tournament;
+* `B + Bᵀ = J + I` has rank at least `d_i − 1`;
+* hence the full affine map has rank at least `(d_i − 1)/2`.
+
+The lemmas prove the matrix facts, with `S = O_i` and `d_i = |O_i|`. They do not prove the final inference, that
+the affine map's rank is at least that of its `O_i`-column submatrix. Nor do they prove any later step of Theorem 1.
+
+### 13.4 Builds, scans and kernel replay (commands, exit codes, logs)
+
+All Lean commands ran one after another from `lean/`, with `PATH=$HOME/.elan/bin:$PATH` and the repo-pinned
+toolchain, as in §12.6. The scans ran from the worktree root. The logs are `logs/41-*` to `logs/51-*` and
+`logs/56-*`, kept in the lane scratchpad. In T1 and T6, the `Built` line for the new module shows that Lake compiled
+it from source in that run.
+
+| # | Command | Exit | Wall / peak RSS | Log line |
+|---|---|---|---|---|
+| T1 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.TransitiveExact` | **0** | 4.53 s / 2,683,500 KB | `✔ [2116/2116] Built MathProofs.Erdos86.Barriers.TransitiveExact (2.9s)` |
+| T2 | `/usr/bin/time lake build` (default target) | **0** | 25.50 s / 6,685,936 KB | `Built …TransitiveExact:c.o`, `Built Main (17s)`, `Built mathproofs:exe (3.2s)`, `Build completed successfully (18306 jobs).` |
+| T3 | `leanchecker MathProofs.Erdos86.Barriers.TransitiveExact` | **0** | 2.51 s / 2,225,052 KB | (silent on success) |
+| T4 | `lake env lean <scratch>/audit/AxiomAuditBarriers2.lean`, an earlier state of Appendix F without the `TournamentRank` lines | **0** | 2.19 s / 2,669,624 KB | `transitive_exact` depends on `[propext, Classical.choice, Quot.sound]`; 374 constants swept, non-standard 0 |
+| T5 | `grep -n -E "\b(sorry\|admit\|native_decide\|axiom\|unsafe\|implemented_by\|extern\|partial)\b"` over `TransitiveExact.lean` and `lean/Main.lean` | 1 (no match) | – | (no output) |
+| T6 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.TournamentRank` | **0** | 2.45 s / 2,411,848 KB | `⚠ [1900/1900] Built MathProofs.Erdos86.Barriers.TournamentRank (1.0s)` |
+| T7 | `/usr/bin/time lake build` (default target) | **0** | 9.33 s / 6,746,048 KB | `Built …TournamentRank:c.o`, `Built Main (3.3s)`, `Built mathproofs:exe (970ms)`, `Build completed successfully (18308 jobs).` |
+| T8 | `leanchecker MathProofs.Erdos86.Barriers.TournamentRank` | **0** | 1.97 s / 2,076,352 KB | (silent on success) |
+| T9 | `lake env lean <scratch>/audit/AxiomAuditBarriers2.lean` (final; Appendix F) | **0** | 2.20 s / 2,833,784 KB | (§13.6) |
+| T10 | the T5 `grep`, over both new modules and `lean/Main.lean` | 1 (no match) | – | (no output) |
+| T11 | `grep -n -w -E "sorry\|admit\|native_decide\|axiom\|implemented_by\|extern\|unsafe\|opaque\|partial"` over both new modules and `lean/Main.lean` | 1 (no match) | – | (no output) |
+| T12 | `grep -n -E "set_option\|maxHeartbeats\|maxRecDepth"` over both new modules | 1 (no match) | – | (no output) |
+| T13 | `git diff --exit-code 6885acc39 HEAD -- lean/MathProofs/Erdos86/Barriers/Statements.lean …/Seeds.lean …/Cube.lean …/C4Free.lean` | **0** | – | (no output) |
+
+Notes on the table:
+* **Warnings.** Every warning line in T1 and T6 is Lake's module-system advisory, as in §12.6.
+  * T1 has 13 such lines, for tranche-1 modules replayed as dependencies: `Cube` 7, `Seeds` 1, `Statements` 2 and
+    `C4Free` 3. `TransitiveExact` imports only project modules and gets no advisory.
+  * T6 has 10 such lines: `Cube` 7, `Seeds` 1 and `TournamentRank` 2. The last two are for its imports
+    `Mathlib.Algebra.Field.ZMod` and `Mathlib.LinearAlgebra.Matrix.Rank`.
+  * In T2 and T7, the only lines that name a new module are these advisories and the `Built` lines. The other
+    warning lines come from modules this lane did not change, as for F9 in §12.6.
+* **Kernel replay (T3, T8)** used the same setup as §12.6:
+  * an explicit module name;
+  * `systemd-run --user --scope -p MemoryMax=4G -p MemorySwapMax=0` and `timeout 900`;
+  * a non-`--fresh` replay.
+
+  The negative control of §12.6 (F11) was not repeated.
+* **T5 and T10** match whole words with `\b`. T11 repeats the scan with `opaque` added. T13 shows that the
+  statement layer is unchanged.
+* **Memory and disk.** Builds ran one at a time.
+  * The largest peak RSS of a single-module build was 2,683,500 KB (T1). The largest of any command was 6,746,048 KB
+    (T7).
+  * At the end of the lane, 508 GB were free on `/` (the floor is 100 GB). About 19 of the 30 GB of memory were
+    available.
+
+### 13.5 CI (cross-reference only, not first-hand)
+
+GitHub "Lean Action CI" (`leanprover/lean-action@v1`, which runs `lake build` of the default target) reported
+`success` on both the push run and the pull-request run of each commit. Times are UTC.
+
+| Commit | Push run | Pull-request run |
+|---|---|---|
+| `57091c1ad` | 48530681042, `success` (10:59:13–11:13:01) | 48530690211, `success` (10:59:16–11:18:41) |
+| `b8b20a022` | 48531149530, `success` (11:01:50–11:16:19) | 48531158866, `success` (11:01:53–11:26:18) |
+
+These runs took 14–25 minutes, against about 2 minutes for the runs of §12.6. Their logs show why: the `.lake`
+cache restore found nothing (`Cache not found for input keys: lake-Linux-X64-…`). So, after downloading the Mathlib
+cache, each runner compiled the repository's own modules from source. The four logs, fetched with
+`gh run view <id> --log`, show the new modules being built:
+
+| Run | Lines |
+|---|---|
+| 48530681042 | `Built MathProofs.Erdos86.Barriers.TransitiveExact (6.8s)`, `Built Main (2.8s)`, `Built mathproofs:exe (2.7s)`, `Build completed successfully (18306 jobs).` |
+| 48530690211 | `Built …TransitiveExact (11s)`, `Built Main (3.0s)`, `Built mathproofs:exe (4.9s)`, `Build completed successfully (18360 jobs).` |
+| 48531149530 | `Built …TournamentRank (2.1s)`, `Built …TransitiveExact (8.7s)`, `Built Main (2.7s)`, `Built mathproofs:exe (2.6s)`, `Build completed successfully (18308 jobs).` |
+| 48531158866 | `Built …TournamentRank (4.2s)`, `Built …TransitiveExact (14s)`, `Built Main (3.6s)`, `Built mathproofs:exe (4.4s)`, `Build completed successfully (18362 jobs).` |
+
+The pull-request runs build GitHub's merge of the branch into `master`. That is why their job counts are higher.
+
+### 13.6 Axioms: **standard only**
+
+The audit file is in Appendix F. It is Appendix D with these additions:
+* imports of `TransitiveExact` and `TournamentRank`;
+* `example : Theorem2 := transitive_exact`;
+* `#print` of `Theorem2`, `IsTransitiveTournament`, `affineSeed`, `linForm`, `cubeEdges` and `IsTournament`;
+* `#check` of the four `TournamentRank` lemmas shown in the paper;
+* `#print axioms` of `transitive_exact` and of the five `TournamentRank` theorems;
+* the two new modules in the constant sweep.
+
+Result:
+* Each of the 15 theorems whose axioms are printed depends on exactly `propext`, `Classical.choice` and
+  `Quot.sound`. These are the 9 theorems of §12.7, `transitive_exact`, and the five `TournamentRank` theorems.
+* The sweep covers 381 constants in the 10 modules: 248 in the 8 modules of §12, as before, plus 126 in
+  `TransitiveExact` and 7 in `TournamentRank`.
+* It finds no axiom, opaque, unsafe or partial declaration, and no dependency on a non-standard axiom.
+* `#print Theorem2` shows the statement of §12.4, unchanged.
+
+Complete output (T9, `logs/49-*`):
+
+```
+def MathProofs.Erdos86.Barriers.Theorem3_seedSquareFree : Prop :=
+∀ (n p : ℕ), SquareFree (layerSeed n p)
+def MathProofs.Erdos86.Barriers.Theorem3_half : Prop :=
+∀ (n p : ℕ), 2 ≤ n → 2 * (layerSeed n p).card = (cubeEdges n).card
+def MathProofs.Erdos86.Barriers.Theorem3_exact : Prop :=
+∀ (n p : ℕ),
+  IsGreatest {c | ∃ G, layerSeed n p ⊆ G ∧ G ⊆ cubeEdges n ∧ SquareFree G ∧ (G \ layerSeed n p).card = c}
+    (∑ k ∈ Finset.range n with k % 2 ≠ p % 2, min (n.choose k) (n.choose (k + 1)))
+def MathProofs.Erdos86.Barriers.Theorem3_density : Prop :=
+∀ (n p : ℕ),
+  0 < n →
+    ∀ G ⊆ cubeEdges n,
+      SquareFree G →
+        density G ≤ 1 / 2 - deletionFraction (layerSeed n p) G + 1 / ↑n + √(2 * deletionFraction (layerSeed n p) G)
+def MathProofs.Erdos86.Barriers.WeightBlocks_density : Prop :=
+∀ (n b : ℕ) (blk : Fin n → Fin b) (H G : Finset (Fin n × Finset (Fin n))),
+  0 < n →
+    Function.Surjective blk →
+      IsBlockWeightDescription blk H →
+        G ⊆ cubeEdges n → SquareFree G → density H ≤ 1 / 2 + ↑b / (2 * ↑n) + √(deletionFraction H G)
+def MathProofs.Erdos86.Barriers.WeightBlocks_approximate : Prop :=
+∀ (dim b : ℕ → ℕ) (blk : (t : ℕ) → Fin (dim t) → Fin (b t))
+  (H G : (t : ℕ) → Finset (Fin (dim t) × Finset (Fin (dim t)))),
+  Filter.Tendsto (fun t => ↑(b t) / ↑(dim t)) Filter.atTop (nhds 0) →
+    (∀ (t : ℕ),
+        Function.Surjective (blk t) ∧
+          IsBlockWeightDescription (blk t) (H t) ∧ G t ⊆ cubeEdges (dim t) ∧ SquareFree (G t)) →
+      Filter.Tendsto (fun t => ↑(G t \ H t ∪ H t \ G t).card / (↑(dim t) * 2 ^ (dim t - 1))) Filter.atTop (nhds 0) →
+        ∀ (ε : ℝ), 0 < ε → ∀ᶠ (t : ℕ) in Filter.atTop, density (G t) ≤ 1 / 2 + ε
+def MathProofs.Erdos86.Barriers.WeightBlocks_singleBlockExact : Prop :=
+∀ (n : ℕ),
+  2 ≤ n →
+    IsGreatest {c | ∃ H, IsBlockWeightDescription (fun x => 0) H ∧ SquareFree H ∧ H.card = c} ((n + 1) * 2 ^ (n - 2))
+def MathProofs.Erdos86.Barriers.Theorem2 : Prop :=
+∀ (n : ℕ),
+  2 ≤ n →
+    ∀ (a : Fin n → Fin n → ZMod 2),
+      IsTransitiveTournament a →
+        IsGreatest {c | ∃ b G, affineSeed a b ⊆ G ∧ G ⊆ cubeEdges n ∧ SquareFree G ∧ G.card = c}
+          ((n - 1) * 2 ^ (n - 2) + 2 ^ (n + 1) / 3)
+def MathProofs.Erdos86.Barriers.IsTransitiveTournament : {n : ℕ} → (Fin n → Fin n → ZMod 2) → Prop :=
+fun {n} a => ∃ σ, ∀ (i j : Fin n), a i j = if σ i < σ j then 1 else 0
+def MathProofs.Erdos86.Barriers.affineSeed : {n : ℕ} →
+  (Fin n → Fin n → ZMod 2) → (Fin n → ZMod 2) → Finset (Fin n × Finset (Fin n)) :=
+fun {n} a b => {e ∈ cubeEdges n | b e.1 + linForm (a e.1) e.2 = 1}
+def MathProofs.Erdos86.Barriers.linForm : {n : ℕ} → (Fin n → ZMod 2) → Finset (Fin n) → ZMod 2 :=
+fun {n} c x => ∑ j ∈ x, c j
+def MathProofs.Erdos86.Barriers.cubeEdges : (n : ℕ) → Finset (Fin n × Finset (Fin n)) :=
+fun n => {e | e.1 ∉ e.2}
+def MathProofs.Erdos86.Barriers.SquareFree : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → Prop :=
+fun {n} E => ∀ (i j : Fin n) (x : Finset (Fin n)), i ≠ j → i ∉ x → j ∉ x → ¬IsFullSquare E i j x
+def MathProofs.Erdos86.Barriers.IsFullSquare : {n : ℕ} →
+  Finset (Fin n × Finset (Fin n)) → Fin n → Fin n → Finset (Fin n) → Prop :=
+fun {n} E i j x => (i, x) ∈ E ∧ (j, x) ∈ E ∧ (j, insert i x) ∈ E ∧ (i, insert j x) ∈ E
+def MathProofs.Erdos86.Barriers.density : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → ℝ :=
+fun {n} E => ↑E.card / (↑n * 2 ^ (n - 1))
+def MathProofs.Erdos86.Barriers.deletionFraction : {n : ℕ} →
+  Finset (Fin n × Finset (Fin n)) → Finset (Fin n × Finset (Fin n)) → ℝ :=
+fun {n} S G => ↑(S \ G).card / (↑n * 2 ^ (n - 1))
+def MathProofs.Erdos86.Barriers.layerSeed : (n : ℕ) → ℕ → Finset (Fin n × Finset (Fin n)) :=
+fun n p => {e ∈ cubeEdges n | e.2.card % 2 = p % 2}
+def MathProofs.Erdos86.Barriers.IsBlockWeightDescription : {n b : ℕ} →
+  (Fin n → Fin b) → Finset (Fin n × Finset (Fin n)) → Prop :=
+fun {n b} blk H =>
+  H ⊆ cubeEdges n ∧ ∀ (i : Fin n), ∃ g, ∀ (x : Finset (Fin n)), i ∉ x → ((i, x) ∈ H ↔ g (blockWeights blk x))
+def MathProofs.Erdos86.Barriers.blockWeights : {n b : ℕ} → (Fin n → Fin b) → Finset (Fin n) → Fin b → ℕ :=
+fun {n b} blk x β => {j ∈ x | blk j = β}.card
+@squareFree_iff_cycleGraph_free : ∀ {n : ℕ} {E : Finset (Fin n × Finset (Fin n))},
+  E ⊆ cubeEdges n → (SquareFree E ↔ (SimpleGraph.cycleGraph 4).Free (toGraph E))
+@cubeGraph_adj_iff : ∀ {n : ℕ} {u v : Finset (Fin n)}, (toGraph (cubeEdges n)).Adj u v ↔ ∃ i, v = flipCoord i u
+@TournamentRank.rank_allOnes_add_one_ge : ∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι],
+  Fintype.card ι - 1 ≤ ((Matrix.of fun x x_1 => 1) + 1).rank
+@TournamentRank.tournament_add_transpose : ∀ {ι : Type u_1} [inst : DecidableEq ι] (B : ι → ι → ZMod 2),
+  (∀ (i : ι), B i i = 0) →
+    (∀ (i j : ι), i ≠ j → B i j + B j i = 1) → Matrix.of B + (Matrix.of B).transpose = (Matrix.of fun x x_1 => 1) + 1
+@TournamentRank.tournament_rank_ge : ∀ {ι : Type u_1} [inst : Fintype ι] [DecidableEq ι] (B : ι → ι → ZMod 2),
+  (∀ (i : ι), B i i = 0) → (∀ (i j : ι), i ≠ j → B i j + B j i = 1) → Fintype.card ι - 1 ≤ 2 * (Matrix.of B).rank
+@TournamentRank.induced_tournament_rank_ge : ∀ {n : ℕ} (a : Fin n → Fin n → ZMod 2),
+  IsTournament a → ∀ (S : Finset (Fin n)), S.card - 1 ≤ 2 * (Matrix.of fun j k => a ↑j ↑k).rank
+def MathProofs.Erdos86.Barriers.IsTournament : {m : ℕ} → (Fin m → Fin m → ZMod 2) → Prop :=
+fun {m} a => (∀ (i : Fin m), a i i = 0) ∧ ∀ (i j : Fin m), i ≠ j → a i j + a j i = 1
+'MathProofs.Erdos86.Barriers.layerSeed_squareFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.layerSeed_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.layerSeed_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.layerSeed_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.weightBlocks_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.weightBlocks_approximate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.weightBlocks_singleBlockExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.squareFree_iff_cycleGraph_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.cubeGraph_adj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.transitive_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentRank.rank_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentRank.rank_allOnes_add_one_ge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentRank.tournament_add_transpose' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentRank.tournament_rank_ge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.TournamentRank.induced_tournament_rank_ge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+MathProofs.Erdos86.Barriers.Cube: 30 constants (theorems 25, defs 5, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.Seeds: 19 constants (theorems 1, defs 18, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.Statements: 34 constants (theorems 10, defs 24, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.WeightBlocksExact: 26 constants (theorems 24, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.LayerSeed: 31 constants (theorems 29, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.LayerDensity: 39 constants (theorems 36, defs 3, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.WeightBlocksDensity: 49 constants (theorems 45, defs 4, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.C4Free: 20 constants (theorems 18, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.TransitiveExact: 126 constants (theorems 122, defs 4, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.TournamentRank: 7 constants (theorems 7, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+total constants swept: 381
+```
+
+### 13.7 Paper revision
+
+`preprints/erdos86-q8-nonodd-682/paper.tex` was revised again in place: 801 → 941 lines (182 insertions, 42
+deletions), 14 → 16 pages.
+
+* **Front matter.** The title, and the PDF title metadata, now end "… a non-odd-square 682-edge subgraph of Q8 and
+  three construction barriers". The date line is unchanged.
+* **Abstract, introduction, "Provenance and scope".**
+  * They now name three barriers instead of two, and state the transitive-seed result exactly.
+  * The rank lemma is described as one step of the proof that affine odd-square seeds are stable.
+  * The provenance paragraph cites Theorems 2 and 3 of PROOF.md and names the rank step of its Theorem 1.
+* **Section 7, now "Three construction barriers in every dimension".**
+  * Definition 7.1(c) defines `f_i`, the affine seed `S(a, b)`, tournaments and transitive tournaments.
+  * New Theorem 7.3 is PROOF.md Theorem 2. It is followed by the density consequence `ρ(G) ≤ 1/2 + 5/(6n)`,
+    labelled as a direct calculation that is not separately formalized.
+  * New Lemma 7.5 is the rank step of PROOF.md Theorem 1. It is followed by the statement that the rest of that
+    proof is not formalized and that Theorem 1 is not claimed.
+  * Renumbering: the WEIGHT-BLOCKS.md theorem is now Theorem 7.4, and the bridge is Proposition 7.6.
+  * Proofs: "The Lean proofs follow the notes" now exempts Theorem 7.3, whose Lean proof counts directly instead of
+    using König's theorem. The proof sketches of Theorem 7.3 and Lemma 7.5 follow the Lean route of §13.3.
+  * New listings:
+    * the definitions `linForm`, `affineSeed`, `IsTournament` and `IsTransitiveTournament`;
+    * the proposition `Theorem2`, and `theorem transitive_exact : Theorem2`;
+    * the statements of the four `TournamentRank` lemmas.
+  * Verification (§7.5):
+    * the first-revision bullets now say explicitly that they cover the eight modules of `f161bf1d2`;
+    * a new "Second revision" paragraph gives this lane's commits, the unchanged statements, the builds, the axioms
+      (381 constants), the scans and the kernel replays;
+    * Table 2 has five new rows.
+  * Trust base: `ZMod 2`, equivalences and matrix rank are added to the trusted Mathlib definitions.
+  * Section 7.6: `Theorem2` is removed from the unproved list. Theorem 1's entry says that Lemma 7.5 proves one step
+    of its proof. The paragraph on missing tools no longer names König's theorem.
+* **Section 8 (Scope).** It now names the three barrier theorems, Lemma 7.5 and Proposition 7.6. It adds: "Lemma 7.5
+  is one step of the proof of PROOF.md, Theorem 1; that theorem is not claimed."
+* **No overclaim.**
+  * The paper claims exactly the Section 3 certificate, Theorems 7.2–7.4, Lemma 7.5 and Proposition 7.6.
+  * Table 2 ties each result of Section 7 to a named Lean theorem.
+  * Section 7.6 lists all 16 unproved propositions by name.
+* **Listings check.** The checker is `listing_check3.py`: Appendix E's `listing_check2.py` with four more symbol
+  substitutions, shown in the diff below. Its SHA-256 is
+  `cddcd2f16f5549be08087bbdc165141a5fbab6790cb41a139d30c65688cd3973`. On the final worktree (`logs/52-*`) it
+  reports `blocks=7 declarations=56 verbatim=56 leftover TeX macros=[]` and exits 0.
+
+  ```
+  $ diff listing_check2.py listing_check3.py
+  17c17,18
+  <         (r"\BETA{}", "β"), (r"\BS{}", "\\"),
+  ---
+  >         (r"\BETA{}", "β"), (r"\BS{}", "\\"), (r"\EQUIV{}", "≃"), (r"\TR{}", "ᵀ"),
+  >         (r"\IOTA{}", "ι"), (r"\SIGMA{}", "σ"),
+  ```
+* **Negative control** (`logs/55-*`). A scratch copy of the final `paper.tex` had exactly one edit: `2 *` became
+  `3 *` in the listing of `induced_tournament_rank_ge`. On that copy the checker printed
+  `MISS theorem induced_tournament_rank_ge …` and `blocks=7 declarations=56 verbatim=55 leftover TeX macros=[]`,
+  and exited 1.
+* **Build.** The setup is as in §12.8:
+  * Tectonic 0.17.0, offline (`--only-cached --untrusted`), in a scratch directory;
+  * `SOURCE_DATE_EPOCH=1796860800`;
+  * `cmp` confirmed that the scratch `paper.tex` equals the worktree copy, and only `paper.pdf` was copied back.
+* **First build of this revision.** It failed in `xdvipdfmx`, with exit 1:
+
+  ```
+  warning: Tectonic unable to generate PK font "lmss8.pfb" (dpi 600) on-the-fly
+  warning: Could not locate a virtual/physical font for TFM "rm-lmss8".
+  error: the xdvipdfmx engine had an unrecoverable error
+  caused by: Cannot proceed without .vf or "physical" font for PDF output...
+  ```
+
+  * The transpose had been written `B^{\mathsf T}`, which needs the Latin Modern Sans font. That font is not in the
+    offline cache. The transpose is now written `B^{\top}`.
+  * The same run reported one overfull `\hbox` (10.5 pt, in the module paragraph of §7.4). It was fixed by
+    rewording.
+  * The final run of the same log (`logs/53-*`) overwrote that run's log. The lines above are quoted from the
+    session transcript.
+  * The final build has no warning.
+* **Visual check.** All 16 pages were rendered with `pdftoppm -r 70` and inspected one at a time:
+  * the title and abstract;
+  * Sections 1–6, unchanged apart from the introduction and provenance paragraphs;
+  * all of Section 7: definitions, theorem layout, proofs, the Lean listings with their symbols, and Table 2;
+  * Sections 7.6 and 8, the references and the mask table.
+
+  No layout problem, clipped text or missing glyph was seen in the final build.
+
+Recorded output (`logs/53-*`, `logs/54-*`):
+
+```
+$ SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs paper.tex   (scratch dir texbuild2; Tectonic 0.17.0)
+note: using only cached resource files
+note: Running TeX ...
+note: Rerunning TeX because "paper.aux" changed ...
+note: Running xdvipdfmx ...
+note: Writing `paper.log` (15.71875 KiB)
+note: Writing `paper.pdf` (147.85546875 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+exit=0
+$ grep -c -i -E "overfull|underfull|missing character|undefined|Token not allowed|LaTeX Warning|Font Warning" paper.log
+0
+Output written on paper.xdv (16 pages, 98144 bytes).
+$ sha256sum paper.tex paper.pdf
+f492249db254facb12a7b0ae999b6f909b6ea082f3e5462d838c73ade3daefa2  paper.tex
+d4a9b33648c6ccdd22c9e8bc7383a60125c0c48755ef770523e2ec46f12ddcdc  paper.pdf
+$ wc -l paper.tex
+941
+$ pdfinfo paper.pdf (selected)
+Title:           Kernel-checked results on C4-free subgraphs of hypercubes: a non-odd-square 682-edge subgraph of Q8 and three construction barriers
+Author:          Derek Blair
+Creator:         LaTeX with hyperref
+Producer:        xdvipdfmx (0.1)
+CreationDate:    Wed Dec  9 16:00:00 2026 PST
+Pages:           16
+Page size:       612 x 792 pts (letter)
+PDF version:     1.5
+$ pdffonts | awk emb!=yes count
+0
+$ pdftotext paper.pdf - | grep -c U+FFFD
+0
+```
+
+* **Fonts.** `pdffonts` lists 24 entries for 21 distinct fonts, all embedded and subset. The fonts are Latin Modern
+  Roman, Mono, Math Italic, Math Symbols and Math Extension in several sizes, plus `MSBM10`.
+* **Size.** The file is 151,404 bytes. `pdftotext paper.pdf - | wc -w` gives 9,374.
+
+### 13.8 Remaining gap (exact; supersedes §12.9)
+
+None of the following has a Lean proof. Each is stated in `Statements.lean` (§12.4), which is unchanged, and can
+be proved against that statement.
+
+| Claim(s) | Lean `Prop`(s) | What a proof needs, per the notes |
+|---|---|---|
+| PROOF.md Theorem 1 | `Theorem1` | **Done:** the rank step (`TournamentRank`). **Still needed** (PROOF.md:43–102): the rank of the affine map `x ↦ (f_j(x))_{j∈O_i}` is at least that of its `O_i`-column submatrix; the output of an affine map of rank `r` is uniform on an affine subspace; the small-weight bound `2^(−(d_i−1)/2) Σ_{k≤d_i/16} C(d_i, k) ≤ 2·2^(−d_i/8)`, via `(17/16)^8 < 2`; the sorted-outdegree bound (the `k`-th smallest outdegree is at least `(k−1)/2`) and the geometric sum `≤ 64m`; the charging `Σ d_i A_i ≤ 16R(n−1)`; the mass bound `X < 2 + √(32R(n−1)/m)`; the seed size `≤ (n+1)m/2`; the assembly |
+| Theorem 4 (3 claims) | `Theorem4_noDeletions`, `Theorem4_explicit`, `Theorem4_rate` | block-tournament representatives; the rank/low-weight argument of Theorem 1; charging; the cutoff `K` and its optimization |
+| the unnumbered theorem | `Theorem5` | the out-clique union bound with rank at least `(s_i − 1)/2`; the `log₂ n` term |
+| Theorem 6 (2 claims) | `Theorem6`, `Theorem6_particular` | pairwise independence over `F₂` and Chebyshev's inequality (`Var(Y_i) ≤ d_i/4`); the choice `K = ⌈√(n + δn²)⌉` |
+| Theorem 7 (5 claims) | `Theorem7_linearForms`, `Theorem7_quadratic`, `Theorem7_constantGrowth`, `Theorem7_quadraticRate`, `Theorem7_approximate` | finite multicolor Ramsey; the quadratic bias lemma; supersaturation; the quantitative constants |
+| SPECTRAL.md (4 claims) | `Spectral_main`, `Spectral_bounded`, `Spectral_linear`, `Spectral_cosets` | the Green–Sanders quantitative idempotent theorem, which is not in the pinned Mathlib (§12.9). The brief put it out of scope for this tranche |
+| §1.2, 33 finite Q8 paragraphs | none | a Lean statement of each finite claim, plus a kernel-checkable certificate for each exclusion it asserts |
+
+`Theorem2` is no longer part of the gap. The brief's item 2, the rank lemma as a standalone lemma, is done. This
+tranche did not start the rest of Theorem 1 or the 33 Q8 paragraphs.
+
+### 13.9 Placement and process
+
+* **Placement.** As in §12.10:
+  * both modules are in `lean/MathProofs/Erdos86/Barriers/` and are wired into `lean/Main.lean` like the others;
+  * the preprint was revised in place under `preprints/erdos86-q8-nonodd-682/`;
+  * no new top-level structure was created.
+
+  The audit file and the listing checker are not in the repository. They are reproduced in Appendix F and §13.7.
+* **Catalogue.** Unchanged, as in §12.10.
+* **Process.**
+  * Only the repo-pinned toolchain was used, with no floating pin and no install.
+  * No `sorry`, `admit` or `native_decide`, no new `axiom`, and no options.
+  * Builds ran one at a time. `leanchecker` was always given an explicit module and a capped cgroup.
+  * Every push was fast-forward only, after the `git ls-remote` check.
+  * No merge, no un-draft and no PR comment.
 
 ## Appendix A: `AxiomAudit.lean` (lane-written, not committed as a separate file)
 
@@ -1796,4 +2362,118 @@ for b in blocks:
         print(("OK   " if hit else "MISS ") + d[:120])
 print(f"blocks={len(blocks)} declarations={total} verbatim={ok} leftover TeX macros={sorted(leftover)}")
 sys.exit(0 if ok == total and not leftover else 1)
+```
+
+## Appendix F: `AxiomAuditBarriers2.lean` (formalize2 lane, not committed as a separate file; §13.6)
+
+Run from `lean/` as `lake env lean <scratch>/audit/AxiomAuditBarriers2.lean`, under
+`systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0`, after the builds of §13.4. Its SHA-256 is
+`be743c829240c8e7299753bf774e425d722c249d42dc6a1a183b6418ddd61818`. Its complete output is quoted in §13.6.
+
+```lean
+import MathProofs.Erdos86.Barriers.Statements
+import MathProofs.Erdos86.Barriers.WeightBlocksExact
+import MathProofs.Erdos86.Barriers.LayerSeed
+import MathProofs.Erdos86.Barriers.LayerDensity
+import MathProofs.Erdos86.Barriers.WeightBlocksDensity
+import MathProofs.Erdos86.Barriers.C4Free
+import MathProofs.Erdos86.Barriers.TransitiveExact
+import MathProofs.Erdos86.Barriers.TournamentRank
+
+open Lean Elab Command
+open MathProofs.Erdos86.Barriers
+
+-- The proved theorems inhabit the statement propositions verbatim.
+example : Theorem3_seedSquareFree := layerSeed_squareFree
+example : Theorem3_half := layerSeed_half
+example : Theorem3_exact := layerSeed_exact
+example : Theorem3_density := layerSeed_density
+example : WeightBlocks_density := weightBlocks_density
+example : WeightBlocks_approximate := weightBlocks_approximate
+example : WeightBlocks_singleBlockExact := weightBlocks_singleBlockExact
+example : Theorem2 := transitive_exact
+
+#print Theorem3_seedSquareFree
+#print Theorem3_half
+#print Theorem3_exact
+#print Theorem3_density
+#print WeightBlocks_density
+#print WeightBlocks_approximate
+#print WeightBlocks_singleBlockExact
+#print Theorem2
+#print IsTransitiveTournament
+#print affineSeed
+#print linForm
+#print cubeEdges
+#print SquareFree
+#print IsFullSquare
+#print density
+#print deletionFraction
+#print layerSeed
+#print IsBlockWeightDescription
+#print blockWeights
+#check @squareFree_iff_cycleGraph_free
+#check @cubeGraph_adj_iff
+#check @TournamentRank.rank_allOnes_add_one_ge
+#check @TournamentRank.tournament_add_transpose
+#check @TournamentRank.tournament_rank_ge
+#check @TournamentRank.induced_tournament_rank_ge
+#print IsTournament
+
+#print axioms layerSeed_squareFree
+#print axioms layerSeed_half
+#print axioms layerSeed_exact
+#print axioms layerSeed_density
+#print axioms weightBlocks_density
+#print axioms weightBlocks_approximate
+#print axioms weightBlocks_singleBlockExact
+#print axioms squareFree_iff_cycleGraph_free
+#print axioms cubeGraph_adj_iff
+#print axioms transitive_exact
+#print axioms TournamentRank.rank_add_le
+#print axioms TournamentRank.rank_allOnes_add_one_ge
+#print axioms TournamentRank.tournament_add_transpose
+#print axioms TournamentRank.tournament_rank_ge
+#print axioms TournamentRank.induced_tournament_rank_ge
+
+run_cmd do
+  let env ← getEnv
+  let mods : List Name := [`MathProofs.Erdos86.Barriers.Cube, `MathProofs.Erdos86.Barriers.Seeds,
+    `MathProofs.Erdos86.Barriers.Statements, `MathProofs.Erdos86.Barriers.WeightBlocksExact,
+    `MathProofs.Erdos86.Barriers.LayerSeed, `MathProofs.Erdos86.Barriers.LayerDensity,
+    `MathProofs.Erdos86.Barriers.WeightBlocksDensity, `MathProofs.Erdos86.Barriers.C4Free,
+    `MathProofs.Erdos86.Barriers.TransitiveExact, `MathProofs.Erdos86.Barriers.TournamentRank]
+  let mut total : Nat := 0
+  for modName in mods do
+    let some idx := env.getModuleIdx? modName
+      | throwError m!"module {modName} not found"
+    let consts : Array Name := (env.header.moduleData[idx.toNat]!).constNames
+    let mut nThm : Nat := 0
+    let mut nDef : Nat := 0
+    let mut nAx : Nat := 0
+    let mut nOpq : Nat := 0
+    let mut nOther : Nat := 0
+    let mut nUnsafe : Nat := 0
+    let mut nPartial : Nat := 0
+    let mut union : NameSet := {}
+    let mut bad : Array Name := #[]
+    for c in consts do
+      let some ci := env.find? c | continue
+      match ci with
+      | .thmInfo _ => nThm := nThm + 1
+      | .defnInfo d =>
+        nDef := nDef + 1
+        if d.safety == .unsafe then nUnsafe := nUnsafe + 1
+        if d.safety == .partial then nPartial := nPartial + 1
+      | .axiomInfo _ => nAx := nAx + 1
+      | .opaqueInfo _ => nOpq := nOpq + 1
+      | _ => nOther := nOther + 1
+      let axs : Array Name ← Lean.collectAxioms c
+      for a in axs do
+        union := union.insert a
+        if !([`propext, `Classical.choice, `Quot.sound].contains a) then
+          bad := bad.push c
+    total := total + consts.size
+    logInfo m!"{modName}: {consts.size} constants (theorems {nThm}, defs {nDef}, axioms {nAx}, opaques {nOpq}, other {nOther}; unsafe {nUnsafe}, partial {nPartial}); axiom union = {union.toList}; non-standard = {bad.size} {bad.toList}"
+  logInfo m!"total constants swept: {total}"
 ```
