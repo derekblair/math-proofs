@@ -20,6 +20,7 @@ import MathProofs.Erdos86.Barriers.BlockAffine
 import MathProofs.Erdos86.Barriers.BlockAffineStability
 import MathProofs.Erdos86.Barriers.SquareFreeAffine
 import MathProofs.Erdos86.Barriers.OutCliques
+import MathProofs.Erdos86.Barriers.AffineVariance
 import MathProofs.Erdos86.Barriers.GeneralAffineStability
 
 def main : IO Unit :=
