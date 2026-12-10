@@ -27,10 +27,10 @@
 \newcommand{\Qc}{\mathcal{Q}}
 \newcommand{\Rc}{\mathcal{R}}
 \newcommand{\Dc}{\mathcal{D}}
-\title{Minimum height-six Frankl counterexamples:\\ Tian's floor and the first three size bands}
+\title{Minimum height-six Frankl counterexamples:\\ four size bands and a reduction of the last two}
 \author{}
 \date{Draft, 10 December 2026}
-\hypersetup{pdftitle={Minimum height-six Frankl counterexamples: Tian's floor and the first three size bands}}
+\hypersetup{pdftitle={Minimum height-six Frankl counterexamples: four size bands and a reduction of the last two}}
 \begin{document}
 \maketitle
 
@@ -40,12 +40,16 @@ Frankl's union-closed sets conjecture is a nonempty union-closed family $\F$ of 
 nonempty finite sets with no chain of more than six members and no element in more than half
 of the members. Take one with the fewest members and, among those, the smallest universe, of
 size $n$. Following Tian, $|\F|\ge 4n-2$. Assuming the empty-set-free height-five theorem
-(Shimizu; Wang), we prove $|\F|\ge 4n+4$, excluding the three values $|\F|=4n-2$, $4n$ and
-$4n+2$. Both bounds are proved in Lean~4 with Mathlib, using only the standard axioms, and so
-is the reduction of the bound $|\F|\ge 4n+10$ claimed in pull request~\#138 of the
-math-proofs repository to three further size bands. The height-five theorem enters as an
-explicit hypothesis, and only to give $n\ge 8$. The three further bands are argued on paper in
-the pull request. They were audited, but they are neither formalized nor claimed here.
+(Shimizu; Wang), we prove $|\F|\ge 4n+6$, excluding the four values $|\F|=4n-2$, $4n$, $4n+2$
+and $4n+4$. Assuming also the twelve-element case of Frankl's conjecture
+(Vu\v{c}kovi\'c--\v{Z}ivkovi\'c), we exclude four of the six cases into which the value
+$|\F|=4n+6$ splits, and three of the six cases of $|\F|=4n+8$. With the five remaining cases
+as explicit hypotheses, the bound $|\F|\ge 4n+10$ claimed in pull request~\#138 of the
+math-proofs repository follows. All of this is proved in Lean~4 with Mathlib, using only the
+standard axioms. The two published theorems enter as explicit hypotheses, the height-five
+theorem only to give $n\ge 8$ and the twelve-element theorem only to give $n\ge 13$. The proofs
+use neither Vaughan's theorem nor the computer censuses of the pull request. The five remaining
+cases are argued on paper in the pull request; they are neither formalized nor claimed here.
 \end{abstract}
 
 \section{Introduction and status of the claims}\label{sec:intro}
@@ -77,12 +81,17 @@ Theorem~\ref{thm:floor}: $|\F|\ge 4n+2$ & Proved in Lean, assuming the height-fi
 (\lean{FranklHeightSix.floor\_bound}). \\
 Theorem~\ref{thm:third}: $|\F|\ge 4n+4$ & Proved in Lean, assuming the height-five theorem
 (\lean{FranklHeightSix.third\_band\_bound}). \\
-Proposition~\ref{prop:reduction}: the three bands $t=2n+2,2n+3,2n+4$ imply $|\F|\ge 4n+10$
-& Proved in Lean, with the height-five theorem and the three bands as hypotheses
-(\lean{FranklHeightSix.headline\_of\_remainingBandsExcluded}). \\
+Theorem~\ref{thm:fourth}: $|\F|\ge 4n+6$ & Proved in Lean, assuming the height-five theorem
+(\lean{FranklHeightSix.fourth\_band\_bound}). \\
+Theorem~\ref{thm:fifth}: $|\F|\ge 4n+8$ & Proved in Lean, assuming the height-five and
+twelve-element theorems and \lean{FifthBandRest}, two cases of the band $|\F|=4n+6$
+(\lean{FranklHeightSix.fifth\_band\_bound}). \\
+Proposition~\ref{prop:reduction}: the five remaining cases imply $|\F|\ge 4n+10$ & Proved in
+Lean, with the height-five and twelve-element theorems, \lean{FifthBandRest} and
+\lean{SixthBandRest} as hypotheses (\lean{FranklHeightSix.headline\_of\_bandRests}). \\
 $|\F|\ge 4n+10$ (the pull request's headline) & Stated exactly in Lean
-(\lean{FranklHeightSix.Headline}), not proved. The three bands are argued on paper in the
-pull request (Section~\ref{sec:other}); they are not claimed here. \\
+(\lean{FranklHeightSix.Headline}), not proved. The five remaining cases are argued on paper in
+the pull request (Section~\ref{sec:other}); they are not claimed here. \\
 \bottomrule
 \end{tabular}
 \caption{Status of the claims. ``Proved in Lean'' means kernel-checked with only the axioms
@@ -90,13 +99,16 @@ pull request (Section~\ref{sec:other}); they are not claimed here. \\
 \end{table}
 
 The Lean development is \path{lean/MathProofs/FranklHeightSix/} in the repository, at commit
-\lean{c84039671}. Section~\ref{sec:verify} records the build. The written proofs below
+\lean{4cf89cfb6}. Section~\ref{sec:verify} records the build. The written proofs below
 follow the Lean proofs step by step and give the Lean name of each step. They adapt Tian's
-Section~2 and the dossier's \path{EXCLUDE-FLOOR.md} and \path{EXCLUDE-NEXT.md}. Departures
-from the pull request's text are noted where they occur. The partner coordinate is chosen by
+Section~2 and the dossier's \path{EXCLUDE-FLOOR.md}, \path{EXCLUDE-NEXT.md},
+\path{EXCLUDE-S3.md}, \path{s4/EXCLUDE-S4.md} and \path{s5/EXCLUDE-S5.md}. Departures from the
+pull request's text are noted where they occur. The partner coordinate is chosen by
 minimality, not by the height-five theorem. The cross-complement bound is proved in a general
-form (Lemma~\ref{lem:principal}). Three steps of the third band are shortened
-(Remark~\ref{rem:next}).
+form (Lemma~\ref{lem:principal}). The bands are treated uniformly (Section~\ref{sec:bands}).
+Two weight bounds replace Vaughan's theorem: the top of the family avoiding both coordinates
+(Lemma~\ref{lem:lowfinish}) and the trace weight (Lemma~\ref{lem:incidence}).
+Remarks~\ref{rem:regular}, \ref{rem:next} and~\ref{rem:s3} list the departures.
 
 \section{Definitions}\label{sec:defs}
 
@@ -122,13 +134,22 @@ same notion. The pull request's headline is
 \text{\lean{Headline}}:\quad \text{every minimum counterexample of height at most six has }
 |\F|\ge 4n+10.
 \]
-The external input is
+The external inputs are
 \[
-\text{\lean{HeightFive}}:\quad \text{there is no counterexample of height at most five.}
+\text{\lean{HeightFive}}:\quad \text{there is no counterexample of height at most five,}
 \]
-This is the empty-set-free strict-majority height-five theorem that the pull request cites
-from~\cite{Shimizu,Wang}. Neither development is imported into the repository, so the Lean
-proofs take \lean{HeightFive} as a hypothesis.
+the empty-set-free strict-majority height-five theorem that the pull request cites
+from~\cite{Shimizu,Wang}, and
+\[
+\text{\lean{FranklTwelve}}:\quad
+\begin{minipage}[t]{0.7\linewidth}\raggedright
+every union-closed family with a nonempty member and at most twelve points in its union has
+a point in at least half of its members,
+\end{minipage}
+\]
+the theorem of Vu\v{c}kovi\'c and \v{Z}ivkovi\'c~\cite{VZ}, which the pull request cites to
+get $n\ge 13$. Neither is proved or imported in the repository, so the Lean proofs take them as
+hypotheses.
 
 For the rest of this note, $\F$ is a minimum counterexample of height at most $h$, and $|\F|=2t$
 once Lemma~\ref{lem:even} shows that $|\F|$ is even. For a point $a$ let
@@ -139,13 +160,15 @@ $w$ (\lean{Undominated}).
 
 \section{Tian's reduction}\label{sec:tian}
 
-Apart from the last sentence of Lemma~\ref{lem:small}, which needs $h=6$, the lemmas of this
+Apart from the third statement of Lemma~\ref{lem:small}, which needs $h=6$, the lemmas of this
 section hold for every height bound $h$. They are proved in Lean in that generality, for
 families over any type with decidable equality.
 
-\begin{lemma}[\lean{Counterexample.three\_le\_card}, \lean{eight\_le\_ground}]\label{lem:small}
+\begin{lemma}[\lean{Counterexample.three\_le\_card}, \lean{eight\_le\_ground},
+\lean{thirteen\_le\_ground}]\label{lem:small}
 Every member of a counterexample has at least three points. Hence a counterexample has height
 at most $n-2$. Under \lean{HeightFive}, a counterexample of height at most six has $n\ge 8$.
+Under \lean{FranklTwelve}, every counterexample has $n\ge 13$.
 \end{lemma}
 
 \begin{proof}
@@ -156,7 +179,9 @@ $E=\{a\}$ this says $2f(a)>|\F|$. If $E=\{a,b\}$ it says
 $f(a)+f(b)=|\F|+N_{11}-N_{00}>|\F|$, where $N_{11}$ and $N_{00}$ count the members containing
 both points and neither. Both contradict Definition~\ref{def:ce}. The members of a chain
 therefore have distinct sizes in $\{3,\dots,n\}$. A counterexample of height at most six with
-$n\le 7$ would have height at most five.
+$n\le 7$ would have height at most five. Finally, $\F\cup\{\emptyset\}$ is union-closed, has a
+nonempty member and has the same universe and frequencies. If $n\le 12$, \lean{FranklTwelve}
+gives a point $z$ with $|\F|+1\le 2f(z)$, against Definition~\ref{def:ce}.
 \end{proof}
 
 \begin{lemma}[\lean{IsMinimum.exists\_majority}]\label{lem:majority}
@@ -316,7 +341,7 @@ whose members all contain a set $K$ has at most $|T\setminus K|+1$ members, wher
 $T=\bigcup\Qc$.
 \item (\lean{union\_eq\_ground\_of\_heightLE\_two}, \lean{sq\_le\_sum\_card\_of\_heightLE\_two})
 In a union-closed family $\Qc$ of height at most two, any two distinct members have union
-$T=\bigcup\Qc$, and $\sum_{A\in\Qc}|A|\ge(|\Qc|-1)^2$.
+$T=\bigcup\Qc$. If $\Qc$ is nonempty, then $\sum_{A\in\Qc}|A|\ge(|\Qc|-1)^2$.
 \end{enumerate}
 \end{lemma}
 
@@ -368,13 +393,18 @@ $a\notin X$. Apply Lemma~\ref{lem:principal}.
 The pull request states the cross-complement bound for a floor pair (below), where
 $N_{11}=n-1$, and for $Y$ a member avoiding $x$.
 
-\begin{lemma}[Low weight; \lean{card\_le\_six\_of\_low\_weight}]\label{lem:low}
-A nonempty union-closed family $\G$ of sets with at least three points each, with
-$\sum_{D\in\G}|D|\le 3|\G|+3$, has at most six members.
+\begin{lemma}[Low weight; \lean{top\_weight}, \lean{card\_le\_six\_of\_low\_weight}]\label{lem:low}
+Let $\G$ be a nonempty union-closed family of sets with at least three points each, and
+$T=\bigcup\G$.
+\begin{enumerate}
+\item $\sum_{D\in\G}|D|\ge 3|\G|+|T|-3$.
+\item If $\sum_{D\in\G}|D|\le 3|\G|+3$, then $|\G|\le 6$.
+\end{enumerate}
 \end{lemma}
 
 \begin{proof}
-Let $T=\bigcup\G\in\G$ and $m=|T|$, so $3\le m$. The top uses $m-3$ of the excess. Every
+$T\in\G$, and $m=|T|\ge 3$. (1) The top has $m$ points and the other members at least three
+each. (2) The top uses $m-3$ of the excess. Every
 other member with at least four points uses at least one more, so there are at most $6-m$
 such members.
 
@@ -441,47 +471,53 @@ $|\F|\ge 4n+2$.
 $|\F|$ is even, so otherwise $|\F|\le 4n$. Take a floor pair (Proposition~\ref{prop:pair}).
 Then $2r+2n-2\le 4n$ gives $r\le n+1$, and Lemma~\ref{lem:avg} gives $W\le 3n=3|\F_{00}|+3$.
 The family $\F_{00}$ is union-closed and nonempty, and its members have at least three points
-(Lemma~\ref{lem:small}). By Lemma~\ref{lem:low}, $n-1=|\F_{00}|\le 6$. This contradicts
+(Lemma~\ref{lem:small}). By Lemma~\ref{lem:low}(2), $n-1=|\F_{00}|\le 6$. This contradicts
 $n\ge 8$ (Lemma~\ref{lem:small}).
 \end{proof}
 
-\section{The third size band}\label{sec:third}
+\section{The band setting}\label{sec:bands}
 
-In this section $|\F|=4n+2$, that is, $t=2n+1$, and $n\ge 8$. Take $x$ critical and $y$ as in
-Lemma~\ref{lem:partner}. For $z\in U$ let $f_{ij}(z)$ be the number of members of $\F_{ij}$
-containing $z$, let $a_z$ and $b_z$ be the numbers of members of $\F_{10}$ and $\F_{01}$
-missing $z$, and let $W=\sum_{D\in\F_{00}}|D|=\sum_{z\in U}f_{00}(z)$.
+In this section and the next four, $|\F|=4n+2k$ with $1\le k\le 4$, that is, $t=2n+k$, and
+$n\ge 8$. The values $k=1,2,3,4$ are the third to sixth size bands. Take $x$ critical and $y$
+as in Lemma~\ref{lem:partner}, and call $(x,y)$ a \emph{critical pair} (\lean{CriticalPair}).
+For $z\in U$ let $f_{ij}(z)$ be the number of members of $\F_{ij}$ containing $z$, and let $a_z$
+and $b_z$ be the numbers of members of $\F_{10}$ and $\F_{01}$ missing $z$. Let
+$W=\sum_{D\in\F_{00}}|D|=\sum_{z\in U}f_{00}(z)$, let $T_{00}=\bigcup\F_{00}$ and let
+$m=|T_{00}|$. Since $T_{00}$ avoids $x$ and $y$, $m\le n-2$
+(\lean{card\_ground\_cell00\_add\_two\_le}).
 
-\subsection{Setting and the regular cases}
+\subsection{Cells and tools}
 
-\begin{lemma}[Cells; \lean{exists\_thirdPair}, \lean{both\_eq\_stair},
-\lean{exists\_both\_eq\_insert}]\label{lem:cells3}
-$(N_{11},N_{10},N_{01},N_{00})$ is one of
+\begin{lemma}[Cells; \lean{exists\_bandPair}, \lean{both\_eq\_stair},
+\lean{exists\_both\_eq\_insert}]\label{lem:cells}
+There are integers $p,q\ge 0$ with $2(p+q)<k+2$ such that
 \[
-(n-1,\,n+2,\,n+2,\,n-1),\qquad(n-1,\,n+2,\,n+1,\,n),\qquad(n,\,n+1,\,n+1,\,n).
+N_{11}=n-1+p,\qquad N_{10}=n+k+1-p,\qquad N_{01}=n+k+1-p-q,\qquad N_{00}=n-1+p+q.
 \]
-In the first two cases $\F_{11}=\Sfam$. In the third, $\F_{11}=\Sfam\cup\{E\}$ for a single
-member $E\notin\Sfam$.
+If $p=0$, then $\F_{11}=\Sfam$. If $p=1$, then $\F_{11}=\Sfam\cup\{E\}$ for a single member
+$E\notin\Sfam$.
 \end{lemma}
 
 \begin{proof}
 As in Proposition~\ref{prop:pair}, $N_{11}+N_{10}=N_{01}+N_{00}=t$, $2N_{01}>t$,
-$N_{11}+N_{01}\le t$ and $N_{11}\ge n-1$. So $N_{01}\ge n+1$ and $n-1\le N_{11}\le
-t-N_{01}\le n$. If $N_{11}=n-1$, then $N_{10}=n+2$ and $N_{01}\in\{n+1,n+2\}$. If
-$N_{11}=n$, then $N_{01}=n+1$. Since $\Sfam\subseteq\F_{11}$ and $|\Sfam|=n-1$, this gives
+$N_{11}+N_{01}\le t$ and $N_{11}\ge n-1$. Put $p=N_{11}-(n-1)$ and $q=t-N_{11}-N_{01}$. Then
+$2N_{01}>t$ reads $2(p+q)<k+2$. Since $\Sfam\subseteq\F_{11}$ and $|\Sfam|=n-1$, this gives
 the description of $\F_{11}$.
 \end{proof}
 
-\begin{lemma}[Point inequality; \lean{cells\_deficit}, \lean{ThirdPair.point},
-\lean{ThirdPair.point\_miss}]\label{lem:point3}
-For every $z\in U$, $f_{10}(z)+f_{01}(z)+f_{00}(z)+f_{11}(z)\le n+3+f_\Sfam(z)$, that is,
+So $p+q\le 1$ for $k\le 2$, which leaves the three cases $(p,q)=(0,0)$, $(0,1)$, $(1,0)$, and
+$p+q\le 2$ for $k=3,4$, which leaves six. Note that $N_{11}+N_{00}=2n-2+2p+q$.
+
+\begin{lemma}[Point inequality; \lean{cells\_deficit}, \lean{BandPair.point},
+\lean{BandPair.point\_miss}]\label{lem:point}
+For every $z\in U$, $f_{10}(z)+f_{01}(z)+f_{00}(z)+f_{11}(z)\le n+2+k+f_\Sfam(z)$, that is,
 \[
-N_{10}+N_{01}+f_{00}(z)+f_{11}(z)\le n+3+f_\Sfam(z)+a_z+b_z.
+N_{10}+N_{01}+f_{00}(z)+f_{11}(z)\le n+2+k+f_\Sfam(z)+a_z+b_z.
 \]
 \end{lemma}
 
 \begin{proof}
-Lemma~\ref{lem:deficit} with $|\F|=4n+2$, $f=f_{10}+f_{01}+f_{00}+f_{11}$,
+Lemma~\ref{lem:deficit} with $|\F|=4n+2k$, $f=f_{10}+f_{01}+f_{00}+f_{11}$,
 $f_{10}(z)=N_{10}-a_z$ and $f_{01}(z)=N_{01}-b_z$.
 \end{proof}
 
@@ -515,55 +551,90 @@ Since $(r-a'_z)(r-b'_z)\ge 0$, $r\,g(z)\le a'_zb'_z+r\,e(z)$ (\lean{mul\_le\_of\
 which also holds when $g(z)=0$. Sum over $z$ and count $\sum_za'_zb'_z$ by pairs.
 \end{proof}
 
-\begin{lemma}[Low-weight finish; \lean{IsMinimum.cell00\_weight\_gt}]\label{lem:lowfinish}
-If $N_{00}\ge 7$, then $W>3N_{00}+3$.
+\begin{lemma}[Weight of $\F_{00}$; \lean{IsMinimum.cell00\_top\_weight},
+\lean{IsMinimum.cell00\_weight\_gt}]\label{lem:lowfinish}
+If $N_{00}\ge 1$, then $W\ge 3N_{00}+m-3$. If $N_{00}\ge 7$, then $W>3N_{00}+3$.
 \end{lemma}
 
 \begin{proof}
-$\F_{00}$ is nonempty and union-closed, and its members have at least three points. Apply
-Lemma~\ref{lem:low}.
+$\F_{00}$ is union-closed with union $T_{00}$, and its members have at least three points.
+Apply Lemma~\ref{lem:low}.
 \end{proof}
 
-\begin{proposition}[Regular cases; \lean{ThirdPair.not\_caseA}, \lean{not\_caseB},
+\subsection{The regular cases}
+
+\begin{proposition}[\lean{BandPair.not\_caseA}, \lean{not\_caseB}, \lean{not\_caseD},
 \lean{not\_caseC}]\label{prop:regular}
 None of the following occurs:
 \begin{enumerate}
-\item[(A)] $(N_{11},N_{01})=(n-1,n+2)$;
-\item[(B)] $(N_{11},N_{01})=(n-1,n+1)$;
-\item[(C)] $(N_{11},N_{01})=(n,n+1)$ and $|U\setminus E|\le 3$.
+\item[(A)] $(p,q)=(0,0)$ and $2k\le n$;
+\item[(B)] $(p,q)=(0,1)$ and $2k+4\le n$;
+\item[(D)] $(p,q)=(0,2)$, $k\le 4$ and $2^{2k-4}<n+k$;
+\item[(C)] $(p,q)=(1,0)$, and for some $c\ge 2$, $|U\setminus E|\le c$ and
+$c(n+k-1)+|U\setminus E|\le 3n+3$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-In each case $N_{11}\le n+3$. So a pair $X\in\F_{10}$, $Y\in\F_{01}$ leaves at most two
-points of $U$ uncovered whenever $X\cup Y$, which lies in $\F_{11}$, is a staircase member
-(Corollary~\ref{cor:cross}, \lean{ThirdPair.pair\_le\_two}).
+In each case $N_{11}\le n$. So a pair $X\in\F_{10}$, $Y\in\F_{01}$ leaves at most two points of
+$U$ uncovered whenever $X\cup Y$, which lies in $\F_{11}$, is a staircase member
+(Corollary~\ref{cor:cross}, \lean{BandPair.pair\_le\_two}).
 
-(A) Here $\F_{11}=\Sfam$, so $f_{11}=f_\Sfam$, and Lemma~\ref{lem:point3} reads
-$f_{00}(z)+n+1\le a_z+b_z$. Where $f_{00}(z)>0$ the trimmed counts are the same
-(Lemma~\ref{lem:trim}), and $|\Pc|=|\Qc|=n+1$. Lemma~\ref{lem:avgpairs} with $V=U$, $r=n+1$,
-$e=0$ and $c=2$ gives $W\le 2n+2$. But $N_{00}=n-1\ge 7$, so $W>3n$ by
+(A) Here $\F_{11}=\Sfam$, so $f_{11}=f_\Sfam$, and Lemma~\ref{lem:point} reads
+$f_{00}(z)+n+k\le a_z+b_z$. Where $f_{00}(z)>0$ the trimmed counts are the same
+(Lemma~\ref{lem:trim}), and $|\Pc|=|\Qc|=n+k$. Lemma~\ref{lem:avgpairs} with $V=U$, $r=n+k$,
+$e=0$ and $c=2$ gives $W\le 2(n+k)\le 3n$. But $N_{00}=n-1\ge 7$, so $W>3n$ by
 Lemma~\ref{lem:lowfinish}.
 
-(B) Again $\F_{11}=\Sfam$, and Lemma~\ref{lem:point3} reads $f_{00}(z)+n\le a_z+b_z$. Trim
-only $\F_{10}$. With $\Pc$ and $\F_{01}$, both of size $n+1$, Lemma~\ref{lem:avgpairs} with
-$r=n+1$, $e=1$ and $c=2$ gives $W\le 2(n+1)+n=3n+2$. But $N_{00}=n$ gives $W>3n+3$.
+(B) Again $\F_{11}=\Sfam$, and Lemma~\ref{lem:point} reads $f_{00}(z)+n+k-1\le a_z+b_z$. Trim
+only $\F_{10}$. With $\Pc$ and $\F_{01}$, both of size $n+k$, Lemma~\ref{lem:avgpairs} with
+$V=T_{00}$, $r=n+k$, $e=1$ and $c=2$ gives $W\le 2(n+k)+m$. But $N_{00}=n$, so $W\ge 3n+m-3$
+by Lemma~\ref{lem:lowfinish}, and therefore $n\le 2k+3$.
 
-(C) Now $f_{11}(z)=f_\Sfam(z)+[z\in E]$, and Lemma~\ref{lem:point3} reads
-$f_{00}(z)+n\le[z\notin E]+a_z+b_z$. Both trimmed cells have $n$ members. The union of a
-pair is either $E$, which leaves the at most three points of $U\setminus E$ uncovered, or a
-staircase member, which leaves at most two. Lemma~\ref{lem:avgpairs} with $r=n$,
-$e(z)=[z\notin E]$ and $c=3$ gives $W\le 3n+|U\setminus E|\le 3n+3$. But $N_{00}=n$ gives
-$W>3n+3$.
+(D) Again $\F_{11}=\Sfam$, now with $N_{10}=n+k+1$, $N_{01}=n+k-1$ and $N_{00}=n+1$, and
+Lemma~\ref{lem:point} reads $f_{00}(z)+n+k-2\le a_z+b_z$. Call the $n+k$ members of $\F_{10}$
+other than $C_y$ \emph{proper}. Fix a proper member $A$ and delete $C_y$ and $A$ from $\F_{10}$.
+This leaves $n+k-1$ members, as many as $\F_{01}$, and for $z\in T_{00}$ it lowers $a_z$ by
+$[z\notin A]$ (Lemma~\ref{lem:trim}). Lemma~\ref{lem:avgpairs} with $V=T_{00}$, $r=n+k-1$,
+$e(z)=1+[z\notin A]$ and $c=2$ gives $W\le 2(n+k-1)+m+|T_{00}\setminus A|$. With $W\ge 3n+m$
+(Lemma~\ref{lem:lowfinish}) this gives, for every proper $A$,
+\begin{equation}\label{eq:proper}
+|T_{00}\cap A|\le m+2k-n-2\le 2k-4.
+\end{equation}
+The top $T_{00}$ is a member of $\F_{00}$, so $A\cup T_{00}\in\F_{10}$. It meets $T_{00}$ in
+$m$ points, more than~\eqref{eq:proper} allows, since $n+2>2k$. Hence $A\cup T_{00}=C_y$: every
+proper member agrees with $C_y$ outside $T_{00}$. The proper members are closed under union.
+Indeed, if $A\cup A'=C_y\supseteq T_{00}$ for proper $A,A'$, then~\eqref{eq:proper} gives
+$m\le 2(m+2k-n-2)$, so $n+6\le 4k$ as $m\le n-2$. This fails for $k\le 3$, since $n\ge 8$, and
+for $k=4$, since $16<n+4$. So the union $M$ of all proper members is proper, and a proper member
+$A$ is determined by $A\cap T_{00}\subseteq M\cap T_{00}$. By~\eqref{eq:proper} for $M$,
+$n+k\le 2^{2k-4}$, a contradiction.
+
+(C) Now $f_{11}(z)=f_\Sfam(z)+[z\in E]$, $N_{10}=N_{01}=n+k$ and $N_{00}=n$, and
+Lemma~\ref{lem:point} reads $f_{00}(z)+n+k-1\le[z\notin E]+a_z+b_z$. Both trimmed cells have
+$R=n+k-1$ members. The union of a pair is either $E$, which leaves the at most $c$ points of
+$U\setminus E$ uncovered, or a staircase member, which leaves at most two.
+Lemma~\ref{lem:avgpairs} with $V=U$, $r=R$, $e(z)=[z\notin E]$ and this $c$ gives $W\le
+cR+|U\setminus E|\le 3n+3$. But $N_{00}=n$ gives $W>3n+3$.
 \end{proof}
 
-\subsection{The exceptional case}
+\begin{remark}\label{rem:regular}
+In the fifth and sixth bands the pull request closes~(B) with Vaughan's theorem; the top
+weight (Lemma~\ref{lem:lowfinish}) replaces it. Case~(D) is the proper-fibre argument of
+\path{s5/EXCLUDE-S5.md}, which cites the theorem \lean{proper\_fiber\_cap} of
+\path{s4/DeficitTwo.lean}. Bounding
+$|T_{00}\cap A|$ relative to $m$ in~\eqref{eq:proper} makes the dossier's separate treatment
+of $m\le 8$, which uses Vaughan's theorem, unnecessary. For $k=3$ the dossier
+(\path{s4/EXCLUDE-S4.md}) instead joins each member of $\F_{00}$ to a single proper member.
+\end{remark}
 
-It remains to treat $(N_{11},N_{10},N_{01},N_{00})=(n,n+1,n+1,n)$ with
-$\F_{11}=\Sfam\cup\{E\}$ and $b=|B|\ge 4$, where $B=U\setminus E$ (\lean{Exceptional}).
-Since $x,y\in E$, $b\le n-2$. Let $\Rc_{10}$, $\Rc_{01}$ and $\Dc$ be the members of
+\subsection{The exceptional case}\label{sec:exceptional}
+
+It remains to treat $(p,q)=(1,0)$, that is, $(N_{11},N_{10},N_{01},N_{00})=(n,n+k,n+k,n)$ with
+$\F_{11}=\Sfam\cup\{E\}$, when $b=|B|\ge 3$ for $B=U\setminus E$ (\lean{Exceptional}). Since
+$x,y\in E$, $b\le n-2$. Let $R=n+k-1$. Let $\Rc_{10}$, $\Rc_{01}$ and $\Dc$ be the members of
 $\F_{10}$, $\F_{01}$ and $\F_{00}$ inside $E$, with sizes $u$, $v$ and $d$, and let
-$W_E=\sum_{z\in E}f_{00}(z)$.
+$W_E=\sum_{z\in E}f_{00}(z)$. (In Lean, $W_E$ and $W$ are \lean{W} and \lean{Wt}.)
 
 \begin{lemma}[Rectangle; \lean{ssubset\_avoidTop}, \lean{union\_eq},
 \lean{pair\_le\_two\_of\_not}]\label{lem:rect}
@@ -579,7 +650,7 @@ uncovered.
 \begin{proof}
 (1) $E$ avoids $a$, so $E\subseteq C_a$, and $C_a\in\Sfam$ while $E\notin\Sfam$. (2)
 $X\cup Y\in\F_{11}$. A staircase member would leave at most two points uncovered
-(Corollary~\ref{cor:cross}), but $X\cup Y$ misses the $b\ge 4$ points of $B$. (3) Here
+(Corollary~\ref{cor:cross}), but $X\cup Y$ misses the $b\ge 3$ points of $B$. (3) Here
 $X\cup Y\ne E$, so $X\cup Y\in\Sfam$.
 \end{proof}
 
@@ -587,34 +658,36 @@ $X\cup Y\ne E$, so $X\cup Y\in\Sfam$.
 \lean{sum\_bounds}]\label{lem:sums}
 Let $u'$ and $v'$ be the numbers of members of $\Pc$ and $\Qc$ inside $E$. Then
 \[
-nW+2u'v'\le 2n^2+b\,u'v'+nb\qquad\text{and}\qquad nW_E+2u'v'\le 2n^2.
+RW+2u'v'\le 2R^2+b\,u'v'+Rb\qquad\text{and}\qquad RW_E+2u'v'\le 2R^2.
 \]
 \end{lemma}
 
 \begin{proof}
-With $f_{11}=f_\Sfam+[z\in E]$, Lemmas~\ref{lem:point3} and~\ref{lem:trim} give
-$f_{00}(z)+n\le[z\notin E]+a'_z+b'_z$ where $f_{00}(z)>0$, with the counts taken in $\Pc$
-and $\Qc$, both of size $n$. Of the $n^2$ pairs in $\Pc\times\Qc$, $u'v'$ lie inside $E$ and
+With $f_{11}=f_\Sfam+[z\in E]$, Lemmas~\ref{lem:point} and~\ref{lem:trim} give
+$f_{00}(z)+R\le[z\notin E]+a'_z+b'_z$ where $f_{00}(z)>0$, with the counts taken in $\Pc$
+and $\Qc$, both of size $R$. Of the $R^2$ pairs in $\Pc\times\Qc$, $u'v'$ lie inside $E$ and
 leave exactly $V\setminus E$ uncovered in $V$, by Lemma~\ref{lem:rect}(2). The others leave
 at most two points. Apply Lemma~\ref{lem:avgpairs} with $V=U$ and with $V=E$; on $E$ the
 term $[z\notin E]$ vanishes.
 \end{proof}
 
 \begin{lemma}[\lean{exists\_inside}]\label{lem:inside}
-Some member $X_0$ of $\Pc$ lies inside $E$.
+If $k\le 3$, some member $X_0$ of $\F_{10}$ lies inside $E$.
 \end{lemma}
 
 \begin{proof}
-If $u'=0$, Lemma~\ref{lem:sums} gives $W\le 2n+b\le 3n-2$. But $N_{00}=n\ge 7$, so $W\ge
-3n+4$ by Lemma~\ref{lem:lowfinish}.
+Otherwise $u'=0$, and Lemma~\ref{lem:sums} gives $W\le 2R+b\le 3n+2k-4\le 3n+2$. But $N_{00}=n\ge 7$, so
+$W\ge 3n+4$ by Lemma~\ref{lem:lowfinish}.
 \end{proof}
+
+From now on in this section, $k\le 3$.
 
 \begin{lemma}[Below $E$; \lean{heightLE\_below}, \lean{heightLE\_D00}, \lean{card\_D00\_le},
 \lean{not\_cy\_subset}, \lean{not\_cx\_subset}, \lean{filter\_P10}]\label{lem:below}
 \leavevmode
 \begin{enumerate}
 \item $\Dc$ has height at most two.
-\item $d+b+1\le n$, and $\sum_{G\in\Dc}|G|\ge(d-1)^2$.
+\item $d+b+1\le n$, and if $d\ge 1$, then $\sum_{G\in\Dc}|G|\ge(d-1)^2$.
 \item $C_y\not\subseteq E$ and $C_x\not\subseteq E$. Hence $u'=u$ and $v'=v$.
 \end{enumerate}
 \end{lemma}
@@ -635,13 +708,14 @@ so $d=n$, against (2). Likewise for $C_x$. So trimming removes no member inside 
 \end{proof}
 
 \begin{lemma}[Traces and incidence; \lean{principal\_card\_le}, \lean{trace},
-\lean{incidence\_total}]\label{lem:incidence}
+\lean{incidence\_total}, \lean{trace\_weight}]\label{lem:incidence}
 \leavevmode
 \begin{enumerate}
 \item $|U\setminus C_a|\le 2$ for every $a\in B$.
 \item Suppose $|U\setminus C_a|\le\kappa$ for every $a\in B$. Then every member $G\not\subseteq
-E$ misses at most $\kappa$ points of $B$, and $(b-\kappa)T\le b(n+3)$, where
-$T=3n+2-(u+v+d)$ is the number of members of $\F_{10}\cup\F_{01}\cup\F_{00}$ not inside $E$.
+E$ misses at most $\kappa$ points of $B$. Moreover $(b-\kappa)T\le b(R+3)$, where
+$T=3n+2k-(u+v+d)$ is the number of members of $\F_{10}\cup\F_{01}\cup\F_{00}$ not inside $E$,
+and $W\ge W_E+(b-\kappa)(n-d)$.
 \end{enumerate}
 \end{lemma}
 
@@ -651,27 +725,29 @@ $T=3n+2-(u+v+d)$ is the number of members of $\F_{10}\cup\F_{01}\cup\F_{00}$ not
 (2) $E\cup G\in\F_{11}$ and $E\cup G\ne E$, so $E\cup G$ is $U$ or $C_a$ for some $a\in U$
 outside $E\cup G$, hence in $B$. The points of $B$ outside $G$ lie outside $E\cup G$. So each
 of the $T$ members not inside $E$ meets $B$ in at least $b-\kappa$ points. For $z\in B$,
-$f_{11}(z)=f_\Sfam(z)$, so by Lemma~\ref{lem:point3} at most $n+3$ members outside $\F_{11}$
-contain $z$. Count incidences between $B$ and these members.
+$f_{11}(z)=f_\Sfam(z)$, so by Lemma~\ref{lem:point} at most $n+2+k=R+3$ members outside
+$\F_{11}$ contain $z$. Count incidences between $B$ and these members. Finally,
+$W-W_E=\sum_{G\in\F_{00}}|G\cap B|$, and each of the $n-d$ members of $\F_{00}$ not inside $E$
+contributes at least $b-\kappa$ (the \emph{trace weight}).
 \end{proof}
 
 \begin{lemma}[Projection; \lean{card\_le\_mul\_two\_pow}, \lean{proj},
 \lean{quota}]\label{lem:proj}
-Let $G\in\F_{00}$ with $G\not\subseteq E$. If $u+v>n+1$, then $|E\cap G|\ge 1$. If
-$6(u+v)>7(n+1)$, then $|E\cap G|\ge 2$.
+Let $G\in\F_{00}$ with $G\not\subseteq E$. If $u+v>n+k$, then $|E\cap G|\ge 1$. If
+$6(u+v)>7(n+k)$, then $|E\cap G|\ge 2$.
 \end{lemma}
 
 \begin{proof}
 Let $Q_X$ be the set of points of $E\setminus\{x,y\}$ missed by some member of $\Rc_{10}$,
 and define $Q_Y$ from $\Rc_{01}$ in the same way. By Lemma~\ref{lem:rect}(2), $Q_X\cap
 Q_Y=\emptyset$ (\lean{disjoint\_Q}). The map $X\mapsto X\cup G$ sends $\Rc_{10}$ into the
-$n+1-u$ members of $\F_{10}$ not inside $E$. Members of $\Rc_{10}$ all contain $x$, all miss
+$n+k-u$ members of $\F_{10}$ not inside $E$. Members of $\Rc_{10}$ all contain $x$, all miss
 $y$ and every point outside $E$, and all contain the points of $E\setminus\{x,y\}$ outside
 $Q_X$. So a member of $\Rc_{10}$ is determined by its image and its trace on $G\cap Q_X$,
-and $u\le(n+1-u)2^{g_1}$ with $g_1=|G\cap Q_X|$. Likewise $v\le(n+1-v)2^{g_2}$ with
-$g_2=|G\cap Q_Y|$, and $g_1+g_2\le|E\cap G|$. If $g_1=g_2=0$, then $u+v\le n+1$
-(\lean{proj\_sum\_le\_zero}). If $g_1+g_2\le 1$, say $g_1=0$, then $2u\le n+1$ and $3v\le
-2(n+1)$, so $6(u+v)\le 7(n+1)$ (\lean{proj\_sum\_le}).
+and $u\le(n+k-u)2^{g_1}$ with $g_1=|G\cap Q_X|$. Likewise $v\le(n+k-v)2^{g_2}$ with
+$g_2=|G\cap Q_Y|$, and $g_1+g_2\le|E\cap G|$. If $g_1=g_2=0$, then $u+v\le n+k$
+(\lean{proj\_sum\_le\_zero}). If $g_1+g_2\le 1$, say $g_1=0$, then $2u\le n+k$ and $3v\le
+2(n+k)$, so $6(u+v)\le 7(n+k)$ (\lean{proj\_sum\_le}).
 \end{proof}
 
 \begin{lemma}[Attached or atomic; \lean{card\_le\_side}, \lean{Exceptional.split}]\label{lem:split}
@@ -687,42 +763,73 @@ $E\subsetneq C_a\subsetneq C_z\subsetneq U$. As in Lemma~\ref{lem:below}(1), $\D
 height at most one, so $d\le 1$ by Lemma~\ref{lem:height}(3). The members of $\Rc_{10}$ are
 strictly inside $E$, since they miss $y$, so the union-closed family $\Rc_{10}$ has height at
 most two. Its members share $x$ and the points of $E\setminus\{x,y\}$ outside $Q_X$, so
-Lemma~\ref{lem:height}(4) gives $u\le|Q_X|+1$. Likewise $v\le|Q_Y|+1$. As $Q_X$ and $Q_Y$ are disjoint subsets of
-$E\setminus\{x,y\}$, $u+v\le(n-b-2)+2$.
+Lemma~\ref{lem:height}(4) gives $u\le|Q_X|+1$. Likewise $v\le|Q_Y|+1$. As $Q_X$ and $Q_Y$ are
+disjoint subsets of $E\setminus\{x,y\}$, $u+v\le(n-b-2)+2$.
 \end{proof}
 
-\begin{theorem}[\lean{Exceptional.false}, \lean{hard\_case\_absurd}]\label{thm:exceptional}
-The exceptional case does not occur.
+\begin{proposition}[Integer facts; \lean{Exceptional.bounds}]\label{prop:bounds}
+There are natural numbers $d$, $u$, $v$, $W_E$, $W$ and $T$ with the following properties, where
+$S=u+v$.
+\begin{enumerate}
+\item[(E1)] $3\le b$, $d+b+1\le n$, and $u,v\le R$;
+\item[(E2)] $RW+2uv\le b\,uv+2R^2+Rb$, and $W\ge 3n+4$;
+\item[(E3)] $RW_E+2uv\le 2R^2$;
+\item[(E4)] if $S>R+1$ then $W_E\ge n+2d$, and if $6S>7(R+1)$ then $W_E\ge 2n+d$;
+\item[(E5)] if $d\ge 1$, then $W_E\ge(d-1)^2$;
+\item[(E6)] $T+S+d=n+2(R+1)$, $(b-2)T\le b(R+3)$ and $W\ge W_E+(b-2)(n-d)$;
+\item[(E7)] either $S+b\le n$ and $d\le 1$, or $(b-1)T\le b(R+3)$ and
+$W\ge W_E+(b-1)(n-d)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Take $d$, $u$, $v$, $W_E$ and $W$ as defined above, and $T$ as in Lemma~\ref{lem:incidence}.
+By Lemma~\ref{lem:below}(3) we may drop the primes in Lemma~\ref{lem:sums}, which gives (E2)
+and (E3); $W\ge 3n+4$ is Lemma~\ref{lem:lowfinish}. (E1) is Lemma~\ref{lem:below}(2), with
+$u\le|\Pc|=R$ and $v\le R$. For (E4), $W_E=\sum_{G\in\Dc}|G|+\sum_{G\in\F_{00}\setminus\Dc}|E\cap
+G|$ (\lean{wout\_split}), so $W_E\ge 3d+c(n-d)$ if every $G\in\F_{00}\setminus\Dc$ meets $E$ in
+at least $c$ points (\lean{wout\_ge}). Apply Lemma~\ref{lem:proj}, with $R+1=n+k$. (E5) is
+Lemma~\ref{lem:below}(2), since $W_E\ge\sum_{G\in\Dc}|G|$. (E6) is Lemma~\ref{lem:incidence}
+with $\kappa=2$. (E7) is Lemma~\ref{lem:split}, with Lemma~\ref{lem:incidence} for $\kappa=1$ in
+the second alternative.
+\end{proof}
+
+\begin{lemma}[\lean{trace\_key}]\label{lem:key}
+If (E2) and (E3) hold with $R>0$ and $b\ge 2$, and $W\ge W_E+c$, then
+$bW_E+2c\le 2b(R+1)$.
+\end{lemma}
+
+\begin{proof}
+Write $P=uv$. By (E2) and $W\ge W_E+c$, $2R(W_E+c)\le 2(b-2)P+4R^2+2Rb$, and by (E3),
+$2(b-2)P\le(b-2)(2R^2-RW_E)$. Hence $2R(W_E+c)\le 2bR^2-(b-2)RW_E+2Rb$. Divide by $R$.
+\end{proof}
+
+\section{The third size band}\label{sec:third}
+
+\begin{theorem}[\lean{hard\_case\_absurd}]\label{thm:exceptional}
+For $k=1$, so $R=n$, the facts (E1)--(E7) with $b\ge 4$ are inconsistent when $n\ge 8$.
 \end{theorem}
 
 \begin{proof}
-Let $S=u+v$. By Lemma~\ref{lem:below}(3) we may drop the primes in Lemma~\ref{lem:sums}.
-\begin{itemize}
-\item[(a)] Lemma~\ref{lem:sums} and $(n-u)(n-v)\ge 0$ give $W_E+2S\le 4n$
-(\lean{wout\_add\_le}).
-\item[(b)] $W_E=\sum_{G\in\Dc}|G|+\sum_{G\in\F_{00}\setminus\Dc}|E\cap G|$
-(\lean{wout\_split}). If every $G\in\F_{00}\setminus\Dc$ meets $E$ in at least $c$ points,
-then $W_E\ge 3d+c(n-d)$ (\lean{wout\_ge}). With Lemma~\ref{lem:proj}: if $S>n+1$ then
-$W_E\ge n+2d$, and if $6S>7(n+1)$ then $W_E\ge 2n+d$.
-\item[(c)] $W_E\ge\sum_{G\in\Dc}|G|\ge(d-1)^2$ by Lemma~\ref{lem:below}(2).
-\end{itemize}
+Let $S=u+v$, so $T=3n+2-S-d$ by (E6). By (E1) and (E3), $(n-u)(n-v)\ge 0$ gives
+\[
+W_E+2S\le 4n\qquad(\text{\lean{wout\_add\_le}}).\tag{a}
+\]
 
-\emph{Case $b=4$} (\lean{hard\_b4}). Lemma~\ref{lem:sums} with $W\ge 3n+4$
-(Lemma~\ref{lem:lowfinish}) gives $n^2\le 2uv\le S^2/2$. Since $n\ge 8$, $36S^2\ge
-72n^2>49(n+1)^2$, so $6S>7(n+1)$ and $W_E\ge 2n$ by (b). But (a) gives $W_E\le
+\emph{Case $b=4$} (\lean{hard\_b4}). (E2) gives $n^2\le 2uv\le S^2/2$. Since $n\ge 8$,
+$36S^2\ge 72n^2>49(n+1)^2$, so $6S>7(n+1)$ and $W_E\ge 2n$ by (E4). But (a) gives $W_E\le
 4n-2S<4n-\tfrac73(n+1)<2n$.
 
-\emph{Case $b\ge 5$, first alternative of Lemma~\ref{lem:split}} (\lean{hard\_attached}).
-Now $S+d\le n-b+1$, so $T\ge 2n+b+1$, and Lemma~\ref{lem:incidence} with $\kappa=2$ gives
-$(b-2)(2n+b+1)\le b(n+3)$, that is, $(b-4)(n+b)\le 2$. This is impossible.
+\emph{Case $b\ge 5$, first alternative of (E7)} (\lean{hard\_attached}). Now $S+d\le n-b+1$,
+so $T\ge 2n+b+1$, and (E6) gives $(b-2)(2n+b+1)\le b(n+3)$, that is, $(b-4)(n+b)\le 2$. This
+is impossible.
 
-\emph{Case $b\ge 5$, second alternative} (\lean{hard\_atomic}). Lemma~\ref{lem:incidence}
-with $\kappa=1$ gives $(b-1)(3n+2-S-d)\le b(n+3)$. As $b/(b-1)\le 5/4$, this gives
-$S+d\ge 3n+2-\tfrac54(n+3)$, that is, $4(S+d)\ge 7n-7$. If
-$S>n+1$, then (a) and (b) give $2(S+d)\le 3n$, so $n\le 7$. Otherwise $4d\ge 3n-11$. Since
-$d\le n-b-1\le n-6$, this forces $n\ge 13$ and $d\ge 7$. By (a), (c) and $2S\ge
-(7n-7)/2-2d$, $(d-1)^2\le W_E\le(n+7)/2+2d$. With $k=d-1\ge 6$ and $3n\le 4k+15$, this
-gives $6k^2\le 16k+48$, which fails for $k\ge 6$.
+\emph{Case $b\ge 5$, second alternative} (\lean{hard\_atomic}). (E7) gives
+$(b-1)(3n+2-S-d)\le b(n+3)$. As $b/(b-1)\le 5/4$, this gives $S+d\ge 3n+2-\tfrac54(n+3)$, that
+is, $4(S+d)\ge 7n-7$. If $S>n+1$, then (a) and (E4) give $2(S+d)\le 3n$, so $n\le 7$.
+Otherwise $4d\ge 3n-11$. Since $d\le n-b-1\le n-6$, this forces $n\ge 13$ and $d\ge 7$. By (a),
+(E5) and $2S\ge(7n-7)/2-2d$, $(d-1)^2\le W_E\le(n+7)/2+2d$. With $j=d-1\ge 6$ and
+$3n\le 4j+15$, this gives $6j^2\le 16j+48$, which fails for $j\ge 6$.
 \end{proof}
 
 \begin{theorem}[\lean{IsMinimum.card\_ne\_four\_mul\_add\_two},
@@ -733,9 +840,11 @@ $|\F|\ge 4n+4$.
 \end{theorem}
 
 \begin{proof}
-Lemma~\ref{lem:cells3}, Proposition~\ref{prop:regular} and Theorem~\ref{thm:exceptional}
-give the first statement. For the second, combine Theorem~\ref{thm:floor}, $n\ge 8$
-(Lemma~\ref{lem:small}) and the evenness of $|\F|$.
+Take $k=1$. Lemma~\ref{lem:cells} leaves $(p,q)=(0,0)$, $(0,1)$ and $(1,0)$. The first two are
+cases~(A) and~(B) of Proposition~\ref{prop:regular}. In the third, $|U\setminus E|\le 3$ is
+case~(C) with $c=3$, and $|U\setminus E|\ge 4$ is excluded by Proposition~\ref{prop:bounds} and
+Theorem~\ref{thm:exceptional}. For the second statement, combine Theorem~\ref{thm:floor},
+$n\ge 8$ (Lemma~\ref{lem:small}) and the evenness of $|\F|$.
 \end{proof}
 
 \begin{remark}\label{rem:next}
@@ -753,37 +862,187 @@ Lemma~\ref{lem:proj} replaces the dossier's case analysis over $n\ge 14$, $n=13$
 \end{itemize}
 \end{remark}
 
-\section{The remaining three bands}\label{sec:reduction}
+\section{The fourth size band}\label{sec:fourth}
 
-\begin{proposition}[\lean{FranklHeightSix.headline\_of\_remainingBandsExcluded}]\label{prop:reduction}
-Assume \lean{HeightFive} and \lean{RemainingBandsExcluded}: no minimum counterexample of
-height at most six has $|\F|\in\{4n+4,4n+6,4n+8\}$. Then \lean{Headline} holds: every minimum
-counterexample of height at most six has $|\F|\ge 4n+10$.
+For $k\ge 2$ the exceptional case is closed with Lemma~\ref{lem:key}, applied with
+$c=(b-\kappa)(n-d)$, where $\kappa=2$ always by (E6) and $\kappa=1$ in the second alternative
+of (E7):
+\begin{equation}\label{eq:key}
+bW_E+2(b-\kappa)(n-d)\le 2b(R+1).
+\end{equation}
+Also (E2) and $W\ge 3n+4$ give $(b-2)uv\ge R(3n+4-2R-b)$.
+
+\begin{theorem}[\lean{fourth\_case\_absurd}]\label{thm:fourth-exc}
+For $k=2$, so $R=n+1$, the facts (E1)--(E7) are inconsistent when $n\ge 8$.
+\end{theorem}
+
+\begin{proof}
+Let $S=u+v$, so $4uv\le S^2$ and $T=3n+4-S-d$ by (E6).
+
+\emph{Case $b=3$} (\lean{fourth\_b3}). Here $uv\ge(n+1)(n-1)$, so $36S^2\ge
+144(n^2-1)>49(n+2)^2$. Hence $6S>7(n+2)$ and $W_E\ge 2n+d$ by (E4), and~\eqref{eq:key} with
+$\kappa=2$ gives $2n+d\le 12$.
+
+\emph{Case $b=4$} (\lean{fourth\_b4}). Here $2uv\ge(n+1)(n-2)$, and $(n+2)^2<2(n+1)(n-2)$ for
+$n\ge 8$. So $S>n+2$, the first alternative of (E7), where $S\le n-4$, fails, and $W_E\ge
+n+2d$ by (E4). Now~\eqref{eq:key} with $\kappa=1$ gives $n+d\le 8$, so $n=8$ and $d=0$. Then
+(E7) gives $3T\le 48$, so $S=28-T\ge 12$ and $6S>70$. By (E4), $W_E\ge 16$,
+but~\eqref{eq:key} gives $4W_E\le 80-48$.
+
+\emph{Case $b\ge 5$, first alternative of (E7)} (\lean{fourth\_attached}). Now $T\ge
+3n+4-(n-b+1)=2n+b+3$, and (E6) gives $(b-4)n+b^2-3b-6\le 0$, which is impossible.
+
+\emph{Case $b\ge 5$, second alternative} (\lean{fourth\_atomic}). If $S>n+2$, then $W_E\ge
+n+2d$, and~\eqref{eq:key} gives $(b-2)n\le 4b$, so $n\le 20/3$. Otherwise $T\ge 2n+2-d$. Write
+$n=d+b+1+e$ with $e\ge 0$, by (E1). Then (E7) gives $d\ge(b-4)(b+1)+(b-2)e\ge 6+3e$,
+and~\eqref{eq:key} with $W_E\ge(d-1)^2$ gives $b(d-5)(d+1)\le 2+2e$. But the left side is at least
+$5(d+1)$ and the right side at most $(2d-6)/3$.
+\end{proof}
+
+\begin{theorem}[\lean{IsMinimum.card\_ne\_four\_mul\_add\_four},
+\lean{FranklHeightSix.fourth\_band\_bound}]\label{thm:fourth}
+A minimum counterexample of height at most six with $n\ge 8$ does not have $4n+4$ members.
+Assuming \lean{HeightFive}, every minimum counterexample of height at most six has
+$|\F|\ge 4n+6$.
+\end{theorem}
+
+\begin{proof}
+Take $k=2$. Lemma~\ref{lem:cells} leaves $(p,q)=(0,0)$, $(0,1)$ and $(1,0)$. The first two are
+cases~(A) and~(B) of Proposition~\ref{prop:regular}, as $2k+4=8\le n$. In the third,
+$|U\setminus E|\le 2$ is case~(C) with $c=2$, and $|U\setminus E|\ge 3$ is excluded by
+Proposition~\ref{prop:bounds} and Theorem~\ref{thm:fourth-exc}. The second statement follows
+from Theorem~\ref{thm:third} in the same way.
+\end{proof}
+
+\begin{remark}\label{rem:s3}
+\path{EXCLUDE-S3.md} uses two published results in this band: the
+Vu\v{c}kovi\'c--\v{Z}ivkovi\'c theorem, for $n\ge 13$, and Vaughan's theorem~\cite{Vaughan},
+for a lower bound on the excess $W-3n$. The trace weight (Lemma~\ref{lem:incidence}) and
+Lemma~\ref{lem:key} replace both, so Theorem~\ref{thm:fourth} needs only $n\ge 8$.
+\end{remark}
+
+\section{The fifth size band}\label{sec:fifth}
+
+\begin{theorem}[\lean{fifth\_case\_absurd}]\label{thm:fifth-exc}
+For $k=3$, so $R=n+2$, the facts (E1)--(E7) are inconsistent when $n\ge 13$.
+\end{theorem}
+
+\begin{proof}
+Let $S=u+v$, so $T=3n+6-S-d$ by (E6), and~\eqref{eq:key} has right side $2b(n+3)$.
+
+\emph{Case $b=3$} (\lean{fifth\_b3}). Here $uv\ge(n+2)(n-3)$, so $36S^2\ge
+144(n+2)(n-3)>49(n+3)^2$ for $n\ge 13$. Hence $W_E\ge 2n+d$ by (E4), and~\eqref{eq:key} with
+$\kappa=2$ gives $2n+d\le 18$.
+
+\emph{Case $b=4$} (\lean{fifth\_b4}). Here $2uv\ge(n+2)(n-4)$, which exceeds $(n+3)^2/2$ for
+$n\ge 13$. So $S>n+3$, the first alternative of (E7) fails, and $W_E\ge n+2d$ by (E4).
+Now~\eqref{eq:key} with $\kappa=1$ gives $n+d\le 12$.
+
+\emph{Case $b\ge 5$, first alternative of (E7)} (\lean{fifth\_attached}). Now $T\ge 2n+b+5$,
+and (E6) gives $(b-4)n+b^2-2b-10\le 0$, which is impossible.
+
+\emph{Case $b\ge 5$, second alternative} (\lean{fifth\_atomic}). If $S>n+3$, then $W_E\ge
+n+2d$, and~\eqref{eq:key} gives $(b-2)n\le 6b$, so $n\le 10$. Otherwise $T\ge 2n+3-d$. Write
+$n=d+b+1+e$ with $e\ge 0$. Then (E7) gives $d\ge b^2-3b-5+(b-2)e\ge 5+3e$. Moreover $d\ge 6$,
+since $d=5$ forces $b=5$, $e=0$ and $n=11$. Now~\eqref{eq:key} with $W_E\ge(d-1)^2$ gives
+$b(d^2-4d-7)\le 2+2e\le(2d-4)/3$, which fails for $d\ge 6$.
+\end{proof}
+
+The bound $n\ge 13$ is needed here. For each $8\le n\le 12$ the facts (E1)--(E7) with $k=3$
+have integer solutions, for example $(n,b,d,u,v,W_E,W,T)=(12,4,5,7,8,16,40,22)$.
+
+\begin{theorem}[\lean{IsMinimum.card\_ne\_four\_mul\_add\_six},
+\lean{FranklHeightSix.fifth\_band\_bound}]\label{thm:fifth}
+Let $\F$ be a minimum counterexample of height at most six with $n\ge 13$, and suppose that
+every critical pair has $N_{11}+N_{00}\le 2n$. Then $|\F|\ne 4n+6$. Consequently, assuming
+\lean{HeightFive}, \lean{FranklTwelve} and \lean{FifthBandRest} (Section~\ref{sec:reduction}),
+every minimum counterexample of height at most six has $|\F|\ge 4n+8$.
+\end{theorem}
+
+\begin{proof}
+Take $k=3$, so $p+q\le 2$. As $N_{11}+N_{00}=2n-2+2p+q$, the hypothesis excludes
+$(p,q)=(1,1)$ and $(2,0)$. The cases $(0,0)$, $(0,1)$ and $(0,2)$ are (A), (B) and (D) of
+Proposition~\ref{prop:regular}, as $2k+4=10\le n$ and $2^{2k-4}=4<n+3$. In the case $(1,0)$,
+$|U\setminus E|\le 2$ is case~(C) with $c=2$, and $|U\setminus E|\ge 3$ is excluded by
+Proposition~\ref{prop:bounds} and Theorem~\ref{thm:fifth-exc}. For the second statement,
+combine Theorem~\ref{thm:fourth}, $n\ge 13$ (Lemma~\ref{lem:small}) and the evenness of
+$|\F|$.
+\end{proof}
+
+The pull request closes the case $(0,1)$ with Vaughan's theorem and the case $(1,0)$ with
+Vaughan's theorem and exact computer checks (\path{s4/EXCLUDE-S4.md},
+\path{s4/ONE-EXCEPTION.md}). Here the top weight and the trace weight replace them.
+
+\section{The sixth size band}\label{sec:sixth}
+
+\begin{theorem}[\lean{IsMinimum.card\_ne\_four\_mul\_add\_eight}]\label{thm:sixth}
+Let $\F$ be a minimum counterexample of height at most six with $n\ge 13$, and suppose that
+every critical pair has $N_{11}<n$. Then $|\F|\ne 4n+8$.
+\end{theorem}
+
+\begin{proof}
+Take $k=4$. The hypothesis says $p=0$, so $q\le 2$, and the three cases are (A), (B) and (D)
+of Proposition~\ref{prop:regular}, as $2k+4=12\le n$ and $2^{2k-4}=16<n+4$.
+\end{proof}
+
+In the cases $(0,1)$ and $(0,2)$ the pull request's argument for this band
+(\path{s5/EXCLUDE-S5.md}) uses Vaughan's theorem; here it is not needed
+(Remark~\ref{rem:regular}). The cases with $p\ge 1$ remain open. In the case $(1,0)$, an extra
+member $E$ with $|U\setminus E|\le 2$ is case~(C) of Proposition~\ref{prop:regular}, but the
+exceptional case does not close as in the fifth band. Lemma~\ref{lem:inside}, and with it
+Proposition~\ref{prop:bounds}, is proved only for $k\le 3$. Even granting them, the system
+(E1)--(E7) with $k=4$ has the integer solution $(n,b,d,u,v,W_E,W,T)=(13,4,5,8,9,16,44,25)$.
+
+\section{The remaining cases and the headline}\label{sec:reduction}
+
+The cases not treated above are stated as two hypotheses about critical pairs
+(\lean{CriticalPair}: in the band $|\F|=4n+2k$, $x$ critical and $y\ne x$ undominated with
+$2N_{01}>t$, as in Section~\ref{sec:bands}):
+\begin{itemize}
+\item \lean{FifthBandRest}: in every minimum counterexample of height at most six with
+$|\F|=4n+6$, every critical pair has $N_{11}+N_{00}\le 2n$. This excludes the cases
+$(p,q)=(1,1)$ and $(2,0)$ of the fifth band.
+\item \lean{SixthBandRest}: in every minimum counterexample of height at most six with
+$|\F|=4n+8$, every critical pair has $N_{11}<n$, that is, $\F_{11}=\Sfam$. This excludes the
+cases $(p,q)=(1,0)$, $(1,1)$ and $(2,0)$ of the sixth band.
+\end{itemize}
+
+\begin{proposition}[\lean{FranklHeightSix.headline\_of\_bandRests}]\label{prop:reduction}
+Assume the two published theorems, as \lean{HeightFive} and \lean{FranklTwelve}, and the two
+hypotheses \lean{FifthBandRest} and \lean{SixthBandRest} above. Then \lean{Headline} holds:
+every minimum counterexample of height at most six has $|\F|\ge 4n+10$.
 \end{proposition}
 
 \begin{proof}
-Theorem~\ref{thm:third} and the evenness of $|\F|$.
+Theorems~\ref{thm:fifth} and~\ref{thm:sixth}, with $n\ge 13$ (Lemma~\ref{lem:small}) and the
+evenness of $|\F|$.
 \end{proof}
 
-\lean{RemainingBandsExcluded} is exactly what separates the Lean development from the pull
-request's headline.
+An earlier version of this note reduced \lean{Headline} to \lean{HeightFive} and
+\lean{RemainingBandsExcluded}, the exclusion of $|\F|=4n+4$, $4n+6$ and $4n+8$
+(\lean{headline\_of\_remainingBandsExcluded}). Given \lean{HeightFive}, that hypothesis is
+equivalent to \lean{LastTwoBandsExcluded}, the exclusion of $|\F|=4n+6$ and $4n+8$
+(\lean{remainingBandsExcluded\_iff}). \lean{LastTwoBandsExcluded} implies \lean{FifthBandRest}
+and \lean{SixthBandRest} (\lean{bandRests\_of\_lastTwoBandsExcluded}), since a critical pair of
+the band $k$ requires $|\F|=4n+2k$. So, given \lean{HeightFive}, the new hypotheses follow from
+the old one, and they ask only for the five cases that are not formalized here.
 
 \section{Verification record}\label{sec:verify}
 
 \subsection{Lean}\label{sec:lean}
 
-The development has eighteen files and 3{,}237 lines: seventeen modules under
+The development has twenty-three files and 4{,}099 lines: twenty-two modules under
 \path{lean/MathProofs/FranklHeightSix/} and the umbrella module
 \path{lean/MathProofs/FranklHeightSix.lean}. It uses Lean~4.35.0 and Mathlib
 \lean{56a00585}~\cite{Lean4,Mathlib}. The repository's default target builds it through
-\path{lean/Mathproofs.lean}. The checks below were run at commit \lean{c84039671}:
+\path{lean/Mathproofs.lean}. The checks below were run at commit \lean{4cf89cfb6}:
 \begin{itemize}
 \item A fresh build of every module into an empty output directory, one module at a time in
 import order, with \lean{lean -DwarningAsError=true}. Every module exited with code~0, each
-in at most 2.0~s and under 2~GiB.
-\item \lean{leanchecker} replayed each of the seventeen modules in the kernel and exited with
+in at most 4~s and under 2~GiB.
+\item \lean{leanchecker} replayed each of the twenty-two modules in the kernel and exited with
 code~0.
-\item An enumeration of every constant defined in the development found 429 theorems and 72
+\item An enumeration of every constant defined in the development found 630 theorems and 88
 other constants, including compiler-generated auxiliaries. Together they use exactly the
 axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. \lean{\#print axioms}
 for the main theorems prints the same three.
@@ -797,24 +1056,30 @@ identifiers.
 \subsection{What is not machine-checked}
 
 \begin{itemize}
-\item \lean{HeightFive} is a hypothesis of Theorems~\ref{thm:floor} and~\ref{thm:third} and of
-Proposition~\ref{prop:reduction}. The Lean development does not check that it matches the
-statements proved in~\cite{Shimizu,Wang}.
-\item \lean{RemainingBandsExcluded}: the bands $t=2n+2,2n+3,2n+4$ (Section~\ref{sec:other}).
+\item \lean{HeightFive} is a hypothesis of Theorems~\ref{thm:floor}, \ref{thm:third},
+\ref{thm:fourth} and~\ref{thm:fifth} and of Proposition~\ref{prop:reduction}. The Lean
+development does not check that it matches the statements proved in~\cite{Shimizu,Wang}.
+\item \lean{FranklTwelve} is a hypothesis of Theorem~\ref{thm:fifth} and of
+Proposition~\ref{prop:reduction}. The Lean development does not check it against~\cite{VZ}.
+\item \lean{FifthBandRest} and \lean{SixthBandRest}: the five cases of
+Section~\ref{sec:reduction}.
 \end{itemize}
 
 \section{Other material in the pull request}\label{sec:other}
 
-The dossier argues the remaining bands on paper:
+The dossier argues the bands above the third on paper:
 \begin{itemize}
-\item $t=2n+2$ in \path{EXCLUDE-S3.md};
-\item $t=2n+3$ in \path{s4/};
-\item $t=2n+4$ in \path{s5/}.
+\item $t=2n+2$ in \path{EXCLUDE-S3.md}, formalized here in full (Section~\ref{sec:fourth});
+\item $t=2n+3$ in \path{s4/}, formalized here except the cases $(p,q)=(1,1)$ and $(2,0)$
+(Section~\ref{sec:fifth});
+\item $t=2n+4$ in \path{s5/}, formalized here except the cases $(1,0)$, $(1,1)$ and $(2,0)$
+(Section~\ref{sec:sixth}).
 \end{itemize}
-These bands also rely on two published results: the Vu\v{c}kovi\'c--\v{Z}ivkovi\'c
+These arguments rely on two published results: the Vu\v{c}kovi\'c--\v{Z}ivkovi\'c
 twelve-element theorem~\cite{VZ}, which gives $n\ge 13$, and Vaughan's bound on three-element
-members~\cite{Vaughan}. The bands $t=2n+3$ and $2n+4$ further rely on exact C++ censuses of
-scalar profiles. The band $t=2n+1$ of \path{EXCLUDE-NEXT.md} is Section~\ref{sec:third}.
+members~\cite{Vaughan}. The open cases further rely on exact C++ censuses of scalar profiles.
+The formalized cases of the fifth and sixth bands use the first result, as
+\lean{FranklTwelve}. No formalized case uses Vaughan's theorem or the censuses.
 
 The censuses were replayed from the pinned scripts and reproduced their recorded completion
 markers. The dossier's thirteen Lean files compile on the pull request's and on the current
@@ -822,14 +1087,14 @@ master's toolchain and Mathlib, with standard axioms only. They cover finite-set
 lemmas, not the structural reductions.
 
 Independent audits of the written arguments, recorded in \path{VERIFY-138.md}, found no error.
-They found one gap, in the arguments for $t=2n+3$ and $2n+4$. In the case of two nested
-exceptional complements $B\subsetneq L$, a roster bound (\path{s4/NESTED-BOTH.md}, lines
-56--57) is justified as written only when $|L\setminus B|\ge 2$. When $|L\setminus B|=1$ the
-argument gives a bound one larger. With that bound, the census for this case still leaves no
-profile in either band on its range $13\le n\le 511$. The audit reports that the argument for
-larger $n$ needs only the weaker bound. The audits also note that Vaughan's theorem is used
-through paraphrases, without a precise statement. None of these three bands is formalized
-here, and none is claimed by this note.
+They found one gap, in the open cases $(p,q)=(2,0)$ of the fifth and sixth bands. In the case
+of two nested exceptional complements $B\subsetneq L$, a roster bound
+(\path{s4/NESTED-BOTH.md}, lines 56--57) is justified as written only when $|L\setminus B|\ge
+2$. When $|L\setminus B|=1$ the argument gives a bound one larger. With that bound, the census
+for this case still leaves no profile in either band on its range $13\le n\le 511$. The audit
+reports that the argument for larger $n$ needs only the weaker bound. The audits also note that
+Vaughan's theorem is used through paraphrases, without a precise statement. The open cases are
+not claimed by this note.
 
 The dossier also contains two further documents:
 \begin{itemize}
@@ -843,11 +1108,11 @@ the higher bands. It is formalized only in the form of Lemma~\ref{lem:principal}
 This note does not solve the height-six case and makes no priority claim. Its theorems
 concern minimum counterexamples, which may not exist. Theorem~\ref{thm:tian} is Tian's bound,
 reproved here at height six in the form the pull request uses; the Lean proof works for every
-height bound. Theorems~\ref{thm:floor} and~\ref{thm:third} rest on the height-five theorem
-only through $n\ge 8$, so any other proof of that inequality can replace it. For example,
-the Vu\v{c}kovi\'c--\v{Z}ivkovi\'c theorem applied to $\F\cup\{\emptyset\}$ gives
-$n\ge 13$. A search of arXiv and the web on 10~December 2026
-found no published treatment of height six.
+height bound. Theorems~\ref{thm:floor}, \ref{thm:third} and~\ref{thm:fourth} rest on the
+height-five theorem only through $n\ge 8$, so any other proof of that inequality can replace
+it; for example, Lemma~\ref{lem:small} derives $n\ge 13$ from \lean{FranklTwelve}.
+Theorems~\ref{thm:fifth} and~\ref{thm:sixth} need $n\ge 13$. A search of arXiv and the web on
+10~December 2026 found no published treatment of height six.
 
 \begin{thebibliography}{9}
 \bibitem{BruhnSchaudt} H.~Bruhn and O.~Schaudt, \emph{The journey of the union-closed sets

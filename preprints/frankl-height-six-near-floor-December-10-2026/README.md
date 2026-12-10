@@ -1,4 +1,4 @@
-# Minimum height-six Frankl counterexamples: Tian's floor and the first three size bands
+# Minimum height-six Frankl counterexamples: four size bands and a reduction of the last two
 
 [`paper.tex`](paper.tex) and [`paper.pdf`](paper.pdf) record pull request #138 at the
 scope at which it is established. The verification receipt is
@@ -12,15 +12,20 @@ nonempty finite sets with these two properties:
 - no element lies in more than half of the members.
 
 A *minimum* counterexample has the fewest members and, among those, the smallest universe.
-Its universe has `n` points.
+Its universe has `n` points. A *critical pair* `(x, y)` is a point `x` in exactly half of the
+members and an undominated point `y` in more than half of the members avoiding `x`. `N11` and
+`N00` count the members containing both points and neither.
 
 | Statement | Status |
 |---|---|
 | \|F\| ≥ 4n − 2 (Tian) | **Proved in Lean**, unconditionally (`FranklHeightSix.tian_bound`) |
 | \|F\| ≥ 4n + 2 | **Proved in Lean, assuming the height-five theorem** (`FranklHeightSix.floor_bound`) |
 | \|F\| ≥ 4n + 4 | **Proved in Lean, assuming the height-five theorem** (`FranklHeightSix.third_band_bound`). The core, \|F\| ≠ 4n + 2 when n ≥ 8, is `IsMinimum.card_ne_four_mul_add_two` |
-| The three bands \|F\| = 4n + 4, 4n + 6, 4n + 8 excluded ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with the height-five theorem and the three bands as hypotheses (`FranklHeightSix.headline_of_remainingBandsExcluded`) |
-| \|F\| ≥ 4n + 10 (the pull request's headline) | Stated exactly (`FranklHeightSix.Headline`), **not proved**. The three bands are argued on paper in the pull request's dossier and audited, but are neither formalized nor claimed here |
+| \|F\| ≥ 4n + 6 | **Proved in Lean, assuming the height-five theorem** (`FranklHeightSix.fourth_band_bound`). The core, \|F\| ≠ 4n + 4 when n ≥ 8, is `IsMinimum.card_ne_four_mul_add_four` |
+| \|F\| ≥ 4n + 8 | **Proved in Lean, assuming the height-five and twelve-element theorems and `FifthBandRest`** (`FranklHeightSix.fifth_band_bound`). The core, \|F\| ≠ 4n + 6 when n ≥ 13 and every critical pair has N11 + N00 ≤ 2n, is `IsMinimum.card_ne_four_mul_add_six` |
+| \|F\| ≠ 4n + 8 when n ≥ 13 and every critical pair has N11 < n | **Proved in Lean** (`IsMinimum.card_ne_four_mul_add_eight`) |
+| The five remaining cases ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `FifthBandRest` and `SixthBandRest` as hypotheses (`FranklHeightSix.headline_of_bandRests`) |
+| \|F\| ≥ 4n + 10 (the pull request's headline) | Stated exactly (`FranklHeightSix.Headline`), **not proved**. The five remaining cases are argued on paper in the pull request's dossier, but are neither formalized nor claimed here |
 
 Details of the Lean results:
 - The development is in
@@ -31,9 +36,17 @@ Details of the Lean results:
 - The repository's CI builds them, through `lean/Mathproofs.lean`.
 - The height-five theorem (Shimizu, Zenodo 23244603; Wang, Zenodo 23252932) enters as the
   explicit hypothesis `HeightFive`, and only to give `n ≥ 8`.
+- The twelve-element case of Frankl's conjecture (Vučković–Živković) enters as the explicit
+  hypothesis `FranklTwelve`, and only to give `n ≥ 13`, as in the pull request.
+- The remaining gap is `FifthBandRest` (every critical pair of a minimum counterexample with
+  \|F\| = 4n + 6 has N11 + N00 ≤ 2n) and `SixthBandRest` (every critical pair with
+  \|F\| = 4n + 8 has N11 < n). Together these are five of the twelve cases of the last two
+  bands. Given `HeightFive`, the first tranche's hypothesis `RemainingBandsExcluded` implies
+  both (`remainingBandsExcluded_iff`, `bandRests_of_lastTwoBandsExcluded`).
+- The proofs use neither Vaughan's theorem nor the pull request's C++ censuses. Two weight
+  bounds replace them: the top of the family avoiding both coordinates, and the trace weight
+  (Remarks 6.7 and 8.3 of the paper).
 - The partner coordinate is chosen by minimality, not by the height-five theorem.
-- The third band follows the dossier's `EXCLUDE-NEXT.md`, with three shortened steps
-  (Remark 6.16 of the paper).
 
 The paper makes no claim of a solution of the height-six case and no claim of priority.
 
@@ -53,7 +66,7 @@ byte-identical. `VERIFY-138.md` records the page count, the fonts and the digest
 
 ```bibtex
 @misc{mathproofs2026franklheightsix,
-  title = {{Minimum height-six Frankl counterexamples: Tian's floor and the first three size bands}},
+  title = {{Minimum height-six Frankl counterexamples: four size bands and a reduction of the last two}},
   howpublished = {math-proofs preprint
                   \href{https://github.com/derekblair/math-proofs/blob/master/preprints/frankl-height-six-near-floor-December-10-2026/paper.pdf}{math-proofs:frankl-height-six-near-floor}},
   year = {2026},

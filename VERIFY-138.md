@@ -1,5 +1,14 @@
 # PR #138: verification receipt
 
+> **Tranche 2 update (math-formalize-138, §18).** The verdict is still **PARTIAL**, with a
+> smaller gap. Lean now also proves:
+> - `|F| ≥ 4n + 6` from `HeightFive` alone;
+> - `|F| ≥ 4n + 8` and the headline, from `HeightFive`, `FranklTwelve` (Vučković–Živković)
+>   and two hypotheses, `FifthBandRest` and `SixthBandRest`. Together these cover five of the
+>   twelve cases of the last two bands.
+>
+> §1–§17 below are the tranche-1 record and are unchanged.
+
 **Verdict: PARTIAL (headline).** PR #138 claims that every minimum height-six counterexample
 has at least `4n + 10` members. This lane states that headline exactly in Lean
 (`FranklHeightSix.Headline`) but does not prove it. With standard axioms only, it proves:
@@ -638,3 +647,391 @@ ef883f65d6b2d6703348fa65146e93e9703fb531c923506b941b656bf7b03d0c  s5/both_atomic
 6. **`HeightFive` could be narrowed.** The Lean uses it only for `n ≥ 8`. A proof of `n ≥ 8`
    for minimum height-six counterexamples, by another route, would make `floor_bound` and
    `third_band_bound` unconditional.
+
+## 18. Tranche 2: formalizing the remaining bands (math-formalize-138)
+
+**Verdict: PARTIAL (headline).** `FranklHeightSix.Headline` (`|F| ≥ 4n + 10`) is still not
+proved. Tranche 2 replaces the gap `RemainingBandsExcluded` (three whole bands) with two
+hypotheses that cover five of the twelve cases of the last two bands. With standard axioms
+only, Lean now also proves:
+- **`|F| ≥ 4n + 6`, assuming `HeightFive` only** (`fourth_band_bound`). This is the whole band
+  `t = 2n + 2` (`EXCLUDE-S3.md`). Its core, `IsMinimum.card_ne_four_mul_add_four`, assumes
+  `n ≥ 8` instead of `HeightFive`.
+- **`|F| ≥ 4n + 8`, assuming `HeightFive`, `FranklTwelve` and `FifthBandRest`**
+  (`fifth_band_bound`). This is the band `t = 2n + 3` (`s4/`) except two cases. Its core,
+  `IsMinimum.card_ne_four_mul_add_six`, assumes `n ≥ 13` and the conclusion of `FifthBandRest`
+  for the family at hand.
+- **`|F| ≠ 4n + 8` when `n ≥ 13` and every critical pair has `N11 < n`**
+  (`IsMinimum.card_ne_four_mul_add_eight`). This is the band `t = 2n + 4` (`s5/`) except three
+  cases.
+- **`HeightFive → FranklTwelve → FifthBandRest → SixthBandRest → Headline`**
+  (`headline_of_bandRests`).
+
+**Exact remaining gap: `FifthBandRest` and `SixthBandRest`** (`Main.lean`), verbatim:
+
+```lean
+def FifthBandRest : Prop :=
+  ∀ F : Finset (Finset ℕ), IsMinimum 6 F → ∀ x y, CriticalPair F x y 3 →
+    (F.filter (fun A => x ∈ A ∧ y ∈ A)).card + (F.filter (fun A => x ∉ A ∧ y ∉ A)).card ≤
+      2 * (ground F).card
+
+def SixthBandRest : Prop :=
+  ∀ F : Finset (Finset ℕ), IsMinimum 6 F → ∀ x y, CriticalPair F x y 4 →
+    (F.filter (fun A => x ∈ A ∧ y ∈ A)).card < (ground F).card
+```
+
+`CriticalPair F x y k` (`Band/Basic.lean`) holds when:
+- `x` and `y` are distinct undominated points of the universe;
+- `|F| = 4n + 2k`;
+- `x` lies in `2n + k` members, which is half of them;
+- `y` lies in more than `n + k/2` of the members avoiding `x`, that is, `2N01 > 2n + k`.
+
+Write the cells of a critical pair as `N11 = n − 1 + p` and `N00 = n − 1 + p + q`, where
+`2(p + q) < k + 2` (paper, Lemma 6.1). The two hypotheses then exclude exactly these cases:
+- fifth band (`k = 3`): `(p, q) = (1, 1)` and `(2, 0)`;
+- sixth band (`k = 4`): `(p, q) = (1, 0)`, `(1, 1)` and `(2, 0)`.
+
+Given `HeightFive`, both hypotheses are consequences of the old gap:
+- `remainingBandsExcluded_iff` shows that `RemainingBandsExcluded` is equivalent to
+  `LastTwoBandsExcluded`;
+- `bandRests_of_lastTwoBandsExcluded` derives both hypotheses from `LastTwoBandsExcluded`,
+  with no further assumption.
+
+They concern only the cases not formalized here.
+
+The dossier argues these five cases in the following files, using Vaughan's theorem and exact
+C++ censuses:
+- `s4/ONE-EXCEPTION.md` (`q = 1`), `s4/ONE-LARGE-REALIZED.md`, `s4/INCOMPARABLE.md` and
+  `s4/NESTED-BOTH.md`;
+- `s5/S5-ONE-EXCEPTION.md`, `s5/S5-NESTED-AND-ONE.md` and `s5/S5-INCOMPARABLE.md`.
+
+None of this is formalized. The audit gap G1 (§11) lies in the `(2, 0)` cases, inside this
+gap.
+
+**Why the sixth band's case `(1, 0)` stays open.** The fifth band's argument for the
+exceptional case does not carry over:
+- `Exceptional.exists_inside`, and with it `Exceptional.bounds`, is proved only for `k ≤ 3`.
+- Even granting them for `k = 4`, the integer facts are consistent at `n = 13`.
+  `(b, d, u, v, W, Wt, T) = (4, 5, 8, 9, 16, 44, 25)` satisfies every field of
+  `ExceptionalBounds 13 16 b d u v W Wt T`, as checked by an exact integer script.
+
+The fifth band needs `n ≥ 13` for the same reason. For each `8 ≤ n ≤ 12` the `k = 3` facts
+have integer solutions, for example `(4, 5, 7, 8, 16, 40, 22)` at `n = 12`. This is why
+`FranklTwelve` enters.
+
+### 18.1 Named hypotheses and external inputs
+
+| Hypothesis | Lean statement | Source | Used for |
+|---|---|---|---|
+| `HeightFive` | `∀ G : Finset (Finset ℕ), ¬ Counterexample 5 G` | Shimizu; Wang, cited by the PR (unchanged from tranche 1) | `n ≥ 8` only (`Counterexample.eight_le_ground`) |
+| `FranklTwelve` | `∀ G : Finset (Finset ℕ), UnionClosed G → (∃ A ∈ G, A.Nonempty) → (ground G).card ≤ 12 → ∃ x, G.card ≤ 2 * freq G x` | Vučković–Živković, cited by the PR for `n ≥ 13` | `n ≥ 13` only (`Counterexample.thirteen_le_ground`, applied to `F ∪ {∅}`) |
+| `FifthBandRest` | above | the remaining gap | two cases of the fifth band |
+| `SixthBandRest` | above | the remaining gap | three cases of the sixth band |
+
+`FranklTwelve` is the usual form of Frankl's conjecture for families whose union has at most
+twelve points. The empty set is allowed as a member, and the point may be taken anywhere,
+since a point outside the union has frequency 0.
+
+**No merged repository theorem discharges `HeightFive` or `FranklTwelve`.** The command
+`git grep -n -i -E "heightfive|height.five|frankltwelve|twelve.element|union.closed|unionclosed|frankl" origin/master -- lean ':!lean/MathProofs/FranklHeightSix*' ':!lean/docs/frankl*'`
+prints nothing (`origin/master` = `1847c25b3`). Both stay hypotheses.
+
+| Input (update of §13) | Status after tranche 2 |
+|---|---|
+| Height-five theorem | Hypothesis `HeightFive`, used only for `n ≥ 8` (unchanged) |
+| Vučković–Živković 12-element theorem | Hypothesis `FranklTwelve`, used only for `n ≥ 13`, by the fifth and sixth bands. The fourth band does not use it. |
+| Vaughan, three-sets in a union-closed family | Not used. Two weight bounds replace it in the formalized cases: the top weight (`top_weight`, `IsMinimum.cell00_top_weight`) and the trace weight (`Exceptional.trace_weight`, `trace_key`). |
+| Exact C++ censuses | Not used. The dossier uses them only in the five open cases. |
+
+No input enters silently. Every theorem that uses an input takes it as an explicit
+`HeightFive`, `FranklTwelve`, `FifthBandRest` or `SixthBandRest` argument. The development
+contains no `native_decide` and no `decide +kernel` certificate (§18.4).
+
+**Departures from the dossier.** Remarks 6.7, 7.3 and 8.3 of the paper list them; the
+main ones are:
+- The fourth band needs neither Vučković–Živković nor Vaughan, and holds for `n ≥ 8`.
+- In the fifth and sixth bands, the case `(0, 1)` uses the top weight instead of Vaughan.
+- The case `(0, 2)` uses one proper-fibre argument for both bands (`BandPair.not_caseD`). It
+  bounds `|T00 ∩ A|` relative to `m`, which removes the dossier's Vaughan branch for `m ≤ 8`
+  in the sixth band.
+- The fifth band's case `(1, 0)` uses the trace weight and `fifth_case_absurd`, instead of
+  Vaughan and the arithmetic replays of `s4/ONE-EXCEPTION.md`.
+
+### 18.2 Commits
+
+All lane commits are fast-forward pushes onto `brian/frankl-height-six-near-floor`, starting
+from the tranche-1 head `3b25373cd`:
+- `93eddb99e` formalizes the fourth band.
+- `19040f338` formalizes the fifth band except two cases, and two cases of the sixth band.
+- **`4cf89cfb64adcd07263862b06290e1496ee4bcf8`** closes the sixth band's case `q = 2` without
+  Vaughan's theorem. This is the **verified Lean head**: §18.3–§18.6 were run on its tree.
+- The commit after it adds this section, the updated preprint and the `CONTENTS.md` entry.
+  It changes no Lean file.
+
+Master was still `1847c25b3`, an ancestor of the branch, so no merge was needed. The lane
+changed no file of the PR's dossier:
+`git diff --quiet 3b516ac15 HEAD -- research/dossiers/frankl-height-six-near-floor` exits 0.
+
+### 18.3 Fresh build
+
+The setup is as in §5: the same toolchain, the same Mathlib oleans, an empty output
+directory, one module at a time in import order, and `MemoryMax=16G`.
+
+| Module (`lean/MathProofs/…`) | Lines | Exit | Wall time (s) | Max RSS (MiB) |
+|---|---:|---:|---:|---:|
+| `FranklHeightSix/Basic.lean` | 150 | 0 | 0.7 | 1739 |
+| `FranklHeightSix/Small.lean` | 129 | 0 | 0.8 | 1738 |
+| `FranklHeightSix/Deletion.lean` | 100 | 0 | 0.7 | 1723 |
+| `FranklHeightSix/Height.lean` | 231 | 0 | 0.8 | 1758 |
+| `FranklHeightSix/Minimality.lean` | 234 | 0 | 0.9 | 1763 |
+| `FranklHeightSix/Staircase.lean` | 231 | 0 | 1.1 | 1756 |
+| `FranklHeightSix/LargeClosure.lean` | 171 | 0 | 1.0 | 1742 |
+| `FranklHeightSix/CrossBound.lean` | 232 | 0 | 0.9 | 1764 |
+| `FranklHeightSix/LowWeight.lean` | 141 | 0 | 1.0 | 1761 |
+| `FranklHeightSix/Floor.lean` | 167 | 0 | 1.2 | 1874 |
+| `FranklHeightSix/Trim.lean` | 138 | 0 | 1.0 | 1869 |
+| `FranklHeightSix/Band/Basic.lean` | 258 | 0 | 1.3 | 1867 |
+| `FranklHeightSix/Band/Regular.lean` | 255 | 0 | 1.7 | 1942 |
+| `FranklHeightSix/Band/Exceptional.lean` | 828 | 0 | 2.9 | 1976 |
+| `FranklHeightSix/ThirdBand/Scalar.lean` | 100 | 0 | 1.7 | 1812 |
+| `FranklHeightSix/ThirdBand.lean` | 62 | 0 | 1.2 | 1872 |
+| `FranklHeightSix/FourthBand/Scalar.lean` | 182 | 0 | 3.9 | 1843 |
+| `FranklHeightSix/FourthBand.lean` | 61 | 0 | 1.1 | 1873 |
+| `FranklHeightSix/FifthBand/Scalar.lean` | 128 | 0 | 3.5 | 1807 |
+| `FranklHeightSix/FifthBand.lean` | 65 | 0 | 1.2 | 1888 |
+| `FranklHeightSix/SixthBand.lean` | 46 | 0 | 1.1 | 1885 |
+| `FranklHeightSix/Main.lean` | 146 | 0 | 0.9 | 1856 |
+| `FranklHeightSix.lean` (umbrella) | 44 | 0 | 0.7 | 1828 |
+| **Total** | **4,099** | | | |
+
+No module printed any message. The script ended with `FRESH_BUILD_STATUS=0`. Tranche 2
+generalized the tranche-1 files `ThirdBand/Basic.lean`, `ThirdBand/Regular.lean` and
+`ThirdBand/Exceptional.lean` to all bands, as `Band/Basic.lean`, `Band/Regular.lean` and
+`Band/Exceptional.lean`, and removed the originals.
+
+### 18.4 Forbidden tokens and layout
+
+```sh
+cd lean
+grep -rnE '\bsorry\b|\badmit\b|native_decide|^\s*axiom\b|implemented_by|@\[extern|\bunsafe\b|maxHeartbeats|skipKernelTC|decide \+kernel' \
+  MathProofs/FranklHeightSix MathProofs/FranklHeightSix.lean
+```
+
+The output is empty, and `grep` exits 1 (no match). The scan also found:
+- The only `decide` is the plain one at `LowWeight.lean:69`, as in tranche 1.
+- The only `set_option` lines are the nine `set_option hygiene false in` lines in
+  `Band/Exceptional.lean`, which scope the cell notations.
+- No line is longer than 100 characters, and no line has trailing whitespace.
+
+### 18.5 Axioms (verbatim, from the fresh build)
+
+This is the metaprogram of §7, extended with `#print axioms` lines for the new theorems. It
+was compiled against the output of §18.3 and exited 0.
+
+```text
+modules: 22; theorems: 630; other constants: 88
+axioms used (union): [Quot.sound, Classical.choice, propext]
+constants with a non-standard axiom: 0 []
+'FranklHeightSix.tian_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.floor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.third_band_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.fourth_band_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.fifth_band_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_bandRests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.bandRests_of_lastTwoBandsExcluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_lastTwoBandsExcluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.remainingBandsExcluded_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_remainingBandsExcluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.card_ne_four_mul_add_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.card_ne_four_mul_add_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.four_mul_add_six_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.card_ne_four_mul_add_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.card_ne_four_mul_add_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.Counterexample.thirteen_le_ground' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.fifth_case_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.not_caseD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.top_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.Exceptional.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.Exceptional.trace_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.hard_case_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.fourth_case_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.trace_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.not_caseA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.not_caseB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.not_caseC' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+The 22 modules are the 23 files of §18.3 without the umbrella. `Headline`, `HeightFive`,
+`FranklTwelve`, `FifthBandRest`, `SixthBandRest`, `RemainingBandsExcluded` and
+`LastTwoBandsExcluded` are definitions of propositions, so they have no `#print axioms` line.
+
+### 18.6 `leanchecker` replay
+
+This uses the setup of §8, one run per module. Prefix matching makes the runs for
+`ThirdBand`, `FourthBand` and `FifthBand` also re-check their `Scalar` submodules. That is why
+those three runs use more memory.
+
+| Module (`MathProofs.FranklHeightSix.…`) | Exit | Wall time (s) | Max RSS (MiB) |
+|---|---:|---:|---:|
+| `Basic` | 0 | 1.3 | 1445 |
+| `Small` | 0 | 1.4 | 1447 |
+| `Deletion` | 0 | 1.3 | 1447 |
+| `Height` | 0 | 1.4 | 1454 |
+| `Minimality` | 0 | 1.4 | 1448 |
+| `Staircase` | 0 | 1.5 | 1453 |
+| `LargeClosure` | 0 | 1.4 | 1448 |
+| `CrossBound` | 0 | 1.4 | 1462 |
+| `LowWeight` | 0 | 1.4 | 1473 |
+| `Floor` | 0 | 1.5 | 1561 |
+| `Trim` | 0 | 1.4 | 1553 |
+| `Band.Basic` | 0 | 1.5 | 1555 |
+| `Band.Regular` | 0 | 2.0 | 1561 |
+| `Band.Exceptional` | 0 | 1.9 | 1558 |
+| `ThirdBand.Scalar` | 0 | 1.5 | 1464 |
+| `ThirdBand` | 0 | 2.2 | 2361 |
+| `FourthBand.Scalar` | 0 | 1.7 | 1465 |
+| `FourthBand` | 0 | 2.3 | 2427 |
+| `FifthBand.Scalar` | 0 | 1.7 | 1470 |
+| `FifthBand` | 0 | 2.4 | 2407 |
+| `SixthBand` | 0 | 1.6 | 1562 |
+| `Main` | 0 | 1.4 | 1561 |
+
+No run printed any output. The script ended with `LEANCHECKER_STATUS=0`.
+
+### 18.7 CI
+
+`lean/Mathproofs.lean` still imports `MathProofs.FranklHeightSix` (line 58). The umbrella
+reaches all 22 modules: the metaprogram of §18.5 imports only the umbrella and found all 22.
+Every CI run is "Lean Action CI".
+
+| Head | Run (push) | Run (pull_request) | Result |
+|---|---|---|---|
+| `3b25373cd` (tranche-1 head) | 48600625403 | 48600634412 | success, success |
+| `93eddb99e` (fourth band) | 48615261809 | 48615276802 | success, success |
+| `19040f338` (fifth band, sixth band in part) | 48622311302 | 48622325706 | success, success |
+| `4cf89cfb6` (verified Lean head) | 48624403473 | 48624414687 | success, success |
+
+At `4cf89cfb6` the PR was open, still a draft, `MERGEABLE`, and had no comments or reviews. The
+PR was not merged, not taken out of draft, and not commented on.
+
+### 18.8 Paper
+
+**Title.** *Minimum height-six Frankl counterexamples: four size bands and a reduction of the
+last two* (draft, 10 December 2026). It is in the same folder, and its `CONTENTS.md` entry and
+`README.md` are updated.
+
+**What it claims.** Exactly what Lean proves. Its status table (Table 1) lists:
+- the bounds `|F| ≥ 4n − 2`, `4n + 2`, `4n + 4`, `4n + 6` and `4n + 8`, each with its
+  hypotheses;
+- the reduction of the headline to the five remaining cases;
+- the headline itself, as stated in Lean and **not proved**.
+
+The paper names the Lean declaration of every step. A script extracted the 144 distinct
+`\lean{…}` names in `paper.tex` and compared them with a dump of every constant the 22
+modules define, including private ones, allowing a namespace prefix. The result:
+- 127 names match a constant of the development.
+- 14 names are not declarations: the axiom names, the toolchain commands, the scanned tokens
+  and two commit hashes.
+- 3 names have no match, as expected. `proper_fiber_cap` is the dossier's theorem in
+  `s4/DeficitTwo.lean` and is cited as such. `W` and `Wt` are parameters of
+  `ExceptionalBounds`, cited to explain the notation.
+
+An independent read-only review compared every statement in the band sections, the abstract
+and Table 1 with its cited declarations, and rechecked the arithmetic and both witnesses. It
+found no false step. It reported three overstatements, which were corrected before the PDF
+was built:
+- the bounds `(d − 1)² ≤ …` now carry the condition `d ≥ 1`, which Lean's truncated
+  subtraction makes automatic;
+- Proposition 6.15 is stated as an existence claim, like `Exceptional.bounds`;
+- the relation to `RemainingBandsExcluded` is stated under `HeightFive`, as
+  `remainingBandsExcluded_iff` is.
+
+**Contents.**
+- §3–§5 are as in tranche 1, with `FranklTwelve` added (Lemma 3.1) and the top weight added
+  (Lemma 4.6).
+- The band setting is §6: the cells, the regular cases (A)–(D) and the exceptional case.
+- The bands `t = 2n + 1` to `2n + 4` are §7–§10.
+- The reduction to `FifthBandRest` and `SixthBandRest` is §11.
+- The verification record is §12. §12.2 lists what is not machine-checked.
+- The PR's other material, including the audit gap G1, is §13. Scope is §14.
+
+**Build.** The command of §15, with Tectonic 0.17.0, offline and with its cached bundle. The
+build exits 0, and two builds are byte-identical.
+
+**Log.** There are 0 overfull boxes and 0 undefined references. There are 4 underfull lines,
+all in paragraphs set around long monospace Lean names.
+
+**PDF.**
+- 17 pages, US letter, PDF 1.5, 162,108 bytes, not encrypted.
+- `pdffonts` lists 19 fonts, all embedded (Latin Modern and `MSBM10`).
+- The source is ASCII only: `LC_ALL=C grep -P '[^\x00-\x7F]' paper.tex` finds nothing.
+
+**Visual check.** All 17 pages were rendered and inspected. There is no clipping,
+overlap, missing glyph or blank page.
+
+**Digests (sha256).**
+
+```text
+e1a796cdebf0ba713cd80dc546ad4cb3ca359347e8320bb2928bd61903a38096  paper.pdf
+61302596033480ab3cabb829ecf812055aa3a5624ce57ab7d6d3442b8f2d5214  paper.tex
+e3934b9a84602e86eb8792a14aaf8d27cd40f19fa2ae201bebe31e1889161bdc  README.md
+```
+
+### 18.9 Files (sha256)
+
+**The Lean development, at the verified Lean head `4cf89cfb6`:**
+
+```text
+76d7e1fc479755b2251adb7a1d8f7ae344fbca3dbe698d6831c11047e968d1e8  lean/MathProofs/FranklHeightSix.lean
+d27a2f8b93972c7ba71dfad2c33558d727048c438fb2bd8203c95b072a824983  lean/MathProofs/FranklHeightSix/Band/Basic.lean
+fda4c0a9e07944a47292e18efc0012661fda995be983fa6f778b66d29a862cd1  lean/MathProofs/FranklHeightSix/Band/Exceptional.lean
+d31b41f83f4f4d3f0f19e996d19a2817da60a8d685e9b70203a715168d8a70fa  lean/MathProofs/FranklHeightSix/Band/Regular.lean
+ae1b293014165ac1bf1405e2d1f91e472c6e3dbb192f42598bd20a2613aa52c4  lean/MathProofs/FranklHeightSix/Basic.lean
+780179a09aa32eabdfd7599a50025618c89bbdd875b3dc62802f06551c228001  lean/MathProofs/FranklHeightSix/CrossBound.lean
+6c84dfdd648cbd832eb64f0fd0e6bb071fd5aa85ecc920722eb7754ba222cd8b  lean/MathProofs/FranklHeightSix/Deletion.lean
+474d660429e01b4a0ae9daaf48b0601e161dd2699c17bd47c172693b7ed90c8a  lean/MathProofs/FranklHeightSix/FifthBand.lean
+7e8c64dbeb3f68a4ea53ea171907eb33a405f5adcf579def4d0aa4bfd563db78  lean/MathProofs/FranklHeightSix/FifthBand/Scalar.lean
+36a7728bdc411103dd10d548fc79314b9866f9dac04cbf8c4e4b6e51afb80208  lean/MathProofs/FranklHeightSix/Floor.lean
+4c300012e4fff9ca534e1ecb93c0cbfbbd2a4a85a66ef6d1995accf1bba8fce3  lean/MathProofs/FranklHeightSix/FourthBand.lean
+7d3c3d762c7a6b4da43ca93675168b3ecde2c8356488abf9b23b70c8272a8933  lean/MathProofs/FranklHeightSix/FourthBand/Scalar.lean
+51934f694a93c32ed0a116f536efe955b9a5a44709280edf0fe3704ad4d626c4  lean/MathProofs/FranklHeightSix/Height.lean
+55c00fbe8b7292b2e7f5a58e5bc7f3f83ae5bc240aee56905217426fea4a51f8  lean/MathProofs/FranklHeightSix/LargeClosure.lean
+c2dc761e497524414a18a2362c75ae1fac6f1fbbd6853d069b3f94ed3aa6bb92  lean/MathProofs/FranklHeightSix/LowWeight.lean
+ae189c8e3f6e571959b2970436c140f5fc733c3ca3ea57345bad232262b02a1e  lean/MathProofs/FranklHeightSix/Main.lean
+94361b458c59c4fa5477aa7327d6f77c40925d9225e4e4fc6f79a357b1e8e920  lean/MathProofs/FranklHeightSix/Minimality.lean
+d0b86efb3bdbb45e6ae453e36701aa8864e639bb3e5fdb005f26687b21344f6f  lean/MathProofs/FranklHeightSix/SixthBand.lean
+4cbef41bad060dd0a6d20e7b45a8968c3dc14c47fc6d7fdd567e5a04470c2bbd  lean/MathProofs/FranklHeightSix/Small.lean
+d851747fd9442ebba612e7dc23ae9b58000640e5efd160888f464e1befb2a6f1  lean/MathProofs/FranklHeightSix/Staircase.lean
+bb32c63a9d235c453b4f944ac88456e8e12a4318503a167e2a4bf22fbfbbaf6b  lean/MathProofs/FranklHeightSix/ThirdBand.lean
+21a5255031df1ff7a9a8f9823191427e594971eeca2731bb486d9106154d1a29  lean/MathProofs/FranklHeightSix/ThirdBand/Scalar.lean
+c20f463c4f573bae6b0f6bb807c604560b27d2f0d465d096047102a8a3c424ed  lean/MathProofs/FranklHeightSix/Trim.lean
+```
+
+**The scope document, at the receipt commit.** It differs from `4cf89cfb6` by one corrected
+row: `BandPair` does not require `x` to be critical, and `CriticalPair` adds that.
+
+```text
+57153da392500d3a1dae716d0bf7e8a9febd4e9781372df336cbce766c68b9af  lean/docs/frankl-height-six-near-floor.md
+```
+
+### 18.10 Bar
+
+| Bar item | Result |
+|---|---|
+| `Headline` proved, modulo only hypotheses the PR itself carries, explicitly named | **Not met.** It is proved from `HeightFive` and `FranklTwelve`, both carried by the PR and named, and from `FifthBandRest` and `SixthBandRest`, which the PR does not carry: they are the gap. |
+| Fresh build | 23 of 23 files exit 0, with warnings as errors and no messages (§18.3) |
+| No `sorry`, `admit` or `native_decide` | None (§18.4) |
+| `#print axioms`: standard only | Yes. 630 theorems and 88 other constants use only `propext`, `Classical.choice` and `Quot.sound` (§18.5). |
+| `leanchecker` replay | 22 of 22 modules exit 0 (§18.6) |
+| Paper PDF present, claiming exactly what Lean proves | Yes. 17 pages, sha256 `e1a796cd…` (§18.8) |
+| CI | Success on every tranche-2 head, push and pull request (§18.7) |
+
+**What a PASS still needs.** The five cases of `FifthBandRest` and `SixthBandRest`. The
+dossier argues them with Vaughan's theorem and exact censuses over ranges up to `n = 1023`.
+Formalizing them would need two things:
+- Vaughan's theorem, either as a further named hypothesis stated exactly, or proved.
+- The censuses as kernel-checked certificates.
+
+G1 (§11) must be fixed in the dossier text first. The sixth band's case `(1, 0)` also needs
+structure beyond the exceptional-case facts used here, because those facts are consistent
+at `n = 13`.
