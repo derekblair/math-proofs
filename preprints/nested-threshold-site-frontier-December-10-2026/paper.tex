@@ -642,10 +642,13 @@ The modules were compiled from source with Lean~4.35.0~\cite{Lean4} and
 Mathlib~\cite{Mathlib} at commit \lean{56a00585}, the versions pinned on
 the repository's master branch. The output directory was empty, and
 warnings were treated as errors. Every module compiled with exit code
-$0$ and no messages. \lean{\#print axioms} reports \lean{propext},
-\lean{Classical.choice} and \lean{Quot.sound} for every theorem named in
-this note, except \lean{optimum\_64\_6}, which uses only \lean{propext}
-and \lean{Quot.sound}. No module contains \lean{sorry}, \lean{admit},
+$0$ and no messages. For every theorem named in this note,
+\lean{\#print axioms} reports only standard axioms.
+\lean{occupancy}, \lean{parity\_floor}, \lean{low\_capped},
+\lean{one\_high\_compare}, \lean{lower} and \lean{optimum\_64\_6} use
+\lean{propext} and \lean{Quot.sound}. All the others, including
+\lean{frontier} and \lean{frontier\_63\_6}, use \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. No module contains \lean{sorry}, \lean{admit},
 \lean{native\_decide}, \lean{decide +kernel} or an \lean{axiom}
 declaration. \lean{leanchecker} replays every module. The finite steps
 are small goals closed by \lean{omega}, \lean{simp} and \lean{decide};
