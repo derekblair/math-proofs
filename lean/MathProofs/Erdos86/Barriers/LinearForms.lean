@@ -364,38 +364,77 @@ theorem isFullSquare_of_pairOK {G : Finset (Fin n × Finset (Fin n))} {i j : Fin
   · rw [hi.2 _ hi', state_insert Li hyj]
     exact h1.2
 
-/-- **Good vertices give full squares**, for a vertex avoiding the two directions. -/
-theorem false_of_good_of_notMem {G : Finset (Fin n × Finset (Fin n))} (hsf : SquareFree G)
+/-- **Good vertices give full squares**, for a vertex `y` avoiding the two directions: the square
+on `i, j` is full at `y` with some of the bits `p, q` flipped. -/
+theorem exists_isFullSquare_of_good_of_notMem {G : Finset (Fin n × Finset (Fin n))}
     {i j p q : Fin n} (hij : i ≠ j) (hpi : p ≠ i) (hpj : p ≠ j) (hqi : q ≠ i) (hqj : q ≠ j)
     {Li Lj : Fin r → Fin n → ZMod 2} {gi gj : (Fin r → ZMod 2) → Bool} (hi : IsRep G i Li gi)
     (hj : IsRep G j Lj gj) {a b : Fin r → ZMod 2} (hLij : col Li j = a) (hLji : col Lj i = b)
     (hip : col Li p = b) (hiq : col Li q = a) (hjp : col Lj p = b) (hjq : col Lj q = a)
     {y : Finset (Fin n)} (hyi : i ∉ y) (hyj : j ∉ y)
     (hgi : 2 < shiftCount gi a b (state Li y)) (hgj : 2 < shiftCount gj a b (state Lj y)) :
-    False := by
-  have hfree : ∀ y', i ∉ y' → j ∉ y' → PairOK gi a (state Li y') →
-      PairOK gj b (state Lj y') → False := fun y' h1 h2 h3 h4 =>
-    hsf i j y' hij h1 h2 (isFullSquare_of_pairOK hi hj hij h1 h2 (hLij ▸ h3) (hLji ▸ h4))
+    ∃ y', i ∉ y' ∧ j ∉ y' ∧ IsFullSquare G i j y' ∧ ∀ k, k ≠ p → k ≠ q → (k ∈ y' ↔ k ∈ y) := by
+  have hsq : ∀ y', i ∉ y' → j ∉ y' → PairOK gi a (state Li y') → PairOK gj b (state Lj y') →
+      IsFullSquare G i j y' := fun y' h1 h2 h3 h4 =>
+    isFullSquare_of_pairOK hi hj hij h1 h2 (hLij ▸ h3) (hLji ▸ h4)
+  have hqi' := notMem_flip hqi.symm hyi
+  have hqj' := notMem_flip hqj.symm hyj
+  have hpi' := notMem_flip hpi.symm hyi
+  have hpj' := notMem_flip hpj.symm hyj
+  have hpqi := notMem_flip hpi.symm hqi'
+  have hpqj := notMem_flip hpj.symm hqj'
   obtain ⟨hi1, -⟩ := pairOK_of_two_lt hgi
   obtain ⟨-, hj2⟩ := pairOK_of_two_lt hgj
   rcases hi1 with hi1 | hi1 <;> rcases hj2 with hj2 | hj2
-  · exact hfree y hyi hyj hi1 hj2
-  · refine hfree (flipCoord q y) (notMem_flip hqi.symm hyi) (notMem_flip hqj.symm hyj) ?_ ?_
+  · exact ⟨y, hyi, hyj, hsq y hyi hyj hi1 hj2, fun k _ _ => Iff.rfl⟩
+  · refine ⟨flipCoord q y, hqi', hqj', hsq _ hqi' hqj' ?_ ?_,
+      fun k _ hkq => mem_flip_of_ne hkq y⟩
     · rw [state_flip, hiq, pairOK_add_self]
       exact hi1
     · rw [state_flip, hjq]
       exact hj2
-  · refine hfree (flipCoord p y) (notMem_flip hpi.symm hyi) (notMem_flip hpj.symm hyj) ?_ ?_
+  · refine ⟨flipCoord p y, hpi', hpj', hsq _ hpi' hpj' ?_ ?_,
+      fun k hkp _ => mem_flip_of_ne hkp y⟩
     · rw [state_flip, hip]
       exact hi1
     · rw [state_flip, hjp, pairOK_add_self]
       exact hj2
-  · refine hfree (flipCoord p (flipCoord q y)) (notMem_flip hpi.symm (notMem_flip hqi.symm hyi))
-      (notMem_flip hpj.symm (notMem_flip hqj.symm hyj)) ?_ ?_
+  · refine ⟨flipCoord p (flipCoord q y), hpqi, hpqj, hsq _ hpqi hpqj ?_ ?_,
+      fun k hkp hkq => ?_⟩
     · rw [state_flip, state_flip, hiq, hip, add_right_comm, pairOK_add_self]
       exact hi1
     · rw [state_flip, state_flip, hjq, hjp, pairOK_add_self]
       exact hj2
+    · rw [mem_flip_of_ne hkp, mem_flip_of_ne hkq]
+
+/-- **Good vertices give full squares.** If `z` is good for two interior directions `i, j` of a
+homogeneous group with extremes `p, q`, the square on `i, j` is full at a vertex that agrees with
+`z` outside the bits `i, j, p, q`. -/
+theorem exists_isFullSquare_of_good {G : Finset (Fin n × Finset (Fin n))}
+    {i j p q : Fin n} (hij : i ≠ j) (hpi : p ≠ i) (hpj : p ≠ j) (hqi : q ≠ i) (hqj : q ≠ j)
+    {Li Lj : Fin r → Fin n → ZMod 2} {gi gj : (Fin r → ZMod 2) → Bool} (hi : IsRep G i Li gi)
+    (hj : IsRep G j Lj gj) {a b : Fin r → ZMod 2} (hLij : col Li j = a) (hLji : col Lj i = b)
+    (hip : col Li p = b) (hiq : col Li q = a) (hjp : col Lj p = b) (hjq : col Lj q = a)
+    {z : Finset (Fin n)} (hzi : 2 < shiftCount gi a b (state Li z))
+    (hzj : 2 < shiftCount gj a b (state Lj z)) :
+    ∃ y, i ∉ y ∧ j ∉ y ∧ IsFullSquare G i j y ∧
+      ∀ k, k ≠ i → k ≠ j → k ≠ p → k ≠ q → (k ∈ y ↔ k ∈ z) := by
+  have h1 : 2 < shiftCount gi a b (state Li ((z.erase i).erase j)) := by
+    rw [state_erase, state_erase_of_col_zero hi.1, hLij]
+    split_ifs
+    · rwa [shiftCount_add_left]
+    · rwa [add_zero]
+  have h2 : 2 < shiftCount gj a b (state Lj ((z.erase i).erase j)) := by
+    rw [state_erase_of_col_zero hj.1, state_erase, hLji]
+    split_ifs
+    · rwa [shiftCount_add_right]
+    · rwa [add_zero]
+  obtain ⟨y, hyi, hyj, hsq, hy⟩ := exists_isFullSquare_of_good_of_notMem hij hpi hpj hqi hqj hi hj
+    hLij hLji hip hiq hjp hjq (fun h => notMem_erase i z (mem_of_mem_erase h)) (notMem_erase j _)
+    h1 h2
+  refine ⟨y, hyi, hyj, hsq, fun k hki hkj hkp hkq => ?_⟩
+  rw [hy k hkp hkq, mem_erase, mem_erase]
+  exact ⟨fun h => h.2.2, fun h => ⟨hkj, hki, h⟩⟩
 
 /-- **Good vertices give full squares.** No vertex is good for two interior directions `i, j` of a
 homogeneous group with extremes `p, q`. -/
@@ -406,17 +445,9 @@ theorem false_of_good {G : Finset (Fin n × Finset (Fin n))} (hsf : SquareFree G
     (hip : col Li p = b) (hiq : col Li q = a) (hjp : col Lj p = b) (hjq : col Lj q = a)
     {z : Finset (Fin n)} (hzi : 2 < shiftCount gi a b (state Li z))
     (hzj : 2 < shiftCount gj a b (state Lj z)) : False := by
-  refine false_of_good_of_notMem hsf hij hpi hpj hqi hqj hi hj hLij hLji hip hiq hjp hjq
-    (y := (z.erase i).erase j) (fun h => notMem_erase i z (mem_of_mem_erase h))
-    (notMem_erase j _) ?_ ?_
-  · rw [state_erase, state_erase_of_col_zero hi.1, hLij]
-    split_ifs
-    · rwa [shiftCount_add_left]
-    · rwa [add_zero]
-  · rw [state_erase_of_col_zero hj.1, state_erase, hLji]
-    split_ifs
-    · rwa [shiftCount_add_right]
-    · rwa [add_zero]
+  obtain ⟨y, hyi, hyj, hsq, -⟩ := exists_isFullSquare_of_good hij hpi hpj hqi hqj hi hj hLij hLji
+    hip hiq hjp hjq hzi hzj
+  exact hsf i j y hij hyi hyj hsq
 
 /-! ### Counting dense directions -/
 
