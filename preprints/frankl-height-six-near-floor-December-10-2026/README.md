@@ -1,0 +1,63 @@
+# Minimum height-six Frankl counterexamples: Tian's floor and the first three size bands
+
+[`paper.tex`](paper.tex) and [`paper.pdf`](paper.pdf) record pull request #138 at the
+scope at which it is established. The verification receipt is
+[`VERIFY-138.md`](../../VERIFY-138.md) at the repository root.
+
+## Result
+
+A *counterexample of height at most six* is a nonempty union-closed family of distinct
+nonempty finite sets with these two properties:
+- no chain has more than six members;
+- no element lies in more than half of the members.
+
+A *minimum* counterexample has the fewest members and, among those, the smallest universe.
+Its universe has `n` points.
+
+| Statement | Status |
+|---|---|
+| \|F\| ≥ 4n − 2 (Tian) | **Proved in Lean**, unconditionally (`FranklHeightSix.tian_bound`) |
+| \|F\| ≥ 4n + 2 | **Proved in Lean, assuming the height-five theorem** (`FranklHeightSix.floor_bound`) |
+| \|F\| ≥ 4n + 4 | **Proved in Lean, assuming the height-five theorem** (`FranklHeightSix.third_band_bound`). The core, \|F\| ≠ 4n + 2 when n ≥ 8, is `IsMinimum.card_ne_four_mul_add_two` |
+| The three bands \|F\| = 4n + 4, 4n + 6, 4n + 8 excluded ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with the height-five theorem and the three bands as hypotheses (`FranklHeightSix.headline_of_remainingBandsExcluded`) |
+| \|F\| ≥ 4n + 10 (the pull request's headline) | Stated exactly (`FranklHeightSix.Headline`), **not proved**. The three bands are argued on paper in the pull request's dossier and audited, but are neither formalized nor claimed here |
+
+Details of the Lean results:
+- The development is in
+  [`lean/MathProofs/FranklHeightSix/`](../../lean/MathProofs/FranklHeightSix/), with scope
+  document [`lean/docs/frankl-height-six-near-floor.md`](../../lean/docs/frankl-height-six-near-floor.md).
+- The proofs use only the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+  They have no `sorry` and no `native_decide`.
+- The repository's CI builds them, through `lean/Mathproofs.lean`.
+- The height-five theorem (Shimizu, Zenodo 23244603; Wang, Zenodo 23252932) enters as the
+  explicit hypothesis `HeightFive`, and only to give `n ≥ 8`.
+- The partner coordinate is chosen by minimality, not by the height-five theorem.
+- The third band follows the dossier's `EXCLUDE-NEXT.md`, with three shortened steps
+  (Remark 6.16 of the paper).
+
+The paper makes no claim of a solution of the height-six case and no claim of priority.
+
+## Build
+
+The PDF was built offline with Tectonic 0.17.0 and its cached bundle. No TeX installation
+was used or changed:
+
+```sh
+SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --keep-logs --outdir <dir> paper.tex
+```
+
+That `SOURCE_DATE_EPOCH` is 2026-12-10T00:00:00Z. With it, repeated builds are
+byte-identical. `VERIFY-138.md` records the page count, the fonts and the digest.
+
+## Citation
+
+```bibtex
+@misc{mathproofs2026franklheightsix,
+  title = {{Minimum height-six Frankl counterexamples: Tian's floor and the first three size bands}},
+  howpublished = {math-proofs preprint
+                  \href{https://github.com/derekblair/math-proofs/blob/master/preprints/frankl-height-six-near-floor-December-10-2026/paper.pdf}{math-proofs:frankl-height-six-near-floor}},
+  year = {2026},
+  month = dec,
+  note = {Draft of 10 December 2026. Lean formalization in lean/MathProofs/FranklHeightSix/.}
+}
+```

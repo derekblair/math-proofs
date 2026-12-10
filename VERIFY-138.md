@@ -1,0 +1,640 @@
+# PR #138: verification receipt
+
+**Verdict: PARTIAL (headline).** PR #138 claims that every minimum height-six counterexample
+has at least `4n + 10` members. This lane states that headline exactly in Lean
+(`FranklHeightSix.Headline`) but does not prove it. With standard axioms only, it proves:
+- `|F| ≥ 4n − 2`, unconditionally (`tian_bound`).
+- `|F| ≥ 4n + 2` and `|F| ≥ 4n + 4`, assuming the height-five theorem as the hypothesis
+  `HeightFive` (`floor_bound`, `third_band_bound`). This excludes the first three of the PR's
+  six size bands.
+- `HeightFive → RemainingBandsExcluded → Headline` (`headline_of_remainingBandsExcluded`).
+
+**Exact remaining gap: `RemainingBandsExcluded`**, the three bands `|F| = 4n + 4, 4n + 6,
+4n + 8` (`t = 2n + 2, 2n + 3, 2n + 4`). The PR argues them on paper in `EXCLUDE-S3.md`, `s4/`
+and `s5/`. Those arguments use two more published theorems (Vučković–Živković, Vaughan) and
+exact C++ censuses. Apart from that gap, the height-five theorem remains a hypothesis, as it
+is in the PR.
+
+| Bar item | Result |
+|---|---|
+| Headline theorem proved | **Not met.** `Headline` is stated exactly (§4). It is proved only from `HeightFive` and `RemainingBandsExcluded`. |
+| Fresh build on the pinned toolchain (Lean 4.35.0, Mathlib `56a00585`), empty output directory | 18 of 18 modules exit 0, with warnings as errors and no messages (§5) |
+| No `sorry`, `admit` or `native_decide` | None (§6) |
+| `#print axioms`: standard axioms only | Yes. All 501 constants of the development use only `propext`, `Classical.choice` and `Quot.sound` (§7). |
+| `leanchecker` replay | 17 of 17 modules exit 0 (§8) |
+| Paper PDF present, claiming exactly what Lean proves | Yes. 13 pages, sha256 `a4ba5d16…` (§15) |
+| CI builds the new Lean | Yes, through `lean/Mathproofs.lean` (§14) |
+
+**Identity of this verification.**
+- Lane: math-verify-138, on bakkie, 2026-12-10.
+- PR: #138 in `derekblair/math-proofs`, *Exclude six size bands for height-six Frankl
+  counterexamples*. Base `master`, **draft**, open, with no comments or reviews.
+- Branch: `brian/frankl-height-six-near-floor`.
+- PR head at the start: **`3b516ac152e86658bf002a774c0b93a19eaab9cc`**. It has 5 commits on
+  base `e49cbaf4d`. They add 46 files and 4,159 lines, all under
+  `research/dossiers/frankl-height-six-near-floor/`, written `D/` below.
+- Lane commits, all fast-forward pushes:
+  - `b8593469c` merges master `1847c25b394305c49cf67ace948d215a6e824417` into the branch.
+    There were no conflicts: `git merge-tree --write-tree 1847c25b 3b516ac15` exits 0.
+  - `917fe393e` formalizes the first two bands.
+  - `01759c0c1` formalizes the third band.
+  - **`c8403967121fc71f498d02210ddf18d33f000373`** wraps one 102-character Lean line. This is
+    the **verified Lean head**: §5–§8 were run on its tree.
+  - The commit after it adds this receipt, the preprint and the `CONTENTS.md` entry. It
+    changes no Lean file.
+- The lane changed no file of the PR's dossier.
+  `git diff --quiet 3b516ac15 HEAD -- research/dossiers/frankl-height-six-near-floor`
+  exits 0.
+
+## 1. What the pull request contains
+
+Write `|F| = 2t`. Tian's argument gives `t ≥ 2n − 1`, and the PR excludes
+`t = 2n − 1, …, 2n + 4`.
+
+| Part | Files (`D/…`) |
+|---|---|
+| Bands `t = 2n − 1, 2n` | `EXCLUDE-FLOOR.md`, with `CrossTight.lean`, `SmallFiber.lean`, `ShortSetMajority.lean` |
+| Band `t = 2n + 1` | `EXCLUDE-NEXT.md`, with `TrimmedFiber.lean`, `AtomicBand.lean` |
+| Band `t = 2n + 2` | `EXCLUDE-S3.md`, with `S3Arithmetic.lean` and `AtomicFourth.lean` |
+| Band `t = 2n + 3` | `s4/`: 8 documents, 4 C++ censuses, `check2.py`, `DeficitTwo.lean`, `S4Arithmetic.lean`, `replay.sh` |
+| Band `t = 2n + 4` | `s5/`: 5 documents, 4 C++ censuses, `scout_s5.py`, `S5Arithmetic.lean`, `replay.sh` |
+| Shared and side material | `PRINCIPAL-COMPLEMENTS.md` with `PrincipalComplements.lean` and `HeightTwoFiber.lean`; `PRIVATE-MOMENTS.md` with `PrivateMoments.lean` and `check_private.py`; `EXTENSION-REPLAY.md`; `SHA256SUMS` |
+
+The dossier has 13 Lean files. None of them is under `lean/` or imported by
+`lean/Mathproofs.lean`, so CI does not build them (§9, §14).
+
+## 2. Headline claims (exact)
+
+The PR body states the headline as follows:
+
+> any smallest empty-set-free strict-majority counterexample of inclusion height at most six
+> must have at least 4n+10 sets, with n its ground-set size. This excludes 4n+8 in addition
+> to the five smaller sizes, with the same minimum-member-count then minimum-universe
+> convention.
+
+It also states its own scope:
+
+> The structural reductions are paper; finite C++ and Python checks operate on scalar
+> profiles, and Lean covers finite-set and scalar parts only. No end-to-end Lean claim,
+> general height-six solution, or priority claim.
+
+The six bands and the PR documents that exclude them are:
+
+| `t` | `\|F\|` | PR document | External inputs the document uses |
+|---|---|---|---|
+| `2n − 1`, `2n` | `4n − 2`, `4n` | `EXCLUDE-FLOOR.md` | Tian §2; the height-five theorem |
+| `2n + 1` | `4n + 2` | `EXCLUDE-NEXT.md` | Tian §2; the height-five theorem |
+| `2n + 2` | `4n + 4` | `EXCLUDE-S3.md` | also Vučković–Živković (`n ≥ 13`) and Vaughan (three-sets) |
+| `2n + 3` | `4n + 6` | `s4/EXCLUDE-S4.md` and 7 companions | as `2n + 2`, plus C++ censuses |
+| `2n + 4` | `4n + 8` | `s5/EXCLUDE-S5.md` and 4 companions | as `2n + 2`, plus C++ censuses |
+
+## 3. Independent re-derivation
+
+- **Bands `t = 2n − 1, 2n, 2n + 1`.** The lane re-derived these in full. The Lean proofs
+  (§5–§8) and the written proofs of the paper (§15) are that derivation, step by step. They
+  follow `EXCLUDE-FLOOR.md` and `EXCLUDE-NEXT.md` with these differences:
+  1. The partner `y` of the critical point is chosen by minimality, not by the height-five
+     theorem.
+  2. The cross-complement bound is proved in a general form (`IsMinimum.principal_card_le`):
+     `|U \ C_a| ≤ 2` whenever `N₁₁ ≤ n + 3` and some member contains `x` but neither `y` nor
+     `a`. All three bands use this form.
+  3. In band `2n + 1`, case (C) with at most three points outside `E` is closed by averaging,
+     with three uncovered points for the pairs whose union is `E`.
+  4. In the attached block, the strict chain `E ⊊ C_a ⊊ C_z ⊊ U` gives `d ≤ 1` directly. The
+     incidence bound with `κ = 2` then finishes the block. No weighted incidence count is
+     needed.
+  5. In the atomic block with `b ≥ 5`, a short argument through the quota for
+     `u + v > n + 1` replaces the dossier's case analysis over `n ≥ 14`, `n = 13` and
+     `n ≤ 12`. The incidence bound used there is the dossier's (★), rewritten.
+
+  The written arguments of the PR for these bands are correct (§11). The differences above
+  are simplifications, not repairs.
+- **Bands `t = 2n + 2, 2n + 3, 2n + 4`.** These were not re-derived in Lean. Three audits
+  re-derived them step by step on paper (§11), and the lane re-ran the censuses (§10, §11).
+
+## 4. Statement fidelity
+
+The Lean definitions are in `lean/MathProofs/FranklHeightSix/Basic.lean` and `Main.lean`.
+
+```lean
+def UnionClosed (F : Finset (Finset α)) : Prop := ∀ A ∈ F, ∀ B ∈ F, A ∪ B ∈ F
+
+def HeightLE (F : Finset (Finset α)) (h : ℕ) : Prop :=
+  ∀ C ⊆ F, IsChain (· ⊆ ·) (C : Set (Finset α)) → C.card ≤ h
+
+structure Counterexample (h : ℕ) (F : Finset (Finset α)) : Prop where
+  nonempty : F.Nonempty
+  members : ∀ A ∈ F, A.Nonempty
+  closed : UnionClosed F
+  height : HeightLE F h
+  noMajority : ∀ x, 2 * freq F x ≤ F.card
+
+structure IsMinimum (h : ℕ) (F : Finset (Finset α)) : Prop where
+  counterexample : Counterexample h F
+  card_le : ∀ G : Finset (Finset α), Counterexample h G → F.card ≤ G.card
+  ground_le : ∀ G : Finset (Finset α), Counterexample h G → G.card = F.card →
+    (ground F).card ≤ (ground G).card
+
+def Headline : Prop :=
+  ∀ F : Finset (Finset ℕ), IsMinimum 6 F → 4 * (ground F).card + 10 ≤ F.card
+
+def HeightFive : Prop := ∀ G : Finset (Finset ℕ), ¬ Counterexample 5 G
+
+def RemainingBandsExcluded : Prop :=
+  ∀ F : Finset (Finset ℕ), IsMinimum 6 F →
+    F.card ≠ 4 * (ground F).card + 4 ∧ F.card ≠ 4 * (ground F).card + 6 ∧
+      F.card ≠ 4 * (ground F).card + 8
+```
+
+Here `ground F` is `⋃ F` and `freq F x` is the number of members containing `x`.
+
+The proved endpoints, verbatim:
+
+```lean
+theorem tian_bound {F : Finset (Finset ℕ)} (hF : IsMinimum 6 F) :
+    4 * (ground F).card ≤ F.card + 2
+theorem floor_bound (H5 : HeightFive) {F : Finset (Finset ℕ)} (hF : IsMinimum 6 F) :
+    4 * (ground F).card + 2 ≤ F.card
+theorem third_band_bound (H5 : HeightFive) {F : Finset (Finset ℕ)} (hF : IsMinimum 6 F) :
+    4 * (ground F).card + 4 ≤ F.card
+theorem headline_of_remainingBandsExcluded (H5 : HeightFive) (hR : RemainingBandsExcluded) :
+    Headline
+-- In ThirdBand.lean, for families over any type with decidable equality:
+theorem IsMinimum.card_ne_four_mul_add_two (hF : IsMinimum 6 F) (h8 : 8 ≤ (ground F).card) :
+    F.card ≠ 4 * (ground F).card + 2
+```
+
+| Informal element | Lean | Fidelity |
+|---|---|---|
+| "empty-set-free" | `members : ∀ A ∈ F, A.Nonempty` | Exact |
+| "strict-majority counterexample": no element lies in more than half of the members | `noMajority : ∀ x, 2 * freq F x ≤ F.card`, with `F` nonempty and union-closed | Exact |
+| "inclusion height at most six" | `HeightLE F 6`: every chain has at most six members | Exact. The dossier counts members too: its seven-member chains contradict height six (for example `EXCLUDE-FLOOR.md`, the large-closure step). |
+| "smallest … minimum-member-count then minimum-universe convention" | `IsMinimum 6 F`: fewest members, then smallest `ground`, among all counterexamples over `ℕ` | Exact. Every finite family relabels into `ℕ` without changing its size, universe size, height or frequencies. |
+| "`n` its ground-set size" | `(ground F).card`, the size of `⋃ F` | Exact. Points outside `⋃ F` lie in no member, so a minimum-universe counterexample has none. |
+| Headline `\|F\| ≥ 4n + 10` | `Headline` | **Stated exactly. Not proved.** |
+| Tian's floor `\|F\| ≥ 4n − 2` | `tian_bound`; the general `IsMinimum.tian_bound` holds for every height bound and type | Proved, unconditionally |
+| Bands `t = 2n − 1, 2n` | `floor_bound` | Proved, assuming `HeightFive` as the PR does |
+| Band `t = 2n + 1` | `IsMinimum.card_ne_four_mul_add_two` (needs only `n ≥ 8`); `third_band_bound` | Proved. `HeightFive` enters only through `n ≥ 8`. |
+| Bands `t = 2n + 2, 2n + 3, 2n + 4` | `RemainingBandsExcluded` | **Hypothesis. Not proved: this is the gap.** |
+| Height-five theorem (Shimizu; Wang) | `HeightFive` | Hypothesis, as in the PR. This lane did not compare it with the statements proved in those works. |
+| `PRINCIPAL-COMPLEMENTS.md`: `\|U \ C_a\| ≤ 2` for every `a` | `IsMinimum.principal_card_le` | Proved only under `N₁₁ ≤ n + 3` and a member containing `x` but neither `y` nor `a`. That form is all bands 1–3 need. |
+
+The Lean `Headline` is the PR's headline, with no weakening. `headline_of_remainingBandsExcluded`
+shows that the formalized bands plus `RemainingBandsExcluded` give exactly that headline.
+
+## 5. Fresh build (pinned toolchain, empty output directory)
+
+**Pin on the branch:** `lean/lean-toolchain` is `leanprover/lean4:v4.35.0`, and
+`lean/lake-manifest.json` pins Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. These are
+master's pins.
+
+**Binary:** `~/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean`, which reports
+"Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc,
+Release)".
+
+**Dependencies:** the prebuilt Mathlib `56a00585` package oleans in
+`~/lean-cache/mathlib-56a00585/packages/*/.lake/build/lib/lean`. They were used read-only.
+Nothing was installed or rebuilt.
+
+The output directory `$OUT` did not exist before the build. Each module was compiled from
+`lean/`, one at a time in import order, under a memory cap:
+
+```sh
+export LEAN_PATH=$(ls -d ~/lean-cache/mathlib-56a00585/packages/*/.lake/build/lib/lean | sort | paste -sd:):$OUT
+systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 \
+  ~/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean -DwarningAsError=true --root=. \
+  -o $OUT/MathProofs/<M>.olean -i $OUT/MathProofs/<M>.ilean MathProofs/<M>.lean
+```
+
+A module counts as passing only if it exits 0 and its `.olean` exists.
+
+| Module (`lean/MathProofs/…`) | Lines | Exit | Wall time (s) | Max RSS (MiB) |
+|---|---:|---:|---:|---:|
+| `FranklHeightSix/Basic.lean` | 142 | 0 | 0.6 | 1736 |
+| `FranklHeightSix/Small.lean` | 102 | 0 | 0.7 | 1731 |
+| `FranklHeightSix/Deletion.lean` | 100 | 0 | 0.6 | 1723 |
+| `FranklHeightSix/Height.lean` | 231 | 0 | 0.7 | 1758 |
+| `FranklHeightSix/Minimality.lean` | 234 | 0 | 0.8 | 1765 |
+| `FranklHeightSix/Staircase.lean` | 231 | 0 | 0.9 | 1757 |
+| `FranklHeightSix/LargeClosure.lean` | 171 | 0 | 0.8 | 1738 |
+| `FranklHeightSix/CrossBound.lean` | 232 | 0 | 0.8 | 1762 |
+| `FranklHeightSix/LowWeight.lean` | 127 | 0 | 0.8 | 1764 |
+| `FranklHeightSix/Floor.lean` | 167 | 0 | 0.9 | 1881 |
+| `FranklHeightSix/Trim.lean` | 138 | 0 | 0.8 | 1866 |
+| `FranklHeightSix/ThirdBand/Basic.lean` | 210 | 0 | 0.9 | 1871 |
+| `FranklHeightSix/ThirdBand/Regular.lean` | 120 | 0 | 1.0 | 1902 |
+| `FranklHeightSix/ThirdBand/Scalar.lean` | 123 | 0 | 1.3 | 1811 |
+| `FranklHeightSix/ThirdBand/Exceptional.lean` | 758 | 0 | 2.0 | 1961 |
+| `FranklHeightSix/ThirdBand.lean` | 54 | 0 | 0.8 | 1862 |
+| `FranklHeightSix/Main.lean` | 62 | 0 | 0.7 | 1842 |
+| `FranklHeightSix.lean` (umbrella) | 35 | 0 | 0.6 | 1823 |
+| **Total** | **3,237** | | | |
+
+No module printed any message. The script ended with `FRESH_BUILD_STATUS=0`. Every line is
+at most 100 characters.
+
+## 6. Forbidden-token scan
+
+```sh
+cd lean
+grep -rnE '\bsorry\b|\badmit\b|native_decide|^\s*axiom\b|implemented_by|@\[extern|\bunsafe\b|maxHeartbeats|skipKernelTC|decide \+kernel' \
+  MathProofs/FranklHeightSix MathProofs/FranklHeightSix.lean
+```
+
+The output is empty, and `grep` exits 1 (no match). The word "external" occurs twice, in
+docstrings that call `HeightFive` an external input. The only `decide` in the development is
+a plain one at `LowWeight.lean:69`, which settles a small finite goal. The only `set_option`
+is `hygiene false`, scoped to nine local notation declarations in
+`ThirdBand/Exceptional.lean`. Nothing touches heartbeats, recursion depth or the kernel.
+
+## 7. Axioms (verbatim, from the fresh build)
+
+An `#eval` metaprogram enumerated every constant whose module has the prefix
+`MathProofs.FranklHeightSix` and collected the axioms of each with `collectAxioms`. It then
+ran `#print axioms` on the main theorems. It was compiled against the fresh build output of
+§5 and exited 0 (2.7 s, 1845 MiB).
+
+```text
+modules: 17; theorems: 429; other constants: 72
+axioms used (union): [Quot.sound, Classical.choice, propext]
+constants with a non-standard axiom: 0 []
+'FranklHeightSix.tian_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.floor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.third_band_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_remainingBandsExcluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.card_ne_four_mul_add_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.four_mul_add_four_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.Exceptional.false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.hard_case_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.ThirdPair.not_caseA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.ThirdPair.not_caseB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.ThirdPair.not_caseC' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+The 17 modules are the 18 files of §5 without the umbrella, which defines nothing. The 72
+other constants include definitions, structures and compiler-generated auxiliaries.
+`Headline`, `HeightFive` and `RemainingBandsExcluded` are definitions of propositions, so the
+headline itself has no `#print axioms` line.
+
+## 8. `leanchecker` replay
+
+`leanchecker` comes from the same 4.35.0 toolchain, with the same `LEAN_PATH`, under
+`MemoryMax=16G`. It was run once per module, as `leanchecker MathProofs.FranklHeightSix.<M>`.
+It matches module names by prefix, so the run for `ThirdBand` also re-checks its four
+submodules, which explains that run's memory.
+
+| Module (`MathProofs.FranklHeightSix.…`) | Exit | Wall time (s) | Max RSS (MiB) |
+|---|---:|---:|---:|
+| `Basic` | 0 | 1.1 | 1447 |
+| `Small` | 0 | 1.1 | 1449 |
+| `Deletion` | 0 | 1.1 | 1449 |
+| `Height` | 0 | 1.1 | 1456 |
+| `Minimality` | 0 | 1.1 | 1450 |
+| `Staircase` | 0 | 1.2 | 1454 |
+| `LargeClosure` | 0 | 1.1 | 1450 |
+| `CrossBound` | 0 | 1.1 | 1464 |
+| `LowWeight` | 0 | 1.2 | 1475 |
+| `Floor` | 0 | 1.2 | 1563 |
+| `Trim` | 0 | 1.1 | 1555 |
+| `ThirdBand.Basic` | 0 | 1.2 | 1556 |
+| `ThirdBand.Regular` | 0 | 1.3 | 1556 |
+| `ThirdBand.Scalar` | 0 | 1.3 | 1466 |
+| `ThirdBand.Exceptional` | 0 | 1.3 | 1559 |
+| `ThirdBand` | 0 | 2.7 | 6643 |
+| `Main` | 0 | 1.1 | 1559 |
+
+No run printed any output. The script ended with `LEANCHECKER_STATUS=0`.
+
+## 9. The PR's own Lean files
+
+The 13 dossier Lean files were compiled in place, one at a time, under `MemoryMax=12G`, on
+two pins:
+- the PR's own pin, Lean 4.34.1 (commit `5045d005…`) with Mathlib `d13f23b7`, as
+  `EXTENSION-REPLAY.md` specifies;
+- master's pin, Lean 4.35.0 with Mathlib `56a00585`.
+
+```sh
+export LEAN_PATH=$(ls -d ~/lean-cache/mathlib-<pin>/packages/*/.lake/build/lib/lean | sort | paste -sd:)
+cd research/dossiers/frankl-height-six-near-floor
+systemd-run --user --scope -q -p MemoryMax=12G -p MemorySwapMax=0 <toolchain>/lean <file>.lean
+```
+
+| File (`D/…`) | Exit, 4.34.1 | Time (s) | Exit, 4.35.0 | Time (s) | Max RSS (MiB), 4.35.0 |
+|---|---:|---:|---:|---:|---:|
+| `AtomicBand.lean` | 0 | 1.4 | 0 | 1.1 | 1769 |
+| `AtomicFourth.lean` | 0 | 6.7 | 0 | 5.5 | 3048 |
+| `CrossTight.lean` | 0 | 0.2 | 0 | 0.2 | 487 |
+| `HeightTwoFiber.lean` | 0 | 0.6 | 0 | 0.6 | 1613 |
+| `PrincipalComplements.lean` | 0 | 0.2 | 0 | 0.2 | 478 |
+| `PrivateMoments.lean` | 0 | 0.8 | 0 | 0.7 | 1829 |
+| `S3Arithmetic.lean` | 0 | 0.1 | 0 | 0.1 | 470 |
+| `ShortSetMajority.lean` | 0 | 0.6 | 0 | 0.6 | 1615 |
+| `SmallFiber.lean` | 0 | 0.8 | 0 | 0.8 | 1733 |
+| `TrimmedFiber.lean` | 0 | 0.7 | 0 | 0.7 | 1833 |
+| `s4/DeficitTwo.lean` | 0 | 0.6 | 0 | 0.7 | 1790 |
+| `s4/S4Arithmetic.lean` | 0 | 24.6 | 0 | 16.8 | 4219 |
+| `s5/S5Arithmetic.lean` | 0 | 33.1 | 0 | 23.7 | 4709 |
+
+- **Axioms.** On each pin the files print 42 axiom lines. 18 are
+  `[propext, Classical.choice, Quot.sound]`, 11 are `[propext, Quot.sound]`, 7 are
+  `[propext]`, and 6 do not depend on any axioms. All are standard.
+- **Warnings.** The only other messages are warnings: linter warnings in `TrimmedFiber`, and
+  deprecation warnings for `if_neg` in `AtomicBand` and `AtomicFourth`.
+- **Automation.** No file uses `sorry`, `admit`, `native_decide` or an `axiom` declaration.
+  The finite checks use `decide +kernel`, which is kernel reduction. The census theorems in
+  `S4Arithmetic`, `S5Arithmetic` and `AtomicFourth` raise `maxHeartbeats` and `maxRecDepth`
+  for those declarations only.
+- **Manifest.** `sha256sum -c D/SHA256SUMS` passes 7 of 7.
+
+These files prove finite-set and scalar lemmas. They do not state the band exclusions,
+which matches the PR's own description (§2).
+
+## 10. The PR's non-Lean replays
+
+Each was run in place at `b8593469c`; the dossier is identical at every later head. Python
+was 3.14.10, and the replay scripts compile their censuses with the system `c++` (GCC 16.2.1,
+`-std=c++17 -O3`). The two replay scripts ran under `MemoryMax=4G`.
+
+| Command | Exit | Time (s) | Max RSS (MiB) | Output (tail) |
+|---|---:|---:|---:|---|
+| `bash s4/replay.sh` | 0 | 39.6 | 225 | `OK`, then `FRANKL_S4_EXACT_REPLAY_COMPLETE` |
+| `bash s5/replay.sh` | 0 | 64.3 | 231 | `FRANKL_S5_EXACT_REPLAY_COMPLETE` |
+| `python3 check_private.py` | 0 | 0.0 | 11 | `240 family/draw moments and 21090 exact sampled tuples` |
+
+The replays reproduce the PR's recorded completion markers. They are not independent of the
+PR's reasoning: they encode its reduced conditions. §11 records the independent checks.
+
+## 11. Independent audits of the written arguments
+
+Four audit agents, each working from a fresh context, each read one part of the dossier and
+re-derived every step. The lane checked each reported gap itself.
+
+| Audit | Scope | Verdict |
+|---|---|---|
+| 1 | `EXCLUDE-FLOOR.md`, `PRINCIPAL-COMPLEMENTS.md` | No error and no gap that affects validity. Every step was re-derived. Random tests covered the deficit bound (5,403 instances), the deletion step (1,395) and a larger-slack lemma (2,344). Brute force confirmed the low-weight maximum of 6. |
+| 2 | `EXCLUDE-NEXT.md`, `EXCLUDE-S3.md` | No error. Exact integer searches found no solution of any case system for band `2n + 1` at `8 ≤ n ≤ 320` or band `2n + 2` at `13 ≤ n ≤ 320`, apart from points the side-cap argument excludes. The Lean decision checks were replayed in Python. |
+| 3 | `s4/` (band `2n + 3`) | No error. One gap, G1, needing a text and code fix. One citation gap. Case coverage and census prunes were checked, the latter by switching off single filters. |
+| 4 | `s5/` (band `2n + 4`) | No error. G1 again, inherited from `s4/`, and a minor gap G3. All censuses pass unmodified, and mutation testing confirms the filters the documents call decisive. |
+
+The gaps:
+- **G1, the attached-B roster bound (bands `2n + 3`, `2n + 4`).** In the case of two nested
+  exceptional complements `B ⊊ L` with `|L \ B| = k`, the dossier bounds the two rectangle
+  sides by `U + V ≤ n − b`. This is at `s4/NESTED-BOTH.md:56–57`, inherited at
+  `s5/S5-NESTED-AND-ONE.md:63` and `:91`. In code it is line 30 of
+  `s4/nested_both_final.cpp` and of `s5/nested_both_lambda1_joint.cpp`:
+  `if(attached&&U+V>n-b)continue;`.
+  - The height-two argument gives only `U + V ≤ n − b − k + 2`, which is `n − b + 1` when
+    `k = 1`.
+  - The bound is load-bearing: deleting the line leaves 1,626,694 residual profiles on
+    `13 ≤ n ≤ 160`.
+  - **Lane re-run.** The lane applied the corrected condition `U+V>n-b+(k==1)` to fresh copies
+    of both programs, after a diff confirmed that line 30 was the only change. It compiled
+    them with `g++ -std=c++17 -O3` and ran each on its full range:
+
+    ```text
+    s5_k1: NESTED_TWO_REALIZED_EXACT 13 511 residual 0 EXIT 0 TIME 27.9 s RSS 11 MiB
+    s4_k1: NESTED_TWO_REALIZED_EXACT 13 511 residual 0 EXIT 0 TIME 28.6 s RSS 11 MiB
+    ```
+
+  - Audit 4 reports that the analytic argument for `n ≥ 512` needs only `U + V ≤ n`.
+  - So the conclusion stands, but the text and the code both need the corrected bound.
+- **G2, Vaughan's theorem is not stated precisely (bands `2n + 2` to `2n + 4`).** Audits 2
+  and 3 found this independently.
+  - The dossier uses the theorem only through paraphrases. Each point lies in at most two
+    triples (`s4/ONE-EXCEPTION.md:9`), applied after adjoining the empty set
+    (`s4/NESTED-BOTH.md:142`).
+  - `EXCLUDE-S3.md` cites the theorem (`:6–7`) and uses it (`:92–96`) without stating its
+    hypotheses or conclusion.
+  - The implicit step: `F ∪ {∅}` is union-closed with `2t + 1` members, and every point lies
+    in at most `t` of them. So it fails the ordinary conjecture, and Vaughan's theorem
+    applies.
+  - Audit 2 checked the use against the published abstract (JCMCC 49 (2004) 73–84).
+  - The fix is to state the theorem and the `F ∪ {∅}` step.
+- **G3, the endpoint `n = 64` (band `2n + 4`).** `s5/S5-ONE-EXCEPTION.md:29–31` claims
+  `S ≥ 17n/12 > 4(n + 4)/3` for `n ≥ 64`, but the two sides are equal at `n = 64`.
+  - The lane confirmed this: `17n > 16n + 64` holds exactly when `n > 64`.
+  - The conclusion still holds. The sharper bound `d ≤ 1 + ⌊√(3n)⌋` covers `n = 64`, as does
+    integrality, and `scout_s5.py` already scans `n ≤ 65`.
+- **Minor points with no effect on validity:**
+  - `CrossTight.deficit_cancels` uses one `t` for two quantities. It applies after a shift.
+  - Six `CrossTight` theorems are cited nowhere.
+  - `EXCLUDE-FLOOR.md` names none of its Lean files.
+  - `EXCLUDE-FLOOR.md:24–25` cites the height-five theorem where minimality suffices.
+  - Some notation clashes.
+
+Taken together: the audits found no error in any band. Bands `2n − 1` to `2n + 1` hold as
+written. Bands `2n + 2` to `2n + 4` hold given the cited theorems, once G1–G3 are repaired.
+The lane re-ran the G1-corrected censuses itself; the rest of their audit is the agents'
+work and was not re-derived by the lane.
+
+## 12. Prior art
+
+The brief asks the lane to note prior art found in the dossier, and to flag the claim if it
+appears already known. The dossier cites only its inputs (§13): Tian (arXiv:2608.25147v1),
+Shimizu (Zenodo 23244603, aiXiv:2610.01371), Wang (Zenodo 23252932, aiXiv:2610.01315),
+Vučković–Živković and Vaughan. It makes no priority claim. A web and arXiv search on
+2026-12-10 found these results on the conjecture at bounded height:
+- arXiv:2112.06659, *Union-closed Sets Conjecture Holds for Height No More Than 3 and Height
+  No Less Than N-1*;
+- arXiv:2412.18740, *Chain Conditions and Optimal Elements in Generalized Union-Closed
+  Families of Sets* (chains of at most three sets);
+- arXiv:2509.12537, *An averaging result for union-closed families of sets* (height four);
+- arXiv:2608.25147, *Frankl's Conjecture at Height Four and the Structure of Height-Five
+  Counterexamples*, which the dossier cites as Tian;
+- the height-five works of Shimizu (Zenodo 23244603) and Wang (Zenodo 23252932), which the
+  dossier cites.
+
+None treats height six. The claim does not appear to be already known.
+
+## 13. External inputs
+
+| Input | Used by | Status here |
+|---|---|---|
+| Tian, arXiv:2608.25147v1, §2 | all bands | Reproved in Lean (Lemmas 2.1–2.3 and Proposition 2.5 in the form used) |
+| Height-five theorem (Shimizu; Wang) | all bands, for `n ≥ 8` and the choice of `y` | Hypothesis `HeightFive`, used only for `n ≥ 8`. The choice of `y` uses minimality instead. |
+| Vučković–Živković 12-element theorem | bands `2n + 2` to `2n + 4`, for `n ≥ 13` | Not used by the Lean |
+| Vaughan, three-sets in a union-closed family | bands `2n + 2` to `2n + 4` | Not used by the Lean (G2) |
+
+## 14. CI, pins and merge
+
+- **What CI builds.** `.github/workflows/lean_action_ci.yml` builds the `lean/` package.
+  `lean/Mathproofs.lean` imports `MathProofs.FranklHeightSix` (line 58), so every run from
+  `917fe393e` on compiles the new development. The 13 dossier files are outside the package,
+  so no CI run compiles them; §9 is the only build evidence for them.
+- **Runs.** All are "Lean Action CI".
+
+  | Head | Run (push) | Run (pull_request) | Result |
+  |---|---|---|---|
+  | `3b516ac15` (PR at the start) | 46213439582 | 46213443704 | success, success |
+  | `b8593469c` (merge of master) | 48567862489 | 48567859770 | success, success |
+  | `917fe393e` (bands 1–2) | 48575715399 | 48575725058 | success, success |
+  | `01759c0c1` (band 3) | 48591205705 | 48591228919 | success, success |
+  | `c84039671` (verified Lean head) | 48596087668 | 48596104664 | success, success |
+
+- **Pins.** The branch now has master's pins (§5). The dossier files compile under both its
+  own pin and master's (§9).
+- **Merge.** Master `1847c25b` merged cleanly. After the merge the branch is 0 commits behind
+  `origin/master`.
+- **Not done, per the brief.** The PR was not merged, not taken out of draft, and not
+  commented on.
+
+## 15. Paper
+
+**Location.**
+[`preprints/frankl-height-six-near-floor-December-10-2026/`](preprints/frankl-height-six-near-floor-December-10-2026/),
+containing `paper.tex`, `paper.pdf` and `README.md`. This is a new folder in the existing
+`preprints/<slug>/` layout, with no new top-level structure. `CONTENTS.md` has an entry for
+it.
+
+**Title.** *Minimum height-six Frankl counterexamples: Tian's floor and the first three size
+bands* (draft, 10 December 2026).
+
+**What it claims.** Exactly what Lean proves. Its status table (Table 1) lists:
+- the three bounds `|F| ≥ 4n − 2`, `4n + 2` and `4n + 4`, with their hypotheses;
+- the reduction of the headline to the three remaining bands;
+- the headline itself, as stated in Lean and **not proved**.
+
+**Contents.**
+- Tian's reduction (§3), the height-six tools (§4), and the first two bands (§5).
+- The third band (§6), each step with its Lean name. Remark 6.16 lists the departures from
+  `EXCLUDE-NEXT.md`.
+- The reduction (§7), the verification record (§8), and the PR's other material, including
+  the audit gap G1 (§9).
+- Scope and limitations (§10).
+
+**Build.** Tectonic 0.17.0
+(`~/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic`),
+offline, with its cached bundle. No TeX installation was used or changed.
+
+```sh
+cd preprints/frankl-height-six-near-floor-December-10-2026
+SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --keep-logs --outdir <scratch> paper.tex
+```
+
+The build exits 0, and two builds are byte-identical. `SOURCE_DATE_EPOCH` is
+2026-12-10T00:00:00Z.
+
+**Log.** There are 0 overfull boxes and 0 undefined references. There are 4 underfull lines,
+all in paragraphs set around long monospace Lean names.
+
+**PDF.**
+- 13 pages, US letter, PDF 1.5, 135,660 bytes, not encrypted.
+- `pdffonts` lists 19 fonts, all embedded (Latin Modern and `MSBM10`).
+- The source is ASCII only: `LC_ALL=C grep -P '[^\x00-\x7F]' paper.tex` finds nothing.
+
+**Visual check.** All 13 pages were rendered and inspected. There is no clipping, overlap,
+missing glyph or blank page.
+
+**Digests (sha256).**
+
+```text
+a4ba5d1608a3e2fa2581b9420ba033d4bbd3b27e9507c6c4c9d933b28f1dc2df  paper.pdf
+8ebcabcf704b74a7660ad306223ff5578071e49c2e3a0534d7c6424e461e7e7c  paper.tex
+3fadf37b5b2888dca81915b7ae75229833348fa70458c21069ffa345a5694ac5  README.md
+```
+
+## 16. Files (sha256)
+
+**The Lean development, at the verified Lean head `c84039671`:**
+
+```text
+f9adf845ffa549a5d546816ce0e4836817dd2426465da28233769ced74ff304c  lean/MathProofs/FranklHeightSix.lean
+5d0805e83da4169f2ffa3e0d77f30826d6d05f2f622cdeade958308dc943aab9  lean/MathProofs/FranklHeightSix/Basic.lean
+780179a09aa32eabdfd7599a50025618c89bbdd875b3dc62802f06551c228001  lean/MathProofs/FranklHeightSix/CrossBound.lean
+6c84dfdd648cbd832eb64f0fd0e6bb071fd5aa85ecc920722eb7754ba222cd8b  lean/MathProofs/FranklHeightSix/Deletion.lean
+36a7728bdc411103dd10d548fc79314b9866f9dac04cbf8c4e4b6e51afb80208  lean/MathProofs/FranklHeightSix/Floor.lean
+51934f694a93c32ed0a116f536efe955b9a5a44709280edf0fe3704ad4d626c4  lean/MathProofs/FranklHeightSix/Height.lean
+55c00fbe8b7292b2e7f5a58e5bc7f3f83ae5bc240aee56905217426fea4a51f8  lean/MathProofs/FranklHeightSix/LargeClosure.lean
+8e0ac3c924f308d245da1ab30dec65581e0ff47f797c62cfa8c2eabff0461fa5  lean/MathProofs/FranklHeightSix/LowWeight.lean
+efdf66e30f452d3b656910ba98b64a25d55f3abce98fe4618d7dcdb4b51e1fea  lean/MathProofs/FranklHeightSix/Main.lean
+94361b458c59c4fa5477aa7327d6f77c40925d9225e4e4fc6f79a357b1e8e920  lean/MathProofs/FranklHeightSix/Minimality.lean
+0c70ab3ba0a01a4e8c6cec24d3065d1011bfe1ffcb011b151fafa2fead684280  lean/MathProofs/FranklHeightSix/Small.lean
+d851747fd9442ebba612e7dc23ae9b58000640e5efd160888f464e1befb2a6f1  lean/MathProofs/FranklHeightSix/Staircase.lean
+c813c0d46ba45e456338ab7ffeb78b02e5f560a3a686dd5026793cca0904efba  lean/MathProofs/FranklHeightSix/ThirdBand.lean
+a3d45079c88ae5174f9247786694b35584db4d026d385bbde8eab548f8c9aa70  lean/MathProofs/FranklHeightSix/ThirdBand/Basic.lean
+eb5ffb8728f7f6ef05f36c5b00155bce45998c74401dda18da329acee1489d12  lean/MathProofs/FranklHeightSix/ThirdBand/Exceptional.lean
+b6abd1ad5838b8f836982b709932636156810a7747c797ecaf9f09ba2e4c8d47  lean/MathProofs/FranklHeightSix/ThirdBand/Regular.lean
+4465926ebac9ca90ce9da59b9c12a77f0fdcc648aaa0989802232e57f93fbbf6  lean/MathProofs/FranklHeightSix/ThirdBand/Scalar.lean
+c20f463c4f573bae6b0f6bb807c604560b27d2f0d465d096047102a8a3c424ed  lean/MathProofs/FranklHeightSix/Trim.lean
+fe9945f9ed33be1ea473b4a65e20b027ec1b0c543cb5dffd3337ed826ae3453c  lean/docs/frankl-height-six-near-floor.md
+```
+
+`lean/Mathproofs.lean` gains the line `import MathProofs.FranklHeightSix`.
+
+**The PR's dossier,** all 46 files, relative to `D/`. They are unchanged since `3b516ac15`.
+
+```text
+c49f29726e256dc8375ad68dd66c88be00f0561cb8138bc693834c1396c4dc51  AtomicBand.lean
+4a383aacaca585e6010449f3b010279f6e96c3e0bd40b2cb578e26f1dd1fa8ed  AtomicFourth.lean
+20bf1fa0c54269005cc312997dace08acfa2f6d234efb97d5f1c7fef6440fdf9  CrossTight.lean
+884e212b1fc6abb4252692288e0b26a5b7ea3a99c753a5c7886f1a658c88d958  EXCLUDE-FLOOR.md
+8e6edfeefeaa5fec3f2176cc51e93ba20061d2c354c6ef85dee27143dd8978f1  EXCLUDE-NEXT.md
+f69fb38cfeaf96ab398dec6865b8ea5b1da1a032dc6e3d42dea34394862c2bf2  EXCLUDE-S3.md
+2c4e95cf60fd16da2c5581485d4c99285c95953bb0840e7c70fc5e7b1287ca2d  EXTENSION-REPLAY.md
+e304ee7348d8675036b1bb6212dbb169ea44a9f8e9da053a0d7521f84bfcb20c  HeightTwoFiber.lean
+7161a8cf8bb329727bc83589c8357910d156e7e4be7c433b314258604b14593e  PRINCIPAL-COMPLEMENTS.md
+9b30fff4789102727d0b88a2a13c3072e6a24ea29a0fbd96a66fd27ce99fe1e6  PRIVATE-MOMENTS.md
+15435adb395435e3b993e945baf2b12606f342d643d5a8920de10e31d7fb89d9  PrincipalComplements.lean
+0dc1d4d593f2cf8f96a831597dc907b0e9750202f10c48f1f44a2a8fcb98e9b6  PrivateMoments.lean
+41564d8e39abc40c7aa2e0b1cfba11ecb1e726b23a7cc0329c621286779e4a77  S3Arithmetic.lean
+e76bf8a5a7e22f7c05521e6ff4548009901912c0da86caa702c0a06645221af5  SHA256SUMS
+63accc2a39d809653acfb6abca30052ada9054ea51951cd7419e25622f75a59a  ShortSetMajority.lean
+c86c9415c5e541cd24820d7c1c5e37c104826a4ca6e08733e7998df8db54aaa0  SmallFiber.lean
+ce65daf70c6d0ee8e2cd6e9021a2ab5fa5ec12020d8cd6b84e8b172202fe6c18  TrimmedFiber.lean
+558eb297460de9de5ad31dd8cb3dbfa861b2df2e846aeaeeecbc5228a71f980e  check_private.py
+563f5c0889b3dc338871a126d6ba8710cd5de57f8255b236d07fd2629e1347bd  s4/ASYMPTOTIC.md
+67b3f1d3fa900e2355c1ac9ad6e31d9107008d27dfc0d8b91a3559f238834b29  s4/DeficitTwo.lean
+a393a3cfb61c97a6af57fe6f34628ac4f73c3bb65cb425d003fce8f3c43f72d9  s4/EXCLUDE-S4.md
+32f79144a4025d4e61df4757ad09c3166cb70a908e6e2bbeea7ab39c700de348  s4/FINITE-METHOD.md
+8f47eab16e10f1f670856edc3aa1d7aa75c1cb3efb70e01d78501c6ce4401e12  s4/INCOMPARABLE.md
+5390623466c920ae5680b7a471f753a0afaddb7d76edf916c23c29cf148b7b3e  s4/NESTED-BOTH.md
+5790be1ecbe41d134f1ba71a8aa531be0048bc73691a2ef7541759ba3fa25122  s4/ONE-EXCEPTION.md
+bc8512e00fd98c60b3c925279015df047e2f6fcb1e0966418896cc1049b2430b  s4/ONE-LARGE-REALIZED.md
+46d15eda69b99c90320c7d79cb9175fd94dc480a7819caa5816c9462923138ec  s4/REPLAY.md
+78cc042e40f5f90269f623b5f3996fc49e8831becf2aa91023f5ec845fd0ace2  s4/S4Arithmetic.lean
+4ff03983273df5461ae92f1bc297499aadc82194bb3a1ba78fc4af0d51344cc3  s4/both_atomic.cpp
+aeb44b8cd0075161ae878015d547982497c6257781553bca980a38a83f28c3cd  s4/check2.py
+c85b83cf2016a985d6cafd479ad7199bb7f93f8d490ef583e9c6e44602dd7f4a  s4/nested_both_final.cpp
+0a0598d9a0bff9079fd7bbc3344322790dbc13b671798df20663ed9a5e148401  s4/one_attached.cpp
+d5af0720e43de42bfc2edb41fcd6e3374dc0a2da26286ef6f9712a2a61cfdf6a  s4/one_large_realized.cpp
+a9c5ef97882116378597a352f9f72476ccdeff0f0fe03a21bab1e72378055992  s4/replay.sh
+85ace6a449cbe205d12cc0783026e17b6ace136d1ea71937cdd0c9e6dfc21ee3  s5/EXCLUDE-S5.md
+ccaaac30ae29c257e1caba4a72b9e2b9491fab6d5dbccc66db25910f30b3e1e0  s5/REPLAY.md
+b6fb3101a41ac6fa14cfbf5fbe070dc10dd046e2085c5b3307baeaf58388a9a5  s5/S5-INCOMPARABLE.md
+50bbe738210c281100b780a229d35d950e3b7875ffc8ceb6f3eadfcaeec9209d  s5/S5-NESTED-AND-ONE.md
+68acea25e6f482ab7c316f9b92c4f996ed4ff24ab7c14f387ab1a5efc697d83e  s5/S5-ONE-EXCEPTION.md
+6f2b4a737e3126cc73cfd52938dfd4b3626792ff32dbf36dbd8d3903b5629ae1  s5/S5Arithmetic.lean
+ef883f65d6b2d6703348fa65146e93e9703fb531c923506b941b656bf7b03d0c  s5/both_atomic.cpp
+1ead288aeafe1d60c6bf62037049155239e35880a14d1226f819301c4a80f8c5  s5/nested_both_lambda1_joint.cpp
+3fca5790ade944cd8e7d406c2075675072a8982ca4cd13d2890d4351e3934bcd  s5/one_attached.cpp
+3d64de7e94a364ce42871823e3b3569e9f7e46e76ea48811abe26b58c80a5d1f  s5/one_large_lambda1.cpp
+086a74a41f9e29418c130a25d4a889a93f24f15de79f89b633f690c1037d479a  s5/replay.sh
+3fc2c96b150e560534067d3c1ed953a584abaa325723c2e8df4f36483b8fc099  s5/scout_s5.py
+```
+
+## 17. Observations for the coordinator
+
+1. **What a PASS would need: `RemainingBandsExcluded` in Lean.** The third band took about
+   1,400 lines (`Trim` and `ThirdBand/`), built on about 1,600 lines of shared foundations.
+   The remaining bands are larger:
+   - **`t = 2n + 2`** is fully analytic. It needs two more external theorems as named
+     hypotheses, like `HeightFive`: Vučković–Živković for `n ≥ 13`, and Vaughan's three-sets
+     theorem, stated exactly (G2).
+   - **`t = 2n + 3` and `2n + 4`** need the structural case analysis of `s4/` and `s5/`. They
+     also need the censuses as kernel-checked certificates, over ranges up to `n = 1023`.
+     The dossier already kernel-checks its `n ≤ 63` banks with `decide +kernel` in 17–33 s.
+
+   A formalize lane could take `t = 2n + 2` first.
+2. **G1 must be fixed in the dossier before anyone relies on bands `2n + 3` and `2n + 4`.**
+   The text needs fixing at `s4/NESTED-BOTH.md:56–57` and `s5/S5-NESTED-AND-ONE.md:63, 91`,
+   and the code at line 30 of `s4/nested_both_final.cpp` and of
+   `s5/nested_both_lambda1_joint.cpp`. With the corrected bound the censuses still return
+   residual 0 (§11). This lane did not edit the dossier.
+3. **G2 and G3** are citation and endpoint repairs. They do not change any outcome (§11).
+4. **CI never builds the dossier Lean.** This holds for all 13 files, as it did for PRs #137
+   and #291. §9 is the only build evidence for them.
+5. **Review records.** The PR body and `EXTENSION-REPLAY.md` mention an independent review,
+   but the dossier contains no review record. §11 is this lane's.
+6. **`HeightFive` could be narrowed.** The Lean uses it only for `n ≥ 8`. A proof of `n ≥ 8`
+   for minimum height-six counterexamples, by another route, would make `floor_bound` and
+   `third_band_bound` unconditional.
