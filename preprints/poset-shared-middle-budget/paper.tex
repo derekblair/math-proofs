@@ -10,7 +10,7 @@
 \hypersetup{
   pdftitle={A Shared Middle-Anchor Budget for Linear Extensions of Posets of Bounded Range},
   pdfauthor={Derek Blair},
-  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, and of the packing lemma and Case B from the Kahn-Saks inequality; conditional margin}
+  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, and of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality; conditional margin}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -59,14 +59,15 @@ of Aires, Chan, Pak and Panova, are formally verified in Lean~4 with Mathlib,
 using only the standard axioms. So is that argument itself, in a parametric
 form, together with its Appendix~A and the parts of the case analysis of
 Brightwell, Felsner and Trotter that it uses, including their cross product
-inequality (their Theorem~3.2) and Fishburn's inequality, except for two
-published theorems that these proofs cite: the bound of Kahn and Linial, and
-the log-concavity inequality of Kahn and Saks. From the latter we prove the
-packing lemma of Kahn and Saks and Theorem~4.2 of Brightwell, Felsner and
-Trotter, whose published proof is a sketch. Substituted into the argument, our
+inequality (their Theorem~3.2) and Fishburn's inequality, except for one
+published theorem that these proofs cite: the log-concavity inequality of Kahn
+and Saks. From it we prove the packing lemma of Kahn and Saks, Theorem~4.2 of
+Brightwell, Felsner and Trotter, whose published proof is a sketch, and the
+bound of Kahn and Linial, by an argument on the distance sequences of a pair
+that uses no geometry. Substituted into the argument, our
 bounds give $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when
-$D\ge 4$. Lean proves this bound only \emph{conditionally}, from the two cited
-theorems, which are not formalized. We do not claim a formal proof of the bound.
+$D\ge 4$. Lean proves this bound only \emph{conditionally}, from the Kahn--Saks
+inequality, which is not formalized. We do not claim a formal proof of the bound.
 We also observe that Lemma~2.2 of Brightwell, Felsner and Trotter is false as
 printed, and prove its comparison of heights for finitely supported sequences
 when two of its conditions are required in the stronger form in which they hold
@@ -135,6 +136,9 @@ lies in it.
   and~\ref{thm:caseB}). Both follow from the log-concavity inequality of Kahn
   and Saks~\cite{KS}, \cite[Theorem~2.4]{FT}. So the margin follows from
   Lemma~2.1 and this inequality (Corollary~\ref{cor:ks}).
+\item \textbf{Lemma~2.1 of~\cite{ACPP}} (Theorem~\ref{thm:kl}). The bound of
+  Kahn and Linial~\cite{KL} also follows from the Kahn--Saks inequality. So the
+  margin follows from this inequality alone (Corollary~\ref{cor:ksonly}).
 \end{itemize}
 
 \paragraph{What Lean proves.}
@@ -159,8 +163,10 @@ of~\cite{BFT}. The ninth proves the packing lemma and Theorem~4.2 from the
 Kahn--Saks inequality, with a lemma of Kahn and Saks~\cite[Lemma~2.3]{FT} and a
 corrected form of~\cite[Lemma~2.2]{BFT} proved outright; so
 \lean{headline\_of\_kahnLinial\_logConcave} gives the margin from Lemma~2.1 and
-the Kahn--Saks inequality. These two are published theorems, but they are not
-formalized, so \lean{Headline}, the margin itself, is \emph{not} formally
+the Kahn--Saks inequality. The tenth proves Lemma~2.1 from the Kahn--Saks
+inequality, so \lean{headline\_of\_logConcave} gives the margin from the
+Kahn--Saks inequality alone. That inequality is a published theorem, but it is
+not formalized, so \lean{Headline}, the margin itself, is \emph{not} formally
 proved. All proofs
 use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound};
 none uses \lean{sorry} or \lean{native\_decide}.
@@ -1029,11 +1035,105 @@ Corollary~\ref{cor:lit} with Theorems~\ref{thm:kspacking} and~\ref{thm:caseB}.
 \begin{remark}\label{rem:gap}
 The Kahn--Saks inequality implies the packing lemma and~\cite[Theorem~4.2]{BFT},
 so as a statement it is not weaker than these two. What is smaller is what
-remains unformalized: two published theorems, \cite[Lemma~2.1]{ACPP}
-(from~\cite{KL}, proved there with the Brunn--Minkowski inequality) and the
-Kahn--Saks inequality. They replace three statements, of which
-\cite[Theorem~4.2]{BFT} had only a sketch of proof, and the packing lemma rests
-on~\cite[Lemma~2.2]{BFT}, which is false as printed.
+remains unformalized: \cite[Theorem~4.2]{BFT} had only a sketch of proof, and
+the packing lemma rests on~\cite[Lemma~2.2]{BFT}, which is false as printed.
+Section~\ref{sec:kl} removes input~1 as a hypothesis as well.
+\end{remark}
+
+\section{Lemma~2.1 from the Kahn--Saks inequality}\label{sec:kl}
+
+This section proves input~1 of Definition~\ref{def:inputs}, the bound of Kahn
+and Linial~\cite{KL} in the form of~\cite[Lemma~2.1]{ACPP}, from the Kahn--Saks
+inequality (Definition~\ref{def:ks}). According to~\cite{FT} and~\cite{BFT},
+Kahn and Linial prove it with the Brunn--Minkowski inequality. We did not
+consult~\cite{KL}. The argument below works with the sequences $a$ and $b$ of
+Section~\ref{sec:ks} and uses no geometry; we make no claim about whether it
+appears in the literature.
+
+\begin{lemma}[Lean \lean{one\_add\_pow\_le\_exp\_mul},
+  \lean{exists\_one\_add\_pow\_le\_exp\_mul}]\label{lem:expJ}
+Let $d>0$ and $J=\lceil1/d\rceil$. Then $(1+d)^J\le e\,Jd$.
+\end{lemma}
+
+\begin{proof}
+We have $J\ge1$ and $(J-1)d<1\le Jd$. Let $u=Jd-1$, so that $0\le u<d$.
+Since $1+t\le e^t$ for all real $t$, and $(1+u)(1+d-u)=1+d+u(d-u)\ge1+d$,
+\[
+  (1+d)^J=(1+d)(1+d)^{J-1}\le(1+d)\,e^{(J-1)d}=e\,(1+d)\,e^{u-d}
+  \le e\,\frac{1+d}{1+d-u}\le e\,(1+u)=e\,Jd.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Lean \lean{sum\_le\_one\_sub\_exp\_mul}]\label{lem:klseq}
+Let $(a_i)_{i\ge1}$ and $(b_i)_{i\ge1}$ be non-negative and finitely supported,
+with no internal zeros, and with $a_ia_{i+2}\le a_{i+1}^2$ and
+$b_ib_{i+2}\le b_{i+1}^2$ for all $i\ge1$. Suppose that $a_1=b_1>0$,
+$a_2+b_2\le a_1+b_1$ and $\sum_ii\,b_i\le\sum_ii\,a_i$. Then, with
+$A=\sum_ia_i$ and $B=\sum_ib_i$,
+\[
+  B\le(1-e^{-1})(A+B).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $d=a_1/A$, which is positive. As in the proof of
+Lemma~\ref{lem:packseq}(2), log-concavity without internal zeros gives
+$a_1T_2(a)\le a_2T_1(a)$, that is $a_1(A-a_1)\le a_2A$, or
+$A(a_1-a_2)\le a_1^2$ (Lean \lean{IsLCSeq.mul\_sub\_le\_sq}). With
+$a_1=b_1$ and $a_2+b_2\le a_1+b_1$,
+\[
+  b_2\le2a_1-a_2\le a_1+a_1^2/A=(1+d)\,b_1 .
+\]
+The ratios $b_{i+1}/b_i$ do not increase, so $b_i\le b_1(1+d)^{i-1}$ for all
+$i\ge1$. Hence, for every $J\ge0$,
+\[
+  \sum_ii\,b_i\ \ge\ JB-\sum_{i<J}(J-i)\,b_i
+  \ \ge\ JB-b_1\,\frac{(1+d)^J-1-Jd}{d^2}
+\]
+(Lean \lean{sum\_mul\_ge\_of\_le\_geom}). Also as in the proof of
+Lemma~\ref{lem:packseq}(2), $\sum_ii\,a_i\le A^2/a_1=A/d$. With
+$\sum_ii\,b_i\le\sum_ii\,a_i$ and $b_1=dA$ this gives
+$d^2JB\le dA+dA\bigl((1+d)^J-1-Jd\bigr)$, that is,
+\[
+  Jd\,(A+B)\le A\,(1+d)^J\qquad\text{for every }J\ge0 .
+\]
+For $J=\lceil1/d\rceil$, Lemma~\ref{lem:expJ} gives $Jd\,(A+B)\le e\,JdA$,
+so $A+B\le eA$, which is the claim.
+\end{proof}
+
+\begin{theorem}[{\cite[Lemma~2.1]{ACPP}}; Lean \lean{kahnLinial\_of\_logConcave}]
+\label{thm:kl}
+The Kahn--Saks inequality implies input~1 of Definition~\ref{def:inputs}: if
+$x\ne y$ and $h(x)\le h(y)$, then $\Prob[f(y)<f(x)]\le1-e^{-1}$.
+\end{theorem}
+
+\begin{proof}
+If $x<y$, then $\Prob[f(y)<f(x)]=0$. If $y<x$, then $h(y)<h(x)$, which is
+excluded. So let $x\inc y$, with $a$ and $b$ as in Section~\ref{sec:ks}; they
+vanish from $i=n$ on. By Lemma~\ref{lem:seqcond}, $a_1=b_1>0$, neither
+sequence has internal zeros, $a_2+b_2\le a_1+b_1$, $A+B=1$ with
+$B=\Prob[f(y)<f(x)]$, and $\sum_ii\,a_i-\sum_ii\,b_i=h(y)-h(x)\ge0$. By the
+Kahn--Saks inequality both sequences are log-concave from $i=1$, so
+Lemma~\ref{lem:klseq} gives $B\le1-e^{-1}$.
+\end{proof}
+
+\begin{corollary}[Lean \lean{headline\_of\_logConcave}]\label{cor:ksonly}
+Assume the Kahn--Saks inequality. Then for $D\ge4$ every finite non-chain poset
+of range at most $D$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+Corollary~\ref{cor:ks} and Theorem~\ref{thm:kl}.
+\end{proof}
+
+\begin{remark}\label{rem:gap1}
+Corollary~\ref{cor:ksonly} has one hypothesis where Corollary~\ref{cor:ks} has
+two. By Theorem~\ref{thm:kl} the two hypotheses are equivalent as statements;
+what is smaller is what remains unformalized, one published theorem instead of
+two. Kahn and Saks~\cite{KS} prove it with the Aleksandrov--Fenchel
+inequalities for mixed volumes, which the version of Mathlib used here does not
+contain. A formal
+proof of the Kahn--Saks inequality would give a formal proof of the margin.
 \end{remark}
 
 \section{The Lean formalization}\label{sec:lean}
@@ -1151,6 +1251,13 @@ Theorem~\ref{thm:caseB}; Lemma~\ref{lem:powlt} & \lean{caseB\_height\_bound},
 Corollary~\ref{cor:ks} &
   \lean{headline\_of\_kahnLinial\_packing\_logConcave},
   \lean{headline\_of\_kahnLinial\_logConcave} (\lean{Main})\\
+\midrule
+Lemmas~\ref{lem:expJ}, \ref{lem:klseq} & \lean{one\_add\_pow\_le\_exp\_mul},
+  \lean{exists\_one\_add\_pow\_le\_exp\_mul}, \lean{IsLCSeq.mul\_sub\_le\_sq},
+  \lean{sum\_le\_one\_sub\_exp\_mul} (\lean{ACPP.KahnLinialSeq});
+  \lean{sum\_mul\_ge\_of\_le\_geom} (\lean{ACPP.LogConcave})\\
+Theorem~\ref{thm:kl} & \lean{kahnLinial\_of\_logConcave} (\lean{ACPP.KahnLinial})\\
+Corollary~\ref{cor:ksonly} & \lean{headline\_of\_logConcave} (\lean{Main})\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1184,11 +1291,12 @@ Lean proves each of them in general.
 
 \begin{itemize}
 \item The margin $\delta(P)>\cz+1/(12F(D))$ is not formally proved. It is
-  proved conditionally on input~1 of Definition~\ref{def:inputs} and the
-  Kahn--Saks inequality (Corollary~\ref{cor:ks}), neither of which is
-  formalized. Input~1 is transcribed from~\cite{ACPP} and was not compared
-  with~\cite{KL}. The Kahn--Saks inequality is transcribed from~\cite[Theorem~2.4]{FT}
-  and was not compared with~\cite{KS}. The three cited results of
+  proved conditionally on the Kahn--Saks inequality
+  (Corollary~\ref{cor:ksonly}), which is not formalized. The Kahn--Saks
+  inequality is transcribed from~\cite[Theorem~2.4]{FT} and was not compared
+  with~\cite{KS}. Input~1 of Definition~\ref{def:inputs}, now proved from it
+  (Theorem~\ref{thm:kl}), is transcribed from~\cite{ACPP} and was not compared
+  with~\cite{KL}. The three cited results of
   Definition~\ref{def:bft}, and Theorem~3.4 and Lemma~3.5 of~\cite{BFT}, were
   compared with the published~\cite{BFT}; for the packing lemma, see
   Remark~\ref{rem:lemma22}. Theorem~\ref{thm:fishburn} was not compared
