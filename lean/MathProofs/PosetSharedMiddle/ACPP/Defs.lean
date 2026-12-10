@@ -53,11 +53,17 @@ for their sequences, (2.6), and so is `KahnLinial`:
   (`kahnLinial_of_logConcave`, `KahnLinial.lean`), through a bound for log-concave
   sequences (`sum_le_one_sub_exp_mul`, `KahnLinialSeq.lean`).
 
-The one remaining hypothesis is `KSLogConcave` (`headline_of_logConcave`, `Main.lean`). It is
-a published theorem, proved in [KS84] by the Aleksandrov–Fenchel inequalities; that proof is
-not formalized here, and [KS84] was not consulted. [KL91] proves Lemma 2.1 by the
-Brunn–Minkowski inequality; the proof of `KahnLinial` here does not follow it, and [KL91] was
-not consulted either.
+`KSLogConcave` is a published theorem, proved in [KS84] by the Alexandrov–Fenchel
+inequality. That proof is formalized here as [vHYZ, §3.1] recalls it
+(`ksLogConcave_of_alexandrovFenchel`, `KahnSaks.lean`; [KS84] itself was not consulted), from:
+
+* `AlexandrovFenchelTwoBodies` (`AlexandrovFenchel.lean`) — Minkowski's theorem on mixed
+  volumes and the Alexandrov–Fenchel inequality, for two convex bodies, as [CP22, Thms. 6.1,
+  6.2] state them. Neither is in Mathlib.
+
+This is the one remaining hypothesis (`headline_of_alexandrovFenchel`, `Main.lean`). [KL91]
+proves Lemma 2.1 by the Brunn–Minkowski inequality; the proof of `KahnLinial` here does not
+follow it, and [KL91] was not consulted.
 
 ## ACPP's own results, stated exactly
 
@@ -243,7 +249,9 @@ Saks: "Kahn and Saks also derive in [7] the following nonlinear inequality" ([7]
 [BFT95, (2.6)] prints it for `i ≥ 2` only. Here `h_L` numbers positions from `1` and
 `L.1` from `0`; differences agree. It is a hypothesis of `bftCaseB_of_logConcave`
 (`CaseB.lean`), `ksPacking_of_logConcave` (`Packing.lean`) and `kahnLinial_of_logConcave`
-(`KahnLinial.lean`), which prove `BFTCaseB`, `KSPacking` and `KahnLinial` from it. -/
+(`KahnLinial.lean`), which prove `BFTCaseB`, `KSPacking` and `KahnLinial` from it. It is
+proved here from `AlexandrovFenchelTwoBodies` (`ksLogConcave_of_alexandrovFenchel`,
+`KahnSaks.lean`). -/
 def KSLogConcave : Prop :=
   ∀ (β : Type) [PartialOrder β] [Fintype β] (x y : β), Incomp x y → ∀ i : ℕ, 1 ≤ i →
     (prob fun L : LinExt β => (L.1 y : ℕ) = L.1 x + i) *

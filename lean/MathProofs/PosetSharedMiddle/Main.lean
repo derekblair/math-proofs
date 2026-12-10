@@ -11,6 +11,7 @@ import MathProofs.PosetSharedMiddle.ACPP.CrossProduct
 import MathProofs.PosetSharedMiddle.ACPP.CaseB
 import MathProofs.PosetSharedMiddle.ACPP.Packing
 import MathProofs.PosetSharedMiddle.ACPP.KahnLinial
+import MathProofs.PosetSharedMiddle.ACPP.KahnSaks
 
 /-!
 # PR #318: what Lean proves
@@ -62,10 +63,20 @@ The statements are in `Statement.lean`.
   through a bound for log-concave sequences (`sum_le_one_sub_exp_mul`,
   `ACPP/KahnLinialSeq.lean`): with `A = P[f(x) < f(y)]` and `d = a₁/A`, log-concavity gives
   `b_i ≤ b₁(1 + d)^{i-1}` and `∑ i a_i ≤ A/d`, and `h(x) ≤ h(y)` then forces `A ≥ e⁻¹`.
+* `headline_of_alexandrovFenchel`: `AlexandrovFenchelTwoBodies → Headline`. The Kahn–Saks
+  inequality is proved from Minkowski's theorem on mixed volumes and the Alexandrov–Fenchel
+  inequality, for two convex bodies (`ksLogConcave_of_alexandrovFenchel`, `ACPP/KahnSaks.lean`),
+  by the proof of [KS84] as [vHYZ, §3.1] recalls it: the slices `t_y - t_x = c` of the order
+  polytope are the Minkowski combinations `(1 - c) K + c L` of the slices at `0` and `1`
+  (`orderSlice_minkowski`, `ACPP/OrderSlice.lean`), their volume is a polynomial in `c` whose
+  coefficients are the probabilities `P[f(y) - f(x) = k]` (`volume_orderSlice`,
+  `ACPP/SliceVolume.lean`, [KS84, (2.14)]), and comparing coefficients turns the
+  Alexandrov–Fenchel inequality into the Kahn–Saks inequality.
 
-`Headline` itself is not proved here. What remains is one published theorem, cited inside the
-proofs above and not formalized here (`ACPP/Defs.lean`): the Kahn–Saks inequality
-(`KSLogConcave`, [KS84], [FT93, Thm 2.4], proved by the Aleksandrov–Fenchel inequalities).
+`Headline` itself is not proved here. What remains is classical convex geometry that the proof
+of the Kahn–Saks inequality uses and that Mathlib does not have: Minkowski's theorem on mixed
+volumes and the Alexandrov–Fenchel inequality, for two convex bodies
+(`AlexandrovFenchelTwoBodies`, `ACPP/AlexandrovFenchel.lean`, [CP22, Thms 6.1, 6.2]).
 
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
 `0 < δ(P) ≤ 1/2` for a non-chain, and `headline_bound_lt_half` shows that the claimed
@@ -141,6 +152,13 @@ proved from it (`kahnLinial_of_logConcave`, `ACPP/KahnLinial.lean`), as are the 
 of Kahn and Saks for posets and [BFT95, Thm 4.2]. -/
 theorem headline_of_logConcave (hLC : KSLogConcave) : Headline :=
   headline_of_kahnLinial_logConcave (kahnLinial_of_logConcave hLC) hLC
+
+/-- **PR #318's headline from Minkowski's theorem on mixed volumes and the Alexandrov–Fenchel
+inequality, for two convex bodies** (`AlexandrovFenchelTwoBodies`, [CP22, Thms 6.1, 6.2]).
+The Kahn–Saks inequality is proved from it (`ksLogConcave_of_alexandrovFenchel`,
+`ACPP/KahnSaks.lean`), by the proof of [KS84] as [vHYZ, §3.1] recalls it. -/
+theorem headline_of_alexandrovFenchel (hAF : AlexandrovFenchelTwoBodies) : Headline :=
+  headline_of_logConcave (ksLogConcave_of_alexandrovFenchel hAF)
 
 /-- The bound claimed by the headline is below the universal upper bound `δ(P) ≤ 1/2`
 (`balance_le_half`). -/
