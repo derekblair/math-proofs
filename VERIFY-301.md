@@ -26,7 +26,8 @@ Part II supersedes Part I where they differ. Part I describes the state before t
 - **Lane commits.**
   - `70cf05b0d`: definitions, model, Paley S₄, holes, symmetry.
   - `f86b61a91`: profiles, relaxation, certificates, headline.
-  - The commit that adds this report: docs, paper, catalogue, the placement of the imports, and a docstring correction in `Statement.lean`.
+  - `41675ce53`: this report, docs, paper, catalogue, the placement of the imports, and a docstring correction in `Statement.lean`.
+  - A last commit that records the CI runs of `41675ce53` (§II.8). It changes only this file.
 - **Toolchain.** `lean/lean-toolchain` is `leanprover/lean4:v4.35.0`; the binary reports `Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)`. Mathlib is at `56a005855ea17e0b0958f73ec801ae140b0a1679`, per `lean/lake-manifest.json`. Nothing was installed and no pin was changed.
 
 ## Verdict: PASS (headline formalized and kernel-checked)
@@ -38,7 +39,7 @@ Part II supersedes Part I where they differ. Part I describes the state before t
   - All 15 modules built fresh, one at a time, into an empty output directory, each with exit 0 and no warnings (§II.3).
   - `leanchecker` replayed all 15 modules with exit 0 (§II.6).
   - The kernel refutes seven perturbed checks, the negative controls (§II.7).
-  - GitHub Actions built the default target, which now imports the whole development (§II.8).
+  - GitHub Actions built the default target, which now imports the whole development, on each lane commit through `41675ce53` and on its merge with master (§II.8).
 - **External computation.** The PR's C++/Python computations are no longer premises of the result. Scripts outside Lean now only print literal tables and certificates, and the kernel re-checks both (§II.9).
 - **What remains trusted.**
   - The Lean kernel.
@@ -288,7 +289,9 @@ The Actions runs on the branch:
 
 | Run | Commit | Event | Result | Log |
 |---|---|---|---|---|
-| 48520220460 | `f86b61a91` | push | **success** | See below. |
+| 48524577575 | `41675ce53` | push | **success** | See below. |
+| 48524588516 | `41675ce53` | pull_request | **success** | See below. |
+| 48520220460 | `f86b61a91` | push | success | See below. |
 | 48513540640 | `70cf05b0d` | push | success | |
 
 The log of run 48520220460 shows:
@@ -306,7 +309,13 @@ In that run, `CoverBudget` and `PaleyRepair.Kernel` appear as `Replayed`: Lake r
 - Adopting the module system would be a repository-wide change and is outside this lane.
 - The direct `lean` builds of §II.3 do not print these advisories, because Lake emits them, not the compiler.
 
-The final commit differs from `f86b61a91` only in documentation, the paper and the catalogue, a docstring correction in `Statement.lean`, and moving the three-line import block within `lean/Mathproofs.lean` (§II.11). Its own CI run is reported on the PR checks.
+**Runs on `41675ce53`.** This commit differs from `f86b61a91` only in documentation, the paper and the catalogue, a docstring correction in `Statement.lean`, and moving the three-line import block within `lean/Mathproofs.lean` (§II.11). Both of its runs succeeded.
+
+- Push run 48524577575 (10:24:01Z to 10:47:28Z) built the branch head. Its log shows `Build completed successfully (18314 jobs).` and a `Built` line for each of the 15 modules, none replayed, and for `Mathproofs` and `Main`. It prints the same axiom lines as run 48520220460.
+- Pull-request run 48524588516 (10:24:04Z to 10:42:32Z) checked out `refs/remotes/pull/301/merge`, the merge of this commit into master. Its log shows `Build completed successfully (18368 jobs).`, a `Built` line for each of the 15 modules, and the same `headline` axiom line. The merged tree therefore builds as well.
+- In neither log do these files get any warning other than the module-system advisories above.
+
+A last commit records these runs in this section and changes only this file. Its CI result is on the PR checks.
 
 ## II.9 Untrusted generators
 
