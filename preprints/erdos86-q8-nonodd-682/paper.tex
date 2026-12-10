@@ -10,7 +10,7 @@
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Kernel-checked results on C4-free subgraphs of hypercubes: a non-odd-square 682-edge subgraph of Q8 and nine construction barriers},
+\hypersetup{pdftitle={Kernel-checked results on C4-free subgraphs of hypercubes: a non-odd-square 682-edge subgraph of Q8 and ten construction barriers},
   pdfauthor={Derek Blair}}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -57,9 +57,12 @@
 \newcommand{\SIGMA}{$\sigma$}
 \newcommand{\CAP}{$\cap$}
 \newcommand{\ETA}{$\eta$}
+\newcommand{\KAPPA}{$\kappa$}
+\newcommand{\OR}{$\vee$}
+\newcommand{\CALC}{$\mathcal{C}$}
 \newcommand{\ZEROSUB}{$_0$}
 
-\title{Kernel-checked results on $C_4$-free subgraphs of hypercubes:\\ a non-odd-square 682-edge subgraph of $Q_8$\\ and nine construction barriers}
+\title{Kernel-checked results on $C_4$-free subgraphs of hypercubes:\\ a non-odd-square 682-edge subgraph of $Q_8$\\ and ten construction barriers}
 \author{Derek Blair}
 \date{December 9, 2026; revised December 10, 2026\\[4pt]\small Computer-assisted preprint; certificate and barrier theorems
 formalized in Lean 4}
@@ -75,7 +78,7 @@ of $\Q$ meet it in exactly two edges; in particular $G$ is not odd-square. The v
 lower bound for $\ex(\Q,C_4)$, whose best known upper bound is $683$ (Zhou et al.). That lower bound was obtained
 from odd-square edge sets (Minamoto). We also record two further $682$-edge $C_4$-free subgraphs of $\Q$ that are
 not odd-square. Each is obtained from $G$ by one edge insertion and one edge deletion, and the three graphs are
-pairwise non-isomorphic. Second, nine construction barriers for Erd\H{o}s problem \#86, valid in every
+pairwise non-isomorphic. Second, ten construction barriers for Erd\H{o}s problem \#86, valid in every
 dimension $n$. For the alternating-layer seed $S$, every $C_4$-free $G\subseteq Q_n$ has density at most
 $\frac12-\delta+\frac1n+\sqrt{2\delta}$, where $\delta$ is the fraction of cube edges in $S\setminus G$; without
 deletions, the largest number of edges that can be added to $S$ is determined exactly. For the affine odd-square
@@ -90,14 +93,17 @@ its edges by a Boolean function of at most $r\ge1$ linear forms of the vertex bi
 $\frac12+2^{9r2^{4r}}/n$. If every direction keeps its edges by a quadratic predicate, it is at most
 $\frac12+2(\ln n)^{-1/10}$ for $n\ge2$, and it is at most $\frac12+o(1)$ for graphs that differ from such a graph in
 $o(n2^{n-1})$ edges. For fixed $k$ and $\eta>0$, at most $C(k,\eta)$ directions keep a fraction $\frac12+\eta$ of
-their edges by a Boolean function of membership in $k$ affine cosets of any codimension. For a block Hamming-weight
+their edges by a Boolean function of membership in $k$ affine cosets of any codimension. The same holds, with a
+constant $C(M,\eta)$, for edge rules of Fourier algebra norm at most $M$. Hence $C_4$-free graphs whose edge rules
+all have algebra norm at most $M$ have density at most $\frac12+o(1)$, and for $0<\varepsilon<\frac12$ and large $n$
+every $C_4$-free $G\subseteq Q_n$ of density at least $\frac12+\varepsilon$ has at least $\frac\varepsilon2n$
+directions whose edge rules have algebra norm above $M$. For this, Lean proves the qualitative form of the theorem
+of Green and Sanders on Boolean functions with small spectral norm over $\mathbb{F}_2^n$. For a block Hamming-weight
 description $H$ with $b$ blocks and every $C_4$-free $G\subseteq Q_n$, the density of $H$ is at most
 $\frac12+\frac b{2n}+\sqrt\delta$, where $\delta$ is the fraction of cube edges in $H\setminus G$; with a single
 block, the largest $C_4$-free description has exactly $(n+1)2^{n-2}$ edges. The finite properties are certified in
 Lean~4 (v4.35.0, with Mathlib) by kernel evaluation, and the barrier theorems are proved in Lean~4. Neither part
-uses \texttt{sorry}, and both use only the standard axioms. The few bridging steps done by hand are labelled. Lean
-also derives the three remaining Fourier-spectral claims of the pull request from a consequence of the quantitative
-idempotent theorem of Green and Sanders, taken as an explicit hypothesis; those claims are not proved and not claimed here. We
+uses \texttt{sorry}, and both use only the standard axioms. The few bridging steps done by hand are labelled. We
 make no claim about whether $\ex(\Q,C_4)$ equals $682$ or $683$, we do not settle Erd\H{o}s problem \#86, and we
 make no priority claim.
 \end{abstract}
@@ -119,7 +125,7 @@ This note records an explicit $682$-edge $C_4$-free subgraph of $\Q$ that is \em
 two variants, and a machine-checked certificate of their stated finite properties. The witness shows that the
 known lower bound $682$ is also attained outside the odd-square class. It does not bear on the open case $683$.
 
-Section~\ref{sec:barriers}, added in the revised versions, turns to arbitrary dimension. It proves nine
+Section~\ref{sec:barriers}, added in the revised versions, turns to arbitrary dimension. It proves ten
 \emph{construction barriers} from the same pull request in Lean. Suppose a $C_4$-free graph is obtained by
 arbitrary additions and the deletion of a vanishing fraction of edges from the alternating-layer seed, from the
 affine seed of a tournament, from a block-affine seed or from a $C_4$-free affine seed with $o(n)$ empty directions.
@@ -128,7 +134,9 @@ of a graph whose edge rules are quadratic, or that the edge rule of each directi
 bounded number of linear forms. Then its density is at most $\frac12+o(1)$. For the affine seed of a transitive
 tournament, the largest number of edges of a $C_4$-free supergraph is determined exactly. Finally, in a $C_4$-free
 graph only a bounded number of directions can keep a fraction $\frac12+\eta$ of their edges by a Boolean function
-of membership in a bounded number of affine cosets. These results rule out nine specific ways of building a
+of membership in a bounded number of affine cosets, or by an edge rule of bounded Fourier algebra norm. The latter
+rests on the theorem of Green and Sanders on Boolean functions with small spectral norm \cite{gs-gafa}, whose
+qualitative form over $\mathbb{F}_2^n$ is also proved in Lean. These results rule out ten specific ways of building a
 counterexample to Erd\H{o}s's question. They do not settle the question.
 
 \paragraph{Provenance and scope.}
@@ -136,13 +144,12 @@ The witnesses were produced in the research branch of math-proofs pull request \
 (\nolinkurl{research/erdos86-affine-seed-stability/q8-finite/NONODD-682.md} and
 \nolinkurl{research/erdos86-affine-seed-stability/q8-facet-local/README.md}). The barrier theorems of
 Section~\ref{sec:barriers} are Theorems~1--4, 6 and~7 of \texttt{PROOF.md} and its unnumbered theorem on
-square-free affine seeds, the theorem of \texttt{WEIGHT-BLOCKS.md} and the coset form of the theorem of
-\texttt{SPECTRAL.md}, all in the directory \nolinkurl{research/erdos86-affine-seed-stability/} of the same branch.
-That pull request also contains other material, among it the Fourier-algebra-norm form of the theorem of
-\texttt{SPECTRAL.md}, which rests on the quantitative idempotent theorem of Green and Sanders, and many
-computer-assisted exclusions of restricted classes of hypothetical $683$-edge graphs. That material is \emph{not}
-proved in Lean and is \emph{not} claimed in this note; Section~\ref{sec:open} records the Lean reduction of the
-former to a consequence of the theorem of Green and Sanders. The results stated here are exactly the finite facts certified by the
+square-free affine seeds, the theorem of \texttt{WEIGHT-BLOCKS.md} and the theorem of \texttt{SPECTRAL.md}, in both
+its coset form and its algebra-norm form. These three files are in the directory
+\nolinkurl{research/erdos86-affine-seed-stability/} of the same branch. That pull request also contains other
+material, among it many computer-assisted exclusions of
+restricted classes of hypothetical $683$-edge graphs. That material is \emph{not} proved in Lean and is \emph{not}
+claimed in this note (Section~\ref{sec:open}). The results stated here are exactly the finite facts certified by the
 two Lean modules described in Section~\ref{sec:lean} and the theorems proved by the Lean modules of
 Section~\ref{sec:barriers}. A few elementary bridging steps are done by hand and labelled as such, and some
 additional counts were checked by an independent script and are labelled as computed.
@@ -436,28 +443,30 @@ The Lean statements concern the encoded masks. They are not phrased with Mathlib
 hypercube API. Proposition~\ref{prop:bridge} proves the content of Lemma~\ref{lem:c4} in Lean, but for the edge
 encoding of Section~\ref{sec:barriers}; the masks of this section are not linked to that encoding in Lean.
 
-\section{Nine construction barriers in every dimension}\label{sec:barriers}
+\section{Ten construction barriers in every dimension}\label{sec:barriers}
 
 This section was added on 2026-12-10, after part of the barrier material of pull request \#293 had been formalized;
 Theorem~\ref{thm:transitive} and Lemma~\ref{lem:rank} were added in a second revision on the same day,
-Theorems~\ref{thm:affine} and~\ref{thm:blockaffine} in a third, and Definition~\ref{def:rules},
-Theorems~\ref{thm:sqfree0}, \ref{thm:sqfree}, \ref{thm:forms} and~\ref{thm:cosets} and Proposition~\ref{prop:gs}
-in a fourth.
+Theorems~\ref{thm:affine} and~\ref{thm:blockaffine} in a third, Definition~\ref{def:rules} and
+Theorems~\ref{thm:sqfree0}, \ref{thm:sqfree}, \ref{thm:forms} and~\ref{thm:cosets} in a fourth, and
+Theorem~\ref{thm:spectral}, Proposition~\ref{prop:gsbool} and Lemma~\ref{lem:gs53} in a fifth. The fourth revision
+derived Theorem~\ref{thm:spectral} from Proposition~\ref{prop:gsbool}(b), taken as a hypothesis and not claimed; the
+fifth proves that hypothesis.
 Erd\H{o}s's question asks whether every $C_4$-free subgraph of $Q_n$ has at most $(\frac12+o(1))\,n2^{n-1}$ edges.
 One way to look for a counterexample is to start from a structured $C_4$-free graph of density about $\frac12$, a
 \emph{seed}, and edit it. The research notes of the pull request prove \emph{barriers} of the following form:
 every $C_4$-free graph obtained by a small edit from a seed of a given kind has density at most $\frac12+o(1)$.
-Nine of these barriers are now proved in Lean~4 for every dimension: the stability of the alternating-layer seed
+Ten of these barriers are now proved in Lean~4 for every dimension: the stability of the alternating-layer seed
 (\texttt{PROOF.md}, Theorem~3), the exact extension optimum for the affine seed of a transitive tournament
 (\texttt{PROOF.md}, Theorem~2), the stability of affine odd-square seeds (\texttt{PROOF.md}, Theorem~1), the barrier
 for block-affine seeds (\texttt{PROOF.md}, Theorem~4), the barriers for arbitrary square-free affine seeds without
 and with deletions (the unnumbered theorem and Theorem~6 of \texttt{PROOF.md}), the barrier for edge rules given by
 boundedly many linear forms or by quadratic predicates (\texttt{PROOF.md}, Theorem~7, with its quantitative and
-approximate versions), the barrier for block Hamming-weight rules (\texttt{WEIGHT-BLOCKS.md}) and the coset form of
-the Fourier-spectral barrier (\texttt{SPECTRAL.md}). This section states them, together with a rank bound for
-tournaments over $\mathbb{F}_2$ that the proofs of Theorems~\ref{thm:affine} and~\ref{thm:blockaffine} use. The
-three other claims of \texttt{SPECTRAL.md} are stated in Lean and derived there from a consequence of the theorem
-of Green and Sanders, taken as a hypothesis (Section~\ref{sec:open}); they are not proved and not claimed here.
+approximate versions), the barrier for block Hamming-weight rules (\texttt{WEIGHT-BLOCKS.md}) and the coset and
+algebra-norm forms of the Fourier-spectral barrier (\texttt{SPECTRAL.md}). This section states them, together with
+a rank bound for tournaments over $\mathbb{F}_2$ that the proofs of Theorems~\ref{thm:affine}
+and~\ref{thm:blockaffine} use, and with the qualitative theorem of Green and Sanders on Boolean functions with small
+spectral norm and their Lemma~5.3, on which the algebra-norm form rests.
 
 \subsection{Setting}
 
@@ -658,6 +667,57 @@ an edge rule that is a Boolean function of membership in $k$ affine cosets.
 The Lean proof takes $C(k,\eta)=2\sum_{j=0}^{2k}K(kL_j)$, where $K(r)=(4^r+1)^{4^r(2^{r+1}+2)+1}$, $L_0=1$ and
 $L_{j+1}=L_j+64\,K(kL_j)^2\,k+\lceil2k/\eta\rceil+1$. The codimensions of the cosets are not bounded.
 
+\begin{theorem}[\texttt{SPECTRAL.md}, algebra-norm form]\label{thm:spectral}
+\begin{enumerate}
+\item[(a)] For every real $M$ and every $\eta>0$ there is a constant $C(M,\eta)$ such that, for every $n$ and every
+square-free $G\subseteq Q_n$, at most $C(M,\eta)$ directions $i$ satisfy $|G_i|\ge(\frac12+\eta)2^{n-1}$ and
+$\|G_i\|_A\le M$.
+\item[(b)] Let $n_t\to\infty$, let $M$ be real and let $G_t\subseteq Q_{n_t}$ be square-free graphs all of whose
+edge rules have algebra norm at most $M$. Then for every $\varepsilon>0$, eventually
+$\rho(G_t)\le\frac12+\varepsilon$.
+\item[(c)] For all real $M$ and $0<\varepsilon<\frac12$ there is $N$ such that every square-free $G\subseteq Q_n$
+with $n\ge N$ and $\rho(G)\ge\frac12+\varepsilon$ has at least $\frac\varepsilon2n$ directions $i$ with
+$\|G_i\|_A>M$.
+\end{enumerate}
+\end{theorem}
+
+These are the three assertions of the theorem of \texttt{SPECTRAL.md}. Its proof there takes
+Proposition~\ref{prop:gsbool}(b) below from the quantitative idempotent theorem of Green and Sanders
+\cite{gs-annals,gs-gafa}; here that proposition is proved. The constant $C(M,\eta)$ is not explicit.
+
+For a finite set $\kappa$ and $f\colon\mathbb{F}_2^\kappa\to\mathbb{R}$, let
+$\widehat f(r)=2^{-|\kappa|}\sum_xf(x)(-1)^{r\cdot x}$ for $r\in\mathbb{F}_2^\kappa$ and
+$\|f\|_A=\sum_r|\widehat f(r)|$; Definition~\ref{def:rules}(e) is the case $\kappa=[n]\setminus\{i\}$. A
+\emph{coset} is a set $H+y$ with $H$ a subgroup of $\mathbb{F}_2^\kappa$, and a function $F$ on
+$\mathbb{F}_2^\kappa$ is a \emph{function of membership in} the cosets $C_1,\dots,C_m$ if $F(x)=F(x')$ whenever,
+for every $j$, $x\in C_j$ if and only if $x'\in C_j$.
+
+\begin{proposition}[Green and Sanders, qualitative form]\label{prop:gsbool}
+\begin{enumerate}
+\item[(a)] For every real $M$ there is $k(M)$ such that, for every finite set $\kappa$, every
+$f\colon\mathbb{F}_2^\kappa\to\{0,1\}$ with $\|f\|_A\le M$ is a function of membership in at most $k(M)$ cosets.
+\item[(b)] For every real $M$ there is $k(M)$ such that, for every $n$, every $G\subseteq Q_n$ and every direction
+$i$ with $\|G_i\|_A\le M$, the edge rule of $i$ is a Boolean function of membership in $k(M)$ affine cosets.
+\end{enumerate}
+\end{proposition}
+
+Green and Sanders prove more \cite[Theorem~1.3]{gs-gafa}: such an $f$ is a signed sum of at most $2^{2^{CM^4}}$
+indicator functions of subgroups, and so a function of membership in them. Lean proves (a) without an explicit
+$k(M)$ and does not formalize the signed-sum representation. Part~(b) is the form in which \texttt{SPECTRAL.md}
+uses the theorem; in Lean it is the proposition \texttt{GreenSandersDir}.
+
+\begin{lemma}[Green and Sanders {\cite[Lemma~5.3]{gs-gafa}}, qualitative form]\label{lem:gs53}
+Call a set $A\subseteq\mathbb{F}_2^\kappa$ \emph{$m$-arithmetically connected} if any $m$ distinct elements of $A$
+are linearly dependent or have a further element of $A$ in their linear span. For every $m$ there is $c(m)>0$ such
+that, for every finite set $\kappa$, every nonempty $m$-arithmetically connected $A\subseteq\mathbb{F}_2^\kappa$
+with $0\notin A$ has a subgroup $H$ with $|A\cap H|\ge c(m)|A|$ and $|A\cap H|\ge c(m)|H|$.
+\end{lemma}
+
+Green and Sanders state this for $m\ge1$, with $|A\cap H|\ge2^{-2^{Cm}}|A|$ and $|A\cap H|\ge2^{-Cm}|H|$
+\cite[Definition~5.2 and Lemma~5.3]{gs-gafa}. The Lean proof gives $|A\cap H|\ge2^{-2m-5}|A|$ and
+$|A\cap H|\ge2^{-2^{O(m)}}|H|$, with the two orders of magnitude exchanged, because it uses Ruzsa's theorem in
+place of their Proposition~4.1. Only the qualitative statement is needed.
+
 \begin{lemma}[rank step of \texttt{PROOF.md}, Theorem 1]\label{lem:rank}
 Let $B$ be the adjacency matrix over $\mathbb{F}_2$ of a tournament on a finite set of $d$ vertices, that is,
 $B_{ii}=0$ and $B_{ij}+B_{ji}=1$ for $i\ne j$. Let $J$ be the all-ones matrix and $I$ the identity matrix. Then
@@ -687,7 +747,9 @@ directly instead of using K\"onig's theorem. The Lean proofs of Theorems~\ref{th
 replace the notes' estimates for sorted outdegrees by a Kraft-type inequality and a quadratic mass bound for
 tournaments, which gives slightly smaller constants. The proof of Theorem~\ref{thm:sqfree0} replaces a tail bound
 by a single threshold, the proof of Theorem~\ref{thm:forms} uses smaller homogeneous groups than the notes, and the
-proof of Theorem~\ref{thm:cosets} bounds a maximum by a sum. All theorems are proved as stated. We sketch the
+proof of Theorem~\ref{thm:cosets} bounds a maximum by a sum. Proposition~\ref{prop:gsbool} and
+Lemma~\ref{lem:gs53} are not proved in the notes; their Lean proofs follow Green and Sanders, with the changes noted
+below. All theorems are proved as stated. We sketch the
 proofs here; the Lean sources are the reference.
 
 \emph{Theorem~\ref{thm:layer}(a), (b).} A square whose lower corner has weight $k$ has two edges in the transition
@@ -909,6 +971,68 @@ the counted directions. Hence at most $2\sum_{j\le2k}K(kL_j)$ directions are cou
 the bound $2\max_{j\le2k}K_{kL_j}$, with its own constants $K_r$; the sum is larger, but it is still a constant
 that depends only on $k$ and $\eta$.
 
+\emph{Theorem~\ref{thm:spectral}.} By Proposition~\ref{prop:gsbool}(b), the edge rule of every direction $i$ with
+$\|G_i\|_A\le M$ is a Boolean function of membership in $k(M)$ affine cosets, so (a) follows from
+Theorem~\ref{thm:cosets} with $C(M,\eta)=C(k(M),\eta)$. For (b), every direction with at least
+$(\frac12+\frac\varepsilon2)2^{n-1}$ edges is counted in (a), so $\rho(G)\le\frac12+\frac\varepsilon2+C/n$. For
+(c), density $\frac12+\varepsilon$ forces at least $\frac{3\varepsilon}4n$ directions with at least
+$(\frac12+\frac\varepsilon4)2^{n-1}$ edges, and at most $C(M,\frac\varepsilon4)\le\frac\varepsilon4n$ of them have
+algebra norm at most $M$.
+
+\emph{Proposition~\ref{prop:gsbool}.} The proof of (a) is that of Green and Sanders \cite[\S\S3, 5 and 6]{gs-gafa},
+from their Lemma~5.3. Call $f$ \emph{$\varepsilon$-almost integer-valued} if each value lies within $\varepsilon$
+of an integer, and let $f_{\mathbb{Z}}$ be its rounding. For a subgroup $W$ of frequencies, let $\psi_Wf$ be the
+part of $f$ with frequencies in $W$; it is the average of $f$ over the cosets of the annihilator $W^\perp$ of $W$.
+\begin{enumerate}
+\item[(i)] If $\|f\|_A<k\eta$, adjoining at most $k$ frequencies to $W$ makes every coset $r+W$ with $r\notin W$
+carry Fourier mass at most $\eta$ \cite[Lemma~3.4]{gs-gafa}, and then $\psi_Wf$ is again almost integer-valued,
+with $\varepsilon$ multiplied by a constant that depends on $\|f\|_A$ \cite[Proposition~3.7]{gs-gafa}. Lean
+replaces the polynomial of their Lemma~3.6 by the product $\prod_{|j|\le d}(t-j)$, which changes only this constant.
+\item[(ii)] Let $f$ be $\varepsilon$-almost integer-valued with $\|f\|_A\le M$, $\varepsilon$ small in terms of $M$,
+and $f_{\mathbb{Z}}\ne0$. By H\"older's inequality and a fourth-moment bound, a function $w$ that is at least $1$
+in absolute value on a linearly independent set $T$ and vanishes outside it has $|T|\le3\|w\|_A^2$; hence the
+support of $f_{\mathbb{Z}}$ is $m$-arithmetically connected for $m>12M^4$. Lemma~\ref{lem:gs53} and Plancherel then
+give a subgroup $H$ with $|H|\ge c(M)\sum_x|f_{\mathbb{Z}}(x)|$ on one of whose cosets the average of $f$ is at
+least $c(M)$ in absolute value \cite[Proposition~5.1]{gs-gafa}.
+\item[(iii)] By induction on $t$, the rounding of an $\varepsilon(t)$-almost integer-valued $f$ with
+$\|f\|_A\le t/2$ is a function of membership in $k(t)$ cosets. For the inductive step, let $f_{\mathbb{Z}}\ne0$,
+take $H$ from (ii) and $W\supseteq H^\perp$ from (i), and write $f=\psi_Wf+(f-\psi_Wf)$. Both parts are almost
+integer-valued and their algebra norms add up to $\|f\|_A$. The part $\psi_Wf$ keeps the large average on the coset
+of $H$, so its rounding is not $0$ and $\|\psi_Wf\|_A\ge\frac12$. Either $f-\psi_Wf$ does not round to $0$ either,
+and both parts have algebra norm at most $\|f\|_A-\frac12$; or $f_{\mathbb{Z}}=(\psi_Wf)_{\mathbb{Z}}$ is constant
+on the cosets of $W^\perp$, and at most $2^k/c(M)$ of them meet its support \cite[Lemma~6.1 and \S6]{gs-gafa}.
+\end{enumerate}
+A $\{0,1\}$-valued function is its own rounding, which gives (a). For (b), the edge rule of direction $i$ is a
+$\{0,1\}$-valued function on $\mathbb{F}_2^{[n]\setminus\{i\}}$ whose Fourier coefficients are the
+$\widehat{G_i}(T)$ of Definition~\ref{def:rules}(e), and a coset of a subgroup is the solution set of the linear
+system given by a basis of the annihilator of the subgroup.
+
+\emph{Lemma~\ref{lem:gs53}.} The Lean proof follows Green and Sanders, except that it counts relations with
+character sums instead of pigeonholing on their length, proves the Balog--Szemer\'edi--Gowers theorem in an
+asymmetric form, and uses Ruzsa's theorem in place of their Proposition~4.1, as their \S4 allows. If
+$|A|<2^{m+1}$, the subgroup $\{0,a\}$ for any $a\in A$ will do. Otherwise, every $m$-tuple $x$ of elements of $A$
+satisfies a relation: some $S\subseteq\{1,\dots,m\}$ with $|S|\ge2$ has $\sum_{j\in S}x_j\in\{0\}\cup A$. If two
+entries coincide, take them; if the entries are distinct and dependent, take a vanishing subset sum, which has at
+least two terms because $0\notin A$; otherwise take the terms that sum to the further element of $A$ in their span.
+Let $N=2^{|\kappa|}$ and $\widehat A(r)=\sum_{a\in A}(-1)^{r\cdot a}$. For each $S$, at most $|A|^{m-1}$ tuples have
+$\sum_Sx=0$, and at most $|A|^{m-2}N^{-1}\sum_r|\widehat A(r)|^3$ have $\sum_Sx\in A$. Since there are fewer than
+$2^m$ sets $S$, this gives $\sum_r|\widehat A(r)|^3\ge N|A|^2/2^{m+1}$, and Cauchy--Schwarz with
+$\sum_r\widehat A(r)^2=N|A|$ and $\sum_r\widehat A(r)^4=N\,E(A)$ gives $E(A)\ge|A|^3/4^{m+1}$ for the additive
+energy $E(A)=\sum_d|\{a\in A:a+d\in A\}|^2$. With $\tau=2^{-2m-3}$, the sums $d$ with at least $\tau|A|$
+representations $d=a+b$ by elements of $A$ carry at least $\tau|A|^2$ of the ordered pairs of $A$. Dependent random
+choice in the bipartite graph of these popular sums, with the random vertex replaced by averaging, gives
+$A',B'\subseteq A$ with $|A'|\ge\tau^2|A|/12$ and $|B'|\ge\tau|A|/4$ such that any $a\in A'$ and $b\in B'$ are
+joined by at least $\tau^6|A|^2/6144$ paths $a-b_1-a_1-b$. Each path writes $a+b$ as the sum of the three popular
+sums $a+b_1$, $a_1+b_1$ and $a_1+b$, and counting the resulting sextuples of elements of $A$ gives
+$\tau^9|A'+B'|\le6144|A|$, the Balog--Szemer\'edi--Gowers theorem \cite[Proposition~12]{gowers} in asymmetric form.
+Ruzsa's analogue of Freiman's theorem \cite{ruzsa} is proved in a two-set form: if $|X+B|\le K|X|$ and
+$K^4|X|\le L|B|$, the span of $B$ has at most $2^LK^2|X|$ elements. Indeed, by the Pl\"unnecke--Ruzsa inequality,
+$|B+B|\le K^2|X|$ and $|B+B+B+B|\le K^4|X|\le L|B|$, so by Ruzsa's covering lemma (both from Mathlib) some $F$ with
+$|F|\le L$ has $B+B+B\subseteq F+(B+B)$, and by induction every subset sum of $B$ lies in $\mathrm{span}(F)+(B+B)$.
+With $X=A'$, $B=B'$, $K=73728\,\tau^{-11}$ and $L=\lceil4K^4/\tau\rceil$, the span $H$ of $B'$ satisfies
+$|A\cap H|\ge|B'|\ge\tau|A|/4$ and $|H|\le2^LK^2|A|$. Since $K$ and $L$ are $2^{O(m)}$, this gives the bounds
+stated after the lemma.
+
 \emph{Lemma~\ref{lem:rank}.} Over $\mathbb{F}_2$, $B+B^{\top}$ has zero diagonal and all off-diagonal entries
 equal to $1$, so it equals $J+I$. Rank is subadditive, because the range of $A+A'$ lies in the sum of the ranges.
 Since $I=(J+I)+J$ and $\operatorname{rank}J\le1$, this gives $d\le\operatorname{rank}(J+I)+1$. Finally,
@@ -920,16 +1044,23 @@ to the start, with no immediate backtracking, flip $i,j,i,j$ for some $i\ne j$.
 \subsection{The Lean statements}
 
 {\raggedright The modules are in \nolinkurl{lean/MathProofs/Erdos86/Barriers/}. \texttt{Cube} and \texttt{Seeds} hold the
-definitions and \texttt{Statements} states the claims of the notes as propositions. The other twenty-seven modules
+definitions and \texttt{Statements} states the claims of the notes as propositions. The other thirty-eight modules
 hold the proofs. Table~\ref{tab:barriers} gives the module of each Lean theorem. \texttt{AffineCounting},
 \texttt{TournamentCounting}, \texttt{BlockingSquares}, \texttt{CompleteBlocks} and \texttt{BlockAffine} hold the
 counting lemmas of Theorems~\ref{thm:affine} and~\ref{thm:blockaffine}. \texttt{SquareFreeAffine},
 \texttt{OutCliques} and \texttt{AffineVariance}, which build on \texttt{BlockingSquares} and
 \texttt{CompleteBlocks}, hold those of Theorems~\ref{thm:sqfree0} and~\ref{thm:sqfree}. \texttt{OrderedRamsey},
 \texttt{QuadraticBias}, \texttt{HeavyDirections} and \texttt{Supersaturation} hold the Ramsey, bias, heavy-direction
-and supersaturation lemmas of Theorems~\ref{thm:forms} and~\ref{thm:cosets}. All thirty modules are imported by
+and supersaturation lemmas of Theorems~\ref{thm:forms} and~\ref{thm:cosets}. In the namespace
+\texttt{GreenSanders}, \texttt{WalshFourier} holds the Fourier analysis on $\mathbb{F}_2^\kappa$;
+\texttt{AlmostInteger}, \texttt{SubgroupConcentration} and \texttt{GreenSandersTheorem} follow Sections~3, 5 and~6
+of \cite{gs-gafa} to Proposition~\ref{prop:gsbool}(a); and \texttt{PathsOfLengthThree},
+\texttt{BalogSzemerediGowers}, \texttt{ArithEnergy}, \texttt{RuzsaSpan} and \texttt{ArithConcentration} prove
+Lemma~\ref{lem:gs53}. \texttt{SpectralConditional} and \texttt{GreenSandersSlices} reduce
+Theorem~\ref{thm:spectral} to Lemma~\ref{lem:gs53}, and \texttt{SpectralTheorem} completes the proof. All
+forty-one modules are imported by
 \nolinkurl{lean/Main.lean}, so the default build target compiles them; that is the target the repository's
-continuous-integration workflow builds. In the listings below, \texttt{n : $\mathbb{N}$} is an implicit variable, and
+continuous-integration workflow builds. In the listings below, \texttt{n~:~$\mathbb{N}$} is an implicit variable, and
 the Unicode symbols of the source are typeset as the corresponding mathematical symbols. Everything else is
 verbatim. The definitions behind Definition~\ref{def:seeds} are:\par}
 \begin{leancode}
@@ -1023,12 +1154,12 @@ noncomputable def algebraNorm (G : Finset (Fin n \TIMES{} Finset (Fin n)))
 \iind (i : Fin n) : \RR{} :=
 \ind \SUM{} S \IN{} (univ.erase i).powerset, |fourierCoeff G i S|
 \end{leancode}
-The propositions of \texttt{Statements} that this note proves are the following. Here \texttt{IsGreatest s a}
-means that \texttt{a} belongs to \texttt{s} and bounds it from above, and \texttt{2 \caret{} (n + 1) / 3} is
-natural-number division, that is, $\lfloor2^{n+1}/3\rfloor$. In the inequalities, natural numbers such as
-\texttt{n} and \texttt{K} are cast to $\mathbb{R}$, so \texttt{67~/~n} and \texttt{1~/~K} are real divisions, and
-\texttt{\caret{}} with a real exponent is Mathlib's real power \texttt{Real.rpow}. \texttt{Real.logb 2} is the
-binary logarithm and \texttt{Real.log} the natural one.
+{\raggedright The propositions of \texttt{Statements}, all of which this note proves, are the following. Here
+\texttt{IsGreatest s a} means that \texttt{a} belongs to \texttt{s} and bounds it from above, and
+\texttt{2 \caret{} (n + 1) / 3} is natural-number division, that is, $\lfloor2^{n+1}/3\rfloor$. In the inequalities,
+natural numbers such as \texttt{n} and \texttt{K} are cast to $\mathbb{R}$, so \texttt{67~/~n} and \texttt{1~/~K}
+are real divisions, and \texttt{\caret{}} with a real exponent is Mathlib's real power \texttt{Real.rpow}.
+\texttt{Real.logb 2} is the binary logarithm and \texttt{Real.log} the natural one.\par}
 \begin{leancode}
 def Theorem1 : Prop :=
 \ind \FA{} (n : \NN{}) (a : Fin n \TO{} Fin n \TO{} ZMod 2) (b : Fin n \TO{} ZMod 2),
@@ -1163,6 +1294,26 @@ def Theorem7\_approximate : Prop :=
 \iind\ind atTop (nhds 0) \TO{}
 \iind \FA{} \EPS{} : \RR{}, 0 < \EPS{} \TO{} \FAF{} t in atTop, density (G t) \LE{} 1 / 2 + \EPS{}
 \vspace{3pt}
+def Spectral\_main : Prop :=
+\ind \FA{} (M \ETA{} : \RR{}), 0 < \ETA{} \TO{} \EX{} C : \NN{},
+\iind \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))),
+\iind\ind G \SUB{} cubeEdges n \TO{} SquareFree G \TO{}
+\iind\ind (univ.filter (fun i : Fin n => (1 / 2 + \ETA{}) * 2 \caret{} (n - 1) \LE{}
+\iind\iind (dirCount G i : \RR{}) \AND{} algebraNorm G i \LE{} M)).card \LE{} C
+\vspace{3pt}
+def Spectral\_bounded : Prop :=
+\ind \FA{} (dim : \NN{} \TO{} \NN{}) (G : \FA{} t, Finset (Fin (dim t) \TIMES{} Finset (Fin (dim t)))) (M : \RR{}),
+\iind Tendsto dim atTop atTop \TO{}
+\iind (\FA{} t, G t \SUB{} cubeEdges (dim t) \AND{} SquareFree (G t) \AND{}
+\iind\ind \FA{} i, algebraNorm (G t) i \LE{} M) \TO{}
+\iind \FA{} \EPS{} : \RR{}, 0 < \EPS{} \TO{} \FAF{} t in atTop, density (G t) \LE{} 1 / 2 + \EPS{}
+\vspace{3pt}
+def Spectral\_linear : Prop :=
+\ind \FA{} (M \EPS{} : \RR{}), 0 < \EPS{} \TO{} \EPS{} < 1 / 2 \TO{} \EX{} N : \NN{},
+\iind \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))),
+\iind N \LE{} n \TO{} G \SUB{} cubeEdges n \TO{} SquareFree G \TO{} 1 / 2 + \EPS{} \LE{} density G \TO{}
+\iind \EPS{} / 2 * n \LE{} ((univ.filter (fun i : Fin n => M < algebraNorm G i)).card : \RR{})
+\vspace{3pt}
 def Spectral\_cosets : Prop :=
 \ind \FA{} (k : \NN{}) (\ETA{} : \RR{}), 0 < \ETA{} \TO{} \EX{} C : \NN{},
 \iind \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))),
@@ -1193,6 +1344,9 @@ theorem quadratic\_barrier : Theorem7\_quadratic
 theorem quadratic\_rate : Theorem7\_quadraticRate
 theorem quadratic\_approximate : Theorem7\_approximate
 theorem spectral\_cosets : Spectral\_cosets
+theorem spectral\_main : Spectral\_main
+theorem spectral\_bounded : Spectral\_bounded
+theorem spectral\_linear : Spectral\_linear
 \vspace{3pt}
 def toGraph (E : Finset (Fin n \TIMES{} Finset (Fin n))) : SimpleGraph (Finset (Fin n)) :=
 \ind SimpleGraph.fromRel (fun u v => \EX{} e \IN{} E, u = e.2 \AND{} v = insert e.1 e.2)
@@ -1227,6 +1381,73 @@ theorem tournament\_rank\_ge \{\IOTA{} : Type*\} [Fintype \IOTA{}] [DecidableEq 
 theorem induced\_tournament\_rank\_ge \{n : \NN{}\} (a : Fin n \TO{} Fin n \TO{} ZMod 2)
 \iind (ha : IsTournament a) (S : Finset (Fin n)) :
 \iind S.card - 1 \LE{} 2 * (Matrix.of fun j k : S => a j k).rank
+\end{leancode}
+
+{\raggedright Proposition~\ref{prop:gsbool}(a) and Lemma~\ref{lem:gs53} are stated in the namespace
+\texttt{GreenSanders}, on the type \texttt{V \IOTA{}} of functions from a finite type \texttt{\IOTA{}} to
+$\mathbb{F}_2$; here \texttt{\IOTA{}~:~Type} is an implicit variable with \texttt{[Fintype \IOTA{}]} and, where
+needed, \texttt{[DecidableEq \IOTA{}]}. \texttt{fhat f r} and \texttt{anorm f} are $\widehat f(r)$ and $\|f\|_A$. A
+\texttt{Sub \IOTA{}} is a subgroup of \texttt{V \IOTA{}}, given by its finite carrier; closure under negation is
+automatic over $\mathbb{F}_2$. \texttt{spanSub T} is the subgroup of subset sums of \texttt{T}; its two remaining
+fields are proofs and are omitted below.\par}
+\begin{leancode}
+abbrev V (\IOTA{} : Type) := \IOTA{} \TO{} ZMod 2
+\vspace{3pt}
+def dot (r x : V \IOTA{}) : ZMod 2 := \SUM{} i, r i * x i
+\vspace{3pt}
+def sgn (a : ZMod 2) : \RR{} := if a = 0 then 1 else -1
+\vspace{3pt}
+def chi (r x : V \IOTA{}) : \RR{} := sgn (dot r x)
+\vspace{3pt}
+noncomputable def fhat (f : V \IOTA{} \TO{} \RR{}) (r : V \IOTA{}) : \RR{} :=
+\ind (\SUM{} x, f x * chi r x) / Fintype.card (V \IOTA{})
+\vspace{3pt}
+noncomputable def anorm (f : V \IOTA{} \TO{} \RR{}) : \RR{} := \SUM{} r, |fhat f r|
+\vspace{3pt}
+structure Sub (\IOTA{} : Type) [Fintype \IOTA{}] [DecidableEq \IOTA{}] where
+\ind carrier : Finset (V \IOTA{})
+\ind zero\_mem : (0 : V \IOTA{}) \IN{} carrier
+\ind add\_mem : \FA{} x \IN{} carrier, \FA{} y \IN{} carrier, x + y \IN{} carrier
+\vspace{3pt}
+def IsCoset (C : Finset (V \IOTA{})) : Prop :=
+\ind \EX{} (H : Sub \IOTA{}) (y : V \IOTA{}), \FA{} x, x \IN{} C \IFF{} x + y \IN{} H.carrier
+\vspace{3pt}
+def CosetDetermined \{\BETA{} : Type\} (k : \NN{}) (F : V \IOTA{} \TO{} \BETA{}) : Prop :=
+\ind \EX{} \CALC{} : Finset (Finset (V \IOTA{})), \CALC{}.card \LE{} k \AND{} (\FA{} C \IN{} \CALC{}, IsCoset C) \AND{}
+\iind \FA{} x x', (\FA{} C \IN{} \CALC{}, x \IN{} C \IFF{} x' \IN{} C) \TO{} F x = F x'
+\vspace{3pt}
+def IndepF2 (T : Finset (V \IOTA{})) : Prop := \FA{} S \SUB{} T, S.Nonempty \TO{} \SUM{} x \IN{} S, x \NE{} 0
+\vspace{3pt}
+def spanSub (T : Finset (V \IOTA{})) : Sub \IOTA{} where
+\ind carrier := T.powerset.image fun S => \SUM{} x \IN{} S, x
+\vspace{3pt}
+def IsArithConnected (m : \NN{}) (A : Finset (V \IOTA{})) : Prop :=
+\ind \FA{} T \SUB{} A, T.card = m \TO{}
+\iind \NOT{} IndepF2 T \OR{} \EX{} a \IN{} A, a \NIN{} T \AND{} a \IN{} (spanSub T).carrier
+\vspace{3pt}
+def ArithConnectedConcentration : Prop :=
+\ind \FA{} m : \NN{}, \EX{} c : \RR{}, 0 < c \AND{}
+\iind \FA{} (\KAPPA{} : Type) [Fintype \KAPPA{}] [DecidableEq \KAPPA{}] (A : Finset (V \KAPPA{})),
+\iind\ind A.Nonempty \TO{} (0 : V \KAPPA{}) \NIN{} A \TO{} IsArithConnected m A \TO{}
+\iind\ind \EX{} H : Sub \KAPPA{}, c * A.card \LE{} (A \CAP{} H.carrier).card \AND{}
+\iind\iind c * H.carrier.card \LE{} (A \CAP{} H.carrier).card
+\vspace{3pt}
+theorem arithConnectedConcentration : ArithConnectedConcentration
+\end{leancode}
+{\raggedright Proposition~\ref{prop:gsbool}(a) is proved outside the namespace, and part~(b) is the proposition
+\texttt{GreenSandersDir} of \texttt{SpectralConditional}:\par}
+\begin{leancode}
+theorem GreenSanders.cosetDetermined\_of\_anorm\_le (M : \RR{}) :
+\iind \EX{} k : \NN{}, \FA{} (\KAPPA{} : Type) [Fintype \KAPPA{}] [DecidableEq \KAPPA{}]
+\iind\ind (f : GreenSanders.V \KAPPA{} \TO{} \RR{}),
+\iind\ind (\FA{} x, f x = 0 \OR{} f x = 1) \TO{} GreenSanders.anorm f \LE{} M \TO{}
+\iind\ind GreenSanders.CosetDetermined k f
+\vspace{3pt}
+def GreenSandersDir : Prop :=
+\ind \FA{} M : \RR{}, \EX{} k : \NN{}, \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))) (i : Fin n),
+\iind algebraNorm G i \LE{} M \TO{} DirFunOfCosets G k i
+\vspace{3pt}
+theorem greenSandersDir : GreenSandersDir
 \end{leancode}
 
 \subsection{Verification}\label{sec:barrier-verify}
@@ -1308,6 +1529,29 @@ declaration. The audit file also checks that each new theorem has the correspond
 above and set no options. \texttt{leanchecker} replays each of them and exits 0.
 \end{itemize}
 
+\paragraph{Fifth revision.}{\raggedright The modules \texttt{WalshFourier}, \texttt{AlmostInteger},
+\texttt{SubgroupConcentration}, \texttt{GreenSandersTheorem}, \texttt{GreenSandersSlices},
+\texttt{PathsOfLengthThree}, \texttt{BalogSzemerediGowers}, \texttt{ArithEnergy}, \texttt{RuzsaSpan},
+\texttt{ArithConcentration} and \texttt{SpectralTheorem} were added later the same day, in commits
+\texttt{839aa5f8e}, \texttt{fab0e7fbe} and \texttt{9a21689ad}, which also updated the documentation of
+\texttt{SpectralConditional}; \S16 of \texttt{VERIFY-293.md} records their checks. \texttt{Statements.lean} and
+\texttt{Seeds.lean} are unchanged, so \texttt{spectral\_main}, \texttt{spectral\_bounded} and
+\texttt{spectral\_linear} prove \texttt{Spectral\_main}, \texttt{Spectral\_bounded} and \texttt{Spectral\_linear}
+exactly as they were stated before the proofs were written. With them, every proposition of \texttt{Statements} is
+proved.\par}
+\begin{itemize}\raggedright
+\item \textbf{Builds.} The build products of the eleven new modules and of \texttt{SpectralConditional} were
+deleted. Then \texttt{lake build} compiled each of the twelve from source, in dependency order (exit 0 each), and
+the default target exited 0. Each of the twelve also compiles with warnings treated as errors.
+\item \textbf{Axioms.} The audit was extended to all forty-one modules. For each of the $130$ theorems whose axioms
+it prints, among them the six new theorems of Table~\ref{tab:barriers}, \texttt{\#print axioms} reports exactly
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A sweep of all $1387$ constants of the
+forty-one modules finds no other axiom and no \texttt{axiom}, \texttt{opaque}, \texttt{unsafe} or \texttt{partial}
+declaration. The audit file also checks that each new theorem has the corresponding proposition as its type.
+\item \textbf{Source scan and kernel replay.} The twelve new and changed modules contain none of the tokens listed
+above and set no options. \texttt{leanchecker} replays each of them and exits 0.
+\end{itemize}
+
 \begin{table}[ht]
 \centering
 \small
@@ -1336,21 +1580,22 @@ Lean theorem & Result & Module\\
 \texttt{weightBlocks\_approximate} & Theorem~\ref{thm:blocks}(b) & \texttt{WeightBlocksDensity}\\
 \texttt{weightBlocks\_singleBlockExact} & Theorem~\ref{thm:blocks}(c) & \texttt{WeightBlocksExact}\\
 \texttt{spectral\_cosets} & Theorem~\ref{thm:cosets} & \texttt{SpectralCosets}\\
+\texttt{spectral\_main} & Theorem~\ref{thm:spectral}(a) & \texttt{SpectralTheorem}\\
+\texttt{spectral\_bounded} & Theorem~\ref{thm:spectral}(b) & \texttt{SpectralTheorem}\\
+\texttt{spectral\_linear} & Theorem~\ref{thm:spectral}(c) & \texttt{SpectralTheorem}\\
+\texttt{cosetDetermined\_of\_anorm\_le}$^*$ & Proposition~\ref{prop:gsbool}(a) & \texttt{SpectralTheorem}\\
+\texttt{greenSandersDir} & Proposition~\ref{prop:gsbool}(b) & \texttt{SpectralTheorem}\\
+\texttt{arithConnectedConcentration}$^*$ & Lemma~\ref{lem:gs53} & \texttt{ArithConcentration}\\
 \texttt{tournament\_add\_transpose} & Lemma~\ref{lem:rank}, $B+B^{\top}=J+I$ & \texttt{TournamentRank}\\
 \texttt{rank\_allOnes\_add\_one\_ge} & Lemma~\ref{lem:rank}, $\operatorname{rank}(J+I)\ge d-1$ & \texttt{TournamentRank}\\
 \texttt{tournament\_rank\_ge} & Lemma~\ref{lem:rank}, $2\operatorname{rank}B\ge d-1$ & \texttt{TournamentRank}\\
 \texttt{induced\_tournament\_rank\_ge} & Lemma~\ref{lem:rank}, induced tournament & \texttt{TournamentRank}\\
 \texttt{cubeGraph\_adj\_iff} & Proposition~\ref{prop:bridge}(a) & \texttt{C4Free}\\
 \texttt{squareFree\_iff\_cycleGraph\_free} & Proposition~\ref{prop:bridge}(b) & \texttt{C4Free}\\
-\midrule
-\texttt{spectral\_main\_of\_greenSanders} & Proposition~\ref{prop:gs}(a) & \texttt{SpectralConditional}\\
-\texttt{spectral\_bounded\_of\_main} & Proposition~\ref{prop:gs}(b) & \texttt{SpectralConditional}\\
-\texttt{spectral\_linear\_of\_main} & Proposition~\ref{prop:gs}(c) & \texttt{SpectralConditional}\\
 \bottomrule
 \end{tabular}
 \caption{The Lean theorems behind Section~\ref{sec:barriers}. For each of them, \texttt{\#print axioms} reports
-\texttt{[propext, Classical.choice, Quot.sound]}. The last three are the conditional reductions of
-Proposition~\ref{prop:gs}; their hypotheses are not proved.}
+\texttt{[propext, Classical.choice, Quot.sound]}. The names marked $^*$ are in the namespace \texttt{GreenSanders}.}
 \label{tab:barriers}
 \end{table}
 
@@ -1358,92 +1603,35 @@ Proposition~\ref{prop:gs}; their hypotheses are not proved.}
 definitions used in the statements: finite sets, real numbers with their square roots, absolute values, logarithms
 and real powers, filters and limits, simple graphs, $\mathbb{F}_2$ as \texttt{ZMod 2}, equivalences, and matrices
 with their rank. The reading of the listed Lean definitions as Definitions~\ref{def:seeds} and~\ref{def:rules},
-Theorems~\ref{thm:layer}--\ref{thm:cosets}, Lemma~\ref{lem:rank} and Propositions~\ref{prop:bridge}
-and~\ref{prop:gs} is a direct transcription, checked by hand.
+Theorems~\ref{thm:layer}--\ref{thm:spectral}, Propositions~\ref{prop:gsbool} and~\ref{prop:bridge} and
+Lemmas~\ref{lem:gs53} and~\ref{lem:rank} is a direct transcription, checked by hand; \S16.3 of
+\texttt{VERIFY-293.md} compares Proposition~\ref{prop:gsbool} and Lemma~\ref{lem:gs53} with the statements of Green
+and Sanders, quoted verbatim.
 
-\subsection{Claims stated in Lean but not proved}\label{sec:open}
+\subsection{What is not formalized}\label{sec:open}
 
-\texttt{Statements} states three further claims of \texttt{SPECTRAL.md} as Lean propositions:
-\begin{itemize}\raggedright
-\item \texttt{Spectral\_main}: for fixed $M$ and $\eta>0$, at most $C(M,\eta)$ directions $i$ of a square-free
-$G\subseteq Q_n$ satisfy $|G_i|\ge(\frac12+\eta)2^{n-1}$ and $\|G_i\|_A\le M$;
-\item \texttt{Spectral\_bounded}: if $n_t\to\infty$ and all edge rules of the square-free graphs
-$G_t\subseteq Q_{n_t}$ have algebra norm at most $M$, then for every $\varepsilon>0$, eventually
-$\rho(G_t)\le\frac12+\varepsilon$;
-\item \texttt{Spectral\_linear}: for fixed $M$ and $0<\varepsilon<\frac12$, every square-free $G\subseteq Q_n$ with
-$n$ large enough and $\rho(G)\ge\frac12+\varepsilon$ has at least $\frac\varepsilon2n$ directions $i$ with
-$\|G_i\|_A>M$.
-\end{itemize}
-None of them is proved, and none is claimed here. They rest on the quantitative idempotent theorem
-of Green and Sanders \cite{gs-annals,gs-gafa}, which is not in Mathlib. \texttt{SPECTRAL.md} uses it in the
-following form, which we call (GS): for every $M$ there is $k(M)$ such that, for every $n$, every $G\subseteq Q_n$
-and every direction $i$ with $\|G_i\|_A\le M$, the edge rule of $i$ is a Boolean function of membership in $k(M)$
-affine cosets. (By their theorem, a Boolean function of algebra norm at most $M$ is a signed sum of boundedly many
-indicator functions of cosets, and so a function of their membership bits.) Lean proves the reduction of the three
-claims to (GS):
-
-\begin{proposition}[conditional on (GS)]\label{prop:gs}
-\begin{enumerate}
-\item[(a)] (GS) implies \texttt{Spectral\_main}.
-\item[(b)] \texttt{Spectral\_main} implies \texttt{Spectral\_bounded}.
-\item[(c)] \texttt{Spectral\_main} implies \texttt{Spectral\_linear}.
-\end{enumerate}
-\end{proposition}
-
-Part~(a) follows from Theorem~\ref{thm:cosets}. For (b), every direction with at least
-$(\frac12+\frac\varepsilon2)2^{n-1}$ edges is counted by \texttt{Spectral\_main}, so
-$\rho(G)\le\frac12+\frac\varepsilon2+C/n$. For (c), density $\frac12+\varepsilon$ forces at least
-$\frac{3\varepsilon}4n$ directions with at least $(\frac12+\frac\varepsilon4)2^{n-1}$ edges, and at most
-$C(M,\frac\varepsilon4)\le\frac\varepsilon4n$ of them have algebra norm at most $M$. In Lean, (GS) is the proposition
-\texttt{GreenSandersDir} of the module \texttt{SpectralConditional}. It is neither an axiom nor one of the
-\texttt{Statements} propositions: it occurs only as the explicit hypothesis of the theorem for (a). This note proves
-Proposition~\ref{prop:gs}, but neither (GS) nor the three claims:
-\begin{leancode}
-def Spectral\_main : Prop :=
-\ind \FA{} (M \ETA{} : \RR{}), 0 < \ETA{} \TO{} \EX{} C : \NN{},
-\iind \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))),
-\iind\ind G \SUB{} cubeEdges n \TO{} SquareFree G \TO{}
-\iind\ind (univ.filter (fun i : Fin n => (1 / 2 + \ETA{}) * 2 \caret{} (n - 1) \LE{}
-\iind\iind (dirCount G i : \RR{}) \AND{} algebraNorm G i \LE{} M)).card \LE{} C
-\vspace{3pt}
-def Spectral\_bounded : Prop :=
-\ind \FA{} (dim : \NN{} \TO{} \NN{}) (G : \FA{} t, Finset (Fin (dim t) \TIMES{} Finset (Fin (dim t)))) (M : \RR{}),
-\iind Tendsto dim atTop atTop \TO{}
-\iind (\FA{} t, G t \SUB{} cubeEdges (dim t) \AND{} SquareFree (G t) \AND{}
-\iind\ind \FA{} i, algebraNorm (G t) i \LE{} M) \TO{}
-\iind \FA{} \EPS{} : \RR{}, 0 < \EPS{} \TO{} \FAF{} t in atTop, density (G t) \LE{} 1 / 2 + \EPS{}
-\vspace{3pt}
-def Spectral\_linear : Prop :=
-\ind \FA{} (M \EPS{} : \RR{}), 0 < \EPS{} \TO{} \EPS{} < 1 / 2 \TO{} \EX{} N : \NN{},
-\iind \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))),
-\iind N \LE{} n \TO{} G \SUB{} cubeEdges n \TO{} SquareFree G \TO{} 1 / 2 + \EPS{} \LE{} density G \TO{}
-\iind \EPS{} / 2 * n \LE{} ((univ.filter (fun i : Fin n => M < algebraNorm G i)).card : \RR{})
-\vspace{3pt}
-def GreenSandersDir : Prop :=
-\ind \FA{} M : \RR{}, \EX{} k : \NN{}, \FA{} (n : \NN{}) (G : Finset (Fin n \TIMES{} Finset (Fin n))) (i : Fin n),
-\iind algebraNorm G i \LE{} M \TO{} DirFunOfCosets G k i
-\vspace{3pt}
-theorem spectral\_main\_of\_greenSanders (hGS : GreenSandersDir) : Spectral\_main
-theorem spectral\_bounded\_of\_main (hmain : Spectral\_main) : Spectral\_bounded
-theorem spectral\_linear\_of\_main (hmain : Spectral\_main) : Spectral\_linear
-\end{leancode}
-The finite claims of the pull request about hypothetical $683$-edge subgraphs of $\Q$ are not stated in Lean.
+With Theorem~\ref{thm:spectral}, every proposition of \texttt{Statements} is proved. The finite claims of the pull
+request about hypothetical $683$-edge subgraphs of $\Q$ are not stated in Lean and are not claimed here; they are
+steps of a case analysis whose proofs in the pull request rest on computer searches, and \S16.8 of
+\texttt{VERIFY-293.md} records why they were not formalized in this revision. The explicit bounds of Green and
+Sanders are not formalized either: Proposition~\ref{prop:gsbool} and Lemma~\ref{lem:gs53} are proved in qualitative
+form.
 
 \section{Scope}\label{sec:scope}
 
 This note proves two things. First, it proves the existence of three explicit, pairwise non-isomorphic,
 non-odd-square $C_4$-free subgraphs of $\Q$ with $682$ edges, with the properties stated in
-Theorems~\ref{thm:base} and~\ref{thm:variants}. Second, it proves the nine barrier theorems of
-Section~\ref{sec:barriers} (Theorems~\ref{thm:layer}--\ref{thm:cosets}), Lemma~\ref{lem:rank} and
-Proposition~\ref{prop:bridge}, in every dimension, and the conditional Proposition~\ref{prop:gs}. It does
+Theorems~\ref{thm:base} and~\ref{thm:variants}. Second, it proves the ten barrier theorems of
+Section~\ref{sec:barriers} (Theorems~\ref{thm:layer}--\ref{thm:spectral}), Propositions~\ref{prop:gsbool}
+and~\ref{prop:bridge} and Lemmas~\ref{lem:gs53} and~\ref{lem:rank}, in every dimension. It does
 \emph{not} decide whether $\ex(\Q,C_4)$ is $682$ or $683$, and it proves no upper bound on $\ex(\Q,C_4)$. It does not
 settle the asymptotic question of Erd\H{o}s \#86. The barriers concern special graphs, not general $C_4$-free graphs:
 graphs that are close to an alternating-layer seed, to the affine seed of a tournament, to a block-affine seed, to
 a square-free affine seed with $o(n)$ identically empty directions, to a block Hamming-weight description or to a
 graph with quadratic edge rules; graphs that contain the affine seed of a transitive tournament; graphs whose edge
-rules are Boolean functions of boundedly many linear forms; and directions whose edge rules are Boolean functions of
-membership in boundedly many affine cosets. The claims listed in Section~\ref{sec:open}, the statement (GS) and the
-finite $683$-edge exclusions of pull request \#293 are not claimed.
+rules are Boolean functions of boundedly many linear forms or have bounded algebra norm; and directions whose edge
+rules are Boolean functions of membership in boundedly many affine cosets or have bounded algebra norm. The finite
+$683$-edge exclusions of pull request \#293 are not claimed (Section~\ref{sec:open}).
 The note does not claim that the graphs of Section~\ref{sec:results} are the first non-odd-square $682$-edge
 examples. It makes no priority claim for the barrier theorems, which come from the research notes of the pull
 request.
@@ -1468,6 +1656,14 @@ Math.\ (2) 168 (2008), 1025--1054.
 B.~Green and T.~Sanders, \emph{Boolean functions with small spectral norm}, Geom.\ Funct.\ Anal.\ 18 (2008),
 144--162; arXiv:math/0605524.
 
+\bibitem{gowers}
+W.~T. Gowers, \emph{A new proof of Szemer\'edi's theorem for arithmetic progressions of length four}, Geom.\
+Funct.\ Anal.\ 8 (1998), 529--551.
+
+\bibitem{ruzsa}
+I.~Z. Ruzsa, \emph{An analog of Freiman's theorem in groups}, in: Structure theory of set addition, Ast\'erisque
+258 (1999), 323--326.
+
 \bibitem{lean4}
 L.~de Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: Automated Deduction --
 CADE 28, Lecture Notes in Computer Science 12699, Springer, 2021, 625--635.
@@ -1477,6 +1673,7 @@ The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of 
 Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020, 367--381.
 \end{thebibliography}
 
+\clearpage
 \appendix
 \section{The mask table of \texorpdfstring{$G$}{G}}\label{app:masks}
 

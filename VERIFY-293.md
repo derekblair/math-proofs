@@ -23,12 +23,13 @@
 | 2026-12-10 | `math-formalize2-293` | **PARTIAL.** PROOF.md Theorem 2 (the exact extension optimum for the transitive seed) is now proved against its unchanged statement, so 8 of the 24 headline statements are proved. The rank step of Theorem 1 (`B + Bᵀ = J + I`, rank at least `d − 1`, `2·rank B ≥ d − 1`) is proved as a standalone lemma; Theorem 1 itself is not. 16 statements (PROOF.md Theorems 1, 4–7; SPECTRAL.md) and the 33 finite Q8 paragraphs remain without Lean proof. Record: §13. |
 | 2026-12-10 | `math-formalize3-293` | **PARTIAL.** PROOF.md Theorem 1 (stability of the affine odd-square seed of any tournament) and all three claims of Theorem 4 (block-affine seeds: no deletions, the explicit bound, and the rate, with `C = 70`) are now proved against their unchanged statements, so 12 of the 24 headline statements are proved. The proofs replace the notes' sorted-outdegree estimates by a Kraft-type inequality and a quadratic mass bound, reach smaller constants, and then weaken them to the stated ones. 12 statements (the unnumbered theorem and Theorems 6–7 of PROOF.md; SPECTRAL.md) and the 33 finite Q8 paragraphs remain without Lean proof. Record: §14. |
 | 2026-12-10 | `math-formalize4-293` | **PARTIAL.** After a conflict-free merge of `master` (`1847c25b3`), the unnumbered theorem and Theorem 6 of PROOF.md (square-free affine seeds, 3 propositions), all five claims of Theorem 7 (edge rules that are Boolean functions of boundedly many linear forms, and quadratic edge rules, with `c = 9` and `C = 2`) and the coset form of SPECTRAL.md (`Spectral_cosets`) are now proved against their unchanged statements, so 21 of the 24 headline statements are proved. The other three SPECTRAL.md claims (`Spectral_main`, `Spectral_bounded`, `Spectral_linear`) are proved only from an explicit hypothesis, `GreenSandersDir`, a consequence of the Green–Sanders quantitative idempotent theorem, which is not in Mathlib. Those three claims and the 33 finite Q8 paragraphs remain without unconditional Lean proof. Record: §15. |
+| 2026-12-10 | `math-formalize5-293` | **PASS (headline).** `GreenSandersDir` is now proved without hypothesis, by Lean proofs of the qualitative theorem of Green and Sanders on Boolean functions with small spectral norm (their §§3, 5 and 6) and of their Lemma 5.3, with Ruzsa's analogue of Freiman's theorem in place of their Proposition 4.1. So `Spectral_main`, `Spectral_bounded` and `Spectral_linear` are proved against their unchanged statements, and all 24 headline statements are proved, on the three standard axioms only. The PR's headline (affine, quadratic and Fourier construction barriers) is proved in Lean. The 33 finite Q8 paragraphs remain without Lean statement or proof; they are not part of the title claim, and the paper does not claim them. Record: §16. |
 
 ## Original verdict (`math-verify-293`, 2026-12-09): **FAIL (headline)**. The Lean-verified component passes at its own scope, and the paper PDF is made at that scope.
 
 > *Status note, 2026-12-10.* This section is the verify lane's verdict on the PR as submitted, kept as written. The
-> formalize lane has since added Lean statements of the headline claims and proofs of some of them. See the verdict
-> history above, §12, §13, §14 and §15.
+> formalize lane has since added Lean statements of the headline claims and, by §16, proofs of all of them. See the
+> verdict history above, §12, §13, §14, §15 and §16.
 
 The merge bar is "Lean proof verified + paper PDF made". For PR #293 it is **not met at the headline**: no Lean
 statement in the PR expresses the title result or any of the 34 claim paragraphs of the PR description. The PR
@@ -104,6 +105,10 @@ directions.
 > `linearForms_barrier`, `linearForms_constantGrowth`, `quadratic_barrier`, `quadratic_rate` and
 > `quadratic_approximate`. Of the `SPECTRAL.md` row, the coset form is proved (`spectral_cosets`). The algebra-norm
 > claims are proved only from the hypothesis `GreenSandersDir` (§15.8).
+>
+> *Update, 2026-12-10 (§16).* The algebra-norm claims of the `SPECTRAL.md` row are now proved as well:
+> `spectral_main`, `spectral_bounded` and `spectral_linear`, with `GreenSandersDir` proved (`greenSandersDir`). Every
+> row of this table is now proved.
 
 ### 1.2 Finite Q8 (682 vs 683) claim paragraphs of the PR body
 
@@ -193,6 +198,8 @@ unlike a separately checked 682-edge certificate, are not Lean-formalized."
 * *Update, 2026-12-10 (§15).* 21 of the 24 are now proved: `Theorem5`, `Theorem6`, `Theorem6_particular`, the five
   `Theorem7` propositions and `Spectral_cosets` were added. `Spectral_main`, `Spectral_bounded` and
   `Spectral_linear` are proved only from the hypothesis `GreenSandersDir`.
+* *Update, 2026-12-10 (§16).* All 24 are now proved: `Spectral_main`, `Spectral_bounded` and `Spectral_linear` were
+  added, with `GreenSandersDir` proved. The finite claims of §1.2 are still not stated in Lean.
 
 ### 2.2 Component: Lean statements vs. the §1.3 claims: **PASS (scoped)**
 
@@ -650,6 +657,10 @@ The CI log of `47481074930` contains the same seven `depends on axioms` lines, t
 >
 > *Update, 2026-12-10 (§15.7).* A fourth revision adds the unnumbered theorem and Theorems 6 and 7 of PROOF.md, the
 > coset form of SPECTRAL.md, and the conditional reduction of its other claims. It has 26 pages.
+>
+> *Update, 2026-12-10 (§16.7).* A fifth revision adds the algebra-norm form of SPECTRAL.md, the qualitative theorem
+> of Green and Sanders and their Lemma 5.3, all proved in Lean, in place of the conditional reduction. It has 30
+> pages.
 
 The PR contained no paper (`*.tex`/`*.pdf`/`*.bib`), so a new one was written.
 
@@ -753,7 +764,8 @@ $ sha256sum paper.tex paper.pdf
 
 ## 9. Changes made by this lane
 
-> *Note.* This section describes the verify lane. The formalize lanes did change Lean files; see §12.2, §13.2, §14.2 and §15.2.
+> *Note.* This section describes the verify lane. The formalize lanes did change Lean files; see §12.2, §13.2,
+> §14.2, §15.2 and §16.2.
 
 * **Files added (only these three):**
   * `VERIFY-293.md` (this file);
@@ -802,6 +814,9 @@ $ sha256sum paper.tex paper.pdf
 > *Update, 2026-12-10 (§15).* The unnumbered theorem and Theorems 6 and 7 of PROOF.md and the coset form of
 > SPECTRAL.md are now proved as well. The other SPECTRAL.md claims are proved only from the hypothesis
 > `GreenSandersDir`.
+>
+> *Update, 2026-12-10 (§16).* The other SPECTRAL.md claims are now proved as well, so every barrier theorem of §1.1
+> is proved. The finite 683-edge exclusions of §1.2 are still not verified (§16.8).
 
 * The asymptotic barrier theorems (§1.1) and the finite 683-edge exclusions (§1.2) were read as stated but not
   re-proved or replayed. They have no Lean artifacts, so they cannot meet the Lean bar either way.
@@ -817,8 +832,10 @@ $ sha256sum paper.tex paper.pdf
 > the first tranche. A third tranche, `math-formalize3-293`, has since proved `Theorem1` and the three `Theorem4`
 > propositions; §14 records it, and §14.8 superseded §13.8. A fourth tranche, `math-formalize4-293`, has since proved
 > `Theorem5`, `Theorem6`, `Theorem6_particular`, the five `Theorem7` propositions and `Spectral_cosets`, and proved
-> the other three SPECTRAL.md propositions from the hypothesis `GreenSandersDir`; §15 records it, and §15.8 is the
-> current gap table.
+> the other three SPECTRAL.md propositions from the hypothesis `GreenSandersDir`; §15 records it, and §15.8
+> superseded §14.8. A fifth tranche, `math-formalize5-293`, has since proved `GreenSandersDir`, and with it
+> `Spectral_main`, `Spectral_bounded` and `Spectral_linear`, so all 24 propositions are proved; §16 records it, and
+> §16.8 is the current gap table.
 
 * **Lane:** `math-formalize-293` (brief `/tmp/brief-math-formalize-293.md`), 2026-12-10, machine `nibbles`.
   Formalizer: Claude Code (Claude Opus 5.5).
@@ -1292,7 +1309,8 @@ $ sha256sum paper.tex paper.pdf; wc -l paper.tex
 > ingredient listed below for Theorem 1, the rank bound, is proved as a standalone lemma (`TournamentRank`).
 > `Theorem1` and the three `Theorem4` propositions are now proved as well (§14), and §14.8 supersedes §13.8.
 > `Theorem5`, `Theorem6`, `Theorem6_particular`, the five `Theorem7` propositions and `Spectral_cosets` are now proved
-> too (§15), and §15.8 supersedes §14.8.
+> too (§15), and §15.8 supersedes §14.8. `Spectral_main`, `Spectral_bounded` and `Spectral_linear` are now proved as
+> well (§16), and §16.8 supersedes §15.8.
 
 None of the following has a Lean proof. Each is stated faithfully in `Statements.lean` (§12.4) and can be proved
 against that statement unchanged.
@@ -1330,7 +1348,8 @@ statement layer and a large certificate, and the brief puts it last.
 > `Theorem4` propositions. §14 records it, and §14.8 supersedes the gap table of §13.8. This section is kept as the
 > record of the second tranche. A fourth tranche, `math-formalize4-293`, has since proved `Theorem5`, `Theorem6`,
 > `Theorem6_particular`, the five `Theorem7` propositions and `Spectral_cosets`; §15 records it, and §15.8 supersedes
-> §14.8.
+> §14.8. A fifth tranche, `math-formalize5-293`, has since proved `Spectral_main`, `Spectral_bounded` and
+> `Spectral_linear`; §16 records it, and §16.8 supersedes §15.8.
 
 * **Lane:** `math-formalize2-293`, the second formalization tranche (brief `/tmp/brief-math-formalize2-293.md`),
   2026-12-10, machine `nibbles`. Formalizer: Claude Code (Claude Opus 5.5). It continued in the same worktree and
@@ -1850,7 +1869,8 @@ $ pdftotext paper.pdf - | grep -c U+FFFD
 > *Forward note, 2026-12-10.* Superseded by §14.8. `Theorem1` (`affine_stability`) and the three `Theorem4`
 > propositions (`block_affine_noDeletions`, `block_affine_explicit`, `block_affine_rate`) are now proved (§14).
 > `Theorem5`, `Theorem6`, `Theorem6_particular`, the five `Theorem7` propositions and `Spectral_cosets` are now proved
-> as well (§15), and §15.8 supersedes §14.8.
+> as well (§15), and §15.8 supersedes §14.8. `Spectral_main`, `Spectral_bounded` and `Spectral_linear` are now proved
+> too (§16), and §16.8 supersedes §15.8.
 
 None of the following has a Lean proof. Each is stated in `Statements.lean` (§12.4), which is unchanged, and can
 be proved against that statement.
@@ -1889,7 +1909,8 @@ tranche did not start the rest of Theorem 1 or the 33 Q8 paragraphs.
 > *Forward note, 2026-12-10.* A fourth tranche, `math-formalize4-293`, has since proved `Theorem5`, `Theorem6`,
 > `Theorem6_particular`, the five `Theorem7` propositions and `Spectral_cosets`, and proved the other three
 > SPECTRAL.md propositions from the hypothesis `GreenSandersDir`. §15 records it, and §15.8 supersedes the gap table
-> of §14.8. This section is kept as the record of the third tranche.
+> of §14.8. This section is kept as the record of the third tranche. A fifth tranche, `math-formalize5-293`, has
+> since proved `GreenSandersDir`, and with it those three propositions; §16 records it, and §16.8 supersedes §15.8.
 
 * **Lane:** `math-formalize3-293`, the third formalization tranche (brief `/tmp/brief-math-formalize3-293.md`),
   2026-12-10, machine `nibbles`. Formalizer: Claude Code (Claude Opus 5.5). It continued in the same worktree and
@@ -2922,7 +2943,8 @@ $ pdftotext paper.pdf - | wc -w
 > *Forward note, 2026-12-10.* Superseded by §15.8. `Theorem5`, `Theorem6`, `Theorem6_particular`, the five
 > `Theorem7` propositions and `Spectral_cosets` are now proved (§15). `Spectral_main`, `Spectral_bounded` and
 > `Spectral_linear` are proved only from the hypothesis `GreenSandersDir`, a consequence of the Green–Sanders
-> theorem named below.
+> theorem named below. `GreenSandersDir`, and with it the three propositions, are now proved (§16), and §16.8
+> supersedes §15.8.
 
 None of the following has a Lean proof. Each is stated in `Statements.lean` (§12.4), which is unchanged, and can
 be proved against that statement.
@@ -2972,6 +2994,11 @@ satisfy `IsBlockerSystem`. This tranche did not start Theorems 5–7, SPECTRAL.m
   * No merge, no un-draft and no PR comment.
 
 ## 15. Formalization lane `math-formalize4-293` (2026-12-10): **PARTIAL**
+
+> *Forward note, 2026-12-10.* A fifth tranche, `math-formalize5-293`, has since proved `GreenSandersDir`
+> (`greenSandersDir`), and with it `Spectral_main`, `Spectral_bounded` and `Spectral_linear`, so all 24 headline
+> statements are proved. §16 records it, and §16.8 supersedes the gap table of §15.8. This section is kept as the
+> record of the fourth tranche.
 
 * **Lane:** `math-formalize4-293`, the fourth formalization tranche (brief `/tmp/brief-math-formalize4-293.md`),
   2026-12-10, machine `nibbles`. Formalizer: Claude Code (Claude Opus 5.5). It continued in the same worktree and
@@ -4901,6 +4928,9 @@ exit=0
 
 ### 15.8 Remaining gap (exact; supersedes §14.8)
 
+> *Forward note, 2026-12-10.* Superseded by §16.8. `GreenSandersDir` is now proved (`greenSandersDir`, §16), and so
+> are `Spectral_main`, `Spectral_bounded` and `Spectral_linear`. Of the table below, only the 33 Q8 paragraphs remain.
+
 Only the following is left. Each Lean `Prop` is stated in `Statements.lean` (§12.4), which is unchanged.
 
 | Claim(s) | Lean `Prop`(s) | Status, and what an unconditional proof needs |
@@ -4940,6 +4970,1119 @@ attempt it. The 33 Q8 paragraphs were out of scope.
   * V1 deleted only this lane's build products, in the worktree's own `lean/.lake/build`.
   * The merge of `master` into the PR branch is an ordinary merge commit. Like every other push, it went out
     fast-forward only, after the `git ls-remote` check.
+  * No merge to `master`, no un-draft and no PR comment.
+
+## 16. Formalization lane `math-formalize5-293` (2026-12-10): **PASS (headline)**
+
+* **Lane:** `math-formalize5-293`, the fifth formalization tranche (brief `/tmp/brief-math-formalize5-293.md`),
+  2026-12-10, machine `nibbles`. Formalizer: Claude Code (Claude Opus 5.5). It continued in the same worktree and
+  session after the coordinator harvested §15 as PARTIAL.
+* **Start state:**
+  * the worktree was clean, detached at `aad422be2` (§15's commit);
+  * `git ls-remote` showed the same head for `peter/erdos86-affine-stability-20261204`;
+  * PR #293 was open, draft and mergeable, and CI had reported `success` for `aad422be2` (push run 48607582039,
+    pull-request run 48607603084);
+  * `master` was at `1847c25b3`, which the branch has contained since the merge `cda59f805` of §15.2.
+* **Task (brief), in order:**
+  1. merge the current `master` (`1847c25b3` or later) if it has moved, resolve any conflict as a union, push
+     fast-forward, and confirm that CI is green. `Statements.lean` stays unchanged, and no statement may be weakened;
+  2. attack `GreenSandersDir` in the exact specialized form that the three `Spectral` claims need. First check whether
+     a weaker or specialized consequence suffices and is provable from Mathlib's Fourier or idempotent material or by
+     a self-contained argument, with the transcription checked against the source verbatim. If the full Green–Sanders
+     input is infeasible in this tranche, prove the largest faithful sub-increment and restate the gap as a strictly
+     smaller explicit hypothesis, named precisely;
+  3. then, or in parallel if blocked, close finite Q8 paragraphs as kernel-checkable certificates where feasible (no
+     `native_decide`);
+  4. if blocked, deliver the largest faithful increment, with verdict PARTIAL and the exact gap.
+
+### 16.1 Verdict: **PASS (headline)**
+
+**Done:**
+* **No merge was needed.** `master` had not moved: `git ls-remote` gave `1847c25b394305c49cf67ace948d215a6e824417`
+  for `refs/heads/master`, and `git merge-base --is-ancestor` of it and `HEAD` exits 0.
+* **`GreenSandersDir` is proved,** with no hypothesis: `greenSandersDir : GreenSandersDir`, in the new module
+  `SpectralTheorem`. So are the three remaining SPECTRAL.md propositions, against their unchanged statements:
+  * `spectral_main : Spectral_main`;
+  * `spectral_bounded : Spectral_bounded`;
+  * `spectral_linear : Spectral_linear`.
+* **The Green–Sanders input is proved, not assumed.** The proof formalizes Green and Sanders, *Boolean functions with
+  small spectral norm* (GAFA 18 (2008), 144–162; arXiv:math/0605524v2), §§3, 5 and 6. Their Lemma 5.3 is proved in
+  qualitative form (`GreenSanders.arithConnectedConcentration : GreenSanders.ArithConnectedConcentration`), with
+  Ruzsa's analogue of Freiman's theorem in place of their Proposition 4.1, as their §4 allows. The qualitative form of
+  their Theorem 1.3 is proved as `GreenSanders.cosetDetermined_of_anorm_le` (§16.3).
+* **The first step of the brief's item 2** was taken as an intermediate milestone. Commit `839aa5f8e` reduced
+  `GreenSandersDir` to a strictly smaller explicit hypothesis, `ArithConnectedConcentration` (Lemma 5.3 of Green and
+  Sanders), through their §§3, 5 and 6, and was pushed. Commit `fab0e7fbe` then proved that hypothesis. §16.3 records
+  the check of weaker consequences.
+* **All 24 headline statements are now proved,** against the statements of §12.4. `git diff --exit-code aad422be2
+  HEAD` exits 0 over the 29 barrier modules of §15 other than `SpectralConditional`, among them `Cube`, `Seeds`,
+  `Statements` and `C4Free`, and over the two Q8 modules (V42). `SpectralConditional` changed only in its
+  docstrings.
+* **Eleven new modules** hold the proof: `WalshFourier`, `AlmostInteger`, `SubgroupConcentration`,
+  `GreenSandersTheorem`, `GreenSandersSlices`, `PathsOfLengthThree`, `BalogSzemerediGowers`, `ArithEnergy`,
+  `RuzsaSpan`, `ArithConcentration` and `SpectralTheorem` (§16.2).
+* All checks are clean (§16.4–§16.6):
+  * a fresh build of each of the twelve new or changed modules, and of the default target;
+  * a compile of each of the twelve with warnings as errors;
+  * `#print axioms` of 130 theorems, among them the six new theorems of the paper's Table 2;
+  * a sweep of all 1,387 constants of the 41 barrier modules;
+  * `leanchecker` replays of all twelve modules.
+
+  CI passed on each pushed head (§16.5).
+* `paper.tex` and `paper.pdf` were revised to claim exactly this (§16.7).
+
+**Not done** (the remaining gap, §16.8):
+* The 33 finite Q8 "682 vs 683" paragraphs of §1.2 are still not stated in Lean. Item 3 of the brief was assessed
+  paragraph by paragraph, and none can be closed as a kernel-checkable certificate in this tranche (§16.8).
+* The explicit bounds of Green and Sanders are not formalized: the Lean statements are qualitative, which is all that
+  SPECTRAL.md uses.
+
+**Headline status.** In Lean, now:
+* all six affine barriers of PROOF.md are proved: Theorems 1–4, the unnumbered theorem and Theorem 6;
+* the quadratic barrier is proved: all five claims of Theorem 7;
+* the block Hamming-weight barrier is proved (§12);
+* the Fourier-spectral barrier of SPECTRAL.md is proved: its coset form (§15) and its three algebra-norm claims
+  (this section).
+
+All rest on the three standard axioms only. So the PR's headline (affine, quadratic and Fourier construction barriers)
+is proved in Lean, against statements fixed before the proofs, and the verdict is **PASS (headline)**. The PR body's
+33 finite Q8 paragraphs are not part of the title claim. They remain unverified, and the paper does not claim them.
+
+### 16.2 Changes made by this lane
+
+| Commit | Content |
+|---|---|
+| `839aa5f8e` | `WalshFourier.lean`, `AlmostInteger.lean`, `SubgroupConcentration.lean`, `GreenSandersTheorem.lean` and `GreenSandersSlices.lean`: §§3, 5 and 6 of Green and Sanders and the direction slices. They derive `GreenSandersDir` and the three SPECTRAL.md propositions from `ArithConnectedConcentration`, their Lemma 5.3, as an explicit hypothesis. 5 import lines in `lean/Main.lean` |
+| `fab0e7fbe` | `PathsOfLengthThree.lean`, `BalogSzemerediGowers.lean`, `ArithEnergy.lean`, `RuzsaSpan.lean`, `ArithConcentration.lean` (`arithConnectedConcentration`) and `SpectralTheorem.lean` (`greenSandersDir`, `spectral_main`, `spectral_bounded`, `spectral_linear`). Documentation only in the modules of `839aa5f8e` and in `SpectralConditional.lean`: one-line docstrings for declarations that had none (49 in `WalshFourier`, 9 in `AlmostInteger` and 23 in the other three), and module and definition docstrings that now say where the hypothesis is proved. 6 import lines |
+| `9a21689ad` | `GreenSanders.cosetDetermined_of_anorm_le`, the Boolean theorem without hypothesis, in `SpectralTheorem.lean`, and that module's docstring |
+| this commit | this §16, the verdict-history row, dated forward notes (status note, §1.1, §2.1, §8, §9, §11, §12, §12.9, §13, §13.8, §14, §14.8, §15, §15.8) and Appendix K; revised `paper.tex` and `paper.pdf` |
+
+**New modules.** The eleven new Lean files are in `lean/MathProofs/Erdos86/Barriers/` (3,761 lines). After its
+imports, each has a module docstring that states its results, the source of each step and the proof route. All
+eleven are in the namespace `MathProofs.Erdos86.Barriers.GreenSanders`, except `SpectralTheorem` and the last four
+theorems of `GreenSandersSlices`, which are in `MathProofs.Erdos86.Barriers`.
+
+| Module | Lines | Contents |
+|---|---|---|
+| `WalshFourier` | 703 | `V ι = ι → ZMod 2` and its arithmetic; the pairing `dot` and the characters `chi` (`sgn`, `sum_chi`); the coefficients `fhat` and the algebra norm `anorm` (`inversion`, `eq_of_fhat_eq`, `abs_le_anorm`, `anorm_add_le`, `anorm_mul_le`, `anorm_comp_add`); subgroups `Sub` (`top`, `inf`, `adjoin`) and annihilators (`perp`, `ann`, `card_mul_card_ann`, `ann_ann`, `card_ann_adjoin`); subgroup indicators (`fhat_indicator`, `anorm_indicator`); the projection `proj` onto a frequency subgroup (`fhat_proj`, `proj_eq_avg`, `anorm_proj_add_anorm_sub`, `anorm_proj_le`, `proj_proj`) |
+| `AlmostInteger` | 460 | Fourier mass (`mass`, `coset`); spectral support (`SpecSupp`, their Definition 3.3) and `exists_specSupp` (Lemma 3.4); `anorm_proj_mul_sub_le` (Lemma 3.5); the product `prodSub` with `anorm_prodSub_le` and `abs_sub_round_le_prod`, in place of the polynomial of Lemma 3.6; almost integer-valued functions (`AlmostInt`, Definition 3.1) and `almostInt_proj`, `almostInt_sub_proj` (Proposition 3.7, with the constant `piConst`) |
+| `SubgroupConcentration` | 726 | Cauchy–Schwarz and fourth-moment bounds (`cube_le_of_cauchySchwarz`, `sum_pow_four_charSum_le`); spans and independence (`spanSub`, `card_spanSub_le`, `IndepF2`); arithmetic connectedness (`IsArithConnected`, Definition 5.2); `card_le_three_mul_anorm_sq` and `isArithConnected_support`; `exists_large_avg`; Lemma 5.3 as a `Prop` (`ArithConnectedConcentration`); `concentration` (Proposition 5.1) |
+| `GreenSandersTheorem` | 362 | rounding (`round_eq_of_abs_lt`, `round_add_of_near`); cosets and coset determination (`IsCoset`, `CosetDetermined`, with `mono`, `congr`, `comp`, `map₂`, `cosetDetermined_const`); `cosetDetermined_of_invariant`; the induction (`CosetBound`, `cosetBound_zero`, `cosetBound_succ` (Lemma 6.1), `cosetBound`); `greenSanders_boolean` (Theorem 1.3, coset form, from Lemma 5.3) |
+| `GreenSandersSlices` | 259 | the other bits of a vertex (`Rest`, `enc`, `dec`, `lift`, `dec_enc`, `enc_dec`); the direction slice `sliceFun`; its coefficients and norm (`fourierCoeff_eq_fhat`, `anorm_sliceFun`); cosets as linear systems (`mem_iff_forall_ann`, `dirFunOfCosets_of_cosetDetermined`); `greenSandersDir_of_concentration` and the three `spectral_*_of_concentration` |
+| `PathsOfLengthThree` | 362 | degrees and codegrees (`deg`, `codeg`, `card_filter_high_degree`); `exists_good_vertex`; `card_filter_le_half`, `card_filter_many_nbrs`, `paths_ge`; `paths_of_length_three` |
+| `BalogSzemerediGowers` | 232 | representation counts (`repr2`, `sum_repr2`); `exists_popular_sums`; `balog_szemeredi_gowers` and `balog_szemeredi_gowers_energy` |
+| `ArithEnergy` | 365 | character sums (`charSum`, `sum_charSum_sq`, `sum_charSum_pow_four`); relations (`exists_relation`, `card_sum_mem_eq`); `energy_of_arithConnected` |
+| `RuzsaSpan` | 108 | `card_nsmul_le`; `card_spanSub_le_of_card_add_le` (Ruzsa's theorem, two-set form) and `card_spanSub_le_of_doubling` |
+| `ArithConcentration` | 142 | `exists_sub_of_energy`; `arithConnectedConcentration` (Lemma 5.3) |
+| `SpectralTheorem` | 42 | `GreenSanders.cosetDetermined_of_anorm_le`, `greenSandersDir`, `spectral_main`, `spectral_bounded`, `spectral_linear` |
+
+**Changed module.** `SpectralConditional` (115 lines, before and after) changed in commit `fab0e7fbe` only: its
+module docstring and the docstring of `GreenSandersDir` now say that `SpectralTheorem` proves the hypothesis
+(+7 / −7 lines). Its code, and the types of `GreenSandersDir` and the three conditional theorems, are unchanged.
+
+SHA-256 (`t5/logs/final-*` ran on these files):
+
+```
+1773bedabb8ffa983f61ffcdb1bf21817c71c5e24af4d75bc47125eda4213eb5  lean/MathProofs/Erdos86/Barriers/WalshFourier.lean
+9f70deae07e9928935fef0e3952072b06f0421beb6fc4a50089f2dae125deae5  lean/MathProofs/Erdos86/Barriers/AlmostInteger.lean
+05450850d3cd91195d132b99bf9f3ce5031e6b2b533cbc3ac1329201c9c1477a  lean/MathProofs/Erdos86/Barriers/SubgroupConcentration.lean
+59c1b76c37a461bb37592b9072ed382958f9a6a43bfb5ae8addc2bf3ca466a26  lean/MathProofs/Erdos86/Barriers/GreenSandersTheorem.lean
+b7f417bd1e18279246eb24a399f05b9b86db49fa606ba1a6e59534ea73edc8d5  lean/MathProofs/Erdos86/Barriers/GreenSandersSlices.lean
+b3d21c5269889aee9d85b77046ecd0dd513bc5354b83069892d975da45a3e27a  lean/MathProofs/Erdos86/Barriers/PathsOfLengthThree.lean
+e898a73673ef6df357fe3b79b877d15808491a7d50074d97e5576db6598f6cbe  lean/MathProofs/Erdos86/Barriers/BalogSzemerediGowers.lean
+5600e17ebbcc33b16ca9dee6073e75bfcfe8df08ca38ee840450b641feb31536  lean/MathProofs/Erdos86/Barriers/ArithEnergy.lean
+82caf5db4b90e0d3bfebecdd4ac198a884c1c64e1871fe7d7cce4f58a2d4396f  lean/MathProofs/Erdos86/Barriers/RuzsaSpan.lean
+cc92a8a6b194a951fb27cb24341facdc0c751e81224d233d8b34a85efc5857e7  lean/MathProofs/Erdos86/Barriers/ArithConcentration.lean
+e3087d615ce4e81c77100dbb81ec36194ade5a3288b2dbb1b79f9cc6bc28adeb  lean/MathProofs/Erdos86/Barriers/SpectralTheorem.lean
+ce0635382896e26ad96093b1e7e14771f738f5db73eae0cd49c0f4b4c1e7dbe8  lean/MathProofs/Erdos86/Barriers/SpectralConditional.lean
+ed1299dd2e8f39f2d99ea43e366dff3d4f6c632aabe9b7a634394777df75d7ef  lean/Main.lean
+```
+
+* **`lean/Main.lean`.** Eleven import lines were added after the `Supersaturation` import, in dependency order. The
+  default target, and so CI, builds all eleven modules.
+* **Nothing else changed in Lean.** `git diff --stat aad422be2 HEAD` lists only these thirteen files: 3,779
+  insertions and 7 deletions.
+  * No lakefile, manifest, toolchain pin, research file or catalogue file was touched.
+  * Nothing was installed.
+* **Documentation and style** (`t5/logs/final-43-*`). The twelve modules have 226 declarations, and every one has a
+  docstring (`total declarations=226 undocumented=0`). No line is longer than 100 characters, counted in Unicode
+  characters.
+* **Pushes.** Each commit was pushed on its own, and each push fast-forwarded the branch: `aad422be2..839aa5f8e`, then
+  `..fab0e7fbe` and `..9a21689ad`. Each push was made only after `git ls-remote` showed the remote head equal to the
+  parent of the pushed commit. The PR was not merged, stayed draft, and was not commented on.
+
+### 16.3 Proofs: method, sources and deviations
+
+**Source.** B. Green and T. Sanders, *Boolean functions with small spectral norm*, Geom. Funct. Anal. 18 (2008),
+144–162, read in the TeX source of arXiv:math/0605524v2, whose abstract page lists v2 as the current version. The
+e-print is a gzip file holding a tar archive with `BoolSpecNorm.tex` and `BoolSpecNorm.bbl`. SHA-256:
+`4876a60866edbec8ef13494b9f2064b4c4d58da54d2fa4229eca1479bbf79dd6` (e-print) and
+`fcb8aec4d6eec64108b959d16227afac99a0265ba77b6c045ba06d3127887d50` (`BoolSpecNorm.tex`). The quotations below are
+copied from `BoolSpecNorm.tex`, and the files are kept in the lane scratchpad as untrusted downloads.
+* **Numbering.** The TeX declares every theorem-like environment with the shared counter `[subsection]`, so numbers
+  run per section across kinds. `numbering.py` (Appendix K.6) replays that counter over the source. It gives
+  Theorem 1.3 (main theorem), Definition 3.1, Definition 3.3, Lemmas 3.4–3.6, Proposition 3.7, Proposition 4.1,
+  Proposition 5.1, Definition 5.2, Lemma 5.3 and Lemma 6.1. The TeX labels (`def3.1`, `lem3.2`, `prop3.4`, …) are
+  older names that differ from these printed numbers. The Lean docstrings and the paper use the printed numbers.
+* **Setting.** "Let $G = \F_2^n$ be the $n$-dimensional cube" (`BoolSpecNorm.tex`:114). Functions on `G` carry the
+  Haar probability measure and frequencies counting measure (§2, Notation). In Lean `G` is `V κ = κ → ZMod 2` for a
+  finite type `κ`, and `fhat f r = (Σ_x f x · (−1)^{r·x}) / |V κ|` and `anorm f = Σ_r |fhat f r|`, the same
+  normalizations (`#print` output in §16.6).
+
+**Theorem 1.3 and `GreenSanders.cosetDetermined_of_anorm_le` (the paper's Proposition 7.13(a)).** The source:
+
+```
+\begin{theorem}[Main theorem]\label{mainthm}
+Suppose that $f : G \rightarrow \{0,1\}$ has $\Vert f \Vert_A \leq M$. Then we may write
+\[ f = \sum_{j = 1}^L \pm 1_{H_j},\] where the $H_j$ are subgroups of $G$ and $L \leq 2^{2^{CM^4}}$ for some absolute constant $C$.
+\end{theorem}
+```
+
+The Lean statement:
+
+```lean
+theorem GreenSanders.cosetDetermined_of_anorm_le (M : ℝ) :
+    ∃ k : ℕ, ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (f : GreenSanders.V κ → ℝ),
+      (∀ x, f x = 0 ∨ f x = 1) → GreenSanders.anorm f ≤ M → GreenSanders.CosetDetermined k f
+```
+
+`CosetDetermined k f` says that there are at most `k` cosets `C` of subgroups such that `f x = f x'` whenever `x` and
+`x'` lie in the same ones (`#print` in §16.6).
+* The hypotheses match: `f` is `{0,1}`-valued, `‖f‖_A ≤ M`, on `𝔽₂^κ` for every finite `κ`, and `k` depends on `M`
+  only.
+* The conclusion is the form that SPECTRAL.md uses: `f` is a function of membership in boundedly many cosets.
+  Theorem 1.3 implies it with `k = L`, since each `H_j` is a coset and `f` is determined by the memberships
+  `x ∈ H_j`.
+* Not formalized: the signed-sum form and the bound `L ≤ 2^{2^{CM⁴}}`. (Inclusion–exclusion over the intersections
+  of the `k` cosets turns the Lean form back into a signed sum of at most `2·3^k` subgroup indicators; that step is
+  not in Lean, and nothing here uses it.)
+
+**Definition 5.2 and `IsArithConnected`.** The source:
+
+```
+\begin{definition}[Arithmetic connectedness]\label{arith-connect-def}
+Let $m$ be a positive integer. Suppose that $A \subseteq G$ is a
+set with $0 \notin A$. Then we say that $A$ is
+\emph{$m$-arithmetically connected} if, for any choice of distinct
+$a_1,\dots,a_{m} \in A$, one of the following alternatives holds:
+\begin{enumerate}
+\item The vectors $a_1, \dots, a_m$ are linearly dependent;
+\item The vectors $a_1, \dots, a_m$ are linearly independent but there exists a further $a' \in A$ such that $a'$ lies in the linear span of the $a_i$.
+\end{enumerate}
+\end{definition}
+```
+
+The Lean definitions:
+
+```lean
+def IndepF2 (T : Finset (V ι)) : Prop := ∀ S ⊆ T, S.Nonempty → ∑ x ∈ S, x ≠ 0
+
+def spanSub (T : Finset (V ι)) : Sub ι where
+  carrier := T.powerset.image fun S => ∑ x ∈ S, x
+
+def IsArithConnected (m : ℕ) (A : Finset (V ι)) : Prop :=
+  ∀ T ⊆ A, T.card = m → ¬ IndepF2 T ∨ ∃ a ∈ A, a ∉ T ∧ a ∈ (spanSub T).carrier
+```
+
+(`spanSub` also has the two proof fields of `Sub`, omitted here.)
+* A choice of `m` distinct elements of `A` is an `m`-element subset `T ⊆ A`; both alternatives are symmetric in the
+  `a_i`.
+* Over `𝔽₂` the only coefficients are 0 and 1. So distinct vectors are linearly dependent exactly when some nonempty
+  subset sums to 0 (`¬ IndepF2 T`), and their linear span is the set of subset sums (`spanSub T`).
+* "A further `a' ∈ A`" is `a ∈ A` with `a ∉ T`. Lean's second alternative omits "linearly independent but", which
+  changes nothing: it is the negation of the first alternative, and the two are joined by "or".
+* `0 ∉ A` is not part of the Lean definition. `ArithConnectedConcentration` assumes it separately, as Lemma 5.3 does.
+* Lean allows `m = 0`. Then `IsArithConnected 0 A` would need `0 ∈ A` (take `T = ∅`, which is independent and spans
+  `{0}`), so with `0 ∉ A` it never holds and the `m = 0` case of `ArithConnectedConcentration` is vacuous.
+
+**Lemma 5.3 and `ArithConnectedConcentration` (the paper's Lemma 7.14).** The source:
+
+```
+\begin{lemma}\label{additive-comb-lem}
+Suppose that $m$ is a positive integer and that $A \subseteq G$ is
+a set with $0 \notin A$. Suppose that $A$ is $m$-arithmetically
+connected. Then there is a subgroup $H \leq G$ such that
+\begin{equation*}
+\E_{x \in A}{1_H(x)} \geq 2^{-2^{Cm}} \;\textrm{ and } \; \E_{x \in
+H}{1_A(x)} \geq 2^{-Cm}.
+\end{equation*}
+\end{lemma}
+```
+
+The Lean statement (`SubgroupConcentration`), proved by `arithConnectedConcentration` (`ArithConcentration`):
+
+```lean
+def ArithConnectedConcentration : Prop :=
+  ∀ m : ℕ, ∃ c : ℝ, 0 < c ∧ ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (A : Finset (V κ)),
+    A.Nonempty → (0 : V κ) ∉ A → IsArithConnected m A →
+      ∃ H : Sub κ, c * A.card ≤ (A ∩ H.carrier).card ∧ c * H.carrier.card ≤ (A ∩ H.carrier).card
+```
+
+* `𝔼_{x∈A} 1_H(x) = |A ∩ H| / |A|` and `𝔼_{x∈H} 1_A(x) = |A ∩ H| / |H|`. So the two Lean inequalities are the two
+  conclusions of Lemma 5.3, with one positive constant `c(m)` for both.
+* `A.Nonempty` is implicit in the source, where `𝔼_{x∈A}` needs `A ≠ ∅`.
+* The Lean statement is qualitative. The proof below gives `|A ∩ H| ≥ 2^{−2m−5}|A|` and `|A ∩ H| ≥ 2^{−2^{O(m)}}|H|`:
+  the orders of magnitude of the two bounds of Lemma 5.3 are exchanged. Green and Sanders say this is the effect of
+  using Ruzsa's theorem "as it is" in place of their Proposition 4.1 (§4: "One could use this result as it is, and
+  obtain a bound in Theorem \ref{mainthm} with a three-fold iterated exponential"). Only the qualitative statement is
+  used.
+
+**Proof of Lemma 5.3** (`ArithEnergy`, `PathsOfLengthThree`, `BalogSzemerediGowers`, `RuzsaSpan`,
+`ArithConcentration`). It follows the steps of their proof (`BoolSpecNorm.tex`:633–659): small sets, additive energy,
+Balog–Szemerédi–Gowers, then a Freiman-type theorem. It deviates in three places, named below: the energy count, the
+two-set form of the last two steps, and Ruzsa's theorem for their Proposition 4.1.
+* **Small sets.** If `|A| < 2^{m+1}`, take `H = spanSub {a} = {0, a}` for some `a ∈ A`. Then `|A ∩ H| ≥ 1`, which is
+  at least `2^{−(m+1)}|A|` and at least `2^{−(m+1)}|H|`. Their threshold is `|A| < m²`, a case they call trivial.
+* **Energy** (`exists_relation`, `card_sum_mem_eq`, `energy_of_arithConnected`). Otherwise every `m`-tuple of elements
+  of `A` satisfies a relation: some set `S` of at least two indices has `Σ_{i∈S} x_i ∈ {0} ∪ A`. Counting the
+  relations with the character sums `Â(r) = Σ_{a∈A} (−1)^{r·a}` gives `Σ_r |Â(r)|³ ≥ |V| |A|² / 2^{m+1}`, and
+  Cauchy–Schwarz gives the energy bound `Σ_d r_A(d)² ≥ |A|³ / 4^{m+1}`. Green and Sanders pigeonhole over the
+  relations instead and reach `2^{−2m−4}|A|³`, the same bound up to the constant.
+* **Balog–Szemerédi–Gowers** (`exists_popular_sums`, `paths_of_length_three`, `balog_szemeredi_gowers`). They cite
+  Proposition 12 of Gowers's 1998 paper on progressions of length four (`\cite[Proposition 12]{WTG}`, line 653).
+  With `τ = 2^{−2m−3}`, the energy bound is `Σ_d r_A(d)² ≥ 2τ|A|³`. The popular sums (at least `τ|A|`
+  representations each) then carry at least `τ|A|²` ordered pairs. Dependent random choice, with the random vertex
+  replaced by averaging, gives `A', B' ⊆ A` with `|A'| ≥ τ²|A|/12`, `|B'| ≥ τ|A|/4` and `τ⁹ |A' + B'| ≤ 6144 |A|`:
+  each `a + b`, `a ∈ A'`, `b ∈ B'`, is a sum of three popular sums in at least `τ⁶|A|²/6144` ways. Their form is one
+  set `A' ⊆ A` with small doubling; the two-set form spares the passage from `A' + B'` to `A' + A'`.
+* **Ruzsa's theorem, two-set form** (`card_spanSub_le_of_card_add_le`). If `|X + B| ≤ K|X|` and `K⁴|X| ≤ L|B|`, then
+  `|span B| ≤ 2^L K² |X|`. By Mathlib's Plünnecke–Ruzsa inequality (`Finset.pluennecke_ruzsa_inequality_nsmul_add`),
+  `|4B| ≤ K⁴|X| ≤ L|B|`. By Mathlib's Ruzsa covering lemma (`Finset.ruzsa_covering_add`), at most `L` translates of
+  `B − B = B + B` cover `3B`. By induction every subset sum of `B` then lies in `span F + (B + B)`. With `X = B` this
+  is Ruzsa's bound with `2^{⌈K⁴⌉}` for `2^{K⁴}` (`card_spanSub_le_of_doubling`).
+* **Assembly** (`exists_sub_of_energy`, `arithConnectedConcentration`). Take `K = 73728/τ¹¹`, so that
+  `|A' + B'| ≤ K|A'|`, and `L = ⌈4K⁴/τ⌉`, so that `K⁴|A'| ≤ L|B'|`. Then `H = span B'` contains `B' ⊆ A ∩ H`, so
+  `|A ∩ H| ≥ τ|A|/4 = 2^{−2m−5}|A|`, and `|H| ≤ 2^L K² |A|`. The constant is
+  `c = min(τ/(4 · 2^L K²), τ/4, 2^{−(m+1)})`.
+
+**Proposition 5.1 and `concentration`.** The source:
+
+```
+\begin{proposition}[Concentration on a subgroup]\label{concentrate-prop}
+Suppose that $f : G \rightarrow \R$ is an
+$\epsilon$-integer-valued function with $\Vert f \Vert_A \leq M$,
+where $M \geq 1/2$ and $\epsilon \leq 2^{-C M^4}$. Then there is
+a subgroup $H \leq G$ with
+\begin{equation*}
+\E 1_H \geq 2^{-2^{CM^4}}\Vert f_{\Z}\Vert_1
+\end{equation*}
+and
+\[  \sup_{x
+\in G}{|\E_{y \in x+H}{f(y)}|} = \|\psi_H f \|_\infty \geq
+2^{-CM^4}.\]
+\end{proposition}
+```
+
+The Lean statement:
+
+```lean
+theorem concentration (hAC : ArithConnectedConcentration) {M : ℝ} (hM : 0 < M) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∃ c : ℝ, 0 < c ∧
+      ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (f : V κ → ℝ) (ε : ℝ),
+        anorm f ≤ M → ε ≤ ε₀ → AlmostInt ε f → (∃ x, round (f x) ≠ 0) →
+          ∃ H : Sub κ, c * ∑ x, |((round (f x) : ℤ) : ℝ)| ≤ H.carrier.card ∧
+            ∃ x0, c ≤ |proj (ann H) f x0|
+```
+
+* `𝔼 1_H ≥ c ‖f_ℤ‖₁` with the probability measure is `|H| ≥ c Σ_x |f_ℤ(x)|`. `proj (ann H) f` averages `f` over the
+  cosets of `ann (ann H) = H` (`proj_eq_avg`, `ann_ann`), so it is `ψ_H f`.
+* `f_ℤ` is `round ∘ f`. Definition 3.1 asks for some integer-valued `f_ℤ` within `ε < 1/2`, and only the rounding
+  qualifies, so `AlmostInt ε f := ∀ x, |f x − round (f x)| ≤ ε` is that definition.
+* Lean assumes `f_ℤ ≠ 0`. The source needs it too: for `f = 0` the second conclusion fails, and its proof averages
+  over `A = Supp(f_ℤ)`.
+* Lean takes `M > 0` instead of `M ≥ 1/2`, and qualitative `ε₀(M)` and `c(M)` instead of `2^{−CM⁴}` and
+  `2^{−2^{CM⁴}}`.
+* Proof, as in the source (`BoolSpecNorm.tex`:661–717): the support of `f_ℤ` is `m`-arithmetically connected for
+  `m > 12M⁴` (`card_le_three_mul_anorm_sq`, `isArithConnected_support`, through the Hölder and fourth-moment step).
+  Lemma 5.3 then gives `H`, and the Plancherel step `exists_large_avg` gives the coset with a large average.
+
+**Lemma 6.1, the main argument and `greenSanders_boolean`.** The source of the inductive step:
+
+```
+\begin{lemma}[Inductive step]\label{ind-step} Suppose that $f : G
+\rightarrow \R$ is $\epsilon$-almost integer-valued with $\Vert f
+\Vert_A \leq M$, where $\epsilon \leq 2^{-CM^4}$. Then we may
+decompose $f$ as $f_1 + f_2$, where each $f_i$ is
+$\epsilon'$-almost integer-valued for some $\epsilon' \leq
+2^{CM}\epsilon$, and for $i = 1,2$ one of the following two
+alternatives holds:\begin{enumerate} \item $(f_i)_{\Z}$ may be
+written as $\sum_{j = 1}^L \pm 1_{H_j}$, where each $H_j$ is a
+subgroup of $G$ and
+\[ L \leq 2^{2^{CM^4}/\epsilon};\]
+\item $\Vert f_i \Vert_A$ is most $\Vert f \Vert_A - \frac{1}{2}$.
+\end{enumerate}
+\end{lemma}
+```
+
+Lean merges this lemma with the induction of their §6 into one statement per half-integer norm bound:
+
+```lean
+def CosetBound (t : ℕ) : Prop :=
+  ∃ ε : ℝ, 0 < ε ∧ ∃ k : ℕ, ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (f : V κ → ℝ),
+    anorm f ≤ (t : ℝ) / 2 → AlmostInt ε f → CosetDetermined k (fun x => round (f x))
+```
+
+* `cosetBound_zero`: `‖f‖_A ≤ 0` forces `f = 0`.
+* `cosetBound_succ` (Lemma 6.1, in coset form): let `f` be `ε`-almost integer-valued with `‖f‖_A ≤ (t + 1)/2` and
+  `f_ℤ ≠ 0`. Proposition 5.1 gives `H`. Lemma 3.4 (`exists_specSupp`) gives a spectral support `W ⊇ ann H`, and
+  Proposition 3.7 (`almostInt_proj`) makes both `ψ f = proj W f` and `f − ψ f` almost integer-valued. Since
+  `(ψ f)_ℤ ≠ 0`, `‖ψ f‖_A ≥ 1/2`. Either both parts have norm at most `t/2`, and the induction hypothesis applies to
+  each, with `f_ℤ = (ψ f)_ℤ + (f − ψ f)_ℤ` (`round_add_of_near`). Or `f − ψ f` rounds to 0. Then `f_ℤ = (ψ f)_ℤ` is
+  invariant under `ann W`, and its support meets at most `2^k / c` cosets of `ann W` (`cosetDetermined_of_invariant`).
+* `cosetBound`: induction on `t`. `greenSanders_boolean`: a `{0,1}`-valued `f` is `ε`-almost integer-valued for every
+  `ε ≥ 0`, with `f_ℤ = f`, and `‖f‖_A ≤ M` gives `t = ⌈2M⌉`.
+* The source's `(f_i)_ℤ = Σ ±1_{H_j}` is replaced by coset determination throughout, which is what the proof of
+  SPECTRAL.md needs. The bounds `ε' ≤ 2^{CM}ε` and `L ≤ 2^{2^{CM⁴}/ε}` are replaced by qualitative constants.
+
+**Section 3** (`AlmostInteger`).
+* Definition 3.3 ("`η`-spectrally supported") is `SpecSupp f W η`: every coset `r + W` with `r ∉ W` carries Fourier
+  mass at most `η`. The frequency subgroup `W` plays the role of their `H^⊥`.
+* Lemma 3.4 is `exists_specSupp`. If `‖f‖_A − mass_f(W₀) < kη`, adjoining at most `k` frequencies to `W₀` gives a
+  spectral support `W`, with `|ann W₀| ≤ 2^k |ann W|`, that is, codimension at most `k`. Their bound `M/η` corresponds
+  to the least `k > M/η`.
+* Lemma 3.5 is `anorm_proj_mul_sub_le`: `‖ψ(fg) − ψ(f)ψ(g)‖_A ≤ η ‖g‖_A`.
+* The polynomial of their Lemma 3.6 is replaced by the unnormalized product `∏_{|j|≤d} (t − j)`
+  (`abs_prod_le_of_near`, `abs_sub_round_le_prod`). Only the constant of Proposition 3.7 changes.
+* Proposition 3.7 is `almostInt_proj` and `almostInt_sub_proj`, with the constant `piConst M` for their `2^{CM}` and
+  `η ≤ ε` for their `η ≤ 2^{−CM(1+log M)}ε`.
+
+**Direction slices** (`GreenSandersSlices`). For an edge set `G` of `Q_n` and a direction `i`, `sliceFun G i` is the
+`{0,1}`-valued function on `𝔽₂^{[n]∖{i}}` that marks the edges of `G` in direction `i`.
+* `fourierCoeff_eq_fhat`: SPECTRAL.md's coefficients `fourierCoeff G i S` (Definition 7.2 of the paper) are the
+  coefficients `fhat` of the slice at the frequency `S`. So `anorm (sliceFun G i) = algebraNorm G i`
+  (`anorm_sliceFun`).
+* `dirFunOfCosets_of_cosetDetermined`: a coset of a subgroup `H` is the solution set of the linear system given by a
+  basis of `ann H` (`mem_iff_forall_ann`). So a slice determined by `k` cosets satisfies `DirFunOfCosets G k i`.
+* `greenSandersDir_of_concentration`: with `k(M)` from `greenSanders_boolean`, this is `GreenSandersDir`. The three
+  `Spectral` propositions follow as in §15 (`spectral_main_of_greenSanders`, `spectral_bounded_of_main`,
+  `spectral_linear_of_main`).
+
+**Weaker consequences** (item 2 of the brief).
+* **What the claims need.** `spectral_main_of_greenSanders` uses `GreenSandersDir` for one `M` at a time, with `k(M)`
+  uniform in `n`. `Spectral_bounded` and `Spectral_linear` follow from `Spectral_main`. No explicit bound enters, so
+  the qualitative statement suffices.
+* **Nothing strictly weaker of this form would do.** `GreenSandersDir` is the qualitative Boolean theorem restricted
+  to direction slices. Every `{0,1}`-valued function on `𝔽₂^{n−1}` is the slice of the edge set that it selects, so
+  the restriction is not a real weakening. (This remark is not formalized; nothing uses it.)
+* **Mathlib.** The pinned Mathlib has no idempotent theorem and no Green–Sanders material:
+  `grep -rl -i -E "Green.{0,3}Sanders|idempotent theorem|Cohen.{0,5}idempotent|quantitative idempotent"` over
+  `lean/.lake/packages/mathlib/Mathlib` exits 1 with no output (`t5/logs/mathlib-gs-grep.log`, 21:20:17Z, as in
+  §15.8). It does have the Plünnecke–Ruzsa inequality and Ruzsa's covering lemma
+  (`Mathlib/Combinatorics/Additive/PluenneckeRuzsa.lean` and `RuzsaCovering.lean`, `t5/logs/mathlib-ruzsa-grep.log`),
+  which `RuzsaSpan` uses. The Fourier analysis on `𝔽₂^κ` is developed from finite sums in `WalshFourier`, which
+  imports only `Mathlib.Analysis.SpecialFunctions.Pow.Real` and `Mathlib.Algebra.BigOperators.Field`.
+* **So the full qualitative input was proved.** The brief's fallback, a strictly smaller explicit hypothesis, was
+  reached as the milestone `839aa5f8e` (`ArithConnectedConcentration`) and then discharged.
+
+### 16.4 Builds, scans and kernel replay (commands, exit codes, logs)
+
+All Lean commands ran one after another from `lean/`, with `PATH=$HOME/.elan/bin:$PATH` and the repo-pinned
+toolchain, as in §12.6. The final pass V1–V43 ran on the final Lean sources (`HEAD` `9a21689ad`, the commit of
+20:51:27Z; the V1 log records `git rev-parse HEAD`) from 20:51:29Z (V1) to 20:53:30Z (V43). A script kept in the lane
+scratchpad ran it (Appendix K.3), and its logs are `t5/logs/final-01-*` to `t5/logs/final-43-*`. V39b was run
+separately, at 21:18:27Z, on the same sources (`t5/logs/final-39b-*`). V1 deleted the build products of the twelve
+new or changed modules, so the `Built` lines of V2–V13 show that Lake compiled each module from source in that run.
+
+| # | Command | Exit | Wall / peak RSS | Log line |
+|---|---|---|---|---|
+| V1 | delete the build products of the twelve new or changed modules (`find .lake/build -path '*/Erdos86/Barriers/<module>.*'`, then `rm -f`) | **0** | – | `count=132`, then `count=0` |
+| V2 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.SpectralConditional` | **0** | 3.38 s / 2,696,584 KB | `✔ [2228/2228] Built MathProofs.Erdos86.Barriers.SpectralConditional (1.5s)` |
+| V3 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.WalshFourier` | **0** | 3.45 s / 2,639,176 KB | `⚠ [2072/2072] Built MathProofs.Erdos86.Barriers.WalshFourier (1.9s)` |
+| V4 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.AlmostInteger` | **0** | 3.37 s / 2,635,552 KB | `✔ [2073/2073] Built MathProofs.Erdos86.Barriers.AlmostInteger (1.8s)` |
+| V5 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.SubgroupConcentration` | **0** | 4.81 s / 2,679,852 KB | `✔ [2074/2074] Built MathProofs.Erdos86.Barriers.SubgroupConcentration (3.4s)` |
+| V6 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.GreenSandersTheorem` | **0** | 3.63 s / 2,623,964 KB | `✔ [2075/2075] Built MathProofs.Erdos86.Barriers.GreenSandersTheorem (2.3s)` |
+| V7 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.GreenSandersSlices` | **0** | 2.83 s / 2,702,864 KB | `✔ [2233/2233] Built MathProofs.Erdos86.Barriers.GreenSandersSlices (1.2s)` |
+| V8 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.PathsOfLengthThree` | **0** | 4.46 s / 2,103,168 KB | `⚠ [1324/1324] Built MathProofs.Erdos86.Barriers.PathsOfLengthThree (3.2s)` |
+| V9 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.BalogSzemerediGowers` | **0** | 3.35 s / 2,620,176 KB | `⚠ [2091/2091] Built MathProofs.Erdos86.Barriers.BalogSzemerediGowers (1.7s)` |
+| V10 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.ArithEnergy` | **0** | 4.68 s / 2,653,156 KB | `✔ [2094/2094] Built MathProofs.Erdos86.Barriers.ArithEnergy (3.0s)` |
+| V11 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.RuzsaSpan` | **0** | 2.73 s / 2,580,948 KB | `⚠ [2082/2082] Built MathProofs.Erdos86.Barriers.RuzsaSpan (1.2s)` |
+| V12 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.ArithConcentration` | **0** | 2.81 s / 2,612,948 KB | `✔ [2101/2101] Built MathProofs.Erdos86.Barriers.ArithConcentration (1.5s)` |
+| V13 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.SpectralTheorem` | **0** | 2.39 s / 2,679,544 KB | `✔ [2258/2258] Built MathProofs.Erdos86.Barriers.SpectralTheorem (906ms)` |
+| V14 | `/usr/bin/time lake build` (default target) | **0** | 8.22 s / 7,134,148 KB | `Built …:c.o` for the twelve modules, `Built Main (2.9s)`; `Build completed successfully (18526 jobs).` |
+| V15–V26 | `lake env lean -DwarningAsError=true MathProofs/Erdos86/Barriers/<module>.lean` for each of the twelve modules, in the order of V2–V13 | **0** each | – | (no output) |
+| V27 | `leanchecker MathProofs.Erdos86.Barriers.SpectralConditional` | **0** | 2.08 s / 2,333,388 KB | (silent on success) |
+| V28 | `leanchecker MathProofs.Erdos86.Barriers.WalshFourier` | **0** | 2.13 s / 2,222,412 KB | (silent on success) |
+| V29 | `leanchecker MathProofs.Erdos86.Barriers.AlmostInteger` | **0** | 2.11 s / 2,225,724 KB | (silent on success) |
+| V30 | `leanchecker MathProofs.Erdos86.Barriers.SubgroupConcentration` | **0** | 2.14 s / 2,235,300 KB | (silent on success) |
+| V31 | `leanchecker MathProofs.Erdos86.Barriers.GreenSandersTheorem` | **0** | 2.08 s / 2,233,440 KB | (silent on success) |
+| V32 | `leanchecker MathProofs.Erdos86.Barriers.GreenSandersSlices` | **0** | 2.07 s / 2,330,928 KB | (silent on success) |
+| V33 | `leanchecker MathProofs.Erdos86.Barriers.PathsOfLengthThree` | **0** | 1.94 s / 1,731,124 KB | (silent on success) |
+| V34 | `leanchecker MathProofs.Erdos86.Barriers.BalogSzemerediGowers` | **0** | 2.06 s / 2,233,740 KB | (silent on success) |
+| V35 | `leanchecker MathProofs.Erdos86.Barriers.ArithEnergy` | **0** | 2.12 s / 2,243,976 KB | (silent on success) |
+| V36 | `leanchecker MathProofs.Erdos86.Barriers.RuzsaSpan` | **0** | 2.03 s / 2,227,552 KB | (silent on success) |
+| V37 | `leanchecker MathProofs.Erdos86.Barriers.ArithConcentration` | **0** | 2.04 s / 2,244,444 KB | (silent on success) |
+| V38 | `leanchecker MathProofs.Erdos86.Barriers.SpectralTheorem` | **0** | 2.04 s / 2,339,408 KB | (silent on success) |
+| V39 | `lake env lean <scratch>/audit/AxiomAuditBarriers6.lean` (Appendix K.1) | **0** | 2.36 s / 2,925,412 KB | (§16.6) |
+| V39b | `lake env lean <scratch>/audit/OtherConsts6.lean` (Appendix K.2) | **0** | – | three lines: `Sub`, `Sub.mk` and `Sub.rec` (§16.6) |
+| V40 | `grep -n -w -E "sorry\|admit\|native_decide\|axiom\|implemented_by\|extern\|unsafe\|opaque\|partial"` over the twelve modules and `lean/Main.lean` | 1 (no match) | – | (no output) |
+| V41 | `grep -n -E "set_option\|maxHeartbeats\|maxRecDepth"` over the twelve modules | 1 (no match) | – | (no output) |
+| V42 | `git diff --exit-code aad422be2 HEAD --` the 29 barrier modules of §15 other than `SpectralConditional`, `NonOdd682.lean` and `NonOddVariants.lean` | **0** | – | (no output) |
+| V43 | `python3 -I doccheck.py` over the twelve modules (Appendix H, unchanged) | **0** | – | `total declarations=226 undocumented=0` |
+
+Notes on the table:
+* **Warnings.** Every warning line in V2–V13 is Lake's module-system advisory, as in §12.6; no other warning line
+  occurs.
+  * Each module gets one advisory per Mathlib import: `WalshFourier` 2, `PathsOfLengthThree` 8,
+    `BalogSzemerediGowers` 1 and `RuzsaSpan` 2. The other eight import only project modules and get none.
+  * The other advisories are for modules replayed as dependencies.
+  * V14 has 872 lines that contain "warning", 454 of them advisories. None of the other 418 names an `Erdos86` file;
+    they are the stored messages of other modules of the repository, as in §15.4.
+* **V14.** Lake compiled the `c.o` objects of the twelve modules and rebuilt `Main` (13 `Built` lines). Every other
+  module, and the executable `mathproofs:exe`, was up to date. V14 has 162 `Replayed` lines.
+* **V15–V26** compiled each module again with `-DwarningAsError=true`, under
+  `systemd-run --user --scope --quiet -p MemoryMax=8G -p MemorySwapMax=0` and `timeout 1500`. Each printed nothing and
+  exited 0.
+* **Kernel replay (V27–V38)** used the same setup as §12.6:
+  * an explicit module name;
+  * `systemd-run --user --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0` and `timeout 900`;
+  * a non-`--fresh` replay.
+* **V39 and V39b** ran under `systemd-run --user --scope --quiet -p MemoryMax=8G -p MemorySwapMax=0` and
+  `timeout 900`.
+  V39b lists the constants of the eleven new modules that are inductive types, constructors, recursors or quotient
+  constants (§16.6).
+* **V42** shows that the statement layer and every proof of §12–§15 are unchanged since §15.
+* **V43** exits 0: unlike in §15.4, no declaration of the modules it checks lacks a docstring.
+* **Development runs** (`t5/logs/dev-*`, `build-*` and `axioms5`, 41 logs, 18:51:28Z–20:47:48Z). The same checks also
+  ran while each module was written:
+  * 28 compiles with warnings as errors, 15 of which exited 1. Each failure was fixed before its commit. The errors
+    were:
+    * section variables included but unused, which the linter reports and `-DwarningAsError=true` turns into errors
+      (in 6 of the 15), and a section variable that could not be omitted (`dev-rs-1`);
+    * failed `rw`, `simp` and `linarith` steps, type mismatches, an unknown tactic, a stuck instance problem and a
+      heartbeat timeout;
+    * a name declared twice (`dev-ae-1`);
+    * in the first two drafts of `WalshFourier` (`dev-wf-1`, `dev-wf-2`), placeholder proofs: "declaration uses
+      `sorry`", an error under `-DwarningAsError=true`. None remains: V40 finds no `sorry`, and no axiom list contains
+      `sorryAx`;
+  * 12 `lake build`s of single modules, all exiting 0;
+  * a quick axiom check (`axioms5`, 20:38:51Z, exit 0), whose printed axiom lists were all exactly the three standard
+    axioms.
+
+  The final pass supersedes them. A first run of the final pass, on `fab0e7fbe` before `9a21689ad` existed, is kept in
+  `t5/logs/run1/`; the logs above are the second run's.
+* **Memory and disk.** Builds ran one at a time.
+  * The largest peak RSS of a single-module build was 2,702,864 KB (V7), and of any command of the final pass
+    7,134,148 KB (V14).
+  * At the end of the lane, 505 GB were free on `/` (the floor is 100 GB), and about 18 of the 30 GB of memory were
+    available.
+
+### 16.5 CI (cross-reference only, not first-hand)
+
+GitHub "Lean Action CI" (`leanprover/lean-action@v1`, which runs `lake build` of the default target) reported
+`success` on both the push run and the pull-request run of each pushed head. Times are UTC.
+
+| Commit | Push run | Pull-request run |
+|---|---|---|
+| `839aa5f8e` | 48632705998, `success` (19:49:34–20:08:59) | 48632718599, `success` (19:49:38–20:11:41) |
+| `fab0e7fbe` | 48643663389, `success` (20:45:50–21:16:35) | 48643672653, `success` (20:45:53–20:48:21) |
+| `9a21689ad` | 48647875383, `success` (21:08:06–21:39:10) | 48647891611, `success` (21:08:11–21:30:15) |
+
+The six logs were fetched with `gh run view <id> --log`. None contains an `error:` line. For each run, the table
+gives the cache status and the log lines described below it:
+
+| Run | Cache | Lines |
+|---|---|---|
+| 48632705998 | not found | `Built …AlmostInteger (5.1s)`, `Built …GreenSandersSlices (3.7s)`, `Built …GreenSandersTheorem (5.7s)`, `Built …SpectralConditional (3.7s)`, `Built …SubgroupConcentration (10s)`, `Built …WalshFourier (5.5s)`, `Built Main (3.2s)`, `Built mathproofs:exe (2.9s)`, `Build completed successfully (18514 jobs).` |
+| 48632718599 | not found | `Built …AlmostInteger (5.3s)`, `Built …GreenSandersSlices (1.0s)`, `Built …GreenSandersTheorem (6.3s)`, `Built …SpectralConditional (4.5s)`, `Built …SubgroupConcentration (11s)`, `Built …WalshFourier (6.2s)`, `Built Main (3.4s)`, `Built mathproofs:exe (2.3s)`, `Build completed successfully (18514 jobs).` |
+| 48643663389 | not found | `Built …AlmostInteger (8.5s)`, `Built …ArithConcentration (3.1s)`, `Built …ArithEnergy (8.7s)`, `Built …BalogSzemerediGowers (5.7s)`, `Built …GreenSandersSlices (3.9s)`, `Built …GreenSandersTheorem (8.4s)`, `Built …PathsOfLengthThree (16s)`, `Built …RuzsaSpan (4.0s)`, `Built …SpectralConditional (5.9s)`, `Built …SpectralTheorem (1.8s)`, `Built …SubgroupConcentration (17s)`, `Built …WalshFourier (10s)`, `Built Main (4.0s)`, `Built mathproofs:exe (2.0s)`, `Build completed successfully (18526 jobs).` |
+| 48643672653 | restored | `Built …AlmostInteger (3.0s)`, `Built …ArithConcentration (2.7s)`, `Built …ArithEnergy (7.1s)`, `Built …BalogSzemerediGowers (4.1s)`, `Built …GreenSandersSlices (2.3s)`, `Built …GreenSandersTheorem (5.6s)`, `Built …PathsOfLengthThree (12s)`, `Built …RuzsaSpan (2.2s)`, `Built …SpectralConditional (6.0s)`, `Built …SpectralTheorem (1.6s)`, `Built …SubgroupConcentration (9.4s)`, `Built …WalshFourier (8.6s)`, `Built Main (4.1s)`, `Built mathproofs:exe (1.9s)`, `Build completed successfully (18526 jobs).` |
+| 48647875383 | not found | `Built …AlmostInteger (7.0s)`, `Built …ArithConcentration (3.8s)`, `Built …ArithEnergy (13s)`, `Built …BalogSzemerediGowers (5.9s)`, `Built …GreenSandersSlices (5.8s)`, `Built …GreenSandersTheorem (10s)`, `Built …PathsOfLengthThree (14s)`, `Built …RuzsaSpan (4.5s)`, `Built …SpectralConditional (5.8s)`, `Built …SpectralTheorem (2.2s)`, `Built …SubgroupConcentration (18s)`, `Built …WalshFourier (9.7s)`, `Built Main (4.4s)`, `Built mathproofs:exe (2.8s)`, `Build completed successfully (18526 jobs).` |
+| 48647891611 | not found | `Built …AlmostInteger (5.7s)`, `Built …ArithConcentration (2.5s)`, `Built …ArithEnergy (7.1s)`, `Built …BalogSzemerediGowers (4.7s)`, `Built …GreenSandersSlices (3.1s)`, `Built …GreenSandersTheorem (5.5s)`, `Built …PathsOfLengthThree (11s)`, `Built …RuzsaSpan (3.0s)`, `Built …SpectralConditional (4.2s)`, `Built …SpectralTheorem (1.7s)`, `Built …SubgroupConcentration (12s)`, `Built …WalshFourier (5.7s)`, `Built Main (3.6s)`, `Built mathproofs:exe (2.2s)`, `Build completed successfully (18526 jobs).` |
+
+"Lines" lists the timed `Built` lines of the twelve lane modules (the eleven new modules and `SpectralConditional`)
+and the lines for `Main`, the executable and the end of the build. No lane module has a `Replayed` line.
+* Five of the six runs found no `.lake` cache (`Cache not found`). They downloaded Mathlib's prebuilt files
+  (`lake exe cache get`) and built the project's modules of the default target from source, among them every
+  `Barriers` module: the 35 of `839aa5f8e` in its two runs, and all 41 in the other three.
+* The pull-request run of `fab0e7fbe` restored a cache. It rebuilt the twelve lane modules, all of which that commit
+  changed or added, and `Main`.
+* The commit that adds this section is checked by CI after it is pushed, so its runs are not recorded here.
+
+### 16.6 Axioms: **standard only**
+
+The audit file is `AxiomAuditBarriers6.lean`: Appendix I's `AxiomAuditBarriers5.lean` with the additions shown in
+Appendix K.1:
+* imports of the eleven new modules;
+* six `example` lines, which check that each new theorem has its proposition as its type: `Spectral_main`,
+  `Spectral_bounded`, `Spectral_linear`, `GreenSandersDir`, `GreenSanders.ArithConnectedConcentration`, and the
+  statement of `GreenSanders.cosetDetermined_of_anorm_le` written out in full;
+* one `example` line for `greenSandersDir_of_concentration : GreenSanders.ArithConnectedConcentration →
+  GreenSandersDir`;
+* `#print` of fourteen definitions: `ArithConnectedConcentration`, `IsArithConnected`, `IndepF2`, `spanSub`, `repr2`,
+  `V`, `dot`, `sgn`, `chi`, `fhat`, `anorm`, `Sub`, `IsCoset` and `CosetDetermined`;
+* `#print axioms` of the six new theorems and of thirteen lemmas on the way to them;
+* the eleven new modules in the constant sweep.
+
+Result:
+* **`#print axioms`.** Each of the 130 theorems whose axioms are printed depends on exactly `propext`,
+  `Classical.choice` and `Quot.sound`. They are the 111 theorems of §15.6, the six new theorems
+  (`spectral_main`, `spectral_bounded`, `spectral_linear`, `greenSandersDir`,
+  `GreenSanders.cosetDetermined_of_anorm_le` and `GreenSanders.arithConnectedConcentration`) and thirteen lemmas
+  (`greenSandersDir_of_concentration`, `exists_sub_of_energy`, `energy_of_arithConnected`, `exists_relation`,
+  `card_sum_mem_eq`, `balog_szemeredi_gowers`, `balog_szemeredi_gowers_energy`, `exists_popular_sums`,
+  `paths_of_length_three`, `card_spanSub_le_of_card_add_le`, `card_spanSub_le_of_doubling`,
+  `greenSanders_boolean` and `concentration`). Lean wraps some of these lists over three lines; a parser that joins
+  them counted 130 lists, each exactly these three axioms.
+* **Sweep.** It covers 1,387 constants in the 41 modules.
+  * The 30 modules of §15.6 have 980 constants, as there; `SpectralConditional` still has 6.
+  * The new modules have 407: `WalshFourier` 188, `AlmostInteger` 43, `SubgroupConcentration` 42,
+    `GreenSandersTheorem` 25, `GreenSandersSlices` 39, `PathsOfLengthThree` 19, `BalogSzemerediGowers` 11,
+    `ArithEnergy` 24, `RuzsaSpan` 8, `ArithConcentration` 3 and `SpectralTheorem` 5.
+  * It finds no axiom, opaque, unsafe or partial declaration, and no dependency on a non-standard axiom.
+  * The three constants of kind "other" in `WalshFourier` are the structure `Sub`, its constructor and its recursor.
+    V39b printed exactly these three for the eleven new modules:
+
+    ```
+    MathProofs.Erdos86.Barriers.WalshFourier: MathProofs.Erdos86.Barriers.GreenSanders.Sub.rec (recursor)
+    MathProofs.Erdos86.Barriers.WalshFourier: MathProofs.Erdos86.Barriers.GreenSanders.Sub (inductive)
+    MathProofs.Erdos86.Barriers.WalshFourier: MathProofs.Erdos86.Barriers.GreenSanders.Sub.mk (constructor)
+    ```
+* **Statements.** The `#print` output of the 24 propositions and of `GreenSandersDir` is unchanged from §15.6 (next
+  item). The `example` lines check that each new theorem has its proposition as its type.
+* **Same output as §15.6, plus the new lines.** `diff` of §15.6's output (`logs/final-39-*`) and this one
+  (`t5/logs/final-39-*`), without their two header lines and exit lines, exits 1 with exactly three hunks
+  (`t5/logs/final-39c-*`, 21:38:45Z):
+  `471a472,526` and `1003a1059,1101` add 55 and 43 lines, and `1094,1095c1192,1226` replaces the last two lines (the
+  old total and the time line) by 35 lines. So every other line of §15.6's output appears here, unchanged and in
+  order.
+
+The added lines, in order (V39, `t5/logs/final-39-*`):
+
+```
+def MathProofs.Erdos86.Barriers.GreenSanders.ArithConnectedConcentration : Prop :=
+∀ (m : ℕ),
+  ∃ c,
+    0 < c ∧
+      ∀ (κ : Type) [inst : Fintype κ] [inst_1 : DecidableEq κ] (A : Finset (GreenSanders.V κ)),
+        A.Nonempty →
+          0 ∉ A →
+            GreenSanders.IsArithConnected m A →
+              ∃ H, c * ↑A.card ≤ ↑(A ∩ H.carrier).card ∧ c * ↑H.carrier.card ≤ ↑(A ∩ H.carrier).card
+def MathProofs.Erdos86.Barriers.GreenSanders.IsArithConnected : {ι : Type} →
+  [Fintype ι] → [DecidableEq ι] → ℕ → Finset (GreenSanders.V ι) → Prop :=
+fun {ι} [Fintype ι] [DecidableEq ι] m A =>
+  ∀ T ⊆ A, T.card = m → ¬GreenSanders.IndepF2 T ∨ ∃ a ∈ A, a ∉ T ∧ a ∈ (GreenSanders.spanSub T).carrier
+def MathProofs.Erdos86.Barriers.GreenSanders.IndepF2 : {ι : Type} → Finset (GreenSanders.V ι) → Prop :=
+fun {ι} T => ∀ S ⊆ T, S.Nonempty → ∑ x ∈ S, x ≠ 0
+def MathProofs.Erdos86.Barriers.GreenSanders.spanSub : {ι : Type} →
+  [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Finset (GreenSanders.V ι) → GreenSanders.Sub ι :=
+fun {ι} [Fintype ι] [DecidableEq ι] T =>
+  { carrier := Finset.image (fun S => ∑ x ∈ S, x) T.powerset, zero_mem := ⋯, add_mem := ⋯ }
+def MathProofs.Erdos86.Barriers.GreenSanders.repr2 : {ι : Type} →
+  [Fintype ι] → Finset (GreenSanders.V ι) → GreenSanders.V ι → ℕ :=
+fun {ι} [Fintype ι] A d => {a ∈ A | a + d ∈ A}.card
+@[reducible] def MathProofs.Erdos86.Barriers.GreenSanders.V : Type → Type :=
+fun ι => ι → ZMod 2
+def MathProofs.Erdos86.Barriers.GreenSanders.dot : {ι : Type} →
+  [Fintype ι] → GreenSanders.V ι → GreenSanders.V ι → ZMod 2 :=
+fun {ι} [Fintype ι] r x => ∑ i, r i * x i
+def MathProofs.Erdos86.Barriers.GreenSanders.sgn : ZMod 2 → ℝ :=
+fun a => if a = 0 then 1 else -1
+def MathProofs.Erdos86.Barriers.GreenSanders.chi : {ι : Type} → [Fintype ι] → GreenSanders.V ι → GreenSanders.V ι → ℝ :=
+fun {ι} [Fintype ι] r x => GreenSanders.sgn (GreenSanders.dot r x)
+def MathProofs.Erdos86.Barriers.GreenSanders.fhat : {ι : Type} →
+  [Fintype ι] → [DecidableEq ι] → (GreenSanders.V ι → ℝ) → GreenSanders.V ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] f r => (∑ x, f x * GreenSanders.chi r x) / ↑(Fintype.card (GreenSanders.V ι))
+def MathProofs.Erdos86.Barriers.GreenSanders.anorm : {ι : Type} →
+  [Fintype ι] → [DecidableEq ι] → (GreenSanders.V ι → ℝ) → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] f => ∑ r, |GreenSanders.fhat f r|
+structure MathProofs.Erdos86.Barriers.GreenSanders.Sub (ι : Type) [Fintype ι] [DecidableEq ι] : Type
+number of parameters: 3
+fields:
+  MathProofs.Erdos86.Barriers.GreenSanders.Sub.carrier : Finset (GreenSanders.V ι)
+  MathProofs.Erdos86.Barriers.GreenSanders.Sub.zero_mem : 0 ∈ self.carrier
+  MathProofs.Erdos86.Barriers.GreenSanders.Sub.add_mem : ∀ x ∈ self.carrier, ∀ y ∈ self.carrier, x + y ∈ self.carrier
+constructor:
+  MathProofs.Erdos86.Barriers.GreenSanders.Sub.mk {ι : Type} [Fintype ι] [DecidableEq ι]
+    (carrier : Finset (GreenSanders.V ι)) (zero_mem : 0 ∈ carrier)
+    (add_mem : ∀ x ∈ carrier, ∀ y ∈ carrier, x + y ∈ carrier) : GreenSanders.Sub ι
+def MathProofs.Erdos86.Barriers.GreenSanders.IsCoset : {ι : Type} →
+  [Fintype ι] → [DecidableEq ι] → Finset (GreenSanders.V ι) → Prop :=
+fun {ι} [Fintype ι] [DecidableEq ι] C => ∃ H y, ∀ (x : GreenSanders.V ι), x ∈ C ↔ x + y ∈ H.carrier
+def MathProofs.Erdos86.Barriers.GreenSanders.CosetDetermined : {ι : Type} →
+  [Fintype ι] → [DecidableEq ι] → {β : Type} → ℕ → (GreenSanders.V ι → β) → Prop :=
+fun {ι} [Fintype ι] [DecidableEq ι] {β} k F =>
+  ∃ 𝒞,
+    𝒞.card ≤ k ∧ (∀ C ∈ 𝒞, GreenSanders.IsCoset C) ∧ ∀ (x x' : GreenSanders.V ι), (∀ C ∈ 𝒞, x ∈ C ↔ x' ∈ C) → F x = F x'
+```
+
+```
+'MathProofs.Erdos86.Barriers.spectral_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.spectral_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.spectral_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.greenSandersDir' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.cosetDetermined_of_anorm_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.greenSandersDir_of_concentration' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.arithConnectedConcentration' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.exists_sub_of_energy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.energy_of_arithConnected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.exists_relation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.card_sum_mem_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.balog_szemeredi_gowers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.balog_szemeredi_gowers_energy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.exists_popular_sums' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.paths_of_length_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.card_spanSub_le_of_card_add_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.card_spanSub_le_of_doubling' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.greenSanders_boolean' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.Erdos86.Barriers.GreenSanders.concentration' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+```
+MathProofs.Erdos86.Barriers.WalshFourier: 188 constants (theorems 162, defs 23, axioms 0, opaques 0, other 3; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.AlmostInteger: 43 constants (theorems 36, defs 7, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.SubgroupConcentration: 42 constants (theorems 38, defs 4, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.GreenSandersTheorem: 25 constants (theorems 19, defs 6, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.GreenSandersSlices: 39 constants (theorems 34, defs 5, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.PathsOfLengthThree: 19 constants (theorems 17, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.BalogSzemerediGowers: 11 constants (theorems 10, defs 1, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.ArithEnergy: 24 constants (theorems 23, defs 1, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.RuzsaSpan: 8 constants (theorems 8, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.ArithConcentration: 3 constants (theorems 3, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.SpectralTheorem: 5 constants (theorems 5, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+total constants swept: 1387
+wall=2.36 s maxrss=2925412 KB
+```
+
+### 16.7 Paper revision
+
+`preprints/erdos86-q8-nonodd-682/paper.tex` was revised again in place: 1,518 → 1,715 lines (313 insertions, 116
+deletions), 26 → 30 pages.
+
+* **Front matter.** The title, and the PDF title metadata, now end "… a non-odd-square 682-edge subgraph of Q8 and ten
+  construction barriers". The date line is unchanged. Three macros were added for the new listings: `\KAPPA` (κ),
+  `\OR` (∨) and `\CALC` (𝒞).
+* **Abstract, introduction, "Provenance and scope".**
+  * They now name ten barriers. The abstract states the algebra-norm form: the constant `C(M, η)`, density at most
+    `1/2 + o(1)` when every edge rule has algebra norm at most `M`, and at least `εn/2` directions of algebra norm
+    above `M` at density `1/2 + ε`. It says that Lean proves the qualitative form of the theorem of Green and Sanders
+    over `𝔽₂ⁿ`.
+  * The abstract's sentence saying that Lean derives the three remaining Fourier-spectral claims from an explicit
+    hypothesis, and that they are not proved and not claimed, was removed.
+  * The introduction cites Green and Sanders for the new barrier and says that the qualitative form of their theorem
+    is proved in Lean.
+  * The provenance paragraph cites the theorem of SPECTRAL.md in its coset form and its algebra-norm form. It no
+    longer names the algebra-norm form among the material that is not proved; that material is now the
+    computer-assisted 683-edge exclusions only (Section 7.6).
+* **Section 7, now "Ten construction barriers in every dimension".**
+  * Its revision note names Theorem 7.12, Proposition 7.13 and Lemma 7.14 as added in a fifth revision. It says that
+    the fourth revision derived Theorem 7.12 from Proposition 7.13(b), taken as a hypothesis and not claimed, and that
+    the fifth proves that hypothesis.
+  * New Theorem 7.12 (SPECTRAL.md, algebra-norm form), parts (a)–(c), states `Spectral_main`, `Spectral_bounded` and
+    `Spectral_linear`. The text after it says that the constant `C(M, η)` is not explicit.
+  * Definitions of `f̂(r)`, `‖f‖_A`, cosets and functions of membership on `𝔽₂^κ` follow, then new Proposition 7.13
+    (Green and Sanders, qualitative form). Part (a) says that a `{0,1}`-valued `f` with `‖f‖_A ≤ M` is a function of
+    membership in at most `k(M)` cosets, and part (b) says the same of the edge rule of a direction; (b) is
+    `GreenSandersDir`. The remark after it gives their signed-sum form with `L ≤ 2^{2^{CM⁴}}` and says that Lean
+    proves (a) without an explicit `k(M)` and does not formalize the signed-sum representation.
+  * New Lemma 7.14 is their Lemma 5.3 in qualitative form, with arithmetic connectedness defined in the statement. The
+    remark after it gives their bounds, the Lean bounds `2^{−2m−5}|A|` and `2^{−2^{O(m)}}|H|`, and why the two orders
+    of magnitude are exchanged.
+  * Renumbering: the conditional Proposition 7.14 of the fourth revision is gone. The rank lemma and the bridge
+    proposition are now Lemma 7.15 and Proposition 7.16.
+  * Proofs (§7.3). The paragraph of exceptions says that Proposition 7.13 and Lemma 7.14 are not proved in the notes,
+    and that their Lean proofs follow Green and Sanders with the changes noted. New sketches:
+    * Theorem 7.12, from Proposition 7.13(b) and Theorem 7.11 (the argument of the former conditional proposition);
+    * Proposition 7.13, in three steps after their §§3, 5 and 6;
+    * Lemma 7.14, the route of §16.3, with `τ = 2^{−2m−3}`, `K = 73728 τ^{−11}` and `L = ⌈4K⁴/τ⌉`.
+  * §7.4.
+    * The module paragraph counts forty-one modules and names the eleven new ones with their roles.
+    * The sentence before the statement listings is set ragged-right and says that every listed proposition is
+      proved.
+    * The listings gain `Spectral_main`, `Spectral_bounded` and `Spectral_linear` (moved from §7.6) and their three
+      theorem lines.
+    * A new listing gives the `GreenSanders` definitions (`V`, `dot`, `sgn`, `chi`, `fhat`, `anorm`, `Sub`, `IsCoset`,
+      `CosetDetermined`, `IndepF2`, `spanSub`, `IsArithConnected` and `ArithConnectedConcentration`), then
+      `arithConnectedConcentration`, `GreenSanders.cosetDetermined_of_anorm_le`, `GreenSandersDir` and
+      `greenSandersDir`.
+  * §7.5. A new "Fifth revision" paragraph gives this lane's commits, the unchanged statement files, the builds, the
+    axioms (130 theorems; 1,387 constants of 41 modules), the source scan and the kernel replays. Table 2 gains six
+    rows: the three `spectral_*` theorems, `cosetDetermined_of_anorm_le`, `greenSandersDir` and
+    `arithConnectedConcentration`. The rule and the three conditional rows below it are removed, and the caption marks
+    the two names in the namespace `GreenSanders`.
+  * Trust base: Theorem 7.12, Proposition 7.13 and Lemma 7.14 join the statements whose reading is checked by hand,
+    with a pointer to §16.3 for the comparison with Green and Sanders.
+  * §7.6, now "What is not formalized". Every proposition of `Statements` is proved. The finite 683-edge claims are
+    not stated in Lean and are not claimed, with a pointer to §16.8. The explicit bounds of Green and Sanders are not
+    formalized.
+* **Section 8 (Scope).** It now names the ten barrier theorems (7.3–7.12), Propositions 7.13 and 7.16 and Lemmas 7.14
+  and 7.15, and adds edge rules of bounded algebra norm to the classes of graphs. Only the finite 683-edge exclusions
+  are not claimed.
+* **References.** Two were added. Their data match the entries of the same works in the bibliography of the e-print
+  of Green and Sanders (`BoolSpecNorm.bbl`):
+  * W. T. Gowers, *A new proof of Szemerédi's theorem for arithmetic progressions of length four*, Geom. Funct.
+    Anal. 8 (1998), 529–551;
+  * I. Z. Ruzsa, *An analog of Freiman's theorem in groups*, in: Structure theory of set addition, Astérisque 258
+    (1999), 323–326.
+* **No overclaim.**
+  * The paper claims exactly the Section 3 certificate, Theorems 7.3–7.12, Propositions 7.13 and 7.16, and Lemmas 7.14
+    and 7.15.
+  * Table 2 ties each result of Section 7 to a named Lean theorem.
+  * Section 7.6 names what is not formalized.
+* **Listings check** (`logs/paper5-02-*`). The checker is `listing_check5.py`, §15.7's `listing_check4.py` with the
+  changes shown in Appendix K.5. It strips docstrings from the Lean source before comparing, knows the three new
+  macros, and splits `abbrev` and `structure` declarations like `def`. Its SHA-256 is
+  `029b86ae549c6dbc253a4a20a6b4bc5850476d3239bd4a31075eb4ee2b908f4c`. On the final worktree it reports
+  `blocks=11 declarations=115 verbatim=115 leftover TeX macros=[]` and exits 0.
+* **Negative control** (`logs/paper5-03-*` and `paper5-04-*`). A scratch copy of the final `paper.tex` had exactly one
+  edit, made by `sed`: `0 < c \AND{}` became `0 \LE{} c \AND{}` in the listing of `ArithConnectedConcentration`
+  (line 1429). On that copy the checker printed `MISS def ArithConnectedConcentration …` and
+  `blocks=11 declarations=115 verbatim=114 leftover TeX macros=[]`, and exited 1.
+* **Width check** (`logs/paper5-05-*`). `leancode_width5.py` is §15.7's `leancode_width.py` with widths for the three
+  new macros (Appendix K.5). Its SHA-256 is `32555f7b848ed2f4ba99e15d37fcb1405563e6c4895cec6cad4c5b01c1d1b835`. With
+  the limit 462 pt it reports `widest=459pt over_limit=0` and exits 0.
+* **Build.** The setup is as in §15.7:
+  * Tectonic 0.17.0, offline (`--only-cached --untrusted`), with `SOURCE_DATE_EPOCH=1796860800`;
+  * a fresh scratch directory (`<scratch>/t5/tex2`) holding a copy of the worktree's `paper.tex`;
+  * only `paper.pdf` was copied back.
+
+  A new step (`logs/paper5-07b-*`) counts the lines containing "warning" in Tectonic's own output, which reports the
+  warnings of every TeX pass; `paper.log`, searched by step 07, keeps only the last pass. Both counts are 0.
+* **Earlier builds of this revision.** `paper.tex` was first edited by a script, `paper_rev5.py` (30 replacements,
+  SHA-256 `7d8ab9a55cf9a6a5304bf181da1d56a26c4869f7540a8d4255b36408849bebd7`), and then by hand. Drafts were built the
+  same way in scratch directories, and a first logged run (21:06:41Z) was superseded. Their logs were overwritten; the
+  lines below are quoted from the session transcript.
+  * The first draft build (21:03:21Z) exited 0 but reported three overfull `\hbox`es:
+
+    ```
+    Overfull \hbox (7.05368pt too wide) in paragraph at lines 671--674
+    Overfull \hbox (6.02394pt too wide) in paragraph at lines 1156--1162
+    Overfull \hbox (27.4097pt too wide) in paragraph at lines 1557--1597
+    ```
+
+    They were in Theorem 7.12(a), which was reworded; in the sentence before the statement listings, which is now
+    set ragged-right; and in Table 2, where two long names lost their `GreenSanders.` prefix, are marked `$^*$`, and
+    are explained in the caption.
+  * The second draft build (21:03:59Z) had no warning in `paper.log`. Its 30 pages were inspected one at a time,
+    which led to two typesetting changes:
+    * non-breaking spaces in `n~:~ℕ` (page 19) and `ι~:~Type` (page 24), the second of which had been broken across
+      two lines;
+    * a `\clearpage` before the appendix, which had begun at the bottom of page 29, below the references.
+  * The first logged run (21:06:41Z) passed every check. But Tectonic's own output, which no step searched yet,
+    showed a warning of the first TeX pass, which `paper.log` does not keep:
+
+    ```
+    warning: paper.tex:155: Overfull \hbox (23.24628pt too wide) in paragraph at lines 143--155
+    ```
+
+    In the first pass, cross-references are not yet resolved. The provenance paragraph then broke differently, and the
+    unbreakable path `research/erdos86-affine-seed-stability/` stuck out of its line. The earlier builds' output had
+    the same warning; only `paper.log` had been searched. A build with `--reruns 0` (the first pass only) reproduced
+    it.
+  * The sentence was reworded: "…, all in the directory `research/erdos86-affine-seed-stability/` of the same
+    branch." became "…. These three files are in the directory `research/erdos86-affine-seed-stability/` of the same
+    branch." A `--reruns 0` build and a full build of the new source printed no warning. A per-page `pdftotext`
+    comparison showed that only the text of page 2 changed.
+  * The new source lines were then rewrapped, which left the PDF byte-identical, and step 07b was added.
+* **Visual check.** Pages were rendered with `pdftoppm -r 70` and inspected one at a time:
+  * all 30 pages of the second draft, and a crop of page 24 at 140 dpi;
+  * after the typesetting changes, pages 19, 29 and 30, and again the crop of page 24 at 140 dpi;
+  * after the rewording, page 2 at 110 dpi and pages 20–28 of the final PDF.
+
+  Pages 1 and 3–18 are as in the second draft: the later edits are on page 2 and from page 19 on, and the rewording
+  changed the text of no other page. No layout problem, clipped text or missing glyph was seen.
+
+Recorded output of the logged run (`logs/paper5-01-*` to `logs/paper5-18-*`, 21:14:29–21:14:31Z). Private paths are
+replaced by `<scratch>`, `<worktree>` and `<tectonic>`. The 115 per-declaration `OK` lines of `paper5-02` and the 114
+`OK` lines of `paper5-03` are left out:
+
+```
+$ date -u: 2026-12-10T21:14:29Z
+$ cmp <worktree>/preprints/erdos86-q8-nonodd-682/paper.tex <scratch>/t5/texdraft/paper.tex
+exit=0
+$ date -u: 2026-12-10T21:14:29Z
+$ python3 -I <scratch>/t5/listing_check5.py <worktree>
+blocks=11 declarations=115 verbatim=115 leftover TeX macros=[]
+exit=0
+$ date -u: 2026-12-10T21:14:30Z
+$ python3 -I <scratch>/t5/listing_check5.py <scratch>/t5/neg
+MISS def ArithConnectedConcentration : Prop := ∀ m : ℕ, ∃ c : ℝ, 0 ≤ c ∧ ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (A : Finset
+blocks=11 declarations=115 verbatim=114 leftover TeX macros=[]
+exit=1
+$ date -u: 2026-12-10T21:14:30Z
+$ diff <worktree>/preprints/erdos86-q8-nonodd-682/paper.tex <scratch>/t5/neg/preprints/erdos86-q8-nonodd-682/paper.tex
+1429c1429
+< \ind \FA{} m : \NN{}, \EX{} c : \RR{}, 0 < c \AND{}
+---
+> \ind \FA{} m : \NN{}, \EX{} c : \RR{}, 0 \LE{} c \AND{}
+exit=1
+$ date -u: 2026-12-10T21:14:30Z
+$ python3 -I <scratch>/t5/leancode_width5.py <worktree>/preprints/erdos86-q8-nonodd-682/paper.tex 462
+widest=459pt over_limit=0
+exit=0
+$ date -u: 2026-12-10T21:14:30Z
+$ <tectonic> --only-cached --untrusted --keep-logs paper.tex
+note: using only cached resource files
+note: Running TeX ...
+note: Rerunning TeX because "paper.aux" changed ...
+note: Rerunning TeX because "paper.aux" changed ...
+note: Running xdvipdfmx ...
+note: Writing `paper.pdf` (233.2060546875 KiB)
+note: Writing `paper.log` (15.79296875 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+exit=0
+$ date -u: 2026-12-10T21:14:31Z
+$ grep -c -i -E overfull|underfull|missing character|undefined|Token not allowed|LaTeX Warning|Font Warning paper.log
+0
+exit=1
+$ date -u: 2026-12-10T21:14:31Z
+$ grep -c -i warning <scratch>/logs/paper5-06-tectonic.log
+0
+exit=1
+$ date -u: 2026-12-10T21:14:31Z
+$ pdfinfo paper.pdf
+Title:           Kernel-checked results on C4-free subgraphs of hypercubes: a non-odd-square 682-edge subgraph of Q8 and ten construction barriers
+Author:          Derek Blair
+Creator:         LaTeX with hyperref
+Producer:        xdvipdfmx (0.1)
+CreationDate:    Wed Dec  9 16:00:00 2026 PST
+Custom Metadata: no
+Metadata Stream: no
+Tagged:          no
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           30
+Encrypted:       no
+Page size:       612 x 792 pts (letter)
+Page rot:        0
+File size:       238803 bytes
+Optimized:       no
+PDF version:     1.5
+exit=0
+$ date -u: 2026-12-10T21:14:31Z
+$ pdffonts paper.pdf
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+IHAIZV+LMRoman17-Regular             Type 1C           Custom           yes yes yes      4  0
+BZIVMZ+LMMathItalic12-Regular        Type 1C           Custom           yes yes yes      5  0
+IXFAWU+LMRoman12-Regular             Type 1C           WinAnsi          yes yes yes      6  0
+TQTHRL+LMRoman12-Regular             Type 1C           Custom           yes yes yes      7  0
+YEUUOC+LMRoman10-Regular             Type 1C           Custom           yes yes yes      8  0
+AKHCZK+LMRoman10-Bold                Type 1C           Custom           yes yes yes      9  0
+VDVGTR+LMMathItalic10-Regular        Type 1C           Custom           yes yes yes     10  0
+CAFSZL+LMRoman7-Regular              Type 1C           WinAnsi          yes yes yes     11  0
+DDIEWW+LMRoman10-Regular             Type 1C           WinAnsi          yes yes yes     12  0
+FKPJSN+LMMathSymbols10-Regular       Type 1C           Custom           yes yes no      13  0
+PVTTLK+LMMathItalic7-Regular         Type 1C           Custom           yes yes yes     14  0
+JAGKKY+MSBM10                        Type 1C           Builtin          yes yes yes     15  0
+NOMARO+LMMathSymbols7-Regular        Type 1C           Custom           yes yes no      16  0
+KPXLOM+LMRoman5-Regular              Type 1C           WinAnsi          yes yes yes     17  0
+UTACNV+LMMathExtension10-Regular     Type 1C           Custom           yes yes no      18  0
+FZDNHS+LMMathItalic5-Regular         Type 1C           Custom           yes yes yes     19  0
+DZGKAF+LMMono10-Regular              Type 1C           Custom           yes yes yes     20  0
+GJMHKB+LMRoman12-Bold                Type 1C           Custom           yes yes yes     25  0
+NITCSQ+LMMathItalic8-Regular         Type 1C           Custom           yes yes yes     26  0
+UBBQTN+LMMathSymbols8-Regular        Type 1C           Custom           yes yes no      27  0
+LPOGEQ+LMRoman8-Regular              Type 1C           WinAnsi          yes yes yes     28  0
+GQYLQL+LMRoman10-Italic              Type 1C           Custom           yes yes yes     32  0
+WXMALW+LMRoman6-Regular              Type 1C           WinAnsi          yes yes yes     42  0
+XKCNTN+LMRoman10-Regular             Type 1C           Custom           yes yes yes     59  0
+AIBCOH+LMMathItalic6-Regular         Type 1C           Custom           yes yes yes    111  0
+ALHFJP+LMMono10-Italic               Type 1C           Custom           yes yes yes    137  0
+exit=0
+$ date -u: 2026-12-10T21:14:31Z
+$ grep -c ?? paper.txt
+0
+exit=1
+$ date -u: 2026-12-10T21:14:31Z
+$ cmp <scratch>/t5/texdraft/paper.pdf <scratch>/t5/tex2/paper.pdf
+exit=0
+$ date -u: 2026-12-10T21:14:31Z
+$ cmp <scratch>/t5/tex2/paper.pdf <worktree>/preprints/erdos86-q8-nonodd-682/paper.pdf
+exit=0
+$ date -u: 2026-12-10T21:14:31Z
+$ cmp <scratch>/t5/tex2/paper.tex <worktree>/preprints/erdos86-q8-nonodd-682/paper.tex
+exit=0
+$ date -u: 2026-12-10T21:14:31Z
+$ sha256sum preprints/erdos86-q8-nonodd-682/paper.tex preprints/erdos86-q8-nonodd-682/paper.pdf
+019c4ea9a761e166377f2b01c484a19f74d3ffb3d97bf6bce61617773c11d92c  preprints/erdos86-q8-nonodd-682/paper.tex
+c90565a6218ae50a148250cbbfcfb796d7bd7e0e1c724de971814909df51db4f  preprints/erdos86-q8-nonodd-682/paper.pdf
+exit=0
+$ date -u: 2026-12-10T21:14:31Z
+$ git diff --numstat HEAD -- preprints/erdos86-q8-nonodd-682/paper.tex
+313	116	preprints/erdos86-q8-nonodd-682/paper.tex
+exit=0
+$ date -u: 2026-12-10T21:14:31Z
+$ bash -c wc -l < preprints/erdos86-q8-nonodd-682/paper.tex; stat -c %s preprints/erdos86-q8-nonodd-682/paper.pdf; git show HEAD:preprints/erdos86-q8-nonodd-682/paper.pdf | wc -c
+1715
+238803
+215875
+exit=0
+$ date -u: 2026-12-10T21:14:31Z
+$ bash -c pdftotext preprints/erdos86-q8-nonodd-682/paper.pdf - | grep -c $'\xef\xbf\xbd'; pdftotext preprints/erdos86-q8-nonodd-682/paper.pdf - | wc -w
+0
+18976
+exit=0
+$ date -u: 2026-12-10T21:14:31Z
+$ sha256sum <scratch>/t5/listing_check5.py <scratch>/t5/leancode_width5.py <scratch>/t5/paper_rev5.py <scratch>/t5/final_pass.sh <scratch>/t5/paper_pass.sh <scratch>/audit/AxiomAuditBarriers6.lean
+029b86ae549c6dbc253a4a20a6b4bc5850476d3239bd4a31075eb4ee2b908f4c  <scratch>/t5/listing_check5.py
+32555f7b848ed2f4ba99e15d37fcb1405563e6c4895cec6cad4c5b01c1d1b835  <scratch>/t5/leancode_width5.py
+7d8ab9a55cf9a6a5304bf181da1d56a26c4869f7540a8d4255b36408849bebd7  <scratch>/t5/paper_rev5.py
+64a2c72d11a1cbb5fff5a391b8de28811b86d065d80ec8bafc37f398ad207a13  <scratch>/t5/final_pass.sh
+a69ca8d8679fcc4689f32d0eb03020940fd5ccf27e54d7f30f3e8a7fd39e1de7  <scratch>/t5/paper_pass.sh
+d615fda2d7d09a02d00e7fd69cd39c621eb8aecf3ec4eda1e12358ab8a68f9e1  <scratch>/audit/AxiomAuditBarriers6.lean
+exit=0
+```
+
+* **Fonts** (`logs/paper5-09-*`). `pdffonts` lists 26 entries for 23 distinct fonts, all embedded and all subset: the
+  same fonts as in §15.7.
+* **Size** (`logs/paper5-15-*` to `paper5-17-*`). `paper.tex` has 1,715 lines (313 insertions and 116 deletions). The
+  PDF has 238,803 bytes, up from 215,875. `pdftotext` finds 18,976 words in it and no replacement character.
+
+### 16.8 Remaining gap (exact; supersedes §15.8)
+
+Every proposition of `Statements.lean` (§12.4) is now proved. Only the following is left:
+
+| Claim(s) | Lean `Prop`(s) | Status, and what a proof in Lean needs |
+|---|---|---|
+| §1.2, the 33 finite Q8 paragraphs | none | not stated in Lean. Each needs Lean definitions of the hypotheses of its step, a Lean statement of its claim, a kernel-checkable certificate for each exclusion it asserts, and Lean proofs of the external results it uses |
+
+The explicit bounds of Green and Sanders are not formalized either: `L ≤ 2^{2^{CM⁴}}` in their Theorem 1.3, the bounds
+of their Lemma 5.3 and Proposition 5.1, and the constants of their Lemma 6.1. SPECTRAL.md and the paper use only the
+qualitative statements, so this is not a gap in any claim.
+
+**Item 3 of the brief.** No Q8 paragraph was closed. Each paragraph's document was read for what its proof rests on:
+* **Conditional steps.** Every paragraph is one step of the PR's case analysis of hypothetical 683-edge `C4`-free
+  subgraphs of `Q8`, under hypotheses set by earlier steps. For instance, ¶5 assumes "the mixed (8,16), E=41 Q8
+  hypotheses, a focal nine-crossing axis with projected shift weight 16 and a 12-point odd boundary". ¶15 refutes
+  repair IDs 58–99 "under the precise assumptions of that reduction", whose "authoritative list of 205 cube-isometry
+  types" it takes as given. None of these hypotheses, classes or lists is defined in Lean. So no paragraph can be
+  stated faithfully before the chain of steps that sets up its hypotheses is formalized.
+* **Programs.** 19 of the 33 directories hold the Python, C++, JavaScript or shell programs that replay the step
+  (table below). Of the other 14, ¶17 states the counts of its search, and the rest name replay scripts, checkers or
+  source archives.
+* **Search sizes,** as the documents state them:
+  * ¶12: "87,479 terminal models and 27,291,077 visits";
+  * ¶17: "1,496 exact halo refutations in 5,067,999 grouped search visits";
+  * ¶23: "78,817,200 completed paths/cycles before deduplication";
+  * ¶32: its two programs loop over the 83,278,001 subsets of at most six of 64 positions (`weight12.cpp`) and the
+    628,882,432 subsets of odd size at most seven (`odd-weight16.cpp`).
+* **External results.**
+  * ¶1 uses Theorem 1.1 of Zhou et al. (`ex(Q7,C4)=304`) and their Lemma 2.4, and ¶33 their upper bound of §5.
+  * ¶27, ¶28, ¶31 and ¶33 use the edge-isoperimetric inequality of the cube (Harper).
+  * The pinned Mathlib has neither. `grep -rlw -E "Harper|isoperimetric"` over it exits 1
+    (`t5/logs/mathlib-harper-grep.log`), and so does
+    `grep -rl -E "2611\.27284|ex\(Q_?7|C4-free|C₄-free|isoperimetric"` (`t5/logs/mathlib-zhou-grep.log`).
+
+So closing even one paragraph would mean formalizing the definitions behind it and the earlier steps it relies on,
+replacing its programs by kernel-checked certificates without `native_decide`, and, for five of them, proving the
+external results. None was attempted. The table lists each paragraph's document (as in §1.2), the programs in its
+directory, and the external results it uses:
+
+| ¶ | Document (under `research/`) | Programs in its directory | External results it uses |
+|---|---|---|---|
+| 1 | `erdos86-physical-facets-parity-templates/strong-wedge/PROOF.md` | `control.py` | Zhou et al. |
+| 2 | `q8-mixed-c9-id82-marker-complete/PROOF.md` | none | – |
+| 3 | `q8-mixed-c9-id82-retained-terminal/PROOF.md` | none | – |
+| 4 | `q8-mixed-c9-b12-parity57-and-id82/PARITY57.md` | none | – |
+| 5 | `q8-mixed-c9-w16-b12-parity39-complete/PARITY39.md` | none | – |
+| 6 | `q8-mixed-c9-w16-b12-first-exclusions/NEXT.md` | none | – |
+| 7 | `q8-mixed-c9-w16-b14-complete/COMPLETE.md` | `boundary-control.py` | – |
+| 8 | `q8-mixed-c9-w16-lowodd-first-seven/LOW-ODD.md` | none | – |
+| 9 | `q8-mixed-c9-w16-b14-components/B14.md` | none | – |
+| 10 | `q8-mixed-c9-w16-highodd-closure/HIGH-ODD.md` | none | – |
+| 11 | `q8-mixed-c9-first-three-w16/CHECK.md` | none | – |
+| 12 | `q8-mixed-c7-closure/CLOSURE.md` | `audit-coverage.py` | – |
+| 13 | `erdos86-q8-c9-overlap-exact/OVERLAP.md` | `identity/control.py` | – |
+| 14 | `erdos86-q8-mixed-c9-axis-bounds/W20.md` | none | – |
+| 15 | `erdos86-q8-mixed-c7-58-to-99/SCOPE.md` | none | – |
+| 16 | `erdos86-q8-mixed-c7-11-to-57/SCOPE.md` | none | – |
+| 17 | `erdos86-q8-mixed-c7-first-eleven/SCOPE.md` | none | – |
+| 18 | `erdos86-q8-mixed-crossing-seven/reduction.md` | none | – |
+| 19 | `erdos86-q8-mixed-crossing-five/README.md` | `REPLAY.sh` | – |
+| 20 | `erdos86-q8-e41-mixed-short-repair/PROOF.md` | `REPLAY.sh` | – |
+| 21 | `erdos86-q8-e41-both-o8-closure/README.md` | `REPLAY.sh` | – |
+| 22 | `erdos86-q8-distance-three-anchor-closure/README.md` | `REPLAY.sh` | – |
+| 23 | `erdos86-q8-adjacent-anchor-closure/PROOF.md` | `REPLAY.sh` | – |
+| 24 | `erdos86-q8-adjacent-low-facet-geometry/README.md` | `REPLAY.sh` | – |
+| 25 | `q8-adjacent-anchors-nine-crossing-exclusion/C9.md` | `VERIFY.sh`, `c9-code.cpp`, `c9-final.py`, `c9-local-status.js`, `c9-scout.py`, `halo-check.cpp`, `halo-exact.py`, `min-cross-closed.py`, `replay-c9.sh`, `sharper-local.py` | – |
+| 26 | `q8-adjacent-anchors-min-cross/SUPPORT.md` | `independent.py`, `k2-gen.py`, `k2-verify.py`, `k2.cpp`, `min-cross-closed.py`, `replay.sh` | – |
+| 27 | `q8-both-odd-eight-support40/SUPPORT40.md` | `support40.js` | edge-isoperimetry of the cube (Harper) |
+| 28 | `q8-both-odd-eight-support41/PROOF.md` | `control.js` | edge-isoperimetry of the cube (Harper) |
+| 29 | `erdos86-q8-nine-canonical-shapes/PROOF.md` | `REPLAY.sh`, `control.js` | – |
+| 30 | `erdos86-q8-seven-repair-exclusion/PROOF.md` | `REPLAY.sh`, `canonical.js`, `control.js` | – |
+| 31 | `erdos86-q8-canonical-repair-distance/PROOF.md` | `REPLAY.sh`, `control.js` | edge-isoperimetry of the cube (Harper) |
+| 32 | `erdos86-q8-defect-code/PROOF.md` | `REPLAY.sh`, `odd-weight16.cpp`, `weight12.cpp` | – |
+| 33 | `erdos86-q8-defect-support57/PROOF.md` | `control.js` | Zhou et al., edge-isoperimetry of the cube (Harper) |
+
+### 16.9 Placement and process
+
+* **Placement.** As in §12.10–§15.9:
+  * all eleven new modules are in `lean/MathProofs/Erdos86/Barriers/` and are wired into `lean/Main.lean` like the
+    others;
+  * the preprint was revised in place under `preprints/erdos86-q8-nonodd-682/`;
+  * no new top-level structure was created.
+
+  The audit file, the constant listing, the two pass scripts, the numbering replay and the changes to the two paper
+  checkers are not in the repository. They are reproduced in Appendix K. The documentation check is Appendix H's
+  `doccheck.py`, unchanged (SHA-256 `fd56d0a0…`).
+* **Catalogue.** Unchanged, as in §12.10.
+* **Structure.** The proof follows the structure of the source:
+  * the Fourier analysis on `𝔽₂^κ` (`WalshFourier`);
+  * their §3 (`AlmostInteger`), §5 (`SubgroupConcentration`) and §6 (`GreenSandersTheorem`);
+  * the passage to cube directions (`GreenSandersSlices`);
+  * their Lemma 5.3 in four modules, joined in `ArithConcentration`: the graph lemma of
+    `PathsOfLengthThree`, stated for any two finite sets and any relation, `BalogSzemerediGowers`, `ArithEnergy`
+    and `RuzsaSpan`.
+
+  The forms that take Lemma 5.3 as a hypothesis (`concentration`, `greenSanders_boolean` and
+  `greenSandersDir_of_concentration`) were kept, and `SpectralTheorem` only instantiates them. So the route of commit
+  `839aa5f8e` stays readable, and the proof of Lemma 5.3 could be replaced, for instance by a quantitative one,
+  without touching the rest. `SpectralConditional` keeps its code and its three conditional theorems.
+* **Process.**
+  * Only the repo-pinned toolchain was used, with no floating pin and no install.
+  * No `sorry`, `admit` or `native_decide`, no new `axiom`, and no options.
+  * Builds ran one at a time. `leanchecker` was always given an explicit module and a capped cgroup.
+  * V1 deleted only this lane's build products, in the worktree's own `lean/.lake/build`.
+  * Every push went out fast-forward only, after the `git ls-remote` check.
   * No merge to `master`, no un-draft and no PR comment.
 
 ## Appendix A: `AxiomAudit.lean` (lane-written, not committed as a separate file)
@@ -6328,3 +7471,331 @@ for b in re.findall(r"\\begin\{leancode\}(.*?)\\end\{leancode\}", tex, re.S):
 print(f'widest={worst:.0f}pt over_limit={bad}')
 sys.exit(1 if bad else 0)
 ```
+
+## Appendix K: formalize5-lane files (not committed as separate files)
+
+Private paths are replaced by `<scratch>`, `<worktree>` and `<tectonic>` below. Each SHA-256 is that of the file as it
+was run, with the real paths.
+
+### K.1 `AxiomAuditBarriers6.lean` (§16.6, V39)
+
+Run from `lean/` as `lake env lean <scratch>/audit/AxiomAuditBarriers6.lean`, under `systemd-run --user --scope
+--quiet -p MemoryMax=8G -p MemorySwapMax=0` and `timeout 900`, after the builds of §16.4. It has 452 lines, and its
+SHA-256 is `d615fda2d7d09a02d00e7fd69cd39c621eb8aecf3ec4eda1e12358ab8a68f9e1`. It is Appendix I's
+`AxiomAuditBarriers5.lean` (SHA-256 `a67e38e0dcbfac9c2be7e2ed8de13f78df3c6df395ee9226689e9778f95634e1`, unchanged and
+identical to the text of Appendix I) with the changes below. Its new output is quoted in §16.6, and the rest of its
+output is that of §15.6.
+
+```
+$ diff AxiomAuditBarriers5.lean AxiomAuditBarriers6.lean
+28a29,39
+> import MathProofs.Erdos86.Barriers.WalshFourier
+> import MathProofs.Erdos86.Barriers.AlmostInteger
+> import MathProofs.Erdos86.Barriers.SubgroupConcentration
+> import MathProofs.Erdos86.Barriers.GreenSandersTheorem
+> import MathProofs.Erdos86.Barriers.GreenSandersSlices
+> import MathProofs.Erdos86.Barriers.PathsOfLengthThree
+> import MathProofs.Erdos86.Barriers.BalogSzemerediGowers
+> import MathProofs.Erdos86.Barriers.ArithEnergy
+> import MathProofs.Erdos86.Barriers.RuzsaSpan
+> import MathProofs.Erdos86.Barriers.ArithConcentration
+> import MathProofs.Erdos86.Barriers.SpectralTheorem
+55c66,74
+< -- Conditional reductions (not proofs of the statements): the hypothesis is explicit.
+---
+> example : Spectral_main := spectral_main
+> example : Spectral_bounded := spectral_bounded
+> example : Spectral_linear := spectral_linear
+> example : GreenSandersDir := greenSandersDir
+> example : ∀ M : ℝ, ∃ k : ℕ, ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (f : GreenSanders.V κ → ℝ),
+>     (∀ x, f x = 0 ∨ f x = 1) → GreenSanders.anorm f ≤ M → GreenSanders.CosetDetermined k f :=
+>   GreenSanders.cosetDetermined_of_anorm_le
+> example : GreenSanders.ArithConnectedConcentration := GreenSanders.arithConnectedConcentration
+> -- The reductions used on the way.
+58a78,79
+> example : GreenSanders.ArithConnectedConcentration → GreenSandersDir :=
+>   greenSandersDir_of_concentration
+159a181,194
+> #print GreenSanders.ArithConnectedConcentration
+> #print GreenSanders.IsArithConnected
+> #print GreenSanders.IndepF2
+> #print GreenSanders.spanSub
+> #print GreenSanders.repr2
+> #print GreenSanders.V
+> #print GreenSanders.dot
+> #print GreenSanders.sgn
+> #print GreenSanders.chi
+> #print GreenSanders.fhat
+> #print GreenSanders.anorm
+> #print GreenSanders.Sub
+> #print GreenSanders.IsCoset
+> #print GreenSanders.CosetDetermined
+335a371,389
+> #print axioms spectral_main
+> #print axioms spectral_bounded
+> #print axioms spectral_linear
+> #print axioms greenSandersDir
+> #print axioms GreenSanders.cosetDetermined_of_anorm_le
+> #print axioms greenSandersDir_of_concentration
+> #print axioms GreenSanders.arithConnectedConcentration
+> #print axioms GreenSanders.exists_sub_of_energy
+> #print axioms GreenSanders.energy_of_arithConnected
+> #print axioms GreenSanders.exists_relation
+> #print axioms GreenSanders.card_sum_mem_eq
+> #print axioms GreenSanders.balog_szemeredi_gowers
+> #print axioms GreenSanders.balog_szemeredi_gowers_energy
+> #print axioms GreenSanders.exists_popular_sums
+> #print axioms GreenSanders.paths_of_length_three
+> #print axioms GreenSanders.card_spanSub_le_of_card_add_le
+> #print axioms GreenSanders.card_spanSub_le_of_doubling
+> #print axioms GreenSanders.greenSanders_boolean
+> #print axioms GreenSanders.concentration
+354c408,419
+<     `MathProofs.Erdos86.Barriers.SpectralCosets, `MathProofs.Erdos86.Barriers.SpectralConditional]
+---
+>     `MathProofs.Erdos86.Barriers.SpectralCosets, `MathProofs.Erdos86.Barriers.SpectralConditional,
+>     `MathProofs.Erdos86.Barriers.WalshFourier,
+>     `MathProofs.Erdos86.Barriers.AlmostInteger,
+>     `MathProofs.Erdos86.Barriers.SubgroupConcentration,
+>     `MathProofs.Erdos86.Barriers.GreenSandersTheorem,
+>     `MathProofs.Erdos86.Barriers.GreenSandersSlices,
+>     `MathProofs.Erdos86.Barriers.PathsOfLengthThree,
+>     `MathProofs.Erdos86.Barriers.BalogSzemerediGowers,
+>     `MathProofs.Erdos86.Barriers.ArithEnergy,
+>     `MathProofs.Erdos86.Barriers.RuzsaSpan,
+>     `MathProofs.Erdos86.Barriers.ArithConcentration,
+>     `MathProofs.Erdos86.Barriers.SpectralTheorem]
+```
+
+### K.2 `OtherConsts6.lean` (§16.6, V39b)
+
+Run from `lean/` as `lake env lean <scratch>/audit/OtherConsts6.lean`, under the same limits as K.1. Its SHA-256 is
+`02a96d88d0a1cbac28351a575076a2c2102fdf05549800299728d977d68cad9b`. For the eleven new modules, it prints every
+constant that is an inductive type, a constructor, a recursor or a quotient constant, with its kind; it is Appendix
+J.1's `OtherConsts.lean` with the module list changed. Its output is quoted in §16.6.
+
+```lean
+import MathProofs.Erdos86.Barriers.WalshFourier
+import MathProofs.Erdos86.Barriers.AlmostInteger
+import MathProofs.Erdos86.Barriers.SubgroupConcentration
+import MathProofs.Erdos86.Barriers.GreenSandersTheorem
+import MathProofs.Erdos86.Barriers.GreenSandersSlices
+import MathProofs.Erdos86.Barriers.PathsOfLengthThree
+import MathProofs.Erdos86.Barriers.BalogSzemerediGowers
+import MathProofs.Erdos86.Barriers.ArithEnergy
+import MathProofs.Erdos86.Barriers.RuzsaSpan
+import MathProofs.Erdos86.Barriers.ArithConcentration
+import MathProofs.Erdos86.Barriers.SpectralTheorem
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  for modName in [`MathProofs.Erdos86.Barriers.WalshFourier,
+      `MathProofs.Erdos86.Barriers.AlmostInteger,
+      `MathProofs.Erdos86.Barriers.SubgroupConcentration,
+      `MathProofs.Erdos86.Barriers.GreenSandersTheorem,
+      `MathProofs.Erdos86.Barriers.GreenSandersSlices,
+      `MathProofs.Erdos86.Barriers.PathsOfLengthThree,
+      `MathProofs.Erdos86.Barriers.BalogSzemerediGowers,
+      `MathProofs.Erdos86.Barriers.ArithEnergy,
+      `MathProofs.Erdos86.Barriers.RuzsaSpan,
+      `MathProofs.Erdos86.Barriers.ArithConcentration,
+      `MathProofs.Erdos86.Barriers.SpectralTheorem] do
+    let some idx := env.getModuleIdx? modName
+      | throwError m!"module {modName} not found"
+    for c in (env.header.moduleData[idx.toNat]!).constNames do
+      let some ci := env.find? c | continue
+      let kind := match ci with
+        | .inductInfo _ => "inductive"
+        | .ctorInfo _ => "constructor"
+        | .recInfo _ => "recursor"
+        | .quotInfo _ => "quot"
+        | _ => ""
+      if kind != "" then logInfo m!"{modName}: {c} ({kind})"
+```
+
+### K.3 `final_pass.sh` (§16.4)
+
+Run as `bash <scratch>/t5/final_pass.sh`. Its SHA-256 is
+`64a2c72d11a1cbb5fff5a391b8de28811b86d065d80ec8bafc37f398ad207a13`. Both pass scripts log each step through `run.sh`
+(`<scratch>/t3/run.sh`, SHA-256 `22b1448b9ba6c4d59599c04f6e71ff5bf9383939841151ff1182b16bbb3cd134`), which writes the
+date, the command, its output and `exit=N`:
+
+```bash
+#!/usr/bin/env bash
+# usage: run.sh LOG command...   (writes header, command, output, exit code)
+LOG=$1; shift
+{
+  echo "\$ date -u: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "\$ $*"
+} > "$LOG"
+"$@" >> "$LOG" 2>&1
+rc=$?
+echo "exit=$rc" >> "$LOG"
+exit $rc
+```
+
+The pass script:
+
+```bash
+#!/usr/bin/env bash
+# Final verification pass of math-formalize5-293. Runs every step one after another.
+set -u
+S=<scratch>
+W=<worktree>
+R=$S/t3/run.sh
+cd "$W/lean"
+export PATH=$HOME/.elan/bin:$PATH
+TC=$HOME/.elan/toolchains/leanprover--lean4---v4.35.0
+MODS="SpectralConditional WalshFourier AlmostInteger SubgroupConcentration GreenSandersTheorem GreenSandersSlices PathsOfLengthThree BalogSzemerediGowers ArithEnergy RuzsaSpan ArithConcentration SpectralTheorem"
+B=MathProofs/Erdos86/Barriers
+FILES=""; for M in $MODS; do FILES="$FILES $B/$M.lean"; done
+k=1
+next() { printf -v L "%s/t5/logs/final-%02d-%s.log" "$S" "$k" "$1"; k=$((k+1)); }
+count() { local c=0 M; for M in $MODS; do c=$((c+$(find .lake/build -path "*/Erdos86/Barriers/$M.*" | wc -l))); done; echo "$c"; }
+# delete the build products of the 12 new or modified modules
+next delete
+{ echo "\$ date -u: $(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "\$ git rev-parse HEAD: $(git rev-parse HEAD)"
+  echo "count=$(count)"
+  for M in $MODS; do find .lake/build -path "*/Erdos86/Barriers/$M.*" -exec rm -f {} +; done
+  echo "count=$(count)"; echo "exit=0"; } > "$L" 2>&1
+# build each module from source, in dependency order
+for M in $MODS; do next "build-$M"; $R "$L" /usr/bin/time -f 'wall=%e s maxrss=%M KB' lake build "MathProofs.Erdos86.Barriers.$M"; done
+# default target
+next build-default; $R "$L" /usr/bin/time -f 'wall=%e s maxrss=%M KB' lake build
+# each module again with warnings as errors
+for M in $MODS; do next "werror-$M"
+  $R "$L" systemd-run --user --scope --quiet -p MemoryMax=8G -p MemorySwapMax=0 timeout 1500 lake env lean -DwarningAsError=true "$B/$M.lean"; done
+# kernel replay of each module
+for M in $MODS; do next "leanchecker-$M"
+  $R "$L" systemd-run --user --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 timeout 900 lake env bash -c "PATH=$TC/bin:\$PATH LEAN_PATH=$TC/lib/lean:\$LEAN_PATH /usr/bin/time -f 'wall=%e s maxrss=%M KB' leanchecker MathProofs.Erdos86.Barriers.$M"; done
+# axiom audit
+next audit; $R "$L" /usr/bin/time -f 'wall=%e s maxrss=%M KB' systemd-run --user --scope --quiet -p MemoryMax=8G -p MemorySwapMax=0 timeout 900 lake env lean "$S/audit/AxiomAuditBarriers6.lean"
+# scans
+next scan-forbidden; $R "$L" grep -n -w -E "sorry|admit|native_decide|axiom|implemented_by|extern|unsafe|opaque|partial" $FILES Main.lean
+next scan-options; $R "$L" grep -n -E "set_option|maxHeartbeats|maxRecDepth" $FILES
+# statement layer and untouched modules unchanged since the tranche-4 head
+next diff-unchanged; $R "$L" git diff --exit-code aad422be2 HEAD -- $B/Cube.lean $B/Seeds.lean $B/Statements.lean $B/C4Free.lean $B/WeightBlocksExact.lean $B/LayerSeed.lean $B/LayerDensity.lean $B/WeightBlocksDensity.lean $B/TransitiveExact.lean $B/TournamentRank.lean $B/AffineCounting.lean $B/TournamentCounting.lean $B/BlockingSquares.lean $B/CompleteBlocks.lean $B/AffineStability.lean $B/BlockAffine.lean $B/BlockAffineStability.lean $B/SquareFreeAffine.lean $B/OutCliques.lean $B/AffineVariance.lean $B/GeneralAffineStability.lean $B/OrderedRamsey.lean $B/LinearForms.lean $B/HeavyDirections.lean $B/QuadraticBias.lean $B/QuadraticBarrier.lean $B/Supersaturation.lean $B/QuadraticApproximate.lean $B/SpectralCosets.lean MathProofs/Erdos86/NonOdd682.lean MathProofs/Erdos86/NonOddVariants.lean
+# documentation check
+next doccheck; $R "$L" python3 -I "$S/t3/doccheck.py" $FILES
+echo "final pass done: $((k-1)) steps"
+```
+
+### K.4 `paper_pass.sh` (§16.7)
+
+Run as `bash <scratch>/t5/paper_pass.sh`. Its SHA-256 is
+`a69ca8d8679fcc4689f32d0eb03020940fd5ccf27e54d7f30f3e8a7fd39e1de7`. `<scratch>/t5/texdraft` holds the last draft build
+(§16.7).
+
+```bash
+#!/usr/bin/env bash
+# Logged paper checks and build of math-formalize5-293 (logs/paper5-*). Runs every step one after another.
+set -u
+S=<scratch>
+W=<worktree>
+R=$S/t3/run.sh
+P=$W/preprints/erdos86-q8-nonodd-682
+T=<tectonic>
+L=$S/logs
+# negative control: a copy of paper.tex with one edit in a new listing, against the same Lean sources
+rm -rf "$S/t5/neg" && mkdir -p "$S/t5/neg/preprints/erdos86-q8-nonodd-682" && ln -s "$W/lean" "$S/t5/neg/lean"
+sed 's/\\EX{} c : \\RR{}, 0 < c \\AND{}/\\EX{} c : \\RR{}, 0 \\LE{} c \\AND{}/' "$P/paper.tex" \
+  > "$S/t5/neg/preprints/erdos86-q8-nonodd-682/paper.tex"
+$R "$L/paper5-01-cmp-draft.log" cmp "$P/paper.tex" "$S/t5/texdraft/paper.tex"
+$R "$L/paper5-02-listing.log" python3 -I "$S/t5/listing_check5.py" "$W"
+$R "$L/paper5-03-listing-negative.log" python3 -I "$S/t5/listing_check5.py" "$S/t5/neg"
+$R "$L/paper5-04-negative-diff.log" diff "$P/paper.tex" "$S/t5/neg/preprints/erdos86-q8-nonodd-682/paper.tex"
+$R "$L/paper5-05-width.log" python3 -I "$S/t5/leancode_width5.py" "$P/paper.tex" 462
+# fresh build directory holding only a copy of paper.tex
+rm -rf "$S/t5/tex2" && mkdir -p "$S/t5/tex2" && cp "$P/paper.tex" "$S/t5/tex2/" && cd "$S/t5/tex2" || exit 1
+SOURCE_DATE_EPOCH=1796860800 $R "$L/paper5-06-tectonic.log" "$T" --only-cached --untrusted --keep-logs paper.tex
+$R "$L/paper5-07-warnings.log" grep -c -i -E "overfull|underfull|missing character|undefined|Token not allowed|LaTeX Warning|Font Warning" paper.log
+# warnings of every TeX pass, as Tectonic prints them (paper.log keeps only the last pass)
+$R "$L/paper5-07b-tectonic-warnings.log" grep -c -i "warning" "$L/paper5-06-tectonic.log"
+$R "$L/paper5-08-pdfinfo.log" pdfinfo paper.pdf
+$R "$L/paper5-09-pdffonts.log" pdffonts paper.pdf
+pdftotext paper.pdf paper.txt
+$R "$L/paper5-10-unresolved.log" grep -c "??" paper.txt
+$R "$L/paper5-11-cmp-rebuild.log" cmp "$S/t5/texdraft/paper.pdf" "$S/t5/tex2/paper.pdf"
+cp "$S/t5/tex2/paper.pdf" "$P/paper.pdf"
+$R "$L/paper5-12-cmp-copied.log" cmp "$S/t5/tex2/paper.pdf" "$P/paper.pdf"
+$R "$L/paper5-13-cmp-source.log" cmp "$S/t5/tex2/paper.tex" "$P/paper.tex"
+cd "$W" || exit 1
+$R "$L/paper5-14-sha.log" sha256sum preprints/erdos86-q8-nonodd-682/paper.tex preprints/erdos86-q8-nonodd-682/paper.pdf
+$R "$L/paper5-15-numstat.log" git diff --numstat HEAD -- preprints/erdos86-q8-nonodd-682/paper.tex
+$R "$L/paper5-16-size.log" bash -c 'wc -l < preprints/erdos86-q8-nonodd-682/paper.tex; stat -c %s preprints/erdos86-q8-nonodd-682/paper.pdf; git show HEAD:preprints/erdos86-q8-nonodd-682/paper.pdf | wc -c'
+$R "$L/paper5-17-text.log" bash -c "pdftotext preprints/erdos86-q8-nonodd-682/paper.pdf - | grep -c \$'\\xef\\xbf\\xbd'; pdftotext preprints/erdos86-q8-nonodd-682/paper.pdf - | wc -w"
+$R "$L/paper5-18-script-sha.log" sha256sum "$S/t5/listing_check5.py" "$S/t5/leancode_width5.py" "$S/t5/paper_rev5.py" "$S/t5/final_pass.sh" "$S/t5/paper_pass.sh" "$S/audit/AxiomAuditBarriers6.lean"
+echo "paper pass done"
+```
+
+### K.5 Changes to the two paper checkers (§16.7)
+
+`listing_check5.py` (SHA-256 `029b86ae549c6dbc253a4a20a6b4bc5850476d3239bd4a31075eb4ee2b908f4c`) is §15.7's
+`listing_check4.py` (SHA-256 `71bd28ea3b21236271622cccbdc57d67f5c1dd0f9a639ff5b651d45dd4e0b70a`) with these changes:
+
+```
+$ diff listing_check4.py listing_check5.py
+4c4,5
+< modules and the Erdos86 barrier modules."""
+---
+> modules and the Erdos86 barrier modules. Version 5: also splits on `abbrev` and `structure`, ignores
+> doc comments in the source (listings omit them), and knows the macros KAPPA, OR and CALC."""
+9a11
+> src = re.sub(r"/--.*?-/", " ", src, flags=re.S)
+18c20
+<         (r"\IOTA{}", "ι"), (r"\SIGMA{}", "σ"), (r"\CAP{}", "∩"), (r"\ETA{}", "η"), (r"\ZEROSUB{}", "₀"),
+---
+>         (r"\IOTA{}", "ι"), (r"\SIGMA{}", "σ"), (r"\CAP{}", "∩"), (r"\ETA{}", "η"), (r"\KAPPA{}", "κ"), (r"\OR{}", "∨"), (r"\CALC{}", "𝒞"), (r"\ZEROSUB{}", "₀"),
+31c33
+<     for d in re.split(r"(?<!noncomputable )(?=\b(?:noncomputable def|def|theorem) )", t):
+---
+>     for d in re.split(r"(?<!noncomputable )(?=\b(?:noncomputable def|def|theorem|abbrev|structure) )", t):
+```
+
+`leancode_width5.py` (SHA-256 `32555f7b848ed2f4ba99e15d37fcb1405563e6c4895cec6cad4c5b01c1d1b835`) is Appendix J.2's
+`leancode_width.py` (SHA-256 `5ab2aae617f4449e2786a274da942f30e6af4b119dd910ff1c223f63cb5485db`) with widths for the
+three new macros:
+
+```
+$ diff leancode_width.py leancode_width5.py
+11c11
+<      r'\ETA{}': 4.9, r'\ZEROSUB{}': 3.5, r'\iind': 40, r'\ind': 20, r'\_': 5.25, r'\{': 5.25, r'\}': 5.25,
+---
+>      r'\ETA{}': 4.9, r'\KAPPA{}': 5.0, r'\OR{}': 6.7, r'\CALC{}': 7.0, r'\ZEROSUB{}': 3.5, r'\iind': 40, r'\ind': 20, r'\_': 5.25, r'\{': 5.25, r'\}': 5.25,
+```
+
+### K.6 `numbering.py` (§16.3)
+
+Run as `python3 -I <scratch>/t5/scripts/numbering.py <scratch>/t5/gs-x/BoolSpecNorm.tex`. Its SHA-256 is
+`98eb537a87189529b76e8615b1d260319cb6e7f95949ec51bfba40d15b225900`. It replays the shared `[subsection]` counter of
+the source: every `\section` starts a new section number, and every `\subsection` and every theorem-like environment
+that the source declares on that counter takes the next number.
+
+```python
+import re, sys
+envs = {'theorem','proposition','lemma','corollary','conjecture','roughdef','definition','problem','example','question'}
+sec = 0; sub = 0
+for ln, line in enumerate(open(sys.argv[1], encoding='utf-8', errors='replace'), 1):
+    s = line.split('%')[0] if not line.lstrip().startswith('\\%') else line
+    if re.search(r'\\section\*', s):
+        continue
+    if re.search(r'\\section\{', s):
+        sec += 1; sub = 0
+        print(f'{ln}: SECTION {sec}: {s.strip()[:70]}')
+        continue
+    if re.search(r'\\subsection\{', s):
+        sub += 1
+        print(f'{ln}:   subsection {sec}.{sub}')
+        continue
+    for m in re.finditer(r'\\begin\{(\w+)\}(\[[^\]]*\])?', s):
+        if m.group(1) in envs:
+            sub += 1
+            print(f'{ln}:   {m.group(1)} {sec}.{sub} {m.group(2) or ""}')
+```
+
+### K.7 Other lane files
+
+`paper_rev5.py`, the script that made the first edits of the paper revision (§16.7), has SHA-256
+`7d8ab9a55cf9a6a5304bf181da1d56a26c4869f7540a8d4255b36408849bebd7`. It is not reproduced: the committed `paper.tex`
+and its diff are the record of that revision.
