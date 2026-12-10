@@ -8,8 +8,11 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 |---|---|---|---|
 | 2026-12-09 | `math-verify-318` | `3c244ca7e` | **FAIL headline bar.** The lane brief of `math-formalize-318` summarizes the result as: "3 Lean files hold numerical ingredients only, no poset margin statement; builds/axioms/PDF passed." That lane's own report was never committed: no `VERIFY-318.md` existed on any ref on 2026-12-10. So this one-line summary is the only record of it, and it is kept here unchanged. |
 | 2026-12-10 | `math-formalize-318` | `3aa0c35ea`; the Lean sources are final as of `45714a532` | **PARTIAL.** The definitions and the headline statement are in Lean. All four new ingredients of the PR are kernel-checked: the shared middle-anchor budget, the marked-path bound, the first-vertex bound and the margin arithmetic. So is the reduction `ACPPParametric → Headline`. The headline itself is **not** proved: it rests on `ACPPParametric`, the unformalized argument of Aires–Chan–Pak–Panova v2, §§2–4, stated in Lean as an explicit hypothesis (§I.13). Report: Part I. |
+| 2026-12-10 | `math-formalize2-318` | `bf755a81c` (Lean sources final; the report commit follows) | **PARTIAL.** Master is merged in (`7f1aef190`) and CI is green. The argument of ACPP v2, §§2–4 is now formalized: `ACPPParametric` is proved from four explicit statements, `CitedInputs` (Lemma 2.1, [BFT95, Thms 4.1, 4.2], and the Case D inequalities (2.1)–(2.2), all cited by ACPP without proof) and `ACPPLemma23` (ACPP's Lemma 2.3, proved in its Appendix A). This hypothesis is strictly smaller than `ACPPParametric`, and `Headline` is proved from it (`headline_of_cited`). `Headline` itself is still **not** proved. Report: Part II. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
+
+Part II supersedes Part I where they differ. In particular, the remaining gap of §I.13 is now the smaller one of §II.11, and §II.2 replaces the reading notes of §I.1.
 
 # Part I: formalization lane `math-formalize-318` (nibbles), 2026-12-10
 
@@ -376,4 +379,323 @@ axiom neg_axiom : PosetSharedMiddle.ACPPParametric
 theorem neg_headline : PosetSharedMiddle.Headline :=
   PosetSharedMiddle.headline_of_acppParametric neg_axiom
 #print axioms neg_headline
+```
+
+# Part II: formalization lane `math-formalize2-318` (nibbles), 2026-12-10
+
+- **Brief.** Tranche 2, after Part I's PARTIAL verdict. In order:
+  1. merge current `master` into the branch, resolving conflicts by union, push, and confirm CI green and mergeable, with no statement weakened;
+  2. formalize `ACPPParametric` incrementally, largest faithful increment first: the reduction to a connected incomparability graph, then ACPP Lemmas 2.1, 2.3 and 2.4 (the Brightwell–Felsner–Trotter case analysis, including Appendix A's `67/242`), Lemma 3.2, Lemmas 4.1 and 4.2, and §4.3, reading ACPP v2 verbatim for every part formalized and stating each lemma exactly as ACPP states it;
+  3. if the whole of `ACPPParametric` is out of reach, deliver the largest proved increment, restate the remaining gap as a strictly smaller explicit hypothesis, and report PARTIAL, without weakening `Headline` or `ACPPParametric`.
+- **Start.** PR #318 at `d61a5117c45099f8afbbe5881018d35a9b7e7705`, draft, open, and DIRTY against `master` (`197cc5db3`, after #291 and #301 merged). Same worktree, detached HEAD; pushes are fast-forward.
+- **Lane commits.**
+  - `7f1aef190`: merge of `origin/master` (§II.1).
+  - `d26e51fc3`: `ACPP/Expect`, `Defs`, `Swap`, `Component`, `CaseD`, `Dual`, `Structure`, `ChooseTriple`; the connected reduction, Corollary 2.2, Lemmas 2.4, 3.1, 3.2 and 4.1.
+  - `4a469de1e`: `ACPP/Displacement`, `ACPP/Theorem13`; Lemma 4.2, §4.3, Theorem 1.3, `ACPPParametric` and `Headline` from the inputs.
+  - `bf755a81c`: Lemma 2.3 becomes a hypothesis of its own, separate from `CitedInputs`. ACPP v2 proves it (Appendix A), so it does not belong among the results ACPP cites without proof. Two docstrings now name the right lemma (`bftR_nonneg`). The Lean sources are final as of this commit.
+  - A last commit adds this Part II, updates `lean/docs/poset-shared-middle-budget.md`, and rebuilds the paper (§II.10). It makes no Lean change.
+- **Toolchain.** Unchanged from Part I: Lean 4.35.0, Mathlib `56a005855ea1`; `master` changed neither. Nothing was installed. Modules were built one at a time under `systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0`; the largest RSS was 3.63 GB. Free disk stayed above 500 GB.
+
+## Verdict: PARTIAL
+
+**Proved in Lean** (namespace `PosetSharedMiddle`, new directory `lean/MathProofs/PosetSharedMiddle/ACPP/`), with only the standard axioms:
+
+| ACPP v2 | Lean statement (`ACPP/Defs.lean`) | Proof | Hypotheses |
+|---|---|---|---|
+| §4, reduction to a connected `G(P)` | `ACPPParametricConnected → ACPPParametric` | `acppParametric_of_connected` | none |
+| Corollary 2.2 | `ACPPCorollary22` | `acppCorollary22` | Lemma 2.1 |
+| Lemma 2.4, (2.5) and (2.6) | `ACPPLemma24` | `acppLemma24` | Lemma 2.1; the Case D inequalities |
+| (2.1), first inequality `2a₁ + a₂ ≤ S` | `0 ≤ bftR x y z` | `bftR_nonneg` | none |
+| Lemma 3.1 | `ACPPLemma31` | `acppLemma31` | none |
+| Lemma 3.2 (i)–(v) | `ACPPLemma32` | `acppLemma32`; parametric form `bft_structure` | `CitedInputs`, Lemma 2.3 |
+| Lemma 4.1 | `ACPPLemma41` | `acppLemma41` | none |
+| Lemma 4.2, with Claims 4.3 and 4.4 | `ACPPLemma42` | `acppLemma42`; parametric form `lemma42_param` | `CitedInputs`, Lemma 2.3 |
+| Theorem 1.3 | `ACPPTheorem13` | `acppTheorem13` | `CitedInputs`, Lemma 2.3 |
+| §§2–4, parametric (`Statement.lean`) | `ACPPParametric` | `acppParametric_of_cited` | `CitedInputs`, Lemma 2.3 |
+| PR #318's headline (`Statement.lean`) | `Headline` | `headline_of_cited` | `CitedInputs`, Lemma 2.3 |
+
+`Headline` and `ACPPParametric` are unchanged from Part I. `Headline` is **not** proved: it rests on `CitedInputs` and `ACPPLemma23` (§II.11).
+
+## II.1 Merging `master`
+
+`git merge origin/master` at `197cc5db3` gave one conflict, in `CONTENTS.md` under "Additional preprints". It was resolved by union: master's #301 entry and this PR's #318 entry are both kept, in PR order. `lean/Mathproofs.lean` merged cleanly, so master's import list is intact and this PR still adds exactly one line, `import MathProofs.PosetSharedMiddle.Main`. No module on `master` uses the `PosetFiber` or `PosetSharedMiddle` namespaces. The merge commit `7f1aef190` was pushed. Its CI passed (§II.9), and GitHub then reported the PR as MERGEABLE and CLEAN. At the end of the lane `master` is still `197cc5db3`; `git merge-tree --write-tree origin/master HEAD` exits 0.
+
+## II.2 Reading ACPP v2
+
+The arXiv PDF of arXiv:2609.30888v2 (SHA-256 `0ef795dad5b3f1835118c735549991d679db9437fd8bca0488416aea70890332`) was converted with `pdftotext -layout`. Sections 2, 3 and 4 and Appendix A were read verbatim from that text. This replaces the note in §I.1 that Lemmas 3.1, 3.2(iii), 4.1 and 4.2 and the bound `d₁ ≥ q₂` had been read only through a summary. The reading agrees with how Part I described them.
+
+Each docstring in `ACPP/Defs.lean` quotes the ACPP sentence it transcribes. The choices the transcription makes:
+
+- **Positions.** ACPP numbers positions from 1. `L.1 x : Fin n` numbers them from 0, so `f(x) = L.1 x + 1`, and `height x = E[L.1 x] + 1` is ACPP's `h(x)`. Enumerations `v : Fin n ≃ α` are numbered from 0, so `v ⟨i, _⟩` is ACPP's `v_{i+1}`.
+- **BFT triples and Cases A–D** are transcribed literally. ACPP treats each case "up to the dual" (reversing the order and the triple). Lean proves the dual cases by applying the same statements to the dual poset (`ACPP/Dual.lean`).
+- **Lemma 3.2 (iv)** ("`xy` and `yz` are bridges of `G(P)`") is transcribed with Mathlib's `SimpleGraph.IsBridge` on the incomparability graph `incompGraph`.
+- **Lemma 4.1** quantifies over every enumeration in nondecreasing order of height ("breaking ties arbitrarily"), and **Lemma 4.2** over every `k` that Lemma 4.1 could return.
+- **Parametric forms.** `bft_structure` and `lemma42_param` prove Lemmas 3.2 and 4.2 with `q₃`, `η_D` replaced by any `q`, `η` such that `q` bounds every feasible three-element chain event, `c₀ + η < 67/242` and `(5 + 3√5)η < q`. These are the only properties of `q₃` and `η_D` that ACPP's proofs use. The exact lemmas follow from Lemma 3.1 and (3.1).
+- **The Case D inequalities.** ACPP (2.1)–(2.2) quotes four inequalities from [BFT95]. Lean proves the first, `2a₁ + a₂ ≤ S`, from the exchange identities `p(−1, j) = p(1, j−1)` and `p(j, −1) = p(j−1, 1)`, so `BFTCaseDIneq` contains only the other three.
+
+Where the formal proof is organized differently from ACPP's text:
+
+- **Connected components.** ACPP: "comparison probabilities within a component are unchanged". Lean proves it for any convex block `K` (every element outside `K` is above all of `K` or below all of it): restriction to `K` maps the linear extensions of `α` onto those of `K`, with fibres of equal size (`prob_blockRestrict`). A connected component of `G(P)` is such a block.
+- **Claim 4.3.** ACPP factors `e(P) = e(P[L′]) e(P[U′]) (1 + r + s)`. Lean counts on the event `A = {x ≺ y ≺ z}` instead. Let `X` be the event that `x` follows all of `L`, and `Z` the event that `z` precedes all of `U`.
+  - Exchanging the parts above `y` of two extensions in `A` gives `P[A∩X∩Z] P[A] = P[A∩X] P[A∩Z]` (`prob_independent`).
+  - Adjacent exchanges give `P[A∩X] = p` and `P[A∩Z] = p′`, so `t = P[A∩X∩Z]` satisfies `t(1 − p − p′) = pp′`.
+  - The union bound gives `α ≥ 1 − P[X] = 1 − 2p − t ≥ V(a)` (`alpha_ge`, `vfun_le`), and `β` likewise.
+- **`x = v_m`.** ACPP: "every element of `L` occurs before `x` in that order". Lean proves that the elements below `y` are exactly the first `k` of the height order (`TripleShape.card_lt_y`).
+
+## II.3 Proof architecture
+
+`lean/docs/poset-shared-middle-budget.md` has the module table. The ten new modules, in import order:
+
+- `Expect`: expectations, `height`, `pairBalance`.
+- `Defs`: the transcriptions.
+- `Swap`: adjacent exchanges.
+- `Component`: blocks and the connected reduction.
+- `CaseD`: numeric bounds on `√5`, `e⁻¹` and `c₀`; Corollary 2.2; Lemma 2.4.
+- `Dual`: the dual poset.
+- `Structure`: Lemmas 3.1 and 3.2.
+- `ChooseTriple`: Lemma 4.1.
+- `Displacement`: Lemma 4.2.
+- `Theorem13`: §4.3 and the final assembly.
+
+`Main` imports `ACPP/Theorem13` and proves `headline_of_cited`, so the default target builds all of them.
+
+## II.4 Fresh build (final sources, empty output directory, warnings as errors)
+
+Every module was compiled with `lean -DwarningAsError=true -R . -o … -i …`, one at a time, into a new empty directory, in dependency order:
+
+| Module | exit | wall | max RSS | source SHA-256 (prefix) |
+|---|---|---|---|---|
+| `MathProofs/PosetPairShuffle` | 0 | 1.81 s | 3.43 GB | `00b4895d1f46c3ff` |
+| `PosetSharedMiddle/Statement` | 0 | 0.84 s | 2.14 GB | `95ef323ddb1c4031` |
+| `PosetSharedMiddle/Extension` | 0 | 1.24 s | 3.38 GB | `6aaeafaba8286c13` |
+| `PosetSharedMiddle/Imposed` | 0 | 1.28 s | 3.38 GB | `cbda6f0724a27dbb` |
+| `PosetSharedMiddle/Chain` | 0 | 1.71 s | 3.40 GB | `85f9ab35613e2537` |
+| `PosetSharedMiddle/Binomial` | 0 | 1.28 s | 2.23 GB | `98e46d8e4a20641b` |
+| `PosetSharedMiddle/SharedMiddle` | 0 | 1.23 s | 3.37 GB | `bf455cee747e1ace` |
+| `PosetSharedMiddle/MarkedPath` | 0 | 1.33 s | 3.40 GB | `cbd24ec039422490` |
+| `PosetSharedMiddle/FirstVertex` | 0 | 1.18 s | 3.38 GB | `805184897e068ea1` |
+| `PosetSharedMiddle/Margin` | 0 | 0.95 s | 2.22 GB | `142e6d9d1300d0d0` |
+| `PosetSharedMiddle/Balance` | 0 | 1.21 s | 3.39 GB | `c37db6d06b264720` |
+| `PosetSharedMiddle/ACPP/Expect` | 0 | 1.33 s | 3.42 GB | `e04515ecdc026605` |
+| `PosetSharedMiddle/ACPP/Defs` | 0 | 1.23 s | 3.40 GB | `231f9defeee89fd4` |
+| `PosetSharedMiddle/ACPP/Swap` | 0 | 1.41 s | 3.41 GB | `20b1aaf585add4db` |
+| `PosetSharedMiddle/ACPP/Component` | 0 | 1.45 s | 3.45 GB | `415ba7c1ef187eb4` |
+| `PosetSharedMiddle/ACPP/CaseD` | 0 | 3.57 s | 3.60 GB | `acccbef50f230734` |
+| `PosetSharedMiddle/ACPP/Dual` | 0 | 1.29 s | 3.41 GB | `77c58f96f790df77` |
+| `PosetSharedMiddle/ACPP/Structure` | 0 | 1.56 s | 3.56 GB | `c3cd5f3d62fc2d27` |
+| `PosetSharedMiddle/ACPP/ChooseTriple` | 0 | 2.06 s | 3.53 GB | `9f7e232b4117ff5b` |
+| `PosetSharedMiddle/ACPP/Displacement` | 0 | 2.60 s | 3.63 GB | `068807fd3d6bb45b` |
+| `PosetSharedMiddle/ACPP/Theorem13` | 0 | 1.38 s | 3.53 GB | `2709f0fcdaee4019` |
+| `PosetSharedMiddle/Main` | 0 | 1.19 s | 3.49 GB | `9b2843b99a4e2aba` |
+
+The eleven Part I modules other than `Main` have the same hashes as in §I.3.
+
+## II.5 Axiom audit
+
+The driver `Audit318b.lean` (Appendix C, SHA-256 `b89a3fb1…b76d`) imports `MathProofs.PosetSharedMiddle.Main` and prints the axioms of every new headline lemma, plus the final statements. Output, exit 0:
+
+```
+'PosetSharedMiddle.headline_of_cited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppParametric_of_cited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppParametricConnected_of_cited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppTheorem13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppParametric_of_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppCorollary22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppLemma24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftR_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftR_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppLemma31' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bft_structure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppLemma32' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppLemma41' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.lemma42_param' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppLemma42' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.TripleShape.prob_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.TripleShape.alpha_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.TripleShape.beta_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.TripleShape.height_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.TripleShape.height_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.claim44' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.le_maxDisp_of_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.q2_le_expBefore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.prob_blockRestrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.balance_le_of_isBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isBFTTriple_toDual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.pairBalance_eq_half_of_card_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_acppParametric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.components' depends on axioms: [propext, Classical.choice, Quot.sound]
+headline_of_cited : CitedInputs → ACPPLemma23 → Headline
+acppTheorem13 : CitedInputs → ACPPLemma23 → ACPPTheorem13
+acppParametric_of_cited : CitedInputs → ACPPLemma23 → ACPPParametric
+def PosetSharedMiddle.CitedInputs : Prop :=
+KahnLinial ∧ BFTCasesAB ∧ BFTCaseDIneq
+def PosetSharedMiddle.ACPPLemma23 : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y z : β),
+  IsBFTTriple x y z → CaseC x y z → 67 / 242 < max (pairBalance x y) (pairBalance y z)
+```
+
+## II.6 Source scan (forbidden constructs)
+
+The command of §I.5, extended to `lean/MathProofs/PosetSharedMiddle/ACPP/*.lean`, finds no matches (grep exit 1).
+
+## II.7 Independent kernel replay (`leanchecker`)
+
+The same command as §I.6, run against the oleans of §II.4:
+
+| Module | exit | wall | max RSS |
+|---|---|---|---|
+| `MathProofs.PosetSharedMiddle.ACPP.Expect` | 0 | 1.50 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Defs` | 0 | 1.25 s | 2.99 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Swap` | 0 | 1.29 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Component` | 0 | 1.35 s | 2.99 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseD` | 0 | 1.46 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Dual` | 0 | 1.25 s | 2.99 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Structure` | 0 | 1.33 s | 3.08 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.ChooseTriple` | 0 | 1.36 s | 3.08 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Displacement` | 0 | 1.47 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Theorem13` | 0 | 1.30 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.Main` | 0 | 1.26 s | 3.08 GB |
+| `MathProofs.PosetSharedMiddle.NoSuchModule` | 1 | 0.55 s | 0.13 GB |
+
+The control prints `uncaught exception: Could not find any oleans for: MathProofs.PosetSharedMiddle.NoSuchModule`.
+
+## II.8 Negative controls
+
+`Neg318b.lean` (Appendix D, SHA-256 `a9fcf8a5…0c59`) postulates `ACPPLemma23` and proves `CitedInputs` with `sorry`. Output, exit 0:
+
+```
+Neg318b.lean:5:8: warning: declaration uses `sorry`
+'neg_headline_23' depends on axioms: [neg_lemma23, propext, Classical.choice, Quot.sound]
+'neg_headline_sorry' depends on axioms: [neg_lemma23, propext, sorryAx, Classical.choice, Quot.sound]
+```
+
+So a postulated or `sorry`-proved input shows up in `#print axioms`, while the theorems of §II.5 show only the standard three.
+
+## II.9 Continuous integration
+
+The same workflow as §I.8. Every commit of the PR since Part I passed, on both events:
+
+| Commit | Event | Run | Conclusion | Created → updated (UTC, 2026-12-10) |
+|---|---|---|---|---|
+| `d61a5117c` (Part I's last) | push | [48543592435](https://github.com/derekblair/math-proofs/actions/runs/48543592435) | success | 12:14:54 → 12:17:17 |
+| `d61a5117c` | pull_request | [48543604821](https://github.com/derekblair/math-proofs/actions/runs/48543604821) | success | 12:14:59 → 12:20:34 |
+| `7f1aef190` (merge) | push | [48545786329](https://github.com/derekblair/math-proofs/actions/runs/48545786329) | success | 12:27:36 → 12:34:44 |
+| `7f1aef190` | pull_request | [48545795831](https://github.com/derekblair/math-proofs/actions/runs/48545795831) | success | 12:27:40 → 12:31:39 |
+| `d26e51fc3` | push | [48553363889](https://github.com/derekblair/math-proofs/actions/runs/48553363889) | success | 13:10:41 → 13:13:42 |
+| `d26e51fc3` | pull_request | [48553370118](https://github.com/derekblair/math-proofs/actions/runs/48553370118) | success | 13:10:43 → 13:13:50 |
+| `4a469de1e` | push | [48555914979](https://github.com/derekblair/math-proofs/actions/runs/48555914979) | success | 13:24:27 → 13:27:18 |
+| `4a469de1e` | pull_request | [48555925807](https://github.com/derekblair/math-proofs/actions/runs/48555925807) | success | 13:24:31 → 13:27:32 |
+| `bf755a81c` | push | [48557128209](https://github.com/derekblair/math-proofs/actions/runs/48557128209) | success | 13:30:55 → 13:33:39 |
+| `bf755a81c` | pull_request | [48557140411](https://github.com/derekblair/math-proofs/actions/runs/48557140411) | success | 13:30:59 → 13:33:41 |
+
+The log of run 48557128209 (final Lean sources) was downloaded with `gh run view 48557128209 --log` and checked:
+
+- It ends with `Build completed successfully (18470 jobs)`.
+- It builds `MathProofs.PosetSharedMiddle.Main` and the eight ACPP modules downstream of the files changed since the previous run, and replays the rest from Lake's cache.
+- It contains no `declaration uses 'sorry'`.
+- Apart from Lake's repository-wide module-system notice (§I.8), it shows no warning or error on these files.
+
+The commit that adds this Part II changes no Lean file, so its own CI runs are not listed.
+
+## II.10 Paper
+
+- **What it claims now.** The abstract, §1 and §13 say that the margin is proved only conditionally, from the four inputs. New: §11, "The argument of Aires, Chan, Pak and Panova", with:
+  - Definition 11.1: the four inputs, with sources;
+  - Theorem 11.2: `acppParametric_of_cited`;
+  - Corollary 11.3: `headline_of_cited` and `acppTheorem13`;
+  - a proof outline that records where the formal proof is organized differently (§II.2).
+
+  The Lean table in §12 gains eight rows. §13 adds that the inputs are transcribed from ACPP and were not compared with [BFT95] or [KL91]. [KL91] is added to the references.
+- **Build.** As in §I.12, in the preprint folder:
+  ```
+  SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted paper.tex
+  ```
+  Exit 0. The TeX log has no warnings, overfull or underfull boxes, or undefined references. A second build in a scratch directory gave a byte-identical PDF.
+  - `paper.tex` SHA-256: `33ed3a8961682977cca366af1709632e9e088f8b9199c8e47efcd871fe1f5207`
+  - `paper.pdf` SHA-256: `8cedcd29b8668ff1162667320ab1636ed5f3831ae0cfed7c54d2c1bf5d5672f6`
+  - 9 pages, US letter.
+- **Visual check.** All 9 pages were rendered with `pdftoppm -r 60` and inspected; the changed pages (1, 2, 7, 8, 9) were read in full.
+
+## II.11 The exact remaining gap
+
+`headline_of_cited : CitedInputs → ACPPLemma23 → Headline`. The hypotheses, as transcribed in `ACPP/Defs.lean` with ACPP's wording:
+
+- `KahnLinial` (ACPP Lemma 2.1, cited from [KL91, p. 365] and [AK25a, Cor. 5.1(b)]): for distinct `x, y` with `h(x) ≤ h(y)`, `P[f(y) < f(x)] ≤ 1 − e⁻¹`.
+- `BFTCasesAB` ([BFT95, Thms 4.1, 4.2]): a BFT triple in Case A or B has `P[f(y) < f(x)] ≥ 1/3`.
+- `BFTCaseDIneq` ([BFT95, (5.2), (5.5), (5.7)–(5.8)], as quoted in ACPP (2.1)–(2.2)): a BFT triple in Case D has `2a₂ + 2a₃ ≤ S`, `4a₁a₃ ≤ a₂²` and `7 ≤ 9S + 7a₁ + 3a₂ + 3a₃`.
+- `ACPPLemma23` (ACPP Lemma 2.3): a BFT triple in Case C has `max{δ(P; x, y), δ(P; y, z)} > 67/242`.
+
+`CitedInputs` is the conjunction of the first three. These four statements are exactly what ACPP v2's proof of Theorem 1.3 uses and §§2–4 do not prove.
+
+This gap is smaller than Part I's. `acppParametric_of_cited` derives `ACPPParametric` from it, so what remains unformalized is four specific statements about BFT triples and pairs, in place of the whole argument of §§2–4.
+
+Of the brief's target list, two items are not formalized:
+
+- Lemma 2.1 is the Kahn–Linial bound, which [KL91] proves with the Brunn–Minkowski inequality.
+- Lemma 2.3's proof in Appendix A rests on [BFT95]: Lemma 6.2 (for (A.1)), the packing lemma 2.2 (for (A.5)), the monotonicity lemma 2.3, and the formulas (2.9)–(2.10). It also rests on the packed sequences of [KS84, §3].
+
+The two other [BFT95] inputs, Theorems 4.1 and 4.2 and the three Case D inequalities, are cited by ACPP without proof.
+
+Closing the gap means formalizing those results. If any of the four transcriptions were stronger than the source, the conditional theorems could be vacuous. They were checked by hand against ACPP v2, but not against [BFT95] or [KL91].
+
+## II.12 Files changed by this lane
+
+- Merge of `master` (`7f1aef190`): `CONTENTS.md` (conflict, union), plus master's own changes.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/` (new): `Expect`, `Defs`, `Swap`, `Component`, `CaseD`, `Dual`, `Structure`, `ChooseTriple`, `Displacement`, `Theorem13`.
+- `lean/MathProofs/PosetSharedMiddle/Main.lean`: imports `ACPP/Theorem13`, adds `headline_of_cited`, and updates the module docstring.
+- `CONTENTS.md`: the #318 entry now names `headline_of_cited` and the four inputs.
+- `lean/docs/poset-shared-middle-budget.md`, `preprints/poset-shared-middle-budget/paper.tex` and `paper.pdf`, and `VERIFY-318.md`.
+
+## Appendix C: `Audit318b.lean` (SHA-256 `b89a3fb159fdedeb12950b2862c6cec26bec0e20550f3248a22b8032c62fb76d`)
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open PosetSharedMiddle
+#print axioms headline_of_cited
+#print axioms acppParametric_of_cited
+#print axioms acppParametricConnected_of_cited
+#print axioms acppTheorem13
+#print axioms acppParametric_of_connected
+#print axioms acppCorollary22
+#print axioms acppLemma24
+#print axioms bftR_ge
+#print axioms bftR_nonneg
+#print axioms acppLemma31
+#print axioms bft_structure
+#print axioms acppLemma32
+#print axioms acppLemma41
+#print axioms lemma42_param
+#print axioms acppLemma42
+#print axioms TripleShape.prob_independent
+#print axioms TripleShape.alpha_ge
+#print axioms TripleShape.beta_ge
+#print axioms TripleShape.height_x
+#print axioms TripleShape.height_z
+#print axioms claim44
+#print axioms le_maxDisp_of_first
+#print axioms q2_le_expBefore
+#print axioms prob_blockRestrict
+#print axioms balance_le_of_isBlock
+#print axioms isBFTTriple_toDual
+#print axioms pairBalance_eq_half_of_card_two
+#print axioms headline_of_acppParametric
+#print axioms components
+#check @headline_of_cited
+#check @acppTheorem13
+#check @acppParametric_of_cited
+#print CitedInputs
+#print ACPPLemma23
+```
+
+## Appendix D: `Neg318b.lean` (SHA-256 `a9fcf8a56fc30338e77eb096c35a7baa763bae73fbc769e9f5e4a5fe73390c59`)
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open PosetSharedMiddle
+axiom neg_lemma23 : ACPPLemma23
+theorem neg_headline_23 (h : CitedInputs) : Headline := headline_of_cited h neg_lemma23
+theorem neg_sorry_cited : CitedInputs := sorry
+theorem neg_headline_sorry : Headline := headline_of_cited neg_sorry_cited neg_lemma23
+#print axioms neg_headline_23
+#print axioms neg_headline_sorry
 ```

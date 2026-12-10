@@ -10,7 +10,7 @@
 \hypersetup{
   pdftitle={A Shared Middle-Anchor Budget for Linear Extensions of Posets of Bounded Range},
   pdfauthor={Derek Blair},
-  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318; conditional margin}
+  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318 and of the argument of Aires, Chan, Pak and Panova; conditional margin}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -56,12 +56,14 @@ incomparable with some element.
 
 These results, and the arithmetic needed to substitute them into the argument
 of Aires, Chan, Pak and Panova, are formally verified in Lean~4 with Mathlib,
-using only the standard axioms. Substituted into that argument, they would give
-the balance bound $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$
-when $D\ge 4$. Lean proves this bound only \emph{conditionally}: it checks that
-the bound follows from a stated parametric form of the argument of Aires, Chan,
-Pak and Panova, which is not formalized. We do not claim a formal proof of the
-bound.
+using only the standard axioms. So is that argument itself, in a parametric
+form, except for four statements: three results that it cites from the
+literature (the bound of Kahn and Linial, and two parts of the case analysis of
+Brightwell, Felsner and Trotter) and its Lemma~2.3. Substituted into the
+argument, our bounds give $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every
+non-chain $P$ when $D\ge 4$. Lean proves this bound only \emph{conditionally},
+from the four statements, which are not formalized. We do not claim a formal
+proof of the bound.
 \end{abstract}
 
 \section{Introduction}
@@ -108,16 +110,25 @@ lies in it.
   $\delta(P)>\cz+1/(12F(D))$ for every non-chain $P$ of range at most $D$,
   \emph{provided} that the argument of~\cite[\S\S2--4]{ACPP} holds in the
   parametric form stated in Definition~\ref{def:acpp}.
+\item \textbf{The argument of~\cite{ACPP}} (Theorem~\ref{thm:acpp}). That
+  parametric form follows from the four statements of
+  Definition~\ref{def:inputs}, so the margin does too
+  (Corollary~\ref{cor:headline}).
 \end{itemize}
 
 \paragraph{What Lean proves.}
 The first four items are kernel-checked theorems of Lean~4.35.0 with Mathlib
 (Section~\ref{sec:lean}). The fifth is kernel-checked as an implication
-\lean{ACPPParametric -> Headline}. The hypothesis \lean{ACPPParametric} packages
-the parts of~\cite{ACPP} that are not formalized: Lemmas~2.1, 2.3 and 2.4 (the
-case analysis of Brightwell, Felsner and Trotter), Lemma~3.2, Lemmas~4.1
-and~4.2, and the reduction to a connected incomparability graph. So
-\lean{Headline}, the margin itself, is \emph{not} formally proved. All proofs
+\lean{ACPPParametric -> Headline}, and the sixth as an implication
+\lean{CitedInputs -> ACPPLemma23 -> ACPPParametric}. The sixth formalizes the
+argument of~\cite[\S\S2--4]{ACPP}: the reduction to a connected incomparability
+graph, Corollary~2.2, Lemmas~2.4, 3.1, 3.2, 4.1 and~4.2, and~\S4.3. Its
+hypotheses are the three results that~\cite{ACPP} cites without proof
+(Lemma~2.1, from~\cite{KL}; Theorems~4.1 and~4.2 of~\cite{BFT}; and the
+inequalities of~\cite{BFT} used in~\cite[(2.1)--(2.2)]{ACPP}) together
+with~\cite[Lemma~2.3]{ACPP}, whose proof in~\cite[Appendix~A]{ACPP} is not
+formalized. So \lean{Headline}, the margin itself, is \emph{not} formally
+proved. All proofs
 use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound};
 none uses \lean{sorry} or \lean{native\_decide}.
 
@@ -419,8 +430,8 @@ In~\cite{ACPP}, $q=q_3=(D+1)^{-3(D+1)}$ comes from Lemma~3.1 and is used in
 Lemma~3.2(iii) for the two events $y\pre w\pre x$ and $z\pre w\pre y$;
 $m=q_2$ is the bound $d_1\ge q_2$ of~\S4.3; and $\eta=\eta_D=q_3/12$. PR~\#318 reads the proof
 of~\cite[Theorem~1.3]{ACPP} as using these three quantities only through
-hypotheses~1--3. That reading is checked by hand only. It is the one
-unformalized input, and Lean states it as a hypothesis and does not assert it.
+hypotheses~1--3. Section~\ref{sec:acpp} checks this reading in Lean, from the
+four statements of Definition~\ref{def:inputs}.
 
 \begin{theorem}[Conditional margin; Lean \lean{headline\_of\_acppParametric}]
 \label{thm:cond}
@@ -441,6 +452,82 @@ The statement \lean{ACPPParametric} quantifies hypotheses~1 and~2 over
 \emph{all} finite posets of range at most $D$. So it also covers the reduction
 in~\cite{ACPP} to a connected component of the incomparability graph: such a
 component, as a poset of its own, again has range at most~$D$.
+
+\section{The argument of Aires, Chan, Pak and Panova}\label{sec:acpp}
+
+Write $h(x)$ for the expected position of $x$ in a random linear extension $f$,
+numbered from~$1$, and $\delta(P;x,y)=\min(\Prob[x\pre y],\Prob[y\pre x])$.
+A \emph{BFT triple} is a triple of distinct elements that is not a chain and
+satisfies $h(x)\le h(y)\le h(z)\le h(x)+2$. Cases~A--D, the quantities
+$a_1,a_2,a_3,S,R$ and the displacements $d_i$ are as in~\cite[\S\S2,4]{ACPP}.
+Lean transcribes each of these definitions, and each statement below, with the
+wording of~\cite{ACPP}.
+
+\begin{definition}[\lean{CitedInputs}, \lean{ACPPLemma23}]\label{def:inputs}
+The \emph{four inputs} are the following statements, for all finite posets.
+\begin{enumerate}
+\item (\cite[Lemma~2.1]{ACPP}, from~\cite{KL}.) If $x\ne y$ and $h(x)\le h(y)$,
+  then $\Prob[f(y)<f(x)]\le 1-e^{-1}$.
+\item (\cite[Theorems~4.1, 4.2]{BFT}.) A BFT triple in Case~A or~B has
+  $\Prob[f(y)<f(x)]\ge 1/3$.
+\item (The inequalities~\cite[(5.2), (5.5), (5.7)--(5.8)]{BFT}, as used
+  in~\cite[(2.1)--(2.2)]{ACPP}.)
+  A BFT triple in Case~D has $2a_2+2a_3\le S$, $4a_1a_3\le a_2^2$ and
+  $7\le 9S+7a_1+3a_2+3a_3$.
+\item (\cite[Lemma~2.3]{ACPP}.) A BFT triple in Case~C has
+  $\max\{\delta(P;x,y),\delta(P;y,z)\}>67/242$.
+\end{enumerate}
+Items 1--3 form \lean{CitedInputs}: they are the results that~\cite{ACPP}
+uses without proof. Item~4 is \lean{ACPPLemma23}; \cite[Appendix~A]{ACPP}
+proves it by reproducing~\cite[\S6]{BFT}.
+\end{definition}
+
+The remaining inequality of~\cite[(2.1)]{ACPP}, $2a_1+a_2\le S$, is proved in
+Lean (\lean{bftR\_nonneg}).
+
+\begin{theorem}[Lean \lean{acppParametric\_of\_cited}]\label{thm:acpp}
+The four inputs imply the parametric ACPP statement (Definition~\ref{def:acpp}).
+\end{theorem}
+
+\begin{corollary}[Lean \lean{headline\_of\_cited}, \lean{acppTheorem13}]
+\label{cor:headline}
+Assume the four inputs. Then for $D\ge4$ every finite non-chain poset of range at
+most $D$ has $\delta(P)>\cz+1/(12F(D))$; and for $D\ge2$ it has
+$\delta(P)>\cz+\eta_D$, which is~\cite[Theorem~1.3]{ACPP}.
+\end{corollary}
+
+\begin{proof}[Proof outline]
+The first claim is Theorem~\ref{thm:cond} with Theorem~\ref{thm:acpp}. For
+the second, take $q=q_3$, $m=q_2$ and $\eta=\eta_D$ in
+Definition~\ref{def:acpp}; \cite[Lemma~3.1]{ACPP}, proved in Lean from
+Corollary~\ref{cor:path}, gives hypotheses~1 and~2.
+
+Theorem~\ref{thm:acpp} follows~\cite[\S\S2--4]{ACPP} step by step. We record
+only where the formal proof is organized differently.
+\begin{itemize}
+\item \emph{Connected components.} A connected component $K$ of the
+  incomparability graph is a block: every element outside $K$ lies above all
+  of $K$ or below all of it. Every linear extension of $K$ extends to the same
+  number of linear extensions of $P$, so comparison probabilities within $K$ are
+  those of $P$, and $\delta(K)\le\delta(P)$ (\lean{acppParametric\_of\_connected}).
+\item \emph{Lemma~2.4.} Exchanging two adjacent incomparable elements gives the
+  identities $p(-1,j)=p(1,j-1)$ and $p(j,-1)=p(j-1,1)$. They give~(2.6), and
+  with it $2a_1+a_2\le S$. The duals of Cases~A and~B are handled by applying
+  input~2 to the dual poset.
+\item \emph{Lemma~4.2.} Instead of the factorization
+  $e(P)=e(P[L'])\,e(P[U'])\,(1+r+s)$ of Claim~4.3, the proof counts on the event
+  $A=\{x\pre y\pre z\}$. Let $X$ be the event that $x$ follows every element
+  of $L$, and $Z$ the event that $z$ precedes every element of $U$. Exchanging
+  the parts above $y$ of two extensions in $A$ shows
+  $\Prob[A\cap X\cap Z]\,\Prob[A]=\Prob[A\cap X]\,\Prob[A\cap Z]$. Adjacent
+  exchanges give $\Prob[A\cap X]=p$ and $\Prob[A\cap Z]=p'$. So
+  $t=\Prob[A\cap X\cap Z]$ satisfies $t(1-p-p')=pp'$. The union bound then
+  gives $\alpha\ge 1-\Prob[X]=1-2p-t$ and $\beta\ge1-2p'-t$, and both are at
+  least $V(a)$. This is Claim~4.3. Claim~4.4 is as in~\cite{ACPP}.
+\end{itemize}
+Lemma~3.2 and Lemma~4.2 are proved with $q$ and $\eta$ in place of $q_3$ and
+$\eta_D$; they use only $\cz+\eta<67/242$ and $(5+3\sqrt5)\eta<q$.
+\end{proof}
 
 \section{The Lean formalization}\label{sec:lean}
 
@@ -479,6 +566,22 @@ Lemma~\ref{lem:margin} & \lean{marginArithmetic}, \lean{acpp\_margin\_lt}
 Sanity checks (Section~\ref{sec:defs}) & \lean{prob\_before\_add},
   \lean{balance\_le\_half}, \lean{balance\_pos} (\lean{Balance})\\
 Theorem~\ref{thm:cond} & \lean{headline\_of\_acppParametric} (\lean{Main})\\
+\midrule
+Definition~\ref{def:inputs}; the statements of~\cite{ACPP} & \lean{CitedInputs},
+  \lean{ACPPLemma23}, \lean{ACPPLemma24}, \dots, \lean{ACPPTheorem13}
+  (\lean{ACPP.Defs})\\
+Reduction to a connected component & \lean{acppParametric\_of\_connected}
+  (\lean{ACPP.Component})\\
+\cite[Cor.~2.2, Lemma~2.4]{ACPP} & \lean{acppCorollary22}, \lean{acppLemma24},
+  \lean{bftR\_nonneg} (\lean{ACPP.CaseD})\\
+\cite[Lemmas~3.1, 3.2]{ACPP} & \lean{acppLemma31}, \lean{bft\_structure},
+  \lean{acppLemma32} (\lean{ACPP.Structure})\\
+\cite[Lemma~4.1]{ACPP} & \lean{acppLemma41} (\lean{ACPP.ChooseTriple})\\
+\cite[Lemma~4.2]{ACPP} & \lean{lemma42\_param}, \lean{acppLemma42}
+  (\lean{ACPP.Displacement})\\
+Theorem~\ref{thm:acpp}; \cite[Theorem~1.3]{ACPP} & \lean{acppParametric\_of\_cited},
+  \lean{acppTheorem13} (\lean{ACPP.Theorem13})\\
+Corollary~\ref{cor:headline} & \lean{headline\_of\_cited} (\lean{Main})\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -512,8 +615,10 @@ Lean proves each of them in general.
 
 \begin{itemize}
 \item The margin $\delta(P)>\cz+1/(12F(D))$ is not formally proved. It is
-  proved conditionally on Definition~\ref{def:acpp}, a reading
-  of~\cite[\S\S2--4]{ACPP} that is not formalized.
+  proved conditionally on the four inputs of Definition~\ref{def:inputs}, none
+  of which is formalized: three results cited by~\cite{ACPP} and
+  \cite[Lemma~2.3]{ACPP}. Their Lean statements are transcribed
+  from~\cite{ACPP}; we have not compared them with~\cite{BFT} or~\cite{KL}.
 \item No new bound for posets of unbounded range is claimed, and the
   $1/3$--$2/3$ conjecture is not addressed.
 \item The following claims made in the PR are not formalized: the sharpness of
@@ -532,6 +637,11 @@ arXiv:2609.30888v2 [math.CO], October 28, 2026.
 G.~Brightwell, S.~Felsner and W.~T.~Trotter,
 \emph{Balancing pairs and the cross product conjecture},
 Order \textbf{12} (1995), 327--349.
+
+\bibitem{KL}
+J.~Kahn and N.~Linial,
+\emph{Balancing extensions via Brunn--Minkowski},
+Combinatorica \textbf{11} (1991), 363--368.
 
 \bibitem{BW}
 G.~Brightwell and C.~Wright,
