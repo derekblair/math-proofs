@@ -5,9 +5,10 @@ import TwoPairs.Model
 
 Three bijections between gap models, each transporting the counts `num`:
 
-* `swapE`: exchanging the names of the chains `B = {b₁ < b₂}` and `C = {c₁ < c₂}`;
-* `dualE n`: the dual (order-reversed) poset, for a chain of length `n ≥ u_q` (Lemma 3.3 of the
-  paper): `b₁ ↔ b₂`, `c₁ ↔ c₂`, every gap `g ↦ n - g`, profile `(l, u) ↦ (n - u, n - l)`;
+* `swapE`: exchanging the names of the chains `B = {b₁ < b₂}` and `C = {c₁ < c₂}` (Lemma 2.5(i)
+  of the paper);
+* `dualE n`: the dual (order-reversed) poset, for a chain of length `n ≥ u_q` (Lemma 2.5(ii)):
+  `b₁ ↔ b₂`, `c₁ ↔ c₂`, every gap `g ↦ n - g`, profile `(l, u) ↦ (n - u, n - l)`;
 * `shiftE k`: deleting the `k` chain elements below all of `Q` (ordinal-sum normalization,
   Lemma 4.1): every gap and endpoint `↦ · - k`.
 

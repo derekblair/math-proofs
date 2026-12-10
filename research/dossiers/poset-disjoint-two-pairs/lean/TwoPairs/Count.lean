@@ -58,7 +58,8 @@ theorem card_dec2 (A B : ℕ) :
     · have hset : (Icc A (B + 1) ×ˢ Icc A (B + 1)).filter (fun x => x.2 < x.1) =
           (Icc A B ×ˢ Icc A B).filter (fun x => x.2 < x.1) ∪ ({B + 1} ×ˢ Icc A B) := by
         ext ⟨x, y⟩; simp only [mem_filter, mem_product, mem_Icc, mem_union, mem_singleton]; omega
-      have hdisj : Disjoint ((Icc A B ×ˢ Icc A B).filter (fun x => x.2 < x.1)) ({B + 1} ×ˢ Icc A B) := by
+      have hdisj :
+          Disjoint ((Icc A B ×ˢ Icc A B).filter (fun x => x.2 < x.1)) ({B + 1} ×ˢ Icc A B) := by
         rw [Finset.disjoint_left]; rintro ⟨x, y⟩ h1 h2
         simp only [mem_filter, mem_product, mem_Icc, mem_singleton] at h1 h2; omega
       rw [hset, card_union_of_disjoint hdisj, ih, card_product, card_singleton, Nat.card_Icc,
@@ -150,9 +151,11 @@ theorem card_filter_pairs {α β γ δ : Type*} (s : Finset α) (t : Finset β) 
   rw [← card_product]
   refine card_nbij' (fun x => ((x.1, x.2.1), (x.2.2.1, x.2.2.2)))
     (fun y => (y.1.1, y.1.2, y.2.1, y.2.2)) ?_ ?_ ?_ ?_
-  · intro x hx; simp only [coe_filter, mem_product, Set.mem_ofPred_eq, coe_product, Set.mem_prod] at hx ⊢
+  · intro x hx
+    simp only [coe_filter, mem_product, Set.mem_ofPred_eq, coe_product, Set.mem_prod] at hx ⊢
     tauto
-  · intro y hy; simp only [coe_filter, mem_product, Set.mem_ofPred_eq, coe_product, Set.mem_prod] at hy ⊢
+  · intro y hy
+    simp only [coe_filter, mem_product, Set.mem_ofPred_eq, coe_product, Set.mem_prod] at hy ⊢
     tauto
   · intro x _; rfl
   · intro y _; rfl

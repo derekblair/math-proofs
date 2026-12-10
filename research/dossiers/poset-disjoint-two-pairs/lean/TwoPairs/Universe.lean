@@ -3,7 +3,7 @@ import TwoPairs.Classify
 import TwoPairs.CensusAll
 
 /-!
-# Every realizable profile has a balanced pair
+# Every admissible profile has a balanced pair (Theorem 2.4)
 
 `hasBal_of_profileOK : ProfileOK l u → HasBal l u`.  Delete the `min(l_{b₁}, l_{c₁})` chain
 elements below all of `Q` (ordinal-sum normalization, Lemma 4.1) and, if necessary, exchange `B`
@@ -63,7 +63,7 @@ theorem profileOK_shift {k : ℕ} {l u : Fin 4 → ℕ} (hP : ProfileOK l u) (hk
   · simp only [shiftV]; have := hlu i; omega
   all_goals simp only [shiftV]; omega
 
-/-- Every realizable profile has an extension (every finite poset has a linear extension). -/
+/-- Every admissible profile has an extension (every finite poset has a linear extension). -/
 theorem ext_pos {l u : Fin 4 → ℕ} (hP : ProfileOK l u) : 0 < ext l u := by
   obtain ⟨hlu, h1, h2, h3, h4, h5, h6⟩ := hP
   have := hlu 0; have := hlu 1; have := hlu 2; have := hlu 3
@@ -73,7 +73,7 @@ theorem ext_pos {l u : Fin 4 → ℕ} (hP : ProfileOK l u) : 0 < ext l u := by
   rw [v4_0, v4_1, v4_2, v4_3]
   omega
 
-/-- **Every realizable profile has a balanced pair.** -/
+/-- **Theorem 2.4.** Every admissible profile has a balanced pair (via Corollary 4.3). -/
 theorem hasBal_of_profileOK {l u : Fin 4 → ℕ} (hP : ProfileOK l u) : HasBal l u := by
   have hk : ∀ i, min (l 0) (l 2) ≤ l i := by
     have := hP.2.1; have := hP.2.2.2.1

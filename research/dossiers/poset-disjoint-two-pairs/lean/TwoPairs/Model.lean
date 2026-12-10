@@ -35,7 +35,7 @@ def Valid (κ K : ℕ) (g : Fin 4 → ℕ) : Prop :=
 instance (κ K : ℕ) (g : Fin 4 → ℕ) : Decidable (Valid κ K g) := by
   unfold Valid; infer_instance
 
-/-- The gap model of the profile `(l, u)`. -/
+/-- The gap model of the profile `(l, u)` (Definition 2.3 of the paper). -/
 def X (l u : Fin 4 → ℕ) : Finset Ext :=
   (Finset.range 3 ×ˢ Finset.range 3 ×ˢ Fintype.piFinset (fun i => Finset.Icc (l i) (u i))).filter
     (fun x => Valid x.1 x.2.1 x.2.2)
@@ -49,14 +49,15 @@ def num (l u : Fin 4 → ℕ) (p : Ext → Prop) [DecidablePred p] : ℕ := ((X 
 /-- `n / e ∈ [1/3, 2/3]`, in integers. -/
 def Bal (e n : ℕ) : Prop := e ≤ 3 * n ∧ 3 * n ≤ 2 * e
 
-/-- The profile has a balanced pair: one of the four cross pairs `{bᵢ, cⱼ}`, or a chain pair
-`{q, a_j}` with `a_j` incomparable to `q` (`l q ≤ j < u q`). -/
+/-- The profile has a balanced pair (Definition 2.3): one of the four cross pairs `{bᵢ, cⱼ}`,
+or a chain pair `{q, a_j}` with `a_j` incomparable to `q` (`l q ≤ j < u q`). -/
 def HasBal (l u : Fin 4 → ℕ) : Prop :=
   Bal (ext l u) (num l u fun x => x.1 = 0) ∨ Bal (ext l u) (num l u fun x => x.1 ≤ 1) ∨
   Bal (ext l u) (num l u fun x => x.2.1 = 0) ∨ Bal (ext l u) (num l u fun x => x.2.1 ≤ 1) ∨
   ∃ q j, l q ≤ j ∧ j < u q ∧ Bal (ext l u) (num l u fun x => x.2.2 q ≤ j)
 
-/-- The constraints satisfied by every realizable profile (Lemma 2.1 of the paper). -/
+/-- Admissible profiles (Definition 2.3): the constraints satisfied by the profile of every poset
+of Theorem 1.1 (Lemma 2.1). -/
 def ProfileOK (l u : Fin 4 → ℕ) : Prop :=
   (∀ i, l i ≤ u i) ∧ l 0 ≤ l 1 ∧ u 0 ≤ u 1 ∧ l 2 ≤ l 3 ∧ u 2 ≤ u 3 ∧ l 3 ≤ u 0 ∧ l 1 ≤ u 2
 

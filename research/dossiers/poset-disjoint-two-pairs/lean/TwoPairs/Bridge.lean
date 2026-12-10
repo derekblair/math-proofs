@@ -315,7 +315,8 @@ theorem gapOf_mono {Q : Fin 4 → α} {f : α → Fin (Fintype.card α)} {x y : 
   simp only [mem_filter] at ha ⊢; exact ⟨ha.1, ha.2.trans h⟩
 
 /-- The cross events `bᵢ ≺ cⱼ` in the gap model. -/
-theorem event_cross {Q : Fin 4 → α} (hC : Config Q) {f : α → Fin (Fintype.card α)} (hf : f ∈ LinExt α) :
+theorem event_cross {Q : Fin 4 → α} (hC : Config Q) {f : α → Fin (Fintype.card α)}
+    (hf : f ∈ LinExt α) :
     (f (Q 0) < f (Q 2) ↔ (toExt Q f).1 = 0) ∧ (f (Q 0) < f (Q 3) ↔ (toExt Q f).1 ≤ 1) ∧
       (f (Q 1) < f (Q 2) ↔ (toExt Q f).2.1 = 0) ∧ (f (Q 1) < f (Q 3) ↔ (toExt Q f).2.1 ≤ 1) := by
   have hinj := (mem_linExt.1 hf).1.1

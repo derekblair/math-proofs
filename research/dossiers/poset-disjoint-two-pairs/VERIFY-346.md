@@ -1,83 +1,295 @@
 # VERIFY-346 — verification of PR #346 (restricted 1/3–2/3: chain plus induced disjoint 2+2)
 
-- **Lane:** `math-verify-346` (verify + PDF), 2026-12-09, machine `nibbles` (Linux x86-64, 16 cores)
-- **Worktree:** `/home/derekblair/projects/math/math-proofs/worktrees/math-verify-346`, detached HEAD at `a190f24b5751993bbd942202403220f30ac5ba46` (PR head; not switched, nothing committed or pushed)
-- **PR (read-only `gh pr view 346`):** "Restricted 1/3–2/3: chain plus induced disjoint 2+2", OPEN, **draft**, head ref `cleveland/poset-disjoint-two-pairs-20261208`, base `master` (merge-base `c8cec2d7c635ef5e67f8679d77d8278278858c02`), +151/−0, three added files: `README.md`, `census.cpp`, `full.log`
+**Verdict: PASS at the merge bar (Lean proof verified + paper PDF made).**
 
-## Verdict: **FAIL** at the verified-proof + PDF bar
+This supersedes the FAIL recorded at commit `da2b765d1`, when the PR contained no Lean. The successor lane math-formalize-346 formalized the headline theorem in this dossier.
 
-| Bar component | Result | Reason |
-|---|---|---|
-| Lean proof verified | **FAIL** | No Lean statement or proof of the headline theorem, or of any ingredient, exists. The dossier and PR contain **0** `.lean` files, and the dossier's own status line says "No Lean verification is claimed." Under the brief, a headline theorem with no Lean statement is FAIL even if the ingredients verify. |
-| Paper PDF made | PASS | `paper.pdf` built from `paper.tex`: 9 pages, 111,107 bytes, byte-reproducible (details below). |
+- **Lean.** Theorem 1.1 of the paper is `TwoPairs.exists_balanced_pair` in `lean/TwoPairs/Main.lean`.
+  - A fresh build into an empty directory exited 0. All 56 modules were compiled with `--trust=0` and warnings as errors.
+  - No `sorry`, `admit`, `native_decide` or `axiom` declaration occurs.
+  - `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`. This holds for the headline theorem and for its profile form `TwoPairs.hasBal_of_profileOK`.
+- **Scope of the formal result.** It is the full headline theorem: every finite poset of the class, with no bound on |A|.
+  - The exhaustive census is part of the formal proof. The kernel evaluates it through `decide +kernel` in 1,485 blocks.
+  - The formal proof sharpens the README's cutoff from L_q ≤ 17 to L_q ≤ 8. The census therefore covers 329,109 normalized profiles instead of 34,051,800. `paper.tex` was rewritten to present this argument.
+  - Two statements of the paper are not formalized, and the proof uses neither. One is the converse of Lemma 2.1 (realizability). The other is the second half of Lemma 4.4: the converse inclusion, the count of 329,109 vectors, and the bound max u ≤ 24. The count was checked outside Lean in two ways (see the census section). The split of Table 1 by kind of balanced pair is informational; it comes from `census.cpp` at width 8.
+- **PDF.** `paper.pdf` was rebuilt from the rewritten `paper.tex`. It is 12 pages, and the log has no warnings and no overfull or underfull boxes.
+- **Caveat on independence.** The lane that wrote the Lean also reviewed it.
+  - The kernel check does not depend on the author.
+  - Statement fidelity cannot be machine-checked. It rests on reading two definitions in `LinExt.lean` and the theorem in `Main.lean`, about 15 lines of Lean; this lane's reading is below.
+  - A fresh-context subagent was pointed at those files and at the paper's statement, without this lane's reading. It judged the statement faithful and found no blocking or minor issue.
+  - Its probe (Appendix C) proves an independent restatement, in plain Mathlib terms with linear extensions spelled out, directly from `exists_balanced_pair`. It also instantiates the hypotheses on 2+2 itself (A empty) and on 2+2 with a top element adjoined (A = {⊤}).
+  - This lane re-compiled the probe against the final build: exit 0, standard axioms only. Its two cosmetic remarks on the paper's wording were applied.
+  - The most useful remaining human review is a read of those 15 lines against Theorem 1.1.
 
-The following ingredient results are informational only and **do not change the verdict**:
+## History
 
-- **Written reduction (README §1–§4).** Checked line by line, and a complete version is written out in `paper.tex`. I found no mathematical gap. The minor presentational issues are listed under the fidelity notes.
-- **Census replay.** The dossier's `census.cpp` compiles with 0 diagnostics. Its run exits 0, and its output is **byte-identical** to `full.log`.
-- **Independent recomputation.** I wrote a new program (lattice-path DP, with the profile universe generated from the constraint predicate). It reproduces every one of the 18 shard rows exactly, with 0 unresolved. It also agrees with the README's inclusion–exclusion formula on e(P) and on all four cross numerators for **every one** of the 34,051,800 profiles.
-- **Brute force.** I enumerated every linear extension for all 29,568 normalized profiles with n ≤ 7 (posets of at most 11 elements). Every count matches the README formulas, and every profile has a balanced pair.
+| Lane | Commit | Verdict | Reason |
+| --- | --- | --- | --- |
+| math-verify-346 | `da2b765d1` | FAIL | No Lean statement of the headline theorem existed. |
+| math-formalize-346 | the commit carrying this revision | PASS | Headline formalized; fresh build exit 0; standard axioms only. |
 
-**What passing would need:** a Lean formalization of Theorem 1.1. That means formalizing the gap encoding, the probabilistic cutoff (L_q ≤ 17), the ordinal-sum normalization, and the profile universe, plus a kernel-checkable census of 34,051,800 profiles with no `native_decide`, since the axiom bar forbids it. Nothing in this PR starts on that work.
+Two earlier formalize sessions on `nibbles` died without pushing anything; one was OOM-killed at 23.8 GB. This session ran on `bakkie`. Every module compile ran in a memory-capped cgroup scope, and the kernel census was split into 45 modules of 9 to 81 block theorems each. The Lean work landed in these milestone commits (2026-12-09, 21:16–22:06 PST), oldest first:
 
-## 1. Scope — the exact theorem claimed (README "Statement")
+| Commit | Content |
+| --- | --- |
+| `a4007836d` | gap model, census definitions (W = 8), counting formula |
+| `b04abc607` | classifier soundness; census modules generated |
+| `cca8845af` | symmetry transfers (exchange of B and C, order duality, chain shift) |
+| `ff342efe1` | cutoff u_q ≤ l_q + 8 (threshold, atom and slot lemmas) |
+| `914ab3b67` | profile form: every admissible profile has a balanced pair |
+| `7fb5faefc` | linear extensions and Pr[x ≺ y]; `ext_pos` |
+| `123d107f0` | gap encoding: bijection between linear extensions and the gap model |
+| `0599043f3` | Theorem 1.1, axiom audit, build script |
 
-Let P be a finite poset whose ground set is the disjoint union of:
+The final commit adds this report, the rewritten paper, the README addendum, docstring cross-references to the paper's numbering, line wraps, and the build script's per-module timing and forbidden-token check.
 
-- a chain A, possibly empty and of unbounded length; and
-- Q = {b1 < b2, c1 < c2}, which induces 2+2 in P. Every b_i is incomparable with every c_j even after transitive closure.
+## Identity and scope
 
-Relations between A and Q are otherwise arbitrary. **Claim:** P has a pair x, y with 1/3 ≤ Pr[x ≺ y] ≤ 2/3 (inclusive) in a uniform random linear extension.
+- **Date:** 2026-12-09 America/Los_Angeles (2026-12-10 UTC).
+- **Machine:** `bakkie` (Linux x86-64, 16 cores, 62 GiB RAM).
+- **PR #346** (draft), head branch `cleveland/poset-disjoint-two-pairs-20261208`.
+  - This lane started from the PR head `da2b765d1470f05161aa296e352503d0c20890e0`, on local branch `formalize-346` in the worktree `/home/derekblair/projects/math/math-proofs/worktrees/math-verify-346`.
+  - The commits fast-forward the PR branch. Nothing outside the dossier changed (`git diff --stat da2b765d1..HEAD -- . ':!research/dossiers/poset-disjoint-two-pairs'` is empty).
+- **Dossier:** `research/dossiers/poset-disjoint-two-pairs/`.
+- **The author's computational inputs are unchanged:**
 
-Scope, stated honestly:
-
-- **Restricted class.** The class is a chain plus exactly four elements forming an induced 2+2. It is **not** all width-three posets, not any broader class, and not the 1/3–2/3 conjecture. The README says the same.
-- **Computer-assisted.** The proof is a written finite reduction plus an exhaustive C++ census. There is no proof certificate.
-- **Status.** The README calls the dossier a "draft". It also says "No Lean verification is claimed" and makes no priority claim.
-- **Unbounded class, honestly reduced.** The class itself is unbounded (|A| is arbitrary). The reduction to finitely many profiles is a proof step, not a restriction of the claim: no hypothesis bounds |A|.
-
-## 2. Lean build — commands and exit codes
-
-The PR ships no Lean code, so there was nothing to fresh-build. I removed no oleans, because none exist for these modules. Mathlib was not touched.
-
+```text
+b644c6070b0523bcf552cf92fb347e10a82c752c61fc9a75a4aded8520989b88  census.cpp
+17cdc5c57764af5f14666e43e70eb962ee9a15f3288b3b87552d2f1e549d384e  full.log
 ```
-$ find research/dossiers/poset-disjoint-two-pairs -type f -name '*.lean' | wc -l
-0                                   # exit 0
-$ git diff --name-only HEAD~1 HEAD -- '*.lean' '*.olean' 'lakefile*' 'lean-toolchain' | wc -l
+
+- **README.** `README.md` only gained an appended addendum. Its original text had SHA-256 `bab2a358a7b637a54594a60557e194b1fce0fc25e561a10f648ce7b0f821315e`.
+
+## The theorem
+
+**Paper, Theorem 1.1** (unchanged from the verify lane). Let P be a finite poset whose ground set is the disjoint union of:
+
+- a chain A, possibly empty; and
+- a set Q = {b1, b2, c1, c2} such that, in P, b1 < b2, c1 < c2, and b_i ∥ c_j for all i, j ∈ {1, 2}.
+
+Then P has a balanced pair: incomparable x, y with 1/3 ≤ Pr[x ≺ y] ≤ 2/3 for a uniformly random linear extension.
+
+**Lean** (`lean/TwoPairs/Main.lean`, namespace `TwoPairs`):
+
+```lean
+theorem exists_balanced_pair {α : Type*} [Fintype α] [PartialOrder α] (b₁ b₂ c₁ c₂ : α)
+    (hb : b₁ < b₂) (hc : c₁ < c₂)
+    (hbc : ∀ b ∈ ({b₁, b₂} : Set α), ∀ c ∈ ({c₁, c₂} : Set α), ¬ b ≤ c ∧ ¬ c ≤ b)
+    (hA : IsChain (· ≤ ·) ({b₁, b₂, c₁, c₂}ᶜ : Set α)) :
+    ∃ x y : α, (¬ x ≤ y ∧ ¬ y ≤ x) ∧ 1 / 3 ≤ probLT x y ∧ probLT x y ≤ 2 / 3
+```
+
+The statement-level definitions (`lean/TwoPairs/LinExt.lean`) are:
+
+```lean
+def LinExt (α : Type*) [Fintype α] [Preorder α] : Set (α → Fin (Fintype.card α)) :=
+  {f | Function.Bijective f ∧ StrictMono f}
+
+noncomputable def probLT [Preorder α] (x y : α) : ℚ :=
+  (Nat.card {f // f ∈ LinExt α ∧ f x < f y} : ℚ) / (Nat.card (LinExt α) : ℚ)
+```
+
+## Statement fidelity
+
+| Lean | Meaning | Paper | Verdict |
+| --- | --- | --- | --- |
+| `α`, `[Fintype α] [PartialOrder α]` | a finite partial order | the finite poset P | match |
+| `hb`, `hc` | b1 < b2 and c1 < c2 | same | match |
+| `hbc` | each b_i is incomparable with each c_j | b_i ∥ c_j | match |
+| `hA` | the complement of {b1, b2, c1, c2} is a chain | A = P ∖ Q is a chain | match (note 1) |
+| `LinExt α` | strictly monotone bijections α → {0, …, \|α\|−1} | linear extensions of P | match (note 2) |
+| `probLT x y` | #{f : f x < f y} / #{f}, in ℚ | Pr[x ≺ y], uniform | match (note 3) |
+| conclusion | incomparable x, y with 1/3 ≤ probLT x y ≤ 2/3 | balanced pair, inclusive bounds | match |
+
+Notes:
+
+1. **The chain and Q.**
+   - Distinctness of b1, b2, c1, c2 is not assumed separately. It follows from `hb`, `hc` and `hbc`: a b_i equal to a c_j would be comparable with itself.
+   - A is defined as the complement of Q, so the union is automatically disjoint.
+   - α may have exactly four elements (A empty) or arbitrarily many; no hypothesis bounds |A|.
+2. **Linear extensions.** A linear extension is a total order extending ≤. Numbering its elements 0, …, |α|−1 in order gives a bijection α → `Fin |α|` that is strictly increasing along <. Conversely, every such bijection defines a linear extension, and the two maps are mutually inverse. Counting `LinExt α` therefore counts linear extensions.
+3. **No vacuity.**
+   - If α had no linear extension, `probLT` would be 0/0 = 0 in Lean, and the conclusion 1/3 ≤ 0 would fail. So the convention cannot make the statement true for free. For the posets of the theorem, `card_linExt` and `ext_pos` show that linear extensions exist.
+   - The hypotheses are satisfiable: with A empty, α is 2+2 and Pr[b1 ≺ c1] = 1/2.
+   - The incomparability in the conclusion is also implied by the bounds (`incomp_of_balanced`), but it is stated explicitly.
+4. **The paper's prose** (§6 of `paper.tex`, "The statement") describes the same statement, with the complement written α ∖ {b1, b2, c1, c2}.
+
+## Proof structure
+
+The paper (§§2–5) now follows the formal proof step by step; `paper.tex` Table 2 lists the correspondence. Theorem 1.1 is reduced to its **profile form** (Theorem 2.4): every admissible integer profile (l, u) has a balanced pair in the gap model X(l, u). The steps are:
+
+1. **Gap encoding (Lemmas 2.1, 2.2; `Bridge`).**
+   - The profile of the poset satisfies `ProfileOK` (`profileOK_of_config`).
+   - λ ↦ (κ, K, g) is a bijection from `LinExt α` onto X(l, u) (`extEquiv`).
+   - Its explicit inverse ranks α by the key 8g_q + pos_q on Q and 8ρ(a) + 4 on the chain.
+   - Every pair event of the poset is a gap-model count (`card_event`, `card_linExt`, `event_cross`, `event_chain`).
+   - The chain is never enumerated: a chain element a is handled through its rank ρ(a) = #{chain elements below a}.
+2. **Cutoff (Lemmas 3.1–3.4; `Cutoff`).** This is new relative to the README.
+   - Thresholds t_q (`threshold`).
+   - Atom lemma, by an injection that moves b1 to a lower gap and records the old κ: t_{b1} ≤ l_{b1} + 2 (`atom_b1`). Dually, u_{b2} ≤ t_{b2} + 2 (`atom_b2`).
+   - Slot lemma: an injection that shifts the slot of b1 past t (`slot_b1`, `pos_b1_inj`).
+   - Together these give L_{b1} ≤ 8 (`cutoff0`). Order duality gives L_{b2} ≤ 8 (`cutoff01`), and exchanging B and C gives the c's (`cutoff`).
+3. **Normalization (Lemma 4.1, Definition 4.2, Corollary 4.3; `Symmetry`, `Universe`).**
+   - Shift by k = min(l_{b1}, l_{c1}). This is the profile form of ordinal-sum factoring (`hasBal_of_shift`).
+   - Then exchange B and C if needed (`hasBal_of_swap`), so that l_{b1} = 0.
+4. **Universe and census (Lemma 4.4, Propositions 5.1, 5.2; `Universe`, `Count`, `Classify`, `Census/*`, `CensusAll`).**
+   - A normalized profile without a balanced pair has L_q ≤ 8 (`cutoff`), so it lies in the nested ranges (`hasBal_of_normalized`, by `omega`).
+   - `censusOk_eq_true` says that `classify` returns `true` on every profile in those ranges. `classify_of_universe` extracts that value for a single profile.
+   - `classify_sound` turns `true` into a balanced pair. It rests on the counting formula `card_mono4` and on `ext_eq_total`.
+   - The bisection inside `classify` only proposes candidates, so its correctness is not needed.
+
+| File | Lines | SHA-256 | Role |
+| --- | ---: | --- | --- |
+| `lean/TwoPairs/LinExt.lean` | 143 | `81fe7d7e97d36f518b2dbf110a2b27b89d00d0931c9b4289e2d9c8881432c911` | Statement-level definitions `LinExt`, `probLT`; ranking by a key; `probLT_balanced`, `incomp_of_balanced`. |
+| `lean/TwoPairs/Model.lean` | 169 | `822f8362c7ef3a959b727439120c83075401463b0c3a991efd6daef2a862fa02` | Gap model `X`, `ext`, `num`, `Bal`, `HasBal`, `ProfileOK` (Definition 2.3). |
+| `lean/TwoPairs/Bridge.lean` | 563 | `2d740e4a2cb7ea6bb7eaac1aa08308b138622db2a24e139854109adfdf57615b` | `Config`, chain ranks, Lemma 2.1(a)(b), gap-encoding bijection, events. |
+| `lean/TwoPairs/Symmetry.lean` | 244 | `0eb17c28c07986e89e0e5f3eb00642e8ac5fc9a8f8b9a7ad57ced46aba9ca6bf` | Exchange, duality, shift bijections and transfers. |
+| `lean/TwoPairs/Cutoff.lean` | 330 | `99244e086a4687fe79f8d890f342bc330dfa035483268b1866bb2bd00c388cf3` | Lemmas 3.1–3.4. |
+| `lean/TwoPairs/CensusDefs.lean` | 135 | `5c72f8fd9a2a75d8ce9ccfc9e017648194ffe1aac8af1978ba3ba454223f5aba` | Mathlib-free kernel-evaluable `classify`, `blockOk`, `grpOk`, `censusOk`, `W = 8`. |
+| `lean/TwoPairs/Count.lean` | 289 | `1ac4c67b066cd6cc6f464ee13c4bc6458dd28d25dc5b60129878160307015691` | Proposition 5.1 (`card_mono4`). |
+| `lean/TwoPairs/Classify.lean` | 277 | `881942d7f69cc4c7c553fd765fbb5abe6873774ec26186a620d64a3de3625d76` | `ext_eq_total`, cross and chain counts, `classify_sound`. |
+| `lean/TwoPairs/Census/G*_*.lean` (45 files) | 5,610 total | `a0e7d3ef3438354d5d79aef8ecad0573b42d87b8c8042fe64cea7f17a5733514` (concatenation in `ls` order) | 1,485 `decide +kernel` block theorems and 45 group theorems. |
+| `lean/TwoPairs/CensusAll.lean` | 136 | `0ebb087abac439477b08f73fc66afe4741f865a8fc76dfea7d9267c520c6a650` | `censusOk_eq_true`. |
+| `lean/TwoPairs/Universe.lean` | 89 | `d0b5ef8a1578dbef91fa2824d635b89908c252d2b6baf339553a5652956c416e` | Corollary 4.3, Lemma 4.4, Theorem 2.4 (`hasBal_of_profileOK`), `ext_pos`. |
+| `lean/TwoPairs/Main.lean` | 78 | `10acef4d4aa8cbbf4607cf6f343bf4ed64d399746c1c9aff5fd3226778a4d7a4` | `config_of`, `exists_balanced_of_config`, `exists_balanced_pair`. |
+| `lean/TwoPairs/Axioms.lean` | 7 | `ee480d0b504eaa94cf7ebd0bb0e31fd2f3b1ba777fd3678d5c92d168e3ce262d` | `#print axioms` for the two main theorems. |
+| `lean/axioms.out` | 2 | `78abfb7e6ab246a09d1b03c8dc27a21df3d3e3a5cf2a2557c47dd0b326e7f17e` | Expected axiom output; `build-lean.sh` diffs against it. |
+| `lean/gen_census.py` | 73 | `f5981a7d5c440c04b1d11974b455e72b6700861e560173b51c51ba8a487699b5` | Generator of `Census/*` and `CensusAll.lean` (untrusted). |
+| `lean/build-lean.sh` | 47 | `cd61e996dd4ce039e6fe2b2ca6197f61e45251854236647de3b9f036f8ae583b` | Forbidden-token check, build in dependency order, axiom check. |
+
+## Lean build from clean state
+
+- **Toolchain:** `Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)`. This is the pin `leanprover/lean4:v4.35.0` in the repository's top-level `lean/lean-toolchain`.
+- **Mathlib:** `56a005855ea17e0b0958f73ec801ae140b0a1679`, pinned in the top-level `lean/lakefile.lean` and `lean/lake-manifest.json`.
+  - The oleans came from the existing cache `/home/derekblair/lean-cache/mathlib-56a00585/packages`.
+  - Mathlib was not rebuilt, and no cache was modified.
+- **No Lake project or CI change.** The top-level `lean/` Lake project and its CI are untouched. The dossier's Lean files stand alone: `build-lean.sh` compiles them in dependency order with plain `lean`, against the cached Mathlib oleans.
+- **Memory.** `build-lean.sh` passes `-M 8000` to every `lean` process. The whole build also ran inside a `systemd-run` scope with `MemoryMax=40G` and no swap. A scratch wrapper, `timed.py`, reported the wall time and the largest `ru_maxrss` of any descendant process (`RUSAGE_CHILDREN`, in KiB).
+
+```text
+$ cd research/dossiers/poset-disjoint-two-pairs/lean
+$ mkdir <scratch>/fresh3                       # new, empty output directory
+$ python3 -I <scratch>/timed.py fresh-build-3 \
+    systemd-run --user --scope --quiet -p MemoryMax=40G -p MemorySwapMax=0 \
+    -E MATHLIB_PACKAGES=/home/derekblair/lean-cache/mathlib-56a00585/packages \
+    -E LEAN=/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean \
+    -E JOBS=4 ./build-lean.sh <scratch>/fresh3
+== no sorry / admit / native_decide / axiom in the sources
+== TwoPairs.CensusDefs (0 s)
+   … 45 census modules, 4 in parallel: 5–40 s each, median 21 s, 945 s in total;
+     slowest TwoPairs.Census.G8_4 (40 s) …
+== TwoPairs.CensusAll (0 s)
+== TwoPairs.Model (1 s)
+== TwoPairs.Count (2 s)
+== TwoPairs.Classify (1 s)
+== TwoPairs.Symmetry (3 s)
+== TwoPairs.Cutoff (2 s)
+== TwoPairs.Universe (1 s)
+== TwoPairs.LinExt (0 s)
+== TwoPairs.Bridge (5 s)
+== TwoPairs.Main (1 s)
+== TwoPairs.Axioms
+'TwoPairs.exists_balanced_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoPairs.hasBal_of_profileOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+== axioms identical to axioms.out; all modules built into <scratch>/fresh3
+[fresh-build-3] wall=259.4 rss=2266268KB exit=0
+$ echo $?
 0
-$ find research/dossiers/poset-disjoint-two-pairs -type f | sort      # (before this lane's files)
-research/dossiers/poset-disjoint-two-pairs/census.cpp
-research/dossiers/poset-disjoint-two-pairs/full.log
-research/dossiers/poset-disjoint-two-pairs/README.md
 ```
 
-**Lean modules built: 0.** For the record, the repository pin is `lean/lean-toolchain` = `leanprover/lean4:v4.35.0`, and that toolchain is installed under `~/.elan/toolchains`. It was not exercised, because there is nothing to build.
+- **Output.** The output directory afterwards held 56 oleans: 45 census modules and 11 others.
+- **Two earlier fresh builds** gave the same result (exit 0; 265.4 s and 264.1 s). They ran before the final docstring edits and line wraps; the first also predates the build script's per-module timing and its own token check. `git diff 0599043f3 -- lean/TwoPairs` shows only docstring edits and line wraps.
 
-**Repo-wide search for any Lean statement of this theorem:**
+## sorry / admit / native_decide / axiom
 
-```
-$ grep -rIl -i -E 'linear ?extension|LinearExtension|one_third|1/3.?2/3|balanced pair|balancedPair|twoPlusTwo|two_plus_two' --include='*.lean' . | grep -v '/.lake/'
-research/dossiers/poset-pair-shuffle/PosetPairShuffle.lean
-research/dossiers/open-conjecture-results-2026-11-25/AiresKahnDeletion.lean
-```
-
-Both hits are unrelated dossiers. `PosetPairShuffle.lean` is a directional bound for sorting probabilities. `AiresKahnDeletion.lean` contains shuffle/score computations. Neither states the chain-plus-induced-2+2 theorem or any of its lemmas.
-
-## 3. sorry / admit / native_decide / axiom — count
-
-```
-$ grep -rn -E '\bsorry\b|\badmit\b|native_decide|^\s*axiom\b|\baxiom\s' research/dossiers/poset-disjoint-two-pairs
+```text
+$ grep -rnE '\bsorry\b|\badmit\b|native_decide|^[[:space:]]*axiom[[:space:]]' --include='*.lean' lean/TwoPairs
 (no output)                         # grep exit 1 = no match
 ```
 
-- **Count: 0.** This is vacuous, because there are no Lean files. I grepped every file type in the dossier, not just `.lean`.
-- **Build warnings:** none, because there was no build.
+- **Count: 0.** `build-lean.sh` runs this check itself and aborts on any match.
+- **Comments.** The grep also covers comments, and no comment mentions `sorry`, `admit` or `native_decide`. The only former mention, in `CensusDefs.lean`, was reworded.
+- **Warnings.** None. Every module is compiled with `-DwarningAsError=true`, so a linter warning would have failed the build.
 
-## 4. `#print axioms`
+## `#print axioms`
 
-**Not applicable.** There is no Lean theorem, so no `#print axioms` was run and there is no output to record.
+```text
+'TwoPairs.exists_balanced_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoPairs.hasBal_of_profileOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
 
-## 5. Statement fidelity
+These are exactly the standard axioms. On this toolchain, a `native_decide` anywhere in the dependency cone would add an auxiliary axiom to these lists. A one-line test, `theorem t : 2 + 2 = 4 := by native_decide`, reports `'t' depends on axioms: [t._native.native_decide.ax_1_1]`. No such axiom appears.
+
+## The census in the kernel
+
+- **Universe (Lemma 4.4).** u_{b1} ∈ [0,8], l_{c1} ∈ [0,u_{b1}], l_{c2} ∈ [l_{c1},u_{b1}], u_{c1} ∈ [l_{c1},l_{c1}+8], l_{b2} ∈ [0,u_{c1}], u_{b2} ∈ [max(l_{b2},u_{b1}), l_{b2}+8], u_{c2} ∈ [max(l_{c2},u_{c1}), l_{c2}+8], with l_{b1} = 0.
+  - These ranges contain 329,109 profiles. That count was checked twice. A direct Python enumeration, seven nested loops over the ranges, gives 329,109 and max u = 24. `census.cpp` with W = 8 gives the same count (below).
+  - The formal proof needs only one inclusion: every normalized profile with L_q ≤ 8 lies in the ranges (proved inside `hasBal_of_normalized`).
+- **Kernel evaluation.**
+  - Each block (u_{b1}, l_{c1}, l_{c2}, u_{c1}) is one theorem `blockOk … = true := by decide +kernel`. There are 1,485 blocks, about 222 profiles each, in 45 modules `Census/G{u_{b1}}_{l_{c1}}` of 9 to 81 blocks.
+  - The 45 group theorems and `censusOk_eq_true` are assembled with `allFromR_step`, without re-evaluating `classify`.
+  - `classify` is written with `Nat.rec`/`cond`/`Nat.ble` so that kernel reduction stays on literal arithmetic.
+  - Memory: the slowest census module, `G8_4`, peaked at 871,396 KiB (0.9 GB) when compiled alone. The build's peak comes from `Bridge`, which imports Mathlib; compiled alone it peaked at 2,254,340 KiB (2.3 GB).
+- **Generator reproducibility.** `python3 -I lean/gen_census.py <empty dir>` printed `45 groups, 1485 blocks` and exited 0. Its output equals the committed `TwoPairs/Census/` and `TwoPairs/CensusAll.lean` byte for byte (`diff -r` empty).
+- **Cross-check with the author's program at width 8.** A scratch copy of `census.cpp` had its one line `const int W=17;` changed to `const int W=8;`. It was compiled with g++ (GCC) 16.2.1 (`-O3 -std=c++17 -Wall -Wextra`, no diagnostics) and run as `census8 0 8`, exiting 0. A second compile and run gave byte-identical output:
+
+```text
+shard 0 profiles 1485 outsider 935 chain 550 unresolved 0
+shard 1 profiles 5113 outsider 3491 chain 1622 unresolved 0
+shard 2 profiles 11292 outsider 8246 chain 3046 unresolved 0
+shard 3 profiles 20132 outsider 15230 chain 4902 unresolved 0
+shard 4 profiles 31411 outsider 24090 chain 7321 unresolved 0
+shard 5 profiles 44555 outsider 34333 chain 10222 unresolved 0
+shard 6 profiles 58632 outsider 45237 chain 13395 unresolved 0
+shard 7 profiles 72360 outsider 55464 chain 16896 unresolved 0
+shard 8 profiles 84129 outsider 63825 chain 20304 unresolved 0
+TOTAL 329109 250851 78258 0
+```
+
+These rows are Table 1 of the paper. The width-8 universe is a subset of the width-17 universe that `full.log` already covers with 0 unresolved.
+
+## Paper PDF
+
+- **TeX engine.** Tectonic 0.17.0 at `/home/derekblair/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic`, run offline with `--only-cached --untrusted`; nothing was downloaded or installed.
+- **Offline font cache.** The bundle cache on this machine lacks `msam10` and the OT1 sans-serif Latin Modern font. The paper therefore avoids `\complement` and `\mathsf`.
+- **Build** (from the dossier directory):
+
+```text
+$ SOURCE_DATE_EPOCH=1796774400 /home/derekblair/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic --only-cached --untrusted paper.tex
+exit=0
+```
+
+- **Diagnostic build.** A separate build with `--keep-logs` reported 0 TeX warnings, 0 overfull or underfull boxes, and no undefined references or citations.
+- **Reproducibility.** `SOURCE_DATE_EPOCH=1796774400` is 2026-12-09 00:00:00 UTC, the value the verify lane used. The official build in the dossier and the diagnostic build in the scratchpad gave byte-identical PDFs (`cmp` exit 0). Rebuilding with the command above should reproduce the SHA-256 below.
+- **Rendering.** The pages were rendered with `pdftoppm` and inspected.
+
+| File | Pages | Size (bytes) | SHA-256 |
+|---|---:|---:|---|
+| `research/dossiers/poset-disjoint-two-pairs/paper.pdf` | 12 (letter) | 135,431 | `65edbde84157d68116a0679d51ad89966ec0271b33479003f149605ced410634` |
+| `research/dossiers/poset-disjoint-two-pairs/paper.tex` | — | 44,462 | `f6d1228d2bc4629b23702a099a985e40467c6997254e564e52253a8d3b18b6e5` |
+
+**What changed in the paper** relative to the verify lane's 9-page version:
+
+- **Front matter.** The subtitle is now "Computer-assisted draft preprint, formalized in Lean 4". The abstract and the scope paragraph state the formalization, the axioms, the cutoff 8 and the 329,109-profile kernel census.
+- **§2.** Lemmas 2.1 and 2.2 are unchanged in substance; the interleavings are now parametrized by (κ, K), as in the Lean. New: the gap model and admissible profiles (Definition 2.3), the profile form (Theorem 2.4) with the reduction of Theorem 1.1 to it, and exchange/duality (Lemma 2.5).
+- **§3.** Rewritten as the injection argument of `Cutoff.lean`: thresholds, atoms (t ≤ l + 2), slots, and the cutoff L_q ≤ 8. A remark records the earlier conditioning argument with bound 17.
+- **§4.** Normalization is now a shift of profiles (Lemma 4.1). The universe lemma uses width 8 and gives 329,109 profiles with max u ≤ 24.
+- **§5.** The counting formula is kept. The decision procedure is now the kernel-evaluated `classify`; the census proposition and Table 1 are at width 8.
+- **§6 (new).** The Lean formalization: modules, the statement and its definitions, the correspondence table (Table 2), the census in the kernel, the build and the axioms.
+- **§7.** The `census.cpp` replay, the independent recomputation and the brute force, kept as supplementary cross-checks. A trust-base paragraph closes the section.
+- **References.** Lean 4 (de Moura–Ullrich, CADE 2021) and mathlib (CPP 2020) were added.
+
+## Supplementary computations from the verify lane (2026-12-09, machine `nibbles`)
+
+The following subsections are kept verbatim from the FAIL report at `da2b765d1`. In that lane they were the main evidence. They now serve as independent cross-checks over the larger width-17 universe, which contains the formal census universe. In them:
+
+- "this lane" and "I" mean math-verify-346;
+- "the FAIL above" means that report's verdict;
+- lemma numbers refer to the 9-page `paper.tex` at `da2b765d1`. The rewritten paper renumbers its lemmas; Table 2 of the paper maps them to the Lean.
+
+### Review of the README and census by the verify lane
+
+At `da2b765d1` this was the report's "Statement fidelity" section. The Lean statement did not exist then. The notes concern the README's written reduction, which is unchanged.
 
 - **Lean vs. informal:** cannot be assessed, because no Lean statement exists. This is the FAIL above.
 - **Informal statement vs. written proof vs. census** — consistent:
@@ -97,9 +309,7 @@ $ grep -rn -E '\bsorry\b|\badmit\b|native_decide|^\s*axiom\b|\baxiom\s' research
   7. I checked the binary search for completeness. Its invariant gives the least m with 3F(m) ≥ e. A balanced chain pair exists iff that m is balanced, and m = u_q can never test balanced because F(u_q) = e.
 - **README "preliminary tests" not re-run.** These are the 10,000 random instances, the 34,461 checks on 547 profiles, and a reviewer's replay of shard 0. Their code is not in the dossier. The full independent recomputation below supersedes them.
 
-## 6. Computational verification performed by this lane
-
-### 6.1 Input hashes (match the README's recorded values)
+### Input hashes (match the README's recorded values)
 
 ```
 b644c6070b0523bcf552cf92fb347e10a82c752c61fc9a75a4aded8520989b88  census.cpp   (README: same)
@@ -107,7 +317,7 @@ b644c6070b0523bcf552cf92fb347e10a82c752c61fc9a75a4aded8520989b88  census.cpp   (
 bab2a358a7b637a54594a60557e194b1fce0fc25e561a10f648ce7b0f821315e  README.md
 ```
 
-### 6.2 Replay of the dossier census
+### Replay of the dossier census
 
 Run with g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0. The binary went to the session scratchpad instead of `/tmp/coheight4-census`; that is the only deviation from the README command.
 
@@ -123,7 +333,7 @@ sha256(replay.stdout) = 17cdc5c57764af5f14666e43e70eb962ee9a15f3288b3b87552d2f1e
 TOTAL 34051800 24485171 9566629 0
 ```
 
-### 6.3 Independent recomputation (new code, different algorithm)
+### Independent recomputation (new code, different algorithm)
 
 The source is `indep_census.cpp`, SHA-256 `019fd0073d9656e70c95d64159292f1f8b04a11b33b7f6e4c1335724bcbcaa82`, reproduced verbatim in Appendix A. It was written for this lane without reusing `census.cpp` code.
 
@@ -141,7 +351,7 @@ $ diff <(sed -E 's/ ie_mismatch [0-9]+$//' indep.stdout | grep '^shard') <(grep 
 sha256(indep.stdout) = d6398466985e7a3c2334da73a529c40cac26b5fcba7c9aff35ee31f38b2395e4
 ```
 
-### 6.4 Brute-force small-case check (third method)
+### Brute-force small-case check (third method)
 
 The source is `bruteforce_small.py`, SHA-256 `e00df52fc235348cfb96d1f5451c1c096b309a913b559e341c1f26a808844a88`, reproduced verbatim in Appendix B. It was run with Python 3.12.3 using `python3 -I`.
 
@@ -159,63 +369,40 @@ For each normalized profile with n ≤ NMAX, the script:
 | 6 | 13,152 | 11,846 | 1,306 | 0 | 0 | 14.3 s |
 | 7 | 29,568 | 26,353 | 3,215 | 0 | 0 | 44.2 s |
 
-## 7. Paper PDF
+## Resource and policy checks (this lane)
 
-**TeX engine on this machine.** `pdflatex`, `xelatex`, `lualatex`, `latexmk` and `tectonic` are not on PATH. Research found an existing **Tectonic 0.17.0** binary at `/home/derekblair/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic`. Its offline bundle cache is at `~/.cache/tectonic` (bundle v33, LaTeX format already cached). This is the route earlier lanes on nibbles used for the `preprints/c05x` papers (producer `xdvipdfmx (0.1)`). I ran it with `--only-cached --untrusted`: no network access, nothing installed.
+- **Memory.**
+  - During development every module compile went through a scratch helper that runs `lean` under `systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0` with a 900 s timeout.
+  - The final build capped each process at 8000 MB (`lean -M`) and the whole build at 40 GB.
+  - The largest single process used 2,266,268 KiB (2.3 GB).
+- **Disk.** 1.6 TB free on `/` (19% used).
+- **Nothing installed.**
+  - No packages, toolchains or TeX bundles were downloaded.
+  - Lean 4.35.0 and the Mathlib cache were already on the machine.
+  - Tectonic ran with `--only-cached`.
+- **Repository.**
+  - Commits stay inside the dossier and are pushed to the PR branch `cleveland/poset-disjoint-two-pairs-20261208`, a fast-forward.
+  - The PR stays a draft. It was not merged, and no PR comment was posted.
+  - The untracked lane brief `BRIEF.md` at the worktree root was not committed.
+- **Scratch artifacts** (ephemeral, not in the repo) are under `/tmp/claude-1000/s/474251907433/scratchpad/`:
+  - `fresh3/`: the final fresh build output, with `fresh-build-3.log` beside it;
+  - `stmt-fidelity-review/`: the statement probe of Appendix C and its output;
+  - `w8/`, `w8b/`: the width-8 copy of `census.cpp`, its two compiles and their outputs;
+  - `regen2/`: the census modules regenerated from the final tree;
+  - `memprobe/`: the single-module memory measurements;
+  - `tex2/`: the diagnostic PDF build and page renders.
 
-**Build** (from the dossier directory):
+## Files changed by this lane
 
-```
-$ SOURCE_DATE_EPOCH=1796774400 /home/derekblair/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic --only-cached --untrusted paper.tex
-exit=0
-note: using only cached resource files
-note: Running TeX ... / Rerunning TeX because "paper.aux" changed ... / Running xdvipdfmx ...
-note: Writing `paper.pdf` (108.5029296875 KiB)
-```
-
-- **Diagnostic build.** A separate build with `--keep-logs` (log kept in the scratchpad) reported 0 TeX warnings, 0 overfull/underfull boxes, 0 LaTeX warnings, and no undefined references or citations.
-- **Reproducibility.** `SOURCE_DATE_EPOCH=1796774400` is 2026-12-09 00:00:00 UTC. With it, repeated builds are byte-identical: verified with two scratch builds, plus the final build equal to the diagnostic build. Rebuilding with the command above should reproduce the SHA-256 below.
-- **Rendering.** The pages were rendered with `pdftoppm` and visually inspected, and `pdftotext` extracts the text.
-
-| File | Pages | Size (bytes) | SHA-256 |
-|---|---:|---:|---|
-| `research/dossiers/poset-disjoint-two-pairs/paper.pdf` | 9 (letter) | 111,107 | `eeea3d1d6892c3ffb34b29162be3a3fbedd22e4093b66103bdd948dff5e10eb8` |
-| `research/dossiers/poset-disjoint-two-pairs/paper.tex` | — | 30,771 | `15c17233b4d9704c96a42ca4990b7bb0f623fcee868a8790356cf8c35efbe7e7` |
-
-**Paper contents:**
-
-- **Front matter:** title "Balanced Pairs for a Chain plus an Induced 2+2: a Restricted Case of the 1/3–2/3 Conjecture — Computer-assisted draft preprint, not formally verified"; author "Derek Blair".
-- **Abstract:** states the exact restricted scope, says the proof is computer-assisted, and says there is no Lean verification.
-- **Theorem 1.1:** carries an explicit scope paragraph.
-- **Proof (§2–§5):** follows README §1–§4 with the same constants (5, 8, 17, W = 17) and the full shard table.
-- **§6 Verification status:** Lean "There is none" (nothing built, no axioms), then the replay, the independent recomputation, the brute force, and the trust base.
-- **References (10).** The four arXiv/aiXiv IDs cited in the README were checked against their abstract pages on 2026-12-09, and titles and authors were corrected to match:
-  - arXiv:1811.01500 is Sah, *Improving the 1/3–2/3 conjecture for width two posets*, Combinatorica 41 (2021).
-  - arXiv:2510.26134 is Aires–Kahn.
-  - arXiv:2609.30888 is Aires–Chan–Pak–Panova.
-  - aiXiv:2612.00670 is Malek, an AI-authored aiXiv preprint, and is labelled as such.
-- **Omitted reference:** the README's `mathematics.distributed.systems` link is an unverified web claim and was deliberately left out of the paper.
-
-## 8. Resource and policy checks
-
-- **Disk:** 515 GB free on `/` (41% used) at start and at end, well above the 100 GB floor.
-- **Nothing installed:** no packages, toolchains or TeX bundles were downloaded (Tectonic was run with `--only-cached`).
-- **Repository untouched otherwise:** no branch switch, commit, push, PR action or comment. The only network use was read-only: `gh pr view 346` and fetching four public abstract pages.
-- **Scratch artifacts (ephemeral, not in the repo):** everything is under `/tmp/claude-1000/s/028906148363/scratchpad/`:
-  - `census/` — replay binary and logs;
-  - `indep/` — independent checker, brute-force script and logs;
-  - `tex/` — diagnostic build and log, page renders.
-
-## 9. Files changed (all uncommitted, left for the orchestrator)
-
-| Path | Status |
+| Path (under `research/dossiers/poset-disjoint-two-pairs/`) | Status |
 |---|---|
-| `research/dossiers/poset-disjoint-two-pairs/paper.tex` | new |
-| `research/dossiers/poset-disjoint-two-pairs/paper.pdf` | new |
-| `research/dossiers/poset-disjoint-two-pairs/VERIFY-346.md` | new (this file) |
+| `lean/TwoPairs/*.lean` (12 files), `lean/TwoPairs/Census/*.lean` (45 files) | new |
+| `lean/gen_census.py`, `lean/build-lean.sh`, `lean/axioms.out` | new |
+| `paper.tex`, `paper.pdf` | rewritten / rebuilt |
+| `VERIFY-346.md` | rewritten (this file; the FAIL report's computational sections and appendices are kept) |
+| `README.md` | addendum appended; author's text unchanged |
 
-- **No existing file was modified.** `README.md`, `census.cpp` and `full.log` are unchanged; their hashes are in §6.1.
-- **Pre-existing untracked files:** `BRIEF.md` and `launch-claude-lane.sh` at the worktree root were already untracked before this lane started, and were not touched.
+`census.cpp` and `full.log` are unchanged; their hashes are above.
 
 ---
 
@@ -498,4 +685,127 @@ for L, U in profiles():
     cnt[check(L, U)] += 1; tot += 1
 print(f"NMAX {NMAX} profiles {tot} cross {cnt[1]} chain {cnt[2]} unresolved {cnt[0]}")
 sys.exit(1 if cnt[0] else 0)
+```
+
+## Appendix C — statement probe `Check.lean` (verbatim, SHA-256 de567297…97d78)
+
+- **Origin.** A fresh-context subagent wrote this probe. Its brief pointed it at `LinExt.lean`, `Main.lean` and the paper's statement, without this lane's reading. The probe checks the statement; it is not part of the formalization, and `build-lean.sh` does not build it.
+- **What it does.**
+  - It prints the elaborated statement with numeral types and instances explicit.
+  - It proves a restatement in plain Mathlib vocabulary directly from `exists_balanced_pair`: linear extensions spelled out, rationals explicit, `_root_.IsChain` explicit.
+  - It instantiates the hypotheses on 2+2 itself (A empty) and on 2+2 with a top element adjoined (A = {⊤}), and applies the theorem to both.
+  - It shows that on a 2-element chain no pair satisfies the conclusion, so the conclusion is not satisfied for free.
+- **Command.** It was compiled against the final build's oleans:
+
+```text
+$ cd <scratch>/stmt-fidelity-review
+$ LEAN_PATH=<Mathlib package lib dirs>:<scratch>/fresh3 lean --trust=0 Check.lean
+@TwoPairs.exists_balanced_pair : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : PartialOrder α] (b₁ b₂ c₁ c₂ : α),
+  b₁ < b₂ →
+    c₁ < c₂ →
+      (∀ b ∈ {b₁, b₂}, ∀ c ∈ {c₁, c₂}, ¬b ≤ c ∧ ¬c ≤ b) →
+        IsChain (fun x1 x2 => x1 ≤ x2) {b₁, b₂, c₁, c₂}ᶜ →
+          ∃ x y, (¬x ≤ y ∧ ¬y ≤ x) ∧ (1 / 3 : ℚ) ≤ TwoPairs.probLT x y ∧ TwoPairs.probLT x y ≤ (2 / 3 : ℚ)
+   … (the pp.explicit form and the #print output of LinExt, probLT and IsChain follow) …
+'restated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'hyps_2plus2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'hyps_withTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+$ echo $?
+0
+```
+
+```lean
+import TwoPairs.Main
+import Mathlib.Data.Fintype.WithTopBot
+
+/-! Statement-fidelity probe (scratch, not part of the repo). -/
+
+-- 1. The elaborated statement with numeral types and instances made explicit.
+set_option pp.numericTypes true in
+#check @TwoPairs.exists_balanced_pair
+set_option pp.numericTypes true in
+set_option pp.explicit true in
+#check @TwoPairs.exists_balanced_pair
+#print TwoPairs.LinExt
+#print TwoPairs.probLT
+#print IsChain
+
+-- 2. An independent restatement in plain Mathlib vocabulary (no TwoPairs definitions, rationals
+--    explicit, `_root_.IsChain` explicit, linear extension spelled out); the formal theorem must
+--    inhabit it by definitional unfolding alone.
+theorem restated {α : Type*} [Fintype α] [PartialOrder α] (b₁ b₂ c₁ c₂ : α)
+    (hb : b₁ < b₂) (hc : c₁ < c₂)
+    (hbc : ∀ b ∈ ({b₁, b₂} : Set α), ∀ c ∈ ({c₁, c₂} : Set α), ¬ b ≤ c ∧ ¬ c ≤ b)
+    (hA : _root_.IsChain (fun x y : α => x ≤ y) ({b₁, b₂, c₁, c₂}ᶜ : Set α)) :
+    ∃ x y : α, (¬ x ≤ y ∧ ¬ y ≤ x) ∧
+      (1 : ℚ) / (3 : ℚ) ≤
+        ((Nat.card {f : α → Fin (Fintype.card α) //
+            (Function.Bijective f ∧ ∀ a a' : α, a < a' → f a < f a') ∧ f x < f y} : ℕ) : ℚ) /
+        ((Nat.card {f : α → Fin (Fintype.card α) //
+            Function.Bijective f ∧ ∀ a a' : α, a < a' → f a < f a'} : ℕ) : ℚ) ∧
+      ((Nat.card {f : α → Fin (Fintype.card α) //
+            (Function.Bijective f ∧ ∀ a a' : α, a < a' → f a < f a') ∧ f x < f y} : ℕ) : ℚ) /
+        ((Nat.card {f : α → Fin (Fintype.card α) //
+            Function.Bijective f ∧ ∀ a a' : α, a < a' → f a < f a'} : ℕ) : ℚ)
+        ≤ (2 : ℚ) / (3 : ℚ) :=
+  TwoPairs.exists_balanced_pair b₁ b₂ c₁ c₂ hb hc hbc hA
+
+-- 3. Non-vacuity, A empty: P = 2+2 itself (disjoint sum of two 2-chains).
+theorem hyps_2plus2 : ∃ b₁ b₂ c₁ c₂ : Fin 2 ⊕ Fin 2, b₁ < b₂ ∧ c₁ < c₂ ∧
+    (∀ b ∈ ({b₁, b₂} : Set (Fin 2 ⊕ Fin 2)), ∀ c ∈ ({c₁, c₂} : Set (Fin 2 ⊕ Fin 2)),
+      ¬ b ≤ c ∧ ¬ c ≤ b) ∧
+    IsChain (· ≤ ·) ({b₁, b₂, c₁, c₂}ᶜ : Set (Fin 2 ⊕ Fin 2)) ∧
+    ({b₁, b₂, c₁, c₂}ᶜ : Set (Fin 2 ⊕ Fin 2)) = ∅ := by
+  have hE : ({.inl 0, .inl 1, .inr 0, .inr 1}ᶜ : Set (Fin 2 ⊕ Fin 2)) = ∅ := by
+    ext x; rcases x with i | i <;> fin_cases i <;> simp
+  refine ⟨.inl 0, .inl 1, .inr 0, .inr 1, Sum.inl_lt_inl_iff.2 (by decide),
+    Sum.inr_lt_inr_iff.2 (by decide), ?_, ?_, hE⟩
+  · intro b hb c hc
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hb hc
+    rcases hb with rfl | rfl <;> rcases hc with rfl | rfl <;> simp
+  · rw [hE]; exact Set.pairwise_empty _
+
+-- 4. Non-vacuity, A nonempty: 2+2 with a top element adjoined (A = {⊤}).
+theorem hyps_withTop : ∃ b₁ b₂ c₁ c₂ : WithTop (Fin 2 ⊕ Fin 2), b₁ < b₂ ∧ c₁ < c₂ ∧
+    (∀ b ∈ ({b₁, b₂} : Set (WithTop (Fin 2 ⊕ Fin 2))),
+      ∀ c ∈ ({c₁, c₂} : Set (WithTop (Fin 2 ⊕ Fin 2))), ¬ b ≤ c ∧ ¬ c ≤ b) ∧
+    IsChain (· ≤ ·) ({b₁, b₂, c₁, c₂}ᶜ : Set (WithTop (Fin 2 ⊕ Fin 2))) ∧
+    (⊤ : WithTop (Fin 2 ⊕ Fin 2)) ∈ ({b₁, b₂, c₁, c₂}ᶜ : Set (WithTop (Fin 2 ⊕ Fin 2))) := by
+  have hE : ({((Sum.inl 0 : Fin 2 ⊕ Fin 2) : WithTop _), ((Sum.inl 1 : Fin 2 ⊕ Fin 2) : WithTop _),
+      ((Sum.inr 0 : Fin 2 ⊕ Fin 2) : WithTop _), ((Sum.inr 1 : Fin 2 ⊕ Fin 2) : WithTop _)}ᶜ :
+      Set (WithTop (Fin 2 ⊕ Fin 2))) = {⊤} := by
+    ext x
+    induction x using WithTop.recTopCoe with
+    | top => simp
+    | coe x => rcases x with i | i <;> fin_cases i <;> simp
+  refine ⟨((Sum.inl 0 : Fin 2 ⊕ Fin 2) : WithTop _), ((Sum.inl 1 : Fin 2 ⊕ Fin 2) : WithTop _),
+    ((Sum.inr 0 : Fin 2 ⊕ Fin 2) : WithTop _), ((Sum.inr 1 : Fin 2 ⊕ Fin 2) : WithTop _),
+    WithTop.coe_lt_coe.2 (Sum.inl_lt_inl_iff.2 (by decide)),
+    WithTop.coe_lt_coe.2 (Sum.inr_lt_inr_iff.2 (by decide)), ?_, ?_, ?_⟩
+  · intro b hb c hc
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hb hc
+    rcases hb with rfl | rfl <;> rcases hc with rfl | rfl <;> simp [WithTop.coe_le_coe]
+  · rw [hE]; exact Set.subsingleton_singleton.isChain
+  · rw [hE]; rfl
+
+-- 5. The theorem applies to both witnesses (instances resolve, no hidden side conditions).
+example : ∃ x y : Fin 2 ⊕ Fin 2, (¬ x ≤ y ∧ ¬ y ≤ x) ∧
+    1 / 3 ≤ TwoPairs.probLT x y ∧ TwoPairs.probLT x y ≤ 2 / 3 := by
+  obtain ⟨b₁, b₂, c₁, c₂, h1, h2, h3, h4, -⟩ := hyps_2plus2
+  exact TwoPairs.exists_balanced_pair b₁ b₂ c₁ c₂ h1 h2 h3 h4
+example : ∃ x y : WithTop (Fin 2 ⊕ Fin 2), (¬ x ≤ y ∧ ¬ y ≤ x) ∧
+    1 / 3 ≤ TwoPairs.probLT x y ∧ TwoPairs.probLT x y ≤ 2 / 3 := by
+  obtain ⟨b₁, b₂, c₁, c₂, h1, h2, h3, h4, -⟩ := hyps_withTop
+  exact TwoPairs.exists_balanced_pair b₁ b₂ c₁ c₂ h1 h2 h3 h4
+
+-- 6. Conclusion is not trivially satisfiable: on a 2-chain, no pair satisfies it
+--    (so neither the 0/0 convention nor anything else makes it hold for free).
+example : ¬ ∃ x y : Fin 2, (¬ x ≤ y ∧ ¬ y ≤ x) ∧
+    1 / 3 ≤ TwoPairs.probLT x y ∧ TwoPairs.probLT x y ≤ 2 / 3 := by
+  rintro ⟨x, y, ⟨hxy, hyx⟩, -⟩
+  exact hxy (le_of_not_ge hyx)
+
+#print axioms restated
+#print axioms hyps_2plus2
+#print axioms hyps_withTop
 ```

@@ -152,7 +152,8 @@ theorem atom_b1 (l u : Fin 4 → ℕ) (t : ℕ) :
     simp only [Prod.mk.injEq]
     exact ⟨⟨hκ, hK, fin4_funext (by omega) e1 e2 e3⟩, e0⟩
 
-/-- Atom lemma for `b₂` (the dual of `atom_b1`): `(u_{b₂} - T) · #{g_{b₂} = T} ≤ 3 · #{T < g_{b₂}}`. -/
+/-- Atom lemma for `b₂` (the dual of `atom_b1`):
+`(u_{b₂} - T) · #{g_{b₂} = T} ≤ 3 · #{T < g_{b₂}}`. -/
 theorem atom_b2 (l u : Fin 4 → ℕ) (T : ℕ) :
     (u 1 - T) * num l u (fun x => x.2.2 1 = T) ≤ 3 * num l u (fun x => T < x.2.2 1) := by
   have key := card_le_card_of_injOn
@@ -187,7 +188,7 @@ theorem pos_b1_inj {κ K κ' K' : ℕ} {g g' : Fin 4 → ℕ} (hv : Valid κ K g
   rw [valid_iff] at hv hv'
   omega
 
-/-- Slot lemma (Lemma 3.2): if `2t + 3 ≤ min(u_{b₁}, T) + l_{b₁}` then
+/-- Slot lemma (Lemma 3.3): if `2t + 3 ≤ min(u_{b₁}, T) + l_{b₁}` then
 `#{T ≤ g_{b₂}, g_{b₁} ≤ t} ≤ #{T ≤ g_{b₂}, t < g_{b₁}}`. -/
 theorem slot_b1 (l u : Fin 4 → ℕ) (t T : ℕ) (h1 : 2 * t + 3 ≤ u 0 + l 0)
     (h2 : 2 * t + 3 ≤ T + l 0) :
@@ -315,7 +316,7 @@ theorem cutoff01 {l u : Fin 4 → ℕ} (hP : ProfileOK l u) (he : 0 < ext l u)
   have := hlu 1; have := hu 1
   omega
 
-/-- The cutoff (Lemma 3.4, with `8` for `17`): without a balanced pair, `u q ≤ l q + 8`. -/
+/-- The cutoff (Lemma 3.4): without a balanced pair, `u q ≤ l q + 8`. -/
 theorem cutoff {l u : Fin 4 → ℕ} (hP : ProfileOK l u) (hb : ¬ HasBal l u) (q : Fin 4) :
     u q ≤ l q + 8 := by
   have he := pos_of_not_hasBal hb
