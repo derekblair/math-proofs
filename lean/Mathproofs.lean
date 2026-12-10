@@ -38,6 +38,10 @@ import MathProofs.SeamB.A186424.Solution
 import MathProofs.SeamB.C085.Solution
 import MathProofs.SeamB.C064.Solution
 
+-- Erdős #902: arc-reversal repairs of vertex-deleted Paley 67 (PR #301)
+import MathProofs.Erdos902.CoverBudget
+import MathProofs.Erdos902.PaleyRepair.PaleyS4
+import MathProofs.Erdos902.PaleyRepair.Main
 -- Erdős–Gyárfás modules of PR #291: parity identification, torus lattice
 -- cycles, cut masks, and the doubling-density proof (Claims cl:excl, cl:main)
 import MathProofs.ErdosGyarfas.CutMasks
