@@ -14,7 +14,18 @@
 * **Evidence policy:** every result below is quoted from recorded command output (logs kept in the lane scratchpad,
   excerpts reproduced here). Nothing is inferred from the PR's own receipts unless labelled as such.
 
-## Verdict: **FAIL (headline)**. The Lean-verified component passes at its own scope, and the paper PDF is made at that scope.
+## Verdict history
+
+| Date | Lane | Verdict |
+|---|---|---|
+| 2026-12-09 | `math-verify-293` | **FAIL (headline)**; component PASS (682-edge non-odd C4-free Q8 witness certificates). Record: the original verdict below and §1–§11, kept as written apart from dated forward notes. |
+| 2026-12-10 | `math-formalize-293` | **PARTIAL.** Lean definitions and statements for all 24 headline barrier claims of PROOF.md, SPECTRAL.md and WEIGHT-BLOCKS.md. 7 of the 24 are proved: PROOF.md Theorem 3 (all four claims) and WEIGHT-BLOCKS.md (all three claims). A Lean proof that the square-free predicate is exactly C4-freeness is also added. The other 17 statements (PROOF.md Theorems 1, 2, 4–7; SPECTRAL.md) and the 33 finite Q8 "682 vs 683" paragraphs remain without Lean proof. Record: §12. |
+
+## Original verdict (`math-verify-293`, 2026-12-09): **FAIL (headline)**. The Lean-verified component passes at its own scope, and the paper PDF is made at that scope.
+
+> *Status note, 2026-12-10.* This section is the verify lane's verdict on the PR as submitted, kept as written. The
+> formalize lane has since added Lean statements of the headline claims and proofs of some of them. See the verdict
+> history above and §12.
 
 The merge bar is "Lean proof verified + paper PDF made". For PR #293 it is **not met at the headline**: no Lean
 statement in the PR expresses the title result or any of the 34 claim paragraphs of the PR description. The PR
@@ -74,6 +85,10 @@ directions.
 | `PROOF.md` Thm 7 (+ quantitative/approximate) | Predicates of ≤ r linear forms: density ≤ 1/2 + C_r/n. Quadratic predicates: limsup ≤ 1/2, also with o(n2^{n−1}) edits. Rate 1/2 + O((log n)^{−1/10}). | none |
 | `SPECTRAL.md` Theorem | At most C(M,η) directions have density ≥ 1/2+η and Fourier algebra norm ≤ M. At density 1/2+ε, at least (ε/2)n directions have norm > M. | none |
 | `WEIGHT-BLOCKS.md` Theorem | Block Hamming-weight rules: ρ(H) ≤ 1/2 + b/(2n) + √δ. For one block, the exact maximum is (n+1)2^{n−2}. | none |
+
+> *Update, 2026-12-10 (§12.4).* The Lean column describes the PR as submitted. Every row of this table is now stated
+> in Lean, in `lean/MathProofs/Erdos86/Barriers/Statements.lean`. The `PROOF.md` Thm 3 and `WEIGHT-BLOCKS.md` rows are
+> proved in full; the other rows are statements only.
 
 ### 1.2 Finite Q8 (682 vs 683) claim paragraphs of the PR body
 
@@ -154,6 +169,9 @@ unlike a separately checked 682-edge certificate, are not Lean-formalized."
   existence witness for 682, which is a lower-bound fact. The headline claims are upper bounds and construction
   barriers.
 * So the PR does not reach "Lean proof verified" for what it claims.
+* *Update, 2026-12-10 (§12).* `lean/MathProofs/Erdos86/Barriers/Statements.lean` now states every headline barrier
+  claim of §1.1 as a Lean proposition, and 7 of the 24 are proved. The finite claims of §1.2 are still not stated in
+  Lean.
 
 ### 2.2 Component: Lean statements vs. the §1.3 claims: **PASS (scoped)**
 
@@ -601,6 +619,9 @@ The CI log of `47481074930` contains the same seven `depends on axioms` lines, t
 
 ## 8. Paper
 
+> *Update, 2026-12-10.* The formalize lane revised this paper to cover the barrier theorems now proved in Lean
+> (§12.8). The facts below describe the 2026-12-09 version (8 pages); the revised version has 14 pages.
+
 The PR contained no paper (`*.tex`/`*.pdf`/`*.bib`), so a new one was written.
 
 * **Files.** `preprints/erdos86-q8-nonodd-682/paper.tex` (442 lines) and `preprints/erdos86-q8-nonodd-682/paper.pdf`
@@ -703,6 +724,8 @@ $ sha256sum paper.tex paper.pdf
 
 ## 9. Changes made by this lane
 
+> *Note.* This section describes the verify lane. The formalize lane did change Lean files; see §12.2.
+
 * **Files added (only these three):**
   * `VERIFY-293.md` (this file);
   * `preprints/erdos86-q8-nonodd-682/paper.tex`;
@@ -739,12 +762,516 @@ $ sha256sum paper.tex paper.pdf
 
 ## 11. Not covered by this verification
 
+> *Update, 2026-12-10 (§12).* The asymptotic barrier theorems of §1.1 are now stated in Lean, and PROOF.md Theorem 3
+> and all three WEIGHT-BLOCKS.md claims are proved. The formalize lane's default-target `lake build` also linked the
+> `mathproofs` executable locally (§12.6).
+
 * The asymptotic barrier theorems (§1.1) and the finite 683-edge exclusions (§1.2) were read as stated but not
   re-proved or replayed. They have no Lean artifacts, so they cannot meet the Lean bar either way.
 * The `mathproofs` executable was not linked locally. Linking needs every imported module, Mathlib included,
   compiled to native code: CI ran 18,308 jobs for it, against 9,151 for the `Main` module alone. CI did link it
   (§7.4). The Lean module `Main` itself was compiled (§3.4).
 * `lean4lean` and `nanoda` were not run. `leanchecker` (§6) is the kernel replay used here.
+
+## 12. Formalization lane `math-formalize-293` (2026-12-10): **PARTIAL**
+
+* **Lane:** `math-formalize-293` (brief `/tmp/brief-math-formalize-293.md`), 2026-12-10, machine `nibbles`.
+  Formalizer: Claude Code (Claude Opus 5.5).
+* **Start state:**
+  * the worktree was clean, detached at `3a9bfada44e99f7ab3ccdf4a822333d87eb39ea3` (the verify lane's commit);
+  * `git ls-remote` showed the same head for `peter/erdos86-affine-stability-20261204`;
+  * PR #293 was open and draft.
+* **Task (brief).** Formalize the headline claims, in priority order:
+  1. faithful Lean definitions and statements of PROOF.md Theorems 1–7, SPECTRAL.md and WEIGHT-BLOCKS.md;
+  2. proofs, the most tractable first;
+  3. the finite Q8 682-vs-683 claims, only after a headline theorem is proved.
+
+  If full formalization is infeasible, deliver the largest faithful increment, name the remaining gap and report
+  PARTIAL.
+
+### 12.1 Verdict: **PARTIAL**
+
+**Done:**
+* Lean definitions of:
+  * the hypercube `Q_n`, coordinate squares, square-freeness, density and the deletion fraction;
+  * every seed family and every edge-rule class the notes use (§12.3).
+* A Lean proof that the square-free predicate is exactly C4-freeness in Mathlib's sense, and that the edge
+  encoding gives the hypercube (`C4Free`).
+* Lean statements (`Prop` definitions) of all 24 headline claims of PROOF.md, SPECTRAL.md and WEIGHT-BLOCKS.md
+  (§12.4).
+* Lean proofs of 7 of them:
+  * all four claims of PROOF.md Theorem 3, the alternating-layer seed: it is square-free, it has half the edges, the
+    stability bound, and the exact extension maximum;
+  * all three claims of WEIGHT-BLOCKS.md: the density bound, the approximate (sequence) statement, and the
+    single-block exact maximum.
+* A fresh build, `#print axioms`, a constant sweep and a `leanchecker` replay of all of it. All are clean
+  (§12.6–§12.7).
+
+**Not done** (the remaining gap, §12.9):
+* 17 of the 24 statements have no Lean proof:
+  * PROOF.md Theorem 1 and Theorem 2;
+  * Theorem 4 (3 claims) and the unnumbered square-free affine seed theorem;
+  * Theorem 6 (2 claims) and Theorem 7 (5 claims);
+  * all 4 SPECTRAL.md claims.
+* The 33 finite Q8 "682 vs 683" paragraphs of §1.2 are not stated in Lean.
+
+**Headline status.** The PR title names affine, quadratic and Fourier construction barriers, and §1 also counts the
+block Hamming-weight barrier of `WEIGHT-BLOCKS.md` as a headline claim. In Lean:
+* the block Hamming-weight barrier is fully proved;
+* of the affine barriers, only Theorem 3 (the alternating-layer seed) is proved;
+* the quadratic and Fourier-spectral barriers are stated only.
+
+The original FAIL verdict on the PR as submitted stands as history. With this lane's additions, the branch reaches
+"Lean proof verified" for the components listed above, and not for the rest.
+
+### 12.2 Changes made by this lane
+
+| Commit | Content |
+|---|---|
+| `3ea33bdd9` | `Cube.lean`, `Seeds.lean`, `Statements.lean`, `WeightBlocksExact.lean`; 4 import lines in `lean/Main.lean` |
+| `e4c3795c1` | `LayerSeed.lean`, `LayerDensity.lean` (PROOF.md Theorem 3); 2 import lines |
+| `1b5cc6877` | `WeightBlocksDensity.lean` (WEIGHT-BLOCKS.md density bound); 1 import line |
+| `78a027b94` | `C4Free.lean` (square-free iff C4-free); `Statements.lean` module doc; 1 import line |
+| `f161bf1d2` | `WeightBlocks_approximate`: statement (`Statements.lean`) and proof (`WeightBlocksDensity.lean`) |
+| this commit | this §12, the verdict history, dated notes in §1.1, §2.1, §8, §9 and §11, Appendices D–E; revised `paper.tex` and `paper.pdf` |
+
+All Lean files are new, in `lean/MathProofs/Erdos86/Barriers/` (2,256 lines):
+
+| Module | Lines | Contents |
+|---|---|---|
+| `Cube` | 154 | `cubeEdges`, `IsFullSquare`, `SquareFree`, `density`; counting lemmas (Pascal, edges per direction) |
+| `Seeds` | 123 | seed families and edge-rule classes (§12.3) |
+| `Statements` | 232 | the 24 claims as `Prop`s (§12.4) |
+| `WeightBlocksExact` | 204 | `weightBlocks_singleBlockExact` |
+| `LayerSeed` | 417 | `layerSeed_squareFree`, `layerSeed_half`, `layerSeed_exact` (Hall's theorem for level matchings) |
+| `LayerDensity` | 315 | `layerSeed_density` |
+| `WeightBlocksDensity` | 574 | `weightBlocks_density`, `density_le_blockWeight_edit`, `weightBlocks_approximate` |
+| `C4Free` | 237 | `toGraph`, `flipCoord`, `cubeGraph_adj_iff`, `squareFree_iff_cycleGraph_free` |
+
+* **`lean/Main.lean`.** 8 import lines were added after `import MathProofs.Erdos86.NonOddVariants`. The default
+  target therefore builds every module. CI runs `leanprover/lean-action@v1` with `lake-package-directory: lean`, so
+  it builds them too.
+* **Nothing else changed.** No lakefile, manifest, toolchain pin, research file or catalogue file was touched, and
+  nothing was installed.
+* **Pushes.** Every push fast-forwarded `peter/erdos86-affine-stability-20261204`, and only after `git ls-remote`
+  showed the remote head equal to the new commit's parent. The PR was not merged, stayed draft, and was not
+  commented on.
+
+### 12.3 Definitions and their fidelity
+
+A vertex of `Q_n` is a `Finset (Fin n)`, the set of coordinates equal to one. The edge joining `x` and `x ∪ {i}`
+(with `i ∉ x`) is the pair `(i, x)`: its direction and lower endpoint. A graph is a
+`Finset (Fin n × Finset (Fin n))`. The notes write `m = 2^(n-1)`, `R = #(E(S) \ E(G))`, `δ = R/(nm)` and
+`ρ(G) = #E(G)/(nm)`.
+
+| Notes | Lean | Fidelity |
+|---|---|---|
+| edges of `Q_n` | `cubeEdges n = univ.filter (fun e => e.1 ∉ e.2)` | in bijection with the cube's edges. `cubeGraph_adj_iff`: in `toGraph (cubeEdges n)`, `u` and `v` are adjacent iff `v = flipCoord i u` for some `i` |
+| square-free, C4-free | `SquareFree E`: no `i ≠ j` and `x ∌ i, j` with `(i, x)`, `(j, x)`, `(j, insert i x)`, `(i, insert j x)` all in `E` | `squareFree_iff_cycleGraph_free`: for `E ⊆ cubeEdges n`, `SquareFree E ↔ (cycleGraph 4).Free (toGraph E)` (Mathlib: no injective homomorphic copy of the 4-cycle) |
+| `ρ(G)` | `density E = E.card / (n * 2 ^ (n - 1))` in `ℝ` | exact. For `n = 0`, Lean's `x / 0 = 0` gives 0; every statement that divides by `n` assumes `0 < n` |
+| `δ` | `deletionFraction S G = (S \ G).card / (n * 2 ^ (n - 1))` | exact |
+| affine seed, `f_i(x) = b_i + Σ_{j≠i} a_ij x_j = 1` | `affineSeed a b`: `(i, x)` is kept iff `b i + Σ_{j ∈ x} a i j = 1` in `ZMod 2` | evaluated at the lower endpoint, where `x_i = 0`; this is the notes' convention `a_ii = 0` |
+| tournament, `a_ij + a_ji = 1` | `IsTournament a`: `a i i = 0`, and `a i j + a j i = 1` for `i ≠ j` | exact |
+| transitive tournament | `IsTransitiveTournament a`: `a i j = if σ i < σ j then 1 else 0` for a bijection `σ` | exact |
+| alternating-layer seed | `layerSeed n p`: the edges `(i, x)` with `x.card % 2 = p % 2` | exact; `p : ℕ`, and only its parity matters |
+| block-affine seed | `IsBlockAffineSeed S`: `S = affineSeed (blockAffineMatrix blk T) b`, with `blk` surjective, `T` a tournament on the blocks and `a_ij = 1` inside a block | as in PROOF.md:206–214 |
+| `k₀` (identically empty directions) | `(emptyDirections S).card` | exact |
+| block Hamming-weight description | `IsBlockWeightDescription blk H`: `H ⊆ cubeEdges n`, and for each direction `i` membership of `(i, x)` is `g_i (blockWeights blk x)` at every lower endpoint `x ∌ i` | bit `i` is excluded from its own block automatically. "`b` nonempty blocks" is `Function.Surjective blk` |
+| Boolean function of `r` linear forms (Theorem 7) | `DirFunOfLinearForms G r i` | a Boolean function of at most `r` `F₂`-linear forms of `x` |
+| quadratic Boolean predicate (Theorem 7) | `DirQuadratic G i`, through `quadForm` (`c₀ + Σ c_j x_j + Σ_{j<k} Q_jk x_j x_k`) | degree at most 2 over `F₂` |
+| membership in `k` affine cosets (SPECTRAL) | `DirFunOfCosets G k i` | at most `k` cosets, of any codimension |
+| Fourier algebra norm (SPECTRAL) | `algebraNorm G i`: the sum over `S ⊆ [n] \ {i}` of the absolute values of `fourierCoeff G i S` | the normalized `ℓ¹` Fourier norm of the direction-`i` predicate, as a function of the other `n - 1` bits |
+
+### 12.4 Statements (`Statements.lean`) and status
+
+Two idioms are used throughout:
+* A claim of the form `O(·)` carries an explicit universal constant `∃ C`.
+* A claim of the form "limsup ≤ 1/2" about graphs `G t ⊆ Q_(dim t)` reads: for every `ε > 0`, eventually
+  `density (G t) ≤ 1/2 + ε`. Since densities lie in `[0, 1]`, this is equivalent to limsup ≤ 1/2.
+
+| Lean `Prop` | Source | Status |
+|---|---|---|
+| `Theorem1` | PROOF.md:30–35 (Theorem 1) | stated only |
+| `Theorem2` | PROOF.md:105–111 (Theorem 2; maximum over all affine constants `b`) | stated only |
+| `Theorem3_seedSquareFree` | PROOF.md:169–173 | **proved**: `layerSeed_squareFree` (`LayerSeed`) |
+| `Theorem3_half` | PROOF.md:169–172 | **proved**: `layerSeed_half` (`LayerSeed`) |
+| `Theorem3_density` | PROOF.md:175–179 (Theorem 3) | **proved**: `layerSeed_density` (`LayerDensity`) |
+| `Theorem3_exact` | PROOF.md:180–181 | **proved**: `layerSeed_exact` (`LayerSeed`) |
+| `Theorem4_noDeletions` | PROOF.md:216–218 (Theorem 4) | stated only |
+| `Theorem4_explicit` | PROOF.md:257–262 ("the explicit bound") | stated only |
+| `Theorem4_rate` | PROOF.md:218–219 | stated only |
+| `Theorem5` | PROOF.md:271–281 (unnumbered theorem) | stated only |
+| `Theorem6` | PROOF.md:341–348 (Theorem 6) | stated only |
+| `Theorem6_particular` | PROOF.md:349–353 | stated only |
+| `Theorem7_linearForms` | PROOF.md:422–425 (Theorem 7) | stated only |
+| `Theorem7_quadratic` | PROOF.md:425–428 | stated only |
+| `Theorem7_constantGrowth` | PROOF.md:519 | stated only |
+| `Theorem7_quadraticRate` | PROOF.md:520–523 | stated only |
+| `Theorem7_approximate` | PROOF.md:562–575 | stated only |
+| `Spectral_main` | SPECTRAL.md:13–16 | stated only |
+| `Spectral_bounded` | SPECTRAL.md:16–18 | stated only |
+| `Spectral_linear` | SPECTRAL.md:19–22 | stated only |
+| `Spectral_cosets` | SPECTRAL.md:24–27 | stated only |
+| `WeightBlocks_density` | WEIGHT-BLOCKS.md:17–21 | **proved**: `weightBlocks_density` (`WeightBlocksDensity`) |
+| `WeightBlocks_approximate` | WEIGHT-BLOCKS.md:22–24 and 64–65 | **proved**: `weightBlocks_approximate` (`WeightBlocksDensity`) |
+| `WeightBlocks_singleBlockExact` | WEIGHT-BLOCKS.md:24–26 | **proved**: `weightBlocks_singleBlockExact` (`WeightBlocksExact`) |
+
+Fidelity notes:
+* **Checked against the source text.** Each `Prop` was compared with the quoted text, including its hypotheses:
+  * `Theorem2` maximizes over all affine constants `b`, as the notes do.
+  * `Theorem5` quantifies over every square-free affine seed, with no odd-square or block hypothesis
+    (PROOF.md:271–274).
+  * `Theorem7_approximate` does not require the quadratic description `H t` to be square-free.
+  * `WeightBlocks_density` does not require `H` to be square-free, and `G` may add edges outside `H`, as the notes
+    allow (WEIGHT-BLOCKS.md:62–63).
+* **`WeightBlocks_approximate`** follows the notes' "In particular" sentence. Its hypotheses are `b t / dim t → 0`
+  and `#(G t Δ H t) / (n 2^(n-1)) → 0`, plus a block description and square-freeness for every `t`. No separate
+  hypothesis `dim t → ∞` is imposed.
+* **Not separately stated:**
+  * the "In particular" and "Thus" sentences of PROOF.md:36–41, 112–114, 220–221, 282–284 and 354–357. Each
+    follows at once from the quantitative statement it accompanies;
+  * intermediate lemmas, for example odd squares ⇔ tournament (PROOF.md:23–25), the quadratic bias lemma (used at
+    PROOF.md:569) and the supersaturation variant (PROOF.md:525–560);
+  * PROOF.md §"Exact controls" (327–333), which describes numerical replays and makes no mathematical claim.
+
+### 12.5 Proofs: method and deviations from the notes
+
+* **`layerSeed_squareFree`, `layerSeed_half`.**
+  * A square with lower corner of weight `k` uses the transitions `k → k+1` and `k+1 → k+2` twice each, and the seed
+    keeps exactly one of these transitions.
+  * Half the edges: transition `k → k+1` has `n·C(n-1, k)` edges, and the alternating sum vanishes for `n ≥ 2`.
+* **`layerSeed_exact`.**
+  * Upper bound: without deletions, the added edges in a discarded transition form a matching between levels `k` and
+    `k+1`.
+  * Construction: such matchings stay square-free. Hall's theorem (`Finset.all_card_le_biUnion_card_iff_exists_injective`)
+    on the biregular inclusion graph gives a matching of size `min(C(n,k), C(n,k+1))` (`exists_level_matching`).
+* **`layerSeed_density`.**
+  * Each ordered pair of added edges at a common vertex is charged to the deleted edge of the square they span, the
+    other direction and an orientation bit. This gives `Σ_v a_v(a_v − 1) ≤ 2nR`; the notes use `R(n−1) ≥ Σ C(a_v, 2)`.
+  * Cauchy–Schwarz (`sq_sum_le_card_mul_sum_sq`) then gives `A² ≤ 2^(n-1)(A + nR)` and the stated bound.
+  * `n = 1` is handled separately: the density is at most 1 and the right-hand side is at least 3/2.
+  * The same algebra yields `√δ` in place of `√(2δ)`; Lean proves the bound in the notes' form `√(2δ)`.
+* **`weightBlocks_density`.**
+  * Slice the cube by the outside assignment and the inside weight of each block (`sum_slice`) and apply Pascal's
+    rule (`pascal_sum`).
+  * Count the full squares of `H` through an injective code into `H \ G` (`sqCode`, `card_fullSquares_le`).
+  * Apply Cauchy–Schwarz per block (`block_count_le`) and across blocks (`Real.sum_sqrt_mul_sqrt_le`).
+  * The proof carries `s` where the notes carry `s − 1`. This is harmless because `Σ s = n`; the theorem proved is
+    exactly the stated bound.
+  * The proof does not use the hypotheses `Function.Surjective blk` and `G ⊆ cubeEdges n`; both are bound as `_`.
+    They are kept so that the statement matches the notes.
+* **`weightBlocks_approximate`.** The per-graph bound `density_le_blockWeight_edit` gives
+  `ρ(G) ≤ 1/2 + (b/n)/2 + √e + e`, with `e` the symmetric-difference fraction. It follows from `#G ≤ #H + #(G \ H)`
+  and `weightBlocks_density`. An `atTop` filter argument (`tendsto_order`) finishes the proof.
+* **`weightBlocks_singleBlockExact`.**
+  * Upper bound: Pascal's rule; two directions that both select weights `k` and `k+1` would make a full square.
+  * Construction: one complete direction, plus the even-lower-weight rule in every other direction.
+* **`squareFree_iff_cycleGraph_free`.**
+  * Four coordinate flips that return to the start, with no immediate backtracking, are `i, j, i, j` (`four_flips`).
+  * In each direction, the cycle's two edges are the two `j`-translates of a common lower endpoint
+    (`pair_of_flip`), so the cycle is a coordinate square.
+  * Conversely, a full square gives an explicit copy of `cycleGraph 4`.
+
+### 12.6 Fresh build, scan and kernel replay (commands, exit codes, logs)
+
+All commands ran sequentially from `lean/`, with `PATH=$HOME/.elan/bin:$PATH` and the repo-pinned toolchain
+(`leanprover/lean4:v4.35.0`, Mathlib `56a00585…`, as in §3.1). Logs are kept in the lane scratchpad: the final runs
+are `logs/28-*` to `logs/40-*`, and earlier runs of the same commands are `logs/17-*` to `logs/27-*`.
+
+**Clean state (F0).** Before the final run, the build outputs of the 8 modules were deleted. These are
+`.lake/build/lib/lean/MathProofs/Erdos86/Barriers` (40 files) and `.lake/build/ir/MathProofs/Erdos86/Barriers` (48
+files); both are git-ignored and hold only these modules' outputs. `logs/29-clean-state.log` then records:
+
+```
+$ ls .lake/build/lib/lean/MathProofs/Erdos86/Barriers .lake/build/ir/MathProofs/Erdos86/Barriers
+ls: cannot access '.lake/build/lib/lean/MathProofs/Erdos86/Barriers': No such file or directory
+ls: cannot access '.lake/build/ir/MathProofs/Erdos86/Barriers': No such file or directory
+```
+
+| # | Command | Exit | Wall / peak RSS | Log line |
+|---|---|---|---|---|
+| F1 | `/usr/bin/time lake build MathProofs.Erdos86.Barriers.Cube` | **0** | 2.31 s / 1,857,236 KB | `[1097/1097] Built MathProofs.Erdos86.Barriers.Cube (886ms)` |
+| F2 | same, `.Seeds` | **0** | 2.27 s / 1,956,732 KB | `[1285/1285] Built …Seeds (918ms)` |
+| F3 | same, `.Statements` | **0** | 2.62 s / 2,488,280 KB | `[2076/2076] Built …Statements (1.2s)` |
+| F4 | same, `.WeightBlocksExact` | **0** | 2.92 s / 2,522,352 KB | `[2077/2077] Built …WeightBlocksExact (1.3s)` |
+| F5 | same, `.LayerSeed` | **0** | 3.32 s / 2,669,580 KB | `[2189/2189] Built …LayerSeed (1.7s)` |
+| F6 | same, `.LayerDensity` | **0** | 3.42 s / 2,688,752 KB | `[2207/2207] Built …LayerDensity (1.7s)` |
+| F7 | same, `.WeightBlocksDensity` | **0** | 3.62 s / 2,603,448 KB | `[2095/2095] Built …WeightBlocksDensity (2.1s)` |
+| F8 | same, `.C4Free` | **0** | 6.18 s / 1,961,744 KB | `[1196/1196] Built …C4Free (5.3s)` |
+| F9 | `/usr/bin/time lake build` (default target: `Main` and the `mathproofs` executable) | **0** | 6.17 s / 1,174,924 KB | `Build completed successfully (18304 jobs).` |
+| F10 | `leanchecker MathProofs.Erdos86.Barriers.<M>`, for each of the 8 modules | **0** ×8 | 1.84–2.17 s / ≤ 2,281,932 KB | (silent on success) |
+| F11 | `leanchecker MathProofs.Erdos86.Barriers.DoesNotExist` (negative control) | 1 | 1.41 s / 147,536 KB | `uncaught exception: Could not find any oleans for: MathProofs.Erdos86.Barriers.DoesNotExist` |
+| F12 | `lake env lean <scratch>/audit/AxiomAuditBarriers.lean`, under `systemd-run … -p MemoryMax=8G` (Appendix D; §12.7) | **0** | 1.98 s / 2,654,584 KB | (§12.7) |
+| F13 | `grep -n -w -E "sorry\|admit\|native_decide\|axiom\|implemented_by\|extern\|unsafe\|opaque"` over the 8 modules and `lean/Main.lean` | 1 (no match) | – | (no output) |
+| F14 | `grep -n -E "set_option\|maxHeartbeats\|maxRecDepth"` over the 8 modules | 1 (no match) | – | (no output) |
+
+Notes on the table:
+* **One `Built` line per module.** Each of F1–F8 shows exactly one `Built MathProofs.Erdos86.Barriers.*` line, for
+  the module named. Their only warnings are Lake's module-system advisory (`imports … from package mathlib, which is
+  designed for use with the module system; consider adding 'module'`), which the PR's own modules also get (§3.3).
+  None of these logs has another warning or an error.
+* **F9.** It recompiled the 8 object files, whose outputs F0 had deleted
+  (`Built MathProofs.Erdos86.Barriers.<M>:c.o`). It rebuilt neither `Main` nor the executable, because Lake found
+  their recorded inputs unchanged. Every warning line of the F9 log that names one of the 8 modules is the
+  module-system advisory (17 lines) or its `⚠ … Replayed` header (7 lines). The other warning lines come from
+  modules this lane did not change.
+* **Executable link.** The executable was linked by this lane's first default-target build after `C4Free` was added
+  (`logs/21-*`): exit 0, 196.90 s, peak 6,588,156 KB, `✔ [18304/18304] Built mathproofs:exe (2.0s)`. Every later
+  source change was an addition: the `WeightBlocks_approximate` statement and two theorems (67 lines, nothing
+  removed). The next default-target build (`logs/25-*`: exit 0, 7.00 s) rebuilt only `Main` (2.1 s), with no object
+  file and no executable, so those additions left the generated C code unchanged.
+* **Kernel replay (F10–F11).** Each `leanchecker` call ran on the final oleans, named the module explicitly and ran
+  under `systemd-run --user --scope -p MemoryMax=4G -p MemorySwapMax=0` with `timeout 900`. The environment was
+  `lake env bash -c "PATH=$TC/bin:$PATH LEAN_PATH=$TC/lib/lean:$LEAN_PATH leanchecker …"`, with
+  `TC=~/.elan/toolchains/leanprover--lean4---v4.35.0`. This is a non-`--fresh` replay of each module's own
+  declarations, as in §6.
+* **Memory.** Builds ran one at a time. Across all of this lane's logs, the largest peak RSS of a single-module build
+  was 2,692,344 KB (`logs/24-build-LayerDensity.log`). The largest of any command was 6,701,052 KB, for the
+  default-target build of `logs/25-*`.
+* **CI (cross-reference only, not first-hand).** GitHub "Lean Action CI" (`lake build` of the default target)
+  reported `success` on both the push and the pull-request run for every commit of this lane:
+
+  | Commit | Push run | Pull-request run |
+  |---|---|---|
+  | `3ea33bdd9` | 48507906003 | 48507913999 |
+  | `e4c3795c1` | 48509713500 | 48509720821 |
+  | `1b5cc6877` | 48511472910 | 48511484013 |
+  | `78a027b94` | 48512348157 | 48512357648 |
+  | `f161bf1d2` | 48514515778 | 48514526654 |
+
+### 12.7 Axioms: **standard only**
+
+The audit file (Appendix D) imports the oleans freshly built in §12.6. It does four things:
+* checks with `example` that each theorem has its statement `Prop` as type;
+* prints the proved statements and the core definitions;
+* prints the axioms of the 9 headline and bridge theorems;
+* sweeps every constant whose home module is one of the 8 modules, using `Lean.collectAxioms`.
+
+Complete output (F12):
+
+```
+def MathProofs.Erdos86.Barriers.Theorem3_seedSquareFree : Prop :=
+∀ (n p : ℕ), SquareFree (layerSeed n p)
+def MathProofs.Erdos86.Barriers.Theorem3_half : Prop :=
+∀ (n p : ℕ), 2 ≤ n → 2 * (layerSeed n p).card = (cubeEdges n).card
+def MathProofs.Erdos86.Barriers.Theorem3_exact : Prop :=
+∀ (n p : ℕ),
+  IsGreatest {c | ∃ G, layerSeed n p ⊆ G ∧ G ⊆ cubeEdges n ∧ SquareFree G ∧ (G \ layerSeed n p).card = c}
+    (∑ k ∈ Finset.range n with k % 2 ≠ p % 2, min (n.choose k) (n.choose (k + 1)))
+def MathProofs.Erdos86.Barriers.Theorem3_density : Prop :=
+∀ (n p : ℕ),
+  0 < n →
+    ∀ G ⊆ cubeEdges n,
+      SquareFree G →
+        density G ≤ 1 / 2 - deletionFraction (layerSeed n p) G + 1 / ↑n + √(2 * deletionFraction (layerSeed n p) G)
+def MathProofs.Erdos86.Barriers.WeightBlocks_density : Prop :=
+∀ (n b : ℕ) (blk : Fin n → Fin b) (H G : Finset (Fin n × Finset (Fin n))),
+  0 < n →
+    Function.Surjective blk →
+      IsBlockWeightDescription blk H →
+        G ⊆ cubeEdges n → SquareFree G → density H ≤ 1 / 2 + ↑b / (2 * ↑n) + √(deletionFraction H G)
+def MathProofs.Erdos86.Barriers.WeightBlocks_approximate : Prop :=
+∀ (dim b : ℕ → ℕ) (blk : (t : ℕ) → Fin (dim t) → Fin (b t))
+  (H G : (t : ℕ) → Finset (Fin (dim t) × Finset (Fin (dim t)))),
+  Filter.Tendsto (fun t => ↑(b t) / ↑(dim t)) Filter.atTop (nhds 0) →
+    (∀ (t : ℕ),
+        Function.Surjective (blk t) ∧
+          IsBlockWeightDescription (blk t) (H t) ∧ G t ⊆ cubeEdges (dim t) ∧ SquareFree (G t)) →
+      Filter.Tendsto (fun t => ↑(G t \ H t ∪ H t \ G t).card / (↑(dim t) * 2 ^ (dim t - 1))) Filter.atTop (nhds 0) →
+        ∀ (ε : ℝ), 0 < ε → ∀ᶠ (t : ℕ) in Filter.atTop, density (G t) ≤ 1 / 2 + ε
+def MathProofs.Erdos86.Barriers.WeightBlocks_singleBlockExact : Prop :=
+∀ (n : ℕ),
+  2 ≤ n →
+    IsGreatest {c | ∃ H, IsBlockWeightDescription (fun x => 0) H ∧ SquareFree H ∧ H.card = c} ((n + 1) * 2 ^ (n - 2))
+def MathProofs.Erdos86.Barriers.SquareFree : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → Prop :=
+fun {n} E => ∀ (i j : Fin n) (x : Finset (Fin n)), i ≠ j → i ∉ x → j ∉ x → ¬IsFullSquare E i j x
+def MathProofs.Erdos86.Barriers.IsFullSquare : {n : ℕ} →
+  Finset (Fin n × Finset (Fin n)) → Fin n → Fin n → Finset (Fin n) → Prop :=
+fun {n} E i j x => (i, x) ∈ E ∧ (j, x) ∈ E ∧ (j, insert i x) ∈ E ∧ (i, insert j x) ∈ E
+def MathProofs.Erdos86.Barriers.density : {n : ℕ} → Finset (Fin n × Finset (Fin n)) → ℝ :=
+fun {n} E => ↑E.card / (↑n * 2 ^ (n - 1))
+def MathProofs.Erdos86.Barriers.deletionFraction : {n : ℕ} →
+  Finset (Fin n × Finset (Fin n)) → Finset (Fin n × Finset (Fin n)) → ℝ :=
+fun {n} S G => ↑(S \ G).card / (↑n * 2 ^ (n - 1))
+def MathProofs.Erdos86.Barriers.layerSeed : (n : ℕ) → ℕ → Finset (Fin n × Finset (Fin n)) :=
+fun n p => {e ∈ cubeEdges n | e.2.card % 2 = p % 2}
+def MathProofs.Erdos86.Barriers.IsBlockWeightDescription : {n b : ℕ} →
+  (Fin n → Fin b) → Finset (Fin n × Finset (Fin n)) → Prop :=
+fun {n b} blk H =>
+  H ⊆ cubeEdges n ∧ ∀ (i : Fin n), ∃ g, ∀ (x : Finset (Fin n)), i ∉ x → ((i, x) ∈ H ↔ g (blockWeights blk x))
+def MathProofs.Erdos86.Barriers.blockWeights : {n b : ℕ} → (Fin n → Fin b) → Finset (Fin n) → Fin b → ℕ :=
+fun {n b} blk x β => {j ∈ x | blk j = β}.card
+@squareFree_iff_cycleGraph_free : ∀ {n : ℕ} {E : Finset (Fin n × Finset (Fin n))},
+  E ⊆ cubeEdges n → (SquareFree E ↔ (SimpleGraph.cycleGraph 4).Free (toGraph E))
+@cubeGraph_adj_iff : ∀ {n : ℕ} {u v : Finset (Fin n)}, (toGraph (cubeEdges n)).Adj u v ↔ ∃ i, v = flipCoord i u
+'MathProofs.Erdos86.Barriers.layerSeed_squareFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.layerSeed_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.layerSeed_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.layerSeed_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.weightBlocks_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.weightBlocks_approximate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.weightBlocks_singleBlockExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.squareFree_iff_cycleGraph_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.Erdos86.Barriers.cubeGraph_adj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+MathProofs.Erdos86.Barriers.Cube: 30 constants (theorems 25, defs 5, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.Seeds: 19 constants (theorems 1, defs 18, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.Statements: 34 constants (theorems 10, defs 24, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.WeightBlocksExact: 26 constants (theorems 24, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.LayerSeed: 31 constants (theorems 29, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.LayerDensity: 39 constants (theorems 36, defs 3, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.WeightBlocksDensity: 49 constants (theorems 45, defs 4, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.Erdos86.Barriers.C4Free: 20 constants (theorems 18, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+total constants swept: 248
+wall=1.98 s maxrss=2654584 KB
+exit=0
+```
+
+How to read this output:
+* **The `example` lines.** They elaborate silently, which confirms each theorem's type. The 24 `defs` of
+  `Statements` are exactly the 24 propositions of §12.4.
+* **Axioms.** The union `{propext, Classical.choice, Quot.sound}` is the standard classical base that Mathlib
+  uses. There is no `sorryAx`, no `Lean.ofReduceBool` and no user `axiom`.
+* **Reproducibility.** The same audit, run before the clean rebuild (`logs/27-*`), gave identical output: `diff`
+  against `logs/32-*` differs only in the timing line (`wall=1.92 s maxrss=2655508 KB`).
+
+### 12.8 Paper revision
+
+`preprints/erdos86-q8-nonodd-682/paper.tex` was revised in place: 442 → 801 lines, 8 → 14 pages.
+
+* **Front matter.**
+  * New title: "Kernel-checked results on C4-free subgraphs of hypercubes: a non-odd-square 682-edge subgraph of Q8
+    and two construction barriers".
+  * New date: "December 9, 2026; revised December 10, 2026".
+  * The PDF title metadata and the build comment's `SOURCE_DATE_EPOCH` were updated to match.
+* **New Section 7, "Two construction barriers in every dimension".** It contains:
+  * the setting and Definition 7.1;
+  * Theorem 7.2 (PROOF.md Theorem 3), Theorem 7.3 (WEIGHT-BLOCKS.md) and Proposition 7.4 (square-free ⇔ C4-free);
+  * proof sketches;
+  * verbatim listings of the definitions, the 7 proved propositions and the theorems;
+  * the verification facts of §12.6–§12.7, with a theorem-to-result table;
+  * the list of the 17 propositions stated but not proved (Section 7.6).
+* **Rewritten parts.** The abstract, the introduction, "Provenance and scope", the §6 trust base (a cross-reference
+  to Proposition 7.4) and Section 8 (Scope). Sections 2–6 and Appendix A are otherwise unchanged.
+* **No overclaim.**
+  * The paper claims exactly the Section 3 certificate and the Lean-proved Theorems 7.2, 7.3 and Proposition 7.4.
+  * Section 7.6 lists every unproved proposition by name and says the note neither claims nor uses them.
+  * The Scope section says the barriers concern graphs close to two specific seed classes, not general C4-free
+    graphs.
+* **Listings check** (script in Appendix E). All 46 declarations shown in the 6 listings are verbatim Lean source,
+  up to whitespace and the documented typesetting of Unicode symbols. Both `logs/37-*` and the re-run on the final
+  worktree, `logs/40-*` (`python3 -I listing_check2.py <worktree>`), report
+  `blocks=6 declarations=46 verbatim=46 leftover TeX macros=[]` and exit 0.
+* **Negative control** (`logs/39-*`). A scratch copy of the final `paper.tex` had exactly one edit: `2 \LE{} n`
+  became `3 \LE{} n` in the listing of `Theorem3_half` (line 594; `diff` shows only that line). On that copy the
+  checker printed `MISS def Theorem3_half : Prop := ∀ n p : ℕ, 3 ≤ n → 2 * (layerSeed n p).card = (cubeEdges n).card`
+  and `blocks=6 declarations=46 verbatim=45 leftover TeX macros=[]`, and exited 1.
+* **Build.** Tectonic 0.17.0, offline (`--only-cached --untrusted`), in a scratch directory; nothing was installed.
+  * `SOURCE_DATE_EPOCH=1796860800` (2026-12-10T00:00:00Z).
+  * `cmp` confirmed that the scratch `paper.tex` is byte-identical to the worktree copy. Only `paper.pdf` was copied
+    back.
+  * The first build of the revision (`logs/34-*`) reported 7 distinct overfull `\hbox` warnings, at paper.tex
+    lines 122, 668, 671, 714, 718 (two) and 720, all caused by unbreakable typewriter text. They were fixed by
+    rewording and by ragged-right lists of Lean names; the final build (`logs/36-*`) has none.
+* **Visual check.** All 14 pages were rendered with `pdftoppm -r 70` and inspected:
+  * title, abstract, section and theorem layout, displayed formulas and proofs;
+  * the Lean listings, with their Unicode symbols typeset as mathematics;
+  * both tables, the references and the mask table.
+
+  One layout issue was found and fixed: the first item of Theorem 7.3 had started on the theorem's heading line.
+  After the fix, pages 8–9 were re-checked. No clipped text and no missing glyphs were seen.
+
+Recorded output (`logs/36-*`, `logs/38-*`):
+
+```
+$ SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs paper.tex   (scratch dir; Tectonic 0.17.0)
+note: using only cached resource files
+note: Running TeX ...
+note: Rerunning TeX because "paper.aux" changed ...
+note: Running xdvipdfmx ...
+note: Writing `paper.log` (15.708984375 KiB)
+note: Writing `paper.pdf` (132.5283203125 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+exit=0
+
+$ grep -c -i -E "overfull|underfull|missing character|undefined|Token not allowed|LaTeX Warning|Font Warning" paper.log
+0
+Output written on paper.xdv (14 pages, 82764 bytes).
+
+$ cmp paper.tex <repo>/preprints/erdos86-q8-nonodd-682/paper.tex
+exit=0
+$ pdfinfo paper.pdf
+Title:           Kernel-checked results on C4-free subgraphs of hypercubes: a non-odd-square 682-edge subgraph of Q8 and two construction barriers
+Author:          Derek Blair
+CreationDate:    Wed Dec  9 16:00:00 2026 PST
+Pages:           14
+Page size:       612 x 792 pts (letter)
+File size:       135709 bytes
+PDF version:     1.5
+$ pdffonts paper.pdf | wc -l (incl. 2 header lines)
+26
+$ pdffonts paper.pdf | awk "NR>2 && \$(NF-4)!=\"yes\"" | wc -l   (fonts not embedded)
+0
+$ pdftotext paper.pdf - | grep -c $'\xEF\xBF\xBD'   (U+FFFD replacement glyphs)
+0
+$ pdftotext paper.pdf - | wc -w
+7622
+$ sha256sum paper.tex paper.pdf; wc -l paper.tex
+61dd27f2f425d26bd64c70e8d9c327ea4de04a50cb0e726353bd023528ee6d62  paper.tex
+4a1dfcdeb5235e36908ba36fdf3b49b5f9af878402f674970a777aef9eac72d5  paper.pdf
+801 paper.tex
+```
+
+* **Fonts.** The 24 `pdffonts` entries are 21 distinct fonts: Latin Modern Roman, Mono, Math Italic, Math Symbols
+  and Math Extension in several sizes, plus `MSBM10` for `ℕ`, `ℝ` and `𝔽₂`. Every entry is embedded and subset.
+* **Creation date.** `CreationDate` is 2026-12-10T00:00:00Z, shown in the machine's Pacific time zone.
+
+### 12.9 Remaining gap (exact)
+
+None of the following has a Lean proof. Each is stated faithfully in `Statements.lean` (§12.4) and can be proved
+against that statement unchanged.
+
+| Claim(s) | Lean `Prop`(s) | What a proof needs, per the notes |
+|---|---|---|
+| PROOF.md Theorem 1 | `Theorem1` | rank over `F₂` of tournament submatrices (`B + Bᵀ = J + I` has rank at least `d_i − 1`); a small-weight binomial sum bound; the sorted-outdegree bound; the charging `Σ d_i A_i ≤ 16R(n−1)` |
+| Theorem 2 | `Theorem2` | König's theorem on the binomial-tree candidate graph; the recursion `b_n = a_(n-1)`; an optimal extension for every `n`, with the maximum taken over all `b` |
+| Theorem 4 (3 claims) | `Theorem4_noDeletions`, `Theorem4_explicit`, `Theorem4_rate` | block-tournament representatives; the rank/low-weight argument of Theorem 1; charging; the cutoff `K` and its optimization |
+| the unnumbered theorem | `Theorem5` | the out-clique union bound with rank at least `(s_i − 1)/2`; the `log₂ n` term |
+| Theorem 6 (2 claims) | `Theorem6`, `Theorem6_particular` | pairwise independence over `F₂` and Chebyshev's inequality (`Var(Y_i) ≤ d_i/4`); the choice `K = ⌈√(n + δn²)⌉` |
+| Theorem 7 (5 claims) | `Theorem7_linearForms`, `Theorem7_quadratic`, `Theorem7_constantGrowth`, `Theorem7_quadraticRate`, `Theorem7_approximate` | finite multicolor Ramsey; the quadratic bias lemma; supersaturation; the quantitative constants |
+| SPECTRAL.md (4 claims) | `Spectral_main`, `Spectral_bounded`, `Spectral_linear`, `Spectral_cosets` | the Green–Sanders quantitative idempotent theorem. It is not in Mathlib at the pinned version: a search of its sources for "Green–Sanders" or "quantitative idempotent" finds nothing |
+| §1.2, 33 finite Q8 paragraphs | none | a Lean statement of each finite claim, plus a kernel-checkable certificate for each exclusion it asserts |
+
+The brief's item 3 (the finite Q8 claims, after a headline theorem) was not started. Each claim needs a new
+statement layer and a large certificate, and the brief puts it last.
+
+### 12.10 Placement and process
+
+* **Placement.** The Lean files sit in `lean/MathProofs/Erdos86/Barriers/`, next to the PR's own
+  `lean/MathProofs/Erdos86/NonOdd682.lean`, and are wired into `lean/Main.lean` the same way. The preprint was
+  revised in place under its existing slug `preprints/erdos86-q8-nonodd-682/`. No new top-level structure was
+  created.
+* **Catalogue.** As in §10, no `CONTENTS.md`, `lean/docs/` or `lean/formalization.yaml` entry was added. With a
+  PARTIAL verdict, a catalogue entry would need to be scoped to the proved components; that is left to the
+  orchestrator.
+* **Process.** Only the repo-pinned toolchain was used, with no floating pin and no install. Builds ran one at a
+  time. `leanchecker` was always given an explicit module and a capped cgroup. Every push was fast-forward only. No
+  merge, no un-draft and no PR comment.
 
 ## Appendix A: `AxiomAudit.lean` (lane-written, not committed as a separate file)
 
@@ -1128,4 +1655,145 @@ printf '%s\t%s\t%.1f\t%s\n' "Main" "Main" "$(echo "$end - $start" | bc)" "$(cat 
 echo "=== [Main] exit=$rc" >> "$LOG"
 echo "MAIN_EXIT=$rc" >> "$SUM"
 exit $rc
+```
+
+## Appendix D: `AxiomAuditBarriers.lean` (formalize lane, not committed as a separate file; §12.7)
+
+Run from `lean/` as `lake env lean <scratch>/audit/AxiomAuditBarriers.lean`, after the fresh builds of §12.6. Its
+complete output is quoted in §12.7.
+
+```lean
+import MathProofs.Erdos86.Barriers.Statements
+import MathProofs.Erdos86.Barriers.WeightBlocksExact
+import MathProofs.Erdos86.Barriers.LayerSeed
+import MathProofs.Erdos86.Barriers.LayerDensity
+import MathProofs.Erdos86.Barriers.WeightBlocksDensity
+import MathProofs.Erdos86.Barriers.C4Free
+
+open Lean Elab Command
+open MathProofs.Erdos86.Barriers
+
+-- The proved theorems inhabit the statement propositions verbatim.
+example : Theorem3_seedSquareFree := layerSeed_squareFree
+example : Theorem3_half := layerSeed_half
+example : Theorem3_exact := layerSeed_exact
+example : Theorem3_density := layerSeed_density
+example : WeightBlocks_density := weightBlocks_density
+example : WeightBlocks_approximate := weightBlocks_approximate
+example : WeightBlocks_singleBlockExact := weightBlocks_singleBlockExact
+
+#print Theorem3_seedSquareFree
+#print Theorem3_half
+#print Theorem3_exact
+#print Theorem3_density
+#print WeightBlocks_density
+#print WeightBlocks_approximate
+#print WeightBlocks_singleBlockExact
+#print SquareFree
+#print IsFullSquare
+#print density
+#print deletionFraction
+#print layerSeed
+#print IsBlockWeightDescription
+#print blockWeights
+#check @squareFree_iff_cycleGraph_free
+#check @cubeGraph_adj_iff
+
+#print axioms layerSeed_squareFree
+#print axioms layerSeed_half
+#print axioms layerSeed_exact
+#print axioms layerSeed_density
+#print axioms weightBlocks_density
+#print axioms weightBlocks_approximate
+#print axioms weightBlocks_singleBlockExact
+#print axioms squareFree_iff_cycleGraph_free
+#print axioms cubeGraph_adj_iff
+
+run_cmd do
+  let env ← getEnv
+  let mods : List Name := [`MathProofs.Erdos86.Barriers.Cube, `MathProofs.Erdos86.Barriers.Seeds,
+    `MathProofs.Erdos86.Barriers.Statements, `MathProofs.Erdos86.Barriers.WeightBlocksExact,
+    `MathProofs.Erdos86.Barriers.LayerSeed, `MathProofs.Erdos86.Barriers.LayerDensity,
+    `MathProofs.Erdos86.Barriers.WeightBlocksDensity, `MathProofs.Erdos86.Barriers.C4Free]
+  let mut total : Nat := 0
+  for modName in mods do
+    let some idx := env.getModuleIdx? modName
+      | throwError m!"module {modName} not found"
+    let consts : Array Name := (env.header.moduleData[idx.toNat]!).constNames
+    let mut nThm : Nat := 0
+    let mut nDef : Nat := 0
+    let mut nAx : Nat := 0
+    let mut nOpq : Nat := 0
+    let mut nOther : Nat := 0
+    let mut nUnsafe : Nat := 0
+    let mut nPartial : Nat := 0
+    let mut union : NameSet := {}
+    let mut bad : Array Name := #[]
+    for c in consts do
+      let some ci := env.find? c | continue
+      match ci with
+      | .thmInfo _ => nThm := nThm + 1
+      | .defnInfo d =>
+        nDef := nDef + 1
+        if d.safety == .unsafe then nUnsafe := nUnsafe + 1
+        if d.safety == .partial then nPartial := nPartial + 1
+      | .axiomInfo _ => nAx := nAx + 1
+      | .opaqueInfo _ => nOpq := nOpq + 1
+      | _ => nOther := nOther + 1
+      let axs : Array Name ← Lean.collectAxioms c
+      for a in axs do
+        union := union.insert a
+        if !([`propext, `Classical.choice, `Quot.sound].contains a) then
+          bad := bad.push c
+    total := total + consts.size
+    logInfo m!"{modName}: {consts.size} constants (theorems {nThm}, defs {nDef}, axioms {nAx}, opaques {nOpq}, other {nOther}; unsafe {nUnsafe}, partial {nPartial}); axiom union = {union.toList}; non-standard = {bad.size} {bad.toList}"
+  logInfo m!"total constants swept: {total}"
+```
+
+## Appendix E: `listing_check2.py` (formalize lane, not committed as a separate file; §12.8)
+
+It extends the verify lane's `listing_check.py` (§7.2, Appendix B.3) to the barrier modules. Its argument is a directory holding
+`lean/` and `preprints/erdos86-q8-nonodd-682/paper.tex`. It exits 0 only if every declaration in every `leancode`
+listing occurs verbatim in the Lean sources and no TeX macro is left after the symbol substitutions.
+
+```python
+#!/usr/bin/env python3
+"""Check that every def/theorem shown in the paper's leancode listings is verbatim Lean source
+(modulo whitespace and the documented typesetting of Unicode symbols). Covers the Q8 certificate
+modules and the Erdos86 barrier modules."""
+import re, sys, glob
+root = sys.argv[1]
+files = [f"{root}/lean/MathProofs/Erdos86/NonOdd682.lean", f"{root}/lean/MathProofs/Erdos86/NonOddVariants.lean"]
+files += sorted(glob.glob(f"{root}/lean/MathProofs/Erdos86/Barriers/*.lean"))
+src = "\n".join(open(f).read() for f in files)
+tex = open(f"{root}/preprints/erdos86-q8-nonodd-682/paper.tex").read()
+norm = lambda t: re.sub(r"\s+", " ", t).strip()
+nsrc = norm(src)
+SUBS = [(r"\AND{}", "∧"), (r"\LE{}", "≤"), (r"\TO{}", "→"), (r"\caret{}", "^"),
+        (r"\NN{}", "ℕ"), (r"\RR{}", "ℝ"), (r"\FAF{}", "∀ᶠ"), (r"\FA{}", "∀"), (r"\EX{}", "∃"),
+        (r"\NIN{}", "∉"), (r"\IN{}", "∈"), (r"\SUB{}", "⊆"), (r"\NE{}", "≠"), (r"\NOT{}", "¬"),
+        (r"\IFF{}", "↔"), (r"\TIMES{}", "×"), (r"\CUP{}", "∪"), (r"\SUM{}", "∑"), (r"\EPS{}", "ε"),
+        (r"\BETA{}", "β"), (r"\BS{}", "\\"),
+        (r"\iind", " "), (r"\ind", " "), (r"\vspace{3pt}", " "), (r"\_", "_"), (r"\{", "{"), (r"\}", "}"),
+        (r"\%", "%"), (r"\#", "#"), (r"\&", "&")]
+def detex(t):
+    for a, b in SUBS:
+        t = t.replace(a, b)
+    return t
+blocks = re.findall(r"\\begin\{leancode\}(.*?)\\end\{leancode\}", tex, re.S)
+leftover = set()
+total = ok = 0
+for b in blocks:
+    t = detex(b)
+    leftover |= set(re.findall(r"\\[A-Za-z]+", t))
+    for d in re.split(r"(?<!noncomputable )(?=\b(?:noncomputable def|def|theorem) )", t):
+        d = norm(d)
+        if not d:
+            continue
+        total += 1
+        hit = d in nsrc
+        ok += hit
+        print(("OK   " if hit else "MISS ") + d[:120])
+print(f"blocks={len(blocks)} declarations={total} verbatim={ok} leftover TeX macros={sorted(leftover)}")
+sys.exit(0 if ok == total and not leftover else 1)
 ```
