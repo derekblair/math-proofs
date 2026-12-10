@@ -7,6 +7,7 @@ import MathProofs.Erdos86.Barriers.Statements
 import MathProofs.Erdos86.Barriers.WeightBlocksExact
 import MathProofs.Erdos86.Barriers.LayerSeed
 import MathProofs.Erdos86.Barriers.LayerDensity
+import MathProofs.Erdos86.Barriers.WeightBlocksDensity
 
 def main : IO Unit :=
   IO.println "Mathproofs: Erdős–Straus formalizations (ESIdentity, ESBarrier)."
