@@ -3,8 +3,7 @@ import MathProofs.PosetSharedMiddle.MarkedPath
 import MathProofs.PosetSharedMiddle.FirstVertex
 import MathProofs.PosetSharedMiddle.Margin
 import MathProofs.PosetSharedMiddle.Balance
-import MathProofs.PosetSharedMiddle.ACPP.Component
-import MathProofs.PosetSharedMiddle.ACPP.ChooseTriple
+import MathProofs.PosetSharedMiddle.ACPP.Theorem13
 
 /-!
 # PR #318: what Lean proves
@@ -16,8 +15,14 @@ The statements are in `Statement.lean`.
   (`PosetFiber.choose_bound_for_rank_extensions`).
 * `headline_of_acppParametric`: `ACPPParametric → Headline`. The headline follows from the
   four components and the parametric form of ACPP v2, §§2–4.
+* `acppParametric_of_cited` (`ACPP/Theorem13.lean`): `CitedInputs → ACPPParametric`. The
+  argument of ACPP v2, §§2–4 is formalized in `ACPP/`; what remains are the four results that
+  ACPP v2 uses without proof there (`CitedInputs`, `ACPP/Defs.lean`): Lemma 2.1 (Kahn–Linial),
+  [BFT95, Thms 4.1, 4.2] for Cases A and B, the [BFT95] inequalities (2.1)–(2.2) for Case D,
+  and Lemma 2.3 for Case C (proved in ACPP v2, Appendix A).
+* `headline_of_cited`: `CitedInputs → Headline`.
 
-`Headline` itself is not proved here, because `ACPPParametric` is not formalized.
+`Headline` itself is not proved here, because `CitedInputs` is not formalized.
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
 `0 < δ(P) ≤ 1/2` for a non-chain, and `headline_bound_lt_half` shows that the claimed
 bound is below `1/2`.
@@ -39,6 +44,10 @@ theorem headline_of_acppParametric (h : ACPPParametric) : Headline := by
     one_div_pos.mpr (mul_pos (by norm_num) (by exact_mod_cast F_pos D))
   exact h D (by omega) (1 / (F D : ℝ)) (1 / ((D : ℝ) + 1)) (1 / (12 * (F D : ℝ)))
     (sharedMiddleBound D) (firstVertexBound D) hη h1 h2 (h3 _ le_rfl) α hnc hthin
+
+/-- **PR #318's headline from the results ACPP v2 cites.** -/
+theorem headline_of_cited (h : CitedInputs) : Headline :=
+  headline_of_acppParametric (acppParametric_of_cited h)
 
 /-- The bound claimed by the headline is below the universal upper bound `δ(P) ≤ 1/2`
 (`balance_le_half`). -/
