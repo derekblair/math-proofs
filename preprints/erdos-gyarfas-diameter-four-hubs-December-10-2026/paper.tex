@@ -1,0 +1,549 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{5em}
+\tolerance=1000
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\begingroup\ttfamily\def\_{\textunderscore\allowbreak}#1\endgroup}
+\newcommand{\lab}{\ell}
+\DeclareMathOperator{\dist}{dist}
+\title{Erd\H{o}s--Gy\'arf\'as in diameter four with one or two exceptional degrees:\\
+the radius-three theorem in Lean and a reduction\\ to finitely many orders}
+\author{}
+\date{Draft, 10 December 2026}
+\hypersetup{pdftitle={Erdos-Gyarfas in diameter four with one or two exceptional degrees: the radius-three theorem in Lean and a reduction to finitely many orders}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Erd\H{o}s--Gy\'arf\'as conjecture asserts that every finite simple graph
+of minimum degree at least three contains a cycle whose length is a power
+of two. A dossier in pull request \#140 of the math-proofs repository makes
+three claims about finite connected simple graphs of diameter at most four.
+(S)~If one vertex has degree greater than three and all others are cubic,
+the graph has such a cycle. (T)~The same holds with exactly two vertices of
+degree four. (M)~The same holds with one vertex of degree four and one of
+degree five. In cases S and M it has a $4$-cycle or an $8$-cycle once its
+order exceeds $40$. This note records what is proved in Lean~4 with Mathlib.
+The dossier's radius-three theorem is proved in full. Suppose every vertex
+other than $h$ is cubic, $h$ has a neighbour, and every vertex is within
+distance three of $h$. Then the graph contains a $4$-cycle or an $8$-cycle.
+No bound on the degree of $h$, on the diameter or on triangles is assumed.
+For each of S, T and M, Lean proves that the claim follows from part~(1)
+of Theorem~5.1 of Ducoffe and Dumitru (for~T, also part~(3)) together with
+an explicit family of cases of bounded order. That theorem is a computer verification
+and enters only as a hypothesis. The cases are: in~S, a hub of eccentricity
+four at orders $41$ to $46$; in~T, two nonadjacent hubs at orders $42$,
+$44$, $46$ and $48$; in~M, orders $41$, $43$, $45$, $47$ and $49$. The order
+bounds, parities and the adjacent-hub reduction behind this are proved.
+The dossier settles the remaining cases by written arguments and exact
+C++17 enumerations, which are replayed but not formalized. So the three
+claims themselves are not Lean theorems. The Lean results use only the
+axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+\end{abstract}
+
+\section{Introduction and status of the claims}\label{sec:intro}
+
+A cycle is \emph{dyadic} if its length is a power of two. The
+Erd\H{o}s--Gy\'arf\'as conjecture asserts that every finite simple graph of
+minimum degree at least three contains a dyadic cycle. Ducoffe and
+Dumitru~\cite{DD} verified it by computer for several classes of small
+graphs, which they state as follows.
+
+\begin{theorem}[{Ducoffe--Dumitru~\cite[Theorem~5.1]{DD}}]\label{thm:dd}
+Let $G$ be a graph of order $n$ and minimum degree at least three, such
+that at least one of the following conditions holds: \textup{(1)}
+$n\le 40$; \textup{(2)} $G$ is bipartite and $n\le 66$; \textup{(3)} $G$
+is cubic and $n\le 48$. Then $G$ contains a cycle whose length is a power
+of two.
+\end{theorem}
+
+Only parts~(1) and~(3) are used here. They are stated in Lean as the
+propositions \lean{DucoffeDumitruOrder40} and \lean{DucoffeDumitruCubic48}
+(Section~\ref{sec:statements}), for nonempty vertex sets, and are never
+proved.
+
+The dossier \path{research/eg-diameter-four-hubs/} of pull request \#140
+considers finite connected simple graphs of diameter at most four;
+triangles are allowed. A vertex is \emph{cubic} if it has degree three.
+It claims:
+
+\begin{description}
+\item[(S) Single hub.] If one vertex has degree greater than three and all
+others are cubic, then $G$ has a dyadic cycle, and if $n>40$ it has a
+$C_4$ or a $C_8$.
+\item[(T) Two degree-four hubs.] If exactly two vertices have degree four
+and all others are cubic, then $G$ has a dyadic cycle.
+\item[(M) Mixed hubs.] If one vertex has degree four, one has degree five
+and all others are cubic, then $G$ has a dyadic cycle, and if $n>40$ it
+has a $C_4$ or a $C_8$.
+\end{description}
+
+Its arguments combine Theorem~\ref{thm:dd}, written proofs, and exact
+C++17 enumerations. Table~\ref{tab:status} lists what this note proves in
+Lean.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.43\textwidth}p{0.52\textwidth}@{}}
+\toprule
+Statement & Status \\
+\midrule
+Radius-three theorem (Theorem~\ref{thm:radius}) & Proved in Lean (\lean{radius\_three}). \\
+Order at most $46$ for a hub of eccentricity four; at most $48$ and even in~T; at most $49$ and odd in~M (Theorem~\ref{thm:orders}) & Proved in Lean. \\
+Adjacent hubs in~T: deleting their edge leaves a cubic graph (Proposition~\ref{prop:adjacent}) & Proved in Lean. \\
+S, T, M follow from Theorem~\ref{thm:dd}(1),(3) and the finite cases of Definition~\ref{def:gaps} (Theorem~\ref{thm:reduction}) & Proved in Lean. \\
+Theorem~\ref{thm:dd}(1),(3) & External computation, used as a hypothesis. \\
+The finite cases of Definition~\ref{def:gaps} & Dossier: written proofs and exact C++17 enumerations; replayed, not formalized. \\
+Claims S, T, M & Stated exactly in Lean; not proved there. \\
+\bottomrule
+\end{tabular}
+\caption{What is proved in Lean.}\label{tab:status}
+\end{table}
+
+Of the dossier's arguments that produce a cycle, the radius-three theorem
+is the only one that works at every order without Theorem~\ref{thm:dd} or
+an enumeration; the others bound the order or settle a single order. In the
+single-hub
+profile it settles every hub of eccentricity at most three at every order. The
+remaining hubs have eccentricity four, and then the order is at most $46$.
+
+\paragraph{Prior work.} We know of no earlier statement of these three
+profiles. The dossier makes no priority claim, and neither does this note.
+Nothing here proves or refutes the conjecture.
+
+\section{Definitions and Lean statements}\label{sec:statements}
+
+Graphs are finite simple graphs $G=(V,E)$, in Lean a Mathlib
+\lean{SimpleGraph V} with \lean{Fintype V}; the order is $n=|V|$. We write
+$\dist(u,v)$ for the graph distance and $\deg v$ for the degree.
+
+\begin{definition}\label{def:basic}
+A \emph{cycle of length $m$} is a closed walk of length $m$ that is a
+cycle in Mathlib's sense (\lean{Walk.IsCycle}): it is nonempty, repeats no
+edge, and repeats no vertex other than its base vertex. Thus $m\ge 3$.
+\begin{itemize}
+\item \lean{HasCycleOfLength G m}: $G$ has a cycle of length $m$; we say
+$G$ \emph{has a $C_m$}.
+\item \lean{HasDyadicCycle G}: $G$ has a cycle of length $2^k$ for some
+$k$.
+\item \lean{DiamLE G d}: $G$ is connected and $\dist(u,v)\le d$ for all
+$u,v$.
+\end{itemize}
+\end{definition}
+
+For a nonempty vertex set, \lean{DiamLE G d} is equivalent to Mathlib's
+\lean{G.ediam} $\le d$ (\lean{diamLE\_iff\_ediam\_le}).
+
+\begin{definition}[the claims]\label{def:claims}
+In each statement $G$ is a finite simple graph with \lean{DiamLE G 4}.
+\begin{itemize}
+\item \lean{SingleHubTheorem}: if $\deg h>3$ and $\deg v=3$ for every
+$v\ne h$, then $G$ has a dyadic cycle, and if $n>40$ then $G$ has a $C_4$
+or a $C_8$.
+\item \lean{TwoDegreeFourTheorem}: if $h\ne k$, $\deg h=\deg k=4$ and
+$\deg v=3$ for every $v\notin\{h,k\}$, then $G$ has a dyadic cycle.
+\item \lean{MixedHubTheorem}: if $\deg h=4$, $\deg k=5$ and $\deg v=3$ for
+every $v\notin\{h,k\}$, then $G$ has a dyadic cycle, and if $n>40$ then $G$
+has a $C_4$ or a $C_8$.
+\end{itemize}
+\end{definition}
+
+These are claims S, T and M. The distinctness $h\ne k$ in~T expresses
+``exactly two''; in~M it follows from the degrees.
+
+\begin{definition}[external input]\label{def:dd}
+The two parts of Theorem~\ref{thm:dd} used here are:
+\begin{itemize}
+\item \lean{DucoffeDumitruOrder40}: every graph on a nonempty finite vertex
+set with minimum degree at least three and $n\le 40$ has a dyadic cycle.
+\item \lean{DucoffeDumitruCubic48}: every cubic graph on a nonempty finite
+vertex set with $n\le 48$ has a dyadic cycle.
+\end{itemize}
+\end{definition}
+
+These are Theorem~\ref{thm:dd}(1) and~(3). Nonemptiness is implicit there:
+the empty graph has no cycle, and it is vacuously cubic.
+
+\begin{definition}[the cases not formalized]\label{def:gaps}
+In each statement $G$ satisfies \lean{DiamLE G 4}.
+\begin{itemize}
+\item \lean{SingleHubGap}: if $\deg h>3$, $\deg v=3$ for every $v\ne h$,
+some vertex is at distance four from $h$, and $41\le n\le 46$, then $G$
+has a $C_4$ or a $C_8$.
+\item \lean{TwoDegreeFourGap}: if $h\ne k$ are nonadjacent,
+$\deg h=\deg k=4$, $\deg v=3$ for every $v\notin\{h,k\}$, and
+$n\in\{42,44,46,48\}$, then $G$ has a dyadic cycle.
+\item \lean{MixedHubGap}: if $\deg h=4$, $\deg k=5$, $\deg v=3$ for every
+$v\notin\{h,k\}$, and $n\in\{41,43,45,47,49\}$, then $G$ has a $C_4$ or a
+$C_8$.
+\end{itemize}
+\end{definition}
+
+Each proposition is exactly what the reduction of
+Section~\ref{sec:reduction} still needs. The dossier covers them as
+follows. In \lean{SingleHubGap}, orders $45$ and $46$ are written proofs
+and orders $41$ to $44$ are an exact enumeration of $4{,}904$ rooted chart
+cases (\path{single-hub/PROOF.md}). In \lean{TwoDegreeFourGap}, orders $46$
+and $48$ are written proofs (\path{two-degree-four/N46-PROOF.md}) and
+orders $42$ and $44$ are enumerations
+(\path{two-degree-four/N42-N44-PROOF.md}). In \lean{MixedHubGap}, orders
+$47$ and $49$ are written proofs, and orders $45$, $43$ and $41$ are
+enumerations (\path{mixed-hubs/PROOF.md}, \path{N43-PROOF.md},
+\path{N41-ENUMERATION.md}).
+
+\section{The radius-three theorem}\label{sec:radius}
+
+\begin{theorem}[\lean{radius\_three}]\label{thm:radius}
+Let $G$ be a finite connected simple graph and $h$ a vertex with at least
+one neighbour. Suppose that every vertex other than $h$ is cubic and that
+every vertex is within distance three of $h$. Then $G$ has a $C_4$ or a
+$C_8$.
+\end{theorem}
+
+This is \path{single-hub/RADIUS-THREE.md}. The proof below follows the
+Lean proof (module \lean{RadiusThree}). It differs from the dossier's
+text in arrangement, not in substance. Assume that $G$ has no $C_4$ and no
+$C_8$. Write $P$, $Q$ and $R$ for the sets of vertices at distance $1$, $2$
+and $3$ from $h$; every vertex is $h$ or lies in one of them. A vertex at
+distance $i\ge 1$ has a neighbour at distance $i-1$ (its \emph{parent}),
+and adjacent vertices have distances differing by at most one. Two
+distinct vertices have at most one common neighbour, since two would give
+a $C_4$.
+
+\subsection{Labels and the four-edge rule}
+
+Each $q\in Q$ has exactly one neighbour in $P$: a parent exists, and two
+would have the common neighbours $h$ and $q$. Call it the \emph{label}
+$\lab(q)$. A vertex of $P$ is cubic and adjacent to $h$, so it has at most
+two neighbours in $Q$:
+\begin{equation}\label{eq:labthree}
+\text{no three distinct vertices of $Q$ have the same label.}
+\end{equation}
+A vertex $p\in P$ has at most one neighbour in $P$, since two would have
+the common neighbours $h$ and $p$. A vertex $q\in Q$ has exactly two
+neighbours at distance at least two from $h$: its three neighbours are
+$\lab(q)$ and two vertices that are neither $h$ nor in $P$.
+
+\begin{lemma}[four-edge rule, \lean{Hyp.four\_edge}]\label{lem:four}
+Let $q_1,a,b,c,q_2$ be distinct vertices forming a path
+$q_1\,a\,b\,c\,q_2$, with $q_1,q_2\in Q$ and $a,b,c$ at distance at least
+two from $h$. Then $\lab(q_1)=\lab(q_2)$.
+\end{lemma}
+
+\begin{proof}
+Otherwise $h\,\lab(q_1)\,q_1\,a\,b\,c\,q_2\,\lab(q_2)$ is a $C_8$. Its
+vertices are distinct, because they are distinct within each of the
+layers $\{h\}$, $P$ and the vertices at distance at least two.
+\end{proof}
+
+\subsection{A cycle lemma}
+
+Let $S$ be a finite set and $\sim$ a symmetric irreflexive relation such
+that every $s\in S$ has exactly two $\sim$-neighbours in $S$. Starting
+from $s_0\sim s_1$ in $S$, let $f(i+2)$ be the neighbour of $f(i+1)$ other
+than $f(i)$. Then there is $L\ge 3$ with $f(i)=f(j)$ if and only if
+$i\equiv j\pmod L$ (\lean{exists\_cycle}). It is applied three times, each
+time to a set $S$ shown to be two-regular.
+
+\subsection{The third layer}
+
+A vertex $r\in R$ has neighbours only in $Q\cup R$, and at least one in
+$Q$. It has at most two neighbours in $R$, and if it has at most one,
+then it has two in $Q$.
+
+\begin{lemma}[\lean{Hyp.R2\_closed}]\label{lem:closed}
+If $r_0\,r_1\,r_2$ is a path in $R$ with $r_0\ne r_2$, then $r_0$ has two
+neighbours in $R$.
+\end{lemma}
+
+\begin{proof}
+Otherwise $r_0$ has two neighbours $q_0\ne q_0'$ in $Q$. Let $q_2\in Q$ be
+a neighbour of $r_2$. Then $q_0\ne q_2$, since otherwise $r_0$ and $r_2$
+would have the common neighbours $r_1$ and $q_0$; likewise $q_0'\ne q_2$.
+Lemma~\ref{lem:four} applied to $q_0\,r_0\,r_1\,r_2\,q_2$ and to
+$q_0'\,r_0\,r_1\,r_2\,q_2$ gives three distinct vertices of $Q$ with one
+label, contradicting~\eqref{eq:labthree}.
+\end{proof}
+
+\paragraph{Step 1: no vertex of $R$ has two neighbours in $R$
+(\lean{Hyp.no\_R2}).}
+Let $S$ be the set of such vertices. By Lemma~\ref{lem:closed} the two
+$R$-neighbours of a vertex of $S$ lie in $S$, so $S$ is two-regular. Take
+the cycle $f$ of the cycle lemma, of period $L$, and let $g(i)\in Q$ be a
+neighbour of $f(i)$. Then $g(i)\ne g(i+2)$, since otherwise $f(i)$ and
+$f(i+2)$ would have the two common neighbours $f(i+1)$ and $g(i)$. By Lemma~\ref{lem:four} on
+$g(i)\,f(i)\,f(i+1)\,f(i+2)\,g(i+2)$, all $g(2j)$ have the label of
+$g(0)$. With~\eqref{eq:labthree}, induction gives $g(4j)=g(0)$ and
+$g(4j+2)=g(2)$. So $g(0)$ is adjacent to $f(0)$, $f(4)$ and $f(8)$. It has
+only two neighbours outside $P$, so two of these coincide, and $L$ divides
+$4$ or $8$. Hence $L\in\{4,8\}$ and $f(0),\dots,f(L-1)$ is a $C_4$ or a
+$C_8$.
+
+Hence every vertex of $R$ has at most one neighbour in $R$. Call $r\in R$
+\emph{paired} if it has one. Call $q\in Q$ \emph{dual} if it has no
+neighbour in $Q$. A dual vertex has exactly two neighbours outside $P$,
+and both lie in $R$.
+
+\paragraph{Step 2 (\lean{Hyp.no\_QQ\_at\_paired}).}
+If $r\sim r'$ in $R$, every $Q$-neighbour $q_1$ of $r$ is dual. Suppose
+$q_1\sim q_2$ with $q_2\in Q$. The vertex $r'$ has two $Q$-neighbours
+$g_1\ne g_2$. Each $g_i$ differs from $q_1$, since $q_1$ has only two
+neighbours outside $P$. It differs from $q_2$, since otherwise $r$ and
+$q_2$ would have the common neighbours $r'$ and $q_1$. Lemma~\ref{lem:four}
+on $g_i\,r'\,r\,q_1\,q_2$ makes $g_1$, $g_2$ and $q_2$ share a label,
+contradicting~\eqref{eq:labthree}.
+
+\paragraph{Step 3: no vertex of $R$ is paired (\lean{Hyp.no\_paired}).}
+First, if $q$ is dual with $R$-neighbours $r\ne s$, then $r$ is paired
+(\lean{Hyp.paired\_of\_dual}). Otherwise all three neighbours of $r$ are
+in $Q$: $q$ and two others $a\ne b$. Let $x\ne q$ be a $Q$-neighbour of
+$s$. Then $x\notin\{a,b\}$, since otherwise $r$ and $s$ would have the
+common neighbours $q$ and $x$. Lemma~\ref{lem:four} on $a\,r\,q\,s\,x$ and
+$b\,r\,q\,s\,x$ makes $a$, $b$ and $x$ share a label.
+
+On the paired vertices, join $r$ and $s$ when $r\ne s$ and some dual
+vertex is adjacent to both. A paired vertex $r$ has two $Q$-neighbours
+$g_1\ne g_2$. Both are dual by Step~2. Each $g_i$ has one further
+$R$-neighbour $s_i$, which is paired, and $s_1\ne s_2$ since $r$ and $s_1$
+have at most one common neighbour. These are the only two joins at $r$,
+so the relation is two-regular. Take its cycle $f$, of period $L$. For each
+joined pair fix a dual vertex adjacent to both, and let $g(i)$ be the one
+fixed for $(f(i),f(i+1))$; then $g(i+L)=g(i)$. A vertex of
+$Q$ has only two neighbours outside $P$, so $g(i)\ne g(i+1)$ and
+$g(i)\ne g(i+2)$. Lemma~\ref{lem:four} on
+$g(i)\,f(i+1)\,g(i+1)\,f(i+2)\,g(i+2)$ gives
+$\lab(g(i))=\lab(g(i+2))$, and~\eqref{eq:labthree} gives $g(4)=g(0)$. Then
+$g(0)$ is adjacent to $f(0)$, $f(1)$ and $f(4)$, so $f(4)\in\{f(0),f(1)\}$.
+If $f(4)=f(0)$, then $L=4$ and
+$f(0)\,g(0)\,f(1)\,g(1)\,f(2)\,g(2)\,f(3)\,g(3)$ is a $C_8$. If $f(4)=f(1)$,
+then $L=3$, so $g(4)=g(1)$; hence $g(1)=g(0)$, a contradiction.
+
+\paragraph{Step 4: $R$ is empty (\lean{Hyp.no\_R}).}
+Every $q\in Q$ adjacent to some $r\in R$ has a $Q$-neighbour
+(\lean{Hyp.has\_mate}). Otherwise $q$ is dual, and the first paragraph of
+Step~3 makes $r$ paired, which Step~3 excludes. Let $r\in R$; its neighbours $a$,
+$b$, $c$ all lie in $Q$. If two of them are adjacent, say $a\sim b$, let
+$w$ be a $Q$-neighbour of $c$. Since $a$ and $b$ have only two neighbours
+outside $P$, $w\notin\{a,b\}$. Lemma~\ref{lem:four} on $a\,b\,r\,c\,w$ and
+$b\,a\,r\,c\,w$ makes $a$, $b$ and $w$ share a label. Otherwise let $w_a$,
+$w_b$, $w_c$ be $Q$-neighbours of $a$, $b$, $c$. They are distinct,
+because two vertices of $\{a,b,c\}$ have only the common neighbour $r$,
+and they avoid $\{a,b,c\}$. Lemma~\ref{lem:four} on $w_a\,a\,r\,b\,w_b$
+and $w_a\,a\,r\,c\,w_c$ makes them share a label.
+
+\subsection{Triangles and the closing eight-cycle}
+
+Every vertex is now within distance two of $h$. So every $q\in Q$ has
+exactly two neighbours in $Q$, and $Q$ is two-regular.
+
+\paragraph{Step 5 (\lean{Hyp.triangle}).}
+If $q\in Q$ has $Q$-neighbours $x\ne y$, then $x\sim y$. Take the cycle $f$
+through $f(0)=q$, $f(1)=x$, of period $L$. If $L\ge 5$, Lemma~\ref{lem:four}
+gives $\lab(f(i))=\lab(f(i+4))$. Then~\eqref{eq:labthree} forces two of
+$f(0)$, $f(4)$ and $f(8)$ to coincide, so $L=8$ and $f$ is a $C_8$. If
+$L=4$, then $f$ is a $C_4$. So $L=3$: $f(2)$ is a $Q$-neighbour of $q$
+other than $x$, hence $f(2)=y$, and $x\sim y$.
+
+In such a triangle $q\,x\,y$ the labels are distinct, since otherwise $q$
+and $x$ would have the common neighbours $\lab(q)$ and $y$
+(\lean{Hyp.tri\_lab}).
+
+Every $p\in P$ has a neighbour in $P$ (\lean{Hyp.P\_matched}). Suppose
+not. Then $p$ has two neighbours $c_1\ne c_2$ in $Q$, both labelled $p$.
+Let $c_i$ lie in the triangle $c_i\,x_i\,y_i$. Choose
+$X_1\in\{x_1,y_1\}$ with $\lab(X_1)\ne\lab(x_2)$. Then
+$h\,\lab(X_1)\,X_1\,c_1\,p\,c_2\,x_2\,\lab(x_2)$ is a $C_8$. Labels in a
+triangle differ, so $\lab(X_1)\ne p$ and $\lab(x_2)\ne p$, and
+$\lab(X_1)\ne\lab(x_2)$ by the choice of $X_1$. Hence the three vertices in
+$P$ are distinct. So are the four in $Q$: $X_1$ and $x_2$ have labels
+different from each other and from $p=\lab(c_1)=\lab(c_2)$.
+
+\paragraph{Step 6 (\lean{Hyp.false\_of\_hyp}).}
+Let $p$ be a neighbour of $h$. At most one neighbour of $p$ lies in $P$, so
+$p$ has a neighbour $q\in Q$. Let $q\,x\,y$ be the triangle of $q$; its
+labels are distinct. Since $\lab(q)$ has at most one neighbour in $P$,
+there are two vertices $a$ and $b$ of the triangle, with third vertex $c$,
+whose labels are not adjacent. Let $m_a$ and $m_b$ be the $P$-neighbours
+of $\lab(a)$ and $\lab(b)$. Then $m_a\ne\lab(b)$ and $m_b\ne\lab(a)$
+because those labels are not adjacent. Also $m_a\ne m_b$, since otherwise
+$m_a$ would have the two $P$-neighbours $\lab(a)$ and $\lab(b)$. So
+$h\,m_a\,\lab(a)\,a\,c\,b\,\lab(b)\,m_b$ is a $C_8$. This contradiction
+proves Theorem~\ref{thm:radius}. \qed
+
+\section{Order bounds and parity}\label{sec:orders}
+
+\begin{theorem}\label{thm:orders}
+Let $G$ satisfy \lean{DiamLE G 4}.
+\begin{enumerate}
+\item \textup{(\lean{card\_le\_46\_of\_far})} If every vertex other than $h$
+is cubic and some vertex is at distance four from $h$, then $n\le 46$.
+\item \textup{(\lean{card\_le\_48\_of\_two\_degree\_four},
+\lean{card\_even\_of\_two\_degree\_four})} Under the hypotheses of~T,
+$n\le 48$ and $n$ is even.
+\item \textup{(\lean{card\_le\_49\_of\_mixed}, \lean{card\_odd\_of\_mixed})}
+Under the hypotheses of~M, $n\le 49$ and $n$ is odd.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $L_i(x)$ be the set of vertices at distance $i$ from $x$. For
+$i\ge 1$, every vertex of $L_{i+1}(x)$ has a neighbour in $L_i(x)$, and
+every $u\in L_i(x)$ has a neighbour in $L_{i-1}(x)$, so
+\[
+|L_{i+1}(x)|\le\sum_{u\in L_i(x)}(\deg u-1)
+\qquad\text{(\lean{card\_layer\_succ\_le}).}
+\]
+Suppose every vertex is within distance four of $x$, the vertices within
+distance two of $x$ are cubic, and those at distance three have degree at
+least three. Then the layers have at most $1$, $3$, $6$, $12$ and
+$24+e$ vertices, where $e=\sum_{u\in L_3(x)}(\deg u-3)$. Hence
+$n\le 46+e$ (\lean{card\_le\_moore}).
+
+(1) Root at a vertex $x$ at distance four from $h$. Then $h$ lies at
+distance four from $x$, so every vertex within distance three of $x$ is
+cubic and $e=0$.
+
+(2), (3) With all degrees at least three, the ball of radius two around
+$v$ satisfies
+$|B_2(v)|+(\deg v-3)\le 1+3\deg v+\sum_w(\deg w-3)$
+(\lean{card\_ball\_two\_add\_le}). The total excess $\sum_w(\deg w-3)$ is
+$2$ in~T and $3$ in~M. So $|B_2(h)|+|B_2(k)|\le 14+14$ in~T and
+$\le 15+17$ in~M. If $n$ exceeds this sum, some vertex $x$ is at distance at
+least three from both hubs (\lean{exists\_far}). The vertices within
+distance two of $x$ are then cubic. Rooting there gives $e\le 2$ in~T and
+$e\le 3$ in~M, so $n\le 48$ and $n\le 49$. Otherwise $n\le 28$,
+respectively $n\le 32$. For the
+parity, the degree sum $3n+\sum_w(\deg w-3)$ is even, so $3n+2$ is even
+in~T and $3n+3$ is even in~M.
+\end{proof}
+
+\begin{proposition}[\lean{degree\_deleteEdges\_eq\_three}]\label{prop:adjacent}
+Under the hypotheses of~T, if $h\sim k$, then deleting the edge $hk$ leaves
+a cubic graph on the same vertex set.
+\end{proposition}
+
+\section{The reduction}\label{sec:reduction}
+
+\begin{theorem}\label{thm:reduction}
+The following implications hold.
+{\raggedright
+\begin{enumerate}
+\item \lean{DucoffeDumitruOrder40} and \lean{SingleHubGap} imply
+\lean{SingleHubTheorem} \textup{(\lean{singleHubTheorem\_of})}.
+\item \lean{DucoffeDumitruOrder40}, \lean{DucoffeDumitruCubic48} and
+\lean{TwoDegreeFourGap} imply \lean{TwoDegreeFourTheorem}
+\textup{(\lean{twoDegreeFourTheorem\_of})}.
+\item \lean{DucoffeDumitruOrder40} and \lean{MixedHubGap} imply
+\lean{MixedHubTheorem} \textup{(\lean{mixedHubTheorem\_of})}.
+\end{enumerate}
+\par}
+\end{theorem}
+
+\begin{proof}
+(1) If every vertex is within distance three of the hub,
+Theorem~\ref{thm:radius} gives a $C_4$ or a $C_8$ at every order.
+Otherwise the hub has eccentricity four, and $n\le 46$ by
+Theorem~\ref{thm:orders}. For $n\le 40$, Theorem~\ref{thm:dd}(1) gives a
+dyadic cycle, and the second conclusion is vacuous. For $41\le n\le 46$,
+\lean{SingleHubGap} gives a $C_4$ or a $C_8$.
+
+(2) By Theorem~\ref{thm:orders}, $n\le 48$ and $n$ is even. If the hubs
+are adjacent, Proposition~\ref{prop:adjacent} and Theorem~\ref{thm:dd}(3)
+give a dyadic cycle of the smaller graph, which is a dyadic cycle of $G$.
+Otherwise Theorem~\ref{thm:dd}(1) handles $n\le 40$, and
+\lean{TwoDegreeFourGap} handles $n\in\{42,44,46,48\}$.
+
+(3) By Theorem~\ref{thm:orders}, $n\le 49$ and $n$ is odd.
+Theorem~\ref{thm:dd}(1) handles $n\le 40$, and \lean{MixedHubGap} handles
+$n\in\{41,43,45,47,49\}$.
+\end{proof}
+
+So, given Theorem~\ref{thm:dd}, the three propositions of
+Definition~\ref{def:gaps} are all that claims S, T and M still need. Each
+of them concerns graphs of order at most $49$.
+
+\section{The Lean formalization}\label{sec:lean}
+
+The modules are in
+\path{lean/MathProofs/ErdosGyarfas/DiameterFour/}. The default target
+builds them, through \path{lean/Mathproofs.lean} and the umbrella module
+\path{MathProofs/ErdosGyarfas/DiameterFour.lean}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.75\textwidth}@{}}
+\toprule
+Module & Content \\
+\midrule
+\lean{Basic} & Cycles of a given length, dyadic cycles, \lean{DiamLE} and its equivalence with \lean{ediam}; the $C_4$ and $C_8$ constructors; parents in breadth-first layers. \\
+\lean{NonBacktracking} & The cycle lemma \lean{exists\_cycle}. \\
+\lean{RadiusThree} & Theorem~\ref{thm:radius} (\lean{radius\_three}), Section~\ref{sec:radius}. \\
+\lean{Layers} & Layers, the Moore-type bound, radius-two balls, the handshake identity. \\
+\lean{Statements} & Definitions~\ref{def:claims}, \ref{def:dd} and~\ref{def:gaps}, as propositions. \\
+\lean{Reduction} & Theorem~\ref{thm:orders}, Proposition~\ref{prop:adjacent}, Theorem~\ref{thm:reduction}. \\
+\bottomrule
+\end{tabular}
+\caption{Modules of \texttt{lean/MathProofs/ErdosGyarfas/DiameterFour/}.}\label{tab:modules}
+\end{table}
+
+The toolchain is Lean~4.35.0~\cite{Lean4} with Mathlib~\cite{Mathlib} at
+revision \path{56a00585}
+(the full hash is pinned in \path{lean/lakefile.lean}). Every module compiles with
+warnings treated as errors. A sweep of all $625$ constants of these
+modules finds no axioms other than \lean{propext}, \lean{Classical.choice}
+and \lean{Quot.sound}. There is no \lean{sorry}, no \lean{admit} and no
+\lean{native\_decide}. \lean{leanchecker} replays every module. The
+verification receipt \path{VERIFY-140.md} at the repository root records
+the commands and their outputs.
+
+\section{What is not proved}\label{sec:gap}
+
+The claims S, T and M are not Lean theorems. Lean proves them from two
+inputs that are not formalized.
+\begin{itemize}
+\item Theorem~\ref{thm:dd}(1) and~(3), in the form of
+Definition~\ref{def:dd}: a computer verification by Ducoffe and
+Dumitru~\cite{DD}, which neither the dossier nor this note replays.
+\item The three propositions of Definition~\ref{def:gaps}. The dossier
+proves them by written arguments and exact C++17 enumerations. Its
+\path{replay.sh} rebuilds every enumeration and compares the complete
+output with recorded SHA-256 digests or, at order~$45$ in~M, with a
+committed log. That replay passed on 10 December
+2026 (\path{VERIFY-140.md}). The enumerations and the written arguments
+are not formalized.
+\end{itemize}
+The dossier's auxiliary Lean files (\path{Deficit.lean},
+\path{RimSaturation.lean}) are outside the repository's \path{lean/}
+package and are not used here.
+
+\begin{thebibliography}{9}
+\bibitem{DD} G.~Ducoffe and B.~Dumitru, \emph{Towards a more structured
+search for Erd\H{o}s--Gy\'arf\'as counter-examples},
+arXiv:2609.28594v1 [math.CO], 23~September 2026.
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem
+prover and programming language}, in: Automated Deduction -- CADE~28,
+Lecture Notes in Computer Science 12699, Springer, 2021, 625--635.
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical
+library}, in: Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020), 367--381.
+\end{thebibliography}
+
+\end{document}
