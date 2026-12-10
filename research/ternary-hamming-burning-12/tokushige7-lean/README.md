@@ -20,16 +20,18 @@ its nonzero entries (`Tokushige7.shapeOf`).
 
 1. **The first three centres.** `TernaryPhaseBridge.balanced_prefix_all_k` (already in the
    repository) gives, for every profile, symbol counts on each type that differ by at most one
-   (*balanced*) and keep every word of the product set `S` good for centres 1, 2 and 3. `S` is
-   the set of words `u₀ + w'` where, on the columns of each type, `w'` has those counts
-   (`TokushigeProduct.agree_band`).
+   (*balanced*) and keep every word of the product set `S` good for the centres of index 1, 2
+   and 3. `S` is the set of words `u₀ + w'` where, on the columns of each type, `w'` has those
+   counts (`TokushigeProduct.agree_band`).
 2. **Counting bad words.** For a later centre, the words of `S` that are bad for it are counted
    by a two-sided window of the convolution, over the nine types, of the block agreement
-   distributions `distL (m t) hₜ` (`TokushigeProduct.count_bad`). Centres 4 to 14 have windows
-   `(8 − i, 8 + i)`. Centres 15 to 22 are good for every word (`goodColor_late`).
-3. **Union bound.** If the bad counts of centres 4 to 14 are at most `β₄, …, β₁₄` for each of
-   the three shifts and `3 · Σ β < |S|`, some word is good for every centre
-   (`TokushigeProduct.exists_good_word`).
+   distributions `distL (m t) hₜ` (`TokushigeProduct.count_bad`). The centre of index
+   `i = 4, …, 14` has the window `(8 − i, 8 + i)`: a word is bad for it when some colour count
+   is below `8 − i` or at least `8 + i`. The centres of index 15 to 22 are good for every word
+   (`goodColor_late`).
+3. **Union bound.** If the bad counts of the centres of index 4 to 14 are at most
+   `β₄, …, β₁₄` for each of the three shifts and `3 · Σ β < |S|`, some word is good for every
+   centre (`TokushigeProduct.exists_good_word`).
 4. **Certificates.** The bounds depend only on the shape, not on the order of the types or on
    the further centres. A certificate (`Tokushige7.Cert`) gives the bounds for one shape, and
    `certOK` checks them by one kernel evaluation over every centre histogram and every balanced
@@ -70,8 +72,8 @@ the build fail, it cannot make it prove anything false.
 
 `GOOD-BALANCED-SHAPES.tsv` lists 281 shapes. The 265 accepted here are those whose parts are at
 most 16. The other 16 shapes have a part between 17 and 22; their banks would need 3,085,657
-more `pickZ` iterations (about seven minutes of kernel time, five times all the other banks
-together) for 7,929 profiles. They are left in `Remaining7`.
+more `pickZ` iterations (about seven minutes of kernel time, more than five times all the
+other banks together) for 7,929 profiles. They are left in `Remaining7`.
 
 `count_profiles.py` enumerates all 5,852,925 profiles of size 22 directly (about 5 s):
 
