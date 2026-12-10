@@ -1,255 +1,317 @@
 # Verification of math-proofs PR #343
 
-**Verdict: FAIL at the verified-Lean-proof + paper-PDF merge bar.**
+**Verdict: PASS at the merge bar (Lean proof verified + paper PDF made).**
 
-**Exact reason:** PR #343 contains no Lean source at all. The headline theorem has no Lean statement and no Lean proof, so "Lean proof verified" cannot be established. The brief's rule therefore applies: no Lean statement of the headline theorem means FAIL at the headline bar.
+This supersedes the FAIL recorded at commit `3c2c69bf3`, when the PR contained no Lean. The successor lane (math-formalize-343) formalized the headline theorem in this dossier.
 
-- **PDF half:** met. `paper.pdf` was built, is 9 pages, and renders cleanly.
-- **Mathematics:** independent of the bar, it checks out under non-Lean verification. An exact replay, an exhaustive all-root check, an independent re-implementation and an independent exact box certificate found no error.
-- **What changes the verdict:** only adding Lean.
+- **Lean.** Theorem 1 of the paper is `TwoAtom.two_atom_barrier` in `TwoAtomBarrier.lean`.
+  - A fresh build of the five modules into an empty directory exited 0, compiled with `--trust=0` and warnings as errors.
+  - No `sorry`, `admit`, `native_decide` or `axiom` declaration occurs.
+  - `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`.
+- **Scope of the formal result.** It is the full headline theorem, and slightly stronger: it holds for every real `p`, not only `p ∈ [0,1]`.
+  - The proof uses only the lower bounds in Lemmas 2 and 3.
+  - Their equality cases are not formalized: exhaustiveness of Table 1, and Λ₀(r) = 15α¹⁵.
+- **PDF.** `paper.pdf` was rebuilt from the updated `paper.tex`. It is 11 pages and the log is clean.
+- **Caveat on independence.** The lane that wrote the Lean also reviewed it.
+  - The kernel check does not depend on the author.
+  - Whether `TwoAtomDefs.lean` says what the paper says is this lane's own reading (below), backed by machine cross-checks of the graph.
+  - The most useful remaining review is an independent read of `TwoAtomDefs.lean` (157 lines) against paper §§2–3.
+
+## History
+
+| Lane | Commit | Verdict | Reason |
+| --- | --- | --- | --- |
+| math-verify-343 | `3c2c69bf3` | FAIL | No Lean statement of the headline theorem existed. |
+| math-formalize-343 | the commit carrying this revision | PASS | Headline formalized; fresh build exit 0; standard axioms only. |
 
 ## Identity and scope
 
-- Verified: 2026-12-09, America/Los_Angeles (2026-12-10 UTC).
-- PR head: `10fa4c6203c992eb294c898d603a75734b805b0d` (expected `10fa4c62`). Merge base with `master`: `c8cec2d7c635ef5e67f8679d77d8278278858c02`.
-- Worktree: `/home/derekblair/projects/math/math-proofs/worktrees/math-verify-343`, detached at the PR head. There was no branch switch.
+- Date: 2026-12-09 America/Los_Angeles (2026-12-10 UTC).
+- PR #343 (draft), head branch `brian/sheehan-two-atom-retune-20261208`.
+  - This lane started from `3c2c69bf3ae2d9641d58feec7cfce59adca2753e`.
+  - Worktree: `/home/derekblair/projects/math/math-proofs/worktrees/math-verify-343`, detached at that commit. There was no branch switch.
 - Dossier: `research/reports/2026-12-08-sheehan-two-atom-retune/`.
-
-PR file list (`git diff --name-status c8cec2d7c..HEAD`, exit 0):
-
-```text
-A	research/reports/2026-12-08-sheehan-two-atom-retune/README.md
-A	research/reports/2026-12-08-sheehan-two-atom-retune/two-atom-certificate.cjs
-A	research/reports/2026-12-08-sheehan-two-atom-retune/zero-load-coefficients.json
-```
-
-**Inputs read in full:**
-- The three dossier files. There is no PROOF file, and the README carries the written argument.
-- The pinned construction the README cites: `7b82cdb1b725b4a4b050d1113ff93788a653c46c:research/reports/2026-12-08-sheehan-joint-sharp-loads/README.md`, which is #342 and is now on `origin/master`.
-- `VERIFY-342.md` and the #342 `paper.tex` on `origin/master`.
-- Liu–Liu–Ning, arXiv:2611.06985v1, §§2–3. This was read through a web fetch; the formulas below are transcriptions and agree with the definitions VERIFY-342 checked.
-
-## Claimed theorem, stated exactly, and its scope
-
-README §Scope, verbatim: *"On the specific 16-regular C384-based fixture in draft #342, pinned construction, for every deleted root the criterion (2.3) of Liu–Liu–Ning fails for some actual atom whenever the uniform weights satisfy 0 < 2β ≤ α < 1, with any 0 ≤ p ≤ 1."*
-
-Precise form:
-
-- **Setting.** G is the 384-vertex graph of #342 with red Hamilton cycle C. For a root ρ, B is the parity class opposite ρ. Each b ∈ B carries an independent Bernoulli(p) variable.
-- **The family ℬ_ρ.** It is LLN's family of *distinct* atomic specifications E(D,R) with ρ ∉ D:
-  - Z_D = D ∩ B;
-  - R is a minimal transversal of {N_P(a) : a ∈ D∩A} that avoids Z_D;
-  - μ(E) = α^|Z| β^|R| and Pr(E) = (1−p)^|Z| p^|R|;
-  - Λ₀ and Λ₁ are as in LLN (2.1), and Φ(E) = ∏_{Z}(1+Λ₁) ∏_{R}(1+Λ₀) as in LLN (2.2).
-- **Statement.** For every ρ ∈ {0,…,383}, all real α, β with 0 < 2β ≤ α < 1, and every p ∈ [0,1], some E ∈ ℬ_ρ has Pr(E)(μ(E)+Φ(E)) > μ(E). That is, LLN (2.3), the hypothesis of their Corollary 2.6, fails.
-
-**Proof components (all prose or computation; none in Lean):**
-1. Two atoms.
-   - E⁺ = (∅, R⁺) with |R⁺| = 11 and Λ₀ = 15α¹⁵ on each coordinate. It forces p ≤ β/(1+15α¹⁵).
-   - E⁰ = (Z⁰, ∅) with |Z⁰| = 15 and Φ(E⁰) = P₀ = ∏(1+Λ₁(z)). It forces 1−p ≤ α/P₀^{1/15}.
-2. Exact enumeration of the 15 Λ₁ polynomials for each parity, at representative roots 0 and 1.
-3. A dyadic box certificate that Q = α/P₀^{1/15} + β/(1+15α¹⁵) < 1 for α ≤ 15/16.
-4. A high-α argument for 15/16 ≤ α < 1, using two integer inequalities.
-
-**Honest scope.** This is a **computer-assisted, prose-proved obstruction**, explicitly *not* Lean certification; README line 5 says so.
-- It concerns one graph, uniform monomial weights in the regime 2β ≤ α, and a uniform p.
-- It is not a counterexample to Sheehan's conjecture, because G has a second Hamilton cycle.
-- It is not a failure of Moser–Tardos itself.
-- It says nothing about β > α/2, non-uniform weights, or other criteria or algorithms.
-- It makes no priority claim.
-- The README itself says: "No Lean replay for this extension is asserted or requested."
-
-## Task 2 — Lean build from clean state
-
-**There is nothing to build.** The dossier contains zero `.lean` files.
-
-| Command (from worktree root) | Exit | Output |
-| --- | ---: | --- |
-| `git rev-parse HEAD` | 0 | `10fa4c6203c992eb294c898d603a75734b805b0d` |
-| `git diff --name-only c8cec2d7c..HEAD -- '*.lean' \| wc -l` | 0 | `0` |
-| `find research/reports/2026-12-08-sheehan-two-atom-retune -name '*.lean' \| wc -l` | 0 | `0` |
-| `find research/reports/2026-12-08-sheehan-two-atom-retune \( -name '*.olean' -o -name '*.ilean' -o -name '*.lean' \) -print` | 0 | *(empty: no modules, no stale oleans to remove)* |
-| `~/.elan/bin/lean +leanprover/lean4:v4.35.0 --version` | 0 | `Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)` |
-
-- The repository pin (`lean/lean-toolchain`) is `leanprover/lean4:v4.35.0`, and it is installed. The absence of a Lean proof is therefore a scope fact, not a tooling failure.
-- No Mathlib, Lake or olean cache was touched.
-
-**Does any Lean file elsewhere in the repo state this theorem? No.**
-
-| Command | Exit | Result |
-| --- | ---: | --- |
-| `rg -l -i 'sheehan\|retun\|two.?atom\|TwoAtom\|LiuLiuNing\|Harris' -g '*.lean' .` | 0 | Three unrelated files (see below) |
-| `git grep -l -i -E '<same pattern>' origin/master -- '*.lean'` | 0 | The same three, plus #342's `SharpLoadsFixture.lean` |
-| `git grep -l '2611.06985' origin/master -- '*.lean'` | 1 | None |
-
-- The three unrelated files are `sheehan-six-orbit-generic-z2-z6/SheehanBlueDensityMoment.lean` and `sheehan-five-cyclic-orbits/{CutOrders,CaseCoverage}.lean`. They are orbit/cut-order programs with no α, β, atoms or Harris content.
-- #342's `SharpLoadsFixture.lean` has six `decide` certificates about the *construction*: local degree, closure lists, root routing and two green edges. It is not in this PR and says nothing about weights, Φ, (2.3) or Q.
-
-## Task 3 — sorry / admit / native_decide / axiom
-
-| Command | Exit | Result |
-| --- | ---: | --- |
-| `rg -n -w 'sorry\|admit\|native_decide\|axiom' research/reports/2026-12-08-sheehan-two-atom-retune -g '*.lean'` | 1 | No matches |
-| `grep -rnwE 'sorry\|admit\|native_decide\|axiom' research/reports/2026-12-08-sheehan-two-atom-retune` (all file types) | 1 | No matches |
-
-- Counts: `sorry` 0, `admit` 0, `native_decide` 0, `axiom` 0. **These zeros are vacuous**, because there is no Lean source.
-- There are no build warnings because no build exists.
-
-## Task 4 — `#print axioms`
-
-**Not applicable: no output exists.** There is no Lean declaration for any main theorem, so no `#print axioms` output can be produced. Full output: *(none)*.
-
-## Task 5 — statement fidelity
-
-**Lean against informal claim: cannot be assessed, because there is no Lean statement. This is a FAIL at the bar.**
-
-I checked the prose and computation against their sources anyway.
-
-**Matches with the sources:**
-- **Criterion and definitions.** These match LLN §§2–3: (2.1) loads, (2.2) Φ, (2.3) `Pr(E)(μ(E)+Φ(E)) ≤ μ(E)`, μ = α^|Z|β^|R|, Pr = q^|Z|p^|R|, and ℬ formed from closures avoiding ρ.
-  - The README's "normalized criterion P(E)+P(E)Φ(E)/μ(E) ≤ 1" is (2.3) divided by μ(E).
-  - B = the parity opposite ρ follows from LLN's "at most one endpoint of C−ρ in A" on an even cycle.
-- **The regime 2β ≤ α.** LLN imposes no such hypothesis. 2β ≤ α is the single-edge base case of their Lemma 3.5, and the README describes it accurately as "the one-edge cover constraint used in their proof … not assumed necessary for Harris's criterion".
-  - The regime is non-vacuous and contains LLN's own (α, β) = (29/40, 14/40).
-- **Script graph against the pinned #342 construction.** The two agree line by line: U₀ is K16 minus the i↔i+8 matching; U₁ and U₂ are K16 minus a 14-cycle and the Y-edge, with x_s joined to X_s; the filler is C46^7; b sits at local 2 (even) or 1 (odd).
-  - An independent rebuild from the #342 prose confirmed: 14-regularity, disjointness of green from red, 2,688 green edges, no green edge between blocks, rotation by 192 as an automorphism of (G, C), and the second Hamilton cycle 4,6,5,7, which uses green edges {4,6} and {5,7}.
-
-**Gaps in the dossier's own checking, each closed here:**
-- **"For every deleted root".** The script computes only roots 0 and 1 and relies on a prose root-independence argument. I confirmed it **exhaustively for all 384 roots**: 1,152 intact-block instances and 0 discrepancies (see below).
-- **E⁺ and Λ₀ = 15α¹⁵.** The pure-positive atom and its loads are argued only in prose; the script never checks them. I confirmed them with the dossier's own code (all roots) and with independent code (roots 0 and 1).
-- **The JSON snapshot.** The script does not read it. It equals the recomputed loads exactly, for both parities.
-
-**No weakening, vacuity or trivializing hypothesis was found.**
-
-**Observation, not a defect.** The barrier is narrow: max Q ≈ 0.9978 on a float grid, and Q ≈ 0.9971 at LLN's own weights. It is still certified in exact integer and rational arithmetic, so floating point plays no role in the proof.
-
-**Not verifiable by this lane:** the README's statements that "Peter independently checked …" and that an author external replay exited 0. Nothing here relies on them.
-
-## Computational verification performed (non-Lean)
-
-Dossier input hashes (`sha256sum`, exit 0). The script hash equals the README's stated hash. Inputs were unchanged at the end of the lane.
+- The author's computational inputs are unchanged:
 
 ```text
 181784a1a0590240e12c05511f7a7657218fac844169b7186aa936c127ba0a56  two-atom-certificate.cjs
 1dbbf1773489c7082aa3c2689de78711c954f94d0b099b998fb2f044990e1df3  zero-load-coefficients.json
-9563fa36f310bbc044f73cc6db7f5c5c814f0d45d48aabd9944499a57be5d281  README.md
 ```
 
-### Author replay
+- `README.md` only gained an appended addendum (12 added lines, no deletions). Its original text had SHA-256 `9563fa36f310bbc044f73cc6db7f5c5c814f0d45d48aabd9944499a57be5d281`.
 
-Run from the dossier directory with Node.js v26.13.1:
+## The theorem
+
+**Paper, Theorem 1.** Let (G, C) be the 16-regular graph on 384 vertices with Hamilton cycle C defined in Section 3, the construction of #342. Let ρ ∈ V(C) be any root, let α, β be real with 0 < 2β ≤ α < 1, and let p ∈ [0, 1]. Then some atom E ∈ ℬ_ρ violates criterion (2.3) of Liu–Liu–Ning, that is, Pr_p(E)(μ(E) + Φ(E)) > μ(E).
+
+**Lean** (`TwoAtomBarrier.lean`, namespace `TwoAtom`):
+
+```lean
+theorem two_atom_barrier (ρ : ℕ) (hρ : ρ < 384) (α β p : ℝ) (hβ : 0 < 2 * β)
+    (hαβ : 2 * β ≤ α) (hα : α < 1) :
+    ∃ E ∈ family ρ, weight α β E < prob p E * (weight α β E + Phi ρ α β E)
+
+theorem not_criterion (ρ : ℕ) (hρ : ρ < 384) (α β p : ℝ) (hβ : 0 < 2 * β)
+    (hαβ : 2 * β ≤ α) (hα : α < 1) : ¬ Criterion ρ α β p
+```
+
+How the Lean statement differs from the paper's:
+- `p` ranges over all reals; the paper's `p ∈ [0,1]` is a special case.
+- Vertices are natural numbers, and `ρ < 384` expresses ρ ∈ V(C).
+- The hypotheses `0 < 2 * β`, `2 * β ≤ α` and `α < 1` are the paper's `0 < 2β ≤ α < 1`.
+
+## Statement fidelity: `TwoAtomDefs.lean` against paper §§2–3
+
+`TwoAtomDefs.lean` defines every object in the Lean statement. It imports only Mathlib and computes nothing.
+
+| Lean | Definition (abridged) | Paper | Verdict |
+| --- | --- | --- | --- |
+| `V` | `range 384` | V(C) = {0,…,383} | match |
+| `red x y` | `(x+1)%384 = y ∨ (y+1)%384 = x` | edges of C | match |
+| `green x y` | `x, y < 384`, same 96-block, then `greenBB` / `greenAB` / `greenAA` on local labels | H, §3 items 1–3 | match; machine-checked below |
+| `closedNbhd v` | `V.filter (u = v ∨ green v u)` | D_v = N_H[v] | match |
+| `pathPos ρ x` | `(x + 383 − ρ) % 384` | position on P = C − ρ: ρ+1 ↦ 0, …, ρ−1 ↦ 382 | match (ρ itself ↦ 383) |
+| `Bside ρ`, `Aside ρ` | `x ≠ ρ`, with even or odd position | the bipartition of P with both endpoints in B | match; lemma `mem_Bside` proves B = parity opposite ρ |
+| `pathNbrs ρ a` | `V.filter (x ≠ ρ ∧ red a x)` | N_P(a) | match |
+| `zeroSet ρ D` | `D ∩ Bside ρ` | Z_D | match |
+| `constraints ρ D` | `(D ∩ Aside ρ).image (pathNbrs ρ)` | 𝓕_D = {N_P(a) : a ∈ D ∩ A} | match |
+| `minTransversals ρ D` | `R ⊆ V`: a transversal of 𝓕_D, no proper subset is one, disjoint from Z_D | ℛ_D | match (note 1) |
+| `family ρ` | union over `v` with `ρ ∉ D_v` of `{(Z_{D_v}, R) : R ∈ ℛ_{D_v}}`, a `Finset` of pairs | ℬ_ρ, the *distinct* specifications | match (note 2) |
+| `weight`, `prob` | `α^|Z| β^|R|`, `(1−p)^|Z| p^|R|` | μ, Pr_p | match |
+| `load0`, `load1` | sum of `weight` over `E ∈ family ρ` with `i ∈ Z_E` (resp. `i ∈ R_E`) | Λ₀, Λ₁ | match |
+| `Phi` | `∏_{i∈Z}(1 + load1 i) · ∏_{i∈R}(1 + load0 i)` | Φ | match |
+| `Criterion` | `∀ E ∈ family ρ, prob · (weight + Phi) ≤ weight` | (2.3) for every E ∈ ℬ_ρ | match |
+
+Notes:
+1. The Lean definition takes the minimal transversals of 𝓕_D that are disjoint from Z_D.
+   - This is equivalent to taking the minimal elements among transversals disjoint from Z_D, because every subset of a set disjoint from Z_D is itself disjoint from Z_D.
+   - `R` is not restricted to B in the definition, but minimality forces `R ⊆ ⋃𝓕_D ⊆ B`.
+2. As a `Finset` of pairs, the family counts a specification once even when several closures produce it. The loads sum over this set, as in LLN.
+3. The correspondence between paper §2 and LLN §§2–3 (arXiv:2611.06985v1) was checked in lane 1 and in VERIFY-342. This lane did not repeat it.
+
+**Graph cross-checks:**
+- **Kernel agreement with #342.** A scratch module, not committed, copied the definitions `side` … `green` verbatim from #342's `SharpLoadsFixture.lean`.
+  - It proved by `decide +kernel` that for all x, y < 384, `TwoAtom.green x y = (x/96 == y/96 && Fixture342.green (x/96 % 2) (x % 96) (y % 96))`.
+  - It exited 0 after 15.4 s, and `#print axioms` reports that it depends on no axioms.
+  - The fixture file is identical at the pinned commit `7b82cdb1` and on `origin/master`: `git diff --stat` printed nothing.
+- **Python.** A literal port of `green` has 2,688 undirected edges. Its graph equals each of three others:
+  - a port of the #342 fixture;
+  - lane 1's independent rebuild from the #342 prose;
+  - the graph built by the dossier's own `two-atom-certificate.cjs`.
+- **Lean sanity theorems** in `TwoAtomCert.lean`, not used by the proof:
+  - `green_symm`, `green_irrefl` and `green_not_red`;
+  - `green_degree`: every x < 384 has exactly 14 green neighbours.
+
+## Proof structure
+
+| File | Lines | SHA-256 | Role |
+| --- | ---: | --- | --- |
+| `TwoAtomDefs.lean` | 157 | `f153cb382b6a81844f2d70ee734aa7ac7e6b01fd0972e7fbe9717638ee406945` | Statement-level definitions (above). |
+| `TwoAtomData.lean` | 44 (515,193 bytes) | `2d5d6a960f174bc899624a6f2ac43022aabb3289caec0d98e31a467a684fa055` | Untrusted data from `gen_data.py`: per block, the witness closures and the 2,388 / 2,462 / 2,388 / 2,462 minimal transversals that meet the zero coordinates of E⁰. |
+| `TwoAtomAnalytic.lean` | 412 | `936cb7b8bcadd81008b160c6f212e48f2de98a5258b9f7790330efe86cae6ba6` | Table 1 rows, `P0`, the box test with `boxCheck_sound`, `box_odd` and `box_even` (`decide +kernel`), `key_high`, `key`. |
+| `TwoAtomCert.lean` | 728 | `564901772578b0736b56a1866d2af55b17de2c29b9d975ecf00a586cfac78edc` | Bridge `mem_family_of_checkAtom`, `zeroCheck0..3` and `posCheck0..3` (`decide +kernel`), `zero_atom`, `pos_atom`, graph sanity checks. |
+| `TwoAtomBarrier.lean` | 101 | `5b35ad62b11c2b8f5d02ea6b2b4999efb98ca15042168ed138806db014b3a3c4` | `two_atom_barrier`, `not_criterion`, `#print axioms`. |
+| `gen_data.py` | 88 | `4856956db9403cb03cff63fb7b7ad08643727d59a713ca09c665d854293cad7c` | Generator for `TwoAtomData.lean`. |
+| `build-lean.sh` | 29 | `fcb780455b66966fd3bfc9acdbececc60e088cff6a8acd26c6912602e9e93267` | Builds the modules in dependency order. |
+
+The proof runs in four steps:
+1. **`pos_atom`.** Take a block j ≠ ρ/96 with j ≡ ρ (mod 2). Then E⁺ = (∅, R⁺) ∈ ℬ_ρ, |R⁺| = 11, and Φ(E⁺) ≥ (1 + 15α¹⁵)¹¹.
+   - For each r ∈ R⁺ the kernel certifies fifteen distinct filler atoms (N_H[u], ∅), u ∈ N_H[r]. Each lies in B and so avoids ρ.
+   - Hence Λ₀(r) ≥ 15α¹⁵.
+2. **`zero_atom`.** Take a block j ≠ ρ/96 with j ≢ ρ. Then E⁰ = (N_H[w], ∅) ∈ ℬ_ρ, |Z⁰| = 15, and Φ(E⁰) ≥ P₀⁽ᵗ⁾(α, β). The kernel checks five things:
+   - each witness closure equals N_H[v] and lies in the block;
+   - N_H[w] lies in B and in the block;
+   - each listed R is a minimal transversal of 𝓕_D disjoint from Z_D;
+   - the listed specifications strictly increase under an injective key, so they are distinct;
+   - for each z ∈ Z⁰, the listed atoms with z ∈ R have exactly the shape counts of that row of Table 1.
+3. **`key`.** For 0 < 2β ≤ α < 1, α¹⁵ < P₀⁽ᵗ⁾(α,β)(1 − β/(1+15α¹⁵))¹⁵. The box test covers α ≤ 15/16, and a convexity argument covers α > 15/16.
+4. **`two_atom_barrier`.** Suppose (2.3) held for every atom, and put s = 1 + 15α¹⁵.
+   - E⁺ gives p ≤ β/s, so 1 − p ≥ 1 − β/s > 0.
+   - E⁰ gives (1−p)¹⁵ P₀ ≤ α¹⁵.
+   - Together these contradict `key`.
+   - Intact blocks of both parities exist for every ρ: each parity has two blocks, and ρ lies in only one block.
+
+**The box test follows the dossier script.** It uses the same start rectangle, [0, 15/16] × [0, 1/2] on the grid 2⁻¹⁴ℤ, the same split rule, and the same strict corner test. A literal Python port of the Lean `boxCheck` reproduces the script's counts exactly:
+
+| Parity | Rectangles visited | Proved | Empty | Max depth |
+| --- | ---: | ---: | ---: | ---: |
+| odd | 1,513 | 737 | 20 | 19 |
+| even | 1,655 | 808 | 20 | 19 |
+
+**`gen_data.py` is reproducible.** `python3 -I gen_data.py <out>` exited 0 in under 1 s, and its output equals the committed `TwoAtomData.lean` byte for byte (`cmp` exit 0).
+
+## Lean build from clean state
+
+- **Toolchain:** `Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)`. This is the repository pin in `lean/lean-toolchain`.
+- **Mathlib:** `56a005855ea17e0b0958f73ec801ae140b0a1679`, pinned in `lean/lakefile.lean` and `lean/lake-manifest.json`.
+  - The oleans came from the existing cache `/home/derekblair/lean-cache/mathlib-56a00585/packages`.
+  - Mathlib was not rebuilt, and no cache was modified.
+- **No Lake project or CI change.** The `lean/` Lake project and its CI are untouched. As in the #335 and #342 dossiers, the Lean files stand alone, and `build-lean.sh` compiles them in dependency order with plain `lean`.
+
+The final run used the committed script with a relative output path, started from an empty scratch directory:
 
 ```sh
-node two-atom-certificate.cjs
+cd /tmp/claude-1000/s/281831282359/scratchpad/v343/fresh2   # created empty
+MATHLIB_PACKAGES=/home/derekblair/lean-cache/mathlib-56a00585/packages \
+LEAN=/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean \
+  /home/derekblair/projects/math/math-proofs/worktrees/math-verify-343/research/reports/2026-12-08-sheehan-two-atom-retune/build-lean.sh out
 ```
 
-Exit **0**, elapsed 1.46 s:
+**Exit 0, wall time 188.5 s.** The oleans were written to `fresh2/out`; nothing was written into the dossier. Output, verbatim:
 
 ```text
-odd-target {"n":1513,"skip":20,"pass":737,"maxDepth":19,"fail":null}
-even-target {"n":1655,"skip":20,"pass":808,"maxDepth":19,"fail":null}
-high-alpha boundary checks PASS
+== TwoAtomDefs
+== TwoAtomData
+== TwoAtomAnalytic
+== TwoAtomCert
+== TwoAtomBarrier
+'TwoAtom.two_atom_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoAtom.not_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoAtom.green_symm' depends on axioms: [propext, Quot.sound]
+'TwoAtom.green_irrefl' depends on axioms: [propext, Quot.sound]
+'TwoAtom.green_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoAtom.green_not_red' depends on axioms: [propext, Quot.sound]
+== all modules built into /tmp/claude-1000/s/281831282359/scratchpad/v343/fresh2/out
 ```
 
-This matches the README's claims: 737 and 808 sufficient boxes, 20 empty boxes each, maximum depth 19, none undecided.
+- **Earlier fresh run.** Before a fix to how the script resolves relative paths, a fresh run with an absolute output path exited 0 in 177.1 s, with the same output.
+- **Per-module compile times** from the last incremental builds, warnings as errors:
 
-An earlier invocation wrapped in `/usr/bin/time` exited 127 because that binary does not exist on this machine; node never started.
+| Module | Time |
+| --- | ---: |
+| Defs | 2.0 s |
+| Data | 22.5 s |
+| Analytic | 14.4 s |
+| Cert | 136.0 s |
+| Barrier | 3.0 s |
 
-### Independent checks
+- **Olean sizes:**
 
-The scratch scripts are in `/tmp/claude-1000/s/281831282359/scratchpad/v343/`. They are ephemeral and are not part of the PR; their essential outputs are reproduced here.
+| Module | Bytes |
+| --- | ---: |
+| Defs | 287,296 |
+| Data | 49,100,064 |
+| Analytic | 10,500,688 |
+| Cert | 1,915,072 |
+| Barrier | 1,419,136 |
 
-| Script | Exit | What it checks | Result |
-| --- | ---: | --- | --- |
-| `node harness.cjs <dossier> <dump>` | 0 | Loads the dossier's unmodified function source. (1) Compares the JSON snapshot with recomputation. (2) For all 384 roots and every intact block of each required parity, checks that E⁰ exists with the representative Λ₁ histograms and that E⁺ exists with Λ₀ histogram `{"15,0":15}` on all 11 coordinates. | Snapshot equal for odd and even. `{"rootsChecked":384,"zeroAtomBlockChecks":576,"positiveAtomBlockChecks":576,"problems":0}` (176.5 s) |
-| `python3 -I independent.py <dossier> <dump>` | 0 | No shared code. Builds the graph from the #342 prose and enumerates minimal transversals with **Berge's sequential algorithm**. | Root 0: 12,042 atoms; root 1: 12,630 atoms. Atom sets **identical** to the dossier's. Snapshot rows equal. E⁰ and E⁺ present. All Λ₀(r) = 15α¹⁵. |
-| `python3 -I structure.py` | 0 | The README's local claims. | N_H[62] = {32,…,58,62}, and the constraint pairs are the step-two path 31–59 plus {61,63}. R⁺ is a minimal cover in both parities. N_H[23] = U₀∖{7} (odd) and N_H[16] = U₀∖{0} (even). Red neighbours of the zero lists, and every closure containing them, stay in the block. |
-| `python3 -I graphprops.py` | 0 | Global graph facts. | 16-regular; 2,688 green edges; none between blocks; +192 automorphism; second Hamilton cycle valid. |
-| `python3 -I boxes.py <dossier>` | 0 | Exact `Fraction` re-check of the box lemma with a **different split rule (quadrisection)**, plus the two boundary inequalities. | Odd: 1,605 boxes (1,161 proved, 43 empty), depth 10, 0 undecided. Even: 1,805 boxes (1,311 proved, 43 empty), depth 10, 0 undecided. Boundary: 9.7036 ≤ 18.2310 and 4.5 ≤ 6.2786, both true. Float grid max Q: 0.997617 at (0.731, 0.3545) odd, 0.997816 at (0.732, 0.3550) even. Q(29/40, 14/40): 0.997063 odd, 0.997251 even. |
+## Forbidden-token scan
 
-**Conclusion of the non-Lean checks.** Within the stated scope, the theorem's computational and written components are correct as far as exact replay and independent re-derivation can show. That is not the Lean bar.
-
-## Task 6 — paper PDF
-
-`paper.tex` is titled *A Two-Atom Barrier to Uniform Weight Retuning at Degree Sixteen*, with author line **Derek Blair**. It contains:
-- an abstract stating the exact scope, including "not formalized in Lean";
-- the criterion and definitions, following LLN;
-- Theorem 1, the construction recap, Lemmas 2–3 for the two atoms, and Table 1 (generated programmatically from the JSON);
-- the box lemma, certificate and high-α argument;
-- a proof of Theorem 1 and a float margin remark (flagged as not part of the proof);
-- a verification section stating that **no Lean verification exists**, with the replay and independent-check results;
-- a scope section and references ([1] LLN arXiv:2611.06985v1, [2] #342, [3] this dossier).
-
-### TeX engine
-
-The machine has no TeX Live (`pdflatex`, `xelatex`, `lualatex` and `latexmk` are all absent). The capability-declared Tectonic is **broken**:
-- `~/.local/bin/tectonic` is a dangling symlink to `/usr/lib/chatgpt/resources/tectonic/tectonic`. That directory now holds only `compiler/*.py`.
-- The bundled `detect_tectonic.py --json` reports `"status": "missing"` (exit 3).
-
-An already-present **Tectonic 0.17.0** in the Codex runtime cache was used with `--only-cached`, so nothing was downloaded or installed:
-- Binary: `/home/derekblair/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic`.
-- `--version` printed `Tectonic 0.17.0` (exit 0).
-
-**Coordinator note:** the `~/capabilities/tectonic` install pointer is stale. This lane did not modify `~/capabilities`.
-
-### Compile
-
-Exact compile command, run from the dossier directory:
+Run from the dossier directory:
 
 ```sh
-/home/derekblair/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic --only-cached --keep-logs --outdir /tmp/claude-1000/s/281831282359/scratchpad/v343/tex /home/derekblair/projects/math/math-proofs/worktrees/math-verify-343/research/reports/2026-12-08-sheehan-two-atom-retune/paper.tex
+grep -nE "\bsorry\b|\badmit\b|native_decide|^\s*axiom\b|implemented_by|\bunsafe\b|@\[extern|ofReduceBool|Lean\.trustCompiler|set_option debug" TwoAtom*.lean
 ```
 
-| Attempt | Exit | Outcome |
+- Exit 1: no matches. The counts of `sorry`, `admit`, `native_decide` and `axiom` declarations are all 0.
+- There are no build warnings: warnings are errors.
+- **Kernel computations.** The twelve large ones are `decide +kernel` theorems:
+  - `zeroCheck0`–`zeroCheck3` and `posCheck0`–`posCheck3`;
+  - `box_odd` and `box_even`;
+  - `redFreeCheck_ok` and `simpleRegularCheck_ok`.
+
+  Five small facts use plain `decide`, whose proofs the kernel also checks.
+
+## `#print axioms`
+
+Full output of the build:
+
+```text
+'TwoAtom.two_atom_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoAtom.not_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoAtom.green_symm' depends on axioms: [propext, Quot.sound]
+'TwoAtom.green_irrefl' depends on axioms: [propext, Quot.sound]
+'TwoAtom.green_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoAtom.green_not_red' depends on axioms: [propext, Quot.sound]
+```
+
+## What is not formalized
+
+- **The equality cases of Lemmas 2 and 3:** exhaustiveness of Table 1, and Λ₀(r) = 15α¹⁵.
+  - These rest on the dossier's JS enumeration, lane 1's independent Python enumeration and the all-roots harness.
+  - Theorem 1 does not need them.
+- **The match between paper §2 and LLN §§2–3.** This is a reading of the source; no Lean formalization of LLN exists.
+- **Facts of §3 that the proof does not use:** the second Hamilton cycle and the rotation automorphism.
+  - 16-regularity of G = C ∪ H follows at once from the four sanity theorems, but it is not stated as a Lean theorem.
+- **LLN Corollary 2.6,** which links (2.3) to the Moser–Tardos algorithm. Theorem 1 is about (2.3) itself.
+- **Remark 6,** the floating-point margin. It is not part of the proof.
+
+## Non-Lean verification (lane 1, still valid)
+
+The author's computational files are unchanged, so lane 1's results stand. Its scratch scripts live in `/tmp/claude-1000/s/281831282359/scratchpad/v343/`; they are ephemeral and not part of the PR.
+
+| Check | Exit | Result |
 | --- | ---: | --- |
-| Package probe (`probe.tex`: T1, lmodern, geometry, ams*, booktabs, array, url, hyperref) | 0 | All packages available offline |
-| Draft 1 | 0 | PDF built. Overfull boxes: 79/86 pt (`\texttt` filename), 255 pt (64-hex SHA in running text), 1.2 pt, 0.7 pt. Two underfull boxes in the bibliography. |
-| Draft 2: `[hyphens]{url}`, `\path` filenames, SHA moved to a quote, `\emergencystretch`, ragged bibliography, `\qedhere` | 0 | One 1.2 pt overfull box (box-lemma proof) |
-| Draft 3: box-lemma proof restructured as a display | 0 | Clean |
-| **Final**, after two wording edits ("indices modulo 4"; the independent-graph-check bullet) | **0** | **Clean**, finished 2026-12-10T03:15:29Z |
+| `node two-atom-certificate.cjs` (Node.js v26.13.1) | 0 | odd `{"n":1513,"skip":20,"pass":737,"maxDepth":19,"fail":null}`, even `{"n":1655,"skip":20,"pass":808,"maxDepth":19,"fail":null}`, `high-alpha boundary checks PASS`, 1.46 s |
+| `node harness.cjs` (dossier functions, unmodified) | 0 | The JSON snapshot equals recomputation for both parities. All 384 roots: 576 zero-atom and 576 positive-atom block checks, 0 problems. |
+| `python3 -I independent.py` (no shared code, Berge's algorithm) | 0 | Roots 0 and 1: 12,042 and 12,630 atoms. Identical to the dossier's sets; snapshot rows equal; Λ₀(r) = 15α¹⁵. |
+| `python3 -I structure.py` | 0 | The README's local claims: closures, path constraints, minimal cover R⁺, N_H[w], block locality. |
+| `python3 -I graphprops.py` | 0 | 16-regular; 2,688 green edges; none between blocks; +192 automorphism; second Hamilton cycle. |
+| `python3 -I boxes.py` (exact `Fraction`, quadrisection) | 0 | Odd: 1,161 proved, 43 empty. Even: 1,311 proved, 43 empty. Depth 10, 0 undecided. Boundary inequalities true. |
 
-Final log scan, `rg -n '^LaTeX Warning:|^Package .* Warning:|^(Over|Under)full|Missing character:|^!' .../tex/paper.log`: exit **1**, no matches. Tectonic's stderr also carried 90 Fontconfig lines about the system font configuration. These are not LaTeX diagnostics, and VERIFY-342 saw the same lines.
+## Paper PDF
 
-The PDF was copied into the dossier with `cp -p` (exit 0), and the copy is byte-identical to the build output.
+`paper.tex` changes in this lane:
+- **Abstract:** the sentence "not formalized in Lean" now describes the formalization.
+- **§1, "Verification status":** rewritten.
+- **§7.1, "Lean verification":** rewritten. It now covers the files, the statement, Table 2 (Lean definitions against the paper), the proof outline, kernel computation, build and axioms, and the graph checks.
+- **§7.4, "Trust base and what remains unformalized":** rewritten.
+- **Reference [3]:** lists the Lean files.
+- **Labels:** added for Remark 6, §7.2 and §7.3.
 
-### PDF facts
+Theorem 1, the mathematics of §§2–6, and §8 (Scope) are unchanged.
 
-- Path: `research/reports/2026-12-08-sheehan-two-atom-retune/paper.pdf`
-- Absolute path: `/home/derekblair/projects/math/math-proofs/worktrees/math-verify-343/research/reports/2026-12-08-sheehan-two-atom-retune/paper.pdf`
-- **Pages: 9**, US Letter (612 × 792 pt), PDF 1.5. Title and Author metadata are set: Author "Derek Blair".
-- **File size: 105,525 bytes**
-- **PDF SHA-256: `c149c414cca60f41a9aeb9230b07e09248c3e4038ddeb2c99a86e45beac3e17a`**
-- TeX SHA-256: `da9c86c162762f17e9cdf0fbf53dc35907aaa70c9caf5c7c95195efa08625174`
+**TeX engine.** As in lane 1, Tectonic 0.17.0 from the Codex runtime cache, run with `--only-cached`; nothing was downloaded or installed. The capability pointer `~/.local/bin/tectonic` is still a dangling symlink, so lane 1's coordinator note stands. This lane did not modify `~/capabilities`.
 
-Render checks:
-- `pdfinfo paper.pdf` exited 0.
-- `stat -c %s paper.pdf` exited 0 and printed 105525.
-- `pdftotext -layout` exited 0.
-- `pdftoppm -r 80 -png` exited 0 and produced 9 PNGs.
+Compile command, run from `/tmp/claude-1000/s/281831282359/scratchpad/v343/tex2`:
 
-I inspected all 9 rendered pages. Title, author, mathematics, Table 1, code blocks, references and page numbers are legible, with no clipping, overlap, missing glyphs or broken references.
+```sh
+/home/derekblair/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic --only-cached --keep-logs --outdir /tmp/claude-1000/s/281831282359/scratchpad/v343/tex2 /home/derekblair/projects/math/math-proofs/worktrees/math-verify-343/research/reports/2026-12-08-sheehan-two-atom-retune/paper.tex
+```
+
+- The compile exited 0.
+- Log scan `grep -nE '^LaTeX Warning:|^Package .* Warning:|^(Over|Under)full|Missing character:|^!' paper.log` exited 1 (no matches).
+- Stderr also carried 90 Fontconfig lines. These come from the system font configuration and are not LaTeX diagnostics; lane 1 saw the same.
+- The PDF was copied into the dossier with `cp -p`, and `cmp` confirms it is identical to the build output.
+
+**PDF facts:**
+
+| Property | Value |
+| --- | --- |
+| Pages | 11, US Letter (612 × 792 pt) |
+| PDF version | 1.5 |
+| Size | 120,686 bytes |
+| PDF SHA-256 | `ac2bf599796a1ecb6dc6081b730ded6fcfa0bf632ca2872655f9f80af0c58aa4` |
+| TeX SHA-256 | `40b37863101e4bc175a465f7f2360a29666497c2a5daab84655743be5fc33ee0` |
+
+**Render check.** All 11 pages were rendered with `pdftoppm` and inspected. Title, abstract, tables, code blocks, references and page numbers are legible, with no overflow, clipping, missing glyphs or broken references.
 
 ## Disk floor
 
-Free space on `/home` was 1,656,758,222,848 bytes when first measured in bytes (during the Lean checks; `df -h` at lane start showed 1.6T available) and 1,656,730,873,856 bytes after the final compile. That is far above the 100 GB stop floor.
+Free space on `/home` was 1,656,630,620,160 bytes after the first fresh Lean build and 1,657,062,035,456 bytes after the final one. That is far above the 100 GB stop floor.
 
-## Files changed
+## Files changed in this lane
 
-New and uncommitted (unstaged):
+| File (in the dossier) | Status |
+| --- | --- |
+| `TwoAtomDefs.lean` | New |
+| `TwoAtomData.lean` | New |
+| `TwoAtomAnalytic.lean` | New |
+| `TwoAtomCert.lean` | New |
+| `TwoAtomBarrier.lean` | New |
+| `gen_data.py` | New |
+| `build-lean.sh` | New |
+| `paper.tex` | Modified |
+| `paper.pdf` | Modified |
+| `VERIFY-343.md` | Modified |
+| `README.md` | Modified: appended addendum only |
 
-1. `research/reports/2026-12-08-sheehan-two-atom-retune/paper.tex`
-2. `research/reports/2026-12-08-sheehan-two-atom-retune/paper.pdf`
-3. `research/reports/2026-12-08-sheehan-two-atom-retune/VERIFY-343.md`
-
-- The dossier inputs are unchanged; hashes are above.
-- `BRIEF.md` and `launch-claude-lane.sh` at the worktree root already existed when the lane started and were not touched.
-- No commit, push, PR operation, comment, branch switch, install or home-root file.
-- Scratch material is only under `/tmp/claude-1000/s/281831282359/scratchpad/v343/`.
-
-## What would be required to reach the bar
-
-1. A Lean statement of the headline theorem. At minimum, the existence for each root of an atom violating (2.3), or the combined statement Q_t < 1 together with the two necessary inequalities.
-2. A Lean proof of that statement, with standard axioms only. Natural pieces:
-   - `decide`-style certificates for the 15 Λ₁ histograms per parity and for the E⁺ loads (the #342 fixture's style);
-   - an exact rational box certificate plus the two boundary inequalities;
-   - the short real-analysis reduction from (2.3) to the two inequalities.
+Left alone:
+- **Not committed:** `BRIEF.md` and `launch-claude-lane.sh` at the worktree root. They predate the lane.
+- **Not touched:**
+  - `two-atom-certificate.cjs` and `zero-load-coefficients.json`;
+  - the `lean/` project;
+  - `lean/formalization.yaml`, which catalogues preprints and the `lean/` project and lists no `research/reports` dossier;
+  - `~/capabilities`.
+- **PR:** no comment, no PR body edit, no merge. The PR stays a draft.
+- **Scratch material:** only under `/tmp/claude-1000/s/281831282359/scratchpad/v343/`.
