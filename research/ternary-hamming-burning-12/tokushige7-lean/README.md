@@ -3,7 +3,8 @@
 These files support two Lean theorems in `Mathproofs.Combinatorics.TernaryTokushige7`:
 
 * `Tokushige7.statement7_accepted`: Tokushige's statement for `n = 22` holds for every
-  centre sequence whose first three centres have a profile of one of 265 accepted shapes.
+  centre sequence whose first three centres have a profile of one of the 281 accepted shapes,
+  which are all the shapes of `GOOD-BALANCED-SHAPES.tsv`.
 * `Tokushige7.statement7_iff_remaining`: `TokushigeProblem.Statement 7` is equivalent to
   `Tokushige7.Remaining7`, the same statement for the sequences whose shape is not accepted.
 
@@ -50,19 +51,24 @@ its nonzero entries (`Tokushige7.shapeOf`).
 * `TernaryBlockProduct`: the word-level counting for blocks with any labels, shared with
   `TernaryProductHistogram` (the five column types of `n = 21`).
 * `TernaryTokushige7Check`: banks (`BankFacts`, from `bankRowOK` of `TernaryBlockDistribution`
-  and `validOK`), certificates (`Cert`, `certOK`), the matching of sorted types to banks
+  and `validOK`; `bankPartOK_of_rows` assembles the check of one balanced orientation from row
+  shards), certificates (`Cert`, `certOK`), the matching of sorted types to banks
   (`cert_windows`) and `statement7_of_certs`.
 
 `generate_tokushige7.py` writes the instance:
 
 | Module | Contents |
 |---|---|
-| `TernaryTokushige7Banks` | `bankOf7`: banks for block sizes 1 to 16 (all balanced orientations, all centre histograms); data only |
-| `TernaryTokushige7BankChecksA`, `B` | `BankFacts bankOf7 s` for `s = 1, …, 16` from 64 kernel checks (577,786 `pickZ` iterations) |
-| `TernaryTokushige7ShapesA`–`J` | 265 certificates, `certOK bankOf7 c = true` for each by `decide +kernel`; cut into ten runs of about equal kernel cost |
+| `TernaryTokushige7Banks` | `bankOf7`: banks for block sizes 1 to 22 (all balanced orientations, all centre histograms); data only |
+| `TernaryTokushige7BankChecksA`–`H` | the bank checks (3,663,443 `pickZ` iterations): every balanced orientation row by row, in shards of at most 40,000 iterations (`bankRowsUpTo_shard`, then `bankPartOK_of_rows`), and the masses (`bankMassOK`); eight independent parts of about equal kernel cost |
+| `TernaryTokushige7BankFacts` | `BankFacts bankOf7 s` for `s = 1, …, 22` (`bankFacts_of_checks`) and `bankFacts_all` |
+| `TernaryTokushige7ShapesA`–`J` | 281 certificates, `certOK bankOf7 c = true` for each by `decide +kernel`; cut into ten runs of about equal kernel cost |
 | `TernaryTokushige7Accepted` | `accepted7`, `accepted7_ok` and the list `acceptedShapes7` |
 
-The certificates contain 286,388 products and 4,768,171 witness window comparisons in total.
+The certificates contain 287,395 products and 4,800,354 witness window comparisons in total.
+The row shards bound the memory of the bank checks: a kernel evaluation's memory grows with
+its length, and checking one orientation of size 22 (376,740 iterations) in a single
+evaluation peaked at 12 GB, against under 3 GB per module with shards.
 Run `python3 generate_tokushige7.py <repo>/lean` to regenerate the modules (about 7 s, needs
 numpy), or `python3 generate_tokushige7.py --stats` for the costs. The script only produces
 data and chooses the block order and the pruning. Lean checks every piece; a wrong choice makes
@@ -70,20 +76,20 @@ the build fail, it cannot make it prove anything false.
 
 ## Coverage
 
-`GOOD-BALANCED-SHAPES.tsv` lists 281 shapes. The 265 accepted here are those whose parts are at
-most 16. The other 16 shapes have a part between 17 and 22; their banks would need 3,085,657
-more `pickZ` iterations (about seven minutes of kernel time, more than five times all the
-other banks together) for 7,929 profiles. They are left in `Remaining7`.
+`GOOD-BALANCED-SHAPES.tsv` lists 281 shapes, and all of them are accepted. Until
+math-formalize3-296 the banks stopped at block size 16 and the 16 shapes with a part between
+17 and 22 (7,929 profiles) were left in `Remaining7`; their banks cost 3,085,657 of the
+3,663,443 `pickZ` iterations.
 
 `count_profiles.py` enumerates all 5,852,925 profiles of size 22 directly (about 5 s):
 
 ```
 $ python3 count_profiles.py <repo>/lean/Mathproofs/Combinatorics/TernaryTokushige7Accepted.lean \
     ../method-limits/problem12-k7/balanced-profiles/GOOD-BALANCED-SHAPES.tsv
-accepted shapes 265 tsv shapes 281 accepted subset of tsv True
-profiles 5852925 covered by accepted 1434726 covered by tsv 1442655 uncovered 4418199
+accepted shapes 281 tsv shapes 281 accepted subset of tsv True
+profiles 5852925 covered by accepted 1442655 covered by tsv 1442655 uncovered 4410270
 ```
 
-So `statement7_accepted` covers 1,434,726 profiles. The 4,418,199 others are exactly the
+So `statement7_accepted` covers 1,442,655 profiles. The 4,410,270 others are exactly the
 centre sequences of `Remaining7`. These counts are of ordered profiles, without further
 symmetry reduction; Lean does not prove the counts, only the statements above.

@@ -1,5 +1,5 @@
 import Mathproofs.Combinatorics.TernaryTokushige7Accepted
-import Mathproofs.Combinatorics.TernaryTokushige7BankChecksB
+import Mathproofs.Combinatorics.TernaryTokushige7BankFacts
 
 /-!
 # Tokushige's problem for k = 7: the accepted shapes and the exact remaining gap
@@ -9,14 +9,16 @@ import Mathproofs.Combinatorics.TernaryTokushige7BankChecksB
 centres have a nine-type profile (`TokushigeProduct.profile`) of an accepted shape:
 
 * `statement7_accepted`: if the sorted nonzero entries of the profile of `u₁, u₂, u₃` form
-  one of the 265 lists of `acceptedShapes7`, a good word exists. By the generator's count,
-  these shapes cover 1,434,726 of the 5,852,925 profiles of size 22.
+  one of the 281 lists of `acceptedShapes7`, a good word exists. These are all the shapes of
+  the pull request's `GOOD-BALANCED-SHAPES.tsv`. By a direct count, they cover 1,442,655 of
+  the 5,852,925 profiles of size 22.
 * `statement7_iff_remaining`: Statement 7 is equivalent to `Remaining7`, the same statement
   for the centre sequences whose profile shape is not accepted. That is the exact part of
   Statement 7 left open here.
 
 Each accepted shape has a certificate (`Tokushige7.Cert`) checked by one kernel evaluation
-(`TernaryTokushige7Shapes*`), against banks checked in `TernaryTokushige7BankChecks*`.
+(`TernaryTokushige7Shapes*`), against banks checked in `TernaryTokushige7BankChecks*` and
+assembled in `TernaryTokushige7BankFacts`.
 -/
 
 namespace Tokushige7

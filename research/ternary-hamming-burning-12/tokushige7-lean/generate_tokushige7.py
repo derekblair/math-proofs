@@ -9,10 +9,10 @@ i = 4..14 over a product set into a good word. For a shape, `Tokushige7.certOK` 
 bounds in the kernel: it multiplies one bank per block (`PackedWindows.windowsOK`), pruning
 before each multiplication.
 
-The accepted shapes are those of `../method-limits/problem12-k7/balanced-profiles/
-GOOD-BALANCED-SHAPES.tsv` whose parts are all at most MAXPART (16): larger parts would need
-banks for sizes 17..22, which cost about five times all the other banks together and serve
-16 shapes and 7,929 profiles.
+The accepted shapes are the 281 shapes of `../method-limits/problem12-k7/balanced-profiles/
+GOOD-BALANCED-SHAPES.tsv`. Their parts are at most MAXPART = 22 = n, so there is a bank for every
+block size. (Until math-formalize3-296, MAXPART was 16 and the 16 shapes with a part of 17 to 22
+were left out: their banks cost about five times all the others together.)
 
 For each shape the script simulates the kernel check. Before each multiplication it finds the
 maximal entries (processing by decreasing total window value, so every entry meets its
@@ -25,7 +25,13 @@ Generated modules (in `Mathproofs/Combinatorics/`):
 
 * `TernaryTokushige7Banks`: `bankOf7`, the packed distributions of every balanced block of
   size s (1 <= s <= MAXPART) against every centre histogram; data only.
-* `TernaryTokushige7BankChecks{A,B}`: `Tokushige7.BankFacts bankOf7 s` from kernel checks.
+* `TernaryTokushige7BankChecks{A,...}`: the kernel checks of the banks, cut into runs of about
+  equal kernel cost. Each balanced orientation is checked row by row in shards of at most
+  BANK_SHARD_BUDGET `pickZ` evaluations (`BlockDist.bankRowsUpTo_shard`, then
+  `Tokushige7.bankPartOK_of_rows`): a kernel evaluation's memory grows with its length, and
+  shards keep every declaration near 3 GB. The parts are independent of each other.
+* `TernaryTokushige7BankFacts`: `Tokushige7.BankFacts bankOf7 s` for every size, and
+  `bankFacts_all`.
 * `TernaryTokushige7Shapes{A,...}`: the certificates and `certOK bankOf7 c = true` for each.
 * `TernaryTokushige7Accepted`: `accepted7`, `accepted7_ok` and the list `acceptedShapes7`.
 
@@ -51,9 +57,11 @@ SHAPES_TSV = os.path.join(HERE, "..", "method-limits", "problem12-k7", "balanced
                           "GOOD-BALANCED-SHAPES.tsv")
 N, K = 22, 7
 B = 1 << 36           # packing base: every mass is below 3^22 < 2^35
-MAXPART = 16
+MAXPART = 22
 W0 = [(K + 1 - i if i <= K else 0, K + i + 1) for i in range(4, 2 * K + 1)]
 SHAPE_MODULES = 10    # certificate modules, balanced by estimated kernel cost
+BANK_MODULES = 8      # bank-check modules, balanced by `pickZ` iterations
+BANK_SHARD_BUDGET = 40000   # `pickZ` iterations per row shard (one kernel evaluation)
 MULT_COST = 25        # cost of one product, in witness window comparisons
 
 
@@ -292,52 +300,125 @@ def gen_banks(root, sizes):
     write(root, "TernaryTokushige7Banks", "\n".join(out))
 
 
-BANK_PARTS = [("A", range(1, 14)), ("B", range(14, 17))]
+def row_cost(s, a):
+    """`pickZ` evaluations of `bankRowOK B m bank a` for a block of size s: for each centre
+    histogram (a, b, s - a - b), `distP` sums over the first two rows of the table,
+    C(a + 2, 2) * C(b + 2, 2) of them."""
+    return comb(a + 2, 2) * sum(comb(b + 2, 2) for b in range(s - a + 1))
+
+
+def pickz_cost(s, i):
+    """`pickZ` evaluations of `bankPartOK bankOf7 s i`."""
+    if i >= len(balanced_of(s)):
+        return 0
+    return sum(row_cost(s, a) for a in range(s + 1))
+
+
+def row_shards(s):
+    """Runs (a0, k) of consecutive rows of total cost at most BANK_SHARD_BUDGET (a row above
+    it runs alone), covering the rows 0..s."""
+    runs, a = [], 0
+    while a <= s:
+        a0, total = a, 0
+        while a <= s and (a == a0 or total + row_cost(s, a) <= BANK_SHARD_BUDGET):
+            total += row_cost(s, a)
+            a += 1
+        runs.append((a0, a - a0))
+    return runs
+
+
+def hist(m):
+    return f"({m[0]}, {m[1]}, {m[2]})"
+
+
+def bank_units(sizes):
+    """The kernel checks of the banks, in size order: (s, i) for `bankPartOK bankOf7 s i` and
+    (s, None) for `bankMassOK bankOf7 s`, with their estimated costs."""
+    units = []
+    for s in sizes:
+        for i in range(3):
+            units.append(((s, i), pickz_cost(s, i)))
+        units.append(((s, None), len(bank(s))))
+    return units
+
+
+def cut_by_cost(items, cost, n):
+    """Cut `items`, in order, into at most n runs of about equal total cost."""
+    target = sum(cost) / n
+    runs, cur, acc = [], [], 0
+    for it, w in zip(items, cost):
+        cur.append(it)
+        acc += w
+        if len(runs) < n - 1 and acc >= target * (len(runs) + 1):
+            runs.append(cur)
+            cur = []
+    if cur:
+        runs.append(cur)
+    return runs
 
 
 def gen_bank_checks(root, sizes):
-    prev = "TernaryTokushige7Banks"
-    for tag, part in BANK_PARTS:
-        ss = [s for s in part if s in sizes]
-        out = module_header([prev], f"Bank checks for the k = 7 certificates, sizes {ss[0]}–{ss[-1]}", [
-            "Each `bankPartOK bankOf7 s i` is one kernel evaluation: every centre histogram of",
-            "size `s` has the packed distribution of the `i`-th balanced orientation in the bank."])
-        for s in ss:
-            for i in range(3):
+    units = bank_units(sizes)
+    runs = cut_by_cost([u for u, _ in units], [w for _, w in units], BANK_MODULES)
+    tags = []
+    for ri, run_ in enumerate(runs):
+        tag = chr(ord("A") + ri)
+        tags.append(tag)
+        ss = sorted({s for s, _ in run_})
+        cost = sum(pickz_cost(s, i) for s, i in run_ if i is not None)
+        out = module_header(["TernaryTokushige7Banks"],
+                            f"Bank checks for the k = 7 certificates, part {tag} "
+                            f"({'size ' + str(ss[0]) if len(ss) == 1 else f'sizes {ss[0]}–{ss[-1]}'})", [
+            "`bankPartOK bankOf7 s i`: every centre histogram of size `s` has the packed",
+            "distribution of the `i`-th balanced orientation in the bank. It is checked row by row,",
+            f"in shards of at most {BANK_SHARD_BUDGET} `pickZ` evaluations (`bankRows_s_i_rA`, rows",
+            "`A, A + 1, …`). `bankMassOK bankOf7 s` checks the masses and the packing of the bank.",
+            f"This part evaluates `pickZ` {cost} times. `TernaryTokushige7BankFacts` assembles the parts."])
+        out += ["open BlockDist", ""]
+        for s, i in run_:
+            if i is None:
+                out.append(f"theorem bankMass_{s} : bankMassOK bankOf7 {s} = true := by decide +kernel")
+                out.append("")
+            elif i >= len(balanced_of(s)):
                 out.append(f"theorem bankPart_{s}_{i} : bankPartOK bankOf7 {s} {i} = true := by decide +kernel")
-            out.append(f"theorem bankMass_{s} : bankMassOK bankOf7 {s} = true := by decide +kernel")
-            out.append(f"theorem bankFacts_{s} : BankFacts bankOf7 {s} :=")
-            out.append(f"  bankFacts_of_checks bankOf7 {s} bankPart_{s}_0 bankPart_{s}_1 bankPart_{s}_2 bankMass_{s}")
-            out.append("")
-        if tag == BANK_PARTS[-1][0]:
-            out.append("/-- The bank facts for every block size of an accepted shape. -/")
-            out.append("theorem bankFacts_all : ∀ s, 1 ≤ s → s ≤ maxPart → BankFacts bankOf7 s := by")
-            out.append("  intro s h1 h2")
-            out.append("  unfold maxPart at h2")
-            alts = " ∨ ".join(f"s = {s}" for s in sizes)
-            out.append(f"  rcases (show {alts} by omega) with " + " | ".join("rfl" for _ in sizes))
-            out += [f"  · exact bankFacts_{s}" for s in sizes]
-            out.append("")
+                out.append("")
+            else:
+                m = hist(balanced_of(s)[i])
+                chain = f"(bankRowsUpTo_zero B {m} (bankOf7 {s}))"
+                for a0, k in row_shards(s):
+                    shard = f"bankRows_{s}_{i}_r{a0}"
+                    out.append(f"theorem {shard} : (List.range {k}).all (fun j => bankRowOK B {m} "
+                               f"(bankOf7 {s}) ({a0} + j)) = true := by decide +kernel")
+                    chain = f"(bankRowsUpTo_shard (a := {a0}) (k := {k}) {chain} {shard})"
+                out.append(f"theorem bankPart_{s}_{i} : bankPartOK bankOf7 {s} {i} = true :=")
+                out.append(f"  bankPartOK_of_rows (m := {m}) rfl")
+                out.append(f"    {chain}")
+                out.append("")
         out += ["end Tokushige7", ""]
-        name = f"TernaryTokushige7BankChecks{tag}"
-        write(root, name, "\n".join(out))
-        prev = name
+        write(root, f"TernaryTokushige7BankChecks{tag}", "\n".join(out))
+    out = module_header([f"TernaryTokushige7BankChecks{t}" for t in tags],
+                        "Bank facts for the k = 7 certificates", [
+        "`BankFacts bankOf7 s` for every block size `s = 1, …, maxPart`, from the kernel checks of",
+        "`TernaryTokushige7BankChecks*` and `bankFacts_of_checks`."])
+    for s in sizes:
+        out.append(f"theorem bankFacts_{s} : BankFacts bankOf7 {s} :=")
+        out.append(f"  bankFacts_of_checks bankOf7 {s} bankPart_{s}_0 bankPart_{s}_1 bankPart_{s}_2 bankMass_{s}")
+        out.append("")
+    out.append("/-- The bank facts for every block size. -/")
+    out.append("theorem bankFacts_all : ∀ s, 1 ≤ s → s ≤ maxPart → BankFacts bankOf7 s := by")
+    out.append("  intro s h1 h2")
+    out.append("  unfold maxPart at h2")
+    alts = " ∨ ".join(f"s = {s}" for s in sizes)
+    out.append(f"  rcases (show {alts} by omega) with " + " | ".join("rfl" for _ in sizes))
+    out += [f"  · exact bankFacts_{s}" for s in sizes]
+    out += ["", "end Tokushige7", ""]
+    write(root, "TernaryTokushige7BankFacts", "\n".join(out))
 
 
 def chunk_by_cost(certs, n):
     """Cut the certificates, in order, into n runs of about equal estimated kernel cost
     (witness comparisons plus MULT_COST per product; about 40 s per million on bakkie)."""
-    cost = [c[6] + MULT_COST * c[5] for c in certs]
-    target = sum(cost) / n
-    chunks, cur, acc = [], [], 0
-    for c, w in zip(certs, cost):
-        cur.append(c)
-        acc += w
-        if len(chunks) < n - 1 and acc >= target * (len(chunks) + 1):
-            chunks.append(cur)
-            cur = []
-    chunks.append(cur)
-    return chunks
+    return cut_by_cost(certs, [c[6] + MULT_COST * c[5] for c in certs], n)
 
 
 def accepted_proof(tags):
@@ -414,7 +495,7 @@ def main():
         print("dropped shapes", len(dropped), "profiles", sum(profiles(s) for s in dropped))
         print("products", sum(c[5] for c in certs), "witness comparisons", sum(c[6] for c in certs))
         for s in sizes:
-            print("bank", s, len(bank(s)), "tau", tau(s))
+            print("bank", s, len(bank(s)), "tau", tau(s), "pickZ", sum(pickz_cost(s, i) for i in range(3)))
         return
     root = sys.argv[1]
     gen_banks(root, sizes)

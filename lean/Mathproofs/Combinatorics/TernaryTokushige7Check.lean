@@ -13,7 +13,9 @@ every centre sequence of that shape, with one kernel evaluation (`certOK`).
 
 * Banks. `bankOf s` must hold the packed distribution `distP B m h` of every balanced block
   of size `s` (`m ∈ balancedOf s`) against every centre histogram `h` of size `s`.
-  `bankFacts_of_checks` gets this (`BankFacts`) from four kernel evaluations.
+  `bankFacts_of_checks` gets this (`BankFacts`) from the checks `bankPartOK` of the three
+  balanced orientations and the mass check `bankMassOK`. `bankPartOK_of_rows` assembles an
+  orientation's check from kernel evaluations of a few rows each.
 * `cert_sound`: for a profile of the certificate's shape and any balanced histograms and
   centre histograms, the convolution over the nine types has the certificate's mass and
   window bounds. The blocks are matched to the banks by sorting the types by size; empty
@@ -32,8 +34,8 @@ open PackedWindows TokushigeProblem TokushigeProduct OneCenterBudget
 /-- The packing base. Every mass of the k = 7 check is below `3 ^ 22 < 2 ^ 35`. -/
 def B : Nat := 2 ^ 36
 
-/-- The largest block size with a bank. -/
-def maxPart : Nat := 16
+/-- The largest block size with a bank: `22 = n`, so every block of a profile has one. -/
+def maxPart : Nat := 22
 
 /-! ## Base windows -/
 
@@ -101,6 +103,15 @@ def bankPartOK (bankOf : Nat → List Nat) (s i : Nat) : Bool :=
   match (balancedOf s)[i]? with
   | some m => (List.range (s + 1)).all (bankRowOK B m (bankOf s))
   | none => true
+
+/-- `bankPartOK` from its rows `0, …, s`, checked in shards (`BlockDist.bankRowsUpTo_shard`):
+one kernel evaluation's memory grows with its length, so the large banks are checked a few
+rows at a time. -/
+theorem bankPartOK_of_rows {bankOf : Nat → List Nat} {s i : Nat} {m : ColorCounts}
+    (hm : (balancedOf s)[i]? = some m) (hrows : BankRowsUpTo B m (bankOf s) (s + 1)) :
+    bankPartOK bankOf s i = true := by
+  simp only [bankPartOK, hm, List.all_eq_true, List.mem_range]
+  exact hrows
 
 /-- Kernel check of the masses: `tauOf s` is positive and the number of words of every
 balanced orientation, and every bank element packs `s + 1` digits of total `tauOf s`. -/
@@ -401,6 +412,7 @@ theorem statement7_of_certs (bankOf : Nat → List Nat)
 
 end Tokushige7
 
+#print axioms Tokushige7.bankPartOK_of_rows
 #print axioms Tokushige7.bankFacts_of_checks
 #print axioms Tokushige7.cert_windows
 #print axioms Tokushige7.cert_sound
