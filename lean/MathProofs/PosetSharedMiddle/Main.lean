@@ -41,7 +41,8 @@ The statements are in `Statement.lean`.
   the Ahlswede–Daykin four functions theorem (Mathlib's `four_functions_theorem`) applied to
   the splits of a linear extension at `y`, with Fishburn's inequality [BFT95, Thm 3.4]
   (`fishburn`, `ACPP/Fishburn.lean`) and [BFT95, Lemma 3.5] (`posCount_ratio_mono`,
-  `ACPP/Positions.lean`).
+  `ACPP/Positions.lean`). So the Case D inequalities that ACPP v2 cites are proved with no
+  hypothesis (`bftCaseDIneq`).
 
 `Headline` itself is not proved here. What remains are three results from the literature,
 cited inside the proofs above and not formalized here (`ACPP/Defs.lean`): Lemma 2.1 of
@@ -87,6 +88,11 @@ ACPP v2, (A.5)), [BFT95, Thm 4.2] and [BFT95, Thm 3.2]. -/
 theorem headline_of_bft (hKL : KahnLinial) (hKS : KSPacking) (hB : BFTCaseB)
     (hX : BFTCrossProduct) : Headline :=
   headline_of_cited (citedInputs_of_bft hKL hB hX) (acppLemma23_of_packing hKL hKS)
+
+/-- **ACPP v2, (2.1)–(2.2)**, the Case D inequalities that ACPP cites from [BFT95]: proved,
+by [BFT95, §5] (`bftCaseDIneq_of_crossProduct`) and [BFT95, Thm 3.2] (`bftCrossProduct`). -/
+theorem bftCaseDIneq : BFTCaseDIneq :=
+  bftCaseDIneq_of_crossProduct bftCrossProduct
 
 /-- **PR #318's headline from three results from the literature**: Lemma 2.1 of ACPP v2
 (Kahn–Linial), the packing lemma of Kahn and Saks for posets ([KS84]; [BFT95, Lems 2.1–2.2];
