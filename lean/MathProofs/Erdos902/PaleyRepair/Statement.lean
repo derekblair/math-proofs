@@ -6,8 +6,9 @@ import Mathlib.Algebra.Group.Even
 /-!
 # Erdős #902: vertex-deleted Paley 67 — public definitions and the headline statement
 
-This file contains only definitions. Everything here is stated directly in terms of
-`ZMod 67`, `IsSquare`, `Finset` and cardinalities, with no computational encoding.
+This file contains the definitions, plus the membership lemma `mem_reversedArcs`. Everything
+here is stated directly in terms of `ZMod 67`, `IsSquare`, `Finset` and cardinalities, with no
+computational encoding.
 
 * `paley x y` is the arc relation of the Paley tournament of order 67:
   `x → y` iff `y - x` is a nonzero square in `ZMod 67`.

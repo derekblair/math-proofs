@@ -463,11 +463,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [`preprints/rule129/`](preprints/rule129/) ([PDF](preprints/rule129/paper.pdf), [README](preprints/rule129/README.md)) — formalized under [`lean/Mathproofs/Dynamics/`](lean/Mathproofs/Dynamics/) (`Rule129ClosedForm`, `Rule129Lucas`, `Rule129Digits`, `Rule129MiddleColumn`; comparator [`Rule129MiddleColumn.lean`](lean/ComparatorChallenges/Rule129MiddleColumn.lean)).
 - 22 post-scope Seam B / Seam C OEIS preprints under [`preprints/`](preprints/) (`a186424`, `c018-a189640`, `c037-a203568`, `c042-a191579`, `c047-a317933`, `c049-a372556`, `c050-a266222`, `c051-a266439`, `c052-a266256`, `c053-a266662`, `c054-a266258`, `c055-a266664`, `c056-a266220`, `c057-a266437`, `c085-a294912`, `s001-a392002`, `s003-a385590`, `s006-a363166`, `s010-a401714`, `s012-a401496`, `s017-a401673`, `s019-a381494`), formalized under `lean/Mathproofs/`, `lean/MathProofs/SeamB/`, and `lean/SeamC/`. *(Of the 13 `*Statement.lean` files under `lean/`, 11 are unbuilt `MathProofs/SeamB/*/Statement.lean` stubs excluded from default `lake build`, and 2 are built, sorry-free `SeamC/*/Statement.lean` modules.)*
+- [`preprints/erdos-902-paley67-repair/`](preprints/erdos-902-paley67-repair/) ([PDF](preprints/erdos-902-paley67-repair/paper.pdf), [source](preprints/erdos-902-paley67-repair/paper.tex)) — Erdős #902, local repair obstruction for vertex-deleted Paley 67: **[PROVED]** for every vertex `v`, no tournament obtained from `P₆₇ − v` by at most 20 arc reversals has property `S₄` (`PaleyRepair.headline` in [`lean/MathProofs/Erdos902/PaleyRepair/Main.lean`](lean/MathProofs/Erdos902/PaleyRepair/Main.lean); scope [`lean/docs/erdos-902-paley67-repair.md`](lean/docs/erdos-902-paley67-repair.md)). The global order-66 question is open.
 
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.
-
-## Computed research notes
-
-- [Erdős #902: local repair obstruction for vertex-deleted Paley 67](preprints/erdos-902-paley67-repair/): **[COMPUTED]** no repair by at most 20 arc reversals around this seed; the global order-66 question is open.

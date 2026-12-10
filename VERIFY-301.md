@@ -1,5 +1,393 @@
 # VERIFY-301: Erdős #902, no 20-flip repair of vertex-deleted Paley 67
 
+## Verdict history
+
+| Date | Lane | Head examined | Verdict |
+|---|---|---|---|
+| 2026-12-09 | `math-verify-301` | `99991fe2fd14` (report committed in `758751e95`) | **FAIL headline.** Only the coverage-budget arithmetic (`CoverBudget.lean`) was in Lean. The headline rested on external Python/C++ and a prose reduction. Full report: Part I below, unchanged. |
+| 2026-12-10 | `math-formalize-301` | the commit adding this Part II (Lean modules as of `f86b61a91`) | **PASS.** The headline is stated as `PaleyRepair.Headline` and proved as `PaleyRepair.headline`, kernel-checked with only `propext`, `Classical.choice` and `Quot.sound`. Report: Part II. |
+
+Part II supersedes Part I where they differ. Part I describes the state before this lane, in particular:
+
+- §2, the rows marked "not formalized";
+- §9.2, which says CI does not build the module;
+- §10, on what would close the gap.
+
+# Part II: formalization lane `math-formalize-301` (nibbles), 2026-12-10
+
+- **Brief.** Formalize the headline in Lean, in this priority order:
+  1. definitions and the statement;
+  2. kernel-checked facts;
+  3. the covering relaxation and the gain ≥ 16 reduction;
+  4. the residual searches, as kernel-checked certificates.
+
+  Also import the modules into the default build target.
+- **Start.** Branch `peter/erdos902-paley67-repair-20261204` at `758751e95`, fetched and confirmed.
+- **Lane commits.**
+  - `70cf05b0d`: definitions, model, Paley S₄, holes, symmetry.
+  - `f86b61a91`: profiles, relaxation, certificates, headline.
+  - The commit that adds this report: docs, paper, catalogue, the placement of the imports, and a docstring correction in `Statement.lean`.
+- **Toolchain.** `lean/lean-toolchain` is `leanprover/lean4:v4.35.0`; the binary reports `Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)`. Mathlib is at `56a005855ea17e0b0958f73ec801ae140b0a1679`, per `lean/lake-manifest.json`. Nothing was installed and no pin was changed.
+
+## Verdict: PASS (headline formalized and kernel-checked)
+
+- **The theorem.** `theorem PaleyRepair.headline : PaleyRepair.Headline` is in `lean/MathProofs/Erdos902/PaleyRepair/Main.lean`. It proves that, for every vertex `v` of the Paley tournament of order 67, no tournament obtained from `P₆₇ − v` by reversing at most 20 arcs has property `S₄`. This is the PR's headline (Part I §1, claims 1–4), and the statement is faithful (§II.1).
+- **Axioms.** `#print axioms PaleyRepair.headline` prints `[propext, Classical.choice, Quot.sound]` (§II.4). Every step of the proof is a Lean theorem.
+- **Forbidden constructs.** The development contains no `sorry`, `admit` or `native_decide`, and no `axiom`, `opaque`, `implemented_by` or `extern` declarations (§II.5). Every finite fact is proved by kernel evaluation: `decide +kernel` for the large checks, and `decide` for small ones.
+- **Builds and checks.**
+  - All 15 modules built fresh, one at a time, into an empty output directory, each with exit 0 and no warnings (§II.3).
+  - `leanchecker` replayed all 15 modules with exit 0 (§II.6).
+  - The kernel refutes seven perturbed checks, the negative controls (§II.7).
+  - GitHub Actions built the default target, which now imports the whole development (§II.8).
+- **External computation.** The PR's C++/Python computations are no longer premises of the result. Scripts outside Lean now only print literal tables and certificates, and the kernel re-checks both (§II.9).
+- **What remains trusted.**
+  - The Lean kernel.
+  - The Mathlib definitions that the statement uses: `ZMod 67`, `IsSquare`, `Finset`, `Finset.card`, and `Fintype` on subtypes and products.
+  - The reading of `Statement.lean` as the informal headline. The file contains only these definitions and the membership lemma `mem_reversedArcs` (§II.1).
+- **What is not claimed.**
+  - No exclusion of S₄ tournaments on 66 vertices in general, no bound on f(4), and nothing about radii above 20.
+  - The exact profile maxima are computed but not Lean-checked, and the proof does not use them. These are equality with the tables, the values at gains 16 and 17, and the knapsack maximum 318. Lean proves only the upper bounds it needs.
+- **Paper.** `preprints/erdos-902-paley67-repair/paper.pdf` was rebuilt (10 pages). It states the theorem unconditionally, as the Lean theorem, and lists exactly what is checked (§II.10).
+
+## II.1 Statement fidelity
+
+Elaborated statement, as printed by the audit driver (§II.4):
+
+```text
+def PaleyRepair.Headline : Prop :=
+∀ (v : ZMod 67) (S : { z // z ≠ v } → { z // z ≠ v } → Prop),
+  PaleyRepair.IsTournament S →
+    (PaleyRepair.reversedArcs (PaleyRepair.paleyDel v) S).card ≤ 20 → ¬PaleyRepair.HasSchutte 4 S
+PaleyRepair.headline : PaleyRepair.Headline
+```
+
+The definitions it uses, from `Statement.lean`, verbatim apart from docstrings:
+
+```lean
+def paley (x y : ZMod 67) : Prop := x ≠ y ∧ IsSquare (y - x)
+
+structure IsTournament {α : Type*} (R : α → α → Prop) : Prop where
+  irrefl : ∀ x, ¬ R x x
+  asymm : ∀ x y, R x y → ¬ R y x
+  total : ∀ x y, x ≠ y → R x y ∨ R y x
+
+def HasSchutte {α : Type*} (k : ℕ) (R : α → α → Prop) : Prop :=
+  ∀ s : Finset α, s.card = k → ∃ w, ∀ x ∈ s, R w x
+
+open Classical in
+@[irreducible] noncomputable def reversedArcs {α : Type*} [Fintype α] (R S : α → α → Prop) :
+    Finset (α × α) :=
+  Finset.univ.filter fun p => R p.1 p.2 ∧ S p.2 p.1
+
+def paleyDel (v : ZMod 67) (x y : {z : ZMod 67 // z ≠ v}) : Prop := paley x.1 y.1
+```
+
+| Informal ingredient | Lean | Check |
+|---|---|---|
+| Paley tournament on ℤ/67: x → y iff y − x is a nonzero square | `paley`. `IsSquare` includes 0, and `x ≠ y` excludes it. | Faithful. `paley_isTournament` proves it is a tournament. |
+| Deleting a vertex v | `paleyDel v`, on the subtype `{z // z ≠ v}` | Faithful; every v is quantified. |
+| A repair: any tournament on the same vertex set | `S` with `IsTournament S` | Faithful. |
+| Number of reversed arcs | `(reversedArcs (paleyDel v) S).card`: the arcs x → y of `P₆₇ − v` with y → x in `S` | For two tournaments these are exactly the pairs on which they disagree, one ordered pair per reversed arc. |
+| Property S₄ | `HasSchutte 4 S`: every 4-set has a `w` with `S w x` for all its members | Faithful; irreflexivity forces `w ∉ s`. |
+| Headline | `Headline` | Faithful, with no extra hypotheses. |
+
+`reversedArcs` is marked `@[irreducible]` so that elaboration never unfolds `Finset.univ` on a product type, which had caused recursion-depth failures. This does not change its value, and `mem_reversedArcs` is proved from the definition by `unfold`.
+
+## II.2 Proof architecture
+
+All modules are in `lean/MathProofs/Erdos902/`. Line counts and SHA-256 hashes are in §II.3.
+
+| Module | Key declarations | Role |
+|---|---|---|
+| `PaleyRepair/Statement` | `paley`, `IsTournament`, `HasSchutte`, `reversedArcs`, `paleyDel`, `Headline` | public definitions only |
+| `PaleyRepair/Kernel` | `allL`, `allSubF` and their `_iff` specifications | Boolean scan combinators for the kernel checks |
+| `PaleyRepair/Model` | `T_iff_paley`, `InA_iff`, `paley_isTournament`, `toFS` | `V = Fin 66`, with `i ↦ (i : ZMod 67)`; the deleted vertex is 66 = −1. Bitmask tables, each re-checked against its definition. |
+| `PaleyRepair/Transport` | `isTournament_pull`, `hasSchutte_pull_iff`, `card_reversedArcs_pull`, `card_reversedArcs_pull_auto` | transport along bijections and automorphisms |
+| `PaleyRepair/PaleyS4` | `paley_hasSchutte4` | P₆₇ has S₄: all C(67,4) four-sets, in 9 chunks. Context only; `headline` does not use it. |
+| `PaleyRepair/Holes` | `holes_card`, `mem_holes_iff`, `subset_A_of_mem_holes` | Exactly 330 holes, all inside A: an explicit list, checked complete against all C(66,4) four-sets in 9 chunks. |
+| `PaleyRepair/Symmetry` | `Auto`, `mulAuto`, `exists_auto` | the multipliers z ↦ s(z+1)−1 are automorphisms preserving A, transitive on A (base 0) and on B (base 1) |
+| `PaleyRepair/Trie` | `Trie.Z_build`, `Trie.checkZ_sound` | count tries over Boolean patterns, and a pruned subset check |
+| `PaleyRepair/Cover` | `M`, `need`, `cov`, `card_M`, `Mlist_zero_length` (16), `Mlist_one_length` (17), `cov_map` | centre data and its invariance under automorphisms |
+| `PaleyRepair/Profile` | `cov_eq_Z`, `profile_check_zero`, `profile_check_one`, `profile_bound` | cov_w(G) ≤ tableA/tableB at \|G\| for G ⊆ M w and \|G\| ≤ 15 |
+| `CoverBudget` | `no_cover330_from_table` | the knapsack lemma (unchanged from the PR) |
+| `PaleyRepair/Relaxation` | `Gset`, `sum_card_Gset_le`, `holes_card_le_sum_cov`, `exists_big_gain` | in a repair with S₄, some centre has at least 16 reversed arcs |
+| `PaleyRepair/Search` | `cutOK`, `isOpt`, `child`, `checkCert`, `five_dominators`, `cut_sound`, `branch_option`, `checkCert_sound`, `inv_seedState` | the certificate checker and its soundness |
+| `PaleyRepair/Certificates` | `certA`, `certsB`, `certA_checks`, `seedOkB_0`…`seedOkB_16`, `seedOkB_all` | the 18 seeds, each refuted by a depth-1 certificate: one branch plus 46 cuts, 846 nodes in all |
+| `PaleyRepair/Main` | `seed_zero`, `seed_one`, `card_Gset_pull`, `no_repair_fin66`, `shiftEquiv`, `pull_shift_paleyDel`, `headline` | assembly, and translation of P₆₇ − v onto P₆₇ − 66 |
+
+There are two differences from the PR's argument:
+
+- **18 seeds, not 19.** The PR's 17-arc seed S_B contains each 16-arc seed S_B^{−x}, so it needs no separate refutation.
+- **Certificates replace the search.** The residual C++ search (654,187 nodes in `STAR20-FAST.log`) is replaced by depth-1 certificates with 846 nodes in total. In each certificate the branching 4-set contains the centre, so the 16 seed tails are blocked, and the other 46 vertices are all options within the remaining budget of 4.
+
+## II.3 Fresh build (repository pin, empty output directory)
+
+**Load path.** Mathlib and its dependencies come from a `lake` build of the same eight package revisions that `lean/lake-manifest.json` pins:
+
+| Package | Revision |
+|---|---|
+| mathlib | `56a005855ea1` |
+| batteries | `66e469188fe0` |
+| aesop | `4a174c490d87` |
+| Qq | `dce0ad79c486` |
+| proofwidgets | `df72b022e558` |
+| plausible | `dfa4f38190d0` |
+| LeanSearchClient | `d6b4c7be5be7` |
+| importGraph | `a41f0e9a4dea` |
+
+That build lives in the sibling worktree `math-verify-293`, whose manifest pins the same revisions. Its `.lake` directory was hardlinked into the scratchpad and used read-only. Nothing was installed or downloaded.
+
+**Command.** Each module was compiled with the command below, one at a time and in dependency order. The working directory was `lean/`, and `TC=$HOME/.elan/toolchains/leanprover--lean4---v4.35.0`. `$OUT` was created empty before the first module. Each run was wrapped in `systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0` and `timeout 3600`.
+
+```sh
+env LEAN_PATH="$TC/lib/lean:$PKGS/{mathlib,batteries,aesop,Qq,proofwidgets,plausible,LeanSearchClient,importGraph}/lean:$OUT" \
+  "$TC/bin/lean" -R . -o "$OUT/MathProofs/Erdos902/<M>.olean" -i "$OUT/MathProofs/Erdos902/<M>.ilean" \
+  MathProofs/Erdos902/<M>.lean
+```
+
+| Module | Lines | SHA-256 | Exit | Wall | Max RSS (KiB) |
+|---|---:|---|---:|---:|---:|
+| `CoverBudget` | 89 | `96637fe0f532ea3c8a712bdecca5ce27d9207598af99eac8f77cdd6500783fa0` | 0 | 0.48 s | 760,260 |
+| `PaleyRepair/Statement` | 67 | `2b2ccff27923eb82bc721f7e368f529df0905f56c27b4740bcb23ec6468a5dc4` | 0 | 0.76 s | 1,881,728 |
+| `PaleyRepair/Kernel` | 145 | `1d9be00080a75f1339f01570c8de0c5d6ff9d25fbadbd2b43e9a58e68f0c57c4` | 0 | 0.77 s | 1,655,448 |
+| `PaleyRepair/Model` | 221 | `0662b7d5b100c64a5c81b964e1ad3187d35ed081608faaf843363dda1f3d4814` | 0 | 1.76 s | 1,979,136 |
+| `PaleyRepair/Transport` | 65 | `2c5c0f439547d39ef88b8b6b20bc65a1f927059fd25ee0c743c9fbbc804bf54f` | 0 | 0.76 s | 1,887,144 |
+| `PaleyRepair/PaleyS4` | 111 | `4c78d0824a7f10aae243d485b2777e57cbf169fb9fa10950fdde426510b1f012` | 0 | 23.27 s | 2,490,320 |
+| `PaleyRepair/Holes` | 271 | `fa59da3ea1cd9dd0dd327f23ad650fa1f50a44618d4ab69360b0f45b365285f4` | 0 | 43.41 s | 4,352,680 |
+| `PaleyRepair/Symmetry` | 196 | `8b5b0df9db8ee84bfdf21ea6a13f0f6b54631d408f52f8101f228a8a108607ed` | 0 | 0.99 s | 1,930,936 |
+| `PaleyRepair/Trie` | 244 | `5fa5903a240fff1a8fad33296742fa263780071bfc667dd2bc0cf319bc6df8a7` | 0 | 0.93 s | 1,542,988 |
+| `PaleyRepair/Cover` | 142 | `15d722303fc99245444f930551ff969e89f36ba77dca76d301a408f79e6f5a3d` | 0 | 0.99 s | 2,033,876 |
+| `PaleyRepair/Profile` | 167 | `cfc3edfac48406e5cede5f9bf6daeef0cae1ac1737f8a5bea7d5aca9236a7a4b` | 0 | 17.01 s | 4,160,812 |
+| `PaleyRepair/Relaxation` | 120 | `4a735214ed3a3d7fe8a77dad550f151f5a74ce8d86c93771ec87ee9cf5da5795` | 0 | 0.96 s | 2,052,376 |
+| `PaleyRepair/Search` | 448 | `48202cbddabba28852e4b70f0a3b1731a159d4c02c05a8c62d81e64ae8bb2599` | 0 | 1.18 s | 1,936,324 |
+| `PaleyRepair/Certificates` | 203 | `546197d8acbe695b9ff81b33d02b7cceb590f7d9f0b23be9037d79731930f01d` | 0 | 30.28 s | 2,579,792 |
+| `PaleyRepair/Main` | 152 | `bf1493b96e372f67a47f16ec378337a27b29b4c868afb2db55b4aee798180b32` | 0 | 1.01 s | 2,056,772 |
+
+The runs went from 10:16:46Z to 10:18:51Z on 2026-12-10, about 2.1 minutes in total. An earlier fresh run, from 09:55:25Z to 09:57:31Z, gave the same exits and messages. It was made before a docstring-only correction to `Statement.lean`, and its sources are the ones that CI built at `f86b61a91`.
+
+**Output.** The `lean` compiler printed no warnings. The only messages are the files' own `#print axioms` lines: three from `CoverBudget`, unchanged from Part I §3, and three from `Main`:
+
+```text
+'PaleyRepair.headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.no_repair_fin66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.holes_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+The hashes above are those of the sources in the final commit.
+
+**Splitting the large checks.** The heavy kernel checks are split into chunks of at most about 10⁵ four-sets each:
+
+- `PaleyS4`: `quadsFrom_chunk*`;
+- `Holes`: `holesFrom_chunk*`;
+- `Certificates`: one declaration per seed.
+
+Single-declaration versions of the C(66,4) and C(67,4) scans had reached 8.4 GB of RSS.
+
+## II.4 Axiom audit
+
+The driver `AuditFormalize301.lean` (sha256 `2dc87d6a8b8e9e47d0a2a93f5cc55e9b78e47da1b8373558e798ecba8f7b9a8c`) imports `PaleyRepair.Main` and `PaleyRepair.PaleyS4` from the fresh build. Its source is in Appendix C. It exited **0** (0.85 s). Recorded output, after the statement printed in §II.1:
+
+```text
+'PaleyRepair.headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.no_repair_fin66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.pull_shift_paleyDel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.seed_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.seed_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.certA_checks' depends on axioms: [propext, Quot.sound]
+'PaleyRepair.seedOkB_all' depends on axioms: [propext, Quot.sound]
+'PaleyRepair.checkCert_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.cut_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.branch_option' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.five_dominators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.inv_seedState' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.exists_big_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.holes_card_le_sum_cov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.sum_card_Gset_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.profile_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.cov_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.exists_auto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.holes_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.mem_holes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.subset_A_of_mem_holes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.T_iff_paley' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.InA_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.paley_isTournament' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.paley_hasSchutte4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaleyRepair.no_cover330_from_table' depends on axioms: [propext, Quot.sound]
+```
+
+All of these lie within the standard set {`propext`, `Classical.choice`, `Quot.sound`}. None mentions `sorryAx` or `Lean.ofReduceBool`.
+
+## II.5 Source scan (forbidden constructs)
+
+The scan covers the 14 `PaleyRepair/*.lean` files and `CoverBudget.lean`. grep exit 1 means no match.
+
+```text
+$ grep -nwE "sorry|admit|native_decide|sorryAx" <files>
+exit=1
+$ grep -nE "^\s*((private|protected|noncomputable|unsafe|partial)\s+)*(axiom|opaque)\b" <files>
+exit=1
+$ grep -nwE "unsafe|implemented_by|extern|ofReduceBool|trustCompiler" <files>
+exit=1
+$ grep -nE "Lean\.Elab|decide := true|@\[extern|@\[implemented_by" <files>
+exit=1
+$ grep -n "set_option" <files>
+exit=1
+```
+
+A substring variant without `-w` matched only the word "external" in the `Certificates.lean` module docstring.
+
+Finite facts are proved by `decide +kernel` (58 occurrences) or by plain `decide`, which the kernel also checks, for small facts such as `InA 0` and `(-1 : ZMod 67) = 66`.
+
+## II.6 Independent kernel replay (`leanchecker`)
+
+`leanchecker` is from the pinned toolchain. It ran with `PATH=$TC/bin:$PATH` and `LEAN_PATH` = the build path plus the fresh output, one module at a time, under `systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0`:
+
+| Module | Exit | Wall | Max RSS (KiB) |
+|---|---:|---:|---:|
+| `MathProofs.Erdos902.CoverBudget` | 0 | 1.19 s | 692,200 |
+| `…PaleyRepair.Statement` | 0 | 0.95 s | 1,605,140 |
+| `…PaleyRepair.Kernel` | 0 | 0.90 s | 1,380,044 |
+| `…PaleyRepair.Model` | 0 | 1.78 s | 1,704,100 |
+| `…PaleyRepair.Transport` | 0 | 0.96 s | 1,605,408 |
+| `…PaleyRepair.PaleyS4` | 0 | 21.99 s | 2,204,188 |
+| `…PaleyRepair.Holes` | 0 | 39.17 s | 4,026,704 |
+| `…PaleyRepair.Symmetry` | 0 | 1.32 s | 1,627,104 |
+| `…PaleyRepair.Trie` | 0 | 0.90 s | 1,250,904 |
+| `…PaleyRepair.Cover` | 0 | 1.18 s | 1,720,644 |
+| `…PaleyRepair.Profile` | 0 | 18.31 s | 3,848,080 |
+| `…PaleyRepair.Relaxation` | 0 | 1.51 s | 1,740,100 |
+| `…PaleyRepair.Search` | 0 | 1.05 s | 1,614,248 |
+| `…PaleyRepair.Certificates` | 0 | 28.60 s | 2,166,908 |
+| `…PaleyRepair.Main` | 0 | 1.10 s | 1,738,124 |
+| negative control `…PaleyRepair.NoSuchModule` | 1 | 0.53 s | `uncaught exception: Could not find any oleans for: MathProofs.Erdos902.PaleyRepair.NoSuchModule` |
+
+The replay times of the four heavy modules match their elaboration times. So the replay re-evaluated the `decide +kernel` proofs rather than trusting the `.olean` files.
+
+## II.7 Negative controls
+
+The scratch file `NegControls.lean` (sha256 `a4f3f7b568a05d070a856e6d1acb8b51e311d0be6d473d9e2d411982e193183d`; not committed, source in Appendix D) proves with `decide +kernel` that each perturbed check evaluates to `false`. It exited **0** in 11.20 s (max RSS 2,891,784 KiB) and printed only `'PaleyRepair.NegControls.bad_seed' depends on axioms: [propext, Quot.sound]`.
+
+| Control | Perturbation | Kernel result |
+|---|---|---|
+| `bad_first` | first cut triple of `certA` replaced by `[0, 1, 2]` | `checkCert … = false` |
+| `bad_drop` | last cut of `certA` removed | `false` |
+| `bad_extra` | one extra cut appended to `certA` | `false` |
+| `bad_otherQ` | branching set `[0, 1, 2, 19]` replaced by `[0, 1, 2, 3]` | `false` |
+| `bad_seed` | seed `S_A` with one arc removed (15 arcs) | `false` |
+| `bad_tableA` | `tableA[15]` lowered from 256 to 255 | `Trie.checkZ … = false` |
+| `bad_tableB` | `tableB[7]` lowered from 84 to 83 | `Trie.checkZ … = false` |
+
+The tables are tight: a brute force over all subsets of M(0) and M(1) gives maxima equal to `tableA` and `tableB` at every gain from 0 to 15.
+
+## II.8 Continuous integration
+
+`lean/Mathproofs.lean` now imports `MathProofs.Erdos902.CoverBudget`, `MathProofs.Erdos902.PaleyRepair.PaleyS4` and `MathProofs.Erdos902.PaleyRepair.Main`. The import closure of `Main` contains every other module. The default target `lean_exe mathproofs` imports `Mathproofs`, so CI now builds the whole development. This closes Part I §9.2.
+
+The Actions runs on the branch:
+
+| Run | Commit | Event | Result | Log |
+|---|---|---|---|---|
+| 48520220460 | `f86b61a91` | push | **success** | See below. |
+| 48513540640 | `70cf05b0d` | push | success | |
+
+The log of run 48520220460 shows:
+
+- `Build completed successfully (18314 jobs).`;
+- a `Built MathProofs.Erdos902.PaleyRepair.<M>` line for every PaleyRepair module except `Kernel`, which was replayed (see below);
+- the axiom lines `'PaleyRepair.headline' depends on axioms: [propext, Classical.choice, Quot.sound]`, the same lines for `no_repair_fin66` and `holes_card`, and CoverBudget's three lines.
+
+In that run, `CoverBudget` and `PaleyRepair.Kernel` appear as `Replayed`: Lake restored them from its cache. Both were unchanged since `70cf05b0d`, and run 48513540640 had built them (`Built MathProofs.Erdos902.CoverBudget`, `Built MathProofs.Erdos902.PaleyRepair.Kernel`).
+
+**Lake warnings.** Under Lake, these files get one kind of warning and no other. For each direct `import Mathlib.…` in a file that is not a `module`, Lake prints the advisory "imports `…` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of the file".
+
+- Our files get 15 such lines, in `Statement`, `Kernel`, `Symmetry`, `Trie`, `Relaxation`, `Search` and `Main`.
+- The whole repository build prints 368 of them: none of the repository's `.lean` files uses `module`, and 95 of them import Mathlib directly.
+- Adopting the module system would be a repository-wide change and is outside this lane.
+- The direct `lean` builds of §II.3 do not print these advisories, because Lake emits them, not the compiler.
+
+The final commit differs from `f86b61a91` only in documentation, the paper and the catalogue, a docstring correction in `Statement.lean`, and moving the three-line import block within `lean/Mathproofs.lean` (§II.11). Its own CI run is reported on the PR checks.
+
+## II.9 Untrusted generators
+
+All three scripts are in `preprints/erdos-902-paley67-repair/`. None of them is trusted: the kernel re-checks everything they print.
+
+| Script | SHA-256 | Purpose | Reproduced output |
+|---|---|---|---|
+| `lean_literals.py` | `d40a2784b691279ca75ab98c8584279ae3c62a39df102a0319145d4bcc99eb0e` | prints `sqMask`, `maskA`, `inMaskT`, `inMaskP` and `holeLists` | All five equal the literals in `Model.lean` and `Holes.lean`. |
+| `lean_cert_search.cc` | `0bf0b4afe9ea42d352db11d76de258e4973b3b79d13cd10ee3b4462239e9663e` | depth-first search for the 18 certificates, with the same semantics as `checkCert` | `g++ -std=c++20 -O3`, then run. Every seed gives `nodes 47 cuts 46 branches 1 depth 1`; the last stdout line is `TOTAL nodes 846`. The stderr `CERT` lines (sha256 `8e9a4f42d404c3a6911fd99c8f3b53ab637ddb83848dfa1cfa356925918cb1e3`) are identical to the ones used for `Certificates.lean`. |
+| `lean_certs.py` | `4ddbf6acf66173ddec4528afbd49dbd4af13dbbf263ffb031fb74fc7fb74888b` | re-checks the certificates with an independent Python model of `checkCert`, then prints the Lean literals | Prints `python re-check: A True B 17 / 17`. Its negative controls behave as expected: a truncated certificate is rejected, and so is a perturbed first cut (`passes? False`). The emitted literal block is byte-identical to the block in `Certificates.lean`. |
+
+## II.10 Paper
+
+`preprints/erdos-902-paley67-repair/paper.tex` was rewritten so that it states exactly what Lean proves.
+
+- **Title.** *A Formally Verified Twenty-Reversal Obstruction for Vertex-Deleted Paley 67*, dated December 10, 2026.
+- **Theorem 1.1.** The headline, stated unconditionally, with the Lean theorem `PaleyRepair.headline`.
+- **§2.** The Lean statement verbatim, with the fidelity argument from §II.1 and the trusted base.
+- **§§3–8.** The proof. Each lemma is labelled with its Lean name, and the 18 certificates are listed in Table 2.
+- **§9.** The verification record: modules, build, axioms, scan, `leanchecker`, negative controls and CI.
+- **§10.** Scope: what is not claimed.
+- **Earlier version.** A paragraph says that the December 9 version was conditional on C1–C3. It also says the original replay (`replay.sh`, 19 seeds) is kept as independent evidence that the proof does not use.
+
+**Build.** The command was run from the worktree root and exited **0**:
+
+```sh
+SOURCE_DATE_EPOCH=1796774400 \
+  /home/derekblair/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic \
+  --only-cached --untrusted preprints/erdos-902-paley67-repair/paper.tex
+```
+
+```text
+note: using only cached resource files
+note: Running TeX ...
+note: Rerunning TeX because "paper.out" changed ...
+note: Running xdvipdfmx ...
+note: Writing `preprints/erdos-902-paley67-repair/paper.pdf` (110.20703125 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+```
+
+- **Engine.** Tectonic 0.17.0 in offline mode (`--only-cached`). Nothing was installed or downloaded. The source is pure ASCII (`grep -nP '[^\x00-\x7F]'` exit 1).
+- **Only output.** The folder listing before and after the build is identical (`diff` exit 0); only `paper.pdf` was rewritten.
+- **TeX log.** A diagnostic build in the scratchpad used `--keep-logs` and exited 0. `grep -nE 'Warning|Overfull|Underfull|Missing character|undefined|multiply|^! ' paper.log` exited 1: no warnings, no bad boxes, no missing characters and no undefined references.
+- **Reproducible.** The official and diagnostic PDFs are byte-identical (`cmp` exit 0).
+- **SHA-256.**
+  - `paper.tex`: `21b499fd9fc245bcc6ce8982675a780191b36209fcd31c3653adadf31dba365c`
+  - `paper.pdf`: `e939df7ccf8d8d42a6c1db042cb7af020fc86e99d4dc0fb912dd274c5bb19312`
+- **`pdfinfo`.** Title "A Formally Verified Twenty-Reversal Obstruction for Vertex-Deleted Paley 67", Author "Derek Blair", Creator "LaTeX with hyperref", Producer "xdvipdfmx (0.1)", Pages 10, Encrypted no, Page size 612 x 792 pts (letter), File size 112852 bytes, PDF version 1.5.
+- **`pdffonts`.** 21 fonts, all embedded and subset: Latin Modern and MSBM10, Type 1C.
+- **Visual check.** All 10 pages were rendered with `pdftoppm` and inspected. After the last two text corrections, the changed pages 2 and 9 were rendered and inspected again; page boundaries did not move. This covered text, mathematics, the Lean listing, the three tables and the references. There are no missing glyphs, clipping, overlaps or blank pages, and `pdftotext` shows no `??`.
+- **Fixes during drafting.**
+  - `\dotminus` is not in the cached amssymb, so it is defined locally.
+  - A long theorem header with Lean names overflowed by 6 pt; the names were moved into the proof.
+  - `\path` in a caption, which is a moving argument, broke the build; it became `\texttt`.
+- **Replay unaffected.** `sh replay.sh` was rerun in the preprint folder after these changes, under a 2 GB cap. It exited **0** in 4.45 s. All six `SHA256SUMS` entries were `OK`, and it printed `Exact replay verified: 19 forced repair seeds closed at budget 20.`
+
+## II.11 Catalogue, docs and import placement
+
+**`lean/Mathproofs.lean`.** The three imports sit in their own commented block just before `import Mathproofs.JacobiStirling`. Master has since appended `import Mathproofs.MatrixExponent` at the end of the file. The test merge `git merge-tree --write-tree origin/master <candidate commit>` exits 0, a clean merge. With the block at the end of the file, as in `f86b61a91`, it exited 1 with a content conflict in this file.
+
+**`CONTENTS.md`.** The entry moved out of the PR-added "Computed research notes" section, now removed. It is now the last bullet of "Additional preprints", with the tag changed from **[COMPUTED]** to **[PROVED]**. It links the PDF, the source, `PaleyRepair/Main.lean` and the scope doc.
+
+**`lean/docs/erdos-902-paley67-repair.md`.** Rewritten: status **[PROVED]**, a proof map and the scope.
+
+**Not changed:**
+
+- `PROOF.md` and the other files pinned by `SHA256SUMS`. `PROOF.md` still says it "is not a Lean proof"; that remains true of its computer-assisted argument, and the Lean proof is a separate artifact.
+- `lean/formalization.yaml`. Its `main_results` entries carry comparator configurations, and its module-count comment (97) is already stale on master, which has 130 default-target modules (this branch has 118). Registering `PaleyRepair.headline` there is left to the catalogue owner.
+- The PR body, which still says "No Lean formalization". It was left alone: the brief says not to comment on the PR, and an edit to the body was not requested.
+
+## II.12 Files changed by this lane
+
+- **Lean, added:** `PaleyRepair/{Statement,Kernel,Model,Transport,PaleyS4,Holes,Symmetry,Trie,Cover,Profile,Relaxation,Search,Certificates,Main}.lean`.
+- **Lean, unchanged:** `CoverBudget.lean`.
+- **Lean, modified:** `lean/Mathproofs.lean` (imports).
+- **Generators:** `preprints/erdos-902-paley67-repair/{lean_literals.py,lean_cert_search.cc,lean_certs.py}`.
+- **Documents:** `VERIFY-301.md` (this Part II plus the verdict history), `preprints/erdos-902-paley67-repair/paper.{tex,pdf}`, `lean/docs/erdos-902-paley67-repair.md`, `CONTENTS.md`.
+- **Scratch only, not committed:** the build logs, `AuditFormalize301.lean`, `NegControls.lean` and the diagnostic paper build. Their recorded output is quoted above.
+
+# Part I: original verification `math-verify-301`, 2026-12-09 (FAIL headline; kept unchanged)
+
 Verification lane `math-verify-301` (nibbles), batch 13, 2026-12-09.
 
 - **PR:** derekblair/math-proofs#301 (draft), branch `peter/erdos902-paley67-repair-20261204`
@@ -395,3 +783,97 @@ print(json.dumps({
 ```
 
 </details>
+
+# Appendices to Part II
+
+## Appendix C: `AuditFormalize301.lean`
+
+```lean
+import MathProofs.Erdos902.PaleyRepair.Main
+import MathProofs.Erdos902.PaleyRepair.PaleyS4
+set_option pp.proofs false
+-- The headline statement, as elaborated
+#print PaleyRepair.Headline
+#check @PaleyRepair.headline
+-- Axiom audit of the headline and of each step of the proof
+#print axioms PaleyRepair.headline
+#print axioms PaleyRepair.no_repair_fin66
+#print axioms PaleyRepair.pull_shift_paleyDel
+#print axioms PaleyRepair.seed_zero
+#print axioms PaleyRepair.seed_one
+#print axioms PaleyRepair.certA_checks
+#print axioms PaleyRepair.seedOkB_all
+#print axioms PaleyRepair.checkCert_sound
+#print axioms PaleyRepair.cut_sound
+#print axioms PaleyRepair.branch_option
+#print axioms PaleyRepair.five_dominators
+#print axioms PaleyRepair.inv_seedState
+#print axioms PaleyRepair.exists_big_gain
+#print axioms PaleyRepair.holes_card_le_sum_cov
+#print axioms PaleyRepair.sum_card_Gset_le
+#print axioms PaleyRepair.profile_bound
+#print axioms PaleyRepair.cov_map
+#print axioms PaleyRepair.exists_auto
+#print axioms PaleyRepair.holes_card
+#print axioms PaleyRepair.mem_holes_iff
+#print axioms PaleyRepair.subset_A_of_mem_holes
+#print axioms PaleyRepair.T_iff_paley
+#print axioms PaleyRepair.InA_iff
+#print axioms PaleyRepair.paley_isTournament
+#print axioms PaleyRepair.paley_hasSchutte4
+#print axioms PaleyRepair.no_cover330_from_table
+```
+
+## Appendix D: `NegControls.lean`
+
+```lean
+import MathProofs.Erdos902.PaleyRepair.Certificates
+import MathProofs.Erdos902.PaleyRepair.Profile
+
+/-! Negative controls (scratch, not part of the library): the kernel evaluates each perturbed
+check to `false`. -/
+
+namespace PaleyRepair.NegControls
+open PaleyRepair
+
+/-- Replace the first cut triple of a branch by `[0, 1, 2]`. -/
+def perturbFirst : Cert → Cert
+  | .branch Q (_ :: ks) => .branch Q ([0, 1, 2] :: ks)
+  | c => c
+
+/-- Drop the last cut of a branch. -/
+def dropLastKid : Cert → Cert
+  | .branch Q ks => .branch Q ks.dropLast
+  | c => c
+
+/-- Append one extra cut to a branch. -/
+def extraKid : Cert → Cert
+  | .branch Q ks => .branch Q (ks ++ [[0, 2, 35]])
+  | c => c
+
+/-- Branch on a different 4-set with the same cuts. -/
+def otherQ : Cert → Cert
+  | .branch _ ks => .branch [0, 1, 2, 3] ks
+  | c => c
+
+theorem bad_first : checkCert (seedState 0 (Mlist 0)) (perturbFirst certA) = false := by
+  decide +kernel
+theorem bad_drop : checkCert (seedState 0 (Mlist 0)) (dropLastKid certA) = false := by
+  decide +kernel
+theorem bad_extra : checkCert (seedState 0 (Mlist 0)) (extraKid certA) = false := by
+  decide +kernel
+theorem bad_otherQ : checkCert (seedState 0 (Mlist 0)) (otherQ certA) = false := by
+  decide +kernel
+/-- One seed arc fewer (15 arcs into `0`): the certificate no longer checks. -/
+theorem bad_seed : checkCert (seedState 0 (Mlist 0).tail) certA = false := by
+  decide +kernel
+/-- Lowering one (exact) profile entry by one makes the profile check fail. -/
+theorem bad_tableA : Trie.checkZ (tableA.set 15 255) 16 (trieAt 0) 0 = false := by
+  decide +kernel
+theorem bad_tableB : Trie.checkZ (tableB.set 7 83) 17 (trieAt 1) 0 = false := by
+  decide +kernel
+
+end PaleyRepair.NegControls
+
+#print axioms PaleyRepair.NegControls.bad_seed
+```
