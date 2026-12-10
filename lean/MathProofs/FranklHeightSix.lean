@@ -1,0 +1,26 @@
+import MathProofs.FranklHeightSix.Main
+
+/-!
+# Height-six Frankl counterexamples
+
+Umbrella module for the Lean formalization of PR #138
+(`research/dossiers/frankl-height-six-near-floor/`, preprint
+`preprints/frankl-height-six-near-floor-December-10-2026/`). Scope:
+`lean/docs/frankl-height-six-near-floor.md`.
+
+* `FranklHeightSix.Basic`: counterexamples, minimum counterexamples, `Headline`, `HeightFive`.
+* `FranklHeightSix.Small`: no member has fewer than three points; height five forces `n ≥ 8`.
+* `FranklHeightSix.Deletion`: deleting a coordinate injectively keeps a counterexample.
+* `FranklHeightSix.Minimality`: Tian's Lemmas 2.1–2.3 (separation, even size, a critical
+  coordinate, the sets `C_a`, undominated coordinates).
+* `FranklHeightSix.Staircase`: the partner, the staircase, Tian's `|F| ≥ 4n - 2`, floor pairs.
+* `FranklHeightSix.Height`: counting union-closed families of height at most one or two.
+* `FranklHeightSix.LargeClosure`: `|U \ C_a| ≥ 3` forces the members avoiding `a` to have
+  height at most three.
+* `FranklHeightSix.CrossBound`: deficit cancellation and the cross-complement bound.
+* `FranklHeightSix.LowWeight`: union-closed families of excess at most three have at most six
+  members.
+* `FranklHeightSix.Floor`: averaging and the floor exclusion `|F| ≥ 4n + 2`.
+* `FranklHeightSix.Main`: `tian_bound`, `floor_bound` and the reduction
+  `headline_of_upperBandsExcluded` of `Headline` to the four unformalized upper bands.
+-/
