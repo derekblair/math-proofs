@@ -31,3 +31,10 @@ import Mathproofs.Combinatorics.FullSignatureResidualAdapter
 import Mathproofs.Combinatorics.FullSignatureResidualBounded
 import Mathproofs.Combinatorics.TernaryColumnGrouping
 import Mathproofs.Combinatorics.TernaryTokushigeProblem
+import Mathproofs.Combinatorics.TernaryPackedBox
+import Mathproofs.Combinatorics.TernaryFourBallReduction
+import Mathproofs.Combinatorics.TernaryFourBallCheck
+import Mathproofs.Combinatorics.TernaryFourBallRows20
+import Mathproofs.Combinatorics.TernaryFourBallRows23
+import Mathproofs.Combinatorics.TernaryFourBallLimits
+import Mathproofs.Combinatorics.TernaryFourBallBurning

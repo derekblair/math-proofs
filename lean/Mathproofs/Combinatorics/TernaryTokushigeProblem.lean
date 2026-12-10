@@ -24,6 +24,8 @@ so that everything is a natural number. It then proves:
 
 `Statement 7`, `Statement 8`, `Statement 9` and the six lower halves are recorded here
 as statements (`ProblemCases789`, `SixBurningNumbers`) and are **not** proved in this file.
+`TernaryFourBallBurning` proves the lower halves for `n = 20` and `n = 23`. It also
+reduces `SixBurningNumbers` to the four remaining lower bounds (`sixBurningNumbers_iff`).
 -/
 
 namespace TokushigeProblem
