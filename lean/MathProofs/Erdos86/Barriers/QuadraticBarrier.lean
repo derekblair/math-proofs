@@ -1,4 +1,5 @@
 import MathProofs.Erdos86.Barriers.QuadraticBias
+import MathProofs.Erdos86.Barriers.HeavyDirections
 import Mathlib.Data.Nat.Log
 
 /-!
@@ -7,11 +8,12 @@ import Mathlib.Data.Nat.Log
 `quadratic_barrier : Theorem7_quadratic` and `quadratic_rate : Theorem7_quadraticRate` prove the
 `Statements.lean` propositions as stated there. Fix `η > 0` and let
 `r = ⌊log₂ (2η)^{-2}⌋ + 1` (`formsBound`). Call a direction heavy if it retains at least
-`(1/2 + η) 2^{n-1}` edges (`heavyDirs`); then `ρ(G) ≤ 1/2 + η + |heavy|/n` for every `G ⊆ Q_n`
-(`density_le_heavy`). A heavy quadratic direction is a Boolean function of at most `r` linear forms
-(`exists_isRep_heavy`, by `QuadraticBias.exists_dirFun_of_quadratic`). If `G` is square-free,
-fewer than `D_r` such directions are dense (`LinearForms.card_lt_of_isRep`), so
-`ρ(G) ≤ 1/2 + η + D_r/n` (`density_le_of_quadratic`).
+`(1/2 + η) 2^{n-1}` edges (`HeavyDirections.heavyDirs`); then `ρ(G) ≤ 1/2 + η + |heavy|/n`
+for every `G ⊆ Q_n` (`HeavyDirections.density_le_heavy`). A heavy quadratic direction is a
+Boolean function of at most `r` linear forms (`exists_isRep_heavy`, by
+`QuadraticBias.exists_dirFun_of_quadratic`). If `G` is square-free, fewer than `D_r` such
+directions are dense (`LinearForms.card_lt_of_isRep`), so `ρ(G) ≤ 1/2 + η + D_r/n`
+(`density_le_of_quadratic`).
 
 * Qualitative: let `n → ∞`, then `η → 0`.
 * Rate: `2^r ≤ 1/(2η^2)` gives `D_r ≤ 2^{9 r 2^{4r}} ≤ 2^{9/(32 η^{10})}`
@@ -25,18 +27,9 @@ open Finset Filter
 
 namespace QuadraticBarrier
 
-open LinearForms QuadraticBias
+open LinearForms QuadraticBias HeavyDirections
 
 variable {n : ℕ}
-
-/-- Densities of cube subgraphs are at most `1`. -/
-theorem density_le_one {G : Finset (Fin n × Finset (Fin n))} (hn : 0 < n)
-    (hGc : G ⊆ cubeEdges n) : density G ≤ 1 := by
-  have hD : (0 : ℝ) < n * 2 ^ (n - 1) := mul_pos (by exact_mod_cast hn) (by positivity)
-  rw [density, div_le_one hD]
-  have h := card_le_card hGc
-  rw [card_cubeEdges] at h
-  exact_mod_cast h
 
 /-- A direction given by `r` linear forms is given by `r' ≥ r` linear forms. -/
 theorem dirFunOfLinearForms_mono {G : Finset (Fin n × Finset (Fin n))} {i : Fin n} {r r' : ℕ}
@@ -101,54 +94,6 @@ theorem denseBound_formsBound_le {η : ℝ} (hη : 0 < η) (hη2 : η ≤ 1 / 2)
     _ ≤ (2 : ℝ) ^ (9 / (32 * η ^ 10)) :=
         Real.rpow_le_rpow_of_exponent_le (by norm_num) (le_trans (by exact_mod_cast h2) h3)
 
-/-- The directions of `G` retaining at least `(1/2 + η) 2^{n-1}` edges. -/
-noncomputable def heavyDirs (G : Finset (Fin n × Finset (Fin n))) (η : ℝ) : Finset (Fin n) :=
-  univ.filter fun k => (1 / 2 + η) * 2 ^ (n - 1) ≤ (dirCount G k : ℝ)
-
-/-- **Heavy directions.** For every `G ⊆ Q_n`, `ρ(G) ≤ 1/2 + η + |heavyDirs G η|/n`. -/
-theorem density_le_heavy {G : Finset (Fin n × Finset (Fin n))} (hn : 0 < n)
-    (hGc : G ⊆ cubeEdges n) {η : ℝ} (hη : 0 ≤ η) :
-    density G ≤ 1 / 2 + η + ((heavyDirs G η).card : ℝ) / n := by
-  classical
-  have hP : (0 : ℝ) < 2 ^ (n - 1) := by positivity
-  -- Count edges direction by direction.
-  have hdir : ∀ k : Fin n, ((univ.filter fun x : Finset (Fin n) => (k, x) ∈ G).card : ℝ) ≤
-      (if k ∈ heavyDirs G η then (2 : ℝ) ^ (n - 1) else 0) + (1 / 2 + η) * 2 ^ (n - 1) := by
-    intro k
-    split_ifs with hk
-    · have hsub : (univ.filter fun x : Finset (Fin n) => (k, x) ∈ G) ⊆
-          univ.filter fun x : Finset (Fin n) => k ∉ x := by
-        intro x hx
-        rw [mem_filter] at hx ⊢
-        exact ⟨hx.1, mem_cubeEdges.1 (hGc hx.2)⟩
-      have h1 := card_le_card hsub
-      rw [card_filter_not_mem] at h1
-      have h1' : ((univ.filter fun x : Finset (Fin n) => (k, x) ∈ G).card : ℝ) ≤ 2 ^ (n - 1) := by
-        exact_mod_cast h1
-      have : (0 : ℝ) ≤ (1 / 2 + η) * 2 ^ (n - 1) := by positivity
-      linarith
-    · rw [heavyDirs, mem_filter] at hk
-      have : ¬ ((1 / 2 + η) * 2 ^ (n - 1) ≤ (dirCount G k : ℝ)) := fun h => hk ⟨mem_univ _, h⟩
-      rw [dirCount] at this
-      linarith [not_le.mp this]
-  have hsum : (G.card : ℝ) ≤
-      (heavyDirs G η).card * 2 ^ (n - 1) + n * ((1 / 2 + η) * 2 ^ (n - 1)) := by
-    rw [card_eq_sum_dir G]
-    push_cast
-    calc ∑ k : Fin n, ((univ.filter fun x : Finset (Fin n) => (k, x) ∈ G).card : ℝ)
-        ≤ ∑ k : Fin n, ((if k ∈ heavyDirs G η then (2 : ℝ) ^ (n - 1) else 0) +
-            (1 / 2 + η) * 2 ^ (n - 1)) := sum_le_sum fun k _ => hdir k
-      _ = (heavyDirs G η).card * 2 ^ (n - 1) + n * ((1 / 2 + η) * 2 ^ (n - 1)) := by
-          rw [sum_add_distrib, sum_ite_mem, univ_inter, sum_const, sum_const, card_univ,
-            Fintype.card_fin, nsmul_eq_mul, nsmul_eq_mul]
-  have hN : (0 : ℝ) < n := by exact_mod_cast hn
-  rw [density, div_le_iff₀ (mul_pos hN hP)]
-  have e : (1 / 2 + η + ((heavyDirs G η).card : ℝ) / n) * (n * 2 ^ (n - 1)) =
-      n * ((1 / 2 + η) * 2 ^ (n - 1)) + ((heavyDirs G η).card : ℝ) * 2 ^ (n - 1) := by
-    field_simp
-  rw [e]
-  linarith
-
 /-- Heavy directions are dense. -/
 theorem heavyDirs_subset {G : Finset (Fin n × Finset (Fin n))} (hn : 0 < n) {η : ℝ}
     (hη : 0 < η) : heavyDirs G η ⊆ denseDirs G := by
@@ -199,7 +144,7 @@ theorem density_le_of_quadratic {G : Finset (Fin n × Finset (Fin n))} (hn : 0 <
 
 end QuadraticBarrier
 
-open QuadraticBarrier LinearForms
+open QuadraticBarrier LinearForms HeavyDirections
 
 /-- **PROOF.md Theorem 7, quadratic predicates**: a sequence of square-free graphs defined by
 quadratic Boolean predicates in each direction, with dimensions tending to infinity, has `limsup`

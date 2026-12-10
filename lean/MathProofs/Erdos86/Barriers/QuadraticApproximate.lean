@@ -20,7 +20,7 @@ open Finset Filter
 
 namespace QuadraticApproximate
 
-open LinearForms QuadraticBarrier Supersaturation
+open LinearForms QuadraticBarrier Supersaturation HeavyDirections
 
 variable {n : ℕ}
 
