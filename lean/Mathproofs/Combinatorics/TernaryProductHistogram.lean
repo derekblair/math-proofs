@@ -26,7 +26,9 @@ splits off the columns of one type at a time with the type-independent block cou
 block labels.
 
 `blocked_of_product`: if every further ball meets `S` in at most `bound i` words, whatever
-the further centre, and `Σ bound i < |S|`, then the profile is blocked.
+the further centre, and `Σ bound i < |S|`, then the profile is blocked. It is the case
+`S = inS` of `blocked_of_testSet`, which accepts any set of words missing the first three
+balls.
 `TernaryProductCheck` supplies those bounds from kernel-checked packed certificates.
 -/
 
@@ -317,61 +319,68 @@ theorem inHammingBall_iff_agree {n : Nat} (x w : List Digit) (hx : x.length = n)
 def blockCount (p : TripleMultiplicity) (m : TripleKind → ColorCounts) (K : TripleKind) : Nat :=
   TernaryMultinomial.multinomial (kindCount p K) (m K).1 (m K).2.1 (m K).2.2
 
-/-- **Product test.** Suppose the histograms `m` keep `S` outside the first three balls, and
-ball `4 + i` meets `S` in at most `bound i` words whatever its centre. If
-`Σ bound i < |S| = ∏ blockCount p m K`, the profile is blocked. -/
-theorem blocked_of_product {n L : Nat} (hL : 3 ≤ L) (hLn : L ≤ n) {p : TripleMultiplicity}
-    (m : TripleKind → ColorCounts) (bound : Nat → Nat)
-    (hcap0 : capSum m (fun K => (representative K).1) ≤ n - L)
-    (hcap1 : capSum m (fun K => (representative K).2.1) ≤ n - L + 1)
-    (hcap2 : capSum m (fun K => (representative K).2.2) ≤ n - L + 2)
-    (hdist : ∀ hs : TripleKind → ColorCounts, (∀ K, hs K ∈ simplex (kindCount p K)) →
-      ∀ i, i < L - 3 →
-        tail (n - L + 4 + i) (convNest (allKinds.map fun K => distL (m K) (hs K))) ≤ bound i)
-    (hsum : sumTo bound (L - 3) < (allKinds.map (blockCount p m)).prod) :
+/-- The symbol counts of a further centre on the columns of each type lie in the simplex of
+the profile. -/
+theorem esub_mem_simplex (a b c x : List Digit) (hx : x.length = a.length) (K : TripleKind) :
+    wordCounts (esub K (ncolsOf a b c x)) ∈ simplex (kindCount (profileOf a b c) K) := by
+  rw [← esub_length a b c x hx K]
+  rcases hwc : wordCounts (esub K (ncolsOf a b c x)) with ⟨u, v, z⟩
+  rw [mem_simplex]
+  have := wordCounts_total (esub K (ncolsOf a b c x))
+  rw [hwc] at this
+  exact this
+
+/-- `|S| = ∏ blockCount p m K`. -/
+theorem count_inS (a b c : List Digit) (hb : b.length = a.length) (hc : c.length = a.length)
+    (m : TripleKind → ColorCounts) :
+    count (inS a b c m) (words a.length) = (allKinds.map (blockCount (profileOf a b c) m)).prod := by
+  have h0 := count_S_ball a b c a hb hc rfl m 0
+  simp only [Nat.zero_le, decide_true, Bool.and_true] at h0
+  rw [h0, tail_zero, sum_convNest, List.map_map]
+  congr 1
+  apply map_congr_mem
+  intro K _
+  have hK := esub_mem_simplex a b c a rfl K
+  rcases hwc : wordCounts (esub K (ncolsOf a b c a)) with ⟨u, v, z⟩
+  rw [hwc, mem_simplex] at hK
+  simp only [Function.comp_apply, hwc, distL_sum, blockCount]
+  rw [hK]
+
+/-- A ball of radius `r` around a further centre `x` meets `S` in a tail of the product of
+the block distributions. -/
+theorem count_inS_ball {n : Nat} (a b c x : List Digit) (ha : a.length = n)
+    (hb : b.length = n) (hc : c.length = n) (hx : x.length = n) (m : TripleKind → ColorCounts)
+    (r : Nat) (hr : r ≤ n) :
+    count (fun w => inS a b c m w && inHammingBall x r w) (words n) =
+      tail (n - r) (convNest (allKinds.map fun K =>
+        distL (m K) (wordCounts (esub K (ncolsOf a b c x))))) := by
+  have e : ∀ w ∈ words n, (inS a b c m w && inHammingBall x r w) =
+      (inS a b c m w && decide (n - r ≤ agreeW x w)) := by
+    intro w hw
+    rw [inHammingBall_iff_agree x w hx ((mem_words_iff_length w n).mp hw) _ hr]
+  rw [count_congr_mem e, ← ha, count_S_ball a b c x (hb.trans ha.symm) (hc.trans ha.symm)
+    (hx.trans ha.symm) m]
+
+/-- **Test-set criterion.** Suppose that, whatever the first three centres with profile `p`,
+a set of words `S a b c` misses the first three balls, ball `4 + i` meets it in at most
+`bound i` words whatever its centre, and `Σ bound i < |S a b c|`. Then `p` is blocked. -/
+theorem blocked_of_testSet {n L : Nat} (hL : 3 ≤ L) (hLn : L ≤ n) {p : TripleMultiplicity}
+    (S : List Digit → List Digit → List Digit → List Digit → Bool) (bound : Nat → Nat)
+    (hout : ∀ a b c : List Digit, a.length = n → b.length = n → c.length = n →
+      profileOf a b c = p → ∀ w ∈ words n, S a b c w = true →
+        agreeW a w ≤ n - L ∧ agreeW b w ≤ n - L + 1 ∧ agreeW c w ≤ n - L + 2)
+    (hball : ∀ a b c : List Digit, a.length = n → b.length = n → c.length = n →
+      profileOf a b c = p → ∀ x : List Digit, x.length = n → ∀ i, i < L - 3 →
+        count (fun w => S a b c w && inHammingBall x (L - 4 - i) w) (words n) ≤ bound i)
+    (hsize : ∀ a b c : List Digit, a.length = n → b.length = n → c.length = n →
+      profileOf a b c = p → sumTo bound (L - 3) < count (S a b c) (words n)) :
     Blocked n L p := by
   intro a b c ha hb hc hprof rest hrest hlen
-  subst hprof
-  have hb' : b.length = a.length := hb.trans ha.symm
-  have hc' : c.length = a.length := hc.trans ha.symm
-  -- the histograms of a further centre
-  have hhs : ∀ x : List Digit, x.length = n → ∀ K,
-      wordCounts (esub K (ncolsOf a b c x)) ∈ simplex (kindCount (profileOf a b c) K) := by
-    intro x hx K
-    rw [← esub_length a b c x (hx.trans ha.symm) K]
-    rcases hwc : wordCounts (esub K (ncolsOf a b c x)) with ⟨u, v, z⟩
-    rw [mem_simplex]
-    have := wordCounts_total (esub K (ncolsOf a b c x))
-    rw [hwc] at this
-    exact this
-  -- the size of `S`
-  have hS : count (inS a b c m) (words n) = (allKinds.map (blockCount (profileOf a b c) m)).prod := by
-    have h0 := count_S_ball a b c a hb' hc' rfl m 0
-    simp only [Nat.zero_le, decide_true, Bool.and_true] at h0
-    rw [ha] at h0
-    rw [h0, tail_zero, sum_convNest, List.map_map]
-    congr 1
-    apply map_congr_mem
-    intro K _
-    have hK := hhs a ha K
-    rcases hwc : wordCounts (esub K (ncolsOf a b c a)) with ⟨u, v, z⟩
-    rw [hwc, mem_simplex] at hK
-    simp only [Function.comp_apply, hwc, distL_sum, blockCount]
-    rw [hK]
-  -- each further ball
-  have hball : ∀ (x : List Digit), x.length = n → ∀ i, i < L - 3 →
-      count (fun w => inS a b c m w && inHammingBall x (L - 4 - i) w) (words n) ≤ bound i := by
-    intro x hx i hi
-    have e : ∀ w ∈ words n, (inS a b c m w && inHammingBall x (L - 4 - i) w) =
-        (inS a b c m w && decide (n - L + 4 + i ≤ agreeW x w)) := by
-      intro w hw
-      rw [inHammingBall_iff_agree x w hx ((mem_words_iff_length w n).mp hw) _ (by omega),
-        show n - (L - 4 - i) = n - L + 4 + i by omega]
-    rw [count_congr_mem e, ← ha, count_S_ball a b c x hb' hc' (hx.trans ha.symm) m, ha]
-    exact hdist _ (hhs x hx) i hi
+  have hball' := hball a b c ha hb hc hprof
+  have hsize' := hsize a b c ha hb hc hprof
   have hrestBound : ∀ (cs : List (List Digit)) (i0 : Nat), (∀ x ∈ cs, x.length = n) →
       i0 + cs.length = L - 3 →
-      ((ballsAbove 0 cs).map fun f => count (fun w => inS a b c m w && f w) (words n)).sum ≤
+      ((ballsAbove 0 cs).map fun f => count (fun w => S a b c w && f w) (words n)).sum ≤
         sumTo (fun j => bound (i0 + j)) cs.length := by
     intro cs
     induction cs with
@@ -380,7 +389,8 @@ theorem blocked_of_product {n L : Nat} (hL : 3 ≤ L) (hLn : L ≤ n) {p : Tripl
       intro i0 hcs hi0
       simp only [ballsAbove, List.map_cons, List.sum_cons, List.length_cons, Nat.add_zero]
       rw [sumTo_succ_left]
-      have h1 := hball x (hcs x List.mem_cons_self) i0 (by simp only [List.length_cons] at hi0; omega)
+      have h1 := hball' x (hcs x List.mem_cons_self) i0
+        (by simp only [List.length_cons] at hi0; omega)
       rw [show L - 4 - i0 = xs.length by simp only [List.length_cons] at hi0; omega] at h1
       have h2 := ih (i0 + 1) (fun z hz => hcs z (List.mem_cons_of_mem _ hz))
         (by simp only [List.length_cons] at hi0; omega)
@@ -396,13 +406,12 @@ theorem blocked_of_product {n L : Nat} (hL : 3 ≤ L) (hLn : L ≤ n) {p : Tripl
   -- a word of `S` escapes
   apply exists_false_of_not_all
   intro hall
-  have hcover : count (inS a b c m) (words n) ≤
-      count (fun w => inS a b c m w && over (descendingHammingBalls rest) w) (words n) := by
+  have hcover : count (S a b c) (words n) ≤
+      count (fun w => S a b c w && over (descendingHammingBalls rest) w) (words n) := by
     apply count_mono
     intro w hw hSw
     have hw' := hall w hw
-    have hwa : w ∈ words a.length := by rw [ha]; exact hw
-    obtain ⟨e0, e1, e2⟩ := agree_first_three a b c hb' hc' m w hwa hSw
+    obtain ⟨e0, e1, e2⟩ := hout a b c ha hb hc hprof w hw hSw
     have hwl := (mem_words_iff_length w n).mp hw
     have o0 : inHammingBall a (L - 1) w = false := by
       rw [inHammingBall_iff_agree a w ha hwl _ (by omega)]
@@ -421,15 +430,55 @@ theorem blocked_of_product {n L : Nat} (hL : 3 ≤ L) (hLn : L ≤ n) {p : Tripl
       Bool.or_false] at hw'
     simp only [hSw, Bool.true_and]
     exact hw'
-  have hunion := count_and_over_le (words n) (inS a b c m) (descendingHammingBalls rest)
+  have hunion := count_and_over_le (words n) (S a b c) (descendingHammingBalls rest)
   rw [hdesc] at hcover hunion
   have hsumEq : sumTo (fun j => bound (0 + j)) rest.length = sumTo bound (L - 3) := by
     rw [hrest]
     exact sumTo_congr_lt fun j _ => by rw [Nat.zero_add]
   omega
 
+/-- The words of `S` miss the first three balls when the histograms respect their caps. -/
+theorem inS_outside_three {n L : Nat} (a b c : List Digit) (ha : a.length = n)
+    (hb : b.length = n) (hc : c.length = n) (m : TripleKind → ColorCounts)
+    (hcap0 : capSum m (fun K => (representative K).1) ≤ n - L)
+    (hcap1 : capSum m (fun K => (representative K).2.1) ≤ n - L + 1)
+    (hcap2 : capSum m (fun K => (representative K).2.2) ≤ n - L + 2)
+    (w : List Digit) (hw : w ∈ words n) (hS : inS a b c m w = true) :
+    agreeW a w ≤ n - L ∧ agreeW b w ≤ n - L + 1 ∧ agreeW c w ≤ n - L + 2 := by
+  obtain ⟨e0, e1, e2⟩ := agree_first_three a b c (hb.trans ha.symm) (hc.trans ha.symm) m w
+    (by rw [ha]; exact hw) hS
+  exact ⟨e0 ▸ hcap0, e1 ▸ hcap1, e2 ▸ hcap2⟩
+
+/-- **Product test.** Suppose the histograms `m` keep `S` outside the first three balls, and
+ball `4 + i` meets `S` in at most `bound i` words whatever its centre. If
+`Σ bound i < |S| = ∏ blockCount p m K`, the profile is blocked. -/
+theorem blocked_of_product {n L : Nat} (hL : 3 ≤ L) (hLn : L ≤ n) {p : TripleMultiplicity}
+    (m : TripleKind → ColorCounts) (bound : Nat → Nat)
+    (hcap0 : capSum m (fun K => (representative K).1) ≤ n - L)
+    (hcap1 : capSum m (fun K => (representative K).2.1) ≤ n - L + 1)
+    (hcap2 : capSum m (fun K => (representative K).2.2) ≤ n - L + 2)
+    (hdist : ∀ hs : TripleKind → ColorCounts, (∀ K, hs K ∈ simplex (kindCount p K)) →
+      ∀ i, i < L - 3 →
+        tail (n - L + 4 + i) (convNest (allKinds.map fun K => distL (m K) (hs K))) ≤ bound i)
+    (hsum : sumTo bound (L - 3) < (allKinds.map (blockCount p m)).prod) :
+    Blocked n L p := by
+  refine blocked_of_testSet hL hLn (fun a b c => inS a b c m) bound
+    (fun a b c ha hb hc _ => inS_outside_three a b c ha hb hc m hcap0 hcap1 hcap2) ?_ ?_
+  · intro a b c ha hb hc hprof x hx i hi
+    subst hprof
+    rw [count_inS_ball a b c x ha hb hc hx m _ (by omega),
+      show n - (L - 4 - i) = n - L + 4 + i by omega]
+    exact hdist _ (fun K => esub_mem_simplex a b c x (hx.trans ha.symm) K) i hi
+  · intro a b c ha hb hc hprof
+    subst hprof
+    have h := count_inS a b c (hb.trans ha.symm) (hc.trans ha.symm) m
+    rw [ha] at h
+    rw [h]
+    exact hsum
+
 end ProductHist
 
 #print axioms ProductHist.count_S_ball
 #print axioms ProductHist.agree_first_three
+#print axioms ProductHist.blocked_of_testSet
 #print axioms ProductHist.blocked_of_product

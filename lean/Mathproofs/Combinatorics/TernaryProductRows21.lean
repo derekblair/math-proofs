@@ -139,6 +139,6 @@ theorem all_rows : AllRows env21 22 :=
   (@allRows_succ env21 21 22 1 (@allRows_succ env21 20 21 2 (@allRows_succ env21 19 20 3 (@allRows_succ env21 18 19 4 (@allRows_succ env21 17 18 5 (@allRows_succ env21 16 17 6 (@allRows_succ env21 15 16 7 (@allRows_succ env21 14 15 8 (@allRows_succ env21 13 14 9 (@allRows_succ env21 12 13 10 (@allRows_succ env21 11 12 11 (@allRows_succ env21 10 11 12 (@allRows_succ env21 9 10 13 (@allRows_succ env21 8 9 14 (@allRows_succ env21 7 8 15 (@allRows_succ env21 6 7 16 (@allRows_succ env21 5 6 17 (@allRows_succ env21 4 5 18 (@allRows_succ env21 3 4 19 (@allRows_succ env21 2 3 20 (@allRows_succ env21 1 2 21 (@allRows_succ env21 0 1 22 (allRows_zero env21) row_0 (by decide) rfl) row_1 (by decide) rfl) row_2 (by decide) rfl) row_3 (by decide) rfl) row_4 (by decide) rfl) row_5 (by decide) rfl) row_6 (by decide) rfl) row_7 (by decide) rfl) row_8 (by decide) rfl) row_9 (by decide) rfl) row_10 (by decide) rfl) row_11 (by decide) rfl) row_12 (by decide) rfl) row_13 (by decide) rfl) row_14 (by decide) rfl) row_15 (by decide) rfl) row_16 (by decide) rfl) row_17 (by decide) rfl) row_18 (by decide) rfl) row_19 (by decide) rfl) row_20 (by decide) rfl) row_21 (by decide) rfl)
 
 theorem no_cover_15 : ¬ HasHammingBurningCover 21 15 :=
-  no_cover_of_certs env21_sound all_rows (by decide)
+  no_cover_of_certs env21_sound (fun _ h => nomatch h) all_rows (by decide)
 
 end ProductCheck.H21

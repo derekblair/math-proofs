@@ -17,12 +17,15 @@ and the product test. This file turns them into Boolean checks for `decide +kern
   is a shape index and the column type `σ[i]` that carries block `i` of the shape; `fitOK`
   checks that the shape fits the profile and `fitOK_sound` turns it into `Blocked`.
   `certOK` checks any certificate against an environment `Env` (the dimension, the length of
-  the burning sequence, the packing width, the capacities and the shape table), and
-  `certOK_sound` turns it into `Blocked` when the environment is sound (`EnvSound`).
+  the burning sequence, the packing width, the capacities, the shape table and a list of
+  assumed profiles), and `certOK_sound` turns it into `Blocked` when the environment is sound
+  (`EnvSound`) and the assumed profiles are blocked. An assumed certificate only points into
+  that list: its profile is not tested, its blocking is a hypothesis of the criterion.
 * **Shards.** `leavesOK`, `cellsOK` and `rowsOK` check runs of profiles, cells and rows,
   each with its certificates. `LeavesUpTo`, `CellsUpTo`, `RowsUpTo` and `AllRows` collect
   the shards; they only record that the Boolean checks pass, so certificate modules do not
-  depend on the shape proofs. `no_cover_of_certs` is the final criterion.
+  depend on the shape proofs. `no_cover_of_certs` is the final criterion; its hypothesis on
+  the assumed profiles is vacuous when there are none.
 
 Nothing here is specific to a dimension.
 -/
@@ -201,6 +204,8 @@ inductive Cert
   | separate
   /-- Shape `j` of the table, with block `i` on column type `σ[i]`. -/
   | product (σ : List TripleKind) (j : Nat)
+  /-- Entry `j` of the environment's assumed profiles: not tested here. -/
+  | assumed (j : Nat)
 
 /-- Everything a certificate is checked against. -/
 structure Env where
@@ -218,6 +223,8 @@ structure Env where
   capK : Nat
   /-- The shapes of the product test. -/
   table : List Shape
+  /-- Profiles whose blocking is a hypothesis of `no_cover_of_certs`. -/
+  assumed : List TripleMultiplicity
 
 /-- The evaluators, capacities and shapes are sound. -/
 structure EnvSound (E : Env) : Prop where
@@ -242,6 +249,7 @@ def certOK (E : Env) (x a b c : Nat) : Cert → Bool
   | .product σ j =>
     decide (j < E.table.length) &&
       fitOK E.n E.L (E.table.getD j ⟨[], []⟩) (x, a, b, c, E.n - x - a - b - c) σ
+  | .assumed j => decide (E.assumed[j]? = some (x, a, b, c, E.n - x - a - b - c))
 
 theorem sumTo_mono_lt {f g : Nat → Nat} : ∀ {k : Nat}, (∀ j, j < k → f j ≤ g j) →
     sumTo f k ≤ sumTo g k
@@ -250,8 +258,9 @@ theorem sumTo_mono_lt {f g : Nat → Nat} : ∀ {k : Nat}, (∀ j, j < k → f j
     simp only [sumTo]
     exact Nat.add_le_add (sumTo_mono_lt fun j hj => h j (by omega)) (h k (by omega))
 
-theorem certOK_sound {E : Env} (hE : EnvSound E) {x a b c d : Nat} (hp : x + a + b + c + d = E.n)
-    {cert : Cert} (h : certOK E x a b c cert = true) : Blocked E.n E.L (x, a, b, c, d) := by
+theorem certOK_sound {E : Env} (hE : EnvSound E) (hA : ∀ p ∈ E.assumed, Blocked E.n E.L p)
+    {x a b c d : Nat} (hp : x + a + b + c + d = E.n) {cert : Cert}
+    (h : certOK E x a b c cert = true) : Blocked E.n E.L (x, a, b, c, d) := by
   have hd : E.n - x - a - b - c = d := by omega
   have hU := evalThree_mass hE.hβ hE.hnd0 hE.h3 x a b c d hp
   have hL : 3 ≤ E.L := by have := hE.hkL; omega
@@ -275,6 +284,9 @@ theorem certOK_sound {E : Env} (hE : EnvSound E) {x a b c d : Nat} (hp : x + a +
     obtain ⟨hj, hfit⟩ := h
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some] at hfit
     exact fitOK_sound hL hE.hLn (hE.htable _ (List.getElem_mem hj)) hfit
+  | assumed j =>
+    simp only [certOK, hd, decide_eq_true_eq] at h
+    exact hA _ (List.mem_of_getElem? h)
 
 /-! ## Shards
 
@@ -398,14 +410,15 @@ theorem allRows_succ {E : Env} {x x1 m : Nat} (h : AllRows E x) (hx : RowsSeg E 
 
 /-! ## The criterion -/
 
-/-- **Certified criterion.** -/
-theorem no_cover_of_certs {E : Env} (hE : EnvSound E) {m : Nat} (hrows : AllRows E m)
-    (hm : E.n + 1 ≤ m) : ¬ HasHammingBurningCover E.n E.L := by
+/-- **Certified criterion.** If the assumed profiles are blocked, so is every profile, and
+`H(n,3)` has no burning sequence of length `L`. -/
+theorem no_cover_of_certs {E : Env} (hE : EnvSound E) (hA : ∀ p ∈ E.assumed, Blocked E.n E.L p)
+    {m : Nat} (hrows : AllRows E m) (hm : E.n + 1 ≤ m) : ¬ HasHammingBurningCover E.n E.L := by
   apply no_cover_of_blocked E.n E.L (by have := hE.hkL; omega)
   intro x a b c d hp
   obtain ⟨cert, hcert⟩ := hrows x (by omega) a (Nat.zero_le _) (by omega) b (Nat.zero_le _)
     (by omega) c (Nat.zero_le _) (by omega)
-  exact certOK_sound hE hp hcert
+  exact certOK_sound hE hA hp hcert
 
 end ProductCheck
 

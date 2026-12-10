@@ -76,6 +76,33 @@ theorem cover_roster {n L : Nat} (hcov : HasHammingBurningCover n L) :
     rw [hjEq]
     simpa only [hl] using hi
 
+/-- A word covered by the descending balls of `cs` lies in one of them. -/
+theorem descending_witness_of_over : ∀ (cs : List (List Digit)) (w : List Digit),
+    over (descendingHammingBalls cs) w = true →
+      ∃ i : Fin cs.length, hamming (cs.get i) w ≤ cs.length - 1 - i.val
+  | [], _, h => by simp [over, descendingHammingBalls] at h
+  | x :: xs, w, h => by
+    change (inHammingBall x xs.length w || over (descendingHammingBalls xs) w) = true at h
+    simp only [Bool.or_eq_true] at h
+    rcases h with hx | hxs
+    · refine ⟨⟨0, by simp⟩, ?_⟩
+      simp only [inHammingBall, decide_eq_true_eq] at hx
+      simpa using hx
+    · obtain ⟨⟨j, hj⟩, hw⟩ := descending_witness_of_over xs w hxs
+      refine ⟨⟨j + 1, by simp only [List.length_cons]; omega⟩, ?_⟩
+      simp only [List.get_eq_getElem, List.getElem_cons_succ, List.length_cons] at hw ⊢
+      omega
+
+/-- The converse of `cover_roster`: centres whose descending balls cover every word form a
+burning cover. -/
+theorem cover_of_roster {n L : Nat} {roster : List (List Digit)} (hl : roster.length = L)
+    (hc : ∀ x ∈ roster, x.length = n)
+    (hp : ∀ w ∈ words n, over (descendingHammingBalls roster) w = true) :
+    HasHammingBurningCover n L := by
+  subst hl
+  exact ⟨fun i => roster.get i, fun i => hc _ (List.get_mem roster i),
+    fun w hw => descending_witness_of_over roster w (hp w hw)⟩
+
 /-- **Blocked profiles.** If every profile of `n` columns blocks burning sequences of
 length `L`, then `H(n,3)` has none. -/
 theorem no_cover_of_blocked (n L : Nat) (hL : 3 ≤ L)
@@ -118,6 +145,25 @@ theorem exists_false_of_not_all {α : Type} {xs : List α} {P : α → Bool}
     cases hP : P x
     · exact absurd ⟨x, hx, hP⟩ hne
     · rfl
+
+/-- The converse of `no_cover_of_blocked`: if `H(n,3)` has no burning sequence of length
+`L`, every profile is blocked. -/
+theorem blocked_of_no_cover {n L : Nat} (hL : 3 ≤ L) (h : ¬ HasHammingBurningCover n L)
+    (p : TripleMultiplicity) : Blocked n L p := by
+  intro a b c ha hb hc _ rest hrest hlen
+  apply exists_false_of_not_all
+  intro hall
+  apply h
+  refine cover_of_roster (roster := a :: b :: c :: rest) ?_ ?_ hall
+  · simp only [List.length_cons]
+    omega
+  · intro x hx
+    simp only [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | hx
+    · exact ha
+    · exact hb
+    · exact hc
+    · exact hlen x hx
 
 theorem outsideThree_profile {n L : Nat} (hL : 3 ≤ L) (hLn : L ≤ n) {a b c : List Digit}
     (ha : a.length = n) (hb : b.length = n) (hc : c.length = n) :
@@ -338,6 +384,7 @@ theorem no_cover_of_two_centre_bound (n L : Nat) (hL : 5 ≤ L) (hLn : L ≤ n)
 end TwoCentre
 
 #print axioms TwoCentre.no_cover_of_blocked
+#print axioms TwoCentre.blocked_of_no_cover
 #print axioms TwoCentre.blocked_of_volume
 #print axioms TwoCentre.blocked_of_separate
 #print axioms TwoCentre.no_cover_of_two_centre_bound
