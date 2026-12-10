@@ -9,6 +9,7 @@ import MathProofs.Erdos86.Barriers.LayerSeed
 import MathProofs.Erdos86.Barriers.LayerDensity
 import MathProofs.Erdos86.Barriers.WeightBlocksDensity
 import MathProofs.Erdos86.Barriers.C4Free
+import MathProofs.Erdos86.Barriers.TransitiveExact
 
 def main : IO Unit :=
   IO.println "Mathproofs: Erdős–Straus formalizations (ESIdentity, ESBarrier)."
