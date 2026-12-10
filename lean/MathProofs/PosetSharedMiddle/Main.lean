@@ -8,6 +8,8 @@ import MathProofs.PosetSharedMiddle.ACPP.CaseA
 import MathProofs.PosetSharedMiddle.ACPP.CaseC
 import MathProofs.PosetSharedMiddle.ACPP.CaseDIneq
 import MathProofs.PosetSharedMiddle.ACPP.CrossProduct
+import MathProofs.PosetSharedMiddle.ACPP.CaseB
+import MathProofs.PosetSharedMiddle.ACPP.Packing
 
 /-!
 # PR #318: what Lean proves
@@ -43,12 +45,22 @@ The statements are in `Statement.lean`.
   (`fishburn`, `ACPP/Fishburn.lean`) and [BFT95, Lemma 3.5] (`posCount_ratio_mono`,
   `ACPP/Positions.lean`). So the Case D inequalities that ACPP v2 cites are proved with no
   hypothesis (`bftCaseDIneq`).
+* `headline_of_kahnLinial_packing_logConcave`:
+  `KahnLinial → KSPacking → KSLogConcave → Headline`. [BFT95, Thm 4.2] (Case B), whose
+  printed proof is a sketch, is proved from the Kahn–Saks inequality
+  (`bftCaseB_of_logConcave`, `ACPP/CaseB.lean`).
+* `headline_of_kahnLinial_logConcave`: `KahnLinial → KSLogConcave → Headline`. The packing
+  lemma of Kahn and Saks for posets is proved from the Kahn–Saks inequality
+  (`ksPacking_of_logConcave`, `ACPP/Packing.lean`): [FT93, Lemma 2.3], the linear
+  inequality (2.5) of [BFT95], is proved outright (`pairSeq_succ_le_add`, `ACPP/Lemma23.lean`),
+  and [BFT95, Lemma 2.2], false as printed, is proved for sequences satisfying (2.5) and
+  (2.6) from `i = 1` (`IsPacked.seqHeight_le_of_isLCSeq`, `ACPP/PackingSeq.lean`).
 
-`Headline` itself is not proved here. What remains are three results from the literature,
-cited inside the proofs above and not formalized here (`ACPP/Defs.lean`): Lemma 2.1 of
-ACPP v2 (`KahnLinial`); the packing lemma of Kahn and Saks, for posets, as ACPP v2, (A.5)
-applies it (`KSPacking`; [BFT95, Lemma 2.2] as printed is false for sequences, see the
-docstring of `KSPacking`); and [BFT95, Thm 4.2] for Case B (`BFTCaseB`).
+`Headline` itself is not proved here. What remains are two published theorems, cited inside
+the proofs above and not formalized here (`ACPP/Defs.lean`): Lemma 2.1 of ACPP v2
+(`KahnLinial`, [KL91], proved there by the Brunn–Minkowski inequality) and the Kahn–Saks
+inequality (`KSLogConcave`, [KS84], [FT93, Thm 2.4], proved by the Aleksandrov–Fenchel
+inequalities).
 
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
 `0 < δ(P) ≤ 1/2` for a non-chain, and `headline_bound_lt_half` shows that the claimed
@@ -100,6 +112,23 @@ ACPP v2, (A.5)) and [BFT95, Thm 4.2]. [BFT95, Thm 3.2] is proved (`bftCrossProdu
 theorem headline_of_kahnLinial_packing_caseB (hKL : KahnLinial) (hKS : KSPacking)
     (hB : BFTCaseB) : Headline :=
   headline_of_bft hKL hKS hB bftCrossProduct
+
+/-- **PR #318's headline from three results from the literature, with Case B proved**:
+Lemma 2.1 of ACPP v2 (Kahn–Linial), the packing lemma of Kahn and Saks for posets, and the
+Kahn–Saks inequality [FT93, Thm 2.4] (`KSLogConcave`). [BFT95, Thm 4.2] (Case B) is proved from
+`KSLogConcave` (`bftCaseB_of_logConcave`, `ACPP/CaseB.lean`). -/
+theorem headline_of_kahnLinial_packing_logConcave (hKL : KahnLinial) (hKS : KSPacking)
+    (hLC : KSLogConcave) : Headline :=
+  headline_of_kahnLinial_packing_caseB hKL hKS (bftCaseB_of_logConcave hLC)
+
+/-- **PR #318's headline from two results from the literature**: Lemma 2.1 of ACPP v2
+(Kahn–Linial, [KL91]) and the Kahn–Saks inequality ([KS84]; [FT93, Thm 2.4], `KSLogConcave`).
+The packing lemma of Kahn and Saks for posets is proved from `KSLogConcave`
+(`ksPacking_of_logConcave`, `ACPP/Packing.lean`), as is [BFT95, Thm 4.2]
+(`bftCaseB_of_logConcave`, `ACPP/CaseB.lean`). -/
+theorem headline_of_kahnLinial_logConcave (hKL : KahnLinial) (hLC : KSLogConcave) :
+    Headline :=
+  headline_of_kahnLinial_packing_logConcave hKL (ksPacking_of_logConcave hLC) hLC
 
 /-- The bound claimed by the headline is below the universal upper bound `δ(P) ≤ 1/2`
 (`balance_le_half`). -/

@@ -42,8 +42,19 @@ Appendix A cite inside their proofs (`headline_of_bft`, `Main.lean`):
   It gives (5.5), and with (5.7)–(5.8), proved here, `BFTCaseDIneq`
   (`bftCaseDIneq_of_crossProduct`).
 
-The remaining hypotheses are `KahnLinial`, `KSPacking` and `BFTCaseB`
-(`headline_of_kahnLinial_packing_caseB`, `Main.lean`).
+`KSPacking` and `BFTCaseB` are in turn proved from a result that the proofs in [BFT95] cite
+for their sequences, (2.6):
+
+* `KSLogConcave` — the Kahn–Saks inequality ([KS84]), as [FT93, Thm. 2.4] states it: the
+  sequences `P[f(y) - f(x) = i]` and `P[f(x) - f(y) = i]` are log-concave from `i = 1` on.
+  It gives `KSPacking` (`ksPacking_of_logConcave`, `Packing.lean`), with (2.5), which is
+  [FT93, Lemma 2.3], proved outright (`pairSeq_succ_le_add`, `Lemma23.lean`), and it gives
+  `BFTCaseB` (`bftCaseB_of_logConcave`, `CaseB.lean`).
+
+The remaining hypotheses are `KahnLinial` and `KSLogConcave`
+(`headline_of_kahnLinial_logConcave`, `Main.lean`). Both are published theorems, proved in
+[KL91] (by the Brunn–Minkowski inequality) and in [KS84] (by the Aleksandrov–Fenchel
+inequalities). Neither proof is formalized here, and neither paper was consulted.
 
 ## ACPP's own results, stated exactly
 
@@ -186,8 +197,9 @@ def CitedInputs : Prop :=
 /-! ### Results cited inside the proofs of the cited results
 
 `BFTCasesAB`, `BFTCaseDIneq` and `ACPPLemma23` are proved here (`CaseA.lean`,
-`CaseDIneq.lean`, `CaseC.lean`) from the following three statements of [BFT95] and [KS84],
-together with `KahnLinial`. -/
+`CaseDIneq.lean`, `CaseC.lean`) from the following statements of [BFT95], [KS84] and [FT93],
+together with `KahnLinial`. `KSPacking` and `BFTCaseB` are proved from `KSLogConcave`
+(`Packing.lean`, `CaseB.lean`), and `BFTCrossProduct` outright (`CrossProduct.lean`). -/
 
 /-- The packing lemma of Kahn and Saks ([KS84, §3]; [BFT95, Lemmas 2.1–2.2]), in the form
 ACPP v2 uses in Appendix A, (A.5): "The packing lemma [BFT95, Lem. 2.2] gives
@@ -204,7 +216,10 @@ Lemma 2.2 for sequences: read literally, with (2.5)–(2.6) only for `i ≥ 2` a
 sequence statement is false (`VERIFY-318.md`, Part III, gives a sequence with `B = 1/4`,
 `b₁/B = 1/2` and height `0 < H(1/4, 1/2) = 47/32`); for the sequences of a poset, (2.6) also
 holds at `i = 1` ([KS84]; [FT93, Thm. 2.4]), which excludes that sequence. Stated for
-`B ≤ 67/242`, the range of ACPP v2, Appendix A ([BFT95] allows `B ≤ 1/3`). -/
+`B ≤ 67/242`, the range of ACPP v2, Appendix A ([BFT95] allows `B ≤ 1/3`). It is proved here
+from `KSLogConcave` (`ksPacking_of_logConcave`, `Packing.lean`), through Lemma 2.2 for
+sequences with (2.5) and (2.6) from `i = 1` (`IsPacked.seqHeight_le_of_isLCSeq`,
+`PackingSeq.lean`). -/
 def KSPacking : Prop :=
   ∀ (β : Type) [PartialOrder β] [Fintype β] (x y : β), Incomp x y →
     (prob fun L : LinExt β => L.Before y x) ≤ 67 / 242 →
@@ -214,9 +229,30 @@ def KSPacking : Prop :=
           prob fun L : LinExt β => L.Before y x) a b ∧
       seqHeight a b ≤ height y - height x
 
+/-- The log-concavity inequality of Kahn and Saks ([KS84]), as [FT93, §2] states it:
+"When `(x, y) ∈ P × P` is a fixed ordered pair of incomparable points, then for each
+positive integer `i`, we let `a_i` denote the probability that `h_L(y) - h_L(x) = i`, and we
+let `b_i` denote the probability that `h_L(x) - h_L(y) = i`." "**Theorem 2.4.** The
+sequences `{a_i : i ≥ 1}` and `{b_i : i ≥ 1}` are log-concave, i.e., for each `i ≥ 1`,
+`a²_{i+1} ≥ a_i a_{i+2}` and `b²_{i+1} ≥ b_i b_{i+2}`." [FT93] attributes it to Kahn and
+Saks: "Kahn and Saks also derive in [7] the following nonlinear inequality" ([7] = [KS84]).
+[BFT95, (2.6)] prints it for `i ≥ 2` only. Here `h_L` numbers positions from `1` and
+`L.1` from `0`; differences agree. It is a hypothesis of `bftCaseB_of_logConcave`
+(`CaseB.lean`) and `ksPacking_of_logConcave` (`Packing.lean`), which prove `BFTCaseB` and
+`KSPacking` from it. -/
+def KSLogConcave : Prop :=
+  ∀ (β : Type) [PartialOrder β] [Fintype β] (x y : β), Incomp x y → ∀ i : ℕ, 1 ≤ i →
+    (prob fun L : LinExt β => (L.1 y : ℕ) = L.1 x + i) *
+          (prob fun L : LinExt β => (L.1 y : ℕ) = L.1 x + (i + 2)) ≤
+        (prob fun L : LinExt β => (L.1 y : ℕ) = L.1 x + (i + 1)) ^ 2 ∧
+      (prob fun L : LinExt β => (L.1 x : ℕ) = L.1 y + i) *
+          (prob fun L : LinExt β => (L.1 x : ℕ) = L.1 y + (i + 2)) ≤
+        (prob fun L : LinExt β => (L.1 x : ℕ) = L.1 y + (i + 1)) ^ 2
+
 /-- [BFT95, Theorem 4.2]: "If Case B holds, then `Prob(x < y) ≤ 2/3`", i.e.
 `P[f(y) < f(x)] ≥ 1/3`. This is the Case B half of `BFTCasesAB`; Case A
-([BFT95, Theorem 4.1]) is proved here (`bftCaseA`, `CaseA.lean`). -/
+([BFT95, Theorem 4.1]) is proved here (`bftCaseA`, `CaseA.lean`). It is proved here from
+`KSLogConcave` (`bftCaseB_of_logConcave`, `CaseB.lean`). -/
 def BFTCaseB : Prop :=
   ∀ (β : Type) [PartialOrder β] [Fintype β] (x y z : β), IsBFTTriple x y z →
     CaseB x y z → 1 / 3 ≤ prob fun L : LinExt β => L.Before y x
