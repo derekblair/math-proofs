@@ -625,6 +625,12 @@ $ systemd-run --user --scope --quiet -p MemoryMax=24G -p MemorySwapMax=0 -E LEAN
 
 **Load.** bakkie is shared, and its load average was 6 to 23 during the build. That is why the times of the PR modules are larger than in §3.
 
+**CI.** The umbrella imports all 15 new modules, so the repository's default build target compiles them. GitHub Actions `Lean Action CI` succeeded on `dfcd6cad0` for both triggers, `push` (run 48517251834) and `pull_request` (run 48517261069).
+
+- The log of run 48517261069 shows `Built Mathproofs.Combinatorics.TernaryFourBallRows23C (133s)`. The other certificate modules took 68 s to 118 s each on the runner.
+- The log ends with `Build completed successfully (18418 jobs)`.
+- It contains `'TokushigeProblem.burningNumber_20' depends on axioms: [propext, Classical.choice, Quot.sound]` and the same line for `burningNumber_23`.
+
 ### 11.6 Source scan (16 changed `.lean` files)
 
 `<16 files>` is `git diff --name-only 3a3824be3 dfcd6cad0 -- 'lean/*.lean'`: the 15 new modules and the umbrella.
