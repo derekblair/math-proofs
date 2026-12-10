@@ -1,0 +1,282 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Burning Numbers of the Ternary Hamming Graphs H(12,3) and H(25,3) and Small Cases of Tokushige's Simultaneous-Band Problem},
+  pdfauthor={Derek Blair},
+  pdfsubject={Lean-verified results of math-proofs pull request 296; verification-lane preprint}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{problem}{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\Z}{\mathbb{Z}}
+\DeclareRobustCommand{\lean}[1]{\path{#1}}
+\def\UrlBreaks{\do\.\do\_}
+\setlength{\emergencystretch}{3em}
+
+\title{Burning Numbers of the Ternary Hamming Graphs $H(12,3)$ and $H(25,3)$\\
+and Small Cases of Tokushige's Simultaneous-Band Problem\\[6pt]
+\large Lean-verified results of pull request \#296 (verification-lane preprint)}
+\author{Derek Blair}
+\date{9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The burning number $b(G)$ of a graph $G$ is the least $b$ for which some vertices $v_1,\dots,v_b$ have balls of radii $b-1,b-2,\dots,0$ covering $V(G)$. For the ternary Hamming graph $H(n,3)$, Tokushige proved $\lfloor 2n/3\rfloor+1\le b(H(n,3))\le\lfloor 2n/3\rfloor+2$. We record Lean~4 proofs that $b(H(12,3))=10$ and $b(H(25,3))=18$; in both cases the upper bound is attained. The lower bound for $n=12$ combines a ball-volume count with exact kernel-evaluated counts over normalized profiles of the first three centres and over histogram classes of the fourth centre. The lower bound for $n=25$ is a single three-ball inequality, $134{,}386{,}895{,}500>133{,}407{,}062{,}264$. We also formalize cases of a stronger problem posed by Tokushige. For $n=3k+1$ and arbitrary centres $u_1,\dots,u_n\in\Z_3^n$, is there a word $w$ such that, for every $i$, each of the three symbol counts of $w-u_i$ lies in $[k+1-i,\,k+i]$? We prove three results. First, the answer is yes for $k\le 5$; the proof is a union bound over one shell of words, whose numerical inequalities the Lean kernel evaluates. Second, for every $k$ the answer is yes when the coordinate columns of the centre list, normalized by the first centre, take at most nine distinct values. Third, for every $k$ the first three conditions alone can always be met by a balanced histogram on the nine coordinate types that the first three centres determine. All statements are checked by the Lean kernel (Lean~4.35.0) without \texttt{sorry} or \texttt{native\_decide}, and they depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Pull request \#296 also reports exact computer-assisted certificates for the cases $k=7,8,9$ of Tokushige's problem and for six further dimensions. Those claims are not formalized, and they are not results of this paper. We have not surveyed the literature beyond Tokushige's paper and claim no priority.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Burning numbers of ternary Hamming graphs}
+
+Let $G$ be a finite connected graph with path distance $d$, and write $\Gamma_r(v)=\{u\in V(G): d(u,v)\le r\}$. Following Tokushige~\cite{tok}, a sequence $(v_1,\dots,v_b)$ of vertices is a \emph{burning sequence} of length $b$ if
+\[
+\Gamma_{b-1}(v_1)\cup\Gamma_{b-2}(v_2)\cup\dots\cup\Gamma_0(v_b)=V(G),
+\]
+and the \emph{burning number} $b(G)$ is the least length of a burning sequence. Repeated vertices are allowed. It is standard that this agrees with the burning number defined through the burning process of Bonato, Janssen and Roshanbin~\cite{bjr}. We take the ball-cover form as the definition, as~\cite{tok} does, and nothing below depends on the equivalence.
+
+The ternary Hamming graph $H(n,3)$ has vertex set $\Z_3^n$, and two words are adjacent when they differ in exactly one coordinate. Its path distance is the Hamming distance $d(u,v)=|\{j: u_j\ne v_j\}|$. Tokushige~\cite[Theorem~2]{tok} proved
+\[
+\lfloor 2n/3\rfloor+1\;\le\; b(H(n,3))\;\le\;\lfloor 2n/3\rfloor+2 .
+\]
+The upper bound comes from the three constant words, and \cite{tok} conjectures that the upper bound is attained for all large $n$. For $n=12$ and $n=25$ the bounds read $9\le b\le 10$ and $17\le b\le 18$.
+
+\subsection{Tokushige's simultaneous-band problem}
+
+For $v\in\Z_3^n$ and $t\in\Z_3$ write $v+t$ for the word obtained by adding $t$ to every coordinate. Let $n=3k+1$ with $k\ge 1$. In \cite[Section~3.2]{tok}, Tokushige sets $f(u,v)=\bigl|\tfrac23 n-d(u,v)\bigr|$ and $g(u,v)=\max\{f(u,v),f(u,v+1),f(u,v+2)\}$ and asks the following.
+
+\begin{problem}[Tokushige]\label{prob:tok}
+Given $u_1,\dots,u_n\in\Z_3^n$, is there a word $w\in\Z_3^n$ with $g(u_i,w)<i$ for all $1\le i\le n$?
+\end{problem}
+
+Tokushige notes that an affirmative answer for a given $k$ would give $b(H(3k+1,3))=2k+2$. Pull request \#296 refers to Problem~\ref{prob:tok} as ``Problem~12''. For a word $x\in\Z_3^n$ and $s\in\Z_3$ let $c_s(x)=|\{j: x_j=s\}|$.
+
+\begin{lemma}\label{lem:counts}
+Let $n=3k+1$, $u,w\in\Z_3^n$ and $i\ge 1$. Then $g(u,w)<i$ if and only if $k+1-i\le c_s(w-u)\le k+i$ for every $s\in\Z_3$.
+\end{lemma}
+
+\begin{proof}
+For $t\in\Z_3$ we have $d(u,w+t)=n-|\{j: w_j+t=u_j\}|=n-c_{-t}(w-u)$. Hence $f(u,w+t)=|c_{-t}(w-u)-n/3|$, and $-t$ runs over $\Z_3$ as $t$ does. Since $n/3=k+\tfrac13$ and the counts are integers, $|c-k-\tfrac13|<i$ holds exactly when $k+1-i\le c\le k+i$.
+\end{proof}
+
+We call the three conditions $k+1-i\le c_s(w-u_i)\le k+i$ ($s\in\Z_3$) the \emph{$i$-th band}. If $i\ge 2k+1$, the $i$-th band follows from $0\le c_s\le n$, so only the first $2k$ centres constrain $w$. Lemma~\ref{lem:counts} is elementary and is not formalized: the Lean statements below use the band form directly.
+
+\subsection{Results}
+
+\begin{theorem}\label{thm:h12}
+$b(H(12,3))=10$.
+\end{theorem}
+
+\begin{theorem}\label{thm:h25}
+$b(H(25,3))=18$.
+\end{theorem}
+
+\begin{theorem}\label{thm:small}
+Let $0\le k\le 5$, $n=3k+1$, and let $u_1,u_2,\dots$ be any sequence of words in $\Z_3^n$. Then some $w\in\Z_3^n$ satisfies the $i$-th band for every $i\ge 1$. In particular, by Lemma~\ref{lem:counts}, Problem~\ref{prob:tok} has an affirmative answer for $1\le k\le 5$, that is, for $n\in\{4,7,10,13,16\}$.
+\end{theorem}
+
+\begin{theorem}\label{thm:nine}
+Let $k\ge 0$, $n=3k+1$, and let $u_1,u_2,\dots$ be any sequence of words in $\Z_3^n$. For each coordinate $j$ let $\sigma_j=(u_{i,j}-u_{1,j})_{i\ge1}$ be its normalized column. If $\sigma_1,\dots,\sigma_n$ take at most nine distinct values, then some $w\in\Z_3^n$ satisfies the $i$-th band for every $i\ge 1$.
+\end{theorem}
+
+\begin{theorem}\label{thm:prefix}
+Let $k\ge 0$ and let $(n_\tau)_{\tau\in\Z_3^2}$ be nonnegative integers with $\sum_\tau n_\tau=3k+1$. Then there are nonnegative integers $h_\tau(p)$ ($\tau\in\Z_3^2$, $p\in\Z_3$) with $\sum_p h_\tau(p)=n_\tau$ and $h_\tau(p)\le h_\tau(p')+1$ for all $\tau,p,p'$, such that for $i\in\{1,2,3\}$ and every $s\in\Z_3$
+\[
+k+1-i\;\le\;\sum_{\tau\in\Z_3^2} h_\tau\bigl(s+\lambda_i(\tau)\bigr)\;\le\;k+i,
+\qquad \lambda_1(a,b)=0,\ \lambda_2(a,b)=a,\ \lambda_3(a,b)=b .
+\]
+\end{theorem}
+
+\begin{remark}\label{rem:prefix}
+Here is what Theorem~\ref{thm:prefix} means for words; this interpretation is not part of the formal statement. Suppose $u_1=0$. Give coordinate $j$ the type $\tau_j=(u_{2,j},u_{3,j})$, and let $n_\tau$ count the coordinates of type $\tau$. Let $w$ be a word that, on the coordinates of each type $\tau$, takes the value $p$ exactly $h_\tau(p)$ times. For $i\le 3$ it satisfies $c_s(w-u_i)=\sum_\tau h_\tau(s+\lambda_i(\tau))$, and hence the first three bands. Theorem~\ref{thm:prefix} says nothing about the centres $u_4,u_5,\dots$.
+\end{remark}
+
+\paragraph{Scope.} The following limits apply.
+(i)~Theorems~\ref{thm:h12} and~\ref{thm:h25} concern only $n=12$ and $n=25$. Tokushige's conjecture for general $n$ is not addressed.
+(ii)~Theorem~\ref{thm:small} settles Problem~\ref{prob:tok} only for $k\le 5$. Theorems~\ref{thm:nine} and~\ref{thm:prefix} hold for every $k$, but Theorem~\ref{thm:nine} covers only a restricted class of centre lists, and Theorem~\ref{thm:prefix} covers only the first three bands. None of these settles Problem~\ref{prob:tok} for any $k\ge 6$.
+(iii)~Pull request \#296~\cite{pr} also reports computer-assisted proofs for $k=7,8,9$ and for six more dimensions (Section~\ref{sec:notcovered}). Those claims are not formalized and are not claimed here.
+(iv)~The Lean kernel checks every statement of Theorems~\ref{thm:h12}--\ref{thm:prefix}, numerical steps included (Section~\ref{sec:verification}). What remains to be trusted is the kernel and the faithfulness of the formal statements; Section~\ref{sec:formal} discusses the latter.
+
+\section{Formal statements}\label{sec:formal}
+
+The formalization consists of 25 modules that the pull request adds to the directory \path{lean/Mathproofs/Combinatorics/} of the repository. Their names begin with \texttt{HammingBurning}, \texttt{Ternary} or \texttt{FullSignatureResidual}. They import only Lean's core library and \texttt{Std}, not Mathlib. Table~\ref{tab:lean} matches the theorems above to their Lean names.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+Result & Lean declaration and statement \\
+\midrule
+Thm.~\ref{thm:h12} & \lean{TernaryCover.ternaryHamming12_burningNumber_ten}:\newline
+\texttt{HasHammingBurningCover 12 10 $\wedge$ $\forall$ k < 10, $\neg$HasHammingBurningCover 12 k} \\
+Thm.~\ref{thm:h25} & \lean{TernaryCover.ternaryHamming25_burningNumber_eighteen}:\newline
+\texttt{HasHammingBurningCover 25 18 $\wedge$ $\forall$ k < 18, $\neg$HasHammingBurningCover 25 k} \\
+Thm.~\ref{thm:small} & \lean{OneCenterBudget.small_residual_le5} (and \lean{small_residual_le3} for $k\le 3$) \\
+Thm.~\ref{thm:nine} & \lean{FullSignatureResidual.nine_normalized_columns} \\
+Thm.~\ref{thm:prefix} & \lean{TernaryPhaseBridge.balanced_prefix_all_k} \\
+\bottomrule
+\end{tabular}
+\caption{Lean names of the results.}\label{tab:lean}
+\end{table}
+
+\paragraph{Words and distance.} A word is a list over \texttt{Digit} $=\{\texttt{a},\texttt{b},\texttt{c}\}$, identified with $\Z_3$ by $\texttt{a}\mapsto 0$, $\texttt{b}\mapsto 1$, $\texttt{c}\mapsto 2$. The list \texttt{words n} is defined recursively, and \lean{TernaryContingency.mem_words_iff_length} shows that its members are exactly the words of length $n$. The function \texttt{hamming x y} counts the positions at which two words of equal length differ; this lane checked that reading with a separate lemma (Section~\ref{sec:verification}).
+
+\paragraph{Burning.} \texttt{HasHammingBurningCover n k} states that there is a list of centres \texttt{center : Fin k $\to$ List Digit}, each of length $n$, such that every word $w$ of length $n$ satisfies \texttt{hamming (center i) w $\le$ k-1-i} for some $i\in\{0,\dots,k-1\}$. Indexing from $0$, this says exactly that a burning sequence of length $k$ exists in $H(n,3)$. The conjunction in Table~\ref{tab:lean} therefore states $b(H(n,3))=10$ (resp.\ $18$).
+
+\paragraph{Bands.} \texttt{differenceWord c w} is the word $(w_j-c_j)_j$; \lean{TernaryContingency.diff_code} proves the coordinatewise formula $(x-c) \bmod 3$. \texttt{tally s x} is $c_s(x)$, and \texttt{wordCounts x} is the triple $(c_0(x),c_1(x),c_2(x))$. Both \texttt{Band k i x} and \texttt{goodColor k i x} express $k+1\le x+i$ and $x\le k+i$, so the band is written without truncated subtraction; \texttt{good k i} applies \texttt{goodColor k i} to each entry of a triple. In \lean{small_residual_le5} the centres form a sequence \texttt{centers : $\mathbb{N}\to$ Word} indexed from $1$; entry $0$ must have length $n$ but is otherwise unused. Any finite list $u_1,\dots,u_n$ extends to such a sequence, and a probe lemma in Section~\ref{sec:verification} derives the finite-list form of Problem~\ref{prob:tok} in Lean. In \lean{nine_normalized_columns} the centre list is given column by column, as a list of $n$ columns \texttt{c : $\mathbb{N}\to$ Symbol} (\texttt{Symbol} is \texttt{Digit}). The $(i+1)$-st centre has entry \texttt{c i} in column \texttt{c}, and \texttt{normalizeColumns} subtracts from each column its entry \texttt{c 0} in the first centre. The hypothesis that a roster of at most nine columns contains every normalized column says exactly that there are at most nine distinct normalized columns.
+
+\section{Proof of Theorem~\ref{thm:h12}}\label{sec:h12}
+
+\paragraph{Upper bound.} Take $v_1=0^{12}$, $v_2=1^{12}$, $v_3=2^{12}$ and $v_4,\dots,v_{10}$ arbitrary. A word outside $\Gamma_9(v_1)\cup\Gamma_8(v_2)\cup\Gamma_7(v_3)$ has at most two $0$s, three $1$s and four $2$s, which is impossible since $2+3+4<12$ (\lean{ten_cover_by_three_constants}).
+
+\paragraph{Reduction to length nine.} Appending any vertex to a burning sequence gives a burning sequence, because every earlier radius grows by one (\lean{hammingBurning_mono}). It therefore suffices to show that $H(12,3)$ has no burning sequence of length $9$.
+
+\paragraph{Volumes.} $|\Gamma_r(v)|=\sum_{j\le r}\binom{12}{j}2^j$, which is $1,25,289,2049,9969,35313$ for $r=0,\dots,5$ (\lean{count_hamming_ball_12}). The six balls of radii $5,\dots,0$ thus hold at most $47{,}646$ words in total, and the five of radii $4,\dots,0$ at most $12{,}333$. Suppose $(v_1,\dots,v_9)$ were a burning sequence, with radii $8,7,\dots,0$. Let $U_3$ be the number of words outside the first three balls and $U_4$ the number outside the first four. Then $U_3\le 47{,}646$ and $U_4\le 12{,}333$ (\lean{nine_from_prefix_alternative}). We show that these cannot both hold (\lean{h12_dense_split}).
+
+\paragraph{Normal form.} A word lies outside $\Gamma_r(v)$ exactly when it agrees with $v$ in at most $11-r$ coordinates. So $w$ is counted by $U_3$ when it has at most $3,4,5$ agreements with $v_1,v_2,v_3$, and by $U_4$ when it also has at most $6$ agreements with $v_4$. Permuting the symbols of $\Z_3$ separately in each coordinate, and permuting the coordinates, preserves all distances. So each column $(v_{1,j},v_{2,j},v_{3,j})$ may be replaced by the representative of its equality type $000$, $001$, $010$, $011$ or $012$. Then $U_3$ depends only on the vector $(x_{000},x_{001},x_{010},x_{011},x_{012})$ of type multiplicities, which is one of $\binom{16}{4}=1{,}820$ vectors. In Lean, $U_3$ and $U_4$ are computed by a dynamic program on agreement counts, and this program is proved equal to the literal number of words of $\Z_3^{12}$ outside the balls (\lean{denseThree_eq_outside}, \lean{denseFour_eq_outside}).
+
+\paragraph{Three-ball stage.} Fix the symbols of a word outside one coordinate. If one of the three agreement caps is already exceeded, that coordinate contributes nothing, whatever its type. Otherwise, a symbol is forbidden in the coordinate exactly when its group of agreeing centres meets the set $T$ of centres already at their cap. Merging two groups, which coarsens the column, cannot increase the number of groups that meet $T$. Hence coarsening a column never decreases $U_3$. Consequently, if a vector has $U_3\le 47{,}646$, so does every vector obtained from it by moving columns from the types $000,001,010,011$ to type $012$. The kernel evaluates $U_3>47{,}646$ for the eight vectors
+\begin{gather*}
+(0,0,0,4,8),\quad (0,0,1,2,9),\quad (0,0,2,1,9),\quad (0,0,3,0,9),\\
+(0,1,0,2,9),\quad (0,1,1,0,10),\quad (0,2,0,0,10),\quad (1,0,0,0,11)
+\end{gather*}
+(\lean{h12coarsening_anchor_0}--\lean{h12coarsening_anchor_7}). The vectors with entry sum $12$ that dominate none of these in their first four entries are exactly the nine vectors of Table~\ref{tab:h12} (\lean{groupedThree_first_certificate}, \lean{firstStage_h12}). So $U_3\le 47{,}646$ forces one of those nine type vectors.
+
+\paragraph{Four-ball stage.} Fix one of the nine vectors. Permuting coordinates inside a type block fixes $v_1,v_2,v_3$, so $U_4$ depends only on the histogram of $v_4$ on each block. The nine vectors have no block of type $000$. This leaves $3{,}323$ histogram classes over all nine vectors. The kernel evaluates $U_4$ for every class by packed-integer polynomial arithmetic, which is proved equal to the literal count (\lean{H12PackedBridge.h12_numeric_fourth_lower}, \lean{denseFour_survivor_bound}). The minima are listed in Table~\ref{tab:h12}. The smallest is $24{,}710>12{,}333$, which completes the proof.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}crrr@{}}
+\toprule
+$(x_{000},x_{001},x_{010},x_{011},x_{012})$ & $U_3$ & classes of $v_4$ & $\min U_4$ \\
+\midrule
+$(0,0,0,0,12)$ & 27{,}720 & 91 & 24{,}710 \\
+$(0,0,0,1,11)$ & 34{,}650 & 234 & 28{,}434 \\
+$(0,0,0,2,10)$ & 41{,}370 & 396 & 32{,}095 \\
+$(0,0,0,3,9)$ & 46{,}914 & 550 & 34{,}790 \\
+$(0,0,1,0,11)$ & 36{,}960 & 234 & 30{,}856 \\
+$(0,0,1,1,10)$ & 43{,}890 & 594 & 34{,}622 \\
+$(0,0,2,0,10)$ & 45{,}150 & 396 & 35{,}882 \\
+$(0,1,0,0,11)$ & 39{,}270 & 234 & 33{,}355 \\
+$(0,1,0,1,10)$ & 46{,}200 & 594 & 37{,}205 \\
+\midrule
+total & & 3{,}323 & \\
+\bottomrule
+\end{tabular}
+\caption{The nine type vectors with $U_3\le 47{,}646$ in dimension $12$ (\lean{H12Packed.exactlyNine}, \lean{H12Packed.fourthStatsTable}). Every fourth centre leaves more than $12{,}333$ words uncovered.}\label{tab:h12}
+\end{table}
+
+\section{Proof of Theorem~\ref{thm:h25}}\label{sec:h25}
+
+\paragraph{Upper bound.} The constant words $0^{25},1^{25},2^{25}$ at radii $17,16,15$ cover $H(25,3)$. A word outside all three balls would have at most seven $0$s, eight $1$s and nine $2$s, and $7+8+9=24<25$ (\lean{three_constants_upper}, \lean{hamming25_has_eighteen}). By monotonicity it remains to exclude a burning sequence of length $17$.
+
+\paragraph{Lower bound.} Suppose the radii are $16,15,\dots,0$. A word lies outside the first three balls exactly when it has at most $8,9,10$ agreements with $v_1,v_2,v_3$. By the coarsening argument of Section~\ref{sec:h12}, the number $U_3$ of such words is at least its value when the three centres differ in every coordinate (\lean{all_distinct_lower25}). After renaming symbols coordinatewise, those three centres are $0^{25},1^{25},2^{25}$. Then $U_3$ counts the words whose symbol counts $(x,y,z)$ satisfy $x\le 8$, $y\le 9$, $z\le 10$ and $x+y+z=25$. Exactly six histograms qualify (Table~\ref{tab:h25}), and
+\[
+U_3\;\ge\;134{,}386{,}895{,}500
+\]
+(\lean{H25Constant.constant_abc_mass_explicit}; the kernel evaluates a packed-integer expression, \lean{packed25_exact}). The remaining fourteen balls have radii $13,\dots,0$, and their total size is
+\[
+\sum_{r=0}^{13}\ \sum_{j\le r}\binom{25}{j}2^j\;=\;\sum_{j=0}^{13}(14-j)\binom{25}{j}2^j\;=\;133{,}407{,}062{,}264
+\]
+(\lean{descending_capacity25}). Since $134{,}386{,}895{,}500>133{,}407{,}062{,}264$, they cannot cover the words missed by the first three balls (\lean{prefix_obstruction}); the margin is $979{,}833{,}236$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}cr@{}}
+\toprule
+histogram $(x,y,z)$ & words \\
+\midrule
+$(6,9,10)$ & 16{,}360{,}143{,}800 \\
+$(7,8,10)$ & 21{,}034{,}470{,}600 \\
+$(7,9,9)$ & 23{,}371{,}634{,}000 \\
+$(8,7,10)$ & 21{,}034{,}470{,}600 \\
+$(8,8,9)$ & 26{,}293{,}088{,}250 \\
+$(8,9,8)$ & 26{,}293{,}088{,}250 \\
+\midrule
+total & 134{,}386{,}895{,}500 \\
+\bottomrule
+\end{tabular}
+\caption{Words of $\Z_3^{25}$ outside the radius-$16,15,14$ balls about $0^{25},1^{25},2^{25}$, by symbol histogram.}\label{tab:h25}
+\end{table}
+
+\section{Proof of Theorem~\ref{thm:small}}\label{sec:small}
+
+\paragraph{Translation.} Translating $w$ and every $u_i$ by the same word does not change the differences $w-u_i$ (\lean{one_center_witness}). We may therefore assume $u_1=0$.
+
+\paragraph{The shell.} Let $S$ be the set of words $w$ with $(c_0(w),c_1(w),c_2(w))=(k+1,k,k)$, so $|S|=(3k+1)!/((k+1)!\,k!\,k!)$ (\lean{shellWords_card}). Every $w\in S$ satisfies the first band. The bands with $i\ge 2k+1$ are vacuous (\lean{good_late}).
+
+\paragraph{Bad sets.} For $2\le i\le 2k$ let $B_i\subseteq S$ be the set of words that violate the $i$-th band against $u_i$. Group the coordinates by the symbol of $u_i$. A word of $S$ then determines a $3\times 3$ contingency table, with rows indexed by the symbol of $u_i$ and columns by the symbol of $w$. The words of $S$ with a given table number a product of row multinomial coefficients, and whether the $i$-th band holds depends on the table alone. So $|B_i|$ depends only on the histogram $p$ of $u_i$ (\lean{count_fixed_columns}, \lean{badTable}). Let $\mathrm{worst}(k,i)$ be the maximum of $|B_i|$ over all histograms $p$ with total $3k+1$, and put $\mathrm{budget}(k)=\sum_{i=2}^{2k}\mathrm{worst}(k,i)$. If $\mathrm{budget}(k)<|S|$, some $w\in S$ lies in no $B_i$ and satisfies every band (\lean{one_center_max_union}, \lean{normalized_one_center_witness}).
+
+\paragraph{Numerical part.} Table~\ref{tab:budget} lists the inequality for each $k\le 5$. The kernel evaluates every numerical entry, mostly with \texttt{decide +kernel}. For $k=4$ the values $\mathrm{worst}(4,i)$ are computed exactly for $i=2,3,4$. For $k=5$ the histograms $p=(p_0,p_1,p_2)$ are split into seventeen slabs according to $p_0\in\{0,\dots,16\}$. For every histogram in every slab, the kernel checks $|B_i|\le 1{,}133{,}483$, $533{,}508$, $177{,}208$, $40{,}708$ and $7{,}008$ for $i=2,\dots,6$ respectively, and these numbers therefore bound $\mathrm{worst}(5,i)$. The remaining indices use $\mathrm{worst}(k,j)\le\mathrm{worst}(k,i)$ for $j\ge i$, which holds because the bands widen (\lean{worst_antitone}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}crrl@{}}
+\toprule
+$k$ & $|S|$ & $\mathrm{budget}(k)$ & Lean \\
+\midrule
+0 & 1 & 0 & \lean{budget0} \\
+1 & 12 & 1 & \lean{budget1} \\
+2 & 210 & 67 & \lean{budget2} \\
+3 & 4{,}200 & 2{,}269 & \lean{budget3} \\
+4 & 90{,}090 & $\le 44{,}679+17{,}463+5\cdot 4{,}263=83{,}457$ & \lean{w42}, \lean{w43}, \lean{w44}, \lean{budget4_lt} \\
+5 & 2{,}018{,}016 & $\le 1{,}919{,}947$ & \lean{slab5_0}--\lean{slab5_16}, \lean{budget5_lt} \\
+\bottomrule
+\end{tabular}
+\caption{The union-bound inequality $\mathrm{budget}(k)<|S|$ for $k\le 5$. All Lean names are in the namespace \texttt{OneCenterBudget}.}\label{tab:budget}
+\end{table}
+
+\section{Proofs of Theorems~\ref{thm:nine} and~\ref{thm:prefix}}\label{sec:allk}
+
+\paragraph{Theorem~\ref{thm:nine}.} Translate so that $u_1=0$; the normalized columns do not change. By hypothesis the coordinates fall into $m\le 9$ classes, and every centre $u_i$ is constant on each class (\lean{group_using_roster}). Grouping the classes permutes the coordinates, and the witness is moved back along the same permutation (\lean{transport_column_permutation}, \lean{transport_literal_bands}). Let the classes have sizes $n_1,\dots,n_m$. Write $n_t=3q_t+r_t$ with $r_t\in\{0,1,2\}$, and put $Q=\sum q_t$ and $R=\sum r_t$. From $3Q+R=3k+1$ we get $R\equiv 1\pmod 3$; together with $R\le 2m\le 18$ this gives $R\le 16$. So $R=3k_0+1$ with $k_0\le 5$ and $k=Q+k_0$ (\lean{nine_full_signatures_literal}). Keep $r_t$ coordinates of each class $t$; restricted to these $R$ coordinates, the centres form an instance at parameter $k_0$. Theorem~\ref{thm:small} gives a residual word $w'$ that satisfies every band at parameter $k_0$ (\lean{grouped_residual_from_literal}). On the other $3q_t$ coordinates of class $t$, let $w$ take each symbol exactly $q_t$ times. Since $u_i$ is constant on the class, $w-u_i$ also takes each symbol exactly $q_t$ times there. Hence $c_s(w-u_i)=Q+c_s(w'-u'_i)$, where $u'_i$ is $u_i$ restricted to the kept coordinates. Finally, $k_0+1-i\le c\le k_0+i$ holds exactly when $k+1-i\le Q+c\le k+i$ (\lean{lift_grouped_bands}, \lean{full_signature_literal_residual_le16}). For a finite list $u_1,\dots,u_n$ as in Problem~\ref{prob:tok}, put $u_i=u_1$ for $i>n$. This appends zeros to every normalized column and so does not change how many distinct normalized columns there are.
+
+\paragraph{Theorem~\ref{thm:prefix}.} Write $n_\tau=3q_\tau+r_\tau$ with $r_\tau\in\{0,1,2\}$. As before, $R=\sum_\tau r_\tau=3k_0+1$ with $k_0\le 5$, because $R\le 18$. The residue vector $(r_\tau)\in\{0,1,2\}^9$ is determined by its first eight entries, which gives $3^8=6{,}561$ codes. For each code the certificate lists phases $\varphi_\tau\in\Z_3$, one per type, packed into a number below $3^9$. The kernel checks that the three bands hold at parameter $k_0$ when type $\tau$ contributes one coordinate to each of the $r_\tau$ consecutive symbols $\varphi_\tau,\varphi_\tau+1,\dots$ (\lean{TernaryPhase.encodedResidue_exists}). It does so by evaluating a Boolean checker on $52$ chunks of at most $128$ codes. Set $h_\tau(p)=q_\tau+1$ when $p$ is one of these $r_\tau$ symbols and $h_\tau(p)=q_\tau$ otherwise. This histogram is balanced, and translating the bands by $Q=\sum_\tau q_\tau$ gives them at parameter $k$ (\lean{lift_three_ternary_bands}, \lean{checked_rows_lift}).
+
+\paragraph{Module structure.} Theorems~\ref{thm:h12} and~\ref{thm:h25} use the \texttt{HammingBurning*} modules; the module of Theorem~\ref{thm:h25} imports that of Theorem~\ref{thm:h12}. Theorem~\ref{thm:small} uses the counting modules for exact counts by $3\times3$ contingency tables (\texttt{TernaryContingency}, \texttt{TernaryContingencyNumeric}, \texttt{TernaryForcedRows}), multinomial tables (\texttt{TernaryMultinomial}), exact convolution over Cartesian products (\texttt{TernaryPairConvolution}, \texttt{TernaryPairConvolutionCover}) and the union budget (\texttt{TernaryCartesianBudget}). Theorem~\ref{thm:nine} adds the three \texttt{FullSignatureResidual*} modules and \texttt{TernaryColumnGrouping}, and Theorem~\ref{thm:prefix} is \texttt{TernaryInitialBands}. Two modules lie outside the import closure of all five theorems. \texttt{TernaryBandMarginals} proves marginal alignment bounds, and \texttt{TernaryBandDisjoint} proves a disjoint-colour form of the band-violation indicator, with a specialization to $k=7$. They are proved, but they settle no case of Problem~\ref{prob:tok}.
+
+\section{Verification}\label{sec:verification}
+
+The verification lane \texttt{math-verify-296} built the pull request at its head commit
+\begin{center}\texttt{3a3824be3f440da5e68d11672ed3521502600a3f}\end{center}
+from source, with the toolchain pinned in \texttt{lean/lean-toolchain}, Lean~4.35.0~\cite{lean4}. Each module was compiled separately with \texttt{lean --trust=0} into an initially empty output directory, one at a time and under a memory cap. The build covered the 25 new modules, the changed umbrella \texttt{Mathproofs/Combinatorics.lean}, and the five pre-existing modules that the umbrella imports. Those five import Mathlib at the repository pin \texttt{56a00585}, which was read from a local cache; the 25 new modules do not use Mathlib. All 31 compilations exited with status $0$, in $306.8$ seconds in total. The largest peak resident memory was $7{,}176$~MiB, in a pre-existing module; among the new modules it was $4{,}061$~MiB. There were no errors; the 68 warnings in the new modules are linter and deprecation notices.
+
+\paragraph{Sources.} The 26 changed Lean files contain no \texttt{sorry}, \texttt{admit} or \texttt{native\_decide}, and no \texttt{axiom} declaration. Large finite checks use \texttt{decide} or \texttt{decide +kernel}, so the kernel evaluates them, using its built-in arbitrary-precision natural-number arithmetic. The only options set are \texttt{maxHeartbeats}, \texttt{maxRecDepth}, \texttt{exponentiation.threshold} and linter switches.
+
+\paragraph{Axioms.} \texttt{\#print axioms} reports \texttt{[propext, Classical.choice, Quot.sound]} for each Lean declaration of Table~\ref{tab:lean}. A sweep over all $2{,}209$ constants ($1{,}503$ theorems) declared in the 25 new modules found no axiom declaration. The union of the axioms they use is exactly $\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$. The modules' own $181$ \texttt{\#print axioms} commands agree.
+
+\paragraph{Replay.} \texttt{leanchecker}, the declaration replayer shipped with the toolchain, was run separately on each of the 25 new modules. It reloads, from the freshly built files, the environment in which the module was compiled, and passes every declaration of the module through the kernel again. All 25 runs exited with status $0$. This replay guards against manipulation of the environment during elaboration. It uses the same kernel, so it is not an independent implementation.
+
+\paragraph{Statement probes.} A separate Lean file, compiled against the fresh build, proves several facts about the formal statements, all with the same three axioms. It shows that \texttt{words n} is exactly the set of words of length $n$, and that \texttt{hamming} counts mismatched positions. It checks that the burning definition gives $b(H(1,3))=2$: there is no burning sequence of length $1$ but there is one of length $2$. It checks that the band predicate is not vacuous: at $k=1$ the word $w=u$ violates band~1. It derives the finite-list form of Problem~\ref{prob:tok} for $k\le 5$ from \lean{small_residual_le5}, for centres $u:\texttt{Fin}\,(3k+1)\to\texttt{List Digit}$ in band form. Finally, it restates Theorems~\ref{thm:h12} and~\ref{thm:h25} as \texttt{HasHammingBurningCover n b} together with $\forall k,\ \texttt{HasHammingBurningCover n k}\to b\le k$: a burning sequence of length $b$ exists, and every burning sequence has length at least $b$.
+
+\section{Claims of pull request \#296 not covered here}\label{sec:notcovered}
+
+Pull request \#296 also reports exact computer-assisted certificates, with replay scripts, for two further sets of claims:
+(a)~affirmative answers to Problem~\ref{prob:tok} for $k=7,8,9$ ($n=22,25,28$), covering $5{,}852{,}925$, $13{,}884{,}156$ and $30{,}260{,}340$ type profiles of the first three centres;
+(b)~$b(H(n,3))=12,14,15,16,17,18$ for $n=15,18,20,21,23,24$.
+None of these is formalized in Lean, and this verification did not replay them; they are not results of this paper. The pull request's own documents describe them as computer-assisted and not formalized. Theorem~\ref{thm:h25} does not depend on the claimed case $k=8$: its proof is the direct counting argument of Section~\ref{sec:h25}.
+
+\begin{thebibliography}{9}
+\bibitem{bjr} A.~Bonato, J.~Janssen and E.~Roshanbin, How to burn a graph, \emph{Internet Mathematics} \textbf{12} (2016), 85--100.
+\bibitem{lean4} L.~de~Moura and S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE~28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, 625--635.
+\bibitem{tok} N.~Tokushige, Alon's transmitting problem and multicolor Beck--Spencer Lemma, arXiv:2406.19945v3, 2025.
+\bibitem{pr} \emph{math-proofs} repository (\texttt{derekblair/math-proofs}), pull request \#296, ``Prove Tokushige's $k=7$, $k=8$ and $k=9$ cases and determine eight Hamming burning numbers'' (draft), head \texttt{3a3824be3}, 2026.
+\end{thebibliography}
+
+\end{document}
