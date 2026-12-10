@@ -31,6 +31,11 @@ import MathProofs.Erdos86.Barriers.Supersaturation
 import MathProofs.Erdos86.Barriers.QuadraticApproximate
 import MathProofs.Erdos86.Barriers.SpectralCosets
 import MathProofs.Erdos86.Barriers.SpectralConditional
+import MathProofs.Erdos86.Barriers.WalshFourier
+import MathProofs.Erdos86.Barriers.AlmostInteger
+import MathProofs.Erdos86.Barriers.SubgroupConcentration
+import MathProofs.Erdos86.Barriers.GreenSandersTheorem
+import MathProofs.Erdos86.Barriers.GreenSandersSlices
 
 def main : IO Unit :=
   IO.println "Mathproofs: Erdős–Straus formalizations (ESIdentity, ESBarrier)."
