@@ -24,7 +24,8 @@ theorem card_disjoint_lt_card_supset {F : Finset (Finset α)} (hcl : UnionClosed
   have hmaps : Set.MapsTo (· ∪ E) (F.filter (fun A => Disjoint A E) : Set (Finset α))
       ((F.filter (fun A => E ⊆ A)).erase E : Set (Finset α)) := by
     intro A hA
-    simp only [coe_filter, Set.mem_ofPred_eq, coe_erase, Set.mem_sdiff, Set.mem_singleton_iff] at hA ⊢
+    simp only [coe_filter, Set.mem_ofPred_eq, coe_erase, Set.mem_sdiff,
+      Set.mem_singleton_iff] at hA ⊢
     refine ⟨⟨hcl _ hA.1 _ hE, subset_union_right⟩, fun h => ?_⟩
     obtain ⟨a, ha⟩ := hmem A hA.1
     have : a ∈ E := h ▸ mem_union_left E ha
