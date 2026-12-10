@@ -1,0 +1,603 @@
+{
+  "generated_at": "2026-12-06T20:39:54.627337+00:00",
+  "source_head": "02efb7458b64b230968d5b6abf7ccbbf34efa782",
+  "machine": "bakkie",
+  "solver_version": "2.1.2",
+  "solver_binary_sha256": "8e92f427cfb72072fc605ec6d5f641443c35921b29c39ab2f027776cd533afce",
+  "format": "binary LRAT",
+  "independent_checker_status": "NOT_CHECKED: no runnable independent LRAT checker available; no build or installation authorized",
+  "cases": [
+    {
+      "case": "D4T12_n10_r5",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n10_r5.cnf",
+        "lrat/D4T12_n10_r5.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.004,
+      "cnf_sha256": "fcd68901d5c83b40708ad7d7eed99fe719696278cb5203ad7ff4f630be71f260",
+      "lrat_bytes": 21439,
+      "lrat_sha256": "d5e7c552fe2a00714151cee11f07ef0f846c69fc1ec4d59b97aeb381b88e3aa0"
+    },
+    {
+      "case": "D4T12_n10_r6",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n10_r6.cnf",
+        "lrat/D4T12_n10_r6.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.034,
+      "cnf_sha256": "93c82c7036c99c196e0a46c3c40cff5e0d38df3c9e45f70f178775c3991879ab",
+      "lrat_bytes": 182326,
+      "lrat_sha256": "9856a39a475bcf795de7714ad7f6b25a0dd5f791f1834092d4fbd55785f8aba2"
+    },
+    {
+      "case": "D4T12_n10_r7",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n10_r7.cnf",
+        "lrat/D4T12_n10_r7.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.042,
+      "cnf_sha256": "9867baf76e63f1093f0aa32d5fb6893a301f5f2bd3dbe7812fad5e0d78cf1e6e",
+      "lrat_bytes": 207787,
+      "lrat_sha256": "45f634243bbfde5d4a62f50053ae1dd00a101e54c6fa5b03d0abfa48cc14a6f7"
+    },
+    {
+      "case": "D4T12_n10_r8",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n10_r8.cnf",
+        "lrat/D4T12_n10_r8.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.044,
+      "cnf_sha256": "001911d8283ccbef342dd83d46a2daf9943131e29213dd83c35f9a0a2ea48c03",
+      "lrat_bytes": 212873,
+      "lrat_sha256": "fa8387afc66d103bb9d75d94f207104df06ba6cfad9d8bde7a712ffa7fdb8456"
+    },
+    {
+      "case": "D4T12_n11_r5",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n11_r5.cnf",
+        "lrat/D4T12_n11_r5.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.003,
+      "cnf_sha256": "ff12dc620f8f90d494bcd05e1c11de9303ddbb45a7645fde32a7a547c7e692d1",
+      "lrat_bytes": 15682,
+      "lrat_sha256": "92c97db0aed326eef41c873700d5b57937b6c0b99f3a6e7bbb6872cecb0cdb2a"
+    },
+    {
+      "case": "D4T12_n11_r6",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n11_r6.cnf",
+        "lrat/D4T12_n11_r6.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.025,
+      "cnf_sha256": "87d50515109d7b9f29801666e3410be9457d23b41d70250d08890480d4b63946",
+      "lrat_bytes": 132998,
+      "lrat_sha256": "f1ef82a68e21929045959cdf9f5414a71c1e23dcf60c27129513b86cfcb27c2c"
+    },
+    {
+      "case": "D4T12_n11_r7",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n11_r7.cnf",
+        "lrat/D4T12_n11_r7.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.073,
+      "cnf_sha256": "10783f1df965db20fcdb5f2bf21ae7b6af400e9b7183557cc7cb3ee755bd2e61",
+      "lrat_bytes": 392368,
+      "lrat_sha256": "81a9a2a261f99bd4f0facc641cad23c6c0479231dc841abe5a32c591876c1e2c"
+    },
+    {
+      "case": "D4T12_n11_r8",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n11_r8.cnf",
+        "lrat/D4T12_n11_r8.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.067,
+      "cnf_sha256": "f0fa8c6dfd5f43ae2c022c5b01b44d4fa4c89a76bef77f7b56d1f5da554ee1af",
+      "lrat_bytes": 341133,
+      "lrat_sha256": "6a0413e26da18988352e5576320af753b90d27ee5888090816c32e9a3913b5f0"
+    },
+    {
+      "case": "D4T12_n12_r5",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n12_r5.cnf",
+        "lrat/D4T12_n12_r5.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.003,
+      "cnf_sha256": "2e6766bc8c61ef95bfa977a0acada664e5cdab97ae03c3214ab56dc3bbbf806c",
+      "lrat_bytes": 13166,
+      "lrat_sha256": "8e421883113eef645d67e4b3d8fcdba25e9db90a49146cb51333fcf5b9de21de"
+    },
+    {
+      "case": "D4T12_n12_r6",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n12_r6.cnf",
+        "lrat/D4T12_n12_r6.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.069,
+      "cnf_sha256": "98c590eb0da2072846777166e507fcc0ff1f784d1fa650582005338f2f58d831",
+      "lrat_bytes": 356628,
+      "lrat_sha256": "d9c4533ed7a92bd4d0affcc63440504d378e2166529399d03a82981af39222e6"
+    },
+    {
+      "case": "D4T12_n12_r7",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n12_r7.cnf",
+        "lrat/D4T12_n12_r7.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.209,
+      "cnf_sha256": "697d13bdbe1655e7942b75ac54b90a7b37d0ae6b03631abc9a226d54dfddb541",
+      "lrat_bytes": 1364306,
+      "lrat_sha256": "656fe1b4c92a175e6f8da5dfa7a3dd76491be16077c9ceebfa2b54258d275e45"
+    },
+    {
+      "case": "D4T12_n12_r8",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n12_r8.cnf",
+        "lrat/D4T12_n12_r8.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.281,
+      "cnf_sha256": "40234b7d0fddca1411c7f2eb6938775f3c55e375ebe7ad7e164b9c1d75394171",
+      "lrat_bytes": 1706149,
+      "lrat_sha256": "10d1e5bd718c2f5c00bb9154004285eef4afccc72308d9050b1c53c951b26013"
+    },
+    {
+      "case": "D4T12_n13_r6",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n13_r6.cnf",
+        "lrat/D4T12_n13_r6.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.011,
+      "cnf_sha256": "ea48303bb19c2e52c2b03cbe999048011b7f35749cbed209d3066d969f673e82",
+      "lrat_bytes": 61168,
+      "lrat_sha256": "8781a9d4dbc81eeb4af512891eb704564fbd7ae89c3c03158dbe1fc1ced5aa97"
+    },
+    {
+      "case": "D4T12_n13_r7",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n13_r7.cnf",
+        "lrat/D4T12_n13_r7.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 1.773,
+      "cnf_sha256": "6e881a9f7528c9ee70ffc841aed4798a9f918ef2ecf2af2e5a570a75696e0a5b",
+      "lrat_bytes": 10691290,
+      "lrat_sha256": "146c6d14f93bbbebf6c552bcf56b14b14773e604f7dd88900e0df499473c1285"
+    },
+    {
+      "case": "D4T12_n13_r8",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n13_r8.cnf",
+        "lrat/D4T12_n13_r8.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 2.231,
+      "cnf_sha256": "81eeaec658257d8d8af7b17501dceb0ec8f01d822c005e91ffc52505e08069c0",
+      "lrat_bytes": 12882526,
+      "lrat_sha256": "11b547e74daa2681fc2fa8def307aad95c96111a2b07d0eec6d250e94d0fe287"
+    },
+    {
+      "case": "D4T12_n14_r6",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n14_r6.cnf",
+        "lrat/D4T12_n14_r6.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.007,
+      "cnf_sha256": "1d20e54625935b965ff6cfaef8f10d3a639fe5eda221017d15bb1a7f3140989c",
+      "lrat_bytes": 37041,
+      "lrat_sha256": "7665ac11fc00437e13d74c468a3a531932fbec5868ac6961818ccaa7de89d8fb"
+    },
+    {
+      "case": "D4T12_n14_r7",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n14_r7.cnf",
+        "lrat/D4T12_n14_r7.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.258,
+      "cnf_sha256": "2cdea440f4bf0910ea2a97765aed1208e8daa36de9a00ca9eeabe221ff641dd9",
+      "lrat_bytes": 1464483,
+      "lrat_sha256": "7c2ed0bb9722e07de10a171abacddaf5ccf3e681c407ac66954f67cc66ede086"
+    },
+    {
+      "case": "D4T12_n14_r8",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n14_r8.cnf",
+        "lrat/D4T12_n14_r8.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 9.531,
+      "cnf_sha256": "b2fc1cf59b4e4050b58dd8fc07b02e2e3664a29d4540a287ab9cbb118f147710",
+      "lrat_bytes": 42927201,
+      "lrat_sha256": "bfa7ad62ace6174a61b475caea2d0f5acce1af40358c6f31d8bbbaeba37dfd87"
+    },
+    {
+      "case": "D4T12_n15_r7",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n15_r7.cnf",
+        "lrat/D4T12_n15_r7.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.059,
+      "cnf_sha256": "c7bdba50d3088623bf9f490c6dcd43b0421c0c873ce8dabd8dad11c8d43eec27",
+      "lrat_bytes": 316591,
+      "lrat_sha256": "4b65c249324cc503d7c654a49cb017e43b51cbf5641b9e75e7875d37c0f60ab6"
+    },
+    {
+      "case": "D4T12_n15_r8",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n15_r8.cnf",
+        "lrat/D4T12_n15_r8.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 2.887,
+      "cnf_sha256": "f9eb6c7816e58c2800999e09724b9d649e4e1a04a9875299b397064df5e3e8f5",
+      "lrat_bytes": 14344877,
+      "lrat_sha256": "20c598bcb8be39260e569526eab2afb80b73f5121de38efe015343e0399af04d"
+    },
+    {
+      "case": "D4T12_n16_r8",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n16_r8.cnf",
+        "lrat/D4T12_n16_r8.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.639,
+      "cnf_sha256": "1e2585a8717e2d3da0c8fa801616c146a7e2fbdbd7bd602fdb01423f88a07768",
+      "lrat_bytes": 4102957,
+      "lrat_sha256": "54e6a197414fe6f674d97d5256a2459e27f94688c0b5da4c930fa11cc25991cd"
+    },
+    {
+      "case": "D4T12_n6_r5",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n6_r5.cnf",
+        "lrat/D4T12_n6_r5.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.002,
+      "cnf_sha256": "0c13eaeb9bb212391547671ab52c28289237c21a0991c38fcf357c3eb5cf9b17",
+      "lrat_bytes": 3185,
+      "lrat_sha256": "ee26e6e6e121e083c2ce6f20a110055a526da7bfef7f74a584060ab5aafdfc3d"
+    },
+    {
+      "case": "D4T12_n6_r6",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n6_r6.cnf",
+        "lrat/D4T12_n6_r6.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.002,
+      "cnf_sha256": "f6e37c021906ee95c6489202006a54d8e285986f1edca04d1fcf4056f961aa52",
+      "lrat_bytes": 3304,
+      "lrat_sha256": "4c6ece9ad12c1c5e37365e0f128199c318ce1843ca8d6c1fb98a9ab831a69f4e"
+    },
+    {
+      "case": "D4T12_n7_r5",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n7_r5.cnf",
+        "lrat/D4T12_n7_r5.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.002,
+      "cnf_sha256": "2f812be218f64b7148bd9148ed3070aefa57bfa6f76961dbb9c15e9b04c956fb",
+      "lrat_bytes": 7478,
+      "lrat_sha256": "c1f5242ff3007bb127590b907314027969e3deb77ffe7bb2e1434ec3262a7c34"
+    },
+    {
+      "case": "D4T12_n7_r6",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n7_r6.cnf",
+        "lrat/D4T12_n7_r6.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.003,
+      "cnf_sha256": "d50c6ca0feb35d1085841025337978e9821208dc34a8b3bf08031de2aa543e8f",
+      "lrat_bytes": 9597,
+      "lrat_sha256": "559969ee76155f3263298edafdfb929cfe9f428a0ee8f560e5e16e3fd21c13d6"
+    },
+    {
+      "case": "D4T12_n7_r7",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n7_r7.cnf",
+        "lrat/D4T12_n7_r7.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.003,
+      "cnf_sha256": "a79905369164d788563cfe69cb4306a1d5c246a0a4e77c5c68f37b1755606ef4",
+      "lrat_bytes": 7375,
+      "lrat_sha256": "2c81bfe84bc62605030bffbf8681777f3f98a719aa23bff795f44e590423513c"
+    },
+    {
+      "case": "D4T12_n8_r5",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n8_r5.cnf",
+        "lrat/D4T12_n8_r5.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.004,
+      "cnf_sha256": "5933c81014dbec4ba14aad3dd78280a8fed5d51255e978484567adb5d5927a4e",
+      "lrat_bytes": 18025,
+      "lrat_sha256": "09d5bcdc0b2010107f675532c4ad9161c7dd1b72f25b4ce9ffc43712d185f5ae"
+    },
+    {
+      "case": "D4T12_n8_r6",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n8_r6.cnf",
+        "lrat/D4T12_n8_r6.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.009,
+      "cnf_sha256": "7127a9af77cc02036a41826887aa2f3b7464476989954031df63c87f97327eab",
+      "lrat_bytes": 47185,
+      "lrat_sha256": "102a9f36b6d7a6f96410c071d277c77db2dde754532d102b80638732f2b25555"
+    },
+    {
+      "case": "D4T12_n8_r7",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n8_r7.cnf",
+        "lrat/D4T12_n8_r7.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.008,
+      "cnf_sha256": "6256f1beb83132323033fa6cc3a335ee72ce366505b5ff8ecfc6581df27d521d",
+      "lrat_bytes": 44404,
+      "lrat_sha256": "bf1132b407fcd42b408d9d2e5b652fac408b0595d7bf7a129cc9154a43b60aa6"
+    },
+    {
+      "case": "D4T12_n8_r8",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n8_r8.cnf",
+        "lrat/D4T12_n8_r8.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.003,
+      "cnf_sha256": "3b7fe27178f52d68cc406b4c19d0fb306f2c8078ceadb15656b79a4590b99475",
+      "lrat_bytes": 12499,
+      "lrat_sha256": "113bab18c65172da1687396def5a83d3d7867ad9f241d8f001b9aeeefaa77894"
+    },
+    {
+      "case": "D4T12_n9_r5",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n9_r5.cnf",
+        "lrat/D4T12_n9_r5.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.005,
+      "cnf_sha256": "491561ccb9a370b5c835cdce54fcb10cd2c9768a524549ee3d4a1ae16ed7ebef",
+      "lrat_bytes": 23474,
+      "lrat_sha256": "02d538f47b6f9c0a0acaab0a633859ec202cdede452b3198cd93c3678b3d32f8"
+    },
+    {
+      "case": "D4T12_n9_r6",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n9_r6.cnf",
+        "lrat/D4T12_n9_r6.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.019,
+      "cnf_sha256": "7627162e911421004bcc6c27a16b8c226304349933b93a3381f11aaa791c901a",
+      "lrat_bytes": 106156,
+      "lrat_sha256": "0927c35ad1b734086f49ce39bc746168ba5ffe2ea16bc70b94847adc32322924"
+    },
+    {
+      "case": "D4T12_n9_r7",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n9_r7.cnf",
+        "lrat/D4T12_n9_r7.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.024,
+      "cnf_sha256": "b79f0836228fdfd924b380964d7f5189c27afcddf7ba44d4f7014992af104c0c",
+      "lrat_bytes": 125043,
+      "lrat_sha256": "e5a605cfbcaed68fa9475c20ee86d2173e7068b803f7fe821252fdd176aa621f"
+    },
+    {
+      "case": "D4T12_n9_r8",
+      "command": [
+        "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+        "-q",
+        "--lrat=true",
+        "--binary=true",
+        "cnf/D4T12_n9_r8.cnf",
+        "lrat/D4T12_n9_r8.lrat"
+      ],
+      "exit": 20,
+      "stdout": "s UNSATISFIABLE",
+      "elapsed_seconds": 0.01,
+      "cnf_sha256": "c899a164feaa424c773ada5bc4168a9e51095e3667b3eea2d3198c841790f0fe",
+      "lrat_bytes": 57787,
+      "lrat_sha256": "ad1bba6560f6c66c50948e9da3eb25b83b2bc549c56a74a114a8b7858c042292"
+    }
+  ],
+  "sat_control": {
+    "command": [
+      "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/cadical",
+      "-q",
+      "cnf/D4T11_n8_r5.cnf"
+    ],
+    "exit": 10,
+    "cnf_sha256": "d421ba404788e24e1e82c91c6257586f902e8e7655333f62c37365e4d2662307",
+    "stdout": "s SATISFIABLE\nv 1 2 -3 -4 -5 -6 -7 -8 9 10 11 12 13 -14 -15 -16 17 18 19 20 21 22 -23 -24 25\nv 26 27 28 -29 -30 31 32 33 34 35 36 37 -38 39 40 41 42 43 44 45 46 -47 -48 49\nv 50 51 52 53 54 55 -56 57 58 59 60 61 62 63 64 65 66 -67 -68 -69 -70 -71 -72\nv 73 74 75 76 77 -78 -79 -80 81 82 83 84 85 86 -87 -88 89 90 91 92 -93 -94 95\nv 96 97 98 99 100 101 -102 103 104 105 106 107 108 109 110 111 112 113 114 115\nv 116 117 118 119 120 121 122 123 124 125 126 127 128 -129 -130 -131 -132 133\nv -134 -135 -136 137 138 -139 -140 141 142 143 -144 145 146 147 148 149 150\nv 151 152 -153 -154 -155 -156 157 -158 -159 -160 161 162 -163 -164 165 166\nv -167 -168 169 170 -171 -172 173 174 175 -176 -177 -178 -179 -180 181 -182\nv -183 -184 185 186 -187 -188 189 190 -191 -192 193 194 -195 -196 197 198 199\nv -200 201 202 -203 -204 205 206 -207 -208 209 210 211 -212 213 214 215 -216\nv 217 -218 -219 -220 221 222 -223 -224 225 226 227 -228 229 230 231 -232 233\nv -234 -235 -236 237 238 -239 -240 241 242 243 -244 245 246 247 -248 249 -250\nv -251 -252 -253 -254 -255 -256 -257 -258 -259 260 -261 -262 -263 -264 -265\nv -266 -267 -268 -269 -270 271 -272 -273 -274 -275 -276 -277 -278 -279 -280\nv -281 282 -283 -284 -285 -286 -287 -288 -289 -290 -291 -292 293 -294 -295\nv -296 -297 -298 -299 -300 -301 -302 -303 304 -305 -306 -307 -308 -309 -310\nv -311 -312 -313 -314 315 -316 -317 -318 -319 -320 -321 -322 -323 -324 -325\nv 326 327 -328 -329 -330 -331 -332 -333 -334 -335 -336 337 338 339 -340 -341\nv -342 -343 -344 -345 -346 -347 348 349 350 351 -352 -353 -354 -355 -356 -357\nv -358 359 360 361 362 -363 -364 -365 -366 -367 -368 -369 370 371 372 373 -374\nv -375 -376 -377 -378 -379 -380 381 382 383 384 -385 -386 -387 -388 -389 -390\nv -391 392 393 394 395 396 -397 -398 -399 -400 -401 -402 403 404 405 406 407\nv 408 -409 -410 -411 -412 -413 414 415 416 417 418 419 420 -421 -422 -423 -424\nv 425 426 427 428 429 430 431 -432 -433 -434 -435 436 437 438 439 440 441 442\nv -443 -444 -445 -446 447 448 449 450 451 452 453 -454 -455 -456 -457 458 459\nv 460 461 462 463 464 -465 -466 -467 -468 469 470 471 472 473 474 475 476 -477\nv -478 -479 480 481 482 483 484 485 486 487 488 -489 -490 491 492 493 494 495\nv 496 497 498 499 -500 -501 502 503 504 505 506 507 508 509 510 511 -512 513\nv 514 515 516 517 518 519 520 521 522 523 -524 -525 526 527 0"
+  },
+  "num_cases": 34,
+  "total_lrat_bytes": 92240501,
+  "total_solve_seconds": 18.344,
+  "manifest_sha256": "2f247c883054342f7b36cde450ad22293a9af9d99221ab60ab8f32525949a06f"
+}

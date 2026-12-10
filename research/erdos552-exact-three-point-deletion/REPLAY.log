@@ -1,0 +1,11 @@
+q 4 triples 1330 minimum 11 minimizing 10
+q 8 triples 62196 minimum 23 minimizing 36
+q 16 triples 3353896 minimum 47 minimizing 136
+{
+  triples: 3417422,
+  minimizing: 182,
+  restrictions: 70,
+  rows: 10380,
+  tightRows: 8077,
+  activeUnitDeletions: 198
+}

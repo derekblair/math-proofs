@@ -1,6 +1,6 @@
 # Mathematics manuscript collection
 
-**13 catalogued manuscripts covering 16 result families** *(plus [`preprints/rule129/`](preprints/rule129/) and 22 post-scope Seam B / Seam C preprints under [`preprints/`](preprints/)).*
+**13 catalogued manuscripts covering 16 result families** *(plus [`preprints/rule129/`](preprints/rule129/), the Erdős–Gyárfás doubling-density preprint [`preprints/erdos-gyarfas-doubling-density-December-9-2026/`](preprints/erdos-gyarfas-doubling-density-December-9-2026/), and 22 post-scope Seam B / Seam C preprints under [`preprints/`](preprints/)).*
 
 [**Read the overview PDF**](overview.pdf) ([LaTeX source](overview.tex)).
 
@@ -9,6 +9,10 @@ Named Lean statements are checked; not every manuscript claim has an end-to-end 
 Built with **Lean 4.34.1** + **Mathlib v4.34.1**. See [`lean/formalization.yaml`](lean/formalization.yaml) and [`lean/docs/`](lean/docs/) for per-family verification status, Comparator challenges, and axiom dependencies.
 
 The corrected `.tex` sources govern the October 23–24, 2026 changes. The overview, ES identity, ES barrier, `r47-sat184`, sieve-inverse, and absorption-forcing PDFs are historical pre-correction artifacts pending regeneration; see each preprint's `README.md`.
+
+## Formalization-only entry
+
+**018. Matrix exponent, Theorem 2.2 Part 1.** [Lean network construction and sorting upper bound](lean/docs/018.md). This formalizes the known Part 1 construction only; it does not establish the full theorem or an exponent bound.
 
 ## Manuscript map
 
