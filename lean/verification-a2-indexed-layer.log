@@ -1,0 +1,3 @@
+'Mathproofs.MatrixExponent.Network.indexedLayer_wordCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_indexedLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_indexedLayer' depends on axioms: [propext, Classical.choice, Quot.sound]

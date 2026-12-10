@@ -1,0 +1,13 @@
+0 {'iso': 6, 'typed': 6, 'bags': 145, 'shortBase': 0, 'route': 675, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+1 {'iso': 6, 'typed': 6, 'bags': 40, 'shortBase': 0, 'route': 71, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+2 {'iso': 9, 'typed': 9, 'bags': 57, 'shortBase': 0, 'route': 106, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+3 {'iso': 9, 'typed': 9, 'bags': 9, 'shortBase': 0, 'route': 16, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+4 {'iso': 9, 'typed': 9, 'bags': 9, 'shortBase': 0, 'route': 14, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+5 {'iso': 6, 'typed': 24, 'bags': 107, 'shortBase': 0, 'route': 670, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+6 {'iso': 6, 'typed': 24, 'bags': 36, 'shortBase': 0, 'route': 148, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+7 {'iso': 9, 'typed': 45, 'bags': 28, 'shortBase': 0, 'route': 80, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+8 {'iso': 9, 'typed': 45, 'bags': 0, 'shortBase': 0, 'route': 0, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+9 {'iso': 6, 'typed': 36, 'bags': 16, 'shortBase': 0, 'route': 290, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+10 {'iso': 6, 'typed': 36, 'bags': 8, 'shortBase': 0, 'route': 94, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+11 {'iso': 6, 'typed': 36, 'bags': 0, 'shortBase': 0, 'route': 0, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+12 exact negatives before invisible ordinary completion

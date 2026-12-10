@@ -1,6 +1,6 @@
 # Mathematics manuscript collection
 
-**13 catalogued manuscripts covering 16 result families** *(plus [`preprints/rule129/`](preprints/rule129/) and 22 post-scope Seam B / Seam C preprints under [`preprints/`](preprints/)).*
+**13 catalogued manuscripts covering 16 result families** *(plus [`preprints/rule129/`](preprints/rule129/), the Erdős–Gyárfás doubling-density preprint [`preprints/erdos-gyarfas-doubling-density-December-9-2026/`](preprints/erdos-gyarfas-doubling-density-December-9-2026/), the nested-threshold site-frontier preprint [`preprints/nested-threshold-site-frontier-December-10-2026/`](preprints/nested-threshold-site-frontier-December-10-2026/), and 22 post-scope Seam B / Seam C preprints under [`preprints/`](preprints/)).*
 
 [**Read the overview PDF**](overview.pdf) ([LaTeX source](overview.tex)).
 
@@ -9,6 +9,10 @@ Named Lean statements are checked; not every manuscript claim has an end-to-end 
 Built with **Lean 4.34.1** + **Mathlib v4.34.1**. See [`lean/formalization.yaml`](lean/formalization.yaml) and [`lean/docs/`](lean/docs/) for per-family verification status, Comparator challenges, and axiom dependencies.
 
 The corrected `.tex` sources govern the October 23–24, 2026 changes. The overview, ES identity, ES barrier, `r47-sat184`, sieve-inverse, and absorption-forcing PDFs are historical pre-correction artifacts pending regeneration; see each preprint's `README.md`.
+
+## Formalization-only entry
+
+**018. Matrix exponent, Theorem 2.2 Part 1.** [Lean network construction and sorting upper bound](lean/docs/018.md). This formalizes the known Part 1 construction only; it does not establish the full theorem or an exponent bound.
 
 ## Manuscript map
 
@@ -463,6 +467,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [`preprints/rule129/`](preprints/rule129/) ([PDF](preprints/rule129/paper.pdf), [README](preprints/rule129/README.md)) — formalized under [`lean/Mathproofs/Dynamics/`](lean/Mathproofs/Dynamics/) (`Rule129ClosedForm`, `Rule129Lucas`, `Rule129Digits`, `Rule129MiddleColumn`; comparator [`Rule129MiddleColumn.lean`](lean/ComparatorChallenges/Rule129MiddleColumn.lean)).
 - 22 post-scope Seam B / Seam C OEIS preprints under [`preprints/`](preprints/) (`a186424`, `c018-a189640`, `c037-a203568`, `c042-a191579`, `c047-a317933`, `c049-a372556`, `c050-a266222`, `c051-a266439`, `c052-a266256`, `c053-a266662`, `c054-a266258`, `c055-a266664`, `c056-a266220`, `c057-a266437`, `c085-a294912`, `s001-a392002`, `s003-a385590`, `s006-a363166`, `s010-a401714`, `s012-a401496`, `s017-a401673`, `s019-a381494`), formalized under `lean/Mathproofs/`, `lean/MathProofs/SeamB/`, and `lean/SeamC/`. *(Of the 13 `*Statement.lean` files under `lean/`, 11 are unbuilt `MathProofs/SeamB/*/Statement.lean` stubs excluded from default `lake build`, and 2 are built, sorry-free `SeamC/*/Statement.lean` modules.)*
+- [`preprints/erdos-902-paley67-repair/`](preprints/erdos-902-paley67-repair/) ([PDF](preprints/erdos-902-paley67-repair/paper.pdf), [source](preprints/erdos-902-paley67-repair/paper.tex)) — Erdős #902, local repair obstruction for vertex-deleted Paley 67: **[PROVED]** for every vertex `v`, no tournament obtained from `P₆₇ − v` by at most 20 arc reversals has property `S₄` (`PaleyRepair.headline` in [`lean/MathProofs/Erdos902/PaleyRepair/Main.lean`](lean/MathProofs/Erdos902/PaleyRepair/Main.lean); scope [`lean/docs/erdos-902-paley67-repair.md`](lean/docs/erdos-902-paley67-repair.md)). The global order-66 question is open.
+- [`preprints/nested-threshold-site-frontier-December-10-2026/`](preprints/nested-threshold-site-frontier-December-10-2026/) ([PDF](preprints/nested-threshold-site-frontier-December-10-2026/paper.pdf), [source](preprints/nested-threshold-site-frontier-December-10-2026/paper.tex)) — exact capsule and site frontier for four nested threshold domains (PR #137): **[PROVED]** for `c ≥ 11` disclosed sites and `f` site outages with `2f ≤ c + 1`, no valid placement fits on fewer than `c + 1 + f` sites, and on at most `U ≥ c + 1 + f` sites the least number of capsule positions is `optimum (c + 1) f U` (`NestedThreshold.frontier` in [`lean/MathProofs/NestedThreshold/Main.lean`](lean/MathProofs/NestedThreshold/Main.lean); title instance `c = 63`, `f = 6`: `frontier_63_6`; scope [`lean/docs/nested-threshold-site-frontier.md`](lean/docs/nested-threshold-site-frontier.md)). The step from perfect threshold sharing to the access conditions is a stated modelling step; the pull request's pooled-ramp documents are not covered.
 
 ## Versions and citations
 
