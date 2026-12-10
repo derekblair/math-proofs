@@ -4,6 +4,9 @@ import MathProofs.PosetSharedMiddle.FirstVertex
 import MathProofs.PosetSharedMiddle.Margin
 import MathProofs.PosetSharedMiddle.Balance
 import MathProofs.PosetSharedMiddle.ACPP.Theorem13
+import MathProofs.PosetSharedMiddle.ACPP.CaseA
+import MathProofs.PosetSharedMiddle.ACPP.CaseC
+import MathProofs.PosetSharedMiddle.ACPP.CaseDIneq
 
 /-!
 # PR #318: what Lean proves
@@ -22,9 +25,19 @@ The statements are in `Statement.lean`.
   Cases A and B, and the [BFT95] inequalities (2.1)–(2.2) for Case D), and Lemma 2.3 for
   Case C (`ACPPLemma23`), which ACPP v2 proves in Appendix A by reproducing [BFT95, §6].
 * `headline_of_cited`: `CitedInputs → ACPPLemma23 → Headline`.
+* `headline_of_bft`: `KahnLinial → KSPacking → BFTCaseB → BFTCrossProduct → Headline`. Three
+  of the four statements above are proved from results that their proofs in the literature
+  cite: `ACPPLemma23` from Lemma 2.1 and the packing lemma of Kahn and Saks
+  (`acppLemma23_of_packing`, `ACPP/CaseC.lean`, following ACPP v2, Appendix A and
+  [BFT95, §6]); Case A of `BFTCasesAB` outright (`bftCaseA`, `ACPP/CaseA.lean`,
+  [BFT95, Thm 4.1]); and `BFTCaseDIneq` from [BFT95, Thm 3.2] (`bftCaseDIneq_of_crossProduct`,
+  `ACPP/CaseDIneq.lean`, [BFT95, §5]). The packed-sequence analysis of ACPP v2, Appendix A
+  and [BFT95, §2] is in `ACPP/Packed.lean` and `ACPP/PackedMono.lean`.
 
-`Headline` itself is not proved here, because `CitedInputs` and `ACPPLemma23` are not
-formalized.
+`Headline` itself is not proved here. What remains are four published results that are not
+formalized (`ACPP/Defs.lean`): Lemma 2.1 of ACPP v2 (`KahnLinial`), the packing lemma
+(`KSPacking`), [BFT95, Thm 4.2] for Case B (`BFTCaseB`), and [BFT95, Thm 3.2]
+(`BFTCrossProduct`).
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
 `0 < δ(P) ≤ 1/2` for a non-chain, and `headline_bound_lt_half` shows that the claimed
 bound is below `1/2`.
@@ -50,6 +63,19 @@ theorem headline_of_acppParametric (h : ACPPParametric) : Headline := by
 /-- **PR #318's headline from the results ACPP v2 cites and ACPP v2, Lemma 2.3.** -/
 theorem headline_of_cited (h : CitedInputs) (h23 : ACPPLemma23) : Headline :=
   headline_of_acppParametric (acppParametric_of_cited h h23)
+
+/-- `CitedInputs` from Lemma 2.1, [BFT95, Thm 4.2] (Case B; Case A is `bftCaseA`) and
+[BFT95, Thm 3.2] (from which the Case D inequalities follow, [BFT95, §5]). -/
+theorem citedInputs_of_bft (hKL : KahnLinial) (hB : BFTCaseB) (hX : BFTCrossProduct) :
+    CitedInputs :=
+  ⟨hKL, bftCasesAB_of_caseB hB, bftCaseDIneq_of_crossProduct hX⟩
+
+/-- **PR #318's headline from four published results**: Lemma 2.1 of ACPP v2 (Kahn–Linial),
+the packing lemma of Kahn and Saks ([KS84]; [BFT95, Lems 2.1–2.2]), [BFT95, Thm 4.2] and
+[BFT95, Thm 3.2]. -/
+theorem headline_of_bft (hKL : KahnLinial) (hKS : KSPacking) (hB : BFTCaseB)
+    (hX : BFTCrossProduct) : Headline :=
+  headline_of_cited (citedInputs_of_bft hKL hB hX) (acppLemma23_of_packing hKL hKS)
 
 /-- The bound claimed by the headline is below the universal upper bound `δ(P) ≤ 1/2`
 (`balance_le_half`). -/

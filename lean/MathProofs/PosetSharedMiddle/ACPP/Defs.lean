@@ -1,4 +1,5 @@
 import MathProofs.PosetSharedMiddle.ACPP.Expect
+import MathProofs.PosetSharedMiddle.ACPP.Packed
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Order.Cover
@@ -18,9 +19,9 @@ Enumerations `v : Fin n ≃ α` are numbered from `0`, so `v ⟨i, _⟩` is ACPP
 ## The hypotheses of the formal proof
 
 ACPP v2 cites three results from the literature without proof (`CitedInputs`), and proves
-Lemma 2.3 in its Appendix A by reproducing [BFT95, §6]; Appendix A is not formalized here.
-These four statements are stated as `Prop`s, with the wording ACPP uses, and are the only
-hypotheses of the formal proof of Theorem 1.3:
+Lemma 2.3 in its Appendix A by reproducing [BFT95, §6]. These four statements are stated as
+`Prop`s, with the wording ACPP uses; `acppParametric_of_cited` (`Theorem13.lean`) derives
+Theorem 1.3 from them:
 
 * `KahnLinial` — Lemma 2.1 ([KL91, p. 365], [AK25a, Cor. 5.1(b)]).
 * `BFTCasesAB` — Cases A and B, [BFT95, Thms. 4.1 and 4.2].
@@ -28,8 +29,18 @@ hypotheses of the formal proof of Theorem 1.3:
   except the first inequality of (2.1), `2a₁ + a₂ ≤ S`, which is proved here as `R ≥ 0`
   (`bftR_nonneg` in `CaseD.lean`).
 * `ACPPLemma23` — Lemma 2.3, Case C of [BFT95, §6]; ACPP's Appendix A reproduces the
-  proof of BFT to make the constant `67/242` explicit. It is a hypothesis of its own, next to
-  `CitedInputs`.
+  proof of BFT to make the constant `67/242` explicit.
+
+The last three are proved here from `KahnLinial` and three results that [BFT95] and ACPP's
+Appendix A cite inside their proofs, which are the remaining hypotheses together with
+`KahnLinial` (`headline_of_bft`, `Main.lean`):
+
+* `KSPacking` — the packing lemma of Kahn and Saks ([BFT95, Lems. 2.1–2.2]) in the form of
+  ACPP (A.5). With `KahnLinial` it gives `ACPPLemma23` (`acppLemma23_of_packing`).
+* `BFTCaseB` — Case B, [BFT95, Thm. 4.2]. With Case A, proved here (`bftCaseA`), it gives
+  `BFTCasesAB` (`bftCasesAB_of_caseB`).
+* `BFTCrossProduct` — [BFT95, Thm. 3.2]. It gives (5.5), and with (5.7)–(5.8), proved here,
+  `BFTCaseDIneq` (`bftCaseDIneq_of_crossProduct`).
 
 ## ACPP's own results, stated exactly
 
@@ -157,7 +168,8 @@ def BFTCaseDIneq : Prop :=
 /-- ACPP v2, Lemma 2.3 (Case C of BFT [BFT95, §6]): "Let `(x, y, z)` be a BFT triple whose
 elements are pairwise incomparable. Then `max{δ(P; x, y), δ(P; y, z)} > 67/242`." ACPP v2
 attributes it to BFT and reproduces BFT's proof in Appendix A, from [BFT95, Lems. 2.2, 2.3,
-6.2, (2.9)–(2.10)], [KS84, §3] and Lemma 2.1. Not formalized here. -/
+6.2, (2.9)–(2.10)], [KS84, §3] and Lemma 2.1. Proved here from Lemma 2.1 and the packing
+lemma (`acppLemma23_of_packing`, `CaseC.lean`). -/
 def ACPPLemma23 : Prop :=
   ∀ (β : Type) [PartialOrder β] [Fintype β] (x y z : β), IsBFTTriple x y z → CaseC x y z →
     67 / 242 < max (pairBalance x y) (pairBalance y z)
@@ -167,6 +179,53 @@ does not prove: Lemma 2.1, [BFT95, Thms. 4.1, 4.2] and the Case D inequalities (
 Lemma 2.3 (`ACPPLemma23`), proved in ACPP v2's Appendix A, is a separate hypothesis. -/
 def CitedInputs : Prop :=
   KahnLinial ∧ BFTCasesAB ∧ BFTCaseDIneq
+
+/-! ### Results cited inside the proofs of the cited results
+
+`BFTCasesAB`, `BFTCaseDIneq` and `ACPPLemma23` are proved here (`CaseA.lean`,
+`CaseDIneq.lean`, `CaseC.lean`) from the following three statements of [BFT95] and [KS84],
+together with `KahnLinial`. -/
+
+/-- The packing lemma of Kahn and Saks ([KS84, §3]; [BFT95, Lemmas 2.1–2.2]), in the form
+ACPP v2 uses in Appendix A, (A.5): "The packing lemma [BFT95, Lem. 2.2] gives
+`h(z) - h(x) ≥ H(p, t) + H(p', t')`", where `p = P[f(y) < f(x)]`,
+`t = P[f(x) = f(y) + 1]/p` and `H(q, u)` is the height of the packed pair with parameters
+`(q, u)` (`IsPacked`, `seqHeight`).
+
+[BFT95, Lemma 2.1] says that for incomparable `x, y` the sequences
+`a_i = P[f(y) - f(x) = i]`, `b_i = P[f(x) - f(y) = i]` satisfy (2.1)–(2.6), and their height
+`∑ i (a_i - b_i)` is `h(y) - h(x)`; [BFT95, Lemma 2.2] says that a sequence satisfying
+(2.1)–(2.6) with `∑ b_i = B` and `b_1/B = θ` has height at least that of a packed sequence
+with parameters `B, θ`. We state the composite for posets, as ACPP uses it, rather than
+Lemma 2.2 for sequences: read literally, with (2.5)–(2.6) only for `i ≥ 2` as printed, the
+sequence statement is false (`VERIFY-318.md`, Part III, gives a sequence with `B = 1/4`,
+`b₁/B = 1/2` and height `0 < H(1/4, 1/2) = 47/32`); for the sequences of a poset, (2.6) also
+holds at `i = 1` ([KS84]; [FT93, Thm. 2.4]), which excludes that sequence. Stated for
+`B ≤ 67/242`, the range of ACPP v2, Appendix A ([BFT95] allows `B ≤ 1/3`). -/
+def KSPacking : Prop :=
+  ∀ (β : Type) [PartialOrder β] [Fintype β] (x y : β), Incomp x y →
+    (prob fun L : LinExt β => L.Before y x) ≤ 67 / 242 →
+    ∃ a b : ℕ → ℝ,
+      IsPacked (prob fun L : LinExt β => L.Before y x)
+        ((prob fun L : LinExt β => (L.1 x : ℕ) = L.1 y + 1) /
+          prob fun L : LinExt β => L.Before y x) a b ∧
+      seqHeight a b ≤ height y - height x
+
+/-- [BFT95, Theorem 4.2]: "If Case B holds, then `Prob(x < y) ≤ 2/3`", i.e.
+`P[f(y) < f(x)] ≥ 1/3`. This is the Case B half of `BFTCasesAB`; Case A
+([BFT95, Theorem 4.1]) is proved here (`bftCaseA`, `CaseA.lean`). -/
+def BFTCaseB : Prop :=
+  ∀ (β : Type) [PartialOrder β] [Fintype β] (x y z : β), IsBFTTriple x y z →
+    CaseB x y z → 1 / 3 ≤ prob fun L : LinExt β => L.Before y x
+
+/-- [BFT95, Theorem 3.2], the case `i = j = 1` of the Cross Product Conjecture: "For any
+finite poset `P`, `L(1,1) L(2,2) ≤ L(1,2) L(2,1)`, and therefore
+`p(1,1) p(2,2) ≤ p(1,2) p(2,1)`", for distinct `x, y, z` and
+`p(i, j) = P[f(y) - f(x) = i, f(z) - f(y) = j]` (`bftP`). [BFT95] derive (5.5),
+`4a₁a₃ ≤ a₂²`, from it. -/
+def BFTCrossProduct : Prop :=
+  ∀ (β : Type) [PartialOrder β] [Fintype β] (x y z : β), x ≠ y → x ≠ z → y ≠ z →
+    bftP x y z 1 1 * bftP x y z 2 2 ≤ bftP x y z 1 2 * bftP x y z 2 1
 
 /-! ### ACPP's own results -/
 

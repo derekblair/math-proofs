@@ -121,6 +121,15 @@ theorem prob_congr {E E' : LinExt α → Prop} (h : ∀ L, E L ↔ E' L) : prob 
   have : E = E' := funext fun L => propext (h L)
   rw [this]
 
+/-- The union bound. -/
+theorem prob_or_le (E E' : LinExt α → Prop) :
+    prob (fun L => E L ∨ E' L) ≤ prob E + prob E' := by
+  have h : prob (fun L => E L ∨ E' L) = prob E + prob (fun L => E' L ∧ ¬ E L) := by
+    rw [← prob_or_of_disjoint (E := E) (E' := fun L => E' L ∧ ¬ E L) fun L h => h.2.2 h.1]
+    exact prob_congr fun L => by tauto
+  have := prob_mono (E := fun L => E' L ∧ ¬ E L) (E' := E') fun L h => h.1
+  linarith
+
 /-- The number of elements before `x` in `L` is the position `L.1 x`, numbered from `0`. -/
 theorem card_before_eq (L : LinExt α) (x : α) [DecidablePred fun w => L.Before w x] :
     (Finset.univ.filter fun w => L.Before w x).card = (L.1 x : ℕ) := by

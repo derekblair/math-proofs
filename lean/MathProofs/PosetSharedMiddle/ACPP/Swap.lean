@@ -12,6 +12,9 @@ Two tools used throughout the formalization of ACPP v2:
   ("swapping adjacent incomparable elements gives `p(-1, j) = p(1, j - 1)`") and, implicitly,
   in the proof of Claim 4.3. `prob_eq_of_swap` turns a swap into an equality of
   probabilities.
+* `prob_le_of_swap_next`, `prob_le_of_swap_prev`: swapping an element with its incomparable
+  neighbour, chosen afresh in each linear extension, is injective, so it bounds probabilities.
+  With `LinExt.exists_incomp_between` this is the proof of [BFT95, Lemma 5.1].
 -/
 
 namespace PosetSharedMiddle
@@ -49,6 +52,14 @@ theorem prob_eq_of_equiv {E E' : LinExt α → Prop}
     (e : {L : LinExt α // E L} ≃ {L : LinExt α // E' L}) : prob E = prob E' := by
   unfold prob
   rw [Nat.card_congr e]
+
+/-- An injection of the linear extensions of `E` into those of `E'` gives `P[E] ≤ P[E']`. -/
+theorem prob_le_of_injective {E E' : LinExt α → Prop}
+    (f : {L : LinExt α // E L} → {L : LinExt α // E' L}) (hf : Function.Injective f) :
+    prob E ≤ prob E' := by
+  unfold prob
+  exact div_le_div_of_nonneg_right (by exact_mod_cast Nat.card_le_card_of_injective f hf)
+    (Nat.cast_nonneg _)
 
 theorem LinExt.ext {L L' : LinExt α} (h : ∀ w, L.1 w = L'.1 w) : L = L' :=
   Subtype.ext (Equiv.ext h)
@@ -157,6 +168,84 @@ theorem LinExt.swapAdj_val (L : LinExt α) {a b : α} (hab : Incomp a b)
       ∀ w, w ≠ a → w ≠ b → ((L.swapAdj hab hadj).1 w : ℕ) = L.1 w :=
   ⟨by rw [LinExt.swapAdj_apply_left], by rw [LinExt.swapAdj_apply_right],
     fun _ hwa hwb => by rw [LinExt.swapAdj_apply_of_ne L hab hadj hwa hwb]⟩
+
+/-! ### Swaps with a neighbour chosen in each linear extension -/
+
+/-- An adjacent swap of a fixed pair is injective. -/
+theorem LinExt.swapAdj_inj {L L' : LinExt α} {a b : α} (hab : Incomp a b)
+    (hadj : (L.1 b : ℕ) = L.1 a + 1) (hadj' : (L'.1 b : ℕ) = L'.1 a + 1)
+    (h : L.swapAdj hab hadj = L'.swapAdj hab hadj') : L = L' := by
+  classical
+  refine LinExt.ext fun u => ?_
+  have := congrArg (fun M : LinExt α => M.1 (Equiv.swap a b u)) h
+  simpa only [LinExt.swapAdj_apply, Equiv.swap_apply_self] using this
+
+/-- Swapping `a` with the element just after it: the result determines the extension, since
+that element is the one just before `a` afterwards. -/
+theorem LinExt.eq_of_swapAdj_eq_left {L L' : LinExt α} {a b b' : α} (hab : Incomp a b)
+    (hab' : Incomp a b') (hadj : (L.1 b : ℕ) = L.1 a + 1) (hadj' : (L'.1 b' : ℕ) = L'.1 a + 1)
+    (h : L.swapAdj hab hadj = L'.swapAdj hab' hadj') : L = L' := by
+  obtain ⟨h1, h2, -⟩ := L.swapAdj_val hab hadj
+  obtain ⟨h1', h2', -⟩ := L'.swapAdj_val hab' hadj'
+  rw [h] at h1 h2
+  obtain rfl : b = b' := (L'.swapAdj hab' hadj').1.injective (Fin.ext (by omega))
+  exact LinExt.swapAdj_inj hab hadj hadj' h
+
+/-- Swapping `b` with the element just before it: the result determines the extension, since
+that element is the one just after `b` afterwards. -/
+theorem LinExt.eq_of_swapAdj_eq_right {L L' : LinExt α} {a a' b : α} (hab : Incomp a b)
+    (hab' : Incomp a' b) (hadj : (L.1 b : ℕ) = L.1 a + 1) (hadj' : (L'.1 b : ℕ) = L'.1 a' + 1)
+    (h : L.swapAdj hab hadj = L'.swapAdj hab' hadj') : L = L' := by
+  obtain ⟨h1, h2, -⟩ := L.swapAdj_val hab hadj
+  obtain ⟨h1', h2', -⟩ := L'.swapAdj_val hab' hadj'
+  rw [h] at h1 h2
+  obtain rfl : a = a' := (L'.swapAdj hab' hadj').1.injective (Fin.ext (by omega))
+  exact LinExt.swapAdj_inj hab hadj hadj' h
+
+/-- If every swap of `a` with an incomparable element just after it maps `E` into `E'`, then
+the extensions of `E` in which such a swap is possible are at most as likely as `E'`. -/
+theorem prob_le_of_swap_next {a : α} {E E' : LinExt α → Prop}
+    (h : ∀ (L : LinExt α) (w : α) (haw : Incomp a w) (hadj : (L.1 w : ℕ) = L.1 a + 1),
+      E L → E' (L.swapAdj haw hadj)) :
+    prob (fun L => E L ∧ ∃ w, Incomp a w ∧ (L.1 w : ℕ) = L.1 a + 1) ≤ prob E' :=
+  prob_le_of_injective
+    (fun L => ⟨L.1.swapAdj L.2.2.choose_spec.1 L.2.2.choose_spec.2, h _ _ _ _ L.2.1⟩)
+    fun L L' hLL => Subtype.ext (LinExt.eq_of_swapAdj_eq_left L.2.2.choose_spec.1
+      L'.2.2.choose_spec.1 L.2.2.choose_spec.2 L'.2.2.choose_spec.2 (congrArg Subtype.val hLL))
+
+/-- If every swap of `b` with an incomparable element just before it maps `E` into `E'`, then
+the extensions of `E` in which such a swap is possible are at most as likely as `E'`. -/
+theorem prob_le_of_swap_prev {b : α} {E E' : LinExt α → Prop}
+    (h : ∀ (L : LinExt α) (w : α) (hwb : Incomp w b) (hadj : (L.1 b : ℕ) = L.1 w + 1),
+      E L → E' (L.swapAdj hwb hadj)) :
+    prob (fun L => E L ∧ ∃ w, Incomp w b ∧ (L.1 b : ℕ) = L.1 w + 1) ≤ prob E' :=
+  prob_le_of_injective
+    (fun L => ⟨L.1.swapAdj L.2.2.choose_spec.1 L.2.2.choose_spec.2, h _ _ _ _ L.2.1⟩)
+    fun L L' hLL => Subtype.ext (LinExt.eq_of_swapAdj_eq_right L.2.2.choose_spec.1
+      L'.2.2.choose_spec.1 L.2.2.choose_spec.2 L'.2.2.choose_spec.2 (congrArg Subtype.val hLL))
+
+/-- [BFT95, proof of Lemma 5.1]: if `b` comes two places after `a` and `a ≰ b`, the element
+`w` between them is incomparable to `a`, or else `a < w` and `w` is incomparable to `b`. -/
+theorem LinExt.exists_incomp_between (L : LinExt α) {a b : α} (hab : ¬ a ≤ b)
+    (h : (L.1 b : ℕ) = L.1 a + 2) :
+    (∃ w, Incomp a w ∧ (L.1 w : ℕ) = L.1 a + 1) ∨
+      ∃ w, Incomp w b ∧ (L.1 b : ℕ) = L.1 w + 1 := by
+  have hlt : (L.1 a : ℕ) + 1 < Fintype.card α := by
+    have := (L.1 b).isLt
+    omega
+  set w := L.1.symm ⟨L.1 a + 1, hlt⟩ with hwdef
+  have hw : (L.1 w : ℕ) = L.1 a + 1 := by rw [hwdef, Equiv.apply_symm_apply]
+  by_cases haw : Incomp a w
+  · exact Or.inl ⟨w, haw, hw⟩
+  · have hwa : ¬ w ≤ a := fun hle => by
+      have : (L.1 w : ℕ) ≤ L.1 a := L.2.monotone hle
+      omega
+    have haw' : a ≤ w := by
+      by_contra hn
+      exact haw ⟨hn, hwa⟩
+    refine Or.inr ⟨w, ⟨fun hwb => hab (haw'.trans hwb), fun hbw => ?_⟩, by omega⟩
+    have : (L.1 b : ℕ) ≤ L.1 w := L.2.monotone hbw
+    omega
 
 /-- In a two-element poset with incomparable elements, `δ(P; a, b) = 1/2`. -/
 theorem pairBalance_eq_half_of_card_two (hcard : Fintype.card α = 2) {a b : α}
