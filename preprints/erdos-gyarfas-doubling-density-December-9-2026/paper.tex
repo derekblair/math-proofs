@@ -24,10 +24,10 @@
 \newcommand{\Sh}{\mathrm{Sh}}
 \newcommand{\cls}{\mathcal{C}}
 \title{Minimal Erd\H{o}s--Gy\'arf\'as counterexamples:\\
-Lean-checked components and a computer-assisted\\ cubic-vertex bound}
+Lean-checked components and a\\ Lean-verified cubic-vertex bound}
 \author{}
-\date{Draft, 9 December 2026}
-\hypersetup{pdftitle={Minimal Erdos-Gyarfas counterexamples: Lean-checked components and a computer-assisted cubic-vertex bound}}
+\date{Draft, 9 December 2026; revised 10 December 2026}
+\hypersetup{pdftitle={Minimal Erdos-Gyarfas counterexamples: Lean-checked components and a Lean-verified cubic-vertex bound}}
 \begin{document}
 \maketitle
 
@@ -48,15 +48,16 @@ quotients of index at most~$16$,
 and prove a collection of finite and arithmetic lemmas. All of them
 compile from source on Lean~4.35.0. The only axioms they use are
 \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
-Part~II gives the pull request's title result with its proof outline:
-a counterexample of minimum order, and then minimum size, with
-$n\ge 54$ vertices has at least $(2n+9)/3$ vertices of degree three.
-Ducoffe and Dumitru proved $(2n+3)/3$. This result is computer-assisted.
-It rests on lemmas of Ducoffe and Dumitru, on an order-quotient argument
-given in writing, and on five exhaustive searches, which we re-ran with
-identical node counts. It is \emph{not} formalized in Lean, and no Lean
-theorem of Part~I implies it. Nothing here proves or refutes the
-conjecture.
+Part~II proves the pull request's title result in Lean: a
+counterexample of minimum order, and then minimum size, with $n\ge 54$
+vertices has at least $(2n+9)/3$ vertices of degree three. Ducoffe and
+Dumitru proved $(2n+3)/3$. The Lean proof includes the lemmas of
+Ducoffe and Dumitru that it uses. In place of the pull request's
+exhaustive searches it uses certificates, and the Lean kernel checks
+every entry of them. It therefore depends neither on the search programs
+nor on the pull request's order-quotient argument. A high-girth barrier
+from the same dossier remains a written argument and is not formalized.
+Nothing here proves or refutes the conjecture.
 \end{abstract}
 
 \section{Introduction and status of the claims}\label{sec:intro}
@@ -72,14 +73,17 @@ Pull request \#291 (head \lean{efb4be99}) adds a large research dossier
 on minimal counterexamples: $24$ new Lean files, five Lean source chunks,
 one archived Lean file and several search programs. It also makes the
 existing file \path{lean/Mathproofs/Combinatorics.lean} import two of the
-new modules. Its title result is Claim~\ref{cl:main} below.
+new modules. Its title result is Claim~\ref{cl:main} below. The first
+version of this note, at head \lean{287fc8e7}, found that claim only
+computer-assisted. A Lean proof was then added to the pull request in
+\path{lean/MathProofs/ErdosGyarfas/Doubling/}; Part~II describes it.
 Table~\ref{tab:status} lists its main claims and the status we assign to
 each. We use three levels of evidence.
 \begin{description}
 \item[Lean-verified.] Compiled by the Lean kernel from source with the
 repository's pinned toolchain, using standard axioms only
 (Section~\ref{sec:verify}). Sections~\ref{sec:conv}--\ref{sec:finite}
-state these theorems in mathematical notation. The transcriptions are
+and~\ref{sec:count} state these theorems in mathematical notation. The transcriptions are
 ours; the exact Lean text is in the files named, whose SHA-256 digests
 are recorded in \lean{VERIFY-291.md} at the repository root.
 \item[Computer-assisted.] A written argument together with programs on
@@ -97,8 +101,9 @@ verifies nor uses.
 Claim & Location in the pull request & Status in this note\\
 \midrule
 At least $(2n+9)/3$ cubic vertices in a minimal counterexample with
-$n\ge54$; deficit table & \path{research/eg-doubling-density} &
-Computer-assisted, searches re-run (Section~\ref{sec:count}); not Lean\\
+$n\ge54$; deficit table & \path{research/eg-doubling-density};
+\path{lean/MathProofs/ErdosGyarfas/Doubling} &
+Lean (Section~\ref{sec:count})\\
 High-girth strip barrier & \path{research/eg-doubling-density} &
 Written argument; its finite $\mathrm{SL}(2,11)$ fixture re-run; not Lean\\
 Two-separator dichotomy, apex degree, small shores nonbipartite &
@@ -523,77 +528,168 @@ order $61$ and all $254$ at order $63$ (\lean{checked\_order61},
 \end{itemize}
 
 \medskip
-\noindent\textbf{Part II. The cubic-vertex count (computer-assisted, not Lean)}
+\noindent\textbf{Part II. The cubic-vertex count (Lean-verified)}
 
 \section{The cubic-vertex count}\label{sec:count}
 
-Everything in this section is computer-assisted and is not formalized
-in Lean. Source: \path{research/eg-doubling-density/}.
+Everything in this section is a Lean theorem unless it is marked
+otherwise. The Lean source is
+\path{lean/MathProofs/ErdosGyarfas/Doubling/}, in the namespace
+\lean{EGDoubling}. The certificate tools are in
+\path{research/eg-doubling-density/lean-certificate/}.
 
-\subsection{Setting and input from Ducoffe--Dumitru}
+\subsection{Setting}
+\begin{definition}[\lean{LexMinimal}]
+\lean{LexMinimal A xs} holds if \lean{Counterexample A xs} holds and,
+for every type $W$ in the same universe as $V$ and every
+\lean{Counterexample B ys} on $W$, either $|xs|<|ys|$, or $|xs|=|ys|$
+and $A$ has at most as many edges as $B$.
+\end{definition}
+
+Edges are counted by \lean{edgeCount A xs}, which is half the number of
+ordered pairs of adjacent vertices of the roster. A minimal
+counterexample in the sense of~\cite{DD} satisfies \lean{LexMinimal},
+for the reason given for \lean{MinimumOrder} in Section~\ref{sec:conv}.
+
 Let $G$ be a minimal counterexample on $n$ vertices. Let $H$ be the set
-of vertices of degree at least four, $h=|H|$, and $L$ the set of
-vertices of degree three, $\ell=|L|=n-h$. Let $L_i\subseteq L$ consist
-of the vertices with exactly $i$ neighbours in $H$, $\ell_i=|L_i|$, and
-$E=\sum_{x\in H}(\deg x-4)\ge0$. We use the following facts
-from~\cite{DD}.
+of vertices of degree at least four (\lean{heavy}), $h=|H|$, and $L$ the
+set of vertices of degree three (\lean{cubic}), $\ell=|L|=n-h$
+(\lean{card\_heavy\_add\_cubic}). Let $L_i\subseteq L$ consist of the
+vertices with exactly $i$ neighbours in $H$, $\ell_i=|L_i|$
+(\lean{ell0}, \lean{ell2}), and $E=\sum_{x\in H}(\deg x-4)\ge0$
+(\lean{excess}).
+
+\subsection{Input from Ducoffe--Dumitru}
+The facts below are proved in~\cite{DD}. The Lean proofs are ours.
+Each deletes an edge or a vertex, or passes to a subgraph of $M$, and
+compares the result with minimality.
 \begin{itemize}
-\item[(F1)] $H$ is independent~\cite[Lemma~3.2(1)]{DD}.
-\item[(F2)] Every vertex of $L$ has a neighbour in
-$L$~\cite[Lemma~3.2(2)]{DD}, so it has at most two neighbours in $H$
-and $L=L_0\cup L_1\cup L_2$ (as used in the proof
-of~\cite[Proposition~3.4]{DD}).
-\item[(F3)] \cite[Lemma~3.5]{DD} Let $M$ be the multigraph on $H$ with
-one edge $xy$ for each $v\in L_2$ with $N(v)\cap H=\{x,y\}$. Then $M$
-is simple, has no cycle of length $2^k$ for any $k\ge1$, and is
-$2$-degenerate; moreover $|E(M)|=\ell_2\le 2h-3$ when $h\ge2$.
+\item[(F1)] $H$ is independent~\cite[Lemma~3.2(1)]{DD}
+(\lean{heavy\_indep}).
+\item[(F2)] Every vertex has a neighbour outside
+$H$~\cite[Lemma~3.2(2)]{DD} (\lean{exists\_light\_nbr}). So a vertex of
+$L$ has at most two neighbours in $H$ (\lean{heavyNbrs\_le\_two}), and
+$L=L_0\cup L_1\cup L_2$.
+\item[(F3)] \cite[Lemma~3.5]{DD} Let $M$ be the graph on $H$ in which
+distinct $x,y$ are adjacent when they have a common neighbour
+(\lean{Mg}). A cycle of length $m$ in $M$ yields a cycle of length $2m$
+in $G$ (\lean{Mg\_cycle\_lift}). Hence $M$ has no cycle of length
+$2^{k}$ for any $k\ge2$ (\lean{Mg\_noDyadic}). Moreover $M$ is
+$2$-degenerate: every nonempty set $T\subseteq H$ contains a vertex with
+at most two neighbours in $T$ (\lean{Mg\_degenerate}). Otherwise $M$
+restricted to $T$ would be a counterexample with fewer vertices
+than~$G$.
 \end{itemize}
 
-\subsection{An exact identity}
-By (F1) every edge at a vertex of $H$ ends in $L$, so counting these
-edges gives $4h+E=\ell_1+2\ell_2$. Hence
-$\ell=\ell_0+\ell_1+\ell_2=\ell_0+4h+E-\ell_2$, that is,
+\subsection{The counting identity}
+By (F1) every edge at a vertex of $H$ ends in $L$. Counting these edges
+gives $4h+E=\ell_1+2\ell_2$ (\lean{sum\_heavyNbrs},
+\lean{sum\_deg\_heavy}, \lean{cubic\_identity}). Hence
+$\ell=\ell_0+\ell_1+\ell_2=\ell_0+4h+E-\ell_2$. Distinct vertices of
+$L_2$ have distinct pairs of neighbours in $H$, since $G$ has no
+$4$-cycle, and each such pair is an edge of $M$. So $\ell_2\le|E(M)|$
+(\lean{two\_ell2\_le\_arcs}), and
 \begin{equation}\label{eq:id}
-\ell-2h=\ell_0+E+\delta(M),\qquad \delta(M)=2h-|E(M)|.
+\ell-2h\ \ge\ \ell_0+E+\delta(M),\qquad \delta(M)=2h-|E(M)|.
 \end{equation}
-For $h\ge2$, (F3) gives $\delta(M)\ge3$, so $\ell\ge 2h+3$; with
-$\ell=n-h$ this is $\ell\ge(2n+3)/3$.
+(Equality holds, but only the inequality is formalized and used.) For
+$h\ge2$, a $2$-degenerate graph on $h$ vertices has at most $2h-3$
+edges. So $\ell\ge 2h+3+\ell_0+E$ and $3\ell\ge 2n+3$
+(\lean{cubic\_lower\_two}, \lean{cubic\_count\_two}, from the case
+$(k,D)=(2,2)$ below).
 
 \subsection{Deficits of $2$-degenerate $C_4$- and $C_8$-free graphs}
 Let $\cls$ be the class of finite simple $2$-degenerate graphs with no
 cycle of length $4$ or $8$. For $M\in\cls$ on $h$ vertices put
 $\delta(M)=2h-|E(M)|$.
 
-\begin{claim}[computer-assisted]\label{cl:excl}
-For each $(k,D)\in\{(6,4),(9,5),(11,6),(14,7),(16,8)\}$, every graph in
-$\cls$ with at least $k$ vertices satisfies $\delta\ge D+1$.
+\begin{claim}[\lean{claim\_excl}, \lean{claim\_excl\_two}]\label{cl:excl}
+Let $(k,D)$ be one of $(6,4)$, $(9,5)$, $(11,6)$, $(14,7)$ and
+$(16,8)$. Every graph in $\cls$ with at least $k$ vertices satisfies
+$\delta\ge D+1$. The same holds for $(k,D)=(2,2)$.
 \end{claim}
 
-\emph{Reduction to finite searches.} A $2$-degenerate graph has an
-ordering $v_1,\dots,v_h$ in which each $v_j$ has $e_j\le2$ neighbours
-among $v_1,\dots,v_{j-1}$. Then $\delta=\sum_j(2-e_j)$, and the partial
-sums are nondecreasing. The first $k$ vertices induce a graph in $\cls$,
-with the same kind of ordering, whose deficit is at most $\delta$. So it
-suffices to show that no $k$-vertex graph in $\cls$ has such an ordering
-with deficit at most $D$. A new vertex with two earlier neighbours $a,b$
-closes a $4$-cycle or an $8$-cycle exactly when the current graph has an
-$a$--$b$ path of length $2$ or $6$. With fewer earlier neighbours it
-closes no cycle. The programs enumerate all orderings, inserting
-vertices with two, one or no earlier neighbours (deficit increments
-$0,1,2$), and prune when the running deficit exceeds $D$ or a $4$- or
-$8$-cycle appears.
+In Lean the graph is a symmetric irreflexive relation $B$ on a type,
+with a duplicate-free list $ys$ of $|ys|\ge k$ vertices. $B$ is assumed
+$2$-degenerate on every finite vertex set, with no $4$- or $8$-cycle.
+The conclusion is $2|ys|-|E|\ge D+1$, where $|E|$ counts the edges of
+$B$ between vertices of $ys$.
 
-\emph{Order quotient.} Among the valid orderings of a fixed graph,
-choose one whose sequence of earlier-neighbour masks is lexicographically
-minimal, comparing masks as unsigned integers. If $v_j$ and $v_{j+1}$
-are nonadjacent, swapping them gives another valid ordering. The masks
-at positions $j$ and $j+1$ are exchanged, since neither uses the other
-vertex, and earlier masks are unchanged. Hence in the minimal ordering
-every such nonadjacent consecutive pair has nondecreasing masks.
+\emph{Reduction to ordered graphs.} A $2$-degenerate graph has an
+ordering $v_0,\dots,v_{h-1}$ in which each $v_j$ has $e_j\le2$ neighbours
+among $v_0,\dots,v_{j-1}$ (\lean{degenerate\_order}). Then
+$\delta=\sum_j(2-e_j)$, and the partial sums are nondecreasing. The first
+$k$ vertices give an \emph{ordered graph} on $\{0,\dots,k-1\}$: a
+symmetric irreflexive relation in which every vertex has at most two
+smaller neighbours (\lean{Valid}). It has no $4$- or $8$-cycle
+(\lean{CFree}, \lean{cycle\_transfer}), and its deficit
+$\sum_{j<k}(2-e_j)$ (\lean{deficit}) is at most $\delta$. It is
+therefore enough to show that every such ordered graph on $k$ vertices
+has deficit greater than $D$ (\lean{arcs\_bound\_of\_deficit}). For the
+pairs above this is \lean{K6D4.bound}, \lean{K9D5.bound},
+\lean{K11D6.bound}, \lean{K14D7.bound}, \lean{K16D8.bound} and
+\lean{K2D2.bound}.
+
+\emph{Certificates.} The six bounds are proved by evaluation in the Lean
+kernel. For $j=0,\dots,k$ the program \lean{gen.cc} lists a set $R_j$ of
+representatives, one for each isomorphism class of $C_4$- and
+$C_8$-free ordered graphs on $j$ vertices with deficit at most $D$.
+Vertex $j$ is attached to two, one or no earlier vertices. The last two
+options cost $1$ and $2$, and they are used only while the deficit stays
+at most $D$. For every representative and every attachment, the
+certificate records one of three things:
+\begin{itemize}
+\item the two new neighbours have a common neighbour, so a $4$-cycle
+closes;
+\item a path of length $6$ joins them, listed explicitly, so an
+$8$-cycle closes;
+\item the index of a representative in $R_{j+1}$, with a relabelling
+that embeds it in the extended graph with the same deficit.
+\end{itemize}
+The Boolean function \lean{Cert.groupOK} re-checks the records of eight
+representatives at a time. Theorems named
+\lean{chk}$j$\lean{\_}$c$ evaluate it with \lean{decide +kernel}.
+
+The invariant \lean{Covered} says: every $C_4$- and $C_8$-free ordered
+graph on $j$ vertices with deficit at most $D$ contains a relabelled
+representative with the same deficit. \lean{covered\_step} proves that
+a level whose checks pass carries \lean{Covered} from $j$ to $j+1$.
+Since $R_k$ is empty, no such graph exists on $k$ vertices
+(\lean{covered\_final}).
+
+So the generator is not trusted: a wrong record makes a kernel
+evaluation return \lean{false}. The certificates cover all orderings,
+so the order-quotient argument of the pull request is not used.
+Table~\ref{tab:cert} gives the sizes of the certificates.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+$(k,D)$ & representatives & $8$-cycle paths & embeddings &
+$4$-cycle skips & build (s)\\
+\midrule
+$(2,2)$ & $2$ & $0$ & $1$ & $0$ & $0.8$\\
+$(6,4)$ & $8$ & $0$ & $13$ & $19$ & $0.9$\\
+$(9,5)$ & $27$ & $25$ & $80$ & $225$ & $0.9$\\
+$(11,6)$ & $136$ & $714$ & $608$ & $2{,}255$ & $1.6$\\
+$(14,7)$ & $1{,}025$ & $14{,}220$ & $5{,}427$ & $25{,}694$ & $13.5$\\
+$(16,8)$ & $9{,}383$ & $244{,}648$ & $56{,}089$ & $306{,}382$ & $193.7$\\
+\bottomrule
+\end{tabular}
+\caption{The certificates of Claim~\ref{cl:excl}. Representatives are
+summed over all levels. The last column is the wall time to compile the
+certificate modules on the verification machine; it is mostly kernel
+evaluation.}
+\label{tab:cert}
+\end{table}
+
+\emph{The pull request's searches (not used by the Lean proof).} The
+pull request supported Claim~\ref{cl:excl} with search programs. Three
+of them restrict the enumeration by a written order-quotient argument:
 \lean{count\_ordered.cc}, \lean{count\_midpoint.cc} and
-\lean{replay.py} restrict the enumeration to orderings with this
-property; \lean{count.cc} does not. The cases $(14,7)$ and $(16,8)$
-therefore depend on this written argument.
+\lean{replay.py}. The first version of this note re-ran them
+(Table~\ref{tab:runs}).
 
 \begin{table}[ht]
 \centering\small
@@ -609,40 +705,48 @@ $(14,7)$ & --- & exhausted & exhausted & exhausted\\
 $(16,8)$ & --- & exhausted & exhausted & ---\\
 \bottomrule
 \end{tabular}
-\caption{Searches re-run for this note. Every run reported
-``exhausted''. Where two programs ran the same case with the order
-quotient, their node counts per depth agree; at $(16,8)$ both C++
-oracles visit $36{,}137{,}117$ nodes.}
+\caption{The pull request's searches, re-run for the first version of
+this note. Every run reported ``exhausted''. Where two programs ran the
+same case with the order quotient, their node counts per depth agree. At
+$(16,8)$ both C++ oracles visit $36{,}137{,}117$ nodes.}
 \label{tab:runs}
 \end{table}
 
 \subsection{The bound}
-\begin{claim}[title result of pull request \#291; computer-assisted, not
-Lean]\label{cl:main}
+\begin{claim}[title result of pull request \#291;
+\lean{deficit\_table}, \lean{cubic\_count}]\label{cl:main}
 Let $G$ be a minimal counterexample, with the notation above. Put
 $d(h)=5$ for $6\le h\le8$, $6$ for $h\in\{9,10\}$, $7$ for
-$11\le h\le13$, $8$ for $h\in\{14,15\}$ and $9$ for $h\ge16$. Then
-$\ell\ge 2h+d(h)+\ell_0+E$ for every $h\ge6$. In particular, if
-$n\ge54$, then $G$ has at least $(2n+9)/3$ vertices of degree three.
+$11\le h\le13$, $8$ for $h\in\{14,15\}$ and $9$ for $h\ge16$
+(\lean{dTable}). Then $\ell\ge 2h+d(h)+\ell_0+E$ for every $h\ge6$. In
+particular, if $n\ge54$, then $G$ has at least $(2n+9)/3$ vertices of
+degree three.
 \end{claim}
 
-\begin{proof}[Proof, assuming (F1)--(F3) and Claim~\ref{cl:excl}]
-By (F3), $M\in\cls$: it is simple and $2$-degenerate, and $4=2^2$ and
-$8=2^3$. It has $h$ vertices, so Claim~\ref{cl:excl} gives
+In Lean, $G$ is given by \lean{hm : LexMinimal A xs} and $h$ is
+\lean{(heavy A xs).card}. Then \lean{deficit\_table} states that
+\lean{2 * h + dTable h + ell0 A xs + excess A xs}~$\le$~\lean{(cubic A xs).card}
+when $6\le h$. Similarly \lean{cubic\_count} states that
+\lean{2 * xs.length + 9}~$\le$~\lean{3 * (cubic A xs).card} when
+\lean{54 <= xs.length}.
+
+\begin{proof}
+By (F3), $M\in\cls$, because $M$ is simple and $2$-degenerate, and
+$4=2^2$ and $8=2^3$. It has $h$ vertices, so Claim~\ref{cl:excl} gives
 $\delta(M)\ge d(h)$ for $h\ge6$, and \eqref{eq:id} gives the first
-statement. If $h\ge16$, then $\ell\ge2h+9$ and $h=n-\ell$ give
-$3\ell\ge2n+9$. If $h\le15$, then $n\ge54\ge3h+9$, so
-$3\ell=3n-3h\ge2n+9$.
+statement (\lean{cubic\_lower\_of\_bound}). If $h\ge16$, then
+$\ell\ge2h+9$ and $h=n-\ell$ give $3\ell\ge2n+9$. If $h\le15$, then
+$n\ge54\ge3h+9$, so $3\ell=3n-3h\ge2n+9$.
 \end{proof}
 
 The pull request also supplies five graphs in $\cls$ with $8,10,13,15$
 and $21$ vertices and deficits $5,6,7,8$ and $9$. Prefixes of their
 orderings realize $\delta=d(h)$ for every $6\le h\le21$, and \lean{replay.py}
-checks them literally. So within $\cls$ the values $d(h)$ cannot be
-improved for $6\le h\le21$. These graphs do not have minimum degree
+checks them literally; this check is not formalized in Lean. So within
+$\cls$ the values $d(h)$ cannot be improved for $6\le h\le21$. These graphs do not have minimum degree
 three and say nothing about whether counterexamples exist.
 
-\subsection{A barrier}
+\subsection{A barrier (not Lean)}
 The dossier also argues in writing that, for every $R$, $2$-degenerate
 graphs of girth greater than $R$ with bounded deficit exist on all
 sufficiently large numbers of vertices. They are level strips over a $4$-regular Cayley
@@ -663,8 +767,8 @@ All commands, exit codes, log excerpts and digests are recorded in
 
 \emph{Toolchain.} Lean \lean{leanprover/lean4:v4.35.0}, as pinned by
 \path{lean/lean-toolchain}; Mathlib revision \lean{56a00585} from
-\path{lean/lake-manifest.json}, used only by
-\lean{ErdosGyarfasNearGirth}. Nothing was installed or upgraded.
+\path{lean/lake-manifest.json}, used by \lean{ErdosGyarfasNearGirth}
+and by the modules of Part~II. Nothing was installed or upgraded.
 
 \emph{Builds.} Each Lean file of the pull request was compiled from
 source by the pinned \lean{lean} binary into empty output directories,
@@ -675,6 +779,17 @@ concatenated as in \lean{REPLAY-LEAN.sh}, and the archived
 \lean{StaticTransfer.lean}. Every compilation exited with status $0$.
 The only diagnostics were linter and deprecation warnings.
 
+\emph{Builds of Part~II.} The following were compiled from source in
+dependency order, one at a time, into an empty output directory: the
+$20$ modules under \path{lean/MathProofs/ErdosGyarfas/Doubling/}, the
+umbrella \lean{MathProofs.ErdosGyarfas.Doubling}, and the six other
+\lean{MathProofs.ErdosGyarfas} modules. Every compilation exited with
+status~$0$, and the new modules gave no warnings. The $27$
+compilations took $227$~seconds in all. The longest was
+\lean{K16D8.L12}, at $49$~seconds, and none used more than $3.4$~GiB of
+memory. The certificates are checked by \lean{decide +kernel}, not by
+\lean{native\_decide}.
+
 \emph{Axioms.} The $126$ \lean{\#print axioms} lines in these sources
 report subsets of $\{$\lean{propext}, \lean{Classical.choice},
 \lean{Quot.sound}$\}$. Some theorems use none, for example
@@ -682,12 +797,18 @@ report subsets of $\{$\lean{propext}, \lean{Classical.choice},
 and \lean{moore\_exceeds\_selected\_order}. An independent audit applied
 \lean{Lean.collectAxioms} to every constant of every module. It found
 no \lean{axiom} declarations and no constant depending on any other
-axiom.
+axiom. The $30$ \lean{\#print axioms} lines of the Part~II modules
+include \lean{cubic\_count}, \lean{deficit\_table}, \lean{claim\_excl}
+and the six \lean{bound} theorems. Each reports $\{$\lean{propext},
+\lean{Classical.choice}, \lean{Quot.sound}$\}$, except
+\lean{cycle\_of\_seq}, which uses only \lean{propext} and
+\lean{Quot.sound}.
 
 \emph{Source scan.} No occurrence of \lean{sorry}, \lean{admit},
 \lean{native\_decide}, \lean{axiom} declarations, \lean{unsafe},
 \lean{implemented\_by}, \lean{extern}, \lean{opaque} or custom
-elaborators in the $31$ Lean sources involved.
+elaborators in the $31$ Lean sources of the first version or in the
+$21$ new sources of Part~II.
 
 \emph{Kernel replay.} \lean{leanchecker -{}-fresh} from the same toolchain
 re-checked from scratch each of the $25$ modules that do not import
@@ -696,6 +817,9 @@ names were checked as byte-identical copies under plain module names.
 The Mathlib-importing modules were replayed without \lean{-{}-fresh}; the
 root \lean{Mathproofs.Combinatorics} itself, which declares no
 constants, exceeded a $24$~GB memory cap and was not replayed.
+For Part~II, \lean{leanchecker} without \lean{-{}-fresh} replayed the
+$20$ modules that declare constants, including every certificate
+evaluation; all runs exited with status~$0$.
 
 \emph{Searches.}\label{sec:replay} The three C++ programs were compiled
 with \lean{g++ -O3 -std=c++20} (GCC 16.2.1) after their SHA-256
@@ -709,23 +833,29 @@ The largest case, \lean{./count\_ordered 16 8}, took $40$ seconds.
 \section{Scope and limitations}
 
 \begin{itemize}
-\item Claim~\ref{cl:main} is not a Lean theorem. Its proof uses
-results of~\cite{DD} that are not formalized, the written
-order-quotient argument and unverified search programs.
+\item Claim~\ref{cl:main} is a Lean theorem about \lean{LexMinimal}.
+That a minimal counterexample in the sense of~\cite{DD} satisfies
+\lean{LexMinimal} is the remark of Section~\ref{sec:conv}, which is not
+formalized. Nothing here asserts that a counterexample exists.
+\item The following are not formalized: the tightness of $d(h)$ for
+$6\le h\le21$; the barrier of Section~\ref{sec:count}; and the pull
+request's search programs and order-quotient argument. The Lean proof
+does not use any of them.
 \item The Lean theorems of Part~I are components. They do not prove the
-conjecture, Claim~\ref{cl:main}, the toroidal three-port theorem or any
-order exclusion listed in Table~\ref{tab:status}. Sections~\ref{sec:torus}
+conjecture, the toroidal three-port theorem or any order exclusion
+listed in Table~\ref{tab:status}. Sections~\ref{sec:torus}
 and~\ref{sec:finite} are finite or arithmetic facts whose link to graphs
 is argued only in the dossiers.
-\item \lean{MinimumOrder} is minimality of order within one universe;
-the theorems of Section~\ref{sec:minorder} assume nothing about edge
-minimality.
+\item \lean{MinimumOrder} and \lean{LexMinimal} are minimality within
+one universe. The theorems of Section~\ref{sec:minorder} assume nothing
+about edge minimality.
 \item The repository's continuous integration builds the default
-\lean{mathproofs} target. That target imports \lean{ErdosGyarfasNearGirth}
-and \lean{ErdosGyarfasFiniteTurns} but not the six
-\lean{MathProofs/ErdosGyarfas} modules, and no research file. Those
-were built only by the separate commands recorded in
-\lean{VERIFY-291.md}.
+\lean{mathproofs} target. In the first version its root imported
+\lean{ErdosGyarfasNearGirth} and \lean{ErdosGyarfasFiniteTurns}, but
+not the six \lean{MathProofs.ErdosGyarfas} modules. The root
+\path{lean/Mathproofs.lean} now also imports those six modules and the
+umbrella \lean{MathProofs.ErdosGyarfas.Doubling}, so the integration
+builds all of them. It builds no research file.
 \item No priority or novelty claim is made, and the pull request makes
 none.
 \end{itemize}

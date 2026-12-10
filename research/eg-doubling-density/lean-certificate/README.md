@@ -67,7 +67,7 @@ ordered graph on `K` vertices has deficit greater than `D`. Its name is
   `Doubling/K16D8/{Reps,Low,L10,…,L15}.lean` plus the assembly
   `Doubling/K16D8.lean`. Each theorem `chk<j>_<c>` evaluates `groupOK` on 32
   groups of eight representatives. Together with `set_option Elab.async false`,
-  this keeps every module build under 3.5 GB; the largest level takes under a
+  this keeps every module build under 3.5 GiB; the largest level takes under a
   minute (`VERIFY-291.md`, section 0.4).
 
 ## Regenerating

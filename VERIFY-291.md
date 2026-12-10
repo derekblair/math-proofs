@@ -1,5 +1,492 @@
 # PR #291 verification: Strengthen the minimum cubic-vertex count for Erdos-Gyarfas
 
+**Verdict history.**
+
+| Date | Lane | Verdict |
+|---|---|---|
+| 2026-12-10 | math-formalize-291 (this update, section 0) | **PASS (headline Lean-verified)**. `EGDoubling.cubic_count` and `EGDoubling.deficit_table` state and prove the title bound and the deficit table. They compile from source and use standard axioms only. |
+| 2026-12-09/10 | math-verify-291 (sections 1–10, unchanged) | **FAIL (headline)**. The title bound had no Lean statement. All Lean components passed. |
+
+The headline is now a Lean theorem. Every lexicographically minimal
+Erdős–Gyárfás counterexample (`LexMinimal`) on n ≥ 54 vertices has at least
+(2n+9)/3 cubic vertices (`cubic_count`, stated as `2 * n + 9 ≤ 3 * ℓ`). For
+every h ≥ 6, ℓ ≥ 2h + d(h) + ℓ₀ + E (`deficit_table`). Both depend only on
+`propext`, `Classical.choice` and `Quot.sound`. No source involved contains
+`sorry`, `admit`, `native_decide` or an `axiom` declaration.
+
+The proof does not assume the external inputs:
+
+- Ducoffe–Dumitru Lemmas 3.2 and 3.5 are proved theorems.
+- The order-quotient argument is not needed, because the certificates cover
+  every ordering.
+- The exhaustive searches are replaced by certificates that the kernel
+  checks with `decide +kernel`. The generator that produces them is not
+  trusted.
+
+The paper now states exactly this.
+
+**Not formalized, and not part of the headline:**
+
+- Barrier H2, the high-girth level strips over 4-regular Cayley graphs. It
+  remains a written argument with a finite `replay.py` fixture.
+- The tightness of d(h) for 6 ≤ h ≤ 21, witnessed by five graphs that
+  `replay.py` checks.
+
+## 0. Formalization of the headline (math-formalize-291, 2026-12-10)
+
+Lane math-formalize-291 on bakkie, worktree
+`~/projects/math/math-proofs/worktrees/math-verify-291`, branch
+`peter/eg-doubling-density-20261204`. The lane started from head `287fc8e77`,
+re-confirmed with `git fetch` to equal the remote branch. It made no merge, no
+un-draft and no PR comment.
+
+### 0.1 Lean statements of the headline
+
+File `lean/MathProofs/ErdosGyarfas/Doubling/Main.lean`, namespace
+`EGDoubling`:
+
+```lean
+variable {V : Type u} {A : V → V → Prop} {xs : List V}
+
+/-- The table `d(h)` of Claim cl:main (used for `h ≥ 6`). -/
+def dTable (h : ℕ) : ℕ :=
+  if h ≤ 8 then 5 else if h ≤ 10 then 6 else if h ≤ 13 then 7 else if h ≤ 15 then 8 else 9
+
+/-- Claim cl:main, first part: `ℓ ≥ 2h + d(h) + ℓ₀ + E` for every `h ≥ 6`. -/
+theorem deficit_table (hm : LexMinimal A xs) (h6 : 6 ≤ (heavy A xs).card) :
+    2 * (heavy A xs).card + dTable (heavy A xs).card + ell0 A xs + excess A xs ≤
+      (cubic A xs).card := …
+
+/-- Claim cl:main, second part: a minimal counterexample on `n ≥ 54` vertices
+has at least `(2n+9)/3` vertices of degree three. -/
+theorem cubic_count (hm : LexMinimal A xs) (hn : 54 ≤ xs.length) :
+    2 * xs.length + 9 ≤ 3 * (cubic A xs).card := …
+
+/-- `ℓ ≥ 2h + 3 + ℓ₀ + E` for `h ≥ 2` (from `δ(M) ≥ 3`). -/
+theorem cubic_lower_two (hm : LexMinimal A xs) (h2 : 2 ≤ (heavy A xs).card) :
+    2 * (heavy A xs).card + 3 + ell0 A xs + excess A xs ≤ (cubic A xs).card := …
+
+/-- `3ℓ ≥ 2n + 3` for `h ≥ 2`. -/
+theorem cubic_count_two (hm : LexMinimal A xs) (h2 : 2 ≤ (heavy A xs).card) :
+    2 * xs.length + 3 ≤ 3 * (cubic A xs).card := …
+
+/-- Claim cl:excl. Let `B` be a simple graph (symmetric, irreflexive) with no
+cycle of length `4` or `8`, in which every nonempty finite set of vertices
+contains a vertex with at most two neighbours in the set, and let `ys` list
+`|ys|` distinct vertices (for a finite graph, all of them). If `(k, D)` is one
+of the pairs of `exclPairs` and `k ≤ |ys|`, then the subgraph on `ys` has
+`δ = 2 |ys| - |E| ≥ D + 1`. -/
+theorem claim_excl {W : Type u} (B : W → W → Prop) (ys : List W) (hnd : ys.Nodup)
+    (hsymm : ∀ x y, B x y → B y x) (hirr : ∀ x, ¬ B x x)
+    (hdeg : ∀ T : Finset W, T.Nonempty → ∃ x ∈ T, (T.filter (B x)).card ≤ 2)
+    (h4 : ¬ Cycle B 4) (h8 : ¬ Cycle B 8) {k D : ℕ} (hkD : (k, D) ∈ exclPairs)
+    (hk : k ≤ ys.length) : D + 1 ≤ 2 * ys.length - edgeCount B ys := …
+
+/-- The pairs `(k, D)` of Claim cl:excl. -/
+def exclPairs : List (ℕ × ℕ) := [(6, 4), (9, 5), (11, 6), (14, 7), (16, 8)]
+```
+
+The definitions they use, from `Doubling/Graph.lean` and `Doubling/Order.lean`,
+are quoted verbatim:
+
+```lean
+/-- The number of ordered pairs `(x, y)` of elements of `S` with `B x y`
+(twice the number of edges of a symmetric irreflexive `B` on `S`). -/
+noncomputable def arcs (B : V → V → Prop) (S : Finset V) : ℕ :=
+  ((S ×ˢ S).filter (fun p => B p.1 p.2)).card
+
+/-- Number of edges of the graph `A` on the vertex roster `xs`. -/
+noncomputable def edgeCount (A : V → V → Prop) (xs : List V) : ℕ := arcs A xs.toFinset / 2
+
+/-- Degree of `x` in the graph `A` on the vertex roster `xs`. -/
+def deg (A : V → V → Prop) (xs : List V) (x : V) : ℕ := (xs.toFinset.filter (A x)).card
+
+/-- A minimal counterexample in the sense of Ducoffe and Dumitru: it minimizes
+(number of vertices, number of edges) in lexicographic order among
+counterexamples with vertex types in universe `u`. -/
+def LexMinimal (A : V → V → Prop) (xs : List V) : Prop :=
+  Counterexample A xs ∧ ∀ (W : Type u) (B : W → W → Prop) (ys : List W), Counterexample B ys →
+    xs.length < ys.length ∨ (xs.length = ys.length ∧ edgeCount A xs ≤ edgeCount B ys)
+
+/-- `H`: the vertices of degree at least four. -/
+def heavy (A : V → V → Prop) (xs : List V) : Finset V :=
+  xs.toFinset.filter (fun x => 4 ≤ deg A xs x)
+
+/-- `L`: the vertices of degree three. -/
+def cubic (A : V → V → Prop) (xs : List V) : Finset V :=
+  xs.toFinset.filter (fun x => deg A xs x = 3)
+
+/-- The number of neighbours of `v` in `H`. -/
+def heavyNbrs (A : V → V → Prop) (xs : List V) (v : V) : ℕ := ((heavy A xs).filter (A v)).card
+
+/-- `ℓ₀ = |L₀|`. -/
+def ell0 (A : V → V → Prop) (xs : List V) : ℕ :=
+  ((cubic A xs).filter (fun v => heavyNbrs A xs v = 0)).card
+
+/-- `E = ∑_{x ∈ H} (deg x - 4)`. -/
+def excess (A : V → V → Prop) (xs : List V) : ℕ := ∑ x ∈ heavy A xs, (deg A xs x - 4)
+
+/-- Every nonempty subset of `S` has a vertex with at most two neighbours in it. -/
+def Degenerate2 (B : V → V → Prop) (S : Finset V) : Prop :=
+  ∀ T : Finset V, T ⊆ S → T.Nonempty → ∃ x ∈ T, (T.filter (B x)).card ≤ 2
+```
+
+`Counterexample`, `Cycle`, `Walk`, `Dyadic` and `NoDyadic` are the existing
+definitions of `EGIdentification` (`ParityIdentification.lean`):
+
+```lean
+/-- Internal-vertex path representation. Empty internal list means one
+edge; hence length is the internal list length plus one. -/
+def Walk (A : V → V → Prop) (x : V) : List V → V → Prop
+  | [], y => A x y
+  | z::zs, y => A x z ∧ Walk A z zs y
+
+def Cycle (A : V → V → Prop) (n : Nat) : Prop :=
+  3 ≤ n ∧ ∃ x xs, Walk A x xs x ∧ (x::xs).Nodup ∧ xs.length+1=n
+
+def ThreeNeighbors (A : V → V → Prop) (x : V) : Prop :=
+  ∃ a b c, a≠b ∧ a≠c ∧ b≠c ∧ A x a ∧ A x b ∧ A x c
+
+def MinDegreeThree (A : V → V → Prop) : Prop := ∀ x, ThreeNeighbors A x
+
+/-- Erdős–Gyárfás target cycle lengths 4,8,16,… . -/
+def Dyadic (n : Nat) : Prop := ∃ k : Nat, n = 2^(k+2)
+
+def NoDyadic (A : V → V → Prop) : Prop := ∀ n, Dyadic n → ¬ Cycle A n
+
+/-- Finite nonempty simple min-degree-three graph with no dyadic cycle. -/
+def Counterexample (A : V → V → Prop) (xs : List V) : Prop :=
+  xs.Nodup ∧ (∀ x, x∈xs) ∧ 0<xs.length ∧
+  (∀ x y, A x y → A y x) ∧ (∀ x, ¬A x x) ∧ MinDegreeThree A ∧ NoDyadic A
+```
+
+**Fidelity.** This is the PR's headline as stated in section 1:
+
+- `LexMinimal A xs` is lexicographic minimality of (number of vertices,
+  number of edges). Competitors range over all counterexamples on types in
+  the same universe, as for the existing `MinimumOrder`. That a finite
+  minimal counterexample in the Ducoffe–Dumitru sense satisfies it, after
+  being copied to `ULift (Fin n)`, is the same unformalized remark as for
+  `MinimumOrder`.
+- `xs` is a roster, so `deg A xs x` is the degree. `heavy` is H and `cubic`
+  is L.
+- `ell0` is ℓ₀ = |L₀|, and `excess` is E = Σ_{x∈H}(deg x − 4).
+  Truncated subtraction is harmless because deg x ≥ 4 on H.
+- `dTable` is d(h): 5, 6, 7, 8, 9 on 6–8, 9–10, 11–13, 14–15 and ≥ 16.
+- `2 * xs.length + 9 ≤ 3 * (cubic A xs).card` is ℓ ≥ (2n+9)/3.
+
+### 0.2 How each input of the headline is discharged
+
+| Input named in the brief or the paper | Status in Lean |
+|---|---|
+| D–D Lemma 3.2(1): H independent | proved: `heavy_indep` (deletes the edge xy and contradicts edge-minimality) |
+| D–D Lemma 3.2(2): every vertex has a non-heavy neighbour | proved: `exists_light_nbr` (deletes the vertex via `single_restricted_roster`), hence `heavyNbrs_le_two` |
+| D–D Lemma 3.5: M simple, no dyadic cycle, 2-degenerate | proved: `Mg` is simple by definition; `Mg_cycle_lift` (an m-cycle in M gives a 2m-cycle in G); `Mg_noDyadic`; `Mg_degenerate` (a non-2-degenerate T ⊆ H would be a smaller counterexample) |
+| Counting identity ℓ − 2h = ℓ₀ + E + δ(M) | proved as the needed inequality: `sum_heavyNbrs`, `sum_deg_heavy`, `cubic_identity`, `two_ell2_le_arcs` (2ℓ₂ ≤ 2·|E(M)|) |
+| Reduction of Claim cl:excl to ordered graphs | proved: `degenerate_order`, `ordE_valid`, `ordE_cfree`, `cycle_transfer`, `arcs_bound_of_deficit` |
+| Order-quotient argument | **not needed**: the certificates enumerate every ordering in which each vertex has at most two earlier neighbours, not only quotient-minimal ones |
+| Exhaustive searches (finite prefixes through order 16) | replaced by kernel-checked certificates: `K2D2.bound`, `K6D4.bound`, `K9D5.bound`, `K11D6.bound`, `K14D7.bound`, `K16D8.bound` (each `∀ E, Valid E K → CFree E K → D < deficit E K`), via `covered_zero`/`covered_step`/`covered_final` |
+| Claim cl:excl for graphs | proved: `claim_excl` (pairs (6,4), (9,5), (11,6), (14,7), (16,8)), `claim_excl_two` (2,2) |
+| Claim cl:main | proved: `deficit_table`, `cubic_count`; also `cubic_lower_two`/`cubic_count_two` (ℓ ≥ 2h+3+ℓ₀+E and 3ℓ ≥ 2n+3 for h ≥ 2) |
+| Barrier H2 | **not formalized** (not used by the headline) |
+
+**Certificate soundness.** `Cert.groupOK` checks eight representatives.
+For every attachment of the new vertex it checks one of three records:
+
+- a common neighbour of the two chosen neighbours (`c4bad`), which closes a
+  4-cycle;
+- an explicit simple path of length 6 between them (`wchk`), which closes an
+  8-cycle;
+- an injective relabelling τ (`injChk`) mapping every edge of a next-level
+  representative into the extension (`edgeChk`), with equal deficit.
+
+`covered_step` proves that if every group of level j passes, then the
+invariant `Covered D j R N` implies `Covered D (j+1) R' N'`. `Covered` says
+that every `Valid`, `CFree` ordered graph with deficit ≤ D contains a
+relabelled representative of the same deficit. Since `N_K = 0`,
+`covered_final` yields `D < deficit E K`.
+
+The C++ generator and the Python emitter are therefore outside the trusted
+base. A wrong record makes `decide +kernel` fail and the module fails to
+compile.
+
+### 0.3 Files
+
+New:
+
+- `lean/MathProofs/ErdosGyarfas/Doubling.lean` (umbrella) and 20 modules in
+  `lean/MathProofs/ErdosGyarfas/Doubling/`:
+  - `Kernel`, `Sound`, `Order`, `Graph`, `Finite` and `Main`, written by
+    hand;
+  - the generated certificates `K2D2`, `K6D4`, `K9D5`, `K11D6`, `K14D7`,
+    `K16D8`, `K16D8/{Reps,Low,L10,…,L15}`.
+- `research/eg-doubling-density/lean-certificate/{gen.cc,emit.py,README.md}`.
+  The PR author's `research/eg-doubling-density/SHA256SUMS` is unchanged, and
+  so are the files it covers.
+
+Changed:
+
+- `lean/Mathproofs.lean`: imports for CI (section 0.7).
+- `CONTENTS.md`: the header (section 0.7).
+- The preprint `paper.tex`, `paper.pdf` and `README.md` (section 0.8).
+
+SHA-256 of every new or changed source:
+
+```text
+8a2cf69f1de652a54a84a0e0286c9e58d18f8e51e9f337941cb7ec0a78c571d0  lean/MathProofs/ErdosGyarfas/Doubling.lean
+c6b8a8c9a90cbcf341dae7bb076447ff1697ca41e59dee149194145e67bbd3e5  lean/MathProofs/ErdosGyarfas/Doubling/Finite.lean
+470f543e4e2510d107f8124ba54c940dabb600ef038e160277933047c2b0db78  lean/MathProofs/ErdosGyarfas/Doubling/Graph.lean
+3e1afb1a1a2fee2e7572b2fbb9cdb5aa524878ff0bf919cc5e1903b233ff881d  lean/MathProofs/ErdosGyarfas/Doubling/K11D6.lean
+3971db6885ddbb3c2589932d096224d3c2b6a3a4504b8466d58fdf57621de652  lean/MathProofs/ErdosGyarfas/Doubling/K14D7.lean
+d089501559b8b399031cf09c2954d1dbcba56e581603c7c7d85bc5c36ba3ea98  lean/MathProofs/ErdosGyarfas/Doubling/K16D8.lean
+29df6dd92c58d4854cefe62f9dafbdf01211f1dcdc933a98b27dda4e8bc42e82  lean/MathProofs/ErdosGyarfas/Doubling/K16D8/L10.lean
+e4c7c753377d6477454533a7d79b2ddb9f12aef4fe81a6cc18514ffafa30278a  lean/MathProofs/ErdosGyarfas/Doubling/K16D8/L11.lean
+a10add060ef376b85e7e13024b7175d30b4d72a4f6e8b10fd0e7dd3c3ada4bad  lean/MathProofs/ErdosGyarfas/Doubling/K16D8/L12.lean
+105823550aeb03ede34e3babf5c266c897d34cec732937f641961953ba11d86f  lean/MathProofs/ErdosGyarfas/Doubling/K16D8/L13.lean
+b762e3ab3a98a2572c29e577fb9bb439fa176ed4ca7f013fdda43b89c47c8e35  lean/MathProofs/ErdosGyarfas/Doubling/K16D8/L14.lean
+a82858021a9cd84deabc591b9c6e5f1903f505479ff99eb6e11052172530e44b  lean/MathProofs/ErdosGyarfas/Doubling/K16D8/L15.lean
+171c6f0bc473a21276e5470b07ad05a3b67ae8349d95d0420204587d3863cc03  lean/MathProofs/ErdosGyarfas/Doubling/K16D8/Low.lean
+9fdc37991429d9d8361c44ea79ccd7ebd1fde78929c6e38f7f91d94d0599ed70  lean/MathProofs/ErdosGyarfas/Doubling/K16D8/Reps.lean
+1a7e3f8209db4294cec910a6a01ff0077d9e5d28fcdc5cfeb9b195171d559275  lean/MathProofs/ErdosGyarfas/Doubling/K2D2.lean
+d116e0c9ce703bb5b40ad9ea3479050360e337d8b205243f64cc79926ee4ffff  lean/MathProofs/ErdosGyarfas/Doubling/K6D4.lean
+195dbff1c05ac6672a1881faac3b0070330ca2d1a03edcbd17f8d6272451ee55  lean/MathProofs/ErdosGyarfas/Doubling/K9D5.lean
+fa94b25503126cf51cc0a9121bac3e7ada663147904ce0411ff5f1842870d8d5  lean/MathProofs/ErdosGyarfas/Doubling/Kernel.lean
+f3de2aa3bdb21733b242ccfe9499d5af9405a86a29697d70e58a9f779e1ee8b5  lean/MathProofs/ErdosGyarfas/Doubling/Main.lean
+909060f091ecf9a0772f2feb2f879e214f6831ea10116933528f60a040acfa11  lean/MathProofs/ErdosGyarfas/Doubling/Order.lean
+ed64d210a1686794041a8220bf9bb809839c764cd8322976a4f433a454b5f208  lean/MathProofs/ErdosGyarfas/Doubling/Sound.lean
+40f9990cce009e14cc37d4ace0d63cd4dd823a6cf15af8560610df4a28ddbe2b  research/eg-doubling-density/lean-certificate/README.md
+8ef30c3ab6549e426e0d76404778e1ad3bb2ff0fe0d9e094636828688e344e74  research/eg-doubling-density/lean-certificate/emit.py
+9cb9cd3f64920aa53be6534eb64724e534761e9bfe82d94c780d5a57477dc410  research/eg-doubling-density/lean-certificate/gen.cc
+2216d725431dba938ca9456eda111a446c575ed69c5461c3c3872dfb3ba4fb42  lean/Mathproofs.lean
+c145645aec877a0be51c29d723f0c40201cebf45dcf07e479b9f2ed1bcbe6af1  CONTENTS.md
+24ba7b099e41c3adf8c079abf330586b7eaf49386c72bcbee8db2ce6db46d762  preprints/erdos-gyarfas-doubling-density-December-9-2026/paper.tex
+c59449bb4778b191632df1c81494dad9335a3c0a0dfa7c0a5a6824b21fe47f0c  preprints/erdos-gyarfas-doubling-density-December-9-2026/paper.pdf
+4e691c7a44767de89daa26e84c6370917f1290f8096de3768f587d6d9297d81b  preprints/erdos-gyarfas-doubling-density-December-9-2026/README.md
+```
+
+### 0.4 Fresh build
+
+Each module was compiled from source by the pinned `lean`
+(`~/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean`). The output
+directory started empty. Mathlib came from the cached build of the repo pin
+`56a00585` and was not rebuilt. The modules ran one at a time, in dependency
+order, each under a memory cap:
+
+```sh
+export LEAN_PATH=$(ls -d ~/lean-cache/mathlib-56a00585/packages/*/.lake/build/lib/lean | sort | paste -sd:):$OUT/olean
+cd lean
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0 \
+  lean --root=. -o $OUT/olean/<path>.olean -i $OUT/olean/<path>.ilean <path>.lean
+```
+
+The six other `MathProofs.ErdosGyarfas` modules were rebuilt in the same run.
+They are unchanged, but CI now builds them. Result: 27 compilations, all
+exit 0, 227.0 s in total. The `Doubling` modules took 217.9 s, with peak
+RSS at most 3430 MiB and 0 warnings. The 26 warnings of
+`ParityIdentification` are pre-existing linter warnings in an unchanged file.
+
+| Module | Exit | Seconds | Peak RSS (MiB) | Warnings |
+|---|---:|---:|---:|---:|
+| `MathProofs.ErdosGyarfas.ParityIdentification` | 0 | 2.1 | 1704 | 26 |
+| `MathProofs.ErdosGyarfas.CutMasks` | 0 | 0.8 | 1674 | 0 |
+| `MathProofs.ErdosGyarfas.TorusClosing` | 0 | 0.6 | 1594 | 0 |
+| `MathProofs.ErdosGyarfas.TorusHNF` | 0 | 3.7 | 1806 | 0 |
+| `MathProofs.ErdosGyarfas.TorusPatch` | 0 | 1.0 | 1620 | 0 |
+| `MathProofs.ErdosGyarfas.TorusWrap` | 0 | 0.9 | 1624 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.Kernel` | 0 | 0.2 | 490 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.Sound` | 0 | 1.4 | 2243 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.Order` | 0 | 1.1 | 2236 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.Graph` | 0 | 1.5 | 2256 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K2D2` | 0 | 0.8 | 2142 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K6D4` | 0 | 0.9 | 2146 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K9D5` | 0 | 0.9 | 2152 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K11D6` | 0 | 1.6 | 2197 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K14D7` | 0 | 13.5 | 2878 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K16D8.Reps` | 0 | 1.5 | 2154 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K16D8.Low` | 0 | 16.6 | 3340 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K16D8.L10` | 0 | 25.4 | 3430 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K16D8.L11` | 0 | 43.2 | 3384 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K16D8.L12` | 0 | 49.4 | 3263 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K16D8.L13` | 0 | 36.2 | 3212 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K16D8.L14` | 0 | 16.4 | 3160 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K16D8.L15` | 0 | 4.2 | 2854 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.K16D8` | 0 | 0.8 | 2145 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.Finite` | 0 | 0.8 | 2201 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling.Main` | 0 | 0.8 | 2212 | 0 |
+| `MathProofs.ErdosGyarfas.Doubling` | 0 | 0.7 | 2179 | 0 |
+
+The `(16,8)` levels are split into 32-group `decide +kernel` theorems. Each
+module also sets `set_option Elab.async false`, which keeps every
+compilation under 3.5 GB.
+
+### 0.5 `#print axioms` (verbatim, all 30 lines of the new modules)
+
+```text
+'EGDoubling.covered_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.covered_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.covered_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.cycle_of_seq' depends on axioms: [propext, Quot.sound]
+'EGDoubling.seq_of_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.degenerate_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.arcs_bound_of_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.card_heavy_add_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.heavy_indep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.exists_light_nbr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.heavyNbrs_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.Mg_cycle_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.Mg_noDyadic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.Mg_degenerate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.cubic_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.two_ell2_le_arcs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.cubic_lower_of_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.K2D2.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.K6D4.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.K9D5.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.K11D6.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.K14D7.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.K16D8.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.excl_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.claim_excl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.claim_excl_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.deficit_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.cubic_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.cubic_lower_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGDoubling.cubic_count_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+The headline theorems `EGDoubling.cubic_count` and `EGDoubling.deficit_table`
+depend on exactly `[propext, Classical.choice, Quot.sound]`.
+
+### 0.6 Source scan and kernel replay
+
+The scan below gives no output:
+
+```sh
+grep -rnwE "sorry|admit|native_decide|axiom|implemented_by|extern|unsafe|opaque|elab|macro|syntax|run_cmd|Lean.Elab" \
+  lean/MathProofs/ErdosGyarfas/Doubling lean/MathProofs/ErdosGyarfas/Doubling.lean | grep -v "#print axioms"
+```
+
+It finds no `sorry`, `admit`, `native_decide`, `axiom` declaration, `unsafe`,
+`implemented_by`, `extern`, `opaque` or metaprogramming. It also finds no
+`maxHeartbeats` or `debug.skipKernelTC` options. The only options set are
+`maxRecDepth` and `Elab.async`.
+
+**`leanchecker`.** `leanchecker` comes from the same toolchain. It ran
+without `--fresh`, since the modules import Mathlib, whose oleans are loaded
+and trusted. The run used the oleans of section 0.4 and `systemd-run`
+memory caps. Each leaf module was checked separately. `…Doubling.K16D8`
+matches the assembly module and its eight parts by prefix, so one run
+covers all nine. The umbrella declares no constants and was not run.
+Columns: module, exit, seconds, peak RSS MiB, output. Success prints
+nothing.
+
+All twelve runs exited 0 with empty output, so all 20 modules that declare
+constants were replayed. The `K16D8` run replays its nine modules as
+parallel tasks, which explains its 23.9 GiB peak RSS under the 24 GiB cap.
+`journalctl --user` shows no OOM kill. Replay times match the compile times
+(for example 14.3 s against 13.5 s for `K14D7`), consistent with the kernel
+re-evaluating every certificate.
+
+```text
+# replay.tsv (verbatim): module  exit  seconds  peak_RSS_MiB  output(empty)
+MathProofs.ErdosGyarfas.Doubling.Kernel	0	0.8	468	
+MathProofs.ErdosGyarfas.Doubling.Sound	0	1.5	1797	
+MathProofs.ErdosGyarfas.Doubling.Order	0	1.4	1822	
+MathProofs.ErdosGyarfas.Doubling.Graph	0	1.5	1832	
+MathProofs.ErdosGyarfas.Doubling.K2D2	0	1.2	1791	
+MathProofs.ErdosGyarfas.Doubling.K6D4	0	1.2	1793	
+MathProofs.ErdosGyarfas.Doubling.K9D5	0	1.3	1801	
+MathProofs.ErdosGyarfas.Doubling.K11D6	0	1.9	1848	
+MathProofs.ErdosGyarfas.Doubling.K14D7	0	14.3	2525	
+MathProofs.ErdosGyarfas.Doubling.K16D8	0	66.2	23891	
+MathProofs.ErdosGyarfas.Doubling.Finite	0	1.2	1830	
+MathProofs.ErdosGyarfas.Doubling.Main	0	1.3	1836	
+```
+
+### 0.7 CI coverage and catalogue
+
+- **CI coverage (fixed).** `.github/workflows/lean_action_ci.yml` builds the
+  default target `lean_exe mathproofs` (root `Main`, which imports
+  `Mathproofs`). `lean/Mathproofs.lean` now imports
+  `MathProofs.ErdosGyarfas.{CutMasks,ParityIdentification,TorusClosing,TorusHNF,TorusPatch,TorusWrap}`
+  and the umbrella `MathProofs.ErdosGyarfas.Doubling`. CI therefore builds
+  all six modules flagged in section 10, plus the whole formalization.
+  Every new declaration lies in the `EGDoubling` namespace. No other module
+  of `lean/` mentions that namespace, and the six modules' namespaces occur
+  only in their own files, so the root import adds no name clashes. **CI result on `ea233185d`:** run 48532873312 (push) and run 48532881660
+(pull_request) both concluded `success`.
+
+The push run's log shows every new module built. Examples:
+
+- `Built MathProofs.ErdosGyarfas.Doubling.K16D8.L12 (103s)`, `… .L11 (91s)`,
+  `… .L13 (77s)`, `… .L10 (53s)`, `… .K14D7 (29s)`;
+- `Built MathProofs.ErdosGyarfas.Doubling (1.1s)`, `Built Mathproofs (3.2s)`
+  and `Built mathproofs:exe`.
+
+The log ends with `Build completed successfully (18342 jobs).`
+
+The lean-action step took 15 min (11:11:48–11:26:54 UTC), against about
+2.5 min for the previous runs. There are two causes:
+
+- the certificate kernel checks on the 4-core runner;
+- 8,624 native objects `Mathlib.*:c.o` that this run built, which the
+  previous run (18,288 jobs) had replayed from its cache.
+- **CONTENTS.md (fixed).** The header now reads "(plus `preprints/rule129/`,
+  the Erdős–Gyárfás doubling-density preprint
+  `preprints/erdos-gyarfas-doubling-density-December-9-2026/`, and 22
+  post-scope Seam B / Seam C preprints under `preprints/`)". The count of
+  Seam B / Seam C folders is unchanged. The new folder is named on its own
+  rather than added to that count.
+
+### 0.8 Paper
+
+`preprints/erdos-gyarfas-doubling-density-December-9-2026/paper.tex` was
+updated to state exactly what Lean proves:
+
+- the new title and abstract;
+- status-table row 1, now "Lean";
+- Part II rewritten with Lean names: `LexMinimal`, (F1)–(F3), the identity,
+  Claim cl:excl with the certificate method and Table 2, and Claim cl:main
+  with its Lean statement;
+- the PR's searches and order quotient kept as history, marked "not used by
+  the Lean proof";
+- the barrier and the tightness remark marked as not formalized;
+- the verification record and the limitations, updated;
+- the preprint `README.md`.
+
+Build: the same offline Tectonic 0.17.0 command as in section 8, with
+`SOURCE_DATE_EPOCH=1796774400 tectonic --only-cached --keep-logs`. It
+produced 12 pages, US letter. The log has 0 overfull boxes, 0 undefined
+references and 0 missing characters, plus 13 underfull-box notes. A second
+build was byte-identical.
+
+- **Digests.** `paper.pdf`: sha256 `c59449bb4778b191632df1c81494dad9335a3c0a0dfa7c0a5a6824b21fe47f0c`, 123,819 bytes.
+  `paper.tex`: sha256 `24ba7b099e41c3adf8c079abf330586b7eaf49386c72bcbee8db2ce6db46d762`. The source is ASCII-only.
+- **`pdffonts`.** 20 fonts, all Latin Modern Type 1C, all embedded and
+  subset.
+- **Visual check.** All 12 pages were rendered with `pdftoppm -r 70 -png`
+  and inspected: the title page, the status table, Part I (reflowed only),
+  Part II (pp. 8–11), the verification record and the limitations. There
+  are no missing glyphs, clipped or overfull lines, or blank pages.
+  - The one overfull line of the trial build was 1.3 pt, in Claim cl:excl.
+    It was fixed by rewording the claim.
+  - Table 2 (certificate sizes and build times) and Table 3 (the PR's
+    searches, kept as history) are legible.
+
+### 0.9 Remaining gap
+
+None for the headline. Outside it, Barrier H2 and the tightness of d(h) are
+not formalized (see the top of this file). The PR's original search programs
+(`count*.cc`, `replay.py`) remain unverified, but no Lean theorem depends on
+them.
+
+---
+
+# Original verification receipt (math-verify-291, 2026-12-09/10)
+
+The text below is unchanged from commit `287fc8e77`. Its verdict was
+superseded by section 0 above.
+
 **Verdict: FAIL (headline).** The PR's headline theorem has no Lean statement.
 It claims at least (2n+9)/3 cubic vertices in every minimal Erdős–Gyárfás
 counterexample of order n ≥ 54. That result is computer-assisted only, and
