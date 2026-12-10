@@ -11,6 +11,7 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 | 2026-12-10 | `math-formalize2-318` | `bf755a81c` (Lean sources final; the report commit follows) | **PARTIAL.** Master is merged in (`7f1aef190`) and CI is green. The argument of ACPP v2, §§2–4 is now formalized: `ACPPParametric` is proved from four explicit statements, `CitedInputs` (Lemma 2.1, [BFT95, Thms 4.1, 4.2], and the Case D inequalities (2.1)–(2.2), all cited by ACPP without proof) and `ACPPLemma23` (ACPP's Lemma 2.3, proved in its Appendix A). This hypothesis is strictly smaller than `ACPPParametric`, and `Headline` is proved from it (`headline_of_cited`). `Headline` itself is still **not** proved. Report: Part II. |
 | 2026-12-10 | `math-formalize3-318` | `760278068` (Lean sources final; the report commit follows) | **PARTIAL.** Master is merged in again (`dabf5c365`). Three of the four hypotheses of `headline_of_cited` are now proved from results that their proofs in the literature cite: `ACPPLemma23` from Lemma 2.1 and the packing lemma of Kahn and Saks (ACPP's Appendix A, with [BFT95, §§2, 6]); Case A of `BFTCasesAB` outright ([BFT95, Thm 4.1]); and `BFTCaseDIneq` from [BFT95, Thm 3.2] ([BFT95, §5]), of whose three inequalities two are proved outright. `Headline` follows from four results that are not formalized, `KahnLinial`, `KSPacking`, `BFTCaseB` and `BFTCrossProduct` (`headline_of_bft`). `Headline` itself is still **not** proved. [BFT95, Lemma 2.2] is false as printed; the poset form that the proofs use is not refuted (§III.3). Report: Part III. |
 | 2026-12-10 | `math-formalize4-318` | `b953381e5` (Lean sources final; the report commit follows) | **PARTIAL.** [BFT95, Thm 3.2] (`BFTCrossProduct`) is proved (`bftCrossProduct`), with Fishburn's inequality ([BFT95, Thm 3.4], which BFT cite without proof), [BFT95, Lemma 3.5] and the inequality (\*\*) of [BFT95, §3]. So the Case D inequalities hold outright (`bftCaseDIneq`), and `Headline` follows from three results from the literature that are not formalized: `KahnLinial`, `KSPacking` and `BFTCaseB` (`headline_of_kahnLinial_packing_caseB`). `Headline` itself is still **not** proved. Report: Part IV. |
+| 2026-12-10 | `math-formalize5-318` | `6d799c17c` (Lean sources final; the report commit follows) | **PARTIAL.** The packing lemma (`KSPacking`) and [BFT95, Thm 4.2] (`BFTCaseB`) are proved from the Kahn–Saks inequality (`KSLogConcave`, [FT93, Thm 2.4]), with a complete proof of Thm 4.2 in place of the published sketch. [FT93, Lemma 2.3] and the comparison of heights in [BFT95, Lemma 2.2], for finitely supported sequences under the conditions that hold for posets, are proved outright. `Headline` follows from two published theorems that are not formalized, `KahnLinial` and `KSLogConcave` (`headline_of_kahnLinial_logConcave`). Since `KSLogConcave` implies `KSPacking` and `BFTCaseB`, this hypothesis is not weaker as a formula; what is smaller is the unformalized mathematics (§V.11). `Headline` itself is still **not** proved. Report: Part V. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
 
@@ -19,6 +20,8 @@ Part II supersedes Part I where they differ. In particular, the remaining gap of
 Part III supersedes Part II where they differ. In particular, the remaining gap of §II.11 is now that of §III.11, and §III.2 adds the reading of [BFT95] and [FT93].
 
 Part IV supersedes Part III where they differ. In particular, the remaining gap of §III.11 is now that of §IV.10, and §IV.2 adds the reading of [BFT95, §3].
+
+Part V supersedes Part IV where they differ. In particular, the remaining gap of §IV.10 is now that of §V.11, §V.2 adds the reading of [FT93, §§2, 4, 6], §V.3 settles the question about [BFT95, Lemma 2.2] left open in §III.3, and §V.10 corrects §IV.9 on the TeX warnings.
 
 # Part I: formalization lane `math-formalize-318` (nibbles), 2026-12-10
 
@@ -2043,4 +2046,686 @@ theorem neg_headline (h : KahnLinial) : Headline :=
   headline_of_kahnLinial_packing_caseB h neg_packing neg_caseB
 #print axioms neg_headline
 #print axioms headline_of_kahnLinial_packing_caseB
+```
+
+# Part V: formalization lane `math-formalize5-318` (nibbles), 2026-12-10
+
+- **Brief.** Tranche 5, after Part IV's PARTIAL verdict. In order:
+  1. merge current `master` (`1847c25b3` or later) if it has moved, resolving conflicts by union; push fast-forward; confirm CI green;
+  2. discharge `KahnLinial`, `KSPacking` and `BFTCaseB`, largest faithful increment first, each transcription checked against its source verbatim before proving. The published proof of `BFTCaseB` ([BFT95, Thm 4.2]) is a sketch: derive and check a complete proof, do not assume it. If all three are infeasible, deliver the largest proved increment and restate the gap as a strictly smaller explicit hypothesis, PARTIAL. Never weaken `Headline` or the earlier hypotheses;
+  3. update the paper to claim exactly what Lean proves, and the `CONTENTS.md` entry.
+- **Start.** PR #318 at `b4c3e9849` (Part IV's report commit), draft, MERGEABLE, CI green on both events (§V.8). `master` at `1847c25b3`, already merged (§III.1). Same worktree, detached HEAD; pushes are fast-forward.
+- **Lane commits.**
+  - `ce96fd270`: ten new modules, `ACPP/LogConcave`, `CaseBIneq`, `Shift`, `PairSeq`, `Promotion`, `Lemma23`, `KSSeq`, `PackingSeq`, `Packing` and `CaseB`; `Defs` adds the hypothesis `KSLogConcave`; `Main` proves `headline_of_kahnLinial_packing_logConcave` and `headline_of_kahnLinial_logConcave`.
+  - `6d799c17c`: docstrings only, in `Main`, `ACPP/PackingSeq` and `ACPP/Defs`. They said that [BFT95, Lemma 2.2] is proved for sequences with (2.5) and (2.6) from `i = 1`; what is proved is its comparison of heights, and a packed pair exists only when `B(1 + 2ε) ≤ 1` (§V.3). Outside comments the three files are unchanged. The Lean sources are final as of this commit.
+  - A last commit adds this Part V, updates `lean/docs/poset-shared-middle-budget.md` and `CONTENTS.md`, and rebuilds the paper (§V.10). It makes no Lean change.
+- **Toolchain.** Unchanged: Lean 4.35.0, Mathlib `56a005855ea1`. Nothing was installed. Modules were built one at a time under `systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0`; the largest RSS was 3.69 GB. Free disk stayed at about 505 GB.
+
+## Verdict: PARTIAL
+
+**Proved in Lean** (namespace `PosetSharedMiddle`), with only the standard axioms:
+
+| Source | Lean | Hypotheses |
+|---|---|---|
+| [BFT95, Lemma 2.1], conditions (2.2)–(2.4), and `h(y) − h(x) = ∑ i (a_i − b_i)`, for the sequences `a_i = P[f(y) − f(x) = i]`, `b_i = P[f(x) − f(y) = i]` of an incomparable pair ((2.1), `a₁ = b₁`, is `prob_succ_eq_prob_succ`, Part III) | `pairSeq_noGap`, `sum_pairSeq`, `pairSeq_one_pos`, `pairSeq_two_add_le`, `height_sub_eq_sum` | none |
+| [FT93, Lemma 2.3]: (2.5) from `i = 1`, `a_{i+1} ≤ a_i + a_{i+2}` | `pairSeq_succ_le_add` | none |
+| [BFT95, Lemma 2.2], its comparison of heights, for finitely supported sequences, with (2.5) for `a` and (2.6) from `i = 1`; a packed pair when `B(1 + 2ε) ≤ 1` | `IsPacked.seqHeight_le_of_isLCSeq`, `exists_isPacked` | none |
+| The packing lemma for posets | `ksPacking_of_logConcave : KSLogConcave → KSPacking` | the Kahn–Saks inequality |
+| [BFT95, Thm 4.2]: the height bound, the inequality for sequences, the one-variable lemma | `caseB_height_bound`, `one_third_le_of_isLCSeq`, `exists_one_add_pow_lt` | none |
+| [BFT95, Thm 4.2] | `bftCaseB_of_logConcave : KSLogConcave → BFTCaseB` | the Kahn–Saks inequality |
+| PR #318's headline | `headline_of_kahnLinial_logConcave : KahnLinial → KSLogConcave → Headline` | Lemma 2.1, the Kahn–Saks inequality |
+
+`Headline`, `ACPPParametric`, `CitedInputs`, `ACPPLemma23`, and the hypotheses `KahnLinial`, `KSPacking`, `BFTCaseB` and `BFTCrossProduct` are unchanged from Part IV. `git diff b4c3e9849 6d799c17c` changes no line of `Statement.lean`. Outside comments and docstrings, it adds to `ACPP/Defs.lean` only the definition of `KSLogConcave`, and to `Main.lean` only two imports and the two new theorems. The definitions of `KahnLinial`, `KSPacking`, `BFTCaseB`, `prob` and `LinExt` printed in §V.5 are byte for byte those printed in §IV.5. `Headline` is **not** proved: it rests on two published theorems that are not formalized (§V.11).
+
+Against the brief's list:
+
+- `KahnLinial`: not formalized.
+- `KSPacking`: proved from `KSLogConcave` (`ksPacking_of_logConcave`), not outright.
+- `BFTCaseB`: proved from `KSLogConcave` (`bftCaseB_of_logConcave`), not outright. The proof is complete and kernel-checked. Its first half is the published height bound; its second half was derived in this lane and replaces the sketch (§V.3).
+- The gap. `Headline` now follows from `KahnLinial` and `KSLogConcave`. As a formula this is **not** a strictly smaller hypothesis than Part IV's: `KSLogConcave` implies `KSPacking` and `BFTCaseB`, so `headline_of_kahnLinial_packing_caseB`, which is kept, is still the theorem with the weakest hypotheses. What is strictly smaller is the mathematics that is not kernel-checked: two published theorems now replace three statements, one of which ([BFT95, Thm 4.2]) is published with only a sketch, and one of which (the packing lemma) rests on [BFT95, Lemma 2.2], false as printed (§V.11).
+
+## V.1 Merging `master`
+
+`git fetch origin master` gave `1847c25b3`, the commit merged in §III.1 and an ancestor of `b4c3e9849`, so there was nothing to merge; it was fetched again before each push, with the same result. Before each push, `git merge-base --is-ancestor origin/brian/poset-shared-middle-budget-20261207 HEAD` succeeded. The pushes of the two Lean commits were fast-forwards, `b4c3e9849..ce96fd270` and `ce96fd270..6d799c17c`; the report commit is pushed the same way.
+
+## V.2 Reading the sources
+
+[FT93] was read on the scan (SHA-256 `b5f69aca…b232`, §III.2), pages 3–8, rendered at 110 dpi. Each statement below was checked against the scan before it was proved.
+
+- **Definitions** (p. 3): "For a random linear extension `L` and a point `x ∈ P`, `h_L(x)` denotes the height of `x` in `L`, i.e., if `L` orders the points in `P` as `x₁ < x₂ < … < x_n` and `x = x_i`, then `h_L(x) = i`. … When `(x, y) ∈ P × P` is a fixed ordered pair of incomparable points, then for each positive integer `i`, we let `a_i` denote the probability that `h_L(y) − h_L(x) = i`, and we let `b_i` denote the probability that `h_L(x) − h_L(y) = i`." These are `pairSeq x y i` and `pairSeq y x i`, where `pairSeq x y i = P[f(y) = f(x) + i]`. `LinExt` numbers positions from `0` and `h_L` from `1`; differences agree.
+- **Theorem 2.4** (p. 4): "Kahn and Saks also derive in [7] the following nonlinear inequality, which is critical to their argument. Theorem 2.4. The sequences `{a_i : i ≥ 1}` and `{b_i : i ≥ 1}` are log-concave, i.e., for each `i ≥ 1`, `a²_{i+1} ≥ a_i a_{i+2}` and `b²_{i+1} ≥ b_i b_{i+2}`." Here [7] is [KS84]. This is `KSLogConcave` (`ACPP/Defs.lean`, printed in §V.5): for every finite poset, all incomparable `x, y` and every `i ≥ 1`, both inequalities. [BFT95, (2.6)] prints the same inequalities for `i ≥ 2` only (§III.3). [KS84] was not obtained, so the transcription follows [FT93].
+- **Lemma 2.3** (p. 3): "The following lemmas are proven in [7]. … Lemma 2.3. For each `i ≥ 1`, `a_{i+1} ≤ a_i + a_{i+2}` and `b_{i+1} ≤ b_i + b_{i+2}`." `pairSeq_succ_le_add` is the first inequality for every incomparable pair, hence also the second, for the pair `(y, x)`. [FT93, §4] proves the lemma (pp. 5–6): "We next use the proof of the preceding lemma to provide a simple proof of Lemma 2.3. Proof of Lemma 2.3. Let `L` be a linear extension of `P` in which `y` is exactly `i + 1` positions above `x`. … We consider three cases. Case 1 holds if `x` is incomparable with the point `u` immediately above it in `L`. In this case we exchange `u` and `x` to obtain `φ(L)` in `E_i`. Case 2 holds if these two points are comparable and there is an element `v` immediately below and incomparable with `x`. In this case we exchange `v` and `x` to obtain `φ(L)` in `E_{i+2}`. In Case 3, … we form `φ(L)` as in Case 1 in the proof of Lemma 4.2. Since `S₀` is empty in this case, we have `φ(L)` in `E_i`." The preceding lemma is Lemma 4.1, whose proof (p. 5) moves each element above `x` between `x` and `y` past the run that follows it; [FT93] has no Lemma 4.2, so "Lemma 4.2" is a misprint. The Lean proof has the same three cases (§V.3).
+- **Theorem 6.2** (pp. 7–8): "If Case B holds, then `1/3 ≤ Prob(x < y) ≤ 2/3`." Its proof derives `h(y) − h(x) ≤ 1 − 3b₁ + 2b₂` and then gives the sketch of [BFT95, Thm 4.2] (§III.2): "Then the "packed" sequences … also satisfy all these conditions. Therefore we can analyze the situation with the techniques of [7]. It turns out that the worst case occurs in Case 2 with `k = 3`. For this value of `k`, it may be verified that `B ≥ 0.335`". So [FT93] has no complete proof of Case B either.
+
+[BFT95, Lemma 2.2] is taken from [KS84] without proof (§III.3), and [KS84] was not consulted. So the proof below of the comparison of heights in Lemma 2.2, and the second half of the proof of Case B, were written without it; they may or may not resemble Kahn and Saks's arguments.
+
+## V.3 Proof architecture
+
+`lean/docs/poset-shared-middle-budget.md` has the module table. The ten new modules, in dependency order:
+
+- `LogConcave`: nonnegative sequences indexed from `1` that are log-concave from `i = 1` and have no internal zeros (`IsLCSeq`). For them: the ratio of terms `m` apart does not increase (`IsLCSeq.mul_add_le`), nor that of tail sums (`IsLCSeq.mul_tail_le`); `∑ i f_i ≤ f₁ + T₂ + T₂²/f₂`, where `T_j = ∑_{i ≥ j} f_i` (`IsLCSeq.sum_mul_le`); `f_i ≤ f₁ q^{i−1}` when `f₂ ≤ q f₁` (`IsLCSeq.le_geom`); and a lower bound for `∑ i g_i` when `g_i ≤ c(1+ε)^{i−1}` (`sum_mul_ge_of_le_geom`).
+- `CaseBIneq`: the inequality for sequences behind Case B (`one_third_le_of_isLCSeq`), and the one-variable lemma `exists_one_add_pow_lt`.
+- `Shift`: moving an element past a run of elements incomparable to it (`LinExt.exists_moveRight`).
+- `PairSeq`: `pairSeq x y i = P[f(y) − f(x) = i]`; its sums, `h(y) − h(x) = ∑ i (a_i − b_i)` (`height_sub_eq_sum`), (2.2) (`pairSeq_noGap`), `a₁ > 0` (`pairSeq_one_pos`) and (2.4) (`pairSeq_two_add_le`, by four injections into disjoint events).
+- `Promotion`: promotion along a run of a linear extension (`PromSteps`): an element is carried to the right, exchanged with each following element incomparable to it, and replaced as the carried element by the first one above it. `k` steps are injective (`PromSteps.inj`).
+- `Lemma23`: [FT93, Lemma 2.3] (`pairSeq_succ_le_add`).
+- `KSSeq`: given `KSLogConcave`, the sequences of an incomparable pair are `IsLCSeq` (`isLCSeq_pairSeq`).
+- `PackingSeq`: a packed pair on every level (`exists_isPacked`), and the comparison of heights in [BFT95, Lemma 2.2] for finitely supported sequences with (2.5) for `a` and (2.6) from `i = 1` (`IsPacked.seqHeight_le_of_isLCSeq`).
+- `Packing`: `ksPacking_of_logConcave`.
+- `CaseB`: the height bound (`caseB_height_bound`) and `bftCaseB_of_logConcave`.
+
+`Defs` adds `KSLogConcave`. `Main` imports `ACPP/CaseB` and `ACPP/Packing` and adds `headline_of_kahnLinial_packing_logConcave` (`BFTCaseB` from `KSLogConcave`, in `headline_of_kahnLinial_packing_caseB`) and `headline_of_kahnLinial_logConcave` (`KSPacking` from `KSLogConcave` as well). `lean/Mathproofs.lean`, the lakefile, the toolchain, the manifest and the workflow are unchanged; the lakefile builds every submodule of `MathProofs`, so it picks up the new modules.
+
+The proofs:
+
+- **[FT93, Lemma 2.3]** (`pairSeq_succ_le_add`). Let `D_j` be the set of linear extensions with `f(y) − f(x) = j`, and say that an element is free on the left (right) in an extension if the element just before (after) it is incomparable to it. Let `L ∈ D_{i+1}` with `i ≥ 1`.
+  1. If `x` is free on the right, exchanging `x` with its successor gives an extension in `D_i` in which `x` is free on the left.
+  2. If `x` is free on the left but not on the right, exchanging `x` with its predecessor gives an extension in `D_{i+2}` in which `x` is free on the right.
+  3. Otherwise the successor `c` of `x` lies above `x`. Promotion from `c` for `i − 1` steps moves only elements strictly between `x` and `y`, and carries an element above `x`, hence incomparable to `y`, to just before `y` (`prob_promote`). Exchanging `y` with it gives an extension in `D_i` in which `x` is not free on the left.
+
+  These are [FT93]'s three cases. In the third, [FT93] uses the shift of its proof of Lemma 4.1 in place of promotion; both keep `x` in place and move `y` one place to the left. The three maps are injective, the images of the first and third are disjoint, and so `a_{i+1} ≤ P[D_i] + P[D_{i+2}, x free on the right] ≤ a_i + a_{i+2}`.
+- **Packed pairs** (`exists_isPacked`). Every `(B, ε)` with `0 < ε ≤ 1` and `B(1 + 2ε) ≤ 1` lies on a level `l` (`exists_packLevel`, Part III). For `l = 2m` take case (ii) with `k = m + 1`, `R = 1 − B(1+ε)^{m+1}`, `a_{k+1} = (R + g_k)/2` and `a_{k+2} = (R − g_k)/2`, where `g_i = Bε(1+ε)^{i−1}`; for `l = 2m + 1` take case (i) with `k = m + 2`, `a_{k+1} = 1 − B(1+ε)^{m+2}` and `a_{k+2} = 0`.
+- **[BFT95, Lemma 2.2] for sequences** (`IsPacked.seqHeight_le_of_isLCSeq`, `exists_isPacked`). The hypotheses: `a` and `b` are nonnegative, finitely supported, without internal zeros and log-concave from `i = 1` (`IsLCSeq`); `a₁ = b₁`; `∑ a_i + ∑ b_i = 1`; `a₂ + b₂ ≤ a₁ + b₁`; and `a_{i+1} ≤ a_i + a_{i+2}` for `i ≥ 1`. With `B = ∑ b_i` and `ε = b₁/B`, every packed pair with parameters `B` and `ε` has height at most `∑ i (a_i − b_i)`. Proof: log-concavity of `b` gives `∑ i b_i ≤ B²/b₁ = B/ε` (`IsLCSeq.sum_mul_le_sq_div`), the value for the packed `b`. (2.4) and `b₂ ≥ (1 − ε)b₁` give `a₂ ≤ (1 + ε)a₁`, so log-concavity of `a` gives `a_i ≤ g_i`, the packed values up to the packed index `k`. Hence every tail sum `∑_{i ≥ j} a_i` is at least that of the packed `a` (`IsPacked.seqHeight_le`); at `j = k + 2` this uses (2.5) at `i = k`. Summing the tail sums over `j` gives the inequality. A packed pair with parameters `B` and `ε` exists exactly when `B(1 + 2ε) ≤ 1`: `exists_isPacked` gives one then, and a packed pair has `1 − B = ∑ a_i ≥ a₁ + a₂ ≥ 2Bε`, since `a₁ = Bε` and `a₂ ≥ a₁` in both cases of the definition (`ACPP/Packed.lean`). (Lemma 2.2 as printed asserts that a packed pair exists; a two-element antichain, with `B = 1/2` and `ε = 1`, satisfies (2.1)–(2.6) from `i = 1` and has none.) This settles, for finitely supported sequences, the question that §III.3 left open, for `B ≤ 1/3` as in its search: Lemma 2.2 holds with (2.5) and (2.6) required from `i = 1`, and (2.5) is needed for `a` only. Each of the two pairs of §III.3 fails one of these hypotheses.
+- **[BFT95, Thm 4.2]** (`bftCaseB_of_logConcave`). The height bound `h(y) − h(x) ≤ 1 − 3b₁ + 2b₂` (`caseB_height_bound`) is BFT's. The rest replaces the sketch. Let `β = b₁`, `s = b₂`, `T = B − β` and `ε = β/B`. Log-concavity of `b` gives `εT ≤ s ≤ T` and `∑ i b_i ≤ β + T + T²/s`. As above, `a_i ≤ β(1+ε)^{i−1}`, so `∑ i a_i ≥ J(1 − B) − β((1+ε)^J − 1 − Jε)/ε²` for every `J ≥ 1`. Put into the height bound, with `T²/s + 2s` convex in `s`, this gives `ε(J − 1) ≤ B((1+ε)^J − ε² − 2ε³)` for every `J` when `ε ≤ 1/2`, and `2 ≤ B(7 − 3ε + ε²) ≤ 6B` (`J = 3`) when `ε ≥ 1/2` (`one_third_le_of_isLCSeq`). If `B < 1/3` and `ε ≤ 1/2`, the first contradicts `exists_one_add_pow_lt`: for `0 < ε ≤ 1/2` some `J ≥ 1` has `(1+ε)^J < 3(J − 1)ε + ε² + 2ε³`. That lemma is proved on `(0, 1/25]` from `e^{27/25} < 3`, and on `[1/25, 1/2]` by eight intervals with endpoints `1/25, 17/200, 3/20, 11/50, 27/100, 8/25, 19/50, 23/50, 1/2` and `J = 18, 10, 7, 5, 5, 4, 4, 3`. On each interval `[ℓ, r]`, `(1+ε)^J` lies below its chord, and `ε² + 2ε³` lies above its tangent at `r`, which it exceeds at `ℓ` by `(r − ℓ)²(1 + 2ℓ + 4r)`. The resulting bound is affine in `ε`, so it suffices to check it at `ℓ` and `r`, which is done in exact rational arithmetic. The sketch would apply the packing lemma for every `B < 1/3`, beyond the range `B ≤ 67/242` of `KSPacking`; this proof does not use packing.
+- **The packing lemma for posets** (`ksPacking_of_logConcave`). The sequences of an incomparable pair satisfy the hypotheses of Lemma 2.2 above: `a₁ = b₁ > 0` (`prob_succ_eq_prob_succ`, `pairSeq_one_pos`), `∑ a_i + ∑ b_i = 1` (`sum_pairSeq`, `prob_before_add`), (2.2), (2.4) and (2.5) (`pairSeq_noGap`, `pairSeq_two_add_le`, `pairSeq_succ_le_add`), finite support (`pairSeq_eq_zero`), and log-concavity, from `KSLogConcave` (`isLCSeq_pairSeq`). With `u = b₁/B`, `B(1 + 2u) = B + 2b₁ ≤ 3B < 1` when `B ≤ 67/242`, so a packed pair exists, and its height is at most `∑ i (a_i − b_i) = h(y) − h(x)`.
+
+## V.4 Fresh build (final sources, empty output directory, warnings as errors)
+
+Every module was compiled with `lean -DwarningAsError=true -R . -o … -i …`, one at a time, into a new empty directory, in dependency order, on the sources of `6d799c17c` (log start `2026-12-10T20:45:41Z`, end `20:46:55Z`, 42 oleans):
+
+| Module | exit | wall | max RSS | source SHA-256 (prefix) |
+|---|---|---|---|---|
+| `PosetSharedMiddle/Statement` | 0 | 0.99 s | 2.16 GB | `95ef323ddb1c4031` |
+| `MathProofs/PosetPairShuffle` | 0 | 1.64 s | 3.47 GB | `00b4895d1f46c3ff` |
+| `PosetSharedMiddle/Extension` | 0 | 1.26 s | 3.42 GB | `6aaeafaba8286c13` |
+| `PosetSharedMiddle/Imposed` | 0 | 1.33 s | 3.42 GB | `cbda6f0724a27dbb` |
+| `PosetSharedMiddle/Chain` | 0 | 1.75 s | 3.44 GB | `85f9ab35613e2537` |
+| `PosetSharedMiddle/Binomial` | 0 | 1.29 s | 2.25 GB | `98e46d8e4a20641b` |
+| `PosetSharedMiddle/SharedMiddle` | 0 | 1.27 s | 3.42 GB | `bf455cee747e1ace` |
+| `PosetSharedMiddle/MarkedPath` | 0 | 1.37 s | 3.44 GB | `cbd24ec039422490` |
+| `PosetSharedMiddle/FirstVertex` | 0 | 1.21 s | 3.42 GB | `805184897e068ea1` |
+| `PosetSharedMiddle/Margin` | 0 | 0.97 s | 2.23 GB | `142e6d9d1300d0d0` |
+| `PosetSharedMiddle/Balance` | 0 | 1.23 s | 3.43 GB | `c37db6d06b264720` |
+| `PosetSharedMiddle/ACPP/Expect` | 0 | 1.40 s | 3.46 GB | `352335474b90415b` |
+| `PosetSharedMiddle/ACPP/Packed` | 0 | 4.63 s | 2.46 GB | `5698f96a9cfbf636` |
+| `PosetSharedMiddle/ACPP/Defs` | 0 | 1.34 s | 3.44 GB | `547fda8798b09e95` |
+| `PosetSharedMiddle/ACPP/Swap` | 0 | 1.50 s | 3.45 GB | `91ab1980747bd741` |
+| `PosetSharedMiddle/ACPP/Component` | 0 | 1.53 s | 3.48 GB | `415ba7c1ef187eb4` |
+| `PosetSharedMiddle/ACPP/CaseD` | 0 | 3.58 s | 3.65 GB | `acccbef50f230734` |
+| `PosetSharedMiddle/ACPP/Dual` | 0 | 1.29 s | 3.45 GB | `77c58f96f790df77` |
+| `PosetSharedMiddle/ACPP/Structure` | 0 | 1.56 s | 3.60 GB | `c3cd5f3d62fc2d27` |
+| `PosetSharedMiddle/ACPP/ChooseTriple` | 0 | 2.06 s | 3.57 GB | `9f7e232b4117ff5b` |
+| `PosetSharedMiddle/ACPP/Displacement` | 0 | 2.52 s | 3.68 GB | `068807fd3d6bb45b` |
+| `PosetSharedMiddle/ACPP/Theorem13` | 0 | 1.41 s | 3.57 GB | `2709f0fcdaee4019` |
+| `PosetSharedMiddle/ACPP/CaseA` | 0 | 1.58 s | 3.46 GB | `3d56f2723700bdfa` |
+| `PosetSharedMiddle/ACPP/PackedMono` | 0 | 3.46 s | 2.96 GB | `f17ce9447b202c70` |
+| `PosetSharedMiddle/ACPP/CaseC` | 0 | 2.50 s | 3.62 GB | `314888e10879bc36` |
+| `PosetSharedMiddle/ACPP/CaseDIneq` | 0 | 3.93 s | 3.69 GB | `b6269e0281fda5fa` |
+| `PosetSharedMiddle/ACPP/ListExt` | 0 | 0.86 s | 1.75 GB | `06c88e37df7ede77` |
+| `PosetSharedMiddle/ACPP/Fishburn` | 0 | 1.94 s | 2.34 GB | `9c65ab0077009109` |
+| `PosetSharedMiddle/ACPP/Positions` | 0 | 1.16 s | 2.32 GB | `248fa533df60cca1` |
+| `PosetSharedMiddle/ACPP/LinExtList` | 0 | 0.96 s | 2.17 GB | `2400d6f33bad58d5` |
+| `PosetSharedMiddle/ACPP/CrossProduct` | 0 | 1.50 s | 3.46 GB | `c6d348ca9a7ac7eb` |
+| `PosetSharedMiddle/ACPP/LogConcave` | 0 | 1.13 s | 1.94 GB | `d8ea3be2df12632c` |
+| `PosetSharedMiddle/ACPP/CaseBIneq` | 0 | 3.55 s | 2.86 GB | `4381f80fb941db32` |
+| `PosetSharedMiddle/ACPP/Shift` | 0 | 1.43 s | 3.42 GB | `23112cc0f6eb5ef9` |
+| `PosetSharedMiddle/ACPP/PairSeq` | 0 | 1.78 s | 3.47 GB | `f4e5cbe67acf1004` |
+| `PosetSharedMiddle/ACPP/Promotion` | 0 | 1.32 s | 3.43 GB | `8fdf30b86f12cfb1` |
+| `PosetSharedMiddle/ACPP/Lemma23` | 0 | 1.60 s | 3.45 GB | `708459c9a9433748` |
+| `PosetSharedMiddle/ACPP/KSSeq` | 0 | 1.14 s | 3.43 GB | `3c654bac734992f8` |
+| `PosetSharedMiddle/ACPP/PackingSeq` | 0 | 2.40 s | 2.44 GB | `8acf8ac29c0d5aaa` |
+| `PosetSharedMiddle/ACPP/Packing` | 0 | 1.30 s | 3.54 GB | `045213baea7792a3` |
+| `PosetSharedMiddle/ACPP/CaseB` | 0 | 1.80 s | 3.54 GB | `b0b85bf3181119c8` |
+| `PosetSharedMiddle/Main` | 0 | 1.24 s | 3.56 GB | `541e0437f13c4bb4` |
+
+All 42 sources are byte-identical to the blobs of `6d799c17c` (`git show 6d799c17c:<path> | sha256sum`); the build ran on the working tree, which was then committed unchanged. The 30 modules that this lane did not change have the same hashes as in §IV.4; `Defs` and `Main` changed as described in §V.3, and the other ten are new. The per-module logs contain no warning or error; the only output is that of the two `#print axioms` commands in `PosetPairShuffle.lean` (PR #122), which list `[propext, Classical.choice, Quot.sound]`. Earlier fresh builds in this lane also passed for all 42 modules; `leanchecker` and the axiom audit also passed against the one of `ce96fd270`'s sources.
+
+## V.5 Axiom audit
+
+The driver `Audit318e.lean` (Appendix M, SHA-256 `5b6d4df7…8b48`) imports `MathProofs.PosetSharedMiddle.Main`. It prints the axioms of 27 new declarations of this lane and of 7 earlier ones, the new statements, and the definitions that the hypotheses use. `#print axioms` follows dependencies transitively, so the line for `headline_of_kahnLinial_logConcave` covers every lemma that it uses. It was run against the oleans of §V.4:
+
+```
+$ systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+    env LEAN_PATH=<toolchain lib>:<Mathlib and its dependencies>:<oleans of §V.4> lean Audit318e.lean
+```
+
+Exit 0 (1.22 s, 3.54 GB). Output:
+
+```
+'PosetSharedMiddle.headline_of_kahnLinial_logConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_kahnLinial_packing_logConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.ksPacking_of_logConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftCaseB_of_logConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.caseB_height_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.one_third_le_of_isLCSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_one_add_pow_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.pow_lt_of_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_isPacked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsPacked.seqHeight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsPacked.seqHeight_le_of_isLCSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsLCSeq.sum_mul_le_sq_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsLCSeq.sum_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsLCSeq.mul_tail_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsLCSeq.le_geom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.sum_mul_ge_of_le_geom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isLCSeq_pairSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.pairSeq_succ_le_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.prob_promote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.PromSteps.inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.PromSteps.exists_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.LinExt.exists_moveRight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.pairSeq_noGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.pairSeq_one_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.pairSeq_two_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.sum_pairSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.height_sub_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.prob_succ_eq_prob_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_kahnLinial_packing_caseB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_bft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_cited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftCaseDIneq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftCrossProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.components' depends on axioms: [propext, Classical.choice, Quot.sound]
+headline_of_kahnLinial_logConcave : KahnLinial → KSLogConcave → Headline
+headline_of_kahnLinial_packing_logConcave : KahnLinial → KSPacking → KSLogConcave → Headline
+ksPacking_of_logConcave : KSLogConcave → KSPacking
+bftCaseB_of_logConcave : KSLogConcave → BFTCaseB
+@isLCSeq_pairSeq : ∀ {α : Type} [inst : PartialOrder α] [inst_1 : Fintype α],
+  KSLogConcave → ∀ {x y : α}, Incomp x y → IsLCSeq (pairSeq x y)
+@pairSeq_succ_le_add : ∀ {α : Type u_1} [inst : PartialOrder α] [inst_1 : Fintype α] {x y : α},
+  Incomp x y → ∀ {i : ℕ}, 1 ≤ i → pairSeq x y (i + 1) ≤ pairSeq x y i + pairSeq x y (i + 2)
+@exists_isPacked : ∀ {l : ℕ} {q u : ℝ}, 0 < q → 0 < u → u ≤ 1 → PackLevel l q u → ∃ a b, IsPacked q u a b
+@IsPacked.seqHeight_le_of_isLCSeq : ∀ {q u : ℝ} {a' b' : ℕ → ℝ},
+  IsPacked q u a' b' →
+    ∀ {a b : ℕ → ℝ},
+      IsLCSeq a →
+        IsLCSeq b →
+          ∀ {N : ℕ},
+            (∀ (i : ℕ), N ≤ i → a i = 0) →
+              (∀ (i : ℕ), N ≤ i → b i = 0) →
+                ∑ i ∈ Finset.Ico 1 N, b i = q →
+                  b 1 = q * u →
+                    ∑ i ∈ Finset.Ico 1 N, a i + ∑ i ∈ Finset.Ico 1 N, b i = 1 →
+                      a 1 = b 1 →
+                        a 2 + b 2 ≤ a 1 + b 1 →
+                          (∀ (i : ℕ), 1 ≤ i → a (i + 1) ≤ a i + a (i + 2)) →
+                            seqHeight a' b' ≤ ∑ i ∈ Finset.Ico 1 N, ↑i * a i - ∑ i ∈ Finset.Ico 1 N, ↑i * b i
+@one_third_le_of_isLCSeq : ∀ {a b : ℕ → ℝ},
+  IsLCSeq a →
+    IsLCSeq b →
+      ∀ {N : ℕ},
+        (∀ (i : ℕ), N ≤ i → b i = 0) →
+          a 1 = b 1 →
+            0 < b 1 →
+              ∑ i ∈ Finset.Ico 1 N, a i + ∑ i ∈ Finset.Ico 1 N, b i = 1 →
+                a 2 + b 2 ≤ a 1 + b 1 →
+                  ∑ i ∈ Finset.Ico 1 N, ↑i * a i - ∑ i ∈ Finset.Ico 1 N, ↑i * b i ≤ 1 - 3 * b 1 + 2 * b 2 →
+                    1 / 3 ≤ ∑ i ∈ Finset.Ico 1 N, b i
+def PosetSharedMiddle.KSLogConcave : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y : β),
+  Incomp x y →
+    ∀ (i : ℕ),
+      1 ≤ i →
+        ((prob fun L => ↑(↑L y) = ↑(↑L x) + i) * prob fun L => ↑(↑L y) = ↑(↑L x) + (i + 2)) ≤
+            (prob fun L => ↑(↑L y) = ↑(↑L x) + (i + 1)) ^ 2 ∧
+          ((prob fun L => ↑(↑L x) = ↑(↑L y) + i) * prob fun L => ↑(↑L x) = ↑(↑L y) + (i + 2)) ≤
+            (prob fun L => ↑(↑L x) = ↑(↑L y) + (i + 1)) ^ 2
+def PosetSharedMiddle.KahnLinial : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y : β),
+  x ≠ y → height x ≤ height y → (prob fun L => L.Before y x) ≤ 1 - Real.exp (-1)
+def PosetSharedMiddle.KSPacking : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y : β),
+  Incomp x y →
+    (prob fun L => L.Before y x) ≤ 67 / 242 →
+      ∃ a b,
+        IsPacked (prob fun L => L.Before y x) ((prob fun L => ↑(↑L x) = ↑(↑L y) + 1) / prob fun L => L.Before y x) a b ∧
+          seqHeight a b ≤ height y - height x
+def PosetSharedMiddle.BFTCaseB : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y z : β),
+  IsBFTTriple x y z → CaseB x y z → 1 / 3 ≤ prob fun L => L.Before y x
+def PosetSharedMiddle.pairSeq.{u} : {α : Type u} → [PartialOrder α] → [Fintype α] → α → α → ℕ → ℝ :=
+fun {α} [PartialOrder α] [Fintype α] x y i => prob fun L => ↑(↑L y) = ↑(↑L x) + i
+structure PosetSharedMiddle.IsLCSeq (f : ℕ → ℝ) : Prop
+number of parameters: 1
+fields:
+  PosetSharedMiddle.IsLCSeq.nonneg : ∀ (i : ℕ), 0 ≤ f i
+  PosetSharedMiddle.IsLCSeq.logConcave : ∀ (i : ℕ), 1 ≤ i → f i * f (i + 2) ≤ f (i + 1) ^ 2
+  PosetSharedMiddle.IsLCSeq.noGap : ∀ (i : ℕ), 1 ≤ i → f i = 0 → f (i + 1) = 0
+constructor:
+  PosetSharedMiddle.IsLCSeq.mk {f : ℕ → ℝ} (nonneg : ∀ (i : ℕ), 0 ≤ f i)
+    (logConcave : ∀ (i : ℕ), 1 ≤ i → f i * f (i + 2) ≤ f (i + 1) ^ 2)
+    (noGap : ∀ (i : ℕ), 1 ≤ i → f i = 0 → f (i + 1) = 0) : IsLCSeq f
+def PosetSharedMiddle.prob.{u} : {α : Type u} →
+  [inst : PartialOrder α] → [inst_1 : Fintype α] → (LinExt α → Prop) → ℝ :=
+fun {α} [PartialOrder α] [Fintype α] E => ↑(Nat.card { L // E L }) / ↑(Nat.card (LinExt α))
+def PosetSharedMiddle.LinExt.{u} : (α : Type u) → [PartialOrder α] → [Fintype α] → Type u :=
+fun α [PartialOrder α] [Fintype α] => { r // StrictMono ⇑r }
+```
+
+All 34 declarations depend only on `propext`, `Classical.choice` and `Quot.sound`. The definitions of `KahnLinial`, `KSPacking`, `BFTCaseB`, `prob` and `LinExt` are printed byte for byte as in §IV.5.
+
+## V.6 Source scan (forbidden constructs) and names
+
+```
+$ grep -rnw "sorry\|admit\|native_decide" lean/MathProofs/PosetSharedMiddle/
+$ grep -rnE "^\s*(axiom|unsafe|@\[implemented_by|@\[extern)" lean/MathProofs/PosetSharedMiddle/
+$ grep -rnw "sorry\|admit\|native_decide" lean/MathProofs/PosetPairShuffle.lean
+```
+
+No match; each exits 1.
+
+A declaration of `PosetSharedMiddle` whose name is also a root-level name is ambiguous under `open PosetSharedMiddle`. To find such names, `gen_names.py` (Appendix P) lists the 606 `theorem`, `lemma`, `def`, `abbrev`, `structure` and `inductive` declarations of `PosetSharedMiddle/*.lean` and `PosetSharedMiddle/ACPP/*.lean` with their enclosing namespaces, less `PosetSharedMiddle`. `Clash.lean` (Appendix P) imports `MathProofs.PosetSharedMiddle.Main` and tests whether the environment contains each of these names at the root. Against the oleans of §V.4 it exits 0 (1.39 s) and prints:
+
+```
+ROOT CLASH: DependsOn Statement.lean
+checked 606 names
+```
+
+The lemma now called `exists_one_add_pow_lt` was first named `exists_pow_lt`, a name that Mathlib also uses (`Mathlib/Algebra/Order/Archimedean/Defs.lean`); it was renamed before the first commit. The only match left is `DependsOn` (`Statement.lean`, Part I; also `Mathlib/Logic/Function/DependsOn.lean`). This lane does not change `Statement.lean`, so it is left as it is.
+
+## V.7 Independent kernel replay (`leanchecker`)
+
+The command of §I.6 (`MemoryMax=4G`, `timeout 600`), against the oleans of §V.4, for all 42 modules (log start `2026-12-10T20:47:01Z`, end `20:47:57Z`):
+
+| Module | exit | wall | max RSS |
+|---|---|---|---|
+| `MathProofs.PosetSharedMiddle.Statement` | 0 | 1.21 s | 1.84 GB |
+| `MathProofs.PosetPairShuffle` | 0 | 1.47 s | 3.01 GB |
+| `MathProofs.PosetSharedMiddle.Extension` | 0 | 1.26 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.Imposed` | 0 | 1.27 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.Chain` | 0 | 1.30 s | 3.01 GB |
+| `MathProofs.PosetSharedMiddle.Binomial` | 0 | 1.14 s | 1.89 GB |
+| `MathProofs.PosetSharedMiddle.SharedMiddle` | 0 | 1.28 s | 3.01 GB |
+| `MathProofs.PosetSharedMiddle.MarkedPath` | 0 | 1.27 s | 3.01 GB |
+| `MathProofs.PosetSharedMiddle.FirstVertex` | 0 | 1.26 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.Margin` | 0 | 1.04 s | 1.89 GB |
+| `MathProofs.PosetSharedMiddle.Balance` | 0 | 1.26 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Expect` | 0 | 1.29 s | 3.01 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Packed` | 0 | 1.20 s | 2.06 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Defs` | 0 | 1.26 s | 3.02 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Swap` | 0 | 1.34 s | 3.01 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Component` | 0 | 1.37 s | 3.03 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseD` | 0 | 1.48 s | 3.13 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Dual` | 0 | 1.28 s | 3.03 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Structure` | 0 | 1.35 s | 3.12 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.ChooseTriple` | 0 | 1.38 s | 3.12 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Displacement` | 0 | 1.51 s | 3.13 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Theorem13` | 0 | 1.28 s | 3.12 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseA` | 0 | 1.29 s | 3.03 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.PackedMono` | 0 | 1.39 s | 2.43 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseC` | 0 | 1.39 s | 3.13 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseDIneq` | 0 | 2.16 s | 3.13 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.ListExt` | 0 | 0.91 s | 1.45 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Fishburn` | 0 | 1.22 s | 1.97 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Positions` | 0 | 1.05 s | 1.96 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.LinExtList` | 0 | 1.05 s | 1.84 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CrossProduct` | 0 | 1.27 s | 3.04 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.LogConcave` | 0 | 1.02 s | 1.60 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseBIneq` | 0 | 1.24 s | 2.43 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Shift` | 0 | 1.39 s | 3.01 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.PairSeq` | 0 | 1.55 s | 3.01 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Promotion` | 0 | 1.34 s | 3.01 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Lemma23` | 0 | 1.42 s | 3.01 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.KSSeq` | 0 | 1.26 s | 3.03 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.PackingSeq` | 0 | 1.20 s | 2.05 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Packing` | 0 | 1.29 s | 3.12 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseB` | 0 | 1.39 s | 3.12 GB |
+| `MathProofs.PosetSharedMiddle.Main` | 0 | 1.29 s | 3.13 GB |
+| `MathProofs.PosetSharedMiddle.NoSuchModule` | 1 | 0.53 s | 0.13 GB |
+
+The control prints `uncaught exception: Could not find any oleans for: MathProofs.PosetSharedMiddle.NoSuchModule`.
+
+## V.8 Negative control and continuous integration
+
+`Neg318e.lean` (Appendix N, SHA-256 `084f2267…1efb`) postulates the Kahn–Saks inequality, proves `KahnLinial` with `sorry`, and derives `Headline` from them with `headline_of_kahnLinial_logConcave`. Same command as §V.5; exit 0 (1.18 s, 3.52 GB). Output:
+
+```
+Neg318e.lean:4:8: warning: declaration uses `sorry`
+'neg_headline' depends on axioms: [neg_logConcave, propext, sorryAx, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_kahnLinial_logConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+So a postulated or `sorry`-proved hypothesis shows up in `#print axioms`, and `headline_of_kahnLinial_logConcave` itself uses neither.
+
+**Continuous integration.** The same workflow as §I.8. Every push of this lane passed, on both events.
+
+| Commit | Event | Run | Conclusion | Created → updated (UTC, 2026-12-10) |
+|---|---|---|---|---|
+| `b4c3e9849` (Part IV's last) | push | [48611524265](https://github.com/derekblair/math-proofs/actions/runs/48611524265) | success | 18:02:59 → 18:06:05 |
+| `b4c3e9849` | pull_request | [48611540473](https://github.com/derekblair/math-proofs/actions/runs/48611540473) | success | 18:03:04 → 18:05:25 |
+| `ce96fd270` | push | [48642219095](https://github.com/derekblair/math-proofs/actions/runs/48642219095) | success | 20:38:10 → 21:01:41 |
+| `ce96fd270` | pull_request | [48642229958](https://github.com/derekblair/math-proofs/actions/runs/48642229958) | success | 20:38:14 → 20:58:34 |
+| `6d799c17c` (final Lean sources) | push | [48644158471](https://github.com/derekblair/math-proofs/actions/runs/48644158471) | success | 20:48:28 → 21:17:54 |
+| `6d799c17c` | pull_request | [48644172208](https://github.com/derekblair/math-proofs/actions/runs/48644172208) | success | 20:48:32 → 21:11:35 |
+
+The log of run 48644158471 (final Lean sources) was downloaded with `gh run view 48644158471 --log` and checked with `logcheck5.py` (Appendix Q):
+
+- Its build step ends with `Build completed successfully (18524 jobs).`
+- It builds exactly the 42 modules of the PR: `MathProofs.PosetPairShuffle` and the 41 `MathProofs.PosetSharedMiddle` modules, the ten new ones among them.
+- It contains no `declaration uses 'sorry'` and no `error:`.
+- On these files it shows only two kinds of line:
+  - Lake's repository-wide module-system notice (§I.8), on the 19 modules that import Mathlib directly (the 16 of §IV.8 and the new `ACPP/LogConcave`, `ACPP/CaseBIneq` and `ACPP/PairSeq`);
+  - the `info:` lines of the two `#print axioms` commands in `PosetPairShuffle.lean` (PR #122), which list `[propext, Classical.choice, Quot.sound]`.
+
+The log of run 48642219095 (`ce96fd270`) gave the same results.
+
+The commit that adds this Part V changes no Lean file, so its own CI runs are not listed.
+
+## V.9 The two remaining hypotheses on small posets
+
+A conditional theorem whose hypothesis is false says nothing. `KahnLinial` and `KSLogConcave` are published theorems, but each is a transcription, so `hyp_check.py` (Appendix O, SHA-256 `331b97cc…82c1`) tests both, as written in `ACPP/Defs.lean`, by listing all linear extensions of small posets:
+
+- every relation on the pairs `a < b` of `{0, …, n − 1}`, closed transitively, for `n = 2, 3, 4`, which gives every naturally labelled poset on 2–4 elements, some of them more than once;
+- 1,500 random posets on 5–7 elements (random relation with edge probability 0.15, 0.25, 0.35 or 0.5, randomly relabelled; seed 11).
+
+`KSLogConcave` is checked in integers: for every ordered pair `x ∥ y` and `1 ≤ i < n`, `N(i) N(i + 2) ≤ N(i + 1)²`, where `N(d)` counts the extensions with `f(y) − f(x) = d`. Every ordered pair is checked, so this covers both conjuncts. `KahnLinial` is checked for every ordered pair `x ≠ y` with `h(x) ≤ h(y)`, the heights computed exactly as fractions, and `P[f(y) < f(x)] ≤ 1 − e⁻¹` tested in floating point with tolerance `10⁻¹²` (the script's opening comment says that all arithmetic is exact, which is wrong on this point). The script stops at the first failure.
+
+```
+$ python3 -I hyp_check.py
+exhaustive n<=4 done {'kl': 468, 'kl_bad': 0, 'ks': 1012}
+random n=5..7, 1500 posets done {'kl': 26427, 'kl_bad': 0, 'ks': 143462}
+```
+
+Exit 0 (1.05 s). The counters are cumulative: in all, 143,462 instances of `KSLogConcave` (1,012 in the exhaustive part) and 26,427 of `KahnLinial` (468 in the exhaustive part), with no failure. This is a check of the transcriptions on small cases, not a proof.
+
+## V.10 Paper
+
+- **What it claims now.**
+  - Abstract and §1: the margin is proved only conditionally, from two published theorems, the Kahn–Linial bound and the Kahn–Saks inequality. The packing lemma and [BFT95, Thm 4.2] are proved from the latter. [BFT95, Lemma 2.2] is false as printed; its comparison of heights is proved for finitely supported sequences under (2.5) and (2.6) from `i = 1`.
+  - New §14, "The packing lemma and Case B from the Kahn–Saks inequality":
+    - Definition 14.1, the Kahn–Saks inequality, transcribed from [FT93, Thm 2.4];
+    - Lemma 14.2, the other conditions of [BFT95, Lemma 2.1];
+    - Lemma 14.3, [FT93, Lemma 2.3], with the remark that [FT93, §4] proves it with the same three cases, and that the third case uses promotion here and a shift in [FT93];
+    - Lemma 14.4, the packing lemma for sequences, with the remark that [BFT95] takes Lemma 2.2 from [KS84] without proof and that [KS84] was not consulted;
+    - Theorem 14.5, the packing lemma;
+    - Theorem 14.6, [BFT95, Thm 4.2], quoting the sketch ([FT93, Thm 6.2] has the same one), with a complete proof;
+    - Lemma 14.7, the one-variable lemma;
+    - Corollary 14.8, `headline_of_kahnLinial_logConcave`;
+    - Remark 14.9: the Kahn–Saks inequality implies the packing lemma and [BFT95, Thm 4.2], so as a statement it is not weaker than these two; what is smaller is what remains unformalized.
+  - Remark 12.4 now ends with Lemma 2.2 for finitely supported sequences with (2.5) and (2.6) from `i = 1` and `B(1 + 2ε) ≤ 1`, and why no packed pair exists otherwise.
+  - §15: the Lean table has seven new rows, one for each result of §14, and is split into two floats.
+  - §16 says that the margin is proved conditionally on input 1 and the Kahn–Saks inequality, neither formalized, and that the Kahn–Saks inequality is transcribed from [FT93, Thm 2.4] and was not compared with [KS84].
+- **Build.** As in §I.12, in the preprint folder:
+  ```
+  SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted paper.tex
+  ```
+  Exit 0, and tectonic printed no warning. A second build in a scratch directory gave a byte-identical PDF.
+  - `paper.tex` SHA-256: `30a0e91ee2656f7198f13332ddc7019d886dc8c15703106fe76838442e0c80d3`
+  - `paper.pdf` SHA-256: `3a72fcc3776fc1b4f1416f07f42d3f05ff486d17ff054483fc7f9bcb9835f25b`
+  - 18 pages, US letter.
+- **Visual check.** All 18 pages were rendered with `pdftoppm -r 70` and inspected. The last changes touch pages 1 and 9 only: those two pages were inspected again, page 1 still ends with the same text, and `pdftotext` shows that pages 10–18 begin and end as before.
+- **A correction to §IV.9.** §IV.9 says: "The TeX log has no warnings, overfull or underfull boxes, or undefined references." Tectonic reports box warnings on its standard output, and `paper.log` does not record them. Rebuilding `b4c3e9849`'s `paper.tex` (SHA-256 `f9cd67db…acc7`) in a scratch directory with `--keep-logs` reproduces its PDF (SHA-256 `64db4ce4…a450`) and prints one warning, `paper.tex:756: Underfull \hbox (badness 2359) in paragraph at lines 754--756`, which its 445-line `paper.log` does not contain. The paragraph at lines 754–756 ("With Theorem 12.2(3), …", now on page 11) is reworded in this lane, and the build has no warning. The PDF of §IV.9 is unaffected; only that sentence of §IV.9 was wrong.
+
+## V.11 The exact remaining gap
+
+`headline_of_kahnLinial_logConcave : KahnLinial → KSLogConcave → Headline`. The hypotheses are in `ACPP/Defs.lean` and printed in §V.5:
+
+- `KahnLinial` (ACPP Lemma 2.1, cited from [KL91, p. 365] and [AK25a, Cor. 5.1(b)]), unchanged: for distinct `x, y` with `h(x) ≤ h(y)`, `P[f(y) < f(x)] ≤ 1 − e⁻¹`.
+- `KSLogConcave` (the Kahn–Saks inequality, [KS84], as [FT93, Thm 2.4] states it), new: for incomparable `x, y` and every `i ≥ 1`, `a_i a_{i+2} ≤ a_{i+1}²` and `b_i b_{i+2} ≤ b_{i+1}²`, where `a_i = P[f(y) − f(x) = i]` and `b_i = P[f(x) − f(y) = i]`.
+
+Compared with §IV.10:
+
+- `KahnLinial` is unchanged.
+- `KSPacking` and `BFTCaseB` are proved from `KSLogConcave`.
+- `headline_of_kahnLinial_packing_caseB` is kept. Its hypotheses follow from those of `headline_of_kahnLinial_logConcave`, since `KSLogConcave` implies `KSPacking` and `BFTCaseB`. So it is still the form with the weakest hypotheses, and the new hypothesis is not strictly smaller as a formula.
+
+The brief asks for the gap to be restated as a strictly smaller explicit hypothesis if all three statements are infeasible. In logical strength it is not smaller: this tranche found no hypothesis strictly weaker than `KSPacking ∧ BFTCaseB` from which, with `KahnLinial`, Lean derives `Headline`.
+
+What is strictly smaller is the mathematics that `Headline` rests on without a kernel-checked proof. Part IV's form needed, besides Lemma 2.1:
+
+- the packing lemma, which had no checked proof and whose published sequence form, [BFT95, Lemma 2.2], is false as printed (§III.3);
+- [BFT95, Thm 4.2], which is published, in [BFT95] and in [FT93, Thm 6.2], with only a sketch.
+
+Now the only unformalized inputs are two published theorems, and everything between them and `Headline` is kernel-checked. Closing the gap means formalizing the following. Neither was attempted in this tranche.
+
+- **The Kahn–Linial bound.** [KL91] prove it with the Brunn–Minkowski inequality ([BFT95, §1], [FT93, §1]; [KL91] was not consulted). The pinned Mathlib has no Brunn–Minkowski inequality: `grep -rln "Brunn"` over its sources finds only `Analysis/Convex/Intrinsic.lean`, a bibliography entry (§IV.10).
+- **The Kahn–Saks inequality.** [KS84] prove it with the Aleksandrov–Fenchel inequalities for mixed volumes. [BFT95, §2]: "The proof of (2.6) uses the Alexandrov-Fenchel inequalities for mixed volumes; a highly non-elementary piece of theory." ([KS84] was not consulted.) The pinned Mathlib has none: `grep -rlni "Aleksandrov\|Alexandrov.Fenchel\|mixedVolume\|mixed volume"` over its sources finds nothing.
+
+## V.12 Files changed by this lane
+
+- `lean/MathProofs/PosetSharedMiddle/ACPP/` (new): `LogConcave`, `CaseBIneq`, `Shift`, `PairSeq`, `Promotion`, `Lemma23`, `KSSeq`, `PackingSeq`, `Packing`, `CaseB`.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/Defs.lean`: adds `KSLogConcave`; docstrings.
+- `lean/MathProofs/PosetSharedMiddle/Main.lean`: imports `ACPP/CaseB` and `ACPP/Packing`; adds `headline_of_kahnLinial_packing_logConcave` and `headline_of_kahnLinial_logConcave`; updates the module docstring.
+- `CONTENTS.md`: the #318 entry names `headline_of_kahnLinial_logConcave` and the two published theorems. It lists [FT93, Lemma 2.3] and the comparison of heights in [BFT95, Lemma 2.2] among the results proved, and says that the packing lemma and [BFT95, Thm 4.2] are proved from the Kahn–Saks inequality.
+- `lean/docs/poset-shared-middle-budget.md`, `preprints/poset-shared-middle-budget/paper.tex` and `paper.pdf`, and `VERIFY-318.md`.
+
+## Appendix M: `Audit318e.lean` (SHA-256 `5b6d4df7b48b7b2d2a8d67772efe4dafed816f01cf1ae408245bd882b93b8b48`)
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open PosetSharedMiddle
+#print axioms headline_of_kahnLinial_logConcave
+#print axioms headline_of_kahnLinial_packing_logConcave
+#print axioms ksPacking_of_logConcave
+#print axioms bftCaseB_of_logConcave
+#print axioms caseB_height_bound
+#print axioms one_third_le_of_isLCSeq
+#print axioms exists_one_add_pow_lt
+#print axioms pow_lt_of_mem_Icc
+#print axioms exists_isPacked
+#print axioms IsPacked.seqHeight_le
+#print axioms IsPacked.seqHeight_le_of_isLCSeq
+#print axioms IsLCSeq.sum_mul_le_sq_div
+#print axioms IsLCSeq.sum_mul_le
+#print axioms IsLCSeq.mul_tail_le
+#print axioms IsLCSeq.le_geom
+#print axioms sum_mul_ge_of_le_geom
+#print axioms isLCSeq_pairSeq
+#print axioms pairSeq_succ_le_add
+#print axioms prob_promote
+#print axioms PromSteps.inj
+#print axioms PromSteps.exists_of_lt
+#print axioms LinExt.exists_moveRight
+#print axioms pairSeq_noGap
+#print axioms pairSeq_one_pos
+#print axioms pairSeq_two_add_le
+#print axioms sum_pairSeq
+#print axioms height_sub_eq_sum
+#print axioms prob_succ_eq_prob_succ
+#print axioms headline_of_kahnLinial_packing_caseB
+#print axioms headline_of_bft
+#print axioms headline_of_cited
+#print axioms bftCaseDIneq
+#print axioms bftCrossProduct
+#print axioms components
+#check @headline_of_kahnLinial_logConcave
+#check @headline_of_kahnLinial_packing_logConcave
+#check @ksPacking_of_logConcave
+#check @bftCaseB_of_logConcave
+#check @isLCSeq_pairSeq
+#check @pairSeq_succ_le_add
+#check @exists_isPacked
+#check @IsPacked.seqHeight_le_of_isLCSeq
+#check @one_third_le_of_isLCSeq
+#print KSLogConcave
+#print KahnLinial
+#print KSPacking
+#print BFTCaseB
+#print pairSeq
+#print IsLCSeq
+#print prob
+#print LinExt
+```
+
+## Appendix N: `Neg318e.lean` (SHA-256 `084f2267c523926f436ce630393cde02465da5b81bb85391bb34ef190d8e1efb`)
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open PosetSharedMiddle
+axiom neg_logConcave : KSLogConcave
+theorem neg_kahnLinial : KahnLinial := sorry
+theorem neg_headline : Headline :=
+  headline_of_kahnLinial_logConcave neg_kahnLinial neg_logConcave
+#print axioms neg_headline
+#print axioms headline_of_kahnLinial_logConcave
+```
+
+## Appendix O: `hyp_check.py` (SHA-256 `331b97cca1423ec3c6d46edccabf329bdab06b449c886581875a5e13619982c1`)
+
+```python
+# Sanity check of the two remaining hypotheses as transcribed in Defs.lean, by brute force over
+# all linear extensions of small posets (exact integer/rational arithmetic):
+#  KSLogConcave: x || y, i >= 1: N(i) N(i+2) <= N(i+1)^2, N(d) = #{L : L(y) - L(x) = d}
+#  KahnLinial:   x != y, h(x) <= h(y): P[L(y) < L(x)] <= 1 - 1/e, h = average position.
+import itertools, random, math, sys
+from fractions import Fraction
+
+def closure(n, rel):
+    lt = [[False]*n for _ in range(n)]
+    for a, b in rel: lt[a][b] = True
+    for k in range(n):
+        for i in range(n):
+            if lt[i][k]:
+                for j in range(n):
+                    if lt[k][j]: lt[i][j] = True
+    return lt
+
+def linexts(n, lt):
+    out = []
+    def rec(placed, seq):
+        if len(seq) == n:
+            out.append(tuple(seq)); return
+        for e in range(n):
+            if e in placed: continue
+            if all((not lt[a][e]) or a in placed for a in range(n)):
+                placed.add(e); seq.append(e); rec(placed, seq); seq.pop(); placed.discard(e)
+    rec(set(), [])
+    return out
+
+def check(n, lt, st):
+    exts = linexts(n, lt)
+    E = len(exts)
+    pos = [[0]*n for _ in exts]
+    for k, L in enumerate(exts):
+        for p, e in enumerate(L): pos[k][e] = p
+    h = [Fraction(sum(pos[k][e] for k in range(E)), E) for e in range(n)]
+    bound = 1 - math.exp(-1)
+    for x in range(n):
+        for y in range(n):
+            if x == y: continue
+            if h[x] <= h[y]:
+                st['kl'] += 1
+                p = sum(1 for k in range(E) if pos[k][y] < pos[k][x]) / E
+                if p > bound + 1e-12:
+                    st['kl_bad'] += 1
+                    print('KahnLinial FAIL', n, x, y, p); sys.exit(1)
+            if lt[x][y] or lt[y][x]: continue
+            N = [0]*(n + 3)
+            for k in range(E):
+                d = pos[k][y] - pos[k][x]
+                if d > 0: N[d] += 1
+            for i in range(1, n):
+                st['ks'] += 1
+                if N[i]*N[i+2] > N[i+1]**2:
+                    print('KSLogConcave FAIL', n, x, y, i, N); sys.exit(1)
+
+st = {'kl': 0, 'kl_bad': 0, 'ks': 0}
+# exhaustive: all DAGs on n <= 4 (as relations on ordered pairs a<b of a fixed labeling), all n
+for n in range(2, 5):
+    pairs = [(a, b) for a in range(n) for b in range(n) if a < b]
+    for mask in range(1 << len(pairs)):
+        rel = [pairs[j] for j in range(len(pairs)) if (mask >> j) & 1]
+        check(n, closure(n, rel), st)
+print('exhaustive n<=4 done', st)
+random.seed(11)
+for t in range(1500):
+    n = random.randint(5, 7)
+    p = random.choice([0.15, 0.25, 0.35, 0.5])
+    rel = [(a, b) for a in range(n) for b in range(a + 1, n) if random.random() < p]
+    perm = list(range(n)); random.shuffle(perm)
+    rel = [(perm[a], perm[b]) for a, b in rel]
+    check(n, closure(n, rel), st)
+print('random n=5..7, 1500 posets done', st)
+```
+
+## Appendix P: the name check (§V.6)
+
+`gen_names.py` (SHA-256 `6c05a49cd37b055e0adbecf59bc6b31f61cc437409ebeb66671f81b4285e23ad`), run as `python3 -I gen_names.py lean/MathProofs/PosetSharedMiddle > names.txt` (exit 0; 606 lines, SHA-256 `75613d33…08c1`):
+
+```python
+"""List the declarations of PosetSharedMiddle/*.lean and PosetSharedMiddle/ACPP/*.lean as
+'<name relative to PosetSharedMiddle> <file>', one per line (input of Clash.lean)."""
+import os, re, sys
+root = sys.argv[1]  # lean/MathProofs/PosetSharedMiddle
+DECL = re.compile(r'^\s*(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|nonrec|partial)\s+)*'
+                  r'(?:theorem|lemma|def|abbrev|structure|inductive)\s+([^\s:({\[]+)')
+for sub in ['', 'ACPP']:
+    d = os.path.join(root, sub)
+    for fn in sorted(f for f in os.listdir(d) if f.endswith('.lean')):
+        src = open(os.path.join(d, fn), encoding='utf-8').read()
+        while '/-' in src:  # drop comments (no nesting in these files)
+            i = src.index('/-'); src = src[:i] + src[src.index('-/', i + 2) + 2:]
+        src = re.sub(r'--[^\n]*', '', src)
+        stack = []
+        for line in src.split('\n'):
+            m = re.match(r'^\s*(namespace|section)\b\s*(\S*)', line)
+            if m:
+                stack.append((m.group(1), m.group(2))); continue
+            if re.match(r'^\s*end\b', line):
+                stack.pop(); continue
+            m = DECL.match(line)
+            if m:
+                ns = [p for k, n in stack if k == 'namespace' for p in n.split('.')]
+                if ns[:1] == ['PosetSharedMiddle']: ns = ns[1:]
+                print('.'.join(ns + [m.group(1)]), os.path.join(sub, fn) if sub else fn)
+```
+
+`Clash.lean` (SHA-256 `e639ed7e565757bfd97459cf69cf4bbf71b9b4154974f3ccca097df240713612`), run in the directory of `names.txt` with the command of §V.5:
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open Lean in
+#eval show CoreM Unit from do
+  let env ← getEnv
+  let names := (← IO.FS.lines "names.txt")
+  let mut n := 0
+  for l in names do
+    let parts := l.splitOn " "
+    let nm := (parts[0]!).toName
+    if env.contains nm then IO.println s!"ROOT CLASH: {l}"
+    n := n + 1
+  IO.println s!"checked {n} names"
+```
+
+## Appendix Q: `logcheck5.py` (SHA-256 `7882323d57baceae57a3c87b4f5c6584c09bcc9ec304252fa0857dde39bd822c`)
+
+Run as `python3 -I logcheck5.py run-<id>.log fresh-order.txt`, where `fresh-order.txt` lists the 42 source files of §V.4, one per line, relative to `lean/` (§V.8).
+
+```python
+"""Check a `gh run view <id> --log` file of the math-proofs CI for the modules of PR #318.
+
+usage: python3 -I logcheck5.py <run.log> <fresh-order.txt>
+"""
+import re, sys
+
+log = open(sys.argv[1], encoding='utf-8', errors='replace').read().split('\n')
+mods = [l.strip().removesuffix('.lean').replace('/', '.') for l in open(sys.argv[2]) if l.strip()]
+mods = set(mods)
+done = [l for l in log if 'Build completed successfully' in l]
+print('build completed lines:', [re.sub(r'^.*Z ', '', l) for l in done])
+built = {}
+for l in log:
+    m = re.search(r'(✔|⚠|✖) \[\d+/\d+\] (Built|Replayed) (MathProofs\.[\w.]+) \(', l)
+    if m and m.group(3) in mods:
+        built[m.group(3)] = (m.group(1), m.group(2))
+print('PR modules built: %d of %d; missing: %s' % (len(built), len(mods), sorted(mods - set(built))))
+print('marks:', {k: sum(1 for v in built.values() if v[0] == k) for k in '✔⚠✖'},
+      'verbs:', {k: sum(1 for v in built.values() if v[1] == k) for k in ['Built', 'Replayed']})
+print("lines with \"declaration uses 'sorry'\":", sum("declaration uses 'sorry'" in l for l in log))
+print('lines with "error:":', sum('error:' in l for l in log))
+files = re.compile(r'MathProofs/(PosetPairShuffle|PosetSharedMiddle/[\w/]+)\.lean')
+notice, axioms, other = set(), [], []
+for l in log:
+    m = files.search(l)
+    if not m or not re.search(r'Z (warning|info|error|trace)\b', l):
+        continue
+    if 'designed for use with the module system' in l:
+        notice.add(m.group(0))
+    elif re.search(r"Z info: .*depends on axioms: \[propext, Classical\.choice, Quot\.sound\]$", l):
+        axioms.append(re.sub(r'^.*Z info: ', '', l))
+    else:
+        other.append(l)
+print('module-system notice on %d PR files' % len(notice))
+print('axiom info lines:', axioms)
+print('other message lines on PR files:', other)
 ```

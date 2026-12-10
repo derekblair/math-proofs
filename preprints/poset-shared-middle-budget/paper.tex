@@ -10,7 +10,7 @@
 \hypersetup{
   pdftitle={A Shared Middle-Anchor Budget for Linear Extensions of Posets of Bounded Range},
   pdfauthor={Derek Blair},
-  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, and of the cross product inequality of Brightwell, Felsner and Trotter; conditional margin}
+  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, and of the packing lemma and Case B from the Kahn-Saks inequality; conditional margin}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -59,16 +59,19 @@ of Aires, Chan, Pak and Panova, are formally verified in Lean~4 with Mathlib,
 using only the standard axioms. So is that argument itself, in a parametric
 form, together with its Appendix~A and the parts of the case analysis of
 Brightwell, Felsner and Trotter that it uses, including their cross product
-inequality (their Theorem~3.2) and Fishburn's inequality, except for three
-results from the literature that these proofs cite: the bound of Kahn and
-Linial, the packing lemma of Kahn and Saks, and Theorem~4.2 of Brightwell,
-Felsner and Trotter. Substituted into the argument, our bounds give
-$\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when $D\ge 4$.
-Lean proves this bound only \emph{conditionally}, from the three cited results,
-which are not formalized. We do not claim a formal proof of the bound. We also
-observe that Lemma~2.2 of Brightwell, Felsner and Trotter is false as printed;
-the proofs apply it only to posets, whose sequences satisfy two of its
-conditions in a stronger form that excludes our counterexamples.
+inequality (their Theorem~3.2) and Fishburn's inequality, except for two
+published theorems that these proofs cite: the bound of Kahn and Linial, and
+the log-concavity inequality of Kahn and Saks. From the latter we prove the
+packing lemma of Kahn and Saks and Theorem~4.2 of Brightwell, Felsner and
+Trotter, whose published proof is a sketch. Substituted into the argument, our
+bounds give $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when
+$D\ge 4$. Lean proves this bound only \emph{conditionally}, from the two cited
+theorems, which are not formalized. We do not claim a formal proof of the bound.
+We also observe that Lemma~2.2 of Brightwell, Felsner and Trotter is false as
+printed, and prove its comparison of heights for finitely supported sequences
+when two of its conditions are required in the stronger form in which they hold
+for posets;
+one of these is a lemma of Kahn and Saks, which we also prove.
 \end{abstract}
 
 \section{Introduction}
@@ -128,6 +131,10 @@ lies in it.
   \cite[Theorem~3.2]{BFT} is proved as in~\cite{BFT}, with Fishburn's
   inequality~\cite{Fish}. So the margin follows from Lemma~2.1, the
   packing lemma and~\cite[Theorem~4.2]{BFT} (Corollary~\ref{cor:lit}).
+\item \textbf{The packing lemma and Case~B} (Theorems~\ref{thm:kspacking}
+  and~\ref{thm:caseB}). Both follow from the log-concavity inequality of Kahn
+  and Saks~\cite{KS}, \cite[Theorem~2.4]{FT}. So the margin follows from
+  Lemma~2.1 and this inequality (Corollary~\ref{cor:ks}).
 \end{itemize}
 
 \paragraph{What Lean proves.}
@@ -148,7 +155,12 @@ lemma, and Theorems~3.2 and~4.2 of~\cite{BFT}. The eighth formalizes
 inequalities of~\cite{BFT} used in~\cite[(2.1)--(2.2)]{ACPP} hold outright
 (\lean{bftCaseDIneq}), and \lean{headline\_of\_kahnLinial\_packing\_caseB}
 gives the margin from Lemma~2.1, the packing lemma and Theorem~4.2
-of~\cite{BFT}. These three are not formalized, so \lean{Headline}, the margin itself, is \emph{not} formally
+of~\cite{BFT}. The ninth proves the packing lemma and Theorem~4.2 from the
+Kahn--Saks inequality, with a lemma of Kahn and Saks~\cite[Lemma~2.3]{FT} and a
+corrected form of~\cite[Lemma~2.2]{BFT} proved outright; so
+\lean{headline\_of\_kahnLinial\_logConcave} gives the margin from Lemma~2.1 and
+the Kahn--Saks inequality. These two are published theorems, but they are not
+formalized, so \lean{Headline}, the margin itself, is \emph{not} formally
 proved. All proofs
 use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound};
 none uses \lean{sorry} or \lean{native\_decide}.
@@ -556,7 +568,8 @@ $\eta_D$; they use only $\cz+\eta<67/242$ and $(5+3\sqrt5)\eta<q$.
 The proofs of inputs~2--4 in~\cite{ACPP} and~\cite{BFT} rest on further
 results, which they cite. We formalize these proofs and take the cited results
 as hypotheses; Section~\ref{sec:cross} then proves one of them,
-\cite[Theorem~3.2]{BFT}. Write
+\cite[Theorem~3.2]{BFT}, and Section~\ref{sec:ks} proves the other two from the
+Kahn--Saks inequality. Write
 $p(i,j)=\Prob[f(y)-f(x)=i,\ f(z)-f(y)=j]$.
 
 Following~\cite[\S2]{BFT} and~\cite[Appendix~A]{ACPP}, a pair of non-negative
@@ -654,12 +667,12 @@ as $a_2>a_1+a_3$. For a pair of incomparable elements of a poset, (2.5)
 and~(2.6) hold from $i=1$~\cite[Lemma~2.3, Theorem~2.4]{FT}, after~\cite{KS},
 which excludes both examples. The packing lemma in
 Definition~\ref{def:bft} is therefore stated for posets, as~\cite{ACPP}
-and~\cite[\S6]{BFT} apply it. We have not checked a proof of it, nor of
-Lemma~2.2 with (2.5) and~(2.6) required from $i=1$, for which a randomized
-search found no counterexample. An exact computation found no counterexample
-to the packing lemma among all pairs $x\inc y$ with
-$B\le1/3$ in the $5{,}230$ naturally labelled posets on $2$ to $6$ elements and
-in $420$ random posets on $7$ and $8$ elements.
+and~\cite[\S6]{BFT} apply it. With (2.5) and~(2.6) required from $i=1$,
+Lemma~2.2 holds for finitely supported sequences with $B(1+2\varepsilon)\le1$,
+for instance with $B\le1/3$ (Lemma~\ref{lem:packseq}), and the packing lemma
+follows (Theorem~\ref{thm:kspacking}). No packed pair exists when
+$B(1+2\varepsilon)>1$, since a packed pair has
+$1-B=\sum_ia_i\ge a_1+a_2\ge2B\varepsilon$.
 \end{remark}
 
 \section{The cross product inequality}\label{sec:cross}
@@ -752,7 +765,7 @@ the only element between $x$ and $z$. The decomposition holds for all $x,y,z$,
 since $g_i(S)=0$ unless $x\in S$, and $f_j(T)=0$ unless $z\in T$.
 
 With Theorem~\ref{thm:bft}(3), Theorem~\ref{thm:cross} proves input~3 of
-Definition~\ref{def:inputs} outright (Lean \lean{bftCaseDIneq}).
+Definition~\ref{def:inputs} outright; in Lean this is \lean{bftCaseDIneq}.
 
 \begin{corollary}[Lean \lean{headline\_of\_kahnLinial\_packing\_caseB}]\label{cor:lit}
 Assume input~1 of Definition~\ref{def:inputs}, the packing lemma
@@ -763,6 +776,265 @@ range at most $D$ has $\delta(P)>\cz+1/(12F(D))$.
 \begin{proof}
 Corollary~\ref{cor:bft} and Theorem~\ref{thm:cross}.
 \end{proof}
+
+\section{The packing lemma and Case~B from the Kahn--Saks inequality}\label{sec:ks}
+
+This section proves the first two cited results of Definition~\ref{def:bft}
+from one inequality of Kahn and Saks. For $x\inc y$ and $i\ge1$ write
+\[
+  a_i=\Prob[f(y)-f(x)=i],\qquad b_i=\Prob[f(x)-f(y)=i],
+\]
+the sequences of~\cite[\S2]{BFT} and~\cite[\S2]{FT}.
+
+\begin{definition}[The Kahn--Saks inequality; Lean \lean{KSLogConcave}]\label{def:ks}
+For every finite poset, all $x\inc y$ and all $i\ge1$,
+$a_i\,a_{i+2}\le a_{i+1}^2$ and $b_i\,b_{i+2}\le b_{i+1}^2$.
+\end{definition}
+
+This is~\cite[Theorem~2.4]{FT}, which attributes it to Kahn and
+Saks~\cite{KS}, who prove it with the Aleksandrov--Fenchel inequalities;
+\cite[(2.6)]{BFT} prints it for $i\ge2$ only. It is the only hypothesis of this
+section. The other conditions of~\cite[Lemma~2.1]{BFT} are proved outright.
+
+\begin{lemma}[Lean \lean{prob\_succ\_eq\_prob\_succ}, \lean{pairSeq\_one\_pos},
+  \lean{pairSeq\_noGap}, \lean{sum\_pairSeq}, \lean{pairSeq\_two\_add\_le},
+  \lean{height\_sub\_eq\_sum}]\label{lem:seqcond}
+Let $x\inc y$. Then $a_1=b_1>0$; for $i\ge1$, $a_i=0$ implies $a_{i+1}=0$, and
+likewise for $b$; $\sum_ia_i+\sum_ib_i=1$; $a_2+b_2\le a_1+b_1$; and
+$h(y)-h(x)=\sum_i i\,(a_i-b_i)$.
+\end{lemma}
+
+\begin{proof}
+Exchanging $x$ and $y$ when they are adjacent gives $a_1=b_1$. Suppose that
+$f(y)-f(x)=i+1\ge2$ in some linear extension. If some element strictly between
+$x$ and $y$ lies above $x$, the last such element is incomparable to every
+later element up to $y$, and moves to the place of $y$; otherwise the element
+just after $x$ is incomparable to $x$ and is exchanged with it. Either way
+$f(y)-f(x)=i$ in the new extension. Since some linear extension has $x$ before
+$y$, this also gives $a_1>0$. For $a_2+b_2\le a_1+b_1$, let $x,m,y$ be
+consecutive. If $m\inc x$, two exchanges give $m,y,x$; otherwise $m$ lies above
+$x$, so $m\inc y$, and one exchange gives $x,y,m$. The case $y,m,x$ is
+symmetric, and the four images are disjoint: when $y$ directly follows $x$, the
+element after $y$ is above $x$ or incomparable to it, and when $x$ directly
+follows $y$, the element before $y$ is incomparable to $x$ or below it. The
+last two claims are $\Prob[x\pre y]+\Prob[y\pre x]=1$ and linearity of
+expectation.
+\end{proof}
+
+\begin{lemma}[{\cite[Lemma~2.3]{FT}}; Lean \lean{pairSeq\_succ\_le\_add}]\label{lem:ft23}
+Let $x\inc y$. For every $i\ge1$, $a_{i+1}\le a_i+a_{i+2}$.
+\end{lemma}
+
+\cite{FT} attributes this to~\cite{KS} and proves it in its \S4 by an
+injection with the same three cases as below. In the third case \cite{FT}
+shifts the elements above~$x$ (the map of the proof of \cite[Lemma~4.1]{FT});
+we use promotion instead. Applied to the pair $(y,x)$ the lemma gives
+$b_{i+1}\le b_i+b_{i+2}$.
+
+\begin{proof}
+Let $D_j$ be the set of linear extensions with $f(y)-f(x)=j$. Say that an
+element is \emph{free on the left} (\emph{on the right}) in an extension if the
+element just before (after) it is incomparable to it. Let $L\in D_{i+1}$; since
+$i\ge1$, the element just after $x$ lies strictly between $x$ and $y$.
+\begin{enumerate}
+\item If $x$ is free on the right, exchanging $x$ with its successor gives an
+  extension in $D_i$ in which $x$ is free on the left.
+\item If $x$ is free on the left but not on the right, exchanging $x$ with its
+  predecessor gives an extension in $D_{i+2}$ in which $x$ is free on the right.
+\item If $x$ is free on neither side, its successor $c$ lies above $x$.
+  \emph{Promote} from $c$ for $i-1$ steps: carry an element to the right, starting
+  with $c$; at each step, if the carried element and the next element are
+  incomparable, exchange them, and otherwise the next element, which lies above
+  the carried one, becomes the carried element. The carried element ends just
+  before $y$. It is $c$ or lies above $c$, so it lies above $x$, and hence it is
+  incomparable to $y$.
+  Promotion moves only the elements strictly between $x$ and $y$. Exchanging $y$
+  with its predecessor then gives an extension in $D_i$ in which $x$ is not free
+  on the left.
+\end{enumerate}
+Each map is injective: exchanges are invertible, and promotion is determined
+by its result and its starting position (Lean \lean{PromSteps.inj}). The images
+of the first and third maps are disjoint, according to whether $x$ is free on
+the left. Hence
+\[
+  a_{i+1}\le\Prob[D_i]+\Prob[D_{i+2},\ x\text{ free on the right}]\le a_i+a_{i+2}.
+  \qedhere
+\]
+\end{proof}
+
+For $B>0$ and $0<\varepsilon\le1$ let
+$\lambda_{2m}=(1+\varepsilon)^m(1+2\varepsilon)$ and
+$\lambda_{2m+1}=(1+\varepsilon)^m(1+2\varepsilon+2\varepsilon^2)$; this sequence
+increases to infinity. The pair $(B,\varepsilon)$ lies on \emph{level}~$l$ if
+$B\lambda_l\le1\le B\lambda_{l+1}$, as in~\cite[(2.7)--(2.8)]{BFT}.
+
+\begin{lemma}[The packing lemma for sequences]\label{lem:packseq}
+\leavevmode
+\begin{enumerate}
+\item (Lean \lean{exists\_packLevel}, \lean{exists\_isPacked}.) If $B>0$,
+  $0<\varepsilon\le1$ and $B(1+2\varepsilon)\le1$, then a packed pair with
+  parameters $B$ and $\varepsilon$ exists.
+\item (Lean \lean{IsPacked.seqHeight\_le\_of\_isLCSeq}.) Let $(a_i)_{i\ge1}$ and
+  $(b_i)_{i\ge1}$ be non-negative and finitely
+  supported, with no internal zeros, $a_1=b_1$, $\sum_ia_i+\sum_ib_i=1$ and
+  $a_2+b_2\le a_1+b_1$, and suppose that $a_{i+1}\le a_i+a_{i+2}$,
+  $a_ia_{i+2}\le a_{i+1}^2$ and $b_ib_{i+2}\le b_{i+1}^2$ for all $i\ge1$. Let
+  $B=\sum_ib_i$ and $\varepsilon=b_1/B$. Then every packed pair with parameters
+  $B$ and $\varepsilon$ has height at most $\sum_i i\,(a_i-b_i)$.
+\end{enumerate}
+\end{lemma}
+
+Part~2 is~\cite[Lemma~2.2]{BFT} with (2.5) and~(2.6) required from $i=1$, and
+(2.5) only for~$a$. \cite{BFT} takes Lemma~2.2 from~\cite{KS} without proof. We
+did not consult~\cite{KS}; the proof below was written without it.
+
+\begin{proof}
+1. Since $B\lambda_0\le1$, $(B,\varepsilon)$ lies on some level~$l$. Write
+$g_i=B\varepsilon(1+\varepsilon)^{i-1}$. If $l=2m$, take case~(ii) with
+$k=m+1$, $R=1-B(1+\varepsilon)^{m+1}$, $a_{k+1}=(R+g_k)/2$ and
+$a_{k+2}=(R-g_k)/2$; then $B\lambda_{2m}\le1$ is $g_k\le R$, which gives
+$a_{k+2}\ge0$ and $a_{k+1}\ge a_k$, and $B\lambda_{2m+1}\ge1$ is
+$R\le(1+2\varepsilon)g_k$, which gives $a_{k+1}\le(1+\varepsilon)a_k$. If
+$l=2m+1$, take case~(i) with $k=m+2$, $a_{k+1}=R=1-B(1+\varepsilon)^{m+2}$ and
+$a_{k+2}=0$; then $B\lambda_{2m+1}\le1$ is $\varepsilon g_k\le(1+\varepsilon)R$
+(so $R\ge0$) and $B\lambda_{2m+2}\ge1$ is $R\le g_k$. In both cases
+$\sum_{i\le k}g_i=B((1+\varepsilon)^k-1)$, so
+$a_{k+1}+a_{k+2}=1-B-\sum_{i\le k}a_i$.
+
+2. Let $(a',b')$ be packed with parameters $B,\varepsilon$ and index~$k$, and
+write $T_j(c)=\sum_{i\ge j}c_i$, so that $\sum_i i\,c_i=\sum_{j\ge1}T_j(c)$.
+First, $\sum_i i\,b_i\le B/\varepsilon=\sum_i i\,b'_i$. Indeed, let $T=B-b_1$
+and $s=b_2$. Log-concavity without internal zeros gives
+$b_1T_{2}(b)\le b_2T_1(b)$, that is $s\ge\varepsilon T$; and it makes
+$T_{j+1}(b)\le(1-s/T)\,T_j(b)$ for $j\ge2$, so that
+$\sum_i i\,b_i\le b_1+T+T^2/s\le b_1+T+TB/b_1=B^2/b_1$ when $s>0$. When $s=0$,
+$\sum_i i\,b_i=b_1\le B^2/b_1$.
+
+Second, $a_2\le a_1+b_1-b_2\le(1+\varepsilon)a_1$, since
+$b_2\ge\varepsilon T=(1-\varepsilon)b_1$. By log-concavity the ratios
+$a_{i+1}/a_i$ do not increase, so $a_i\le a_1(1+\varepsilon)^{i-1}=g_i$ for all
+$i\ge1$. Both $a$ and $a'$ have total $1-B$. For $j\le k+1$,
+$T_j(a')=1-B-\sum_{i<j}g_i\le1-B-\sum_{i<j}a_i=T_j(a)$. For $j=k+2$: in
+case~(i), $T_{k+2}(a')=0$; in case~(ii), $a'_{k+1}=a'_k+a'_{k+2}$ gives
+$2a'_{k+2}=T_{k+1}(a')-a'_k\le T_{k+1}(a)-a_k=a_{k+1}-a_k+T_{k+2}(a)$, and
+$a_{k+1}\le a_k+a_{k+2}$ bounds this by $2T_{k+2}(a)$. For $j\ge k+3$,
+$T_j(a')=0$. Summing over $j$, $\sum_i i\,a'_i\le\sum_i i\,a_i$, and so
+\[
+  \sum_i i\,(a'_i-b'_i)\le\sum_i i\,a_i-\frac{B}{\varepsilon}
+  \le\sum_i i\,(a_i-b_i).\qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Lean \lean{ksPacking\_of\_logConcave}]\label{thm:kspacking}
+The Kahn--Saks inequality implies the packing lemma, the first cited result of
+Definition~\ref{def:bft}.
+\end{theorem}
+
+\begin{proof}
+Let $x\inc y$ with $B=\Prob[f(y)<f(x)]\le67/242$, so that $B=\sum_ib_i$, and
+let $\varepsilon=b_1/B$. By Lemma~\ref{lem:seqcond}, $0<b_1\le B$, so
+$0<\varepsilon\le1$, and $B(1+2\varepsilon)=B+2b_1\le3B<1$.
+Lemma~\ref{lem:packseq}(1) gives a packed pair with parameters $B$
+and~$\varepsilon$. By Lemmas~\ref{lem:seqcond} and~\ref{lem:ft23} and the
+Kahn--Saks inequality, $a$ and $b$ satisfy the hypotheses of
+Lemma~\ref{lem:packseq}(2), so this pair has height at most
+$\sum_ii\,(a_i-b_i)=h(y)-h(x)$.
+\end{proof}
+
+\begin{theorem}[{\cite[Theorem~4.2]{BFT}}; Lean \lean{bftCaseB\_of\_logConcave}]
+\label{thm:caseB}
+The Kahn--Saks inequality implies that a BFT triple in Case~B has
+$\Prob[f(y)<f(x)]\ge1/3$.
+\end{theorem}
+
+The published proof derives $h(y)-h(x)\le1-3b_1+2b_2$ and then asserts that
+``the worst case occurs in Case~(ii) with $k=3$'', for which ``it may be
+verified that $B\ge0.335$''~\cite[p.~339]{BFT}; \cite[Theorem~6.2]{FT} gives
+the same sketch. Neither step is carried out. The proof below is complete. Its
+first half is the published height bound; the second half replaces the appeal to
+the techniques of~\cite{KS}, which we did not consult, by a direct estimate.
+
+\begin{proof}
+Case~B means $y<z$, $x\inc y$ and $x\inc z$. Let $W=f(z)-f(y)\ge1$. If $x$
+directly follows $y$, then $W\ge2$, and $W\ge3$ unless $z$ directly follows
+$x$. If $x$ directly precedes $y$, then $W\ge2$ unless $z$ directly follows $y$.
+So $W$ is at least $1$, plus $2$ on the first event and $1$ on the second, minus
+$1$ on each exception. Taking expectations,
+\[
+  h(z)-h(y)\ge1+2b_1+a_1-p(-1,2)-p(1,1).
+\]
+Exchanging $x$ and $y$ maps the extensions with $x,y,z$ consecutive into those
+with $y,x,z$ consecutive, and exchanging $x$ and $z$ maps the latter into those
+with $y,z,x$ consecutive. So $p(1,1)\le p(-1,2)\le b_2$, and since
+$h(z)-h(x)\le2$ and $a_1=b_1$,
+\begin{equation}\label{eq:caseBheight}
+  \sum_i i\,(a_i-b_i)=h(y)-h(x)\le1-3b_1+2b_2
+\end{equation}
+(Lean \lean{caseB\_height\_bound}).
+
+Let $B=\sum_ib_i$, $\beta=b_1=a_1$, $s=b_2$, $T=B-\beta$ and
+$\varepsilon=\beta/B$. As in the proof of Lemma~\ref{lem:packseq}(2),
+$\varepsilon T\le s\le T$, $\sum_ii\,b_i\le\beta+T+T^2/s$ (or $=\beta$ when
+$s=0$), and $a_i\le\beta(1+\varepsilon)^{i-1}$ for all $i$. As $\sum_ia_i=1-B$,
+for every $J\ge1$
+\[
+  \sum_ii\,a_i\ge J(1-B)-\sum_{i<J}(J-i)\,a_i
+  \ge J(1-B)-\beta\,\frac{(1+\varepsilon)^J-1-J\varepsilon}{\varepsilon^2}.
+\]
+Put these into~\eqref{eq:caseBheight}. The term $T^2/s+2s$ is convex in
+$s\in[\varepsilon T,T]$, so it is at most $T/\varepsilon+2\varepsilon T$ when
+$\varepsilon\le1/2$ and at most $3T$ when $\varepsilon\ge1/2$. With
+$\beta=\varepsilon B$ and $T=(1-\varepsilon)B$ this leaves
+\[
+  \varepsilon(J-1)\le B\bigl((1+\varepsilon)^J-\varepsilon^2-2\varepsilon^3\bigr)
+  \quad\text{for every }J\ge1\text{, if }\varepsilon\le1/2;
+\]
+and, with $J=3$, $2\le B(7-3\varepsilon+\varepsilon^2)\le6B$ if
+$\varepsilon\ge1/2$. In the second case $B\ge1/3$. In the first, take $J$ as
+in Lemma~\ref{lem:powlt}. The bracket is positive, so if $B<1/3$, then
+$3\varepsilon(J-1)<(1+\varepsilon)^J-\varepsilon^2-2\varepsilon^3
+<3\varepsilon(J-1)$, a contradiction (Lean \lean{one\_third\_le\_of\_isLCSeq}).
+\end{proof}
+
+\begin{lemma}[Lean \lean{exists\_one\_add\_pow\_lt}]\label{lem:powlt}
+For $0<\varepsilon\le1/2$ some $J\ge1$ has
+$(1+\varepsilon)^J<3(J-1)\varepsilon+\varepsilon^2+2\varepsilon^3$.
+\end{lemma}
+
+\begin{proof}
+For $\varepsilon\le1/25$, let $J$ be least with $(1+\varepsilon)^J>3$. Then
+$(1+\varepsilon)^J\le3(1+\varepsilon)$, and $J\varepsilon\ge1+2\varepsilon$,
+for otherwise $(1+\varepsilon)^J\le e^{J\varepsilon}<e^{27/25}<3$. So
+$(1+\varepsilon)^J\le3+3\varepsilon\le3(J-1)\varepsilon
+<3(J-1)\varepsilon+\varepsilon^2+2\varepsilon^3$. On $[1/25,1/2]$, eight
+intervals with fixed $J$ suffice, with endpoints $1/25$, $17/200$, $3/20$,
+$11/50$, $27/100$, $8/25$, $19/50$, $23/50$, $1/2$ and $J=18$, $10$, $7$, $5$, $5$,
+$4$, $4$, $3$. On each interval $[\ell,r]$, $(1+\varepsilon)^J$ lies below its
+chord and $\varepsilon^2+2\varepsilon^3$ above its tangent at~$r$, and at
+$\ell$ the function exceeds this tangent by $(r-\ell)^2(1+2\ell+4r)$. The
+resulting lower bound is affine in~$\varepsilon$, so two rational inequalities,
+at $\ell$ and at $r$, suffice, and they hold.
+\end{proof}
+
+\begin{corollary}[Lean \lean{headline\_of\_kahnLinial\_logConcave}]\label{cor:ks}
+Assume input~1 of Definition~\ref{def:inputs} and the Kahn--Saks inequality.
+Then for $D\ge4$ every finite non-chain poset of range at most $D$ has
+$\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+Corollary~\ref{cor:lit} with Theorems~\ref{thm:kspacking} and~\ref{thm:caseB}.
+\end{proof}
+
+\begin{remark}\label{rem:gap}
+The Kahn--Saks inequality implies the packing lemma and~\cite[Theorem~4.2]{BFT},
+so as a statement it is not weaker than these two. What is smaller is what
+remains unformalized: two published theorems, \cite[Lemma~2.1]{ACPP}
+(from~\cite{KL}, proved there with the Brunn--Minkowski inequality) and the
+Kahn--Saks inequality. They replace three statements, of which
+\cite[Theorem~4.2]{BFT} had only a sketch of proof, and the packing lemma rests
+on~\cite[Lemma~2.2]{BFT}, which is false as printed.
+\end{remark}
 
 \section{The Lean formalization}\label{sec:lean}
 
@@ -835,6 +1107,16 @@ Theorem~\ref{thm:bft}(3); \cite[\S5]{BFT} & \lean{bftIneq51},
   \lean{bftCaseDIneq\_of\_crossProduct} (\lean{ACPP.CaseDIneq})\\
 Corollary~\ref{cor:bft} & \lean{citedInputs\_of\_bft},
   \lean{headline\_of\_bft} (\lean{Main})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+\toprule
+Result & Lean (module) \\
 \midrule
 Theorem~\ref{thm:fishburn} & \lean{fishburn}, \lean{fishburn\_weak},
   \lean{card\_strictMaps\_mul\_le} (\lean{ACPP.Fishburn}); \lean{listExts},
@@ -847,6 +1129,28 @@ Theorem~\ref{thm:cross} & \lean{card\_filter\_listExts\_split}
   \lean{bftCrossProduct} (\lean{ACPP.CrossProduct})\\
 Input~3; Corollary~\ref{cor:lit} & \lean{bftCaseDIneq},
   \lean{headline\_of\_kahnLinial\_packing\_caseB} (\lean{Main})\\
+\midrule
+Definition~\ref{def:ks} & \lean{KSLogConcave} (\lean{ACPP.Defs})\\
+Lemma~\ref{lem:seqcond} & \lean{pairSeq}, \lean{pairSeq\_one\_pos},
+  \lean{pairSeq\_noGap}, \lean{sum\_pairSeq}, \lean{pairSeq\_two\_add\_le},
+  \lean{height\_sub\_eq\_sum} (\lean{ACPP.PairSeq});
+  \lean{prob\_succ\_eq\_prob\_succ} (\lean{ACPP.CaseA})\\
+Lemma~\ref{lem:ft23} & \lean{PromSteps}, \lean{PromSteps.inj}
+  (\lean{ACPP.Promotion}); \lean{prob\_promote}, \lean{pairSeq\_succ\_le\_add}
+  (\lean{ACPP.Lemma23})\\
+Lemma~\ref{lem:packseq} & \lean{IsLCSeq}, \lean{IsLCSeq.mul\_tail\_le},
+  \lean{IsLCSeq.sum\_mul\_le}, \lean{IsLCSeq.le\_geom} (\lean{ACPP.LogConcave});
+  \lean{exists\_packLevel} (\lean{ACPP.Packed}); \lean{exists\_isPacked},
+  \lean{IsPacked.seqHeight\_le\_of\_isLCSeq} (\lean{ACPP.PackingSeq})\\
+Theorem~\ref{thm:kspacking} & \lean{isLCSeq\_pairSeq} (\lean{ACPP.KSSeq});
+  \lean{ksPacking\_of\_logConcave} (\lean{ACPP.Packing})\\
+Theorem~\ref{thm:caseB}; Lemma~\ref{lem:powlt} & \lean{caseB\_height\_bound},
+  \lean{bftCaseB\_of\_logConcave} (\lean{ACPP.CaseB});
+  \lean{one\_third\_le\_of\_isLCSeq}, \lean{exists\_one\_add\_pow\_lt}
+  (\lean{ACPP.CaseBIneq})\\
+Corollary~\ref{cor:ks} &
+  \lean{headline\_of\_kahnLinial\_packing\_logConcave},
+  \lean{headline\_of\_kahnLinial\_logConcave} (\lean{Main})\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -855,7 +1159,7 @@ Input~3; Corollary~\ref{cor:lit} & \lean{bftCaseDIneq},
 The theorem \lean{components} bundles the four statements that are proved
 outright, namely \lean{SharedMiddleBound}, \lean{MarkedPathBound},
 \lean{FirstVertexBound} and \lean{MarginArithmetic}. For every theorem in the
-table,
+tables,
 \lean{\#print axioms}
 reports only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}
 (\lean{F\_four} uses no axioms). The development contains no \lean{sorry},
@@ -880,13 +1184,15 @@ Lean proves each of them in general.
 
 \begin{itemize}
 \item The margin $\delta(P)>\cz+1/(12F(D))$ is not formally proved. It is
-  proved conditionally on input~1 of Definition~\ref{def:inputs}, the packing
-  lemma and~\cite[Theorem~4.2]{BFT} (Corollary~\ref{cor:lit}), none of which is
+  proved conditionally on input~1 of Definition~\ref{def:inputs} and the
+  Kahn--Saks inequality (Corollary~\ref{cor:ks}), neither of which is
   formalized. Input~1 is transcribed from~\cite{ACPP} and was not compared
-  with~\cite{KL}. The three cited results of Definition~\ref{def:bft}, and
-  Theorem~3.4 and Lemma~3.5 of~\cite{BFT}, were compared with the
-  published~\cite{BFT}; for the packing lemma, see Remark~\ref{rem:lemma22}.
-  Theorem~\ref{thm:fishburn} was not compared with~\cite{Fish}.
+  with~\cite{KL}. The Kahn--Saks inequality is transcribed from~\cite[Theorem~2.4]{FT}
+  and was not compared with~\cite{KS}. The three cited results of
+  Definition~\ref{def:bft}, and Theorem~3.4 and Lemma~3.5 of~\cite{BFT}, were
+  compared with the published~\cite{BFT}; for the packing lemma, see
+  Remark~\ref{rem:lemma22}. Theorem~\ref{thm:fishburn} was not compared
+  with~\cite{Fish}.
 \item The cross product conjecture~\cite[Conjecture~3.1]{BFT} is proved only in
   the case $i=j=1$ of~\cite[Theorem~3.2]{BFT}.
 \item No new bound for posets of unbounded range is claimed, and the

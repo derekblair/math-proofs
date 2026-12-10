@@ -4,15 +4,17 @@
 
 - `headline_of_acppParametric : ACPPParametric → Headline`,
 - `headline_of_cited : CitedInputs → ACPPLemma23 → Headline`, and
-- `headline_of_bft : KahnLinial → KSPacking → BFTCaseB → BFTCrossProduct → Headline`, and
-- `headline_of_kahnLinial_packing_caseB : KahnLinial → KSPacking → BFTCaseB → Headline`.
+- `headline_of_bft : KahnLinial → KSPacking → BFTCaseB → BFTCrossProduct → Headline`,
+- `headline_of_kahnLinial_packing_caseB : KahnLinial → KSPacking → BFTCaseB → Headline`,
+- `headline_of_kahnLinial_packing_logConcave : KahnLinial → KSPacking → KSLogConcave → Headline`, and
+- `headline_of_kahnLinial_logConcave : KahnLinial → KSLogConcave → Headline`.
 
 `ACPPParametric` (in `Statement.lean`) is the argument of Aires–Chan–Pak–Panova (ACPP, arXiv:2609.30888v2, §§2–4) with its two probability lower bounds as parameters. Lean proves it from four statements (`acppParametric_of_cited`, in [ACPP/Theorem13.lean](../MathProofs/PosetSharedMiddle/ACPP/Theorem13.lean)). They are stated in [ACPP/Defs.lean](../MathProofs/PosetSharedMiddle/ACPP/Defs.lean) with ACPP's wording:
 
 - `CitedInputs`, the three results that ACPP v2 cites without proof: Lemma 2.1 (Kahn–Linial), [BFT95, Thms 4.1, 4.2] for Cases A and B, and the [BFT95] inequalities (2.1)–(2.2) for Case D;
 - `ACPPLemma23`, ACPP v2's Lemma 2.3 for Case C, which ACPP proves in its Appendix A by reproducing [BFT95, §6].
 
-Lean proves three of these four from results that their proofs in the literature cite, and `headline_of_bft` collects what is left: Lemma 2.1, the packing lemma of Kahn and Saks, [BFT95, Thm 4.2] for Case B, and [BFT95, Thm 3.2]. Lean then proves [BFT95, Thm 3.2] (`bftCrossProduct`), so `headline_of_kahnLinial_packing_caseB` needs only the first three. See "The exact remaining gap" below.
+Lean proves three of these four from results that their proofs in the literature cite, and `headline_of_bft` collects what is left: Lemma 2.1, the packing lemma of Kahn and Saks, [BFT95, Thm 4.2] for Case B, and [BFT95, Thm 3.2]. Lean then proves [BFT95, Thm 3.2] (`bftCrossProduct`), so `headline_of_kahnLinial_packing_caseB` needs only the first three. Lean also proves the packing lemma and [BFT95, Thm 4.2] from the Kahn–Saks inequality `KSLogConcave` ([KS84]; [FT93, Thm 2.4]), the log-concavity (2.6) that [BFT95, Lemma 2.1] cites from [KS84], so `headline_of_kahnLinial_logConcave` needs only Lemma 2.1 and `KSLogConcave`. See "The exact remaining gap" below.
 
 **[PROVED]** The four new ingredients of PR #318 are kernel-checked, bundled as `PosetSharedMiddle.components`:
 
@@ -51,6 +53,14 @@ Lean proves three of these four from results that their proofs in the literature
 - The decomposition `L(i, j) = ∑_S g_i(S) f_j(X \ (S ∪ {y}))` over the sets `S` of elements before `y` (`card_filter_listExts_split`, `card_bftEvent_eq`), and the four functions theorem (`four_functions_theorem`) on these sets, which gives `L(1,1) L(2,2) ≤ L(1,2) L(2,1)` (`crossCount_mul_le`).
 
 BFT first reduce to `x < y < z` with `y` the only element between `x` and `z`. The Lean proof does not need this reduction, and `crossCount_mul_le` holds for all `x, y, z`. Linear extensions of subposets are represented as lists (`listExts`, [ACPP/ListExt.lean](../MathProofs/PosetSharedMiddle/ACPP/ListExt.lean)), and [ACPP/LinExtList.lean](../MathProofs/PosetSharedMiddle/ACPP/LinExtList.lean) identifies `LinExt` with them (`linExtEquiv`).
+
+**[PROVED, conditional on `KSLogConcave`]** The packing lemma `KSPacking` and [BFT95, Thm 4.2] `BFTCaseB`, from the Kahn–Saks inequality. For incomparable `x, y` let `a_i = P[f(y) − f(x) = i]` and `b_i = P[f(x) − f(y) = i]` (`pairSeq x y i`, `pairSeq y x i`). `KSLogConcave` says `a_i a_{i+2} ≤ a_{i+1}²` and `b_i b_{i+2} ≤ b_{i+1}²` for all `i ≥ 1`, as [FT93, Thm 2.4] states it.
+
+- The other conditions of [BFT95, Lemma 2.1], with no hypothesis ([ACPP/PairSeq.lean](../MathProofs/PosetSharedMiddle/ACPP/PairSeq.lean)): `a₁ = b₁ > 0` (`prob_succ_eq_prob_succ`, `pairSeq_one_pos`), no internal zeros (2.2) (`pairSeq_noGap`), `∑ a_i + ∑ b_i = 1` (`sum_pairSeq`, `prob_before_add`), (2.4) `a₂ + b₂ ≤ a₁ + b₁` (`pairSeq_two_add_le`), and `h(y) − h(x) = ∑ i (a_i − b_i)` (`height_sub_eq_sum`).
+- [FT93, Lemma 2.3], (2.5) from `i = 1`: `a_{i+1} ≤ a_i + a_{i+2}` for `i ≥ 1`, with no hypothesis (`pairSeq_succ_le_add`, [ACPP/Lemma23.lean](../MathProofs/PosetSharedMiddle/ACPP/Lemma23.lean)). [FT93, §4] proves it by three injections, and the Lean proof has the same three cases: moving `x` one place right or left, and, when the neighbours of `x` are both comparable to it, a map that keeps `x` in place and brings `y` one step closer. For the third, [FT93] shifts the elements above `x`; Lean uses promotion of the run between `x` and `y` ([ACPP/Promotion.lean](../MathProofs/PosetSharedMiddle/ACPP/Promotion.lean), injective by `PromSteps.inj`) followed by moving `y` one place left.
+- The comparison of heights in [BFT95, Lemma 2.2], for finitely supported sequences satisfying (2.1)–(2.4), with (2.5) for `a` and (2.6) from `i = 1`: every packed pair with their parameters `B = ∑ b_i` and `ε = b₁/B` has height at most theirs (`IsPacked.seqHeight_le_of_isLCSeq`, [ACPP/PackingSeq.lean](../MathProofs/PosetSharedMiddle/ACPP/PackingSeq.lean)). A packed pair exists on every level, that is, when `B(1 + 2ε) ≤ 1` (`exists_isPacked`). [BFT95] takes Lemma 2.2 from [KS84] without proof; [KS84] was not consulted, and the Lean proof was written without it. Log-concavity gives `∑ i b_i ≤ B²/b₁ = B/ε`, the value for the packed `b`, and `a_i ≤ Bε(1+ε)^{i−1}`; then every tail sum `∑_{i≥j} a_i` is at least that of the packed `a` (at `j = k + 2` by (2.5) at `i = k`). The facts about log-concave sequences are in [ACPP/LogConcave.lean](../MathProofs/PosetSharedMiddle/ACPP/LogConcave.lean).
+- `KSPacking` from `KSLogConcave` (`ksPacking_of_logConcave`, [ACPP/Packing.lean](../MathProofs/PosetSharedMiddle/ACPP/Packing.lean); the sequences are log-concave by `isLCSeq_pairSeq`, [ACPP/KSSeq.lean](../MathProofs/PosetSharedMiddle/ACPP/KSSeq.lean)).
+- `BFTCaseB` from `KSLogConcave` (`bftCaseB_of_logConcave`, [ACPP/CaseB.lean](../MathProofs/PosetSharedMiddle/ACPP/CaseB.lean)). The published proof is a sketch, and [FT93, Thm 6.2] gives the same one (see below). The Lean proof: BFT's height bound `h(y) − h(x) ≤ 1 − 3b₁ + 2b₂` (`caseB_height_bound`), and an inequality for pairs of log-concave sequences, `one_third_le_of_isLCSeq` ([ACPP/CaseBIneq.lean](../MathProofs/PosetSharedMiddle/ACPP/CaseBIneq.lean)), which replaces the sketch's appeal to the techniques of [KS84] (not consulted) by a direct estimate. It reduces `B ≥ 1/3` to the one-variable fact that for `0 < ε ≤ 1/2` some `J` has `(1+ε)^J < 3(J−1)ε + ε² + 2ε³` (`exists_one_add_pow_lt`), proved by an exponential estimate on `(0, 1/25]` and eight chord/tangent certificates with exact rational endpoints on `[1/25, 1/2]`.
 
 Every theorem listed here depends only on `propext`, `Classical.choice` and `Quot.sound` (`F_four` uses no axioms). No `sorry`, `native_decide` or custom axiom is used. `VERIFY-318.md` at the repository root records the build, axiom and replay evidence, and the [preprint](../../preprints/poset-shared-middle-budget/) gives the proofs.
 
@@ -92,7 +102,7 @@ All modules are in `lean/MathProofs/` and are built by the default target, throu
 | `PosetSharedMiddle/Balance` | The sanity checks above |
 | `PosetSharedMiddle/ACPP/Expect` | Expectations of random variables on `LinExt`; the expected height `h(x)` (`height`); `δ(P; x, y)` (`pairBalance`); the union bound `prob_or_le` |
 | `PosetSharedMiddle/ACPP/Packed` | Packed sequences ([BFT95, §2], [KS84, §3]): `IsPacked`, `seqHeight`, the levels `PackLevel` and the height formula `packPhi` of each level; `IsPacked.exists_level` ((A.2), [BFT95, (2.7)–(2.10)]) |
-| `PosetSharedMiddle/ACPP/Defs` | ACPP v2's definitions and statements: BFT triples, Cases A–D, `p(i, j)`, `a₁, a₂, a₃, S, R`, `S`-dependent events, `q_m`, `η_D`, displacements; the four hypotheses of `headline_of_cited`, and `KSPacking`, `BFTCaseB`, `BFTCrossProduct`; Corollary 2.2, Lemmas 2.4, 3.1, 3.2, 4.1, 4.2, Theorem 1.3 as `Prop`s |
+| `PosetSharedMiddle/ACPP/Defs` | ACPP v2's definitions and statements: BFT triples, Cases A–D, `p(i, j)`, `a₁, a₂, a₃, S, R`, `S`-dependent events, `q_m`, `η_D`, displacements; the four hypotheses of `headline_of_cited`, and `KSPacking`, `KSLogConcave`, `BFTCaseB`, `BFTCrossProduct`; Corollary 2.2, Lemmas 2.4, 3.1, 3.2, 4.1, 4.2, Theorem 1.3 as `Prop`s |
 | `PosetSharedMiddle/ACPP/Swap` | Swapping two adjacent incomparable elements of a linear extension, and the resulting equalities of probabilities; injections by a swap with a neighbour chosen in each extension (`prob_le_of_swap_next`, `prob_le_of_swap_prev`), as in the proof of [BFT95, Lemma 5.1] |
 | `PosetSharedMiddle/ACPP/Component` | Linear extensions restricted to a convex block; a connected component of `G(P)` is a block; `acppParametric_of_connected` |
 | `PosetSharedMiddle/ACPP/CaseD` | Corollary 2.2; Lemma 2.4: the swap identities, (2.6), Claim 2.5 and the chord bound (2.5) |
@@ -110,36 +120,48 @@ All modules are in `lean/MathProofs/` and are built by the default target, throu
 | `PosetSharedMiddle/ACPP/Positions` | `S_i(C; z)` (`posCount`) and positions from the end (`rposCount`); [BFT95, Lemma 3.5] (`posCount_ratio_mono`); (\*\*) of [BFT95, §3] (`posCount_cross`, `rposCount_cross`) |
 | `PosetSharedMiddle/ACPP/LinExtList` | `LinExt` as lists (`LinExt.toList`, `linExtEquiv`, `natCard_linExt_eq`); positions as list indices |
 | `PosetSharedMiddle/ACPP/CrossProduct` | [BFT95, Thm 3.2]: the decomposition at `y` (`card_bftEvent_eq`), `crossCount_mul_le`, `bftCrossProduct` |
-| `PosetSharedMiddle/Main` | `components`, `headline_of_acppParametric`, `headline_of_cited`, `citedInputs_of_bft`, `headline_of_bft`, `bftCaseDIneq`, `headline_of_kahnLinial_packing_caseB`, `headline_bound_lt_half` |
+| `PosetSharedMiddle/ACPP/LogConcave` | Log-concave sequences without internal zeros (`IsLCSeq`): `mul_tail_le`, `sum_mul_le`, `le_geom`, `sum_mul_ge_of_le_geom`; tail sums `tailSum` |
+| `PosetSharedMiddle/ACPP/CaseBIneq` | `exists_one_add_pow_lt` (the one-variable certificate) and `one_third_le_of_isLCSeq`, the sequence inequality behind Case B |
+| `PosetSharedMiddle/ACPP/Shift` | `LinExt.exists_moveRight`: moving an element past a run of elements incomparable to it |
+| `PosetSharedMiddle/ACPP/PairSeq` | `pairSeq x y i = P[f(y) − f(x) = i]`; its sums, `height_sub_eq_sum`, (2.2) `pairSeq_noGap`, `pairSeq_one_pos`, (2.4) `pairSeq_two_add_le` |
+| `PosetSharedMiddle/ACPP/Promotion` | Promotion of a run of a linear extension (`PromSteps`): positions, fixed points, existence, injectivity (`PromSteps.inj`) |
+| `PosetSharedMiddle/ACPP/Lemma23` | [FT93, Lemma 2.3] (`pairSeq_succ_le_add`), with `prob_promote` |
+| `PosetSharedMiddle/ACPP/KSSeq` | `isLCSeq_pairSeq`: the distance sequences are `IsLCSeq`, given `KSLogConcave` |
+| `PosetSharedMiddle/ACPP/PackingSeq` | `exists_isPacked`; the comparison of heights in [BFT95, Lemma 2.2], with (2.5)–(2.6) from `i = 1` (`IsPacked.seqHeight_le`, `IsPacked.seqHeight_le_of_isLCSeq`) |
+| `PosetSharedMiddle/ACPP/Packing` | `ksPacking_of_logConcave` |
+| `PosetSharedMiddle/ACPP/CaseB` | `caseB_height_bound`, `bftCaseB_of_logConcave` |
+| `PosetSharedMiddle/Main` | `components`, `headline_of_acppParametric`, `headline_of_cited`, `citedInputs_of_bft`, `headline_of_bft`, `bftCaseDIneq`, `headline_of_kahnLinial_packing_caseB`, `headline_of_kahnLinial_packing_logConcave`, `headline_of_kahnLinial_logConcave`, `headline_bound_lt_half` |
 
 ## The exact remaining gap
 
-`Headline` follows from three statements (`headline_of_kahnLinial_packing_caseB`), stated in `ACPP/Defs.lean`:
+`Headline` follows from two statements (`headline_of_kahnLinial_logConcave`), stated in `ACPP/Defs.lean`:
 
 - `KahnLinial` (ACPP Lemma 2.1, cited from [KL91], [AK25a]): for distinct `x, y` with `h(x) ≤ h(y)`, `P[f(y) < f(x)] ≤ 1 − e⁻¹`.
-- `KSPacking` (the packing lemma of Kahn and Saks, [KS84, §3]; [BFT95, Lemmas 2.1–2.2]), for posets, in the form in which ACPP's (A.5) applies it: for incomparable `x, y` with `B = P[f(y) < f(x)] ≤ 67/242`, some packed pair with parameters `B` and `ε = P[f(x) = f(y) + 1]/B` has height at most `h(y) − h(x)`.
-- `BFTCaseB` ([BFT95, Thm 4.2]): a BFT triple in Case B has `P[f(y) < f(x)] ≥ 1/3`.
+- `KSLogConcave` (the Kahn–Saks inequality, [KS84], as [FT93, Thm 2.4] states it): for incomparable `x, y` and every `i ≥ 1`, `a_i a_{i+2} ≤ a_{i+1}²` and `b_i b_{i+2} ≤ b_{i+1}²`, where `a_i = P[f(y) − f(x) = i]` and `b_i = P[f(x) − f(y) = i]`.
 
-`headline_of_bft` takes a fourth, `BFTCrossProduct` ([BFT95, Thm 3.2]: `p(1,1) p(2,2) ≤ p(1,2) p(2,1)` for distinct `x, y, z`), which is now proved (`bftCrossProduct`); `headline_of_kahnLinial_packing_caseB` is `headline_of_bft` with it discharged.
+The earlier forms remain proved: `headline_of_kahnLinial_packing_caseB` from `KahnLinial`, `KSPacking` and `BFTCaseB`, and `headline_of_bft`, which also takes `BFTCrossProduct`. In them:
+
+- `KSPacking` (the packing lemma of Kahn and Saks, [KS84, §3]; [BFT95, Lemmas 2.1–2.2]), for posets, in the form in which ACPP's (A.5) applies it: for incomparable `x, y` with `B = P[f(y) < f(x)] ≤ 67/242`, some packed pair with parameters `B` and `ε = P[f(x) = f(y) + 1]/B` has height at most `h(y) − h(x)`. Proved from `KSLogConcave` (`ksPacking_of_logConcave`).
+- `BFTCaseB` ([BFT95, Thm 4.2]): a BFT triple in Case B has `P[f(y) < f(x)] ≥ 1/3`. Proved from `KSLogConcave` (`bftCaseB_of_logConcave`).
+- `BFTCrossProduct` ([BFT95, Thm 3.2]: `p(1,1) p(2,2) ≤ p(1,2) p(2,1)` for distinct `x, y, z`). Proved (`bftCrossProduct`).
 
 These are results from the literature that the proofs of the four statements of `headline_of_cited` cite. Compared with those four:
 
 - `KahnLinial` is unchanged.
-- `BFTCaseB` is the Case B half of `BFTCasesAB`; Case A is proved.
+- `BFTCasesAB` is proved from `KSLogConcave`: Case A outright, Case B from `KSLogConcave`.
 - `BFTCaseDIneq` is proved (`bftCaseDIneq`).
-- `KSPacking` replaces `ACPPLemma23`, which Appendix A derives from it and `KahnLinial`.
+- `ACPPLemma23` is proved from `KahnLinial` and `KSPacking` (`acppLemma23_of_packing`), hence from `KahnLinial` and `KSLogConcave`.
 
-The new statements imply the old ones (`citedInputs_of_bft`, `acppLemma23_of_packing`), so as formulas they are not weaker. What is smaller is the mathematics left unformalized: ACPP's Appendix A, [BFT95, §3, Thm 4.1, §5 and §6], and the height formulas and monotonicity lemma of [BFT95, §2] are now kernel-checked, and only the three cited results remain. Closing the gap means formalizing them:
+`KSLogConcave` implies `KSPacking` and `BFTCaseB`, so as a formula it is not weaker than these two, and the new statements imply the old ones. What is smaller is the mathematics left unformalized: ACPP's Appendix A, [BFT95, §§2, 3, 5, 6, Thms 4.1 and 4.2], [BFT95, Lemma 2.2] in the corrected form, and [FT93, Lemma 2.3] are now kernel-checked, and only two published theorems remain, each with a published proof. [BFT95, Thm 4.2], whose published proof is a sketch, and the packing lemma, whose sequence form [BFT95, Lemma 2.2] is false as printed, are no longer hypotheses. Closing the gap means formalizing:
 
-- the Kahn–Linial bound, which [KL91] prove with the Brunn–Minkowski inequality;
-- the packing lemma: (2.5) and (2.6) from `i = 1` for the sequences of a poset ([FT93, Lemma 2.3, Thm 2.4], after [KS84]; the proof of (2.6) uses the Aleksandrov–Fenchel inequalities), and a proof of Lemma 2.2 under these conditions (see below);
-- [BFT95, Thm 4.2], whose published proof is a sketch ("It turns out that the worst case occurs in Case (ii) with k = 3").
+- the Kahn–Linial bound, which [KL91] prove with the Brunn–Minkowski inequality, applied to the order polytope;
+- the Kahn–Saks inequality, which [KS84] prove with the Aleksandrov–Fenchel inequalities for mixed volumes.
 
 ### Checking the transcriptions
 
-If a hypothesis were stated more strongly than its source, the conditional theorems could be vacuous. `KahnLinial` and the four statements of `headline_of_cited` are checked against ACPP v2, read verbatim (arXiv PDF, SHA-256 `0ef795da…0890332`; `VERIFY-318.md` Part II). `KSPacking`, `BFTCaseB` and `BFTCrossProduct` are checked against the published [BFT95] (`VERIFY-318.md` Part III), and `BFTCrossProduct`, Fishburn's inequality and Lemma 3.5 again before they were proved (Part IV).
+If a hypothesis were stated more strongly than its source, the conditional theorems could be vacuous. `KahnLinial` and the four statements of `headline_of_cited` are checked against ACPP v2, read verbatim (arXiv PDF, SHA-256 `0ef795da…0890332`; `VERIFY-318.md` Part II). `KSPacking`, `BFTCaseB` and `BFTCrossProduct` are checked against the published [BFT95] (`VERIFY-318.md` Part III), and `BFTCrossProduct`, Fishburn's inequality and Lemma 3.5 again before they were proved (Part IV). `KSLogConcave` and [FT93, Lemma 2.3] are checked against [FT93, §2], read on the scanned pages; [KS84] itself was not consulted (`VERIFY-318.md` Part V). A brute-force check over all naturally labelled posets on 2–4 elements and 1,500 random posets on 5–7 elements found no counterexample to `KSLogConcave` (143,462 instances, in exact integer arithmetic) or `KahnLinial` (26,427 instances, in floating point) (`VERIFY-318.md` §V.9).
 
-[BFT95, Lemma 2.2], read literally, is false. A pair of sequences satisfies (2.1)–(2.6) as printed, with `B = 1/4` and `ε = 1/2`, and has height `0`, below the height `47/32` of the packed pair with these parameters (`VERIFY-318.md` Part III). Conditions (2.5) and (2.6) are printed for `i ≥ 2` only, and the counterexample violates the log-concavity (2.6) at `i = 1`. Requiring (2.6) also at `i = 1` is not enough: `a = (1/4, 1/2)`, `b = (1/4)` satisfies (2.1)–(2.6) as printed and (2.6) at `i = 1`, with `B = 1/4` and `ε = 1`, and has height `1 < H(1/4, 1) = 9/8`; it violates (2.5) at `i = 1`. For the sequences of a poset, (2.5) and (2.6) hold from `i = 1` ([FT93, Lemma 2.3, Thm 2.4], after [KS84]), which excludes both examples. We know of no checked proof of Lemma 2.2 with (2.5)–(2.6) from `i = 1`; a randomized search found no counterexample to it (`VERIFY-318.md` Part III). So `KSPacking` is stated for posets, as ACPP's (A.5) and [BFT95, §6] apply it, and not for sequences; and for `B ≤ 67/242`, the range of Appendix A, where [BFT95] allow `B ≤ 1/3`. No proof of `KSPacking` is checked here. A finite check found no counterexample: all incomparable pairs with `B ≤ 1/3` in the 5,230 naturally labelled posets on 2–6 elements and in 420 random posets on 7 and 8 elements, 25,184 pairs in all, with the least slack exactly `0`.
+[BFT95, Lemma 2.2], read literally, is false. A pair of sequences satisfies (2.1)–(2.6) as printed, with `B = 1/4` and `ε = 1/2`, and has height `0`, below the height `47/32` of the packed pair with these parameters (`VERIFY-318.md` Part III). Conditions (2.5) and (2.6) are printed for `i ≥ 2` only, and the counterexample violates the log-concavity (2.6) at `i = 1`. Requiring (2.6) also at `i = 1` is not enough: `a = (1/4, 1/2)`, `b = (1/4)` satisfies (2.1)–(2.6) as printed and (2.6) at `i = 1`, with `B = 1/4` and `ε = 1`, and has height `1 < H(1/4, 1) = 9/8`; it violates (2.5) at `i = 1`. For the sequences of a poset, (2.5) and (2.6) hold from `i = 1` ([FT93, Lemma 2.3, Thm 2.4], after [KS84]), which excludes both examples. So `KSPacking` is stated for posets, as ACPP's (A.5) and [BFT95, §6] apply it, and not for sequences; and for `B ≤ 67/242`, the range of Appendix A, where [BFT95] allow `B ≤ 1/3`. With (2.5) and (2.6) required from `i = 1`, Lemma 2.2 holds for finitely supported sequences with `B(1 + 2ε) ≤ 1`, for instance with `B ≤ 1/3` (`exists_isPacked`, `IsPacked.seqHeight_le_of_isLCSeq`), which settles the question left open in `VERIFY-318.md` Part III. When `B(1 + 2ε) > 1` no packed pair exists, since a packed pair has `1 − B = ∑ a_i ≥ a₁ + a₂ ≥ 2Bε`. `KSPacking` follows from it and `KSLogConcave` (`ksPacking_of_logConcave`).
 
 ## Finite regressions
 
