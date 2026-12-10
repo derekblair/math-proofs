@@ -14,7 +14,8 @@ Everything that *is* in Lean passes:
 - The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
 - No source contains `sorry`, `admit`, `native_decide` or an `axiom`
   declaration.
-- Kernel replay with `leanchecker` passes.
+- Kernel replay with `leanchecker` passes for every module that declares
+  constants.
 - Each Lean statement faithfully expresses the component claim the PR makes
   for it.
 
@@ -36,8 +37,8 @@ It states the title bound as computer-assisted and not Lean.
   `peter/eg-doubling-density-20261204` was still at this commit before push.
 - PR state: draft, open, base `master`. Two CI `build` checks were SUCCESS on
   this head (`gh pr view 291 --json statusCheckRollup`).
-- Proof sources changed: **none**. This commit adds only `VERIFY-291.md` and
-  the preprint folder.
+- Proof sources changed: **none**. The verification commits add only
+  `VERIFY-291.md` and the preprint folder.
 - Lane: math-verify-291, bakkie, 2026-12-09/10. No merge, no un-draft, no PR
   comment.
 
@@ -118,7 +119,7 @@ them:
 |---|---|---|
 | Four-hexagon patch: simple 16-edge boundary, unit honeycomb edges and multiplicities, marked-root radius exactly 4 | `TorusPatch.face_cycles`, `face_edges_unit`, `face_edge_count` (24), `vertex_count` (17), `face_edge_multiplicities`, `shared_edge_count` (4), `boundary_length` (16), `boundary_nodup`, `boundary_is_cycle`, `boundary_cycle_edges_unit`, `in_ball_iff`, `marked_root_radius_le4`, `marked_root_radius_ge4` | PASS |
 | Nine norm-three wrap paths: whole sign-normalized roster, 8 honeycomb edges each, only ±period alias is the endpoint pair | `TorusWrap.roster9`, `mem_roster`, `normThree_hasWrap`, `everyWitness`, `witnessRoster_exact/distinct` | PASS |
-| All 220 index ≤ 16 HNFs, the 97 with no nonzero period of norm ≤ 2, a simple 8-cycle in each | `TorusHNF.roster220`, `mem_roster`, `can_zero_iff`, `compatible_iff`, `compatible97`, `hnf_cycle8_lattice`, `everyWitness` | PASS |
+| All 220 index ≤ 16 HNFs, the 97 with no nonzero period of norm ≤ 2, a simple 8-cycle in each | `TorusHNF.roster220`, `mem_roster`, `can_zero_iff`, `compatible_iff`, `compatible97`, `hnf_cycle8_lattice`, `everyWitness` | PASS. `roster220` proves that the enumeration list has length 220 and `mem_roster` characterizes membership. The list is duplicate-free by its nested-range construction, which is not a separate theorem. The 97 are proved distinct (`witnessRoster_exact`, `witnessRoster_distinct`). |
 | Seven local lemmas: torus incidence, half-excess patterns, six-wedge sign contradiction, two off-hub decagon cases; "wedge and cycle lemmas are axiom-free" | `TorusClosing.torus_incidence`, `torus_face_patterns`, `excess_patterns`, `six_wedge_signs` (no axioms), `decagon_offHub`/`decagon_same`/`decagon_crossed` (no axioms) | PASS |
 | Two-separator dichotomy for a minimum-order counterexample, given the stated finite shore partition | `EGIdentification.minimum_order_two_separator_dichotomy` (conclusion `DisjointOddCycles A ∨ BipartiteAway A u ∨ BipartiteAway A v`) | PASS |
 | Apex degree bound: both colours in every shore; r shores give 2r neighbours, 2r+1 if the separator vertices are adjacent | `minimum_order_apex_mixed_each_shore`, `minimum_order_apex_degree_finite_shores`, `minimum_order_apex_degree_two_shores` | PASS |
@@ -275,17 +276,27 @@ StaticTransfer	0	20.7	1330	StaticTransfer.lean
   regenerated `TorusHNF.lean` and `TorusWrap.lean` byte-identically
   (`cmp` exit 0 for both).
 
-**Diagnostics.** All are warnings; there are no errors:
+**Diagnostics.** No log contains an error (`grep -l ': error'` over all
+logs matched nothing). The warnings, with their verbatim messages, are:
 
-- `Girth5Floor3v`: linter warnings.
-- `ParityIdentification`:
-  - unused variables at 136:23 and 136:25;
-  - `unnecessarySimpa` at 352:4;
-  - deprecated `if_neg`/`if_pos` (use `ite_eq_right`/`ite_eq_left`) at
-    1291, 1405–1409 and 1438.
-- `HalinOpenFringe`: unnecessary `simpa` at 151:4.
-- `HalinCombined291`: the same warning at 151:4, and an unused simp argument
-  at 1006:30.
+- `Girth5Floor3v` (unchanged dependency), 133 warnings:
+  - "Unused tactic linter" ×72;
+  - "this tactic is never executed" ×36;
+  - "automatically included section variable(s) unused" ×12;
+  - "This simp argument is unused" ×6;
+  - 4 unreferenced-variable notes.
+- `ParityIdentification`, 26 warnings:
+  - "Variable name `a`/`b` is not explicitly referenced" at 136:23 and
+    136:25;
+  - "`simp` already closes the goal" at 352:4;
+  - "`if_neg` has been deprecated: Use `ite_eq_right` instead" ×17 and
+    "`if_pos` has been deprecated: Use `ite_eq_left` instead" ×6, at
+    lines 1291, 1405–1409 and 1438.
+- `HalinOpenFringe`, 1 warning: "`simp` already closes the goal" at
+  151:4.
+- `HalinCombined291`, 2 warnings: the same one at 151:4, and "This simp
+  argument is unused" at 1006:30.
+- All other modules: no warnings.
 
 **Log tails** (the last lines of each log are the in-source axiom reports):
 
@@ -566,33 +577,141 @@ The six hyphenated research files were therefore copied byte-identically
 (same SHA-256) to `Eg69ExteriorCount`, `Eg69PureArithmetic`,
 `Eg69ThreePortBridge`, `Eg73NearPort`, `Eg75SingleDefect` and
 `EgExactIntegerJensen`, then recompiled (all exit 0) and checked under
-those names. Columns are: module, exit status, seconds, peak RSS MiB.
+those names. The recompilation of the renamed copies gave the following
+(columns: label, exit, wall seconds, peak RSS MiB, source):
 
 ```text
-{{FRESH_TABLE}}
+# logs-renamed/summary.tsv (verbatim)
+Eg69ExteriorCount	0	0.6	772	Eg69ExteriorCount.lean
+Eg69PureArithmetic	0	1.1	779	Eg69PureArithmetic.lean
+Eg69ThreePortBridge	0	0.8	770	Eg69ThreePortBridge.lean
+Eg73NearPort	0	0.6	758	Eg73NearPort.lean
+Eg75SingleDefect	0	1.2	1597	Eg75SingleDefect.lean
+EgExactIntegerJensen	0	0.9	780	EgExactIntegerJensen.lean
+```
+
+The `--fresh` results follow. Columns are: module, exit status, seconds,
+peak RSS MiB.
+
+```text
+# fresh.tsv (verbatim): module  exit  seconds  peak_RSS_MiB  checker_output(empty)
+Mathproofs.Combinatorics.ErdosGyarfasFiniteTurns	0	98.8	1621	
+MathProofs.ErdosGyarfas.CutMasks	0	81.2	1619	
+MathProofs.ErdosGyarfas.ParityIdentification	0	79.7	1626	
+MathProofs.ErdosGyarfas.TorusClosing	0	82.2	1619	
+MathProofs.ErdosGyarfas.TorusHNF	0	106.8	1614	
+MathProofs.ErdosGyarfas.TorusPatch	0	131.2	1372	
+MathProofs.ErdosGyarfas.TorusWrap	0	123.6	1290	
+CleanCycleCertificate	0	83.2	724	
+HalinOpenFringe	0	193.3	1352	
+MooreArithmetic	0	125.1	937	
+MooreArithmetic35	0	151.5	938	
+MooreArithmetic37	0	211.6	939	
+MooreArithmetic39	0	170.5	938	
+MooreArithmetic41	0	130.4	938	
+MooreArithmetic43	0	91.6	939	
+Order57CleanHexTransfer	0	65.9	939	
+Pure79P36	0	70.1	1620	
+Eg69ExteriorCount	0	60.4	939	
+Eg69PureArithmetic	0	61.3	938	
+Eg69ThreePortBridge	0	62.0	940	
+Eg73NearPort	0	59.6	940	
+Eg75SingleDefect	0	74.4	1620	
+EgExactIntegerJensen	0	60.9	939	
+HalinCombined291	0	74.5	1622	
+StaticTransfer	0	73.9	953	
+FRESH DRIVER EXIT 0
 ```
 
 **Without `--fresh`.** This mode replays the module's own constants after
-importing its dependencies. It was used for the Mathlib-importing modules,
-each with exit 0:
+importing its dependencies.
 
-- `ErdosGyarfasNearGirth` (2.5 s, 6247 MiB);
-- `Girth5Floor3v`, `Girth5Extremal`, `Girth5Floor3vRegression`;
-- `SidonSat184`, `SidonSat184Census`.
+First loop over the 27 compiled audit targets, 12G cap. The timing column
+reads 0.0 because that loop timed with `bc`, which is not installed on
+bakkie; this affects the timing column only.
 
-It was also used for all Lean-only modules and the six renamed copies, all
-exit 0.
+```text
+# nonfresh.tsv (verbatim): module  exit  seconds  output
+Mathproofs.Combinatorics.ErdosGyarfasNearGirth	0	0.0	 
+Mathproofs.Combinatorics.ErdosGyarfasFiniteTurns	0	0.0	 
+Mathproofs.Combinatorics	137	0.0	 
+MathProofs.ErdosGyarfas.CutMasks	0	0.0	 
+MathProofs.ErdosGyarfas.ParityIdentification	0	0.0	 
+MathProofs.ErdosGyarfas.TorusClosing	0	0.0	 
+MathProofs.ErdosGyarfas.TorusHNF	0	0.0	 
+MathProofs.ErdosGyarfas.TorusPatch	0	0.0	 
+MathProofs.ErdosGyarfas.TorusWrap	0	0.0	 
+CleanCycleCertificate	0	0.0	 
+eg69-lean-exterior-count	1	0.0	uncaught exception: Could not resolve module: eg69-lean-exterior-count 
+eg69-lean-pure-arithmetic	1	0.0	uncaught exception: Could not resolve module: eg69-lean-pure-arithmetic 
+eg69-lean-three-port-bridge	1	0.0	uncaught exception: Could not resolve module: eg69-lean-three-port-bridge 
+eg73-lean-near-port	1	0.0	uncaught exception: Could not resolve module: eg73-lean-near-port 
+eg75-single-defect-lean	1	0.0	uncaught exception: Could not resolve module: eg75-single-defect-lean 
+eg-lean-exact-integer-jensen	1	0.0	uncaught exception: Could not resolve module: eg-lean-exact-integer-jensen 
+HalinOpenFringe	0	0.0	 
+MooreArithmetic35	0	0.0	 
+MooreArithmetic37	0	0.0	 
+MooreArithmetic39	0	0.0	 
+MooreArithmetic41	0	0.0	 
+MooreArithmetic43	0	0.0	 
+MooreArithmetic	0	0.0	 
+Order57CleanHexTransfer	0	0.0	 
+Pure79P36	0	0.0	 
+HalinCombined291	0	0.0	 
+StaticTransfer	0	0.0	 
+```
 
-The root `Mathproofs.Combinatorics` declares 0 constants (per the audit).
-`leanchecker` on it was killed for memory both times:
+The six hyphenated names fail only at module-name resolution. They were
+checked through byte-identical copies under plain names. The root, the
+Mathlib-importing dependencies and the renamed copies were then checked
+with the second driver, whose columns are module, exit, seconds and peak
+RSS MiB. The cap was 12G, except 24G for the root.
+
+```text
+# nonfresh-2.tsv + nonfresh-root.tsv + nonfresh-probe.tsv (verbatim)
+Eg69ExteriorCount	0	0.6	698	
+Eg69PureArithmetic	0	1.2	703	
+Eg69ThreePortBridge	0	0.8	698	
+Eg73NearPort	0	0.7	694	
+Eg75SingleDefect	0	1.0	1357	
+EgExactIntegerJensen	0	0.6	699	
+Mathproofs.Combinatorics	247	10.2	28001	
+Mathproofs.Combinatorics.ErdosGyarfasNearGirth	0	2.5	6247	
+Mathproofs.Combinatorics.SidonSat184Census	0	16.0	3338	
+Mathproofs.Combinatorics.Girth5Floor3v	0	2.5	6318	
+Mathproofs.Combinatorics.Girth5Extremal	0	2.2	6241	
+Mathproofs.Combinatorics.Girth5Floor3vRegression	0	2.1	6243	
+Mathproofs.Combinatorics.SidonSat184	0	8.8	5361	
+```
+
+`Mathproofs.Combinatorics` declares 0 constants (section 5 audit). Its
+`leanchecker` run was killed for memory both times:
 
 - exit 137 under `MemoryMax=12G`;
-- SIGKILL under `MemoryMax=24G`, after 10.2 s at a peak RSS of 28001 MiB.
+- under `MemoryMax=24G`, killed after 10.2 s at a peak RSS of 28001 MiB.
+  The wrapper reported this as exit 247, which is `sys.exit(-9)`, i.e.
+  SIGKILL.
 
-The wrapper reported this as exit 247, which is `sys.exit(-9)`. I did not
-raise the cap further on this shared machine, because the module has no
-constants to replay and each of its seven imports passed `leanchecker`
-individually.
+The user systemd journal records both runs as cgroup OOM kills. They are
+matched to these runs by time, duration and cap. Verbatim:
+
+```text
+Dec 09 23:42:11 bakkie systemd[1270]: run-p1505680-i1506730.scope: The kernel OOM killer killed some processes in this unit.
+Dec 09 23:42:12 bakkie systemd[1270]: run-p1505680-i1506730.scope: Failed with result 'oom-kill'.
+Dec 09 23:42:12 bakkie systemd[1270]: run-p1505680-i1506730.scope: Consumed 13.208s CPU time over 2.871s wall clock time, 12G memory peak.
+Dec 09 23:43:52 bakkie systemd[1270]: run-p1506791-i1544198.scope: The kernel OOM killer killed some processes in this unit.
+Dec 09 23:43:53 bakkie systemd[1270]: run-p1506791-i1544198.scope: Failed with result 'oom-kill'.
+Dec 09 23:43:53 bakkie systemd[1270]: run-p1506791-i1544198.scope: Consumed 47.792s CPU time over 10.182s wall clock time, 24G memory peak.
+```
+
+The cgroup's own peak equals the cap. The wrapper's 28001 MiB is the
+process's peak RSS (`ru_maxrss`). RSS also counts shared file-backed pages,
+so it can exceed the cgroup's charge.
+
+I did not raise the cap further on this shared machine. The module has no
+constants of its own, and each of its seven imports passed `leanchecker`
+individually: the two new Erdős–Gyárfás modules and the five unchanged
+ones.
 
 ## 7. Computer-assisted part of the headline (first-hand replay; not Lean)
 
@@ -673,7 +792,61 @@ $ SOURCE_DATE_EPOCH=1796774400 /home/derekblair/.cache/codex-runtimes/codex-prim
 TECTONIC EXIT 0
 ```
 
-{{PDF_FACTS}}
+```text
+note: using only cached resource files
+note: Running TeX ...
+note: Rerunning TeX because "paper.out" changed ...
+note: Running xdvipdfmx ...
+note: Writing `<scratch>/pdffinalI/paper.pdf` (112.833984375 KiB)
+```
+
+- **Digests.** `paper.pdf`: sha256
+  `88198234a18aa6b5594a8acebddbc93aae1ad3b3b3dec69504802eef7e9591d0`,
+  115,542 bytes. `paper.tex`: sha256
+  `f422f95ac1e8db9f14ac5df330e13bf2f59140d729da8bad07c0e9820a4d25ea`.
+- **Reproducible.** Two independent builds into fresh directories gave
+  byte-identical PDFs (`cmp` reported no difference).
+- **`pdfinfo`.**
+
+  ```text
+  Pages: 11
+  Page size: 612 x 792 pts (letter)
+  PDF version: 1.5
+  Encrypted: no
+  JavaScript: no
+  ```
+
+- **`pdffonts`.** 20 fonts (Latin Modern, Type 1C), all embedded, subset
+  and with a Unicode map: `20 yes yes yes`.
+- **Glyphs.** `paper.log` has 0 "Missing character" lines.
+  `pdftotext -layout` gives 543 lines with no U+FFFD replacement
+  characters. The source is pure ASCII: `grep -P '[^\x00-\x7F]'` matched
+  nothing. The bundle lacks `msam10` and `lmss`, so the source avoids
+  `\mathbb`, `\mathsf` and AMS-a symbols.
+- **TeX warnings.** 0 overfull boxes and 0 errors. There are 22
+  underfull-box warnings: 11 distinct ones, each repeated by the second TeX
+  pass. They affect only line spacing. The 90 Fontconfig stderr lines are
+  the known noise of this Tectonic build.
+- **Visual check.** All 11 pages were rendered with `pdftoppm -r 70 -png`
+  and inspected:
+  - the title, abstract and status table;
+  - theorem environments, inline and display math, including the
+    SL(2,11) matrices;
+  - the search table and references.
+
+  There are no missing glyphs, clipped lines or blank pages. Long Lean
+  names break at underscores, and paths break at `/`.
+- **Proofreading.** The full `pdftotext` output was proofread. That pass
+  found and fixed three problems before the final build:
+  - a status-table cell cut off at "…is not";
+  - "Halin graphs" in the abstract and table, now scoped to the plane-tree
+    representation that the Lean statement uses;
+  - "adds 25 Lean files", now "24 new Lean files", plus the one modified
+    import file.
+
+  After these fixes, a per-page comparison of the extracted text showed
+  that only pages 1 and 2 changed. Both were inspected again.
+
 
 ## 9. File list
 
@@ -728,11 +901,20 @@ Also included:
 `witnesses.json`, `VERDICTS.log`, `SHA256SUMS`, `coupled-quotient/`).
 `coupled-quotient/` is not needed for the headline and was not re-run.
 
-**Added by this verification commit:** `VERIFY-291.md` and
+**Added by the verification commits:** `VERIFY-291.md` and
 `preprints/erdos-gyarfas-doubling-density-December-9-2026/{paper.tex,paper.pdf,README.md}`.
 No proof source, `CONTENTS.md`, `lean/docs/` or `formalization.yaml` was
-changed. The headline is not Lean-verified, and `lean/docs/018.md` already
-exists on master, so a new family entry would conflict.
+changed:
+
+- The headline is not Lean-verified, and `lean/docs/018.md` already exists
+  on master, so a new family entry would conflict.
+- `CONTENTS.md` links catalogued manuscripts individually and counts the
+  others in its header: "plus `preprints/rule129/` and 22 post-scope Seam B
+  / Seam C preprints under `preprints/`". At `efb4be99`, exactly 22 of the
+  37 `preprints/` folders are not linked from `CONTENTS.md`. The new folder
+  is a 23rd unlinked one. It is not a Seam B / Seam C preprint, so the
+  header would need rewording rather than a bump. That is left to the
+  coordinator (section 10).
 
 ## 10. Observations for the coordinator
 
@@ -748,3 +930,7 @@ exists on master, so a new family entry would conflict.
   `leanprover/lean4:v4.35.0`.
 - **Root module checker run.** `leanchecker` on `Mathproofs.Combinatorics`
   needs more than 24 GB. It was not completed (section 6).
+- **Catalogue.** The new preprint folder is not linked from `CONTENTS.md`.
+  The header's count of uncatalogued preprints ("22 post-scope Seam B /
+  Seam C preprints") does not cover it. Updating the catalogue is left to
+  the merge (section 9).

@@ -40,7 +40,8 @@ established. Part~I states the Lean~4 theorems of the pull request.
 For counterexamples of minimum order, they give a two-separator
 dichotomy, lower bounds on the degree of a vertex whose deletion leaves
 a bipartite graph, and nonbipartiteness of small shores. For Halin
-graphs, deleting any one edge leaves a $4$-cycle or an $8$-cycle. The
+graphs, given by an explicit labelled plane-tree representation,
+deleting any one edge leaves a $4$-cycle or an $8$-cycle. The
 remaining theorems classify the $C_4$- and $C_8$-free open-fringe trees,
 establish exact finite facts about the honeycomb lattice and its
 quotients of index at most~$16$,
@@ -68,8 +69,10 @@ They prove that a minimal counterexample on $n$ vertices has at least
 $2n/3+1=(2n+3)/3$ vertices of degree three~\cite[Theorem~3.7]{DD}.
 
 Pull request \#291 (head \lean{efb4be99}) adds a large research dossier
-on minimal counterexamples, $25$ Lean files, five Lean source chunks,
-one archived Lean file and several search programs. Its title result is Claim~\ref{cl:main} below.
+on minimal counterexamples: $24$ new Lean files, five Lean source chunks,
+one archived Lean file and several search programs. It also makes the
+existing file \path{lean/Mathproofs/Combinatorics.lean} import two of the
+new modules. Its title result is Claim~\ref{cl:main} below.
 Table~\ref{tab:status} lists its main claims and the status we assign to
 each. We use three levels of evidence.
 \begin{description}
@@ -103,10 +106,10 @@ Two-separator dichotomy, apex degree, small shores nonbipartite &
 Lean (Section~\ref{sec:minorder})\\
 Edge-deleted Halin graphs contain $C_4$ or $C_8$; open-fringe
 classification & \path{research/erdos-gyarfas-halin-edge-deletion} &
-Lean (Section~\ref{sec:halin})\\
+Lean for the plane-tree representation (Section~\ref{sec:halin})\\
 Four-hexagon patch, nine wrap paths, $220$/$97$ lattices, torus
 closing lemmas & \path{lean/MathProofs/ErdosGyarfas/Torus*.lean} &
-Lean (Section~\ref{sec:torus}); the geometric reduction to them is not\\
+Lean (Section~\ref{sec:torus}); the geometric reduction to them is not formalized\\
 Cut-mask criteria, turn tables, near-girth and order-specific
 arithmetic, static receipts at orders $61$ and $63$ &
 \path{lean/} and \path{research/} & Lean (Section~\ref{sec:finite})\\
@@ -374,7 +377,8 @@ computed balls with the inductive distance predicate).
 \begin{enumerate}
 \item[(a)] Exactly nine points $p=(x,y)\in\Z^2$ satisfy
 $\max(|x|,|y|,|x+y|)=3$ and either $x>0$ or $x=0<y$
-(\lean{roster9}, \lean{mem\_roster}).
+(\lean{roster9}, \lean{mem\_roster}; the roster is duplicate-free by
+\lean{witnessRoster\_exact} and \lean{witnessRoster\_distinct}).
 \item[(b)] For each such $p$ there is a path with $8$ edges through $9$
 distinct vertices with sides in $\{0,1\}$, from $(0,0,0)$ to
 $(0,x,y)$, such that its endpoints form the only pair of its vertices
@@ -389,15 +393,21 @@ Call $(a,b,d)\in\N^3$ \emph{small} if $0<a$, $0<d$, $b<a$ and
 $ad\le16$, and let $\Lambda(a,b,d)=\Z(a,0)+\Z(b,d)$. Call
 $(x,y)\ne(0,0)$ \emph{short} if $|x|,|y|,|x+y|\le 2$.
 \begin{enumerate}
-\item[(a)] Exactly $220$ triples are small (\lean{roster220},
-\lean{mem\_roster}).
+\item[(a)] The explicit enumeration \lean{roster} of small triples, by
+nested ranges, has length $220$, and a triple belongs to it if and only
+if it is small (\lean{roster220}, \lean{mem\_roster}). That the
+enumeration has no repetitions is evident from its construction but is
+not a separate Lean theorem.
 \item[(b)] Let $d>0$ and write $y=qd+(y\bmod d)$ with $0\le y\bmod d<d$
-(Euclidean division, as for Lean's \lean{Int} operations). The
+(Euclidean division, as for Lean's \lean{Int} operations, with
+$x\bmod 0=x$). The
 reduction $\mathrm{can}(x,y)=((x-qb)\bmod a,\ y\bmod d)$ equals
 $(0,0)$ if and only if $(x,y)\in\Lambda(a,b,d)$
 (\lean{can\_zero\_iff}).
 \item[(c)] Exactly $97$ small triples have no short vector in
-$\Lambda(a,b,d)$ (\lean{compatible97}, \lean{compatible\_iff}).
+$\Lambda(a,b,d)$ (\lean{compatible97}, \lean{compatible\_iff}; the
+filtered list is duplicate-free by \lean{witnessRoster\_exact} and
+\lean{witnessRoster\_distinct}).
 \item[(d)] For each of these $97$ triples, the quotient honeycomb has a
 simple cycle of length $8$ (\lean{hnf\_cycle8\_lattice}). Its vertices
 are the $(s,x,y)$ with $s\in\{0,1\}$ and $\mathrm{can}(x,y)=(x,y)$, and
@@ -679,11 +689,11 @@ axiom.
 \lean{implemented\_by}, \lean{extern}, \lean{opaque} or custom
 elaborators in the $31$ Lean sources involved.
 
-\emph{Kernel replay.} \lean{leanchecker --fresh} from the same toolchain
+\emph{Kernel replay.} \lean{leanchecker -{}-fresh} from the same toolchain
 re-checked from scratch each of the $25$ modules that do not import
 Mathlib; all exited with status~$0$. The research files with hyphenated
 names were checked as byte-identical copies under plain module names.
-The Mathlib-importing modules were replayed without \lean{--fresh}; the
+The Mathlib-importing modules were replayed without \lean{-{}-fresh}; the
 root \lean{Mathproofs.Combinatorics} itself, which declares no
 constants, exceeded a $24$~GB memory cap and was not replayed.
 

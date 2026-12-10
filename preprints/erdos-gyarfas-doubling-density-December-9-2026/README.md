@@ -6,10 +6,12 @@ receipt is [`VERIFY-291.md`](../../VERIFY-291.md) at the repository root.
 
 - **Part I (Lean-verified).** The paper states the Lean theorems of the pull
   request in mathematical notation. For counterexamples of minimum order, they
-  give a two-separator dichotomy, apex-degree bounds and nonbipartite small
-  shores (`lean/MathProofs/ErdosGyarfas/ParityIdentification.lean`). Every
-  one-edge deletion of a Halin graph keeps a C4 or a C8
-  (`research/erdos-gyarfas-halin-edge-deletion/`). The remaining theorems are
+  give, under stated hypotheses on a two-vertex separator, a two-separator
+  dichotomy, apex-degree bounds and nonbipartite small shores (`lean/MathProofs/ErdosGyarfas/ParityIdentification.lean`). Every
+  one-edge deletion of a Halin graph, given by the labelled plane-tree
+  representation formalized there, keeps a simple C4 or C8
+  (`research/erdos-gyarfas-halin-edge-deletion/`). The correspondence with
+  the usual notion of Halin graph is standard but not formalized. The remaining theorems are
   the open-fringe classification, exact honeycomb-lattice facts
   (`lean/MathProofs/ErdosGyarfas/Torus*.lean`), and finite and arithmetic
   lemmas. All compile on Lean 4.35.0. Their only axioms are `propext`,
