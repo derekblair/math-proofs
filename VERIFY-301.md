@@ -30,7 +30,7 @@ The PR does not hide this. `PROOF.md` says "It is not a Lean proof". `lean/docs/
   - The PR's exact replay reproduces both committed logs byte for byte.
   - An ASan/UBSan build of the residual search gives byte-identical output with no sanitizer report.
   - An independent recomputation, written by this lane and sharing no code with the PR, confirms: Paley 67 has S4; the deletion leaves exactly 330 holes, all inside A; the symmetry claims hold; the Lean tables equal the true per-centre profiles at gains 0–15; and the 15-gain knapsack maximum is 318.
-- **Paper:** see §8. It is filed at `preprints/erdos-902-paley67-repair/paper.pdf` under the mirror rule. It states the headline only as a computer-assisted result that depends on named external computations. The only formally verified statement it claims is the Lean lemma.
+- **Paper: made.** `preprints/erdos-902-paley67-repair/paper.pdf` has 8 pages and is built from `paper.tex` in the same folder; see §8. It states the headline only as Theorem 1.1, conditional on Computations C1–C3. The only formally verified content it claims is the Lean lemma (its Theorems 4.1 and 4.2).
 
 ## 1. Headline claims made by the PR (exact quotes)
 
@@ -81,7 +81,7 @@ Here `Entry := Nat × Nat`. `tab` is `tableA` and `tableB`, each paired with its
 
 ## 3. Fresh build (repository pin, empty output directory)
 
-The module imports only `Std`, which ships with the toolchain, so no Mathlib packages are involved. The worktree had no `lean/.lake`. The module was compiled directly with the pinned `lean` into a freshly created, empty output directory, as `lake` would compile it. The `MathProofs` `lean_lib` declares no extra options.
+The module imports only `Std`, which ships with the toolchain, so no Mathlib packages are involved. The worktree had no `lean/.lake`. The module was compiled directly with the pinned `lean` binary (`.olean` and `.ilean`) into a freshly created, empty output directory. The `MathProofs` `lean_lib` in `lean/lakefile.lean` declares no extra Lean options.
 
 Command (cwd `lean/`; `TC=$HOME/.elan/toolchains/leanprover--lean4---v4.35.0`; `$V/out` contained 0 files beforehand):
 
@@ -100,6 +100,8 @@ Source `sha256 96637fe0f532ea3c8a712bdecca5ce27d9207598af99eac8f77cdd6500783fa0`
 'PaleyRepair.no_cover330_from_table' depends on axioms: [propext, Quot.sound]
 
 real	0m1.342s
+user	0m0.489s
+sys	0m0.341s
 start=2026-12-10T07:31:30Z end=2026-12-10T07:31:31Z exit=0
 ```
 
@@ -167,12 +169,73 @@ This section is evidence about the computer-assisted parts. None of it is formal
 
 ## 8. Paper
 
-Pending; this section is completed in the next commit of this lane.
+### Location (mirror rule)
+
+The paper is filed at **`preprints/erdos-902-paley67-repair/paper.tex`** and **`preprints/erdos-902-paley67-repair/paper.pdf`**. It is not in the worktree root. This follows the existing `preprints/<slug>/paper.tex` + `paper.pdf` layout (for example `preprints/a186424/`, `preprints/c042-a191579/` and `preprints/c064-a115861/`).
+
+The PR's own folder already holds a Markdown manuscript, `PROOF.md`, but no paper. The new `paper.tex` completes that manuscript into a typeset preprint rather than duplicating it. `PROOF.md` itself is untouched, because `SHA256SUMS` pins it and `replay.sh` checks it. No new top-level structure was created, and `CONTENTS.md` was not edited: the PR's own catalogue entry already links to the folder that now contains the paper.
+
+### What the paper claims
+
+- **Title:** *A Computer-Assisted Twenty-Reversal Obstruction for Vertex-Deleted Paley 67, with a Kernel-Checked Coverage-Budget Lemma*.
+- **Theorem 1.1 (conditional):** the headline, stated only under the explicit hypothesis that Computations C1–C3 are correct. C1 is S4 of P₆₇ and the 330 holes; C2 is the profiles; C3 is the 19 residual searches.
+- **Theorems 4.1 and 4.2:** the Lean statements `no_cover330_from_table` and `no_cover330`. The paper says they concern the literal numbers, and that identifying those numbers with the true profiles is Computation C2, outside Lean.
+- **Status tables:** Table 3 and §9 ("Scope") say that the formally verified content is exactly Theorems 4.1 and 4.2. They also say what is not claimed: no general order-66 exclusion, no bound on f(4), no larger radius, no priority.
+- **Proof outline:** the covering relaxation, symmetry, the 19 seeds, the five-dominator triple cut, branching completeness and memoization soundness. The paper gives human-checked proofs of these.
+
+### Build
+
+| Item | Value |
+|---|---|
+| Engine | Tectonic 0.17.0 at `/home/derekblair/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic`, as used by the sibling lanes |
+| Mode | offline (`--only-cached`, existing cache `~/.cache/tectonic`); nothing installed or downloaded |
+| Source | pure ASCII (`grep -nP '[^\x00-\x7F]'` exit 1); packages limited to those already cached |
+
+Command, run from the worktree root, **exit 0**:
+
+```sh
+SOURCE_DATE_EPOCH=1796774400 \
+  /home/derekblair/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic \
+  --only-cached --untrusted preprints/erdos-902-paley67-repair/paper.tex
+```
+
+```text
+note: using only cached resource files
+note: Running TeX ...
+note: Rerunning TeX because "paper.aux" changed ...
+note: Running xdvipdfmx ...
+note: Writing `preprints/erdos-902-paley67-repair/paper.pdf` (100.982421875 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+```
+
+- **Only output:** the folder listing before and after the build differs by `> paper.pdf` alone.
+- **TeX log:** a diagnostic build in the scratchpad used `--keep-logs`. `grep -nE 'Warning|Overfull|Underfull|Missing character|undefined|multiply' paper.log` exited 1: no warnings, no overfull or underfull boxes, no missing characters, no undefined references.
+- **Reproducible:** the official PDF and the diagnostic PDF are byte-identical (`cmp` exit 0).
+- **SHA-256:**
+  - `paper.tex` `a95780ea8153fbfd73063cace39515c051512128b4a771980d1e26a8b0dfd01a`
+  - `paper.pdf` `56820d6dcc7efb52cc1252e7e6b47c9dcf54c1b4d318dd91f9c9a1366d679761`
+- **`pdfinfo`:** Title "A Computer-Assisted Twenty-Reversal Obstruction for Vertex-Deleted Paley 67", Author "Derek Blair", Creator "LaTeX with hyperref", Producer "xdvipdfmx (0.1)", Pages 8, Encrypted no, Page size 612 x 792 pts (letter), File size 103406 bytes, PDF version 1.5.
+- **`pdffonts`:** 22 fonts, all embedded and subset (Latin Modern and MSBM10, Type 1C).
+
+### Visual check
+
+All 8 pages of the committed PDF were rendered with `pdftoppm` (100–110 dpi) and inspected one by one. Text, mathematics, the three tables, the typewriter Lean and command blocks, and the references all render. There are no missing glyphs, clipping, overlaps or blank pages. `pdftotext` shows no `??` (unresolved references). Its only `?` is the question in the introduction.
+
+Earlier drafts had several defects, all fixed before the final build:
+
+- three overfull boxes (long tuples, paths and a command);
+- `--` collapsing to one dash in typewriter;
+- lost code indentation;
+- curly quotes in the axiom lines.
+
+### Replay unaffected
+
+After `paper.tex` and `paper.pdf` were added, `sh replay.sh` was rerun in the preprint folder. It exited 0 with the same seven lines, ending `Exact replay verified: 19 forced repair seeds closed at budget 20.`
 
 ## 9. Discrepancies and observations
 
 1. **Toolchain.** `PROOF.md` and `lean/docs/erdos-902-paley67-repair.md` cite a "local Lean 4.34.1" audit (`LEAN-COVER.log`). The repository pin is v4.35.0. This lane's v4.35.0 build prints the same three axiom lines that `LEAN-COVER.log` records.
-2. **CI does not build this module.** Actions run 47412817268 (pull_request, head `99991fe`) passed with `Build completed successfully (18284 jobs).` Its log has 0 occurrences of `CoverBudget`. The default target is `lean_exe mathproofs`, rooted at `Main` → `import Mathproofs`, and nothing imports the module. The green check is therefore no evidence for this file. `lake build MathProofs` would include it, through the library's `globs`.
+2. **CI does not build this module.** Actions run 47412817268 (pull_request, head `99991fe`) passed with `Build completed successfully (18284 jobs).` Its log has 0 occurrences of `CoverBudget`. The default target is `lean_exe mathproofs`, rooted at `Main` → `import Mathproofs`, and nothing imports the module. The green check is therefore no evidence for this file. The lakefile's `lean_lib MathProofs` has ``globs := #[.submodules `MathProofs]``, so an explicit `lake build MathProofs` should cover it; this lane did not run that command.
 3. **Stale PR body.** The PR body's "Not verified: No Lean formalization" predates commit `99991fe`, which added the arithmetic Lean lemma. It remains true of the headline.
 4. **Layout.** The module lives in the legacy `MathProofs` library (`lean/MathProofs/Erdos902/`; the lakefile comment says "Post-scope Seam B / Seam C libraries preserved"). The main `lean/Mathproofs/<Area>/` tree is not used. This does not break the build; it is noted for the catalogue.
 5. `cover_bound_extended.py` enumerates holes only among 4-subsets of A, which relies on Paley 67 having S4. The C++ program, and this lane's script, count the 330 holes over all 4-sets of the 66 vertices instead. The second JSON line of `COVER-EXACT.log` (`truncated_budget_upper_coverage_0_to_19`, `forced_center`, `required_targets`) is not used by the final argument.

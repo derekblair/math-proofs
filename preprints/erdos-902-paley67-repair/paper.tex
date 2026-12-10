@@ -1,0 +1,653 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={A Computer-Assisted Twenty-Reversal Obstruction for Vertex-Deleted Paley 67},
+  pdfauthor={Derek Blair},
+  pdfsubject={Computer-assisted preprint; one arithmetic lemma formalized in Lean 4}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{computation}{Computation}
+\renewcommand{\thecomputation}{C\arabic{computation}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\Pal}{P_{67}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathcal{Q}}
+\newcommand{\Tab}{\mathcal{T}}
+\setlength{\emergencystretch}{2em}
+\frenchspacing
+
+\title{A Computer-Assisted Twenty-Reversal Obstruction\\
+for Vertex-Deleted Paley~67,\\
+with a Kernel-Checked Coverage-Budget Lemma}
+\author{Derek Blair}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A tournament has Sch\"utte's property $S_4$ if every four vertices have a
+common dominator. The Paley tournament $\Pal$ has property $S_4$. Deleting
+one of its vertices leaves exactly $330$ four-sets with no dominator. We
+give a computer-assisted argument that no set of at most $20$ arc reversals
+turns $\Pal - v$ into a tournament with property $S_4$. Equivalently,
+every $S_4$ tournament on the vertex set of $\Pal - v$ differs from
+$\Pal - v$ in at least $21$ arcs.
+
+The argument has three parts: a covering relaxation, a symmetry reduction
+to $19$ forced partial repairs, and $19$ exhaustive residual searches.
+Exactly one step is formally verified: a coverage-budget inequality over a
+$32$-entry numerical table. It is proved in Lean~4 (v4.35.0) using only the
+axioms \lean{propext} and \lean{Quot.sound}. Everything else is outside the
+formal proof:
+\begin{itemize}
+\item three external C++/Python computations: the $S_4$ check of $\Pal$
+  and the count of the $330$ holes, the per-vertex coverage profiles, and
+  the residual searches;
+\item the prose reduction that links them.
+\end{itemize}
+We replayed the computations exactly and recomputed the profiles
+independently. They are not formally verified, and the main theorem is
+stated conditionally on them. The result concerns this one starting
+tournament. It says nothing about other tournaments on $66$ vertices, or
+about lower bounds for the minimal order of an $S_4$ tournament.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{dominator} of a set $X$ of vertices in a tournament is a vertex
+outside $X$ that beats every member of $X$. A tournament has
+\emph{property $S_k$} if every $k$-set of vertices has a dominator. The
+question of how small an $S_k$ tournament can be goes back to
+Sch\"utte. Erd\H{o}s proved that $S_k$ tournaments exist for every
+$k$~\cite{Erd63}. Let $f(k)$ be the minimal number of vertices of an $S_k$
+tournament. Estimating $f(k)$ is Erd\H{o}s problem \#902~\cite{EP902}.
+E.~and G.~Szekeres determined the cases $k=2,3$~\cite{SS65}. Paley
+(quadratic-residue) tournaments are the classical explicit $S_k$
+tournaments~\cite{GS71}; see also~\cite{Jef26}.
+
+For $k=4$, the Paley tournament $\Pal$ on $67$ vertices has property $S_4$.
+We recheck this exhaustively (Computation~\ref{comp:holes}). Hence
+$f(4)\le 67$. This note asks a local question: is the $66$-vertex
+tournament $\Pal - v$ close to an $S_4$ tournament? Deleting a vertex
+destroys the domination of exactly $330$ four-sets. This count was
+recorded earlier in a vertex-deletion computation for problem
+\#902~\cite{EPaD}, and we recompute it here. Repairing all of them with a
+few reversals is the most naive way to look for an $S_4$ tournament on
+$66$ vertices. We show that this fails within radius $20$.
+
+\begin{theorem}[main result; conditional]\label{thm:main}
+Suppose Computations~\ref{comp:holes}--\ref{comp:search} below are correct.
+Let $v$ be any vertex of $\Pal$, and let $F$ be any set of at most $20$
+unordered pairs of distinct vertices of $\Pal - v$. Reverse the arc
+between each pair in $F$. The resulting tournament does not have property
+$S_4$.
+\end{theorem}
+
+\paragraph{Status of each step.} Only one ingredient is formally verified:
+Theorem~\ref{thm:lean}, an inequality about lists of pairs of natural
+numbers, proved in Lean~4~\cite{Lean4}. The Lean development does not mention
+tournaments, the Paley tournament, property $S_4$ or arc reversals.
+Theorem~\ref{thm:main} is therefore a computer-assisted result. Its proof
+has four kinds of ingredient:
+\begin{itemize}
+\item human-checked lemmas (Sections~\ref{sec:setup}--\ref{sec:search});
+\item the Lean inequality, Theorem~\ref{thm:lean};
+\item three external computations, \ref{comp:holes}--\ref{comp:search},
+  which we replayed and partly recomputed but which are not formally
+  verified;
+\item the statement that the residual-search program implements the
+  search of Section~\ref{sec:search} correctly.
+\end{itemize}
+Section~\ref{sec:verification} records exactly what was checked and how.
+
+\section{Setup}\label{sec:setup}
+
+Tournaments are finite, with no loops, and have exactly one arc between
+any two distinct vertices; $x\to y$ means $x$ beats $y$. A \emph{hole} of
+a tournament is a $4$-set of vertices with no dominator. For a tournament
+$T$ and a set $F$ of unordered pairs of distinct vertices, $T^F$ denotes
+the tournament obtained from $T$ by reversing the arc between each pair in
+$F$. Every tournament on the vertex set of $T$ equals $T^F$ for exactly
+one $F$, and $|F|$ is the number of arcs on which the two tournaments
+disagree.
+
+Let $\Q\subset\Z/67\Z$ be the set of $33$ nonzero squares. Since
+$67\equiv 3\pmod 4$, $-1\notin\Q$. So the rule $i\to j \iff j-i\in\Q$
+defines a tournament $\Pal$ on $\Z/67\Z$. For $c\in\Z/67\Z$ the
+translation $x\mapsto x+c$ is an automorphism of $\Pal$, so all vertex
+deletions are isomorphic. Fix $r=66$ $(=-1)$ and put
+\[
+  T=\Pal-r,\qquad V=\Z/67\Z\setminus\{r\},\qquad
+  A=\{x\in V: r\to x\},\qquad B=V\setminus A .
+\]
+Thus $A=r+\Q$ and $B=r+(\Z/67\Z\setminus(\Q\cup\{0\}))$, and
+$|A|=|B|=33$. We have $0=r+1\in A$. Also $1=r+2\in B$, because $2\notin\Q$
+($67\equiv 3\pmod 8$). For $s\in\Q$ let $\mu_s(x)=r+s(x-r)$. Since
+$\mu_s(y)-\mu_s(x)=s(y-x)$ and $s\in\Q$, each $\mu_s$ is an automorphism
+of $\Pal$ fixing $r$. Hence each $\mu_s$ is an automorphism of $T$ that
+maps $A$ onto $A$ and $B$ onto $B$.
+
+\begin{lemma}[transitivity]\label{lem:transitive}
+$\{\mu_s(0):s\in\Q\}=A$ and $\{\mu_s(1):s\in\Q\}=B$.
+\end{lemma}
+
+\begin{proof}
+Since $0-r=1$ and $1-r=2$, we have $\mu_s(0)=r+s$ and $\mu_s(1)=r+2s$.
+As $s$ ranges over $\Q$, $r+s$ ranges over $r+\Q=A$. Since $2\notin\Q$,
+$2\Q$ is the set of nonzero non-squares, so $r+2s$ ranges over $B$.
+\end{proof}
+
+\begin{lemma}[holes lie in $A$]\label{lem:holes-in-A}
+If $\Pal$ has property $S_4$, then every hole of $T$ is contained in $A$.
+\end{lemma}
+
+\begin{proof}
+Let $H$ be a hole of $T$. Some $z\notin H$ dominates $H$ in $\Pal$. If
+$z\neq r$, then $z$ dominates $H$ in $T$, a contradiction. So $z=r$, and
+$r\to h$ for every $h\in H$, that is, $H\subseteq A$.
+\end{proof}
+
+\begin{computation}[property $S_4$ and the holes]\label{comp:holes}
+(a) All $\binom{67}{4}=766{,}480$ four-sets of $\Pal$ have a dominator.
+(b) Exactly $330$ of the $\binom{66}{4}=720{,}720$ four-sets of $V$ are
+holes of $T$, and all of them lie in $A$.
+\end{computation}
+
+\section{The covering relaxation}\label{sec:relaxation}
+
+For $v\in V$ let $M(v)=\{a\in A\setminus\{v\}: a\to v\}$ be the set of
+\emph{missing wins of $v$ into $A$}.
+
+\begin{lemma}\label{lem:M-size}
+$|M(v)|=16$ if $v\in A$, and $|M(v)|=17$ if $v\in B$.
+\end{lemma}
+
+\begin{proof}
+Paley tournaments on $p\equiv 3\pmod 4$ vertices are doubly regular: any
+two vertices have exactly $(p-3)/4=16$ common out-neighbours. For $v\in A$,
+the out-neighbours of $v$ inside $A$ are the common out-neighbours of $r$
+and $v$. So $v$ beats $16$ of the other $32$ vertices of $A$ and loses to
+$16$. For $v\in B$, $v$ beats the $16$ common out-neighbours of $v$ and
+$r$ in $A$ and loses to the remaining $17$. (Both counts were also
+computed directly; see Section~\ref{sec:verification}.)
+\end{proof}
+
+For a reversal set $F$ define the \emph{gains}
+\[
+  G_v(F)=\{a\in M(v): \{a,v\}\in F\},\qquad g_v(F)=|G_v(F)|.
+\]
+
+\begin{lemma}\label{lem:gain-budget}
+$\sum_{v\in V} g_v(F)\le |F|$.
+\end{lemma}
+
+\begin{proof}
+Map each pair $(v,a)$ with $a\in G_v(F)$ to $\{a,v\}\in F$. This map is
+injective: from the pair $\{a,v\}$ we recover $v$ as the head of the arc
+$a\to v$ of $T$.
+\end{proof}
+
+For a hole $H$ and a vertex $v\notin H$, put
+$m_v(H)=\{h\in H: h\to v\}$. This set is nonempty because $H$ has no
+dominator, and $m_v(H)\subseteq M(v)$ because $H\subseteq A$
+(Lemma~\ref{lem:holes-in-A} and Computation~\ref{comp:holes}). The
+\emph{profile} of $v$ is
+\[
+  \pi_v(k)=\max_{S\subseteq M(v),\,|S|=k}
+  \#\{H \text{ a hole of } T : v\notin H,\ m_v(H)\subseteq S\},
+  \qquad 0\le k\le |M(v)| .
+\]
+
+\begin{lemma}[covering relaxation]\label{lem:relaxation}
+Assume Computation~\ref{comp:holes}. If $T^F$ has property $S_4$, then
+$\sum_{v\in V}\pi_v\bigl(g_v(F)\bigr)\ge 330$.
+\end{lemma}
+
+\begin{proof}
+Let $H$ be one of the $330$ holes. Since $T^F$ has $S_4$, some $v\notin H$
+dominates $H$ in $T^F$. Each $h\in m_v(H)$ satisfies $h\to v$ in $T$ but
+$v\to h$ in $T^F$. Hence $\{h,v\}\in F$ and $h\in G_v(F)$; that is,
+$m_v(H)\subseteq G_v(F)$. So $H$ is among the holes counted in
+$\pi_v(g_v(F))$ for the set $S=G_v(F)\subseteq M(v)$. Every hole is
+counted for at least one $v$, which gives the inequality.
+\end{proof}
+
+The relaxation ignores two things: that reversals may destroy existing
+dominations, and that the hole sets covered by different vertices may
+overlap. Both omissions only weaken the conclusion we draw from it.
+
+\begin{lemma}[symmetry]\label{lem:symmetry}
+$\pi_v=\pi_0$ for every $v\in A$ and $\pi_v=\pi_1$ for every $v\in B$.
+\end{lemma}
+
+\begin{proof}
+Each $\mu_s$ is an automorphism of $T$ preserving $A$. It therefore maps
+holes to holes, maps $M(v)$ bijectively onto $M(\mu_s v)$, and maps
+$m_v(H)$ onto $m_{\mu_s v}(\mu_s H)$, so $\pi_{\mu_s v}=\pi_v$. Now apply
+Lemma~\ref{lem:transitive}.
+\end{proof}
+
+Write $\pi_A=\pi_0$ and $\pi_B=\pi_1$.
+
+\begin{computation}[profiles]\label{comp:profiles}
+The profiles $\pi_A$ ($0\le k\le 16$) and $\pi_B$ ($0\le k\le 17$) are
+the values in Table~\ref{tab:profiles}.
+\end{computation}
+
+\begin{table}[ht]
+\centering
+\small
+\newcolumntype{R}{>{\raggedleft\arraybackslash}p{2.1em}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.8em}*{9}{R}}
+\toprule
+$k$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+\midrule
+$\pi_A(k)$ & 0 & 12 & 25 & 37 & 49 & 61 & 75 & 89 & 104\\
+$\pi_B(k)$ & 0 & 11 & 20 & 30 & 42 & 55 & 68 & 84 & 99\\
+envelope $E(k)$ & 0 & 14 & 28 & 42 & 56 & 70 & 84 & 98 & 112\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.8em}*{9}{R}}
+\toprule
+$k$ & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17\\
+\midrule
+$\pi_A(k)$ & 120 & 139 & 158 & 179 & 203 & 228 & 256 & 290 & --\\
+$\pi_B(k)$ & 116 & 134 & 156 & 178 & 202 & 228 & 256 & 290 & 330\\
+envelope $E(k)$ & 126 & 140 & 200 & 214 & 228 & 242 & 256 & 270 & 284\\
+\bottomrule
+\end{tabular}
+\caption{Coverage profiles of the two vertex classes
+(Computation~\ref{comp:profiles}). Here $E(k)=14k$ for $k\le 10$ and
+$E(k)=14k+46$ for $k\ge 11$ is the envelope used in
+Section~\ref{sec:lean}. Both profiles stay within the envelope for
+$k\le 15$ and exceed it at $k=16$.}
+\label{tab:profiles}
+\end{table}
+
+\section{The coverage-budget lemma (formally verified)}\label{sec:lean}
+
+Let
+\begin{align*}
+a&=(0,12,25,37,49,61,75,89,104,120,139,158,179,203,228,256),\\
+b&=(0,11,20,30,42,55,68,84,99,116,134,156,178,202,228,256),
+\end{align*}
+indexed from $0$ to $15$. Let $\Tab$ be the list of the $32$ pairs
+$(k,a_k)$ and $(k,b_k)$, $0\le k\le 15$.
+
+\begin{theorem}[Lean: \lean{PaleyRepair.no\_cover330\_from\_table}]
+\label{thm:lean}
+Let $(c_1,h_1),\dots,(c_m,h_m)$ be any finite list of pairs of natural
+numbers, each of which belongs to $\Tab$. If $c_1+\dots+c_m\le 20$, then
+$h_1+\dots+h_m<330$.
+\end{theorem}
+
+The theorem concerns the literal numbers $a_k,b_k$. The fact that they are
+the profile values $\pi_A(k),\pi_B(k)$ for $k\le 15$ is
+Computation~\ref{comp:profiles}, which lies outside Lean. The Lean proof
+goes through the following envelope statement, also formalized.
+
+\begin{theorem}[Lean: \lean{PaleyRepair.no\_cover330}]\label{thm:envelope}
+Let $(c_1,h_1),\dots,(c_m,h_m)$ be pairs of natural numbers, each
+satisfying $h_i\le 14c_i+46$, and also $h_i\le 14c_i$ whenever
+$c_i\le 10$. If $\sum c_i\le 20$, then $\sum h_i<330$.
+\end{theorem}
+
+\begin{proof}
+At most one index has $c_i\ge 11$, since $11$ times the number of such
+indices is at most $\sum c_i\le 20$. Summing the envelope over all indices
+gives $\sum h_i\le 14\sum c_i+46\le 326$. Theorem~\ref{thm:lean} follows:
+every entry of $\Tab$ satisfies the envelope, which the Lean kernel checks
+by evaluation (\lean{tab\_checks}, proved by \lean{decide}).
+\end{proof}
+
+\begin{remark}
+The exact maximum of $\sum_v \pi_v(g_v)$ over all $66$ vertices, subject
+to $g_v\le 15$ and $\sum_v g_v\le 20$, is $318$. This value comes from a
+knapsack computation and was confirmed by our independent recomputation;
+it is not Lean-checked. The weaker bound $326$ already suffices.
+
+The per-vertex cap $15$ cannot be raised to $16$. First,
+$\pi_A(16)=\pi_B(16)=290>270=E(16)$, so the envelope fails. Second, the
+relaxation itself fails: one vertex gaining $16$ covers up to $290$ holes,
+and the remaining budget of $4$ covers up to $50$ more, for an upper bound
+of $340\ge 330$ (again computed, not Lean-checked). The cases with a gain
+of $16$ or $17$ are therefore handled by the seeds of
+Section~\ref{sec:seeds}.
+\end{remark}
+
+\begin{corollary}\label{cor:sixteen}
+Assume Computations~\ref{comp:holes} and~\ref{comp:profiles}. If
+$|F|\le 20$ and $T^F$ has property $S_4$, then $g_v(F)\ge 16$ for some
+$v\in V$.
+\end{corollary}
+
+\begin{proof}
+Suppose $g_v(F)\le 15$ for every $v$. Consider the list of $66$ pairs
+$\bigl(g_v(F),\pi_v(g_v(F))\bigr)_{v\in V}$. By Lemma~\ref{lem:symmetry}
+and Computation~\ref{comp:profiles}, each pair is $(k,a_k)$ or $(k,b_k)$
+with $k\le 15$, so it belongs to $\Tab$. Its first coordinates sum to at
+most $|F|\le 20$ by Lemma~\ref{lem:gain-budget}. Theorem~\ref{thm:lean}
+then gives $\sum_v\pi_v(g_v(F))<330$, contradicting
+Lemma~\ref{lem:relaxation}.
+\end{proof}
+
+\section{Nineteen forced seeds}\label{sec:seeds}
+
+Computation shows (and Lemma~\ref{lem:M-size} predicts) that
+\begin{align*}
+M(0)&=\{3,5,8,13,18,20,28,32,34,38,46,48,53,58,61,63\},\\
+M(1)&=\{0,3,8,9,13,14,21,28,32,35,39,46,53,54,58,59,64\}.
+\end{align*}
+Define the \emph{seeds}
+\[
+  S_A=\bigl\{\{a,0\}:a\in M(0)\bigr\},\qquad
+  S_B=\bigl\{\{a,1\}:a\in M(1)\bigr\},\qquad
+  S_B^{-x}=S_B\setminus\bigl\{\{x,1\}\bigr\}\ (x\in M(1)).
+\]
+These are $1+1+17=19$ reversal sets, of sizes $16$, $17$ and $16$
+respectively.
+
+\begin{lemma}\label{lem:seeds}
+Assume Computations~\ref{comp:holes} and~\ref{comp:profiles}. Suppose
+$|F|\le 20$ and $T^F$ has property $S_4$. Then there is $s\in\Q$ such
+that $F'=\mu_s(F)$ contains one of the $19$ seeds. Moreover $|F'|=|F|$,
+and $T^{F'}$ has property $S_4$.
+\end{lemma}
+
+\begin{proof}
+By Corollary~\ref{cor:sixteen}, some $v$ has $g_v(F)\ge 16$. If $v\in A$,
+then $g_v(F)\le |M(v)|=16$, so $G_v(F)=M(v)$. If $v\in B$, then
+$G_v(F)$ is either $M(v)$ or $M(v)$ minus one element. By
+Lemma~\ref{lem:transitive}, choose $s\in\Q$ with $\mu_s(v)=0$ if $v\in A$
+and $\mu_s(v)=1$ if $v\in B$. Since $\mu_s$ is an automorphism of $T$, the
+tournament $T^{\mu_s(F)}=\mu_s(T^F)$ has property $S_4$, and
+$G_{\mu_s v}(\mu_s F)=\mu_s(G_v(F))$. So $\mu_s(F)\supseteq S_A$,
+$\mu_s(F)\supseteq S_B$, or $\mu_s(F)\supseteq S_B^{-x}$ for some
+$x\in M(1)$.
+\end{proof}
+
+\section{Exhaustive residual searches}\label{sec:search}
+
+It remains to show that no reversal set $F'\supseteq S$ with
+$|F'|\le 20$, for any seed $S$, makes $T^{F'}$ an $S_4$ tournament. The
+search rests on three facts.
+
+\begin{lemma}[five common dominators]\label{lem:five}
+In an $S_4$ tournament, every $3$-set $X$ has at least five common
+dominators.
+\end{lemma}
+
+\begin{proof}
+Let $D$ be the set of dominators of $X$. For any vertex $w\notin X$,
+including $w\in D$, the $4$-set $X\cup\{w\}$ has a dominator $u$. Then
+$u\in D$, $u\neq w$ and $u\to w$. Every member of $X$ is beaten by every
+member of $D$, and $D\neq\emptyset$. Hence every vertex is beaten by some
+member of $D$. If $|D|\le 4$, choose a $4$-set $Y\supseteq D$. It has a
+dominator $z\notin Y$, so $z$ beats every member of $D$. But some member
+of $D$ beats $z$, a contradiction.
+\end{proof}
+
+\begin{lemma}[triple cut]\label{lem:triple}
+Let $F_0$ be a reversal set, let $X$ be a $3$-set, and let $d_0$ be the
+number of dominators of $X$ in $T^{F_0}$. For $w\notin X$, let
+$\mathrm{need}(w)$ be the number of $x\in X$ with $x\to w$ in $T^{F_0}$.
+Call $w$ \emph{eligible} if none of the corresponding pairs $\{x,w\}$
+lies in $F_0$. Suppose $F\supseteq F_0$ and $T^F$ has property $S_4$.
+Then $|F\setminus F_0|$ is at least the sum of the $\max(0,5-d_0)$
+smallest values $\mathrm{need}(w)\ge 1$ over eligible $w$. In particular,
+there must be at least that many such $w$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:five}, $X$ has at least five dominators in $T^F$. At
+least $5-d_0$ of them are not dominators in $T^{F_0}$. Consider such a
+$w$. For every $x$ with $x\to w$ in $T^{F_0}$, the pair $\{x,w\}$ must lie
+in $F\setminus F_0$; a pair already in $F_0$ stays reversed in $F$. So $w$
+is eligible and contributes $\mathrm{need}(w)$ pairs. The pairs of
+different $w$ are distinct.
+\end{proof}
+
+\begin{lemma}[branching]\label{lem:branch}
+Let $F_0$ be a reversal set and $H$ a hole of $T^{F_0}$. For $w\notin H$,
+put $e_w=\{\{h,w\}: h\in H,\ h\to w \text{ in } T^{F_0}\}$. If
+$F\supseteq F_0$, $|F|\le 20$ and $T^F$ has property $S_4$, then there is
+$w\notin H$ with $e_w\cap F_0=\emptyset$, $|F_0|+|e_w|\le 20$ and
+$F\supseteq F_0\cup e_w$.
+\end{lemma}
+
+\begin{proof}
+Take $w$ to be a dominator of $H$ in $T^F$, and argue as in
+Lemma~\ref{lem:triple}.
+\end{proof}
+
+\paragraph{The search.} For each seed $S$ the program first applies
+Lemma~\ref{lem:triple} with $F_0=S$. It uses the $3$-set maximizing the
+bound, and discards the seed if the bound exceeds $20-|S|$. Otherwise it
+runs a depth-first search over reversal sets $F_0\supseteq S$. At each node
+it picks a hole of $T^{F_0}$ and branches over all options $e_w$ allowed
+by Lemma~\ref{lem:branch}. By that lemma, every admissible completion lies
+below some branch. The hole is chosen, for efficiency only, as the one
+with the fewest options among the $48$ holes of $T^S$ with the fewest
+initial options. If none of those $48$ is a hole of $T^{F_0}$, the program
+scans all $720{,}720$ four-sets. It reports a witness only when that full
+scan finds no hole. A set $F_0$ is memoized as refuted only after all its
+branches have been refuted without reaching the node cap, so a memo hit
+never prunes a live branch. A run is conclusive exactly when it reports
+\emph{capped 0}.
+
+\begin{computation}[residual searches]\label{comp:search}
+For each of the $19$ seeds, the search with total budget $20$ terminates
+without reaching its cap of $550{,}000$ nodes and without finding a
+witness (Table~\ref{tab:seeds}). It visits $654{,}187$ nodes in total.
+\end{computation}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{rcccrcrr}
+\toprule
+\# & centre & omitted $x$ & $|S|$ & holes of $T^S$ & cut triple & bound & nodes\\
+\midrule
+1 & 1 ($B$) & -- & 17 & 4780 & $\{1,6,27\}$ & 4 & 0\\
+2 & 1 ($B$) & 0 & 16 & 4094 & $\{1,6,27\}$ & 4 & 25808\\
+3 & 1 ($B$) & 3 & 16 & 4081 & $\{1,6,27\}$ & 4 & 33614\\
+4 & 1 ($B$) & 8 & 16 & 4125 & $\{1,6,51\}$ & 4 & 34397\\
+5 & 1 ($B$) & 9 & 16 & 4109 & $\{1,6,27\}$ & 4 & 42615\\
+6 & 1 ($B$) & 13 & 16 & 4133 & $\{1,6,51\}$ & 4 & 34823\\
+7 & 1 ($B$) & 14 & 16 & 4098 & $\{1,6,27\}$ & 4 & 42075\\
+8 & 1 ($B$) & 21 & 16 & 4107 & $\{1,6,27\}$ & 4 & 31796\\
+9 & 1 ($B$) & 28 & 16 & 4116 & $\{1,6,27\}$ & 4 & 33855\\
+10 & 1 ($B$) & 32 & 16 & 4094 & $\{1,6,27\}$ & 4 & 44213\\
+11 & 1 ($B$) & 35 & 16 & 4111 & $\{1,6,27\}$ & 4 & 35696\\
+12 & 1 ($B$) & 39 & 16 & 4088 & $\{1,6,27\}$ & 4 & 37748\\
+13 & 1 ($B$) & 46 & 16 & 4104 & $\{1,6,27\}$ & 4 & 32251\\
+14 & 1 ($B$) & 53 & 16 & 4106 & $\{1,6,27\}$ & 4 & 42864\\
+15 & 1 ($B$) & 54 & 16 & 4082 & $\{1,6,30\}$ & 4 & 42761\\
+16 & 1 ($B$) & 58 & 16 & 4091 & $\{1,7,57\}$ & 4 & 36887\\
+17 & 1 ($B$) & 59 & 16 & 4119 & $\{1,6,30\}$ & 4 & 36780\\
+18 & 1 ($B$) & 64 & 16 & 4085 & $\{1,6,27\}$ & 4 & 37022\\
+19 & 0 ($A$) & -- & 16 & 4780 & $\{0,2,29\}$ & 4 & 28982\\
+\bottomrule
+\end{tabular}
+\caption{The $19$ residual searches (Computation~\ref{comp:search}), from
+the committed log \texttt{STAR20-FAST.log}. Row~1 is closed at its root:
+the triple-cut bound $4$ exceeds the remaining budget $3$. Every run
+reports \emph{capped 0} and \emph{witness 0}. Run~2 made the only full
+scan of all $4$-sets.}
+\label{tab:seeds}
+\end{table}
+
+\section{Proof of the main result}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Translations are automorphisms of $\Pal$, and the property in question is
+invariant under isomorphism, so we may take $v=r$. Suppose $|F|\le 20$
+and $T^F$ has property $S_4$. By Lemma~\ref{lem:seeds} (which uses
+Computations~\ref{comp:holes} and~\ref{comp:profiles} and the Lean
+Theorem~\ref{thm:lean}), some $F'$ with $|F'|\le 20$ contains a seed $S$,
+and $T^{F'}$ has property $S_4$. By Lemma~\ref{lem:branch}, $F'$ lies
+below a branch of the search for $S$. By Lemma~\ref{lem:triple}, $S$
+survives the root cut. Computation~\ref{comp:search} says that no such
+$F'$ exists, a contradiction.
+\end{proof}
+
+\section{Verification record}\label{sec:verification}
+
+Table~\ref{tab:status} lists every ingredient with the evidence for it.
+The full receipt, with recorded output, is \path{VERIFY-301.md} at the
+repository root. The Lean source is
+\path{lean/MathProofs/Erdos902/CoverBudget.lean}. The programs and logs are
+in \path{preprints/erdos-902-paley67-repair/}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\linewidth}
+                >{\raggedright\arraybackslash}p{0.40\linewidth}
+                >{\raggedright\arraybackslash}p{0.22\linewidth}}
+\toprule
+Ingredient & Evidence & Status\\
+\midrule
+Theorems~\ref{thm:lean} and~\ref{thm:envelope} &
+Lean 4.35.0 (repository pin); fresh build into an empty directory, exit
+0, no warnings; strict rebuild (\texttt{-{}-trust=0}, warnings as errors)
+byte-identical; \texttt{leanchecker} replay, including \texttt{-{}-fresh} &
+formally verified\\
+\addlinespace
+Computation~\ref{comp:holes} &
+PR programs replayed byte-identically; independent recomputation over all
+$4$-sets & computed, not formally verified\\
+\addlinespace
+Computation~\ref{comp:profiles} and the value $318$ &
+PR program (subset-zeta transform) replayed; independent brute force over
+all subsets, which also confirms $a_k=\pi_A(k)$ and $b_k=\pi_B(k)$ for
+$k\le 15$ & computed, not formally verified\\
+\addlinespace
+Computation~\ref{comp:search} &
+PR program replayed byte-identically, also under AddressSanitizer and
+UndefinedBehaviorSanitizer; program read against
+Section~\ref{sec:search}; not independently reimplemented &
+computed, not formally verified\\
+\addlinespace
+Lemmas in Sections~\ref{sec:setup}--\ref{sec:search} and the proof in
+Section~\ref{sec:proof} & written proofs & human-checked, not formalized\\
+\bottomrule
+\end{tabular}
+\caption{Verification status of each ingredient.}
+\label{tab:status}
+\end{table}
+
+\paragraph{Lean build.} The module imports only \lean{Std}. From
+\texttt{lean/}, with \texttt{TC} the pinned toolchain
+\texttt{leanprover/lean4:v4.35.0}:
+\begin{quote}\small
+\texttt{LEAN\_PATH=\$TC/lib/lean \$TC/bin/lean -R . \textbackslash}\\
+\hspace*{1.5em}\texttt{-o OUT/MathProofs/Erdos902/CoverBudget.olean \textbackslash}\\
+\hspace*{1.5em}\texttt{-i OUT/MathProofs/Erdos902/CoverBudget.ilean \textbackslash}\\
+\hspace*{1.5em}\texttt{MathProofs/Erdos902/CoverBudget.lean}
+\end{quote}
+With \texttt{OUT} a freshly created, empty directory, this command exited
+with status $0$. The axiom audit of all six theorems in the module
+printed:
+\begin{quote}\small
+\texttt{\textquotesingle PaleyRepair.count\_bound\textquotesingle{} depends on axioms: [propext, Quot.sound]}\\
+\texttt{\textquotesingle PaleyRepair.cover\_bound\textquotesingle{} depends on axioms: [propext, Quot.sound]}\\
+\texttt{\textquotesingle PaleyRepair.no\_cover330\textquotesingle{} depends on axioms: [propext, Quot.sound]}\\
+\texttt{\textquotesingle PaleyRepair.tab\_checks\textquotesingle{} does not depend on any axioms}\\
+\texttt{\textquotesingle PaleyRepair.envelope\_of\_table\textquotesingle{} depends on axioms: [propext, Quot.sound]}\\
+\texttt{\textquotesingle PaleyRepair.no\_cover330\_from\_table\textquotesingle{} depends on axioms: [propext, Quot.sound]}
+\end{quote}
+The source contains no \lean{sorry}, \lean{admit}, \lean{native\_decide}
+or \lean{axiom}. The formal statement of Theorem~\ref{thm:lean}, rendered
+with mathematical symbols, is:
+\begin{quote}\small
+\texttt{theorem no\_cover330\_from\_table (L : List Entry)}\\
+\hspace*{3em}\texttt{(H : $\forall$ x $\in$ L, x $\in$ tab) (cost : totalCost L $\le$ 20) :}\\
+\hspace*{3em}\texttt{totalCover L $<$ 330}
+\end{quote}
+Here \lean{Entry} is \lean{Nat} $\times$ \lean{Nat}; \lean{tab} is the
+list $\Tab$, built from the literal lists \lean{tableA} $=a$ and
+\lean{tableB} $=b$; and \lean{totalCost} and \lean{totalCover} sum the
+first and second coordinates.
+
+\paragraph{Replay of the computations.} In
+\texttt{preprints/erdos-902-paley67-repair/}, the command
+\mbox{\texttt{sh replay.sh}} needs Python~3 and a C++20 compiler. It does the
+following:
+\begin{itemize}
+\item checks the SHA-256 manifest;
+\item reruns \texttt{cover\_bound\_extended.py}, which covers
+  Computations~\ref{comp:holes}(b) and~\ref{comp:profiles} and the
+  knapsack bounds;
+\item reruns \texttt{forced\_star\_exact\_fast.cc} with budget $20$ and a
+  cap of $550{,}000$ nodes, which covers Computations~\ref{comp:holes}(a),
+  \ref{comp:holes}(b) and~\ref{comp:search};
+\item compares both outputs byte for byte with the committed logs.
+\end{itemize}
+In our run it exited with status $0$ and printed
+\emph{Exact replay verified: 19 forced repair seeds closed at budget 20}.
+No randomness and no timeout is involved. A capped run would not count as
+evidence, and none occurred.
+
+\section{Scope}\label{sec:scope}
+
+The result concerns the single tournament $\Pal - v$ (all vertex
+deletions are isomorphic) and reversal sets of size at most $20$. It does
+not exclude $S_4$ tournaments on $66$ vertices in general, and it gives no
+lower bound for $f(4)$. It does not say whether $\Pal - v$ is within some
+larger radius of an $S_4$ tournament. Its formally verified content is
+exactly Theorems~\ref{thm:lean} and~\ref{thm:envelope}. No priority is
+claimed for the $330$-hole count~\cite{EPaD}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Erd63}
+P.~Erd\H{o}s, On a problem in graph theory,
+\emph{Math. Gaz.} \textbf{47} (1963), 220--223.
+
+\bibitem{SS65}
+E.~Szekeres and G.~Szekeres, On a problem of Sch\"utte and Erd\H{o}s,
+\emph{Math. Gaz.} \textbf{49} (1965), 290--293.
+
+\bibitem{GS71}
+R.~L.~Graham and J.~H.~Spencer, A constructive solution to a tournament
+problem, \emph{Canad. Math. Bull.} \textbf{14} (1971), 45--48.
+
+\bibitem{EP902}
+Erd\H{o}s Problems database, Problem \#902,
+\url{https://www.erdosproblems.com/902}.
+
+\bibitem{EPaD}
+Erd\H{o}s Problem a Day, report for Problem \#902 (vertex-deletion
+computation), \url{https://www.erdosproblemaday.com/report/902}.
+
+\bibitem{Jef26}
+Jeffries, arXiv preprint \texttt{2604.08790} (2026),
+\url{https://arxiv.org/abs/2604.08790}.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, The Lean~4 theorem prover and programming
+language, in \emph{Automated Deduction -- CADE~28}, Lecture Notes in
+Comput. Sci. \textbf{12699}, Springer, 2021, 625--635.
+
+\end{thebibliography}
+
+\end{document}
