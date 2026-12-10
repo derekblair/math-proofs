@@ -59,6 +59,14 @@ def HasBal (l u : Fin 4 → ℕ) : Prop :=
 def ProfileOK (l u : Fin 4 → ℕ) : Prop :=
   (∀ i, l i ≤ u i) ∧ l 0 ≤ l 1 ∧ u 0 ≤ u 1 ∧ l 2 ≤ l 3 ∧ u 2 ≤ u 3 ∧ l 3 ≤ u 0 ∧ l 1 ≤ u 2
 
+/-- How many of two gaps `a ≤ b` (those of `c₁`, `c₂`) lie strictly before gap `j`. -/
+def below2 (a b j : ℕ) : ℕ := (if a < j then 1 else 0) + (if b < j then 1 else 0)
+
+theorem below2_cases (a b j : ℕ) (h : a ≤ b) :
+    (below2 a b j = 0 ∧ j ≤ a) ∨ (below2 a b j = 1 ∧ a < j ∧ j ≤ b) ∨
+      (below2 a b j = 2 ∧ b < j) := by
+  unfold below2; split <;> split <;> omega
+
 theorem forall_fin4 {P : Fin 4 → Prop} : (∀ i, P i) ↔ P 0 ∧ P 1 ∧ P 2 ∧ P 3 := by
   constructor
   · intro h; exact ⟨h 0, h 1, h 2, h 3⟩
