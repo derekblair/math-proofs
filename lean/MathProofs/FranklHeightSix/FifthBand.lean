@@ -1,0 +1,64 @@
+import MathProofs.FranklHeightSix.FourthBand
+import MathProofs.FranklHeightSix.FifthBand.Scalar
+
+/-!
+# The fifth size band, except two cases (`s4/EXCLUDE-S4.md`)
+
+The band `|F| = 4n + 6` (`t = 2n + 3`, `k = 3`). Take `x` critical and `y` its partner
+(`IsMinimum.exists_bandPair`), and write `N11 = n - 1 + p`, `N00 = n - 1 + p + q`, so `p + q ≤ 2`.
+
+* `p = 0` (`F11` is the staircase): `q = 0` is `BandPair.not_caseA`, `q = 1` is
+  `BandPair.not_caseB` (`2k + 4 = 10 ≤ n`) and `q = 2` is `BandPair.not_caseD`.
+* `p = 1`, `q = 0`: the members containing `x` and `y` are the staircase and one more member `E`.
+  If `E` misses at most two points this is `BandPair.not_caseC`. Otherwise it is the exceptional
+  case, whose integer facts (`Exceptional.bounds`) `fifth_case_absurd` refutes for `n ≥ 13`.
+* `(p, q) = (1, 1)` and `(2, 0)`, that is `N11 + N00 > 2n`: not formalized. The PR treats them in
+  `s4/ONE-EXCEPTION.md` (`q = 1`) and in `s4/ONE-LARGE-REALIZED.md`, `INCOMPARABLE.md`,
+  `NESTED-BOTH.md`, `ASYMPTOTIC.md` and `FINITE-METHOD.md` (`p = 2`), using Vaughan's theorem and
+  exact C++ censuses.
+
+`IsMinimum.card_ne_four_mul_add_six` therefore assumes `n ≥ 13`, which the PR takes from the
+Vučković–Živković theorem (`Counterexample.thirteen_le_ground`), and `N11 + N00 ≤ 2n` for every
+critical pair.
+-/
+
+namespace FranklHeightSix
+
+open Finset
+
+variable {α : Type*} [DecidableEq α] {F : Finset (Finset α)}
+
+/-- **The fifth band, except two cases** (`s4/EXCLUDE-S4.md`): a minimum counterexample of
+height at most six on `n ≥ 13` points, all of whose critical pairs have `N11 + N00 ≤ 2n`, does not
+have `4n + 6` members. -/
+theorem IsMinimum.card_ne_four_mul_add_six (hF : IsMinimum 6 F) (h13 : 13 ≤ (ground F).card)
+    (hrest : ∀ x y, CriticalPair F x y 3 →
+      (F.filter (fun A => x ∈ A ∧ y ∈ A)).card + (F.filter (fun A => x ∉ A ∧ y ∉ A)).card ≤
+        2 * (ground F).card) :
+    F.card ≠ 4 * (ground F).card + 6 := by
+  intro hcard
+  obtain ⟨x, y, hp, h1, h2, h3, h4, h5⟩ := hF.exists_bandPair (k := 3) (by omega)
+  have h6 := hrest x y ⟨hp, h1, h3⟩
+  have h8 : 8 ≤ (ground F).card := by omega
+  rcases Nat.lt_or_ge (F.filter (fun A => x ∈ A ∧ y ∈ A)).card (ground F).card with hlt | hge
+  · have h11 : (F.filter (fun A => x ∈ A ∧ y ∈ A)).card + 1 = (ground F).card := by omega
+    rcases Nat.lt_or_ge (F.filter (fun A => x ∉ A ∧ y ∈ A)).card ((ground F).card + 3)
+      with h01 | h01
+    · exact hp.not_caseD hF h8 le_rfl h11 (by omega) (by omega) (by omega)
+    · rcases Nat.lt_or_ge (F.filter (fun A => x ∉ A ∧ y ∈ A)).card ((ground F).card + 4)
+        with h01' | h01'
+      · exact hp.not_caseB hF (by omega) h11 (by omega) (by omega) (by omega)
+      · exact hp.not_caseA hF h8 (by omega) h11 (by omega) (by omega) (by omega)
+  · have h11 : (F.filter (fun A => x ∈ A ∧ y ∈ A)).card = (ground F).card := by omega
+    obtain ⟨E, hEn, hboth⟩ := hp.exists_both_eq_insert hF h11
+    rcases Nat.lt_or_ge (ground F \ E).card 3 with hb | hb
+    · exact hp.not_caseC hF h8 hEn hboth (by omega) (by omega) (by omega)
+        (R := (ground F).card + 2) (c := 2) rfl le_rfl (by omega) (by omega)
+    · obtain ⟨d, u, v, W, Wt, T, hB⟩ :=
+        Exceptional.bounds ⟨hp, by omega, by omega, by omega, hboth, hEn, hb, h8⟩ hF le_rfl
+          (R := (ground F).card + 2) rfl
+      exact fifth_case_absurd h13 hB.three_le hB.d_le hB.avg_total hB.weight_gt hB.avg_inside
+        hB.quota_two hB.quota_one hB.sq_le (by have := hB.outside; omega) hB.incidence hB.trace
+        hB.split
+
+end FranklHeightSix

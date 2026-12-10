@@ -67,6 +67,14 @@ def Headline : Prop :=
 height at most five. It is an external input, not proved here. -/
 def HeightFive : Prop := ∀ G : Finset (Finset ℕ), ¬ Counterexample 5 G
 
+/-- The Vučković–Živković theorem (the twelve-element case of Frankl's union-closed sets
+conjecture), cited by PR #138 for the last three size bands: a union-closed family with a nonempty
+member, on a universe of at most twelve points, has a point in at least half of its members. It is
+an external input, not proved here. -/
+def FranklTwelve : Prop :=
+  ∀ G : Finset (Finset ℕ), UnionClosed G → (∃ A ∈ G, A.Nonempty) → (ground G).card ≤ 12 →
+    ∃ x, G.card ≤ 2 * freq G x
+
 theorem mem_ground {F : Finset (Finset α)} {x : α} : x ∈ ground F ↔ ∃ A ∈ F, x ∈ A := by
   simp [ground]
 

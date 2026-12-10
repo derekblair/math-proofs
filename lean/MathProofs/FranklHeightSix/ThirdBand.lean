@@ -36,7 +36,7 @@ theorem IsMinimum.card_ne_four_mul_add_two (hF : IsMinimum 6 F) (h8 : 8 ≤ (gro
   · have h11 : (F.filter (fun A => x ∈ A ∧ y ∈ A)).card + 1 = (ground F).card := by omega
     rcases Nat.lt_or_ge (F.filter (fun A => x ∉ A ∧ y ∈ A)).card ((ground F).card + 2)
       with h01 | h01
-    · exact hp.not_caseB hF h8 (by norm_num) h11 (by omega) (by omega) (by omega)
+    · exact hp.not_caseB hF (by omega) h11 (by omega) (by omega) (by omega)
     · exact hp.not_caseA hF h8 (by omega) h11 (by omega) (by omega) (by omega)
   · have h11 : (F.filter (fun A => x ∈ A ∧ y ∈ A)).card = (ground F).card := by omega
     obtain ⟨E, hEn, hboth⟩ := hp.exists_both_eq_insert hF h11

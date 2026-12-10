@@ -79,6 +79,16 @@ theorem IsMinimum.exists_bandPair (hF : IsMinimum h F) {k : ℕ}
   exact ⟨x, y, ⟨hxg, hy, hyx.symm, hux, huy, hcard⟩, by omega, by omega, by omega, by omega,
     by omega⟩
 
+/-- A critical pair of the band `|F| = 4n + 2k`: a band pair in which `x` is critical
+(`N11 + N10 = 2n + k`) and `y` lies in more than half of the members avoiding `x`
+(`2n + k < 2 N01`), as `IsMinimum.exists_bandPair` provides. The cases of the last two bands that
+are not formalized are stated for these pairs (`FifthBandRest`, `SixthBandRest`). -/
+structure CriticalPair (F : Finset (Finset α)) (x y : α) (k : ℕ) : Prop
+    extends BandPair F x y k where
+  critical : (F.filter (fun A => x ∈ A ∧ y ∈ A)).card + (F.filter (fun A => x ∈ A ∧ y ∉ A)).card =
+    2 * (ground F).card + k
+  majority : 2 * (ground F).card + k < 2 * (F.filter (fun A => x ∉ A ∧ y ∈ A)).card
+
 /-- At a coordinate of a member avoiding `x` and `y`, deleting `C_y` from `F10` changes no miss
 count. -/
 theorem trim_cell10 {x y z : α} (hz : 0 < freq (F.filter (fun A => x ∉ A ∧ y ∉ A)) z) :
@@ -118,6 +128,41 @@ theorem IsMinimum.cell00_weight_gt (hF : IsMinimum h F) {x y : α}
   by_contra hle
   have := card_le_six_of_low_weight hcl hne h3 (by omega)
   omega
+
+/-- `⋃ F00 ⊆ ⋃ F`. -/
+theorem ground_cell00_subset {x y : α} :
+    ground (F.filter (fun A => x ∉ A ∧ y ∉ A)) ⊆ ground F := fun z hz => by
+  obtain ⟨A, hA, hzA⟩ := mem_ground.1 hz
+  exact mem_ground.2 ⟨A, (mem_filter.1 hA).1, hzA⟩
+
+/-- The members avoiding `x` and `y` live on the other `n - 2` points. -/
+theorem card_ground_cell00_add_two_le {x y : α} (hx : x ∈ ground F) (hy : y ∈ ground F)
+    (hxy : x ≠ y) : (ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).card + 2 ≤ (ground F).card := by
+  have hsub : ground (F.filter (fun A => x ∉ A ∧ y ∉ A)) ⊆ ((ground F).erase x).erase y := by
+    intro z hz
+    obtain ⟨A, hA, hzA⟩ := mem_ground.1 hz
+    obtain ⟨hAF, hxA, hyA⟩ := mem_filter.1 hA
+    exact mem_erase.2 ⟨fun e => hyA (e ▸ hzA),
+      mem_erase.2 ⟨fun e => hxA (e ▸ hzA), mem_ground.2 ⟨A, hAF, hzA⟩⟩⟩
+  have h1 := card_le_card hsub
+  have h2 := card_erase_add_one (mem_erase.2 ⟨hxy.symm, hy⟩)
+  have h3 := card_erase_add_one hx
+  omega
+
+/-- **The top of `F00`.** With `T00 = ⋃ F00`, the total size of `F00` is at least
+`3 N00 + |T00| - 3` (`top_weight`). -/
+theorem IsMinimum.cell00_top_weight (hF : IsMinimum h F) {x y : α}
+    (hne : 0 < (F.filter (fun A => x ∉ A ∧ y ∉ A)).card) :
+    3 * (F.filter (fun A => x ∉ A ∧ y ∉ A)).card +
+        (ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).card ≤
+      ∑ z ∈ ground (F.filter (fun A => x ∉ A ∧ y ∉ A)),
+        freq (F.filter (fun A => x ∉ A ∧ y ∉ A)) z + 3 := by
+  have hcl : UnionClosed (F.filter (fun A => x ∉ A ∧ y ∉ A)) :=
+    hF.counterexample.closed.mono_filter _ fun A B hA hB => by
+      simp only [mem_union, not_or]; exact ⟨⟨hA.1, hB.1⟩, hA.2, hB.2⟩
+  rw [← sum_card_eq_sum_freq fun D hD => subset_ground hD]
+  exact top_weight hcl (card_pos.1 hne) fun D hD =>
+    hF.counterexample.three_le_card (mem_filter.1 hD).1
 
 namespace BandPair
 

@@ -8,8 +8,10 @@ Umbrella module for the Lean formalization of PR #138
 `preprints/frankl-height-six-near-floor-December-10-2026/`). Scope:
 `lean/docs/frankl-height-six-near-floor.md`.
 
-* `FranklHeightSix.Basic`: counterexamples, minimum counterexamples, `Headline`, `HeightFive`.
-* `FranklHeightSix.Small`: no member has fewer than three points; height five forces `n ≥ 8`.
+* `FranklHeightSix.Basic`: counterexamples, minimum counterexamples, `Headline`, `HeightFive`,
+  `FranklTwelve`.
+* `FranklHeightSix.Small`: no member has fewer than three points; height five forces `n ≥ 8` and
+  the twelve-element theorem `n ≥ 13`.
 * `FranklHeightSix.Deletion`: deleting a coordinate injectively keeps a counterexample.
 * `FranklHeightSix.Minimality`: Tian's Lemmas 2.1–2.3 (separation, even size, a critical
   coordinate, the sets `C_a`, undominated coordinates).
@@ -21,7 +23,7 @@ Umbrella module for the Lean formalization of PR #138
 * `FranklHeightSix.CrossBound`: deficit cancellation, principal complements and the
   cross-complement bound.
 * `FranklHeightSix.LowWeight`: union-closed families of excess at most three have at most six
-  members.
+  members; the top's excess.
 * `FranklHeightSix.Floor`: averaging and the floor exclusion `|F| ≥ 4n + 2`.
 * `FranklHeightSix.Trim`: per-coordinate cell bounds with trimmed fibres; averaging over pairs.
 * `FranklHeightSix.Band.Basic`: the band `|F| = 4n + 2k`, its cells and shared tools.
@@ -32,7 +34,11 @@ Umbrella module for the Lean formalization of PR #138
   `|F| ≥ 4n + 4`.
 * `FranklHeightSix.FourthBand.Scalar`, `FranklHeightSix.FourthBand`: the fourth band (`k = 2`),
   `|F| ≥ 4n + 6`.
-* `FranklHeightSix.Main`: `tian_bound`, `floor_bound`, `third_band_bound`, `fourth_band_bound`
-  and the reduction `headline_of_lastTwoBandsExcluded` of `Headline` to the two unformalized
-  bands.
+* `FranklHeightSix.FifthBand.Scalar`, `FranklHeightSix.FifthBand`: the fifth band (`k = 3`)
+  except the critical pairs with `N11 + N00 > 2n`, for `n ≥ 13`.
+* `FranklHeightSix.SixthBand`: the sixth band (`k = 4`) except the critical pairs with
+  `N11 + N00 ≥ 2n`.
+* `FranklHeightSix.Main`: `tian_bound`, `floor_bound`, `third_band_bound`, `fourth_band_bound`,
+  `fifth_band_bound` and the reduction `headline_of_bandRests` of `Headline` to the unformalized
+  cases `FifthBandRest` and `SixthBandRest`.
 -/

@@ -99,4 +99,31 @@ theorem Counterexample.eight_le_ground (H5 : HeightFive) {F : Finset (Finset ℕ
   have h5 : HeightLE F 5 := fun C hC hch => (hF.heightLE_ground C hC hch).trans (by omega)
   exact H5 F ⟨hF.nonempty, hF.members, hF.closed, h5, hF.noMajority⟩
 
+/-- Under the Vučković–Živković theorem, a counterexample over `ℕ` has a universe of at least
+thirteen points: adding the empty set gives a union-closed family on the same universe in which
+no point lies in half of the members (`s4/EXCLUDE-S4.md`, "applied after adding the empty set"). -/
+theorem Counterexample.thirteen_le_ground (VZ : FranklTwelve) {F : Finset (Finset ℕ)}
+    (hF : Counterexample h F) : 13 ≤ (ground F).card := by
+  by_contra hlt
+  have h0 : (∅ : Finset ℕ) ∉ F := fun h0 => (hF.members ∅ h0).ne_empty rfl
+  have hcl : UnionClosed (insert ∅ F) := by
+    intro A hA B hB
+    rw [mem_insert] at hA hB
+    rcases hA with rfl | hA <;> rcases hB with rfl | hB
+    · simp
+    · rw [empty_union]; exact mem_insert_of_mem hB
+    · rw [union_empty]; exact mem_insert_of_mem hA
+    · exact mem_insert_of_mem (hF.closed A hA B hB)
+  have hg : ground (insert ∅ F) = ground F := by simp [ground]
+  obtain ⟨A, hA⟩ := hF.nonempty
+  obtain ⟨x, hx⟩ := VZ (insert ∅ F) hcl ⟨A, mem_insert_of_mem hA, hF.members A hA⟩
+    (by rw [hg]; omega)
+  have hfx : freq (insert ∅ F) x = freq F x := by
+    unfold freq
+    rw [filter_insert]
+    simp
+  rw [card_insert_of_notMem h0, hfx] at hx
+  have := hF.noMajority x
+  omega
+
 end FranklHeightSix

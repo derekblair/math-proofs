@@ -124,4 +124,18 @@ theorem card_le_six_of_low_weight {G : Finset (Finset α)} (hcl : UnionClosed G)
     rw [card_erase_of_mem hpT] at hc
     omega
 
+/-- **The top's excess.** A nonempty union-closed family of sets with at least three points each
+has total size at least `3|G| + |⋃ G| - 3`: the top `⋃ G` is a member, and every other member has
+at least three points. -/
+theorem top_weight {G : Finset (Finset α)} (hcl : UnionClosed G) (hne : G.Nonempty)
+    (h3 : ∀ D ∈ G, 3 ≤ D.card) : 3 * G.card + (ground G).card ≤ ∑ D ∈ G, D.card + 3 := by
+  have hT : ground G ∈ G := hcl.ground_mem hne
+  have hsum : (ground G).card + ∑ D ∈ G.erase (ground G), D.card = ∑ D ∈ G, D.card :=
+    add_sum_erase G card hT
+  have hcard : (G.erase (ground G)).card + 1 = G.card := card_erase_add_one hT
+  have hle : (G.erase (ground G)).card • 3 ≤ ∑ D ∈ G.erase (ground G), D.card :=
+    card_nsmul_le_sum _ _ 3 fun D hD => h3 D (mem_of_mem_erase hD)
+  rw [smul_eq_mul] at hle
+  omega
+
 end FranklHeightSix
