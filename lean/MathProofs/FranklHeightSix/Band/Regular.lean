@@ -14,10 +14,11 @@ over trimmed fibres and the cross-complement bound. Write `W` for the total size
 * `(N11, N01) = (n - 1, n + k)` (`BandPair.not_caseB`): only `F10` is trimmed, and
   `(n + k) f00(z) ≤ a_z b_z + (n + k)` at the points of `T00` gives `W ≤ 2(n + k) + m`. The top
   `T00` is a member of `F00`, so `W ≥ 3n + m - 3` (`top_weight`), impossible when `2k + 4 ≤ n`.
-* `(N11, N01) = (n - 1, n + k - 1)`, so `N00 = n + 1` (`BandPair.not_caseD`, for `k ≤ 3`):
+* `(N11, N01) = (n - 1, n + k - 1)`, so `N00 = n + 1` (`BandPair.not_caseD`, for `k ≤ 4`):
   trimming `C_y` and any other member `A` of `F10` gives `W ≤ 2(n + k - 1) + m + |T00 \ A|`. With
-  `W ≥ 3n + m` every such `A` meets `T00` in at most `2k - 4 ≤ 2` points. A member `G` of `F00`
-  has three points, so `G ∪ A` is `C_y`. Hence `G ↦ G ∩ A` is injective and `N00 ≤ 4`.
+  `W ≥ 3n + m` every such `A` meets `T00` in at most `m + 2k - n - 2 ≤ 2k - 4` points. So
+  `A ∪ T00 = C_y`, and the `n + k` members of `F10` other than `C_y` are closed under union. They
+  agree outside `T00` and lie in their maximum `M`, so `n + k ≤ 2^|T00 ∩ M| ≤ 2^(2k - 4)`.
 * `(N11, N01) = (n, n + k)` with `F11 = S ∪ {E}` and `|U \ E| ≤ c` (`BandPair.not_caseC`): both
   fibres trimmed to `R = n + k - 1` members, `R f00(z) ≤ a_z b_z + R [z ∉ E]`, and every pair
   leaves at most `c` points uncovered, so `W ≤ cR + |U \ E| ≤ 3 N00 + 3` under the hypothesis
@@ -84,10 +85,11 @@ theorem not_caseB (hp : BandPair F x y k) (hF : IsMinimum 6 F) (hk : 2 * k + 4 �
   simp only [sum_const, smul_eq_mul, mul_one] at hW
   omega
 
-/-- Case `(N11, N01) = (n - 1, n + k - 1)`, so `N00 = n + 1`, for `k ≤ 3` (`s4/EXCLUDE-S4.md`,
-`q = 2`). -/
+/-- Case `(N11, N01) = (n - 1, n + k - 1)`, so `N00 = n + 1` (`s4/EXCLUDE-S4.md` and
+`s5/EXCLUDE-S5.md`, `q = 2`), for `k ≤ 4` when `2^(2k - 4) < n + k`. -/
 theorem not_caseD (hp : BandPair F x y k) (hF : IsMinimum 6 F) (h8 : 8 ≤ (ground F).card)
-    (hk : k ≤ 3) (h11 : (F.filter (fun A => x ∈ A ∧ y ∈ A)).card + 1 = (ground F).card)
+    (hk : k ≤ 4) (hrows : 2 ^ (2 * k - 4) < (ground F).card + k)
+    (h11 : (F.filter (fun A => x ∈ A ∧ y ∈ A)).card + 1 = (ground F).card)
     (h10 : (F.filter (fun A => x ∈ A ∧ y ∉ A)).card = (ground F).card + k + 1)
     (h01 : (F.filter (fun A => x ∉ A ∧ y ∈ A)).card + 1 = (ground F).card + k)
     (h00 : (F.filter (fun A => x ∉ A ∧ y ∉ A)).card = (ground F).card + 1) : False := by
@@ -95,9 +97,14 @@ theorem not_caseD (hp : BandPair F x y k) (hF : IsMinimum 6 F) (h8 : 8 ≤ (grou
   have hy10 := card_erase_add_one (hp.cy_mem hF)
   have hm := card_ground_cell00_add_two_le (F := F) hp.x_mem hp.y_mem hp.ne
   have htop := hF.cell00_top_weight (x := x) (y := y) (by omega)
-  -- every member of `F10` other than `C_y` meets `T00` in at most two points
+  have hbig : 4 * k < (ground F).card + 6 := by
+    rcases (show k ≤ 3 ∨ k = 4 by omega) with h | rfl
+    · omega
+    · norm_num at hrows; omega
+  -- every member of `F10` other than `C_y` meets `T00` in at most `m + 2k - n - 2` points
   have key : ∀ A ∈ (F.filter (fun A => x ∈ A ∧ y ∉ A)).erase (avoidTop F y),
-      ((ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).filter (· ∈ A)).card ≤ 2 := by
+      ((ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).filter (· ∈ A)).card + (ground F).card + 2 ≤
+        (ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).card + 2 * k := by
     intro A hA
     have hA1 := card_erase_add_one hA
     have hW := avg_bound (V := ground (F.filter (fun A => x ∉ A ∧ y ∉ A))) (c := 2)
@@ -131,47 +138,73 @@ theorem not_caseD (hp : BandPair F x y k) (hF : IsMinimum 6 F) (h8 : 8 ≤ (grou
           (ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).card :=
       card_filter_add_card_filter_not _
     omega
-  obtain ⟨A₀, hA₀⟩ : ((F.filter (fun A => x ∈ A ∧ y ∉ A)).erase (avoidTop F y)).Nonempty := by
-    rw [← card_pos]; omega
-  obtain ⟨hA₀F, hxA₀, hyA₀⟩ := mem_filter.1 (mem_of_mem_erase hA₀)
-  -- so every member avoiding `x` and `y` completes `A₀` to `C_y`
-  have hfull : ∀ G ∈ F.filter (fun A => x ∉ A ∧ y ∉ A), G ∪ A₀ = avoidTop F y := by
-    intro G hG
-    obtain ⟨hGF, -, hyG⟩ := mem_filter.1 hG
+  -- the top `T00` of `F00` lies in `C_y`
+  have hcl00 : UnionClosed (F.filter (fun A => x ∉ A ∧ y ∉ A)) :=
+    hF.counterexample.closed.mono_filter _ fun A B hA hB => by
+      simp only [mem_union, not_or]; exact ⟨⟨hA.1, hB.1⟩, hA.2, hB.2⟩
+  obtain ⟨hTF, -, hyT⟩ := mem_filter.1 (hcl00.ground_mem (card_pos.1 (by omega)))
+  have hTC := subset_avoidTop hTF hyT
+  -- so every member `A` of `F10` other than `C_y` has `A ∪ T00 = C_y`
+  have hfull : ∀ A ∈ (F.filter (fun A => x ∈ A ∧ y ∉ A)).erase (avoidTop F y),
+      A ∪ ground (F.filter (fun A => x ∉ A ∧ y ∉ A)) = avoidTop F y := by
+    intro A hA
+    obtain ⟨hAF, hxA, hyA⟩ := mem_filter.1 (mem_of_mem_erase hA)
     by_contra hne
-    have hmem : G ∪ A₀ ∈ (F.filter (fun A => x ∈ A ∧ y ∉ A)).erase (avoidTop F y) :=
-      mem_erase.2 ⟨hne, mem_filter.2 ⟨hF.counterexample.closed G hGF A₀ hA₀F,
-        mem_union_right _ hxA₀, by rw [mem_union, not_or]; exact ⟨hyG, hyA₀⟩⟩⟩
+    have hmem : A ∪ ground (F.filter (fun A => x ∉ A ∧ y ∉ A)) ∈
+        (F.filter (fun A => x ∈ A ∧ y ∉ A)).erase (avoidTop F y) :=
+      mem_erase.2 ⟨hne, mem_filter.2 ⟨hF.counterexample.closed A hAF _ hTF,
+        mem_union_left _ hxA, by rw [mem_union, not_or]; exact ⟨hyA, hyT⟩⟩⟩
     have h2 := key _ hmem
-    have h3 := hF.counterexample.three_le_card hGF
-    have := card_le_card (show G ⊆ (ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).filter
-        (· ∈ G ∪ A₀) from fun z hz => mem_filter.2 ⟨subset_ground hG hz, mem_union_left _ hz⟩)
+    rw [filter_true_of_mem fun z hz => mem_union_right _ hz] at h2
     omega
-  -- and `G ↦ G ∩ A₀` is injective on `F00`, which therefore has at most four members
-  have hinj : (F.filter (fun A => x ∉ A ∧ y ∉ A)).card ≤
-      ((ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).filter (· ∈ A₀)).powerset.card := by
-    refine card_le_card_of_injOn (fun G => G ∩ A₀) (fun G hG => ?_) fun G hG G' hG' he => ?_
+  -- and these members are closed under union
+  have hcl : UnionClosed ((F.filter (fun A => x ∈ A ∧ y ∉ A)).erase (avoidTop F y)) := by
+    intro A hA A' hA'
+    obtain ⟨hAF, hxA, hyA⟩ := mem_filter.1 (mem_of_mem_erase hA)
+    obtain ⟨hA'F, -, hyA'⟩ := mem_filter.1 (mem_of_mem_erase hA')
+    refine mem_erase.2 ⟨fun he => ?_, mem_filter.2 ⟨hF.counterexample.closed A hAF A' hA'F,
+      mem_union_left _ hxA, by rw [mem_union, not_or]; exact ⟨hyA, hyA'⟩⟩⟩
+    have hsub : ground (F.filter (fun A => x ∉ A ∧ y ∉ A)) ⊆
+        (ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).filter (· ∈ A) ∪
+          (ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).filter (· ∈ A') := fun z hz => by
+      have hz' : z ∈ A ∪ A' := he ▸ hTC hz
+      rcases mem_union.1 hz' with h' | h'
+      · exact mem_union_left _ (mem_filter.2 ⟨hz, h'⟩)
+      · exact mem_union_right _ (mem_filter.2 ⟨hz, h'⟩)
+    have := (card_le_card hsub).trans (card_union_le _ _)
+    have := key A hA
+    have := key A' hA'
+    omega
+  -- they differ only inside `T00 ∩ M`, `M` their maximum, so there are at most `2^(2k - 4)`
+  have hM := hcl.ground_mem (card_pos.1 (by omega))
+  have hinj : ((F.filter (fun A => x ∈ A ∧ y ∉ A)).erase (avoidTop F y)).card ≤
+      ((ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).filter
+        (· ∈ ground ((F.filter (fun A => x ∈ A ∧ y ∉ A)).erase (avoidTop F y)))).powerset.card := by
+    refine card_le_card_of_injOn (fun A => (ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).filter
+      (· ∈ A)) (fun A hA => ?_) fun A hA A' hA' he => ?_
     · rw [mem_coe, mem_powerset]
       intro z hz
-      obtain ⟨hzG, hzA⟩ := mem_inter.1 hz
-      exact mem_filter.2 ⟨subset_ground (mem_coe.1 hG) hzG, hzA⟩
-    · have e1 := hfull G (mem_coe.1 hG)
-      have e2 := hfull G' (mem_coe.1 hG')
+      obtain ⟨hzT, hzA⟩ := mem_filter.1 hz
+      exact mem_filter.2 ⟨hzT, subset_ground (mem_coe.1 hA) hzA⟩
+    · have e1 := hfull A (mem_coe.1 hA)
+      have e2 := hfull A' (mem_coe.1 hA')
       ext z
-      by_cases hz : z ∈ A₀
+      by_cases hz : z ∈ ground (F.filter (fun A => x ∉ A ∧ y ∉ A))
       · have := congrArg (z ∈ ·) he
-        simp only [mem_inter, hz, and_true, eq_iff_iff] at this
+        simp only [mem_filter, hz, true_and, eq_iff_iff] at this
         exact this
       · constructor
-        · intro hzG
-          have : z ∈ G' ∪ A₀ := by rw [e2, ← e1]; exact mem_union_left _ hzG
+        · intro hzA
+          have : z ∈ A' ∪ ground (F.filter (fun A => x ∉ A ∧ y ∉ A)) := by
+            rw [e2, ← e1]; exact mem_union_left _ hzA
           exact (mem_union.1 this).resolve_right hz
-        · intro hzG
-          have : z ∈ G ∪ A₀ := by rw [e1, ← e2]; exact mem_union_left _ hzG
+        · intro hzA
+          have : z ∈ A ∪ ground (F.filter (fun A => x ∉ A ∧ y ∉ A)) := by
+            rw [e1, ← e2]; exact mem_union_left _ hzA
           exact (mem_union.1 this).resolve_right hz
   rw [card_powerset] at hinj
-  have := Nat.pow_le_pow_right (by norm_num : 0 < 2) (key A₀ hA₀)
-  norm_num at this
+  have hle := key _ hM
+  have := hinj.trans (Nat.pow_le_pow_right (by norm_num : 0 < 2) (show _ ≤ 2 * k - 4 by omega))
   omega
 
 /-- Case `(N11, N01) = (n, n + k)` with an extra member `E` missing at most `c` points, `c ≥ 2`,

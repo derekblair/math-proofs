@@ -1,13 +1,14 @@
 import MathProofs.FranklHeightSix.Trim
 
 /-!
-# Size bands above the floor: setting (`EXCLUDE-NEXT.md`, `EXCLUDE-S3.md`)
+# Size bands above the floor: setting (`EXCLUDE-NEXT.md`, `EXCLUDE-S3.md`, `s4/`, `s5/`)
 
-The band `|F| = 4n + 2k` is `t = 2n + k`: `k = 1` is the third band and `k = 2` the fourth. Take
-`x` critical and `y` its partner (`IsMinimum.exists_bandPair`). The cells satisfy
+The band `|F| = 4n + 2k` is `t = 2n + k`: `k = 1, 2, 3, 4` are the third to sixth bands. Take
+`x` critical and `y` its partner (`IsMinimum.exists_bandPair`, `CriticalPair`). The cells satisfy
 `N11 + N10 = N01 + N00 = 2n + k` (`x` is critical), `2 N01 > 2n + k` (the partner),
-`N11 + N01 ≤ 2n + k` (no majority) and `N11 ≥ n - 1` (the staircase). For `k ≤ 2` this leaves
-`(N11, N01) = (n - 1, n + k + 1)`, `(n - 1, n + k)` or `(n, n + k)`.
+`N11 + N01 ≤ 2n + k` (no majority) and `N11 ≥ n - 1` (the staircase). Writing
+`N11 = n - 1 + p` and `N00 = n - 1 + p + q`, this leaves `p, q ≥ 0` with `2(p + q) < k + 2`:
+`p + q ≤ 1` for `k ≤ 2` and `p + q ≤ 2` for `k = 3, 4`.
 
 Tools shared by the cases:
 
@@ -19,7 +20,9 @@ Tools shared by the cases:
 * a pair `(X, Y)` whose union is a staircase member leaves at most two points uncovered
   (`BandPair.pair_le_two`);
 * the low-weight finish: with at least seven members avoiding `x` and `y`, their total size
-  exceeds `3 N00 + 3` (`IsMinimum.cell00_weight_gt`).
+  exceeds `3 N00 + 3` (`IsMinimum.cell00_weight_gt`);
+* the top of `F00`: with `T00 = ⋃ F00`, the total size of `F00` is at least `3 N00 + |T00| - 3`
+  (`IsMinimum.cell00_top_weight`).
 -/
 
 namespace FranklHeightSix

@@ -37,7 +37,7 @@ Umbrella module for the Lean formalization of PR #138
 * `FranklHeightSix.FifthBand.Scalar`, `FranklHeightSix.FifthBand`: the fifth band (`k = 3`)
   except the critical pairs with `N11 + N00 > 2n`, for `n ≥ 13`.
 * `FranklHeightSix.SixthBand`: the sixth band (`k = 4`) except the critical pairs with
-  `N11 + N00 ≥ 2n`.
+  `N11 ≥ n`, for `n ≥ 13`.
 * `FranklHeightSix.Main`: `tian_bound`, `floor_bound`, `third_band_bound`, `fourth_band_bound`,
   `fifth_band_bound` and the reduction `headline_of_bandRests` of `Headline` to the unformalized
   cases `FifthBandRest` and `SixthBandRest`.

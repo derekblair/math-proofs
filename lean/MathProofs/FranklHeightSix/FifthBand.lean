@@ -44,7 +44,8 @@ theorem IsMinimum.card_ne_four_mul_add_six (hF : IsMinimum 6 F) (h13 : 13 ≤ (g
   · have h11 : (F.filter (fun A => x ∈ A ∧ y ∈ A)).card + 1 = (ground F).card := by omega
     rcases Nat.lt_or_ge (F.filter (fun A => x ∉ A ∧ y ∈ A)).card ((ground F).card + 3)
       with h01 | h01
-    · exact hp.not_caseD hF h8 le_rfl h11 (by omega) (by omega) (by omega)
+    · exact hp.not_caseD hF h8 (by norm_num) (by norm_num; omega) h11 (by omega) (by omega)
+        (by omega)
     · rcases Nat.lt_or_ge (F.filter (fun A => x ∉ A ∧ y ∈ A)).card ((ground F).card + 4)
         with h01' | h01'
       · exact hp.not_caseB hF (by omega) h11 (by omega) (by omega) (by omega)

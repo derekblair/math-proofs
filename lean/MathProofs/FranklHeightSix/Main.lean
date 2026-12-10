@@ -19,11 +19,11 @@ points has `|F| ≥ 4n + 10`. Writing `|F| = 2t`, it excludes six size bands abo
   `HeightFive`, the Vučković–Živković theorem `FranklTwelve` (for `n ≥ 13`, as in the PR) and
   `FifthBandRest`, the two cases of that band not formalized here;
 * `headline_of_bandRests`: `Headline` follows from `HeightFive`, `FranklTwelve`, `FifthBandRest`
-  and `SixthBandRest`, the four cases of the band `t = 2n + 4` not formalized here.
+  and `SixthBandRest`, the three cases of the band `t = 2n + 4` not formalized here.
 
 `FifthBandRest` and `SixthBandRest` are the exact remaining gap. Both are stated for the critical
 pairs of the proof (`CriticalPair`): `x` critical and `y` in more than half of the members
-avoiding `x`. They bound how many members contain both or neither of `x` and `y`. The PR argues
+avoiding `x`. They bound how many members contain both, or neither, of `x` and `y`. The PR argues
 the excluded cases on paper in `s4/` and `s5/`, with Vaughan's theorem and exact C++ censuses as
 further inputs. None of that is formalized here. `bandRests_of_lastTwoBandsExcluded` shows the
 gap is implied by `LastTwoBandsExcluded`, the gap after the fourth band, which in turn is
@@ -107,12 +107,12 @@ def FifthBandRest : Prop :=
       2 * (ground F).card
 
 /-- The part of the sixth band (`|F| = 4n + 8`, `t = 2n + 4`) not formalized here: every critical
-pair has `N11 + N00 < 2n`. This excludes the cases `(p, q) = (0, 2)`, `(1, 0)`, `(1, 1)` and
-`(2, 0)` (`s5/S5-NESTED-AND-ONE.md`, `S5-ONE-EXCEPTION.md`, `S5-INCOMPARABLE.md`). -/
+pair has `N11 < n`, that is, the members containing `x` and `y` are the staircase. This excludes
+the cases `(p, q) = (1, 0)`, `(1, 1)` and `(2, 0)` (`s5/S5-ONE-EXCEPTION.md`,
+`S5-NESTED-AND-ONE.md`, `S5-INCOMPARABLE.md`). -/
 def SixthBandRest : Prop :=
   ∀ F : Finset (Finset ℕ), IsMinimum 6 F → ∀ x y, CriticalPair F x y 4 →
-    (F.filter (fun A => x ∈ A ∧ y ∈ A)).card + (F.filter (fun A => x ∉ A ∧ y ∉ A)).card <
-      2 * (ground F).card
+    (F.filter (fun A => x ∈ A ∧ y ∈ A)).card < (ground F).card
 
 /-- **The fifth size band, except two cases** (`s4/EXCLUDE-S4.md`): assuming the height-five and
 Vučković–Živković theorems and `FifthBandRest`, a minimum counterexample of height at most six on

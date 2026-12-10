@@ -34,7 +34,8 @@ are the staircase and one more member `E`, which misses a set `B` of `b ≥ 3` p
 
 `Exceptional.bounds` collects these facts as integer inequalities (`ExceptionalBounds`). The
 arithmetic that ends the case depends on the band: `hard_case_absurd` for `k = 1`
-(`ThirdBand.lean`) and `fourth_case_absurd` for `k = 2` (`FourthBand.lean`).
+(`ThirdBand.lean`), `fourth_case_absurd` for `k = 2` (`FourthBand.lean`) and `fifth_case_absurd`
+for `k = 3` and `n ≥ 13` (`FifthBand.lean`).
 -/
 
 namespace FranklHeightSix
