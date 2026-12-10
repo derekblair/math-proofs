@@ -43,3 +43,10 @@ import Mathproofs.Combinatorics.TernaryTwoCentreCheck
 import Mathproofs.Combinatorics.TernaryTwoCentreRows15
 import Mathproofs.Combinatorics.TernaryTwoCentreRows18
 import Mathproofs.Combinatorics.TernaryTwoCentreBurning
+import Mathproofs.Combinatorics.TernaryProfileBlocked
+import Mathproofs.Combinatorics.TernaryPackedConvolution
+import Mathproofs.Combinatorics.TernaryBlockDistribution
+import Mathproofs.Combinatorics.TernaryProductHistogram
+import Mathproofs.Combinatorics.TernaryProductCheck
+import Mathproofs.Combinatorics.TernaryProductRows21
+import Mathproofs.Combinatorics.TernaryProductBurning

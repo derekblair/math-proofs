@@ -1,4 +1,4 @@
-import Mathproofs.Combinatorics.TernaryTwoCentreReduction
+import Mathproofs.Combinatorics.TernaryProfileBlocked
 
 /-!
 # A kernel-checkable certificate format for the two-centre criterion

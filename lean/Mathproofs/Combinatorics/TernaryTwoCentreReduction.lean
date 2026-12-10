@@ -25,9 +25,11 @@ needs `U` to be at most the volume of balls `4, …, L` (`prefix_obstruction`).
   centre's symbols on the `abc` columns (`exists_histogram_le`). The same holds for `B`
   and the fifth centre.
 
-`no_cover_of_two_centre_bound` is the resulting criterion. Each profile must either leave
-more words outside the first three balls than balls `4, …, L` can hold, or satisfy
-`U + T < A(h) + B(h')` for all histograms `h` and `h'`.
+`TernaryProfileBlocked` turns these counts into criteria: the volume test, balls considered
+one at a time (`blocked_of_separate`), and the two-centre criterion
+`no_cover_of_two_centre_bound`. Each profile must either leave more words outside the first
+three balls than balls `4, …, L` can hold, or satisfy `U + T < A(h) + B(h')` for all
+histograms `h` and `h'`.
 -/
 
 namespace TwoCentre
@@ -300,129 +302,6 @@ theorem kindMultiplicity_total (xs : List TripleKind) :
   simp only [groupedKinds, kindMultiplicity, List.length_append, List.length_replicate] at h ⊢
   omega
 
-/-! ## The criterion -/
-
-/-- **Two-centre criterion.** Suppose every profile `(x, a, b, c, d)` of `n` columns
-either leaves more words outside the first three balls than the volume of the last
-`L - 3` balls, or leaves so many words outside balls 4 and 5 that
-`U + T < A(h) + B(h')` for every pair of `abc` histograms. Then `H(n,3)` has no burning
-sequence of length `L`. -/
-theorem no_cover_of_two_centre_bound (n L : Nat) (hL : 5 ≤ L) (hLn : L ≤ n)
-    (hcert : ∀ x a b c d : Nat, x + a + b + c + d = n →
-      (ballSlice n 0 (L-3)).sum < outsideThree n L (x, a, b, c, d) ∨
-      ∀ hA ∈ splits d, ∀ hB ∈ splits d,
-        outsideThree n L (x, a, b, c, d) + (ballSlice n 0 (L-5)).sum <
-          outsideFour n L 3 (x, a, b, c, d) hA + outsideFour n L 4 (x, a, b, c, d) hB) :
-    ¬ HasHammingBurningCover n L := by
-  rintro ⟨center, hcenter, hcover⟩
-  let roster : List (List Digit) := List.ofFn center
-  have hl : roster.length = L := by simp [roster]
-  have hc : ∀ x ∈ roster, x.length = n := by
-    intro x hx
-    obtain ⟨i, hi⟩ := List.mem_ofFn.mp hx
-    rw [← hi]
-    exact hcenter i
-  have hp : ∀ w ∈ words n, over (descendingHammingBalls roster) w = true := by
-    intro w hw
-    obtain ⟨i, hi⟩ := hcover w hw
-    let j : Fin roster.length := ⟨i.val, by simpa only [hl] using i.isLt⟩
-    apply descendingWitness roster w j
-    have hjEq : roster.get j = center i := by
-      change (List.ofFn center)[j.val]'(by exact j.isLt) = center i
-      rw [List.getElem_ofFn] <;> rfl
-    rw [hjEq]
-    simpa only [hl] using hi
-  obtain ⟨a, b, c, d, e, tail, he⟩ : ∃ a b c d e tail, roster = a :: b :: c :: d :: e :: tail := by
-    match roster, hl with
-    | a :: b :: c :: d :: e :: tail, _ => exact ⟨a, b, c, d, e, tail, rfl⟩
-    | [], h => simp at h; omega
-    | [_], h => simp at h; omega
-    | [_, _], h => simp at h; omega
-    | [_, _, _], h => simp at h; omega
-    | [_, _, _, _], h => simp at h; omega
-  rw [he] at hl hc hp
-  have ht : tail.length = L - 5 := by simp only [List.length_cons] at hl; omega
-  have ha : a.length = n := hc a (by simp)
-  have hb : b.length = n := hc b (by simp)
-  have hcc : c.length = n := hc c (by simp)
-  have hd : d.length = n := hc d (by simp)
-  have hee : e.length = n := hc e (by simp)
-  let pre := [inHammingBall a (L-1), inHammingBall b (L-2), inHammingBall c (L-3)]
-  have hsplit : descendingHammingBalls (a :: b :: c :: d :: e :: tail) =
-      pre ++ descendingHammingBalls (d :: e :: tail) := by
-    show inHammingBall a (tail.length + 1 + 1 + 1 + 1) ::
-      inHammingBall b (tail.length + 1 + 1 + 1) :: inHammingBall c (tail.length + 1 + 1) ::
-        descendingHammingBalls (d :: e :: tail) = _
-    rw [show tail.length + 1 + 1 + 1 + 1 = L - 1 by omega,
-      show tail.length + 1 + 1 + 1 = L - 2 by omega, show tail.length + 1 + 1 = L - 3 by omega]
-    rfl
-  have hsplit2 : descendingHammingBalls (d :: e :: tail) =
-      inHammingBall d (L-4) :: inHammingBall e (L-5) :: descendingHammingBalls tail := by
-    show inHammingBall d (tail.length + 1) :: inHammingBall e tail.length ::
-      descendingHammingBalls tail = _
-    rw [show tail.length + 1 = L - 4 by omega, ht]
-  -- the profile of the first three centres
-  have hTa := zipQuad_fst a b c a d rfl (hd.trans ha.symm)
-  have hTe := zipQuad_fst a b c e d (hee.trans ha.symm) (hd.trans ha.symm)
-  have hlen : ((zipQuad a b c d).map Prod.fst).length = n := by
-    have := congrArg List.length (zipQuad_project a b c d (hb.trans ha.symm)
-      (hcc.trans ha.symm) (hd.trans ha.symm)).2.2.2
-    simpa [hd] using this
-  rcases hprof : kindMultiplicity (((zipQuad a b c d).map Prod.fst).map tripleKind) with
-    ⟨x, ya, yb, yc, yd⟩
-  have htot : x + ya + yb + yc + yd = n := by
-    have h := kindMultiplicity_total (((zipQuad a b c d).map Prod.fst).map tripleKind)
-    rw [hprof, List.length_map, hlen] at h
-    exact h
-  -- the three counts
-  have hU : count (outside pre) (words n) = outsideThree n L (x, ya, yb, yc, yd) := by
-    rw [outsideThree_eq n L (by omega) hLn a b c ha hb hcc, hTa, hprof]
-  obtain ⟨hA, hAmem, hAle⟩ :=
-    exists_histogram_le (inBox (capsT n L 3)) (capsT n L 3) (inBox_iff _) (zipQuad a b c d)
-  obtain ⟨hB, hBmem, hBle⟩ :=
-    exists_histogram_le (inBox (capsT n L 4)) (capsT n L 4) (inBox_iff _) (zipQuad a b c e)
-  rw [hprof] at hAmem hAle
-  rw [hTe, hprof] at hBmem hBle
-  have hAeq := count_outside_three_and n L 3 (L-4) (by omega) hLn (by omega) a b c d
-    ha hb hcc hd
-  have hBeq := count_outside_three_and n L 4 (L-5) (by omega) hLn (by omega) a b c e
-    ha hb hcc hee
-  have hall : ∀ w ∈ words n, over (pre ++ descendingHammingBalls (d :: e :: tail)) w = true := by
-    intro w hw
-    rw [← hsplit]
-    exact hp w hw
-  rcases hcert x ya yb yc yd htot with hvol | htwo
-  · -- the volume of balls 4, …, L
-    have hcap : capacities (words n) (descendingHammingBalls (d :: e :: tail)) =
-        (ballSlice n 0 (L-3)).sum := by
-      rw [descending_capacity n (d :: e :: tail) (fun z hz => hc z (by simp [hz]))]
-      simp only [List.length_cons, ht]
-      congr 2
-      omega
-    apply prefix_obstruction (words n) pre (descendingHammingBalls (d :: e :: tail))
-      (by rw [hcap, hU]; exact hvol)
-    intro w hw
-    simpa [over, List.any_append] using hall w hw
-  · -- balls 4 and 5 separately, then the volume of balls 6, …, L
-    have hcap : capacities (words n) (descendingHammingBalls tail) =
-        (ballSlice n 0 (L-5)).sum := by
-      rw [descending_capacity n tail (fun z hz => hc z (by simp [hz])), ht]
-    have hlt := htwo hA hAmem hB hBmem
-    apply two_centre_obstruction (words n) pre (inHammingBall d (L-4)) (inHammingBall e (L-5))
-      (descendingHammingBalls tail)
-    · show count (outside pre) (words n) + capacities (words n) (descendingHammingBalls tail) <
-        count (outside [inHammingBall a (L-1), inHammingBall b (L-2), inHammingBall c (L-3),
-          inHammingBall d (L-4)]) (words n) +
-        count (outside [inHammingBall a (L-1), inHammingBall b (L-2), inHammingBall c (L-3),
-          inHammingBall e (L-5)]) (words n)
-      rw [hcap, hU, hAeq, hBeq]
-      exact Nat.lt_of_lt_of_le hlt (Nat.add_le_add hAle hBle)
-    · intro w hw
-      have hw' := hall w hw
-      rw [hsplit2] at hw'
-      simpa [over, List.any_append, Bool.or_assoc] using hw'
-
 end TwoCentre
 
 #print axioms TwoCentre.exists_histogram_le
-#print axioms TwoCentre.no_cover_of_two_centre_bound
