@@ -14,9 +14,11 @@ number of linear extensions of the subposet `V` (`extCount`). [BFT95] use the we
 `|V|! |W|! ≤ |V ∩ W|! |V ∪ W|!`. Both are proved here for `V, W` that are up-sets of `V ∪ W`,
 which includes up-sets of the whole poset.
 
-The proof is the standard one, by approximating linear extensions with maps into a long
-chain. Let `N_M(Y)` count the maps `Q → ℕ` that are strictly order-preserving on `Y`, take
-values below `M` on `Y` and vanish off `Y` (`strictMaps Y M`).
+[BFT95] state the theorem without proof. They cite Fishburn, who first proved it, and a simpler
+proof by Brightwell, based on an inequality of Shepp. The proof here approximates linear
+extensions by maps into a long chain; it was not compared with those proofs. Let `N_M(Y)`
+count the maps `Q → ℕ` that are strictly order-preserving on `Y`, take values below `M` on `Y`
+and vanish off `Y` (`strictMaps Y M`).
 
 * The pointwise `⊓` of such a map for `V` and one for `W` is one for `V ∩ W`, and their `⊔` is
   one for `V ∪ W` (`strictMaps_infs_subset`, `strictMaps_sups_subset`). By the four
