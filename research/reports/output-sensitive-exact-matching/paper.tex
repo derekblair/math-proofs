@@ -1,0 +1,560 @@
+% paper.tex -- preprint for research/reports/output-sensitive-exact-matching
+% (math-proofs PR #309, dossier commit 642229d6).  ASCII-only source; standard packages only.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{alltt}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{algo}[theorem]{Algorithm}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\PM}{\mathcal{M}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\renewcommand{\labelenumi}{(\arabic{enumi})}
+
+\title{Output-Sensitive Exact Matching for Wide Integer\\and Sparse Large-Group Labels}
+\author{Derek Blair}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The exact-weight perfect matching problem asks whether a graph with integer edge weights has a perfect matching of weight exactly~$t$.
+We analyse a deterministic, output-sensitive wrapper around a \emph{modular witness oracle}, which for a prime~$p$ either returns a perfect matching whose weight is congruent to~$t$ modulo~$p$ or certifies that none exists.
+The wrapper is never told the number~$K$ of distinct perfect-matching weights.
+It decides the exact-target question, returning a witness when the answer is yes, after at most $K+1$ oracle calls.
+All of these calls use primes among the first $KB+1$, where $2^{B+1}$ bounds the relevant weight differences.
+A variant returns the full set of attainable weights with one witness for each.
+Signed radix packing and lifting extend both procedures to vectors of wide integer labels and to finite abelian groups whose order may be exponential.
+A matching gadget extends them to collections of vertex-disjoint cycles, and an explicit family shows that sparse support is necessary for this kind of modular-rejection wrapper.
+Suppose the oracle is instantiated by Goel's group-ring Pfaffian construction and deterministic identity test~\cite{Go}, at the faster of the two rates considered there.
+The running time is then
+\[
+  \exp_2\bigl(\exp_2(O(\sqrt{\log(L+K+2)}\,\log\log(L+K+4)))\bigr)
+\]
+for input length~$L$.
+This is $2^{n^{o(1)}}$ when $L$ is polynomial in $n$ and $K\le 2^{o((\log n)^2/(\log\log n)^2)}$.
+
+\smallskip\noindent\textbf{Scope.}
+All running-time statements are conditional on~\cite{Go} and on the permanent circuit lower bounds it assumes.
+Those bounds come from recent preprints, and they are neither re-proved nor checked here.
+This is not a subexponential algorithm for exact matching with general binary weights, and not a polynomial-time algorithm.
+The number-theoretic core is machine-checked in Lean~4 (v4.35.0), using only the standard axioms.
+That core consists of the fresh-modulus count, the distinct-witness invariant, completeness of the enumeration certificate, signed-radix additivity and zero-uniqueness, lift injectivity, and the local degree equations of the cycle gadget.
+The algorithms, the graph reductions and the running-time bounds are argued on paper only and have no Lean statement.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Let $G=(V,E)$ be a graph with $n=|V|$ even and $m=|E|$, and let $w\colon E\to\Z$ be integer edge weights.
+The weights may be negative and may have any binary length.
+Let $t\in\Z$ be a target, let $\PM(G)$ denote the set of perfect matchings of~$G$, and put
+\[
+  W=\{\,w(M) : M\in\PM(G)\,\},\qquad K=|W|,\qquad w(M)=\sum_{e\in M}w(e).
+\]
+Goel~\cite[Prop.~3.1]{Go} handles edge labels in a finite abelian group~$\Gamma$.
+His construction builds an integer arithmetic circuit, of size polynomial in $n$ and $|\Gamma|$, whose polynomial is nonzero exactly when $G$ has a perfect matching with a prescribed label sum.
+He combines it with a deterministic polynomial identity test that is conditional on a permanent circuit lower bound~\cite[Thm.~1]{Go}.
+The construction is polynomial in~$|\Gamma|$, so it does not apply directly to integer weights of large bit length or to groups of exponential order.
+
+This note develops a wrapper that queries the construction only at small primes~$p$, taking $\Gamma=\Z/p\Z$.
+Its cost is governed by the support size~$K$, which the wrapper is never given.
+The contributions are:
+\begin{itemize}
+\item an adaptive exact-target procedure using at most $K+1$ modular queries at primes among the first $KB+1$ (Algorithm~\ref{alg:target} and Theorem~\ref{thm:target}), together with its conditional running time (Corollary~\ref{cor:time});
+\item a support-enumeration variant that certifies its own completeness (Algorithm~\ref{alg:enum} and Theorem~\ref{thm:enum});
+\item extensions to wide integer vector labels, to finite abelian groups of possibly exponential order, and to vertex-disjoint cycle collections (Propositions~\ref{prop:vector}, \ref{prop:group} and~\ref{prop:cycles});
+\item an explicit family showing that sparse support is necessary for this wrapper (Proposition~\ref{prop:gap});
+\item a Lean~4 formalization of the number-theoretic core (Section~\ref{sec:lean}).
+\end{itemize}
+
+\paragraph{Relation to other work.}
+El Maalouly, Haslebacher, Taubner and Wulf~\cite[Thm.~9]{EHTW} prove the following.
+If $M$ is an $\ell$-th smallest perfect matching, then there is an edge set~$F$ with $|F|\le 2(\ell-1)$ such that $w(M)$ is the minimum weight of a perfect matching containing~$F$.
+This gives an unconditional $n^{O(\ell)}$ algorithm, which beats ours when few distinct weights lie below the target, and the two methods can be dovetailed.
+Our bound is useful when the total support grows but its logarithm stays in the range of Corollary~\ref{cor:time}.
+It does not uniformly dominate~\cite{EHTW}.
+Raz's lower bounds for non-commutative circuits~\cite{Raz} are not used here.
+They are not a substitute for the commutative identity testing of~\cite{Go}.
+
+\section{Setting and the modular witness oracle}\label{sec:setting}
+
+\begin{definition}[Difference bounds]\label{def:B}
+A number $B\in\mathbb{N}$ is a \emph{target difference bound} if $|w-t|<2^{B+1}$ for every $w\in W$ with $w\ne t$.
+It is a \emph{support difference bound} if $|w-w'|<2^{B+1}$ for all $w,w'\in W$.
+The bit length of $\tfrac{n}{2}\max_e|w(e)|+|t|$ is a target difference bound, and the bit length of $n\max_e|w(e)|$ is a support difference bound.
+We write $L$ for the bit length of the input, including~$t$, plus two.
+\end{definition}
+
+\begin{definition}[Modular witness oracle]\label{def:oracle}
+Let $p$ be a prime and let $A\subseteq\Z/p\Z$ be a set of residues.
+The oracle $\mathcal{O}(p,A)$ either returns some $M\in\PM(G)$ with $w(M)\bmod p\in A$, or reports that no such perfect matching exists.
+Algorithm~\ref{alg:target} uses only sets of the form $A=\{t\bmod p\}$.
+\end{definition}
+
+\begin{assumption}[External inputs, not verified here]\label{ass:goel}
+\begin{enumerate}
+\item Take $\Gamma=\Z/p\Z$.
+Then \cite[Prop.~3.1]{Go} constructs, in deterministic time $\mathrm{poly}(n,p)$, an integer circuit with constants in $\{0,\pm1\}$.
+Its polynomial is nonzero exactly when $G$ has a perfect matching of weight $\equiv t\pmod{p}$.
+A witness is recovered by deletion self-reduction: delete edges one at a time as long as the instance stays feasible.
+This takes $O(m)$ further feasibility tests.
+\item A deterministic identity test for circuits of encoding size~$s$ runs in time
+\begin{equation}\label{eq:rate}
+  D(s)=\exp_2\bigl(\exp_2(O(\sqrt{\log s}\,\log\log(s+2)))\bigr).
+\end{equation}
+This is the faster rate, which~\cite{Go} associates with a stronger permanent lower bound.
+The rate proved in \cite[Thm.~1]{Go} is $\exp_2(\exp_2(O((\log s)^{3/4})))$, conditional on the permanent lower-bound hypothesis assumed there.
+Both lower bounds come from recent preprints cited in~\cite{Go}.
+\item Algorithm~\ref{alg:enum} needs a general set~$A$.
+Summing the coordinate polynomials $P_\gamma$ of \cite[Prop.~3.1]{Go} over $\gamma\in A$ gives a circuit for the event that some perfect matching has residue in~$A$.
+Each perfect matching contributes a signed monomial in its own edge variables, and distinct matchings have distinct monomials.
+So the coefficients stay in $\{-1,0,1\}$, no cancellation occurs, and the size stays $\mathrm{poly}(n,p)$.
+This observation depends on the internal form of the construction in~\cite{Go}.
+\end{enumerate}
+\end{assumption}
+
+\section{Number-theoretic lemmas}\label{sec:lemmas}
+
+Every lemma in this section is stated and proved in Lean.
+The Lean names are given in parentheses, and Section~\ref{sec:lean} records the verification.
+Throughout, $P=(p_1,\dots,p_k)$ is a list of pairwise coprime integers, each at least~$2$; distinct primes are the intended instance.
+
+\begin{lemma}[Few coprime divisors; \lean{collision\_count}]\label{lem:collision}
+If $0<d<2^{B+1}$, then at most $B$ entries of~$P$ divide~$d$.
+\end{lemma}
+\begin{proof}
+The entries of~$P$ that divide~$d$ are pairwise coprime, so their product divides~$d$ (\lean{product\_dvd}, via \lean{coprime\_product}).
+If there are $c$ such entries, their product is at least $2^{c}$ (\lean{pow\_length\_le\_product}).
+Hence $2^{c}\le d<2^{B+1}$, and so $c\le B$.
+\end{proof}
+
+\begin{lemma}[Fresh modulus; \lean{covered\_bound}, \lean{fresh\_modulus}]\label{lem:fresh}
+Let $D$ be a finite list of integers with $0<d<2^{B+1}$ for each $d\in D$.
+At most $|D|\cdot B$ entries of~$P$ divide some element of~$D$.
+In particular, if $|D|\cdot B<|P|$, then some $p\in P$ divides no element of~$D$.
+\end{lemma}
+\begin{proof}
+Induct on~$D$, using the union bound for list filters (\lean{filter\_or\_bound}) and Lemma~\ref{lem:collision}.
+\end{proof}
+
+\begin{lemma}[Distinct-witness invariant; \lean{congruent\_iff\_divides}, \lean{new\_value}]\label{lem:new}
+For $p\in\mathbb{N}$ and $w,t\in\Z$, we have $w\equiv t\pmod{p}$ if and only if $p\mid |w-t|$.
+Consequently, let $F$ be a finite list of integers such that $p$ divides none of the integers $|x-t|$ with $x\in F$.
+If $w\equiv t\pmod{p}$, then $w\notin F$.
+\end{lemma}
+
+\begin{lemma}[Separation and completeness; \lean{unknown\_separation}, \lean{enumeration\_complete}]\label{lem:complete}
+Let $S$ and $W'$ be finite lists of integers with $|S|\cdot B<|P|$.
+\begin{enumerate}
+\item Suppose $w\notin S$ and $|w-x|<2^{B+1}$ for all $x\in S$.
+Then some $p\in P$ satisfies $w\not\equiv x\pmod{p}$ for every $x\in S$.
+\item Suppose $|w-x|<2^{B+1}$ for all $w\in W'$ and $x\in S$.
+Suppose also that, for every $p\in P$, every $w\in W'$ is congruent modulo~$p$ to some $x\in S$.
+Then $W'\subseteq S$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For~(1), apply Lemma~\ref{lem:fresh} to $D=(|w-x|)_{x\in S}$, whose entries are nonzero because $w\notin S$, and then use Lemma~\ref{lem:new}.
+Part~(2) is the contrapositive of~(1).
+\end{proof}
+
+\section{Adaptive exact target}\label{sec:target}
+
+\begin{algo}[Adaptive exact target]\label{alg:target}
+The input is $G$, $w$, $t$ and a target difference bound~$B$; the value of~$K$ is not supplied.
+The set~$F$ stores \emph{full integer weights}, not residues.
+\begin{enumerate}
+\item Set $F=\varnothing$.
+\item Let $p$ be the smallest prime that divides no difference $f-t$ with $f\in F$.
+Candidate primes are tested for divisibility against the stored integers, so nothing is factored.
+\item Query $\mathcal{O}(p,\{t\bmod p\})$.
+If it reports that no such perfect matching exists, return \textsc{no}.
+\item Otherwise, let $M$ be the returned perfect matching and compute its signed integer weight $w(M)$.
+If $w(M)=t$, return~$M$.
+Otherwise, add $w(M)$ to~$F$ and go to step~2.
+\end{enumerate}
+\end{algo}
+
+\begin{theorem}\label{thm:target}
+Algorithm~\ref{alg:target} returns a perfect matching of weight~$t$ if one exists, and \textsc{no} otherwise.
+It makes at most $K+1$ oracle calls, and the recorded set~$F$ consists of distinct elements of $W\setminus\{t\}$.
+Each queried prime is among the first $|F|\,B+1\le KB+1$ primes, and is therefore $O((KB+1)\log(KB+2))$.
+The queried primes strictly increase.
+\end{theorem}
+\begin{proof}
+A \textsc{no} answer is correct, because a perfect matching of weight exactly~$t$ would satisfy the congruence (\lean{any\_exact\_implies\_modular}).
+A returned matching of weight~$t$ is correct by inspection.
+Otherwise, the returned weight~$w(M)$ is realized by an actual perfect matching, differs from~$t$, and satisfies $w(M)\equiv t\pmod{p}$.
+By the choice of~$p$ and Lemma~\ref{lem:new}, $w(M)\notin F$.
+So every call that does not terminate adds a new element of $W\setminus\{t\}$ to~$F$.
+There are at most $K$ such calls, plus one terminating call.
+
+Now fix the moment at which $p$ is chosen.
+Every $f\in F$ satisfies $0<|f-t|<2^{B+1}$.
+Apply Lemma~\ref{lem:fresh} to the first $|F|B+1$ primes and to $D=(|f-t|)_{f\in F}$.
+One of these primes divides no difference, so the smallest such prime, which is the one queried, is among them.
+The $k$-th prime is $O(k\log(k+1))$.
+After a call that does not terminate, $p$ divides $w(M)-t$, so $p$ is excluded from then on.
+Every smaller prime was already excluded and stays excluded, so the next queried prime is larger.
+\end{proof}
+
+\begin{corollary}[Conditional running time]\label{cor:time}
+Assume parts~(1) and~(2) of Assumption~\ref{ass:goel}, with the rate~\eqref{eq:rate}.
+Then Algorithm~\ref{alg:target} runs in deterministic time
+\[
+  \exp_2\Bigl(\exp_2\bigl(O\bigl(\sqrt{\log(L+K+2)}\;\log\log(L+K+4)\bigr)\bigr)\Bigr).
+\]
+With the rate of \cite[Thm.~1]{Go} instead, the bound becomes
+\[
+  \exp_2\bigl(\exp_2(O((\log(L+K+2))^{3/4}))\bigr).
+\]
+In particular, suppose $L\le n^{O(1)}$ and $K\le 2^{o((\log n)^2/(\log\log n)^2)}$; for example, $K\le n^{C}$, or $K\le 2^{(\log n)^{2-\delta}}$ for a fixed $\delta>0$.
+Then the running time under~\eqref{eq:rate} is $2^{n^{o(1)}}$, even when the weights are exponentially larger than the graph.
+\end{corollary}
+\begin{proof}[Proof sketch]
+With the choice of~$B$ in Definition~\ref{def:B}, we have $B=O(L)$.
+Each queried prime is at most the $(KB+1)$-st prime, which is $\mathrm{poly}(L,K)$.
+So every circuit has size $s=\mathrm{poly}(n,p)=\mathrm{poly}(L,K)$, and $\log s=O(\log(L+K+2))$.
+There are at most $(K+1)(m+1)$ identity tests: one feasibility test per query, and at most $m$ self-reduction tests for each returned witness.
+Prime generation, divisibility tests and weight arithmetic cost $\mathrm{poly}(L,K)$.
+Since $D(s)$ grows faster than every polynomial in~$s$, these polynomial factors are absorbed into the constant in the exponent.
+For the last claim, note that $\log(L+K+2)=o((\log n)^2/(\log\log n)^2)$.
+Hence $\sqrt{\log(L+K+2)}=o(\log n/\log\log n)$, while $\log\log(L+K+4)=O(\log\log n)$.
+The inner exponent is therefore $o(\log n)$, and $\exp_2(o(\log n))=n^{o(1)}$.
+\end{proof}
+
+\section{Enumerating the support}\label{sec:enum}
+
+\begin{algo}[Support enumeration]\label{alg:enum}
+The input is $G$, $w$ and a support difference bound~$B$.
+The algorithm maintains a list~$S$ of distinct attained weights, each with one witness, starting from $S=\varnothing$.
+\begin{enumerate}
+\item (Round.) For each of the first $|S|B+1$ primes~$p$ in turn, query $\mathcal{O}(p,A_p)$ with $A_p=(\Z/p\Z)\setminus\{s\bmod p: s\in S\}$.
+\item As soon as some query returns a perfect matching~$M$, add $w(M)$ to~$S$ with witness~$M$ and start a new round.
+The weight $w(M)$ is new, because its residue lies outside $\{s\bmod p: s\in S\}$.
+\item If every query of a round reports that no matching exists, return~$S$.
+\end{enumerate}
+\end{algo}
+
+\begin{theorem}\label{thm:enum}
+Algorithm~\ref{alg:enum} returns exactly~$W$, with one explicit witness for each attained weight.
+It uses at most $K+1$ rounds and at most $(K+1)(KB+1)$ oracle calls, which is $O((K+1)^2B)$ for $B\ge1$.
+Every prime it uses is among the first $KB+1$.
+Under Assumption~\ref{ass:goel}, the running-time bound of Corollary~\ref{cor:time} holds verbatim.
+\end{theorem}
+\begin{proof}
+Every element of~$S$ is a realized weight, so $S\subseteq W$.
+Consider a round in which every query reports that no matching exists, and let $P$ be the first $|S|B+1$ primes.
+Then, for every $p\in P$, every $w\in W$ is congruent modulo~$p$ to some $x\in S$.
+Moreover, $|S|B<|P|$, and $|w-x|<2^{B+1}$ because $B$ is a support difference bound.
+Lemma~\ref{lem:complete}(2) gives $W\subseteq S$.
+Every other round adds a new weight, so there are at most $K$ rounds before the final one.
+Each round makes at most $|S|B+1\le KB+1$ calls.
+\end{proof}
+
+The output is the support together with a witness for each weight; it is not the number of matchings of each weight.
+Once $W$ is known, any predicate of the weight set can be evaluated.
+Any efficiently evaluable objective, possibly nonlinear, can also be optimized over~$W$.
+
+\begin{remark}[Randomized variant]
+Replace the deterministic identity test by a randomized modular decision procedure with one-sided error (RP), and verify every positive witness.
+Give the $j$-th adaptive call the error budget $\varepsilon/(j(j+1))$, and amplify it, together with its self-reduction, by the corresponding logarithmic number of repetitions.
+Since $\sum_{j\ge1}1/(j(j+1))=1$, the total failure probability is at most~$\varepsilon$, and the running time is polynomial in~$L$ and~$K$.
+A positive exact-target answer is never asserted without a literal witness.
+This variant does not use the permanent lower bounds.
+\end{remark}
+
+\section{Wide vector labels and finite abelian groups}\label{sec:vectors}
+
+For $b\ge2$ and an integer vector $a=(a_0,\dots,a_{d-1})$, define
+\[
+  \mathrm{pack}_b(a)=\sum_{i=0}^{d-1}a_i\,b^{i}.
+\]
+In Lean this is the recursion $\mathrm{pack}_b(a_0,a_1,\dots,a_{d-1})=a_0+b\cdot\mathrm{pack}_b(a_1,\dots,a_{d-1})$.
+
+\begin{lemma}[Signed radix packing; \lean{pack\_add}, \lean{pack\_sub}, \lean{packed\_zero}]\label{lem:pack}
+\begin{enumerate}
+\item For vectors $a,a'$ of equal length, $\mathrm{pack}_b(a\pm a')=\mathrm{pack}_b(a)\pm\mathrm{pack}_b(a')$.
+\item If $|a_i|<b$ for all~$i$ and $\mathrm{pack}_b(a)=0$, then $a=0$.
+\end{enumerate}
+Consequently, for $R\ge1$ and $b=2R+1$, the map $\mathrm{pack}_b$ is injective on $[-R,R]^d$.
+\end{lemma}
+\begin{proof}
+Part~(1) follows by induction on the length.
+For~(2), the conditions $b\mid a_0$ and $|a_0|<b$ force $a_0=0$, and then $\mathrm{pack}_b$ of the tail is zero.
+For injectivity, the digits of $a-a'$ have absolute value at most $2R<b$, so (1) and~(2) apply.
+This last combination is not itself a Lean statement in the accompanying files.
+\end{proof}
+
+\begin{proposition}[Vector labels]\label{prop:vector}
+Let $\ell\colon E\to\Z^d$ be edge labels and let $\tau\in\Z^d$ be a target.
+Let $R\ge1$ bound in absolute value every coordinate of~$\tau$ and of every total label $\ell(M)=\sum_{e\in M}\ell(e)$; for instance, take $R=1+\tfrac{n}{2}\max_{e,i}|\ell(e)_i|+\max_i|\tau_i|$.
+Set $w(e)=\mathrm{pack}_{2R+1}(\ell(e))$.
+\begin{enumerate}
+\item We have $w(M)=\mathrm{pack}_{2R+1}(\ell(M))$, and $w(M)=\mathrm{pack}_{2R+1}(\tau)$ if and only if $\ell(M)=\tau$.
+\item The number of distinct weights equals the number of distinct attainable vectors, and the encoded bit length is $O(d\log(2R+1))$.
+\end{enumerate}
+So Theorems~\ref{thm:target} and~\ref{thm:enum} apply for arbitrary, possibly growing, $d$ and for wide integer coordinates.
+Here $K$ is the number of distinct attainable \emph{vectors}; no rank assumption is needed and no support size is supplied.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{lem:pack}: additivity gives the formula for $w(M)$, and injectivity on $[-R,R]^d$ gives the equivalence.
+Vectors are recomputed from the returned witnesses rather than decoded from packed integers.
+\end{proof}
+
+\begin{lemma}[Lifting; \lean{lift\_bound}, \lean{lift\_injective}]\label{lem:lift}
+For $q>0$ and $0\le u<hq$, we have $\lfloor u/q\rfloor<h$.
+Moreover, $u$ is determined by the pair $(u\bmod q,\ \lfloor u/q\rfloor)$.
+\end{lemma}
+
+\begin{proposition}[Finite abelian groups]\label{prop:group}
+Let $\Gamma=\prod_{i=1}^{d}\Z/q_i\Z$ be given in binary, and write each edge label by its canonical representatives in $[0,q_i-1]$.
+Apply Algorithm~\ref{alg:enum}, through Proposition~\ref{prop:vector}, to the \emph{lifted} integer vector sums.
+Then reduce each witness's sum modulo the~$q_i$ and deduplicate.
+Let $h=n/2$, let $K_\Gamma$ be the number of distinct reachable group values, and let $K_{\mathrm{lift}}$ be the number of distinct lifted sums.
+Then
+\[
+  K_{\mathrm{lift}}\le K_\Gamma\,h^{d}.
+\]
+\end{proposition}
+\begin{proof}
+The $i$-th coordinate of a lifted sum is a sum of $h$ representatives from $[0,q_i-1]$, so it lies in $[0,hq_i)$.
+By Lemma~\ref{lem:lift}, it is determined by its residue together with its quotient, which lies in $\{0,\dots,h-1\}$.
+\end{proof}
+
+The complexity depends on $K_{\mathrm{lift}}$, which is often far smaller than this bound.
+Suppose the rank~$d$ is bounded and $K_\Gamma$ is polynomial (or a sufficiently slowly growing quasi-polynomial).
+Then the conditional bound of Corollary~\ref{cor:time} gives deterministic time $2^{n^{o(1)}}$, even when $|\Gamma|$ is exponential and its explicit cardinality is unavailable.
+For growing rank, the stated bound is sufficient but not necessary.
+No claim is made for nonabelian groups.
+
+\begin{remark}[Exact colour quotas]
+Prescribing exact counts for $d$ edge colours can be encoded directly in $\Gamma=(\Z/(n+1)\Z)^d$, because every count is at most $n/2$.
+The circuit of \cite[Prop.~3.1]{Go} then has log-size $O((d+1)\log n)$, so the rate~\eqref{eq:rate} gives the bound
+\[
+  \exp_2\Bigl(\exp_2\bigl(O\bigl(\sqrt{(d+1)\log n}\;\log((d+1)\log n)\bigr)\bigr)\Bigr).
+\]
+This is $2^{n^{o(1)}}$ for $d=o(\log n/(\log\log n)^2)$.
+It is a direct parameter substitution into the published construction, not a new identity-testing theorem.
+\end{remark}
+
+\section{Vertex-disjoint cycle collections}\label{sec:cycles}
+
+A set $C\subseteq E$ is a \emph{cycle collection} if every vertex has degree $0$ or $2$ in $(V,C)$; the empty collection is included.
+For additive labels $\ell\colon E\to\Z^d$, put $\ell(C)=\sum_{e\in C}\ell(e)$.
+
+\paragraph{Construction.}
+Build a graph~$G'$ with labels~$\ell'$ as follows.
+\begin{itemize}
+\item Each vertex $v\in V$ becomes two slots $v_1$ and $v_2$, joined by an edge of label~$0$.
+\item Each edge $e=\{u,v\}$, with an arbitrary choice of which end is $u$, gets a private chain $a_e,b_e,c_e,d_e$.
+The chain edges $a_eb_e$ and $c_ed_e$ have label~$0$, and the middle edge $b_ec_e$ has label~$\ell(e)$.
+\item The attachment edges $a_eu_1$, $a_eu_2$, $d_ev_1$ and $d_ev_2$ have label~$0$.
+\end{itemize}
+Then $|V(G')|=2n+4m$.
+
+\begin{proposition}\label{prop:cycles}
+$\{\ell(C): C \text{ a cycle collection of } G\}=\{\ell'(M): M\in\PM(G')\}$.
+\end{proposition}
+\begin{proof}
+Let $M\in\PM(G')$, and write $x_f\in\{0,1\}$ for the indicator of $f\in M$.
+The degree-one constraints at $a_e$, $b_e$, $c_e$ and $d_e$ are
+\[
+  x_{a_eu_1}+x_{a_eu_2}+x_{a_eb_e}=1,\qquad x_{a_eb_e}+x_{b_ec_e}=1,
+\]
+\[
+  x_{b_ec_e}+x_{c_ed_e}=1,\qquad x_{c_ed_e}+x_{d_ev_1}+x_{d_ev_2}=1.
+\]
+By \lean{cycle\_edge\_gate}, there are two cases.
+Either $b_ec_e\notin M$ and no attachment of~$e$ is used, or $b_ec_e\in M$ and exactly one attachment is used at each end.
+Let $C=\{e: b_ec_e\in M\}$.
+At a vertex~$v$, let $l$ and $r$ count the attachments used at $v_1$ and at~$v_2$.
+The two slot constraints read $x_{v_1v_2}+l=1$ and $x_{v_1v_2}+r=1$.
+By \lean{cycle\_vertex\_gate}, $l+r\in\{0,2\}$, and $l+r=\deg_C(v)$ by the case analysis above.
+So $C$ is a cycle collection, and $\ell'(M)=\ell(C)$ because only middle edges carry labels.
+
+Conversely, let $C$ be a cycle collection.
+Use $b_ec_e$ for each $e\in C$, and use $a_eb_e$ and $c_ed_e$ for each $e\notin C$.
+Use $v_1v_2$ at each vertex of degree~$0$.
+At each vertex of degree~$2$, match its two incident edges of~$C$ to the two slots, one each, through their attachment vertices.
+The result is a perfect matching with label $\ell(C)$.
+\end{proof}
+
+A collection may lift to several perfect matchings.
+Only the additive labels are preserved, and hence so is the number of distinct attainable sums.
+Theorems~\ref{thm:target} and~\ref{thm:enum} therefore apply to cycle collections on a graph of order $2n+4m$, using Proposition~\ref{prop:vector} for vector labels.
+The selected edges are read back from the middle edges.
+The construction does not enforce a single spanning (Hamiltonian) cycle, since additive labels do not determine the number of components.
+The dossier attributes this reduction to \cite[Lemma~16]{EHTW}, which concerns conservative scalar weights.
+The self-contained proof above does not need conservativeness and applies to arbitrary additive integer or vector labels.
+
+\section{Why sparse support is needed for this wrapper}\label{sec:gap}
+
+\begin{proposition}\label{prop:gap}
+For every $r\ge1$ there is a graph on $4(r+1)$ vertices, with polynomial-bit weights, such that, with $N=2^r$,
+\[
+  W=\{0,1,\dots,N-1\}\cup\{N+1,\dots,2N\}.
+\]
+The target $t=N$ is not attained, yet for every modulus $2\le p\le N$ the attained weight $N-p$ satisfies $N-p\equiv N\pmod{p}$.
+\end{proposition}
+\begin{proof}
+Take $r$ disjoint $4$-cycles.
+For $0\le j<r$, put weight $2^j$ on a single edge of the $j$-th cycle, so that its two perfect matchings have weights $0$ and $2^j$.
+Add one more $4$-cycle whose two perfect matchings have weights $0$ and $2^r+1$.
+The subset sums of $\{2^0,\dots,2^{r-1}\}$ are exactly $\{0,\dots,N-1\}$, and adding $N+1$ to them gives $\{N+1,\dots,2N\}$.
+For $2\le p\le N$, we have $0\le N-p\le N-2$.
+\end{proof}
+
+Consider any strategy that certifies \textsc{no} only through a single modulus~$p$ for which no perfect-matching weight is congruent to $t$ modulo~$p$.
+On this instance it must eventually use a modulus $p>N$, even if it adaptively stores earlier witnesses.
+Here $K=2N$, so this does not contradict Theorem~\ref{thm:target}.
+It is a limitation of the modular-rejection wrapper, not a complexity lower bound for all algorithms.
+
+\section{Machine-checked core and verification record}\label{sec:lean}
+
+\subsection{What is formalized}
+The accompanying files \texttt{ModularWitness.lean} (157 lines) and \texttt{SignedRadix.lean} (103 lines) import only \texttt{Std}, which ships with the Lean toolchain; Mathlib is not used.
+Table~1 maps the statements of this note to Lean declarations.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.30\textwidth}p{0.40\textwidth}p{0.21\textwidth}}
+\toprule
+Statement & Lean declarations & Status\\
+\midrule
+Lemma~\ref{lem:collision} & \lean{product\_dvd}, \lean{coprime\_product}, \lean{pow\_length\_le\_product}, \lean{collision\_count} & Lean\\
+Lemma~\ref{lem:fresh} & \lean{filter\_or\_bound}, \lean{covered\_bound}, \lean{fresh\_modulus} & Lean\\
+Lemma~\ref{lem:new} & \lean{congruent\_iff\_divides}, \lean{new\_value} & Lean\\
+Soundness of a \textsc{no} answer & \lean{any\_exact\_implies\_modular} & Lean (trivial)\\
+Lemma~\ref{lem:complete} & \lean{unknown\_separation}, \lean{enumeration\_complete} & Lean\\
+Lemma~\ref{lem:pack}(1), (2) & \lean{pack\_add}, \lean{pack\_sub}, \lean{packed\_zero} & Lean\\
+Lemma~\ref{lem:lift} & \lean{lift\_bound}, \lean{lift\_injective} & Lean\\
+Local degree equations in Proposition~\ref{prop:cycles} & \lean{cycle\_edge\_gate}, \lean{cycle\_vertex\_gate} & Lean\\
+Injectivity in Lemma~\ref{lem:pack}; Propositions~\ref{prop:vector}, \ref{prop:group}, \ref{prop:cycles} (equality of supports) and~\ref{prop:gap} & none & paper only\\
+Theorems~\ref{thm:target} and~\ref{thm:enum}; Corollary~\ref{cor:time} & none & paper only; time bounds conditional on~\cite{Go}\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+Table~1: Correspondence between the statements of this note and the Lean files.
+\end{center}
+
+The Lean statements prove the lemmas for lists of pairwise coprime moduli that are at least~$2$, not only for primes, which is a generalization.
+The two central statements, verbatim except that Unicode symbols are typeset, read:
+\begin{alltt}\small
+theorem fresh_modulus (P D : List Nat) (B : Nat)
+    (hp : P.Pairwise Nat.Coprime) (h2 : \(\forall\) p \(\in\) P, 2 \(\le\) p)
+    (hd : \(\forall\) d \(\in\) D, 0 < d \(\wedge\) d < 2^(B+1))
+    (hl : D.length * B < P.length) :
+    \(\exists\) p \(\in\) P, covers D p = false
+
+theorem enumeration_complete (P : List Nat) (S W : List Int) (B : Nat)
+    (hp : P.Pairwise Nat.Coprime) (h2 : \(\forall\) p \(\in\) P, 2 \(\le\) p)
+    (hB : \(\forall\) w \(\in\) W, \(\forall\) x \(\in\) S, (w-x).natAbs < 2^(B+1))
+    (hl : S.length * B < P.length)
+    (hno : \(\forall\) p \(\in\) P, \(\forall\) w \(\in\) W, \(\exists\) x \(\in\) S, w % (p:Int) = x % (p:Int)) :
+    \(\forall\) w \(\in\) W, w \(\in\) S
+\end{alltt}
+Here \lean{covers D p} is the Boolean test that $p$ divides some element of~$D$.
+
+\subsection{Fresh build}
+The toolchain is \texttt{leanprover/lean4:v4.35.0}, the repository pin in \texttt{lean/lean-toolchain} (Lean 4.35.0, commit \texttt{eb6cafb7290e}).
+Before the build, no \texttt{.olean} or \texttt{.ilean} file existed for either module anywhere in the worktree.
+Each file was compiled into an empty output directory \texttt{\$OUT}; here \texttt{\$D} is the dossier directory and \texttt{\$TC} the toolchain directory.
+\begin{alltt}\small
+$TC/bin/lean --root=$D -o $OUT/ModularWitness.olean \textbackslash
+    -i $OUT/ModularWitness.ilean $D/ModularWitness.lean   # exit 0
+$TC/bin/lean --root=$D -o $OUT/SignedRadix.olean \textbackslash
+    -i $OUT/SignedRadix.ilean $D/SignedRadix.lean         # exit 0
+\end{alltt}
+The build was run twice from an empty output directory.
+Both times, both commands exited with status~0 in under 3\,s each and printed no warning or error; in particular, there was no ``declaration uses sorry'' warning.
+The files contain no occurrence of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide} or \texttt{axiom}.
+They also contain no \texttt{sorryAx}, \texttt{implemented\_by}, \texttt{extern}, \texttt{unsafe}, \texttt{opaque}, \texttt{\#exit}, \texttt{set\_option} or \texttt{run\_cmd}.
+
+\subsection{Axioms and kernel replay}
+A separate audit file, not part of the dossier, imports the two compiled modules.
+Using \texttt{Lean.collectAxioms}, it enumerates every constant the modules define: 23 in \texttt{ModularWitness} and 26 in \texttt{SignedRadix}, including auxiliary lemmas.
+None of them is an \texttt{axiom} declaration.
+None depends on an axiom outside $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$.
+Table~2 groups the output of \texttt{\#print axioms} for all 19 theorems.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.30\textwidth}p{0.62\textwidth}}
+\toprule
+Axioms reported & Theorems\\
+\midrule
+none & \lean{any\_exact\_implies\_modular}\\
+\texttt{propext} & \lean{pow\_length\_le\_product}, \lean{congruent\_iff\_divides}, \lean{new\_value}, \lean{lift\_bound}, \lean{lift\_injective}\\
+\texttt{propext}, \texttt{Quot.sound} & \lean{coprime\_product}, \lean{product\_dvd}, \lean{filter\_or\_bound}, \lean{packed\_zero}, \lean{cycle\_vertex\_gate}\\
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} & \lean{collision\_count}, \lean{covered\_bound}, \lean{fresh\_modulus}, \lean{unknown\_separation}, \lean{enumeration\_complete}, \lean{pack\_add}, \lean{pack\_sub}, \lean{cycle\_edge\_gate}\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+Table~2: Output of \texttt{\#print axioms}, Lean 4.35.0.
+\end{center}
+
+The kernel replay checker \texttt{leanchecker} from the same toolchain re-checked both modules, with exit status~0 for each; a negative control on a non-existent module exits with status~1.
+A cross-build with Lean 4.36.0-rc2 also succeeds, with identical axiom output.
+The dossier records Lean 4.36.0, which was not available on the verifying host.
+
+\subsection{Executable cross-check}
+The dossier's script \texttt{replay.cjs} (run twice with Node v24.21.0, exit status~0 both times) compares the wrapper with brute-force enumeration of perfect matchings.
+An exact modular dynamic program stands in for the oracle, so the script does not exercise the identity-testing backend of~\cite{Go}.
+It reproduces every count stated in the dossier:
+\begin{itemize}
+\item 720 scalar target tests and 150 wide-vector target tests, using 3{,}313 modular queries;
+\item 52 support-enumeration fixtures, giving 321 weights from 5{,}041 queries;
+\item 24 wide-group lift fixtures, giving 74 lifted values and 67 group values from 7{,}322 queries;
+\item 753 vector-witness checks and 32{,}751 modular-gap checks;
+\item 80 literal disjoint-cycle reductions, giving 305 distinct supports from 5{,}824 matchings and 7{,}793 source edge subsets.
+\end{itemize}
+
+\section{Status and limitations}\label{sec:status}
+
+The headline statements of this note are Theorems~\ref{thm:target} and~\ref{thm:enum}, Corollary~\ref{cor:time} and Propositions~\ref{prop:vector}--\ref{prop:gap}.
+They are argued on paper, and none of them has a Lean statement; the Lean files certify only their number-theoretic core.
+The running-time bounds are conditional on~\cite{Go} and on the permanent circuit lower bounds it assumes.
+Those bounds come from recent preprints and are not independently verified here.
+The result is a conditional, support-sensitive extension.
+It must not be read as a general polynomial-time or deterministic subexponential algorithm for exact matching with binary weights.
+No novelty or priority claim is made, because the literature search behind this note was limited.
+
+\begin{thebibliography}{EHTW25}
+\bibitem[EHTW25]{EHTW}
+N.~El Maalouly, S.~Haslebacher, A.~Taubner, and L.~Wulf.
+\newblock On finding $\ell$-th smallest perfect matchings.
+\newblock In \emph{33rd Annual European Symposium on Algorithms (ESA 2025)}, LIPIcs vol.~351, paper~19. Schloss Dagstuhl--Leibniz-Zentrum f\"ur Informatik, 2025.
+\newblock \url{https://doi.org/10.4230/LIPIcs.ESA.2025.19}. Full version: arXiv:2506.22619.
+
+\bibitem[Goe26]{Go}
+D.~Goel.
+\newblock Deterministic exact matching in subexponential time.
+\newblock Preprint, arXiv:2612.04427v1 [cs.DS], December 2026.
+\newblock \url{https://arxiv.org/abs/2612.04427v1}.
+
+\bibitem[Raz26]{Raz}
+R.~Raz.
+\newblock Exponential lower bounds for non-commutative circuits.
+\newblock Electronic Colloquium on Computational Complexity (ECCC), Technical Report TR26-359, December 2026.
+\newblock \url{https://eccc.weizmann.ac.il/report/2026/359/}.
+\end{thebibliography}
+
+\end{document}
