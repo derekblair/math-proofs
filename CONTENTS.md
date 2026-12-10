@@ -1,6 +1,6 @@
 # Mathematics manuscript collection
 
-**13 catalogued manuscripts covering 16 result families** *(plus [`preprints/rule129/`](preprints/rule129/) and 22 post-scope Seam B / Seam C preprints under [`preprints/`](preprints/)).*
+**13 catalogued manuscripts covering 16 result families** *(plus [`preprints/rule129/`](preprints/rule129/), the Erdős–Gyárfás doubling-density preprint [`preprints/erdos-gyarfas-doubling-density-December-9-2026/`](preprints/erdos-gyarfas-doubling-density-December-9-2026/), and 22 post-scope Seam B / Seam C preprints under [`preprints/`](preprints/)).*
 
 [**Read the overview PDF**](overview.pdf) ([LaTeX source](overview.tex)).
 

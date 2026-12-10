@@ -30,4 +30,14 @@ import MathProofs.SeamB.A186424.Solution
 import MathProofs.SeamB.C085.Solution
 import MathProofs.SeamB.C064.Solution
 
+-- Erdős–Gyárfás modules of PR #291: parity identification, torus lattice
+-- cycles, cut masks, and the doubling-density proof (Claims cl:excl, cl:main)
+import MathProofs.ErdosGyarfas.CutMasks
+import MathProofs.ErdosGyarfas.ParityIdentification
+import MathProofs.ErdosGyarfas.TorusClosing
+import MathProofs.ErdosGyarfas.TorusHNF
+import MathProofs.ErdosGyarfas.TorusPatch
+import MathProofs.ErdosGyarfas.TorusWrap
+import MathProofs.ErdosGyarfas.Doubling
+
 import Mathproofs.JacobiStirling
