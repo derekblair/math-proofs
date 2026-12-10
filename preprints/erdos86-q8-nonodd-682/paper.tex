@@ -10,7 +10,7 @@
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Kernel-checked results on C4-free subgraphs of hypercubes: a non-odd-square 682-edge subgraph of Q8 and three construction barriers},
+\hypersetup{pdftitle={Kernel-checked results on C4-free subgraphs of hypercubes: a non-odd-square 682-edge subgraph of Q8 and five construction barriers},
   pdfauthor={Derek Blair}}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -56,7 +56,7 @@
 \newcommand{\IOTA}{$\iota$}
 \newcommand{\SIGMA}{$\sigma$}
 
-\title{Kernel-checked results on $C_4$-free subgraphs of hypercubes:\\ a non-odd-square 682-edge subgraph of $Q_8$\\ and three construction barriers}
+\title{Kernel-checked results on $C_4$-free subgraphs of hypercubes:\\ a non-odd-square 682-edge subgraph of $Q_8$\\ and five construction barriers}
 \author{Derek Blair}
 \date{December 9, 2026; revised December 10, 2026\\[4pt]\small Computer-assisted preprint; certificate and barrier theorems
 formalized in Lean 4}
@@ -72,17 +72,18 @@ of $\Q$ meet it in exactly two edges; in particular $G$ is not odd-square. The v
 lower bound for $\ex(\Q,C_4)$, whose best known upper bound is $683$ (Zhou et al.). That lower bound was obtained
 from odd-square edge sets (Minamoto). We also record two further $682$-edge $C_4$-free subgraphs of $\Q$ that are
 not odd-square. Each is obtained from $G$ by one edge insertion and one edge deletion, and the three graphs are
-pairwise non-isomorphic. Second, three construction barriers for Erd\H{o}s problem \#86, valid in every
+pairwise non-isomorphic. Second, five construction barriers for Erd\H{o}s problem \#86, valid in every
 dimension $n$. For the alternating-layer seed $S$, every $C_4$-free $G\subseteq Q_n$ has density at most
 $\frac12-\delta+\frac1n+\sqrt{2\delta}$, where $\delta$ is the fraction of cube edges in $S\setminus G$; without
-deletions, the largest number of edges that can be added to $S$ is determined exactly. For the affine seed of a
+deletions, the largest number of edges that can be added to $S$ is determined exactly. For the affine odd-square
+seed of any tournament over $\mathbb{F}_2$, the bound becomes $\frac12-\delta+\frac{67}n+\sqrt{32\delta}$. For
+block-affine seeds, which combine these two constructions, the density is at most $\frac12+\frac{11}n$ without
+deletions and at most $\frac12+70(\delta^{1/3}+n^{-1/2})$ in general. For the affine seed of a
 transitive tournament, the largest $C_4$-free subgraph of $Q_n$ that contains it, maximized also over the constant
 terms of the seed, has exactly $(n-1)2^{n-2}+\lfloor2^{n+1}/3\rfloor$ edges for $n\ge2$. For a block Hamming-weight
 description $H$ with $b$ blocks and every $C_4$-free $G\subseteq Q_n$, the density of $H$ is at most
 $\frac12+\frac b{2n}+\sqrt\delta$, where $\delta$ is the fraction of cube edges in $H\setminus G$; with a single
-block, the largest $C_4$-free description has exactly $(n+1)2^{n-2}$ edges. We also prove one step of the
-proof that affine odd-square seeds are stable: over $\mathbb{F}_2$, a tournament on $d$ vertices has adjacency rank
-at least $(d-1)/2$. The finite properties are certified in
+block, the largest $C_4$-free description has exactly $(n+1)2^{n-2}$ edges. The finite properties are certified in
 Lean~4 (v4.35.0, with Mathlib) by kernel evaluation, and the barrier theorems are proved in Lean~4. Neither part
 uses \texttt{sorry}, and both use only the standard axioms. The few bridging steps done by hand are labelled. The
 other barrier claims of the pull request are stated in Lean but not proved, and they are not claimed here. We make
@@ -107,23 +108,23 @@ This note records an explicit $682$-edge $C_4$-free subgraph of $\Q$ that is \em
 two variants, and a machine-checked certificate of their stated finite properties. The witness shows that the
 known lower bound $682$ is also attained outside the odd-square class. It does not bear on the open case $683$.
 
-Section~\ref{sec:barriers}, added in the revised version, turns to arbitrary dimension. It proves three
+Section~\ref{sec:barriers}, added in the revised versions, turns to arbitrary dimension. It proves five
 \emph{construction barriers} from the same pull request in Lean. Suppose a graph is obtained from the
-alternating-layer seed by arbitrary additions and the deletion of a vanishing fraction of its edges, or from the
-affine seed of a transitive tournament by additions alone, or lies within a vanishing edit distance of a block
-Hamming-weight description with $o(n)$ blocks. If it is $C_4$-free, its density is at most $\frac12+o(1)$; for the
-transitive seed the largest number of edges is determined exactly. These results rule out three specific ways of
-building a counterexample to Erd\H{o}s's question. They do not settle the question.
+alternating-layer seed, from the affine seed of a tournament or from a block-affine seed by arbitrary additions and
+the deletion of a vanishing fraction of its edges, or from the affine seed of a transitive tournament by additions
+alone, or lies within a vanishing edit distance of a block Hamming-weight description with $o(n)$ blocks. If it is
+$C_4$-free, its density is at most $\frac12+o(1)$; for the transitive seed the largest number of edges is
+determined exactly. These results rule out five specific ways of building a counterexample to Erd\H{o}s's
+question. They do not settle the question.
 
 \paragraph{Provenance and scope.}
 The witnesses were produced in the research branch of math-proofs pull request \#293
 (\nolinkurl{research/erdos86-affine-seed-stability/q8-finite/NONODD-682.md} and
 \nolinkurl{research/erdos86-affine-seed-stability/q8-facet-local/README.md}). The barrier theorems of
-Section~\ref{sec:barriers} are Theorems~2 and~3 of \texttt{PROOF.md} and the theorem of \texttt{WEIGHT-BLOCKS.md},
-all in the directory \nolinkurl{research/erdos86-affine-seed-stability/} of the same branch; that section also proves
-one step of the proof of Theorem~1 of \texttt{PROOF.md}. That pull request also contains other material: further
-asymptotic construction barriers for Erd\H{o}s \#86 (general affine odd-square seeds, quadratic and
-Fourier-spectral edge rules) and many computer-assisted exclusions of restricted
+Section~\ref{sec:barriers} are Theorems~1--4 of \texttt{PROOF.md} and the theorem of \texttt{WEIGHT-BLOCKS.md},
+all in the directory \nolinkurl{research/erdos86-affine-seed-stability/} of the same branch. That pull request also
+contains other material: further asymptotic construction barriers for Erd\H{o}s \#86 (arbitrary square-free affine
+seeds, quadratic and Fourier-spectral edge rules) and many computer-assisted exclusions of restricted
 classes of hypothetical $683$-edge graphs. That material is \emph{not} proved in Lean and is \emph{not} claimed in
 this note. The results stated here are exactly the finite facts certified by the two Lean modules described in
 Section~\ref{sec:lean} and the theorems proved by the Lean modules of Section~\ref{sec:barriers}. A few elementary
@@ -419,20 +420,22 @@ The Lean statements concern the encoded masks. They are not phrased with Mathlib
 hypercube API. Proposition~\ref{prop:bridge} proves the content of Lemma~\ref{lem:c4} in Lean, but for the edge
 encoding of Section~\ref{sec:barriers}; the masks of this section are not linked to that encoding in Lean.
 
-\section{Three construction barriers in every dimension}\label{sec:barriers}
+\section{Five construction barriers in every dimension}\label{sec:barriers}
 
 This section was added on 2026-12-10, after part of the barrier material of pull request \#293 had been formalized;
-Theorem~\ref{thm:transitive} and Lemma~\ref{lem:rank} were added in a second revision on the same day.
+Theorem~\ref{thm:transitive} and Lemma~\ref{lem:rank} were added in a second revision on the same day, and
+Theorems~\ref{thm:affine} and~\ref{thm:blockaffine} in a third.
 Erd\H{o}s's question asks whether every $C_4$-free subgraph of $Q_n$ has at most $(\frac12+o(1))\,n2^{n-1}$ edges.
 One way to look for a counterexample is to start from a structured $C_4$-free graph of density about $\frac12$, a
 \emph{seed}, and edit it. The research notes of the pull request prove \emph{barriers} of the following form:
 every $C_4$-free graph obtained by a small edit from a seed of a given kind has density at most $\frac12+o(1)$.
-Three of these barriers are now proved in Lean~4 for every dimension: the stability of the alternating-layer seed
+Five of these barriers are now proved in Lean~4 for every dimension: the stability of the alternating-layer seed
 (\texttt{PROOF.md}, Theorem~3), the exact extension optimum for the affine seed of a transitive tournament
-(\texttt{PROOF.md}, Theorem~2) and the barrier for block Hamming-weight rules (\texttt{WEIGHT-BLOCKS.md}). So is
-one step of the proof of \texttt{PROOF.md}, Theorem~1: a rank bound for tournaments over $\mathbb{F}_2$. This
-section states them. The other barrier claims of the notes are stated in Lean but not proved
-(Section~\ref{sec:open}), and they are not claimed here.
+(\texttt{PROOF.md}, Theorem~2), the stability of affine odd-square seeds (\texttt{PROOF.md}, Theorem~1), the barrier
+for block-affine seeds (\texttt{PROOF.md}, Theorem~4) and the barrier for block Hamming-weight rules
+(\texttt{WEIGHT-BLOCKS.md}). This section states them, together with a rank bound for tournaments over
+$\mathbb{F}_2$ that the proofs of Theorems~\ref{thm:affine} and~\ref{thm:blockaffine} use. The other barrier claims
+of the notes are stated in Lean but not proved (Section~\ref{sec:open}), and they are not claimed here.
 
 \subsection{Setting}
 
@@ -461,11 +464,20 @@ $f_i(x)=b_i+\sum_{j\in x}a_{ij}$. The \emph{affine seed} $S(a,b)\subseteq Q_n$ i
 $f_i(x)=1$. The matrix $a$ is a \emph{tournament} if $a_{ii}=0$ and $a_{ij}+a_{ji}=1$ for all $i\ne j$. It is a
 \emph{transitive tournament} if there is a bijection $\sigma\colon[n]\to[n]$ such that $a_{ij}=1$ exactly when
 $\sigma(i)<\sigma(j)$.
+
+(d) Let $\beta\colon[n]\to[B]$ be surjective, so that its fibres split the directions into $B$ nonempty blocks, and
+let $T$ be a tournament on $[B]$. The \emph{block-affine matrix} $a=a(\beta,T)$ has $a_{ii}=0$, $a_{ij}=1$ for
+distinct $i$ and $j$ in the same block, and $a_{ij}=T_{\beta(i)\beta(j)}$ for $i$ and $j$ in different blocks. A
+\emph{block-affine seed} is an affine seed $S(a(\beta,T),b)$ for some such $\beta$ and $T$ and some
+$b\in\mathbb{F}_2^n$.
 \end{definition}
 
 Since $x\not\ni i$, the bit $i$ is excluded from the weight of its own block, as in the notes. Different
 directions may use unrelated predicates, and a description $H$ need not be square-free. Likewise $f_i$ is evaluated
 at the lower endpoint $x\not\ni i$, so the diagonal of $a$ plays no role in $S(a,b)$; the notes set $a_{ii}=0$.
+With singleton blocks, $a(\beta,T)$ is the tournament $T$, relabelled by $\beta$. With a single block and
+constant $b$, the seed
+$S(a(\beta,T),b)$ is an alternating-layer seed, since then $f_i(x)=b_i+|x|$.
 
 \subsection{Statements}
 
@@ -497,6 +509,31 @@ with $S(a,b)\subseteq G\subseteq Q_n$, the largest number of edges of $G$ is exa
 Dividing by $n2^{n-1}$, every such $G$ has density at most $\frac12+\frac5{6n}$. This direct calculation is not
 separately formalized.
 
+\begin{theorem}[\texttt{PROOF.md}, Theorem 1]\label{thm:affine}
+Let $n\ge1$, let $a$ be a tournament on $[n]$ and let $b\in\mathbb{F}_2^n$. Let $G\subseteq Q_n$ be square-free and
+let $\delta=|S(a,b)\setminus G|/(n2^{n-1})$. Then
+\[
+  \rho(G)\le\tfrac12-\delta+\tfrac{67}{n}+\sqrt{32\delta}.
+\]
+\end{theorem}
+
+\begin{theorem}[\texttt{PROOF.md}, Theorem 4]\label{thm:blockaffine}
+Let $n\ge1$, let $S\subseteq Q_n$ be a block-affine seed, let $G\subseteq Q_n$ be square-free and let
+$\delta=|S\setminus G|/(n2^{n-1})$.
+\begin{enumerate}
+\item[(a)] If $S\subseteq G$, then $\rho(G)\le\frac12+\frac{11}{n}$.
+\item[(b)] For every integer $K\ge1$,
+\[
+  \rho(G)\le\tfrac12-\delta+\tfrac{66K+1/2}{n}+\tfrac1K+\sqrt{\delta}+\sqrt{32K\delta}.
+\]
+\item[(c)] There is a constant $C$ such that $\rho(G)\le\frac12+C\,(\delta^{1/3}+n^{-1/2})$ for all $n$, $S$ and
+$G$ as above. The Lean proof takes $C=70$.
+\end{enumerate}
+\end{theorem}
+
+In Theorem~\ref{thm:blockaffine}(a) the number and the sizes of the blocks are arbitrary. In Lean, the constant $C$
+of part~(c) is quantified before $n$, $S$ and $G$, so it is universal.
+
 \begin{theorem}[\texttt{WEIGHT-BLOCKS.md}]\label{thm:blocks}
 Block Hamming-weight descriptions have the following properties.
 \begin{enumerate}
@@ -526,8 +563,8 @@ a tournament on $[n]$ and $O\subseteq[n]$, the tournament that $a$ induces on $O
 $(|O|-1)/2$ over $\mathbb{F}_2$.
 \end{lemma}
 
-The proof of Theorem~1 in the notes applies this to $O=O_i=\{j:a_{ij}=1\}$ (\texttt{PROOF.md}, lines 56--60). The
-rest of that proof is not formalized, and Theorem~1 is not claimed here.
+The proof of Theorem~\ref{thm:affine} applies this to $O=O_i=\{j:a_{ij}=1\}$, as in \texttt{PROOF.md}, lines
+56--60. The proof of Theorem~\ref{thm:blockaffine} applies it to one direction from each out-neighbour block.
 
 \begin{proposition}[square-free equals $C_4$-free, in Lean]\label{prop:bridge}
 For $E\subseteq Q_n$, let \texttt{toGraph E} be the simple graph on the subsets of $[n]$ whose edges are the pairs
@@ -542,8 +579,11 @@ Mathlib's \texttt{SimpleGraph.Free} applied to \texttt{cycleGraph 4}.
 
 \subsection{Proofs}
 
-The Lean proofs follow the notes, except for Theorem~\ref{thm:transitive}: its Lean proof counts directly
-instead of using K\"onig's theorem. We sketch the proofs here; the Lean sources are the reference.
+The Lean proofs follow the notes, with two exceptions. The Lean proof of Theorem~\ref{thm:transitive} counts
+directly instead of using K\"onig's theorem. The Lean proofs of Theorems~\ref{thm:affine} and~\ref{thm:blockaffine}
+replace the notes' estimates for sorted outdegrees by a Kraft-type inequality and a quadratic mass bound for
+tournaments; this gives slightly smaller constants, and the theorems are proved as stated. We sketch the proofs
+here; the Lean sources are the reference.
 
 \emph{Theorem~\ref{thm:layer}(a), (b).} A square whose lower corner has weight $k$ has two edges in the transition
 $k\to k+1$ and two in $k+1\to k+2$, and $S_p$ keeps exactly one of these transitions. For (b), the retained and the
@@ -591,6 +631,62 @@ levels $k,k+1$ with $k\equiv n\pmod 2$ receives $2^{k+1}$ added edges: for each 
 $(q,y\cup\{p\})$, plus $(p,y)$ if $|y|$ is odd or $(q,y)$ if $|y|$ is even. Level $0$ receives one edge when $n$ is
 odd.
 
+\emph{Theorem~\ref{thm:affine}.} Write $S=S(a,b)$, $m=2^{n-1}$, $R=|S\setminus G|$, $O_i=\{j:a_{ij}=1\}$ and
+$d_i=|O_i|$.
+
+\emph{Blocking.} Let $(i,x)\in G\setminus S$ and $j\in O_i$ with $f_j(x)=1$. Since $a_{ij}=1$ and $a_{ji}=0$, the
+other three edges of the $(i,j)$-square through $(i,x)$ are seed edges, so one of them is missing from $G$. Call
+$j$ a \emph{blocker} of $(i,x)$, and let $k(i,x)$ be the number of blockers.
+
+\emph{Charging.} Code each pair of an edge of $G\setminus S$ and one of its blockers by a seed edge of their square
+that is missing from $G$, together with the other direction of the square. A blocked square has only one non-seed
+edge, so the code is injective, and $\sum_{e\in G\setminus S}k(e)\le(n-1)R$.
+
+\emph{Easy edges.} Call $(i,x)$ easy if $16\,k(i,x)\le d_i$. The affine map $x\mapsto(f_j(x))_{j\in O_i}$ has rank
+at least $(d_i-1)/2$ by Lemma~\ref{lem:rank}, so each of its fibres has at most $2^{n-\lfloor d_i/2\rfloor}$ points.
+Counting the fibres and weighting the binomial expansion of $17^{d_i}$, at most $2(15/16)^{d_i}2^n$ vertices $x$
+have at most $d_i/16$ of these forms equal to $1$. The forms do not depend on $x_i$, so at most $(15/16)^{d_i}2^n$
+edges in direction $i$ are easy. The $16$-colourings of $[n]$ in which $i$ has colour $0$ and every out-neighbour of
+$i$ has a nonzero colour are disjoint for distinct $i$. This gives the Kraft-type inequality
+$\sum_i15^{d_i}16^{n-1-d_i}\le16^n$, so at most $16\cdot2^n$ edges are easy in all.
+
+\emph{Hard edges.} If $(i,x)\in G\setminus S$ is not easy, then $2d_i+1\le32\,k(i,x)$. Let $A_i\le m$ count these
+edges in direction $i$, and let $H=\sum_iA_i$. Expand $H^2$, and bound $A_iA_j$ by $mA_i$ when $i$ beats $j$ or
+$i=j$, and by $mA_j$ when $j$ beats $i$. This gives $H^2\le m\sum_i(2d_i+1)A_i\le32m(n-1)R$.
+
+\emph{Assembly.} At most one direction has $d_i=0$, so $2|S|\le(n+1)m$. Since $|G|\le|S|-R+16\cdot2^n+H$,
+dividing by $nm$ gives $\rho(G)\le\frac12-\delta+\frac{65}{2n}+\sqrt{32\delta}$, which implies the theorem.
+
+\emph{Theorem~\ref{thm:blockaffine}.} Write $S=S(a,b)$ with $a=a(\beta,T)$, and $m$ and $R$ as before. Let
+$d_\gamma$ be the outdegree of the block $\gamma$ in $T$, and $b_\gamma$ its size.
+
+\emph{Within a block.} If $i\ne j$ lie in one block $D$, then $a_{ij}=a_{ji}=1$, so an $(i,j)$-square has exactly
+one seed edge in each of its two directions. As in Theorem~\ref{thm:layer}(c), two edges of $G\setminus S$ in
+directions of $D$ at a common vertex span a square whose other two edges are seed edges. Coding ordered pairs of
+them as there gives $A_D^2\le m(|D|R_D+A_D)$, where $A_D$ and $R_D$ count the edges of $G\setminus S$ and of
+$S\setminus G$ in directions of $D$.
+
+\emph{Blockers.} Fix one direction in each block. For a direction $i$, the fixed directions of the out-neighbour
+blocks of the block of $i$ form a set $C_i$ of size $d_{\beta(i)}$. For $j\in C_i$, $a_{ij}=1$ and $a_{ji}=0$, and
+$a$ induces a tournament on $C_i$. So blocking, charging and the easy-edge count of Theorem~\ref{thm:affine} hold
+with $C_i$ in place of $O_i$.
+
+\emph{(a)} If $S\subseteq G$, an added edge has no blocker. So both endpoints of an added edge in block $\gamma$ lie
+in the set where every $f_j$ with $j\in C_i$ vanishes, which has at most $2^{n-\lfloor d_\gamma/2\rfloor}$
+vertices, and these edges form a matching. Hence block $\gamma$ has at most
+$m\,2^{-\lfloor d_\gamma/2\rfloor}\le2m(3/4)^{d_\gamma}$ added edges, and the Kraft-type inequality for $T$, with $4$
+colours, bounds the total by $8m$. Only a singleton sink block can give a direction $i$ with $a_{ij}=0$ for all $j$,
+so $2|S|\le(n+1)m$, and $\rho(G)\le\frac12+\frac{17}{2n}$.
+
+\emph{(b)} At most $n/K$ blocks have more than $K$ directions. By the bound within a block and Cauchy--Schwarz,
+these blocks carry at most $mn/K+\sqrt{nmR}$ added edges. In the blocks of at most $K$ directions, at most
+$16K\cdot2^n$ edges are easy, by the easy-edge count and the Kraft-type inequality for $T$ with $16$ colours. The
+hard added edges in these blocks number $H$ with $H^2\le32Km(n-1)R$, by the quadratic mass bound for $T$ with
+masses at most $Km$ per block. As in Theorem~\ref{thm:affine}, this gives (b) with $32K$ in place of $66K$.
+
+\emph{(c)} Let $p=\delta^{1/3}$, $q=n^{-1/2}$ and $K=\lfloor1/\max(p,q)\rfloor\ge1$. Then (b) gives
+$\rho(G)\le\frac12+9p+\frac{137}2q\le\frac12+70(p+q)$.
+
 \emph{Theorem~\ref{thm:blocks}(a).} Fix a block $I$ of size $s\ge2$. Slice the cube by the assignment $\sigma$ of
 the coordinates outside $I$ and the weight $k$ inside $I$. A direction $i\in I$ selects its edges by a bit
 $a_i(\sigma,k)$, so by Pascal's rule it has $\sum_{\sigma,k}\binom{s-2}{k}\bigl(a_i(\sigma,k)+a_i(\sigma,k+1)\bigr)$
@@ -624,8 +720,11 @@ to the start, with no immediate backtracking, flip $i,j,i,j$ for some $i\ne j$.
 \subsection{The Lean statements}
 
 The modules are in \nolinkurl{lean/MathProofs/Erdos86/Barriers/}. \texttt{Cube} and \texttt{Seeds} hold the
-definitions and \texttt{Statements} states the claims of the notes as propositions. The other seven modules hold
-the proofs; Table~\ref{tab:barriers} gives the module of each Lean theorem. All ten modules are imported by \nolinkurl{lean/Main.lean}, so the default build target compiles them; that is the target the
+definitions and \texttt{Statements} states the claims of the notes as propositions. The other fourteen modules
+hold the proofs. Table~\ref{tab:barriers} gives the module of each Lean theorem, and \texttt{AffineCounting},
+\texttt{TournamentCounting}, \texttt{BlockingSquares}, \texttt{CompleteBlocks} and \texttt{BlockAffine} hold the
+counting lemmas of Theorems~\ref{thm:affine} and~\ref{thm:blockaffine}. All seventeen modules are imported by
+\nolinkurl{lean/Main.lean}, so the default build target compiles them; that is the target the
 repository's continuous-integration workflow builds. In the listings below, \texttt{n : $\mathbb{N}$} is an implicit
 variable, and the Unicode symbols of the source are typeset as the corresponding mathematical symbols. Everything
 else is verbatim. The definitions are:
@@ -670,11 +769,29 @@ def IsTournament \{m : \NN{}\} (a : Fin m \TO{} Fin m \TO{} ZMod 2) : Prop :=
 \vspace{3pt}
 def IsTransitiveTournament (a : Fin n \TO{} Fin n \TO{} ZMod 2) : Prop :=
 \ind \EX{} \SIGMA{} : Fin n \EQUIV{} Fin n, \FA{} i j, a i j = if \SIGMA{} i < \SIGMA{} j then 1 else 0
+\vspace{3pt}
+def blockAffineMatrix \{B : \NN{}\} (blk : Fin n \TO{} Fin B) (T : Fin B \TO{} Fin B \TO{} ZMod 2) :
+\iind Fin n \TO{} Fin n \TO{} ZMod 2 :=
+\ind fun i j => if i = j then 0 else if blk i = blk j then 1 else T (blk i) (blk j)
+\vspace{3pt}
+def IsBlockAffineSeed (S : Finset (Fin n \TIMES{} Finset (Fin n))) : Prop :=
+\ind \EX{} (B : \NN{}) (blk : Fin n \TO{} Fin B) (T : Fin B \TO{} Fin B \TO{} ZMod 2)
+\iind (b : Fin n \TO{} ZMod 2),
+\iind Function.Surjective blk \AND{} IsTournament T \AND{}
+\iind S = affineSeed (blockAffineMatrix blk T) b
 \end{leancode}
 The propositions of \texttt{Statements} that this note proves are the following. Here \texttt{IsGreatest s a}
 means that \texttt{a} belongs to \texttt{s} and bounds it from above, and \texttt{2 \caret{} (n + 1) / 3} is
-natural-number division, that is, $\lfloor2^{n+1}/3\rfloor$.
+natural-number division, that is, $\lfloor2^{n+1}/3\rfloor$. In the inequalities, natural numbers such as
+\texttt{n} and \texttt{K} are cast to $\mathbb{R}$, so \texttt{67~/~n} and \texttt{1~/~K} are real divisions, and
+\texttt{\caret{}} with a real exponent is Mathlib's real power \texttt{Real.rpow}.
 \begin{leancode}
+def Theorem1 : Prop :=
+\ind \FA{} (n : \NN{}) (a : Fin n \TO{} Fin n \TO{} ZMod 2) (b : Fin n \TO{} ZMod 2),
+\iind 0 < n \TO{} IsTournament a \TO{} \FA{} G \SUB{} cubeEdges n, SquareFree G \TO{}
+\iind density G \LE{} 1 / 2 - deletionFraction (affineSeed a b) G + 67 / n +
+\iind\ind Real.sqrt (32 * deletionFraction (affineSeed a b) G)
+\vspace{3pt}
 def Theorem2 : Prop :=
 \ind \FA{} (n : \NN{}), 2 \LE{} n \TO{} \FA{} a : Fin n \TO{} Fin n \TO{} ZMod 2, IsTransitiveTournament a \TO{}
 \iind IsGreatest \{c : \NN{} | \EX{} (b : Fin n \TO{} ZMod 2)
@@ -700,6 +817,23 @@ def Theorem3\_exact : Prop :=
 \iind\ind (G \BS{} layerSeed n p).card = c\}
 \iind (\SUM{} k \IN{} (range n).filter (fun k => k \% 2 \NE{} p \% 2),
 \iind\ind min (n.choose k) (n.choose (k + 1)))
+\vspace{3pt}
+def Theorem4\_noDeletions : Prop :=
+\ind \FA{} (n : \NN{}) (S G : Finset (Fin n \TIMES{} Finset (Fin n))), 0 < n \TO{}
+\iind IsBlockAffineSeed S \TO{} S \SUB{} G \TO{} G \SUB{} cubeEdges n \TO{} SquareFree G \TO{}
+\iind density G \LE{} 1 / 2 + 11 / n
+\vspace{3pt}
+def Theorem4\_explicit : Prop :=
+\ind \FA{} (n : \NN{}) (S G : Finset (Fin n \TIMES{} Finset (Fin n))), 0 < n \TO{}
+\iind IsBlockAffineSeed S \TO{} G \SUB{} cubeEdges n \TO{} SquareFree G \TO{} \FA{} K : \NN{}, 1 \LE{} K \TO{}
+\iind density G \LE{} 1 / 2 - deletionFraction S G + (66 * K + 1 / 2) / n + 1 / K +
+\iind\ind Real.sqrt (deletionFraction S G) + Real.sqrt (32 * K * deletionFraction S G)
+\vspace{3pt}
+def Theorem4\_rate : Prop :=
+\ind \EX{} C : \RR{}, \FA{} (n : \NN{}) (S G : Finset (Fin n \TIMES{} Finset (Fin n))), 0 < n \TO{}
+\iind IsBlockAffineSeed S \TO{} G \SUB{} cubeEdges n \TO{} SquareFree G \TO{}
+\iind density G \LE{} 1 / 2 + C * (deletionFraction S G \caret{} (1 / 3 : \RR{}) +
+\iind\ind (n : \RR{}) \caret{} (-(1 / 2 : \RR{})))
 \vspace{3pt}
 def WeightBlocks\_density : Prop :=
 \ind \FA{} (n b : \NN{}) (blk : Fin n \TO{} Fin b) (H G : Finset (Fin n \TIMES{} Finset (Fin n))),
@@ -734,6 +868,10 @@ theorem weightBlocks\_density : WeightBlocks\_density
 theorem weightBlocks\_approximate : WeightBlocks\_approximate
 theorem weightBlocks\_singleBlockExact : WeightBlocks\_singleBlockExact
 theorem transitive\_exact : Theorem2
+theorem affine\_stability : Theorem1
+theorem block\_affine\_noDeletions : Theorem4\_noDeletions
+theorem block\_affine\_explicit : Theorem4\_explicit
+theorem block\_affine\_rate : Theorem4\_rate
 \vspace{3pt}
 def toGraph (E : Finset (Fin n \TIMES{} Finset (Fin n))) : SimpleGraph (Finset (Fin n)) :=
 \ind SimpleGraph.fromRel (fun u v => \EX{} e \IN{} E, u = e.2 \AND{} v = insert e.1 e.2)
@@ -806,6 +944,25 @@ of \texttt{TournamentRank} (the four listed and the subadditivity lemma \texttt{
 options. \texttt{leanchecker} replays each of them and exits 0.
 \end{itemize}
 
+\paragraph{Third revision.}{\raggedright The modules \texttt{AffineCounting}, \texttt{TournamentCounting},
+\texttt{BlockingSquares}, \texttt{AffineStability}, \texttt{CompleteBlocks}, \texttt{BlockAffine} and
+\texttt{BlockAffineStability} were added later the same day, in commits \texttt{d73f2c78c}, \texttt{0f3384017} and
+\texttt{f416aed2f}; \S14 of \texttt{VERIFY-293.md} records their checks. \texttt{Statements.lean} and
+\texttt{Seeds.lean} are unchanged, so \texttt{affine\_stability} and the three \texttt{block\_affine} theorems prove
+\texttt{Theorem1} and the three \texttt{Theorem4} propositions exactly as they were stated before the proofs were
+written.\par}
+\begin{itemize}\raggedright
+\item \textbf{Builds.} \texttt{lake build} compiled each new module from source (exit 0 each), and the default
+target exited 0.
+\item \textbf{Axioms.} The audit was extended to all seventeen modules. For each of the $57$ theorems whose axioms it
+prints, among them the four new theorems of Table~\ref{tab:barriers}, \texttt{\#print axioms} reports exactly
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A sweep of all $602$ constants of the
+seventeen modules finds no other axiom and no \texttt{axiom}, \texttt{opaque}, \texttt{unsafe} or \texttt{partial}
+declaration. The audit file also checks that each new theorem has the corresponding proposition as its type.
+\item \textbf{Source scan and kernel replay.} The new modules contain none of the tokens listed above and set no
+options. \texttt{leanchecker} replays each of them and exits 0.
+\end{itemize}
+
 \begin{table}[ht]
 \centering
 \begin{tabular}{@{}lll@{}}
@@ -817,6 +974,10 @@ Lean theorem & Result & Module\\
 \texttt{layerSeed\_density} & Theorem~\ref{thm:layer}(c) & \texttt{LayerDensity}\\
 \texttt{layerSeed\_exact} & Theorem~\ref{thm:layer}(d) & \texttt{LayerSeed}\\
 \texttt{transitive\_exact} & Theorem~\ref{thm:transitive} & \texttt{TransitiveExact}\\
+\texttt{affine\_stability} & Theorem~\ref{thm:affine} & \texttt{AffineStability}\\
+\texttt{block\_affine\_noDeletions} & Theorem~\ref{thm:blockaffine}(a) & \texttt{BlockAffineStability}\\
+\texttt{block\_affine\_explicit} & Theorem~\ref{thm:blockaffine}(b) & \texttt{BlockAffineStability}\\
+\texttt{block\_affine\_rate} & Theorem~\ref{thm:blockaffine}(c) & \texttt{BlockAffineStability}\\
 \texttt{weightBlocks\_density} & Theorem~\ref{thm:blocks}(a) & \texttt{WeightBlocksDensity}\\
 \texttt{weightBlocks\_approximate} & Theorem~\ref{thm:blocks}(b) & \texttt{WeightBlocksDensity}\\
 \texttt{weightBlocks\_singleBlockExact} & Theorem~\ref{thm:blocks}(c) & \texttt{WeightBlocksExact}\\
@@ -834,9 +995,9 @@ Lean theorem & Result & Module\\
 \end{table}
 
 \paragraph{Trust base.} The barrier theorems are trusted to the extent of the Lean~4 kernel and of the Mathlib
-definitions used in the statements: finite sets, real numbers and square roots, filters and limits, simple
-graphs, $\mathbb{F}_2$ as \texttt{ZMod 2}, equivalences, and matrices with their rank. The reading of the listed
-Lean definitions as Definition~\ref{def:seeds}, Theorems~\ref{thm:layer}, \ref{thm:transitive} and~\ref{thm:blocks},
+definitions used in the statements: finite sets, real numbers with their square roots and real powers, filters
+and limits, simple graphs, $\mathbb{F}_2$ as \texttt{ZMod 2}, equivalences, and matrices with their rank. The
+reading of the listed Lean definitions as Definition~\ref{def:seeds}, Theorems~\ref{thm:layer}--\ref{thm:blocks},
 Lemma~\ref{lem:rank} and Proposition~\ref{prop:bridge} is a direct transcription, checked by hand.
 
 \subsection{Claims stated in Lean but not proved}\label{sec:open}
@@ -844,12 +1005,9 @@ Lemma~\ref{lem:rank} and Proposition~\ref{prop:bridge} is a direct transcription
 \texttt{Statements} also states the remaining barrier claims of the notes as Lean propositions. None of them is
 proved, and this note neither claims nor uses them:
 \begin{itemize}\raggedright
-\item \texttt{PROOF.md}, Theorem~1, stability of affine odd-square seeds whose coefficient matrix is a tournament,
-$\rho(G)\le\frac12-\delta+\frac{67}{n}+\sqrt{32\delta}$ (\texttt{Theorem1}); Lemma~\ref{lem:rank} proves one step of its
-proof;
-\item Theorem~4 for block-affine seeds, the unnumbered theorem on square-free affine seeds, and Theorem~6
-(\texttt{Theorem4\_noDeletions}, \texttt{Theorem4\_explicit}, \texttt{Theorem4\_rate}, \texttt{Theorem5},
-\texttt{Theorem6}, \texttt{Theorem6\_particular});
+\item the unnumbered theorem of \texttt{PROOF.md} on square-free affine seeds without deletions, and its
+Theorem~6 on arbitrary square-free affine seeds (\texttt{Theorem5}, \texttt{Theorem6},
+\texttt{Theorem6\_particular});
 \item Theorem~7, for edge rules given by Boolean functions of boundedly many linear forms or by quadratic
 predicates, with its quantitative and approximate versions (\texttt{Theorem7\_linearForms},
 \texttt{Theorem7\_quadratic}, \texttt{Theorem7\_constantGrowth}, \texttt{Theorem7\_quadraticRate},
@@ -857,9 +1015,9 @@ predicates, with its quantitative and approximate versions (\texttt{Theorem7\_li
 \item the Fourier-spectral barrier of \texttt{SPECTRAL.md} (\texttt{Spectral\_main}, \texttt{Spectral\_bounded},
 \texttt{Spectral\_linear}, \texttt{Spectral\_cosets}).
 \end{itemize}
-The proofs in the notes use tools that this formalization does not yet provide: rank and independence arguments
-over $\mathbb{F}_2$ beyond Lemma~\ref{lem:rank} (Theorems~1, 4 and~6 and the unnumbered theorem), Ramsey and bias
-lemmas for quadratic forms (Theorem~7) and the quantitative idempotent theorem of Green and Sanders
+The proofs in the notes use tools that this formalization does not yet provide: the out-clique union bound, and
+pairwise independence with a variance bound over $\mathbb{F}_2$ (the unnumbered theorem and Theorem~6), Ramsey and
+bias lemmas for quadratic forms (Theorem~7) and the quantitative idempotent theorem of Green and Sanders
 (\texttt{SPECTRAL.md}). The finite claims of the pull request
 about hypothetical $683$-edge subgraphs of $\Q$ are not stated in Lean.
 
@@ -867,14 +1025,14 @@ about hypothetical $683$-edge subgraphs of $\Q$ are not stated in Lean.
 
 This note proves two things. First, it proves the existence of three explicit, pairwise non-isomorphic,
 non-odd-square $C_4$-free subgraphs of $\Q$ with $682$ edges, with the properties stated in
-Theorems~\ref{thm:base} and~\ref{thm:variants}. Second, it proves the three barrier theorems of
-Section~\ref{sec:barriers} (Theorems~\ref{thm:layer}, \ref{thm:transitive} and~\ref{thm:blocks}),
-Lemma~\ref{lem:rank} and Proposition~\ref{prop:bridge}, in every dimension. It does \emph{not} decide whether $\ex(\Q,C_4)$ is $682$ or $683$, and it proves no upper bound on
+Theorems~\ref{thm:base} and~\ref{thm:variants}. Second, it proves the five barrier theorems of
+Section~\ref{sec:barriers} (Theorems~\ref{thm:layer}--\ref{thm:blocks}), Lemma~\ref{lem:rank} and
+Proposition~\ref{prop:bridge}, in every dimension. It does \emph{not} decide whether $\ex(\Q,C_4)$ is $682$ or $683$, and it proves no upper bound on
 $\ex(\Q,C_4)$. It does not settle the asymptotic question of Erd\H{o}s \#86. The barriers concern graphs that are
-close to an alternating-layer seed or to a block Hamming-weight description, or that contain the affine seed of a
-transitive tournament, not general $C_4$-free graphs. Lemma~\ref{lem:rank} is one step of the proof of
-\texttt{PROOF.md}, Theorem~1; that theorem is not claimed. The
-claims listed in Section~\ref{sec:open} and the finite $683$-edge exclusions of pull request \#293 are not claimed.
+close to an alternating-layer seed, to the affine seed of a tournament, to a block-affine seed or to a block
+Hamming-weight description, or that contain the affine seed of a transitive tournament, not general $C_4$-free
+graphs. The claims listed in Section~\ref{sec:open} and the finite $683$-edge exclusions of pull request \#293 are
+not claimed.
 The note does not claim that the graphs of Section~\ref{sec:results} are the first non-odd-square $682$-edge
 examples. It makes no priority claim for the barrier theorems, which come from the research notes of the pull
 request.
