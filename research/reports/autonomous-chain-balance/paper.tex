@@ -12,406 +12,343 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
-\newcommand{\BuildSummary}{On December 9, 2026, all 51 dossier Lean files were freshly compiled from source with the repository pin, after checking for stale dossier module artifacts, using matching cached Mathlib dependencies without rebuilding Mathlib. All 51 builds exited 0. The PR module emitted one unused-variable warning; no placeholder-proof warning occurred. The source scan found zero occurrences of the prohibited tokens \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or an \texttt{axiom} declaration.}
-\newcommand{\AxiomSummary}{Separate imports of the freshly built modules printed axiom dependencies for all 300 public theorem and lemma declarations; all 51 inspection commands exited 0. The twelve declarations listed below depend exactly on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Every other audited declaration uses a subset of these standard axioms (possibly none). The full output is preserved in \texttt{VERIFY-325.md}.}
-\newcommand{\Pred}{\operatorname{Pred}}
-\newcommand{\Succ}{\operatorname{Succ}}
-\newcommand{\card}[1]{\lvert #1\rvert}
-\newcommand{\before}{\mathrel{\prec}}
-\title{Zero- and one-blocker pruning in strict-majority orders}
+\newcommand{\BuildSummary}{All 51 dossier Lean files were freshly compiled with the repository pin, Lean 4.35.0, and cached Mathlib revision \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}, without rebuilding Mathlib. All builds exited 0. An interrupted first batch was completed by four clean retries. The source scan found zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or \texttt{axiom}. Fifteen ordinary linter/deprecation warnings occurred; none was a placeholder-proof warning.}
+\newcommand{\AxiomSummary}{All 51 separate imports of fresh modules also exited 0, printing dependencies for all 300 public theorem declarations. Of these, 65 use no axioms, 33 use only \texttt{propext}, 86 use \texttt{propext} and \texttt{Quot.sound}, and 116 use those two plus \texttt{Classical.choice}. The cutoff theorem above uses \texttt{propext} and \texttt{Quot.sound}; its two numerical companions use no axioms. No nonstandard axiom was found.}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\bal}{\operatorname{bal}}
+\title{One-third balance from a long autonomous chain\\
+\large Written proof and the scope of its Lean arithmetic companion}
 \author{Derek Blair}
 \date{December 9, 2026}
 
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a finite injection argument for two local pruning rules in searches
-for strict counterexamples to the finite-poset $1/3$--$2/3$ conjecture.
-Swapping two ranks sends a suitable set of forward linear extensions
-injectively into reverse extensions. When there is no blocker, or a single
-extreme predecessor or successor blocker, the resulting count inequality
-contradicts the stipulated strict-majority counts. The Lean companion proves
-the legal swap, its involution, the injection bound, and the conditional
-rules for an exact complete roster of legal rank equivalences. The passage
-from a hypothetical counterexample to its majority order and the conversion
-of blocker extrema into the formal hypotheses are written arguments, not
-an end-to-end formalization. We also distinguish exact prefix data from a
-conservative estimate of future blocker minima. These results certify local
-exclusions; they do not establish a new degree-class theorem or resolve the
-unrestricted conjecture.
+Let a finite poset contain an autonomous chain of length $k$, with $m$
+outsiders comparable to the entire chain and at least one outsider
+incomparable with it. We present the dossier's written argument that,
+for $k\ge6$, some chain--outsider pair has balance at least
+$\min\{163/486,\,1-(m+4)/(k+m+1)\}$. In particular,
+$k\ge\max\{6,\lceil(m+10)/2\rceil\}$ suffices for a one-third-balanced
+pair, independently of the number of incomparable outsiders. A
+P\'olya-urn coupling controls the combined outer tails, and a
+binomial-mixture bound controls the central atoms. The associated Lean
+module proves only the final integer cutoff and two exact numerical
+facts. The coupling, mixture representation, and balanced-pair theorem
+are not stated or assembled in Lean. We distinguish these formal
+components from the written theorem and from the wider research dossier.
+The unrestricted finite-poset $1/3$--$2/3$ conjecture remains open;
+no priority claim is made.
 \end{abstract}
 
-\section{Setting and scope}
-For a finite poset $P$, write $x<_P y$ for its strict order. A linear
-extension is a total order respecting $<_P$, chosen uniformly when
-probabilities are discussed. A pair is $1/3$-balanced if the probability
-that one element precedes the other lies in $[1/3,2/3]$. Thus a strict
-counterexample would have, for each incomparable pair, one orientation
-with probability greater than $2/3$ and the reverse with probability less
-than $1/3$.
-
-This note concerns the two structural tests documented in the source
-dossier~\cite{dossier}. Their mathematical content is a local exclusion:
-certain predecessor and successor configurations cannot occur in the
-majority order of such a counterexample. Nothing here asserts that every
-nonchain poset contains one of these configurations. A complete search or
-a separate structural theorem would be needed to make that additional
-step. In particular, the known results on thin posets, including
-Peczarski's work~\cite{peczarski}, are context rather than a new consequence
-claimed by this note.
-
-The formal core is stated for an arbitrary binary relation $r$ on a finite
-vertex set. A legal rank assignment is a bijection
+\section{Statement and scope}
+A linear extension of a finite poset $P$ is sampled uniformly from all
+its linear extensions. Write $x\prec y$ for the event that $x$ precedes
+$y$ in that random order, and set
 \[
- q:V\longrightarrow\{0,1,\ldots,n-1\},\qquad
- r(a,b)\Longrightarrow q(a)<q(b).
+ \bal_P(x,y)=\min\{\Prb(x\prec y),\Prb(y\prec x)\},\qquad
+ \delta(P)=\max_{x\ne y}\bal_P(x,y).
 \]
-For a poset, take $r(a,b)$ to mean $a<_P b$. This representation counts
-each linear extension once. The complete roster of legal assignments is
-denoted by $E$. Completeness and legality are both essential: an arbitrary
-sample of extensions cannot be substituted for $E$ in the rules below.
+A pair is one-third-balanced when its comparison probability belongs
+to $[1/3,2/3]$.
 
-\newpage
-\section{The conditional rank-roster theorem}
-Fix distinct vertices $i,j\in V$ with $\neg r(i,j)$ and $\neg r(j,i)$.
-Let $E$ be exactly the finite set of legal rank bijections, and define
+Let $C=(c_1<_P\cdots<_P c_k)$ be \emph{autonomous}: each element outside
+$C$ is below every member of $C$, above every member, or incomparable
+with every member. Denote these three classes by $D,U,I$, respectively,
+and put
 \[
- F=\{q\in E:q(i)<q(j)\},\qquad
- R=\{q\in E:q(j)<q(i)\}.
+ d=|D|,\qquad u=|U|,\qquad r=|I|,\qquad m=d+u.
 \]
-Injectivity and totality of ranks give
-\begin{equation}\label{eq:partition}
- \card F+\card R=\card E.
+The following is the mathematical claim and written argument of the
+dossier README~\cite{dossier}. Its status is a written theorem, not an
+end-to-end Lean theorem.
+
+\begin{theorem}[Long autonomous chain; written theorem]\label{thm:main}
+Suppose $r>0$ and $k\ge6$. There exist $c\in C$ and $z\in I$ such that
+\begin{equation}\label{eq:quantitative}
+ \bal_P(c,z)\ge
+ \min\left\{\frac{163}{486},\ 1-\frac{m+4}{k+m+1}\right\}.
 \end{equation}
-The Lean rule declarations take this equality as an explicit argument;
-the separately proved \texttt{forward\_reverse\_partition} derives it
-from these definitions and $i\ne j$.
-
-\begin{theorem}[Conditional zero- and one-blocker rules]\label{thm:rules}
-Under the preceding assumptions, suppose
-\begin{equation}\label{eq:reverse}
- 3\card R<\card E.
+Consequently $\delta(P)$ is at least the right-hand side. In particular,
+if
+\begin{equation}\label{eq:threshold}
+ k\ge\max\left\{6,\left\lceil\frac{m+10}{2}\right\rceil\right\},
 \end{equation}
-Each of the following additional sets of hypotheses is impossible.
-\begin{enumerate}
-\item \textbf{No blocker:}
-\[
- \forall a,\ r(a,j)\Longrightarrow r(a,i),\qquad
- \forall b,\ r(i,b)\Longrightarrow r(j,b).
-\]
-\item \textbf{One predecessor blocker:} there is $z\ne i$ such that
-\begin{align*}
- &\forall a,\ r(a,j)\Longrightarrow
-       \bigl(r(a,i)\ \lor\ a=z\ \lor\ r(a,z)\bigr),\\
- &\forall b,\ r(i,b)\Longrightarrow r(j,b).
-\end{align*}
-For the exact event
-\[
- B_{\mathrm{pred}}=\{q\in E:q(i)<q(z)\},
- \qquad 3\card{B_{\mathrm{pred}}}<\card E.
-\]
-\item \textbf{One successor blocker:} there is $z\ne j$ such that
-\begin{align*}
- &\forall a,\ r(a,j)\Longrightarrow r(a,i),\\
- &\forall b,\ r(i,b)\Longrightarrow
-       \bigl(r(j,b)\ \lor\ b=z\ \lor\ r(z,b)\bigr).
-\end{align*}
-For the exact event
-\[
- B_{\mathrm{succ}}=\{q\in E:q(z)<q(j)\},
- \qquad 3\card{B_{\mathrm{succ}}}<\card E.
-\]
-\end{enumerate}
+there is a one-third-balanced pair with one member in each of $C,I$.
+There is no upper bound on $r$ in these assertions.
 \end{theorem}
 
-These are the statements formalized as \texttt{no\_blocker\_rule},
-\texttt{predecessor\_rule}, and \texttt{successor\_rule}. The event bounds
-are hypotheses, not conclusions of the formalization. The written
-majority-order argument in Section~\ref{sec:majority} supplies them in the
-intended poset setting. No probability measure or maximal-element operator
-is hidden in the Lean statement.
+The assumption $r>0$ is essential, including in
+\eqref{eq:quantitative}: a poset consisting of a chain alone has no
+balanced pair. If $r=0$, the autonomous block is an ordinal-sum chain
+block, and any balanced comparison must be supplied by a nonchain
+part outside it. This observation does not give the theorem above
+without its nonempty-incomparable-class hypothesis.
 
-The assumptions do not exploit an empty roster: \eqref{eq:reverse}
-forces $\card E>0$. Moreover, \eqref{eq:partition} and
-\eqref{eq:reverse} imply $3\card F>2\card E$, so the forward majority
-is derived from the actual partition rather than stipulated independently.
-
-\newpage
-\section{Legal swapping and the counting contradiction}
-Define $Tq$ by transposing the ranks of $i$ and $j$:
+\section{A global bound for the outer tails}
+Condition on the complete internal linear-extension orders of $D,I,U$.
+All elements of $D$ precede all of $C$, and all of $C$ precede all of $U$.
+The conditioned $D,C,U$ lists thus form a fixed chain, with
 \[
- (Tq)(i)=q(j),\quad (Tq)(j)=q(i),\quad
- (Tq)(a)=q(a)\quad(a\notin\{i,j\}).
+ B=d+k+u+1=k+m+1
 \]
-In Lean this is \texttt{(Equiv.swap i j).trans q}. It is again a rank
-bijection, and $T(Tq)=q$. Consequently $T$ is injective.
+insertion gaps. Inserting the fixed $I$ list is equivalent to choosing
+a weakly increasing vector of gap indices. Any relation between $D$
+and $I$ points from $D$ to $I$: the opposite direction would make that
+member of $I$ lie below $C$. Dually, relations between $I$ and $U$ point
+from $I$ to $U$.
 
-\begin{lemma}[Legal swap]\label{lem:swap}
-If $q\in F$ and
+The remaining constraints are therefore individual lower and upper
+gap bounds on the $I$ list. Every lower bound is at most the gap after
+all of $D$, and every upper bound is at least the gap before all of $U$.
+Each valid gap vector corresponds to exactly one full extension with
+the specified three internal orders. The conditional law is uniform
+on these valid vectors.
+
+Split the gaps into three regions: the $d+2$ gaps before $c_2$, the
+$u+2$ gaps after $c_{k-1}$, and the $k-3$ central gaps. Let $L,R$ be the
+numbers of inserted $I$ elements in the first two regions, and set
+$S=L+R$. Begin with the uniform law on all weak compositions of $r$
+into $B$ gaps, then condition on validity. Given $L,R$, the regional
+occupancy vectors are independent and uniform at their respective
+sizes. Lower constraints can fail only in the left region, and upper
+constraints only in the right. Thus
 \[
- \forall a,\ r(a,j)\Longrightarrow q(a)<q(i),\qquad
- \forall b,\ r(i,b)\Longrightarrow q(j)<q(b),
+ \Prb(\text{valid}\mid L,R)=\phi(L)\psi(R),
 \]
-then $Tq$ is legal and belongs to $R$.
+where $\phi$ tests lower bounds for the first $L$ names in the fixed
+$I$ list and $\psi$ tests upper bounds for its last $R$ names.
+
+\begin{lemma}[Monotone validity tilt; written component]\label{lem:tilt}
+Both $\phi$ and $\psi$ are nonincreasing. Moreover,
+$w(s)=\E[\phi(L)\psi(R)\mid S=s]$ is nonincreasing in $s$.
 \end{lemma}
 \begin{proof}
-Only order constraints incident to $i$ or $j$ can change. The vertex $j$
-moves earlier, so its incoming constraints are precisely those protected
-by the first hypothesis. The vertex $i$ moves later, so its outgoing
-constraints are protected by the second. Incoming constraints at $i$
-and outgoing constraints at $j$ remain valid because $q(i)<q(j)$.
-There is no constraint in either direction between $i$ and $j$.
-All remaining ranks are unchanged. Finally, $(Tq)(j)<(Tq)(i)$, and
-completeness of $E$ places the legal assignment $Tq$ in $R$.
+For any set of $a$ gaps, start a P\'olya urn with one ball of each gap
+color. After each draw return the drawn ball and add one of the same
+color. At draw count $t$, an occupancy vector $(n_1,\ldots,n_a)$ has
+probability
+\[
+ \frac{t!}{\prod_j n_j!}\,
+ \frac{\prod_j n_j!}{a(a+1)\cdots(a+t-1)}
+ =\frac{1}{\binom{t+a-1}{a-1}},
+\]
+so the occupancy is uniform over weak compositions of $t$.
+
+Couple occupancies at consecutive sizes by appending one draw. In the
+left region, inserting an extra sorted position can only move the
+first $L$ sorted positions earlier. If the larger placement satisfies
+the lower bounds, the previous $L$ positions do too. This makes
+$\phi$ nonincreasing. For the right region, the last $R$ sorted
+positions can only move later; satisfying upper bounds after insertion
+therefore implies that the old positions satisfied them. This proves
+the analogous assertion for $\psi$.
+
+Given $S=s$, the tail multiset is uniform on its $m+4$ gaps. Apply the
+same urn coupling to these combined tail gaps. Both regional counts
+$L,R$ increase weakly with $s$. Since $\phi,\psi$ are nonnegative and
+nonincreasing, their product decreases along the coupling. Taking
+expectations proves the claim about $w$.
 \end{proof}
 
-More generally, let $B$ be any exceptional set of assignments such that
-every $q\in F\setminus B$ has a legal swap. Lemma~\ref{lem:swap} and
-the involution give the exact finite injection bound
-\begin{equation}\label{eq:injection}
- \card{F\setminus B}\leq\card R.
+Conditioning on validity tilts the unrestricted law of $S$ by $w(S)$.
+For any increasing function $h$, opposite monotonicity gives
+$\E[h(S)w(S)]\le\E[h(S)]\E[w(S)]$. One can see this directly by taking
+an independent copy $S'$: the product
+$(h(S)-h(S'))(w(S)-w(S'))$ is nonpositive. The validity event has
+positive probability for the internal orders under consideration, so
+dividing by $\E[w(S)]$ is legitimate. In particular the conditioned
+mean of $S$ is no larger than its unrestricted mean. Exchangeability
+of the $B$ gap occupancies gives that latter mean as
+$r(m+4)/(k+m+1)$.
+
+The bound is independent of the internal orders on which we conditioned.
+Averaging over them yields
+\begin{equation}\label{eq:tail}
+ \sum_{z\in I}\bigl[\Prb(z\prec c_2)+\Prb(c_{k-1}\prec z)\bigr]
+ \le \frac{r(m+4)}{k+m+1}.
 \end{equation}
-This is the content of \texttt{swap\_count\_bound}. If
-$3\card B<\card E$, the partition yields
+No positive-association theorem is needed for this tail comparison.
+
+\section{Central atoms and the balanced pair}
+Because $r>0$, \eqref{eq:tail} supplies $z\in I$ with
+\begin{equation}\label{eq:chosen}
+ \Prb(z\prec c_2)+\Prb(c_{k-1}\prec z)\le q,
+ \qquad q=\frac{m+4}{k+m+1}.
+\end{equation}
+If the first probability is at least $1/2$, it is also at most $q$;
+hence the balance of $(z,c_2)$ is at least $1-q$. The second probability
+gives the same conclusion for $(c_{k-1},z)$ when it is at least $1/2$.
+
+Otherwise put $q_j=\Prb(z\prec c_j)$. The sequence $q_j$ is
+nondecreasing, with $q_2<1/2<q_{k-1}$. A comparison of probability
+exactly $1/2$ already suffices. In the remaining case there is
+$2\le i\le k-2$ such that $q_i<1/2<q_{i+1}$. Let $J$ be the number of
+$C$ labels preceding $z$. Then
 \[
- \card{F\setminus B}
- =\card F-\card{F\cap B}
- \geq\card F-\card B
- >\tfrac13\card E
- >\card R,
+ q_{i+1}-q_i=\Prb(J=i),\qquad
+ \bal_P(z,c_i)+\bal_P(z,c_{i+1})=1-\Prb(J=i).
 \]
-contradicting \eqref{eq:injection}. The subtraction display is an ordinary
-integer count identity; the Lean proof uses the equivalent addition
-identity and integer inequalities.
+It remains to bound the interior atom.
 
-\begin{proof}[Proof of Theorem~\ref{thm:rules}]
-With no blocker, legality of $q$ and the two containment hypotheses
-imply the conditions of Lemma~\ref{lem:swap} for every $q\in F$.
-Take $B=\varnothing$; its strict bound follows from $\card E>0$.
+\begin{lemma}[Interior atom bound; written component]\label{lem:atom}
+If $k\ge6$ and $2\le i\le k-2$, then
+$\Prb(J=i)\le80/243$.
+\end{lemma}
+\begin{proof}
+Condition on the full linear-extension order of the elements outside
+$C$. The allowed insertion gaps for the chain $C$ form a consecutive
+interval between the last $D$ element and the first $U$ element,
+with the natural endpoint conventions if either class is empty.
+The occupancy of the $k$ ordered chain labels in those gaps is a
+uniform weak composition. Equivalently, choose uniform Dirichlet
+weights on the gaps and then take $k$ independent gap draws with those
+weights: the multinomial coefficient and the Dirichlet factorial
+factors cancel to make the composition probabilities equal.
 
-For a predecessor blocker, $q\in F\setminus B_{\mathrm{pred}}$ implies
-$q(z)<q(i)$, using $z\ne i$ and distinct ranks. If $r(a,j)$, the three
-alternatives in the theorem give, respectively,
-$q(a)<q(i)$, $q(a)=q(z)<q(i)$, or $q(a)<q(z)<q(i)$.
-The successor containment gives the other legal-swap condition.
-Apply \eqref{eq:injection} with $B=B_{\mathrm{pred}}$.
+The sum $p$ of gap weights on the side before $z$ gives, conditionally,
+$J\sim\operatorname{Binomial}(k,p)$. If $z$ lies outside the allowed
+gap interval then $J$ is an endpoint value, which contributes nothing
+to an interior atom. Thus the unconditional law is a mixture of these
+binomial laws, including possible endpoint degeneracies.
 
-For a successor blocker, being outside $B_{\mathrm{succ}}$ implies
-$q(j)<q(z)$. The three successor alternatives give $q(j)<q(b)$,
-while predecessor containment gives $q(a)<q(i)$. Apply the same count
-argument with $B=B_{\mathrm{succ}}$.
+For each $p\in[0,1]$,
+\[
+ \Prb(\operatorname{Binomial}(k,p)=i)
+ \le M(i,k-i),\quad
+ M(a,b)=\binom{a+b}{a}
+ \left(\frac{a}{a+b}\right)^a
+ \left(\frac{b}{a+b}\right)^b.
+\]
+For positive integers $a,b$,
+\[
+ \frac{M(a+1,b)}{M(a,b)}
+ =\frac{(1+1/a)^a}{(1+1/(a+b))^{a+b}}<1.
+\]
+Here $(1+1/t)^t$ increases with $t>0$; for example its logarithmic
+derivative is $\log(1+1/t)-1/(t+1)>0$. Symmetry gives monotonicity in
+$b$ as well. For $a,b\ge2$ and $a+b\ge6$, the maximum is therefore
+attained among $(2,4),(3,3),(4,2)$, giving
+\[
+ \max\{M(2,4),M(3,3)\}
+ =\max\left\{\frac{80}{243},\frac5{16}\right\}
+ =\frac{80}{243}.
+\]
+Mixing preserves this bound.
 \end{proof}
 
-\newpage
-\section{Written reduction from majority orders}\label{sec:majority}
-This section explains the intended poset application. Its reductions are
-not proved by the conditional Lean declarations.
-
-\textbf{Majority order.}
-In a hypothetical strict counterexample, orient each incomparable pair
-in its probability-greater-than-$2/3$ direction and orient comparable
-pairs by the poset order. Every oriented edge fails in fewer than one
-third of the linear extensions; a comparable edge never fails. A directed
-triangle would force every linear extension to fail at least one of its
-three edges. The union bound would then give
-$1\leq$ the sum of three failure probabilities $<1$, a contradiction.
-A tournament without a directed triangle is transitive. Thus its vertices
-can be labelled in majority order, which is also a natural labelling of
-the poset.
-
-For incomparable labels $i<j$, set
+At least one neighboring pair consequently has balance at least
 \[
- A=\Pred(j)\setminus\Pred(i),\qquad
- C=\Succ(i)\setminus\Succ(j),
+ \frac{1-80/243}{2}=\frac{163}{486}.
 \]
-where predecessor and successor sets use the strict poset order. We use
-$C$ for the successor blocker set to distinguish it from the exceptional
-event $B$ in the counting proof.
-
-\textbf{Zero blockers.}
-If $A=C=\varnothing$, the two containment hypotheses in the no-blocker
-rule hold. The majority orientation of $i,j$ supplies
-$3\card R<\card E$, contradicting Theorem~\ref{thm:rules}.
-Adjacency of the labels is not required.
-
-\textbf{One extreme blocker.}
-Assume now that $j=i+1$ and that
+Together with the outer-tail case, this proves
+\eqref{eq:quantitative} by the written argument. Finally,
+$m+10\le2k$ implies
 \[
- \card{\max_P A}+\card{\min_P C}\leq1.
+ 3(m+4)\le2(k+m+1),\qquad
+ 1-\frac{m+4}{k+m+1}\ge\frac13,
 \]
-Every nonempty finite poset has a maximal and a minimal element, so
-either both sets are empty, or exactly one is nonempty and has a unique
-relevant extremum.
+and $163/486>1/3$. This proves the sufficient threshold
+\eqref{eq:threshold}. The arithmetic implication is exactly the part
+isolated in the Lean companion; the probabilistic steps above are not
+thereby formalized.
 
-Suppose $C=\varnothing$ and $A$ has unique maximum $z$. Every member of
-$A$ equals $z$ or lies below it: from any element, ascend within the finite
-induced poset to a maximal element, necessarily $z$. This gives the
-predecessor alternatives in Theorem~\ref{thm:rules}. As $z<_Pj$, its
-majority label precedes $j$; it is not $i$ since $i,j$ are incomparable.
-Adjacency therefore places $z$ before $i$ in majority order.
-Furthermore $z$ is incomparable with $i$: $z<_Pi$ contradicts $z\in A$,
-whereas $i<_Pz<_Pj$ contradicts incomparability of $i,j$. Consequently
-$\Pr(i\text{ precedes }z)<1/3$, which is exactly the required bound
-on $B_{\mathrm{pred}}$.
-
-Dually, if $A=\varnothing$ and $C$ has unique minimum $z$, every member
-of $C$ equals $z$ or lies above it. Since $i<_Pz$ and $z\ne j$,
-adjacency places $z$ after $j$ in majority order. The vertex $z$ is
-incomparable with $j$: $j<_Pz$ contradicts $z\in C$, and $z<_Pj$
-would imply $i<_Pj$. Thus
-$\Pr(z\text{ precedes }j)<1/3$, supplying the successor-event bound.
-
-This proves the written local structural exclusion. Adjacency is needed
-for the locations of $z$ in the majority order, and hence for the
-exceptional-event estimates. The formal count theorem alone does not
-justify dropping it from the structural application.
-
-\newpage
-\section{Prefix interpretation and a conservative estimate}
-The search stores forward incomparability masks for a naturally labelled
-prefix of length $m$. Suppose the incomparability degree is at most $D$.
-If $i<j$ are incomparable, every intervening vertex is incomparable with
-at least one endpoint; otherwise natural labelling and transitivity give
-$i<_Pj$. Each endpoint has at most $D-1$ incomparable neighbours other
-than the other endpoint. Hence $j-i-1\leq2D-2$, or
+\section{An outside witness need not persist}
+Let $P_k$ be the disjoint union of the chains
+$d_0<c_1<\cdots<c_k$ and $z_1<z_2<z_3<z_4$.
+The subchain $C=(c_1<\cdots<c_k)$ is autonomous. There are
+$\binom{k+5}{k+1}$ linear extensions, all binary shuffles of these
+chains. The event $d_0\prec z_2$ fails exactly when the first two
+shuffle positions both belong to the $z$ chain. Hence
 \[
- j-i\leq b:=2D-1.
+ \Prb(d_0\prec z_2)=
+ 1-\frac{\binom{k+3}{k+1}}{\binom{k+5}{k+1}}.
 \]
-Thus pairs farther apart than $b$ are forced comparable in label order.
+At $k=1$ this probability is $9/15=3/5$ and lies strictly inside the
+balance interval. At $k=2$ it is $25/35=5/7>2/3$. A one-step expansion
+of the autonomous block can therefore destroy a specified balanced
+outside witness. It does not show that balanced-pair \emph{existence}
+is destroyed, nor refute the unrestricted conjecture. In particular
+these examples do not satisfy the long-chain hypothesis $k\ge6$.
 
-For $i,j$ already in the prefix, their masks determine the sets $A,C$:
-predecessors occur before $j$, and the successor difference is determined
-by the masks of $i,j$. No label later than $j+b$ belongs to $C$, since
-it is comparable to both endpoints. If a mask requires an incomparable
-future vertex that never appears, there is no valid completion satisfying
-that mask.
+The Lean numerical certificate below verifies the displayed balance
+inequalities for the two rational numbers. It does not enumerate the
+shuffles or identify their counts with these probabilities.
 
-The implementation evaluates a comparison by
-\[
- \operatorname{cmp}(x,y)\iff x<y\ \text{ and }\
- \bigl(y-x>b\ \text{ or }\
-       (x<m\text{ and the stored incomparability bit is zero})\bigr).
-\]
-This is exact when the earlier vertex is in the prefix. It can omit a
-true comparison between two future vertices at distance at most $b$.
-Consequently, while maximal elements of $A$ are known exactly, the
-computed minimal elements of $C$ need not equal its actual minima in a
-completion.
+\section{Lean verification and the formalization boundary}\label{sec:lean}
+The source \texttt{AutonomousChainArithmetic.lean}~\cite{leanfile} contains
+exactly the following three theorem declarations in namespace
+\texttt{MathProofs.Research.AutonomousChain}:
+\begin{small}
+\begin{verbatim}
+theorem aggregate_tail_cutoff (k m : Nat) (h : m + 10 <= 2*k) :
+    3*(m+4) <= 2*(k+m+1) := by omega
+theorem next_atom_below_third : 3 * 80 < (243 : Nat) := by decide
+theorem contraction_changes_witness :
+    15 <= 3*9 /\ 3*9 <= 2*15 /\ 2*35 < 3*25 := by decide
+\end{verbatim}
+\end{small}
+The display transliterates the non-strict inequality and conjunction
+symbols into ASCII; it is a typeset transcription, not a separately
+compiled source file. These statements quantify only over natural
+numbers, not posets, extensions, probability distributions, or pairs.
+The cutoff hypothesis is the intended numerical length assumption;
+it does not assume the desired balanced pair. The second declaration
+checks $80/243<1/3$, while the third checks that $9/15$ is within the
+balance interval and $25/35$ exceeds its upper endpoint. Strict
+interiority of the first fraction and the combinatorial count formulas
+are written calculations, not part of that third statement.
 
-The correct safety argument is an implication. Every comparison recorded
-by $\operatorname{cmp}$ holds in every valid completion. Therefore every
-actual minimal element of $C$ is also a computed minimal element:
-\[
- \min_P C\ \subseteq\ \min_{\operatorname{cmp}} C.
-\]
-It follows that
-\[
- \card{\max_{\operatorname{cmp}}A}
-   +\card{\min_{\operatorname{cmp}}C}\leq1
- \quad\Longrightarrow\quad
- \card{\max_PA}+\card{\min_PC}\leq1.
-\]
-Thus missing future comparisons can cause a missed pruning opportunity,
-but cannot invalidate an accepted application of this local rule.
+\BuildSummary
 
-\textbf{Example.}
-Take $D=3$, $b=5$ and prefix masks $[1,3]$. The completion $[1,3,0,0]$
-represents the chain $0<_P2<_P3$ together with isolated vertex $1$.
-For $i=0,j=1$, one has $A=\varnothing$ and $C=\{2,3\}$.
-Both 2 and 3 are future vertices, so the prefix computes
-$\operatorname{cmp}(2,3)=\mathrm{false}$ and reports two minima;
-the actual minimum set is $\{2\}$. This example concerns valid poset
-completions of the stored masks; it is not a strict-majority counterexample.
-It corrects the source note's assertion of exact extrema for every
-completion~\cite{dossier} while preserving the conservative pruning
-argument.
+\AxiomSummary
 
-These are written observations about the prefix representation. Neither
-JavaScript execution nor the complete search-tree coverage has been
-certified by the Lean module considered here.
+The repository toolchain and dependency pins, exact commands, exit codes,
+source-scan results, full axiom output, and rendered-PDF measurements
+are recorded in \texttt{VERIFY-262.md}. These are fresh verification
+results for the checked-out head, not a reuse of a preceding dossier
+audit. The three declarations above are a faithful arithmetic
+\emph{component} of Theorem~\ref{thm:main}; they are much weaker than
+that theorem itself.
 
-\newpage
-\section{Lean verification and limitations}
-The companion file, \texttt{MajorityStructuralPruning.lean}, belongs to
-the dossier \nolinkurl{research/reports/autonomous-chain-balance/}.
-Verification used the repository toolchain pin Lean 4.35.0 and these
-exact source revisions:
-\begin{center}
-\small
-\begin{tabular}{ll}
-PR head & \texttt{bc82058a153051ce37d0de5a6287b95d6025a8da}\\
-Mathlib & \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}
-\end{tabular}
-\end{center}
-The dossier's earlier
-statement about a Lean 4.34.1 replay is historical and does not substitute
-for verification at this pin.
+To obtain an end-to-end formalization, one would still have to define
+uniform finite-poset extensions and autonomous chains; prove the
+conditioned insertion-vector bijections; formalize the urn coupling,
+monotone validity tilt and averaging in \eqref{eq:tail}; identify the
+binomial mixture and prove Lemma~\ref{lem:atom}; then extract and
+assemble the balanced pair with the stated quantifiers. None of these
+bridges is supplied by a theorem named only for its final arithmetic
+consequence. Accordingly, the headline verified-proof-plus-PDF bar
+fails on its Lean-proof requirement, even if every existing component
+build and axiom check succeeds.
 
-\textbf{Build evidence.} \BuildSummary
+The broader dossier contains 51 Lean files with arithmetic implications,
+finite fixtures, and general component lemmas. For example,
+\texttt{MinimalFacetOdds.lean} proves finite-box swap injections and
+counting inequalities, but the full identification with weak order maps
+and the leading-term poset count remain written steps.
+\texttt{MajorityStructuralPruning.lean} proves legal rank swaps,
+injection counts, and conditional zero- and one-blocker rules for an
+exact roster of legal ranks. The majority-tournament reduction and
+conversion from blocker extrema to those formal hypotheses remain
+written arguments. Building those files does not fill the autonomous-chain
+gap or certify the entire prefix search. The dossier's bounded exact
+replays likewise complement the written proof without establishing all
+finite-poset instances by enumeration.
 
-\textbf{Axiom evidence.} \AxiomSummary
-
-The twelve declarations in namespace \texttt{MajorityStructural} form
-the following proof chain. Axiom checks for these declarations audit the
-formal statements actually present, including their explicit hypotheses.
-\begin{center}
-\small
-\begin{tabular}{ll}
-\textbf{Declaration} & \textbf{Role}\\[3pt]
-\texttt{blocker\_contradiction} & Abstract count contradiction\\
-\texttt{no\_blocker\_contradiction} & Empty-exception arithmetic\\
-\texttt{swap\_legal} & Preservation of legal ranks\\
-\texttt{swap\_rank\_involution} & Applying the swap twice\\
-\texttt{one\_pred\_blocker\_swap} & Predecessor-event specialization\\
-\texttt{one\_succ\_blocker\_swap} & Successor-event specialization\\
-\texttt{swap\_count\_bound} & Finite injection inequality\\
-\texttt{strict\_counterexample\_blocker\_impossible}
- & Roster count contradiction\\
-\texttt{predecessor\_rule} & First one-blocker rule\\
-\texttt{successor\_rule} & Dual one-blocker rule\\
-\texttt{no\_blocker\_rule} & Zero-blocker rule\\
-\texttt{forward\_reverse\_partition} & Exhaustive rank-event partition
-\end{tabular}
-\end{center}
-
-The formal results establish the conditional rank-roster theorem, not
-the unrestricted conjecture. In particular, this paper does not promote
-the dossier README's broader autonomous-chain balance claim to an
-end-to-end Lean theorem. That README itself distinguishes its written
-coupling argument from the arithmetic companion. Other finite fixtures,
-arithmetic results and conditional lemmas in the dossier retain their own
-scopes even when their files compile successfully.
-The README also cites the recent preprint of Aires, Chan, Pak and
-Panova~\cite{aires}; its results are not premises of the local swap proof.
-
-The record \texttt{VERIFY-325.md}, alongside this paper, supplies the
-per-file build commands and exit codes, prohibited-proof scans, complete
-axiom output, and PDF integrity checks. It is the audit record for this
-verification run. No priority claim or new solved-problem claim is made.
-
-\begingroup
-\raggedright
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{dossier}
-Derek Blair,
-\emph{Structural pruning rules for the coupled suffix-cone search},
-\texttt{MajorityStructuralPruning.md} and
-\texttt{MajorityStructuralPruning.lean},
-\texttt{math-proofs} repository, research dossier
-\texttt{autonomous-chain-balance}, source head \texttt{bc82058a},
-examined December 9, 2026.
+Derek Blair, \emph{Elimination of long autonomous chain modules by a
+global tail coupling}, research dossier README, Math Proofs repository,
+checked-out revision
+\texttt{c1bdf74badf05e9a9e1ae10f25b59b9b608cd218}, December 9, 2026.
+\href{https://github.com/derekblair/math-proofs/blob/c1bdf74badf05e9a9e1ae10f25b59b9b608cd218/research/reports/autonomous-chain-balance/README.md}{Versioned source}.
 
-\bibitem{peczarski}
-Marcin Peczarski,
-\emph{The Gold Partition Conjecture for 6-Thin Posets},
-Order \textbf{25} (2008), 91--103.
-\href{https://doi.org/10.1007/s11083-008-9081-9}{doi:10.1007/s11083-008-9081-9}.
-
-\bibitem{aires}
-Max Aires, Swee Hong Chan, Igor Pak and Greta Panova,
-\emph{Breaking the Infinite Barrier in the 1/3--2/3 Conjecture},
-arXiv:2609.30888v2 (2026).
-\url{https://arxiv.org/abs/2609.30888v2}.
+\bibitem{leanfile}
+Derek Blair, \emph{AutonomousChainArithmetic.lean}, same dossier and
+revision. Three numerical Lean declarations and their axiom queries.
+\href{https://github.com/derekblair/math-proofs/blob/c1bdf74badf05e9a9e1ae10f25b59b9b608cd218/research/reports/autonomous-chain-balance/AutonomousChainArithmetic.lean}{Versioned source}.
 \end{thebibliography}
-\endgroup
 \end{document}
