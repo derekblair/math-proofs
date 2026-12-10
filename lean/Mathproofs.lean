@@ -51,6 +51,8 @@ import MathProofs.ErdosGyarfas.TorusHNF
 import MathProofs.ErdosGyarfas.TorusPatch
 import MathProofs.ErdosGyarfas.TorusWrap
 import MathProofs.ErdosGyarfas.Doubling
+-- Nested threshold site frontier of PR #137: exact capsule/site optimum for four domains
+import MathProofs.NestedThreshold
 
 import Mathproofs.JacobiStirling
 
