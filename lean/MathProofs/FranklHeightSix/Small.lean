@@ -9,6 +9,12 @@ puts `x` in a strict majority; for `E = {x, y}` it puts `x` or `y` in one (inclu
 So every member of a counterexample has at least three points (PR #138, `EXCLUDE-FLOOR.md`,
 "No F member has size one or two"; the doubleton case is the dossier's
 `ShortSetMajority.doubleton_majority`).
+
+Adding the empty set to a counterexample keeps it union-closed and leaves no point in half of the
+members (`Counterexample.insert_empty`). So the cited theorems for union-closed families apply:
+the Vučković–Živković theorem gives `n ≥ 13` (`Counterexample.thirteen_le_ground`) and Vaughan's
+three-sets theorem puts each point in at most two three-element members
+(`Counterexample.card_triples_le_two`).
 -/
 
 namespace FranklHeightSix
@@ -99,31 +105,54 @@ theorem Counterexample.eight_le_ground (H5 : HeightFive) {F : Finset (Finset ℕ
   have h5 : HeightLE F 5 := fun C hC hch => (hF.heightLE_ground C hC hch).trans (by omega)
   exact H5 F ⟨hF.nonempty, hF.members, hF.closed, h5, hF.noMajority⟩
 
-/-- Under the Vučković–Živković theorem, a counterexample over `ℕ` has a universe of at least
-thirteen points: adding the empty set gives a union-closed family on the same universe in which
-no point lies in half of the members (`s4/EXCLUDE-S4.md`, "applied after adding the empty set"). -/
-theorem Counterexample.thirteen_le_ground (VZ : FranklTwelve) {F : Finset (Finset ℕ)}
-    (hF : Counterexample h F) : 13 ≤ (ground F).card := by
-  by_contra hlt
-  have h0 : (∅ : Finset ℕ) ∉ F := fun h0 => (hF.members ∅ h0).ne_empty rfl
-  have hcl : UnionClosed (insert ∅ F) := by
-    intro A hA B hB
+/-- Adding the empty set to a counterexample gives a union-closed family on the same universe in
+which no point lies in half of the members. -/
+theorem Counterexample.insert_empty (hF : Counterexample h F) :
+    UnionClosed (insert ∅ F) ∧ ground (insert ∅ F) = ground F ∧
+      ∀ x, ¬ (insert ∅ F).card ≤ 2 * freq (insert ∅ F) x := by
+  have h0 : (∅ : Finset α) ∉ F := fun h0 => (hF.members ∅ h0).ne_empty rfl
+  refine ⟨?_, by simp [ground], fun x hx => ?_⟩
+  · intro A hA B hB
     rw [mem_insert] at hA hB
     rcases hA with rfl | hA <;> rcases hB with rfl | hB
     · simp
     · rw [empty_union]; exact mem_insert_of_mem hB
     · rw [union_empty]; exact mem_insert_of_mem hA
     · exact mem_insert_of_mem (hF.closed A hA B hB)
-  have hg : ground (insert ∅ F) = ground F := by simp [ground]
+  · have hfx : freq (insert ∅ F) x = freq F x := by
+      unfold freq
+      rw [filter_insert]
+      simp
+    rw [card_insert_of_notMem h0, hfx] at hx
+    have := hF.noMajority x
+    omega
+
+/-- Under the Vučković–Živković theorem, a counterexample over `ℕ` has a universe of at least
+thirteen points: adding the empty set gives a union-closed family on the same universe in which
+no point lies in half of the members (`s4/EXCLUDE-S4.md`, "applied after adding the empty set"). -/
+theorem Counterexample.thirteen_le_ground (VZ : FranklTwelve) {F : Finset (Finset ℕ)}
+    (hF : Counterexample h F) : 13 ≤ (ground F).card := by
+  by_contra hlt
+  obtain ⟨hcl, hg, hno⟩ := hF.insert_empty
   obtain ⟨A, hA⟩ := hF.nonempty
   obtain ⟨x, hx⟩ := VZ (insert ∅ F) hcl ⟨A, mem_insert_of_mem hA, hF.members A hA⟩
     (by rw [hg]; omega)
-  have hfx : freq (insert ∅ F) x = freq F x := by
-    unfold freq
-    rw [filter_insert]
-    simp
-  rw [card_insert_of_notMem h0, hfx] at hx
-  have := hF.noMajority x
-  omega
+  exact hno x hx
+
+/-- Under Vaughan's three-sets theorem, each point of a counterexample over `ℕ` lies in at most two
+of its three-element members: three of them would give, after adding the empty set, a point in
+half of the members (`s4/ONE-EXCEPTION.md`: "the published Vaughan theorem limits each point to at
+most two triples"). -/
+theorem Counterexample.card_triples_le_two (VT : VaughanThree) {F : Finset (Finset ℕ)}
+    (hF : Counterexample h F) (a : ℕ) : (F.filter (fun A => A.card = 3 ∧ a ∈ A)).card ≤ 2 := by
+  by_contra hlt
+  obtain ⟨A, hA, B, hB, C, hC, hAB, hAC, hBC⟩ := two_lt_card.1 (not_le.1 hlt)
+  obtain ⟨hAF, hA3, haA⟩ := mem_filter.1 hA
+  obtain ⟨hBF, hB3, haB⟩ := mem_filter.1 hB
+  obtain ⟨hCF, hC3, haC⟩ := mem_filter.1 hC
+  obtain ⟨hcl, -, hno⟩ := hF.insert_empty
+  obtain ⟨x, hx⟩ := VT (insert ∅ F) hcl a A (mem_insert_of_mem hAF) B (mem_insert_of_mem hBF) C
+    (mem_insert_of_mem hCF) hAB hAC hBC hA3 hB3 hC3 haA haB haC
+  exact hno x hx
 
 end FranklHeightSix

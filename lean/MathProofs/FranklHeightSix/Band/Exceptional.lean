@@ -16,8 +16,9 @@ are the staircase and one more member `E`, which misses a set `B` of `b ≥ 3` p
 * **Averaging** (`Exceptional.sum_bounds`), over the fibres trimmed of `C_y` and `C_x`, with
   `u'`, `v'` their members inside `E`: `R W_t + 2u'v' ≤ b u'v' + 2R² + Rb` and
   `R W + 2u'v' ≤ 2R²`.
-* **A member of `F10` inside `E`** (`Exceptional.exists_inside`), from the first bound and the
-  low weight `W_t ≥ 3n + 4`, for `k ≤ 3`.
+* **A member of `F10` inside `E`** (`Exceptional.exists_inside_of_weight`), from the first bound
+  whenever `W_t > 2R + b`: for `k ≤ 3` by the low weight `W_t ≥ 3n + 4`
+  (`Exceptional.exists_inside`), for `k = 4` by Vaughan's weight bound (`SixthBand.lean`).
 * **`D00` has height two** (`Exceptional.heightLE_D00`): a chain `G1 ⊂ G2 ⊂ G3` extends by
   `G3 ∪ X₀ ⊂ E ⊂ C_a ⊂ U`. So `d ≤ n - b - 1` and its weight is at least `(d - 1)²`. It follows
   that `C_y, C_x ⊄ E`, so `u' = u` and `v' = v`.
@@ -32,10 +33,12 @@ are the staircase and one more member `E`, which misses a set `B` of `b ≥ 3` p
   point, and then the two rectangle sides have height two (`u + v ≤ n - b`) and `d ≤ 1`; or every
   `C_a` misses only `a` (`κ = 1`).
 
-`Exceptional.bounds` collects these facts as integer inequalities (`ExceptionalBounds`). The
-arithmetic that ends the case depends on the band: `hard_case_absurd` for `k = 1`
-(`ThirdBand.lean`), `fourth_case_absurd` for `k = 2` (`FourthBand.lean`) and `fifth_case_absurd`
-for `k = 3` and `n ≥ 13` (`FifthBand.lean`).
+`Exceptional.bounds_of_inside` collects these facts as integer inequalities (`ExceptionalBounds`),
+given a member of `F10` inside `E`; `Exceptional.bounds` supplies one for `k ≤ 3`. The arithmetic
+that ends the case depends on the band: `hard_case_absurd` for `k = 1` (`ThirdBand.lean`),
+`fourth_case_absurd` for `k = 2` (`FourthBand.lean`), `fifth_case_absurd` for `k = 3` and
+`n ≥ 13` (`FifthBand.lean`), and `sixth_case_absurd` for `k = 4`, `n ≥ 13` and Vaughan's weight
+bound (`SixthBand.lean`).
 -/
 
 namespace FranklHeightSix
@@ -345,26 +348,34 @@ theorem sum_bounds (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {R : ℕ}
   rw [Finset.sdiff_self, card_empty, mul_zero, zero_add] at s2
   exact ⟨by omega, by omega⟩
 
-/-- Some member of `F10` lies inside `E` when `k ≤ 3`: otherwise the averaged bound gives
-`W_t ≤ 2R + b ≤ 3n + 2k - 4`, below the low weight `W_t ≥ 3n + 4`. -/
-theorem exists_inside (he : Exceptional F x y E k) (hF : IsMinimum 6 F) (hk : k ≤ 3) :
+/-- Some member of `F10` lies inside `E` when `F00` is heavy, `W_t > 2R + b`: otherwise the
+averaged bound gives `W_t ≤ 2R + b`. -/
+theorem exists_inside_of_weight (he : Exceptional F x y E k) (hF : IsMinimum 6 F)
+    (hW : 2 * ((ground F).card + k - 1) + (ground F \ E).card < ∑ z ∈ ground F, freq F₀₀ z) :
     ∃ X₀ ∈ F₁₀, X₀ ⊆ E := by
   obtain ⟨hs1, -⟩ := he.sum_bounds hF (R := (ground F).card + k - 1) (by have := he.eight_le; omega)
-  have hgt := hF.cell00_weight_gt (x := x) (y := y) (by rw [he.c00]; have := he.eight_le; omega)
-  rw [he.c00] at hgt
   by_contra hno
   have h0 : ((P₁₀).filter (fun A => A ⊆ E)).card = 0 := by
     rw [card_eq_zero, filter_eq_empty_iff]
     intro X hX hXE
     exact hno ⟨X, mem_of_mem_erase hX, hXE⟩
   simp only [h0, zero_mul, add_zero, zero_add] at hs1
-  have hE2 : (ground F \ E).card + 2 ≤ (ground F).card := by
-    have := he.card_E; have := he.two_le_card_E; omega
   have := he.eight_le
   have hle : ∑ z ∈ ground F, freq F₀₀ z ≤
       2 * ((ground F).card + k - 1) + (ground F \ E).card := by
     refine Nat.le_of_mul_le_mul_left (c := (ground F).card + k - 1) ?_ (by omega)
     linarith
+  omega
+
+/-- Some member of `F10` lies inside `E` when `k ≤ 3`: `2R + b ≤ 3n + 2k - 4` is below the low
+weight `W_t ≥ 3n + 4`. -/
+theorem exists_inside (he : Exceptional F x y E k) (hF : IsMinimum 6 F) (hk : k ≤ 3) :
+    ∃ X₀ ∈ F₁₀, X₀ ⊆ E := by
+  refine he.exists_inside_of_weight hF ?_
+  have hgt := hF.cell00_weight_gt (x := x) (y := y) (by rw [he.c00]; have := he.eight_le; omega)
+  rw [he.c00] at hgt
+  have hE2 : (ground F \ E).card + 2 ≤ (ground F).card := by
+    have := he.card_E; have := he.two_le_card_E; omega
   omega
 
 /-! ### Members inside `E` -/
@@ -737,14 +748,17 @@ theorem trace_weight (he : Exceptional F x y E k) (hF : IsMinimum h F) {κ : ℕ
   have h2 := sum_sdiff (f := freq F₀₀) he.E_subset
   omega
 
-/-- **The exceptional case in integers.** For `k ≤ 3` the structural lemmas give the facts
-`ExceptionalBounds` with `R = n + k - 1`. -/
-theorem bounds (he : Exceptional F x y E k) (hF : IsMinimum 6 F) (hk : k ≤ 3) {R : ℕ}
-    (hR : R + 1 = (ground F).card + k) :
-    ∃ d u v W Wt T, ExceptionalBounds (ground F).card R (ground F \ E).card d u v W Wt T := by
+/-- **The exceptional case in integers**, given a member `X₀ ∈ F10` inside `E`: the structural
+lemmas give the facts `ExceptionalBounds` with `R = n + k - 1`, for the trace `W` of `F00` on `E`,
+its total size `W_t` and the number `T` of members of `F10 ∪ F01 ∪ F00` not inside `E`. -/
+theorem bounds_of_inside (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {X₀ : Finset α}
+    (hX₀ : X₀ ∈ F₁₀) (hX₀E : X₀ ⊆ E) {R : ℕ} (hR : R + 1 = (ground F).card + k) :
+    ExceptionalBounds (ground F).card R (ground F \ E).card (D₀₀).card (R₁₀).card (R₀₁).card
+      (∑ z ∈ E, freq F₀₀ z) (∑ z ∈ ground F, freq F₀₀ z)
+      (((F₁₀).filter (fun G => ¬ G ⊆ E)).card + ((F₀₁).filter (fun G => ¬ G ⊆ E)).card +
+        ((F₀₀).filter (fun G => ¬ G ⊆ E)).card) := by
   have h8 := he.eight_le
   have hb3 := he.three_le
-  obtain ⟨X₀, hX₀, hX₀E⟩ := he.exists_inside hF hk
   obtain ⟨hX₀F, hxX₀, hyX₀⟩ := mem_filter.1 hX₀
   -- `D00` has height two
   obtain ⟨a, ha⟩ : (ground F \ E).Nonempty := by rw [← card_pos]; omega
@@ -811,10 +825,7 @@ theorem bounds (he : Exceptional F x y E k) (hF : IsMinimum 6 F) (hk : k ≤ 3) 
   have hR3 : (ground F).card + 2 + k = R + 3 := by omega
   rw [hR3] at hinc
   rw [show ((F₀₀).filter (fun G => ¬ G ⊆ E)).card = (ground F).card - (D₀₀).card by omega] at htr
-  refine ⟨(D₀₀).card, (R₁₀).card, (R₀₁).card, ∑ z ∈ E, freq F₀₀ z, ∑ z ∈ ground F, freq F₀₀ z,
-    ((F₁₀).filter (fun G => ¬ G ⊆ E)).card + ((F₀₁).filter (fun G => ¬ G ⊆ E)).card +
-      ((F₀₀).filter (fun G => ¬ G ⊆ E)).card,
-    h8, hb3, hd, hu, hv, hs1, hgt, hs2, hq2, hq1, hsq', by omega, hinc, htr, ?_⟩
+  refine ⟨h8, hb3, hd, hu, hv, hs1, hgt, hs2, hq2, hq1, hsq', by omega, hinc, htr, ?_⟩
   rcases he.split hF hX₀ hX₀E with h' | h'
   · exact Or.inl h'
   · have h1 := he.incidence_total hF h'
@@ -822,6 +833,14 @@ theorem bounds (he : Exceptional F x y E k) (hF : IsMinimum 6 F) (hk : k ≤ 3) 
     rw [hR3] at h1
     rw [show ((F₀₀).filter (fun G => ¬ G ⊆ E)).card = (ground F).card - (D₀₀).card by omega] at h2
     exact Or.inr ⟨h1, h2⟩
+
+/-- **The exceptional case in integers.** For `k ≤ 3` the structural lemmas give the facts
+`ExceptionalBounds` with `R = n + k - 1`. -/
+theorem bounds (he : Exceptional F x y E k) (hF : IsMinimum 6 F) (hk : k ≤ 3) {R : ℕ}
+    (hR : R + 1 = (ground F).card + k) :
+    ∃ d u v W Wt T, ExceptionalBounds (ground F).card R (ground F \ E).card d u v W Wt T := by
+  obtain ⟨X₀, hX₀, hX₀E⟩ := he.exists_inside hF hk
+  exact ⟨_, _, _, _, _, _, he.bounds_of_inside hF hX₀ hX₀E hR⟩
 
 end Exceptional
 

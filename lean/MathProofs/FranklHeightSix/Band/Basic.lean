@@ -1,4 +1,5 @@
 import MathProofs.FranklHeightSix.Trim
+import MathProofs.FranklHeightSix.Vaughan
 
 /-!
 # Size bands above the floor: setting (`EXCLUDE-NEXT.md`, `EXCLUDE-S3.md`, `s4/`, `s5/`)
@@ -22,7 +23,9 @@ Tools shared by the cases:
 * the low-weight finish: with at least seven members avoiding `x` and `y`, their total size
   exceeds `3 N00 + 3` (`IsMinimum.cell00_weight_gt`);
 * the top of `F00`: with `T00 = ⋃ F00`, the total size of `F00` is at least `3 N00 + |T00| - 3`
-  (`IsMinimum.cell00_top_weight`).
+  (`IsMinimum.cell00_top_weight`); if each point lies in at most two three-element members
+  (Vaughan's theorem), three times it is at least `12 N00 + |T00| - 12`
+  (`IsMinimum.cell00_triple_weight`).
 -/
 
 namespace FranklHeightSix
@@ -85,12 +88,24 @@ theorem IsMinimum.exists_bandPair (hF : IsMinimum h F) {k : ℕ}
 /-- A critical pair of the band `|F| = 4n + 2k`: a band pair in which `x` is critical
 (`N11 + N10 = 2n + k`) and `y` lies in more than half of the members avoiding `x`
 (`2n + k < 2 N01`), as `IsMinimum.exists_bandPair` provides. The cases of the last two bands that
-are not formalized are stated for these pairs (`FifthBandRest`, `SixthBandRest`). -/
+are not formalized are stated for these pairs (`FifthBandRest`, `SixthBandRest`, `BandRest`). -/
 structure CriticalPair (F : Finset (Finset α)) (x y : α) (k : ℕ) : Prop
     extends BandPair F x y k where
   critical : (F.filter (fun A => x ∈ A ∧ y ∈ A)).card + (F.filter (fun A => x ∈ A ∧ y ∉ A)).card =
     2 * (ground F).card + k
   majority : 2 * (ground F).card + k < 2 * (F.filter (fun A => x ∉ A ∧ y ∈ A)).card
+
+/-- In a critical pair, the members avoiding `x` are the other half: `N01 + N00 = 2n + k`. -/
+theorem CriticalPair.avoid_cells {x y : α} {k : ℕ} (hc : CriticalPair F x y k) :
+    (F.filter (fun A => x ∉ A ∧ y ∈ A)).card + (F.filter (fun A => x ∉ A ∧ y ∉ A)).card =
+      2 * (ground F).card + k := by
+  have c1 := card_filter_split F (x ∈ ·) (y ∈ ·)
+  have c2 := card_filter_split F (x ∉ ·) (y ∈ ·)
+  have hB := freq_add_avoid F x
+  have := hc.critical
+  have := hc.card
+  unfold freq at hB
+  omega
 
 /-- At a coordinate of a member avoiding `x` and `y`, deleting `C_y` from `F10` changes no miss
 count. -/
@@ -115,15 +130,19 @@ theorem union_mem_both (hF : IsMinimum h F) {x y : α} {X Y : Finset α}
   exact mem_filter.2 ⟨hF.counterexample.closed _ hXF _ hYF, mem_union_left _ hxX,
     mem_union_right _ hyY⟩
 
+/-- The members avoiding `x` and `y` are closed under union. -/
+theorem IsMinimum.unionClosed_cell00 (hF : IsMinimum h F) {x y : α} :
+    UnionClosed (F.filter (fun A => x ∉ A ∧ y ∉ A)) :=
+  hF.counterexample.closed.mono_filter _ fun A B hA hB => by
+    simp only [mem_union, not_or]; exact ⟨⟨hA.1, hB.1⟩, hA.2, hB.2⟩
+
 /-- **Low-weight finish.** With at least seven members avoiding `x` and `y`, their total size
 exceeds `3 N00 + 3` (otherwise the low-weight lemma bounds `N00 ≤ 6`). -/
 theorem IsMinimum.cell00_weight_gt (hF : IsMinimum h F) {x y : α}
     (h7 : 7 ≤ (F.filter (fun A => x ∉ A ∧ y ∉ A)).card) :
     3 * (F.filter (fun A => x ∉ A ∧ y ∉ A)).card + 3 <
       ∑ z ∈ ground F, freq (F.filter (fun A => x ∉ A ∧ y ∉ A)) z := by
-  have hcl : UnionClosed (F.filter (fun A => x ∉ A ∧ y ∉ A)) :=
-    hF.counterexample.closed.mono_filter _ fun A B hA hB => by
-      simp only [mem_union, not_or]; exact ⟨⟨hA.1, hB.1⟩, hA.2, hB.2⟩
+  have hcl := hF.unionClosed_cell00 (x := x) (y := y)
   have hne : (F.filter (fun A => x ∉ A ∧ y ∉ A)).Nonempty := by rw [← card_pos]; omega
   have h3 : ∀ D ∈ F.filter (fun A => x ∉ A ∧ y ∉ A), 3 ≤ D.card := fun D hD =>
     hF.counterexample.three_le_card (mem_filter.1 hD).1
@@ -160,12 +179,35 @@ theorem IsMinimum.cell00_top_weight (hF : IsMinimum h F) {x y : α}
         (ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).card ≤
       ∑ z ∈ ground (F.filter (fun A => x ∉ A ∧ y ∉ A)),
         freq (F.filter (fun A => x ∉ A ∧ y ∉ A)) z + 3 := by
-  have hcl : UnionClosed (F.filter (fun A => x ∉ A ∧ y ∉ A)) :=
-    hF.counterexample.closed.mono_filter _ fun A B hA hB => by
-      simp only [mem_union, not_or]; exact ⟨⟨hA.1, hB.1⟩, hA.2, hB.2⟩
   rw [← sum_card_eq_sum_freq fun D hD => subset_ground hD]
-  exact top_weight hcl (card_pos.1 hne) fun D hD =>
+  exact top_weight hF.unionClosed_cell00 (card_pos.1 hne) fun D hD =>
     hF.counterexample.three_le_card (mem_filter.1 hD).1
+
+/-- **The top of `F00` with sparse triples** (`top_weight_of_triples`): if each point lies in at
+most two three-element members of `F` (Vaughan's theorem), the total size `W` of `F00` satisfies
+`12 N00 + |T00| ≤ 3W + 12`. -/
+theorem IsMinimum.cell00_triple_weight (hF : IsMinimum h F) {x y : α}
+    (htri : ∀ a, (F.filter (fun A => A.card = 3 ∧ a ∈ A)).card ≤ 2)
+    (hne : 0 < (F.filter (fun A => x ∉ A ∧ y ∉ A)).card) :
+    12 * (F.filter (fun A => x ∉ A ∧ y ∉ A)).card +
+        (ground (F.filter (fun A => x ∉ A ∧ y ∉ A))).card ≤
+      3 * ∑ z ∈ ground F, freq (F.filter (fun A => x ∉ A ∧ y ∉ A)) z + 12 := by
+  rw [← sum_card_eq_sum_freq fun D hD => subset_ground (mem_filter.1 hD).1]
+  exact top_weight_of_triples hF.unionClosed_cell00 (card_pos.1 hne)
+    (fun D hD => hF.counterexample.three_le_card (mem_filter.1 hD).1)
+    fun a => (card_le_card (filter_subset_filter _ (filter_subset _ F))).trans (htri a)
+
+/-- With at least two members avoiding `x` and `y`, with sparse triples, the total size `W` of
+`F00` satisfies `12 N00 ≤ 3W + 8`: `T00` has at least four points. -/
+theorem IsMinimum.cell00_triple_weight_four (hF : IsMinimum h F) {x y : α}
+    (htri : ∀ a, (F.filter (fun A => A.card = 3 ∧ a ∈ A)).card ≤ 2)
+    (h2 : 2 ≤ (F.filter (fun A => x ∉ A ∧ y ∉ A)).card) :
+    12 * (F.filter (fun A => x ∉ A ∧ y ∉ A)).card ≤
+      3 * ∑ z ∈ ground F, freq (F.filter (fun A => x ∉ A ∧ y ∉ A)) z + 8 := by
+  have h4 := four_le_card_ground (fun D hD => hF.counterexample.three_le_card (mem_filter.1 hD).1)
+    h2
+  have := hF.cell00_triple_weight (x := x) (y := y) htri (by omega)
+  omega
 
 namespace BandPair
 
