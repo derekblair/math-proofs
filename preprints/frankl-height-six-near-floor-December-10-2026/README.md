@@ -24,8 +24,10 @@ members and an undominated point `y` in more than half of the members avoiding `
 | \|F\| ≥ 4n + 6 | **Proved in Lean, assuming the height-five theorem** (`FranklHeightSix.fourth_band_bound`). The core, \|F\| ≠ 4n + 4 when n ≥ 8, is `IsMinimum.card_ne_four_mul_add_four` |
 | \|F\| ≥ 4n + 8 | **Proved in Lean, assuming the height-five and twelve-element theorems and `FifthBandRest`** (`FranklHeightSix.fifth_band_bound`). The core, \|F\| ≠ 4n + 6 when n ≥ 13 and every critical pair has N11 + N00 ≤ 2n, is `IsMinimum.card_ne_four_mul_add_six` |
 | \|F\| ≠ 4n + 8 when n ≥ 13 and every critical pair has N11 < n | **Proved in Lean** (`IsMinimum.card_ne_four_mul_add_eight`) |
-| The five remaining cases ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `FifthBandRest` and `SixthBandRest` as hypotheses (`FranklHeightSix.headline_of_bandRests`) |
-| \|F\| ≥ 4n + 10 (the pull request's headline) | Stated exactly (`FranklHeightSix.Headline`), **not proved**. The five remaining cases are argued on paper in the pull request's dossier, but are neither formalized nor claimed here |
+| \|F\| ≠ 4n + 8 when n ≥ 13, no point lies in three three-element members, and every critical pair has N11 + N00 ≤ 2n | **Proved in Lean** (`IsMinimum.card_ne_four_mul_add_eight_of_triples`) |
+| The four remaining cases ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `BandRest 3` and `BandRest 4` as hypotheses (`FranklHeightSix.headline_of_bandRest`) |
+| The five cases left without Vaughan's theorem ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `FifthBandRest` and `SixthBandRest` as hypotheses (`FranklHeightSix.headline_of_bandRests`) |
+| \|F\| ≥ 4n + 10 (the pull request's headline) | Stated exactly (`FranklHeightSix.Headline`), **not proved**. The four remaining cases are argued in the pull request's dossier, on paper and with exact computer checks, but are neither formalized nor claimed here |
 
 Details of the Lean results:
 - The development is in
@@ -38,14 +40,21 @@ Details of the Lean results:
   explicit hypothesis `HeightFive`, and only to give `n ≥ 8`.
 - The twelve-element case of Frankl's conjecture (Vučković–Živković) enters as the explicit
   hypothesis `FranklTwelve`, and only to give `n ≥ 13`, as in the pull request.
-- The remaining gap is `FifthBandRest` (every critical pair of a minimum counterexample with
-  \|F\| = 4n + 6 has N11 + N00 ≤ 2n) and `SixthBandRest` (every critical pair with
-  \|F\| = 4n + 8 has N11 < n). Together these are five of the twelve cases of the last two
-  bands. Given `HeightFive`, the first tranche's hypothesis `RemainingBandsExcluded` implies
-  both (`remainingBandsExcluded_iff`, `bandRests_of_lastTwoBandsExcluded`).
-- The proofs use neither Vaughan's theorem nor the pull request's C++ censuses. Two weight
-  bounds replace them: the top of the family avoiding both coordinates, and the trace weight
-  (Remarks 6.7 and 8.3 of the paper).
+- Vaughan's three-sets theorem (2004), "any union-closed family that contains three 3-sets with
+  a common element satisfies Frankl's conjecture" in the form reported by Pulaj
+  (arXiv:1903.02317, Theorem 7), enters as the explicit hypothesis `VaughanThree`. It is used
+  only in the sixth band's case (p, q) = (1, 0), to show that no point lies in three
+  three-element members, as in the pull request.
+- The remaining gap is `BandRest 3` and `BandRest 4`: every critical pair of a minimum
+  counterexample with \|F\| = 4n + 6, respectively 4n + 8, has N11 + N00 ≤ 2n. Together these
+  are four of the twelve cases of the last two bands, (p, q) = (1, 1) and (2, 0) in each.
+  `BandRest 3` is the second tranche's `FifthBandRest`, and its `SixthBandRest` implies
+  `BandRest 4`. Given `HeightFive`, the first tranche's hypothesis `RemainingBandsExcluded`
+  implies all four of these case hypotheses (`remainingBandsExcluded_iff`,
+  `bandRests_of_lastTwoBandsExcluded`, `bandRest_four_of_sixthBandRest`).
+- Outside the sixth band's case (1, 0) the proofs do not use Vaughan's theorem: two weight
+  bounds replace it, the top of the family avoiding both coordinates and the trace weight
+  (Remarks 6.7 and 8.3 of the paper). No proof uses the pull request's C++ censuses.
 - The partner coordinate is chosen by minimality, not by the height-five theorem.
 
 The paper makes no claim of a solution of the height-six case and no claim of priority.

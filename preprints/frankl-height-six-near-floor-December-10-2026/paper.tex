@@ -43,13 +43,16 @@ size $n$. Following Tian, $|\F|\ge 4n-2$. Assuming the empty-set-free height-fiv
 (Shimizu; Wang), we prove $|\F|\ge 4n+6$, excluding the four values $|\F|=4n-2$, $4n$, $4n+2$
 and $4n+4$. Assuming also the twelve-element case of Frankl's conjecture
 (Vu\v{c}kovi\'c--\v{Z}ivkovi\'c), we exclude four of the six cases into which the value
-$|\F|=4n+6$ splits, and three of the six cases of $|\F|=4n+8$. With the five remaining cases
-as explicit hypotheses, the bound $|\F|\ge 4n+10$ claimed in pull request~\#138 of the
-math-proofs repository follows. All of this is proved in Lean~4 with Mathlib, using only the
-standard axioms. The two published theorems enter as explicit hypotheses, the height-five
-theorem only to give $n\ge 8$ and the twelve-element theorem only to give $n\ge 13$. The proofs
-use neither Vaughan's theorem nor the computer censuses of the pull request. The five remaining
-cases are argued on paper in the pull request; they are neither formalized nor claimed here.
+$|\F|=4n+6$ splits, and three of the six cases of $|\F|=4n+8$. Assuming also Vaughan's theorem
+on three-element members with a common point, we exclude a fourth case of $|\F|=4n+8$. With the
+four remaining cases as explicit hypotheses, the bound $|\F|\ge 4n+10$ claimed in pull
+request~\#138 of the math-proofs repository follows. All of this is proved in Lean~4 with
+Mathlib, using only the standard axioms. The three published theorems enter as explicit
+hypotheses: the height-five theorem only to give $n\ge 8$, the twelve-element theorem only to
+give $n\ge 13$, and Vaughan's theorem only in one case of the sixth band. The proofs do not use
+the computer censuses of the pull request. The four remaining cases are argued in the pull
+request, on paper and with exact computer checks; they are neither formalized nor claimed
+here.
 \end{abstract}
 
 \section{Introduction and status of the claims}\label{sec:intro}
@@ -69,7 +72,7 @@ Tian's argument gives $t\ge 2n-1$ for a minimum counterexample. The pull request
 six values $t=2n-1,\dots,2n+4$ and so claims $|\F|\ge 4n+10$. This note records which part
 of that claim is established, at which scope. Table~\ref{tab:status} summarizes.
 
-\begin{table}[ht]
+\begin{table}[!ht]
 \centering
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\linewidth}>{\raggedright\arraybackslash}p{0.5\linewidth}@{}}
 \toprule
@@ -86,12 +89,20 @@ Theorem~\ref{thm:fourth}: $|\F|\ge 4n+6$ & Proved in Lean, assuming the height-f
 Theorem~\ref{thm:fifth}: $|\F|\ge 4n+8$ & Proved in Lean, assuming the height-five and
 twelve-element theorems and \lean{FifthBandRest}, two cases of the band $|\F|=4n+6$
 (\lean{FranklHeightSix.fifth\_band\_bound}). \\
-Proposition~\ref{prop:reduction}: the five remaining cases imply $|\F|\ge 4n+10$ & Proved in
-Lean, with the height-five and twelve-element theorems, \lean{FifthBandRest} and
-\lean{SixthBandRest} as hypotheses (\lean{FranklHeightSix.headline\_of\_bandRests}). \\
+Theorem~\ref{thm:sixth}: $|\F|\ne 4n+8$ if every critical pair has $N_{11}+N_{00}\le 2n$ &
+Proved in Lean for $n\ge 13$, assuming that no point lies in three three-element members, as
+Vaughan's theorem gives (\lean{IsMinimum.card\_ne\_four\_mul\_add\_eight\_of\_triples}). \\
+Theorem~\ref{thm:reduction}: the four remaining cases imply $|\F|\ge 4n+10$ & Proved in Lean,
+with the height-five, twelve-element and Vaughan theorems, \lean{BandRest}~3 and
+\lean{BandRest}~4 as hypotheses (\lean{FranklHeightSix.headline\_of\_bandRest}). \\
+Proposition~\ref{prop:reduction}: the five cases left without Vaughan's theorem imply
+$|\F|\ge 4n+10$ & Proved in Lean, with the height-five and twelve-element theorems,
+\lean{FifthBandRest} and \lean{SixthBandRest} as hypotheses
+(\lean{FranklHeightSix.headline\_of\_bandRests}). \\
 $|\F|\ge 4n+10$ (the pull request's headline) & Stated exactly in Lean
-(\lean{FranklHeightSix.Headline}), not proved. The five remaining cases are argued on paper in
-the pull request (Section~\ref{sec:other}); they are not claimed here. \\
+(\lean{FranklHeightSix.Headline}), not proved. The four remaining cases are argued in the pull
+request, on paper and with exact computer checks (Section~\ref{sec:other}); they are not
+claimed here. \\
 \bottomrule
 \end{tabular}
 \caption{Status of the claims. ``Proved in Lean'' means kernel-checked with only the axioms
@@ -99,16 +110,19 @@ the pull request (Section~\ref{sec:other}); they are not claimed here. \\
 \end{table}
 
 The Lean development is \path{lean/MathProofs/FranklHeightSix/} in the repository, at commit
-\lean{4cf89cfb6}. Section~\ref{sec:verify} records the build. The written proofs below
+\lean{3c54fcf84}. Section~\ref{sec:verify} records the build. The written proofs below
 follow the Lean proofs step by step and give the Lean name of each step. They adapt Tian's
 Section~2 and the dossier's \path{EXCLUDE-FLOOR.md}, \path{EXCLUDE-NEXT.md},
 \path{EXCLUDE-S3.md}, \path{s4/EXCLUDE-S4.md} and \path{s5/EXCLUDE-S5.md}. Departures from the
 pull request's text are noted where they occur. The partner coordinate is chosen by
 minimality, not by the height-five theorem. The cross-complement bound is proved in a general
 form (Lemma~\ref{lem:principal}). The bands are treated uniformly (Section~\ref{sec:bands}).
-Two weight bounds replace Vaughan's theorem: the top of the family avoiding both coordinates
-(Lemma~\ref{lem:lowfinish}) and the trace weight (Lemma~\ref{lem:incidence}).
-Remarks~\ref{rem:regular}, \ref{rem:next} and~\ref{rem:s3} list the departures.
+Outside one case, two weight bounds replace Vaughan's theorem: the top of the family avoiding
+both coordinates (the first two bounds of Lemma~\ref{lem:lowfinish}) and the trace weight
+(Lemma~\ref{lem:incidence}).
+Remarks~\ref{rem:regular}, \ref{rem:next} and~\ref{rem:s3} list the departures. In the sixth
+band's case $(p,q)=(1,0)$ the proof uses Vaughan's theorem, as the pull request does
+(Section~\ref{sec:sixth}).
 
 \section{Definitions}\label{sec:defs}
 
@@ -148,7 +162,19 @@ a point in at least half of its members,
 \end{minipage}
 \]
 the theorem of Vu\v{c}kovi\'c and \v{Z}ivkovi\'c~\cite{VZ}, which the pull request cites to
-get $n\ge 13$. Neither is proved or imported in the repository, so the Lean proofs take them as
+get $n\ge 13$, and
+\[
+\text{\lean{VaughanThree}}:\quad
+\begin{minipage}[t]{0.7\linewidth}\raggedright
+every union-closed family containing three distinct three-element members with a common point
+has a point in at least half of its members,
+\end{minipage}
+\]
+Vaughan's theorem~\cite{Vaughan}, which the pull request cites to show that no point lies in
+three three-element members (\path{s4/ONE-EXCEPTION.md}). We state it as Pulaj reports
+it~\cite[Theorem~7]{Pulaj}: ``Any UC family that contains three 3-sets with a common element
+satisfies Frankl's conjecture''; we could not consult~\cite{Vaughan} itself. None of the three
+theorems is proved or imported in the repository, so the Lean proofs take them as
 hypotheses.
 
 For the rest of this note, $\F$ is a minimum counterexample of height at most $h$, and $|\F|=2t$
@@ -162,13 +188,15 @@ $w$ (\lean{Undominated}).
 
 Apart from the third statement of Lemma~\ref{lem:small}, which needs $h=6$, the lemmas of this
 section hold for every height bound $h$. They are proved in Lean in that generality, for
-families over any type with decidable equality.
+families over any type with decidable equality. The exceptions are the last three statements of
+Lemma~\ref{lem:small}, which are stated over $\mathbb{N}$, like the theorems they assume.
 
 \begin{lemma}[\lean{Counterexample.three\_le\_card}, \lean{eight\_le\_ground},
-\lean{thirteen\_le\_ground}]\label{lem:small}
+\lean{thirteen\_le\_ground}, \lean{card\_triples\_le\_two}]\label{lem:small}
 Every member of a counterexample has at least three points. Hence a counterexample has height
 at most $n-2$. Under \lean{HeightFive}, a counterexample of height at most six has $n\ge 8$.
-Under \lean{FranklTwelve}, every counterexample has $n\ge 13$.
+Under \lean{FranklTwelve}, every counterexample has $n\ge 13$. Under \lean{VaughanThree}, every
+point lies in at most two three-element members of a counterexample.
 \end{lemma}
 
 \begin{proof}
@@ -180,8 +208,10 @@ $f(a)+f(b)=|\F|+N_{11}-N_{00}>|\F|$, where $N_{11}$ and $N_{00}$ count the membe
 both points and neither. Both contradict Definition~\ref{def:ce}. The members of a chain
 therefore have distinct sizes in $\{3,\dots,n\}$. A counterexample of height at most six with
 $n\le 7$ would have height at most five. Finally, $\F\cup\{\emptyset\}$ is union-closed, has a
-nonempty member and has the same universe and frequencies. If $n\le 12$, \lean{FranklTwelve}
-gives a point $z$ with $|\F|+1\le 2f(z)$, against Definition~\ref{def:ce}.
+nonempty member and has the same universe and frequencies (\lean{insert\_empty}). If $n\le
+12$, \lean{FranklTwelve} gives a point $z$ with $|\F|+1\le 2f(z)$, against
+Definition~\ref{def:ce}. If a point lay in three three-element members, \lean{VaughanThree},
+applied to $\F\cup\{\emptyset\}$, would give such a point.
 \end{proof}
 
 \begin{lemma}[\lean{IsMinimum.exists\_majority}]\label{lem:majority}
@@ -418,6 +448,23 @@ is neither $T$ nor $T\setminus\{p\}$, which is impossible. So there are at most 
 and $|\G|\le 1+(m-1)+(6-m)=6$.
 \end{proof}
 
+\begin{lemma}[Sparse triples; \lean{top\_weight\_of\_triples}, \lean{four\_le\_card\_ground}]\label{lem:triples}
+Let $\G$ be a nonempty union-closed family of sets with at least three points each, and
+$T=\bigcup\G$. Suppose every point lies in at most two three-element members of $\G$. Then
+$12|\G|+|T|\le 3\sum_{D\in\G}|D|+12$. If $|\G|\ge 2$, then $|T|\ge 4$.
+\end{lemma}
+
+\begin{proof}
+$T\in\G$. Let $\tau$ be the number of three-element members. Counting their points,
+$3\tau\le 2|T|$. Every member other than $T$ has at least four points or is a three-element
+member, so $\sum_{D\in\G}|D|\ge|T|+4(|\G|-1)-\tau$. Multiply by $3$ and use $3\tau\le 2|T|$.
+If $|T|\le 3$, every member equals $T$, so $|\G|=1$.
+\end{proof}
+
+In terms of the excess $X=\sum_{D\in\G}|D|-3|\G|$ and $m=|T|$, the first bound reads
+$X\ge|\G|-4+\lceil m/3\rceil$. This is the bound $E\ge D-4+\lceil m/3\rceil$ of
+\path{s4/ONE-EXCEPTION.md}.
+
 \section{The first two size bands}\label{sec:floor}
 
 In this section $|\F|\le 4n$, that is, $t\le 2n$.
@@ -552,13 +599,17 @@ which also holds when $g(z)=0$. Sum over $z$ and count $\sum_za'_zb'_z$ by pairs
 \end{proof}
 
 \begin{lemma}[Weight of $\F_{00}$; \lean{IsMinimum.cell00\_top\_weight},
-\lean{IsMinimum.cell00\_weight\_gt}]\label{lem:lowfinish}
-If $N_{00}\ge 1$, then $W\ge 3N_{00}+m-3$. If $N_{00}\ge 7$, then $W>3N_{00}+3$.
+\lean{IsMinimum.cell00\_weight\_gt}, \lean{IsMinimum.cell00\_triple\_weight},
+\lean{IsMinimum.cell00\_triple\_weight\_four}]\label{lem:lowfinish}
+If $N_{00}\ge 1$, then $W\ge 3N_{00}+m-3$. If $N_{00}\ge 7$, then $W>3N_{00}+3$. Suppose
+moreover that every point lies in at most two three-element members of $\F$. If $N_{00}\ge 1$,
+then $12N_{00}+m\le 3W+12$, and if $N_{00}\ge 2$, then $W\ge 4N_{00}-2$.
 \end{lemma}
 
 \begin{proof}
 $\F_{00}$ is union-closed with union $T_{00}$, and its members have at least three points.
-Apply Lemma~\ref{lem:low}.
+Apply Lemmas~\ref{lem:low} and~\ref{lem:triples}. For the last bound, $m\ge 4$ gives
+$3W\ge 12N_{00}-8$.
 \end{proof}
 
 \subsection{The regular cases}
@@ -671,16 +722,16 @@ at most two points. Apply Lemma~\ref{lem:avgpairs} with $V=U$ and with $V=E$; on
 term $[z\notin E]$ vanishes.
 \end{proof}
 
-\begin{lemma}[\lean{exists\_inside}]\label{lem:inside}
-If $k\le 3$, some member $X_0$ of $\F_{10}$ lies inside $E$.
+\begin{lemma}[\lean{exists\_inside\_of\_weight}, \lean{exists\_inside}]\label{lem:inside}
+If $W>2R+b$, some member $X_0$ of $\F_{10}$ lies inside $E$. This holds if $k\le 3$.
 \end{lemma}
 
 \begin{proof}
-Otherwise $u'=0$, and Lemma~\ref{lem:sums} gives $W\le 2R+b\le 3n+2k-4\le 3n+2$. But $N_{00}=n\ge 7$, so
-$W\ge 3n+4$ by Lemma~\ref{lem:lowfinish}.
+Otherwise $u'=0$, and Lemma~\ref{lem:sums} gives $W\le 2R+b$. If $k\le 3$, then $2R+b\le
+3n+2k-4\le 3n+2$, but $N_{00}=n\ge 7$, so $W\ge 3n+4$ by Lemma~\ref{lem:lowfinish}.
 \end{proof}
 
-From now on in this section, $k\le 3$.
+From now on in this section, $X_0$ is a member of $\F_{10}$ inside $E$.
 
 \begin{lemma}[Below $E$; \lean{heightLE\_below}, \lean{heightLE\_D00}, \lean{card\_D00\_le},
 \lean{not\_cy\_subset}, \lean{not\_cx\_subset}, \lean{filter\_P10}]\label{lem:below}
@@ -767,9 +818,10 @@ Lemma~\ref{lem:height}(4) gives $u\le|Q_X|+1$. Likewise $v\le|Q_Y|+1$. As $Q_X$ 
 disjoint subsets of $E\setminus\{x,y\}$, $u+v\le(n-b-2)+2$.
 \end{proof}
 
-\begin{proposition}[Integer facts; \lean{Exceptional.bounds}]\label{prop:bounds}
-There are natural numbers $d$, $u$, $v$, $W_E$, $W$ and $T$ with the following properties, where
-$S=u+v$.
+\begin{proposition}[Integer facts; \lean{Exceptional.bounds},
+\lean{Exceptional.bounds\_of\_inside}]\label{prop:bounds}
+Given $X_0$, there are natural numbers $d$, $u$, $v$, $W_E$, $W$ and $T$ with the following
+properties, where $S=u+v$. For $k\le 3$, Lemma~\ref{lem:inside} supplies $X_0$.
 \begin{enumerate}
 \item[(E1)] $3\le b$, $d+b+1\le n$, and $u,v\le R$;
 \item[(E2)] $RW+2uv\le b\,uv+2R^2+Rb$, and $W\ge 3n+4$;
@@ -975,47 +1027,104 @@ Vaughan's theorem and exact computer checks (\path{s4/EXCLUDE-S4.md},
 
 \section{The sixth size band}\label{sec:sixth}
 
-\begin{theorem}[\lean{IsMinimum.card\_ne\_four\_mul\_add\_eight}]\label{thm:sixth}
-Let $\F$ be a minimum counterexample of height at most six with $n\ge 13$, and suppose that
-every critical pair has $N_{11}<n$. Then $|\F|\ne 4n+8$.
+In the exceptional case of this band the low weight $W\ge 3n+4$ is too weak. It does not give
+the member $X_0$ of Lemma~\ref{lem:inside}, since $2R+b$ can reach $3n+4$. Even granting $X_0$,
+the system (E1)--(E7) with $k=4$ has the integer solution
+$(n,b,d,u,v,W_E,W,T)=(13,4,5,8,9,16,44,25)$. Vaughan's theorem, through
+Lemma~\ref{lem:lowfinish}, gives $W\ge 4n-2$, which closes both gaps. The pull request also uses
+it for this case (\path{s5/S5-ONE-EXCEPTION.md}, following \path{s4/ONE-EXCEPTION.md}).
+
+\begin{theorem}[\lean{sixth\_case\_absurd}]\label{thm:sixth-exc}
+For $k=4$, so $R=n+3$, the facts (E1)--(E7) together with $W\ge 4n-2$ are inconsistent when
+$n\ge 13$.
 \end{theorem}
 
 \begin{proof}
-Take $k=4$. The hypothesis says $p=0$, so $q\le 2$, and the three cases are (A), (B) and (D)
-of Proposition~\ref{prop:regular}, as $2k+4=12\le n$ and $2^{2k-4}=16<n+4$.
+Let $S=u+v$, so $T=3n+8-S-d$ by (E6), and~\eqref{eq:key} has right side $2b(n+4)$.
+
+\emph{Case $b\le 4$} (\lean{sixth\_small\_b}). By (E2) and $W\ge 4n-2$,
+$(b-2)uv\ge(n+3)(2n-8-b)$, so $uv\ge(n+3)(n-6)$. Then $36S^2\ge 144(n+3)(n-6)>49(n+4)^2$ for
+$n\ge 13$, so $W_E\ge 2n+d$ by (E4), and (E3) gives $2n(n+3)+2(n+3)(n-6)\le 2(n+3)^2$, that
+is, $n\le 9$.
+
+\emph{Case $b\ge 5$, first alternative of (E7)} (\lean{sixth\_attached}). Now $T\ge 2n+b+7$,
+and (E6) gives $(b-4)n+b^2-b-14\le 0$, which is impossible.
+
+\emph{Case $b\ge 5$, second alternative} (\lean{sixth\_atomic}). Write $b=c+5$ and
+$n=d+b+1+e$ with $c,e\ge 0$, by (E1). If $6S>7(n+4)$, then $W_E\ge 2n+d$ by (E4),
+and~\eqref{eq:key} with $\kappa=1$ gives $bn\le 2(b-1)n-(b-2)d\le 8b$, so $n\le 8$. If
+$n+4<S$ and $6S\le 7(n+4)$, then $W_E\ge n+2d$, and~\eqref{eq:key} gives $(b-2)n+2d\le 8b$,
+that is, $(c+5)d+c^2+c+ce+3e\le 22$. With $n\ge 13$ this forces $c=d=0$ and $n=13$. Then
+$S\le 19$ and $T\ge 28$, against $4T\le 95$ from (E7). Otherwise $S\le n+4$ and $T\ge
+2n+4-d$, and (E7) gives $d\ge c^2+7c+4+(c+3)e$, so $d\ge 7$ as $n\ge 13$. Now~\eqref{eq:key}
+with $W_E\ge(d-1)^2$ gives $b(d-1)^2+2(b-1)(b+1+e)\le 2b(d+b+5+e)$, which fails for $d\ge 7$
+and $d\ge 7c+3e+4$.
+\end{proof}
+
+\begin{theorem}[\lean{IsMinimum.card\_ne\_four\_mul\_add\_eight},
+\lean{IsMinimum.card\_ne\_four\_mul\_add\_eight\_of\_triples}]\label{thm:sixth}
+Let $\F$ be a minimum counterexample of height at most six, with $n\ge 13$. If every
+critical pair has $N_{11}<n$, then $|\F|\ne 4n+8$. The same holds if every critical pair has
+$N_{11}+N_{00}\le 2n$ and every point lies in at most two three-element members of $\F$.
+\end{theorem}
+
+\begin{proof}
+Take $k=4$. If $p=0$, then $q\le 2$, and the three cases are (A), (B) and (D) of
+Proposition~\ref{prop:regular}, as $2k+4=12\le n$ and $2^{2k-4}=16<n+4$
+(\lean{BandPair.sixth\_stair\_absurd}). This proves the first statement. Under the hypotheses
+of the second, $N_{11}+N_{00}=2n-2+2p+q\le 2n$ leaves only $(p,q)=(1,0)$ besides these
+(\lean{BandPair.sixth\_one\_absurd}). There $|U\setminus E|\le 2$ is case~(C) with $c=2$. If
+$|U\setminus E|\ge 3$, then $W\ge 4n-2$ by Lemma~\ref{lem:lowfinish}, as $N_{00}=n$, and
+$2R+b\le 3n+4<4n-2$. So Lemma~\ref{lem:inside} gives $X_0$, and Proposition~\ref{prop:bounds}
+and Theorem~\ref{thm:sixth-exc} exclude the case.
 \end{proof}
 
 In the cases $(0,1)$ and $(0,2)$ the pull request's argument for this band
 (\path{s5/EXCLUDE-S5.md}) uses Vaughan's theorem; here it is not needed
-(Remark~\ref{rem:regular}). The cases with $p\ge 1$ remain open. In the case $(1,0)$, an extra
-member $E$ with $|U\setminus E|\le 2$ is case~(C) of Proposition~\ref{prop:regular}, but the
-exceptional case does not close as in the fifth band. Lemma~\ref{lem:inside}, and with it
-Proposition~\ref{prop:bounds}, is proved only for $k\le 3$. Even granting them, the system
-(E1)--(E7) with $k=4$ has the integer solution $(n,b,d,u,v,W_E,W,T)=(13,4,5,8,9,16,44,25)$.
+(Remark~\ref{rem:regular}). The cases $(1,1)$ and $(2,0)$ remain open.
 
 \section{The remaining cases and the headline}\label{sec:reduction}
 
-The cases not treated above are stated as two hypotheses about critical pairs
+The cases not treated above are stated as a hypothesis about critical pairs
 (\lean{CriticalPair}: in the band $|\F|=4n+2k$, $x$ critical and $y\ne x$ undominated with
 $2N_{01}>t$, as in Section~\ref{sec:bands}):
 \begin{itemize}
+\item \lean{BandRest}~$k$: in every minimum counterexample of height at most six, every
+critical pair of the band $|\F|=4n+2k$ has $N_{11}+N_{00}\le 2n$.
+\end{itemize}
+Since $N_{11}+N_{00}=2n-2+2p+q$ and $p+q\le 2$, for $k=3,4$ this excludes exactly the cases
+$(p,q)=(1,1)$ and $(2,0)$.
+
+\begin{theorem}[\lean{FranklHeightSix.headline\_of\_bandRest}]\label{thm:reduction}
+Assume the three published theorems, as \lean{HeightFive}, \lean{FranklTwelve} and
+\lean{VaughanThree}, and the hypotheses \lean{BandRest}~3 and \lean{BandRest}~4. Then
+\lean{Headline} holds: every minimum counterexample of height at most six has $|\F|\ge 4n+10$.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:fifth} and the second statement of Theorem~\ref{thm:sixth}, with $n\ge 13$ and
+the bound on three-element members from Lemma~\ref{lem:small}, and the evenness of $|\F|$.
+\end{proof}
+
+Without Vaughan's theorem the gap is larger. It was stated as two hypotheses:
+\begin{itemize}
 \item \lean{FifthBandRest}: in every minimum counterexample of height at most six with
-$|\F|=4n+6$, every critical pair has $N_{11}+N_{00}\le 2n$. This excludes the cases
-$(p,q)=(1,1)$ and $(2,0)$ of the fifth band.
+$|\F|=4n+6$, every critical pair has $N_{11}+N_{00}\le 2n$. This is \lean{BandRest}~3
+(\lean{fifthBandRest\_iff}).
 \item \lean{SixthBandRest}: in every minimum counterexample of height at most six with
 $|\F|=4n+8$, every critical pair has $N_{11}<n$, that is, $\F_{11}=\Sfam$. This excludes the
-cases $(p,q)=(1,0)$, $(1,1)$ and $(2,0)$ of the sixth band.
+cases $(p,q)=(1,0)$, $(1,1)$ and $(2,0)$ of the sixth band, so it implies \lean{BandRest}~4
+(\lean{bandRest\_four\_of\_sixthBandRest}).
 \end{itemize}
 
 \begin{proposition}[\lean{FranklHeightSix.headline\_of\_bandRests}]\label{prop:reduction}
-Assume the two published theorems, as \lean{HeightFive} and \lean{FranklTwelve}, and the two
-hypotheses \lean{FifthBandRest} and \lean{SixthBandRest} above. Then \lean{Headline} holds:
-every minimum counterexample of height at most six has $|\F|\ge 4n+10$.
+Assume the published theorems \lean{HeightFive} and \lean{FranklTwelve}, and the hypotheses
+\lean{FifthBandRest} and \lean{SixthBandRest}. Then \lean{Headline} holds.
 \end{proposition}
 
 \begin{proof}
-Theorems~\ref{thm:fifth} and~\ref{thm:sixth}, with $n\ge 13$ (Lemma~\ref{lem:small}) and the
-evenness of $|\F|$.
+Theorem~\ref{thm:fifth} and the first statement of Theorem~\ref{thm:sixth}, with $n\ge 13$
+(Lemma~\ref{lem:small}) and the evenness of $|\F|$.
 \end{proof}
 
 An earlier version of this note reduced \lean{Headline} to \lean{HeightFive} and
@@ -1024,25 +1133,26 @@ An earlier version of this note reduced \lean{Headline} to \lean{HeightFive} and
 equivalent to \lean{LastTwoBandsExcluded}, the exclusion of $|\F|=4n+6$ and $4n+8$
 (\lean{remainingBandsExcluded\_iff}). \lean{LastTwoBandsExcluded} implies \lean{FifthBandRest}
 and \lean{SixthBandRest} (\lean{bandRests\_of\_lastTwoBandsExcluded}), since a critical pair of
-the band $k$ requires $|\F|=4n+2k$. So, given \lean{HeightFive}, the new hypotheses follow from
-the old one, and they ask only for the five cases that are not formalized here.
+the band $k$ requires $|\F|=4n+2k$. So, given \lean{HeightFive}, the case hypotheses
+\lean{FifthBandRest} and \lean{SixthBandRest}, and with them \lean{BandRest}~3 and~4, follow
+from the old one. That reduction needed neither \lean{FranklTwelve} nor \lean{VaughanThree}.
 
 \section{Verification record}\label{sec:verify}
 
 \subsection{Lean}\label{sec:lean}
 
-The development has twenty-three files and 4{,}099 lines: twenty-two modules under
+The development has twenty-five files and 4{,}499 lines: twenty-four modules under
 \path{lean/MathProofs/FranklHeightSix/} and the umbrella module
 \path{lean/MathProofs/FranklHeightSix.lean}. It uses Lean~4.35.0 and Mathlib
 \lean{56a00585}~\cite{Lean4,Mathlib}. The repository's default target builds it through
-\path{lean/Mathproofs.lean}. The checks below were run at commit \lean{4cf89cfb6}:
+\path{lean/Mathproofs.lean}. The checks below were run at commit \lean{3c54fcf84}:
 \begin{itemize}
 \item A fresh build of every module into an empty output directory, one module at a time in
 import order, with \lean{lean -DwarningAsError=true}. Every module exited with code~0, each
-in at most 4~s and under 2~GiB.
-\item \lean{leanchecker} replayed each of the twenty-two modules in the kernel and exited with
+in at most 6~s and under 2~GiB.
+\item \lean{leanchecker} replayed each of the twenty-four modules in the kernel and exited with
 code~0.
-\item An enumeration of every constant defined in the development found 630 theorems and 88
+\item An enumeration of every constant defined in the development found 694 theorems and 90
 other constants, including compiler-generated auxiliaries. Together they use exactly the
 axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. \lean{\#print axioms}
 for the main theorems prints the same three.
@@ -1057,12 +1167,20 @@ identifiers.
 
 \begin{itemize}
 \item \lean{HeightFive} is a hypothesis of Theorems~\ref{thm:floor}, \ref{thm:third},
-\ref{thm:fourth} and~\ref{thm:fifth} and of Proposition~\ref{prop:reduction}. The Lean
-development does not check that it matches the statements proved in~\cite{Shimizu,Wang}.
-\item \lean{FranklTwelve} is a hypothesis of Theorem~\ref{thm:fifth} and of
-Proposition~\ref{prop:reduction}. The Lean development does not check it against~\cite{VZ}.
-\item \lean{FifthBandRest} and \lean{SixthBandRest}: the five cases of
-Section~\ref{sec:reduction}.
+\ref{thm:fourth}, \ref{thm:fifth} and~\ref{thm:reduction} and of
+Proposition~\ref{prop:reduction}. The Lean development does not check that it matches the
+statements proved in~\cite{Shimizu,Wang}.
+\item \lean{FranklTwelve} is a hypothesis of Theorems~\ref{thm:fifth} and~\ref{thm:reduction}
+and of Proposition~\ref{prop:reduction}. The Lean development does not check it
+against~\cite{VZ}.
+\item \lean{VaughanThree} is a hypothesis of Theorem~\ref{thm:reduction}, and the second
+statement of Theorem~\ref{thm:sixth} assumes its consequence for $\F$. The Lean development does
+not check it against~\cite{Vaughan}.
+\item \lean{BandRest}~3 and \lean{BandRest}~4: the four cases of Section~\ref{sec:reduction}.
+\item \lean{FifthBandRest} and \lean{SixthBandRest}: the five cases assumed by
+Theorem~\ref{thm:fifth} (the first) and Proposition~\ref{prop:reduction} (both).
+\lean{FifthBandRest} is \lean{BandRest}~3, and \lean{SixthBandRest} also assumes the sixth
+band's case $(1,0)$.
 \end{itemize}
 
 \section{Other material in the pull request}\label{sec:other}
@@ -1072,14 +1190,15 @@ The dossier argues the bands above the third on paper:
 \item $t=2n+2$ in \path{EXCLUDE-S3.md}, formalized here in full (Section~\ref{sec:fourth});
 \item $t=2n+3$ in \path{s4/}, formalized here except the cases $(p,q)=(1,1)$ and $(2,0)$
 (Section~\ref{sec:fifth});
-\item $t=2n+4$ in \path{s5/}, formalized here except the cases $(1,0)$, $(1,1)$ and $(2,0)$
+\item $t=2n+4$ in \path{s5/}, formalized here except the cases $(1,1)$ and $(2,0)$
 (Section~\ref{sec:sixth}).
 \end{itemize}
 These arguments rely on two published results: the Vu\v{c}kovi\'c--\v{Z}ivkovi\'c
 twelve-element theorem~\cite{VZ}, which gives $n\ge 13$, and Vaughan's bound on three-element
 members~\cite{Vaughan}. The open cases further rely on exact C++ censuses of scalar profiles.
 The formalized cases of the fifth and sixth bands use the first result, as
-\lean{FranklTwelve}. No formalized case uses Vaughan's theorem or the censuses.
+\lean{FranklTwelve}. Only the sixth band's case $(1,0)$ uses the second, as
+\lean{VaughanThree}. No formalized case uses the censuses.
 
 The censuses were replayed from the pinned scripts and reproduced their recorded completion
 markers. The dossier's thirteen Lean files compile on the pull request's and on the current
@@ -1093,8 +1212,9 @@ of two nested exceptional complements $B\subsetneq L$, a roster bound
 2$. When $|L\setminus B|=1$ the argument gives a bound one larger. With that bound, the census
 for this case still leaves no profile in either band on its range $13\le n\le 511$. The audit
 reports that the argument for larger $n$ needs only the weaker bound. The audits also note that
-Vaughan's theorem is used through paraphrases, without a precise statement. The open cases are
-not claimed by this note.
+the dossier uses Vaughan's theorem through paraphrases, without a precise statement;
+\lean{VaughanThree} (Section~\ref{sec:defs}) is the form used here. The open cases are not
+claimed by this note.
 
 The dossier also contains two further documents:
 \begin{itemize}
@@ -1111,10 +1231,12 @@ reproved here at height six in the form the pull request uses; the Lean proof wo
 height bound. Theorems~\ref{thm:floor}, \ref{thm:third} and~\ref{thm:fourth} rest on the
 height-five theorem only through $n\ge 8$, so any other proof of that inequality can replace
 it; for example, Lemma~\ref{lem:small} derives $n\ge 13$ from \lean{FranklTwelve}.
-Theorems~\ref{thm:fifth} and~\ref{thm:sixth} need $n\ge 13$. A search of arXiv and the web on
+Theorems~\ref{thm:fifth} and~\ref{thm:sixth} need $n\ge 13$. The second statement of
+Theorem~\ref{thm:sixth}, and with it Theorem~\ref{thm:reduction}, also needs the bound on
+three-element members that Vaughan's theorem gives. A search of arXiv and the web on
 10~December 2026 found no published treatment of height six.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{BruhnSchaudt} H.~Bruhn and O.~Schaudt, \emph{The journey of the union-closed sets
 conjecture}, Graphs and Combinatorics 31 (2015), 2043--2074.
 \bibitem{Lean4} L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming
@@ -1123,6 +1245,8 @@ language}, Automated Deduction -- CADE~28, Lecture Notes in Computer Science~126
 \bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, Proceedings of
 the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (2020),
 367--381.
+\bibitem{Pulaj} J.~Pulaj, \emph{Characterizing 3-sets in union-closed families},
+arXiv:1903.02317 (2019).
 \bibitem{Shimizu} S.~Shimizu, \emph{A Lean-verified proof of the empty-set-free height-five
 case of Frankl's conjecture}, Zenodo record 23244603, version 0.4.1; indexed as
 aiXiv:2610.01371, \url{https://aixiv.online/abs/2610.01371}.
