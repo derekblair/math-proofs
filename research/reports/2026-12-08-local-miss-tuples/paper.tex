@@ -1,0 +1,616 @@
+% paper.tex -- preprint for research/reports/2026-12-08-local-miss-tuples
+% (math-proofs PR #341, head 5d4c4075e23f6a19d4b219bc099414658b04f62b).
+% Build: tectonic --only-cached paper.tex   (XeTeX; article 11pt, AMS, geometry, array,
+% booktabs, url, hyperref, Latin Modern T1 fonts).  ASCII-only source.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\inc}{\parallel}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Ex}{\mathbb{E}}
+\newcommand{\Hyp}{\operatorname{Hyp}}
+\newcommand{\Lin}{\mathcal{L}}
+\newenvironment{leancode}{\par\smallskip\begin{flushleft}\small\ttfamily\frenchspacing}{\end{flushleft}\smallskip}
+\setlength{\emergencystretch}{3em}
+
+\hypersetup{pdftitle={Quantitative tuple balance under local varying-miss budgets},
+  pdfauthor={Derek Blair}}
+
+\title{Quantitative tuple balance\\ under local varying-miss budgets\\[6pt]
+\large A written proof with a Lean-checked arithmetic layer}
+\author{Derek Blair}
+\date{Draft preprint, 9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $P$ be a finite poset and $A$ an antichain of $P$, whose elements we call marks. An
+element outside $A$ is a \emph{varying miss} of a mark $x$ if it is incomparable to $x$ but
+comparable to at least one mark. For an $h$-element set $H\subseteq A$, let $\TV(H)$ be the
+total variation distance between the law of the order that a uniformly random linear
+extension of $P$ induces on $H$ and the uniform law on the $h!$ orders of $H$. Fix $h\ge 2$
+and $0<\varepsilon<1$, and put $B_0=h-1$ and
+$B_{t+1}=\lceil 2(h-1)B_t/\varepsilon\rceil-1$. We prove that if every mark has at most
+$t$ varying misses and $|A|>B_t$, then some fixed $h$-subset $H\subseteq A$ has
+$\TV(H)\le\varepsilon$. Moreover $B_t\le(h-1)\,(2(h-1)/\varepsilon)^t$. Nothing is
+assumed about $|P|$, and outside elements incomparable to every mark are unrestricted. For
+$h=3$ and $\varepsilon=1/10$ the sufficient sizes for $t=0,1,2,3$ are $3$, $80$, $3160$ and
+$126360$. The core is a fiber lemma. Suppose every outside element below some mark is
+incomparable to at most $r$ marks, every outside element above some mark to at most $s$
+marks, and $q=r+s<|A|$. Then the average of $\TV(H)$ over all $h$-subsets is at most
+$\Ex f_h(J)\le(h-1)q/|A|$, where $f_h(j)=1-(h-j)!/h!$ and $J$ is hypergeometric. Restricting
+to the marks missed by a single outside element then yields the recurrence for $B_t$.
+
+\smallskip\noindent\textbf{Scope.} The main theorem (Theorem~\ref{thm:main}) and the fiber
+lemma have written proofs only, and \emph{there is no Lean statement of either}. The Lean~4
+file accompanying this note checks six supporting arithmetic statements in core Lean: an
+interval budget, a telescoping increment bound, a monotone charge inequality, a closed-form
+growth bound for an integer ratio, and two numerical examples. No poset, linear extension,
+conditioning, probability, total variation distance or hypergeometric law is formalized.
+The result is a sufficient condition for a nearly uniform tuple inside a specified
+antichain. It does not resolve the $1/3$--$2/3$ conjecture or the width-and-tuple question
+of Aires, and we claim neither novelty nor priority.
+\end{abstract}
+
+\section{Introduction}
+
+Let $P$ be a finite poset and $\Lambda$ a uniformly random linear extension of $P$. The
+$1/3$--$2/3$ conjecture of Kislitsyn~\cite{Kislitsyn}, Fredman~\cite{Fredman} and
+Linial~\cite{Linial} asserts that every finite poset that is not a chain has two elements
+$x,y$ with $1/3\le\Pr[x\prec_\Lambda y]\le 2/3$. Kahn and Saks~\cite{KahnSaks} conjectured
+that large width forces a pair with $\Pr[x\prec_\Lambda y]$ arbitrarily close to $1/2$. A
+recent preprint of Aires~\cite{Aires} proves this conjecture, together with a stronger
+statement about nearly uniform orders on $k$-element sets. For fixed $k$ (his Corollary~5),
+every antichain of size $\omega(n^{2/3-\eta'})$ in an $n$-element poset contains a nearly
+uniform $k$-tuple. He also asks (his Question~1) whether width $\omega(n^{2/3-\eta})$
+already forces a nearly uniform triple. Aires and Kahn~\cite{AiresKahn} show that the
+Kahn--Saks conjecture implies the same pair conclusion when merely some element is
+incomparable to many others.
+
+This note works inside a fixed antichain $A$, whose elements we call \emph{marks}. It
+replaces global hypotheses, such as width, the size of $P$ or an incomparability degree, by
+a local budget: each mark may be incomparable to at most $t$ outside elements that are
+comparable to some mark. Outside elements incomparable to every mark are unrestricted.
+Under this budget, a large enough $A$ contains a fixed $h$-subset whose induced order is
+$\varepsilon$-close to uniform in total variation (Theorem~\ref{thm:main}). For $h=2$ and
+$\varepsilon=1/6$ this is a $1/3$-balanced pair.
+
+The proof has two layers.
+\begin{itemize}
+\item \emph{Fixed outside order} (Section~\ref{sec:fiber}). We condition on the order of
+the outside elements in a uniform extension, as in the interval conditioning of the project
+draft~\cite{PR338}. All but at most $r+s$ marks are then confined to a common interval of
+insertion slots, where they are exchangeable. Averaging over a uniformly random $h$-subset
+and counting with a hypergeometric variable gives the bound $(h-1)q/k$.
+\item \emph{Hereditary restriction} (Section~\ref{sec:hered}), as in~\cite{PR340}.
+Restricting to the marks missed by one outside element $z$ makes $z$ neutral and lowers
+every remaining budget by one. It leaves the uniform extension of the original $P$
+unchanged.
+\end{itemize}
+
+\paragraph{Status.} Theorem~\ref{thm:main} and its supporting lemmas are proved here in
+writing. The accompanying Lean file checks only arithmetic steps. Section~\ref{sec:lean}
+lists them, states exactly what they do and do not cover, and records the build and the
+axiom audit. In particular, there is no Lean statement of Theorem~\ref{thm:main} or of
+Proposition~\ref{prop:avg}.
+
+\section{Setting and definitions}\label{sec:defs}
+
+Throughout, $P$ is a finite poset with strict order $<$, and $x\inc y$ means that distinct
+elements $x,y$ are incomparable. A \emph{linear extension} of $P$ lists its elements so
+that $u$ precedes $v$ whenever $u<v$. We write $\Lambda$ for a uniformly random linear
+extension and $u\prec_\Lambda v$ when $u$ precedes $v$ in $\Lambda$.
+
+\begin{definition}
+Let $A\subseteq P$ be an antichain with $k=|A|\ge 1$. Its elements are \emph{marks}, and
+the elements of $O=P\setminus A$ are \emph{outside} elements. An outside element $z$ is
+\emph{lower} if $z<x$ for some mark $x$, \emph{upper} if $x<z$ for some mark $x$, and
+\emph{neutral} otherwise.
+\end{definition}
+
+\begin{lemma}\label{lem:sign}
+No outside element is both lower and upper. Hence a lower element lies below every mark
+that it is comparable to, and an upper element lies above every mark that it is comparable
+to.
+\end{lemma}
+
+\begin{proof}
+If $z<x$ and $y<z$ for marks $x,y$, then $y<x$. This contradicts the antichain property if
+$x\ne y$, and irreflexivity if $x=y$.
+\end{proof}
+
+\begin{definition}
+The \emph{miss set} of a non-neutral outside element $z$ is $M_A(z)=\{x\in A: x\inc z\}$.
+A \emph{varying miss} of a mark $x$ is a non-neutral outside element $z$ with $z\inc x$.
+We write $V_A(x)$ for the set of varying misses of $x$, so that $z\in V_A(x)$ if and only
+if $x\in M_A(z)$.
+\end{definition}
+
+\begin{definition}
+For $H\subseteq A$ with $|H|=h$, let $\Lin(H)$ be the set of the $h!$ linear orders of $H$,
+and $\pi_H$ the law of the order that $\Lambda$ induces on $H$. Define
+\[
+  \TV(H)=\sum_{\omega\in\Lin(H)}\Bigl(\pi_H(\omega)-\frac{1}{h!}\Bigr)^{+}
+        =\frac12\sum_{\omega\in\Lin(H)}\Bigl|\pi_H(\omega)-\frac{1}{h!}\Bigr| ,
+\]
+the total variation distance of $\pi_H$ from the uniform law on $\Lin(H)$. For $h=2$ and
+$H=\{x,y\}$ we have $\TV(H)=|\Pr[x\prec_\Lambda y]-1/2|$. So $\TV(H)\le 1/6$ says exactly
+that $\{x,y\}$ is a $1/3$-balanced pair.
+\end{definition}
+
+\begin{definition}\label{def:caps}
+For an integer $h\ge 2$ and a real number $0<\varepsilon<1$, define integers $B_t$
+($t\ge 0$) by
+\[
+  B_0=h-1,\qquad B_{t+1}=\Bigl\lceil\frac{2(h-1)B_t}{\varepsilon}\Bigr\rceil-1 .
+\]
+\end{definition}
+
+\section{The fixed-outside-order lemma}\label{sec:fiber}
+
+Throughout this section fix integers $r,s\ge 0$ with $q:=r+s<k$, and assume
+\begin{equation}\label{eq:hyp}
+  |M_A(z)|\le r \ \text{ for every lower } z\in O,\qquad
+  |M_A(z)|\le s \ \text{ for every upper } z\in O .
+\end{equation}
+
+\paragraph{Slots and witnesses.} Fix a linear extension $\lambda$ of $P$ and list the
+outside elements in their $\lambda$-order as $z_1,\dots,z_m$, where $m=|O|$. This list is
+the \emph{outside order} $\sigma(\lambda)$. The \emph{slot} of a mark is the number of
+outside elements that precede it in $\lambda$, an integer in $\{0,\dots,m\}$. Put
+\[
+  R=\max\{i: z_i \text{ is lower}\},\qquad S=\min\{i: z_i \text{ is upper}\}-1,
+\]
+with $R=0$ if there is no lower element and $S=m$ if there is no upper element. Thus $R$
+is the slot immediately after the last outside element below some mark, and $S$ is the
+slot immediately before the first outside element above some mark. Both depend only on
+$\sigma(\lambda)$. A mark is \emph{early} if its slot is less than $R$, \emph{late} if its
+slot exceeds $S$, and \emph{central} otherwise. Let $E(\lambda)$ and $L(\lambda)$ be the
+lists of early and of late marks in $\lambda$-order, and $X(\lambda)$ the set of their
+entries, the \emph{exceptional} marks.
+
+\begin{lemma}\label{lem:interval}
+For every linear extension $\lambda$:
+\begin{enumerate}
+\item[(a)] $|E(\lambda)|\le r$ and $|L(\lambda)|\le s$;
+\item[(b)] $R\le S$;
+\item[(c)] given $\sigma=\sigma(\lambda)$, a mark $x$ occupies slot $i$ in some linear
+extension with outside order $\sigma$ if and only if $\ell(x)\le i\le u(x)$. Here
+$\ell(x)=\max\{j: z_j<x\}$ and $u(x)=\min\{j: x<z_j\}-1$, with $\max\emptyset=0$ and
+$\min\emptyset=m+1$. Moreover $\ell(x)\le R\le S\le u(x)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $R\ge 1$ then $z_R$ is lower. An early mark $x$ precedes $z_R$ in $\lambda$, so
+$z_R<x$ fails. Also $x<z_R$ fails, by Lemma~\ref{lem:sign}. Hence $x\in M_A(z_R)$, and
+$|E(\lambda)|\le|M_A(z_R)|\le r$. If $R=0$ there are no early marks. The bound for late
+marks is dual, using the upper element $z_{S+1}$; if $S=m$ there are no late marks.
+
+(b) If $R=0$ or $S=m$ this is clear. Otherwise $z_R$ is lower and $z_{S+1}$ is upper, and
+$|M_A(z_R)|+|M_A(z_{S+1})|\le r+s<k$. So some mark $x$ lies in neither miss set, and
+Lemma~\ref{lem:sign} gives $z_R<x<z_{S+1}$. Hence $z_R$ precedes $z_{S+1}$, that is,
+$R\le S$. Equality is possible.
+
+(c) Since marks are pairwise incomparable, the only constraints on the position of $x$
+are that every outside element below $x$ precedes it and every outside element above $x$
+follows it. This is the interval $[\ell(x),u(x)]$. If $z_j<x$ then $z_j$ is lower, so
+$j\le R$; dually, $x<z_j$ forces $j-1\ge S$. Together with (b) this gives the chain of
+inequalities.
+\end{proof}
+
+\begin{lemma}[Central exchangeability]\label{lem:exch}
+Fix an outside order $\sigma$ and lists $E$, $L$ of marks for which the \emph{fiber}
+$F=\{\lambda: \sigma(\lambda)=\sigma,\ E(\lambda)=E,\ L(\lambda)=L\}$ is nonempty, and let
+$C$ be the set of marks occurring in neither list. Then every linear order of $C$ is
+induced by the same number of extensions $\lambda\in F$. Equivalently, conditional on
+$\Lambda\in F$, the order induced on the central marks is uniform.
+\end{lemma}
+
+\begin{proof}
+Let $\rho$ be a permutation of $C$. For $\lambda\in F$, let $\Phi_\rho(\lambda)$ be the
+sequence obtained from $\lambda$ by replacing each central mark $x$ with $\rho(x)$, leaving
+all positions unchanged. Every central position has a slot $i$ with $R\le i\le S$. By
+Lemma~\ref{lem:interval}(c), $\ell(y)\le R\le i\le S\le u(y)$ for every $y\in C$. Marks are
+pairwise incomparable, and no other element moves. Hence $\Phi_\rho(\lambda)$ is a linear
+extension. It has the same outside order, the same $R$ and $S$, and the same early and
+late lists, so $\Phi_\rho(\lambda)\in F$. The map $\Phi_\rho$ is a bijection of $F$, with
+inverse $\Phi_{\rho^{-1}}$, and it carries the extensions inducing an order $\omega$ on
+$C$ to those inducing $\rho\circ\omega$. The claim follows because the permutations act
+transitively on the orders of $C$. The argument also covers $R=S$.
+\end{proof}
+
+\begin{lemma}[Fiber law of a tuple]\label{lem:fiberTV}
+Let $F$ be a fiber as in Lemma~\ref{lem:exch}, with exceptional set $X$. Let $H\subseteq A$
+have $|H|=h$, and put $j=|H\cap X|$. Conditional on $\Lambda\in F$, the order induced on
+$H$ is uniform on a set of exactly $(h-j)!$ orders of $H$. Its total variation distance
+from the uniform law on $\Lin(H)$ is therefore
+\[
+  f_h(j):=1-\frac{(h-j)!}{h!}.
+\]
+\end{lemma}
+
+\begin{proof}
+Early slots are smaller than central slots, which are smaller than late slots, and a mark
+in a smaller slot precedes a mark in a larger slot. So in every $\lambda\in F$ the marks of
+$H\cap E$ come first, in the order given by $E$. The marks of $H\setminus X$ come next, and
+the marks of $H\cap L$ come last, in the order given by $L$. By Lemma~\ref{lem:exch}, the
+order on the central marks is conditionally uniform, so its restriction to the $h-j$
+central marks of $H$ is uniform on their $(h-j)!$ orders. A law that is uniform on $N'$ of
+$N$ outcomes has total variation distance $1-N'/N$ from the uniform law on all $N$.
+\end{proof}
+
+\begin{lemma}\label{lem:f}
+We have $f_h(0)=0$ and, for $0\le j<h$,
+\[
+  f_h(j+1)-f_h(j)=\frac{(h-j-1)\,(h-j-1)!}{h!}\ \in\ \Bigl[0,\ \frac{h-1}{h}\Bigr],
+\]
+with the upper end attained at $j=0$. Hence $f_h$ is nondecreasing on $\{0,\dots,h\}$, and
+$f_h(j)\le j(h-1)/h$.
+\end{lemma}
+
+\begin{proof}
+The increment is $\bigl((h-j)!-(h-j-1)!\bigr)/h!=(h-j-1)(h-j-1)!/h!$. Since $n\cdot n!$ is
+nondecreasing for $n\ge 0$, the increment is largest at $j=0$, where it equals
+$(h-1)(h-1)!/h!=(h-1)/h$. The last bound follows by telescoping from $f_h(0)=0$.
+\end{proof}
+
+\begin{proposition}[Averaging over tuples]\label{prop:avg}
+Assume \eqref{eq:hyp} with $q=r+s<k$, and let $2\le h\le k$. Let $J$ have the
+hypergeometric law $\Hyp(k,q,h)$, so that
+$\Pr[J=j]=\binom{q}{j}\binom{k-q}{h-j}\big/\binom{k}{h}$. Then
+\[
+  \binom{k}{h}^{-1}\sum_{\substack{H\subseteq A\\|H|=h}}\TV(H)\ \le\ \Ex f_h(J)\
+  \le\ \frac{(h-1)\,q}{k}.
+\]
+In particular, some fixed $h$-subset $H\subseteq A$ has $\TV(H)\le(h-1)q/k$.
+\end{proposition}
+
+\begin{proof}
+The fibers of Lemma~\ref{lem:exch} partition the linear extensions, so
+$\pi_H=\sum_F\Pr[\Lambda\in F]\,\pi_{H\mid F}$, where $\pi_{H\mid F}$ is the conditional
+law. Total variation distance from a fixed law is convex, so Lemma~\ref{lem:fiberTV} gives
+\[
+  \TV(H)\le\sum_F\Pr[\Lambda\in F]\,f_h(|H\cap X_F|),
+\]
+where $X_F$ is the exceptional set of $F$. Now average over $H$ and fix a fiber $F$. By
+Lemma~\ref{lem:interval}(a), $|X_F|\le r+s=q<k$, so we may choose $X'_F\supseteq X_F$ with
+$|X'_F|=q$. Since $f_h$ is nondecreasing, $f_h(|H\cap X_F|)\le f_h(|H\cap X'_F|)$. When $H$
+is uniform among the $h$-subsets of $A$, the variable $|H\cap X'_F|$ has law
+$\Hyp(k,q,h)$. So the average over $H$ of the fiber bound is at most $\Ex f_h(J)$ for every
+$F$. Summing with weights $\Pr[\Lambda\in F]$ gives the first inequality. The second
+follows from $f_h(j)\le j(h-1)/h$ (Lemma~\ref{lem:f}) and $\Ex J=hq/k$. The averaging over
+$H$ is independent of $\Lambda$, so the conclusion concerns a single subset $H$ fixed in
+advance; it is not adapted to the extension.
+\end{proof}
+
+\begin{example}\label{ex:hyp}
+Take $(k,q,h)=(60,2,3)$. Then $\binom{60}{3}=34220=30856+3306+58$, with
+$\Pr[J=0]=\binom{58}{3}/\binom{60}{3}=30856/34220$,
+$\Pr[J=1]=2\binom{58}{2}/\binom{60}{3}=3306/34220$ and $\Pr[J=2]=58/34220$. Also
+$f_3(0)=0$, $f_3(1)=2/3$ and $f_3(2)=5/6$. Hence
+\[
+  \Ex f_3(J)=\frac{3306\cdot 4+58\cdot 5}{6\cdot 34220}=\frac{233}{3540}\approx 0.0658,
+\]
+slightly below the simpler bound $(h-1)q/k=1/15\approx 0.0667$.
+\end{example}
+
+\section{Hereditary restriction and the main theorem}\label{sec:hered}
+
+\begin{lemma}[Restriction]\label{lem:restrict}
+Let $z$ be a non-neutral outside element of $A$ and $A_z=M_A(z)$. Relative to the antichain
+$A_z$ of the same poset $P$:
+\begin{enumerate}
+\item[(a)] $z$ is neutral;
+\item[(b)] every non-neutral element is an outside element of $A$ that is non-neutral
+relative to $A$;
+\item[(c)] $V_{A_z}(x)\subseteq V_A(x)\setminus\{z\}$ for every $x\in A_z$.
+\end{enumerate}
+For $H\subseteq A_z$, the quantity $\TV(H)$ is computed in the same poset $P$, so it does
+not change.
+\end{lemma}
+
+\begin{proof}
+(a) holds because $z$ is incomparable to every element of $A_z$. For (b), let $y\notin A_z$
+be comparable to some $x\in A_z$. Then $y\notin A$, because $A$ is an antichain, so the
+dropped marks are neutral relative to $A_z$. Hence $y\in O$, and $y$ is non-neutral
+relative to $A$. Part (c) follows from (a) and (b).
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+Let $h\ge 2$, $0<\varepsilon<1$ and $t\ge 0$. Let $A$ be an antichain of a finite poset $P$
+in which every mark has at most $t$ varying misses. If $|A|>B_t$, then there is an
+$h$-subset $H\subseteq A$ with $\TV(H)\le\varepsilon$.
+\end{theorem}
+
+\begin{proof}
+Call an antichain \emph{$\varepsilon$-free} if none of its $h$-subsets $H$ has
+$\TV(H)\le\varepsilon$. We prove the following statement by induction on $t$, for all
+finite posets at once.
+\begin{quote}
+$(\ast_t)$\quad Every $\varepsilon$-free antichain in which each mark has at most $t$
+varying misses has at most $B_t$ marks.
+\end{quote} First, $B_t\ge 1$ for every $t$. Indeed $B_0=h-1\ge 1$,
+and if $B_t\ge 1$ then $2(h-1)B_t/\varepsilon>2B_t$, so
+$B_{t+1}\ge(2B_t+1)-1=2B_t\ge 1$.
+
+\emph{Base case.} Let $t=0$. A non-neutral outside element then misses no mark. By
+Lemma~\ref{lem:sign}, every lower element lies below all marks and every upper element
+lies above all marks. So every permutation of $A$, extended by the identity on $O$, is an
+automorphism of $P$. It permutes the linear extensions, so the order induced on $A$ is
+uniform on all $|A|!$ orders, and every $h$-subset has $\TV=0\le\varepsilon$. An
+$\varepsilon$-free antichain therefore has fewer than $h$ marks, that is, at most
+$h-1=B_0$. This value is attained by any antichain with $h-1$ marks.
+
+\emph{Inductive step.} Let $A$ be $\varepsilon$-free with at most $t+1$ varying misses per
+mark, and put $k=|A|$. Let $z$ be any non-neutral outside element. Then $A_z=M_A(z)$ is
+$\varepsilon$-free, since its $h$-subsets are $h$-subsets of $A$ and $\TV$ is computed in
+the same $P$. By Lemma~\ref{lem:restrict}(c), each of its marks has at most $t$ varying
+misses relative to $A_z$. By $(\ast_t)$, we get $|M_A(z)|\le B_t$. Hence
+\eqref{eq:hyp} holds with $r=s=B_t$ and $q=2B_t$.
+
+Suppose, for a contradiction, that $k\ge K:=\lceil 2(h-1)B_t/\varepsilon\rceil$. Since
+$\varepsilon<1$, $h\ge 2$ and $B_t\ge 1$, we have $K>2(h-1)B_t$. So $k>2B_t=q$ and
+$k>2(h-1)\ge h$. Proposition~\ref{prop:avg} then yields a fixed $h$-subset $H$ with
+\[
+  \TV(H)\le\frac{(h-1)\cdot 2B_t}{k}\le\frac{2(h-1)B_t}{K}\le\varepsilon ,
+\]
+contradicting $\varepsilon$-freeness. Therefore $k\le K-1=B_{t+1}$, which is
+$(\ast_{t+1})$. Applied to an antichain with $|A|>B_t$, the statement $(\ast_t)$ is
+exactly the theorem.
+\end{proof}
+
+\begin{corollary}\label{cor:growth}
+With $c=2(h-1)/\varepsilon$ we have $B_t\le(h-1)\,c^t$ for all $t\ge 0$.
+\end{corollary}
+
+\begin{proof}
+We have $\lceil y\rceil-1<y$, so $B_{t+1}<c\,B_t$; induct from $B_0=h-1$. When $c$ is an
+integer the recurrence reads $B_{t+1}+1=c\,B_t$, and this induction is the Lean lemma
+\lean{cap\_closed} (Section~\ref{sec:lean}).
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$t$ & $B_t$ & sufficient $|A|=B_t+1$ & $(h-1)c^t$\\
+\midrule
+0 & 2      & 3      & 2\\
+1 & 79     & 80     & 80\\
+2 & 3159   & 3160   & 3200\\
+3 & 126359 & 126360 & 128000\\
+\bottomrule
+\end{tabular}
+\caption{Caps for $h=3$ and $\varepsilon=1/10$, where $c=2(h-1)/\varepsilon=40$. These are
+sufficient sizes, not sharp thresholds.}
+\label{tab:caps}
+\end{table}
+
+\begin{remark}\label{rem:pairs}
+For $h=3$ and $\varepsilon=1/10$, Table~\ref{tab:caps} lists the first caps; the Lean lemma
+\lean{example\_caps} checks the three recurrence steps. For pairs ($h=2$) with
+$\varepsilon=1/6$, Theorem~\ref{thm:main} gives balanced pairs with base $c=12$:
+$B_t=1,11,131,1571$ for $t=0,\dots,3$. This is weaker than the pair-specific recurrence
+$G(t)\le 6G(t-1)-2$ of~\cite{PR340}, which has base $6$. The present theorem is therefore
+of interest mainly for $h\ge 3$. Only $B_0=h-1$ is known to be attained; we make no
+sharpness claim for $t\ge 1$.
+\end{remark}
+
+\section{Formal verification}\label{sec:lean}
+
+\subsection{What the Lean file states}
+
+The dossier file \lean{LocalMissTuple.lean} is written in Lean~4~\cite{Lean4}. Its 50
+lines contain one import, six theorems in the namespace \lean{LocalMissTuple}, and six
+\lean{\#print axioms} commands. It imports only the core module
+\lean{Lean.Elab.Tactic.Omega} and does not use Mathlib. Table~\ref{tab:lean} lists its six theorems, all over $\mathbb{N}$,
+in mathematical notation. The statements were confirmed by \lean{\#check} on the compiled
+module and by the independent checker described below.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}
+                >{\raggedright\arraybackslash}p{0.40\linewidth}
+                >{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+Declaration & Statement (all variables in $\mathbb{N}$) & Role in the written proof\\
+\midrule
+\lean{common\_interval\_budget} &
+$e\le c,\ l\le c,\ 2c<k\ \Rightarrow\ e+l<k$ &
+Lemma~\ref{lem:interval}(b) with $r=s=c$: the two witnesses miss fewer than $k$ marks.\\
+\lean{bounded\_increments} &
+$f(0)=0,\ \forall j\ f(j+1)\le f(j)+L\ \Rightarrow\ \forall j\ f(j)\le jL$ &
+Telescoping in Lemma~\ref{lem:f}, after scaling by $h!$: $F(j)=h!-(h-j)!$, $L=(h-1)(h-1)!$.\\
+\lean{scaled\_charge} &
+$q\le 2c,\ d\,a\,(2c)\le p\,k\ \Rightarrow\ d\,a\,q\le p\,k$ &
+Proof of Theorem~\ref{thm:main}, with $\varepsilon=p/d$ and $a=h-1$: the bound
+$(h-1)q/k\le\varepsilon$ for every $q\le 2B_t$.\\
+\lean{cap\_closed} &
+$u(0)\le u_0,\ \forall t\ u(t+1)+1\le c\,u(t)\ \Rightarrow\ \forall t\ u(t)\le c^t u_0$ &
+Corollary~\ref{cor:growth} when $c=2(h-1)/\varepsilon$ is an integer.\\
+\lean{example\_caps} &
+$40\cdot2-1=79,\ 40\cdot79-1=3159,\ 40\cdot3159-1=126359$ &
+Table~\ref{tab:caps}.\\
+\lean{example\_hypergeom} &
+$30856+3306+58=34220$ and $(3306\cdot4+58\cdot5)\cdot3540=233\cdot(6\cdot34220)$ &
+Example~\ref{ex:hyp}.\\
+\bottomrule
+\end{tabular}
+\caption{The six Lean theorems (namespace \lean{LocalMissTuple}).}
+\label{tab:lean}
+\end{table}
+
+\paragraph{What this does and does not establish.} Each theorem is proved exactly as stated,
+and each is short. \lean{common\_interval\_budget} is one \lean{omega} call.
+\lean{scaled\_charge} is monotonicity of multiplication. The two examples are kernel
+\lean{decide} on numerals. \lean{bounded\_increments} and \lean{cap\_closed} are short
+inductions. The hypotheses are satisfiable, so none of the statements is vacuous. For
+example, the sequence $B_t$ for $h=3$, $\varepsilon=1/10$ satisfies the hypotheses of
+\lean{cap\_closed} with equality. The truncated subtraction of $\mathbb{N}$ does not affect
+any statement.
+
+The following are \emph{not} formalized:
+\begin{itemize}
+\item posets, antichains, linear extensions, outside orders and slots;
+\item Lemma~\ref{lem:interval}, apart from its final count;
+\item the exchangeability of Lemma~\ref{lem:exch} and the fiber law of
+Lemma~\ref{lem:fiberTV};
+\item total variation distance and its convexity;
+\item the hypergeometric law and the padding argument of Proposition~\ref{prop:avg};
+\item the values of $f_h$ and the comparison of its increments in Lemma~\ref{lem:f};
+\item the restriction lemma and the induction of Theorem~\ref{thm:main};
+\item the case of Corollary~\ref{cor:growth} with a non-integer ratio;
+\item the binomial coefficients of Example~\ref{ex:hyp}, which enter only as numerals.
+\end{itemize}
+The hypotheses of the general lemmas encode exactly these unformalized steps. The Lean
+development therefore gives no assurance about the poset-level argument, and \emph{there is
+no Lean statement of Theorem~\ref{thm:main}}.
+
+\subsection{Build and axiom audit}
+
+The source file has SHA-256
+\begin{center}\small\ttfamily
+647d4279ba4230260cbb75c73f690de0dd378d174c499db250c63afa406d51f9
+\end{center}
+which is the value recorded in the dossier. It was compiled from a clean state, with no prior build products,
+on two toolchains. The first is the repository pin, Lean~4.35.0 (commit
+\lean{eb6cafb7}). The second is the version named in the dossier, Lean~4.34.1 (commit
+\lean{5045d005}). Each was invoked by absolute path with \lean{LEAN\_PATH} unset and
+outputs written to a fresh directory:
+\begin{leancode}
+lean -j1 -{}-trust=0 -DwarningAsError=true\\
+\ \ \ \ -o OUT/LocalMissTuple.olean -i OUT/LocalMissTuple.ilean LocalMissTuple.lean
+\end{leancode}
+Both runs exited with status~0 in about 3~s and printed exactly the following, with no
+warnings:
+\begin{leancode}
+\textquotesingle LocalMissTuple.common\_interval\_budget\textquotesingle{} depends on axioms: [propext, Quot.sound]\\
+\textquotesingle LocalMissTuple.bounded\_increments\textquotesingle{} depends on axioms: [propext, Quot.sound]\\
+\textquotesingle LocalMissTuple.scaled\_charge\textquotesingle{} does not depend on any axioms\\
+\textquotesingle LocalMissTuple.cap\_closed\textquotesingle{} depends on axioms: [propext]\\
+\textquotesingle LocalMissTuple.example\_caps\textquotesingle{} does not depend on any axioms\\
+\textquotesingle LocalMissTuple.example\_hypergeom\textquotesingle{} does not depend on any axioms
+\end{leancode}
+Every axiom set is a subset of the standard
+$\{\lean{propext},\lean{Classical.choice},\lean{Quot.sound}\}$. The source contains no
+\lean{sorry}, \lean{admit}, \lean{native\_decide} or \lean{axiom} declaration. A separate
+file importing the compiled module repeated these results. It found seven module
+constants, the six theorems and one auxiliary proof term, and no axiom declarations.
+
+\paragraph{Kernel replays.} The kernel replay tool \lean{leanchecker}, with the module
+name \lean{LocalMissTuple}, exited with status~0 on both builds. It also exited with
+status~0 with \lean{-{}-fresh}, which replays all imported constants as well (43~s). Two
+negative controls exited with status~1: a nonexistent module name, and an empty search
+path. In addition, \lean{leanexport} exported the dependency closure of the six theorems,
+an export file of 85{,}853 lines declaring exactly two axioms. The independent type checker \lean{nanoda}
+0.4.19 accepted this export, reporting ``Checked 1536 declarations with no errors''. Its
+configuration permitted only the three standard axioms and treated any other axiom as a
+hard error. As a control, a configuration permitting only \lean{Classical.choice} was
+rejected, with the message that the export declares the unpermitted axiom \lean{propext}.
+
+\subsection{Supplementary computations}
+
+These checks are not part of the proof and are not a substitute for formalization. A
+Python script recomputed every number in this note in exact rational arithmetic. Table
+values, $B_t\le(h-1)c^t$, $K\ge h$ and $K>2B_t$ were checked on $38{,}220$ triples
+$(h,\varepsilon,t)$. The increment formula and bound of Lemma~\ref{lem:f} were checked for
+$h\le 40$, and $\Ex f_h(J)\le(h-1)q/k$ on $18{,}904$ triples $(k,q,h)$. All checks passed.
+
+A randomized exact search enumerated every linear extension of $8{,}811$ random posets with
+4--9 elements and an antichain of 2--6 marks (13{,}953{,}327 extensions; seed 341, 240~s).
+It verified the following, with no failures:
+\begin{itemize}
+\item Lemma~\ref{lem:interval}(a)--(b);
+\item the uniformity of Lemma~\ref{lem:exch} in all $1{,}663{,}252$ fibers;
+\item the per-tuple bound $\TV(H)\le\Ex_\Lambda f_h(|H\cap X(\Lambda)|)$ for $67{,}168$
+pairs and triples;
+\item Proposition~\ref{prop:avg} for the antichain and for $95{,}796$ sub-antichains;
+\item Theorem~\ref{thm:main} in $56{,}007$ instances, $1{,}227$ of them with $t\ge 1$.
+\end{itemize}
+Deliberately falsified variants of three checks did fail. These were the bound in (a)
+lowered by one, fibers keyed by the outside order alone, and a cap independent of $t$.
+Because the caps grow quickly, the instances with $t\ge 1$ are weak evidence.
+
+\section{Status, limitations and related work}
+
+The proofs of Proposition~\ref{prop:avg} and Theorem~\ref{thm:main} are written arguments.
+According to the dossier, the hypergeometric averaging, the first-increment sharpening and
+the hereditary tuple recurrence came out of the project's research discussion. The dossier
+also states that the exact draft still awaits an independent review. In preparing this
+note, every step was re-derived and checked against the dossier, and no gap was found.
+This check is not a substitute for that review, or for a formalization. The interval
+conditioning follows the project draft~\cite{PR338}, and the hereditary restriction follows
+the draft~\cite{PR340}. Both were merged on 9 December 2026, and their poset-level arguments
+are likewise written, not formalized. The argument here re-derives what it uses from them
+and does not depend on their unformalized statements.
+
+The dossier records a prior-art check made on 8 December 2026. Aires's Corollary~5 and
+Question~1~\cite{Aires} concern tuple balance in terms of the size of an antichain, or the
+width, relative to the total size $n$ of the poset. They do not use the local hypotheses
+here. Aires and Kahn~\cite{AiresKahn} concern pair balance and the maximum incomparability
+degree. Related estimates in terms of size, range or width are not ruled out as alternative
+routes to similar statements. We claim no priority, and nothing here bears on the
+unrestricted $1/3$--$2/3$ conjecture.
+
+\paragraph{Preparation.} An AI assistant (Claude Opus~5.5) assembled this manuscript from
+the project dossier. It also performed the Lean replay, the audit and the supplementary
+computations described in Section~\ref{sec:lean}.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{Aires} M.~Aires, \emph{Proof of the Kahn Saks conjecture}, arXiv:2609.30895,
+2026. \url{https://arxiv.org/abs/2609.30895}.
+
+\bibitem{AiresKahn} M.~Aires and J.~Kahn, \emph{Variance vs.\ range for linear extensions,
+and balancing extensions in posets of bounded width}, arXiv:2510.26134, 2025.
+\url{https://arxiv.org/abs/2510.26134}.
+
+\bibitem{Fredman} M.~L.~Fredman, \emph{How good is the information theory bound in
+sorting?}, Theoret.\ Comput.\ Sci.\ \textbf{1} (1976), 355--361.
+
+\bibitem{KahnSaks} J.~Kahn and M.~Saks, \emph{Balancing poset extensions}, Order
+\textbf{1} (1984), 113--126.
+
+\bibitem{Kislitsyn} S.~S.~Kislitsyn, \emph{Finite partially ordered sets and their
+associated sets of permutations}, Mat.\ Zametki \textbf{4} (1968), 511--518.
+
+\bibitem{Linial} N.~Linial, \emph{The information-theoretic bound is good for merging},
+SIAM J.\ Comput.\ \textbf{13} (1984), 795--801.
+
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming
+language}, in: Automated Deduction -- CADE~28, Lecture Notes in Comput.\ Sci.\
+\textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem{PR338} \emph{Bounded outside-miss criterion for balanced antichain pairs},
+math-proofs project draft, pull request~\#338 (merged 9 December 2026), dossier
+\url{research/reports/2026-12-08-bounded-outside-misses},
+\url{https://github.com/derekblair/math-proofs/pull/338}.
+
+\bibitem{PR340} \emph{Exponential hereditary miss bound for marked antichains}, math-proofs
+project draft, pull request~\#340 (merged 9 December 2026), dossier
+\url{research/reports/2026-12-08-exponential-hereditary-misses},
+\url{https://github.com/derekblair/math-proofs/pull/340}.
+
+\end{thebibliography}
+
+\end{document}
