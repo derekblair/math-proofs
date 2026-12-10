@@ -3,6 +3,8 @@ import MathProofs.PosetSharedMiddle.MarkedPath
 import MathProofs.PosetSharedMiddle.FirstVertex
 import MathProofs.PosetSharedMiddle.Margin
 import MathProofs.PosetSharedMiddle.Balance
+import MathProofs.PosetSharedMiddle.ACPP.Component
+import MathProofs.PosetSharedMiddle.ACPP.ChooseTriple
 
 /-!
 # PR #318: what Lean proves

@@ -1,0 +1,253 @@
+import MathProofs.PosetSharedMiddle.ACPP.Expect
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Order.Cover
+
+/-!
+# ACPP v2, §§2–4: definitions and statements
+
+This file states, in Lean, the objects and results of §§2–4 of Aires–Chan–Pak–Panova,
+*Breaking the infinite barrier in the 1/3–2/3 conjecture*, arXiv:2609.30888v2 (ACPP v2),
+read verbatim from the arXiv PDF (SHA-256 `0ef795da…0890332`). It contains only definitions.
+Each definition's docstring gives the place in ACPP v2 it transcribes.
+
+Positions: ACPP's random linear extension `f` numbers positions from `1`; `L.1 x` numbers
+them from `0`, so `f(x) = L.1 x + 1`, and differences `f(y) - f(x)` are `L.1 y - L.1 x`.
+Enumerations `v : Fin n ≃ α` are numbered from `0`, so `v ⟨i, _⟩` is ACPP's `v_{i+1}`.
+
+## Results cited by ACPP v2 and not proved there
+
+ACPP v2 cites four results from the literature. They are stated here as `Prop`s, with the
+wording ACPP uses, and are the only hypotheses of the formal proof of Theorem 1.3
+(`CitedInputs`):
+
+* `KahnLinial` — Lemma 2.1 ([KL91, p. 365], [AK25a, Cor. 5.1(b)]).
+* `BFTCasesAB` — Cases A and B, [BFT95, Thms. 4.1 and 4.2].
+* `BFTCaseDIneq` — the inequalities (2.1)–(2.2), from [BFT95, (5.2), (5.5), (5.7)–(5.8)],
+  except the first inequality of (2.1), `2a₁ + a₂ ≤ S`, which is proved here
+  (`two_a1_add_a2_le_S` in `CaseD.lean`).
+* `ACPPLemma23` — Lemma 2.3, Case C of [BFT95, §6]; ACPP's Appendix A reproduces the
+  proof of BFT to make the constant `67/242` explicit.
+
+## ACPP's own results, stated exactly
+
+`ACPPCorollary22`, `ACPPLemma24`, `ACPPLemma31`, `ACPPLemma32`, `ACPPLemma41`,
+`ACPPLemma42` and `ACPPTheorem13` transcribe Corollary 2.2, Lemmas 2.4, 3.1, 3.2, 4.1, 4.2
+and Theorem 1.3. `ACPPParametricConnected` is `ACPPParametric` (`Statement.lean`) for posets
+whose incomparability graph is connected, the reduction made at the start of ACPP v2, §4.
+-/
+
+namespace PosetSharedMiddle
+
+universe u
+
+section Defs
+
+/-- ACPP v2, §3: the incomparability graph `G(P)`, whose edges join incomparable elements. -/
+def incompGraph (α : Type u) [PartialOrder α] : SimpleGraph α where
+  Adj x y := Incomp x y
+  symm := ⟨fun _ _ h => ⟨h.2, h.1⟩⟩
+  loopless := ⟨fun _ h => h.1 le_rfl⟩
+
+variable {α : Type u} [PartialOrder α] [Fintype α]
+
+/-- ACPP v2, §2.1: "We call a triple `(x, y, z)` of distinct elements of `P` a *BFT triple*
+if these elements do not form a chain and `h(x) ≤ h(y) ≤ h(z) ≤ h(x) + 2`." Three distinct
+elements form a chain when every two of them are comparable. -/
+def IsBFTTriple (x y z : α) : Prop :=
+  x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ ¬ (¬ Incomp x y ∧ ¬ Incomp x z ∧ ¬ Incomp y z) ∧
+    height x ≤ height y ∧ height y ≤ height z ∧ height z ≤ height x + 2
+
+/-- ACPP v2, §2.1, Case A: `x ≺ z`, `y ≺ z`, and `x ∥ y`. -/
+def CaseA (x y z : α) : Prop :=
+  x < z ∧ y < z ∧ Incomp x y
+
+/-- ACPP v2, §2.1, Case B: `y ≺ z`, `x ∥ y`, and `x ∥ z`. -/
+def CaseB (x y z : α) : Prop :=
+  y < z ∧ Incomp x y ∧ Incomp x z
+
+/-- ACPP v2, §2.1, Case C: `x, y, z` are pairwise incomparable. -/
+def CaseC (x y z : α) : Prop :=
+  Incomp x y ∧ Incomp x z ∧ Incomp y z
+
+/-- ACPP v2, §2.1, Case D: `x ≺ z`, `x ∥ y`, and `y ∥ z`. -/
+def CaseD (x y z : α) : Prop :=
+  x < z ∧ Incomp x y ∧ Incomp y z
+
+/-- ACPP v2, §2.2: `p(i, j) := P[f(y) - f(x) = i, f(z) - f(y) = j]`. -/
+noncomputable def bftP (x y z : α) (i j : ℤ) : ℝ :=
+  prob fun L : LinExt α =>
+    ((L.1 y : ℕ) : ℤ) - (L.1 x : ℕ) = i ∧ ((L.1 z : ℕ) : ℤ) - (L.1 y : ℕ) = j
+
+/-- ACPP v2, §2.2: `a₁ := p(1, 1)`. -/
+noncomputable def bftA1 (x y z : α) : ℝ :=
+  bftP x y z 1 1
+
+/-- ACPP v2, §2.2: `a₂ := p(1, 2) + p(2, 1)`. -/
+noncomputable def bftA2 (x y z : α) : ℝ :=
+  bftP x y z 1 2 + bftP x y z 2 1
+
+/-- ACPP v2, §2.2: `a₃ := p(2, 2)`. -/
+noncomputable def bftA3 (x y z : α) : ℝ :=
+  bftP x y z 2 2
+
+/-- ACPP v2, §2.2: `S := p + p'`, where `p := P[f(y) < f(x)]` and `p' := P[f(z) < f(y)]`. -/
+noncomputable def bftS (x y z : α) : ℝ :=
+  (prob fun L : LinExt α => L.Before y x) + prob fun L : LinExt α => L.Before z y
+
+/-- ACPP v2, (2.3): `R := S - 2a₁ - a₂`. -/
+noncomputable def bftR (x y z : α) : ℝ :=
+  bftS x y z - 2 * bftA1 x y z - bftA2 x y z
+
+/-- ACPP v2, §3: an event `E` is *`S`-dependent* if it is specified by a fixed collection of
+comparisons among elements of `S`, that is, `E = ⋂_{i=1}^k {f(uᵢ) < f(vᵢ)}` with
+`uᵢ, vᵢ ∈ S`. -/
+def SDependent (S : Finset α) (E : LinExt α → Prop) : Prop :=
+  ∃ cs : List (α × α), (∀ c ∈ cs, c.1 ∈ S ∧ c.2 ∈ S) ∧
+    ∀ L : LinExt α, E L ↔ ∀ c ∈ cs, L.Before c.1 c.2
+
+/-- ACPP v2, §4.1: for an enumeration `v` of the elements, the displacement
+`dᵢ := h(vᵢ) - i`. The index `i : Fin n` is numbered from `0`, so this is ACPP's `d_{i+1}`. -/
+noncomputable def disp (v : Fin (Fintype.card α) ≃ α) (i : Fin (Fintype.card α)) : ℝ :=
+  height (v i) - ((i : ℕ) + 1)
+
+/-- ACPP v2, §4.1: the maximal absolute displacement `M := max_i |dᵢ|`. -/
+noncomputable def maxDisp (v : Fin (Fintype.card α) ≃ α) : ℝ :=
+  ⨆ i, |disp v i|
+
+end Defs
+
+/-- ACPP v2, §3: `q₀ := 1` and `q_m := (D+1)^{-m(D+1)}` for `m ≥ 1`. The formula gives `1` at
+`m = 0` as well. -/
+noncomputable def qm (D m : ℕ) : ℝ :=
+  (((D : ℝ) + 1) ^ (m * (D + 1)))⁻¹
+
+/-- ACPP v2, Theorem 1.3: `η_D := (D+1)^{-3(D+1)}/12`, which is `q₃/12` by (3.1). -/
+noncomputable def etaD (D : ℕ) : ℝ :=
+  qm D 3 / 12
+
+/-! ### Results cited by ACPP v2 -/
+
+/-- ACPP v2, Lemma 2.1 ([KL91, p. 365], [AK25a, Cor. 5.1(b)]): "Let `x, y` be distinct
+elements satisfying `h(x) ≤ h(y)`. Then `P[f(y) < f(x)] ≤ 1 - e⁻¹`." Cited, not proved, in
+ACPP v2. -/
+def KahnLinial : Prop :=
+  ∀ (β : Type) [PartialOrder β] [Fintype β] (x y : β), x ≠ y → height x ≤ height y →
+    (prob fun L : LinExt β => L.Before y x) ≤ 1 - Real.exp (-1)
+
+/-- ACPP v2, §2.1: "Cases A and B were treated in [BFT95, Thms. 4.1 and 4.2], where it was
+shown that `P[f(y) < f(x)] ≥ 1/3`." Cited, not proved, in ACPP v2. The dual cases are
+derived here from this statement applied to the dual poset (`Dual.lean`). -/
+def BFTCasesAB : Prop :=
+  ∀ (β : Type) [PartialOrder β] [Fintype β] (x y z : β), IsBFTTriple x y z →
+    CaseA x y z ∨ CaseB x y z → 1 / 3 ≤ prob fun L : LinExt β => L.Before y x
+
+/-- ACPP v2, (2.1)–(2.2): "The inequalities in [BFT95, (5.2), (5.5), (5.7)–(5.8)] give
+`2a₁ + a₂ ≤ S`, `2a₂ + 2a₃ ≤ S`, `4a₁a₃ ≤ a₂²`, `7 ≤ 9S + 7a₁ + 3a₂ + 3a₃`", for a BFT triple
+in Case D. Cited, not proved, in ACPP v2. The first inequality, `2a₁ + a₂ ≤ S`, is proved
+here (`two_a1_add_a2_le_S`) and is left out of this hypothesis. -/
+def BFTCaseDIneq : Prop :=
+  ∀ (β : Type) [PartialOrder β] [Fintype β] (x y z : β), IsBFTTriple x y z → CaseD x y z →
+    2 * bftA2 x y z + 2 * bftA3 x y z ≤ bftS x y z ∧
+      4 * bftA1 x y z * bftA3 x y z ≤ bftA2 x y z ^ 2 ∧
+      7 ≤ 9 * bftS x y z + 7 * bftA1 x y z + 3 * bftA2 x y z + 3 * bftA3 x y z
+
+/-- ACPP v2, Lemma 2.3 (Case C of BFT [BFT95, §6]): "Let `(x, y, z)` be a BFT triple whose
+elements are pairwise incomparable. Then `max{δ(P; x, y), δ(P; y, z)} > 67/242`." ACPP v2
+attributes it to BFT and reproduces BFT's proof in Appendix A, from [BFT95, Lems. 2.2, 2.3,
+6.2, (2.9)–(2.10)], [KS84, §3] and Lemma 2.1. Not formalized here. -/
+def ACPPLemma23 : Prop :=
+  ∀ (β : Type) [PartialOrder β] [Fintype β] (x y z : β), IsBFTTriple x y z → CaseC x y z →
+    67 / 242 < max (pairBalance x y) (pairBalance y z)
+
+/-- The results that ACPP v2 cites for the proof of Theorem 1.3 and does not prove. -/
+def CitedInputs : Prop :=
+  KahnLinial ∧ BFTCasesAB ∧ BFTCaseDIneq ∧ ACPPLemma23
+
+/-! ### ACPP's own results -/
+
+/-- ACPP v2, Corollary 2.2: "Suppose that `δ(P) < e⁻¹`. Then, for all distinct `x, y ∈ X`
+satisfying `h(x) ≤ h(y)`, `δ(P; x, y) = P[f(y) < f(x)]`." -/
+def ACPPCorollary22 : Prop :=
+  ∀ (α : Type) [PartialOrder α] [Fintype α], balance α < Real.exp (-1) →
+    ∀ x y : α, x ≠ y → height x ≤ height y →
+      pairBalance x y = prob fun L : LinExt α => L.Before y x
+
+/-- ACPP v2, Lemma 2.4 (Case D of BFT): "Let `(x, y, z)` be a BFT triple satisfying Case D.
+Then (2.5) `max{δ(P; x, y), δ(P; y, z)} ≥ C_BFT + R/(5 + 3√5)`, where `R` is as defined in
+(2.3). Moreover, (2.6) `R ≥ P[f(x) - f(y) ≥ 2] + P[f(y) - f(z) ≥ 2]`." -/
+def ACPPLemma24 : Prop :=
+  ∀ (α : Type) [PartialOrder α] [Fintype α] (x y z : α), IsBFTTriple x y z → CaseD x y z →
+    c0 + bftR x y z / (5 + 3 * Real.sqrt 5) ≤ max (pairBalance x y) (pairBalance y z) ∧
+      (prob fun L : LinExt α => (L.1 y : ℕ) + 2 ≤ (L.1 x : ℕ)) +
+          (prob fun L : LinExt α => (L.1 z : ℕ) + 2 ≤ (L.1 y : ℕ)) ≤ bftR x y z
+
+/-- ACPP v2, Lemma 3.1 (with "`D ≥ 2` throughout this section"): "Let `P` be a finite poset
+satisfying `π(P) ≤ D`, and let `S ⊆ X`. Let `E` be an `S`-dependent event with `P[E] > 0`.
+Then `P[E] ≥ q_m`, where `m := |S|`." -/
+def ACPPLemma31 : Prop :=
+  ∀ D : ℕ, 2 ≤ D → ∀ (α : Type) [PartialOrder α] [Fintype α], IsThin α D →
+    ∀ (S : Finset α) (E : LinExt α → Prop), SDependent S E → 0 < prob E → qm D S.card ≤ prob E
+
+/-- ACPP v2, Lemma 3.2 (Structure of BFT triples): "Let `P` be a finite poset satisfying
+`π(P) ≤ D` and `δ(P) ≤ C_BFT + η_D`, and let `(x, y, z)` be a BFT triple. Then
+(i) the triple `(x, y, z)` is in Case D; (ii) `z` covers `x`; (iii) `y` is incomparable only
+with `x` and `z`; (iv) the edges `xy` and `yz` are bridges of `G(P)`; (v) writing
+`L := {w : w ≺ y}`, `U := {w : y ≺ w}`, we have the partition (3.5) `X = L ⊔ {x, y, z} ⊔ U`
+and (3.6) `L ∪ {x} ≺ U ∪ {z}`." The parts `L`, `{x, y, z}`, `U` of (3.5) are disjoint
+whatever the triple, since `x ∥ y` and `y ∥ z` in Case D, so (3.5) is stated as a cover. -/
+def ACPPLemma32 : Prop :=
+  ∀ D : ℕ, 2 ≤ D → ∀ (α : Type) [PartialOrder α] [Fintype α], IsThin α D →
+    balance α ≤ c0 + etaD D → ∀ x y z : α, IsBFTTriple x y z →
+      CaseD x y z ∧ x ⋖ z ∧ (∀ w, Incomp y w → w = x ∨ w = z) ∧
+        ((incompGraph α).Adj x y ∧ (incompGraph α).IsBridge s(x, y)) ∧
+        ((incompGraph α).Adj y z ∧ (incompGraph α).IsBridge s(y, z)) ∧
+        (∀ w, w < y ∨ w = x ∨ w = y ∨ w = z ∨ y < w) ∧
+        (∀ w w', (w < y ∨ w = x) → (y < w' ∨ w' = z) → w < w')
+
+/-- ACPP v2, Lemma 4.1 (Choosing a BFT triple): "Suppose that `G(P)` is connected and
+`n ≥ 3`. Then there exists `k ∈ [n - 2]` such that `(v_k, v_{k+1}, v_{k+2})` is a BFT triple
+and `max{|d_k|, |d_{k+2}|} = M`", for elements listed as `v₁, …, vₙ` in nondecreasing order
+of height, ties broken arbitrarily. Here `k` is numbered from `0`. -/
+def ACPPLemma41 : Prop :=
+  ∀ (α : Type) [PartialOrder α] [Fintype α], (incompGraph α).Connected →
+    3 ≤ Fintype.card α → ∀ v : Fin (Fintype.card α) ≃ α, Monotone (fun i => height (v i)) →
+      ∃ (k : ℕ) (hk : k + 2 < Fintype.card α),
+        IsBFTTriple (v ⟨k, by omega⟩) (v ⟨k + 1, by omega⟩) (v ⟨k + 2, hk⟩) ∧
+          max |disp v ⟨k, by omega⟩| |disp v ⟨k + 2, hk⟩| = maxDisp v
+
+/-- ACPP v2, Lemma 4.2: "Let `P` be a finite poset satisfying `π(P) ≤ D` and
+`δ(P) ≤ C_BFT + η_D`, and let `(x, y, z)` be a BFT triple chosen as in Lemma 4.1. Then
+(4.1) `max{δ(P; x, y), δ(P; y, z)} ≥ C_BFT + M/6`." "Chosen as in Lemma 4.1" means
+`(x, y, z) = (v_k, v_{k+1}, v_{k+2})` with `max{|d_k|, |d_{k+2}|} = M`. -/
+def ACPPLemma42 : Prop :=
+  ∀ D : ℕ, 2 ≤ D → ∀ (α : Type) [PartialOrder α] [Fintype α], IsThin α D →
+    balance α ≤ c0 + etaD D → ∀ v : Fin (Fintype.card α) ≃ α,
+      Monotone (fun i => height (v i)) → ∀ (k : ℕ) (hk : k + 2 < Fintype.card α),
+        IsBFTTriple (v ⟨k, by omega⟩) (v ⟨k + 1, by omega⟩) (v ⟨k + 2, hk⟩) →
+        max |disp v ⟨k, by omega⟩| |disp v ⟨k + 2, hk⟩| = maxDisp v →
+        c0 + maxDisp v / 6 ≤
+          max (pairBalance (v ⟨k, by omega⟩) (v ⟨k + 1, by omega⟩))
+            (pairBalance (v ⟨k + 1, by omega⟩) (v ⟨k + 2, hk⟩))
+
+/-- ACPP v2, Theorem 1.3 (The case of small range): "For an integer `D ≥ 2`, let `P` be a
+finite poset that is not a chain, such that `π(P) ≤ D`. Then `δ(P) > (5 - √5)/10 + η_D`." -/
+def ACPPTheorem13 : Prop :=
+  ∀ D : ℕ, 2 ≤ D → ∀ (α : Type) [PartialOrder α] [Fintype α],
+    (∃ x y : α, Incomp x y) → IsThin α D → c0 + etaD D < balance α
+
+/-- `ACPPParametric` (`Statement.lean`) for posets whose incomparability graph is connected.
+ACPP v2, §4: "We may assume without loss of generality that the incomparability graph `G(P)`
+is connected." `acppParametric_of_connected` (`Component.lean`) proves that this suffices. -/
+def ACPPParametricConnected : Prop :=
+  ∀ D : ℕ, 2 ≤ D → ∀ q m η : ℝ,
+    (∀ (β : Type) [PartialOrder β] [Fintype β], IsThin β D → ∀ a b c : β,
+        (∃ L : LinExt β, L.Before a b ∧ L.Before b c) →
+        q ≤ prob fun L : LinExt β => L.Before a b ∧ L.Before b c) →
+    (∀ (β : Type) [PartialOrder β] [Fintype β], IsThin β D → ∀ v : β,
+        (∀ w : β, expBefore v ≤ expBefore w) → (∃ u : β, Incomp v u) → m ≤ expBefore v) →
+    0 < η → c0 + η < 67 / 242 → (5 + 3 * Real.sqrt 5) * η < q → η < m / 6 →
+    ∀ (α : Type) [PartialOrder α] [Fintype α], (incompGraph α).Connected →
+      (∃ x y : α, Incomp x y) → IsThin α D → c0 + η < balance α
+
+end PosetSharedMiddle
