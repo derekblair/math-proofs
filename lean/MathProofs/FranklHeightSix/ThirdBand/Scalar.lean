@@ -4,7 +4,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The third band: arithmetic of the exceptional case (`EXCLUDE-NEXT.md`)
 
-The structural lemmas of the exceptional case (`ThirdBand/Exceptional.lean`) reduce it to
+The structural lemmas of the exceptional case (`Band/Exceptional.lean`, `ExceptionalBounds` with
+`k = 1`, so `R = n`) reduce it to
 integer inequalities in `n` (the universe), `b ≥ 4` (the points outside `E`), `u`, `v` (the
 rectangle sides), `d` (the members of `F00` inside `E`), `W` (the total trace of `F00` on `E`),
 `W_t` (the total size of `F00`) and `T = 3n + 2 - u - v - d` (the members of
@@ -20,30 +21,6 @@ rectangle sides), `d` (the members of `F00` inside `E`), `W` (the total trace of
 -/
 
 namespace FranklHeightSix
-
-/-- Two projection bounds `u ≤ (m - u) 2^{g₁}`, `v ≤ (m - v) 2^{g₂}` with `g₁ + g₂ ≤ 1` give
-`6(u + v) ≤ 7m`. -/
-theorem proj_sum_le {m u v g₁ g₂ : ℕ} (hu : u ≤ (m - u) * 2 ^ g₁) (hv : v ≤ (m - v) * 2 ^ g₂)
-    (hg : g₁ + g₂ ≤ 1) : 6 * (u + v) ≤ 7 * m := by
-  have hum : u ≤ m := by
-    by_contra h; rw [not_le] at h; rw [Nat.sub_eq_zero_of_le h.le, zero_mul] at hu; omega
-  have hvm : v ≤ m := by
-    by_contra h; rw [not_le] at h; rw [Nat.sub_eq_zero_of_le h.le, zero_mul] at hv; omega
-  rcases Nat.lt_or_ge g₁ 1 with h1 | h1
-  · obtain rfl : g₁ = 0 := by omega
-    rcases Nat.lt_or_ge g₂ 1 with h2 | h2
-    · obtain rfl : g₂ = 0 := by omega
-      simp at hu hv; omega
-    · obtain rfl : g₂ = 1 := by omega
-      simp at hu hv; omega
-  · obtain rfl : g₁ = 1 := by omega
-    obtain rfl : g₂ = 0 := by omega
-    simp at hu hv; omega
-
-/-- With both projection exponents zero, `u + v ≤ m`. -/
-theorem proj_sum_le_zero {m u v : ℕ} (hu : u ≤ (m - u) * 2 ^ 0) (hv : v ≤ (m - v) * 2 ^ 0) :
-    u + v ≤ m := by
-  simp at hu hv; omega
 
 /-- `(n - u)(n - v) ≥ 0`: `n (u + v) ≤ uv + n²`. -/
 theorem mul_add_le_of_le {n u v : ℕ} (hu : u ≤ n) (hv : v ≤ n) : n * (u + v) ≤ u * v + n * n := by

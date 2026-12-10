@@ -1,38 +1,40 @@
-import MathProofs.FranklHeightSix.ThirdBand.Basic
-import MathProofs.FranklHeightSix.ThirdBand.Scalar
+import MathProofs.FranklHeightSix.Band.Basic
 import MathProofs.FranklHeightSix.Height
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
 /-!
-# The third band: the exceptional case (`EXCLUDE-NEXT.md`, "Realized exceptional block")
+# Size bands: the exceptional case (`EXCLUDE-NEXT.md` and `EXCLUDE-S3.md`, realized block)
 
-Here `|F| = 4n + 2`, `N10 = N01 = n + 1`, `N00 = n`, and the members containing both coordinates
-are the staircase and one more member `E`, which misses a set `B` of `b ≥ 4` points
-(`Exceptional`). Write `R10`, `R01` for the members of `F10`, `F01` inside `E` (sizes `u`, `v`),
-`D00` for the members of `F00` inside `E` (size `d`), and `W_E` for the total trace of `F00` on
-`E`.
+Here `|F| = 4n + 2k`, `N10 = N01 = n + k`, `N00 = n`, and the members containing both coordinates
+are the staircase and one more member `E`, which misses a set `B` of `b ≥ 3` points
+(`Exceptional`). Write `R = n + k - 1` for the trimmed fibre size, `R10`, `R01` for the members of
+`F10`, `F01` inside `E` (sizes `u`, `v`), `D00` for the members of `F00` inside `E` (size `d`),
+`W` for the trace of `F00` on `E` and `W_t` for its total size.
 
 * **Rectangle** (`Exceptional.union_eq`): `X ∈ R10`, `Y ∈ R01` give `X ∪ Y = E`. Any other pair
   covers all but two points (`Exceptional.pair_le_two_of_not`).
 * **Averaging** (`Exceptional.sum_bounds`), over the fibres trimmed of `C_y` and `C_x`, with
-  `u'`, `v'` their members inside `E`: `nW + 2u'v' ≤ 2n² + b u'v' + nb` and
-  `nW_E + 2u'v' ≤ 2n²`.
+  `u'`, `v'` their members inside `E`: `R W_t + 2u'v' ≤ b u'v' + 2R² + Rb` and
+  `R W + 2u'v' ≤ 2R²`.
 * **A member of `F10` inside `E`** (`Exceptional.exists_inside`), from the first bound and the
-  low weight `W ≥ 3n + 4`.
+  low weight `W_t ≥ 3n + 4`, for `k ≤ 3`.
 * **`D00` has height two** (`Exceptional.heightLE_D00`): a chain `G1 ⊂ G2 ⊂ G3` extends by
   `G3 ∪ X₀ ⊂ E ⊂ C_a ⊂ U`. So `d ≤ n - b - 1` and its weight is at least `(d - 1)²`. It follows
   that `C_y, C_x ⊄ E`, so `u' = u` and `v' = v`.
-* **Traces and incidence** (`Exceptional.trace`, `Exceptional.incidence_total`): a member
-  `G ⊄ E` misses at most `κ` points of `B`, where `|U \ C_a| ≤ κ` for `a ∈ B` (`κ = 2` by
-  principal complements), and each point of `B` lies in at most `n + 3` members outside `F11`.
+* **Traces and incidence** (`Exceptional.trace`, `Exceptional.incidence_total`,
+  `Exceptional.trace_weight`): a member `G ⊄ E` misses at most `κ` points of `B`, where
+  `|U \ C_a| ≤ κ` for `a ∈ B` (`κ = 2` by principal complements), and each point of `B` lies in at
+  most `n + 2 + k` members outside `F11`.
 * **Projection** (`Exceptional.proj`, `Exceptional.quota`): for `G ∈ F00` with `G ⊄ E`,
-  `X ↦ X ∪ G` gives `u ≤ (n + 1 - u) 2^{g₁}`, `v ≤ (n + 1 - v) 2^{g₂}` with
+  `X ↦ X ∪ G` gives `u ≤ (n + k - u) 2^{g₁}`, `v ≤ (n + k - v) 2^{g₂}` with
   `g₁ + g₂ ≤ |G ∩ E|`.
 * **Attached or atomic** (`Exceptional.split`): either some `C_a` (`a ∈ B`) misses another
   point, and then the two rectangle sides have height two (`u + v ≤ n - b`) and `d ≤ 1`; or every
   `C_a` misses only `a` (`κ = 1`).
 
-The arithmetic is `hard_case_absurd`.
+`Exceptional.bounds` collects these facts as integer inequalities (`ExceptionalBounds`). The
+arithmetic that ends the case depends on the band: `hard_case_absurd` for `k = 1`
+(`ThirdBand.lean`) and `fourth_case_absurd` for `k = 2` (`FourthBand.lean`).
 -/
 
 namespace FranklHeightSix
@@ -40,6 +42,30 @@ namespace FranklHeightSix
 open Finset
 
 variable {α : Type*} [DecidableEq α] {h : ℕ} {F : Finset (Finset α)}
+
+/-- Two projection bounds `u ≤ (m - u) 2^{g₁}`, `v ≤ (m - v) 2^{g₂}` with `g₁ + g₂ ≤ 1` give
+`6(u + v) ≤ 7m`. -/
+theorem proj_sum_le {m u v g₁ g₂ : ℕ} (hu : u ≤ (m - u) * 2 ^ g₁) (hv : v ≤ (m - v) * 2 ^ g₂)
+    (hg : g₁ + g₂ ≤ 1) : 6 * (u + v) ≤ 7 * m := by
+  have hum : u ≤ m := by
+    by_contra h; rw [not_le] at h; rw [Nat.sub_eq_zero_of_le h.le, zero_mul] at hu; omega
+  have hvm : v ≤ m := by
+    by_contra h; rw [not_le] at h; rw [Nat.sub_eq_zero_of_le h.le, zero_mul] at hv; omega
+  rcases Nat.lt_or_ge g₁ 1 with h1 | h1
+  · obtain rfl : g₁ = 0 := by omega
+    rcases Nat.lt_or_ge g₂ 1 with h2 | h2
+    · obtain rfl : g₂ = 0 := by omega
+      simp at hu hv; omega
+    · obtain rfl : g₂ = 1 := by omega
+      simp at hu hv; omega
+  · obtain rfl : g₁ = 1 := by omega
+    obtain rfl : g₂ = 0 := by omega
+    simp at hu hv; omega
+
+/-- With both projection exponents zero, `u + v ≤ m`. -/
+theorem proj_sum_le_zero {m u v : ℕ} (hu : u ≤ (m - u) * 2 ^ 0) (hv : v ≤ (m - v) * 2 ^ 0) :
+    u + v ≤ m := by
+  simp at hu hv; omega
 
 /-- **Projection.** If `X ↦ X ∪ G` maps `R` into `T`, and the members of `R` agree at every point
 of `G` outside `Q`, then `|R| ≤ |T| 2^{|G ∩ Q|}`: a member is determined by its union with `G`
@@ -108,22 +134,43 @@ theorem card_le_side {R : Finset (Finset α)} {E : Finset α} {x y : α} (hcl : 
     obtain ⟨X, hX, hzX⟩ := hnot
     exact hzX (hx A hA X hX hzA)
 
-/-- The exceptional case of the third band (`EXCLUDE-NEXT.md`): `N10 = N01 = n + 1`, `N00 = n`,
-and the members containing both coordinates are the staircase and one more member `E`, which
-misses at least four points. -/
-structure Exceptional (F : Finset (Finset α)) (x y : α) (E : Finset α) : Prop
-    extends ThirdPair F x y where
-  c10 : (F.filter (fun A => x ∈ A ∧ y ∉ A)).card = (ground F).card + 1
-  c01 : (F.filter (fun A => x ∉ A ∧ y ∈ A)).card = (ground F).card + 1
+/-- The integer facts of the exceptional case (`Exceptional.bounds`): `n` is the universe size,
+`R = n + k - 1` the trimmed fibre size, `b = |U \ E|`, `d = |D00|`, `u`, `v` the rectangle sides,
+`W` the trace of `F00` on `E`, `Wt` the total size of `F00`, and `T` the number of members of
+`F10 ∪ F01 ∪ F00` not inside `E`. -/
+structure ExceptionalBounds (n R b d u v W Wt T : ℕ) : Prop where
+  eight_le : 8 ≤ n
+  three_le : 3 ≤ b
+  d_le : d + b + 1 ≤ n
+  u_le : u ≤ R
+  v_le : v ≤ R
+  avg_total : R * Wt + u * v * 2 ≤ u * v * b + R * R * 2 + R * b
+  weight_gt : 3 * n + 3 < Wt
+  avg_inside : R * W + u * v * 2 ≤ R * R * 2
+  quota_two : 7 * (R + 1) < 6 * (u + v) → 2 * n + d ≤ W
+  quota_one : R + 1 < u + v → n + 2 * d ≤ W
+  sq_le : (d - 1) ^ 2 ≤ W
+  outside : T + (u + v + d) = n + 2 * (R + 1)
+  incidence : (b - 2) * T ≤ b * (R + 3)
+  trace : W + (b - 2) * (n - d) ≤ Wt
+  split : (u + v + b ≤ n ∧ d ≤ 1) ∨ ((b - 1) * T ≤ b * (R + 3) ∧ W + (b - 1) * (n - d) ≤ Wt)
+
+/-- The exceptional case of the band `|F| = 4n + 2k`: `N10 = N01 = n + k`, `N00 = n`, and the
+members containing both coordinates are the staircase and one more member `E`, which misses at
+least three points. -/
+structure Exceptional (F : Finset (Finset α)) (x y : α) (E : Finset α) (k : ℕ) : Prop
+    extends BandPair F x y k where
+  c10 : (F.filter (fun A => x ∈ A ∧ y ∉ A)).card = (ground F).card + k
+  c01 : (F.filter (fun A => x ∉ A ∧ y ∈ A)).card = (ground F).card + k
   c00 : (F.filter (fun A => x ∉ A ∧ y ∉ A)).card = (ground F).card
   both : F.filter (fun A => x ∈ A ∧ y ∈ A) = insert E (stair F x y)
   not_stair : E ∉ stair F x y
-  four_le : 4 ≤ (ground F \ E).card
+  three_le : 3 ≤ (ground F \ E).card
   eight_le : 8 ≤ (ground F).card
 
 namespace Exceptional
 
-variable {x y : α} {E : Finset α}
+variable {x y : α} {E : Finset α} {k : ℕ}
 
 set_option hygiene false in
 local notation "F₁₀" => Finset.filter (fun A => x ∈ A ∧ y ∉ A) F
@@ -146,21 +193,21 @@ local notation "D₀₀" => Finset.filter (fun A => A ⊆ E) (Finset.filter (fun
 
 /-! ### The member `E` -/
 
-theorem mem_both (he : Exceptional F x y E) : E ∈ F₁₁ := by
+theorem mem_both (he : Exceptional F x y E k) : E ∈ F₁₁ := by
   rw [he.both]; exact mem_insert_self _ _
 
-theorem E_mem (he : Exceptional F x y E) : E ∈ F := (mem_filter.1 he.mem_both).1
+theorem E_mem (he : Exceptional F x y E k) : E ∈ F := (mem_filter.1 he.mem_both).1
 
-theorem x_mem_E (he : Exceptional F x y E) : x ∈ E := (mem_filter.1 he.mem_both).2.1
+theorem x_mem_E (he : Exceptional F x y E k) : x ∈ E := (mem_filter.1 he.mem_both).2.1
 
-theorem y_mem_E (he : Exceptional F x y E) : y ∈ E := (mem_filter.1 he.mem_both).2.2
+theorem y_mem_E (he : Exceptional F x y E k) : y ∈ E := (mem_filter.1 he.mem_both).2.2
 
-theorem E_subset (he : Exceptional F x y E) : E ⊆ ground F := subset_ground he.E_mem
+theorem E_subset (he : Exceptional F x y E k) : E ⊆ ground F := subset_ground he.E_mem
 
-theorem card_E (he : Exceptional F x y E) : (ground F \ E).card + E.card = (ground F).card :=
+theorem card_E (he : Exceptional F x y E k) : (ground F \ E).card + E.card = (ground F).card :=
   card_sdiff_add_card_eq_card he.E_subset
 
-theorem two_le_card_E (he : Exceptional F x y E) : 2 ≤ E.card := by
+theorem two_le_card_E (he : Exceptional F x y E k) : 2 ≤ E.card := by
   have := card_le_card (show ({x, y} : Finset α) ⊆ E by
     intro z hz
     rcases mem_insert.1 hz with rfl | hz
@@ -168,18 +215,18 @@ theorem two_le_card_E (he : Exceptional F x y E) : 2 ≤ E.card := by
     · rw [mem_singleton.1 hz]; exact he.y_mem_E)
   rwa [card_pair he.ne] at this
 
-theorem card_both (he : Exceptional F x y E) (hF : IsMinimum h F) :
+theorem card_both (he : Exceptional F x y E k) (hF : IsMinimum h F) :
     (F₁₁).card = (ground F).card := by
   rw [he.both, card_insert_of_notMem he.not_stair]
   exact hF.card_stair he.x_mem he.y_mem he.ne
 
-theorem eq_or_mem_stair (he : Exceptional F x y E) {A : Finset α} (hA : A ∈ F₁₁) :
+theorem eq_or_mem_stair (he : Exceptional F x y E k) {A : Finset α} (hA : A ∈ F₁₁) :
     A = E ∨ A ∈ stair F x y := by
   rw [he.both] at hA; exact mem_insert.1 hA
 
 /-- `E ⊂ C_a` for every point `a` outside `E`: `E ⊆ C_a`, and `E = C_a` would make `E` a
 staircase member. -/
-theorem ssubset_avoidTop (he : Exceptional F x y E) {a : α} (ha : a ∈ ground F \ E) :
+theorem ssubset_avoidTop (he : Exceptional F x y E k) {a : α} (ha : a ∈ ground F \ E) :
     E ⊂ avoidTop F a := by
   obtain ⟨haU, haE⟩ := mem_sdiff.1 ha
   refine Finset.ssubset_iff_subset_ne.2 ⟨subset_avoidTop he.E_mem haE, fun heq => he.not_stair ?_⟩
@@ -192,55 +239,56 @@ theorem ssubset_avoidTop (he : Exceptional F x y E) {a : α} (ha : a ∈ ground 
 
 /-- **Rectangle.** Members `X ∈ F10`, `Y ∈ F01` inside `E` have union `E`: a staircase union would
 miss the `b ≥ 4` points outside `E`, against the cross-complement bound. -/
-theorem union_eq (he : Exceptional F x y E) (hF : IsMinimum 6 F) {X Y : Finset α} (hX : X ∈ F₁₀)
+theorem union_eq (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {X Y : Finset α} (hX : X ∈ F₁₀)
     (hY : Y ∈ F₀₁) (hXE : X ⊆ E) (hYE : Y ⊆ E) : X ∪ Y = E := by
   rcases he.eq_or_mem_stair (union_mem_both hF hX hY) with h' | h'
   · exact h'
   · exfalso
-    have h2 := he.toThirdPair.pair_le_two hF (by rw [he.card_both hF]; omega) hX h'
+    have h2 := he.toBandPair.pair_le_two hF (by rw [he.card_both hF]; omega) hX h'
     have hsub : ground F \ E ⊆ (ground F).filter (fun z => z ∉ X ∧ z ∉ Y) := by
       intro z hz
       obtain ⟨hzU, hzE⟩ := mem_sdiff.1 hz
       exact mem_filter.2 ⟨hzU, fun h'' => hzE (hXE h''), fun h'' => hzE (hYE h'')⟩
     have := card_le_card hsub
-    have := he.four_le
+    have := he.three_le
     omega
 
 /-- A pair `X ∈ F10`, `Y ∈ F01` not both inside `E` leaves at most two points uncovered. -/
-theorem pair_le_two_of_not (he : Exceptional F x y E) (hF : IsMinimum 6 F) {X Y : Finset α}
+theorem pair_le_two_of_not (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {X Y : Finset α}
     (hX : X ∈ F₁₀) (hY : Y ∈ F₀₁) (hn : ¬ (X ⊆ E ∧ Y ⊆ E)) :
     ((ground F).filter (fun z => z ∉ X ∧ z ∉ Y)).card ≤ 2 := by
   rcases he.eq_or_mem_stair (union_mem_both hF hX hY) with h' | h'
   · exact (hn ⟨fun z hz => h' ▸ mem_union_left _ hz, fun z hz => h' ▸ mem_union_right _ hz⟩).elim
-  · exact he.toThirdPair.pair_le_two hF (by rw [he.card_both hF]; omega) hX h'
+  · exact he.toBandPair.pair_le_two hF (by rw [he.card_both hF]; omega) hX h'
 
 /-- At a coordinate of a member avoiding `x` and `y`:
-`f00(z) + n ≤ [z ∉ E] + a_z + b_z`, miss counts in the trimmed cells. -/
-theorem point (he : Exceptional F x y E) (hF : IsMinimum h F) {z : α} (hz : 0 < freq F₀₀ z) :
-    freq F₀₀ z + (ground F).card ≤
+`f00(z) + R ≤ [z ∉ E] + a_z + b_z`, miss counts in the trimmed cells of size `R = n + k - 1`. -/
+theorem point (he : Exceptional F x y E k) (hF : IsMinimum h F) {R : ℕ}
+    (hR : R + 1 = (ground F).card + k) {z : α} (hz : 0 < freq F₀₀ z) :
+    freq F₀₀ z + R ≤
       (if z ∈ E then 0 else 1) + ((P₁₀).filter (z ∉ ·)).card + ((P₀₁).filter (z ∉ ·)).card := by
   have hzg : z ∈ ground F := avoidTop_subset_ground x (mem_avoidTop_of_freq_pos hz).1
   rw [trim_cell10 hz, trim_cell01 hz]
-  have := he.toThirdPair.point_miss hF hzg
+  have := he.toBandPair.point_miss hF hzg
   rw [he.both, freq_insert he.not_stair, he.c10, he.c01] at this
   split_ifs at this ⊢ <;> omega
 
-theorem card_P10 (he : Exceptional F x y E) (hF : IsMinimum h F) :
-    (P₁₀).card = (ground F).card := by
-  have := card_erase_add_one (he.toThirdPair.cy_mem hF); rw [he.c10] at this; omega
+theorem card_P10 (he : Exceptional F x y E k) (hF : IsMinimum h F) {R : ℕ}
+    (hR : R + 1 = (ground F).card + k) : (P₁₀).card = R := by
+  have := card_erase_add_one (he.toBandPair.cy_mem hF); rw [he.c10] at this; omega
 
-theorem card_P01 (he : Exceptional F x y E) (hF : IsMinimum h F) :
-    (P₀₁).card = (ground F).card := by
-  have := card_erase_add_one (he.toThirdPair.cx_mem hF); rw [he.c01] at this; omega
+theorem card_P01 (he : Exceptional F x y E k) (hF : IsMinimum h F) {R : ℕ}
+    (hR : R + 1 = (ground F).card + k) : (P₀₁).card = R := by
+  have := card_erase_add_one (he.toBandPair.cx_mem hF); rw [he.c01] at this; omega
 
 /-- The pair sum over the trimmed cells: the `u'v'` pairs inside `E` leave `V \ E` uncovered, the
 others at most two points. -/
-theorem pair_sum (he : Exceptional F x y E) (hF : IsMinimum 6 F) {V : Finset α}
-    (hV : V ⊆ ground F) :
+theorem pair_sum (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {R : ℕ}
+    (hR : R + 1 = (ground F).card + k) {V : Finset α} (hV : V ⊆ ground F) :
     ∑ p ∈ P₁₀ ×ˢ P₀₁, (V.filter (fun z => z ∉ p.1 ∧ z ∉ p.2)).card +
         ((P₁₀).filter (fun A => A ⊆ E)).card * ((P₀₁).filter (fun A => A ⊆ E)).card * 2 ≤
       ((P₁₀).filter (fun A => A ⊆ E)).card * ((P₀₁).filter (fun A => A ⊆ E)).card * (V \ E).card +
-        (ground F).card * (ground F).card * 2 := by
+        R * R * 2 := by
   have hs := sum_le_split (s := P₁₀ ×ˢ P₀₁) (fun p => p.1 ⊆ E ∧ p.2 ⊆ E)
     (fun p => (V.filter (fun z => z ∉ p.1 ∧ z ∉ p.2)).card) (A := (V \ E).card) (B := 2)
     (fun p hp hc => by
@@ -265,29 +313,29 @@ theorem pair_sum (he : Exceptional F x y E) (hF : IsMinimum 6 F) {V : Finset α}
       (P₁₀).filter (fun A => A ⊆ E) ×ˢ (P₀₁).filter (fun A => A ⊆ E) from
       filter_product (fun A => A ⊆ E) (fun A => A ⊆ E), card_product]
   have hN := card_filter_add_card_filter_not (s := P₁₀ ×ˢ P₀₁) (fun p => p.1 ⊆ E ∧ p.2 ⊆ E)
-  rw [card_product, he.card_P10 hF, he.card_P01 hF] at hN
+  rw [card_product, he.card_P10 hF hR, he.card_P01 hF hR] at hN
   rw [← hN1, ← hN, add_mul]
   omega
 
 /-- **Averaged sums.** With `u'`, `v'` the trimmed members inside `E`:
-`nW + 2u'v' ≤ b u'v' + 2n² + nb`, and on `E`, `nW_E + 2u'v' ≤ 2n²`. -/
-theorem sum_bounds (he : Exceptional F x y E) (hF : IsMinimum 6 F) :
-    (ground F).card * ∑ z ∈ ground F, freq F₀₀ z +
+`R W_t + 2u'v' ≤ b u'v' + 2R² + Rb`, and on `E`, `R W + 2u'v' ≤ 2R²`. -/
+theorem sum_bounds (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {R : ℕ}
+    (hR : R + 1 = (ground F).card + k) :
+    R * ∑ z ∈ ground F, freq F₀₀ z +
         ((P₁₀).filter (fun A => A ⊆ E)).card * ((P₀₁).filter (fun A => A ⊆ E)).card * 2 ≤
       ((P₁₀).filter (fun A => A ⊆ E)).card * ((P₀₁).filter (fun A => A ⊆ E)).card *
-          (ground F \ E).card + (ground F).card * (ground F).card * 2 +
-        (ground F).card * (ground F \ E).card ∧
-    (ground F).card * ∑ z ∈ E, freq F₀₀ z +
+          (ground F \ E).card + R * R * 2 + R * (ground F \ E).card ∧
+    R * ∑ z ∈ E, freq F₀₀ z +
         ((P₁₀).filter (fun A => A ⊆ E)).card * ((P₀₁).filter (fun A => A ⊆ E)).card * 2 ≤
-      (ground F).card * (ground F).card * 2 := by
-  have hP := he.card_P10 hF
-  have hQ := he.card_P01 hF
+      R * R * 2 := by
+  have hP := he.card_P10 hF hR
+  have hQ := he.card_P01 hF hR
   have h1 := avg_sum (V := ground F) (freq F₀₀) (fun z => if z ∈ E then 0 else 1) hP hQ
-    fun z _ hz => he.point hF hz
+    fun z _ hz => he.point hF hR hz
   have h2 := avg_sum (V := E) (freq F₀₀) (fun z => if z ∈ E then 0 else 1) hP hQ
-    fun z _ hz => he.point hF hz
-  have s1 := he.pair_sum hF (subset_refl _)
-  have s2 := he.pair_sum hF he.E_subset
+    fun z _ hz => he.point hF hR hz
+  have s1 := he.pair_sum hF hR (subset_refl _)
+  have s2 := he.pair_sum hF hR he.E_subset
   have e1 : ∑ z ∈ ground F, (if z ∈ E then 0 else 1) = (ground F \ E).card := by
     rw [sum_ite, sum_const_zero, zero_add, sum_const, smul_eq_mul, mul_one, sdiff_eq_filter]
   have e2 : ∑ z ∈ E, (if z ∈ E then 0 else 1) = 0 := sum_eq_zero fun z hz => ite_eq_left hz
@@ -296,10 +344,11 @@ theorem sum_bounds (he : Exceptional F x y E) (hF : IsMinimum 6 F) :
   rw [Finset.sdiff_self, card_empty, mul_zero, zero_add] at s2
   exact ⟨by omega, by omega⟩
 
-/-- Some member of `F10` lies inside `E`: otherwise the averaged bound and the low weight
-`W ≥ 3n + 4` give `n + 4 ≤ b`. -/
-theorem exists_inside (he : Exceptional F x y E) (hF : IsMinimum 6 F) : ∃ X₀ ∈ F₁₀, X₀ ⊆ E := by
-  obtain ⟨hs1, -⟩ := he.sum_bounds hF
+/-- Some member of `F10` lies inside `E` when `k ≤ 3`: otherwise the averaged bound gives
+`W_t ≤ 2R + b ≤ 3n + 2k - 4`, below the low weight `W_t ≥ 3n + 4`. -/
+theorem exists_inside (he : Exceptional F x y E k) (hF : IsMinimum 6 F) (hk : k ≤ 3) :
+    ∃ X₀ ∈ F₁₀, X₀ ⊆ E := by
+  obtain ⟨hs1, -⟩ := he.sum_bounds hF (R := (ground F).card + k - 1) (by have := he.eight_le; omega)
   have hgt := hF.cell00_weight_gt (x := x) (y := y) (by rw [he.c00]; have := he.eight_le; omega)
   rw [he.c00] at hgt
   by_contra hno
@@ -310,21 +359,22 @@ theorem exists_inside (he : Exceptional F x y E) (hF : IsMinimum 6 F) : ∃ X₀
   simp only [h0, zero_mul, add_zero, zero_add] at hs1
   have hE2 : (ground F \ E).card + 2 ≤ (ground F).card := by
     have := he.card_E; have := he.two_le_card_E; omega
-  have h1 := Nat.mul_le_mul_left (ground F).card
-    (show 3 * (ground F).card + 4 ≤ ∑ z ∈ ground F, freq F₀₀ z by omega)
-  have h2 := Nat.mul_le_mul_left (ground F).card hE2
   have := he.eight_le
-  nlinarith
+  have hle : ∑ z ∈ ground F, freq F₀₀ z ≤
+      2 * ((ground F).card + k - 1) + (ground F \ E).card := by
+    refine Nat.le_of_mul_le_mul_left (c := (ground F).card + k - 1) ?_ (by omega)
+    linarith
+  omega
 
 /-! ### Members inside `E` -/
 
 /-- The members strictly inside `E` lose one height unit for `E` and one for each member of a
 strictly increasing list above `E`. -/
-theorem heightLE_below (he : Exceptional F x y E) (hF : IsMinimum 6 F) (L : List (Finset α))
-    {k : ℕ} (hk : k + (L.length + 1) = 6) (hL : ∀ B ∈ L, B ∈ F) (hEL : ∀ B ∈ L, E ⊂ B)
-    (hpw : L.Pairwise (· ⊂ ·)) : HeightLE (F.filter (· ⊂ E)) k := by
+theorem heightLE_below (he : Exceptional F x y E k) (hF : IsMinimum 6 F) (L : List (Finset α))
+    {m : ℕ} (hm : m + (L.length + 1) = 6) (hL : ∀ B ∈ L, B ∈ F) (hEL : ∀ B ∈ L, E ⊂ B)
+    (hpw : L.Pairwise (· ⊂ ·)) : HeightLE (F.filter (· ⊂ E)) m := by
   refine HeightLE.of_tops (E :: L) ?_ ?_ (filter_subset _ _) ?_ (List.pairwise_cons.2 ⟨hEL, hpw⟩)
-  · rw [List.length_cons, hk]; exact hF.counterexample.height
+  · rw [List.length_cons, hm]; exact hF.counterexample.height
   · intro B hB
     rcases List.mem_cons.1 hB with rfl | hB
     · exact he.E_mem
@@ -351,16 +401,16 @@ theorem unionClosed_R01 (hF : IsMinimum h F) : UnionClosed R₀₁ :=
     fun _ _ hA hB => union_subset hA hB
 
 /-- `D00` loses one more height unit: a member `X₀ ∈ F10` inside `E` lifts `G ↦ G ∪ X₀`. -/
-theorem heightLE_D00 (he : Exceptional F x y E) (hF : IsMinimum 6 F) {k : ℕ}
-    (hk : HeightLE (F.filter (· ⊂ E)) (k + 1)) {X₀ : Finset α} (hX₀ : X₀ ∈ F₁₀)
-    (hX₀E : X₀ ⊆ E) : HeightLE D₀₀ k := by
+theorem heightLE_D00 (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {m : ℕ}
+    (hm : HeightLE (F.filter (· ⊂ E)) (m + 1)) {X₀ : Finset α} (hX₀ : X₀ ∈ F₁₀)
+    (hX₀E : X₀ ⊆ E) : HeightLE D₀₀ m := by
   obtain ⟨hX₀F, hxX₀, hyX₀⟩ := mem_filter.1 hX₀
   have hsub : D₀₀ ⊆ F.filter (· ⊂ E) := by
     intro A hA
     obtain ⟨hA00, hAE⟩ := mem_filter.1 hA
     obtain ⟨hAF, -, hyA⟩ := mem_filter.1 hA00
     exact mem_filter.2 ⟨hAF, Finset.ssubset_iff_subset_ne.2 ⟨hAE, fun e => hyA (e ▸ he.y_mem_E)⟩⟩
-  refine HeightLE.of_lift hk hsub (· ∪ X₀) fun A hA => ?_
+  refine HeightLE.of_lift hm hsub (· ∪ X₀) fun A hA => ?_
   obtain ⟨hA00, hAE⟩ := mem_filter.1 hA
   obtain ⟨hAF, -, hyA⟩ := mem_filter.1 hA00
   refine ⟨mem_filter.2 ⟨hF.counterexample.closed _ hAF _ hX₀F,
@@ -373,7 +423,7 @@ theorem heightLE_D00 (he : Exceptional F x y E) (hF : IsMinimum 6 F) {k : ℕ}
   · exact (mem_filter.1 (mem_filter.1 hm).1).2.1 (mem_union_right _ hxX₀)
 
 /-- With height two, `d ≤ n - b - 1`: `D00` lives on `E \ {x, y}`. -/
-theorem card_D00_le (he : Exceptional F x y E) (hF : IsMinimum h F) (hh : HeightLE D₀₀ 2) :
+theorem card_D00_le (he : Exceptional F x y E k) (hF : IsMinimum h F) (hh : HeightLE D₀₀ 2) :
     (D₀₀).card + (ground F \ E).card + 1 ≤ (ground F).card := by
   have hc := card_le_of_heightLE_two (unionClosed_D00 hF) hh (K := ∅)
     (by intro A _; exact empty_subset A)
@@ -392,7 +442,7 @@ theorem card_D00_le (he : Exceptional F x y E) (hF : IsMinimum h F) (hh : Height
   omega
 
 /-- `C_y ⊄ E`: otherwise every member avoiding `y` lies inside `E` and `d = n`. -/
-theorem not_cy_subset (he : Exceptional F x y E)
+theorem not_cy_subset (he : Exceptional F x y E k)
     (hd : (D₀₀).card + (ground F \ E).card + 1 ≤ (ground F).card) : ¬ avoidTop F y ⊆ E := by
   intro hC
   have heq : D₀₀ = F₀₀ := filter_true_of_mem fun A hA =>
@@ -401,7 +451,7 @@ theorem not_cy_subset (he : Exceptional F x y E)
   omega
 
 /-- `C_x ⊄ E`, likewise. -/
-theorem not_cx_subset (he : Exceptional F x y E)
+theorem not_cx_subset (he : Exceptional F x y E k)
     (hd : (D₀₀).card + (ground F \ E).card + 1 ≤ (ground F).card) : ¬ avoidTop F x ⊆ E := by
   intro hC
   have heq : D₀₀ = F₀₀ := filter_true_of_mem fun A hA =>
@@ -421,7 +471,7 @@ theorem filter_P01 (hC : ¬ avoidTop F x ⊆ E) : (P₀₁).filter (fun A => A �
 
 /-- **Traces.** A member `G ⊄ E` misses at most `κ` points outside `E`: `E ∪ G` is a staircase
 member, `U` or some `C_a` with `a ∉ E`, and the missed points lie outside `C_a`. -/
-theorem trace (he : Exceptional F x y E) (hF : IsMinimum h F) {κ : ℕ}
+theorem trace (he : Exceptional F x y E k) (hF : IsMinimum h F) {κ : ℕ}
     (hκ : ∀ a ∈ ground F \ E, (ground F \ avoidTop F a).card ≤ κ) {G : Finset α} (hG : G ∈ F)
     (hGE : ¬ G ⊆ E) : ((ground F \ E) \ G).card ≤ κ := by
   have hEG : E ∪ G ∈ F₁₁ := mem_filter.2 ⟨hF.counterexample.closed _ he.E_mem _ hG,
@@ -456,7 +506,7 @@ theorem trace (he : Exceptional F x y E) (hF : IsMinimum h F) {κ : ℕ}
 
 /-- **Incidence** for a subfamily `T`: `(b - κ)` times its members not inside `E` is at most its
 total frequency outside `E`. -/
-theorem incidence (he : Exceptional F x y E) (hF : IsMinimum h F) {κ : ℕ}
+theorem incidence (he : Exceptional F x y E k) (hF : IsMinimum h F) {κ : ℕ}
     (hκ : ∀ a ∈ ground F \ E, (ground F \ avoidTop F a).card ≤ κ) {T : Finset (Finset α)}
     (hT : T ⊆ F) :
     ((ground F \ E).card - κ) * (T.filter (fun G => ¬ G ⊆ E)).card ≤
@@ -470,26 +520,26 @@ theorem incidence (he : Exceptional F x y E) (hF : IsMinimum h F) {κ : ℕ}
   have h2 := card_sdiff_add_card_inter (ground F \ E) G
   omega
 
-/-- Outside `E`, a point lies in at most `n + 3` members outside `F11`. -/
-theorem point_out (he : Exceptional F x y E) (hF : IsMinimum h F) {z : α}
-    (hz : z ∈ ground F \ E) : freq F₁₀ z + freq F₀₁ z + freq F₀₀ z ≤ (ground F).card + 3 := by
+/-- Outside `E`, a point lies in at most `n + 2 + k` members outside `F11`. -/
+theorem point_out (he : Exceptional F x y E k) (hF : IsMinimum h F) {z : α}
+    (hz : z ∈ ground F \ E) : freq F₁₀ z + freq F₀₁ z + freq F₀₀ z ≤ (ground F).card + 2 + k := by
   obtain ⟨hzU, hzE⟩ := mem_sdiff.1 hz
-  have := he.toThirdPair.point hF hzU
+  have := he.toBandPair.point hF hzU
   rw [he.both, freq_insert he.not_stair, ite_eq_right hzE] at this
   omega
 
 /-- **Incidence**, totalled over the three cells outside `F11`:
-`(b - κ) T ≤ b (n + 3)`, `T` the members not inside `E`. -/
-theorem incidence_total (he : Exceptional F x y E) (hF : IsMinimum h F) {κ : ℕ}
+`(b - κ) T ≤ b (n + 2 + k)`, `T` the members not inside `E`. -/
+theorem incidence_total (he : Exceptional F x y E k) (hF : IsMinimum h F) {κ : ℕ}
     (hκ : ∀ a ∈ ground F \ E, (ground F \ avoidTop F a).card ≤ κ) :
     ((ground F \ E).card - κ) * (((F₁₀).filter (fun G => ¬ G ⊆ E)).card +
         ((F₀₁).filter (fun G => ¬ G ⊆ E)).card + ((F₀₀).filter (fun G => ¬ G ⊆ E)).card) ≤
-      (ground F \ E).card * ((ground F).card + 3) := by
+      (ground F \ E).card * ((ground F).card + 2 + k) := by
   have h1 := he.incidence hF hκ (filter_subset (fun A => x ∈ A ∧ y ∉ A) F)
   have h2 := he.incidence hF hκ (filter_subset (fun A => x ∉ A ∧ y ∈ A) F)
   have h3 := he.incidence hF hκ (filter_subset (fun A => x ∉ A ∧ y ∉ A) F)
   have hs := sum_le_card_nsmul (ground F \ E) (fun z => freq F₁₀ z + freq F₀₁ z + freq F₀₀ z)
-    ((ground F).card + 3) fun z hz => he.point_out hF hz
+    ((ground F).card + 2 + k) fun z hz => he.point_out hF hz
   rw [smul_eq_mul, sum_add_distrib, sum_add_distrib] at hs
   rw [mul_add, mul_add]
   omega
@@ -498,7 +548,7 @@ theorem incidence_total (he : Exceptional F x y E) (hF : IsMinimum h F) {κ : �
 
 /-- The points of `E` missed by some member of `R10` and by some member of `R01` are disjoint (the
 rectangle). -/
-theorem disjoint_Q (he : Exceptional F x y E) (hF : IsMinimum 6 F) :
+theorem disjoint_Q (he : Exceptional F x y E k) (hF : IsMinimum 6 F) :
     Disjoint (((E.erase x).erase y).filter (fun z => ∃ X ∈ R₁₀, z ∉ X))
       (((E.erase x).erase y).filter (fun z => ∃ Y ∈ R₀₁, z ∉ Y)) := by
   rw [disjoint_left]
@@ -515,7 +565,7 @@ theorem disjoint_Q (he : Exceptional F x y E) (hF : IsMinimum 6 F) :
 
 /-- **Projection.** For `G ∈ F00` with `G ⊄ E`: `u ≤ |F10 \ R10| 2^{g₁}`,
 `v ≤ |F01 \ R01| 2^{g₂}` with `g₁ + g₂ ≤ |E ∩ G|`. -/
-theorem proj (he : Exceptional F x y E) (hF : IsMinimum 6 F) {G : Finset α} (hG : G ∈ F₀₀)
+theorem proj (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {G : Finset α} (hG : G ∈ F₀₀)
     (hGE : ¬ G ⊆ E) :
     ∃ g₁ g₂, g₁ + g₂ ≤ (E ∩ G).card ∧
       (R₁₀).card ≤ ((F₁₀).filter (fun A => ¬ A ⊆ E)).card * 2 ^ g₁ ∧
@@ -552,19 +602,19 @@ theorem proj (he : Exceptional F x y E) (hF : IsMinimum 6 F) {G : Finset α} (hG
     rw [mem_union, not_or]
     exact ⟨hxY, hxG⟩
 
-/-- **Quotas.** A member `G ∈ F00` with `G ⊄ E` meets `E` if `u + v > n + 1`, and meets it twice if
-`6(u + v) > 7(n + 1)`. -/
-theorem quota (he : Exceptional F x y E) (hF : IsMinimum 6 F) {G : Finset α} (hG : G ∈ F₀₀)
+/-- **Quotas.** A member `G ∈ F00` with `G ⊄ E` meets `E` if `u + v > n + k`, and meets it twice
+if `6(u + v) > 7(n + k)`. -/
+theorem quota (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {G : Finset α} (hG : G ∈ F₀₀)
     (hGE : ¬ G ⊆ E) :
-    ((ground F).card + 1 < (R₁₀).card + (R₀₁).card → 1 ≤ (E ∩ G).card) ∧
-      (7 * ((ground F).card + 1) < 6 * ((R₁₀).card + (R₀₁).card) → 2 ≤ (E ∩ G).card) := by
+    ((ground F).card + k < (R₁₀).card + (R₀₁).card → 1 ≤ (E ∩ G).card) ∧
+      (7 * ((ground F).card + k) < 6 * ((R₁₀).card + (R₀₁).card) → 2 ≤ (E ∩ G).card) := by
   obtain ⟨g₁, g₂, hg, h1, h2⟩ := he.proj hF hG hGE
   have c1 := card_filter_add_card_filter_not (s := F₁₀) (fun A => A ⊆ E)
   have c2 := card_filter_add_card_filter_not (s := F₀₁) (fun A => A ⊆ E)
   rw [he.c10] at c1
   rw [he.c01] at c2
-  rw [show ((F₁₀).filter (fun A => ¬ A ⊆ E)).card = (ground F).card + 1 - (R₁₀).card by omega] at h1
-  rw [show ((F₀₁).filter (fun A => ¬ A ⊆ E)).card = (ground F).card + 1 - (R₀₁).card by omega] at h2
+  rw [show ((F₁₀).filter (fun A => ¬ A ⊆ E)).card = (ground F).card + k - (R₁₀).card by omega] at h1
+  rw [show ((F₀₁).filter (fun A => ¬ A ⊆ E)).card = (ground F).card + k - (R₀₁).card by omega] at h2
   constructor
   · intro hlt
     by_contra h0
@@ -602,7 +652,7 @@ theorem wout_ge (hF : IsMinimum h F) {c : ℕ} (hc : ∀ G ∈ F₀₀, ¬ G ⊆
 
 /-- Either some `C_a` (`a ∉ E`) misses a second point, and then both rectangle sides have height
 two (`u + v ≤ n - b`) and `d ≤ 1`; or every `C_a` misses only `a`. -/
-theorem split (he : Exceptional F x y E) (hF : IsMinimum 6 F) {X₀ : Finset α} (hX₀ : X₀ ∈ F₁₀)
+theorem split (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {X₀ : Finset α} (hX₀ : X₀ ∈ F₁₀)
     (hX₀E : X₀ ⊆ E) :
     ((R₁₀).card + (R₀₁).card + (ground F \ E).card ≤ (ground F).card ∧ (D₀₀).card ≤ 1) ∨
       ∀ a ∈ ground F \ E, (ground F \ avoidTop F a).card ≤ 1 := by
@@ -616,7 +666,7 @@ theorem split (he : Exceptional F x y E) (hF : IsMinimum 6 F) {X₀ : Finset α}
         fun heq => hza (hF.avoidTop_injOn (mem_coe.2 haU) (mem_coe.2 hzU) heq).symm⟩
     have h3 : avoidTop F z ⊂ ground F :=
       Finset.ssubset_iff_subset_ne.2 ⟨avoidTop_subset_ground z, avoidTop_ne_ground hzU⟩
-    have hbelow := he.heightLE_below hF [avoidTop F a, avoidTop F z, ground F] (k := 2) rfl
+    have hbelow := he.heightLE_below hF [avoidTop F a, avoidTop F z, ground F] (m := 2) rfl
       (by
         intro B hB
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hB
@@ -674,19 +724,32 @@ theorem split (he : Exceptional F x y E) (hF : IsMinimum 6 F) {X₀ : Finset α}
     by_contra hza
     exact hzC (hatt a ha z hzU fun e => hza (mem_singleton.2 e))
 
-/-! ### The exceptional case is impossible -/
+/-! ### The scalar facts -/
 
-/-- **The exceptional case of the third band is impossible.** -/
-protected theorem «false» (he : Exceptional F x y E) (hF : IsMinimum 6 F) : False := by
+/-- **Trace weight.** The total size of `F00` is at least its trace on `E` plus `b - κ` for each
+member of `F00` not inside `E`. -/
+theorem trace_weight (he : Exceptional F x y E k) (hF : IsMinimum h F) {κ : ℕ}
+    (hκ : ∀ a ∈ ground F \ E, (ground F \ avoidTop F a).card ≤ κ) :
+    ∑ z ∈ E, freq F₀₀ z + ((ground F \ E).card - κ) * ((F₀₀).filter (fun G => ¬ G ⊆ E)).card ≤
+      ∑ z ∈ ground F, freq F₀₀ z := by
+  have h1 := he.incidence hF hκ (filter_subset (fun A => x ∉ A ∧ y ∉ A) F)
+  have h2 := sum_sdiff (f := freq F₀₀) he.E_subset
+  omega
+
+/-- **The exceptional case in integers.** For `k ≤ 3` the structural lemmas give the facts
+`ExceptionalBounds` with `R = n + k - 1`. -/
+theorem bounds (he : Exceptional F x y E k) (hF : IsMinimum 6 F) (hk : k ≤ 3) {R : ℕ}
+    (hR : R + 1 = (ground F).card + k) :
+    ∃ d u v W Wt T, ExceptionalBounds (ground F).card R (ground F \ E).card d u v W Wt T := by
   have h8 := he.eight_le
-  have hb4 := he.four_le
-  obtain ⟨X₀, hX₀, hX₀E⟩ := he.exists_inside hF
+  have hb3 := he.three_le
+  obtain ⟨X₀, hX₀, hX₀E⟩ := he.exists_inside hF hk
   obtain ⟨hX₀F, hxX₀, hyX₀⟩ := mem_filter.1 hX₀
   -- `D00` has height two
   obtain ⟨a, ha⟩ : (ground F \ E).Nonempty := by rw [← card_pos]; omega
   have haC : avoidTop F a ⊂ ground F := Finset.ssubset_iff_subset_ne.2
     ⟨avoidTop_subset_ground a, avoidTop_ne_ground (mem_sdiff.1 ha).1⟩
-  have hbelow := he.heightLE_below hF [avoidTop F a, ground F] (k := 3) rfl
+  have hbelow := he.heightLE_below hF [avoidTop F a, ground F] (m := 3) rfl
     (by
       intro B hB
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hB
@@ -709,14 +772,14 @@ protected theorem «false» (he : Exceptional F x y E) (hF : IsMinimum 6 F) : Fa
   -- trimming changes nothing inside `E`
   have e1 := filter_P10 (x := x) (he.not_cy_subset hd)
   have e2 := filter_P01 (y := y) (he.not_cx_subset hd)
-  obtain ⟨hs1, hs2⟩ := he.sum_bounds hF
+  obtain ⟨hs1, hs2⟩ := he.sum_bounds hF hR
   rw [e1, e2] at hs1 hs2
   have hgt := hF.cell00_weight_gt (x := x) (y := y) (by rw [he.c00]; omega)
   rw [he.c00] at hgt
-  have hu : (R₁₀).card ≤ (ground F).card := by
-    rw [← e1]; exact (card_filter_le _ _).trans (he.card_P10 hF).le
-  have hv : (R₀₁).card ≤ (ground F).card := by
-    rw [← e2]; exact (card_filter_le _ _).trans (he.card_P01 hF).le
+  have hu : (R₁₀).card ≤ R := by
+    rw [← e1]; exact (card_filter_le _ _).trans (he.card_P10 hF hR).le
+  have hv : (R₀₁).card ≤ R := by
+    rw [← e2]; exact (card_filter_le _ _).trans (he.card_P01 hF hR).le
   -- principal complements: `κ = 2`
   have hκ2 : ∀ a ∈ ground F \ E, (ground F \ avoidTop F a).card ≤ 2 := by
     intro a ha
@@ -725,6 +788,7 @@ protected theorem «false» (he : Exceptional F x y E) (hF : IsMinimum 6 F) : Fa
       (by rw [he.card_both hF]; omega) haU (fun e => haE (e ▸ he.y_mem_E)) hX₀F hxX₀ hyX₀
       (fun h' => haE (hX₀E h'))
   have hinc := he.incidence_total hF hκ2
+  have htr := he.trace_weight hF hκ2
   -- the cells split by `E`
   have c1 := card_filter_add_card_filter_not (s := F₁₀) (fun A => A ⊆ E)
   have c2 := card_filter_add_card_filter_not (s := F₀₁) (fun A => A ⊆ E)
@@ -733,25 +797,30 @@ protected theorem «false» (he : Exceptional F x y E) (hF : IsMinimum 6 F) : Fa
   rw [he.c01] at c2
   rw [he.c00] at c3
   -- quotas on the trace of `F00` on `E`
-  have hq1 : (ground F).card + 1 < (R₁₀).card + (R₀₁).card →
+  have hq1 : R + 1 < (R₁₀).card + (R₀₁).card →
       (ground F).card + 2 * (D₀₀).card ≤ ∑ z ∈ E, freq F₀₀ z := fun hlt => by
-    have := wout_ge hF (c := 1) fun G hG hGE => (he.quota hF hG hGE).1 hlt
+    have := wout_ge hF (c := 1) fun G hG hGE => (he.quota hF hG hGE).1 (by omega)
     omega
-  have hq2 : 7 * ((ground F).card + 1) < 6 * ((R₁₀).card + (R₀₁).card) →
+  have hq2 : 7 * (R + 1) < 6 * ((R₁₀).card + (R₀₁).card) →
       2 * (ground F).card + (D₀₀).card ≤ ∑ z ∈ E, freq F₀₀ z := fun hlt => by
-    have := wout_ge hF (c := 2) fun G hG hGE => (he.quota hF hG hGE).2 hlt
+    have := wout_ge hF (c := 2) fun G hG hGE => (he.quota hF hG hGE).2 (by omega)
     omega
   have hsq' : ((D₀₀).card - 1) ^ 2 ≤ ∑ z ∈ E, freq F₀₀ z :=
     hsq.trans (by rw [wout_split]; exact Nat.le_add_right _ _)
-  refine hard_case_absurd (n := (ground F).card) (b := (ground F \ E).card) (d := (D₀₀).card)
-    (u := (R₁₀).card) (v := (R₀₁).card) (W := ∑ z ∈ E, freq F₀₀ z)
-    (Wt := ∑ z ∈ ground F, freq F₀₀ z)
-    (T := ((F₁₀).filter (fun G => ¬ G ⊆ E)).card + ((F₀₁).filter (fun G => ¬ G ⊆ E)).card +
-      ((F₀₀).filter (fun G => ¬ G ⊆ E)).card)
-    h8 hb4 hd hu hv hs1 hgt hs2 hq2 hq1 hsq' (by omega) hinc ?_
+  have hR3 : (ground F).card + 2 + k = R + 3 := by omega
+  rw [hR3] at hinc
+  rw [show ((F₀₀).filter (fun G => ¬ G ⊆ E)).card = (ground F).card - (D₀₀).card by omega] at htr
+  refine ⟨(D₀₀).card, (R₁₀).card, (R₀₁).card, ∑ z ∈ E, freq F₀₀ z, ∑ z ∈ ground F, freq F₀₀ z,
+    ((F₁₀).filter (fun G => ¬ G ⊆ E)).card + ((F₀₁).filter (fun G => ¬ G ⊆ E)).card +
+      ((F₀₀).filter (fun G => ¬ G ⊆ E)).card,
+    h8, hb3, hd, hu, hv, hs1, hgt, hs2, hq2, hq1, hsq', by omega, hinc, htr, ?_⟩
   rcases he.split hF hX₀ hX₀E with h' | h'
   · exact Or.inl h'
-  · exact Or.inr (he.incidence_total hF h')
+  · have h1 := he.incidence_total hF h'
+    have h2 := he.trace_weight hF h'
+    rw [hR3] at h1
+    rw [show ((F₀₀).filter (fun G => ¬ G ⊆ E)).card = (ground F).card - (D₀₀).card by omega] at h2
+    exact Or.inr ⟨h1, h2⟩
 
 end Exceptional
 
