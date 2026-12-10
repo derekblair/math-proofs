@@ -29,6 +29,7 @@ The 2026-12-09 FAIL concerned the state before this lane: three standalone files
     - one docstring's indexing now matches the statement.
 
     The audit and replay numbers below are for these final sources.
+  - The fourth commit rewords one sentence of the paper's abstract so that the margin reads as conditional from the start, and rebuilds the PDF (§I.12). It makes no Lean change.
   - A last commit records the CI runs (§I.8). It changes only this file.
 - **Toolchain.** `lean/lean-toolchain` is `leanprover/lean4:v4.35.0`; the binary reports `Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)`. Mathlib is at `56a005855ea17e0b0958f73ec801ae140b0a1679`, per `lean/lake-manifest.json`. Nothing was installed and no pin was changed. Modules were built one at a time under `systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0`; the largest RSS was 3.40 GB.
 
@@ -264,10 +265,10 @@ A separate kernel certificate for the finite instances would add nothing, so non
   SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted paper.tex
   ```
   Exit 0. The TeX log has no warnings: no overfull or underfull boxes and no undefined references. Building again in a scratch directory gave a byte-identical PDF.
-  - `paper.tex` SHA-256: `4079d7beed870e4c423c86f3569cc833ae2373c378e16b5320717a6fa4fd722a`
-  - `paper.pdf` SHA-256: `d8613d6f67a414c4968016df63e6f1eed4b5945c5d987ac04de6bd3ccd4339db`
+  - `paper.tex` SHA-256: `297bd1c0805f429d7adc3879c79c7621841b60a6efd4b527f3115e727d665fdb`
+  - `paper.pdf` SHA-256: `7b974ecfb6e02105b6685e8d8041e3dfc1803ebe1d0d67038a33fbf74c668339`
   - 8 pages, US letter.
-- **Visual check.** All 8 pages were rendered with `pdftoppm -r 70` and inspected: title page and abstract, results list, proofs, the Lean table on page 7, references. Earlier drafts had an overfull line and a loosely set bibliography entry; both were fixed before the final build.
+- **Visual check.** All 8 pages were rendered with `pdftoppm -r 70` and inspected: title page and abstract, results list, proofs, the Lean table on page 7, references. Earlier drafts had an overfull line and a loosely set bibliography entry; both were fixed before the final build. The final abstract was rendered and checked again after its rewording.
 
 ## I.13 The exact remaining gap, and what would close it
 
