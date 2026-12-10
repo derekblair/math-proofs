@@ -2,9 +2,9 @@
 # Census definitions (Mathlib-free)
 
 Pure `Nat`/`Bool` functions that the kernel evaluates in the census modules
-(`TwoPairs.Census.G_*`, proved with `decide +kernel`, never `native_decide`).
-Their meaning is established in `TwoPairs.Count` (counting formula) and
-`TwoPairs.GapMain` (soundness of `classify` and of the universe loops).
+(`TwoPairs.Census.G_*`, proved with `decide +kernel`: the kernel evaluates every check).
+Their meaning is established in `TwoPairs.Count` (counting formula), `TwoPairs.Classify`
+(soundness of `classify`) and `TwoPairs.Universe` (the universe loops).
 
 Indices of `Q`: `0 = b₁`, `1 = b₂`, `2 = c₁`, `3 = c₂`.
 All helpers are written with `cond`/`Nat.ble`/`Nat.rec` so that kernel
