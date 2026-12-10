@@ -1,0 +1,5 @@
+# Pure order-65 profiles (8,12,6,0) and (9,10,7,0) excluded
+
+Scope: these two profiles in the conditional (30,26,78) pure residual only. The full necessary roster contains 66 and 22 point-type signatures before the supplementary unordered-bag prefilter. Closing the full roster therefore also covers the 54 and 18 bag-surviving signatures. The exact refined zero-overlap enumeration, positive-only radius envelope and local zero coverage are the same as the checked ten-zero-line packet. Both exact path variants agree on every deterministic statistic; there is no ordinary completion, cap or witness in any selected receipt.
+
+Run the node pure65-nine-eight.js and cold variant on all supplied rows for profiles 0,1. Use pure65-nine-eight-cold-replay.js at index (0,8) for the single shorter cold pilot cap that was subsequently resolved exactly. This superseding cap-free cold log is included as ROOT-NINE-EIGHT-0-8.log and agrees, apart from elapsed time, with the exact primary. No other caps are used as evidence. audit-nine-eight.py checks all coverage and result parity. No full residual closure, order-65 exclusion, or Lean result.

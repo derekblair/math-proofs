@@ -1,0 +1,3 @@
+00748b86550fa5843baf7708f30395f0f659fab983c6a476bffb494cee18c741  clean67-high-replay.tar.gz
+ac2d075ce1a5d5d09753ea4ba2b3dec4cbcdde2d052d5c5a4127207bd34ccc57  HIGH67-PROOF.md
+0ec87872787e6cd5e3812c1bb37ae1bfdd105bd6cf0ee0bd3d0b2f4c5fdb475b  ROOT-HIGH67.log

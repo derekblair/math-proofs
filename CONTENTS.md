@@ -1,6 +1,6 @@
 # Mathematics manuscript collection
 
-**13 catalogued manuscripts covering 16 result families** *(plus [`preprints/rule129/`](preprints/rule129/) and 22 post-scope Seam B / Seam C preprints under [`preprints/`](preprints/)).*
+**13 catalogued manuscripts covering 16 result families** *(plus [`preprints/rule129/`](preprints/rule129/), the Erdős–Gyárfás doubling-density preprint [`preprints/erdos-gyarfas-doubling-density-December-9-2026/`](preprints/erdos-gyarfas-doubling-density-December-9-2026/), and 22 post-scope Seam B / Seam C preprints under [`preprints/`](preprints/)).*
 
 [**Read the overview PDF**](overview.pdf) ([LaTeX source](overview.tex)).
 
@@ -9,6 +9,10 @@ Named Lean statements are checked; not every manuscript claim has an end-to-end 
 Built with **Lean 4.34.1** + **Mathlib v4.34.1**. See [`lean/formalization.yaml`](lean/formalization.yaml) and [`lean/docs/`](lean/docs/) for per-family verification status, Comparator challenges, and axiom dependencies.
 
 The corrected `.tex` sources govern the October 23–24, 2026 changes. The overview, ES identity, ES barrier, `r47-sat184`, sieve-inverse, and absorption-forcing PDFs are historical pre-correction artifacts pending regeneration; see each preprint's `README.md`.
+
+## Formalization-only entry
+
+**018. Matrix exponent, Theorem 2.2 Part 1.** [Lean network construction and sorting upper bound](lean/docs/018.md). This formalizes the known Part 1 construction only; it does not establish the full theorem or an exponent bound.
 
 ## Manuscript map
 
@@ -463,6 +467,7 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [`preprints/rule129/`](preprints/rule129/) ([PDF](preprints/rule129/paper.pdf), [README](preprints/rule129/README.md)) — formalized under [`lean/Mathproofs/Dynamics/`](lean/Mathproofs/Dynamics/) (`Rule129ClosedForm`, `Rule129Lucas`, `Rule129Digits`, `Rule129MiddleColumn`; comparator [`Rule129MiddleColumn.lean`](lean/ComparatorChallenges/Rule129MiddleColumn.lean)).
 - 22 post-scope Seam B / Seam C OEIS preprints under [`preprints/`](preprints/) (`a186424`, `c018-a189640`, `c037-a203568`, `c042-a191579`, `c047-a317933`, `c049-a372556`, `c050-a266222`, `c051-a266439`, `c052-a266256`, `c053-a266662`, `c054-a266258`, `c055-a266664`, `c056-a266220`, `c057-a266437`, `c085-a294912`, `s001-a392002`, `s003-a385590`, `s006-a363166`, `s010-a401714`, `s012-a401496`, `s017-a401673`, `s019-a381494`), formalized under `lean/Mathproofs/`, `lean/MathProofs/SeamB/`, and `lean/SeamC/`. *(Of the 13 `*Statement.lean` files under `lean/`, 11 are unbuilt `MathProofs/SeamB/*/Statement.lean` stubs excluded from default `lake build`, and 2 are built, sorry-free `SeamC/*/Statement.lean` modules.)*
+- [`preprints/erdos-902-paley67-repair/`](preprints/erdos-902-paley67-repair/) ([PDF](preprints/erdos-902-paley67-repair/paper.pdf), [source](preprints/erdos-902-paley67-repair/paper.tex)) — Erdős #902, local repair obstruction for vertex-deleted Paley 67: **[PROVED]** for every vertex `v`, no tournament obtained from `P₆₇ − v` by at most 20 arc reversals has property `S₄` (`PaleyRepair.headline` in [`lean/MathProofs/Erdos902/PaleyRepair/Main.lean`](lean/MathProofs/Erdos902/PaleyRepair/Main.lean); scope [`lean/docs/erdos-902-paley67-repair.md`](lean/docs/erdos-902-paley67-repair.md)). The global order-66 question is open.
 - [`preprints/poset-shared-middle-budget/`](preprints/poset-shared-middle-budget/) ([PDF](preprints/poset-shared-middle-budget/paper.pdf), [source](preprints/poset-shared-middle-budget/paper.tex)) — bounded-range poset balance, shared middle-anchor budget (PR #318). **[PROVED]** `P[a ≺ b ≺ c] ≥ 1/F(D)` for every feasible three-mark order in a poset of range at most `D`, together with the marked-path bound, the first-vertex bound `d₁ ≥ 1/(D+1)` and the margin arithmetic (`PosetSharedMiddle.components` in [`lean/MathProofs/PosetSharedMiddle/Main.lean`](lean/MathProofs/PosetSharedMiddle/Main.lean)). **[CONDITIONAL]** The margin `δ(P) > (5−√5)/10 + 1/(12F(D))` for `D ≥ 4` (`headline_of_acppParametric`) follows from these and a parametric form of Aires–Chan–Pak–Panova v2, §§2–4, which is not formalized. Scope and the exact gap: [`lean/docs/poset-shared-middle-budget.md`](lean/docs/poset-shared-middle-budget.md).
 
 ## Versions and citations

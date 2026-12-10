@@ -1,0 +1,365 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\GP}{\operatorname{GP}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{2em}
+\title{Uniform high-spoke Hamilton paths in\par generalized Petersen graphs}
+\author{Verification manuscript accompanying math-proofs PR \#308}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $m$ be odd, $0<k<m/2$, and $r=m-2k$. We give explicit
+Hamilton paths in $\GP(m,k)$ using precisely the $2k$ spokes with
+indices $r,\ldots,m-1$, provided $0<r<k$ and either $k$ is odd or
+$k\ge r+3$ is even. No coprimality or square-root congruence is
+needed for this path construction. Its two parity cases admit finite
+affine descriptions and standalone Lean coordinate certificates.
+For $k^2\equiv-1\pmod m$, a written averaging argument turns these
+paths into fair traversals; the only excluded even boundary in that
+class is the Petersen graph, handled separately. The result is a
+uniform sufficient class, not a resolution of unrestricted fair
+traversal. We record the formalization's exact scope and acknowledge
+earlier work on a motivating residue family.
+\end{abstract}
+
+\section{The path theorem}
+
+The generalized Petersen graph $\GP(m,k)$ has vertices
+$u_i,v_i$ indexed by $i\in\Z/m\Z$ and undirected edges
+\[
+ \{u_i,u_{i+1}\},\qquad \{v_i,v_{i+k}\},\qquad \{u_i,v_i\}.
+\]
+The last edges are \emph{spokes}; the first two types are rim edges.
+We use integer representatives $0,\ldots,m-1$. A Hamilton path is
+an ordered list of all $2m$ vertices, without repetition, with adjacent
+successive entries.
+
+\begin{theorem}\label{thm:main}
+Suppose $m$ is odd, $0<k<m/2$, and $r=m-2k$ satisfies $0<r<k$.
+If $k$ is odd, or if $k$ is even and $k\ge r+3$, then
+$\GP(m,k)$ has a Hamilton path whose used spokes are exactly
+\[
+ \bigl\{\{u_x,v_x\}:r\le x<m\bigr\}.
+\]
+Thus it uses $s=m-r=2k$ spokes and satisfies $3s\ge 2m-1$.
+The endpoints can be chosen as $u_{k-2},u_{k+1}$ for even $k$,
+and $u_{r+1},u_k$ for odd $k$.
+\end{theorem}
+
+Since $m$ is odd, so is $r$. The missing even case in the range
+$0<r<k$ is therefore precisely $r=k-1$, or $m=3k-1$.
+The theorem does not claim this boundary and has no hypothesis on
+$\gcd(m,k)$.
+
+\section{Compression and expansion}
+
+Call each index in $S=\{r,\ldots,m-1\}$ a \emph{socket}.
+After contracting its spoke, outer adjacency gives the cyclic socket
+order $r,r+1,\ldots,m-1,r$. The wrap from $m-1$ to $r$
+stands for the outer path through $u_0,\ldots,u_{r-1}$.
+On the inner layer, pair the sockets by the following routes:
+\begin{align}
+ v_x&\longleftrightarrow v_{x+m-k} &&(r\le x<k),\label{eq:direct}\\
+ v_x&\longleftrightarrow v_{x-k}\longleftrightarrow v_{x+r}
+ &&(k\le x<k+r).\label{eq:double}
+\end{align}
+These are inner edges: the differences in \eqref{eq:direct} are
+$m-k\equiv-k\pmod m$, while both steps in
+\eqref{eq:double} are congruent to $-k$ because $m=2k+r$.
+The endpoints of these routes partition $S$. Indeed, their lower
+endpoints are $[r,k+r)$, and their upper endpoints are the disjoint
+intervals $[k+2r,m)$ and $[k+r,k+2r)$. Their internal vertices
+are exactly $v_0,\ldots,v_{r-1}$, each once.
+
+For compressed indices $i=x-r\in\{0,\ldots,2k-1\}$, this
+pairing has the particularly simple form
+\begin{equation}\label{eq:matching}
+ i\longleftrightarrow k+((i+r)\bmod k),\qquad 0\le i<k.
+\end{equation}
+
+\begin{lemma}\label{lem:expand}
+Suppose a socket list visits each socket exactly once, alternates
+inner pairing and outer adjacency, starts and ends with inner pairing,
+and uses the outer wrap exactly once. It expands to a Hamilton path
+whose used spokes are precisely those indexed by $S$.
+\end{lemma}
+\begin{proof}
+Replace an inner pairing $x,y$ by the route starting at $u_x$,
+crossing to $v_x$, following \eqref{eq:direct} or
+\eqref{eq:double} to $v_y$, and crossing to $u_y$.
+Every socket belongs to exactly one inner pairing in the list, so
+its two vertices and its spoke occur exactly once. Ordinary outer
+steps join consecutive socket routes. Expand the unique wrap through
+the omitted outer vertices. The inner routes insert precisely the
+omitted inner vertices. All $2m$ vertices now occur exactly once;
+the only crossings between layers are the spokes in $S$.
+\end{proof}
+
+\section{The two socket lists}
+
+\subsection{Even jump}
+
+Assume $k$ is even and $k\ge r+3$. In this paragraph labels are
+actual socket labels, not compressed indices. Concatenate the words
+\begin{equation}\label{eq:evenfirst}
+ (x,\ x+m-k,\ x+m-k-1,\ x-1),
+ \qquad x=k-2,k-4,\ldots,r+1.
+\end{equation}
+Append the four labels
+\begin{equation}\label{eq:evenmiddle}
+ (m-1,\ k-1,\ k,\ m-k).
+\end{equation}
+With $m-k$ already reached, append the words
+\begin{equation}\label{eq:evenlast}
+ (x-1,\ x+r-1,\ x+r-2,\ x-2),
+ \qquad x=m-k,m-k-2,\ldots,k+3.
+\end{equation}
+The last collection is empty if $r=1$.
+
+In \eqref{eq:evenfirst}, each first and third step is an inner
+pair, while the middle step and joins between words are outer
+decrements. The last label of this portion is $r$. Its join to
+\eqref{eq:evenmiddle} is the outer wrap $r\to m-1$.
+The remaining steps of \eqref{eq:evenmiddle} are inner, outer,
+inner. Each word in \eqref{eq:evenlast}, together with the
+previous last label $x$, continues outer, inner, outer, inner.
+Thus the required alternation holds throughout.
+
+The first portion covers the disjoint intervals
+$[r,k-2]$ and $[k+2r,m-2]$, once each. The middle labels and
+the last portion cover $[k-1,k+2r-1]$ and $\{m-1\}$,
+once each. This accounts for all sockets. The endpoints are
+$k-2$ and $k+1$, including $r=1$, when $m-k=k+1$.
+Lemma~\ref{lem:expand} proves the even case.
+
+\subsection{Odd jump}
+
+Assume $k$ is odd and put $L=k-r$, a positive even integer.
+Here all labels are compressed indices. Concatenate
+\begin{equation}\label{eq:oddfirst}
+ (i,\ k+r+i,\ k+r+i+1,\ i+1),
+ \qquad i=1,3,\ldots,L-3;
+\end{equation}
+then append
+\begin{equation}\label{eq:oddmiddle}
+ (L-1,\ 2k-1,\ 0,\ k+r,\ k+r-1,\ k-1);
+\end{equation}
+finally append
+\begin{equation}\label{eq:oddlast}
+ (i,\ i+r,\ i+r-1,\ i-1),
+ \qquad i=k-2,k-4,\ldots,L+1.
+\end{equation}
+Empty ranges contribute no words: the first is empty when $L=2$,
+and the last when $r=1$.
+
+The lower-half indices appear in the order
+\[
+ 1,2,\ldots,L-1,0,k-1,k-2,\ldots,L,
+\]
+and each upper-half index is its uniquely paired mate under
+\eqref{eq:matching}. Hence all $2k$ indices occur exactly once.
+The formulas alternate pairing and neighboring outer indices;
+the sole wrap is $2k-1\to0$ in \eqref{eq:oddmiddle}.
+The first and last steps are pairings. Shifting by $r$ and using
+Lemma~\ref{lem:expand} gives endpoints $u_{r+1},u_k$.
+This proves the odd case of Theorem~\ref{thm:main}.
+Finally,
+\[
+ 3s-(2m-1)=6k-(4k+2r-1)=2(k-r)+1>0.
+\]
+Both lists and their expansions require $O(m)$ elementary output
+steps, with no path search.
+
+\section{Fair traversal for the square-minus-one class}
+
+A \emph{fair traversal} here means a nonempty finite multiset of
+Hamilton paths in which every edge occurs equally often.
+Suppose $k^2\equiv-1\pmod m$. Then $\gcd(m,k)=1$.
+The maps
+\[
+ \rho_t:u_i\mapsto u_{i+t},\ v_i\mapsto v_{i+t},
+ \qquad
+ \sigma_t:u_i\mapsto v_{ki+t},\ v_i\mapsto u_{ki+t}
+\]
+are graph automorphisms for $t\in\Z/m\Z$.
+For a path with $s$ spokes, the multiset of its $2m$ images
+under these maps has frequency $2s$ at each spoke and
+$2m-1-s$ at each rim edge. This calculation uses a multiset
+of automorphic images; it does not require these $2m$ maps
+to form a group.
+
+There is also a one-spoke Hamilton path: traverse the outer cycle
+with one edge deleted, cross a spoke at its endpoint, then traverse
+the inner cycle with one edge deleted. Its image multiset has
+frequencies $2$ per spoke and $2m-2$ per rim edge.
+Taking $\alpha=2(m-2)$ copies of the high-path images and
+$\beta=3s-2m+1$ copies of the low-path images
+balances the frequencies, since
+\begin{equation}\label{eq:balance}
+ \alpha(2s)+2\beta
+ =\alpha(2m-1-s)+\beta(2m-2).
+\end{equation}
+For the parameters in Theorem~\ref{thm:main}, $\alpha>0$ and
+$\beta\ge0$. This is the high-spoke reduction discussed in
+Kao's note~\cite[\S9.1]{kao}.
+
+\begin{corollary}
+If $m$ is odd, $0<k<m/2$, $k>m/3$, and
+$k^2\equiv-1\pmod m$, then the construction supplies a fair
+traversal unless $(m,k)=(5,2)$. Together with the separately
+known Petersen case, this covers the entire stated class.
+\end{corollary}
+\begin{proof}
+The inequalities give $0<r=m-2k<k$. Only the even boundary
+$m=3k-1$ can escape Theorem~\ref{thm:main}. Write
+$k^2+1=mq$. Direct substitution gives
+\[
+ m(9q-m-2)=10.
+\]
+Since $m>0$, it follows that $m\le10$. With $k\ge2$ even
+and $m=3k-1$, this forces $m=5,k=2$. All other cases follow
+from \eqref{eq:balance}. The Petersen case is supplied
+separately, not by this path formula.
+\end{proof}
+
+\section{Formal certificate and reproducibility}
+
+The source at the reviewed revision~\cite{source} contains three
+standalone files, each importing only Lean's \code{Std}:
+\code{HighSpokeEven.lean}, \code{HighSpokeOdd.lean}, and
+\code{Parameters.lean}. They contain 67 explicit declarations:
+45 theorems, eight definitions, and 14 abbreviations.
+The repository pin is Lean 4.35.0; the README's account of the
+author's earlier checks names Lean 4.36.
+All three modules were freshly rebuilt with the pinned Lean 4.35.0,
+with exit code zero. An independent \code{\#print axioms} audit
+of all 45 theorems found only subsets of
+$\{\code{propext},\code{Classical.choice},\code{Quot.sound}\}$.
+The source scan found no \code{sorry}, \code{admit},
+\code{native\_decide}, or axiom declarations.
+Complete commands, audit output, and exit codes are recorded in
+the accompanying \code{VERIFY-308.md}.
+
+For integers $A>0$ and $B\ge0$, both parity files set
+$R=2B+1$ and $M=2K+R$, with
+\[
+ K=2A+2B+2\quad\hbox{in the even file},\qquad
+ K=2A+2B+1\quad\hbox{in the odd file}.
+\]
+Their relations \code{At} have respectively 28 and 32 affine
+pieces, describing the expanded vertex at every integer position.
+The \code{Adj} relation uses actual spoke adjacency and the
+normalized $\pm1$, $\pm K$ rim differences, including wrap.
+In each namespace, \code{high\_path} proves totality and
+functionality on $[0,2M)$, vertex validity, injectivity,
+coverage of all valid vertices, consecutive adjacency,
+use of every spoke in $[R,M)$, and the high-spoke inequality.
+The separate \code{only\_spokes} theorem excludes labels below
+$R$; \code{ranges} excludes labels outside $[0,M)$.
+Together these statements give exactly $M-R=2K$ distinct
+used spoke labels. There is no separate finite-set cardinality
+wrapper for this last inference.
+
+Each file also defines a noncomputable \code{pathFn} using
+classical choice and proves its vertex validity, injection,
+surjection onto the valid two-layer vertices, consecutive
+adjacency, and realization of every retained spoke as a path edge.
+Thus the relation genuinely determines a Hamilton path; the
+formalization is in integer coordinates, rather than a Mathlib
+\code{SimpleGraph} interface. \code{Parameters.lean} supplies
+the exact parity reparameterizations and the Petersen boundary
+calculation. No coprimality is silently assumed.
+
+The averaging construction above is a written mathematical
+consequence, not an imported Lean graph theorem in these files.
+The files do prove \code{fair\_balance\_arithmetic}, namely
+the nonnegative multiplicities and identity~\eqref{eq:balance}.
+Likewise, the executable linear-time generator is the separate
+JavaScript replay, not extraction of the noncomputable path function.
+
+The supplied \code{replay.cjs} completed with exit code zero and
+reported checks of 13,267 even and
+13,333 odd eligible pairs through odd $m\le801$, covering
+28,497,644 vertex occurrences. It checks literal adjacency,
+vertex distinctness, length, and spoke counts; it also compares
+the affine lists with the literal generator on 925 pairs through
+$m\le151$ (189,350 positions). Additional checks cover the
+motivating family through $t=11$ and count normalized
+square-minus-one pairs through $m=10{,}000$: 526 of 1,593 are
+in the large-jump range, split as 262 even and 264 odd jumps.
+These finite computations support reproducibility; they do not
+replace the universal proofs.
+
+\section{Prior work and scope}
+
+Kao's note, version 1.18.0 dated November 29, 2026,
+describes the high-spoke reduction and one-rim-run methods.
+Its \S9.4 lists the family $b=20$, $a\equiv31\pmod{40}$
+as lacking a rule in that project~\cite{kao}.
+Writing $z=31+40t$, the corresponding parameters are
+\[
+ m=z^2+400,\qquad k=\frac{9m+z}{20}.
+\]
+They are covered by the even construction with
+\[
+ A=280t^2+437t+240,\qquad B=80t^2+122t+66.
+\]
+The theorem \code{b20\_parameters} proves these identities,
+$A>0$, $B\ge0$, and
+\[
+ k^2+1=m(324t^2+504t+277)
+\]
+for every integer $t\ge0$. The first example is
+$\GP(1361,614)$ with 1,228 used spokes.
+
+An earlier internal submission, PR~\#286 opened December 3,
+2026, already reports written strip-transfer proofs of this
+$b=20$ residue class and two $b=24$ classes, explicitly without
+Lean verification~\cite{earlier}. The present work therefore
+makes no claim to have first solved that residue family, nor
+any independent literature-priority claim. Its subject is the
+uniform large-jump construction, which does not assume a
+square-root congruence, together with its symbolic coordinate
+certificate. Smaller jumps, the general even boundary, and
+unrestricted Gillibert fair traversal remain outside its scope.
+
+\begin{thebibliography}{9}
+\bibitem{kao}
+Ming-Chih Kao (repository \code{koolkao}),
+\emph{Partial results on Gillibert's vertex-transitive graph conjectures:
+Fair Traversal and Geodesic Deletion for abelian Cayley graphs
+(partly Lean-checked)}, \code{NOTE.md},
+version 1.18.0, November 29, 2026, \S\S9.1 and 9.4.
+\href{https://github.com/koolkao/gillibert-fair-traversal-abelian/blob/83cd7f03e4e65f6dc8d8a5129acd3402f8efe239/NOTE.md}
+{Fixed-revision source (83cd7f03e4e6)}.
+
+\bibitem{earlier}
+Math Proofs research programme,
+earlier strip-transfer manuscript submission, PR~\#286,
+opened December 3, 2026.
+\href{https://github.com/derekblair/math-proofs/pull/286}
+{Repository discussion};
+\href{https://github.com/derekblair/math-proofs/blob/64b425ecccbd6ffe7c623fda99cc2e034767cb43/research/fair-traversal-odd-petersen-2500/RESIDUE31.md}
+{fixed-revision residue manuscript (64b425ecccbc)}.
+
+\bibitem{source}
+Math Proofs research programme,
+\emph{Uniform Lean-verified high-spoke Hamilton paths for
+large-jump generalized Petersen graphs}, PR~\#308.
+\href{https://github.com/derekblair/math-proofs/tree/bf1d5c6a0d091a96d522bd072d98ddfc7522303f/research/gp-uniform-large-jump}
+{Reviewed proof sources (bf1d5c6a0d09)};
+\href{https://github.com/derekblair/math-proofs/pull/308}
+{submission and verification artifacts}.
+\end{thebibliography}
+\end{document}
