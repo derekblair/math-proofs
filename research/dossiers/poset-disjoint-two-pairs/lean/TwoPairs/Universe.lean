@@ -63,6 +63,16 @@ theorem profileOK_shift {k : ℕ} {l u : Fin 4 → ℕ} (hP : ProfileOK l u) (hk
   · simp only [shiftV]; have := hlu i; omega
   all_goals simp only [shiftV]; omega
 
+/-- Every realizable profile has an extension (every finite poset has a linear extension). -/
+theorem ext_pos {l u : Fin 4 → ℕ} (hP : ProfileOK l u) : 0 < ext l u := by
+  obtain ⟨hlu, h1, h2, h3, h4, h5, h6⟩ := hP
+  have := hlu 0; have := hlu 1; have := hlu 2; have := hlu 3
+  refine Finset.card_pos.2 ⟨(0, 0, ![l 0, l 1, max (l 1) (l 2), max (max (l 1) (l 2)) (l 3)]), ?_⟩
+  rw [mem_X']
+  unfold Valid
+  rw [v4_0, v4_1, v4_2, v4_3]
+  omega
+
 /-- **Every realizable profile has a balanced pair.** -/
 theorem hasBal_of_profileOK {l u : Fin 4 → ℕ} (hP : ProfileOK l u) : HasBal l u := by
   have hk : ∀ i, min (l 0) (l 2) ≤ l i := by

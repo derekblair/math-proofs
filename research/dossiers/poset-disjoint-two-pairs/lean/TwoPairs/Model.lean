@@ -1,6 +1,7 @@
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.FinCases
+import Mathlib.Data.Fin.VecNotation
 
 /-!
 # The gap model
@@ -87,6 +88,47 @@ theorem mem_X' {l u : Fin 4 → ℕ} {κ K : ℕ} {g : Fin 4 → ℕ} :
       (l 0 ≤ g 0 ∧ g 0 ≤ u 0) ∧ (l 1 ≤ g 1 ∧ g 1 ≤ u 1) ∧ (l 2 ≤ g 2 ∧ g 2 ≤ u 2) ∧
       (l 3 ≤ g 3 ∧ g 3 ≤ u 3) ∧ Valid κ K g := by
   rw [mem_X, forall_fin4]; simp only [and_assoc]
+
+@[simp] theorem v4_0 {α : Type*} (a b c d : α) : ![a, b, c, d] 0 = a := rfl
+@[simp] theorem v4_1 {α : Type*} (a b c d : α) : ![a, b, c, d] 1 = b := rfl
+@[simp] theorem v4_2 {α : Type*} (a b c d : α) : ![a, b, c, d] 2 = c := rfl
+@[simp] theorem v4_3 {α : Type*} (a b c d : α) : ![a, b, c, d] 3 = d := rfl
+
+theorem fin4_funext {f g : Fin 4 → ℕ} (h0 : f 0 = g 0) (h1 : f 1 = g 1) (h2 : f 2 = g 2)
+    (h3 : f 3 = g 3) : f = g := by
+  funext i; fin_cases i <;> assumption
+
+/-- The six interleavings, each with its chain of gap inequalities. -/
+theorem valid_iff (κ K : ℕ) (g : Fin 4 → ℕ) : Valid κ K g ↔
+    (κ = 0 ∧ K = 0 ∧ g 0 ≤ g 1 ∧ g 1 ≤ g 2 ∧ g 2 ≤ g 3) ∨
+    (κ = 0 ∧ K = 1 ∧ g 0 ≤ g 2 ∧ g 2 ≤ g 1 ∧ g 1 ≤ g 3) ∨
+    (κ = 0 ∧ K = 2 ∧ g 0 ≤ g 2 ∧ g 2 ≤ g 3 ∧ g 3 ≤ g 1) ∨
+    (κ = 1 ∧ K = 1 ∧ g 2 ≤ g 0 ∧ g 0 ≤ g 1 ∧ g 1 ≤ g 3) ∨
+    (κ = 1 ∧ K = 2 ∧ g 2 ≤ g 0 ∧ g 0 ≤ g 3 ∧ g 3 ≤ g 1) ∨
+    (κ = 2 ∧ K = 2 ∧ g 2 ≤ g 3 ∧ g 3 ≤ g 0 ∧ g 0 ≤ g 1) := by
+  constructor
+  · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
+    rcases (by omega : (κ = 0 ∧ K = 0) ∨ (κ = 0 ∧ K = 1) ∨ (κ = 0 ∧ K = 2) ∨ (κ = 1 ∧ K = 1) ∨
+        (κ = 1 ∧ K = 2) ∨ (κ = 2 ∧ K = 2)) with
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact Or.inl ⟨rfl, rfl, by omega, by omega, by omega⟩
+    · exact Or.inr (Or.inl ⟨rfl, rfl, by omega, by omega, by omega⟩)
+    · exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl, by omega, by omega, by omega⟩))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl, by omega, by omega, by omega⟩)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl, by omega, by omega, by omega⟩))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, rfl, by omega, by omega, by omega⟩))))
+  · rintro (⟨rfl, rfl, h⟩ | ⟨rfl, rfl, h⟩ | ⟨rfl, rfl, h⟩ | ⟨rfl, rfl, h⟩ | ⟨rfl, rfl, h⟩ |
+      ⟨rfl, rfl, h⟩) <;> unfold Valid <;> omega
+
+/-- The six interleavings (as a list, for `decide`). -/
+def S6' : List (ℕ × ℕ) := [(0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 2)]
+
+/-- A property of the interleaving `(κ, K)` of a valid extension, checked on the six cases. -/
+theorem forall_valid {κ K : ℕ} {g : Fin 4 → ℕ} (P : ℕ → ℕ → Prop) (hv : Valid κ K g)
+    (h00 : P 0 0) (h01 : P 0 1) (h02 : P 0 2) (h11 : P 1 1) (h12 : P 1 2) (h22 : P 2 2) :
+    P κ K := by
+  rcases (valid_iff κ K g).1 hv with ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ |
+    ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ <;> assumption
 
 theorem num_le_ext (l u : Fin 4 → ℕ) (p : Ext → Prop) [DecidablePred p] : num l u p ≤ ext l u :=
   Finset.card_filter_le _ _
