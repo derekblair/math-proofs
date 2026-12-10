@@ -19,9 +19,10 @@ This file derives them as [BFT95, §5] does. BFT write `X = B + B'` (here `bftS`
   mirror image `p(3,2) ≤ p(4,1) + p(3,1)` (`bftLemma51'`), and (5.3), `x₅ ≤ x₄ + x₆`
   (`bftIneq53`).
 * (5.4), `X + x₁ + ⋯ + x₆ ≤ 1` (`bftIneq54`).
+* (5.6)–(5.8) by adding (`bftIneq56`, `bftIneq57`, `bftIneq58`). These need no hypothesis.
 * (5.5), `x₁x₃ ≤ x₂²/4`, from [BFT95, Theorem 3.2] (`bftIneq55`; the hypothesis
-  `BFTCrossProduct`).
-* (5.6)–(5.8) by adding, which gives `BFTCaseDIneq` (`bftCaseDIneq_of_crossProduct`).
+  `BFTCrossProduct`), which gives `BFTCaseDIneq` (`bftCaseDIneq_of_crossProduct`). Of the
+  three inequalities in `BFTCaseDIneq`, only (5.5) uses `BFTCrossProduct`.
 -/
 
 namespace PosetSharedMiddle
@@ -302,14 +303,51 @@ theorem bftIneq54 {x y z : α} (hxz : x < z) :
 
 end Ineq54
 
-/-! ### (5.5)–(5.8) -/
+/-! ### (5.6)–(5.8)
+
+These three need no cross product: they follow from (5.1), (5.3) and (5.4). -/
+
+section Ineq58
+
+variable {α : Type u} [PartialOrder α] [Fintype α]
+
+/-- **[BFT95, (5.6)]**: "adding (5.3) and (5.4) gives" `X + x₁ + x₂ + x₃ + 2x₅ ≤ 1`. -/
+theorem bftIneq56 {x y z : α} (hT : IsBFTTriple x y z) (hD : CaseD x y z) :
+    bftS x y z + bftA1 x y z + bftA2 x y z + bftA3 x y z + 2 * bftX5 x y z ≤ 1 := by
+  have h53 := bftIneq53 hT hD
+  have h54 := bftIneq54 (y := y) hD.1
+  linarith
+
+/-- **[BFT95, (5.7)]**: "we take 2(5.1)+(5.6) and get" `7 ≤ 9X + 7x₁ + 3x₂ + 3x₃`. This is the
+last inequality of ACPP v2, (2.2). -/
+theorem bftIneq57 {x y z : α} (hT : IsBFTTriple x y z) (hD : CaseD x y z) :
+    7 ≤ 9 * bftS x y z + 7 * bftA1 x y z + 3 * bftA2 x y z + 3 * bftA3 x y z := by
+  have h51 := bftIneq51 hT hD
+  have h56 := bftIneq56 hT hD
+  have hx6 : 0 ≤ bftX6 x y z := add_nonneg (prob_nonneg _) (prob_nonneg _)
+  linarith
+
+/-- **[BFT95, (5.8)]**: "we take 4(5.6)+(5.1) and note that `x₅ ≥ 0`, to obtain"
+`2x₂ + 2x₃ ≤ X`. This is the second inequality of ACPP v2, (2.1). -/
+theorem bftIneq58 {x y z : α} (hT : IsBFTTriple x y z) (hD : CaseD x y z) :
+    2 * bftA2 x y z + 2 * bftA3 x y z ≤ bftS x y z := by
+  have h51 := bftIneq51 hT hD
+  have h56 := bftIneq56 hT hD
+  have hx5 : 0 ≤ bftX5 x y z := add_nonneg (prob_nonneg _) (prob_nonneg _)
+  have hx6 : 0 ≤ bftX6 x y z := add_nonneg (prob_nonneg _) (prob_nonneg _)
+  linarith
+
+end Ineq58
+
+/-! ### (5.5), and the inequalities of ACPP v2 -/
 
 section Assembly
 
 variable {α : Type} [PartialOrder α] [Fintype α]
 
 /-- **[BFT95, (5.5)]**: `x₁x₃ ≤ x₂²/4`, from [BFT95, Theorem 3.2], `p(1,1)p(2,2) ≤ p(1,2)p(2,1)`
-(`BFTCrossProduct`), and "`p(1,2)p(2,1) ≤ (p(1,2) + p(2,1))²/4`". -/
+(`BFTCrossProduct`), and "`p(1,2)p(2,1) ≤ (p(1,2) + p(2,1))²/4`". This is the first inequality
+of ACPP v2, (2.2), and the only one of (2.1)–(2.2) that uses `BFTCrossProduct`. -/
 theorem bftIneq55 (hX : BFTCrossProduct) {x y z : α} (hT : IsBFTTriple x y z) :
     4 * bftA1 x y z * bftA3 x y z ≤ bftA2 x y z ^ 2 := by
   obtain ⟨hxy, hxz, hyz, -⟩ := hT
@@ -318,25 +356,10 @@ theorem bftIneq55 (hX : BFTCrossProduct) {x y z : α} (hT : IsBFTTriple x y z) :
   nlinarith [sq_nonneg (bftP x y z 1 2 - bftP x y z 2 1)]
 
 /-- **ACPP v2, (2.1)–(2.2)** (the inequalities cited as [BFT95, (5.5), (5.7)–(5.8)]), from the
-Cross Product inequality [BFT95, Theorem 3.2]. BFT: "adding (5.3) and (5.4) gives (5.6)
-`X + x₁ + x₂ + x₃ + 2x₅ ≤ 1`"; "2(5.1) + (5.6)" gives (5.7) `7 ≤ 9X + 7x₁ + 3x₂ + 3x₃`; and
-"4(5.6) + (5.1)", with `x₅ ≥ 0`, gives (5.8) `2x₂ + 2x₃ ≤ X`. -/
-theorem bftCaseDIneq_of_crossProduct (hX : BFTCrossProduct) : BFTCaseDIneq := by
-  intro β _ _ x y z hT hD
-  have h51 := bftIneq51 hT hD
-  have h53 := bftIneq53 hT hD
-  have h54 := bftIneq54 (y := y) hD.1
-  have h55 := bftIneq55 hX hT
-  have hx5 : 0 ≤ bftX5 x y z := add_nonneg (prob_nonneg _) (prob_nonneg _)
-  have hx6 : 0 ≤ bftX6 x y z := add_nonneg (prob_nonneg _) (prob_nonneg _)
-  -- (5.6) = (5.3) + (5.4)
-  have h56 : bftS x y z + bftA1 x y z + bftA2 x y z + bftA3 x y z + 2 * bftX5 x y z ≤ 1 := by
-    linarith
-  refine ⟨?_, h55, ?_⟩
-  · -- (5.8) = 4 (5.6) + (5.1)
-    linarith
-  · -- (5.7) = 2 (5.1) + (5.6)
-    linarith
+Cross Product inequality [BFT95, Theorem 3.2]: (5.8) and (5.7) are `bftIneq58` and
+`bftIneq57`, and (5.5) is `bftIneq55`. -/
+theorem bftCaseDIneq_of_crossProduct (hX : BFTCrossProduct) : BFTCaseDIneq :=
+  fun _ _ _ _ _ _ hT hD => ⟨bftIneq58 hT hD, bftIneq55 hX hT, bftIneq57 hT hD⟩
 
 end Assembly
 

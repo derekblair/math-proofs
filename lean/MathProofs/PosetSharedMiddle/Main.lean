@@ -31,13 +31,18 @@ The statements are in `Statement.lean`.
   (`acppLemma23_of_packing`, `ACPP/CaseC.lean`, following ACPP v2, Appendix A and
   [BFT95, §6]); Case A of `BFTCasesAB` outright (`bftCaseA`, `ACPP/CaseA.lean`,
   [BFT95, Thm 4.1]); and `BFTCaseDIneq` from [BFT95, Thm 3.2] (`bftCaseDIneq_of_crossProduct`,
-  `ACPP/CaseDIneq.lean`, [BFT95, §5]). The packed-sequence analysis of ACPP v2, Appendix A
-  and [BFT95, §2] is in `ACPP/Packed.lean` and `ACPP/PackedMono.lean`.
+  `ACPP/CaseDIneq.lean`, [BFT95, §5]), of whose three inequalities (5.7) and (5.8) are proved
+  outright (`bftIneq57`, `bftIneq58`) and only (5.5) uses Thm 3.2 (`bftIneq55`). The
+  packed-sequence analysis of ACPP v2, Appendix A and [BFT95, §2] is in `ACPP/Packed.lean`
+  and `ACPP/PackedMono.lean`.
 
-`Headline` itself is not proved here. What remains are four published results that are not
-formalized (`ACPP/Defs.lean`): Lemma 2.1 of ACPP v2 (`KahnLinial`), the packing lemma
-(`KSPacking`), [BFT95, Thm 4.2] for Case B (`BFTCaseB`), and [BFT95, Thm 3.2]
+`Headline` itself is not proved here. What remains are four results from the literature,
+cited inside the proofs above and not formalized here (`ACPP/Defs.lean`): Lemma 2.1 of
+ACPP v2 (`KahnLinial`); the packing lemma of Kahn and Saks, for posets, as ACPP v2, (A.5)
+applies it (`KSPacking`; [BFT95, Lemma 2.2] as printed is false for sequences, see the
+docstring of `KSPacking`); [BFT95, Thm 4.2] for Case B (`BFTCaseB`); and [BFT95, Thm 3.2]
 (`BFTCrossProduct`).
+
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
 `0 < δ(P) ≤ 1/2` for a non-chain, and `headline_bound_lt_half` shows that the claimed
 bound is below `1/2`.
@@ -70,9 +75,9 @@ theorem citedInputs_of_bft (hKL : KahnLinial) (hB : BFTCaseB) (hX : BFTCrossProd
     CitedInputs :=
   ⟨hKL, bftCasesAB_of_caseB hB, bftCaseDIneq_of_crossProduct hX⟩
 
-/-- **PR #318's headline from four published results**: Lemma 2.1 of ACPP v2 (Kahn–Linial),
-the packing lemma of Kahn and Saks ([KS84]; [BFT95, Lems 2.1–2.2]), [BFT95, Thm 4.2] and
-[BFT95, Thm 3.2]. -/
+/-- **PR #318's headline from four results from the literature**: Lemma 2.1 of ACPP v2
+(Kahn–Linial), the packing lemma of Kahn and Saks for posets ([KS84]; [BFT95, Lems 2.1–2.2];
+ACPP v2, (A.5)), [BFT95, Thm 4.2] and [BFT95, Thm 3.2]. -/
 theorem headline_of_bft (hKL : KahnLinial) (hKS : KSPacking) (hB : BFTCaseB)
     (hX : BFTCrossProduct) : Headline :=
   headline_of_cited (citedInputs_of_bft hKL hB hX) (acppLemma23_of_packing hKL hKS)
