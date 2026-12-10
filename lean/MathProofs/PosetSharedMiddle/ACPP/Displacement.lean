@@ -843,9 +843,9 @@ theorem lemma42_param (hKL : KahnLinial) (hAB : BFTCasesAB) (hBFT : BFTCaseDIneq
   have := hS.lemma42_core hKL hT h13 v hmono hk rfl rfl rfl
   rwa [hM] at this
 
-/-- **ACPP v2, Lemma 4.2**, as stated, from the cited inputs. -/
-theorem acppLemma42 (h : CitedInputs) : ACPPLemma42 := by
-  obtain ⟨hKL, hAB, hBFT, h23⟩ := h
+/-- **ACPP v2, Lemma 4.2**, as stated, from the cited inputs and Lemma 2.3. -/
+theorem acppLemma42 (h : CitedInputs) (h23 : ACPPLemma23) : ACPPLemma42 := by
+  obtain ⟨hKL, hAB, hBFT⟩ := h
   intro D hD α _ _ hthin hbal v hmono k hk hT hM
   exact lemma42_param hKL hAB hBFT h23 (q3_le_chain3 hD hthin) (c0_add_etaD_lt D hD)
     (mul_etaD_lt_q3 D) hbal v hmono k hk hT hM

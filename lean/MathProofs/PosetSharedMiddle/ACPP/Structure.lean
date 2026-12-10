@@ -396,9 +396,9 @@ theorem bft_structure {q η : ℝ}
 
 end Lemma32
 
-/-- **ACPP v2, Lemma 3.2**, as stated, from the cited inputs. -/
-theorem acppLemma32 (h : CitedInputs) : ACPPLemma32 := by
-  obtain ⟨hKL, hAB, hBFT, h23⟩ := h
+/-- **ACPP v2, Lemma 3.2**, as stated, from the cited inputs and Lemma 2.3. -/
+theorem acppLemma32 (h : CitedInputs) (h23 : ACPPLemma23) : ACPPLemma32 := by
+  obtain ⟨hKL, hAB, hBFT⟩ := h
   intro D hD α _ _ hthin hbal x y z hT
   exact bft_structure hKL hAB hBFT h23 (q3_le_chain3 hD hthin) (c0_add_etaD_lt D hD)
     (by unfold etaD; exact mul_etaD_lt_q3 D) hbal hT

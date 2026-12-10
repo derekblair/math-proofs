@@ -3,15 +3,16 @@ import MathProofs.PosetSharedMiddle.ACPP.Component
 import MathProofs.PosetSharedMiddle.ACPP.Displacement
 
 /-!
-# ACPP v2, §4.3: Theorem 1.3 and `ACPPParametric` from the cited inputs
+# ACPP v2, §4.3: Theorem 1.3 and `ACPPParametric` from the cited inputs and Lemma 2.3
 
 * `acppParametricConnected_of_cited`: the argument of ACPP v2, §4 for a connected
   incomparability graph — `n = 2` directly, and for `n ≥ 3` Lemmas 4.1 and 4.2 with
   `M ≥ d₁ = Σⱼ P[f(vⱼ) < f(v₁)] ≥ m` (§4.3).
-* `acppParametric_of_cited`: `ACPPParametric` (`Statement.lean`) from `CitedInputs`, through the
-  reduction to a connected incomparability graph (`acppParametric_of_connected`).
-* `acppTheorem13`: ACPP v2, Theorem 1.3, as stated, from `CitedInputs`, with `q = q₃`, `m = q₂`
-  and `η = η_D` (Lemma 3.1 bounds both events).
+* `acppParametric_of_cited`: `ACPPParametric` (`Statement.lean`) from `CitedInputs` and
+  `ACPPLemma23`, through the reduction to a connected incomparability graph
+  (`acppParametric_of_connected`).
+* `acppTheorem13`: ACPP v2, Theorem 1.3, as stated, from `CitedInputs` and `ACPPLemma23`, with
+  `q = q₃`, `m = q₂` and `η = η_D` (Lemma 3.1 bounds both events).
 -/
 
 namespace PosetSharedMiddle
@@ -63,10 +64,11 @@ theorem le_maxDisp_of_first {m : ℝ} {v : Fin (Fintype.card α) ≃ α}
 
 end FirstVertex
 
-/-- ACPP v2, §4, for posets whose incomparability graph is connected, from the cited inputs:
-`ACPPParametricConnected`. -/
-theorem acppParametricConnected_of_cited (h : CitedInputs) : ACPPParametricConnected := by
-  obtain ⟨hKL, hAB, hBFT, h23⟩ := h
+/-- ACPP v2, §4, for posets whose incomparability graph is connected, from the cited inputs
+and Lemma 2.3: `ACPPParametricConnected`. -/
+theorem acppParametricConnected_of_cited (h : CitedInputs) (h23 : ACPPLemma23) :
+    ACPPParametricConnected := by
+  obtain ⟨hKL, hAB, hBFT⟩ := h
   intro D _ q m η hq hm _ hη hηq hηm α _ _ hconn hnc hthin
   by_contra hle
   have hbal : balance α ≤ c0 + η := not_lt.mp hle
@@ -86,9 +88,9 @@ theorem acppParametricConnected_of_cited (h : CitedInputs) : ACPPParametricConne
     have hmM := le_maxDisp_of_first hmono hn2 hconn (hm α hthin)
     linarith
 
-/-- **`ACPPParametric` from the results ACPP v2 cites.** -/
-theorem acppParametric_of_cited (h : CitedInputs) : ACPPParametric :=
-  acppParametric_of_connected (acppParametricConnected_of_cited h)
+/-- **`ACPPParametric` from the results ACPP v2 cites and Lemma 2.3.** -/
+theorem acppParametric_of_cited (h : CitedInputs) (h23 : ACPPLemma23) : ACPPParametric :=
+  acppParametric_of_connected (acppParametricConnected_of_cited h h23)
 
 /-! ### Theorem 1.3 with `q = q₃`, `m = q₂`, `η = η_D` -/
 
@@ -112,10 +114,10 @@ theorem etaD_lt_q2 (D : ℕ) : etaD D < qm D 2 / 6 := by
   unfold etaD
   linarith
 
-/-- **ACPP v2, Theorem 1.3**, as stated, from the cited inputs. -/
-theorem acppTheorem13 (h : CitedInputs) : ACPPTheorem13 := by
+/-- **ACPP v2, Theorem 1.3**, as stated, from the cited inputs and Lemma 2.3. -/
+theorem acppTheorem13 (h : CitedInputs) (h23 : ACPPLemma23) : ACPPTheorem13 := by
   intro D hD α _ _ hnc hthin
-  exact acppParametric_of_cited h D hD (qm D 3) (qm D 2) (etaD D)
+  exact acppParametric_of_cited h h23 D hD (qm D 3) (qm D 2) (etaD D)
     (fun β _ _ hthinβ a b c hfeas => q3_le_chain3 hD hthinβ a b c hfeas)
     (fun β _ _ hthinβ _ _ ⟨_, hu⟩ => q2_le_expBefore hD hthinβ hu)
     (etaD_pos D) (c0_add_etaD_lt D hD) (mul_etaD_lt_q3 D) (etaD_lt_q2 D) α hnc hthin

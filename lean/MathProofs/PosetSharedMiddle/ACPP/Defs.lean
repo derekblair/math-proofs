@@ -15,19 +15,21 @@ Positions: ACPP's random linear extension `f` numbers positions from `1`; `L.1 x
 them from `0`, so `f(x) = L.1 x + 1`, and differences `f(y) - f(x)` are `L.1 y - L.1 x`.
 Enumerations `v : Fin n ≃ α` are numbered from `0`, so `v ⟨i, _⟩` is ACPP's `v_{i+1}`.
 
-## Results cited by ACPP v2 and not proved there
+## The hypotheses of the formal proof
 
-ACPP v2 cites four results from the literature. They are stated here as `Prop`s, with the
-wording ACPP uses, and are the only hypotheses of the formal proof of Theorem 1.3
-(`CitedInputs`):
+ACPP v2 cites three results from the literature without proof (`CitedInputs`), and proves
+Lemma 2.3 in its Appendix A by reproducing [BFT95, §6]; Appendix A is not formalized here.
+These four statements are stated as `Prop`s, with the wording ACPP uses, and are the only
+hypotheses of the formal proof of Theorem 1.3:
 
 * `KahnLinial` — Lemma 2.1 ([KL91, p. 365], [AK25a, Cor. 5.1(b)]).
 * `BFTCasesAB` — Cases A and B, [BFT95, Thms. 4.1 and 4.2].
 * `BFTCaseDIneq` — the inequalities (2.1)–(2.2), from [BFT95, (5.2), (5.5), (5.7)–(5.8)],
-  except the first inequality of (2.1), `2a₁ + a₂ ≤ S`, which is proved here
-  (`two_a1_add_a2_le_S` in `CaseD.lean`).
+  except the first inequality of (2.1), `2a₁ + a₂ ≤ S`, which is proved here as `R ≥ 0`
+  (`bftR_nonneg` in `CaseD.lean`).
 * `ACPPLemma23` — Lemma 2.3, Case C of [BFT95, §6]; ACPP's Appendix A reproduces the
-  proof of BFT to make the constant `67/242` explicit.
+  proof of BFT to make the constant `67/242` explicit. It is a hypothesis of its own, next to
+  `CitedInputs`.
 
 ## ACPP's own results, stated exactly
 
@@ -145,7 +147,7 @@ def BFTCasesAB : Prop :=
 /-- ACPP v2, (2.1)–(2.2): "The inequalities in [BFT95, (5.2), (5.5), (5.7)–(5.8)] give
 `2a₁ + a₂ ≤ S`, `2a₂ + 2a₃ ≤ S`, `4a₁a₃ ≤ a₂²`, `7 ≤ 9S + 7a₁ + 3a₂ + 3a₃`", for a BFT triple
 in Case D. Cited, not proved, in ACPP v2. The first inequality, `2a₁ + a₂ ≤ S`, is proved
-here (`two_a1_add_a2_le_S`) and is left out of this hypothesis. -/
+here as `R ≥ 0` (`bftR_nonneg`) and is left out of this hypothesis. -/
 def BFTCaseDIneq : Prop :=
   ∀ (β : Type) [PartialOrder β] [Fintype β] (x y z : β), IsBFTTriple x y z → CaseD x y z →
     2 * bftA2 x y z + 2 * bftA3 x y z ≤ bftS x y z ∧
@@ -160,9 +162,11 @@ def ACPPLemma23 : Prop :=
   ∀ (β : Type) [PartialOrder β] [Fintype β] (x y z : β), IsBFTTriple x y z → CaseC x y z →
     67 / 242 < max (pairBalance x y) (pairBalance y z)
 
-/-- The results that ACPP v2 cites for the proof of Theorem 1.3 and does not prove. -/
+/-- The three results that ACPP v2 cites from the literature for the proof of Theorem 1.3 and
+does not prove: Lemma 2.1, [BFT95, Thms. 4.1, 4.2] and the Case D inequalities (2.1)–(2.2).
+Lemma 2.3 (`ACPPLemma23`), proved in ACPP v2's Appendix A, is a separate hypothesis. -/
 def CitedInputs : Prop :=
-  KahnLinial ∧ BFTCasesAB ∧ BFTCaseDIneq ∧ ACPPLemma23
+  KahnLinial ∧ BFTCasesAB ∧ BFTCaseDIneq
 
 /-! ### ACPP's own results -/
 
