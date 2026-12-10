@@ -57,13 +57,17 @@ incomparable with some element.
 These results, and the arithmetic needed to substitute them into the argument
 of Aires, Chan, Pak and Panova, are formally verified in Lean~4 with Mathlib,
 using only the standard axioms. So is that argument itself, in a parametric
-form, except for four statements: three results that it cites from the
-literature (the bound of Kahn and Linial, and two parts of the case analysis of
-Brightwell, Felsner and Trotter) and its Lemma~2.3. Substituted into the
-argument, our bounds give $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every
-non-chain $P$ when $D\ge 4$. Lean proves this bound only \emph{conditionally},
-from the four statements, which are not formalized. We do not claim a formal
-proof of the bound.
+form, together with its Appendix~A and the parts of the case analysis of
+Brightwell, Felsner and Trotter that it uses, except for four results from the
+literature that these proofs cite: the bound of Kahn and Linial, the packing
+lemma of Kahn and Saks, and Theorems~3.2 and~4.2 of Brightwell, Felsner and
+Trotter. Substituted into the argument, our bounds give
+$\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when $D\ge 4$.
+Lean proves this bound only \emph{conditionally}, from the four cited results,
+which are not formalized. We do not claim a formal proof of the bound. We also
+observe that Lemma~2.2 of Brightwell, Felsner and Trotter is false as printed;
+the proofs apply it only to posets, whose sequences satisfy two of its
+conditions in a stronger form that excludes our counterexamples.
 \end{abstract}
 
 \section{Introduction}
@@ -114,6 +118,11 @@ lies in it.
   parametric form follows from the four statements of
   Definition~\ref{def:inputs}, so the margin does too
   (Corollary~\ref{cor:headline}).
+\item \textbf{Three of the four inputs} (Theorem~\ref{thm:bft}). The inputs
+  other than Lemma~2.1 of~\cite{ACPP} follow from three results that their
+  proofs cite: the packing lemma of Kahn and Saks~\cite{KS}, and Theorems~3.2
+  and~4.2 of~\cite{BFT}. So the margin follows from Lemma~2.1 and these three
+  (Corollary~\ref{cor:bft}).
 \end{itemize}
 
 \paragraph{What Lean proves.}
@@ -126,9 +135,11 @@ graph, Corollary~2.2, Lemmas~2.4, 3.1, 3.2, 4.1 and~4.2, and~\S4.3. Its
 hypotheses are the three results that~\cite{ACPP} cites without proof
 (Lemma~2.1, from~\cite{KL}; Theorems~4.1 and~4.2 of~\cite{BFT}; and the
 inequalities of~\cite{BFT} used in~\cite[(2.1)--(2.2)]{ACPP}) together
-with~\cite[Lemma~2.3]{ACPP}, whose proof in~\cite[Appendix~A]{ACPP} is not
-formalized. So \lean{Headline}, the margin itself, is \emph{not} formally
-proved. All proofs
+with~\cite[Lemma~2.3]{ACPP}. The seventh formalizes the proof of Lemma~2.3
+in~\cite[Appendix~A]{ACPP}, and~\cite[Theorem~4.1, \S5, \S6]{BFT}. Together they
+give \lean{headline\_of\_bft}: the margin follows from Lemma~2.1, the packing
+lemma, and Theorems~3.2 and~4.2 of~\cite{BFT}. These four are not formalized,
+so \lean{Headline}, the margin itself, is \emph{not} formally proved. All proofs
 use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound};
 none uses \lean{sorry} or \lean{native\_decide}.
 
@@ -483,7 +494,8 @@ proves it by reproducing~\cite[\S6]{BFT}.
 \end{definition}
 
 The remaining inequality of~\cite[(2.1)]{ACPP}, $2a_1+a_2\le S$, is proved in
-Lean (\lean{bftR\_nonneg}).
+Lean (\lean{bftR\_nonneg}). Section~\ref{sec:bft} derives inputs~2--4 from
+results that their proofs cite.
 
 \begin{theorem}[Lean \lean{acppParametric\_of\_cited}]\label{thm:acpp}
 The four inputs imply the parametric ACPP statement (Definition~\ref{def:acpp}).
@@ -529,6 +541,115 @@ Lemma~3.2 and Lemma~4.2 are proved with $q$ and $\eta$ in place of $q_3$ and
 $\eta_D$; they use only $\cz+\eta<67/242$ and $(5+3\sqrt5)\eta<q$.
 \end{proof}
 
+\section{Three of the inputs from the results they cite}\label{sec:bft}
+
+The proofs of inputs~2--4 in~\cite{ACPP} and~\cite{BFT} rest on further
+results, which they cite. We formalize these proofs and take the cited results
+as hypotheses. Write $p(i,j)=\Prob[f(y)-f(x)=i,\ f(z)-f(y)=j]$.
+
+Following~\cite[\S2]{BFT} and~\cite[Appendix~A]{ACPP}, a pair of non-negative
+sequences $(a_i)_{i\ge1}$, $(b_i)_{i\ge1}$ is \emph{packed} with parameters
+$B>0$ and $\varepsilon\in(0,1]$ if, for some $k\ge1$,
+$b_i=B\varepsilon(1-\varepsilon)^{i-1}$ for all $i$,
+$a_i=B\varepsilon(1+\varepsilon)^{i-1}$ for $i\le k$,
+$a_{k+1}+a_{k+2}=1-B-\sum_{i\le k}a_i$, $a_i=0$ for $i>k+2$, and either
+(i) $k\ge2$, $a_{k+2}=0$ and $\varepsilon/(1+\varepsilon)\le a_{k+1}/a_k\le1$,
+or (ii) $a_{k+1}=a_k+a_{k+2}$ and $1\le a_{k+1}/a_k\le1+\varepsilon$. Its
+\emph{height} is $\sum_i i(a_i-b_i)$. By~\cite[(2.9)--(2.10)]{BFT} it depends
+only on $B$ and $\varepsilon$; write $H(B,\varepsilon)$.
+
+\begin{definition}[\lean{KSPacking}, \lean{BFTCaseB}, \lean{BFTCrossProduct}]
+\label{def:bft}
+The \emph{three cited results} are the following statements, for all finite
+posets.
+\begin{enumerate}
+\item (The packing lemma of Kahn and Saks~\cite[\S3]{KS}, \cite[Lemmas~2.1,
+  2.2]{BFT}, as~\cite[(A.5)]{ACPP} applies it.) If $x\inc y$ and
+  $B=\Prob[f(y)<f(x)]\le 67/242$, then some packed pair with parameters $B$ and
+  $\varepsilon=\Prob[f(x)=f(y)+1]/B$ has height at most $h(y)-h(x)$.
+\item (\cite[Theorem~4.2]{BFT}.) A BFT triple in Case~B has
+  $\Prob[f(y)<f(x)]\ge 1/3$.
+\item (\cite[Theorem~3.2]{BFT}.) For distinct $x,y,z$,
+  $p(1,1)\,p(2,2)\le p(1,2)\,p(2,1)$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Lean \lean{acppLemma23\_of\_packing}, \lean{bftCaseA},
+  \lean{bftCaseDIneq\_of\_crossProduct}]\label{thm:bft}
+\leavevmode
+\begin{enumerate}
+\item Input~1 and the packing lemma imply input~4, \cite[Lemma~2.3]{ACPP}.
+\item A BFT triple in Case~A has
+  $\Prob[f(y)<f(x)]\ge1/3$~\cite[Theorem~4.1]{BFT}. So
+  \cite[Theorem~4.2]{BFT} implies input~2.
+\item A BFT triple in Case~D has $2a_2+2a_3\le S$ and
+  $7\le9S+7a_1+3a_2+3a_3$. \cite[Theorem~3.2]{BFT} implies $4a_1a_3\le a_2^2$
+  for every BFT triple, and so input~3.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Lean \lean{headline\_of\_bft}]\label{cor:bft}
+Assume input~1 and the three cited results. Then for $D\ge4$ every finite
+non-chain poset of range at most $D$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}[Proof outline]
+The corollary is Corollary~\ref{cor:headline} with Theorem~\ref{thm:bft}. The
+theorem follows~\cite[Appendix~A]{ACPP} and~\cite{BFT}; we record the main
+steps.
+
+\emph{Packed pairs.} Summing geometric series gives the height
+formulas~\cite[(2.9)--(2.10)]{BFT}, which are~\cite[(A.2)]{ACPP}, and the
+ranges~\cite[(2.7)--(2.8)]{BFT} of the two cases. The monotonicity lemma
+\cite[Lemma~2.3]{BFT}, that $H(B,\varepsilon)$ does not increase with
+$\varepsilon$, is proved for $B\le67/242$, the range in which~\cite{ACPP} uses
+it: within each case by Bernoulli's inequality, and across cases by the
+intermediate value theorem, since adjacent cases agree on their common boundary.
+
+\emph{Lemma~2.3.} \cite[Lemma~6.1]{BFT} follows from the packing lemma, the
+monotonicity lemma and $H(B,1)>2$ for $B<3/22$. In~\cite[Lemma~6.2]{BFT},
+adjacent exchanges show that $z,y,x$ consecutive is as likely as $y,z,x$
+consecutive and as $z,x,y$ consecutive, and each of the latter two has a gap
+of~$2$. The rest is~\cite[Appendix~A]{ACPP}: (A.1) is Lemma~6.2, (A.5) is the
+packing lemma, and Claims~A.1 and~A.2 and~(A.7) are inequalities for $H$,
+proved as there.
+
+\emph{Case~A} is the argument of~\cite[Theorem~4.1]{BFT}: with
+$b=\Prob[f(y)=f(x)+1]$, which is at most $B=\Prob[f(y)<f(x)]$ by an adjacent
+exchange, $2\ge h(z)-h(x)\ge 3-2B-b\ge 3-3B$.
+
+\emph{Case~D} follows~\cite[\S5]{BFT}. Inequality~(5.1) is the expectation of
+a pointwise lower bound for $f(z)-f(x)$ by indicators of the events counted by
+$X$ and $x_1,\dots,x_6$, together with the exchange identities;
+\cite[Lemma~5.1]{BFT}, $p(2,3)\le p(1,3)+p(1,4)$, is BFT's injection; and
+(5.4) holds because the events are disjoint. (5.6)--(5.8) are sums of these,
+and (5.5) is Theorem~3.2 with $p(1,2)p(2,1)\le(p(1,2)+p(2,1))^2/4$.
+\end{proof}
+
+\begin{remark}[{\cite[Lemma~2.2]{BFT}} as printed]\label{rem:lemma22}
+\cite[Lemma~2.2]{BFT} states that a two-way sequence satisfying
+\cite[(2.1)--(2.6)]{BFT}, with $\sum b_i=B$ and $b_1/B=\varepsilon$, has height
+at least $H(B,\varepsilon)$. Conditions (2.5) and (2.6) are printed for $i\ge2$
+only, and then the lemma is false. Take $B=1/4$, $\varepsilon=1/2$, $b_1=1/8$,
+$b_2=\dots=b_{30}=1/232$, $(a_1,a_2,a_3,a_4)=(1/8,1/8,1/4,1/4)$, and all other
+terms~$0$. Conditions (2.1)--(2.6) hold as printed, but the height is~$0$,
+while $H(1/4,1/2)=47/32$. Both sequences fail log-concavity at $i=1$:
+$b_2^2<b_1b_3$ and $a_2^2<a_1a_3$. Requiring~(2.6) also at $i=1$ does not
+repair the lemma: $a=(1/4,1/2)$ and $b=(1/4)$, with all other terms~$0$,
+satisfy (2.1)--(2.6) as printed and (2.6) at $i=1$, with $B=1/4$ and
+$\varepsilon=1$, and have height $1<H(1/4,1)=9/8$; they fail~(2.5) at $i=1$,
+as $a_2>a_1+a_3$. For a pair of incomparable elements of a poset, (2.5)
+and~(2.6) hold from $i=1$~\cite[Lemma~2.3, Theorem~2.4]{FT}, after~\cite{KS},
+which excludes both examples. The packing lemma in
+Definition~\ref{def:bft} is therefore stated for posets, as~\cite{ACPP}
+and~\cite[\S6]{BFT} apply it. We have not checked a proof of it, nor of
+Lemma~2.2 with (2.5) and~(2.6) required from $i=1$, for which a randomized
+search found no counterexample. An exact computation found no counterexample
+to the packing lemma among all pairs $x\inc y$ with
+$B\le1/3$ in the $5{,}230$ naturally labelled posets on $2$ to $6$ elements and
+in $420$ random posets on $7$ and $8$ elements.
+\end{remark}
+
 \section{The Lean formalization}\label{sec:lean}
 
 The development is in \path{lean/MathProofs/PosetSharedMiddle/} of the
@@ -539,7 +660,8 @@ toolchain is Lean~4.35.0, with Mathlib at commit \texttt{56a005855ea1}. The
 directional bound of PR~\#122 is the module \lean{MathProofs.PosetPairShuffle},
 which was moved byte-identically from \path{research/dossiers/poset-pair-shuffle/}.
 
-\begin{center}
+\begin{table}[tp]
+\centering
 \small
 \begin{tabular}{>{\raggedright}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
 \toprule
@@ -582,9 +704,26 @@ Reduction to a connected component & \lean{acppParametric\_of\_connected}
 Theorem~\ref{thm:acpp}; \cite[Theorem~1.3]{ACPP} & \lean{acppParametric\_of\_cited},
   \lean{acppTheorem13} (\lean{ACPP.Theorem13})\\
 Corollary~\ref{cor:headline} & \lean{headline\_of\_cited} (\lean{Main})\\
+\midrule
+Definition~\ref{def:bft}; packed pairs & \lean{KSPacking}, \lean{BFTCaseB},
+  \lean{BFTCrossProduct} (\lean{ACPP.Defs}); \lean{IsPacked},
+  \lean{seqHeight}, \lean{IsPacked.exists\_level} (\lean{ACPP.Packed})\\
+\cite[Lemma~2.3]{BFT}; \cite[Claims~A.1, A.2, (A.7)]{ACPP} &
+  \lean{packPhi\_anti}, \lean{claimA1}, \lean{claimA2},
+  \lean{packPhi\_ge\_of\_le\_vq} (\lean{ACPP.PackedMono})\\
+Theorem~\ref{thm:bft}(1); \cite[Lemmas~6.1, 6.2]{BFT} &
+  \lean{acppLemma23\_of\_packing}, \lean{bftLemma61}, \lean{bftLemma62}
+  (\lean{ACPP.CaseC})\\
+Theorem~\ref{thm:bft}(2) & \lean{bftCaseA}, \lean{bftCasesAB\_of\_caseB}
+  (\lean{ACPP.CaseA})\\
+Theorem~\ref{thm:bft}(3); \cite[\S5]{BFT} & \lean{bftIneq51},
+  \lean{bftLemma51}, \lean{bftIneq53}, \dots, \lean{bftIneq58},
+  \lean{bftCaseDIneq\_of\_crossProduct} (\lean{ACPP.CaseDIneq})\\
+Corollary~\ref{cor:bft} & \lean{citedInputs\_of\_bft},
+  \lean{headline\_of\_bft} (\lean{Main})\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 \begin{sloppypar}
 The theorem \lean{components} bundles the four statements that are proved
@@ -615,10 +754,11 @@ Lean proves each of them in general.
 
 \begin{itemize}
 \item The margin $\delta(P)>\cz+1/(12F(D))$ is not formally proved. It is
-  proved conditionally on the four inputs of Definition~\ref{def:inputs}, none
-  of which is formalized: three results cited by~\cite{ACPP} and
-  \cite[Lemma~2.3]{ACPP}. Their Lean statements are transcribed
-  from~\cite{ACPP}; we have not compared them with~\cite{BFT} or~\cite{KL}.
+  proved conditionally on input~1 of Definition~\ref{def:inputs} and the three
+  cited results of Definition~\ref{def:bft}, none of which is formalized.
+  Input~1 is transcribed from~\cite{ACPP} and was not compared
+  with~\cite{KL}. The three cited results were compared with the
+  published~\cite{BFT}; for the packing lemma, see Remark~\ref{rem:lemma22}.
 \item No new bound for posets of unbounded range is claimed, and the
   $1/3$--$2/3$ conjecture is not addressed.
 \item The following claims made in the PR are not formalized: the sharpness of
@@ -642,6 +782,16 @@ Order \textbf{12} (1995), 327--349.
 J.~Kahn and N.~Linial,
 \emph{Balancing extensions via Brunn--Minkowski},
 Combinatorica \textbf{11} (1991), 363--368.
+
+\bibitem{KS}
+J.~Kahn and M.~Saks,
+\emph{Balancing poset extensions},
+Order \textbf{1} (1984), 113--126.
+
+\bibitem{FT}
+S.~Felsner and W.~T.~Trotter,
+\emph{Balancing pairs in partially ordered sets},
+in: Combinatorics, Paul Erd\H{o}s is Eighty, Vol.~1, 1993, 145--157.
 
 \bibitem{BW}
 G.~Brightwell and C.~Wright,

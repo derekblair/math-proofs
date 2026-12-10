@@ -9,10 +9,13 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 | 2026-12-09 | `math-verify-318` | `3c244ca7e` | **FAIL headline bar.** The lane brief of `math-formalize-318` summarizes the result as: "3 Lean files hold numerical ingredients only, no poset margin statement; builds/axioms/PDF passed." That lane's own report was never committed: no `VERIFY-318.md` existed on any ref on 2026-12-10. So this one-line summary is the only record of it, and it is kept here unchanged. |
 | 2026-12-10 | `math-formalize-318` | `3aa0c35ea`; the Lean sources are final as of `45714a532` | **PARTIAL.** The definitions and the headline statement are in Lean. All four new ingredients of the PR are kernel-checked: the shared middle-anchor budget, the marked-path bound, the first-vertex bound and the margin arithmetic. So is the reduction `ACPPParametric → Headline`. The headline itself is **not** proved: it rests on `ACPPParametric`, the unformalized argument of Aires–Chan–Pak–Panova v2, §§2–4, stated in Lean as an explicit hypothesis (§I.13). Report: Part I. |
 | 2026-12-10 | `math-formalize2-318` | `bf755a81c` (Lean sources final; the report commit follows) | **PARTIAL.** Master is merged in (`7f1aef190`) and CI is green. The argument of ACPP v2, §§2–4 is now formalized: `ACPPParametric` is proved from four explicit statements, `CitedInputs` (Lemma 2.1, [BFT95, Thms 4.1, 4.2], and the Case D inequalities (2.1)–(2.2), all cited by ACPP without proof) and `ACPPLemma23` (ACPP's Lemma 2.3, proved in its Appendix A). This hypothesis is strictly smaller than `ACPPParametric`, and `Headline` is proved from it (`headline_of_cited`). `Headline` itself is still **not** proved. Report: Part II. |
+| 2026-12-10 | `math-formalize3-318` | `760278068` (Lean sources final; the report commit follows) | **PARTIAL.** Master is merged in again (`dabf5c365`). Three of the four hypotheses of `headline_of_cited` are now proved from results that their proofs in the literature cite: `ACPPLemma23` from Lemma 2.1 and the packing lemma of Kahn and Saks (ACPP's Appendix A, with [BFT95, §§2, 6]); Case A of `BFTCasesAB` outright ([BFT95, Thm 4.1]); and `BFTCaseDIneq` from [BFT95, Thm 3.2] ([BFT95, §5]), of whose three inequalities two are proved outright. `Headline` follows from four results that are not formalized, `KahnLinial`, `KSPacking`, `BFTCaseB` and `BFTCrossProduct` (`headline_of_bft`). `Headline` itself is still **not** proved. [BFT95, Lemma 2.2] is false as printed; the poset form that the proofs use is not refuted (§III.3). Report: Part III. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
 
 Part II supersedes Part I where they differ. In particular, the remaining gap of §I.13 is now the smaller one of §II.11, and §II.2 replaces the reading notes of §I.1.
+
+Part III supersedes Part II where they differ. In particular, the remaining gap of §II.11 is now that of §III.11, and §III.2 adds the reading of [BFT95] and [FT93].
 
 # Part I: formalization lane `math-formalize-318` (nibbles), 2026-12-10
 
@@ -698,4 +701,900 @@ theorem neg_sorry_cited : CitedInputs := sorry
 theorem neg_headline_sorry : Headline := headline_of_cited neg_sorry_cited neg_lemma23
 #print axioms neg_headline_23
 #print axioms neg_headline_sorry
+```
+
+# Part III: formalization lane `math-formalize3-318` (nibbles), 2026-12-10
+
+- **Brief.** Tranche 3, after Part II's PARTIAL verdict. In order:
+  1. merge current `master` if it has moved, resolving conflicts by union; push; confirm CI green and the PR mergeable, with no statement weakened;
+  2. discharge the remaining hypotheses, largest faithful increment first: `ACPPLemma23` (ACPP Lemma 2.3, proved in ACPP's Appendix A, read verbatim), then the components of `CitedInputs`: ACPP Lemma 2.1, [BFT95, Thms 4.1, 4.2] as transcribed, and the Case D inequalities (2.1)–(2.2). Each transcription is checked against its source first; a transcription stronger than its source is to be fixed and re-derived, not proved in the stronger form;
+  3. if all four are infeasible, deliver the largest proved increment, restate the remaining gap as a strictly smaller explicit hypothesis, and report PARTIAL, without weakening `Headline`, `ACPPParametric`, `CitedInputs` or `ACPPLemma23`.
+- **Start.** PR #318 at `a24ecc449`, draft, MERGEABLE and CLEAN, CI green on both events (§II.9 and runs 48558368631, 48558378742). `master` had moved from `197cc5db3` to `1847c25b3`. Same worktree, detached HEAD; pushes are fast-forward.
+- **Lane commits.**
+  - `51fb81505`: new modules `ACPP/Packed`, `PackedMono`, `CaseA`, `CaseC`, `CaseDIneq`; changes to `Expect`, `Swap`, `Defs` and `Main`, which proves `headline_of_bft`.
+  - `dabf5c365`: merge of `origin/master` at `1847c25b3` (§III.1).
+  - `760278068`: (5.6)–(5.8) become theorems of their own (`bftIneq56`, `bftIneq57`, `bftIneq58`), with no hypothesis; docstrings of `Main`. The Lean sources are final as of this commit.
+  - A last commit adds this Part III, updates `lean/docs/poset-shared-middle-budget.md` and `CONTENTS.md`, and rebuilds the paper (§III.10). It makes no Lean change.
+- **Toolchain.** Unchanged: Lean 4.35.0, Mathlib `56a005855ea1`; the merge of `master` changed neither. Nothing was installed. Modules were built one at a time under `systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0`; the largest RSS was 3.65 GB. Free disk stayed at about 507 GB.
+
+## Verdict: PARTIAL
+
+**Proved in Lean** (namespace `PosetSharedMiddle`), with only the standard axioms:
+
+| Source | Lean | Hypotheses |
+|---|---|---|
+| ACPP v2, Lemma 2.3, by the proof of its Appendix A | `acppLemma23_of_packing : KahnLinial → KSPacking → ACPPLemma23` | Lemma 2.1, the packing lemma |
+| [BFT95, Lemmas 6.1, 6.2] (Appendix A cites 6.2) | `bftLemma61`, `bftLemma62` | the packing lemma |
+| [BFT95, (2.7)–(2.10)] = ACPP (A.2): the height of a packed pair | `IsPacked.exists_level` | none |
+| [BFT95, Lemma 2.3] for `B ≤ 67/242`: `H(B, ε)` does not increase with `ε` | `packPhi_anti` | none |
+| ACPP Claims A.1, A.2 and (A.7) | `claimA1`, `claimA2`, `packPhi_one_ge_of_eq`, `packPhi_ge_of_le_vq` | none |
+| [BFT95, Thm 4.1]: Case A | `bftCaseA` | none |
+| ACPP's citation of [BFT95, Thms 4.1, 4.2] | `bftCasesAB_of_caseB : BFTCaseB → BFTCasesAB` | [BFT95, Thm 4.2] |
+| [BFT95, (5.1), Lemma 5.1, (5.3), (5.4), (5.6)–(5.8)] | `bftIneq51`, `bftLemma51`, `bftLemma51'`, `bftIneq53`, `bftIneq54`, `bftIneq56`, `bftIneq57`, `bftIneq58` | none |
+| [BFT95, (5.5)]: `4a₁a₃ ≤ a₂²` for every BFT triple | `bftIneq55` | [BFT95, Thm 3.2] |
+| ACPP (2.1)–(2.2), as cited from [BFT95] | `bftCaseDIneq_of_crossProduct : BFTCrossProduct → BFTCaseDIneq` | [BFT95, Thm 3.2] |
+| `CitedInputs` | `citedInputs_of_bft` | Lemma 2.1, [BFT95, Thms 3.2, 4.2] |
+| PR #318's headline | `headline_of_bft : KahnLinial → KSPacking → BFTCaseB → BFTCrossProduct → Headline` | Lemma 2.1, the packing lemma, [BFT95, Thms 3.2, 4.2] |
+
+`Headline`, `ACPPParametric`, `CitedInputs`, `ACPPLemma23`, and the components of `CitedInputs` are unchanged from Part II. `git diff a24ecc449 HEAD` removes no line from `Statement.lean`, and in `ACPP/Defs.lean` it removes only docstring lines. `Headline` is **not** proved: it rests on four results from the literature that are not formalized (§III.11).
+
+Against the brief's list:
+
+- `ACPPLemma23`: proved, from Lemma 2.1 and the packing lemma.
+- Lemma 2.1 (`KahnLinial`): not formalized.
+- [BFT95, Thms 4.1, 4.2]: Theorem 4.1 proved outright. Theorem 4.2 is not formalized (`BFTCaseB`).
+- The Case D inequalities: `2a₂ + 2a₃ ≤ S` ((5.8)) and `7 ≤ 9S + 7a₁ + 3a₂ + 3a₃` ((5.7)) proved outright; `4a₁a₃ ≤ a₂²` ((5.5)) from [BFT95, Thm 3.2] (`BFTCrossProduct`).
+
+## III.1 Merging `master`
+
+`master` had moved from `197cc5db3` to `1847c25b3` (PR #137 and the work it merged). `git merge origin/master` gave one conflict, in `CONTENTS.md` under "Additional preprints". It was resolved by union: master's #137 entry and this PR's #318 entry are both kept, in PR order. After the merge, `git diff origin/master -- CONTENTS.md` showed exactly the #318 line added. `lean/Mathproofs.lean` merged cleanly: master's import list is intact, and this PR still adds exactly one line, `import MathProofs.PosetSharedMiddle.Main`. Master's new Lean modules (`NestedThreshold/`) use neither the `PosetFiber` nor the `PosetSharedMiddle` namespace, and master changed no toolchain, Lake or workflow file. The merge commit `dabf5c365` was pushed as a fast-forward of the PR branch (CI: §III.9).
+
+## III.2 Reading the sources
+
+- **ACPP v2.** The PDF of Part II (SHA-256 `0ef795da…0890332`). Appendix A was read verbatim again; the definition of packed pairs (`IsPacked`) and (A.1)–(A.7) are transcribed from it.
+- **[BFT95].** G. Brightwell, S. Felsner and W. T. Trotter, *Balancing pairs and the cross product conjecture*, Order 12 (1995), 327–349.
+  - The published article: scan, SHA-256 `3c42167f7774e5a3b34b4f942d5c0d9d46af8ed017d1bba6d0a22bef8eeda372`. Pages 331–332 (Lemma 2.1, the packed sequences, (2.7)–(2.10), Lemmas 2.2 and 2.3) were rendered and read.
+  - A preprint text of the same paper, SHA-256 `98e3a1baebcbc16291514bcf633e98cb7ec392202ade2ddb73e118d3466b18ad`, converted with `pdftotext -layout`. It was read for §§3–6: Theorem 3.2, Theorems 4.1 and 4.2, §5 and Lemmas 6.1 and 6.2. The docstrings of `ACPP/CaseA.lean`, `CaseC.lean` and `CaseDIneq.lean` quote it.
+- **[FT93].** S. Felsner and W. T. Trotter, *Balancing pairs in partially ordered sets*, in Combinatorics, Paul Erdős is Eighty, Vol. 1 (1993), 145–157; SHA-256 `b5f69acab4a4494184ea4c52c0ee85f10afa74d27d95cfe2efadf18638a4b232`. Read for Lemmas 2.1–2.3 and Theorem 2.4, the conditions on the sequences of a poset.
+- [KS84] (Kahn and Saks, *Balancing poset extensions*, Order 1 (1984), 113–126) and [KL91] were not obtained. Statements attributed to [KS84] are taken from [BFT95] and [FT93].
+
+The three new hypotheses, checked against [BFT95]:
+
+- `BFTCaseB` is [BFT95, Thm 4.2], "If Case B holds, then Prob(x < y) ≤ 2/3", that is `P[f(y) < f(x)] ≥ 1/3`. BFT's Case B ("`y < z`, `x ∥ y` and `x ∥ z`") and the triple conditions are those of `CaseB` and `IsBFTTriple`. BFT's Case A ("`x < z` and `y < z`") omits ACPP's `x ∥ y`, which holds for every BFT triple in Case A: `x < y` would make a chain, and `y < x` would give `h(y) < h(x)`.
+- `BFTCrossProduct` is [BFT95, Thm 3.2], "For any finite poset `P`, `L(1,1)L(2,2) ≤ L(1,2)L(2,1)`, and therefore `p(1,1)p(2,2) ≤ p(1,2)p(2,1)`", for distinct `x, y, z`, with BFT's `p(i, j)`, which is `bftP`.
+- `KSPacking`: §III.3.
+
+The proof of [BFT95, Thm 4.2] is a sketch: after reducing to sequences satisfying (2.1)–(2.6) and a height bound involving `b₂`, it says "It turns out that the worst case occurs in Case (ii) with `k = 3`. For this value of `k`, it may be verified that `B ≥ 0.335`". Neither step is carried out, so formalizing Theorem 4.2 needs a complete proof first. It is left as the hypothesis `BFTCaseB`.
+
+## III.3 The packing lemma, and [BFT95, Lemma 2.2] as printed
+
+[BFT95, Lemma 2.1] collects, from [KS84], conditions (2.1)–(2.6) on the sequences `a_i = P[f(y) − f(x) = i]` and `b_i = P[f(x) − f(y) = i]` of an incomparable pair. On the scan (p. 331), (2.5) `a_{i+1} ≤ a_i + a_{i+2}` and (2.6) `a²_{i+1} ≥ a_i a_{i+2}`, and the same for `b`, are printed "for `i ≥ 2`". [BFT95, Lemma 2.2] (p. 332), which BFT take from [KS84] without proof: "Suppose that `({a_i}, {b_i})` is any two-way sequence satisfying inequalities (2.1) through (2.6), with `∑ b_i = B`, and `b₁/B = ε`. Then there is a packed sequence with the same values of `B` and `ε`, and height no greater than that of `({a_i}, {b_i})`."
+
+Read literally, Lemma 2.2 is false, and requiring (2.6) also at `i = 1` does not repair it. `check_lemma22.py` (Appendix H) checks two pairs in exact rational arithmetic:
+
+1. `B = 1/4`, `ε = 1/2`: `b₁ = 1/8`, `b₂ = ⋯ = b₃₀ = 1/232`, `(a₁, a₂, a₃, a₄) = (1/8, 1/8, 1/4, 1/4)`, and all other terms `0`. It satisfies (2.1)–(2.6) as printed. Its height is `∑ i(a_i − b_i) = 17/8 − 17/8 = 0`. The packed pair with these parameters is in case (i) with `k = 3`, and by (2.9) its height is `H(1/4, 1/2) = 4 − (1/2)(3/2)⁴ = 47/32`. Both sequences fail (2.6) at `i = 1`.
+2. `B = 1/4`, `ε = 1`: `a = (1/4, 1/2)`, `b = (1/4)`, and all other terms `0`. It satisfies (2.1)–(2.6) as printed, and (2.6) at `i = 1`. Its height is `1/4 + 1 − 1/4 = 1`. The packed pair is in case (ii) with `k = 1`: `a = (1/4, 3/8, 1/8)`, `b = (1/4)`, of height `H(1/4, 1) = 9/8` by (2.10). It fails (2.5) at `i = 1`: `a₂ = 1/2 > a₁ + a₃ = 1/4`.
+
+For posets, [FT93] states both conditions from `i = 1`, after [KS84]: "Lemma 2.3. For each `i ≥ 1`, `a_{i+1} ≤ a_i + a_{i+2}` and `b_{i+1} ≤ b_i + b_{i+2}`", and "Theorem 2.4. The sequences `{a_i : i ≥ 1}` and `{b_i : i ≥ 1}` are log-concave, i.e., for each `i ≥ 1`, `a²_{i+1} ≥ a_i a_{i+2}` and `b²_{i+1} ≥ b_i b_{i+2}`." So neither pair is the pair of sequences of a poset. Neither refutes a use of Lemma 2.2 in [BFT95] or ACPP that we know of, since each applies the lemma to the sequences of a poset. The script also checks both conditions from `i = 1` on every ordered incomparable pair of the naturally labelled posets with at most 6 elements. Command and output (exit 0):
+
+```
+$ python3 -I check_lemma22.py check_hyps.py
+1. (2.5), (2.6) for i >= 2, as printed
+  B = 1/4  epsilon = b_1/B = 1/2
+  conditions: {'2.1': True, '2.2': True, '2.3': True, '2.4': True, '2.5': True, '2.6': True}
+  height = 0  packed H(B, epsilon) = 47/32 (level 3 )
+  (2.5) at i = 1 for a, b: True True
+  (2.6) at i = 1 for a, b: False False
+  LEMMA 2.2 FAILS in this reading: height 0 < 47/32
+2. (2.6) from i = 1, (2.5) for i >= 2
+  B = 1/4  epsilon = b_1/B = 1
+  conditions: {'2.1': True, '2.2': True, '2.3': True, '2.4': True, '2.5': True, '2.6': True}
+  height = 1  packed H(B, epsilon) = 9/8 (level 0 )
+  (2.5) at i = 1 for a, b: False True
+  (2.6) at i = 1 for a, b: True True
+  LEMMA 2.2 FAILS in this reading: height 1 < 9/8
+posets with at most 6 elements, ordered incomparable pairs: 86340
+  (2.5) from i = 1: OK on 427138 instances;  (2.6) from i = 1: OK on 427138 instances
+wall=1.97 s maxrss=34752 KB
+```
+
+We did not settle whether Lemma 2.2 holds with (2.5) and (2.6) both required from `i = 1`. `search_lemma22.py` (Appendix J) searches for counterexamples under the three readings: it hill-climbs on `height − H(B, ε)` in floating point, over pairs of sequences satisfying (2.1)–(2.4) and `B ≤ 1/3`, with up to 21 terms in `a` and 26 in `b`. It finds the failures of the first two readings, and none for the third:
+
+| Reading | Seed | Time | Starts | Feasible starts | Least `height − H(B, ε)` | Where | Counterexample |
+|---|---|---|---|---|---|---|---|
+| (2.5), (2.6) for `i ≥ 2` | 1 | 60 s | 43,754 | 5,842 | `−3.9·10⁷` | `B ≈ 2.4·10⁻¹⁸`, `ε ≈ 1.0·10⁻⁶` | yes |
+| (2.6) from `i = 1` | 1 | 60 s | 2,486,077 | 15,554 | `−0.125` | the second pair above | yes |
+| (2.5), (2.6) from `i = 1` | 1 | 150 s | 6,258,118 | 31,495 | `5.8·10⁻⁹` | `B ≈ 0.241`, `ε = 1` | none |
+| (2.5), (2.6) from `i = 1` | 2 | 150 s | 6,693,136 | 33,624 | `9.6·10⁻⁸` | `B ≈ 0.278`, `ε = 1` | none |
+| (2.5), (2.6) from `i = 1` | 3 | 150 s | 6,184,883 | 31,111 | `6.0·10⁻⁸` | `B ≈ 0.196`, `ε = 1` | none |
+| (2.5), (2.6) from `i = 1` | 4 | 150 s | 6,129,375 | 30,802 | `3.8·10⁻⁸` | `B ≈ 0.300`, `ε = 1` | none |
+
+Each row is `python3 -I search_lemma22.py MODE SECONDS SEED`, with `MODE` = `printed`, `lc1` or `both1`; all six exit 0, run in parallel. Under the third reading the least values are attained at pairs that are nearly packed (case (ii) with `k = 1`), where the difference is `0`. The search covers `ε ≥ 10⁻⁶` only (the script's docstring says why), and finding no counterexample is evidence, not a proof.
+
+So `KSPacking` is stated for posets: [BFT95, Lemmas 2.1 and 2.2] composed, as ACPP's (A.5) and [BFT95]'s proof of Lemma 6.1 apply them, and only for `B ≤ 67/242`, the range of Appendix A ([BFT95] allows `B ≤ 1/3`). Its proof in the literature is Lemma 2.2 applied to the sequences of a poset. That needs (2.5) and (2.6) from `i = 1`, or some other property of posets, and a proof of Lemma 2.2 under it. This lane did not check such a proof and did not formalize one. A finite check found no counterexample to `KSPacking` itself (§III.11).
+
+## III.4 Proof architecture
+
+`lean/docs/poset-shared-middle-budget.md` has the module table. The five new modules:
+
+- `Packed`: packed pairs (`IsPacked`), the height `seqHeight`, the levels `PackLevel`, and the height formula `packPhi` of each level; `IsPacked.exists_level` gives (A.2), with the ranges (2.7)–(2.8).
+- `PackedMono`: [BFT95, Lemma 2.3] (`packPhi_anti`); Claims A.1 and A.2 and (A.7); `H(B, 1) > 2` for `B < 3/22`.
+- `CaseA`: [BFT95, Thm 4.1]; `bftCasesAB_of_caseB`.
+- `CaseC`: [BFT95, Lemmas 6.1 and 6.2]; ACPP Lemma 2.3.
+- `CaseDIneq`: [BFT95, §5].
+
+Three modules gain lemmas:
+
+- `Expect`: the union bound `prob_or_le`.
+- `Swap`: `prob_le_of_injective`. Two further lemmas, `prob_le_of_swap_next` and `prob_le_of_swap_prev`, bound the probability of an event by swapping an element with an incomparable neighbour chosen in each linear extension. With `LinExt.exists_incomp_between`, they give BFT's injection in Lemma 5.1.
+- `Defs`: `KSPacking`, `BFTCaseB`, `BFTCrossProduct`.
+
+`Main` adds `citedInputs_of_bft` and `headline_of_bft`.
+
+Where the formal proof is organized differently from the sources:
+
+- **[BFT95, Lemma 2.3].** BFT show that the derivative in `ε` is negative within each case ((2.11)–(2.14)) and use continuity across cases. Lean proves the monotonicity within each level by Bernoulli's inequality, with the sign conditions of (2.11) and (2.13). Across levels it uses the intermediate value theorem and the agreement of adjacent levels on their common boundary. It is proved only for `B ≤ 67/242`, which is all that ACPP uses ("we invoke `67/242 < 1 − 1/√2 ≈ 0.293` to use this lemma").
+- **(5.1).** BFT bound `∑ (i + j) p(i, j)` from below cell by cell. Lean proves the bound pointwise, as an inequality between random variables on linear extensions (`bftIneq51_pointwise`), and takes expectations.
+- **[BFT95, Lemma 6.2].** BFT bound `P[z, y, x consecutive]` by a third of `P[f(z) < f(x)]`, since three disjoint events are equally likely. Lean uses that `y, z, x` consecutive and `z, x, y` consecutive each have a gap of `2`, which gives the same bound `(2/3) · (3/22) = 1/11`.
+- **Case A.** BFT's argument needs `b = P[f(y) = f(x) + 1] ≤ B`; Lean gets it from an adjacent swap, `b = P[f(x) = f(y) + 1]`.
+
+## III.5 Fresh build (final sources, empty output directory, warnings as errors)
+
+Every module was compiled with `lean -DwarningAsError=true -R . -o … -i …`, one at a time, into a new empty directory, in dependency order (log start `2026-12-10T15:36:25Z`, end `15:37:15Z`, 27 oleans):
+
+| Module | exit | wall | max RSS | source SHA-256 (prefix) |
+|---|---|---|---|---|
+| `PosetSharedMiddle/Statement` | 0 | 0.99 s | 2.14 GB | `95ef323ddb1c4031` |
+| `MathProofs/PosetPairShuffle` | 0 | 1.62 s | 3.43 GB | `00b4895d1f46c3ff` |
+| `PosetSharedMiddle/Extension` | 0 | 1.22 s | 3.39 GB | `6aaeafaba8286c13` |
+| `PosetSharedMiddle/Imposed` | 0 | 1.29 s | 3.39 GB | `cbda6f0724a27dbb` |
+| `PosetSharedMiddle/Chain` | 0 | 1.71 s | 3.40 GB | `85f9ab35613e2537` |
+| `PosetSharedMiddle/Binomial` | 0 | 1.27 s | 2.23 GB | `98e46d8e4a20641b` |
+| `PosetSharedMiddle/SharedMiddle` | 0 | 1.22 s | 3.37 GB | `bf455cee747e1ace` |
+| `PosetSharedMiddle/MarkedPath` | 0 | 1.34 s | 3.40 GB | `cbd24ec039422490` |
+| `PosetSharedMiddle/FirstVertex` | 0 | 1.21 s | 3.38 GB | `805184897e068ea1` |
+| `PosetSharedMiddle/Margin` | 0 | 1.00 s | 2.22 GB | `142e6d9d1300d0d0` |
+| `PosetSharedMiddle/Balance` | 0 | 1.24 s | 3.39 GB | `c37db6d06b264720` |
+| `PosetSharedMiddle/ACPP/Expect` | 0 | 1.37 s | 3.43 GB | `352335474b90415b` |
+| `PosetSharedMiddle/ACPP/Packed` | 0 | 4.59 s | 2.45 GB | `5698f96a9cfbf636` |
+| `PosetSharedMiddle/ACPP/Defs` | 0 | 1.30 s | 3.41 GB | `107a15aa4b412c6b` |
+| `PosetSharedMiddle/ACPP/Swap` | 0 | 1.51 s | 3.42 GB | `91ab1980747bd741` |
+| `PosetSharedMiddle/ACPP/Component` | 0 | 1.48 s | 3.45 GB | `415ba7c1ef187eb4` |
+| `PosetSharedMiddle/ACPP/CaseD` | 0 | 3.60 s | 3.62 GB | `acccbef50f230734` |
+| `PosetSharedMiddle/ACPP/Dual` | 0 | 1.29 s | 3.42 GB | `77c58f96f790df77` |
+| `PosetSharedMiddle/ACPP/Structure` | 0 | 1.55 s | 3.56 GB | `c3cd5f3d62fc2d27` |
+| `PosetSharedMiddle/ACPP/ChooseTriple` | 0 | 2.07 s | 3.54 GB | `9f7e232b4117ff5b` |
+| `PosetSharedMiddle/ACPP/Displacement` | 0 | 2.51 s | 3.62 GB | `068807fd3d6bb45b` |
+| `PosetSharedMiddle/ACPP/Theorem13` | 0 | 1.41 s | 3.53 GB | `2709f0fcdaee4019` |
+| `PosetSharedMiddle/ACPP/CaseA` | 0 | 1.57 s | 3.42 GB | `3d56f2723700bdfa` |
+| `PosetSharedMiddle/ACPP/PackedMono` | 0 | 3.39 s | 2.93 GB | `f17ce9447b202c70` |
+| `PosetSharedMiddle/ACPP/CaseC` | 0 | 2.54 s | 3.58 GB | `314888e10879bc36` |
+| `PosetSharedMiddle/ACPP/CaseDIneq` | 0 | 3.88 s | 3.65 GB | `b6269e0281fda5fa` |
+| `PosetSharedMiddle/Main` | 0 | 1.21 s | 3.50 GB | `6bd68ee3481aab22` |
+
+The 18 modules that this lane did not change have the same hashes as in §II.4. An earlier fresh build of `51fb81505`'s sources, into another empty directory, also passed for all 27 modules.
+
+## III.6 Axiom audit
+
+The driver `Audit318c.lean` (Appendix E, SHA-256 `6b41d0b6…e8c3`) imports `MathProofs.PosetSharedMiddle.Main`, prints the axioms of every new headline lemma, and prints the new statements. It was run against the oleans of §III.5. Output, exit 0:
+
+```
+'PosetSharedMiddle.headline_of_bft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.citedInputs_of_bft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppLemma23_of_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftLemma62' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftLemma61' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.packing_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.prob_before_le_of_pairBalance_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftCaseA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftCasesAB_of_caseB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftCaseDIneq_of_crossProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftIneq51' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftIneq51_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftLemma51' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftLemma51'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftIneq53' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftIneq54' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftIneq55' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftIneq56' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftIneq57' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftIneq58' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsPacked.exists_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.packPhi_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.five_sub_le_packPhi_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.two_lt_packPhi_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.packPhi_one_ge_of_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.claimA1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.claimA2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.packPhi_ge_of_le_vq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.prob_le_of_swap_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.prob_le_of_swap_prev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.LinExt.exists_incomp_between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.prob_le_of_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.prob_or_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_cited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.components' depends on axioms: [propext, Classical.choice, Quot.sound]
+headline_of_bft : KahnLinial → KSPacking → BFTCaseB → BFTCrossProduct → Headline
+citedInputs_of_bft : KahnLinial → BFTCaseB → BFTCrossProduct → CitedInputs
+acppLemma23_of_packing : KahnLinial → KSPacking → ACPPLemma23
+bftCasesAB_of_caseB : BFTCaseB → BFTCasesAB
+bftCaseDIneq_of_crossProduct : BFTCrossProduct → BFTCaseDIneq
+@bftIneq57 : ∀ {α : Type u_1} [inst : PartialOrder α] [inst_1 : Fintype α] {x y z : α},
+  IsBFTTriple x y z → CaseD x y z → 7 ≤ 9 * bftS x y z + 7 * bftA1 x y z + 3 * bftA2 x y z + 3 * bftA3 x y z
+@bftIneq58 : ∀ {α : Type u_1} [inst : PartialOrder α] [inst_1 : Fintype α] {x y z : α},
+  IsBFTTriple x y z → CaseD x y z → 2 * bftA2 x y z + 2 * bftA3 x y z ≤ bftS x y z
+def PosetSharedMiddle.KSPacking : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y : β),
+  Incomp x y →
+    (prob fun L => L.Before y x) ≤ 67 / 242 →
+      ∃ a b,
+        IsPacked (prob fun L => L.Before y x) ((prob fun L => ↑(↑L x) = ↑(↑L y) + 1) / prob fun L => L.Before y x) a b ∧
+          seqHeight a b ≤ height y - height x
+def PosetSharedMiddle.BFTCaseB : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y z : β),
+  IsBFTTriple x y z → CaseB x y z → 1 / 3 ≤ prob fun L => L.Before y x
+def PosetSharedMiddle.BFTCrossProduct : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y z : β),
+  x ≠ y → x ≠ z → y ≠ z → bftP x y z 1 1 * bftP x y z 2 2 ≤ bftP x y z 1 2 * bftP x y z 2 1
+```
+
+All 35 lemmas depend only on `propext`, `Classical.choice` and `Quot.sound`.
+
+## III.7 Source scan (forbidden constructs)
+
+`grep -rnw "sorry\|admit\|native_decide" lean/MathProofs/PosetSharedMiddle/` finds no match (exit 1), and `grep -rnE "^\s*(axiom|unsafe|@\[implemented_by|@\[extern)"` on the same directory finds none (exit 1). Two docstrings in `Swap.lean` that used the English word "admit" were reworded before the lane's first commit, so that the word scan is clean.
+
+## III.8 Independent kernel replay (`leanchecker`)
+
+The command of §I.6 (`MemoryMax=4G`, `timeout 600`), against the oleans of §III.5, for all 27 modules:
+
+| Module | exit | wall | max RSS |
+|---|---|---|---|
+| `MathProofs.PosetSharedMiddle.Statement` | 0 | 1.19 s | 1.83 GB |
+| `MathProofs.PosetPairShuffle` | 0 | 1.45 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.Extension` | 0 | 1.25 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Imposed` | 0 | 1.27 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Chain` | 0 | 1.31 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.Binomial` | 0 | 1.15 s | 1.88 GB |
+| `MathProofs.PosetSharedMiddle.SharedMiddle` | 0 | 1.27 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.MarkedPath` | 0 | 1.27 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.FirstVertex` | 0 | 1.24 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Margin` | 0 | 1.03 s | 1.88 GB |
+| `MathProofs.PosetSharedMiddle.Balance` | 0 | 1.26 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Expect` | 0 | 1.27 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Packed` | 0 | 1.21 s | 2.05 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Defs` | 0 | 1.26 s | 2.99 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Swap` | 0 | 1.34 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Component` | 0 | 1.36 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseD` | 0 | 1.49 s | 3.10 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Dual` | 0 | 1.28 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Structure` | 0 | 1.33 s | 3.08 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.ChooseTriple` | 0 | 1.37 s | 3.08 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Displacement` | 0 | 1.51 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Theorem13` | 0 | 1.28 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseA` | 0 | 1.31 s | 2.99 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.PackedMono` | 0 | 1.40 s | 2.41 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseC` | 0 | 1.41 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseDIneq` | 0 | 2.26 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.Main` | 0 | 1.30 s | 3.08 GB |
+| `MathProofs.PosetSharedMiddle.NoSuchModule` | 1 | 0.52 s | 0.13 GB |
+
+The control prints `uncaught exception: Could not find any oleans for: MathProofs.PosetSharedMiddle.NoSuchModule`.
+
+## III.9 Negative controls and continuous integration
+
+`Neg318c.lean` (Appendix F, SHA-256 `b610e304…b9231`) postulates the packing lemma and proves `BFTCaseB` with `sorry`. Output, exit 0:
+
+```
+Neg318c.lean:4:8: warning: declaration uses `sorry`
+'neg_lemma23' depends on axioms: [neg_packing, propext, Classical.choice, Quot.sound]
+'neg_headline' depends on axioms: [neg_packing, propext, sorryAx, Classical.choice, Quot.sound]
+```
+
+So a postulated or `sorry`-proved hypothesis shows up in `#print axioms`.
+
+**Continuous integration.** The same workflow as §I.8. Every push of this lane passed, on both events. `51fb81505` was pushed together with the merge `dabf5c365`, so CI ran on the merge only.
+
+| Commit | Event | Run | Conclusion | Created → updated (UTC, 2026-12-10) |
+|---|---|---|---|---|
+| `a24ecc449` (Part II's last) | push | [48558368631](https://github.com/derekblair/math-proofs/actions/runs/48558368631) | success | 13:37:34 → 13:39:46 |
+| `a24ecc449` | pull_request | [48558378742](https://github.com/derekblair/math-proofs/actions/runs/48558378742) | success | 13:37:37 → 13:40:19 |
+| `dabf5c365` (merge) | push | [48580406389](https://github.com/derekblair/math-proofs/actions/runs/48580406389) | success | 15:26:46 → 15:49:25 |
+| `dabf5c365` | pull_request | [48580428057](https://github.com/derekblair/math-proofs/actions/runs/48580428057) | success | 15:26:52 → 15:43:58 |
+| `760278068` (final Lean sources) | push | [48583463552](https://github.com/derekblair/math-proofs/actions/runs/48583463552) | success | 15:41:18 → 15:59:23 |
+| `760278068` | pull_request | [48583480340](https://github.com/derekblair/math-proofs/actions/runs/48583480340) | success | 15:41:22 → 15:59:28 |
+
+The log of run 48583463552 (final Lean sources) was downloaded with `gh run view 48583463552 --log` and checked:
+
+- It ends with `Build completed successfully (18494 jobs)`.
+- It builds all 27 modules of the PR, `MathProofs.PosetPairShuffle` and the 26 `MathProofs.PosetSharedMiddle` modules.
+- It contains no `declaration uses 'sorry'` and no `error:`.
+- On these files it shows only Lake's repository-wide module-system notice (§I.8), and the `info:` lines of the two `#print axioms` commands in `PosetPairShuffle.lean` (PR #122), which list `[propext, Classical.choice, Quot.sound]`.
+
+Two `gh run watch` watchers exited with errors while the GitHub API was returning HTTP 503 and 504; the conclusions above were read afterwards with `gh run view`.
+
+The commit that adds this Part III changes no Lean file, so its own CI runs are not listed.
+
+## III.10 Paper
+
+- **What it claims now.**
+  - The abstract and §1: the margin is proved only conditionally, from four results from the literature: Lemma 2.1, the packing lemma, and [BFT95, Thms 3.2, 4.2]. The abstract also reports that [BFT95, Lemma 2.2] is false as printed.
+  - New §12, "Three of the inputs from the results they cite":
+    - packed pairs;
+    - Definition 12.1, the three cited results;
+    - Theorem 12.2: `acppLemma23_of_packing`, `bftCaseA` and `bftCaseDIneq_of_crossProduct`, with (5.7)–(5.8) outright;
+    - Corollary 12.3: `headline_of_bft`;
+    - a proof outline;
+    - Remark 12.4: the two counterexamples of §III.3, and the conditions (2.5)–(2.6) from `i = 1` that hold for posets.
+  - The Lean table in §13 gains six rows and is now a float. §14 says which inputs were compared with which source. [KS84] and [FT93] are added to the references.
+- **Build.** As in §I.12, in the preprint folder:
+  ```
+  SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted paper.tex
+  ```
+  Exit 0. The TeX log has no warnings, overfull or underfull boxes, or undefined references. A second build in a scratch directory gave a byte-identical PDF.
+  - `paper.tex` SHA-256: `f0a2beefdb9d5c28739f04cc47a1fcc315ed6d22e6b3656314498cb078bd893d`
+  - `paper.pdf` SHA-256: `76d2ce810b1422ff0e15491b5be03649a05b8aebf77d03e01e37c567e3af6af8`
+  - 11 pages, US letter.
+- **Visual check.** All 11 pages were rendered with `pdftoppm -r 70` and inspected. On the first render the Lean table, set in a `center` block, did not fit on page 9 and left half of that page blank; it is now a `table` float (page 10). After the last change, to the abstract and Remark 12.4, pages 1, 9 and 11 were inspected again; the text of the other pages is unchanged.
+
+## III.11 The exact remaining gap
+
+`headline_of_bft : KahnLinial → KSPacking → BFTCaseB → BFTCrossProduct → Headline`. The hypotheses, in `ACPP/Defs.lean`:
+
+- `KahnLinial` (ACPP Lemma 2.1, cited from [KL91, p. 365] and [AK25a, Cor. 5.1(b)]): for distinct `x, y` with `h(x) ≤ h(y)`, `P[f(y) < f(x)] ≤ 1 − e⁻¹`. Unchanged.
+- `KSPacking` (the packing lemma of Kahn and Saks, [KS84, §3]; [BFT95, Lemmas 2.1–2.2]), for posets, as ACPP's (A.5) applies it: for incomparable `x, y` with `B = P[f(y) < f(x)] ≤ 67/242`, some packed pair with parameters `B` and `ε = P[f(x) = f(y) + 1]/B` has height at most `h(y) − h(x)`.
+- `BFTCaseB` ([BFT95, Thm 4.2]): a BFT triple in Case B has `P[f(y) < f(x)] ≥ 1/3`.
+- `BFTCrossProduct` ([BFT95, Thm 3.2]): `p(1,1) p(2,2) ≤ p(1,2) p(2,1)` for distinct `x, y, z`.
+
+These are the results from the literature that the proofs of `ACPPLemma23`, `BFTCasesAB` and `BFTCaseDIneq` cite. Compared with the hypotheses of `headline_of_cited` (§II.11):
+
+- `KahnLinial` is unchanged.
+- `BFTCaseB` is the Case B half of `BFTCasesAB`; Case A is proved.
+- `BFTCrossProduct` replaces `BFTCaseDIneq`. Of the latter's three inequalities, two are proved outright, and only `4a₁a₃ ≤ a₂²` uses `BFTCrossProduct` (`bftIneq55`).
+- `KSPacking` replaces `ACPPLemma23`, which ACPP's Appendix A derives from it and `KahnLinial`.
+
+The new hypotheses imply the old ones (`citedInputs_of_bft`, `acppLemma23_of_packing`), so as formulas they are not weaker. `KSPacking` in particular is not a weakening of `ACPPLemma23`, and `BFTCrossProduct` concerns all triples of distinct elements. The gap is smaller in what remains unformalized: ACPP's Appendix A, [BFT95, Thm 4.1, §§5–6], and the height formulas and monotonicity lemma of [BFT95, §2] are now kernel-checked. What remains are four results that these arguments cite. Closing the gap means formalizing:
+
+- the Kahn–Linial bound, which [KL91] prove with the Brunn–Minkowski inequality;
+- the packing lemma, for posets. This needs (2.5) and (2.6) from `i = 1` for the sequences of a poset ([FT93, Lemma 2.3, Thm 2.4], after [KS84]; the proof of (2.6) uses the Aleksandrov–Fenchel inequalities), and a proof of [BFT95, Lemma 2.2] under these conditions (§III.3);
+- [BFT95, Thm 4.2], whose published proof is a sketch (§III.2);
+- [BFT95, Thm 3.2], which BFT prove with the Ahlswede–Daykin four functions theorem. That theorem is in Mathlib as `four_functions_theorem` (checked in the pinned Mathlib).
+
+**Finite checks of the four hypotheses.** `check_hyps.py` (Appendix G) tests the four hypotheses, and Cases A–D, in exact rational arithmetic. It covers all 5,230 naturally labelled posets on 2–6 elements and 420 random posets on 7 and 8 elements (seed 318). Command and last lines of output, exit 0, 51 s:
+
+```
+$ python3 -I check_hyps.py
+n = 8 random {'posets': 5650, 'ks': 25184, 'ks_min_slack': 0.0, 'cp': 704622, 'caseA': 763, 'caseB': 1219, 'caseB_min': 0.38461538461538464, 'caseC': 36988, 'caseC_min': 0.3333333333333333, 'caseD': 8046, 'kl': 55467, 'kl_max': 0.5238095238095238}
+ALL CHECKS PASSED
+```
+
+So, with no failure:
+
+- `KSPacking` holds on 25,184 incomparable pairs with `B ≤ 1/3`, a wider range than the hypothesis's `67/242`. The least slack `h(y) − h(x) − H(B, ε)` is exactly `0`, so the bound is attained.
+- `BFTCrossProduct` holds on 704,622 ordered triples.
+- `BFTCaseB` holds on 1,219 Case B triples, with least value `5/13`.
+- `KahnLinial` holds on 55,467 pairs, with largest value `11/21`.
+
+`check_analysis.py` (Appendix I; exit 0, 16 s) is a floating-point scan of the analytic claims of `PackedMono` made before they were proved. Lean now proves them all.
+
+## III.12 Files changed by this lane
+
+- Merge of `master` (`dabf5c365`): `CONTENTS.md` (conflict, union), plus master's own changes.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/` (new): `Packed`, `PackedMono`, `CaseA`, `CaseC`, `CaseDIneq`.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/Expect.lean`, `Swap.lean`, `Defs.lean` (new lemmas and hypotheses; docstrings).
+- `lean/MathProofs/PosetSharedMiddle/Main.lean`: imports `ACPP/CaseA`, `CaseC`, `CaseDIneq`; adds `citedInputs_of_bft` and `headline_of_bft`; updates the module docstring.
+- `CONTENTS.md`: the #318 entry now names `headline_of_bft` and the four results.
+- `lean/docs/poset-shared-middle-budget.md`, `preprints/poset-shared-middle-budget/paper.tex` and `paper.pdf`, and `VERIFY-318.md`.
+
+## Appendix E: `Audit318c.lean` (SHA-256 `6b41d0b6790fd4e26309a00ea59eb0f80f75511df16ea5612c464521835fe8c3`)
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open PosetSharedMiddle
+#print axioms headline_of_bft
+#print axioms citedInputs_of_bft
+#print axioms acppLemma23_of_packing
+#print axioms bftLemma62
+#print axioms bftLemma61
+#print axioms packing_bound
+#print axioms prob_before_le_of_pairBalance_le
+#print axioms bftCaseA
+#print axioms bftCasesAB_of_caseB
+#print axioms bftCaseDIneq_of_crossProduct
+#print axioms bftIneq51
+#print axioms bftIneq51_pointwise
+#print axioms bftLemma51
+#print axioms bftLemma51'
+#print axioms bftIneq53
+#print axioms bftIneq54
+#print axioms bftIneq55
+#print axioms bftIneq56
+#print axioms bftIneq57
+#print axioms bftIneq58
+#print axioms IsPacked.exists_level
+#print axioms packPhi_anti
+#print axioms five_sub_le_packPhi_one
+#print axioms two_lt_packPhi_one
+#print axioms packPhi_one_ge_of_eq
+#print axioms claimA1
+#print axioms claimA2
+#print axioms packPhi_ge_of_le_vq
+#print axioms prob_le_of_swap_next
+#print axioms prob_le_of_swap_prev
+#print axioms LinExt.exists_incomp_between
+#print axioms prob_le_of_injective
+#print axioms prob_or_le
+#print axioms headline_of_cited
+#print axioms components
+#check @headline_of_bft
+#check @citedInputs_of_bft
+#check @acppLemma23_of_packing
+#check @bftCasesAB_of_caseB
+#check @bftCaseDIneq_of_crossProduct
+#check @bftIneq57
+#check @bftIneq58
+#print KSPacking
+#print BFTCaseB
+#print BFTCrossProduct
+```
+
+## Appendix F: `Neg318c.lean` (SHA-256 `b610e304f943cedc8b4bc5245370059b389a43f8795ee633b3b887d27a6b9231`)
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open PosetSharedMiddle
+axiom neg_packing : KSPacking
+theorem neg_caseB : BFTCaseB := sorry
+theorem neg_lemma23 (h : KahnLinial) : ACPPLemma23 := acppLemma23_of_packing h neg_packing
+theorem neg_headline (h1 : KahnLinial) (h2 : BFTCrossProduct) : Headline :=
+  headline_of_bft h1 neg_packing neg_caseB h2
+#print axioms neg_lemma23
+#print axioms neg_headline
+```
+
+## Appendix G: `check_hyps.py` (SHA-256 `0e74538e0a99d09273f68e36abf3aa572f7356721d83fa8b36483bc0e18a6225`)
+
+```python
+"""Sanity checks of the BFT/KS statements used as hypotheses, on small posets.
+Naturally labelled posets (i < j in P implies i < j) on n <= 6 points, exhaustively,
+plus random posets on 7..8 points. Exact rational arithmetic."""
+import sys, itertools, random, math
+from fractions import Fraction as Fr
+
+def closures(n):
+    # all transitively closed relations R subset of {(i,j): i<j}
+    pairs = [(i, j) for i in range(n) for j in range(i+1, n)]
+    res = []
+    def rec(k, rel):
+        if k == len(pairs):
+            res.append(frozenset(rel)); return
+        i, j = pairs[k]
+        # option: not related (must stay consistent with transitivity later; we check at end)
+        rec(k+1, rel)
+        rel.add((i, j)); rec(k+1, rel); rel.discard((i, j))
+    rec(0, set())
+    out = []
+    for R in res:
+        ok = True
+        for (a, b) in R:
+            for (c, d) in R:
+                if b == c and (a, d) not in R:
+                    ok = False; break
+            if not ok: break
+        if ok: out.append(R)
+    return out
+
+def linexts(n, R):
+    below = [0]*n
+    for (a, b) in R: below[b] |= 1 << a
+    exts = []
+    def rec(placed, seq):
+        if len(seq) == n:
+            exts.append(tuple(seq)); return
+        for v in range(n):
+            if not (placed >> v) & 1 and (below[v] & ~placed) == 0:
+                seq.append(v); rec(placed | (1 << v), seq); seq.pop()
+    rec(0, [])
+    pos = []
+    for s in exts:
+        p = [0]*n
+        for k, v in enumerate(s): p[v] = k + 1
+        pos.append(p)
+    return pos
+
+def lam(l, u):
+    m = l // 2
+    return (1+u)**m * ((1 + 2*u) if l % 2 == 0 else (1 + 2*u + 2*u*u))
+
+def Phi(l, q, u):
+    m = l // 2
+    if l % 2 == 0:
+        return m + Fr(5, 2) - q*(1+u)**m*(4*u*u + 5*u + 2)/(2*u)
+    return m + 3 - q*(1+u)**(m+3)/u
+
+def H(q, u):
+    vals = []
+    for l in range(0, 400):
+        if q*lam(l, u) <= 1 <= q*lam(l+1, u):
+            vals.append((l, Phi(l, q, u)))
+    assert vals, (q, u)
+    hs = set(v for _, v in vals)
+    assert len(hs) == 1, vals
+    return vals[0][1], [l for l, _ in vals]
+
+stats = dict(posets=0, ks=0, ks_min_slack=None, cp=0, caseA=0, caseB=0, caseB_min=None,
+             caseC=0, caseC_min=None, caseD=0, kl=0, kl_max=None)
+def check(n, R):
+    stats['posets'] += 1
+    P = linexts(n, R)
+    N = len(P)
+    rel = set(R)
+    def lt(a, b): return (a, b) in rel
+    def inc(a, b): return a != b and not lt(a, b) and not lt(b, a)
+    h = [Fr(sum(p[v] for p in P), N) for v in range(n)]
+    def pr(f): return Fr(sum(1 for p in P if f(p)), N)
+    # KL and KSPacking
+    for x in range(n):
+        for y in range(n):
+            if not inc(x, y): continue
+            B = pr(lambda p: p[y] < p[x])
+            if h[x] <= h[y]:
+                stats['kl'] += 1
+                assert float(B) <= 1 - math.exp(-1) + 1e-12, ('KL', n, R, x, y)
+                stats['kl_max'] = max(stats['kl_max'] or 0, float(B))
+            if B <= Fr(1, 3):
+                b1 = pr(lambda p: p[x] == p[y] + 1)
+                e = b1 / B
+                assert 0 < e <= 1
+                Hv, ls = H(B, e)
+                slack = (h[y] - h[x]) - Hv
+                stats['ks'] += 1
+                if stats['ks_min_slack'] is None or slack < stats['ks_min_slack']:
+                    stats['ks_min_slack'] = slack
+                assert slack >= 0, ('KS', n, sorted(R), x, y, B, e, h[y]-h[x], Hv)
+    for x, y, z in itertools.permutations(range(n), 3):
+        L = {}
+        for (i, j) in [(1, 1), (1, 2), (2, 1), (2, 2)]:
+            L[(i, j)] = sum(1 for p in P if p[y]-p[x] == i and p[z]-p[y] == j)
+        stats['cp'] += 1
+        assert L[(1, 1)]*L[(2, 2)] <= L[(1, 2)]*L[(2, 1)], ('CP', n, R, x, y, z)
+        # BFT triple?
+        if not (h[x] <= h[y] <= h[z] <= h[x] + 2): continue
+        if not (inc(x, y) or inc(x, z) or inc(y, z)): continue
+        caseA = lt(x, z) and lt(y, z) and inc(x, y)
+        caseB = lt(y, z) and inc(x, y) and inc(x, z)
+        caseC = inc(x, y) and inc(x, z) and inc(y, z)
+        caseD = lt(x, z) and inc(x, y) and inc(y, z)
+        B = pr(lambda p: p[y] < p[x])
+        if caseA:
+            stats['caseA'] += 1; assert B >= Fr(1, 3), ('A', n, R, x, y, z)
+        if caseB:
+            stats['caseB'] += 1; assert B >= Fr(1, 3), ('B', n, R, x, y, z)
+            stats['caseB_min'] = min(stats['caseB_min'] or 1, B)
+        if caseC:
+            d1 = min(B, 1 - B); Bp = pr(lambda p: p[z] < p[y]); d2 = min(Bp, 1 - Bp)
+            stats['caseC'] += 1
+            assert max(d1, d2) > Fr(67, 242), ('C', n, R, x, y, z)
+            stats['caseC_min'] = min(stats['caseC_min'] or 1, max(d1, d2))
+        if caseD:
+            stats['caseD'] += 1
+            pij = lambda i, j: pr(lambda p: p[y]-p[x] == i and p[z]-p[y] == j)
+            a1 = pij(1, 1); a2 = pij(1, 2) + pij(2, 1); a3 = pij(2, 2)
+            S = B + pr(lambda p: p[z] < p[y])
+            assert 2*a1 + a2 <= S and 2*a2 + 2*a3 <= S and 4*a1*a3 <= a2*a2 and 7 <= 9*S + 7*a1 + 3*a2 + 3*a3, ('D', n, R, x, y, z)
+
+for n in range(2, 7):
+    Rs = closures(n)
+    for R in Rs:
+        check(n, R)
+    print('n =', n, 'naturally labelled posets:', len(Rs), dict((k, (float(v) if isinstance(v, Fr) else v)) for k, v in stats.items()), flush=True)
+random.seed(318)
+for n in (7, 8):
+    for t in range(300 if n == 7 else 120):
+        dens = random.choice([0.15, 0.25, 0.35, 0.5])
+        R = set((i, j) for i in range(n) for j in range(i+1, n) if random.random() < dens)
+        changed = True
+        while changed:
+            changed = False
+            for (a, b) in list(R):
+                for (c, d) in list(R):
+                    if b == c and (a, d) not in R:
+                        R.add((a, d)); changed = True
+        check(n, frozenset(R))
+    print('n =', n, 'random', dict((k, (float(v) if isinstance(v, Fr) else v)) for k, v in stats.items()), flush=True)
+print('ALL CHECKS PASSED')
+```
+
+## Appendix H: `check_lemma22.py` (SHA-256 `ab64c05c3e660c5dc31a099355d3636191a391d7206f4952a0a42033f15a13b0`)
+
+```python
+"""[BFT95, Lemma 2.2] for sequences, in exact rational arithmetic (Order 12 (1995), p. 331-332).
+  1. As printed, with (2.5) and (2.6) only for i >= 2: a pair of sequences satisfying
+     (2.1)-(2.6) whose height is below that of the packed pair with the same B and epsilon.
+  2. With (2.6) also at i = 1, but (2.5) only for i >= 2: a second such pair. It fails (2.5)
+     at i = 1.
+For the sequences of a poset, (2.5) and (2.6) hold from i = 1 ([FT93, Lemma 2.3, Thm 2.4],
+after [KS84]), which excludes both pairs. This is checked on all naturally labelled posets
+with at most 6 elements, with the enumeration of check_hyps.py.
+Usage: python3 -I check_lemma22.py check_hyps.py"""
+from fractions import Fraction as Fr
+import sys, types
+
+
+def lam(l, u):
+    m = l // 2
+    return (1+u)**m * ((1 + 2*u) if l % 2 == 0 else (1 + 2*u + 2*u*u))
+
+
+def Phi(l, q, u):
+    m = l // 2
+    if l % 2 == 0:
+        return m + Fr(5, 2) - q*(1+u)**m*(4*u*u + 5*u + 2)/(2*u)
+    return m + 3 - q*(1+u)**(m+3)/u
+
+
+def H(q, u):
+    for l in range(400):
+        if q*lam(l, u) <= 1 <= q*lam(l+1, u):
+            return l, Phi(l, q, u)
+    raise ValueError
+
+
+def conditions(a, b, ch_from, lc_from):
+    """(2.1)-(2.6) for a[1..], b[1..] (index 0 unused, zero-padded); (2.5) is required
+    from i = ch_from and (2.6) from i = lc_from."""
+    L = len(a) - 2
+    return {
+        '2.1': a[1] == b[1],
+        '2.2': all(not (s[i] == 0 and s[i+1] != 0) for s in (a, b) for i in range(2, L)),
+        '2.3': sum(a[1:]) + sum(b[1:]) == 1,
+        '2.4': a[2] + b[2] <= a[1] + b[1],
+        '2.5': all(s[i+1] <= s[i] + s[i+2] for s in (a, b) for i in range(ch_from, L)),
+        '2.6': all(s[i+1]**2 >= s[i]*s[i+2] for s in (a, b) for i in range(lc_from, L)),
+    }
+
+
+def counterexample(name, a, b, ch_from, lc_from):
+    assert len(a) == len(b)
+    B = sum(b[1:])
+    th = b[1]/B
+    ok = conditions(a, b, ch_from, lc_from)
+    h = sum(i*a[i] for i in range(1, len(a))) - sum(i*b[i] for i in range(1, len(b)))
+    lev, Hp = H(B, th)
+    print(name)
+    print('  B =', B, ' epsilon = b_1/B =', th)
+    print('  conditions:', ok)
+    print('  height =', h, ' packed H(B, epsilon) =', Hp, '(level', lev, ')')
+    print('  (2.5) at i = 1 for a, b:', a[2] <= a[1] + a[3], b[2] <= b[1] + b[3])
+    print('  (2.6) at i = 1 for a, b:', a[2]**2 >= a[1]*a[3], b[2]**2 >= b[1]*b[3])
+    assert all(ok.values()) and h < Hp
+    print('  LEMMA 2.2 FAILS in this reading: height', h, '<', Hp)
+
+
+# 1. As printed: (2.5) and (2.6) for i >= 2.
+B, th, N = Fr(1, 4), Fr(1, 2), 30
+c = B*(1 - th)/(N - 1)
+M = (1 - B - 2*B*th)/2
+b = [None, B*th] + [c]*(N - 1) + [Fr(0)]*4           # b_1..b_N, then zeros
+a = [None, B*th, B*th, M, M] + [Fr(0)]*(len(b) - 5)   # a_1..a_4, then zeros
+counterexample('1. (2.5), (2.6) for i >= 2, as printed', a, b, 2, 2)
+
+# 2. (2.6) from i = 1, (2.5) for i >= 2.
+a = [None, Fr(1, 4), Fr(1, 2)] + [Fr(0)]*4
+b = [None, Fr(1, 4)] + [Fr(0)]*5
+counterexample('2. (2.6) from i = 1, (2.5) for i >= 2', a, b, 2, 1)
+
+# For posets, (2.5) and (2.6) hold from i = 1. Use the enumeration of check_hyps.py,
+# without running its checks.
+ch = types.ModuleType('ch')
+src = open(sys.argv[1]).read().split('stats = dict(')[0]
+exec(compile(src, sys.argv[1], 'exec'), ch.__dict__)
+pairs = c5 = c6 = 0
+for n in range(2, 7):
+    for R in ch.closures(n):
+        P = ch.linexts(n, R)
+        Nn = len(P)
+        rel = set(R)
+        for x in range(n):
+            for y in range(n):
+                if x == y or (x, y) in rel or (y, x) in rel:
+                    continue
+                pairs += 1
+                # s_i = P[f(y) - f(x) = i]: a for the pair (x, y), b for the pair (y, x)
+                s = [Fr(sum(1 for p in P if p[y] - p[x] == i), Nn) for i in range(0, n + 2)]
+                for i in range(1, n):
+                    assert s[i+1] <= s[i] + s[i+2], ('2.5', n, R, x, y, i)
+                    assert s[i+1]**2 >= s[i]*s[i+2], ('2.6', n, R, x, y, i)
+                    c5 += 1
+                    c6 += 1
+print('posets with at most 6 elements, ordered incomparable pairs:', pairs)
+print('  (2.5) from i = 1: OK on', c5, 'instances;  (2.6) from i = 1: OK on', c6, 'instances')
+```
+
+## Appendix I: `check_analysis.py` (SHA-256 `5933e669a3a32b3458aae9fa393028f5da592bcc85c5d051e49cdce1486577e3`)
+
+```python
+"""Float scan of the analytic claims used in the formal proof of ACPP Lemma 2.3."""
+import math
+def lam(l, u):
+    m = l // 2
+    return (1+u)**m * ((1 + 2*u) if l % 2 == 0 else (1 + 2*u + 2*u*u))
+def Phi(l, q, u):
+    m = l // 2
+    if l % 2 == 0:
+        return m + 2.5 - q*(1+u)**m*(4*u*u + 5*u + 2)/(2*u)
+    return m + 3 - q*(1+u)**(m+3)/u
+def level(q, u):
+    for l in range(0, 100000):
+        if q*lam(l, u) <= 1 <= q*lam(l+1, u):
+            return l
+    raise Exception
+qmax = 67/242
+worst = 0
+for qi in range(1, 400):
+    q = qmax*qi/399
+    prev = None
+    for ui in range(2000, 0, -1):   # u decreasing from 1
+        u = ui/2000
+        l = level(q, u)
+        v = Phi(l, q, u)
+        if prev is not None and v < prev - 1e-12:
+            worst = min(worst, v - prev); print('NOT monotone', q, u, l, v, prev)
+        prev = v
+    # Claim A.1
+    h1 = Phi(level(q, 1.0), q, 1.0)
+    assert h1 >= (5 - 11*q)/2 - 1e-12, (q, h1)
+print('monotone scan ok; worst', worst)
+# sign conditions: odd level 2m+1 (k = m+2): need k*u >= 1 on region
+for l in range(0, 60):
+    for qi in range(1, 300):
+        q = qmax*qi/299
+        for ui in range(1, 3000):
+            u = ui/3000
+            if q*lam(l, u) <= 1 <= q*lam(l+1, u):
+                m = l // 2
+                if l % 2 == 1:
+                    assert (m+2)*u >= 1, ('odd', l, q, u)
+                else:
+                    if m == 0:
+                        assert u*u >= 0.5, ('l0', q, u)
+                    else:
+                        c = 4*(m+1)*u**3 + (5*m+4)*u**2 + 2*(m-1)*u - 2
+                        assert c >= 0, ('even', l, q, u, c)
+print('sign conditions ok')
+# thresholds: m=1: tau=0.45 ; m=2 tau=1/3 ; m>=3 tau=1/(m+1)
+def c(m, t): return 4*(m+1)*t**3 + (5*m+4)*t**2 + 2*(m-1)*t - 2
+for m, t in [(1, 0.45), (2, 1/3)] + [(m, 1/(m+1)) for m in range(3, 200)]:
+    assert c(m, t) > 0, (m, t)
+    assert (1+t)**m*(1+2*t+2*t*t) < 242/67, (m, t, (1+t)**m*(1+2*t+2*t*t))
+print('thresholds ok')
+for k in range(2, 400):
+    assert (1+1/k)**(k-1)*(1+2/k) < 242/67
+print('odd thresholds ok')
+```
+
+## Appendix J: `search_lemma22.py` (SHA-256 `fd0e4af9a44e9b9d0b5edd99d53ff46e31a02da259f9740048ce82e36a5d45c3`)
+
+```python
+"""Randomized search for counterexamples to [BFT95, Lemma 2.2] for sequences, under three
+readings of (2.5)-(2.6):
+  printed : (2.5) and (2.6) for i >= 2, as printed in [BFT95] (Order 12 (1995), p. 331);
+  lc1     : (2.6) from i = 1, (2.5) for i >= 2;
+  both1   : (2.5) and (2.6) from i = 1, as [FT93, Lemma 2.3, Thm 2.4] state them for posets.
+(2.1)-(2.4) are imposed as printed, and B <= 1/3. The search hill-climbs on
+height - H(B, eps) in floating point; a negative value is a candidate counterexample,
+to be confirmed in exact arithmetic. Only eps >= 1e-6 is searched: H(B, eps) grows without
+bound as eps -> 0, and floating point cannot evaluate it once 1 + eps rounds to 1.
+Usage: python3 -I search_lemma22.py MODE SECONDS SEED"""
+import sys, math, random, time
+
+MODE, SECS, SEED = sys.argv[1], float(sys.argv[2]), int(sys.argv[3])
+assert MODE in ('printed', 'lc1', 'both1')
+LC_FROM = 1 if MODE in ('lc1', 'both1') else 2      # first i (1-indexed) for (2.6)
+CH_FROM = 1 if MODE == 'both1' else 2               # first i (1-indexed) for (2.5)
+EPS_MIN = 1e-6
+
+
+def lam(l, u):
+    m = l // 2
+    return (1 + u) ** m * ((1 + 2 * u) if l % 2 == 0 else (1 + 2 * u + 2 * u * u))
+
+
+def phi(l, q, u):
+    m = l // 2
+    if l % 2 == 0:
+        return m + 2.5 - q * (1 + u) ** m * (4 * u * u + 5 * u + 2) / (2 * u)
+    return m + 3 - q * (1 + u) ** (m + 3) / u
+
+
+def H(q, u):
+    # lam is increasing in l; find l with q lam(l) <= 1 <= q lam(l + 1) by bisection
+    lo, hi = 0, 1
+    while q * lam(hi, u) < 1:
+        hi *= 2
+    assert q * lam(lo, u) <= 1
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if q * lam(mid, u) <= 1:
+            lo = mid
+        else:
+            hi = mid
+    return phi(lo, q, u)
+
+
+def build(da, db):
+    # sequences from log-ratios d_i = log(s_{i+1}/s_i), with a_1 = b_1 (2.1)
+    a, b = [1.0], [1.0]
+    for d in da:
+        a.append(a[-1] * math.exp(d))
+    for d in db:
+        b.append(b[-1] * math.exp(d))
+    tot = sum(a) + sum(b)                              # (2.3)
+    return [x / tot for x in a], [x / tot for x in b]
+
+
+def feasible(a, b, tol=1e-12):
+    A, Bs = a + [0.0, 0.0], b + [0.0, 0.0]
+    if A[1] + Bs[1] > A[0] + Bs[0] + tol:              # (2.4)
+        return False
+    for s in (A, Bs):
+        for i in range(CH_FROM - 1, len(s) - 2):       # (2.5): s_{i+1} <= s_i + s_{i+2}
+            if s[i + 1] > s[i] + s[i + 2] + tol:
+                return False
+        for i in range(LC_FROM - 1, len(s) - 2):       # (2.6): s_{i+1}^2 >= s_i s_{i+2}
+            if s[i + 1] ** 2 < s[i] * s[i + 2] - tol:
+                return False
+    return sum(b) <= 1 / 3 and b[0] / sum(b) >= EPS_MIN
+
+
+def gap(a, b):
+    B = sum(b)
+    eps = b[0] / B
+    h = sum((i + 1) * x for i, x in enumerate(a)) - sum((i + 1) * x for i, x in enumerate(b))
+    return h - H(B, eps)
+
+
+def shape(ds):
+    # log-concave from i = LC_FROM: the log-ratios from index LC_FROM - 1 on are non-increasing
+    k = LC_FROM - 1
+    return ds[:k] + sorted(ds[k:], reverse=True)
+
+
+def main():
+    random.seed(SEED)
+    t0 = time.time()
+    starts = feas = 0
+    best = (float('inf'), None)
+    while time.time() - t0 < SECS:
+        da = shape([random.uniform(-4, 2) for _ in range(random.randint(0, 20))])
+        db = shape([random.uniform(-4, 2) for _ in range(random.randint(0, 25))])
+        a, b = build(da, db)
+        starts += 1
+        if not feasible(a, b):
+            continue
+        feas += 1
+        g = gap(a, b)
+        step = 0.3
+        for it in range(400):
+            da2 = shape([d + random.gauss(0, step) for d in da])
+            db2 = shape([d + random.gauss(0, step) for d in db])
+            a2, b2 = build(da2, db2)
+            if feasible(a2, b2):
+                g2 = gap(a2, b2)
+                if g2 < g:
+                    da, db, a, b, g = da2, db2, a2, b2, g2
+            if it % 100 == 99:
+                step /= 2
+        if g < best[0]:
+            best = (g, (a, b))
+    print('mode', MODE, 'seed', SEED, 'starts', starts, 'feasible starts', feas)
+    g, (a, b) = best
+    B = sum(b)
+    print('least height - H(B, eps) = %.6g at B = %.6g, eps = %.6g' % (g, B, b[0] / B))
+    print('  a =', ['%.6g' % x for x in a])
+    print('  b =', ['%.6g' % x for x in b])
+    print('CANDIDATE COUNTEREXAMPLE' if g < -1e-9 else 'no counterexample found')
+
+
+main()
 ```

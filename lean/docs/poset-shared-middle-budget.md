@@ -2,13 +2,16 @@
 
 **[CONDITIONAL]** PR #318's headline is stated in Lean as `PosetSharedMiddle.Headline` in [PosetSharedMiddle/Statement.lean](../MathProofs/PosetSharedMiddle/Statement.lean). For `D ≥ 4`, every finite non-chain poset in which each element is incomparable with at most `D` others has balance constant `δ(P) > (5 − √5)/10 + 1/(12 F(D))`, where `F(D) = C(D+⌊D/2⌋, ⌊D/2⌋) · C(D+⌈D/2⌉, ⌈D/2⌉)`. Lean does **not** prove `Headline`. It proves, in [PosetSharedMiddle/Main.lean](../MathProofs/PosetSharedMiddle/Main.lean),
 
-- `headline_of_acppParametric : ACPPParametric → Headline`, and
-- `headline_of_cited : CitedInputs → ACPPLemma23 → Headline`.
+- `headline_of_acppParametric : ACPPParametric → Headline`,
+- `headline_of_cited : CitedInputs → ACPPLemma23 → Headline`, and
+- `headline_of_bft : KahnLinial → KSPacking → BFTCaseB → BFTCrossProduct → Headline`.
 
-`ACPPParametric` (in `Statement.lean`) is the argument of Aires–Chan–Pak–Panova (ACPP, arXiv:2609.30888v2, §§2–4) with its two probability lower bounds as parameters. Lean proves it from four statements (`acppParametric_of_cited`, in [ACPP/Theorem13.lean](../MathProofs/PosetSharedMiddle/ACPP/Theorem13.lean)); see "The exact remaining gap" below. They are stated in [ACPP/Defs.lean](../MathProofs/PosetSharedMiddle/ACPP/Defs.lean) with ACPP's wording:
+`ACPPParametric` (in `Statement.lean`) is the argument of Aires–Chan–Pak–Panova (ACPP, arXiv:2609.30888v2, §§2–4) with its two probability lower bounds as parameters. Lean proves it from four statements (`acppParametric_of_cited`, in [ACPP/Theorem13.lean](../MathProofs/PosetSharedMiddle/ACPP/Theorem13.lean)). They are stated in [ACPP/Defs.lean](../MathProofs/PosetSharedMiddle/ACPP/Defs.lean) with ACPP's wording:
 
 - `CitedInputs`, the three results that ACPP v2 cites without proof: Lemma 2.1 (Kahn–Linial), [BFT95, Thms 4.1, 4.2] for Cases A and B, and the [BFT95] inequalities (2.1)–(2.2) for Case D;
 - `ACPPLemma23`, ACPP v2's Lemma 2.3 for Case C, which ACPP proves in its Appendix A by reproducing [BFT95, §6].
+
+Lean proves three of these four from results that their proofs in the literature cite, and `headline_of_bft` collects what is left: Lemma 2.1, the packing lemma of Kahn and Saks, [BFT95, Thm 4.2] for Case B, and [BFT95, Thm 3.2]. See "The exact remaining gap" below.
 
 **[PROVED]** The four new ingredients of PR #318 are kernel-checked, bundled as `PosetSharedMiddle.components`:
 
@@ -25,6 +28,20 @@
 - Lemma 3.1 (`acppLemma31`) and Lemma 3.2 (`acppLemma32`; parametric form `bft_structure`);
 - Lemma 4.1 (`acppLemma41`, unconditional) and Lemma 4.2 with Claims 4.3 and 4.4 (`acppLemma42`; parametric form `lemma42_param`);
 - §4.3 and Theorem 1.3 (`acppTheorem13`), and `ACPPParametric` (`acppParametric_of_cited`).
+
+**[PROVED, conditional on `KahnLinial`, `KSPacking`, `BFTCaseB` and `BFTCrossProduct`]** Three of the four statements above, by the proofs of ACPP v2's Appendix A and of [BFT95] (Brightwell–Felsner–Trotter, Order 12 (1995)):
+
+- ACPP Lemma 2.3 (`acppLemma23_of_packing`, [ACPP/CaseC.lean](../MathProofs/PosetSharedMiddle/ACPP/CaseC.lean)), from Lemma 2.1 and the packing lemma, following Appendix A step by step:
+  - the packed sequences of [BFT95, §2] and their height formulas (A.2), with the ranges of the two cases ([BFT95, (2.7)–(2.10)], `IsPacked.exists_level`);
+  - the monotonicity lemma [BFT95, Lemma 2.3] for `B ≤ 67/242` (`packPhi_anti`);
+  - Claims A.1 and A.2 (`claimA1`, `claimA2`) and (A.7) (`packPhi_one_ge_of_eq`, `packPhi_ge_of_le_vq`);
+  - [BFT95, Lemma 6.2], which Appendix A cites for (A.1), and Lemma 6.1, from which BFT prove it (`bftLemma62`, `bftLemma61`).
+- [BFT95, Thm 4.1] for Case A (`bftCaseA`, [ACPP/CaseA.lean](../MathProofs/PosetSharedMiddle/ACPP/CaseA.lean)), with no hypothesis. With Case B it gives `BFTCasesAB` (`bftCasesAB_of_caseB`).
+- The Case D inequalities `BFTCaseDIneq` (`bftCaseDIneq_of_crossProduct`, [ACPP/CaseDIneq.lean](../MathProofs/PosetSharedMiddle/ACPP/CaseDIneq.lean)), following [BFT95, §5]:
+  - with no hypothesis: (5.1) (`bftIneq51`), [BFT95, Lemma 5.1] (`bftLemma51`), (5.3) (`bftIneq53`), (5.4) (`bftIneq54`), and (5.6)–(5.8) (`bftIneq56`, `bftIneq57`, `bftIneq58`);
+  - from [BFT95, Thm 3.2]: (5.5) (`bftIneq55`).
+
+  So of the three inequalities in `BFTCaseDIneq`, (5.7) and (5.8) are proved outright, and only (5.5) uses Thm 3.2.
 
 Every theorem listed here depends only on `propext`, `Classical.choice` and `Quot.sound` (`F_four` uses no axioms). No `sorry`, `native_decide` or custom axiom is used. `VERIFY-318.md` at the repository root records the build, axiom and replay evidence, and the [preprint](../../preprints/poset-shared-middle-budget/) gives the proofs.
 
@@ -45,6 +62,8 @@ The statements use plain Mathlib terms; `Statement.lean` contains only definitio
 - `0 < δ(P) ≤ 1/2` for a non-chain;
 - the bound claimed by the headline is below `1/2` (`headline_bound_lt_half`).
 
+The hypotheses in `ACPP/Defs.lean` also use `bftP x y z i j = p(i, j) = P[f(y) − f(x) = i, f(z) − f(y) = j]`, where `f` is the position in the linear extension, and the packed pairs of [BFT95, §2] (`ACPP/Packed.lean`): `IsPacked q u a b` says that the pair of sequences `(a, b)` is packed with parameters `B = q` and `ε = u`, and `seqHeight a b = ∑ i (a_i − b_i)` is its height.
+
 ## Proof map
 
 All modules are in `lean/MathProofs/` and are built by the default target, through `Mathproofs.lean` → `MathProofs.PosetSharedMiddle.Main`.
@@ -62,9 +81,10 @@ All modules are in `lean/MathProofs/` and are built by the default target, throu
 | `PosetSharedMiddle/FirstVertex` | `minimal_pair` (`P[z ≺ v] ≥ 1/(D+1)` for distinct minimal `z, v`), `first_vertex`, `firstVertexBound` |
 | `PosetSharedMiddle/Margin` | `margin_case_C`, `margin_correction`, `margin_first_vertex`, `marginArithmetic`; `acpp_margin_lt` (the new margin exceeds ACPP's) |
 | `PosetSharedMiddle/Balance` | The sanity checks above |
-| `PosetSharedMiddle/ACPP/Expect` | Expectations of random variables on `LinExt`; the expected height `h(x)` (`height`); `δ(P; x, y)` (`pairBalance`) |
-| `PosetSharedMiddle/ACPP/Defs` | ACPP v2's definitions and statements: BFT triples, Cases A–D, `p(i, j)`, `a₁, a₂, a₃, S, R`, `S`-dependent events, `q_m`, `η_D`, displacements; the four hypotheses; Corollary 2.2, Lemmas 2.4, 3.1, 3.2, 4.1, 4.2, Theorem 1.3 as `Prop`s |
-| `PosetSharedMiddle/ACPP/Swap` | Swapping two adjacent incomparable elements of a linear extension, and the resulting equalities of probabilities |
+| `PosetSharedMiddle/ACPP/Expect` | Expectations of random variables on `LinExt`; the expected height `h(x)` (`height`); `δ(P; x, y)` (`pairBalance`); the union bound `prob_or_le` |
+| `PosetSharedMiddle/ACPP/Packed` | Packed sequences ([BFT95, §2], [KS84, §3]): `IsPacked`, `seqHeight`, the levels `PackLevel` and the height formula `packPhi` of each level; `IsPacked.exists_level` ((A.2), [BFT95, (2.7)–(2.10)]) |
+| `PosetSharedMiddle/ACPP/Defs` | ACPP v2's definitions and statements: BFT triples, Cases A–D, `p(i, j)`, `a₁, a₂, a₃, S, R`, `S`-dependent events, `q_m`, `η_D`, displacements; the four hypotheses of `headline_of_cited`, and `KSPacking`, `BFTCaseB`, `BFTCrossProduct`; Corollary 2.2, Lemmas 2.4, 3.1, 3.2, 4.1, 4.2, Theorem 1.3 as `Prop`s |
+| `PosetSharedMiddle/ACPP/Swap` | Swapping two adjacent incomparable elements of a linear extension, and the resulting equalities of probabilities; injections by a swap with a neighbour chosen in each extension (`prob_le_of_swap_next`, `prob_le_of_swap_prev`), as in the proof of [BFT95, Lemma 5.1] |
 | `PosetSharedMiddle/ACPP/Component` | Linear extensions restricted to a convex block; a connected component of `G(P)` is a block; `acppParametric_of_connected` |
 | `PosetSharedMiddle/ACPP/CaseD` | Corollary 2.2; Lemma 2.4: the swap identities, (2.6), Claim 2.5 and the chord bound (2.5) |
 | `PosetSharedMiddle/ACPP/Dual` | The dual poset: heights, probabilities and BFT triples reverse; used for the duals of Cases A and B |
@@ -72,20 +92,40 @@ All modules are in `lean/MathProofs/` and are built by the default target, throu
 | `PosetSharedMiddle/ACPP/ChooseTriple` | Lemma 4.1 |
 | `PosetSharedMiddle/ACPP/Displacement` | Lemma 4.2: the counting behind ACPP's factorization `e(P) = e(L′) e(U′) (1 + r + s)` (adjacent swaps, and an exchange of upper parts inside `{x ≺ y ≺ z}`), `h(x) = m + p − α`, `h(z) = m + 2 + β − p′`, Claims 4.3 and 4.4 |
 | `PosetSharedMiddle/ACPP/Theorem13` | §4.3: `acppParametricConnected_of_cited`, `acppParametric_of_cited`, `acppTheorem13` |
-| `PosetSharedMiddle/Main` | `components`, `headline_of_acppParametric`, `headline_of_cited`, `headline_bound_lt_half` |
+| `PosetSharedMiddle/ACPP/CaseA` | [BFT95, Thm 4.1] (`bftCaseA`); `bftCasesAB_of_caseB` |
+| `PosetSharedMiddle/ACPP/PackedMono` | [BFT95, Lemma 2.3] (`packPhi_anti`); Claims A.1 and A.2 and (A.7) of ACPP's Appendix A; `H(B, 1) > 2` for `B < 3/22` (`two_lt_packPhi_one`) |
+| `PosetSharedMiddle/ACPP/CaseC` | [BFT95, Lemmas 6.1, 6.2]; ACPP Lemma 2.3 (`acppLemma23_of_packing`) |
+| `PosetSharedMiddle/ACPP/CaseDIneq` | [BFT95, §5]: (5.1), Lemma 5.1, (5.3)–(5.8); `bftCaseDIneq_of_crossProduct` |
+| `PosetSharedMiddle/Main` | `components`, `headline_of_acppParametric`, `headline_of_cited`, `citedInputs_of_bft`, `headline_of_bft`, `headline_bound_lt_half` |
 
 ## The exact remaining gap
 
-`Headline` follows from four statements, transcribed from ACPP v2 in `ACPP/Defs.lean`:
+`Headline` follows from four statements (`headline_of_bft`), stated in `ACPP/Defs.lean`:
 
 - `KahnLinial` (ACPP Lemma 2.1, cited from [KL91], [AK25a]): for distinct `x, y` with `h(x) ≤ h(y)`, `P[f(y) < f(x)] ≤ 1 − e⁻¹`.
-- `BFTCasesAB` ([BFT95, Thms 4.1, 4.2], cited): a BFT triple in Case A or B has `P[f(y) < f(x)] ≥ 1/3`.
-- `BFTCaseDIneq` ([BFT95, (5.2), (5.5), (5.7)–(5.8)], cited): a BFT triple in Case D has `2a₂ + 2a₃ ≤ S`, `4a₁a₃ ≤ a₂²` and `7 ≤ 9S + 7a₁ + 3a₂ + 3a₃`. The remaining inequality of (2.1), `2a₁ + a₂ ≤ S`, is proved.
-- `ACPPLemma23` (ACPP Lemma 2.3, proved in ACPP's Appendix A by reproducing [BFT95, §6]): a BFT triple in Case C has `max{δ(P; x, y), δ(P; y, z)} > 67/242`.
+- `KSPacking` (the packing lemma of Kahn and Saks, [KS84, §3]; [BFT95, Lemmas 2.1–2.2]), for posets, in the form in which ACPP's (A.5) applies it: for incomparable `x, y` with `B = P[f(y) < f(x)] ≤ 67/242`, some packed pair with parameters `B` and `ε = P[f(x) = f(y) + 1]/B` has height at most `h(y) − h(x)`.
+- `BFTCaseB` ([BFT95, Thm 4.2]): a BFT triple in Case B has `P[f(y) < f(x)] ≥ 1/3`.
+- `BFTCrossProduct` ([BFT95, Thm 3.2]): `p(1,1) p(2,2) ≤ p(1,2) p(2,1)` for distinct `x, y, z`.
 
-`CitedInputs` is the conjunction of the first three. These are exactly the results that ACPP v2's proof of Theorem 1.3 uses without proving them in §§2–4. Closing the gap means formalizing them: the Kahn–Linial bound, the Brightwell–Felsner–Trotter case analysis, and Appendix A (which rests on the packing and monotonicity lemmas of [BFT95, §2] and [KS84, §3]).
+These are results from the literature that the proofs of the four statements of `headline_of_cited` cite. Compared with those four:
 
-All four are stated with ACPP's wording. If one of them were stated more strongly than ACPP states it, the conditional theorems could be vacuous. The transcriptions are checked by hand against ACPP v2, read verbatim (arXiv PDF, SHA-256 `0ef795da…0890332`); `VERIFY-318.md` Part II records the reading.
+- `KahnLinial` is unchanged.
+- `BFTCaseB` is the Case B half of `BFTCasesAB`; Case A is proved.
+- `BFTCrossProduct` replaces `BFTCaseDIneq`, of whose three inequalities only (5.5) depends on it.
+- `KSPacking` replaces `ACPPLemma23`, which Appendix A derives from it and `KahnLinial`.
+
+The new statements imply the old ones (`citedInputs_of_bft`, `acppLemma23_of_packing`), so as formulas they are not weaker. What is smaller is the mathematics left unformalized: ACPP's Appendix A, [BFT95, Thm 4.1, §5 and §6], and the height formulas and monotonicity lemma of [BFT95, §2] are now kernel-checked, and only the four cited results remain. Closing the gap means formalizing them:
+
+- the Kahn–Linial bound, which [KL91] prove with the Brunn–Minkowski inequality;
+- the packing lemma: (2.5) and (2.6) from `i = 1` for the sequences of a poset ([FT93, Lemma 2.3, Thm 2.4], after [KS84]; the proof of (2.6) uses the Aleksandrov–Fenchel inequalities), and a proof of Lemma 2.2 under these conditions (see below);
+- [BFT95, Thm 4.2], whose published proof is a sketch ("It turns out that the worst case occurs in Case (ii) with k = 3");
+- [BFT95, Thm 3.2], which BFT prove with the Ahlswede–Daykin four functions theorem (in Mathlib as `four_functions_theorem`).
+
+### Checking the transcriptions
+
+If a hypothesis were stated more strongly than its source, the conditional theorems could be vacuous. `KahnLinial` and the four statements of `headline_of_cited` are checked against ACPP v2, read verbatim (arXiv PDF, SHA-256 `0ef795da…0890332`; `VERIFY-318.md` Part II). `KSPacking`, `BFTCaseB` and `BFTCrossProduct` are checked against the published [BFT95] (`VERIFY-318.md` Part III).
+
+[BFT95, Lemma 2.2], read literally, is false. A pair of sequences satisfies (2.1)–(2.6) as printed, with `B = 1/4` and `ε = 1/2`, and has height `0`, below the height `47/32` of the packed pair with these parameters (`VERIFY-318.md` Part III). Conditions (2.5) and (2.6) are printed for `i ≥ 2` only, and the counterexample violates the log-concavity (2.6) at `i = 1`. Requiring (2.6) also at `i = 1` is not enough: `a = (1/4, 1/2)`, `b = (1/4)` satisfies (2.1)–(2.6) as printed and (2.6) at `i = 1`, with `B = 1/4` and `ε = 1`, and has height `1 < H(1/4, 1) = 9/8`; it violates (2.5) at `i = 1`. For the sequences of a poset, (2.5) and (2.6) hold from `i = 1` ([FT93, Lemma 2.3, Thm 2.4], after [KS84]), which excludes both examples. We know of no checked proof of Lemma 2.2 with (2.5)–(2.6) from `i = 1`; a randomized search found no counterexample to it (`VERIFY-318.md` Part III). So `KSPacking` is stated for posets, as ACPP's (A.5) and [BFT95, §6] apply it, and not for sequences; and for `B ≤ 67/242`, the range of Appendix A, where [BFT95] allow `B ≤ 1/3`. No proof of `KSPacking` is checked here. A finite check found no counterexample: all incomparable pairs with `B ≤ 1/3` in the 5,230 naturally labelled posets on 2–6 elements and in 420 random posets on 7 and 8 elements, 25,184 pairs in all, with the least slack exactly `0`.
 
 ## Finite regressions
 
