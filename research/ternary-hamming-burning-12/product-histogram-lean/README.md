@@ -64,7 +64,8 @@ The instance for `n = 24` (`L = 17`, packing base `2^40`) reads
 `../dimension-24/H24-CERT.tsv.gz`. Of the 20,475 profiles, 4,681 pass the volume test (the
 fourteen later balls hold 70,840,520,254 words) and the 14,342 ordinary rows of the
 certificate pass the product test with their field `m`. The certificate's bounds (`exact` or
-`envelope`) are not used: every shape bound is an exact maximum, checked by `shapeOK`. The
+`envelope`) are not used: the generator sets every shape bound to the exact maximum, and
+`shapeOK` checks that it is an upper bound. The
 other 1,452 rows are *mixed* (field `cut` nonzero). `ProductCheck` treats them as assumed
 profiles, `ProductCheck.H24.mixed24`, so it gives
 `ProductCheck.H24.no_cover_17 : (∀ p ∈ mixed24, Blocked 24 17 p) → ¬ HasHammingBurningCover 24 17`,

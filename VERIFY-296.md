@@ -14,9 +14,9 @@
 
 The headline is stated in Lean in Tokushige's original form (§11). More of it is now proved, but not all of it. Nothing below claims more than the Lean kernel checked (§13).
 
-- **Proved.** Each item is kernel-checked from a fresh build at `4359dccba`, depends only on `propext`, `Classical.choice` and `Quot.sound`, and passes a `leanchecker` replay. GitHub CI also built every head that this lane pushed and passed, including `4359dccba` (push run 48618574567 and PR run 48618589066; §13.12).
+- **Proved.** Each item is kernel-checked from a fresh build at `4359dccba`, depends only on `propext`, `Classical.choice` and `Quot.sound`, and passes a `leanchecker` replay. GitHub CI also built every head that this lane pushed before the review commit, and every run passed. That includes `4359dccba` (push run 48618574567 and PR run 48618589066) and the recording commit `66eb078bf`, whose push run rebuilt every repository module from source (run 48642181692; §13.12).
   - b(H(24,3)) = 18: `TokushigeProblem.burningNumber_24` (new), and with it `TokushigeProblem.sixBurningNumbers : SixBurningNumbers` (new). With n = 12 and 25 from the PR, **all 8 headline burning numbers are proved**, so C4 is complete.
-  - `Statement 7` for every centre list whose first three centres have one of the 281 accepted profile shapes (`Tokushige7.statement7_accepted`). Those are all the shapes of the PR's balanced-slice test, and they cover 1,442,655 of the 5,852,925 type profiles (24.6%), up from 265 shapes and 1,434,726 profiles.
+  - `Statement 7` for every centre list whose first three centres have one of the 281 accepted profile shapes (`Tokushige7.statement7_accepted`). Those are all the shapes that the PR's balanced-slice certificate lists, and they cover 1,442,655 of the 5,852,925 type profiles (24.6%), up from 265 shapes and 1,434,726 profiles.
   - Everything listed as proved in the previous verdicts.
 - **Stated but not proved: the exact remaining gap (§13.10).**
   - `Tokushige7.Remaining7`: `Statement 7` for the centre lists whose shape is not accepted (4,410,270 profiles). `statement7_iff_remaining` proves `Statement 7 ↔ Remaining7`.
@@ -1600,7 +1600,7 @@ Until this lane, the banks stopped at block size 16, and the 16 shapes of `GOOD-
 - 14,342 pass the product test, with the histograms `m` of the ordinary rows of the PR's `dimension-24/H24-CERT.tsv.gz`;
 - the other 1,452 rows of the certificate are *mixed* (field `cut` nonzero). `TernaryProductCheck` takes them as assumed profiles (`Cert.assumed`, `Env.assumed`), which gives `ProductCheck.H24.no_cover_17`.
 
-The certificate's own bounds (`exact` or `envelope`) are not used. Every shape bound is an exact maximum, computed by the generator and checked by `shapeOK`. Shared changes in that commit:
+The certificate's own bounds (`exact` or `envelope`) are not used. The generator sets every shape bound to the exact maximum; `shapeOK` checks only that it is an upper bound. Shared changes in that commit:
 - `ProductHist.blocked_of_testSet`: the product test's conclusion for any test set that misses the first three balls. `blocked_of_product` is now its case `S = inS`.
 - `TernaryProfileBlocked`: lemmas that the mixed test reuses.
 - `TernaryProductTable21` and `TernaryProductRows21` were regenerated for the new environment format (`assumed = []`). Their theorems are unchanged.
@@ -2227,17 +2227,18 @@ SWEEP: constants depending on a non-standard axiom: 0 []
 EXIT 0 SECONDS 2.7 PEAK_RSS_MIB 1681
 ```
 
-**Statement probes.** `Probe296I.lean` (Appendix D) imports `TernaryTokushige7`, `TernaryProductBurning` and `TernaryFourBallLimits` from `OUT`. It was compiled with `lean --trust=0`: `EXIT 0 SECONDS 10.3 PEAK_RSS_MIB 3584`, with no errors or warnings.
+**Statement probes.** `Probe296I.lean` (Appendix D) imports `TernaryTokushige7`, `TernaryProductBurning` and `TernaryFourBallLimits` from `OUT`. It was compiled with `lean --trust=0`: `EXIT 0 SECONDS 9.7 PEAK_RSS_MIB 3595`, with no errors or warnings. `probe_gap_lengths` was added after the review of §13.13; the run before it (`EXIT 0 SECONDS 10.3 PEAK_RSS_MIB 3584`) gave the same output without that probe's line.
 
 | Probe | Statement |
 |---|---|
 | `probe_min_24` | b(H(24,3)) = 18 read as `HasHammingBurningCover 24 18 ∧ ∀ k, HasHammingBurningCover 24 k → 18 ≤ k`: a burning sequence of length 18 exists, and every burning sequence has length at least 18 |
 | `probe_six` | `sixBurningNumbers` unfolded: `BurningNumberIs` for (n, b) = (15,12), (18,14), (20,15), (21,16), (23,17), (24,18) |
-| `probe_accepted` | `acceptedShapes7` has 281 entries, no duplicates, and each is an increasing list of parts between 1 and 22 with sum 22 |
+| `probe_accepted` | `acceptedShapes7` has 281 entries, no duplicates, and each is a nondecreasing list of parts between 1 and 22 with sum 22 |
 | `probe_upTo4` | the 136 shapes with at most four parts, enumerated in the probe, are distinct and all in `acceptedShapes7` |
 | `probe_equal_accepted` | three equal first centres give the shape `[22]`, which is now accepted |
 | `probe_gap_shape` | the concrete centre list `uGap` has the shape `[1, 1, 1, 1, 18]` |
-| `probe_remaining_nonempty` | that shape is not accepted, so `Remaining7` is not vacuous |
+| `probe_remaining_nonempty` | that shape is not accepted |
+| `probe_gap_lengths` | every centre of `uGap` has length 22; with the two rows above, `uGap` meets both hypotheses of `Remaining7`, so `Remaining7` is not vacuous |
 | `probe_gap7` | `Statement 7 ↔ Remaining7` |
 | `probe_mixed_count` | `mixed24` has 1,452 entries and no duplicates, so the hypothesis of `no_cover_17` is a statement about 1,452 distinct profiles |
 
@@ -2253,6 +2254,7 @@ The `#print axioms` output of the probe file:
 'probe_equal_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
 'probe_gap_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
 'probe_remaining_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_gap_lengths' does not depend on any axioms
 'probe_gap7' depends on axioms: [propext, Classical.choice, Quot.sound]
 'probe_mixed_count' depends on axioms: [propext, Quot.sound]
 'TokushigeProblem.burningNumber_24' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2275,8 +2277,8 @@ The `#print axioms` output of the probe file:
 This replaces §12.13. C4 is complete (`sixBurningNumbers`). Two Lean propositions remain stated but not proved.
 
 1. **`Tokushige7.Remaining7`** (C1, the rest of k = 7).
-   - `statement7_iff_remaining : Statement 7 ↔ Remaining7`. `Remaining7` is `Statement 7` for the centre lists whose shape is not in `acceptedShapes7`. Their profiles number 4,410,270 of the 5,852,925 (direct count), and `probe_remaining_nonempty` exhibits one (shape `[1, 1, 1, 1, 18]`).
-   - The 281 accepted shapes are all the shapes of `GOOD-BALANCED-SHAPES.tsv`: the balanced-slice test covers nothing more. For the other profiles the PR uses further certificates (joint two-colour distributions, and for 931,158 profiles coalesced blocks; `method-limits/problem12-k7/full/PROOF.md`), which Lean does not check.
+   - `statement7_iff_remaining : Statement 7 ↔ Remaining7`. `Remaining7` is `Statement 7` for the centre lists whose shape is not in `acceptedShapes7`. Their profiles number 4,410,270 of the 5,852,925 (direct count), and `probe_gap_shape`, `probe_remaining_nonempty` and `probe_gap_lengths` exhibit one (shape `[1, 1, 1, 1, 18]`).
+   - The 281 accepted shapes are all the shapes of `GOOD-BALANCED-SHAPES.tsv`; the PR's balanced-slice certificate lists no other shape, and its `GOOD-PROFILES.md` says that the other 4,410,270 profiles "are not decided by this certificate". For the other profiles the PR uses further certificates (joint two-colour distributions, and for 931,158 profiles coalesced blocks; `method-limits/problem12-k7/full/PROOF.md`), which Lean does not check.
 2. **`Statement 8 ∧ Statement 9`** (C2, C3). There is no reduction to a finite certificate yet; only consequences such as `burningNumber_28_of_statement9` are proved.
 
 `ProblemCases789 = Statement 7 ∧ Statement 8 ∧ Statement 9` is therefore equivalent to `Remaining7 ∧ Statement 8 ∧ Statement 9`. This follows from `statement7_iff_remaining` alone and is not a separate Lean theorem.
@@ -2293,7 +2295,7 @@ The lane did not build the k = 8 instance. `TernaryTokushige7Check`, `TernaryTok
 `preprints/ternary-hamming-burning-December-9-2026/paper.tex` and `paper.pdf` were updated to state exactly what Lean now proves.
 
 **Changes.**
-- Title, PDF metadata, abstract and introduction: `n = 24` joins the list, with b(H(24,3)) = 18. The abstract says that all six burning numbers claimed by the PR are proved, and that k = 7, 8, 9 in full are not.
+- Title, PDF metadata, abstract and introduction: `n = 24` joins the list, with b(H(24,3)) = 18. The abstract says that the six burning numbers for which the PR gives only computer-assisted certificates are all proved, and that k = 7, 8, 9 in full are not.
 - New Theorem 6, b(H(24,3)) = 18, with a new Section 8 ("Proof of Theorem 6"):
   - volume and product tests;
   - the mixed test (union of product sets over admissible joint histograms, the joint distribution `J`, the disjointness);
@@ -2318,11 +2320,11 @@ $ SOURCE_DATE_EPOCH=1796774400 tectonic --only-cached --keep-logs --outdir <scra
 ```
 
 - The run exited 0. A second run into a new directory produced a byte-identical PDF.
-- stderr had 90 Fontconfig lines, which are normal on bakkie, plus notes and underfull-box warnings (17 in the final TeX pass). `paper.log` contains no overfull box, undefined reference, missing character or TeX error.
+- stderr had 90 Fontconfig lines, which are normal on bakkie, notes, underfull-box warnings (17 in the final TeX pass) and one overfull-box warning (8.0 pt, the Scope paragraph) from an earlier TeX pass. `paper.log`, the log of the final pass, contains no overfull box, undefined reference, missing character or TeX error.
 - `pdfinfo` reports 20 pages; the version of §12.14 had 18.
 - `pdffonts` lists 24 fonts, all Type 1C, embedded and subset: Latin Modern and MSBM10. Four of them (`LMMathSymbols6`, `8` and `10` and `LMMathExtension10`) have no ToUnicode map.
-- Every page was rendered with `pdftoppm` and inspected. Titles, tables, displayed formulas (including the joint distribution `J` of Section 8), the long Lean names in Table 1 and the shape lists of Appendix A lay out correctly. The inspection found one stale count on page 6 ("a literal list of 265 lists"), which was corrected to 281 before the final build.
-- SHA-256 of the committed `paper.pdf`: `48fe56254d7f941e4fd5ba465f6a5238437d648f94d08f46360901b4db58b0a4`.
+- Every page was rendered with `pdftoppm` and inspected. Titles, tables, displayed formulas (including the joint distribution `J` of Section 8), the long Lean names in Table 1 and the shape lists of Appendix A lay out correctly. The inspection found one stale count on page 6 ("a literal list of 265 lists"), which was corrected to 281 before the build of the recording commit. After the review of §13.13 the changed pages (1, 3, 4, 6, 12, 13, 16, 18 and 19) were rendered again and inspected.
+- SHA-256 of the committed `paper.pdf`, after the review of §13.13: `6f52aec27ff4f272dff0bb40824ce6d6ec90e5fd6263f6367f310899eb5a4f42`. The version of the recording commit `66eb078bf` had `48fe56254d7f941e4fd5ba465f6a5238437d648f94d08f46360901b4db58b0a4`; rebuilding its source reproduces that file byte for byte.
 
 ### 13.12 Files, commits and CI
 
@@ -2449,20 +2451,21 @@ Lean files that this lane added or changed after the merge (`git diff --name-onl
 
 Other files:
 - `research/ternary-hamming-burning-12/tokushige7-lean/`: `README.md`, `generate_tokushige7.py` (commit `10706d81f`).
-- `research/ternary-hamming-burning-12/product-histogram-lean/`: `README.md`, `generate_product.py` (commits `040e79fba` and `4359dccba`).
+- `research/ternary-hamming-burning-12/product-histogram-lean/`: `README.md`, `generate_product.py` (commits `040e79fba` and `4359dccba`; the README again in the review commit).
 - A second dated note appended to `research/ternary-hamming-burning-12/LEAN-VERIFICATION.md` (commit `4359dccba`).
-- `preprints/ternary-hamming-burning-December-9-2026/paper.tex` and `paper.pdf`, `CONTENTS.md` and this file (the recording commit).
+- `preprints/ternary-hamming-burning-December-9-2026/paper.tex` and `paper.pdf`, `CONTENTS.md` and this file (the recording commit `66eb078bf` and the review commit).
 
 Commits on `peter/hamming-burning-12-ternary-20261204`:
 - `68cfa271e`: merge of `origin/master` at `1847c25b3`.
 - `10706d81f`: `Statement 7` for all 281 balanced shapes.
 - `040e79fba`: b(H(24,3)) = 18 reduced to the 1,452 mixed profiles.
 - `4359dccba`: b(H(24,3)) = 18 and `sixBurningNumbers`.
-- The recording commit: this section, the paper and `CONTENTS.md`.
+- `66eb078bf`: the recording commit: this section, the paper and `CONTENTS.md`.
+- The review commit: the corrections of §13.13 to the paper, `CONTENTS.md`, the product-histogram README and this file. It changes no Lean file.
 
 Before each push, `git fetch` and `git merge-base --is-ancestor origin/peter/hamming-burning-12-ternary-20261204 HEAD` confirmed a fast-forward. `origin/master` stayed at `1847c25b3` throughout.
 
-**CI.** GitHub Actions `Lean Action CI` succeeded on every head this lane pushed:
+**CI.** GitHub Actions `Lean Action CI` succeeded on every head this lane pushed before the review commit:
 
 | Head | Event | Run | Time (UTC) | Conclusion |
 |---|---|---|---|---|
@@ -2472,13 +2475,60 @@ Before each push, `git fetch` and `git merge-base --is-ancestor origin/peter/ham
 | `040e79fba` (with `10706d81f`) | `pull_request` | 48607086750 | 17:40:45–18:45:29 | success |
 | `4359dccba` | `push` | 48618574567 | 18:38:27–18:54:52 | success |
 | `4359dccba` | `pull_request` | 48618589066 | 18:38:32–19:26:11 | success |
+| `66eb078bf` (recording) | `push` | 48642181692 | 20:37:59–21:29:05 | success |
+| `66eb078bf` (recording) | `pull_request` | 48642195370 | 20:38:03–21:52:03 | success |
 
 The `push` run on `4359dccba` (log fetched with `gh run view 48618574567 --log`):
 - It restored the cache of the `040e79fba` run (`Cache restored from key: lake-Linux-X64-…-040e79fba24be2305ba511bfe59c3a021f3f2e33`) and rebuilt 68 modules: the 42 that `4359dccba` changed, the 24 that depend on its changed banks (`TernaryProductShapes24A`–`W` and `TernaryProductRows24`), the umbrella and the root `Mathproofs`. The build step reports `Build completed successfully (18866 jobs)`.
 - The slowest were `TernaryProductJointBanks24B` (140 s), `TernaryProductJointBanks24A` and `TernaryProductJointBanks24E` (124 s each), and `TernaryProductJointBanks24C` (119 s). `TernaryProductMixed24` took 25 s.
 - The log contains `'TokushigeProblem.burningNumber_24' depends on axioms: [propext, Classical.choice, Quot.sound]` and the same line for `sixBurningNumbers`, `sixBurningNumbers_iff_remaining24`, `burningNumber_21`, `ProductMixed.blocked_of_mixedFit`, `ProductMixed.blocked_of_mixedCerts`, `ProductMixed.mixedUpTo_seg`, `ProductMixed.jointBankFor_of_checks` and `ProductMixed.mixedSound_of_banks`; `ProductMixed.blocked_of_mixedUpTo` uses `[propext]` only.
 
+The `push` run on `66eb078bf` (log fetched with `gh run view 48642181692 --log`) found no cache: `Cache not found for input keys: lake-Linux-X64-…-66eb078bf2ac643083bb6e0b76ff40efc65db6af`. It therefore rebuilt every module of the repository from source, with Mathlib's `.olean` files fetched by `lake exe cache get`. The build step reports `Build completed successfully (18866 jobs)`. In this run `TernaryProductJointBanks24B` took 125 s and `TernaryProductMixed24` 31 s, and the log has the same standard axiom line for `TokushigeProblem.burningNumber_24`. The review commit changes no Lean file. Its own runs are not recorded here.
+
 **Not done:** no merge, no un-draft and no PR comment. `lean/docs/` and `lean/formalization.yaml` are untouched, because cataloguing is left to the merge decision. `CONTENTS.md` has the entry that the brief asked for.
+
+### 13.13 Review of the recording commit
+
+After `66eb078bf`, the paper was checked against the Lean code in two more ways.
+
+**Name check.** `Dump296.lean` (Appendix D) imports the umbrella from `OUT` and writes the name of every constant declared in a `Mathproofs.*` module. Private names are mapped to their user names, and internal names are skipped. Compiled with `lean --trust=0`, it gave `EXIT 0 SECONDS 89.5 PEAK_RSS_MIB 7129` and 11,454 names.
+- A script extracts the `\lean{}` names from `paper.tex` and resolves each one as a full name or as a `.`-suffix of a full name. All 134 distinct names resolve.
+- Only `budget3` matches two constants: `H12Packed.budget3` and `OneCenterBudget.budget3`. The paper cites it in the table of Section 9, where it means the second.
+- The only dotted `\texttt{}` names that do not resolve are the axioms `Classical.choice` and `Quot.sound` and the option `exponentiation.threshold`.
+
+**Independent review.** A read-only reviewer agent compared the parts of the paper that this lane added or changed with the Lean sources, the generators' outputs and `Probe296I.lean`. It was given the code, not this record. It found no misstated Lean theorem. It recomputed the counts of Sections 1.3, 2, 8 and 11 and found them correct, apart from the findings below. Each finding was checked against the sources before it was applied.
+1. **Exact maxima.** Sections 8 and 11 said that Lean checks that the shape bounds (n = 24) and the β_i (k = 7) are exact maxima. Lean checks less:
+   - `boundOK` (`TernaryPackedConvolution.lean`) and `boundW` (`TernaryPackedWindows.lean`) check only upper bounds;
+   - `certOK` (`TernaryTokushige7Check.lean`) adds `3 * Σ β < mass`;
+   - the generators make the bounds exact.
+
+   The paper, the product-histogram README and §13.4 now say this.
+2. **Import closure.** Section 2 said that two modules lie outside the import closure of the theorems. Only the umbrella imports `TernaryFourBallLimits`, so there are three.
+3. **Module counts.** Section 2 counted the second lane's modules per commit (16, 44 and 19). Its module paragraph groups them differently:
+   - `TernaryProfileBlocked`, added with Theorem 5, is listed under Theorem 4;
+   - `TernaryBlockProduct`, added with Theorem 11, is listed under Theorem 5.
+
+   The counts now follow the paragraph: 17, 44 and 18.
+4. **Profile count.** The abstract gave the count 1,442,655 without saying that it is made outside Lean. Section 1.3 and the Scope paragraph do say so.
+5. **Six burning numbers.** The abstract and Section 8 called the burning numbers of `sixBurningNumbers` the six that the PR claims; the PR claims eight. The paper, `CONTENTS.md` and §13.11 now call them the six for which the PR gives only computer-assisted certificates.
+6. **Banks and segments.** Section 8 is corrected in two places:
+   - the 47 banks serve the 385 shapes as well as the mixed shapes;
+   - the last certificate segment has 252 profiles, so the paper now says "at most 300".
+7. **Balanced-slice test.** Section 13 said that no shape of `Remaining7` passes the PR's balanced-slice test. The PR's checker verifies only the 281 listed shapes (`GOOD-SHAPES-REPLAY.log`), and `GOOD-PROFILES.md` says that the other profiles "are not decided by this certificate". The paper, the verdict and §13.10 now say that none of these shapes is among the 281 that the certificate lists.
+8. **Probe lengths.** The fourth probe file claimed that `Remaining7` is not vacuous, but it left the lengths of `uGap` to construction. `probe_gap_lengths` now checks them (§13.9, Appendix D).
+9. **Abstract, n = 21 and 24.** The abstract said that n = 21 and n = 24 are proved by a union bound over a structured set of words. It left out the volume test (6,213 and 4,681 profiles) and, for n = 21, the separate test (421 profiles).
+   - The reviewer proposed "most profiles". That is false for n = 21, where the product test settles 6,016 of the 12,650 profiles.
+   - The abstract now names the volume count and the worst-centre reduction.
+
+**Found while applying the findings.**
+- The probes check that each accepted shape is a nondecreasing list (`p.1 ≤ p.2`). "Increasing" became "nondecreasing" in the paper (Theorem 11, both probe descriptions, Appendix A) and in §13.9.
+- Two notes on §12, which is kept as written:
+  - the table of §12.11 uses "increasing" in the same sense;
+  - the second lane's `probe_remaining_nonempty` also left the lengths (of `List.replicate 22 .a`) to construction.
+- §13.11 described the stderr of the paper build without its overfull-box warning from an earlier TeX pass. The build of `66eb078bf` prints the same warning.
+- The first new wording of finding 2 put three long module names in a row, and the line ran 25.9 pt into the margin. It was rephrased.
+
+**Rebuild.** The paper was rebuilt as in §13.11, and a second build was byte-identical. The final TeX pass has no overfull box, 17 underfull boxes and no undefined reference. The PDF has 20 pages and the same 24 fonts.
 
 ## Appendix A — `Probe296.lean` (verbatim)
 
@@ -3182,7 +3232,7 @@ open Lean Elab Command in
   logInfo m!"SWEEP: constants depending on a non-standard axiom: {nonstd.size} {nonstd.toList.take 20}"
 ```
 
-## Appendix D — `Probe296I.lean` and `Sweep296I.lean` (verbatim)
+## Appendix D — `Probe296I.lean`, `Sweep296I.lean` and `Dump296.lean` (verbatim)
 
 Scratch files of math-formalize3-296, compiled against the fresh build of §13.6. They are not part of the repository's Lean library.
 
@@ -3294,6 +3344,11 @@ theorem probe_gap_shape : shapeOf (profile (uGap 0) (uGap 1) (uGap 2)) = [1, 1, 
 theorem probe_remaining_nonempty : shapeOf (profile (uGap 0) (uGap 1) (uGap 2)) ∉ acceptedShapes7 := by
   decide +kernel
 
+/-- Probe 6b: every centre of `uGap` has length 22. With probe 6, `uGap` meets both
+hypotheses of `Remaining7`, so `Remaining7` is not vacuous. -/
+theorem probe_gap_lengths : ∀ j, (uGap j).length = 22 := by
+  decide +kernel
+
 /-- Probe 7: the exact gap of Statement 7, restated. -/
 theorem probe_gap7 : Statement 7 ↔ Remaining7 := statement7_iff_remaining
 
@@ -3334,6 +3389,7 @@ theorem probe_mixed_count : ProductCheck.H24.mixed24.length = 1452 ∧
 #print axioms probe_equal_accepted
 #print axioms probe_gap_shape
 #print axioms probe_remaining_nonempty
+#print axioms probe_gap_lengths
 #print axioms probe_gap7
 #print axioms probe_mixed_count
 #print axioms TokushigeProblem.burningNumber_24
@@ -3514,4 +3570,28 @@ open Lean Elab Command in
   logInfo m!"SWEEP: opaque constants in lane modules: {opaques}"
   logInfo m!"SWEEP: union of axioms used by all lane constants: {used.qsort (·.toString < ·.toString)}"
   logInfo m!"SWEEP: constants depending on a non-standard axiom: {nonstd.size} {nonstd.toList.take 20}"
+```
+
+### D.3 `Dump296.lean`
+
+```lean
+import Mathproofs.Combinatorics
+
+/-! Dump every constant declared in a `Mathproofs.*` module, for the paper's name check. -/
+
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.toList do
+    match env.getModuleIdxFor? n with
+    | some idx =>
+      let m := env.header.moduleNames[idx.toNat]!
+      if (`Mathproofs).isPrefixOf m then
+        let n' := (privateToUserName? n).getD n
+        if !n'.isInternal then
+          out := out.push n'.toString
+    | none => pure ()
+  IO.FS.writeFile "names.txt" (String.intercalate "\n" out.toList ++ "\n")
+  logInfo m!"DUMPED {out.size}"
 ```
