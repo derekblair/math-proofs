@@ -28,6 +28,7 @@ import MathProofs.Erdos86.Barriers.QuadraticBias
 import MathProofs.Erdos86.Barriers.QuadraticBarrier
 import MathProofs.Erdos86.Barriers.Supersaturation
 import MathProofs.Erdos86.Barriers.QuadraticApproximate
+import MathProofs.Erdos86.Barriers.SpectralCosets
 
 def main : IO Unit :=
   IO.println "Mathproofs: Erdős–Straus formalizations (ESIdentity, ESBarrier)."

@@ -109,7 +109,7 @@ theorem sq_sum_sgn_le {q : (Fin n → ZMod 2) → ZMod 2} {M : Matrix (Fin n) (F
         rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm]
 
 /-- **Rank–nullity.** `|ker M| 2^{rank M} = 2^n`. -/
-theorem card_ker_mul (M : Matrix (Fin n) (Fin n) (ZMod 2)) :
+theorem card_ker_mul {c : ℕ} (M : Matrix (Fin c) (Fin n) (ZMod 2)) :
     (univ.filter fun h : Fin n → ZMod 2 => M *ᵥ h = 0).card *
       2 ^ Module.finrank (ZMod 2) (LinearMap.range M.mulVecLin) = 2 ^ n := by
   have hrn := LinearMap.finrank_range_add_finrank_ker M.mulVecLin

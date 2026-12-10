@@ -20,8 +20,9 @@ vertices at which the square on `k, l` is full.
 * Double counting (`mul_le_of_forall_powersetCard`) over the `K`-subsets of `m ≥ K` such
   directions gives `m (m - 1) 2^n / (16 K (K - 1))` full squares on their ordered pairs.
 * Deletions (`sum_card_fullSquares_le`): each full square of `H` has an edge outside a square-free
-  `G`, and each edge lies on at most `2n` ordered squares. So reaching `G` from `H` deletes at
-  least `m (m - 1) 2^n / (32 n K (K - 1))` edges (`mul_two_pow_le`).
+  `G`, and each edge lies on at most `2m` ordered squares on the `m` directions. So reaching `G`
+  from `H` deletes at least `(m - 1) 2^n / (32 K (K - 1))` edges (`mul_two_pow_le`). As SPECTRAL.md
+  stresses, this restricted-direction count does not shrink merely because `m ≪ n`.
 -/
 
 namespace MathProofs.Erdos86.Barriers
@@ -335,23 +336,26 @@ theorem mul_le_of_forall_powersetCard {ι : Type*} [DecidableEq ι] {D : Finset 
 
 /-! ### Deletions -/
 
-/-- The ordered squares `((k, l), y)` through the edge `e = (k', x)`: `((k', l), x \ {l})` and
-`((l, k'), x \ {l})`. -/
-def squaresThrough (e : Fin n × Finset (Fin n)) : Finset ((Fin n × Fin n) × Finset (Fin n)) :=
-  (univ.image fun l => ((e.1, l), e.2.erase l)) ∪ (univ.image fun l => ((l, e.1), e.2.erase l))
+/-- The ordered squares `((k, l), y)` on directions in `D` through the edge `e = (k', x)`:
+`((k', l), x \ {l})` and `((l, k'), x \ {l})` for `l ∈ D`. -/
+def squaresThrough (D : Finset (Fin n)) (e : Fin n × Finset (Fin n)) :
+    Finset ((Fin n × Fin n) × Finset (Fin n)) :=
+  (D.image fun l => ((e.1, l), e.2.erase l)) ∪ (D.image fun l => ((l, e.1), e.2.erase l))
 
-/-- An edge lies on at most `2n` ordered squares. -/
-theorem card_squaresThrough_le (e : Fin n × Finset (Fin n)) : (squaresThrough e).card ≤ 2 * n := by
+/-- An edge lies on at most `2 |D|` ordered squares on directions in `D`. -/
+theorem card_squaresThrough_le (D : Finset (Fin n)) (e : Fin n × Finset (Fin n)) :
+    (squaresThrough D e).card ≤ 2 * D.card := by
   unfold squaresThrough
   calc _ ≤ _ := card_union_le _ _
-    _ ≤ n + n := add_le_add (card_image_le.trans (by simp)) (card_image_le.trans (by simp))
-    _ = 2 * n := by ring
+    _ ≤ D.card + D.card := add_le_add card_image_le card_image_le
+    _ = 2 * D.card := by ring
 
-/-- **Deletions.** If `G` is square-free, each full square of `H` has an edge of `H \ G`, so the
-ordered pairs of directions carry at most `2n |H \ G|` full squares of `H`. -/
+/-- **Deletions.** If `G` is square-free, each full square of `H` has an edge of `H \ G`. An edge
+lies on at most `2 |D|` ordered squares on directions in `D`, so the ordered pairs of `D` carry at
+most `2 |D| |H \ G|` full squares of `H`. -/
 theorem sum_card_fullSquares_le {G H : Finset (Fin n × Finset (Fin n))} (hsf : SquareFree G)
     (D : Finset (Fin n)) :
-    ∑ kl ∈ D.offDiag, (fullSquares H kl.1 kl.2).card ≤ 2 * n * (H \ G).card := by
+    ∑ kl ∈ D.offDiag, (fullSquares H kl.1 kl.2).card ≤ 2 * D.card * (H \ G).card := by
   classical
   have hsigma : ∑ kl ∈ D.offDiag, (fullSquares H kl.1 kl.2).card =
       ((D.offDiag ×ˢ univ).filter fun t : (Fin n × Fin n) × Finset (Fin n) =>
@@ -364,10 +368,10 @@ theorem sum_card_fullSquares_le {G H : Finset (Fin n × Finset (Fin n))} (hsf : 
     simp
   rw [hsigma]
   have hsub : ((D.offDiag ×ˢ univ).filter fun t : (Fin n × Fin n) × Finset (Fin n) =>
-      t.2 ∈ fullSquares H t.1.1 t.1.2) ⊆ (H \ G).biUnion squaresThrough := by
+      t.2 ∈ fullSquares H t.1.1 t.1.2) ⊆ (H \ G).biUnion (squaresThrough D) := by
     rintro ⟨⟨k, l⟩, y⟩ ht
     rw [mem_filter, mem_product, mem_offDiag, mem_fullSquares] at ht
-    obtain ⟨⟨⟨-, -, hkl⟩, -⟩, hky, hly, h1, h2, h3, h4⟩ := ht
+    obtain ⟨⟨⟨hkD, hlD, hkl⟩, -⟩, hky, hly, h1, h2, h3, h4⟩ := ht
     have hG := hsf k l y hkl hky hly
     rw [mem_biUnion]
     by_cases g1 : (k, y) ∈ G
@@ -375,27 +379,27 @@ theorem sum_card_fullSquares_le {G H : Finset (Fin n × Finset (Fin n))} (hsf : 
       · by_cases g3 : (l, insert k y) ∈ G
         · have g4 : (k, insert l y) ∉ G := fun g4 => hG ⟨g1, g2, g3, g4⟩
           exact ⟨(k, insert l y), mem_sdiff.2 ⟨h4, g4⟩, mem_union_left _
-            (mem_image.2 ⟨l, mem_univ _, Prod.ext rfl (erase_insert hly)⟩)⟩
+            (mem_image.2 ⟨l, hlD, Prod.ext rfl (erase_insert hly)⟩)⟩
         · exact ⟨(l, insert k y), mem_sdiff.2 ⟨h3, g3⟩, mem_union_right _
-            (mem_image.2 ⟨k, mem_univ _, Prod.ext rfl (erase_insert hky)⟩)⟩
+            (mem_image.2 ⟨k, hkD, Prod.ext rfl (erase_insert hky)⟩)⟩
       · exact ⟨(l, y), mem_sdiff.2 ⟨h2, g2⟩, mem_union_right _
-          (mem_image.2 ⟨k, mem_univ _, Prod.ext rfl (erase_eq_of_notMem hky)⟩)⟩
+          (mem_image.2 ⟨k, hkD, Prod.ext rfl (erase_eq_of_notMem hky)⟩)⟩
     · exact ⟨(k, y), mem_sdiff.2 ⟨h1, g1⟩, mem_union_left _
-        (mem_image.2 ⟨l, mem_univ _, Prod.ext rfl (erase_eq_of_notMem hly)⟩)⟩
+        (mem_image.2 ⟨l, hlD, Prod.ext rfl (erase_eq_of_notMem hly)⟩)⟩
   calc _ ≤ _ := card_le_card hsub
-    _ ≤ ∑ e ∈ H \ G, (squaresThrough e).card := card_biUnion_le
-    _ ≤ ∑ _e ∈ H \ G, 2 * n := sum_le_sum fun e _ => card_squaresThrough_le e
-    _ = 2 * n * (H \ G).card := by rw [sum_const, smul_eq_mul, mul_comm]
+    _ ≤ ∑ e ∈ H \ G, (squaresThrough D e).card := card_biUnion_le
+    _ ≤ ∑ _e ∈ H \ G, 2 * D.card := sum_le_sum fun e _ => card_squaresThrough_le D e
+    _ = 2 * D.card * (H \ G).card := by rw [sum_const, smul_eq_mul, mul_comm]
 
 /-- **Supersaturation.** Let `m ≥ K = superBound r` dense directions of `H ⊆ Q_n` be given by `r`
 linear forms each. Then reaching a square-free `G` deletes many edges of `H`:
-`m (m - 1) 2^n ≤ 32 n K (K - 1) |H \ G|`. -/
+`m (m - 1) 2^n ≤ 32 m K (K - 1) |H \ G|`. -/
 theorem mul_two_pow_le {G H : Finset (Fin n × Finset (Fin n))} (hHc : H ⊆ cubeEdges n)
     (hsf : SquareFree G) {D : Finset (Fin n)} (hD : D ⊆ denseDirs H)
     {L : Fin n → Fin r → Fin n → ZMod 2} {g : Fin n → (Fin r → ZMod 2) → Bool}
     (hrep : ∀ k ∈ D, IsRep H k (L k) (g k)) (hcard : superBound r ≤ D.card) :
     D.card * (D.card - 1) * 2 ^ n ≤
-      superBound r * (superBound r - 1) * (32 * n * (H \ G).card) := by
+      superBound r * (superBound r - 1) * (32 * D.card * (H \ G).card) := by
   have h := mul_le_of_forall_powersetCard (two_le_superBound r) hcard
     (fun kl => 16 * (fullSquares H kl.1 kl.2).card) (A := 2 ^ n) fun S hS => by
       rw [mem_powersetCard] at hS
@@ -407,9 +411,9 @@ theorem mul_two_pow_le {G H : Finset (Fin n × Finset (Fin n))} (hHc : H ⊆ cub
   calc D.card * (D.card - 1) * 2 ^ n
       ≤ superBound r * (superBound r - 1) *
           (16 * ∑ kl ∈ D.offDiag, (fullSquares H kl.1 kl.2).card) := h
-    _ ≤ superBound r * (superBound r - 1) * (16 * (2 * n * (H \ G).card)) :=
+    _ ≤ superBound r * (superBound r - 1) * (16 * (2 * D.card * (H \ G).card)) :=
         Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hdel)
-    _ = superBound r * (superBound r - 1) * (32 * n * (H \ G).card) := by ring
+    _ = superBound r * (superBound r - 1) * (32 * D.card * (H \ G).card) := by ring
 
 end Supersaturation
 

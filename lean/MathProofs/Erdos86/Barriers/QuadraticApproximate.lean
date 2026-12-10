@@ -8,8 +8,8 @@ import MathProofs.Erdos86.Barriers.Supersaturation
 there. Fix `η > 0`, `r = formsBound η` and `K = superBound r`. Let `G ⊆ Q_n` be square-free and
 `H ⊆ Q_n` quadratic in every direction, with `|G △ H| ≤ δ n 2^{n-1}`. The `m` heavy directions of
 `H` are given by `r` linear forms each (`QuadraticBarrier.exists_isRep_heavy`). If `m ≥ K`,
-supersaturation (`Supersaturation.mul_two_pow_le`) gives `m (m - 1) 2^n ≤ 32 n K^2 |H \ G|`, so
-`m (m - 1) ≤ 16 K^2 δ n^2`. Hence, if `32 K^2 δ < η^2`, then `m < K` or `m ≤ η n + 1`, and
+supersaturation (`Supersaturation.mul_two_pow_le`) gives `m (m - 1) 2^n ≤ 32 m K^2 |H \ G|`, so
+`m - 1 ≤ 16 K^2 δ n`. Hence, if `16 K^2 δ ≤ η`, then `m < K` or `m ≤ η n + 1`, and
 `ρ(G) ≤ ρ(H) + δ ≤ 1/2 + 2η + (K + 1)/n + δ` (`density_le_of_approx`). Along the sequence `n → ∞`
 and `δ → 0`; take `η = ε/4`.
 -/
@@ -25,12 +25,12 @@ open LinearForms QuadraticBarrier Supersaturation
 variable {n : ℕ}
 
 /-- **Approximately quadratic graphs, fixed `η`.** Let `G ⊆ Q_n` be square-free and `H ⊆ Q_n`
-quadratic in every direction, with `|G △ H| ≤ δ n 2^{n-1}` and `32 K^2 δ < η^2` for
+quadratic in every direction, with `|G △ H| ≤ δ n 2^{n-1}` and `16 K^2 δ ≤ η` for
 `K = superBound (formsBound η)`. Then `ρ(G) ≤ 1/2 + 2η + (K + 1)/n + δ`. -/
 theorem density_le_of_approx {G H : Finset (Fin n × Finset (Fin n))} (hn : 0 < n)
     (hsf : SquareFree G) (hHc : H ⊆ cubeEdges n) (hquad : ∀ i, DirQuadratic H i) {η δ : ℝ}
     (hη : 0 < η) (hδ : (((G \ H) ∪ (H \ G)).card : ℝ) ≤ δ * (n * 2 ^ (n - 1)))
-    (hsmall : 32 * (superBound (formsBound η) : ℝ) ^ 2 * δ < η ^ 2) :
+    (hsmall : 16 * (superBound (formsBound η) : ℝ) ^ 2 * δ ≤ η) :
     density G ≤ 1 / 2 + 2 * η + ((superBound (formsBound η) : ℝ) + 1) / n + δ := by
   obtain ⟨K, hK⟩ : ∃ K, K = superBound (formsBound η) := ⟨_, rfl⟩
   rw [← hK] at hsmall ⊢
@@ -74,31 +74,30 @@ theorem density_le_of_approx {G H : Finset (Fin n × Finset (Fin n))} (hn : 0 < 
     rw [← hK] at hsup
     have hm1 : 1 ≤ (heavyDirs H η).card := le_trans hK1 hKm
     have hsupR : ((heavyDirs H η).card : ℝ) * ((heavyDirs H η).card - 1) * 2 ^ n ≤
-        K * (K - 1) * (32 * n * ((H \ G).card : ℝ)) := by
+        K * (K - 1) * (32 * (heavyDirs H η).card * ((H \ G).card : ℝ)) := by
       have h := (Nat.cast_le (α := ℝ)).2 hsup
       push_cast [Nat.cast_sub hm1, Nat.cast_sub hK1] at h
       exact h
-    -- `m (m - 1) ≤ 16 K^2 δ n^2`.
+    -- `m - 1 ≤ 16 K^2 δ n ≤ η n`.
     have h2n : (2 : ℝ) ^ n = 2 * 2 ^ (n - 1) := by
       rw [← pow_succ', Nat.sub_add_cancel hn]
     have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
     have hKK : (K : ℝ) * (K - 1) ≤ K ^ 2 := by nlinarith
-    have hA : ((heavyDirs H η).card : ℝ) * ((heavyDirs H η).card - 1) * (2 * 2 ^ (n - 1)) ≤
-        (16 * K ^ 2 * δ * n ^ 2) * (2 * 2 ^ (n - 1)) := by
-      calc ((heavyDirs H η).card : ℝ) * ((heavyDirs H η).card - 1) * (2 * 2 ^ (n - 1))
-          = ((heavyDirs H η).card : ℝ) * ((heavyDirs H η).card - 1) * 2 ^ n := by rw [h2n]
-        _ ≤ K * (K - 1) * (32 * n * ((H \ G).card : ℝ)) := hsupR
-        _ ≤ K ^ 2 * (32 * n * (δ * (n * 2 ^ (n - 1)))) :=
+    have hmpos : (0 : ℝ) < (heavyDirs H η).card := Nat.cast_pos.2 hm1
+    have hA : ((heavyDirs H η).card : ℝ) * (((heavyDirs H η).card - 1) * 2 ^ n) ≤
+        ((heavyDirs H η).card : ℝ) * ((16 * K ^ 2 * δ * n) * 2 ^ n) := by
+      calc ((heavyDirs H η).card : ℝ) * (((heavyDirs H η).card - 1) * 2 ^ n)
+          = ((heavyDirs H η).card : ℝ) * ((heavyDirs H η).card - 1) * 2 ^ n := by ring
+        _ ≤ K * (K - 1) * (32 * (heavyDirs H η).card * ((H \ G).card : ℝ)) := hsupR
+        _ ≤ K ^ 2 * (32 * (heavyDirs H η).card * (δ * (n * 2 ^ (n - 1)))) :=
             mul_le_mul hKK (mul_le_mul_of_nonneg_left hHG (by positivity)) (by positivity)
               (by positivity)
-        _ = (16 * K ^ 2 * δ * n ^ 2) * (2 * 2 ^ (n - 1)) := by ring
-    have hA' := le_of_mul_le_mul_right hA (by positivity)
-    -- `m - 1 > η n ≥ 0`, so `η^2 n^2 ≤ 16 K^2 δ n^2 < η^2 n^2 / 2`.
-    have hm2 : η * n < ((heavyDirs H η).card : ℝ) - 1 := by linarith
-    have hsq : (η * n) ^ 2 ≤ ((heavyDirs H η).card : ℝ) * ((heavyDirs H η).card - 1) := by
-      nlinarith
-    have hn2 : (0 : ℝ) < (n : ℝ) ^ 2 := by positivity
-    nlinarith [mul_pos (sub_pos.2 hsmall) hn2, sq_nonneg (η * n)]
+        _ = ((heavyDirs H η).card : ℝ) * ((16 * K ^ 2 * δ * n) * 2 ^ n) := by
+            rw [h2n]
+            ring
+    have hA' := le_of_mul_le_mul_right (le_of_mul_le_mul_left hA hmpos) (by positivity)
+    have hδn : 16 * (K : ℝ) ^ 2 * δ * n ≤ η * n := mul_le_mul_of_nonneg_right hsmall hN.le
+    linarith
   have hmn : ((heavyDirs H η).card : ℝ) / n ≤ η + (K + 1) / n := by
     rw [div_le_iff₀ hN, add_mul, div_mul_cancel₀ _ hN.ne']
     linarith
@@ -115,7 +114,7 @@ theorem quadratic_approximate : Theorem7_approximate := by
   intro dim G H hdim hGH hδ ε hε
   have hη : 0 < ε / 4 := by positivity
   obtain ⟨K, hK⟩ : ∃ K : ℕ, K = superBound (formsBound (ε / 4)) := ⟨_, rfl⟩
-  have hδ0 : 0 < min (ε / 4) ((ε / 4) ^ 2 / (32 * (K : ℝ) ^ 2 + 1)) :=
+  have hδ0 : 0 < min (ε / 4) ((ε / 4) / (16 * (K : ℝ) ^ 2 + 1)) :=
     lt_min hη (by positivity)
   filter_upwards [tendsto_atTop.1 hdim (⌈((K : ℝ) + 1) / (ε / 4)⌉₊ + 1),
     (tendsto_order.1 hδ).2 _ hδ0] with t ht hδt
@@ -131,7 +130,7 @@ theorem quadratic_approximate : Theorem7_approximate := by
     rw [hδdef]
     positivity
   have hδ1 : δ < ε / 4 := lt_of_lt_of_le hδt (min_le_left _ _)
-  have hδ2 : 32 * (K : ℝ) ^ 2 * δ < (ε / 4) ^ 2 := by
+  have hδ2 : 16 * (K : ℝ) ^ 2 * δ ≤ ε / 4 := by
     have h := lt_of_lt_of_le hδt (min_le_right _ _)
     rw [lt_div_iff₀ (by positivity)] at h
     nlinarith
