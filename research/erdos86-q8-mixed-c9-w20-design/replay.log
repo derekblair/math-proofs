@@ -1,0 +1,3 @@
+direction profiles [(1, (4, 4, 1), 8), (1, (6, 2, 1), 8), (1, (7, 2), 10), (1, (8, 1), 12), (1, (9,), 13), (3, (7, 1, 1), 9)]
+affine Q4 entire reachable syndrome oracle 1596 plus 8 planted Q6
+coface tests 96 arbitrary 1 exact E=41 synthetic
