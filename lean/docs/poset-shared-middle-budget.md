@@ -45,7 +45,7 @@ All modules are in `lean/MathProofs/` and are built by the default target, throu
 | `PosetSharedMiddle/Chain` | `chain_count`: imposing a feasible chain `a₀ ≺ ⋯ ≺ a_k` costs `∏ C(oᵢ + nᵢ₊₁, nᵢ₊₁)` with `nᵢ + oᵢ ≤ π(aᵢ)` |
 | `PosetSharedMiddle/Binomial` | `f_mul_le_F` (the exchange lemma), `choose_sq_le_H`, `H_mul_le`; facts about `F`: `F 4 = 225`, monotone, `≥ D+1`, `≤ 8^D`, `< (D+1)^{3(D+1)}` |
 | `PosetSharedMiddle/SharedMiddle` | `shared_middle`, `sharedMiddleBound` |
-| `PosetSharedMiddle/MarkedPath` | `marked_path`, `markedPathBound`; `marked_path_thin` (`P[E]² ≥ H(D)^{−|S|}`) and `marked_path_ge_acpp` (the bound implies ACPP's `q_m`) |
+| `PosetSharedMiddle/MarkedPath` | `marked_path`, `markedPathBound`; `marked_path_thin` (`P[E]² ≥ H(D)^{−\|S\|}`) and `marked_path_ge_acpp` (the bound implies ACPP's `q_m`) |
 | `PosetSharedMiddle/FirstVertex` | `minimal_pair` (`P[z ≺ v] ≥ 1/(D+1)` for distinct minimal `z, v`), `first_vertex`, `firstVertexBound` |
 | `PosetSharedMiddle/Margin` | `margin_case_C`, `margin_correction`, `margin_first_vertex`, `marginArithmetic`; `acpp_margin_lt` (the new margin exceeds ACPP's) |
 | `PosetSharedMiddle/Balance` | The sanity checks above |
@@ -67,15 +67,15 @@ Under these assumptions it concludes that every finite non-chain poset of range 
 - §4.3 with `d₁ ≥ q₂` replaced by `d₁ ≥ m`;
 - the reduction to a connected incomparability graph (components are ordinally arranged).
 
-PR #318 reads ACPP v2 as proving `ACPPParametric`. That reading has been checked by hand, not by Lean.
+PR #318 reads ACPP v2 as proving `ACPPParametric`. That reading has been checked by hand, not by Lean. The ACPP v2 lemma numbers above come from the reading recorded in `VERIFY-318.md` §I.1, which also says which parts were read verbatim.
 
 ## Finite regressions
 
 `research/reports/2026-12-07-poset-shared-middle-budget/replay.py` checks finitely many instances of the proved theorems, and Lean proves each one in general:
 
-- `F · #{a ≺ b ≺ c} ≥ #ext` for every feasible triple of every labelled poset on 3–6 elements is `shared_middle_count`, for all finite posets.
+- `F · #{a ≺ b ≺ c} ≥ #ext`, for every feasible triple of each of the 5228 naturally labelled posets on 3–6 elements (every isomorphism type occurs), is `shared_middle_count`, which holds for all finite posets.
 - The block conditions `A ∩ B = ∅` and `|A ∪ B| ≤ D` are the budget `n₁ + o₁ ≤ π(b)` in `chain_count`.
 - The 5,151 inequalities `C(d+s, s) C(2d−s, d−s) ≤ F(d)` for `d ≤ 100` are `f_mul_le_F`, for all `d`.
-- The rational constants are `sqrt_five_gt`, `sqrt_five_lt` and `margin_case_C`.
+- The rational constants serve `margin_case_C` and `margin_correction`. Their √5 bounds are `sqrt_five_gt` (`2236/1000`, the replay's `559/250`) and `sqrt_five_lt` (`7/3`, in place of the replay's `9/4`).
 
 No separate finite certificate is needed.

@@ -7,7 +7,7 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 | Date | Lane | Head examined | Verdict |
 |---|---|---|---|
 | 2026-12-09 | `math-verify-318` | `3c244ca7e` | **FAIL headline bar.** The lane brief of `math-formalize-318` summarizes the result as: "3 Lean files hold numerical ingredients only, no poset margin statement; builds/axioms/PDF passed." That lane's own report was never committed: no `VERIFY-318.md` existed on any ref on 2026-12-10. So this one-line summary is the only record of it, and it is kept here unchanged. |
-| 2026-12-10 | `math-formalize-318` | Lean modules as of the third lane commit (§I) | **PARTIAL.** The definitions and the headline statement are in Lean. All four new ingredients of the PR are kernel-checked: the shared middle-anchor budget, the marked-path bound, the first-vertex bound and the margin arithmetic. So is the reduction `ACPPParametric → Headline`. The headline itself is **not** proved: it rests on `ACPPParametric`, the unformalized argument of Aires–Chan–Pak–Panova v2, §§2–4, stated in Lean as an explicit hypothesis (§I.13). Report: Part I. |
+| 2026-12-10 | `math-formalize-318` | `3aa0c35ea`; the Lean sources are final as of `45714a532` | **PARTIAL.** The definitions and the headline statement are in Lean. All four new ingredients of the PR are kernel-checked: the shared middle-anchor budget, the marked-path bound, the first-vertex bound and the margin arithmetic. So is the reduction `ACPPParametric → Headline`. The headline itself is **not** proved: it rests on `ACPPParametric`, the unformalized argument of Aires–Chan–Pak–Panova v2, §§2–4, stated in Lean as an explicit hypothesis (§I.13). Report: Part I. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
 
@@ -23,14 +23,14 @@ The 2026-12-09 FAIL concerned the state before this lane: three standalone files
 - **Lane commits.**
   - `212e94b78`: the Lean development and its import, and the move of #122's file.
   - `7f5625702`: this report, `lean/docs/poset-shared-middle-budget.md`, the preprint and the `CONTENTS.md` entry.
-  - The third commit tidies `Chain.lean` and `Imposed.lean` without changing any statement or proof step:
+  - `45714a532` tidies `Chain.lean` and `Imposed.lean` without changing any statement or proof step:
     - `variable [Fintype α] in` replaces an `omit`/`variable` pair;
     - one docstring cited a nonexistent lemma name;
     - one docstring's indexing now matches the statement.
 
     The audit and replay numbers below are for these final sources.
-  - The fourth commit rewords one sentence of the paper's abstract so that the margin reads as conditional from the start, and rebuilds the PDF (§I.12). It makes no Lean change.
-  - A last commit records the CI runs (§I.8). It changes only this file.
+  - `3aa0c35ea` rewords one sentence of the paper's abstract so that the margin reads as conditional from the start, and rebuilds the PDF (§I.12). It makes no Lean change.
+  - A last commit records the CI runs (§I.8). It also states the sources exactly, here and in `lean/docs/poset-shared-middle-budget.md`: how the replay enumerates posets, and which parts of ACPP v2 were read verbatim. It changes no Lean source and not the paper.
 - **Toolchain.** `lean/lean-toolchain` is `leanprover/lean4:v4.35.0`; the binary reports `Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)`. Mathlib is at `56a005855ea17e0b0958f73ec801ae140b0a1679`, per `lean/lake-manifest.json`. Nothing was installed and no pin was changed. Modules were built one at a time under `systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0`; the largest RSS was 3.40 GB.
 
 ## Verdict: PARTIAL
@@ -53,7 +53,7 @@ The 2026-12-09 FAIL concerned the state before this lane: three standalone files
 
 ### Definitions (`Statement.lean`, plain Mathlib)
 
-- `LinExt α := {r : α ≃ Fin (Fintype.card α) // StrictMono r}`. This is definitionally `PosetFiber.RankLinearExtension α` of #122 (`linExt_eq_rankLinearExtension : … := rfl`).
+- `LinExt α := {r : α ≃ Fin (Fintype.card α) // StrictMono r}`. This is definitionally `PosetFiber.RankLinearExtension α` of #122 (`Extension.lean`: `linExt_eq_rankLinearExtension : … := rfl`).
 - `L.Before x y := L.1 x < L.1 y`.
 - `prob E := #{L // E L} / #LinExt` (as reals): the uniform distribution on linear extensions.
 - `Incomp x y := ¬ x ≤ y ∧ ¬ y ≤ x`; `incompDeg x := Nat.card {y // Incomp x y}`, which is `π(x)`. `IsThin α D := ∀ x, incompDeg x ≤ D` is the PR's "incomparability degree at most D", ACPP's `π(P) ≤ D`, and "D-thin".
@@ -68,7 +68,7 @@ The 2026-12-09 FAIL concerned the state before this lane: three standalone files
 - `prob_before_add`: `P[x≺y] + P[y≺x] = 1` for `x ≠ y`;
 - `exists_before` and `prob_before_pos`: both orders of an incomparable pair are feasible and have positive probability;
 - `le_balance`, `balance_le_half` and `balance_pos`: `min(P[x≺y], P[y≺x]) ≤ δ(P) ≤ 1/2`, and `δ(P) > 0` for a non-chain;
-- `headline_bound_lt_half` (in `Main.lean`): the bound claimed by the headline is below `1/2`, so `Headline` is not vacuously false.
+- `headline_bound_lt_half` (in `Main.lean`): the bound claimed by the headline is below `1/2`, so `balance_le_half` does not already refute `Headline`.
 
 ### Claims of the PR versus Lean
 
@@ -102,7 +102,7 @@ arXiv:2609.30888v2, "Breaking the Infinite Barrier in the 1/3–2/3 Conjecture" 
 - Lemma 2.3, which gives `67/242` for Case C.
 - Lemma 2.4, eq. (2.5).
 
-The formulas (3.7), (4.1) and (4.4) were read only through a model-extracted summary of the HTML page. They are used only to describe `ACPPParametric`; no Lean statement depends on them.
+The following were read only through a model-extracted summary of the HTML page, not verbatim: Lemma 3.1 (`q_m = (D+1)^{-m(D+1)}`), Lemma 3.2(iii) and its two events, the correction bound (3.7), Lemmas 4.1–4.2, and the bound `d₁ ≥ q₂` of §4.3. That summary agrees with the PR's own description in R. These items are used only to describe `ACPPParametric`, in its docstring and in the paper's §10. No Lean statement depends on them.
 
 ## I.2 Proof architecture
 
@@ -233,7 +233,31 @@ So `sorry`, `native_decide` and a postulated `ACPPParametric` each show up in `#
 
 ## I.8 Continuous integration
 
-`.github/workflows/lean_action_ci.yml` runs `leanprover/lean-action@v1` in `lean/`, which builds the default target `mathproofs` (`Main` → `Mathproofs` → `MathProofs.PosetSharedMiddle.Main`). The final commit of this lane records the runs (below).
+`.github/workflows/lean_action_ci.yml` runs `leanprover/lean-action@v1` in `lean/`. That runs `lake build`, which builds the default target `mathproofs` (`Main` → `Mathproofs` → `MathProofs.PosetSharedMiddle.Main`). Every lane commit passed, on both the push and the pull_request event:
+
+| Commit | Event | Run | Conclusion | Created → updated (UTC, 2026-12-10) |
+|---|---|---|---|---|
+| `212e94b78` | push | [48536951969](https://github.com/derekblair/math-proofs/actions/runs/48536951969) | success | 11:35:39 → 11:48:44 |
+| `212e94b78` | pull_request | [48536961033](https://github.com/derekblair/math-proofs/actions/runs/48536961033) | success | 11:35:42 → 11:58:06 |
+| `7f5625702` | push | [48538913031](https://github.com/derekblair/math-proofs/actions/runs/48538913031) | success | 11:47:21 → 12:04:43 |
+| `7f5625702` | pull_request | [48538920461](https://github.com/derekblair/math-proofs/actions/runs/48538920461) | success | 11:47:24 → 12:10:17 |
+| `45714a532` | push | [48539333574](https://github.com/derekblair/math-proofs/actions/runs/48539333574) | success | 11:49:55 → 11:52:18 |
+| `45714a532` | pull_request | [48539338887](https://github.com/derekblair/math-proofs/actions/runs/48539338887) | success | 11:49:57 → 12:03:29 |
+| `3aa0c35ea` | push | [48539487222](https://github.com/derekblair/math-proofs/actions/runs/48539487222) | success | 11:50:48 → 11:53:10 |
+| `3aa0c35ea` | pull_request | [48539494513](https://github.com/derekblair/math-proofs/actions/runs/48539494513) | success | 11:50:50 → 12:04:56 |
+
+The logs of runs 48536951969 (first lane commit) and 48539494513 (last commit with a Lean or paper change) were downloaded with `gh run view <id> --log` and checked:
+
+- Each built all twelve modules: `Built MathProofs.PosetPairShuffle` and `Built MathProofs.PosetSharedMiddle.<M>` for each of the eleven `<M>`.
+- Each ended with `Build completed successfully (18362 jobs)`.
+- Neither contains `declaration uses 'sorry'`.
+- The only messages on these files are two kinds:
+  - Lake's notice that an import "is designed for use with the module system". Lake prints it for 50 files in the repository, including files this lane does not touch, such as `Mathproofs/JacobiStirling/Basic.lean`.
+  - The two `#print axioms` lines that #122 already contains (`PosetPairShuffle.lean:474–475`), each giving `[propext, Classical.choice, Quot.sound]`.
+
+The run times vary because the runners were shared. Runs whose cache was warm finish in about 2.5 minutes.
+
+The commit that adds this table changes only two Markdown files: this file and `lean/docs/poset-shared-middle-budget.md`. Its own CI runs are therefore not listed here.
 
 ## I.9 Import placement and merge check
 
@@ -247,12 +271,12 @@ So `sorry`, `native_decide` and a postulated `ACPPParametric` each show up in `#
 
 `replay.py` (log: "5228 posets; 309334 feasible oriented triples (157830 both conditional steps nontrivial); 5,151 split inequalities; Case C and correction constants passed") checks instances of theorems that Lean proves for all inputs:
 
-| Replay assertion | General Lean theorem |
+| Replay assertion (`replay.py`) | General Lean theorem |
 |---|---|
-| `F*v >= len(le)` for every feasible triple of every labelled poset, `n = 3..6` | `shared_middle_count` (all finite posets) |
-| `not A&B and len(A|B)<=D` (the two middle blocks) | the budget `n₁ + o₁ ≤ π(b)` in `chain_count` |
-| `comb(d+s,s)*comb(d+d-s,d-s) <= F(d)`, `d ≤ 100` | `f_mul_le_F` (all `d`) |
-| `Q(559,250)**2<5`, `Q(2764,10000)+Q(1,2700)<Q(67,242)`, `5+3*Q(9,4)<12`, `Q(9,4)**2>5` | `sqrt_five_gt`, `margin_case_C`, `sqrt_five_lt`, `margin_correction` |
+| l. 53, `F*v>=len(le)`. It is checked for every feasible ordered triple of each of the 5228 posets on `{0,…,n−1}`, `n = 3..6`, whose order extends the natural order (naturally labelled posets: every isomorphism type occurs). Here `F = F(D)` for that poset's range `D`. | `shared_middle_count`: `#ext ≤ #{a≺b≺c} · F(D)` for every finite poset of range `≤ D` |
+| l. 57, `not A&B and len(A\|B)<=D` (the two blocks charged to the middle element) | the budget `n₁ + o₁ ≤ π(b)` in `chain_count` |
+| l. 62, `comb(d+s,s)*comb(d+d-s,d-s)<=comb(d+k,k)*comb(d+ell,ell)` for `d ≤ 100`, `s ≤ d` (the 5,151 split inequalities) | `f_mul_le_F`: `f(D,s) f(D,t) ≤ F(D)` whenever `s + t ≤ D`, for every `D` |
+| ll. 64–65, `Q(559,250)**2<5`, `Q(2764,10000)+Q(1,2700)<Q(67,242)`, `5+3*Q(9,4)<12`, `Q(9,4)**2>5` | `margin_case_C` and `margin_correction`. Their √5 bounds are `sqrt_five_gt` (`2236/1000 < √5`, the replay's `559/250`) and `sqrt_five_lt` (`√5 < 7/3`, in place of the replay's `9/4`). |
 
 A separate kernel certificate for the finite instances would add nothing, so none was written (brief item 3, "where feasible": subsumed).
 
