@@ -76,9 +76,10 @@ def FranklTwelve : Prop :=
   ∀ G : Finset (Finset ℕ), UnionClosed G → (∃ A ∈ G, A.Nonempty) → (ground G).card ≤ 12 →
     ∃ x, G.card ≤ 2 * freq G x
 
-/-- Vaughan's three-sets theorem (2004), cited by PR #138 for the fifth and sixth bands: a
-union-closed family containing three distinct three-element sets with a common point has a point
-in at least half of its members. It is an external input, not proved here. -/
+/-- Vaughan's three-sets theorem (2004), cited by PR #138 from the fourth band on
+(`EXCLUDE-S3.md`, `s4/`, `s5/`): a union-closed family containing three distinct three-element
+sets with a common point has a point in at least half of its members. It is an external input,
+not proved here. -/
 def VaughanThree : Prop :=
   ∀ G : Finset (Finset ℕ), UnionClosed G → ∀ a : ℕ, ∀ A ∈ G, ∀ B ∈ G, ∀ C ∈ G,
     A ≠ B → A ≠ C → B ≠ C → A.card = 3 → B.card = 3 → C.card = 3 → a ∈ A → a ∈ B → a ∈ C →

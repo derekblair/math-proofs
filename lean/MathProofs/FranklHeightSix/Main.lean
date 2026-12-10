@@ -22,7 +22,7 @@ points has `|F| ≥ 4n + 10`. Writing `|F| = 2t`, it excludes six size bands abo
   and `SixthBandRest`, the three cases of the band `t = 2n + 4` not formalized in the second
   tranche;
 * `headline_of_bandRest`: `Headline` follows from `HeightFive`, `FranklTwelve`, Vaughan's
-  three-sets theorem `VaughanThree` (cited by the PR for these bands), `BandRest 3` and
+  three-sets theorem `VaughanThree` (cited by the PR from the fourth band on), `BandRest 3` and
   `BandRest 4`. Vaughan's theorem closes the case `(p, q) = (1, 0)` of the band `t = 2n + 4`
   (`BandPair.sixth_one_absurd`), so two cases of each of the last two bands remain.
 

@@ -9,7 +9,7 @@ top `⋃ G` of `m` points, whose members have at least three points, this bounds
 below: the `t` triples satisfy `3t ≤ 2m` (count their points), every other member except the top
 has at least four points, so `3 W ≥ 12|G| - 12 + m` (`top_weight_of_triples`). This is the
 dossier's `E ≥ D - 4 + ⌈m/3⌉` for the excess `E = W - 3D`, and it improves the low-weight bound
-`W ≥ 3|G| + m - 3` (`top_weight`) once `|G| > 9 - 2m/3`.
+`W ≥ 3|G| + m - 3` (`top_weight`) once `3|G| > 2m + 3`.
 -/
 
 namespace FranklHeightSix
