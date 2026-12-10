@@ -13,7 +13,8 @@ missing `z`. In the form used here:
 
 *Cross-complement bound* ("Why every actual cross complement has ≤2 points"). For a floor pair
 `x, y`, let `X` contain `x` but not `y` and `Y` contain `y` (in the paper also not `x`). Then
-`U \ (X ∪ Y)` has at most two points. The union `X ∪ Y` is a staircase member, so it is `U` or some `C_a`.
+`U \ (X ∪ Y)` has at most two points. The union `X ∪ Y` is a staircase member, so it is `U` or
+some `C_a`.
 In the second case suppose `|U \ C_a| ≥ 3`. Then the members avoiding `a` have height at most
 three (large-closure lemma), so at most one of them avoids both `x` and `y`, at most
 `|C_a| - 1` contain `x` but not `y`, and at most `|C_a| - 1` contain `y` but not `x`. Counting
@@ -158,46 +159,74 @@ end Minimum
 variable (hF : IsMinimum 6 F)
 include hF
 
-/-- **Cross-complement bound.** For a floor pair `x, y`, a member `X` containing `x` but not `y`
-and a member `Y` containing `y` leave at most two points of the universe uncovered (the paper
-states it for `Y` avoiding `x`; that is not needed). -/
-theorem IsMinimum.cross_card_le {x y : α} (hp : FloorPair F x y) {X Y : Finset α} (hX : X ∈ F)
-    (hxX : x ∈ X) (hyX : y ∉ X) (hY : Y ∈ F) (hyY : y ∈ Y) :
-    (ground F \ (X ∪ Y)).card ≤ 2 := by
-  have hXY : X ∪ Y ∈ F := hF.counterexample.closed _ hX _ hY
-  have hS : X ∪ Y ∈ stair F x y := by
-    rw [← hp.both]; exact mem_filter.2 ⟨hXY, mem_union_left _ hxX, mem_union_right _ hyY⟩
-  rcases mem_insert.1 hS with he | hS
-  · rw [he, sdiff_self]; simp
-  obtain ⟨a, ha, he⟩ := mem_image.1 hS
-  have hag : a ∈ ground F := mem_of_mem_erase (mem_of_mem_erase ha)
-  rw [← he]
+/-- **Principal complements.** Let `x ≠ y` be undominated, with at most `n + 3` members
+containing both. If some member contains `x` but avoids `y` and `a ≠ y`, then `C_a` misses at
+most two points of the universe. Otherwise the members avoiding `a` have height at most three,
+and counting them by the cells of `x, y` against deficit cancellation at `a` gives
+`|F| ≤ 2|F11| + 4|C_a| - 2n + 2 ≤ 4n - 4`, below Tian's bound. -/
+theorem IsMinimum.principal_card_le {x y a : α} (hx : x ∈ ground F) (hy : y ∈ ground F)
+    (hxy : x ≠ y) (hux : Undominated F x) (huy : Undominated F y)
+    (h11 : (F.filter (fun A => x ∈ A ∧ y ∈ A)).card ≤ (ground F).card + 3)
+    (ha : a ∈ ground F) (hay : a ≠ y) {X : Finset α} (hX : X ∈ F) (hxX : x ∈ X) (hyX : y ∉ X)
+    (haX : a ∉ X) : (ground F \ avoidTop F a).card ≤ 2 := by
   by_contra hM
-  have hav := hF.avoid_heightLE_three hag (by omega)
-  -- `X`, `Y`, `x`, `y` all sit inside `C_a = X ∪ Y`
-  have haX : a ∉ X := fun h => not_mem_avoidTop (F := F) a (he ▸ mem_union_left _ h)
-  have hxC : x ∈ avoidTop F a := he ▸ mem_union_left _ hxX
-  have hyC : y ∈ avoidTop F a := he ▸ mem_union_right _ hyY
+  have hav := hF.avoid_heightLE_three ha (by omega)
+  have hax : a ≠ x := fun e => haX (e ▸ hxX)
+  have hxC : x ∈ avoidTop F a := hux a ha hax
+  have hyC : y ∈ avoidTop F a := huy a ha hay
   -- the four cells of the members avoiding `a`
   have c4 := card_four_cells (F.filter (a ∉ ·)) x y
-  have h11 : (F.filter (a ∉ ·)).filter (fun A => x ∈ A ∧ y ∈ A) =
-      (stair F x y).filter (a ∉ ·) := by
-    rw [filter_comm, hp.both]
-  have h10 := hF.fiber_card_le hav hxC hyC hp.ne
-  have h01 := hF.fiber_card_le hav hyC hxC hp.ne.symm
+  have h11a : ((F.filter (a ∉ ·)).filter (fun A => x ∈ A ∧ y ∈ A)).card +
+      freq (stair F x y) a ≤ (F.filter (fun A => x ∈ A ∧ y ∈ A)).card := by
+    rw [filter_comm]
+    have hS : stair F x y ⊆ F.filter (fun A => x ∈ A ∧ y ∈ A) := fun A hA =>
+      mem_filter.2 ⟨hF.stair_subset hA, mem_of_mem_stair hx hy hux huy hA⟩
+    have := freq_mono hS a
+    have := freq_add_avoid (F.filter (fun A => x ∈ A ∧ y ∈ A)) a
+    omega
+  have h10 := hF.fiber_card_le hav hxC hyC hxy
+  have h01 := hF.fiber_card_le hav hyC hxC hxy.symm
   have e01 : (F.filter (a ∉ ·)).filter (fun A => y ∈ A ∧ x ∉ A) =
       (F.filter (a ∉ ·)).filter (fun A => x ∉ A ∧ y ∈ A) := by
     ext A; simp [and_comm]
   rw [e01] at h01
   have h00 := hF.cell00_card_le_one hav hX haX hxX hyX hyC
-  rw [h11] at c4
-  -- counts of `a` in `F` and in the staircase, deficit cancellation, Tian's bound
+  -- counts of `a`, deficit cancellation, Tian's bound
   have hPa := freq_add_avoid F a
-  have hSa := freq_add_avoid (stair F x y) a
-  have hSn := hF.card_stair hp.x_mem hp.y_mem hp.ne
-  have hdef := hF.stair_deficit hp.x_mem hp.y_mem hp.ne hag
+  have hdef := hF.stair_deficit hx hy hxy ha
   have htian := hF.tian_bound
   have hC := card_sdiff_add_card_eq_card (avoidTop_subset_ground (F := F) a)
   omega
+
+/-- **Cross-complement bound**, general form. Let `x ≠ y` be undominated, with at most `n + 3`
+members containing both. If a member `X` contains `x` but not `y`, and its union with a set `Y`
+is a staircase member, that union misses at most two points of the universe. -/
+theorem IsMinimum.cross_card_le_of_stair {x y : α} (hx : x ∈ ground F) (hy : y ∈ ground F)
+    (hxy : x ≠ y) (hux : Undominated F x) (huy : Undominated F y)
+    (h11 : (F.filter (fun A => x ∈ A ∧ y ∈ A)).card ≤ (ground F).card + 3)
+    {X Y : Finset α} (hX : X ∈ F) (hxX : x ∈ X) (hyX : y ∉ X) (hS : X ∪ Y ∈ stair F x y) :
+    (ground F \ (X ∪ Y)).card ≤ 2 := by
+  rcases mem_insert.1 hS with he | hS
+  · rw [he, sdiff_self]; simp
+  obtain ⟨a, ha, he⟩ := mem_image.1 hS
+  obtain ⟨hay, -, hag⟩ := by simpa [and_assoc] using ha
+  rw [← he]
+  exact hF.principal_card_le hx hy hxy hux huy h11 hag hay hX hxX hyX
+    fun h => not_mem_avoidTop (F := F) a (he ▸ mem_union_left _ h)
+
+/-- **Cross-complement bound** (`EXCLUDE-FLOOR.md`). For a floor pair `x, y`, a member `X`
+containing `x` but not `y` and a member `Y` containing `y` leave at most two points of the
+universe uncovered (the paper states it for `Y` avoiding `x`; that is not needed). -/
+theorem IsMinimum.cross_card_le {x y : α} (hp : FloorPair F x y) {X Y : Finset α} (hX : X ∈ F)
+    (hxX : x ∈ X) (hyX : y ∉ X) (hY : Y ∈ F) (hyY : y ∈ Y) :
+    (ground F \ (X ∪ Y)).card ≤ 2 := by
+  have h11 : (F.filter (fun A => x ∈ A ∧ y ∈ A)).card ≤ (ground F).card + 3 := by
+    have := hF.card_stair hp.x_mem hp.y_mem hp.ne
+    rw [hp.both]; omega
+  refine hF.cross_card_le_of_stair hp.x_mem hp.y_mem hp.ne hp.x_undom hp.y_undom h11 hX hxX hyX
+    ?_
+  rw [← hp.both]
+  exact mem_filter.2 ⟨hF.counterexample.closed _ hX _ hY, mem_union_left _ hxX,
+    mem_union_right _ hyY⟩
 
 end FranklHeightSix

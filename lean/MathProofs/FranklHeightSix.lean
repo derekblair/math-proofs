@@ -14,13 +14,22 @@ Umbrella module for the Lean formalization of PR #138
 * `FranklHeightSix.Minimality`: Tian's Lemmas 2.1–2.3 (separation, even size, a critical
   coordinate, the sets `C_a`, undominated coordinates).
 * `FranklHeightSix.Staircase`: the partner, the staircase, Tian's `|F| ≥ 4n - 2`, floor pairs.
-* `FranklHeightSix.Height`: counting union-closed families of height at most one or two.
+* `FranklHeightSix.Height`: counting union-closed families of height at most one or two; height
+  lost below a chain of larger members or along a lift.
 * `FranklHeightSix.LargeClosure`: `|U \ C_a| ≥ 3` forces the members avoiding `a` to have
   height at most three.
-* `FranklHeightSix.CrossBound`: deficit cancellation and the cross-complement bound.
+* `FranklHeightSix.CrossBound`: deficit cancellation, principal complements and the
+  cross-complement bound.
 * `FranklHeightSix.LowWeight`: union-closed families of excess at most three have at most six
   members.
 * `FranklHeightSix.Floor`: averaging and the floor exclusion `|F| ≥ 4n + 2`.
-* `FranklHeightSix.Main`: `tian_bound`, `floor_bound` and the reduction
-  `headline_of_upperBandsExcluded` of `Headline` to the four unformalized upper bands.
+* `FranklHeightSix.Trim`: per-coordinate cell bounds with trimmed fibres; averaging over pairs.
+* `FranklHeightSix.ThirdBand.Basic`: the third band `|F| = 4n + 2`, its cells and shared tools.
+* `FranklHeightSix.ThirdBand.Regular`: the three cases closed by averaging and low weight.
+* `FranklHeightSix.ThirdBand.Scalar`: the integer arithmetic of the exceptional case.
+* `FranklHeightSix.ThirdBand.Exceptional`: the exceptional case (rectangle, traces, incidence,
+  projection, height bounds).
+* `FranklHeightSix.ThirdBand`: the third-band exclusion, `|F| ≥ 4n + 4`.
+* `FranklHeightSix.Main`: `tian_bound`, `floor_bound`, `third_band_bound` and the reduction
+  `headline_of_remainingBandsExcluded` of `Headline` to the three unformalized bands.
 -/
