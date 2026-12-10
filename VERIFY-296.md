@@ -1,4 +1,4 @@
-# VERIFY-296 — PR #296 verification lane (math-verify-296) and formalization lanes (math-formalize-296, math-formalize2-296)
+# VERIFY-296 — PR #296 verification lane (math-verify-296) and formalization lanes (math-formalize-296, math-formalize2-296, math-formalize3-296)
 
 - **Lane:** `math-verify-296` on bakkie (batch 13 verify+PDF, math-orchestrator 2026-12-09). Run 2026-12-09 to 2026-12-10 (machine local time).
 - **PR:** derekblair/math-proofs#296, "Prove Tokushige’s k=7, k=8 and k=9 cases and determine eight Hamming burning numbers". State recorded by `gh pr view 296`: draft, OPEN, base `master`.
@@ -8,8 +8,28 @@
 - **Mathlib pin:** `56a005855ea17e0b0958f73ec801ae140b0a1679`. The local cache `~/lean-cache/mathlib-56a00585` is at that commit.
 - **Formalization lane:** `math-formalize-296` on bakkie, 2026-12-10, the successor to the FAIL-headline verdict below. It added Lean commits `8843345dc` (Tokushige-form statements and reductions) and `dfcd6cad0` (b(H(20,3)) = 15 and b(H(23,3)) = 17) to the same branch, plus the commit that records this update. Before each push, `git fetch` confirmed that the remote branch was at the expected parent. The details are in §11.
 - **Second formalization lane:** `math-formalize2-296` on bakkie, 2026-12-10, the successor to the PARTIAL verdict of `math-formalize-296`. It added Lean commits `350d611b5` (b(H(15,3)) = 12 and b(H(18,3)) = 14), `e33821114` (b(H(21,3)) = 16) and `23c1aa266` (`Statement 7` for 265 profile shapes) to the same branch, plus the commit that records this update. Before each push, `git fetch` confirmed that the remote branch was at the expected parent. The details are in §12.
+- **Third formalization lane:** `math-formalize3-296` on bakkie, 2026-12-10, the successor to the PARTIAL verdict of `math-formalize2-296`. It merged master (`68cfa271e`) and added Lean commits `10706d81f` (`Statement 7` for all 281 balanced shapes), `040e79fba` (b(H(24,3)) = 18 reduced to 1,452 mixed profiles) and `4359dccba` (b(H(24,3)) = 18 and `sixBurningNumbers`) to the same branch, plus the commit that records this update. Before each push, `git fetch` confirmed that the remote branch was at the expected parent. The details are in §13.
 
-## Current verdict (math-formalize2-296, 2026-12-10): PARTIAL
+## Current verdict (math-formalize3-296, 2026-12-10): PARTIAL
+
+The headline is stated in Lean in Tokushige's original form (§11). More of it is now proved, but not all of it. Nothing below claims more than the Lean kernel checked (§13).
+
+- **Proved.** Each item is kernel-checked from a fresh build at `4359dccba`, depends only on `propext`, `Classical.choice` and `Quot.sound`, and passes a `leanchecker` replay. GitHub CI also built every head that this lane pushed and passed, including `4359dccba` (push run 48618574567 and PR run 48618589066; §13.12).
+  - b(H(24,3)) = 18: `TokushigeProblem.burningNumber_24` (new), and with it `TokushigeProblem.sixBurningNumbers : SixBurningNumbers` (new). With n = 12 and 25 from the PR, **all 8 headline burning numbers are proved**, so C4 is complete.
+  - `Statement 7` for every centre list whose first three centres have one of the 281 accepted profile shapes (`Tokushige7.statement7_accepted`). Those are all the shapes of the PR's balanced-slice test, and they cover 1,442,655 of the 5,852,925 type profiles (24.6%), up from 265 shapes and 1,434,726 profiles.
+  - Everything listed as proved in the previous verdicts.
+- **Stated but not proved: the exact remaining gap (§13.10).**
+  - `Tokushige7.Remaining7`: `Statement 7` for the centre lists whose shape is not accepted (4,410,270 profiles). `statement7_iff_remaining` proves `Statement 7 ↔ Remaining7`.
+  - `Statement 8` and `Statement 9`, with no reduction. For k = 8, the k = 7 method was measured on the PR's shapes: it would cover 390 of 917 shapes (2,275,254 of 13,884,156 profiles), after a refactor of the k = 7 check into a k-parametric one (§13.10).
+- **Headline status.** C1 (k = 7) is partial; C2 and C3 (k = 8, 9) are open; C4 is complete: all eight burning numbers, including the six that the PR had only computer-assisted (n = 15, 18, 20, 21, 23, 24). The headline is not PASS.
+- **PR data used.** The proofs use three PR files as data only:
+  - the histograms `m` of `dimension-21/H21-CERT.tsv.gz.b64` (n = 21);
+  - the histograms `m` and the field `cut` of `dimension-24/H24-CERT.tsv.gz` (n = 24);
+  - the shape list `GOOD-BALANCED-SHAPES.tsv` (k = 7).
+
+  Lean checks everything derived from them. The PR's C++, Node and Python replays were not rerun.
+
+## Verdict (math-formalize2-296, 2026-12-10): PARTIAL; superseded, kept for history
 
 The headline is stated in Lean in Tokushige's original form (§11). More of it is now proved, but not all of it. Nothing below claims more than the Lean kernel checked (§12).
 
@@ -1361,6 +1381,8 @@ The `#check` lines resolve all 39 Lean names that the new sections of the paper 
 
 ### 12.12 Why n = 24 was not attempted
 
+*Superseded by §13.4: the third lane proves b(H(24,3)) = 18 with a cheaper criterion.*
+
 The four-ball criterion provably fails at n = 24 (`FourBall.fineBoundFails_24`). The PR's own `dimension-24/DIM24.md`, like `dimension-21/DIM21.md`, needs product-histogram certificates for most surviving profiles, so the two-centre criterion of §12.2 is not expected to suffice (not checked separately). The product test of §12.4 applies in principle. Its cost was estimated from the PR's certificate `dimension-24/H24-CERT.tsv.gz`, decompressed into scratch (script `f6/mixed24.py`, rerun for this record):
 
 ```
@@ -1371,6 +1393,8 @@ sum H*|G|*r 65974935 worst (471420, (4, 5, 11, 2, 2), [0, 3, 4], [4, 2, 2], 291,
 In 1,452 rows the certificate does not fix the histograms of some small blocks but enumerates them (the set G of admissible histograms), each against all centre histograms (H). Checking these rows as in §12.4 needs about 66 million packed products in the kernel. That is more than 200 times the 286,388 products of all 265 k = 7 certificates, which already take about nine minutes of kernel time. It would also have to run on every CI push. This tranche therefore stopped at n = 21 and turned to target 3.
 
 ### 12.13 The exact remaining gap
+
+*Superseded by §13.10.*
 
 This replaces §11.9. Three Lean propositions are stated but not proved.
 
@@ -1519,6 +1543,942 @@ Commits on `peter/hamming-burning-12-ternary-20261204`:
 **Merge state.** PR #291 was merged into `master` at 2026-12-10 11:59Z and added two imports to `lean/Mathproofs/Combinatorics.lean`, right where this branch adds its own. Since then the PR conflicts with `master` in that one file: `gh pr view 296` reports `mergeable: CONFLICTING`, `mergeStateStatus: DIRTY`, and `git merge-tree --write-tree --name-only origin/master <c>` reports exactly this conflict for `<c>` = `3a3824be3`, `dfcd6cad0`, `350d611b5`, `e33821114` and `23c1aa266`. GitHub therefore creates no `pull_request` runs; `push` runs still build the branch head. Resolving the conflict needs a merge with `master`, which the brief rules out, so it is left to the merge decision.
 
 **Not done:** no merge, no un-draft and no PR comment. `CONTENTS.md`, `lean/docs/` and `lean/formalization.yaml` are untouched, as in §11.11.
+
+## 13. Third formalization lane (math-formalize3-296, 2026-12-10)
+
+### 13.1 Brief and outcome
+
+The brief (`/tmp/brief-math-formalize3-296.md`, launched 2026-12-10 around 08:30 PST) continued from the PARTIAL verdict of §12. Its tasks, in order:
+1. Merge current master into the branch (union-resolve, no statement weakened), push fast-forward and confirm CI green.
+2. The largest faithful increment, in this priority:
+   - (a) the 16 remaining `Statement 7` shapes with a block of size 17 to 22, extending `acceptedShapes7`;
+   - (b) `RemainingLowerBound24`, with a kernel-checkable criterion cheaper than the estimate of about 66 million packed products in §12.12;
+   - (c) `Statement 8` / `Statement 9`.
+   No statement may be weakened, and any remaining gap is to be restated as a strictly smaller explicit hypothesis.
+3. Paper: update the preprint to claim exactly what Lean proves, and add a `CONTENTS.md` entry.
+
+The verdict is **PARTIAL**. The headline is not proved, because `Statement 7` in full, `Statement 8` and `Statement 9` remain open.
+
+| Task | Item | Status |
+|---|---|---|
+| 1 | merge master `1847c25b3` | **done**: commit `68cfa271e`. CI green: push run 48593054713, PR run 48593049425 (§13.2) |
+| 2a | the 16 shapes with a block of size 17 to 22 | **done**: commit `10706d81f`. `Statement 7` for all 281 balanced shapes, 1,442,655 profiles (§13.3) |
+| 2b | `RemainingLowerBound24` | **done**: commits `040e79fba` and `4359dccba`. `burningNumber_24` and `sixBurningNumbers` (§13.4) |
+| 2c | `Statement 8`, `Statement 9` | **not done**. Feasibility for k = 8 measured; a refactor is needed first (§13.10) |
+| 3 | paper and `CONTENTS.md` | **done** (§13.11) |
+
+New theorems:
+- `TokushigeProblem.burningNumber_24 : BurningNumberIs 24 18`, `TokushigeProblem.remainingLowerBound24 : RemainingLowerBound24`, and `TokushigeProblem.sixBurningNumbers : SixBurningNumbers`. **All 8 headline burning numbers are now proved**, so C4 is complete.
+- `ProductCheck.H24.no_cover_17 : (∀ p ∈ mixed24, TwoCentre.Blocked 24 17 p) → ¬ HasHammingBurningCover 24 17` and `ProductCheck.H24.mixed24_blocked : ∀ p ∈ mixed24, TwoCentre.Blocked 24 17 p`.
+- The mixed test: `ProductMixed.blocked_of_mixedFit`, `ProductMixed.blocked_of_mixedCerts`, `ProductMixed.mixedUpTo_seg`, `ProductMixed.blocked_of_mixedUpTo`, `ProductMixed.jointBankFor_of_checks` and `ProductMixed.mixedSound_of_banks`.
+- `Tokushige7.statement7_accepted` has the same statement as before, but `acceptedShapes7` now lists all 281 shapes of `GOOD-BALANCED-SHAPES.tsv`.
+
+Superseded: `TokushigeProblem.Remaining24`, `remainingLowerBound24_iff_remaining` and `sixBurningNumbers_iff_mixed24` (commit `040e79fba`) reduced the lower bound to the 1,452 mixed profiles. Commit `4359dccba` removes them, because `remainingLowerBound24` now proves the lower bound outright. `sixBurningNumbers_iff_remaining24` and `RemainingLowerBound24` are kept, so the names that §12 cites still resolve.
+
+### 13.2 Merge of master (commit `68cfa271e`)
+
+- `git merge origin/master` with master at `1847c25b3`.
+- The only conflict was the import list of `lean/Mathproofs/Combinatorics.lean`. Master had added `ErdosGyarfasNearGirth` and `ErdosGyarfasFiniteTurns` (PR #291), and this branch had added the Hamming-burning and ternary modules. The resolution keeps both sets of imports. The header comment now counts the 57 imports; it had said 30 since the first formalization lane.
+- No Lean statement changed. The merge also brought master's own changes to `lean/Mathproofs.lean` and `lean/lakefile.lean` (`lean_lib Mathproofs.MatrixExponent`), which this branch had not touched.
+- The push was a fast-forward of the remote branch from `fd1dfd8e6`. GitHub CI passed on `68cfa271e`: push run 48593054713 and PR run 48593049425, both `success`.
+- After the merge, the merge-base with master is `1847c25b3`. `origin/master` was still at `1847c25b3` when this section was written.
+
+### 13.3 `Statement 7` for all 281 shapes (commit `10706d81f`)
+
+Until this lane, the banks stopped at block size 16, and the 16 shapes of `GOOD-BALANCED-SHAPES.tsv` with a part between 17 and 22 were left in `Remaining7` (7,929 profiles). Their banks cost about 3.1 million more `pickZ` iterations. One kernel evaluation over a whole orientation of size 22 (376,740 iterations) peaked at 12 GB, too much for a CI runner. The change:
+- `TernaryTokushige7Check`: `bankPartOK_of_rows` assembles the check of one balanced orientation from row shards (`bankRowsUpTo_shard` of `TernaryBlockDistribution`), so a bank check can be cut into kernel evaluations of at most 40,000 `pickZ` iterations each.
+- `generate_tokushige7.py`: `MAXPART = 22`, row shards, eight bank-check modules balanced by cost (`TernaryTokushige7BankChecksA`–`H`, 3,663,443 `pickZ` iterations in 183 kernel evaluations), and the new `TernaryTokushige7BankFacts`, which assembles `BankFacts bankOf7 s` for `s = 1, …, 22`.
+- The certificate modules `TernaryTokushige7ShapesA`–`J` now hold 281 certificates with 287,395 products and 4,800,354 witness window comparisons; before, they held 265 with 286,388 and 4,768,171.
+- `acceptedShapes7` has 281 entries. They cover 1,442,655 of the 5,852,925 profiles (24.6%; direct count). Every shape with at most four parts is accepted (kernel-checked by `probe_upTo4`, §13.9).
+- The theorem statements `statement7_accepted` and `statement7_iff_remaining` are unchanged. `Remaining7` now concerns the 4,410,270 profiles whose shape is not among the 281.
+- Incremental build of the 24 affected modules: `ALL_OK 24 modules in 928.2s`, largest peak 3,173 MiB.
+
+### 13.4 How b(H(24,3)) = 18 is proved (commits `040e79fba` and `4359dccba`)
+
+**Reduction to the mixed profiles (commit `040e79fba`).** The product machinery of §12.4 is instantiated for n = 24 (`L = 17`, packing base `2^40`; every mass is below `3^24 < 2^40 - 1`). Of the 20,475 profiles of the first three centres:
+- 4,681 pass the volume test: the fourteen later balls hold 70,840,520,254 words;
+- 14,342 pass the product test, with the histograms `m` of the ordinary rows of the PR's `dimension-24/H24-CERT.tsv.gz`;
+- the other 1,452 rows of the certificate are *mixed* (field `cut` nonzero). `TernaryProductCheck` takes them as assumed profiles (`Cert.assumed`, `Env.assumed`), which gives `ProductCheck.H24.no_cover_17`.
+
+The certificate's own bounds (`exact` or `envelope`) are not used. Every shape bound is an exact maximum, computed by the generator and checked by `shapeOK`. Shared changes in that commit:
+- `ProductHist.blocked_of_testSet`: the product test's conclusion for any test set that misses the first three balls. `blocked_of_product` is now its case `S = inS`.
+- `TernaryProfileBlocked`: lemmas that the mixed test reuses.
+- `TernaryProductTable21` and `TernaryProductRows21` were regenerated for the new environment format (`assumed = []`). Their theorems are unchanged.
+
+**The mixed test (commit `4359dccba`).** `TernaryProductMixed` (namespace `ProductMixed`) proves the test that the PR's mixed rows use. A mixed row splits the nonzero column types into *large* types, with fixed histograms (field `m`), and *small* types: type `k` with `x_k > 0` is small when bit `k` of `cut − 32` is set if `cut ≥ 32`, and when `x_k ≤ cut` otherwise (as in `dimension-24/replay24.js`).
+- **Test set.** `S` is the union, over all joint histograms of the small types, of the product sets with the fixed histograms on the large types and the joint histogram on the small ones. Only admissible joint histograms count: those whose agreements with the first three centres (`use`), added to the large blocks', stay within the caps `(n−L, n−L+1, n−L+2) = (7, 8, 9)`. Then `S` misses the first three balls. `jointList` enumerates the admissible joint histograms without repetition (`jointList_nodup`, `jointList_caps`), so the product sets are disjoint (`inS_unique`).
+- **Counting.** `|S| = ∏_large multinomial(m_K) · Σ_joint ∏_small multinomial(m_K)`. A further centre with histograms `h_K` meets `S` in a ball in a tail of `(∗_large distL m_K h_K) ∗ J`, where `J = Σ_joint ∗_small distL m_K h_K` is the joint distribution.
+- `blocked_of_mixedFit` concludes through `ProductHist.blocked_of_testSet`.
+- **Kernel check, in three layers.**
+  - *Tables.* `distRow B p h` is the packed `distL x h` for every histogram `x` of size `p`. `table_eq` checks a table of all rows by `tableRowsOK` shards. Sizes 1, 2, 3, 4, 5 and 7 occur, with 75,657 `pickZ` iterations.
+  - *Joint banks.* `jointSum` evaluates the packed `J` from one table row per small type, recursing through the types and skipping inadmissible histograms (`jointSum_distRow`). `jointBankFor_of_checks` proves `JointBankFor` (every centre's `J` is in the bank, every entry is valid, and the mass is `τ`) from one `decide +kernel` over all choices of rows (`allChoices`). There are 399 joint blocks (small types, sizes and caps), 66,732 choices and 33,869 bank entries.
+  - *Mixed shapes.* A `MixedShape` lists the large blocks' histograms, the joint block, its position in the staged product and the tail bounds. `mixedSound_of_banks` derives `MixedSound` (the bounds hold and sum to less than `|S|`) from `shapeOK` over the large banks with the joint bank inserted. There are 983 mixed shapes, and the large blocks use 47 banks: 39 for ordinary shapes and 8 more only for mixed shapes.
+- **Certificates.** `mixedCertsOK` checks, for each of the 1,452 profiles, that the profile matches its shape: its large types (together with the small types, a permutation of the five types), the sizes, the caps and the bound length. `blocked_of_mixedCerts` turns a passing check into `Blocked`. The kernel runs the check on segments of 300 profiles (`(mixed24.drop a).take k`), and `mixedUpTo_seg` chains the segments; `blocked_of_mixedUpTo` then gives `ProductCheck.H24.mixed24_blocked`. A single evaluation over all 1,452 certificates had peaked at 6,711 MiB (measured on the incremental build: 2,069 MiB for the first 363 and 3,017 MiB for the first 726, so memory grows faster than the segment length).
+
+**Why this is cheaper than §12.12.** §12.12 estimated about 66 million packed products, for multiplying every admissible joint histogram against every centre histogram inside each shape's staged product. Here the sum over joint histograms is formed once per joint block and centre choice, by `jointSum` (66,732 evaluations in all). It yields a bank of distinct packed values, and the staged product then treats that bank as one more factor, with dominance pruning. The generator's cost model puts the 983 mixed shapes at 422,059 units and the joint banks at 6,642,259 units. In the kernel, the six joint-bank modules took 311.6 s and the 29 mixed-shape modules 520.9 s (§13.6).
+
+**Generated modules** (`research/ternary-hamming-burning-12/product-histogram-lean/generate_product.py`, about 6 minutes; the README there documents them):
+
+| Module | Contents |
+|---|---|
+| `TernaryProductBanks24A`–`L` | 47 banks (3,598,757 `pickZ` iterations) |
+| `TernaryProductTable24` | 385 shapes, the 1,452 mixed profiles `mixed24` and `env24`; data only |
+| `TernaryProductShapes24A`–`W` | `ShapeSound` for the 385 shapes |
+| `TernaryProductRows24A`–`K`, `TernaryProductRows24` | the 20,475 certificates in 69 shards; `no_cover_17` |
+| `TernaryProductJointTables24` | tables for the small block sizes 1, 2, 3, 4, 5, 7 |
+| `TernaryProductJointBanks24A`–`F` | the 399 joint banks |
+| `TernaryProductMixedTable24` | the 983 mixed shapes and the certificates `mixedCerts24`; data only |
+| `TernaryProductMixedShapes24A`–`AC` | `MixedSound` for every mixed shape |
+| `TernaryProductMixed24` | the certificate checks in 5 segments of at most 300; `mixed24_blocked` |
+
+`TernaryProductBurning` then proves:
+
+```lean
+theorem remainingLowerBound24 : RemainingLowerBound24 :=
+  ProductCheck.H24.no_cover_17 ProductCheck.H24.mixed24_blocked
+
+theorem burningNumber_24 : BurningNumberIs 24 18 :=
+  burningNumberIs_of_no_cover 24 17 (by decide) (by decide) remainingLowerBound24
+
+theorem sixBurningNumbers : SixBurningNumbers :=
+  ⟨burningNumber_15, burningNumber_18, burningNumber_20, burningNumber_21, burningNumber_23,
+    burningNumber_24⟩
+```
+
+The generator reproduces both instances: rerunning it for n = 21 leaves the n = 21 modules byte for byte unchanged (§13.6).
+
+**PR data used.** The histograms `m` and the field `cut` of `dimension-24/H24-CERT.tsv.gz`. The PR's bounds, its Node replay and its search code are not used.
+
+### 13.5 Definitions and statements as printed by Lean (`Probe296I.lean`)
+
+`Probe296I.lean` (Appendix D) imports `TernaryTokushige7`, `TernaryProductBurning` and `TernaryFourBallLimits` from the fresh build of §13.6. Its `#print` output for the definitions behind the new statements:
+
+```
+def TokushigeProblem.SixBurningNumbers : Prop :=
+BurningNumberIs 15 12 ∧
+  BurningNumberIs 18 14 ∧ BurningNumberIs 20 15 ∧ BurningNumberIs 21 16 ∧ BurningNumberIs 23 17 ∧ BurningNumberIs 24 18
+def TokushigeProblem.BurningNumberIs : Nat → Nat → Prop :=
+fun n b => HasHammingBurningCover n b ∧ ∀ (l : Nat), l < b → ¬HasHammingBurningCover n l
+def TokushigeProblem.RemainingLowerBound24 : Prop :=
+¬HasHammingBurningCover 24 17
+def TwoCentre.Blocked : Nat → Nat → TripleMultiplicity → Prop :=
+fun n L p =>
+  ∀ (a b c : List Digit),
+    a.length = n →
+      b.length = n →
+        c.length = n →
+          TwoCentre.profileOf a b c = p →
+            ∀ (rest : List (List Digit)),
+              rest.length = L - 3 →
+                (∀ (x : List Digit), x ∈ rest → x.length = n) →
+                  ∃ w, w ∈ words n ∧ over (descendingHammingBalls (a :: b :: c :: rest)) w = false
+def ProductMixed.use : TripleKind → ColorCounts → Nat × Nat × Nat :=
+fun K x =>
+  (BlockProduct.comp x (representative K).fst, BlockProduct.comp x (representative K).snd.fst,
+    BlockProduct.comp x (representative K).snd.snd)
+def ProductMixed.fits : Nat × Nat × Nat → Nat × Nat × Nat → Bool :=
+fun u c => decide (u.fst ≤ c.fst) && decide (u.snd.fst ≤ c.snd.fst) && decide (u.snd.snd ≤ c.snd.snd)
+def ProductMixed.jointList : List TripleKind → List Nat → Nat × Nat × Nat → List (List ColorCounts) :=
+fun x x_1 x_2 =>
+  List.brecOn (motive := fun x => List Nat → Nat × Nat × Nat → List (List ColorCounts)) x ProductMixed.jointList._f x_1
+    x_2
+def ProductMixed.jointSum : List TripleKind → List Nat → Nat × Nat × Nat → List (List Nat) → Nat :=
+fun x x_1 x_2 x_3 =>
+  List.brecOn (motive := fun x => List Nat → Nat × Nat × Nat → List (List Nat) → Nat) x ProductMixed.jointSum._f x_1 x_2
+    x_3
+def ProductMixed.JointBankFor : Nat → List TripleKind → List Nat → Nat × Nat × Nat → Nat → List Nat → Prop :=
+fun B ks ps c τ bank =>
+  (∀ (hs : List ColorCounts),
+      PackedConv.Forall2 (fun p h => h ∈ TernaryNumericRows.simplex p) ps hs →
+        ProductMixed.jointP B (ProductMixed.jointList ks ps c) hs ∈ bank) ∧
+    (∀ (q : Nat), q ∈ bank → PackedConv.Valid B τ q) ∧
+      τ = (List.map (fun g => (List.map ProductCheck.tau g).prod) (ProductMixed.jointList ks ps c)).sum
+structure ProductMixed.MixedShape : Type
+number of parameters: 0
+fields:
+  ProductMixed.MixedShape.ms : List ColorCounts
+  ProductMixed.MixedShape.jpos : Nat
+  ProductMixed.MixedShape.ks : List TripleKind
+  ProductMixed.MixedShape.ps : List Nat
+  ProductMixed.MixedShape.caps : Nat × Nat × Nat
+  ProductMixed.MixedShape.bound : List Nat
+constructor:
+  ProductMixed.MixedShape.mk (ms : List ColorCounts) (jpos : Nat) (ks : List TripleKind) (ps : List Nat)
+    (caps : Nat × Nat × Nat) (bound : List Nat) : ProductMixed.MixedShape
+def ProductMixed.MixedBound : Nat → ProductMixed.MixedShape → Prop :=
+fun T0 s =>
+  ∀ (hb hs : List ColorCounts),
+    PackedConv.Forall2 (fun m h => h ∈ TernaryNumericRows.simplex (ProductCheck.size m)) s.ms hb →
+      PackedConv.Forall2 (fun p h => h ∈ TernaryNumericRows.simplex p) s.ps hs →
+        ∀ (i : Nat),
+          i < s.bound.length →
+            (List.map
+                  (fun g =>
+                    PackedConv.tail (T0 + i)
+                      (PackedConv.convNest (List.zipWith BlockDist.distL (s.ms ++ g) (hb ++ hs))))
+                  (ProductMixed.jointList s.ks s.ps s.caps)).sum ≤
+              s.bound.getD i 0
+def ProductMixed.MixedSound : Nat → ProductMixed.MixedShape → Prop :=
+fun T0 s =>
+  ProductMixed.MixedBound T0 s ∧ s.bound.sum < (List.map ProductCheck.tau s.ms).prod * ProductMixed.jointSize s
+def ProductMixed.mixedFitOK : Nat → Nat → ProductMixed.MixedShape → TripleMultiplicity → List TripleKind → Bool :=
+fun n L s p σb =>
+  (σb ++ s.ks).isPerm ProductHist.allKinds &&
+              decide (List.map (ProductHist.kindCount p) σb = List.map ProductCheck.size s.ms) &&
+            decide (List.map (ProductHist.kindCount p) s.ks = s.ps) &&
+          decide
+            ((List.zipWith (fun K x => BlockProduct.comp x (representative K).fst) σb s.ms).sum + s.caps.fst ≤ n - L) &&
+        decide
+          ((List.zipWith (fun K x => BlockProduct.comp x (representative K).snd.fst) σb s.ms).sum + s.caps.snd.fst ≤
+            n - L + 1) &&
+      decide
+        ((List.zipWith (fun K x => BlockProduct.comp x (representative K).snd.snd) σb s.ms).sum + s.caps.snd.snd ≤
+          n - L + 2) &&
+    decide (s.bound.length = L - 3)
+```
+
+`jointList` and `jointSum` are structural recursions on the list of small types, so Lean prints them through `List.brecOn`. Their clauses are in `TernaryProductMixed.lean`. `jointList_nil` and `jointList_cons` state them for `jointList`, and `jointSum_distRow` (below) states what `jointSum` computes.
+
+Its `#check` output covers 26 names: the 22 Lean names cited in the paragraphs of the paper that this lane added or changed, and `remainingLowerBound24`, `sixBurningNumbers_iff_remaining24`, `blocked_of_mixedUpTo` and `TwoCentre.no_cover_of_blocked`. All of them resolve:
+
+```
+burningNumber_24 : BurningNumberIs 24 18
+sixBurningNumbers : SixBurningNumbers
+remainingLowerBound24 : RemainingLowerBound24
+sixBurningNumbers_iff_remaining24 : SixBurningNumbers ↔ RemainingLowerBound24
+ProductCheck.H24.no_cover_17 : (∀ (p : TripleMultiplicity), p ∈ ProductCheck.H24.mixed24 → TwoCentre.Blocked 24 17 p) →
+  ¬HasHammingBurningCover 24 17
+ProductCheck.H24.mixed24_blocked : ∀ (p : TripleMultiplicity), p ∈ ProductCheck.H24.mixed24 → TwoCentre.Blocked 24 17 p
+@ProductMixed.blocked_of_mixedFit : ∀ {n L : Nat},
+  3 ≤ L →
+    L ≤ n →
+      ∀ {s : ProductMixed.MixedShape},
+        ProductMixed.MixedSound (n - L + 4) s →
+          ∀ {p : TripleMultiplicity} {σb : List TripleKind},
+            ProductMixed.mixedFitOK n L s p σb = true → TwoCentre.Blocked n L p
+@ProductMixed.blocked_of_mixedCerts : ∀ {n L : Nat},
+  3 ≤ L →
+    L ≤ n →
+      ∀ {table : List ProductMixed.MixedShape},
+        (∀ (s : ProductMixed.MixedShape), s ∈ table → ProductMixed.MixedSound (n - L + 4) s) →
+          ∀ {profiles : List TripleMultiplicity} {certs : List (List TripleKind × Nat)},
+            ProductMixed.mixedCertsOK n L table profiles certs = true →
+              ∀ (p : TripleMultiplicity), p ∈ profiles → TwoCentre.Blocked n L p
+@ProductMixed.mixedUpTo_seg : ∀ {n L : Nat},
+  3 ≤ L →
+    L ≤ n →
+      ∀ {table : List ProductMixed.MixedShape},
+        (∀ (s : ProductMixed.MixedShape), s ∈ table → ProductMixed.MixedSound (n - L + 4) s) →
+          ∀ {profiles : List TripleMultiplicity} {certs : List (List TripleKind × Nat)} {a k : Nat},
+            ProductMixed.MixedUpTo n L profiles a →
+              ProductMixed.mixedCertsOK n L table (List.take k (List.drop a profiles))
+                    (List.take k (List.drop a certs)) =
+                  true →
+                ProductMixed.MixedUpTo n L profiles (a + k)
+@ProductMixed.blocked_of_mixedUpTo : ∀ {n L : Nat} {profiles : List TripleMultiplicity} {a : Nat},
+  ProductMixed.MixedUpTo n L profiles a →
+    profiles.length ≤ a → ∀ (p : TripleMultiplicity), p ∈ profiles → TwoCentre.Blocked n L p
+@ProductMixed.jointBankFor_of_checks : ∀ {B τ : Nat} {ks : List TripleKind} {ps : List Nat} {c : Nat × Nat × Nat}
+  {bank : List Nat} {tabs : List (List (List Nat))},
+  ks.length = ps.length →
+    PackedConv.Forall2 (fun p tab => tab = List.map (ProductMixed.distRow B p) (TernaryNumericRows.simplex p)) ps tabs →
+      ProductMixed.allChoices (fun rows => bank.contains (ProductMixed.jointSum ks ps c rows)) tabs = true →
+        bank.all (BlockDist.validOK B τ (ps.sum + 1)) = true →
+          ProductMixed.jointSum ks ps c
+                (List.map (fun p => List.map ProductCheck.tau (TernaryNumericRows.simplex p)) ps) =
+              τ →
+            ProductMixed.JointBankFor B ks ps c τ bank
+@ProductMixed.mixedSound_of_banks : ∀ {B T T0 τ : Nat},
+  2 ≤ B →
+    ∀ {s : ProductMixed.MixedShape} {banks : List (List Nat)} {jbank : List Nat},
+      PackedConv.Forall2 (fun m b => BlockDist.BankFor B m (ProductCheck.tau m) b) s.ms banks →
+        ProductMixed.JointBankFor B s.ks s.ps s.caps τ jbank →
+          (∀ (m : ColorCounts), m ∈ s.ms → 1 ≤ ProductCheck.tau m) →
+            1 ≤ τ →
+              (List.map ProductCheck.tau s.ms).prod * τ < B - 1 →
+                T0 + s.bound.length ≤ T + 1 →
+                  PackedConv.shapeOK B T T0 (List.take s.jpos banks ++ jbank :: List.drop s.jpos banks) s.bound = true →
+                    s.bound.sum < (List.map ProductCheck.tau s.ms).prod * τ → ProductMixed.MixedSound T0 s
+@ProductMixed.table_eq : ∀ {B p : Nat} {tab : List (List Nat)},
+  ProductMixed.TableRowsUpTo B p tab (TernaryNumericRows.simplex p).length →
+    tab.length = (TernaryNumericRows.simplex p).length →
+      tab = List.map (ProductMixed.distRow B p) (TernaryNumericRows.simplex p)
+@ProductMixed.jointSum_distRow : ∀ {B : Nat} {ks : List TripleKind} {ps : List Nat} {hs : List ColorCounts}
+  (c : Nat × Nat × Nat),
+  ks.length = ps.length →
+    ps.length = hs.length →
+      ProductMixed.jointSum ks ps c (List.zipWith (ProductMixed.distRow B) ps hs) =
+        ProductMixed.jointP B (ProductMixed.jointList ks ps c) hs
+@ProductHist.blocked_of_testSet : ∀ {n L : Nat},
+  3 ≤ L →
+    L ≤ n →
+      ∀ {p : TripleMultiplicity} (S : List Digit → List Digit → List Digit → List Digit → Bool) (bound : Nat → Nat),
+        (∀ (a b c : List Digit),
+            a.length = n →
+              b.length = n →
+                c.length = n →
+                  TwoCentre.profileOf a b c = p →
+                    ∀ (w : List Digit),
+                      w ∈ words n →
+                        S a b c w = true →
+                          BlockDist.agreeW a w ≤ n - L ∧
+                            BlockDist.agreeW b w ≤ n - L + 1 ∧ BlockDist.agreeW c w ≤ n - L + 2) →
+          (∀ (a b c : List Digit),
+              a.length = n →
+                b.length = n →
+                  c.length = n →
+                    TwoCentre.profileOf a b c = p →
+                      ∀ (x : List Digit),
+                        x.length = n →
+                          ∀ (i : Nat),
+                            i < L - 3 →
+                              count (fun w => S a b c w && inHammingBall x (L - 4 - i) w) (words n) ≤ bound i) →
+            (∀ (a b c : List Digit),
+                a.length = n →
+                  b.length = n →
+                    c.length = n →
+                      TwoCentre.profileOf a b c = p → HammingCover.sumTo bound (L - 3) < count (S a b c) (words n)) →
+              TwoCentre.Blocked n L p
+FourBall.fineBoundFails_24 : FourBall.FineBoundFails 24 17
+TwoCentre.no_cover_of_blocked : ∀ (n L : Nat),
+  3 ≤ L →
+    (∀ (x a b c d : Nat), x + a + b + c + d = n → TwoCentre.Blocked n L (x, a, b, c, d)) → ¬HasHammingBurningCover n L
+statement7_accepted : ∀ (u : Fin 22 → Word),
+  (∀ (j : Fin 22), List.length (u j) = 22) →
+    shapeOf (profile (u 0) (u 1) (u 2)) ∈ acceptedShapes7 →
+      ∃ w, List.length w = 22 ∧ ∀ (j : Fin 22), g3 22 (u j) w < 3 * (↑j + 1)
+statement7_iff_remaining : Statement 7 ↔ Remaining7
+Remaining7 : Prop
+PackedWindows.windowsOK : Nat →
+  Nat → (Nat → List (Nat × Nat)) → List (Nat × List Nat) → List PackedWindows.Step → List ((Nat × Nat) × Nat) → Bool
+@PackedWindows.runW_sound : ∀ {B : Nat} {conds : Nat → List (Nat × Nat)},
+  2 ≤ B →
+    PackedWindows.Closed conds →
+      ∀ (banks : List (Nat × List Nat)) (steps : List PackedWindows.Step) (τs items out : List Nat) (seen : Nat → Prop)
+        (σ : Nat),
+        PackedConv.Forall2 (fun sb τ => ∀ (q : Nat), q ∈ sb.snd → PackedWindows.ValidLen B τ (sb.fst + 1) q) banks τs →
+          (∀ (τ : Nat), τ ∈ τs → 1 ≤ τ) →
+            σ * τs.prod < B - 1 →
+              (∀ (x : Nat), seen x → PackedConv.Valid B σ x) →
+                (∀ (y : Nat), y ∈ items → PackedConv.Valid B σ y) →
+                  (∀ (x : Nat),
+                      seen x → ∃ y, y ∈ items ∧ PackedWindows.domW B (conds (PackedWindows.degSum banks)) x y = true) →
+                    PackedWindows.runW B conds items banks steps = some out →
+                      (∀ (y : Nat), y ∈ out → PackedConv.Valid B (σ * τs.prod) y) ∧
+                        ∀ (x : Nat),
+                          seen x →
+                            ∀ (z : Nat),
+                              PackedWindows.IsProd (List.map Prod.snd banks) z →
+                                ∃ y, y ∈ out ∧ PackedWindows.domW B (conds 0) (z * x) y = true
+@PackedWindows.coverOK_sound : ∀ {dom : Nat → Nat → Bool} {D : Nat} {look : Nat → Option Nat} (m w : Nat)
+  (items : List Nat),
+  PackedWindows.coverOK dom D look m w items = true →
+    ∀ (x : Nat), x ∈ items → x ∈ PackedWindows.maskFilter m items ∨ ∃ j y, look j = some y ∧ dom x y = true
+@PackedWindows.domW_mul : ∀ {B τ σ len q y z R s : Nat} {conds : Nat → List (Nat × Nat)},
+  2 ≤ B →
+    PackedWindows.Closed conds →
+      σ < B - 1 →
+        τ * σ < B - 1 →
+          len ≤ s + 1 →
+            PackedWindows.ValidLen B τ len q →
+              PackedConv.Valid B σ y →
+                PackedConv.Valid B σ z →
+                  PackedWindows.domW B (conds (R + s)) y z = true →
+                    PackedWindows.domW B (conds R) (q * y) (q * z) = true
+@PackedWindows.tail_pair_conv_le : ∀ {D D' : List Nat} (P : List Nat) (a b : Nat),
+  (∀ (p : Nat),
+      p < P.length →
+        PackedConv.tail (b - p) D + PackedConv.tail (a - p) D' ≤
+          PackedConv.tail (b - p) D' + PackedConv.tail (a - p) D) →
+    PackedConv.tail b (PackedConv.conv P D) + PackedConv.tail a (PackedConv.conv P D') ≤
+      PackedConv.tail b (PackedConv.conv P D') + PackedConv.tail a (PackedConv.conv P D)
+OneCenterBudget.small_residual_le5 : ∀ (k : Nat),
+  k ≤ 5 →
+    ∀ (centers : Nat → Word),
+      (∀ (i : Nat), List.length (centers i) = 3 * k + 1) →
+        ∃ w,
+          List.length w = 3 * k + 1 ∧
+            ∀ (i : Nat), 1 ≤ i → OneCenterBudget.good k i (wordCounts (differenceWord (centers i) w)) = true
+```
+
+### 13.6 Fresh build at `4359dccba`
+
+**Isolation.**
+- Same method and driver as §3, §11.5 and §12.8: `build.py`. Only its merge-base constant changed, to `BASE = "1847c25b394305c49cf67ace948d215a6e824417"`, the merge-base with master after the merge of §13.2.
+- Run at commit `4359dccba`, with only `.tex`/`.md` files modified in the working tree (`git diff --quiet 4359dccba -- lean/` exits 0).
+- Output directory: the new empty `OUT=/tmp/claude-1000/s/175668499768/scratchpad/f10/out`.
+- Targets: every `.lean` file changed against the merge-base `1847c25b3`. That is the 213 modules of the PR and the three formalization lanes, plus the umbrella (214 targets).
+- The umbrella also imports 7 pre-existing modules from master, which are compiled as dependencies. Six use Mathlib (`Girth5Floor3v`, `Girth5Extremal`, `Girth5Floor3vRegression`, `SidonSat184`, `SidonSat184Census`, `ErdosGyarfasNearGirth`); `ErdosGyarfasFiniteTurns` imports only `Lean`.
+- Total: 221 compilations, one at a time, each under `MemoryMax=24G`.
+
+**Command.** Identical to §12.8 except for `OUT`:
+
+```
+$ python3 -I build.py /home/derekblair/projects/math/math-proofs/worktrees/math-verify-296 <OUT> <LOGS>
+```
+
+**Result.** The driver printed `ALL_OK 221 modules in 4226.9s` and exited 0. Every `lean` exit status was 0, and no log contains `: error`.
+- The 116 modules of this lane took 2,961.4 s with 0 warnings. Their largest peak RSS was 3,587 MiB, for `TernaryProductMixed24` (it was 6,720 MiB before the certificate check was split into segments, §13.4).
+  - The 94 new modules took 2,304.7 s and the 22 changed ones 656.7 s.
+  - The 87 new modules of Theorem h24 took 1,987.3 s. Of these, the 48 of the reduction (`040e79fba`) took 1,119.2 s and the 39 of the mixed test 868.1 s.
+  - The 23 modules of `Statement 7` that this lane added or changed took 964.5 s.
+  - The slowest were `TernaryProductBanks24L` (74.8 s), `TernaryTokushige7BankChecksA` (72.3 s) and `TernaryProductJointBanks24A` (71.5 s).
+- The largest peak overall was 7,181 MiB, for the pre-existing Mathlib-importing `Girth5Floor3v`.
+- All 201 warnings are in modules this lane did not touch: 68 in the PR's modules and 133 in `Girth5Floor3v`.
+
+The `leanchecker` columns are filled for the 116 modules replayed in §13.9.
+
+| # | Module | origin | lean exit | compile s | peak MiB | warnings | leanchecker exit | replay s |
+|---|---|---|---|---|---|---|---|---|
+| 1 | TernaryInitialBands | PR | 0 | 40.4 | 2425 | 3 | — | — |
+| 2 | HammingBurningCoverMass | PR | 0 | 13.7 | 1707 | 6 | — | — |
+| 3 | TernaryPairConvolution | PR | 0 | 0.6 | 1599 | 2 | — | — |
+| 4 | TernaryPairConvolutionCover | PR | 0 | 0.6 | 1578 | 0 | — | — |
+| 5 | TernaryContingency | PR | 0 | 0.9 | 1636 | 8 | — | — |
+| 6 | FullSignatureResidual | PR | 0 | 0.7 | 1620 | 5 | — | — |
+| 7 | TernaryMultinomial | PR | 0 | 0.8 | 1613 | 6 | — | — |
+| 8 | TernaryContingencyNumeric | PR | 0 | 0.7 | 1604 | 0 | — | — |
+| 9 | TernaryForcedRows | PR | 0 | 0.7 | 1604 | 4 | — | — |
+| 10 | TernaryCartesianBudget | PR | 0 | 0.6 | 1605 | 0 | — | — |
+| 11 | TernaryOneCenterBudget | PR | 0 | 0.8 | 1604 | 2 | — | — |
+| 12 | FullSignatureResidualAdapter | PR | 0 | 0.5 | 1589 | 0 | — | — |
+| 13 | TernarySmallResidual | PR | 0 | 4.9 | 2526 | 2 | — | — |
+| 14 | TernarySmallResidual4 | PR | 0 | 23.6 | 4012 | 3 | — | — |
+| 15 | TernarySmallResidual5 | PR | 0 | 29.8 | 2383 | 0 | — | — |
+| 16 | FullSignatureResidualBounded | PR | 0 | 0.6 | 1596 | 0 | — | — |
+| 17 | HammingBurningAnchors | PR | 0 | 51.7 | 4064 | 0 | — | — |
+| 18 | HammingBurningCaseReduction | PR | 0 | 1.3 | 1644 | 5 | — | — |
+| 19 | HammingBurningNumerical | PR | 0 | 9.4 | 2514 | 0 | — | — |
+| 20 | HammingBurningCertificates | PR | 0 | 3.4 | 1741 | 19 | — | — |
+| 21 | HammingBurningExact12 | PR | 0 | 3.0 | 1658 | 3 | — | — |
+| 22 | HammingBurningExact25 | PR | 0 | 1.0 | 1643 | 0 | — | — |
+| 23 | TernaryBandDisjoint | PR | 0 | 0.7 | 781 | 0 | — | — |
+| 24 | TernaryBandMarginals | PR | 0 | 0.5 | 786 | 0 | — | — |
+| 25 | TernaryPackedConvolution | math-formalize2-296 | 0 | 0.9 | 1636 | 0 | — | — |
+| 26 | TernaryBlockDistribution | math-formalize2-296 | 0 | 1.2 | 1635 | 0 | — | — |
+| 27 | TernaryBlockProduct | math-formalize2-296 | 0 | 1.0 | 1643 | 0 | — | — |
+| 28 | TernaryColumnGrouping | PR | 0 | 0.7 | 1598 | 0 | — | — |
+| 29 | TernaryPackedBox | math-formalize-296 | 0 | 0.9 | 1634 | 0 | — | — |
+| 30 | TernaryFourBallReduction | math-formalize-296, changed by math-formalize2-296 | 0 | 4.9 | 2232 | 0 | — | — |
+| 31 | TernaryFourBallCheck | math-formalize-296 | 0 | 0.8 | 1615 | 0 | — | — |
+| 32 | TernaryFourBallRows20A | math-formalize-296 | 0 | 34.0 | 2627 | 0 | — | — |
+| 33 | TernaryFourBallRows20B | math-formalize-296 | 0 | 27.3 | 2572 | 0 | — | — |
+| 34 | TernaryFourBallRows20 | math-formalize-296 | 0 | 1.3 | 1765 | 0 | — | — |
+| 35 | TernaryFourBallRows23A | math-formalize-296 | 0 | 46.5 | 2794 | 0 | — | — |
+| 36 | TernaryFourBallRows23B | math-formalize-296 | 0 | 36.9 | 2659 | 0 | — | — |
+| 37 | TernaryFourBallRows23C | math-formalize-296 | 0 | 54.6 | 2911 | 0 | — | — |
+| 38 | TernaryFourBallRows23D | math-formalize-296 | 0 | 47.0 | 2828 | 0 | — | — |
+| 39 | TernaryFourBallRows23E | math-formalize-296 | 0 | 35.4 | 2390 | 0 | — | — |
+| 40 | TernaryFourBallRows23 | math-formalize-296 | 0 | 1.5 | 1871 | 0 | — | — |
+| 41 | TernaryTokushigeProblem | math-formalize-296 | 0 | 0.9 | 1640 | 0 | — | — |
+| 42 | TernaryFourBallBurning | math-formalize-296 | 0 | 0.5 | 1595 | 0 | — | — |
+| 43 | TernaryFourBallLimits | math-formalize-296 | 0 | 2.8 | 1880 | 0 | — | — |
+| 44 | TernaryPackedWindows | math-formalize2-296 | 0 | 1.2 | 1666 | 0 | — | — |
+| 45 | TernaryTwoCentreReduction | math-formalize2-296 | 0 | 1.9 | 1665 | 0 | — | — |
+| 46 | TernaryProfileBlocked | math-formalize2-296, changed by this lane | 0 | 0.9 | 1636 | 0 | 0 | 1.4 |
+| 47 | TernaryProductHistogram | math-formalize2-296, changed by this lane | 0 | 1.1 | 1699 | 0 | 0 | 1.4 |
+| 48 | TernaryTwoCentreCheck | math-formalize2-296 | 0 | 0.8 | 1627 | 0 | — | — |
+| 49 | TernaryProductCheck | math-formalize2-296, changed by this lane | 0 | 0.9 | 1656 | 0 | 0 | 1.3 |
+| 50 | TernaryProductBanks21A | math-formalize2-296 | 0 | 38.2 | 3009 | 0 | — | — |
+| 51 | TernaryProductBanks21B | math-formalize2-296 | 0 | 30.0 | 2887 | 0 | — | — |
+| 52 | TernaryProductBanks21C | math-formalize2-296 | 0 | 30.7 | 2729 | 0 | — | — |
+| 53 | TernaryProductBanks21D | math-formalize2-296 | 0 | 16.6 | 2651 | 0 | — | — |
+| 54 | TernaryProductBanks21E | math-formalize2-296 | 0 | 21.9 | 2767 | 0 | — | — |
+| 55 | TernaryProductBanks21F | math-formalize2-296 | 0 | 27.6 | 2706 | 0 | — | — |
+| 56 | TernaryProductBanks21G | math-formalize2-296 | 0 | 37.8 | 2688 | 0 | — | — |
+| 57 | TernaryProductBanks24A | this lane | 0 | 42.1 | 3043 | 0 | 0 | 40.8 |
+| 58 | TernaryProductBanks24B | this lane | 0 | 38.1 | 2918 | 0 | 0 | 38.7 |
+| 59 | TernaryProductBanks24C | this lane | 0 | 31.5 | 2729 | 0 | 0 | 32.2 |
+| 60 | TernaryProductBanks24D | this lane | 0 | 16.8 | 2651 | 0 | 0 | 16.9 |
+| 61 | TernaryProductBanks24E | this lane | 0 | 22.0 | 2770 | 0 | 0 | 22.3 |
+| 62 | TernaryProductBanks24F | this lane | 0 | 27.4 | 2705 | 0 | 0 | 29.4 |
+| 63 | TernaryProductBanks24G | this lane | 0 | 27.6 | 2698 | 0 | 0 | 29.0 |
+| 64 | TernaryProductBanks24H | this lane | 0 | 37.8 | 2691 | 0 | 0 | 37.7 |
+| 65 | TernaryProductBanks24I | this lane | 0 | 34.7 | 2677 | 0 | 0 | 34.7 |
+| 66 | TernaryProductBanks24J | this lane | 0 | 47.0 | 2892 | 0 | 0 | 45.3 |
+| 67 | TernaryProductBanks24K | this lane | 0 | 56.8 | 3022 | 0 | 0 | 55.5 |
+| 68 | TernaryProductBanks24L | this lane | 0 | 74.8 | 2804 | 0 | 0 | 72.1 |
+| 69 | TernaryProductTable21 | math-formalize2-296, changed by this lane | 0 | 1.6 | 1699 | 0 | 0 | 1.1 |
+| 70 | TernaryProductShapes21A | math-formalize2-296 | 0 | 15.9 | 1986 | 0 | — | — |
+| 71 | TernaryProductShapes21B | math-formalize2-296 | 0 | 15.3 | 1928 | 0 | — | — |
+| 72 | TernaryProductShapes21C | math-formalize2-296 | 0 | 15.3 | 1965 | 0 | — | — |
+| 73 | TernaryProductShapes21D | math-formalize2-296 | 0 | 14.9 | 1915 | 0 | — | — |
+| 74 | TernaryProductShapes21E | math-formalize2-296 | 0 | 18.9 | 2160 | 0 | — | — |
+| 75 | TernaryProductShapes21F | math-formalize2-296 | 0 | 16.8 | 2070 | 0 | — | — |
+| 76 | TernaryProductShapes21G | math-formalize2-296 | 0 | 19.2 | 1942 | 0 | — | — |
+| 77 | TernaryProductShapes21H | math-formalize2-296 | 0 | 11.9 | 1866 | 0 | — | — |
+| 78 | TernaryProductRows21A | math-formalize2-296 | 0 | 7.2 | 2009 | 0 | — | — |
+| 79 | TernaryProductRows21B | math-formalize2-296 | 0 | 8.9 | 2819 | 0 | — | — |
+| 80 | TernaryProductRows21C | math-formalize2-296 | 0 | 9.6 | 3117 | 0 | — | — |
+| 81 | TernaryProductRows21D | math-formalize2-296 | 0 | 8.7 | 2885 | 0 | — | — |
+| 82 | TernaryProductRows21E | math-formalize2-296 | 0 | 7.2 | 2610 | 0 | — | — |
+| 83 | TernaryProductRows21F | math-formalize2-296 | 0 | 9.9 | 2963 | 0 | — | — |
+| 84 | TernaryProductRows21G | math-formalize2-296 | 0 | 7.7 | 2614 | 0 | — | — |
+| 85 | TernaryProductRows21H | math-formalize2-296 | 0 | 7.4 | 2502 | 0 | — | — |
+| 86 | TernaryProductRows21I | math-formalize2-296 | 0 | 7.6 | 2609 | 0 | — | — |
+| 87 | TernaryProductRows21J | math-formalize2-296 | 0 | 6.5 | 2370 | 0 | — | — |
+| 88 | TernaryProductRows21K | math-formalize2-296 | 0 | 8.8 | 2982 | 0 | — | — |
+| 89 | TernaryProductRows21L | math-formalize2-296 | 0 | 9.3 | 2870 | 0 | — | — |
+| 90 | TernaryProductRows21M | math-formalize2-296 | 0 | 9.8 | 2950 | 0 | — | — |
+| 91 | TernaryProductRows21N | math-formalize2-296 | 0 | 7.5 | 2519 | 0 | — | — |
+| 92 | TernaryProductRows21O | math-formalize2-296 | 0 | 7.6 | 2503 | 0 | — | — |
+| 93 | TernaryProductRows21P | math-formalize2-296 | 0 | 7.4 | 2181 | 0 | — | — |
+| 94 | TernaryProductRows21Q | math-formalize2-296 | 0 | 8.0 | 2633 | 0 | — | — |
+| 95 | TernaryProductRows21R | math-formalize2-296 | 0 | 8.4 | 2526 | 0 | — | — |
+| 96 | TernaryProductRows21S | math-formalize2-296 | 0 | 8.1 | 2471 | 0 | — | — |
+| 97 | TernaryProductRows21T | math-formalize2-296 | 0 | 9.1 | 2766 | 0 | — | — |
+| 98 | TernaryProductRows21U | math-formalize2-296 | 0 | 7.0 | 2250 | 0 | — | — |
+| 99 | TernaryProductRows21 | math-formalize2-296, changed by this lane | 0 | 4.6 | 2770 | 0 | 0 | 5.0 |
+| 100 | TernaryProductTable24 | this lane | 0 | 4.4 | 1961 | 0 | 0 | 1.1 |
+| 101 | TernaryProductShapes24A | this lane | 0 | 24.9 | 2098 | 0 | 0 | 22.7 |
+| 102 | TernaryProductShapes24B | this lane | 0 | 20.5 | 2017 | 0 | 0 | 18.5 |
+| 103 | TernaryProductShapes24C | this lane | 0 | 20.9 | 2312 | 0 | 0 | 18.8 |
+| 104 | TernaryProductShapes24D | this lane | 0 | 20.6 | 2197 | 0 | 0 | 18.6 |
+| 105 | TernaryProductShapes24E | this lane | 0 | 19.3 | 2002 | 0 | 0 | 17.2 |
+| 106 | TernaryProductShapes24F | this lane | 0 | 19.2 | 2304 | 0 | 0 | 16.8 |
+| 107 | TernaryProductShapes24G | this lane | 0 | 24.2 | 2621 | 0 | 0 | 22.4 |
+| 108 | TernaryProductShapes24H | this lane | 0 | 19.6 | 2607 | 0 | 0 | 18.3 |
+| 109 | TernaryProductShapes24I | this lane | 0 | 22.0 | 2196 | 0 | 0 | 20.0 |
+| 110 | TernaryProductShapes24J | this lane | 0 | 21.4 | 2541 | 0 | 0 | 17.2 |
+| 111 | TernaryProductShapes24K | this lane | 0 | 27.6 | 2536 | 0 | 0 | 21.5 |
+| 112 | TernaryProductShapes24L | this lane | 0 | 20.8 | 2311 | 0 | 0 | 16.4 |
+| 113 | TernaryProductShapes24M | this lane | 0 | 23.6 | 2271 | 0 | 0 | 19.6 |
+| 114 | TernaryProductShapes24N | this lane | 0 | 24.4 | 2206 | 0 | 0 | 20.2 |
+| 115 | TernaryProductShapes24O | this lane | 0 | 24.5 | 2533 | 0 | 0 | 15.6 |
+| 116 | TernaryProductShapes24P | this lane | 0 | 32.9 | 2236 | 0 | 0 | 21.8 |
+| 117 | TernaryProductShapes24Q | this lane | 0 | 29.0 | 2004 | 0 | 0 | 19.1 |
+| 118 | TernaryProductShapes24R | this lane | 0 | 22.5 | 2766 | 0 | 0 | 17.9 |
+| 119 | TernaryProductShapes24S | this lane | 0 | 29.1 | 2271 | 0 | 0 | 23.0 |
+| 120 | TernaryProductShapes24T | this lane | 0 | 21.3 | 2077 | 0 | 0 | 16.5 |
+| 121 | TernaryProductShapes24U | this lane | 0 | 22.2 | 2286 | 0 | 0 | 18.3 |
+| 122 | TernaryProductShapes24V | this lane | 0 | 26.6 | 2000 | 0 | 0 | 21.9 |
+| 123 | TernaryProductShapes24W | this lane | 0 | 3.6 | 1721 | 0 | 0 | 3.5 |
+| 124 | TernaryProductRows24A | this lane | 0 | 12.5 | 2131 | 0 | 0 | 6.7 |
+| 125 | TernaryProductRows24B | this lane | 0 | 9.1 | 2059 | 0 | 0 | 6.0 |
+| 126 | TernaryProductRows24C | this lane | 0 | 8.9 | 2202 | 0 | 0 | 6.6 |
+| 127 | TernaryProductRows24D | this lane | 0 | 12.8 | 2881 | 0 | 0 | 9.6 |
+| 128 | TernaryProductRows24E | this lane | 0 | 15.8 | 2466 | 0 | 0 | 9.3 |
+| 129 | TernaryProductRows24F | this lane | 0 | 10.9 | 2041 | 0 | 0 | 6.5 |
+| 130 | TernaryProductRows24G | this lane | 0 | 14.2 | 2907 | 0 | 0 | 10.2 |
+| 131 | TernaryProductRows24H | this lane | 0 | 13.5 | 2695 | 0 | 0 | 10.0 |
+| 132 | TernaryProductRows24I | this lane | 0 | 10.6 | 2211 | 0 | 0 | 7.1 |
+| 133 | TernaryProductRows24J | this lane | 0 | 16.0 | 2694 | 0 | 0 | 11.2 |
+| 134 | TernaryProductRows24K | this lane | 0 | 11.5 | 2241 | 0 | 0 | 8.2 |
+| 135 | TernaryProductRows24 | this lane | 0 | 1.7 | 1830 | 0 | 0 | 1.8 |
+| 136 | TernaryProductMixed | this lane | 0 | 1.5 | 1714 | 0 | 0 | 1.3 |
+| 137 | TernaryProductMixedTable24 | this lane | 0 | 8.8 | 2170 | 0 | 0 | 1.2 |
+| 138 | TernaryProductJointTables24 | this lane | 0 | 9.5 | 2596 | 0 | 0 | 8.1 |
+| 139 | TernaryProductJointBanks24A | this lane | 0 | 71.5 | 2645 | 0 | 0 | 48.0 |
+| 140 | TernaryProductMixedShapes24A | this lane | 0 | 19.6 | 1941 | 0 | 0 | 14.8 |
+| 141 | TernaryProductMixedShapes24B | this lane | 0 | 23.0 | 2135 | 0 | 0 | 16.9 |
+| 142 | TernaryProductMixedShapes24C | this lane | 0 | 19.6 | 1851 | 0 | 0 | 15.9 |
+| 143 | TernaryProductMixedShapes24D | this lane | 0 | 22.0 | 1977 | 0 | 0 | 17.9 |
+| 144 | TernaryProductMixedShapes24E | this lane | 0 | 18.6 | 1848 | 0 | 0 | 15.4 |
+| 145 | TernaryProductMixedShapes24F | this lane | 0 | 18.0 | 1967 | 0 | 0 | 16.8 |
+| 146 | TernaryProductMixedShapes24G | this lane | 0 | 17.9 | 1901 | 0 | 0 | 17.1 |
+| 147 | TernaryProductMixedShapes24H | this lane | 0 | 19.4 | 1944 | 0 | 0 | 18.5 |
+| 148 | TernaryProductMixedShapes24I | this lane | 0 | 15.4 | 1847 | 0 | 0 | 15.2 |
+| 149 | TernaryProductMixedShapes24J | this lane | 0 | 17.8 | 1982 | 0 | 0 | 16.5 |
+| 150 | TernaryProductMixedShapes24K | this lane | 0 | 16.7 | 2089 | 0 | 0 | 15.7 |
+| 151 | TernaryProductMixedShapes24L | this lane | 0 | 18.1 | 2008 | 0 | 0 | 16.6 |
+| 152 | TernaryProductMixedShapes24M | this lane | 0 | 17.6 | 2043 | 0 | 0 | 16.8 |
+| 153 | TernaryProductJointBanks24B | this lane | 0 | 59.3 | 2416 | 0 | 0 | 52.2 |
+| 154 | TernaryProductMixedShapes24N | this lane | 0 | 16.2 | 1915 | 0 | 0 | 15.2 |
+| 155 | TernaryProductMixedShapes24O | this lane | 0 | 16.2 | 1983 | 0 | 0 | 15.3 |
+| 156 | TernaryProductMixedShapes24P | this lane | 0 | 15.5 | 1957 | 0 | 0 | 14.4 |
+| 157 | TernaryProductMixedShapes24Q | this lane | 0 | 12.4 | 1941 | 0 | 0 | 12.3 |
+| 158 | TernaryProductMixedShapes24R | this lane | 0 | 14.7 | 1964 | 0 | 0 | 13.7 |
+| 159 | TernaryProductMixedShapes24S | this lane | 0 | 16.8 | 2138 | 0 | 0 | 16.3 |
+| 160 | TernaryProductJointBanks24C | this lane | 0 | 49.1 | 2741 | 0 | 0 | 42.5 |
+| 161 | TernaryProductMixedShapes24T | this lane | 0 | 18.1 | 2000 | 0 | 0 | 17.1 |
+| 162 | TernaryProductMixedShapes24U | this lane | 0 | 19.6 | 2047 | 0 | 0 | 18.4 |
+| 163 | TernaryProductMixedShapes24V | this lane | 0 | 19.5 | 1971 | 0 | 0 | 18.8 |
+| 164 | TernaryProductMixedShapes24W | this lane | 0 | 18.7 | 2142 | 0 | 0 | 18.3 |
+| 165 | TernaryProductJointBanks24D | this lane | 0 | 48.6 | 3358 | 0 | 0 | 44.4 |
+| 166 | TernaryProductJointBanks24E | this lane | 0 | 50.1 | 3049 | 0 | 0 | 45.4 |
+| 167 | TernaryProductMixedShapes24X | this lane | 0 | 23.8 | 2094 | 0 | 0 | 23.7 |
+| 168 | TernaryProductMixedShapes24Y | this lane | 0 | 20.1 | 1991 | 0 | 0 | 19.5 |
+| 169 | TernaryProductMixedShapes24Z | this lane | 0 | 18.4 | 2120 | 0 | 0 | 17.6 |
+| 170 | TernaryProductJointBanks24F | this lane | 0 | 33.0 | 2982 | 0 | 0 | 30.6 |
+| 171 | TernaryProductMixedShapes24AA | this lane | 0 | 19.0 | 2376 | 0 | 0 | 18.8 |
+| 172 | TernaryProductMixedShapes24AB | this lane | 0 | 16.1 | 2051 | 0 | 0 | 15.4 |
+| 173 | TernaryProductMixedShapes24AC | this lane | 0 | 12.1 | 2051 | 0 | 0 | 12.1 |
+| 174 | TernaryProductMixed24 | this lane | 0 | 15.8 | 3587 | 0 | 0 | 16.4 |
+| 175 | TernaryTwoCentreRows15A | math-formalize2-296 | 0 | 14.5 | 2522 | 0 | — | — |
+| 176 | TernaryTwoCentreRows15 | math-formalize2-296 | 0 | 1.1 | 1665 | 0 | — | — |
+| 177 | TernaryTwoCentreRows18A | math-formalize2-296 | 0 | 16.2 | 2681 | 0 | — | — |
+| 178 | TernaryTwoCentreRows18B | math-formalize2-296 | 0 | 12.9 | 2581 | 0 | — | — |
+| 179 | TernaryTwoCentreRows18C | math-formalize2-296 | 0 | 17.0 | 2559 | 0 | — | — |
+| 180 | TernaryTwoCentreRows18D | math-formalize2-296 | 0 | 15.2 | 2436 | 0 | — | — |
+| 181 | TernaryTwoCentreRows18E | math-formalize2-296 | 0 | 12.7 | 2488 | 0 | — | — |
+| 182 | TernaryTwoCentreRows18F | math-formalize2-296 | 0 | 16.6 | 2912 | 0 | — | — |
+| 183 | TernaryTwoCentreRows18G | math-formalize2-296 | 0 | 12.8 | 2510 | 0 | — | — |
+| 184 | TernaryTwoCentreRows18H | math-formalize2-296 | 0 | 15.5 | 2531 | 0 | — | — |
+| 185 | TernaryTwoCentreRows18I | math-formalize2-296 | 0 | 19.0 | 2794 | 0 | — | — |
+| 186 | TernaryTwoCentreRows18J | math-formalize2-296 | 0 | 9.0 | 2303 | 0 | — | — |
+| 187 | TernaryTwoCentreRows18 | math-formalize2-296 | 0 | 1.6 | 1708 | 0 | — | — |
+| 188 | TernaryTwoCentreBurning | math-formalize2-296 | 0 | 0.5 | 1597 | 0 | — | — |
+| 189 | TernaryProductBurning | math-formalize2-296, changed by this lane | 0 | 0.5 | 1649 | 0 | 0 | 1.2 |
+| 190 | TernaryTokushigeProduct | math-formalize2-296 | 0 | 1.0 | 1664 | 0 | — | — |
+| 191 | TernaryTokushige7Check | math-formalize2-296, changed by this lane | 0 | 1.3 | 1667 | 0 | 0 | 1.3 |
+| 192 | TernaryTokushige7Banks | math-formalize2-296, changed by this lane | 0 | 0.8 | 1626 | 0 | 0 | 1.1 |
+| 193 | TernaryTokushige7ShapesA | math-formalize2-296, changed by this lane | 0 | 49.8 | 2433 | 0 | 0 | 48.3 |
+| 194 | TernaryTokushige7ShapesB | math-formalize2-296, changed by this lane | 0 | 44.7 | 2725 | 0 | 0 | 43.6 |
+| 195 | TernaryTokushige7ShapesC | math-formalize2-296, changed by this lane | 0 | 53.3 | 3173 | 0 | 0 | 52.4 |
+| 196 | TernaryTokushige7ShapesD | math-formalize2-296, changed by this lane | 0 | 42.3 | 3076 | 0 | 0 | 41.9 |
+| 197 | TernaryTokushige7ShapesE | math-formalize2-296, changed by this lane | 0 | 49.5 | 2437 | 0 | 0 | 45.5 |
+| 198 | TernaryTokushige7ShapesF | math-formalize2-296, changed by this lane | 0 | 52.5 | 2985 | 0 | 0 | 46.5 |
+| 199 | TernaryTokushige7ShapesG | math-formalize2-296, changed by this lane | 0 | 55.5 | 3058 | 0 | 0 | 46.4 |
+| 200 | TernaryTokushige7ShapesH | math-formalize2-296, changed by this lane | 0 | 56.1 | 2637 | 0 | 0 | 46.0 |
+| 201 | TernaryTokushige7ShapesI | math-formalize2-296, changed by this lane | 0 | 52.9 | 2788 | 0 | 0 | 46.7 |
+| 202 | TernaryTokushige7ShapesJ | math-formalize2-296, changed by this lane | 0 | 50.4 | 3164 | 0 | 0 | 48.8 |
+| 203 | TernaryTokushige7Accepted | math-formalize2-296, changed by this lane | 0 | 0.9 | 1660 | 0 | 0 | 1.2 |
+| 204 | TernaryTokushige7BankChecksA | math-formalize2-296, changed by this lane | 0 | 72.3 | 3027 | 0 | 0 | 69.5 |
+| 205 | TernaryTokushige7BankChecksB | math-formalize2-296, changed by this lane | 0 | 64.2 | 2772 | 0 | 0 | 62.6 |
+| 206 | TernaryTokushige7BankChecksC | this lane | 0 | 64.1 | 2821 | 0 | 0 | 62.9 |
+| 207 | TernaryTokushige7BankChecksD | this lane | 0 | 55.7 | 2718 | 0 | 0 | 54.5 |
+| 208 | TernaryTokushige7BankChecksE | this lane | 0 | 61.8 | 2705 | 0 | 0 | 63.5 |
+| 209 | TernaryTokushige7BankChecksF | this lane | 0 | 44.7 | 2889 | 0 | 0 | 44.8 |
+| 210 | TernaryTokushige7BankChecksG | this lane | 0 | 44.7 | 2913 | 0 | 0 | 44.0 |
+| 211 | TernaryTokushige7BankChecksH | this lane | 0 | 45.8 | 2911 | 0 | 0 | 45.0 |
+| 212 | TernaryTokushige7BankFacts | this lane | 0 | 0.6 | 1617 | 0 | 0 | 1.2 |
+| 213 | TernaryTokushige7 | math-formalize2-296, changed by this lane | 0 | 0.6 | 1602 | 0 | 0 | 1.1 |
+| 214 | Girth5Floor3v | pre-existing dep | 0 | 59.4 | 7181 | 133 | — | — |
+| 215 | Girth5Extremal | pre-existing dep | 0 | 2.3 | 6815 | 0 | — | — |
+| 216 | Girth5Floor3vRegression | pre-existing dep | 0 | 2.2 | 6780 | 0 | — | — |
+| 217 | SidonSat184 | pre-existing dep | 0 | 16.5 | 5749 | 0 | — | — |
+| 218 | SidonSat184Census | pre-existing dep | 0 | 17.0 | 3815 | 0 | — | — |
+| 219 | ErdosGyarfasNearGirth | pre-existing dep | 0 | 2.8 | 6849 | 0 | — | — |
+| 220 | ErdosGyarfasFiniteTurns | pre-existing dep | 0 | 0.6 | 1603 | 0 | — | — |
+| 221 | (umbrella) | PR, changed by every lane | 0 | 2.3 | 7090 | 0 | — | — |
+
+### 13.7 Source scan (116 changed `.lean` files)
+
+`<116 files>` is `git diff --name-only 68cfa271e 4359dccba -- 'lean/*.lean'`: the 94 new modules and the 22 changed ones. The merge `68cfa271e` itself changed only the import list and header comment of the umbrella (§13.2), and §12.9 scanned the umbrella.
+
+```
+$ grep -nE '\bsorry\b|\badmit\b|native_decide|^\s*axiom\b|\bunsafe\b|implemented_by|extern|set_option\s+(debug|trust)|ofReduceBool' <116 files>
+(no output; exit 1)
+$ grep -n 'set_option' <116 files>
+(no output; exit 1)
+$ grep -n '#eval' <116 files>
+(no output; exit 1)
+$ grep -n '^import' <116 files> | grep -v 'Mathproofs\.'
+(no output; exit 1)
+```
+
+The 116 files contain no `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `#eval`, and set no option at all. They import only `Mathproofs.*` modules; none imports Mathlib or Batteries. Large finite checks use `decide +kernel` only (3,887 lines).
+
+### 13.8 Axioms
+
+The 116 modules contain 30 `#print axioms` commands. Their output, from the fresh-build logs, in build order:
+
+```
+'TwoCentre.no_cover_of_blocked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCentre.blocked_of_no_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCentre.blocked_of_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCentre.blocked_of_separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCentre.no_cover_of_two_centre_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductHist.count_S_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductHist.agree_first_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductHist.blocked_of_testSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductHist.blocked_of_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductCheck.shapeSound_of_banks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductCheck.fitOK_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductCheck.certOK_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductCheck.no_cover_of_certs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductMixed.jointBankFor_of_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductMixed.mixedSound_of_banks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductMixed.blocked_of_mixedFit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductMixed.blocked_of_mixedCerts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductMixed.mixedUpTo_seg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductMixed.blocked_of_mixedUpTo' depends on axioms: [propext]
+'TokushigeProblem.burningNumber_21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.sixBurningNumbers_iff_remaining24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.sixBurningNumbers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.bankPartOK_of_rows' depends on axioms: [propext, Quot.sound]
+'Tokushige7.bankFacts_of_checks' depends on axioms: [propext, Quot.sound]
+'Tokushige7.cert_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.cert_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_of_certs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_iff_remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Every line lists a subset of `[propext, Classical.choice, Quot.sound]`.
+
+### 13.9 Replay with `leanchecker`, axiom sweep and statement probes
+
+**Replay.**
+- Each of the 116 lane modules was replayed by `bin/leanchecker <module>`, against `OUT`, with `MemoryMax=12G`, `timeout 5400` and the toolchain `bin` on `PATH`, in build order. The driver is `lc3.py` (as in §11.8 and §12.11), which times each run.
+- The other 97 modules of the PR and the earlier lanes are unchanged since their replays in §6.1, §11.8 and §12.11 (`git diff --name-only 23c1aa266 4359dccba` lists none of them). The umbrella declares no constants. The 7 pre-existing modules from master were not replayed.
+
+**Result.** All 116 runs exited 0 and printed nothing: each log holds only the command line and the driver's `PEAK_RSS_KIB` line. They took 2,676.0 s in total. The largest peak RSS was 3,369 MiB, for `TernaryProductMixed24`. The table in §13.6 gives the per-module times. The slowest replays were `TernaryProductBanks24L` (72.1 s), `TernaryTokushige7BankChecksA` (69.5 s) and `TernaryTokushige7BankChecksE` (63.5 s).
+
+**Axiom sweep.** `Sweep296I.lean` (Appendix D) applies `Lean.collectAxioms` to every constant declared in the 116 lane modules. It was compiled against `OUT` with `lean --trust=0`; the per-module counts are omitted here (every module has at least 3 constants):
+
+```
+SWEEP: 14797 constants (12025 theorems, 2748 definitions, 24 other) in 116 lane modules
+SWEEP: axiom declarations in lane modules: []
+SWEEP: opaque constants in lane modules: []
+SWEEP: union of axioms used by all lane constants: [Classical.choice, Quot.sound, propext]
+SWEEP: constants depending on a non-standard axiom: 0 []
+EXIT 0 SECONDS 2.7 PEAK_RSS_MIB 1681
+```
+
+**Statement probes.** `Probe296I.lean` (Appendix D) imports `TernaryTokushige7`, `TernaryProductBurning` and `TernaryFourBallLimits` from `OUT`. It was compiled with `lean --trust=0`: `EXIT 0 SECONDS 10.3 PEAK_RSS_MIB 3584`, with no errors or warnings.
+
+| Probe | Statement |
+|---|---|
+| `probe_min_24` | b(H(24,3)) = 18 read as `HasHammingBurningCover 24 18 ∧ ∀ k, HasHammingBurningCover 24 k → 18 ≤ k`: a burning sequence of length 18 exists, and every burning sequence has length at least 18 |
+| `probe_six` | `sixBurningNumbers` unfolded: `BurningNumberIs` for (n, b) = (15,12), (18,14), (20,15), (21,16), (23,17), (24,18) |
+| `probe_accepted` | `acceptedShapes7` has 281 entries, no duplicates, and each is an increasing list of parts between 1 and 22 with sum 22 |
+| `probe_upTo4` | the 136 shapes with at most four parts, enumerated in the probe, are distinct and all in `acceptedShapes7` |
+| `probe_equal_accepted` | three equal first centres give the shape `[22]`, which is now accepted |
+| `probe_gap_shape` | the concrete centre list `uGap` has the shape `[1, 1, 1, 1, 18]` |
+| `probe_remaining_nonempty` | that shape is not accepted, so `Remaining7` is not vacuous |
+| `probe_gap7` | `Statement 7 ↔ Remaining7` |
+| `probe_mixed_count` | `mixed24` has 1,452 entries and no duplicates, so the hypothesis of `no_cover_17` is a statement about 1,452 distinct profiles |
+
+`probe_mixed_count` checks distinctness in one pass, as a strictly increasing list of codes `enc25 p` (base 25, since every count is at most 24). A first version used `decide +kernel` on `mixed24.Nodup`, which compares all pairs. Compiled alone, it was killed at the 12 GB cap (`EXIT -9 SECONDS 28.9 PEAK_RSS_MIB 13735`); in the first run of the probe file it ended the same way (`EXIT -9 SECONDS 38.2 PEAK_RSS_MIB 13751`). The version in Appendix D is the one recorded above.
+
+The `#print axioms` output of the probe file:
+
+```
+'probe_min_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_accepted' does not depend on any axioms
+'probe_upTo4' depends on axioms: [propext, Quot.sound]
+'probe_equal_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_gap_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_remaining_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_gap7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_mixed_count' depends on axioms: [propext, Quot.sound]
+'TokushigeProblem.burningNumber_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.sixBurningNumbers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.remainingLowerBound24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductCheck.H24.mixed24_blocked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductCheck.H24.no_cover_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductMixed.blocked_of_mixedFit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductMixed.blocked_of_mixedCerts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductMixed.mixedUpTo_seg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductMixed.blocked_of_mixedUpTo' depends on axioms: [propext]
+'ProductMixed.jointBankFor_of_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProductMixed.mixedSound_of_banks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_iff_remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+### 13.10 The exact remaining gap
+
+This replaces §12.13. C4 is complete (`sixBurningNumbers`). Two Lean propositions remain stated but not proved.
+
+1. **`Tokushige7.Remaining7`** (C1, the rest of k = 7).
+   - `statement7_iff_remaining : Statement 7 ↔ Remaining7`. `Remaining7` is `Statement 7` for the centre lists whose shape is not in `acceptedShapes7`. Their profiles number 4,410,270 of the 5,852,925 (direct count), and `probe_remaining_nonempty` exhibits one (shape `[1, 1, 1, 1, 18]`).
+   - The 281 accepted shapes are all the shapes of `GOOD-BALANCED-SHAPES.tsv`: the balanced-slice test covers nothing more. For the other profiles the PR uses further certificates (joint two-colour distributions, and for 931,158 profiles coalesced blocks; `method-limits/problem12-k7/full/PROOF.md`), which Lean does not check.
+2. **`Statement 8 ∧ Statement 9`** (C2, C3). There is no reduction to a finite certificate yet; only consequences such as `burningNumber_28_of_statement9` are proved.
+
+`ProblemCases789 = Statement 7 ∧ Statement 8 ∧ Statement 9` is therefore equivalent to `Remaining7 ∧ Statement 8 ∧ Statement 9`. This follows from `statement7_iff_remaining` alone and is not a separate Lean theorem.
+
+**Task 2c, measured but not attempted.** The k = 7 method is the balanced product set with one-dimensional windows and a union bound over the three symbols (§12.6). The lane ran that method's certificate computation at k = 8 (n = 25, packing base `2^40`, windows `(max(9 − i, 0), 9 + i)` for `i = 4, …, 16`) on the 917 shapes of the PR's `method-limits/problem12-k8/K8-GOOD-SHAPES.tsv`, which cover 11,114,190 profiles (the PR's other 2,769,966 profiles use blocks that are not unions of types). It used `generate_tokushige7.py`'s `certificate` with the constants `N, K, B, MAXPART, W0` patched; the scratch script is not committed.
+- **Pass:** 390 of the 917 shapes, `3 Σ βᵢ < |S|`. They cover 2,275,254 of the 13,884,156 profiles (16.4%). Among them are all shapes with at most three parts, 119 of the 120 four-part shapes, 125 of the 192 five-part shapes, and 81 of the 540 shapes with six to nine parts.
+- **Cost:** their certificates need 834,201 packed products, about 2.9 times the 287,395 of k = 7, plus banks up to block size 25.
+- **Fail:** the other 527 shapes need the PR's own test, which counts the joint distribution of two colour counts exactly instead of taking a union bound. Lean has no framework for that test yet.
+
+The lane did not build the k = 8 instance. `TernaryTokushige7Check`, `TernaryTokushige7` and `generate_tokushige7.py` are written for n = 22 (`Fin 22`, `maxPart = 22`, the packing base `2^36`, the windows of k = 7). A k = 8 instance should not be a copy of them. Under the repository's clean-architecture rule, the right first step is a refactor: one k-parametric check module and generator, instantiated for k = 7 (re-proving `statement7_accepted` unchanged) and k = 8 (`Statement 8` for the 390 shapes, with `Statement 8 ↔ Remaining8`). That refactor touches the k = 7 modules, so it is recommended for a later tranche rather than started at the end of this one. k = 9 (1,463 shapes in `K9-GOOD-SHAPES.tsv`, n = 28) has not been measured.
+
+### 13.11 Paper
+
+`preprints/ternary-hamming-burning-December-9-2026/paper.tex` and `paper.pdf` were updated to state exactly what Lean now proves.
+
+**Changes.**
+- Title, PDF metadata, abstract and introduction: `n = 24` joins the list, with b(H(24,3)) = 18. The abstract says that all six burning numbers claimed by the PR are proved, and that k = 7, 8, 9 in full are not.
+- New Theorem 6, b(H(24,3)) = 18, with a new Section 8 ("Proof of Theorem 6"):
+  - volume and product tests;
+  - the mixed test (union of product sets over admissible joint histograms, the joint distribution `J`, the disjointness);
+  - the kernel check (tables, joint banks, mixed shapes, certificates in segments).
+- Theorem 11 (k = 7): 281 shapes and 1,442,655 profiles. The paper adds that every shape with at most four parts is listed, a fact also checked by `probe_upTo4`. The Coverage paragraph now explains the row shards. The bank and certificate counts in Section 11 are updated to 22 banks, 183 kernel evaluations, 3,663,443 table entries, 287,395 products and 4,800,354 domination conditions.
+- Table 1 gains `burningNumber_24` and `sixBurningNumbers`. The module paragraph now counts 213 modules and names the n = 24 modules. The paragraph on profiles and shapes says that `acceptedShapes7` has 281 lists.
+- Verification section:
+  - a new paragraph for this lane, with the numbers of §13.6–§13.9;
+  - the second lane's paragraph now says that its 119 modules were those of the PR and the first two lanes, since Section 2 now counts 213;
+  - the second lane's probe description is put in the past tense where it no longer holds (`acceptedShapes7` had 265 entries, and the shape `(22)` was not accepted at that head);
+  - a description of the fourth probe file.
+- Section "Claims of pull request #296 not covered here": (b) is now proved in full. The bullet that reduced (b) to `RemainingLowerBound24` is removed. The k = 7 bullet now says that `Remaining7` concerns 4,410,270 profiles, none of them with a balanced-slice shape.
+- Appendix A lists all 281 shapes, printed from `TernaryTokushige7Accepted.lean` (including the one-part shape `(22)` and the shapes with a part from 17 to 22).
+- The bibliography entry for the PR names this lane's head.
+
+The paper does not claim `Statement 7` in full, `Statement 8` or `Statement 9`. It states the profile counts 1,442,655 and 5,852,925 as a direct enumeration outside Lean.
+
+**Build.** As in §12.14:
+
+```
+$ SOURCE_DATE_EPOCH=1796774400 tectonic --only-cached --keep-logs --outdir <scratch> paper.tex
+```
+
+- The run exited 0. A second run into a new directory produced a byte-identical PDF.
+- stderr had 90 Fontconfig lines, which are normal on bakkie, plus notes and underfull-box warnings (17 in the final TeX pass). `paper.log` contains no overfull box, undefined reference, missing character or TeX error.
+- `pdfinfo` reports 20 pages; the version of §12.14 had 18.
+- `pdffonts` lists 24 fonts, all Type 1C, embedded and subset: Latin Modern and MSBM10. Four of them (`LMMathSymbols6`, `8` and `10` and `LMMathExtension10`) have no ToUnicode map.
+- Every page was rendered with `pdftoppm` and inspected. Titles, tables, displayed formulas (including the joint distribution `J` of Section 8), the long Lean names in Table 1 and the shape lists of Appendix A lay out correctly. The inspection found one stale count on page 6 ("a literal list of 265 lists"), which was corrected to 281 before the final build.
+- SHA-256 of the committed `paper.pdf`: `48fe56254d7f941e4fd5ba465f6a5238437d648f94d08f46360901b4db58b0a4`.
+
+### 13.12 Files, commits and CI
+
+Lean files that this lane added or changed after the merge (`git diff --name-only 68cfa271e 4359dccba -- 'lean/*.lean'`): 94 new modules and 22 changed ones. The merge `68cfa271e` changed only the import list and header comment of the umbrella `lean/Mathproofs/Combinatorics.lean` (§13.2). "Commit" is the last commit that touched the file. `lean/` is unchanged after `4359dccba`.
+
+| File (under `lean/Mathproofs/`) | Commit | Lines | SHA-256 |
+|---|---|---|---|
+| `Combinatorics/TernaryProductBanks24A.lean` | `4359dccba` | 336 | `555d8d3893fc7ad1382247d7d764403e3ed1da4514b249e8fc29fb3c6f18f20c` |
+| `Combinatorics/TernaryProductBanks24B.lean` | `4359dccba` | 61 | `d3d964dfd09f579c557f50b1c54bbac3011b7e2f789ecacc9c5ba86801ae4f93` |
+| `Combinatorics/TernaryProductBanks24C.lean` | `040e79fba` | 41 | `9103f06c72b203b6a7aa5a194963956d32641b497ccd11487474a15ebc1eb21a` |
+| `Combinatorics/TernaryProductBanks24D.lean` | `040e79fba` | 29 | `c7c0f89f9f8246e81ee9de113b0b31ff01bf70267a6df378e2633e02fa4b1ac8` |
+| `Combinatorics/TernaryProductBanks24E.lean` | `040e79fba` | 31 | `6fcb14dab077edae6f0f47f0059becd591db443fdc9cfda9b9e7457e5a95a76d` |
+| `Combinatorics/TernaryProductBanks24F.lean` | `040e79fba` | 33 | `c8d273d9cfbf3f365dbca90d2dd1384f97a99b8db946c09fb7e407c87f59f0fa` |
+| `Combinatorics/TernaryProductBanks24G.lean` | `040e79fba` | 33 | `f33bd1d9eef999e9f6c55194c1f84a188a4c2eef105efe1ebc61d87f2d67003f` |
+| `Combinatorics/TernaryProductBanks24H.lean` | `040e79fba` | 36 | `3c8f1ee66338c00c3184c7ec4661dd6e38fe45001ea94d31395a0a74ecd54e33` |
+| `Combinatorics/TernaryProductBanks24I.lean` | `040e79fba` | 36 | `086a590339762d958d75190ecb1a5797376d845cfc16e8f9b7ba21294d8b04bf` |
+| `Combinatorics/TernaryProductBanks24J.lean` | `040e79fba` | 38 | `e5947e17e52133333257af3cb9c27917a3e4b06508aa17c7c0b11d59cbd58502` |
+| `Combinatorics/TernaryProductBanks24K.lean` | `040e79fba` | 40 | `f063d7e819507f4c043cb70272d30f6bbd47d947b0cbb886f63bcb41dd5cffcd` |
+| `Combinatorics/TernaryProductBanks24L.lean` | `040e79fba` | 42 | `63f40e33594d972de32937de0d4f0690389e647fe8b3d9a73f9bc8027d7d10b9` |
+| `Combinatorics/TernaryProductBurning.lean` | `4359dccba` | 59 | `015ddd9fd7cab7168d2df134391479662f1db6039e2cf22217071eef73e3578b` |
+| `Combinatorics/TernaryProductCheck.lean` | `040e79fba` | 428 | `aab8a4a2b83727a1b0a8637a2de0db5157290723aeeeade966dfdcd91ce7535b` |
+| `Combinatorics/TernaryProductHistogram.lean` | `040e79fba` | 484 | `7e24c96d3f00733c5a20ce1526a52e5759603939115d08ba11c1ff146524ec5e` |
+| `Combinatorics/TernaryProductJointBanks24A.lean` | `4359dccba` | 6608 | `3928c4c835735c18dc9ce1fc0a0c34320adf832a5028b19e0e18cc6b18303342` |
+| `Combinatorics/TernaryProductJointBanks24B.lean` | `4359dccba` | 5962 | `f89abacdb3b54367656729938ba09017d4cdbf91080a0c21446e528895053b26` |
+| `Combinatorics/TernaryProductJointBanks24C.lean` | `4359dccba` | 7445 | `87eeebfec87e7c36d5c38c21005a1a83efbb1c3a35ee914061e33d671ddffbc8` |
+| `Combinatorics/TernaryProductJointBanks24D.lean` | `4359dccba` | 5568 | `ac37f5cc7b4f7019b075b29c3a9ca5397fb5f7429312bdaeb53d0945edf76b03` |
+| `Combinatorics/TernaryProductJointBanks24E.lean` | `4359dccba` | 6545 | `daff4b5d93a6b7f18a10bcd4a0aafa68b94b5172617e16f2b78c436b9a23132d` |
+| `Combinatorics/TernaryProductJointBanks24F.lean` | `4359dccba` | 4231 | `317314120e8c54ed30561865100535ea56dd5a3ded213b534caeed5fdad1497a` |
+| `Combinatorics/TernaryProductJointTables24.lean` | `4359dccba` | 150 | `3641bc34dd3d8dc3c7fee0de4bfb09dac7488fac2662685a956dc62dd7d39a0f` |
+| `Combinatorics/TernaryProductMixed24.lean` | `4359dccba` | 64 | `bc39db357181b8b088ff581ef6c10bc3c8ee36271a700282a925b9a8dbe6bfb2` |
+| `Combinatorics/TernaryProductMixed.lean` | `4359dccba` | 851 | `ebaf1a5c6bcf0b5c31b80dc05ca7a562874530dec44f5cdcdae2c34086dd3ad4` |
+| `Combinatorics/TernaryProductMixedShapes24AA.lean` | `4359dccba` | 138 | `4ab79d5ea180a90314049df8dcc56cbe414c005f3fdcd374a1b9f34bd8e4480a` |
+| `Combinatorics/TernaryProductMixedShapes24AB.lean` | `4359dccba` | 123 | `3bd94c6a4cff777f0752157707329f2395defa51a68df65dc99b44fd6b2694c6` |
+| `Combinatorics/TernaryProductMixedShapes24AC.lean` | `4359dccba` | 102 | `2a1df1222ce74a38e5be7fd27f41b9743e3c01bc4529264aca72ddea4dd0ff26` |
+| `Combinatorics/TernaryProductMixedShapes24A.lean` | `4359dccba` | 127 | `3df055d6bf881fa87d2f6c24415ff6899849f20eefed2a85e1edeee985608f53` |
+| `Combinatorics/TernaryProductMixedShapes24B.lean` | `4359dccba` | 143 | `9284befeb067d645dece5a27248079fbc7482d2aa7f96554648ffe5200e74c66` |
+| `Combinatorics/TernaryProductMixedShapes24C.lean` | `4359dccba` | 153 | `322a134e5e7557dd0eb8fb5d3c3593e8813eb357cf54cb2bcbeead0dd6730c3f` |
+| `Combinatorics/TernaryProductMixedShapes24D.lean` | `4359dccba` | 210 | `9e7da92c96e6a4502876b4e550c04ed51df2e9034a1aa8a8adb9576fc92d25a4` |
+| `Combinatorics/TernaryProductMixedShapes24E.lean` | `4359dccba` | 132 | `15fe9b2620defc5e57342de728dc29443934605dcada8b4a24fb2a08a8b9450f` |
+| `Combinatorics/TernaryProductMixedShapes24F.lean` | `4359dccba` | 200 | `846ff1b16c61f8623a84b5a2db33f987ac48161085c009de34d09365d7199653` |
+| `Combinatorics/TernaryProductMixedShapes24G.lean` | `4359dccba` | 158 | `fe80204ee32331e7bca65482bb622f8f58ba781f4d7ab0e300c5d47cf356dfc6` |
+| `Combinatorics/TernaryProductMixedShapes24H.lean` | `4359dccba` | 199 | `29ef18dac91bd9f474e24572c0373000d6633312d2f700126843b360dd745eaf` |
+| `Combinatorics/TernaryProductMixedShapes24I.lean` | `4359dccba` | 132 | `9367d36649ed86793e3db176df23df01fcf64d3f59de6c3c205aff66e414ca54` |
+| `Combinatorics/TernaryProductMixedShapes24J.lean` | `4359dccba` | 232 | `39008f80ed709fa3191a57cf21cb2395ad536ff39b2b093ba890140b1964ad6e` |
+| `Combinatorics/TernaryProductMixedShapes24K.lean` | `4359dccba` | 249 | `75735e5b08ad419af933107437f8f774b52ea3bda8793328375818d90078a8ea` |
+| `Combinatorics/TernaryProductMixedShapes24L.lean` | `4359dccba` | 253 | `0dc475057fe0aa17c9e48771190452afd08fec132a45abc23a152f1480a57058` |
+| `Combinatorics/TernaryProductMixedShapes24M.lean` | `4359dccba` | 202 | `18a23e5587d5598b005053ac962ca07f6a05758c5c6559d2ad47364d52fdd955` |
+| `Combinatorics/TernaryProductMixedShapes24N.lean` | `4359dccba` | 298 | `97cefd9da8bec6d7404b3ca59aa1a450f13661a4144627c3b7e5e43645e7e646` |
+| `Combinatorics/TernaryProductMixedShapes24O.lean` | `4359dccba` | 297 | `6093d136f86277a0a777d3a13ed7fd5d693dcb5a7685302a6bf569dcbc3afe64` |
+| `Combinatorics/TernaryProductMixedShapes24P.lean` | `4359dccba` | 257 | `28b37eb68e23230c00e30893551cff3362eb9df0ae3726d9f1b3c2e552eebd13` |
+| `Combinatorics/TernaryProductMixedShapes24Q.lean` | `4359dccba` | 121 | `d669dc5356fe713235f6b99b39ccdcc8af2d38f8cb2412b6d12111c80b411b3d` |
+| `Combinatorics/TernaryProductMixedShapes24R.lean` | `4359dccba` | 257 | `54f9fc8360f0ba4b9e6e06a80c2605d12346f54f9507408ffbaabc478fbf7515` |
+| `Combinatorics/TernaryProductMixedShapes24S.lean` | `4359dccba` | 154 | `cb18412f08322596d3214614166567507a2da5b6a04ecbdcc3d6cb7fb9f8fcd8` |
+| `Combinatorics/TernaryProductMixedShapes24T.lean` | `4359dccba` | 219 | `9fe2b9ac2b4bacb86cc99625ef615e4ce217efc362d19b3f0fce225c962fc44e` |
+| `Combinatorics/TernaryProductMixedShapes24U.lean` | `4359dccba` | 223 | `9b484708e3f47931e6a381defe4e48738f44c437552d8a44bd63111e54a62487` |
+| `Combinatorics/TernaryProductMixedShapes24V.lean` | `4359dccba` | 204 | `e571512b63ad3b5ebb6473b1cb81cac7f8047f7f819b5a4811667c7d32e1594d` |
+| `Combinatorics/TernaryProductMixedShapes24W.lean` | `4359dccba` | 182 | `c07fae95143cbf80b56b8359fb0362b620c9acf362dfe5f9f53de902aaeb5ad7` |
+| `Combinatorics/TernaryProductMixedShapes24X.lean` | `4359dccba` | 214 | `23b827244ab449c8a85e8fbfd76af7bf425c2021ce4f9c2b66506a1c0b508c7b` |
+| `Combinatorics/TernaryProductMixedShapes24Y.lean` | `4359dccba` | 231 | `1dd1814feb88416598c5b9c9aae6145447ac4445126b1cdbfff003d3fb29af96` |
+| `Combinatorics/TernaryProductMixedShapes24Z.lean` | `4359dccba` | 168 | `3e40fa6ffe4ae2090a46b3bcd92df6f32a4449b12d95cb5d8c7288eaf4bd3a4f` |
+| `Combinatorics/TernaryProductMixedTable24.lean` | `4359dccba` | 3452 | `1f9e3335cf2ccf3f409e4f25c406a377c45e31609bdd3ef0cdb76307305963a9` |
+| `Combinatorics/TernaryProductRows21.lean` | `040e79fba` | 144 | `d752ea67c38fcb19909c60cb52b0caea4ce5a5e8d1df9cd6e68354ee8aa12d8b` |
+| `Combinatorics/TernaryProductRows24A.lean` | `040e79fba` | 33 | `27a38ebf379c8a4c5b8cf9b99716d6a361c3a23fdc95eb562d67c1c7402ed67d` |
+| `Combinatorics/TernaryProductRows24B.lean` | `040e79fba` | 30 | `09adbd88c953dc6ab57e453665fffb129e5f5825c31113ff77f0aae70d5de55d` |
+| `Combinatorics/TernaryProductRows24C.lean` | `040e79fba` | 30 | `97bd7c9671614bcb8f3b6ccd4b83a37115a9e73414a2303ab7499e3743968d47` |
+| `Combinatorics/TernaryProductRows24D.lean` | `040e79fba` | 33 | `2d605e3831b2cee67002cd671d8585230cad96163d815f435a9262c224dd52b4` |
+| `Combinatorics/TernaryProductRows24E.lean` | `040e79fba` | 30 | `94defec5fa5ae660689f1112222618cb1416701ab29f8e80841675f93c441270` |
+| `Combinatorics/TernaryProductRows24F.lean` | `040e79fba` | 33 | `27cce2e8a6ab72d8f89c254e81b2387d170e0b8222b718ccaaff675739e3757a` |
+| `Combinatorics/TernaryProductRows24G.lean` | `040e79fba` | 30 | `a7b61e93ab58f50a3a8ec778934535bcc71ffd93450b305f728898c75e60a538` |
+| `Combinatorics/TernaryProductRows24H.lean` | `040e79fba` | 30 | `4216cc7689c8b789bfc23972e368268f53cccb54beb8320d09506480aa103f10` |
+| `Combinatorics/TernaryProductRows24I.lean` | `040e79fba` | 30 | `7c3975478429ea9a9295b2e49a6f00fcf9d4d21bef5342de46f01a9cc813ab54` |
+| `Combinatorics/TernaryProductRows24J.lean` | `040e79fba` | 30 | `08d7777d59f630c8be5aa0cd1546ba3200d0a939166cae4e5e5c8b4b5507830c` |
+| `Combinatorics/TernaryProductRows24K.lean` | `040e79fba` | 63 | `b7612d3deebf2f5d02b8d1ba63aae175b7ab60f5cd23eaf819ac58dc9699b32c` |
+| `Combinatorics/TernaryProductRows24.lean` | `040e79fba` | 161 | `af8001b465af4175c2cd5b690e1392b0a2756214551909fc91401783ac2263ac` |
+| `Combinatorics/TernaryProductShapes24A.lean` | `040e79fba` | 210 | `7e98bc9171b0d75349c0fb30b91a282777a5f6a6f57e754eab601e35dc32c318` |
+| `Combinatorics/TernaryProductShapes24B.lean` | `040e79fba` | 116 | `52b6ca09de553c921559bf307929439244d0887c6d7ce3e225f3e40d2f607764` |
+| `Combinatorics/TernaryProductShapes24C.lean` | `040e79fba` | 126 | `0c31fbc36cb5d57a9a8dbf9cdf118d2e8530c157970e88daf6c1b35738655c54` |
+| `Combinatorics/TernaryProductShapes24D.lean` | `040e79fba` | 142 | `e964c2a91edbb1d18112e71289cbbba83045f84e05f502ff33de6eea14441768` |
+| `Combinatorics/TernaryProductShapes24E.lean` | `040e79fba` | 147 | `c5a7b7dca04342e624303648cb98fb3d0127832f085819461fc16dc91066bf8a` |
+| `Combinatorics/TernaryProductShapes24F.lean` | `040e79fba` | 86 | `26dbc47c95f677edc009cb35c9b4494414e626bf50c3828f848189b365001793` |
+| `Combinatorics/TernaryProductShapes24G.lean` | `040e79fba` | 85 | `b3a6722f44613c40a8f3c0603be5c6851bf7af8f00cd7a6b2ab49f32e3f4c673` |
+| `Combinatorics/TernaryProductShapes24H.lean` | `040e79fba` | 102 | `415f1e3ac30f1b6cec70001d78f9ca6b7ef8226a2f0ad2262f1321d4ecb9c7d3` |
+| `Combinatorics/TernaryProductShapes24I.lean` | `040e79fba` | 75 | `261e8bd50441860e74dac9b0e8ada14c447969266456a6a4a797dbba6417f53a` |
+| `Combinatorics/TernaryProductShapes24J.lean` | `040e79fba` | 75 | `4959e73d51e7a383c1cbf3a4ed9d21061e6e9daa617db3cab5f9924c9353909c` |
+| `Combinatorics/TernaryProductShapes24K.lean` | `040e79fba` | 85 | `248aaef19e90920c155b81a3e6672242b08d3b33e05651c88660199e1428c525` |
+| `Combinatorics/TernaryProductShapes24L.lean` | `040e79fba` | 90 | `b92148ae2a21ddcdbe9d2f92389bda81de202093bc876d68fe560c8fc4724f64` |
+| `Combinatorics/TernaryProductShapes24M.lean` | `040e79fba` | 86 | `1d5671fff99d62ee53461370b44380bcbcb9fc2143861edf15a0e9d6dbec6d49` |
+| `Combinatorics/TernaryProductShapes24N.lean` | `040e79fba` | 117 | `265feafa2069e2f990b5d82cd5845c03826c8fcb55f4c5cc7c52f666eb392b08` |
+| `Combinatorics/TernaryProductShapes24O.lean` | `040e79fba` | 81 | `9781bfba5c33e438b9755481b93e37b2f00a919b5dbc21eb60e512d4d771e9eb` |
+| `Combinatorics/TernaryProductShapes24P.lean` | `040e79fba` | 110 | `ab2647dc84313dadd34454e0c26efd48b6a8fa1b1d458a5a5f736d11c9b8da3f` |
+| `Combinatorics/TernaryProductShapes24Q.lean` | `040e79fba` | 105 | `cddc51b0b89df2d0703dcf82dca36c71762716b6573c490cadb4057a1c8abc87` |
+| `Combinatorics/TernaryProductShapes24R.lean` | `040e79fba` | 90 | `a498e8ba4438e43f33f364ee106f6911958bf788d2d7b310bf957c83b045a93a` |
+| `Combinatorics/TernaryProductShapes24S.lean` | `040e79fba` | 111 | `5ee22ee04d362ecfcb3a1ec79ad3451e46e0a91d49b4c41b87427a98971fc7f8` |
+| `Combinatorics/TernaryProductShapes24T.lean` | `040e79fba` | 121 | `caec83c538980c13eb7ffb6eb988670a15d78dc38ecc584b39ce5fd5e19a80e2` |
+| `Combinatorics/TernaryProductShapes24U.lean` | `040e79fba` | 89 | `4e4acd43ea5c61d38c7de3a82979dfc2a56d425623ed2e7e2a13b3b9f6b0b1e3` |
+| `Combinatorics/TernaryProductShapes24V.lean` | `040e79fba` | 123 | `3b861dc8a1ed9759341ced08cab7fde5793c1c413df9c3a7fc988c886be56155` |
+| `Combinatorics/TernaryProductShapes24W.lean` | `040e79fba` | 35 | `67461283b05e1976a3a1e868607b87f2d605b76acae4d130f70fd5e740bdd5e7` |
+| `Combinatorics/TernaryProductTable21.lean` | `040e79fba` | 811 | `9049838833a7f4a4bfa2dc44dbdfb1195b1c2709f22010a774bb480ea544a2b7` |
+| `Combinatorics/TernaryProductTable24.lean` | `040e79fba` | 1461 | `fe59bd4acf116e6ff0f8a86fcd53c47c08953a6c077816275db3e8bdf8935f0b` |
+| `Combinatorics/TernaryProfileBlocked.lean` | `040e79fba` | 390 | `07b772dbe1ed4ae8945b835d7a47ca773faab20a704212135d65c0c086980b17` |
+| `Combinatorics/TernaryTokushige7Accepted.lean` | `10706d81f` | 315 | `76f3efef40702fdf690bf208712f515decf38aa760a13cec9eae56eaa9299674` |
+| `Combinatorics/TernaryTokushige7BankChecksA.lean` | `10706d81f` | 257 | `0eab8b145703f69433b366d21cbb9bd3a9a91be41422f4451821e8dad2958856` |
+| `Combinatorics/TernaryTokushige7BankChecksB.lean` | `10706d81f` | 58 | `cc30329af58de243d5586786fb9ef12f03dcdf2475e8fc4b8db9c0ca4d6aabe6` |
+| `Combinatorics/TernaryTokushige7BankChecksC.lean` | `10706d81f` | 55 | `7939193ef76f566afadf7b4e9b17e67ca992acfe1fd02730dd4abc59f7321823` |
+| `Combinatorics/TernaryTokushige7BankChecksD.lean` | `10706d81f` | 45 | `7a8f7f69cec2c512d7e4d38fdb2dcfd27d591dfe9c9ea9525100323e391996f9` |
+| `Combinatorics/TernaryTokushige7BankChecksE.lean` | `10706d81f` | 48 | `d3c528f4b23ef71dc4fabbb9668125a72c763a16cafe23823efbfb4f63983064` |
+| `Combinatorics/TernaryTokushige7BankChecksF.lean` | `10706d81f` | 42 | `b0e49e1798d0a4311c6877836fc717e47095bad2ced2a3335f476c30daeb124f` |
+| `Combinatorics/TernaryTokushige7BankChecksG.lean` | `10706d81f` | 36 | `155337c6071b212f3cae710c5e63a33027b5b02756f15ebb95b7ebdd0731671e` |
+| `Combinatorics/TernaryTokushige7BankChecksH.lean` | `10706d81f` | 38 | `97a9edc5c15c4689d06bd966b061f274c0ccd90bb2371cebecddddd41aa30f51` |
+| `Combinatorics/TernaryTokushige7BankFacts.lean` | `10706d81f` | 115 | `68d5502f3f79ed1f5c1d956ea5b2c9310fbd63738de2c813365e631da16d4160` |
+| `Combinatorics/TernaryTokushige7Banks.lean` | `10706d81f` | 107 | `5cf5d6ebe9808552b54d37509b5f264fb2e5906e3a3f7a263e50253f1df83cbc` |
+| `Combinatorics/TernaryTokushige7Check.lean` | `10706d81f` | 419 | `6c5b2b9dd905893f0da5fbd15cf2074da6d00d56129dec6bb34db4105dc7b936` |
+| `Combinatorics/TernaryTokushige7.lean` | `10706d81f` | 55 | `daab34887a3a303e1f7791da878886d83db71d762c20bbb337e1f4b3df6daccb` |
+| `Combinatorics/TernaryTokushige7ShapesA.lean` | `10706d81f` | 647 | `0699d14b9df4d6d615a3139aece5f63da5e64be87726b97072e4577da8d7c816` |
+| `Combinatorics/TernaryTokushige7ShapesB.lean` | `10706d81f` | 489 | `b3ee702ebae0d61cb0a5f02a5c840502ed21d395565152c40ace19b75373cf59` |
+| `Combinatorics/TernaryTokushige7ShapesC.lean` | `10706d81f` | 394 | `cb687b0be02b2177328a1d78a59be06a803222def61ec5abfc394723eebf9e77` |
+| `Combinatorics/TernaryTokushige7ShapesD.lean` | `10706d81f` | 287 | `d4d35a48f4cd252620ae6db9e050e8ce58e10d4d64d6654d51ea0166e373f3a4` |
+| `Combinatorics/TernaryTokushige7ShapesE.lean` | `10706d81f` | 439 | `a015581c97551ed661b15e6dd677b79b248530857306322aeadcc03d170eea2a` |
+| `Combinatorics/TernaryTokushige7ShapesF.lean` | `10706d81f` | 385 | `d1e4a5bd5b7e29444c82f9f2b6d236b81f75035f43178c689fcfe8c8db4d2933` |
+| `Combinatorics/TernaryTokushige7ShapesG.lean` | `10706d81f` | 309 | `877044076a6d9d0d8310fe6aab1620d161bee91e027cbdfe597fee82f5db7916` |
+| `Combinatorics/TernaryTokushige7ShapesH.lean` | `10706d81f` | 413 | `60ef17aca4cc5a002038fb3097f64c6c4c571c612468fc41b8232b155882e58c` |
+| `Combinatorics/TernaryTokushige7ShapesI.lean` | `10706d81f` | 276 | `1cc740d068da2894b93721bea476195a8715754d4da0cd0209d009ca191a9ffd` |
+| `Combinatorics/TernaryTokushige7ShapesJ.lean` | `10706d81f` | 379 | `7f458309afcd466c860921bab002951b704bd9297e92c3325072daf98b242822` |
+
+Other files:
+- `research/ternary-hamming-burning-12/tokushige7-lean/`: `README.md`, `generate_tokushige7.py` (commit `10706d81f`).
+- `research/ternary-hamming-burning-12/product-histogram-lean/`: `README.md`, `generate_product.py` (commits `040e79fba` and `4359dccba`).
+- A second dated note appended to `research/ternary-hamming-burning-12/LEAN-VERIFICATION.md` (commit `4359dccba`).
+- `preprints/ternary-hamming-burning-December-9-2026/paper.tex` and `paper.pdf`, `CONTENTS.md` and this file (the recording commit).
+
+Commits on `peter/hamming-burning-12-ternary-20261204`:
+- `68cfa271e`: merge of `origin/master` at `1847c25b3`.
+- `10706d81f`: `Statement 7` for all 281 balanced shapes.
+- `040e79fba`: b(H(24,3)) = 18 reduced to the 1,452 mixed profiles.
+- `4359dccba`: b(H(24,3)) = 18 and `sixBurningNumbers`.
+- The recording commit: this section, the paper and `CONTENTS.md`.
+
+Before each push, `git fetch` and `git merge-base --is-ancestor origin/peter/hamming-burning-12-ternary-20261204 HEAD` confirmed a fast-forward. `origin/master` stayed at `1847c25b3` throughout.
+
+**CI.** GitHub Actions `Lean Action CI` succeeded on every head this lane pushed:
+
+| Head | Event | Run | Time (UTC) | Conclusion |
+|---|---|---|---|---|
+| `68cfa271e` (merge) | `push` | 48593054713 | 16:27:56–16:36:21 | success |
+| `68cfa271e` (merge) | `pull_request` | 48593049425 | 16:27:54–17:02:36 | success |
+| `040e79fba` (with `10706d81f`) | `push` | 48607068933 | 17:40:41–18:30:19 | success |
+| `040e79fba` (with `10706d81f`) | `pull_request` | 48607086750 | 17:40:45–18:45:29 | success |
+| `4359dccba` | `push` | 48618574567 | 18:38:27–18:54:52 | success |
+| `4359dccba` | `pull_request` | 48618589066 | 18:38:32–19:26:11 | success |
+
+The `push` run on `4359dccba` (log fetched with `gh run view 48618574567 --log`):
+- It restored the cache of the `040e79fba` run (`Cache restored from key: lake-Linux-X64-…-040e79fba24be2305ba511bfe59c3a021f3f2e33`) and rebuilt 68 modules: the 42 that `4359dccba` changed, the 24 that depend on its changed banks (`TernaryProductShapes24A`–`W` and `TernaryProductRows24`), the umbrella and the root `Mathproofs`. The build step reports `Build completed successfully (18866 jobs)`.
+- The slowest were `TernaryProductJointBanks24B` (140 s), `TernaryProductJointBanks24A` and `TernaryProductJointBanks24E` (124 s each), and `TernaryProductJointBanks24C` (119 s). `TernaryProductMixed24` took 25 s.
+- The log contains `'TokushigeProblem.burningNumber_24' depends on axioms: [propext, Classical.choice, Quot.sound]` and the same line for `sixBurningNumbers`, `sixBurningNumbers_iff_remaining24`, `burningNumber_21`, `ProductMixed.blocked_of_mixedFit`, `ProductMixed.blocked_of_mixedCerts`, `ProductMixed.mixedUpTo_seg`, `ProductMixed.jointBankFor_of_checks` and `ProductMixed.mixedSound_of_banks`; `ProductMixed.blocked_of_mixedUpTo` uses `[propext]` only.
+
+**Not done:** no merge, no un-draft and no PR comment. `lean/docs/` and `lean/formalization.yaml` are untouched, because cataloguing is left to the merge decision. `CONTENTS.md` has the entry that the brief asked for.
 
 ## Appendix A — `Probe296.lean` (verbatim)
 
@@ -2186,6 +3146,340 @@ open Lean Elab Command in
     `Mathproofs.Combinatorics.TernaryTokushige7ShapesJ,
     `Mathproofs.Combinatorics.TernaryTokushige7Accepted,
     `Mathproofs.Combinatorics.TernaryTokushige7]
+  let std : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
+  let mut perMod : Array (Name × Nat) := laneMods.map (·, 0)
+  let mut total := 0
+  let mut thms := 0
+  let mut defs := 0
+  let mut others := 0
+  let mut axiomDecls : Array Name := #[]
+  let mut opaques : Array Name := #[]
+  let mut nonstd : Array (Name × Array Name) := #[]
+  let mut used : Array Name := #[]
+  for (n, ci) in env.constants.map₁.toList do
+    let some idx := env.getModuleIdxFor? n | continue
+    let modName := env.header.moduleNames[idx.toNat]!
+    let some k := laneMods.findIdx? (· == modName) | continue
+    total := total + 1
+    perMod := perMod.modify k (fun (m, c) => (m, c + 1))
+    match ci with
+    | .thmInfo _ => thms := thms + 1
+    | .defnInfo _ => defs := defs + 1
+    | .axiomInfo _ => axiomDecls := axiomDecls.push n
+    | .opaqueInfo _ => opaques := opaques.push n
+    | _ => others := others + 1
+    let axs ← Lean.collectAxioms n
+    for a in axs do
+      unless used.contains a do used := used.push a
+    let bad := axs.filter (fun a => !std.contains a)
+    unless bad.isEmpty do nonstd := nonstd.push (n, bad)
+  for (m, c) in perMod do
+    logInfo m!"constants in {m}: {c}"
+  logInfo m!"SWEEP: {total} constants ({thms} theorems, {defs} definitions, {others} other) in {laneMods.size} lane modules"
+  logInfo m!"SWEEP: axiom declarations in lane modules: {axiomDecls}"
+  logInfo m!"SWEEP: opaque constants in lane modules: {opaques}"
+  logInfo m!"SWEEP: union of axioms used by all lane constants: {used.qsort (·.toString < ·.toString)}"
+  logInfo m!"SWEEP: constants depending on a non-standard axiom: {nonstd.size} {nonstd.toList.take 20}"
+```
+
+## Appendix D — `Probe296I.lean` and `Sweep296I.lean` (verbatim)
+
+Scratch files of math-formalize3-296, compiled against the fresh build of §13.6. They are not part of the repository's Lean library.
+
+### D.1 `Probe296I.lean`
+
+```lean
+import Mathproofs.Combinatorics.TernaryTokushige7
+import Mathproofs.Combinatorics.TernaryProductBurning
+import Mathproofs.Combinatorics.TernaryFourBallLimits
+
+/-! Formalization lane math-formalize3-296: statement probes for tranche 3 (the k = 7 shapes
+with a block of size 17 to 22, and b(H(24,3)) = 18). Not part of the repository's Lean
+library. -/
+
+open TernaryCover TernaryContingency TokushigeProblem TokushigeProduct Tokushige7
+
+-- Definitions behind the new statements, as Lean prints them.
+#print TokushigeProblem.SixBurningNumbers
+#print TokushigeProblem.BurningNumberIs
+#print TokushigeProblem.RemainingLowerBound24
+#print TwoCentre.Blocked
+#print ProductMixed.use
+#print ProductMixed.fits
+#print ProductMixed.jointList
+#print ProductMixed.jointSum
+#print ProductMixed.JointBankFor
+#print ProductMixed.MixedShape
+#print ProductMixed.MixedBound
+#print ProductMixed.MixedSound
+#print ProductMixed.mixedFitOK
+
+-- Every Lean name cited in the paragraphs of the paper that tranche 3 added or changed (22),
+-- and four more theorems (`remainingLowerBound24`, `sixBurningNumbers_iff_remaining24`,
+-- `blocked_of_mixedUpTo`, `TwoCentre.no_cover_of_blocked`).
+#check @TokushigeProblem.burningNumber_24
+#check @TokushigeProblem.sixBurningNumbers
+#check @TokushigeProblem.remainingLowerBound24
+#check @TokushigeProblem.sixBurningNumbers_iff_remaining24
+#check @ProductCheck.H24.no_cover_17
+#check @ProductCheck.H24.mixed24_blocked
+#check @ProductMixed.blocked_of_mixedFit
+#check @ProductMixed.blocked_of_mixedCerts
+#check @ProductMixed.mixedUpTo_seg
+#check @ProductMixed.blocked_of_mixedUpTo
+#check @ProductMixed.jointBankFor_of_checks
+#check @ProductMixed.mixedSound_of_banks
+#check @ProductMixed.table_eq
+#check @ProductMixed.jointSum_distRow
+#check @ProductHist.blocked_of_testSet
+#check @FourBall.fineBoundFails_24
+#check @TwoCentre.no_cover_of_blocked
+#check @Tokushige7.statement7_accepted
+#check @Tokushige7.statement7_iff_remaining
+#check @Tokushige7.Remaining7
+#check @PackedWindows.windowsOK
+#check @PackedWindows.runW_sound
+#check @PackedWindows.coverOK_sound
+#check @PackedWindows.domW_mul
+#check @PackedWindows.tail_pair_conv_le
+#check @OneCenterBudget.small_residual_le5
+
+/-- Probe 1: `b(H(24,3)) = 18` read as "a burning sequence of length 18 exists, and every
+burning sequence has length at least 18". -/
+theorem probe_min_24 : HasHammingBurningCover 24 18 ∧ ∀ k, HasHammingBurningCover 24 k → 18 ≤ k :=
+  ⟨burningNumber_24.1, fun k hk => Nat.le_of_not_lt fun hlt => burningNumber_24.2 k hlt hk⟩
+
+/-- Probe 2: the six burning numbers of PR #296, unfolded. -/
+theorem probe_six : BurningNumberIs 15 12 ∧ BurningNumberIs 18 14 ∧ BurningNumberIs 20 15 ∧
+    BurningNumberIs 21 16 ∧ BurningNumberIs 23 17 ∧ BurningNumberIs 24 18 :=
+  sixBurningNumbers
+
+/-- Probe 3: the accepted list has 281 distinct shapes; each is a sorted list of parts between
+1 and 22 with sum 22, so each is the shape of some profile of size 22. -/
+theorem probe_accepted :
+    acceptedShapes7.length = 281 ∧ acceptedShapes7.Nodup ∧
+      acceptedShapes7.all (fun s => s.sum == 22 && s.all (fun x => 1 ≤ x && x ≤ 22) &&
+        (s.zip s.tail).all (fun p => p.1 ≤ p.2)) = true := by
+  decide +kernel
+
+/-- The shapes with at most four parts: the nonzero entries of `a ≤ b ≤ c ≤ d` with sum 22. -/
+def shapesUpTo4 : List (List Nat) :=
+  (List.range 23).flatMap fun a => (List.range 23).flatMap fun b => (List.range 23).filterMap
+    fun c => if a ≤ b ∧ b ≤ c ∧ a + b + c ≤ 22 ∧ c ≤ 22 - a - b - c then
+      some ([a, b, c, 22 - a - b - c].filter (· ≠ 0)) else none
+
+/-- Probe 4: the 136 shapes with at most four parts are all accepted. -/
+theorem probe_upTo4 : shapesUpTo4.length = 136 ∧ shapesUpTo4.Nodup ∧
+    shapesUpTo4.all (· ∈ acceptedShapes7) = true := by
+  decide +kernel
+
+/-- Probe 5: three equal first centres give the shape `[22]`, which is now accepted. -/
+theorem probe_equal_accepted :
+    shapeOf (profile (List.replicate 22 .a) (List.replicate 22 .a) (List.replicate 22 .a)) ∈
+      acceptedShapes7 := by
+  decide +kernel
+
+/-- A centre sequence whose first three centres have columns of the types
+`(0,0)¹⁸, (0,1), (0,2), (1,0), (1,1)`, so its shape is `[1, 1, 1, 1, 18]`. -/
+def uGap (j : Fin 22) : Word :=
+  if j.val = 1 then List.replicate 18 .a ++ [.a, .a, .b, .b]
+  else if j.val = 2 then List.replicate 18 .a ++ [.b, .c, .a, .b]
+  else List.replicate 22 .a
+
+theorem probe_gap_shape : shapeOf (profile (uGap 0) (uGap 1) (uGap 2)) = [1, 1, 1, 1, 18] := by
+  decide +kernel
+
+/-- Probe 6: the remaining gap is not empty: `uGap` has a shape that is not accepted, so
+`Remaining7` constrains it. -/
+theorem probe_remaining_nonempty : shapeOf (profile (uGap 0) (uGap 1) (uGap 2)) ∉ acceptedShapes7 := by
+  decide +kernel
+
+/-- Probe 7: the exact gap of Statement 7, restated. -/
+theorem probe_gap7 : Statement 7 ↔ Remaining7 := statement7_iff_remaining
+
+/-- A profile as one number. Its five counts are at most 24, so base 25 keeps them apart, and
+the lexicographic order of profiles is the order of these numbers. -/
+def enc25 (p : TripleMultiplicity) : Nat :=
+  (((p.1 * 25 + p.2.1) * 25 + p.2.2.1) * 25 + p.2.2.2.1) * 25 + p.2.2.2.2
+
+/-- Each entry is smaller than the next. -/
+def incr : List Nat → Bool
+  | a :: b :: t => decide (a < b) && incr (b :: t)
+  | _ => true
+
+theorem incr_pairwise : ∀ {l : List Nat}, incr l = true → l.Pairwise (· < ·)
+  | [], _ => List.Pairwise.nil
+  | [a], _ => List.pairwise_singleton _ a
+  | a :: b :: t, h => by
+    simp only [incr, Bool.and_eq_true, decide_eq_true_eq] at h
+    have ih := incr_pairwise h.2
+    refine List.Pairwise.cons (fun x hx => ?_) ih
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact h.1
+    · exact Nat.lt_trans h.1 (List.rel_of_pairwise_cons ih hx)
+
+/-- Probe 8: the hypothesis of `no_cover_17` is a statement about 1,452 distinct profiles.
+The kernel checks in one pass that `enc25` is strictly increasing along the list; comparing all
+pairs (`decide` on `Nodup`) needs more than 12 GB. -/
+theorem probe_mixed_count : ProductCheck.H24.mixed24.length = 1452 ∧
+    ProductCheck.H24.mixed24.Nodup :=
+  ⟨by decide +kernel,
+    List.Pairwise.of_map enc25 (fun _ _ h e => Nat.ne_of_lt h (congrArg enc25 e))
+      (incr_pairwise (by decide +kernel : incr (ProductCheck.H24.mixed24.map enc25) = true))⟩
+
+#print axioms probe_min_24
+#print axioms probe_six
+#print axioms probe_accepted
+#print axioms probe_upTo4
+#print axioms probe_equal_accepted
+#print axioms probe_gap_shape
+#print axioms probe_remaining_nonempty
+#print axioms probe_gap7
+#print axioms probe_mixed_count
+#print axioms TokushigeProblem.burningNumber_24
+#print axioms TokushigeProblem.sixBurningNumbers
+#print axioms TokushigeProblem.remainingLowerBound24
+#print axioms ProductCheck.H24.mixed24_blocked
+#print axioms ProductCheck.H24.no_cover_17
+#print axioms ProductMixed.blocked_of_mixedFit
+#print axioms ProductMixed.blocked_of_mixedCerts
+#print axioms ProductMixed.mixedUpTo_seg
+#print axioms ProductMixed.blocked_of_mixedUpTo
+#print axioms ProductMixed.jointBankFor_of_checks
+#print axioms ProductMixed.mixedSound_of_banks
+#print axioms Tokushige7.statement7_accepted
+#print axioms Tokushige7.statement7_iff_remaining
+```
+
+### D.2 `Sweep296I.lean`
+
+```lean
+import Mathproofs.Combinatorics.TernaryProductBurning
+import Mathproofs.Combinatorics.TernaryTokushige7
+
+/-! Formalization lane math-formalize3-296: axiom sweep over every constant declared in the
+116 modules that tranche 3 added or changed. Not part of the repository's Lean library. -/
+
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let laneMods : Array Name := #[
+    `Mathproofs.Combinatorics.TernaryProductBanks24A,
+    `Mathproofs.Combinatorics.TernaryProductBanks24B,
+    `Mathproofs.Combinatorics.TernaryProductBanks24C,
+    `Mathproofs.Combinatorics.TernaryProductBanks24D,
+    `Mathproofs.Combinatorics.TernaryProductBanks24E,
+    `Mathproofs.Combinatorics.TernaryProductBanks24F,
+    `Mathproofs.Combinatorics.TernaryProductBanks24G,
+    `Mathproofs.Combinatorics.TernaryProductBanks24H,
+    `Mathproofs.Combinatorics.TernaryProductBanks24I,
+    `Mathproofs.Combinatorics.TernaryProductBanks24J,
+    `Mathproofs.Combinatorics.TernaryProductBanks24K,
+    `Mathproofs.Combinatorics.TernaryProductBanks24L,
+    `Mathproofs.Combinatorics.TernaryProductBurning,
+    `Mathproofs.Combinatorics.TernaryProductCheck,
+    `Mathproofs.Combinatorics.TernaryProductHistogram,
+    `Mathproofs.Combinatorics.TernaryProductJointBanks24A,
+    `Mathproofs.Combinatorics.TernaryProductJointBanks24B,
+    `Mathproofs.Combinatorics.TernaryProductJointBanks24C,
+    `Mathproofs.Combinatorics.TernaryProductJointBanks24D,
+    `Mathproofs.Combinatorics.TernaryProductJointBanks24E,
+    `Mathproofs.Combinatorics.TernaryProductJointBanks24F,
+    `Mathproofs.Combinatorics.TernaryProductJointTables24,
+    `Mathproofs.Combinatorics.TernaryProductMixed24,
+    `Mathproofs.Combinatorics.TernaryProductMixed,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24AA,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24AB,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24AC,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24A,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24B,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24C,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24D,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24E,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24F,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24G,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24H,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24I,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24J,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24K,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24L,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24M,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24N,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24O,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24P,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24Q,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24R,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24S,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24T,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24U,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24V,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24W,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24X,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24Y,
+    `Mathproofs.Combinatorics.TernaryProductMixedShapes24Z,
+    `Mathproofs.Combinatorics.TernaryProductMixedTable24,
+    `Mathproofs.Combinatorics.TernaryProductRows21,
+    `Mathproofs.Combinatorics.TernaryProductRows24A,
+    `Mathproofs.Combinatorics.TernaryProductRows24B,
+    `Mathproofs.Combinatorics.TernaryProductRows24C,
+    `Mathproofs.Combinatorics.TernaryProductRows24D,
+    `Mathproofs.Combinatorics.TernaryProductRows24E,
+    `Mathproofs.Combinatorics.TernaryProductRows24F,
+    `Mathproofs.Combinatorics.TernaryProductRows24G,
+    `Mathproofs.Combinatorics.TernaryProductRows24H,
+    `Mathproofs.Combinatorics.TernaryProductRows24I,
+    `Mathproofs.Combinatorics.TernaryProductRows24J,
+    `Mathproofs.Combinatorics.TernaryProductRows24K,
+    `Mathproofs.Combinatorics.TernaryProductRows24,
+    `Mathproofs.Combinatorics.TernaryProductShapes24A,
+    `Mathproofs.Combinatorics.TernaryProductShapes24B,
+    `Mathproofs.Combinatorics.TernaryProductShapes24C,
+    `Mathproofs.Combinatorics.TernaryProductShapes24D,
+    `Mathproofs.Combinatorics.TernaryProductShapes24E,
+    `Mathproofs.Combinatorics.TernaryProductShapes24F,
+    `Mathproofs.Combinatorics.TernaryProductShapes24G,
+    `Mathproofs.Combinatorics.TernaryProductShapes24H,
+    `Mathproofs.Combinatorics.TernaryProductShapes24I,
+    `Mathproofs.Combinatorics.TernaryProductShapes24J,
+    `Mathproofs.Combinatorics.TernaryProductShapes24K,
+    `Mathproofs.Combinatorics.TernaryProductShapes24L,
+    `Mathproofs.Combinatorics.TernaryProductShapes24M,
+    `Mathproofs.Combinatorics.TernaryProductShapes24N,
+    `Mathproofs.Combinatorics.TernaryProductShapes24O,
+    `Mathproofs.Combinatorics.TernaryProductShapes24P,
+    `Mathproofs.Combinatorics.TernaryProductShapes24Q,
+    `Mathproofs.Combinatorics.TernaryProductShapes24R,
+    `Mathproofs.Combinatorics.TernaryProductShapes24S,
+    `Mathproofs.Combinatorics.TernaryProductShapes24T,
+    `Mathproofs.Combinatorics.TernaryProductShapes24U,
+    `Mathproofs.Combinatorics.TernaryProductShapes24V,
+    `Mathproofs.Combinatorics.TernaryProductShapes24W,
+    `Mathproofs.Combinatorics.TernaryProductTable21,
+    `Mathproofs.Combinatorics.TernaryProductTable24,
+    `Mathproofs.Combinatorics.TernaryProfileBlocked,
+    `Mathproofs.Combinatorics.TernaryTokushige7Accepted,
+    `Mathproofs.Combinatorics.TernaryTokushige7BankChecksA,
+    `Mathproofs.Combinatorics.TernaryTokushige7BankChecksB,
+    `Mathproofs.Combinatorics.TernaryTokushige7BankChecksC,
+    `Mathproofs.Combinatorics.TernaryTokushige7BankChecksD,
+    `Mathproofs.Combinatorics.TernaryTokushige7BankChecksE,
+    `Mathproofs.Combinatorics.TernaryTokushige7BankChecksF,
+    `Mathproofs.Combinatorics.TernaryTokushige7BankChecksG,
+    `Mathproofs.Combinatorics.TernaryTokushige7BankChecksH,
+    `Mathproofs.Combinatorics.TernaryTokushige7BankFacts,
+    `Mathproofs.Combinatorics.TernaryTokushige7Banks,
+    `Mathproofs.Combinatorics.TernaryTokushige7Check,
+    `Mathproofs.Combinatorics.TernaryTokushige7,
+    `Mathproofs.Combinatorics.TernaryTokushige7ShapesA,
+    `Mathproofs.Combinatorics.TernaryTokushige7ShapesB,
+    `Mathproofs.Combinatorics.TernaryTokushige7ShapesC,
+    `Mathproofs.Combinatorics.TernaryTokushige7ShapesD,
+    `Mathproofs.Combinatorics.TernaryTokushige7ShapesE,
+    `Mathproofs.Combinatorics.TernaryTokushige7ShapesF,
+    `Mathproofs.Combinatorics.TernaryTokushige7ShapesG,
+    `Mathproofs.Combinatorics.TernaryTokushige7ShapesH,
+    `Mathproofs.Combinatorics.TernaryTokushige7ShapesI,
+    `Mathproofs.Combinatorics.TernaryTokushige7ShapesJ]
   let std : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
   let mut perMod : Array (Name × Nat) := laneMods.map (·, 0)
   let mut total := 0
