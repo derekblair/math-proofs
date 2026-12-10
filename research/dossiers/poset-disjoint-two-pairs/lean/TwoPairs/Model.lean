@@ -1,0 +1,118 @@
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Tactic.FinCases
+
+/-!
+# The gap model
+
+Fix a chain `A` and `Q = {b₁ < b₂, c₁ < c₂}` (indices `0 = b₁`, `1 = b₂`, `2 = c₁`, `3 = c₂`).
+A linear extension of the poset is encoded by `(κ, K, g)`:
+
+* `κ` = number of `c`'s before `b₁`, `K` = number of `c`'s before `b₂` (`κ ≤ K ≤ 2`); these
+  two numbers determine which of the six interleavings of `b₁b₂` and `c₁c₂` occurs;
+* `g q` = number of chain elements before `q` (the *gap* of `q`).
+
+Given the profile `(l, u)` (`l q` = number of chain elements below `q`, `u q` = number of chain
+elements not above `q`), the extensions correspond exactly to the elements of `X l u`
+(proved in `TwoPairs.Bridge`).  The events used are
+
+* `b₁ ≺ c₁ ↔ κ = 0`, `b₁ ≺ c₂ ↔ κ ≤ 1`, `b₂ ≺ c₁ ↔ K = 0`, `b₂ ≺ c₂ ↔ K ≤ 1`;
+* `q ≺ a_j ↔ g q ≤ j` (chain elements `a_0 < a_1 < ⋯` indexed from `0`).
+-/
+
+namespace TwoPairs
+
+/-- A gap-model extension `(κ, K, g)`. -/
+abbrev Ext := ℕ × ℕ × (Fin 4 → ℕ)
+
+/-- `(κ, K)` is one of the six interleavings and `g` is weakly increasing along it. -/
+def Valid (κ K : ℕ) (g : Fin 4 → ℕ) : Prop :=
+  κ ≤ K ∧ K ≤ 2 ∧ g 0 ≤ g 1 ∧ g 2 ≤ g 3 ∧
+  (1 ≤ κ → g 2 ≤ g 0) ∧ (2 ≤ κ → g 3 ≤ g 0) ∧ (κ = 0 → g 0 ≤ g 2) ∧ (κ ≤ 1 → g 0 ≤ g 3) ∧
+  (1 ≤ K → g 2 ≤ g 1) ∧ (2 ≤ K → g 3 ≤ g 1) ∧ (K = 0 → g 1 ≤ g 2) ∧ (K ≤ 1 → g 1 ≤ g 3)
+
+instance (κ K : ℕ) (g : Fin 4 → ℕ) : Decidable (Valid κ K g) := by
+  unfold Valid; infer_instance
+
+/-- The gap model of the profile `(l, u)`. -/
+def X (l u : Fin 4 → ℕ) : Finset Ext :=
+  (Finset.range 3 ×ˢ Finset.range 3 ×ˢ Fintype.piFinset (fun i => Finset.Icc (l i) (u i))).filter
+    (fun x => Valid x.1 x.2.1 x.2.2)
+
+/-- Number of extensions. -/
+def ext (l u : Fin 4 → ℕ) : ℕ := (X l u).card
+
+/-- Number of extensions satisfying `p`. -/
+def num (l u : Fin 4 → ℕ) (p : Ext → Prop) [DecidablePred p] : ℕ := ((X l u).filter p).card
+
+/-- `n / e ∈ [1/3, 2/3]`, in integers. -/
+def Bal (e n : ℕ) : Prop := e ≤ 3 * n ∧ 3 * n ≤ 2 * e
+
+/-- The profile has a balanced pair: one of the four cross pairs `{bᵢ, cⱼ}`, or a chain pair
+`{q, a_j}` with `a_j` incomparable to `q` (`l q ≤ j < u q`). -/
+def HasBal (l u : Fin 4 → ℕ) : Prop :=
+  Bal (ext l u) (num l u fun x => x.1 = 0) ∨ Bal (ext l u) (num l u fun x => x.1 ≤ 1) ∨
+  Bal (ext l u) (num l u fun x => x.2.1 = 0) ∨ Bal (ext l u) (num l u fun x => x.2.1 ≤ 1) ∨
+  ∃ q j, l q ≤ j ∧ j < u q ∧ Bal (ext l u) (num l u fun x => x.2.2 q ≤ j)
+
+/-- The constraints satisfied by every realizable profile (Lemma 2.1 of the paper). -/
+def ProfileOK (l u : Fin 4 → ℕ) : Prop :=
+  (∀ i, l i ≤ u i) ∧ l 0 ≤ l 1 ∧ u 0 ≤ u 1 ∧ l 2 ≤ l 3 ∧ u 2 ≤ u 3 ∧ l 3 ≤ u 0 ∧ l 1 ≤ u 2
+
+theorem forall_fin4 {P : Fin 4 → Prop} : (∀ i, P i) ↔ P 0 ∧ P 1 ∧ P 2 ∧ P 3 := by
+  constructor
+  · intro h; exact ⟨h 0, h 1, h 2, h 3⟩
+  · rintro ⟨h0, h1, h2, h3⟩ i; fin_cases i <;> assumption
+
+theorem mem_X {l u : Fin 4 → ℕ} {x : Ext} :
+    x ∈ X l u ↔ (∀ i, l i ≤ x.2.2 i ∧ x.2.2 i ≤ u i) ∧ Valid x.1 x.2.1 x.2.2 := by
+  obtain ⟨κ, K, g⟩ := x
+  simp only [X, Finset.mem_filter, Finset.mem_product, Finset.mem_range, Fintype.mem_piFinset,
+    Finset.mem_Icc]
+  constructor
+  · rintro ⟨⟨-, -, h⟩, hv⟩; exact ⟨h, hv⟩
+  · rintro ⟨h, hv⟩; exact ⟨⟨by unfold Valid at hv; omega, by unfold Valid at hv; omega, h⟩, hv⟩
+
+/-- Membership in `X`, fully unfolded for `omega`. -/
+theorem mem_X' {l u : Fin 4 → ℕ} {κ K : ℕ} {g : Fin 4 → ℕ} :
+    (κ, K, g) ∈ X l u ↔
+      (l 0 ≤ g 0 ∧ g 0 ≤ u 0) ∧ (l 1 ≤ g 1 ∧ g 1 ≤ u 1) ∧ (l 2 ≤ g 2 ∧ g 2 ≤ u 2) ∧
+      (l 3 ≤ g 3 ∧ g 3 ≤ u 3) ∧ Valid κ K g := by
+  rw [mem_X, forall_fin4]; simp only [and_assoc]
+
+theorem num_le_ext (l u : Fin 4 → ℕ) (p : Ext → Prop) [DecidablePred p] : num l u p ≤ ext l u :=
+  Finset.card_filter_le _ _
+
+/-- `num p + num ¬p = ext`. -/
+theorem num_add_num_not (l u : Fin 4 → ℕ) (p : Ext → Prop) [DecidablePred p] :
+    num l u p + num l u (fun x => ¬ p x) = ext l u :=
+  Finset.card_filter_add_card_filter_not _
+
+/-- Splitting a count along a second predicate. -/
+theorem num_split (l u : Fin 4 → ℕ) (p q : Ext → Prop) [DecidablePred p] [DecidablePred q] :
+    num l u (fun x => p x ∧ q x) + num l u (fun x => p x ∧ ¬ q x) = num l u p := by
+  unfold num
+  rw [← Finset.filter_filter, ← Finset.filter_filter]
+  exact Finset.card_filter_add_card_filter_not _
+
+theorem num_congr (l u : Fin 4 → ℕ) {p q : Ext → Prop} [DecidablePred p] [DecidablePred q]
+    (h : ∀ x ∈ X l u, p x ↔ q x) : num l u p = num l u q := by
+  unfold num; congr 1; exact Finset.filter_congr h
+
+theorem num_mono (l u : Fin 4 → ℕ) {p q : Ext → Prop} [DecidablePred p] [DecidablePred q]
+    (h : ∀ x ∈ X l u, p x → q x) : num l u p ≤ num l u q := by
+  unfold num; exact Finset.card_le_card (Finset.monotone_filter_right _ fun x hx => h x hx)
+
+theorem num_true (l u : Fin 4 → ℕ) : num l u (fun _ => True) = ext l u := by
+  unfold num ext; rw [Finset.filter_true_of_mem fun _ _ => trivial]
+
+theorem bal_compl {e n : ℕ} (h : n ≤ e) : Bal e (e - n) ↔ Bal e n := by
+  unfold Bal; omega
+
+/-- Balancedness of `p` is that of its complement. -/
+theorem bal_num_not (l u : Fin 4 → ℕ) (p : Ext → Prop) [DecidablePred p] :
+    Bal (ext l u) (num l u fun x => ¬ p x) ↔ Bal (ext l u) (num l u p) := by
+  have h := num_add_num_not l u p
+  unfold Bal; omega
+
+end TwoPairs
