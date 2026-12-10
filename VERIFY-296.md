@@ -13,7 +13,7 @@
 
 The headline is stated in Lean in Tokushige's original form (§11). More of it is now proved, but not all of it. Nothing below claims more than the Lean kernel checked (§12).
 
-- **Proved.** Each item is kernel-checked from a fresh build at `23c1aa266`, depends only on `propext`, `Classical.choice` and `Quot.sound`, and passes a `leanchecker` replay.
+- **Proved.** Each item is kernel-checked from a fresh build at `23c1aa266`, depends only on `propext`, `Classical.choice` and `Quot.sound`, and passes a `leanchecker` replay. GitHub CI also built the head `01685a5bd` successfully (§12.15).
   - b(H(15,3)) = 12, b(H(18,3)) = 14 and b(H(21,3)) = 16: `TokushigeProblem.burningNumber_15`, `burningNumber_18` and `burningNumber_21` (new). With n = 20 and 23 from §11 and n = 12 and 25 from the PR, **7 of the 8 headline burning numbers are proved**. Only b(H(24,3)) = 18 is not.
   - `Statement 7` for every centre list whose first three centres have one of 265 accepted profile shapes (`Tokushige7.statement7_accepted`, new). These shapes cover 1,434,726 of the 5,852,925 type profiles (24.5%).
   - Everything listed as proved in the previous verdict.
@@ -1507,7 +1507,14 @@ Commits on `peter/hamming-burning-12-ternary-20261204`:
 - `350d611b5`: b(H(15,3)) = 12 and b(H(18,3)) = 14 (two-centre criterion).
 - `e33821114`: b(H(21,3)) = 16 (product histograms).
 - `23c1aa266`: `Statement 7` for 265 profile shapes, and the `TernaryBlockProduct` refactor.
-- The commit that adds this section, together with the paper, the README refinement and the note.
+- `01685a5bd`: this section, the paper, the README refinement and the note.
+- The commit that adds the CI paragraph below (`VERIFY-296.md` only).
+
+**CI of the head.** GitHub Actions `Lean Action CI` succeeded on `01685a5bd`, the first pushed head that contains `23c1aa266`: `push` run 48578709864, 15:18:56Z–16:04:05Z. It restored no cache (`Cache not found for input keys`). The cache of run 48557706879 had been evicted: entries are about 2.1 GiB, and at 16:05Z the repository held four of them, all created after 15:59Z by this and other branches. So the run rebuilt everything.
+- The build step reports `Build completed successfully (18522 jobs)`.
+- Each of the 80 lane modules has a `Built Mathproofs.Combinatorics.<M> (<time>)` line. The slowest were `TernaryTokushige7BankChecksB` (153 s), `TernaryTokushige7ShapesC` (142 s) and `TernaryTokushige7ShapesA` (137 s).
+- The log contains `'Tokushige7.statement7_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]` and the same line for `statement7_iff_remaining`, `burningNumber_15`, `burningNumber_18`, `burningNumber_21` and `sixBurningNumbers_iff_remaining24`. Its 258 `depends on axioms` lines name no axiom other than `propext`, `Classical.choice` and `Quot.sound`. It contains no `sorryAx`, `Lean.ofReduceBool` or `native_decide` axiom, and no `error:`.
+- GitHub created no `pull_request` run (merge state below).
 
 **Merge state.** PR #291 was merged into `master` at 2026-12-10 11:59Z and added two imports to `lean/Mathproofs/Combinatorics.lean`, right where this branch adds its own. Since then the PR conflicts with `master` in that one file: `gh pr view 296` reports `mergeable: CONFLICTING`, `mergeStateStatus: DIRTY`, and `git merge-tree --write-tree --name-only origin/master <c>` reports exactly this conflict for `<c>` = `3a3824be3`, `dfcd6cad0`, `350d611b5`, `e33821114` and `23c1aa266`. GitHub therefore creates no `pull_request` runs; `push` runs still build the branch head. Resolving the conflict needs a merge with `master`, which the brief rules out, so it is left to the merge decision.
 
