@@ -38,3 +38,8 @@ import Mathproofs.Combinatorics.TernaryFourBallRows20
 import Mathproofs.Combinatorics.TernaryFourBallRows23
 import Mathproofs.Combinatorics.TernaryFourBallLimits
 import Mathproofs.Combinatorics.TernaryFourBallBurning
+import Mathproofs.Combinatorics.TernaryTwoCentreReduction
+import Mathproofs.Combinatorics.TernaryTwoCentreCheck
+import Mathproofs.Combinatorics.TernaryTwoCentreRows15
+import Mathproofs.Combinatorics.TernaryTwoCentreRows18
+import Mathproofs.Combinatorics.TernaryTwoCentreBurning

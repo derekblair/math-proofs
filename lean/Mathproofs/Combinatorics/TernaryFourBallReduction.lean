@@ -173,16 +173,20 @@ theorem run_balance (cols : List QuadColumn) (w : List Digit) (hw : w.length = c
   simp only [List.length_map] at h
   omega
 
-/-- The words outside the first four balls are counted by `mass` over the columns. -/
-theorem count_outside_four (n L : Nat) (hL : 4 ≤ L) (hLn : L ≤ n) (a b c d : List Digit)
+/-- The words outside four balls whose radii are below `n` are counted by `mass` over the
+columns: a word lies outside the ball of radius `r` around a centre exactly when it agrees
+with the centre in at most `n - 1 - r` places. -/
+theorem count_outside_quad (n r0 r1 r2 r3 : Nat) (h0 : r0 < n) (h1 : r1 < n) (h2 : r2 < n)
+    (h3 : r3 < n) (a b c d : List Digit)
     (ha : a.length = n) (hb : b.length = n) (hc : c.length = n) (hd : d.length = n) :
-    count (outside [inHammingBall a (L-1), inHammingBall b (L-2), inHammingBall c (L-3),
-      inHammingBall d (L-4)]) (words n) =
-      mass bump4 (inBox (caps n L)) (zipQuad a b c d) (fun _ => 0) := by
-  obtain ⟨h0, h1, h2, h3⟩ :=
+    count (outside [inHammingBall a r0, inHammingBall b r1, inHammingBall c r2,
+      inHammingBall d r3]) (words n) =
+      mass bump4 (inBox (v4 (n-1-r0) (n-1-r1) (n-1-r2) (n-1-r3))) (zipQuad a b c d)
+        (fun _ => 0) := by
+  obtain ⟨p0, p1, p2, p3⟩ :=
     zipQuad_project a b c d (hb.trans ha.symm) (hc.trans ha.symm) (hd.trans ha.symm)
   have hlen : (zipQuad a b c d).length = n := by
-    have := congrArg List.length h3
+    have := congrArg List.length p3
     simpa [hd] using this
   rw [mass_eq_word_count, hlen]
   apply count_congr_on_words
@@ -192,20 +196,39 @@ theorem count_outside_four (n L : Nat) (hL : 4 ≤ L) (hLn : L ≤ n) (a b c d :
   have e1 := run_balance (zipQuad a b c d) w hw' 1 (fun q => q.1.2.1) (by intro c d; rfl)
   have e2 := run_balance (zipQuad a b c d) w hw' 2 (fun q => q.1.2.2) (by intro c d; rfl)
   have e3 := run_balance (zipQuad a b c d) w hw' 3 Prod.snd (by intro c d; rfl)
-  rw [List.map_map] at h0 h1 h2
-  rw [show (fun q : QuadColumn => q.1.1) = Prod.fst ∘ Prod.fst from rfl, h0, hlen] at e0
+  rw [List.map_map] at p0 p1 p2
+  rw [show (fun q : QuadColumn => q.1.1) = Prod.fst ∘ Prod.fst from rfl, p0, hlen] at e0
   rw [show (fun q : QuadColumn => q.1.2.1) = (fun t : Triple => t.2.1) ∘ Prod.fst from rfl,
-    h1, hlen] at e1
+    p1, hlen] at e1
   rw [show (fun q : QuadColumn => q.1.2.2) = (fun t : Triple => t.2.2) ∘ Prod.fst from rfl,
-    h2, hlen] at e2
-  rw [h3, hlen] at e3
-  have c0 : caps n L 0 = n - L := rfl
-  have c1 : caps n L 1 = n - L + 1 := rfl
-  have c2 : caps n L 2 = n - L + 2 := rfl
-  have c3 : caps n L 3 = n - L + 3 := rfl
+    p2, hlen] at e2
+  rw [p3, hlen] at e3
+  have c0 : v4 (n-1-r0) (n-1-r1) (n-1-r2) (n-1-r3) 0 = n-1-r0 := rfl
+  have c1 : v4 (n-1-r0) (n-1-r1) (n-1-r2) (n-1-r3) 1 = n-1-r1 := rfl
+  have c2 : v4 (n-1-r0) (n-1-r1) (n-1-r2) (n-1-r3) 2 = n-1-r2 := rfl
+  have c3 : v4 (n-1-r0) (n-1-r1) (n-1-r2) (n-1-r3) 3 = n-1-r3 := rfl
   rw [Bool.eq_iff_iff, outside_four_iff, inBox_iff_four, c0, c1, c2, c3]
   simp only [inHammingBall, decide_eq_false_iff_not, Nat.not_le]
   omega
+
+theorem caps_eq_v4 (n L : Nat) (hL : 4 ≤ L) (hLn : L ≤ n) :
+    caps n L = v4 (n-1-(L-1)) (n-1-(L-2)) (n-1-(L-3)) (n-1-(L-4)) := by
+  funext i
+  match i with
+  | ⟨0, _⟩ => show n - L + 0 = n-1-(L-1); omega
+  | ⟨1, _⟩ => show n - L + 1 = n-1-(L-2); omega
+  | ⟨2, _⟩ => show n - L + 2 = n-1-(L-3); omega
+  | ⟨3, _⟩ => show n - L + 3 = n-1-(L-4); omega
+
+/-- The words outside the first four balls are counted by `mass` over the columns. -/
+theorem count_outside_four (n L : Nat) (hL : 4 ≤ L) (hLn : L ≤ n) (a b c d : List Digit)
+    (ha : a.length = n) (hb : b.length = n) (hc : c.length = n) (hd : d.length = n) :
+    count (outside [inHammingBall a (L-1), inHammingBall b (L-2), inHammingBall c (L-3),
+      inHammingBall d (L-4)]) (words n) =
+      mass bump4 (inBox (caps n L)) (zipQuad a b c d) (fun _ => 0) := by
+  rw [caps_eq_v4 n L hL hLn]
+  exact count_outside_quad n (L-1) (L-2) (L-3) (L-4) (by omega) (by omega) (by omega)
+    (by omega) a b c d ha hb hc hd
 
 /-! ## The criterion -/
 
