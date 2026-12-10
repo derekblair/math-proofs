@@ -1,0 +1,362 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Balanced Pairs for a Chain plus an Induced 2+2: a Restricted Case of the 1/3-2/3 Conjecture},
+  pdfauthor={Derek Blair},
+  pdfsubject={Computer-assisted draft preprint; not formally verified}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\inc}{\parallel}
+\newcommand{\dual}{P^{\partial}}
+\setlength{\emergencystretch}{2em}
+
+\title{Balanced Pairs for a Chain plus an Induced $2+2$:\\
+a Restricted Case of the $1/3$--$2/3$ Conjecture\\[6pt]
+\large Computer-assisted draft preprint --- not formally verified}
+\author{Derek Blair}
+\date{9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $P$ be a finite poset whose ground set is the disjoint union of a chain $A$ (possibly empty, of unbounded length) and a four-element set $Q=\{b_1,b_2,c_1,c_2\}$ that induces the poset $2+2$ in $P$: $b_1<b_2$, $c_1<c_2$, and each $b_i$ is incomparable with each $c_j$. The relations between $A$ and $Q$ are otherwise arbitrary. We show that $P$ has a balanced pair, that is, incomparable elements $x,y$ with $1/3\le\Pr[x\prec y]\le 2/3$ for a uniformly random linear extension. The proof is computer-assisted. A written reduction encodes linear extensions by the gaps of $A$ occupied by the elements of $Q$, shows by a slot-counting argument that in a counterexample each element of $Q$ is incomparable with at most $17$ elements of $A$, and removes the elements of $A$ comparable with all of $Q$ by ordinal-sum factoring. What remains is a finite universe of $34{,}051{,}800$ normalized profiles, and an exhaustive exact-integer census finds a balanced pair in every one of them. The theorem concerns this restricted class only: it does not settle the $1/3$--$2/3$ conjecture for posets of width three or for any broader class. No part of the argument has been formally verified; in particular there is no Lean statement or proof. The census has been replayed with byte-identical output and recomputed by an independent algorithm with identical results. No priority is claimed.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+For a finite poset $P$ and distinct $x,y\in P$, let $\Pr[x\prec y]$ denote the probability that $x$ precedes $y$ in a linear extension of $P$ chosen uniformly at random, and let $e(P)$ be the number of linear extensions. Incomparable elements $x,y$ form a \emph{balanced pair} if $1/3\le\Pr[x\prec y]\le 2/3$. The $1/3$--$2/3$ conjecture, formulated by Kislitsyn~\cite{kislitsyn} and independently by Fredman~\cite{fredman} and Linial~\cite{linial}, asserts that every finite poset that is not a chain has a balanced pair. Linial proved it for posets of width two~\cite{linial}, and Sah improved the balance constant for width two~\cite{sah}. For arbitrary posets, Kahn and Saks~\cite{kahnsaks} found a pair with both probabilities at least $3/11$, Brightwell, Felsner and Trotter~\cite{bft} improved this to $(5-\sqrt5)/10$, and Aires, Chan, Pak and Panova~\cite{acpp} recently obtained an $\varepsilon$-improvement of the latter bound; see Brightwell's survey~\cite{brightwell} for background. To our knowledge the conjecture is open for posets of width three. This note treats the following restricted class of posets of width at most three.
+
+\begin{theorem}[computer-assisted]\label{thm:main}
+Let $P$ be a finite poset whose ground set is the disjoint union of a chain $A$, possibly empty, and a set $Q=\{b_1,b_2,c_1,c_2\}$ such that, in $P$, $b_1<b_2$, $c_1<c_2$, and $b_i\inc c_j$ for all $i,j\in\{1,2\}$. Then $P$ has a balanced pair.
+\end{theorem}
+
+No condition is imposed on the relations between $A$ and $Q$ beyond $P$ being a partial order, and $|A|$ is unbounded. The incomparabilities $b_i\inc c_j$ hold in $P$ itself, after transitive closure, so $Q$ is an induced copy of $2+2$.
+
+\paragraph{Scope.} We state explicitly what Theorem~\ref{thm:main} does not claim.
+(i)~It covers only posets that consist of a chain together with exactly four further elements inducing $2+2$. It is not a proof of the $1/3$--$2/3$ conjecture for posets of width three, nor for any class containing posets outside this description.
+(ii)~The proof depends on an exhaustive computer census (Proposition~\ref{prop:census}); its correctness rests on the programs and checks described in Section~\ref{sec:verification}.
+(iii)~No part of the argument has been formalized in a proof assistant; there is no Lean statement of Theorem~\ref{thm:main} or of any lemma below.
+(iv)~A preliminary literature search did not locate this exact statement, but no priority is claimed.
+
+\paragraph{Outline.} Section~\ref{sec:gap} encodes the linear extensions of $P$ by gap vectors. Section~\ref{sec:cutoff} shows that in a counterexample every element of $Q$ is incomparable with at most $17$ elements of the chain. Section~\ref{sec:normal} removes chain elements comparable with all of $Q$ and reduces Theorem~\ref{thm:main} to a finite universe of normalized profiles. Section~\ref{sec:census} describes the exact census over this universe, and Section~\ref{sec:verification} records the verification status.
+
+\paragraph{Related work.} Aires and Kahn~\cite{aireskahn} relate the maximum number of elements incomparable with a single element to the variance of positions in a random linear extension, and show that for posets of bounded width a large value of this maximum forces a pair $x,y$ with $\Pr[x\prec y]$ close to $1/2$; qualitatively, this bounds the maximum in a bounded-width counterexample to the conjecture. Lemma~\ref{lem:cutoff} below is an explicit, elementary bound of this kind for the class of Theorem~\ref{thm:main}. Sufficient conditions for balanced pairs near a ``two-arm branch'' are given in the AI-authored aiXiv preprint~\cite{malek}.
+
+\section{The gap encoding}\label{sec:gap}
+
+Throughout, $P$ is as in Theorem~\ref{thm:main}, $A=\{a_1<\dots<a_n\}$ with $n\ge 0$, and $B=\{b_1<b_2\}$ and $C=\{c_1<c_2\}$ are the two components of $Q$. For $q\in Q$ put
+\[
+l_q=|\{a\in A: a<q\}|,\qquad u_q=n-|\{a\in A: a>q\}|.
+\]
+Since $A$ is a chain, $\{a\in A:a<q\}=\{a_1,\dots,a_{l_q}\}$ and $\{a\in A:a>q\}=\{a_{u_q+1},\dots,a_n\}$. These sets are disjoint, so $0\le l_q\le u_q\le n$, and
+\[
+L_q:=u_q-l_q
+\]
+is the number of elements of $A$ incomparable with $q$. We call $(l,u)=(l_q,u_q)_{q\in Q}$ the \emph{profile} of $P$.
+
+\begin{lemma}\label{lem:profile}
+The profile of $P$ satisfies
+\begin{enumerate}
+\item[(a)] $l_{b_1}\le l_{b_2}$, $u_{b_1}\le u_{b_2}$, $l_{c_1}\le l_{c_2}$ and $u_{c_1}\le u_{c_2}$;
+\item[(b)] $l_{c_2}\le u_{b_1}$ and $l_{b_2}\le u_{c_1}$.
+\end{enumerate}
+Conversely, for every $n\ge0$ and all integers $0\le l_q\le u_q\le n$ satisfying (a) and (b) there is exactly one poset as in Theorem~\ref{thm:main} on $A\cup Q$, with chain $a_1<\dots<a_n$, whose profile is $(l,u)$.
+\end{lemma}
+
+\begin{proof}
+Part (a) is transitivity: $a<b_1<b_2$ gives $a<b_2$, and $b_1<b_2<a$ gives $b_1<a$; similarly for $C$. For (b), if $u_{b_1}<l_{c_2}$, then $a:=a_{l_{c_2}}$ satisfies $b_1<a<c_2$, contradicting $b_1\inc c_2$; the second inequality is symmetric.
+
+Conversely, let $R$ consist of the relations $a_i\,R\,a_j$ for $i<j$, $b_1\,R\,b_2$, $c_1\,R\,c_2$, $a_i\,R\,q$ for $i\le l_q$, and $q\,R\,a_i$ for $i>u_q$. It is irreflexive. A composite $x\,R\,y\,R\,z$ with $x$ or $z$ in $A$ yields $x\,R\,z$ by (a); for instance $a_i\,R\,q\,R\,a_j$ forces $i\le l_q\le u_q<j$, and $a_i\,R\,b_1\,R\,b_2$ forces $i\le l_{b_1}\le l_{b_2}$. No composite has all three terms in $Q$. A composite $q\,R\,a_i\,R\,q'$ with $q,q'\in Q$ requires $u_q<i\le l_{q'}$. By (a) and (b), $l_{q'}\le u_q$ for all distinct $q,q'\in Q$ except $(q,q')\in\{(b_1,b_2),(c_1,c_2)\}$; for example $l_{c_1}\le l_{c_2}\le u_{b_1}\le u_{b_2}$ and $l_{b_1}\le l_{b_2}\le u_{c_1}\le u_{c_2}$. In the two exceptional cases $q\,R\,q'$ already holds. Hence $R$ is a strict partial order, $Q$ induces $2+2$ in it, and its profile is $(l,u)$. Uniqueness holds because the profile determines every relation between $A$ and $Q$.
+\end{proof}
+
+For a linear extension $\lambda$ of $P$ and $q\in Q$, let $g_q(\lambda)$ be the number of elements of $A$ that precede $q$ in $\lambda$; we call it the \emph{gap} of $q$.
+
+\begin{lemma}[gap encoding]\label{lem:gap}
+The map $\lambda\mapsto(\lambda|_Q,g(\lambda))$ is a bijection from the set of linear extensions of $P$ onto the set of pairs $(\sigma,g)$ in which $\sigma$ is one of the six linear extensions of $Q$ and $g\in\mathbb{Z}^Q$ satisfies $l_q\le g_q\le u_q$ for all $q\in Q$ and $g_q\le g_{q'}$ whenever $q$ precedes $q'$ in $\sigma$.
+\end{lemma}
+
+\begin{proof}
+Since $a_1,\dots,a_{l_q}$ precede $q$ and $a_{u_q+1},\dots,a_n$ follow it, $l_q\le g_q(\lambda)\le u_q$. If $q$ precedes $q'$ in $\lambda$, every chain element preceding $q$ precedes $q'$, so $g$ is weakly increasing along $\sigma=\lambda|_Q$. Conversely, given $(\sigma,g)$, insert each $q\in Q$ into $A$ between $a_{g_q}$ and $a_{g_q+1}$, ordering elements of $Q$ that share a gap according to $\sigma$. The resulting linear order restricts to $\sigma$ on $Q$, respects the chain $A$, and respects every relation between $A$ and $Q$ because $l_q\le g_q\le u_q$. It is therefore a linear extension of $P$, and the two constructions are mutually inverse.
+\end{proof}
+
+The six linear extensions of $Q$ are the six interleavings of $b_1b_2$ with $c_1c_2$. For any integer intervals $[l_q,u_q]$ and any $\sigma$, write $N_\sigma(l,u)$ for the number of vectors $g$ as in Lemma~\ref{lem:gap}, and write $u^{q\to m}$ for $u$ with $u_q$ replaced by $m$. Since $A$, $B$ and $C$ are chains, the incomparable pairs of $P$ are the four pairs $\{b_i,c_j\}$ and the pairs $\{q,a_j\}$ with $l_q<j\le u_q$. By Lemma~\ref{lem:gap},
+\begin{equation}\label{eq:numerators}
+\begin{gathered}
+e(P)=\sum_{\sigma}N_\sigma(l,u),\qquad
+\#\{\lambda: b_i\prec c_j\}=\sum_{\sigma:\,b_i\text{ before }c_j}N_\sigma(l,u),\\
+\#\{\lambda: q\prec a_j\}=\sum_{\sigma}N_\sigma(l,u^{q\to j-1})\qquad(l_q<j\le u_q),
+\end{gathered}
+\end{equation}
+where the last identity holds because $q\prec a_j$ if and only if $g_q\le j-1$.
+
+\section{A uniform cutoff for counterexamples}\label{sec:cutoff}
+
+In this section $P$ has no balanced pair. Let $\lambda$ be a uniformly random linear extension of $P$ and write $g_q=g_q(\lambda)$.
+
+\begin{lemma}[thresholds]\label{lem:threshold}
+For $q\in Q$ let $t_q$ be the least integer $t$ with $\Pr[g_q\le t]>2/3$. Then $l_q\le t_q\le u_q$,
+\[
+\Pr[g_q<t_q]<1/3,\qquad \Pr[g_q>t_q]<1/3,\qquad\text{and hence}\qquad \Pr[g_q=t_q]>1/3.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\Pr[g_q\le u_q]=1$ and $\Pr[g_q\le l_q-1]=0$, we have $l_q\le t_q\le u_q$. If $t_q=l_q$ then $\Pr[g_q<t_q]=0$. Otherwise $l_q<t_q\le u_q$, so $a_{t_q}$ is incomparable with $q$, and $\Pr[q\prec a_{t_q}]=\Pr[g_q\le t_q-1]\le 2/3$ by the minimality of $t_q$; as the pair is not balanced, this probability is below $1/3$. Finally $\Pr[g_q>t_q]=1-\Pr[g_q\le t_q]<1/3$.
+\end{proof}
+
+\begin{lemma}[insertion slots]\label{lem:slots}
+Let $\{q<z\}$ be a component of $Q$, let $x,y$ be the elements of the other component, and let $\lambda'$ be the restriction of $\lambda$ to $P\setminus\{q\}$. Call a position for inserting $q$ into $\lambda'$ a \emph{slot}, and call it \emph{legal} if the insertion yields a linear extension of $P$. Then:
+\begin{enumerate}
+\item[(i)] conditionally on $\lambda'$, the slot of $q$ in $\lambda$ is uniformly distributed over the legal slots;
+\item[(ii)] the legal slots are exactly the slots after $a_{l_q}$ (if $l_q\ge1$) and before both $z$ and $a_{u_q+1}$ (if $u_q<n$);
+\item[(iii)] the gaps of the legal slots form the integer interval $[l_q,\min(u_q,g_z)]$, every gap in this interval contains at least one legal slot, and the number of legal slots exceeds the number of these gaps by at most two.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The linear extensions of $P$ that restrict to $\lambda'$ correspond bijectively to the legal slots, and $\lambda$ is uniform. (ii) In $P$, the elements below $q$ are $a_1,\dots,a_{l_q}$ (and nothing in $Q$, since $q$ is the lower element of its component), and the elements above $q$ are $a_{u_q+1},\dots,a_n$ and $z$; $q$ is incomparable with $x$ and $y$. (iii) By (ii) a legal slot has gap between $l_q$ and $\min(u_q,g_z)$. Conversely, for $t$ in this interval the slot immediately after $a_t$ (the first slot if $t=0$) is legal: it follows $a_{l_q}$ because $t\ge l_q$, and it precedes $z$ and $a_{u_q+1}$ because $a_t$ does ($t\le g_z$ and $t\le u_q$). Two legal slots with the same gap are separated by elements of $\lambda'$ outside $A$ that lie strictly inside the legal window; $z$ does not, so the only candidates are $x$ and $y$, which create at most two extra slots.
+\end{proof}
+
+\begin{lemma}[atoms]\label{lem:atoms}
+Let $\{q<z\}$ be a component of $Q$. Then $t_q-l_q\le 5$ and $u_z-t_z\le 5$.
+\end{lemma}
+
+\begin{proof}
+Fix $\lambda'$. If $t_q$ is a legal gap, then by Lemma~\ref{lem:slots} it contains $s\le 3$ legal slots, and the gaps $l_q,\dots,t_q-1$ contain at least $t_q-l_q$ further legal slots. Hence
+\[
+\Pr[g_q=t_q\mid\lambda']\le\frac{s}{s+t_q-l_q}\le\frac{3}{3+t_q-l_q},
+\]
+and the bound holds trivially if $t_q$ is not a legal gap. Averaging over $\lambda'$ and using Lemma~\ref{lem:threshold}, $1/3<\Pr[g_q=t_q]\le 3/(3+t_q-l_q)$, so $t_q-l_q<6$.
+
+For the second inequality we apply the first to the dual poset $\dual$, obtained by reversing every relation. It satisfies the hypotheses of Theorem~\ref{thm:main} with chain $a_n<\dots<a_1$, its balanced pairs are those of $P$ (so it has none), and $z$ is the lower element of its component. In $\dual$ the gap of $w\in Q$ is $n-g_w$, and the profile is $l^{\partial}_w=n-u_w$, $u^{\partial}_w=n-l_w$. By Lemma~\ref{lem:threshold}, $\Pr[n-g_z\le n-t_z]=\Pr[g_z\ge t_z]>2/3$, while $\Pr[n-g_z\le n-t_z-1]=\Pr[g_z>t_z]<1/3$. So the threshold of $z$ in $\dual$ is $n-t_z$, and the first inequality in $\dual$ reads $(n-t_z)-(n-u_z)\le 5$.
+\end{proof}
+
+\begin{lemma}[cutoff]\label{lem:cutoff}
+If $P$ has no balanced pair, then $L_q\le 17$ for every $q\in Q$.
+\end{lemma}
+
+\begin{proof}
+Let $\{q<z\}$ be a component of $Q$ and suppose $L_q\ge 18$. Let $E$ be the event $g_z\ge t_z$. It is determined by $\lambda'$, and $\Pr[\neg E]=\Pr[g_z<t_z]<1/3$ by Lemma~\ref{lem:threshold}. On $E$, Lemma~\ref{lem:atoms} and Lemma~\ref{lem:profile}(a) give $g_z\ge t_z\ge u_z-5\ge u_q-5$, so by Lemma~\ref{lem:slots} every integer in $[l_q,u_q-5]$ is a legal gap. The legal slots with gap at most $t_q$ number at most $(t_q-l_q+1)+2\le 8$, by Lemmas~\ref{lem:slots} and~\ref{lem:atoms}. The legal slots with gap in $(t_q,u_q-5]$ number at least
+\[
+u_q-5-t_q=L_q-5-(t_q-l_q)\ge L_q-10\ge 8 .
+\]
+Hence $\Pr[g_q\le t_q\mid\lambda']\le 8/(8+8)=1/2$ whenever $E$ holds, and
+\[
+\Pr[g_q\le t_q]\le\Pr[\neg E]+\tfrac12\Pr[E]=\tfrac12+\tfrac12\Pr[\neg E]<\tfrac12+\tfrac16=\tfrac23,
+\]
+contradicting the definition of $t_q$. Thus $L_q\le17$ for the lower element $q$ of each component. The dual poset $\dual$ also has no balanced pair, its lower elements are $b_2$ and $c_2$, and $L^{\partial}_w=L_w$ for all $w\in Q$; applying the same argument to $\dual$ gives $L_{b_2},L_{c_2}\le 17$.
+\end{proof}
+
+\section{Ordinal-sum normalization and the finite universe}\label{sec:normal}
+
+\begin{lemma}\label{lem:ordinal}
+Let $A_0$ be the set of elements of $A$ comparable with every element of $Q$, and let $k=\min_q l_q$ and $m=\max_q u_q$. Then:
+\begin{enumerate}
+\item[(i)] $A_0=\{a_i:i\le k\}\cup\{a_i:i>m\}$, and every element of $A_0$ is comparable with every element of $P$;
+\item[(ii)] $P$ is the ordinal sum $C_{\mathrm{bot}}\oplus P_0\oplus C_{\mathrm{top}}$ of the chains $C_{\mathrm{bot}}=\{a_1,\dots,a_k\}$ and $C_{\mathrm{top}}=\{a_{m+1},\dots,a_n\}$ and the subposet $P_0$ on $Q\cup\{a_{k+1},\dots,a_m\}$;
+\item[(iii)] $P$ has a balanced pair if and only if $P_0$ has one;
+\item[(iv)] $P_0$ satisfies the hypotheses of Theorem~\ref{thm:main} with chain $a_{k+1}<\dots<a_m$; its profile is $(l-k,u-k)$, it has the same values $L_q$, its smallest lower endpoint is $0$, and its largest upper endpoint equals its chain length $m-k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Suppose $a\in A_0$ lies above some $x\in Q$ and below some $y\in Q$. Then $x<y$, so $\{x<y\}$ is a component, say $B$. But $a$ is comparable with $c_1$, and $a<c_1$ gives $b_1<c_1$ while $a>c_1$ gives $c_1<b_2$, both impossible. Hence every element of $A_0$ lies below all of $Q$ or above all of $Q$. Now $a_i$ lies below all of $Q$ if and only if $i\le l_q$ for all $q$, that is $i\le k$, and above all of $Q$ if and only if $i>m$. Since $k\le l_{b_1}\le u_{b_1}\le m$ and $A$ is a chain, this proves (i) and (ii). The linear extensions of an ordinal sum are the concatenations of linear extensions of its summands, so the uniform distribution on linear extensions of $P$ induces the uniform distribution on those of $P_0$, with $\Pr[x\prec y]$ unchanged for $x,y\in P_0$; and every incomparable pair of $P$ lies in $P_0$. This proves (iii), and (iv) is immediate.
+\end{proof}
+
+By Lemma~\ref{lem:profile}(a), the smallest lower endpoint is attained at $b_1$ or $c_1$, and the largest upper endpoint at $b_2$ or $c_2$. Exchanging the names of $B$ and $C$, which preserves the hypotheses and the set of balanced pairs, we may assume that the smallest lower endpoint is attained at $b_1$.
+
+\begin{definition}\label{def:normalized}
+A \emph{normalized profile} is an integer vector $(l_q,u_q)_{q\in Q}$ with $l_{b_1}=0$, $0\le l_q\le u_q$ and $u_q-l_q\le 17$ for all $q$, satisfying (a) and (b) of Lemma~\ref{lem:profile}. Its \emph{poset} is the poset of Lemma~\ref{lem:profile} with chain length $n=\max(u_{b_2},u_{c_2})$; by (a), $n\ge u_q$ for every $q$.
+\end{definition}
+
+\begin{corollary}\label{cor:reduction}
+If Theorem~\ref{thm:main} is false, then the poset of some normalized profile has no balanced pair.
+\end{corollary}
+
+\begin{proof}
+Let $P$ be a counterexample and $P_0$ as in Lemma~\ref{lem:ordinal}. By Lemma~\ref{lem:ordinal}(iii), $P_0$ is also a counterexample, so $L_q\le17$ for all $q$ by Lemma~\ref{lem:cutoff}. After the renaming above, Lemma~\ref{lem:ordinal}(iv) shows that the profile of $P_0$ is normalized and that its chain length equals its largest upper endpoint $\max(u_{b_2},u_{c_2})$; by the uniqueness in Lemma~\ref{lem:profile}, $P_0$ is the poset of this normalized profile.
+\end{proof}
+
+\begin{lemma}\label{lem:universe}
+The normalized profiles are exactly the vectors with $l_{b_1}=0$ generated by the nested ranges
+\begin{gather*}
+u_{b_1}\in[0,17],\quad l_{c_1}\in[0,u_{b_1}],\quad l_{c_2}\in[l_{c_1},u_{b_1}],\quad u_{c_1}\in[l_{c_1},l_{c_1}+17],\\
+l_{b_2}\in[0,u_{c_1}],\quad u_{b_2}\in[\max(l_{b_2},u_{b_1}),\,l_{b_2}+17],\quad u_{c_2}\in[\max(l_{c_2},u_{c_1}),\,l_{c_2}+17].
+\end{gather*}
+There are $34{,}051{,}800$ normalized profiles, and each has chain length $n\le 51$.
+\end{lemma}
+
+\begin{proof}
+The conjunction of the seven range conditions is equivalent to the conjunction of the conditions of Definition~\ref{def:normalized}: each condition of the definition appears among the range conditions, and the only range condition not listed in the definition, $l_{c_1}\le u_{b_1}$, follows from $l_{c_1}\le l_{c_2}\le u_{b_1}$. The number of generated vectors was computed by two independent programs (Section~\ref{sec:verification}). Finally, $u_{c_2}\le l_{c_2}+17\le u_{b_1}+17\le 34$ and $u_{b_2}\le l_{b_2}+17\le u_{c_1}+17\le l_{c_1}+34\le u_{b_1}+34\le 51$.
+\end{proof}
+
+\begin{remark}
+The weaker bound $n\le\sum_q L_q\le 68$ also follows from Lemma~\ref{lem:ordinal}, since every chain element of $P_0$ is incomparable with some element of $Q$. The census does not use it.
+\end{remark}
+
+\section{The exhaustive census}\label{sec:census}
+
+\begin{proposition}[counting formula]\label{prop:count}
+Fix $\sigma$, list $Q$ in $\sigma$-order as $q_1,q_2,q_3,q_4$, and let $[\alpha_i,\beta_i]=[l_{q_i},u_{q_i}]$ be arbitrary integer intervals. Put $\alpha'_i=\max_{j\le i}\alpha_j$ and $\beta'_i=\min_{j\ge i}\beta_j$. If $\alpha'_i>\beta'_i$ for some $i$, then $N_\sigma=0$. Otherwise
+\[
+N_\sigma=\sum_{\pi}(-1)^{4-|\pi|}\prod_{[i,j]\in\pi}\binom{\beta'_i-\alpha'_j+1}{\,j-i+1\,},
+\]
+where $\pi$ ranges over the $8$ partitions of $\{1,2,3,4\}$ into blocks $[i,j]$ of consecutive integers, and $\binom{N}{r}=0$ whenever $N<r$.
+\end{proposition}
+
+\begin{proof}
+A weakly increasing $g$ satisfies $g_i\ge g_j\ge\alpha_j$ for $j\le i$ and $g_i\le g_j\le\beta_j$ for $j\ge i$, so replacing the intervals by $[\alpha'_i,\beta'_i]$ does not change $N_\sigma$. By inclusion--exclusion over the set $D\subseteq\{1,2,3\}$ of indices with $g_i>g_{i+1}$, $N_\sigma$ is the signed sum, with sign $(-1)^{|D|}$, of the number of $g$ in the box $\prod_i[\alpha'_i,\beta'_i]$ with $g_i>g_{i+1}$ for all $i\in D$. The set $D$ corresponds to the partition $\pi$ of $\{1,2,3,4\}$ into maximal blocks of consecutive indices linked by $D$, with $|\pi|=4-|D|$, and the condition says that $g$ is strictly decreasing on each block, independently across blocks. For a block $[i,j]$, since $\alpha'$ and $\beta'$ are nondecreasing, a strictly decreasing tuple $g_i>\dots>g_j$ lies in the box if and only if all its entries lie in $[\alpha'_j,\beta'_i]$: indeed $g_k\le g_i\le\beta'_i\le\beta'_k$ and $g_k\ge g_j\ge\alpha'_j\ge\alpha'_k$ for $i\le k\le j$. Such tuples correspond to the $(j-i+1)$-element subsets of $[\alpha'_j,\beta'_i]$.
+\end{proof}
+
+\paragraph{Decision procedure.} For each normalized profile the census program \texttt{census.cpp} computes $e=e(P)$ and the four numerators $\#\{\lambda:b_i\prec c_j\}$ from~\eqref{eq:numerators} and Proposition~\ref{prop:count}. If one of them, $F$, satisfies $e\le 3F\le 2e$, the profile has a balanced pair $\{b_i,c_j\}$. Otherwise, for each $q$ with $L_q>0$ let $F_q(m)=\sum_\sigma N_\sigma(l,u^{q\to m})=\#\{\lambda:g_q\le m\}$ for $l_q\le m\le u_q$. Then $F_q$ is nondecreasing, $F_q(u_q)=e$, and $F_q(m)=\#\{\lambda:q\prec a_{m+1}\}$ for $m<u_q$. The program finds by binary search the least $m^*$ with $3F_q(m^*)\ge e$ and tests $3F_q(m^*)\le 2e$. This test is exhaustive: if some pair $\{q,a_j\}$ is balanced, then $3F_q(j-1)\ge e$, so $m^*\le j-1$ and $e\le 3F_q(m^*)\le 3F_q(j-1)\le 2e$; and the test cannot succeed spuriously at $m^*=u_q$, where $3F_q(u_q)=3e>2e$. A profile for which every test fails is printed as unresolved and makes the program exit with a nonzero status.
+
+All arithmetic is exact in signed 64-bit integers; no floating point, solver or randomness is involved. Each $N_\sigma$ is at most the number of integer points in the box, so $e\le 6\cdot 18^4=629{,}856$ (the largest value that occurs is $117{,}612$), and every inclusion--exclusion term is bounded by $\binom{52}{2}^2<2\cdot10^{6}$ in absolute value, far below $2^{63}$.
+
+\begin{proposition}[census]\label{prop:census}
+The poset of every normalized profile has a balanced pair. Of the $34{,}051{,}800$ normalized profiles, $24{,}485{,}171$ have a balanced pair $\{b_i,c_j\}$, and each of the remaining $9{,}566{,}629$ has a balanced pair $\{q,a_j\}$ with $q\in Q$ and $a_j\in A$.
+\end{proposition}
+
+This is established by exhaustive computation; Table~\ref{tab:census} lists the counts by the value of $u_{b_1}$, and Section~\ref{sec:verification} describes the replay and the independent recomputation.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$u_{b_1}$ & profiles & balanced $\{b_i,c_j\}$ & balanced $\{q,a_j\}$ only & unresolved \\
+\midrule
+0 & 20{,}520 & 10{,}939 & 9{,}581 & 0 \\
+1 & 67{,}168 & 37{,}596 & 29{,}572 & 0 \\
+2 & 144{,}717 & 84{,}842 & 59{,}875 & 0 \\
+3 & 256{,}985 & 156{,}980 & 100{,}005 & 0 \\
+4 & 406{,}729 & 258{,}139 & 148{,}590 & 0 \\
+5 & 595{,}553 & 391{,}278 & 204{,}275 & 0 \\
+6 & 823{,}830 & 557{,}886 & 265{,}944 & 0 \\
+7 & 1{,}090{,}638 & 756{,}072 & 334{,}566 & 0 \\
+8 & 1{,}393{,}710 & 983{,}961 & 409{,}749 & 0 \\
+9 & 1{,}729{,}398 & 1{,}237{,}159 & 492{,}239 & 0 \\
+10 & 2{,}092{,}651 & 1{,}510{,}864 & 581{,}787 & 0 \\
+11 & 2{,}477{,}007 & 1{,}799{,}057 & 677{,}950 & 0 \\
+12 & 2{,}874{,}599 & 2{,}095{,}266 & 779{,}333 & 0 \\
+13 & 3{,}276{,}175 & 2{,}391{,}367 & 884{,}808 & 0 \\
+14 & 3{,}671{,}132 & 2{,}679{,}344 & 991{,}788 & 0 \\
+15 & 4{,}047{,}564 & 2{,}949{,}418 & 1{,}098{,}146 & 0 \\
+16 & 4{,}392{,}324 & 3{,}190{,}528 & 1{,}201{,}796 & 0 \\
+17 & 4{,}691{,}100 & 3{,}394{,}475 & 1{,}296{,}625 & 0 \\
+\midrule
+Total & 34{,}051{,}800 & 24{,}485{,}171 & 9{,}566{,}629 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Census of normalized profiles by $u_{b_1}$ (the 18 shards of \texttt{full.log}).}
+\label{tab:census}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Combine Corollary~\ref{cor:reduction} with Proposition~\ref{prop:census}.
+\end{proof}
+
+\section{Verification status}\label{sec:verification}
+
+\subsection{Formal verification (Lean)}
+
+There is none. The dossier of this result, \texttt{research/dossiers/poset-disjoint-two-pairs/} in the \texttt{math-proofs} repository (pull request \#346, head commit \texttt{a190f24b}), consists of \texttt{README.md}, \texttt{census.cpp} and \texttt{full.log} and contains no \texttt{.lean} file. A keyword search of the repository's Lean sources at that commit (for linear extensions, balanced pairs and the $1/3$--$2/3$ conjecture) found no statement of Theorem~\ref{thm:main} or of any lemma above. Consequently there was nothing to build, no \texttt{sorry}/\texttt{axiom} audit to perform, and no \texttt{\#print axioms} output to record. Theorem~\ref{thm:main} is not formally verified, and the repository's merge bar of a verified Lean proof is not met.
+
+\subsection{Replay of the census}
+
+In the verification pass of 9 December 2026 (lane \texttt{math-verify-346}; report \texttt{VERIFY-346.md} in the dossier), the program was compiled and run as follows, with g++~13.3.0 on Linux x86-64:
+\begin{verbatim}
+g++ -O3 -std=c++17 -Wall -Wextra census.cpp -o coheight4-census
+./coheight4-census 0 17
+\end{verbatim}
+The compilation exited with status~0 and no diagnostics; the run exited with status~0 in $2.0$~s.
+The standard output was byte-identical to \texttt{full.log}, ending in \texttt{TOTAL 34051800 24485171 9566629 0}, with empty standard error. The SHA-256 digests of the inputs match those recorded in the dossier:
+{\small
+\begin{verbatim}
+census.cpp  b644c6070b0523bcf552cf92fb347e10a82c752c61fc9a75a4aded8520989b88
+full.log    17cdc5c57764af5f14666e43e70eb962ee9a15f3288b3b87552d2f1e549d384e
+\end{verbatim}
+}
+
+\subsection{Independent recomputation}
+
+A second program, written for the verification pass without reusing code from \texttt{census.cpp}, differs from it in each step that matters:
+(a)~it generates the normalized profiles by filtering generous coordinate boxes through the predicate of Definition~\ref{def:normalized}, not through the loops of Lemma~\ref{lem:universe};
+(b)~it computes $e(P)$, the four cross numerators and the full distribution of every gap $g_q$ by forward and backward counting of lattice paths over the states $(i,S)$, where $0\le i\le n$ is the number of chain elements placed and $S$ is the downset of $Q$ placed (nine downsets);
+(c)~it then classifies each profile exactly as in Section~\ref{sec:census}.
+Its counts coincide with Table~\ref{tab:census} in every row (exit status~0, about 113~s), and on every one of the $34{,}051{,}800$ profiles its values of $e(P)$ and of the four cross numerators coincide with Proposition~\ref{prop:count}, re-implemented from the statement. As a third check, a brute-force program enumerates all linear extensions of the poset of every normalized profile with $n\le 7$ ($29{,}568$ profiles, posets of at most $11$ elements). For each one it confirms that the relation of Lemma~\ref{lem:profile} is a partial order in which $Q$ induces $2+2$, and that $e(P)$, all cross numerators and all chain numerators $\#\{\lambda:q\prec a_j\}$ agree with \eqref{eq:numerators} and Proposition~\ref{prop:count}. Each of these posets has a balanced pair. The dossier additionally reports randomized tests of the counting formula and an earlier independent replay of the shard $u_{b_1}=0$.
+
+\subsection{Trust base and open items}
+
+The proof of Theorem~\ref{thm:main} consists of the written argument of Sections~\ref{sec:gap}--\ref{sec:normal} and the computation of Proposition~\ref{prop:census}. The written argument was checked line by line in the verification pass; it has not been formalized or refereed. The computation is trusted on the strength of two independent programs, compiled by the same compiler, that agree exactly; it produces no proof certificate. A formal proof would require formalizing Sections~\ref{sec:gap}--\ref{sec:normal} and certifying the census, for example with a verified checker.
+
+\begin{thebibliography}{99}
+
+\bibitem{acpp}
+M.~Aires, S.~H.~Chan, I.~Pak and G.~Panova,
+\emph{Breaking the infinite barrier in the $1/3$--$2/3$ conjecture},
+preprint, arXiv:2609.30888, 2026.
+
+\bibitem{aireskahn}
+M.~Aires and J.~Kahn,
+\emph{Variance vs.\ range for linear extensions, and balancing extensions in posets of bounded width},
+preprint, arXiv:2510.26134, 2025.
+
+\bibitem{brightwell}
+G.~R.~Brightwell,
+\emph{Balanced pairs in partial orders},
+Discrete Math.\ \textbf{201} (1999), 25--52.
+
+\bibitem{bft}
+G.~R.~Brightwell, S.~Felsner and W.~T.~Trotter,
+\emph{Balancing pairs and the cross product conjecture},
+Order \textbf{12} (1995), 327--349.
+
+\bibitem{fredman}
+M.~L.~Fredman,
+\emph{How good is the information theory bound in sorting?},
+Theoret.\ Comput.\ Sci.\ \textbf{1} (1976), 355--361.
+
+\bibitem{kahnsaks}
+J.~Kahn and M.~Saks,
+\emph{Balancing poset extensions},
+Order \textbf{1} (1984), 113--126.
+
+\bibitem{kislitsyn}
+S.~S.~Kislitsyn,
+\emph{Finite partially ordered sets and their associated sets of permutations},
+Mat.\ Zametki \textbf{4} (1968), 511--518; English transl.\ Math.\ Notes \textbf{4} (1968), 798--801.
+
+\bibitem{linial}
+N.~Linial,
+\emph{The information-theoretic bound is good for merging},
+SIAM J.\ Comput.\ \textbf{13} (1984), 795--801.
+
+\bibitem{malek}
+A.~K.~Malek,
+\emph{Balanced pairs in two-arm poset branches: finite cutoffs and weighted rank pooling},
+aiXiv:2612.00670, 2026 (AI-authored preprint).
+
+\bibitem{sah}
+A.~Sah,
+\emph{Improving the $1/3$--$2/3$ conjecture for width two posets},
+Combinatorica \textbf{41} (2021), 99--126; arXiv:1811.01500.
+
+\end{thebibliography}
+
+\end{document}
