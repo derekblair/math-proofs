@@ -1,0 +1,39 @@
+Read-only source review audit 2026-12-05T21:07:34.062612+00:00
+
+COMMAND git rev-parse HEAD
+8d5e8eb692176f7b7e3fd799a03989b680fde214
+EXIT 0
+
+COMMAND git branch --show-current
+brian/theorem22-part1-network-core-20261202
+EXIT 0
+
+COMMAND git status --short
+?? AGENTS.md
+?? lean/Mathproofs/MatrixExponent/verification-bakkie.log
+?? lean/Mathproofs/MatrixExponent/verification-dependencies.log
+?? lean/Mathproofs/MatrixExponent/verification-full-build.log
+EXIT 0
+
+COMMAND sha256sum lean/Mathproofs/MatrixExponent/Acceptance.lean lean/Mathproofs/MatrixExponent/AdjacentAcceptance.lean lean/Mathproofs/MatrixExponent/ComparatorBridge.lean lean/Mathproofs/MatrixExponent/CompareExchange.lean lean/Mathproofs/MatrixExponent/IndexedLayer.lean lean/Mathproofs/MatrixExponent/LayerComposition.lean lean/Mathproofs/MatrixExponent/LayerNetwork.lean lean/Mathproofs/MatrixExponent/LayerOutput.lean lean/Mathproofs/MatrixExponent/LayeredSorting.lean lean/Mathproofs/MatrixExponent/Network.lean lean/Mathproofs/MatrixExponent/Regression.lean lean/Mathproofs/MatrixExponent/ScheduledLayer.lean lean/Mathproofs/MatrixExponent/Sorting.lean lean/Mathproofs/MatrixExponent/UpperBound.lean lean/Mathproofs/MatrixExponent/WordComparator.lean lean/Mathproofs/MatrixExponent/WordSwap.lean lean/Mathproofs/MatrixExponent.lean
+5120e0822be811125fba7d9f078ac80b4fd7746d68f835354c2edd0ac5db97c6  lean/Mathproofs/MatrixExponent/Acceptance.lean
+14fcc4d059ef3058c67294b1ccd23f885e86572bd0db347b7dd49b80e00d7490  lean/Mathproofs/MatrixExponent/AdjacentAcceptance.lean
+781a98d88f07376bd265dbe9334fdf18bbbd48e842039a68783061091e3541e7  lean/Mathproofs/MatrixExponent/ComparatorBridge.lean
+a026d2bc93b1612d0c02c989453307d80ea0119dcf813f49570c12472e4ea30b  lean/Mathproofs/MatrixExponent/CompareExchange.lean
+cb4eb6bf7457272047aa3e9fd0550a5e76859003ad096559238a862d49dc5fba  lean/Mathproofs/MatrixExponent/IndexedLayer.lean
+55d70aa73ff84d94f803565acdc382129e4b03f84d2a493f472a9bb264de9a5b  lean/Mathproofs/MatrixExponent/LayerComposition.lean
+f110dbaa1a923e6be76c72102af14f4d0250ea1eb2799e24349e666405e64f9a  lean/Mathproofs/MatrixExponent/LayerNetwork.lean
+6a42ccc6c88345a68736802e2a677e3e29a4a80a2f838d8751207028b530babb  lean/Mathproofs/MatrixExponent/LayerOutput.lean
+ca665dce96925a1a5b0ff8d4642a40331420630dc8a7f38fd929ae2bd7009d9a  lean/Mathproofs/MatrixExponent/LayeredSorting.lean
+c957eeade8fbb52e49ef5f30ca95b1345bf8393a4b70f9b7d1db718826051b45  lean/Mathproofs/MatrixExponent/Network.lean
+8883f6de089d5c0b4dfb3cd732986b8200fe8a7952cc6aa2d63f5d513ef89e85  lean/Mathproofs/MatrixExponent/Regression.lean
+b1e066bba985b03f6dc085f93ab510c780f52131dd0c1c5c5cdc39fe135779d1  lean/Mathproofs/MatrixExponent/ScheduledLayer.lean
+114ba5cbc5db305a09028b9ce11a71b8dbce2b616ce37f11a033124492c15983  lean/Mathproofs/MatrixExponent/Sorting.lean
+5658e4ab44aefdcc634588a2a16a1f9b3eba227a641d987431af47b9f5233409  lean/Mathproofs/MatrixExponent/UpperBound.lean
+5884d4e2625d4c8479788a2b8f8f4176a5d0409891d016b4067d3cbd2e1a8f07  lean/Mathproofs/MatrixExponent/WordComparator.lean
+cdf184d1129438f95f5ba67395e783487bda18bdfb08bcbdaa230a1e5deec7b8  lean/Mathproofs/MatrixExponent/WordSwap.lean
+a791941827d3508ecac30e7a1368686aef596149cf2c6a8d42cf8992435d347d  lean/Mathproofs/MatrixExponent.lean
+EXIT 0
+
+COMMAND rg -n --glob '*.lean' '\b(sorry|sorryAx|admit|axiom|unsafe|native_decide|implemented_by|extern|initialize|run_tac|ofReduceBool)\b' lean/Mathproofs/MatrixExponent lean/Mathproofs/MatrixExponent.lean
+EXIT 1

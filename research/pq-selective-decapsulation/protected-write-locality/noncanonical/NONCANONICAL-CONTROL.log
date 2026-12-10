@@ -1,0 +1,9 @@
+$ python3 -B noncanonical_seed.py
+width 5 prototype: table rows 27 reachable 26 reachable arcs 37
+all exact padded online comparisons for b=3..7: 29068
+exit 0
+
+$ lean -j 1 NoncanonicalSeed.lean
+'ProtectedWriteLocality.Noncanonical.valid_table' depends on axioms: [propext]
+'ProtectedWriteLocality.Noncanonical.every_local_lift' depends on axioms: [propext, Quot.sound]
+exit 0 (same source replayed through pinned Lean 4.27.0 stdin)

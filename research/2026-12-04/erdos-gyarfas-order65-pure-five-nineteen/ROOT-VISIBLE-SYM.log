@@ -1,0 +1,10 @@
+0 {'iso': 1, 'typed': 1, 'bags': 5, 'shortBase': 0, 'route': 40940, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+1 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 565, 'ordinary': 318, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+2 {'iso': 1, 'typed': 1, 'bags': 5, 'shortBase': 0, 'route': 4319, 'ordinary': 1839, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+3 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 262, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+4 {'iso': 2, 'typed': 4, 'bags': 4, 'shortBase': 0, 'route': 272, 'ordinary': 260, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+5 {'iso': 2, 'typed': 2, 'bags': 6, 'shortBase': 0, 'route': 614, 'ordinary': 473, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+6 {'iso': 2, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 31, 'ordinary': 40, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+7 {'iso': 3, 'typed': 3, 'bags': 3, 'shortBase': 0, 'route': 45, 'ordinary': 48, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+8 {'iso': 3, 'typed': 2, 'bags': 1, 'shortBase': 0, 'route': 34, 'ordinary': 34, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+all 9 signatures of [5,19,1,1] excluded before ordinary skeleton

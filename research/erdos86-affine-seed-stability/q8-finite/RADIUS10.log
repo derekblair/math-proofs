@@ -1,0 +1,4 @@
+source 0 radius 10 calls 586975318 pruned 514996178 partial pruned 2364250656 incidence pruned 35584317 revisits 35477235 expanded 917588 relaxed result 0
+source 1 radius 10 calls 598214674 pruned 529909586 partial pruned 2415384764 incidence pruned 33570636 revisits 33783486 expanded 950966 relaxed result 0
+source 2 radius 10 calls 436799212 pruned 386712169 partial pruned 1846585333 incidence pruned 24889671 revisits 24478867 expanded 718505 relaxed result 0
+source 3 radius 10 calls 565797217 pruned 501069750 partial pruned 2333048610 incidence pruned 31814592 revisits 31995701 expanded 917174 relaxed result 0

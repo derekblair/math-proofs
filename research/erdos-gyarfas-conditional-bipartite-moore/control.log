@@ -1,0 +1,13 @@
+17 core triples 42 Hoory 42 semiregular moment 0 remaining []
+18 core triples 42 Hoory 42 semiregular moment 0 remaining []
+19 core triples 42 Hoory 42 semiregular moment 0 remaining []
+20 core triples 42 Hoory 42 semiregular moment 0 remaining []
+21 core triples 42 Hoory 42 semiregular moment 0 remaining []
+22 core triples 42 Hoory 42 semiregular moment 0 remaining []
+23 core triples 42 Hoory 42 semiregular moment 0 remaining []
+24 core triples 42 Hoory 42 semiregular moment 0 remaining []
+25 core triples 42 Hoory 41 semiregular moment 1 remaining []
+26 core triples 42 Hoory 41 semiregular moment 1 remaining []
+27 core triples 42 Hoory 40 semiregular moment 0 remaining [(24, 21, 62), (25, 21, 63)]
+m27 one deficient minus: direct nonreturn lower 669/31 > 21
+m27 semiregular equality contradiction: three k=1 roots, each at most 19 endpoints

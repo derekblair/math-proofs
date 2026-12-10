@@ -1,0 +1,16 @@
+bases.py: OK
+prefilter.py: OK
+prepare.py: OK
+repair9.py: OK
+decode.log: OK
+prefilter.log: OK
+prepare.log: OK
+repair9.log: OK
+fixed-inputs.json: OK
+remaining-gauges.json: OK
+repairs.json: OK
+PROOF.md: OK
+replay.sh: OK
+exact arbitrary ≤9 repairs 2
+repair 0 touch squares 52 degree-a gauges {5: 252, 6: 168, 7: 72, 8: 18, 9: 2} {'local assignments read': 88576} gauge count kept 512 degree+gauge upper 1061077365 {5: 8485760, 6: 249307784, 7: 480881176, 8: 266785310, 9: 55617335}
+repair 1 touch squares 52 degree-a gauges {5: 126, 6: 84, 7: 36, 8: 9, 9: 1} {'local assignments read': 46592} gauge count kept 256 degree+gauge upper 205039979 {5: 2792320, 6: 58102464, 7: 92974540, 8: 41155280, 9: 10015375}

@@ -1,0 +1,7 @@
+{'controls': 139568, 'eligible_port_degrees': 20064, 'even quotient cycles': 75816, 'same port lifts': 49140, 'distinct port paths': 13572}
+{'valid repairs': 576, 'internal edge cases': 576, 'new even cycle appearances': 576}
+Explicit nonadjacent t-c controls: 2; exact new even lengths 4 and 8
+{('repairs', 0): 288, ('repairs', 1): 576, 'even cycles': 1044, ('repairs', 2): 432, 'even paths': 2088}
+{'allowed pairings': 4608, 'parallel deletions': 4608, 'literal even lift': 6048, 'even split linkage': 6912}
+Disjoint lobe core lengths 8 8
+Separate non-parallel lobe checks: {'allowed pairings': 2, 'even split linkage': 2}

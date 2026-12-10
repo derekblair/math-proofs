@@ -1,0 +1,10 @@
+public source 0
+radius 3 candidate additions 41 states, prunes, arcs [1106, 1105, 1107] relaxed result False
+radius 4 candidate additions 200 states, prunes, arcs [13958, 13957, 13986] relaxed result False
+radius 5 candidate additions 320 states, prunes, arcs [44748, 44693, 45057] relaxed result False
+radius 6 candidate additions 342 states, prunes, arcs [856568, 854295, 1485426] relaxed result False
+public source 1
+radius 3 candidate additions 42 states, prunes, arcs [1134, 1133, 1134] relaxed result False
+radius 4 candidate additions 193 states, prunes, arcs [13341, 13340, 13365] relaxed result False
+radius 5 candidate additions 326 states, prunes, arcs [47543, 47471, 48237] relaxed result False
+radius 6 candidate additions 342 states, prunes, arcs [877127, 875029, 1527747] relaxed result False

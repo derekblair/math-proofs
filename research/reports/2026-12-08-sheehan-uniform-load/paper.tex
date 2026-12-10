@@ -1,0 +1,245 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A uniform-weight parameter barrier for the second-Hamilton-cycle method},pdfauthor={Derek Blair}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\title{A uniform-weight parameter barrier for the\newline second-Hamilton-cycle method}
+\author{Derek Blair}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove an arithmetic obstruction to a specific uniform-weight parameter
+template. For each $k\in\{15,16\}$, over any linearly ordered field, the two
+inequalities
+$(1-p)(1+2kb a^{k-1})\leq a$ and $p(1+ka^k)\leq b$ cannot hold together
+with $0\leq a<1$, $b\geq0$, and $2b\leq a$. The parameter $p$ is unrestricted.
+The proof reduces the load bounds to an affine endpoint estimate and proves
+the needed strict scalar inequalities by exact rational tangent
+certificates. The corresponding Lean declarations have been freshly
+checked with standard axioms only. This is an obstruction to the stated
+certificate template; it is not a graph counterexample or a solution to
+Sheehan's conjecture.
+\end{abstract}
+
+\section{Statement and scope}
+
+In the second-Hamilton-cycle argument of Liu, Liu, and Ning~\cite{LLN},
+the separate uniform coordinate loads are bounded by $ka^k$ and
+$2kb a^{k-1}$, while the path-cover base case uses $2b\leq a$
+(Sections 3.2--3.3, Lemmas 3.5--3.6). The graph parameter is $k=r-1$
+(Lemma 3.2). Thus $k=15$ is relevant to attempting the same certificate
+at even degree $16$. We study only the arithmetic requirements obtained
+from these separate worst-case load bounds. No graph-theoretic implication
+is formalized here.
+
+\begin{theorem}[Uniform-load barrier]\label{thm:main}
+Let $K$ be a linearly ordered field and let $k\in\{15,16\}$.
+There are no $a,b,p\in K$ satisfying all of
+\begin{align}
+&0\leq a<1,\qquad 0\leq b,\qquad 2b\leq a,\label{eq:domain}\\
+&(1-p)(1+2kb a^{k-1})\leq a,\label{eq:load0}\\
+&p(1+ka^k)\leq b.\label{eq:load1}
+\end{align}
+\end{theorem}
+
+The two Lean declarations are \texttt{UniformLoad.no\_k15} and
+\texttt{UniformLoad.no\_k16}. Their conclusion is \texttt{False} from
+exactly the displayed assumptions, specialized to the indicated $k$.
+In particular, neither theorem assumes $0\leq p\leq1$; allowing every
+$p\in K$ makes the impossibility statement stronger.
+
+\newpage
+\section{The inverse-secant reduction}
+
+We first isolate the arithmetic mechanism. All quantities below belong
+to a linearly ordered field; fractions have their field meanings.
+
+\begin{lemma}[Inverse secant]\label{lem:secant}
+If $c\geq0$ and $0\leq b\leq B$, then
+\[
+\frac{1}{1+cb}\leq1-\frac{cb}{1+cB}.
+\]
+\end{lemma}
+\begin{proof}
+Both denominators are positive. The exact identity
+\[
+\left(1-\frac{cb}{1+cB}\right)(1+cb)
+ =1+\frac{c^2b(B-b)}{1+cB}
+\]
+has a nonnegative added term. Divide by $1+cb>0$ to obtain the claim.
+The Lean declaration is \texttt{UniformLoad.secant}.
+\end{proof}
+
+\begin{lemma}[General load barrier]\label{lem:barrier}
+Suppose $0\leq a<1$, $b\geq0$, $2b\leq a$, and $c\geq0$. If
+\begin{equation}\label{eq:scalar}
+\frac32a<1+c\frac a2,
+\end{equation}
+then no $p$ satisfies both
+\[
+(1-p)(1+cb)\leq a,
+\qquad
+p\left(1+c\frac a2\right)\leq b.
+\]
+\end{lemma}
+\begin{proof}
+Put $B=a/2$ and $D=1+cB>0$. Also $1+cb>0$.
+Dividing the two load inequalities by their positive factors and adding
+gives
+\[
+1\leq\frac{a}{1+cb}+\frac bD.
+\]
+Since $a\geq0$, Lemma~\ref{lem:secant} bounds the right-hand side by
+\begin{equation}\label{eq:affine}
+L(b)=a\left(1-\frac{cb}{D}\right)+\frac bD
+    =a+b\frac{1-ac}{D}.
+\end{equation}
+This is affine on $0\leq b\leq B$, and its endpoint values are
+\[
+L(0)=a<1,\qquad
+L(B)=\frac{(3/2)a}{D}<1,
+\]
+where the second strict inequality follows from~\eqref{eq:scalar}.
+More explicitly, if $(1-ac)/D\geq0$, then $L(b)\leq L(B)$;
+otherwise $L(b)\leq L(0)$. In either case the inequality $1\leq L(b)$
+is impossible. This is \texttt{UniformLoad.loadBarrier}.
+\end{proof}
+
+The scalar hypothesis in Lemma~\ref{lem:barrier} is discharged in the
+main theorems by the certificates on the next page. It is not an
+unproved assumption of Theorem~\ref{thm:main}.
+
+\newpage
+\section{Exact scalar certificates}
+
+\begin{lemma}[Lower tangent bound]\label{lem:tangent}
+For $n\in\mathbb N$ and $x,t\geq0$,
+\[
+t^{n+1}+(n+1)t^n(x-t)\leq x^{n+1}.
+\]
+\end{lemma}
+\begin{proof}
+For an integer $m\geq1$ define
+\[
+F_m=x^m-t^m-mt^{m-1}(x-t).
+\]
+Then $F_1=0$ and a polynomial identity gives
+\[
+F_{m+1}=xF_m+mt^{m-1}(x-t)^2.
+\]
+Both terms on the right are nonnegative whenever $F_m\geq0$.
+Induction proves the claim with $m=n+1$. The Lean proof
+\texttt{UniformLoad.tangent} uses precisely these nonnegative products
+and square terms, followed by polynomial arithmetic.
+\end{proof}
+
+Applying the lemma with exponent $k$ gives
+\begin{equation}\label{eq:certificate}
+1+ka^k-\frac32a\ \geq\ A_k+B_k a,
+\qquad
+\begin{cases}
+A_k=1-k(k-1)t^k,\\
+B_k=k^2t^{k-1}-\dfrac32.
+\end{cases}
+\end{equation}
+The following rational choices have the indicated exact signs:
+\[
+\begin{array}{c|c|c|c}
+k&t&\text{coefficient signs}&\text{positive lower bound}\\ \hline
+15&6991/10000&B_{15}<0, A_{15}+B_{15}>0&A_{15}+B_{15}\quad(a\leq1)\\
+16&7099/10000&B_{16}>0, A_{16}>0&A_{16}\quad(a\geq0)
+\end{array}
+\]
+All signs are rational comparisons. Lean's exact arithmetic proves the
+resulting strict inequalities; no floating-point estimates, differentiation,
+or numerical optimization enter the certificates.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $k=15$, the certificate proves $(3/2)a<1+15a^{15}$ for
+$0\leq a\leq1$; take $c=30a^{14}$ in Lemma~\ref{lem:barrier}.
+For $k=16$, it proves $(3/2)a<1+16a^{16}$ for every $a\geq0$;
+take $c=32a^{15}$. In both cases $c\geq0$ and $c(a/2)=ka^k$,
+so the lemma applies to~\eqref{eq:load0}--\eqref{eq:load1}.
+\end{proof}
+
+\textbf{Exact supporting scopes.}
+Besides the two main declarations, the source contains exactly the
+five supporting theorems just used: \texttt{tangent} for all natural
+$n$ and nonnegative $x,t$; \texttt{scalar15} on $0\leq a\leq1$;
+\texttt{scalar16} on $a\geq0$; \texttt{secant} on $c\geq0$ and
+$0\leq b\leq B$; and \texttt{loadBarrier} under all hypotheses of
+Lemma~\ref{lem:barrier}. All seven are polymorphic over a field with
+a linear order and a compatible strict ordered-ring structure.
+
+\newpage
+\section{Lean verification and reproducibility}
+
+The source is \texttt{UniformLoad.lean} at repository head
+\begin{center}\small\ttfamily
+21de6b43875bfae352371e40cd6692264483159b
+\end{center}
+Fresh verification on December 9, 2026 compiled the sole Lean source from
+scratch using existing Mathlib caches, without rebuilding Mathlib.
+The unchanged source has SHA-256
+\begin{center}\small\ttfamily
+6700ce2bff427e29eabdd5487fd7a12bc6eef26d7a6a5fa761f9593da610a14f
+\end{center}
+
+\textbf{Two reproducible environments.}
+The actual repository pin differs from the dossier README:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+Repository Lean & 4.35.0\\
+Release commit & \texttt{eb6cafb7290e8bd5f2937522d8d804f58f02bafc}\\
+Mathlib commit & \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}\\[2pt]
+README Lean & 4.34.1\\
+Release commit & \texttt{5045d0056413266e57c625dcd7c365b10e377c52}\\
+Mathlib commit & \texttt{d13f23b723b8a846827a245b89c10fc7d3f11612}
+\end{tabular}
+\end{center}
+This discrepancy was resolved by fresh checks in \emph{both} environments;
+both exited with code 0 and no warnings. The source-check command was
+\begin{center}\small
+\verb|lean --trust=0 -DwarningAsError=true|\\
+\verb|  -o <fresh-output>/UniformLoad.olean UniformLoad.lean|
+\end{center}
+with matching Lean and dependency paths. Exact build commands and outputs
+are recorded in \texttt{VERIFY-335.md}.
+
+\textbf{Admission and axiom audit.}
+The source scan found zero occurrences of \texttt{sorry}, \texttt{admit},
+or \texttt{native\_decide}, and zero custom axiom declarations. The
+\texttt{\#print axioms} output for each main theorem reports
+\begin{center}\small\ttfamily
+[propext, Classical.choice, Quot.sound].
+\end{center}
+The same standard three-axiom set was found for all five supporting
+declarations. The build and dependency audit therefore certify the stated
+arithmetic theorems, with no additional axiom or native decision oracle.
+
+\textbf{Interpretation and limitations.}
+The domain assumptions alone are satisfiable. The contradiction concerns
+the stated certificate for $k=15,16$; combined estimates, different sampling
+laws, smaller actual loads, and other graph arguments remain possible.
+No priority claim is made. Reasoning, formalization, and manuscript
+preparation were AI-assisted; this verification does not claim human review.
+
+\begin{thebibliography}{1}\raggedright
+\bibitem{LLN}
+Haiyang Liu, Xu Liu, and Bo Ning.
+\emph{Every $r$-regular Hamiltonian graph with $r\geq17$ contains a second
+Hamilton cycle}.
+arXiv:2611.06985v1, 2026, Sections 3.2--3.3.
+\href{https://arxiv.org/abs/2611.06985v1}{doi:10.48550/arXiv.2611.06985}.
+\end{thebibliography}
+
+\end{document}

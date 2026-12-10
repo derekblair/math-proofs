@@ -1,0 +1,9 @@
+# Order 73: three-port cubic arms without a clean hexagon
+
+Suppose a simple bipartite order-73 shore has precisely three degree-two ports in one bipartition side and all other vertices cubic. Under the condition that every hexagon meets a port or a neighbor of a port, the shore contains a cycle of length 4, 8, or 16. This packet closes only the no-clean side at order 73. It does not increase the verified separator bound or resolve the clean side, the full order-73 case, or Erdős–Gyárfás.
+
+Retain any 30 untouched minus vertices after deleting the three ports; at most six of the original 36 minus vertices touch a port. The retained graph has 90 edges on 34 plus and 30 minus vertices. The inherited degree-two stripping then reduces to at most 34 plus points and 30 minus lines, excess at least 26, girth at least ten, and no 16-cycle. In the pure-minus case, the five-exterior rigidity argument reduces to six exact integer profiles. For the closest profile, 11 distinct anchor-pair caps are tightened by forbidding an initial length-four prefix constituent. In the nonpure case the exact Hoory and moment census has 21 branches. Twenty replayed typed branches cover 22,417 signatures and 52,427 mate charges; the only remaining single-defect branch is closed by its forced port stock (lower 3,211 vs upper 3,155).
+
+The standalone Lean file verifies the local near-port path exclusion, including the explicit short cycles from every two-edge shortcut overlap. The official Lean v4.34.1 receipt records its exact source hash and standard axioms. The geometric reductions, typed census and full conditional order-73 result are not Lean-verified.
+
+After extracting the archive, verify the manifest with `sha256sum -c SHA256SUMS`, then run each JavaScript file with Node and compare its output with the matching receipt. The pure six-profile and nonpure full records were checked separately at root. The exact replay has no floating point, cap, or witness assumptions.
