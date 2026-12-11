@@ -2,6 +2,8 @@
 
 > **Part II** (at the end) records a second formalization tranche, math-formalize-140. It proves the dossier's written gap proofs and narrows the gap below to four restrictions of Theorem 5.1 and three residual propositions. The headline verdict is still PARTIAL.
 
+> **Part III** (at the end) records a third formalization tranche, math-formalize2-140. It proves order 44 in T in Lean, with certificates that the kernel checks, so T's residual proposition narrows to order 42. The headline verdict is still PARTIAL.
+
 **Verdict: PARTIAL (headline).** The pull request makes three claims, S, T and M (§2). Lean states all three exactly, but they are not Lean theorems. Lean proves each claim from two inputs that it does not prove:
 - Part (1) of Ducoffe–Dumitru Theorem 5.1, and for T also part (3): an external computer verification.
 - One finite gap proposition per claim, covering orders 41 to 49. The dossier settles these by written proofs and exact C++17 enumerations. This lane replayed them but did not formalize them.
@@ -1625,4 +1627,962 @@ unsafe def checkExactly (mods : List Name) : IO Unit := do
     IO.println s!"replayed {m}: ok"
 
 #eval checkExactly [`MathProofs.ErdosGyarfas.DiameterFour, `MathProofs.ErdosGyarfas.DiameterFour.Basic, `MathProofs.ErdosGyarfas.DiameterFour.NonBacktracking, `MathProofs.ErdosGyarfas.DiameterFour.RadiusThree, `MathProofs.ErdosGyarfas.DiameterFour.Layers, `MathProofs.ErdosGyarfas.DiameterFour.Deficit, `MathProofs.ErdosGyarfas.DiameterFour.Rooted, `MathProofs.ErdosGyarfas.DiameterFour.TwoHubs, `MathProofs.ErdosGyarfas.DiameterFour.SingleHubFar, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour46, `MathProofs.ErdosGyarfas.DiameterFour.Statements, `MathProofs.ErdosGyarfas.DiameterFour.Reduction, `MathProofs.ErdosGyarfas.DiameterFour.Residual]
+```
+
+---
+
+# Part III: third formalization tranche (math-formalize2-140)
+
+**Verdict: PARTIAL (headline).** S, T and M are still not Lean theorems. This tranche proves in Lean the order-44 case of T, which the dossier settles only by enumeration (`n44-t0.cpp`, `n44-not0.cpp`). With two nonadjacent degree-four hubs, no C4 and no C8, the order is not 44 (`TwoDegreeFour44.false_of_44`). The proof follows the dossier's case analysis down to five labelled charts, whose 249 rows are refuted by certificates. The certificates are untrusted data. For each row the Lean kernel evaluates a checker, `Completion.check`, which is proved sound (`Completion.check_sound`), with `decide +kernel`, not `native_decide`.
+
+So T's residual proposition shrinks from orders 42 and 44 to order 42 (`TwoDegreeFourResidualGap42`). The other unproved inputs are those of Part II, unchanged:
+- the four restrictions of Ducoffe–Dumitru Theorem 5.1;
+- `SingleHubResidualGap` (S at orders 41–44) and `MixedHubResidualGap` (M at orders 41, 43 and 45).
+
+No statement of Parts I and II was changed or weakened (§III.3).
+
+| Bar item | Result |
+|---|---|
+| Headline S/T/M unconditional | **Not met.** Proved from the restrictions of Theorem 5.1 and three residual propositions, now with T at order 42 only (§III.1). |
+| Headline and prior hypotheses not weakened | **Met.** The 15 propositions of Parts I and II are byte-identical. All earlier theorems are still proved, with unchanged statements (§III.3). |
+| Largest proved increment | Order 44 in T (`TwoDegreeFour44.false_of_44`). Hence the order is at most 42 (`card_le_42_of_two_degree_four`), and `TwoDegreeFourResidualGap42` implies `TwoDegreeFourResidualGap`. Also new: a certificate checker that the kernel evaluates, with a soundness proof (`Completion`) (§§III.2, III.4). |
+| Fresh build, pinned toolchain, empty build directory | **Met.** 261 modules one at a time, then `+Main`, then the default target. All 263 invocations exit 0, from an empty build directory (§III.6). |
+| No `sorry`, `admit` or `native_decide` | None in the 38 files. The 249 certificate rows use `decide +kernel`, which the kernel evaluates. Plain `decide` checks small finite facts about the charts (§III.8). |
+| `#print axioms` | Only `propext`, `Classical.choice` and `Quot.sound`, for all 2,491 constants of the 38 modules (§III.9) |
+| `leanchecker` replay | All 38 modules pass. The binary passes the 36 modules whose names are not a prefix of another module's name. `replayFromImports` passes all 38 (§III.10). |
+| CI | Green on the Lean commit `88d523db9`, push and pull_request. Both logs compile all 38 modules (§III.11) |
+| Paper PDF | `paper.pdf`: 17 pages, sha256 `0cb744ae…` (§III.12) |
+
+**Run details**
+- Lane: math-formalize2-140, on nibbles, 2026-12-10 (the runs are dated 2026-12-11 UTC). It works in the worktree of Parts I and II, on a detached head.
+- Start: PR head `022b5f551c16119a12d91464b969b233b1ef21df` (Part II). Master was still `07cd3e281292b9e13387a5982d4298a4bdfb8d5c`, an ancestor of the PR head, so no merge was needed (`git merge-base --is-ancestor 07cd3e281 HEAD`, exit 0). This was re-checked before the receipt commit (`git ls-remote origin refs/heads/master`).
+- Lean commit: **`88d523db959012819ba1a22b558836142e9612ef`**, "Prove two degree-four hubs at order 44 in Lean with kernel-checked certificates". It adds 25 Lean modules and the certificate generator with its README, and changes three Lean files (30 files, 5,819 insertions, 15 deletions).
+- Receipt, paper and documentation commit: the commit that adds this Part III. It changes no Lean file.
+- The dossier:
+  - The lane changed no dossier file. It added one folder, `two-degree-four/lean-certificate/`, holding the generator and its README, as `research/eg-doubling-density/lean-certificate/` does for that preprint.
+  - `git diff --stat 022b5f551 88d523db9 -- research/eg-diameter-four-hubs` lists only those two files.
+  - All 38 dossier files still match the sha256 list of §17 (`sha256sum -c`, exit 0).
+  - `two-degree-four/replay.sh` compiles only its four named programs, so the new folder is not part of the replay. It was rerun anyway, without `LEAN` (`CXX=g++ bash research/eg-diameter-four-hubs/two-degree-four/replay.sh`). It exits 0 in 4.9 s. Every line of `SHA256SUMS` and all four enumeration logs (`N42-NOT0.log`, `N42-T0.log`, `N44-NOT0.log`, `N44-T0.log`) report `OK`.
+- Builds ran one at a time. Free disk stayed above 470 GB, well over the 100 GB floor.
+
+## III.1 The exact remaining gap
+
+Lean proves, in `Residual.lean`:
+- `twoDegreeFourResidualGap_of_42 : TwoDegreeFourResidualGap42 → TwoDegreeFourResidualGap`
+- `twoDegreeFourTheorem_of_small_residual42 : TwoDegreeFourSmall → TwoDegreeFourAdjacent → TwoDegreeFourResidualGap42 → TwoDegreeFourTheorem`
+- `twoDegreeFourTheorem_of_residual42 : DucoffeDumitruOrder40 → DucoffeDumitruCubic48 → TwoDegreeFourResidualGap42 → TwoDegreeFourTheorem`
+
+S and M are as in Part II (§II.1). The unproved inputs are now:
+
+| Unproved input | Content | Settled outside Lean by |
+|---|---|---|
+| `SingleHubSmall`, `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent`, `MixedHubSmall` | The four restrictions (§II.1) | Theorem 5.1(1), and for `TwoDegreeFourAdjacent` Theorem 5.1(3) |
+| `SingleHubResidualGap` | `SingleHubGap` at 41 ≤ n ≤ 44 | `single-hub/PROOF.md`: C++ enumeration of 4,904 rooted chart cases |
+| `TwoDegreeFourResidualGap42` | `TwoDegreeFourGap` at n = 42 | `two-degree-four/N42-N44-PROOF.md`: C++ enumeration of 1,253 search rows (431 in `n42-t0.cpp`, 822 in `n42-not0.cpp`) |
+| `MixedHubResidualGap` | `MixedHubGap` at n ∈ {41, 43, 45} | `mixed-hubs/PROOF.md` (45), `N43-PROOF.md` (43), `N41-ENUMERATION.md` (41): C++ enumerations (Part I §14) |
+
+Part II's `TwoDegreeFourResidualGap` covers n ∈ {42, 44}, which the dossier searches in 1,289 rows. It shrinks to `TwoDegreeFourResidualGap42`, n = 42, whose dossier search has 1,253 rows. Order 44, the dossier's other 36 rows, is proved.
+
+**Why the remaining cases stay open.** The brief asks for the smallest case first. Order 44 is the smaller part of T. Order 42 is 1,253 of T's 1,289 rows, and its case analysis is wider:
+- At a far vertex, the deficit identity has right-hand side 4 + t(x) instead of 2 + t(x), so many more local configurations survive.
+- The dossier cuts down its rows with symmetries of the rooted tree and swaps of child subtrees (`N42-N44-PROOF.md`). A Lean proof would have to justify each of these.
+
+The dossier's search for M at order 41 covers 34,115 hub placements and 10,853,633 recursive states (`N41-ENUMERATION.md`), and S has 4,904 chart cases. The method of this tranche applies to them in principle: charts fixed by a written case analysis, and rows refuted by kernel-checked certificates. Their case analyses were not formalized here.
+
+The four restrictions of Theorem 5.1 were not attempted either. Ducoffe and Dumitru prove Theorem 5.1 by a SAT-modulo-symmetries search over all graphs in its range, not by a written case analysis, so there is no source argument to transcribe. Their statements in Lean are unchanged, and so is the verbatim check of §II.3.
+
+## III.2 What is new in Lean
+
+All paths are under `lean/MathProofs/ErdosGyarfas/DiameterFour/`.
+
+| Module | Lines | Content |
+|---|---:|---|
+| `Completion.lean` (new) | 880 | Completions (`IsCompletion`: a graph on `Fin n` with the target degrees, no C4, no C8 and `DiamLE H 4`). States as bit masks (`Inv`) and `Refuted`. The certificate type `Cert` and the checker `check`, written with recursors and the kernel's built-in operations on natural numbers. **`check_sound`**. Labellings: `bijective_of_labelling`, `false_of_labelling`. |
+| `TwoDegreeFour44/Charts.lean` (new) | 98 | The rooted tree on the labels 0–21, the closed labels `cl`, and the five charts `ChartA.E`, …, `ChartB2c.E` |
+| `TwoDegreeFour44/Basic.lean` (new) | 485 | Layer counts at a root (`even_horiz`, `fold`, `eq_of_horiz_four`) and climbing the layers (`false_of_common_flat`). The hypotheses `TwoDegreeFour44.Hyp`, `Hyp.identity`, `Hyp.both_of_excess`, and **`Hyp.false_of_chart_labels`**: a labelling of the graph by a chart contradicts the refutation of the matching row. |
+| `TwoDegreeFour44/CaseA.lean` (new) | 367 | No far vertex is at distance four from both hubs: `Hyp.false_of_a1` (two folds), `Hyp.false_of_a2` (one edge inside layer three, chart A), `Hyp.false_of_t0` |
+| `TwoDegreeFour44/CaseB.lean` (new) | 1,113 | `Hyp.exists_far_two_nbrs`, `Hyp.sees_hub`, `Hyp.deficits_of_one`, `Hyp.deficits_of_both`. One hub at distance three: `Hyp.false_of_b1_core` (charts B1h, B1s). Both hubs at distance three: `Hyp.false_of_b2_core` (charts B2s, B2c). **`Hyp.false_of_44`**. |
+| `TwoDegreeFour44.lean` (new) | 47 | **`TwoDegreeFour44.false_of_44`**, with explicit hypotheses |
+| `TwoDegreeFour44/Chart*/Rows*.lean` (new, generated) | 1,967 | 14 modules: for each row, a certificate (`noncomputable def r_p_q_c : Cert`) and the theorem `r_p_q`, proved by `check_sound` and `decide +kernel` |
+| `TwoDegreeFour44/Chart*/All.lean` (new, generated) | 186 | 5 modules: `Chart*.refuted`, covering every row of the chart |
+| `Residual.lean` | 188 | Adds `card_le_42_of_two_degree_four`, `twoDegreeFourResidualGap_of_42`, `twoDegreeFourTheorem_of_small_residual42` and `twoDegreeFourTheorem_of_residual42` |
+| `Statements.lean` | 191 | Adds `TwoDegreeFourResidualGap42` |
+| `DiameterFour.lean` | 45 | Docstring only (the module list). It still imports only `Residual`, which now imports `TwoDegreeFour44`. |
+
+The generator is `research/eg-diameter-four-hubs/two-degree-four/lean-certificate/certgen.cpp` (537 lines). Its README (59 lines) says what is certified and how to regenerate the modules.
+
+The case analysis follows `N42-N44-PROOF.md` and is written out in the paper (§8). Two differences from the dossier:
+- At t = 0 the dossier searches 18 orbits of the 231 hub placements under the chart's symmetries. Lean does not use the symmetries; it refutes all 231 placements on chart A.
+- The dossier's 16 rows at t = 1 (eight rim slots, two fold placements) are the rows of B1h and B1s. Its two rows at t = 2 are B2s and B2c.
+
+The Lean proof has 249 rows against the dossier's 36.
+
+## III.3 Statement fidelity
+
+**Parts I and II statements unchanged.** As in §II.3, the source text of each definition (from `def` to the next blank line) was hashed at the tranche's start, `022b5f551`, and at the Lean commit `88d523db9`. The table gives the first 16 hex digits of each sha256. All 15 earlier definitions are byte-identical, and their digests equal those of §II.3 at `e14089979`.
+
+| Definition | `022b5f551` | `88d523db9` |
+|---|---|---|
+| `SingleHubTheorem` | `c76562d9b2011743` | `c76562d9b2011743` |
+| `TwoDegreeFourTheorem` | `c0045f756e90999a` | `c0045f756e90999a` |
+| `MixedHubTheorem` | `17affdc4189ce2fe` | `17affdc4189ce2fe` |
+| `DucoffeDumitruOrder40` | `44bd7cf8ae98f473` | `44bd7cf8ae98f473` |
+| `DucoffeDumitruCubic48` | `7feb7c3c230e925c` | `7feb7c3c230e925c` |
+| `SingleHubSmall` | `6eb191055e2dde1d` | `6eb191055e2dde1d` |
+| `TwoDegreeFourSmall` | `dbac043e7b6d3d77` | `dbac043e7b6d3d77` |
+| `TwoDegreeFourAdjacent` | `ea893c67e649f019` | `ea893c67e649f019` |
+| `MixedHubSmall` | `5799bb11f92fb4ad` | `5799bb11f92fb4ad` |
+| `SingleHubGap` | `8da3f5aaf6357dcf` | `8da3f5aaf6357dcf` |
+| `TwoDegreeFourGap` | `2ae61d3394f0590e` | `2ae61d3394f0590e` |
+| `MixedHubGap` | `20f59d49f6f26eaf` | `20f59d49f6f26eaf` |
+| `SingleHubResidualGap` | `1aa603c0efb25335` | `1aa603c0efb25335` |
+| `TwoDegreeFourResidualGap` | `80298af684de3e9d` | `80298af684de3e9d` |
+| `TwoDegreeFourResidualGap42` (new) | — | `f345e697c87431b8` |
+| `MixedHubResidualGap` | `263218f9d82a395d` | `263218f9d82a395d` |
+
+`git diff 022b5f551 88d523db9 -- lean/MathProofs/ErdosGyarfas/DiameterFour/Statements.lean` adds `TwoDegreeFourResidualGap42`, and otherwise changes only the module docstring and one section header. `Residual.lean` gains one import and four theorems, and otherwise changes only docstrings. The umbrella `DiameterFour.lean` changes only its docstring. No other Lean file of Parts I and II changed.
+
+The Part I and Part II audits (Appendices A and C) were rerun in the fresh tree (§III.9). Their `example`s still type-check. Their `#print` output for the 15 propositions is identical to Part II's (§II.8).
+
+**New statements.**
+- `TwoDegreeFourResidualGap42` is `TwoDegreeFourResidualGap` with the order condition `Fintype.card V = 42 ∨ Fintype.card V = 44` narrowed to `Fintype.card V = 42`. Nothing else differs (printed in §III.9).
+- `TwoDegreeFour44.false_of_44` concludes `False` from:
+  - claim T's hypotheses: `DiamLE G 4`, `h ≠ k`, both hubs of degree four, and every other vertex cubic;
+  - `¬G.Adj h k`, no C4 and no C8;
+  - `Fintype.card V = 44`.
+
+  These are the hypotheses of Part II's `TwoDegreeFour46.false_of_46`, with 44 in place of 46.
+- `card_le_42_of_two_degree_four` has the hypotheses of `card_le_44_of_two_degree_four` and concludes `Fintype.card V ≤ 42`.
+
+The audit's `example`s give the three bridge theorems exactly the types of §III.1.
+
+**Theorem 5.1 transcription.** `DucoffeDumitruOrder40` and `DucoffeDumitruCubic48` are unchanged (table above). So §II.3's verbatim comparison with `main_3.tex` of arXiv:2609.28594v1 still holds.
+
+## III.4 The certificates: what is trusted
+
+The order-44 proof has two parts:
+1. A case analysis, written in Lean (`Basic`, `CaseA`, `CaseB`). It shows that every graph in the order-44 case is labelled by one of five charts, with its hubs at the labels of one of the chart's rows (paper §8.2).
+2. For each row, a certificate showing that no completion of the chart exists.
+
+**What the kernel checks.** Each row is a theorem of this form (here chart B2c):
+
+```lean
+theorem r_18_20 : Refuted 44 [(18, 4), (20, 4)] (init 44 E cl 18 20) :=
+  check_sound (R := []) refuted_nil r_18_20_c _ _ _ (by decide +kernel)
+```
+
+The goal left to `decide +kernel` is `check 44 [] [(18, 4), (20, 4)] r_18_20_c P A S = true`, for the row's initial state `(P, A, S) = init 44 E cl 18 20`. `decide +kernel` has the kernel itself reduce the decision procedure to `true`. Nothing is compiled. Unlike `native_decide`, it adds no axiom: a `native_decide` proof depends on `Lean.ofReduceBool`, and the sweep finds no such axiom (§III.9).
+
+**Soundness.** `check_sound` is proved in `Completion.lean` and uses only the standard axioms. It says: if `check` accepts a certificate for a state, the state is refuted. That is, no completion `H` satisfies `Inv H P A S`. A completion is a graph on `Fin 44` with the target degrees, no C4, no C8 and `DiamLE H 4`.
+
+`Hyp.false_of_chart_labels` turns a labelling of `G` by a chart into such a completion, consistent with the row's initial state. So neither the certificates nor the generator need to be trusted. A wrong certificate makes the kernel evaluation return `false`, and its module fails to compile. The definitions in `Completion.lean` are internal to the proof and cannot make the final statement wrong. What must be read is the statement of `TwoDegreeFour44.false_of_44` and of the bridge theorems (§III.3).
+
+**Generator reproducibility.** The generator was taken from the Lean commit, built, and rerun with the command of its README, in a scratch directory:
+
+```sh
+git show 88d523db9:research/eg-diameter-four-hubs/two-degree-four/lean-certificate/certgen.cpp \
+  > <scratch>/regen3/src/certgen.cpp     # sha256 17bf93be6f9309530dce0bfa249a06c72416bb97773cdef0b8cc184c89198173
+g++ -O2 -std=c++17 -Wall -Wextra certgen.cpp -o certgen      # g++ 13.3.0
+for c in A B1h B1s B2s B2c; do ./certgen $c out/Chart$c 24 4000 32; done
+```
+
+Both commands exit 0, and the compile prints no warning. The five runs take 4.7 s together. All 19 generated modules are byte-identical to the commit (`cmp` on each file: 0 differ). The generator's log reports 249 rows and 61,743 certificate nodes: A 41,321, B1h 18,680, B1s 520, B2s 611 and B2c 611. No row was split into pieces. So no certificate uses `hole`, and every row is proved with `R = []` (`grep` finds `check_sound (R := []) refuted_nil` in all 249 row theorems and no `.hole`).
+
+**Chart cross-check.** The generator keeps its own copy of the charts' edge lists, which it uses only to search. `PRINT_E=1` prints that copy. Lean's `Chart*.E` were printed with `#eval` in the fresh tree (`ChartEdges.lean`, Appendix F) and compared as sets of edges (`compare_edges.py`, Appendix F):
+
+```text
+chart A: lean 44 edges (44 distinct), generator 44 (44 distinct), loops 0, max label 43, same set: True
+chart B1h: lean 45 edges (45 distinct), generator 45 (45 distinct), loops 0, max label 43, same set: True
+chart B1s: lean 45 edges (45 distinct), generator 45 (45 distinct), loops 0, max label 43, same set: True
+chart B2s: lean 45 edges (45 distinct), generator 45 (45 distinct), loops 0, max label 43, same set: True
+chart B2c: lean 45 edges (45 distinct), generator 45 (45 distinct), loops 0, max label 43, same set: True
+ALL_SAME
+```
+
+The script's first run, inside `fresh_checks3.sh`, exited 1 and printed `MISMATCH`. The fault was in the script: Lean prints each `#eval` list wrapped over several lines, and the parser read only the first line, so it saw 14 edges per chart. Fixed to read each whole bracketed list, the script was rerun on the same two inputs and gave the output above, exit 0. Both logs are kept.
+
+A different copy could not make Lean accept anything false: a certificate for the wrong chart would fail its kernel check. The equality shows that the certificates were searched on the charts that Lean uses.
+
+## III.5 Commands
+
+All Lean commands were run from `lean/` with `PATH=$HOME/.elan/bin:$PATH` (toolchain `leanprover/lean4:v4.35.0`, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`).
+
+| Step | Command | Exit |
+|---|---|---:|
+| Worktree build | `lake build MathProofs.ErdosGyarfas.DiameterFour` | 0 (1315 jobs) |
+| Warnings as errors, worktree (each of the 38 files) | `lake env lean -DwarningAsError=true <file>` | 0, no output |
+| Fresh export | `git archive 88d523db9 lean \| tar -x -C <scratch>/t3/fresh3` | 0 |
+| Fresh build | `<scratch>/t3/fresh_seq_build3.sh` (§III.6) | 0 (all 263 invocations) |
+| Fresh checks | `<scratch>/t3/fresh_checks3.sh` (§§III.7, III.9, III.10) | 0 for 81 of the 83 logged checks. The two negative controls exit 1, as intended (§III.10). The chart comparison's first run exited 1 because of a parser bug in the script; its log is not among the 83, and the rerun after the fix exits 0 (§III.4). |
+| Exact kernel replay | `lake env lean <scratch>/t3/lc3/CheckAll.lean` (§III.10) | 0 |
+| Exact replay, negative control | `lake env lean <scratch>/t3/lc3/CheckMissing.lean` | 1, as intended |
+| Paper's Lean names | `lake env lean <scratch>/t3/audit3/PaperNames.lean` (Appendix F) | 0 |
+| Chart cross-check | `lake env lean <scratch>/t3/audit3/ChartEdges.lean`, then `python3 -I compare_edges.py` | 0 |
+| Generator rerun | the commands of §III.4 | 0 |
+| Forbidden tokens | the scans of §III.8 | 0 hits |
+| Dossier hashes | `sha256sum -c` on the 38 lines of §17 | 0 |
+| Paper | `SOURCE_DATE_EPOCH=1796860800 <tectonic> --only-cached --untrusted --keep-logs --outdir <dir> paper.tex` | 0 (§III.12) |
+
+## III.6 Fresh build (pinned toolchain, empty build directory)
+
+The tree is a `git archive` export of `lean/` at `88d523db9`, in `<scratch>/t3/fresh3/lean`. Its 370 tracked files are blob-identical to the commit: `git hash-object` was compared with `git ls-tree -r 88d523db9 lean`, giving 0 mismatches, and there were no other files outside `.lake`. The dependency packages were copied into `.lake/packages` at the revisions pinned in `lean/lake-manifest.json`; all nine revisions match. Mathlib is `56a005855ea17e0b0958f73ec801ae140b0a1679`. The packages were used as prebuilt, and Mathlib was not rebuilt. `.lake/build` was **absent** at the start; the log's first line is `start 2026-12-11T03:58:37Z; build dir present: none`. The toolchain is `leanprover/lean4:v4.35.0`.
+
+The procedure is that of §8:
+- one `lake build +<module>` per module of `Main`'s local import closure, now 261 modules in topological order (`<scratch>/t3/main-deps-order3.txt`);
+- then `lake build +Main`;
+- then the default target, `lake build`.
+
+The relative order of the 236 modules of §II.5 is unchanged. The 25 new modules form one block, after `TwoDegreeFour46` and before `Residual`.
+
+**All 263 invocations exited 0** (2026-12-11T03:58:37Z → 2026-12-11T04:27:11Z; summed wall time 28.5 min). The peak resident set was 11,949 MiB, at `MathProofs.Erdos86.NonOdd682`. The final summary line is `ALL_EXIT=0 end 2026-12-11T04:27:11Z`.
+
+The 38 modules and the final targets:
+
+| # | Module | Exit | Wall (s) | Max RSS (MiB) |
+|---:|---|---:|---:|---:|
+| 151 | `MathProofs.ErdosGyarfas.DiameterFour.Basic` | 0 | 1.9 | 1,929 |
+| 152 | `MathProofs.ErdosGyarfas.DiameterFour.Statements` | 0 | 1.8 | 1,907 |
+| 153 | `MathProofs.ErdosGyarfas.DiameterFour.Layers` | 0 | 1.9 | 1,933 |
+| 154 | `MathProofs.ErdosGyarfas.DiameterFour.NonBacktracking` | 0 | 2.1 | 1,798 |
+| 155 | `MathProofs.ErdosGyarfas.DiameterFour.RadiusThree` | 0 | 3.8 | 2,165 |
+| 156 | `MathProofs.ErdosGyarfas.DiameterFour.Reduction` | 0 | 2.2 | 2,003 |
+| 157 | `MathProofs.ErdosGyarfas.DiameterFour.Deficit` | 0 | 2.1 | 1,954 |
+| 158 | `MathProofs.ErdosGyarfas.DiameterFour.Rooted` | 0 | 2.4 | 1,970 |
+| 159 | `MathProofs.ErdosGyarfas.DiameterFour.SingleHubFar` | 0 | 3.1 | 2,033 |
+| 160 | `MathProofs.ErdosGyarfas.DiameterFour.TwoHubs` | 0 | 2.7 | 1,975 |
+| 161 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour46` | 0 | 2.6 | 1,990 |
+| 162 | `MathProofs.ErdosGyarfas.DiameterFour.Completion` | 0 | 2.2 | 1,984 |
+| 163 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Charts` | 0 | 2.0 | 1,912 |
+| 164 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Basic` | 0 | 2.5 | 1,989 |
+| 165 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows00` | 0 | 3.9 | 2,030 |
+| 166 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows01` | 0 | 5.6 | 2,172 |
+| 167 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows02` | 0 | 3.5 | 2,048 |
+| 168 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows03` | 0 | 3.0 | 2,033 |
+| 169 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows04` | 0 | 3.4 | 2,022 |
+| 170 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows05` | 0 | 3.6 | 2,020 |
+| 171 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows06` | 0 | 2.9 | 1,998 |
+| 172 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows07` | 0 | 3.0 | 2,000 |
+| 173 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows08` | 0 | 3.0 | 2,007 |
+| 174 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows09` | 0 | 2.6 | 1,961 |
+| 175 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.All` | 0 | 2.0 | 1,958 |
+| 176 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.CaseA` | 0 | 4.5 | 2,124 |
+| 177 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.Rows00` | 0 | 12.6 | 2,363 |
+| 178 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.All` | 0 | 1.8 | 1,938 |
+| 179 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.Rows00` | 0 | 2.1 | 1,935 |
+| 180 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.All` | 0 | 1.8 | 1,936 |
+| 181 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.Rows00` | 0 | 2.2 | 1,966 |
+| 182 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.All` | 0 | 1.9 | 1,933 |
+| 183 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.Rows00` | 0 | 2.2 | 1,962 |
+| 184 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.All` | 0 | 1.8 | 1,931 |
+| 185 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.CaseB` | 0 | 7.2 | 2,399 |
+| 186 | `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44` | 0 | 1.8 | 1,949 |
+| 187 | `MathProofs.ErdosGyarfas.DiameterFour.Residual` | 0 | 2.1 | 2,011 |
+| 188 | `MathProofs.ErdosGyarfas.DiameterFour` | 0 | 1.9 | 1,963 |
+| — | `+Main` | 0 | 6.6 | 7,049 |
+| — | default target (`lake build`) | 0 | 11.4 | 1,476 |
+
+The default target's last lines:
+
+```text
+✔ [18601/18602] Built Mathproofs.MatrixExponent.Network:c.o (835ms)
+✔ [18602/18602] Built mathproofs:exe (3.3s)
+Build completed successfully (18602 jobs).
+```
+
+The job count is that of §II.5 plus 50: two jobs (the module and its `:c.o` object) for each of the 25 new modules.
+
+The build log has the same two kinds of message from other code as in §§8 and II.5:
+- Lake's repository-wide module-system hint, in 3,075 lines. It is printed for every module that imports Mathlib directly. Among the diameter-four files these are `Basic`, `NonBacktracking`, `Layers` and `Deficit`, as in Part II, and now also `TwoDegreeFour44/CaseA` and the five `Chart*.All`, which import `Mathlib.Tactic.IntervalCases`.
+- 2,717 further warning lines, from the same 33 files as in §II.5. The count and the list of files are identical. All are in modules that master already contains.
+
+None of the 2,717 lines comes from a diameter-four file. §III.7 compiles those files with warnings as errors.
+
+## III.7 Warnings as errors
+
+The command of §9, in the fresh tree of §III.6:
+
+```sh
+cd <scratch>/t3/fresh3/lean
+lake env lean -DwarningAsError=true <file>
+```
+
+| File | Exit | Output |
+|---|---:|---|
+| `DiameterFour/Basic.lean` | 0 | none |
+| `DiameterFour/Statements.lean` | 0 | none |
+| `DiameterFour/Layers.lean` | 0 | none |
+| `DiameterFour/NonBacktracking.lean` | 0 | none |
+| `DiameterFour/RadiusThree.lean` | 0 | none |
+| `DiameterFour/Reduction.lean` | 0 | none |
+| `DiameterFour/Deficit.lean` | 0 | none |
+| `DiameterFour/Rooted.lean` | 0 | none |
+| `DiameterFour/SingleHubFar.lean` | 0 | none |
+| `DiameterFour/TwoHubs.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour46.lean` | 0 | none |
+| `DiameterFour/Completion.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/Charts.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/Basic.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartA/Rows00.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartA/Rows01.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartA/Rows02.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartA/Rows03.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartA/Rows04.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartA/Rows05.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartA/Rows06.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartA/Rows07.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartA/Rows08.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartA/Rows09.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartA/All.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/CaseA.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartB1h/Rows00.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartB1h/All.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartB1s/Rows00.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartB1s/All.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartB2s/Rows00.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartB2s/All.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartB2c/Rows00.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/ChartB2c/All.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44/CaseB.lean` | 0 | none |
+| `DiameterFour/TwoDegreeFour44.lean` | 0 | none |
+| `DiameterFour/Residual.lean` | 0 | none |
+| `DiameterFour.lean` | 0 | none |
+
+## III.8 Forbidden-token scan
+
+On the 38 files at `88d523db9` (the fresh export), with the two scans of §II.7. Here `decide` has its own scan, because the certificate modules use it.
+
+```sh
+cd <scratch>/t3/fresh3/lean
+F="<the 38 files>"
+grep -nwE "sorry|admit|native_decide|axiom|implemented_by|extern|unsafe|opaque|partial|elab|syntax|run_cmd|initialize|debug" $F
+grep -nE "sorryAx|ofReduceBool|skipKernelTC|set_option|Lean\.Elab|Lean\.Meta|@\[" $F
+```
+
+Both outputs are empty and both exit codes are 1, meaning no match. So there is no `native_decide`, no `set_option` and no attribute.
+
+`decide` occurs in three forms in the 38 files:
+- `by decide +kernel`, once in each of the 249 row theorems: 24 in each of `ChartA.Rows00`–`Rows08`, 15 in `ChartA.Rows09`, 8 in each of `ChartB1h.Rows00` and `ChartB1s.Rows00`, and 1 in each of `ChartB2s.Rows00` and `ChartB2c.Rows00`. The words `decide +kernel` also occur once each in the docstrings of `Completion.lean` and `DiameterFour.lean`.
+- `by decide`, 341 times: 67 in `CaseA.lean` and 274 in `CaseB.lean`. Each proves a fact about the fixed chart data:
+  - 336 prove that a given pair is an edge of the chart, `(i, j) ∈ E ∨ (j, i) ∈ E`, inside `⟨j, by decide, rfl⟩`;
+  - the other five prove `hErange`: every edge of a chart has both labels below 44.
+
+  The kernel checks these proofs too.
+- `decide (…)`, in `Completion.lean`: the Boolean value of a proposition, in the statements of three bit lemmas (`tb_one_shiftLeft`, `tb_fullM`, `pb_addPair`). These are terms, not tactics.
+
+The certificate definitions `r_p_q_c` are `noncomputable`, so no code is generated for them. `check` and most of its helpers in `Completion.lean` are `noncomputable` too: they are written with the recursors `Cert.rec`, `List.rec` and `Nat.rec`, which the code generator does not support. Only the kernel evaluates them. The new modules define no `macro`, `syntax` or `notation`; the tactic macros are those of Parts I and II.
+
+## III.9 `#print axioms` and the constant sweep
+
+`AxiomAudit140c.lean` (Appendix E) was compiled in the fresh tree:
+
+```sh
+cd <scratch>/t3/fresh3/lean
+lake env lean <scratch>/t3/audit3/AxiomAudit140c.lean
+```
+
+It exits 0. Its 19 `example`s type-check at universe 0: the 16 of Appendix C, and three for this tranche's bridge theorems. Each `example` has exactly the type of its implication between the statement propositions.
+
+The Part I and Part II audits (Appendices A and C) were rerun in the same tree, and both exit 0. Their output differs from §II.8 only in the sweep lines of the two modules that grew, and in the totals:
+- `Statements`: 15 → 16 constants (`TwoDegreeFourResidualGap42`);
+- `Residual`: 27 → 32. The new constants are the four theorems and one auxiliary proof term, `card_le_42_of_two_degree_four._proof_1_1`; Part I's sweep does not include `Residual`.
+- The totals become 640 in the Part I audit and 1,146 in the Part II audit.
+
+The `#print` output for the 15 propositions of Parts I and II is byte-identical to §II.8.
+
+**New statements, verbatim.**
+
+```text
+def MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFourResidualGap42.{u} : Prop :=
+∀ (V : Type u) [inst : Fintype V] (G : SimpleGraph V) [inst_1 : DecidableRel G.Adj] (h k : V),
+  DiamLE G 4 →
+    h ≠ k →
+      G.degree h = 4 →
+        G.degree k = 4 →
+          (∀ (v : V), v ≠ h → v ≠ k → G.degree v = 3) → ¬G.Adj h k → Fintype.card V = 42 → HasDyadicCycle G
+@TwoDegreeFour44.false_of_44 : ∀ {V : Type u_1} [inst : Fintype V] {G : SimpleGraph V} [inst_1 : DecidableRel G.Adj]
+  {h k : V},
+  DiamLE G 4 →
+    h ≠ k →
+      G.degree h = 4 →
+        G.degree k = 4 →
+          (∀ (v : V), v ≠ h → v ≠ k → G.degree v = 3) →
+            ¬G.Adj h k → ¬HasCycleOfLength G 4 → ¬HasCycleOfLength G 8 → Fintype.card V = 44 → False
+@card_le_42_of_two_degree_four : ∀ {V : Type u_1} [inst : Fintype V] {G : SimpleGraph V} [inst_1 : DecidableRel G.Adj],
+  DiamLE G 4 →
+    ∀ {h k : V},
+      h ≠ k →
+        G.degree h = 4 →
+          G.degree k = 4 →
+            (∀ (v : V), v ≠ h → v ≠ k → G.degree v = 3) →
+              ¬G.Adj h k → ¬HasCycleOfLength G 4 → ¬HasCycleOfLength G 8 → Fintype.card V ≤ 42
+@Completion.check_sound : ∀ {n : ℕ} {R : List (ℕ × ℕ × ℕ)} {ex : List (ℕ × ℕ)},
+  (∀ st ∈ R, Completion.Refuted n ex st) →
+    ∀ (c : Completion.Cert) (P A S : ℕ), Completion.check n R ex c P A S = true → Completion.Refuted n ex (P, A, S)
+structure MathProofs.ErdosGyarfas.DiameterFour.Completion.IsCompletion {n : ℕ} (ex : List (ℕ × ℕ))
+  (H : SimpleGraph (Fin n)) [DecidableRel H.Adj] : Prop
+number of parameters: 4
+fields:
+  MathProofs.ErdosGyarfas.DiameterFour.Completion.IsCompletion.degree : ∀ (u : Fin n),
+      H.degree u = Completion.degOf ex ↑u
+  MathProofs.ErdosGyarfas.DiameterFour.Completion.IsCompletion.no4 : ¬HasCycleOfLength H 4
+  MathProofs.ErdosGyarfas.DiameterFour.Completion.IsCompletion.no8 : ¬HasCycleOfLength H 8
+  MathProofs.ErdosGyarfas.DiameterFour.Completion.IsCompletion.diam : DiamLE H 4
+constructor:
+  MathProofs.ErdosGyarfas.DiameterFour.Completion.IsCompletion.mk {n : ℕ} {ex : List (ℕ × ℕ)} {H : SimpleGraph (Fin n)}
+    [DecidableRel H.Adj] (degree : ∀ (u : Fin n), H.degree u = Completion.degOf ex ↑u) (no4 : ¬HasCycleOfLength H 4)
+    (no8 : ¬HasCycleOfLength H 8) (diam : DiamLE H 4) : Completion.IsCompletion ex H
+def MathProofs.ErdosGyarfas.DiameterFour.Completion.Refuted : ℕ → List (ℕ × ℕ) → ℕ × ℕ × ℕ → Prop :=
+fun n ex st =>
+  ∀ (H : SimpleGraph (Fin n)) [inst : DecidableRel H.Adj],
+    Completion.IsCompletion ex H → Completion.Inv H st.1 st.2.1 st.2.2 → False
+```
+
+**Axioms of the main new theorems.**
+
+```text
+'MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.false_of_44' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.card_le_42_of_two_degree_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.twoDegreeFourResidualGap_of_42' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.twoDegreeFourTheorem_of_small_residual42' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.twoDegreeFourTheorem_of_residual42' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.Completion.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.refuted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.refuted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.refuted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.refuted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.refuted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+```
+
+**The sweep.** For every constant of the 38 modules, `Lean.collectAxioms`:
+
+```text
+MathProofs.ErdosGyarfas.DiameterFour.Basic: 35 constants (theorems 32, defs 3, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.Statements: 16 constants (theorems 0, defs 16, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.Layers: 37 constants (theorems 35, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.NonBacktracking: 57 constants (theorems 49, defs 8, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.RadiusThree: 437 constants (theorems 420, defs 14, axioms 0, opaques 0, other 3; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.Reduction: 58 constants (theorems 58, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.Deficit: 46 constants (theorems 43, defs 3, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.Rooted: 95 constants (theorems 91, defs 4, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.SingleHubFar: 173 constants (theorems 167, defs 3, axioms 0, opaques 0, other 3; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoHubs: 45 constants (theorems 45, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour46: 115 constants (theorems 109, defs 3, axioms 0, opaques 0, other 3; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.Completion: 203 constants (theorems 132, defs 56, axioms 0, opaques 0, other 15; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Charts: 8 constants (theorems 0, defs 8, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = []; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Basic: 132 constants (theorems 126, defs 3, axioms 0, opaques 0, other 3; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows00: 72 constants (theorems 48, defs 24, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows01: 72 constants (theorems 48, defs 24, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows02: 72 constants (theorems 48, defs 24, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows03: 72 constants (theorems 48, defs 24, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows04: 72 constants (theorems 48, defs 24, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows05: 72 constants (theorems 48, defs 24, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows06: 72 constants (theorems 48, defs 24, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows07: 72 constants (theorems 48, defs 24, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows08: 72 constants (theorems 48, defs 24, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows09: 45 constants (theorems 30, defs 15, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.All: 2 constants (theorems 2, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.CaseA: 80 constants (theorems 79, defs 1, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.Rows00: 24 constants (theorems 16, defs 8, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.All: 1 constants (theorems 1, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.Rows00: 24 constants (theorems 16, defs 8, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.All: 1 constants (theorems 1, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.Rows00: 3 constants (theorems 2, defs 1, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.All: 1 constants (theorems 1, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.Rows00: 3 constants (theorems 2, defs 1, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.All: 1 constants (theorems 1, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.CaseB: 168 constants (theorems 166, defs 2, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44: 1 constants (theorems 1, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour.Residual: 32 constants (theorems 32, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = [Quot.sound,
+ Classical.choice,
+ propext]; non-standard = 0 []
+MathProofs.ErdosGyarfas.DiameterFour: 0 constants (theorems 0, defs 0, axioms 0, opaques 0, other 0; unsafe 0, partial 0); axiom union = []; non-standard = 0 []
+total constants swept: 2491; axiom union = [Quot.sound, Classical.choice, propext]; non-standard = 0
+```
+
+No constant depends on an axiom other than `propext`, `Classical.choice` and `Quot.sound`. In particular none depends on `sorryAx` or `Lean.ofReduceBool`. There are no `axiom` declarations, no `opaque` constants, and no `unsafe` or `partial` definitions.
+
+The "other" constants are inductive types with their constructors and recursors:
+- the structure `Hyp` in each of `RadiusThree`, `SingleHubFar`, `TwoDegreeFour46` and `TwoDegreeFour44.Basic` (three constants each);
+- in `Completion`, the inductive type `Cert` with its seven constructors and recursor (nine), and the structures `IsCompletion` and `Inv` (three each).
+
+A `Rows` module with r rows has r definitions, the certificates `r_p_q_c`, and 2r theorems. These are the row theorems `r_p_q` and, for each, an auxiliary theorem `r_p_q._proof_1_1` that the elaborator abstracts from its proof.
+
+## III.10 `leanchecker` replay
+
+The binary was run as in §§12 and II.9: once per module, in the fresh tree, under the same 12 GiB memory cap. Two names were left out because they are prefixes of other modules' names: `MathProofs.ErdosGyarfas.DiameterFour` (all 37 others) and `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44` (its 23 submodules). On such a name the binary replays every module under it in parallel (§II.9). Both modules are replayed exactly below.
+
+| Module | Exit | Wall (s) | Max RSS (MiB) | Output |
+|---|---:|---:|---:|---|
+| `MathProofs.ErdosGyarfas.DiameterFour.Basic` | 0 | 2.47 | 1,636 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.Statements` | 0 | 2.48 | 1,631 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.Layers` | 0 | 2.59 | 1,636 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.NonBacktracking` | 0 | 2.51 | 1,474 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.RadiusThree` | 0 | 3.29 | 1,680 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.Reduction` | 0 | 2.63 | 1,678 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.Deficit` | 0 | 2.59 | 1,647 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.Rooted` | 0 | 2.70 | 1,638 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.SingleHubFar` | 0 | 3.19 | 1,651 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoHubs` | 0 | 3.15 | 1,656 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour46` | 0 | 3.12 | 1,647 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.Completion` | 0 | 2.71 | 1,637 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Charts` | 0 | 2.44 | 1,633 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Basic` | 0 | 2.82 | 1,644 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows00` | 0 | 3.78 | 1,667 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows01` | 0 | 5.00 | 1,753 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows02` | 0 | 3.58 | 1,676 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows03` | 0 | 3.29 | 1,681 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows04` | 0 | 3.40 | 1,676 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows05` | 0 | 3.53 | 1,669 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows06` | 0 | 3.14 | 1,649 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows07` | 0 | 3.04 | 1,649 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows08` | 0 | 3.14 | 1,649 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows09` | 0 | 2.89 | 1,649 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.All` | 0 | 2.53 | 1,664 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.CaseA` | 0 | 3.20 | 1,745 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.Rows00` | 0 | 8.92 | 1,839 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.All` | 0 | 2.57 | 1,656 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.Rows00` | 0 | 2.65 | 1,647 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.All` | 0 | 2.48 | 1,656 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.Rows00` | 0 | 2.62 | 1,694 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.All` | 0 | 2.55 | 1,656 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.Rows00` | 0 | 2.71 | 1,691 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.All` | 0 | 2.58 | 1,656 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.CaseB` | 0 | 4.17 | 1,812 | none |
+| `MathProofs.ErdosGyarfas.DiameterFour.Residual` | 0 | 2.55 | 1,693 | none |
+
+**Exact replay.** `CheckAll.lean` is that of Appendix D, with its `#eval` line naming the 38 modules (Appendix F). It calls `replayFromImports` on each of them, one after another.
+
+```sh
+cd <scratch>/t3/fresh3/lean
+systemd-run --user --scope -q -p MemoryMax=12G -p MemorySwapMax=0 /usr/bin/time -f "wall=%e s maxrss=%M KB" \
+  timeout 1800 lake env lean <scratch>/t3/lc3/CheckAll.lean
+```
+
+```text
+replayed MathProofs.ErdosGyarfas.DiameterFour.Basic: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.Statements: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.Layers: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.NonBacktracking: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.RadiusThree: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.Reduction: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.Deficit: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.Rooted: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.SingleHubFar: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoHubs: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour46: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.Completion: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Charts: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Basic: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows00: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows01: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows02: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows03: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows04: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows05: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows06: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows07: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows08: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows09: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.All: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.CaseA: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.Rows00: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.All: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.Rows00: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.All: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.Rows00: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.All: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.Rows00: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.All: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.CaseB: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.Residual: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour: ok
+wall=48.27 s maxrss=2591004 KB
+exit=0
+```
+
+All 38 modules pass, including the umbrella and `…TwoDegreeFour44`, with a peak of 2,530 MiB. The replay sends every declaration through the kernel again, so the kernel evaluates the checker on all 249 certificates again.
+
+**Negative controls.** The binary on a module that does not exist:
+
+```text
+uncaught exception: Could not find any oleans for: MathProofs.ErdosGyarfas.DiameterFour.DoesNotExist
+Command exited with non-zero status 1
+wall=2.10 s maxrss=817348 KB
+exit=1
+```
+
+`CheckMissing.lean` is `CheckAll.lean` naming only that module:
+
+```text
+<scratch>/t3/lc3/CheckMissing.lean:13:0: error: object file '<scratch>/t3/fresh3/lean/.lake/build/lib/lean/MathProofs/ErdosGyarfas/DiameterFour/DoesNotExist.olean' of module MathProofs.ErdosGyarfas.DiameterFour.DoesNotExist does not exist
+Command exited with non-zero status 1
+wall=0.72 s maxrss=829600 KB
+exit=1
+```
+
+## III.11 CI
+
+The workflow is "Lean Action CI", as in §13.
+
+| Head | Event | Run | Result | Created → updated (UTC) |
+|---|---|---|---|---|
+| `88d523db9` (Lean) | push | 48709623882 | success | 2026-12-11 03:57:26 → 04:16:27 |
+| `88d523db9` | pull_request | 48709627894 | success | 2026-12-11 03:57:28 → 04:21:29 |
+
+The logs of both runs show all 38 modules being compiled, not restored from cache. Each has a `Built` line for every one of the 38 modules, for example:
+- run 48709623882: `Built MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.Rows00 (31s)`;
+- run 48709627894: `Built MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.Rows00 (39s)`.
+
+Both end with `Build completed successfully (18602 jobs)`, the job count of the fresh build (§III.6). The commit that adds this Part III changes no Lean file. Its CI is reported with the lane's final status, not here.
+
+## III.12 Paper
+
+The preprint keeps its folder, `preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/`, its title and its three files. All three were revised:
+- `paper.tex`, sha256 `9d10a4280ea6d4406b2e5164220c80efa03dee1f70ac7834506a4bf400fd9e62`;
+- `paper.pdf`, sha256 `0cb744aef4a75d54a1e0024b60c64d837daf072131ea9904374a936b50eb1ccf`;
+- `README.md`.
+
+The build command is that of §15. Tectonic 0.17.0 ran offline from its cached bundle, and the build exited 0. The captured stdout covers every TeX pass and contains no warning: no overfull or underfull box, and no undefined reference or citation.
+
+The PDF has 17 pages, made by `xdvipdfmx`. All 20 fonts are embedded Latin Modern Type 1C subsets. A second build into a new directory gave a byte-identical PDF. Every page was rendered at 70 dpi with `pdftoppm` and inspected.
+
+The paper claims exactly what Lean proves. Changes from Part II:
+- The abstract and the status table add order 44 in T and give the bound 42.
+- §2: Definition 2.6 adds `TwoDegreeFourResidualGap42`.
+- §8 is new: Theorem 8.1 (`TwoDegreeFour44.false_of_44`) and Corollary 8.2 (`card_le_42_of_two_degree_four`). It describes the charts, the certificates, the checker and its soundness, and the case analysis, step by step with the Lean names. It ends with the comparison with the dossier's search.
+- §9: Theorem 9.3 gains part (4): `twoDegreeFourResidualGap_of_42`, `twoDegreeFourTheorem_of_small_residual42` and `twoDegreeFourTheorem_of_residual42`.
+- §10: the module table adds `Completion` and `TwoDegreeFour44`. The text gives the 38 modules and the 2,491 constants. It says where `decide +kernel` and plain `decide` are used.
+- §11: T's residual case is order 42 only.
+
+The paper states S, T and M as Lean propositions and says that they are not proved. It names the unproved inputs: the restrictions of Theorem 1.1 and the three residual propositions, with T at order 42. It makes no claim about the general conjecture and no priority claim.
+
+The receipt checked that every Lean name in the new §8 and in Theorem 9.3(4) resolves in the fresh tree (`PaperNames.lean`, Appendix F; exit 0).
+
+`CONTENTS.md` keeps the entry under "Additional preprints". It adds order 44 in T as **[PROVED]** and keeps the headline **[REDUCED]**, now with T at order 42. The preprint's `README.md` and `lean/docs/erdos-gyarfas-diameter-four-hubs.md` were updated to match. The scope document no longer says "no `decide +kernel`".
+
+## III.13 Observations for the coordinator
+
+1. **Closing the headline** now needs the four restrictions of Theorem 5.1 and three residual propositions: S at orders 41–44, T at order 42, and M at orders 41, 43 and 45 (§III.1).
+2. **The certificate route works at this scale.** The 14 modules that hold the 249 rows and their 61,743 certificate nodes build in 53.6 s together in the fresh build, Lake's start-up for each module included (§III.6). They use the standard axioms only. `Completion.lean` does not depend on the order or the profile:
+   - its completions have any order `n` and any degree targets (`degOf ex`);
+   - the checker is generic in the chart.
+
+   T at order 42 would need a written case analysis that ends in charts (§III.1), then certificates from a generator like `certgen.cpp`.
+3. **`leanchecker` on a name that is a prefix of other modules' names** (here also `…TwoDegreeFour44`) replays all of them in parallel. Name only modules that prefix no other, or call `replayFromImports` as `CheckAll.lean` does (§III.10).
+
+## III.14 Files (sha256)
+
+**Files this tranche added or changed.**
+
+| File | Change | sha256 |
+|---|---|---|
+| `lean/MathProofs/ErdosGyarfas/DiameterFour.lean` | modified, in `88d523db9` | `54fec6d2d1b3c11eaf5c21b2a3fc196c24bc4566f449b28af1ffca379a988700` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/Residual.lean` | modified, in `88d523db9` | `060ac7467a219826e5ffab301b2c5f95d21838c2974770a48b5f92e7d7464abb` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/Statements.lean` | modified, in `88d523db9` | `10d90ebba489278226b2de6d7386dffe5a67b3e2225db02adfc0e92ac020d327` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/Completion.lean` | added, in `88d523db9` | `1a13227e6a972ade2d47ad2bc7663525a926f933534d0400256223b34e813bb0` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44.lean` | added, in `88d523db9` | `d4b8ef8780b4a556603afb67863b5fc9c5b3dec821871f03af12d05c8642bf59` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/Basic.lean` | added, in `88d523db9` | `0b582ff5364e7f49fb7e9d62ed81322d6e5b835936a605adee9450b23942cf00` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/CaseA.lean` | added, in `88d523db9` | `54e4b30c1e7fbd84eb2c4fe635bfc5f6f6be0d2a9fc907a8934a644f9c771c18` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/CaseB.lean` | added, in `88d523db9` | `3fb863a9db4d7666f736ac02daab12a37253ef57297cdbcb830d9ccd336a2ac0` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartA/All.lean` | added, in `88d523db9` | `47e19979c9c2d803a53f3fe120c6c81044e152d617de3b8cb98babebce4a54f9` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartA/Rows00.lean` | added, in `88d523db9` | `16b7a3e63640a6a14ea4846e667f487fce890f49eedd5706ecbff3b423a7a3a0` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartA/Rows01.lean` | added, in `88d523db9` | `8e81394715b1a00640d3c22555443a2c0e246d1ee9161547006b282bffaea01e` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartA/Rows02.lean` | added, in `88d523db9` | `5d38d23f2f5350e6a670fe9f6a197a2e4873e97011964581aa61a9f06d73e03e` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartA/Rows03.lean` | added, in `88d523db9` | `02c970cfa676f78df7cbc67673736fd7ab2d3994899c5ade3a0f67652a54eb07` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartA/Rows04.lean` | added, in `88d523db9` | `97b345c479b168c23bf970f669fd81e830037213d1a2cac4a25e7ea4f28061c7` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartA/Rows05.lean` | added, in `88d523db9` | `1abd86e2c0e25c8ca77f154bcf75395359832c15c67da43bd8144bebfbd4352f` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartA/Rows06.lean` | added, in `88d523db9` | `5627af985f8d794a03faa88a2fd200d661e58ca565ec1c922d3d3cc9b9e60245` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartA/Rows07.lean` | added, in `88d523db9` | `1146c6cccb85fcd4a76f46fe2c3484dd5c1203227219a318729ef4fb0bf752c5` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartA/Rows08.lean` | added, in `88d523db9` | `2bad5533dfd878b6e119873f5a7ebe0e1973c6f3844565d3003fc9ffb4dfe759` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartA/Rows09.lean` | added, in `88d523db9` | `61010f94c93a5bee98059dd66bffe96167b87c39c47cffb1218dd1936086c768` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartB1h/All.lean` | added, in `88d523db9` | `8116fcbd9d78ec448d6eb3d8fe3636c3e045be514195c0894027825be75976bc` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartB1h/Rows00.lean` | added, in `88d523db9` | `83ac0199e6315aa9eab06ad33c3e5b29e5917f4df7f84dd2a8f0a2dbf662265a` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartB1s/All.lean` | added, in `88d523db9` | `c7b49232e681b13ef8782466dbc9650a89155c89efb361021cf949a964bee2b8` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartB1s/Rows00.lean` | added, in `88d523db9` | `3804ffd4aff4eb35aecb71c3d1d675d584b4d662e385a964b27a1653e19b67d6` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartB2c/All.lean` | added, in `88d523db9` | `f944f9e3b898d800f4a327a5b13a36748c5b2d7b34528d353efe7b02e8262f2d` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartB2c/Rows00.lean` | added, in `88d523db9` | `4f45a88c82905fa73a9b356a9358e30fceab090b4b0bf3ea1a52dd24f01f47ed` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartB2s/All.lean` | added, in `88d523db9` | `ed4edf3f8ee9d771c26abdefc00c9663b98e1baae79efe5624a734ae8fac2f8f` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/ChartB2s/Rows00.lean` | added, in `88d523db9` | `596e2c86a36cdbad14c186b18998d858e74fa31c6f6e2192152f5b6dcf48ce65` |
+| `lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/Charts.lean` | added, in `88d523db9` | `7161d4dae801c0e39d4ab09a36dc3077230a288c0e7d682376734a6029ae535b` |
+| `research/eg-diameter-four-hubs/two-degree-four/lean-certificate/README.md` | added, in `88d523db9` | `50d657a74674d15ac6a373a6069c916922d7f3bd959d27f3deea0640c5ae676d` |
+| `research/eg-diameter-four-hubs/two-degree-four/lean-certificate/certgen.cpp` | added, in `88d523db9` | `17bf93be6f9309530dce0bfa249a06c72416bb97773cdef0b8cc184c89198173` |
+| `lean/docs/erdos-gyarfas-diameter-four-hubs.md` | updated, with the receipt commit | `fcc738beb25ad9ca8b2e0fbde02ff4ce7fe7ef784d0eed1ddcc8c40c01bd2eee` |
+| `preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/paper.tex` | revised, with the receipt commit | `9d10a4280ea6d4406b2e5164220c80efa03dee1f70ac7834506a4bf400fd9e62` |
+| `preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/paper.pdf` | rebuilt, with the receipt commit | `0cb744aef4a75d54a1e0024b60c64d837daf072131ea9904374a936b50eb1ccf` |
+| `preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/README.md` | updated, with the receipt commit | `afd0a49d9eb92e0e23f86cf9927da4a3b025ed7aa92c60e02dc73145238a8134` |
+| `CONTENTS.md` | one entry revised, with the receipt commit | `37ba094ca01f655c3f8b098bed552c79409a8d0adeddd711391149a878229cf2` |
+| `VERIFY-140.md` | Part III appended, plus a one-line pointer under the title, with the receipt commit | — |
+
+`lean/Mathproofs.lean` and the Part I and Part II modules other than `Statements.lean`, `Residual.lean` and `DiameterFour.lean` are unchanged since Part II; their sha256 values are those of §§17 and II.13. The dossier's 38 files are unchanged: all match the list of §17.
+
+## Appendix E. `AxiomAudit140c.lean`
+
+This file is not part of the PR. It was compiled with `lake env lean` in the fresh build tree (§III.9). Its sha256 is `79c5c506a16748e40c6b9bb18ea1d99b67428acc46869e005ebfdc56d6b8a98d`. It is `AxiomAudit140b.lean` (Appendix C) with three changes:
+- the docstring says Part III;
+- the block below is inserted before `run_cmd`;
+- the sweep's module list names the 38 modules below.
+
+```lean
+-- Part III: order 44 in T, and the order-42 residual proposition.
+example : TwoDegreeFourResidualGap42.{0} → TwoDegreeFourResidualGap.{0} :=
+  twoDegreeFourResidualGap_of_42
+example : TwoDegreeFourSmall.{0} → TwoDegreeFourAdjacent.{0} → TwoDegreeFourResidualGap42.{0} →
+    TwoDegreeFourTheorem.{0} := twoDegreeFourTheorem_of_small_residual42
+example : DucoffeDumitruOrder40.{0} → DucoffeDumitruCubic48.{0} →
+    TwoDegreeFourResidualGap42.{0} → TwoDegreeFourTheorem.{0} := twoDegreeFourTheorem_of_residual42
+
+#print TwoDegreeFourResidualGap42
+#check @TwoDegreeFour44.false_of_44
+#check @card_le_42_of_two_degree_four
+#check @Completion.check_sound
+#print Completion.IsCompletion
+#print Completion.Refuted
+#print axioms TwoDegreeFour44.false_of_44
+#print axioms card_le_42_of_two_degree_four
+#print axioms twoDegreeFourResidualGap_of_42
+#print axioms twoDegreeFourTheorem_of_small_residual42
+#print axioms twoDegreeFourTheorem_of_residual42
+#print axioms Completion.check_sound
+#print axioms TwoDegreeFour44.ChartA.refuted
+#print axioms TwoDegreeFour44.ChartB1h.refuted
+#print axioms TwoDegreeFour44.ChartB1s.refuted
+#print axioms TwoDegreeFour44.ChartB2s.refuted
+#print axioms TwoDegreeFour44.ChartB2c.refuted
+```
+
+```lean
+  let mods : List Name := [`MathProofs.ErdosGyarfas.DiameterFour.Basic,
+    `MathProofs.ErdosGyarfas.DiameterFour.Statements,
+    `MathProofs.ErdosGyarfas.DiameterFour.Layers,
+    `MathProofs.ErdosGyarfas.DiameterFour.NonBacktracking,
+    `MathProofs.ErdosGyarfas.DiameterFour.RadiusThree,
+    `MathProofs.ErdosGyarfas.DiameterFour.Reduction,
+    `MathProofs.ErdosGyarfas.DiameterFour.Deficit,
+    `MathProofs.ErdosGyarfas.DiameterFour.Rooted,
+    `MathProofs.ErdosGyarfas.DiameterFour.SingleHubFar,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoHubs,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour46,
+    `MathProofs.ErdosGyarfas.DiameterFour.Completion,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Charts,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Basic,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows00,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows01,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows02,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows03,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows04,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows05,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows06,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows07,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows08,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows09,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.All,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.CaseA,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.Rows00,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.All,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.Rows00,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.All,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.Rows00,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.All,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.Rows00,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.All,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.CaseB,
+    `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44,
+    `MathProofs.ErdosGyarfas.DiameterFour.Residual,
+    `MathProofs.ErdosGyarfas.DiameterFour]
+```
+
+## Appendix F. `CheckAll.lean`, `PaperNames.lean`, `ChartEdges.lean`, `compare_edges.py`
+
+These files are not part of the PR.
+
+`<scratch>/t3/lc3/CheckAll.lean` (sha256 `50f8bbb463fde4d050c146fbbaa79ff1a4be6933c46e49cd50299396b6276cbc`) is Appendix D's file with this `#eval` line:
+
+```lean
+#eval checkExactly [`MathProofs.ErdosGyarfas.DiameterFour.Basic, `MathProofs.ErdosGyarfas.DiameterFour.Statements, `MathProofs.ErdosGyarfas.DiameterFour.Layers, `MathProofs.ErdosGyarfas.DiameterFour.NonBacktracking, `MathProofs.ErdosGyarfas.DiameterFour.RadiusThree, `MathProofs.ErdosGyarfas.DiameterFour.Reduction, `MathProofs.ErdosGyarfas.DiameterFour.Deficit, `MathProofs.ErdosGyarfas.DiameterFour.Rooted, `MathProofs.ErdosGyarfas.DiameterFour.SingleHubFar, `MathProofs.ErdosGyarfas.DiameterFour.TwoHubs, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour46, `MathProofs.ErdosGyarfas.DiameterFour.Completion, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Charts, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Basic, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows00, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows01, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows02, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows03, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows04, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows05, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows06, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows07, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows08, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.Rows09, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartA.All, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.CaseA, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.Rows00, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1h.All, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.Rows00, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB1s.All, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.Rows00, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2s.All, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.Rows00, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.ChartB2c.All, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.CaseB, `MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44, `MathProofs.ErdosGyarfas.DiameterFour.Residual, `MathProofs.ErdosGyarfas.DiameterFour]
+```
+
+`CheckMissing.lean` (sha256 `c5fb852f2209d38a516d9e81c061f7074969b57cafaff5a4803332bd262acea8`) is unchanged from Part II.
+
+`<scratch>/t3/audit3/PaperNames.lean` (sha256 `4fe053a9ed8a0227d2107a7c056c9efc716b3070fc715307278a5f65efe40e9f`):
+
+```lean
+import MathProofs.ErdosGyarfas.DiameterFour
+
+/-! Verification-lane check for PR #140, Part III (not part of the PR): every Lean name that the
+paper's new Section 8 and Theorem 9.3(4) cite resolves, with the namespaces the paper assumes. -/
+
+open MathProofs.ErdosGyarfas.DiameterFour
+open MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44
+
+#check @TwoDegreeFour44.false_of_44
+#check @card_le_42_of_two_degree_four
+#check @Completion.IsCompletion
+#check @Completion.Refuted
+#check @Completion.check
+#check @Completion.check_sound
+#check @Completion.bijective_of_labelling
+#check @Completion.Cert.split
+#check @Completion.Cert.sat
+#check @Completion.Cert.cyc4
+#check @Completion.Cert.cyc8
+#check @Completion.Cert.deg
+#check @Completion.Cert.far
+#check @Completion.Cert.hole
+#check @Hyp.false_of_chart_labels
+#check @Hyp.identity
+#check @even_horiz
+#check @Hyp.exists_far_two_nbrs
+#check @Hyp.false_of_t0
+#check @fold
+#check @Hyp.false_of_a1
+#check @Hyp.false_of_a2
+#check @Hyp.sees_hub
+#check @Hyp.false_of_b1
+#check @Hyp.deficits_of_one
+#check @false_of_common_flat
+#check @exists_flat_nbr
+#check @Hyp.both_of_excess
+#check @Hyp.false_of_b1_core
+#check @Hyp.false_of_b2
+#check @Hyp.deficits_of_both
+#check @eq_of_horiz_four
+#check @Hyp.false_of_b2_core
+#check @Hyp.false_of_44
+#check @twoDegreeFourResidualGap_of_42
+#check @twoDegreeFourTheorem_of_small_residual42
+#check @twoDegreeFourTheorem_of_residual42
+#check @TwoDegreeFourResidualGap42
+```
+
+`<scratch>/t3/audit3/ChartEdges.lean` (sha256 `832f4dc485bdbd7ae70fcdbd25604f9922f9114603059922adec3ccb2f674619`):
+
+```lean
+import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44.Charts
+
+/-! Verification-lane check for PR #140, Part III (not part of the PR): print the five charts'
+edge lists, for comparison with the generator's copy (`PRINT_E=1 certgen CHART …`). -/
+
+open MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44
+
+#eval ChartA.E
+#eval ChartB1h.E
+#eval ChartB1s.E
+#eval ChartB2s.E
+#eval ChartB2c.E
+```
+
+`<scratch>/t3/audit3/compare_edges.py` (sha256 `26750046879c0762dc531875dc5f7bb1ebe976b0f428462fca989699cd294aeb`):
+
+```python
+"""Compare the charts' edge lists printed by Lean (#eval) with the generator's PRINT_E copy."""
+import re, sys
+lean_log, pe_dir = sys.argv[1], sys.argv[2]
+pair = re.compile(r"\((\d+), (\d+)\)")
+# `#eval` wraps a long list over several lines: take each bracketed block whole.
+lean_lists = re.findall(r"\[\([^\]]*\]", open(lean_log).read())
+charts = ['A', 'B1h', 'B1s', 'B2s', 'B2c']
+assert len(lean_lists) == 5, len(lean_lists)
+ok = True
+for c, l in zip(charts, lean_lists):
+    le = [tuple(map(int, m)) for m in pair.findall(l)]
+    ge = [tuple(map(int, m)) for m in pair.findall(open(f"{pe_dir}/E-{c}.txt").read())]
+    ls = {tuple(sorted(e)) for e in le}
+    gs = {tuple(sorted(e)) for e in ge}
+    same = ls == gs
+    ok &= same and len(ls) == len(le) and len(gs) == len(ge)
+    print(f"chart {c}: lean {len(le)} edges ({len(ls)} distinct), generator {len(ge)} ({len(gs)} distinct), "
+          f"loops {sum(a == b for a, b in le)}, max label {max(max(e) for e in le)}, same set: {same}")
+print("ALL_SAME" if ok else "MISMATCH")
+sys.exit(0 if ok else 1)
 ```

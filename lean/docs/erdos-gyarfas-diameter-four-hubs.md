@@ -7,11 +7,13 @@
 - with two nonadjacent degree-four hubs and no `C₄` and no `C₈`, the order is at most 44;
 - with hubs of degrees four and five and no `C₈`, the order is at most 45.
 
+**[PROVED]** Order 44 with two nonadjacent degree-four hubs, which the dossier settles by enumeration: with no `C₄` and no `C₈` the order is not 44, so it is at most 42. `TwoDegreeFour44.false_of_44` is in [DiameterFour/TwoDegreeFour44.lean](../MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44.lean), and `card_le_42_of_two_degree_four` is in [DiameterFour/Residual.lean](../MathProofs/ErdosGyarfas/DiameterFour/Residual.lean). The proof follows the dossier's case analysis down to five labelled charts. Their 249 rows are refuted by certificates that the kernel checks with `decide +kernel`, through the sound checker of [DiameterFour/Completion.lean](../MathProofs/ErdosGyarfas/DiameterFour/Completion.lean).
+
 **[REDUCED]** The three headline claims are stated exactly but are not proved in Lean. [DiameterFour/Residual.lean](../MathProofs/ErdosGyarfas/DiameterFour/Residual.lean) proves each of them from two inputs that are not formalized:
 - Ducoffe–Dumitru Theorem 5.1, parts (1) and (3), an external computer verification used as a hypothesis. Only its restrictions to the three profiles are needed, and each is proved from it.
-- one residual proposition per claim, the cases the dossier settles only by exact C++17 enumeration: orders 41–44 in S, 42 and 44 in T, 41, 43 and 45 in M.
+- one residual proposition per claim, the cases the dossier settles only by exact C++17 enumeration: orders 41–44 in S, 42 in T, 41, 43 and 45 in M.
 
-Every theorem here uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, no `admit`, no `native_decide` and no `decide +kernel`.
+Every theorem here uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, no `admit` and no `native_decide`. The order-44 certificate modules use `decide +kernel`; the kernel evaluates the checker on each certificate. Plain `decide` checks small finite facts about the charts.
 
 ## The statements
 
@@ -36,6 +38,7 @@ Graphs are finite simple graphs (`SimpleGraph V` with `Fintype V`). The order is
 | `MixedHubGap` | Claim M's hypotheses and order 41, 43, 45, 47 or 49. Then there is a `C₄` or a `C₈`. |
 | `SingleHubResidualGap` | `SingleHubGap` at orders 41–44. |
 | `TwoDegreeFourResidualGap` | `TwoDegreeFourGap` at orders 42 and 44. |
+| `TwoDegreeFourResidualGap42` | `TwoDegreeFourGap` at order 42. |
 | `MixedHubResidualGap` | `MixedHubGap` at orders 41, 43 and 45. |
 
 ## The theorems
@@ -55,6 +58,9 @@ Graphs are finite simple graphs (`SimpleGraph V` with `Fintype V`). The order is
 | `TwoDegreeFour46.false_of_46` | Under claim T's hypotheses with nonadjacent hubs, no `C₄` and no `C₈`, the order is not 46. |
 | `card_le_44_of_single_hub` | Under claim S's hypotheses with no `C₄` and no `C₈`: a vertex is at distance four from the hub, and the order is at most 44. |
 | `card_le_44_of_two_degree_four` | Under claim T's hypotheses with nonadjacent hubs, no `C₄` and no `C₈`, the order is at most 44. |
+| `TwoDegreeFour44.false_of_44` | Under claim T's hypotheses with nonadjacent hubs, no `C₄` and no `C₈`, the order is not 44. |
+| `card_le_42_of_two_degree_four` | Under claim T's hypotheses with nonadjacent hubs, no `C₄` and no `C₈`, the order is at most 42. |
+| `Completion.check_sound` | A state that the certificate checker `Completion.check` accepts is consistent with no completion. A completion is a graph on `Fin n` with the target degrees, no `C₄`, no `C₈` and diameter at most four. |
 | `card_le_45_of_mixed` | Under claim M's hypotheses with no `C₈`, the order is at most 45. |
 | `singleHubSmall_of`, `twoDegreeFourSmall_of`, `mixedHubSmall_of` | `DucoffeDumitruOrder40` implies `SingleHubSmall`, `TwoDegreeFourSmall`, `MixedHubSmall`. |
 | `twoDegreeFourAdjacent_of` | `DucoffeDumitruCubic48 → TwoDegreeFourAdjacent`. |
@@ -71,6 +77,9 @@ Graphs are finite simple graphs (`SimpleGraph V` with `Fintype V`). The order is
 | `singleHubTheorem_of_residual` | `DucoffeDumitruOrder40 → SingleHubResidualGap → SingleHubTheorem`. |
 | `twoDegreeFourTheorem_of_residual` | `DucoffeDumitruOrder40 → DucoffeDumitruCubic48 → TwoDegreeFourResidualGap → TwoDegreeFourTheorem`. |
 | `mixedHubTheorem_of_residual` | `DucoffeDumitruOrder40 → MixedHubResidualGap → MixedHubTheorem`. |
+| `twoDegreeFourResidualGap_of_42` | `TwoDegreeFourResidualGap42 → TwoDegreeFourResidualGap`. |
+| `twoDegreeFourTheorem_of_small_residual42` | `TwoDegreeFourSmall → TwoDegreeFourAdjacent → TwoDegreeFourResidualGap42 → TwoDegreeFourTheorem`. |
+| `twoDegreeFourTheorem_of_residual42` | `DucoffeDumitruOrder40 → DucoffeDumitruCubic48 → TwoDegreeFourResidualGap42 → TwoDegreeFourTheorem`. |
 
 ## Proof map
 
@@ -89,17 +98,19 @@ All modules are in `lean/MathProofs/ErdosGyarfas/DiameterFour/`. The default tar
 | `SingleHubFar` | `SingleHubFar.card_le_44`: orders 45 and 46 of a hub of eccentricity four, under the structure `Hyp`. |
 | `TwoHubs` | W-roots: `wroot_identity`, `exists_nbr_far_from_hubs`; `false_of_top_order`, `false_of_sub_two`, `false_of_mixed_47`. |
 | `TwoDegreeFour46` | `TwoDegreeFour46.false_of_46`: the cone argument at a W-root seeing neither hub, under the structure `Hyp`. |
-| `Residual` | The order bounds 44, 44 and 45; each gap proposition from its residual part; the headline claims from Theorem 5.1, or its restrictions, and the residual parts. |
+| `Completion` | Completions, search states and refutation certificates. The checker `check`, written with recursors so that the kernel evaluates it, and its soundness `check_sound`. From a labelling of a graph by a chart to a completion: `bijective_of_labelling`, `false_of_labelling`. |
+| `TwoDegreeFour44` | `TwoDegreeFour44.false_of_44`. The submodules: `Charts` (the five charts), `Basic` (layer counts, climbing the layers, the hypotheses `Hyp` and `Hyp.false_of_chart_labels`), `CaseA` (no far vertex at distance four from both hubs), `CaseB` (one hub or both hubs at distance three; `Hyp.false_of_44`). The generated certificate modules are `ChartA.Rows00`–`Rows09`, `ChartB1h.Rows00`, `ChartB1s.Rows00`, `ChartB2s.Rows00` and `ChartB2c.Rows00`, and the five assemblies `Chart*.All`. They are produced by [`certgen.cpp`](../../research/eg-diameter-four-hubs/two-degree-four/lean-certificate/certgen.cpp). |
+| `Residual` | The order bounds 44, 42 and 45; each gap proposition from its residual part, and `TwoDegreeFourResidualGap` from its order-42 part; the headline claims from Theorem 5.1, or its restrictions, and the residual parts. |
 
 ## Scope
 
 - **External input.** Theorem 5.1 of Ducoffe–Dumitru is a SAT-modulo-symmetries computation. Neither the dossier nor this formalization replays it. It is stated for nonempty vertex sets, which the theorem's "graph of order `n`" with a minimum degree presupposes. The restrictions `SingleHubSmall`, `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent` and `MixedHubSmall` are the only forms the reduction uses.
 - **Gap cases.** The dossier settles the gap propositions by written proofs and exact C++17 enumerations:
   - S: written proofs at orders 45 and 46; 4,904 enumerated cases at orders 41–44.
-  - T: written proofs at orders 46 and 48; enumerations at orders 42 and 44.
+  - T: written proofs at orders 46 and 48; enumerations at orders 42 and 44. Order 44 is proved here with kernel-checked certificates (`TwoDegreeFour44`).
   - M: written proofs at orders 47 and 49; enumerations at orders 45, 43 and 41.
 
-  The written proofs are formalized here (`SingleHubFar`, `TwoHubs`, `TwoDegreeFour46`); the Lean arguments follow the dossier's deficit count, cones and forks, and replace its boundary counts by local arguments at a root. `replay.sh` rebuilds the enumerations and checks their exact output. The enumerations are not formalized; they are the residual propositions.
+  The written proofs are formalized here (`SingleHubFar`, `TwoHubs`, `TwoDegreeFour46`); the Lean arguments follow the dossier's deficit count, cones and forks, and replace its boundary counts by local arguments at a root. `replay.sh` rebuilds the enumerations and checks their exact output. The enumerations are not formalized; they are the residual propositions. The exception is order 44 in T, which is proved by its own case analysis and certificates rather than by formalizing `n44-t0.cpp` and `n44-not0.cpp`.
 - **Dossier Lean files.** The dossier's `single-hub/Deficit.lean`, `two-degree-four/Deficit.lean` and `single-hub/RimSaturation.lean` target Lean 4.27.0. They stay outside the `lean/` package and are not used here. The module `Deficit` of this package derives the layer equations that the dossier's `Deficit.lean` takes as hypotheses.
 
-The preprint is [`preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/`](../../preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/). `VERIFY-140.md` at the repository root records the build, axiom and replay evidence (Part I) and this revision (Part II).
+The preprint is [`preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/`](../../preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/). `VERIFY-140.md` at the repository root records the build, axiom and replay evidence (Part I), the second revision (Part II) and this revision (Part III).
