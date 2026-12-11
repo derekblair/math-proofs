@@ -40,6 +40,9 @@ A real square matrix `M` is *hyperbolic* ([CP22, (Hyp)]) if for all vectors `v`,
   `isHyperbolic_of_inh_pull_irreducible` is the induction step with these in place of its two
   eigenvalue hypotheses.
 * `IsHyperbolic.pullback`: hyperbolicity is preserved by `B ↦ Tᵀ B T`.
+* `isHyperbolic_onesTwo`: a check that the hypotheses of the induction step can be met at once.
+  For the all-ones `2 × 2` matrix `J`, `h = (1, 1)` and both lower matrices `J/2`, they hold,
+  and the step proves that `J` is hyperbolic.
 
 ## The proofs
 
@@ -819,5 +822,74 @@ theorem isHyperbolic_of_inh_pull_irreducible (M : Matrix d d ℝ) (hM : Mᵀ = M
     (eq_smul_of_eigenvalue_one _ h hh (normalized_mulVec_self M h fun i => (hMh i).ne') hirr)
 
 end LocalGlobal
+
+/-! ### A check that the hypotheses of the induction step can be met -/
+
+section Check
+
+variable {d : Type*} [Fintype d] [DecidableEq d]
+
+/-- The all-ones `2 × 2` matrix. -/
+def onesTwo : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ _ => (1 : ℝ)
+
+theorem onesTwo_apply (i j : Fin 2) : onesTwo i j = 1 := rfl
+
+theorem onesTwo_transpose : onesTwoᵀ = onesTwo := by
+  ext i j; rfl
+
+theorem onesTwo_mulVec (v : Fin 2 → ℝ) (i : Fin 2) : (onesTwo *ᵥ v) i = v 0 + v 1 := by
+  simp [onesTwo, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
+theorem onesTwo_bform (a : ℝ) (v w : Fin 2 → ℝ) :
+    bform (a • onesTwo) v w = a * (v 0 + v 1) * (w 0 + w 1) := by
+  simp [bform, onesTwo, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
+
+theorem normalized_onesTwo : normalized onesTwo (fun _ => (1 : ℝ)) = (1 / 2 : ℝ) • onesTwo := by
+  ext i j
+  rw [normalized_apply, onesTwo_mulVec]
+  norm_num [onesTwo_apply]
+
+theorem bform_onesTwo (v w : Fin 2 → ℝ) : bform onesTwo v w = (v 0 + v 1) * (w 0 + w 1) := by
+  have h : onesTwo = (1 : ℝ) • onesTwo := by simp
+  rw [h, onesTwo_bform, one_mul]
+
+/-- **A check that the hypotheses of the induction step can be met.** For the all-ones matrix with
+`h = (1, 1)` and both lower matrices `J / 2`, the inheritance property is `(Jv)_i = v₀ + v₁ =
+⟨v, (J/2) h⟩`, the pullback property an equality, and `1 • 1 + normalized J h` has all its entries
+positive. The conclusion is the hyperbolicity of `J`. -/
+theorem isHyperbolic_onesTwo : IsHyperbolic onesTwo := by
+  have h1 : ∀ i, 0 < (onesTwo *ᵥ (fun _ => (1 : ℝ))) i := fun i => by
+    rw [onesTwo_mulVec]; norm_num
+  have h2 : ∀ i : Fin 2, IsHyperbolic ((1 / 2 : ℝ) • onesTwo) := by
+    intro i v w hw
+    simp only [onesTwo_bform] at hw ⊢
+    nlinarith [sq_nonneg ((w 0 + w 1) * (v 0 + v 1))]
+  have h3 : ∀ (v : Fin 2 → ℝ) (i : Fin 2),
+      (onesTwo *ᵥ v) i = bform ((1 / 2 : ℝ) • onesTwo) v (fun _ => (1 : ℝ)) := by
+    intro v i
+    rw [onesTwo_mulVec, onesTwo_bform]; ring
+  have h4 : ∀ v : Fin 2 → ℝ,
+      bform onesTwo v v ≤ ∑ i : Fin 2, (1 : ℝ) * bform ((1 / 2 : ℝ) • onesTwo) v v := by
+    intro v
+    rw [bform_onesTwo]
+    simp only [onesTwo_bform, one_mul, Fin.sum_univ_two]
+    ring_nf
+    exact le_refl _
+  have hnn : ∀ i j, 0 ≤ ((1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
+      normalized onesTwo (fun _ => (1 : ℝ))) i j := by
+    intro i j
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, normalized_onesTwo,
+      onesTwo_apply]
+    split_ifs <;> norm_num
+  have h5 : ((1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
+      normalized onesTwo (fun _ => (1 : ℝ))).IsIrreducible :=
+    (Matrix.isIrreducible_iff_exists_pow_pos hnn).mpr fun i j => ⟨1, by norm_num, by
+      simp only [pow_one, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
+        normalized_onesTwo, onesTwo_apply]
+      split_ifs <;> norm_num⟩
+  exact isHyperbolic_of_inh_pull_irreducible onesTwo onesTwo_transpose (fun _ => 1)
+    (fun i => by norm_num) h1 _ h2 h3 h4 ⟨1, h5⟩
+
+end Check
 
 end PosetSharedMiddle
