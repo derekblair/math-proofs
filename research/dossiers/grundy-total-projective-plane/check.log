@@ -1,0 +1,7 @@
+q=2 v=7 pair_checks=21 half_cap=2 total_cap=10
+  exact_one_side=4 exact_total=8 DP_states=37
+q=3 v=13 pair_checks=78 half_cap=3 total_cap=14
+  exact_one_side=7 exact_total=14 DP_states=704
+q=5 v=31 pair_checks=465 half_cap=8 total_cap=34
+q=7 v=57 pair_checks=1596 half_cap=14 total_cap=58
+q=11 v=133 pair_checks=8778 half_cap=28 total_cap=114
