@@ -1,4 +1,4 @@
-# VERIFY-296 — PR #296 verification lane (math-verify-296) and formalization lanes (math-formalize-296, math-formalize2-296, math-formalize3-296)
+# VERIFY-296 — PR #296 verification lane (math-verify-296) and formalization lanes (math-formalize-296, math-formalize2-296, math-formalize3-296, math-formalize3r-296)
 
 - **Lane:** `math-verify-296` on bakkie (batch 13 verify+PDF, math-orchestrator 2026-12-09). Run 2026-12-09 to 2026-12-10 (machine local time).
 - **PR:** derekblair/math-proofs#296, "Prove Tokushige’s k=7, k=8 and k=9 cases and determine eight Hamming burning numbers". State recorded by `gh pr view 296`: draft, OPEN, base `master`.
@@ -9,8 +9,26 @@
 - **Formalization lane:** `math-formalize-296` on bakkie, 2026-12-10, the successor to the FAIL-headline verdict below. It added Lean commits `8843345dc` (Tokushige-form statements and reductions) and `dfcd6cad0` (b(H(20,3)) = 15 and b(H(23,3)) = 17) to the same branch, plus the commit that records this update. Before each push, `git fetch` confirmed that the remote branch was at the expected parent. The details are in §11.
 - **Second formalization lane:** `math-formalize2-296` on bakkie, 2026-12-10, the successor to the PARTIAL verdict of `math-formalize-296`. It added Lean commits `350d611b5` (b(H(15,3)) = 12 and b(H(18,3)) = 14), `e33821114` (b(H(21,3)) = 16) and `23c1aa266` (`Statement 7` for 265 profile shapes) to the same branch, plus the commit that records this update. Before each push, `git fetch` confirmed that the remote branch was at the expected parent. The details are in §12.
 - **Third formalization lane:** `math-formalize3-296` on bakkie, 2026-12-10, the successor to the PARTIAL verdict of `math-formalize2-296`. It merged master (`68cfa271e`) and added Lean commits `10706d81f` (`Statement 7` for all 281 balanced shapes), `040e79fba` (b(H(24,3)) = 18 reduced to 1,452 mixed profiles) and `4359dccba` (b(H(24,3)) = 18 and `sixBurningNumbers`) to the same branch, plus the commit that records this update. Before each push, `git fetch` confirmed that the remote branch was at the expected parent. The details are in §13.
+- **Resumed third formalization lane:** `math-formalize3r-296` on bakkie, 2026-12-10. It merged master (`898005439`) and added Lean commit `f4386d558` (`Statement 7` reduced to 2,444 explicit residual profiles). The `math-verify-296-kimi` resume completed its interrupted verification and recording work. The details are in §14.
 
-## Current verdict (math-formalize3-296, 2026-12-10): PARTIAL
+## Current verdict (math-formalize3r-296, 2026-12-10): PARTIAL
+
+The headline is stated in Lean in Tokushige's original form (§11). More of it is now proved, but not all of it. Nothing below claims more than the Lean kernel checked (§14).
+
+- **Proved.** Each item is kernel-checked from a fresh 262-module build at `f4386d558`, depends only on `propext`, `Classical.choice` and `Quot.sound`, and passes a `leanchecker` replay (all 43 modules of this lane). GitHub CI also passed on `f4386d558`: push run 48726897845 and PR run 48726901887 (§14.11).
+  - `Statement 7` for every centre list unless one of the 18 symmetric images of its type profile is among 2,444 explicitly listed residual profiles (`Tokushige7.statement7_of_not_residual`, new).
+  - `Tokushige7.statement7_iff_residual : Statement 7 ↔ Residual7` (new), reducing the rest of k = 7 to the centre lists whose profiles are in that list.
+  - `Statement 7` for every centre list whose first three centres have one of the 281 accepted profile shapes (`Tokushige7.statement7_accepted`, from §13).
+  - b(H(24,3)) = 18 and `TokushigeProblem.sixBurningNumbers` (from §13). With n = 12 and 25 from the PR, **all 8 headline burning numbers are proved**, so C4 is complete.
+  - Everything listed as proved in the previous verdicts.
+- **Stated but not proved: the exact remaining gap (§14.9).**
+  - `Tokushige7.Residual7`: `Statement 7` for the centre lists whose profile is one of the 2,444 residual entries. Their 18-image orbits contain 34,326 of the 5,852,925 profiles, a count made outside Lean. This strictly shrinks the previous `Remaining7` gap of 4,410,270 profiles.
+  - `Statement 8` and `Statement 9`, with no reduction to a finite certificate. The next faithful increment requires the k-parametric refactor described in §14.9.
+- **Headline status.** C1 (k = 7) is partial; C2 and C3 (k = 8, 9) are open; C4 is complete: all eight burning numbers, including the six that the PR had only computer-assisted (n = 15, 18, 20, 21, 23, 24). The headline is not PASS.
+- **Paper.** The updated preprint is present as a reproducible 23-page PDF; its claims, verification figures and remaining gap agree with the Lean proof (§14.10).
+- **PR data used.** The proofs use the same three PR files as data only: `dimension-21/H21-CERT.tsv.gz.b64` (histograms `m`), `dimension-24/H24-CERT.tsv.gz` (histograms `m` and `cut`), and `GOOD-BALANCED-SHAPES.tsv`. The residual search uses the accepted shapes to propose certificate codes; Lean checks every code. The PR's C++, Node and Python replays were not rerun.
+
+## Verdict (math-formalize3-296, 2026-12-10): PARTIAL; superseded, kept for history
 
 The headline is stated in Lean in Tokushige's original form (§11). More of it is now proved, but not all of it. Nothing below claims more than the Lean kernel checked (§13).
 
@@ -2530,6 +2548,675 @@ After `66eb078bf`, the paper was checked against the Lean code in two more ways.
 
 **Rebuild.** The paper was rebuilt as in §13.11, and a second build was byte-identical. The final TeX pass has no overfull box, 17 underfull boxes and no undefined reference. The PDF has 20 pages and the same 24 fonts.
 
+## 14. Resumed third formalization lane (math-formalize3r-296, 2026-12-10)
+
+### 14.1 Brief and outcome
+
+The brief (`/tmp/brief-math-formalize3r-296.md`, 2026-12-10 around 18:26 PST) resumed the lane of §13 after bakkie rebooted at about 14:12 PST; the session math-formalize3-296 had died with it. The worktree was clean at `7b0ff3fcd`, the head of §13.13. The tasks, in order:
+1. Confirm the worktree is clean at `7b0ff3fcd`, merge current master if it has moved (union-resolve, no statement weakened), push, and confirm CI green.
+2. The largest faithful increment, in the priority of §13:
+   - (a) the remaining `Statement 7` shapes;
+   - (b) `RemainingLowerBound24`, if still open;
+   - (c) `Statement 8` / `Statement 9`.
+   No statement may be weakened, and any remaining gap is to be restated as a strictly smaller explicit hypothesis.
+3. The preprint claims exactly what Lean proves, and `CONTENTS.md` has an entry.
+
+The verdict is **PARTIAL**. The headline is not proved: `Statement 7` in full, `Statement 8` and `Statement 9` remain open.
+
+| Task | Item | Status |
+|---|---|---|
+| 1 | merge master `07cd3e281` | **done**: commit `898005439`. CI green: push run 48698197287, PR run 48698192578 (§14.2) |
+| 2a | the rest of `Statement 7` | **done in part**: `Statement 7 ↔ Residual7`, an explicit list of 2,444 profiles, and `Statement 7` for every centre list unless a symmetric image of its profile is in that list (§14.3) |
+| 2b | `RemainingLowerBound24` | already proved in §13 (`TokushigeProblem.remainingLowerBound24`); nothing left to do |
+| 2c | `Statement 8`, `Statement 9` | **not done**. The refactor that §13.10 recommends first is still needed |
+| 3 | paper and `CONTENTS.md` | **done** (§14.10) |
+
+New theorems:
+- `Tokushige7.statement7_of_not_residual`: for `u : Fin 22 → Word` with every `(u j).length = 22`, if for all `d₁ d₂ : Digit` and `s : Bool` the list `(List.finRange 9).map (fun t => profile (u 0) (u 1) (u 2) (transType (negDigit d₁) (negDigit d₂) (if s then negType t else t)))` is not in `residual7`, then `∃ w, w.length = 22 ∧ ∀ j, g3 22 (u j) w < 3 * (j.val + 1)`.
+- `Tokushige7.statement7_iff_residual : Statement 7 ↔ Residual7`. `Residual7` is `Statement 7` for the centre lists whose profile, as the list `[n₀, …, n₈]`, is in `Tokushige7Walk.residual7` (2,444 entries).
+- On the way: `Tokushige7.statement7_iff_uncertified : Statement 7 ↔ Uncertified7`, `Tokushige7.statement7_certified`, `Tokushige7.statement7_blocks` and `Tokushige7.statement7_of_blocks` (coalesced blocks); `TokushigeSymmetry.exists_normal_form` (symmetries); `TokushigeBlockCheck.bands_sound` and `Tokushige7Walk.good_of_normalForm` (the kernel walk); `Tokushige7Walk.allPrefixGood` (the walk itself).
+
+Nothing was removed. `statement7_accepted`, `statement7_iff_remaining` and `Remaining7` are unchanged, so §12 and §13 still resolve.
+
+### 14.2 Merge of master (commit `898005439`)
+
+- `origin/master` had moved from `1847c25b3` to `07cd3e281` (merge of PR #293). `git merge origin/master` at `7b0ff3fcd` gave `898005439`.
+- The merge only adds files: 538 files with 43,400 insertions and no deletions relative to `7b0ff3fcd` (`VERIFY-293.md`, `lean/Main.lean`, the `lean/MathProofs/Erdos86/` library and research files). It touches no file of this branch, so no Lean statement changed and nothing needed resolving. `lean/Mathproofs/Combinatorics.lean`, `lean/Mathproofs.lean` and `lean/lakefile.lean` are identical in `7b0ff3fcd` and `898005439`.
+- The push was a fast-forward from `7b0ff3fcd`. CI passed on `898005439`: push run 48698197287 and PR run 48698192578, both `success`.
+- The merge-base with master is now `07cd3e281`, and `origin/master` was still there when this section was written.
+
+### 14.3 How `Statement 7` is reduced to 2,444 profiles
+
+The argument has three steps. The research README (`research/ternary-hamming-burning-12/tokushige7-lean/README.md`, section "Coalesced blocks, symmetry and the residual profiles") and Section 12 of the paper give the details.
+
+1. **Coalescing** (`TernaryTokushigeBlocks`; `statement7_of_blocks` in `TernaryTokushige7Check`). A labelling `β : Fin 9 → Fin 9` merges types into blocks. The product set prescribes balanced symbol counts on each block (`balVec p φ`), and the later centres see only the block sizes, so an accepted certificate of the block shape applies unchanged (`cert_sound` is reused as it is). On a merged block the agreements with the first three centres are bounded by `Σ_c (h_c + m_c − p)` and `Σ_c min(h_c, m_c)` (`agree_bounds`). `FirstBands 7 n β m` requires the summed bounds to lie in `[7 − j, 8 + j]` for `j = 0, 1, 2` and every shift. A profile is **certified** (`Certified7`) if its shape is accepted or some coalescing with an accepted block shape passes `FirstBands`.
+2. **Symmetry** (`TernaryTokushigeSymmetry`). Translating `u₁` or `u₂` by a constant, or negating every centre, permutes the nine types and keeps solvability. Every profile has an image in normal form (`NormalForm`: `n₀` is a largest count, and `(n₁, n₃, n₄, n₅) ≥ (n₂, n₆, n₈, n₇)` lexicographically). `statement7_iff_uncertified` combines the two steps: `Statement 7` is equivalent to `Uncertified7`, the statement for the centre lists whose profile is in normal form and not certified.
+3. **The walk** (`TernaryTokushigeBlockCheck`, `TernaryTokushige7Walk` and generated data). The kernel enumerates the normal-form profiles of sum 22, by prefix `(n₀, n₁, n₂)` (`enumPre`, 447 prefixes) and nested loops over `n₃, …, n₇`, and reads one code per profile: an accepted shape (looked up in a tree of `acceptedShapes7`), a coalescing (labels base 9, merged labels as a bit mask, phases base 3, checked by `bands`), or `0` for a member of `residual7`. `bands_sound` identifies the packed evaluator with `FirstBands`; `good_of_normalForm` turns a passing walk over `enumPre` into "every normal-form profile is certified or in `residual7`".
+
+`statement7_iff_residual` follows from steps 1–3. `statement7_of_not_residual` normalizes the given profile and applies the walk; the normalized profile is not residual by hypothesis, so it is certified.
+
+**The codes.** `nfcert.cpp` (committed in `research/ternary-hamming-burning-12/tokushige7-lean/`) walks the normal-form profiles in the kernel walk's order. For each it tries the profile's own shape, then every partition of the occupied types into blocks and every phase per block, and keeps the passing certificate with the fewest columns in merged blocks:
+
+| Normal-form profiles of sum 22 | Count |
+|---|---|
+| accepted shape | 92,485 |
+| coalescing | 284,630 |
+| no certificate found (`residual7`) | 2,444 |
+| total | 379,559 |
+
+Lean checks every code it is given and nothing else. It does not check that the search was exhaustive, so the search's correctness affects only how long `residual7` is, not the truth of the theorems.
+
+**Facts about `residual7`.**
+- Kernel-checked by `Probe296J.lean` (§14.8): 2,444 distinct entries, each a list of 9 counts with sum 22, each in normal form. Their shapes are exactly 62 distinct shapes (those of Appendix B of the paper), each with 6 to 9 parts, and none of them is accepted. So every centre list of `Residual7` is one of `Remaining7`, and `Residual7` restricts `Statement 7` to 2,444 of the 4,410,270 profiles of `Remaining7`.
+- Direct counts outside Lean (Python over the generated Lean file): the number of entries of each shape (Appendix B of the paper). Under the 18 symmetries the entries form 1,938 orbits, which contain 34,326 of the 5,852,925 profiles; every normal-form member of these orbits is itself in `residual7`. By `statement7_of_not_residual`, `Statement 7` holds for every centre list whose profile lies outside these 34,326.
+
+**Generated modules** (`generate_tokushige7_walk.py`, from `accepted_order.txt` and the program output `nfcerts.tsv`):
+
+| Module | Contents |
+|---|---|
+| `TernaryTokushige7WalkData` | two balanced search trees (`ST`): `shapeT`, the accepted shapes by index (`shapeT_vals : ∀ v ∈ shapeT.vals, v ∈ acceptedShapes7`, by `decide +kernel`), and `residualT`, the residual profiles by `key9` (the profile in base 32, `n₀` the most significant digit); `residual7 := residualT.vals`, in lexicographic order (`residual7_length`). Each tree is cut into literals of at most 255 entries: `shapeT_0`, `shapeT_1` and `residualT_0`–`residualT_15`, under skeletons of 1 and 15 nodes |
+| `TernaryTokushige7Segs01`–`33` | per prefix the codes, `segR … = some []` by `decide +kernel` for each range of `n₃`, and `PrefixGood residual7 n₀ n₁ n₂` |
+| `TernaryTokushige7SegsAll` | `enumPre_eq` (the 33 prefix lists, in order, by `decide +kernel`) and `allPrefixGood : AllPre residual7 enumPre` |
+
+There are 561 kernel evaluations of the walk. A range of `n₃` holds at most 2,000 profiles unless one value of `n₃` has more; the largest holds 2,030.
+
+**Reproducibility.**
+- `nfcert.cpp` was run twice: once as the development binary, once compiled from the committed source (`g++ -O2`, 6 min 9 s). The two `nfcerts.tsv` (379,559 lines, 18 MB, not committed) are byte-identical (SHA-256 prefix `a9a1446a24adec2a`).
+- `generate_tokushige7_walk.py order` and `lean`, run in a scratch copy from the committed source and the second `nfcerts.tsv`, rewrite `accepted_order.txt` and all 35 generated modules byte for byte. The Kimi resume independently compared those 36 regenerated files with the worktree: `GENERATOR_REPRO_COMPARE files=36 different=0`.
+- The Kimi resume also recomputed the symmetry count directly from the committed tree data: `RESIDUAL_ORBITS residual=2444 orbits=1938 union=34326 normal_in_union=2444 normal_subset=True total_profiles=5852925`.
+- `python3 -I count_profiles.py <TernaryTokushige7Accepted.lean> <GOOD-BALANCED-SHAPES.tsv>` exited 0 and printed `profiles 5852925 covered by accepted 1442655 covered by tsv 1442655 uncovered 4410270`; it also confirmed 281 shapes in both lists and `accepted subset of tsv True`.
+- The four paragraphs of the paper's Appendix B match the table generated from the committed tree data verbatim: `APPENDIX_B_COMPARE paragraphs=4 verbatim=True`.
+- A direct audit of the retained `nfcerts.tsv` confirmed its full SHA-256 `a9a1446a24adec2ae38346b29937e24c5b17b7c30473947486eef4744670bca2`, 379,559 lines, and printed `NFCERT_AUDIT profiles=379559 unique=379559 lex_sorted=True identity=92485 coalesced=284630 residual=2444 residual_matches_tree=True normal_forms=True`.
+- An independent exhaustive enumeration of all compositions of 22 into nine counts gave `NORMAL_FORM_CENSUS total=5852925 normal=379559 search=379559 exact_match=True`, so the search file contains exactly the profiles satisfying the normal-form predicate.
+
+**Development notes.**
+- A first cut of the walk into evaluations of up to 3,000 profiles peaked at 3,983 MiB (`TernaryTokushige7Segs02`). The cut of 2,000 keeps the peaks of §14.5.
+- The first version of the walk scanned the list `residual7` linearly for each residual profile (`memL`). The kernel's reduction of the scan nests one level deeper per entry. In the first chain build the eight evaluations of `TernaryTokushige7Segs06` that contain residual profiles failed with `(kernel) deep recursion detected`; their residual profiles lie at positions 1,562–1,895 of the list. Every earlier evaluation passed, with residual profiles at positions 1–1,561, and so did the ninth evaluation of `TernaryTokushige7Segs06`, which has none. The build stops at the first failing module, so the later modules were not run. The residual profiles are now stored in a balanced search tree keyed by `key9`, the same tree type (`ST`) as the accepted shapes, and `resOK` looks a profile up in at most 12 nodes. The code format is unchanged, and the 33 walk modules changed only in the tree passed to `segR`.
+- The elaborator limits nesting too. A single list literal of the 2,444 residual profiles exceeded its maximum recursion depth, and so did the first literal of `residualT`, a tree 12 levels deep (`maximum recursion depth has been reached` at the definition; the 9-level `shapeT` had elaborated). The generator now cuts every tree into literals of at most 255 entries, 8 levels deep, under a skeleton that names them; a lookup still visits at most 12 nodes.
+- The elaborator could not unify the counts of `segGood_join` with `min (22 − n₀ − n₁ − n₂) n₀ + 1`, so the generator passes them explicitly (`segGood_join (a := …) (b := …)`).
+
+**Refactors.** Under the repository's clean-architecture rule the new argument reuses the existing machinery instead of copying it:
+- `TernaryTokushigeProduct`: the counting over the nine types is generalized to columns with arbitrary labels (`distCols`, `count_ge_cols`, `count_inS_cols`, `count_bad_cols`, `exists_good_word_of`, `first_three_hist`). `count_ge`, `count_bad` and `exists_good_word` are re-derived from them with unchanged statements; no declaration of the module was removed or restated (a signature comparison against `7b0ff3fcd` found 51 unchanged and 6 added).
+- `TernaryTokushige7Check`: imports `TernaryTokushigeBlocks` instead of `TernaryTokushigeProduct` and adds `balVec_mem` and `statement7_of_blocks` beside `statement7_of_certs`; its 37 declarations at `7b0ff3fcd` are unchanged. The balanced block counts `bal` and `balVec` live in `TernaryTokushigeBlocks`, beside `FirstBands`, which uses them.
+- The kernel-evaluable forms are separate from the definitions they evaluate: `TernaryTokushigeBlockCheck` (packed `Nat`/`Bool`-recursor evaluator, proved equal to the definitions of `TernaryTokushigeBlocks`) and `TernaryTokushige7Walk` (the walk and its soundness, independent of the data). The data modules are generated.
+
+### 14.4 Definitions and statements as printed by Lean
+
+`Probe296J.lean` (Appendix E) imports `TernaryTokushige7Residual`. Its `#print` output for the definitions behind the new statements is:
+
+```
+def TokushigeProblem.Statement : Nat → Prop :=
+fun k =>
+  ∀ (u : Fin (3 * k + 1) → List Digit),
+    (∀ (j : Fin (3 * k + 1)), (u j).length = 3 * k + 1) →
+      ∃ w, w.length = 3 * k + 1 ∧ ∀ (j : Fin (3 * k + 1)), g3 (3 * k + 1) (u j) w < 3 * (↑j + 1)
+def Tokushige7.Residual7 : Prop :=
+∀ (u : Fin 22 → Word),
+  (∀ (j : Fin 22), List.length (u j) = 22) →
+    List.map (profile (u 0) (u 1) (u 2)) (List.finRange 9) ∈ residual7 →
+      ∃ w, List.length w = 22 ∧ ∀ (j : Fin 22), g3 22 (u j) w < 3 * (↑j + 1)
+def Tokushige7.Uncertified7 : Prop :=
+∀ (u : Fin 22 → Word),
+  (∀ (j : Fin 22), List.length (u j) = 22) →
+    NormalForm (profile (u 0) (u 1) (u 2)) →
+      ¬Certified7 (profile (u 0) (u 1) (u 2)) → ∃ w, List.length w = 22 ∧ ∀ (j : Fin 22), g3 22 (u j) w < 3 * (↑j + 1)
+def Tokushige7.Certified7 : (Fin 9 → Nat) → Prop :=
+fun n =>
+  shapeOf n ∈ acceptedShapes7 ∨
+    ∃ β φ, shapeOf (blockSize n β) ∈ acceptedShapes7 ∧ FirstBands 7 n β fun b => balVec (blockSize n β b) (φ b)
+def TokushigeSymmetry.NormalForm : (Fin 9 → Nat) → Prop :=
+fun n => (∀ (t : Fin 9), n t ≤ n 0) ∧ Lex4 (n 1) (n 3) (n 4) (n 5) (n 2) (n 6) (n 8) (n 7)
+def TokushigeSymmetry.Lex4 : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Prop :=
+fun a₁ a₂ a₃ a₄ b₁ b₂ b₃ b₄ => b₁ < a₁ ∨ b₁ = a₁ ∧ (b₂ < a₂ ∨ b₂ = a₂ ∧ (b₃ < a₃ ∨ b₃ = a₃ ∧ b₄ ≤ a₄))
+def TokushigeBlocks.FirstBands : Nat → (Fin 9 → Nat) → (Fin 9 → Fin 9) → (Fin 9 → ColorCounts) → Prop :=
+fun k n β m =>
+  ∀ (j : Nat),
+    j < 3 →
+      ∀ (d : Digit),
+        k + 1 ≤ (sum9 fun b => lo3 (blockHist n β (shiftLetter j d) b) (m b) (blockSize n β b)) + (j + 1) ∧
+          (sum9 fun b => hi3 (blockHist n β (shiftLetter j d) b) (m b)) ≤ k + (j + 1)
+def Tokushige7Walk.residual7 : List (List Nat) :=
+residualT.vals
+```
+
+In particular, `residual7` prints as `residualT.vals`, not as a separate literal list. The probe's `probe_residual_def` restates `Residual7` by `Iff.rfl`, and `probe_residual_iff` restates the library's `Statement 7 ↔ Residual7` directly.
+
+### 14.5 Fresh build at `f4386d558`
+
+**Isolation.**
+- Same method and driver as §13.6: `build.py`, with target `@changed:07cd3e281292b9e13387a5982d4298a4bdfb8d5c`, the merge-base after §14.2.
+- The build began at `f4386d558` with a new empty `OUT=/tmp/fh-math-run-vwscnw_a/claude-1000/-home-derekblair-projects-math/233e7ef0-8644-43cb-8a4d-9373f6b2c619/scratchpad/fresh14/out`. The Lean tree is identical at the WIP snapshot and after it (`git diff --quiet f4386d558..HEAD -- lean/` exits 0).
+- Targets: the 254 modules of the PR and four formalization lanes, plus the umbrella. The umbrella also imports the seven pre-existing modules from master, so the closure has 262 compilations.
+- The initial run compiled 202 modules, all with exit 0, before the Claude lane stopped. The Kimi resume used the same output directory and `--incremental` to compile the remaining 60 modules. Every one of the 262 modules therefore has a fresh source compilation in this initially empty output directory; the resumed run did not reuse another build's `.olean` files.
+- Each compilation used `lean --trust=0`, `MemoryMax=24G`, `MemorySwapMax=0` and `timeout 5400`, one at a time under the shared build lock.
+
+**Commands.** As in §13.6:
+
+```
+$ python3 -I build.py <REPO> <OUT> <LOGS> @changed:07cd3e281292b9e13387a5982d4298a4bdfb8d5c
+$ python3 -I build.py <REPO> <OUT> <LOGS> --incremental @changed:07cd3e281292b9e13387a5982d4298a4bdfb8d5c
+```
+
+**Result.** The resumed driver printed `ALL_OK 60 modules in 1722.3s (262 in closure)` and exited 0. A separate audit found all 262 `.olean` files and an `EXIT 0` line in every one of the 262 logs: `BUILD_AUDIT modules=262 exit0=262 oleans=262 seconds=4606.2 warnings=201 peak_mib=7191`. The 4,606.2 seconds are the sum of the per-module times in the two runs; the interruption's wall time is not included.
+- The 43 modules of this lane took 888.4 s with 0 warnings. Their largest peak RSS was 3,053 MiB, for `TernaryTokushige7Segs05`.
+- The other 219 modules took 3,717.8 s. Their 201 warnings are unchanged from §13.6: 68 in PR modules and 133 in the pre-existing `Girth5Floor3v`.
+- The largest peak overall was 7,191 MiB, for the pre-existing Mathlib-importing `Girth5Floor3v`.
+
+The `leanchecker` columns are filled for the 43 modules replayed in §14.8.
+
+| # | Module | origin | lean exit | compile s | peak MiB | warnings | leanchecker exit | replay s |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Girth5Floor3v | pre-existing dep | 0 | 62.0 | 7191 | 133 | — | — |
+| 2 | Girth5Extremal | pre-existing dep | 0 | 2.0 | 6803 | 0 | — | — |
+| 3 | Girth5Floor3vRegression | pre-existing dep | 0 | 2.0 | 6784 | 0 | — | — |
+| 4 | SidonSat184 | pre-existing dep | 0 | 15.1 | 5747 | 0 | — | — |
+| 5 | SidonSat184Census | pre-existing dep | 0 | 14.6 | 3799 | 0 | — | — |
+| 6 | ErdosGyarfasNearGirth | pre-existing dep | 0 | 2.5 | 6847 | 0 | — | — |
+| 7 | ErdosGyarfasFiniteTurns | pre-existing dep | 0 | 0.6 | 1598 | 0 | — | — |
+| 8 | HammingBurningNumerical | PR | 0 | 7.9 | 2437 | 0 | — | — |
+| 9 | HammingBurningCoverMass | PR | 0 | 13.0 | 1707 | 6 | — | — |
+| 10 | HammingBurningAnchors | PR | 0 | 45.6 | 4066 | 0 | — | — |
+| 11 | HammingBurningCaseReduction | PR | 0 | 1.2 | 1642 | 5 | — | — |
+| 12 | HammingBurningCertificates | PR | 0 | 2.8 | 1740 | 19 | — | — |
+| 13 | HammingBurningExact12 | PR | 0 | 2.5 | 1643 | 3 | — | — |
+| 14 | HammingBurningExact25 | PR | 0 | 0.9 | 1640 | 0 | — | — |
+| 15 | TernaryBandDisjoint | PR | 0 | 0.6 | 776 | 0 | — | — |
+| 16 | TernaryBandMarginals | PR | 0 | 0.4 | 784 | 0 | — | — |
+| 17 | TernaryCartesianBudget | PR | 0 | 0.5 | 1611 | 0 | — | — |
+| 18 | TernaryInitialBands | PR | 0 | 35.9 | 2451 | 3 | — | — |
+| 19 | TernaryPairConvolution | PR | 0 | 0.5 | 1604 | 2 | — | — |
+| 20 | TernaryPairConvolutionCover | PR | 0 | 0.5 | 1577 | 0 | — | — |
+| 21 | TernaryContingency | PR | 0 | 0.8 | 1633 | 8 | — | — |
+| 22 | FullSignatureResidual | PR | 0 | 0.6 | 1620 | 5 | — | — |
+| 23 | TernaryMultinomial | PR | 0 | 0.7 | 1616 | 6 | — | — |
+| 24 | TernaryContingencyNumeric | PR | 0 | 0.5 | 1603 | 0 | — | — |
+| 25 | TernaryForcedRows | PR | 0 | 0.6 | 1605 | 4 | — | — |
+| 26 | TernaryOneCenterBudget | PR | 0 | 0.7 | 1605 | 2 | — | — |
+| 27 | TernarySmallResidual | PR | 0 | 4.4 | 2521 | 2 | — | — |
+| 28 | TernarySmallResidual4 | PR | 0 | 21.5 | 4009 | 3 | — | — |
+| 29 | TernarySmallResidual5 | PR | 0 | 26.4 | 2377 | 0 | — | — |
+| 30 | FullSignatureResidualAdapter | PR | 0 | 0.5 | 1588 | 0 | — | — |
+| 31 | FullSignatureResidualBounded | PR | 0 | 0.5 | 1595 | 0 | — | — |
+| 32 | TernaryColumnGrouping | PR | 0 | 0.6 | 1595 | 0 | — | — |
+| 33 | TernaryTokushigeProblem | math-formalize-296 | 0 | 0.8 | 1637 | 0 | — | — |
+| 34 | TernaryPackedBox | math-formalize-296 | 0 | 0.7 | 1633 | 0 | — | — |
+| 35 | TernaryFourBallReduction | math-formalize-296, changed by math-formalize2-296 | 0 | 4.3 | 2233 | 0 | — | — |
+| 36 | TernaryFourBallCheck | math-formalize-296 | 0 | 0.6 | 1616 | 0 | — | — |
+| 37 | TernaryFourBallRows20A | math-formalize-296 | 0 | 29.0 | 2626 | 0 | — | — |
+| 38 | TernaryFourBallRows20B | math-formalize-296 | 0 | 23.5 | 2524 | 0 | — | — |
+| 39 | TernaryFourBallRows20 | math-formalize-296 | 0 | 1.0 | 1764 | 0 | — | — |
+| 40 | TernaryFourBallRows23A | math-formalize-296 | 0 | 42.4 | 2825 | 0 | — | — |
+| 41 | TernaryFourBallRows23B | math-formalize-296 | 0 | 35.0 | 2660 | 0 | — | — |
+| 42 | TernaryFourBallRows23C | math-formalize-296 | 0 | 50.5 | 2991 | 0 | — | — |
+| 43 | TernaryFourBallRows23D | math-formalize-296 | 0 | 44.9 | 2825 | 0 | — | — |
+| 44 | TernaryFourBallRows23E | math-formalize-296 | 0 | 34.3 | 2395 | 0 | — | — |
+| 45 | TernaryFourBallRows23 | math-formalize-296 | 0 | 1.3 | 1870 | 0 | — | — |
+| 46 | TernaryFourBallLimits | math-formalize-296 | 0 | 2.4 | 1877 | 0 | — | — |
+| 47 | TernaryFourBallBurning | math-formalize-296 | 0 | 0.5 | 1594 | 0 | — | — |
+| 48 | TernaryTwoCentreReduction | math-formalize2-296 | 0 | 1.7 | 1656 | 0 | — | — |
+| 49 | TernaryProfileBlocked | math-formalize2-296, changed by math-formalize3-296 | 0 | 0.8 | 1645 | 0 | — | — |
+| 50 | TernaryTwoCentreCheck | math-formalize2-296 | 0 | 0.7 | 1630 | 0 | — | — |
+| 51 | TernaryTwoCentreRows15A | math-formalize2-296 | 0 | 12.7 | 2528 | 0 | — | — |
+| 52 | TernaryTwoCentreRows15 | math-formalize2-296 | 0 | 0.9 | 1665 | 0 | — | — |
+| 53 | TernaryTwoCentreRows18A | math-formalize2-296 | 0 | 14.9 | 2629 | 0 | — | — |
+| 54 | TernaryTwoCentreRows18B | math-formalize2-296 | 0 | 12.8 | 2586 | 0 | — | — |
+| 55 | TernaryTwoCentreRows18C | math-formalize2-296 | 0 | 16.8 | 2545 | 0 | — | — |
+| 56 | TernaryTwoCentreRows18D | math-formalize2-296 | 0 | 14.3 | 2440 | 0 | — | — |
+| 57 | TernaryTwoCentreRows18E | math-formalize2-296 | 0 | 11.9 | 2471 | 0 | — | — |
+| 58 | TernaryTwoCentreRows18F | math-formalize2-296 | 0 | 15.7 | 2909 | 0 | — | — |
+| 59 | TernaryTwoCentreRows18G | math-formalize2-296 | 0 | 12.0 | 2510 | 0 | — | — |
+| 60 | TernaryTwoCentreRows18H | math-formalize2-296 | 0 | 14.3 | 2565 | 0 | — | — |
+| 61 | TernaryTwoCentreRows18I | math-formalize2-296 | 0 | 17.6 | 2756 | 0 | — | — |
+| 62 | TernaryTwoCentreRows18J | math-formalize2-296 | 0 | 8.2 | 2365 | 0 | — | — |
+| 63 | TernaryTwoCentreRows18 | math-formalize2-296 | 0 | 1.3 | 1709 | 0 | — | — |
+| 64 | TernaryTwoCentreBurning | math-formalize2-296 | 0 | 0.5 | 1594 | 0 | — | — |
+| 65 | TernaryPackedConvolution | math-formalize2-296 | 0 | 0.8 | 1636 | 0 | — | — |
+| 66 | TernaryBlockDistribution | math-formalize2-296 | 0 | 1.0 | 1649 | 0 | — | — |
+| 67 | TernaryBlockProduct | math-formalize2-296 | 0 | 0.9 | 1646 | 0 | — | — |
+| 68 | TernaryProductHistogram | math-formalize2-296, changed by math-formalize3-296 | 0 | 1.0 | 1690 | 0 | — | — |
+| 69 | TernaryProductCheck | math-formalize2-296, changed by math-formalize3-296 | 0 | 0.8 | 1653 | 0 | — | — |
+| 70 | TernaryProductTable21 | math-formalize2-296, changed by math-formalize3-296 | 0 | 1.4 | 1698 | 0 | — | — |
+| 71 | TernaryProductBanks21A | math-formalize2-296 | 0 | 34.1 | 3003 | 0 | — | — |
+| 72 | TernaryProductBanks21B | math-formalize2-296 | 0 | 27.7 | 2886 | 0 | — | — |
+| 73 | TernaryProductBanks21D | math-formalize2-296 | 0 | 14.9 | 2650 | 0 | — | — |
+| 74 | TernaryProductBanks21E | math-formalize2-296 | 0 | 19.4 | 2766 | 0 | — | — |
+| 75 | TernaryProductShapes21A | math-formalize2-296 | 0 | 13.9 | 2027 | 0 | — | — |
+| 76 | TernaryProductBanks21F | math-formalize2-296 | 0 | 24.9 | 2703 | 0 | — | — |
+| 77 | TernaryProductShapes21B | math-formalize2-296 | 0 | 13.3 | 1928 | 0 | — | — |
+| 78 | TernaryProductShapes21C | math-formalize2-296 | 0 | 13.5 | 1950 | 0 | — | — |
+| 79 | TernaryProductBanks21C | math-formalize2-296 | 0 | 28.5 | 2728 | 0 | — | — |
+| 80 | TernaryProductShapes21D | math-formalize2-296 | 0 | 12.9 | 1914 | 0 | — | — |
+| 81 | TernaryProductShapes21E | math-formalize2-296 | 0 | 15.4 | 2148 | 0 | — | — |
+| 82 | TernaryProductShapes21F | math-formalize2-296 | 0 | 13.7 | 2060 | 0 | — | — |
+| 83 | TernaryProductShapes21G | math-formalize2-296 | 0 | 15.4 | 1973 | 0 | — | — |
+| 84 | TernaryProductBanks21G | math-formalize2-296 | 0 | 33.6 | 2687 | 0 | — | — |
+| 85 | TernaryProductShapes21H | math-formalize2-296 | 0 | 9.2 | 1869 | 0 | — | — |
+| 86 | TernaryProductRows21A | math-formalize2-296 | 0 | 5.6 | 2014 | 0 | — | — |
+| 87 | TernaryProductRows21B | math-formalize2-296 | 0 | 7.8 | 2808 | 0 | — | — |
+| 88 | TernaryProductRows21C | math-formalize2-296 | 0 | 8.6 | 3121 | 0 | — | — |
+| 89 | TernaryProductRows21D | math-formalize2-296 | 0 | 8.1 | 2887 | 0 | — | — |
+| 90 | TernaryProductRows21E | math-formalize2-296 | 0 | 6.6 | 2613 | 0 | — | — |
+| 91 | TernaryProductRows21F | math-formalize2-296 | 0 | 9.1 | 2969 | 0 | — | — |
+| 92 | TernaryProductRows21G | math-formalize2-296 | 0 | 7.0 | 2612 | 0 | — | — |
+| 93 | TernaryProductRows21H | math-formalize2-296 | 0 | 6.9 | 2493 | 0 | — | — |
+| 94 | TernaryProductRows21I | math-formalize2-296 | 0 | 7.1 | 2607 | 0 | — | — |
+| 95 | TernaryProductRows21J | math-formalize2-296 | 0 | 5.8 | 2365 | 0 | — | — |
+| 96 | TernaryProductRows21K | math-formalize2-296 | 0 | 7.8 | 2972 | 0 | — | — |
+| 97 | TernaryProductRows21L | math-formalize2-296 | 0 | 8.4 | 2864 | 0 | — | — |
+| 98 | TernaryProductRows21M | math-formalize2-296 | 0 | 8.8 | 2950 | 0 | — | — |
+| 99 | TernaryProductRows21N | math-formalize2-296 | 0 | 6.7 | 2508 | 0 | — | — |
+| 100 | TernaryProductRows21O | math-formalize2-296 | 0 | 6.8 | 2504 | 0 | — | — |
+| 101 | TernaryProductRows21P | math-formalize2-296 | 0 | 6.7 | 2194 | 0 | — | — |
+| 102 | TernaryProductRows21Q | math-formalize2-296 | 0 | 8.0 | 2637 | 0 | — | — |
+| 103 | TernaryProductRows21R | math-formalize2-296 | 0 | 7.2 | 2515 | 0 | — | — |
+| 104 | TernaryProductRows21S | math-formalize2-296 | 0 | 7.3 | 2458 | 0 | — | — |
+| 105 | TernaryProductRows21T | math-formalize2-296 | 0 | 8.3 | 2765 | 0 | — | — |
+| 106 | TernaryProductRows21U | math-formalize2-296 | 0 | 6.1 | 2248 | 0 | — | — |
+| 107 | TernaryProductRows21 | math-formalize2-296, changed by math-formalize3-296 | 0 | 3.9 | 2759 | 0 | — | — |
+| 108 | TernaryProductTable24 | math-formalize3-296 | 0 | 3.8 | 1957 | 0 | — | — |
+| 109 | TernaryProductBanks24A | math-formalize3-296 | 0 | 36.2 | 3043 | 0 | — | — |
+| 110 | TernaryProductBanks24B | math-formalize3-296 | 0 | 34.6 | 2916 | 0 | — | — |
+| 111 | TernaryProductBanks24D | math-formalize3-296 | 0 | 15.2 | 2650 | 0 | — | — |
+| 112 | TernaryProductBanks24E | math-formalize3-296 | 0 | 19.8 | 2767 | 0 | — | — |
+| 113 | TernaryProductBanks24F | math-formalize3-296 | 0 | 25.6 | 2703 | 0 | — | — |
+| 114 | TernaryProductBanks24I | math-formalize3-296 | 0 | 31.9 | 2676 | 0 | — | — |
+| 115 | TernaryProductBanks24J | math-formalize3-296 | 0 | 41.3 | 2893 | 0 | — | — |
+| 116 | TernaryProductShapes24A | math-formalize3-296 | 0 | 21.1 | 2081 | 0 | — | — |
+| 117 | TernaryProductShapes24B | math-formalize3-296 | 0 | 18.7 | 2028 | 0 | — | — |
+| 118 | TernaryProductShapes24C | math-formalize3-296 | 0 | 18.7 | 2333 | 0 | — | — |
+| 119 | TernaryProductShapes24D | math-formalize3-296 | 0 | 16.7 | 2200 | 0 | — | — |
+| 120 | TernaryProductBanks24K | math-formalize3-296 | 0 | 51.0 | 3046 | 0 | — | — |
+| 121 | TernaryProductShapes24E | math-formalize3-296 | 0 | 17.0 | 2034 | 0 | — | — |
+| 122 | TernaryProductBanks24C | math-formalize3-296 | 0 | 28.3 | 2728 | 0 | — | — |
+| 123 | TernaryProductShapes24F | math-formalize3-296 | 0 | 15.0 | 2320 | 0 | — | — |
+| 124 | TernaryProductShapes24G | math-formalize3-296 | 0 | 20.2 | 2632 | 0 | — | — |
+| 125 | TernaryProductBanks24G | math-formalize3-296 | 0 | 26.6 | 2697 | 0 | — | — |
+| 126 | TernaryProductShapes24H | math-formalize3-296 | 0 | 16.5 | 2610 | 0 | — | — |
+| 127 | TernaryProductShapes24I | math-formalize3-296 | 0 | 18.0 | 2177 | 0 | — | — |
+| 128 | TernaryProductShapes24J | math-formalize3-296 | 0 | 15.6 | 2544 | 0 | — | — |
+| 129 | TernaryProductShapes24K | math-formalize3-296 | 0 | 19.6 | 2537 | 0 | — | — |
+| 130 | TernaryProductShapes24L | math-formalize3-296 | 0 | 14.5 | 2308 | 0 | — | — |
+| 131 | TernaryProductShapes24M | math-formalize3-296 | 0 | 17.4 | 2273 | 0 | — | — |
+| 132 | TernaryProductShapes24N | math-formalize3-296 | 0 | 18.0 | 2206 | 0 | — | — |
+| 133 | TernaryProductShapes24O | math-formalize3-296 | 0 | 13.6 | 2540 | 0 | — | — |
+| 134 | TernaryProductShapes24P | math-formalize3-296 | 0 | 19.4 | 2238 | 0 | — | — |
+| 135 | TernaryProductShapes24Q | math-formalize3-296 | 0 | 16.9 | 2005 | 0 | — | — |
+| 136 | TernaryProductShapes24R | math-formalize3-296 | 0 | 15.7 | 2767 | 0 | — | — |
+| 137 | TernaryProductBanks24H | math-formalize3-296 | 0 | 33.8 | 2688 | 0 | — | — |
+| 138 | TernaryProductShapes24S | math-formalize3-296 | 0 | 20.4 | 2271 | 0 | — | — |
+| 139 | TernaryProductShapes24T | math-formalize3-296 | 0 | 14.4 | 2072 | 0 | — | — |
+| 140 | TernaryProductShapes24U | math-formalize3-296 | 0 | 16.1 | 2289 | 0 | — | — |
+| 141 | TernaryProductShapes24V | math-formalize3-296 | 0 | 19.9 | 2011 | 0 | — | — |
+| 142 | TernaryProductBanks24L | math-formalize3-296 | 0 | 67.2 | 2802 | 0 | — | — |
+| 143 | TernaryProductShapes24W | math-formalize3-296 | 0 | 2.8 | 1720 | 0 | — | — |
+| 144 | TernaryProductRows24A | math-formalize3-296 | 0 | 6.8 | 2117 | 0 | — | — |
+| 145 | TernaryProductRows24B | math-formalize3-296 | 0 | 6.0 | 2071 | 0 | — | — |
+| 146 | TernaryProductRows24C | math-formalize3-296 | 0 | 7.4 | 2202 | 0 | — | — |
+| 147 | TernaryProductRows24D | math-formalize3-296 | 0 | 10.6 | 2876 | 0 | — | — |
+| 148 | TernaryProductRows24E | math-formalize3-296 | 0 | 10.1 | 2459 | 0 | — | — |
+| 149 | TernaryProductRows24F | math-formalize3-296 | 0 | 7.3 | 2053 | 0 | — | — |
+| 150 | TernaryProductRows24G | math-formalize3-296 | 0 | 10.7 | 2900 | 0 | — | — |
+| 151 | TernaryProductRows24H | math-formalize3-296 | 0 | 11.2 | 2701 | 0 | — | — |
+| 152 | TernaryProductRows24I | math-formalize3-296 | 0 | 8.2 | 2209 | 0 | — | — |
+| 153 | TernaryProductRows24J | math-formalize3-296 | 0 | 12.4 | 2689 | 0 | — | — |
+| 154 | TernaryProductRows24K | math-formalize3-296 | 0 | 8.9 | 2241 | 0 | — | — |
+| 155 | TernaryProductRows24 | math-formalize3-296 | 0 | 1.3 | 1833 | 0 | — | — |
+| 156 | TernaryProductMixed | math-formalize3-296 | 0 | 1.2 | 1715 | 0 | — | — |
+| 157 | TernaryProductMixedTable24 | math-formalize3-296 | 0 | 16.5 | 2168 | 0 | — | — |
+| 158 | TernaryProductJointTables24 | math-formalize3-296 | 0 | 14.0 | 2592 | 0 | — | — |
+| 159 | TernaryProductJointBanks24A | math-formalize3-296 | 0 | 57.6 | 2641 | 0 | — | — |
+| 160 | TernaryProductMixedShapes24A | math-formalize3-296 | 0 | 15.1 | 1949 | 0 | — | — |
+| 161 | TernaryProductMixedShapes24B | math-formalize3-296 | 0 | 26.4 | 2131 | 0 | — | — |
+| 162 | TernaryProductMixedShapes24C | math-formalize3-296 | 0 | 16.3 | 1850 | 0 | — | — |
+| 163 | TernaryProductMixedShapes24D | math-formalize3-296 | 0 | 18.8 | 1967 | 0 | — | — |
+| 164 | TernaryProductMixedShapes24E | math-formalize3-296 | 0 | 15.2 | 1852 | 0 | — | — |
+| 165 | TernaryProductMixedShapes24F | math-formalize3-296 | 0 | 15.7 | 1966 | 0 | — | — |
+| 166 | TernaryProductMixedShapes24G | math-formalize3-296 | 0 | 15.4 | 1894 | 0 | — | — |
+| 167 | TernaryProductMixedShapes24H | math-formalize3-296 | 0 | 17.6 | 1945 | 0 | — | — |
+| 168 | TernaryProductMixedShapes24I | math-formalize3-296 | 0 | 14.3 | 1846 | 0 | — | — |
+| 169 | TernaryProductMixedShapes24J | math-formalize3-296 | 0 | 15.9 | 1990 | 0 | — | — |
+| 170 | TernaryProductMixedShapes24K | math-formalize3-296 | 0 | 16.4 | 2087 | 0 | — | — |
+| 171 | TernaryProductMixedShapes24L | math-formalize3-296 | 0 | 17.2 | 2026 | 0 | — | — |
+| 172 | TernaryProductMixedShapes24M | math-formalize3-296 | 0 | 17.3 | 2046 | 0 | — | — |
+| 173 | TernaryProductJointBanks24B | math-formalize3-296 | 0 | 56.3 | 2419 | 0 | — | — |
+| 174 | TernaryProductMixedShapes24N | math-formalize3-296 | 0 | 15.6 | 1910 | 0 | — | — |
+| 175 | TernaryProductMixedShapes24O | math-formalize3-296 | 0 | 15.2 | 1975 | 0 | — | — |
+| 176 | TernaryProductMixedShapes24P | math-formalize3-296 | 0 | 14.2 | 1984 | 0 | — | — |
+| 177 | TernaryProductMixedShapes24Q | math-formalize3-296 | 0 | 11.4 | 1935 | 0 | — | — |
+| 178 | TernaryProductMixedShapes24R | math-formalize3-296 | 0 | 13.4 | 1965 | 0 | — | — |
+| 179 | TernaryProductMixedShapes24S | math-formalize3-296 | 0 | 16.2 | 2138 | 0 | — | — |
+| 180 | TernaryProductJointBanks24C | math-formalize3-296 | 0 | 47.1 | 2740 | 0 | — | — |
+| 181 | TernaryProductMixedShapes24T | math-formalize3-296 | 0 | 17.8 | 1995 | 0 | — | — |
+| 182 | TernaryProductMixedShapes24U | math-formalize3-296 | 0 | 19.5 | 2047 | 0 | — | — |
+| 183 | TernaryProductMixedShapes24V | math-formalize3-296 | 0 | 18.7 | 1973 | 0 | — | — |
+| 184 | TernaryProductMixedShapes24W | math-formalize3-296 | 0 | 18.0 | 2152 | 0 | — | — |
+| 185 | TernaryProductJointBanks24D | math-formalize3-296 | 0 | 51.4 | 3356 | 0 | — | — |
+| 186 | TernaryProductJointBanks24E | math-formalize3-296 | 0 | 48.7 | 3046 | 0 | — | — |
+| 187 | TernaryProductMixedShapes24X | math-formalize3-296 | 0 | 23.6 | 2096 | 0 | — | — |
+| 188 | TernaryProductMixedShapes24Y | math-formalize3-296 | 0 | 19.6 | 1985 | 0 | — | — |
+| 189 | TernaryProductMixedShapes24Z | math-formalize3-296 | 0 | 18.3 | 2113 | 0 | — | — |
+| 190 | TernaryProductJointBanks24F | math-formalize3-296 | 0 | 32.6 | 2980 | 0 | — | — |
+| 191 | TernaryProductMixedShapes24AA | math-formalize3-296 | 0 | 18.2 | 2374 | 0 | — | — |
+| 192 | TernaryProductMixedShapes24AB | math-formalize3-296 | 0 | 14.7 | 2050 | 0 | — | — |
+| 193 | TernaryProductMixedShapes24AC | math-formalize3-296 | 0 | 11.2 | 2037 | 0 | — | — |
+| 194 | TernaryProductMixed24 | math-formalize3-296 | 0 | 14.3 | 3586 | 0 | — | — |
+| 195 | TernaryProductBurning | math-formalize2-296, changed by math-formalize3-296 | 0 | 0.5 | 1636 | 0 | — | — |
+| 196 | TernaryPackedWindows | math-formalize2-296 | 0 | 1.1 | 1664 | 0 | — | — |
+| 197 | TernaryTokushigeProduct | math-formalize2-296, changed by this lane | 0 | 0.9 | 1662 | 0 | 0 | 1.2 |
+| 198 | TernaryTokushigeBlocks | this lane | 0 | 1.1 | 1700 | 0 | 0 | 1.3 |
+| 199 | TernaryTokushige7Check | math-formalize2-296, changed by math-formalize3-296 and this lane | 0 | 2.0 | 1672 | 0 | 0 | 1.3 |
+| 200 | TernaryTokushige7Banks | math-formalize2-296, changed by math-formalize3-296 | 0 | 0.7 | 1626 | 0 | — | — |
+| 201 | TernaryTokushige7ShapesA | math-formalize2-296, changed by math-formalize3-296 | 0 | 43.4 | 2421 | 0 | — | — |
+| 202 | TernaryTokushige7ShapesB | math-formalize2-296, changed by math-formalize3-296 | 0 | 39.2 | 2723 | 0 | — | — |
+| 203 | TernaryTokushige7ShapesC | math-formalize2-296, changed by math-formalize3-296 | 0 | 46.4 | 3170 | 0 | — | — |
+| 204 | TernaryTokushige7ShapesD | math-formalize2-296, changed by math-formalize3-296 | 0 | 36.8 | 3074 | 0 | — | — |
+| 205 | TernaryTokushige7ShapesE | math-formalize2-296, changed by math-formalize3-296 | 0 | 40.8 | 2443 | 0 | — | — |
+| 206 | TernaryTokushige7ShapesF | math-formalize2-296, changed by math-formalize3-296 | 0 | 41.3 | 2991 | 0 | — | — |
+| 207 | TernaryTokushige7ShapesG | math-formalize2-296, changed by math-formalize3-296 | 0 | 41.4 | 3061 | 0 | — | — |
+| 208 | TernaryTokushige7ShapesH | math-formalize2-296, changed by math-formalize3-296 | 0 | 41.5 | 2644 | 0 | — | — |
+| 209 | TernaryTokushige7ShapesI | math-formalize2-296, changed by math-formalize3-296 | 0 | 41.5 | 2785 | 0 | — | — |
+| 210 | TernaryTokushige7ShapesJ | math-formalize2-296, changed by math-formalize3-296 | 0 | 43.5 | 3160 | 0 | — | — |
+| 211 | TernaryTokushige7Accepted | math-formalize2-296, changed by math-formalize3-296 | 0 | 0.8 | 1653 | 0 | — | — |
+| 212 | TernaryTokushige7BankChecksA | math-formalize2-296, changed by math-formalize3-296 | 0 | 63.8 | 3023 | 0 | — | — |
+| 213 | TernaryTokushige7BankChecksB | math-formalize2-296, changed by math-formalize3-296 | 0 | 56.8 | 2768 | 0 | — | — |
+| 214 | TernaryTokushige7BankChecksC | math-formalize3-296 | 0 | 57.3 | 2816 | 0 | — | — |
+| 215 | TernaryTokushige7BankChecksD | math-formalize3-296 | 0 | 49.3 | 2716 | 0 | — | — |
+| 216 | TernaryTokushige7BankChecksE | math-formalize3-296 | 0 | 54.7 | 2700 | 0 | — | — |
+| 217 | TernaryTokushige7BankChecksF | math-formalize3-296 | 0 | 39.8 | 2886 | 0 | — | — |
+| 218 | TernaryTokushige7BankChecksG | math-formalize3-296 | 0 | 40.9 | 2910 | 0 | — | — |
+| 219 | TernaryTokushige7BankChecksH | math-formalize3-296 | 0 | 43.8 | 2908 | 0 | — | — |
+| 220 | TernaryTokushige7BankFacts | math-formalize3-296 | 0 | 0.6 | 1613 | 0 | — | — |
+| 221 | TernaryTokushige7 | math-formalize2-296, changed by math-formalize3-296 | 0 | 0.5 | 1601 | 0 | — | — |
+| 222 | TernaryTokushigeSymmetry | this lane | 0 | 0.7 | 1646 | 0 | 0 | 1.2 |
+| 223 | TernaryTokushigeBlockCheck | this lane | 0 | 1.4 | 1746 | 0 | 0 | 1.4 |
+| 224 | TernaryTokushige7Coalesced | this lane | 0 | 0.5 | 1613 | 0 | 0 | 1.1 |
+| 225 | TernaryTokushige7Walk | this lane | 0 | 1.2 | 1684 | 0 | 0 | 1.4 |
+| 226 | TernaryTokushige7WalkData | this lane | 0 | 5.7 | 2752 | 0 | 0 | 3.7 |
+| 227 | TernaryTokushige7Segs01 | this lane | 0 | 28.6 | 2804 | 0 | 0 | 24.2 |
+| 228 | TernaryTokushige7Segs02 | this lane | 0 | 39.7 | 2999 | 0 | 0 | 34.0 |
+| 229 | TernaryTokushige7Segs03 | this lane | 0 | 35.3 | 2814 | 0 | 0 | 29.3 |
+| 230 | TernaryTokushige7Segs04 | this lane | 0 | 28.7 | 2944 | 0 | 0 | 23.9 |
+| 231 | TernaryTokushige7Segs05 | this lane | 0 | 37.2 | 3053 | 0 | 0 | 30.5 |
+| 232 | TernaryTokushige7Segs06 | this lane | 0 | 35.7 | 3022 | 0 | 0 | 30.2 |
+| 233 | TernaryTokushige7Segs07 | this lane | 0 | 37.0 | 3021 | 0 | 0 | 32.2 |
+| 234 | TernaryTokushige7Segs08 | this lane | 0 | 25.5 | 2809 | 0 | 0 | 23.4 |
+| 235 | TernaryTokushige7Segs09 | this lane | 0 | 31.0 | 2979 | 0 | 0 | 27.9 |
+| 236 | TernaryTokushige7Segs10 | this lane | 0 | 29.2 | 2827 | 0 | 0 | 26.0 |
+| 237 | TernaryTokushige7Segs11 | this lane | 0 | 28.2 | 2919 | 0 | 0 | 25.8 |
+| 238 | TernaryTokushige7Segs12 | this lane | 0 | 22.7 | 2818 | 0 | 0 | 20.5 |
+| 239 | TernaryTokushige7Segs13 | this lane | 0 | 33.9 | 2890 | 0 | 0 | 29.1 |
+| 240 | TernaryTokushige7Segs14 | this lane | 0 | 27.6 | 2951 | 0 | 0 | 24.5 |
+| 241 | TernaryTokushige7Segs15 | this lane | 0 | 33.7 | 3015 | 0 | 0 | 27.7 |
+| 242 | TernaryTokushige7Segs16 | this lane | 0 | 29.3 | 2708 | 0 | 0 | 24.0 |
+| 243 | TernaryTokushige7Segs17 | this lane | 0 | 30.8 | 2953 | 0 | 0 | 25.5 |
+| 244 | TernaryTokushige7Segs18 | this lane | 0 | 21.5 | 2427 | 0 | 0 | 17.2 |
+| 245 | TernaryTokushige7Segs19 | this lane | 0 | 28.2 | 2739 | 0 | 0 | 23.5 |
+| 246 | TernaryTokushige7Segs20 | this lane | 0 | 36.8 | 2923 | 0 | 0 | 30.5 |
+| 247 | TernaryTokushige7Segs21 | this lane | 0 | 25.7 | 2797 | 0 | 0 | 20.8 |
+| 248 | TernaryTokushige7Segs22 | this lane | 0 | 26.4 | 2917 | 0 | 0 | 21.8 |
+| 249 | TernaryTokushige7Segs23 | this lane | 0 | 18.7 | 2288 | 0 | 0 | 14.7 |
+| 250 | TernaryTokushige7Segs24 | this lane | 0 | 27.5 | 2946 | 0 | 0 | 23.6 |
+| 251 | TernaryTokushige7Segs25 | this lane | 0 | 20.1 | 2626 | 0 | 0 | 18.5 |
+| 252 | TernaryTokushige7Segs26 | this lane | 0 | 16.8 | 2462 | 0 | 0 | 15.1 |
+| 253 | TernaryTokushige7Segs27 | this lane | 0 | 20.0 | 2770 | 0 | 0 | 18.5 |
+| 254 | TernaryTokushige7Segs28 | this lane | 0 | 25.9 | 2976 | 0 | 0 | 23.3 |
+| 255 | TernaryTokushige7Segs29 | this lane | 0 | 19.0 | 2621 | 0 | 0 | 16.7 |
+| 256 | TernaryTokushige7Segs30 | this lane | 0 | 19.3 | 2565 | 0 | 0 | 17.7 |
+| 257 | TernaryTokushige7Segs31 | this lane | 0 | 14.5 | 2497 | 0 | 0 | 12.9 |
+| 258 | TernaryTokushige7Segs32 | this lane | 0 | 16.1 | 2384 | 0 | 0 | 14.2 |
+| 259 | TernaryTokushige7Segs33 | this lane | 0 | 3.1 | 1822 | 0 | 0 | 2.9 |
+| 260 | TernaryTokushige7SegsAll | this lane | 0 | 0.7 | 1769 | 0 | 0 | 1.4 |
+| 261 | TernaryTokushige7Residual | this lane | 0 | 0.5 | 1695 | 0 | 0 | 1.2 |
+| 262 | (umbrella) | PR, changed by every lane | 0 | 10.0 | 7146 | 0 | — | — |
+
+### 14.6 Source scan (43 changed `.lean` modules)
+
+The scan covers the 41 new modules and the two changed modules, excluding the umbrella (whose import-list changes were scanned in the earlier lanes). The Kimi resume ran the same patterns with `Grep` and then ran an exact-file Python scanner for a single exit status:
+
+```
+$ python3 -I - <<'PY'   # exact-file scanner; files from git diff 7b0ff3fcd f4386d558 -- lean/Mathproofs/Combinatorics
+SOURCE_SCAN files=43 banned=0 set_option=0 eval=0 non_mathproof_imports=0 kernel_decide_lines=564 print_axioms=39
+EXIT 0
+```
+
+Here `banned` counts `sorry`, `admit`, `native_decide`, `axiom` declarations, `unsafe`, `implemented_by`, `extern`, trust/debug option overrides and `ofReduceBool`. The 43 modules contain none of those, no `set_option` and no `#eval`; every import is a `Mathproofs.*` module. Large finite checks use `decide +kernel` (564 lines, including the 561 evaluations of the walk).
+
+### 14.7 Axioms
+
+The 43 lane modules contain 39 `#print axioms` commands. An audit of the successful full CI build at `f4386d558` matched every command to exactly one output line: `CI_AXIOM_AUDIT commands=39 matched=39 missing=0 nonstandard=0`. The fresh local build logs independently give `LOCAL_AXIOM_AUDIT commands=39 matched=39 missing=0 nonstandard=0`. The lines, with CI's timestamps and source locations removed, are:
+
+```
+'Tokushige7.bankPartOK_of_rows' depends on axioms: [propext, Quot.sound]
+'Tokushige7.bankFacts_of_checks' depends on axioms: [propext, Quot.sound]
+'Tokushige7.cert_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.cert_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_of_certs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.balVec_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_of_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_iff_uncertified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_iff_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_of_not_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7Walk.shapeOK_sound' depends on axioms: [propext]
+'Tokushige7Walk.leafC_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7Walk.segGood_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7Walk.good_of_normalForm' depends on axioms: [propext, Quot.sound]
+'TokushigeBlockCheck.blockSize_eq' depends on axioms: [propext, Quot.sound]
+'TokushigeBlockCheck.lo_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeBlockCheck.hi_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeBlockCheck.bands_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeBlocks.agree_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeBlocks.esub_blockCols_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeBlocks.agree_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeBlocks.first_three_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeBlocks.exists_good_word_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeBlocks.wordCounts_esub_blocks_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProduct.count_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProduct.agree_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProduct.exists_good_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProduct.statement_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProduct.profile_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProduct.wordCounts_esub_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeSymmetry.g3_shift_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeSymmetry.g3_neg_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeSymmetry.solvable_of_shiftAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeSymmetry.solvable_of_negAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeSymmetry.profile_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeSymmetry.profile_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeSymmetry.exists_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Every line lists a subset of `[propext, Classical.choice, Quot.sound]`.
+
+### 14.8 Replay with `leanchecker`, axiom sweep and statement probes
+
+**Replay.** Each of the 43 lane modules was run through `bin/leanchecker <module>` against the fresh `OUT`, with `MemoryMax=12G`, `MemorySwapMax=0` and `timeout 5400`, in the order of `lane_modules.txt`:
+
+```
+$ python3 -I lc.py <OUT> <LCLOGS> lane_modules.txt
+```
+
+The other 211 modules are unchanged since their replays in the earlier lanes. The umbrella declares no constants, and the seven pre-existing dependencies were not replayed.
+
+**Result.** The driver printed `LC_DONE 43 modules, 0 failed, 766.6s` and exited 0. All 43 logs contain only the command and a final `EXIT 0` line; no replay reported an error. The per-module times sum to 765.8 s. The largest peak RSS was 2,578 MiB, for `TernaryTokushige7Segs05`, and the slowest replay was `TernaryTokushige7Segs02` at 34.0 s. The table in §14.5 gives every per-module result.
+
+**Axiom sweep.** `Sweep296J.lean` (Appendix E) applies `Lean.collectAxioms` to every constant declared in the 43 lane modules. It was compiled against the fresh build with `lean --trust=0`; its output is identical to the development run. The per-module counts are omitted here (every module has at least 3 constants):
+
+```
+SWEEP: 3321 constants (2055 theorems, 1256 definitions, 10 other) in 43 lane modules
+SWEEP: axiom declarations in lane modules: []
+SWEEP: opaque constants in lane modules: []
+SWEEP: union of axioms used by all lane constants: [Classical.choice, Quot.sound, propext]
+SWEEP: constants depending on a non-standard axiom: 0 []
+EXIT 0 SECONDS 2.1 PEAK_RSS_MIB 1695
+```
+
+**Statement probes.** `Probe296J.lean` (Appendix E) was compiled against the fresh build with `lean --trust=0`: `EXIT 0 SECONDS 9.3 PEAK_RSS_MIB 2448`, with no errors or warnings. Its 56 output lines before the exit line are identical to the development run.
+
+| Probe | Statement |
+|---|---|
+| `probe_residual_iff` | the library's `Statement 7 ↔ Residual7` |
+| `probe_residual_def` | `Residual7` unfolded as the band statement for centre lists whose profile list belongs to `residual7` |
+| `probe_residual_list` | `residual7` has 2,444 distinct entries, each a list of nine counts with sum 22 |
+| `probe_residual_shapes` | exactly 62 distinct shapes, each with 6 to 9 parts, with a witness in `residual7` for every shape and every residual profile's shape in the list |
+| `probe_residual_unaccepted` | no residual profile has an accepted shape |
+| `probe_residual_all_nf` | every residual profile satisfies the Boolean normal-form predicate |
+| `probe_residual_in_remaining` | every centre list of `Residual7` also meets the shape hypothesis of `Remaining7` |
+| `probe_residual_nonempty` | `uRes` has centres of length 22 and its profile is the first residual entry, so `Residual7` is not vacuous |
+| `probe_residual_nf` | that first residual profile satisfies `TokushigeSymmetry.NormalForm` |
+| `probe_gap_in_remaining` | `uGap` has centres of length 22 and an unaccepted shape |
+| `probe_gap_solved` | no symmetric image of `uGap`'s profile is residual, and `statement7_of_not_residual` gives its good word |
+| `probe_not_residual` | the unconditional `statement7_of_not_residual`, restated |
+
+The `#print axioms` output of the probe file is:
+
+```
+'probe_residual_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_residual_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_residual_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_residual_shapes' depends on axioms: [propext, Quot.sound]
+'probe_residual_unaccepted' depends on axioms: [propext, Quot.sound]
+'probe_residual_all_nf' depends on axioms: [propext]
+'probe_residual_in_remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_residual_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_residual_nf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_gap_in_remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_gap_solved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_not_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_of_not_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_iff_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_iff_uncertified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_of_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_iff_remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7Walk.good_of_normalForm' depends on axioms: [propext, Quot.sound]
+'Tokushige7Walk.allPrefixGood' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeBlockCheck.bands_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeSymmetry.exists_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Every probe and every library theorem printed here uses only a subset of the three standard axioms.
+
+### 14.9 The exact remaining gap
+
+This replaces §13.10. Two Lean propositions remain stated but not proved.
+
+1. **`Tokushige7.Residual7`** (C1, the rest of k = 7).
+   - `statement7_iff_residual : Statement 7 ↔ Residual7`. `Residual7` is `Statement 7` for the centre lists whose profile, as the list `[n₀, …, n₈]`, is one of the 2,444 entries of `Tokushige7Walk.residual7`.
+   - It is a strictly smaller hypothesis than `Remaining7` of §13.10. Every entry of `residual7` has an unaccepted shape (`probe_residual_unaccepted`), so every centre list of `Residual7` is one of `Remaining7` (`probe_residual_in_remaining`) and `Remaining7` implies `Residual7`. The inclusion is strict: `uGap` of §13.9 is one of `Remaining7` (shape `[1, 1, 1, 1, 18]`), but no symmetric image of its profile is residual, so it is not one of `Residual7`, and `statement7_of_not_residual` decides it (`probe_gap_solved`).
+   - `Residual7` is not vacuous: `uRes` meets both of its hypotheses with the first entry of `residual7` (`probe_residual_nonempty`).
+   - By `statement7_of_not_residual`, `Statement 7` holds for every centre list unless one of the 18 symmetric images of its profile is in `residual7`. Those profiles number 34,326 of the 5,852,925 (a count made outside Lean).
+   - The search of `nfcert.cpp` found no certificate of either kind for the 2,444 profiles: no accepted shape, and no coalescing of the occupied types with any phases that passes `FirstBands` with an accepted block shape. Lean does not prove that none exists. Besides coalesced blocks, the PR's full k = 7 certificate (`method-limits/problem12-k7/full/PROOF.md`, §13.10) uses joint two-colour distributions; Lean has no check for those yet.
+2. **`Statement 8 ∧ Statement 9`** (C2, C3). Unchanged since §13.10. There is no reduction to a finite certificate yet; only consequences such as `burningNumber_28_of_statement9` are proved.
+
+`ProblemCases789 = Statement 7 ∧ Statement 8 ∧ Statement 9` is therefore equivalent to `Residual7 ∧ Statement 8 ∧ Statement 9`. This follows from `statement7_iff_residual` alone and is not a separate Lean theorem.
+
+**Task 2c, not attempted.** §13.10 recommends a refactor before any k = 8 instance: one k-parametric check module and generator, instantiated for k = 7 and k = 8. That is still the first step, and it is larger now. The modules of this lane split as follows:
+- `TernaryTokushigeBlocks`, `TernaryTokushigeSymmetry` and `TernaryTokushigeBlockCheck` do not depend on k or n: `FirstBands` and `bands` take k as an argument, and the symmetries act on words of any length.
+- `TernaryTokushige7Coalesced`, `TernaryTokushige7Walk`, `TernaryTokushige7Residual` and `generate_tokushige7_walk.py` are written for k = 7 and n = 22, like `TernaryTokushige7Check` and `generate_tokushige7.py` before them.
+
+A k = 8 instance built by copying them would double the n = 22 code. Under the repository's clean-architecture rule the lane stops here and recommends the refactor for the next tranche: make the certificate check, the walk and both generators parametric in k, re-prove `statement7_accepted` and `statement7_iff_residual` unchanged, then instantiate k = 8. It touches every k = 7 module, so it should not be started at the end of a tranche.
+
+### 14.10 Paper
+
+`preprints/ternary-hamming-burning-December-9-2026/paper.tex` and `paper.pdf` were updated to state exactly what Lean proves.
+
+**Changes.**
+- The abstract now lists five results about Tokushige's problem; the fifth is `statement7_of_not_residual` and `statement7_iff_residual`.
+- A new theorem after the 281-shape theorem gives both forms of the residual reduction. The introduction defines the 2,444-vector list, its 18 symmetries, the 62 shapes and the external orbit count (1,938 orbits, 34,326 profiles), and distinguishes the kernel-checked facts from the external counts.
+- A new proof section explains coalesced blocks, the first-three-band bounds, the 18 symmetries, the normal form and the kernel enumeration. It also explains why the search program supplies only data: a wrong code makes the Lean build fail.
+- The module count is 254: 41 new modules, with `TernaryTokushigeProduct` and `TernaryTokushige7Check` extended. The formal-statement table and module-structure paragraph include the new theorem names.
+- The verification section adds the fresh-build, source-scan, axiom-sweep, replay and generator-reproduction figures of §14.5–§14.8. The statement-probe paragraph adds the fifth probe file and its non-vacuity and strict-inclusion checks.
+- The "not covered" section retains the full k = 7, 8, 9 caveat, but replaces the old k = 7 remainder with `Residual7`. It says explicitly that Lean does not check the PR's further certificates.
+- Appendix B lists the 62 residual shapes and their per-shape counts, grouped by six through nine parts. The counts are identified as computed outside Lean; a kernel probe checks exactly the shape set.
+- The bibliography names `f4386d558`. `CONTENTS.md` states the new scoped theorem and the exact remaining gap. The research README distinguishes the balanced-tree representation from the external orbit count.
+- During the Kimi resume, a stale sentence that called `residual7` a literal list was corrected: it is `residualT.vals`, the lexicographically ordered flattening of the balanced search tree.
+
+**Build.** With `T=/home/derekblair/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic` and the sandbox cache used by the earlier lanes:
+
+```
+$ XDG_CACHE_HOME=/home/derekblair/.cache/fh-sandbox/math/cache SOURCE_DATE_EPOCH=1796774400 $T --only-cached --keep-logs --outdir <scratch> paper.tex
+```
+
+- Two runs into separate new directories both exited 0 and produced byte-identical PDFs. The committed `paper.pdf` is byte-identical to both.
+- Each run's stderr has 90 Fontconfig lines (the known bakkie configuration warnings) and one overfull-box warning from an earlier TeX pass (8.02844 pt at the Scope paragraph). The final `paper.log` has no overfull box, undefined reference, missing character or TeX error, and has 18 underfull-box warnings.
+- `pdfinfo` reports 23 pages; the previous version had 20. `pdffonts` lists 27 fonts, all Type 1C, embedded and subset. Five math-symbol fonts have no ToUnicode map: `LMMathSymbols6`, `8`, `9`, `10` and `LMMathExtension10`.
+- `pdftotext -layout` found no placeholders, unresolved-reference markers or stale native-code/sorry tokens, and confirmed the verified figures 4,606.2, 888.4, 3,053, 3,321, 2,055 and 766.6.
+- All 23 pages were rendered with `pdftoppm` and inspected in six contact sheets. Titles, the new Theorem 12 and its proof, tables, displayed formulas, long Lean names, references and both shape appendices lay out correctly with no clipping or overlap.
+- SHA-256 of the committed `paper.pdf`: `aeb08c57f686d580060295b80df451cfc04b3baf0aaa58f77a29a6c0a7ae147c`.
+
+**Name check.** `Dump296.lean` (Appendix D) was compiled against the fresh umbrella build with `lean --trust=0`: `EXIT 0 SECONDS 84.7 PEAK_RSS_MIB 7194`, and printed `DUMPED 13844`. A script extracts every `\lean{...}` reference from the paper and resolves it as a full dumped name or a suffix of one. All 151 distinct references resolve: `NAME_CHECK refs=151 resolved=151 missing=0 ambiguous=1`. As in §13.13, the only ambiguous short name is `budget3`, which matches `H12Packed.budget3` and `OneCenterBudget.budget3`; its occurrence in Section 9 means the latter.
+
+The paper does not claim `Statement 7` in full, `Statement 8` or `Statement 9`. The profile counts 1,442,655, 4,410,270, 34,326 and 5,852,925 are identified as direct enumerations outside Lean.
+
+### 14.11 Files, commits and CI
+
+Lean files that this lane added or changed after the merge: 41 new modules, two changed modules and the umbrella. Line counts and SHA-256 are at `f4386d558` (the Lean tree is unchanged after it). "Status" is relative to `7b0ff3fcd`. The Kimi resume checked every row against the worktree: `FILE_MANIFEST rows=44 mismatches=0 new=41 changed=3`.
+
+| File (under `lean/Mathproofs/`) | Status | Lines | SHA-256 |
+|---|---|---|---|
+| `Combinatorics.lean` | changed | 64 | `0ff6e2df182a8a3c3d6fcfef68cba3cf21adb75e872e01c0169d9f5924259e1b` |
+| `Combinatorics/TernaryTokushige7Check.lean` | changed | 470 | `10b5c31cfd09a573ede509d86266e958ac3e9d803d1b0b605e7e17ca3ac01a40` |
+| `Combinatorics/TernaryTokushige7Coalesced.lean` | new | 136 | `f17eee0eafd151ca961241d82148f3e901504a995f946e536290561efdf2ca19` |
+| `Combinatorics/TernaryTokushige7Residual.lean` | new | 85 | `2f7e4c3a336879129da90d4fad835aefbc13a27921492b928693f174436fe9d1` |
+| `Combinatorics/TernaryTokushige7Segs01.lean` | new | 2464 | `b0415c851923dd026e314732beab97dc585d6272031179d7b4834a2442e954e0` |
+| `Combinatorics/TernaryTokushige7Segs02.lean` | new | 3220 | `603f43125854ac7cd91ff98204cc2fc203405290443469f21b23e5c187a1a53e` |
+| `Combinatorics/TernaryTokushige7Segs03.lean` | new | 2682 | `e60dca0c092a0a12f7555ba925c46d472ea41181050a1e099855e1e100a79a27` |
+| `Combinatorics/TernaryTokushige7Segs04.lean` | new | 2289 | `b0779bb01479a7fc8d3892ed655ee851d5d6e8f372f44973a9738adec25e6a99` |
+| `Combinatorics/TernaryTokushige7Segs05.lean` | new | 2902 | `d69908cb740df324a0b9e43bc45a1d62306041a81ae7cd338f7dbcf638820cab` |
+| `Combinatorics/TernaryTokushige7Segs06.lean` | new | 2857 | `8331c8dcff0cb7957f961769c2346b29edf0fdd88b244b916f4d902721a975de` |
+| `Combinatorics/TernaryTokushige7Segs07.lean` | new | 3409 | `b98f0d0c71de9b594f3097af85502dcd1680cb6729057f93f957e47a26efdfba` |
+| `Combinatorics/TernaryTokushige7Segs08.lean` | new | 2269 | `5a76851e07b17277725a0658c73c0c034188d38930c251c76e67dfb0324aa297` |
+| `Combinatorics/TernaryTokushige7Segs09.lean` | new | 2738 | `adfab2323367456bb1bdba38a7381c48e2b50821135b32830f210a3bf880db81` |
+| `Combinatorics/TernaryTokushige7Segs10.lean` | new | 2703 | `66f710c625ac7d7fe300de2f25888dbf9920ed0d35cf3816b12a38999393374a` |
+| `Combinatorics/TernaryTokushige7Segs11.lean` | new | 2571 | `a1049472d1ab71d6db7be7ba35d4b115d1708c44395b65e1c8ed828596b6abe7` |
+| `Combinatorics/TernaryTokushige7Segs12.lean` | new | 2150 | `15a038cb7cea76d09003bef12a956b29a28de11782f07735f239493a8a64dc87` |
+| `Combinatorics/TernaryTokushige7Segs13.lean` | new | 3211 | `dcbdb180cf6e1812de62cdad49d040402756309aff2203dd11bfa8137e0f08ff` |
+| `Combinatorics/TernaryTokushige7Segs14.lean` | new | 2458 | `b9d70527cd6d7e0ef8e394e57cbc6a1c5df24e2f881398e5783928dc6f7ed1b2` |
+| `Combinatorics/TernaryTokushige7Segs15.lean` | new | 2772 | `2aaf052dbd485e269c297509b26d39cec16c1dcb0b8c7c42c8cdbc4637e95554` |
+| `Combinatorics/TernaryTokushige7Segs16.lean` | new | 2514 | `6fc7450f4ec662b9f76cff882418dd9f49238124ed3dfd96d5f52d142db5bf25` |
+| `Combinatorics/TernaryTokushige7Segs17.lean` | new | 2552 | `0cbaecb6fa9a47f4410087c7399e02e36375dbcb523b681138c6b9a39675b9b0` |
+| `Combinatorics/TernaryTokushige7Segs18.lean` | new | 2003 | `85ba145cc91ae713a032e839b29d9231f68904b20739f684fc95e5973ac7ac48` |
+| `Combinatorics/TernaryTokushige7Segs19.lean` | new | 2571 | `d3ce71504cd4e65cbc260b471af2afab4d722e6e5e0e0729940a2e77e8488fba` |
+| `Combinatorics/TernaryTokushige7Segs20.lean` | new | 3039 | `094973f0c9f52b9826398e881d549b319951d760dca851555283d6c1f0f1f50d` |
+| `Combinatorics/TernaryTokushige7Segs21.lean` | new | 2141 | `3a7601d2d4f53ae9c43d8cc89084f418b73efb832b9214acedf49f6bd7e6eb05` |
+| `Combinatorics/TernaryTokushige7Segs22.lean` | new | 2313 | `cedd41e83cb40cee6f0f694fcd8b5a82dbe30aba0948f8b4afc9a3ecfb709b66` |
+| `Combinatorics/TernaryTokushige7Segs23.lean` | new | 2034 | `f55f3518856147069e79dcf52c3ff75b35c7a1278f658c2aaf8ff22279ea22d1` |
+| `Combinatorics/TernaryTokushige7Segs24.lean` | new | 2440 | `3867c20f1e94838124af6b82f3f21c7606acb47689cbe1b06312205975f2f5b5` |
+| `Combinatorics/TernaryTokushige7Segs25.lean` | new | 1914 | `4ef92ed832db2873e2877a9d2647b0c964560d009be8667f6ffd29b26d3c458a` |
+| `Combinatorics/TernaryTokushige7Segs26.lean` | new | 1893 | `bb5e3b570f5209704a8771b46ee42dfefba3857bfea47cbe735ae00e5d62b473` |
+| `Combinatorics/TernaryTokushige7Segs27.lean` | new | 2135 | `cf2d1c3713f6f2650936f5ad1a7207f7fbd22d74a238669d05a97ad979c97e75` |
+| `Combinatorics/TernaryTokushige7Segs28.lean` | new | 2440 | `9d45486088790259bdef159fd50bfd6b258c037ca810f0e322007af53f0f5b8c` |
+| `Combinatorics/TernaryTokushige7Segs29.lean` | new | 2254 | `57aaae07ee16836bdc72ddca98a7066aa41055999bbedd6c02ac972b5a9af1e2` |
+| `Combinatorics/TernaryTokushige7Segs30.lean` | new | 2122 | `6cd05698d576e26889076bbce36b02277ed36c38b0f3c1a6ab2578c74b34dec8` |
+| `Combinatorics/TernaryTokushige7Segs31.lean` | new | 1968 | `98e1c5e61c4d3ed2037331622b81cab3b48397d08183202ece539d55003262dc` |
+| `Combinatorics/TernaryTokushige7Segs32.lean` | new | 2455 | `29993430a4239b08426fa6a0616bb563829333408f80977634f345aed435433e` |
+| `Combinatorics/TernaryTokushige7Segs33.lean` | new | 1056 | `be104bde2a914476a4026a3adcc86002f52e399d8d125011c8b3c871dc5182da` |
+| `Combinatorics/TernaryTokushige7SegsAll.lean` | new | 90 | `c6792599b79ab321a3f64e844d52d8b8119cdcfeef496479958f65f5ac23b420` |
+| `Combinatorics/TernaryTokushige7Walk.lean` | new | 548 | `b553e7736391a36eead15fd3591515e1b387fe965db128a8b475c40bb79ec10b` |
+| `Combinatorics/TernaryTokushige7WalkData.lean` | new | 4804 | `5fcc49abfcc588ee41f2286d0d5c8a07fcdf211870efac5b50b23940d2620da9` |
+| `Combinatorics/TernaryTokushigeBlockCheck.lean` | new | 513 | `a3c390dd5a44331c7dc322d5d6b48df1a1652e20fc0a32aadb4af758fa4aad3d` |
+| `Combinatorics/TernaryTokushigeBlocks.lean` | new | 390 | `136687249aeacbf922eddac2b498e28583234e676fa95e08e8d271822b3d14f0` |
+| `Combinatorics/TernaryTokushigeProduct.lean` | changed | 593 | `81dc4fb847f60ff4d2bee542cdfd2df366e4666768ac6e6114f1ea7fd4d5e796` |
+| `Combinatorics/TernaryTokushigeSymmetry.lean` | new | 326 | `f09795a2cb5401a8c58d82cff0740ff33150392816c4eb93a0df50ce12489e48` |
+
+Other files:
+- `research/ternary-hamming-burning-12/LEAN-VERIFICATION.md`: the dated update for this reduction.
+- `research/ternary-hamming-burning-12/tokushige7-lean/`: `README.md`, `accepted_order.txt`, `generate_tokushige7_walk.py` and `nfcert.cpp`.
+- `preprints/ternary-hamming-burning-December-9-2026/paper.tex` and `paper.pdf`, `CONTENTS.md` and this file.
+- Commit `898005439` merges master; commit `f4386d558` contains the Lean proof increment and research sources. Commit `83d95225b` is the WIP snapshot of the paper, `CONTENTS.md` and README edits made when the Claude lane stopped.
+- The recording commit on the WIP branch contains this §14, the current verdict, the final `paper.tex` and the 23-page `paper.pdf`. Its SHA and the `/tmp/DONE-math-formalize3r-296` verdict are reported at completion.
+
+**CI at `f4386d558`.** GitHub Actions `Lean Action CI` push run 48726897845 succeeded (2026-12-11 06:15:36–07:18:04 UTC), and pull-request run 48726901887 also succeeded (06:15:38–07:39:53 UTC). The push log says `Cache not found`, then `Build completed successfully (19034 jobs)`, so this was a full repository build rather than a cache replay. It also prints:
+
+```
+'Tokushige7.statement7_iff_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7_of_not_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
 ## Appendix A — `Probe296.lean` (verbatim)
 
 ```lean
@@ -3594,4 +4281,411 @@ open Lean Elab Command in
     | none => pure ()
   IO.FS.writeFile "names.txt" (String.intercalate "\n" out.toList ++ "\n")
   logInfo m!"DUMPED {out.size}"
+```
+
+
+## Appendix E — `Probe296J.lean` and `Sweep296J.lean` (verbatim)
+
+Scratch files of math-formalize3r-296, compiled against the fresh build of §14.5. They are not part of the repository's Lean library.
+
+### E.1 `Probe296J.lean`
+
+```lean
+import Mathproofs.Combinatorics.TernaryTokushige7Residual
+
+/-! Formalization lane math-formalize3r-296: statement probes for the k = 7 residual reduction.
+Not part of the repository's Lean library. Checks over all of `residual7` recurse on the search
+tree `residualT` (12 levels), not along the list of 2,444 entries, so the kernel's reduction
+stays shallow (`allT`, `bstB`). -/
+
+open TernaryCover TernaryContingency TokushigeProblem TokushigeProduct TokushigeBlocks
+open TokushigeSymmetry Tokushige7 Tokushige7Walk
+
+#print TokushigeProblem.Statement
+#print Tokushige7.Residual7
+#print Tokushige7.Uncertified7
+#print Tokushige7.Certified7
+#print TokushigeSymmetry.NormalForm
+#print TokushigeSymmetry.Lex4
+#print TokushigeBlocks.FirstBands
+#print Tokushige7Walk.residual7
+
+/-- The reduction, as the library states it. -/
+theorem probe_residual_iff : Statement 7 ↔ Residual7 := statement7_iff_residual
+
+/-- `Residual7` unfolded: Statement 7 for the centre sequences with a residual profile. -/
+theorem probe_residual_def : Residual7 ↔
+    ∀ u : Fin 22 → Word, (∀ j, (u j).length = 22) →
+      (List.finRange 9).map (profile (u 0) (u 1) (u 2)) ∈ residual7 →
+      ∃ w : Word, w.length = 22 ∧ ∀ j : Fin 22, g3 22 (u j) w < 3 * (j.val + 1) := Iff.rfl
+
+/-! ## Checks by recursion on the tree -/
+
+/-- `P` holds for every list stored in the tree. -/
+def allT (P : List Nat → Bool) : ST → Bool
+  | .leaf => true
+  | .node l _ v r => allT P l && P v && allT P r
+
+theorem allT_sound (P : List Nat → Bool) :
+    ∀ t : ST, allT P t = true → ∀ v ∈ t.vals, P v = true
+  | .leaf, _, _, hv => by simp [ST.vals] at hv
+  | .node l _ w r, h, v, hv => by
+    simp only [allT, Bool.and_eq_true] at h
+    simp only [ST.vals, List.mem_append, List.mem_cons] at hv
+    rcases hv with hv | rfl | hv
+    · exact allT_sound P l h.1.1 v hv
+    · exact h.1.2
+    · exact allT_sound P r h.2 v hv
+
+theorem not_mem_of_allT {x : List Nat} {t : ST} (h : allT (fun p => decide (p ≠ x)) t = true) :
+    x ∉ t.vals := fun hx => of_decide_eq_true (allT_sound _ t h x hx) rfl
+
+/-- The key of a list of counts in base `32` (`key9` for nine counts). -/
+def keyL (p : List Nat) : Nat := p.foldl (fun a x => 32 * a + x) 0
+
+/-- The keys lie in `[lo, hi)` and increase strictly from left to right, and each node's key is
+`keyL` of its list. -/
+def bstB : Nat → Nat → ST → Bool
+  | _, _, .leaf => true
+  | lo, hi, .node l k v r =>
+    Nat.ble lo k && Nat.blt k hi && Nat.beq (keyL v) k && bstB lo k l && bstB (k + 1) hi r
+
+/-- In a tree that passes `bstB`, the keys of the stored lists increase strictly along `vals`. -/
+theorem bstB_sound : ∀ (t : ST) (lo hi : Nat), bstB lo hi t = true →
+    t.vals.Pairwise (fun a b => keyL a < keyL b) ∧ ∀ v ∈ t.vals, lo ≤ keyL v ∧ keyL v < hi
+  | .leaf, _, _, _ => ⟨List.Pairwise.nil, fun _ hv => by simp [ST.vals] at hv⟩
+  | .node l k w r, lo, hi, h => by
+    simp only [bstB, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, Nat.beq_eq] at h
+    obtain ⟨⟨⟨⟨hlo, hhi⟩, hw⟩, hl⟩, hr⟩ := h
+    obtain ⟨pl, bl⟩ := bstB_sound l lo k hl
+    obtain ⟨pr, br⟩ := bstB_sound r (k + 1) hi hr
+    show (l.vals ++ w :: r.vals).Pairwise _ ∧ ∀ v ∈ l.vals ++ w :: r.vals, _
+    refine ⟨List.pairwise_append.mpr ⟨pl, List.pairwise_cons.mpr ⟨fun b hb => ?_, pr⟩, ?_⟩, ?_⟩
+    · have := (br b hb).1
+      omega
+    · intro a ha b hb
+      have := (bl a ha).2
+      rcases List.mem_cons.mp hb with rfl | hb
+      · omega
+      · have := (br b hb).1
+        omega
+    · intro v hv
+      rcases List.mem_append.mp hv with hv | hv
+      · have := bl v hv
+        omega
+      · rcases List.mem_cons.mp hv with rfl | hv
+        · omega
+        · have := br v hv
+          omega
+
+/-- `residual7` has 2,444 entries, each a list of 9 counts with sum 22, and no two are equal. -/
+theorem probe_residual_list :
+    residual7.length = 2444 ∧ (∀ p ∈ residual7, p.length = 9 ∧ p.sum = 22) ∧
+      residual7.Nodup := by
+  refine ⟨residual7_length, fun p hp => of_decide_eq_true
+    (allT_sound (fun p => decide (p.length = 9 ∧ p.sum = 22)) residualT (by decide +kernel) p hp),
+    ?_⟩
+  exact (bstB_sound residualT 0 (32 ^ 9) (by decide +kernel)).1.imp fun h e => by
+    subst e
+    exact Nat.lt_irrefl _ h
+
+/-- `(a₁, …) ≥ (b₁, …)` lexicographically, as a Boolean. -/
+def lexGeB : List Nat → List Nat → Bool
+  | a :: as, b :: bs => Nat.blt b a || (Nat.beq a b && lexGeB as bs)
+  | _, _ => true
+
+/-- The normal form of `TokushigeSymmetry.NormalForm`, on a list `[n₀, …, n₈]`. -/
+def nfB (p : List Nat) : Bool :=
+  p.all (fun x => Nat.ble x (p.getD 0 0)) &&
+    lexGeB [p.getD 1 0, p.getD 3 0, p.getD 4 0, p.getD 5 0]
+      [p.getD 2 0, p.getD 6 0, p.getD 8 0, p.getD 7 0]
+
+/-- Every residual profile is in normal form. -/
+theorem probe_residual_all_nf : ∀ p ∈ residual7, nfB p = true :=
+  allT_sound nfB residualT (by decide +kernel)
+
+/-! ## The shapes of the residual profiles -/
+
+/-- The 62 shapes of the residual profiles (Appendix B of the paper), each with the
+lexicographically first residual profile of that shape. -/
+def shapes62 : List (List Nat × List Nat) :=
+  [([2, 2, 2, 2, 4, 10], [10, 0, 0, 2, 2, 4, 2, 2, 0]),
+   ([2, 2, 2, 2, 7, 7], [7, 0, 0, 2, 2, 7, 2, 2, 0]),
+   ([2, 3, 4, 4, 4, 5], [5, 3, 0, 0, 0, 2, 4, 4, 4]),
+   ([2, 4, 4, 4, 4, 4], [4, 4, 0, 0, 0, 2, 4, 4, 4]),
+   ([1, 1, 4, 4, 4, 4, 4], [4, 4, 0, 0, 1, 1, 4, 4, 4]),
+   ([1, 2, 2, 4, 4, 4, 5], [5, 2, 0, 2, 4, 0, 4, 4, 1]),
+   ([2, 2, 2, 2, 2, 2, 10], [10, 0, 0, 2, 2, 2, 2, 2, 2]),
+   ([2, 2, 2, 2, 2, 4, 8], [8, 2, 0, 2, 4, 2, 2, 0, 2]),
+   ([2, 2, 2, 2, 2, 5, 7], [7, 2, 2, 2, 5, 0, 0, 2, 2]),
+   ([2, 2, 2, 2, 3, 4, 7], [7, 2, 0, 2, 0, 2, 2, 3, 4]),
+   ([2, 2, 2, 2, 3, 5, 6], [6, 2, 0, 2, 0, 2, 2, 5, 3]),
+   ([2, 2, 2, 2, 4, 4, 6], [6, 2, 0, 0, 2, 2, 2, 4, 4]),
+   ([2, 2, 2, 2, 4, 5, 5], [5, 2, 0, 2, 4, 0, 5, 2, 2]),
+   ([2, 2, 2, 3, 4, 4, 5], [5, 0, 0, 3, 2, 2, 2, 4, 4]),
+   ([2, 2, 2, 4, 4, 4, 4], [4, 0, 0, 4, 2, 2, 2, 4, 4]),
+   ([1, 1, 1, 2, 2, 5, 5, 5], [5, 2, 0, 1, 1, 1, 2, 5, 5]),
+   ([1, 1, 1, 2, 4, 4, 4, 5], [5, 2, 0, 1, 1, 1, 4, 4, 4]),
+   ([1, 1, 2, 2, 2, 2, 2, 10], [10, 2, 2, 2, 2, 2, 0, 1, 1]),
+   ([1, 1, 2, 2, 2, 4, 5, 5], [5, 5, 4, 1, 1, 0, 2, 2, 2]),
+   ([1, 1, 2, 2, 4, 4, 4, 4], [4, 4, 1, 0, 2, 2, 4, 4, 1]),
+   ([1, 2, 2, 2, 2, 2, 2, 9], [9, 1, 0, 2, 2, 2, 2, 2, 2]),
+   ([1, 2, 2, 2, 2, 2, 4, 7], [7, 2, 0, 2, 1, 2, 2, 4, 2]),
+   ([1, 2, 2, 2, 2, 2, 5, 6], [6, 2, 0, 2, 1, 2, 2, 2, 5]),
+   ([1, 2, 2, 2, 2, 4, 4, 5], [5, 1, 0, 2, 2, 4, 2, 2, 4]),
+   ([1, 2, 2, 2, 3, 3, 4, 5], [5, 2, 0, 2, 3, 1, 2, 4, 3]),
+   ([1, 2, 2, 2, 3, 4, 4, 4], [4, 2, 1, 2, 0, 3, 4, 2, 4]),
+   ([2, 2, 2, 2, 2, 2, 2, 8], [8, 2, 0, 2, 2, 2, 2, 2, 2]),
+   ([2, 2, 2, 2, 2, 2, 3, 7], [7, 2, 0, 2, 2, 2, 2, 2, 3]),
+   ([2, 2, 2, 2, 2, 2, 4, 6], [6, 2, 0, 2, 2, 2, 2, 2, 4]),
+   ([2, 2, 2, 2, 2, 2, 5, 5], [5, 2, 0, 2, 2, 2, 2, 2, 5]),
+   ([2, 2, 2, 2, 2, 3, 4, 5], [5, 2, 0, 2, 2, 2, 2, 3, 4]),
+   ([2, 2, 2, 2, 2, 4, 4, 4], [4, 2, 0, 2, 2, 2, 2, 4, 4]),
+   ([2, 2, 2, 2, 3, 3, 3, 5], [5, 2, 2, 3, 3, 3, 2, 0, 2]),
+   ([2, 2, 2, 2, 3, 3, 4, 4], [4, 2, 0, 2, 2, 3, 2, 4, 3]),
+   ([1, 1, 1, 1, 1, 2, 4, 4, 7], [7, 1, 1, 2, 4, 4, 1, 1, 1]),
+   ([1, 1, 1, 1, 1, 4, 4, 4, 5], [5, 4, 4, 4, 1, 1, 1, 1, 1]),
+   ([1, 1, 1, 1, 2, 2, 2, 2, 10], [10, 2, 1, 1, 1, 1, 2, 2, 2]),
+   ([1, 1, 1, 1, 2, 2, 2, 4, 8], [8, 1, 1, 2, 2, 2, 1, 1, 4]),
+   ([1, 1, 1, 1, 2, 2, 4, 5, 5], [5, 2, 2, 1, 4, 5, 1, 1, 1]),
+   ([1, 1, 1, 1, 2, 4, 4, 4, 4], [4, 1, 1, 4, 1, 1, 2, 4, 4]),
+   ([1, 1, 1, 2, 2, 2, 2, 2, 9], [9, 2, 2, 2, 2, 2, 1, 1, 1]),
+   ([1, 1, 1, 2, 2, 2, 2, 4, 7], [7, 2, 2, 2, 2, 4, 1, 1, 1]),
+   ([1, 1, 1, 2, 2, 2, 2, 5, 6], [6, 2, 2, 2, 2, 5, 1, 1, 1]),
+   ([1, 1, 1, 2, 2, 2, 4, 4, 5], [5, 2, 1, 2, 4, 1, 2, 4, 1]),
+   ([1, 1, 1, 2, 2, 3, 4, 4, 4], [4, 2, 1, 1, 1, 3, 4, 4, 2]),
+   ([1, 1, 2, 2, 2, 2, 2, 2, 8], [8, 1, 1, 2, 2, 2, 2, 2, 2]),
+   ([1, 1, 2, 2, 2, 2, 2, 3, 7], [7, 2, 2, 2, 2, 2, 1, 1, 3]),
+   ([1, 1, 2, 2, 2, 2, 2, 4, 6], [6, 1, 1, 2, 2, 4, 2, 2, 2]),
+   ([1, 1, 2, 2, 2, 2, 2, 5, 5], [5, 1, 1, 2, 2, 5, 2, 2, 2]),
+   ([1, 1, 2, 2, 2, 2, 3, 4, 5], [5, 1, 1, 2, 4, 2, 2, 2, 3]),
+   ([1, 1, 2, 2, 2, 2, 4, 4, 4], [4, 1, 1, 2, 2, 4, 2, 4, 2]),
+   ([1, 1, 2, 2, 2, 3, 3, 4, 4], [4, 1, 1, 3, 3, 4, 2, 2, 2]),
+   ([1, 2, 2, 2, 2, 2, 2, 2, 7], [7, 2, 1, 2, 2, 2, 2, 2, 2]),
+   ([1, 2, 2, 2, 2, 2, 2, 3, 6], [6, 2, 1, 2, 2, 2, 2, 2, 3]),
+   ([1, 2, 2, 2, 2, 2, 2, 4, 5], [5, 2, 1, 2, 2, 2, 2, 2, 4]),
+   ([1, 2, 2, 2, 2, 2, 3, 3, 5], [5, 2, 1, 2, 2, 2, 3, 3, 2]),
+   ([1, 2, 2, 2, 2, 2, 3, 4, 4], [4, 2, 1, 2, 2, 2, 2, 4, 3]),
+   ([2, 2, 2, 2, 2, 2, 2, 2, 6], [6, 2, 2, 2, 2, 2, 2, 2, 2]),
+   ([2, 2, 2, 2, 2, 2, 2, 3, 5], [5, 2, 2, 2, 2, 3, 2, 2, 2]),
+   ([2, 2, 2, 2, 2, 2, 2, 4, 4], [4, 2, 2, 2, 2, 4, 2, 2, 2]),
+   ([2, 2, 2, 2, 2, 2, 3, 3, 4], [4, 2, 2, 2, 2, 3, 2, 3, 2]),
+   ([2, 2, 2, 2, 2, 3, 3, 3, 3], [3, 2, 2, 3, 2, 2, 2, 3, 3])]
+
+/-- Facts about `shapes62` that the kernel decides directly; a witness is found in `residualT` by
+the walk's own lookup (`ST.has`). -/
+theorem shapes62_facts :
+    (shapes62.map Prod.fst).length = 62 ∧ (shapes62.map Prod.fst).Nodup ∧
+      ∀ e ∈ shapes62, (6 ≤ e.1.length ∧ e.1.length ≤ 9) ∧ e.2.length = 9 ∧ sortNZ e.2 = e.1 ∧
+        residualT.has (keyL e.2) e.2 = true ∧ e.1 ∉ acceptedShapes7 := by
+  decide +kernel
+
+theorem mem_residual_of_has {x : List Nat} {k : Nat} (hl : x.length = 9)
+    (h : residualT.has k x = true) : x ∈ residual7 := by
+  rcases ST.has_sound h with h0 | h0
+  · rw [h0] at hl
+    simp at hl
+  · exact h0
+
+/-- The shape of every residual profile is one of `shapes62` (a Boolean check by recursion on
+the tree, comparing with `eqL`). -/
+theorem shape_mem_shapes62 : ∀ p ∈ residual7, sortNZ p ∈ shapes62.map Prod.fst := by
+  intro p hp
+  obtain ⟨s, hs, he⟩ := List.any_eq_true.mp
+    (allT_sound (fun p => (shapes62.map Prod.fst).any (eqL (sortNZ p))) residualT
+      (by decide +kernel) p hp)
+  rw [eqL_eq _ _ he]
+  exact hs
+
+/-- The residual profiles have exactly the 62 shapes of `shapes62`, which are distinct and have
+6 to 9 parts. -/
+theorem probe_residual_shapes :
+    (shapes62.map Prod.fst).length = 62 ∧ (shapes62.map Prod.fst).Nodup ∧
+      (∀ e ∈ shapes62, 6 ≤ e.1.length ∧ e.1.length ≤ 9) ∧
+      (∀ e ∈ shapes62, e.2 ∈ residual7 ∧ sortNZ e.2 = e.1) ∧
+      ∀ p ∈ residual7, sortNZ p ∈ shapes62.map Prod.fst := by
+  obtain ⟨h1, h2, h3⟩ := shapes62_facts
+  exact ⟨h1, h2, fun e he => (h3 e he).1,
+    fun e he => ⟨mem_residual_of_has (h3 e he).2.1 (h3 e he).2.2.2.1, (h3 e he).2.2.1⟩,
+    shape_mem_shapes62⟩
+
+/-- No residual profile has an accepted shape. -/
+theorem probe_residual_unaccepted : ∀ p ∈ residual7, sortNZ p ∉ acceptedShapes7 := by
+  intro p hp
+  obtain ⟨e, he, hs⟩ := List.mem_map.mp (shape_mem_shapes62 p hp)
+  rw [← hs]
+  exact (shapes62_facts.2.2 e he).2.2.2.2
+
+/-- So every centre sequence of `Residual7` is one of `Remaining7`. -/
+theorem probe_residual_in_remaining (u : Fin 22 → Word)
+    (h : (List.finRange 9).map (profile (u 0) (u 1) (u 2)) ∈ residual7) :
+    shapeOf (profile (u 0) (u 1) (u 2)) ∉ acceptedShapes7 := by
+  rw [shapeOf_eq]
+  exact probe_residual_unaccepted _ h
+
+/-- A centre sequence with the first residual profile `[3, 2, 2, 3, 2, 2, 2, 3, 3]`:
+`u₀ = a²²`, and `u₁`, `u₂` spell the types column by column. -/
+def w1 : Word :=
+  [.a, .a, .a, .a, .a, .a, .a, .b, .b, .b, .b, .b, .b, .b, .c, .c, .c, .c, .c, .c, .c, .c]
+def w2 : Word :=
+  [.a, .a, .a, .b, .b, .c, .c, .a, .a, .a, .b, .b, .c, .c, .a, .a, .b, .b, .b, .c, .c, .c]
+def uRes : Fin 22 → Word := fun j =>
+  if j.val = 1 then w1 else if j.val = 2 then w2 else List.replicate 22 .a
+
+/-- `Residual7` is not vacuous: `uRes` meets both of its hypotheses, with the first entry of
+`residual7`. -/
+theorem probe_residual_nonempty :
+    (∀ j, (uRes j).length = 22) ∧
+      (List.finRange 9).map (profile (uRes 0) (uRes 1) (uRes 2)) = [3, 2, 2, 3, 2, 2, 2, 3, 3] ∧
+      residual7.head? = some [3, 2, 2, 3, 2, 2, 2, 3, 3] ∧
+      [3, 2, 2, 3, 2, 2, 2, 3, 3] ∈ residual7 := by
+  decide +kernel
+
+/-- The normal form of `uRes`'s profile: it is the one that the walk reads. -/
+theorem probe_residual_nf : NormalForm (profile (uRes 0) (uRes 1) (uRes 2)) := by
+  unfold NormalForm Lex4
+  decide +kernel
+
+/-- The centre sequence of the third lane's probe (`Probe296I.lean`): its first three centres
+have the shape `[1, 1, 1, 1, 18]`, so it lies in `Remaining7`. -/
+def uGap (j : Fin 22) : Word :=
+  if j.val = 1 then List.replicate 18 .a ++ [.a, .a, .b, .b]
+  else if j.val = 2 then List.replicate 18 .a ++ [.b, .c, .a, .b]
+  else List.replicate 22 .a
+
+theorem probe_gap_in_remaining : (∀ j, (uGap j).length = 22) ∧
+    shapeOf (profile (uGap 0) (uGap 1) (uGap 2)) ∉ acceptedShapes7 := by
+  decide +kernel
+
+/-- No image of its profile under the 18 symmetries is residual, so
+`statement7_of_not_residual` gives it a good word. -/
+theorem probe_gap_solved :
+    ∃ w : Word, w.length = 22 ∧ ∀ j : Fin 22, g3 22 (uGap j) w < 3 * (j.val + 1) := by
+  refine statement7_of_not_residual uGap (by decide +kernel) ?_
+  intro d₁ d₂ s
+  cases d₁ <;> cases d₂ <;> cases s <;> exact not_mem_of_allT (by decide +kernel)
+
+/-- The unconditional theorem, restated. -/
+theorem probe_not_residual : ∀ u : Fin 22 → Word, (∀ j, (u j).length = 22) →
+    (∀ (d₁ d₂ : Digit) (s : Bool),
+      (List.finRange 9).map (fun t => profile (u 0) (u 1) (u 2)
+        (transType (negDigit d₁) (negDigit d₂) (if s then negType t else t))) ∉ residual7) →
+    ∃ w : Word, w.length = 22 ∧ ∀ j : Fin 22, g3 22 (u j) w < 3 * (j.val + 1) :=
+  statement7_of_not_residual
+
+#print axioms probe_residual_iff
+#print axioms probe_residual_def
+#print axioms probe_residual_list
+#print axioms probe_residual_shapes
+#print axioms probe_residual_unaccepted
+#print axioms probe_residual_all_nf
+#print axioms probe_residual_in_remaining
+#print axioms probe_residual_nonempty
+#print axioms probe_residual_nf
+#print axioms probe_gap_in_remaining
+#print axioms probe_gap_solved
+#print axioms probe_not_residual
+#print axioms Tokushige7.statement7_of_not_residual
+#print axioms Tokushige7.statement7_iff_residual
+#print axioms Tokushige7.statement7_iff_uncertified
+#print axioms Tokushige7.statement7_certified
+#print axioms Tokushige7.statement7_blocks
+#print axioms Tokushige7.statement7_of_blocks
+#print axioms Tokushige7.statement7_accepted
+#print axioms Tokushige7.statement7_iff_remaining
+#print axioms Tokushige7Walk.good_of_normalForm
+#print axioms Tokushige7Walk.allPrefixGood
+#print axioms TokushigeBlockCheck.bands_sound
+#print axioms TokushigeSymmetry.exists_normal_form
+```
+
+### E.2 `Sweep296J.lean`
+
+```lean
+import Mathproofs.Combinatorics.TernaryTokushige7Residual
+
+/-! Formalization lane math-formalize3r-296: axiom sweep over every constant declared in the
+43 modules that this lane added or changed. Not part of the repository's Lean library. -/
+
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let laneMods : Array Name := #[
+    `Mathproofs.Combinatorics.TernaryTokushigeProduct,
+    `Mathproofs.Combinatorics.TernaryTokushige7Check,
+    `Mathproofs.Combinatorics.TernaryTokushigeBlocks,
+    `Mathproofs.Combinatorics.TernaryTokushigeSymmetry,
+    `Mathproofs.Combinatorics.TernaryTokushigeBlockCheck,
+    `Mathproofs.Combinatorics.TernaryTokushige7Coalesced,
+    `Mathproofs.Combinatorics.TernaryTokushige7Walk,
+    `Mathproofs.Combinatorics.TernaryTokushige7WalkData,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs01,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs02,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs03,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs04,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs05,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs06,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs07,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs08,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs09,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs10,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs11,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs12,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs13,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs14,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs15,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs16,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs17,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs18,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs19,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs20,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs21,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs22,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs23,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs24,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs25,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs26,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs27,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs28,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs29,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs30,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs31,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs32,
+    `Mathproofs.Combinatorics.TernaryTokushige7Segs33,
+    `Mathproofs.Combinatorics.TernaryTokushige7SegsAll,
+    `Mathproofs.Combinatorics.TernaryTokushige7Residual]
+  let std : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
+  let mut perMod : Array (Name × Nat) := laneMods.map (·, 0)
+  let mut total := 0
+  let mut thms := 0
+  let mut defs := 0
+  let mut others := 0
+  let mut axiomDecls : Array Name := #[]
+  let mut opaques : Array Name := #[]
+  let mut nonstd : Array (Name × Array Name) := #[]
+  let mut used : Array Name := #[]
+  for (n, ci) in env.constants.map₁.toList do
+    let some idx := env.getModuleIdxFor? n | continue
+    let modName := env.header.moduleNames[idx.toNat]!
+    let some k := laneMods.findIdx? (· == modName) | continue
+    total := total + 1
+    perMod := perMod.modify k (fun (m, c) => (m, c + 1))
+    match ci with
+    | .thmInfo _ => thms := thms + 1
+    | .defnInfo _ => defs := defs + 1
+    | .axiomInfo _ => axiomDecls := axiomDecls.push n
+    | .opaqueInfo _ => opaques := opaques.push n
+    | _ => others := others + 1
+    let axs ← Lean.collectAxioms n
+    for a in axs do
+      unless used.contains a do used := used.push a
+    let bad := axs.filter (fun a => !std.contains a)
+    unless bad.isEmpty do nonstd := nonstd.push (n, bad)
+  for (m, c) in perMod do
+    logInfo m!"constants in {m}: {c}"
+  logInfo m!"SWEEP: {total} constants ({thms} theorems, {defs} definitions, {others} other) in {laneMods.size} lane modules"
+  logInfo m!"SWEEP: axiom declarations in lane modules: {axiomDecls}"
+  logInfo m!"SWEEP: opaque constants in lane modules: {opaques}"
+  logInfo m!"SWEEP: union of axioms used by all lane constants: {used.qsort (·.toString < ·.toString)}"
+  logInfo m!"SWEEP: constants depending on a non-standard axiom: {nonstd.size} {nonstd.toList.take 20}"
 ```
