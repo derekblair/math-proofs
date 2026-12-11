@@ -9,7 +9,7 @@ four from `h`. If `G` has no `C₄` and no `C₈`, its order is at most `44`.
 
 This is the "saturation, without a search" part of `single-hub/PROOF.md`. Call a vertex at
 distance four from `h` *far*. Assume no `C₄` and no `C₈` and order `n ≥ 43` (`Hyp`; steps 1 and
-2 serve the charts of orders `43` and `44` in `SingleHubCharts` too).
+2 serve the chart of order `44` in `SingleHub44` too).
 
 1. `Hyp.far_identity`: at a far root `x` the hub is not within distance three, so the deficit
    count of `Deficit` reads `n + 7 horiz₁ + 3 horiz₂ + horiz₃ + 10 b₂ + 4 b₃ + b₄ = 46`. Hence

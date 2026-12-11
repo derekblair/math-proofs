@@ -29,17 +29,19 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   a `C₈` (`TwoDegreeFour44.false_of_44`), with the charts of `TwoDegreeFour44.Charts`, the
   case analysis of `TwoDegreeFour44.Basic`, `TwoDegreeFour44.CaseA` and `TwoDegreeFour44.CaseB`,
   and generated certificates in `TwoDegreeFour44.Chart*`.
+* `DiameterFour.SingleHub44`: one hub of eccentricity four at order `44` forces a `C₄` or a `C₈`
+  (`SingleHub44.false_of_44`). `ChartTree`, `Climb`, `RootedTree` and `SingleHubTree` supply the
+  shared tree argument; `SingleHub44.Cases`, `CaseAC`, `CaseCs`, `CaseCn` and `CaseFolds` are the
+  case analysis, with generated certificates in `SingleHub44.Chart*`.
 * `DiameterFour.Statements`: the three headline theorems, Ducoffe–Dumitru Theorem 5.1 (1) and
-  (3) and their restrictions to the three profiles, the finite-order gap cases and their
-  residual (enumeration-only) parts, as propositions, and `TwoDegreeFourResidualGap42`, the
-  order-42 part of `TwoDegreeFourResidualGap`.
+  (3) and their restrictions to the three profiles, the finite-order gap cases and their residual
+  parts, including `SingleHubResidualGap43` and `TwoDegreeFourResidualGap42`.
 * `DiameterFour.Reduction`: each headline theorem from Theorem 5.1 (through its restrictions)
   and its gap proposition (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`,
   `mixedHubTheorem_of`, and the `_of_small` forms).
-* `DiameterFour.Residual`: the unconditional order bounds `44`, `42`, `45`, each gap
-  proposition from its residual part, `TwoDegreeFourResidualGap` from its order-42 part, and
-  each headline theorem from Theorem 5.1 and the residual part
-  (`singleHubTheorem_of_residual`, `twoDegreeFourTheorem_of_residual`,
-  `mixedHubTheorem_of_residual`, the `_of_small_residual` forms, and
-  `twoDegreeFourTheorem_of_residual42`, `twoDegreeFourTheorem_of_small_residual42`).
+* `DiameterFour.Residual`: the unconditional order bounds `43`, `42`, `45`, each gap
+  proposition from its residual part, `SingleHubResidualGap` from its order-43 part,
+  `TwoDegreeFourResidualGap` from its order-42 part, and each headline theorem from Theorem 5.1
+  and the residual part (`singleHubTheorem_of_residual43`, `twoDegreeFourTheorem_of_residual42`,
+  `mixedHubTheorem_of_residual`, and the `_of_small_residual43` and `_of_small_residual42` forms).
 -/

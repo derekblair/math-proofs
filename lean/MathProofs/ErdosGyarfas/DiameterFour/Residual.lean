@@ -2,20 +2,21 @@ import MathProofs.ErdosGyarfas.DiameterFour.Reduction
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHubFar
 import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour46
 import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44
+import MathProofs.ErdosGyarfas.DiameterFour.SingleHub44
 
 /-!
 # The gap cases reduced to their enumeration parts (PR #140)
 
 The dossier settles each gap proposition of `Statements` by written proofs at its top orders and
 by exact C++17 enumeration below them. The written proofs are formalized in `SingleHubFar`,
-`TwoHubs` and `TwoDegreeFour46`, and the order-44 case of two degree-four hubs, which the dossier
-settles by enumeration, in `TwoDegreeFour44` with kernel-checked certificates; this file
-assembles them.
+`TwoHubs` and `TwoDegreeFour46`, and both order-44 enumeration cases in `SingleHub44` and
+`TwoDegreeFour44`, with kernel-checked certificates; this file assembles them.
 
 **Order bounds, unconditional.** For a graph of diameter at most four,
 
 * one hub, others cubic, no `C₄` and no `C₈`: the hub has eccentricity four and the order is at
-  most `44` (`card_le_44_of_single_hub`; `radius_three`, `SingleHubFar.card_le_44`);
+  most `43` (`card_le_43_of_single_hub`; `radius_three`, `SingleHubFar.card_le_44`,
+  `SingleHub44.false_of_44`);
 * two nonadjacent degree-four hubs, others cubic, no `C₄` and no `C₈`: the order is at most `42`
   (`card_le_42_of_two_degree_four`; it is even, at most `48`, not `48` by `false_of_top_order`,
   not `46` by `TwoDegreeFour46.false_of_46` and not `44` by `TwoDegreeFour44.false_of_44`);
@@ -25,11 +26,11 @@ assembles them.
 
 **The gap cases.** Hence each gap proposition follows from its residual part
 (`singleHubGap_of_residual`, `twoDegreeFourGap_of_residual`, `mixedHubGap_of_residual`), the
+single-hub residual part from its order-43 case (`singleHubResidualGap_of_43`), the
 two-degree-four residual part from its order-42 case (`twoDegreeFourResidualGap_of_42`), and
 each headline theorem follows from Theorem 5.1, or just its restrictions to the profile, and the
-residual part (`singleHubTheorem_of_residual`, `singleHubTheorem_of_small_residual` and the
-others; `twoDegreeFourTheorem_of_small_residual42` and `twoDegreeFourTheorem_of_residual42` for
-the order-42 case).
+residual part (`singleHubTheorem_of_residual43`, `singleHubTheorem_of_small_residual43`,
+`twoDegreeFourTheorem_of_small_residual42` and `twoDegreeFourTheorem_of_residual42`).
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour
@@ -54,6 +55,17 @@ theorem card_le_44_of_single_hub (hdiam : DiamLE G 4) {h : V} (hdeg : 3 < G.degr
   · obtain ⟨x, hx⟩ := not_forall.mp hecc
     have hx4 : G.dist h x = 4 := by have := hdiam.2 h x; omega
     exact ⟨⟨x, hx4⟩, SingleHubFar.card_le_44 hdiam hdeg hcub no4 no8 hx4⟩
+
+/-- **Single hub.** With no `C₄` and no `C₈`, the hub has eccentricity four and the order is at
+most `43`: order `44` is `SingleHub44.false_of_44`. -/
+theorem card_le_43_of_single_hub (hdiam : DiamLE G 4) {h : V} (hdeg : 3 < G.degree h)
+    (hcub : ∀ v, v ≠ h → G.degree v = 3) (no4 : ¬HasCycleOfLength G 4)
+    (no8 : ¬HasCycleOfLength G 8) : (∃ x, G.dist h x = 4) ∧ Fintype.card V ≤ 43 := by
+  obtain ⟨hx, hle⟩ := card_le_44_of_single_hub hdiam hdeg hcub no4 no8
+  refine ⟨hx, ?_⟩
+  by_contra hn
+  have h44 : Fintype.card V = 44 := by omega
+  exact SingleHub44.false_of_44 hdiam hdeg hcub no4 no8 hx h44
 
 /-- **Two nonadjacent degree-four hubs.** With no `C₄` and no `C₈`, the order is at most
 `44`. -/
@@ -106,6 +118,17 @@ theorem singleHubGap_of_residual (gap : SingleHubResidualGap.{u}) : SingleHubGap
   have hn := (card_le_44_of_single_hub hdiam hdeg hcub hc.1 hc.2).2
   exact hc.1 ((gap V G h hdiam hdeg hcub hx h41 hn).resolve_right hc.2)
 
+/-- `SingleHubResidualGap43` (orders `41`–`43`) implies `SingleHubResidualGap` (orders
+`41`–`44`): order `44` is `SingleHub44.false_of_44`. -/
+theorem singleHubResidualGap_of_43 (gap : SingleHubResidualGap43.{u}) :
+    SingleHubResidualGap.{u} := by
+  intro V _ G _ h hdiam hdeg hcub hx h41 hle
+  by_cases hn : Fintype.card V = 44
+  · by_contra hc
+    exact SingleHub44.false_of_44 hdiam hdeg hcub (fun c => hc (Or.inl c))
+      (fun c => hc (Or.inr c)) hx hn
+  · exact gap V G h hdiam hdeg hcub hx h41 (by omega)
+
 /-- `TwoDegreeFourResidualGap` (orders `42, 44`) implies `TwoDegreeFourGap` (orders
 `42, 44, 46, 48`). -/
 theorem twoDegreeFourGap_of_residual (gap : TwoDegreeFourResidualGap.{u}) :
@@ -146,6 +169,16 @@ theorem singleHubTheorem_of_small_residual (small : SingleHubSmall.{u})
 theorem singleHubTheorem_of_residual (dd : DucoffeDumitruOrder40.{u})
     (gap : SingleHubResidualGap.{u}) : SingleHubTheorem.{u} :=
   singleHubTheorem_of dd (singleHubGap_of_residual gap)
+
+/-- **Single hub.** `SingleHubSmall` and `SingleHubResidualGap43` imply `SingleHubTheorem`. -/
+theorem singleHubTheorem_of_small_residual43 (small : SingleHubSmall.{u})
+    (gap : SingleHubResidualGap43.{u}) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of_small_residual small (singleHubResidualGap_of_43 gap)
+
+/-- **Single hub.** Theorem 5.1(1) and `SingleHubResidualGap43` imply `SingleHubTheorem`. -/
+theorem singleHubTheorem_of_residual43 (dd : DucoffeDumitruOrder40.{u})
+    (gap : SingleHubResidualGap43.{u}) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of_residual dd (singleHubResidualGap_of_43 gap)
 
 /-- **Two degree-four hubs.** `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent` and
 `TwoDegreeFourResidualGap` imply `TwoDegreeFourTheorem`. -/
