@@ -63,11 +63,15 @@ consulted), from:
   for such polytopes). It is not in Mathlib. It follows from `AlexandrovFenchelTwoBodies`
   (`AlexandrovFenchel.lean`), Minkowski's theorem on mixed volumes and the Alexandrov–Fenchel
   inequality, for two convex bodies, as [CP22, Thms. 6.1, 6.2] state them
-  (`alexandrovFenchelStronglyIsomorphic_of_twoBodies`).
+  (`alexandrovFenchelStronglyIsomorphic_of_twoBodies`). Its inequalities for the first and last
+  indices are Minkowski's quadratic inequality, proved from the Brunn–Minkowski inequality
+  (`MinkowskiQuadratic.lean`), so it is equivalent to `AlexandrovFenchelStronglyIsomorphicInner`,
+  its inequalities for the other indices.
 
-This is the one remaining hypothesis (`headline_of_alexandrovFenchelStronglyIsomorphic`,
-`Main.lean`). [KL91] proves Lemma 2.1 by the Brunn–Minkowski inequality; the proof of
-`KahnLinial` here does not follow it, and [KL91] was not consulted.
+This is the one remaining hypothesis, in the form `AlexandrovFenchelStronglyIsomorphicInner`
+(`headline_of_alexandrovFenchelStronglyIsomorphicInner`, `Main.lean`). [KL91] proves Lemma 2.1
+by the Brunn–Minkowski inequality; the proof of `KahnLinial` here does not follow it, and [KL91]
+was not consulted.
 
 ## ACPP's own results, stated exactly
 

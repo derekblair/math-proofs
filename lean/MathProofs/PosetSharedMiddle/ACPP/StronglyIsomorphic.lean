@@ -12,7 +12,10 @@ import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 `K`, `L ⊂ ℝⁿ` with nonempty interior that are strongly isomorphic: if
 `vol(aK + bL) = ∑_{i=0}^{n} C(n, i) a^{n-i} b^i V_i` for all `a, b > 0`, then
 `V_{i-1} V_{i+1} ≤ V_i²` for `1 ≤ i ≤ n - 1`. Mathlib has neither mixed volumes nor the
-Alexandrov–Fenchel inequality, so it is an explicit hypothesis.
+Alexandrov–Fenchel inequality, so it is an explicit hypothesis. Its inequalities for `i = 1` and
+`i = n - 1` are proved for any two convex bodies with nonempty interior, from the
+Brunn–Minkowski inequality (`MinkowskiQuadratic.lean`); the rest is
+`AlexandrovFenchelStronglyIsomorphicInner` there.
 
 It is a special case of `AlexandrovFenchelTwoBodies` (`AlexandrovFenchel.lean`):
 `alexandrovFenchelStronglyIsomorphic_of_twoBodies`. It asks for less in two ways: the two
@@ -335,7 +338,8 @@ end Relabel
 Thm 6.2] for `A = K`, `B = L`, `K₁, …, K_{n−2} ∈ {K, L}`; see the module docstring): for
 polytopes `K, L ⊂ ℝⁿ`, `n ≥ 1`, with nonempty interior that are strongly isomorphic, if
 `vol(aK + bL) = ∑_{i=0}^{n} C(n, i) a^{n-i} b^i V_i` for all `a, b > 0`, then
-`V_{i-1} V_{i+1} ≤ V_i²` for `1 ≤ i ≤ n - 1`. Not in Mathlib; a hypothesis here. -/
+`V_{i-1} V_{i+1} ≤ V_i²` for `1 ≤ i ≤ n - 1`. Not in Mathlib; a hypothesis here. The cases
+`i = 1` and `i = n - 1` are proved (`mul_le_sq_of_first_or_last`, `MinkowskiQuadratic.lean`). -/
 def AlexandrovFenchelStronglyIsomorphic : Prop :=
   ∀ n : ℕ, 1 ≤ n → ∀ K L : Set (Fin n → ℝ),
     IsPolytope K → IsPolytope L → (interior K).Nonempty → (interior L).Nonempty →

@@ -12,6 +12,7 @@ import MathProofs.PosetSharedMiddle.ACPP.CaseB
 import MathProofs.PosetSharedMiddle.ACPP.Packing
 import MathProofs.PosetSharedMiddle.ACPP.KahnLinial
 import MathProofs.PosetSharedMiddle.ACPP.KahnSaks
+import MathProofs.PosetSharedMiddle.ACPP.MinkowskiQuadratic
 
 /-!
 # PR #318: what Lean proves
@@ -80,11 +81,28 @@ The statements are in `Statement.lean`.
   theorem on mixed volumes and the Alexandrov–Fenchel inequality, for two convex bodies, imply
   `AlexandrovFenchelStronglyIsomorphic` (`alexandrovFenchelStronglyIsomorphic_of_twoBodies`,
   `ACPP/StronglyIsomorphic.lean`).
+* `headline_of_alexandrovFenchelStronglyIsomorphicInner`:
+  `AlexandrovFenchelStronglyIsomorphicInner → Headline`. The inequalities
+  `V_{i-1} V_{i+1} ≤ V_i²` of `AlexandrovFenchelStronglyIsomorphic` for `i = 1` and `i = n - 1`
+  are proved for any two convex bodies with nonempty interior (`minkowskiQuadratic`,
+  `minkowskiQuadratic_symm`, `ACPP/MinkowskiQuadratic.lean`): they are Minkowski's quadratic
+  inequality with `M = K` and `M = L`, derived from the Brunn–Minkowski inequality as
+  [CP22, Lemma 6.17] derives the case `n = 2`. The Brunn–Minkowski inequality for nonempty
+  compact sets in `ℝⁿ` (`brunnMinkowski`, `ACPP/BrunnMinkowski.lean`, [Ball, Thm 5.2]; in the
+  plane [CP22, Thm 6.16]) is proved by Ball's proof: the one-dimensional Brunn–Minkowski and
+  Prékopa–Leindler inequalities (`brunnMinkowski_line`, `prekopaLeindler_line`,
+  `ACPP/PrekopaLeindler.lean`), then induction on the dimension for the multiplicative form
+  (`brunnMinkowski_mul`). So `AlexandrovFenchelStronglyIsomorphic` is equivalent to
+  `AlexandrovFenchelStronglyIsomorphicInner`, its inequalities for `2 ≤ i ≤ n - 2` only
+  (`alexandrovFenchelStronglyIsomorphic_of_inner`, `AlexandrovFenchelStronglyIsomorphic.inner`),
+  which ask nothing for `n ≤ 3`.
 
 `Headline` itself is not proved here. What remains is classical convex geometry that the proof
 of the Kahn–Saks inequality uses and that Mathlib does not have: the Alexandrov–Fenchel
-inequality for two strongly isomorphic polytopes with nonempty interior
-(`AlexandrovFenchelStronglyIsomorphic`, `ACPP/StronglyIsomorphic.lean`, [CP22, Thm 6.2]).
+inequality for two strongly isomorphic polytopes with nonempty interior, for the indices
+`2 ≤ i ≤ n - 2` (`AlexandrovFenchelStronglyIsomorphicInner`, `ACPP/MinkowskiQuadratic.lean`,
+[CP22, Thm 6.2]). By [SvH19, §1], the derivation from the Brunn–Minkowski inequality "only
+yields special cases" of the Alexandrov–Fenchel inequality in higher dimension.
 
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
 `0 < δ(P) ≤ 1/2` for a non-chain, and `headline_bound_lt_half` shows that the claimed
@@ -178,6 +196,16 @@ which imply `AlexandrovFenchelStronglyIsomorphic`
 theorem headline_of_alexandrovFenchel (hAF : AlexandrovFenchelTwoBodies) : Headline :=
   headline_of_alexandrovFenchelStronglyIsomorphic
     (alexandrovFenchelStronglyIsomorphic_of_twoBodies hAF)
+
+/-- **PR #318's headline from the Alexandrov–Fenchel inequality for two strongly isomorphic
+polytopes with nonempty interior, for the indices `2 ≤ i ≤ n - 2`**
+(`AlexandrovFenchelStronglyIsomorphicInner`): the indices `i = 1` and `i = n - 1` are
+Minkowski's quadratic inequality, proved from the Brunn–Minkowski inequality
+(`alexandrovFenchelStronglyIsomorphic_of_inner`). -/
+theorem headline_of_alexandrovFenchelStronglyIsomorphicInner
+    (hAF : AlexandrovFenchelStronglyIsomorphicInner) : Headline :=
+  headline_of_alexandrovFenchelStronglyIsomorphic
+    (alexandrovFenchelStronglyIsomorphic_of_inner hAF)
 
 /-- The bound claimed by the headline is below the universal upper bound `δ(P) ≤ 1/2`
 (`balance_le_half`). -/
