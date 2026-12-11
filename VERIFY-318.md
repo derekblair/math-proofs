@@ -19,6 +19,7 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 | 2026-12-10 | `math-formalize10-318` | `9106a068b` (Lean sources final; the report commit follows) | **PARTIAL.** Minkowski's theorem is proved for two polytopes (`minkowski_volume_smul_add_smul`), with nonnegative mixed-volume coefficients determined by the volumes (`mixedVolume`, `mixedVolume_unique`, `mixedVolume_unique_of_interior`) and `V(K, …, K) = vol(K)` (`mixedVolume_self`). The proof is by induction on the dimension, through finite faces and a decomposition into pyramids. `Headline` follows from the inner-index Alexandrov–Fenchel inequality for these mixed volumes (`headline_of_alexandrovFenchelMixedVolumeInner`). This hypothesis is equivalent to Part IX's `AlexandrovFenchelStronglyIsomorphicInner`; the unformalized mathematics is strictly smaller because the existence and identification of the coefficients are now proved (§X.11). `Headline` itself is still **not** proved. Report: Part X. |
 | 2026-12-11 | `math-formalize11-318` | `f2cdf33df` (Lean sources final; the report commit follows) | **PARTIAL.** Mixed volumes are symmetric (`mixedVolume_symm`): exchanging the polytopes reflects the index. Lean uses this to prove that the inner-index Alexandrov–Fenchel inequality is equivalent to its lower half, `AlexandrovFenchelMixedVolumeInnerLower`, with `2 ≤ i` and `2i ≤ n` (`alexandrovFenchelMixedVolumeInner_of_lower`, `AlexandrovFenchelMixedVolumeInner.lower`). This asserts strictly less: it omits the upper inner indices in dimension at least 5. `Headline` follows from the lower half alone (`headline_of_alexandrovFenchelMixedVolumeInnerLower`). `Headline` itself is still **not** proved. Report: Part XI. |
 | 2026-12-11 | `math-formalize12-318` | `a8e4560da` (Lean sources final; the report commit follows) | **PARTIAL.** Mixed volumes are translation invariant (`mixedVolume_add_singleton`), as are normal-face dimensions and strong isomorphism (`normalFace_add_singleton`, `StronglyIsomorphic.add_singleton`). Lean uses these to prove that the lower-half inner-index Alexandrov–Fenchel hypothesis is equivalent to its restriction `AlexandrovFenchelMixedVolumeInnerLowerCentered` to polytopes with `0` in their interiors (`alexandrovFenchelMixedVolumeInnerLower_of_centered`, `AlexandrovFenchelMixedVolumeInnerLower.centered`). This is a strictly smaller class of geometric instances. `Headline` follows from the centered lower half alone (`headline_of_alexandrovFenchelMixedVolumeInnerLowerCentered`). `Headline` itself is still **not** proved. Report: Part XII. |
+| 2026-12-11 | `math-formalize13-318` | `2546981be` (Lean sources final as of `285bb452c`; the report commit follows) | **PARTIAL.** Mixed volumes are homogeneous (`mixedVolume_smul`): scaling the two polytopes multiplies `V(K[n − i], L[i])` by `r^{n−i} s^i`. Lean uses this to prove that the centered lower-half hypothesis is equivalent to its restriction `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` to polytopes of volume one (`alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume`, `AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume`). This asserts strictly less: it adds that both polytopes have volume one. `Headline` follows from the volume-one hypothesis (`headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume`). The hypothesis was not discharged. As the increment that needs no mixed volumes, `ACPP/Hyperbolic.lean` proves the algebraic engine of the proof in [CP22]: hyperbolic matrices, with the three equivalent conditions of [CP22, Lem 3.5] and [SvH19, Lem 2.9]; the induction step of the local–global principle [CP22, Thm 3.4] for a vertex whose out-neighbors are sinks; and the two Perron–Frobenius facts that proof cites, which Mathlib does not have. It is not applied to mixed volumes and is on no route to `Headline`: the mixed volume matrix of [CP22, §6.3] and the perturbation and limit of [CP22, §6.5] are not formalized. 60 modules fresh-built and replayed, 256 axiom reports standard only, CI success ×3, paper 39 pages. `Headline` itself is still **not** proved. Report: Part XIII. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
 
@@ -43,6 +44,8 @@ Part X supersedes Part IX where they differ. In particular, the remaining unform
 Part XI supersedes Part X where they differ. In particular, the remaining gap of §X.11 is now the strictly smaller lower-half hypothesis of §XI.11, and §XI.2 checks the symmetry and index reflection against [CP22, §§6.1, 6.2].
 
 Part XII supersedes Part XI where they differ. In particular, the remaining gap of §XI.11 is now the strictly smaller centered lower-half hypothesis of §XII.11, and §XII.2 checks translation invariance and the centering argument against [CP22, §§6.1, 6.2].
+
+Part XIII supersedes Part XII where they differ. In particular, the remaining gap of §XII.11 is now the strictly smaller hypothesis of §XIII.11, restricted to polytopes of volume one, and §XIII.2 reads [CP22, §§3.2–3.4, 6.1, 6.3] and [SvH19, Lemma 2.9].
 
 # Part I: formalization lane `math-formalize-318` (nibbles), 2026-12-10
 
@@ -7506,4 +7509,598 @@ theorem neg_headline_sorry : Headline :=
 #print axioms neg_headline
 #print axioms neg_headline_sorry
 #print axioms headline_of_alexandrovFenchelMixedVolumeInnerLowerCentered
+```
+
+# Part XIII: formalization lane `math-formalize13-318` (nibbles), 2026-12-11
+
+- **Brief.** Tranche 13, after Part XII's PARTIAL verdict. Merge current `master` if it has moved, union-resolve and push, the WIP branch included; discharge `AlexandrovFenchelMixedVolumeInnerLowerCentered` by the largest faithful increment, checking the transcription verbatim against its source; if that is infeasible in the tranche, prove the largest increment and restate the gap as a strictly smaller explicit hypothesis, without weakening `Headline` or any earlier hypothesis; make the paper claim exactly what Lean proves and add the `CONTENTS.md` entry; append this Part with the verdict, the commands, their exit codes and the axiom output. Push WIP commits often. Merge nothing.
+- **Resume note.** The lane that began this tranche reached its five-hour limit at the tranche start. It had committed nothing: `HEAD` was still `8dbe8d2a6`, and the worktree was clean. It left in its scratch directory an unchecked draft of what became the scaling lemmas and the restriction of the gap to volume one (§XIII.3).
+- **Start.** PR #318 at `8dbe8d2a6` (Part XII's report commit), draft, MERGEABLE, with three successful CI runs (48767945045, 48767944518, 48767950209). The paper had 34 pages (SHA-256 `d00de522f1a39ed43c823577dff07364d13d0f4135c088712d1394d2be290987`). The worktree was clean on `lane/math-verify-318-wip-20261210`. `origin/master` was `07cd3e281`, already an ancestor (§XIII.1).
+- **Lane commits.**
+  - `636831211`: adds `ACPP/Hyperbolic.lean` (895 lines, 47 declarations): hyperbolic matrices with the three equivalent conditions of [CP22, Lem 3.5] and [SvH19, Lem 2.9], the induction step of [CP22, Thm 3.4] for a vertex whose out-neighbors are sinks, and the two facts that [CP22] takes from the Perron–Frobenius theorem; `Main.lean` imports it.
+  - `d07a9aa1f`: proves homogeneity of mixed volumes and the normalization to volume one, states `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`, proves it equivalent to `AlexandrovFenchelMixedVolumeInnerLowerCentered`, and adds `headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume`.
+  - `285bb452c`: adds the check `isHyperbolic_onesTwo`. The Lean sources are final as of this commit.
+  - `2546981be`: module documentation, `lean/docs/poset-shared-middle-budget.md`, the paper and its PDF (39 pages), and `CONTENTS.md`. No Lean source changes.
+  - A last commit adds this Part XIII and its CI evidence, with no Lean or paper change.
+- **Toolchain.** Unchanged: Lean 4.35.0 (commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`), Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` as pinned in `lean/lake-manifest.json`, and Tectonic 0.17.0 with its offline bundle cache. Nothing was installed. This lane ran in a sandbox in which `/tmp` itself is not writable; its scratch directory is `/tmp/fh-math-run-lvr3un5x/mf13`, written `$S` below. The Mathlib sources were read from a tarball of the pinned commit fetched from GitHub into `$S` (24,000,184 bytes; §XIII.9); only the oleans of the earlier lanes' package directory were compiled against. Builds and replays ran one at a time under the stated memory limits: each began only when no `lean`, `lake` or `leanchecker` process was running, and waited for the shared #140 lane to finish. Free disk stayed at 457 GB, above the 100 GB floor.
+
+## Verdict: PARTIAL
+
+**Proved in Lean** (namespace `PosetSharedMiddle`), with only the standard axioms:
+
+| Statement | Lean | Content |
+|---|---|---|
+| Scaling | `IsPolytope.smul`, `zero_mem_interior_smul`, `StronglyIsomorphic.smul` | A multiple of a polytope is a polytope; `0 ∈ interior (r • K)` for `r ≠ 0`; `r • K` and `s • L` are strongly isomorphic when `K, L` are |
+| Homogeneity of mixed volumes | `mixedVolume_smul` | For polytopes, `r, s > 0` and `i ≤ n`, `mixedVolume (r • K) (s • L) i = r ^ (n - i) * s ^ i * mixedVolume K L i` |
+| Normalization to volume one | `exists_unitVolume_smul` | For `n ≥ 1` and a polytope `K ∋ 0` interior, some `r > 0` has `volume (r • K) = 1` and `0 ∈ interior (r • K)` |
+| Lower-half restriction to volume one | `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` | The centered lower-half inequality only for strongly isomorphic polytopes of volume one |
+| Volume one implies centered | `alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume` | Scale each polytope to volume one and rewrite the three mixed volumes |
+| Centered implies volume one | `AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume` | Immediate inclusion; together they give `alexandrovFenchelMixedVolumeInnerLowerCentered_iff_unitVolume` |
+| PR #318's headline | `headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume` | `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume → Headline` |
+| Hyperbolic matrices | `IsHyperbolic` | `⟨v, Mw⟩² ≥ ⟨v, Mv⟩ ⟨w, Mw⟩` whenever `⟨w, Mw⟩ > 0`, for `⟨v, w⟩_M = v ⬝ᵥ (M *ᵥ w)` (`bform`) [CP22, (Hyp)] |
+| The three equivalent conditions | `isHyperbolic_iff_complement`, `isHyperbolic_iff_eigenvectors_parallel` | For a symmetric `M`: hyperbolic ⟺ negative semidefinite in the complement of some `g` [CP22, (NDC)] ⟺ any two nonzero eigenvectors with positive eigenvalues are parallel [CP22, (OPE)] |
+| The inequality (3.3) of [CP22] | `bochner_of_inh_pull` | From the inheritance and pullback properties with hyperbolic lower matrices |
+| The induction step of [CP22, Thm 3.4] | `isHyperbolic_of_localGlobal`, `isHyperbolic_of_inh_pull` | A symmetric `M` with `h > 0`, `Mh > 0` is hyperbolic if (3.3) holds and the normalized matrix `N` has no eigenvalue above `1` and its eigenvectors for `1` are multiples of `h` |
+| The Perron–Frobenius facts | `eigenvalue_le_one_of_irreducible`, `eq_smul_of_eigenvalue_one` | These two properties of `N`, when some shift `c • 1 + N` is nonnegative and irreducible |
+| Step with the Perron–Frobenius facts | `isHyperbolic_of_inh_pull_irreducible` | The induction step with the irreducibility of a shift of `N` in place of its two eigenvalue hypotheses |
+| Preservation and checks | `IsHyperbolic.pullback`, `isHyperbolic_of_nonpos`, `isHyperbolic_onesTwo` | Hyperbolicity is preserved by `B ↦ TᵀBT`; a matrix with `⟨v, Mv⟩ ≤ 0` is hyperbolic; the hypotheses of the step can be met at once |
+
+The new sufficient hypothesis quantifies over a **strictly smaller class of geometric instances** than `AlexandrovFenchelMixedVolumeInnerLowerCentered`: besides the origin in both interiors, it requires both polytopes to have volume one. Every instance of the older hypothesis is reduced to it by scaling, and both implications are kernel-checked. So this is a smaller explicit remainder, not a stronger source theorem and not a claim that the two propositions could differ in truth. All earlier conditional routes remain available.
+
+`ACPP/Hyperbolic.lean` is the increment toward discharging the hypothesis that needs no mixed volumes: the algebraic engine of the proof of [CP22, Thm 6.2], in the form in which [CP22, Thm 3.4] and its lemma state it, with the two Perron–Frobenius facts that proof cites. It is **not** connected to mixed volumes. None of its theorems is used on any route to `Headline`, and it yields no new case of the Alexandrov–Fenchel inequality: the mixed volume matrix of [CP22, §6.3], on which the engine runs, is not formalized (§XIII.11).
+
+**Not proved:** `Headline`. The remaining hypothesis is the centered lower half of the inner-index Alexandrov–Fenchel inequality for the mixed volumes of two strongly isomorphic polytopes of volume one.
+
+`Headline`, `AlexandrovFenchelMixedVolumeInnerLowerCentered`, `AlexandrovFenchelMixedVolumeInnerLower`, `AlexandrovFenchelMixedVolumeInner`, `AlexandrovFenchelStronglyIsomorphicInner`, and every earlier hypothesis are unchanged. `git diff 8dbe8d2a6..2546981be -- lean/MathProofs/PosetSharedMiddle/Statement.lean` is empty. `ACPP/MixedVolume.lean` changes only by documentation and nine new declarations, `Main.lean` only by an import, documentation and the new headline theorem. No lakefile, toolchain, manifest or workflow file changes.
+
+## XIII.1 `master` and branch synchronization
+
+At the start, `git fetch origin` left `origin/master = 07cd3e281292b9e13387a5982d4298a4bdfb8d5c`, and `git merge-base HEAD origin/master` returned that same hash, so current `master` was already an ancestor and there was nothing to merge. The commits above were pushed as they were made to `lane/math-verify-318-wip-20261210`. After the Lean and paper commit, `2546981be` was pushed as a fast-forward to `brian/poset-shared-middle-budget-20261207` (`8dbe8d2a6..2546981be`). The report commit is pushed to both branches. The PR remains draft and was not merged, un-drafted or commented on.
+
+## XIII.2 Source transcription
+
+The sources are the PDFs of Parts VII and XII, read on their `pdftotext -layout` text: [CP22] S. H. Chan and I. Pak, *Introduction to the combinatorial atlas*, arXiv:2203.01533v1 (SHA-256 `0a72f940f33f0812758568fc46361d6f7d1edb54ad43cdf1031caee4ef502921`), and [SvH19] Y. Shenfeld and R. van Handel, *Mixed volumes and the Bochner method*, arXiv:1811.08710v4 (SHA-256 `26771ca4dc3a15e7ea2dd7f43d9770998e7450507cc65d37f9985d2c1bfcb781`).
+
+- **Homogeneity and the normalization.** [CP22, §6.1] states, of the mixed volumes: "They are invariant under translations: V(K1 + a1, . . . , Kn + an) = V(K1, . . . , Kn) for every a1, . . . , an ∈ Rn." and "Note also that V(K, . . . , K) = Voln (K) for every convex body K ⊂ Rn , and that V(·) is multilinear : V(λK + λ0 K0 , K2 , . . . , Kn ) = λ V(K, K2 , . . . , Kn ) + λ0 V(K0 , K2 , . . . , Kn ) for every λ, λ0 > 0." With `K′ = {0}`, whose term vanishes by that translation invariance, this gives `V(rK, K₂, …, Kₙ) = r V(K, K₂, …, Kₙ)`, and in each argument it gives `mixedVolume_smul` the form `V(rK[n - i], sL[i]) = r^{n-i} s^i V(K[n - i], L[i])`. [CP22] does not single it out. In Lean it is read off the volume expansion of the scaled pair, as Part XII read off translation invariance: `a • (r • K) + b • (s • L) = (ar) • K + (bs) • L`, and `mixedVolume_unique` identifies the nonnegative coefficients. `exists_unitVolume_smul` and the restriction `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` to polytopes of volume one are not in any source: they are a normalization of this formalization, which removes the freedom of scaling the two polytopes. The Lean statement `alexandrovFenchelMixedVolumeInnerLowerCentered_iff_unitVolume` is what makes the normalization legitimate, and both its implications are proved.
+- **Hyperbolic matrices.** [CP22, §3.2] defines: "(Hyp) ⟨v, Mw⟩² ≥ ⟨v, Mv⟩⟨w, Mw⟩ for every v, w ∈ Rd , such that ⟨w, Mw⟩ > 0." `IsHyperbolic M` is this, with `⟨v, w⟩_M` the dot product `v ⬝ᵥ (M *ᵥ w)` (`bform`), for rows and columns indexed by any finite type. It does not assume that `M` is symmetric; the equivalences below do.
+- **The three conditions.** [CP22, §3.3]: "A symmetric matrix M satisfies (NDC) if (NDC) There exists g ∈ Rd s.t. ∀ v ∈ Rd , ⟨v, Mg⟩ = 0 =⇒ ⟨v, Mv⟩ ≤ 0." and "A symmetric matrix M satisfies (OPE) if (OPE) M has at most one positive eigenvalue (counting multiplicity)." and "**Lemma 3.5.** Let M be a self-adjoint operator on Rd for an inner product ⟨·, ·⟩. Then: M satisfies (Hyp) ⇐⇒ M satisfies (NDC) ⇐⇒ M satisfies (OPE)." [SvH19, Lemma 2.9]: "Let A be a symmetric matrix. Then the following conditions are equivalent: 1. ⟨x, Ay⟩² ≥ ⟨x, Ax⟩⟨y, Ay⟩ for all x, y such that ⟨y, Ay⟩ ≥ 0. 2. There exists a vector w such that ⟨x, Ax⟩ ≤ 0 for all x such that ⟨x, Aw⟩ = 0. 3. The positive eigenspace of A has dimension at most one."
+
+  In Lean, `isHyperbolic_iff_complement` is (Hyp) ⟺ (NDC), and `isHyperbolic_iff_eigenvectors_parallel` is (Hyp) ⟺ "any two nonzero eigenvectors `v, w` of `M` with eigenvalues `μ, ν > 0` satisfy `v = c • w`". For a real symmetric matrix this is (OPE): the positive eigenspace has dimension at most one exactly when no two such eigenvectors are independent. Lean states and proves the eigenvector form, not the count of eigenvalues with multiplicity. [SvH19] write `⟨y, Ay⟩ ≥ 0` where [CP22] write `> 0`; for `⟨y, Ay⟩ = 0` the inequality reads `⟨x, Ay⟩² ≥ 0` and holds anyway, so the two are the same, and Lean uses `0 < bform M w w`. [CP22, Lemma 3.5] is stated for a self-adjoint operator for an inner product; the Lean statements are for symmetric matrices with the dot product, and the only other inner product of the proof of [CP22, Thm 3.4] is handled by a conjugation (below).
+- **The induction step.** [CP22, §3.2]: "we say that atlas A satisfies inheritance property if for every non-sink vertex v ∈ Ω+ , we have: (Inh) (Mv)i = ⟨T⟨i⟩ v, M⟨i⟩ T⟨i⟩ h⟩ for every i ∈ supp(M) and v ∈ Rd", "we say that atlas A satisfies pullback equality property if for every non-sink vertex v ∈ Ω+ , we have: (PullEq) ∑_{i ∈ supp(M)} h_i ⟨T⟨i⟩ v, M⟨i⟩ T⟨i⟩ v⟩ = ⟨v, Mv⟩ for every v ∈ Rd ." [CP22, §3.4]: "**Theorem 3.4** (local–global principle, see [CP21, Thm 5.2]). Let A be a combinatorial atlas that satisfies properties (Inh) and (Pull), and let v ∈ Ω+ be a non-sink regular vertex of Γ. Suppose every out-neighbor of v is hyperbolic. Then v is also hyperbolic." Its proof: "Let D := (Dij ) be the d × d diagonal matrix given by Dii := (Mh)i / hi for every 1 ≤ i ≤ d." "Define a new inner product ⟨·, ·⟩D on Rd by ⟨v, w⟩D := ⟨v, Dw⟩. Let N := D−1 M." "A direct calculation shows that h is an eigenvector of N for eigenvalue λ = 1. Since M is an irreducible matrix and h is a strictly positive vector, it then follows from the Perron–Frobenius theorem that λ = 1 is the largest real eigenvalue of N, and that it has multiplicity one." Then, for a vertex whose out-neighbors are hyperbolic, "(3.1) (Mv)i² = ⟨T⟨i⟩ v, M⟨i⟩ T⟨i⟩ h⟩²", "(3.2) (Mv)i² ≥ ⟨T⟨i⟩ v, M⟨i⟩ T⟨i⟩ v⟩ ⟨T⟨i⟩ h, M⟨i⟩ T⟨i⟩ h⟩", "Here (Hyp) can be applied since ⟨T⟨i⟩ h, M⟨i⟩ T⟨i⟩ h⟩ = (Mh)i > 0.", "(3.3) ⟨Nv, Nv⟩D ≥ ∑_i h_i ⟨T⟨i⟩ v, M⟨i⟩ T⟨i⟩ v⟩ ≥(Pull) ⟨v, Mv⟩ = ⟨v, Nv⟩D", "Now, let λ be an arbitrary eigenvalue of N, and let g be an eigenvector of λ. We have: λ² ⟨g, g⟩D = ⟨Ng, Ng⟩D ≥(3.3) ⟨g, Ng⟩D = λ ⟨g, g⟩D . This implies that λ ≥ 1 or λ ≤ 0. Since λ = 1 is the largest eigenvalue of N and is simple, we obtain the result.", and finally "Applying Lemma 3.5 to the matrix N and the inner product ⟨·, ·⟩D , we have: ⟨v, Nw⟩²_D ≥ ⟨v, Nv⟩D ⟨w, Nw⟩D for every v, w ∈ Rd , such that ⟨w, Mw⟩ > 0."
+
+  The atlas of [CP22, §6.4] has one source vertex whose out-neighbors are all sinks, so the theorem is used one level at a time. `isHyperbolic_of_inh_pull` is that one-level step. Its hypotheses are, for a symmetric `M`, a vector `h` with `h i > 0` and `(M *ᵥ h) i > 0`, and matrices `B i` for each index `i`: `IsHyperbolic (B i)`, `(M *ᵥ v) i = bform (B i) v h` and `bform M v v ≤ ∑ i, h i * bform (B i) v v`. With `B i = T i ᵀ * M i * T i` these are (Inh) and (Pull), since `bform (T i ᵀ * M i * T i) v w = bform (M i) (T i *ᵥ v) (T i *ᵥ w)` (`bform_pullback`) and `IsHyperbolic (M i)` implies `IsHyperbolic (B i)` (`IsHyperbolic.pullback`). `IsHyperbolic` concerns the form only, so the symmetry of the `B i` is not assumed. The pullback enters only through the inequality (3.3): `bochner_of_inh_pull` derives `bform M v v ≤ ∑ i, h i / (M *ᵥ h) i * (M *ᵥ v) i ^ 2` from (Inh), (Pull) and the hyperbolicity of the `B i`, and `isHyperbolic_of_localGlobal` draws the conclusion from (3.3) and the two eigenvalue hypotheses for `normalized M h`, the matrix `N` above (`normalized_mulVec_self` is "h is an eigenvector of N for eigenvalue λ = 1"). The index set is any finite type, not `[d]`, and the step is not tied to an atlas: the inheritance and pullback properties are its hypotheses.
+- **The Perron–Frobenius facts.** [CP22] invokes the Perron–Frobenius theorem for two conclusions, printed above: "λ = 1 is the largest real eigenvalue of N", and "it has multiplicity one". Mathlib at the pinned commit has no Perron–Frobenius theorem (§XIII.9). For the matrices of [CP22, §6.3], which are "a symmetric matrix with nonnegative nondiagonal entries" whose "associated matrix M = M_v in the atlas A is irreducible" [CP22, Lem 6.12], the two conclusions are proved for what they are used for: `eigenvalue_le_one_of_irreducible` says that every real eigenvalue of `N` is at most `1`, and `eq_smul_of_eigenvalue_one` that every eigenvector of `N` for the eigenvalue `1` is a multiple of `h`. Both assume `N *ᵥ h = h` and `h > 0`, and that for some `c` the shift `c • 1 + N` is entrywise nonnegative and irreducible (Mathlib's `Matrix.IsIrreducible`), which holds when `N` has nonnegative off-diagonal entries and its facet graph is connected. They do not reprove the Perron–Frobenius theorem: the existence of the positive eigenvector is a hypothesis here, not a conclusion. "Multiplicity one" is proved in the form in which (3.3) uses it: the eigenspace of the eigenvalue `1` is `ℝ h`. `isHyperbolic_of_inh_pull_irreducible` is the induction step with these two theorems in place of the eigenvalue hypotheses.
+- **What is not transcribed.** Everything else of [CP22, §§6.2–6.5]: the a-type, the support vectors, [CP22, Lemmas 6.3–6.11, 6.13–6.18] and Theorem 6.15. [Sch14], which [CP22] follows, was not consulted.
+
+## XIII.3 Proof architecture
+
+The new modules are in `lean/MathProofs/PosetSharedMiddle/ACPP/`; the module table is in `lean/docs/poset-shared-middle-budget.md`.
+
+- **The draft of the earlier lane.** Before anything was written, the draft `Api.lean` left by the lane that ran out of time (6,101 bytes) was compiled with `lean -DwarningAsError=true` against the oleans of Part XII: exit 0, 1.54 s, 3,177,104 KB. Its five lemmas, its statement of the unit-volume hypothesis and its two implications are eight of the nine new declarations of `MixedVolume.lean` listed in the table above, with other names and without documentation; their statements are unchanged. They were adapted: each has a docstring with its source, and `exists_unitVolume_smul` keeps the hypothesis `1 ≤ n` of the draft, which its proof needs for `α ^ n = vol(K)` with `α = vol(K) ^ (n : ℝ)⁻¹`. The equivalence `alexandrovFenchelMixedVolumeInnerLowerCentered_iff_unitVolume` is new; it composes the draft's two implications.
+- **Scaling** (`MixedVolume.lean`). `IsPolytope.smul` writes `r • K` as `r • K + 1 • {0}`, a Minkowski combination of polytopes. `normalFace_smul_add_smul` with `{0}` gives `normalFace (r • K) u = r • normalFace K u`, and `vectorSpan_smul_add_smul` that scaling does not change the `vectorSpan` of a nonempty set; this is `StronglyIsomorphic.smul`. `mixedVolume_smul` applies `mixedVolume_unique` to the scaled pair. `exists_unitVolume_smul` uses `volume_smul_fin` and `Real.rpow_inv_natCast_pow`. `alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume` scales `K` and `L`, applies the unit-volume hypothesis at `i`, and rewrites by `mixedVolume_smul`; the factor on the left, `r ^ (n - i + 1) * s ^ (i - 1) * r ^ (n - i - 1) * s ^ (i + 1)`, is the square of `r ^ (n - i) * s ^ i`, because `(n - i + 1) + (n - i - 1) = 2 * (n - i)` and `(i - 1) + (i + 1) = 2 * i`, and is divided off as a positive number (`le_of_mul_le_mul_left`).
+- **`Hyperbolic.lean`: the three conditions.** `isHyperbolic_of_complement` is the computation of [CP22, Lemma 3.5]: with `z = v - a • w`, `a = bform M v g / bform M w g`, `bform M z g = 0`, so `bform M z z ≤ 0`, and `bform M v w ^ 2 ≥ bform M w w * bform M v v` follows by `nlinarith` from `(bform M v w - a * bform M w w) ^ 2 ≥ 0`. `IsHyperbolic.eigenvectors_parallel` is the argument of [SvH19, Lemma 2.9] (1 ⇒ 3): the inequality for `(v, w)` forces `bform M v w ≠ 0`, hence `μ = ν`; if `v` were not a multiple of `w`, its component `u` orthogonal to `w` would be an eigenvector for `μ` with `bform M u w = 0`, and the inequality for `(u, w)` would be `0 ≥ μ ν ‖u‖² ‖w‖²`. `complement_of_eigenvectors_parallel` is (3 ⇒ 2) through the spectral theorem.
+- **The spectral theorem as used.** `rayleigh_identity`: for a real symmetric `S`, `w ⬝ᵥ (S *ᵥ w) = ∑ i, hS.eigenvalues i * ((hS.eigenvectorBasis i).ofLp ⬝ᵥ w) ^ 2`, with Mathlib's `Matrix.IsHermitian.eigenvalues` and `eigenvectorBasis`. Its proof expands `w` in the eigenvector basis, which is orthonormal for the dot product because the eigenvector unitary is a unitary matrix (`symmetric_eigvec_orthonormal`); `mulVec_eq_sum_smul` writes `M *ᵥ y` as a sum of scaled columns. The eigenvectors are nonzero (`symmetric_eigvec_ne_zero`). This is all of the spectral theory that the module uses; no Rayleigh quotient, eigenvalue ordering or multiplicity is invoked.
+- **The induction step.** `isHyperbolic_of_localGlobal` conjugates `M` by the diagonal map `E v = (δ_i v_i)`, `δ_i = √((Mh)_i / h_i)`: `S i j = M i j / (δ i * δ j)` is symmetric, `bform S (E v) (E w) = bform M v w`, and `S *ᵥ E v = E (N *ᵥ v)` since `(Mh)_i = δ_i² h_i`. So (3.3) reads `bform S x x ≤ (S *ᵥ x) ⬝ᵥ (S *ᵥ x)`, the two eigenvalue hypotheses of `N` carry over to `S`, and `E h` is an eigenvector of `S` for `1`. `nonpos_of_orthogonal` is the claim in the proof of [CP22, Thm 3.4]: for each eigenvector `e i` of `S`, `λ i = bform S (e i) (e i) ≤ λ i ^ 2` and `λ i ≤ 1`, so `λ i ≤ 0` or `λ i = 1`; in the second case `e i` is a multiple of `g`, so `(e i) ⬝ᵥ x = 0` for `x ⬝ᵥ g = 0`; hence `bform S x x ≤ 0` for such `x`. Taking `g = E h` and `x = E v` with `bform M v h = 0`, which is `(E v) ⬝ᵥ (E h) = ∑ i, (Mh)_i v_i = 0`, gives the complement condition for `M` with `g = h`, and `isHyperbolic_of_complement` ends the proof. This is where [CP22] uses the inner product `⟨·, ·⟩_D`; the conjugation by `δ` replaces it, so that the spectral theorem is needed for the dot product only.
+- **The Perron–Frobenius facts.** For `P = c • 1 + N`, `P *ᵥ h = (c + 1) • h` and `P *ᵥ v = (c + μ) • v` if `N *ᵥ v = μ • v` (`shift_mulVec`). `eigenvalue_le_one_of_irreducible` takes an index `i₁` at which `|v i| / h i` is largest (`Finset.exists_max_image`); then `|v j| ≤ (|v i₁| / h i₁) * h j`, and `|c + μ| * |v i₁| = |(P *ᵥ v) i₁| ≤ ∑ j, P i₁ j * |v j| ≤ (|v i₁| / h i₁) * (P *ᵥ h) i₁ = (c + 1) * |v i₁|`. `eq_smul_of_eigenvalue_one` argues by contradiction: if `w` is an eigenvector for `1` that is not a multiple of `h`, one of `w`, `-w` has a negative coordinate; with `t` the least `h i / |w i|` over those coordinates, `z = h + t • w` is nonnegative, nonzero, has a zero coordinate and is an eigenvector. `false_of_nonneg_eigenvector_zero_coord` excludes such a vector for a nonnegative irreducible `P`: `Matrix.isIrreducible_iff_exists_pow_pos` gives `k` with `(P ^ k) i₁ i₂ > 0` between a zero coordinate `i₁` and a positive one `i₂`, and `(P ^ k *ᵥ z) i₁ ≥ (P ^ k) i₁ i₂ * z i₂ > 0`, while `P ^ k *ᵥ z = ρ ^ k • z`, for the eigenvalue `ρ` of `z`, vanishes at `i₁`.
+- **The check.** `isHyperbolic_onesTwo` applies `isHyperbolic_of_inh_pull_irreducible` to the all-ones `2 × 2` matrix `J`, with `h = (1, 1)`, both `B i = J / 2` and `c = 1`: the inheritance property is an identity, the pullback property an equality, each `B i` is hyperbolic by a ring identity, and `1 • 1 + normalized J h` has all its entries positive. So the hypotheses of the step are simultaneously satisfiable.
+
+`Main.lean` composes `alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume` with Part XII's route. No earlier proof is altered.
+
+## XIII.4 Fresh build and independent kernel replay
+
+The 60-module import closure was compiled from `2546981beb71e9b38ea8d123c9ed59a4b99a3f03` into a new empty directory, with `dirty=0` for Lean sources outside `lean/docs`. Each compile used:
+
+```
+$ systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+    env LEAN_PATH=<toolchain lib>:<Mathlib and dependencies>:<fresh13> \
+    lean -DwarningAsError=true -R . -o <fresh13>/<module>.olean \
+       -i <fresh13>/<module>.ilean <source>.lean
+```
+
+The fresh log runs from `2026-12-11T14:03:24Z` to `2026-12-11T14:06:23Z` and records 60 oleans (SHA-256 `8ba510a806adcb025af1a274e7b390e5a1362bbc465bb087806ffe3114881ee3`). Every module was replayed with `leanchecker` under `MemoryMax=4G`, from `2026-12-11T14:07:03Z` to `2026-12-11T14:11:14Z` (log SHA-256 `3f5581a9a92dbdf74218942d126ed2451f1f5ecc91ce0bd573cdeb482f48dd44`). **B** is compile and **R** independent replay; times are seconds. Paths below abbreviate `MathProofs/PosetSharedMiddle/` except for `PosetPairShuffle`.
+
+| Module | B exit | R exit | B wall | R wall |
+|---|---:|---:|---:|---:|
+| `Statement` | 0 | 0 | 5.10 | 1.78 |
+| `PosetPairShuffle` | 0 | 0 | 14.88 | 1.48 |
+| `Extension` | 0 | 0 | 7.16 | 1.30 |
+| `Imposed` | 0 | 0 | 6.15 | 1.29 |
+| `Chain` | 0 | 0 | 8.27 | 1.33 |
+| `Binomial` | 0 | 0 | 5.06 | 1.17 |
+| `SharedMiddle` | 0 | 0 | 6.57 | 1.33 |
+| `MarkedPath` | 0 | 0 | 5.70 | 1.32 |
+| `FirstVertex` | 0 | 0 | 5.88 | 1.30 |
+| `Margin` | 0 | 0 | 5.17 | 1.05 |
+| `Balance` | 0 | 0 | 4.48 | 1.28 |
+| `ACPP/Expect` | 0 | 0 | 5.27 | 1.32 |
+| `ACPP/Packed` | 0 | 0 | 11.67 | 1.23 |
+| `ACPP/Defs` | 0 | 0 | 1.71 | 1.28 |
+| `ACPP/Swap` | 0 | 0 | 1.52 | 1.39 |
+| `ACPP/Component` | 0 | 0 | 1.55 | 1.40 |
+| `ACPP/CaseD` | 0 | 0 | 4.14 | 1.51 |
+| `ACPP/Dual` | 0 | 0 | 1.36 | 1.32 |
+| `ACPP/Structure` | 0 | 0 | 1.62 | 1.45 |
+| `ACPP/ChooseTriple` | 0 | 0 | 2.20 | 1.40 |
+| `ACPP/Displacement` | 0 | 0 | 2.65 | 1.57 |
+| `ACPP/Theorem13` | 0 | 0 | 1.44 | 1.36 |
+| `ACPP/CaseA` | 0 | 0 | 1.63 | 1.34 |
+| `ACPP/PackedMono` | 0 | 0 | 3.52 | 1.41 |
+| `ACPP/CaseC` | 0 | 0 | 2.60 | 1.41 |
+| `ACPP/CaseDIneq` | 0 | 0 | 4.03 | 3.21 |
+| `ACPP/ListExt` | 0 | 0 | 0.90 | 2.67 |
+| `ACPP/Fishburn` | 0 | 0 | 2.00 | 4.76 |
+| `ACPP/Positions` | 0 | 0 | 1.17 | 4.05 |
+| `ACPP/LinExtList` | 0 | 0 | 0.97 | 4.93 |
+| `ACPP/CrossProduct` | 0 | 0 | 1.51 | 9.94 |
+| `ACPP/LogConcave` | 0 | 0 | 1.15 | 3.89 |
+| `ACPP/CaseBIneq` | 0 | 0 | 3.64 | 5.94 |
+| `ACPP/Shift` | 0 | 0 | 1.45 | 8.37 |
+| `ACPP/PairSeq` | 0 | 0 | 1.80 | 5.78 |
+| `ACPP/Promotion` | 0 | 0 | 1.42 | 5.82 |
+| `ACPP/Lemma23` | 0 | 0 | 1.62 | 6.18 |
+| `ACPP/KSSeq` | 0 | 0 | 1.18 | 4.16 |
+| `ACPP/PackingSeq` | 0 | 0 | 2.43 | 5.22 |
+| `ACPP/Packing` | 0 | 0 | 1.36 | 7.52 |
+| `ACPP/CaseB` | 0 | 0 | 1.83 | 8.02 |
+| `ACPP/KahnLinialSeq` | 0 | 0 | 1.30 | 4.44 |
+| `ACPP/KahnLinial` | 0 | 0 | 1.30 | 7.64 |
+| `ACPP/AlexandrovFenchel` | 0 | 0 | 1.54 | 7.20 |
+| `ACPP/ChainVolume` | 0 | 0 | 1.51 | 4.88 |
+| `ACPP/OrderSlice` | 0 | 0 | 1.07 | 4.63 |
+| `ACPP/SliceVolume` | 0 | 0 | 2.03 | 9.53 |
+| `ACPP/Subdivision` | 0 | 0 | 1.28 | 4.85 |
+| `ACPP/StronglyIsomorphic` | 0 | 0 | 1.53 | 6.62 |
+| `ACPP/SlicePolytope` | 0 | 0 | 1.61 | 6.10 |
+| `ACPP/KahnSaks` | 0 | 0 | 1.77 | 6.91 |
+| `ACPP/PrekopaLeindler` | 0 | 0 | 1.76 | 8.15 |
+| `ACPP/Cavalieri` | 0 | 0 | 1.15 | 5.12 |
+| `ACPP/BrunnMinkowski` | 0 | 0 | 1.90 | 6.49 |
+| `ACPP/MinkowskiQuadratic` | 0 | 0 | 2.29 | 10.57 |
+| `ACPP/PolytopeFace` | 0 | 0 | 2.16 | 5.28 |
+| `ACPP/Pyramid` | 0 | 0 | 1.90 | 5.91 |
+| `ACPP/MixedVolume` | 0 | 0 | 2.23 | 7.63 |
+| `ACPP/Hyperbolic` | 0 | 0 | 2.32 | 6.42 |
+| `Main` | 0 | 0 | 1.36 | 6.65 |
+
+The largest fresh RSS was 3.75 GB (3749064 KB) and the largest replay RSS 3.22 GB (3219788 KB). No module log has a warning or error. Several replay times are several times those of Part XII (for `ACPP/MinkowskiQuadratic`, 10.57 s against 1.30 s): the machine is shared, a build of the #140 lane was running shortly before and shortly after the replay, and the gate of `run13.sh` waits before each step but does not stop another lane's build once a step has begun. The nonexistent-module control exits 1 with `Could not find any oleans for: MathProofs.PosetSharedMiddle.NoSuchModule`.
+
+## XIII.5 Axiom audit
+
+`Audit318m.lean` (Appendix AJ, SHA-256 `55fca79d31288a4f6511b44b60326f766cfe51cee5f3cda562a0b1ba1711916f`) prints axioms for the 57 new declarations and the 199 of Part XII, checks the new theorem types, and prints the new definitions. It ran against the fresh oleans with:
+
+```
+$ systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+    env LEAN_PATH=<toolchain lib>:<Mathlib and dependencies>:<fresh13> lean Audit318m.lean
+```
+
+Exit 0 (2.94 s, 3,688,160 KB). Full output SHA-256 `b1f626d478b301228deb792192ff23578c9db47976731f63d4e2214c38766617`. All 256 reports have only `propext`, `Classical.choice` and `Quot.sound`; the other 199 are those printed in §XII.5. The 57 new axiom reports are:
+
+```
+'PosetSharedMiddle.alexandrovFenchelMixedVolumeInnerLowerCentered_iff_unitVolume' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.AlexandrovFenchelMixedVolumeInnerLowerUnitVolume' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.bform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bform_add_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bform_add_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bform_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bform_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bform_mulVec_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bform_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bform_onesTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bform_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bform_smul_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bform_smul_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bform_sub_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bform_sub_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bochner_of_inh_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.complement_of_eigenvectors_parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.dotProduct_pos_of_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.eigenvalue_le_one_of_irreducible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.eq_smul_of_eigenvalue_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_unitVolume_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.false_of_nonneg_eigenvector_zero_coord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.IsHyperbolic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsHyperbolic.eigenvectors_parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isHyperbolic_iff_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isHyperbolic_iff_eigenvectors_parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isHyperbolic_of_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isHyperbolic_of_inh_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isHyperbolic_of_inh_pull_irreducible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isHyperbolic_of_localGlobal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isHyperbolic_of_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isHyperbolic_onesTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsHyperbolic.pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsPolytope.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolume_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mulVec_eq_sum_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.nonpos_of_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalized_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalized_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalized_mulVec_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalized_onesTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.onesTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.onesTwo_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.onesTwo_bform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.onesTwo_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.onesTwo_transpose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.rayleigh_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.shift_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.shift_mulVec_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.StronglyIsomorphic.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.symmetric_eigvec_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.symmetric_eigvec_orthonormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.zero_mem_interior_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+alexandrovFenchelMixedVolumeInnerLowerCentered_iff_unitVolume : AlexandrovFenchelMixedVolumeInnerLowerCentered ↔
+  AlexandrovFenchelMixedVolumeInnerLowerUnitVolume
+alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume : AlexandrovFenchelMixedVolumeInnerLowerUnitVolume →
+  AlexandrovFenchelMixedVolumeInnerLowerCentered
+AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume : AlexandrovFenchelMixedVolumeInnerLowerCentered →
+  AlexandrovFenchelMixedVolumeInnerLowerUnitVolume
+@bform_add_left : ∀ {d : Type u_1} [inst : Fintype d] (M : Matrix d d ℝ) (v₁ v₂ w : d → ℝ),
+  bform M (v₁ + v₂) w = bform M v₁ w + bform M v₂ w
+@bform_add_right : ∀ {d : Type u_1} [inst : Fintype d] (M : Matrix d d ℝ) (v w₁ w₂ : d → ℝ),
+  bform M v (w₁ + w₂) = bform M v w₁ + bform M v w₂
+@bform_apply : ∀ {d : Type u_1} [inst : Fintype d] (M : Matrix d d ℝ) (v w : d → ℝ),
+  bform M v w = ∑ i, v i * ∑ j, M i j * w j
+@bform_comm : ∀ {d : Type u_1} [inst : Fintype d] {M : Matrix d d ℝ},
+  M.transpose = M → ∀ (v w : d → ℝ), bform M v w = bform M w v
+@bform_mulVec_self : ∀ {d : Type u_1} [inst : Fintype d] (M : Matrix d d ℝ) {w : d → ℝ} {μ : ℝ},
+  M.mulVec w = μ • w → ∀ (v : d → ℝ), bform M v w = μ * v ⬝ᵥ w
+@bform_one : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (v w : d → ℝ), bform 1 v w = v ⬝ᵥ w
+bform_onesTwo : ∀ (v w : Fin 2 → ℝ), bform onesTwo v w = (v 0 + v 1) * (w 0 + w 1)
+@bform_pullback : ∀ {d : Type u_1} [inst : Fintype d] {d' : Type u_2} [inst_1 : Fintype d'] [DecidableEq d]
+  (B : Matrix d' d' ℝ) (T : Matrix d' d ℝ) (v w : d → ℝ),
+  bform (T.transpose * B * T) v w = bform B (T.mulVec v) (T.mulVec w)
+@bform_smul_left : ∀ {d : Type u_1} [inst : Fintype d] (M : Matrix d d ℝ) (a : ℝ) (v w : d → ℝ),
+  bform M (a • v) w = a * bform M v w
+@bform_smul_right : ∀ {d : Type u_1} [inst : Fintype d] (M : Matrix d d ℝ) (a : ℝ) (v w : d → ℝ),
+  bform M v (a • w) = a * bform M v w
+@bform_sub_left : ∀ {d : Type u_1} [inst : Fintype d] (M : Matrix d d ℝ) (v₁ v₂ w : d → ℝ),
+  bform M (v₁ - v₂) w = bform M v₁ w - bform M v₂ w
+@bform_sub_right : ∀ {d : Type u_1} [inst : Fintype d] (M : Matrix d d ℝ) (v w₁ w₂ : d → ℝ),
+  bform M v (w₁ - w₂) = bform M v w₁ - bform M v w₂
+@bochner_of_inh_pull : ∀ {d : Type u_1} [inst : Fintype d] (M : Matrix d d ℝ) (h : d → ℝ),
+  (∀ (i : d), 0 < h i) →
+    (∀ (i : d), 0 < M.mulVec h i) →
+      ∀ (B : d → Matrix d d ℝ),
+        (∀ (i : d), IsHyperbolic (B i)) →
+          (∀ (v : d → ℝ) (i : d), M.mulVec v i = bform (B i) v h) →
+            (∀ (v : d → ℝ), bform M v v ≤ ∑ i, h i * bform (B i) v v) →
+              ∀ (v : d → ℝ), bform M v v ≤ ∑ i, h i / M.mulVec h i * M.mulVec v i ^ 2
+@complement_of_eigenvectors_parallel : ∀ {d : Type u_1} [inst : Fintype d] [DecidableEq d] {M : Matrix d d ℝ},
+  M.transpose = M →
+    (∀ (v w : d → ℝ) (μ ν : ℝ),
+        v ≠ 0 → w ≠ 0 → M.mulVec v = μ • v → M.mulVec w = ν • w → 0 < μ → 0 < ν → ∃ c, v = c • w) →
+      ∃ g, ∀ (v : d → ℝ), bform M v g = 0 → bform M v v ≤ 0
+@dotProduct_pos_of_ne_zero : ∀ {d : Type u_1} [inst : Fintype d] {v : d → ℝ}, v ≠ 0 → 0 < v ⬝ᵥ v
+@eigenvalue_le_one_of_irreducible : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (N : Matrix d d ℝ)
+  (h : d → ℝ),
+  (∀ (i : d), 0 < h i) →
+    N.mulVec h = h → (∃ c, (c • 1 + N).IsIrreducible) → ∀ (v : d → ℝ) (μ : ℝ), v ≠ 0 → N.mulVec v = μ • v → μ ≤ 1
+@eq_smul_of_eigenvalue_one : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (N : Matrix d d ℝ)
+  (h : d → ℝ),
+  (∀ (i : d), 0 < h i) →
+    N.mulVec h = h → (∃ c, (c • 1 + N).IsIrreducible) → ∀ (v : d → ℝ), N.mulVec v = v → ∃ c, v = c • h
+@exists_unitVolume_smul : ∀ {n : ℕ},
+  1 ≤ n →
+    ∀ {K : Set (Fin n → ℝ)},
+      IsPolytope K → 0 ∈ interior K → ∃ r, 0 < r ∧ MeasureTheory.volume (r • K) = 1 ∧ 0 ∈ interior (r • K)
+@false_of_nonneg_eigenvector_zero_coord : ∀ {d : Type u_1} [inst : Fintype d] [DecidableEq d] (P : Matrix d d ℝ),
+  (∀ (i j : d), 0 ≤ P i j) →
+    P.IsIrreducible → ∀ {z : d → ℝ} {ρ : ℝ}, P.mulVec z = ρ • z → (∀ (i : d), 0 ≤ z i) → z ≠ 0 → (∃ i, z i = 0) → False
+headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume : AlexandrovFenchelMixedVolumeInnerLowerUnitVolume →
+  Headline
+@IsHyperbolic.eigenvectors_parallel : ∀ {d : Type u_1} [inst : Fintype d] {M : Matrix d d ℝ},
+  M.transpose = M →
+    IsHyperbolic M →
+      ∀ {v w : d → ℝ} {μ ν : ℝ},
+        v ≠ 0 → w ≠ 0 → M.mulVec v = μ • v → M.mulVec w = ν • w → 0 < μ → 0 < ν → ∃ c, v = c • w
+@isHyperbolic_iff_complement : ∀ {d : Type u_1} [inst : Fintype d] [DecidableEq d] {M : Matrix d d ℝ},
+  M.transpose = M → (IsHyperbolic M ↔ ∃ g, ∀ (v : d → ℝ), bform M v g = 0 → bform M v v ≤ 0)
+@isHyperbolic_iff_eigenvectors_parallel : ∀ {d : Type u_1} [inst : Fintype d] [DecidableEq d] {M : Matrix d d ℝ},
+  M.transpose = M →
+    (IsHyperbolic M ↔
+      ∀ (v w : d → ℝ) (μ ν : ℝ),
+        v ≠ 0 → w ≠ 0 → M.mulVec v = μ • v → M.mulVec w = ν • w → 0 < μ → 0 < ν → ∃ c, v = c • w)
+@isHyperbolic_of_complement : ∀ {d : Type u_1} [inst : Fintype d] {M : Matrix d d ℝ},
+  M.transpose = M → (∃ g, ∀ (v : d → ℝ), bform M v g = 0 → bform M v v ≤ 0) → IsHyperbolic M
+@isHyperbolic_of_inh_pull : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (M : Matrix d d ℝ),
+  M.transpose = M →
+    ∀ (h : d → ℝ),
+      (∀ (i : d), 0 < h i) →
+        (∀ (i : d), 0 < M.mulVec h i) →
+          ∀ (B : d → Matrix d d ℝ),
+            (∀ (i : d), IsHyperbolic (B i)) →
+              (∀ (v : d → ℝ) (i : d), M.mulVec v i = bform (B i) v h) →
+                (∀ (v : d → ℝ), bform M v v ≤ ∑ i, h i * bform (B i) v v) →
+                  (∀ (v : d → ℝ) (μ : ℝ), v ≠ 0 → (normalized M h).mulVec v = μ • v → μ ≤ 1) →
+                    (∀ (v : d → ℝ), (normalized M h).mulVec v = v → ∃ c, v = c • h) → IsHyperbolic M
+@isHyperbolic_of_inh_pull_irreducible : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (M : Matrix d d ℝ),
+  M.transpose = M →
+    ∀ (h : d → ℝ),
+      (∀ (i : d), 0 < h i) →
+        (∀ (i : d), 0 < M.mulVec h i) →
+          ∀ (B : d → Matrix d d ℝ),
+            (∀ (i : d), IsHyperbolic (B i)) →
+              (∀ (v : d → ℝ) (i : d), M.mulVec v i = bform (B i) v h) →
+                (∀ (v : d → ℝ), bform M v v ≤ ∑ i, h i * bform (B i) v v) →
+                  (∃ c, (c • 1 + normalized M h).IsIrreducible) → IsHyperbolic M
+@isHyperbolic_of_localGlobal : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (M : Matrix d d ℝ),
+  M.transpose = M →
+    ∀ (h : d → ℝ),
+      (∀ (i : d), 0 < h i) →
+        (∀ (i : d), 0 < M.mulVec h i) →
+          (∀ (v : d → ℝ) (μ : ℝ), v ≠ 0 → (normalized M h).mulVec v = μ • v → μ ≤ 1) →
+            (∀ (v : d → ℝ), (normalized M h).mulVec v = v → ∃ c, v = c • h) →
+              (∀ (v : d → ℝ), bform M v v ≤ ∑ i, h i / M.mulVec h i * M.mulVec v i ^ 2) → IsHyperbolic M
+@isHyperbolic_of_nonpos : ∀ {d : Type u_1} [inst : Fintype d] {M : Matrix d d ℝ},
+  (∀ (v : d → ℝ), bform M v v ≤ 0) → IsHyperbolic M
+isHyperbolic_onesTwo : IsHyperbolic onesTwo
+@IsHyperbolic.pullback : ∀ {d : Type u_1} [inst : Fintype d] {d' : Type u_2} [inst_1 : Fintype d'] [DecidableEq d]
+  {B : Matrix d' d' ℝ}, IsHyperbolic B → ∀ (T : Matrix d' d ℝ), IsHyperbolic (T.transpose * B * T)
+@IsPolytope.smul : ∀ {ι : Type u_1} [Fintype ι] {K : Set (ι → ℝ)}, IsPolytope K → ∀ (r : ℝ), IsPolytope (r • K)
+```
+
+The new type and definition output is:
+
+```
+@mixedVolume_smul : ∀ {n : ℕ} {K L : Set (Fin n → ℝ)},
+  IsPolytope K →
+    IsPolytope L →
+      ∀ {r s : ℝ}, 0 < r → 0 < s → ∀ i ≤ n, mixedVolume (r • K) (s • L) i = r ^ (n - i) * s ^ i * mixedVolume K L i
+@mulVec_eq_sum_smul : ∀ {m : Type u_1} {n : Type u_2} [inst : Fintype n] [DecidableEq n] (M : Matrix m n ℝ) (y : n → ℝ),
+  M.mulVec y = ∑ i, y i • fun k => M k i
+@nonpos_of_orthogonal : ∀ {d : Type u_1} [inst : Fintype d] [DecidableEq d] (S : Matrix d d ℝ) (g : d → ℝ),
+  S.transpose = S →
+    (∀ (v : d → ℝ), bform S v v ≤ S.mulVec v ⬝ᵥ S.mulVec v) →
+      (∀ (v : d → ℝ) (μ : ℝ), v ≠ 0 → S.mulVec v = μ • v → μ ≤ 1) →
+        (∀ (v : d → ℝ), S.mulVec v = v → ∃ c, v = c • g) → ∀ (v : d → ℝ), v ⬝ᵥ g = 0 → bform S v v ≤ 0
+@normalized_apply : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (M : Matrix d d ℝ) (h : d → ℝ)
+  (i j : d), normalized M h i j = h i / M.mulVec h i * M i j
+@normalized_mulVec : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (M : Matrix d d ℝ) (h v : d → ℝ)
+  (i : d), (normalized M h).mulVec v i = h i / M.mulVec h i * M.mulVec v i
+@normalized_mulVec_self : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (M : Matrix d d ℝ) (h : d → ℝ),
+  (∀ (i : d), M.mulVec h i ≠ 0) → (normalized M h).mulVec h = h
+normalized_onesTwo : (normalized onesTwo fun x => 1) = (1 / 2) • onesTwo
+onesTwo_apply : ∀ (i j : Fin 2), onesTwo i j = 1
+onesTwo_bform : ∀ (a : ℝ) (v w : Fin 2 → ℝ), bform (a • onesTwo) v w = a * (v 0 + v 1) * (w 0 + w 1)
+onesTwo_mulVec : ∀ (v : Fin 2 → ℝ) (i : Fin 2), onesTwo.mulVec v i = v 0 + v 1
+onesTwo_transpose : onesTwo.transpose = onesTwo
+@rayleigh_identity : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (S : Matrix d d ℝ)
+  (hS : S.IsHermitian) (w : d → ℝ), w ⬝ᵥ S.mulVec w = ∑ i, hS.eigenvalues i * ((hS.eigenvectorBasis i).ofLp ⬝ᵥ w) ^ 2
+@shift_mulVec : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (c : ℝ) (N : Matrix d d ℝ) {x : d → ℝ}
+  {μ : ℝ}, N.mulVec x = μ • x → (c • 1 + N).mulVec x = (c + μ) • x
+@shift_mulVec_one : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (c : ℝ) (N : Matrix d d ℝ) {x : d → ℝ},
+  N.mulVec x = x → (c • 1 + N).mulVec x = (c + 1) • x
+@StronglyIsomorphic.smul : ∀ {ι : Type u_1} [inst : Fintype ι] {K L : Set (ι → ℝ)},
+  StronglyIsomorphic K L → IsPolytope K → IsPolytope L → ∀ {r s : ℝ}, 0 < r → 0 < s → StronglyIsomorphic (r • K) (s • L)
+@symmetric_eigvec_ne_zero : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (S : Matrix d d ℝ)
+  (hS : S.IsHermitian) (i : d), (hS.eigenvectorBasis i).ofLp ≠ 0
+@symmetric_eigvec_orthonormal : ∀ {d : Type u_1} [inst : Fintype d] [inst_1 : DecidableEq d] (S : Matrix d d ℝ)
+  (hS : S.IsHermitian) (i j : d), (hS.eigenvectorBasis i).ofLp ⬝ᵥ (hS.eigenvectorBasis j).ofLp = if i = j then 1 else 0
+@zero_mem_interior_smul : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] {K : Set E},
+  0 ∈ interior K → ∀ {r : ℝ}, r ≠ 0 → 0 ∈ interior (r • K)
+def PosetSharedMiddle.AlexandrovFenchelMixedVolumeInnerLowerUnitVolume : Prop :=
+∀ (n : ℕ),
+  1 ≤ n →
+    ∀ (K L : Set (Fin n → ℝ)),
+      IsPolytope K →
+        IsPolytope L →
+          0 ∈ interior K →
+            0 ∈ interior L →
+              MeasureTheory.volume K = 1 →
+                MeasureTheory.volume L = 1 →
+                  StronglyIsomorphic K L →
+                    ∀ (i : ℕ),
+                      2 ≤ i → 2 * i ≤ n → mixedVolume K L (i - 1) * mixedVolume K L (i + 1) ≤ mixedVolume K L i ^ 2
+def PosetSharedMiddle.bform.{u_1} : {d : Type u_1} → [Fintype d] → Matrix d d ℝ → (d → ℝ) → (d → ℝ) → ℝ :=
+fun {d} [Fintype d] M v w => v ⬝ᵥ M.mulVec w
+def PosetSharedMiddle.IsHyperbolic.{u_1} : {d : Type u_1} → [Fintype d] → Matrix d d ℝ → Prop :=
+fun {d} [Fintype d] M => ∀ (v w : d → ℝ), 0 < bform M w w → bform M v w ^ 2 ≥ bform M v v * bform M w w
+def PosetSharedMiddle.normalized.{u_1} : {d : Type u_1} →
+  [Fintype d] → [DecidableEq d] → Matrix d d ℝ → (d → ℝ) → Matrix d d ℝ :=
+fun {d} [Fintype d] [DecidableEq d] M h => (Matrix.diagonal fun i => h i / M.mulVec h i) * M
+def PosetSharedMiddle.onesTwo : Matrix (Fin 2) (Fin 2) ℝ :=
+Matrix.of fun x x_1 => 1
+```
+
+The full inner, lower-half and centered definitions are printed immediately before it and are unchanged from Parts X–XII.
+
+## XIII.6 Forbidden constructs and declaration names
+
+Searches on the final sources found no `sorry`, `admit` or `native_decide`, no declaration beginning `axiom`, `unsafe`, `@[implemented_by` or `@[extern`, and no `set_option` in `ACPP/MixedVolume.lean` or `ACPP/Hyperbolic.lean`. The same scans cover `PosetPairShuffle.lean` as in Part XII.
+
+The root-name check now covers 879 declarations. `gen_names.py` exits 0; `Clash.lean` exits 0 (10.96 s, 3,698,992 KB). They print:
+
+```
+gen_names exit=0 lines=879 sha256=38c49fcfaba3d0378f11f5ed08f3d1d66259e90c693aa4fe9a0a4ceb1a3be1fe
+ROOT CLASH: DependsOn Statement.lean
+checked 879 names
+wall=10.96 s maxrss=3698992 KB
+```
+
+The only match is the pre-existing `DependsOn`, as in every earlier tranche; none of the 57 new names clashes at root. Among them `bform`, `normalized`, `IsHyperbolic` and `onesTwo` are short names that a later Mathlib could grow: the check will catch that.
+
+## XIII.7 Negative control
+
+`Neg318m.lean` (Appendix AK, SHA-256 `4670ed3fafd385469d0d641f31ad58330c242c9bcea0543f6911741ecbbd3586`) postulates the unit-volume hypothesis as an axiom and separately proves it with `sorry`, deriving `Headline` from each. Same command as §XIII.5; exit 0 (1.17 s, 3,682,656 KB). Output SHA-256 `8c25f6b78bdb43a1c6ff0ff4285e630182ce0a3cdb0720ead7bf18ae5c2008e2`:
+
+```
+Neg318m.lean:6:8: warning: declaration uses `sorry`
+'neg_headline' depends on axioms: [neg_alexandrovFenchelMVInnerLowerUnitVolume, propext, Classical.choice, Quot.sound]
+'neg_headline_sorry' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+```
+
+The conditional proof itself has neither the custom axiom nor `sorryAx`; either insertion is visible transitively in the headline.
+
+## XIII.8 Continuous integration
+
+The Lean and paper commit `2546981be` has three runs, one for each push and one for the pull request. The PR remains draft and MERGEABLE.
+
+| Commit | Event | Run | Conclusion | Created → completed (UTC) |
+|---|---|---|---|---|
+| `2546981be` | push (WIP branch `lane/math-verify-318-wip-20261210`) | [48796280169](https://github.com/derekblair/math-proofs/actions/runs/48796280169) | success | 2026-12-11 13:51:54 → 13:54:07 |
+| `2546981be` | push (PR branch `brian/poset-shared-middle-budget-20261207`) | [48796334509](https://github.com/derekblair/math-proofs/actions/runs/48796334509) | success | 2026-12-11 13:52:13 → 14:22:37 |
+| `2546981be` | pull_request | [48796343114](https://github.com/derekblair/math-proofs/actions/runs/48796343114) | success | 2026-12-11 13:52:16 → 14:24:31 |
+
+All three logs were downloaded and checked with `logcheck8.py` and `notice_check.py` (the scripts of the earlier Parts' appendices, unchanged). Each ended `Build completed successfully (18646 jobs).` and has no `declaration uses 'sorry'`, no `error:` and no unexpected message on a PR file. The only other PR-file messages are the two standard-axiom `info` lines of `PosetPairShuffle.lean` and the module-system notice on exactly the 32 PR modules that import Mathlib directly (`notice: 32; direct Mathlib importers: 32; equal: True`), one more than in Part XII because `ACPP/Hyperbolic.lean` imports Mathlib.
+
+The run for the push to the PR branch and the pull-request run compiled all 60 modules and replayed none (`built: 60; replayed: 0; no line: 0`). The run for the push to the WIP branch, which completed in two minutes, restored a Lake cache: it compiled the three modules whose sources had changed (`ACPP.Hyperbolic`, `ACPP.MixedVolume`, `Main`), replayed 30 from the cache and listed no line for 27 (`built: 3; replayed: 30; no line: 27`). Its success alone would therefore not have shown that the other 57 modules still compile; the other two runs do, and the fresh build and replay of §XIII.4 are a third complete pass. The earlier tranches recorded runs that "replayed none from cache"; the cache behaviour of the workflow is not something this lane changed (no workflow file differs from `8dbe8d2a6`).
+
+## XIII.9 Mathlib
+
+The pinned Mathlib is unchanged. Its full source at commit `56a005855ea17e0b0958f73ec801ae140b0a1679` was read from GitHub (the tree lists 10,748 entries; 8,624 files end in `.lean`). Over it, `grep -rli "perron"` finds six files: `CategoryTheory/MarkovCategory/Positive.lean` and `Probability/Kernel/Deterministic.lean`, which cite "Moss and Perrone"; `Analysis/BoxIntegral/Basic.lean`, `Integrability.lean` and `Partition/Filter.lean`, which cite the Perron integral; and `LinearAlgebra/Matrix/Irreducible/Defs.lean`, whose keyword list ends "perron-frobenius". None of them states the theorem, and no file is named for it. So the two facts of §XIII.2 are proved in `Hyperbolic.lean`.
+
+What the new module takes from Mathlib is in two files. From `Analysis/Matrix/Spectrum.lean`: `Matrix.IsHermitian.eigenvalues`, `eigenvectorBasis`, `mulVec_eigenvectorBasis`, `eigenvectorUnitary` and its lemma `eigenvectorUnitary_apply`, and `Unitary.mem_iff` for the orthogonality of the eigenvectors. From `LinearAlgebra/Matrix/Irreducible/Defs.lean`: `Matrix.IsIrreducible`, `isIrreducible_iff_exists_pow_pos` and `pow_apply_nonneg`. Mathlib still has no mixed volumes, no Alexandrov–Fenchel inequality and no normal fans (§§VII.9, XII.9).
+
+The oleans compiled against are those of the earlier lanes' package directory (`LEAN_PATH` above). Each olean header carries `4.35.0` and the toolchain's commit `eb6cafb7…`, the commit that `lean --version` prints, not a Mathlib revision. That these oleans are those of the pinned commit is witnessed by the API: every lemma used from the two files above is present in them exactly as in the sources read at that commit, and CI, which resolves `lake-manifest.json`, compiled `Hyperbolic.lean` against the same API (§XIII.8).
+
+## XIII.10 Paper and `CONTENTS.md`
+
+Section 18 now includes homogeneity (Lemma 18.13), the normalization to volume one (Lemma 18.15, Definition 18.14) and the equivalence with the centered hypothesis (Corollary 18.16), with the precise remaining gap in Remark 18.17. Section 19 is new: hyperbolic matrices, the three conditions of [CP22, Lemma 3.5] and [SvH19, Lemma 2.9] (Theorem 19.2), the induction step (Theorem 19.3), the Perron–Frobenius facts (Theorem 19.4), the check, and a statement that none of it is applied to mixed volumes. The abstract, the list of results, "What Lean proves", the Lean tables and "What is not claimed" say that the margin is conditional on the unit-volume hypothesis and that Section 19 is used on no route to it. The bibliography is unchanged ([CP], [SvH19]). `CONTENTS.md` names `mixedVolume_smul`, `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`, the equivalence and the new conditional headline, and the hyperbolic-matrix declarations.
+
+Built offline with Tectonic 0.17.0, the binary of the codex runtime, whose bundle cache (46 MB, 409 files) was copied unchanged into the lane's cache directory because the sandbox exposes a different `XDG_CACHE_HOME`:
+
+```
+$ SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs paper.tex
+```
+
+Exit 0, 39 pages. Before the paper was changed, the committed `paper.tex` of `8dbe8d2a6` was rebuilt this way and `cmp` found the PDF byte-identical to the committed one (SHA-256 `d00de522…`). Early revisions of the new text had underfull and overfull lines around the long Lean names and one display, and the table of Section 18 grew too tall for a page; the long names were moved to line starts or to displays, the table was split, and the sixth table uses a wider second column. The final output has no `LaTeX Warning`, underfull or overfull box. A second build in a separate directory produced a byte-identical PDF (`cmp -s` exit 0). `paper.tex` SHA-256 `e1e145d024dc18c233af0146a397f841747aca78a3d57cc0e3b0464fbd51b511`; `paper.pdf` SHA-256 `c7440bd98b2226fa31acb2bf0f8d118a852377eddb9da0c2ab5c97c71bae2823`. The source is ASCII.
+
+Pages 1, 4, 28, 32, 36 and 37 were rendered at 70 dpi and read. The abstract (p. 1) and "What Lean proves" (p. 4) say that Section 19 is not connected to mixed volumes; Lemmas 18.13–18.15 and Corollary 18.16 are on p. 28, the end of Section 19 and "What is not claimed" on p. 32, and the two Lean tables on pp. 36–37. No text runs into the margins.
+
+`paper_names.py` generated 278 checks (`Paper318m.lean`, SHA-256 `b273dbf775071aaaa40710f75da35e86aaed4eb34d7a987d6144badae534a3c9`). Against the fresh oleans, exit 0 (1.47 s, 3,736,872 KB): 276 names report only `propext`, `Classical.choice` and `Quot.sound`, while `Imposed`, `F_four` report no axioms. Output SHA-256 `c053ff36e211587326a54f5d6823e27821c65d15974cc8845a08a06ee7b045dd`. The paper's two Mathlib names outside the namespace, `Matrix.IsIrreducible` and `Matrix.isIrreducible_iff_exists_pow_pos`, are set in `\texttt`, not `\lean`, so that they are not resolved in `PosetSharedMiddle`.
+
+## XIII.11 The exact remaining gap
+
+The sufficient hypothesis is now `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`: for every `n ≥ 1`, all strongly isomorphic polytopes `K, L ⊆ ℝⁿ` with `0 ∈ interior K`, `0 ∈ interior L`, `vol(K) = 1` and `vol(L) = 1`, and every `2 ≤ i` with `2i ≤ n`,
+
+```
+mixedVolume K L (i-1) * mixedVolume K L (i+1) ≤ mixedVolume K L i ^ 2.
+```
+
+This is a strict restriction of Part XII's `AlexandrovFenchelMixedVolumeInnerLowerCentered`: it adds that both polytopes have volume one. Lean proves both implications, by scaling each polytope to volume one and using homogeneity of mixed volumes, of polytopes, of interiors and of strong isomorphism. Thus no inner-index assertion is lost, while the remaining geometric instances are explicitly fewer. The normalization is a reduction of this formalization, not a step of [CP22].
+
+The hypothesis was not discharged in this tranche. What would discharge it is the proof of [CP22, §6.4–6.5] for two bodies, and its parts are these:
+
+- the mixed volume matrix of the polytopes of an a-type ([CP22, §6.3]), through the support vectors, the angles between facet normals and the mixed volumes of the ridges ([CP22, Lemmas 6.4–6.9]);
+- its inheritance and pullback properties ([CP22, Lemmas 6.10, 6.11, 6.14]), which need the facet formula ([CP22, Lemma 6.8]) and the perturbation of support vectors of [CP22, Lemma 6.4] to reach all vectors;
+- the positivity of its associated vector and matrix ([CP22, Lemma 6.13]), which uses the positivity of mixed volumes ([CP22, Lemma 6.3]) and hence their monotonicity;
+- the irreducibility of its facet graph ([CP22, Lemma 6.12]);
+- the case `m = 2` ([CP22, Lemma 6.17]), which is (NDC) for polygons from the Brunn–Minkowski inequality in the plane;
+- the passage from simple to general strongly isomorphic polytopes by a perturbation and a limit, of which [CP22] writes "We omit the details."
+
+Of these, the engine into which the first four feed is now formalized: the local–global principle for hyperbolic matrices and its lemma, with the Perron–Frobenius facts. None of the geometric parts is. The earlier planar Brunn–Minkowski inequality and Minkowski's quadratic inequality remain proved; by [SvH19, §1] that route "only yields special cases of Theorem 1.1 in higher dimension". So no further Alexandrov–Fenchel case is proved in this tranche, and the verdict is PARTIAL, with a strictly smaller explicit hypothesis.
+
+Compared with §XII.11:
+
+- `Headline` is now proved from `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` (`headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume`). The earlier forms remain proved, with the same statements: `headline_of_alexandrovFenchelMixedVolumeInnerLowerCentered`, `headline_of_alexandrovFenchelMixedVolumeInnerLower`, `headline_of_alexandrovFenchelMixedVolumeInner`, `headline_of_alexandrovFenchelStronglyIsomorphicInner`, `headline_of_alexandrovFenchelStronglyIsomorphic`, `headline_of_alexandrovFenchel`, `headline_of_logConcave`, `headline_of_kahnLinial_logConcave`, `headline_of_kahnLinial_packing_logConcave`, `headline_of_kahnLinial_packing_caseB`, `headline_of_bft` and `headline_of_cited`.
+- `ACPP/Hyperbolic.lean` is new and is on no route to `Headline`. It is a prerequisite of the remaining geometric work, not a reduction of it.
+
+## XIII.12 Files changed by this lane
+
+- `lean/MathProofs/PosetSharedMiddle/ACPP/Hyperbolic.lean` (new): `bform`, `IsHyperbolic`, the three equivalent conditions, the Rayleigh identity, `nonpos_of_orthogonal`, the Perron–Frobenius facts, `normalized`, the inequality (3.3), the induction step in three forms, and the check.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/MixedVolume.lean`: scaling, homogeneity, the normalization to volume one, the unit-volume hypothesis and both implications.
+- `lean/MathProofs/PosetSharedMiddle/Main.lean`: the import of `ACPP/Hyperbolic.lean`, `headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume` and updated documentation.
+- `lean/docs/poset-shared-middle-budget.md`, `preprints/poset-shared-middle-budget/paper.tex` and `paper.pdf`, and `CONTENTS.md`.
+- `VERIFY-318.md`: this Part XIII, its verdict-history row and the Part XII supersession note.
+
+The scratch scripts are the tranche-13 versions of those of Part XII, in `$S`: `fresh-build.sh`, `leanchecker-all.sh`, `audit.sh`, `clash.sh`, `paper-check.sh` and `run13.sh`, with fresh output and log paths, and one change. `run13.sh` waits for "an actual Lean, Lake or leanchecker process": its pattern is anchored at the start of the command line, because the shared lane's shell commands quote these tools in their text, which the pattern of Part XII matched and which kept this lane waiting after the shared build had ended. The module list gains `ACPP/Hyperbolic.lean` before `Main.lean`; all other checks are unchanged.
+
+## Appendix AJ: `Audit318m.lean` (SHA-256 `55fca79d31288a4f6511b44b60326f766cfe51cee5f3cda562a0b1ba1711916f`)
+
+`Audit318m.lean` is `Audit318l.lean` (Appendix AH) with exactly the following additions at its end, after a blank line and the comment line `-- Part XIII: 57 new declarations`. In this order:
+
+```lean
+#print axioms alexandrovFenchelMixedVolumeInnerLowerCentered_iff_unitVolume
+#print axioms alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume
+#print axioms AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume
+#print axioms AlexandrovFenchelMixedVolumeInnerLowerUnitVolume
+#print axioms bform
+#print axioms bform_add_left
+#print axioms bform_add_right
+#print axioms bform_apply
+#print axioms bform_comm
+#print axioms bform_mulVec_self
+#print axioms bform_one
+#print axioms bform_onesTwo
+#print axioms bform_pullback
+#print axioms bform_smul_left
+#print axioms bform_smul_right
+#print axioms bform_sub_left
+#print axioms bform_sub_right
+#print axioms bochner_of_inh_pull
+#print axioms complement_of_eigenvectors_parallel
+#print axioms dotProduct_pos_of_ne_zero
+#print axioms eigenvalue_le_one_of_irreducible
+#print axioms eq_smul_of_eigenvalue_one
+#print axioms exists_unitVolume_smul
+#print axioms false_of_nonneg_eigenvector_zero_coord
+#print axioms headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume
+#print axioms IsHyperbolic
+#print axioms IsHyperbolic.eigenvectors_parallel
+#print axioms isHyperbolic_iff_complement
+#print axioms isHyperbolic_iff_eigenvectors_parallel
+#print axioms isHyperbolic_of_complement
+#print axioms isHyperbolic_of_inh_pull
+#print axioms isHyperbolic_of_inh_pull_irreducible
+#print axioms isHyperbolic_of_localGlobal
+#print axioms isHyperbolic_of_nonpos
+#print axioms isHyperbolic_onesTwo
+#print axioms IsHyperbolic.pullback
+#print axioms IsPolytope.smul
+#print axioms mixedVolume_smul
+#print axioms mulVec_eq_sum_smul
+#print axioms nonpos_of_orthogonal
+#print axioms normalized
+#print axioms normalized_apply
+#print axioms normalized_mulVec
+#print axioms normalized_mulVec_self
+#print axioms normalized_onesTwo
+#print axioms onesTwo
+#print axioms onesTwo_apply
+#print axioms onesTwo_bform
+#print axioms onesTwo_mulVec
+#print axioms onesTwo_transpose
+#print axioms rayleigh_identity
+#print axioms shift_mulVec
+#print axioms shift_mulVec_one
+#print axioms StronglyIsomorphic.smul
+#print axioms symmetric_eigvec_ne_zero
+#print axioms symmetric_eigvec_orthonormal
+#print axioms zero_mem_interior_smul
+```
+
+then `#check @` for the 52 of these that are theorems (all but the definitions `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`, `bform`, `IsHyperbolic`, `normalized` and `onesTwo`), in the same order, then `#print` for those five definitions. The resulting 409-line file has the SHA-256 in the heading and produces the output of §XIII.5. This explicit delta avoids duplicating the 293 lines of Appendix AH while making the driver exactly reproducible.
+
+## Appendix AK: `Neg318m.lean` (SHA-256 `4670ed3fafd385469d0d641f31ad58330c242c9bcea0543f6911741ecbbd3586`)
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open PosetSharedMiddle
+axiom neg_alexandrovFenchelMVInnerLowerUnitVolume : AlexandrovFenchelMixedVolumeInnerLowerUnitVolume
+theorem neg_headline : Headline :=
+  headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume neg_alexandrovFenchelMVInnerLowerUnitVolume
+theorem neg_sorryAlexandrovFenchelMVInnerLowerUnitVolume : AlexandrovFenchelMixedVolumeInnerLowerUnitVolume := sorry
+theorem neg_headline_sorry : Headline :=
+  headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume neg_sorryAlexandrovFenchelMVInnerLowerUnitVolume
+#print axioms neg_headline
+#print axioms neg_headline_sorry
+#print axioms headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume
 ```
