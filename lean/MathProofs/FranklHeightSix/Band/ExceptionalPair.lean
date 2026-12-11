@@ -37,6 +37,9 @@ inside `E` (size `d`).
   staircase member, `G` misses at most `κ` points of `B`, where `|U \ C_a| ≤ κ` for `a ∈ B`; such
   per-member bounds give `(b - κ)` times the members not inside `E` below their total frequency
   outside `E`.
+* **Traces through a realization** (`LargeCross.trace_le_two`): if `E = X₀ ∪ Y₀` with `X₀ ∈ F10`,
+  `Y₀ ∈ F01`, a member `G ∈ F00` not inside `E` misses at most two points of `B`, since
+  `(G ∪ X₀) ∪ Y₀` is a cross union other than `E`.
 
 With `F11 = S ∪ {E}` (`ExceptionalPair`):
 
@@ -634,6 +637,28 @@ theorem split (hc : LargeCross F x y E k) (hF : IsMinimum 6 F) {X₀ : Finset α
     obtain ⟨hzU, hzC⟩ := mem_sdiff.1 hz
     by_contra hza
     exact hzC (hatt a ha z hzU fun e => hza (mem_singleton.2 e))
+
+/-! ### Traces through a realization -/
+
+/-- **Traces through a realization**: if `E = X₀ ∪ Y₀` with `X₀ ∈ F10` and `Y₀ ∈ F01`, a member
+`G ∈ F00` not inside `E` misses at most two points outside `E`, since `(G ∪ X₀) ∪ Y₀ = G ∪ E` is
+a cross union other than `E`. -/
+theorem trace_le_two (hc : LargeCross F x y E k) (hF : IsMinimum h F) {X₀ Y₀ : Finset α}
+    (hX₀ : X₀ ∈ F₁₀) (hY₀ : Y₀ ∈ F₀₁) (hE : X₀ ∪ Y₀ = E) {G : Finset α} (hG : G ∈ F₀₀)
+    (hGE : ¬ G ⊆ E) : ((ground F \ E) \ G).card ≤ 2 := by
+  obtain ⟨hX₀F, hxX₀, hyX₀⟩ := mem_filter.1 hX₀
+  obtain ⟨hGF, -, hyG⟩ := mem_filter.1 hG
+  have hGX : G ∪ X₀ ∈ F₁₀ := mem_filter.2 ⟨hF.counterexample.closed _ hGF _ hX₀F,
+    mem_union_right _ hxX₀, by rw [mem_union, not_or]; exact ⟨hyG, hyX₀⟩⟩
+  have hne : G ∪ X₀ ∪ Y₀ ≠ E := fun heq =>
+    hGE fun z hz => heq ▸ mem_union_left _ (mem_union_left _ hz)
+  refine le_trans (card_le_card fun z hz => ?_) (hc.small _ hGX Y₀ hY₀ hne)
+  obtain ⟨hzBE, hzG⟩ := mem_sdiff.1 hz
+  obtain ⟨hzU, hzE⟩ := mem_sdiff.1 hzBE
+  rw [← hE, mem_union, not_or] at hzE
+  refine mem_filter.2 ⟨hzU, ?_, hzE.2⟩
+  rw [mem_union, not_or]
+  exact ⟨hzG, hzE.1⟩
 
 end LargeCross
 

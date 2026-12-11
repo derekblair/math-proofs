@@ -15,7 +15,8 @@ So deleting them changes neither the miss counts nor `f00` at any coordinate tha
 `avg_sum` is the averaging step used throughout. If `f(z) + r ≤ e(z) + a_z + b_z` whenever
 `f(z) > 0`, where `a_z, b_z` count the members of two families of size `r` that miss `z`, then
 `r ∑ f ≤ ∑_{(X,Y)} |V \ (X ∪ Y)| + r ∑ e`. With a per-pair bound `c` it gives
-`∑ f ≤ c r + ∑ e` (`avg_bound`).
+`∑ f ≤ c r + ∑ e` (`avg_bound`). If moreover `f(z) ≤ a_z` and `f(z) ≤ b_z` (*caps*), then
+`(a_z - f(z))(b_z - f(z)) ≥ 0` gives `r ∑ f ≤ ∑_{(X,Y)} |V \ (X ∪ Y)| + ∑ f e` (`avg_sum_caps`).
 -/
 
 namespace FranklHeightSix
@@ -65,6 +66,34 @@ theorem avg_sum {V : Finset α} {P Q : Finset (Finset α)} {r : ℕ} (f e : α �
     · exact mul_le_of_cells' (hpt z hzV hpos) (hPr ▸ card_filter_le _ _)
         (hQr ▸ card_filter_le _ _)
   rw [← sum_mul_avoid_eq, mul_sum, mul_sum, ← sum_add_distrib]
+  exact sum_le_sum hz
+
+/-- `f r ≤ a b + f e` from `f + r ≤ e + a + b` with `f ≤ a` and `f ≤ b` (`(a - f)(b - f) ≥ 0`). -/
+theorem mul_le_of_caps {r f e a b : ℕ} (h : f + r ≤ e + a + b) (ha : f ≤ a) (hb : f ≤ b) :
+    f * r ≤ a * b + f * e := by
+  obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le ha
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hb
+  have := Nat.mul_le_mul_left f h
+  nlinarith [Nat.zero_le (s * t)]
+
+/-- **Averaging with caps.** If `f(z) + r ≤ e(z) + a_z + b_z`, `f(z) ≤ a_z` and `f(z) ≤ b_z` at
+every `z ∈ V` with `f(z) > 0`, where `a_z, b_z` count the members of `P`, `Q` missing `z`, then
+`r ∑_V f ≤ ∑_{(X,Y) ∈ P × Q} |V \ (X ∪ Y)| + ∑_V f e`. -/
+theorem avg_sum_caps {V : Finset α} {P Q : Finset (Finset α)} {r : ℕ} (f e : α → ℕ)
+    (hpt : ∀ z ∈ V, 0 < f z →
+      f z + r ≤ e z + (P.filter (z ∉ ·)).card + (Q.filter (z ∉ ·)).card ∧
+        f z ≤ (P.filter (z ∉ ·)).card ∧ f z ≤ (Q.filter (z ∉ ·)).card) :
+    r * ∑ z ∈ V, f z ≤
+      ∑ p ∈ P ×ˢ Q, (V.filter (fun z => z ∉ p.1 ∧ z ∉ p.2)).card + ∑ z ∈ V, f z * e z := by
+  have hz : ∀ z ∈ V, r * f z ≤
+      (P.filter (z ∉ ·)).card * (Q.filter (z ∉ ·)).card + f z * e z := by
+    intro z hzV
+    rcases Nat.eq_zero_or_pos (f z) with h0 | hpos
+    · rw [h0, mul_zero]; exact Nat.zero_le _
+    · obtain ⟨h1, h2, h3⟩ := hpt z hzV hpos
+      rw [mul_comm]
+      exact mul_le_of_caps h1 h2 h3
+  rw [← sum_mul_avoid_eq, mul_sum, ← sum_add_distrib]
   exact sum_le_sum hz
 
 /-- **Averaging with a pair bound.** Under the hypotheses of `avg_sum`, if every pair leaves at most

@@ -28,11 +28,14 @@ Umbrella module for the Lean formalization of PR #138
 * `FranklHeightSix.Floor`: averaging and the floor exclusion `|F| ≥ 4n + 2`.
 * `FranklHeightSix.Vaughan`: the weight of a union-closed family with at most two three-element
   members per point.
-* `FranklHeightSix.Trim`: per-coordinate cell bounds with trimmed fibres; averaging over pairs.
+* `FranklHeightSix.Trim`: per-coordinate cell bounds with trimmed fibres; averaging over pairs,
+  also with caps.
 * `FranklHeightSix.Band.Basic`: the band `|F| = 4n + 2k`, its cells and shared tools.
 * `FranklHeightSix.Band.Regular`: the three cases closed by averaging and low weight.
-* `FranklHeightSix.Band.ExceptionalPair`: one member `E` beside the staircase, for any cell sizes
-  (rectangle, averaging over subfamilies, traces, incidence, projection, height bounds).
+* `FranklHeightSix.Band.ExceptionalPair`: a member `E` that is the only large cross union
+  (`LargeCross`: rectangle, averaging over subfamilies, projection, height bounds, traces), and
+  one member `E` beside the staircase (`ExceptionalPair`: deficit cancellation, principal
+  complements, incidence), for any cell sizes.
 * `FranklHeightSix.Band.Exceptional`: the exceptional case `N10 = N01 = n + k`, `N00 = n`
   (averaged sums, a member of `F10` inside `E`, quotas) and its integer facts
   `ExceptionalBounds`.
@@ -40,6 +43,10 @@ Umbrella module for the Lean formalization of PR #138
   of the bands `k = 3, 4` (`N10 = n + k`, `N01 = n + k - 1`, `N00 = n + 1`), with two trims, for
   `n ≥ 13` and at most two three-element members per point; so a critical pair with `N11 ≤ n` has
   `N11 + N00 ≤ 2n` (`CriticalPair.card_add_le_of_le`).
+* `FranklHeightSix.Band.TwoZero.Scalar`, `FranklHeightSix.Band.TwoZero`: the case `(p, q) = (2, 0)`
+  (`N10 = N01 = n + k - 1`, `N00 = n + 1`, two members besides the staircase containing `x` and
+  `y`) with the local caps: averaging with the caps shows that some cross union is large, and,
+  for `k = 3, 4` and `n ≥ 13`, that not only one is (`TwoZero.two_large`).
 * `FranklHeightSix.ThirdBand.Scalar`, `FranklHeightSix.ThirdBand`: the third band (`k = 1`),
   `|F| ≥ 4n + 4`.
 * `FranklHeightSix.FourthBand.Scalar`, `FranklHeightSix.FourthBand`: the fourth band (`k = 2`),
@@ -49,9 +56,16 @@ Umbrella module for the Lean formalization of PR #138
 * `FranklHeightSix.SixthBand.Scalar`, `FranklHeightSix.SixthBand`: the sixth band (`k = 4`), for
   `n ≥ 13`, except the critical pairs with `N11 ≥ n`; given at most two three-element members per
   point, except only those with `N11 + N00 > 2n`.
+* `FranklHeightSix.LastBands`: in the bands `k = 3, 4` on `n ≥ 13` points with at most two
+  three-element members per point, every critical pair has `N11 > n`
+  (`CriticalPair.ground_lt_both`); the local caps (`IsMinimum.freq_avoid_lt`); so every critical
+  pair is in the case `(2, 0)` and has two large cross unions
+  (`CriticalPair.two_large_crosses`).
 * `FranklHeightSix.Main`: `tian_bound`, `floor_bound`, `third_band_bound`, `fourth_band_bound`,
   `fifth_band_bound`, and the reductions of `Headline` to the unformalized cases:
   `headline_of_bandRests` (to `FifthBandRest` and `SixthBandRest`), `headline_of_bandRest`
-  (with `VaughanThree`, to `BandRest 3` and `BandRest 4`) and `headline_of_atMostOneExtra` (with
-  `VaughanThree`, to `AtMostOneExtra 3` and `AtMostOneExtra 4`, the case `(2, 0)`).
+  (with `VaughanThree`, to `BandRest 3` and `BandRest 4`), `headline_of_atMostOneExtra` (with
+  `VaughanThree`, to `AtMostOneExtra 3` and `AtMostOneExtra 4`, the case `(2, 0)`) and
+  `headline_of_twoLargeCrossRest` (with `VaughanThree`, to `TwoLargeCrossRest 3` and
+  `TwoLargeCrossRest 4`, the case `(2, 0)` with two large cross unions).
 -/
