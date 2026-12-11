@@ -1,5 +1,12 @@
 # PR #138: verification receipt
 
+> **Tranche 5 (math-formalize5-138, §22).** The verdict is still **PARTIAL**, with a smaller gap.
+> Lean now excludes nested gaps of at least five between the two extra members, without weighted
+> pairing or finite checks. Every remaining pair is incomparable or has nested gap at most four.
+> The headline follows from `HeightFive`, `FranklTwelve`, `VaughanThree`,
+> `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4`
+> (`headline_of_residualLargeCrossRest`).
+>
 > **Tranche 4 (math-formalize4-138, §21).** The verdict is still **PARTIAL**, with a smaller gap.
 > Lean now excludes the case `(p, q) = (2, 0)` with at most one large cross union in each of the
 > last two bands, without the dossier's finite checks. The headline follows from `HeightFive`,
@@ -2587,3 +2594,316 @@ c112f70792f372c26dcbc115a9fc987d784432c37741ae9c00001cb349612bf8  lean/MathProof
 | `leanchecker` replay | 30 of 30 modules exit 0 (§21.6) |
 | Paper PDF present, claiming exactly what Lean proves | Yes. `paper.pdf`, 28 pages, built twice identically from `paper.tex`; names and mathematical claims checked (§21.8). |
 | CI | Success on the paper commit, push and pull request (§21.7) |
+
+
+## 22. Tranche 5: nested gaps of at least five (math-formalize5-138)
+
+**Verdict: PARTIAL (headline).** `FranklHeightSix.Headline` (`|F| ≥ 4n + 10`) is still not
+proved. This tranche excludes nested gaps of at least five between the two extra members of a
+`TwoZero` pair, without weighted pairing or finite checks. With standard axioms only, Lean now
+also proves:
+- **If `E' ⊂ E` and the smaller member `E'` is realized as a large cross union, then
+  `|E \ E'| ≤ 4`** (`TwoZero.nested_gap_five_absurd`).
+- **Every `TwoZero` pair is incomparable or has nested gap at most four**
+  (`TwoZero.nestedGapSmall`, with the side condition `TwoZero.NestedGapSmall`).
+- **`HeightFive → FranklTwelve → VaughanThree → ResidualLargeCrossRest 3 →
+  ResidualLargeCrossRest 4 → Headline`** (`headline_of_residualLargeCrossRest`).
+- **`TwoLargeCrossRest k ↔ ResidualLargeCrossRest k`** for `k = 3, 4`, given `FranklTwelve` and
+  `VaughanThree` (`twoLargeCrossRest_iff_residualLargeCrossRest`). The forward implication needs
+  only `FranklTwelve` (`residualLargeCrossRest_of_twoLargeCrossRest`).
+
+**Exact remaining gap: `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4`.** These are the
+incomparable and small-gap configurations of the fifth and sixth bands. The dossier argues them in
+`INCOMPARABLE.md`, `ASYMPTOTIC.md`, `FINITE-METHOD.md`, `NESTED-BOTH.md`,
+`S5-INCOMPARABLE.md` and `S5-NESTED-AND-ONE.md`, with exact censuses; those arguments are not
+formalized here. Audit gap G1 is in the nested small-gap configuration and remains open. The three
+published inputs remain hypotheses, and the headline itself remains unproved.
+
+The verified Lean head is **`eebc15f6d`**. The paper commit **`78fc7442e`** has a byte-identical
+Lean tree (`git diff --quiet eebc15f6d 78fc7442e -- lean/MathProofs/FranklHeightSix lean/MathProofs/FranklHeightSix.lean` exits 0). The verified Lean commit adds
+`Band/NestedGap.lean`, `Band/NestedGap/Scalar.lean` and the residual reduction, and updates the
+umbrella and scope documentation.
+
+### 22.1 Dossier transcription and statement identity
+
+The dossier was unchanged from the audited PR source:
+`git diff --quiet 3b516ac15 78fc7442e -- research/dossiers/frankl-height-six-near-floor` exits 0.
+The resumed lane read `INCOMPARABLE.md`, `ASYMPTOTIC.md`, `FINITE-METHOD.md`, `NESTED-BOTH.md`,
+`S5-INCOMPARABLE.md` and `S5-NESTED-AND-ONE.md` against the remaining configurations.
+
+For the nested gap `Q = E \ E'`, every active row `A` (one not contained in `E'`) makes `E' ∪ A`
+either the other extra member `E` or a staircase member. In the first case it contains every gap
+point; in the second it misses at most two, by the cross-complement bound. Each gap point has
+three-cell frequency at most `r + 3` (`BandPair.point` and `stair_subset_both`). Double counting
+therefore gives `(K - 2)(A + B + C) ≤ K(r + 3)` for `K = |Q|`.
+
+The nested chain `E' ⊂ E ⊂ C_a ⊂ U` gives height two below `E'`, hence `d ≤ 1` and
+`u + v + l ≤ n` (`heightLE_of_nested`, `card_D00_nested_le_one`, `sides_of_nested`). Since the
+`00` cell has `n + 1` rows and each original single cell has `r = n + k - 1` rows, the active count
+is at least `2r + 1 + l - d ≥ 2r + 3`. This contradicts `K ≥ 5` for every `n ≥ 13` and `k = 3, 4`
+(`nested_gap_arith`). The dossier instead retains at least `⌈K/2⌉ ≥ 3` weighted points by removing
+the lower coordinates of attached pairs. The Lean proof uses all `K` points and no weighted pairing,
+no Vaughan weight bound in this step and no finite check.
+
+The type-dump comparison against the verified tranche-4 dump found **1,157 identical old constants,
+39 new constants and no removed or changed constants**. In particular all previous endpoints and
+hypothesis definitions are unchanged, including `Headline`, `HeightFive`, `FranklTwelve`,
+`VaughanThree`, `BandRest`, `AtMostOneExtra` and `TwoLargeCrossRest`.
+
+### 22.2 Commands and exit codes
+
+Here `$SP` is `/tmp/math-verify-138-kimi/t5`, `$TOOLS` is the earlier `scratchpad/tools`, and `$OUT`
+is `$SP/build`, which did not exist before the fresh build.
+
+| Check | Command | Exit |
+|---|---|---|
+| Export | `git archive eebc15f6d lean/MathProofs/FranklHeightSix lean/MathProofs/FranklHeightSix.lean \| tar -x -C $SP/tree` | 0 |
+| Fresh build | `python3 -I $TOOLS/fresh_build.py $SP/tree/lean $OUT` | 0 for each of 33 files; final status 0 |
+| Axioms | `$TOOLS/run_lean.sh $OUT $SP/Axioms.lean` | 0 |
+| `leanchecker` | `python3 -I $TOOLS/leanchecker_all.py $SP/tree/lean $OUT` | 0 for each of 32 modules; final status 0 |
+| Type dump | `DUMP_OUT=$SP/dump.tsv $TOOLS/run_lean.sh $OUT $TOOLS/Dump.lean` | 0 (1,196 constants) |
+| Statement comparison | Python comparison of `$SP/dump.tsv` with the tranche-4 dump | 0 differences among old constants |
+| Forbidden tokens | the scan of §18.4 on the exported tree | 1 (no match) |
+| Dossier | `git diff --quiet 3b516ac15 78fc7442e -- research/dossiers/frankl-height-six-near-floor` | 0 |
+| Lean tree | `git diff --quiet eebc15f6d 78fc7442e -- lean/MathProofs/FranklHeightSix lean/MathProofs/FranklHeightSix.lean` | 0 |
+| Paper names | `python3 -I $TOOLS/namecheck.py paper.tex $SP/dump.tsv` | 0 |
+| Paper | the Tectonic command of §15, twice into `$SP/paper1` and `$SP/paper2`, then `cmp` | 0, 0, 0 |
+| PDF structure | `qpdf --check $SP/paper1/paper.pdf` | 0 |
+| PDF rendering | `pdftoppm -png -r 80 $SP/paper1/paper.pdf $SP/pages-final2/p` | 0 (29 pages) |
+| CI | `gh run watch <run> --exit-status`, for each run of §22.7 | 0, 0, 0, 0 |
+
+All Lean steps used the shared lock `/home/derekblair/projects/math/math-proofs/.git/lean-build.lock`.
+There was more than 100 GB free throughout. The build used pinned Lean 4.35.0 and the read-only
+Mathlib `56a00585` oleans, as in §5.
+
+### 22.3 Fresh build
+
+The source was the commit export of §22.2. Every module was compiled into the empty `$OUT`, one at
+a time in import order, with `lean -DwarningAsError=true` and `MemoryMax=16G`. No module printed
+any message. The script ended with `FRESH_BUILD_STATUS=0`.
+
+| Module (`lean/MathProofs/…`) | Lines | Exit | Wall time (s) | Max RSS (MiB) |
+|---|---:|---:|---:|---:|
+| `FranklHeightSix/Band/TwoZero/Scalar.lean` | 203 | 0 | 4.4 | 1846 |
+| `FranklHeightSix/Band/NestedGap/Scalar.lean` | 39 | 0 | 1.2 | 1760 |
+| `FranklHeightSix/Basic.lean` | 160 | 0 | 0.6 | 1734 |
+| `FranklHeightSix/Height.lean` | 231 | 0 | 0.6 | 1752 |
+| `FranklHeightSix/Deletion.lean` | 100 | 0 | 0.6 | 1722 |
+| `FranklHeightSix/Small.lean` | 158 | 0 | 0.6 | 1733 |
+| `FranklHeightSix/Minimality.lean` | 234 | 0 | 0.7 | 1760 |
+| `FranklHeightSix/LargeClosure.lean` | 171 | 0 | 0.7 | 1737 |
+| `FranklHeightSix/Staircase.lean` | 231 | 0 | 0.8 | 1758 |
+| `FranklHeightSix/CrossBound.lean` | 232 | 0 | 0.7 | 1757 |
+| `FranklHeightSix/LowWeight.lean` | 141 | 0 | 0.7 | 1760 |
+| `FranklHeightSix/Floor.lean` | 167 | 0 | 0.9 | 1877 |
+| `FranklHeightSix/Trim.lean` | 167 | 0 | 0.8 | 1868 |
+| `FranklHeightSix/Vaughan.lean` | 63 | 0 | 0.7 | 1844 |
+| `FranklHeightSix/Band/Basic.lean` | 300 | 0 | 1.0 | 1875 |
+| `FranklHeightSix/Band/ExceptionalPair.lean` | 810 | 0 | 1.6 | 1933 |
+| `FranklHeightSix/Band/TwoZero.lean` | 413 | 0 | 1.4 | 1910 |
+| `FranklHeightSix/Band/NestedGap.lean` | 379 | 0 | 1.0 | 1901 |
+| `FranklHeightSix/Band/OneOne/Scalar.lean` | 275 | 0 | 2.2 | 1896 |
+| `FranklHeightSix/Band/OneOne.lean` | 418 | 0 | 1.7 | 1949 |
+| `FranklHeightSix/FourthBand/Scalar.lean` | 182 | 0 | 2.6 | 1836 |
+| `FranklHeightSix/FifthBand/Scalar.lean` | 128 | 0 | 2.5 | 1803 |
+| `FranklHeightSix/Band/Exceptional.lean` | 299 | 0 | 1.2 | 1904 |
+| `FranklHeightSix/Band/Regular.lean` | 255 | 0 | 1.2 | 1924 |
+| `FranklHeightSix/ThirdBand/Scalar.lean` | 100 | 0 | 1.2 | 1804 |
+| `FranklHeightSix/ThirdBand.lean` | 62 | 0 | 0.8 | 1873 |
+| `FranklHeightSix/FourthBand.lean` | 61 | 0 | 0.8 | 1874 |
+| `FranklHeightSix/FifthBand.lean` | 98 | 0 | 0.9 | 1885 |
+| `FranklHeightSix/SixthBand/Scalar.lean` | 119 | 0 | 5.1 | 1806 |
+| `FranklHeightSix/SixthBand.lean` | 121 | 0 | 1.0 | 1912 |
+| `FranklHeightSix/LastBands.lean` | 133 | 0 | 1.1 | 1905 |
+| `FranklHeightSix/Main.lean` | 361 | 0 | 0.7 | 1880 |
+| `FranklHeightSix.lean` (umbrella) | 76 | 0 | 0.5 | 1836 |
+| **Total** | **6,887** | | | |
+
+### 22.4 Forbidden tokens and layout
+
+The scan of §18.4 on the exported tree finds no `sorry`, `admit`, `native_decide`, `axiom`,
+`implemented_by`, `extern`, `unsafe`, `maxHeartbeats`, `skipKernelTC` or `decide +kernel`; the scan
+exits 1 (no match). The only `decide` is still the plain finite one at `LowWeight.lean:69`. The only
+`set_option` lines are the nine local `set_option hygiene false in` declarations in
+`Band/ExceptionalPair.lean`. No line is longer than 100 characters, no line has trailing whitespace
+and no file has a tab.
+
+### 22.5 Axioms
+
+The metaprogram enumerated every constant of the 32 modules, including compiler-generated
+auxiliaries, and collected its axioms. It then ran `#print axioms` on 92 main theorems. Every one
+lists exactly the standard three. The program exited 0 and began:
+
+```text
+modules: 32; theorems: 1066; other constants: 130
+axioms used (union, sorted): [Classical.choice, Quot.sound, propext]
+constants with a non-standard axiom: 0 []
+```
+
+The 80 earlier theorem audits are as in §21.5. The 12 new theorem audits are:
+
+```text
+'FranklHeightSix.TwoZero.nested_gap_five_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.TwoZero.nestedGapSmall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.TwoZero.union_eq_nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.TwoZero.heightLE_of_nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.TwoZero.sides_of_nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.TwoZero.card_D00_nested_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.nested_gap_arith' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_residualLargeCrossRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.twoLargeCrossRest_iff_residualLargeCrossRest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FranklHeightSix.residualLargeCrossRest_of_twoLargeCrossRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.twoLargeCrossRest_of_residualLargeCrossRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.atMostOneExtra_of_residualLargeCrossRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+The new headline type and the exact residual hypothesis printed as:
+
+```text
+FranklHeightSix.headline_of_residualLargeCrossRest : FranklHeightSix.HeightFive →
+  FranklHeightSix.FranklTwelve →
+    FranklHeightSix.VaughanThree →
+      FranklHeightSix.ResidualLargeCrossRest 3 → FranklHeightSix.ResidualLargeCrossRest 4 → FranklHeightSix.Headline
+def FranklHeightSix.ResidualLargeCrossRest : ℕ → Prop :=
+fun k =>
+  ∀ (F : Finset (Finset ℕ)),
+    FranklHeightSix.IsMinimum 6 F →
+      ∀ (x y : ℕ),
+        FranklHeightSix.CriticalPair F x y k →
+          ∀ (E E' : Finset ℕ),
+            FranklHeightSix.TwoZero F x y E E' k →
+              FranklHeightSix.TwoZero.NestedGapSmall E E' →
+                {A ∈ F | x ∈ A ∧ y ∈ A}.card ≤ (FranklHeightSix.ground F).card
+```
+
+`ResidualLargeCrossRest` is a definition of a proposition, so it has no `#print axioms` line.
+
+### 22.6 `leanchecker` replay
+
+This uses the setup of §8, one run per module, against the fresh output of §22.3. No run printed
+any output. The script ended with `LEANCHECKER_STATUS=0`.
+
+| Module (`MathProofs.FranklHeightSix.…`) | Exit | Wall time (s) | Max RSS (MiB) |
+|---|---:|---:|---:|
+| `Band.TwoZero.Scalar` | 0 | 1.3 | 1474 |
+| `Band.NestedGap.Scalar` | 0 | 1.1 | 1463 |
+| `Basic` | 0 | 1.0 | 1446 |
+| `Height` | 0 | 1.1 | 1455 |
+| `Deletion` | 0 | 1.0 | 1448 |
+| `Small` | 0 | 1.1 | 1448 |
+| `Minimality` | 0 | 1.1 | 1449 |
+| `LargeClosure` | 0 | 1.0 | 1449 |
+| `Staircase` | 0 | 1.2 | 1453 |
+| `CrossBound` | 0 | 1.1 | 1463 |
+| `LowWeight` | 0 | 1.1 | 1474 |
+| `Floor` | 0 | 1.1 | 1561 |
+| `Trim` | 0 | 1.1 | 1554 |
+| `Vaughan` | 0 | 1.1 | 1556 |
+| `Band.Basic` | 0 | 1.2 | 1557 |
+| `Band.ExceptionalPair` | 0 | 1.2 | 1556 |
+| `Band.TwoZero` | 0 | 1.8 | 2405 |
+| `Band.NestedGap` | 0 | 1.5 | 2087 |
+| `Band.OneOne.Scalar` | 0 | 1.7 | 1467 |
+| `Band.OneOne` | 0 | 2.5 | 3087 |
+| `FourthBand.Scalar` | 0 | 1.3 | 1464 |
+| `FifthBand.Scalar` | 0 | 1.2 | 1468 |
+| `Band.Exceptional` | 0 | 1.3 | 1559 |
+| `Band.Regular` | 0 | 1.5 | 1560 |
+| `ThirdBand.Scalar` | 0 | 1.2 | 1463 |
+| `ThirdBand` | 0 | 1.6 | 2218 |
+| `FourthBand` | 0 | 1.7 | 2466 |
+| `FifthBand` | 0 | 1.7 | 2364 |
+| `SixthBand.Scalar` | 0 | 1.2 | 1469 |
+| `SixthBand` | 0 | 1.8 | 2359 |
+| `LastBands` | 0 | 1.4 | 1574 |
+| `Main` | 0 | 1.1 | 1571 |
+
+### 22.7 CI
+
+`lean/Mathproofs.lean` imports `MathProofs.FranklHeightSix` (line 58), and the umbrella reaches all
+32 modules: the axiom metaprogram imports only the umbrella and enumerates exactly those modules.
+Every CI run is "Lean Action CI".
+
+| Head | Run (push) | Run (pull_request) | Result |
+|---|---|---|---|
+| `eebc15f6d` (verified Lean) | 48748165363 | 48748173881 | success, success |
+| `78fc7442e` (paper and PDF) | 48748636380 | 48748643079 | success, success |
+
+The PR was still open and a draft when these runs started. It was not merged, taken out of draft
+or commented on.
+
+### 22.8 Paper
+
+**Title.** *Minimum height-six Frankl counterexamples: four size bands and a reduction of the last
+two* (draft, 10 December 2026), unchanged. Its source, PDF, README and root `CONTENTS.md` entry
+all describe the same result and gap.
+
+**What changed.** Section 12 adds the nested gap theorem: active rows miss at most two gap points,
+three-cell frequency is at most `r + 3`, the nested height chain gives `d ≤ 1` and
+`u + v + l ≤ n`, and direct double counting excludes gaps of at least five. Section 13 adds
+`ResidualLargeCrossRest`, its equivalence with `TwoLargeCrossRest`, and
+`headline_of_residualLargeCrossRest`. The abstract, status discussion, verification record and
+scope describe the smaller gap. The final headline is still stated but not proved.
+
+**Mathematical review.** The resumed lane checked the proof against `NestedGap.lean`,
+`NestedGap/Scalar.lean`, `Main.lean` and the dossier. The scalar lemma was first compiled
+independently. The active-row count satisfies `A + B + C ≥ 2r + 1 + l - d ≥ 2r + 3`; for `K = j+5`
+the competing polynomial difference is `(j+1)r + 3j - 6 > 0` for `r ≥ 15`. The paper and Lean use
+the same argument and no finite check.
+
+**Name check.** `namecheck.py` extracted 256 distinct `\lean{…}` names and compared them with the
+1,196 constants of the fresh dump, allowing a namespace prefix: 238 match, 14 are not declarations
+(the axiom names, commands, scanned tokens and commit names), and four have no match as expected.
+Those four are `proper_fiber_cap`, a theorem in the dossier's `s4/DeficitTwo.lean`, and the scalar
+parameters `W`, `Wt` and `Wb`.
+
+**Build.** Tectonic 0.17.0, offline with its cached bundle, using the command of §15 and
+`SOURCE_DATE_EPOCH=1796860800`. Two fresh builds produced byte-identical PDFs; both builds and
+`cmp` exited 0. The final log has 0 overfull boxes and 0 undefined references. The only four
+underfull lines are the same four as in §21.8. `qpdf --check` exited 0, and a JSON check found no
+annotation rectangle outside its page.
+
+**PDF.** 29 pages, US letter, PDF 1.5, 249,103 bytes, not encrypted. `pdffonts` lists 22 fonts, all
+embedded. The source is ASCII only. All 29 pages were rendered at 80 dpi and inspected, including
+both status pages and the new proof and reduction sections. There is no clipping, overlap, missing
+glyph or blank page.
+
+**Digests (sha256).**
+
+```text
+f23599b569a1424c07da9985fdfb47cca3c57082f763c2c8b3da78215b24971e  paper.pdf
+481c36556eb4be132b530b208323c5a38763115848b76c9823acc9cafec79ccf  paper.tex
+32ef415c4c78280e3d3853c711c9cf700c3e74f7b69b966d3f40fe4b984b6f43  README.md
+```
+
+### 22.9 Files (sha256)
+
+The Lean proof sources are byte-identical at `eebc15f6d` and `78fc7442e`. New or changed Lean
+and scope files are:
+
+```text
+52cab2abd7d4adbddfd143ad4de4f0a587ad90e7d10c0debb43006c97561ceca  lean/MathProofs/FranklHeightSix/Band/NestedGap.lean
+15bee8675519de50b5d6542c217e8646e3fac1293ce7d17d5fa942b1e29d3cea  lean/MathProofs/FranklHeightSix/Band/NestedGap/Scalar.lean
+bffb0d91e8c651ce54e57743a0d9690ec2488328f3176b417ecc45ecd4c06642  lean/MathProofs/FranklHeightSix/Band/TwoZero.lean
+86ffb57903965173630ea633ab89f784b5017dee8360b6a191d784506ce88cc1  lean/MathProofs/FranklHeightSix/Main.lean
+bbc3a7205687671dde32724c323a9e4126e4526385aff04f1626546cff48ea09  lean/MathProofs/FranklHeightSix.lean
+4c3fcd09839cd6e8c8638cc951a05e5fe2859308bfa4880b40441a5c2a9738db  lean/docs/frankl-height-six-near-floor.md
+26effa191b9074f363e4a07e6df2efe938b87b2e9b73efaf965155bd6c03b2ac  CONTENTS.md
+```
+
+The other Lean files retain their §21.9 digests.
+
+### 22.10 Bar
+
+| Bar item | Result |
+|---|---|
+| `Headline` proved modulo only the PR-carried named hypotheses | **Not met.** It is proved from `HeightFive`, `FranklTwelve` and `VaughanThree`, plus `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4`, which remain the exact gap. |
+| `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4` discharged | **Not met.** Nested gaps of at least five are discharged. The remaining configurations are incomparable or nested with gap at most four. Given `FranklTwelve` and `VaughanThree`, the residual and previous gaps are equivalent. |
+| Fresh build | 33 of 33 files exit 0, with warnings as errors and no messages (§22.3) |
+| No `sorry`, `admit` or `native_decide` | None (§22.4) |
+| `#print axioms`: standard only | Yes. 1,066 theorems and 130 other constants use only `propext`, `Classical.choice` and `Quot.sound`; all 92 printed theorem audits agree (§22.5). |
+| `leanchecker` replay | 32 of 32 modules exit 0 (§22.6) |
+| Paper PDF present, claiming exactly what Lean proves | Yes. `paper.pdf`, 29 pages, built twice identically from `paper.tex`; names and mathematical claims checked (§22.8). |
+| CI | Success on the verified Lean and paper commits, push and pull request (§22.7) |
