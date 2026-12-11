@@ -33,15 +33,18 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   (`SingleHub44.false_of_44`). `ChartTree`, `Climb`, `RootedTree` and `SingleHubTree` supply the
   shared tree argument; `SingleHub44.Cases`, `CaseAC`, `CaseCs`, `CaseCn` and `CaseFolds` are the
   case analysis, with generated certificates in `SingleHub44.Chart*`.
+* `DiameterFour.SingleHub43`: one hub of eccentricity four at order `43` forces a `C₄` or a `C₈`
+  (`SingleHub43.false_of_43`). Three folds are excluded; one horizontal edge and one fold give 54
+  labelled charts, with all 3,006 placement-and-degree rows in `SingleHub43.Chart*`.
 * `DiameterFour.Statements`: the three headline theorems, Ducoffe–Dumitru Theorem 5.1 (1) and
   (3) and their restrictions to the three profiles, the finite-order gap cases and their residual
-  parts, including `SingleHubResidualGap43` and `TwoDegreeFourResidualGap42`.
+  parts, including `SingleHubResidualGap42` and `TwoDegreeFourResidualGap42`.
 * `DiameterFour.Reduction`: each headline theorem from Theorem 5.1 (through its restrictions)
   and its gap proposition (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`,
   `mixedHubTheorem_of`, and the `_of_small` forms).
-* `DiameterFour.Residual`: the unconditional order bounds `43`, `42`, `45`, each gap
-  proposition from its residual part, `SingleHubResidualGap` from its order-43 part,
+* `DiameterFour.Residual`: the unconditional order bounds `42`, `42`, `45`, each gap
+  proposition from its residual part, `SingleHubResidualGap` from its order-42 part,
   `TwoDegreeFourResidualGap` from its order-42 part, and each headline theorem from Theorem 5.1
-  and the residual part (`singleHubTheorem_of_residual43`, `twoDegreeFourTheorem_of_residual42`,
-  `mixedHubTheorem_of_residual`, and the `_of_small_residual43` and `_of_small_residual42` forms).
+  and the residual part (`singleHubTheorem_of_residual42`, `twoDegreeFourTheorem_of_residual42`,
+  `mixedHubTheorem_of_residual`, and the `_of_small_residual42` forms).
 -/
