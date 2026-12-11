@@ -457,12 +457,15 @@ namespace IsMTree
 
 variable {x : V} {f : ℕ → V}
 
+omit [Fintype V] [DecidableRel G.Adj] in
 theorem ne (hM : IsMTree G x f) {i j : ℕ} (hi : i < 21) (hj : j < 21) (h : i ≠ j) : f i ≠ f j :=
   fun e => h (hM.inj i hi j hj e)
 
+omit [Fintype V] [DecidableRel G.Adj] in
 theorem dist_three (hM : IsMTree G x f) {l : ℕ} (hl : 10 ≤ l) (hl' : l < 21) :
     G.dist x (f l) = 3 := (hM.dist l hl').trans (lay_three l hl' hl)
 
+omit [Fintype V] [DecidableRel G.Adj] in
 theorem dist_par (hM : IsMTree G x f) {l : ℕ} (hl : 11 ≤ l) (hl' : l < 21) :
     G.dist x (f (mpar l)) = 2 := by
   have hm : mpar l < 10 := mpar_lt l (by omega) (by omega)
@@ -471,6 +474,7 @@ theorem dist_par (hM : IsMTree G x f) {l : ℕ} (hl : 11 ≤ l) (hl' : l < 21) :
   have h3 := lay_three l hl' (by omega)
   omega
 
+omit [Fintype V] [DecidableRel G.Adj] in
 theorem dist_anc (hM : IsMTree G x f) {l : ℕ} (hl : 11 ≤ l) (hl' : l < 21) :
     G.dist x (f (manc l)) = 1 := by
   have ha : manc l < 4 := anc_lt l hl'
@@ -478,9 +482,11 @@ theorem dist_anc (hM : IsMTree G x f) {l : ℕ} (hl : 11 ≤ l) (hl' : l < 21) :
   have h2 : mlayer (manc l) = 1 := anc_lay_one l hl' (by omega)
   omega
 
+omit [Fintype V] [DecidableRel G.Adj] in
 theorem adj_par (hM : IsMTree G x f) {l : ℕ} (hl : 0 < l) (hl' : l < 21) :
     G.Adj (f (mpar l)) (f l) := hM.adj l hl hl'
 
+omit [Fintype V] [DecidableRel G.Adj] in
 theorem adj_anc (hM : IsMTree G x f) {l : ℕ} (hl : 11 ≤ l) (hl' : l < 21) :
     G.Adj (f (manc l)) (f (mpar l)) := by
   have hm : mpar l < 10 := mpar_lt l (by omega) (by omega)
@@ -488,6 +494,7 @@ theorem adj_anc (hM : IsMTree G x f) {l : ℕ} (hl : 11 ≤ l) (hl' : l < 21) :
   rw [par_anc l hl' hl] at h
   exact h
 
+omit [Fintype V] [DecidableRel G.Adj] in
 /-- Every vertex of layer one is labelled. -/
 theorem cover₁ (hM : IsMTree G x f) {v : V} (hv : G.Adj x v) : ∃ i, 0 < i ∧ i < 4 ∧ f i = v := by
   rw [← hM.root] at hv
@@ -501,6 +508,7 @@ theorem cover₁ (hM : IsMTree G x f) {v : V} (hv : G.Adj x v) : ∃ i, 0 < i �
   · have hn : j < 0 := (mtree_spec (j, 0) hp).1
     omega
 
+omit [Fintype V] [DecidableRel G.Adj] in
 /-- Every vertex of layer two is labelled. -/
 theorem cover₂ (hM : IsMTree G x f) (hc : G.Connected) {v : V} (hv : G.dist x v = 2) :
     ∃ i, 4 ≤ i ∧ i < 10 ∧ f i = v := by
@@ -520,6 +528,7 @@ theorem cover₂ (hM : IsMTree G x f) (hc : G.Connected) {v : V} (hv : G.dist x 
     have hj1 : mlayer j ≤ 1 := lay_lt_four j ((mtree_spec (j, i) hp).1.trans hi)
     omega
 
+omit [Fintype V] [DecidableRel G.Adj] in
 /-- Every vertex of layer three is labelled. -/
 theorem cover₃ (hM : IsMTree G x f) (hc : G.Connected) {v : V} (hv : G.dist x v = 3) :
     ∃ l, 10 ≤ l ∧ l < 21 ∧ f l = v := by
