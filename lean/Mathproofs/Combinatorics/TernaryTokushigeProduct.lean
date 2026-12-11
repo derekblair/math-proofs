@@ -149,10 +149,16 @@ def inS (tys : List (Fin 9)) (m : Fin 9 → ColorCounts) (w : Word) : Bool :=
   (List.finRange 9).all fun t =>
     decide (wordCounts (selectT (tys.map fun k => decide (k = t)) w) = m t)
 
+/-- The agreement distribution of the product set over labelled columns `cs`: the
+convolution over the nine labels of the block distributions. The labels of `cs` select the
+blocks of the product set and its symbols form the further word. -/
+def distCols (m : Fin 9 → ColorCounts) (cs : List (Fin 9 × Digit)) : List Nat :=
+  convNest ((List.finRange 9).map fun t => distL (m t) (wordCounts (esub t cs)))
+
 /-- The agreement distribution of the product set with a further word `e`: the convolution
 over the nine types of the block distributions. -/
 def distOf (v2 v3 : Word) (m : Fin 9 → ColorCounts) (e : Word) : List Nat :=
-  convNest ((List.finRange 9).map fun t => distL (m t) (wordCounts (esub t (cols v2 v3 e))))
+  distCols m (cols v2 v3 e)
 
 theorem kindMask_cols (v2 v3 e : Word) (h1 : v2.length = v3.length) (h2 : v2.length = e.length)
     (t : Fin 9) : kindMask t (cols v2 v3 e) = (typesOf v2 v3).map fun k => decide (k = t) := by
@@ -160,18 +166,33 @@ theorem kindMask_cols (v2 v3 e : Word) (h1 : v2.length = v3.length) (h2 : v2.len
 
 theorem nodup_finRange9 : (List.finRange 9).Nodup := by decide
 
+/-- Words of the product set over labelled columns `cs` with at least `thr` agreements with
+the symbols of `cs`. -/
+theorem count_ge_cols (cs : List (Fin 9 × Digit)) (m : Fin 9 → ColorCounts) (thr : Nat) :
+    count (fun w => inS (cs.map Prod.fst) m w && decide (thr ≤ agreeW (cs.map Prod.snd) w))
+      (words cs.length) = tail thr (distCols m cs) := by
+  have h := count_inProduct (List.finRange 9) nodup_finRange9 cs
+    (fun c _ => List.mem_finRange c.1) m thr
+  rw [distCols, ← h]
+  congr 1
+  funext w
+  simp only [inProduct, inS, kindMask_map]
+
+/-- The size of the product set over labelled columns. -/
+theorem count_inS_cols (cs : List (Fin 9 × Digit)) (m : Fin 9 → ColorCounts) :
+    count (inS (cs.map Prod.fst) m) (words cs.length) = (distCols m cs).sum := by
+  have h := count_ge_cols cs m 0
+  simp only [Nat.zero_le, decide_true, Bool.and_true] at h
+  rw [h, tail_zero]
+
 /-- Words of the product set with at least `thr` agreements with `e`. -/
 theorem count_ge (v2 v3 e : Word) (h1 : v2.length = v3.length) (h2 : v2.length = e.length)
     (m : Fin 9 → ColorCounts) (thr : Nat) :
     count (fun w => inS (typesOf v2 v3) m w && decide (thr ≤ agreeW e w)) (words v2.length) =
       tail thr (distOf v2 v3 m e) := by
-  have h := count_inProduct (List.finRange 9) nodup_finRange9 (cols v2 v3 e)
-    (fun c _ => List.mem_finRange c.1) m thr
-  rw [cols_length v2 v3 e h1 h2] at h
-  rw [distOf, ← h]
-  congr 1
-  funext w
-  simp only [inProduct, inS, cols_snd v2 v3 e h1 h2, kindMask_cols v2 v3 e h1 h2]
+  have h := count_ge_cols (cols v2 v3 e) m thr
+  rw [cols_fst v2 v3 e h1 h2, cols_snd v2 v3 e h1 h2, cols_length v2 v3 e h1 h2] at h
+  exact h
 
 /-- The size of the product set. -/
 theorem count_inS (v2 v3 e : Word) (h1 : v2.length = v3.length) (h2 : v2.length = e.length)
@@ -203,23 +224,32 @@ theorem goodColor_eq (k i x : Nat) :
   unfold goodColor
   by_cases h1 : k + 1 - i ≤ x <;> by_cases h2 : k + i + 1 ≤ x <;> simp [h1, h2] <;> omega
 
-/-- **Bad words are a window of the agreement distribution.** -/
-theorem count_bad (k i : Nat) (v2 v3 e : Word) (h1 : v2.length = v3.length)
-    (h2 : v2.length = e.length) (m : Fin 9 → ColorCounts) :
-    count (fun w => inS (typesOf v2 v3) m w && !goodColor k i (agreeW e w)) (words v2.length) =
-      winVal (k + 1 - i) (k + i + 1) (distOf v2 v3 m e) := by
-  have hs := count_window_split (inS (typesOf v2 v3) m) (agreeW e) (k + 1 - i) (k + i + 1)
-    (by omega) (words v2.length)
-  rw [count_ge v2 v3 e h1 h2, count_ge v2 v3 e h1 h2, count_inS v2 v3 e h1 h2] at hs
-  have ht := tail_le_sum (k + 1 - i) (distOf v2 v3 m e)
-  have e1 : (fun w => inS (typesOf v2 v3) m w && !goodColor k i (agreeW e w)) =
-      fun w => inS (typesOf v2 v3) m w &&
-        !(decide (k + 1 - i ≤ agreeW e w) && !decide (k + i + 1 ≤ agreeW e w)) := by
+/-- **Bad words are a window of the agreement distribution**, over labelled columns. -/
+theorem count_bad_cols (k i : Nat) (cs : List (Fin 9 × Digit)) (m : Fin 9 → ColorCounts) :
+    count (fun w => inS (cs.map Prod.fst) m w && !goodColor k i (agreeW (cs.map Prod.snd) w))
+      (words cs.length) = winVal (k + 1 - i) (k + i + 1) (distCols m cs) := by
+  have hs := count_window_split (inS (cs.map Prod.fst) m) (agreeW (cs.map Prod.snd)) (k + 1 - i)
+    (k + i + 1) (by omega) (words cs.length)
+  rw [count_ge_cols, count_ge_cols, count_inS_cols] at hs
+  have ht := tail_le_sum (k + 1 - i) (distCols m cs)
+  have e1 : (fun w => inS (cs.map Prod.fst) m w && !goodColor k i (agreeW (cs.map Prod.snd) w)) =
+      fun w => inS (cs.map Prod.fst) m w &&
+        !(decide (k + 1 - i ≤ agreeW (cs.map Prod.snd) w) &&
+          !decide (k + i + 1 ≤ agreeW (cs.map Prod.snd) w)) := by
     funext w
     rw [goodColor_eq]
   rw [e1]
   unfold winVal
   omega
+
+/-- **Bad words are a window of the agreement distribution.** -/
+theorem count_bad (k i : Nat) (v2 v3 e : Word) (h1 : v2.length = v3.length)
+    (h2 : v2.length = e.length) (m : Fin 9 → ColorCounts) :
+    count (fun w => inS (typesOf v2 v3) m w && !goodColor k i (agreeW e w)) (words v2.length) =
+      winVal (k + 1 - i) (k + i + 1) (distOf v2 v3 m e) := by
+  have h := count_bad_cols k i (cols v2 v3 e) m
+  rw [cols_fst v2 v3 e h1 h2, cols_snd v2 v3 e h1 h2, cols_length v2 v3 e h1 h2] at h
+  exact h
 
 /-! ## Further words constant on every type -/
 
@@ -347,33 +377,29 @@ theorem goodColor_late (k i x : Nat) (hi : 2 * k + 1 ≤ i) (hx : x ≤ 3 * k + 
   simp only [decide_eq_true_eq]
   omega
 
-/-- **Existence by counting.** Let `hist` satisfy the three initial bands, and let the bad
-counts of the centres `i = r + 4` (`r < bounds.length`) be bounded by `bounds`, with
-`2k ≤ bounds.length + 3`. If `3 · Σ bounds` is below the size of the product set, then some
-word is good for every centre. -/
-theorem exists_good_word (k : Nat) (ctr : Nat → Word) (hl : ∀ j, (ctr j).length = 3 * k + 1)
-    (hist : BalancedNine.Histogram)
-    (hbands : ∀ i d, BalancedNine.Band k (i.val + 1)
-      (BalancedNine.colorTotal (TernaryPhaseBridge.selector i d) hist))
+/-- **Existence by counting.** Let every word of length `3k+1` in the set `P` be good for the
+first three centres, and let the bad words of `P` for the centres `i = r + 4`
+(`r < bounds.length`, with `2k ≤ bounds.length + 3`) be bounded by `bounds`. If
+`3 · Σ bounds` is below the size of `P`, then some word is good for every centre. -/
+theorem exists_good_word_of (k : Nat) (ctr : Nat → Word) (hl : ∀ j, (ctr j).length = 3 * k + 1)
+    (P : Word → Bool)
+    (hfirst : ∀ w : Word, w.length = 3 * k + 1 → P w = true → ∀ j, j < 3 → ∀ d : Digit,
+      goodColor k (j + 1) (agreeW (shiftWord d (vOf ctr j)) w) = true)
     (bounds : List Nat) (hlen : 2 * k ≤ bounds.length + 3)
-    (hwin : ∀ r, r < bounds.length → ∀ d : Digit,
-      winVal (k + 1 - (r + 4)) (k + (r + 4) + 1)
-        (distOf (vOf ctr 1) (vOf ctr 2) (histC hist) (shiftWord d (vOf ctr (r + 3)))) ≤
-          bounds.getD r 0)
-    (hsum : 3 * bounds.sum < (distOf (vOf ctr 1) (vOf ctr 2) (histC hist) (vOf ctr 1)).sum) :
+    (hbad : ∀ r, r < bounds.length → ∀ d : Digit,
+      count (fun w => P w && !goodColor k (r + 4) (agreeW (shiftWord d (vOf ctr (r + 3))) w))
+        (words (3 * k + 1)) ≤ bounds.getD r 0)
+    (hsum : 3 * bounds.sum < count P (words (3 * k + 1))) :
     ∃ w : Word, w.length = 3 * k + 1 ∧
       ∀ j, j < 3 * k + 1 → good k (j + 1) (wordCounts (differenceWord (ctr j) w)) = true := by
   have hv : ∀ j, (vOf ctr j).length = 3 * k + 1 := fun j =>
     (differences_length _ _ ((hl 0).trans (hl j).symm)).trans (hl 0)
-  let v2 := vOf ctr 1
-  let v3 := vOf ctr 2
-  have h1 : v2.length = v3.length := (hv 1).trans (hv 2).symm
-  let P := inS (typesOf v2 v3) (histC hist)
   let fs := badPreds k ctr bounds.length
   -- the union bound
-  have hcount : count (fun w => P w && over fs w) (words v2.length) < count P (words v2.length) := by
-    have hle := count_and_over_le (words v2.length) P fs
-    have hfs : (fs.map fun f => count (fun x => P x && f x) (words v2.length)).sum ≤
+  have hcount : count (fun w => P w && over fs w) (words (3 * k + 1)) <
+      count P (words (3 * k + 1)) := by
+    have hle := count_and_over_le (words (3 * k + 1)) P fs
+    have hfs : (fs.map fun f => count (fun x => P x && f x) (words (3 * k + 1))).sum ≤
         3 * bounds.sum := by
       rw [← sum_range_getD bounds, ← sum_map_mul]
       simp only [fs, badPreds]
@@ -382,29 +408,16 @@ theorem exists_good_word (k : Nat) (ctr : Nat → Word) (hl : ∀ j, (ctr j).len
       intro r hr
       have hr' := List.mem_range.mp hr
       simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
-      have e : ∀ d : Digit, count (fun x => P x &&
-          !goodColor k (r + 4) (agreeW (shiftWord d (vOf ctr (r + 3))) x)) (words v2.length) ≤
-            bounds.getD r 0 := by
-        intro d
-        have hd := count_bad k (r + 4) v2 v3 (shiftWord d (vOf ctr (r + 3))) h1
-          (by rw [shiftWord_length, hv, hv]) (histC hist)
-        rw [hd]
-        exact hwin r hr' d
-      have ea := e .a
-      have eb := e .b
-      have ec := e .c
+      have ea := hbad r hr' .a
+      have eb := hbad r hr' .b
+      have ec := hbad r hr' .c
       omega
-    have hS : count P (words v2.length) =
-        (distOf (vOf ctr 1) (vOf ctr 2) (histC hist) (vOf ctr 1)).sum :=
-      count_inS v2 v3 v2 h1 rfl (histC hist)
-    calc count (fun w => P w && over fs w) (words v2.length)
-        ≤ (fs.map fun f => count (fun x => P x && f x) (words v2.length)).sum := hle
+    calc count (fun w => P w && over fs w) (words (3 * k + 1))
+        ≤ (fs.map fun f => count (fun x => P x && f x) (words (3 * k + 1))).sum := hle
       _ ≤ 3 * bounds.sum := hfs
-      _ < _ := hsum
-      _ = count P (words v2.length) := hS.symm
+      _ < count P (words (3 * k + 1)) := hsum
   obtain ⟨w', hw'mem, hP, hover⟩ := exists_of_count_lt P (over fs) _ hcount
-  have hw' : w'.length = 3 * k + 1 := by
-    rw [(mem_words_iff_length w' _).mp hw'mem, hv]
+  have hw' : w'.length = 3 * k + 1 := (mem_words_iff_length w' _).mp hw'mem
   refine ⟨restoreWord (ctr 0) w', by rw [restore_length _ _ ((hl 0).trans hw'.symm), hl], ?_⟩
   intro j hj
   rw [differences_restore (ctr 0) (ctr j) w' ((hl 0).trans (hl j).symm) ((hl 0).trans hw'.symm)]
@@ -417,37 +430,9 @@ theorem exists_good_word (k : Nat) (ctr : Nat → Word) (hl : ∀ j, (ctr j).len
       tally_differenceWord .c _ _ hvj, hd .a, hd .b, hd .c]
     rfl
   intro d
-  have hwl : w'.length = v2.length := hw'.trans (hv 1).symm
   by_cases hj3 : j < 3
-  · -- the first three centres: the histogram bands
-    have hband : ∀ (i : Fin 3) (g : Digit → Digit → Digit) (s : Fin 9 → Digit),
-        (∀ y z, g y z = s (typeOf y z)) →
-        (∀ t, (⟨symCode (s t), symCode_lt (s t)⟩ : Fin 3) =
-          TernaryPhaseBridge.selector i ⟨symCode d, symCode_lt d⟩ t) →
-        shiftWord d (vOf ctr i.val) = List.zipWith g v2 v3 →
-        goodColor k (i.val + 1) (agreeW (shiftWord d (vOf ctr i.val)) w') = true := by
-      intro i g s hg hpick hword
-      rw [hword, agree_band v2 v3 h1 hist s g hg _ hpick w' hwl hP]
-      have := hbands i ⟨symCode d, symCode_lt d⟩
-      unfold goodColor BalancedNine.Band at *
-      simpa using this
-    have hsel0 := selector0 d
-    have hsel1 := selector1 d
-    have hsel2 := selector2 d
-    rcases (show j = 0 ∨ j = 1 ∨ j = 2 by omega) with rfl | rfl | rfl
-    · refine hband 0 (fun _ _ => d) (fun _ => d) (fun _ _ => rfl) hsel0 ?_
-      show shiftWord d (vOf ctr 0) = _
-      rw [zipWith_const d v2 v3 h1, hv 1]
-      simp only [vOf, differences_self, hl 0, shiftWord, List.map_replicate]
-      cases d <;> rfl
-    · refine hband 1 (fun y _ => addDigit y d) (fun t => addDigit (ofCode (t.val / 3)) d)
-        (fun y z => by rw [ofCode_typeOf_div]) hsel1 ?_
-      rw [zipWith_left (fun y => addDigit y d) v2 v3 h1]
-      rfl
-    · refine hband 2 (fun _ z => addDigit z d) (fun t => addDigit (ofCode (t.val % 3)) d)
-        (fun y z => by rw [ofCode_typeOf_mod]) hsel2 ?_
-      rw [zipWith_right (fun z => addDigit z d) v2 v3 h1]
-      rfl
+  · -- the first three centres: the hypothesis on `P`
+    exact hfirst w' hw' hP j hj3 d
   · by_cases hjk : j + 1 ≤ 2 * k
     · -- the centres `4 ≤ i ≤ 2k`: the union bound
       have hr : j - 3 < bounds.length := by omega
@@ -466,6 +451,78 @@ theorem exists_good_word (k : Nat) (ctr : Nat → Word) (hl : ∀ j, (ctr j).len
       have := agreeW_le (shiftWord d (vOf ctr j)) w'
       rw [shiftWord_length, hv] at this
       exact this
+
+/-- **The first three centres** are good for every word of the product set over the nine
+types, when the type histograms `hist` satisfy the three initial bands. -/
+theorem first_three_hist (k : Nat) (ctr : Nat → Word) (hl : ∀ j, (ctr j).length = 3 * k + 1)
+    (hist : BalancedNine.Histogram)
+    (hbands : ∀ i d, BalancedNine.Band k (i.val + 1)
+      (BalancedNine.colorTotal (TernaryPhaseBridge.selector i d) hist))
+    (w' : Word) (hw' : w'.length = 3 * k + 1)
+    (hP : inS (typesOf (vOf ctr 1) (vOf ctr 2)) (histC hist) w' = true)
+    (j : Nat) (hj3 : j < 3) (d : Digit) :
+    goodColor k (j + 1) (agreeW (shiftWord d (vOf ctr j)) w') = true := by
+  have hv : ∀ j, (vOf ctr j).length = 3 * k + 1 := fun j =>
+    (differences_length _ _ ((hl 0).trans (hl j).symm)).trans (hl 0)
+  let v2 := vOf ctr 1
+  let v3 := vOf ctr 2
+  have h1 : v2.length = v3.length := (hv 1).trans (hv 2).symm
+  have hwl : w'.length = v2.length := hw'.trans (hv 1).symm
+  have hband : ∀ (i : Fin 3) (g : Digit → Digit → Digit) (s : Fin 9 → Digit),
+      (∀ y z, g y z = s (typeOf y z)) →
+      (∀ t, (⟨symCode (s t), symCode_lt (s t)⟩ : Fin 3) =
+        TernaryPhaseBridge.selector i ⟨symCode d, symCode_lt d⟩ t) →
+      shiftWord d (vOf ctr i.val) = List.zipWith g v2 v3 →
+      goodColor k (i.val + 1) (agreeW (shiftWord d (vOf ctr i.val)) w') = true := by
+    intro i g s hg hpick hword
+    rw [hword, agree_band v2 v3 h1 hist s g hg _ hpick w' hwl hP]
+    have := hbands i ⟨symCode d, symCode_lt d⟩
+    unfold goodColor BalancedNine.Band at *
+    simpa using this
+  have hsel0 := selector0 d
+  have hsel1 := selector1 d
+  have hsel2 := selector2 d
+  rcases (show j = 0 ∨ j = 1 ∨ j = 2 by omega) with rfl | rfl | rfl
+  · refine hband 0 (fun _ _ => d) (fun _ => d) (fun _ _ => rfl) hsel0 ?_
+    show shiftWord d (vOf ctr 0) = _
+    rw [zipWith_const d v2 v3 h1, hv 1]
+    simp only [vOf, differences_self, hl 0, shiftWord, List.map_replicate]
+    cases d <;> rfl
+  · refine hband 1 (fun y _ => addDigit y d) (fun t => addDigit (ofCode (t.val / 3)) d)
+      (fun y z => by rw [ofCode_typeOf_div]) hsel1 ?_
+    rw [zipWith_left (fun y => addDigit y d) v2 v3 h1]
+    rfl
+  · refine hband 2 (fun _ z => addDigit z d) (fun t => addDigit (ofCode (t.val % 3)) d)
+      (fun y z => by rw [ofCode_typeOf_mod]) hsel2 ?_
+    rw [zipWith_right (fun z => addDigit z d) v2 v3 h1]
+    rfl
+
+/-- **Existence by counting** over the product set of the nine types. Let `hist` satisfy the
+three initial bands, and let the bad counts of the centres `i = r + 4` (`r < bounds.length`)
+be bounded by `bounds`, with `2k ≤ bounds.length + 3`. If `3 · Σ bounds` is below the size of
+the product set, then some word is good for every centre. -/
+theorem exists_good_word (k : Nat) (ctr : Nat → Word) (hl : ∀ j, (ctr j).length = 3 * k + 1)
+    (hist : BalancedNine.Histogram)
+    (hbands : ∀ i d, BalancedNine.Band k (i.val + 1)
+      (BalancedNine.colorTotal (TernaryPhaseBridge.selector i d) hist))
+    (bounds : List Nat) (hlen : 2 * k ≤ bounds.length + 3)
+    (hwin : ∀ r, r < bounds.length → ∀ d : Digit,
+      winVal (k + 1 - (r + 4)) (k + (r + 4) + 1)
+        (distOf (vOf ctr 1) (vOf ctr 2) (histC hist) (shiftWord d (vOf ctr (r + 3)))) ≤
+          bounds.getD r 0)
+    (hsum : 3 * bounds.sum < (distOf (vOf ctr 1) (vOf ctr 2) (histC hist) (vOf ctr 1)).sum) :
+    ∃ w : Word, w.length = 3 * k + 1 ∧
+      ∀ j, j < 3 * k + 1 → good k (j + 1) (wordCounts (differenceWord (ctr j) w)) = true := by
+  have hv : ∀ j, (vOf ctr j).length = 3 * k + 1 := fun j =>
+    (differences_length _ _ ((hl 0).trans (hl j).symm)).trans (hl 0)
+  have h1 : (vOf ctr 1).length = (vOf ctr 2).length := (hv 1).trans (hv 2).symm
+  have hn : 3 * k + 1 = (vOf ctr 1).length := (hv 1).symm
+  refine exists_good_word_of k ctr hl (inS (typesOf (vOf ctr 1) (vOf ctr 2)) (histC hist))
+    (first_three_hist k ctr hl hist hbands) bounds hlen (fun r hr d => ?_) ?_
+  · rw [hn, count_bad k (r + 4) _ _ _ h1 (by rw [shiftWord_length, hv, hv]) (histC hist)]
+    exact hwin r hr d
+  · rw [hn, count_inS _ _ (vOf ctr 1) h1 rfl (histC hist)]
+    exact hsum
 
 /-- The centres of `TokushigeProblem.Statement`, indexed from `0` and extended by `u₀`. -/
 def ctrOf {n : Nat} (u : Fin n → Word) (u0 : Word) (j : Nat) : Word :=

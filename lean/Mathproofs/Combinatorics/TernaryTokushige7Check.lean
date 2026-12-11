@@ -1,4 +1,4 @@
-import Mathproofs.Combinatorics.TernaryTokushigeProduct
+import Mathproofs.Combinatorics.TernaryTokushigeBlocks
 
 /-!
 # Tokushige's problem for k = 7: what a shape certificate proves
@@ -22,6 +22,10 @@ every centre sequence of that shape, with one kernel evaluation (`certOK`).
   types contribute the factor `[1]`.
 * `statement7_of_certs`: Tokushige's statement for `n = 22` holds for every centre sequence
   whose profile has the shape of a checked certificate.
+* `statement7_of_blocks`: the same for a coalescing of the nine types into blocks
+  (`TokushigeBlocks`): if the block sizes have the shape of a checked certificate and the
+  balanced block counts `balVec` with phases `φ` satisfy the bands of the first three
+  centres (`TokushigeBlocks.FirstBands`), a good word exists.
 
 The banks and certificates are generated data (`TernaryTokushige7Banks`,
 `TernaryTokushige7Shapes*`); this module does not depend on them.
@@ -29,7 +33,7 @@ The banks and certificates are generated data (`TernaryTokushige7Banks`,
 
 namespace Tokushige7
 open TernaryCover TernaryContingency TernaryNumericRows PackedConv BlockDist BlockProduct
-open PackedWindows TokushigeProblem TokushigeProduct OneCenterBudget
+open PackedWindows TokushigeProblem TokushigeProduct OneCenterBudget TokushigeBlocks
 
 /-- The packing base. Every mass of the k = 7 check is below `3 ^ 22 < 2 ^ 35`. -/
 def B : Nat := 2 ^ 36
@@ -92,6 +96,14 @@ theorem balancedOf_length (s : Nat) : (balancedOf s).length ≤ 3 := by
   · split <;> simp
 
 theorem balancedOf_zero : balancedOf 0 = [(0, 0, 0)] := rfl
+
+theorem balVec_mem (p φ : Nat) : balVec p φ ∈ balancedOf p := by
+  have hp : p % 3 < 3 := Nat.mod_lt _ (by decide)
+  have hφ : φ % 3 < 3 := Nat.mod_lt _ (by decide)
+  unfold balVec bal balancedOf
+  rcases (show p % 3 = 0 ∨ p % 3 = 1 ∨ p % 3 = 2 by omega) with h | h | h <;>
+    rcases (show φ % 3 = 0 ∨ φ % 3 = 1 ∨ φ % 3 = 2 by omega) with g | g | g <;>
+    simp [h, g]
 
 /-- The number of words of a balanced block of size `s`. -/
 def tauOf (s : Nat) : Nat :=
@@ -410,6 +422,43 @@ theorem statement7_of_certs (bankOf : Nat → List Nat)
     (by rw [(hsound v2 (hv 1)).1]; exact h3)
   exact ⟨w, hw, statement_witness 7 u hu w hw hg⟩
 
+/-- **Tokushige's statement for `n = 22`, for a coalescing of the types into blocks.** If the
+block sizes of `β` have the shape of a checked certificate and the balanced block counts with
+phases `φ` satisfy the bands of the first three centres, a good word exists. -/
+theorem statement7_of_blocks (bankOf : Nat → List Nat)
+    (hbanks : ∀ s, 1 ≤ s → s ≤ maxPart → BankFacts bankOf s)
+    (certs : List Cert) (hcerts : ∀ c ∈ certs, certOK bankOf c = true)
+    (u : Fin 22 → Word) (hu : ∀ j, (u j).length = 22) (β : Fin 9 → Fin 9) (φ : Fin 9 → Nat)
+    (hacc : shapeOf (blockSize (profile (u 0) (u 1) (u 2)) β) ∈ certs.map Cert.shape)
+    (hband : FirstBands 7 (profile (u 0) (u 1) (u 2)) β
+      (fun b => balVec (blockSize (profile (u 0) (u 1) (u 2)) β b) (φ b))) :
+    ∃ w : Word, w.length = 22 ∧ ∀ j : Fin 22, g3 22 (u j) w < 3 * (j.val + 1) := by
+  obtain ⟨c, hc, hcs⟩ := List.mem_map.mp hacc
+  have hok := hcerts c hc
+  obtain ⟨-, hlen, -, h3, -⟩ := certOK_facts hok
+  have hl : ∀ j, (ctrOf u (u 0) j).length = 3 * 7 + 1 := ctrOf_length u (u 0) hu (hu 0)
+  have hv : ∀ j, (vOf (ctrOf u (u 0)) j).length = 22 := fun j => by
+    rw [vOf, differences_length _ _ (by rw [hl, hl])]
+    exact hl 0
+  let v2 := vOf (ctrOf u (u 0)) 1
+  let v3 := vOf (ctrOf u (u 0)) 2
+  have h1 : v2.length = v3.length := by rw [hv, hv]
+  have hn : profile (u 0) (u 1) (u 2) = fun t => (typesOf v2 v3).count t := rfl
+  let m : Fin 9 → ColorCounts := fun b => balVec (blockSize (profile (u 0) (u 1) (u 2)) β b) (φ b)
+  have hm : ∀ b, m b ∈ balancedOf (blockSize (profile (u 0) (u 1) (u 2)) β b) := fun b =>
+    balVec_mem _ _
+  rw [hn] at hm hcs
+  have hsound : ∀ e : Word, e.length = 22 →
+      (distCols m (blockCols β (cols v2 v3 e))).sum = c.mass ∧
+        ∀ r, r < 11 → winVal (7 + 1 - (r + 4)) (7 + (r + 4) + 1)
+          (distCols m (blockCols β (cols v2 v3 e))) ≤ c.bounds.getD r 0 := fun e he =>
+    cert_sound hok hbanks _ hcs.symm m _ hm
+      (wordCounts_esub_blocks_mem β v2 v3 e h1 (by rw [hv, he]))
+  obtain ⟨w, hw, hg⟩ := exists_good_word_blocks 7 (ctrOf u (u 0)) hl β m hband c.bounds
+    (by omega) (fun r hr d => (hsound _ (by rw [shiftWord_length, hv])).2 r (by omega))
+    (by rw [(hsound v2 (hv 1)).1]; exact h3)
+  exact ⟨w, hw, statement_witness 7 u hu w hw hg⟩
+
 end Tokushige7
 
 #print axioms Tokushige7.bankPartOK_of_rows
@@ -417,3 +466,5 @@ end Tokushige7
 #print axioms Tokushige7.cert_windows
 #print axioms Tokushige7.cert_sound
 #print axioms Tokushige7.statement7_of_certs
+#print axioms Tokushige7.balVec_mem
+#print axioms Tokushige7.statement7_of_blocks
