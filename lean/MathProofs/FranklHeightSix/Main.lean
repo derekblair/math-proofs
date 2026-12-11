@@ -1,5 +1,6 @@
-import MathProofs.FranklHeightSix.LastBands
+import MathProofs.FranklHeightSix.Band.BoundedResidual
 import MathProofs.FranklHeightSix.Band.Incomparable
+import MathProofs.FranklHeightSix.LastBands
 
 /-!
 # Main results for PR #138
@@ -44,28 +45,38 @@ points has `|F| ≥ 4n + 10`. Writing `|F| = 2t`, it excludes six size bands abo
   exceptional members cannot both have three-point complements
   (`TwoZero.incomparable_three_absurd`),
   so only the other incomparable configurations and nested gaps of at most four remain
-  (`TwoZero.smallCrossFree`).
+  (`TwoZero.smallCrossFree`);
+* `headline_of_boundedResidualLargeCrossRest`: the same headline follows from the strictly smaller
+  bounded hypotheses `BoundedResidualLargeCrossRest 3` and `BoundedResidualLargeCrossRest 4`. All
+  attached nested configurations (`TwoZero.nested_attached_absurd`, eliminating audit gap G1), all
+  incomparable configurations with an attached block of size at least five, both blocks attached, or
+  one attached paired with size three (`TwoZero.incomparable_attached_five_absurd`,
+  `TwoZero.incomparable_both_attached_absurd`, `TwoZero.incomparable_attached_three_absurd`), and
+  all remaining infinite tails (`TwoZero.nested_atomic_large_absurd` for `n ≥ 512`,
+  `TwoZero.incomparable_one_attached_large_absurd` for `n ≥ 64`, and
+  `TwoZero.incomparable_both_atomic_large_absurd` for `n ≥ 1024`) are proved impossible;
+* `headline_of_large`: assuming only `VaughanThree`, every minimum counterexample of height at
+  most six on `n ≥ 1024` points has `|F| ≥ 4n + 10` (neither `HeightFive` nor `FranklTwelve` is
+  needed since `n ≥ 1024` already gives `n ≥ 8` and `n ≥ 13`).
 
-`SmallResidualLargeCrossRest 3` and `SmallResidualLargeCrossRest 4` are the exact remaining gap,
-beside the three cited theorems. They are stated for the critical pairs of the proof
-(`CriticalPair`): `x` critical and `y` in more than half of the members avoiding `x`. A *cross
-union* is the union of a member containing `x` but not `y` and a member containing `y` but not `x`,
-and it is *large* if it leaves at least three points uncovered. The two extra members of a
-`TwoZero` pair are incomparable with at least one complement of size different from three, or
-nested with gap at most four (`SmallCrossFree`). The PR argues the remaining configurations on
-paper (`s4/INCOMPARABLE.md`, `ASYMPTOTIC.md`, `FINITE-METHOD.md`, `NESTED-BOTH.md`;
-`s5/S5-INCOMPARABLE.md`, `S5-NESTED-AND-ONE.md`), with exact C++ censuses as further inputs. Those
-remaining arguments are not formalized here. The previous residual hypothesis is equivalent to
-the strengthened one given `FranklTwelve` and `VaughanThree`
-(`residualLargeCrossRest_iff_smallResidualLargeCrossRest`). `TwoLargeCrossRest k` is equivalent to
-the previous residual one (`twoLargeCrossRest_iff_residualLargeCrossRest`), and asks no more than
-`AtMostOneExtra k`
-(`twoLargeCrossRest_of_atMostOneExtra`), the third tranche's gap. That in turn asks no more than
-`BandRest k` (`atMostOneExtra_of_bandRest`), the second tranche's gap; `BandRest 4` asks less than
-`SixthBandRest` (`bandRest_four_of_sixthBandRest`). `bandRests_of_lastTwoBandsExcluded` shows these
-are implied by `LastTwoBandsExcluded`, the gap after the fourth band, which in turn is equivalent,
-given `HeightFive`, to the first tranche's gap `RemainingBandsExcluded`
-(`remainingBandsExcluded_iff`).
+`BoundedResidualLargeCrossRest 3` and `BoundedResidualLargeCrossRest 4` are the exact remaining
+gap, beside the three cited theorems. They are purely bounded (`n < 1024`): nested pairs with gap
+at most four, an atomic smaller complement and `n < 512`; incomparable pairs with one attached
+complement of size at most four, one atomic complement of size at least four and `n < 64`; and
+incomparable pairs with two atomic complements (not both of size three) and `n < 1024`
+(`BoundedCrossFree`). Audit gap G1 (nested attached `B`) is completely discharged and no longer
+lies in the remaining gap. The PR handles these bounded ranges on paper and with exact C++ censuses
+(`s4/nested_both_final.cpp`, `s4/one_attached.cpp`, `s4/both_atomic.cpp`;
+`s5/nested_both_lambda1_joint.cpp`, `s5/one_attached.cpp`, `s5/both_atomic.cpp`), which are not
+formalized here. Given `FranklTwelve` and `VaughanThree`, `BoundedResidualLargeCrossRest k` is
+equivalent to `SmallResidualLargeCrossRest k`
+(`smallResidualLargeCrossRest_iff_boundedResidualLargeCrossRest`) and to
+`ResidualLargeCrossRest k` (`residualLargeCrossRest_iff_boundedResidualLargeCrossRest`), which in
+turn is equivalent to `TwoLargeCrossRest k` (`twoLargeCrossRest_iff_residualLargeCrossRest`),
+`AtMostOneExtra k` (`atMostOneExtra_iff_twoLargeCrossRest`), and `BandRest k`
+(`bandRest_iff_atMostOneExtra`). `bandRests_of_lastTwoBandsExcluded` shows these are implied by
+`LastTwoBandsExcluded`, which in turn is equivalent, given `HeightFive`, to the first tranche's
+gap `RemainingBandsExcluded` (`remainingBandsExcluded_iff`).
 -/
 
 namespace FranklHeightSix
@@ -405,6 +416,100 @@ theorem headline_of_smallResidualLargeCrossRest (H5 : HeightFive) (VZ : FranklTw
   headline_of_residualLargeCrossRest H5 VZ VT
     (residualLargeCrossRest_of_smallResidualLargeCrossRest VZ VT le_rfl (by norm_num) h5)
     (residualLargeCrossRest_of_smallResidualLargeCrossRest VZ VT (by norm_num) le_rfl h6)
+
+/-- The remaining bounded case after `boundedCrossFree`: nested pairs have gap at most four, an
+atomic smaller complement and `n < 512`; incomparable pairs are not both of size three, have at
+least one atomic complement, have `n < 64` (with attached size `≤ 4` and atomic size `≥ 4`) if
+one is attached, and satisfy `n < 1024`. -/
+def BoundedResidualLargeCrossRest (k : ℕ) : Prop :=
+  ∀ F : Finset (Finset ℕ), IsMinimum 6 F → ∀ x y, CriticalPair F x y k →
+    ∀ E E', TwoZero F x y E E' k → BoundedCrossFree F E E' →
+      (F.filter (fun A => x ∈ A ∧ y ∈ A)).card ≤ (ground F).card
+
+/-- The bounded residual hypothesis asks less than `SmallResidualLargeCrossRest`. -/
+theorem boundedResidualLargeCrossRest_of_smallResidualLargeCrossRest {k : ℕ}
+    (h : SmallResidualLargeCrossRest k) : BoundedResidualLargeCrossRest k :=
+  fun F hF x y hc E E' ht hb => h F hF x y hc E E' ht hb.1
+
+/-- With the published inputs, the bounded residual hypothesis suffices for
+`SmallResidualLargeCrossRest`. -/
+theorem smallResidualLargeCrossRest_of_boundedResidualLargeCrossRest (VZ : FranklTwelve)
+    (VT : VaughanThree) {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4)
+    (h : BoundedResidualLargeCrossRest k) : SmallResidualLargeCrossRest k := by
+  intro F hF x y hc E E' ht _
+  exact h F hF x y hc E E' ht (ht.boundedCrossFree hF hk3 hk4
+    (hF.counterexample.thirteen_le_ground VZ) (hF.counterexample.card_triples_le_two VT))
+
+/-- The exact residual gap after all analytic exclusions is equivalent to
+`SmallResidualLargeCrossRest k` given `FranklTwelve` and `VaughanThree`. -/
+theorem smallResidualLargeCrossRest_iff_boundedResidualLargeCrossRest (VZ : FranklTwelve)
+    (VT : VaughanThree) {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4) :
+    SmallResidualLargeCrossRest k ↔ BoundedResidualLargeCrossRest k :=
+  ⟨boundedResidualLargeCrossRest_of_smallResidualLargeCrossRest,
+    smallResidualLargeCrossRest_of_boundedResidualLargeCrossRest VZ VT hk3 hk4⟩
+
+/-- With the published inputs, the bounded residual hypothesis suffices for
+`ResidualLargeCrossRest`. -/
+theorem residualLargeCrossRest_of_boundedResidualLargeCrossRest (VZ : FranklTwelve)
+    (VT : VaughanThree) {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4)
+    (h : BoundedResidualLargeCrossRest k) : ResidualLargeCrossRest k :=
+  residualLargeCrossRest_of_smallResidualLargeCrossRest VZ VT hk3 hk4
+    (smallResidualLargeCrossRest_of_boundedResidualLargeCrossRest VZ VT hk3 hk4 h)
+
+/-- The exact residual gap after all analytic exclusions is equivalent to
+`ResidualLargeCrossRest k` given `FranklTwelve` and `VaughanThree`. -/
+theorem residualLargeCrossRest_iff_boundedResidualLargeCrossRest (VZ : FranklTwelve)
+    (VT : VaughanThree) {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4) :
+    ResidualLargeCrossRest k ↔ BoundedResidualLargeCrossRest k :=
+  (residualLargeCrossRest_iff_smallResidualLargeCrossRest VZ VT hk3 hk4).trans
+    (smallResidualLargeCrossRest_iff_boundedResidualLargeCrossRest VZ VT hk3 hk4)
+
+/-- The bounded residual hypothesis implies `TwoLargeCrossRest` for `k = 3, 4`. -/
+theorem twoLargeCrossRest_of_boundedResidualLargeCrossRest (VZ : FranklTwelve)
+    (VT : VaughanThree) {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4)
+    (h : BoundedResidualLargeCrossRest k) : TwoLargeCrossRest k :=
+  twoLargeCrossRest_of_smallResidualLargeCrossRest VZ VT hk3 hk4
+    (smallResidualLargeCrossRest_of_boundedResidualLargeCrossRest VZ VT hk3 hk4 h)
+
+/-- **The headline from the bounded residual cases**: the purely bounded residual configurations
+(`n < 1024`), together with the three named published inputs, imply `Headline`. -/
+theorem headline_of_boundedResidualLargeCrossRest (H5 : HeightFive) (VZ : FranklTwelve)
+    (VT : VaughanThree) (h5 : BoundedResidualLargeCrossRest 3)
+    (h6 : BoundedResidualLargeCrossRest 4) : Headline :=
+  headline_of_smallResidualLargeCrossRest H5 VZ VT
+    (smallResidualLargeCrossRest_of_boundedResidualLargeCrossRest VZ VT le_rfl (by norm_num) h5)
+    (smallResidualLargeCrossRest_of_boundedResidualLargeCrossRest VZ VT (by norm_num) le_rfl h6)
+
+/-- **The asymptotic headline (`n ≥ 1024`)**: assuming only `VaughanThree`, every minimum
+counterexample of height at most six on `n ≥ 1024` points has `|F| ≥ 4n + 10`. Neither
+`HeightFive` nor `FranklTwelve` is needed, since `n ≥ 1024` already supplies `n ≥ 8` and
+`n ≥ 13`. -/
+theorem headline_of_large (VT : VaughanThree) {F : Finset (Finset ℕ)} (hF : IsMinimum 6 F)
+    (h1024 : 1024 ≤ (ground F).card) : 4 * (ground F).card + 10 ≤ F.card := by
+  have heven := hF.even_card
+  have hfloor : 4 * (ground F).card + 2 ≤ F.card := by
+    by_contra hlt
+    have hsmall : F.card ≤ 4 * (ground F).card := by omega
+    obtain ⟨x, y, hp⟩ := hF.exists_floorPair hsmall
+    obtain ⟨-, h00, hcard⟩ := hF.floor_cells hp
+    have hW := hF.floor_weight hp
+    have hcl := hF.unionClosed_cell00 (x := x) (y := y)
+    have hne : (F.filter (fun A => x ∉ A ∧ y ∉ A)).Nonempty := by rw [← Finset.card_pos]; omega
+    have h3 : ∀ D ∈ F.filter (fun A => x ∉ A ∧ y ∉ A), 3 ≤ D.card := fun D hD =>
+      hF.counterexample.three_le_card (Finset.mem_filter.1 hD).1
+    have hle := card_le_six_of_low_weight hcl hne h3 (by omega)
+    omega
+  have h2 : F.card ≠ 4 * (ground F).card + 2 := hF.card_ne_four_mul_add_two (by omega)
+  have h4 : F.card ≠ 4 * (ground F).card + 4 := hF.card_ne_four_mul_add_four (by omega)
+  have htri := hF.counterexample.card_triples_le_two VT
+  have h13 : 13 ≤ (ground F).card := by omega
+  have h6 : F.card ≠ 4 * (ground F).card + 6 :=
+    hF.card_ne_four_mul_add_six h13 fun x y hc =>
+      absurd (hc.card_lt_1024 hF le_rfl (by norm_num) htri h13) (by omega)
+  have h8 : F.card ≠ 4 * (ground F).card + 8 :=
+    hF.card_ne_four_mul_add_eight_of_triples h13 htri fun x y hc =>
+      absurd (hc.card_lt_1024 hF (by norm_num) le_rfl htri h13) (by omega)
+  omega
 
 /-- The remaining cases are implied by the gap after the fourth band: a critical pair of the band
 `k` has `|F| = 4n + 2k`, which `LastTwoBandsExcluded` rules out for `k = 3, 4`. -/

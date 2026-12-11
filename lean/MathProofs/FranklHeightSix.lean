@@ -53,6 +53,22 @@ Umbrella module for the Lean formalization of PR #138
 * `FranklHeightSix.Band.Incomparable`: incomparable extra members cannot both have three-point
   complements (`TwoZero.incomparable_three_absurd`). Rectangle packing and averaging give
   `W ≤ 3R + 6`, against Vaughan's weight bound. Every pair satisfies `SmallCrossFree`.
+* `FranklHeightSix.Band.TwoZero.Geometry`: shared geometry for `TwoZero` with two realized large
+  extra members (`AtomicBlock`, height two and `d ≤ 1` for attached blocks, height-two `D00`
+  bounds, principal complements, two- and three-cell incidence, projection quota arithmetic).
+* `FranklHeightSix.Band.NestedSmall.Scalar`, `FranklHeightSix.Band.NestedSmall`: nested pairs
+  `E' ⊂ E` with an attached smaller complement `U \ E` are impossible for all `n ≥ 13`
+  (`TwoZero.nested_attached_absurd`, eliminating audit gap G1); nested pairs with atomic `U \ E`
+  are impossible for `n ≥ 512` (`TwoZero.nested_atomic_large_absurd`).
+* `FranklHeightSix.Band.Incomparable.Scalar`, `FranklHeightSix.Band.Incomparable.Attached`,
+  `FranklHeightSix.Band.Incomparable.BothAtomic`: incomparable pairs cannot have an attached block
+  of size `≥ 5` (`incomparable_attached_five_absurd`), two attached blocks
+  (`incomparable_both_attached_absurd`), or an attached block paired with size `3`
+  (`incomparable_attached_three_absurd`); one attached plus one atomic block forces `n < 64`
+  (`incomparable_one_attached_large_absurd`), and two atomic blocks force `n < 1024`
+  (`incomparable_both_atomic_large_absurd`).
+* `FranklHeightSix.Band.BoundedResidual`: `BoundedCrossFree`, `TwoZero.boundedCrossFree`,
+  `TwoZero.card_lt_1024`, and `CriticalPair.card_lt_1024`.
 * `FranklHeightSix.ThirdBand.Scalar`, `FranklHeightSix.ThirdBand`: the third band (`k = 1`),
   `|F| ≥ 4n + 4`.
 * `FranklHeightSix.FourthBand.Scalar`, `FranklHeightSix.FourthBand`: the fourth band (`k = 2`),
@@ -77,5 +93,9 @@ Umbrella module for the Lean formalization of PR #138
   `headline_of_residualLargeCrossRest` (to `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest
   4`, the incomparable and small-gap configurations left after `TwoZero.nestedGapSmall`), and
   `headline_of_smallResidualLargeCrossRest` (to `SmallResidualLargeCrossRest 3` and
-  `SmallResidualLargeCrossRest 4`, excluding also the incomparable both-size-three branch).
+  `SmallResidualLargeCrossRest 4`, excluding also the incomparable both-size-three branch),
+  `headline_of_boundedResidualLargeCrossRest` (to the purely bounded `n < 1024` hypotheses
+  `BoundedResidualLargeCrossRest 3` and `BoundedResidualLargeCrossRest 4`, with audit gap G1
+  discharged), and `headline_of_large` (`|F| ≥ 4n + 10` for all `n ≥ 1024` from `VaughanThree`
+  alone).
 -/
