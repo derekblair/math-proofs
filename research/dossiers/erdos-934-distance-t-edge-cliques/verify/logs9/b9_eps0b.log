@@ -1,0 +1,4 @@
+t=12 eps0 robust=10^-10.553 baseline(K3=44,min caps)=10^-9.965
+t=20 eps0 robust=10^-12.965 baseline(K3=44,min caps)=10^-12.394
+t=50 eps0 robust=10^-22.016 baseline(K3=44,min caps)=10^-21.480
+t=100 eps0 robust=10^-37.099 baseline(K3=44,min caps)=10^-36.591

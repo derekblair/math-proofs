@@ -1,0 +1,8 @@
+alpha 0.6666666666666666 eps=1e-44 -> ('-0.137512669', '0.0000147845', '0.0007392276', {'eps': True, 'zeta': True, 'eta': True, 'sc': True, 'lamC': True})
+alpha 0.6666666666666666 eps=1e-37 -> ('5.4973989868', '0.0000886310', '0.0044315534', {'eps': True, 'zeta': True, 'eta': True, 'sc': True, 'lamC': True})
+alpha 0.6666666666666666 eps=1e-36 -> ('7.4692324465', '0.0001144714', '0.0057235713', {'eps': True, 'zeta': True, 'eta': True, 'sc': True, 'lamC': True})
+  verifier-budget eps0 = 10^-43.5504
+alpha 0.832 eps=1e-44 -> ('-1.190357840', '0.0000009064', '0.0000492498', {'eps': True, 'zeta': True, 'eta': True, 'sc': True, 'lamC': True})
+alpha 0.832 eps=1e-37 -> ('-0.527650540', '0.0000084728', '0.0004825108', {'eps': True, 'zeta': True, 'eta': True, 'sc': True, 'lamC': True})
+alpha 0.832 eps=1e-36 -> ('-0.241262835', '0.0000116599', '0.0006696694', {'eps': True, 'zeta': True, 'eta': True, 'sc': True, 'lamC': True})
+  verifier-budget eps0 = 10^-35.3559

@@ -1,0 +1,13 @@
+(a) uniform-array covering failure: 885 (Delta,r) pairs, violations 0
+   TD(2,5): v=10 blocks=27 replication=6 linear=True  -> Delta=6, r=Delta^2/v=18/5, pool 27 vs Delta^2=36
+   TD(5,5): v=25 blocks=30 replication=6 linear=True  -> Delta=6, r=Delta^2/v=36/25, pool 30 vs Delta^2=36
+   TD(2,7): v=14 blocks=51 replication=8 linear=True  -> Delta=8, r=Delta^2/v=32/7, pool 51 vs Delta^2=64
+   TD(3,7): v=21 blocks=52 replication=8 linear=True  -> Delta=8, r=Delta^2/v=64/21, pool 52 vs Delta^2=64
+   TD(7,7): v=49 blocks=56 replication=8 linear=True  -> Delta=8, r=Delta^2/v=64/49, pool 56 vs Delta^2=64
+   TD(2,11): v=22 blocks=123 replication=12 linear=True  -> Delta=12, r=Delta^2/v=72/11, pool 123 vs Delta^2=144
+   TD(5,11): v=55 blocks=126 replication=12 linear=True  -> Delta=12, r=Delta^2/v=144/55, pool 126 vs Delta^2=144
+   TD(11,11): v=121 blocks=132 replication=12 linear=True  -> Delta=12, r=Delta^2/v=144/121, pool 132 vs Delta^2=144
+   TD(2,13): v=26 blocks=171 replication=14 linear=True  -> Delta=14, r=Delta^2/v=98/13, pool 171 vs Delta^2=196
+   TD(6,13): v=78 blocks=175 replication=14 linear=True  -> Delta=14, r=Delta^2/v=98/39, pool 175 vs Delta^2=196
+   TD(13,13): v=169 blocks=182 replication=14 linear=True  -> Delta=14, r=Delta^2/v=196/169, pool 182 vs Delta^2=196
+(b) TD linear spaces: 32 built, 0 failures

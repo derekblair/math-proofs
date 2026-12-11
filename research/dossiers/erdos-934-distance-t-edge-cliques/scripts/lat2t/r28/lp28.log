@@ -1,0 +1,6 @@
+/var/tmp/e934/r27_zrun.pkl kills 155
+profiles 186962 after per-root exclusions 186731
+status 0 Optimization terminated successfully. (HiGHS Status 7: Optimal)
+max sum pi Mub = 965.7226
+  0.7500 Mub 1250.0 g7 0 g6 -2 st timeout (0, 0, 0, 0) 0 9 (((2, 3, 3, 0), 2), ((4, 4, 4, 0), 21))
+  0.2500 Mub 113.0 g7 0 g6 6 st surv (2, 0, 0, 0) 0 0 (((3, 2, 3, 1), 6), ((3, 3, 4, 1), 2))

@@ -1,0 +1,34 @@
+  4.4 #triples<=Δ²|S|: 126 checks, 0 violations
+  4.4(1) GLOBAL raw Σ_T(a-1/2)²<=Σ_u[...]+(1+μ)(1/2+η1)(-Σ_T(a-1/2)+#ii/2)+#ii/4: 378 checks, 0 violations
+  4.4a A2 at distance 2: 19989 checks, 0 violations
+  4.4a a-1/2<=σ+β: 19989 checks, 0 violations
+  4.4a classification aΔ^{t-1}<=class: 19989 checks, 0 violations
+  4.4a lower count identity: 42 checks, 0 violations
+  4.4a m<=w: 19989 checks, 0 violations
+  4.4a p<=w+r on A_t: 19989 checks, 0 violations
+  4.4a per-pivot L1 trick: 9162 checks, 0 violations
+  4.4a tri(u)<=X1(u): 3054 checks, 0 violations
+  4.4a weight identity Σ_{u'}w(u')P_{u'}(y)=w(y): 3054 checks, 0 violations
+  4.4a |R_{t-1}|<=(Δ-j)Δ'^{t-2}: 3054 checks, 0 violations
+  4.4a |f|<=1/2+η1: 19989 checks, 0 violations
+  4.4a |σ|<=η1: 19989 checks, 0 violations
+  4.4a Σ_B wr<=(1/2+η1)jΔ|R_{t-1}|: 3054 checks, 0 violations
+  4.4a Σ_u Σ_u'(w-m)<=Σ_v0 deg_H(Δ-deg_H): 126 checks, 0 violations
+  4.4a Σ_{A_t}P<=Δ'^{t-2}: 19989 checks, 0 violations
+  4.4a Σ_{B(x)}m<=Δ^t: 3054 checks, 0 violations
+  4.4a Σmσ<=Σwσ+η1Σ(w-m): 3054 checks, 0 violations
+  4.4a Σw·Bad=W2Δ'^{t-2}+Δ'ΣΔ'^{t-1-k}X_k: 3054 checks, 0 violations
+  4.4a Σwβ raw: 3054 checks, 0 violations
+  4.4a Σwσ identity: 3054 checks, 0 violations
+  4.4a Σwσ²<=(1/2+η1)jΔ'^{t-2}Σδ²/Δ^{2(t-1)}: 3054 checks, 0 violations
+  4.4a Σwσ²<=Δ'^{t-2}Σ_B wδ²/Δ^{2(t-1)}: 3054 checks, 0 violations
+  F1 rising paths stay in A: 39978 checks, 0 violations
+  H is a t-clique: 42 checks, 0 violations
+  L2.2 W_{k+1}<=Δ'W_k-X_k: 1018 checks, 0 violations
+  L2.2 X1=Σ_{N_H(v)}lat: 1018 checks, 0 violations
+  L2.2 ΣΔ'^{t-1-k}X_k<=jΔ'^{t-1}-W_t: 1018 checks, 0 violations
+  β>=0: 19989 checks, 0 violations
+  κ<=d2 raw: Δ|N_{t-1}(x)|>=Δ|A_{t-1}(x)|>=Σ_{B(x)}m: 3054 checks, 0 violations
+STAT {'instances': 42, 'roots(v0,eta1)': 3054, '(iii) pairs with |a-1/2|>1/4': 14316}
+MINR {(4, 'max Σ_T(a-1/2)²/(Δ²|S|)'): 0.1993312757201646}
+TOTAL t 4 seed 104 base 269457 checks 0 violations

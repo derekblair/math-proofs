@@ -1,0 +1,15 @@
+# K3=44.0 KOUT=1000.0 strict=False
+table_min.log: t=3 quote 1e-8 total=-9.9182e-02 norm=-0.7935 side=True
+table_min.log: t=4 quote 1e-8 total=-3.6999e-02 norm=-0.5920 side=True
+table_min.log: t=5 quote 1e-8 total=-5.9690e-03 norm=-0.1910 side=True
+table_min.log: t=6 quote 1e-9 total=-1.3098e-02 norm=-0.8383 side=True
+table_min.log: t=8 quote 1e-9 total=-1.3735e-03 norm=-0.3516 side=True
+table_min.log: t=10 quote 1e-10 total=-7.2012e-04 norm=-0.7374 side=True
+table_min.log: t=12 quote 1e-11 total=-2.1803e-04 norm=-0.8931 side=True
+table_min.log: t=16 quote 1e-12 total=-1.2544e-05 norm=-0.8221 side=True
+table_min.log: t=20 quote 1e-13 total=-6.7247e-07 norm=-0.7051 side=True
+table_min.log: t=30 quote 1e-16 total=-6.3958e-10 norm=-0.6867 side=True
+table_min.log: t=50 quote 1e-22 total=-5.7536e-16 norm=-0.6478 side=True
+table_min_big.log: t=100 quote 1e-37 total=-4.2509e-31 norm=-0.5389 side=True
+table_min_big.log: t=150 quote 1e-52 total=-2.8988e-46 norm=-0.4137 side=True
+table_min_big.log: t=200 quote 1e-67 total=-1.6587e-61 norm=-0.2665 side=True

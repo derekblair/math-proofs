@@ -1,0 +1,155 @@
+  A W(A_t\B)=W(A*)+W(A'\B): 6159 checks, 0 violations
+  A every E'-edge at A'\B is unbalanced: 6003 checks, 0 violations
+  A Σ_{A'\B} q<=2#unbal: 6159 checks, 0 violations
+  A θjW(A'\B)<=(1-θ)j·2#unbal+Σ_{A'}sw: 6159 checks, 0 violations
+  B B⊆A' (window below (1-θ)j): 6159 checks, 0 violations
+  B1 identity: 6159 checks, 0 violations
+  B2 2θjΣ_bal(x+y-j)<=ΣQ+: 6159 checks, 0 violations
+  B2 no unbalanced edge has both ends in B: 6159 checks, 0 violations
+  B2 |Σ_B qδ|<=Σ_bal(x+y-j)+ηj#unbal: 6159 checks, 0 violations
+  B2 Σ_B qδ = Σ_bal(x+y-j)+Σ_unb@B δ: 6159 checks, 0 violations
+  B3 #bal(a)>=(1/2-η)j-s-unb: 13422 checks, 0 violations
+  B3 (1/2-η)jΣδ²<=cΣQ++η²j²(Σ_B s+Σ_B unb): 6159 checks, 0 violations
+  B3 Σ_B unb<=#unbal: 6159 checks, 0 violations
+  B3 δa²+δb²<=cQ+: 7236 checks, 0 violations
+  B4 chain: 6159 checks, 0 violations
+  B5 W(B)=(j/2)|B|+Σδ: 6159 checks, 0 violations
+  B5 |B|j<=2(jΔ'^{t-1}-Σδ): 6159 checks, 0 violations
+  C #walks(z→N_{t-1})<=good_A+bad: 27378 checks, 0 violations
+  C N'(v,z)<=#walks_{t-1}(z→N_{t-1}(v)): 27378 checks, 0 violations
+  C P1: ||a-τ||_1<=||h^δ||_1+||r||_1: 6159 checks, 0 violations
+  C P2: ||a-τ||_2²<=2||h^δ||_2²+2(1+2η)||r||_1: 6159 checks, 0 violations
+  C exact recursion h_k=Ph_{k-1}+u_k+b_k: 12318 checks, 0 violations
+  C f<=bad/Δ^{t-1} (upper side, pointwise): 31983 checks, 0 violations
+  C h_{t-1}=h^δ+h^b: 6159 checks, 0 violations
+  C m<=d_A<=w: 13422 checks, 0 violations
+  C |a-τ|<=1: 6159 checks, 0 violations
+  C |r|<=1+2η: 6159 checks, 0 violations
+  C ||1-P1||_1<=Δ-part of b-bound: 6159 checks, 0 violations
+  C ||f||_1=2Σf+-Σf: 6159 checks, 0 violations
+  C ||h^b||_1<=Σ_k||b_k||_1: 6159 checks, 0 violations
+  C ||h^δ||_1<=2Σ|δ|/Δ: 6159 checks, 0 violations
+  C ||h^δ||_2²<=4Σδ²/Δ²: 6159 checks, 0 violations
+  C ||h^δ||_∞<=2η: 6159 checks, 0 violations
+  C ||r||_1<=2Σbad/Δ^{t-1}-Σ(a-τ)+|Σh^δ|+2||h^b||_1: 6159 checks, 0 violations
+  C ||r||_1<=||f||_1+||h^b||_1: 6159 checks, 0 violations
+  C |Σh^δ|<=2|Σδ|/Δ+2η(t-1)||1-P1||_1: 6159 checks, 0 violations
+  C Δ-d_A-n_B<=(Δ-J)+s+unb: 13422 checks, 0 violations
+  C Δ^{t-1}f = N'-good_A exactly: 31983 checks, 0 violations
+  C Δ||b_k||_1<=Δ|A_{t-1}|-Σ_B m+Σ_B[(w-m)+(Δ-j)/2+(Δ-J)+s+unb]: 12318 checks, 0 violations
+  C Σ_L τ<=τ_N|A_{t-1}|+τ_B|B|, |A_{t-1}|<=jΔ'^{t-2}: 6159 checks, 0 violations
+  C Σ_{A_{t-1}} n_B=Σ_B d_A>=Σ_B m: 6159 checks, 0 violations
+  C Σf+<=Σbad/Δ^{t-1}: 6159 checks, 0 violations
+  D N_ij<=Δ^{min(i,j)}: 29170 checks, 0 violations
+  D high part exact = 4N_{t-1,t+1}+3N_{t+1,t-1}-1.5N_{t+1,t}-.5N_{t,t+1}+.25N_{t+1,t+1}: 10472 checks, 0 violations
+  D |3Σ+2Σ-Σ corrections|<=3k_{<=t-2}(v)+3k_{<=t-2}(w): 10472 checks, 0 violations
+  D |low part|<=Σ_{min<=t-2}+3k_{<=t-2}(v)+3k_{<=t-2}(w): 10472 checks, 0 violations
+  D Σ_{min<=t-2}4^t2^{-i-j}<=3Σ_{i<=t-2}4^{t-i}Δ^i: 10472 checks, 0 violations
+  D(T_GEN 1.2, corrected) |high part|<=3k_{>=t+1}(v)+4k_{>=t+1}(w): 10472 checks, 0 violations
+  DS (Δ-J)|X|<=8D0: 668 checks, 0 violations
+  DS A_{t-1} deficit<=jΔ'^{t-2}+D1+2δ*+8δq+16δe: 668 checks, 0 violations
+  DS L(Δ)-L(j)=D0: 668 checks, 0 violations
+  DS S1 general t: D0+D1+δq+δe+δ*<=L(Δ)-|E|: 668 checks, 0 violations
+  DS W(A*)<=2δ*: 668 checks, 0 violations
+  DS X deficit<=8δq+8D0: 668 checks, 0 violations
+  DS levels<=t-2 deficit<=Δ|A_{<=t-2}|: 668 checks, 0 violations
+  DS |A_{<=t-2}|<=1+jΣ_{i<=t-3}Δ'^i: 668 checks, 0 violations
+  DS |A_{t-1}|<=jΔ'^{t-2}: 668 checks, 0 violations
+  DS Σ_X s<=8Jδq/j: 668 checks, 0 violations
+  DS2 Σ(w-m)<=8δq+16δe: 668 checks, 0 violations
+  DS3 general t: Σ_C0(Δ-deg)<=16(L(Δ)-|E|)+jΔ'^{t-2}+Δ|A_{<=t-2}|: 668 checks, 0 violations
+  F3 Wt<=jΔ'^(t-1): 1374 checks, 0 violations
+  G1 (J-j)/(J-(1-θ)j)<=(Δ-j)/(θΔ): 4122 checks, 0 violations
+  G1 |E_H(A')|<=JΔ'^{t-1}: 4122 checks, 0 violations
+  G2 #unbal<=ΣQ+/(η²j²): 12366 checks, 0 violations
+  G2 CS: 4122 checks, 0 violations
+  G2 L1a edge: 3036 checks, 0 violations
+  G2 L1b Q+>=(x-y)²+2θj(x+y-j): 3036 checks, 0 violations
+  G2 L1c j((x-m)+(y-n))<=8Q+: 3036 checks, 0 violations
+  G2 L1e (1/2-η)jΣ_B s<=Σsw: 6159 checks, 0 violations
+  G2 L1e (1/2-η)jΣ_B(w-m)<=8ΣQ+/j+Σsw: 6159 checks, 0 violations
+  G2 L1e Lm<=dev+Σ(w-m): 6159 checks, 0 violations
+  G2 L1e chain: 6159 checks, 0 violations
+  G2 L1f Q+<=η²j² ⇒ balanced: 6831 checks, 0 violations
+  G2 S2' Σsw<=2Jδq: 4122 checks, 0 violations
+  G2 S3' ΣQ+<=2J²δe: 4122 checks, 0 violations
+  G2 m<=w: 3036 checks, 0 violations
+  G2 q+s>θj: 4122 checks, 0 violations
+  G2 x+y>=j: 3036 checks, 0 violations
+  G2 |E'|+Σ_{A'}m<=|E(H)|: 4122 checks, 0 violations
+  G2 θjΣ(w-m)<=8ΣQ+/j+Σsw: 4122 checks, 0 violations
+  G3.1 j/(J-j/2)∈[2(1-2ζ),2]: 6159 checks, 0 violations
+  G3.1 Σ_bal(x+y)<=(J-j/2)W(B)+(1/2+η)jΣ(j/2-m)+: 6159 checks, 0 violations
+  G3.2 |B| two-sided: 6159 checks, 0 violations
+  G3.2 |cover|Δ'>=Σ_B m: 6159 checks, 0 violations
+  G3.2 Δ^t/Δ'>=Δ^{t-1}: 6159 checks, 0 violations
+  G3.2 Σ_B m = W(B)-Σ_B(w-m): 6159 checks, 0 violations
+  G3.3 cover⊆S∩N_{t-1}, k_{t-1}>=|cover|, k_t>=|B|: 6159 checks, 0 violations
+  G3.3 identity: 6159 checks, 0 violations
+  G3.4 |A_{<=t-1}|<=1+jΣΔ'^i: 3642 checks, 0 violations
+  G3.4 |{w>=j/4}|<=|B|+4W(A_t\B)/j: 3642 checks, 0 violations
+  G4 ... <= (t-3)Δ^{t-2}Σ_y def(y): 183 checks, 0 violations
+  G4 D_1 empty: 1374 checks, 0 violations
+  G4 chain-good ⇒ (A_S^{t-1})_{vw}>=1: 3169 checks, 0 violations
+  G4 |D_{t-1}∩S|<=Δ|D_{t-2}|: 1374 checks, 0 violations
+  G4 |D_{t-1}∩S|<=Σ Δ^{t-2-m}X_m: 1374 checks, 0 violations
+  G4 Σ_v bound <= Σ_m Δ^{t-2-m}Σ_y def(y)|N_m(y)∩S|: 183 checks, 0 violations
+  G4 Σ_v|D_{t-1}(v)∩S|<=(t-3)Δ^{t-2}Σdef: 183 checks, 0 violations
+  G5 (n_A-Δ/2)+<=(w-j/2)+: 13422 checks, 0 violations
+  G5 (n_B-Δ/2)+<=(j/2-m)++(Δ-j)/2: 13422 checks, 0 violations
+  G5 B→R_{t-1}<=Δ|R_{t-1}|: 6159 checks, 0 violations
+  G5 Ebad = pieces: 6159 checks, 0 violations
+  G5 F1: no A_{t-1}-R_t edges: 6159 checks, 0 violations
+  G5 F4: no H-edges B→R_t∪N_{>t}: 6159 checks, 0 violations
+  G5 H(A*)<=J|A*|, (1-θ)j|A*|<=W(A*): 6159 checks, 0 violations
+  G5 H-edges B→A'\B are unbalanced: 6159 checks, 0 violations
+  G5 N'(v,w)<=good_A(w)+bad(w): 27378 checks, 0 violations
+  G5 a_{t-1}+2a_t=1: 6159 checks, 0 violations
+  G5 crude Σex<=(t-1)Δ^{t-2}Σe: 6159 checks, 0 violations
+  G5 down<=W(A_t\B): 6159 checks, 0 violations
+  G5 esc<=nonH+unbal+H(A*): 6159 checks, 0 violations
+  G5 exact-M induction g_k<=Δ^k c_k+ẽ_k: 63966 checks, 0 violations
+  G5 k_{<=t-2}<=1.01Δ^{t-2}(Δ>=324 form: exact Σ): 6159 checks, 0 violations
+  G5 lat<=2latG(A)+Δ|R_{t-1}|: 6159 checks, 0 violations
+  G5 n_A<=w: 13422 checks, 0 violations
+  G5 n_B<=Δ-m: 13422 checks, 0 violations
+  G5 nonH<=|B|(Δ-J)+Σ_B s: 6159 checks, 0 violations
+  G5 noncls count = levels<=t-2 + R_{t-1}∩S + S∩N_t\B + N_{>t}: 6159 checks, 0 violations
+  G5 up<=Δ|N_{t-2}|: 6159 checks, 0 violations
+  G5 Σ_L bad<=(t-1)Δ^{t-2}E_bad: 6159 checks, 0 violations
+  G5 Σ_L ẽ<=Δ^{t-2}(C_AΣex_BA+C_BΣex_BB): 6159 checks, 0 violations
+  G5 Σ_class(a-τ)+Δ^{t-1}<=Σ(ẽ+bad): 6159 checks, 0 violations
+  G5 Σ_cls N'>=tot-Δ^{t-1}#noncls: 6159 checks, 0 violations
+  G5 Σ_w N' = Σ_{x∈S∩N_{t-1}}k_{t-1}(x): 6159 checks, 0 violations
+  G6 (A_S^t)_{vy}<=w+r: 2747 checks, 0 violations
+  G6 (A_S^t)_{vy}>=m-|N_H∩D|: 2747 checks, 0 violations
+  G6 (A_S^{t+1})_{vw}>=Σ_y u_y: 46869 checks, 0 violations
+  G6 (j/2-u)+<=(j/2-m)++|N_H∩D|: 27984 checks, 0 violations
+  G6 M_t cap split: 6159 checks, 0 violations
+  G6 M_{t+1} aggregate: 6159 checks, 0 violations
+  G6 M_{t-1} aggregate: 6159 checks, 0 violations
+  G6 N'<=min(k_{t-1}(v),k_{t-1}(w)): 1374 checks, 0 violations
+  G6 W_cap>=Σ_B m-Δ|D∩S|-Σ_B(w-j/2)+-Σ_B r: 6159 checks, 0 violations
+  G6 pair u x²>=(j/2)g-(j/2-u)+xN²: 27984 checks, 0 violations
+  G6 x in [-5, 3+|S|/Δ^{t-1}]: 1374 checks, 0 violations
+  G6 xN²>=xB²: 6159 checks, 0 violations
+  G6 |S'|>=k_{t-1}-|R_{t-1}∩S|-|D∩S|: 6159 checks, 0 violations
+  G6 Σ(A_S^{t-1})<=Δ^{t-1}: 6159 checks, 0 violations
+  G6 Σ_B n_B>=2#bal: 6159 checks, 0 violations
+  G6 Σ_B|N_H(y)∩D|<=Δ|D_{t-1}∩S|: 6159 checks, 0 violations
+  G6 Σ_N n_B>=Σ_B m and <=W_t<=Δ^t: 6159 checks, 0 violations
+  G6 Σ_w(A_S^t)_{vw}<=Δ^t: 6159 checks, 0 violations
+  G6 Σc|x-xB|<=(j/2)Σ_B|x-xB|: 6159 checks, 0 violations
+  G6 Σr on level t<=|R1|Δ'^{t-1}: 1374 checks, 0 violations
+  H is a t-clique: 183 checks, 0 violations
+  M1 W_ℓΔ'-W_{ℓ+1}>=Σ_{A_ℓ}w·lat: 2748 checks, 0 violations
+  M1 r-part at level ℓ<=|R1|Δ'^{ℓ-1}·Δ·Δ'^{t-1-ℓ}: 2748 checks, 0 violations
+  M1 w-part<=jΔ'^{t-1}-W_t (telescoped): 1374 checks, 0 violations
+  M1 x identity: 2884 checks, 0 violations
+  M1 |N_S(v)|>=j: 1374 checks, 0 violations
+  M1 Σ_{w∈N_S(v)}N'<=Σ_ℓΣ_y g_geo·lat·Δ'^{t-1-ℓ}: 1374 checks, 0 violations
+  s>=0: 4122 checks, 0 violations
+  |E(H)|<=L(Δ)<=1.5Δ^t: 183 checks, 0 violations
+  |R_{t-1}|<=|R1|Δ'^{t-2}: 1374 checks, 0 violations
+DSTAT {'roots': 1374, 'Dnonempty': 803, 'D_t-1_in_S_nonempty': 0, 'B_nonempty(th=1/5,eta=1/6)': 769, 'B_nonempty_any': 6159, 'pairs': 10472, 'TGEN(1.2) 3rho(v)+3rho(w) form exceeded': 100}
+TOTAL t 3 seed 61 1108034 checks 0 violations

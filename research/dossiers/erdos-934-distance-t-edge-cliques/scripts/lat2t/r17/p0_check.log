@@ -1,0 +1,10 @@
+|S|= 0 norm^2 {0}
+|S|= 1 norm^2 {0}
+|S|= 2 norm^2 {6/5}
+|S|= 3 norm^2 {9/5}
+|S|= 4 norm^2 {6/5}
+|S|= 5 norm^2 {0}
+|S|= 6 norm^2 {0}
+Z_a.Z_b -1/5  P0 1_S vs 1_Sc equal: True
+E_Q gram [6/5, -3/10, 1/5]
+formula ok: True

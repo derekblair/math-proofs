@@ -1,0 +1,23 @@
+0 {'killed': 1}
+10 {'killed': 10, 'feasible': 1}
+20 {'killed': 18, 'feasible': 3}
+30 {'killed': 28, 'feasible': 3}
+40 {'killed': 36, 'feasible': 5}
+50 {'killed': 40, 'feasible': 9, 'timeout': 2}
+60 {'killed': 42, 'feasible': 11, 'timeout': 8}
+70 {'killed': 45, 'feasible': 11, 'timeout': 15}
+80 {'killed': 51, 'feasible': 11, 'timeout': 19}
+90 {'killed': 58, 'feasible': 13, 'timeout': 20}
+100 {'killed': 67, 'feasible': 13, 'timeout': 21}
+110 {'killed': 76, 'feasible': 14, 'timeout': 21}
+120 {'killed': 85, 'feasible': 15, 'timeout': 21}
+130 {'killed': 93, 'feasible': 17, 'timeout': 21}
+140 {'killed': 98, 'feasible': 22, 'timeout': 21}
+150 {'killed': 102, 'feasible': 28, 'timeout': 21}
+160 {'killed': 109, 'feasible': 29, 'timeout': 23}
+170 {'killed': 111, 'feasible': 37, 'timeout': 23}
+180 {'killed': 114, 'feasible': 43, 'timeout': 24}
+190 {'killed': 119, 'feasible': 48, 'timeout': 24}
+200 {'killed': 124, 'feasible': 52, 'timeout': 25}
+210 {'killed': 131, 'feasible': 53, 'timeout': 27}
+220 {'killed': 138, 'feasible': 54, 'timeout': 29}

@@ -1,0 +1,5 @@
+{"note":"Round 31-33 per-root kills beyond residual-44 (r28_verdicts). All three have exact Farkas certificates (FARKAS-CG): rational duals checked in exact arithmetic against every pattern column, either summed exactly (cert32) or bounded by an exact max (cert33). Each checker reuses its model builder (gen31.build / gen32.build+ps_rows), so it is not an independent re-encoding.",
+ "kills":[
+  {"profile":"cp=e=0, n222=5, (2,4,4)x1, (3,5,5)x1, (4,4,4)x14","model":"gen30 via cg31, all 132 V2 placements","certs":"r31/certs32/2_4_4_0_1_3_5_5_0_1_*.json"},
+  {"profile":"cp=e=0, n222=5, (2,4,4)x1, (3,4,4)x2, (4,4,4)x12, (4,5,5)x1","model":"gen30 via cg31, all 132 V2 placements","certs":"r31/certs32/3_4_4_0_2_4_4_4_0_12_*.json"},
+  {"profile":"cp=e=0, n222=4, (2,3,3)x1, (2,4,4)x2, (4,4,4)x12, (5,5,5)x1","model":"gen32d (exact patterns + PS + AR), single LP, no placement split","certs":"r31/certs33/g32d_233_07.json","val":"0.675"}]}

@@ -1,0 +1,6 @@
+k 2 profiles 154 best crude survivors 0 lam 1 mu 2 Counter()
+k 3 profiles 788 best crude survivors 23 lam 2 mu 2 Counter({0: 19, 4: 3, 1: 1})
+k 4 profiles 3038 best crude survivors 413 lam 2 mu 8 Counter({0: 189, 3: 113, 1: 37, 2: 33, 4: 33, 5: 7, 6: 1})
+k 2 MP 12 MQ 6 profiles 154 survivors 0 lam 1 Counter()
+k 3 MP 18 MQ 9 profiles 788 survivors 15 lam 3 Counter({0: 11, 4: 3, 1: 1})
+k 4 MP 24 MQ 12 profiles 3038 survivors 467 lam 5/2 Counter({0: 164, 3: 113, 2: 78, 1: 71, 4: 33, 5: 7, 6: 1})
