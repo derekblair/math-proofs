@@ -15,7 +15,9 @@ These are the inequalities `V_{i-1} V_{i+1} ≤ V_i²` of `AlexandrovFenchelStro
 `AlexandrovFenchelStronglyIsomorphicInner`, the same statement for `2 ≤ i ≤ n - 2` only:
 `alexandrovFenchelStronglyIsomorphic_of_inner` and `AlexandrovFenchelStronglyIsomorphic.inner`.
 For `n ≤ 3` there is no such `i`: all the inequalities hold for any two convex bodies with
-nonempty interior (`mul_le_sq_of_le_three`).
+nonempty interior (`mul_le_sq_of_le_three`). By Minkowski's theorem for two polytopes
+(`MixedVolume.lean`), `AlexandrovFenchelStronglyIsomorphicInner` is equivalent to the same
+inequalities for the mixed volumes (`AlexandrovFenchelMixedVolumeInner`).
 
 ## Proof
 

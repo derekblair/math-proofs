@@ -21,7 +21,9 @@ It is a special case of `AlexandrovFenchelTwoBodies` (`AlexandrovFenchel.lean`):
 `alexandrovFenchelStronglyIsomorphic_of_twoBodies`. It asks for less in two ways: the two
 bodies are strongly isomorphic polytopes with nonempty interior, not arbitrary convex bodies;
 and the existence of the coefficients `V_i` (Minkowski's theorem) is not asserted, only their
-inequality when they exist. Like `AlexandrovFenchelTwoBodies` it is stated in
+inequality when they exist. For polytopes they exist: Minkowski's theorem for two polytopes is
+proved in `MixedVolume.lean` (`minkowski_volume_smul_add_smul`), and the `V_i` are the mixed
+volumes there. Like `AlexandrovFenchelTwoBodies` it is stated in
 `ℝⁿ = Fin n → ℝ`; `AlexandrovFenchelStronglyIsomorphic.of_fintype` transports it to `ι → ℝ` for
 a finite type `ι`, along a relabelling of coordinates.
 

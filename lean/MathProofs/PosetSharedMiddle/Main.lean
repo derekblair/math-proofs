@@ -13,6 +13,7 @@ import MathProofs.PosetSharedMiddle.ACPP.Packing
 import MathProofs.PosetSharedMiddle.ACPP.KahnLinial
 import MathProofs.PosetSharedMiddle.ACPP.KahnSaks
 import MathProofs.PosetSharedMiddle.ACPP.MinkowskiQuadratic
+import MathProofs.PosetSharedMiddle.ACPP.MixedVolume
 
 /-!
 # PR #318: what Lean proves
@@ -96,12 +97,26 @@ The statements are in `Statement.lean`.
   `AlexandrovFenchelStronglyIsomorphicInner`, its inequalities for `2 ≤ i ≤ n - 2` only
   (`alexandrovFenchelStronglyIsomorphic_of_inner`, `AlexandrovFenchelStronglyIsomorphic.inner`),
   which ask nothing for `n ≤ 3`.
+* `headline_of_alexandrovFenchelMixedVolumeInner`:
+  `AlexandrovFenchelMixedVolumeInner → Headline`. Minkowski's theorem for two polytopes
+  ([CP22, Thm 6.1] with `r = 2`, for polytopes) is proved (`minkowski_volume_smul_add_smul`,
+  `ACPP/MixedVolume.lean`): `vol(aK + bL) = ∑_{i=0}^{n} C(n, i) a^{n-i} b^i V_i` with
+  `V_i ≥ 0`, by induction on the dimension through the decomposition of a polytope with `0` in
+  its interior into the pyramids over its faces (`volume_eq_sum_volume_pyramid`,
+  `volume_pyramid`, `ACPP/Pyramid.lean`, [CP22, proof of Lemma 6.7]; faces of polytopes in
+  `ACPP/PolytopeFace.lean`; Cavalieri's principle in `ACPP/Cavalieri.lean`). Its coefficients
+  are the mixed volumes `mixedVolume K L i = V(K[n - i], L[i])`, which the volumes determine
+  (`mixedVolume_unique`), with `V(K, …, K) = vol(K)` (`mixedVolume_self`). So
+  `AlexandrovFenchelStronglyIsomorphicInner` is equivalent to the Alexandrov–Fenchel inequality
+  for these mixed volumes (`AlexandrovFenchelMixedVolumeInner`,
+  `alexandrovFenchelStronglyIsomorphicInner_iff`).
 
 `Headline` itself is not proved here. What remains is classical convex geometry that the proof
 of the Kahn–Saks inequality uses and that Mathlib does not have: the Alexandrov–Fenchel
-inequality for two strongly isomorphic polytopes with nonempty interior, for the indices
-`2 ≤ i ≤ n - 2` (`AlexandrovFenchelStronglyIsomorphicInner`, `ACPP/MinkowskiQuadratic.lean`,
-[CP22, Thm 6.2]). By [SvH19, §1], the derivation from the Brunn–Minkowski inequality "only
+inequality for the mixed volumes of two strongly isomorphic polytopes with nonempty interior,
+for the indices `2 ≤ i ≤ n - 2` (`AlexandrovFenchelMixedVolumeInner`, `ACPP/MixedVolume.lean`,
+[CP22, Thm 6.2]; equivalently `AlexandrovFenchelStronglyIsomorphicInner`,
+`ACPP/MinkowskiQuadratic.lean`). By [SvH19, §1], the derivation from the Brunn–Minkowski inequality "only
 yields special cases" of the Alexandrov–Fenchel inequality in higher dimension.
 
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
@@ -206,6 +221,16 @@ theorem headline_of_alexandrovFenchelStronglyIsomorphicInner
     (hAF : AlexandrovFenchelStronglyIsomorphicInner) : Headline :=
   headline_of_alexandrovFenchelStronglyIsomorphic
     (alexandrovFenchelStronglyIsomorphic_of_inner hAF)
+
+/-- **PR #318's headline from the Alexandrov–Fenchel inequality for the mixed volumes of two
+strongly isomorphic polytopes with nonempty interior, for the indices `2 ≤ i ≤ n - 2`**
+(`AlexandrovFenchelMixedVolumeInner`, [CP22, Thm 6.2]): by Minkowski's theorem for two polytopes
+(`minkowski_volume_smul_add_smul`) it is equivalent to `AlexandrovFenchelStronglyIsomorphicInner`
+(`alexandrovFenchelStronglyIsomorphicInner_iff`). -/
+theorem headline_of_alexandrovFenchelMixedVolumeInner (hAF : AlexandrovFenchelMixedVolumeInner) :
+    Headline :=
+  headline_of_alexandrovFenchelStronglyIsomorphicInner
+    (alexandrovFenchelStronglyIsomorphicInner_iff.mpr hAF)
 
 /-- The bound claimed by the headline is below the universal upper bound `δ(P) ≤ 1/2`
 (`balance_le_half`). -/

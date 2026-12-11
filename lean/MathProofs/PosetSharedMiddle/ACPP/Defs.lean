@@ -69,7 +69,11 @@ consulted), from:
   its inequalities for the other indices.
 
 This is the one remaining hypothesis, in the form `AlexandrovFenchelStronglyIsomorphicInner`
-(`headline_of_alexandrovFenchelStronglyIsomorphicInner`, `Main.lean`). [KL91] proves Lemma 2.1
+(`headline_of_alexandrovFenchelStronglyIsomorphicInner`, `Main.lean`). Minkowski's theorem for
+two polytopes is proved (`MixedVolume.lean`), so it is equivalently the Alexandrov–Fenchel
+inequality for the mixed volumes of two strongly isomorphic polytopes with nonempty interior,
+for the inner indices (`AlexandrovFenchelMixedVolumeInner`,
+`headline_of_alexandrovFenchelMixedVolumeInner`). [KL91] proves Lemma 2.1
 by the Brunn–Minkowski inequality; the proof of `KahnLinial` here does not follow it, and [KL91]
 was not consulted.
 

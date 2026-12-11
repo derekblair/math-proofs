@@ -1,5 +1,5 @@
 import MathProofs.PosetSharedMiddle.ACPP.PrekopaLeindler
-import Mathlib.MeasureTheory.Constructions.Pi
+import MathProofs.PosetSharedMiddle.ACPP.Cavalieri
 
 /-!
 # The Brunn–Minkowski inequality
@@ -98,31 +98,13 @@ theorem brunnMinkowski_mul {n : ℕ} {A B C : Set (Fin n → ℝ)} (hA : IsCompa
           · exact h1 ▸ measure_mono (subset_univ B)
       _ = volume C := by rw [hCu, h1]; simp
   | succ n ih =>
-    set e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => ℝ) 0 with he_def
-    have he : MeasurePreserving e volume volume :=
-      volume_preserving_piFinSuccAbove (fun _ : Fin (n + 1) => ℝ) 0
-    have he_symm : ∀ p : ℝ × (Fin n → ℝ), e.symm p = Fin.cons p.1 p.2 := fun p => by
-      simp [he_def, MeasurableEquiv.piFinSuccAbove_symm_apply]
-      rfl
-    -- slicing a set of `ℝ^{n+1}` by the hyperplanes `x 0 = s`
+    -- slicing a set of `ℝ^{n+1}` by the hyperplanes `x 0 = s` (`Cavalieri.lean`)
     have hvol : ∀ S : Set (Fin (n + 1) → ℝ), MeasurableSet S →
-        volume S = ∫⁻ s, volume {x : Fin n → ℝ | (Fin.cons s x : Fin (n + 1) → ℝ) ∈ S} := by
-      intro S hS
-      have hS' : MeasurableSet (e.symm ⁻¹' S) := e.symm.measurable hS
-      calc volume S = volume (e ⁻¹' (e.symm ⁻¹' S)) := by
-            congr 1; ext x; simp
-        _ = volume (e.symm ⁻¹' S) := he.measure_preimage_equiv _
-        _ = ∫⁻ s, volume (Prod.mk s ⁻¹' (e.symm ⁻¹' S)) := by
-            rw [Measure.volume_eq_prod, Measure.prod_apply hS']
-        _ = _ := by
-            congr 1; ext s; congr 1; ext x; simp [he_symm]
+        volume S = ∫⁻ s, volume {x : Fin n → ℝ | (Fin.cons s x : Fin (n + 1) → ℝ) ∈ S} :=
+      fun _ hS => volume_eq_lintegral_volume_slice hS
     have hmeas : ∀ S : Set (Fin (n + 1) → ℝ), MeasurableSet S →
-        Measurable fun s => volume {x : Fin n → ℝ | (Fin.cons s x : Fin (n + 1) → ℝ) ∈ S} := by
-      intro S hS
-      have := measurable_measure_prodMk_left (ν := (volume : Measure (Fin n → ℝ)))
-        (e.symm.measurable hS)
-      convert this using 3 with s
-      ext x; simp [he_symm]
+        Measurable fun s => volume {x : Fin n → ℝ | (Fin.cons s x : Fin (n + 1) → ℝ) ∈ S} :=
+      fun _ hS => measurable_volume_slice hS
     have hsub : ∀ (S : Set (Fin (n + 1) → ℝ)) (s : ℝ),
         {x : Fin n → ℝ | (Fin.cons s x : Fin (n + 1) → ℝ) ∈ S} ⊆ Fin.tail '' S :=
       fun S s x hx => ⟨_, hx, Fin.tail_cons _ _⟩
