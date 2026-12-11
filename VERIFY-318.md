@@ -17,6 +17,7 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 | 2026-12-10 | `math-formalize8-318` | `83b6816aa` (Lean sources final; the report commit follows) | **PARTIAL.** The Kahn–Saks inequality is proved from the Alexandrov–Fenchel inequality for two strongly isomorphic polytopes with nonempty interior (`AlexandrovFenchelStronglyIsomorphic`, a case of [CP22, Thm 6.2] stated for given coefficients; `ksLogConcave_of_alexandrovFenchelStronglyIsomorphic`). It is applied to the slices of the order polytope at `ε` and `1 − ε`, which are proved to be such polytopes (with [CP22, Lemma 6.18]), and the limit `ε → 0` gives the inequality for the slices at `0` and `1`. `Headline` follows from `AlexandrovFenchelStronglyIsomorphic` alone (`headline_of_alexandrovFenchelStronglyIsomorphic`). This hypothesis is implied by `AlexandrovFenchelTwoBodies` (`alexandrovFenchelStronglyIsomorphic_of_twoBodies`) and asserts strictly less: polytopes in place of convex bodies, and not Minkowski's theorem (§VIII.11). `Headline` itself is still **not** proved. Report: Part VIII. |
 | 2026-12-10 | `math-formalize9-318` | `8bcdc440b` (Lean sources final; the report commit follows) | **PARTIAL.** The Brunn–Minkowski inequality is proved in `ℝⁿ` by Ball's proof, through the one-dimensional Prékopa–Leindler inequality (`brunnMinkowski`, `prekopaLeindler_line`), and from it Minkowski's quadratic inequality for the coefficients of `vol(aK + bL)`, for any two convex bodies with nonempty interior (`minkowskiQuadratic`, `minkowskiQuadratic_symm`). These are the inequalities of `AlexandrovFenchelStronglyIsomorphic` for the first and last indices, so it is equivalent to its inequalities for `2 ≤ i ≤ n − 2`, `AlexandrovFenchelStronglyIsomorphicInner`, which asserts strictly less, and nothing in dimension at most 3 (§IX.11). `Headline` follows from `AlexandrovFenchelStronglyIsomorphicInner` alone (`headline_of_alexandrovFenchelStronglyIsomorphicInner`). `Headline` itself is still **not** proved. Report: Part IX. |
 | 2026-12-10 | `math-formalize10-318` | `9106a068b` (Lean sources final; the report commit follows) | **PARTIAL.** Minkowski's theorem is proved for two polytopes (`minkowski_volume_smul_add_smul`), with nonnegative mixed-volume coefficients determined by the volumes (`mixedVolume`, `mixedVolume_unique`, `mixedVolume_unique_of_interior`) and `V(K, …, K) = vol(K)` (`mixedVolume_self`). The proof is by induction on the dimension, through finite faces and a decomposition into pyramids. `Headline` follows from the inner-index Alexandrov–Fenchel inequality for these mixed volumes (`headline_of_alexandrovFenchelMixedVolumeInner`). This hypothesis is equivalent to Part IX's `AlexandrovFenchelStronglyIsomorphicInner`; the unformalized mathematics is strictly smaller because the existence and identification of the coefficients are now proved (§X.11). `Headline` itself is still **not** proved. Report: Part X. |
+| 2026-12-11 | `math-formalize11-318` | `f2cdf33df` (Lean sources final; the report commit follows) | **PARTIAL.** Mixed volumes are symmetric (`mixedVolume_symm`): exchanging the polytopes reflects the index. Lean uses this to prove that the inner-index Alexandrov–Fenchel inequality is equivalent to its lower half, `AlexandrovFenchelMixedVolumeInnerLower`, with `2 ≤ i` and `2i ≤ n` (`alexandrovFenchelMixedVolumeInner_of_lower`, `AlexandrovFenchelMixedVolumeInner.lower`). This asserts strictly less: it omits the upper inner indices in dimension at least 5. `Headline` follows from the lower half alone (`headline_of_alexandrovFenchelMixedVolumeInnerLower`). `Headline` itself is still **not** proved. Report: Part XI. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
 
@@ -37,6 +38,8 @@ Part VIII supersedes Part VII where they differ. In particular, the remaining ga
 Part IX supersedes Part VIII where they differ. In particular, the remaining gap of §VIII.11 is now that of §IX.11, and §IX.2 reads [Ball, Lecture 5], [CP22, §6.5], [SvH19, §1] and [SvH22, §14].
 
 Part X supersedes Part IX where they differ. In particular, the remaining unformalized gap of §IX.11 is now that of §X.11, and §X.2 reads [CP22, §§6.1, 6.2, 6.5] again for Minkowski's theorem, mixed volumes and the remaining Alexandrov–Fenchel inequality.
+
+Part XI supersedes Part X where they differ. In particular, the remaining gap of §X.11 is now the strictly smaller lower-half hypothesis of §XI.11, and §XI.2 checks the symmetry and index reflection against [CP22, §§6.1, 6.2].
 
 # Part I: formalization lane `math-formalize-318` (nibbles), 2026-12-10
 
@@ -6860,4 +6863,315 @@ theorem neg_headline_sorry : Headline :=
 #print axioms neg_headline
 #print axioms neg_headline_sorry
 #print axioms headline_of_alexandrovFenchelMixedVolumeInner
+```
+
+# Part XI: formalization lane `math-formalize11-318` (nibbles), 2026-12-11
+
+- **Brief.** Tranche 11, after Part X's PARTIAL verdict. Merge current `master` if moved and push both branches; discharge `AlexandrovFenchelMixedVolumeInner` by the largest faithful increment available, checking the transcription verbatim against its source; if that is infeasible, prove the largest increment and restate the gap as a strictly smaller explicit hypothesis without weakening `Headline` or any earlier hypothesis. Make the paper and `CONTENTS.md` agree with Lean, and append this report with fresh-build, exit-code and axiom evidence.
+- **Start.** PR #318 at `a623b02cf` (Part X's report commit), draft, MERGEABLE, with push and pull-request CI green. The paper had 33 pages (SHA-256 `325388c36fca2a0c30175c22063689b1bdadfedab6af333ca7a164049ff805b8`). The local WIP branch was one commit behind and was synchronized. `origin/master` was `07cd3e281`, already an ancestor (§XI.1).
+- **Lane commits.**
+  - `f2cdf33df`: proves `mixedVolume_symm`, states `AlexandrovFenchelMixedVolumeInnerLower`, proves it equivalent to `AlexandrovFenchelMixedVolumeInner`, and adds `headline_of_alexandrovFenchelMixedVolumeInnerLower`. Updates the module documentation, paper, PDF and `CONTENTS.md`. The Lean sources and paper are final as of this commit.
+  - A last commit adds this Part XI and its CI evidence, with no Lean or paper change.
+- **Toolchain.** Unchanged: Lean 4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`, and Tectonic 0.17.0 with its offline cache. Nothing was installed. Builds and replays ran one at a time under the stated memory limits, waiting for the shared #140 lane to finish each time. Free disk was 467 GB, above the 100 GB floor.
+
+## Verdict: PARTIAL
+
+**Proved in Lean** (namespace `PosetSharedMiddle`), with only the standard axioms:
+
+| Statement | Lean | Content |
+|---|---|---|
+| Symmetry of mixed volumes, [CP22, §6.1] | `mixedVolume_symm` | For polytopes `K,L ⊆ ℝⁿ` and `i ≤ n`, `mixedVolume K L i = mixedVolume L K (n-i)` |
+| Lower-half restriction | `AlexandrovFenchelMixedVolumeInnerLower` | The inner-index Alexandrov–Fenchel inequality only for `2 ≤ i` and `2i ≤ n` |
+| Lower half implies all inner indices | `alexandrovFenchelMixedVolumeInner_of_lower` | For `2i > n`, apply the lower hypothesis to `L,K` at `n-i` and reflect the three mixed volumes |
+| Full inner hypothesis implies lower half | `AlexandrovFenchelMixedVolumeInner.lower` | Immediate inclusion; together they give `alexandrovFenchelMixedVolumeInner_iff_lower` |
+| PR #318's headline | `headline_of_alexandrovFenchelMixedVolumeInnerLower` | `AlexandrovFenchelMixedVolumeInnerLower → Headline` |
+
+The new hypothesis is **strictly smaller as a set of assertions** than `AlexandrovFenchelMixedVolumeInner`: it retains only the lower-index inequalities and omits every upper inner index when `n ≥ 5`. It asserts nothing for `n ≤ 3`; for `n = 4` the sole inner index `i = 2` is retained. Both directions of the equivalence with the full inner hypothesis are kernel-checked, and all earlier conditional routes remain available.
+
+**Not proved:** `Headline`. The remaining hypothesis is the lower half of the inner-index Alexandrov–Fenchel inequality for mixed volumes of two strongly isomorphic polytopes with nonempty interior. The mixed-volume matrices of arbitrarily many polytopes, their hyperbolicity, and the simple-to-general perturbation/limit needed by the proof in [CP22] are not formalized (§XI.11).
+
+`Headline`, `AlexandrovFenchelMixedVolumeInner`, `AlexandrovFenchelStronglyIsomorphicInner`, and every earlier hypothesis are unchanged. `git diff a623b02cf..f2cdf33df -- lean/MathProofs/PosetSharedMiddle/Statement.lean` is empty. `ACPP/MixedVolume.lean` changes only by five new declarations and documentation; `Main.lean` only by the sixth, the new headline theorem, and documentation. No lakefile, toolchain, manifest or workflow file changes.
+
+## XI.1 `master` and branch synchronization
+
+At the start, `git fetch origin --prune` returned `origin/master = 07cd3e281292b9e13387a5982d4298a4bdfb8d5c`; `git merge-base --is-ancestor origin/master HEAD` succeeded, so there was nothing to merge. The WIP branch was fast-forwarded from `9106a068b` to Part X's report commit `a623b02cf`. After the Lean and paper commit, `f2cdf33df` was pushed as a fast-forward to both `brian/poset-shared-middle-budget-20261207` and `lane/math-verify-318-wip-20261210`. The report commit is pushed to both branches as well. The PR remains draft and was not merged or commented on.
+
+## XI.2 Source transcription
+
+The source is the same [CP22] PDF checked in Part X: *Introduction to the combinatorial atlas*, arXiv:2203.01533v1, 28 pages, SHA-256 `0a72f940f33f0812758568fc46361d6f7d1edb54ad43cdf1031caee4ef502921`.
+
+- §6.1, immediately after Theorem 6.1's volume expansion, states: "where the functions V(·) are nonnegative and symmetric." `mixedVolume_symm` is exactly the two-body consequence: exchanging the two bodies and reversing the order of the `n` arguments gives `V(K[n-i],L[i]) = V(L[i],K[n-i])`. The proof does not assume symmetry as an extra theorem: it applies `mixedVolume_unique` to the reflected coefficients, which are nonnegative by `mixedVolume_nonneg` and satisfy the volume expansion by `volume_smul_add_smul_eq_mixedVolume`, `Finset.sum_range_reflect` and `Nat.choose_symm`.
+- Theorem 6.2 is the same Alexandrov–Fenchel inequality checked in §X.2. `AlexandrovFenchelMixedVolumeInnerLower` retains only its instances with `2 ≤ i` and `2i ≤ n`; no different inequality or stronger geometric hypothesis is introduced.
+- For an omitted index `2i > n`, set `j = n-i`. The original inner range `i + 2 ≤ n` gives `2 ≤ j`, and `2i > n` gives `2j ≤ n`. Swapping `K,L` and applying the lower hypothesis at `j` gives the desired inequality after rewriting with `mixedVolume_symm` at `i-1`, `i`, and `i+1`. Strong isomorphism is used only through the symmetry of its defining equality. This index calculation is checked by Lean's `omega`, not by an unrecorded assertion.
+
+## XI.3 Proof architecture
+
+`mixedVolume_symm` sets `W_j = mixedVolume K L (n-j)`. For `a,b > 0`, commutativity of Minkowski addition and the original mixed-volume expansion give
+
+```
+volume (a • L + b • K) =
+  ENNReal.ofReal (∑ j ≤ n, C(n,j) a^(n-j) b^j W_j).
+```
+
+The sum is reversed with `Finset.sum_range_reflect`, so `mixedVolume_unique hL hK W` identifies `W_j` with `mixedVolume L K j`; taking `j = n-i` proves the symmetry.
+
+`alexandrovFenchelMixedVolumeInner_of_lower` splits on `2i ≤ n`. The lower case is a direct application. In the upper case it applies the hypothesis to `L,K` at `n-i`, normalizes the three index arithmetic identities, and rewrites by `mixedVolume_symm`; commutativity of multiplication completes the inequality. `AlexandrovFenchelMixedVolumeInner.lower` is the reverse inclusion, and `alexandrovFenchelMixedVolumeInner_iff_lower` packages both. `Main` composes the forward implication with Part X's headline route. No earlier proof is altered.
+
+## XI.4 Fresh build and independent kernel replay
+
+The same 59-module import closure was compiled from `f2cdf33dfda8df3c11fbd15fb23712ae0cfeb8ef` into a new empty directory, with `dirty=0` for Lean sources outside `lean/docs`. Each compile used:
+
+```
+$ systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+    env LEAN_PATH=<toolchain lib>:<Mathlib and dependencies>:<fresh11> \
+    lean -DwarningAsError=true -R . -o <fresh11>/<module>.olean \
+       -i <fresh11>/<module>.ilean <source>.lean
+```
+
+The fresh log runs from `2026-12-11T08:35:51Z` to `08:37:31Z` and records 59 oleans. Every module was replayed with `leanchecker` under `MemoryMax=4G`, from `08:38:12Z` to `08:39:27Z`. **B** is compile and **R** independent replay; times are seconds.
+
+| Module | B exit | R exit | B wall | R wall |
+|---|---:|---:|---:|---:|
+| `PosetSharedMiddle/Statement` | 0 | 0 | 0.79 | 1.41 |
+| `MathProofs/PosetPairShuffle` | 0 | 0 | 1.61 | 1.43 |
+| `PosetSharedMiddle/Extension` | 0 | 0 | 1.25 | 1.23 |
+| `PosetSharedMiddle/Imposed` | 0 | 0 | 1.30 | 1.23 |
+| `PosetSharedMiddle/Chain` | 0 | 0 | 1.70 | 1.29 |
+| `PosetSharedMiddle/Binomial` | 0 | 0 | 1.23 | 1.15 |
+| `PosetSharedMiddle/SharedMiddle` | 0 | 0 | 1.20 | 1.25 |
+| `PosetSharedMiddle/MarkedPath` | 0 | 0 | 1.29 | 1.26 |
+| `PosetSharedMiddle/FirstVertex` | 0 | 0 | 1.18 | 1.24 |
+| `PosetSharedMiddle/Margin` | 0 | 0 | 0.95 | 1.02 |
+| `PosetSharedMiddle/Balance` | 0 | 0 | 1.20 | 1.24 |
+| `PosetSharedMiddle/ACPP/Expect` | 0 | 0 | 1.34 | 1.28 |
+| `PosetSharedMiddle/ACPP/Packed` | 0 | 0 | 4.63 | 1.19 |
+| `PosetSharedMiddle/ACPP/Defs` | 0 | 0 | 1.29 | 1.24 |
+| `PosetSharedMiddle/ACPP/Swap` | 0 | 0 | 1.50 | 1.33 |
+| `PosetSharedMiddle/ACPP/Component` | 0 | 0 | 1.43 | 1.34 |
+| `PosetSharedMiddle/ACPP/CaseD` | 0 | 0 | 3.59 | 1.46 |
+| `PosetSharedMiddle/ACPP/Dual` | 0 | 0 | 1.26 | 1.26 |
+| `PosetSharedMiddle/ACPP/Structure` | 0 | 0 | 1.51 | 1.33 |
+| `PosetSharedMiddle/ACPP/ChooseTriple` | 0 | 0 | 2.11 | 1.37 |
+| `PosetSharedMiddle/ACPP/Displacement` | 0 | 0 | 2.53 | 1.49 |
+| `PosetSharedMiddle/ACPP/Theorem13` | 0 | 0 | 1.34 | 1.28 |
+| `PosetSharedMiddle/ACPP/CaseA` | 0 | 0 | 1.57 | 1.28 |
+| `PosetSharedMiddle/ACPP/PackedMono` | 0 | 0 | 4.02 | 1.37 |
+| `PosetSharedMiddle/ACPP/CaseC` | 0 | 0 | 2.74 | 1.38 |
+| `PosetSharedMiddle/ACPP/CaseDIneq` | 0 | 0 | 4.28 | 2.15 |
+| `PosetSharedMiddle/ACPP/ListExt` | 0 | 0 | 0.84 | 0.92 |
+| `PosetSharedMiddle/ACPP/Fishburn` | 0 | 0 | 2.03 | 1.19 |
+| `PosetSharedMiddle/ACPP/Positions` | 0 | 0 | 1.10 | 1.04 |
+| `PosetSharedMiddle/ACPP/LinExtList` | 0 | 0 | 0.95 | 1.03 |
+| `PosetSharedMiddle/ACPP/CrossProduct` | 0 | 0 | 1.47 | 1.27 |
+| `PosetSharedMiddle/ACPP/LogConcave` | 0 | 0 | 1.08 | 1.02 |
+| `PosetSharedMiddle/ACPP/CaseBIneq` | 0 | 0 | 3.59 | 1.21 |
+| `PosetSharedMiddle/ACPP/Shift` | 0 | 0 | 1.40 | 1.37 |
+| `PosetSharedMiddle/ACPP/PairSeq` | 0 | 0 | 1.73 | 1.56 |
+| `PosetSharedMiddle/ACPP/Promotion` | 0 | 0 | 1.33 | 1.33 |
+| `PosetSharedMiddle/ACPP/Lemma23` | 0 | 0 | 1.60 | 1.39 |
+| `PosetSharedMiddle/ACPP/KSSeq` | 0 | 0 | 1.13 | 1.24 |
+| `PosetSharedMiddle/ACPP/PackingSeq` | 0 | 0 | 2.36 | 1.17 |
+| `PosetSharedMiddle/ACPP/Packing` | 0 | 0 | 1.30 | 1.26 |
+| `PosetSharedMiddle/ACPP/CaseB` | 0 | 0 | 1.81 | 1.36 |
+| `PosetSharedMiddle/ACPP/KahnLinialSeq` | 0 | 0 | 1.29 | 1.09 |
+| `PosetSharedMiddle/ACPP/KahnLinial` | 0 | 0 | 1.21 | 1.24 |
+| `PosetSharedMiddle/ACPP/AlexandrovFenchel` | 0 | 0 | 1.01 | 1.13 |
+| `PosetSharedMiddle/ACPP/ChainVolume` | 0 | 0 | 1.44 | 1.18 |
+| `PosetSharedMiddle/ACPP/OrderSlice` | 0 | 0 | 1.06 | 1.03 |
+| `PosetSharedMiddle/ACPP/SliceVolume` | 0 | 0 | 1.96 | 1.38 |
+| `PosetSharedMiddle/ACPP/Subdivision` | 0 | 0 | 1.19 | 1.09 |
+| `PosetSharedMiddle/ACPP/StronglyIsomorphic` | 0 | 0 | 1.40 | 1.21 |
+| `PosetSharedMiddle/ACPP/SlicePolytope` | 0 | 0 | 1.52 | 1.33 |
+| `PosetSharedMiddle/ACPP/KahnSaks` | 0 | 0 | 1.76 | 1.32 |
+| `PosetSharedMiddle/ACPP/PrekopaLeindler` | 0 | 0 | 1.37 | 1.19 |
+| `PosetSharedMiddle/ACPP/Cavalieri` | 0 | 0 | 1.09 | 1.16 |
+| `PosetSharedMiddle/ACPP/BrunnMinkowski` | 0 | 0 | 1.85 | 1.20 |
+| `PosetSharedMiddle/ACPP/MinkowskiQuadratic` | 0 | 0 | 2.22 | 1.26 |
+| `PosetSharedMiddle/ACPP/PolytopeFace` | 0 | 0 | 2.10 | 1.17 |
+| `PosetSharedMiddle/ACPP/Pyramid` | 0 | 0 | 1.63 | 1.26 |
+| `PosetSharedMiddle/ACPP/MixedVolume` | 0 | 0 | 1.82 | 1.35 |
+| `PosetSharedMiddle/Main` | 0 | 0 | 1.27 | 1.29 |
+
+The largest fresh RSS was 3.75 GB and the largest replay RSS 3.31 GB. No module log has a warning or error. The nonexistent-module control exits 1 (0.54 s) with `Could not find any oleans for: MathProofs.PosetSharedMiddle.NoSuchModule`.
+
+## XI.5 Axiom audit
+
+`Audit318k.lean` (Appendix AF, SHA-256 `4fd22873f6f19bba276580352bfa7693f20e54ea3a5b254b7992851b9f8b8b03`) prints axioms for the six new declarations and the 184 of Part X, checks the new theorem types, and prints the new lower-half definition. It ran against the fresh oleans with the same command as §XI.4:
+
+```
+$ systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+    env LEAN_PATH=<toolchain lib>:<Mathlib and dependencies>:<fresh11> lean Audit318k.lean
+```
+
+Exit 0 (1.54 s, 3.73 GB). Full output SHA-256 `145d19d1e1c47109ff4781c19f430307c302144fd87c7028d8f4ca0c914ed11b`. The six new axiom reports are:
+
+```
+'PosetSharedMiddle.mixedVolume_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.AlexandrovFenchelMixedVolumeInnerLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelMixedVolumeInner_of_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.AlexandrovFenchelMixedVolumeInner.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelMixedVolumeInner_iff_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.headline_of_alexandrovFenchelMixedVolumeInnerLower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+```
+
+All 190 reports have only `propext`, `Classical.choice` and `Quot.sound`; the other 184 are those printed in §X.5. The new type and definition output is:
+
+```
+@mixedVolume_symm : ∀ {n : ℕ} {K L : Set (Fin n → ℝ)},
+  IsPolytope K → IsPolytope L → ∀ i ≤ n, mixedVolume K L i = mixedVolume L K (n - i)
+alexandrovFenchelMixedVolumeInner_of_lower : AlexandrovFenchelMixedVolumeInnerLower → AlexandrovFenchelMixedVolumeInner
+AlexandrovFenchelMixedVolumeInner.lower : AlexandrovFenchelMixedVolumeInner → AlexandrovFenchelMixedVolumeInnerLower
+alexandrovFenchelMixedVolumeInner_iff_lower : AlexandrovFenchelMixedVolumeInner ↔ AlexandrovFenchelMixedVolumeInnerLower
+headline_of_alexandrovFenchelMixedVolumeInnerLower : AlexandrovFenchelMixedVolumeInnerLower → Headline
+def PosetSharedMiddle.AlexandrovFenchelMixedVolumeInnerLower : Prop :=
+∀ (n : ℕ),
+  1 ≤ n →
+    ∀ (K L : Set (Fin n → ℝ)),
+      IsPolytope K →
+        IsPolytope L →
+          (interior K).Nonempty →
+            (interior L).Nonempty →
+              StronglyIsomorphic K L →
+                ∀ (i : ℕ), 2 ≤ i → 2 * i ≤ n → mixedVolume K L (i - 1) * mixedVolume K L (i + 1) ≤ mixedVolume K L i ^ 2
+```
+
+The full inner definition is printed immediately before it and is unchanged from Part X.
+
+## XI.6 Forbidden constructs and declaration names
+
+Searches on the final sources found no `sorry`, `admit` or `native_decide`, no declaration beginning `axiom`, `unsafe`, `@[implemented_by` or `@[extern`, and no `set_option` in `ACPP/MixedVolume.lean`. The same scans cover `PosetPairShuffle.lean` as in Part X.
+
+The root-name check now covers 813 declarations (`names.txt` SHA-256 `33e1994a0a146d5a51e652e74d6ac5e0c46e839e4a882382e32b5c2dff7769d4`). It exits 0 (1.40 s) and prints:
+
+```
+ROOT CLASH: DependsOn Statement.lean
+checked 813 names
+```
+
+The only match is the pre-existing `DependsOn`, as in every earlier tranche; none of the six new names clashes at root.
+
+## XI.7 Negative control
+
+`Neg318k.lean` (Appendix AG, SHA-256 `317a3e86b7317cd378dc128a6a07485c1a157c200b769fabffb692617ecad744`) postulates the lower-half hypothesis as an axiom and separately proves it with `sorry`, deriving `Headline` from each. Same command as §XI.5; exit 0 (1.20 s, 3.71 GB). Output SHA-256 `88cada8eb4e789f57ddbc01f0c7b8f8e677108da4d52d7c4a579f085fe710ec7`:
+
+```
+Neg318k.lean:6:8: warning: declaration uses `sorry`
+'neg_headline' depends on axioms: [neg_alexandrovFenchelMVInnerLower, propext, Classical.choice, Quot.sound]
+'neg_headline_sorry' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_alexandrovFenchelMixedVolumeInnerLower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+```
+
+The conditional proof itself has neither the custom axiom nor `sorryAx`; either insertion is visible transitively in the headline.
+
+## XI.8 Continuous integration
+
+The Lean and paper commit `f2cdf33df` has three successful runs (the PR push, WIP-branch push and pull-request event). The PR remains draft and MERGEABLE.
+
+| Commit | Event | Run | Conclusion | Created → build completed (UTC) |
+|---|---|---|---|---|
+| `f2cdf33df` | push (PR branch) | [48746015786](https://github.com/derekblair/math-proofs/actions/runs/48746015786) | success | 2026-12-11 08:34:14 → 09:05:19 |
+| `f2cdf33df` | push (WIP branch) | [48746015848](https://github.com/derekblair/math-proofs/actions/runs/48746015848) | success | 2026-12-11 08:34:14 → 08:56:50 |
+| `f2cdf33df` | pull_request | [48746024161](https://github.com/derekblair/math-proofs/actions/runs/48746024161) | success | 2026-12-11 08:34:18 → 09:05:09 |
+
+All three logs were downloaded and checked with `logcheck8.py` and `notice_check.py`. Each compiled all 59 modules, replayed none from cache, and ended `Build completed successfully (18644 jobs).` Each has no `declaration uses 'sorry'`, no `error:` and no unexpected message on a PR file. The only other PR-file messages are the two standard-axiom `info` lines of `PosetPairShuffle.lean` and the module-system notice on exactly the 31 PR modules that import Mathlib directly (`notice: 31; direct Mathlib importers: 31; equal: True`).
+
+## XI.9 Mathlib
+
+The pinned Mathlib is unchanged, as are the search results of §X.9: no mixed volumes, Alexandrov–Fenchel inequality, strong-isomorphism/normal-fan implementation or Prékopa–Leindler inequality. `Brunn` still occurs only in the bibliography of `Mathlib/Analysis/Convex/Intrinsic.lean`. The new result is proved from the local mixed-volume definition, not obtained by hiding the remaining inequality behind a library axiom.
+
+## XI.10 Paper and `CONTENTS.md`
+
+Section 18 now includes the symmetry lemma, the lower-half definition, the equivalence proof and the precise remaining lower-half gap. The abstract, results list, "What Lean proves", the Lean table and "What is not claimed" all say that the margin is conditional on this lower half. `CONTENTS.md` names `mixedVolume_symm`, `AlexandrovFenchelMixedVolumeInnerLower`, the equivalence and the new conditional headline. All earlier conditional forms are retained.
+
+Built offline with Tectonic 0.17.0:
+
+```
+$ SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs paper.tex
+```
+
+Exit 0, 34 pages (33 before). The first revision had one underfull paragraph in the corollary heading; removing the two long Lean names from that heading eliminated it, and all six new names remain in the table. The final output has no warning, and its log has no `LaTeX Warning`, underfull or overfull box. A second build in a separate directory produced a byte-identical PDF. `paper.tex` SHA-256 `2193e628829b66291702fa547df994d2e764aedfb232be860cddb4346bc60106`; `paper.pdf` SHA-256 `4361b81b10ca42c393252a992a209dc369ca27c9d71ad2cf2163caf0efd6f9ed`.
+
+Pages 1–4 and 27–34 were rendered and read. The symmetry and lower-half proof is on p. 27, the limitations begin on p. 28, the final Lean table is on p. 32, and the references end on p. 34. No text runs into the margins. The abstract explicitly says that no formal proof of the bound is claimed.
+
+`paper_names.py` generated 236 checks (`Paper318k.lean`, SHA-256 `b566cb0812777db8eacc0ac3bd8a95f2a9e156d47b8b39d701ff605110f328eb`). Against the fresh oleans, exit 0 (1.54 s, 3.72 GB): 234 names report only `propext`, `Classical.choice` and `Quot.sound`, while `Imposed` and `F_four` report no axioms. Output SHA-256 `4b0c5d43a23ab581a5c8b18b3c724c068a1eb88397eab20847dbff6fb9cee75f`.
+
+## XI.11 The exact remaining gap
+
+The sufficient hypothesis is now `AlexandrovFenchelMixedVolumeInnerLower`: for every `n ≥ 1`, all strongly isomorphic polytopes `K,L ⊆ ℝⁿ` with nonempty interior, and every `2 ≤ i` with `2i ≤ n`,
+
+```
+mixedVolume K L (i-1) * mixedVolume K L (i+1) ≤ mixedVolume K L i ^ 2.
+```
+
+This is a strict subset of Part X's `AlexandrovFenchelMixedVolumeInner`, which quantifies over every `2 ≤ i ≤ n-2`. For `n ≥ 5` the upper indices are genuinely fewer assertions; for `n ≤ 3` there are none. Lean proves both implications between the lower-half and full-inner statements, so this compares what the hypotheses assert, not a claim that one classical theorem could hold while the other fails.
+
+No further Alexandrov–Fenchel case is proved in this tranche. The remaining work is still the higher-dimensional theory: mixed volumes of `m` polytopes and the facet formula, the hyperbolicity of mixed-volume matrices for simple strongly isomorphic polytopes [CP22, Thm 6.15], and the perturbation and limit to general polytopes whose details [CP22] omits. Planar Brunn–Minkowski, Minkowski's quadratic inequality, the two-body Minkowski theorem and now symmetry/index reflection are proved; they do not supply that induction or perturbation. The verdict is therefore PARTIAL, with a strictly smaller explicit hypothesis rather than an unconditional headline.
+
+## XI.12 Files changed by this lane
+
+- `lean/MathProofs/PosetSharedMiddle/ACPP/MixedVolume.lean`: `mixedVolume_symm`, the lower-half hypothesis, both implications and their equivalence.
+- `lean/MathProofs/PosetSharedMiddle/Main.lean`: `headline_of_alexandrovFenchelMixedVolumeInnerLower` and updated documentation.
+- `lean/docs/poset-shared-middle-budget.md`, `preprints/poset-shared-middle-budget/paper.tex` and `paper.pdf`, and `CONTENTS.md`.
+- `VERIFY-318.md`: this Part XI, its verdict-history row and the Part X supersession note.
+
+The scratch scripts are the tranche-11 versions of those of Part X, with fresh output and log paths. The module list and all underlying checks are unchanged.
+
+## Appendix AF: `Audit318k.lean` (SHA-256 `4fd22873f6f19bba276580352bfa7693f20e54ea3a5b254b7992851b9f8b8b03`)
+
+`Audit318k.lean` is `Audit318j.lean` (Appendix AD) with exactly the following additions. After `#print axioms mixedVolume_unique_of_interior`, insert:
+
+```lean
+#print axioms mixedVolume_symm
+```
+
+After `#print axioms alexandrovFenchelStronglyIsomorphicInner_iff`, insert:
+
+```lean
+#print axioms AlexandrovFenchelMixedVolumeInnerLower
+#print axioms alexandrovFenchelMixedVolumeInner_of_lower
+#print axioms AlexandrovFenchelMixedVolumeInner.lower
+#print axioms alexandrovFenchelMixedVolumeInner_iff_lower
+#print axioms headline_of_alexandrovFenchelMixedVolumeInnerLower
+```
+
+After `#check @one_third_le_of_isLCSeq`, insert:
+
+```lean
+#check @mixedVolume_symm
+#check @alexandrovFenchelMixedVolumeInner_of_lower
+#check @AlexandrovFenchelMixedVolumeInner.lower
+#check @alexandrovFenchelMixedVolumeInner_iff_lower
+#check @headline_of_alexandrovFenchelMixedVolumeInnerLower
+```
+
+Finally, immediately after `#print AlexandrovFenchelMixedVolumeInner`, insert:
+
+```lean
+#print AlexandrovFenchelMixedVolumeInnerLower
+```
+
+The resulting 275-line file has the SHA-256 in the heading and produces the output of §XI.5. This explicit delta avoids duplicating the 263 lines of Appendix AD while making the driver exactly reproducible.
+
+## Appendix AG: `Neg318k.lean` (SHA-256 `317a3e86b7317cd378dc128a6a07485c1a157c200b769fabffb692617ecad744`)
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open PosetSharedMiddle
+axiom neg_alexandrovFenchelMVInnerLower : AlexandrovFenchelMixedVolumeInnerLower
+theorem neg_headline : Headline :=
+  headline_of_alexandrovFenchelMixedVolumeInnerLower neg_alexandrovFenchelMVInnerLower
+theorem neg_sorryAlexandrovFenchelMVInnerLower : AlexandrovFenchelMixedVolumeInnerLower := sorry
+theorem neg_headline_sorry : Headline :=
+  headline_of_alexandrovFenchelMixedVolumeInnerLower neg_sorryAlexandrovFenchelMVInnerLower
+#print axioms neg_headline
+#print axioms neg_headline_sorry
+#print axioms headline_of_alexandrovFenchelMixedVolumeInnerLower
 ```
