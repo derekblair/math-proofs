@@ -22,9 +22,11 @@ of `F00`), `o = |E ∩ T00|`, `h0 = |T00 \ E|`, and `u`, `v`, `d` for the member
   leaving `R - 1` members each, with rectangle sides `u - 1` and `v`; on `T00` only `A` can remove a
   miss count (`OneOne.point_two`). Averaging over `T00` and over `E ∩ T00` gives
   `(R - 1)W_t + 2(u - 1)v ≤ h0(u - 1)v + 2(R - 1)² + (R - 1)(o + 2h0)` and
-  `(R - 1)W + 2(u - 1)v ≤ 2(R - 1)² + (R - 1)o`. The dossier bounds the last term through the
-  disjoint varying supports of the rectangle rows; here the top's trace `o` appears instead, and it
-  also counts towards `W` (`ExceptionalPair.wout_ge_top`), so no support bound is needed.
+  `(R - 1)W + 2(u - 1)v ≤ 2(R - 1)² + (R - 1)o`. The dossier averages over the same sets, but
+  where these have `h0` and `o` it has `b` and a support bound `P`: the points of `E ∩ T00` missing
+  `A` lie in the union of the complements of the rows on `A`'s side, which is disjoint from the
+  other side's. Here `o` also counts towards `W` (`ExceptionalPair.wout_ge_top`), so it cancels and
+  no support bound is needed.
 * **Quotas** (`OneOne.quota`): projection with `|F10 \ R10| = R + 1 - u` and `|F01 \ R01| = R - v`
   makes each member of `F00` not inside `E` meet `E` once if `2(u + v) > 2R + 1`, and twice if
   `6(u + v) > 7R + 4`.
