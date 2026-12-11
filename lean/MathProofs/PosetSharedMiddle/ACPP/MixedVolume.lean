@@ -10,11 +10,14 @@ for polytopes `K, L ⊂ ℝⁿ` there are reals `V_i ≥ 0` with
 `vol(aK + bL) = ∑_{i=0}^{n} C(n, i) a^{n-i} b^i V_i` for all `a, b > 0`. This is the binomial form
 of Theorem 6.1 with `r = 2`, `K₁ = K`, `K₂ = L` and `V_i = V(K[n - i], L[i])`
 (`AlexandrovFenchel.lean`). `mixedVolume K L i` is the coefficient `V_i`. The volumes determine
-it (`mixedVolume_unique`), and `mixedVolume K K i = vol(K)` (`mixedVolume_self`).
+it (`mixedVolume_unique`), and `mixedVolume K K i = vol(K)` (`mixedVolume_self`). Exchanging the
+polytopes reflects the index (`mixedVolume_symm`).
 
 `AlexandrovFenchelMixedVolumeInner` is `AlexandrovFenchelStronglyIsomorphicInner` stated for the
 mixed volumes. By Minkowski's theorem the two are equivalent
-(`alexandrovFenchelStronglyIsomorphicInner_iff`).
+(`alexandrovFenchelStronglyIsomorphicInner_iff`). By symmetry it is also equivalent to its lower
+half, `AlexandrovFenchelMixedVolumeInnerLower`, with `2 ≤ i` and `2i ≤ n`
+(`alexandrovFenchelMixedVolumeInner_of_lower`, `AlexandrovFenchelMixedVolumeInner.lower`).
 
 ## The proof
 
@@ -523,6 +526,24 @@ theorem mixedVolume_unique_of_interior {n : ℕ} {K L : Set (Fin n → ℝ)} (hK
   exact (ENNReal.ofReal_eq_ofReal_iff (ENNReal.ofReal_pos.mp hpos).le
     (binomForm_nonneg (mixedVolume_nonneg K L) hc1.le hc.1.le)).mp h.symm
 
+/-- **Symmetry of mixed volumes** ([CP22, §6.1]): exchanging `K` and `L` reflects the index,
+`V(K[n - i], L[i]) = V(L[i], K[n - i])`. The reflected coefficients are nonnegative and satisfy
+the volume expansion for `L, K`, so `mixedVolume_unique` identifies them. -/
+theorem mixedVolume_symm {n : ℕ} {K L : Set (Fin n → ℝ)} (hK : IsPolytope K)
+    (hL : IsPolytope L) : ∀ i ≤ n, mixedVolume K L i = mixedVolume L K (n - i) := by
+  intro i hi
+  have h := mixedVolume_unique hL hK (fun j => mixedVolume K L (n - j))
+    (fun j => mixedVolume_nonneg K L (n - j)) (fun a b ha hb => ?_)
+    (n - i) (Nat.sub_le n i)
+  · rwa [Nat.sub_sub_self hi] at h
+  · rw [add_comm, volume_smul_add_smul_eq_mixedVolume hK hL hb ha]
+    congr 1
+    rw [← Finset.sum_range_reflect]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    have hj' : j ≤ n := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
+    rw [show n + 1 - 1 - j = n - j by omega, Nat.choose_symm hj', Nat.sub_sub_self hj']
+    ring
+
 /-- **`V(K, …, K) = Vol_n(K)`** ([CP22, §6.1]): for a polytope `K ⊂ ℝⁿ` and `i ≤ n`,
 `V(K[n - i], K[i]) = vol(K)`, as `vol(aK + bK) = (a + b)ⁿ vol(K)`. -/
 theorem mixedVolume_self {n : ℕ} {K : Set (Fin n → ℝ)} (hK : IsPolytope K) :
@@ -571,5 +592,41 @@ theorem alexandrovFenchelStronglyIsomorphicInner_iff :
     have heq := mixedVolume_unique_of_interior hK hL hKi V hV
     rw [heq (i - 1) (by omega), heq (i + 1) (by omega), heq i (by omega)]
     exact h n hn K L hK hL hKi hLi hKL i hi hin
+
+/-- **The lower half of `AlexandrovFenchelMixedVolumeInner`**: the same inequalities only for
+`2 ≤ i` and `2i ≤ n`. The upper indices follow by exchanging `K` and `L` and reflecting `i`
+(`alexandrovFenchelMixedVolumeInner_of_lower`). Not in Mathlib; a hypothesis here. -/
+def AlexandrovFenchelMixedVolumeInnerLower : Prop :=
+  ∀ n : ℕ, 1 ≤ n → ∀ K L : Set (Fin n → ℝ),
+    IsPolytope K → IsPolytope L → (interior K).Nonempty → (interior L).Nonempty →
+    StronglyIsomorphic K L → ∀ i, 2 ≤ i → 2 * i ≤ n →
+    mixedVolume K L (i - 1) * mixedVolume K L (i + 1) ≤ mixedVolume K L i ^ 2
+
+/-- The lower-half inequalities give all the inner-index inequalities. If `2i > n`, apply the
+lower-half hypothesis to `L, K` at `n - i` and use `mixedVolume_symm` at `i - 1, i, i + 1`. -/
+theorem alexandrovFenchelMixedVolumeInner_of_lower
+    (h : AlexandrovFenchelMixedVolumeInnerLower) : AlexandrovFenchelMixedVolumeInner := by
+  intro n hn K L hK hL hKi hLi hKL i hi hin
+  by_cases hil : 2 * i ≤ n
+  · exact h n hn K L hK hL hKi hLi hKL i hi hil
+  · have h' := h n hn L K hL hK hLi hKi (fun u hu => (hKL u hu).symm)
+      (n - i) (by omega) (by omega)
+    rw [show n - i - 1 = n - (i + 1) by omega,
+      show n - i + 1 = n - (i - 1) by omega] at h'
+    rw [← mixedVolume_symm hK hL (i + 1) (by omega),
+      ← mixedVolume_symm hK hL (i - 1) (by omega),
+      ← mixedVolume_symm hK hL i (by omega)] at h'
+    simpa [mul_comm] using h'
+
+/-- `AlexandrovFenchelMixedVolumeInner` contains its lower-half restriction. -/
+theorem AlexandrovFenchelMixedVolumeInner.lower (h : AlexandrovFenchelMixedVolumeInner) :
+    AlexandrovFenchelMixedVolumeInnerLower :=
+  fun n hn K L hK hL hKi hLi hKL i hi hin =>
+    h n hn K L hK hL hKi hLi hKL i hi (by omega)
+
+/-- The inner-index Alexandrov–Fenchel inequality is equivalent to its lower half. -/
+theorem alexandrovFenchelMixedVolumeInner_iff_lower :
+    AlexandrovFenchelMixedVolumeInner ↔ AlexandrovFenchelMixedVolumeInnerLower :=
+  ⟨AlexandrovFenchelMixedVolumeInner.lower, alexandrovFenchelMixedVolumeInner_of_lower⟩
 
 end PosetSharedMiddle
