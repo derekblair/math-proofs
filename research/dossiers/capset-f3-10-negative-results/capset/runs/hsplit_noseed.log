@@ -1,0 +1,13 @@
+outside 617 |M_z| min/median/max 10 10 56 zeros 0
+Holden split P/Q1: allowed z 32 Q-1 subset? True
+forbidden ZZ pairs 28336
+start 14
+best 15 value(18,18,9)= 2151 0
+best 16 value(18,18,9)= 2160 0
+best 17 value(18,18,9)= 2169 0
+best 21 value(18,18,9)= 2205 2
+best 22 value(18,18,9)= 2214 2
+best 23 value(18,18,9)= 2223 2
+best 24 value(18,18,9)= 2232 2
+best 25 value(18,18,9)= 2241 3
+final 25
