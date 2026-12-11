@@ -5,7 +5,8 @@ import MathProofs.ErdosGyarfas.DiameterFour.SingleHubFar
 /-!
 # A single hub: the tree of a far root (PR #140, `single-hub/PROOF.md`)
 
-The chart argument for a single hub at order `44` (`SingleHub44`) starts at a far root `x`
+The chart arguments for a single hub at orders `43` and `44` (`SingleHub43`, `SingleHub44`) start
+at a far root `x`
 (`G.dist h x = 4`) under the hypotheses `SingleHubFar.Hyp` (order at least `43`). There
 `horiz₁ = horiz₂ = b₂ = b₃ = 0` (`Hyp.far_tight`), so the vertices within distance three of `x`
 form the labelled tree of `RootedTree` (`Hyp.exists_farTree`), with the two far neighbours of `x`

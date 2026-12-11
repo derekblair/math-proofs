@@ -1,8 +1,9 @@
-# Lean certificates for the order-44 hub cases
+# Lean certificates for the order-43 and order-44 hub cases
 
-This tool produces the kernel-checked certificates used in Lean for two order-44 cases:
+This tool produces the kernel-checked certificates used in Lean for three cases:
 - `TwoDegreeFour44.false_of_44`, replacing the enumeration in `two-degree-four/n44-t0.cpp` and `n44-not0.cpp` (order 42 is not covered);
-- `SingleHub44.false_of_44`, replacing all 297 rows of `single-hub/44.cpp` (orders 41–43 are not covered).
+- `SingleHub44.false_of_44`, replacing all 297 rows of `single-hub/44.cpp`;
+- `SingleHub43.false_of_43`, replacing the no-far-C6 enumeration in `single-hub/odd.cpp 43` (orders 41–42 are not covered).
 
 **Nothing in this folder is trusted.** `certgen.cpp` is an untrusted oracle. Lean re-checks every certificate:
 - The checker `Completion.check` (in `DiameterFour/Completion.lean`) is evaluated by `decide +kernel`, never `native_decide`.
@@ -10,11 +11,11 @@ This tool produces the kernel-checked certificates used in Lean for two order-44
 
 A wrong certificate makes a kernel evaluation return `false`, and its module fails to compile.
 
-The charts themselves are written in Lean (`TwoDegreeFour44/Charts.lean` and `SingleHub44/Charts.lean`). `certgen.cpp` keeps independent copies of their edge lists, used only to search. The verification tranche regenerates every module and compares the two edge-list copies. If the copies differed, a certificate would refute the wrong chart and fail its kernel check, so the copies cannot make Lean accept anything false.
+The charts themselves are written in Lean (`TwoDegreeFour44/Charts.lean`, `SingleHub44/Charts.lean`, and `SingleHub43/Labelling.lean` with `SingleHub43/Charts.lean`). `certgen.cpp` keeps independent copies of their edge lists, used only to search. The verification tranche regenerates every module and compares the two edge-list copies. If the copies differed, a certificate would refute the wrong chart and fail its kernel check, so the copies cannot make Lean accept anything false.
 
 ## What is certified
 
-A *chart* is a labelled graph on `{0, …, 43}`. It fixes every edge within distance three of a root `0`. The vertices `0`–`21` are *closed*: all of their edges are in the chart. A *row* specifies the degree exceptions: either two degree-four hubs, or one hub with an odd degree from 5 to 21. Every other label has degree three. A row is *refuted* when no set of further edges completes the chart to a graph with those degrees, no `C₄`, no `C₈` and diameter at most four (`Completion.Refuted`). The Lean case analyses show that every graph in scope is labelled by one of the charts, with its hub or hubs at the labels of a row.
+A *chart* is a labelled graph on `{0, …, n-1}`, with `n=43` or `44`. It fixes every edge within distance three of a root `0`. The vertices `0`–`21` are *closed*: all of their edges are in the chart. A *row* specifies the degree exceptions: either two degree-four hubs, or one hub of the degree permitted at that order. Every other label has degree three. A row is *refuted* when no set of further edges completes the chart to a graph with those degrees, no `C₄`, no `C₈` and diameter at most four (`Completion.Refuted`). The Lean case analyses show that every graph in scope is labelled by one of the charts, with its hub or hubs at the labels of a row.
 
 ### Two nonadjacent degree-four hubs
 
@@ -40,7 +41,11 @@ The dossier's 16 rows at `t = 1` and its two rows at `t = 2` are these B-chart r
 | F | no horizontal edge; two folds sharing a parent in C | 54 | rim labels `38`–`43` | 11,972 |
 | **Total** | | **297** | | **56,389** |
 
-Each single-hub row tries every odd degree `D = 5, 7, …, 21`, exactly the possibilities forced by handshaking and `1 + 2D ≤ 44`. These are precisely the 297 rows printed by the dossier's order-44 enumerator.
+Each order-44 single-hub row tries every odd degree `D = 5, 7, …, 21`, exactly the possibilities forced by handshaking and `1 + 2D ≤ 44`. These are precisely the 297 rows printed by the dossier's order-44 enumerator.
+
+### One hub at order 43
+
+`S43-a-b` denotes the chart with horizontal edge `(a,b)` and the first slot of parent 18 reused as the first slot of parent 20. All 54 eligible labelled edges are retained, with `10 ≤ a < b < 22` and either different first branches or branch C. The source `odd.cpp 43` instead quotients them to seven orbits and tries 351 rows. Here every C-rim label is tried at every even degree `D=4,6,…,20`: 334 hub positions and **3,006 rows**, containing **1,509,451 certificate nodes**. Handshaking and `1 + 2D ≤ 43` force exactly those degrees. No symmetry quotient is used in the Lean proof.
 
 A certificate is a tree:
 - `split` branches on whether a pair of vertices is an edge;
@@ -50,15 +55,15 @@ A certificate is a tree:
 - `far` shows that two vertices are at distance more than four;
 - `hole` points to a separately refuted state.
 
-The search is the dossier's branch-and-propagate scheme: degree-forced edges, diameter clauses, and branching on the smallest candidate set. For each row it also searches the images of the row under 32 random chart automorphisms and keeps the smallest certificate that replays. Every certificate is replayed with the exact semantics of the Lean checker before it is written. No row in either family needed a `hole`: every row is proved with `check_sound (R := [])`, below the 4,000-node piece limit.
+The search is the dossier's branch-and-propagate scheme: degree-forced edges, diameter clauses, and branching on the smallest candidate set. For each row it also searches the images of the row under 32 random chart automorphisms and keeps the smallest certificate that replays. Every certificate is replayed with the exact semantics of the Lean checker before it is written. No order-44 row needed a `hole`. At order 43, 44 pieces below the 4,000-node limit are referenced by holes; each is separately kernel-checked.
 
 ## Files
 
-- `certgen.cpp`: the generator, sha256 `c7c8577a356701dcddb3de9454dc2556964d34c8532460199b28faefa564ae31`.
+- `certgen.cpp`: the generator, sha256 `487b5511d58fc80703b607ad289295004da2d2daa2ee03ce9bd17273ae09506a`.
   - `certgen CHART OUTDIR [ROWS_PER_FILE] [PIECE_LIMIT] [VARIANTS]` writes `OUTDIR/Rows00.lean`, `OUTDIR/Rows01.lean`, … and the assembly `OUTDIR/All.lean`, which proves `Chart<CHART>.refuted` for every row.
-  - `CHART` is `A`, `B1h`, `B1s`, `B2s`, `B2c`, `S44-AB`, `S44-AC`, `S44-Cs`, `S44-Cn` or `S44-F`.
+  - `CHART` is `A`, `B1h`, `B1s`, `B2s`, `B2c`, `S44-AB`, `S44-AC`, `S44-Cs`, `S44-Cn`, `S44-F`, or `S43-a-b` for an eligible labelled horizontal edge.
   - It prints one line per row to standard error.
-  - `PRINT_E=1` also prints the chart's edge list, for comparison with `Charts.lean`.
+  - `PRINT_E=1` also prints the chart's edge list, for comparison with the Lean chart definitions.
 
 ## Regenerating
 
@@ -70,6 +75,14 @@ T=../../../../lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44
 for c in A B1h B1s B2s B2c; do ./certgen $c $T/Chart$c 24 4000 32; done
 S=../../../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub44
 for c in AB AC Cs Cn F; do ./certgen S44-$c $S/Chart$c 24 4000 32; done
+O=../../../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub43
+for a in $(seq 0 11); do
+  for b in $(seq $((a+1)) 11); do
+    if test $((a/4)) -ne $((b/4)) || test $((a/4)) -eq 2; then
+      ./certgen S43-$((a+10))-$((b+10)) $O/Chart$((a+10))_$((b+10)) 24 4000 32
+    fi
+  done
+done
 ```
 
-This rewrites the 39 committed modules byte for byte: the 19 two-hub modules and the 20 single-hub modules. The search is deterministic; all 10 runs together take only a few seconds. The complete proof builds with `lake build MathProofs.ErdosGyarfas.DiameterFour`.
+This rewrites the 289 generated modules byte for byte: 19 two-hub modules, 20 order-44 single-hub modules, and 250 order-43 modules. The search is deterministic; the ten order-44 runs take only a few seconds. The complete proof builds with `lake build MathProofs.ErdosGyarfas.DiameterFour`.

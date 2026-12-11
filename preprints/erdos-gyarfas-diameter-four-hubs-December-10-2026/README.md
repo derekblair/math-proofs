@@ -2,8 +2,8 @@
 
 [`paper.tex`](paper.tex) and [`paper.pdf`](paper.pdf) record the results of pull request
 #140 (`research/eg-diameter-four-hubs/`) at the scope at which Lean establishes them. The
-verification receipt is [`VERIFY-140.md`](../../VERIFY-140.md) at the repository root (Parts I,
-II, III and this revision, Part IV).
+verification receipt is [`VERIFY-140.md`](../../VERIFY-140.md) at the repository root (Parts I–IV
+and this revision, Part V).
 
 ## The dossier's claims
 
@@ -53,25 +53,31 @@ The scope document is
   C4 and no C8, the order is not 44, so it is at most 42 (`card_le_42_of_two_degree_four`).
   The Lean proof follows its case analysis down to five labelled charts, A, B1h, B1s, B2s and
   B2c, with 249 rows (placements of the hubs), checked in the same way.
+- **Order 43 in S** (`SingleHub43.false_of_43`). Under the same hypotheses, the order is not 43,
+  so it is at most 42 (`card_le_42_of_single_hub`). Three folds are eliminated by cycle arguments.
+  One horizontal edge and one fold give 54 labelled charts, with 3,006 placement-and-degree rows
+  and 1,509,451 certificate nodes. The generic slot-indexed labelling avoids a symmetry quotient.
 - **The certificates.** The untrusted generator is
   [`certgen.cpp`](../../research/eg-diameter-four-hubs/lean-certificate/certgen.cpp). It
-  regenerates all 39 committed certificate modules byte for byte. The certificates use only
-  `decide +kernel`, never `native_decide`; no row uses a `hole`.
+  regenerates all 289 committed certificate modules byte for byte. The certificates use only
+  `decide +kernel`, never `native_decide`. Order-44 rows use no holes; 44 order-43 pieces are
+  separately checked and referenced by holes.
 - **The reduction.** S, T and M each follow from two inputs that Lean does not prove:
   - Theorem 5.1 of Ducoffe–Dumitru (arXiv:2609.28594v1), parts (1) and (3). Only its
     restrictions to the three profiles are used: `SingleHubSmall`, `TwoDegreeFourSmall`,
     `TwoDegreeFourAdjacent` and `MixedHubSmall`. Lean proves each of them from Theorem 5.1.
   - One residual proposition per claim, the part the dossier settles only by enumeration:
-    - `SingleHubResidualGap43`: a hub of eccentricity four at orders 41–43. The previous
-      `SingleHubResidualGap`, at orders 41–44, follows from it (`singleHubResidualGap_of_43`);
+    - `SingleHubResidualGap42`: a hub of eccentricity four at orders 41–42. The previous
+      `SingleHubResidualGap`, at orders 41–44, follows from it (`singleHubResidualGap_of_42` and
+      `singleHubResidualGap_of_43`);
     - `TwoDegreeFourResidualGap42`: two nonadjacent hubs at order 42. The previous
       `TwoDegreeFourResidualGap`, at orders 42 and 44, follows from it
       (`twoDegreeFourResidualGap_of_42`);
     - `MixedHubResidualGap`: orders 41, 43 and 45.
 
-  The Lean theorems are `singleHubTheorem_of_residual43`, `twoDegreeFourTheorem_of_residual42`
+  The Lean theorems are `singleHubTheorem_of_residual42`, `twoDegreeFourTheorem_of_residual42`
   and `mixedHubTheorem_of_residual`, which use Theorem 5.1. The
-  `singleHubTheorem_of_small_residual43`, `twoDegreeFourTheorem_of_small_residual42` and
+  `singleHubTheorem_of_small_residual42`, `twoDegreeFourTheorem_of_small_residual42` and
   `mixedHubTheorem_of_small_residual` forms use only the restrictions. Every earlier theorem and
   proposition remains available with an unchanged statement.
 
@@ -82,8 +88,8 @@ The claims themselves are stated exactly in Lean (`SingleHubTheorem`, `TwoDegree
   (`replay.sh`), not formalized.
 
 The Lean proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. They have
-no `sorry`, no `admit` and no `native_decide`. The order-44 certificates are checked by
-`decide +kernel`, which the Lean kernel evaluates. The repository's CI builds them through
+no `sorry`, no `admit` and no `native_decide`. The order-43 and order-44 certificates are checked
+by `decide +kernel`, which the Lean kernel evaluates. The repository's CI builds them through
 `lean/Mathproofs.lean`.
 
 The paper makes no claim about the general conjecture and no priority claim.

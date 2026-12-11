@@ -4,7 +4,7 @@ import MathProofs.ErdosGyarfas.DiameterFour.Rooted
 # Climbing the layers of a root (PR #140)
 
 Facts about the distance layers of a root `x` that the rooted-chart arguments share
-(`TwoDegreeFour44`, `SingleHub44`, `RootedTree`).
+(`TwoDegreeFour44`, `SingleHub44`, `SingleHub43`, `RootedTree`).
 
 **Layer counts** (section `Counting`): an edge inside a layer counts twice in `horiz`, which is
 therefore even (`even_horiz`); vertices with several parents give `surplus` (`two_le_surplus`,
