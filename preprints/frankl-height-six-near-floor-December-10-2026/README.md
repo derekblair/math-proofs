@@ -29,13 +29,17 @@ members and an undominated point `y` in more than half of the members avoiding `
 | A critical pair of \|F\| = 4n + 6 or 4n + 8 has two distinct large cross unions, when n ≥ 13 and no point lies in three three-element members | **Proved in Lean** (`CriticalPair.two_large_crosses`). A cross union is X ∪ Y with X containing x but not y and Y containing y but not x; it is large if it misses at least three points. This excludes the case (p, q) = (2, 0) of both bands with at most one large cross union |
 | Two nested extra members have gap at most four | **Proved in Lean** (`TwoZero.nested_gap_five_absurd`). Every `TwoZero` pair is incomparable or has nested gap at most four (`TwoZero.nestedGapSmall`). The proof uses direct incidence counting, without weighted pairing or finite checks |
 | Two incomparable extra members cannot both have three-point complements | **Proved in Lean** (`TwoZero.incomparable_three_absurd`). Rectangle packing and averaging give `W ≤ 3R + 6`, against Vaughan's weight bound. Every pair satisfies `SmallCrossFree` (`TwoZero.smallCrossFree`) |
+| Nested attached configurations are impossible, and nested atomic configurations have `n < 512` | **Proved in Lean** (`TwoZero.nested_attached_absurd`, `TwoZero.nested_atomic_large_absurd`, `TwoZero.nested_bounded`). This eliminates audit gap G1 without a finite check |
+| Incomparable attached configurations (size ≥ 5, both attached, or paired with size 3) are impossible, one-attached forces `n < 64`, and both-atomic forces `n < 1024` | **Proved in Lean** (`TwoZero.incomparable_attached_five_absurd`, `TwoZero.incomparable_both_attached_absurd`, `TwoZero.incomparable_attached_three_absurd`, `TwoZero.incomparable_one_attached_large_absurd`, `TwoZero.incomparable_both_atomic_large_absurd`). Every `TwoZero` pair satisfies `BoundedCrossFree` (`TwoZero.boundedCrossFree`) and `n < 1024` (`CriticalPair.card_lt_1024`) |
+| `|F| ≥ 4n + 10` for all `n ≥ 1024` | **Proved in Lean**, assuming only Vaughan's three-sets theorem (`FranklHeightSix.headline_of_large`; neither `HeightFive` nor `FranklTwelve` is needed) |
+| The purely bounded residual configurations (`n < 1024`) ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `BoundedResidualLargeCrossRest 3` and `BoundedResidualLargeCrossRest 4` as hypotheses (`FranklHeightSix.headline_of_boundedResidualLargeCrossRest`). Equivalent to `SmallResidualLargeCrossRest` and `ResidualLargeCrossRest` (`smallResidualLargeCrossRest_iff_boundedResidualLargeCrossRest`, `residualLargeCrossRest_iff_boundedResidualLargeCrossRest`) |
 | The four cases of `BandRest 3` and `BandRest 4` ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `BandRest 3` and `BandRest 4` as hypotheses (`FranklHeightSix.headline_of_bandRest`) |
 | The two remaining cases ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `AtMostOneExtra 3` and `AtMostOneExtra 4` as hypotheses (`FranklHeightSix.headline_of_atMostOneExtra`). Given `FranklTwelve` and `VaughanThree`, `AtMostOneExtra k` is equivalent to `BandRest k` for k = 3, 4 (`bandRest_iff_atMostOneExtra`) |
 | The configurations with two large cross unions ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4` as hypotheses (`FranklHeightSix.headline_of_twoLargeCrossRest`). Given `FranklTwelve` and `VaughanThree`, `TwoLargeCrossRest k` is equivalent to `AtMostOneExtra k` for k = 3, 4 (`atMostOneExtra_iff_twoLargeCrossRest`) |
 | The incomparable and small-gap configurations ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4` as hypotheses (`FranklHeightSix.headline_of_residualLargeCrossRest`). Given `FranklTwelve` and `VaughanThree`, these are equivalent to `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4` (`twoLargeCrossRest_iff_residualLargeCrossRest`) |
 | The other incomparable configurations and small nested gaps ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `SmallResidualLargeCrossRest 3` and `SmallResidualLargeCrossRest 4` as hypotheses (`FranklHeightSix.headline_of_smallResidualLargeCrossRest`). These are equivalent to the previous residual hypotheses (`residualLargeCrossRest_iff_smallResidualLargeCrossRest`) |
 | The five cases left without Vaughan's theorem ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `FifthBandRest` and `SixthBandRest` as hypotheses (`FranklHeightSix.headline_of_bandRests`) |
-| \|F\| ≥ 4n + 10 (the pull request's headline) | Stated exactly (`FranklHeightSix.Headline`), **not proved**. The incomparable configurations other than both-size-three and the small nested gaps are argued in the pull request's dossier, on paper and with exact computer checks, but are neither formalized nor claimed here |
+| \|F\| ≥ 4n + 10 (the pull request's headline, all `n`) | Stated exactly (`FranklHeightSix.Headline`), **not proved for `n < 1024`** (proved for all `n ≥ 1024` from `VaughanThree` alone in `headline_of_large`). The remaining purely bounded configurations (`n < 1024`, audit gap G1 discharged) are argued in the pull request's dossier with exact C++ censuses, and are neither formalized nor claimed here |
 
 Details of the Lean results:
 - The development is in
@@ -54,23 +58,23 @@ Details of the Lean results:
   the sparse-triple weight bound in the sixth band's case (p, q) = (1, 0), in the case (1, 1)
   of both bands, and in the size-three incomparable exclusion. The remaining case hypotheses
   inherit it through those arguments.
-- The remaining gap is `SmallResidualLargeCrossRest 3` and `SmallResidualLargeCrossRest 4`: every
-  critical pair of a minimum counterexample with \|F\| = 4n + 6, respectively 4n + 8, and every
-  `TwoZero` pair satisfying `SmallCrossFree` has N11 ≤ n. This leaves incomparable pairs other
-  than both complements of size three, and nested gaps of at most four. Nested gaps of at least
-  five are impossible (`TwoZero.nested_gap_five_absurd`), and incomparable pairs with two
-  three-point complements are impossible (`TwoZero.incomparable_three_absurd`), so
-  `TwoZero.smallCrossFree` leaves exactly these configurations. Given `FranklTwelve` and
-  `VaughanThree`, they are equivalent to the fifth tranche's hypotheses
-  `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4`
-  (`residualLargeCrossRest_iff_smallResidualLargeCrossRest`), then to the fourth tranche's
-  hypotheses `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4`
-  (`twoLargeCrossRest_iff_residualLargeCrossRest`), and so to the third tranche's hypotheses
-  `AtMostOneExtra 3` and `AtMostOneExtra 4` (every critical pair has N11 ≤ n), and to
-  `BandRest 3` and `BandRest 4` (every critical pair has N11 + N00 ≤ 2n), because the case
-  (1, 1) is proved. `BandRest 3` is the second tranche's `FifthBandRest`, and its
-  `SixthBandRest` implies `BandRest 4`. Given `HeightFive`, the first tranche's hypothesis
-  `RemainingBandsExcluded` implies all of these case hypotheses
+- The remaining gap is purely bounded (`n < 1024`): `BoundedResidualLargeCrossRest 3` and
+  `BoundedResidualLargeCrossRest 4`, stating that every critical pair of a minimum counterexample
+  with `|F| = 4n + 6`, respectively `4n + 8`, and every `TwoZero` pair satisfying
+  `BoundedCrossFree` has `N11 ≤ n`. This leaves only: nested pairs with gap `1 ≤ q ≤ 4`, atomic
+  smaller complement and `n < 512`; incomparable pairs with one attached complement (`b ≤ 4`),
+  one atomic complement (`c ≥ 4`) and `n < 64`; and incomparable pairs with two atomic
+  complements (not both of size 3) and `n < 1024`. Audit gap G1 (nested attached `B`) is
+  completely discharged (`TwoZero.nested_attached_absurd`) and no longer lies inside the
+  remaining gap. For `n ≥ 1024`, `|F| ≥ 4n + 10` is proved from `VaughanThree` alone
+  (`FranklHeightSix.headline_of_large`). Given `FranklTwelve` and `VaughanThree`, the bounded
+  hypotheses are equivalent to `SmallResidualLargeCrossRest`, `ResidualLargeCrossRest`,
+  `TwoLargeCrossRest`, `AtMostOneExtra` and `BandRest`
+  (`smallResidualLargeCrossRest_iff_boundedResidualLargeCrossRest`,
+  `residualLargeCrossRest_iff_boundedResidualLargeCrossRest`,
+  `twoLargeCrossRest_iff_residualLargeCrossRest`, `atMostOneExtra_iff_twoLargeCrossRest`,
+  `bandRest_iff_atMostOneExtra`). `BandRest 3` is `FifthBandRest`, and `SixthBandRest` implies
+  `BandRest 4`. Given `HeightFive`, `RemainingBandsExcluded` implies all of these case hypotheses
   (`remainingBandsExcluded_iff`, `bandRests_of_lastTwoBandsExcluded`,
   `bandRest_four_of_sixthBandRest`, `atMostOneExtra_of_bandRest`,
   `twoLargeCrossRest_of_atMostOneExtra`).
@@ -82,8 +86,11 @@ Details of the Lean results:
   13 ≤ n ≤ 99 (Remark 12.16). For nested gaps of at least five, direct incidence counting
   replaces the pull request's weighted pairing and its finite checks (Theorem 12.14). For
   incomparable pairs with two three-point complements, rectangle packing and averaging give the
-  contradiction without a finite check (Theorem 12.15). No proof uses the pull request's computer
-  checks.
+  contradiction without a finite check (Theorem 12.15). For attached nested and incomparable
+  configurations, the height-two chain `E ⊂ C_a ⊂ C_z ⊂ U` gives `d_B ≤ 1` directly, closing
+  every attached nested case without audit gap G1 or finite checks (Theorems 12.16–12.17), and
+  all three remaining infinite tails (`n ≥ 64`, `n ≥ 512`, `n ≥ 1024`) are proved directly
+  (Theorems 12.16–12.18). No proof uses the pull request's computer checks.
 - The partner coordinate is chosen by minimality, not by the height-five theorem.
 
 The paper makes no claim of a solution of the height-six case and no claim of priority.
