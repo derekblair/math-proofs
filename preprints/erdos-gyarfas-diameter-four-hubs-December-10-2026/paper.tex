@@ -1251,7 +1251,7 @@ $C_4$. Then $x\,q\,p\,D_0\,p'\,q'\,x$ is a $C_6$ through $x$
 
 Conversely, the deficit identity at any far root $x$ of order at least~$41$
 gives $\eta_1=\eta_2=b_2=0$
-(\lean{SingleHubCore.Core.far\_tight\textsubscript{41}}). Suppose
+(\lean{SingleHubCore.Core.far\_tight}$_{41}$). Suppose
 $x\,v_1\,v_2\,v_3\,v_4\,v_5\,x$ is a simple $C_6$. Then $v_1,v_5$ are in
 layer one, $v_2,v_4$ in layer two, and $v_3$ in layer three: it cannot be in
 layer one because layer-two parents are unique, nor in layer two because
@@ -1423,11 +1423,12 @@ Proposition~\ref{prop:s42c6} supplies the extra hypothesis of
 \lean{SingleHubResidualGap42NoFarC6}. The rest follows from~(2) and~(3).
 \end{proof}
 
+{\raggedright
 So three residual propositions, \lean{SingleHubResidualGap42NoFarC6},
 \lean{TwoDegreeFourResidualGap42} and \lean{MixedHubResidualGap}, together
 with Theorem~\ref{thm:dd} restricted as in Definition~\ref{def:small}, are
 all that claims S, T and M still need. Each concerns graphs of order at
-most $45$.
+most $45$.\par}
 
 \section{The Lean formalization}\label{sec:lean}
 
@@ -1436,7 +1437,7 @@ The modules are in
 builds them, through \path{lean/Mathproofs.lean} and the umbrella module
 \path{MathProofs/ErdosGyarfas/DiameterFour.lean}.
 
-\begin{table}[ht]
+\begin{table}[p]
 \centering
 \small
 \begin{tabular}{@{}p{0.2\textwidth}p{0.75\textwidth}@{}}
