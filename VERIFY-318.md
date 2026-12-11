@@ -20,6 +20,7 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 | 2026-12-11 | `math-formalize11-318` | `f2cdf33df` (Lean sources final; the report commit follows) | **PARTIAL.** Mixed volumes are symmetric (`mixedVolume_symm`): exchanging the polytopes reflects the index. Lean uses this to prove that the inner-index Alexandrov–Fenchel inequality is equivalent to its lower half, `AlexandrovFenchelMixedVolumeInnerLower`, with `2 ≤ i` and `2i ≤ n` (`alexandrovFenchelMixedVolumeInner_of_lower`, `AlexandrovFenchelMixedVolumeInner.lower`). This asserts strictly less: it omits the upper inner indices in dimension at least 5. `Headline` follows from the lower half alone (`headline_of_alexandrovFenchelMixedVolumeInnerLower`). `Headline` itself is still **not** proved. Report: Part XI. |
 | 2026-12-11 | `math-formalize12-318` | `a8e4560da` (Lean sources final; the report commit follows) | **PARTIAL.** Mixed volumes are translation invariant (`mixedVolume_add_singleton`), as are normal-face dimensions and strong isomorphism (`normalFace_add_singleton`, `StronglyIsomorphic.add_singleton`). Lean uses these to prove that the lower-half inner-index Alexandrov–Fenchel hypothesis is equivalent to its restriction `AlexandrovFenchelMixedVolumeInnerLowerCentered` to polytopes with `0` in their interiors (`alexandrovFenchelMixedVolumeInnerLower_of_centered`, `AlexandrovFenchelMixedVolumeInnerLower.centered`). This is a strictly smaller class of geometric instances. `Headline` follows from the centered lower half alone (`headline_of_alexandrovFenchelMixedVolumeInnerLowerCentered`). `Headline` itself is still **not** proved. Report: Part XII. |
 | 2026-12-11 | `math-formalize13-318` | `2546981be` (Lean sources final as of `285bb452c`; the report commit follows) | **PARTIAL.** Mixed volumes are homogeneous (`mixedVolume_smul`): scaling the two polytopes multiplies `V(K[n − i], L[i])` by `r^{n−i} s^i`. Lean uses this to prove that the centered lower-half hypothesis is equivalent to its restriction `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` to polytopes of volume one (`alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume`, `AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume`). This asserts strictly less: it adds that both polytopes have volume one. `Headline` follows from the volume-one hypothesis (`headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume`). The hypothesis was not discharged. As the increment that needs no mixed volumes, `ACPP/Hyperbolic.lean` proves the algebraic engine of the proof in [CP22]: hyperbolic matrices, with the three equivalent conditions of [CP22, Lem 3.5] and [SvH19, Lem 2.9]; the induction step of the local–global principle [CP22, Thm 3.4] for a vertex whose out-neighbors are sinks; and the two Perron–Frobenius facts that proof cites, which Mathlib does not have. It is not applied to mixed volumes and is on no route to `Headline`: the mixed volume matrix of [CP22, §6.3] and the perturbation and limit of [CP22, §6.5] are not formalized. 60 modules fresh-built and replayed, 256 axiom reports standard only, CI success ×3, paper 39 pages. `Headline` itself is still **not** proved. Report: Part XIII. |
+| 2026-12-11 | `math-formalize14-318` | `9986f963d` (Lean sources final as of `94cbfb5b4`; the report commit follows) | **PARTIAL.** The hypothesis `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` was neither discharged nor reduced: the restriction that the proof of [CP22] would suggest, to simple polytopes, is justified there only by a perturbation and a limit whose details it omits, which is not formalized, and no other proved reduction was found. As the largest proved increment, three new modules formalize the part of [CP22, §6.2] that concerns faces: the support function (`ACPP/Support.lean`); the face of a face, the faces of strongly isomorphic polytopes ([CP22, Lemma 6.5]), projections, interiors and the existence of facets (`ACPP/Faces.lean`); and, for two polytopes, the mixed volumes through those of their faces ([CP22, Lemma 6.8], `mixedVolume_eq_sum_binomLift`) and the positivity of mixed volumes ([CP22, Lemma 6.3], `mixedVolume_pos_of_stronglyIsomorphic`, by induction on the dimension, not by monotonicity) (`ACPP/MixedVolumeRecursion.lean`). The induction step of Minkowski's theorem is factored into `minkowski_succ_decomposition` to this end; its statement is unchanged. None of this is connected to the inequality: the mixed volume matrix of [CP22, §6.3] is not formalized, so no new Alexandrov–Fenchel case is proved. 63 modules fresh-built and replayed, 305 axiom reports standard only, CI success ×3, paper 43 pages. `Headline` itself is still **not** proved. Report: Part XIV. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
 
@@ -46,6 +47,8 @@ Part XI supersedes Part X where they differ. In particular, the remaining gap of
 Part XII supersedes Part XI where they differ. In particular, the remaining gap of §XI.11 is now the strictly smaller centered lower-half hypothesis of §XII.11, and §XII.2 checks translation invariance and the centering argument against [CP22, §§6.1, 6.2].
 
 Part XIII supersedes Part XII where they differ. In particular, the remaining gap of §XII.11 is now the strictly smaller hypothesis of §XIII.11, restricted to polytopes of volume one, and §XIII.2 reads [CP22, §§3.2–3.4, 6.1, 6.3] and [SvH19, Lemma 2.9].
+
+Part XIV supersedes Part XIII where they differ. In particular, the remaining gap of §XIII.11 is unchanged, and §XIV.2 reads [CP22, §6.2] and the end of its §6.5.
 
 # Part I: formalization lane `math-formalize-318` (nibbles), 2026-12-10
 
@@ -8104,3 +8107,588 @@ theorem neg_headline_sorry : Headline :=
 #print axioms neg_headline_sorry
 #print axioms headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume
 ```
+
+# Part XIV: formalization lane `math-formalize14-318` (nibbles), 2026-12-11
+
+- **Brief.** Tranche 14, after Part XIII's PARTIAL verdict. Merge current `master` if it has moved, union-resolve and push, the WIP branch included; discharge `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` by the largest faithful increment, checking the transcription verbatim against its source; if that is infeasible in the tranche, prove the largest increment and restate the gap as a strictly smaller explicit hypothesis, without weakening `Headline` or any earlier hypothesis; make the paper claim exactly what Lean proves and add the `CONTENTS.md` entry; append this Part with the verdict, the commands, their exit codes and the axiom output. Merge nothing.
+- **Start.** PR #318 at `0d2601191` (Part XIII's report commit), draft, MERGEABLE, with three successful CI runs (48802892814, 48802897883, 48802911864). The paper had 39 pages (SHA-256 `c7440bd98b2226fa31acb2bf0f8d118a852377eddb9da0c2ab5c97c71bae2823`). The worktree was clean on `lane/math-verify-318-wip-20261210`. `origin/master` was `07cd3e281`, already an ancestor (§XIV.1).
+- **Lane commits.**
+  - `94cbfb5b4`: adds `ACPP/Support.lean` (162 lines, 12 declarations), `ACPP/Faces.lean` (714 lines, 28 declarations) and `ACPP/MixedVolumeRecursion.lean` (273 lines, 4 declarations); factors the induction step of `ACPP/MixedVolume.lean` into a decomposition and adds its degenerate case as a lemma (2 declarations, the statement of `minkowski_succ_of_centered` unchanged); adds the reflexivity, symmetry and transitivity of strong isomorphism to `ACPP/StronglyIsomorphic.lean` (3 declarations); `Main.lean` imports the three new modules.
+  - `9986f963d`: module documentation, `lean/docs/poset-shared-middle-budget.md`, the paper and its PDF (43 pages), and `CONTENTS.md`. No Lean source changes. The Lean sources are final as of this commit.
+  - A last commit adds this Part XIV and its CI evidence, with no Lean or paper change.
+- **Toolchain.** Unchanged: Lean 4.35.0 (commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`), Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` as pinned in `lean/lake-manifest.json`, and Tectonic 0.17.0 with its offline bundle cache. Nothing was installed. This lane ran in a sandbox in which `/tmp` itself is not writable; its scratch directory is `/tmp/fh-math-run-lvr3un5x/mf14`, written `$S` below. Only the oleans of the earlier lanes' package directory were compiled against. Builds and replays ran one at a time under the stated memory limits: each began only when no `lean`, `lake` or `leanchecker` process was running, and waited for the shared #140 lane to finish. Free disk stayed at 436 GB, above the 100 GB floor.
+
+## Verdict: PARTIAL
+
+**Proved in Lean** (namespace `PosetSharedMiddle`), with only the standard axioms:
+
+| Statement | Lean | Content |
+|---|---|---|
+| The support function | `support`, `le_support`, `support_eq_of_mem_normalFace`, `mem_normalFace_iff_support_eq`, `exists_support_eq` | `h_K(u) = sup_{x ∈ K} ⟨u, x⟩`; for compact `K`, `F(K, u) = {x ∈ K : ⟨u, x⟩ = h_K(u)}`, and `h_K(u)` is attained |
+| Support of a translate | `support_add_singleton` | `h_{K + {p}}(u) = h_K(u) + ⟨u, p⟩` for nonempty compact `K` |
+| Support of a Minkowski sum | `support_smul_add_smul` | `h_{aK + bL}(u) = a h_K(u) + b h_L(u)` for nonempty compact `K, L` and `a, b > 0` [CP22, §6.2] |
+| Positivity of the support | `support_pos_of_mem_interior`, `support_nonneg_of_zero_mem` | `h_K(u) > 0` for `u ≠ 0` if `0 ∈ interior K`; `h_K ≥ 0` if `0 ∈ K` |
+| The face of a face | `normalFace_normalFace`, `exists_normalFace_normalFace_eq_normalFace` | For a polytope `K` and vectors `u, v` there is a `τ ≥ 0` with `F(F(K, u), v) = F(K, v + τ′u)` for every `τ′ ≥ τ` |
+| Faces of strongly isomorphic polytopes | `StronglyIsomorphic.face` | [CP22, Lemma 6.5] without simplicity: `F(K, u)` and `F(L, u)` are strongly isomorphic when `K, L` are |
+| Projection | `normalFace_removeNth_image`, `finrank_vectorSpan_removeNth_image`, `injective_pyramidMap` | Deleting a coordinate `j` with `u_j ≠ 0` maps faces to faces and keeps the dimension of the affine hull of a set in a hyperplane `⟨u, x⟩ = c` |
+| Projected faces and facets | `StronglyIsomorphic.removeNth_image`, `StronglyIsomorphic.facet_removeNth_image`, `interior_removeNth_image_normalFace_nonempty` | The projected faces of strongly isomorphic polytopes are strongly isomorphic; a projected facet is an `m`-dimensional polytope of `ℝᵐ` |
+| Strong isomorphism is an equivalence | `StronglyIsomorphic.refl`, `.symm`, `.trans` | [CP22, §6.2] |
+| Interior and affine hull | `interior_nonempty_iff_finrank_vectorSpan`, `interior_nonempty_of_volume_pos`, `interior_nonempty_of_finrank_vectorSpan`, `span_eq_top_of_interior_nonempty` | A nonempty convex set has nonempty interior iff its affine hull is the whole space; a polytope of positive volume has nonempty interior |
+| Facets exist | `exists_facet_of_mem_interior`, `finrank_vectorSpan_normalFace_le`, `exists_facet_removeNth_image_of_mem_interior` | A polytope with `0 ∈ int K` in `ℝⁿ`, `n ≥ 1`, has a face `F(K, u)`, `u ≠ 0`, of affine dimension `n − 1`; no face has a larger one |
+| The decomposition of the induction step | `volume_smul_add_smul_eq_zero_of_span_ne_top`, `minkowski_succ_decomposition` | `vol(aK + bL)` as a sum over the faces of `aK + bL`, for given nonnegative coefficients of the projected faces |
+| Mixed volumes through facets | `mixedVolume_eq_sum_binomLift`, `mixedVolume_eq_zero_of_lt` | [CP22, Lemma 6.8] for two polytopes: `V_j(K, L) = ∑_{u ∈ U} κ_u ((m + 1 − j) h_K(u) W_u(j) + j h_L(u) W_u(j − 1)) / (m + 1)` |
+| Positivity of mixed volumes | `mixedVolume_pos_of_stronglyIsomorphic` | [CP22, Lemma 6.3] for two strongly isomorphic polytopes with nonempty interior: `V(K[m − j], L[j]) > 0` for `j ≤ m` |
+
+**The hypothesis was not reduced in this tranche.** The sufficient hypothesis is still `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`, word for word as in Part XIII; no conditional headline theorem was added or changed. The brief's fallback asks for a strictly smaller restated gap; that part was not met. The one reduction that the proof of [CP22] would suggest, restricting the hypothesis to simple polytopes, is justified in [CP22] only by the perturbation and limit of its §6.5, of which it writes "We omit the details." (§XIV.11). Restating the hypothesis for simple polytopes without that argument would not make it smaller: it would add an unproved implication. No other reduction was found that is both smaller and proved (§XIV.11).
+
+The increment is the part of the proof of [CP22, Thm 6.2] that concerns faces and their mixed volumes: [CP22, Lemmas 6.3, 6.5 and 6.8] for two polytopes, the support vectors, and the existence of facets, in three new modules. It is the first part of the geometric side of that proof that touches mixed volumes: [CP22, Lemma 6.8] expresses the mixed volumes of two polytopes through those of their faces. It is **not** connected to the Alexandrov–Fenchel inequality. None of its theorems is used on any route to `Headline`, and it yields no new case of the inequality: the mixed volume matrix of [CP22, §6.3] that these lemmas feed is not formalized.
+
+**Not proved:** `Headline`. The remaining hypothesis is the centered lower half of the inner-index Alexandrov–Fenchel inequality for the mixed volumes of two strongly isomorphic polytopes of volume one.
+
+`Headline`, `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`, `AlexandrovFenchelMixedVolumeInnerLowerCentered`, `AlexandrovFenchelMixedVolumeInnerLower`, `AlexandrovFenchelMixedVolumeInner`, `AlexandrovFenchelStronglyIsomorphicInner`, and every earlier hypothesis are unchanged. `git diff 0d2601191..9986f963d -- lean/MathProofs/PosetSharedMiddle/Statement.lean lean/MathProofs/PosetSharedMiddle/Main.lean` shows, in `Main.lean`, three import lines and nothing in `Statement.lean`. No lakefile, toolchain, manifest or workflow file changes.
+
+## XIV.1 `master` and branch synchronization
+
+At the start, `git fetch origin` left `origin/master = 07cd3e281292b9e13387a5982d4298a4bdfb8d5c`, and `git merge-base HEAD origin/master` returned that same hash, so current `master` was already an ancestor and there was nothing to merge. The two commits above were pushed together to `lane/math-verify-318-wip-20261210` and, as a fast-forward, to `brian/poset-shared-middle-budget-20261207` (`0d2601191..9986f963d`). The report commit is pushed to both branches. The PR remains draft and was not merged, un-drafted or commented on.
+
+## XIV.2 Source transcription
+
+The source is the PDF of Part VII: [CP22] S. H. Chan and I. Pak, *Introduction to the combinatorial atlas*, arXiv:2203.01533v1 (SHA-256 `0a72f940f33f0812758568fc46361d6f7d1edb54ad43cdf1031caee4ef502921`), §6.2, read on its `pdftotext -layout` text and, before anything was proved for this Part, on its pages 17, 18, 19, 20 and 24 rendered at 80 dpi (the text garbles the subscripts of the displayed formulas).
+
+- **Faces, dimension, strong isomorphism.** "Let W ⊆ Rn be a linear subspace of dimension dim(W) = m ≥ 1. All polytopes in this paper are assumed to be convex. A convex polytope P ⊂ W is called m-dimensional if it has nonempty interior. An m-dimensional polytope P ⊂ W is simple if each vertex is contained in exactly m facets." "Denote by F(P, u) the face of the polytope P with normal direction u ∈ Sn−1." The faces and strong isomorphism are as in Parts VII–VIII; simplicity is not formalized. "m-dimensional" is nonempty interior: `interior_nonempty_iff_finrank_vectorSpan` says that a nonempty convex set of `ℝᵐ` has nonempty interior if and only if its affine hull has dimension `m`, which is the form in which the lemmas below use it.
+- **Lemma 6.3.** "**Lemma 6.3** (cf. [Sch14, Thm 5.1.8]). Let P1 , . . . , Pm ⊂ W be convex m-dimensional polytopes. Then V(P1 , . . . , Pm ) > 0." Its proof: "Since P1 , . . . , Pm are m-dimensional, there exists line segments Si ⊂ Pi , 1 ≤ i ≤ m, such that S1 , . . . , Sm span W. By the monotonicity of mixed volumes, we have: V(P1 , . . . , Pm ) ≥ V(S1 , . . . , Sm )." Lean states it for two polytopes: `mixedVolume_pos_of_stronglyIsomorphic`, for strongly isomorphic polytopes `K, L` of `ℝⁿ` with nonempty interior and every `i ≤ n`, `0 < mixedVolume K L i`. Two things differ. Monotonicity of mixed volumes is not formalized; the proof is an induction on `n` through Lemma 6.8 (below). And the induction needs the facets of `K` and `L` in a common direction to be `(n − 1)`-dimensional polytopes of `ℝⁿ⁻¹` at once, which [CP22, Lemma 6.5] gives for strongly isomorphic polytopes; so the Lean lemma assumes strong isomorphism, which [CP22, Lemma 6.3] does not. That is the form in which [CP22] uses the lemma: "By Lemma 6.3, the RHS is strictly positive" in its Lemma 6.13, for the facets `F⟨i⟩`, `F₂⟨i⟩`, … of polytopes of one a-type.
+- **Strong isomorphism as an equivalence.** "This is a very strong condition which implies that polytopes P and P0 are combinatorially equivalent (have isomorphic face lattices), with the corresponding faces parallel to each other. Being strongly isomorphic is an equivalence relation on polytopes in W, and the equivalence classes of this relation are called a-types." Only the equivalence relation is transcribed: `StronglyIsomorphic.refl`, `.symm`, `.trans`. That the face lattices are isomorphic, and the a-types, are not formalized.
+- **Support vectors.** "For a polytope P ∈ A, the support vector hP is given by hP i := suphuhii , xi, the distance to the origin 0 of the supporting hyperplane of P whose normal direction is uhii. Note that the polytope P ∈ A is uniquely determined by the support vector hP . Note also that hP is strictly positive if and only if 0 is contained in the interior of P. Finally, note that support vectors convert Minkowski sum into scalar sum, i.e. haA+bB = a hA + b hB for all a, b ≥ 0." `support K u` is `sSup ((fun x => u ⬝ᵥ x) '' K)`, with no a-type and no list of facet normals: the support vector is the function `u ↦ support K u`. Transcribed: `support_pos_of_mem_interior` ("if"), `support_smul_add_smul` (for `a, b > 0`), and `support_add_singleton`, which [CP22] does not state. Not transcribed: that the support vector determines the polytope; the "only if"; and the cases `a = 0` or `b = 0`, which the proof does not need: it reads the face of the Minkowski sum from `normalFace_smul_add_smul`, which assumes `a, b > 0`.
+- **Lemma 6.5.** "**Lemma 6.5** (cf. [Sch14, Lemma 2.4.10]). Let P1, P2 ∈ A be simple strongly isomorphic m-dimensional polytopes. Suppose F1 and F2 are facets of P1 and P2 corresponding to the same normal direction. Then F1 and F2 are simple, strongly isomorphic (m−1)-dimensional polytopes." Its proof: "By definition, the facets of a simple m-dimensional polytope are again simple (m − 1)-dimensional polytopes. It thus suffices to show that F1 and F2 are strongly isomorphic polytopes. Let F′1 and F′2 be faces of F1 and F2 with the same unit normal direction. Then there exists u ∈ Sn−1 , such that F′1 and F′2 are faces of P1 and P2 with the normal direction u. Since P1 and P2 are strongly isomorphic, it then follows that dim F′1 = dim F(P1 , u) = dim F(P2 , u) = dim F′2 , as desired."
+
+  In Lean, "there exists `u`" is `exists_normalFace_normalFace_eq_normalFace` and `normalFace_normalFace` (§XIV.3). `StronglyIsomorphic.face` is the conclusion, for any strongly isomorphic polytopes and any common direction `u`: the proof of [CP22] uses neither simplicity nor that `F₁, F₂` are facets. `StronglyIsomorphic.removeNth_image` is the same after the projection `π_j` to `ℝᵐ`, and `StronglyIsomorphic.facet_removeNth_image` adds that the projected facets have nonempty interior in `ℝᵐ` when `K` has and `F(K, u)` has affine dimension `m`: that is "simple, strongly isomorphic (m−1)-dimensional polytopes" without the simplicity. The facets are "translated into the (m − 1)-dimensional subspace" of [CP22] by deleting a coordinate with `u_j ≠ 0`, a linear identification of the hyperplane with `ℝᵐ` that is not an isometry; the factor `κ_u` below absorbs it.
+- **Lemma 6.7 and Lemma 6.8.** "The next lemma relates the volume of a polytope to the volumes of its facets." "(6.5) Vol_m(P) = (1/m) ∑_{i=1}^d (h_P)_{⟨i⟩} Vol_{m−1}(F^{⟨i⟩})." From its proof: "we may assume that the origin 0 is contained in the interior of P. Then P is the union of the pyramids conv(F^{⟨i⟩} ∪ {0}) , 1 ≤ i ≤ d, which have disjoint interiors." These were formalized in Part X (`volume_eq_sum_volume_pyramid`, `volume_pyramid`). "Let P1, . . . , Pm ∈ A. By a slight abuse of notation, we write V(F₁^{⟨i⟩}, . . . , F_{m−1}^{⟨i⟩}) to denote the (m − 1)-dimensional mixed volume of the facets translated into the (m − 1)-dimensional subspace W^{⟨i⟩}." "**Lemma 6.8** (cf. [Sch14, Lemma 5.1.1]). Let m ≥ 1, let A be an a-type of W, and let P1 , . . . , Pm ∈ A. Then (6.7) V(P1 , . . . , Pm ) = (1/m) ∑_{i=1}^{d} (h_{P1})_{⟨i⟩} V(F₂^{⟨i⟩}, . . . , F_m^{⟨i⟩})." The formulas are as printed on p. 19. The Lean statement `mixedVolume_eq_sum_binomLift` is (6.7) for `m + 1` polytopes of which `m + 1 − j` are `K` and `j` are `L`, with the multilinearity of [CP22, §6.1] in each argument applied: the sum over `i ∈ [d]` is a sum over a finite set `U` of nonzero directions with one direction for each pair of faces `(F(K, v), F(L, v))`, `v ≠ 0`; `h_{P₁}⟨i⟩` is `h_K(u)` if the first polytope is `K` and `h_L(u)` if it is `L`; and the `(m)`-dimensional mixed volume of the facets "translated into the (m − 1)-dimensional subspace W⟨i⟩" is `κ_u` times the mixed volume of the facets projected to `ℝᵐ` by deleting the coordinate `j u`, with `κ_u = 1/((m + 1)|det T_u|)` and `T_u x = (⟨u, x⟩, π_{j u} x)` the map of Part X's `volume_pyramid`. For `j ≤ m + 1`,
+  `mixedVolume K L j = ∑_{u ∈ U} pyramidConst u (j u) * binomLift m (support K u) (support L u) (W u) j`, where `binomLift m α β W j = ((m + 1 − j) α W j + j β W (j − 1)) / (m + 1)` is `α W(j − 1)` for `j − 1` copies of `L` and `α W(j)` otherwise, divided by `m + 1`, and `W u i` is the `i`-th mixed volume of the two projected faces in `ℝᵐ`. For `j > m + 1` both sides are `0`. [CP22] does not state the two-body form; the passage from (6.7) to it is the multilinearity of [CP22, §6.1] that Part XIII used for homogeneity, in each argument. The proof of [CP22] is by induction on `m` and shows that its right-hand side `U(P1, …, Pm)` is symmetric in its arguments, which identifies it with the mixed volume; in Lean the mixed volumes are already defined by Part X's Minkowski theorem, and `mixedVolume_unique_of_interior` identifies the right-hand side with them.
+- **What is not transcribed.** The a-type, simple polytopes, [CP22, Lemmas 6.4, 6.6, 6.9–6.18] and Theorem 6.15; the monotonicity of mixed volumes. [Sch14], which [CP22] follows, was not consulted.
+
+## XIV.3 Proof architecture
+
+The new modules are in `lean/MathProofs/PosetSharedMiddle/ACPP/`; the module table is in `lean/docs/poset-shared-middle-budget.md`.
+
+- **`Support.lean`.** `support_eq_of_isMax` computes the supremum from a maximizer: if `z ∈ K` maximizes `⟨u, ·⟩` on any set `K`, then `h_K(u) = ⟨u, z⟩`, by `le_antisymm (csSup_le …) (le_csSup …)`; `le_support` is `le_csSup` for a compact set. So every point of a face has the value of the support there (`support_eq_of_mem_normalFace`), with no compactness. For compact `K`, `mem_normalFace_iff_support_eq` is Part VIII's `normalFace_eq_sSup`, and `exists_support_eq` takes the point in the face. `support_add_singleton` maximizes `⟨u, ·⟩` on `K + {p}` at `x + p` for a maximizer `x` on `K`. `support_smul_add_smul` takes maximizers `x ∈ F(K, u)`, `y ∈ F(L, u)`: `a • x + b • y ∈ F(a • K + b • L, u)` by `normalFace_smul_add_smul`, and `⟨u, a • x + b • y⟩ = a h_K(u) + b h_L(u)`. `support_pos_of_mem_interior` is `dotProduct_pos_of_mem_normalFace` of Part X. `support_zero` and `support_nonneg_of_zero_mem` use that the supremum of a set of reals is `0` when the set is empty or not bounded above.
+- **`Faces.lean`: the face of a face.** `normalFace_normalFace` is the two-inclusion argument for any set: with `h` the common value of `⟨u, ·⟩` on `F(K, u)` and `M` its maximum of `⟨v, ·⟩`, if `⟨v, y⟩ − M < τ(h − ⟨u, y⟩)` for every `y ∈ K` off the face, then a point of `F(F(K, u), v)` maximizes `v + τu` over `K`, because off the face `v + τu` is less than `M + τh`, and a point of `K` that maximizes `v + τu` lies on the face and maximizes `v` on it. `exists_normalFace_normalFace_eq_normalFace` produces such a `τ` for a polytope `K = conv(A)`: `τ = 1 + ∑_{a ∈ A ∖ F(A, u)} |⟨v, a⟩ − M| / (h − ⟨u, a⟩)`, with positive denominators, makes the inequality strict on the generators off the face; by `convexHull_union` and `mem_convexJoin` a point of `K` is `s y₁ + t y₂` with `y₁` in the convex hull of `F(A, u)` and `y₂` in that of its complement, the inequality passes to `y₂`, and `h − ⟨u, y⟩ = t (h − ⟨u, y₂⟩)`; `t = 0` would put `y` on the face. `normalFace_normalFace_of_le` passes from `τ` to any larger `τ′`.
+- **Faces of strongly isomorphic polytopes.** In `StronglyIsomorphic.face`, for `u ≠ 0` and `v ≠ 0`, the two `τ` of `K` and `L` are replaced by their maximum, so that `F(F(K, u), v) = F(K, v + τu)` and `F(F(L, u), v) = F(L, v + τu)`. If `v + τu ≠ 0`, strong isomorphism gives the equal dimensions. If `v + τu = 0`, then `F(F(K, u), v) = F(K, 0) = K`, so `F(K, u) = K` and likewise `F(L, u) = L`, and the claim is the strong isomorphism of `K` and `L` in the direction `u`.
+- **Projections.** `normalFace_removeNth_image` is the identity `⟨w′, x⟩ = ⟨w, π_j x⟩` for `w′` the vector `w` with a zero inserted at `j` (`Fin.sum_univ_succAbove`): the maximizers correspond. `finrank_vectorSpan_removeNth_image`: `AffineMap.map_vectorSpan` writes the affine hull of `π_j(G)` as the image under `π_j` of that of `G`, and `π_j` is injective on the latter because `π_j(z) = 0` and `⟨u, z⟩ = 0` for `z` in the span of `G − G` give `T z = 0` for `T x = (⟨u, x⟩, π_j x)`, which is injective when `u_j ≠ 0` (`injective_pyramidMap`, from `det_pyramidMap_ne_zero` of Part X). So `LinearMap.finrank_range_of_inj` applies. `StronglyIsomorphic.removeNth_image` combines the two, and `StronglyIsomorphic.facet_removeNth_image` adds the interiors: a projected facet has an affine hull of dimension `m`, the whole of `ℝᵐ`.
+- **Interior and facets.** `interior_nonempty_iff_finrank_vectorSpan` is Mathlib's `Convex.interior_nonempty_iff_affineSpan_eq_top` and `AffineSubspace.affineSpan_eq_top_iff_vectorSpan_eq_top_of_nonempty`, with the dimension of `⊤`. `finrank_vectorSpan_normalFace_le` projects a face in its hyperplane. `exists_facet_of_mem_interior` argues by contradiction: `volume_eq_sum_volume_pyramid` over one nonzero direction per face, which is not `K` itself because `h_K(u) > 0`; if every face had an affine hull of dimension at most `n − 2`, its linear span would have dimension at most `n − 1`, by `finrank_span_le_finrank_vectorSpan_add_one` (Mathlib's `finrank_vectorSpan_insert_le_set`: adding the origin to a set raises the dimension of the affine hull by at most one); the pyramid `pyramid F = [0, 1] • F` lies in that span (`pyramid_subset_span`), a proper linear subspace, of volume `0` by `Measure.addHaar_submodule`; so `vol(K) = 0`, against `measure_pos_of_nonempty_interior`.
+- **`MixedVolume.lean`: the decomposition.** `minkowski_succ_of_centered` had one proof with two cases: the degenerate case, where `K ∪ L` spans a proper subspace and the volume is `0`, which used no induction hypothesis, and the volume identity, which used it for the projected faces. The first is now `volume_smul_add_smul_eq_zero_of_span_ne_top`. The second is `minkowski_succ_decomposition`, whose statement does not mention an induction: for polytopes `K, L ∋ 0` with `-cK ⊆ K`, `-cL ⊆ L` and `span(K ∪ L) = ℝᵐ⁺¹`, a function `j` choosing a coordinate `j u` with `u (j u) ≠ 0`, and nonnegative coefficients `W u` of Minkowski's theorem for the projected faces `π_{j u} F(K, u)`, `π_{j u} F(L, u)`, it produces a finite set `U` of nonzero directions, one for each pair of faces `(F(K, v), F(L, v))` with `v ≠ 0`, such that for `a, b > 0`, `vol(aK + bL) = ∑_{u ∈ U} κ_u · binomForm (m + 1) (binomLift m (support K u) (support L u) (W u)) a b`. Its proof is the former proof of the volume identity, with `W` and `j` as inputs and the support in place of the chosen points of the faces. `minkowski_succ_of_centered` has its former statement and now applies the decomposition to the coefficients of its induction hypothesis, summing the `binomForm`s by `binomForm_sum` and `binomForm_const_mul`. So Minkowski's theorem and everything defined from it are unchanged.
+- **`MixedVolumeRecursion.lean`.** `exists_neg_smul_subset_of_mem_interior`: a ball `B(0, ε)` lies in `K`, `K` is bounded by `C + ‖x₀‖`, and `-c x = c(-x)` lies in the ball for `c = ε/(C + ‖x₀‖ + 1)`. `mixedVolume_eq_sum_binomLift` applies the decomposition with `W u := mixedVolume (π_{j u} F(K, u)) (π_{j u} F(L, u))`, whose Minkowski identity is `volume_smul_add_smul_eq_mixedVolume` in `ℝᵐ`; the right-hand side is `binomForm (m + 1) V′ a b` with `V′ j` the `j`-th sum, and `mixedVolume_unique_of_interior` gives `V′ j = mixedVolume K L j` for `j ≤ m + 1`; for larger `j` both vanish (`mixedVolume_eq_zero_of_lt`). `mixedVolume_pos_of_stronglyIsomorphic` is an induction on `n`. For `n = 0` the mixed volume is `1`, by `mixedVolume_unique_of_interior` with `V = 1`. For `n = m + 1`, interior points are translated to the origin (`mixedVolume_add_singleton`, `StronglyIsomorphic.add_singleton`); `exists_facet_of_mem_interior` gives a direction `u*` with `F(K, u*)` of affine dimension `m`; `U` contains `u` with `F(K, u) = F(K, u*)` and `F(L, u) = F(L, u*)`; `StronglyIsomorphic.facet_removeNth_image` makes the two projected facets strongly isomorphic `(m)`-dimensional polytopes of `ℝᵐ`, so their mixed volumes are positive by the induction hypothesis. In the sum of Lemma 6.8 every term is nonnegative, and the term of `u` is positive: `pyramidConst_pos`, `support_pos_of_mem_interior` for `K` and for `L`, and for `j ≤ m + 1` one of `m + 1 − j` and `j` is positive and multiplies a positive mixed volume.
+
+`Main.lean` only imports the three modules. No earlier proof is altered, and no headline theorem is added.
+
+## XIV.4 Fresh build and independent kernel replay
+
+The 63-module import closure was compiled from `9986f963d1986e0082f0b78cf93db916f7b122b8` into a new empty directory, with `dirty=0` for Lean sources outside `lean/docs`. Each compile used:
+
+```
+$ systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+    env LEAN_PATH=<toolchain lib>:<Mathlib and dependencies>:<fresh14> \
+    lean -DwarningAsError=true -R . -o <fresh14>/<module>.olean \
+       -i <fresh14>/<module>.ilean <source>.lean
+```
+
+The fresh log runs from `2026-12-11T18:17:05Z` to `2026-12-11T18:18:57Z` and records 63 oleans (SHA-256 `08ecb5778f1158e097afcc6d56a9a6132f2b3d95c8f02713f9ba392177c2d494`). Every module was replayed with `leanchecker` under `MemoryMax=4G`, from `2026-12-11T18:19:37Z` to `2026-12-11T18:21:02Z` (log SHA-256 `6becb5cac872cb274568639365648c17106f38deeee9a6d0c043f87d0a4b24de`). **B** is compile and **R** independent replay; times are seconds. Paths below abbreviate `MathProofs/PosetSharedMiddle/` except for `PosetPairShuffle`.
+
+| Module | B exit | R exit | B wall | R wall |
+|---|---:|---:|---:|---:|
+| `Statement` | 0 | 0 | 1.01 | 1.22 |
+| `PosetPairShuffle` | 0 | 0 | 1.68 | 1.50 |
+| `Extension` | 0 | 0 | 1.33 | 1.32 |
+| `Imposed` | 0 | 0 | 1.37 | 1.33 |
+| `Chain` | 0 | 0 | 1.82 | 1.36 |
+| `Binomial` | 0 | 0 | 1.34 | 1.19 |
+| `SharedMiddle` | 0 | 0 | 1.31 | 1.32 |
+| `MarkedPath` | 0 | 0 | 1.42 | 1.32 |
+| `FirstVertex` | 0 | 0 | 1.26 | 1.30 |
+| `Margin` | 0 | 0 | 1.03 | 1.07 |
+| `Balance` | 0 | 0 | 1.31 | 1.31 |
+| `ACPP/Expect` | 0 | 0 | 1.45 | 1.34 |
+| `ACPP/Packed` | 0 | 0 | 4.69 | 1.24 |
+| `ACPP/Defs` | 0 | 0 | 1.39 | 1.34 |
+| `ACPP/Swap` | 0 | 0 | 1.58 | 1.39 |
+| `ACPP/Component` | 0 | 0 | 1.58 | 1.44 |
+| `ACPP/CaseD` | 0 | 0 | 3.67 | 1.56 |
+| `ACPP/Dual` | 0 | 0 | 1.36 | 1.34 |
+| `ACPP/Structure` | 0 | 0 | 1.62 | 1.42 |
+| `ACPP/ChooseTriple` | 0 | 0 | 2.17 | 1.43 |
+| `ACPP/Displacement` | 0 | 0 | 2.55 | 1.56 |
+| `ACPP/Theorem13` | 0 | 0 | 1.47 | 1.35 |
+| `ACPP/CaseA` | 0 | 0 | 1.63 | 1.37 |
+| `ACPP/PackedMono` | 0 | 0 | 3.53 | 1.46 |
+| `ACPP/CaseC` | 0 | 0 | 2.60 | 1.45 |
+| `ACPP/CaseDIneq` | 0 | 0 | 3.98 | 2.23 |
+| `ACPP/ListExt` | 0 | 0 | 0.89 | 0.96 |
+| `ACPP/Fishburn` | 0 | 0 | 1.93 | 1.25 |
+| `ACPP/Positions` | 0 | 0 | 1.14 | 1.08 |
+| `ACPP/LinExtList` | 0 | 0 | 0.98 | 1.07 |
+| `ACPP/CrossProduct` | 0 | 0 | 1.54 | 1.37 |
+| `ACPP/LogConcave` | 0 | 0 | 1.12 | 1.05 |
+| `ACPP/CaseBIneq` | 0 | 0 | 3.65 | 1.29 |
+| `ACPP/Shift` | 0 | 0 | 1.49 | 1.46 |
+| `ACPP/PairSeq` | 0 | 0 | 1.82 | 1.61 |
+| `ACPP/Promotion` | 0 | 0 | 1.46 | 1.41 |
+| `ACPP/Lemma23` | 0 | 0 | 1.65 | 1.47 |
+| `ACPP/KSSeq` | 0 | 0 | 1.07 | 1.32 |
+| `ACPP/PackingSeq` | 0 | 0 | 2.42 | 1.24 |
+| `ACPP/Packing` | 0 | 0 | 1.35 | 1.34 |
+| `ACPP/CaseB` | 0 | 0 | 1.87 | 1.43 |
+| `ACPP/KahnLinialSeq` | 0 | 0 | 1.37 | 1.13 |
+| `ACPP/KahnLinial` | 0 | 0 | 1.30 | 1.30 |
+| `ACPP/AlexandrovFenchel` | 0 | 0 | 1.09 | 1.23 |
+| `ACPP/ChainVolume` | 0 | 0 | 1.51 | 1.25 |
+| `ACPP/OrderSlice` | 0 | 0 | 1.11 | 1.09 |
+| `ACPP/SliceVolume` | 0 | 0 | 2.02 | 1.46 |
+| `ACPP/Subdivision` | 0 | 0 | 1.28 | 1.14 |
+| `ACPP/StronglyIsomorphic` | 0 | 0 | 1.49 | 1.31 |
+| `ACPP/SlicePolytope` | 0 | 0 | 1.55 | 1.39 |
+| `ACPP/KahnSaks` | 0 | 0 | 1.82 | 1.40 |
+| `ACPP/PrekopaLeindler` | 0 | 0 | 1.45 | 1.26 |
+| `ACPP/Cavalieri` | 0 | 0 | 1.16 | 1.23 |
+| `ACPP/BrunnMinkowski` | 0 | 0 | 1.94 | 1.28 |
+| `ACPP/MinkowskiQuadratic` | 0 | 0 | 2.28 | 1.35 |
+| `ACPP/PolytopeFace` | 0 | 0 | 2.16 | 1.24 |
+| `ACPP/Pyramid` | 0 | 0 | 1.66 | 1.33 |
+| `ACPP/Support` | 0 | 0 | 1.21 | 1.29 |
+| `ACPP/Faces` | 0 | 0 | 2.38 | 1.38 |
+| `ACPP/MixedVolume` | 0 | 0 | 2.11 | 1.53 |
+| `ACPP/MixedVolumeRecursion` | 0 | 0 | 1.65 | 1.34 |
+| `ACPP/Hyperbolic` | 0 | 0 | 2.24 | 1.38 |
+| `Main` | 0 | 0 | 1.36 | 1.39 |
+
+The largest fresh RSS was 3.76 GB (3760964 KB) and the largest replay RSS 3.32 GB (3317652 KB). No module log has a warning or error. The machine is shared with the #140 lane, whose `CheckAll.lean` ran during the first part of this tranche; the gate of `run14.sh` waits before each step but does not stop another lane's build once a step has begun. A first run of the sequence is not the one recorded: the scratch copy of `build.sh` of this tranche had a fixed output directory, so that the 63 compiles, all of exit 0, wrote their oleans into the scratch tree `out` and none into the empty directory, the count at the end of the log was `0 oleans`, and the replay failed for every module with `Could not find any oleans for`. The copy now takes its output directory from the environment, as the tranche-13 script did; the whole sequence was rerun from the start, and everything in this Part is from the rerun. The nonexistent-module control exits 1 with `Could not find any oleans for: MathProofs.PosetSharedMiddle.NoSuchModule`.
+
+## XIV.5 Axiom audit
+
+`Audit318n.lean` (Appendix AL, SHA-256 `00b5072eb648c55a615049bffc0e90333a5f66cb5c07b18329c221d67e0b2699`) prints axioms for the 49 new declarations and the 256 of Parts XII–XIII, checks the new theorem types, and prints the new definition. It ran against the fresh oleans with:
+
+```
+$ systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+    env LEAN_PATH=<toolchain lib>:<Mathlib and dependencies>:<fresh14> lean Audit318n.lean
+```
+
+Exit 0 (1.90 s, 3,747,608 KB). Full output SHA-256 `846251fe8bfbd3d10c8ab17672721a5298525f4ebe56719519c3fc209746e641`. All 305 reports have only `propext`, `Classical.choice` and `Quot.sound`. The other 256 reports are those printed in §§XII.5 and XIII.5. The 49 new axiom reports are:
+
+```
+'PosetSharedMiddle.StronglyIsomorphic.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.StronglyIsomorphic.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.StronglyIsomorphic.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.volume_smul_add_smul_eq_zero_of_span_ne_top' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.minkowski_succ_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.le_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_eq_of_isMax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_eq_of_mem_normalFace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mem_normalFace_iff_support_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mem_normalFace_of_support_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_support_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_add_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_nonneg_of_zero_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_smul_add_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_pos_of_mem_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.dotProduct_eq_of_mem_normalFace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.convex_dotProduct_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.dotProduct_add_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mem_normalFace_of_dotProduct_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_normalFace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_normalFace_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_normalFace_normalFace_eq_normalFace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.StronglyIsomorphic.face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.dotProduct_eq_zero_of_mem_vectorSpan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_removeNth_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.injective_pyramidMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.finrank_vectorSpan_removeNth_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.StronglyIsomorphic.removeNth_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.finrank_vectorSpan_removeNth_image_normalFace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.interior_nonempty_iff_finrank_vectorSpan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.finrank_fin_fun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.interior_nonempty_iff_finrank_vectorSpan_fin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.interior_nonempty_of_finrank_vectorSpan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.span_eq_top_of_interior_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.interior_nonempty_of_volume_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.finrank_vectorSpan_normalFace_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.finrank_span_le_finrank_vectorSpan_add_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.pyramid_subset_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_facet_of_mem_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_facet_removeNth_image_of_mem_interior' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.interior_removeNth_image_normalFace_nonempty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.StronglyIsomorphic.facet_removeNth_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_neg_smul_subset_of_mem_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolume_eq_zero_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolume_eq_sum_binomLift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolume_pos_of_stronglyIsomorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+The new type and definition output is:
+
+```
+@StronglyIsomorphic.refl : ∀ {ι : Type u_1} [inst : Fintype ι] (K : Set (ι → ℝ)), StronglyIsomorphic K K
+@StronglyIsomorphic.symm : ∀ {ι : Type u_1} [inst : Fintype ι] {K L : Set (ι → ℝ)},
+  StronglyIsomorphic K L → StronglyIsomorphic L K
+@StronglyIsomorphic.trans : ∀ {ι : Type u_1} [inst : Fintype ι] {K L M : Set (ι → ℝ)},
+  StronglyIsomorphic K L → StronglyIsomorphic L M → StronglyIsomorphic K M
+@volume_smul_add_smul_eq_zero_of_span_ne_top : ∀ {n : ℕ} {K L : Set (Fin n → ℝ)},
+  Submodule.span ℝ (K ∪ L) ≠ ⊤ → ∀ (a b : ℝ), MeasureTheory.volume (a • K + b • L) = 0
+@minkowski_succ_decomposition : ∀ {m : ℕ} (j : (Fin (m + 1) → ℝ) → Fin (m + 1)),
+  (∀ (u : Fin (m + 1) → ℝ), u ≠ 0 → u (j u) ≠ 0) →
+    ∀ {K L : Set (Fin (m + 1) → ℝ)},
+      IsPolytope K →
+        IsPolytope L →
+          0 ∈ K →
+            0 ∈ L →
+              ∀ {c : ℝ},
+                0 < c →
+                  (∀ x ∈ K, -(c • x) ∈ K) →
+                    (∀ x ∈ L, -(c • x) ∈ L) →
+                      Submodule.span ℝ (K ∪ L) = ⊤ →
+                        ∀ (W : (Fin (m + 1) → ℝ) → ℕ → ℝ),
+                          (∀ (u : Fin (m + 1) → ℝ) (i : ℕ), 0 ≤ W u i) →
+                            (∀ (u : Fin (m + 1) → ℝ) (a b : ℝ),
+                                0 < a →
+                                  0 < b →
+                                    MeasureTheory.volume
+                                        (a • (j u).removeNth '' normalFace K u +
+                                          b • (j u).removeNth '' normalFace L u) =
+                                      ENNReal.ofReal (binomForm m (W u) a b)) →
+                              ∃ U,
+                                (∀ u ∈ U, u ≠ 0) ∧
+                                  (∀ (v : Fin (m + 1) → ℝ),
+                                      v ≠ 0 →
+                                        ∃ u ∈ U, normalFace K v = normalFace K u ∧ normalFace L v = normalFace L u) ∧
+                                    ∀ (a b : ℝ),
+                                      0 < a →
+                                        0 < b →
+                                          MeasureTheory.volume (a • K + b • L) =
+                                            ENNReal.ofReal
+                                              (∑ u ∈ U,
+                                                pyramidConst u (j u) *
+                                                  binomForm (m + 1) (binomLift m (support K u) (support L u) (W u)) a b)
+@le_support : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsCompact K → ∀ {u x : ι → ℝ}, x ∈ K → u ⬝ᵥ x ≤ support K u
+@support_eq_of_isMax : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)} {u z : ι → ℝ},
+  z ∈ K → (∀ y ∈ K, u ⬝ᵥ y ≤ u ⬝ᵥ z) → support K u = u ⬝ᵥ z
+@support_eq_of_mem_normalFace : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)} {u x : ι → ℝ},
+  x ∈ normalFace K u → u ⬝ᵥ x = support K u
+@mem_normalFace_iff_support_eq : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsCompact K → ∀ (u x : ι → ℝ), x ∈ normalFace K u ↔ x ∈ K ∧ u ⬝ᵥ x = support K u
+@mem_normalFace_of_support_eq : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsCompact K → ∀ {u x : ι → ℝ}, x ∈ K → u ⬝ᵥ x = support K u → x ∈ normalFace K u
+@exists_support_eq : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsCompact K → K.Nonempty → ∀ (u : ι → ℝ), ∃ x ∈ K, u ⬝ᵥ x = support K u
+@support_zero : ∀ {ι : Type u_1} [inst : Fintype ι] (K : Set (ι → ℝ)), support K 0 = 0
+@support_add_singleton : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsCompact K → K.Nonempty → ∀ (p u : ι → ℝ), support (K + {p}) u = support K u + u ⬝ᵥ p
+@support_nonneg_of_zero_mem : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  0 ∈ K → ∀ (u : ι → ℝ), 0 ≤ support K u
+@support_smul_add_smul : ∀ {ι : Type u_1} [inst : Fintype ι] {K L : Set (ι → ℝ)},
+  IsCompact K →
+    K.Nonempty →
+      IsCompact L →
+        L.Nonempty →
+          ∀ (u : ι → ℝ) {a b : ℝ}, 0 < a → 0 < b → support (a • K + b • L) u = a * support K u + b * support L u
+@support_pos_of_mem_interior : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsCompact K → K.Nonempty → 0 ∈ interior K → ∀ {u : ι → ℝ}, u ≠ 0 → 0 < support K u
+@dotProduct_eq_of_mem_normalFace : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)} {u x y : ι → ℝ},
+  x ∈ normalFace K u → y ∈ normalFace K u → u ⬝ᵥ x = u ⬝ᵥ y
+@normalFace_zero : ∀ {ι : Type u_1} [inst : Fintype ι] (K : Set (ι → ℝ)), normalFace K 0 = K
+@convex_dotProduct_lt : ∀ {ι : Type u_1} [inst : Fintype ι] (u : ι → ℝ) (c : ℝ), Convex ℝ {x | u ⬝ᵥ x < c}
+@dotProduct_add_smul : ∀ {ι : Type u_1} [inst : Fintype ι] (v w : ι → ℝ) (τ : ℝ) (x : ι → ℝ),
+  (v + τ • w) ⬝ᵥ x = v ⬝ᵥ x + τ * w ⬝ᵥ x
+@mem_normalFace_of_dotProduct_eq : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)} {u : ι → ℝ} {h : ℝ}
+  {x y : ι → ℝ}, x ∈ normalFace K u → u ⬝ᵥ x = h → y ∈ K → u ⬝ᵥ y = h → y ∈ normalFace K u
+@normalFace_normalFace : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)} {u v : ι → ℝ} {h M τ : ℝ},
+  (∀ x ∈ normalFace K u, u ⬝ᵥ x = h) →
+    (∃ x ∈ normalFace K u, v ⬝ᵥ x = M ∧ ∀ y ∈ normalFace K u, v ⬝ᵥ y ≤ M) →
+      (∀ x ∈ K, u ⬝ᵥ x < h → v ⬝ᵥ x - M < τ * (h - u ⬝ᵥ x)) → normalFace (normalFace K u) v = normalFace K (v + τ • u)
+@normalFace_normalFace_of_le : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)} {u v : ι → ℝ} {h M τ τ' : ℝ},
+  τ ≤ τ' →
+    (∀ x ∈ normalFace K u, u ⬝ᵥ x = h) →
+      (∃ x ∈ normalFace K u, v ⬝ᵥ x = M ∧ ∀ y ∈ normalFace K u, v ⬝ᵥ y ≤ M) →
+        (∀ x ∈ K, u ⬝ᵥ x < h → v ⬝ᵥ x - M < τ * (h - u ⬝ᵥ x)) →
+          normalFace (normalFace K u) v = normalFace K (v + τ' • u)
+@exists_normalFace_normalFace_eq_normalFace : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsPolytope K →
+    ∀ (u v : ι → ℝ), ∃ τ, 0 ≤ τ ∧ ∀ (τ' : ℝ), τ ≤ τ' → normalFace (normalFace K u) v = normalFace K (v + τ' • u)
+@StronglyIsomorphic.face : ∀ {ι : Type u_1} [inst : Fintype ι] {K L : Set (ι → ℝ)},
+  StronglyIsomorphic K L →
+    IsPolytope K → IsPolytope L → ∀ (u : ι → ℝ), StronglyIsomorphic (normalFace K u) (normalFace L u)
+@dotProduct_eq_zero_of_mem_vectorSpan : ∀ {ι : Type u_1} [inst : Fintype ι] {G : Set (ι → ℝ)} {u : ι → ℝ} {c : ℝ},
+  (∀ x ∈ G, u ⬝ᵥ x = c) → ∀ z ∈ vectorSpan ℝ G, u ⬝ᵥ z = 0
+@normalFace_removeNth_image : ∀ {m : ℕ} (j : Fin (m + 1)) (F : Set (Fin (m + 1) → ℝ)) (w : Fin m → ℝ),
+  normalFace (j.removeNth '' F) w = j.removeNth '' normalFace F (j.insertNth 0 w)
+@injective_pyramidMap : ∀ {m : ℕ} {u : Fin (m + 1) → ℝ} {j : Fin (m + 1)},
+  u j ≠ 0 → Function.Injective ⇑(pyramidMap u j)
+@finrank_vectorSpan_removeNth_image : ∀ {m : ℕ} {j : Fin (m + 1)} {u : Fin (m + 1) → ℝ},
+  u j ≠ 0 →
+    ∀ {G : Set (Fin (m + 1) → ℝ)},
+      G.Nonempty →
+        ∀ {c : ℝ},
+          (∀ x ∈ G, u ⬝ᵥ x = c) →
+            Module.finrank ℝ ↥(vectorSpan ℝ (j.removeNth '' G)) = Module.finrank ℝ ↥(vectorSpan ℝ G)
+@StronglyIsomorphic.removeNth_image : ∀ {m : ℕ} {K L : Set (Fin (m + 1) → ℝ)},
+  StronglyIsomorphic K L →
+    IsPolytope K →
+      IsPolytope L →
+        ∀ (u : Fin (m + 1) → ℝ) {j : Fin (m + 1)},
+          u j ≠ 0 → StronglyIsomorphic (j.removeNth '' normalFace K u) (j.removeNth '' normalFace L u)
+@finrank_vectorSpan_removeNth_image_normalFace : ∀ {m : ℕ} {K : Set (Fin (m + 1) → ℝ)},
+  IsCompact K →
+    K.Nonempty →
+      ∀ (u : Fin (m + 1) → ℝ) {j : Fin (m + 1)},
+        u j ≠ 0 →
+          Module.finrank ℝ ↥(vectorSpan ℝ (j.removeNth '' normalFace K u)) =
+            Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K u))
+@interior_nonempty_iff_finrank_vectorSpan : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {K : Set E},
+  Convex ℝ K → K.Nonempty → ((interior K).Nonempty ↔ Module.finrank ℝ ↥(vectorSpan ℝ K) = Module.finrank ℝ E)
+finrank_fin_fun : ∀ (n : ℕ), Module.finrank ℝ (Fin n → ℝ) = n
+@interior_nonempty_iff_finrank_vectorSpan_fin : ∀ {n : ℕ} {K : Set (Fin n → ℝ)},
+  Convex ℝ K → K.Nonempty → ((interior K).Nonempty ↔ Module.finrank ℝ ↥(vectorSpan ℝ K) = n)
+@interior_nonempty_of_finrank_vectorSpan : ∀ {n : ℕ} {K : Set (Fin n → ℝ)},
+  IsPolytope K → Module.finrank ℝ ↥(vectorSpan ℝ K) = n → (interior K).Nonempty
+@span_eq_top_of_interior_nonempty : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {K : Set E}, Convex ℝ K → K.Nonempty → (interior K).Nonempty → Submodule.span ℝ K = ⊤
+@interior_nonempty_of_volume_pos : ∀ {n : ℕ} {K : Set (Fin n → ℝ)},
+  IsPolytope K → 0 < MeasureTheory.volume K → (interior K).Nonempty
+@finrank_vectorSpan_normalFace_le : ∀ {n : ℕ} {K : Set (Fin n → ℝ)},
+  Convex ℝ K →
+    IsCompact K → K.Nonempty → ∀ {u : Fin n → ℝ}, u ≠ 0 → Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K u)) ≤ n - 1
+@finrank_span_le_finrank_vectorSpan_add_one : ∀ {ι : Type u_1} [Fintype ι] {F : Set (ι → ℝ)},
+  Module.finrank ℝ ↥(Submodule.span ℝ F) ≤ Module.finrank ℝ ↥(vectorSpan ℝ F) + 1
+@pyramid_subset_span : ∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : Module ℝ E] {F : Set E},
+  pyramid F ⊆ ↑(Submodule.span ℝ F)
+@exists_facet_of_mem_interior : ∀ {n : ℕ} {K : Set (Fin n → ℝ)},
+  1 ≤ n → IsPolytope K → 0 ∈ interior K → ∃ u, u ≠ 0 ∧ Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K u)) = n - 1
+@exists_facet_removeNth_image_of_mem_interior : ∀ {m : ℕ} {K : Set (Fin (m + 1) → ℝ)},
+  IsPolytope K → 0 ∈ interior K → ∃ u j, u ≠ 0 ∧ u j ≠ 0 ∧ (interior (j.removeNth '' normalFace K u)).Nonempty
+@interior_removeNth_image_normalFace_nonempty : ∀ {m : ℕ} {K : Set (Fin (m + 1) → ℝ)},
+  IsPolytope K →
+    ∀ {u : Fin (m + 1) → ℝ},
+      Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K u)) = m →
+        ∀ {j : Fin (m + 1)}, u j ≠ 0 → (interior (j.removeNth '' normalFace K u)).Nonempty
+@StronglyIsomorphic.facet_removeNth_image : ∀ {m : ℕ} {K L : Set (Fin (m + 1) → ℝ)},
+  StronglyIsomorphic K L →
+    IsPolytope K →
+      IsPolytope L →
+        (interior K).Nonempty →
+          ∀ {u : Fin (m + 1) → ℝ},
+            Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K u)) = m →
+              ∀ {j : Fin (m + 1)},
+                u j ≠ 0 →
+                  StronglyIsomorphic (j.removeNth '' normalFace K u) (j.removeNth '' normalFace L u) ∧
+                    (interior (j.removeNth '' normalFace K u)).Nonempty ∧
+                      (interior (j.removeNth '' normalFace L u)).Nonempty
+@exists_neg_smul_subset_of_mem_interior : ∀ {n : ℕ} {K : Set (Fin n → ℝ)},
+  IsPolytope K → 0 ∈ interior K → ∃ c, 0 < c ∧ ∀ x ∈ K, -(c • x) ∈ K
+@mixedVolume_eq_zero_of_lt : ∀ {n : ℕ} {K L : Set (Fin n → ℝ)} {i : ℕ}, n < i → mixedVolume K L i = 0
+@mixedVolume_eq_sum_binomLift : ∀ {m : ℕ} (j : (Fin (m + 1) → ℝ) → Fin (m + 1)),
+  (∀ (u : Fin (m + 1) → ℝ), u ≠ 0 → u (j u) ≠ 0) →
+    ∀ {K L : Set (Fin (m + 1) → ℝ)},
+      IsPolytope K →
+        IsPolytope L →
+          0 ∈ interior K →
+            0 ∈ interior L →
+              ∃ U,
+                (∀ u ∈ U, u ≠ 0) ∧
+                  (∀ (v : Fin (m + 1) → ℝ),
+                      v ≠ 0 → ∃ u ∈ U, normalFace K v = normalFace K u ∧ normalFace L v = normalFace L u) ∧
+                    ∀ (i : ℕ),
+                      mixedVolume K L i =
+                        ∑ u ∈ U,
+                          pyramidConst u (j u) *
+                            binomLift m (support K u) (support L u)
+                              (fun i =>
+                                mixedVolume ((j u).removeNth '' normalFace K u) ((j u).removeNth '' normalFace L u) i)
+                              i
+mixedVolume_pos_of_stronglyIsomorphic : ∀ (n : ℕ) (K L : Set (Fin n → ℝ)),
+  IsPolytope K →
+    IsPolytope L →
+      (interior K).Nonempty → (interior L).Nonempty → StronglyIsomorphic K L → ∀ i ≤ n, 0 < mixedVolume K L i
+def PosetSharedMiddle.support.{u_1} : {ι : Type u_1} → [Fintype ι] → Set (ι → ℝ) → (ι → ℝ) → ℝ :=
+fun {ι} [Fintype ι] K u => sSup ((fun x => u ⬝ᵥ x) '' K)
+```
+
+## XIV.6 Forbidden constructs and declaration names
+
+Searches on the final sources found no `sorry`, `admit` or `native_decide`, no declaration beginning `axiom`, `unsafe`, `@[implemented_by` or `@[extern`, and no `set_option` in `ACPP/Support.lean`, `ACPP/Faces.lean`, `ACPP/MixedVolumeRecursion.lean`, `ACPP/MixedVolume.lean` or `ACPP/StronglyIsomorphic.lean`. The same scans cover `PosetPairShuffle.lean` as in Part XII.
+
+The root-name check now covers 928 declarations. `gen_names.py` exits 0; `Clash.lean` exits 0. They print:
+
+```
+gen_names exit=0 lines=928 sha256=7a0b9c3794df1a3ba03fc7b643319a4a32a388b17f2618591eabb29d07eee930
+ROOT CLASH: DependsOn Statement.lean
+checked 928 names
+wall=1.51 s maxrss=3716980 KB
+```
+
+The only match is the pre-existing `DependsOn`, as in every earlier tranche; none of the 49 new names clashes at root. Among them `support`, `le_support` and `normalFace_zero` are short names that a later Mathlib could grow: the check will catch that.
+
+## XIV.7 Negative control
+
+`Neg318n.lean` (Appendix AM, SHA-256 `4670ed3fafd385469d0d641f31ad58330c242c9bcea0543f6911741ecbbd3586`) is `Neg318m.lean` unchanged: it postulates the unit-volume hypothesis as an axiom and separately proves it with `sorry`, deriving `Headline` from each. Same command as §XIV.5; exit 0 (1.16 s, 3,719,128 KB). Output SHA-256 `da2ee4a283271a8c940de775476481068103195f3062a0dde7972b2884b8cd1b`:
+
+```
+Neg318n.lean:6:8: warning: declaration uses `sorry`
+'neg_headline' depends on axioms: [neg_alexandrovFenchelMVInnerLowerUnitVolume, propext, Classical.choice, Quot.sound]
+'neg_headline_sorry' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+```
+
+The conditional proof itself has neither the custom axiom nor `sorryAx`; either insertion is visible transitively in the headline.
+
+## XIV.8 Continuous integration
+
+The Lean and paper commit `9986f963d` has three runs, one for each push and one for the pull request. The PR remains draft and MERGEABLE.
+
+| Commit | Event | Run | Conclusion | Created → completed (UTC) |
+|---|---|---|---|---|
+| `9986f963d` | push (WIP branch `lane/math-verify-318-wip-20261210`) | [48843771401](https://github.com/derekblair/math-proofs/actions/runs/48843771401) | success | 2026-12-11 18:07:13 → 18:09:41 |
+| `9986f963d` | push (PR branch `brian/poset-shared-middle-budget-20261207`) | [48843776993](https://github.com/derekblair/math-proofs/actions/runs/48843776993) | success | 2026-12-11 18:07:14 → 18:27:04 |
+| `9986f963d` | pull_request | [48843786790](https://github.com/derekblair/math-proofs/actions/runs/48843786790) | success | 2026-12-11 18:07:17 → 18:27:52 |
+
+All three logs were downloaded and checked with `logcheck8.py` and `notice_check.py` (the scripts of the earlier Parts' appendices, unchanged). Each ended `Build completed successfully (18652 jobs).` and has no `declaration uses 'sorry'`, no `error:` and no unexpected message on a PR file. The only other PR-file messages are the two standard-axiom `info` lines of `PosetPairShuffle.lean` and the module-system notice on exactly the 33 PR modules that import Mathlib directly (`notice: 33; direct Mathlib importers: 33; equal: True`), one more than in Part XIII because `ACPP/Faces.lean` imports Mathlib; `ACPP/Support.lean` and `ACPP/MixedVolumeRecursion.lean` import PR modules only.
+
+The run for the push to the PR branch and the pull-request run compiled all 63 modules and replayed none (`built: 63; replayed: 0; no line: 0`). The run for the push to the WIP branch, which completed in two and a half minutes, restored a Lake cache: it compiled the eleven modules whose sources or imports had changed (`ACPP.StronglyIsomorphic`, `ACPP.PolytopeFace`, `ACPP.Pyramid`, `ACPP.Support`, `ACPP.Faces`, `ACPP.MinkowskiQuadratic`, `ACPP.SlicePolytope`, `ACPP.KahnSaks`, `ACPP.MixedVolume`, `ACPP.MixedVolumeRecursion` and `Main`), replayed 27 from the cache and listed no line for 25 (`built: 11; replayed: 27; no line: 25`). Its success alone would therefore not have shown that the other 52 modules still compile; the other two runs do, and the fresh build and replay of §XIV.4 are a third complete pass. No workflow file differs from `8dbe8d2a6`.
+
+## XIV.9 Mathlib
+
+The pinned Mathlib is unchanged. Its full source at commit `56a005855ea17e0b0958f73ec801ae140b0a1679` is the tarball of Part XIII (24,000,184 bytes). Over it, the phrase "support function" occurs in two files, `Algebra/Polynomial/Derivative.lean` and `Data/TypeVec.lean`, for other notions; "facet" in two, `LinearAlgebra/AffineSpace/Simplex/Centroid.lean` and `Analysis/Convex/SimplicialComplex/Basic.lean`, for simplicial complexes; "polytope" in four; "mixed volume" in none. So `support` is defined in `Support.lean`.
+
+What the new modules take from Mathlib. From `Analysis/Normed/Affine/AddTorsorBases.lean`: `Convex.interior_nonempty_iff_affineSpan_eq_top`. From `LinearAlgebra/AffineSpace/AffineSubspace/Defs.lean`: `AffineSubspace.affineSpan_eq_top_iff_vectorSpan_eq_top_of_nonempty`. From `LinearAlgebra/AffineSpace/FiniteDimensional.lean`: `finrank_vectorSpan_insert_le_set`. From `Analysis/Convex/Join.lean`: `convexHull_union`, `mem_convexJoin`. From `MeasureTheory/Measure/Lebesgue/EqHaar.lean`: `Measure.addHaar_submodule`, `Measure.addHaar_affineSubspace`. From `MeasureTheory/Measure/OpenPos.lean`: `measure_pos_of_nonempty_interior`. Also `Submodule.span_induction`, `LinearMap.finrank_range_of_inj`, `AffineMap.map_vectorSpan`, `Function.invFunOn` and `Fin.sum_univ_succAbove`. Mathlib still has no mixed volumes, no Alexandrov–Fenchel inequality and no normal fans (§§VII.9, XII.9, XIII.9).
+
+The oleans compiled against are those of the earlier lanes' package directory (`LEAN_PATH` above), witnessed as in Part XIII by the API and by CI (§XIV.8).
+
+## XIV.10 Paper and `CONTENTS.md`
+
+Section 20 is new: the support function (Lemma 20.1), the face of a face (Theorem 20.2), projections (Lemma 20.3), the faces of strongly isomorphic polytopes (Corollary 20.4, [CP22, Lemma 6.5]), interior and facets (Lemma 20.5, Theorem 20.6), the mixed volume recursion (Theorem 20.7, [CP22, Lemma 6.8]) and positivity (Theorem 20.8, [CP22, Lemma 6.3]), with a statement that none of it is applied to the inequality. The remark that precedes Section 19 now cites Theorems 20.7 and 20.8 for two polytopes and says that the hypothesis is not reduced further. The list of results gains an item, "What Lean proves" a fifteenth part, the Lean table seven rows, and "What is not claimed" the transcription of Section 20 and the parts of [CP22, §§6.2–6.5] that are still missing. The bibliography is unchanged. `CONTENTS.md` names the new declarations and says that the hypothesis has not been reduced further.
+
+Built offline with Tectonic 0.17.0 as in Part XIII:
+
+```
+$ SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs paper.tex
+```
+
+Exit 0, 43 pages. The first build had an underfull and an overfull line in the headings of Lemma 20.3 and Corollary 20.4, around the long Lean names; the names were moved into the statements. The final output has no `LaTeX Warning`, underfull or overfull box. A second build in a separate directory produced a byte-identical PDF (`cmp -s` exit 0). `paper.tex` SHA-256 `b8cf9e0cad7e735a1575d23e4a795cafc5ee59442bd535af9eef56375f8f9f02`; `paper.pdf` SHA-256 `201a96f2c338558482d9118462d2383d23793b965a4baf36bde94d3e93d66d12`. The source is ASCII.
+
+Pages 3, 29, 32, 33, 34, 35, 40 and 41 were rendered at 70 dpi and read. The new item of the list of results is on p. 3, the changed remark on p. 29, Section 20 on pp. 32–35, its rows of the Lean table on p. 40 and the first bullet of "What is not claimed" on p. 41. No text runs into the margins.
+
+`paper_names.py` generated 307 checks (`Paper318n.lean`, SHA-256 `05ec9c9bfc22affc724a64dbc5c6d6671a27ec461635637ea06e77e29816a16e`). Against the fresh oleans, exit 0 (1.59 s, 3,732,412 KB): 305 names report only `propext`, `Classical.choice` and `Quot.sound`, while `Imposed`, `F_four` report no axioms. Output SHA-256 `1024399d9e9c4bb821757ed03ac40d562084da11510817ec7ce4209615db90fb`. The Mathlib names outside the namespace are set in `\texttt`, not `\lean`, as in Part XIII.
+
+## XIV.11 The exact remaining gap
+
+The sufficient hypothesis is unchanged, `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`: for every `n ≥ 1`, all strongly isomorphic polytopes `K, L ⊆ ℝⁿ` with `0 ∈ interior K`, `0 ∈ interior L`, `vol(K) = 1` and `vol(L) = 1`, and every `2 ≤ i` with `2i ≤ n`,
+
+```
+mixedVolume K L (i-1) * mixedVolume K L (i+1) ≤ mixedVolume K L i ^ 2.
+```
+
+The hypothesis was neither discharged nor reduced in this tranche. Of the parts of the proof of [CP22, §6.4–6.5] listed in §XIII.11:
+
+- the facet formula ([CP22, Lemma 6.8]) is now formalized for two polytopes, with the support vectors and the faces of strongly isomorphic polytopes ([CP22, Lemma 6.5]) that it rests on;
+- the positivity of mixed volumes ([CP22, Lemma 6.3]) is now formalized for two strongly isomorphic polytopes, by induction rather than by monotonicity;
+- not formalized: the mixed volume matrix of [CP22, §6.3], its angles between facet normals and its entries ([CP22, Lemmas 6.4–6.6, 6.9]), its inheritance and pullback properties ([CP22, Lemmas 6.10, 6.11, 6.14]), the irreducibility of its facet graph ([CP22, Lemma 6.12]), the case `m = 2` ([CP22, Lemma 6.17]), and the passage from simple to general strongly isomorphic polytopes ([CP22, §6.5]).
+
+**Why the hypothesis was not restated more narrowly.** The proof of [CP22] establishes its inequality (6.18) for simple strongly isomorphic polytopes and passes to general ones by writing: "Suppose now that A, B, P1 , . . . , . . . Pn−2 ∈ Rn are general simple convex polytopes. Let ε > 0, and define Q := A + B + P1 + . . . + Pn−2 . By Lemma 6.18, polytopes A + εQ, B + εQ, P1 + εQ, . . . , Pn−2 + εQ are all strongly isomorphic. Note that they are not necessarily simple; in that case use Q ← Q + Q0 where Q0 is a generic polytope obtained as a Minkowski sum of vectors orthogonal to unit vectors u for which F(Q, u) is a non-simple vertex. Taking the limit ε → 0 and using monotonicity of mixed volumes, we obtain (6.18) for general polytopes. We omit the details." (The text file prints the prime of `Q′` as `0`.) A hypothesis restricted to simple polytopes would be implied by this passage, not by a theorem of Lean. To state it as a smaller gap would need in Lean: simple polytopes; a perturbation that makes a strongly isomorphic pair simple and keeps it strongly isomorphic; and the continuity of mixed volumes under that perturbation, which [CP22] takes from monotonicity, also not formalized. None of these exists, and the lane judged that they would not be finished in this tranche alongside the geometric lemmas. The passage also needs more than it says: a Minkowski sum with a polytope in general position is not simple in general. For a cube and a tetrahedron in general position, the normal cone at a vertex of the sum is the intersection of an orthant with a trihedral cone, which then has an extreme ray for each pair of faces, six in all; so the sum has a vertex at which six facets meet. Whatever perturbation [CP22] has in mind, its existence is a theorem that [CP22] does not prove. Other candidate reductions were examined and rejected as not reductions: restricting the index `j` (no inequality follows from the others for the same pair), restricting the dimension, or normalizing the pair further (beyond volume one, every further normalization is cosmetic, not a step of any proof). So the gap of §XIII.11 stands.
+
+Compared with §XIII.11:
+
+- `Headline` is proved from the same hypotheses as before, with the same statements: `headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume` and the twelve earlier conditional headlines listed in §XIII.11.
+- `ACPP/Support.lean`, `ACPP/Faces.lean` and `ACPP/MixedVolumeRecursion.lean` are new and are on no route to `Headline`. They are prerequisites of the remaining geometric work, not a reduction of it.
+
+So no Alexandrov–Fenchel case is proved in this tranche beyond those of Parts VII–XII, and the verdict is PARTIAL, with the same explicit hypothesis as in Part XIII.
+
+## XIV.12 Files changed by this lane
+
+- `lean/MathProofs/PosetSharedMiddle/ACPP/Support.lean` (new): the support function and its properties.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/Faces.lean` (new): the face of a face, faces of strongly isomorphic polytopes, projections, interior and facets.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/MixedVolumeRecursion.lean` (new): the mixed volume recursion and the positivity of mixed volumes.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/MixedVolume.lean`: `volume_smul_add_smul_eq_zero_of_span_ne_top` and `minkowski_succ_decomposition`, factored out of the proof of `minkowski_succ_of_centered`, whose statement is unchanged; documentation.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/StronglyIsomorphic.lean`: `StronglyIsomorphic.refl`, `.symm`, `.trans`; a source quotation.
+- `lean/MathProofs/PosetSharedMiddle/Main.lean`: three imports.
+- `lean/docs/poset-shared-middle-budget.md`, `preprints/poset-shared-middle-budget/paper.tex` and `paper.pdf`, and `CONTENTS.md`.
+- `VERIFY-318.md`: this Part XIV, its verdict-history row and the Part XIII supersession note.
+
+The scratch scripts are the tranche-13 versions of those of Part XII, in `$S`: `fresh-build.sh`, `leanchecker-all.sh`, `audit.sh`, `clash.sh`, `paper-check.sh` and `run14.sh`, with fresh output and log paths. The tranche-14 copy of `build.sh` lacked the `OUT=${OUT:-…}` default of the tranche-13 script at first (§XIV.4); it was restored before the recorded run, and the logs of the void run are kept as `*-first.txt`. The module list gains `ACPP/Support.lean` and `ACPP/Faces.lean` after `ACPP/Pyramid.lean` and `ACPP/MixedVolumeRecursion.lean` after `ACPP/MixedVolume.lean`; all other checks are unchanged.
+
+## Appendix AL: `Audit318n.lean` (SHA-256 `00b5072eb648c55a615049bffc0e90333a5f66cb5c07b18329c221d67e0b2699`)
+
+`Audit318n.lean` is `Audit318m.lean` (Appendix AJ) with exactly the following additions at its end, after a blank line and the comment line `-- Part XIV: 49 new declarations`. In this order:
+
+```lean
+#print axioms StronglyIsomorphic.refl
+#print axioms StronglyIsomorphic.symm
+#print axioms StronglyIsomorphic.trans
+#print axioms volume_smul_add_smul_eq_zero_of_span_ne_top
+#print axioms minkowski_succ_decomposition
+#print axioms support
+#print axioms le_support
+#print axioms support_eq_of_isMax
+#print axioms support_eq_of_mem_normalFace
+#print axioms mem_normalFace_iff_support_eq
+#print axioms mem_normalFace_of_support_eq
+#print axioms exists_support_eq
+#print axioms support_zero
+#print axioms support_add_singleton
+#print axioms support_nonneg_of_zero_mem
+#print axioms support_smul_add_smul
+#print axioms support_pos_of_mem_interior
+#print axioms dotProduct_eq_of_mem_normalFace
+#print axioms normalFace_zero
+#print axioms convex_dotProduct_lt
+#print axioms dotProduct_add_smul
+#print axioms mem_normalFace_of_dotProduct_eq
+#print axioms normalFace_normalFace
+#print axioms normalFace_normalFace_of_le
+#print axioms exists_normalFace_normalFace_eq_normalFace
+#print axioms StronglyIsomorphic.face
+#print axioms dotProduct_eq_zero_of_mem_vectorSpan
+#print axioms normalFace_removeNth_image
+#print axioms injective_pyramidMap
+#print axioms finrank_vectorSpan_removeNth_image
+#print axioms StronglyIsomorphic.removeNth_image
+#print axioms finrank_vectorSpan_removeNth_image_normalFace
+#print axioms interior_nonempty_iff_finrank_vectorSpan
+#print axioms finrank_fin_fun
+#print axioms interior_nonempty_iff_finrank_vectorSpan_fin
+#print axioms interior_nonempty_of_finrank_vectorSpan
+#print axioms span_eq_top_of_interior_nonempty
+#print axioms interior_nonempty_of_volume_pos
+#print axioms finrank_vectorSpan_normalFace_le
+#print axioms finrank_span_le_finrank_vectorSpan_add_one
+#print axioms pyramid_subset_span
+#print axioms exists_facet_of_mem_interior
+#print axioms exists_facet_removeNth_image_of_mem_interior
+#print axioms interior_removeNth_image_normalFace_nonempty
+#print axioms StronglyIsomorphic.facet_removeNth_image
+#print axioms exists_neg_smul_subset_of_mem_interior
+#print axioms mixedVolume_eq_zero_of_lt
+#print axioms mixedVolume_eq_sum_binomLift
+#print axioms mixedVolume_pos_of_stronglyIsomorphic
+```
+
+then `#check @` for the 48 of these that are theorems (all but the definition `support`), in the same order, then `#print support`. The resulting 511-line file has the SHA-256 in the heading and produces the output of §XIV.5. This explicit delta avoids duplicating the 409 lines of Appendix AJ while making the driver exactly reproducible.
+
+## Appendix AM: `Neg318n.lean` (SHA-256 `4670ed3fafd385469d0d641f31ad58330c242c9bcea0543f6911741ecbbd3586`)
+
+`Neg318n.lean` is `Neg318m.lean` (Appendix AK) byte for byte; its SHA-256 is that of Appendix AK.
