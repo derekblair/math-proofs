@@ -10,7 +10,7 @@
 \hypersetup{
   pdftitle={A Shared Middle-Anchor Budget for Linear Extensions of Posets of Bounded Range},
   pdfauthor={Derek Blair},
-  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality, of the Kahn-Saks inequality from the Alexandrov-Fenchel inequality for two strongly isomorphic polytopes, and of the Brunn-Minkowski inequality, Minkowski's quadratic inequality and Minkowski's theorem for two polytopes; conditional margin}
+  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality, of the Kahn-Saks inequality from the Alexandrov-Fenchel inequality for two strongly isomorphic polytopes, and of the Brunn-Minkowski inequality, Minkowski's quadratic inequality and Minkowski's theorem for two polytopes, of homogeneity of mixed volumes, and of hyperbolic matrices and the local-global principle for them; conditional margin}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -77,13 +77,19 @@ last of the inequalities that this case asserts, which are cases of Minkowski's
 quadratic inequality; in dimension at most~$3$ there are no others. We also
 prove Minkowski's theorem on mixed volumes for two polytopes, so the other
 inequalities are statements about mixed volumes. Symmetry reduces them to their
-lower half, $2\le j$ with $2j\le m$, and translation invariance further
-reduces that to polytopes with the origin in their interiors.
+lower half, $2\le j$ with $2j\le m$, translation invariance further
+reduces that to polytopes with the origin in their interiors, and homogeneity
+to polytopes of volume one. We also prove the algebraic engine of the proof of
+that inequality by Chan and Pak, namely hyperbolic matrices, the
+local--global principle for them, and the two facts it takes from the
+Perron--Frobenius theorem; we do not formalize the mixed volume matrices on
+which that engine runs.
 Substituted into the argument, our
 bounds give $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when
-$D\ge 4$. Lean proves this bound only \emph{conditionally}, from this centered
-lower half of the inner-index Alexandrov--Fenchel inequality, which is not
-formalized. We do not claim a formal proof of the bound.
+$D\ge 4$. Lean proves this bound only \emph{conditionally}, from this lower
+half of the inner-index Alexandrov--Fenchel inequality for polytopes of
+volume one, which is not formalized. We do not claim a formal proof of the
+bound.
 We also observe that Lemma~2.2 of Brightwell, Felsner and Trotter is false as
 printed, and prove its comparison of heights for finitely supported sequences
 when two of its conditions are required in the stronger form in which they hold
@@ -175,9 +181,22 @@ lies in it.
   (Lemma~\ref{lem:mvsymm}) reduces the inner-index Alexandrov--Fenchel
   inequality to its lower half, $2\le j$ with $2j\le m$. Translation invariance
   (Lemma~\ref{lem:mvtrans}) further reduces this to polytopes with the origin
-  in their interiors. So the margin follows from that centered lower half
-  (Corollary~\ref{cor:afmv}), a strictly smaller hypothesis than that of
+  in their interiors, and homogeneity (Lemma~\ref{lem:mvscale}) to polytopes
+  of volume one. So the margin follows from that normalized lower half
+  (Corollary~\ref{cor:afmv2}), a strictly smaller hypothesis than that of
   Corollary~\ref{cor:afinner}.
+\item \textbf{Hyperbolic matrices and the local--global principle}
+  (Section~\ref{sec:hyp}). The algebraic engine of the proof of the
+  Alexandrov--Fenchel inequality in~\cite[\S3, \S6.4--6.5]{CP} is formalized.
+  A real symmetric matrix is hyperbolic if and only if its form is negative
+  semidefinite in the complement of some vector, and if and only if any two of
+  its eigenvectors with positive eigenvalues are parallel (Theorem~\ref{thm:hyp}).
+  A matrix with the inheritance and pullback properties of a combinatorial
+  atlas whose out-neighbors are hyperbolic is hyperbolic, given the two
+  facts that~\cite{CP} takes from the Perron--Frobenius theorem
+  (Theorem~\ref{thm:lg} and Proposition~\ref{prop:pf}). This is not applied to
+  mixed volumes: the mixed volume matrices are not formalized, so it yields
+  no new case of the Alexandrov--Fenchel inequality.
 \end{itemize}
 
 \paragraph{What Lean proves.}
@@ -207,21 +226,26 @@ inequality, so \lean{headline\_of\_logConcave} gives the margin from the
 Kahn--Saks inequality alone. The eleventh proves the Kahn--Saks inequality
 from the Alexandrov--Fenchel inequality for two strongly isomorphic polytopes
 with nonempty interior (Definition~\ref{def:afsi}), so
-\lean{headline\_of\_alexandrovFenchelStronglyIsomorphic} gives the margin from
-it. Lean also derives Definition~\ref{def:afsi} from Minkowski's theorem and the
+\lean{headline\_of\_alexandrovFenchelStronglyIsomorphic} gives the margin
+from that case. Lean also derives Definition~\ref{def:afsi} from Minkowski's theorem and the
 Alexandrov--Fenchel inequality for two convex bodies
 (Definition~\ref{def:af}), so \lean{headline\_of\_alexandrovFenchel} gives the
 margin from these. The twelfth proves the Brunn--Minkowski inequality and the
 inequalities of Definition~\ref{def:afsi} for $j=1$ and $j=m-1$, so
 \lean{headline\_of\_alexandrovFenchelStronglyIsomorphicInner} gives the margin
 from its inequalities for $2\le j\le m-2$ (Definition~\ref{def:afsiinner}).
-The thirteenth proves Minkowski's theorem for two polytopes, symmetry of their
-mixed volumes and their invariance under translation. It proves that the
-inner-index Alexandrov--Fenchel inequality for these mixed volumes is
-equivalent to its lower half and to the centered restriction of that lower
-half, so \lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLowerCentered}
-gives the margin from Definition~\ref{def:afmvlower centered}. The earlier
-conditional forms are retained.
+The thirteenth proves Minkowski's theorem for two polytopes and the symmetry,
+the translation invariance and the homogeneity of their mixed volumes. It
+proves that the inner-index Alexandrov--Fenchel inequality for these mixed
+volumes is equivalent to its lower half, to the centered restriction of that
+lower half and to its restriction to polytopes of volume one, so that
+\lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLowerUnitVolume} gives
+the margin from the normalized hypothesis of
+Definition~\ref{def:afmvlower unit}. The earlier conditional forms are
+retained. A fourteenth part, Section~\ref{sec:hyp}, proves the
+algebraic engine of the proof of the inequality in~\cite[\S3]{CP}. It is not
+connected to mixed volumes, and no theorem of it is used on any route to the
+margin.
 These are classical theorems, but the version of Mathlib used here has neither
 mixed volumes nor the Alexandrov--Fenchel inequality, and we formalize the mixed
 volumes of two polytopes but not that inequality, so \lean{Headline}, the margin
@@ -1585,8 +1609,10 @@ avoids the Alexandrov--Fenchel inequality: it ``does not have a combinatorial
 atlas proof''~\cite[\S7.2]{CP}, and ``no other method appears as of yet to be
 able to recover the Kahn-Saks inequality''~\cite[\S1]{vHYZ}.
 Section~\ref{sec:bm} proves the Brunn--Minkowski inequality and the cases $j=1$
-and $j=m-1$ of Definition~\ref{def:afsi}, and Section~\ref{sec:mink} proves
-Minkowski's theorem for two polytopes. A formal proof of the other cases of
+and $j=m-1$ of Definition~\ref{def:afsi}, Section~\ref{sec:mink} proves
+Minkowski's theorem for two polytopes, and Section~\ref{sec:hyp} proves the
+algebraic engine of that induction, hyperbolic matrices and the
+local--global principle. A formal proof of the other cases of
 Definition~\ref{def:afsi} would give a formal proof of the margin.
 \end{remark}
 
@@ -2119,17 +2145,97 @@ volumes by Lemma~\ref{lem:mvtrans}. The margin follows from
 Corollary~\ref{cor:afinner}.
 \end{proof}
 
+\begin{lemma}[Homogeneity; Lean \lean{mixedVolume\_smul}]\label{lem:mvscale}
+For polytopes $K,L\subseteq\mathbb{R}^m$, $r,s>0$ and $j\le m$,
+\[
+  V(rK[m-j],sL[j])=r^{m-j}s^j\,V(K[m-j],L[j]).
+\]
+\end{lemma}
+
+\begin{proof}
+A multiple of a polytope is a polytope (Lean \lean{IsPolytope.smul}), and for
+$a,b>0$, $a(rK)+b(sL)=(ar)K+(bs)L$. So the right-hand side is a nonnegative
+coefficient sequence for the volume expansion of $rK,sL$, and it is the mixed
+volumes of $rK,sL$ by the uniqueness of the nonnegative coefficients (Lean
+\lean{mixedVolume\_unique}). This is the multilinearity that~\cite[\S6.1]{CP}
+asserts, ``V($\lambda K+\lambda'K'$, $K_2,\dots,K_n$) = $\lambda$ V($K$, $K_2,\dots,K_n$)
++ $\lambda'$ V($K'$, $K_2,\dots,K_n$) for every $\lambda,\lambda'>0$'', applied in
+each argument; Chan and Pak do not single out the consequence.
+\end{proof}
+
+\begin{definition}[Lean \lean{AlexandrovFenchelMixedVolumeInnerLowerUnitVolume}]
+\label{def:afmvlower unit}
+For every $m\ge1$ and all strongly isomorphic polytopes
+$K,L\subseteq\mathbb{R}^m$ with $0\in\operatorname{int}K$, $0\in\operatorname{int}L$,
+$\mathrm{vol}(K)=1$ and $\mathrm{vol}(L)=1$, the inequality of
+Definition~\ref{def:afmv} holds for $2\le j$ with $2j\le m$.
+\end{definition}
+
+\begin{lemma}[Lean \lean{exists\_unitVolume\_smul}]\label{lem:unitvol}
+Let $m\ge1$ and let $P\subseteq\mathbb{R}^m$ be a polytope with
+$0\in\operatorname{int}P$. Then $\mathrm{vol}(P)>0$, and for
+$\alpha=\mathrm{vol}(P)^{1/m}$ the multiple $\alpha^{-1}P$ has volume one and
+$0$ in its interior.
+\end{lemma}
+
+\begin{proof}
+$P$ contains a ball about $0$, so $\mathrm{vol}(P)>0$ and $\alpha>0$. Volume is
+homogeneous of degree $m$, $\mathrm{vol}(tP)=|t|^m\mathrm{vol}(P)$, so
+$\mathrm{vol}(\alpha^{-1}P)=\alpha^{-m}\mathrm{vol}(P)=1$ because
+$\alpha^m=\mathrm{vol}(P)$. And $\operatorname{int}(tP)=t\operatorname{int}P$ for $t\ne0$,
+so $0\in\operatorname{int}(\alpha^{-1}P)$.
+\end{proof}
+
+\begin{corollary}[Normalized lower-half form]\label{cor:afmv2}
+Definition~\ref{def:afmvlower unit} is equivalent to
+Definition~\ref{def:afmvlower centered}, hence to
+Definitions~\ref{def:afsiinner}, \ref{def:afmv} and~\ref{def:afmvlower}.
+Moreover, if Definition~\ref{def:afmvlower unit} holds, then every finite
+non-chain poset of range at most $D\ge4$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+The inclusion of Definition~\ref{def:afmvlower unit} in
+Definition~\ref{def:afmvlower centered} is immediate; in Lean it is
+\[
+  \lean{AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume}
+\]
+Conversely, let $K,L$ be as in Definition~\ref{def:afmvlower centered} and
+let $j$ satisfy $2\le j$ and $2j\le m$. By Lemma~\ref{lem:unitvol} there
+are $r,s>0$ with $\mathrm{vol}(rK)=\mathrm{vol}(sL)=1$ and $0$ interior to
+$rK$ and $sL$. For $c>0$, $F(cK,u)=cF(K,u)$, so $rK$ and $sL$ are strongly
+isomorphic (Lean \lean{StronglyIsomorphic.smul}). Apply
+Definition~\ref{def:afmvlower unit} to them at $j$ and rewrite the three
+mixed volumes by Lemma~\ref{lem:mvscale}. With $c=r^{m-j}s^j$, the left-hand
+side acquires the factor
+\[
+  r^{m-j+1}s^{j-1}\,r^{m-j-1}s^{j+1}=r^{2(m-j)}s^{2j}=c^2,
+\]
+and so does the right-hand side, since $j\le m$. So the inequality for
+$K,L$ follows: this is
+\lean{alexandrovFenchelMixedVolumeInnerLowerCentered\_of\_unitVolume}. The
+margin follows from Corollary~\ref{cor:afmv}.
+\end{proof}
+
 \begin{remark}\label{rem:gap4}
-Definition~\ref{def:afmvlower centered} is equivalent to
+Definition~\ref{def:afmvlower unit} asserts strictly less than
+Definition~\ref{def:afmvlower centered}: it contains only instances with
+$\mathrm{vol}(K)=\mathrm{vol}(L)=1$. Restricting to volume one is a
+normalization of this formalization, which removes the freedom of scaling the
+two polytopes; it is not a step of~\cite{CP}. The two definitions are
+nevertheless equivalent:
+\lean{alexandrovFenchelMixedVolumeInnerLowerCentered\_iff\_unitVolume}.
+Definition~\ref{def:afmvlower centered} in turn is equivalent to
 Definitions~\ref{def:afmvlower}, \ref{def:afmv} and~\ref{def:afsiinner}, but
 asserts strictly less than Definition~\ref{def:afmvlower}: it contains only
 instances with the origin in both interiors. The lower-half form in turn omits
 the upper indices $2j>m$ of Definition~\ref{def:afmv} for $m\ge5$. The centered
 form asserts nothing for $m\le3$. The existence and identification of the mixed
 volumes are proved by Theorem~\ref{thm:mink}, the upper indices are recovered
-by symmetry, and arbitrary interior points are moved to the origin by
-translation. What remains is the centered lower half of the inner-index
-Alexandrov--Fenchel inequality for two strongly isomorphic polytopes. Chan and
+by symmetry, arbitrary interior points are moved to the origin by translation,
+and the volumes are normalized by scaling. What remains is the lower half of
+the inner-index Alexandrov--Fenchel inequality for two strongly isomorphic
+polytopes of volume one with the origin in their interiors. Chan and
 Pak derive the full inequality from the hyperbolicity of the mixed volume
 matrices of simple strongly isomorphic polytopes~\cite[Theorem~6.15]{CP},
 which they prove by induction on the dimension; the case of the plane rests on
@@ -2139,10 +2245,196 @@ mixed volumes of $m$ polytopes and the facet formula~\cite[Lemma~6.8]{CP} for
 them, while Theorem~\ref{thm:mink} gives the mixed volumes of two polytopes
 only. They then pass from simple to general polytopes by a perturbation and a
 limit, of which they write ``We omit the details''~\cite[\S6.5]{CP}. The
-restriction of Definition~\ref{def:afmvlower centered} to simple polytopes
+restriction of Definition~\ref{def:afmvlower unit} to simple polytopes
 would be a weaker hypothesis. We do not state it, since deriving the full
 inequality from it would need that perturbation, which is not formalized.
+Section~\ref{sec:hyp} formalizes the algebraic ingredients of their induction,
+which are independent of mixed volumes; feeding it needs the mixed volume
+matrices, their inheritance and pullback properties and the irreducibility of
+the facet graph~\cite[Lemmas~6.8--6.14]{CP}.
 \end{remark}
+
+\section{Hyperbolic matrices and the local--global principle}\label{sec:hyp}
+
+This section formalizes the algebraic ingredients of the proof of the
+Alexandrov--Fenchel inequality in~\cite[\S3, \S6.4--6.5]{CP}: the lemma on
+hyperbolic quadratic forms~\cite[Lemma~3.5]{CP}, \cite[Lemma~2.9]{SvH19}; the
+step of the local--global principle for combinatorial
+atlases~\cite[Theorem~3.4]{CP} for a vertex whose out-neighbors are sinks,
+which is the shape of the atlas of~\cite[\S6.4]{CP}; and the two facts that the
+proof of that theorem takes from the Perron--Frobenius theorem. The version of
+Mathlib used here has the spectral theorem for Hermitian matrices and the
+irreducibility of nonnegative matrices, but no Perron--Frobenius theorem, so
+the two facts are proved. Nothing in this section is applied to mixed
+volumes: the mixed volume matrix of~\cite[\S6.3]{CP} is not formalized, so no
+Alexandrov--Fenchel inequality is derived here.
+
+For a real square matrix $M$, let $\langle v,w\rangle_M=v^{\top}Mw$ (Lean
+\lean{bform}). All matrices in this section are real and square, with rows and
+columns indexed by the same finite type.
+
+\begin{definition}[Lean \lean{IsHyperbolic}]\label{def:hyp}
+$M$ is \emph{hyperbolic} if
+$\langle v,w\rangle_M^2\ge\langle v,v\rangle_M\,\langle w,w\rangle_M$ for all $v,w$ with
+$\langle w,w\rangle_M>0$ (\cite[(Hyp)]{CP}, \cite[Lemma~2.9(1)]{SvH19}).
+\end{definition}
+
+\begin{theorem}[Hyperbolic matrices]\label{thm:hyp}
+Let $M$ be symmetric. The following are equivalent.
+\begin{enumerate}
+\item[(1)] $M$ is hyperbolic.
+\item[(2)] There is a $g$ such that $\langle v,g\rangle_M=0$ implies
+$\langle v,v\rangle_M\le0$ for all $v$ (\cite[(NDC)]{CP}).
+\item[(3)] Any two nonzero eigenvectors $v,w$ of $M$ with eigenvalues
+$\mu,\nu>0$ are parallel: $v=cw$ for some $c$ (\cite[(OPE)]{CP}; the positive
+eigenspace has dimension at most one, \cite[Lemma~2.9(3)]{SvH19}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(2) $\Rightarrow$ (1) (Lean \lean{isHyperbolic\_of\_complement}). Let
+$\langle w,w\rangle_M>0$. Then $\langle w,g\rangle_M\ne0$. With
+$a=\langle v,g\rangle_M/\langle w,g\rangle_M$, the vector $z=v-aw$ satisfies
+$\langle z,g\rangle_M=0$, so $\langle z,z\rangle_M\le0$. Since $M$ is symmetric,
+$\langle z,z\rangle_M=\langle v,v\rangle_M-2a\langle v,w\rangle_M+a^2\langle w,w\rangle_M$, and
+$2a\langle v,w\rangle_M-a^2\langle w,w\rangle_M\le\langle v,w\rangle_M^2/\langle w,w\rangle_M$
+because $(\langle v,w\rangle_M-a\langle w,w\rangle_M)^2\ge0$. Hence
+$\langle w,w\rangle_M\,\langle v,v\rangle_M\le\langle v,w\rangle_M^2$.
+
+(1) $\Rightarrow$ (3) (Lean \lean{IsHyperbolic.eigenvectors\_parallel}). Let
+$v,w\ne0$ be eigenvectors with eigenvalues $\mu,\nu>0$. Then
+$\langle w,w\rangle_M=\nu\|w\|^2>0$, so
+$\langle v,w\rangle_M^2\ge\mu\nu\|v\|^2\|w\|^2>0$. As
+$\langle v,w\rangle_M=\nu\langle v,w\rangle$ and, by symmetry,
+$\langle v,w\rangle_M=\langle w,v\rangle_M=\mu\langle v,w\rangle$, it follows that
+$\mu=\nu$. If $v$ were not a multiple of $w$, the component $u$ of $v$
+orthogonal to $w$ would be a nonzero eigenvector for $\mu$ with
+$\langle u,w\rangle_M=0$, and the inequality for the pair $(u,w)$ would read
+$0\ge\mu\nu\|u\|^2\|w\|^2>0$.
+
+(3) $\Rightarrow$ (2) (Lean \lean{complement\_of\_eigenvectors\_parallel}). By the
+spectral theorem, $\langle v,v\rangle_M=\sum_i\lambda_i\langle e_i,v\rangle^2$ for the
+eigenvalues $\lambda_i$ of $M$ and an orthonormal basis $(e_i)$ of eigenvectors
+(Lean \lean{rayleigh\_identity}). If no $\lambda_i$ is positive, take $g=0$.
+Otherwise take $g=e_{i_0}$ with $\lambda_{i_0}>0$:
+$\langle v,g\rangle_M=\lambda_{i_0}\langle e_{i_0},v\rangle$, so $\langle v,g\rangle_M=0$
+removes the term $i_0$; and for every other $i$ with $\lambda_i>0$, $e_i$ is a
+multiple of $g$ by (3), so that term vanishes too. The two equivalences are
+\lean{isHyperbolic\_iff\_complement} and
+\lean{isHyperbolic\_iff\_eigenvectors\_parallel}.
+\end{proof}
+
+Here is the step of~\cite[Theorem~3.4]{CP} for a vertex $v$ whose out-neighbors
+are sinks. A symmetric matrix $M$ is given with a vector $h$ with $h_i>0$ and
+$(Mh)_i>0$ for all $i$, and with a symmetric matrix $B_i$ for each index $i$,
+such that
+\[
+  (Mv)_i=\langle v,h\rangle_{B_i}\quad\text{and}\quad
+  \langle v,v\rangle_M\le\sum_i h_i\,\langle v,v\rangle_{B_i}
+\]
+for all $v$ (Lean \lean{bochner\_of\_inh\_pull}). In~\cite[\S3.2, (Inh) and
+(PullEq)]{CP}, $B_i=T_i^{\top}M_iT_i$ for the matrix $M_i$ of the
+out-neighbor $v_{\langle i\rangle}$ and the linear map $T_i$ of the edge, so $B_i$
+is hyperbolic if $M_i$ is (Lean \lean{IsHyperbolic.pullback}); only the
+inequality, not the equality, is used for the pullback. Let
+\[
+  N=\operatorname{diag}\bigl(h_i/(Mh)_i\bigr)\,M,
+\]
+so that $Nh=h$ (Lean \lean{normalized}, \lean{normalized\_mulVec\_self}).
+
+\begin{theorem}[Lean \lean{isHyperbolic\_of\_inh\_pull}]\label{thm:lg}
+Assume that each $B_i$ is hyperbolic, that every nonzero eigenvector of $N$
+has eigenvalue at most $1$, and that every eigenvector of $N$ for the
+eigenvalue $1$ is a multiple of $h$. Then $M$ is hyperbolic.
+\end{theorem}
+
+\begin{proof}
+The hyperbolicity of $B_i$ at the pair $(v,h)$ is legitimate, since
+$\langle h,h\rangle_{B_i}=(Mh)_i>0$, and gives
+$(Mv)_i^2\ge\langle v,v\rangle_{B_i}(Mh)_i$. Multiplying by $h_i/(Mh)_i$ and summing
+over $i$ gives the inequality (3.3) of~\cite{CP}:
+\[
+  \langle v,v\rangle_M\le\sum_i\frac{h_i}{(Mh)_i}(Mv)_i^2.
+\]
+From here on only this inequality is used; the theorem with this inequality in
+place of the two properties of the $B_i$ is
+\lean{isHyperbolic\_of\_localGlobal}. Let $\delta_i=\sqrt{(Mh)_i/h_i}$, let $E$ be the map $v\mapsto(\delta_iv_i)_i$, and
+let $S$ be the symmetric matrix $S_{ij}=M_{ij}/(\delta_i\delta_j)$. Then
+\[
+  \langle Ev,Ew\rangle_S=\langle v,w\rangle_M,\qquad (S\,Ev)_i=(Mv)_i/\delta_i=(E\,Nv)_i,
+\]
+the last equality because $(Mh)_i=\delta_i^2h_i$. So (3.3) reads
+$\langle x,x\rangle_S\le\|Sx\|^2$ for all $x$, the two conditions on the
+eigenvectors of $N$ carry over to $S$, and $Eh$ is an eigenvector of $S$
+for the eigenvalue $1$. For an eigenvector $e_i$ of $S$ with eigenvalue
+$\lambda_i$,
+\[
+  \lambda_i=\langle e_i,e_i\rangle_S\le\|Se_i\|^2=\lambda_i^2,
+\]
+and $\lambda_i\le1$, so $\lambda_i\le0$ or $\lambda_i=1$; in the second case $e_i$
+is a multiple of $Eh$, so $\langle e_i,x\rangle=0$ whenever $x\perp Eh$. Hence
+\[
+  \langle x,x\rangle_S=\sum_i\lambda_i\langle e_i,x\rangle^2\le0
+\]
+for $x\perp Eh$ (Lean \lean{nonpos\_of\_orthogonal}). If
+$\langle v,h\rangle_M=0$, then
+\[
+  \langle Ev,Eh\rangle=\sum_i\delta_i^2v_ih_i=\sum_i(Mh)_iv_i=\langle v,h\rangle_M=0,
+\]
+so $\langle v,v\rangle_M=\langle Ev,Ev\rangle_S\le0$. This is condition~(2) of
+Theorem~\ref{thm:hyp} for $M$ with $g=h$, and the theorem follows.
+\end{proof}
+
+\begin{theorem}[Lean \lean{eigenvalue\_le\_one\_of\_irreducible},
+\lean{eq\_smul\_of\_eigenvalue\_one}]\label{prop:pf}
+Let $N$ be a square real matrix with a vector $h$ such that $h_i>0$ for all
+$i$ and $Nh=h$. Suppose that for some real $c$ the matrix $P=cI+N$ is
+entrywise nonnegative and irreducible. Then every real eigenvalue of $N$ is
+at most $1$, and every eigenvector of $N$ for the eigenvalue $1$ is a multiple
+of $h$.
+\end{theorem}
+
+Here irreducible is as for nonnegative matrices: the directed graph on the
+indices with an edge $i\to j$ whenever $P_{ij}>0$ is strongly connected.
+Equivalently, for all indices $i,j$ there is a $k>0$ with $(P^k)_{ij}>0$; this
+is how Mathlib's \texttt{Matrix.IsIrreducible} is used (its lemma
+\texttt{Matrix.isIrreducible\_iff\_exists\_pow\_pos}). The matrix $N$ of
+Theorem~\ref{thm:lg} has nonnegative off-diagonal entries when the matrix
+$M$ of~\cite[\S6.3]{CP} is the mixed volume matrix, ``a symmetric matrix with
+nonnegative nondiagonal entries''~\cite[\S6.3]{CP}, and ``$M$ is an irreducible
+matrix'' by~\cite[Lemma~6.12]{CP}.
+
+\begin{proof}
+$Ph=(c+1)h$. Let $Nv=\mu v$ with $v\ne0$, so that $Pv=(c+\mu)v$. Choose $i_1$
+for which $|v_{i_1}|/h_{i_1}$ is largest; it is positive. Then
+$|v_j|\le(|v_{i_1}|/h_{i_1})h_j$ for all $j$, and
+\[
+  |c+\mu|\,|v_{i_1}|=\Bigl|\sum_jP_{i_1j}v_j\Bigr|
+  \le\sum_jP_{i_1j}|v_j|
+  \le\frac{|v_{i_1}|}{h_{i_1}}\sum_jP_{i_1j}h_j=(c+1)|v_{i_1}|,
+\]
+so $\mu\le|c+\mu|\le c+1$. For the second part, let $Nw=w$ and suppose that $w$
+is not a multiple of $h$. One of $w$, $-w$ has a negative coordinate;
+replacing $w$ by it if necessary, let $t$ be the least of the values
+$h_i/|w_i|$ over the indices $i$ with $w_i<0$, attained at $i_1$. Then
+$z=h+tw$ is nonnegative and nonzero, $z_{i_1}=0$, and $Pz=(c+1)z$. Choose
+$i_2$ with $z_{i_2}>0$. As $P$ is irreducible, $(P^k)_{i_1i_2}>0$ for some
+$k>0$, and $P^kz=(c+1)^kz$. But
+$(P^kz)_{i_1}=\sum_j(P^k)_{i_1j}z_j\ge(P^k)_{i_1i_2}z_{i_2}>0$, while
+$(P^kz)_{i_1}=(c+1)^kz_{i_1}=0$: a contradiction.
+\end{proof}
+
+With Theorem~\ref{prop:pf} in place of the two conditions on the eigenvectors
+of $N$, Theorem~\ref{thm:lg} reads: if some shift $cI+N$ is nonnegative and
+irreducible, then $M$ is hyperbolic (Lean
+\lean{isHyperbolic\_of\_inh\_pull\_irreducible}). The hypotheses of
+Theorem~\ref{thm:lg} can be met at once: for the all-ones $2\times2$ matrix $J$,
+$h=(1,1)$ and both $B_i=J/2$, the two properties above hold, the first by an
+equality, and $I+N$ has all its entries positive, where $N=J/2$; so $J$ is
+hyperbolic (Lean \lean{isHyperbolic\_onesTwo}). For the mixed volume matrices
+of~\cite[\S6.3]{CP}, the hyperbolicity of the out-neighbors' matrices is the
+induction hypothesis on the dimension in~\cite[proof of Theorem~6.15]{CP}, and
+the properties of the present section would give each step of that induction.
 
 \section{The Lean formalization}\label{sec:lean}
 
@@ -2396,6 +2688,49 @@ Definitions~\ref{def:afmv}, \ref{def:afmvlower}, \ref{def:afmvlower centered};
 \end{tabular}
 \end{table}
 
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
+Lemma~\ref{lem:mvscale} & \lean{IsPolytope.smul},
+  \lean{zero\_mem\_interior\_smul}, \lean{StronglyIsomorphic.smul},
+  \lean{mixedVolume\_smul} (\lean{ACPP.MixedVolume})\\
+Definition~\ref{def:afmvlower unit}; Lemma~\ref{lem:unitvol};
+  Corollary~\ref{cor:afmv2} & \lean{AlexandrovFenchelMixedVolumeInnerLowerUnitVolume},
+  \lean{exists\_unitVolume\_smul},
+  \lean{alexandrovFenchelMixedVolumeInnerLowerCentered\_of\_unitVolume},
+  \lean{AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume},
+  \lean{alexandrovFenchelMixedVolumeInnerLowerCentered\_iff\_unitVolume}
+  (\lean{ACPP.MixedVolume});
+  \lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLowerUnitVolume}
+  (\lean{Main})\\
+The form $\langle\cdot,\cdot\rangle_M$ & \lean{bform}, \lean{bform\_comm},
+  \lean{bform\_mulVec\_self}, \lean{bform\_pullback} (\lean{ACPP.Hyperbolic})\\
+Definition~\ref{def:hyp} & \lean{IsHyperbolic},
+  \lean{isHyperbolic\_of\_nonpos}, \lean{IsHyperbolic.pullback}
+  (\lean{ACPP.Hyperbolic})\\
+Theorem~\ref{thm:hyp} & \lean{rayleigh\_identity},
+  \lean{isHyperbolic\_of\_complement},
+  \lean{IsHyperbolic.eigenvectors\_parallel},
+  \lean{complement\_of\_eigenvectors\_parallel},
+  \lean{isHyperbolic\_iff\_complement},
+  \lean{isHyperbolic\_iff\_eigenvectors\_parallel} (\lean{ACPP.Hyperbolic})\\
+Theorem~\ref{thm:lg} & \lean{normalized}, \lean{normalized\_mulVec\_self},
+  \lean{bochner\_of\_inh\_pull}, \lean{nonpos\_of\_orthogonal},
+  \lean{isHyperbolic\_of\_localGlobal}, \lean{isHyperbolic\_of\_inh\_pull}
+  (\lean{ACPP.Hyperbolic})\\
+Theorem~\ref{prop:pf} & \lean{eigenvalue\_le\_one\_of\_irreducible},
+  \lean{eq\_smul\_of\_eigenvalue\_one} (\lean{ACPP.Hyperbolic})\\
+After Theorem~\ref{prop:pf} & \lean{isHyperbolic\_of\_inh\_pull\_irreducible},
+  \lean{isHyperbolic\_onesTwo} (\lean{ACPP.Hyperbolic}); used on no route to the
+  margin\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{sloppypar}
 The theorem \lean{components} bundles the four statements that are proved
 outright, namely \lean{SharedMiddleBound}, \lean{MarkedPathBound},
@@ -2425,11 +2760,13 @@ Lean proves each of them in general.
 
 \begin{itemize}
 \item The margin $\delta(P)>\cz+1/(12F(D))$ is not formally proved. It is
-  proved conditionally on Definition~\ref{def:afmvlower}
-  (Corollary~\ref{cor:afmv}), the lower half $2\le j$, $2j\le m$ of the
-  inner-index Alexandrov--Fenchel inequality for mixed volumes of two strongly
-  isomorphic polytopes with nonempty interior, which is not formalized. This is
-  equivalent to Definitions~\ref{def:afmv} and~\ref{def:afsiinner}, and hence to
+  proved conditionally on Definition~\ref{def:afmvlower unit}
+  (Corollary~\ref{cor:afmv2}), the lower half $2\le j$, $2j\le m$ of the
+  inner-index Alexandrov--Fenchel inequality for the mixed volumes of two
+  strongly isomorphic polytopes of volume one with the origin in their
+  interiors, which is not formalized. This is
+  equivalent to Definitions~\ref{def:afmvlower centered}, \ref{def:afmvlower},
+  \ref{def:afmv} and~\ref{def:afsiinner}, and hence to
   Definition~\ref{def:afsi}. The cases $j=1$ and $j=m-1$ are proved
   (Theorem~\ref{thm:mq}), and the upper inner indices follow from the lower
   ones by the symmetry of Lemma~\ref{lem:mvsymm}. Lean derives
@@ -2448,7 +2785,17 @@ Lean proves each of them in general.
   Lemma~\ref{lem:mvsymm} are transcribed from~\cite[Theorem~6.1, \S6.1]{CP},
   the theorem for polytopes with $r=2$. Definitions~\ref{def:afmv}
   and~\ref{def:afmvlower} are from~\cite[Theorem~6.2]{CP}, the latter retaining
-  only the indices $2\le j$, $2j\le m$. The proof of Theorem~\ref{thm:mink} uses the
+  only the indices $2\le j$, $2j\le m$.
+  Definitions~\ref{def:afmvlower centered} and~\ref{def:afmvlower unit} restrict
+  it further, to polytopes with the origin in their interiors and to polytopes
+  of volume one; the latter restriction is a normalization of this
+  formalization, and Lemma~\ref{lem:mvscale} is the multilinearity
+  of~\cite[\S6.1]{CP} in each argument. Section~\ref{sec:hyp} is transcribed
+  from~\cite[\S3.2--3.4]{CP} and~\cite[Lemma~2.9]{SvH19};
+  Theorem~\ref{prop:pf} proves, for the matrices to which~\cite{CP} applies it,
+  the two consequences of the Perron--Frobenius theorem that the proof
+  of~\cite[Theorem~3.4]{CP} cites, and does not reprove that theorem in general.
+  The proof of Theorem~\ref{thm:mink} uses the
   decomposition into pyramids from the proof of~\cite[Lemma~6.7]{CP}; the
   textbook proofs of Minkowski's theorem that~\cite{CP} cites were not
   consulted. Theorem~\ref{thm:bm} and Lemmas~\ref{lem:bm1}
@@ -2464,6 +2811,13 @@ Lean proves each of them in general.
   compared with the published~\cite{BFT}; for the packing lemma, see
   Remark~\ref{rem:lemma22}. Theorem~\ref{thm:fishburn} was not compared
   with~\cite{Fish}.
+\item The algebraic engine of Section~\ref{sec:hyp} is not applied to mixed
+  volumes. The mixed volume matrix of~\cite[\S6.3]{CP}, its inheritance and
+  pullback properties and the irreducibility of its facet
+  graph~\cite[Lemmas~6.8--6.14]{CP} are not formalized, nor is the passage from
+  simple to general polytopes~\cite[\S6.5]{CP}. So Section~\ref{sec:hyp} yields
+  no new case of the Alexandrov--Fenchel inequality beyond
+  Theorem~\ref{thm:mq}, and no theorem of it is used on any route to the margin.
 \item The cross product conjecture~\cite[Conjecture~3.1]{BFT} is proved only in
   the case $i=j=1$ of~\cite[Theorem~3.2]{BFT}.
 \item No new bound for posets of unbounded range is claimed, and the
