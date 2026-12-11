@@ -12,7 +12,9 @@ of Theorem 6.1 with `r = 2`, `K₁ = K`, `K₂ = L` and `V_i = V(K[n - i], L[i])
 (`AlexandrovFenchel.lean`). `mixedVolume K L i` is the coefficient `V_i`. The volumes determine
 it (`mixedVolume_unique`), and `mixedVolume K K i = vol(K)` (`mixedVolume_self`). Exchanging the
 polytopes reflects the index (`mixedVolume_symm`), and translating them leaves it unchanged
-(`mixedVolume_add_singleton`).
+(`mixedVolume_add_singleton`). Scaling is homogeneous: `V(rK[n - i], sL[i]) = r^{n-i} s^i
+V(K[n - i], L[i])` (`mixedVolume_smul`). Every polytope in `ℝⁿ`, `n ≥ 1`, with `0` in its interior
+has a positive multiple of volume one (`exists_unitVolume_smul`).
 
 `AlexandrovFenchelMixedVolumeInner` is `AlexandrovFenchelStronglyIsomorphicInner` stated for the
 mixed volumes. By Minkowski's theorem the two are equivalent
@@ -21,7 +23,9 @@ half, `AlexandrovFenchelMixedVolumeInnerLower`, with `2 ≤ i` and `2i ≤ n`
 (`alexandrovFenchelMixedVolumeInner_of_lower`, `AlexandrovFenchelMixedVolumeInner.lower`). By
 translation invariance that is equivalent to its centered restriction
 `AlexandrovFenchelMixedVolumeInnerLowerCentered`, for polytopes with `0` in their interiors
-(`alexandrovFenchelMixedVolumeInnerLower_of_centered`).
+(`alexandrovFenchelMixedVolumeInnerLower_of_centered`). By homogeneity that is equivalent to its
+restriction `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` to polytopes of volume one
+(`alexandrovFenchelMixedVolumeInnerLowerCentered_iff_unitVolume`).
 
 ## The proof
 
@@ -69,6 +73,15 @@ contained in the interior of P. Then P is the union of the pyramids conv(F⟨i�
 
 [Sch14] R. Schneider, *Convex bodies: the Brunn–Minkowski theory*, 2nd ed., Cambridge University
 Press, 2014 (cited by [CP22]; not consulted).
+
+**Homogeneity.** [CP22, §6.1] states the multilinearity of mixed volumes in each argument: "Note
+also that V(·) is multilinear : V(λK + λ′K′, K₂, …, Kₙ) = λ V(K, K₂, …, Kₙ) + λ′ V(K′, K₂, …, Kₙ)
+for every λ, λ′ > 0." With `λ′ = 1` and `K′ = {0}`, whose term `V({0}, K₂, …, Kₙ)` vanishes by the
+translation invariance stated just before, it gives `V(rK, K₂, …, Kₙ) = r V(K, K₂, …, Kₙ)`, and
+applied in every argument it gives `V(rK[n - i], sL[i]) = r^{n-i} s^i V(K[n - i], L[i])`. [CP22]
+does not single out this consequence. In Lean, `mixedVolume_smul` is read off the volume expansion of the
+scaled pair, as `mixedVolume_add_singleton` is. The normalization to volume one is a reduction of
+this formalization, not a step of [CP22].
 -/
 
 namespace PosetSharedMiddle
@@ -731,5 +744,145 @@ theorem alexandrovFenchelMixedVolumeInnerLower_iff_centered :
     AlexandrovFenchelMixedVolumeInnerLower ↔ AlexandrovFenchelMixedVolumeInnerLowerCentered :=
   ⟨AlexandrovFenchelMixedVolumeInnerLower.centered,
     alexandrovFenchelMixedVolumeInnerLower_of_centered⟩
+
+/-! ### Scaling, and the normalization to volume one -/
+
+/-- Scaling a polytope gives a polytope. -/
+theorem IsPolytope.smul {ι : Type*} [Fintype ι] {K : Set (ι → ℝ)} (hK : IsPolytope K) (r : ℝ) :
+    IsPolytope (r • K) := by
+  have h0 : IsPolytope ({0} : Set (ι → ℝ)) :=
+    ⟨{0}, finite_singleton 0, singleton_nonempty 0, (convexHull_singleton 0).symm⟩
+  simpa using hK.smul_add_smul h0 r 1
+
+/-- Scaling by `r ≠ 0` keeps the origin in the interior. -/
+theorem zero_mem_interior_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : Set E}
+    (hK : (0 : E) ∈ interior K) {r : ℝ} (hr : r ≠ 0) : (0 : E) ∈ interior (r • K) := by
+  rw [interior_smul₀ hr]
+  simpa using (smul_mem_smul_set (a := r) hK)
+
+/-- Scaling preserves strong isomorphism: `F(rK, u) = r F(K, u)`, and scaling does not change
+the `vectorSpan` of a nonempty set. -/
+theorem StronglyIsomorphic.smul {ι : Type*} [Fintype ι] {K L : Set (ι → ℝ)}
+    (hKL : StronglyIsomorphic K L) (hK : IsPolytope K) (hL : IsPolytope L) {r s : ℝ}
+    (hr : 0 < r) (hs : 0 < s) : StronglyIsomorphic (r • K) (s • L) := by
+  intro u hu
+  have hface : ∀ (M : Set (ι → ℝ)) (a : ℝ), 0 < a →
+      normalFace (a • M) u = a • normalFace M u := by
+    intro M a ha
+    have h0 : normalFace ({0} : Set (ι → ℝ)) u = {0} := by
+      ext z
+      simp [normalFace]
+      intro hz
+      subst z
+      simp
+    simpa [h0] using normalFace_smul_add_smul M {0} u ha one_pos
+  have hspan : ∀ (F : Set (ι → ℝ)), F.Nonempty → ∀ (a : ℝ), a ≠ 0 →
+      vectorSpan ℝ (a • F) = vectorSpan ℝ F := by
+    intro F hF a ha
+    have h := vectorSpan_smul_add_smul hF (singleton_nonempty (0 : ι → ℝ)) ha one_ne_zero
+    simpa using h
+  rw [hface K r hr, hface L s hs,
+    hspan _ (normalFace_nonempty hK.isConvexBody.2.1 hK.isConvexBody.1 u) r hr.ne',
+    hspan _ (normalFace_nonempty hL.isConvexBody.2.1 hL.isConvexBody.1 u) s hs.ne']
+  exact hKL u hu
+
+/-- **Homogeneity of mixed volumes** ([CP22, §6.1], the multilinearity "V(λK + λ′K′, K₂, …, Kₙ) =
+λ V(K, K₂, …, Kₙ) + λ′ V(K′, K₂, …, Kₙ)", in each argument): `V(rK[n - i], sL[i]) = r^{n-i} s^i V(K[n - i], L[i])`.
+The volume expansion of the scaled pair is that of the pair rescaled by `(ar, bs)`. -/
+theorem mixedVolume_smul {n : ℕ} {K L : Set (Fin n → ℝ)}
+    (hK : IsPolytope K) (hL : IsPolytope L) {r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
+    ∀ i ≤ n, mixedVolume (r • K) (s • L) i = r ^ (n - i) * s ^ i * mixedVolume K L i := by
+  intro i hi
+  symm
+  apply mixedVolume_unique (hK.smul r) (hL.smul s)
+    (fun j => r ^ (n - j) * s ^ j * mixedVolume K L j)
+    (fun j => mul_nonneg (by positivity) (mixedVolume_nonneg K L j))
+  intro a b ha hb
+  rw [smul_smul, smul_smul, mul_comm a r, mul_comm b s,
+    volume_smul_add_smul_eq_mixedVolume hK hL (mul_pos hr ha) (mul_pos hs hb)]
+  congr 1
+  refine Finset.sum_congr rfl fun j _ => ?_
+  ring
+  exact hi
+
+/-- **Normalization to volume one.** Every polytope in `ℝⁿ`, `n ≥ 1`, with `0` in its interior has
+a positive multiple of volume one with `0` still in its interior. -/
+theorem exists_unitVolume_smul {n : ℕ} (hn : 1 ≤ n) {K : Set (Fin n → ℝ)}
+    (hK : IsPolytope K) (hK0 : (0 : Fin n → ℝ) ∈ interior K) :
+    ∃ r : ℝ, 0 < r ∧ volume (r • K) = 1 ∧ (0 : Fin n → ℝ) ∈ interior (r • K) := by
+  have hKpos : 0 < volume K := Measure.measure_pos_of_nonempty_interior volume ⟨0, hK0⟩
+  have hKt : volume K ≠ ⊤ := hK.isConvexBody.2.1.measure_lt_top.ne
+  have hKv : 0 < (volume K).toReal := ENNReal.toReal_pos hKpos.ne' hKt
+  set α := (volume K).toReal ^ (n : ℝ)⁻¹ with hα_def
+  have hα : 0 < α := Real.rpow_pos_of_pos hKv _
+  have hαn : α ^ n = (volume K).toReal := Real.rpow_inv_natCast_pow hKv.le (by omega : n ≠ 0)
+  refine ⟨α⁻¹, inv_pos.mpr hα, ?_, zero_mem_interior_smul hK0 (inv_ne_zero hα.ne')⟩
+  rw [volume_smul_fin, abs_of_pos (inv_pos.mpr hα), ← ENNReal.ofReal_toReal hKt,
+    ← hαn, ← ENNReal.ofReal_mul (by positivity), inv_pow,
+    inv_mul_cancel₀ (by positivity), ENNReal.ofReal_one]
+
+/-- **The centered lower half of the inner-index Alexandrov–Fenchel inequality, for polytopes of
+volume one**: the centered hypothesis only for strongly isomorphic polytopes with `0` in their
+interiors and volume one. By homogeneity it is equivalent to
+`AlexandrovFenchelMixedVolumeInnerLowerCentered`
+(`alexandrovFenchelMixedVolumeInnerLowerCentered_iff_unitVolume`). Not in Mathlib; a hypothesis
+here. -/
+def AlexandrovFenchelMixedVolumeInnerLowerUnitVolume : Prop :=
+  ∀ n : ℕ, 1 ≤ n → ∀ K L : Set (Fin n → ℝ),
+    IsPolytope K → IsPolytope L → (0 : Fin n → ℝ) ∈ interior K →
+    (0 : Fin n → ℝ) ∈ interior L → volume K = 1 → volume L = 1 →
+    StronglyIsomorphic K L → ∀ i, 2 ≤ i → 2 * i ≤ n →
+    mixedVolume K L (i - 1) * mixedVolume K L (i + 1) ≤ mixedVolume K L i ^ 2
+
+/-- The centered lower-half inequalities contain their restriction to polytopes of volume one. -/
+theorem AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume
+    (h : AlexandrovFenchelMixedVolumeInnerLowerCentered) :
+    AlexandrovFenchelMixedVolumeInnerLowerUnitVolume :=
+  fun n hn K L hK hL hK0 hL0 _ _ hKL i hi hin =>
+    h n hn K L hK hL hK0 hL0 hKL i hi hin
+
+/-- The lower-half inequalities for polytopes of volume one give the centered lower half: scale
+each polytope to volume one and use homogeneity. The two powers of `r` and of `s` on the left
+multiply to the square of the power on the right. -/
+theorem alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume
+    (h : AlexandrovFenchelMixedVolumeInnerLowerUnitVolume) :
+    AlexandrovFenchelMixedVolumeInnerLowerCentered := by
+  intro n hn K L hK hL hK0 hL0 hKL i hi hin
+  obtain ⟨r, hr, hKr, hK0'⟩ := exists_unitVolume_smul hn hK hK0
+  obtain ⟨s, hs, hLs, hL0'⟩ := exists_unitVolume_smul hn hL hL0
+  have h' := h n hn (r • K) (s • L) (hK.smul r) (hL.smul s) hK0' hL0' hKr hLs
+    (hKL.smul hK hL hr hs) i hi hin
+  rw [mixedVolume_smul hK hL hr hs (i - 1) (by omega),
+    mixedVolume_smul hK hL hr hs (i + 1) (by omega),
+    mixedVolume_smul hK hL hr hs i (by omega),
+    show n - (i - 1) = n - i + 1 by omega, show n - (i + 1) = n - i - 1 by omega] at h'
+  set C := r ^ (n - i + 1) * s ^ (i - 1) * r ^ (n - i - 1) * s ^ (i + 1) with hCdef
+  have hCeq : C = (r ^ (n - i) * s ^ i) ^ 2 := by
+    have h1 : (n - i + 1) + (n - i - 1) = 2 * (n - i) := by omega
+    have h2 : (i - 1) + (i + 1) = 2 * i := by omega
+    calc C = r ^ ((n - i + 1) + (n - i - 1)) * s ^ ((i - 1) + (i + 1)) := by
+          dsimp [C]; rw [pow_add, pow_add]; ring
+    _ = r ^ (2 * (n - i)) * s ^ (2 * i) := by rw [h1, h2]
+    _ = (r ^ (n - i) * s ^ i) ^ 2 := by rw [pow_mul, pow_mul]; ring
+  have hC : 0 < C := by dsimp [C]; positivity
+  have hright : (r ^ (n - i) * s ^ i * mixedVolume K L i) ^ 2 = C * mixedVolume K L i ^ 2 := by
+    calc
+      (r ^ (n - i) * s ^ i * mixedVolume K L i) ^ 2 =
+          (r ^ (n - i) * s ^ i) ^ 2 * mixedVolume K L i ^ 2 := by ring
+      _ = C * mixedVolume K L i ^ 2 := by rw [hCeq]
+  have hleft : (r ^ (n - i + 1) * s ^ (i - 1) * mixedVolume K L (i - 1)) *
+      (r ^ (n - i - 1) * s ^ (i + 1) * mixedVolume K L (i + 1)) =
+      C * (mixedVolume K L (i - 1) * mixedVolume K L (i + 1)) := by
+    dsimp [C]; ring
+  rw [hleft, hright] at h'
+  exact le_of_mul_le_mul_left h' hC
+
+/-- The centered lower-half Alexandrov–Fenchel inequality is equivalent to its restriction to
+polytopes of volume one. -/
+theorem alexandrovFenchelMixedVolumeInnerLowerCentered_iff_unitVolume :
+    AlexandrovFenchelMixedVolumeInnerLowerCentered ↔
+      AlexandrovFenchelMixedVolumeInnerLowerUnitVolume :=
+  ⟨AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume,
+    alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume⟩
 
 end PosetSharedMiddle

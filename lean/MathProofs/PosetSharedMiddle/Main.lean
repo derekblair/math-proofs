@@ -124,14 +124,33 @@ The statements are in `Statement.lean`.
   to polytopes with `0` in their interiors (`alexandrovFenchelMixedVolumeInnerLower_of_centered`).
   This is a strictly smaller class of geometric instances; the lower-half hypothesis implies it
   (`AlexandrovFenchelMixedVolumeInnerLower.centered`).
+* `headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume`:
+  `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume → Headline`. Mixed volumes are homogeneous:
+  `V(rK[n - i], sL[i]) = r^{n-i} s^i V(K[n - i], L[i])` (`mixedVolume_smul`), and scaling
+  preserves polytopes, interiors and strong isomorphism. So the centered lower-half hypothesis is
+  equivalent to its restriction to polytopes of volume one
+  (`alexandrovFenchelMixedVolumeInnerLowerCentered_iff_unitVolume`). This is a strictly smaller
+  class of geometric instances; the centered hypothesis implies it
+  (`AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume`).
 
 `Headline` itself is not proved here. What remains is classical convex geometry that the proof
 of the Kahn–Saks inequality uses and that Mathlib does not have: the centered lower half of the
 inner-index Alexandrov–Fenchel inequality for the mixed volumes of two strongly isomorphic
-polytopes (`AlexandrovFenchelMixedVolumeInnerLowerCentered`, `ACPP/MixedVolume.lean`,
-[CP22, Thm 6.2]). The earlier lower-half and full inner hypotheses remain sufficient. By
-[SvH19, §1], the derivation from the Brunn–Minkowski inequality "only yields special cases" of
-the Alexandrov–Fenchel inequality in higher dimension.
+polytopes, now for polytopes of volume one (`AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`,
+`ACPP/MixedVolume.lean`, [CP22, Thm 6.2]). The earlier centered, lower-half and full inner
+hypotheses remain sufficient. By [SvH19, §1], the derivation from the Brunn–Minkowski inequality
+"only yields special cases" of the Alexandrov–Fenchel inequality in higher dimension.
+
+`ACPP/Hyperbolic.lean` proves the algebraic engine of the proof of the inequality in [CP22, §3,
+§6.4–6.5], which is not yet applied to mixed volumes: hyperbolic matrices, with the three
+equivalent conditions of [CP22, Lem 3.5] and [SvH19, Lem 2.9]
+(`isHyperbolic_iff_complement`, `isHyperbolic_iff_eigenvectors_parallel`); the induction step of
+the local–global principle [CP22, Thm 3.4] for a vertex whose out-neighbors are sinks
+(`isHyperbolic_of_inh_pull_irreducible`); and the two facts that [CP22] takes from the
+Perron–Frobenius theorem (`eigenvalue_le_one_of_irreducible`,
+`eq_smul_of_eigenvalue_one`). Feeding it needs the mixed volume matrices of [CP22, §6.3], their
+inheritance and pullback properties and the irreducibility of the facet graph, none of which is
+formalized. No theorem of that module is used on the route to `Headline`.
 
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
 `0 < δ(P) ≤ 1/2` for a non-chain, and `headline_bound_lt_half` shows that the claimed
@@ -262,6 +281,15 @@ theorem headline_of_alexandrovFenchelMixedVolumeInnerLowerCentered
     (hAF : AlexandrovFenchelMixedVolumeInnerLowerCentered) : Headline :=
   headline_of_alexandrovFenchelMixedVolumeInnerLower
     (alexandrovFenchelMixedVolumeInnerLower_of_centered hAF)
+
+/-- **PR #318's headline from the centered lower half of the inner-index Alexandrov–Fenchel
+inequality for polytopes of volume one** (`AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`):
+by homogeneity of mixed volumes it is equivalent to `AlexandrovFenchelMixedVolumeInnerLowerCentered`
+(`alexandrovFenchelMixedVolumeInnerLowerCentered_iff_unitVolume`). -/
+theorem headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume
+    (hAF : AlexandrovFenchelMixedVolumeInnerLowerUnitVolume) : Headline :=
+  headline_of_alexandrovFenchelMixedVolumeInnerLowerCentered
+    (alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume hAF)
 
 /-- The bound claimed by the headline is below the universal upper bound `δ(P) ≤ 1/2`
 (`balance_le_half`). -/
