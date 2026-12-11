@@ -197,6 +197,17 @@ lies in it.
   (Theorem~\ref{thm:lg} and Proposition~\ref{prop:pf}). This is not applied to
   mixed volumes: the mixed volume matrices are not formalized, so it yields
   no new case of the Alexandrov--Fenchel inequality.
+\item \textbf{Faces, facets and the mixed volume recursion}
+  (Section~\ref{sec:faces}). The facts about support vectors and faces
+  of~\cite[\S6.2]{CP} are formalized: the face of a face is a face
+  (Theorem~\ref{thm:faceface}), the faces of strongly isomorphic polytopes are
+  strongly isomorphic (\cite[Lemma~6.5]{CP}, Corollary~\ref{cor:faceiso}), a
+  polytope with the origin in its interior has a facet (Theorem~\ref{thm:facet}),
+  the mixed volumes of two polytopes are expressed through those of their
+  faces (\cite[Lemma~6.8]{CP}, Theorem~\ref{thm:recursion}) and are positive
+  (\cite[Lemma~6.3]{CP}, Theorem~\ref{thm:mvpos}). This too is not applied to the
+  inequality: the mixed volume matrices are not formalized, so it yields no new
+  case of the Alexandrov--Fenchel inequality.
 \end{itemize}
 
 \paragraph{What Lean proves.}
@@ -245,7 +256,12 @@ Definition~\ref{def:afmvlower unit}. The earlier conditional forms are
 retained. A fourteenth part, Section~\ref{sec:hyp}, proves the
 algebraic engine of the proof of the inequality in~\cite[\S3]{CP}. It is not
 connected to mixed volumes, and no theorem of it is used on any route to the
-margin.
+margin. A fifteenth part, Section~\ref{sec:faces}, proves the facts about
+support vectors and faces of~\cite[\S6.2]{CP} and, for two polytopes, the
+expression of their mixed volumes through those of their
+faces~\cite[Lemma~6.8]{CP} and the positivity of mixed
+volumes~\cite[Lemma~6.3]{CP}. It too is not connected to the inequality, and no
+theorem of it is used on any route to the margin.
 These are classical theorems, but the version of Mathlib used here has neither
 mixed volumes nor the Alexandrov--Fenchel inequality, and we formalize the mixed
 volumes of two polytopes but not that inequality, so \lean{Headline}, the margin
@@ -1610,9 +1626,10 @@ atlas proof''~\cite[\S7.2]{CP}, and ``no other method appears as of yet to be
 able to recover the Kahn-Saks inequality''~\cite[\S1]{vHYZ}.
 Section~\ref{sec:bm} proves the Brunn--Minkowski inequality and the cases $j=1$
 and $j=m-1$ of Definition~\ref{def:afsi}, Section~\ref{sec:mink} proves
-Minkowski's theorem for two polytopes, and Section~\ref{sec:hyp} proves the
+Minkowski's theorem for two polytopes, Section~\ref{sec:hyp} proves the
 algebraic engine of that induction, hyperbolic matrices and the
-local--global principle. A formal proof of the other cases of
+local--global principle, and Section~\ref{sec:faces} proves the facts about
+faces and support vectors on which the induction of~\cite[\S6.2]{CP} rests. A formal proof of the other cases of
 Definition~\ref{def:afsi} would give a formal proof of the margin.
 \end{remark}
 
@@ -2242,16 +2259,21 @@ which they prove by induction on the dimension; the case of the plane rests on
 the Brunn--Minkowski inequality in the plane~\cite[Theorem~6.16,
 Lemma~6.17]{CP}, which Theorem~\ref{thm:bm} proves. Their argument uses the
 mixed volumes of $m$ polytopes and the facet formula~\cite[Lemma~6.8]{CP} for
-them, while Theorem~\ref{thm:mink} gives the mixed volumes of two polytopes
-only. They then pass from simple to general polytopes by a perturbation and a
+them, while Theorem~\ref{thm:mink} and Theorem~\ref{thm:recursion} give the mixed
+volumes of two polytopes and that formula for two polytopes only. They then
+pass from simple to general polytopes by a perturbation and a
 limit, of which they write ``We omit the details''~\cite[\S6.5]{CP}. The
 restriction of Definition~\ref{def:afmvlower unit} to simple polytopes
 would be a weaker hypothesis. We do not state it, since deriving the full
 inequality from it would need that perturbation, which is not formalized.
 Section~\ref{sec:hyp} formalizes the algebraic ingredients of their induction,
-which are independent of mixed volumes; feeding it needs the mixed volume
-matrices, their inheritance and pullback properties and the irreducibility of
-the facet graph~\cite[Lemmas~6.8--6.14]{CP}.
+which are independent of mixed volumes, and Section~\ref{sec:faces} the facts
+about faces and support vectors that precede them: Lemmas 6.3, 6.5 and 6.8
+of~\cite{CP}, for two polytopes. Feeding the induction still needs the mixed
+volume matrix of~\cite[\S6.3]{CP}, its inheritance and pullback properties and
+the irreducibility of its facet graph~\cite[Lemmas~6.6, 6.9--6.14]{CP}. The
+hypothesis of Definition~\ref{def:afmvlower unit} is therefore not reduced
+further.
 \end{remark}
 
 \section{Hyperbolic matrices and the local--global principle}\label{sec:hyp}
@@ -2435,6 +2457,271 @@ hyperbolic (Lean \lean{isHyperbolic\_onesTwo}). For the mixed volume matrices
 of~\cite[\S6.3]{CP}, the hyperbolicity of the out-neighbors' matrices is the
 induction hypothesis on the dimension in~\cite[proof of Theorem~6.15]{CP}, and
 the properties of the present section would give each step of that induction.
+
+\section{Faces, facets and the mixed volume recursion}\label{sec:faces}
+
+This section formalizes the facts about faces and support vectors
+of~\cite[\S6.2]{CP}: the support function; the face of a face; the faces of
+strongly isomorphic polytopes~\cite[Lemma~6.5]{CP}; the existence of facets;
+the expression of the mixed volumes of two polytopes through those of their
+faces~\cite[Lemma~6.8]{CP}; and the positivity of mixed
+volumes~\cite[Lemma~6.3]{CP}. Like Section~\ref{sec:hyp}, it is not connected
+to the Alexandrov--Fenchel inequality: the mixed volume matrix
+of~\cite[\S6.3]{CP} is not formalized. Chan and Pak state the last two lemmas
+for $m$ polytopes $P_1,\dots,P_m\subseteq W$; here they are stated for two
+polytopes, $V(K[m-j],L[j])$ in place of $V(P_1,\dots,P_m)$.
+
+Throughout, $K$ and $L$ are polytopes in $\mathbb{R}^m$, $F(K,u)$ is the face
+of Section~\ref{sec:af}, and $h_K(u)=\sup_{y\in K}\langle y,u\rangle$ is the
+support function (Lean \lean{support}). As in Definition~\ref{def:afsi}, the
+affine hull $\mathrm{aff}'C$ of a set $C$ is $\mathrm{span}(C-C)$ and its
+dimension is that of $\mathrm{aff}'C$.
+
+\begin{lemma}[Support function; Lean \lean{mem\_normalFace\_iff\_support\_eq},
+\lean{exists\_support\_eq}, \lean{support\_add\_singleton},
+\lean{support\_smul\_add\_smul}, \lean{support\_pos\_of\_mem\_interior}]\label{lem:support}
+\leavevmode
+\begin{enumerate}
+\item If $K$ is compact, then $F(K,u)=\{x\in K:\langle u,x\rangle=h_K(u)\}$
+for every $u$. So $h_K$ is attained on $K$ if $K$ is also nonempty.
+\item If $K$ is compact and nonempty, then $h_{K+\{p\}}(u)=h_K(u)+\langle u,p\rangle$.
+\item If $K,L$ are compact and nonempty and $a,b>0$, then
+$h_{aK+bL}(u)=a\,h_K(u)+b\,h_L(u)$.
+\item If $K$ is compact and nonempty, $0$ is an interior point of $K$ and
+$u\ne0$, then $h_K(u)>0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The form $\langle u,\cdot\rangle$ is continuous on the compact set $K$, so
+$h_K(u)$ is finite, and a point of $K$ has every value of $\langle u,\cdot\rangle$
+at most its own if and only if its value is the largest one. (2) A point $x\in K$
+with $\langle u,x\rangle=h_K(u)$ gives $x+p\in K+\{p\}$ with
+$\langle u,x+p\rangle=h_K(u)+\langle u,p\rangle$, and no point of $K+\{p\}$
+has a larger value. (3) By Lemma~\ref{lem:sliceiso},
+$F(aK+bL,u)=aF(K,u)+bF(L,u)$. With $x\in F(K,u)$ and $y\in F(L,u)$, the point
+$ax+by$ lies in $F(aK+bL,u)$, and $\langle u,ax+by\rangle=a\,h_K(u)+b\,h_L(u)$
+(Lean \lean{support\_eq\_of\_mem\_normalFace}). (4) For some $t>0$, $tu\in K$
+and $\langle u,tu\rangle=t\|u\|^2>0$ (Lean \lean{dotProduct\_pos\_of\_mem\_normalFace}).
+\end{proof}
+
+So of ``$h_P$ is strictly positive if and only if $0$ is contained in the
+interior of $P$'' and of ``support vectors convert Minkowski sum into scalar
+sum, i.e. $h_{aA+bB}=ah_A+bh_B$ for all $a,b\ge0$''~\cite[\S6.2]{CP}, the
+direction that~\cite{CP} uses and the case $a,b>0$ are proved.
+
+\begin{theorem}[The face of a face is a face; Lean \lean{normalFace\_normalFace},
+\lean{exists\_normalFace\_normalFace\_eq\_normalFace}]\label{thm:faceface}
+Let $K$ be a polytope and $u,v$ vectors. There is a $\tau\ge0$ such that
+$F(F(K,u),v)=F(K,v+\tau'u)$ for every $\tau'\ge\tau$.
+\end{theorem}
+
+\begin{proof}
+Let $h=\langle u,x\rangle$ for $x\in F(K,u)$, which does not depend on $x$, and
+let $M$ be the largest value of $\langle v,\cdot\rangle$ on $F(K,u)$; the face
+$F(K,u)$ is nonempty because $K$ is compact. Suppose that
+\begin{equation}\label{eq:tau}
+  \langle v,y\rangle-M<\tau'\,\bigl(h-\langle u,y\rangle\bigr)
+  \quad\text{for every }y\in K\text{ with }\langle u,y\rangle<h,
+\end{equation}
+and let $w=v+\tau'u$. A point $z\in F(F(K,u),v)$ lies in $F(K,u)$, so
+$\langle u,z\rangle=h$ and $\langle v,z\rangle=M$. For $y\in K$ with
+$\langle u,y\rangle=h$ also $y\in F(K,u)$ and $\langle v,y\rangle\le M$; for
+$y\in K$ with $\langle u,y\rangle<h$, \eqref{eq:tau} gives
+$\langle v,y\rangle+\tau'\langle u,y\rangle<M+\tau'h$. So
+$\langle w,y\rangle\le\langle w,z\rangle$ for all $y\in K$, and
+$z\in F(K,w)$. Conversely, let $z\in F(K,w)$. If $\langle u,z\rangle<h$,
+then \eqref{eq:tau} gives $\langle w,z\rangle<M+\tau'h$, which is the value of
+$w$ at a point of $F(K,u)$: a contradiction. So $z\in F(K,u)$, and for
+$x\in F(K,u)$, $\langle v,x\rangle+\tau'h=\langle w,x\rangle\le\langle w,z\rangle$;
+so $z\in F(F(K,u),v)$ (Lean \lean{normalFace\_normalFace}).
+
+It remains to find $\tau$. Let $K=\mathrm{conv}(A)$ with $A$ finite, and let $h$
+be the largest value of $\langle u,\cdot\rangle$ on $A$; by
+Lemma~\ref{lem:faces}, $F(K,u)=\mathrm{conv}(F(A,u))$, and $M$ is the largest
+value of $\langle v,\cdot\rangle$ on $F(A,u)$. If $A\setminus F(A,u)=\emptyset$,
+then \eqref{eq:tau} is empty for every $\tau'$. Otherwise let
+\[
+  \tau=1+\sum_{a\in A\setminus F(A,u)}\frac{|\langle v,a\rangle-M|}{h-\langle u,a\rangle},
+\]
+where the denominators are positive. For a generator $a\notin F(A,u)$,
+$\langle v,a\rangle-M\le|\langle v,a\rangle-M|<\tau(h-\langle u,a\rangle)$.
+Every point $y$ of $K$ is $sy_1+ty_2$ with $y_1\in\mathrm{conv}(F(A,u))$,
+$y_2\in\mathrm{conv}(A\setminus F(A,u))$ and $s,t\ge0$, $s+t=1$. If
+$\langle u,y\rangle<h$ then $t>0$, and the inequality just noted passes to the
+convex combination $y_2$; as $\langle v,y_1\rangle\le M$ and
+$h-\langle u,y\rangle=t\,(h-\langle u,y_2\rangle)$, it gives \eqref{eq:tau}
+(Lean \lean{exists\_normalFace\_normalFace\_eq\_normalFace}).
+\end{proof}
+
+\begin{lemma}[Projection]\label{lem:proj}
+Let $u\in\mathbb{R}^{m+1}$ with $u_j\ne0$ and $w\in\mathbb{R}^m$, and let
+$w'\in\mathbb{R}^{m+1}$ be $w$ with a zero inserted at the coordinate $j$, so
+that $\langle w',x\rangle=\langle w,\pi_j(x)\rangle$.
+\textup{(1)} For every $G\subseteq\mathbb{R}^{m+1}$,
+$F(\pi_j(G),w)=\pi_j(F(G,w'))$ (Lean \lean{normalFace\_removeNth\_image}).
+\textup{(2)} If $G\subseteq\mathbb{R}^{m+1}$ is nonempty and
+$\langle u,x\rangle=c$ for all $x\in G$, then $\pi_j(G)$ and $G$ have affine
+hulls of the same dimension (Lean \lean{finrank\_vectorSpan\_removeNth\_image}).
+\end{lemma}
+
+\begin{proof}
+(1) A point of $G$ has the largest value of $\langle w',\cdot\rangle$ if and
+only if its image has the largest value of $\langle w,\cdot\rangle$, since the
+two values agree. (2) The linear map $T(x)=(\langle u,x\rangle,\pi_j(x))$ is
+injective when $u_j\ne0$, as $|\det T|\ne0$ (Lean \lean{injective\_pyramidMap}).
+It agrees with $\pi_j$ on $G-G$, because $\langle u,y-y'\rangle=0$ for
+$y,y'\in G$. So $\pi_j$ is injective on the affine hull $\mathrm{aff}'G$ of $G$,
+and $\mathrm{aff}'(\pi_j(G))=\pi_j(\mathrm{aff}'G)$ has the dimension
+of $\mathrm{aff}'G$.
+\end{proof}
+
+\begin{corollary}[{\cite[Lemma~6.5]{CP}}]\label{cor:faceiso}
+\leavevmode
+\begin{enumerate}
+\item If $K$ and $L$ are strongly isomorphic polytopes, then so are the
+polytopes $F(K,u)$ and $F(L,u)$, for every $u$.
+\item Let $K,L\subseteq\mathbb{R}^{m+1}$ be strongly isomorphic polytopes and
+let $K$ have nonempty interior. Let $u$ be a direction for which $F(K,u)$ has
+affine dimension $m$, and let $j$ be a coordinate with $u_j\ne0$. Then
+$F(L,u)$ has affine dimension $m$, and $\pi_j(F(K,u))$ and $\pi_j(F(L,u))$ are
+strongly isomorphic polytopes with nonempty interior in $\mathbb{R}^m$ (Lean
+\lean{StronglyIsomorphic.face}, \lean{StronglyIsomorphic.removeNth\_image},
+\lean{StronglyIsomorphic.facet\_removeNth\_image}).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Let $v\ne0$; for $u=0$ there is nothing to prove. By Theorem~\ref{thm:faceface}
+there are $\tau_K$ and $\tau_L$ for $K$ and for $L$; let $\tau=\max(\tau_K,\tau_L)$,
+so that $F(F(K,u),v)=F(K,v+\tau u)$ and $F(F(L,u),v)=F(L,v+\tau u)$ by
+Theorem~\ref{thm:faceface} again, with $\tau'\ge\tau$. If $v+\tau u\ne0$, the
+two faces have the same affine dimension, since $K$ and $L$ are strongly
+isomorphic. If $v+\tau u=0$, then $F(F(K,u),v)=F(K,0)=K$, so $F(K,u)=K$;
+likewise $F(L,u)=L$; and the claim is that $K$ and $L$ have affine hulls of the
+same dimension. (2) The face $F(L,u)$ has affine dimension $m$ because $K$ and
+$L$ are strongly isomorphic, and $u\ne0$ because $K$ has nonempty interior.
+Let $w\ne0$ in $\mathbb{R}^m$ and let $w'$ be as in Lemma~\ref{lem:proj}. By
+Lemma~\ref{lem:proj}(1), $F(\pi_j(F(K,u)),w)=\pi_j(F(F(K,u),w'))$, and the same
+for $L$. By (1) the faces $F(F(K,u),w')$ and $F(F(L,u),w')$ have affine hulls
+of the same dimension; they are nonempty faces of polytopes in a hyperplane
+$\langle u,x\rangle=\mathrm{const}$, so Lemma~\ref{lem:proj}(2) applies to both,
+and the two faces in $\mathbb{R}^m$ have affine hulls of the same dimension.
+Finally $\pi_j(F(K,u))$ has an affine hull of dimension $m$ by
+Lemma~\ref{lem:proj}(2), and likewise $\pi_j(F(L,u))$; by
+Lemma~\ref{lem:interior} below, both have nonempty interior.
+\end{proof}
+
+\begin{lemma}[Lean \lean{interior\_nonempty\_iff\_finrank\_vectorSpan},
+\lean{interior\_nonempty\_of\_volume\_pos}]\label{lem:interior}
+A nonempty convex set $C\subseteq\mathbb{R}^m$ has nonempty interior if and
+only if its affine hull is $\mathbb{R}^m$. So a polytope of positive volume
+has nonempty interior.
+\end{lemma}
+
+\begin{proof}
+A nonempty convex set has nonempty interior if and only if its affine span is
+the whole space, and for a nonempty set the affine span is the whole space if
+and only if $\mathrm{span}(C-C)$ is; the affine hull has dimension $m$ if and
+only if it is $\mathbb{R}^m$. If $C$ is a polytope with empty interior, it lies
+in its affine span, a proper affine subspace, which has volume $0$.
+\end{proof}
+
+\begin{theorem}[Lean \lean{finrank\_vectorSpan\_normalFace\_le},
+\lean{exists\_facet\_of\_mem\_interior}]\label{thm:facet}
+Let $K\subseteq\mathbb{R}^m$, $m\ge1$, be a polytope.
+\textup{(1)} For $u\ne0$, the affine hull of $F(K,u)$ has dimension at most $m-1$.
+\textup{(2)} If $0$ is an interior point of $K$, then for some $u\ne0$ the face
+$F(K,u)$ has affine dimension $m-1$.
+\end{theorem}
+
+\begin{proof}
+(1) The face $F(K,u)$ lies in the hyperplane $\langle u,x\rangle=h_K(u)$, so
+Lemma~\ref{lem:proj}(2) applies to it with a coordinate $j$ with $u_j\ne0$: its
+affine hull has the dimension of that of $\pi_j(F(K,u))$, a subset of
+$\mathbb{R}^{m-1}$. (2) For $u\ne0$ the face $F(K,u)$ is not $K$, because
+$h_K(u)>0$ while $\langle u,0\rangle=0$ (Lemma~\ref{lem:support}). So the
+nonzero directions $u$ with $F(K,u)=F(K,u_0)$, one for each face $F(K,u_0)$
+other than $K$, form a finite set $U$ as in Lemma~\ref{lem:pyrdecomp}, and
+$\mathrm{vol}(K)=\sum_{u\in U}\mathrm{vol}(\mathrm{pyr}(F(K,u)))>0$. Suppose
+every face had an affine hull of dimension at most $m-2$. The linear span of
+$F(K,u)$ has dimension at most $m-1$: adding the origin to a set raises the
+dimension of its affine hull by at most one (Lean
+\lean{finrank\_span\_le\_finrank\_vectorSpan\_add\_one}). The pyramid
+$\mathrm{pyr}(F(K,u))=\{tx:0\le t\le1,\ x\in F(K,u)\}$ lies in that span, a
+proper linear subspace of $\mathbb{R}^m$, so it has volume $0$. Then
+$\mathrm{vol}(K)=0$, whereas $0\in\mathrm{int}(K)$ gives $\mathrm{vol}(K)>0$:
+a contradiction.
+\end{proof}
+
+\begin{theorem}[{\cite[Lemma~6.8]{CP}}, for two polytopes; Lean
+\lean{minkowski\_succ\_decomposition}, \lean{mixedVolume\_eq\_sum\_binomLift}]\label{thm:recursion}
+Let $K,L\subseteq\mathbb{R}^{m+1}$ be polytopes with $0$ in their interiors,
+and for each $u\ne0$ let $j(u)$ be a coordinate with $u_{j(u)}\ne0$. There is
+a finite set $U$ of nonzero directions, containing one direction for each
+pair of faces $(F(K,v),F(L,v))$ with $v\ne0$, such that for every $j$,
+\[
+  V_j(K,L)=\sum_{u\in U}\kappa_u\,
+  \frac{(m+1-j)\,h_K(u)\,W_u(j)+j\,h_L(u)\,W_u(j-1)}{m+1},
+\]
+where $W_u(i)=V_i(\pi_{j(u)}F(K,u),\pi_{j(u)}F(L,u))$ are the mixed volumes
+of the projected faces in $\mathbb{R}^m$, $\kappa_u=1/((m+1)|\det T_u|)$ with
+$T_u(x)=(\langle u,x\rangle,\pi_{j(u)}(x))$, and $V_j(K,L)=0$ for $j>m+1$.
+\end{theorem}
+
+\begin{proof}
+A polytope with $0$ in its interior contains $-cK$ for some $c>0$ (Lean
+\lean{exists\_neg\_smul\_subset\_of\_mem\_interior}), and it spans
+$\mathbb{R}^{m+1}$ (Lean \lean{span\_eq\_top\_of\_interior\_nonempty}). So the
+hypotheses of the induction step of Theorem~\ref{thm:mink} hold for $K$ and
+$L$, and its decomposition of the volume applies to them for every $a,b>0$: as
+in the proof of Theorem~\ref{thm:mink},
+\[
+  \mathrm{vol}(aK+bL)=\sum_{u\in U}\kappa_u\,(a\,h_K(u)+b\,h_L(u))\,
+  \mathrm{vol}_m\bigl(a\,\pi_{j(u)}F(K,u)+b\,\pi_{j(u)}F(L,u)\bigr),
+\]
+with $U$ chosen for the pairs of faces of $K$ and $L$; the step is stated for
+arbitrary nonnegative coefficients of the projected faces, without the
+induction hypothesis (Lean \lean{minkowski\_succ\_decomposition}). With the
+mixed volumes of the projected faces for these coefficients
+(Theorem~\ref{thm:mink}), the product in the sum is
+$\sum_{j=0}^{m+1}\binom{m+1}{j}a^{m+1-j}b^jV'_j$ with $V'_j$ the right side
+above (Lean \lean{mul\_binomForm}), as in the proof of Theorem~\ref{thm:mink}.
+As $K$ has nonempty interior, the volumes determine the coefficients among all
+reals (Lemma~\ref{lem:bern}); so $V_j(K,L)=V'_j$ for $j\le m+1$. For $j>m+1$
+both sides are $0$.
+\end{proof}
+
+\begin{theorem}[{\cite[Lemma~6.3]{CP}}, for two strongly isomorphic polytopes;
+Lean \lean{mixedVolume\_pos\_of\_stronglyIsomorphic}]\label{thm:mvpos}
+If $K,L\subseteq\mathbb{R}^m$ are strongly isomorphic polytopes with nonempty
+interior, then $V(K[m-j],L[j])>0$ for every $j\le m$.
+\end{theorem}
+
+\begin{proof}
+By induction on $m$. For $m=0$, $V_0(K,L)=1$. Let $m\ge1$ and write $m=m'+1$.
+Translations do not change the mixed volumes (Lemma~\ref{lem:mvtrans}) and
+preserve strong isomorphism, so we may assume that $0$ is in the interiors of
+$K$ and $L$. Let $U$ be as in Theorem~\ref{thm:recursion}. By
+Theorem~\ref{thm:facet}, $K$ has a face $F(K,u^*)$, $u^*\ne0$, of affine
+dimension $m'$, and $U$ contains a direction $u$ with $F(K,u)=F(K,u^*)$ and
+$F(L,u)=F(L,u^*)$. By Corollary~\ref{cor:faceiso}(2), the polytopes
+$\pi_{j(u)}F(K,u)$ and $\pi_{j(u)}F(L,u)$ are strongly isomorphic with
+nonempty interior in $\mathbb{R}^{m'}$, so their mixed volumes $W_u(i)$ are
+positive for $i\le m'$ by the induction hypothesis. In the sum of
+Theorem~\ref{thm:recursion} all terms are nonnegative, and the term of $u$ is
+positive: $\kappa_u>0$; $h_K(u),h_L(u)>0$ by Lemma~\ref{lem:support}(4); and
+for $j\le m$ one of $m+1-j$ and $j$ is positive, and the mixed volume that it
+multiplies has an index at most $m'$.
+\end{proof}
+
+Chan and Pak prove Lemma 6.3 from the monotonicity of mixed volumes, for any
+$m$-dimensional polytopes~\cite[\S6.2]{CP}. Monotonicity is not formalized;
+the induction above needs the two polytopes to be strongly isomorphic, which
+is the form in which the proof of~\cite[\S6.4]{CP} uses the lemma. The
+induction of~\cite[\S6.4--6.5]{CP} also needs the mixed volume matrix
+of~\cite[\S6.3]{CP} and its properties, which are not formalized; so this
+section, too, yields no new case of the Alexandrov--Fenchel inequality.
 
 \section{The Lean formalization}\label{sec:lean}
 
@@ -2727,6 +3014,31 @@ Theorem~\ref{prop:pf} & \lean{eigenvalue\_le\_one\_of\_irreducible},
 After Theorem~\ref{prop:pf} & \lean{isHyperbolic\_of\_inh\_pull\_irreducible},
   \lean{isHyperbolic\_onesTwo} (\lean{ACPP.Hyperbolic}); used on no route to the
   margin\\
+Lemma~\ref{lem:support} & \lean{support}, \lean{mem\_normalFace\_iff\_support\_eq},
+  \lean{exists\_support\_eq}, \lean{support\_add\_singleton},
+  \lean{support\_smul\_add\_smul}, \lean{support\_pos\_of\_mem\_interior}
+  (\lean{ACPP.Support}); used on no route to the margin\\
+Theorem~\ref{thm:faceface} & \lean{normalFace\_normalFace},
+  \lean{exists\_normalFace\_normalFace\_eq\_normalFace} (\lean{ACPP.Faces})\\
+Lemma~\ref{lem:proj} & \lean{normalFace\_removeNth\_image},
+  \lean{finrank\_vectorSpan\_removeNth\_image}, \lean{injective\_pyramidMap}
+  (\lean{ACPP.Faces})\\
+Corollary~\ref{cor:faceiso} & \lean{StronglyIsomorphic.face},
+  \lean{StronglyIsomorphic.removeNth\_image},
+  \lean{StronglyIsomorphic.facet\_removeNth\_image} (\lean{ACPP.Faces});
+  \lean{StronglyIsomorphic.refl}, \lean{StronglyIsomorphic.symm},
+  \lean{StronglyIsomorphic.trans} (\lean{ACPP.StronglyIsomorphic})\\
+Lemma~\ref{lem:interior}, Theorem~\ref{thm:facet} &
+  \lean{interior\_nonempty\_iff\_finrank\_vectorSpan},
+  \lean{interior\_nonempty\_of\_volume\_pos},
+  \lean{finrank\_vectorSpan\_normalFace\_le},
+  \lean{exists\_facet\_of\_mem\_interior} (\lean{ACPP.Faces})\\
+Theorem~\ref{thm:recursion} & \lean{volume\_smul\_add\_smul\_eq\_zero\_of\_span\_ne\_top},
+  \lean{minkowski\_succ\_decomposition} (\lean{ACPP.MixedVolume});
+  \lean{exists\_neg\_smul\_subset\_of\_mem\_interior},
+  \lean{mixedVolume\_eq\_sum\_binomLift} (\lean{ACPP.MixedVolumeRecursion})\\
+Theorem~\ref{thm:mvpos} & \lean{mixedVolume\_pos\_of\_stronglyIsomorphic}
+  (\lean{ACPP.MixedVolumeRecursion}); used on no route to the margin\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2790,8 +3102,12 @@ Lean proves each of them in general.
   it further, to polytopes with the origin in their interiors and to polytopes
   of volume one; the latter restriction is a normalization of this
   formalization, and Lemma~\ref{lem:mvscale} is the multilinearity
-  of~\cite[\S6.1]{CP} in each argument. Section~\ref{sec:hyp} is transcribed
-  from~\cite[\S3.2--3.4]{CP} and~\cite[Lemma~2.9]{SvH19};
+  of~\cite[\S6.1]{CP} in each argument. Section~\ref{sec:faces} is transcribed
+  from~\cite[\S6.2]{CP}: Theorem~\ref{thm:recursion} and Theorem~\ref{thm:mvpos}
+  are Lemmas~6.8 and~6.3 of~\cite{CP} for two polytopes, and the proof of
+  Theorem~\ref{thm:mvpos} is an induction on the dimension, not the appeal to
+  the monotonicity of mixed volumes that~\cite{CP} makes. Section~\ref{sec:hyp}
+  is transcribed from~\cite[\S3.2--3.4]{CP} and~\cite[Lemma~2.9]{SvH19};
   Theorem~\ref{prop:pf} proves, for the matrices to which~\cite{CP} applies it,
   the two consequences of the Perron--Frobenius theorem that the proof
   of~\cite[Theorem~3.4]{CP} cites, and does not reprove that theorem in general.
@@ -2811,13 +3127,17 @@ Lean proves each of them in general.
   compared with the published~\cite{BFT}; for the packing lemma, see
   Remark~\ref{rem:lemma22}. Theorem~\ref{thm:fishburn} was not compared
   with~\cite{Fish}.
-\item The algebraic engine of Section~\ref{sec:hyp} is not applied to mixed
-  volumes. The mixed volume matrix of~\cite[\S6.3]{CP}, its inheritance and
-  pullback properties and the irreducibility of its facet
-  graph~\cite[Lemmas~6.8--6.14]{CP} are not formalized, nor is the passage from
-  simple to general polytopes~\cite[\S6.5]{CP}. So Section~\ref{sec:hyp} yields
-  no new case of the Alexandrov--Fenchel inequality beyond
-  Theorem~\ref{thm:mq}, and no theorem of it is used on any route to the margin.
+\item The algebraic engine of Section~\ref{sec:hyp} and the facts of
+  Section~\ref{sec:faces} are not applied to the inequality. The mixed volume
+  matrix of~\cite[\S6.3]{CP}, its relation to the support vectors of the
+  facets~\cite[Lemmas~6.6, 6.9--6.11, 6.14]{CP}, the irreducibility of its
+  facet graph~\cite[Lemma~6.12]{CP} and the planar case~\cite[Lemma~6.17]{CP} are
+  not formalized, nor are the perturbation of the support vector of a simple
+  polytope~\cite[Lemma~6.4]{CP} and the passage from simple to general
+  polytopes~\cite[\S6.5]{CP}. So neither section yields a new case of the
+  Alexandrov--Fenchel inequality beyond Theorem~\ref{thm:mq}, no theorem of
+  either is used on any route to the margin, and the hypothesis of
+  Definition~\ref{def:afmvlower unit} is not reduced further.
 \item The cross product conjecture~\cite[Conjecture~3.1]{BFT} is proved only in
   the case $i=j=1$ of~\cite[Theorem~3.2]{BFT}.
 \item No new bound for posets of unbounded range is claimed, and the
