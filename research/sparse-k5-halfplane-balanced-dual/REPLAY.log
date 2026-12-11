@@ -1,0 +1,2 @@
+{"fixtures":240,"blocks":3135,"primalChildren":1822,"dualChildren":833,"extraChunks":212,"coarse":2474,"residual":872,"zeros":1159456,"equalities":894,"nonzero":444}
+exact 4-level local, 3-level core and asymmetric peel budgets PASS
