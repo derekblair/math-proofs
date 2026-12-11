@@ -2,8 +2,8 @@
 
 [`paper.tex`](paper.tex) and [`paper.pdf`](paper.pdf) record the results of pull request
 #140 (`research/eg-diameter-four-hubs/`) at the scope at which Lean establishes them. The
-verification receipt is [`VERIFY-140.md`](../../VERIFY-140.md) at the repository root (Part I:
-the first version; Part II: the second; Part III: this revision).
+verification receipt is [`VERIFY-140.md`](../../VERIFY-140.md) at the repository root (Parts I,
+II, III and this revision, Part IV).
 
 ## The dossier's claims
 
@@ -43,32 +43,37 @@ The scope document is
   - M with no C8: the order is at most 45 (`card_le_45_of_mixed`; orders 47 and 49);
   - with no cycle hypothesis at all, T never has order 48 and M never has order 49
     (`false_of_top_order`).
+- **Order 44 in S** (`SingleHub44.false_of_44`). With one hub of degree greater than three, all
+  other vertices cubic, a vertex at distance four from the hub, and no C4 or C8, the order is not
+  44. Consequently it is at most 43 (`card_le_43_of_single_hub`). The Lean proof formalizes the
+  dossier's case analysis into charts AB, AC, Cs, Cn and F. All 297 rows, trying every hub
+  placement and every odd degree 5, 7, …, 21, are refuted by certificates checked with
+  `decide +kernel` through the sound checker `Completion.check_sound`.
 - **Order 44 in T** (`TwoDegreeFour44.false_of_44`). With two nonadjacent degree-four hubs, no
   C4 and no C8, the order is not 44, so it is at most 42 (`card_le_42_of_two_degree_four`).
-  The dossier settles this order by enumeration. The Lean proof follows its case analysis down
-  to five labelled charts, A, B1h, B1s, B2s and B2c, with 249 rows (placements of the hubs).
-  Each row is refuted by a certificate that the Lean kernel checks with `decide +kernel`,
-  through a checker proved sound (`Completion.check_sound`). The certificates are untrusted
-  data from
-  [`certgen.cpp`](../../research/eg-diameter-four-hubs/two-degree-four/lean-certificate/certgen.cpp),
-  which regenerates the committed modules byte for byte.
+  The Lean proof follows its case analysis down to five labelled charts, A, B1h, B1s, B2s and
+  B2c, with 249 rows (placements of the hubs), checked in the same way.
+- **The certificates.** The untrusted generator is
+  [`certgen.cpp`](../../research/eg-diameter-four-hubs/lean-certificate/certgen.cpp). It
+  regenerates all 39 committed certificate modules byte for byte. The certificates use only
+  `decide +kernel`, never `native_decide`; no row uses a `hole`.
 - **The reduction.** S, T and M each follow from two inputs that Lean does not prove:
   - Theorem 5.1 of Ducoffe–Dumitru (arXiv:2609.28594v1), parts (1) and (3). Only its
     restrictions to the three profiles are used: `SingleHubSmall`, `TwoDegreeFourSmall`,
     `TwoDegreeFourAdjacent` and `MixedHubSmall`. Lean proves each of them from Theorem 5.1.
   - One residual proposition per claim, the part the dossier settles only by enumeration:
-    - `SingleHubResidualGap`: a hub of eccentricity four at orders 41–44;
-    - `TwoDegreeFourResidualGap42`: two nonadjacent hubs at order 42. The second version's
+    - `SingleHubResidualGap43`: a hub of eccentricity four at orders 41–43. The previous
+      `SingleHubResidualGap`, at orders 41–44, follows from it (`singleHubResidualGap_of_43`);
+    - `TwoDegreeFourResidualGap42`: two nonadjacent hubs at order 42. The previous
       `TwoDegreeFourResidualGap`, at orders 42 and 44, follows from it
       (`twoDegreeFourResidualGap_of_42`);
     - `MixedHubResidualGap`: orders 41, 43 and 45.
 
-  The Lean theorems are `singleHubTheorem_of_residual`, `twoDegreeFourTheorem_of_residual42` and
-  `mixedHubTheorem_of_residual`, which use Theorem 5.1. The `*_of_small_residual` and
-  `twoDegreeFourTheorem_of_small_residual42` forms use only the restrictions. The earlier
-  theorems (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`, `mixedHubTheorem_of`,
-  `twoDegreeFourTheorem_of_residual` and the others) are still proved, with unchanged
-  statements.
+  The Lean theorems are `singleHubTheorem_of_residual43`, `twoDegreeFourTheorem_of_residual42`
+  and `mixedHubTheorem_of_residual`, which use Theorem 5.1. The
+  `singleHubTheorem_of_small_residual43`, `twoDegreeFourTheorem_of_small_residual42` and
+  `mixedHubTheorem_of_small_residual` forms use only the restrictions. Every earlier theorem and
+  proposition remains available with an unchanged statement.
 
 The claims themselves are stated exactly in Lean (`SingleHubTheorem`, `TwoDegreeFourTheorem`,
 `MixedHubTheorem`) but are **not proved there**. Lean uses two inputs it does not prove:

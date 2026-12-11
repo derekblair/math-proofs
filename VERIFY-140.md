@@ -4,6 +4,8 @@
 
 > **Part III** (at the end) records a third formalization tranche, math-formalize2-140. It proves order 44 in T in Lean, with certificates that the kernel checks, so T's residual proposition narrows to order 42. The headline verdict is still PARTIAL.
 
+> **Part IV** (at the end) records a fourth formalization tranche, math-formalize3-140. It integrates the preserved WIP and proves order 44 in S in Lean, with kernel-checked certificates, so S's residual proposition narrows to orders 41–43. The headline verdict is still PARTIAL.
+
 **Verdict: PARTIAL (headline).** The pull request makes three claims, S, T and M (§2). Lean states all three exactly, but they are not Lean theorems. Lean proves each claim from two inputs that it does not prove:
 - Part (1) of Ducoffe–Dumitru Theorem 5.1, and for T also part (3): an external computer verification.
 - One finite gap proposition per claim, covering orders 41 to 49. The dossier settles these by written proofs and exact C++17 enumerations. This lane replayed them but did not formalize them.
@@ -2586,3 +2588,283 @@ for c, l in zip(charts, lean_lists):
 print("ALL_SAME" if ok else "MISMATCH")
 sys.exit(0 if ok else 1)
 ```
+
+---
+
+# Part IV: fourth formalization tranche (math-formalize3-140)
+
+**Verdict: PARTIAL (headline).** S, T and M are still not Lean theorems. This tranche integrates the preserved WIP snapshot `6c15c62f3` and proves in Lean the order-44 case of S, which the dossier settles only by enumeration (`single-hub/44.cpp`). With one hub of degree greater than three, all other vertices cubic, a vertex at distance four from the hub, and no C4 or C8, the order is not 44 (`SingleHub44.false_of_44`). The proof follows the dossier's classification into five labelled charts, whose 297 placement-and-degree rows are refuted by certificates that the Lean kernel checks.
+
+So S's residual proposition shrinks from orders 41–44 to orders 41–43 (`SingleHubResidualGap43`). T's residual proposition remains at order 42, and M's at orders 41, 43 and 45. The four restrictions of Ducoffe–Dumitru Theorem 5.1 remain unproved inputs.
+
+| Bar item | Result |
+|---|---|
+| Headline S/T/M unconditional | **Not met.** They are proved from the four restrictions of Theorem 5.1 and the three residual propositions (§IV.1). |
+| Headline and prior hypotheses not weakened | **Met.** All 16 earlier proposition bodies are byte-identical (§IV.3). |
+| Largest proved increment | Order 44 in S (`SingleHub44.false_of_44`), hence order at most 43 (`card_le_43_of_single_hub`), and `SingleHubResidualGap43` implies `SingleHubResidualGap`. |
+| Fresh build, pinned toolchain, empty build directory | **Met.** 294 modules including `Main`, then `+Main`, then the default target: all 296 invocations exit 0, from an empty build directory (§IV.5). |
+| No `sorry`, `admit` or `native_decide` | None in the 70 diameter-four files. All 546 T44/S44 certificate rows use `decide +kernel`, not compiled evaluation (§IV.7). |
+| `#print axioms` | Only `propext`, `Classical.choice` and `Quot.sound`, for all 3,894 constants of the 70 modules (§IV.8). |
+| `leanchecker` replay | All 70 modules pass sequential `replayFromImports`; the negative control fails as intended (§IV.9). |
+| CI | Green on the Lean commit `9e56cdbc7`, push and pull_request. Both logs compile all 70 modules (§IV.11). |
+| Paper PDF | `paper.pdf`: 19 pages, sha256 `36c5e4c8…` (§IV.12). |
+
+**Run details**
+- Lane: math-formalize3-140, on nibbles, 2026-12-10/11. The earlier Claude lane had been stopped by owner order; this tranche used no Claude lane.
+- Start: PR head `803221806a8288db50f4e87c05beec4e58b595b3`; preserved WIP branch `lane/math-verify-140-wip-20261210` at `6c15c62f3894d6a2982e6c7aa6d9286fc7cdb6ca`, already the worktree HEAD and clean.
+- Master remained `07cd3e281292b9e13387a5982d4298a4bdfb8d5c`, an ancestor of the PR head, so no merge was needed. It was checked again by `git ls-remote` before the final receipt.
+- The WIP was validated and pushed to the PR at `6c15c62f3`. Lean commit: **`9e56cdbc7bcf83422054c56f23234bfe25584dff`**, "Prove a single hub at order 44 in Lean with kernel-checked certificates". The receipt, paper and documentation commit follows it and changes no Lean file.
+- Builds ran one at a time. Free disk stayed above 460 GB, well over the 100 GB floor. The PR remains draft and was not merged.
+
+## IV.1 The exact remaining gap
+
+Lean proves, in `Residual.lean`:
+- `singleHubResidualGap_of_43 : SingleHubResidualGap43 → SingleHubResidualGap`
+- `singleHubTheorem_of_small_residual43 : SingleHubSmall → SingleHubResidualGap43 → SingleHubTheorem`
+- `singleHubTheorem_of_residual43 : DucoffeDumitruOrder40 → SingleHubResidualGap43 → SingleHubTheorem`
+
+The old bridges `singleHubGap_of_residual`, `singleHubTheorem_of_small_residual` and `singleHubTheorem_of_residual` remain proved with unchanged statements. The unproved inputs are now:
+
+| Unproved input | Content | Settled outside Lean by |
+|---|---|---|
+| `SingleHubSmall`, `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent`, `MixedHubSmall` | The four restrictions of Theorem 5.1 used by the reductions | Theorem 5.1(1), and for adjacent hubs Theorem 5.1(3) |
+| `SingleHubResidualGap43` | Claim S with a far hub, orders 41–43 | `single-hub/PROOF.md`: the remaining enumerations, including the fixed-C6, order-42, order-43 and order-41 charts |
+| `TwoDegreeFourResidualGap42` | Claim T with nonadjacent hubs, order 42 | `two-degree-four/N42-N44-PROOF.md`: 1,253 search rows |
+| `MixedHubResidualGap` | Claim M, orders 41, 43 and 45 | `mixed-hubs/PROOF.md`, `N43-PROOF.md`, `N41-ENUMERATION.md` |
+
+The order-44 cases in S and T are proved in Lean. Closing the headline still needs the four external restrictions and these three residual propositions; no claim of an unconditional S/T/M theorem is made.
+
+## IV.2 What is new in Lean
+
+All paths below are under `lean/MathProofs/ErdosGyarfas/DiameterFour/`.
+
+| Module | Lines | Content |
+|---|---:|---|
+| `ChartTree.lean` (WIP) | 35 | The common rooted tree, closed labels and layers. |
+| `Climb.lean` (WIP) | 374 | Layer counting and climbing shared by both order-44 proofs. |
+| `RootedTree.lean` (WIP) | 532 | Tree construction, covers, rim neighbours and automorphisms. |
+| `SingleHubTree.lean` (WIP) | 234 | Far trees, hub parity and degree bound, fold labels and chart transfer. |
+| `Completion.lean` | +9 | `degOf_one`, the degree target of one hub. |
+| `SingleHub44.lean` (new) | 60 | **`SingleHub44.false_of_44`**, from the deficit split and the five chart cases. |
+| `SingleHub44/Cases.lean` (new) | 329 | Tree normalization, `unique_horizontal`, hub degrees, chart AB. |
+| `SingleHub44/CaseAC.lean` (new) | 172 | Chart AC. |
+| `SingleHub44/CaseCs.lean` (new) | 171 | Chart Cs. |
+| `SingleHub44/CaseCn.lean` (new) | 171 | Chart Cn. |
+| `SingleHub44/CaseF.lean` (new) | 186 | Same-parent C4, complementary-parent C8 and chart F. |
+| `SingleHub44/CaseFolds.lean` (new) | 98 | At most two parents per fold; the two-fold classification. |
+| `SingleHub44/Charts.lean` (WIP) | 103 | The five charts AB, AC, Cs, Cn and F. |
+| `SingleHub44/Chart*/Rows*.lean` and `Chart*/All.lean` (WIP, 20 modules) | 2,494 | The 297 generated certificates and their five assembly theorems. |
+| `Statements.lean` | 198 | Adds `SingleHubResidualGap43`; the 16 earlier definitions are unchanged. |
+| `Residual.lean` | 221 | Adds `card_le_43_of_single_hub`, the residual-43 bridge and the two headline implications. |
+
+The order-44 deficit split is `horiz₃ + b₄ = 2`. One horizontal edge normalizes to AB, AC, Cs or Cn; otherwise two folds normalize to F. The two folds cannot have the same parent pair (C4) or complementary pairs (C8), so they share exactly one parent. The hub lies on the rim of branch C and has odd degree 5, 7, …, 21 by handshaking and `1 + 2D ≤ 44`.
+
+## IV.3 Statement fidelity
+
+A script extracted each earlier proposition from `def` through its following blank line at `803221806` and at the Lean commit. All 16 comparisons returned `same=True`: the three headline claims, the two Ducoffe–Dumitru propositions, the four restrictions, the three original gaps, the three original residuals, and `TwoDegreeFourResidualGap42`. No old proposition or bridge was weakened.
+
+The new proposition, verbatim:
+
+```text
+def MathProofs.ErdosGyarfas.DiameterFour.SingleHubResidualGap43.{u} : Prop :=
+∀ (V : Type u) [inst : Fintype V] (G : SimpleGraph V) [inst_1 : DecidableRel G.Adj] (h : V),
+  DiamLE G 4 →
+    3 < G.degree h →
+      (∀ (v : V), v ≠ h → G.degree v = 3) →
+        (∃ x, G.dist h x = 4) → 41 ≤ Fintype.card V → Fintype.card V ≤ 43 → HasCycleOfLength G 4 ∨ HasCycleOfLength G 8
+```
+
+The main new theorem:
+
+```text
+@SingleHub44.false_of_44 : ∀ {V : Type u_1} [inst : Fintype V] {G : SimpleGraph V} [inst_1 : DecidableRel G.Adj]
+  {h : V},
+  DiamLE G 4 →
+    3 < G.degree h →
+      (∀ (v : V), v ≠ h → G.degree v = 3) →
+        ¬HasCycleOfLength G 4 → ¬HasCycleOfLength G 8 → (∃ x, G.dist h x = 4) → Fintype.card V = 44 → False
+```
+
+The audit's three examples type-check with exactly the bridge types of §IV.1. The transcription of Theorem 5.1 was not changed, so Part II's verbatim check against `main_3.tex` still applies.
+
+## IV.4 Certificates and reproduction
+
+The generator is now `research/eg-diameter-four-hubs/lean-certificate/certgen.cpp`, generalized from the two-hub generator to both profiles. Its sha256 is `c7c8577a356701dcddb3de9454dc2556964d34c8532460199b28faefa564ae31`. The common README records the commands and counts.
+
+```sh
+c++ -O2 -std=c++17 -Wall -Wextra research/eg-diameter-four-hubs/lean-certificate/certgen.cpp -o certgen
+for c in A B1h B1s B2s B2c; do ./certgen $c out/Chart$c 24 4000 32; done
+for c in AB AC Cs Cn F; do ./certgen S44-$c out/Chart$c 24 4000 32; done
+```
+
+The compile exits 0 with no warnings. Every generated module is byte-identical to the committed module (recursive `diff`, exit 0 for all 10 chart families). A separate Lean `#eval` comparison of all 10 chart edge lists against the generator's `PRINT_E` copies prints `ALL_SAME`, exit 0.
+
+| Profile | Charts | Rows | Certificate nodes |
+|---|---|---:|---:|
+| Two degree-four hubs | A, B1h, B1s, B2s, B2c | 249 | 61,743 |
+| Single hub | AB, AC, Cs, Cn, F | 297 | 56,389 |
+| **Total** | 10 | **546** | **118,132** |
+
+The single-hub chart totals are AB 72/9,752, AC 63/6,741, Cs 54/10,534, Cn 54/17,390 and F 54/11,972 (rows/nodes). These are exactly the 297 rows of `single-hub/44.cpp`. Every row in both profiles uses `check_sound (R := []) refuted_nil`; no certificate contains `hole`.
+
+The dossier's unchanged replay also passes:
+
+```sh
+env LEAN=~/.elan/toolchains/leanprover--lean4---v4.27.0/bin/lean CXX=g++ \
+  bash research/eg-diameter-four-hubs/replay.sh
+```
+
+It exits 0. Every source hash and enumeration output reports `OK`.
+
+## IV.5 Fresh build (pinned toolchain, empty build directory)
+
+The tree is a `git archive` export of `lean/` at `9e56cdbc7`, in `/tmp/math140-verify/fresh/lean`. All 402 tracked files are blob-identical to the commit (0 hash mismatches). The dependency packages were copied into `.lake/packages` at the revisions pinned in `lean/lake-manifest.json` and used as prebuilt; Mathlib was not rebuilt. `.lake/build` was absent at the start. The toolchain is `leanprover/lean4:v4.35.0`.
+
+The procedure was:
+
+```sh
+cd /tmp/math140-verify/fresh/lean
+while read -r m; do lake build "+$m" || exit 1; done < /tmp/math140-verify/main-deps-order.txt
+lake build +Main
+lake build
+```
+
+The dependency order contains 294 modules including `Main`, 70 of them diameter-four modules. **All 296 invocations exited 0** (2026-12-11T07:59:36Z → 08:29:49Z; summed wall time 1,810.82 s). The peak resident set was 12,254,660 KB. The final summary is:
+
+```text
+ALL_EXIT=0 INVOCATIONS=296 end 2026-12-11T08:29:49Z
+```
+
+The default target ends with:
+
+```text
+✔ [18666/18666] Built mathproofs:exe (3.3s)
+Build completed successfully (18666 jobs).
+```
+
+## IV.6 Warnings as errors
+
+Every one of the 70 diameter-four files was elaborated again in the fresh tree:
+
+```sh
+cd /tmp/math140-verify/fresh/lean
+lake env lean -DwarningAsError=true <file>
+```
+
+**All 70 exited 0**, with no output. The final line is `ALL_WARNINGS_AS_ERRORS_EXIT=0 FILES=70`. The general module-system hints and pre-existing warnings elsewhere in the repository are not errors in this check; every diameter-four file itself is warning-free.
+
+## IV.7 Forbidden-token scan
+
+On the 70 files in the fresh export:
+
+```sh
+grep -nwE "sorry|admit|native_decide|axiom|implemented_by|extern|unsafe|opaque|partial|elab|syntax|run_cmd|initialize|debug" <70 files>
+grep -nE "sorryAx|ofReduceBool|skipKernelTC|set_option|Lean\.Elab|Lean\.Meta|@\[" <70 files>
+```
+
+Both outputs are empty (no matches). There is no `sorry`, `admit`, `native_decide`, `sorryAx`, `Lean.ofReduceBool`, `set_option`, `axiom`, `opaque`, `unsafe` or `partial` declaration. The certificate rows and finite tree normalizations use `decide +kernel`; plain `decide` checks small finite facts. No compiled evaluation or extra trust mechanism is used.
+
+## IV.8 `#print axioms` and the constant sweep
+
+`AxiomAudit.lean` imports the umbrella and checks the three residual-43 bridges by examples. It exits 0. The main outputs are:
+
+```text
+'MathProofs.ErdosGyarfas.DiameterFour.SingleHub44.false_of_44' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.card_le_43_of_single_hub' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.singleHubResidualGap_of_43' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.singleHubTheorem_of_small_residual43' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathProofs.ErdosGyarfas.DiameterFour.singleHubTheorem_of_residual43' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+```
+
+All five chart assembly theorems have the same three-axiom output. The sweep walks every constant of all 70 modules and calls `Lean.collectAxioms`:
+
+```text
+total constants swept: 3894; axiom union = [Quot.sound, Classical.choice, propext]; non-standard = 0
+```
+
+There are no nonstandard axioms, no `sorryAx`, no `Lean.ofReduceBool`, no `axiom` or `opaque` declarations, and no `unsafe` or `partial` definitions.
+
+## IV.9 `leanchecker` replay
+
+`CheckAll.lean` imports the toolchain's `LeanChecker` and calls its own `replayFromImports` on exactly the 70 named modules, sequentially. It was run under a 12 GiB memory cap:
+
+```sh
+cd /tmp/math140-verify/fresh/lean
+systemd-run --user --scope -q -p MemoryMax=12G -p MemorySwapMax=0 /usr/bin/time -f 'WALL=%e RSS_KB=%M' \
+  timeout 1800 lake env lean /tmp/math140-verify/CheckAll.lean
+```
+
+It exits 0, with `WALL=84.19 RSS_KB=2627240`. Every line from `replayed MathProofs.ErdosGyarfas.DiameterFour.Basic: ok` through the following is present:
+
+```text
+replayed MathProofs.ErdosGyarfas.DiameterFour.SingleHub44.CaseFolds: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.SingleHub44: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour.Residual: ok
+replayed MathProofs.ErdosGyarfas.DiameterFour: ok
+```
+
+`CheckMissing.lean`, which names `MathProofs.ErdosGyarfas.DiameterFour.DoesNotExist`, exits 1 as intended:
+
+```text
+error: object file '…/DiameterFour/DoesNotExist.olean' of module MathProofs.ErdosGyarfas.DiameterFour.DoesNotExist does not exist
+```
+
+## IV.10 Commands
+
+| Step | Command | Exit |
+|---|---|---:|
+| Worktree build | `lake build MathProofs.ErdosGyarfas.DiameterFour` | 0 (1347 jobs) |
+| Generator build | `c++ -O2 -std=c++17 -Wall -Wextra …/certgen.cpp` | 0, no warnings |
+| Generator regeneration | the 10 commands of §IV.4, then recursive `diff` | 0 for all 10 and all comparisons |
+| Chart edge comparison | Lean `#eval` plus the comparison script | 0 (`ALL_SAME`) |
+| Fresh export and hash check | `git archive HEAD lean`, 402 blob comparisons | 0 mismatches |
+| Fresh sequential build | `/tmp/math140-verify/fresh_seq_build.sh` | 0 for all 296 invocations |
+| Warnings as errors | `/tmp/math140-verify/warnings.sh` | 0 for all 70 files |
+| Forbidden tokens | the two scans of §IV.7 | no matches |
+| Axiom audit | `lake env lean /tmp/math140-verify/AxiomAudit.lean` | 0 |
+| Exact kernel replay | the command of §IV.9 | 0 for all 70 modules |
+| Replay negative control | `lake env lean /tmp/math140-verify/CheckMissing.lean` | 1, as intended |
+| Dossier replay | the command of §IV.4 | 0 |
+| Paper | the command of §IV.12, twice into fresh directories | 0; PDFs byte-identical |
+
+## IV.11 CI
+
+The workflow is "Lean Action CI", as in §13.
+
+| Head | Event | Run | Result | Created → updated (UTC) |
+|---|---|---|---|---|
+| `9e56cdbc7` (Lean) | push | 48739829363 | success | 2026-12-11 07:51:49 → 08:12:57 |
+| `9e56cdbc7` | pull_request | 48739835120 | success | 2026-12-11 07:51:51 → 08:11:49 |
+
+Both logs contain 70 `Built MathProofs.ErdosGyarfas.DiameterFour…` module lines (and 70 corresponding object lines), including `SingleHub44.CaseFolds` and `SingleHub44.ChartF.Rows02`. Both end with `Build completed successfully (18666 jobs)`, the fresh build's job count. The receipt/documentation commit's CI is reported with the lane's final status.
+
+## IV.12 Paper
+
+The preprint keeps its folder, title and three files. It adds a single-hub order-44 section with the deficit split, the five charts, all 297 rows and the order-43 corollary. Its status table, residual definitions, reduction, module inventory and final gap now say S at orders 41–43, T at order 42 and M at orders 41, 43 and 45. `CONTENTS.md`, the preprint README and `lean/docs/erdos-gyarfas-diameter-four-hubs.md` match.
+
+The PDF was built offline with Tectonic 0.17.0:
+
+```sh
+cd preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026
+SOURCE_DATE_EPOCH=1796860800 <tectonic> --only-cached --untrusted --keep-logs --outdir <dir> paper.tex
+```
+
+The captured output contains no warnings: no overfull or underfull box, and no undefined reference or citation. Two builds into fresh directories gave byte-identical PDFs. The final file has **19 pages**, made by `xdvipdfmx`, sha256 **`36c5e4c87ee9d081fa6efafb8859c10c3b753057f0f6f7b3b0404febfef6a0b2`**. All 20 fonts are embedded Latin Modern Type 1C subsets. Every page was rendered at 70 dpi and inspected; the crowded module-table rows were split and rebuilt before the final inspection.
+
+The paper states S, T and M as Lean propositions and says explicitly that they are not proved. It names the four external restrictions and the three residual propositions. It makes no general-conjecture or priority claim.
+
+## IV.13 Files and remaining observations
+
+The Lean commit adds six case-analysis modules and changes seven other Lean files, for 13 changed files (1,297 insertions, 51 deletions). Together with the integrated WIP, the branch adds the shared tree infrastructure and the 20 single-hub certificate modules. The generator README is updated for both profiles.
+
+The remaining mathematical gaps are strictly smaller than at the start: S needs only orders 41–43 rather than 41–44; T needs only 42; M is unchanged at 41, 43 and 45. The four Theorem-5.1 restrictions are untouched. No attempt is made to hide those gaps behind the new certificates or to treat the dossier's remaining C++ searches as Lean proofs.
