@@ -34,3 +34,10 @@ Semantic Scholar also lists the h_3(4)=71 manuscript as citing Dębski–Śleszy
 
 ## Consequence for our claim
 If T_STABILITY is correct, ω(L(G)^3) ≤ (3/2 − 10⁻⁴⁴)Δ³ for Δ ≥ Δ₀ would be the first improvement of the 3/2 constant at t=3 that we can find. It is tiny. The interval it leaves, [253/225, 3/2 − 10⁻⁴⁴], is still essentially the whole gap. Status: independently AI-verified, not peer reviewed.
+
+## Addendum 10 Dec 2026: missed prior art (Asaka-Astronage/erdos-934-786)
+The December search above stated that (3/2)Δ^t is still the best known upper bound for t ≥ 3. **That statement is withdrawn.** A GitHub code search (found after the #311 miss) turned up
+https://github.com/Asaka-Astronage/erdos-934-786 (created 2026-11-28, last pushed 2026-12-03; checked 2026-12-10), which claims
+h_t(d) ≤ 1 + (3/2 − 2^−(t−1)/57)·d^t for t ≥ 3 (erdos-934-upper-bounds/LEADING-COEFFICIENT.md; working proof in leading-coefficient-proof.md; limsup h_3(d)/d³ ≤ 341/228).
+The repository describes this as an AI-assisted working proof awaiting independent review and Lean formalization. It is unreviewed prior art for h_t.
+Euler's read (project board) is that the argument does not extend as written to t-strong cliques (all-roots correlation step), so the ω(L(G)^t) constant of this dossier is not superseded; that read is unreviewed. The dossier now claims partial progress on the clique version only and makes no h_t claim.
