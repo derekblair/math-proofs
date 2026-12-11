@@ -44,15 +44,15 @@ size $n$. Following Tian, $|\F|\ge 4n-2$. Assuming the empty-set-free height-fiv
 and $4n+4$. Assuming also the twelve-element case of Frankl's conjecture
 (Vu\v{c}kovi\'c--\v{Z}ivkovi\'c), we exclude four of the six cases into which the value
 $|\F|=4n+6$ splits, and three of the six cases of $|\F|=4n+8$. Assuming also Vaughan's theorem
-on three-element members with a common point, we exclude a fourth case of $|\F|=4n+8$. With the
-four remaining cases as explicit hypotheses, the bound $|\F|\ge 4n+10$ claimed in pull
-request~\#138 of the math-proofs repository follows. All of this is proved in Lean~4 with
-Mathlib, using only the standard axioms. The three published theorems enter as explicit
-hypotheses: the height-five theorem only to give $n\ge 8$, the twelve-element theorem only to
-give $n\ge 13$, and Vaughan's theorem only in one case of the sixth band. The proofs do not use
-the computer censuses of the pull request. The four remaining cases are argued in the pull
-request, on paper and with exact computer checks; they are neither formalized nor claimed
-here.
+on three-element members with a common point, we exclude a fifth case of $|\F|=4n+6$ and two
+more cases of $|\F|=4n+8$. With the one remaining case of each value as an explicit hypothesis,
+the bound $|\F|\ge 4n+10$ claimed in pull request~\#138 of the math-proofs repository follows.
+All of this is proved in Lean~4 with Mathlib, using only the standard axioms. The three
+published theorems enter as explicit hypotheses: the height-five theorem only to give $n\ge 8$,
+the twelve-element theorem only to give $n\ge 13$, and Vaughan's theorem only in three cases of
+the last two values. The proofs do not use the computer censuses of the pull request. The two
+remaining cases are argued in the pull request, on paper and with exact computer checks; they
+are neither formalized nor claimed here.
 \end{abstract}
 
 \section{Introduction and status of the claims}\label{sec:intro}
@@ -72,7 +72,7 @@ Tian's argument gives $t\ge 2n-1$ for a minimum counterexample. The pull request
 six values $t=2n-1,\dots,2n+4$ and so claims $|\F|\ge 4n+10$. This note records which part
 of that claim is established, at which scope. Table~\ref{tab:status} summarizes.
 
-\begin{table}[!ht]
+\begin{table}[!htbp]
 \centering
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\linewidth}>{\raggedright\arraybackslash}p{0.5\linewidth}@{}}
 \toprule
@@ -92,15 +92,24 @@ twelve-element theorems and \lean{FifthBandRest}, two cases of the band $|\F|=4n
 Theorem~\ref{thm:sixth}: $|\F|\ne 4n+8$ if every critical pair has $N_{11}+N_{00}\le 2n$ &
 Proved in Lean for $n\ge 13$, assuming that no point lies in three three-element members, as
 Vaughan's theorem gives (\lean{IsMinimum.card\_ne\_four\_mul\_add\_eight\_of\_triples}). \\
-Theorem~\ref{thm:reduction}: the four remaining cases imply $|\F|\ge 4n+10$ & Proved in Lean,
-with the height-five, twelve-element and Vaughan theorems, \lean{BandRest}~3 and
-\lean{BandRest}~4 as hypotheses (\lean{FranklHeightSix.headline\_of\_bandRest}). \\
+Theorem~\ref{thm:oneone}: a critical pair of $|\F|=4n+6$ or $4n+8$ with $N_{11}\le n$ has
+$N_{11}+N_{00}\le 2n$ & Proved in Lean for $n\ge 13$, assuming that no point lies in three
+three-element members (\lean{CriticalPair.card\_add\_le\_of\_le}). \\
+Theorem~\ref{thm:reduction}: the four cases of \lean{BandRest}~3 and~4 imply $|\F|\ge 4n+10$ &
+Proved in Lean, with the height-five, twelve-element and Vaughan theorems,
+\lean{BandRest}~3 and \lean{BandRest}~4 as hypotheses
+(\lean{FranklHeightSix.headline\_of\_bandRest}). \\
+Theorem~\ref{thm:headline-two}: the two remaining cases imply $|\F|\ge 4n+10$ & Proved in Lean,
+with the height-five, twelve-element and Vaughan theorems, \lean{AtMostOneExtra}~3 and
+\lean{AtMostOneExtra}~4 as hypotheses (\lean{FranklHeightSix.headline\_of\_atMostOneExtra}).
+Given the twelve-element and Vaughan theorems, \lean{AtMostOneExtra}~$k$ is equivalent to
+\lean{BandRest}~$k$ for $k=3,4$ (Proposition~\ref{prop:equiv}). \\
 Proposition~\ref{prop:reduction}: the five cases left without Vaughan's theorem imply
 $|\F|\ge 4n+10$ & Proved in Lean, with the height-five and twelve-element theorems,
 \lean{FifthBandRest} and \lean{SixthBandRest} as hypotheses
 (\lean{FranklHeightSix.headline\_of\_bandRests}). \\
 $|\F|\ge 4n+10$ (the pull request's headline) & Stated exactly in Lean
-(\lean{FranklHeightSix.Headline}), not proved. The four remaining cases are argued in the pull
+(\lean{FranklHeightSix.Headline}), not proved. The two remaining cases are argued in the pull
 request, on paper and with exact computer checks (Section~\ref{sec:other}); they are not
 claimed here. \\
 \bottomrule
@@ -110,19 +119,21 @@ claimed here. \\
 \end{table}
 
 The Lean development is \path{lean/MathProofs/FranklHeightSix/} in the repository, at commit
-\lean{3c54fcf84}. Section~\ref{sec:verify} records the build. The written proofs below
+\lean{0660d9d3b}. Section~\ref{sec:verify} records the build. The written proofs below
 follow the Lean proofs step by step and give the Lean name of each step. They adapt Tian's
 Section~2 and the dossier's \path{EXCLUDE-FLOOR.md}, \path{EXCLUDE-NEXT.md},
 \path{EXCLUDE-S3.md}, \path{s4/EXCLUDE-S4.md} and \path{s5/EXCLUDE-S5.md}. Departures from the
 pull request's text are noted where they occur. The partner coordinate is chosen by
 minimality, not by the height-five theorem. The cross-complement bound is proved in a general
 form (Lemma~\ref{lem:principal}). The bands are treated uniformly (Section~\ref{sec:bands}).
-Outside one case, two weight bounds replace Vaughan's theorem: the top of the family avoiding
+Outside three cases, two weight bounds replace Vaughan's theorem: the top of the family avoiding
 both coordinates (the first two bounds of Lemma~\ref{lem:lowfinish}) and the trace weight
 (Lemma~\ref{lem:incidence}).
 Remarks~\ref{rem:regular}, \ref{rem:next} and~\ref{rem:s3} list the departures. In the sixth
-band's case $(p,q)=(1,0)$ the proof uses Vaughan's theorem, as the pull request does
-(Section~\ref{sec:sixth}).
+band's case $(p,q)=(1,0)$ and in the case $(1,1)$ of the last two bands the proof uses Vaughan's
+theorem, as the pull request does (Sections~\ref{sec:sixth} and~\ref{sec:oneone}). In the case
+$(1,1)$ the top of the family avoiding both coordinates replaces the pull request's
+disjoint-support bound and its computer check (Remark~\ref{rem:oneone}).
 
 \section{Definitions}\label{sec:defs}
 
@@ -524,7 +535,7 @@ $n\ge 8$ (Lemma~\ref{lem:small}).
 
 \section{The band setting}\label{sec:bands}
 
-In this section and the next four, $|\F|=4n+2k$ with $1\le k\le 4$, that is, $t=2n+k$, and
+In this section and the next five, $|\F|=4n+2k$ with $1\le k\le 4$, that is, $t=2n+k$, and
 $n\ge 8$. The values $k=1,2,3,4$ are the third to sixth size bands. Take $x$ critical and $y$
 as in Lemma~\ref{lem:partner}, and call $(x,y)$ a \emph{critical pair} (\lean{CriticalPair}).
 For $z\in U$ let $f_{ij}(z)$ be the number of members of $\F_{ij}$ containing $z$, and let $a_z$
@@ -685,7 +696,10 @@ It remains to treat $(p,q)=(1,0)$, that is, $(N_{11},N_{10},N_{01},N_{00})=(n,n+
 $\F_{11}=\Sfam\cup\{E\}$, when $b=|B|\ge 3$ for $B=U\setminus E$ (\lean{Exceptional}). Since
 $x,y\in E$, $b\le n-2$. Let $R=n+k-1$. Let $\Rc_{10}$, $\Rc_{01}$ and $\Dc$ be the members of
 $\F_{10}$, $\F_{01}$ and $\F_{00}$ inside $E$, with sizes $u$, $v$ and $d$, and let
-$W_E=\sum_{z\in E}f_{00}(z)$. (In Lean, $W_E$ and $W$ are \lean{W} and \lean{Wt}.)
+$W_E=\sum_{z\in E}f_{00}(z)$. (In Lean, $W_E$ and $W$ are \lean{W} and \lean{Wt}.) The facts
+of this subsection that do not depend on the cell sizes are stated in Lean for
+\lean{ExceptionalPair}, of which \lean{Exceptional} is the case $(1,0)$; Section~\ref{sec:oneone}
+uses them in the case $(1,1)$.
 
 \begin{lemma}[Rectangle; \lean{ssubset\_avoidTop}, \lean{union\_eq},
 \lean{pair\_le\_two\_of\_not}]\label{lem:rect}
@@ -801,7 +815,8 @@ $g_2=|G\cap Q_Y|$, and $g_1+g_2\le|E\cap G|$. If $g_1=g_2=0$, then $u+v\le n+k$
 2(n+k)$, so $6(u+v)\le 7(n+k)$ (\lean{proj\_sum\_le}).
 \end{proof}
 
-\begin{lemma}[Attached or atomic; \lean{card\_le\_side}, \lean{Exceptional.split}]\label{lem:split}
+\begin{lemma}[Attached or atomic; \lean{card\_le\_side},
+\lean{ExceptionalPair.split}]\label{lem:split}
 Either $u+v+b\le n$ and $d\le 1$, or $U\setminus C_a=\{a\}$ for every $a\in B$.
 \end{lemma}
 
@@ -1081,19 +1096,273 @@ and Theorem~\ref{thm:sixth-exc} exclude the case.
 
 In the cases $(0,1)$ and $(0,2)$ the pull request's argument for this band
 (\path{s5/EXCLUDE-S5.md}) uses Vaughan's theorem; here it is not needed
-(Remark~\ref{rem:regular}). The cases $(1,1)$ and $(2,0)$ remain open.
+(Remark~\ref{rem:regular}). The case $(1,1)$ is excluded in Section~\ref{sec:oneone}, for this
+band and the fifth; the case $(2,0)$ remains open.
+
+\section{The case $(1,1)$ of the fifth and sixth bands}\label{sec:oneone}
+
+In this section $k\in\{3,4\}$, $n\ge 13$, every point lies in at most two three-element members
+of $\F$, and $(p,q)=(1,1)$, that is,
+\[
+(N_{11},N_{10},N_{01},N_{00})=(n,\;n+k,\;n+k-1,\;n+1),
+\]
+with $\F_{11}=\Sfam\cup\{E\}$ (Lemma~\ref{lem:cells}). The pull request treats this case in
+\path{s4/ONE-EXCEPTION.md} and \path{s5/S5-ONE-EXCEPTION.md}, where it is the case $q=1$. Let
+$B$, $b$, $R=n+k-1$, $\Rc_{10}$, $\Rc_{01}$, $\Dc$, $u$, $v$, $d$ and $W_E$ be as in
+Section~\ref{sec:exceptional}, and let $w_D=\sum_{G\in\Dc}|G|$. The top $T_{00}$ is a member of
+$\F_{00}$, since $\F_{00}$ is union-closed. Write $o=|E\cap T_{00}|$ and
+$h_0=|T_{00}\setminus E|$, so that $m=o+h_0$. In Lean the subcase $b\ge 3$ is \lean{OneOne},
+which extends \lean{ExceptionalPair} by the cell sizes. Let $\Pc=\F_{10}\setminus\{C_y\}$, of
+size $R$, like $\F_{01}$.
+
+\begin{lemma}[First trim; \lean{OneOne.point}, \lean{BandPair.one\_one\_small}]\label{lem:oo-point}
+Where $f_{00}(z)>0$,
+\[
+f_{00}(z)+R\le 1+[z\notin E]+a'_z+b_z,
+\]
+with $a'_z$ counted in $\Pc$ and $b_z$ in $\F_{01}$. In particular $b\ge 3$.
+\end{lemma}
+
+\begin{proof}
+With $f_{11}=f_\Sfam+[z\in E]$ and $N_{10}+N_{01}=2n+2k-1$, Lemma~\ref{lem:point} reads
+$f_{00}(z)+R\le 1+[z\notin E]+a_z+b_z$, and deleting $C_y$ changes no $a_z$ where $f_{00}(z)>0$
+(Lemma~\ref{lem:trim}). In Lean this is \lean{OneOne.point} when $b\ge 3$; for $b\le 2$,
+\lean{BandPair.one\_one\_small} derives it from \lean{BandPair.point\_miss}. Suppose $b\le 2$.
+The union of a pair $X\in\Pc$, $Y\in\F_{01}$ lies in
+$\F_{11}$. It is $E$, which misses $b\le 2$ points, or a staircase member, which misses at most two
+(Corollary~\ref{cor:cross}). Lemma~\ref{lem:avgpairs} with $V=T_{00}$, $r=R$,
+$e(z)=1+[z\notin E]$ and $c=2$ gives $W\le 2R+m+h_0\le 2R+m+2$, as $f_{00}$ vanishes off
+$T_{00}$. But $W\ge 3N_{00}+m-3=3n+m$ (Lemma~\ref{lem:lowfinish}). Hence $n\le 2k\le 8$.
+\end{proof}
+
+From now on $b\ge 3$. Lemma~\ref{lem:rect} then holds as stated, since its proof uses only
+$\F_{11}=\Sfam\cup\{E\}$, $N_{11}=n$ and $b\ge 3$.
+
+\begin{lemma}[\lean{OneOne.avg\_one}, \lean{OneOne.exists\_inside}]\label{lem:oo-inside}
+Let $u'$ be the number of members of $\Pc$ inside $E$. Then
+\[
+RW+2u'v\le h_0u'v+2R^2+R(o+2h_0).
+\]
+Some member $X_0$ of $\F_{10}$ lies inside $E$.
+\end{lemma}
+
+\begin{proof}
+Of the pairs in $\Pc\times\F_{01}$, the $u'v$ pairs inside $E$ have union $E$ and leave the
+$h_0$ points of $T_{00}\setminus E$ uncovered in $T_{00}$, and the others leave at most two
+(Lemma~\ref{lem:rect}). Apply Lemma~\ref{lem:avgpairs} with $V=T_{00}$, $r=R$ and
+$e(z)=1+[z\notin E]$, using Lemma~\ref{lem:oo-point}. If no member of $\F_{10}$ lay inside $E$,
+then $u'=0$ and $W\le 2R+m+h_0$. The third bound of Lemma~\ref{lem:lowfinish}, with $N_{00}=n+1$,
+gives $12n+m\le 3W$. So $12n\le 6R+2m+3h_0\le 6(n+k-1)+5(n-2)$, as $h_0\le m\le n-2$, that is,
+$n\le 6k-16\le 8$.
+\end{proof}
+
+From now on $X_0$ is such a member. The proofs in Section~\ref{sec:exceptional} that use $X_0$
+carry over as follows.
+
+\begin{lemma}[Shared facts; \lean{ExceptionalPair.split}, \lean{heightLE\_D00\_two},
+\lean{principal\_le\_two}, \lean{incidence\_total}]\label{lem:oo-shared}
+\leavevmode
+\begin{enumerate}
+\item $\Dc$ has height at most two, $d+b+1\le n$, $w_D\ge 3d$, and $w_D\ge(d-1)^2$ if $d\ge 1$.
+Moreover
+$C_y\not\subseteq E$, $C_x\not\subseteq E$ and $T_{00}\not\subseteq E$.
+\item $|U\setminus C_a|\le 2$ for every $a\in B$. Let $T$ be the number of members of
+$\F_{10}\cup\F_{01}\cup\F_{00}$ not inside $E$. Then $T+u+v+d=n+2(R+1)$ and $(b-2)T\le b(R+3)$.
+\item Either $u+v+b\le n$ and $d\le 1$, or $(b-1)T\le b(R+3)$,
+$W\ge W_E+(b-1)(n+1-d)$ and $b\le h_0+1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The proofs of Lemmas~\ref{lem:below}, \ref{lem:incidence} and~\ref{lem:split} use the cell sizes
+only through $N_{11}=n$, through $T$ and through the number $N_{00}-d=n+1-d$ of members of
+$\F_{00}$ not inside $E$. (1) is Lemma~\ref{lem:below}(1) and~(2) (\lean{card\_D00\_le}), with
+$w_D\ge 3d$ from Lemma~\ref{lem:small}. If $C_y$, $C_x$ or $T_{00}$ lay inside $E$, then every
+member of $\F_{00}$ would, and $d=n+1$, against $d+b+1\le n$ (\lean{not\_cy\_subset\_of\_lt},
+\lean{not\_cx\_subset\_of\_lt}). (2) is Lemma~\ref{lem:incidence} with $\kappa=2$, and
+$T=(R+1-u)+(R-v)+(n+1-d)$. (3) is Lemma~\ref{lem:split}, with Lemma~\ref{lem:incidence} for
+$\kappa=1$ in the second alternative (\lean{trace}, \lean{trace\_weight}): there the $n+1-d$
+members of $\F_{00}$ not inside $E$ contribute at least $b-1$ each to $W-W_E$, and the top,
+which is one of them, contains at least $b-1$ points of $B$, all in $T_{00}\setminus E$.
+\end{proof}
+
+\begin{lemma}[Second trim; \lean{OneOne.point\_two}, \lean{OneOne.avg\_two}]\label{lem:oo-second}
+Delete also $X_0$ from $\Pc$ and $C_x$ from $\F_{01}$, leaving $\Pc\setminus\{X_0\}$ and
+$\Qc=\F_{01}\setminus\{C_x\}$, with $R-1$ members each. Then
+\begin{align*}
+(R-1)W+2(u-1)v&\le h_0(u-1)v+2(R-1)^2+(R-1)(o+2h_0),\\
+(R-1)W_E+2(u-1)v&\le 2(R-1)^2+(R-1)o.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Where $f_{00}(z)>0$, deleting $X_0$ lowers $a'_z$ by at most one, and deleting $C_x$ does not
+change $b_z$ (Lemma~\ref{lem:trim}). So Lemma~\ref{lem:oo-point} gives $f_{00}(z)+R-1\le
+1+[z\notin E]+a''_z+b''_z$, with the counts taken in the two trimmed families. By
+Lemma~\ref{lem:oo-shared}(1), $u-1$ members of $\Pc\setminus\{X_0\}$ and $v$ members of $\Qc$
+lie inside $E$. Apply Lemma~\ref{lem:avgpairs} with $r=R-1$ and $e(z)=1+[z\notin E]$, as in
+Lemma~\ref{lem:oo-inside}, once with $V=T_{00}$ and once with $V=E\cap T_{00}$. On $E\cap T_{00}$
+the pairs inside $E$ leave no point uncovered, $e=1$, and $\sum_{z\in E\cap
+T_{00}}f_{00}(z)=W_E$.
+\end{proof}
+
+\begin{remark}\label{rem:oneone}
+The pull request's second trim (\path{s4/ONE-EXCEPTION.md}, ``A second trimming test for q=1'')
+averages over the same sets as Lemma~\ref{lem:oo-second}, with the error term
+$[z\in B]+[z\notin A]$, where $A$ is the deleted rectangle row. It counts at most $b$ points of
+$T_{00}$ in $B$. The points of $T_{00}$ outside $B$ that miss $A$ lie in the union of the
+complements of the rows on $A$'s side, which the dossier uses in place of the rows' varying
+support. The two sides' unions are disjoint, so this
+union has at most $P=n-b-2-\lceil\log_2 v\rceil$ points. This gives
+$W\le 2R'+2b+P+(b-2)(u-1)v/R'$ and $W_E\le 2R'+P-2(u-1)v/R'$ (there $W_{\mathrm{out}}$), with
+$R'=R-1$. Lemma~\ref{lem:oo-second} instead counts the top's points exactly, $h_0$ in $B$ and
+$o$ in $E$, and bounds $[z\notin A]$ by one. So it has the same form, with $h_0\le b$ in place of
+$b$ and the top's trace $o$ in place of $P$. For the sixth band,
+\path{s5/S5-ONE-EXCEPTION.md} also uses the top: it
+sharpens $2b+P$ to $2h_0+\min(P,o)$ and counts $o$ towards $W_E$. Here the bound with $o$ alone
+suffices. The top is a member of $\F_{00}$ not inside $E$ that meets $E$ in $o$ points, so $o$
+counts towards $W_E$ (Lemma~\ref{lem:oo-trace}), and the two occurrences cancel
+(Lemma~\ref{lem:oo-key}). No support bound is needed. The pull request checks the resulting
+integer conditions by computer for $13\le n\le 63$ (\path{s4/S4Arithmetic.lean},
+\path{s5/S5Arithmetic.lean}) and argues larger $n$ separately. Theorem~\ref{thm:oo-exc} treats
+every $n\ge 13$ by one argument.
+\end{remark}
+
+\begin{lemma}[Trace on $E$; \lean{wout\_ge\_top}, \lean{OneOne.quota}, \lean{proj\_quota\_zero},
+\lean{proj\_quota\_one}]\label{lem:oo-trace}
+Let $S=u+v$. Then $W_E\ge w_D+o$. If $2S>2R+1$, then $W_E\ge w_D+o+(n-d)$, and if
+$6S>7R+4$, then $W_E\ge w_D+o+2(n-d)$.
+\end{lemma}
+
+\begin{proof}
+$W_E=w_D+\sum_{G\in\F_{00}\setminus\Dc}|E\cap G|$ (\lean{wout\_split}). The top contributes $o$,
+and each of the other $n-d$ members of $\F_{00}$ not inside $E$ contributes $|E\cap G|$. For
+such $G$, the projection of Lemma~\ref{lem:proj}, now with $|\F_{10}\setminus\Rc_{10}|=R+1-u$
+and $|\F_{01}\setminus\Rc_{01}|=R-v$, gives $u\le(R+1-u)2^{g_1}$ and $v\le(R-v)2^{g_2}$ with
+$g_1+g_2\le|E\cap G|$. If $g_1=g_2=0$, then $2u\le R+1$ and $2v\le R$, so $2S\le 2R+1$. If
+$g_1+g_2\le 1$, then $6S\le 7R+4$: for $g_1=g_2=0$ by $2S\le 2R+1$; for $g_1=1$, $3u\le 2R+2$
+and $2v\le R$; for $g_2=1$, $2u\le R+1$ and $3v\le 2R$.
+\end{proof}
+
+\begin{proposition}[Integer facts; \lean{OneOne.bounds\_of\_inside},
+\lean{OneOneBounds}]\label{prop:oo-bounds}
+The numbers $b$, $d$, $u$, $v$, $o$, $h_0$, $w_D$, $W_E$, $W$ and $T$ satisfy the following,
+where $S=u+v$.
+\begin{enumerate}
+\item[(O1)] $b\ge 3$, $d+b+1\le n$, $o+b+2\le n$, $h_0\le b$ and $u\ge 1$;
+\item[(O2)] $12n+o+h_0\le 3W$;
+\item[(O3)] $RW+2uv\le h_0uv+2R^2+R(o+2h_0)$;
+\item[(O4)] the two inequalities of Lemma~\ref{lem:oo-second};
+\item[(O5)] $w_D\ge 3d$, $w_D\ge(d-1)^2$ if $d\ge 1$, and the three bounds of
+Lemma~\ref{lem:oo-trace};
+\item[(O6)] $T+S+d=n+2(R+1)$ and $(b-2)T\le b(R+3)$;
+\item[(O7)] either $S+b\le n$ and $d\le 1$, or $(b-1)T\le b(R+3)$, $W\ge W_E+(b-1)(n+1-d)$
+and $b\le h_0+1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(O1): Lemma~\ref{lem:oo-shared}(1); $T_{00}$ avoids $x$ and $y$, so $o\le|E|-2=n-b-2$;
+$T_{00}\setminus E\subseteq B$; and $X_0\in\Rc_{10}$. (O2): the third bound of
+Lemma~\ref{lem:lowfinish}, with $N_{00}=n+1$ and $m=o+h_0$. (O3): Lemma~\ref{lem:oo-inside},
+with $u'=u$ as $C_y\not\subseteq E$. The rest are Lemmas~\ref{lem:oo-second},
+\ref{lem:oo-shared} and~\ref{lem:oo-trace}.
+\end{proof}
+
+\begin{lemma}[\lean{one\_one\_key}, \lean{one\_one\_vkey}]\label{lem:oo-key}
+Suppose (O2), (O4) and $W\ge W_E+Y$ hold, with $R\ge 2$ and $h_0\ge 2$. Let $X=W_E-o$ and
+$K=R+1$. Then
+\[
+h_0X+2Y\le 2h_0K\qquad\text{and}\qquad 24n+2h_0+3(h_0-2)X\le 6h_0K+4o.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $R'=R-1$, $P=(u-1)v$ and $h=h_0$. The second inequality of (O4) reads $R'X+2P\le 2R'^2$:
+the term $R'o$ cancels. So $2(h-2)P\le(h-2)(2R'^2-R'X)$. By the first inequality of (O4),
+$2R'W\le 2(h-2)P+4R'^2+2R'(o+2h)$, hence $2W\le 2hK-(h-2)X+2o$. With $W\ge X+o+Y$ this gives
+the first bound, and with $3W\ge 12n+o+h$ from (O2) the second.
+\end{proof}
+
+\begin{theorem}[\lean{one\_one\_case\_absurd}]\label{thm:oo-exc}
+For $n\ge 13$ and $R\in\{n+2,n+3\}$, the facts (O1)--(O7) are inconsistent.
+\end{theorem}
+
+\begin{proof}
+Let $K=R+1\le n+4$, so $T=n+2K-S-d$ by (O6).
+
+\emph{First alternative of (O7)} (\lean{one\_one\_attached}). If $b\ge 5$, then $T\ge
+2R+b+1$, and (O6) gives $(b-4)R+b^2-4b-2\le 0$, which is impossible. If $b\le 4$, then $h_0\le
+4$, $o\le n-5$ and $4uv\le S^2\le(n-3)^2$. Three times (O3), with $3W\ge 12n+o$ from (O2),
+gives $12nR\le 6uv+6R^2+2Ro+24R\le\tfrac32(n-3)^2+(8n+32)R$. So $8(n-8)R\le 3(n-3)^2$, and
+$R\ge n+2$ gives $n^2-6n-31\le 0$, false for $n\ge 13$.
+
+\emph{Second alternative of (O7).} Then $h_0\in\{b-1,b\}$, so $h_0\ge 2$. Let $X=W_E-o$ and
+$e=n+1-d$, so $X\ge 3d$, and $X\ge(d-1)^2$ if $d\ge 1$, by (O5). By Lemma~\ref{lem:oo-key}
+with $Y=(b-1)e$,
+\begin{equation}\label{eq:oo-key}
+h_0X+2(b-1)e\le 2h_0K\qquad\text{and}\qquad 24n+2h_0+3(h_0-2)X\le 6h_0K+4o.
+\end{equation}
+By (O5), $X\ge n+2d$ if $2S>2K-1$ (the first quota), and $X\ge 2n+d$ if $6S>7K-3$ (the second).
+The second quota implies the first. If the first does not apply, then $S\le K-1$ and
+$T\ge n+K+1-d$.
+
+\emph{Case $h_0=b-1$} (\lean{one\_one\_low}). The first bound of~\eqref{eq:oo-key} gives
+$X+2e\le 2K$, so $X\le 2d+6$, and the first quota does not apply. If $b=3$, the second bound
+gives $24n+4\le 12(n+4)+4(n-5)$, so $n\le 3$. If $b=4$, it gives $2n+3X\le 42$, so $9d\le
+42-2n$, while (O7), $3T\le 4(K+2)$, gives $2n\le 3d+9$; together $n\le 8$. If $b\ge 5$, then
+$(d-1)^2\le X\le 2d+6$ gives $d\le 5$, and (O7), $h_0T\le(h_0+1)(K+2)$, gives $(h_0-1)n\le
+6h_0+6$, so $n\le 10$.
+
+\emph{Case $h_0=b=3$} (\lean{one\_one\_b3}). The second bound gives $3X\le 46-2n$, so $X\le 6$.
+Then the first quota does not apply, $d\le 2$, and (O7), $2T\le 3(K+2)$, gives $n\le 2d+8\le
+12$.
+
+\emph{Case $h_0=b=4$} (\lean{one\_one\_b4}). The first bound reads $4X+6e\le 8K$. If the second
+quota applies, this gives $6n\le 26+2d\le 2n+16$. If only the first applies, it gives
+$n+d\le 13$, so $d=0$ and $n=13$; but $6S\le 7K-3$ makes $T\ge n+(5K+3)/6$, and (O7),
+$3T\le 4(K+2)$, gives $n\le 8$. Otherwise $3T\le 4(K+2)$ gives $2n\le 3d+9$, so $d\ge 6$,
+and $4(d-1)^2\le 4X\le 8K-6e\le 9d+35$, which fails for $d\ge 6$.
+
+\emph{Case $h_0=b\ge 5$} (\lean{one\_one\_b5}). The first bound reads $bX+2(b-1)e\le 2bK$, and
+$e\ge b+2\ge 7$ by (O1). If the second quota applies, it gives $bd+2(b-1)e\le 8b$, but the left
+side is at least $(b-1)(d+e)+(b-1)e\ge 21(b-1)>8b$. If only the first applies, it gives
+$(b-2)n+2d\le 6b+2$, so $b\le 4$. Otherwise (O7) gives $(b-1)(n+1-d)\le n+2b+4$, hence $3n\le
+4d+10$ and $d\ge 8$, while $X\le 2K\le 2n+8$ gives $3(d-1)^2\le 8d+44$, so $d\le 6$.
+\end{proof}
+
+\begin{theorem}[\lean{BandPair.one\_one\_absurd},
+\lean{CriticalPair.card\_add\_le\_of\_le}]\label{thm:oneone}
+Let $\F$ be a minimum counterexample of height at most six with $|\F|=4n+2k$, $k\in\{3,4\}$,
+and $n\ge 13$, in which every point lies in at most two three-element members. Then no critical
+pair is in the case $(p,q)=(1,1)$. Consequently every critical pair with $N_{11}\le n$ has
+$N_{11}+N_{00}\le 2n$.
+\end{theorem}
+
+\begin{proof}
+In the case $(1,1)$, Lemma~\ref{lem:oo-point} gives $b\ge 3$, Lemma~\ref{lem:oo-inside} gives
+$X_0$, and Proposition~\ref{prop:oo-bounds} and Theorem~\ref{thm:oo-exc} give a contradiction,
+with $R=n+k-1$. For the second statement, $y$ lies in at most half of the members and $x$, which
+is critical, in exactly half, so $N_{11}+N_{01}\le 2n+k=N_{01}+N_{00}$, that is,
+$N_{11}\le N_{00}$. The majority $2N_{01}>2n+k$ gives $2N_{00}<2n+k\le 2n+4$, so
+$N_{00}\le n+1$. If $N_{11}\le n$ and $N_{11}+N_{00}>2n$, then
+$N_{11}=n$ and $N_{00}=n+1$, which is the case $(1,1)$.
+\end{proof}
 
 \section{The remaining cases and the headline}\label{sec:reduction}
 
-The cases not treated above are stated as a hypothesis about critical pairs
+The cases not treated above are stated as hypotheses about critical pairs
 (\lean{CriticalPair}: in the band $|\F|=4n+2k$, $x$ critical and $y\ne x$ undominated with
 $2N_{01}>t$, as in Section~\ref{sec:bands}):
 \begin{itemize}
 \item \lean{BandRest}~$k$: in every minimum counterexample of height at most six, every
 critical pair of the band $|\F|=4n+2k$ has $N_{11}+N_{00}\le 2n$.
+\item \lean{AtMostOneExtra}~$k$: in every minimum counterexample of height at most six, every
+critical pair of the band $|\F|=4n+2k$ has $N_{11}\le n$, that is, at most one member besides
+the staircase contains both points.
 \end{itemize}
-Since $N_{11}+N_{00}=2n-2+2p+q$ and $p+q\le 2$, for $k=3,4$ this excludes exactly the cases
-$(p,q)=(1,1)$ and $(2,0)$.
+Since $N_{11}+N_{00}=2n-2+2p+q$, $N_{11}=n-1+p$ and $p+q\le 2$, for $k=3,4$ the first excludes
+exactly the cases $(p,q)=(1,1)$ and $(2,0)$, and the second exactly the case $(2,0)$.
 
 \begin{theorem}[\lean{FranklHeightSix.headline\_of\_bandRest}]\label{thm:reduction}
 Assume the three published theorems, as \lean{HeightFive}, \lean{FranklTwelve} and
@@ -1104,6 +1373,30 @@ Assume the three published theorems, as \lean{HeightFive}, \lean{FranklTwelve} a
 \begin{proof}
 Theorem~\ref{thm:fifth} and the second statement of Theorem~\ref{thm:sixth}, with $n\ge 13$ and
 the bound on three-element members from Lemma~\ref{lem:small}, and the evenness of $|\F|$.
+\end{proof}
+
+\begin{proposition}[\lean{FranklHeightSix.bandRest\_iff\_atMostOneExtra},
+\lean{atMostOneExtra\_of\_bandRest}, \lean{bandRest\_of\_atMostOneExtra}]\label{prop:equiv}
+Assume \lean{FranklTwelve} and \lean{VaughanThree}. For $k=3,4$, \lean{BandRest}~$k$ holds if
+and only if \lean{AtMostOneExtra}~$k$ holds. The implication from \lean{BandRest}~$k$ needs
+neither theorem.
+\end{proposition}
+
+\begin{proof}
+Every critical pair has $N_{11}\le N_{00}$ (proof of Theorem~\ref{thm:oneone}), so
+$N_{11}+N_{00}\le 2n$ gives $N_{11}\le n$. Conversely, with $n\ge 13$ and the bound on
+three-element members from Lemma~\ref{lem:small}, Theorem~\ref{thm:oneone} turns $N_{11}\le n$
+into $N_{11}+N_{00}\le 2n$.
+\end{proof}
+
+\begin{theorem}[\lean{FranklHeightSix.headline\_of\_atMostOneExtra}]\label{thm:headline-two}
+Assume the published theorems \lean{HeightFive}, \lean{FranklTwelve} and \lean{VaughanThree},
+and the hypotheses \lean{AtMostOneExtra}~3 and \lean{AtMostOneExtra}~4. Then \lean{Headline}
+holds: every minimum counterexample of height at most six has $|\F|\ge 4n+10$.
+\end{theorem}
+
+\begin{proof}
+Proposition~\ref{prop:equiv} and Theorem~\ref{thm:reduction}.
 \end{proof}
 
 Without Vaughan's theorem the gap is larger. It was stated as two hypotheses:
@@ -1141,18 +1434,18 @@ from the old one. That reduction needed neither \lean{FranklTwelve} nor \lean{Va
 
 \subsection{Lean}\label{sec:lean}
 
-The development has twenty-five files and 4{,}499 lines: twenty-four modules under
+The development has twenty-eight files and 5{,}400 lines: twenty-seven modules under
 \path{lean/MathProofs/FranklHeightSix/} and the umbrella module
 \path{lean/MathProofs/FranklHeightSix.lean}. It uses Lean~4.35.0 and Mathlib
 \lean{56a00585}~\cite{Lean4,Mathlib}. The repository's default target builds it through
-\path{lean/Mathproofs.lean}. The checks below were run at commit \lean{3c54fcf84}:
+\path{lean/Mathproofs.lean}. The checks below were run at commit \lean{0660d9d3b}:
 \begin{itemize}
 \item A fresh build of every module into an empty output directory, one module at a time in
 import order, with \lean{lean -DwarningAsError=true}. Every module exited with code~0, each
 in at most 6~s and under 2~GiB.
-\item \lean{leanchecker} replayed each of the twenty-four modules in the kernel and exited with
+\item \lean{leanchecker} replayed each of the twenty-seven modules in the kernel and exited with
 code~0.
-\item An enumeration of every constant defined in the development found 694 theorems and 90
+\item An enumeration of every constant defined in the development found 869 theorems and 109
 other constants, including compiler-generated auxiliaries. Together they use exactly the
 axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. \lean{\#print axioms}
 for the main theorems prints the same three.
@@ -1167,16 +1460,21 @@ identifiers.
 
 \begin{itemize}
 \item \lean{HeightFive} is a hypothesis of Theorems~\ref{thm:floor}, \ref{thm:third},
-\ref{thm:fourth}, \ref{thm:fifth} and~\ref{thm:reduction} and of
+\ref{thm:fourth}, \ref{thm:fifth}, \ref{thm:reduction} and~\ref{thm:headline-two} and of
 Proposition~\ref{prop:reduction}. The Lean development does not check that it matches the
 statements proved in~\cite{Shimizu,Wang}.
-\item \lean{FranklTwelve} is a hypothesis of Theorems~\ref{thm:fifth} and~\ref{thm:reduction}
-and of Proposition~\ref{prop:reduction}. The Lean development does not check it
-against~\cite{VZ}.
-\item \lean{VaughanThree} is a hypothesis of Theorem~\ref{thm:reduction}, and the second
-statement of Theorem~\ref{thm:sixth} assumes its consequence for $\F$. The Lean development does
-not check it against~\cite{Vaughan}.
-\item \lean{BandRest}~3 and \lean{BandRest}~4: the four cases of Section~\ref{sec:reduction}.
+\item \lean{FranklTwelve} is a hypothesis of Theorems~\ref{thm:fifth}, \ref{thm:reduction}
+and~\ref{thm:headline-two} and of Propositions~\ref{prop:equiv} and~\ref{prop:reduction}. The
+Lean development does not check it against~\cite{VZ}.
+\item \lean{VaughanThree} is a hypothesis of Theorems~\ref{thm:reduction}
+and~\ref{thm:headline-two} and of Proposition~\ref{prop:equiv}, and the second statement of
+Theorem~\ref{thm:sixth} and Theorem~\ref{thm:oneone} assume its consequence for $\F$. The Lean
+development does not check it against~\cite{Vaughan}.
+\item \lean{AtMostOneExtra}~3 and \lean{AtMostOneExtra}~4: the two cases $(p,q)=(2,0)$ of
+Section~\ref{sec:reduction}.
+\item \lean{BandRest}~3 and \lean{BandRest}~4: the four cases of Section~\ref{sec:reduction}
+assumed by Theorem~\ref{thm:reduction}. Given \lean{FranklTwelve} and \lean{VaughanThree}, two
+of them are proved (Theorem~\ref{thm:oneone}).
 \item \lean{FifthBandRest} and \lean{SixthBandRest}: the five cases assumed by
 Theorem~\ref{thm:fifth} (the first) and Proposition~\ref{prop:reduction} (both).
 \lean{FifthBandRest} is \lean{BandRest}~3, and \lean{SixthBandRest} also assumes the sixth
@@ -1188,33 +1486,38 @@ band's case $(1,0)$.
 The dossier argues the bands above the third on paper:
 \begin{itemize}
 \item $t=2n+2$ in \path{EXCLUDE-S3.md}, formalized here in full (Section~\ref{sec:fourth});
-\item $t=2n+3$ in \path{s4/}, formalized here except the cases $(p,q)=(1,1)$ and $(2,0)$
-(Section~\ref{sec:fifth});
-\item $t=2n+4$ in \path{s5/}, formalized here except the cases $(1,1)$ and $(2,0)$
-(Section~\ref{sec:sixth}).
+\item $t=2n+3$ in \path{s4/}, formalized here except the case $(p,q)=(2,0)$
+(Sections~\ref{sec:fifth} and~\ref{sec:oneone});
+\item $t=2n+4$ in \path{s5/}, formalized here except the case $(2,0)$
+(Sections~\ref{sec:sixth} and~\ref{sec:oneone}).
 \end{itemize}
 These arguments rely on two published results: the Vu\v{c}kovi\'c--\v{Z}ivkovi\'c
 twelve-element theorem~\cite{VZ}, which gives $n\ge 13$, and Vaughan's bound on three-element
-members~\cite{Vaughan}. The open cases further rely on exact C++ censuses of scalar profiles.
+members~\cite{Vaughan}. They further rely on exact computer checks: kernel checks for
+$13\le n\le 16$ in the band $t=2n+2$ (\path{S3Arithmetic.lean}) and for $13\le n\le 63$ in the
+cases $(1,0)$ and $(1,1)$ of the next two, and C++ censuses of scalar profiles in the open cases.
 The formalized cases of the fifth and sixth bands use the first result, as
-\lean{FranklTwelve}. Only the sixth band's case $(1,0)$ uses the second, as
-\lean{VaughanThree}. No formalized case uses the censuses.
+\lean{FranklTwelve}. Only the sixth band's case $(1,0)$ and the case $(1,1)$ of both bands use
+the second, as \lean{VaughanThree}. No formalized case uses the computer checks.
 
 The censuses were replayed from the pinned scripts and reproduced their recorded completion
 markers. The dossier's thirteen Lean files compile on the pull request's and on the current
 master's toolchain and Mathlib, with standard axioms only. They cover finite-set and scalar
 lemmas, not the structural reductions.
 
-Independent audits of the written arguments, recorded in \path{VERIFY-138.md}, found no error.
-They found one gap, in the open cases $(p,q)=(2,0)$ of the fifth and sixth bands. In the case
-of two nested exceptional complements $B\subsetneq L$, a roster bound
-(\path{s4/NESTED-BOTH.md}, lines 56--57) is justified as written only when $|L\setminus B|\ge
-2$. When $|L\setminus B|=1$ the argument gives a bound one larger. With that bound, the census
-for this case still leaves no profile in either band on its range $13\le n\le 511$. The audit
-reports that the argument for larger $n$ needs only the weaker bound. The audits also note that
-the dossier uses Vaughan's theorem through paraphrases, without a precise statement;
-\lean{VaughanThree} (Section~\ref{sec:defs}) is the form used here. The open cases are not
-claimed by this note.
+Independent audits of the written arguments, recorded in \path{VERIFY-138.md}, found no error
+and three gaps, none of which changes a conclusion. The first is in the open cases
+$(p,q)=(2,0)$ of the fifth and sixth bands. In the case of two nested exceptional complements
+$B\subsetneq L$, a roster bound (\path{s4/NESTED-BOTH.md}, lines 56--57) is justified as written
+only when $|L\setminus B|\ge 2$. When $|L\setminus B|=1$ the argument gives a bound one larger.
+With that bound, the census for this case still leaves no profile in either band on its range
+$13\le n\le 511$. The audit reports that the argument for larger $n$ needs only the weaker
+bound. Second, the dossier uses Vaughan's theorem through paraphrases, without a precise
+statement; \lean{VaughanThree} (Section~\ref{sec:defs}) is the form used here. Third, the
+argument for $n\ge 64$ in the sixth band's cases $(1,0)$ and $(1,1)$ claims $17n/12>4(n+4)/3$
+(\path{s5/S5-ONE-EXCEPTION.md}, lines 29--31), an equality at $n=64$; the bound
+$d\le 1+\lfloor\sqrt{3n}\rfloor$ from its $(d-1)^2\le 3n$ covers $n=64$. The formalization uses
+neither the first nor the third argument, and the open cases are not claimed here.
 
 The dossier also contains two further documents:
 \begin{itemize}
@@ -1231,9 +1534,11 @@ reproved here at height six in the form the pull request uses; the Lean proof wo
 height bound. Theorems~\ref{thm:floor}, \ref{thm:third} and~\ref{thm:fourth} rest on the
 height-five theorem only through $n\ge 8$, so any other proof of that inequality can replace
 it; for example, Lemma~\ref{lem:small} derives $n\ge 13$ from \lean{FranklTwelve}.
-Theorems~\ref{thm:fifth} and~\ref{thm:sixth} need $n\ge 13$. The second statement of
-Theorem~\ref{thm:sixth}, and with it Theorem~\ref{thm:reduction}, also needs the bound on
-three-element members that Vaughan's theorem gives. A search of arXiv and the web on
+Theorems~\ref{thm:fifth}, \ref{thm:sixth} and~\ref{thm:oneone} need $n\ge 13$. The second
+statement of Theorem~\ref{thm:sixth} and Theorem~\ref{thm:oneone}, and with them
+Theorems~\ref{thm:reduction} and~\ref{thm:headline-two} and the implication from
+\lean{AtMostOneExtra}~$k$ in Proposition~\ref{prop:equiv}, also need the bound on three-element
+members that Vaughan's theorem gives. A search of arXiv and the web on
 10~December 2026 found no published treatment of height six.
 
 \begin{thebibliography}{99}
