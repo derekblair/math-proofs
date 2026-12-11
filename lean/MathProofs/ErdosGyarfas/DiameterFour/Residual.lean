@@ -5,6 +5,7 @@ import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHub44
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHub43
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex42
+import MathProofs.ErdosGyarfas.DiameterFour.SingleHubRim
 
 /-!
 # The gap cases reduced to their enumeration parts (PR #140)
@@ -253,6 +254,44 @@ theorem singleHubTheorem_of_small_no_far_c6 (small : SingleHubSmall.{u})
 theorem singleHubTheorem_of_no_far_c6 (dd : DucoffeDumitruOrder40.{u})
     (gap : SingleHubResidualGap42NoFarC6.{u}) : SingleHubTheorem.{u} :=
   singleHubTheorem_of_residual42 dd (singleHubResidualGap_of_no_far_c6 gap)
+
+/-- **At order 42, every far root has an edge inside its layer three and at most two vertices
+of layer four with two parents** (`SingleHubRim`). -/
+theorem horiz_three_of_42 (hn : Fintype.card V = 42) (hdiam : DiamLE G 4) {h : V}
+    (hdeg : 3 < G.degree h) (hcub : ∀ v, v ≠ h → G.degree v = 3) (no4 : ¬HasCycleOfLength G 4)
+    (no8 : ¬HasCycleOfLength G 8) {x : V} (hx : G.dist h x = 4) :
+    2 ≤ horiz G x 3 ∧ surplus G x 4 ≤ 2 := by
+  have C : SingleHubCore.Core G h := ⟨hdiam, hdeg, hcub, no4, no8⟩
+  have hno6 : ∀ x', G.dist h x' = 4 → ¬HasCycleOfLengthThrough G x' 6 :=
+    fun x' hx' => no_far_c6_of_42 hn hdiam hdeg hcub no4 no8 hx'
+  exact ⟨SingleHubRim.two_le_horiz_of_42 C hn hno6 hx,
+    SingleHubRim.surplus_four_le_two C (by omega) hno6 hx⟩
+
+/-- `SingleHubResidualGap42Horiz` (orders `41`–`42`, no far `C₆` and an edge inside layer three
+of every far root at order `42`) implies `SingleHubResidualGap42NoFarC6`. -/
+theorem singleHubResidualGap_no_far_c6_of_horiz (gap : SingleHubResidualGap42Horiz.{u}) :
+    SingleHubResidualGap42NoFarC6.{u} := by
+  intro V _ G _ h hdiam hdeg hcub hx hno6 h41 hle
+  by_cases h42 : Fintype.card V = 42
+  · by_cases hc4 : HasCycleOfLength G 4
+    · exact Or.inl hc4
+    by_cases hc8 : HasCycleOfLength G 8
+    · exact Or.inr hc8
+    exact gap V G h hdiam hdeg hcub hx hno6
+      (fun h42' x' hx' => (horiz_three_of_42 h42' hdiam hdeg hcub hc4 hc8 hx').1) h41 hle
+  · have hh3 : Fintype.card V = 42 → ∀ x', G.dist h x' = 4 → 2 ≤ horiz G x' 3 :=
+      fun h42' => absurd h42' h42
+    exact gap V G h hdiam hdeg hcub hx hno6 hh3 h41 hle
+
+/-- **Single hub.** `SingleHubSmall` and `SingleHubResidualGap42Horiz` imply `SingleHubTheorem`. -/
+theorem singleHubTheorem_of_small_horiz (small : SingleHubSmall.{u})
+    (gap : SingleHubResidualGap42Horiz.{u}) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of_small_no_far_c6 small (singleHubResidualGap_no_far_c6_of_horiz gap)
+
+/-- **Single hub.** Theorem 5.1(1) and `SingleHubResidualGap42Horiz` imply `SingleHubTheorem`. -/
+theorem singleHubTheorem_of_horiz (dd : DucoffeDumitruOrder40.{u})
+    (gap : SingleHubResidualGap42Horiz.{u}) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of_no_far_c6 dd (singleHubResidualGap_no_far_c6_of_horiz gap)
 
 /-- **Two degree-four hubs.** `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent` and
 `TwoDegreeFourResidualGap` imply `TwoDegreeFourTheorem`. -/

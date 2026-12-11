@@ -1,4 +1,5 @@
 import MathProofs.ErdosGyarfas.DiameterFour.Basic
+import MathProofs.ErdosGyarfas.DiameterFour.Deficit
 
 /-!
 # The statements of PR #140
@@ -189,6 +190,17 @@ def SingleHubResidualGap42NoFarC6 : Prop :=
   ∀ (V : Type u) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (h : V),
     DiamLE G 4 → 3 < G.degree h → (∀ v, v ≠ h → G.degree v = 3) → (∃ x, G.dist h x = 4) →
       (Fintype.card V = 42 → ∀ x, G.dist h x = 4 → ¬HasCycleOfLengthThrough G x 6) →
+      41 ≤ Fintype.card V → Fintype.card V ≤ 42 → HasCycleOfLength G 4 ∨ HasCycleOfLength G 8
+
+/-- **Single hub, eccentricity four, orders 41–42, no far vertex on a `C₆` and an edge inside
+layer three of every far root at order 42** (`single-hub/PROOF.md`): the part of
+`SingleHubResidualGap42NoFarC6` left after the order-42 case of a far root with no edge inside
+its layer three is excluded, which is proved (`SingleHubRim`). -/
+def SingleHubResidualGap42Horiz : Prop :=
+  ∀ (V : Type u) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (h : V),
+    DiamLE G 4 → 3 < G.degree h → (∀ v, v ≠ h → G.degree v = 3) → (∃ x, G.dist h x = 4) →
+      (Fintype.card V = 42 → ∀ x, G.dist h x = 4 → ¬HasCycleOfLengthThrough G x 6) →
+      (Fintype.card V = 42 → ∀ x, G.dist h x = 4 → 2 ≤ horiz G x 3) →
       41 ≤ Fintype.card V → Fintype.card V ≤ 42 → HasCycleOfLength G 4 ∨ HasCycleOfLength G 8
 
 /-- **Two nonadjacent degree-four hubs, orders 42 and 44** (`two-degree-four/N42-N44-PROOF.md`):

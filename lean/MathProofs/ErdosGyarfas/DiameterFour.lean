@@ -40,12 +40,15 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
 * `DiameterFour.SingleHubHex42`: at order `42`, no vertex at distance four from the hub lies on
   a `C₆` (`SingleHubHex42.false_of_42`, `Residual.no_far_c6_of_42`): the merged tree with its 21
   rim labels is one chart, whose 168 rows are kernel-checked in `SingleHubHex42.Chart`.
+* `DiameterFour.SingleHubRim`: rim folds at a far root from the order-free hypotheses: at most two
+  folds and, at order `42`, an edge inside layer three of every far root
+  (`Residual.horiz_three_of_42`).
 * `DiameterFour.SingleHub43`: one hub of eccentricity four at order `43` forces a `C₄` or a `C₈`
   (`SingleHub43.false_of_43`). Three folds are excluded; one horizontal edge and one fold give 54
   labelled charts, with all 3,006 placement-and-degree rows in `SingleHub43.Chart*`.
 * `DiameterFour.Statements`: the three headline theorems, Ducoffe–Dumitru Theorem 5.1 (1) and
   (3) and their restrictions to the three profiles, the finite-order gap cases and their residual
-  parts, including `SingleHubResidualGap42NoFarC6` and `TwoDegreeFourResidualGap42`.
+  parts, including `SingleHubResidualGap42Horiz` and `TwoDegreeFourResidualGap42`.
 * `DiameterFour.Reduction`: each headline theorem from Theorem 5.1 (through its restrictions)
   and its gap proposition (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`,
   `mixedHubTheorem_of`, and the `_of_small` forms).
