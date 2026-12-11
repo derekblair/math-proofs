@@ -11,13 +11,17 @@ for polytopes `K, L ⊂ ℝⁿ` there are reals `V_i ≥ 0` with
 of Theorem 6.1 with `r = 2`, `K₁ = K`, `K₂ = L` and `V_i = V(K[n - i], L[i])`
 (`AlexandrovFenchel.lean`). `mixedVolume K L i` is the coefficient `V_i`. The volumes determine
 it (`mixedVolume_unique`), and `mixedVolume K K i = vol(K)` (`mixedVolume_self`). Exchanging the
-polytopes reflects the index (`mixedVolume_symm`).
+polytopes reflects the index (`mixedVolume_symm`), and translating them leaves it unchanged
+(`mixedVolume_add_singleton`).
 
 `AlexandrovFenchelMixedVolumeInner` is `AlexandrovFenchelStronglyIsomorphicInner` stated for the
 mixed volumes. By Minkowski's theorem the two are equivalent
 (`alexandrovFenchelStronglyIsomorphicInner_iff`). By symmetry it is also equivalent to its lower
 half, `AlexandrovFenchelMixedVolumeInnerLower`, with `2 ≤ i` and `2i ≤ n`
-(`alexandrovFenchelMixedVolumeInner_of_lower`, `AlexandrovFenchelMixedVolumeInner.lower`).
+(`alexandrovFenchelMixedVolumeInner_of_lower`, `AlexandrovFenchelMixedVolumeInner.lower`). By
+translation invariance that is equivalent to its centered restriction
+`AlexandrovFenchelMixedVolumeInnerLowerCentered`, for polytopes with `0` in their interiors
+(`alexandrovFenchelMixedVolumeInnerLower_of_centered`).
 
 ## The proof
 
@@ -55,8 +59,10 @@ trivial: `ℝ⁰` is a point. For `n = m + 1`:
 [CP22] S. H. Chan, I. Pak, *Introduction to the combinatorial atlas*, arXiv:2203.01533v1, §6.1
 (statement of Theorem 6.1: `AlexandrovFenchel.lean`): "We will not prove Minkowski's theorem which
 is elementary and well presented in a number of textbooks, such as [Ale50, §8.3], [BuZ88, §19.1],
-[Sch14, §5.1], and most recently in [HG20, §3.3]." "Note also that V(K, . . . , K) = Vol_n(K) for
-every convex body K ⊂ Rn". §6.2, Lemma 6.7 (cf. [Sch14, Lemma 5.1.1]): `Vol_m(P) =
+[Sch14, §5.1], and most recently in [HG20, §3.3]." "The coefficients V(K_i1, . . . , K_in) are
+called mixed volumes of K_i1, . . . , K_in. They are invariant under translations: V(K1 + a1, . . . ,
+Kn + an) = V(K1, . . . , Kn) for every a1, . . . , an ∈ Rn." "Note also that V(K, . . . , K) =
+Vol_n(K) for every convex body K ⊂ Rn". §6.2, Lemma 6.7 (cf. [Sch14, Lemma 5.1.1]): `Vol_m(P) =
 (1/m) ∑_{i=1}^{d} h_P⟨i⟩ Vol_{m−1}(F⟨i⟩)`, and from its proof: "we may assume that the origin 0 is
 contained in the interior of P. Then P is the union of the pyramids conv(F⟨i⟩ ∪ {0}),
 1 ≤ i ≤ d, which have disjoint interiors."
@@ -258,6 +264,48 @@ theorem IsPolytope.add_singleton {ι : Type*} [Fintype ι] {K : Set (ι → ℝ)
 theorem volume_add_singleton {n : ℕ} (S : Set (Fin n → ℝ)) (v : Fin n → ℝ) :
     volume (S + {v}) = volume S := by
   rw [Set.add_singleton, Set.image_add_right, measure_preimage_add_right]
+
+/-- Translation translates each normal face: `F(K + p, u) = F(K, u) + p`. -/
+theorem normalFace_add_singleton {ι : Type*} [Fintype ι] (K : Set (ι → ℝ))
+    (u p : ι → ℝ) : normalFace (K + {p}) u = normalFace K u + {p} := by
+  ext z
+  simp only [Set.add_singleton, Set.mem_image, normalFace, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨⟨x, hx, rfl⟩, hmax⟩
+    refine ⟨x, ⟨hx, fun y hy => ?_⟩, rfl⟩
+    have h := hmax (y + p) ⟨y, hy, rfl⟩
+    simp only [dotProduct_add] at h ⊢
+    linarith
+  · rintro ⟨x, ⟨hx, hmax⟩, rfl⟩
+    refine ⟨⟨x, hx, rfl⟩, ?_⟩
+    rintro _ ⟨y, hy, rfl⟩
+    have h := hmax y hy
+    simp only [dotProduct_add]
+    linarith
+
+/-- Translations preserve strong isomorphism: translated faces have the same `vectorSpan`. -/
+theorem StronglyIsomorphic.add_singleton {ι : Type*} [Fintype ι]
+    {K L : Set (ι → ℝ)} (h : StronglyIsomorphic K L) (p q : ι → ℝ) :
+    StronglyIsomorphic (K + {p}) (L + {q}) := by
+  intro u hu
+  rw [normalFace_add_singleton, normalFace_add_singleton]
+  have hK : normalFace K u + {p} = p +ᵥ normalFace K u := by
+    simp only [Set.add_singleton, add_comm]
+    rfl
+  have hL : normalFace L u + {q} = q +ᵥ normalFace L u := by
+    simp only [Set.add_singleton, add_comm]
+    rfl
+  rw [hK, hL, vectorSpan_vadd, vectorSpan_vadd]
+  exact h u hu
+
+/-- If `p` is an interior point of `K`, the origin is an interior point of `K - p`. -/
+theorem zero_mem_interior_add_singleton {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {K : Set E} {p : E} (hp : p ∈ interior K) :
+    (0 : E) ∈ interior (K + {-p}) := by
+  have h := (Homeomorph.addRight (-p)).image_interior K
+  change (fun x => x + -p) '' interior K = interior ((fun x => x + -p) '' K) at h
+  rw [Set.add_singleton, ← h]
+  exact ⟨p, hp, by simp⟩
 
 /-- `a (K + p) + b (L + q) = (aK + bL) + (a p + b q)`. -/
 theorem smul_add_singleton_add_smul_add_singleton {E : Type*} [AddCommGroup E] [Module ℝ E]
@@ -526,6 +574,21 @@ theorem mixedVolume_unique_of_interior {n : ℕ} {K L : Set (Fin n → ℝ)} (hK
   exact (ENNReal.ofReal_eq_ofReal_iff (ENNReal.ofReal_pos.mp hpos).le
     (binomForm_nonneg (mixedVolume_nonneg K L) hc1.le hc.1.le)).mp h.symm
 
+/-- **Translation invariance of mixed volumes** ([CP22, §6.1]): translating the two polytopes
+does not change `V(K[n - i], L[i])`. The translated volume expansion differs from the original one
+by a translation, so `mixedVolume_unique` identifies its coefficients. -/
+theorem mixedVolume_add_singleton {n : ℕ} {K L : Set (Fin n → ℝ)}
+    (hK : IsPolytope K) (hL : IsPolytope L) (p q : Fin n → ℝ) :
+    ∀ i ≤ n, mixedVolume (K + {p}) (L + {q}) i = mixedVolume K L i := by
+  intro i hi
+  symm
+  apply mixedVolume_unique (hK.add_singleton p) (hL.add_singleton q) (mixedVolume K L)
+    (mixedVolume_nonneg K L)
+  intro a b ha hb
+  rw [smul_add_singleton_add_smul_add_singleton, volume_add_singleton,
+    volume_smul_add_smul_eq_mixedVolume hK hL ha hb]
+  exact hi
+
 /-- **Symmetry of mixed volumes** ([CP22, §6.1]): exchanging `K` and `L` reflects the index,
 `V(K[n - i], L[i]) = V(L[i], K[n - i])`. The reflected coefficients are nonnegative and satisfy
 the volume expansion for `L, K`, so `mixedVolume_unique` identifies them. -/
@@ -628,5 +691,45 @@ theorem AlexandrovFenchelMixedVolumeInner.lower (h : AlexandrovFenchelMixedVolum
 theorem alexandrovFenchelMixedVolumeInner_iff_lower :
     AlexandrovFenchelMixedVolumeInner ↔ AlexandrovFenchelMixedVolumeInnerLower :=
   ⟨AlexandrovFenchelMixedVolumeInner.lower, alexandrovFenchelMixedVolumeInner_of_lower⟩
+
+/-- **The centered lower half of `AlexandrovFenchelMixedVolumeInner`**: the lower-half
+inequalities only for strongly isomorphic polytopes with `0` in their interiors. Translation
+invariance makes this equivalent to `AlexandrovFenchelMixedVolumeInnerLower`
+(`alexandrovFenchelMixedVolumeInnerLower_iff_centered`). Not in Mathlib; a hypothesis here. -/
+def AlexandrovFenchelMixedVolumeInnerLowerCentered : Prop :=
+  ∀ n : ℕ, 1 ≤ n → ∀ K L : Set (Fin n → ℝ),
+    IsPolytope K → IsPolytope L → (0 : Fin n → ℝ) ∈ interior K →
+    (0 : Fin n → ℝ) ∈ interior L → StronglyIsomorphic K L → ∀ i, 2 ≤ i → 2 * i ≤ n →
+    mixedVolume K L (i - 1) * mixedVolume K L (i + 1) ≤ mixedVolume K L i ^ 2
+
+/-- The lower-half inequalities contain their restriction to polytopes centered at the origin. -/
+theorem AlexandrovFenchelMixedVolumeInnerLower.centered
+    (h : AlexandrovFenchelMixedVolumeInnerLower) :
+    AlexandrovFenchelMixedVolumeInnerLowerCentered :=
+  fun n hn K L hK hL hK0 hL0 hKL i hi hin =>
+    h n hn K L hK hL ⟨0, hK0⟩ ⟨0, hL0⟩ hKL i hi hin
+
+/-- The centered lower-half inequalities give the lower half for all nonempty interiors. Choose
+interior points `p ∈ K` and `q ∈ L`, apply the centered hypothesis to `K - p` and `L - q`, and
+rewrite the mixed volumes by translation invariance. -/
+theorem alexandrovFenchelMixedVolumeInnerLower_of_centered
+    (h : AlexandrovFenchelMixedVolumeInnerLowerCentered) :
+    AlexandrovFenchelMixedVolumeInnerLower := by
+  intro n hn K L hK hL hKi hLi hKL i hi hin
+  obtain ⟨p, hp⟩ := hKi
+  obtain ⟨q, hq⟩ := hLi
+  have h' := h n hn (K + {-p}) (L + {-q}) (hK.add_singleton (-p)) (hL.add_singleton (-q))
+    (zero_mem_interior_add_singleton hp) (zero_mem_interior_add_singleton hq)
+    (hKL.add_singleton (-p) (-q)) i hi hin
+  rw [mixedVolume_add_singleton hK hL (-p) (-q) (i - 1) (by omega),
+    mixedVolume_add_singleton hK hL (-p) (-q) (i + 1) (by omega),
+    mixedVolume_add_singleton hK hL (-p) (-q) i (by omega)] at h'
+  exact h'
+
+/-- The lower-half Alexandrov–Fenchel inequality is equivalent to its centered restriction. -/
+theorem alexandrovFenchelMixedVolumeInnerLower_iff_centered :
+    AlexandrovFenchelMixedVolumeInnerLower ↔ AlexandrovFenchelMixedVolumeInnerLowerCentered :=
+  ⟨AlexandrovFenchelMixedVolumeInnerLower.centered,
+    alexandrovFenchelMixedVolumeInnerLower_of_centered⟩
 
 end PosetSharedMiddle

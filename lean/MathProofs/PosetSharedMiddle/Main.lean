@@ -113,17 +113,24 @@ The statements are in `Statement.lean`.
 * `headline_of_alexandrovFenchelMixedVolumeInnerLower`:
   `AlexandrovFenchelMixedVolumeInnerLower → Headline`. Mixed volumes are symmetric
   (`mixedVolume_symm`), so exchanging the polytopes and reflecting `i` derives the upper inner
-  indices from the lower ones (`alexandrovFenchelMixedVolumeInner_of_lower`). The new hypothesis
-  has only `2 ≤ i` and `2i ≤ n`, a strictly smaller set of inequalities; the full inner
-  hypothesis implies it (`AlexandrovFenchelMixedVolumeInner.lower`).
+  indices from the lower ones (`alexandrovFenchelMixedVolumeInner_of_lower`). The hypothesis has
+  only `2 ≤ i` and `2i ≤ n`, a strictly smaller set of inequalities; the full inner hypothesis
+  implies it (`AlexandrovFenchelMixedVolumeInner.lower`).
+* `headline_of_alexandrovFenchelMixedVolumeInnerLowerCentered`:
+  `AlexandrovFenchelMixedVolumeInnerLowerCentered → Headline`. Mixed volumes and strong
+  isomorphism are translation invariant (`mixedVolume_add_singleton`,
+  `StronglyIsomorphic.add_singleton`), so the lower-half hypothesis follows from its restriction
+  to polytopes with `0` in their interiors (`alexandrovFenchelMixedVolumeInnerLower_of_centered`).
+  This is a strictly smaller class of geometric instances; the lower-half hypothesis implies it
+  (`AlexandrovFenchelMixedVolumeInnerLower.centered`).
 
 `Headline` itself is not proved here. What remains is classical convex geometry that the proof
-of the Kahn–Saks inequality uses and that Mathlib does not have: the lower half of the
+of the Kahn–Saks inequality uses and that Mathlib does not have: the centered lower half of the
 inner-index Alexandrov–Fenchel inequality for the mixed volumes of two strongly isomorphic
-polytopes with nonempty interior (`AlexandrovFenchelMixedVolumeInnerLower`,
-`ACPP/MixedVolume.lean`, [CP22, Thm 6.2]). The earlier full inner hypotheses remain sufficient.
-By [SvH19, §1], the derivation from the Brunn–Minkowski inequality "only yields special cases"
-of the Alexandrov–Fenchel inequality in higher dimension.
+polytopes (`AlexandrovFenchelMixedVolumeInnerLowerCentered`, `ACPP/MixedVolume.lean`,
+[CP22, Thm 6.2]). The earlier lower-half and full inner hypotheses remain sufficient. By
+[SvH19, §1], the derivation from the Brunn–Minkowski inequality "only yields special cases" of
+the Alexandrov–Fenchel inequality in higher dimension.
 
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
 `0 < δ(P) ≤ 1/2` for a non-chain, and `headline_bound_lt_half` shows that the claimed
@@ -245,6 +252,15 @@ theorem headline_of_alexandrovFenchelMixedVolumeInnerLower
     (hAF : AlexandrovFenchelMixedVolumeInnerLower) : Headline :=
   headline_of_alexandrovFenchelMixedVolumeInner
     (alexandrovFenchelMixedVolumeInner_of_lower hAF)
+
+/-- **PR #318's headline from the centered lower half of the inner-index Alexandrov–Fenchel
+inequality** (`AlexandrovFenchelMixedVolumeInnerLowerCentered`): mixed volumes and strong
+isomorphism are translation invariant, so the general lower half follows from the case with `0`
+in both interiors (`alexandrovFenchelMixedVolumeInnerLower_of_centered`). -/
+theorem headline_of_alexandrovFenchelMixedVolumeInnerLowerCentered
+    (hAF : AlexandrovFenchelMixedVolumeInnerLowerCentered) : Headline :=
+  headline_of_alexandrovFenchelMixedVolumeInnerLower
+    (alexandrovFenchelMixedVolumeInnerLower_of_centered hAF)
 
 /-- The bound claimed by the headline is below the universal upper bound `δ(P) ≤ 1/2`
 (`balance_le_half`). -/

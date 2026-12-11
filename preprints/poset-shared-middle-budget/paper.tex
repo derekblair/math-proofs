@@ -77,11 +77,12 @@ last of the inequalities that this case asserts, which are cases of Minkowski's
 quadratic inequality; in dimension at most~$3$ there are no others. We also
 prove Minkowski's theorem on mixed volumes for two polytopes, so the other
 inequalities are statements about mixed volumes. Symmetry reduces them to their
-lower half, $2\le j$ with $2j\le m$.
+lower half, $2\le j$ with $2j\le m$, and translation invariance further
+reduces that to polytopes with the origin in their interiors.
 Substituted into the argument, our
 bounds give $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when
-$D\ge 4$. Lean proves this bound only \emph{conditionally}, from this lower
-half of the inner-index Alexandrov--Fenchel inequality, which is not
+$D\ge 4$. Lean proves this bound only \emph{conditionally}, from this centered
+lower half of the inner-index Alexandrov--Fenchel inequality, which is not
 formalized. We do not claim a formal proof of the bound.
 We also observe that Lemma~2.2 of Brightwell, Felsner and Trotter is false as
 printed, and prove its comparison of heights for finitely supported sequences
@@ -172,9 +173,11 @@ lies in it.
   For polytopes $K$ and $L$, $\mathrm{vol}(aK+bL)$ is a binomial form in
   $a,b>0$ with nonnegative coefficients, the mixed volumes. Their symmetry
   (Lemma~\ref{lem:mvsymm}) reduces the inner-index Alexandrov--Fenchel
-  inequality to its lower half, $2\le j$ with $2j\le m$. So the margin follows
-  from that lower half (Corollary~\ref{cor:afmv}), a strictly smaller
-  hypothesis than that of Corollary~\ref{cor:afinner}.
+  inequality to its lower half, $2\le j$ with $2j\le m$. Translation invariance
+  (Lemma~\ref{lem:mvtrans}) further reduces this to polytopes with the origin
+  in their interiors. So the margin follows from that centered lower half
+  (Corollary~\ref{cor:afmv}), a strictly smaller hypothesis than that of
+  Corollary~\ref{cor:afinner}.
 \end{itemize}
 
 \paragraph{What Lean proves.}
@@ -212,11 +215,13 @@ margin from these. The twelfth proves the Brunn--Minkowski inequality and the
 inequalities of Definition~\ref{def:afsi} for $j=1$ and $j=m-1$, so
 \lean{headline\_of\_alexandrovFenchelStronglyIsomorphicInner} gives the margin
 from its inequalities for $2\le j\le m-2$ (Definition~\ref{def:afsiinner}).
-The thirteenth proves Minkowski's theorem for two polytopes and symmetry of
-their mixed volumes. It proves that the inner-index Alexandrov--Fenchel
-inequality for these mixed volumes is equivalent to its lower half, so
-\lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLower} gives the margin
-from Definition~\ref{def:afmvlower}. The earlier conditional forms are retained.
+The thirteenth proves Minkowski's theorem for two polytopes, symmetry of their
+mixed volumes and their invariance under translation. It proves that the
+inner-index Alexandrov--Fenchel inequality for these mixed volumes is
+equivalent to its lower half and to the centered restriction of that lower
+half, so \lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLowerCentered}
+gives the margin from Definition~\ref{def:afmvlower centered}. The earlier
+conditional forms are retained.
 These are classical theorems, but the version of Mathlib used here has neither
 mixed volumes nor the Alexandrov--Fenchel inequality, and we formalize the mixed
 volumes of two polytopes but not that inequality, so \lean{Headline}, the margin
@@ -2017,6 +2022,26 @@ for convex $K$, $V(K[m-j],K[j])=\mathrm{vol}(K)$ for every polytope $K$ and
 every $j\le m$ (Lean \lean{mixedVolume\_self}), as Chan and Pak note: ``$V(K,\dots,K)=\mathrm{Vol}_n(K)$
 for every convex body $K\subset\mathbb{R}^n$''~\cite[\S6.1]{CP}.
 
+\begin{lemma}[Translation invariance; Lean \lean{mixedVolume\_add\_singleton}]
+\label{lem:mvtrans}
+For polytopes $K,L\subseteq\mathbb{R}^m$, all $p,q\in\mathbb{R}^m$ and $j\le m$,
+\[
+  V((K+\{p\})[m-j],(L+\{q\})[j])=V(K[m-j],L[j]).
+\]
+\end{lemma}
+
+\begin{proof}
+The expansion for the translated polytopes is the expansion for $K,L$, since
+\[
+  a(K+\{p\})+b(L+\{q\})=(aK+bL)+\{ap+bq\}
+\]
+and translation preserves volume (Lean
+\lean{smul\_add\_singleton\_add\_smul\_add\_singleton},
+\lean{volume\_add\_singleton}). Uniqueness of the nonnegative coefficients
+identifies the two expansions. This is the translation invariance asserted
+in~\cite[\S6.1]{CP}.
+\end{proof}
+
 \begin{lemma}[Symmetry; Lean \lean{mixedVolume\_symm}]\label{lem:mvsymm}
 For polytopes $K,L\subseteq\mathbb{R}^m$ and $j\le m$,
 $V(K[m-j],L[j])=V(L[j],K[m-j])$.
@@ -2048,11 +2073,19 @@ $K,L\subseteq\mathbb{R}^m$ with nonempty interior, the inequality of
 Definition~\ref{def:afmv} holds for $2\le j$ with $2j\le m$.
 \end{definition}
 
-\begin{corollary}[Lower-half form]\label{cor:afmv}
-All three Definitions~\ref{def:afsiinner}, \ref{def:afmv}
-and~\ref{def:afmvlower} are equivalent. Moreover, if
-Definition~\ref{def:afmvlower} holds, then every finite non-chain poset of
-range at most $D\ge4$ has $\delta(P)>\cz+1/(12F(D))$.
+\begin{definition}[Lean \lean{AlexandrovFenchelMixedVolumeInnerLowerCentered}]
+\label{def:afmvlower centered}
+For every $m\ge1$ and all strongly isomorphic polytopes
+$K,L\subseteq\mathbb{R}^m$ with $0\in\operatorname{int}K$ and
+$0\in\operatorname{int}L$, the inequality of Definition~\ref{def:afmv} holds
+for $2\le j$ with $2j\le m$.
+\end{definition}
+
+\begin{corollary}[Centered lower-half form]\label{cor:afmv}
+All four Definitions~\ref{def:afsiinner}, \ref{def:afmv},
+\ref{def:afmvlower} and~\ref{def:afmvlower centered} are equivalent. Moreover,
+if Definition~\ref{def:afmvlower centered} holds, then every finite non-chain
+poset of range at most $D\ge4$ has $\delta(P)>\cz+1/(12F(D))$.
 \end{corollary}
 
 \begin{proof}
@@ -2071,31 +2104,44 @@ converse, if $2j>m$, apply the lower-half hypothesis to $L,K$ at $m-j$, which
 satisfies $2\le m-j$ and $2(m-j)\le m$. Lemma~\ref{lem:mvsymm} at $j-1,j,j+1$
 then gives the inequality at $j$ (Lean
 \lean{alexandrovFenchelMixedVolumeInner\_of\_lower}; the reverse inclusion is
-\lean{AlexandrovFenchelMixedVolumeInner.lower}). The margin follows from
+\lean{AlexandrovFenchelMixedVolumeInner.lower}).
+
+Definition~\ref{def:afmvlower centered} is part of
+Definition~\ref{def:afmvlower}. Conversely, choose $p\in\operatorname{int}K$
+and $q\in\operatorname{int}L$. Then $0$ is interior to $K+\{-p\}$ and
+$L+\{-q\}$ (Lean \lean{zero\_mem\_interior\_add\_singleton}). Translation
+sends $F(K,u)$ to $F(K,u)+\{p\}$, hence preserves its affine dimension and
+strong isomorphism (Lean \lean{normalFace\_add\_singleton},
+\lean{StronglyIsomorphic.add\_singleton}).
+
+Apply the centered hypothesis to these translates and rewrite their mixed
+volumes by Lemma~\ref{lem:mvtrans}. The margin follows from
 Corollary~\ref{cor:afinner}.
 \end{proof}
 
 \begin{remark}\label{rem:gap4}
-Definition~\ref{def:afmvlower} is equivalent to Definitions~\ref{def:afmv}
-and~\ref{def:afsiinner}, but asserts strictly less than
-Definition~\ref{def:afmv}: it contains only its lower-index inequalities, and
-for $m\ge5$ omits those with $2j>m$. It asserts nothing for $m\le3$. The
-existence and identification of the mixed volumes are proved by
-Theorem~\ref{thm:mink}, and the upper indices are recovered by symmetry. What
-remains is the lower half of the inner-index Alexandrov--Fenchel inequality
-for two strongly isomorphic polytopes with nonempty interior. Chan and Pak
-derive the full inequality from the hyperbolicity of the mixed volume matrices
-of simple strongly isomorphic polytopes~\cite[Theorem~6.15]{CP}, which they
-prove by induction on the dimension; the case of the plane rests on the
-Brunn--Minkowski inequality in the plane~\cite[Theorem~6.16,
+Definition~\ref{def:afmvlower centered} is equivalent to
+Definitions~\ref{def:afmvlower}, \ref{def:afmv} and~\ref{def:afsiinner}, but
+asserts strictly less than Definition~\ref{def:afmvlower}: it contains only
+instances with the origin in both interiors. The lower-half form in turn omits
+the upper indices $2j>m$ of Definition~\ref{def:afmv} for $m\ge5$. The centered
+form asserts nothing for $m\le3$. The existence and identification of the mixed
+volumes are proved by Theorem~\ref{thm:mink}, the upper indices are recovered
+by symmetry, and arbitrary interior points are moved to the origin by
+translation. What remains is the centered lower half of the inner-index
+Alexandrov--Fenchel inequality for two strongly isomorphic polytopes. Chan and
+Pak derive the full inequality from the hyperbolicity of the mixed volume
+matrices of simple strongly isomorphic polytopes~\cite[Theorem~6.15]{CP},
+which they prove by induction on the dimension; the case of the plane rests on
+the Brunn--Minkowski inequality in the plane~\cite[Theorem~6.16,
 Lemma~6.17]{CP}, which Theorem~\ref{thm:bm} proves. Their argument uses the
 mixed volumes of $m$ polytopes and the facet formula~\cite[Lemma~6.8]{CP} for
 them, while Theorem~\ref{thm:mink} gives the mixed volumes of two polytopes
 only. They then pass from simple to general polytopes by a perturbation and a
 limit, of which they write ``We omit the details''~\cite[\S6.5]{CP}. The
-restriction of Definition~\ref{def:afmvlower} to simple polytopes would be a
-weaker hypothesis. We do not state it, since deriving the full inequality from
-it would need that perturbation, which is not formalized.
+restriction of Definition~\ref{def:afmvlower centered} to simple polytopes
+would be a weaker hypothesis. We do not state it, since deriving the full
+inequality from it would need that perturbation, which is not formalized.
 \end{remark}
 
 \section{The Lean formalization}\label{sec:lean}
@@ -2323,20 +2369,29 @@ Lemma~\ref{lem:center} & \lean{IsPolytope.exists\_smul\_sub\_smul\_mem},
 Theorem~\ref{thm:mink} & \lean{binomForm}, \lean{mul\_binomForm},
   \lean{minkowski\_succ\_of\_centered},
   \lean{minkowski\_volume\_smul\_add\_smul} (\lean{ACPP.MixedVolume})\\
-Definition~\ref{def:mv}; Lemma~\ref{lem:mvsymm} & \lean{mixedVolume},
-  \lean{volume\_smul\_add\_smul\_eq\_mixedVolume}, \lean{mixedVolume\_unique},
-  \lean{mixedVolume\_unique\_of\_interior}, \lean{mixedVolume\_self},
-  \lean{mixedVolume\_symm} (\lean{ACPP.MixedVolume})\\
-Definitions~\ref{def:afmv}, \ref{def:afmvlower}; Corollary~\ref{cor:afmv} &
-  \lean{AlexandrovFenchelMixedVolumeInner},
+Definition~\ref{def:mv}; Lemmas~\ref{lem:mvtrans}, \ref{lem:mvsymm} &
+  \lean{mixedVolume}, \lean{volume\_smul\_add\_smul\_eq\_mixedVolume},
+  \lean{mixedVolume\_unique}, \lean{mixedVolume\_unique\_of\_interior},
+  \lean{mixedVolume\_self}, \lean{mixedVolume\_symm},
+  \lean{mixedVolume\_add\_singleton}, \lean{normalFace\_add\_singleton},
+  \lean{StronglyIsomorphic.add\_singleton},
+  \lean{zero\_mem\_interior\_add\_singleton} (\lean{ACPP.MixedVolume})\\
+Definitions~\ref{def:afmv}, \ref{def:afmvlower}, \ref{def:afmvlower centered};
+  Corollary~\ref{cor:afmv} & \lean{AlexandrovFenchelMixedVolumeInner},
   \lean{AlexandrovFenchelMixedVolumeInnerLower},
+  \lean{AlexandrovFenchelMixedVolumeInnerLowerCentered},
   \lean{alexandrovFenchelStronglyIsomorphicInner\_iff},
   \lean{alexandrovFenchelMixedVolumeInner\_of\_lower},
   \lean{AlexandrovFenchelMixedVolumeInner.lower},
-  \lean{alexandrovFenchelMixedVolumeInner\_iff\_lower}
+  \lean{alexandrovFenchelMixedVolumeInner\_iff\_lower},
+  \lean{alexandrovFenchelMixedVolumeInnerLower\_of\_centered},
+  \lean{AlexandrovFenchelMixedVolumeInnerLower.centered},
+  \lean{alexandrovFenchelMixedVolumeInnerLower\_iff\_centered}
   (\lean{ACPP.MixedVolume});
   \lean{headline\_of\_alexandrovFenchelMixedVolumeInner},
-  \lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLower} (\lean{Main})\\
+  \lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLower},
+  \lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLowerCentered}
+  (\lean{Main})\\
 \bottomrule
 \end{tabular}
 \end{table}
