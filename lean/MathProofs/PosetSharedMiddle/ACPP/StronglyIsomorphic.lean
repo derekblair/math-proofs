@@ -36,6 +36,8 @@ polytope `P` with normal direction `u ∈ S^{n−1}`. We say that polytopes `P, 
 strongly isomorphic if `dim F(P, u) = dim F(P′, u)` for all `u ∈ S^{n−1} ∩ W`."
 "**Lemma 6.18** (cf. [Sch14, Lemma 2.4.12]). Let `P, Q ∈ ℝⁿ` be convex polytopes, and suppose
 we have `λ, λ′, µ, µ′ > 0`. Then polytopes `λP + µQ` and `λ′P + µ′Q` are strongly isomorphic."
+Before Lemma 6.18: "Being strongly isomorphic is an equivalence relation on polytopes in `W`, and
+the equivalence classes of this relation are called a-types."
 Its proof of Theorem 6.2 first obtains (AF) for "arbitrary simple strongly isomorphic
 polytopes" (by its Theorem 6.15), then for "general simple convex polytopes" by Lemma 6.18 and
 a limit ("We omit the details."), then for convex bodies by approximation.
@@ -205,6 +207,19 @@ def StronglyIsomorphic (K L : Set (ι → ℝ)) : Prop :=
   ∀ u : ι → ℝ, u ≠ 0 →
     Module.finrank ℝ (vectorSpan ℝ (normalFace K u)) =
       Module.finrank ℝ (vectorSpan ℝ (normalFace L u))
+
+/-- Strong isomorphy is reflexive. -/
+theorem StronglyIsomorphic.refl (K : Set (ι → ℝ)) : StronglyIsomorphic K K := fun _ _ => rfl
+
+/-- Strong isomorphy is symmetric: "Being strongly isomorphic is an equivalence relation on
+polytopes in `W`, and the equivalence classes of this relation are called a-types" ([CP22,
+§6.2]). -/
+theorem StronglyIsomorphic.symm {K L : Set (ι → ℝ)} (h : StronglyIsomorphic K L) :
+    StronglyIsomorphic L K := fun u hu => (h u hu).symm
+
+/-- Strong isomorphy is transitive ([CP22, §6.2]). -/
+theorem StronglyIsomorphic.trans {K L M : Set (ι → ℝ)} (h : StronglyIsomorphic K L)
+    (h' : StronglyIsomorphic L M) : StronglyIsomorphic K M := fun u hu => (h u hu).trans (h' u hu)
 
 /-- **[CP22, Lemma 6.18]**: `aK + bL` and `a'K + b'L` are strongly isomorphic for
 `a, b, a', b' > 0`. Here `K`, `L` are any sets. -/

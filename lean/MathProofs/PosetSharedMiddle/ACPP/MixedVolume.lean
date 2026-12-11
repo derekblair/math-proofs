@@ -1,4 +1,5 @@
 import MathProofs.PosetSharedMiddle.ACPP.Pyramid
+import MathProofs.PosetSharedMiddle.ACPP.Support
 import MathProofs.PosetSharedMiddle.ACPP.MinkowskiQuadratic
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 
@@ -32,7 +33,11 @@ restriction `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` to polytopes of v
 The proof is an induction on the dimension, through the decomposition of a convex body into the
 pyramids over its faces in [CP22, proof of Lemma 6.7]. [CP22] does not prove Minkowski's theorem;
 the textbook proofs it cites ([Sch14, §5.1] and others) were not consulted. The case `n = 0` is
-trivial: `ℝ⁰` is a point. For `n = m + 1`:
+trivial: `ℝ⁰` is a point. For `n = m + 1`, the step is `minkowski_succ_decomposition`, which
+resolves `vol(aK + bL)` into a sum over the faces, for given coefficients `W u` of the projected
+faces, and `minkowski_succ_of_centered`, which applies it with the coefficients of the induction
+hypothesis. `MixedVolumeRecursion.lean` applies the decomposition to the mixed volumes themselves
+([CP22, Lemma 6.8]). The steps:
 
 * **Centering.** Translations do not change volumes (`volume_add_singleton`). So translate
   `K = conv A` and `L = conv B` (`A`, `B` finite) to move the centroids of `A` and `B` to `0`
@@ -329,31 +334,48 @@ theorem smul_add_singleton_add_smul_add_singleton {E : Type*} [AddCommGroup E] [
 
 /-! ### Minkowski's theorem -/
 
-/-- **The induction step of Minkowski's theorem**, for centered polytopes: if Minkowski's theorem
-holds in `ℝᵐ`, it holds in `ℝᵐ⁺¹` for polytopes `K, L ∋ 0` with `-c K ⊆ K` and `-c L ⊆ L` for
-some `c > 0`. See the module docstring. -/
-theorem minkowski_succ_of_centered {m : ℕ}
-    (ih : ∀ K L : Set (Fin m → ℝ), IsPolytope K → IsPolytope L → ∃ V : ℕ → ℝ,
-      (∀ i, 0 ≤ V i) ∧ ∀ a b : ℝ, 0 < a → 0 < b →
-        volume (a • K + b • L) = ENNReal.ofReal (binomForm m V a b))
+/-- **The degenerate case of the induction step of Minkowski's theorem**: if `K ∪ L` spans a
+proper subspace of `ℝⁿ`, so does every Minkowski combination `aK + bL`, and it has volume `0`. -/
+theorem volume_smul_add_smul_eq_zero_of_span_ne_top {n : ℕ} {K L : Set (Fin n → ℝ)}
+    (hspan : Submodule.span ℝ (K ∪ L) ≠ ⊤) (a b : ℝ) :
+    volume (a • K + b • L) = 0 := by
+  have hsub : a • K + b • L ⊆ (Submodule.span ℝ (K ∪ L) : Set (Fin n → ℝ)) := by
+    rintro _ ⟨_, ⟨x, hx, rfl⟩, _, ⟨y, hy, rfl⟩, rfl⟩
+    exact add_mem (Submodule.smul_mem _ a (Submodule.subset_span (Or.inl hx)))
+      (Submodule.smul_mem _ b (Submodule.subset_span (Or.inr hy)))
+  exact measure_mono_null hsub (Measure.addHaar_submodule volume _ hspan)
+
+/-- **The induction step of Minkowski's theorem, as a decomposition.** Let `K, L` be polytopes in
+`ℝᵐ⁺¹` that contain `0`, with `-cK ⊆ K` and `-cL ⊆ L` for some `c > 0`, and whose union spans
+`ℝᵐ⁺¹`. For a direction `u`, let `j u` be a coordinate with `u (j u) ≠ 0` when `u ≠ 0`, so that
+the projection `π_{j u}` that deletes it maps the face `F(K, u)` to a polytope of `ℝᵐ`. Let `W u`
+be nonnegative coefficients of Minkowski's theorem for the projected faces `π_{j u} F(K, u)`,
+`π_{j u} F(L, u)`.
+Then there is a finite set `U` of nonzero directions, containing one direction for each pair of
+faces `(F(K, v), F(L, v))` with `v ≠ 0`, such that for all `a, b > 0`,
+`vol(aK + bL) = ∑_{u ∈ U} κ_u (a h_K(u) + b h_L(u)) ∑_i C(m, i) a^{m-i} b^i W_u(i)`: the sum of
+the volumes of the pyramids over the faces of `aK + bL` ([CP22, proof of Lemma 6.7]), each the
+product of the height `⟨u, ·⟩` of the pyramid and the volume of its base, projected. -/
+theorem minkowski_succ_decomposition {m : ℕ} (j : (Fin (m + 1) → ℝ) → Fin (m + 1))
+    (hj : ∀ u : Fin (m + 1) → ℝ, u ≠ 0 → u (j u) ≠ 0)
     {K L : Set (Fin (m + 1) → ℝ)} (hK : IsPolytope K) (hL : IsPolytope L)
     (hK0 : (0 : Fin (m + 1) → ℝ) ∈ K) (hL0 : (0 : Fin (m + 1) → ℝ) ∈ L) {c : ℝ} (hc : 0 < c)
-    (hKc : ∀ x ∈ K, -(c • x) ∈ K) (hLc : ∀ x ∈ L, -(c • x) ∈ L) :
-    ∃ V : ℕ → ℝ, (∀ i, 0 ≤ V i) ∧ ∀ a b : ℝ, 0 < a → 0 < b →
-      volume (a • K + b • L) = ENNReal.ofReal (binomForm (m + 1) V a b) := by
+    (hKc : ∀ x ∈ K, -(c • x) ∈ K) (hLc : ∀ x ∈ L, -(c • x) ∈ L)
+    (hspan : Submodule.span ℝ (K ∪ L) = ⊤)
+    (W : (Fin (m + 1) → ℝ) → ℕ → ℝ) (hW0 : ∀ u i, 0 ≤ W u i)
+    (hW : ∀ u : Fin (m + 1) → ℝ, ∀ a b : ℝ, 0 < a → 0 < b →
+      volume (a • (Fin.removeNth (j u) '' normalFace K u) +
+        b • (Fin.removeNth (j u) '' normalFace L u)) = ENNReal.ofReal (binomForm m (W u) a b)) :
+    ∃ U : Finset (Fin (m + 1) → ℝ), (∀ u ∈ U, u ≠ 0) ∧
+      (∀ v : Fin (m + 1) → ℝ, v ≠ 0 → ∃ u ∈ U,
+        normalFace K v = normalFace K u ∧ normalFace L v = normalFace L u) ∧
+      ∀ a b : ℝ, 0 < a → 0 < b →
+        volume (a • K + b • L) = ENNReal.ofReal (∑ u ∈ U,
+          pyramidConst u (j u) *
+            binomForm (m + 1) (binomLift m (support K u) (support L u) (W u)) a b) := by
   classical
   obtain ⟨hKne, hKcpt, hKcvx⟩ := hK.isConvexBody
   obtain ⟨hLne, hLcpt, hLcvx⟩ := hL.isConvexBody
-  -- the degenerate case: `K ∪ L` spans a proper subspace
-  by_cases hspan : Submodule.span ℝ (K ∪ L) = ⊤
-  swap
-  · refine ⟨0, fun _ => le_rfl, fun a b _ _ => ?_⟩
-    have hsub : a • K + b • L ⊆ (Submodule.span ℝ (K ∪ L) : Set (Fin (m + 1) → ℝ)) := by
-      rintro _ ⟨_, ⟨x, hx, rfl⟩, _, ⟨y, hy, rfl⟩, rfl⟩
-      exact add_mem (Submodule.smul_mem _ a (Submodule.subset_span (Or.inl hx)))
-        (Submodule.smul_mem _ b (Submodule.subset_span (Or.inr hy)))
-    rw [measure_mono_null hsub (Measure.addHaar_submodule volume _ hspan), binomForm_zero,
-      ENNReal.ofReal_zero]
   -- the directions `U`: one for each pair of faces `(F(K, v), F(L, v))`, `v ≠ 0`
   set pairF : (Fin (m + 1) → ℝ) → Set (Fin (m + 1) → ℝ) × Set (Fin (m + 1) → ℝ) :=
     fun v => (normalFace K v, normalFace L v) with hpairF
@@ -370,24 +392,19 @@ theorem minkowski_succ_of_centered {m : ℕ}
     obtain ⟨φ, hφ, rfl⟩ := Finset.mem_image.mp hu
     have hφ' := hT.mem_toFinset.mp hφ
     exact ⟨(hrep_mem φ hφ').1, φ, hφ', rfl⟩
-  -- a coordinate `j u` with `u (j u) ≠ 0`, points of the faces, and the induction hypothesis
-  have hjex : ∀ u : Fin (m + 1) → ℝ, u ≠ 0 → ∃ j, u j ≠ 0 := fun u hu =>
-    Function.ne_iff.mp hu
-  choose! j hj using hjex
+  -- points of the faces
   choose xK hxK using fun u => normalFace_nonempty hKcpt hKne u
   choose xL hxL using fun u => normalFace_nonempty hLcpt hLne u
-  have hπ : ∀ (u : Fin (m + 1) → ℝ) (M : Set (Fin (m + 1) → ℝ)), IsPolytope M →
-      IsPolytope (Fin.removeNth (j u) '' normalFace M u) := fun u M hM =>
-    (isPolytope_normalFace hM u).image (LinearMap.funLeft ℝ ℝ (j u).succAbove)
-  choose W hW0 hW using fun u => ih _ _ (hπ u K hK) (hπ u L hL)
-  have hα : ∀ u, 0 ≤ u ⬝ᵥ xK u := fun u => by simpa using (hxK u).2 0 hK0
-  have hβ : ∀ u, 0 ≤ u ⬝ᵥ xL u := fun u => by simpa using (hxL u).2 0 hL0
+  have hα : ∀ u, 0 ≤ support K u := fun u => support_nonneg_of_zero_mem hK0 u
+  have hβ : ∀ u, 0 ≤ support L u := fun u => support_nonneg_of_zero_mem hL0 u
   have hκ : ∀ u ∈ U, 0 < pyramidConst u (j u) := fun u hu => pyramidConst_pos (hj u (hU u hu).1)
-  refine ⟨fun i => ∑ u ∈ U,
-      pyramidConst u (j u) * binomLift m (u ⬝ᵥ xK u) (u ⬝ᵥ xL u) (W u) i,
-    fun i => Finset.sum_nonneg fun u hu =>
-      mul_nonneg (hκ u hu).le (binomLift_nonneg (hα u) (hβ u) (hW0 u) i),
-    fun a b ha hb => ?_⟩
+  refine ⟨U, fun u hu => (hU u hu).1, ?_, fun a b ha hb => ?_⟩
+  · intro v hv
+    have hφ : pairF v ∈ pairF '' {v | v ≠ 0} := ⟨v, hv, rfl⟩
+    have h := (hrep_mem _ hφ).2
+    simp only [hpairF, Prod.ext_iff] at h
+    exact ⟨rep (pairF v), Finset.mem_image.mpr ⟨pairF v, hT.mem_toFinset.mpr hφ, rfl⟩,
+      h.1.symm, h.2.symm⟩
   -- `P = aK + bL` has `0` as an interior point
   have hPpoly : IsPolytope (a • K + b • L) := hK.smul_add_smul hL a b
   obtain ⟨-, hPcpt, hPcvx⟩ := hPpoly.isConvexBody
@@ -441,21 +458,23 @@ theorem minkowski_succ_of_centered {m : ℕ}
   -- the volume of the pyramid over each face
   have hterm : ∀ u ∈ U, volume (pyramid (normalFace (a • K + b • L) u)) =
       ENNReal.ofReal (pyramidConst u (j u) *
-        binomForm (m + 1) (binomLift m (u ⬝ᵥ xK u) (u ⬝ᵥ xL u) (W u)) a b) := by
+        binomForm (m + 1) (binomLift m (support K u) (support L u) (W u)) a b) := by
     intro u hu
     have hu0 := (hU u hu).1
+    have hxK' : u ⬝ᵥ xK u = support K u := support_eq_of_mem_normalFace (hxK u)
+    have hxL' : u ⬝ᵥ xL u = support L u := support_eq_of_mem_normalFace (hxL u)
     have hval : ∀ z ∈ normalFace (a • K + b • L) u,
-        u ⬝ᵥ z = a * (u ⬝ᵥ xK u) + b * (u ⬝ᵥ xL u) := by
+        u ⬝ᵥ z = a * support K u + b * support L u := by
       intro z hz
       rw [hFP] at hz
       obtain ⟨_, ⟨x, hx, rfl⟩, _, ⟨y, hy, rfl⟩, rfl⟩ := hz
-      have hx' : u ⬝ᵥ x = u ⬝ᵥ xK u := le_antisymm ((hxK u).2 x hx.1) (hx.2 (xK u) (hxK u).1)
-      have hy' : u ⬝ᵥ y = u ⬝ᵥ xL u := le_antisymm ((hxL u).2 y hy.1) (hy.2 (xL u) (hxL u).1)
+      have hx' : u ⬝ᵥ x = support K u := support_eq_of_mem_normalFace hx
+      have hy' : u ⬝ᵥ y = support L u := support_eq_of_mem_normalFace hy
       simp only [dotProduct_add, dotProduct_smul, smul_eq_mul, hx', hy']
     have hmemP : a • xK u + b • xL u ∈ normalFace (a • K + b • L) u := by
       rw [hFP]
       exact add_mem_add (smul_mem_smul_set (hxK u)) (smul_mem_smul_set (hxL u))
-    have hcpos : 0 < a * (u ⬝ᵥ xK u) + b * (u ⬝ᵥ xL u) := by
+    have hcpos : 0 < a * support K u + b * support L u := by
       rw [← hval _ hmemP]
       exact dotProduct_pos_of_mem_normalFace hP0int hu0 hmemP
     have hproj : Fin.removeNth (j u) '' normalFace (a • K + b • L) u =
@@ -468,9 +487,44 @@ theorem minkowski_succ_of_centered {m : ℕ}
       mul_binomForm]
   rw [volume_eq_sum_volume_pyramid hPcpt hPcvx hP0int U (fun u hu => (hU u hu).1) hcov hinj,
     Finset.sum_congr rfl hterm, ← ENNReal.ofReal_sum_of_nonneg (fun u hu => mul_nonneg
-      (hκ u hu).le (binomForm_nonneg (binomLift_nonneg (hα u) (hβ u) (hW0 u)) ha.le hb.le)),
-    binomForm_sum]
-  simp only [binomForm_const_mul]
+      (hκ u hu).le (binomForm_nonneg (binomLift_nonneg (hα u) (hβ u) (hW0 u)) ha.le hb.le))]
+
+/-- **The induction step of Minkowski's theorem**, for centered polytopes: if Minkowski's theorem
+holds in `ℝᵐ`, it holds in `ℝᵐ⁺¹` for polytopes `K, L ∋ 0` with `-c K ⊆ K` and `-c L ⊆ L` for
+some `c > 0`. See the module docstring. -/
+theorem minkowski_succ_of_centered {m : ℕ}
+    (ih : ∀ K L : Set (Fin m → ℝ), IsPolytope K → IsPolytope L → ∃ V : ℕ → ℝ,
+      (∀ i, 0 ≤ V i) ∧ ∀ a b : ℝ, 0 < a → 0 < b →
+        volume (a • K + b • L) = ENNReal.ofReal (binomForm m V a b))
+    {K L : Set (Fin (m + 1) → ℝ)} (hK : IsPolytope K) (hL : IsPolytope L)
+    (hK0 : (0 : Fin (m + 1) → ℝ) ∈ K) (hL0 : (0 : Fin (m + 1) → ℝ) ∈ L) {c : ℝ} (hc : 0 < c)
+    (hKc : ∀ x ∈ K, -(c • x) ∈ K) (hLc : ∀ x ∈ L, -(c • x) ∈ L) :
+    ∃ V : ℕ → ℝ, (∀ i, 0 ≤ V i) ∧ ∀ a b : ℝ, 0 < a → 0 < b →
+      volume (a • K + b • L) = ENNReal.ofReal (binomForm (m + 1) V a b) := by
+  classical
+  by_cases hspan : Submodule.span ℝ (K ∪ L) = ⊤
+  swap
+  · refine ⟨0, fun _ => le_rfl, fun a b _ _ => ?_⟩
+    rw [volume_smul_add_smul_eq_zero_of_span_ne_top hspan a b, binomForm_zero,
+      ENNReal.ofReal_zero]
+  -- a coordinate `j u` with `u (j u) ≠ 0`, and the induction hypothesis for the projected faces
+  have hjex : ∀ u : Fin (m + 1) → ℝ, u ≠ 0 → ∃ j, u j ≠ 0 := fun u hu => Function.ne_iff.mp hu
+  choose! j hj using hjex
+  have hπ : ∀ (u : Fin (m + 1) → ℝ) (M : Set (Fin (m + 1) → ℝ)), IsPolytope M →
+      IsPolytope (Fin.removeNth (j u) '' normalFace M u) := fun u M hM =>
+    (isPolytope_normalFace hM u).image (LinearMap.funLeft ℝ ℝ (j u).succAbove)
+  choose W hW0 hW using fun u => ih _ _ (hπ u K hK) (hπ u L hL)
+  obtain ⟨U, hU0, -, hvol⟩ :=
+    minkowski_succ_decomposition j hj hK hL hK0 hL0 hc hKc hLc hspan W hW0 hW
+  refine ⟨fun i => ∑ u ∈ U,
+      pyramidConst u (j u) * binomLift m (support K u) (support L u) (W u) i,
+    fun i => Finset.sum_nonneg fun u hu => mul_nonneg (pyramidConst_pos (hj u (hU0 u hu))).le
+      (binomLift_nonneg (support_nonneg_of_zero_mem hK0 u) (support_nonneg_of_zero_mem hL0 u)
+        (hW0 u) i), fun a b ha hb => ?_⟩
+  rw [hvol a b ha hb]
+  congr 1
+  rw [binomForm_sum]
+  exact Finset.sum_congr rfl fun u hu => (binomForm_const_mul _ _ _ _ _).symm
 
 /-- **Minkowski's theorem for two polytopes** ([CP22, Thm 6.1] with `r = 2`, for polytopes):
 for polytopes `K, L ⊂ ℝⁿ` there are reals `V_i ≥ 0` (the mixed volumes `V(K[n - i], L[i])`) with
