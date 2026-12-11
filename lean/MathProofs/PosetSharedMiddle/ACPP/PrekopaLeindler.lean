@@ -207,8 +207,8 @@ theorem prekopaLeindler_line_normalized {f g h : ℝ → ℝ≥0∞} (hf : Measu
 /-- **The one-dimensional Prékopa–Leindler inequality** ([Ball, Thm 5.4] for `n = 1`) for
 bounded `f` and `g`: if `f, g, h : ℝ → [0, ∞]` are measurable, `sup f, sup g < ∞`,
 `0 < θ < 1`, and `h((1 - θ) x + θ y) ≥ f(x)^{1-θ} g(y)^θ` for all `x, y`, then
-`∫ h ≥ (∫ f)^{1-θ} (∫ g)^θ`. If `sup f` or `sup g` is `0` both sides vanish; otherwise divide
-`f`, `g`, `h` by `sup f`, `sup g`, `(sup f)^{1-θ} (sup g)^θ`, apply
+`∫ h ≥ (∫ f)^{1-θ} (∫ g)^θ`. If `sup f` or `sup g` is `0`, the right side vanishes. Otherwise
+divide `f`, `g`, `h` by `sup f`, `sup g`, `(sup f)^{1-θ} (sup g)^θ`, apply
 `prekopaLeindler_line_normalized`, and finish with the weighted AM–GM inequality. -/
 theorem prekopaLeindler_line {f g h : ℝ → ℝ≥0∞} (hf : Measurable f) (hg : Measurable g)
     (hh : Measurable h) (hfb : ⨆ x, f x ≠ ∞) (hgb : ⨆ y, g y ≠ ∞) {θ : ℝ} (hθ0 : 0 < θ)
