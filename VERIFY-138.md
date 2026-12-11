@@ -1,5 +1,12 @@
 # PR #138: verification receipt
 
+> **Tranche 4 (math-formalize4-138, §21).** The verdict is still **PARTIAL**, with a smaller gap.
+> Lean now excludes the case `(p, q) = (2, 0)` with at most one large cross union in each of the
+> last two bands, without the dossier's finite checks. The headline follows from `HeightFive`,
+> `FranklTwelve`, `VaughanThree`, `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4`
+> (`headline_of_twoLargeCrossRest`). The last two hypotheses are exactly the remaining
+> configurations with two large cross unions.
+>
 > **Tranche 3, continued (math-formalize3r-138, §20).** The verdict is still **PARTIAL**, with
 > a smaller gap. Lean now proves the case `(p, q) = (1, 1)` of the last two bands for `n ≥ 13`,
 > given Vaughan's bound on three-element members, without the dossier's disjoint-support bound
@@ -2126,3 +2133,457 @@ c19cf6d5ef68349869eee28479360f6aab2543e8d67341ffd78df117724b6d16  lean/docs/fran
 | `leanchecker` replay | 27 of 27 modules exit 0 (§20.6) |
 | Paper PDF present, claiming exactly what Lean proves | Yes. `paper.pdf`, 23 pages, built from `paper.tex`. Its claims match the Lean, checked by the name check and an independent review (§20.8). |
 | CI | Success on the verified Lean head, push and pull request (§20.7) |
+
+
+## 21. Tranche 4: the case (2, 0) with at most one large cross union (math-formalize4-138)
+
+**Verdict: PARTIAL (headline).** `FranklHeightSix.Headline` (`|F| ≥ 4n + 10`) is still not
+proved. This tranche excludes the case `(p, q) = (2, 0)` with at most one large cross union in
+both remaining bands, without using the dossier's finite checks. With standard axioms only, Lean
+now also proves:
+- **For `k = 3, 4`, `n ≥ 13` and at most two three-element members through each point, every
+  critical pair has two distinct large cross unions** (`CriticalPair.two_large_crosses`). A cross
+  union is `X ∪ Y` with `X ∈ F10` and `Y ∈ F01`; it is large when it misses at least three points.
+- **`HeightFive → FranklTwelve → VaughanThree → TwoLargeCrossRest 3 → TwoLargeCrossRest 4 →
+  Headline`** (`headline_of_twoLargeCrossRest`).
+- **`AtMostOneExtra k ↔ TwoLargeCrossRest k`** for `k = 3, 4`, given `FranklTwelve` and
+  `VaughanThree` (`atMostOneExtra_iff_twoLargeCrossRest`). The direction from `AtMostOneExtra`
+  needs neither (`twoLargeCrossRest_of_atMostOneExtra`). Thus the new gap is strictly more
+  restricted than the gap of §20: it assumes only the configurations with two large cross unions.
+
+**Exact remaining gap: `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4`.** Given the three named
+published inputs, these are the configurations of the case `(2, 0)` of the fifth and sixth bands
+in which the two extra members `E`, `E'` are both large cross unions. They may be incomparable or
+nested. The dossier argues them in `INCOMPARABLE.md`, `ASYMPTOTIC.md`, `FINITE-METHOD.md`,
+`NESTED-BOTH.md`, `S5-INCOMPARABLE.md` and `S5-NESTED-AND-ONE.md`, with exact censuses; those
+arguments are not formalized here. Audit gap G1 is in the nested configuration and remains inside
+this open gap. The three published inputs are still hypotheses, not proved in this development.
+
+The verified Lean head is **`7d0f26461`**. The paper commit **`79302c637`** has a byte-identical
+`lean/` tree (`git diff --quiet 7d0f26461 79302c637 -- lean` exits 0). The two commits leading to
+the verified head are `a9a2d4b2e`, which generalizes the shared exceptional-pair facts to
+`LargeCross`, and `7d0f26461`, which proves the new case and adds the reduction. The snapshot
+`83fd7af0a` adds the paper source and README, and `79302c637` adds the rebuilt PDF and CONTENTS
+entry.
+
+### 21.1 Dossier transcription and statement identity
+
+The dossier was unchanged from the audited PR source:
+`git diff --quiet 3b516ac15 79302c637 -- research/dossiers/frankl-height-six-near-floor` exits 0.
+The resumed lane read `s4/EXCLUDE-S4.md` ("Two exceptional F11 members (p=2)"),
+`s5/EXCLUDE-S5.md` ("p=2, so q=0"), `s4/ONE-LARGE-REALIZED.md`,
+`s5/S5-NESTED-AND-ONE.md` and `s4/NESTED-BOTH.md` against the Lean and paper.
+
+The local caps, trimmed-cell sizes `R = n + k - 2`, deficit cancellation, projection quota and
+trace alternatives match the dossier's definitions. The proof departs in the averaging: the local
+caps give `f00(z) ≤ a_z` and `f00(z) ≤ b_z`, so `(a_z - f00(z))(b_z - f00(z)) ≥ 0` changes the
+error term from `R ∑ e` to `∑ f00 e` (`avg_sum_caps`). The low weight `W ≥ 3n + 7` and the traces
+through a realization then replace both Vaughan's weight bound in this case and the exact scalar
+checks for `13 ≤ n ≤ 99`. The arithmetic is symbolic for every `n ≥ 13`; no census or kernel bank
+is used.
+
+The metaprogram of §19 dumped every constant's elaborated type, and every definition body, from
+the fresh builds of `0660d9d3b` (§20) and `7d0f26461` (§21). It found 978 constants before and
+1157 after: 906 are byte-identical in kind, module, type and body, 240 are new and 61 old names
+are gone. Of the 11 type differences among common names, six are only hygiene hashes and five are
+compiler-generated auxiliary renumberings. The 61 removed names are:
+- 47 `ExceptionalPair` declarations or auxiliaries whose shared facts moved to `LargeCross`.
+  Thirty-one have identical types and bodies after the namespace substitution and hygiene
+  normalization. Five named lemmas (`avg_le`, `disjoint_Q`, `pair_le_two_of_not`, `pair_sum_le`
+  and `union_eq`) drop an unnecessary `IsMinimum` premise, so their statements are stronger. The
+  remaining 11 are regenerated compiler auxiliaries.
+- 14 compiler-generated auxiliaries of `IsMinimum.card_ne_four_mul_add_six`, renumbered after its
+  proof was split into `fifth_stair_absurd` and `fifth_one_absurd`. The theorem itself is
+  byte-identical.
+
+In particular, all previous public endpoints keep their statements. The dump comparison explicitly
+confirmed this for `tian_bound`, `floor_bound`, `third_band_bound`, `fourth_band_bound`,
+`fifth_band_bound`, `headline_of_bandRests`, `headline_of_bandRest`,
+`headline_of_atMostOneExtra`, `headline_of_lastTwoBandsExcluded`,
+`headline_of_remainingBandsExcluded`, `IsMinimum.card_ne_four_mul_add_two`,
+`IsMinimum.card_ne_four_mul_add_four`, `IsMinimum.card_ne_four_mul_add_six`,
+`IsMinimum.card_ne_four_mul_add_eight` and `IsMinimum.card_ne_four_mul_add_eight_of_triples`.
+The prior public endpoints and hypothesis definitions are unchanged.
+
+The fresh dump of this resume is byte-identical to the one taken by the stopped Claude lane:
+`cmp /tmp/math-verify-138-kimi/dump.tsv <Claude-scratch>/dumps/7d0f26461.tsv` exits 0. Its
+sha256 is `792a4e765b6f064fddf1d1fb2c3b7b378fabb256f387f7c02efa1c3f1dd4964e`.
+
+### 21.2 Commands and exit codes
+
+Here `$SP` is `/tmp/math-verify-138-kimi`, `$TOOLS` is the stopped lane's `scratchpad/tools`, and
+`$OUT` is `$SP/build`, which did not exist before the fresh build.
+
+| Check | Command | Exit |
+|---|---|---|
+| Export | `git archive 7d0f26461 lean/MathProofs/FranklHeightSix lean/MathProofs/FranklHeightSix.lean \| tar -x -C $SP/tree` | 0 |
+| Fresh build | `python3 -I $TOOLS/fresh_build.py $SP/tree/lean $OUT` | 0 for each of 31 files; final status 0 |
+| Axioms | `$TOOLS/run_lean.sh $OUT $TOOLS/Axioms.lean` | 0 |
+| `leanchecker` | `python3 -I $TOOLS/leanchecker_all.py $SP/tree/lean $OUT` | 0 for each of 30 modules; final status 0 |
+| Type dump | `DUMP_OUT=$SP/dump.tsv $TOOLS/run_lean.sh $OUT $TOOLS/Dump.lean` | 0 (1,157 constants) |
+| Dump replay comparison | `cmp $SP/dump.tsv <Claude-scratch>/dumps/7d0f26461.tsv` | 0 |
+| Forbidden tokens | the scan of §18.4 on the exported tree | 1 (no match) |
+| Dossier | `git diff --quiet 3b516ac15 79302c637 -- research/dossiers/frankl-height-six-near-floor` | 0 |
+| Lean tree | `git diff --quiet 7d0f26461 79302c637 -- lean` | 0 |
+| Scalar audit | `python3 -I <Claude-scratch>/t4/paper_arith.py` | 0; every identity and positivity check true |
+| Scalar certificate | `python3 -I <Claude-scratch>/t4/cert.py` | 0; no failure through `n = 1500`, large-`n` checks true |
+| Paper names | `python3 -I $TOOLS/namecheck.py paper.tex $SP/dump.tsv` | 0 |
+| Paper | the Tectonic command of §15, twice into `$SP/paper1` and `$SP/paper2`, then `cmp` | 0, 0, 0 |
+| PDF structure | `qpdf --check $SP/paper1/paper.pdf` | 0 |
+| PDF rendering | `pdftoppm -png -r 80 $SP/paper1/paper.pdf $SP/pages/p` | 0 (28 pages) |
+| CI | `gh run watch <run> --exit-status`, for each run of §21.7 | 0, 0 |
+
+All Lean steps used the shared lock `/home/derekblair/projects/math/math-proofs/.git/lean-build.lock`.
+There was more than 100 GB free throughout. The build used the pinned Lean 4.35.0 and the read-only
+Mathlib `56a00585` oleans, as in §5.
+
+### 21.3 Fresh build
+
+The source was the commit export of §21.2. Every module was compiled into the empty `$OUT`, one at
+a time in import order, with `lean -DwarningAsError=true` and `MemoryMax=16G`. No module printed
+any message. The script ended with `FRESH_BUILD_STATUS=0`.
+
+| Module (`lean/MathProofs/…`) | Lines | Exit | Wall time (s) | Max RSS (MiB) |
+|---|---:|---:|---:|---:|
+| `FranklHeightSix/Basic.lean` | 160 | 0 | 0.7 | 1730 |
+| `FranklHeightSix/Height.lean` | 231 | 0 | 0.7 | 1759 |
+| `FranklHeightSix/Deletion.lean` | 100 | 0 | 0.6 | 1722 |
+| `FranklHeightSix/Small.lean` | 158 | 0 | 0.6 | 1734 |
+| `FranklHeightSix/Minimality.lean` | 234 | 0 | 0.7 | 1761 |
+| `FranklHeightSix/LargeClosure.lean` | 171 | 0 | 0.8 | 1737 |
+| `FranklHeightSix/Staircase.lean` | 231 | 0 | 0.8 | 1760 |
+| `FranklHeightSix/CrossBound.lean` | 232 | 0 | 0.7 | 1756 |
+| `FranklHeightSix/LowWeight.lean` | 141 | 0 | 0.8 | 1763 |
+| `FranklHeightSix/Floor.lean` | 167 | 0 | 0.9 | 1873 |
+| `FranklHeightSix/Trim.lean` | 167 | 0 | 0.8 | 1867 |
+| `FranklHeightSix/Vaughan.lean` | 63 | 0 | 0.6 | 1847 |
+| `FranklHeightSix/Band/Basic.lean` | 300 | 0 | 0.9 | 1878 |
+| `FranklHeightSix/Band/ExceptionalPair.lean` | 810 | 0 | 1.6 | 1927 |
+| `FranklHeightSix/Band/OneOne/Scalar.lean` | 275 | 0 | 2.2 | 1894 |
+| `FranklHeightSix/Band/OneOne.lean` | 418 | 0 | 1.7 | 1948 |
+| `FranklHeightSix/Band/TwoZero/Scalar.lean` | 203 | 0 | 4.7 | 1857 |
+| `FranklHeightSix/Band/TwoZero.lean` | 412 | 0 | 1.4 | 1919 |
+| `FranklHeightSix/FourthBand/Scalar.lean` | 182 | 0 | 2.7 | 1836 |
+| `FranklHeightSix/FifthBand/Scalar.lean` | 128 | 0 | 2.5 | 1803 |
+| `FranklHeightSix/Band/Exceptional.lean` | 299 | 0 | 1.2 | 1904 |
+| `FranklHeightSix/Band/Regular.lean` | 255 | 0 | 1.3 | 1921 |
+| `FranklHeightSix/ThirdBand/Scalar.lean` | 100 | 0 | 1.2 | 1795 |
+| `FranklHeightSix/ThirdBand.lean` | 62 | 0 | 0.8 | 1872 |
+| `FranklHeightSix/FourthBand.lean` | 61 | 0 | 0.8 | 1876 |
+| `FranklHeightSix/FifthBand.lean` | 98 | 0 | 0.9 | 1886 |
+| `FranklHeightSix/SixthBand/Scalar.lean` | 119 | 0 | 5.2 | 1804 |
+| `FranklHeightSix/SixthBand.lean` | 121 | 0 | 1.0 | 1901 |
+| `FranklHeightSix/LastBands.lean` | 133 | 0 | 1.1 | 1906 |
+| `FranklHeightSix/Main.lean` | 301 | 0 | 0.7 | 1879 |
+| `FranklHeightSix.lean` (umbrella) | 71 | 0 | 0.5 | 1835 |
+| **Total** | **6,403** | | | |
+
+### 21.4 Forbidden tokens and layout
+
+The scan of §18.4 on the exported tree finds no `sorry`, `admit`, `native_decide`, `axiom`,
+`implemented_by`, `extern`, `unsafe`, `maxHeartbeats`, `skipKernelTC` or `decide +kernel`; the scan
+exits 1 (no match). The only `decide` is the plain finite one at `LowWeight.lean:69`. The only
+`set_option` lines are the nine local `set_option hygiene false in` declarations in
+`Band/ExceptionalPair.lean`. No line is longer than 100 characters, no line has trailing whitespace
+and no file has a tab.
+
+### 21.5 Axioms (verbatim, from the fresh build)
+
+The metaprogram enumerated every constant of the 30 modules, including compiler-generated
+auxiliaries, and collected its axioms. It then ran `#print axioms` on 80 main theorems. Every one
+lists exactly the standard three. The program exited 0 and printed:
+
+```text
+modules: 30; theorems: 1029; other constants: 128
+axioms used (union, sorted): [Classical.choice, Quot.sound, propext]
+constants with a non-standard axiom: 0 []
+'FranklHeightSix.tian_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.floor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.third_band_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.fourth_band_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.fifth_band_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_bandRests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.bandRests_of_lastTwoBandsExcluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_lastTwoBandsExcluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.remainingBandsExcluded_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_remainingBandsExcluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.card_ne_four_mul_add_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.card_ne_four_mul_add_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.four_mul_add_six_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.card_ne_four_mul_add_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.card_ne_four_mul_add_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.Counterexample.thirteen_le_ground' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.fifth_case_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.not_caseD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.top_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.Exceptional.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.ExceptionalPair.trace_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.hard_case_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.fourth_case_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.trace_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.not_caseA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.not_caseB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.not_caseC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_bandRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.bandRest_four_of_sixthBandRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.fifthBandRest_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.card_ne_four_mul_add_eight_of_triples' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FranklHeightSix.BandPair.sixth_one_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.sixth_stair_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.sixth_case_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.top_weight_of_triples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.four_le_card_ground' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.Counterexample.card_triples_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.Counterexample.insert_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.cell00_triple_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.cell00_triple_weight_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.CriticalPair.avoid_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.Exceptional.bounds_of_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.Exceptional.exists_inside_of_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_atMostOneExtra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.bandRest_iff_atMostOneExtra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.bandRest_of_atMostOneExtra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.atMostOneExtra_of_bandRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.CriticalPair.card_add_le_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.one_one_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.one_one_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.one_one_case_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.OneOne.bounds_of_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.OneOne.exists_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.OneOne.avg_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.OneOne.avg_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.OneOne.point_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.OneOne.quota' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.LargeCross.heightLE_D00_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.ExceptionalPair.principal_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.LargeCross.wout_ge_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+FranklHeightSix.headline_of_atMostOneExtra : FranklHeightSix.HeightFive →
+  FranklHeightSix.FranklTwelve →
+    FranklHeightSix.VaughanThree →
+      FranklHeightSix.AtMostOneExtra 3 → FranklHeightSix.AtMostOneExtra 4 → FranklHeightSix.Headline
+@FranklHeightSix.CriticalPair.card_add_le_of_le : ∀ {α : Type u_1} [inst : DecidableEq α] {F : Finset (Finset α)}
+  {x y : α} {k : ℕ},
+  FranklHeightSix.CriticalPair F x y k →
+    FranklHeightSix.IsMinimum 6 F →
+      3 ≤ k →
+        k ≤ 4 →
+          13 ≤ (FranklHeightSix.ground F).card →
+            (∀ (a : α), {A ∈ F | A.card = 3 ∧ a ∈ A}.card ≤ 2) →
+              {A ∈ F | x ∈ A ∧ y ∈ A}.card ≤ (FranklHeightSix.ground F).card →
+                {A ∈ F | x ∈ A ∧ y ∈ A}.card + {A ∈ F | x ∉ A ∧ y ∉ A}.card ≤ 2 * (FranklHeightSix.ground F).card
+def FranklHeightSix.AtMostOneExtra : ℕ → Prop :=
+fun k =>
+  ∀ (F : Finset (Finset ℕ)),
+    FranklHeightSix.IsMinimum 6 F →
+      ∀ (x y : ℕ), FranklHeightSix.CriticalPair F x y k → {A ∈ F | x ∈ A ∧ y ∈ A}.card ≤ (FranklHeightSix.ground F).card
+'FranklHeightSix.headline_of_twoLargeCrossRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.atMostOneExtra_iff_twoLargeCrossRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.atMostOneExtra_of_twoLargeCrossRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.twoLargeCrossRest_of_atMostOneExtra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.CriticalPair.two_large_crosses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.CriticalPair.exists_twoZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.CriticalPair.ground_lt_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.IsMinimum.freq_avoid_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.TwoZero.two_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.TwoZero.exists_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.TwoZero.not_only_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.TwoZero.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.two_zero_case_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.two_zero_small_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.avg_sum_caps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.LargeCross.trace_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.LargeCross.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.ExceptionalPair.toLargeCross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.fifth_stair_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.BandPair.fifth_one_absurd' depends on axioms: [propext, Classical.choice, Quot.sound]
+FranklHeightSix.headline_of_twoLargeCrossRest : FranklHeightSix.HeightFive →
+  FranklHeightSix.FranklTwelve →
+    FranklHeightSix.VaughanThree →
+      FranklHeightSix.TwoLargeCrossRest 3 → FranklHeightSix.TwoLargeCrossRest 4 → FranklHeightSix.Headline
+@FranklHeightSix.CriticalPair.two_large_crosses : ∀ {α : Type u_1} [inst : DecidableEq α] {F : Finset (Finset α)}
+  {x y : α} {k : ℕ},
+  FranklHeightSix.CriticalPair F x y k →
+    FranklHeightSix.IsMinimum 6 F →
+      3 ≤ k →
+        k ≤ 4 →
+          13 ≤ (FranklHeightSix.ground F).card →
+            (∀ (a : α), {A ∈ F | A.card = 3 ∧ a ∈ A}.card ≤ 2) →
+              ∃ X₁ ∈ {A ∈ F | x ∈ A ∧ y ∉ A},
+                ∃ Y₁ ∈ {A ∈ F | x ∉ A ∧ y ∈ A},
+                  ∃ X₂ ∈ {A ∈ F | x ∈ A ∧ y ∉ A},
+                    ∃ Y₂ ∈ {A ∈ F | x ∉ A ∧ y ∈ A},
+                      X₁ ∪ Y₁ ≠ X₂ ∪ Y₂ ∧
+                        3 ≤ (FranklHeightSix.ground F \ (X₁ ∪ Y₁)).card ∧
+                          3 ≤ (FranklHeightSix.ground F \ (X₂ ∪ Y₂)).card
+def FranklHeightSix.TwoLargeCrossRest : ℕ → Prop :=
+fun k =>
+  ∀ (F : Finset (Finset ℕ)),
+    FranklHeightSix.IsMinimum 6 F →
+      ∀ (x y : ℕ),
+        FranklHeightSix.CriticalPair F x y k →
+          ∀ X₁ ∈ {A ∈ F | x ∈ A ∧ y ∉ A},
+            ∀ Y₁ ∈ {A ∈ F | x ∉ A ∧ y ∈ A},
+              ∀ X₂ ∈ {A ∈ F | x ∈ A ∧ y ∉ A},
+                ∀ Y₂ ∈ {A ∈ F | x ∉ A ∧ y ∈ A},
+                  X₁ ∪ Y₁ ≠ X₂ ∪ Y₂ →
+                    3 ≤ (FranklHeightSix.ground F \ (X₁ ∪ Y₁)).card →
+                      3 ≤ (FranklHeightSix.ground F \ (X₂ ∪ Y₂)).card →
+                        {A ∈ F | x ∈ A ∧ y ∈ A}.card ≤ (FranklHeightSix.ground F).card
+```
+
+The definitions `AtMostOneExtra` and `TwoLargeCrossRest` are propositions, so they have no
+`#print axioms` line. The displayed types confirm the exact hypotheses and the exact remaining gap.
+
+### 21.6 `leanchecker` replay
+
+This uses the setup of §8, one run per module, against the fresh output of §21.3. No run printed
+any output. The script ended with `LEANCHECKER_STATUS=0`.
+
+| Module (`MathProofs.FranklHeightSix.…`) | Exit | Wall time (s) | Max RSS (MiB) |
+|---|---:|---:|---:|
+| `Basic` | 0 | 1.1 | 1445 |
+| `Height` | 0 | 1.1 | 1454 |
+| `Deletion` | 0 | 1.0 | 1447 |
+| `Small` | 0 | 1.1 | 1447 |
+| `Minimality` | 0 | 1.1 | 1449 |
+| `LargeClosure` | 0 | 1.0 | 1449 |
+| `Staircase` | 0 | 1.2 | 1453 |
+| `CrossBound` | 0 | 1.1 | 1463 |
+| `LowWeight` | 0 | 1.1 | 1474 |
+| `Floor` | 0 | 1.1 | 1561 |
+| `Trim` | 0 | 1.1 | 1553 |
+| `Vaughan` | 0 | 1.1 | 1555 |
+| `Band.Basic` | 0 | 1.2 | 1556 |
+| `Band.ExceptionalPair` | 0 | 1.2 | 1556 |
+| `Band.OneOne.Scalar` | 0 | 1.7 | 1467 |
+| `Band.OneOne` | 0 | 2.5 | 2846 |
+| `Band.TwoZero.Scalar` | 0 | 1.3 | 1474 |
+| `Band.TwoZero` | 0 | 1.8 | 2404 |
+| `FourthBand.Scalar` | 0 | 1.3 | 1464 |
+| `FifthBand.Scalar` | 0 | 1.2 | 1468 |
+| `Band.Exceptional` | 0 | 1.3 | 1559 |
+| `Band.Regular` | 0 | 1.5 | 1560 |
+| `ThirdBand.Scalar` | 0 | 1.2 | 1463 |
+| `ThirdBand` | 0 | 1.6 | 2207 |
+| `FourthBand` | 0 | 1.7 | 2464 |
+| `FifthBand` | 0 | 1.7 | 2359 |
+| `SixthBand.Scalar` | 0 | 1.2 | 1469 |
+| `SixthBand` | 0 | 1.8 | 2362 |
+| `LastBands` | 0 | 1.4 | 1573 |
+| `Main` | 0 | 1.1 | 1570 |
+
+### 21.7 CI
+
+`lean/Mathproofs.lean` imports `MathProofs.FranklHeightSix` (line 58), and the umbrella reaches all
+30 modules: the axiom metaprogram imports only the umbrella and enumerates exactly those modules.
+Every CI run is "Lean Action CI".
+
+| Head | Run (push) | Run (pull_request) | Result |
+|---|---|---|---|
+| `79302c637` (paper and PDF) | 48737300809 | 48737306214 | success, success |
+
+The PR was still open and a draft when these runs started. It was not merged, taken out of draft
+or commented on.
+
+### 21.8 Paper
+
+**Title.** *Minimum height-six Frankl counterexamples: four size bands and a reduction of the last
+two* (draft, 10 December 2026), unchanged. Its source, PDF, README and the root `CONTENTS.md` entry
+all describe the same result and the same gap.
+
+**What changed.** A new §12 proves the case `(2, 0)` with at most one large cross union: the
+reduction to that case, local caps, trimmed averaging with caps, existence of a large cross union,
+the shared `LargeCross` facts, traces, nested extra members, the projection quota, the integer
+facts (Z1)–(Z6), their symbolic refutation for every `n ≥ 13`, and the two-large-union theorem.
+Section 13 adds `TwoLargeCrossRest`, its equivalence with `AtMostOneExtra`, and
+`headline_of_twoLargeCrossRest`. The abstract, Table 1, §1, §14, §15 and §16 describe the smaller
+gap. The scope document and README make the same claims. No passage claims the PR's headline.
+
+**Mathematical review.** The resumed lane read §12–§13 against `LastBands.lean`, `TwoZero.lean`,
+`TwoZero/Scalar.lean`, `Trim.lean`, `ExceptionalPair.lean`, `FifthBand.lean`, `SixthBand.lean` and
+`Main.lean`, and against the dossier passages of §21.1. It checked the structural steps and all
+(Z1)–(Z6) fields. The exact Python audit `paper_arith.py` verified the quota and atomic elimination
+identities, every displayed polynomial identity, the positivity claims for `13 ≤ n < 2000`, the
+`b ≥ 4` quota expressions for `13 ≤ n < 600` and `4 ≤ b < 60`, the `d` slope and the nonnegativity
+of the multipliers. It exited 0 with every check true. A second certificate script checked the
+same case inequalities through `n = 1500` and its large-`n` guards, with no failure. The new proof
+uses no finite arithmetic check.
+
+**Name check.** `namecheck.py` extracted 245 distinct `\lean{…}` names and compared them with the
+1,157 constants of the fresh dump, allowing a namespace prefix: 227 match, 14 are not declarations
+(the axiom names, commands, scanned tokens and commit names), and four have no match as expected.
+Those four are `proper_fiber_cap`, a theorem in the dossier's `s4/DeficitTwo.lean`, and the scalar
+parameters `W`, `Wt` and `Wb`.
+
+**Build.** Tectonic 0.17.0, offline with its cached bundle, using the command of §15 and
+`SOURCE_DATE_EPOCH=1796860800`. Two fresh output directories produced byte-identical PDFs; both
+builds and `cmp` exited 0. The log has 0 overfull boxes and 0 undefined references. The only four
+underfull lines are the same four as in §20.8. `qpdf --check` exited 0, and a JSON check found no
+annotation rectangle outside its page.
+
+**PDF.** 28 pages, US letter, PDF 1.5, 241,420 bytes, not encrypted. `pdffonts` lists 22 fonts, all
+embedded. The source is ASCII only. All 28 pages were rendered at 80 dpi and inspected: the new
+§12–§16 pages and the status table were viewed directly, and the other pages were checked in
+contact sheets. There is no clipping, overlap, missing glyph or blank page.
+
+**Digests (sha256).**
+
+```text
+521f21ba7b665f09e0324efcf5dfa9be4f7d096bbef112cc3b2a3c6cbd884931  paper.pdf
+89d19191b5ee074f2303dc4811def90d438329b86556de8da3e07f2e2563fe3f  paper.tex
+d1d6e79e16b6a0128b22d92f7b430f4e5cbf84ef2a1b505e971edc4a346c4814  README.md
+```
+
+### 21.9 Files (sha256)
+
+The Lean files below are byte-identical at `7d0f26461` and `79302c637`.
+
+```text
+e2bd34d0475a44836848ead34a494b678425fd60206387e5088f8710cd91b95c  lean/MathProofs/FranklHeightSix.lean
+889c1f83ba7025164ec845ed2fa3903de63b053a168a887c098512f41bfc1e8b  lean/MathProofs/FranklHeightSix/Band/Basic.lean
+5bd5c6cb3175bdeead1a0fbeff57fe001f660b87bd224f955c36dbac48fe1870  lean/MathProofs/FranklHeightSix/Band/Exceptional.lean
+20608cb03e868fb40f7df98f57d1c8a3b27513d5a9ed1f8e72964c022e3118a5  lean/MathProofs/FranklHeightSix/Band/ExceptionalPair.lean
+c0e823e58a8891c58490ede9deeb562f5c84f7ab594003681f6c48a30db86433  lean/MathProofs/FranklHeightSix/Band/OneOne.lean
+95d1234075de440fc568591b9eb6fc3320cf52c8c150ee635beec709f9615f6d  lean/MathProofs/FranklHeightSix/Band/OneOne/Scalar.lean
+d31b41f83f4f4d3f0f19e996d19a2817da60a8d685e9b70203a715168d8a70fa  lean/MathProofs/FranklHeightSix/Band/Regular.lean
+15db69ab666f98452df938f473c87c60681e1981031061202f636abf6c864feb  lean/MathProofs/FranklHeightSix/Band/TwoZero.lean
+64013667470e563a41c21c98bc0a730911198f4bdb7b3e1bfb80a445aeae5e2c  lean/MathProofs/FranklHeightSix/Band/TwoZero/Scalar.lean
+d82e76f5dae47337757c6e42fc33e79c5647bfce4acd9e458190d5c3179db0be  lean/MathProofs/FranklHeightSix/Basic.lean
+780179a09aa32eabdfd7599a50025618c89bbdd875b3dc62802f06551c228001  lean/MathProofs/FranklHeightSix/CrossBound.lean
+6c84dfdd648cbd832eb64f0fd0e6bb071fd5aa85ecc920722eb7754ba222cd8b  lean/MathProofs/FranklHeightSix/Deletion.lean
+77d51b423c21156d2c91fc00c70863f2bf75ddaf0f12f3773778c210241c135e  lean/MathProofs/FranklHeightSix/FifthBand.lean
+7e8c64dbeb3f68a4ea53ea171907eb33a405f5adcf579def4d0aa4bfd563db78  lean/MathProofs/FranklHeightSix/FifthBand/Scalar.lean
+36a7728bdc411103dd10d548fc79314b9866f9dac04cbf8c4e4b6e51afb80208  lean/MathProofs/FranklHeightSix/Floor.lean
+07eb21b2087a922376b3ef488f9e4b82fc01f6e491e6e21d9a8a902370cec560  lean/MathProofs/FranklHeightSix/FourthBand.lean
+7d3c3d762c7a6b4da43ca93675168b3ecde2c8356488abf9b23b70c8272a8933  lean/MathProofs/FranklHeightSix/FourthBand/Scalar.lean
+51934f694a93c32ed0a116f536efe955b9a5a44709280edf0fe3704ad4d626c4  lean/MathProofs/FranklHeightSix/Height.lean
+55c00fbe8b7292b2e7f5a58e5bc7f3f83ae5bc240aee56905217426fea4a51f8  lean/MathProofs/FranklHeightSix/LargeClosure.lean
+88a251d47630ea2400ece00a5b44c2dd88756ed6e321aaf60c5f3a9bd32f1f9f  lean/MathProofs/FranklHeightSix/LastBands.lean
+c2dc761e497524414a18a2362c75ae1fac6f1fbbd6853d069b3f94ed3aa6bb92  lean/MathProofs/FranklHeightSix/LowWeight.lean
+00f5e97982e65e02cc615f813bac4f52657647f670cdbb18a4c891bccf9802ad  lean/MathProofs/FranklHeightSix/Main.lean
+94361b458c59c4fa5477aa7327d6f77c40925d9225e4e4fc6f79a357b1e8e920  lean/MathProofs/FranklHeightSix/Minimality.lean
+80aa97191842dc3e6db2041e5240256c8dedb6bb40d5eb77c3db5306600b4936  lean/MathProofs/FranklHeightSix/SixthBand.lean
+befee4b855cb6c91dcdf319a4688c44232a552ddaa9285fa3a5a9d86544bc085  lean/MathProofs/FranklHeightSix/SixthBand/Scalar.lean
+123e2f2071c97c9a8521321b5b03f69034c334a30eebf71e4866ec8cb8afc0de  lean/MathProofs/FranklHeightSix/Small.lean
+d851747fd9442ebba612e7dc23ae9b58000640e5efd160888f464e1befb2a6f1  lean/MathProofs/FranklHeightSix/Staircase.lean
+93ffa5e08d217ee0d47c6e8a5cd924bb1728641e5f18b9b24b68d8d35bbfa733  lean/MathProofs/FranklHeightSix/ThirdBand.lean
+21a5255031df1ff7a9a8f9823191427e594971eeca2731bb486d9106154d1a29  lean/MathProofs/FranklHeightSix/ThirdBand/Scalar.lean
+e5e0e3779c6432bc49ba932cc429b79f3de5f24e8a571b3b4f5c26c515b41393  lean/MathProofs/FranklHeightSix/Trim.lean
+c112f70792f372c26dcbc115a9fc987d784432c37741ae9c00001cb349612bf8  lean/MathProofs/FranklHeightSix/Vaughan.lean
+03e505d1f3377cd7c0d0930449ed77571a40a4b6b518d11cf46f32336fdf364b  lean/docs/frankl-height-six-near-floor.md
+```
+
+### 21.10 Bar
+
+| Bar item | Result |
+|---|---|
+| `Headline` proved modulo only the PR-carried named hypotheses | **Not met.** It is proved from the PR-carried `HeightFive`, `FranklTwelve` and `VaughanThree`, plus `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4`, which remain the exact gap. `AtMostOneExtra 3` and `AtMostOneExtra 4` of §20 are reduced to these two more restricted hypotheses. |
+| `BandRest 3` and `BandRest 4` discharged | **Not met.** Their `(1, 1)` cases were discharged in §20. Of their `(2, 0)` cases, this tranche discharges every configuration with at most one large cross union. The configurations with two remain. |
+| Fresh build | 31 of 31 files exit 0, with warnings as errors and no messages (§21.3) |
+| No `sorry`, `admit` or `native_decide` | None (§21.4) |
+| `#print axioms`: standard only | Yes. 1,029 theorems and 128 other constants use only `propext`, `Classical.choice` and `Quot.sound`; all 80 printed theorem audits agree (§21.5). |
+| `leanchecker` replay | 30 of 30 modules exit 0 (§21.6) |
+| Paper PDF present, claiming exactly what Lean proves | Yes. `paper.pdf`, 28 pages, built twice identically from `paper.tex`; names and mathematical claims checked (§21.8). |
+| CI | Success on the paper commit, push and pull request (§21.7) |
