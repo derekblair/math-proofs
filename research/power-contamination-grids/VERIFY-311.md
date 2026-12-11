@@ -1,3 +1,10 @@
+> **Note (2026-12-11).** This is a historical verification record of our own Lean files only. It is not a novelty
+> or priority statement: #311 has no novel results and no priority claim. Both conjectures, the k = 0 case, the
+> separable-permutation characterization and the Schröder count were formalized earlier by Varun Dudipala
+> ([initial commit `d963d1ee`](https://github.com/Varun-Dudipala/power-contamination-lean/commit/d963d1ee0d16c4ad3b8424c7bf707432f9af7b2f); `alpha_odd_square'`, `isMinPercolating_square_iff`, `card_sepSet`), and the
+> general bound is an immediate corollary of Mehiri–Nadji Prop. 4. See README.md. AI-produced and AI-verified, not
+> peer reviewed. The paper PDF verified below predates these corrections and is stale against `paper.tex`.
+
 # VERIFY-311 — PASS
 
 Verified on 2026-12-09 on bakkie, at PR #311 head `46267004ebdb9bbff0c92ccf9d4fd8faaa3b63ef`.

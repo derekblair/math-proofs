@@ -22,7 +22,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We establish the two enumeration formulas posed as Conjectures 2 and 3
+We give independent proofs of the two enumeration formulas posed as Conjectures 2 and 3
 by Mehiri and Nadji for the eight-rule power contamination model.
 For every integer $k\ge1$, the number of minimum contaminating subsets of
 the $2\times(2k+1)$ grid is $(k+1)(3k+2)2^{k-1}$, and their minimum
@@ -35,6 +35,14 @@ complete Lean statements, including their optimality predicates.
 Verification concerns the least closure under rules (a)--(h); the bridges
 to the source paper's alternative neighborhood definition and iterative
 algorithm remain mathematical specification arguments outside Lean.
+
+\emph{Status.} This note contains no novel results and makes no priority
+claim. Both formulas, the case $k=0$, the separable-permutation
+characterization, and the Schr\"oder count were formalized earlier in
+Lean~4 by Dudipala~\cite{DV}; the Lean files described here are an
+independent formal rediscovery. The general lower bound below is an
+immediate corollary of~\cite[Proposition~4]{MN}. This note and its proofs
+were produced and verified by AI agents and have not been peer reviewed.
 \end{abstract}
 
 \section{Model and exact statements}
@@ -88,8 +96,9 @@ For every integer $k\ge0$,
 \end{theorem}
 The first counting identity is Conjecture 2 of~\cite{MN}, Section 5.1;
 the second implies its Conjecture 3, Section 5.3, and also includes the
-one-cell case $k=0$. The two-row counting formula is asserted only for
-$k\ge1$.
+one-cell case $k=0$ (this case is also covered by
+\code{alpha_odd_square'} in~\cite{DV}, file \code{PowerContamination/Square.lean}).
+The two-row counting formula is asserted only for $k\ge1$.
 
 \section{Two-row characterization and count}
 Encode a column by $0,U,D,F$, meaning empty, upper singleton, lower
@@ -177,6 +186,11 @@ n+m+2\le4|S|,\qquad
 \pc(G(n,m))\ge\left\lceil\frac{n+m+2}{4}\right\rceil.
 \]
 \end{corollary}
+This bound is not new: it follows immediately from~\cite[Proposition~4, Section~4.2]{MN},
+which gives $\pc(G(n,m))\ge\lfloor M/2\rfloor+1=\lceil (M+1)/2\rceil$ with
+$M=\max(n,m)$, and $\lceil (M+1)/2\rceil\ge\lceil(n+m+2)/4\rceil$ because
+$n+m\le 2M$. The merging argument is used here for the equality analysis on
+the odd square.
 
 On the odd square, a contaminating set with $k+1$ points attains equality
 throughout merging. Tracking the points belonging to each box forces
@@ -212,8 +226,14 @@ only when the intervals are adjacent in both directions. Their merger
 is then a direct or skew sum, preserving separability. Contamination
 forces one final block, so the entire permutation is separable.
 \end{proof}
+The resulting characterization of the minimum contaminating sets of the
+odd square as the seed sets of separable permutations was formalized
+earlier as \code{isMinPercolating_square_iff} in~\cite{DV}
+(\code{PowerContamination/Square.lean}).
 
 The number of separable permutations of length $k+1$ is $r_k$.
+(This count was formalized earlier, for all $k$, as \code{card_sepSet}
+in~\cite{DV}, file \code{PowerContamination/SchroderCount.lean}.)
 The Lean proof establishes this from the displayed recurrence, using
 the shortest initial block consisting of the smallest values and the
 value-complement involution exchanging direct and skew sums.
@@ -296,16 +316,19 @@ of Theorem B. The complete odd-square file includes both directions
 and the final bijection; it is not merely a conditional assembly of
 unproved ingredients. Existing brute-force records and earlier reviews
 are background evidence and were not rerun or substituted for the fresh
-proof checks. No claim of priority beyond the cited conjecture identification
-is made here. In particular, an earlier independent Lean~4 formalization of
-both conjectures exists~\cite{DV}, created on November 19, 2026 (commits
-\code{d963d1e} and \code{e094701}); the present Lean files are a second,
-independent formalization, and credit for the first formalization belongs to its
-author. We have not built or audited that repository. Beyond the two headline
-statements as given in its README, the present work adds the case $k=0$ of
-Conjecture~3, the bound $\pc(G(n,m))\ge\lceil(n+m+2)/4\rceil$ for all grids,
-and the explicit route through separable permutations to the large
-Schr\"oder numbers; we have not checked whether~\cite{DV} contains equivalent lemmas. Full commands, compiler diagnostics, and axiom output are
+proof checks. This note makes no priority claim and contains no novel
+results. An earlier Lean~4 formalization of both conjectures exists~\cite{DV}
+(initial commit \code{d963d1ee0d16c4ad3b8424c7bf707432f9af7b2f}, November 19, 2026);
+the present Lean files are an independent formal rediscovery, and credit
+belongs to that author. Items earlier presented here as additions are
+already in that commit: the case $k=0$ of Conjecture~3
+(\code{alpha_odd_square'}, \code{PowerContamination/Square.lean}), the
+separable-permutation characterization (\code{isMinPercolating_square_iff},
+same file), and the Schr\"oder count (\code{card_sepSet},
+\code{PowerContamination/SchroderCount.lean}). The general lower bound is an
+immediate corollary of~\cite[Proposition~4]{MN}. We have not compiled~\cite{DV}
+or audited its axioms. This note was produced and verified by AI agents and
+has not been peer reviewed. Full commands, compiler diagnostics, and axiom output are
 recorded in the accompanying \code{VERIFY-311.md}.
 
 \begin{thebibliography}{9}
@@ -320,7 +343,7 @@ arXiv:2509.12756v3 (April 9, 2026), Sections 2.1, 5.1, and 5.3.
 V. Dudipala,
 \emph{power-contamination-lean: Lean 4 proofs of two enumeration conjectures on power
 contamination in grids (arXiv:2509.12756, Conjectures 2 and 3)}, GitHub repository,
-created November 19, 2026 (commits \code{d963d1e}, \code{e094701}).
+initial commit \code{d963d1ee0d16c4ad3b8424c7bf707432f9af7b2f}, November 19, 2026.
 \url{https://github.com/Varun-Dudipala/power-contamination-lean}.
 
 \bibitem{SS}
