@@ -812,6 +812,49 @@ theorem degOf_one (p D u : ℕ) : degOf [(p, D)] u = if u = p then D else 3 := b
   · rw [Nat.beq_eq] at h1
     simp [h1]
 
+/-- The vertices whose degree target a certificate mentions: those of its `sat` and `deg`
+nodes. -/
+def mentions : Cert → ℕ → Bool
+  | .split _ _ y z, u => mentions y u || mentions z u
+  | .sat v _ c, u => Nat.beq v u || mentions c u
+  | .cyc4 _ _ _ _, _ => false
+  | .cyc8 _ _ _ _ _ _ _ _, _ => false
+  | .deg v _, u => Nat.beq v u
+  | .far _ _, _ => false
+  | .hole _, _ => false
+
+/-- The checker reads the degree targets only at the vertices the certificate mentions. -/
+theorem check_ex_congr (n : ℕ) (c : Cert) {R : List (ℕ × ℕ × ℕ)} {ex ex' : List (ℕ × ℕ)}
+    (h : ∀ u, mentions c u = true → degOf ex u = degOf ex' u) (P A S : ℕ) :
+    check n R ex c P A S = check n R ex' c P A S := by
+  induction c generalizing P A S with
+  | split i j y z ih1 ih2 =>
+    have h1 := ih1 (fun u hu => h u (by simp [mentions, hu])) (addPair n P i j) A S
+    have h2 := ih2 (fun u hu => h u (by simp [mentions, hu])) P (addPair n A i j) S
+    simp only [check_split, h1, h2]
+  | sat v l c ih =>
+    have h1 := ih (fun u hu => h u (by simp [mentions, hu])) P A (Nat.lor S (Nat.shiftLeft 1 v))
+    simp only [check_sat, h v (by simp [mentions]), h1]
+  | cyc4 a b c d => rfl
+  | cyc8 a b c d e f g h8 => rfl
+  | deg v l =>
+    simp only [check_deg, h v (by simp [mentions])]
+  | far u v => rfl
+  | hole k => rfl
+
+/-- **Degree independence.** A certificate that never mentions `p` checks a state in the same
+way whatever the degree target at `p` is: here `D` or `D'`, every other target being `3`. -/
+theorem check_hub_degree {n : ℕ} {c : Cert} {p D D' : ℕ} {R : List (ℕ × ℕ × ℕ)} (P A S : ℕ)
+    (hm : mentions c p = false) (h : check n R [(p, D)] c P A S = true) :
+    check n R [(p, D')] c P A S = true := by
+  refine (check_ex_congr n c (fun u hu => ?_) P A S).trans h
+  have hup : u ≠ p := by
+    intro e
+    rw [e] at hu
+    rw [hm] at hu
+    exact Bool.noConfusion hu
+  simp only [degOf_one, hup, ite_false]
+
 /-- The degrees of a chart with two hubs `p, q` of degree four. -/
 theorem degOf_two (p q u : ℕ) : degOf [(p, 4), (q, 4)] u = if u = p ∨ u = q then 4 else 3 := by
   rw [degOf_cons, degOf_cons, degOf_nil]

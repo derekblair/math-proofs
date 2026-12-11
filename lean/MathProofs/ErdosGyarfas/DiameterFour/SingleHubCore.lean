@@ -66,6 +66,18 @@ theorem far_identity {x : V} (hx : G.dist h x = 4) :
       rw [C.cubic u (C.ne_of_far hx (by rw [mem_layer.mp hu])), Nat.sub_self]
   omega
 
+/-- At a far root, at any order at least `41`, no edge lies inside layers one and two and
+layer two has unique parents: the other deficits take at most `46 - 41 = 5` units, and an
+edge inside layer two costs three, one inside layer one seven, a second parent in layer two
+ten. -/
+theorem far_tight₄₁ (hbig : 41 ≤ Fintype.card V) {x : V} (hx : G.dist h x = 4) :
+    horiz G x 1 = 0 ∧ horiz G x 2 = 0 ∧ surplus G x 2 = 0 ∧
+      Fintype.card V + horiz G x 3 + 4 * surplus G x 3 + surplus G x 4 = 46 := by
+  have hid := C.far_identity hx
+  have hne := horiz_ne_one (G := G) x 2
+  have hne1 := horiz_ne_one (G := G) x 1
+  omega
+
 /-- The degree sum: every vertex but the hub is cubic. -/
 theorem sum_degree : ∑ v, G.degree v = 3 * (Fintype.card V - 1) + G.degree h := by
   classical

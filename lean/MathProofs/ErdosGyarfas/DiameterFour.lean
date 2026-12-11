@@ -33,18 +33,27 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   (`SingleHub44.false_of_44`). `ChartTree`, `Climb`, `RootedTree` and `SingleHubTree` supply the
   shared tree argument; `SingleHub44.Cases`, `CaseAC`, `CaseCs`, `CaseCn` and `CaseFolds` are the
   case analysis, with generated certificates in `SingleHub44.Chart*`.
+* `DiameterFour.SingleHubCore`: the order-free hypotheses of the single-hub arguments and their
+  first consequences (deficit count at a far root, parity, degree bound, chart refutation).
+* `DiameterFour.MergedTree`: the labelled tree of radius three with one vertex of layer three
+  having two parents.
+* `DiameterFour.SingleHubHex42`: at order `42`, no vertex at distance four from the hub lies on
+  a `C₆` (`SingleHubHex42.false_of_42`, `Residual.no_far_c6_of_42`): the merged tree with its 21
+  rim labels is one chart, whose 168 rows are kernel-checked in `SingleHubHex42.Chart`.
 * `DiameterFour.SingleHub43`: one hub of eccentricity four at order `43` forces a `C₄` or a `C₈`
   (`SingleHub43.false_of_43`). Three folds are excluded; one horizontal edge and one fold give 54
   labelled charts, with all 3,006 placement-and-degree rows in `SingleHub43.Chart*`.
 * `DiameterFour.Statements`: the three headline theorems, Ducoffe–Dumitru Theorem 5.1 (1) and
   (3) and their restrictions to the three profiles, the finite-order gap cases and their residual
-  parts, including `SingleHubResidualGap42` and `TwoDegreeFourResidualGap42`.
+  parts, including `SingleHubResidualGap42NoFarC6` and `TwoDegreeFourResidualGap42`.
 * `DiameterFour.Reduction`: each headline theorem from Theorem 5.1 (through its restrictions)
   and its gap proposition (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`,
   `mixedHubTheorem_of`, and the `_of_small` forms).
 * `DiameterFour.Residual`: the unconditional order bounds `42`, `42`, `45`, each gap
   proposition from its residual part, `SingleHubResidualGap` from its order-42 part,
-  `TwoDegreeFourResidualGap` from its order-42 part, and each headline theorem from Theorem 5.1
-  and the residual part (`singleHubTheorem_of_residual42`, `twoDegreeFourTheorem_of_residual42`,
-  `mixedHubTheorem_of_residual`, and the `_of_small_residual42` forms).
+  `TwoDegreeFourResidualGap` from its order-42 part, `SingleHubResidualGap42` from the absence
+  of a far `C₆` at order 42, and each headline theorem from Theorem 5.1 and the residual part
+  (`singleHubTheorem_of_residual42`, `singleHubTheorem_of_no_far_c6`,
+  `twoDegreeFourTheorem_of_residual42`, `mixedHubTheorem_of_residual`, and the
+  `_of_small_residual42` forms).
 -/

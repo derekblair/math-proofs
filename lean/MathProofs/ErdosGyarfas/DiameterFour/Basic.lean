@@ -41,6 +41,11 @@ def HasCycleOfLength (G : SimpleGraph V) (n : ℕ) : Prop :=
 def HasDyadicCycle (G : SimpleGraph V) : Prop :=
   ∃ k : ℕ, HasCycleOfLength G (2 ^ k)
 
+/-- `G` contains a simple cycle of length `n` through the vertex `v`: a cycle whose base
+vertex is `v`. -/
+def HasCycleOfLengthThrough (G : SimpleGraph V) (v : V) (n : ℕ) : Prop :=
+  ∃ (c : G.Walk v v), c.IsCycle ∧ c.length = n
+
 /-- `G` is connected and any two of its vertices are at distance at most `d` ("diameter at
 most `d`"). -/
 def DiamLE (G : SimpleGraph V) (d : ℕ) : Prop :=
@@ -146,5 +151,52 @@ theorem hasCycleOfLength_eight {G : SimpleGraph V} {v₀ v₁ v₂ v₃ v₄ v�
   · simp only [Walk.edges_cons, Walk.edges_nil, List.mem_cons, List.not_mem_nil, Sym2.eq,
       Sym2.rel_iff', Prod.mk.injEq, Prod.swap_prod_mk, or_false, not_or]
     grind
+
+/-- A walk of positive length is a cons: its first edge goes to a vertex `v`, from which the
+rest of the walk proceeds. -/
+theorem walk_cons_one {V : Type u} {G : SimpleGraph V} {x y : V} (c : G.Walk x y)
+    (hl : 1 ≤ c.length) :
+    ∃ (v : V) (h : G.Adj x v) (p : G.Walk v y), c = Walk.cons h p ∧ p.length + 1 = c.length := by
+  cases c with
+  | nil => simp at hl
+  | cons h p => exact ⟨_, h, p, rfl, rfl⟩
+
+/-- A walk of length one is a single edge. -/
+theorem walk_length_one {V : Type u} {G : SimpleGraph V} {x y : V} (c : G.Walk x y)
+    (hl : c.length = 1) : ∃ h : G.Adj x y, c = Walk.cons h Walk.nil := by
+  cases c with
+  | nil => simp at hl
+  | cons h p =>
+    cases p with
+    | nil => exact ⟨h, rfl⟩
+    | cons h' p' => simp at hl
+
+/-- Six distinct vertices `v₀, …, v₅`, consecutive ones (cyclically) adjacent, form a simple
+cycle of length six through `v₀`. -/
+theorem hasCycleOfLengthThrough_six {G : SimpleGraph V} {v₀ v₁ v₂ v₃ v₄ v₅ : V}
+    (h01 : G.Adj v₀ v₁) (h12 : G.Adj v₁ v₂) (h23 : G.Adj v₂ v₃) (h34 : G.Adj v₃ v₄)
+    (h45 : G.Adj v₄ v₅) (h50 : G.Adj v₅ v₀) (hnd : [v₀, v₁, v₂, v₃, v₄, v₅].Nodup) :
+    HasCycleOfLengthThrough G v₀ 6 := by
+  refine ⟨Walk.cons h01 (Walk.cons h12 (Walk.cons h23 (Walk.cons h34 (Walk.cons h45
+    (Walk.cons h50 Walk.nil))))), ?_, rfl⟩
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil, or_false,
+    not_or] at hnd
+  rw [Walk.cons_isCycle_iff, Walk.isPath_def]
+  refine ⟨?_, ?_⟩
+  · simp only [Walk.support_cons, Walk.support_nil, List.nodup_cons, List.mem_cons,
+      List.not_mem_nil, List.nodup_nil, or_false, not_or]
+    grind
+  · simp only [Walk.edges_cons, Walk.edges_nil, List.mem_cons, List.not_mem_nil, Sym2.eq,
+      Sym2.rel_iff', Prod.mk.injEq, Prod.swap_prod_mk, or_false, not_or]
+    grind
+
+/-- Six distinct vertices `v₀, …, v₅`, consecutive ones (cyclically) adjacent, form a simple
+cycle of length six. -/
+theorem hasCycleOfLength_six {G : SimpleGraph V} {v₀ v₁ v₂ v₃ v₄ v₅ : V}
+    (h01 : G.Adj v₀ v₁) (h12 : G.Adj v₁ v₂) (h23 : G.Adj v₂ v₃) (h34 : G.Adj v₃ v₄)
+    (h45 : G.Adj v₄ v₅) (h50 : G.Adj v₅ v₀) (hnd : [v₀, v₁, v₂, v₃, v₄, v₅].Nodup) :
+    HasCycleOfLength G 6 := by
+  obtain ⟨c, hc, hl⟩ := hasCycleOfLengthThrough_six h01 h12 h23 h34 h45 h50 hnd
+  exact ⟨v₀, c, hc, hl⟩
 
 end MathProofs.ErdosGyarfas.DiameterFour

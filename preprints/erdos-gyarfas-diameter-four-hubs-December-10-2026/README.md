@@ -57,27 +57,35 @@ The scope document is
   so it is at most 42 (`card_le_42_of_single_hub`). Three folds are eliminated by cycle arguments.
   One horizontal edge and one fold give 54 labelled charts, with 3,006 placement-and-degree rows
   and 1,509,451 certificate nodes. The generic slot-indexed labelling avoids a symmetry quotient.
+- **Order 42 in S, a far six-cycle** (`SingleHubHex42.false_of_42`). With no C4 or C8, no far
+  vertex lies on a C6 (`Residual.no_far_c6_of_42`). Equivalently at this order, no vertex of
+  layer three has two parents. One merged-tree chart with 21 rim labels covers every case;
+  all 168 placement-and-degree rows are kernel-checked. Before degree sharing, the searches
+  total 3,231,268 nodes and 1,051 cut pieces.
 - **The certificates.** The untrusted generator is
   [`certgen.cpp`](../../research/eg-diameter-four-hubs/lean-certificate/certgen.cpp). It
-  regenerates all 289 committed certificate modules byte for byte. The certificates use only
+  regenerates all 335 committed certificate modules byte for byte. The certificates use only
   `decide +kernel`, never `native_decide`. Order-44 rows use no holes; 44 order-43 pieces are
-  separately checked and referenced by holes.
+  separately checked and referenced by holes. At order 42, identical certificates that never
+  mention the hub are shared across degrees via the proved `Completion.check_hub_degree` lemma.
 - **The reduction.** S, T and M each follow from two inputs that Lean does not prove:
   - Theorem 5.1 of Ducoffe–Dumitru (arXiv:2609.28594v1), parts (1) and (3). Only its
     restrictions to the three profiles are used: `SingleHubSmall`, `TwoDegreeFourSmall`,
     `TwoDegreeFourAdjacent` and `MixedHubSmall`. Lean proves each of them from Theorem 5.1.
   - One residual proposition per claim, the part the dossier settles only by enumeration:
-    - `SingleHubResidualGap42`: a hub of eccentricity four at orders 41–42. The previous
-      `SingleHubResidualGap`, at orders 41–44, follows from it (`singleHubResidualGap_of_42` and
+    - `SingleHubResidualGap42NoFarC6`: a hub of eccentricity four at orders 41–42, with no far
+      vertex on a C6 at order 42 as an additional hypothesis. It implies the unchanged
+      `SingleHubResidualGap42`, and hence `SingleHubResidualGap` at orders 41–44
+      (`singleHubResidualGap_of_no_far_c6`, `singleHubResidualGap_of_42` and
       `singleHubResidualGap_of_43`);
     - `TwoDegreeFourResidualGap42`: two nonadjacent hubs at order 42. The previous
       `TwoDegreeFourResidualGap`, at orders 42 and 44, follows from it
       (`twoDegreeFourResidualGap_of_42`);
     - `MixedHubResidualGap`: orders 41, 43 and 45.
 
-  The Lean theorems are `singleHubTheorem_of_residual42`, `twoDegreeFourTheorem_of_residual42`
+  The Lean theorems are `singleHubTheorem_of_no_far_c6`, `twoDegreeFourTheorem_of_residual42`
   and `mixedHubTheorem_of_residual`, which use Theorem 5.1. The
-  `singleHubTheorem_of_small_residual42`, `twoDegreeFourTheorem_of_small_residual42` and
+  `singleHubTheorem_of_small_no_far_c6`, `twoDegreeFourTheorem_of_small_residual42` and
   `mixedHubTheorem_of_small_residual` forms use only the restrictions. Every earlier theorem and
   proposition remains available with an unchanged statement.
 
@@ -88,7 +96,7 @@ The claims themselves are stated exactly in Lean (`SingleHubTheorem`, `TwoDegree
   (`replay.sh`), not formalized.
 
 The Lean proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. They have
-no `sorry`, no `admit` and no `native_decide`. The order-43 and order-44 certificates are checked
+no `sorry`, no `admit` and no `native_decide`. The order-42, order-43 and order-44 certificates are checked
 by `decide +kernel`, which the Lean kernel evaluates. The repository's CI builds them through
 `lean/Mathproofs.lean`.
 

@@ -61,7 +61,7 @@ structure Hyp (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (h : V) : Pro
 variable [Fintype V] [DecidableRel G.Adj] {h : V}
 
 /-- The order-free hypotheses of `Hyp`. -/
-def Hyp.toCore (H : Hyp G h) : SingleHubCore.Core G h :=
+theorem Hyp.toCore (H : Hyp G h) : SingleHubCore.Core G h :=
   ⟨H.diam, H.deg, H.cubic, H.no4, H.no8⟩
 
 namespace Hyp

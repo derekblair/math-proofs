@@ -4,6 +4,7 @@ import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour46
 import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHub44
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHub43
+import MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex42
 
 /-!
 # The gap cases reduced to their enumeration parts (PR #140)
@@ -28,7 +29,9 @@ the order-43 single-hub case in `SingleHub43`, with kernel-checked certificates.
 **The gap cases.** Hence each gap proposition follows from its residual part
 (`singleHubGap_of_residual`, `twoDegreeFourGap_of_residual`, `mixedHubGap_of_residual`), the
 single-hub residual part from its order-42 part (`singleHubResidualGap_of_42` and
-`singleHubResidualGap_of_43`), the two-degree-four residual part from its order-42 case
+`singleHubResidualGap_of_43`), that part from the absence of a far `C₆` at order 42
+(`singleHubResidualGap_of_no_far_c6`, `SingleHubHex42`), the two-degree-four residual part from
+its order-42 case
 (`twoDegreeFourResidualGap_of_42`), and each headline theorem follows from Theorem 5.1, or just
 its restrictions to the profile, and the residual part (`singleHubTheorem_of_residual42`,
 `singleHubTheorem_of_small_residual42`, `twoDegreeFourTheorem_of_small_residual42` and
@@ -153,6 +156,32 @@ theorem singleHubResidualGap_of_42 (gap : SingleHubResidualGap42.{u}) :
       (fun c => hc (Or.inr c)) hx hn
   · exact gap V G h hdiam hdeg hcub hx h41 (by omega)
 
+variable {V : Type u} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+
+/-- **At order 42, no far vertex lies on a `C₆`.** Such a vertex would have two parents in
+layer three (`SingleHubHex42.hasCycleOfLengthThrough_six_of_surplus`), which
+`SingleHubHex42.false_of_42` rules out. -/
+theorem no_far_c6_of_42 (hn : Fintype.card V = 42) (hdiam : DiamLE G 4) {h : V}
+    (hdeg : 3 < G.degree h) (hcub : ∀ v, v ≠ h → G.degree v = 3) (no4 : ¬HasCycleOfLength G 4)
+    (no8 : ¬HasCycleOfLength G 8) {x : V} (hx : G.dist h x = 4) :
+    ¬HasCycleOfLengthThrough G x 6 := by
+  intro hc6
+  have C : SingleHubCore.Core G h := ⟨hdiam, hdeg, hcub, no4, no8⟩
+  exact SingleHubHex42.false_of_42 hn hdiam hdeg hcub no4 no8 hx
+    (SingleHubHex42.surplus_of_c6 C (by omega) hx hc6)
+
+/-- `SingleHubResidualGap42NoFarC6` (orders `41`–`42`, no far vertex on a `C₆` at order `42`)
+implies `SingleHubResidualGap42` (orders `41`–`42`). -/
+theorem singleHubResidualGap_of_no_far_c6 (gap : SingleHubResidualGap42NoFarC6.{u}) :
+    SingleHubResidualGap42.{u} := by
+  intro V _ G _ h hdiam hdeg hcub hx h41 hle
+  by_contra hc
+  rw [not_or] at hc
+  have hno : Fintype.card V = 42 → ∀ x, G.dist h x = 4 → ¬HasCycleOfLengthThrough G x 6 := by
+    intro h42 x' hx'
+    exact no_far_c6_of_42 h42 hdiam hdeg hcub hc.1 hc.2 hx'
+  exact (gap V G h hdiam hdeg hcub hx hno h41 hle).elim hc.1 hc.2
+
 /-- `TwoDegreeFourResidualGap` (orders `42, 44`) implies `TwoDegreeFourGap` (orders
 `42, 44, 46, 48`). -/
 theorem twoDegreeFourGap_of_residual (gap : TwoDegreeFourResidualGap.{u}) :
@@ -213,6 +242,17 @@ theorem singleHubTheorem_of_small_residual42 (small : SingleHubSmall.{u})
 theorem singleHubTheorem_of_residual42 (dd : DucoffeDumitruOrder40.{u})
     (gap : SingleHubResidualGap42.{u}) : SingleHubTheorem.{u} :=
   singleHubTheorem_of_residual43 dd (singleHubResidualGap_of_42 gap)
+
+/-- **Single hub.** `SingleHubSmall` and `SingleHubResidualGap42NoFarC6` imply
+`SingleHubTheorem`. -/
+theorem singleHubTheorem_of_small_no_far_c6 (small : SingleHubSmall.{u})
+    (gap : SingleHubResidualGap42NoFarC6.{u}) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of_small_residual42 small (singleHubResidualGap_of_no_far_c6 gap)
+
+/-- **Single hub.** Theorem 5.1(1) and `SingleHubResidualGap42NoFarC6` imply `SingleHubTheorem`. -/
+theorem singleHubTheorem_of_no_far_c6 (dd : DucoffeDumitruOrder40.{u})
+    (gap : SingleHubResidualGap42NoFarC6.{u}) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of_residual42 dd (singleHubResidualGap_of_no_far_c6 gap)
 
 /-- **Two degree-four hubs.** `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent` and
 `TwoDegreeFourResidualGap` imply `TwoDegreeFourTheorem`. -/

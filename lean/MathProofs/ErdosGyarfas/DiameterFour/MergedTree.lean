@@ -134,6 +134,8 @@ theorem mem_mtree : ∀ j < 21, 0 < j → (mpar j, j) ∈ mtree := by decide
 
 theorem mem_mtree_six_ten : (6, 10) ∈ mtree := by decide
 
+theorem mtree_pos : ∀ e ∈ mtree, 0 < e.2 := by decide
+
 theorem mtree_spec : ∀ e ∈ mtree, e.1 < e.2 ∧ e.2 < 21 ∧ (e = (6, 10) ∨ e.1 = mpar e.2) := by
   decide
 

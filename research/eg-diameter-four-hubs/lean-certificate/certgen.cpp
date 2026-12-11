@@ -187,7 +187,33 @@ Chart chartS43(int a, int b) {
   return c;
 }
 
+// The order-42 chart of single-hub/odd.cpp with a far vertex on a C6: the merged tree (10
+// below 4 and 6), no edge inside layer three, one rim slot below 10 and two below every other
+// label of layer three, the same edges as `SingleHubHex42.E`. Every rim label is tried for the
+// hub, at the odd degrees 5, 7, ..., 19.
+Chart chartS42() {
+  Chart c; c.name = "S42"; c.n = 42; c.singleHub = true;
+  c.module = "MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex42.Chart";
+  c.ns = c.module;
+  c.data = "MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex42.Charts";
+  for (int i = 1; i <= 3; i++) c.E.push_back({0, i});
+  for (int i = 4; i <= 9; i++) c.E.push_back({1 + (i - 4) / 2, i});
+  c.E.push_back({4, 10}); c.E.push_back({6, 10}); c.E.push_back({4, 11}); c.E.push_back({5, 12});
+  c.E.push_back({5, 13}); c.E.push_back({6, 14}); c.E.push_back({7, 15}); c.E.push_back({7, 16});
+  c.E.push_back({8, 17}); c.E.push_back({8, 18}); c.E.push_back({9, 19}); c.E.push_back({9, 20});
+  int fresh = 21;
+  for (int l = 10; l <= 20; l++) {
+    int ns = (l == 10) ? 1 : 2;
+    for (int k = 0; k < ns; k++) c.E.push_back({l, fresh++});
+  }
+  assert(fresh == 42);
+  for (int i = 0; i < 21; i++) c.closed.push_back(i);
+  for (int p = 21; p < 42; p++) for (int D = 5; D <= 19; D += 2) c.rows.push_back({{p, D}});
+  return c;
+}
+
 Chart chartByName(const string& nm) {
+  if (nm == "S42") return chartS42();
   if (nm.rfind("S44-", 0) == 0) return chartS44(nm.substr(4));
   if (nm.rfind("S43-", 0) == 0) {
     int a, b;
@@ -368,6 +394,16 @@ bool replay(int id, State s) {
   return false;
 }
 
+// Whether a certificate has a `sat` or `deg` node at `u`, the Lean `Completion.mentions`: the
+// checker reads the degree target of `u` only there.
+bool mentionsHub(int id, int u) {
+  const Node& nd = pool[id];
+  if (nd.t == SPLIT) return mentionsHub(nd.y, u) || mentionsHub(nd.z, u);
+  if (nd.t == SAT) return nd.a == u || mentionsHub(nd.y, u);
+  if (nd.t == DEG) return nd.a == u;
+  return false;
+}
+
 // ---------------------------------------------------------------- pieces
 // Cut the tree into pieces of at most `limit` nodes; returns the root's residual size.
 int limit, variants;
@@ -523,6 +559,94 @@ int main(int argc, char** argv) {
     fprintf(f, "end %s\n", C.ns.c_str());
     fclose(f); file.clear(); rowsInFile = 0; fileNo++;
   };
+  // With SHARE_DEGREES set, the rows of one hub of a single-hub chart are emitted together. A
+  // certificate that never mentions the hub (no `sat` or `deg` node at its label) does not
+  // depend on the degree of the hub (`Completion.check_hub_degree`): it is defined and kernel-
+  // checked once, and every degree that shares it refers to that check.
+  struct RowOut {
+    string rn, exs, args, cert;
+    int p = 0, npieces = 0;
+    bool nm = true;  // some `sat` or `deg` node mentions the hub
+    vector<string> pcert, pstate;
+  };
+  vector<RowOut> pending;
+  const bool share = getenv("SHARE_DEGREES") != nullptr;
+  auto emitSolo = [&](const RowOut& r) {
+    for (int k = 0; k < r.npieces; k++) {
+      file += "/-- Piece " + to_string(k) + " of row `" + r.rn + "`. -/\nnoncomputable def " + r.rn + "_c" + to_string(k) + " : Cert :=\n  " + r.pcert[k] + "\n\n";
+      file += "theorem " + r.rn + "_p" + to_string(k) + " :\n    Refuted " + to_string(N) + " " + r.exs + "\n      " + r.pstate[k] + " :=\n";
+      string rl = "[";
+      for (int j = 0; j < k; j++) { if (j) rl += ", "; rl += r.pstate[j]; }
+      rl += "]";
+      string hr = "refuted_nil";
+      for (int j = k - 1; j >= 0; j--) hr = "(refuted_cons " + r.rn + "_p" + to_string(j) + " " + hr + ")";
+      file += "  check_sound (R := " + rl + ") " + hr + " " + r.rn + "_c" + to_string(k) + " _ _ _ (by decide +kernel)\n\n";
+    }
+    file += "/-- The certificate of row `" + r.rn + "`. -/\nnoncomputable def " + r.rn + "_c : Cert :=\n  " + r.cert + "\n\n";
+    string rl = "[";
+    for (int j = 0; j < r.npieces; j++) { if (j) rl += ", "; rl += r.pstate[j]; }
+    rl += "]";
+    string hr = "refuted_nil";
+    for (int j = r.npieces - 1; j >= 0; j--) hr = "(refuted_cons " + r.rn + "_p" + to_string(j) + " " + hr + ")";
+    file += "theorem " + r.rn + " : Refuted " + to_string(N) + " " + r.exs + " (init " + to_string(N) + " E cl" + r.args + ") :=\n";
+    file += "  check_sound (R := " + rl + ") " + hr + " " + r.rn + "_c _ _ _ (by decide +kernel)\n\n";
+  };
+  auto stateRlk = [&](const RowOut& r, int j) {
+    string t = "[";
+    for (int q = 0; q < j; q++) { if (q) t += ", "; t += r.pstate[q]; }
+    return t + "]";
+  };
+  auto emitShared = [&]() {
+    vector<char> used(pending.size(), 0);
+    for (size_t k0 = 0; k0 < pending.size(); k0++) {
+      if (used[k0]) continue;
+      const RowOut& rep = pending[k0];
+      vector<size_t> grp;
+      if (!rep.nm)
+        for (size_t k = k0; k < pending.size(); k++)
+          if (!used[k] && !pending[k].nm && pending[k].cert == rep.cert &&
+              pending[k].pcert == rep.pcert) grp.push_back(k);
+      if (grp.size() < 2) {
+        emitSolo(rep);
+        used[k0] = 1;
+        rowsInFile++;
+        if (rep.npieces > 0 || rowsInFile >= rowsPerFile) flush();
+        continue;
+      }
+      for (size_t k : grp) used[k] = 1;
+      string P = to_string(rep.p);
+      string rl = "[";
+      for (int k = 0; k < rep.npieces; k++) {
+        file += "/-- Piece " + to_string(k) + " of row `" + rep.rn + "`. -/\nnoncomputable def " + rep.rn + "_c" + to_string(k) + " : Cert :=\n  " + rep.pcert[k] + "\n\n";
+        string st = rep.pstate[k];
+        file += "theorem " + rep.rn + "_p" + to_string(k) + "_check : check " + to_string(N) + " " + stateRlk(rep, k) + " " + rep.exs + " " + rep.rn + "_c" + to_string(k) + " " + st + ".1 " + st + ".2.1 " + st + ".2.2 = true := by decide +kernel\n";
+        file += "theorem " + rep.rn + "_p" + to_string(k) + "_nm : mentions " + rep.rn + "_c" + to_string(k) + " " + P + " = false := by decide +kernel\n\n";
+        if (k) rl += ", ";
+        rl += st;
+      }
+      rl += "]";
+      string init = "(init " + to_string(N) + " E cl" + rep.args + ")";
+      file += "/-- The certificate of row `" + rep.rn + "`, shared by the hub of every degree that it does not distinguish. -/\nnoncomputable def " + rep.rn + "_c : Cert :=\n  " + rep.cert + "\n\n";
+      file += "theorem " + rep.rn + "_check : check " + to_string(N) + " " + rl + " " + rep.exs + " " + rep.rn + "_c " + init + ".1 " + init + ".2.1 " + init + ".2.2 = true := by decide +kernel\n";
+      file += "theorem " + rep.rn + "_nm : mentions " + rep.rn + "_c " + P + " = false := by decide +kernel\n\n";
+      for (size_t k : grp) {
+        const RowOut& r = pending[k];
+        file += "/-- The rows `" + r.rn + "`: the certificate of `" + rep.rn + "`, which does not mention the hub. -/\n";
+        string hr = "refuted_nil";
+        for (int j = rep.npieces - 1; j >= 0; j--) hr = "(refuted_cons " + r.rn + "_p" + to_string(j) + " " + hr + ")";
+        for (int j = 0; j < rep.npieces; j++) {
+          string hrk = "refuted_nil";
+          for (int q = j - 1; q >= 0; q--) hrk = "(refuted_cons " + r.rn + "_p" + to_string(q) + " " + hrk + ")";
+          file += "theorem " + r.rn + "_p" + to_string(j) + " : Refuted " + to_string(N) + " " + r.exs + " " + rep.pstate[j] + " :=\n";
+          file += "  check_sound (R := " + stateRlk(rep, j) + ") " + hrk + " " + rep.rn + "_c" + to_string(j) + " _ _ _ (check_hub_degree _ _ _ " + rep.rn + "_p" + to_string(j) + "_nm " + rep.rn + "_p" + to_string(j) + "_check)\n";
+        }
+        file += "theorem " + r.rn + " : Refuted " + to_string(N) + " " + r.exs + " (init " + to_string(N) + " E cl" + r.args + ") :=\n";
+        file += "  check_sound (R := " + rl + ") " + hr + " " + rep.rn + "_c _ _ _ (check_hub_degree _ _ _ " + rep.rn + "_nm " + rep.rn + "_check)\n\n";
+      }
+      rowsInFile += (int)grp.size();
+      if (rep.npieces > 0 || rowsInFile >= rowsPerFile) flush();
+    }
+  };
   const char* only = getenv("ONLY");  // e.g. ONLY=24,30 to emit a single row
   for (auto& ex : C.rows) {
     if (only) { string t; for (size_t k = 0; k < ex.size(); k++) { if (k) t += ","; t += to_string(ex[k].first); if (C.singleHub) t += "," + to_string(ex[k].second); } if (t != only) continue; }
@@ -579,6 +703,21 @@ int main(int argc, char** argv) {
     string exs = "["; for (size_t k = 0; k < ex.size(); k++) { if (k) exs += ", "; exs += "(" + to_string(ex[k].first) + ", " + to_string(ex[k].second) + ")"; } exs += "]";
     auto [na, nb] = nonEdge(C, ex);
     string args = " " + to_string(na) + " " + to_string(nb);
+    if (share && C.singleHub) {
+      int p = ex[0].first;
+      if (!pending.empty() && pending[0].p != p) { emitShared(); pending.clear(); }
+      RowOut ro; ro.rn = rn; ro.exs = exs; ro.args = args; ro.p = p; ro.npieces = (int)pieces.size();
+      ro.nm = mentionsHub(root, p);
+      { string t; emitTerm(t, root); ro.cert = t; }
+      for (size_t k = 0; k < pieces.size(); k++) {
+        ro.nm = ro.nm || mentionsHub(pieces[k].first, p);
+        string t; emitTerm(t, pieces[k].first); ro.pcert.push_back(t); ro.pstate.push_back(stateLit(pieces[k].second));
+      }
+      pending.push_back(ro);
+      rowNames.push_back(rn);
+      fprintf(stderr, "row %s: %d nodes, %zu pieces%s\n", rn.c_str(), total, pieces.size(), ro.nm ? "" : ", no mention of the hub");
+      continue;
+    }
     for (size_t k = 0; k < pieces.size(); k++) {
       string t; emitTerm(t, pieces[k].first);
       file += "/-- Piece " + to_string(k) + " of row `" + rn + "`. -/\nnoncomputable def " + rn + "_c" + to_string(k) + " : Cert :=\n  " + t + "\n\n";
@@ -602,6 +741,7 @@ int main(int argc, char** argv) {
     fprintf(stderr, "row %s: %d nodes, %zu pieces\n", rn.c_str(), total, pieces.size());
     if (++rowsInFile >= rowsPerFile || pieces.size() > 0) flush();
   }
+  if (share && C.singleHub && !pending.empty()) { emitShared(); pending.clear(); }
   flush();
   if (!only) {
     // the assembly module: every row of the chart, for p < q in the rim
