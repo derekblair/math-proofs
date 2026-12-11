@@ -48,8 +48,9 @@ on three-element members with a common point, we exclude a fifth case of $|\F|=4
 more cases of $|\F|=4n+8$. In the one remaining case of each value we show that two distinct
 members are each the union of a member containing the first of two chosen points but not the
 second and a member containing the second but not the first, and miss at least three points.
-With the exclusion of this configuration as an explicit hypothesis, the bound $|\F|\ge 4n+10$
-claimed in pull request~\#138 of the math-proofs repository follows.
+Nested configurations with a gap of at least five points are excluded. With the exclusion of the
+remaining incomparable or small-gap configurations as an explicit hypothesis, the bound
+$|\F|\ge 4n+10$ claimed in pull request~\#138 of the math-proofs repository follows.
 All of this is proved in Lean~4 with Mathlib, using only the standard axioms. The three
 published theorems enter as explicit hypotheses: the height-five theorem only to give $n\ge 8$,
 the twelve-element theorem only to give $n\ge 13$, and Vaughan's theorem only in three cases of
@@ -122,8 +123,8 @@ $|\F|\ge 4n+10$ & Proved in Lean, with the height-five and twelve-element theore
 \lean{FifthBandRest} and \lean{SixthBandRest} as hypotheses
 (\lean{FranklHeightSix.headline\_of\_bandRests}). \\
 $|\F|\ge 4n+10$ (the pull request's headline) & Stated exactly in Lean
-(\lean{FranklHeightSix.Headline}), not proved. The configurations with two large cross unions
-are argued in the pull request, on paper and with exact computer checks
+(\lean{FranklHeightSix.Headline}), not proved. The incomparable and small-gap configurations are
+argued in the pull request, on paper and with exact computer checks
 (Section~\ref{sec:other}); they are not claimed here. \\
 \bottomrule
 \end{tabular}
@@ -131,8 +132,14 @@ are argued in the pull request, on paper and with exact computer checks
 \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.}\label{tab:status}
 \end{table}
 
+In addition, Theorem~\ref{thm:nestedgap} proves the nested gap-five exclusion, so every pair is
+incomparable or has gap at most four. Theorem~\ref{thm:headline-residual} gives the same headline
+from \lean{ResidualLargeCrossRest}~3 and~4 and the three named published inputs.
+Proposition~\ref{prop:equiv-residual} records their equivalence with
+\lean{TwoLargeCrossRest}~3 and~4.
+
 The Lean development is \path{lean/MathProofs/FranklHeightSix/} in the repository, at commit
-\lean{7d0f26461}. Section~\ref{sec:verify} records the build. The written proofs below
+\lean{eebc15f6d}. Section~\ref{sec:verify} records the build. The written proofs below
 follow the Lean proofs step by step and give the Lean name of each step. They adapt Tian's
 Section~2 and the dossier's \path{EXCLUDE-FLOOR.md}, \path{EXCLUDE-NEXT.md},
 \path{EXCLUDE-S3.md}, \path{s4/EXCLUDE-S4.md} and \path{s5/EXCLUDE-S5.md}. Departures from the
@@ -149,7 +156,9 @@ $(1,1)$ the top of the family avoiding both coordinates replaces the pull reques
 disjoint-support bound and its computer check (Remark~\ref{rem:oneone}). In the case $(2,0)$ the
 proof uses Vaughan's theorem only through those cases, to obtain the pull request's local caps.
 The caps then enter the averaging itself, which replaces the pull request's computer check for at
-most one large cross union (Remark~\ref{rem:twozero}).
+most one large cross union (Remark~\ref{rem:twozero}). Nested gaps of at least five are excluded
+by direct incidence counting, without the pull request's weighted pairing or finite checks
+(Theorem~\ref{thm:nestedgap}).
 
 \section{Definitions}\label{sec:defs}
 
@@ -1625,9 +1634,45 @@ contradiction.
 \end{proof}
 
 Since no staircase member is large, the two large cross unions are $E$ and $E'$, and these are
-nested or incomparable. The pull request treats these configurations as ``two actually realized
-large complements'' (\path{s4/INCOMPARABLE.md}, \path{s4/NESTED-BOTH.md},
-\path{s5/S5-INCOMPARABLE.md}, \path{s5/S5-NESTED-AND-ONE.md}). They are not formalized here.
+nested or incomparable.
+
+\begin{theorem}[\lean{TwoZero.nested\_gap\_five\_absurd},
+\lean{TwoZero.nestedGapSmall}]\label{thm:nestedgap}
+Suppose $E'\subsetneq E$, and that $E'$ is realized as a large cross union. Then $|E\setminus E'|\le4$.
+Consequently every pair $E,E'$ is incomparable or has nested gap at most four
+(\lean{TwoZero.NestedGapSmall}).
+\end{theorem}
+
+\begin{proof}
+Let $Q=E\setminus E'$ and $K=|Q|$. Call a row \emph{active} if it is not contained in $E'$. For an
+active row $A$, the union $E'\cup A$ is $E$ or a staircase member. In the first case $A$ contains
+all of $Q$; in the second it misses at most two points of $Q$, by Corollary~\ref{cor:cross}.
+Thus $A$ contains at least $K-2$ points of $Q$.
+
+Write $r=n+k-1$ for the original single-cell size. Lemma~\ref{lem:point} and the inclusion of the
+staircase in $\F_{11}$ give three-cell frequency at most $r+3$ at each point of $Q$. If $A_{00}$,
+$A_{10}$ and $A_{01}$ are the active-row counts, double counting therefore gives
+\[
+(K-2)(A_{00}+A_{10}+A_{01})\le K(r+3).
+\]
+Let $d$ be the number of $00$ rows inside $E'$, let $u,v$ be its rectangle side sizes, and let
+$l=|U\setminus E'|\ge3$. The chain $E'\subsetneq E\subsetneq C_a\subsetneq U$ gives height two below
+$E'$, so $d\le1$ and $u+v+l\le n$ (\lean{TwoZero.heightLE\_of\_nested},
+\lean{TwoZero.card\_D00\_nested\_le\_one}, \lean{TwoZero.sides\_of\_nested}). Since the $00$ cell
+has $n+1$ rows and each original single cell has $r$ rows,
+\[
+A_{00}+A_{10}+A_{01}=n+1-d+2r-u-v\ge2r+1+l-d\ge2r+3.
+\]
+Hence $(K-2)(2r+3)\le K(r+3)$. But $K\ge5$ and $r\ge15$ imply $(K-2)(2r+3)>K(r+3)$: writing
+$K=j+5$, the difference is $(j+1)r+3j-6>0$. So $K\le4$.
+
+For the second statement, if the rows are nested, Theorem~\ref{thm:twozero} realizes the smaller
+one as a large cross union. If they are incomparable, there is nothing to prove.
+\end{proof}
+
+The pull request calls these ``two actually realized large complements'' and treats them in
+\path{s4/INCOMPARABLE.md} and \path{s4/NESTED-BOTH.md}; the sixth-band versions are
+\path{s5/S5-INCOMPARABLE.md} and \path{s5/S5-NESTED-AND-ONE.md}. They are not formalized here.
 
 \begin{remark}\label{rem:twozero}
 For at most one large cross union the pull request (\path{s4/ONE-LARGE-REALIZED.md},
@@ -1644,6 +1689,12 @@ outside $E$ directly (Lemma~\ref{lem:tz-trace}). With these, the argument of
 Theorem~\ref{thm:tz-exc} covers every $n\ge 13$, and the low weight $W\ge 3n+7$ replaces
 Vaughan's bound. Vaughan's theorem enters only through Lemma~\ref{lem:tz-p}, that is, through the
 sixth band's case $(1,0)$ and the case $(1,1)$.
+
+For nested gaps of at least five, the pull request retains at least $\lceil K/2\rceil\ge3$ weighted
+points by removing the lower coordinates of attached pairs. The proof of
+Theorem~\ref{thm:nestedgap} uses all $K$ gap points instead: every active row misses at most two,
+so it contains at least $K-2$. This gives the same exclusion without weighted pairing or a finite
+check.
 \end{remark}
 
 \section{The remaining cases and the headline}\label{sec:reduction}
@@ -1660,12 +1711,17 @@ the staircase contains both points.
 \item \lean{TwoLargeCrossRest}~$k$: in every minimum counterexample of height at most six, every
 critical pair of the band $|\F|=4n+2k$ with two distinct large cross unions
 (Section~\ref{sec:twozero}) has $N_{11}\le n$.
+\item \lean{ResidualLargeCrossRest}~$k$: in every minimum counterexample of height at most six,
+every critical pair of the band $|\F|=4n+2k$, and every \lean{TwoZero} pair $E,E'$ satisfying
+\lean{TwoZero.NestedGapSmall}, has $N_{11}\le n$.
 \end{itemize}
 Since $N_{11}+N_{00}=2n-2+2p+q$, $N_{11}=n-1+p$ and $p+q\le 2$, for $k=3,4$ the first excludes
 exactly the cases $(p,q)=(1,1)$ and $(2,0)$, and the second exactly the case $(2,0)$. Two distinct
 large cross unions are distinct members of $\F_{11}\setminus\Sfam$, so a critical pair with them
 has $N_{11}\ge n+1$, that is, $(p,q)=(2,0)$. So the third excludes exactly the case $(2,0)$ with
-two large cross unions.
+two large cross unions. The side condition \lean{TwoZero.NestedGapSmall} says that $E,E'$ are
+incomparable or have nested gap at most four; the fourth excludes exactly those remaining
+configurations.
 
 \begin{theorem}[\lean{FranklHeightSix.headline\_of\_bandRest}]\label{thm:reduction}
 Assume the three published theorems, as \lean{HeightFive}, \lean{FranklTwelve} and
@@ -1726,6 +1782,31 @@ most six has $|\F|\ge 4n+10$.
 Proposition~\ref{prop:equiv-two} and Theorem~\ref{thm:headline-two}.
 \end{proof}
 
+\begin{proposition}\label{prop:equiv-residual}
+Let $k\in\{3,4\}$, and assume \lean{FranklTwelve} and \lean{VaughanThree}. Then
+\lean{TwoLargeCrossRest}~$k$ and \lean{ResidualLargeCrossRest}~$k$ are equivalent
+(\lean{twoLargeCrossRest\_iff\_residualLargeCrossRest}).
+\end{proposition}
+
+\begin{proof}
+Theorem~\ref{thm:twozero} supplies two large cross unions for every critical pair, so the third
+hypothesis gives the fourth. Conversely, Theorem~\ref{thm:nestedgap} supplies
+\lean{TwoZero.NestedGapSmall} for every \lean{TwoZero} pair, so the fourth gives the third
+(\lean{residualLargeCrossRest\_of\_twoLargeCrossRest},
+\lean{twoLargeCrossRest\_of\_residualLargeCrossRest}).
+\end{proof}
+
+\begin{theorem}[\lean{headline\_of\_residualLargeCrossRest}]\label{thm:headline-residual}
+Assume the three published theorems, as \lean{HeightFive}, \lean{FranklTwelve} and
+\lean{VaughanThree}, and the hypotheses \lean{ResidualLargeCrossRest}~3 and
+\lean{ResidualLargeCrossRest}~4. Then \lean{Headline} holds: every minimum counterexample of
+height at most six has $|\F|\ge 4n+10$.
+\end{theorem}
+
+\begin{proof}
+Proposition~\ref{prop:equiv-residual} and Theorem~\ref{thm:headline-three}.
+\end{proof}
+
 Without Vaughan's theorem the gap is larger. It was stated as two hypotheses:
 \begin{itemize}
 \item \lean{FifthBandRest}: in every minimum counterexample of height at most six with
@@ -1761,18 +1842,18 @@ from the old one. That reduction needed neither \lean{FranklTwelve} nor \lean{Va
 
 \subsection{Lean}\label{sec:lean}
 
-The development has thirty-one files and 6{,}403 lines: thirty modules under
-\path{lean/MathProofs/FranklHeightSix/} and the umbrella module
+The development has thirty-three files and 6{,}887 lines. Thirty-two modules are under
+\path{lean/MathProofs/FranklHeightSix/}, with the umbrella module
 \path{lean/MathProofs/FranklHeightSix.lean}. It uses Lean~4.35.0 and Mathlib
 \lean{56a00585}~\cite{Lean4,Mathlib}. The repository's default target builds it through
-\path{lean/Mathproofs.lean}. The checks below were run at commit \lean{7d0f26461}:
+\path{lean/Mathproofs.lean}. The checks below were run at commit \lean{eebc15f6d}:
 \begin{itemize}
 \item A fresh build of every module into an empty output directory, one module at a time in
 import order, with \lean{lean -DwarningAsError=true}. Every module exited with code~0, each
 in at most 7~s and under 2~GiB.
-\item \lean{leanchecker} replayed each of the thirty modules in the kernel and exited with
+\item \lean{leanchecker} replayed each of the thirty-two modules in the kernel and exited with
 code~0.
-\item An enumeration of every constant defined in the development found 1029 theorems and 128
+\item An enumeration of every constant defined in the development found 1066 theorems and 130
 other constants, including compiler-generated auxiliaries. Together they use exactly the
 axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. \lean{\#print axioms}
 for the main theorems prints the same three.
@@ -1787,21 +1868,26 @@ identifiers.
 
 \begin{itemize}
 \item \lean{HeightFive} is a hypothesis of Theorems~\ref{thm:floor}, \ref{thm:third},
-\ref{thm:fourth}, \ref{thm:fifth}, \ref{thm:reduction}, \ref{thm:headline-two}
-and~\ref{thm:headline-three} and of Proposition~\ref{prop:reduction}. The Lean development does not check that it matches the
+\ref{thm:fourth}, \ref{thm:fifth}, \ref{thm:reduction}, \ref{thm:headline-two},
+\ref{thm:headline-three} and~\ref{thm:headline-residual} and of
+Proposition~\ref{prop:reduction}. The Lean development does not check that it matches the
 statements proved in~\cite{Shimizu,Wang}.
 \item \lean{FranklTwelve} is a hypothesis of Theorems~\ref{thm:fifth}, \ref{thm:reduction},
-\ref{thm:headline-two} and~\ref{thm:headline-three} and of Propositions~\ref{prop:equiv},
-\ref{prop:equiv-two} and~\ref{prop:reduction}. The
-Lean development does not check it against~\cite{VZ}.
+\ref{thm:headline-two}, \ref{thm:headline-three} and~\ref{thm:headline-residual} and of
+Propositions~\ref{prop:equiv}, \ref{prop:equiv-two}, \ref{prop:equiv-residual}
+and~\ref{prop:reduction}. The Lean development does not check it against~\cite{VZ}.
 \item \lean{VaughanThree} is a hypothesis of Theorems~\ref{thm:reduction},
-\ref{thm:headline-two} and~\ref{thm:headline-three} and of Propositions~\ref{prop:equiv}
-and~\ref{prop:equiv-two}, and the second statement of Theorem~\ref{thm:sixth} and
+\ref{thm:headline-two}, \ref{thm:headline-three} and~\ref{thm:headline-residual} and of
+Propositions~\ref{prop:equiv}, \ref{prop:equiv-two} and~\ref{prop:equiv-residual}, and the second
+statement of Theorem~\ref{thm:sixth} and
 Theorems~\ref{thm:oneone} and~\ref{thm:twozero} assume its consequence for $\F$. The Lean
 development does not check it against~\cite{Vaughan}.
+\item \lean{ResidualLargeCrossRest}~3 and \lean{ResidualLargeCrossRest}~4: the incomparable and
+small-gap configurations, assumed by Theorem~\ref{thm:headline-residual}.
 \item \lean{TwoLargeCrossRest}~3 and \lean{TwoLargeCrossRest}~4: the configurations of the
 two cases $(p,q)=(2,0)$ with two large cross unions, assumed by
-Theorem~\ref{thm:headline-three}.
+Theorem~\ref{thm:headline-three}. Nested gaps of at least five are excluded by
+Theorem~\ref{thm:nestedgap}, leaving the previous item's configurations.
 \item \lean{AtMostOneExtra}~3 and \lean{AtMostOneExtra}~4: the two cases $(p,q)=(2,0)$, assumed
 by Theorem~\ref{thm:headline-two}. Given \lean{FranklTwelve} and \lean{VaughanThree}, all their
 configurations but those with two large cross unions are excluded (Theorem~\ref{thm:twozero}).
@@ -1819,9 +1905,9 @@ band's case $(1,0)$.
 The dossier argues the bands above the third on paper:
 \begin{itemize}
 \item $t=2n+2$ in \path{EXCLUDE-S3.md}, formalized here in full (Section~\ref{sec:fourth});
-\item $t=2n+3$ in \path{s4/}, formalized here except the case $(p,q)=(2,0)$ with two large
-cross unions (Sections~\ref{sec:fifth}, \ref{sec:oneone} and~\ref{sec:twozero});
-\item $t=2n+4$ in \path{s5/}, formalized here except the same configuration
+\item $t=2n+3$ in \path{s4/}, formalized here except the case $(p,q)=(2,0)$ with incomparable or
+small-gap configurations (Sections~\ref{sec:fifth}, \ref{sec:oneone} and~\ref{sec:twozero});
+\item $t=2n+4$ in \path{s5/}, formalized here except the same configurations
 (Sections~\ref{sec:sixth}, \ref{sec:oneone} and~\ref{sec:twozero}).
 \end{itemize}
 These arguments rely on two published results: the Vu\v{c}kovi\'c--\v{Z}ivkovi\'c
@@ -1869,13 +1955,14 @@ reproved here at height six in the form the pull request uses; the Lean proof wo
 height bound. Theorems~\ref{thm:floor}, \ref{thm:third} and~\ref{thm:fourth} rest on the
 height-five theorem only through $n\ge 8$, so any other proof of that inequality can replace
 it; for example, Lemma~\ref{lem:small} derives $n\ge 13$ from \lean{FranklTwelve}.
-Theorems~\ref{thm:fifth}, \ref{thm:sixth}, \ref{thm:oneone} and~\ref{thm:twozero} need
-$n\ge 13$. The second statement of Theorem~\ref{thm:sixth} and Theorems~\ref{thm:oneone}
-and~\ref{thm:twozero}, and with them Theorems~\ref{thm:reduction}, \ref{thm:headline-two}
-and~\ref{thm:headline-three} and the implications from \lean{AtMostOneExtra}~$k$ in
-Proposition~\ref{prop:equiv} and from \lean{TwoLargeCrossRest}~$k$ in
-Proposition~\ref{prop:equiv-two}, also need the bound on three-element members that Vaughan's
-theorem gives. A search of arXiv and the web on
+Theorems~\ref{thm:fifth}, \ref{thm:sixth}, \ref{thm:oneone}, \ref{thm:twozero}
+and~\ref{thm:nestedgap} need $n\ge 13$. The second statement of Theorem~\ref{thm:sixth} and
+Theorems~\ref{thm:oneone} and~\ref{thm:twozero}, and with them Theorems~\ref{thm:reduction},
+\ref{thm:headline-two}, \ref{thm:headline-three} and~\ref{thm:headline-residual}, and the
+implications from \lean{AtMostOneExtra}~$k$ in Proposition~\ref{prop:equiv} and from
+\lean{TwoLargeCrossRest}~$k$ in Proposition~\ref{prop:equiv-two}, also need the bound on
+three-element members that Vaughan's theorem gives. The equivalence in
+Proposition~\ref{prop:equiv-residual} uses the same two named published inputs. A search of arXiv and the web on
 10~December 2026 found no published treatment of height six.
 
 \begin{thebibliography}{99}
