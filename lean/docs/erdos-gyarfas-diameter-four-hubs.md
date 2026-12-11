@@ -2,9 +2,14 @@
 
 **[PROVED]** `radius_three` in [DiameterFour/RadiusThree.lean](../MathProofs/ErdosGyarfas/DiameterFour/RadiusThree.lean) is kernel-checked: the radius-three theorem of the dossier, in full.
 
-**[REDUCED]** The three headline claims are stated exactly but are not proved in Lean. [DiameterFour/Reduction.lean](../MathProofs/ErdosGyarfas/DiameterFour/Reduction.lean) proves each of them from two inputs that are not formalized:
-- Ducoffe–Dumitru Theorem 5.1, parts (1) and (3), an external computer verification used as a hypothesis;
-- one finite gap proposition per claim.
+**[PROVED]** The dossier's written gap proofs, through order bounds in [DiameterFour/Residual.lean](../MathProofs/ErdosGyarfas/DiameterFour/Residual.lean). In diameter at most four:
+- with a single hub and no `C₄` and no `C₈`, the hub has eccentricity four and the order is at most 44;
+- with two nonadjacent degree-four hubs and no `C₄` and no `C₈`, the order is at most 44;
+- with hubs of degrees four and five and no `C₈`, the order is at most 45.
+
+**[REDUCED]** The three headline claims are stated exactly but are not proved in Lean. [DiameterFour/Residual.lean](../MathProofs/ErdosGyarfas/DiameterFour/Residual.lean) proves each of them from two inputs that are not formalized:
+- Ducoffe–Dumitru Theorem 5.1, parts (1) and (3), an external computer verification used as a hypothesis. Only its restrictions to the three profiles are needed, and each is proved from it.
+- one residual proposition per claim, the cases the dossier settles only by exact C++17 enumeration: orders 41–44 in S, 42 and 44 in T, 41, 43 and 45 in M.
 
 Every theorem here uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, no `admit`, no `native_decide` and no `decide +kernel`.
 
@@ -22,9 +27,16 @@ Graphs are finite simple graphs (`SimpleGraph V` with `Fintype V`). The order is
 | `MixedHubTheorem` | Claim M: `DiamLE G 4`, `deg h = 4`, `deg k = 5`, every other vertex cubic. Then there is a dyadic cycle, and a `C₄` or a `C₈` if the order exceeds 40. |
 | `DucoffeDumitruOrder40` | Theorem 5.1(1) of arXiv:2609.28594v1: a nonempty graph of minimum degree at least three and order at most 40 has a dyadic cycle. |
 | `DucoffeDumitruCubic48` | Theorem 5.1(3): a nonempty cubic graph of order at most 48 has a dyadic cycle. |
+| `SingleHubSmall` | Theorem 5.1(1) on claim S's graphs with a vertex at distance four from the hub: order at most 40 gives a dyadic cycle. |
+| `TwoDegreeFourSmall` | Theorem 5.1(1) on claim T's graphs with nonadjacent hubs: order at most 40 gives a dyadic cycle. |
+| `TwoDegreeFourAdjacent` | Theorem 5.1(3), after deleting the hub edge, on claim T's graphs with adjacent hubs: there is a dyadic cycle. |
+| `MixedHubSmall` | Theorem 5.1(1) on claim M's graphs: order at most 40 gives a dyadic cycle. |
 | `SingleHubGap` | Claim S's hypotheses, a vertex at distance four from the hub, and order 41–46. Then there is a `C₄` or a `C₈`. |
 | `TwoDegreeFourGap` | Claim T's hypotheses, nonadjacent hubs, and order 42, 44, 46 or 48. Then there is a dyadic cycle. |
 | `MixedHubGap` | Claim M's hypotheses and order 41, 43, 45, 47 or 49. Then there is a `C₄` or a `C₈`. |
+| `SingleHubResidualGap` | `SingleHubGap` at orders 41–44. |
+| `TwoDegreeFourResidualGap` | `TwoDegreeFourGap` at orders 42 and 44. |
+| `MixedHubResidualGap` | `MixedHubGap` at orders 41, 43 and 45. |
 
 ## The theorems
 
@@ -35,9 +47,30 @@ Graphs are finite simple graphs (`SimpleGraph V` with `Fintype V`). The order is
 | `card_le_48_of_two_degree_four`, `card_even_of_two_degree_four` | Under claim T's hypotheses the order is at most 48 and even. |
 | `card_le_49_of_mixed`, `card_odd_of_mixed` | Under claim M's hypotheses the order is at most 49 and odd. |
 | `degree_deleteEdges_eq_three` | Under claim T's hypotheses, if the hubs are adjacent, deleting their edge leaves a cubic graph. |
+| `deficit_identity` | At a root `x` with every vertex within distance four, the vertices within distance two cubic and those at distance three of degree at least three: `n + 7 horiz₁ + 3 horiz₂ + horiz₃ + 10 b₂ + 4 b₃ + b₄ = 46 + t`, where `t` is the degree excess on layer three. |
+| `SingleHubFar.card_le_44` | With `DiamLE G 4`, `deg h > 3`, every other vertex cubic, a vertex at distance four from `h`, and no `C₄` and no `C₈`, the order is at most 44. |
+| `false_of_top_order` | With `DiamLE G 4`, hubs `h ≠ k` of degrees `dₕ, dₖ > 3` with `dₕ + dₖ ≤ 14`, and every other vertex cubic, the order is not `46 + (dₕ - 3) + (dₖ - 3)`. No cycle hypothesis. |
+| `false_of_sub_two` | As above with `dₕ + dₖ ≤ 13` and no `C₈`: if every vertex at distance at least three from both hubs is at distance three from one of them, the order is not `44 + (dₕ - 3) + (dₖ - 3)`. |
+| `false_of_mixed_47` | Under claim M's hypotheses with no `C₈`, the order is not 47. |
+| `TwoDegreeFour46.false_of_46` | Under claim T's hypotheses with nonadjacent hubs, no `C₄` and no `C₈`, the order is not 46. |
+| `card_le_44_of_single_hub` | Under claim S's hypotheses with no `C₄` and no `C₈`: a vertex is at distance four from the hub, and the order is at most 44. |
+| `card_le_44_of_two_degree_four` | Under claim T's hypotheses with nonadjacent hubs, no `C₄` and no `C₈`, the order is at most 44. |
+| `card_le_45_of_mixed` | Under claim M's hypotheses with no `C₈`, the order is at most 45. |
+| `singleHubSmall_of`, `twoDegreeFourSmall_of`, `mixedHubSmall_of` | `DucoffeDumitruOrder40` implies `SingleHubSmall`, `TwoDegreeFourSmall`, `MixedHubSmall`. |
+| `twoDegreeFourAdjacent_of` | `DucoffeDumitruCubic48 → TwoDegreeFourAdjacent`. |
+| `singleHubTheorem_of_small` | `SingleHubSmall → SingleHubGap → SingleHubTheorem`. |
+| `twoDegreeFourTheorem_of_small` | `TwoDegreeFourSmall → TwoDegreeFourAdjacent → TwoDegreeFourGap → TwoDegreeFourTheorem`. |
+| `mixedHubTheorem_of_small` | `MixedHubSmall → MixedHubGap → MixedHubTheorem`. |
 | `singleHubTheorem_of` | `DucoffeDumitruOrder40 → SingleHubGap → SingleHubTheorem`. |
 | `twoDegreeFourTheorem_of` | `DucoffeDumitruOrder40 → DucoffeDumitruCubic48 → TwoDegreeFourGap → TwoDegreeFourTheorem`. |
 | `mixedHubTheorem_of` | `DucoffeDumitruOrder40 → MixedHubGap → MixedHubTheorem`. |
+| `singleHubGap_of_residual`, `twoDegreeFourGap_of_residual`, `mixedHubGap_of_residual` | Each residual proposition implies its gap proposition. |
+| `singleHubTheorem_of_small_residual` | `SingleHubSmall → SingleHubResidualGap → SingleHubTheorem`. |
+| `twoDegreeFourTheorem_of_small_residual` | `TwoDegreeFourSmall → TwoDegreeFourAdjacent → TwoDegreeFourResidualGap → TwoDegreeFourTheorem`. |
+| `mixedHubTheorem_of_small_residual` | `MixedHubSmall → MixedHubResidualGap → MixedHubTheorem`. |
+| `singleHubTheorem_of_residual` | `DucoffeDumitruOrder40 → SingleHubResidualGap → SingleHubTheorem`. |
+| `twoDegreeFourTheorem_of_residual` | `DucoffeDumitruOrder40 → DucoffeDumitruCubic48 → TwoDegreeFourResidualGap → TwoDegreeFourTheorem`. |
+| `mixedHubTheorem_of_residual` | `DucoffeDumitruOrder40 → MixedHubResidualGap → MixedHubTheorem`. |
 
 ## Proof map
 
@@ -48,19 +81,25 @@ All modules are in `lean/MathProofs/ErdosGyarfas/DiameterFour/`. The default tar
 | `Basic` | The definitions above; the `C₄` and `C₈` constructors; monotonicity of cycles under supergraphs; `dist_le_dist_add_one_of_adj` and `exists_parent` (breadth-first parents). |
 | `NonBacktracking` | `exists_cycle`: in a finite set where every element has exactly two neighbours under a symmetric irreflexive relation, the non-backtracking walk from an edge is periodic with period `L ≥ 3`, and `f i = f j ↔ i % L = j % L`. |
 | `RadiusThree` | The radius-three proof, under the structure `Hyp`, which bundles the hypotheses with "no `C₄`, no `C₈`". The labels, the four-edge rule `Hyp.four_edge`, then Steps 1–6: `no_R2`, `no_QQ_at_paired`, `no_paired`, `no_R`, `triangle` and `P_matched`, and `false_of_hyp`. |
-| `Layers` | Distance layers and balls. `card_layer_succ_le` (layer growth), `card_le_moore` (order at most `46` plus the degree excess on layer three), `card_ball_two_add_le`, `exists_far`, and the handshake identity. |
+| `Layers` | Distance layers and balls. `card_layer_succ_le` (layer growth), `card_le_moore` (order at most `46` plus the degree excess on layer three), `card_ball_two_add_le`, `exists_far`, the handshake identity, and the excess with two hubs (`sum_excess_two`, `min_degree_of_two_hubs`). |
 | `Statements` | The propositions above. |
-| `Reduction` | The order bounds, parities, the adjacent-hub reduction, and the three implications. |
+| `Reduction` | The order bounds, parities, the adjacent-hub reduction, the restrictions of Theorem 5.1, and the implications from the gap propositions. |
+| `Deficit` | `nbrAt`, `horiz`, `surplus`; the layer equations by double counting; `deficit_identity`; what vanishing or small deficits say about edges inside a layer and about parents. |
+| `Rooted` | Paths at a root with small deficits: no three-step climb by two layers (`dist_ne_three`), unique grandparents (`eq_of_dist_le_two`), no hexagon through the root (`no_hexagon`), cones (`exists_cone`, `eq_of_cone`, `exists_cone_nbr`), one vertex of layer three at distance three (`eq_of_dist_three`), `exists_nbr_four_four` and `false_of_same_cone`. Facts about cubic vertices. |
+| `SingleHubFar` | `SingleHubFar.card_le_44`: orders 45 and 46 of a hub of eccentricity four, under the structure `Hyp`. |
+| `TwoHubs` | W-roots: `wroot_identity`, `exists_nbr_far_from_hubs`; `false_of_top_order`, `false_of_sub_two`, `false_of_mixed_47`. |
+| `TwoDegreeFour46` | `TwoDegreeFour46.false_of_46`: the cone argument at a W-root seeing neither hub, under the structure `Hyp`. |
+| `Residual` | The order bounds 44, 44 and 45; each gap proposition from its residual part; the headline claims from Theorem 5.1, or its restrictions, and the residual parts. |
 
 ## Scope
 
-- **External input.** Theorem 5.1 of Ducoffe–Dumitru is a SAT-modulo-symmetries computation. Neither the dossier nor this formalization replays it. It is stated for nonempty vertex sets, which the theorem's "graph of order `n`" with a minimum degree presupposes.
+- **External input.** Theorem 5.1 of Ducoffe–Dumitru is a SAT-modulo-symmetries computation. Neither the dossier nor this formalization replays it. It is stated for nonempty vertex sets, which the theorem's "graph of order `n`" with a minimum degree presupposes. The restrictions `SingleHubSmall`, `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent` and `MixedHubSmall` are the only forms the reduction uses.
 - **Gap cases.** The dossier settles the gap propositions by written proofs and exact C++17 enumerations:
   - S: written proofs at orders 45 and 46; 4,904 enumerated cases at orders 41–44.
   - T: written proofs at orders 46 and 48; enumerations at orders 42 and 44.
   - M: written proofs at orders 47 and 49; enumerations at orders 45, 43 and 41.
 
-  `replay.sh` rebuilds the enumerations and checks their exact output. The enumerations and the written arguments are not formalized.
-- **Dossier Lean files.** The dossier's `single-hub/Deficit.lean`, `two-degree-four/Deficit.lean` and `single-hub/RimSaturation.lean` target Lean 4.27.0. They stay outside the `lean/` package and are not used here.
+  The written proofs are formalized here (`SingleHubFar`, `TwoHubs`, `TwoDegreeFour46`); the Lean arguments follow the dossier's deficit count, cones and forks, and replace its boundary counts by local arguments at a root. `replay.sh` rebuilds the enumerations and checks their exact output. The enumerations are not formalized; they are the residual propositions.
+- **Dossier Lean files.** The dossier's `single-hub/Deficit.lean`, `two-degree-four/Deficit.lean` and `single-hub/RimSaturation.lean` target Lean 4.27.0. They stay outside the `lean/` package and are not used here. The module `Deficit` of this package derives the layer equations that the dossier's `Deficit.lean` takes as hypotheses.
 
-The preprint is [`preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/`](../../preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/). `VERIFY-140.md` at the repository root records the build, axiom and replay evidence.
+The preprint is [`preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/`](../../preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/). `VERIFY-140.md` at the repository root records the build, axiom and replay evidence (Part I) and this revision (Part II).

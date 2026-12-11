@@ -1,8 +1,9 @@
-# Erdős–Gyárfás in diameter four with one or two exceptional degrees: the radius-three theorem in Lean and a reduction to finitely many orders
+# Erdős–Gyárfás in diameter four with one or two exceptional degrees: the radius-three theorem and order bounds in Lean, and a reduction to finitely many enumerated cases
 
 [`paper.tex`](paper.tex) and [`paper.pdf`](paper.pdf) record the results of pull request
 #140 (`research/eg-diameter-four-hubs/`) at the scope at which Lean establishes them. The
-verification receipt is [`VERIFY-140.md`](../../VERIFY-140.md) at the repository root.
+verification receipt is [`VERIFY-140.md`](../../VERIFY-140.md) at the repository root (Part I:
+the first version; Part II: this revision).
 
 ## The dossier's claims
 
@@ -29,21 +30,38 @@ The scope document is
 - **Order bounds and parity.** A hub of eccentricity four forces order at most 46. In T the
   order is at most 48 and even. In M it is at most 49 and odd.
 - **Adjacent hubs in T.** Deleting the edge between the two hubs leaves a cubic graph.
-- **The reduction.** S, T and M each follow from two inputs. One is Theorem 5.1 of
-  Ducoffe–Dumitru (arXiv:2609.28594v1), parts (1) and (3). The other is a finite gap
-  proposition:
-  - `SingleHubGap`: a hub of eccentricity four at orders 41–46;
-  - `TwoDegreeFourGap`: two nonadjacent hubs at orders 42, 44, 46, 48;
-  - `MixedHubGap`: orders 41, 43, 45, 47, 49.
+- **The rooted deficit identity** (`deficit_identity`). Take a root x. Suppose every vertex is
+  within distance four of x, the vertices within distance two of x are cubic, and those at
+  distance three have degree at least three. Then
+  `n + 7 horiz₁ + 3 horiz₂ + horiz₃ + 10 b₂ + 4 b₃ + b₄ = 46 + t`. Lean derives the layer
+  equations from the graph. Here `horizᵢ` is twice the number of edges inside layer i.
+- **The dossier's written gap proofs.** In diameter at most four:
+  - S with no C4 and no C8: the hub has eccentricity four and the order is at most 44
+    (`card_le_44_of_single_hub`, from `SingleHubFar.card_le_44`; this covers orders 45 and 46);
+  - T with nonadjacent hubs, no C4 and no C8: the order is at most 44
+    (`card_le_44_of_two_degree_four`; orders 46 and 48);
+  - M with no C8: the order is at most 45 (`card_le_45_of_mixed`; orders 47 and 49);
+  - with no cycle hypothesis at all, T never has order 48 and M never has order 49
+    (`false_of_top_order`).
+- **The reduction.** S, T and M each follow from two inputs that Lean does not prove:
+  - Theorem 5.1 of Ducoffe–Dumitru (arXiv:2609.28594v1), parts (1) and (3). Only its
+    restrictions to the three profiles are used: `SingleHubSmall`, `TwoDegreeFourSmall`,
+    `TwoDegreeFourAdjacent` and `MixedHubSmall`. Lean proves each of them from Theorem 5.1.
+  - One residual proposition per claim, the part the dossier settles only by enumeration:
+    - `SingleHubResidualGap`: a hub of eccentricity four at orders 41–44;
+    - `TwoDegreeFourResidualGap`: two nonadjacent hubs at orders 42 and 44;
+    - `MixedHubResidualGap`: orders 41, 43 and 45.
 
-  The Lean theorems are `singleHubTheorem_of`, `twoDegreeFourTheorem_of` and
-  `mixedHubTheorem_of`.
+  The Lean theorems are `singleHubTheorem_of_residual`, `twoDegreeFourTheorem_of_residual` and
+  `mixedHubTheorem_of_residual`, which use Theorem 5.1. The `*_of_small_residual` forms use
+  only the restrictions. The first version's `singleHubTheorem_of`, `twoDegreeFourTheorem_of`
+  and `mixedHubTheorem_of` are still proved, with unchanged statements.
 
 The claims themselves are stated exactly in Lean (`SingleHubTheorem`, `TwoDegreeFourTheorem`,
 `MixedHubTheorem`) but are **not proved there**. Lean uses two inputs it does not prove:
 - Theorem 5.1 is an external computer verification and enters only as a hypothesis.
-- The gap cases are settled in the dossier by written proofs and exact C++17 enumerations.
-  These are replayed (`replay.sh`), not formalized.
+- The dossier settles the residual cases by exact C++17 enumerations. These are replayed
+  (`replay.sh`), not formalized.
 
 The Lean proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. They have
 no `sorry`, no `admit` and no `native_decide`. The repository's CI builds them through
