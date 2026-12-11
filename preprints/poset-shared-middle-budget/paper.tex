@@ -10,7 +10,7 @@
 \hypersetup{
   pdftitle={A Shared Middle-Anchor Budget for Linear Extensions of Posets of Bounded Range},
   pdfauthor={Derek Blair},
-  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality, and of the Kahn-Saks inequality from the Alexandrov-Fenchel inequality for two strongly isomorphic polytopes; conditional margin}
+  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality, of the Kahn-Saks inequality from the Alexandrov-Fenchel inequality for two strongly isomorphic polytopes, and of the Brunn-Minkowski inequality and Minkowski's quadratic inequality; conditional margin}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -71,12 +71,15 @@ geometry. We also formalize the proof of Kahn and Saks, which derives their
 inequality from the Alexandrov--Fenchel inequality through the volumes of
 slices of the order polytope. Applied to slices near the two ends, it needs
 that inequality only for two strongly isomorphic polytopes with nonempty
-interior, and does not need Minkowski's theorem on mixed volumes. Substituted
-into the argument, our
+interior, and does not need Minkowski's theorem on mixed volumes. We prove
+the Brunn--Minkowski inequality, by Ball's proof, and from it the first and
+last of the inequalities that this case asserts, which are cases of Minkowski's
+quadratic inequality; in dimension at most~$3$ there are no others.
+Substituted into the argument, our
 bounds give $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when
-$D\ge 4$. Lean proves this bound only \emph{conditionally}, from this case of
-the Alexandrov--Fenchel inequality, which is not formalized. We do not
-claim a formal proof of the bound.
+$D\ge 4$. Lean proves this bound only \emph{conditionally}, from the other
+inequalities of this case of the Alexandrov--Fenchel inequality, which are not
+formalized. We do not claim a formal proof of the bound.
 We also observe that Lemma~2.2 of Brightwell, Felsner and Trotter is false as
 printed, and prove its comparison of heights for finitely supported sequences
 when two of its conditions are required in the stronger form in which they hold
@@ -155,6 +158,13 @@ lies in it.
   this case of the Alexandrov--Fenchel inequality, and so from Minkowski's
   theorem on mixed volumes and the Alexandrov--Fenchel inequality for two
   convex bodies (Corollary~\ref{cor:af}).
+\item \textbf{The first and last indices} (Theorems~\ref{thm:bm}
+  and~\ref{thm:mq}). The Brunn--Minkowski inequality~\cite[Theorem~5.2]{Ball}
+  implies the inequalities of this case of the Alexandrov--Fenchel inequality
+  for the first and last indices, which are cases of Minkowski's quadratic
+  inequality. So the margin follows from its inequalities for the other
+  indices (Corollary~\ref{cor:afinner}), of which there are none in dimension
+  at most~$3$.
 \end{itemize}
 
 \paragraph{What Lean proves.}
@@ -188,7 +198,11 @@ with nonempty interior (Definition~\ref{def:afsi}), so
 it. Lean also derives Definition~\ref{def:afsi} from Minkowski's theorem and the
 Alexandrov--Fenchel inequality for two convex bodies
 (Definition~\ref{def:af}), so \lean{headline\_of\_alexandrovFenchel} gives the
-margin from these. They are classical theorems, but the version of
+margin from these. The twelfth proves the Brunn--Minkowski inequality and the
+inequalities of Definition~\ref{def:afsi} for $j=1$ and $j=m-1$, so
+\lean{headline\_of\_alexandrovFenchelStronglyIsomorphicInner} gives the margin
+from its inequalities for $2\le j\le m-2$ (Definition~\ref{def:afsiinner}).
+These are classical theorems, but the version of
 Mathlib used here has neither mixed volumes nor the Alexandrov--Fenchel
 inequality, so \lean{Headline}, the margin itself, is \emph{not} formally
 proved. All proofs
@@ -1547,8 +1561,243 @@ Handel~\cite[Theorem~5.2]{SvH19} give another proof for simple strongly
 isomorphic polytopes. We know of no proof of the Kahn--Saks inequality that
 avoids the Alexandrov--Fenchel inequality: it ``does not have a combinatorial
 atlas proof''~\cite[\S7.2]{CP}, and ``no other method appears as of yet to be
-able to recover the Kahn-Saks inequality''~\cite[\S1]{vHYZ}. A formal proof of
-Definition~\ref{def:afsi} would give a formal proof of the margin.
+able to recover the Kahn-Saks inequality''~\cite[\S1]{vHYZ}.
+Section~\ref{sec:bm} proves the Brunn--Minkowski inequality and the cases $j=1$
+and $j=m-1$ of Definition~\ref{def:afsi}. A formal proof of its other cases
+would give a formal proof of the margin.
+\end{remark}
+
+\section{The Brunn--Minkowski inequality and the first and last indices}\label{sec:bm}
+
+This section proves the inequalities of Definition~\ref{def:afsi} for $j=1$
+and $j=m-1$, for any two convex bodies with nonempty interior. They are cases
+of Minkowski's quadratic inequality~\cite[\S14]{SvH}, and they follow from the
+Brunn--Minkowski inequality, as Chan and Pak derive the case $m=2$ in their
+proof of Lemma~6.17~\cite[\S6.5]{CP}. The Brunn--Minkowski inequality is proved
+here by Ball's proof~\cite[Lecture~5]{Ball}: the one-dimensional
+Brunn--Minkowski and Pr\'ekopa--Leindler inequalities, then induction on the
+dimension. So Definition~\ref{def:afsi} reduces to its inequalities for
+$2\le j\le m-2$, of which there are none when $m\le3$. Shenfeld and van Handel
+write that the cases $n=2,3$ of the Alexandrov--Fenchel inequality ``can be
+derived from the Brunn-Minkowski inequality, as was already shown by Minkowski
+himself [\dots]. However, this approach only yields special cases of
+Theorem~1.1 in higher dimension''~\cite[\S1]{SvH19}; their Theorem~1.1 is the
+Alexandrov--Fenchel inequality. Below, $\mathrm{vol}^*$ is Lebesgue outer
+measure, and integrals of functions with values in $[0,\infty]$ are Lebesgue
+integrals.
+
+\begin{lemma}[{\cite[proof of Theorem~5.4]{Ball}}; Lean
+  \lean{brunnMinkowski\_line}]\label{lem:bm1}
+Let $S,T\subseteq\mathbb{R}$ be nonempty and measurable, let
+$0\le\theta\le1$, and let $U$ contain $(1-\theta)x+\theta y$ for all $x\in S$
+and $y\in T$. Then
+$\mathrm{vol}^*(U)\ge(1-\theta)\,\mathrm{vol}(S)+\theta\,\mathrm{vol}(T)$.
+\end{lemma}
+
+\begin{proof}
+Let $S$ and $T$ first be compact, with $p=\max S$ and $q=\min T$. The sets
+$X=(1-\theta)S+\theta q$ and $Y=(1-\theta)p+\theta T$ lie in $U$. Every point
+of $X$ is at most $(1-\theta)p+\theta q$ and every point of $Y$ is at least
+this number, so $X\cap Y$ has at most one point, and
+$\mathrm{vol}^*(U)\ge\mathrm{vol}(X)+\mathrm{vol}(Y)
+=(1-\theta)\,\mathrm{vol}(S)+\theta\,\mathrm{vol}(T)$ (Lean
+\lean{brunnMinkowski\_line\_of\_isCompact}). In general, $\mathrm{vol}(S)$ and
+$\mathrm{vol}(T)$ are the suprema of the volumes of their compact subsets, which
+may be taken nonempty by adding a point, and the compact case applies to each
+pair of such subsets.
+\end{proof}
+
+\begin{lemma}[{\cite[Theorem~5.4]{Ball}} for $n=1$; Lean
+  \lean{prekopaLeindler\_line}]\label{lem:pl1}
+Let $f,g,h:\mathbb{R}\to[0,\infty]$ be measurable, with $f$ and $g$ bounded, and
+let $0<\theta<1$. If $h((1-\theta)x+\theta y)\ge f(x)^{1-\theta}g(y)^\theta$
+for all $x,y\in\mathbb{R}$, then
+\[
+  \int h\ \ge\ \Bigl(\int f\Bigr)^{1-\theta}\Bigl(\int g\Bigr)^{\theta}.
+\]
+\end{lemma}
+
+\begin{proof}
+This is Ball's proof. If $\sup f=0$ or $\sup g=0$, the right-hand side is $0$.
+Otherwise, dividing $f$, $g$ and $h$ by $\sup f$, $\sup g$ and
+$(\sup f)^{1-\theta}(\sup g)^\theta$, we may assume that $\sup f=\sup g=1$.
+Then $\int h\ge(1-\theta)\int f+\theta\int g$ (Lean
+\lean{prekopaLeindler\_line\_normalized}), and the inequality of the weighted
+arithmetic and geometric means gives the claim. To see this, let $0<t<1$. The
+sets $\{f>t\}$ and $\{g>t\}$ are nonempty, and if $f(x)>t$ and $g(y)>t$, then
+$h((1-\theta)x+\theta y)>t$. So, by Lemma~\ref{lem:bm1},
+\[
+  \mathrm{vol}\{h>t\}\ge(1-\theta)\,\mathrm{vol}\{f>t\}+\theta\,\mathrm{vol}\{g>t\}.
+\]
+For $t\ge1$ the sets $\{f>t\}$ and $\{g>t\}$ are empty. Integrating over
+$t>0$ with the layer-cake formula
+$\int f=\int_0^\infty\mathrm{vol}\{f>t\}\,dt$, for $f$, $g$ and $\min(h,1)$,
+gives $\int h\ge\int\min(h,1)\ge(1-\theta)\int f+\theta\int g$.
+\end{proof}
+
+\begin{theorem}[Brunn--Minkowski {\cite[Theorem~5.2, (5.1)]{Ball}}; Lean
+  \lean{brunnMinkowski}]\label{thm:bm}
+Let $A,B\subseteq\mathbb{R}^m$ be compact and $0<\theta<1$.
+\begin{enumerate}
+\item[(a)] If $C$ is measurable and contains $(1-\theta)A+\theta B$, then
+  $\mathrm{vol}(C)\ge\mathrm{vol}(A)^{1-\theta}\,\mathrm{vol}(B)^\theta$.
+\item[(b)] If $m\ge1$ and $A$ and $B$ are nonempty, then
+  \[
+    \mathrm{vol}\bigl((1-\theta)A+\theta B\bigr)^{1/m}\ge
+    (1-\theta)\,\mathrm{vol}(A)^{1/m}+\theta\,\mathrm{vol}(B)^{1/m}
+  \]
+  and $\mathrm{vol}(A+B)^{1/m}\ge\mathrm{vol}(A)^{1/m}+\mathrm{vol}(B)^{1/m}$.
+  In particular, $\sqrt{\mathrm{area}(A+B)}\ge\sqrt{\mathrm{area}(A)}
+  +\sqrt{\mathrm{area}(B)}$ for nonempty compact $A,B\subseteq\mathbb{R}^2$,
+  among them all convex polygons~\cite[Theorem~6.16]{CP}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) is (5.1) of~\cite{Ball} (Lean \lean{brunnMinkowski\_mul}), proved as there
+by induction on $m$. In $\mathbb{R}^0$, a single point of volume $1$, the
+right-hand side is $0$ if $A$ or $B$ is empty, and otherwise $C$ is the whole
+space. For the inductive step write the points of $\mathbb{R}^{m+1}$ as
+$(r,x)$ with $r\in\mathbb{R}$ and $x\in\mathbb{R}^m$, and let
+$A_r=\{x:(r,x)\in A\}$, and similarly $B_r$ and $C_r$. If $s=(1-\theta)r+\theta t$,
+then $C_s$ contains $(1-\theta)A_r+\theta B_t$; the slices $A_r$ and $B_t$
+are compact and $C_s$ is measurable, so
+$\mathrm{vol}(C_s)\ge\mathrm{vol}(A_r)^{1-\theta}\mathrm{vol}(B_t)^\theta$ by
+induction. The functions $f(r)=\mathrm{vol}(A_r)$, $g(t)=\mathrm{vol}(B_t)$ and
+$h(s)=\mathrm{vol}(C_s)$ are measurable, and $f$ and $g$ are bounded, since the
+slices of $A$ lie in the compact projection of $A$ to $\mathbb{R}^m$, and
+similarly for $B$. By Lemma~\ref{lem:pl1} and Fubini's theorem,
+$\mathrm{vol}(C)=\int h\ge(\int f)^{1-\theta}(\int g)^\theta
+=\mathrm{vol}(A)^{1-\theta}\mathrm{vol}(B)^\theta$.
+
+(b) If $\mathrm{vol}(A)=0$, take $a\in A$: the set $(1-\theta)A+\theta B$
+contains $(1-\theta)a+\theta B$, a translate of $\theta B$, of volume
+$\theta^m\mathrm{vol}(B)$, and the first inequality follows; similarly if
+$\mathrm{vol}(B)=0$. Otherwise let $\alpha=\mathrm{vol}(A)^{1/m}$ and
+$\beta=\mathrm{vol}(B)^{1/m}$, which are positive and finite,
+$\kappa=(1-\theta)\alpha+\theta\beta$ and $\mu=\theta\beta/\kappa\in(0,1)$.
+Then $(1-\theta)A+\theta B=\kappa\bigl((1-\mu)\alpha^{-1}A+\mu\beta^{-1}B\bigr)$,
+and (a), applied to $\alpha^{-1}A$ and $\beta^{-1}B$, which have volume $1$,
+gives $\mathrm{vol}((1-\theta)A+\theta B)\ge\kappa^m$. The second inequality
+is the first for $\theta=1/2$, since $A+B=2(\frac12A+\frac12B)$ (Lean
+\lean{brunnMinkowski\_add}), and the third is the second for $m=2$ (Lean
+\lean{brunnMinkowski\_plane}).
+\end{proof}
+
+\begin{lemma}[Lean \lean{binomPoly\_mul\_le\_sq}]\label{lem:quadpoly}
+Let $m\ge2$, and let $V_0,\dots,V_m$ be reals such that
+$P(t)=\sum_{j=0}^m\binom mjt^jV_j$ is positive for $t>0$ and $P^{1/m}$ is
+concave on $(0,\infty)$. Then $V_0V_2\le V_1^2$.
+\end{lemma}
+
+\begin{proof}
+We use one observation (Lean \lean{nonneg\_of\_binomPoly\_nonneg}): if
+$k\le m$, $W_j=0$ for $j<k$, and $\sum_j\binom mjt^jW_j\ge0$ for
+$0<t<\varepsilon$, then $W_k\ge0$, since dividing by $t^k$ and letting
+$t\to0^+$ gives $\binom mkW_k\ge0$.
+
+Letting $t\to0^+$ gives $V_0=P(0)\ge0$. If $V_0=0$, there is nothing to prove.
+Otherwise let $\alpha=V_0^{1/m}>0$ and $\varphi=P^{1/m}$, which is continuous on
+$[0,\infty)$ with $\varphi(0)=\alpha$. For $0<s<t<u$ concavity gives
+$\varphi(t)\ge\frac{u-t}{u-s}\varphi(s)+\frac{t-s}{u-s}\varphi(u)$, and letting
+$s\to0^+$,
+\[
+  \varphi(t)\ge(1-t/u)\,\alpha+(t/u)\,\varphi(u)\qquad(0<t<u).
+\]
+Fix $u>0$ and let $c=(\varphi(u)-\alpha)/u$. For $0<t<u$ this says that
+$0<\alpha+ct\le\varphi(t)$, so $(\alpha+ct)^m\le P(t)$. The coefficients of
+$P(t)-(\alpha+ct)^m=\sum_j\binom mjt^j(V_j-\alpha^{m-j}c^j)$ vanish at $j=0$,
+so the observation with $k=1$ gives $V_1\ge\alpha^{m-1}c$, that is,
+$c\le\gamma:=V_1/\alpha^{m-1}$. Hence $\varphi(u)=\alpha+cu\le\alpha+\gamma u$
+and $P(u)\le(\alpha+\gamma u)^m$, for every $u>0$. The coefficients of
+$(\alpha+\gamma u)^m-P(u)=\sum_j\binom mju^j(\alpha^{m-j}\gamma^j-V_j)$ vanish
+at $j=0$ and $j=1$, so the observation with $k=2$ gives
+$V_2\le\alpha^{m-2}\gamma^2$. Multiplying by $V_0=\alpha^m$ gives
+$V_0V_2\le\alpha^{2m-2}\gamma^2=V_1^2$.
+\end{proof}
+
+\begin{theorem}[Minkowski's quadratic inequality; Lean
+  \lean{minkowskiQuadratic}]\label{thm:mq}
+Let $m\ge2$, let $K,L\subseteq\mathbb{R}^m$ be convex bodies, and let
+$V_0,\dots,V_m$ be reals such that
+$\mathrm{vol}(aK+bL)=\sum_{j=0}^m\binom mja^{m-j}b^jV_j$ for all $a,b>0$.
+If $K$ has nonempty interior, then $V_0V_2\le V_1^2$. If $L$ has nonempty
+interior, then $V_{m-2}V_m\le V_{m-1}^2$. So if both have nonempty interior
+and $m\le3$, then $V_{j-1}V_{j+1}\le V_j^2$ for $1\le j\le m-1$.
+\end{theorem}
+
+With $V_j=V(K[m-j],L[j])$ as in Section~\ref{sec:af}, the first inequality is
+$V(K,L,K[m-2])^2\ge V(K,K,K[m-2])\,V(L,L,K[m-2])$, the case $M=K$ of
+Minkowski's quadratic inequality $V(K,L,M[m-2])^2\ge
+V(K,K,M[m-2])\,V(L,L,M[m-2])$, and the second is the case $M=L$. For $m=2$
+the first is~\cite[(6.15)]{CP}, which Chan and Pak obtain by subtracting
+$\bigl(\sqrt{\mathrm{area}(\lambda A)}+\sqrt{\mathrm{area}(\mu B)}\bigr)^2$
+from $\mathrm{area}(\lambda A+\mu B)$ and applying their Theorem~6.16. For
+every $m\ge2$, the proof below replaces this subtraction by a comparison of
+low-order coefficients. As in Section~\ref{sec:af}, Lean states the
+identity as $\mathrm{vol}(aK+bL)=\max\bigl(0,\sum_j\binom mja^{m-j}b^jV_j\bigr)$,
+which the identity displayed implies.
+
+\begin{proof}
+Let $K$ have nonempty interior, and let $P(t)=\sum_j\binom mjt^jV_j$, so that
+$\mathrm{vol}(K+tL)=P(t)$ for $t>0$. Then $P(t)>0$, since $K+tL$ contains a
+translate of $K$ (Lean \lean{volume\_smul\_add\_smul\_pos}). For $s,u>0$ and
+$0<\theta<1$, the convexity of $K$ and $L$ gives
+\[
+  (1-\theta)(K+sL)+\theta(K+uL)=K+\bigl((1-\theta)s+\theta u\bigr)L,
+\]
+and $K+sL$ and $K+uL$ are nonempty and compact. So, by
+Theorem~\ref{thm:bm}(b), $P^{1/m}$ is concave on $(0,\infty)$, and
+Lemma~\ref{lem:quadpoly} gives $V_0V_2\le V_1^2$. If $L$ has nonempty interior,
+apply this to $L$, $K$ and the reals $V_m,\dots,V_0$, since
+$\mathrm{vol}(aL+bK)=\sum_j\binom mja^{m-j}b^jV_{m-j}$ (Lean
+\lean{minkowskiQuadratic\_symm}). If $m\le3$, every $j$ with $1\le j\le m-1$ is
+$1$ or $m-1$ (Lean \lean{mul\_le\_sq\_of\_first\_or\_last},
+\lean{mul\_le\_sq\_of\_le\_three}).
+\end{proof}
+
+\begin{definition}[Lean
+  \lean{AlexandrovFenchelStronglyIsomorphicInner}]\label{def:afsiinner}
+Definition~\ref{def:afsi} for the indices $2\le j\le m-2$: let $m\ge1$, and
+let $K,L\subseteq\mathbb{R}^m$ be strongly isomorphic polytopes with nonempty
+interior. If $V_0,\dots,V_m$ are reals such that
+$\mathrm{vol}(aK+bL)=\sum_{j=0}^m\binom mja^{m-j}b^jV_j$ for all $a,b>0$,
+then $V_{j-1}V_{j+1}\le V_j^2$ for $2\le j\le m-2$.
+\end{definition}
+
+\begin{corollary}[Lean
+  \lean{headline\_of\_alexandrovFenchelStronglyIsomorphicInner}]\label{cor:afinner}
+Definitions~\ref{def:afsi} and~\ref{def:afsiinner} are equivalent. So, if
+Definition~\ref{def:afsiinner} holds, then for $D\ge4$ every finite non-chain
+poset of range at most $D$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+Definition~\ref{def:afsi} contains Definition~\ref{def:afsiinner}. Conversely, polytopes are
+convex bodies, and Theorem~\ref{thm:mq} gives the indices $j=1$ and $j=m-1$
+(Lean \lean{alexandrovFenchelStronglyIsomorphic\_of\_inner}). The margin then
+follows from Corollary~\ref{cor:af}.
+\end{proof}
+
+\begin{remark}\label{rem:gap3}
+Definition~\ref{def:afsiinner} asserts strictly less than
+Definition~\ref{def:afsi}: it consists of some of its inequalities, and it
+asserts nothing when $m\le3$, while for $m=2,3$ Definition~\ref{def:afsi}
+asserts that $V_0V_2\le V_1^2$ and $V_{m-2}V_m\le V_{m-1}^2$. Both are classical theorems,
+so this compares what they assert, not whether one could fail while the other
+holds. For $m\ge4$, Definition~\ref{def:afsiinner} asks for
+\[
+  V(K[m-j],L[j])^2\ge V(K[m-j+1],L[j-1])\,V(K[m-j-1],L[j+1])
+  \qquad(2\le j\le m-2),
+\]
+the Alexandrov--Fenchel inequality with $A=K$, $B=L$, and as the remaining
+$m-2$ bodies $m-j-1\ge1$ copies of $K$ and $j-1\ge1$ copies of $L$. The argument of
+this section does not reach these inequalities. In the proof of Chan and
+Pak~\cite[\S6.5]{CP} they come from the induction on the dimension in
+Theorem~6.15, through the hyperbolicity of the mixed volume matrices of simple
+strongly isomorphic polytopes, starting from Lemma~6.17. That needs the mixed
+volumes of polytopes and the steps listed in Remark~\ref{rem:gap2}, other than
+the Brunn--Minkowski inequality, which Theorem~\ref{thm:bm} proves.
 \end{remark}
 
 \section{The Lean formalization}\label{sec:lean}
@@ -1720,6 +1969,37 @@ Corollary~\ref{cor:af} & \lean{headline\_of\_alexandrovFenchelStronglyIsomorphic
 \end{tabular}
 \end{table}
 
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
+Lemma~\ref{lem:bm1} & \lean{brunnMinkowski\_line\_of\_isCompact},
+  \lean{brunnMinkowski\_line} (\lean{ACPP.PrekopaLeindler})\\
+Lemma~\ref{lem:pl1} & \lean{lintegral\_eq\_lintegral\_volume\_lt},
+  \lean{prekopaLeindler\_line\_normalized}, \lean{prekopaLeindler\_line}
+  (\lean{ACPP.PrekopaLeindler})\\
+Theorem~\ref{thm:bm} & \lean{brunnMinkowski\_mul}, \lean{brunnMinkowski},
+  \lean{brunnMinkowski\_add}, \lean{brunnMinkowski\_plane}
+  (\lean{ACPP.BrunnMinkowski})\\
+Lemma~\ref{lem:quadpoly} & \lean{binomPoly},
+  \lean{nonneg\_of\_binomPoly\_nonneg}, \lean{binomPoly\_mul\_le\_sq}
+  (\lean{ACPP.MinkowskiQuadratic})\\
+Theorem~\ref{thm:mq} & \lean{minkowskiQuadratic},
+  \lean{minkowskiQuadratic\_symm}, \lean{mul\_le\_sq\_of\_first\_or\_last},
+  \lean{mul\_le\_sq\_of\_le\_three} (\lean{ACPP.MinkowskiQuadratic})\\
+Definition~\ref{def:afsiinner}; Corollary~\ref{cor:afinner} &
+  \lean{AlexandrovFenchelStronglyIsomorphicInner},
+  \lean{AlexandrovFenchelStronglyIsomorphic.inner},
+  \lean{alexandrovFenchelStronglyIsomorphic\_of\_inner}
+  (\lean{ACPP.MinkowskiQuadratic});
+  \lean{headline\_of\_alexandrovFenchelStronglyIsomorphicInner} (\lean{Main})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{sloppypar}
 The theorem \lean{components} bundles the four statements that are proved
 outright, namely \lean{SharedMiddleBound}, \lean{MarkedPathBound},
@@ -1749,9 +2029,12 @@ Lean proves each of them in general.
 
 \begin{itemize}
 \item The margin $\delta(P)>\cz+1/(12F(D))$ is not formally proved. It is
-  proved conditionally on Definition~\ref{def:afsi} (Corollary~\ref{cor:af}),
-  the Alexandrov--Fenchel inequality for two strongly isomorphic polytopes with
-  nonempty interior, which is not formalized. Lean derives
+  proved conditionally on Definition~\ref{def:afsiinner}
+  (Corollary~\ref{cor:afinner}), the Alexandrov--Fenchel inequality for two
+  strongly isomorphic polytopes with nonempty interior for the indices
+  $2\le j\le m-2$, which is not formalized. Its cases $j=1$ and $j=m-1$ are
+  proved (Theorem~\ref{thm:mq}), so this is equivalent to
+  Definition~\ref{def:afsi}. Lean derives
   Definition~\ref{def:afsi} from Definition~\ref{def:af}, Minkowski's theorem on
   mixed volumes and the Alexandrov--Fenchel inequality for two convex bodies,
   which are not formalized either. Definition~\ref{def:af} is
@@ -1760,7 +2043,12 @@ Lean proves each of them in general.
   from~\cite[Theorem~6.2]{CP}, with polytopes and faces as
   in~\cite[\S2.1.1]{SvH}, strong isomorphism as in~\cite[\S5]{SvH19}
   and~\cite[\S6.2]{CP}, and the dimension of a set as in~\cite[\S4]{vHYZ}.
-  Section~\ref{sec:af} follows the account of the proof of Kahn
+  Definition~\ref{def:afsiinner} restricts Definition~\ref{def:afsi} to the
+  indices $2\le j\le m-2$. Theorem~\ref{thm:bm} and Lemmas~\ref{lem:bm1}
+  and~\ref{lem:pl1} are transcribed from~\cite[Lecture~5]{Ball}, and the case
+  of the plane from~\cite[Theorem~6.16]{CP}; Lemma~\ref{lem:pl1} assumes $f$
+  and $g$ bounded, the case to which Ball reduces, and that reduction is not
+  formalized. Section~\ref{sec:af} follows the account of the proof of Kahn
   and Saks in~\cite[\S3.1]{vHYZ}. The Kahn--Saks inequality is transcribed
   from~\cite[Theorem~2.4]{FT}; neither was compared with~\cite{KS}. Input~1 of Definition~\ref{def:inputs}, now proved from it
   (Theorem~\ref{thm:kl}), is transcribed from~\cite{ACPP} and was not compared
@@ -1825,6 +2113,11 @@ arXiv:2203.01533v1 [math.CO], March 3, 2022.
 Y.~Shenfeld and R.~van Handel,
 \emph{The extremals of the Alexandrov--Fenchel inequality for convex polytopes},
 Acta Math. \textbf{231} (2023), 89--204; arXiv:2011.04059v2.
+
+\bibitem{Ball}
+K.~Ball,
+\emph{An elementary introduction to modern convex geometry},
+in: Flavors of Geometry, MSRI Publications \textbf{31} (1997), 1--58.
 
 \bibitem{SvH19}
 Y.~Shenfeld and R.~van Handel,
