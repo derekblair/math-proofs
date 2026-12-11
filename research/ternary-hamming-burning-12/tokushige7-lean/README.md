@@ -169,12 +169,12 @@ blocks:
 | total | 379,559 |
 
 The search found no certificate of either kind for the 2,444 residual profiles. Lean does not
-check that: it proves only that every other normal-form profile has one. Direct counts outside
-Lean:
-- No residual profile has an accepted shape (also checked in the kernel by the statement probes of
-  `VERIFY-296.md` §14). They have 62 distinct shapes, all with 6 to 9 parts.
+check that: it proves only that every other normal-form profile has one.
+- The residual profiles have 62 distinct shapes, all with 6 to 9 parts, and none of them is
+  accepted. The statement probes of `VERIFY-296.md` §14 check this in the kernel.
 - Under the 18 symmetries of step 2 they form 1,938 orbits. These orbits contain 34,326 of the
-  5,852,925 profiles. Every profile outside them is covered by `statement7_of_not_residual`.
+  5,852,925 profiles (a count made outside Lean). Every profile outside them is covered by
+  `statement7_of_not_residual`.
 
 **Generated modules** (`generate_tokushige7_walk.py`):
 
