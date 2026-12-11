@@ -82,56 +82,18 @@ variable (H : Hyp G h)
 include H
 
 /-- The degree sum: every vertex but the hub is cubic. -/
-theorem sum_degree : ∑ v, G.degree v = 3 * (Fintype.card V - 1) + G.degree h := by
-  classical
-  rw [← add_sum_erase _ _ (mem_univ h),
-    sum_congr rfl fun v hv => H.cubic v (ne_of_mem_erase hv), sum_const,
-    card_erase_of_mem (mem_univ h), card_univ, smul_eq_mul]
-  omega
+theorem sum_degree : ∑ v, G.degree v = 3 * (Fintype.card V - 1) + G.degree h :=
+  H.toCore.sum_degree
 
 /-- **Parity.** `3 (n - 1) + D` is even. -/
-theorem even_hub_degree : Even (3 * (Fintype.card V - 1) + G.degree h) := by
-  rw [← H.sum_degree]
-  exact even_sum_degree
+theorem even_hub_degree : Even (3 * (Fintype.card V - 1) + G.degree h) :=
+  H.toCore.even_hub_degree
 
 /-- **The hub's degree is at most `(n - 1) / 2`.** Each neighbour `u` of the hub has a neighbour
 outside the closed neighbourhood of the hub (two neighbours of `u` adjacent to the hub close a
 `C₄`), and no two neighbours of the hub share it (another `C₄`). -/
-theorem one_add_two_mul_le : 1 + 2 * G.degree h ≤ Fintype.card V := by
-  classical
-  have key : ∀ u ∈ G.neighborFinset h, ∃ w, G.Adj u w ∧ w ≠ h ∧ ¬G.Adj h w := by
-    intro u hu
-    rw [mem_neighborFinset] at hu
-    obtain ⟨a, b, hab, hah, hbh, hua, hub, -⟩ := exists_other_nbrs (H.cubic u hu.ne.symm) hu.symm
-    by_cases ha : G.Adj h a
-    · refine ⟨b, hub, hbh, fun hb => H.no4 ?_⟩
-      exact hasCycleOfLength_four ha hua.symm hub hb.symm hu.ne hab
-    · exact ⟨a, hua, hah, ha⟩
-  have : Nonempty V := ⟨h⟩
-  choose! φ hφ using key
-  have hinj : Set.InjOn φ (G.neighborFinset h) := by
-    intro u hu u' hu' e
-    by_contra hne
-    obtain ⟨a, ne, -⟩ := hφ u hu
-    obtain ⟨a', -, -⟩ := hφ u' hu'
-    rw [Finset.mem_coe, mem_neighborFinset] at hu hu'
-    rw [← e] at a'
-    exact H.no4 (hasCycleOfLength_four hu a a'.symm hu'.symm (Ne.symm ne) hne)
-  have hdisj : Disjoint (insert h (G.neighborFinset h)) ((G.neighborFinset h).image φ) := by
-    rw [Finset.disjoint_left]
-    intro v hv hv'
-    obtain ⟨u, hu, rfl⟩ := mem_image.mp hv'
-    obtain ⟨-, hne, hna⟩ := hφ u hu
-    rcases mem_insert.mp hv with e | e
-    · exact hne e
-    · exact hna ((G.mem_neighborFinset _ _).mp e)
-  have c1 : #(insert h (G.neighborFinset h)) = G.degree h + 1 := by
-    rw [card_insert_of_notMem (by simp), card_neighborFinset_eq_degree]
-  have c2 : #((G.neighborFinset h).image φ) = G.degree h := by
-    rw [card_image_of_injOn hinj, card_neighborFinset_eq_degree]
-  have := card_le_univ (insert h (G.neighborFinset h) ∪ (G.neighborFinset h).image φ)
-  rw [card_union_of_disjoint hdisj, c1, c2] at this
-  omega
+theorem one_add_two_mul_le : 1 + 2 * G.degree h ≤ Fintype.card V :=
+  H.toCore.one_add_two_mul_le
 
 /-- **The tree of a far root.** At a far root `x` the vertices within distance three form the
 labelled tree, with the far neighbours of `x` at `1, 2` and the third neighbour, at distance
@@ -218,15 +180,8 @@ theorem false_of_chart_labels {n : ℕ} (hn : Fintype.card V = n) (g : ℕ → V
     (hE : ∀ e ∈ E, G.Adj (g e.1) (g e.2))
     (hCl : ∀ i ∈ cl, ∀ w, G.Adj (g i) w → ∃ j, ((i, j) ∈ E ∨ (j, i) ∈ E) ∧ w = g j)
     (hfar : ∀ i < n, i ∉ cl → 4 ≤ G.dist (g 0) (g i)) {p : ℕ} (hp : p < n) (hgp : g p = h)
-    (href : Completion.Refuted n [(p, G.degree h)] (Completion.init n E cl p p)) : False := by
-  have hb := Completion.bijective_of_labelling g hErange hCl hfar (by omega) H.diam hn
-  refine Completion.false_of_labelling g hErange hE hCl hfar (by omega) hn hp hp
-    G.irrefl (fun i hi => ?_) H.no4 H.no8 H.diam href
-  rw [Completion.degOf_one]
-  split_ifs with hip
-  · rw [hip, hgp]
-  · exact H.cubic _ fun e =>
-      hip (congrArg Fin.val (hb.1 (a₁ := ⟨i, hi⟩) (a₂ := ⟨p, hp⟩) (e.trans hgp.symm)))
+    (href : Completion.Refuted n [(p, G.degree h)] (Completion.init n E cl p p)) : False :=
+  H.toCore.false_of_chart_labels hn g hErange hE hCl hfar hp hgp href
 
 end Hyp
 

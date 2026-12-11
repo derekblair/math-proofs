@@ -1,4 +1,5 @@
 import MathProofs.ErdosGyarfas.DiameterFour.Rooted
+import MathProofs.ErdosGyarfas.DiameterFour.SingleHubCore
 
 /-!
 # Single hub of eccentricity four: orders 45 and 46 (PR #140, `single-hub/PROOF.md`)
@@ -59,29 +60,25 @@ structure Hyp (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (h : V) : Pro
 
 variable [Fintype V] [DecidableRel G.Adj] {h : V}
 
+/-- The order-free hypotheses of `Hyp`. -/
+def Hyp.toCore (H : Hyp G h) : SingleHubCore.Core G h :=
+  ⟨H.diam, H.deg, H.cubic, H.no4, H.no8⟩
+
 namespace Hyp
 
 variable (H : Hyp G h)
 include H
 
-theorem conn : G.Connected := H.diam.1
+theorem conn : G.Connected := H.toCore.conn
 
-theorem ne_of_far {x : V} (hx : G.dist h x = 4) {v : V} (hv : G.dist x v ≤ 3) : v ≠ h := by
-  rintro rfl
-  rw [SimpleGraph.dist_comm] at hv
-  omega
+theorem ne_of_far {x : V} (hx : G.dist h x = 4) {v : V} (hv : G.dist x v ≤ 3) : v ≠ h :=
+  H.toCore.ne_of_far hx hv
 
 /-- **Step 1.** The deficit count at a far root. -/
 theorem far_identity {x : V} (hx : G.dist h x = 4) :
     Fintype.card V + 7 * horiz G x 1 + 3 * horiz G x 2 + horiz G x 3 +
-        10 * surplus G x 2 + 4 * surplus G x 3 + surplus G x 4 = 46 := by
-  have hi := deficit_identity H.conn (H.diam.2 x)
-    (fun v hv => H.cubic v (H.ne_of_far hx (by omega)))
-    (fun v hv => (H.cubic v (H.ne_of_far hx (by omega))).ge)
-  have h0 : ∑ u ∈ layer G x 3, (G.degree u - 3) = 0 :=
-    sum_eq_zero fun u hu => by
-      rw [H.cubic u (H.ne_of_far hx (by rw [mem_layer.mp hu])), Nat.sub_self]
-  omega
+        10 * surplus G x 2 + 4 * surplus G x 3 + surplus G x 4 = 46 :=
+  H.toCore.far_identity hx
 
 /-- At a far root the deficits other than `horiz₃` and `b₄` vanish, and
 `horiz₃ + b₄ = 46 - n ≤ 3`. -/
