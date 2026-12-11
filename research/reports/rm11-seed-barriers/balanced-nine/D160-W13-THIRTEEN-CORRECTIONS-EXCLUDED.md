@@ -1,0 +1,25 @@
+# Thirteen corrections are excluded at half-distance 160
+
+A candidate for [Lou–Xu–Wang Open Problem 1, balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4), cannot realize the half-distance-160 endpoint with thirteen corrections. This closes that entire correction count, punctured and nonpunctured, by prior reductions and the new exact local replay below. It is **not** a proof of the open problem, nor a complete exclusion of distance 160. The eleven- and fifteen-correction cases remain. This is not verified end to end in Lean.
+
+## Reduction to a flat containing the short-side corrections
+
+The [punctured case](RANK-EIGHT-D160-W13-PUNCTURED-EXCLUDED.md) was excluded using the published classification of binary [26,8,10] codes and exact replay. The [no-nine case](RANK-EIGHT-D160-W13-NO-NINE-EXCLUDED.md) is excluded as well. The [rank restrictions](D160-W13-ONE-NINE-CUT-EXCLUDED.md) then leave only original correction ranks five and six. Choose a nine-site side in the remaining nonpunctured spectrum. It has full affine rank: [a deficient side forces the XOR into a missing cell](RANK-EIGHT-D160-W13-DEFICIENT-LINE.md), so would make the spectrum punctured.
+
+By the [local pair bound](RANK-EIGHT-D160-W13-NINE-THREE-PAIRS.md), its normal is the difference of at least three pairs of original correction points. It belongs to the translation span of their affine hull. Quotienting the original corrections by that normal therefore drops their affine rank by one, to at most five. The local nine-side signed correction table is supported on a subset of these projected points, hence inside an affine five-flat of the seven-dimensional local domain. If p is the total number of collapsed original pairs, then 3 ≤ p ≤ 6, and the occupied short-side count k satisfies k ≤ 13 − p ≤ 10. The proof below does not assume any particular correction shape or that every collapsed pair is occupied on the short side.
+
+## Exact local shelf
+
+Normalize the nine sites by an affine basis in dimension seven. The unique affine relation has size 4, 6, or 8. After a linear sign character the basis signs are positive; for each of the three relation lengths the extra sign is allowed either value. This gives six signed charts. For each chart let a be the centered ternary table of the nine-site spectrum, A its unnormalized Walsh transform, F the local signed correction table, and T its unnormalized Walsh transform. The previously audited local constraints require
+
+* T(y) in {-k, -k+2, ..., k}, with (k−T(y))/2 modulo 2 equal to b plus the linear form from the XOR of the centered support;
+* 2 A(y) − 6 T(y) in the signed palette ±{12,−4,−20,−36};
+* the palette sign phase is quadratic of rank six, with the short-side signs and opposite-side energy and mean constraints used by the existing nine-cut checker.
+
+For each two-plane E in the annihilator of a possible five-flat, and each character of E encoding the affine offset, T(y+h) equals that character at h times T(y). Try all 2,667 two-planes and all four characters. On each coset of E intersect the four displayed constraints on the common signed T value. Check the exact Parseval budget on the 32 coset representatives, namely Σ T(y)^2 = 32k, and the linear constraints from quadratic phase consistency. There are 6,192 surviving parameter rows; this is a necessary shelf, not 6,192 local realizations.
+
+Permutations within the unique affine circuit and permutations of the other sites act by affine coordinates and a sign character on a normalized chart. They induce an exact action on the flat and b. More explicitly, if the spectral relabeling is y ↦ Ly+t and its sign-restoring character is gχ(δ,y), then x ↦ L⁻ᵀx+δ on correction positions; each sign is multiplied by gχ(t,L⁻ᵀx). This gives the offset transformation and changes b by the parity of those sign multipliers over the support. The checker verifies the action on every centered coefficient, and checks closure for every row under the generating swaps. The 6,192 rows partition into 46 orbits.
+
+For each orbit, the exact C++ checker explores the signed occupied positions of the prescribed affine five-flat without any inner coordinate-orbit pruning. It tests every pair count 3 ≤ p ≤ min(6,13−k), explicitly distinguishing total and occupied pairs. It then applies the existing rank-six sign/pin, radical capacity and opposite-side mean checks. There are four opposite-side mean budgets; every one rejects. Thus there can be no full-rank nine-side in the remaining ranks. The earlier reductions provide such a side in every remaining candidate, giving a contradiction.
+
+Decode [the reproducible bundle](w13-affine-five-closure-1522.tar.gz.b64), unpack and run `bash replay.sh` using C++20 and Python 3. The replay recomputes the scalar shelf, orbit coverage and every lift with the optional early pin pruning disabled, then verifies all 46 terminal logs and every legal pair count. The bundled first-run results independently pass `python3 audit.py`. The cited earlier reductions and the code classification remain dependencies. No priority claim.

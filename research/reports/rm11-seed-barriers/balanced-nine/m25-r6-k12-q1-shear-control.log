@@ -1,0 +1,9 @@
+independent same-residue affine shear filter: q=1
+22445 614
+terminal 239616 10667962 2187180496 14364 14364 614 614
+stabilizer 144
+affine-shear-prefix-rejections 10185206
+left-xor-prefix-rejections 1067571
+xor-prefix-rejections 35495999
+phase-prefix-rejections 119381
+elapsed 16.824 user 16.694 system 0.109

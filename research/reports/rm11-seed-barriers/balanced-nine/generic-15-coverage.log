@@ -1,0 +1,4 @@
+generic-15 weight 92 basis [1, 14, 2, 4, 16, 32, 64] targets [11, 7, 11, 7] groups 3 symmetries 8
+generic-15 number of profiles [(21, 11), (20, 52), (19, 378), (18, 856), (17, 1225), (16, 1386), (15, 902), (14, 505), (13, 289), (12, 188), (11, 16), (10, 0), (9, 0), (8, 0), (7, 0), (6, 0)]
+RECORDED row 15: 5808 profiles; 41695 final-phase trials; 4 projected matches
+VERIFIED row 15: 9 fresh solver runs; no full physical survivor

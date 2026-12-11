@@ -1,0 +1,17 @@
+chart-k 87-11
+residue 0
+terminal 69 blocks; rows 563189 tests 608130 live 0
+residue 1
+terminal 67 blocks; rows 542732 tests 586365 live 0
+residue 2
+terminal 65 blocks; rows 526224 tests 567866 live 0
+residue 3
+terminal 68 blocks; rows 553016 tests 596855 live 0
+residue 4
+terminal 69 blocks; rows 558333 tests 602649 live 0
+residue 5
+terminal 68 blocks; rows 552450 tests 596745 live 0
+residue 6
+terminal 64 blocks; rows 523738 tests 565425 live 0
+residue 7
+terminal 67 blocks; rows 546053 tests 588802 live 0

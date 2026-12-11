@@ -1,0 +1,29 @@
+Sealed 0-10-0-127-1-r0: 292389
+Sealed 0-10-0-127-1-r1: 42237
+Sealed 1-10-1-127-1-r0: 551205
+Sealed 1-10-1-127-1-r1: 79676
+Sealed 1-10-0-127-1-r0: 295135
+Sealed 1-10-0-127-1-r1: 39194
+Sealed 1-10-0-127-1-r2: 299167
+Sealed 1-10-0-127-1-r3: 299113
+Sealed 1-10-0-127-1-r4: 299113
+Sealed 1-10-0-127-1-r5: 39195
+Sealed 1-10-0-127-1-r6: 295136
+Sealed 1-10-0-127-1-r7: 295136
+fixed-0-10-0-127-1.log: OK
+fixed-1-10-1-127-1.log: OK
+fixed-1-10-0-127-1.log: OK
+p10-0-0.pins: OK
+p10-1-1.pins: OK
+p10-1-0.pins: OK
+In file included from stage-2202/package/M25OppositeMeanPilot.cpp:2:
+stage-2202/package/mean31-quotient.inc: In function ‘int OldInputDriver(int, char**)’:
+stage-2202/package/mean31-quotient.inc:1814:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1814 | }
+      | ^
+In file included from stage-2202/package/M25OppositeMeanPlain.cpp:2:
+stage-2202/package/mean31-quotient.inc: In function ‘int OldInputDriver(int, char**)’:
+stage-2202/package/mean31-quotient.inc:1814:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1814 | }
+      | ^
+P10_PUBLIC_REPLAY_PASSED

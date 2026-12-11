@@ -1,0 +1,5 @@
+Lean 4.34.1, --trust=0 -DwarningAsError=true --stdin, exit 0
+'BalancedNine.PhasePair.norm_pair' does not depend on any axioms
+'BalancedNine.PhasePair.pair_lookup' does not depend on any axioms
+'BalancedNine.PhasePair.norm_complement' does not depend on any axioms
+'BalancedNine.PhasePair.normalized_zero_iff' does not depend on any axioms

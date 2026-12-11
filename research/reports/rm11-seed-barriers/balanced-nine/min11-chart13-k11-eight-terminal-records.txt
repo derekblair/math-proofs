@@ -1,0 +1,48 @@
+
+[13-11-0-8-m31-right-xor-gate.log]
+109a83eaf1aa58d7a92aa755f457e8395d8cb08a2632af1db02223c9a81e9fa2  13-11-0-8-m31-right-xor-gate.log
+terminal 1480670 115563691 73361567955 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+
+[13-11-1-8-m31-right-xor-gate.log]
+0db7ee927a2d58d8e7a546d8b050bb7d833416461a57c4d6ee36d069f23850a0  13-11-1-8-m31-right-xor-gate.log
+terminal 1412367 115552052 72487017932 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+
+[13-11-2-8-m31-right-xor-gate.log]
+f821a476182b20decd67d2a21ce2c12527b7cc9546225432dfda7265b208f8ac  13-11-2-8-m31-right-xor-gate.log
+terminal 1384681 110283129 68148890927 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+
+[13-11-3-8-m31-right-xor-gate.log]
+0f06a4102866ef5f64bd8482b3b5aedec4afe3027dd09aadbe618231ccfeac1a  13-11-3-8-m31-right-xor-gate.log
+terminal 1325623 109206511 67832403975 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+
+[13-11-4-8-m31-right-xor-gate.log]
+2556a4330031f189806030c9566098354ffe45ebaccf5a45598b43269065c7f8  13-11-4-8-m31-right-xor-gate.log
+terminal 1368283 121012635 65778689562 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+
+[13-11-5-8-m31-right-xor-gate.log]
+0f4965d6d4ef9ed637934f7e144504dcf45552af4b2a0488a3e06adbaee585d1  13-11-5-8-m31-right-xor-gate.log
+terminal 1308550 115558070 65425473532 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+
+[13-11-6-8-m31-right-xor-gate.log]
+313c9b386dcd947f01df2670bc4c0caf42261699eb463fa54bb3f6d74121afc2  13-11-6-8-m31-right-xor-gate.log
+terminal 1476122 99624197 72381837929 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+
+[13-11-7-8-m31-right-xor-gate.log]
+460ca20556e78fb7efe6a415913dbe34491a7b6778f8e519a7eeb6551bc6f157  13-11-7-8-m31-right-xor-gate.log
+terminal 1408354 108937420 72353102391 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0

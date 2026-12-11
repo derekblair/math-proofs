@@ -1,0 +1,22 @@
+residue 0
+terminal 4 blocks; rows 25553 tests 28443 live 0
+residue 1
+terminal 3 blocks; rows 23004 tests 25259 live 0
+residue 2
+terminal 3 blocks; rows 23014 tests 25395 live 0
+residue 3
+terminal 3 blocks; rows 23199 tests 25722 live 0
+residue 4
+terminal 3 blocks; rows 22272 tests 24552 live 0
+residue 5
+terminal 3 blocks; rows 23722 tests 26378 live 0
+residue 6
+terminal 3 blocks; rows 24318 tests 26966 live 0
+residue 7
+terminal 3 blocks; rows 23370 tests 25704 live 0
+residue 8
+terminal 3 blocks; rows 23105 tests 25411 live 0
+residue 9
+terminal 3 blocks; rows 24264 tests 26912 live 0
+residue 10
+terminal 4 blocks; rows 26326 tests 29478 live 0

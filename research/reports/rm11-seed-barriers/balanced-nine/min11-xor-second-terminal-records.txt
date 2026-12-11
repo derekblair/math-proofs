@@ -1,0 +1,24 @@
+
+[1-11-0-1-m31-right-xor-gate.log]
+c9f9b0d2a8ec1f14298ce95e652ea534e0f7edf6c96182dbbbadbe7eea405f73  1-11-0-1-m31-right-xor-gate.log
+terminal 321861 391788948 34351002422 135998 135998 741 741
+terminal sym 576 rows 741 capacity 741 orbits 30
+terminal 12 0 rows 30 tests 31 live 0
+
+[2-11-0-1-m31-right-xor-gate.log]
+c4cbc1f405be76d4f3083d4a8752ef1436c76b29cc5bfe514b0dabeb6fb6020d  2-11-0-1-m31-right-xor-gate.log
+terminal 35635 160979189 1641023372 0 0 0 0
+terminal sym 2304 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+
+[5-11-0-1-m31-right-xor-gate.log]
+e3dfd9f14d38cbe3d0f2550b8d927fc085c28af2577153c6c419eda411d89c31  5-11-0-1-m31-right-xor-gate.log
+terminal 787296 356922384 28415622966 483592 483592 17321 17321
+terminal sym 192 rows 17321 capacity 17321 orbits 2062
+terminal 12 0 rows 2062 tests 2189 live 0
+
+[6-12-0-1-m31-right-xor-gate.log]
+a336be2b9cebba82a06a4879c8bd0a1422dc8d105f14b9117d3fb4caf46def34  6-12-0-1-m31-right-xor-gate.log
+terminal 11963552 129535916 216746778290 91575 91575 4740 4740
+terminal sym 48 rows 4740 capacity 4740 orbits 654
+terminal 12 0 rows 654 tests 654 live 0

@@ -1,0 +1,19 @@
+7 0 5040 546 40 0
+total representatives 40
+bank 0 stabilizer 5040 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 240 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 720 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 144 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 144 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 5040 rows 52920 reps 15 attained 52920
+conditional fixed bank 52920 reps 15 active rows 0
+bank 0 stabilizer 5040 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 5040 rows 52920 reps 15 attained 52920
+conditional fixed bank 52920 reps 15 active rows 0
+EIGHT_DIRECT_REPLAY_PASSED

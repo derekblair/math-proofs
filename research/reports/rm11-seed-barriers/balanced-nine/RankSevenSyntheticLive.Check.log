@@ -1,0 +1,4 @@
+Lean 4.34.1, --trust=0 -DwarningAsError=true --stdin, exit 0
+'BalancedNine.SyntheticLive.physical_bound' depends on axioms: [propext]
+'BalancedNine.SyntheticLive.synthetic_exact' depends on axioms: [propext]
+'BalancedNine.SyntheticLive.original_rejected' depends on axioms: [propext]

@@ -1,0 +1,32 @@
+residue 0
+terminal 4066246 9035596 12398469352 710071 710071 23087 23087
+terminal sym 12 rows 23087 capacity 23087 orbits 21421
+terminal 12 0 rows 21421 tests 21421 live 0
+residue 1
+terminal 3876333 8745959 11711080456 720263 720263 24744 24744
+terminal sym 12 rows 24744 capacity 24744 orbits 23155
+terminal 12 0 rows 23155 tests 23155 live 0
+residue 2
+terminal 3671983 8335901 11541762511 750308 750308 26362 26362
+terminal sym 12 rows 26362 capacity 26362 orbits 24866
+terminal 12 0 rows 24866 tests 24866 live 0
+residue 3
+terminal 3859904 8333172 11924632467 722514 722514 24212 24212
+terminal sym 12 rows 24212 capacity 24212 orbits 22678
+terminal 12 0 rows 22678 tests 22678 live 0
+residue 4
+terminal 3881048 8873656 11939281029 736469 736469 25216 25216
+terminal sym 12 rows 25216 capacity 25216 orbits 23565
+terminal 12 0 rows 23565 tests 23565 live 0
+residue 5
+terminal 3693597 8659096 11214332038 698347 698347 24135 24135
+terminal sym 12 rows 24135 capacity 24135 orbits 22842
+terminal 12 0 rows 22842 tests 22842 live 0
+residue 6
+terminal 3875163 8804648 12049628845 724477 724477 25301 25301
+terminal sym 12 rows 25301 capacity 25301 orbits 23541
+terminal 12 0 rows 23541 tests 23541 live 0
+residue 7
+terminal 4063877 8808137 12449360903 706218 706218 24403 24403
+terminal sym 12 rows 24403 capacity 24403 orbits 22512
+terminal 12 0 rows 22512 tests 22512 live 0

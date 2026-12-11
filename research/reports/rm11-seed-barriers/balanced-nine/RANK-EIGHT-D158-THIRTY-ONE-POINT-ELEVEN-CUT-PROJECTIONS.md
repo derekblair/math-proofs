@@ -1,0 +1,26 @@
+# Quotient projections at a 31-point eleven-cut
+
+A structural restriction within the weight-136, distance-158 rank-eight case of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). The prior sharp upper bound shows that eleven is the largest remaining minimum cut size on 31 points. The following result concerns unsigned sets. It does not exclude the eleven-cut or supply a signing.
+
+Split the set into eleven and twenty points. In the shared seven-dimensional coordinates write U and V for their Walsh transforms. A minimum cut of eleven implies |U|+|V|≤9 at every nonconstant tangent direction. The short side has full affine rank seven, since otherwise a nonconstant tangent direction would have |U|=11. Its affine evaluation code has dimension eight; the orthogonal relation code is therefore an even binary [11,3] code of minimum distance at least four. Minimum distance four follows because one or two distinct short points cannot be an affine dependency and every dependency is even.
+
+A zero column of a generator of the relation code means the corresponding unit word is an affine evaluation. The tangent directions of these unit words are independent: a sum of any subset of the distinct unit words cannot be constant unless it is empty or uses every position. The latter cannot occur since the relation code is nonzero. On any d such directions project the opposite support to d bits and write its cell counts as N(b).
+
+The Walsh coefficient at any single projected direction vanishes, since its short magnitude is nine. The twenty-point opposite set therefore has zero projected XOR and all its projected Walsh coefficients are multiples of four. At a sum of two unit directions the short magnitude is seven, so the opposite coefficient is again zero. At sums of three or four directions the only allowed nonzero values are ±4. Thus:
+- For d=2 every cell contains exactly five points.
+- For d=3 the lone possible nonzero Walsh coefficient is at the all-three direction. Integral inversion requires it to be ±4, so four cells contain two points and four cells contain three points.
+- For d=4 the five allowed coefficient directions are the four triples and their sum, the all-four direction. They have exactly one dependence: the XOR of all five is zero. The inverse numerator divided by four is 5 plus a signed character sum. Comparing the value at the origin with each other value modulo four forces the XOR of the active directions to vanish. The active set must be nonempty because 5 is not divisible by four, so all five directions are active. At the origin integrality is equivalent to an odd number of negative signs. There are sixteen such sign assignments, and translating the projected support acts transitively because the five directions span the four-cube. The resulting unique occupancy profile up to translation has **one empty cell, ten singletons, and five doubletons**. These are cell multiplicities, not a characterization of the full point set.
+
+The [integer replay](projected-zero-columns31.py) verifies the projected occupancy claims directly by inverse Walsh transforms. The [explicit support](check-fourzero-witness.py) verifies all 255 nonconstant ambient directions, has minimum cut eleven, and realizes the d=4 projected profile. This shows the profile is not itself an unsigned obstruction. Both verifications are by exact integer arithmetic, not Lean.
+
+There can be at most four zero columns: each nonzero generator column is 1 in four of the seven nonzero relation words. Since each such word has weight at least four, there are at least seven nonzero columns.
+
+## Integrated necessary-condition filter
+
+For a paired frequency direction in the signed search, project both members to the quotient. Their quotient values differ by the fixed radical image. If that image vanishes, both lie in one cell; otherwise group the two cells together. Sum the required occupancy for each group, and discard a relaxed branch only when no translate of the known profile lies inside all its available per-group occupancy intervals. This can reject impossible partial choices without fixing either sign or the orientation of a pair.
+
+The [patch](w136-m31-min11-quotient-0646.patch) is for the existing seven-dimensional mean checker. The [controls](w136-m31-min11-quotient-0646.log) cover all 127 radicals and 16 translations of the explicit extremizer, plus 924 actual signed opposite-mean tests with the filter toggled. Both settings returned zero survivors in those tests. This is a check of the filter on the stated inputs, not a proof that the filter excludes an additional full case or improves asymptotic running time.
+
+## Lean verification of the finite four-direction claim
+
+[RankEightProjection31.lean](RankEightProjection31.lean) kernel-checks the classification among all 243 ternary spectra on the five permitted high directions, the count of cells at each size, and all 255 nonconstant cuts of the explicit witness. The [transcript](RankEightProjection31-lean.log) pins Lean 4.35.0 and reports only the standard axioms. The three checks use kernel-reduced `decide`, not a native oracle. The preceding geometric reduction, the search filter, and the original balanced-nonlinearity conjecture are not certified by this Lean file.

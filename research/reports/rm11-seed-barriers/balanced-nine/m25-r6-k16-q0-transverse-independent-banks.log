@@ -1,0 +1,4 @@
+p=7 fixed-active=1 raw=163016 exact orbit cover=163016 reps=1737
+p=9 fixed-active=0 raw=36891 exact orbit cover=36891 reps=323
+p=11 fixed-active=0 raw=2754 exact orbit cover=2754 reps=33
+p=13 fixed-active=0 raw=63 exact orbit cover=63 reps=5

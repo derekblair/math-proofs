@@ -1,0 +1,17 @@
+# The two required high-rank ten-site shapes need at least eight local corrections
+
+For the remaining thirteen-correction endpoint of [balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4), correction ranks eight and nine require at least five low-pair coloop-free ten-site cuts of [two unsigned shapes](RANK-EIGHT-D160-W13-TWO-TEN-SHAPES-AT-HIGH-RANK.md). The exact local replay now shows that **every one of those cuts uses at least eight local corrections**. This does not yet exclude any entire correction rank, change half-distance 160, or supply an end-to-end Lean proof.
+
+For both unsigned types the signed scalar shelf through count seven contains eleven rows altogether. Ten had exact terminal zero-mean replays. The final row, count six with extras 15 and 113 both negative and centered weight 74, had exhausted prefix time limits. It now terminates in all four residues with 91 opposite-mean budgets at each of zero and one collapsed pair, and zero survivors.
+
+## Signed affine reduction
+
+The affine spectral support has a two-dimensional relation code with a prescribed sign on each relation word. Permuting its ten positions preserves the signed template when it preserves the relations and their sign bits. Convert such a permutation to its affine map on spatial positions. The generator independently checks the signed centered-template identity at all 128 points. For the normalized selected peak, retain only the automorphisms preserving the peak-relative centered signs. On nonzero centered positions this forces the relevant affine sign multiplier on the entire cube: the centered support contains more than half the cube, so it cannot lie in a proper affine hyperplane. The same multiplier therefore carries tentatively selected corrections of either relative sign, including on zero-centered sites.
+
+The final signed row has 2,304 full signed-affine maps, of which 288 preserve the peak split. The C++ loader checks that the supplied maps are affine bijections, preserve the split, and are closed under composition. The branch solver first identifies positive placements up to this group and then uses only its setwise stabilizer on the positive placement. At each negative branch it restricts the group further to fix the chosen negative representatives. The first occupied orbit must contain a representative of some equivalent completion. Selecting its representative and omitting complete earlier orbits preserves exhaustiveness; overlapping equivalent leaves are harmless. The four residues partition this exact leaf-call stream.
+
+The five tested signed shape versions have peak stabilizers of 288, 288, 1,152, 960 and 960. There are 360 independent affine composition and transformed-Walsh controls. An additional known-zero count-four test reaches the same terminal result using coordinate-only and full-affine branching (662 versus 200 visited nodes). This is a control, not a general running-time bound.
+
+## Replay
+
+Unpack the archive in a clean directory. Generate the affine groups with the Python generator or use its included pinned group output for the final row. Compile the C++ driver as C++20. For i=0,…,3, set `R7_AFFINE_GROUP` to the included `aut-15,113,-1,-1.txt`, `R7_ORBIT_DEPTH=4 R7_ORBIT_SHARDS=4 R7_ORBIT_SHARD=i`, and run `phase 13 6 15 113 -1 -1 1`. The independent manifest audit checks all eleven signed rows and all four terminal replacements.

@@ -1,0 +1,34 @@
+chart-k 102-10
+residue 0
+terminal 1 blocks; rows 58 tests 58 live 0
+residue 1
+terminal 1 blocks; rows 105 tests 105 live 0
+residue 2
+terminal 1 blocks; rows 104 tests 104 live 0
+residue 3
+terminal 1 blocks; rows 110 tests 110 live 0
+residue 4
+terminal 1 blocks; rows 78 tests 78 live 0
+residue 5
+terminal 1 blocks; rows 96 tests 96 live 0
+residue 6
+terminal 1 blocks; rows 113 tests 113 live 0
+residue 7
+terminal 1 blocks; rows 111 tests 111 live 0
+chart-k 102-12
+residue 0
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 1
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 2
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 3
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 4
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 5
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 6
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 7
+terminal 0 blocks; rows 0 tests 0 live 0

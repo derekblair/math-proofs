@@ -1,0 +1,13 @@
+# At distance 158 a 25-point seven-cut cannot have affine rank five
+
+In the weight-136, rank-eight residue of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4), a size-25 spectrum at half-distance 158 has no affine-rank-five minimum cut of size seven. The earlier [seven-cut rank floor and upper exclusion](RANK-EIGHT-D158-LARGER-SPECTRA-SEVEN-CUT-RANK-SIX-EXCLUDED.md) eliminated affine ranks three and six. Thus only affine rank four remains for a seven-cut in this case. This does not exclude that case, eight-cuts, or the full problem; the replay is exact integer arithmetic, not Lean.
+
+The [budget table for the larger spectra](RANK-EIGHT-D158-LARGER-SPECTRA-SEVEN-CUT-RANK-SIX-EXCLUDED.md) restricts affine rank five at total budget 18 to centered weight 68 or 80. The [two-pin obstruction](RANK-EIGHT-D156-D158-TWENTY-THREE-POINT-SEVEN-BASIS-AT-LEAST-FOURTEEN.md) eliminates the weight-68, k=14 case, and the [local weight-68 proof](RANK-EIGHT-D158-TWENTY-THREE-POINT-RANK-FIVE-SEVEN-CUT-WEIGHT68-SIXTEEN-EXCLUDED.md) has no pin at k=16. Both transfers are local and do not need an assumption about the opposite spectrum.
+
+At k=18 and weight 68 the previous [local charts](RANK-EIGHT-D158-TWENTY-THREE-POINT-RANK-FIVE-SEVEN-CUT-WEIGHT68-EXCLUDED.md) leave 1,124 pins in the two relevant scopes with q=0. At weight 80 the prior [k=16](RANK-EIGHT-D158-TWENTY-THREE-POINT-RANK-FIVE-SEVEN-CUT-WEIGHT80-SIXTEEN-EXCLUDED.md) and [k=18](RANK-EIGHT-D158-TWENTY-THREE-POINT-RANK-FIVE-SEVEN-CUT-WEIGHT80-EXCLUDED.md) local enumerations supply respectively 15,272 and 13,785 normalized candidates after restricting q≤2 or q=0. Reapply the actual phase capacity and verify all possible collapsed-pair counts with the new opposite spectrum size and the minimum-seven condition. The resulting 1,124, 1,645 and 1,510 exact tests all fail, 4,279 in total.
+
+The source and capacity-screened inputs are in the exact replay. The raw local banks are regenerable from the earlier linked source archives. The replay performs the new means independently of those earlier opposite-side calculations.
+
+Concatenate the exact base64 parts [0](w136-large-d158-m25-min7-r5-complete-0143-part0.b64), [1](w136-large-d158-m25-min7-r5-complete-0143-part1.b64) and [2](w136-large-d158-m25-min7-r5-complete-0143-part2.b64), then decode, extract and run `bash replay.sh` with C++20.
+
+The corrected archive above replaces the earlier capacity-screened archive. Its filter counts a zero-centered ordinary correction in the initial zero pool, as the verifier does. The original unfiltered result is unchanged, and the corrected clean replay independently reproduces all 4,279 tests.

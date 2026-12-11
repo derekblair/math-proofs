@@ -1,0 +1,9 @@
+generic-8 weight 89 basis [6, 10, 1, 2, 16, 32, 64] targets [9, 10, 10, 10] groups 2 symmetries 16
+generic-8 number of profiles [(21, 7), (20, 48), (19, 137), (18, 319), (17, 740), (16, 883), (15, 1005), (14, 1082), (13, 510), (12, 197), (11, 82), (10, 27), (9, 13), (8, 1), (7, 0), (6, 0)]
+generic-10 weight 86 basis [6, 10, 1, 2, 16, 32, 64] targets [12, 10, 10, 10] groups 2 symmetries 8
+generic-10 number of profiles [(21, 7), (20, 48), (19, 137), (18, 357), (17, 879), (16, 1008), (15, 1091), (14, 998), (13, 431), (12, 150), (11, 55), (10, 30), (9, 15), (8, 0), (7, 0), (6, 0)]
+mode 0 anchor masks 32 unsigned layouts 7 split 0 phase pair trials 2 matches 0
+mode 1 anchor masks 730784 unsigned layouts 3833 split 0 phase pair trials 48 matches 0
+mode 2 anchor masks 92224 unsigned layouts 47804 split 215 phase pair trials 415 matches 0
+RECORDED orbit 8: 5050 generic profiles; 25079 phase trials
+RECORDED orbit 10: 5204 generic profiles; 92184 phase trials

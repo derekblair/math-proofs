@@ -1,0 +1,4 @@
+16 0 orbits 20 joint excluded 16 fibre processed 4 seed rows 32
+16 1 orbits 40 joint excluded 31 fibre processed 9 seed rows 196
+16 2 orbits 64 joint excluded 0 fibre processed 64 seed rows 2644
+18 0 orbits 19 joint excluded 12 fibre processed 7 seed rows 34

@@ -1,0 +1,23 @@
+terminal sym 48 rows 30 capacity 30 orbits 25
+terminal sym 48 rows 8 capacity 8 orbits 8
+terminal sym 48 rows 20 capacity 20 orbits 17
+terminal sym 48 rows 6 capacity 6 orbits 6
+terminal sym 48 rows 17 capacity 17 orbits 17
+terminal sym 48 rows 11 capacity 11 orbits 11
+terminal sym 48 rows 28 capacity 28 orbits 27
+terminal sym 48 rows 13 capacity 13 orbits 13
+terminal sym 48 rows 33 capacity 33 orbits 30
+terminal sym 48 rows 17 capacity 17 orbits 17
+terminal sym 48 rows 43 capacity 43 orbits 37
+terminal sym 48 rows 26 capacity 26 orbits 26
+terminal sym 48 rows 38 capacity 38 orbits 31
+terminal sym 48 rows 16 capacity 16 orbits 16
+terminal sym 48 rows 38 capacity 38 orbits 28
+terminal sym 48 rows 13 capacity 13 orbits 13
+exact union 110, base residue entries 212, full-support residue entries 110
+ae6cb99ae71c3bc9b39a10e55a5a8437a190458dca78fe13e497eadfb28d3e16  output/base.union
+ae6cb99ae71c3bc9b39a10e55a5a8437a190458dca78fe13e497eadfb28d3e16  output/full.union
+
+real	0m55.974s
+user	0m55.382s
+sys	0m0.591s

@@ -1,0 +1,6 @@
+Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'BalancedNine.U92.charge_le_pair_cost' depends on axioms: [propext, Quot.sound]
+'BalancedNine.U92.total_cost_ge_symmetric_difference' depends on axioms: [propext, Quot.sound]
+'BalancedNine.U92.forbidden_support_pair_at_cost_twelve' depends on axioms: [propext, Quot.sound]
+'BalancedNine.U92.hyperplane_overlap_requirement' depends on axioms: [propext, Quot.sound]
+Lean compiler exit: 0

@@ -1,0 +1,65 @@
+chart-k 21-12
+residue 0
+terminal 22 blocks; rows 172103 tests 172103 live 0
+residue 1
+terminal 21 blocks; rows 171522 tests 171522 live 0
+residue 2
+terminal 22 blocks; rows 177346 tests 177346 live 0
+residue 3
+terminal 22 blocks; rows 173497 tests 173497 live 0
+residue 4
+terminal 22 blocks; rows 176729 tests 176729 live 0
+residue 5
+terminal 22 blocks; rows 172893 tests 172893 live 0
+residue 6
+terminal 21 blocks; rows 171283 tests 171283 live 0
+residue 7
+terminal 22 blocks; rows 173804 tests 173804 live 0
+residue 8
+terminal 22 blocks; rows 176055 tests 176055 live 0
+residue 9
+terminal 22 blocks; rows 173235 tests 173235 live 0
+residue 10
+terminal 22 blocks; rows 175865 tests 175865 live 0
+residue 11
+terminal 22 blocks; rows 176612 tests 176612 live 0
+residue 12
+terminal 22 blocks; rows 174061 tests 174061 live 0
+residue 13
+terminal 22 blocks; rows 178078 tests 178078 live 0
+residue 14
+terminal 22 blocks; rows 175557 tests 175557 live 0
+residue 15
+terminal 22 blocks; rows 173924 tests 173924 live 0
+residue 16
+terminal 22 blocks; rows 173911 tests 173911 live 0
+residue 17
+terminal 21 blocks; rows 171381 tests 171381 live 0
+residue 18
+terminal 21 blocks; rows 170248 tests 170248 live 0
+residue 19
+terminal 22 blocks; rows 178324 tests 178324 live 0
+residue 20
+terminal 21 blocks; rows 164345 tests 164345 live 0
+residue 21
+terminal 22 blocks; rows 175995 tests 175995 live 0
+residue 22
+terminal 22 blocks; rows 174801 tests 174801 live 0
+residue 23
+terminal 21 blocks; rows 170646 tests 170646 live 0
+residue 24
+terminal 22 blocks; rows 173788 tests 173788 live 0
+residue 25
+terminal 22 blocks; rows 174219 tests 174219 live 0
+residue 26
+terminal 22 blocks; rows 176117 tests 176117 live 0
+residue 27
+terminal 22 blocks; rows 175909 tests 175909 live 0
+residue 28
+terminal 22 blocks; rows 175774 tests 175774 live 0
+residue 29
+terminal 22 blocks; rows 175010 tests 175010 live 0
+residue 30
+terminal 21 blocks; rows 167297 tests 167297 live 0
+residue 31
+terminal 22 blocks; rows 173360 tests 173360 live 0

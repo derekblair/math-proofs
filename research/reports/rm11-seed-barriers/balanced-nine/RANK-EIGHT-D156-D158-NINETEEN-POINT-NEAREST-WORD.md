@@ -1,0 +1,13 @@
+# Nineteen spectral points: projecting onto a nearest coset word
+
+In the minimum-cut-six case, the [signed-coset profile screen](RANK-EIGHT-D156-D158-NINETEEN-POINT-COSET-PROFILES.md) left 58 signed weight profiles at half-distance 156 and 19 at half-distance 158. This follow-up excludes 11 and 1 of those profiles respectively, leaving 47 signed profiles across 9 unsigned profiles at 156, and 18 across 7 at 158. This is a necessary-condition screen, not a realization result, half-distance exclusion, or Lean proof.
+
+Choose a minimum-weight coset word e from the signed profile and write E for its support, of size t. In the profiles under consideration, t is between two and five. For a codeword of weight i whose intersection with E has size j, translation by e gives weight i+t−2j. Count one codeword of each complement pair, taking the shorter word. This gives a small nonnegative table with prescribed row sums, signed-coset bin sums, and counts for the folded intersection sizes.
+
+The projected affine-evaluation code on E has an even dual of minimum weight at least four. With t≤5 it therefore has either no dependence or a single weight-four dependence: two distinct weight-four dependencies on at most five sites would imply a weight-two dependence. In the weight-four case a relabeling puts the dependence on the first four sites. Enumerate both possible projected codes where appropriate. All patterns in each image have the same multiplicity.
+
+On fixing an intersection pattern, an outside coordinate whose column is not in the span of the lifted columns for E has zero mean after recoding values as ±1. A dependent outside column is an odd sum of columns of E, and each such column occurs at most once. For the second moment, a pair of outside columns contributes only if its XOR is in the span. For each nonzero even sum this gives a matching, hence at most floor((19−t)/2) pairs. The first and second moments grouped by intersection weight are therefore linear constraints on the table. Finally, two distinct codewords with the same prescribed intersection must differ at least six outside E. For their common outside weight l≥3, they cannot share an (l−2)-subset; elementary packing gives the upper bound used for each cell. For l≤2 each fixed pattern gives at most one word.
+
+The stored rational certificates exclude every admissible projection type for each rejected row. The standalone replay rebuilds the profiles and the integer coefficient matrices, then checks each dot product and the negative right-hand-side pairing with exact rational arithmetic. No search optimizer is used in the following verification:
+
+    python3 w136-m19-nearest-verify-1913.py

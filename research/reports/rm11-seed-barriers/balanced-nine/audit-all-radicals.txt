@@ -1,0 +1,5 @@
+nonzero-kernel 1 matrices 1763776
+nonzero-kernel 7 matrices 330708
+nonzero-kernel 31 matrices 2667
+nonzero-kernel 127 matrices 1
+terminal 2097152

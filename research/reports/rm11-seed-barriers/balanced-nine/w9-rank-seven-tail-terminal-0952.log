@@ -1,0 +1,431 @@
+key=7 13 54 60 prefix-bits=3 mask=1 file=rank7-tail-prefix-0952/25-3-1.out
+FILTERED p=0 7 13 54 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=426841
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 13 54 60 prefix-bits=3 mask=2 file=rank7-tail-prefix-0952/25-3-2.out
+FILTERED p=0 7 13 54 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=417739
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 13 54 60 prefix-bits=3 mask=3 file=rank7-tail-prefix-0952/25-3-3.out
+FILTERED p=0 7 13 54 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=117264
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 13 54 60 prefix-bits=3 mask=4 file=rank7-tail-prefix-0952/25-3-4.out
+FILTERED p=0 7 13 54 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=434343
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 13 54 60 prefix-bits=3 mask=5 file=rank7-tail-prefix-0952/25-3-5.out
+FILTERED p=0 7 13 54 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=104103
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 13 54 60 prefix-bits=3 mask=6 file=rank7-tail-prefix-0952/25-3-6.out
+FILTERED p=0 7 13 54 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=103314
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 13 54 60 prefix-bits=3 mask=7 file=rank7-tail-prefix-0952/25-3-7.out
+FILTERED p=0 7 13 54 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=45880
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 13 54 60 prefix-bits=5 mask=0 file=rank7-final-two-basis-prefix-0952/25-0.out
+FILTERED p=0 7 13 54 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=836
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 13 54 60 prefix-bits=5 mask=8 file=rank7-final-two-basis-prefix-0952/25-8.out
+FILTERED p=0 7 13 54 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=1459
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 13 54 60 prefix-bits=5 mask=16 file=rank7-final-two-basis-prefix-0952/25-16.out
+FILTERED p=0 7 13 54 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=861
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 13 54 60 prefix-bits=5 mask=24 file=rank7-final-two-basis-prefix-0952/25-24.out
+FILTERED p=0 7 13 54 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=1452
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 13 54 60 prefix-bits=0 mask=0 file=rank7-e57-correction-first-0952/25.out
+FILTERED p=0 7 13 54 60
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=891
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 25 36 58 prefix-bits=3 mask=1 file=rank7-tail-prefix-0952/26-3-1.out
+FILTERED p=0 7 25 36 58
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=413821
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 25 36 58 prefix-bits=3 mask=2 file=rank7-tail-prefix-0952/26-3-2.out
+FILTERED p=0 7 25 36 58
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=472400
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 25 36 58 prefix-bits=3 mask=3 file=rank7-tail-prefix-0952/26-3-3.out
+FILTERED p=0 7 25 36 58
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=133254
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 25 36 58 prefix-bits=3 mask=4 file=rank7-tail-prefix-0952/26-3-4.out
+FILTERED p=0 7 25 36 58
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=358101
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 25 36 58 prefix-bits=3 mask=5 file=rank7-tail-prefix-0952/26-3-5.out
+FILTERED p=0 7 25 36 58
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=85368
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 25 36 58 prefix-bits=3 mask=6 file=rank7-tail-prefix-0952/26-3-6.out
+FILTERED p=0 7 25 36 58
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=96365
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 25 36 58 prefix-bits=3 mask=7 file=rank7-tail-prefix-0952/26-3-7.out
+FILTERED p=0 7 25 36 58
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=21663
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 25 36 58 prefix-bits=5 mask=0 file=rank7-final-two-basis-prefix-0952/26-0.out
+FILTERED p=0 7 25 36 58
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=814
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 25 36 58 prefix-bits=5 mask=8 file=rank7-final-two-basis-prefix-0952/26-8.out
+FILTERED p=0 7 25 36 58
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=864
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 25 36 58 prefix-bits=5 mask=16 file=rank7-final-two-basis-prefix-0952/26-16.out
+FILTERED p=0 7 25 36 58
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=990
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 25 36 58 prefix-bits=5 mask=24 file=rank7-final-two-basis-prefix-0952/26-24.out
+FILTERED p=0 7 25 36 58
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=1496
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 25 36 58 prefix-bits=0 mask=0 file=rank7-e57-correction-first-0952/26.out
+FILTERED p=0 7 25 36 58
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=775
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=1 file=rank7-e57-key27-prefix-0942/1.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=382951
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=2 file=rank7-e57-key27-prefix-0942/2.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=436606
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=3 file=rank7-e57-key27-prefix-0942/3.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=115175
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=4 file=rank7-e57-key27-prefix-0942/4.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=338262
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=5 file=rank7-e57-key27-prefix-0942/5.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=82405
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=6 file=rank7-e57-key27-prefix-0942/6.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=91010
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=7 file=rank7-e57-key27-prefix-0942/7.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=20328
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=5 mask=0 file=rank7-tail-prefix-0952/27-5-0.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=808207
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=5 mask=8 file=rank7-tail-prefix-0952/27-5-8.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=365217
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=5 mask=16 file=rank7-tail-prefix-0952/27-5-16.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=288701
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=5 mask=24 file=rank7-tail-prefix-0952/27-5-24.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=120567
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=0 file=rank7-e57-correction-first-0952/27.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=696
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=1 file=rank7-e57-key27-prefix-0942/1.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=382951
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=2 file=rank7-e57-key27-prefix-0942/2.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=436606
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=3 file=rank7-e57-key27-prefix-0942/3.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=115175
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=4 file=rank7-e57-key27-prefix-0942/4.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=338262
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=5 file=rank7-e57-key27-prefix-0942/5.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=82405
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=6 file=rank7-e57-key27-prefix-0942/6.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=91010
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+key=7 36 85 118 prefix-bits=3 mask=7 file=rank7-e57-key27-prefix-0942/7.out
+FILTERED p=0 7 36 85 118
+total=9 size=12 k=4 e1=57 e2=86 signs=1,1 weight=78 nodes=6901 scalar=5844 rank=3864 pins=3864
+circuit-prune=20328
+early-rejected=0 e3=115 e4=124
+p=0 budget=1 means=0
+upper=16 count=96
+upper=24 count=1392
+upper=26 count=1728
+upper=34 count=648
+Certified tail: 3 keys, two covering replay strategies per key; original rank seven excluded.
