@@ -66,12 +66,13 @@ The statements are in `Statement.lean`.
 * `headline_of_alexandrovFenchel`: `AlexandrovFenchelTwoBodies → Headline`. The Kahn–Saks
   inequality is proved from Minkowski's theorem on mixed volumes and the Alexandrov–Fenchel
   inequality, for two convex bodies (`ksLogConcave_of_alexandrovFenchel`, `ACPP/KahnSaks.lean`),
-  by the proof of [KS84] as [vHYZ, §3.1] recalls it: the slices `t_y - t_x = c` of the order
-  polytope are the Minkowski combinations `(1 - c) K + c L` of the slices at `0` and `1`
-  (`orderSlice_minkowski`, `ACPP/OrderSlice.lean`), their volume is a polynomial in `c` whose
+  following the account of the proof of [KS84] in [vHYZ, §3.1]: the slices `t_y - t_x = c` of
+  the order polytope are the Minkowski combinations `(1 - c) K + c L` of the slices at `0` and
+  `1` (`orderSlice_minkowski`, `ACPP/OrderSlice.lean`), their volume is a polynomial in `c` whose
   coefficients are the probabilities `P[f(y) - f(x) = k]` (`volume_orderSlice`,
-  `ACPP/SliceVolume.lean`, [KS84, (2.14)]), and comparing coefficients turns the
-  Alexandrov–Fenchel inequality into the Kahn–Saks inequality.
+  `ACPP/SliceVolume.lean`; with Minkowski's theorem this gives [vHYZ, Lemma 3.2], cf. [KS84,
+  (2.14)]), and comparing coefficients turns the Alexandrov–Fenchel inequality into the
+  Kahn–Saks inequality.
 
 `Headline` itself is not proved here. What remains is classical convex geometry that the proof
 of the Kahn–Saks inequality uses and that Mathlib does not have: Minkowski's theorem on mixed

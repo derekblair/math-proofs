@@ -478,8 +478,8 @@ theorem sliceCell_eq_empty (hxy : x ≠ y) {c : ℝ} (hc0 : 0 < c) {L : LinExt �
 
 /-! ### The volume of the slice -/
 
-/-- **The volume of a slice** ([KS84, (2.14)], [vHYZ, Lemma 3.2]): for incomparable `x`, `y`
-and `0 < c < 1`,
+/-- **The volume of a slice** (cf. [KS84, (2.14)], [vHYZ, Lemma 3.2]; see the module docstring):
+for distinct `x`, `y` and `0 < c < 1`,
 `vol(orderSlice c) = e(P) ∑_{1 ≤ k < |P|} c^{k-1}/(k-1)! · (1-c)^{|P|-k}/(|P|-k)! · a_k`. -/
 theorem volume_orderSlice (hxy : x ≠ y) {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) :
     volume (orderSlice hxy c) =

@@ -199,8 +199,8 @@ theorem sub_windowPart_mem {γ c : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ + c ≤ 1) 
     split_ifs <;> linarith [hτ.2]
   exact ⟨div_nonneg hlo h1c.le, (div_le_one h1c).mpr hhi⟩
 
-/-- **Minkowski decomposition** ([vHYZ, §3.1]): `(1 - c) K + c L = {t ∈ O_P : t_y - t_x = c}`
-for `0 < c < 1`. A point `t` of the slice splits as `(1 - c) k + c l` with
+/-- **Minkowski decomposition**: `(1 - c) K + c L = {t ∈ O_P : t_y - t_x = c}` for `0 < c < 1`,
+with `K`, `L` of [vHYZ, Definition 3.1]. A point `t` of the slice splits as `(1 - c) k + c l` with
 `l = windowPart(t_x, c, t) / c ∈ L` and `k = (t - windowPart(t_x, c, t)) / (1 - c) ∈ K`. -/
 theorem orderSlice_minkowski (hxy : x ≠ y) {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) :
     (1 - c) • orderSlice hxy 0 + c • orderSlice hxy 1 = orderSlice hxy c := by
