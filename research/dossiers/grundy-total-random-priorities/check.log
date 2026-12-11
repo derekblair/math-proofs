@@ -1,0 +1,4 @@
+irregular side_checks=764 subset_DP_states=62068
+PG(2,2) d=3 retention=19/35 exact_expected_side=19/5 subset_DP_states=128
+PG(2,3) d=4 retention=212/455 exact_expected_side=212/35 subset_DP_states=8192
+beta product identities d=2..100: PASS
