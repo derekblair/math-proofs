@@ -114,14 +114,10 @@ theorem surplus_of_c6 {h x : V} (C : SingleHubCore.Core G h) (hbig : 41 ≤ Fint
   -- the six vertices are distinct
   have hnd : List.Pairwise (· ≠ ·) [v₁, v₂, v₃, v₄, v₅, x] := by
     simpa [SimpleGraph.Walk.support_cons] using his.support_nodup
-  rw [List.pairwise_cons] at hnd
-  obtain ⟨-, hnd2⟩ := hnd
-  rw [List.pairwise_cons] at hnd2
-  obtain ⟨h2', hnd3⟩ := hnd2
-  rw [List.pairwise_cons] at hnd3
-  obtain ⟨h3', hnd4⟩ := hnd3
-  rw [List.pairwise_cons] at hnd4
-  obtain ⟨h4', -⟩ := hnd4
+  simp only [List.pairwise_cons, List.not_mem_nil, not_false_eq_true, and_true] at hnd
+  have h2' := hnd.2.1
+  have h3' := hnd.2.2.1
+  have h4' := hnd.2.2.2.1
   have hx2 : v₂ ≠ x := h2' x (by simp)
   have h24 : v₂ ≠ v₄ := h2' v₄ (by simp)
   have hx3 : v₃ ≠ x := h3' x (by simp)
