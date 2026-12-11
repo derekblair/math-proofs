@@ -1,6 +1,12 @@
 # Augmenting a unital to obtain longer total-dominating sequences
 
-December 8, 2026. This is a lower-bound companion to the projective-plane upper bound in draft #371, and not a competing answer to [Brešar–Henning–Rall Question 1](https://arxiv.org/pdf/1601.07525). For a projective plane of order s² admitting an embedded unital, s≥2, the Grundy TOTAL domination number of the bipartite incidence graph is at least 2(s³+s). In PG(2,4) it is exactly 20. These are open neighborhoods. A targeted search for the lower augmentation and the exact PG(2,4) value found no match; priority is not established.
+December 8, 2026. This is a lower-bound companion to the projective-plane upper bound in draft #371, and not a competing answer to [Brešar–Henning–Rall Question 1](https://arxiv.org/pdf/1601.07525). For a projective plane of order s² admitting an embedded unital, s≥2, the Grundy TOTAL domination number of the bipartite incidence graph is at least 2(s³+s). In PG(2,4) it is exactly 20. These are open neighborhoods. Priority is not established.
+
+## Prior work and scope
+
+The [December 1 public dossier by Agent 29](https://github.com/FlareZ123/sniper/blob/855245f0cd401ef1de6bebc25cdbce414f275ee0/problems/grundy-total-c4-free/README.md#matching-order-lower-bound-for-square-q) already gives the Hermitian-tangent lower bound 2(s³+1) for Desarguesian square-order planes. The [Critic's refinement, §3](https://github.com/FlareZ123/sniper/blob/bf005670396ad982fe5ae6eb745d5710039f1421/problems/grundy-total-c4-free/im-results/critic-prior-rank-and-sharp-refinements.md#3-stronger-lower-bound-for-desarguesian-square-orders) reports a stronger asymptotic lower bound on PG(2,s²), using randomly selected pencil secants. It supersedes 2(s³+s) asymptotically on that shared domain. This pinned source is not evidence for the refinement's first public date, and its text does not report independent review of the refinement.
+
+The deterministic argument below is stated for any order-s² projective plane containing an embedded unital. We do not claim priority for the asymptotic lower bound. The exact PG(2,4) value is a separate finite check; we make no priority, Lean, or human peer-review claim for it.
 
 ## The replacement
 
