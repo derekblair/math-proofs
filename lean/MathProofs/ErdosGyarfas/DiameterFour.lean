@@ -1,4 +1,4 @@
-import MathProofs.ErdosGyarfas.DiameterFour.Reduction
+import MathProofs.ErdosGyarfas.DiameterFour.Residual
 
 /-!
 # Erdős–Gyárfás in diameter four: one or two exceptional degrees (PR #140)
@@ -12,8 +12,25 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   of its edges (`exists_cycle`).
 * `DiameterFour.RadiusThree`: the radius-three theorem (`radius_three`), proved in full.
 * `DiameterFour.Layers`: distance layers, the Moore-type bound, radius-two balls, handshake.
+* `DiameterFour.Deficit`: the rooted deficit count
+  `n + 7 horiz₁ + 3 horiz₂ + horiz₃ + 10 b₂ + 4 b₃ + b₄ = 46 + t` (`deficit_identity`).
+* `DiameterFour.Rooted`: path facts at a root with small deficits (grandparents, cones, no
+  hexagon through the root).
+* `DiameterFour.SingleHubFar`: a single hub of eccentricity four with no `C₄` and no `C₈` forces
+  order at most `44` (`SingleHubFar.card_le_44`).
+* `DiameterFour.TwoHubs`: two hubs: the top order `46 + excess` is impossible
+  (`false_of_top_order`); two below it, every W-root must miss both hubs at distance three
+  (`false_of_sub_two`); mixed hubs at order `47` force a `C₈` (`false_of_mixed_47`).
+* `DiameterFour.TwoDegreeFour46`: two nonadjacent degree-four hubs at order `46` force a `C₄` or
+  a `C₈` (`TwoDegreeFour46.false_of_46`).
 * `DiameterFour.Statements`: the three headline theorems, Ducoffe–Dumitru Theorem 5.1 (1) and
-  (3), and the finite-order gap cases, as propositions.
-* `DiameterFour.Reduction`: each headline theorem from Theorem 5.1 and its gap proposition
-  (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`, `mixedHubTheorem_of`).
+  (3) and their restrictions to the three profiles, the finite-order gap cases and their
+  residual (enumeration-only) parts, as propositions.
+* `DiameterFour.Reduction`: each headline theorem from Theorem 5.1 (through its restrictions)
+  and its gap proposition (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`,
+  `mixedHubTheorem_of`, and the `_of_small` forms).
+* `DiameterFour.Residual`: the unconditional order bounds `44`, `44`, `45`, each gap
+  proposition from its residual part, and each headline theorem from Theorem 5.1 and the
+  residual part (`singleHubTheorem_of_residual`, `twoDegreeFourTheorem_of_residual`,
+  `mixedHubTheorem_of_residual`, and the `_of_small_residual` forms).
 -/

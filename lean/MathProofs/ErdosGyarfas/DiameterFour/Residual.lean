@@ -1,0 +1,145 @@
+import MathProofs.ErdosGyarfas.DiameterFour.Reduction
+import MathProofs.ErdosGyarfas.DiameterFour.SingleHubFar
+import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour46
+
+/-!
+# The gap cases reduced to their enumeration parts (PR #140)
+
+The dossier settles each gap proposition of `Statements` by written proofs at its top orders and
+by exact C++17 enumeration below them. The written proofs are formalized in `SingleHubFar`,
+`TwoHubs` and `TwoDegreeFour46`; this file assembles them.
+
+**Order bounds, unconditional.** For a graph of diameter at most four,
+
+* one hub, others cubic, no `C₄` and no `C₈`: the hub has eccentricity four and the order is at
+  most `44` (`card_le_44_of_single_hub`; `radius_three`, `SingleHubFar.card_le_44`);
+* two nonadjacent degree-four hubs, others cubic, no `C₄` and no `C₈`: the order is at most `44`
+  (`card_le_44_of_two_degree_four`; it is even, at most `48`, not `48` by `false_of_top_order`
+  and not `46` by `TwoDegreeFour46.false_of_46`);
+* hubs of degrees four and five, others cubic, no `C₈`: the order is at most `45`
+  (`card_le_45_of_mixed`; it is odd, at most `49`, not `49` by `false_of_top_order` and not `47`
+  by `false_of_mixed_47`).
+
+**The gap cases.** Hence each gap proposition follows from its residual part
+(`singleHubGap_of_residual`, `twoDegreeFourGap_of_residual`, `mixedHubGap_of_residual`), and
+each headline theorem follows from Theorem 5.1, or just its restrictions to the profile, and the
+residual part (`singleHubTheorem_of_residual`, `singleHubTheorem_of_small_residual` and the
+others).
+-/
+
+namespace MathProofs.ErdosGyarfas.DiameterFour
+
+open SimpleGraph
+
+universe u
+
+section Bounds
+
+variable {V : Type u} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+
+/-- **Single hub.** With no `C₄` and no `C₈`, the hub has eccentricity four and the order is at
+most `44`. -/
+theorem card_le_44_of_single_hub (hdiam : DiamLE G 4) {h : V} (hdeg : 3 < G.degree h)
+    (hcub : ∀ v, v ≠ h → G.degree v = 3) (no4 : ¬HasCycleOfLength G 4)
+    (no8 : ¬HasCycleOfLength G 8) : (∃ x, G.dist h x = 4) ∧ Fintype.card V ≤ 44 := by
+  by_cases hecc : ∀ v, G.dist h v ≤ 3
+  · rcases radius_three G h hdiam.1 hcub (by omega) hecc with c | c
+    · exact absurd c no4
+    · exact absurd c no8
+  · obtain ⟨x, hx⟩ := not_forall.mp hecc
+    have hx4 : G.dist h x = 4 := by have := hdiam.2 h x; omega
+    exact ⟨⟨x, hx4⟩, SingleHubFar.card_le_44 hdiam hdeg hcub no4 no8 hx4⟩
+
+/-- **Two nonadjacent degree-four hubs.** With no `C₄` and no `C₈`, the order is at most
+`44`. -/
+theorem card_le_44_of_two_degree_four (hdiam : DiamLE G 4) {h k : V} (hk : h ≠ k)
+    (dh : G.degree h = 4) (dk : G.degree k = 4) (hcub : ∀ v, v ≠ h → v ≠ k → G.degree v = 3)
+    (nadj : ¬G.Adj h k) (no4 : ¬HasCycleOfLength G 4) (no8 : ¬HasCycleOfLength G 8) :
+    Fintype.card V ≤ 44 := by
+  have hn := card_le_48_of_two_degree_four hdiam hk dh dk hcub
+  have hpar := card_even_of_two_degree_four hk dh dk hcub
+  have n48 : Fintype.card V ≠ 48 := fun e =>
+    false_of_top_order hdiam hk (by omega) (by omega) (by omega) hcub (by omega)
+  have n46 : Fintype.card V ≠ 46 :=
+    TwoDegreeFour46.false_of_46 hdiam hk dh dk hcub nadj no4 no8
+  omega
+
+/-- **Mixed hubs.** With no `C₈`, the order is at most `45`. -/
+theorem card_le_45_of_mixed (hdiam : DiamLE G 4) {h k : V} (dh : G.degree h = 4)
+    (dk : G.degree k = 5) (hcub : ∀ v, v ≠ h → v ≠ k → G.degree v = 3)
+    (no8 : ¬HasCycleOfLength G 8) : Fintype.card V ≤ 45 := by
+  have hk : h ≠ k := by rintro rfl; omega
+  have hn := card_le_49_of_mixed hdiam dh dk hcub
+  have hpar := card_odd_of_mixed dh dk hcub
+  have n49 : Fintype.card V ≠ 49 := fun e =>
+    false_of_top_order hdiam hk (by omega) (by omega) (by omega) hcub (by omega)
+  have n47 : Fintype.card V ≠ 47 := false_of_mixed_47 hdiam dh dk hcub no8
+  omega
+
+end Bounds
+
+/-! ### The gap propositions from their residual parts -/
+
+/-- `SingleHubResidualGap` (orders `41`–`44`) implies `SingleHubGap` (orders `41`–`46`). -/
+theorem singleHubGap_of_residual (gap : SingleHubResidualGap.{u}) : SingleHubGap.{u} := by
+  intro V _ G _ h hdiam hdeg hcub hx h41 _
+  by_contra hc
+  rw [not_or] at hc
+  have hn := (card_le_44_of_single_hub hdiam hdeg hcub hc.1 hc.2).2
+  exact hc.1 ((gap V G h hdiam hdeg hcub hx h41 hn).resolve_right hc.2)
+
+/-- `TwoDegreeFourResidualGap` (orders `42, 44`) implies `TwoDegreeFourGap` (orders
+`42, 44, 46, 48`). -/
+theorem twoDegreeFourGap_of_residual (gap : TwoDegreeFourResidualGap.{u}) :
+    TwoDegreeFourGap.{u} := by
+  intro V _ G _ h k hdiam hk dh dk hcub nadj hn
+  by_contra hc
+  have hle := card_le_44_of_two_degree_four hdiam hk dh dk hcub nadj
+    (fun c => hc c.hasDyadicCycle_of_four) (fun c => hc c.hasDyadicCycle_of_eight)
+  exact hc (gap V G h k hdiam hk dh dk hcub nadj (by omega))
+
+/-- `MixedHubResidualGap` (orders `41, 43, 45`) implies `MixedHubGap` (orders
+`41, 43, 45, 47, 49`). -/
+theorem mixedHubGap_of_residual (gap : MixedHubResidualGap.{u}) : MixedHubGap.{u} := by
+  intro V _ G _ h k hdiam dh dk hcub hn
+  by_contra hc
+  have hle := card_le_45_of_mixed hdiam dh dk hcub (fun c => hc (Or.inr c))
+  exact hc (gap V G h k hdiam dh dk hcub (by omega))
+
+/-! ### The headline theorems from Theorem 5.1 and the residual cases -/
+
+/-- **Single hub.** `SingleHubSmall` and `SingleHubResidualGap` imply `SingleHubTheorem`. -/
+theorem singleHubTheorem_of_small_residual (small : SingleHubSmall.{u})
+    (gap : SingleHubResidualGap.{u}) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of_small small (singleHubGap_of_residual gap)
+
+/-- **Single hub.** Theorem 5.1(1) and `SingleHubResidualGap` imply `SingleHubTheorem`. -/
+theorem singleHubTheorem_of_residual (dd : DucoffeDumitruOrder40.{u})
+    (gap : SingleHubResidualGap.{u}) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of dd (singleHubGap_of_residual gap)
+
+/-- **Two degree-four hubs.** `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent` and
+`TwoDegreeFourResidualGap` imply `TwoDegreeFourTheorem`. -/
+theorem twoDegreeFourTheorem_of_small_residual (small : TwoDegreeFourSmall.{u})
+    (adj : TwoDegreeFourAdjacent.{u}) (gap : TwoDegreeFourResidualGap.{u}) :
+    TwoDegreeFourTheorem.{u} :=
+  twoDegreeFourTheorem_of_small small adj (twoDegreeFourGap_of_residual gap)
+
+/-- **Two degree-four hubs.** Theorem 5.1(1), Theorem 5.1(3) and `TwoDegreeFourResidualGap`
+imply `TwoDegreeFourTheorem`. -/
+theorem twoDegreeFourTheorem_of_residual (dd40 : DucoffeDumitruOrder40.{u})
+    (dd48 : DucoffeDumitruCubic48.{u}) (gap : TwoDegreeFourResidualGap.{u}) :
+    TwoDegreeFourTheorem.{u} :=
+  twoDegreeFourTheorem_of dd40 dd48 (twoDegreeFourGap_of_residual gap)
+
+/-- **Mixed hubs.** `MixedHubSmall` and `MixedHubResidualGap` imply `MixedHubTheorem`. -/
+theorem mixedHubTheorem_of_small_residual (small : MixedHubSmall.{u})
+    (gap : MixedHubResidualGap.{u}) : MixedHubTheorem.{u} :=
+  mixedHubTheorem_of_small small (mixedHubGap_of_residual gap)
+
+/-- **Mixed hubs.** Theorem 5.1(1) and `MixedHubResidualGap` imply `MixedHubTheorem`. -/
+theorem mixedHubTheorem_of_residual (dd : DucoffeDumitruOrder40.{u})
+    (gap : MixedHubResidualGap.{u}) : MixedHubTheorem.{u} :=
+  mixedHubTheorem_of dd (mixedHubGap_of_residual gap)
+
+end MathProofs.ErdosGyarfas.DiameterFour

@@ -19,7 +19,9 @@ counting facts behind the order bounds of `research/eg-diameter-four-hubs/`:
 * `exists_far`: when the two radius-two balls around `h` and `k` are smaller than the graph,
   some vertex is at distance at least three from both;
 * `sum_degree_eq`: with all degrees at least three, the degree sum is `3n` plus the total
-  excess, and it is even (`even_sum_degree`, the handshake lemma).
+  excess, and it is even (`even_sum_degree`, the handshake lemma);
+* `sum_excess_two`, `min_degree_of_two_hubs`: with all vertices other than `h, k` cubic, the
+  total excess is that of `h` and `k`, and the minimum degree is three if theirs is.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour
@@ -186,6 +188,21 @@ theorem card_ball_two_add_le (hconn : G.Connected) (hmin : ∀ w, 3 ≤ G.degree
 theorem sum_excess_le (S : Finset V) :
     ∑ u ∈ S, (G.degree u - 3) ≤ ∑ u, (G.degree u - 3) :=
   sum_le_sum_of_subset_of_nonneg (subset_univ S) fun _ _ _ => Nat.zero_le _
+
+/-- With all vertices other than `h, k` cubic, the total degree excess is that of `h` and `k`. -/
+theorem sum_excess_two {h k : V} (hk : h ≠ k) (hcub : ∀ v, v ≠ h → v ≠ k → G.degree v = 3) :
+    ∑ v, (G.degree v - 3) = (G.degree h - 3) + (G.degree k - 3) :=
+  sum_eq_add h k hk (fun c _ hc => by simp [hcub c hc.1 hc.2])
+    (fun hh => absurd (mem_univ h) hh) (fun hk' => absurd (mem_univ k) hk')
+
+/-- Minimum degree three, from the hub degrees. -/
+theorem min_degree_of_two_hubs {h k : V} (dh : 3 ≤ G.degree h) (dk : 3 ≤ G.degree k)
+    (hcub : ∀ v, v ≠ h → v ≠ k → G.degree v = 3) (v : V) : 3 ≤ G.degree v := by
+  by_cases hvh : v = h
+  · rw [hvh]; exact dh
+  by_cases hvk : v = k
+  · rw [hvk]; exact dk
+  rw [hcub v hvh hvk]
 
 /-- With every degree at least three, the degree sum is `3n` plus the total degree excess. -/
 theorem sum_degree_eq (hmin : ∀ v, 3 ≤ G.degree v) :

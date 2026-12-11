@@ -11,16 +11,23 @@ Exact Lean statements, as propositions, of
   Erdős–Gyárfás counter-examples*, arXiv:2609.28594v1, Theorem 5.1 parts (1) and (3)
   (`DucoffeDumitruOrder40`, `DucoffeDumitruCubic48`), a SAT-modulo-symmetries computation that
   is used here only as a hypothesis;
+* the same computation restricted to the graphs the reduction applies it to (`SingleHubSmall`,
+  `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent`, `MixedHubSmall`), each a special case of
+  Theorem 5.1 (`Reduction`);
 * the finite-order cases that the dossier settles by written proofs and exact C++17
-  enumeration, and that are not formalized (`SingleHubGap`, `TwoDegreeFourGap`, `MixedHubGap`).
+  enumeration (`SingleHubGap`, `TwoDegreeFourGap`, `MixedHubGap`), and their parts settled in
+  the dossier only by enumeration (`SingleHubResidualGap`, `TwoDegreeFourResidualGap`,
+  `MixedHubResidualGap`), which are not formalized.
 
 Graphs are finite simple graphs (`SimpleGraph V` with `Fintype V`); triangles are allowed.
 "Diameter at most four" is `DiamLE G 4` (connected, all distances at most four), which for a
 nonempty vertex type is Mathlib's `G.ediam ≤ 4` (`diamLE_iff_ediam_le`).
 
-`Reduction` proves each headline theorem from Theorem 5.1 and the corresponding gap
-proposition; the radius-three theorem, the order bounds, the parity constraints and the
-adjacent-hub reduction are proved there and in `RadiusThree` and `Layers`.
+`Reduction` proves each headline theorem from Theorem 5.1 (through its restrictions) and the
+corresponding gap proposition; the radius-three theorem, the order bounds, the parity constraints
+and the adjacent-hub reduction are proved there and in `RadiusThree` and `Layers`. `Residual`
+proves each gap proposition from its residual part, formalizing the dossier's written proofs
+(`SingleHubFar`, `TwoHubs`, `TwoDegreeFour46`).
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour
@@ -69,11 +76,47 @@ def DucoffeDumitruCubic48 : Prop :=
   ∀ (V : Type u) [Fintype V] [Nonempty V] (G : SimpleGraph V) [DecidableRel G.Adj],
     (∀ v, G.degree v = 3) → Fintype.card V ≤ 48 → HasDyadicCycle G
 
-/-! ### The cases not formalized
+/-! ### Theorem 5.1 on the three profiles
 
-Each proposition below is exactly what the reduction still needs after the proved steps: the
-dossier settles these cases by written proofs and by exact C++17 enumeration (replayed, not
-formalized). -/
+The reduction applies Theorem 5.1 only to the graphs below. Each proposition is a special case of
+`DucoffeDumitruOrder40` or `DucoffeDumitruCubic48` (`singleHubSmall_of`, `twoDegreeFourSmall_of`,
+`twoDegreeFourAdjacent_of`, `mixedHubSmall_of` in `Reduction`), so it is a strictly smaller
+hypothesis; none is proved here. -/
+
+/-- Theorem 5.1(1) on single-hub graphs whose hub has eccentricity four: such a graph of order at
+most `40` contains a dyadic cycle. -/
+def SingleHubSmall : Prop :=
+  ∀ (V : Type u) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (h : V),
+    DiamLE G 4 → 3 < G.degree h → (∀ v, v ≠ h → G.degree v = 3) → (∃ x, G.dist h x = 4) →
+      Fintype.card V ≤ 40 → HasDyadicCycle G
+
+/-- Theorem 5.1(1) on graphs with two nonadjacent degree-four hubs: such a graph of order at most
+`40` contains a dyadic cycle. -/
+def TwoDegreeFourSmall : Prop :=
+  ∀ (V : Type u) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (h k : V),
+    DiamLE G 4 → h ≠ k → G.degree h = 4 → G.degree k = 4 →
+      (∀ v, v ≠ h → v ≠ k → G.degree v = 3) → ¬G.Adj h k → Fintype.card V ≤ 40 →
+      HasDyadicCycle G
+
+/-- Theorem 5.1(3), applied after deleting the hub edge, on graphs with two adjacent
+degree-four hubs: such a graph contains a dyadic cycle. -/
+def TwoDegreeFourAdjacent : Prop :=
+  ∀ (V : Type u) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (h k : V),
+    DiamLE G 4 → h ≠ k → G.degree h = 4 → G.degree k = 4 →
+      (∀ v, v ≠ h → v ≠ k → G.degree v = 3) → G.Adj h k → HasDyadicCycle G
+
+/-- Theorem 5.1(1) on mixed-hub graphs: such a graph of order at most `40` contains a dyadic
+cycle. -/
+def MixedHubSmall : Prop :=
+  ∀ (V : Type u) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (h k : V),
+    DiamLE G 4 → G.degree h = 4 → G.degree k = 5 → (∀ v, v ≠ h → v ≠ k → G.degree v = 3) →
+      Fintype.card V ≤ 40 → HasDyadicCycle G
+
+/-! ### The finite-order gap cases
+
+Each proposition below is exactly what the reduction needs after the proved steps: the dossier
+settles these cases by written proofs and by exact C++17 enumeration (replayed, not
+formalized). `Residual` proves each from its residual part below. -/
 
 /-- **Single hub, eccentricity four, orders 41–46** (`single-hub/PROOF.md`): written proofs at
 orders 45 and 46, and an exact C++ enumeration of 4,904 rooted chart cases at orders 41–44. -/
@@ -100,6 +143,36 @@ def MixedHubGap : Prop :=
     DiamLE G 4 → G.degree h = 4 → G.degree k = 5 → (∀ v, v ≠ h → v ≠ k → G.degree v = 3) →
       (Fintype.card V = 41 ∨ Fintype.card V = 43 ∨ Fintype.card V = 45 ∨
         Fintype.card V = 47 ∨ Fintype.card V = 49) →
+      HasCycleOfLength G 4 ∨ HasCycleOfLength G 8
+
+/-! ### The residual cases not formalized
+
+The dossier's written proofs are formalized: single hub at orders 45 and 46 (`SingleHubFar`), two
+degree-four hubs at orders 46 and 48 (`TwoDegreeFour46`, `TwoHubs`), mixed hubs at orders 47 and
+49 (`TwoHubs`). What remains of each gap proposition is the part the dossier settles only by
+exact C++17 enumeration (replayed, not formalized). -/
+
+/-- **Single hub, eccentricity four, orders 41–44** (`single-hub/PROOF.md`): the exact C++
+enumeration of 4,904 rooted chart cases. -/
+def SingleHubResidualGap : Prop :=
+  ∀ (V : Type u) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (h : V),
+    DiamLE G 4 → 3 < G.degree h → (∀ v, v ≠ h → G.degree v = 3) → (∃ x, G.dist h x = 4) →
+      41 ≤ Fintype.card V → Fintype.card V ≤ 44 → HasCycleOfLength G 4 ∨ HasCycleOfLength G 8
+
+/-- **Two nonadjacent degree-four hubs, orders 42 and 44** (`two-degree-four/N42-N44-PROOF.md`):
+exact C++ enumeration. -/
+def TwoDegreeFourResidualGap : Prop :=
+  ∀ (V : Type u) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (h k : V),
+    DiamLE G 4 → h ≠ k → G.degree h = 4 → G.degree k = 4 →
+      (∀ v, v ≠ h → v ≠ k → G.degree v = 3) → ¬G.Adj h k →
+      (Fintype.card V = 42 ∨ Fintype.card V = 44) → HasDyadicCycle G
+
+/-- **Mixed hubs, orders 41, 43, 45** (`mixed-hubs/`): exact C++ enumeration at orders 45
+(`PROOF.md`), 43 (`N43-PROOF.md`) and 41 (`N41-ENUMERATION.md`). -/
+def MixedHubResidualGap : Prop :=
+  ∀ (V : Type u) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (h k : V),
+    DiamLE G 4 → G.degree h = 4 → G.degree k = 5 → (∀ v, v ≠ h → v ≠ k → G.degree v = 3) →
+      (Fintype.card V = 41 ∨ Fintype.card V = 43 ∨ Fintype.card V = 45) →
       HasCycleOfLength G 4 ∨ HasCycleOfLength G 8
 
 end MathProofs.ErdosGyarfas.DiameterFour

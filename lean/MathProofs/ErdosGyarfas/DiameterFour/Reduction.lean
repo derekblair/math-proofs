@@ -6,7 +6,10 @@ import MathProofs.ErdosGyarfas.DiameterFour.RadiusThree
 # Reduction of the PR #140 headlines to Theorem 5.1 and the finite gap cases
 
 The three headline theorems of `Statements` follow from Ducoffe–Dumitru Theorem 5.1 (parts (1)
-and (3)) together with the gap propositions:
+and (3)) together with the gap propositions. Theorem 5.1 enters only through its restrictions to
+the three profiles (`singleHubSmall_of`, `twoDegreeFourSmall_of`, `twoDegreeFourAdjacent_of`,
+`mixedHubSmall_of`), and each headline theorem is proved from those (`singleHubTheorem_of_small`
+and the others):
 
 * `singleHubTheorem_of`: a hub of eccentricity at most three is the radius-three theorem
   (`radius_three`, any order); a hub of eccentricity four forces order at most `46`
@@ -65,21 +68,6 @@ theorem card_le_of_two_hubs (hdiam : DiamLE G 4) (hmin : ∀ v, 3 ≤ G.degree v
     exact hm.trans (Nat.add_le_add_left (sum_excess_le _) _)
   · left
     omega
-
-/-- With all vertices other than `h, k` cubic, the total degree excess is that of `h` and `k`. -/
-theorem sum_excess_two {h k : V} (hk : h ≠ k) (hcub : ∀ v, v ≠ h → v ≠ k → G.degree v = 3) :
-    ∑ v, (G.degree v - 3) = (G.degree h - 3) + (G.degree k - 3) :=
-  sum_eq_add h k hk (fun c _ hc => by simp [hcub c hc.1 hc.2])
-    (fun hh => absurd (mem_univ h) hh) (fun hk' => absurd (mem_univ k) hk')
-
-/-- Minimum degree three, from the hub degrees. -/
-theorem min_degree_of_two_hubs {h k : V} (dh : 3 ≤ G.degree h) (dk : 3 ≤ G.degree k)
-    (hcub : ∀ v, v ≠ h → v ≠ k → G.degree v = 3) (v : V) : 3 ≤ G.degree v := by
-  by_cases hvh : v = h
-  · rw [hvh]; exact dh
-  by_cases hvk : v = k
-  · rw [hvk]; exact dk
-  rw [hcub v hvh hvk]
 
 /-- The order of a graph with two hubs of total excess `e` has the parity of `e`. -/
 theorem card_parity_of_two_hubs {h k : V} (hk : h ≠ k) (dh : 3 ≤ G.degree h)
@@ -158,16 +146,45 @@ theorem degree_deleteEdges_eq_three {h k : V} (hadj : G.Adj h k) (dh : G.degree 
 
 end Bounds
 
+/-! ### Theorem 5.1 on the three profiles -/
+
+/-- Theorem 5.1(1) implies its restriction to single-hub graphs. -/
+theorem singleHubSmall_of (dd : DucoffeDumitruOrder40.{u}) : SingleHubSmall.{u} := by
+  intro V _ G _ h _ hdeg hcub _ hn
+  have : Nonempty V := ⟨h⟩
+  refine dd V G (fun v => ?_) hn
+  by_cases hv : v = h
+  · rw [hv]; omega
+  · rw [hcub v hv]
+
+/-- Theorem 5.1(1) implies its restriction to graphs with two nonadjacent degree-four hubs. -/
+theorem twoDegreeFourSmall_of (dd : DucoffeDumitruOrder40.{u}) : TwoDegreeFourSmall.{u} := by
+  intro V _ G _ h k _ _ dh dk hcub _ hn
+  have : Nonempty V := ⟨h⟩
+  exact dd V G (min_degree_of_two_hubs (by omega) (by omega) hcub) hn
+
+/-- **Adjacent degree-four hubs.** Theorem 5.1(3) applies after deleting the hub edge
+(`degree_deleteEdges_eq_three`), as the order is at most `48`. -/
+theorem twoDegreeFourAdjacent_of (dd48 : DucoffeDumitruCubic48.{u}) :
+    TwoDegreeFourAdjacent.{u} := by
+  intro V _ G _ h k hdiam hk dh dk hcub hadj
+  classical
+  have : Nonempty V := ⟨h⟩
+  exact (dd48 V (G.deleteEdges {s(h, k)}) (degree_deleteEdges_eq_three hadj dh dk hcub)
+    (card_le_48_of_two_degree_four hdiam hk dh dk hcub)).mono (deleteEdges_le _)
+
+/-- Theorem 5.1(1) implies its restriction to mixed-hub graphs. -/
+theorem mixedHubSmall_of (dd : DucoffeDumitruOrder40.{u}) : MixedHubSmall.{u} := by
+  intro V _ G _ h k _ dh dk hcub hn
+  have : Nonempty V := ⟨h⟩
+  exact dd V G (min_degree_of_two_hubs (by omega) (by omega) hcub) hn
+
 /-! ### The headline theorems from Theorem 5.1 and the gap cases -/
 
-/-- **Single hub.** Theorem 5.1(1) and `SingleHubGap` imply `SingleHubTheorem`. -/
-theorem singleHubTheorem_of (dd : DucoffeDumitruOrder40.{u}) (gap : SingleHubGap.{u}) :
+/-- **Single hub.** `SingleHubSmall` and `SingleHubGap` imply `SingleHubTheorem`. -/
+theorem singleHubTheorem_of_small (small : SingleHubSmall.{u}) (gap : SingleHubGap.{u}) :
     SingleHubTheorem.{u} := by
   intro V _ G _ h hdiam hdeg hcub
-  have hmin : ∀ v, 3 ≤ G.degree v := fun v => by
-    by_cases hv : v = h
-    · rw [hv]; omega
-    · rw [hcub v hv]
   by_cases hecc : ∀ v, G.dist h v ≤ 3
   · have hc := radius_three G h hdiam.1 hcub (by omega) hecc
     exact ⟨hasDyadicCycle_of_four_or_eight hc, fun _ => hc⟩
@@ -175,39 +192,50 @@ theorem singleHubTheorem_of (dd : DucoffeDumitruOrder40.{u}) (gap : SingleHubGap
     have hx4 : G.dist h x = 4 := by have := hdiam.2 h x; omega
     have hn := card_le_46_of_far hdiam hx4 hcub
     by_cases hsmall : Fintype.card V ≤ 40
-    · have : Nonempty V := ⟨h⟩
-      exact ⟨dd V G hmin hsmall, fun h40 => absurd hsmall (by omega)⟩
+    · exact ⟨small V G h hdiam hdeg hcub ⟨x, hx4⟩ hsmall, fun h40 => absurd hsmall (by omega)⟩
     · have hc := gap V G h hdiam hdeg hcub ⟨x, hx4⟩ (by omega) hn
       exact ⟨hasDyadicCycle_of_four_or_eight hc, fun _ => hc⟩
+
+/-- **Single hub.** Theorem 5.1(1) and `SingleHubGap` imply `SingleHubTheorem`. -/
+theorem singleHubTheorem_of (dd : DucoffeDumitruOrder40.{u}) (gap : SingleHubGap.{u}) :
+    SingleHubTheorem.{u} :=
+  singleHubTheorem_of_small (singleHubSmall_of dd) gap
+
+/-- **Two degree-four hubs.** `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent` and
+`TwoDegreeFourGap` imply `TwoDegreeFourTheorem`. -/
+theorem twoDegreeFourTheorem_of_small (small : TwoDegreeFourSmall.{u})
+    (adj : TwoDegreeFourAdjacent.{u}) (gap : TwoDegreeFourGap.{u}) :
+    TwoDegreeFourTheorem.{u} := by
+  intro V _ G _ h k hdiam hk dh dk hcub
+  by_cases hadj : G.Adj h k
+  · exact adj V G h k hdiam hk dh dk hcub hadj
+  · have hn := card_le_48_of_two_degree_four hdiam hk dh dk hcub
+    have hpar := card_even_of_two_degree_four hk dh dk hcub
+    by_cases hsmall : Fintype.card V ≤ 40
+    · exact small V G h k hdiam hk dh dk hcub hadj hsmall
+    · exact gap V G h k hdiam hk dh dk hcub hadj (by omega)
 
 /-- **Two degree-four hubs.** Theorem 5.1(1), Theorem 5.1(3) and `TwoDegreeFourGap` imply
 `TwoDegreeFourTheorem`. -/
 theorem twoDegreeFourTheorem_of (dd40 : DucoffeDumitruOrder40.{u})
     (dd48 : DucoffeDumitruCubic48.{u}) (gap : TwoDegreeFourGap.{u}) :
-    TwoDegreeFourTheorem.{u} := by
-  intro V _ G _ h k hdiam hk dh dk hcub
-  have : Nonempty V := ⟨h⟩
-  have hn := card_le_48_of_two_degree_four hdiam hk dh dk hcub
-  by_cases hadj : G.Adj h k
-  · classical
-    exact (dd48 V (G.deleteEdges {s(h, k)}) (degree_deleteEdges_eq_three hadj dh dk hcub)
-      hn).mono (deleteEdges_le _)
-  · have hpar := card_even_of_two_degree_four hk dh dk hcub
-    by_cases hsmall : Fintype.card V ≤ 40
-    · exact dd40 V G (min_degree_of_two_hubs (by omega) (by omega) hcub) hsmall
-    · exact gap V G h k hdiam hk dh dk hcub hadj (by omega)
+    TwoDegreeFourTheorem.{u} :=
+  twoDegreeFourTheorem_of_small (twoDegreeFourSmall_of dd40) (twoDegreeFourAdjacent_of dd48) gap
 
-/-- **Mixed hubs.** Theorem 5.1(1) and `MixedHubGap` imply `MixedHubTheorem`. -/
-theorem mixedHubTheorem_of (dd : DucoffeDumitruOrder40.{u}) (gap : MixedHubGap.{u}) :
+/-- **Mixed hubs.** `MixedHubSmall` and `MixedHubGap` imply `MixedHubTheorem`. -/
+theorem mixedHubTheorem_of_small (small : MixedHubSmall.{u}) (gap : MixedHubGap.{u}) :
     MixedHubTheorem.{u} := by
   intro V _ G _ h k hdiam dh dk hcub
   have hn := card_le_49_of_mixed hdiam dh dk hcub
   have hpar := card_odd_of_mixed dh dk hcub
   by_cases hsmall : Fintype.card V ≤ 40
-  · have : Nonempty V := ⟨h⟩
-    exact ⟨dd V G (min_degree_of_two_hubs (by omega) (by omega) hcub) hsmall,
-      fun h40 => absurd hsmall (by omega)⟩
+  · exact ⟨small V G h k hdiam dh dk hcub hsmall, fun h40 => absurd hsmall (by omega)⟩
   · have hc := gap V G h k hdiam dh dk hcub (by omega)
     exact ⟨hasDyadicCycle_of_four_or_eight hc, fun _ => hc⟩
+
+/-- **Mixed hubs.** Theorem 5.1(1) and `MixedHubGap` imply `MixedHubTheorem`. -/
+theorem mixedHubTheorem_of (dd : DucoffeDumitruOrder40.{u}) (gap : MixedHubGap.{u}) :
+    MixedHubTheorem.{u} :=
+  mixedHubTheorem_of_small (mixedHubSmall_of dd) gap
 
 end MathProofs.ErdosGyarfas.DiameterFour
