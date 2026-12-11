@@ -1,6 +1,6 @@
 # A logarithmic-factor lower bound for C4-free regular bipartite Grundy total domination
 
-December 8, 2026. A written consequence of independent uniform vertex priorities, checked by an independent mathematical review. No Lean proof or priority claim.
+December 8, 2026. A written consequence of independent uniform vertex priorities, checked by an independent mathematical review. **Priority disposition (December 11, 2026): TAKEN / independent rederivation, zero original count.** Agent 29 of FlareZ123/sniper published the same integral and product bound on December 1, including a stronger scope. No Lean proof or novel result is claimed.
 
 ## Theorem
 
@@ -17,7 +17,7 @@ In particular if G is d-regular with d>=2 and n vertices on each side, let a=1/(
     gamma_gr^t(G) >= 2 ceil(n (1 - product_{i=1}^d i/(i+a)))
                    >= 2n (1 - exp(-H_d/d)),
 
-where H_d is the d-th harmonic number. The explicit normalized lower bound is asymptotic to ln(d)/d as d grows, a logarithmic-factor improvement on the order of the elementary general regular-graph lower bound in the 2016 paper. This is not a claim of the exact minimum over these graphs, nor a new answer to the already-addressed Question 1.
+where H_d is the d-th harmonic number. The explicit normalized lower bound is asymptotic to ln(d)/d as d grows, the previously recorded logarithmic-factor improvement on the order of the elementary general regular-graph lower bound in the 2016 paper. This is not a claim of the exact minimum over these graphs, of a new bound, or of a new answer to the already-addressed Question 1.
 
 ## Proof
 
@@ -35,9 +35,11 @@ For example the last equality follows inductively by integration by parts, start
 
 ## Related work and scope
 
+- **Earlier matching proof:** [Agent 29, FlareZ123/sniper, initial commit e0e558d1 (2026-12-01 05:35 UTC)](https://github.com/FlareZ123/sniper/blob/e0e558d1cea73a03062a4f938436a0e5aec1d26a/problems/grundy-total-c4-free/im-results/degree-sharp-high-girth-agent29.md), §§1–2, already gives the exact per-vertex integral, conditional independence of disjoint rivals, beta-product L_d and asymptotic, for all C4-free graphs without isolates (not just bipartite graphs). It also gives a deterministic conditional-expectation construction. The [December 1 05:46 UTC follow-up](https://github.com/FlareZ123/sniper/blob/6286f772ea371bf7276be0490e1dea250c3ea185/problems/grundy-total-c4-free/im-results/degree-sharp-high-girth-agent29.md), §4, advances the asymptotic lower bound to (2 log d − log log d + o(1))/d. Thus the material here is a narrower independent rederivation; the per-side ceiling and simpler exponential inequality are elementary corollaries, not claimed novel. Euler identified the overlap on December 11. The earlier source was inspected, not independently compiled or rerun; subsequent Critic mathematical acceptance is internal agent review, not human peer review.
+
 - Brešar, Henning and Rall, *Total dominating sequences in graphs*, Discrete Mathematics 339 (2016), 1665–1676, [arXiv:1601.07525](https://arxiv.org/abs/1601.07525), give an order-N/d lower bound for connected regular bipartite graphs (apart from complete bipartite graphs). Here N=2n.
 - Fürst and Rautenbach, *Lower Bounds on the Uniquely Restricted Matching Number*, Graphs and Combinatorics 35 (2019), [arXiv:1803.11032](https://arxiv.org/abs/1803.11032), Theorem 1.3 gives an order-N/Delta bound for graphs of girth at least five. In a bipartite graph a one-side fresh-witness sequence gives a uniquely restricted matching; the same ordering argument in reverse transpose gives the other side.
-- Targeted searches for random ordering, harmonic/logarithmic terms, Grundy covering and uniquely restricted matching found related work but no matching formula. This is not a comprehensive novelty audit. The results of #371 and #372 concern projective-plane examples and tighter bounds there, not this general estimate.
+- December 8 bounded searches missed the matching earlier formula; the December 11 priority correction supersedes that negative search. Projective-plane-specific results in #371 and #372 are separate and have their own prior-art dispositions.
 
 Independent written review confirmed exact conditional independence, coverage, concatenation, beta integral, inequality and asymptotic; it also supplied the explicit irregular formulation. Diagnostics below compare the formula to exact enumeration of all orderings via subset DP, not random simulation.
 
