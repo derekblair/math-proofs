@@ -50,6 +50,9 @@ Umbrella module for the Lean formalization of PR #138
 * `FranklHeightSix.Band.NestedGap.Scalar`, `FranklHeightSix.Band.NestedGap`: nested extra members
   with a gap of at least five are impossible (`TwoZero.nested_gap_five_absurd`), so every pair is
   incomparable or has gap at most four (`TwoZero.nestedGapSmall`).
+* `FranklHeightSix.Band.Incomparable`: incomparable extra members cannot both have three-point
+  complements (`TwoZero.incomparable_three_absurd`). Rectangle packing and averaging give
+  `W ≤ 3R + 6`, against Vaughan's weight bound. Every pair satisfies `SmallCrossFree`.
 * `FranklHeightSix.ThirdBand.Scalar`, `FranklHeightSix.ThirdBand`: the third band (`k = 1`),
   `|F| ≥ 4n + 4`.
 * `FranklHeightSix.FourthBand.Scalar`, `FranklHeightSix.FourthBand`: the fourth band (`k = 2`),
@@ -72,5 +75,7 @@ Umbrella module for the Lean formalization of PR #138
   `headline_of_twoLargeCrossRest` (with `VaughanThree`, to `TwoLargeCrossRest 3` and
   `TwoLargeCrossRest 4`, the case `(2, 0)` with two large cross unions), and
   `headline_of_residualLargeCrossRest` (to `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest
-  4`, the incomparable and small-gap configurations left after `TwoZero.nestedGapSmall`).
+  4`, the incomparable and small-gap configurations left after `TwoZero.nestedGapSmall`), and
+  `headline_of_smallResidualLargeCrossRest` (to `SmallResidualLargeCrossRest 3` and
+  `SmallResidualLargeCrossRest 4`, excluding also the incomparable both-size-three branch).
 -/

@@ -1,5 +1,5 @@
 import MathProofs.FranklHeightSix.LastBands
-import MathProofs.FranklHeightSix.Band.NestedGap
+import MathProofs.FranklHeightSix.Band.Incomparable
 
 /-!
 # Main results for PR #138
@@ -38,19 +38,28 @@ points has `|F| ≥ 4n + 10`. Writing `|F| = 2t`, it excludes six size bands abo
 * `headline_of_residualLargeCrossRest`: the same headline follows from the smaller hypotheses
   `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4`. Nested gaps of at least five are
   excluded (`TwoZero.nested_gap_five_absurd`), so every remaining pair is incomparable or has
-  nested gap at most four (`TwoZero.nestedGapSmall`).
+  nested gap at most four (`TwoZero.nestedGapSmall`);
+* `headline_of_smallResidualLargeCrossRest`: the same headline follows from
+  `SmallResidualLargeCrossRest 3` and `SmallResidualLargeCrossRest 4`. Two incomparable
+  exceptional members cannot both have three-point complements
+  (`TwoZero.incomparable_three_absurd`),
+  so only the other incomparable configurations and nested gaps of at most four remain
+  (`TwoZero.smallCrossFree`).
 
-`ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4` are the exact remaining gap, beside the
-three cited theorems. They are stated for the critical pairs of the proof (`CriticalPair`): `x`
-critical and `y` in more than half of the members avoiding `x`. A *cross union* is the union of a
-member containing `x` but not `y` and a member containing `y` but not `x`, and it is *large* if it
-leaves at least three points uncovered. The two extra members of a `TwoZero` pair are either
-incomparable or nested with gap at most four (`TwoZero.NestedGapSmall`). The PR argues these
-configurations on paper (`s4/INCOMPARABLE.md`, `ASYMPTOTIC.md`, `FINITE-METHOD.md`,
-`NESTED-BOTH.md`; `s5/S5-INCOMPARABLE.md`, `S5-NESTED-AND-ONE.md`), with exact C++ censuses as
-further inputs. Those arguments are not formalized here. The previous hypothesis
-`TwoLargeCrossRest k` is equivalent to the residual one
-(`twoLargeCrossRest_iff_residualLargeCrossRest`), and asks no more than `AtMostOneExtra k`
+`SmallResidualLargeCrossRest 3` and `SmallResidualLargeCrossRest 4` are the exact remaining gap,
+beside the three cited theorems. They are stated for the critical pairs of the proof
+(`CriticalPair`): `x` critical and `y` in more than half of the members avoiding `x`. A *cross
+union* is the union of a member containing `x` but not `y` and a member containing `y` but not `x`,
+and it is *large* if it leaves at least three points uncovered. The two extra members of a
+`TwoZero` pair are incomparable with at least one complement of size different from three, or
+nested with gap at most four (`SmallCrossFree`). The PR argues the remaining configurations on
+paper (`s4/INCOMPARABLE.md`, `ASYMPTOTIC.md`, `FINITE-METHOD.md`, `NESTED-BOTH.md`;
+`s5/S5-INCOMPARABLE.md`, `S5-NESTED-AND-ONE.md`), with exact C++ censuses as further inputs. Those
+remaining arguments are not formalized here. The previous residual hypothesis is equivalent to
+the strengthened one given `FranklTwelve` and `VaughanThree`
+(`residualLargeCrossRest_iff_smallResidualLargeCrossRest`). `TwoLargeCrossRest k` is equivalent to
+the previous residual one (`twoLargeCrossRest_iff_residualLargeCrossRest`), and asks no more than
+`AtMostOneExtra k`
 (`twoLargeCrossRest_of_atMostOneExtra`), the third tranche's gap. That in turn asks no more than
 `BandRest k` (`atMostOneExtra_of_bandRest`), the second tranche's gap; `BandRest 4` asks less than
 `SixthBandRest` (`bandRest_four_of_sixthBandRest`). `bandRests_of_lastTwoBandsExcluded` shows these
@@ -254,7 +263,9 @@ unions are the two members besides the staircase that contain `x` and `y` (`TwoZ
 of at least five are excluded (`TwoZero.nested_gap_five_absurd`); the dossier treats the remaining
 incomparable pairs (`s4/INCOMPARABLE.md`, `ASYMPTOTIC.md`, `FINITE-METHOD.md`;
 `s5/S5-INCOMPARABLE.md`) and small nested gaps (`s4/ONE-LARGE-REALIZED.md`, `NESTED-BOTH.md`;
-`s5/S5-NESTED-AND-ONE.md`), with exact censuses. Those are not formalized here. For `k = 3, 4`
+`s5/S5-NESTED-AND-ONE.md`), with exact censuses. The incomparable branch with two three-point
+complements is formalized
+(`TwoZero.incomparable_three_absurd`); the other branches are not. For `k = 3, 4`
 every critical pair has two large cross unions (`CriticalPair.two_large_crosses`), given the
 Vučković–Živković and Vaughan theorems; so `TwoLargeCrossRest k` is then equivalent to
 `AtMostOneExtra k` (`atMostOneExtra_iff_twoLargeCrossRest`). Without them it asks no more
@@ -349,6 +360,51 @@ theorem headline_of_residualLargeCrossRest (H5 : HeightFive) (VZ : FranklTwelve)
   headline_of_twoLargeCrossRest H5 VZ VT
     (twoLargeCrossRest_of_residualLargeCrossRest VZ VT le_rfl (by norm_num) h5)
     (twoLargeCrossRest_of_residualLargeCrossRest VZ VT (by norm_num) le_rfl h6)
+
+/-- The remaining case after `smallCrossFree`: incomparable pairs do not both have three-point
+complements, and nested pairs have gap at most four. -/
+def SmallResidualLargeCrossRest (k : ℕ) : Prop :=
+  ∀ F : Finset (Finset ℕ), IsMinimum 6 F → ∀ x y, CriticalPair F x y k →
+    ∀ E E', TwoZero F x y E E' k → SmallCrossFree F E E' →
+      (F.filter (fun A => x ∈ A ∧ y ∈ A)).card ≤ (ground F).card
+
+/-- The strengthened residual hypothesis asks less than the previous one. -/
+theorem smallResidualLargeCrossRest_of_residualLargeCrossRest {k : ℕ}
+    (h : ResidualLargeCrossRest k) : SmallResidualLargeCrossRest k := fun F hF x y hc E E' ht hs =>
+  h F hF x y hc E E' ht hs.1
+
+/-- With the published inputs, the strengthened residual hypothesis suffices for the previous
+one. -/
+theorem residualLargeCrossRest_of_smallResidualLargeCrossRest (VZ : FranklTwelve)
+    (VT : VaughanThree) {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4)
+    (h : SmallResidualLargeCrossRest k) : ResidualLargeCrossRest k := by
+  intro F hF x y hc E E' ht _
+  exact h F hF x y hc E E' ht (ht.smallCrossFree hF hk3 hk4
+    (hF.counterexample.thirteen_le_ground VZ) (hF.counterexample.card_triples_le_two VT))
+
+/-- The exact residual gap after excluding incomparable pairs with two three-point complements. -/
+theorem residualLargeCrossRest_iff_smallResidualLargeCrossRest (VZ : FranklTwelve)
+    (VT : VaughanThree) {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4) :
+    ResidualLargeCrossRest k ↔ SmallResidualLargeCrossRest k :=
+  ⟨smallResidualLargeCrossRest_of_residualLargeCrossRest,
+    residualLargeCrossRest_of_smallResidualLargeCrossRest VZ VT hk3 hk4⟩
+
+/-- The strengthened residual hypothesis implies the two-large-cross hypothesis. -/
+theorem twoLargeCrossRest_of_smallResidualLargeCrossRest (VZ : FranklTwelve)
+    (VT : VaughanThree) {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4)
+    (h : SmallResidualLargeCrossRest k) : TwoLargeCrossRest k :=
+  twoLargeCrossRest_of_residualLargeCrossRest VZ VT hk3 hk4
+    (residualLargeCrossRest_of_smallResidualLargeCrossRest VZ VT hk3 hk4 h)
+
+/-- **The headline after the size-three incomparable exclusion**: the other incomparable
+configurations and small nested gaps, together with the three named published inputs, imply
+`Headline`. -/
+theorem headline_of_smallResidualLargeCrossRest (H5 : HeightFive) (VZ : FranklTwelve)
+    (VT : VaughanThree) (h5 : SmallResidualLargeCrossRest 3)
+    (h6 : SmallResidualLargeCrossRest 4) : Headline :=
+  headline_of_residualLargeCrossRest H5 VZ VT
+    (residualLargeCrossRest_of_smallResidualLargeCrossRest VZ VT le_rfl (by norm_num) h5)
+    (residualLargeCrossRest_of_smallResidualLargeCrossRest VZ VT (by norm_num) le_rfl h6)
 
 /-- The remaining cases are implied by the gap after the fourth band: a critical pair of the band
 `k` has `|F| = 4n + 2k`, which `LastTwoBandsExcluded` rules out for `k = 3, 4`. -/
