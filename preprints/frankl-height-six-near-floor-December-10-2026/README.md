@@ -28,12 +28,14 @@ members and an undominated point `y` in more than half of the members avoiding `
 | A critical pair of \|F\| = 4n + 6 or 4n + 8 with N11 ≤ n has N11 + N00 ≤ 2n, when n ≥ 13 and no point lies in three three-element members | **Proved in Lean** (`CriticalPair.card_add_le_of_le`). This excludes the case (p, q) = (1, 1) of both bands |
 | A critical pair of \|F\| = 4n + 6 or 4n + 8 has two distinct large cross unions, when n ≥ 13 and no point lies in three three-element members | **Proved in Lean** (`CriticalPair.two_large_crosses`). A cross union is X ∪ Y with X containing x but not y and Y containing y but not x; it is large if it misses at least three points. This excludes the case (p, q) = (2, 0) of both bands with at most one large cross union |
 | Two nested extra members have gap at most four | **Proved in Lean** (`TwoZero.nested_gap_five_absurd`). Every `TwoZero` pair is incomparable or has nested gap at most four (`TwoZero.nestedGapSmall`). The proof uses direct incidence counting, without weighted pairing or finite checks |
+| Two incomparable extra members cannot both have three-point complements | **Proved in Lean** (`TwoZero.incomparable_three_absurd`). Rectangle packing and averaging give `W ≤ 3R + 6`, against Vaughan's weight bound. Every pair satisfies `SmallCrossFree` (`TwoZero.smallCrossFree`) |
 | The four cases of `BandRest 3` and `BandRest 4` ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `BandRest 3` and `BandRest 4` as hypotheses (`FranklHeightSix.headline_of_bandRest`) |
 | The two remaining cases ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `AtMostOneExtra 3` and `AtMostOneExtra 4` as hypotheses (`FranklHeightSix.headline_of_atMostOneExtra`). Given `FranklTwelve` and `VaughanThree`, `AtMostOneExtra k` is equivalent to `BandRest k` for k = 3, 4 (`bandRest_iff_atMostOneExtra`) |
 | The configurations with two large cross unions ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4` as hypotheses (`FranklHeightSix.headline_of_twoLargeCrossRest`). Given `FranklTwelve` and `VaughanThree`, `TwoLargeCrossRest k` is equivalent to `AtMostOneExtra k` for k = 3, 4 (`atMostOneExtra_iff_twoLargeCrossRest`) |
 | The incomparable and small-gap configurations ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4` as hypotheses (`FranklHeightSix.headline_of_residualLargeCrossRest`). Given `FranklTwelve` and `VaughanThree`, these are equivalent to `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4` (`twoLargeCrossRest_iff_residualLargeCrossRest`) |
+| The other incomparable configurations and small nested gaps ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `SmallResidualLargeCrossRest 3` and `SmallResidualLargeCrossRest 4` as hypotheses (`FranklHeightSix.headline_of_smallResidualLargeCrossRest`). These are equivalent to the previous residual hypotheses (`residualLargeCrossRest_iff_smallResidualLargeCrossRest`) |
 | The five cases left without Vaughan's theorem ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `FifthBandRest` and `SixthBandRest` as hypotheses (`FranklHeightSix.headline_of_bandRests`) |
-| \|F\| ≥ 4n + 10 (the pull request's headline) | Stated exactly (`FranklHeightSix.Headline`), **not proved**. The incomparable and small-gap configurations are argued in the pull request's dossier, on paper and with exact computer checks, but are neither formalized nor claimed here |
+| \|F\| ≥ 4n + 10 (the pull request's headline) | Stated exactly (`FranklHeightSix.Headline`), **not proved**. The incomparable configurations other than both-size-three and the small nested gaps are argued in the pull request's dossier, on paper and with exact computer checks, but are neither formalized nor claimed here |
 
 Details of the Lean results:
 - The development is in
@@ -48,16 +50,21 @@ Details of the Lean results:
   hypothesis `FranklTwelve`, and only to give `n ≥ 13`, as in the pull request.
 - Vaughan's three-sets theorem (2004), "any union-closed family that contains three 3-sets with
   a common element satisfies Frankl's conjecture" in the form reported by Pulaj
-  (arXiv:1903.02317, Theorem 7), enters as the explicit hypothesis `VaughanThree`. It is used
-  only in the sixth band's case (p, q) = (1, 0) and in the case (1, 1) of both bands, to show
-  that no point lies in three three-element members, as in the pull request. The case (2, 0)
-  uses it only through those cases (`CriticalPair.ground_lt_both`).
-- The remaining gap is `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4`: every critical
-  pair of a minimum counterexample with \|F\| = 4n + 6, respectively 4n + 8, and every `TwoZero`
-  pair that is incomparable or has nested gap at most four has N11 ≤ n. Nested gaps of at least
-  five are impossible (`TwoZero.nested_gap_five_absurd`), so `TwoZero.nestedGapSmall` leaves
-  exactly these configurations. Given `FranklTwelve` and `VaughanThree`, they are equivalent to
-  the fourth tranche's hypotheses `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4`
+  (arXiv:1903.02317, Theorem 7), enters as the explicit hypothesis `VaughanThree`. It supplies
+  the sparse-triple weight bound in the sixth band's case (p, q) = (1, 0), in the case (1, 1)
+  of both bands, and in the size-three incomparable exclusion. The remaining case hypotheses
+  inherit it through those arguments.
+- The remaining gap is `SmallResidualLargeCrossRest 3` and `SmallResidualLargeCrossRest 4`: every
+  critical pair of a minimum counterexample with \|F\| = 4n + 6, respectively 4n + 8, and every
+  `TwoZero` pair satisfying `SmallCrossFree` has N11 ≤ n. This leaves incomparable pairs other
+  than both complements of size three, and nested gaps of at most four. Nested gaps of at least
+  five are impossible (`TwoZero.nested_gap_five_absurd`), and incomparable pairs with two
+  three-point complements are impossible (`TwoZero.incomparable_three_absurd`), so
+  `TwoZero.smallCrossFree` leaves exactly these configurations. Given `FranklTwelve` and
+  `VaughanThree`, they are equivalent to the fifth tranche's hypotheses
+  `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4`
+  (`residualLargeCrossRest_iff_smallResidualLargeCrossRest`), then to the fourth tranche's
+  hypotheses `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4`
   (`twoLargeCrossRest_iff_residualLargeCrossRest`), and so to the third tranche's hypotheses
   `AtMostOneExtra 3` and `AtMostOneExtra 4` (every critical pair has N11 ≤ n), and to
   `BandRest 3` and `BandRest 4` (every critical pair has N11 + N00 ≤ 2n), because the case
@@ -67,14 +74,16 @@ Details of the Lean results:
   (`remainingBandsExcluded_iff`, `bandRests_of_lastTwoBandsExcluded`,
   `bandRest_four_of_sixthBandRest`, `atMostOneExtra_of_bandRest`,
   `twoLargeCrossRest_of_atMostOneExtra`).
-- Outside three cases the proofs do not use Vaughan's theorem: two weight bounds replace it,
-  the top of the family avoiding both coordinates and the trace weight (Remarks 6.7 and 8.3 of
-  the paper). In the case (1, 1) the top also replaces the pull request's disjoint-support
-  bound and its kernel-checked banks for 13 ≤ n ≤ 63 (Remark 11.5). In the case (2, 0) with at
-  most one large cross union, the pull request's local caps enter the averaging itself, which
-  replaces its computer census for 13 ≤ n ≤ 99 (Remark 12.15). For nested gaps of at least five,
-  direct incidence counting replaces the pull request's weighted pairing and its finite checks
-  (Theorem 12.14). No proof uses the pull request's computer checks.
+- Two weight bounds replace Vaughan's theorem in other arguments: the top of the family avoiding
+  both coordinates and the trace weight (Remarks 6.7 and 8.3 of the paper). In the case (1, 1)
+  the top also replaces the pull request's disjoint-support bound and its kernel-checked banks
+  for 13 ≤ n ≤ 63 (Remark 11.5). In the case (2, 0) with at most one large cross union, the
+  pull request's local caps enter the averaging itself, which replaces its computer census for
+  13 ≤ n ≤ 99 (Remark 12.16). For nested gaps of at least five, direct incidence counting
+  replaces the pull request's weighted pairing and its finite checks (Theorem 12.14). For
+  incomparable pairs with two three-point complements, rectangle packing and averaging give the
+  contradiction without a finite check (Theorem 12.15). No proof uses the pull request's computer
+  checks.
 - The partner coordinate is chosen by minimality, not by the height-five theorem.
 
 The paper makes no claim of a solution of the height-six case and no claim of priority.
