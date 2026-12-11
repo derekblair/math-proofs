@@ -21,16 +21,19 @@ of `F10`, `F01` inside `E` (sizes `u`, `v`) and `D00` for the members of `F00` i
   each: if `f00(z) + r ≤ e(z) + a_z + b_z` on `V`, now with `a_z`, `b_z` counted in `P`, `Q`, then
   `r ∑_V f00 + 2u'v' ≤ u'v' |V \ E| + 2r² + r ∑_V e`, with `u'`, `v'` the members of `P`, `Q`
   inside `E`.
-* **`D00` has height two** (`ExceptionalPair.heightLE_D00`) given a member `X₀ ∈ F10` inside `E`:
-  a chain `G1 ⊂ G2 ⊂ G3` extends by `G3 ∪ X₀ ⊂ E ⊂ C_a ⊂ U`. So `d ≤ n - b - 1`
-  (`ExceptionalPair.card_D00_le`), and `C_y, C_x ⊄ E` once some member of `F00` is not inside `E`
-  (`ExceptionalPair.not_cy_subset_of_lt`).
+* **`D00` has height two** (`ExceptionalPair.heightLE_D00_two`) given a member `X₀ ∈ F10` inside
+  `E`: a chain `G1 ⊂ G2 ⊂ G3` extends by `G3 ∪ X₀ ⊂ E ⊂ C_a ⊂ U` (`ExceptionalPair.heightLE_D00`).
+  So `d ≤ n - b - 1` (`ExceptionalPair.card_D00_le`), and `C_y, C_x ⊄ E` once some member of `F00`
+  is not inside `E` (`ExceptionalPair.not_cy_subset_of_lt`).
 * **Traces and incidence** (`ExceptionalPair.trace`, `ExceptionalPair.incidence_total`,
   `ExceptionalPair.trace_weight`): a member `G ⊄ E` misses at most `κ` points of `B`, where
-  `|U \ C_a| ≤ κ` for `a ∈ B` (`κ = 2` by principal complements), and each point of `B` lies in at
-  most `n + 2 + k` members outside `F11`.
+  `|U \ C_a| ≤ κ` for `a ∈ B` (`κ = 2` by principal complements,
+  `ExceptionalPair.principal_le_two`), and each point of `B` lies in at most `n + 2 + k` members
+  outside `F11`.
 * **Projection** (`ExceptionalPair.proj`): for `G ∈ F00` with `G ⊄ E`, `X ↦ X ∪ G` gives
-  `u ≤ |F10 \ R10| 2^{g₁}`, `v ≤ |F01 \ R01| 2^{g₂}` with `g₁ + g₂ ≤ |E ∩ G|`.
+  `u ≤ |F10 \ R10| 2^{g₁}`, `v ≤ |F01 \ R01| 2^{g₂}` with `g₁ + g₂ ≤ |E ∩ G|`. With a member `T`
+  of `F00` not inside `E` set apart, the trace of `F00` on `E` is at least `|E ∩ T|` plus the
+  quotas of the others (`ExceptionalPair.wout_ge_top`).
 * **Attached or atomic** (`ExceptionalPair.split`): either some `C_a` (`a ∈ B`) misses another
   point, and then the two rectangle sides have height two (`u + v ≤ n - b`) and `d ≤ 1`; or every
   `C_a` misses only `a` (`κ = 1`).
@@ -343,6 +346,34 @@ theorem heightLE_D00 (he : ExceptionalPair F x y E k) (hF : IsMinimum 6 F) {m : 
     · exact hyX₀ h'
   · exact (mem_filter.1 (mem_filter.1 hm).1).2.1 (mem_union_right _ hxX₀)
 
+/-- **`D00` has height two**, given a member `X₀ ∈ F10` inside `E`: the members strictly inside `E`
+lie below `E ⊂ C_a ⊂ U` for a point `a` outside `E`, so they have height three, and the lift
+`G ↦ G ∪ X₀` loses one more unit. -/
+theorem heightLE_D00_two (he : ExceptionalPair F x y E k) (hF : IsMinimum 6 F) {X₀ : Finset α}
+    (hX₀ : X₀ ∈ F₁₀) (hX₀E : X₀ ⊆ E) : HeightLE D₀₀ 2 := by
+  obtain ⟨a, ha⟩ : (ground F \ E).Nonempty := by
+    rw [← card_pos]; have := he.three_le; omega
+  have haC : avoidTop F a ⊂ ground F := Finset.ssubset_iff_subset_ne.2
+    ⟨avoidTop_subset_ground a, avoidTop_ne_ground (mem_sdiff.1 ha).1⟩
+  have hbelow := he.heightLE_below hF [avoidTop F a, ground F] (m := 3) rfl
+    (by
+      intro B hB
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hB
+      rcases hB with rfl | rfl
+      · exact hF.avoidTop_mem a
+      · exact hF.counterexample.closed.ground_mem hF.counterexample.nonempty)
+    (by
+      intro B hB
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hB
+      rcases hB with rfl | rfl
+      · exact he.ssubset_avoidTop ha
+      · exact (he.ssubset_avoidTop ha).trans haC)
+    (List.pairwise_cons.2 ⟨by
+        intro B hB
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hB
+        rw [hB]; exact haC, List.pairwise_singleton _ _⟩)
+  exact he.heightLE_D00 hF hbelow hX₀ hX₀E
+
 /-- With height two, `d ≤ n - b - 1`: `D00` lives on `E \ {x, y}`. -/
 theorem card_D00_le (he : ExceptionalPair F x y E k) (hF : IsMinimum h F) (hh : HeightLE D₀₀ 2) :
     (D₀₀).card + (ground F \ E).card + 1 ≤ (ground F).card := by
@@ -423,6 +454,18 @@ theorem trace (he : ExceptionalPair F x y E k) (hF : IsMinimum h F) {κ : ℕ}
       rcases mem_union.1 hzC with h'' | h''
       · exact hzE h''
       · exact hzG h''
+
+/-- **Principal complements** (`κ = 2`): given a member `X₀ ∈ F10` inside `E`, each `C_a` with
+`a ∉ E` misses at most two points. -/
+theorem principal_le_two (he : ExceptionalPair F x y E k) (hF : IsMinimum 6 F) {X₀ : Finset α}
+    (hX₀ : X₀ ∈ F₁₀) (hX₀E : X₀ ⊆ E) :
+    ∀ a ∈ ground F \ E, (ground F \ avoidTop F a).card ≤ 2 := by
+  obtain ⟨hX₀F, hxX₀, hyX₀⟩ := mem_filter.1 hX₀
+  intro a ha
+  obtain ⟨haU, haE⟩ := mem_sdiff.1 ha
+  exact hF.principal_card_le he.x_mem he.y_mem he.ne he.x_undom he.y_undom
+    (by rw [he.card_both hF]; omega) haU (fun e => haE (e ▸ he.y_mem_E)) hX₀F hxX₀ hyX₀
+    (fun h' => haE (hX₀E h'))
 
 /-- **Incidence** for a subfamily `T`: `(b - κ)` times its members not inside `E` is at most its
 total frequency outside `E`. -/
@@ -541,6 +584,23 @@ theorem wout_ge (hF : IsMinimum h F) {c : ℕ} (hc : ∀ G ∈ F₀₀, ¬ G ⊆
     fun G hG => hc G (mem_filter.1 hG).1 (mem_filter.1 hG).2
   rw [smul_eq_mul] at h1 h2
   have := Nat.mul_comm c ((F₀₀).filter (fun G => ¬ G ⊆ E)).card
+  omega
+
+/-- `W_E ≥ w_d + |E ∩ T| + c (m - 1)` for a member `T ∈ F00` not inside `E`, with `w_d` the total
+size of `D00` and `m` the members of `F00` not inside `E`, when each of them other than `T` meets
+`E` at least `c` times. -/
+theorem wout_ge_top {T : Finset α} (hT : T ∈ F₀₀) (hTE : ¬ T ⊆ E) {c : ℕ}
+    (hc : ∀ G ∈ F₀₀, ¬ G ⊆ E → G ≠ T → c ≤ (E ∩ G).card) :
+    ∑ G ∈ D₀₀, G.card + (E ∩ T).card + c * (((F₀₀).filter (fun G => ¬ G ⊆ E)).card - 1) ≤
+      ∑ z ∈ E, freq F₀₀ z := by
+  have hTm : T ∈ (F₀₀).filter (fun G => ¬ G ⊆ E) := mem_filter.2 ⟨hT, hTE⟩
+  rw [wout_split, ← add_sum_erase _ (fun G => (E ∩ G).card) hTm]
+  have h2 := card_nsmul_le_sum (((F₀₀).filter (fun G => ¬ G ⊆ E)).erase T)
+    (fun G => (E ∩ G).card) c fun G hG =>
+      hc G (mem_filter.1 (mem_of_mem_erase hG)).1 (mem_filter.1 (mem_of_mem_erase hG)).2
+        (ne_of_mem_erase hG)
+  rw [smul_eq_mul, card_erase_of_mem hTm] at h2
+  have := Nat.mul_comm c (((F₀₀).filter (fun G => ¬ G ⊆ E)).card - 1)
   omega
 
 /-! ### Attached or atomic -/

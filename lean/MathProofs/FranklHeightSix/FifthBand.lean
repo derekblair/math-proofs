@@ -12,8 +12,10 @@ The band `|F| = 4n + 6` (`t = 2n + 3`, `k = 3`). Take `x` critical and `y` its p
 * `p = 1`, `q = 0`: the members containing `x` and `y` are the staircase and one more member `E`.
   If `E` misses at most two points this is `BandPair.not_caseC`. Otherwise it is the exceptional
   case, whose integer facts (`Exceptional.bounds`) `fifth_case_absurd` refutes for `n ≥ 13`.
-* `(p, q) = (1, 1)` and `(2, 0)`, that is `N11 + N00 > 2n`: not formalized. The PR treats them in
-  `s4/ONE-EXCEPTION.md` (`q = 1`) and in `s4/ONE-LARGE-REALIZED.md`, `INCOMPARABLE.md`,
+* `(p, q) = (1, 1)` and `(2, 0)`, that is `N11 + N00 > 2n`: not treated here. The case `(1, 1)`
+  (`s4/ONE-EXCEPTION.md`, `q = 1`) is proved in `Band/OneOne.lean`, given at most two
+  three-element members through each point (`CriticalPair.card_add_le_of_le`). The case `(2, 0)`
+  is not formalized. The PR treats it in `s4/ONE-LARGE-REALIZED.md`, `INCOMPARABLE.md`,
   `NESTED-BOTH.md`, `ASYMPTOTIC.md` and `FINITE-METHOD.md` (`p = 2`), using Vaughan's theorem and
   exact C++ censuses.
 

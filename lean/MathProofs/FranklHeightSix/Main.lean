@@ -1,4 +1,5 @@
 import MathProofs.FranklHeightSix.SixthBand
+import MathProofs.FranklHeightSix.Band.OneOne
 
 /-!
 # Main results for PR #138
@@ -17,24 +18,29 @@ points has `|F| ≥ 4n + 10`. Writing `|F| = 2t`, it excludes six size bands abo
   theorem and Vaughan's three-sets theorem; the proof here needs neither;
 * `fifth_band_bound`: `|F| ≥ 4n + 8` (band `t = 2n + 3`, `s4/EXCLUDE-S4.md`), assuming
   `HeightFive`, the Vučković–Živković theorem `FranklTwelve` (for `n ≥ 13`, as in the PR) and
-  `FifthBandRest`, the two cases of that band not formalized here;
+  `FifthBandRest`, the two cases of that band the band theorem leaves open;
 * `headline_of_bandRests`: `Headline` follows from `HeightFive`, `FranklTwelve`, `FifthBandRest`
   and `SixthBandRest`, the three cases of the band `t = 2n + 4` not formalized in the second
   tranche;
 * `headline_of_bandRest`: `Headline` follows from `HeightFive`, `FranklTwelve`, Vaughan's
   three-sets theorem `VaughanThree` (cited by the PR from the fourth band on), `BandRest 3` and
   `BandRest 4`. Vaughan's theorem closes the case `(p, q) = (1, 0)` of the band `t = 2n + 4`
-  (`BandPair.sixth_one_absurd`), so two cases of each of the last two bands remain.
+  (`BandPair.sixth_one_absurd`), so two cases of each of the last two bands remain;
+* `headline_of_atMostOneExtra`: `Headline` follows from `HeightFive`, `FranklTwelve`,
+  `VaughanThree`, `AtMostOneExtra 3` and `AtMostOneExtra 4`. The case `(p, q) = (1, 1)` of both
+  bands is proved (`CriticalPair.card_add_le_of_le`), so `BandRest k` is equivalent to
+  `AtMostOneExtra k`, the case `(2, 0)` (`bandRest_iff_atMostOneExtra`).
 
-`BandRest 3` (which is `FifthBandRest`) and `BandRest 4` are the exact remaining gap, beside the
-three cited theorems. They are stated for the critical pairs of the proof (`CriticalPair`): `x`
-critical and `y` in more than half of the members avoiding `x`. They bound how many members
-contain both, or neither, of `x` and `y`. The PR argues the excluded cases on paper in `s4/` and
-`s5/`, with Vaughan's theorem and exact C++ censuses as further inputs. None of that is formalized
-here. `BandRest 4` asks less than `SixthBandRest` (`bandRest_four_of_sixthBandRest`).
-`bandRests_of_lastTwoBandsExcluded` shows the gap is implied by `LastTwoBandsExcluded`, the gap
-after the fourth band, which in turn is equivalent, given `HeightFive`, to the first tranche's gap
-`RemainingBandsExcluded` (`remainingBandsExcluded_iff`).
+`AtMostOneExtra 3` and `AtMostOneExtra 4` are the exact remaining gap, beside the three cited
+theorems. They are stated for the critical pairs of the proof (`CriticalPair`): `x` critical and
+`y` in more than half of the members avoiding `x`. They bound how many members contain both `x`
+and `y`. The PR argues the excluded case on paper in `s4/` and `s5/`, with Vaughan's theorem and
+exact C++ censuses as further inputs. None of that is formalized here. `AtMostOneExtra k` asks no
+more than `BandRest k` (`atMostOneExtra_of_bandRest`), the second tranche's gap; `BandRest 4` asks
+less than `SixthBandRest` (`bandRest_four_of_sixthBandRest`). `bandRests_of_lastTwoBandsExcluded`
+shows these are implied by `LastTwoBandsExcluded`, the gap after the fourth band, which in turn is
+equivalent, given `HeightFive`, to the first tranche's gap `RemainingBandsExcluded`
+(`remainingBandsExcluded_iff`).
 -/
 
 namespace FranklHeightSix
@@ -103,19 +109,22 @@ theorem headline_of_remainingBandsExcluded (H5 : HeightFive) (hR : RemainingBand
     Headline :=
   headline_of_lastTwoBandsExcluded H5 ((remainingBandsExcluded_iff H5).1 hR)
 
-/-- The part of the fifth band (`|F| = 4n + 6`, `t = 2n + 3`) not formalized here: every critical
-pair has `N11 + N00 ≤ 2n`. Writing `N11 = n - 1 + p` and `N00 = n - 1 + p + q`, this excludes the
-cases `(p, q) = (1, 1)` (`s4/ONE-EXCEPTION.md`, `q = 1`) and `(2, 0)` (`s4/ONE-LARGE-REALIZED.md`,
-`INCOMPARABLE.md`, `NESTED-BOTH.md`). -/
+/-- The part of the fifth band (`|F| = 4n + 6`, `t = 2n + 3`) that `fifth_band_bound` assumes:
+every critical pair has `N11 + N00 ≤ 2n`. Writing `N11 = n - 1 + p` and `N00 = n - 1 + p + q`,
+this excludes the cases `(p, q) = (1, 1)` (`s4/ONE-EXCEPTION.md`, `q = 1`) and `(2, 0)`
+(`s4/ONE-LARGE-REALIZED.md`, `INCOMPARABLE.md`, `NESTED-BOTH.md`). With the Vučković–Živković and
+Vaughan theorems the case `(1, 1)` is proved (`bandRest_iff_atMostOneExtra`). -/
 def FifthBandRest : Prop :=
   ∀ F : Finset (Finset ℕ), IsMinimum 6 F → ∀ x y, CriticalPair F x y 3 →
     (F.filter (fun A => x ∈ A ∧ y ∈ A)).card + (F.filter (fun A => x ∉ A ∧ y ∉ A)).card ≤
       2 * (ground F).card
 
-/-- The part of the sixth band (`|F| = 4n + 8`, `t = 2n + 4`) not formalized here: every critical
-pair has `N11 < n`, that is, the members containing `x` and `y` are the staircase. This excludes
-the cases `(p, q) = (1, 0)`, `(1, 1)` and `(2, 0)` (`s5/S5-ONE-EXCEPTION.md`,
-`S5-NESTED-AND-ONE.md`, `S5-INCOMPARABLE.md`). -/
+/-- The part of the sixth band (`|F| = 4n + 8`, `t = 2n + 4`) that `headline_of_bandRests`
+assumes: every critical pair has `N11 < n`, that is, the members containing `x` and `y` are the
+staircase. This excludes the cases `(p, q) = (1, 0)`, `(1, 1)` and `(2, 0)`
+(`s5/S5-ONE-EXCEPTION.md`, `S5-NESTED-AND-ONE.md`, `S5-INCOMPARABLE.md`). With the
+Vučković–Živković and Vaughan theorems the first two are proved (`BandPair.sixth_one_absurd`,
+`bandRest_iff_atMostOneExtra`). -/
 def SixthBandRest : Prop :=
   ∀ F : Finset (Finset ℕ), IsMinimum 6 F → ∀ x y, CriticalPair F x y 4 →
     (F.filter (fun A => x ∈ A ∧ y ∈ A)).card < (ground F).card
@@ -141,11 +150,13 @@ theorem headline_of_bandRests (H5 : HeightFive) (VZ : FranklTwelve) (h5 : FifthB
   have heven := hF.even_card
   omega
 
-/-- The cases of the band `|F| = 4n + 2k` not formalized here for `k = 3, 4`: every critical pair
-has `N11 + N00 ≤ 2n`. Writing `N11 = n - 1 + p` and `N00 = n - 1 + p + q`, this excludes the cases
-`(p, q) = (1, 1)` (`s4/ONE-EXCEPTION.md`, `s5/S5-ONE-EXCEPTION.md`, `q = 1`) and `(2, 0)`
-(`s4/ONE-LARGE-REALIZED.md`, `INCOMPARABLE.md`, `NESTED-BOTH.md`; `s5/S5-NESTED-AND-ONE.md`,
-`S5-INCOMPARABLE.md`). `BandRest 3` is `FifthBandRest` (`fifthBandRest_iff`). -/
+/-- The cases of the band `|F| = 4n + 2k` that the band theorems leave open for `k = 3, 4`: every
+critical pair has `N11 + N00 ≤ 2n`. Writing `N11 = n - 1 + p` and `N00 = n - 1 + p + q`, this
+excludes the cases `(p, q) = (1, 1)` (`s4/ONE-EXCEPTION.md`, `s5/S5-ONE-EXCEPTION.md`, `q = 1`) and
+`(2, 0)` (`s4/ONE-LARGE-REALIZED.md`, `INCOMPARABLE.md`, `NESTED-BOTH.md`;
+`s5/S5-NESTED-AND-ONE.md`, `S5-INCOMPARABLE.md`). `BandRest 3` is `FifthBandRest`
+(`fifthBandRest_iff`). With the Vučković–Živković and Vaughan theorems the case `(1, 1)` is proved,
+and `BandRest k` is equivalent to `AtMostOneExtra k` (`bandRest_iff_atMostOneExtra`). -/
 def BandRest (k : ℕ) : Prop :=
   ∀ F : Finset (Finset ℕ), IsMinimum 6 F → ∀ x y, CriticalPair F x y k →
     (F.filter (fun A => x ∈ A ∧ y ∈ A)).card + (F.filter (fun A => x ∉ A ∧ y ∉ A)).card ≤
@@ -175,6 +186,48 @@ theorem headline_of_bandRest (H5 : HeightFive) (VZ : FranklTwelve) (VT : Vaughan
     (hF.counterexample.card_triples_le_two VT) (h6 F hF)
   have heven := hF.even_card
   omega
+
+/-- The case `p = 2` of the band `|F| = 4n + 2k`, not formalized here: every critical pair has
+`N11 ≤ n`, that is, at most one member besides the staircase contains `x` and `y`. For `k = 3, 4`
+this is what remains of `BandRest k`, the case `(p, q) = (2, 0)` (`s4/ONE-LARGE-REALIZED.md`,
+`INCOMPARABLE.md`, `NESTED-BOTH.md`; `s5/S5-NESTED-AND-ONE.md`, `S5-INCOMPARABLE.md`): the case
+`(1, 1)` is proved (`bandRest_iff_atMostOneExtra`). -/
+def AtMostOneExtra (k : ℕ) : Prop :=
+  ∀ F : Finset (Finset ℕ), IsMinimum 6 F → ∀ x y, CriticalPair F x y k →
+    (F.filter (fun A => x ∈ A ∧ y ∈ A)).card ≤ (ground F).card
+
+/-- `AtMostOneExtra k` asks no more than `BandRest k`: as `y` lies in at most half of the members,
+a critical pair has `N11 ≤ N00`, so `N11 + N00 ≤ 2n` gives `N11 ≤ n`. -/
+theorem atMostOneExtra_of_bandRest {k : ℕ} (h : BandRest k) : AtMostOneExtra k := by
+  intro F hF x y hc
+  have h1 := h F hF x y hc
+  have hy := freq_eq_cells F x y
+  have hyt := hF.counterexample.noMajority y
+  have := hc.avoid_cells
+  have := hc.card
+  omega
+
+/-- **The case `(p, q) = (1, 1)` of the last two bands** (`s4/ONE-EXCEPTION.md`,
+`s5/S5-ONE-EXCEPTION.md`, `q = 1`): with the Vučković–Živković and Vaughan theorems,
+`AtMostOneExtra k` gives `BandRest k` for `k = 3, 4` (`CriticalPair.card_add_le_of_le`). -/
+theorem bandRest_of_atMostOneExtra (VZ : FranklTwelve) (VT : VaughanThree) {k : ℕ} (hk3 : 3 ≤ k)
+    (hk4 : k ≤ 4) (h : AtMostOneExtra k) : BandRest k := fun F hF x y hc =>
+  hc.card_add_le_of_le hF hk3 hk4 (hF.counterexample.thirteen_le_ground VZ)
+    (hF.counterexample.card_triples_le_two VT) (h F hF x y hc)
+
+/-- Given the Vučković–Živković and Vaughan theorems, `BandRest k` and `AtMostOneExtra k` are
+equivalent for `k = 3, 4`: of the two cases `BandRest k` excludes, only `(2, 0)` remains. -/
+theorem bandRest_iff_atMostOneExtra (VZ : FranklTwelve) (VT : VaughanThree) {k : ℕ} (hk3 : 3 ≤ k)
+    (hk4 : k ≤ 4) : BandRest k ↔ AtMostOneExtra k :=
+  ⟨atMostOneExtra_of_bandRest, bandRest_of_atMostOneExtra VZ VT hk3 hk4⟩
+
+/-- **The headline from the case `(2, 0)`**: assuming the height-five, Vučković–Živković and
+Vaughan theorems, `AtMostOneExtra 3` and `AtMostOneExtra 4`, a minimum counterexample of height at
+most six on `n` points has `|F| ≥ 4n + 10`. -/
+theorem headline_of_atMostOneExtra (H5 : HeightFive) (VZ : FranklTwelve) (VT : VaughanThree)
+    (h5 : AtMostOneExtra 3) (h6 : AtMostOneExtra 4) : Headline :=
+  headline_of_bandRest H5 VZ VT (bandRest_of_atMostOneExtra VZ VT le_rfl (by norm_num) h5)
+    (bandRest_of_atMostOneExtra VZ VT (by norm_num) le_rfl h6)
 
 /-- The remaining cases are implied by the gap after the fourth band: a critical pair of the band
 `k` has `|F| = 4n + 2k`, which `LastTwoBandsExcluded` rules out for `k = 3, 4`. -/

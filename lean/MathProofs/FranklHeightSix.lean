@@ -36,6 +36,10 @@ Umbrella module for the Lean formalization of PR #138
 * `FranklHeightSix.Band.Exceptional`: the exceptional case `N10 = N01 = n + k`, `N00 = n`
   (averaged sums, a member of `F10` inside `E`, quotas) and its integer facts
   `ExceptionalBounds`.
+* `FranklHeightSix.Band.OneOne.Scalar`, `FranklHeightSix.Band.OneOne`: the case `(p, q) = (1, 1)`
+  of the bands `k = 3, 4` (`N10 = n + k`, `N01 = n + k - 1`, `N00 = n + 1`), with two trims, for
+  `n ≥ 13` and at most two three-element members per point; so a critical pair with `N11 ≤ n` has
+  `N11 + N00 ≤ 2n` (`CriticalPair.card_add_le_of_le`).
 * `FranklHeightSix.ThirdBand.Scalar`, `FranklHeightSix.ThirdBand`: the third band (`k = 1`),
   `|F| ≥ 4n + 4`.
 * `FranklHeightSix.FourthBand.Scalar`, `FranklHeightSix.FourthBand`: the fourth band (`k = 2`),
@@ -47,6 +51,7 @@ Umbrella module for the Lean formalization of PR #138
   point, except only those with `N11 + N00 > 2n`.
 * `FranklHeightSix.Main`: `tian_bound`, `floor_bound`, `third_band_bound`, `fourth_band_bound`,
   `fifth_band_bound`, and the reductions of `Headline` to the unformalized cases:
-  `headline_of_bandRests` (to `FifthBandRest` and `SixthBandRest`) and `headline_of_bandRest`
-  (with `VaughanThree`, to `BandRest 3` and `BandRest 4`).
+  `headline_of_bandRests` (to `FifthBandRest` and `SixthBandRest`), `headline_of_bandRest`
+  (with `VaughanThree`, to `BandRest 3` and `BandRest 4`) and `headline_of_atMostOneExtra` (with
+  `VaughanThree`, to `AtMostOneExtra 3` and `AtMostOneExtra 4`, the case `(2, 0)`).
 -/

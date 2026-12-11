@@ -20,9 +20,10 @@ The band `|F| = 4n + 8` (`t = 2n + 4`, `k = 4`). With `x` critical, `y` its part
   most two three-element members, so `W_t ≥ 4n - 2` (`IsMinimum.cell00_triple_weight_four`).
   Then some member of `F10` lies inside `E` (`Exceptional.exists_inside_of_weight`), and
   `sixth_case_absurd` refutes the integer facts for `n ≥ 13`.
-* `(p, q) = (1, 1)` and `(2, 0)`, that is `N11 + N00 > 2n`: not formalized. The PR treats them in
-  `s5/S5-ONE-EXCEPTION.md` (`q = 1`), `S5-NESTED-AND-ONE.md` and `S5-INCOMPARABLE.md` (`p = 2`),
-  using exact C++ censuses.
+* `(p, q) = (1, 1)` and `(2, 0)`, that is `N11 + N00 > 2n`: not treated here. The case `(1, 1)`
+  (`s5/S5-ONE-EXCEPTION.md`, `q = 1`) is proved in `Band/OneOne.lean`, with Vaughan's theorem
+  (`CriticalPair.card_add_le_of_le`). The case `(2, 0)` is not formalized. The PR treats it in
+  `S5-NESTED-AND-ONE.md` and `S5-INCOMPARABLE.md` (`p = 2`), using exact C++ censuses.
 
 `IsMinimum.card_ne_four_mul_add_eight` closes the band from the staircase cases alone, assuming
 `N11 < n` for every critical pair. `IsMinimum.card_ne_four_mul_add_eight_of_triples` also closes

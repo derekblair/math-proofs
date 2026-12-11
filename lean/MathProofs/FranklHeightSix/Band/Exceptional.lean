@@ -16,9 +16,9 @@ members of `F10`, `F01` inside `E` (sizes `u`, `v`), `D00` for the members of `F
 * **A member of `F10` inside `E`** (`Exceptional.exists_inside_of_weight`), from the first bound
   whenever `W_t > 2R + b`: for `k ≤ 3` by the low weight `W_t ≥ 3n + 4`
   (`Exceptional.exists_inside`), for `k = 4` by Vaughan's weight bound (`SixthBand.lean`).
-* With it `D00` has height two (`ExceptionalPair.heightLE_D00`), so `d ≤ n - b - 1` and the weight
-  of `D00` is at least `(d - 1)²`. It follows that `C_y, C_x ⊄ E` (`Exceptional.not_cy_subset`), so
-  `u' = u` and `v' = v`.
+* With it `D00` has height two (`ExceptionalPair.heightLE_D00_two`), so `d ≤ n - b - 1` and the
+  weight of `D00` is at least `(d - 1)²`. It follows that `C_y, C_x ⊄ E`
+  (`Exceptional.not_cy_subset`), so `u' = u` and `v' = v`.
 * **Quotas** (`Exceptional.quota`): projection (`ExceptionalPair.proj`) with
   `|F10 \ R10| = n + k - u` and `|F01 \ R01| = n + k - v` makes each member of `F00` not inside `E`
   meet `E` once if `u + v > n + k`, and twice if `6(u + v) > 7(n + k)`.
@@ -236,29 +236,8 @@ theorem bounds_of_inside (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {X₀
         ((F₀₀).filter (fun G => ¬ G ⊆ E)).card) := by
   have h8 := he.eight_le
   have hb3 := he.three_le
-  obtain ⟨hX₀F, hxX₀, hyX₀⟩ := mem_filter.1 hX₀
   -- `D00` has height two
-  obtain ⟨a, ha⟩ : (ground F \ E).Nonempty := by rw [← card_pos]; omega
-  have haC : avoidTop F a ⊂ ground F := Finset.ssubset_iff_subset_ne.2
-    ⟨avoidTop_subset_ground a, avoidTop_ne_ground (mem_sdiff.1 ha).1⟩
-  have hbelow := he.heightLE_below hF [avoidTop F a, ground F] (m := 3) rfl
-    (by
-      intro B hB
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hB
-      rcases hB with rfl | rfl
-      · exact hF.avoidTop_mem a
-      · exact hF.counterexample.closed.ground_mem hF.counterexample.nonempty)
-    (by
-      intro B hB
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hB
-      rcases hB with rfl | rfl
-      · exact he.ssubset_avoidTop ha
-      · exact (he.ssubset_avoidTop ha).trans haC)
-    (List.pairwise_cons.2 ⟨by
-        intro B hB
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hB
-        rw [hB]; exact haC, List.pairwise_singleton _ _⟩)
-  have hh := he.heightLE_D00 hF hbelow hX₀ hX₀E
+  have hh := he.heightLE_D00_two hF hX₀ hX₀E
   have hd := he.card_D00_le hF hh
   have hsq := sq_le_sum_card_of_heightLE_two (ExceptionalPair.unionClosed_D00 hF) hh
   -- trimming changes nothing inside `E`
@@ -273,12 +252,7 @@ theorem bounds_of_inside (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {X₀
   have hv : (R₀₁).card ≤ R := by
     rw [← e2]; exact (card_filter_le _ _).trans (he.card_P01 hF hR).le
   -- principal complements: `κ = 2`
-  have hκ2 : ∀ a ∈ ground F \ E, (ground F \ avoidTop F a).card ≤ 2 := by
-    intro a ha
-    obtain ⟨haU, haE⟩ := mem_sdiff.1 ha
-    exact hF.principal_card_le he.x_mem he.y_mem he.ne he.x_undom he.y_undom
-      (by rw [he.card_both hF]; omega) haU (fun e => haE (e ▸ he.y_mem_E)) hX₀F hxX₀ hyX₀
-      (fun h' => haE (hX₀E h'))
+  have hκ2 := he.principal_le_two hF hX₀ hX₀E
   have hinc := he.incidence_total hF hκ2
   have htr := he.trace_weight hF hκ2
   -- the cells split by `E`
