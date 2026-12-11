@@ -25,7 +25,7 @@ of `F00`), `o = |E ∩ T00|`, `h0 = |T00 \ E|`, and `u`, `v`, `d` for the member
   `(R - 1)W + 2(u - 1)v ≤ 2(R - 1)² + (R - 1)o`. The dossier averages over the same sets, but
   where these have `h0` and `o` it has `b` and a support bound `P`: the points of `E ∩ T00` missing
   `A` lie in the union of the complements of the rows on `A`'s side, which is disjoint from the
-  other side's. Here `o` also counts towards `W` (`ExceptionalPair.wout_ge_top`), so it cancels and
+  other side's. Here `o` also counts towards `W` (`LargeCross.wout_ge_top`), so it cancels and
   no support bound is needed.
 * **Quotas** (`OneOne.quota`): projection with `|F10 \ R10| = R + 1 - u` and `|F01 \ R01| = R - v`
   makes each member of `F00` not inside `E` meet `E` once if `2(u + v) > 2R + 1`, and twice if
@@ -129,7 +129,8 @@ theorem avg_one (he : OneOne F x y E k) (hF : IsMinimum 6 F) {R : ℕ}
     R * ∑ z ∈ ground F, freq F₀₀ z + ((P₁₀).filter (fun A => A ⊆ E)).card * (R₀₁).card * 2 ≤
       ((P₁₀).filter (fun A => A ⊆ E)).card * (R₀₁).card * (ground F₀₀ \ E).card + R * R * 2 +
         R * ((ground F₀₀).card + (ground F₀₀ \ E).card) := by
-  have h1 := he.avg_le hF (erase_subset _ _) subset_rfl (he.card_P10 hF hR) (he.card_F01 hR)
+  have h1 := (he.toLargeCross hF).avg_le (erase_subset _ _) subset_rfl (he.card_P10 hF hR)
+    (he.card_F01 hR)
     (V := ground F₀₀) ground_cell00_subset (fun z => 1 + if z ∈ E then 0 else 1)
     fun z _ hz => he.point hF hR hz
   rwa [sum_freq_top, sum_one_add_ite] at h1
@@ -153,10 +154,11 @@ theorem avg_two (he : OneOne F x y E k) (hF : IsMinimum 6 F) {X₀ : Finset α} 
   have hPc : ((P₁₀).erase X₀).card = R' := by
     rw [card_erase_of_mem hX₀, he.card_P10 hF (R := R' + 1) (by omega), Nat.add_sub_cancel]
   have hP : (P₁₀).erase X₀ ⊆ F₁₀ := (erase_subset _ _).trans (erase_subset _ _)
-  have h1 := he.avg_le hF hP (erase_subset _ _) hPc (he.card_P01 hF hR) (V := ground F₀₀)
+  have hc := he.toLargeCross hF
+  have h1 := hc.avg_le hP (erase_subset _ _) hPc (he.card_P01 hF hR) (V := ground F₀₀)
     ground_cell00_subset (fun z => 1 + if z ∈ E then 0 else 1)
     fun z _ hz => he.point_two hF hR X₀ hz
-  have h2 := he.avg_le hF hP (erase_subset _ _) hPc (he.card_P01 hF hR)
+  have h2 := hc.avg_le hP (erase_subset _ _) hPc (he.card_P01 hF hR)
     (V := E ∩ ground F₀₀) (inter_subset_left.trans he.E_subset)
     (fun z => 1 + if z ∈ E then 0 else 1)
     fun z _ hz => he.point_two hF hR X₀ hz
@@ -196,7 +198,7 @@ theorem quota (he : OneOne F x y E k) (hF : IsMinimum 6 F) {R : ℕ}
     (hR : R + 1 = (ground F).card + k) {G : Finset α} (hG : G ∈ F₀₀) (hGE : ¬ G ⊆ E) :
     (2 * R + 1 < 2 * ((R₁₀).card + (R₀₁).card) → 1 ≤ (E ∩ G).card) ∧
       (7 * R + 4 < 6 * ((R₁₀).card + (R₀₁).card) → 2 ≤ (E ∩ G).card) := by
-  obtain ⟨g₁, g₂, hg, h1, h2⟩ := he.proj hF hG hGE
+  obtain ⟨g₁, g₂, hg, h1, h2⟩ := (he.toLargeCross hF).proj hF hG hGE
   have c1 := card_filter_add_card_filter_not (s := F₁₀) (fun A => A ⊆ E)
   have c2 := card_filter_add_card_filter_not (s := F₀₁) (fun A => A ⊆ E)
   rw [he.c10] at c1
@@ -232,12 +234,13 @@ theorem bounds_of_inside (he : OneOne F x y E k) (hF : IsMinimum 6 F)
   have h8 := he.eight_le
   have hb3 := he.three_le
   -- `D00` has height two, so `d ≤ n - b - 1`, and `C_y, C_x ⊄ E`
-  have hh := he.heightLE_D00_two hF hX₀ hX₀E
-  have hd := he.card_D00_le hF hh
-  have hsq := sq_le_sum_card_of_heightLE_two (ExceptionalPair.unionClosed_D00 hF) hh
+  have hc := he.toLargeCross hF
+  have hh := hc.heightLE_D00_two hF hX₀ hX₀E
+  have hd := hc.card_D00_le hF hh
+  have hsq := sq_le_sum_card_of_heightLE_two (LargeCross.unionClosed_D00 hF) hh
   have hlt : (D₀₀).card < (F₀₀).card := by rw [he.c00]; omega
-  have e1 := ExceptionalPair.filter_P10 (x := x) (ExceptionalPair.not_cy_subset_of_lt hlt)
-  have e2 := ExceptionalPair.filter_P01 (y := y) (ExceptionalPair.not_cx_subset_of_lt hlt)
+  have e1 := LargeCross.filter_P10 (x := x) (LargeCross.not_cy_subset_of_lt hlt)
+  have e2 := LargeCross.filter_P01 (y := y) (LargeCross.not_cx_subset_of_lt hlt)
   -- the cells split by `E`
   have c1 := card_filter_add_card_filter_not (s := F₁₀) (fun A => A ⊆ E)
   have c2 := card_filter_add_card_filter_not (s := F₀₁) (fun A => A ⊆ E)
@@ -258,7 +261,7 @@ theorem bounds_of_inside (he : OneOne F x y E k) (hF : IsMinimum 6 F)
   -- the two trims
   have hs1 := he.avg_one hF hR
   rw [e1, ← hm] at hs1
-  have hX₀P : X₀ ∈ P₁₀ := mem_erase.2 ⟨fun e => ExceptionalPair.not_cy_subset_of_lt hlt
+  have hX₀P : X₀ ∈ P₁₀ := mem_erase.2 ⟨fun e => LargeCross.not_cy_subset_of_lt hlt
     (e ▸ hX₀E), hX₀⟩
   have e3 : (((P₁₀).erase X₀).filter (fun A => A ⊆ E)).card = (R₁₀).card - 1 := by
     rw [filter_erase (p := fun A => A ⊆ E) X₀ P₁₀, e1,
@@ -277,8 +280,8 @@ theorem bounds_of_inside (he : OneOne F x y E k) (hF : IsMinimum 6 F)
   have hw : ∀ c, (∀ G ∈ F₀₀, ¬ G ⊆ E → G ≠ ground F₀₀ → c ≤ (E ∩ G).card) →
       ∑ G ∈ D₀₀, G.card + (E ∩ ground F₀₀).card + c * ((ground F).card - (D₀₀).card) ≤
         ∑ z ∈ E, freq F₀₀ z := by
-    intro c hc
-    have := ExceptionalPair.wout_ge_top hT hTE hc
+    intro c hcq
+    have := LargeCross.wout_ge_top hT hTE hcq
     rwa [show ((F₀₀).filter (fun G => ¬ G ⊆ E)).card - 1 = (ground F).card - (D₀₀).card by
       omega] at this
   have hw0 := hw 0 fun _ _ _ _ => Nat.zero_le _
@@ -307,7 +310,7 @@ theorem bounds_of_inside (he : OneOne F x y E k) (hF : IsMinimum 6 F)
   · have := hw 1 fun G hG hGE _ => (he.quota hF hR hG hGE).1 hlt'
     omega
   · exact hw 2 fun G hG hGE _ => (he.quota hF hR hG hGE).2 hlt'
-  · rcases he.split hF hX₀ hX₀E with h' | h'
+  · rcases hc.split hF hX₀ hX₀E with h' | h'
     · exact Or.inl h'
     · have h1 := he.incidence_total hF h'
       have h2 := he.trace_weight hF h'

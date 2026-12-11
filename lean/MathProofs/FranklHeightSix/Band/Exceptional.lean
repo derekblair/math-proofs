@@ -16,10 +16,10 @@ members of `F10`, `F01` inside `E` (sizes `u`, `v`), `D00` for the members of `F
 * **A member of `F10` inside `E`** (`Exceptional.exists_inside_of_weight`), from the first bound
   whenever `W_t > 2R + b`: for `k ≤ 3` by the low weight `W_t ≥ 3n + 4`
   (`Exceptional.exists_inside`), for `k = 4` by Vaughan's weight bound (`SixthBand.lean`).
-* With it `D00` has height two (`ExceptionalPair.heightLE_D00_two`), so `d ≤ n - b - 1` and the
+* With it `D00` has height two (`LargeCross.heightLE_D00_two`), so `d ≤ n - b - 1` and the
   weight of `D00` is at least `(d - 1)²`. It follows that `C_y, C_x ⊄ E`
   (`Exceptional.not_cy_subset`), so `u' = u` and `v' = v`.
-* **Quotas** (`Exceptional.quota`): projection (`ExceptionalPair.proj`) with
+* **Quotas** (`Exceptional.quota`): projection (`LargeCross.proj`) with
   `|F10 \ R10| = n + k - u` and `|F01 \ R01| = n + k - v` makes each member of `F00` not inside `E`
   meet `E` once if `u + v > n + k`, and twice if `6(u + v) > 7(n + k)`.
 
@@ -127,7 +127,7 @@ theorem pair_sum (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {R : ℕ}
         ((P₁₀).filter (fun A => A ⊆ E)).card * ((P₀₁).filter (fun A => A ⊆ E)).card * 2 ≤
       ((P₁₀).filter (fun A => A ⊆ E)).card * ((P₀₁).filter (fun A => A ⊆ E)).card * (V \ E).card +
         R * R * 2 :=
-  he.pair_sum_le hF (erase_subset _ _) (erase_subset _ _) (he.card_P10 hF hR)
+  (he.toLargeCross hF).pair_sum_le (erase_subset _ _) (erase_subset _ _) (he.card_P10 hF hR)
     (he.card_P01 hF hR) hV
 
 /-- **Averaged sums.** With `u'`, `v'` the trimmed members inside `E`:
@@ -143,9 +143,9 @@ theorem sum_bounds (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {R : ℕ}
       R * R * 2 := by
   have hP := he.card_P10 hF hR
   have hQ := he.card_P01 hF hR
-  have h1 := he.avg_le hF (erase_subset _ _) (erase_subset _ _) hP hQ (subset_refl _)
+  have h1 := (he.toLargeCross hF).avg_le (erase_subset _ _) (erase_subset _ _) hP hQ (subset_refl _)
     (fun z => if z ∈ E then 0 else 1) fun z _ hz => he.point hF hR hz
-  have h2 := he.avg_le hF (erase_subset _ _) (erase_subset _ _) hP hQ he.E_subset
+  have h2 := (he.toLargeCross hF).avg_le (erase_subset _ _) (erase_subset _ _) hP hQ he.E_subset
     (fun z => if z ∈ E then 0 else 1) fun z _ hz => he.point hF hR hz
   have e1 : ∑ z ∈ ground F, (if z ∈ E then 0 else 1) = (ground F \ E).card := by
     rw [sum_ite, sum_const_zero, zero_add, sum_const, smul_eq_mul, mul_one, sdiff_eq_filter]
@@ -189,12 +189,12 @@ theorem exists_inside (he : Exceptional F x y E k) (hF : IsMinimum 6 F) (hk : k 
 /-- `C_y ⊄ E`: otherwise every member avoiding `y` lies inside `E` and `d = n`. -/
 theorem not_cy_subset (he : Exceptional F x y E k)
     (hd : (D₀₀).card + (ground F \ E).card + 1 ≤ (ground F).card) : ¬ avoidTop F y ⊆ E :=
-  ExceptionalPair.not_cy_subset_of_lt (by rw [he.c00]; omega)
+  LargeCross.not_cy_subset_of_lt (by rw [he.c00]; omega)
 
 /-- `C_x ⊄ E`, likewise. -/
 theorem not_cx_subset (he : Exceptional F x y E k)
     (hd : (D₀₀).card + (ground F \ E).card + 1 ≤ (ground F).card) : ¬ avoidTop F x ⊆ E :=
-  ExceptionalPair.not_cx_subset_of_lt (by rw [he.c00]; omega)
+  LargeCross.not_cx_subset_of_lt (by rw [he.c00]; omega)
 
 /-! ### Projection quotas -/
 
@@ -204,7 +204,7 @@ theorem quota (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {G : Finset α} 
     (hGE : ¬ G ⊆ E) :
     ((ground F).card + k < (R₁₀).card + (R₀₁).card → 1 ≤ (E ∩ G).card) ∧
       (7 * ((ground F).card + k) < 6 * ((R₁₀).card + (R₀₁).card) → 2 ≤ (E ∩ G).card) := by
-  obtain ⟨g₁, g₂, hg, h1, h2⟩ := he.proj hF hG hGE
+  obtain ⟨g₁, g₂, hg, h1, h2⟩ := (he.toLargeCross hF).proj hF hG hGE
   have c1 := card_filter_add_card_filter_not (s := F₁₀) (fun A => A ⊆ E)
   have c2 := card_filter_add_card_filter_not (s := F₀₁) (fun A => A ⊆ E)
   rw [he.c10] at c1
@@ -237,12 +237,13 @@ theorem bounds_of_inside (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {X₀
   have h8 := he.eight_le
   have hb3 := he.three_le
   -- `D00` has height two
-  have hh := he.heightLE_D00_two hF hX₀ hX₀E
-  have hd := he.card_D00_le hF hh
-  have hsq := sq_le_sum_card_of_heightLE_two (ExceptionalPair.unionClosed_D00 hF) hh
+  have hc := he.toLargeCross hF
+  have hh := hc.heightLE_D00_two hF hX₀ hX₀E
+  have hd := hc.card_D00_le hF hh
+  have hsq := sq_le_sum_card_of_heightLE_two (LargeCross.unionClosed_D00 hF) hh
   -- trimming changes nothing inside `E`
-  have e1 := ExceptionalPair.filter_P10 (x := x) (he.not_cy_subset hd)
-  have e2 := ExceptionalPair.filter_P01 (y := y) (he.not_cx_subset hd)
+  have e1 := LargeCross.filter_P10 (x := x) (he.not_cy_subset hd)
+  have e2 := LargeCross.filter_P01 (y := y) (he.not_cx_subset hd)
   obtain ⟨hs1, hs2⟩ := he.sum_bounds hF hR
   rw [e1, e2] at hs1 hs2
   have hgt := hF.cell00_weight_gt (x := x) (y := y) (by rw [he.c00]; omega)
@@ -265,19 +266,19 @@ theorem bounds_of_inside (he : Exceptional F x y E k) (hF : IsMinimum 6 F) {X₀
   -- quotas on the trace of `F00` on `E`
   have hq1 : R + 1 < (R₁₀).card + (R₀₁).card →
       (ground F).card + 2 * (D₀₀).card ≤ ∑ z ∈ E, freq F₀₀ z := fun hlt => by
-    have := ExceptionalPair.wout_ge hF (c := 1) fun G hG hGE => (he.quota hF hG hGE).1 (by omega)
+    have := LargeCross.wout_ge hF (c := 1) fun G hG hGE => (he.quota hF hG hGE).1 (by omega)
     omega
   have hq2 : 7 * (R + 1) < 6 * ((R₁₀).card + (R₀₁).card) →
       2 * (ground F).card + (D₀₀).card ≤ ∑ z ∈ E, freq F₀₀ z := fun hlt => by
-    have := ExceptionalPair.wout_ge hF (c := 2) fun G hG hGE => (he.quota hF hG hGE).2 (by omega)
+    have := LargeCross.wout_ge hF (c := 2) fun G hG hGE => (he.quota hF hG hGE).2 (by omega)
     omega
   have hsq' : ((D₀₀).card - 1) ^ 2 ≤ ∑ z ∈ E, freq F₀₀ z :=
-    hsq.trans (by rw [ExceptionalPair.wout_split]; exact Nat.le_add_right _ _)
+    hsq.trans (by rw [LargeCross.wout_split]; exact Nat.le_add_right _ _)
   have hR3 : (ground F).card + 2 + k = R + 3 := by omega
   rw [hR3] at hinc
   rw [show ((F₀₀).filter (fun G => ¬ G ⊆ E)).card = (ground F).card - (D₀₀).card by omega] at htr
   refine ⟨h8, hb3, hd, hu, hv, hs1, hgt, hs2, hq2, hq1, hsq', by omega, hinc, htr, ?_⟩
-  rcases he.split hF hX₀ hX₀E with h' | h'
+  rcases hc.split hF hX₀ hX₀E with h' | h'
   · exact Or.inl h'
   · have h1 := he.incidence_total hF h'
     have h2 := he.trace_weight hF h'
