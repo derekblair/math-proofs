@@ -10,7 +10,7 @@
 \hypersetup{
   pdftitle={A Shared Middle-Anchor Budget for Linear Extensions of Posets of Bounded Range},
   pdfauthor={Derek Blair},
-  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality, of the Kahn-Saks inequality from the Alexandrov-Fenchel inequality for two strongly isomorphic polytopes, and of the Brunn-Minkowski inequality and Minkowski's quadratic inequality; conditional margin}
+  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality, of the Kahn-Saks inequality from the Alexandrov-Fenchel inequality for two strongly isomorphic polytopes, and of the Brunn-Minkowski inequality, Minkowski's quadratic inequality and Minkowski's theorem for two polytopes; conditional margin}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -74,7 +74,9 @@ that inequality only for two strongly isomorphic polytopes with nonempty
 interior, and does not need Minkowski's theorem on mixed volumes. We prove
 the Brunn--Minkowski inequality, by Ball's proof, and from it the first and
 last of the inequalities that this case asserts, which are cases of Minkowski's
-quadratic inequality; in dimension at most~$3$ there are no others.
+quadratic inequality; in dimension at most~$3$ there are no others. We also
+prove Minkowski's theorem on mixed volumes for two polytopes, so the other
+inequalities are statements about mixed volumes.
 Substituted into the argument, our
 bounds give $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when
 $D\ge 4$. Lean proves this bound only \emph{conditionally}, from the other
@@ -165,6 +167,13 @@ lies in it.
   inequality. So the margin follows from its inequalities for the other
   indices (Corollary~\ref{cor:afinner}), of which there are none in dimension
   at most~$3$.
+\item \textbf{Minkowski's theorem for two polytopes} (Theorem~\ref{thm:mink}).
+  For polytopes $K$ and $L$, $\mathrm{vol}(aK+bL)$ is a binomial form in
+  $a,b>0$ with nonnegative coefficients, the mixed volumes. So the margin
+  follows from the Alexandrov--Fenchel inequality for the mixed volumes of two
+  strongly isomorphic polytopes with nonempty interior and the indices
+  $2\le j\le m-2$ (Corollary~\ref{cor:afmv}). This hypothesis is equivalent
+  to that of Corollary~\ref{cor:afinner}.
 \end{itemize}
 
 \paragraph{What Lean proves.}
@@ -202,8 +211,14 @@ margin from these. The twelfth proves the Brunn--Minkowski inequality and the
 inequalities of Definition~\ref{def:afsi} for $j=1$ and $j=m-1$, so
 \lean{headline\_of\_alexandrovFenchelStronglyIsomorphicInner} gives the margin
 from its inequalities for $2\le j\le m-2$ (Definition~\ref{def:afsiinner}).
-These are classical theorems, but the version of
-Mathlib used here has neither mixed volumes nor the Alexandrov--Fenchel
+The thirteenth proves Minkowski's theorem for two polytopes, so
+\lean{headline\_of\_alexandrovFenchelMixedVolumeInner} gives the margin from
+the Alexandrov--Fenchel inequality for the mixed volumes of two strongly
+isomorphic polytopes with nonempty interior and the indices $2\le j\le m-2$
+(Definition~\ref{def:afmv}), which Lean proves equivalent to
+Definition~\ref{def:afsiinner}. These are classical theorems, but the version
+of Mathlib used here has neither mixed volumes nor the Alexandrov--Fenchel
+inequality, and we formalize the mixed volumes of two polytopes but not that
 inequality, so \lean{Headline}, the margin itself, is \emph{not} formally
 proved. All proofs
 use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound};
@@ -1203,7 +1218,8 @@ $A=K$, $B=L$ and $K_1,\dots,K_{m-2}$ equal to $K[m-j-1],L[j-1]$ gives the
 inequalities. The nonnegativity of mixed volumes is not used and not assumed.
 The $V_j$ are determined by the volumes (Lemma~\ref{lem:bern}, with $a=1-c$
 and $b=c$), so they are these mixed volumes. The version of Mathlib used here
-has neither theorem. The proof below needs less than Definition~\ref{def:af}.
+has neither theorem; Section~\ref{sec:mink} proves Theorem~6.1 for two
+polytopes. The proof below needs less than Definition~\ref{def:af}.
 
 \begin{lemma}[Lean \lean{bernstein\_coeff\_eq}]\label{lem:bern}
 If $\sum_{j=0}^m\binom mj(1-c)^{m-j}c^jV_j=\sum_{j=0}^m\binom mj(1-c)^{m-j}c^jW_j$
@@ -1245,7 +1261,8 @@ This is the Alexandrov--Fenchel inequality~\cite[Theorem~6.2]{CP} for two
 strongly isomorphic polytopes with nonempty interior, with $A$, $B$ and
 $K_1,\dots,K_{m-2}$ as above. It asks for less than Definition~\ref{def:af}:
 the bodies are such polytopes, and the existence of the $V_j$, which is
-Minkowski's theorem, is not asserted. Chan and Pak prove their Theorem~6.2
+Minkowski's theorem (proved for two polytopes in Section~\ref{sec:mink}), is
+not asserted. Chan and Pak prove their Theorem~6.2
 first for simple strongly isomorphic polytopes, by their Theorem~6.15; then
 for general polytopes, which their Lemma~6.18 makes strongly isomorphic and a
 further perturbation makes simple, with a limit whose details they omit; and
@@ -1563,8 +1580,9 @@ avoids the Alexandrov--Fenchel inequality: it ``does not have a combinatorial
 atlas proof''~\cite[\S7.2]{CP}, and ``no other method appears as of yet to be
 able to recover the Kahn-Saks inequality''~\cite[\S1]{vHYZ}.
 Section~\ref{sec:bm} proves the Brunn--Minkowski inequality and the cases $j=1$
-and $j=m-1$ of Definition~\ref{def:afsi}. A formal proof of its other cases
-would give a formal proof of the margin.
+and $j=m-1$ of Definition~\ref{def:afsi}, and Section~\ref{sec:mink} proves
+Minkowski's theorem for two polytopes. A formal proof of the other cases of
+Definition~\ref{def:afsi} would give a formal proof of the margin.
 \end{remark}
 
 \section{The Brunn--Minkowski inequality and the first and last indices}\label{sec:bm}
@@ -1798,6 +1816,260 @@ Theorem~6.15, through the hyperbolicity of the mixed volume matrices of simple
 strongly isomorphic polytopes, starting from Lemma~6.17. That needs the mixed
 volumes of polytopes and the steps listed in Remark~\ref{rem:gap2}, other than
 the Brunn--Minkowski inequality, which Theorem~\ref{thm:bm} proves.
+Section~\ref{sec:mink} provides the mixed volumes of two polytopes, which
+turns Definition~\ref{def:afsiinner} into an equivalent statement about them
+(Remark~\ref{rem:gap4}).
+\end{remark}
+
+\section{Minkowski's theorem for two polytopes}\label{sec:mink}
+
+This section proves Minkowski's theorem~\cite[Theorem~6.1]{CP} for two
+polytopes: for polytopes $K$ and $L$, $\mathrm{vol}(aK+bL)$ is a binomial form
+in $a,b>0$ with nonnegative coefficients (Theorem~\ref{thm:mink}). By
+Lemma~\ref{lem:bern} the coefficients are determined by the volumes, so they
+are the mixed volumes $V(K[m-j],L[j])$ of Section~\ref{sec:af}, and
+Definition~\ref{def:afsiinner} becomes the Alexandrov--Fenchel inequality for
+these mixed volumes (Definition~\ref{def:afmv}, Corollary~\ref{cor:afmv}). Chan and Pak do not prove Minkowski's theorem,
+``which is elementary and well presented in a number of textbooks, such as
+[Ale50, \S8.3], [BuZ88, \S19.1], [Sch14, \S5.1], and most recently in [HG20,
+\S3.3]''~\cite[\S6.1]{CP}; we did not consult these. The proof below is an
+induction on the dimension. It uses the decomposition by which Chan and Pak
+prove their Lemma~6.7, which expresses the volume of a polytope through its
+facets: ``we may assume that the origin 0 is contained in the interior of P.
+Then P is the union of the pyramids $\mathrm{conv}(F\langle i\rangle\cup\{0\})$,
+$1\le i\le d$, which have disjoint interiors''~\cite[\S6.2]{CP}. Below, the
+pyramids are taken over all the faces $F(P,u)$, $u\ne0$, which avoids
+identifying the facets.
+
+For $F\subseteq\mathbb{R}^m$, the \emph{pyramid} over $F$ is
+$\mathrm{pyr}(F)=\{tx:0\le t\le1,\ x\in F\}$ (Lean \lean{pyramid}), which is
+$\mathrm{conv}(F\cup\{0\})$ if $F$ is convex and nonempty. For $1\le j\le m$, the map
+$\pi_j:\mathbb{R}^m\to\mathbb{R}^{m-1}$ deletes the coordinate~$j$.
+
+\begin{lemma}[Lean \lean{normalFace\_convexHull},
+  \lean{normalFace\_eq\_of\_normalFace\_smul\_add\_smul\_eq}]\label{lem:faces}
+\textup{(1)} If $A\subseteq\mathbb{R}^m$ is finite, then
+$F(\mathrm{conv}(A),u)=\mathrm{conv}(F(A,u))$ for every $u$. So the faces of a
+polytope are polytopes, and a polytope has finitely many faces.
+\textup{(2)} Let $K,L\subseteq\mathbb{R}^m$ be nonempty and compact, and let
+$a,b>0$. If $F(aK+bL,u)=F(aK+bL,v)$, then $F(K,u)=F(K,v)$ and
+$F(L,u)=F(L,v)$.
+\end{lemma}
+
+\begin{proof}
+(1) Let $A$ be nonempty, and let $M$ be the largest value of
+$\langle u,\cdot\rangle$ on $A$. On $\mathrm{conv}(A)$, $\langle u,\cdot\rangle$
+is at most $M$; it is $M$ on $\mathrm{conv}(F(A,u))$, and less than $M$ on the
+convex hull of $A\setminus F(A,u)$. If the latter set is nonempty, a point of
+$\mathrm{conv}(A)$ is $sy+tz$ with $y\in\mathrm{conv}(F(A,u))$, $z$ in the
+convex hull of $A\setminus F(A,u)$, $s,t\ge0$ and $s+t=1$, and
+$\langle u,sy+tz\rangle=M$ forces $t=0$. So the faces of $\mathrm{conv}(A)$ are
+convex hulls of nonempty subsets of~$A$ (Lean \lean{isPolytope\_normalFace},
+\lean{finite\_range\_normalFace}). (2) By Lemma~\ref{lem:sliceiso},
+$F(aK+bL,u)=aF(K,u)+bF(L,u)$, and these faces are nonempty. If $x\in F(K,u)$
+and $y\in F(L,u)$, then $ax+by\in F(aK+bL,v)$. Comparing
+$\langle v,ax+by\rangle$ with $\langle v,ax'+by\rangle$ for $x'\in K$ gives
+$x\in F(K,v)$, and similarly $y\in F(L,v)$. Exchanging $u$ and $v$ gives the
+reverse inclusions.
+\end{proof}
+
+\begin{lemma}[Lean \lean{volume\_eq\_sum\_volume\_pyramid}]\label{lem:pyrdecomp}
+Let $P\subseteq\mathbb{R}^m$, $m\ge1$, be compact and convex with $0$ in its
+interior, and let $U$ be a finite set of nonzero vectors such that every face
+$F(P,v)$, $v\ne0$, is $F(P,u)$ for exactly one $u\in U$. Then
+$\mathrm{vol}(P)=\sum_{u\in U}\mathrm{vol}(\mathrm{pyr}(F(P,u)))$.
+\end{lemma}
+
+\begin{proof}
+The pyramids are compact, and they lie in $P$ because $P$ is convex and
+contains~$0$. Every $x\in P$ lies in one of them. This is clear for $x=0$. For
+$x\ne0$, let $g\in(0,1]$ be the gauge of $x$ with respect to~$P$, so that
+$y=x/g$ lies on the boundary of~$P$. A linear form that separates $y$ from the
+interior of $P$ is $\langle u,\cdot\rangle$ with $u\ne0$ and $y\in F(P,u)$, and
+$x=gy$ (Lean \lean{exists\_mem\_pyramid\_normalFace}). It remains to show that two pyramids over different faces
+$F(P,u)\ne F(P,v)$ meet in a null set. As $0$ is an interior point, the
+numbers $\alpha=h_P(u)$ and $\beta=h_P(v)$ are positive (Lean
+\lean{dotProduct\_pos\_of\_mem\_normalFace}). Let $x=sf=s'g$ with
+$f\in F(P,u)$, $g\in F(P,v)$ and $s,s'\in[0,1]$. Then
+$s\alpha=\langle u,x\rangle=s'\langle u,g\rangle\le s'\alpha$ and
+$s'\beta=\langle v,x\rangle=s\langle v,f\rangle\le s\beta$, so $s=s'$, and
+$\langle\beta u-\alpha v,x\rangle=0$. This hyperplane is proper, because
+$\beta u=\alpha v$ would give $F(P,u)=F(P,v)$ (Lean
+\lean{aedisjoint\_pyramid\_normalFace}).
+\end{proof}
+
+\begin{lemma}[Lean \lean{volume\_pyramid}, \lean{pyramidConst\_pos}]\label{lem:pyrvol}
+Let $u\in\mathbb{R}^m$, $m\ge1$, with $u_j\ne0$, let $c>0$, and let
+$F\subseteq\mathbb{R}^m$ be compact with $\langle u,x\rangle=c$ for all $x\in F$.
+Let $T(x)=(\langle u,x\rangle,\pi_j(x))$. Then
+$\mathrm{vol}(\mathrm{pyr}(F))=\kappa\,c\,\mathrm{vol}_{m-1}(\pi_j(F))$, where
+$\kappa=1/(m\,|\det T|)>0$.
+\end{lemma}
+
+\begin{proof}
+The linear map $T$ is injective because $u_j\ne0$. For $f\in F$ and
+$0\le t\le1$, $T(tf)=(tc,t\,\pi_j(f))$. So the slice of
+$T(\mathrm{pyr}(F))$ at height $s$ is $(s/c)\,\pi_j(F)$ for $0\le s\le c$, and
+it is empty for other $s$. By Cavalieri's principle (Lean
+\lean{volume\_eq\_lintegral\_volume\_slice}),
+\[
+  \mathrm{vol}\bigl(T(\mathrm{pyr}(F))\bigr)
+  =\int_0^c\Bigl(\frac sc\Bigr)^{m-1}ds\;\mathrm{vol}_{m-1}(\pi_j(F))
+  =\frac cm\,\mathrm{vol}_{m-1}(\pi_j(F)),
+\]
+and $\mathrm{vol}(T(X))=|\det T|\,\mathrm{vol}(X)$.
+\end{proof}
+
+\begin{lemma}[Lean \lean{IsPolytope.exists\_smul\_sub\_smul\_mem},
+  \lean{zero\_mem\_interior\_of\_neg\_smul\_mem}]\label{lem:center}
+\leavevmode
+\begin{enumerate}
+\item Every polytope $K$ contains a point $p$ such that, for some $c>0$,
+  $(1+c)p-cx\in K$ for all $x\in K$.
+\item If $P$ is convex with nonempty interior and $-cP\subseteq P$ for some
+  $c>0$, then $0$ is an interior point of~$P$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $K=\mathrm{conv}(A)$ with $A$ finite and $|A|=N\ge1$, let $p$ be the
+centroid of $A$, and let $c=1/N$. For $x\in A$, $(1+c)p-cx$ is the convex
+combination of the points of $A$ with weight $1/N^2$ at $x$ and $(N+1)/N^2$ at
+the others, and $x\mapsto(1+c)p-cx$ is affine. (2) Let $z$ be an interior point of~$P$. Then
+$0=\frac{c}{1+c}\,z+\frac{1}{1+c}\,(-cz)$ with $-cz\in P$, and a convex
+combination of points of $P$ with positive weight on an interior point is an
+interior point.
+\end{proof}
+
+\begin{theorem}[Minkowski's theorem for two polytopes {\cite[Theorem~6.1]{CP}},
+  $r=2$; Lean \lean{minkowski\_volume\_smul\_add\_smul}]\label{thm:mink}
+For all polytopes $K,L\subseteq\mathbb{R}^m$, $m\ge0$, there are reals
+$V_0,\dots,V_m\ge0$ such that
+\[
+  \mathrm{vol}(aK+bL)=\sum_{j=0}^{m}\binom{m}{j}a^{m-j}b^{j}\,V_j
+  \qquad\text{for all }a,b>0.
+\]
+\end{theorem}
+
+\begin{proof}
+By induction on $m$. For $m=0$, $\mathbb{R}^0$ is a point, $aK+bL$ is
+nonempty, and $V_0=1$. Let $m\ge1$. Translations change neither the volumes
+nor the expansion, since $a(K-p)+b(L-q)=aK+bL-(ap+bq)$ (Lean
+\lean{smul\_add\_singleton\_add\_smul\_add\_singleton},
+\lean{volume\_add\_singleton}). By Lemma~\ref{lem:center}(1), and since
+$-cK\subseteq K$ implies $-c'K\subseteq K$ for $0\le c'\le c$ when $K$ is
+convex and contains $0$ (Lean \lean{neg\_smul\_mem\_of\_le}), we may
+therefore assume that $0\in K$,
+$0\in L$, $-cK\subseteq K$ and $-cL\subseteq L$ for some $c>0$. If $K\cup L$
+lies in a proper subspace, then so does $aK+bL$, which therefore has volume
+$0$, and $V=0$ works. Otherwise, for $a,b>0$, $P=aK+bL$ contains $0$, $aK$ and
+$bL$, so it spans $\mathbb{R}^m$ and has nonempty interior (Lean
+\lean{interior\_nonempty\_of\_span\_eq\_top}); and $-cP\subseteq P$, so $0$ is
+an interior point of $P$ by Lemma~\ref{lem:center}(2).
+
+By Lemma~\ref{lem:sliceiso}, $F(P,u)=aF(K,u)+bF(L,u)$. By
+Lemma~\ref{lem:faces}, the pairs $(F(K,u),F(L,u))$ with $u\ne0$ are finitely
+many, and the face $F(P,u)$ determines the pair. Choosing one $u\ne0$ for
+each pair gives a finite set $U$ as in Lemma~\ref{lem:pyrdecomp}, independent
+of $a$ and $b$. For $u\in U$ choose $j$ with $u_j\ne0$, and let
+$\alpha_u=h_K(u)$ and $\beta_u=h_L(u)$, which are nonnegative because $0\in K$
+and $0\in L$. Then $\langle u,\cdot\rangle=a\alpha_u+b\beta_u$ on $F(P,u)$,
+and this number is positive because $0$ is an interior point of~$P$. By
+Lemmas~\ref{lem:pyrdecomp} and~\ref{lem:pyrvol},
+\[
+  \mathrm{vol}(P)=\sum_{u\in U}\kappa_u\,(a\alpha_u+b\beta_u)\,
+  \mathrm{vol}_{m-1}\bigl(a\,\pi_j(F(K,u))+b\,\pi_j(F(L,u))\bigr)
+\]
+with $\kappa_u>0$. The sets $\pi_j(F(K,u))$ and $\pi_j(F(L,u))$ are
+polytopes, so by induction the last volume is
+$\sum_{i=0}^{m-1}\binom{m-1}{i}a^{m-1-i}b^iW_{u,i}$ with $W_{u,i}\ge0$.
+Finally, for reals $\alpha$, $\beta$ and $W_0,\dots,W_{m-1}$,
+\[
+  (a\alpha+b\beta)\sum_{i=0}^{m-1}\binom{m-1}{i}a^{m-1-i}b^{i}W_i
+  =\sum_{j=0}^{m}\binom{m}{j}a^{m-j}b^{j}\,
+  \frac{(m-j)\,\alpha W_j+j\,\beta W_{j-1}}{m},
+\]
+where the terms with $W_m$ and $W_{-1}$ have coefficient $0$, by
+$\binom mj(m-j)=m\binom{m-1}j$ and $\binom mj\,j=m\binom{m-1}{j-1}$ (Lean
+\lean{mul\_binomForm}). So
+$V_j=\sum_{u\in U}\kappa_u\bigl((m-j)\,\alpha_uW_{u,j}+j\,\beta_uW_{u,j-1}\bigr)/m\ge0$
+works (Lean \lean{minkowski\_succ\_of\_centered}).
+\end{proof}
+
+\begin{definition}[Lean \lean{mixedVolume}]\label{def:mv}
+For polytopes $K,L\subseteq\mathbb{R}^m$ and $j\le m$, let $V(K[m-j],L[j])$ be
+the coefficient $V_j$ of Theorem~\ref{thm:mink}, for one choice of the $V_j$.
+\end{definition}
+
+As in Definitions~\ref{def:af} and~\ref{def:afsi}, Lean states the identity of
+Theorem~\ref{thm:mink} as
+$\mathrm{vol}(aK+bL)=\max\bigl(0,\sum_j\binom mja^{m-j}b^jV_j\bigr)$; since
+the $V_j$ are nonnegative, this is the identity displayed. For the
+coefficients of Definition~\ref{def:mv} it is the theorem
+\lean{volume\_smul\_add\_smul\_eq\_mixedVolume}. By Lemma~\ref{lem:bern}
+with $a=1-c$ and $b=c$, the identity determines the $V_j$ among nonnegative
+reals (Lean \lean{mixedVolume\_unique}), and among all reals when $K$ has
+nonempty interior, since the volumes are then positive
+(\lean{mixedVolume\_unique\_of\_interior}). So the choice does not matter,
+and these are the mixed volumes of~\cite[Theorem~6.1]{CP}
+(Section~\ref{sec:af}). Since $\mathrm{vol}(aK+bK)=(a+b)^m\,\mathrm{vol}(K)$
+for convex $K$, $V(K[m-j],K[j])=\mathrm{vol}(K)$ for every polytope $K$ and
+every $j\le m$ (Lean \lean{mixedVolume\_self}), as Chan and Pak note: ``$V(K,\dots,K)=\mathrm{Vol}_n(K)$
+for every convex body $K\subset\mathbb{R}^n$''~\cite[\S6.1]{CP}.
+
+\begin{definition}[Lean \lean{AlexandrovFenchelMixedVolumeInner}]\label{def:afmv}
+For every $m\ge1$ and all strongly isomorphic polytopes
+$K,L\subseteq\mathbb{R}^m$ with nonempty interior,
+\[
+  V(K[m-j+1],L[j-1])\,V(K[m-j-1],L[j+1])\le V(K[m-j],L[j])^2
+  \qquad(2\le j\le m-2).
+\]
+\end{definition}
+
+This is the Alexandrov--Fenchel inequality~\cite[Theorem~6.2]{CP} with $A=K$,
+$B=L$, and as the remaining $m-2$ bodies $m-j-1$ copies of $K$ and $j-1$
+copies of $L$, for the mixed volumes of Definition~\ref{def:mv}.
+
+\begin{corollary}[Lean
+  \lean{headline\_of\_alexandrovFenchelMixedVolumeInner}]\label{cor:afmv}
+Definitions~\ref{def:afsiinner} and~\ref{def:afmv} are equivalent. So, if
+Definition~\ref{def:afmv} holds, then for $D\ge4$ every finite non-chain poset
+of range at most $D$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:mink}, the mixed volumes satisfy the hypothesis of
+Definition~\ref{def:afsiinner} (Lean
+\lean{volume\_smul\_add\_smul\_eq\_mixedVolume}), so
+Definition~\ref{def:afsiinner} implies Definition~\ref{def:afmv}. Conversely,
+if reals $V_0,\dots,V_m$ satisfy that hypothesis, then
+$V_j=V(K[m-j],L[j])$ for $j\le m$, because $K$ has nonempty interior (Lean
+\lean{mixedVolume\_unique\_of\_interior}), and Definition~\ref{def:afmv}
+gives their inequalities (Lean
+\lean{alexandrovFenchelStronglyIsomorphicInner\_iff}). The margin then
+follows from Corollary~\ref{cor:afinner}.
+\end{proof}
+
+\begin{remark}\label{rem:gap4}
+Definition~\ref{def:afmv} is equivalent to Definition~\ref{def:afsiinner}, not
+weaker. What is smaller is the part of the argument that is not formalized.
+Definition~\ref{def:afsiinner} quantifies over reals $V_j$ with the volume
+expansion and does not assert that they exist; Theorem~\ref{thm:mink} proves
+that they exist, and they are the mixed volumes $V(K[m-j],L[j])$. What remains
+is the Alexandrov--Fenchel inequality itself, for the mixed volumes of two
+strongly isomorphic polytopes with nonempty interior and the indices
+$2\le j\le m-2$. Chan and Pak derive it from the hyperbolicity of the mixed
+volume matrices of simple strongly isomorphic polytopes~\cite[Theorem~6.15]{CP},
+which they prove by induction on the dimension; the case of the plane rests on
+the Brunn--Minkowski inequality in the plane~\cite[Theorem~6.16,
+Lemma~6.17]{CP}, which Theorem~\ref{thm:bm} proves. Their argument uses the
+mixed volumes of $m$ polytopes and the facet formula~\cite[Lemma~6.8]{CP} for
+them, while Theorem~\ref{thm:mink} gives the mixed volumes of two polytopes
+only. They then pass from simple to general polytopes by a perturbation and a
+limit, of which they write ``We omit the details''~\cite[\S6.5]{CP}. The
+restriction of Definition~\ref{def:afmv} to simple polytopes would be a weaker
+hypothesis. We do not state it, since deriving Definition~\ref{def:afmv} from
+it would need that perturbation, which is not formalized.
 \end{remark}
 
 \section{The Lean formalization}\label{sec:lean}
@@ -2000,6 +2272,44 @@ Definition~\ref{def:afsiinner}; Corollary~\ref{cor:afinner} &
 \end{tabular}
 \end{table}
 
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
+Lemma~\ref{lem:faces} & \lean{normalFace\_convexHull},
+  \lean{isPolytope\_normalFace}, \lean{finite\_range\_normalFace},
+  \lean{normalFace\_eq\_of\_normalFace\_smul\_add\_smul\_eq}
+  (\lean{ACPP.PolytopeFace})\\
+Lemma~\ref{lem:pyrdecomp} & \lean{pyramid},
+  \lean{dotProduct\_pos\_of\_mem\_normalFace},
+  \lean{exists\_mem\_pyramid\_normalFace},
+  \lean{aedisjoint\_pyramid\_normalFace},
+  \lean{volume\_eq\_sum\_volume\_pyramid} (\lean{ACPP.Pyramid})\\
+Lemma~\ref{lem:pyrvol} & \lean{volume\_eq\_lintegral\_volume\_slice}
+  (\lean{ACPP.Cavalieri}); \lean{pyramidMap}, \lean{pyramidConst},
+  \lean{pyramidConst\_pos}, \lean{volume\_pyramid} (\lean{ACPP.Pyramid})\\
+Lemma~\ref{lem:center} & \lean{IsPolytope.exists\_smul\_sub\_smul\_mem},
+  \lean{neg\_smul\_mem\_of\_le}, \lean{zero\_mem\_interior\_of\_neg\_smul\_mem}
+  (\lean{ACPP.MixedVolume})\\
+Theorem~\ref{thm:mink} & \lean{binomForm}, \lean{mul\_binomForm},
+  \lean{minkowski\_succ\_of\_centered},
+  \lean{minkowski\_volume\_smul\_add\_smul} (\lean{ACPP.MixedVolume})\\
+Definition~\ref{def:mv} & \lean{mixedVolume},
+  \lean{volume\_smul\_add\_smul\_eq\_mixedVolume}, \lean{mixedVolume\_unique},
+  \lean{mixedVolume\_unique\_of\_interior}, \lean{mixedVolume\_self}
+  (\lean{ACPP.MixedVolume})\\
+Definition~\ref{def:afmv}; Corollary~\ref{cor:afmv} &
+  \lean{AlexandrovFenchelMixedVolumeInner},
+  \lean{alexandrovFenchelStronglyIsomorphicInner\_iff}
+  (\lean{ACPP.MixedVolume});
+  \lean{headline\_of\_alexandrovFenchelMixedVolumeInner} (\lean{Main})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{sloppypar}
 The theorem \lean{components} bundles the four statements that are proved
 outright, namely \lean{SharedMiddleBound}, \lean{MarkedPathBound},
@@ -2034,17 +2344,27 @@ Lean proves each of them in general.
   strongly isomorphic polytopes with nonempty interior for the indices
   $2\le j\le m-2$, which is not formalized. Its cases $j=1$ and $j=m-1$ are
   proved (Theorem~\ref{thm:mq}), so this is equivalent to
-  Definition~\ref{def:afsi}. Lean derives
+  Definition~\ref{def:afsi}. It is also equivalent to
+  Definition~\ref{def:afmv}, the same inequalities for the mixed volumes of
+  Definition~\ref{def:mv} (Corollary~\ref{cor:afmv}). Lean derives
   Definition~\ref{def:afsi} from Definition~\ref{def:af}, Minkowski's theorem on
-  mixed volumes and the Alexandrov--Fenchel inequality for two convex bodies,
-  which are not formalized either. Definition~\ref{def:af} is
+  mixed volumes and the Alexandrov--Fenchel inequality for two convex bodies.
+  Minkowski's theorem is formalized only for two polytopes
+  (Theorem~\ref{thm:mink}), and the Alexandrov--Fenchel inequality only for
+  the indices $j=1$ and $j=m-1$ (Theorem~\ref{thm:mq}). Definition~\ref{def:af} is
   transcribed from~\cite[Theorems~6.1, 6.2]{CP}, with convex bodies as
   in~\cite{SvH}. Definition~\ref{def:afsi} is transcribed
   from~\cite[Theorem~6.2]{CP}, with polytopes and faces as
   in~\cite[\S2.1.1]{SvH}, strong isomorphism as in~\cite[\S5]{SvH19}
   and~\cite[\S6.2]{CP}, and the dimension of a set as in~\cite[\S4]{vHYZ}.
   Definition~\ref{def:afsiinner} restricts Definition~\ref{def:afsi} to the
-  indices $2\le j\le m-2$. Theorem~\ref{thm:bm} and Lemmas~\ref{lem:bm1}
+  indices $2\le j\le m-2$. Theorem~\ref{thm:mink} is transcribed
+  from~\cite[Theorem~6.1]{CP} with $r=2$, for polytopes, and
+  Definition~\ref{def:afmv} from~\cite[Theorem~6.2]{CP} as in
+  Remark~\ref{rem:gap3}. The proof of Theorem~\ref{thm:mink} uses the
+  decomposition into pyramids from the proof of~\cite[Lemma~6.7]{CP}; the
+  textbook proofs of Minkowski's theorem that~\cite{CP} cites were not
+  consulted. Theorem~\ref{thm:bm} and Lemmas~\ref{lem:bm1}
   and~\ref{lem:pl1} are transcribed from~\cite[Lecture~5]{Ball}, and the case
   of the plane from~\cite[Theorem~6.16]{CP}; Lemma~\ref{lem:pl1} assumes $f$
   and $g$ bounded, the case to which Ball reduces, and that reduction is not
