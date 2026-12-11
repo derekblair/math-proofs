@@ -1,3 +1,5 @@
+> **Credit (2026-12-10).** An earlier independent Lean 4 formalization of both conjectures exists: [Varun-Dudipala/power-contamination-lean](https://github.com/Varun-Dudipala/power-contamination-lean) (created 2026-11-19, commits `d963d1e`, `e094701`). The files here are a second, independent formalization, not the first. We have not built or audited that repository.
+
 # Lean 4 formalization of Conjecture 2 (2 × (2k+1) grids)
 
 `PowerContamination2xOdd.lean` is a single self-contained file (imports only `Mathlib`). It has no `sorry`, and it uses

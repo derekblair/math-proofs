@@ -297,7 +297,15 @@ and the final bijection; it is not merely a conditional assembly of
 unproved ingredients. Existing brute-force records and earlier reviews
 are background evidence and were not rerun or substituted for the fresh
 proof checks. No claim of priority beyond the cited conjecture identification
-is made here. Full commands, compiler diagnostics, and axiom output are
+is made here. In particular, an earlier independent Lean~4 formalization of
+both conjectures exists~\cite{DV}, created on November 19, 2026 (commits
+\code{d963d1e} and \code{e094701}); the present Lean files are a second,
+independent formalization, and credit for the first formalization belongs to its
+author. We have not built or audited that repository. Beyond the two headline
+statements as given in its README, the present work adds the case $k=0$ of
+Conjecture~3, the bound $\pc(G(n,m))\ge\lceil(n+m+2)/4\rceil$ for all grids,
+and the explicit route through separable permutations to the large
+Schr\"oder numbers; we have not checked whether~\cite{DV} contains equivalent lemmas. Full commands, compiler diagnostics, and axiom output are
 recorded in the accompanying \code{VERIFY-311.md}.
 
 \begin{thebibliography}{9}
@@ -307,6 +315,13 @@ E.-M. Mehiri and M. L. Nadji,
 Combinatorics, and Links to Integer Sequences},
 arXiv:2509.12756v3 (April 9, 2026), Sections 2.1, 5.1, and 5.3.
 \url{https://arxiv.org/abs/2509.12756v3}.
+
+\bibitem{DV}
+V. Dudipala,
+\emph{power-contamination-lean: Lean 4 proofs of two enumeration conjectures on power
+contamination in grids (arXiv:2509.12756, Conjectures 2 and 3)}, GitHub repository,
+created November 19, 2026 (commits \code{d963d1e}, \code{e094701}).
+\url{https://github.com/Varun-Dudipala/power-contamination-lean}.
 
 \bibitem{SS}
 L. Shapiro and A. B. Stephens,

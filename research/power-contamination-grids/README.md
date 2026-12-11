@@ -1,5 +1,15 @@
 # Power contamination on grids: proofs of Conjectures 2 and 3 of Mehiri–Nadji
 
+> ## Priority and credit correction (2026-12-10): read this first
+> * **This is not the first proof or the first formalization.** [Varun-Dudipala/power-contamination-lean](https://github.com/Varun-Dudipala/power-contamination-lean)
+>   (repository created 2026-11-19; commits `d963d1e` "Lean 4 proofs of Conjectures 2 and 3 of Mehiri-Nadji" and `e094701`, both 2026-11-19) is an **earlier, independent Lean 4 formalization of both
+>   conjectures** (Conjecture 2 for k ≥ 1 and Conjecture 3 for k ≥ 1), predating this work by about two weeks. Credit and priority for the Lean formalization go to Varun Dudipala.
+> * We have **not built that repository or audited its axioms**. Its own README reports no `sorry`, `native_decide` or added axiom, and a CI build; we repeat that only as their self-report and do not describe it as sorry-free ourselves.
+> * Our proof was developed independently (we did not know of theirs; our 2026-12-06 priority checks below missed it because it is a GitHub-only repository with no arXiv or index entry, and a GitHub code search had not been run). It is therefore a **second, independent formalization** (different definitions and proof structure) plus a hand proof and checks.
+> * What this PR directory adds beyond the two headline statements as stated in their README: Conjecture 3 also at k = 0 (the 1×1 grid; `PCBox.conj3_count` is stated for all k ≥ 0), the by-product lower bound γ_c(G(n,m)) ≥ ⌈(n+m+2)/4⌉ for all grids (`PCBox.lower_bound`), and the explicit separable-permutation route to the large Schröder numbers (`SepPerm.card_SepF`, with the ⊕/⊖-separability characterisation of Theorem B). We have not checked whether their files contain equivalent lemmas.
+> * The "Priority check" sections below are kept as the historical record. Their conclusion ("no prior or parallel settlement was found") is **superseded** by this note.
+
+
 Source: E.-M. Mehiri, M. L. Nadji, *The Power Contamination Problem on Grids Revisited: Optimality, Combinatorics,
 and Links to Integer Sequences*, arXiv:2509.12756v3 (9 Apr 2026), §5.1 Conjecture 2 and §5.3 Conjecture 3.
 The concluding section names settling both conjectures as an open direction.
@@ -43,7 +53,7 @@ The concluding section names settling both conjectures as an open direction.
   wording, indexing and citation gaps have been fixed in PROOF.md. It also ran independent checks
   (checks/agy_check_proof.py).
 
-## Priority check (2026-12-06)
+## Priority check (2026-12-06) — SUPERSEDED, see the correction at the top (missed Dudipala, 2026-11-19)
 * arXiv full-text search for "power contamination": only this paper and the 2021 Ainouche–Bouroubi paper, neither
   of which proves the conjectures.
 * Web search: emergentmind lists Conjecture 3 as an open problem.
@@ -78,4 +88,4 @@ Nothing has been sent to the authors or posted anywhere.
   * X: no posts.
   * emergentmind still lists Conjecture 3 as open.
 
-  No prior or parallel settlement was found.
+  No prior or parallel settlement was found. **(Superseded 2026-12-10: Varun-Dudipala/power-contamination-lean, 2026-11-19, was missed; see the top of this file.)**
