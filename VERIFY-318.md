@@ -14,6 +14,7 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 | 2026-12-10 | `math-formalize5-318` | `6d799c17c` (Lean sources final; the report commit follows) | **PARTIAL.** The packing lemma (`KSPacking`) and [BFT95, Thm 4.2] (`BFTCaseB`) are proved from the Kahn–Saks inequality (`KSLogConcave`, [FT93, Thm 2.4]), with a complete proof of Thm 4.2 in place of the published sketch. [FT93, Lemma 2.3] and the comparison of heights in [BFT95, Lemma 2.2], for finitely supported sequences under the conditions that hold for posets, are proved outright. `Headline` follows from two published theorems that are not formalized, `KahnLinial` and `KSLogConcave` (`headline_of_kahnLinial_logConcave`). Since `KSLogConcave` implies `KSPacking` and `BFTCaseB`, this hypothesis is not weaker as a formula; what is smaller is the unformalized mathematics (§V.11). `Headline` itself is still **not** proved. Report: Part V. |
 | 2026-12-10 | `math-formalize6-318` | `d42e6c560` (Lean sources final; the report commit follows) | **PARTIAL.** Lemma 2.1 of ACPP, the Kahn–Linial bound (`KahnLinial`), is proved from the Kahn–Saks inequality (`kahnLinial_of_logConcave`), by an argument on the distance sequences of a pair; the bound `1 − e⁻¹` for log-concave sequences that it rests on is proved outright. `Headline` follows from one published theorem that is not formalized, `KSLogConcave` (`headline_of_logConcave`). As a formula this hypothesis is equivalent to the pair `KahnLinial`, `KSLogConcave` of Part V; what is smaller is the unformalized mathematics, one published theorem instead of two (§VI.11). `Headline` itself is still **not** proved. Report: Part VI. |
 | 2026-12-10 | `math-formalize7-318` | `a273e816f` (Lean sources final; the report commit follows) | **PARTIAL.** The Kahn–Saks inequality (`KSLogConcave`) is proved from Minkowski's theorem on mixed volumes and the Alexandrov–Fenchel inequality for two convex bodies (`AlexandrovFenchelTwoBodies`, [CP22, Thms 6.1, 6.2]; `ksLogConcave_of_alexandrovFenchel`), following the account of the proof of [KS84] in [vHYZ, §3.1]. The slices of the order polytope, their Minkowski combinations and their volumes, from which [vHYZ, Lemma 3.2] follows, are proved outright. `Headline` follows from `AlexandrovFenchelTwoBodies` alone (`headline_of_alexandrovFenchel`). As a formula this hypothesis is not weaker than `KSLogConcave`, which it implies; what is smaller is the unformalized mathematics, two classical theorems of convex geometry for two bodies in place of the Kahn–Saks inequality (§VII.11). `Headline` itself is still **not** proved. Report: Part VII. |
+| 2026-12-10 | `math-formalize8-318` | `83b6816aa` (Lean sources final; the report commit follows) | **PARTIAL.** The Kahn–Saks inequality is proved from the Alexandrov–Fenchel inequality for two strongly isomorphic polytopes with nonempty interior (`AlexandrovFenchelStronglyIsomorphic`, a case of [CP22, Thm 6.2] stated for given coefficients; `ksLogConcave_of_alexandrovFenchelStronglyIsomorphic`). It is applied to the slices of the order polytope at `ε` and `1 − ε`, which are proved to be such polytopes (with [CP22, Lemma 6.18]), and the limit `ε → 0` gives the inequality for the slices at `0` and `1`. `Headline` follows from `AlexandrovFenchelStronglyIsomorphic` alone (`headline_of_alexandrovFenchelStronglyIsomorphic`). This hypothesis is implied by `AlexandrovFenchelTwoBodies` (`alexandrovFenchelStronglyIsomorphic_of_twoBodies`) and asserts strictly less: polytopes in place of convex bodies, and not Minkowski's theorem (§VIII.11). `Headline` itself is still **not** proved. Report: Part VIII. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
 
@@ -28,6 +29,8 @@ Part V supersedes Part IV where they differ. In particular, the remaining gap of
 Part VI supersedes Part V where they differ. In particular, the remaining gap of §V.11 is now that of §VI.11, and §VI.2 reads Lemma 2.1 of ACPP and [FT93, Thm 2.4] again.
 
 Part VII supersedes Part VI where they differ. In particular, the remaining gap of §VI.11 is now that of §VII.11, and §VII.2 reads [CP22, §6.1], [SvH22, §§1.1, 2.1.1] and [vHYZ, §§1, 3.1].
+
+Part VIII supersedes Part VII where they differ. In particular, the remaining gap of §VII.11 is now that of §VIII.11, and §VIII.2 reads [CP22, §§6.2, 6.5], [SvH19, §5], [SvH22, §2.1] and [vHYZ, §4].
 
 # Part I: formalization lane `math-formalize-318` (nibbles), 2026-12-10
 
@@ -4043,4 +4046,1026 @@ theorem neg_headline_sorry : Headline := headline_of_alexandrovFenchel neg_sorry
 #print axioms neg_headline
 #print axioms neg_headline_sorry
 #print axioms headline_of_alexandrovFenchel
+```
+
+# Part VIII: formalization lane `math-formalize8-318` (nibbles), 2026-12-10
+
+- **Brief.** Tranche 8, after Part VII's PARTIAL verdict. In order:
+  1. merge current `master` if it has moved, resolving conflicts by union; push; confirm CI green;
+  2. discharge `AlexandrovFenchelTwoBodies`, largest faithful increment first, the transcription checked against its source verbatim before proving. If it is infeasible this tranche, deliver the largest proved increment and restate the gap as a strictly smaller explicit hypothesis, PARTIAL. Never weaken `Headline` or the earlier hypotheses;
+  3. update the paper to claim exactly what Lean proves, and the `CONTENTS.md` entry.
+- **Start.** PR #318 at `8b90bfdaa` (Part VII's report commit), draft, MERGEABLE. CI was green on both events of `8b90bfdaa` (runs [48684750491](https://github.com/derekblair/math-proofs/actions/runs/48684750491), push, and [48684757601](https://github.com/derekblair/math-proofs/actions/runs/48684757601), pull_request, both `success`). The paper had 22 pages (`paper.pdf` SHA-256 `60ae76f1d6d405982e60d2b677fccc4d2049d498cc484659376df9f85f00ea71`). `origin/master` was `07cd3e281`, already merged (§VI.1); it did not move during the lane (§VIII.1).
+- **Lane commits.**
+  - `83b6816aa`: three new modules, `ACPP/Subdivision`, `ACPP/StronglyIsomorphic` and `ACPP/SlicePolytope`. `ACPP/KahnSaks` proves the Kahn–Saks inequality from a new hypothesis, `AlexandrovFenchelStronglyIsomorphic`, and `Main` proves `headline_of_alexandrovFenchelStronglyIsomorphic`. `ksLogConcave_of_alexandrovFenchel` and `headline_of_alexandrovFenchel` keep their statements and are now proved through `alexandrovFenchelStronglyIsomorphic_of_twoBodies`. `bernstein_coeff_eq` moves from `ACPP/KahnSaks` to `ACPP/Subdivision` (its code is unchanged except that `Ioo` is written `Set.Ioo`), and `image_smul_add_smul` from `ACPP/AlexandrovFenchel` to `ACPP/StronglyIsomorphic` (unchanged). `AlexandrovFenchelTwoBodies.of_fintype`, no longer used, is removed. The docstrings of `ACPP/Defs`, `ACPP/AlexandrovFenchel` and `Main` name the new hypothesis. The Lean sources are final as of this commit.
+  - A last commit adds this Part VIII, updates `lean/docs/poset-shared-middle-budget.md` and `CONTENTS.md`, and rebuilds the paper (§VIII.10). It makes no Lean change.
+- **Toolchain.** Unchanged: Lean 4.35.0, Mathlib `56a005855ea1`. Nothing was installed. Modules were built one at a time under `systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0`; the largest RSS in the runs recorded here was 3.64 GB, in the fresh build (§VIII.4). Free disk was 486 GB whenever it was checked, above the brief's floor of 100 GB.
+
+## Verdict: PARTIAL
+
+**Proved in Lean** (namespace `PosetSharedMiddle`), with only the standard axioms. Here `F(K, u)` is the set of points of `K` at which `⟨u, ·⟩` is largest (`normalFace`), `S_c` is the slice of the order polytope of §VII.3 (`orderSlice`), and two sets are strongly isomorphic if their faces `F(·, u)` have the same dimension for every `u ≠ 0` (`StronglyIsomorphic`, §VIII.2):
+
+| Source | Lean | Hypotheses |
+|---|---|---|
+| [CP22, Lemma 6.18], for all sets: for `K, L ⊆ ℝ^ι` and `a, b > 0`, `F(aK + bL, u) = aF(K, u) + bF(L, u)`, and `aK + bL` and `a′K + b′L` are strongly isomorphic for all `a′, b′ > 0` | `normalFace_smul_add_smul`, `stronglyIsomorphic_smul_add_smul` | none |
+| `S_0` and `S_1` are the convex hulls of their points with coordinates in `{0, 1}`; if `y ≰ x` and `0 < c < 1`, `S_c` is a polytope | `orderSlice_eq_convexHull`, `isPolytope_orderSlice` | none |
+| For incomparable `x, y` and `0 < c < 1`, `S_c` has nonempty interior | `interior_orderSlice_nonempty` | none |
+| For `x ≠ y` and `0 < c, c′ < 1`, `S_c` and `S_{c′}` are strongly isomorphic | `stronglyIsomorphic_orderSlice` | none |
+| For `x ≠ y`, `P` with `m + 1` elements, `0 < ε < 1` and `a, b > 0`: `vol(a S_ε + b S_{1−ε}) = ∑_i C(m, i) a^{m−i} b^i V_i(ε)`, where `V_i(ε) = subdivCoeff m W ε i` and `W_j = e(P) a_{j+1}/m!` | `volume_smul_orderSlice_add_smul` | none |
+| The `V_i(ε)` are polynomials in `ε` with `V_i(0) = W_i`; if `V_{i−1}(ε) V_{i+1}(ε) ≤ V_i(ε)²` for all `0 < ε < 1`, then `W_{i−1} W_{i+1} ≤ W_i²` | `sum_subdivCoeff`, `subdivCoeff_zero`, `continuous_subdivCoeff`, `mul_le_sq_of_subdivCoeff` | none |
+| Minkowski's theorem and the Alexandrov–Fenchel inequality for two convex bodies imply the Alexandrov–Fenchel inequality for two strongly isomorphic polytopes with nonempty interior | `alexandrovFenchelStronglyIsomorphic_of_twoBodies : AlexandrovFenchelTwoBodies → AlexandrovFenchelStronglyIsomorphic` | none |
+| The Kahn–Saks inequality ([KS84, Thm 2.5], as [FT93, Thm 2.4] states it) | `ksLogConcave_of_alexandrovFenchelStronglyIsomorphic : AlexandrovFenchelStronglyIsomorphic → KSLogConcave` | the Alexandrov–Fenchel inequality for two strongly isomorphic polytopes with nonempty interior |
+| PR #318's headline | `headline_of_alexandrovFenchelStronglyIsomorphic : AlexandrovFenchelStronglyIsomorphic → Headline` | the same |
+
+`Headline`, `ACPPParametric`, `CitedInputs`, `ACPPLemma23`, and the hypotheses `KahnLinial`, `KSPacking`, `BFTCaseB`, `BFTCrossProduct`, `KSLogConcave` and `AlexandrovFenchelTwoBodies` are unchanged from Part VII. `git diff 8b90bfdaa 83b6816aa -- lean/MathProofs/PosetSharedMiddle/Statement.lean` is empty. With comments and docstrings removed (`strip_comments.py`, Appendix Z), `ACPP/Defs.lean` is identical at the two commits; `ACPP/AlexandrovFenchel.lean` differs only by the two theorems moved or removed; and `Main.lean` differs only by the three lines of `headline_of_alexandrovFenchelStronglyIsomorphic` and the proof of `headline_of_alexandrovFenchel`. The 14 definitions printed in both §VII.5 and §VIII.5 (`Headline`, `KSLogConcave`, `KahnLinial`, `KSPacking`, `BFTCaseB`, `pairSeq`, `IsLCSeq`, `prob`, `LinExt`, `IsConvexBody`, `AlexandrovFenchelTwoBodies`, `orderPolytope`, `orderSlice`, `sliceExt`) are byte for byte identical in the two outputs, and so are the types of the 19 theorems checked (`#check`) in both. `Headline` is **not** proved: it rests on one explicit hypothesis, `AlexandrovFenchelStronglyIsomorphic`, a case of the Alexandrov–Fenchel inequality that Mathlib does not have (§VIII.11).
+
+Against the brief's list:
+
+- `AlexandrovFenchelTwoBodies`: not discharged. Mathlib has no mixed volumes (§VIII.9), and the published proofs of the Alexandrov–Fenchel inequality that were read, [CP22, §6] and [SvH19, §5], are built on mixed volumes of polytopes (§VIII.2). The largest faithful increment found is to formalize the steps by which the Kahn–Saks argument can be reduced to the strongly isomorphic polytopes for which these proofs establish the inequality. The slices `S_ε` and `S_{1−ε}` near the two ends are polytopes with nonempty interior and strongly isomorphic ([CP22, Lemma 6.18]); the volumes of their Minkowski combinations are computed outright, so Minkowski's theorem is not used; and the limit `ε → 0` recovers the inequality for `S_0` and `S_1`. All of this is kernel-checked.
+- The gap. `Headline` now follows from `AlexandrovFenchelStronglyIsomorphic` alone (`headline_of_alexandrovFenchelStronglyIsomorphic`). Unlike the hypotheses of Parts V–VII, this one is weaker as a formula than the one it replaces: `AlexandrovFenchelTwoBodies` implies it (`alexandrovFenchelStronglyIsomorphic_of_twoBodies`, kernel-checked). It asserts strictly less: it is restricted to strongly isomorphic polytopes with nonempty interior, and it asserts the inequality only for coefficients that satisfy the volume identity, not that such coefficients exist (which is Minkowski's theorem). Lean does not derive `AlexandrovFenchelTwoBodies` from it; that would need Minkowski's theorem and the approximation of convex bodies by polytopes. Both statements are classical theorems, so "strictly smaller" here compares what each asserts and what is derived from what; it does not mean that one could fail while the other holds (§VIII.11).
+
+## VIII.1 Merging `master`
+
+At the start of the lane, and again before the push of `83b6816aa`, `git fetch origin master` gave `07cd3e281`, the commit merged in §VI.1 and an ancestor of `8b90bfdaa`. So there was nothing to merge. Before the push, `git merge-base --is-ancestor` succeeded for `origin/master` and for `origin/brian/poset-shared-middle-budget-20261207` (`8b90bfdaa`). The push `8b90bfdaa..83b6816aa` was a fast-forward; the report commit is pushed the same way.
+
+## VIII.2 Reading the sources
+
+The six sources of §VII.2, the same files with the same SHA-256, were read again on their `pdftotext -layout` text. Each passage quoted below was checked against that text before the Lean statements were written, and again for this report. The text layer of [SvH22] maps some mathematical symbols to other glyphs, and that of [CP22] renders the primes of `P′`, `λ′` and `µ′` as `0`; the quotations restore them.
+
+- **Polytopes, faces and strong isomorphism.**
+  - [CP22, §6.2], p. 17: "Let W ⊆ Rn be a linear subspace of dimension dim(W) = m ≥ 1. All polytopes in this paper are assumed to be convex. A convex polytope P ⊂ W is called m-dimensional if it has nonempty interior. An m-dimensional polytope P ⊂ W is simple if each vertex is contained in exactly m facets." And: "Denote by F(P, u) the face of the polytope P with normal direction u ∈ Sn−1. We say that polytopes P, P′ ⊂ W are strongly isomorphic if dim F(P, u) = dim F(P′, u) for all u ∈ Sn−1 ∩ W."
+  - [SvH19, §5], p. 13: "we will call polytopes P1, . . . , Pn strongly isomorphic if dim F(P1, u) = dim F(P2, u) = · · · = dim F(Pn, u) for all u ∈ Sn−1", and "a polytope P in Rn is called simple if it has nonempty interior and each vertex is contained in exactly n facets".
+  - [SvH22, §2.1.1], p. 5: "A (convex) polytope is the convex hull of a finite number of points. To each convex body K, we associate its support function hK(u) := sup_{y∈K} ⟨y, u⟩." [SvH22, §2.1.2], p. 6: "For any vector u ∈ Rn, let F(K, u) := {x ∈ K : ⟨u, x⟩ = hK(u)} (2.2) be the unique face of K with outer normal direction u."
+  - [vHYZ, §4], p. 13: "we denote by aff′ K the centered affine hull of a set K, that is, aff′ K := span(K − K). In particular, note that aff′ (K + L) = aff′ K + aff′ L and that dim K = dim(aff′ K) for any convex bodies K, L."
+- **`AlexandrovFenchelStronglyIsomorphic`** (`ACPP/StronglyIsomorphic.lean`, printed in §VIII.5) says: for every `n ≥ 1`, all `K, L ⊆ Fin n → ℝ` that are polytopes (`IsPolytope`: the convex hull of a finite nonempty set), have nonempty interior and are strongly isomorphic (`StronglyIsomorphic`: `finrank (vectorSpan (normalFace K u)) = finrank (vectorSpan (normalFace L u))` for every `u ≠ 0`), and every `V : ℕ → ℝ` with `volume (a • K + b • L) = ENNReal.ofReal (∑_{i ≤ n} C(n, i) a^{n−i} b^i V i)` for all `a, b > 0`, it holds that `V (i − 1) V (i + 1) ≤ V i ^ 2` for `1 ≤ i` and `i + 1 ≤ n`. Against the sources:
+  - `normalFace K u = {x ∈ K : ∀ y ∈ K, ⟨u, y⟩ ≤ ⟨u, x⟩}`. For compact `K` it is `{x ∈ K : ⟨u, x⟩ = sup_{y ∈ K} ⟨u, y⟩}`, the face `F(K, u)` of (2.2) (`normalFace_eq_sSup`), and it is nonempty if `K` is (`normalFace_nonempty`).
+  - `vectorSpan ℝ F` is the span of `F − F`, the centered affine hull `aff′ F` of [vHYZ, §4], and its `finrank` is `dim F`. The faces of a nonempty compact set are nonempty, so the convention for the dimension of the empty set does not arise.
+  - The sources take unit vectors `u ∈ S^{n−1}`, Lean all `u ≠ 0`. This is equivalent, since `F(K, ru) = F(K, u)` for `r > 0` (`normalFace_smul`). [CP22]'s `W` is `ℝⁿ` here, so "m-dimensional" is "nonempty interior".
+  - A polytope is the convex hull of a finite nonempty set. The empty set, the convex hull of no points, is excluded; this only narrows the hypothesis.
+  - The inequality is [CP22, Thm 6.2] with `A = K`, `B = L` and `(K₁, …, K_{n−2}) = (K[n − i − 1], L[i − 1])` for `1 ≤ i ≤ n − 1`, as in §VII.2, with coefficients `V_i` of the volume polynomial in place of the mixed volumes `V(K[n − i], L[i])`. By Minkowski's theorem ([CP22, Thm 6.1], §VII.2) the mixed volumes are such coefficients, and they are the only ones: `vol(aK + bL) > 0` for `a, b > 0` when `K` has nonempty interior and `L` is nonempty (`volume_smul_add_smul_pos`, since `aK + bL` contains a translate of `aK`), so the identity holds in `ℝ`, and coefficients that satisfy it for all `a, b > 0` are unique (`bernstein_coeff_eq`). The hypothesis does not assert that such `V_i` exist.
+  - In Lean the identity reads `vol(aK + bL) = max(0, ∑_i C(n, i) a^{n−i} b^i V_i)` (`ENNReal.ofReal`). For these polytopes this is equivalent to the identity in `ℝ`, by the same positivity.
+
+  Lean proves that `AlexandrovFenchelTwoBodies` implies `AlexandrovFenchelStronglyIsomorphic` (`alexandrovFenchelStronglyIsomorphic_of_twoBodies`): polytopes are convex bodies (`IsPolytope.isConvexBody`), and the coefficients that `AlexandrovFenchelTwoBodies` provides agree with any `V` that satisfies the identity, by positivity and `bernstein_coeff_eq`. So the new hypothesis is not stronger than [CP22, Thms 6.1, 6.2], whose transcription §VII.2 checked, and `ksLogConcave_of_alexandrovFenchelStronglyIsomorphic` and `headline_of_alexandrovFenchelStronglyIsomorphic` are not vacuous for that reason.
+- **How the sources prove this case.**
+  - [CP22, §6.5], p. 24, "Proof of Theorem 6.2", in full: "Let A, B, P1, . . . , . . . Pn−2 ∈ Rn be arbitrary simple strongly isomorphic polytopes with a-type A. By Theorem 6.15 with m = n and W = Rn, combined with (6.10), we obtain the Alexandrov–Fenchel inequality (AF) in this case: (6.18) V(A, B, P1, . . . , Pn−2)² ≥ V(A, A, P1, . . . , Pn−2) V(B, B, P1, . . . , Pn−2). Suppose now that A, B, P1, . . . , . . . Pn−2 ∈ Rn are general simple convex polytopes. Let ε > 0, and define Q := A + B + P1 + . . . + Pn−2. By Lemma 6.18, polytopes A + εQ, B + εQ, P1 + εQ, . . . , Pn−2 + εQ are all strongly isomorphic. Note that they are not necessarily simple; in that case use Q ← Q + Q0 where Q0 is a generic polytope obtained as a Minkowski sum of vectors orthogonal to unit vectors u for which F(Q, u) is a non-simple vertex. Taking the limit ε → 0 and using monotonicity of mixed volumes, we obtain (6.18) for general polytopes. We omit the details. Finally, recall that general convex bodies can be approximated to an arbitrary precision by collections of convex polytopes. The theorem now follows by taking continuous limits of (6.18)."
+  - [CP22, §6.5], p. 23: "Theorem 6.15. Let W ⊆ Rn be a linear subspace of dimension m ≥ 2, let A be an a-type of W, and let P1, . . . , Pm−2 ⊂ W be simple, strongly isomorphic polytopes in A. Then the matrix M(W, A, P1, . . . , Pm−2) satisfies (Hyp)." Its proof is "by induction on m", from "Lemma 6.17. Theorem 6.15 holds for m = 2", which rests on the Brunn–Minkowski inequality in the plane (Theorem 6.16, proved in §6.6).
+  - [CP22, §6.5], p. 24: "Lemma 6.18 (cf. [Sch14, Lemma 2.4.12]). Let P, Q ∈ Rn be convex polytopes, and suppose we have λ, λ′, µ, µ′ > 0. Then polytopes λP + µQ and λ′P + µ′Q are strongly isomorphic." Its proof computes `dim F(A + B, u)` as the dimension of the span of `F(A, u)` and `F(B, u)`, "only if both F(A, u) and F(B, u) contain the origin, which we can assume without loss of generality by translating the polytopes". Lean proves the lemma for all sets, not only polytopes (`stronglyIsomorphic_smul_add_smul`); it measures dimension by `aff′`, which does not change under translation, so no translation is needed.
+  - [SvH19, §5], p. 14: "Theorem 5.2. Let P, P3, . . . , Pn be simple strongly isomorphic polytopes in Rn with common facet directions Ω ⊂ Sn−1. Then for every x ∈ R|Ω| V(x, P, P3, . . . , Pn)² ≥ V(x, x, P3, . . . , Pn)V(P, P, P3, . . . , Pn)."
+
+  So both proofs establish the inequality first for simple strongly isomorphic polytopes. [CP22] then reaches general polytopes, through Lemma 6.18, a perturbation that makes the polytopes simple and a limit whose details it omits, and then convex bodies by approximation. `AlexandrovFenchelStronglyIsomorphic` lies between the first two steps: strongly isomorphic polytopes with nonempty interior, not necessarily simple. Lean does not show that the slices are simple, and restricting the hypothesis to simple polytopes would need [CP22]'s perturbation, which uses the monotonicity of mixed volumes.
+- **Why the slices at `ε` and `1 − ε`.** [vHYZ, §3.1] applies the Alexandrov–Fenchel inequality to `K = S_0` and `L = S_1` (§VII.2). `AlexandrovFenchelStronglyIsomorphic` does not apply to them: `S_1` lies in the hyperplane `s(x) = 0`, since `t(y) = t(x) + 1 ≤ 1` forces `t(x) = 0`, so it has empty interior. For `0 < ε < 1` and incomparable `x, y`, the slices `S_ε` and `S_{1−ε}` are polytopes with nonempty interior and strongly isomorphic, since `S_c = (1 − c) S_0 + c S_1` (`orderSlice_minkowski`) and by [CP22, Lemma 6.18]. Their Minkowski combinations are again slices, `a S_ε + b S_{1−ε} = (a + b) S_{c″}` with `c″ = (aε + b(1 − ε))/(a + b)`, so their volume polynomial is known (`volume_orderSlice`, §VII.3). Its coefficients `V_i(ε)` are polynomials in `ε` with `V_i(0) = W_i`, the coefficients for `S_0` and `S_1`, and the inequality for every `ε ∈ (0, 1)` passes to `ε = 0` by continuity. This is the device of [CP22]'s proof, `A + εQ` with `Q = A + B`, up to scaling. The limit needs no monotonicity of mixed volumes here, because the coefficients are explicit polynomials in `ε`.
+- **Whether more could be closed in this tranche.** Both proofs of the strongly isomorphic case work with mixed volumes of polytopes: [CP22] through the hyperbolicity of the mixed volume matrix (Theorem 6.15), [SvH19, §5] through a quadratic form on the support vectors of the polytopes. Mathlib has no mixed volumes (§VIII.9). Formalizing either proof would mean building that theory in Lean first; it was not attempted in this tranche.
+
+## VIII.3 Proof architecture
+
+`lean/docs/poset-shared-middle-budget.md` has the module table. The three new modules, all in `lean/MathProofs/PosetSharedMiddle/ACPP/`, are:
+
+- `Subdivision` (imports Mathlib only):
+  - `bernstein_coeff_eq` (moved from `KahnSaks`);
+  - `subdivPoly m W`, the polynomial `∑_j C(m, j) W_j ((1 − ε) + ετ)^{m−j} (ε + (1 − ε)τ)^j` in `τ` with coefficients in `ℝ[ε]`, and `subdivCoeff m W ε i`, the value at `ε` of its coefficient of `τ^i`, divided by `C(m, i)`;
+  - `map_subdivPoly`, `natDegree_linear_pow_le`, `natDegree_map_subdivPoly_le` and `eval_map_subdivPoly`, for `sum_subdivCoeff`: for `a ≠ 0`, `∑_i C(m, i) a^{m−i} b^i subdivCoeff m W ε i = ∑_j C(m, j) ((1 − ε)a + εb)^{m−j} (εa + (1 − ε)b)^j W_j`;
+  - `subdivCoeff_zero` (`subdivCoeff m W 0 i = W i` for `i ≤ m`), `continuous_subdivCoeff` and `mul_le_sq_of_subdivCoeff`.
+- `StronglyIsomorphic` (imports `AlexandrovFenchel`, `Subdivision` and Mathlib):
+  - `vectorSpan_smul_add_smul`: for nonempty `s, t` and `a, b ≠ 0`, `vectorSpan (a • s + b • t) = vectorSpan s ⊔ vectorSpan t`;
+  - `normalFace`, `normalFace_eq_sSup`, `normalFace_nonempty`, `normalFace_smul` and `normalFace_smul_add_smul`;
+  - `StronglyIsomorphic` and `stronglyIsomorphic_smul_add_smul`;
+  - `IsPolytope`, `IsPolytope.isConvexBody` and `IsPolytope.smul_add_smul`;
+  - the relabelling of coordinates along a bijection `ι ≃ Fin n` (`LinearEquiv.funCongrLeft`): `image_smul_add_smul` (moved from `AlexandrovFenchel`), `volume_image_funCongrLeft`, `dotProduct_funCongrLeft`, `normalFace_image`, `finrank_vectorSpan_image`, `StronglyIsomorphic.image`, `IsPolytope.image` and `interior_image_nonempty`;
+  - `AlexandrovFenchelStronglyIsomorphic`, its transfer to `ι → ℝ` (`AlexandrovFenchelStronglyIsomorphic.of_fintype`), `volume_smul_add_smul_pos` and `alexandrovFenchelStronglyIsomorphic_of_twoBodies`.
+- `SlicePolytope` (imports `StronglyIsomorphic`, `SliceVolume` and Mathlib):
+  - `exists_levelShift_mem`, `zeroOneSet`, `zeroOneSet_finite`, `mem_zeroOneSet_of_mem_extremePoints`, `orderSlice_eq_convexHull` and `isPolytope_orderSlice`;
+  - `interior_orderSlice_nonempty` and `stronglyIsomorphic_orderSlice`;
+  - `weightedMean_mem_Ioo` and `smul_orderSlice_add_smul`.
+
+`KahnSaks` now imports `SlicePolytope` and `Defs` only. It adds `volume_smul_orderSlice_add_smul` and `ksLogConcave_of_alexandrovFenchelStronglyIsomorphic`; `pairSeq_mul_le_sq` now assumes `AlexandrovFenchelStronglyIsomorphic`; `slice_sum_eq_bernstein` is unchanged. `Main` adds `headline_of_alexandrovFenchelStronglyIsomorphic hAF := headline_of_logConcave (ksLogConcave_of_alexandrovFenchelStronglyIsomorphic hAF)` and proves `headline_of_alexandrovFenchel` from it. The earlier theorems of `Main` are kept unchanged. `lean/Mathproofs.lean`, the lakefile, the toolchain, the manifest and the workflow are unchanged; the lakefile builds every submodule of `MathProofs`, so it picks up the new modules.
+
+The proofs (Section 16 of the paper has them in full):
+
+- **Faces of Minkowski combinations** (`stronglyIsomorphic_smul_add_smul`). For `a, b > 0`, a point `ak + bl` with `k ∈ K` and `l ∈ L` maximizes `⟨u, ·⟩` on `aK + bL` exactly when `k` maximizes it on `K` and `l` on `L`, so `F(aK + bL, u) = aF(K, u) + bF(L, u)` (`normalFace_smul_add_smul`). If both faces are nonempty, `aff′ (aF + bG) = aff′ F + aff′ G` (`vectorSpan_smul_add_smul`), which does not depend on `a` and `b`; if one is empty, so are the faces of every such combination.
+- **The slices are polytopes** (`orderSlice_eq_convexHull`, `isPolytope_orderSlice`). Let `c ∈ {0, 1}` and `s ∈ S_c` with a coordinate `v = s(z₀) ∈ (0, 1)`, and let `t = s^c`. For some `δ > 0` and all `|σ| ≤ δ`, moving all values of `t` equal to `v` by `σ` stays in `O_P` (`exists_levelShift_mem`). This is `(s + σd)^c` for the indicator function `d ≠ 0` of `{z : s(z) = v}`: at `y` it needs `t(y) = v` exactly when `s(x) = v`, which holds for `c = 0`, and for `c = 1` neither holds, because `t(x) = 0` and `t(y) = 1`. So `s` is the midpoint of `s ± δd ∈ S_c` and is not extreme, and the extreme points of `S_c` lie in the finite set of points with coordinates in `{0, 1}` (`mem_zeroOneSet_of_mem_extremePoints`, `zeroOneSet_finite`). By the Krein–Milman theorem (Mathlib's `closure_convexHull_extremePoints`), `S_c` is the closure of the convex hull of these points; that hull is compact, so `S_c` is the hull. If `y ≰ x`, these sets of points are nonempty (`0 ∈ S_0`, `upperIndicator y ∈ S_1`, §VII.3), and `S_c = (1 − c) S_0 + c S_1` is a polytope (`IsPolytope.smul_add_smul`).
+- **Interiors** (`interior_orderSlice_nonempty`). `vol(S_c) > 0` by `volume_orderSlice` (§VII.3) and `a_1 > 0` (`pairSeq_one_pos`). A proper affine subspace is a null set, so the affine span of `S_c` is the whole space, and a convex set with this affine span has nonempty interior.
+- **Strong isomorphism** (`stronglyIsomorphic_orderSlice`): from `stronglyIsomorphic_smul_add_smul` and `orderSlice_minkowski`.
+- **Combinations of slices** (`smul_orderSlice_add_smul`, `volume_smul_orderSlice_add_smul`). For `a, b > 0` and `0 < c, c′ < 1`, `a S_c + b S_{c′} = (a + b) S_{c″}` with `c″ = (ac + bc′)/(a + b) ∈ (0, 1)` (`weightedMean_mem_Ioo`), by `orderSlice_minkowski` and the convexity of `S_0` and `S_1`. With `c = ε` and `c′ = 1 − ε` the volume is `(a + b)^m vol(S_{c″})`, which `volume_orderSlice` and `slice_sum_eq_bernstein` write as `∑_j C(m, j) ((1 − ε)a + εb)^{m−j} (εa + (1 − ε)b)^j W_j`, and `sum_subdivCoeff` writes in the form of the hypothesis.
+- **Kahn–Saks** (`pairSeq_mul_le_sq`). If `i + 2 ≥ n`, then `a_{i+2} = 0`. Otherwise `m = n − 1 ≥ i + 2`. For each `ε ∈ (0, 1)`, `AlexandrovFenchelStronglyIsomorphic`, transferred to `ℝ^{P∖{y}}` (`AlexandrovFenchelStronglyIsomorphic.of_fintype`), applies to `S_ε` and `S_{1−ε}` with `V = subdivCoeff m W ε` and gives `V_{i−1}(ε) V_{i+1}(ε) ≤ V_i(ε)²`. `mul_le_sq_of_subdivCoeff` gives `W_{i−1} W_{i+1} ≤ W_i²`, which is `a_i a_{i+2} ≤ a_{i+1}²` multiplied by `(e(P)/m!)² > 0`. The inequality for `b` is the one for the pair `(y, x)`.
+
+## VIII.4 Fresh build (final sources, empty output directory, warnings as errors)
+
+The module list is the closure of `MathProofs.PosetSharedMiddle.Main` under its `MathProofs` imports, in dependency order, computed from the sources by `gen_order.py` (Appendix U, unchanged): Part VII's 49 modules and the three new ones. Every module was compiled with `lean -DwarningAsError=true -R . -o … -i …`, one at a time, into a new empty directory, on the sources of `83b6816aa` (log start `2026-12-11T01:51:26Z`, end `01:52:58Z`, 52 oleans). The `LEAN_PATH` holds the toolchain, Mathlib and its dependencies, and this directory; no other directory on it contains `MathProofs` oleans.
+
+| Module | exit | wall | max RSS | source SHA-256 (prefix) |
+|---|---|---|---|---|
+| `PosetSharedMiddle/Statement` | 0 | 0.99 s | 2.16 GB | `95ef323ddb1c4031` |
+| `MathProofs/PosetPairShuffle` | 0 | 1.84 s | 3.41 GB | `00b4895d1f46c3ff` |
+| `PosetSharedMiddle/Extension` | 0 | 1.43 s | 3.37 GB | `6aaeafaba8286c13` |
+| `PosetSharedMiddle/Imposed` | 0 | 1.43 s | 3.37 GB | `cbda6f0724a27dbb` |
+| `PosetSharedMiddle/Chain` | 0 | 1.99 s | 3.38 GB | `85f9ab35613e2537` |
+| `PosetSharedMiddle/Binomial` | 0 | 1.28 s | 2.26 GB | `98e46d8e4a20641b` |
+| `PosetSharedMiddle/SharedMiddle` | 0 | 1.45 s | 3.34 GB | `bf455cee747e1ace` |
+| `PosetSharedMiddle/MarkedPath` | 0 | 1.47 s | 3.38 GB | `cbd24ec039422490` |
+| `PosetSharedMiddle/FirstVertex` | 0 | 1.27 s | 3.36 GB | `805184897e068ea1` |
+| `PosetSharedMiddle/Margin` | 0 | 0.96 s | 2.24 GB | `142e6d9d1300d0d0` |
+| `PosetSharedMiddle/Balance` | 0 | 1.35 s | 3.37 GB | `c37db6d06b264720` |
+| `PosetSharedMiddle/ACPP/Expect` | 0 | 1.55 s | 3.39 GB | `352335474b90415b` |
+| `PosetSharedMiddle/ACPP/Packed` | 0 | 4.58 s | 2.46 GB | `5698f96a9cfbf636` |
+| `PosetSharedMiddle/ACPP/Defs` | 0 | 1.61 s | 3.39 GB | `212a9deca100574f` |
+| `PosetSharedMiddle/ACPP/Swap` | 0 | 1.66 s | 3.40 GB | `91ab1980747bd741` |
+| `PosetSharedMiddle/ACPP/Component` | 0 | 1.63 s | 3.43 GB | `415ba7c1ef187eb4` |
+| `PosetSharedMiddle/ACPP/CaseD` | 0 | 3.94 s | 3.61 GB | `acccbef50f230734` |
+| `PosetSharedMiddle/ACPP/Dual` | 0 | 1.34 s | 3.42 GB | `77c58f96f790df77` |
+| `PosetSharedMiddle/ACPP/Structure` | 0 | 1.56 s | 3.56 GB | `c3cd5f3d62fc2d27` |
+| `PosetSharedMiddle/ACPP/ChooseTriple` | 0 | 2.14 s | 3.54 GB | `9f7e232b4117ff5b` |
+| `PosetSharedMiddle/ACPP/Displacement` | 0 | 2.67 s | 3.62 GB | `068807fd3d6bb45b` |
+| `PosetSharedMiddle/ACPP/Theorem13` | 0 | 1.40 s | 3.53 GB | `2709f0fcdaee4019` |
+| `PosetSharedMiddle/ACPP/CaseA` | 0 | 1.63 s | 3.43 GB | `3d56f2723700bdfa` |
+| `PosetSharedMiddle/ACPP/PackedMono` | 0 | 3.52 s | 2.95 GB | `f17ce9447b202c70` |
+| `PosetSharedMiddle/ACPP/CaseC` | 0 | 2.72 s | 3.59 GB | `314888e10879bc36` |
+| `PosetSharedMiddle/ACPP/CaseDIneq` | 0 | 4.05 s | 3.63 GB | `b6269e0281fda5fa` |
+| `PosetSharedMiddle/ACPP/ListExt` | 0 | 0.85 s | 1.77 GB | `06c88e37df7ede77` |
+| `PosetSharedMiddle/ACPP/Fishburn` | 0 | 1.92 s | 2.34 GB | `9c65ab0077009109` |
+| `PosetSharedMiddle/ACPP/Positions` | 0 | 1.12 s | 2.32 GB | `248fa533df60cca1` |
+| `PosetSharedMiddle/ACPP/LinExtList` | 0 | 0.95 s | 2.17 GB | `2400d6f33bad58d5` |
+| `PosetSharedMiddle/ACPP/CrossProduct` | 0 | 1.55 s | 3.43 GB | `c6d348ca9a7ac7eb` |
+| `PosetSharedMiddle/ACPP/LogConcave` | 0 | 1.11 s | 1.95 GB | `d8ea3be2df12632c` |
+| `PosetSharedMiddle/ACPP/CaseBIneq` | 0 | 3.63 s | 2.86 GB | `4381f80fb941db32` |
+| `PosetSharedMiddle/ACPP/Shift` | 0 | 1.47 s | 3.39 GB | `23112cc0f6eb5ef9` |
+| `PosetSharedMiddle/ACPP/PairSeq` | 0 | 1.84 s | 3.44 GB | `f4e5cbe67acf1004` |
+| `PosetSharedMiddle/ACPP/Promotion` | 0 | 1.38 s | 3.41 GB | `8fdf30b86f12cfb1` |
+| `PosetSharedMiddle/ACPP/Lemma23` | 0 | 1.65 s | 3.43 GB | `708459c9a9433748` |
+| `PosetSharedMiddle/ACPP/KSSeq` | 0 | 1.19 s | 3.39 GB | `3c654bac734992f8` |
+| `PosetSharedMiddle/ACPP/PackingSeq` | 0 | 2.41 s | 2.44 GB | `8acf8ac29c0d5aaa` |
+| `PosetSharedMiddle/ACPP/Packing` | 0 | 1.39 s | 3.51 GB | `045213baea7792a3` |
+| `PosetSharedMiddle/ACPP/CaseB` | 0 | 1.82 s | 3.51 GB | `b0b85bf3181119c8` |
+| `PosetSharedMiddle/ACPP/KahnLinialSeq` | 0 | 1.32 s | 2.52 GB | `82702931caa95c54` |
+| `PosetSharedMiddle/ACPP/KahnLinial` | 0 | 1.25 s | 3.41 GB | `fbb242d80eda8a97` |
+| `PosetSharedMiddle/ACPP/AlexandrovFenchel` | 0 | 1.34 s | 2.96 GB | `98088dd717310913` |
+| `PosetSharedMiddle/ACPP/ChainVolume` | 0 | 1.47 s | 3.02 GB | `c9c8c4677690bae1` |
+| `PosetSharedMiddle/ACPP/OrderSlice` | 0 | 1.07 s | 2.26 GB | `f51d71a758b133cd` |
+| `PosetSharedMiddle/ACPP/SliceVolume` | 0 | 1.99 s | 3.57 GB | `cf7867ab3fe8cffb` |
+| `PosetSharedMiddle/ACPP/Subdivision` | 0 | 1.23 s | 2.46 GB | `3f61848adace934e` |
+| `PosetSharedMiddle/ACPP/StronglyIsomorphic` | 0 | 1.43 s | 3.04 GB | `0981329f5f48273a` |
+| `PosetSharedMiddle/ACPP/SlicePolytope` | 0 | 1.52 s | 3.56 GB | `e0b07a87696c8e3a` |
+| `PosetSharedMiddle/ACPP/KahnSaks` | 0 | 1.80 s | 3.57 GB | `a30b101e8c86151a` |
+| `PosetSharedMiddle/Main` | 0 | 1.31 s | 3.64 GB | `78d60592e0645a5e` |
+
+All 52 sources are byte-identical to the blobs of `83b6816aa` (`tables8.py` compares each file with `git show 83b6816aa:lean/<path>`). The log records `HEAD` = `83b6816aa` and one uncommitted change under `lean/` (`git status --porcelain -- lean`): the documentation file `lean/docs/poset-shared-middle-budget.md` of the report commit, which is not compiled. The 45 modules that this lane did not change have the same hashes as in §VII.4. `ACPP/Defs`, `ACPP/AlexandrovFenchel`, `ACPP/KahnSaks` and `Main` changed as described in §VIII.3, and the three modules `Subdivision`, `StronglyIsomorphic` and `SlicePolytope` are new. The per-module logs contain no warning or error. Their only output is that of the two `#print axioms` commands in `PosetPairShuffle.lean` (PR #122), which list `[propext, Classical.choice, Quot.sound]`.
+
+## VIII.5 Axiom audit
+
+The driver `Audit318h.lean` (Appendix X, SHA-256 `09c94efcd68ca3865cd4100bdc2451581b9fe1f9fd515c358aa97c86d79cad17`) imports `MathProofs.PosetSharedMiddle.Main`. It prints:
+
+- the axioms of all 38 new theorems of this lane and of 69 of the 70 declarations of `Audit318g.lean` (Appendix V), all but the removed `AlexandrovFenchelTwoBodies.of_fintype`;
+- the types of 14 new theorems and of 19 of the 20 of Appendix V, all but that one;
+- the definitions of the new hypothesis and of the notions it is stated with (`StronglyIsomorphic`, `normalFace`, `IsPolytope`), of `subdivPoly`, `subdivCoeff` and `zeroOneSet`, and the 14 definitions of Appendix V.
+
+`#print axioms` follows dependencies transitively, so the line for `headline_of_alexandrovFenchelStronglyIsomorphic` covers every lemma that it uses. It was run against the oleans of §VIII.4:
+
+```
+$ systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+    env LEAN_PATH=<toolchain lib>:<Mathlib and its dependencies>:<oleans of §VIII.4> lean Audit318h.lean
+```
+
+Exit 0 (1.52 s, 3.62 GB). Output:
+
+```
+'PosetSharedMiddle.headline_of_alexandrovFenchelStronglyIsomorphic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.headline_of_alexandrovFenchel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelStronglyIsomorphic_of_twoBodies' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.ksLogConcave_of_alexandrovFenchelStronglyIsomorphic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.ksLogConcave_of_alexandrovFenchel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.pairSeq_mul_le_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.volume_smul_orderSlice_add_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.slice_sum_eq_bernstein' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.AlexandrovFenchelStronglyIsomorphic.of_fintype' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.volume_smul_add_smul_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bernstein_coeff_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.map_subdivPoly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.natDegree_linear_pow_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.natDegree_map_subdivPoly_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.eval_map_subdivPoly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.sum_subdivCoeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.subdivCoeff_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.continuous_subdivCoeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mul_le_sq_of_subdivCoeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.vectorSpan_smul_add_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_eq_sSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_smul_add_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.stronglyIsomorphic_smul_add_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsPolytope.isConvexBody' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsPolytope.smul_add_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.image_smul_add_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.volume_image_funCongrLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.dotProduct_funCongrLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.finrank_vectorSpan_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.StronglyIsomorphic.image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsPolytope.image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.interior_image_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_levelShift_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.zeroOneSet_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mem_zeroOneSet_of_mem_extremePoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.orderSlice_eq_convexHull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isPolytope_orderSlice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.interior_orderSlice_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.stronglyIsomorphic_orderSlice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.weightedMean_mem_Ioo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.smul_orderSlice_add_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.volume_orderSlice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.volume_orderSlice_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.volume_sliceCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.sliceCell_eq_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.sliceCell_eq_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.card_between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.card_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.volume_sliceExt_not_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.orderSlice_subset_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.sliceCell_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.orderSlice_minkowski' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isCompact_orderSlice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.convex_orderSlice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.zero_mem_orderSlice_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.upperIndicator_mem_orderSlice_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.volume_chainSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.sum_volume_chainSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.volume_chainSet_equiv_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.volume_not_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.volume_eq_add_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.measurePreserving_shear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.volume_subtype_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.val_eq_lowerCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_logConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.kahnLinial_of_logConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.sum_le_one_sub_exp_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_one_add_pow_le_exp_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.one_add_pow_le_exp_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsLCSeq.mul_sub_le_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_kahnLinial_logConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_kahnLinial_packing_logConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.ksPacking_of_logConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftCaseB_of_logConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.caseB_height_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.one_third_le_of_isLCSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_one_add_pow_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.pow_lt_of_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_isPacked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsPacked.seqHeight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsPacked.seqHeight_le_of_isLCSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsLCSeq.sum_mul_le_sq_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsLCSeq.sum_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsLCSeq.mul_tail_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsLCSeq.le_geom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.sum_mul_ge_of_le_geom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isLCSeq_pairSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.pairSeq_succ_le_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.prob_promote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.PromSteps.inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.PromSteps.exists_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.LinExt.exists_moveRight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.pairSeq_noGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.pairSeq_one_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.pairSeq_two_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.sum_pairSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.height_sub_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.prob_succ_eq_prob_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_kahnLinial_packing_caseB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_bft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_cited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftCaseDIneq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftCrossProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.components' depends on axioms: [propext, Classical.choice, Quot.sound]
+headline_of_alexandrovFenchelStronglyIsomorphic : AlexandrovFenchelStronglyIsomorphic → Headline
+ksLogConcave_of_alexandrovFenchelStronglyIsomorphic : AlexandrovFenchelStronglyIsomorphic → KSLogConcave
+alexandrovFenchelStronglyIsomorphic_of_twoBodies : AlexandrovFenchelTwoBodies → AlexandrovFenchelStronglyIsomorphic
+AlexandrovFenchelStronglyIsomorphic.of_fintype : AlexandrovFenchelStronglyIsomorphic →
+  ∀ {ι : Type u_1} [inst : Fintype ι],
+    1 ≤ Fintype.card ι →
+      ∀ {K L : Set (ι → ℝ)},
+        IsPolytope K →
+          IsPolytope L →
+            (interior K).Nonempty →
+              (interior L).Nonempty →
+                StronglyIsomorphic K L →
+                  ∀ (V : ℕ → ℝ),
+                    (∀ (a b : ℝ),
+                        0 < a →
+                          0 < b →
+                            MeasureTheory.volume (a • K + b • L) =
+                              ENNReal.ofReal
+                                (∑ i ∈ Finset.range (Fintype.card ι + 1),
+                                  ↑((Fintype.card ι).choose i) * a ^ (Fintype.card ι - i) * b ^ i * V i)) →
+                      ∀ (i : ℕ), 1 ≤ i → i + 1 ≤ Fintype.card ι → V (i - 1) * V (i + 1) ≤ V i ^ 2
+@pairSeq_mul_le_sq : ∀ {β : Type u_1} [inst : PartialOrder β] [inst_1 : Fintype β],
+  AlexandrovFenchelStronglyIsomorphic →
+    ∀ {x y : β}, Incomp x y → ∀ {i : ℕ}, 1 ≤ i → pairSeq x y i * pairSeq x y (i + 2) ≤ pairSeq x y (i + 1) ^ 2
+@volume_smul_orderSlice_add_smul : ∀ {β : Type u_1} [inst : PartialOrder β] [inst_1 : Fintype β]
+  [inst_2 : DecidableEq β] {x y : β} (hxy : x ≠ y) {m : ℕ},
+  Fintype.card β = m + 1 →
+    ∀ {ε : ℝ},
+      0 < ε →
+        ε < 1 →
+          ∀ {a b : ℝ},
+            0 < a →
+              0 < b →
+                MeasureTheory.volume (a • orderSlice hxy ε + b • orderSlice hxy (1 - ε)) =
+                  ENNReal.ofReal
+                    (∑ i ∈ Finset.range (m + 1),
+                      ↑(m.choose i) * a ^ (m - i) * b ^ i *
+                        subdivCoeff m (fun j => ↑(Nat.card (LinExt β)) * pairSeq x y (j + 1) / ↑m.factorial) ε i)
+mul_le_sq_of_subdivCoeff : ∀ (m : ℕ) (W : ℕ → ℝ) {i : ℕ},
+  1 ≤ i →
+    i + 1 ≤ m →
+      (∀ ε ∈ Set.Ioo 0 1, subdivCoeff m W ε (i - 1) * subdivCoeff m W ε (i + 1) ≤ subdivCoeff m W ε i ^ 2) →
+        W (i - 1) * W (i + 1) ≤ W i ^ 2
+sum_subdivCoeff : ∀ (m : ℕ) (W : ℕ → ℝ) (ε : ℝ) {a : ℝ},
+  a ≠ 0 →
+    ∀ (b : ℝ),
+      ∑ i ∈ Finset.range (m + 1), ↑(m.choose i) * a ^ (m - i) * b ^ i * subdivCoeff m W ε i =
+        ∑ j ∈ Finset.range (m + 1), ↑(m.choose j) * ((1 - ε) * a + ε * b) ^ (m - j) * (ε * a + (1 - ε) * b) ^ j * W j
+subdivCoeff_zero : ∀ (m : ℕ) (W : ℕ → ℝ) {i : ℕ}, i ≤ m → subdivCoeff m W 0 i = W i
+@stronglyIsomorphic_smul_add_smul : ∀ {ι : Type u_1} [inst : Fintype ι] (K L : Set (ι → ℝ)) {a b a' b' : ℝ},
+  0 < a → 0 < b → 0 < a' → 0 < b' → StronglyIsomorphic (a • K + b • L) (a' • K + b' • L)
+@isPolytope_orderSlice : ∀ {β : Type u_1} [inst : PartialOrder β] [Fintype β] [inst_2 : DecidableEq β] {x y : β}
+  (hxy : x ≠ y), ¬y ≤ x → ∀ {c : ℝ}, 0 < c → c < 1 → IsPolytope (orderSlice hxy c)
+@interior_orderSlice_nonempty : ∀ {β : Type u_1} [inst : PartialOrder β] [Fintype β] [inst_2 : DecidableEq β] {x y : β}
+  (hxy : Incomp x y) {c : ℝ}, 0 < c → c < 1 → (interior (orderSlice ⋯ c)).Nonempty
+@stronglyIsomorphic_orderSlice : ∀ {β : Type u_1} [inst : PartialOrder β] [inst_1 : Fintype β] [inst_2 : DecidableEq β]
+  {x y : β} (hxy : x ≠ y) {c c' : ℝ},
+  0 < c → c < 1 → 0 < c' → c' < 1 → StronglyIsomorphic (orderSlice hxy c) (orderSlice hxy c')
+@orderSlice_eq_convexHull : ∀ {β : Type u_1} [inst : PartialOrder β] [Fintype β] [inst_2 : DecidableEq β] {x y : β}
+  (hxy : x ≠ y) {c : ℝ},
+  c = 0 ∨ c = 1 → orderSlice hxy c = (convexHull ℝ) (orderSlice hxy c ∩ zeroOneSet { z // z ≠ y })
+headline_of_alexandrovFenchel : AlexandrovFenchelTwoBodies → Headline
+ksLogConcave_of_alexandrovFenchel : AlexandrovFenchelTwoBodies → KSLogConcave
+@bernstein_coeff_eq : ∀ {m : ℕ} {V W : ℕ → ℝ},
+  (∀ c ∈ Set.Ioo 0 1,
+      ∑ j ∈ Finset.range (m + 1), ↑(m.choose j) * (1 - c) ^ (m - j) * c ^ j * V j =
+        ∑ j ∈ Finset.range (m + 1), ↑(m.choose j) * (1 - c) ^ (m - j) * c ^ j * W j) →
+    ∀ j ≤ m, V j = W j
+@volume_orderSlice : ∀ {β : Type u_1} [inst : PartialOrder β] [inst_1 : Fintype β] [inst_2 : DecidableEq β] {x y : β}
+  (hxy : x ≠ y) {c : ℝ},
+  0 < c →
+    c < 1 →
+      MeasureTheory.volume (orderSlice hxy c) =
+        ENNReal.ofReal
+          (↑(Nat.card (LinExt β)) *
+            ∑ k ∈ Finset.Ico 1 (Fintype.card β), sliceCoeff (Fintype.card β) k c * pairSeq x y k)
+@orderSlice_minkowski : ∀ {β : Type u_1} [inst : PartialOrder β] [inst_1 : DecidableEq β] {x y : β} (hxy : x ≠ y)
+  {c : ℝ}, 0 < c → c < 1 → (1 - c) • orderSlice hxy 0 + c • orderSlice hxy 1 = orderSlice hxy c
+@volume_chainSet : ∀ {ι : Type u_1} [inst : Fintype ι] {p : ι → ℕ},
+  Function.Injective p →
+    ∀ {S : Set ℝ},
+      MeasurableSet S →
+        MeasureTheory.volume (chainSet p S) = MeasureTheory.volume S ^ Fintype.card ι / ↑(Fintype.card ι).factorial
+headline_of_logConcave : KSLogConcave → Headline
+kahnLinial_of_logConcave : KSLogConcave → KahnLinial
+@sum_le_one_sub_exp_mul : ∀ {a b : ℕ → ℝ},
+  IsLCSeq a →
+    IsLCSeq b →
+      ∀ {N : ℕ},
+        (∀ (i : ℕ), N ≤ i → a i = 0) →
+          a 1 = b 1 →
+            0 < a 1 →
+              a 2 + b 2 ≤ a 1 + b 1 →
+                ∑ i ∈ Finset.Ico 1 N, ↑i * b i ≤ ∑ i ∈ Finset.Ico 1 N, ↑i * a i →
+                  ∑ i ∈ Finset.Ico 1 N, b i ≤
+                    (1 - Real.exp (-1)) * (∑ i ∈ Finset.Ico 1 N, a i + ∑ i ∈ Finset.Ico 1 N, b i)
+@exists_one_add_pow_le_exp_mul : ∀ {d : ℝ}, 0 < d → ∃ J, 0 < ↑J * d ∧ (1 + d) ^ J ≤ Real.exp 1 * (↑J * d)
+headline_of_kahnLinial_logConcave : KahnLinial → KSLogConcave → Headline
+headline_of_kahnLinial_packing_logConcave : KahnLinial → KSPacking → KSLogConcave → Headline
+ksPacking_of_logConcave : KSLogConcave → KSPacking
+bftCaseB_of_logConcave : KSLogConcave → BFTCaseB
+@isLCSeq_pairSeq : ∀ {α : Type} [inst : PartialOrder α] [inst_1 : Fintype α],
+  KSLogConcave → ∀ {x y : α}, Incomp x y → IsLCSeq (pairSeq x y)
+@pairSeq_succ_le_add : ∀ {α : Type u_1} [inst : PartialOrder α] [inst_1 : Fintype α] {x y : α},
+  Incomp x y → ∀ {i : ℕ}, 1 ≤ i → pairSeq x y (i + 1) ≤ pairSeq x y i + pairSeq x y (i + 2)
+@exists_isPacked : ∀ {l : ℕ} {q u : ℝ}, 0 < q → 0 < u → u ≤ 1 → PackLevel l q u → ∃ a b, IsPacked q u a b
+@IsPacked.seqHeight_le_of_isLCSeq : ∀ {q u : ℝ} {a' b' : ℕ → ℝ},
+  IsPacked q u a' b' →
+    ∀ {a b : ℕ → ℝ},
+      IsLCSeq a →
+        IsLCSeq b →
+          ∀ {N : ℕ},
+            (∀ (i : ℕ), N ≤ i → a i = 0) →
+              (∀ (i : ℕ), N ≤ i → b i = 0) →
+                ∑ i ∈ Finset.Ico 1 N, b i = q →
+                  b 1 = q * u →
+                    ∑ i ∈ Finset.Ico 1 N, a i + ∑ i ∈ Finset.Ico 1 N, b i = 1 →
+                      a 1 = b 1 →
+                        a 2 + b 2 ≤ a 1 + b 1 →
+                          (∀ (i : ℕ), 1 ≤ i → a (i + 1) ≤ a i + a (i + 2)) →
+                            seqHeight a' b' ≤ ∑ i ∈ Finset.Ico 1 N, ↑i * a i - ∑ i ∈ Finset.Ico 1 N, ↑i * b i
+@one_third_le_of_isLCSeq : ∀ {a b : ℕ → ℝ},
+  IsLCSeq a →
+    IsLCSeq b →
+      ∀ {N : ℕ},
+        (∀ (i : ℕ), N ≤ i → b i = 0) →
+          a 1 = b 1 →
+            0 < b 1 →
+              ∑ i ∈ Finset.Ico 1 N, a i + ∑ i ∈ Finset.Ico 1 N, b i = 1 →
+                a 2 + b 2 ≤ a 1 + b 1 →
+                  ∑ i ∈ Finset.Ico 1 N, ↑i * a i - ∑ i ∈ Finset.Ico 1 N, ↑i * b i ≤ 1 - 3 * b 1 + 2 * b 2 →
+                    1 / 3 ≤ ∑ i ∈ Finset.Ico 1 N, b i
+def PosetSharedMiddle.AlexandrovFenchelStronglyIsomorphic : Prop :=
+∀ (n : ℕ),
+  1 ≤ n →
+    ∀ (K L : Set (Fin n → ℝ)),
+      IsPolytope K →
+        IsPolytope L →
+          (interior K).Nonempty →
+            (interior L).Nonempty →
+              StronglyIsomorphic K L →
+                ∀ (V : ℕ → ℝ),
+                  (∀ (a b : ℝ),
+                      0 < a →
+                        0 < b →
+                          MeasureTheory.volume (a • K + b • L) =
+                            ENNReal.ofReal (∑ i ∈ Finset.range (n + 1), ↑(n.choose i) * a ^ (n - i) * b ^ i * V i)) →
+                    ∀ (i : ℕ), 1 ≤ i → i + 1 ≤ n → V (i - 1) * V (i + 1) ≤ V i ^ 2
+def PosetSharedMiddle.StronglyIsomorphic.{u_1} : {ι : Type u_1} → [Fintype ι] → Set (ι → ℝ) → Set (ι → ℝ) → Prop :=
+fun {ι} [Fintype ι] K L =>
+  ∀ (u : ι → ℝ),
+    u ≠ 0 → Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K u)) = Module.finrank ℝ ↥(vectorSpan ℝ (normalFace L u))
+def PosetSharedMiddle.normalFace.{u_1} : {ι : Type u_1} → [Fintype ι] → Set (ι → ℝ) → (ι → ℝ) → Set (ι → ℝ) :=
+fun {ι} [Fintype ι] K u => {x | x ∈ K ∧ ∀ y ∈ K, u ⬝ᵥ y ≤ u ⬝ᵥ x}
+def PosetSharedMiddle.IsPolytope.{u_1} : {ι : Type u_1} → Set (ι → ℝ) → Prop :=
+fun {ι} K => ∃ A, A.Finite ∧ A.Nonempty ∧ K = (convexHull ℝ) A
+def PosetSharedMiddle.subdivPoly : ℕ → (ℕ → ℝ) → Polynomial (Polynomial ℝ) :=
+fun m W =>
+  ∑ j ∈ Finset.range (m + 1),
+    Polynomial.C (Polynomial.C (↑(m.choose j) * W j)) *
+        (Polynomial.C (1 - Polynomial.X) + Polynomial.C Polynomial.X * Polynomial.X) ^ (m - j) *
+      (Polynomial.C Polynomial.X + Polynomial.C (1 - Polynomial.X) * Polynomial.X) ^ j
+def PosetSharedMiddle.subdivCoeff : ℕ → (ℕ → ℝ) → ℝ → ℕ → ℝ :=
+fun m W ε i => Polynomial.eval ε ((subdivPoly m W).coeff i) / ↑(m.choose i)
+def PosetSharedMiddle.zeroOneSet.{u_1} : (ι : Type u_1) → Set (ι → ℝ) :=
+fun ι => {s | ∀ (z : ι), s z = 0 ∨ s z = 1}
+def PosetSharedMiddle.IsConvexBody.{u_1} : {E : Type u_1} →
+  [inst : AddCommGroup E] → [Module ℝ E] → [TopologicalSpace E] → Set E → Prop :=
+fun {E} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] K => K.Nonempty ∧ IsCompact K ∧ Convex ℝ K
+def PosetSharedMiddle.AlexandrovFenchelTwoBodies : Prop :=
+∀ (n : ℕ),
+  1 ≤ n →
+    ∀ (K L : Set (Fin n → ℝ)),
+      IsConvexBody K →
+        IsConvexBody L →
+          ∃ V,
+            (∀ (a b : ℝ),
+                0 < a →
+                  0 < b →
+                    MeasureTheory.volume (a • K + b • L) =
+                      ENNReal.ofReal (∑ i ∈ Finset.range (n + 1), ↑(n.choose i) * a ^ (n - i) * b ^ i * V i)) ∧
+              ∀ (i : ℕ), 1 ≤ i → i + 1 ≤ n → V (i - 1) * V (i + 1) ≤ V i ^ 2
+def PosetSharedMiddle.orderPolytope.{u_1} : (β : Type u_1) → [PartialOrder β] → Set (β → ℝ) :=
+fun β [PartialOrder β] => {t | (∀ (z w : β), z < w → t z ≤ t w) ∧ ∀ (z : β), t z ∈ Set.Icc 0 1}
+def PosetSharedMiddle.orderSlice.{u_1} : {β : Type u_1} →
+  [PartialOrder β] → [DecidableEq β] → {x y : β} → x ≠ y → ℝ → Set ({ z // z ≠ y } → ℝ) :=
+fun {β} [PartialOrder β] [DecidableEq β] {x y} hxy c => {s | sliceExt hxy c s ∈ orderPolytope β}
+def PosetSharedMiddle.sliceExt.{u_1} : {β : Type u_1} →
+  [DecidableEq β] → {x y : β} → x ≠ y → ℝ → ({ z // z ≠ y } → ℝ) → β → ℝ :=
+fun {β} [DecidableEq β] {x y} hxy c s z => if h : z = y then s ⟨x, hxy⟩ + c else s ⟨z, h⟩
+def PosetSharedMiddle.Headline : Prop :=
+∀ (D : ℕ),
+  4 ≤ D →
+    ∀ (α : Type) [inst : PartialOrder α] [inst_1 : Fintype α],
+      (∃ x y, Incomp x y) → IsThin α D → c0 + 1 / (12 * ↑(F D)) < balance α
+def PosetSharedMiddle.KSLogConcave : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y : β),
+  Incomp x y →
+    ∀ (i : ℕ),
+      1 ≤ i →
+        ((prob fun L => ↑(↑L y) = ↑(↑L x) + i) * prob fun L => ↑(↑L y) = ↑(↑L x) + (i + 2)) ≤
+            (prob fun L => ↑(↑L y) = ↑(↑L x) + (i + 1)) ^ 2 ∧
+          ((prob fun L => ↑(↑L x) = ↑(↑L y) + i) * prob fun L => ↑(↑L x) = ↑(↑L y) + (i + 2)) ≤
+            (prob fun L => ↑(↑L x) = ↑(↑L y) + (i + 1)) ^ 2
+def PosetSharedMiddle.KahnLinial : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y : β),
+  x ≠ y → height x ≤ height y → (prob fun L => L.Before y x) ≤ 1 - Real.exp (-1)
+def PosetSharedMiddle.KSPacking : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y : β),
+  Incomp x y →
+    (prob fun L => L.Before y x) ≤ 67 / 242 →
+      ∃ a b,
+        IsPacked (prob fun L => L.Before y x) ((prob fun L => ↑(↑L x) = ↑(↑L y) + 1) / prob fun L => L.Before y x) a b ∧
+          seqHeight a b ≤ height y - height x
+def PosetSharedMiddle.BFTCaseB : Prop :=
+∀ (β : Type) [inst : PartialOrder β] [inst_1 : Fintype β] (x y z : β),
+  IsBFTTriple x y z → CaseB x y z → 1 / 3 ≤ prob fun L => L.Before y x
+def PosetSharedMiddle.pairSeq.{u} : {α : Type u} → [PartialOrder α] → [Fintype α] → α → α → ℕ → ℝ :=
+fun {α} [PartialOrder α] [Fintype α] x y i => prob fun L => ↑(↑L y) = ↑(↑L x) + i
+structure PosetSharedMiddle.IsLCSeq (f : ℕ → ℝ) : Prop
+number of parameters: 1
+fields:
+  PosetSharedMiddle.IsLCSeq.nonneg : ∀ (i : ℕ), 0 ≤ f i
+  PosetSharedMiddle.IsLCSeq.logConcave : ∀ (i : ℕ), 1 ≤ i → f i * f (i + 2) ≤ f (i + 1) ^ 2
+  PosetSharedMiddle.IsLCSeq.noGap : ∀ (i : ℕ), 1 ≤ i → f i = 0 → f (i + 1) = 0
+constructor:
+  PosetSharedMiddle.IsLCSeq.mk {f : ℕ → ℝ} (nonneg : ∀ (i : ℕ), 0 ≤ f i)
+    (logConcave : ∀ (i : ℕ), 1 ≤ i → f i * f (i + 2) ≤ f (i + 1) ^ 2)
+    (noGap : ∀ (i : ℕ), 1 ≤ i → f i = 0 → f (i + 1) = 0) : IsLCSeq f
+def PosetSharedMiddle.prob.{u} : {α : Type u} →
+  [inst : PartialOrder α] → [inst_1 : Fintype α] → (LinExt α → Prop) → ℝ :=
+fun {α} [PartialOrder α] [Fintype α] E => ↑(Nat.card { L // E L }) / ↑(Nat.card (LinExt α))
+def PosetSharedMiddle.LinExt.{u} : (α : Type u) → [PartialOrder α] → [Fintype α] → Type u :=
+fun α [PartialOrder α] [Fintype α] => { r // StrictMono ⇑r }
+```
+
+All 107 declarations depend only on `propext`, `Classical.choice` and `Quot.sound`. The 14 definitions printed both here and in §VII.5 are byte for byte identical in the two outputs, and so are the types of the 19 theorems checked in both. `AlexandrovFenchelStronglyIsomorphic`, `StronglyIsomorphic`, `normalFace`, `IsPolytope`, `subdivPoly`, `subdivCoeff` and `zeroOneSet` are printed for the first time.
+
+## VIII.6 Source scan (forbidden constructs) and names
+
+```
+$ grep -rnw "sorry\|admit\|native_decide" lean/MathProofs/PosetSharedMiddle/
+$ grep -rnE "^\s*(axiom|unsafe|@\[implemented_by|@\[extern)" lean/MathProofs/PosetSharedMiddle/
+$ grep -rnw "sorry\|admit\|native_decide" lean/MathProofs/PosetPairShuffle.lean
+```
+
+No match; each exits 1. The new modules contain no `set_option`.
+
+The name check of §V.6 (`gen_names.py` and `Clash.lean`, Appendix P, both unchanged) now lists 728 declarations (`names.txt` SHA-256 `717f7c66b487a35cd77bdc6551e3b857e565c6418ab4e72dd21e296dfe60f691`). These are the 684 of §VII.6, less `AlexandrovFenchelTwoBodies.of_fintype` and the entries of the two moved theorems under their old files, plus 47 entries: `Subdivision` 11, `StronglyIsomorphic` 23 and `SlicePolytope` 10 (the moved theorems among them), two new theorems of `KahnSaks` and one of `Main`. Against the oleans of §VIII.4 the check exits 0 (1.39 s) and prints:
+
+```
+ROOT CLASH: DependsOn Statement.lean
+checked 728 names
+```
+
+The only match is `DependsOn` (`Statement.lean`), as in §V.6. None of the new names (`subdivPoly`, `subdivCoeff`, `normalFace`, `StronglyIsomorphic`, `IsPolytope`, `zeroOneSet`, …) is a root-level name.
+
+## VIII.7 Independent kernel replay (`leanchecker`)
+
+The command of §I.6 (`MemoryMax=4G`, `timeout 600`), against the oleans of §VIII.4, for all 52 modules and a control (log start `2026-12-11T01:53:06Z`, end `01:54:15Z`):
+
+| Module | exit | wall | max RSS |
+|---|---|---|---|
+| `MathProofs.PosetSharedMiddle.Statement` | 0 | 1.48 s | 1.84 GB |
+| `MathProofs.PosetPairShuffle` | 0 | 1.47 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.Extension` | 0 | 1.29 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Imposed` | 0 | 1.28 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Chain` | 0 | 1.33 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.Binomial` | 0 | 1.16 s | 1.90 GB |
+| `MathProofs.PosetSharedMiddle.SharedMiddle` | 0 | 1.28 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.MarkedPath` | 0 | 1.29 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.FirstVertex` | 0 | 1.30 s | 2.97 GB |
+| `MathProofs.PosetSharedMiddle.Margin` | 0 | 1.05 s | 1.90 GB |
+| `MathProofs.PosetSharedMiddle.Balance` | 0 | 1.27 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Expect` | 0 | 1.31 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Packed` | 0 | 1.22 s | 2.07 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Defs` | 0 | 1.28 s | 2.99 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Swap` | 0 | 1.35 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Component` | 0 | 1.39 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseD` | 0 | 1.50 s | 3.10 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Dual` | 0 | 1.28 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Structure` | 0 | 1.38 s | 3.08 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.ChooseTriple` | 0 | 1.38 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Displacement` | 0 | 1.52 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Theorem13` | 0 | 1.31 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseA` | 0 | 1.34 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.PackedMono` | 0 | 1.42 s | 2.42 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseC` | 0 | 1.38 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseDIneq` | 0 | 2.20 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.ListExt` | 0 | 0.92 s | 1.47 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Fishburn` | 0 | 1.22 s | 1.97 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Positions` | 0 | 1.06 s | 1.97 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.LinExtList` | 0 | 1.04 s | 1.85 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CrossProduct` | 0 | 1.30 s | 3.01 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.LogConcave` | 0 | 1.04 s | 1.61 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseBIneq` | 0 | 1.26 s | 2.43 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Shift` | 0 | 1.43 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.PairSeq` | 0 | 1.58 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Promotion` | 0 | 1.38 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Lemma23` | 0 | 1.43 s | 2.98 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.KSSeq` | 0 | 1.27 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.PackingSeq` | 0 | 1.20 s | 2.06 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Packing` | 0 | 1.29 s | 3.08 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.CaseB` | 0 | 1.39 s | 3.09 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.KahnLinialSeq` | 0 | 1.09 s | 2.16 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.KahnLinial` | 0 | 1.27 s | 3.00 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.AlexandrovFenchel` | 0 | 1.19 s | 2.60 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.ChainVolume` | 0 | 1.22 s | 2.60 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.OrderSlice` | 0 | 1.05 s | 1.89 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.SliceVolume` | 0 | 1.41 s | 3.10 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.Subdivision` | 0 | 1.12 s | 2.10 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.StronglyIsomorphic` | 0 | 1.26 s | 2.62 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.SlicePolytope` | 0 | 1.36 s | 3.10 GB |
+| `MathProofs.PosetSharedMiddle.ACPP.KahnSaks` | 0 | 1.36 s | 3.13 GB |
+| `MathProofs.PosetSharedMiddle.Main` | 0 | 1.34 s | 3.21 GB |
+| `MathProofs.PosetSharedMiddle.NoSuchModule` | 1 | 0.54 s | 0.13 GB |
+
+All 52 modules exit 0; the largest RSS was 3.21 GB. The control, a module that does not exist, exits 1 with `uncaught exception: Could not find any oleans for: MathProofs.PosetSharedMiddle.NoSuchModule`, so a module that was not checked cannot pass silently.
+
+## VIII.8 Negative control and continuous integration
+
+`Neg318h.lean` (Appendix Y, SHA-256 `ea14c085ee4c995f946858a0d03c46fad05212b8494c29ea0b5a51d6444d2d86`) postulates `AlexandrovFenchelStronglyIsomorphic` as an axiom, proves it a second time with `sorry`, and derives `Headline` from each with `headline_of_alexandrovFenchelStronglyIsomorphic`. Same command as §VIII.5; exit 0 (1.10 s, 3.61 GB). Output:
+
+```
+Neg318h.lean:6:8: warning: declaration uses `sorry`
+'neg_headline' depends on axioms: [neg_alexandrovFenchelSI, propext, Classical.choice, Quot.sound]
+'neg_headline_sorry' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_alexandrovFenchelStronglyIsomorphic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+```
+
+So a postulated or `sorry`-proved hypothesis shows up in `#print axioms`, and `headline_of_alexandrovFenchelStronglyIsomorphic` itself uses neither.
+
+**Continuous integration.** The same workflow as §I.8. Every push of this lane passed, on both events.
+
+| Commit | Event | Run | Conclusion | Created → updated (UTC) |
+|---|---|---|---|---|
+| `8b90bfdaa` (Part VII's last) | push | [48684750491](https://github.com/derekblair/math-proofs/actions/runs/48684750491) | success | 2026-12-11 00:48:09 → 00:50:35 |
+| `8b90bfdaa` | pull_request | [48684757601](https://github.com/derekblair/math-proofs/actions/runs/48684757601) | success | 2026-12-11 00:48:12 → 00:50:30 |
+| `83b6816aa` (final Lean sources) | push | [48693406313](https://github.com/derekblair/math-proofs/actions/runs/48693406313) | success | 2026-12-11 01:50:36 → 01:53:51 |
+| `83b6816aa` | pull_request | [48693412326](https://github.com/derekblair/math-proofs/actions/runs/48693412326) | success | 2026-12-11 01:50:38 → 02:21:47 |
+
+The logs of the two runs on `83b6816aa` were downloaded with `gh run view <run> --log` and checked with `logcheck8.py` (Appendix Z) against the module list of §VIII.4. `logcheck8.py` is `logcheck5.py` (Appendix Q) with one change. Lake prints `Built <module> (<time>)` for a module that it compiles, `Replayed <module>`, without a time, for a module whose olean is up to date and has messages to replay, and nothing for a module that is up to date and has none. `logcheck5.py` counts only the lines with a time; `logcheck8.py` counts both kinds and lists the modules with no line.
+
+- The pull_request run found no Lake cache for its key (`Cache not found for input keys: lake-Linux-X64-…`) and compiled all 52 modules. `logcheck8.py` reports 52 built, none replayed and none without a line, and `logcheck5.py` reports 52 of 52.
+- The push run restored the Lake cache that the CI of `8b90bfdaa` had saved (`Cache hit for restore-key: lake-Linux-X64-…-8b90bfdaaef493ad131428482044124b223de5e8`), which is why it took three minutes. It compiled 22 modules: the seven that this lane changed or added, and the 15 that import one of them, directly or through other modules (`CaseA`, `CaseB`, `CaseC`, `CaseD`, `CaseDIneq`, `ChooseTriple`, `Component`, `CrossProduct`, `Displacement`, `Dual`, `KSSeq`, `KahnLinial`, `Packing`, `Structure`, `Theorem13`). These 22 are exactly the modules that the import graph makes depend on the changes. It replayed 19 modules and printed no line for the other 11, whose oleans are up to date and have no messages. `logcheck5.py` alone would have reported 22 of 52.
+
+In both logs:
+
+- the build step ends with `Build completed successfully (18630 jobs).`;
+- there is no `declaration uses 'sorry'` and no `error:`;
+- on the files of the PR there are only two kinds of line:
+  - Lake's repository-wide module-system notice (§I.8), on exactly the 26 modules that import Mathlib directly: the 24 of §VII.8 less `ACPP/KahnSaks`, which now imports only modules of this repository, plus the three new modules;
+  - the `info:` lines of the two `#print axioms` commands in `PosetPairShuffle.lean` (PR #122), which list `[propext, Classical.choice, Quot.sound]`.
+
+The commit that adds this Part VIII changes no Lean file, so its own CI runs are not listed.
+
+## VIII.9 What Mathlib provides
+
+Over the `Mathlib/` sources at `56a005855ea1`, the searches of §VII.9 give the same results:
+
+- `grep -rlni "Aleksandrov\|Alexandrov.Fenchel\|mixedVolume\|mixed volume\|Lorentzian"` finds nothing (exit 1);
+- `grep -rli "Alexandrov"` finds eight files, all under `Mathlib/Topology/`;
+- `grep -rln "Brunn"` finds only `Analysis/Convex/Intrinsic.lean`, where it is a bibliography entry.
+
+`grep -rln "strongly isomorphic\|StronglyIsomorphic\|normal fan\|normalFan"` finds nothing either (exit 1). Mathlib has the Krein–Milman theorem (`closure_convexHull_extremePoints`, `Analysis/Convex/KreinMilman.lean`), convex hulls, vector spans and their dimensions, the nonempty interior of a convex set whose affine span is the whole space, the nullity of proper affine subspaces, and polynomials as continuous functions. These are all that §VIII.3 uses beyond §VII.3. But Mathlib has no mixed volumes and no Alexandrov–Fenchel inequality, so `AlexandrovFenchelStronglyIsomorphic` cannot be discharged from Mathlib as it stands.
+
+## VIII.10 Paper
+
+`preprints/poset-shared-middle-budget/paper.tex`: Section 16 is now "The Kahn–Saks inequality from the Alexandrov–Fenchel inequality". It has:
+
+- Definition 16.1 (`AlexandrovFenchelTwoBodies`) and Lemma 16.2 (Bernstein coefficients, moved up);
+- a paragraph on polytopes, faces, their dimensions and strong isomorphism, with the sources of §VIII.2; Definition 16.3 (`AlexandrovFenchelStronglyIsomorphic`), followed by its relation to [CP22, §6.5] and the `max(0, ·)` form of the Lean statement; Lemma 16.4 (`alexandrovFenchelStronglyIsomorphic_of_twoBodies`), and the relabelling of coordinates;
+- Lemmas 16.5 and 16.6 and Theorem 16.7 (the slices, chains and slice volumes of Part VII), unchanged;
+- a paragraph on why the hypothesis is applied to `S_ε` and `S_{1−ε}`, and Lemmas 16.8 (the slices are polytopes), 16.9 (interiors), 16.10 ([CP22, Lemma 6.18]), 16.11 (the coefficients `V_i(ε)`) and 16.12 (combinations of slices);
+- Theorem 16.13 (`pairSeq_mul_le_sq`), Corollary 16.14 (the margin from Definition 16.3, or from Definition 16.1) and Remark 16.15 (the gap, as in §VIII.11).
+
+The abstract, the list of results, "What Lean proves" and "What is not claimed" are updated to match: the margin is proved from the Alexandrov–Fenchel inequality for two strongly isomorphic polytopes with nonempty interior, that inequality is not formalized, and so the margin is not formally proved. The bibliography gains [SvH19], and the PDF subject names the new hypothesis. The rows for Section 16 move to a third table in Section 17, with rows for Definitions 16.1 and 16.3 and for every lemma, theorem and corollary of the section. The source is ASCII.
+
+Two more changes concern the rest of the paper:
+
+- The row of Lemma 3.2 named `card_imposed_eq`, `incompDeg_up_le` and `incompDeg_up_b_add_le`, which do not exist at the root of the namespace; the theorems are `Imposed.card_imposed_eq`, `Imposed.incompDeg_up_le` and `Imposed.incompDeg_up_b_add_le`, and the row now says so. The error dates from the paper of Part I (`7f5625702`) and was found by the name audit below.
+- The macro for Lean names now allows a line break after an underscore, without a hyphen, where no other break is possible. In the text of pp. 1–15 the only break it adds is on p. 3.
+
+Built in `preprints/poset-shared-middle-budget/` with
+
+```
+$ SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted paper.tex > out.txt 2>&1
+```
+
+(Tectonic 0.17.0 with its offline cache, as in §I.12; nothing was downloaded): exit 0, 25 pages (22 before). Its standard output, which lists the warnings of every TeX pass (§V.10), has no line with `warning`. A second build of the same source in a scratch directory, with `--keep-logs`, gave a byte-identical PDF, no `warning` line, and no `LaTeX Warning`, overfull or underfull box in its `paper.log`. Diagnostic builds before the final one found these warnings, all fixed before the final build:
+
+- theorem headers 21–96 pt too wide, from long Lean names in their attributions, and underfull lines next to long names: fixed by citing some names in the proofs instead of the headers, and by the line breaks after underscores;
+- the second table too tall for its page ("Float too large for page by 146.26pt", only in `paper.log`), with two `xdvipdfmx` warnings "Annotation out of page boundary" that it caused, and one table 7 pt too wide: fixed by moving the rows of Section 16 to a third table.
+
+`paper.tex` SHA-256 `dcd303899308513f71953b6e90c1aa8e384881d386870e71fb07aca67bc102f4`, `paper.pdf` SHA-256 `da9a6f997482b19117e989cf196c9875edefd335558009afc478210af95532ed`.
+
+Pages read: the PDF of the last diagnostic build was rendered with `pdftoppm -r 70`, and pp. 1, 3, 16–21, 24 and 25 were read. The final PDF differs from it in text (`pdftotext -layout`, page by page) only on p. 21 (the sentence on axioms) and p. 22 (the row of Lemma 3.2), and its pp. 2, 22 and 23 were rendered and read. Compared with the PDF of Part VII, the text of pp. 8–15 is identical, and pp. 1–7 differ only by the new abstract and results, the reflowed lines and citation numbers that follow from them, and the line break of p. 3. Section 16 is on pp. 16–20, Section 17 on pp. 21–24 and the references on p. 25. Pages 1, 3 and 21 say that the margin is not formally proved. No line runs into the margin on the pages read.
+
+**Names in the paper.** `paper_names.py` (Appendix Z) collects the argument of every `\lean{…}` after `\begin{document}`, leaves out module names, formulas, paths and the names of axioms, tactics and tools, and writes one `#print axioms` line per name. The 178 names (`Paper318h.lean`, SHA-256 `ea0ca9443732c75d54037982ea1f5ae25af741322614ecdcce3083e299d0e59b`) all resolve against the oleans of §VIII.4 (same command as §VIII.5; exit 0, 1.54 s; output SHA-256 `2bcd9ca5baeef17f9c74d4b78af3f338b07a04bb14840ce8b11c3098d2bdcc2c`): 176 depend on `[propext, Classical.choice, Quot.sound]`, and the definitions `Imposed` and `F_four` on no axioms. A first check, of the names in the tables before the fix above, found the three names of the row of Lemma 3.2 unknown and every other name resolved.
+
+## VIII.11 The exact remaining gap
+
+`Headline` follows from one statement (`headline_of_alexandrovFenchelStronglyIsomorphic`), stated in `ACPP/StronglyIsomorphic.lean` and printed in §VIII.5:
+
+- `AlexandrovFenchelStronglyIsomorphic`, the Alexandrov–Fenchel inequality for two strongly isomorphic polytopes with nonempty interior, for given coefficients (§VIII.2). For every `n ≥ 1`, all strongly isomorphic polytopes `K, L ⊆ ℝⁿ` with nonempty interior, and all reals `V_0, …, V_n` with `vol(aK + bL) = ∑_i C(n, i) a^{n−i} b^i V_i` for all `a, b > 0`:
+  - `V_{i−1} V_{i+1} ≤ V_i²` for `1 ≤ i ≤ n − 1`.
+
+This is a case of [CP22, Thm 6.2], a classical theorem with published proofs. A formal proof along [CP22, §6] would need, in Lean:
+
+- mixed volumes of polytopes and the basic properties that [CP22, §6.2] collects, and the identification of the given `V_i` with the mixed volumes `V(K[n − i], L[i])`, that is, Minkowski's theorem for these polytopes, which [CP22] cites without proof ("We will not prove Minkowski's theorem which is elementary and well presented in a number of textbooks", §6.1);
+- [CP22, Thm 6.15] for simple strongly isomorphic polytopes, proved by induction on the dimension with the combinatorial atlas, from the Brunn–Minkowski inequality in the plane (Lemma 6.17, Theorem 6.16 and §6.6); [SvH19, Thm 5.2] is another proof of this case;
+- the passage from simple to all strongly isomorphic polytopes with nonempty interior, by [CP22]'s perturbation and a limit that uses the monotonicity of mixed volumes, whose details [CP22] omits.
+
+Mathlib at the pinned commit has none of this (§VIII.9). It is a substantial project in convex geometry, outside the scope of this PR, and it was not attempted in this tranche.
+
+Compared with §VII.11:
+
+- `KSLogConcave` and `Headline` are now proved from `AlexandrovFenchelStronglyIsomorphic` (`ksLogConcave_of_alexandrovFenchelStronglyIsomorphic`, `headline_of_alexandrovFenchelStronglyIsomorphic`), and `AlexandrovFenchelTwoBodies` is no longer a hypothesis of the headline.
+- The earlier forms remain proved, with the same statements: `headline_of_alexandrovFenchel` from `AlexandrovFenchelTwoBodies`, `headline_of_logConcave`, `headline_of_kahnLinial_logConcave`, `headline_of_kahnLinial_packing_logConcave`, `headline_of_kahnLinial_packing_caseB`, `headline_of_bft` and `headline_of_cited`.
+- As a formula, `AlexandrovFenchelStronglyIsomorphic` is weaker than `AlexandrovFenchelTwoBodies`, which implies it (`alexandrovFenchelStronglyIsomorphic_of_twoBodies`, kernel-checked). It asserts strictly less: the bodies are restricted to strongly isomorphic polytopes with nonempty interior, and the coefficients are given, not asserted to exist. The converse is not derived here; it would need Minkowski's theorem and the approximation of convex bodies by polytopes. Both are classical theorems, so this compares what each asserts and what is derived from what, not whether one could fail while the other holds.
+- What remains unformalized is strictly smaller. Part VII left Minkowski's theorem and the Alexandrov–Fenchel inequality for two convex bodies. Of [CP22]'s proof of the inequality, the approximation of convex bodies by polytopes is no longer needed, because the slices are polytopes, and the reduction to strongly isomorphic polytopes ([CP22, Lemma 6.18] and a limit) is kernel-checked for the slices. Minkowski's theorem is no longer assumed for convex bodies; a proof along [CP22] would still need it for the polytopes concerned, as listed above.
+- The brief asks for a strictly smaller explicit hypothesis. This one is: a special case of `AlexandrovFenchelTwoBodies`, with the implication kernel-checked, from which Lean derives `Headline`.
+
+## VIII.12 Files changed by this lane
+
+- `lean/MathProofs/PosetSharedMiddle/ACPP/` (new): `Subdivision`, `StronglyIsomorphic`, `SlicePolytope`.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/KahnSaks.lean`: as in §VIII.3.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/AlexandrovFenchel.lean`: `image_smul_add_smul` moved out and `AlexandrovFenchelTwoBodies.of_fintype` removed; docstrings.
+- `lean/MathProofs/PosetSharedMiddle/ACPP/Defs.lean`: docstrings only.
+- `lean/MathProofs/PosetSharedMiddle/Main.lean`: adds `headline_of_alexandrovFenchelStronglyIsomorphic` and proves `headline_of_alexandrovFenchel` from it; updates the module docstring.
+- `CONTENTS.md`: the #318 entry names `headline_of_alexandrovFenchelStronglyIsomorphic` and the remaining case of the Alexandrov–Fenchel inequality, and lists among the results proved that the slices are polytopes with nonempty interior, any two of them strongly isomorphic.
+- `lean/docs/poset-shared-middle-budget.md`, `preprints/poset-shared-middle-budget/paper.tex` and `paper.pdf`, and `VERIFY-318.md` (this Part VIII, its row in the verdict history, and the note that Part VIII supersedes Part VII).
+
+The scratchpad scripts `fresh-build.sh`, `leanchecker-all.sh`, `audit.sh`, `clash.sh` and `tables8.py` are those of Part VII with the paths, file names and module counts changed. `gen_order.py` (Appendix U), `gen_names.py` and `Clash.lean` (Appendix P) and `logcheck5.py` (Appendix Q) are unchanged. `paper_names.py`, `logcheck8.py` and `strip_comments.py` are new (Appendix Z).
+
+## Appendix X: `Audit318h.lean` (SHA-256 `09c94efcd68ca3865cd4100bdc2451581b9fe1f9fd515c358aa97c86d79cad17`)
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open PosetSharedMiddle
+#print axioms headline_of_alexandrovFenchelStronglyIsomorphic
+#print axioms headline_of_alexandrovFenchel
+#print axioms alexandrovFenchelStronglyIsomorphic_of_twoBodies
+#print axioms ksLogConcave_of_alexandrovFenchelStronglyIsomorphic
+#print axioms ksLogConcave_of_alexandrovFenchel
+#print axioms pairSeq_mul_le_sq
+#print axioms volume_smul_orderSlice_add_smul
+#print axioms slice_sum_eq_bernstein
+#print axioms AlexandrovFenchelStronglyIsomorphic.of_fintype
+#print axioms volume_smul_add_smul_pos
+#print axioms bernstein_coeff_eq
+#print axioms map_subdivPoly
+#print axioms natDegree_linear_pow_le
+#print axioms natDegree_map_subdivPoly_le
+#print axioms eval_map_subdivPoly
+#print axioms sum_subdivCoeff
+#print axioms subdivCoeff_zero
+#print axioms continuous_subdivCoeff
+#print axioms mul_le_sq_of_subdivCoeff
+#print axioms vectorSpan_smul_add_smul
+#print axioms normalFace_eq_sSup
+#print axioms normalFace_nonempty
+#print axioms normalFace_smul
+#print axioms normalFace_smul_add_smul
+#print axioms stronglyIsomorphic_smul_add_smul
+#print axioms IsPolytope.isConvexBody
+#print axioms IsPolytope.smul_add_smul
+#print axioms image_smul_add_smul
+#print axioms volume_image_funCongrLeft
+#print axioms dotProduct_funCongrLeft
+#print axioms normalFace_image
+#print axioms finrank_vectorSpan_image
+#print axioms StronglyIsomorphic.image
+#print axioms IsPolytope.image
+#print axioms interior_image_nonempty
+#print axioms exists_levelShift_mem
+#print axioms zeroOneSet_finite
+#print axioms mem_zeroOneSet_of_mem_extremePoints
+#print axioms orderSlice_eq_convexHull
+#print axioms isPolytope_orderSlice
+#print axioms interior_orderSlice_nonempty
+#print axioms stronglyIsomorphic_orderSlice
+#print axioms weightedMean_mem_Ioo
+#print axioms smul_orderSlice_add_smul
+#print axioms volume_orderSlice
+#print axioms volume_orderSlice_eq_sum
+#print axioms volume_sliceCell
+#print axioms sliceCell_eq_empty
+#print axioms sliceCell_eq_preimage
+#print axioms card_between
+#print axioms card_ne
+#print axioms volume_sliceExt_not_injective
+#print axioms orderSlice_subset_union
+#print axioms sliceCell_disjoint
+#print axioms orderSlice_minkowski
+#print axioms isCompact_orderSlice
+#print axioms convex_orderSlice
+#print axioms zero_mem_orderSlice_zero
+#print axioms upperIndicator_mem_orderSlice_one
+#print axioms volume_chainSet
+#print axioms sum_volume_chainSet
+#print axioms volume_chainSet_equiv_eq
+#print axioms volume_not_injective
+#print axioms volume_eq_add_eq_zero
+#print axioms measurePreserving_shear
+#print axioms volume_subtype_prod
+#print axioms val_eq_lowerCount
+#print axioms headline_of_logConcave
+#print axioms kahnLinial_of_logConcave
+#print axioms sum_le_one_sub_exp_mul
+#print axioms exists_one_add_pow_le_exp_mul
+#print axioms one_add_pow_le_exp_mul
+#print axioms IsLCSeq.mul_sub_le_sq
+#print axioms headline_of_kahnLinial_logConcave
+#print axioms headline_of_kahnLinial_packing_logConcave
+#print axioms ksPacking_of_logConcave
+#print axioms bftCaseB_of_logConcave
+#print axioms caseB_height_bound
+#print axioms one_third_le_of_isLCSeq
+#print axioms exists_one_add_pow_lt
+#print axioms pow_lt_of_mem_Icc
+#print axioms exists_isPacked
+#print axioms IsPacked.seqHeight_le
+#print axioms IsPacked.seqHeight_le_of_isLCSeq
+#print axioms IsLCSeq.sum_mul_le_sq_div
+#print axioms IsLCSeq.sum_mul_le
+#print axioms IsLCSeq.mul_tail_le
+#print axioms IsLCSeq.le_geom
+#print axioms sum_mul_ge_of_le_geom
+#print axioms isLCSeq_pairSeq
+#print axioms pairSeq_succ_le_add
+#print axioms prob_promote
+#print axioms PromSteps.inj
+#print axioms PromSteps.exists_of_lt
+#print axioms LinExt.exists_moveRight
+#print axioms pairSeq_noGap
+#print axioms pairSeq_one_pos
+#print axioms pairSeq_two_add_le
+#print axioms sum_pairSeq
+#print axioms height_sub_eq_sum
+#print axioms prob_succ_eq_prob_succ
+#print axioms headline_of_kahnLinial_packing_caseB
+#print axioms headline_of_bft
+#print axioms headline_of_cited
+#print axioms bftCaseDIneq
+#print axioms bftCrossProduct
+#print axioms components
+#check @headline_of_alexandrovFenchelStronglyIsomorphic
+#check @ksLogConcave_of_alexandrovFenchelStronglyIsomorphic
+#check @alexandrovFenchelStronglyIsomorphic_of_twoBodies
+#check @AlexandrovFenchelStronglyIsomorphic.of_fintype
+#check @pairSeq_mul_le_sq
+#check @volume_smul_orderSlice_add_smul
+#check @mul_le_sq_of_subdivCoeff
+#check @sum_subdivCoeff
+#check @subdivCoeff_zero
+#check @stronglyIsomorphic_smul_add_smul
+#check @isPolytope_orderSlice
+#check @interior_orderSlice_nonempty
+#check @stronglyIsomorphic_orderSlice
+#check @orderSlice_eq_convexHull
+#check @headline_of_alexandrovFenchel
+#check @ksLogConcave_of_alexandrovFenchel
+#check @bernstein_coeff_eq
+#check @volume_orderSlice
+#check @orderSlice_minkowski
+#check @volume_chainSet
+#check @headline_of_logConcave
+#check @kahnLinial_of_logConcave
+#check @sum_le_one_sub_exp_mul
+#check @exists_one_add_pow_le_exp_mul
+#check @headline_of_kahnLinial_logConcave
+#check @headline_of_kahnLinial_packing_logConcave
+#check @ksPacking_of_logConcave
+#check @bftCaseB_of_logConcave
+#check @isLCSeq_pairSeq
+#check @pairSeq_succ_le_add
+#check @exists_isPacked
+#check @IsPacked.seqHeight_le_of_isLCSeq
+#check @one_third_le_of_isLCSeq
+#print AlexandrovFenchelStronglyIsomorphic
+#print StronglyIsomorphic
+#print normalFace
+#print IsPolytope
+#print subdivPoly
+#print subdivCoeff
+#print zeroOneSet
+#print IsConvexBody
+#print AlexandrovFenchelTwoBodies
+#print orderPolytope
+#print orderSlice
+#print sliceExt
+#print Headline
+#print KSLogConcave
+#print KahnLinial
+#print KSPacking
+#print BFTCaseB
+#print pairSeq
+#print IsLCSeq
+#print prob
+#print LinExt
+```
+
+## Appendix Y: `Neg318h.lean` (SHA-256 `ea14c085ee4c995f946858a0d03c46fad05212b8494c29ea0b5a51d6444d2d86`)
+
+```lean
+import MathProofs.PosetSharedMiddle.Main
+open PosetSharedMiddle
+axiom neg_alexandrovFenchelSI : AlexandrovFenchelStronglyIsomorphic
+theorem neg_headline : Headline :=
+  headline_of_alexandrovFenchelStronglyIsomorphic neg_alexandrovFenchelSI
+theorem neg_sorryAlexandrovFenchelSI : AlexandrovFenchelStronglyIsomorphic := sorry
+theorem neg_headline_sorry : Headline :=
+  headline_of_alexandrovFenchelStronglyIsomorphic neg_sorryAlexandrovFenchelSI
+#print axioms neg_headline
+#print axioms neg_headline_sorry
+#print axioms headline_of_alexandrovFenchelStronglyIsomorphic
+```
+
+## Appendix Z: `paper_names.py`, `logcheck8.py` and `strip_comments.py`
+
+`paper_names.py` (SHA-256 `d5d57315ca07a7097ed3dffa76d12d34423b06e8f9ad5532eff23eb3b88de9ca`):
+
+```python
+r"""Write a Lean file that prints the axioms of every Lean name the paper mentions.
+Usage: python3 -I paper_names.py <paper.tex> <PosetSharedMiddle source dir> <out.lean>
+A name is the argument of a \lean{...} after \begin{document}. Skipped: module names (the
+.lean files of the source dir, as dotted paths), arguments with a space or a slash (formulas,
+paths), and the words below, which name axioms, tactics, commands or tools. The definition
+Imposed shares its name with the module Imposed.lean and is added back."""
+import os, re, sys
+paper, root, out = sys.argv[1:4]
+mods = set()
+for d, _, fs in os.walk(root):
+    for f in fs:
+        if f.endswith('.lean'):
+            mods.add(os.path.relpath(os.path.join(d, f), root)[:-5].replace(os.sep, '.'))
+skip = {'sorry', 'admit', 'native_decide', 'axiom', 'propext', 'Classical.choice', 'Quot.sound',
+        '#print axioms', 'PosetSharedMiddle', 'MathProofs.PosetPairShuffle', 'leanchecker'}
+t = open(paper, encoding='utf-8').read()
+t = t[t.index('\\begin{document}'):]
+names = []
+for n in re.findall(r'\\lean\{([^}]*)\}', t):
+    n = n.replace('\\_', '_').replace('\\#', '#')
+    if (n in mods and n != 'Imposed') or n in skip or ' ' in n or '/' in n or n in names:
+        continue
+    names.append(n)
+lines = ['import MathProofs.PosetSharedMiddle.Main', 'open PosetSharedMiddle']
+lines += ['#print axioms ' + n for n in names]
+open(out, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+print(len(names), 'names')
+```
+
+`logcheck8.py` (SHA-256 `dacc473ddfa0b31dee9dc26867aa8a3d3be8eca656fd7762f44209722928c945`):
+
+```python
+"""Check a `gh run view <id> --log` file of the math-proofs CI for the modules of PR #318.
+
+usage: python3 -I logcheck8.py <run.log> <fresh-order.txt>
+
+logcheck5.py (VERIFY-318.md Appendix Q) with one change: a module line of Lake counts with or
+without the timing in parentheses. Lake prints `Built <module> (<time>)` for a module that it
+compiles, `Replayed <module>` without a time for one whose olean is up to date and which has
+messages to replay, and no line for one that is up to date and has none. So a run that restores
+a Lake cache lists each module of the PR as built, replayed or absent.
+"""
+import re, sys
+
+log = open(sys.argv[1], encoding='utf-8', errors='replace').read().split('\n')
+order = [l.strip().removesuffix('.lean').replace('/', '.') for l in open(sys.argv[2]) if l.strip()]
+mods = set(order)
+done = [l for l in log if 'Build completed successfully' in l]
+print('build completed lines:', [re.sub(r'^.*Z ', '', l) for l in done])
+seen = {}
+for l in log:
+    m = re.search(r'(✔|⚠|✖) \[\d+/\d+\] (Built|Replayed) (MathProofs\.[\w.]+)( \(|$)', l)
+    if m and m.group(3) in mods:
+        seen[m.group(3)] = (m.group(1), m.group(2))
+built = sorted(k for k, v in seen.items() if v[1] == 'Built')
+replayed = sorted(k for k, v in seen.items() if v[1] == 'Replayed')
+print('PR modules: %d; built: %d; replayed: %d; no line: %d'
+      % (len(mods), len(built), len(replayed), len(mods) - len(seen)))
+print('built:', [k.removeprefix('MathProofs.') for k in built])
+print('no line:', sorted(k.removeprefix('MathProofs.') for k in mods - set(seen)))
+print('marks:', {k: sum(1 for v in seen.values() if v[0] == k) for k in '✔⚠✖'})
+print("lines with \"declaration uses 'sorry'\":", sum("declaration uses 'sorry'" in l for l in log))
+print('lines with "error:":', sum('error:' in l for l in log))
+files = re.compile(r'MathProofs/(PosetPairShuffle|PosetSharedMiddle/[\w/]+)\.lean')
+notice, axioms, other = set(), [], []
+for l in log:
+    m = files.search(l)
+    if not m or not re.search(r'Z (warning|info|error|trace)\b', l):
+        continue
+    if 'designed for use with the module system' in l:
+        notice.add(m.group(0))
+    elif re.search(r"Z info: .*depends on axioms: \[propext, Classical\.choice, Quot\.sound\]$", l):
+        axioms.append(re.sub(r'^.*Z info: ', '', l))
+    else:
+        other.append(l)
+print('module-system notice on %d PR files' % len(notice))
+print('axiom info lines:', axioms)
+print('other message lines on PR files:', other)
+```
+
+`strip_comments.py` (SHA-256 `55a28bbce39be3a591f7f604bef028bfbd2cfe6ac99cce0a735bd14d559eefba`):
+
+```python
+"""Print a Lean source with comments and docstrings removed and blank lines dropped, for
+comparing the code of two versions."""
+import re, sys
+s = sys.stdin.read()
+out, i, depth = [], 0, 0
+while i < len(s):
+    if s.startswith('/-', i):
+        depth += 1; i += 2; continue
+    if depth and s.startswith('-/', i):
+        depth -= 1; i += 2; continue
+    if depth:
+        i += 1; continue
+    if s.startswith('--', i):
+        j = s.find('\n', i); i = len(s) if j < 0 else j; continue
+    out.append(s[i]); i += 1
+for line in ''.join(out).split('\n'):
+    if line.strip():
+        print(line.rstrip())
 ```

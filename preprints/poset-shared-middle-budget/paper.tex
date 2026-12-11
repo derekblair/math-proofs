@@ -10,7 +10,7 @@
 \hypersetup{
   pdftitle={A Shared Middle-Anchor Budget for Linear Extensions of Posets of Bounded Range},
   pdfauthor={Derek Blair},
-  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality, and of the Kahn-Saks inequality from the Alexandrov-Fenchel inequality; conditional margin}
+  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality, and of the Kahn-Saks inequality from the Alexandrov-Fenchel inequality for two strongly isomorphic polytopes; conditional margin}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -21,7 +21,10 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\newcommand{\lean}[1]{\texttt{#1}}
+% A Lean name may break after an underscore, without a hyphen, when no other
+% line break is possible.
+\newcommand{\leanus}{\textunderscore\penalty5000\relax}
+\newcommand{\lean}[1]{{\let\_\leanus\texttt{#1}}}
 \newcommand{\Prob}{\mathbf{P}}
 \newcommand{\ext}{e}
 \newcommand{\pre}{\prec}
@@ -65,12 +68,14 @@ it we prove the packing lemma of Kahn and Saks, Theorem~4.2 of Brightwell,
 Felsner and Trotter, whose published proof is a sketch, and the bound of Kahn
 and Linial, by an argument on the distance sequences of a pair that uses no
 geometry. We also formalize the proof of Kahn and Saks, which derives their
-inequality from Minkowski's theorem on mixed volumes and the
-Alexandrov--Fenchel inequality through the volumes of slices of the order
-polytope. Substituted into the argument, our
+inequality from the Alexandrov--Fenchel inequality through the volumes of
+slices of the order polytope. Applied to slices near the two ends, it needs
+that inequality only for two strongly isomorphic polytopes with nonempty
+interior, and does not need Minkowski's theorem on mixed volumes. Substituted
+into the argument, our
 bounds give $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when
-$D\ge 4$. Lean proves this bound only \emph{conditionally}, from these two
-classical theorems for two convex bodies, which are not formalized. We do not
+$D\ge 4$. Lean proves this bound only \emph{conditionally}, from this case of
+the Alexandrov--Fenchel inequality, which is not formalized. We do not
 claim a formal proof of the bound.
 We also observe that Lemma~2.2 of Brightwell, Felsner and Trotter is false as
 printed, and prove its comparison of heights for finitely supported sequences
@@ -144,10 +149,12 @@ lies in it.
   Kahn and Linial~\cite{KL} also follows from the Kahn--Saks inequality. So the
   margin follows from this inequality alone (Corollary~\ref{cor:ksonly}).
 \item \textbf{The Kahn--Saks inequality} (Theorem~\ref{thm:ksaf}). It follows
-  from Minkowski's theorem on mixed volumes and the Alexandrov--Fenchel
-  inequality for two convex bodies, by the proof of Kahn and Saks~\cite{KS}.
-  So the margin follows from these two classical theorems
-  (Corollary~\ref{cor:af}).
+  from the Alexandrov--Fenchel inequality for two strongly isomorphic polytopes
+  with nonempty interior, by the proof of Kahn and Saks~\cite{KS} applied to
+  slices of the order polytope near its two ends. So the margin follows from
+  this case of the Alexandrov--Fenchel inequality, and so from Minkowski's
+  theorem on mixed volumes and the Alexandrov--Fenchel inequality for two
+  convex bodies (Corollary~\ref{cor:af}).
 \end{itemize}
 
 \paragraph{What Lean proves.}
@@ -175,9 +182,13 @@ corrected form of~\cite[Lemma~2.2]{BFT} proved outright; so
 the Kahn--Saks inequality. The tenth proves Lemma~2.1 from the Kahn--Saks
 inequality, so \lean{headline\_of\_logConcave} gives the margin from the
 Kahn--Saks inequality alone. The eleventh proves the Kahn--Saks inequality
-from Minkowski's theorem and the Alexandrov--Fenchel inequality for two convex
-bodies (Definition~\ref{def:af}), so \lean{headline\_of\_alexandrovFenchel}
-gives the margin from these. They are classical theorems, but the version of
+from the Alexandrov--Fenchel inequality for two strongly isomorphic polytopes
+with nonempty interior (Definition~\ref{def:afsi}), so
+\lean{headline\_of\_alexandrovFenchelStronglyIsomorphic} gives the margin from
+it. Lean also derives Definition~\ref{def:afsi} from Minkowski's theorem and the
+Alexandrov--Fenchel inequality for two convex bodies
+(Definition~\ref{def:af}), so \lean{headline\_of\_alexandrovFenchel} gives the
+margin from these. They are classical theorems, but the version of
 Mathlib used here has neither mixed volumes nor the Alexandrov--Fenchel
 inequality, so \lean{Headline}, the margin itself, is \emph{not} formally
 proved. All proofs
@@ -1147,14 +1158,16 @@ two. Kahn and Saks~\cite{KS} prove it with the Alexandrov--Fenchel inequality
 for mixed volumes; Section~\ref{sec:af} formalizes their proof.
 \end{remark}
 
-\section{The Kahn--Saks inequality from mixed volumes}\label{sec:af}
+\section{The Kahn--Saks inequality from the Alexandrov--Fenchel inequality}\label{sec:af}
 
 This section proves the Kahn--Saks inequality (Definition~\ref{def:ks}) from
-two classical theorems of convex geometry, by the proof of Kahn and
-Saks~\cite{KS} as van Handel, Yan and Zeng recall it~\cite[\S3.1]{vHYZ}. We did
-not consult~\cite{KS}. For sets $A,B\subseteq\mathbb{R}^m$ and reals $a,b$
-write $aA+bB=\{au+bv:u\in A,\ v\in B\}$. A \emph{convex body} is a nonempty
-compact convex set~\cite[\S1.1]{SvH}, and $\mathrm{vol}$ is Lebesgue measure.
+the Alexandrov--Fenchel inequality for two strongly isomorphic polytopes with
+nonempty interior (Definition~\ref{def:afsi}), by the proof of Kahn and
+Saks~\cite{KS} as van Handel, Yan and Zeng recall it~\cite[\S3.1]{vHYZ},
+applied to slices of the order polytope near its two ends. We did not
+consult~\cite{KS}. For sets $A,B\subseteq\mathbb{R}^m$ and reals $a,b$ write
+$aA+bB=\{au+bv:u\in A,\ v\in B\}$. A \emph{convex body} is a nonempty compact
+convex set~\cite[\S1.1]{SvH}, and $\mathrm{vol}$ is Lebesgue measure.
 
 \begin{definition}[Two convex bodies; Lean \lean{AlexandrovFenchelTwoBodies}]\label{def:af}
 For every $m\ge1$ and all convex bodies $K,L\subseteq\mathbb{R}^m$ there are
@@ -1174,13 +1187,84 @@ $m-j$ times and $L$ appears $j$ times: mixed volumes are symmetric, and
 $\binom mj$ of the index tuples contain $L$ exactly $j$ times. Theorem~6.2 with
 $A=K$, $B=L$ and $K_1,\dots,K_{m-2}$ equal to $K[m-j-1],L[j-1]$ gives the
 inequalities. The nonnegativity of mixed volumes is not used and not assumed.
-The $V_j$ are determined by the volumes (Lemma~\ref{lem:bern} below, with
-$a=1-c$ and $b=c$), so they are these mixed volumes. The version of Mathlib
-used here has neither theorem, so Definition~\ref{def:af} is a hypothesis. Lean
-transfers it to $\mathbb{R}^Y$ for every finite set $Y$ with $|Y|=m\ge1$
-(\lean{AlexandrovFenchelTwoBodies.of\_fintype}): a bijection
-$Y\to\{1,\dots,m\}$ induces a linear isomorphism that preserves volume, convex
-bodies and Minkowski combinations.
+The $V_j$ are determined by the volumes (Lemma~\ref{lem:bern}, with $a=1-c$
+and $b=c$), so they are these mixed volumes. The version of Mathlib used here
+has neither theorem. The proof below needs less than Definition~\ref{def:af}.
+
+\begin{lemma}[Lean \lean{bernstein\_coeff\_eq}]\label{lem:bern}
+If $\sum_{j=0}^m\binom mj(1-c)^{m-j}c^jV_j=\sum_{j=0}^m\binom mj(1-c)^{m-j}c^jW_j$
+for all $0<c<1$, then $V_j=W_j$ for all $j\le m$.
+\end{lemma}
+
+\begin{proof}
+Divide by $(1-c)^m$ and substitute $\mu=c/(1-c)$: the polynomial
+$\sum_j\binom mj(V_j-W_j)\mu^j$ vanishes at every $\mu>0$, so it is zero.
+\end{proof}
+
+\paragraph{Strongly isomorphic polytopes.}
+A \emph{polytope} is the convex hull of a finite nonempty set of
+points~\cite[\S2.1.1]{SvH}. For $K\subseteq\mathbb{R}^m$ and
+$u\in\mathbb{R}^m$ let $F(K,u)$ be the set of points of $K$ at which
+$\langle u,\cdot\rangle$ is largest. For compact $K$ this is the face
+$\{x\in K:\langle u,x\rangle=h_K(u)\}$ of $K$ with outer normal direction $u$,
+where $h_K(u)=\sup_{y\in K}\langle y,u\rangle$~\cite[(2.2)]{SvH} (Lean
+\lean{normalFace\_eq\_sSup}), and it is nonempty if $K$ is
+(\lean{normalFace\_nonempty}). The \emph{dimension} of a set $F$ is that of
+the linear span of $F-F$, the centered affine hull of $F$~\cite[\S4]{vHYZ}.
+Two sets $K,L\subseteq\mathbb{R}^m$ are \emph{strongly isomorphic} if
+$\dim F(K,u)=\dim F(L,u)$ for every $u\ne0$~\cite[\S5]{SvH19},
+\cite[\S6.2]{CP}. (These sources take unit vectors $u$; $F(K,ru)=F(K,u)$ for
+$r>0$.)
+
+\begin{definition}[Two polytopes; Lean
+  \lean{AlexandrovFenchelStronglyIsomorphic}]\label{def:afsi}
+Let $m\ge1$, and let $K,L\subseteq\mathbb{R}^m$ be strongly isomorphic
+polytopes with nonempty interior. If $V_0,\dots,V_m$ are reals such that
+\[
+  \mathrm{vol}(aK+bL)=\sum_{j=0}^{m}\binom{m}{j}a^{m-j}b^{j}\,V_j
+  \qquad\text{for all }a,b>0,
+\]
+then $V_{j-1}V_{j+1}\le V_j^2$ for $1\le j\le m-1$.
+\end{definition}
+
+This is the Alexandrov--Fenchel inequality~\cite[Theorem~6.2]{CP} for two
+strongly isomorphic polytopes with nonempty interior, with $A$, $B$ and
+$K_1,\dots,K_{m-2}$ as above. It asks for less than Definition~\ref{def:af}:
+the bodies are such polytopes, and the existence of the $V_j$, which is
+Minkowski's theorem, is not asserted. Chan and Pak prove their Theorem~6.2
+first for simple strongly isomorphic polytopes, by their Theorem~6.15; then
+for general polytopes, which their Lemma~6.18 makes strongly isomorphic and a
+further perturbation makes simple, with a limit whose details they omit; and
+then for convex bodies by approximation~\cite[\S6.5]{CP}.
+Definition~\ref{def:afsi} does not require the polytopes to be simple.
+
+In Lean, volumes are extended non-negative reals, and the identities of
+Definitions~\ref{def:af} and~\ref{def:afsi} read
+$\mathrm{vol}(aK+bL)=\max\bigl(0,\sum_j\binom mja^{m-j}b^jV_j\bigr)$. The
+identity displayed implies this. In Definition~\ref{def:afsi} the two are
+equivalent, since $\mathrm{vol}(aK+bL)>0$ when $K$ has nonempty interior and
+$L$ is nonempty (Lean \lean{volume\_smul\_add\_smul\_pos}): $aK+bL$ contains a
+translate of $aK$.
+
+\begin{lemma}[Lean \lean{alexandrovFenchelStronglyIsomorphic\_of\_twoBodies}]\label{lem:afsi}
+Definition~\ref{def:af} implies Definition~\ref{def:afsi}.
+\end{lemma}
+
+\begin{proof}
+Polytopes are convex bodies (Lean \lean{IsPolytope.isConvexBody}). Let $K$,
+$L$ and $V_0,\dots,V_m$ be as in Definition~\ref{def:afsi}, and let
+$V'_0,\dots,V'_m$ be the reals that Definition~\ref{def:af} gives for $K$ and
+$L$. For $0<c<1$ the volume of $(1-c)K+cL$ is positive, so its two expansions
+are equal. By Lemma~\ref{lem:bern}, $V_j=V'_j$ for $j\le m$.
+\end{proof}
+
+Lean states Definitions~\ref{def:af} and~\ref{def:afsi} in
+$\mathbb{R}^m=\mathbb{R}^{\{1,\dots,m\}}$, and applies
+Definition~\ref{def:afsi} in $\mathbb{R}^Y$ for every finite set $Y$ with
+$|Y|=m\ge1$ (\lean{AlexandrovFenchelStronglyIsomorphic.of\_fintype}): a
+bijection $Y\to\{1,\dots,m\}$ induces a linear isomorphism that preserves
+volume, the dot product, Minkowski combinations, polytopes, interiors and the
+dimensions of faces.
 
 \paragraph{Slices of the order polytope.}
 Let $x\ne y$ be elements of $P$, and let $X'=X\setminus\{y\}$. The order
@@ -1279,66 +1363,192 @@ applied to each block (\lean{volume\_subtype\_prod}),
 Exactly $\ext(P)\,a_k$ linear extensions have $L(y)-L(x)=k$.
 \end{proof}
 
-\begin{lemma}[Lean \lean{bernstein\_coeff\_eq}]\label{lem:bern}
-If $\sum_{j=0}^m\binom mj(1-c)^{m-j}c^jV_j=\sum_{j=0}^m\binom mj(1-c)^{m-j}c^jW_j$
-for all $0<c<1$, then $V_j=W_j$ for all $j\le m$.
+\paragraph{The slices near the two ends.}
+Kahn and Saks apply the Alexandrov--Fenchel inequality to $K=S_0$ and
+$L=S_1$~\cite[\S3.1]{vHYZ}. (By Theorem~\ref{thm:slicevol} and
+Lemma~\ref{lem:bern}, the reals that Definition~\ref{def:af} gives for them are
+the $W_j$ of Lemma~\ref{lem:slicecomb} below; in these coordinates this
+is~\cite[Lemma~3.2]{vHYZ}, $N_k=(n-1)!\,V_{k-1}$ with $N_k=\ext(P)\,a_k$.)
+Definition~\ref{def:afsi} does not apply to them: $S_1$ lies in the hyperplane
+$s(x)=0$, since $t(y)=t(x)+1\le1$ forces $t(x)=0$. We apply it to
+$S_\varepsilon$ and $S_{1-\varepsilon}$ instead, and let $\varepsilon\to0$.
+
+\begin{lemma}[Lean \lean{orderSlice\_eq\_convexHull},
+  \lean{isPolytope\_orderSlice}]\label{lem:slicepoly}
+For $c\in\{0,1\}$, $S_c$ is the convex hull of its points with all coordinates
+in $\{0,1\}$. If $y\not\le x$, then $S_c$ is a polytope for $0<c<1$.
 \end{lemma}
 
 \begin{proof}
-Divide by $(1-c)^m$ and substitute $\mu=c/(1-c)$: the polynomial
-$\sum_j\binom mj(V_j-W_j)\mu^j$ vanishes at every $\mu>0$, so it is zero.
+Let $c\in\{0,1\}$, and let $s\in S_c$ have a coordinate $v=s(z_0)$ in $(0,1)$.
+Let $t=s^c$, and let $d\in\mathbb{R}^{X'}$ be the indicator function of
+$\{z:s(z)=v\}$. Choose $\delta>0$ with $\delta\le v$, $\delta\le1-v$, and
+$\delta\le|t(z)-v|$ whenever $t(z)\ne v$. For $|\sigma|\le\delta$ the
+function $t+\sigma\mathbf{1}_{\{t=v\}}$ lies in $O_P$: it moves the values
+equal to $v$ together, keeps them in $[0,1]$, and keeps them on the same side
+of the other values (Lean \lean{exists\_levelShift\_mem}). It equals $(s+\sigma d)^c$. At $y$ this needs $t(y)=v$
+exactly when $s(x)=v$, which holds for $c=0$; for $c=1$ neither holds, since
+$t(y)=t(x)+1\le1$ forces $t(x)=0$ and $t(y)=1$. So $s\pm\delta d\in S_c$, and
+$s$ is their midpoint with $d\ne0$, so it is not an extreme point of $S_c$
+(\lean{mem\_zeroOneSet\_of\_mem\_extremePoints}).
+Since $S_c$ is compact and convex (Lemma~\ref{lem:slice}), the Krein--Milman
+theorem shows that it is the closure of the convex hull of its extreme points.
+These lie in the finite set $Z$ of points of $S_c$ with coordinates in
+$\{0,1\}$, whose convex hull is compact; so $S_c$ is the convex hull of $Z$.
+If $y\not\le x$, then $Z$ is nonempty for $c=0$ and for $c=1$
+(Lemma~\ref{lem:slice}). So $S_0$ and $S_1$ are polytopes, and so is
+$S_c=(1-c)S_0+cS_1$ for $0<c<1$: if $S_0$ and $S_1$ are the convex hulls of
+$A$ and $B$, it is the convex hull of $(1-c)A+cB$.
 \end{proof}
 
-\begin{theorem}[{\cite{KS}}; Lean \lean{ksLogConcave\_of\_alexandrovFenchel},
-  \lean{pairSeq\_mul\_le\_sq}]\label{thm:ksaf}
-Definition~\ref{def:af} implies the Kahn--Saks inequality
+\begin{lemma}[Lean \lean{interior\_orderSlice\_nonempty}]\label{lem:sliceint}
+If $x\inc y$ and $0<c<1$, then $S_c$ has nonempty interior.
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:slicevol},
+$\mathrm{vol}(S_c)\ge\ext(P)\,(1-c)^{n-1}a_1/(n-1)!>0$, since $a_1>0$
+(Lemma~\ref{lem:seqcond}). A proper affine subspace of $\mathbb{R}^{X'}$ is a
+null set, so the affine hull of $S_c$ is $\mathbb{R}^{X'}$, and a convex set
+with this affine hull has nonempty interior.
+\end{proof}
+
+\begin{lemma}[{\cite[Lemma~6.18]{CP}}; Lean \lean{normalFace\_smul\_add\_smul},
+  \lean{vectorSpan\_smul\_add\_smul}, \lean{stronglyIsomorphic\_smul\_add\_smul},
+  \lean{stronglyIsomorphic\_orderSlice}]\label{lem:sliceiso}
+Let $K,L\subseteq\mathbb{R}^m$ and $a,b>0$. Then
+$F(aK+bL,u)=aF(K,u)+bF(L,u)$ for every $u$, and $aK+bL$ and $a'K+b'L$ are
+strongly isomorphic for all $a',b'>0$. In particular, $S_c$ and $S_{c'}$ are
+strongly isomorphic for $0<c,c'<1$.
+\end{lemma}
+
+\begin{proof}
+A point $ak+bl$ with $k\in K$ and $l\in L$ maximizes $\langle u,\cdot\rangle$
+on $aK+bL$ exactly when $k$ maximizes it on $K$ and $l$ on $L$, since $a,b>0$.
+If $F(K,u)$ or $F(L,u)$ is empty, so are the faces of $aK+bL$ and $a'K+b'L$.
+Otherwise, for nonempty $F$, $G$ and $a,b\ne0$, the span of $(aF+bG)-(aF+bG)$
+is the sum of the spans of $F-F$ and $G-G$ (cf.~\cite[\S4]{vHYZ}), which does
+not depend on $a$ and $b$. The last claim follows, since $S_c=(1-c)S_0+cS_1$
+(Lemma~\ref{lem:slice}).
+\end{proof}
+
+\begin{lemma}[Lean \lean{sum\_subdivCoeff},
+  \lean{mul\_le\_sq\_of\_subdivCoeff}]\label{lem:subdiv}
+Let $W_0,\dots,W_m$ be reals. For each real $\varepsilon$ there are reals
+$V_0(\varepsilon),\dots,V_m(\varepsilon)$, polynomials in $\varepsilon$ with
+$V_i(0)=W_i$, such that
+\[
+  \sum_{i=0}^m\binom mi a^{m-i}b^i\,V_i(\varepsilon)
+  =\sum_{j=0}^m\binom mj\bigl((1-\varepsilon)a+\varepsilon b\bigr)^{m-j}
+  \bigl(\varepsilon a+(1-\varepsilon)b\bigr)^j\,W_j
+\]
+for all reals $a\ne0$ and $b$. If $1\le i\le m-1$ and
+$V_{i-1}(\varepsilon)V_{i+1}(\varepsilon)\le V_i(\varepsilon)^2$ for all
+$0<\varepsilon<1$, then $W_{i-1}W_{i+1}\le W_i^2$.
+\end{lemma}
+
+\begin{proof}
+The polynomial
+$Q_\varepsilon(\tau)=\sum_j\binom mjW_j\bigl((1-\varepsilon)+\varepsilon\tau\bigr)^{m-j}
+\bigl(\varepsilon+(1-\varepsilon)\tau\bigr)^j$ has degree at most $m$ in
+$\tau$, and its coefficients are polynomials in $\varepsilon$; let
+$\binom miV_i(\varepsilon)$ be the coefficient of $\tau^i$ (Lean
+\lean{subdivCoeff}). The right-hand side of the identity is
+$a^mQ_\varepsilon(b/a)$, which is the left-hand side. Since
+$Q_0(\tau)=\sum_j\binom mjW_j\tau^j$, $V_i(0)=W_i$
+(\lean{subdivCoeff\_zero}). The set of $\varepsilon$ with
+$V_{i-1}(\varepsilon)V_{i+1}(\varepsilon)\le V_i(\varepsilon)^2$ is closed
+(\lean{continuous\_subdivCoeff}) and contains $(0,1)$, so it contains~$0$.
+\end{proof}
+
+If the $W_j$ are the coefficients of the volume polynomial of two bodies $K$
+and $L$, the right-hand side is the volume polynomial of
+$(1-\varepsilon)K+\varepsilon L$ and $\varepsilon K+(1-\varepsilon)L$. For
+$K=S_0$ and $L=S_1$ these are $S_\varepsilon$ and $S_{1-\varepsilon}$:
+
+\begin{lemma}[Lean \lean{smul\_orderSlice\_add\_smul}, \lean{slice\_sum\_eq\_bernstein},
+  \lean{volume\_smul\_orderSlice\_add\_smul}]\label{lem:slicecomb}
+Let $x\ne y$, $m=n-1$ and $W_j=\ext(P)\,a_{j+1}/m!$. For $0<c,c'<1$ and
+$a,b>0$, $aS_c+bS_{c'}=(a+b)S_{c''}$ with $c''=(ac+bc')/(a+b)$. For
+$0<\varepsilon<1$ and $a,b>0$, with $V_i(\varepsilon)$ as in
+Lemma~\ref{lem:subdiv},
+\[
+  \mathrm{vol}\bigl(aS_\varepsilon+bS_{1-\varepsilon}\bigr)
+  =\sum_{i=0}^m\binom mi a^{m-i}b^i\,V_i(\varepsilon).
+\]
+\end{lemma}
+
+\begin{proof}
+Since $S_0$ and $S_1$ are convex, $pS_0+qS_0=(p+q)S_0$ and
+$pS_1+qS_1=(p+q)S_1$ for $p,q\ge0$. So, by Lemma~\ref{lem:slice},
+\[
+  aS_c+bS_{c'}=\bigl(a(1-c)+b(1-c')\bigr)S_0+(ac+bc')S_1
+  =(a+b)\bigl((1-c'')S_0+c''S_1\bigr)=(a+b)S_{c''},
+\]
+with $0<c''<1$. By Theorem~\ref{thm:slicevol}, $\binom mj/m!=1/(j!\,(m-j)!)$
+and $a_n=0$,
+$\mathrm{vol}(S_{c''})=\sum_{j=0}^m\binom mj(1-c'')^{m-j}(c'')^jW_j$. Take
+$c=\varepsilon$ and $c'=1-\varepsilon$. Then
+$\mathrm{vol}(aS_\varepsilon+bS_{1-\varepsilon})=(a+b)^m\,\mathrm{vol}(S_{c''})$,
+with $(a+b)(1-c'')=(1-\varepsilon)a+\varepsilon b$ and
+$(a+b)c''=\varepsilon a+(1-\varepsilon)b$, and Lemma~\ref{lem:subdiv} gives
+the claim.
+\end{proof}
+
+\begin{theorem}[{\cite{KS}}; Lean \lean{pairSeq\_mul\_le\_sq}]\label{thm:ksaf}
+Definition~\ref{def:afsi} implies the Kahn--Saks inequality
 (Definition~\ref{def:ks}).
 \end{theorem}
 
 \begin{proof}
 Let $x\inc y$ and $i\ge1$. The inequality for $b$ is the inequality for $a$ for
 the pair $(y,x)$, so it suffices to show $a_ia_{i+2}\le a_{i+1}^2$. If
-$i+2\ge n$, then $a_{i+2}=0$. Otherwise let $m=n-1$, so that $m\ge i+2$. By
-Lemma~\ref{lem:slice}, $S_0$ and $S_1$ are convex bodies in
-$\mathbb{R}^{X'}$, and Definition~\ref{def:af} gives reals
-$V_0,\dots,V_m$. For $0<c<1$, Lemma~\ref{lem:slice},
-Theorem~\ref{thm:slicevol}, $\binom mj/m!=1/(j!\,(m-j)!)$ and $a_n=0$ give
-\[
-  \sum_{j=0}^m\binom mj(1-c)^{m-j}c^jV_j=\mathrm{vol}\bigl((1-c)S_0+cS_1\bigr)
-  =\mathrm{vol}(S_c)=\sum_{j=0}^{m}\binom mj(1-c)^{m-j}c^j\,
-  \frac{\ext(P)\,a_{j+1}}{m!}.
-\]
-(In Lean volumes are extended non-negative reals; the right-hand side is
-positive since $a_1>0$ by Lemma~\ref{lem:seqcond}, so the two real sums agree.)
-By Lemma~\ref{lem:bern}, $V_j=\ext(P)\,a_{j+1}/m!$ for $j\le m$; in these
-coordinates this is~\cite[Lemma~3.2]{vHYZ}, $N_k=(n-1)!\,V_{k-1}$ with
-$N_k=\ext(P)\,a_k$. Since
-$1\le i\le m-1$, the inequality $V_{i-1}V_{i+1}\le V_i^2$ holds, and it is
-$a_ia_{i+2}\le a_{i+1}^2$ multiplied by $(\ext(P)/m!)^2>0$.
+$i+2\ge n$, then $a_{i+2}=0$. Otherwise let $m=n-1$, so that $m\ge i+2$, and
+let $W_j$ and $V_j(\varepsilon)$ be as in Lemmas~\ref{lem:slicecomb}
+and~\ref{lem:subdiv}. Let $0<\varepsilon<1$. Since $y\not\le x$, the sets
+$S_\varepsilon$ and $S_{1-\varepsilon}$ are polytopes in $\mathbb{R}^{X'}$
+with nonempty interior, and they are strongly isomorphic
+(Lemmas~\ref{lem:slicepoly}--\ref{lem:sliceiso}). By
+Lemma~\ref{lem:slicecomb}, Definition~\ref{def:afsi} applies to them with
+$V_j=V_j(\varepsilon)$, and gives
+$V_{i-1}(\varepsilon)V_{i+1}(\varepsilon)\le V_i(\varepsilon)^2$, since
+$1\le i\le m-1$. By Lemma~\ref{lem:subdiv}, $W_{i-1}W_{i+1}\le W_i^2$, which
+is $a_ia_{i+2}\le a_{i+1}^2$ multiplied by $(\ext(P)/m!)^2>0$. Lean states
+the theorem as
+\lean{ksLogConcave\_of\_alexandrovFenchelStronglyIsomorphic}.
 \end{proof}
 
-\begin{corollary}[Lean \lean{headline\_of\_alexandrovFenchel}]\label{cor:af}
-Assume Definition~\ref{def:af}. Then for $D\ge4$ every finite non-chain poset
-of range at most $D$ has $\delta(P)>\cz+1/(12F(D))$.
+\begin{corollary}[Lean \lean{headline\_of\_alexandrovFenchelStronglyIsomorphic},
+  \lean{headline\_of\_alexandrovFenchel}]\label{cor:af}
+Assume Definition~\ref{def:afsi}, or Definition~\ref{def:af}. Then for $D\ge4$
+every finite non-chain poset of range at most $D$ has
+$\delta(P)>\cz+1/(12F(D))$.
 \end{corollary}
 
 \begin{proof}
-Corollary~\ref{cor:ksonly} and Theorem~\ref{thm:ksaf}.
+Corollary~\ref{cor:ksonly}, Theorem~\ref{thm:ksaf} and Lemma~\ref{lem:afsi}.
 \end{proof}
 
 \begin{remark}\label{rem:gap2}
-As a statement, Definition~\ref{def:af} is not weaker than the Kahn--Saks
-inequality, which it implies. What is smaller is what remains unformalized: the
-argument of Kahn and Saks is now kernel-checked, and what remains are two
-classical theorems of convex geometry, for two bodies. Chan and Pak prove the
-Alexandrov--Fenchel inequality for polytopes and extend it to convex bodies by
-approximation, using standard facts about mixed volumes~\cite[\S6]{CP}; they do
-not prove Minkowski's theorem, ``which is elementary and well presented in a
-number of textbooks''~\cite[\S6.1]{CP}. We know of no proof of the Kahn--Saks inequality that avoids the
-Alexandrov--Fenchel inequality: it ``does not have a combinatorial atlas
-proof''~\cite[\S7.2]{CP}, and ``no other method appears as of yet to be able
-to recover the Kahn-Saks inequality''~\cite[\S1]{vHYZ}. A formal proof of
-Definition~\ref{def:af} would give a formal proof of the margin.
+As a statement, Definition~\ref{def:afsi} is not weaker than the Kahn--Saks
+inequality, which it implies. What is smaller is what remains unformalized:
+the argument of Kahn and Saks is kernel-checked, and what remains is the
+Alexandrov--Fenchel inequality for two strongly isomorphic polytopes with
+nonempty interior, for given coefficients. In the proof of Chan and
+Pak~\cite[\S6]{CP} this needs the mixed volumes of polytopes and their basic
+properties~\cite[\S6.2]{CP}; the hyperbolicity of the mixed volume matrix of
+simple strongly isomorphic polytopes~\cite[Theorem~6.15]{CP}, proved with the
+combinatorial atlas and the Brunn--Minkowski inequality in the
+plane~\cite[\S6.6]{CP}; and the perturbation that makes strongly isomorphic
+polytopes simple, whose details they omit. They do not prove Minkowski's
+theorem, ``which is elementary and well presented in a number of
+textbooks''~\cite[\S6.1]{CP}. Shenfeld and van
+Handel~\cite[Theorem~5.2]{SvH19} give another proof for simple strongly
+isomorphic polytopes. We know of no proof of the Kahn--Saks inequality that
+avoids the Alexandrov--Fenchel inequality: it ``does not have a combinatorial
+atlas proof''~\cite[\S7.2]{CP}, and ``no other method appears as of yet to be
+able to recover the Kahn-Saks inequality''~\cite[\S1]{vHYZ}. A formal proof of
+Definition~\ref{def:afsi} would give a formal proof of the margin.
 \end{remark}
 
 \section{The Lean formalization}\label{sec:lean}
@@ -1363,8 +1573,8 @@ Definitions; all statements & \lean{Statement}: \lean{LinExt}, \lean{prob},
   \lean{Headline}, \lean{ACPPParametric}, \dots\\
 Theorem~\ref{thm:shuffle} (PR \#122) & \lean{card\_le\_before\_mul\_choose}
   (\lean{Extension})\\
-Lemma~\ref{lem:impose} & \lean{Imposed}, \lean{card\_imposed\_eq},
-  \lean{incompDeg\_up\_le}, \lean{incompDeg\_up\_b\_add\_le}\\
+Lemma~\ref{lem:impose} & \lean{Imposed}, \lean{Imposed.card\_imposed\_eq},
+  \lean{Imposed.incompDeg\_up\_le}, \lean{Imposed.incompDeg\_up\_b\_add\_le}\\
 Lemma~\ref{lem:chain} & \lean{chain\_count} (\lean{Chain})\\
 Lemmas~\ref{lem:exchange}--\ref{lem:Ffacts} & \lean{f\_mul\_le\_F},
   \lean{choose\_sq\_le\_H}, \lean{H\_mul\_le}, \lean{F\_four}, \lean{F\_lt\_acpp}
@@ -1463,9 +1673,26 @@ Lemmas~\ref{lem:expJ}, \ref{lem:klseq} & \lean{one\_add\_pow\_le\_exp\_mul},
   \lean{sum\_mul\_ge\_of\_le\_geom} (\lean{ACPP.LogConcave})\\
 Theorem~\ref{thm:kl} & \lean{kahnLinial\_of\_logConcave} (\lean{ACPP.KahnLinial})\\
 Corollary~\ref{cor:ksonly} & \lean{headline\_of\_logConcave} (\lean{Main})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+\toprule
+Result & Lean (module) \\
 \midrule
-Definition~\ref{def:af} & \lean{IsConvexBody}, \lean{AlexandrovFenchelTwoBodies},
-  \lean{AlexandrovFenchelTwoBodies.of\_fintype} (\lean{ACPP.AlexandrovFenchel})\\
+Definition~\ref{def:af}; Lemma~\ref{lem:bern} & \lean{IsConvexBody},
+  \lean{AlexandrovFenchelTwoBodies} (\lean{ACPP.AlexandrovFenchel});
+  \lean{bernstein\_coeff\_eq} (\lean{ACPP.Subdivision})\\
+Definition~\ref{def:afsi}; Lemma~\ref{lem:afsi} & \lean{IsPolytope},
+  \lean{normalFace}, \lean{StronglyIsomorphic},
+  \lean{AlexandrovFenchelStronglyIsomorphic},
+  \lean{AlexandrovFenchelStronglyIsomorphic.of\_fintype},
+  \lean{alexandrovFenchelStronglyIsomorphic\_of\_twoBodies}
+  (\lean{ACPP.StronglyIsomorphic})\\
 Lemma~\ref{lem:slice} & \lean{orderPolytope}, \lean{orderSlice},
   \lean{isCompact\_orderSlice}, \lean{convex\_orderSlice},
   \lean{orderSlice\_minkowski} (\lean{ACPP.OrderSlice})\\
@@ -1474,10 +1701,21 @@ Lemma~\ref{lem:chainvol} & \lean{chainSet}, \lean{volume\_chainSet},
   (\lean{ACPP.ChainVolume})\\
 Theorem~\ref{thm:slicevol} & \lean{sliceCell}, \lean{sliceCell\_eq\_preimage},
   \lean{volume\_sliceCell}, \lean{volume\_orderSlice} (\lean{ACPP.SliceVolume})\\
-Lemma~\ref{lem:bern}, Theorem~\ref{thm:ksaf} & \lean{bernstein\_coeff\_eq},
-  \lean{pairSeq\_mul\_le\_sq}, \lean{ksLogConcave\_of\_alexandrovFenchel}
+Lemmas~\ref{lem:slicepoly}--\ref{lem:sliceiso} &
+  \lean{orderSlice\_eq\_convexHull}, \lean{isPolytope\_orderSlice},
+  \lean{interior\_orderSlice\_nonempty}, \lean{stronglyIsomorphic\_orderSlice}
+  (\lean{ACPP.SlicePolytope}); \lean{stronglyIsomorphic\_smul\_add\_smul}
+  (\lean{ACPP.StronglyIsomorphic})\\
+Lemmas~\ref{lem:subdiv}, \ref{lem:slicecomb} & \lean{subdivCoeff},
+  \lean{sum\_subdivCoeff}, \lean{mul\_le\_sq\_of\_subdivCoeff}
+  (\lean{ACPP.Subdivision}); \lean{smul\_orderSlice\_add\_smul}
+  (\lean{ACPP.SlicePolytope}); \lean{volume\_smul\_orderSlice\_add\_smul}
   (\lean{ACPP.KahnSaks})\\
-Corollary~\ref{cor:af} & \lean{headline\_of\_alexandrovFenchel} (\lean{Main})\\
+Theorem~\ref{thm:ksaf} & \lean{pairSeq\_mul\_le\_sq},
+  \lean{ksLogConcave\_of\_alexandrovFenchelStronglyIsomorphic},
+  \lean{ksLogConcave\_of\_alexandrovFenchel} (\lean{ACPP.KahnSaks})\\
+Corollary~\ref{cor:af} & \lean{headline\_of\_alexandrovFenchelStronglyIsomorphic},
+  \lean{headline\_of\_alexandrovFenchel} (\lean{Main})\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1485,11 +1723,11 @@ Corollary~\ref{cor:af} & \lean{headline\_of\_alexandrovFenchel} (\lean{Main})\\
 \begin{sloppypar}
 The theorem \lean{components} bundles the four statements that are proved
 outright, namely \lean{SharedMiddleBound}, \lean{MarkedPathBound},
-\lean{FirstVertexBound} and \lean{MarginArithmetic}. For every theorem in the
+\lean{FirstVertexBound} and \lean{MarginArithmetic}. For every name in the
 tables,
 \lean{\#print axioms}
-reports only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}
-(\lean{F\_four} uses no axioms). The development contains no \lean{sorry},
+reports only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, or
+no axioms (\lean{F\_four} and \lean{Imposed}). The development contains no \lean{sorry},
 \lean{admit}, \lean{native\_decide} or \lean{axiom} declarations. Each module
 was built from scratch with warnings treated as errors and replayed by
 \lean{leanchecker}. The repository file \path{VERIFY-318.md} records the
@@ -1511,11 +1749,18 @@ Lean proves each of them in general.
 
 \begin{itemize}
 \item The margin $\delta(P)>\cz+1/(12F(D))$ is not formally proved. It is
-  proved conditionally on Definition~\ref{def:af} (Corollary~\ref{cor:af}),
-  Minkowski's theorem on mixed volumes and the Alexandrov--Fenchel inequality
-  for two convex bodies, which are not formalized. Definition~\ref{def:af} is
+  proved conditionally on Definition~\ref{def:afsi} (Corollary~\ref{cor:af}),
+  the Alexandrov--Fenchel inequality for two strongly isomorphic polytopes with
+  nonempty interior, which is not formalized. Lean derives
+  Definition~\ref{def:afsi} from Definition~\ref{def:af}, Minkowski's theorem on
+  mixed volumes and the Alexandrov--Fenchel inequality for two convex bodies,
+  which are not formalized either. Definition~\ref{def:af} is
   transcribed from~\cite[Theorems~6.1, 6.2]{CP}, with convex bodies as
-  in~\cite{SvH}. Section~\ref{sec:af} follows the account of the proof of Kahn
+  in~\cite{SvH}. Definition~\ref{def:afsi} is transcribed
+  from~\cite[Theorem~6.2]{CP}, with polytopes and faces as
+  in~\cite[\S2.1.1]{SvH}, strong isomorphism as in~\cite[\S5]{SvH19}
+  and~\cite[\S6.2]{CP}, and the dimension of a set as in~\cite[\S4]{vHYZ}.
+  Section~\ref{sec:af} follows the account of the proof of Kahn
   and Saks in~\cite[\S3.1]{vHYZ}. The Kahn--Saks inequality is transcribed
   from~\cite[Theorem~2.4]{FT}; neither was compared with~\cite{KS}. Input~1 of Definition~\ref{def:inputs}, now proved from it
   (Theorem~\ref{thm:kl}), is transcribed from~\cite{ACPP} and was not compared
@@ -1580,6 +1825,11 @@ arXiv:2203.01533v1 [math.CO], March 3, 2022.
 Y.~Shenfeld and R.~van Handel,
 \emph{The extremals of the Alexandrov--Fenchel inequality for convex polytopes},
 Acta Math. \textbf{231} (2023), 89--204; arXiv:2011.04059v2.
+
+\bibitem{SvH19}
+Y.~Shenfeld and R.~van Handel,
+\emph{Mixed volumes and the Bochner method},
+arXiv:1811.08710v4 [math.MG], March 5, 2019.
 
 \bibitem{vHYZ}
 R.~van Handel, A.~Yan and X.~Zeng,
