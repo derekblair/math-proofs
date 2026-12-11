@@ -1,26 +1,33 @@
-import MathProofs.PosetSharedMiddle.ACPP.AlexandrovFenchel
-import MathProofs.PosetSharedMiddle.ACPP.SliceVolume
+import MathProofs.PosetSharedMiddle.ACPP.SlicePolytope
 import MathProofs.PosetSharedMiddle.ACPP.Defs
-import Mathlib.Algebra.Polynomial.Roots
 
 /-!
 # The Kahn–Saks inequality from the Alexandrov–Fenchel inequality
 
+`ksLogConcave_of_alexandrovFenchelStronglyIsomorphic`:
+`AlexandrovFenchelStronglyIsomorphic → KSLogConcave`, and so
 `ksLogConcave_of_alexandrovFenchel`: `AlexandrovFenchelTwoBodies → KSLogConcave`. This is the
 proof of Kahn and Saks [KS84, Thm 2.5], as [vHYZ, §3.1] recalls it: for incomparable `x`, `y`
 of a poset `P` with `n` elements, `K = {t ∈ O_P : t_y - t_x = 0}`, `L = {t ∈ O_P :
 t_y - t_x = 1}`,
 "`V_{n−1}((1 − λ)K + λL) = ∑_{k=1}^n C(n−1, k−1) (1 − λ)^{n−k} λ^{k−1} V(K[n − k], L[k − 1])`",
 "**Lemma 3.2** (Kahn-Saks). `N_k = (n − 1)! V(K[n − k], L[k − 1])`", and the Kahn–Saks
-inequality "follows immediately from the Alexandrov-Fenchel inequality". Here:
+inequality "follows immediately from the Alexandrov-Fenchel inequality". Here, with
+`m = n - 1`:
 
 * `K` and `L` are convex bodies in `ℝ^{P ∖ {y}}` (`OrderSlice.lean`), and
-  `(1 - c) K + c L` is the slice `t_y - t_x = c` (`orderSlice_minkowski`);
+  `S_c = (1 - c) K + c L` is the slice `t_y - t_x = c` for `0 < c < 1` (`orderSlice_minkowski`);
 * its volume is `e(P) ∑_{k ≥ 1} c^{k-1}/(k-1)! · (1-c)^{n-k}/(n-k)! · a_k`
-  (`volume_orderSlice`, `SliceVolume.lean`), with `a_k = N_k / e(P)` (`pairSeq`);
-* Bernstein coefficients are unique (`bernstein_coeff_eq`), so the mixed volumes of
-  `AlexandrovFenchelTwoBodies` are `V_{k-1} = e(P) a_k / (n - 1)!`, and
-  `V_{k-1} V_{k+1} ≤ V_k²` is `a_k a_{k+2} ≤ a_{k+1}²` (`pairSeq_mul_le_sq`).
+  (`volume_orderSlice`, `SliceVolume.lean`), with `a_k = N_k / e(P)` (`pairSeq`), that is
+  `∑_{j ≤ m} C(m, j) (1 - c)^{m-j} c^j W_j` with `W_j = e(P) a_{j+1} / m!`
+  (`slice_sum_eq_bernstein`);
+* `L` lies in the hyperplane `t_x = 0`, so it has empty interior, and the inequality is applied
+  to `S_ε` and `S_{1-ε}` for `0 < ε < 1` instead: they are strongly isomorphic polytopes with
+  nonempty interior (`SlicePolytope.lean`), and `a S_ε + b S_{1-ε}` is `(a + b) S_c` for some
+  `c`, so their volume polynomial has the coefficients `subdivCoeff m W ε`
+  (`volume_smul_orderSlice_add_smul`, `Subdivision.lean`);
+* these tend to `W` as `ε → 0`, so `W_{k-1} W_{k+1} ≤ W_k²` (`mul_le_sq_of_subdivCoeff`),
+  which is `a_k a_{k+2} ≤ a_{k+1}²` (`pairSeq_mul_le_sq`).
 
 [KS84] J. Kahn, M. Saks, *Balancing poset extensions*, Order 1 (1984), 113–126; Theorem 2.5
 is the Kahn–Saks inequality, as [vHYZ, §1.1] cites it. [KS84] itself was not consulted.
@@ -31,50 +38,7 @@ arXiv:2309.13434v2, §3.1.
 namespace PosetSharedMiddle
 
 open MeasureTheory Set Finset
-
-/-- **Bernstein coefficients are unique**: if
-`∑_{j ≤ m} C(m, j) (1 - c)^{m-j} c^j V_j = ∑_{j ≤ m} C(m, j) (1 - c)^{m-j} c^j W_j` for all
-`0 < c < 1`, then `V_j = W_j` for `j ≤ m`. (Divide by `(1 - c)^m`: the polynomial
-`∑ C(m, j) (V_j - W_j) μ^j` vanishes at every `μ = c / (1 - c) > 0`.) -/
-theorem bernstein_coeff_eq {m : ℕ} {V W : ℕ → ℝ}
-    (h : ∀ c ∈ Ioo (0 : ℝ) 1,
-      ∑ j ∈ range (m + 1), (m.choose j : ℝ) * (1 - c) ^ (m - j) * c ^ j * V j =
-        ∑ j ∈ range (m + 1), (m.choose j : ℝ) * (1 - c) ^ (m - j) * c ^ j * W j) :
-    ∀ j ≤ m, V j = W j := by
-  let p : Polynomial ℝ :=
-    ∑ j ∈ range (m + 1), Polynomial.C ((m.choose j : ℝ) * (V j - W j)) * Polynomial.X ^ j
-  have hroot : ∀ μ : ℝ, 0 < μ → p.IsRoot μ := by
-    intro μ hμ
-    have h1μ : 0 < 1 + μ := by linarith
-    have hc : μ / (1 + μ) ∈ Ioo (0 : ℝ) 1 :=
-      ⟨div_pos hμ h1μ, (div_lt_one h1μ).mpr (by linarith)⟩
-    have hsub : 1 - μ / (1 + μ) = 1 / (1 + μ) := by
-      field_simp
-      ring
-    have key : ∀ j ∈ range (m + 1), (m.choose j : ℝ) * (V j - W j) * μ ^ j =
-        (1 + μ) ^ m * ((m.choose j : ℝ) * (1 - μ / (1 + μ)) ^ (m - j) * (μ / (1 + μ)) ^ j * V j -
-          (m.choose j : ℝ) * (1 - μ / (1 + μ)) ^ (m - j) * (μ / (1 + μ)) ^ j * W j) := by
-      intro j hj
-      have hjm : j ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-      have hpow : (1 + μ) ^ m = (1 + μ) ^ (m - j) * (1 + μ) ^ j := by
-        rw [← pow_add, Nat.sub_add_cancel hjm]
-      rw [hsub, hpow, div_pow, div_pow, one_pow]
-      field_simp
-    simp only [Polynomial.IsRoot, p, Polynomial.eval_finsetSum, Polynomial.eval_mul,
-      Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
-    rw [Finset.sum_congr rfl key, ← Finset.mul_sum, Finset.sum_sub_distrib, h _ hc, sub_self,
-      mul_zero]
-  have hp : p = 0 := Polynomial.eq_zero_of_infinite_isRoot p
-    ((Set.Ioi_infinite (0 : ℝ)).mono fun μ hμ => hroot μ hμ)
-  intro j hj
-  have hcoeff : p.coeff j = (m.choose j : ℝ) * (V j - W j) := by
-    simp only [p, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow]
-    rw [Finset.sum_ite_eq]
-    simp [Finset.mem_range, Nat.lt_succ_of_le hj]
-  rw [hp, Polynomial.coeff_zero] at hcoeff
-  have hch : (m.choose j : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hj).ne'
-  have := (mul_eq_zero.mp hcoeff.symm).resolve_left hch
-  linarith
+open scoped Pointwise
 
 variable {β : Type*} [PartialOrder β] [Fintype β]
 
@@ -99,67 +63,93 @@ theorem slice_sum_eq_bernstein (x y : β) {m : ℕ} (hm : Fintype.card β = m + 
   have h3 : (m.factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos m).ne'
   field_simp
 
+/-- **The volume polynomial of `S_ε` and `S_{1-ε}`**: for `0 < ε < 1` and `a, b > 0`,
+`vol(a S_ε + b S_{1-ε}) = ∑_{i ≤ m} C(m, i) a^{m-i} b^i V_i` with `V = subdivCoeff m W ε` and
+`W_j = e(P) a_{j+1} / m!`. -/
+theorem volume_smul_orderSlice_add_smul [DecidableEq β] {x y : β} (hxy : x ≠ y) {m : ℕ}
+    (hm : Fintype.card β = m + 1) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) {a b : ℝ} (ha : 0 < a)
+    (hb : 0 < b) :
+    volume (a • orderSlice hxy ε + b • orderSlice hxy (1 - ε)) =
+      ENNReal.ofReal (∑ i ∈ range (m + 1), (m.choose i : ℝ) * a ^ (m - i) * b ^ i *
+        subdivCoeff m (fun j => (Nat.card (LinExt β) : ℝ) * pairSeq x y (j + 1) / m.factorial)
+          ε i) := by
+  have h1ε0 : 0 < 1 - ε := by linarith
+  have h1ε1 : 1 - ε < 1 := by linarith
+  obtain ⟨hc0, hc1⟩ := weightedMean_mem_Ioo hε0 hε1 h1ε0 h1ε1 ha hb
+  have hab : 0 < a + b := add_pos ha hb
+  have hab' : a + b ≠ 0 := hab.ne'
+  have hdim : Module.finrank ℝ ({z // z ≠ y} → ℝ) = m := by
+    rw [Module.finrank_fintype_fun_eq_card, card_ne, hm, Nat.add_sub_cancel]
+  rw [smul_orderSlice_add_smul hxy hε0 hε1 h1ε0 h1ε1 ha hb,
+    Measure.addHaar_smul_of_nonneg volume hab.le, hdim, volume_orderSlice hxy hc0 hc1,
+    slice_sum_eq_bernstein x y hm, ← ENNReal.ofReal_mul (pow_nonneg hab.le m),
+    sum_subdivCoeff m _ ε ha.ne' b]
+  congr 1
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have hjm : j ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+  set c := (a * ε + b * (1 - ε)) / (a + b) with hc
+  have hA : (1 - ε) * a + ε * b = (a + b) * (1 - c) := by
+    rw [hc]
+    field_simp
+    ring
+  have hB : ε * a + (1 - ε) * b = (a + b) * c := by
+    rw [hc]
+    field_simp
+  have hpow : (a + b) ^ m = (a + b) ^ (m - j) * (a + b) ^ j := by
+    rw [← pow_add, Nat.sub_add_cancel hjm]
+  rw [hA, hB, mul_pow, mul_pow, hpow]
+  ring
+
 /-- **The Kahn–Saks inequality from the Alexandrov–Fenchel inequality**: for incomparable
 `x`, `y` and `i ≥ 1`, `a_i a_{i+2} ≤ a_{i+1}²` with `a_i = P[f(y) - f(x) = i]`. -/
-theorem pairSeq_mul_le_sq (hAF : AlexandrovFenchelTwoBodies) {x y : β} (hxy : Incomp x y)
-    {i : ℕ} (hi : 1 ≤ i) : pairSeq x y i * pairSeq x y (i + 2) ≤ pairSeq x y (i + 1) ^ 2 := by
+theorem pairSeq_mul_le_sq (hAF : AlexandrovFenchelStronglyIsomorphic) {x y : β}
+    (hxy : Incomp x y) {i : ℕ} (hi : 1 ≤ i) :
+    pairSeq x y i * pairSeq x y (i + 2) ≤ pairSeq x y (i + 1) ^ 2 := by
   classical
   by_cases hin : Fintype.card β ≤ i + 2
   · rw [pairSeq_eq_zero x y hin, mul_zero]
     exact sq_nonneg _
-  have hin' : i + 2 < Fintype.card β := not_le.mp hin
   obtain ⟨m, hm⟩ : ∃ m, Fintype.card β = m + 1 := ⟨Fintype.card β - 1, by omega⟩
-  have hne := hxy.ne
-  have hK : IsConvexBody (orderSlice hne 0) :=
-    ⟨⟨0, zero_mem_orderSlice_zero hne⟩, isCompact_orderSlice hne 0, convex_orderSlice hne 0⟩
-  have hL : IsConvexBody (orderSlice hne 1) :=
-    ⟨⟨upperIndicator y, upperIndicator_mem_orderSlice_one hne hxy.2⟩,
-      isCompact_orderSlice hne 1, convex_orderSlice hne 1⟩
-  have hcard : Fintype.card {z // z ≠ y} = m := by rw [card_ne, hm, Nat.add_sub_cancel]
-  obtain ⟨V, hV, hLC⟩ := hAF.of_fintype (by omega) hK hL
-  rw [hcard] at hV hLC
-  set e : ℝ := (Nat.card (LinExt β) : ℝ) with he_def
-  have he : 0 < e := card_linExt_pos_real
-  have hVW : ∀ j ≤ m, V j = e * pairSeq x y (j + 1) / m.factorial := by
-    apply bernstein_coeff_eq
-    intro c hc
-    have h1 := hV (1 - c) c (by linarith [hc.2]) hc.1
-    rw [orderSlice_minkowski hne hc.1 hc.2, volume_orderSlice hne hc.1 hc.2,
-      slice_sum_eq_bernstein x y hm c] at h1
-    have hpos : 0 < ∑ j ∈ range (m + 1), (m.choose j : ℝ) * (1 - c) ^ (m - j) * c ^ j *
-        (e * pairSeq x y (j + 1) / m.factorial) := by
-      have h1c : 0 < 1 - c := by linarith [hc.2]
-      have hterm : ∀ j ∈ range (m + 1), 0 ≤ (m.choose j : ℝ) * (1 - c) ^ (m - j) * c ^ j *
-          (e * pairSeq x y (j + 1) / m.factorial) := fun j _ => by
-        have := pairSeq_nonneg x y (j + 1)
-        have := hc.1
-        positivity
-      calc (0 : ℝ) < (m.choose 0 : ℝ) * (1 - c) ^ (m - 0) * c ^ 0 *
-            (e * pairSeq x y (0 + 1) / m.factorial) := by
-            have := pairSeq_one_pos hxy
-            simp only [Nat.choose_zero_right, Nat.cast_one, one_mul, pow_zero, mul_one,
-              Nat.sub_zero, zero_add]
-            positivity
-        _ ≤ _ := Finset.single_le_sum hterm (Finset.mem_range.mpr (Nat.succ_pos m))
-    have hqpos : 0 < ∑ j ∈ range (m + 1), (m.choose j : ℝ) * (1 - c) ^ (m - j) * c ^ j * V j :=
-      ENNReal.ofReal_pos.mp (h1 ▸ ENNReal.ofReal_pos.mpr hpos)
-    exact ((ENNReal.ofReal_eq_ofReal_iff hpos.le hqpos.le).mp h1).symm
   have him : i + 1 ≤ m := by omega
-  have hLCi := hLC i hi him
-  rw [hVW (i - 1) (by omega), hVW (i + 1) him, hVW i (by omega), Nat.sub_add_cancel hi] at hLCi
-  have hk : 0 < e / m.factorial := div_pos he (by exact_mod_cast Nat.factorial_pos m)
-  have hsq : (e / m.factorial) ^ 2 * (pairSeq x y i * pairSeq x y (i + 2)) ≤
-      (e / m.factorial) ^ 2 * pairSeq x y (i + 1) ^ 2 := by
-    calc (e / m.factorial) ^ 2 * (pairSeq x y i * pairSeq x y (i + 2))
-        = e * pairSeq x y i / m.factorial * (e * pairSeq x y (i + 1 + 1) / m.factorial) := by
-          ring
-      _ ≤ (e * pairSeq x y (i + 1) / m.factorial) ^ 2 := hLCi
-      _ = (e / m.factorial) ^ 2 * pairSeq x y (i + 1) ^ 2 := by ring
+  have hcard : Fintype.card {z // z ≠ y} = m := by rw [card_ne, hm, Nat.add_sub_cancel]
+  set W : ℕ → ℝ := fun j => (Nat.card (LinExt β) : ℝ) * pairSeq x y (j + 1) / m.factorial
+    with hW
+  have hWi : W (i - 1) * W (i + 1) ≤ W i ^ 2 := by
+    refine mul_le_sq_of_subdivCoeff m W hi him fun ε hε => ?_
+    have h1ε0 : 0 < 1 - ε := by linarith [hε.2]
+    have h1ε1 : 1 - ε < 1 := by linarith [hε.1]
+    refine hAF.of_fintype (by omega) (isPolytope_orderSlice hxy.ne hxy.2 hε.1 hε.2)
+      (isPolytope_orderSlice hxy.ne hxy.2 h1ε0 h1ε1) (interior_orderSlice_nonempty hxy hε.1 hε.2)
+      (interior_orderSlice_nonempty hxy h1ε0 h1ε1)
+      (stronglyIsomorphic_orderSlice hxy.ne hε.1 hε.2 h1ε0 h1ε1) (subdivCoeff m W ε)
+      (fun a b ha hb => ?_) i hi (by omega)
+    rw [hcard]
+    exact volume_smul_orderSlice_add_smul hxy.ne hm hε.1 hε.2 ha hb
+  simp only [hW, Nat.sub_add_cancel hi] at hWi
+  have he : (0 : ℝ) < Nat.card (LinExt β) := card_linExt_pos_real
+  have hk : 0 < (Nat.card (LinExt β) : ℝ) / m.factorial :=
+    div_pos he (by exact_mod_cast Nat.factorial_pos m)
+  have hsq : ((Nat.card (LinExt β) : ℝ) / m.factorial) ^ 2 *
+        (pairSeq x y i * pairSeq x y (i + 2)) ≤
+      ((Nat.card (LinExt β) : ℝ) / m.factorial) ^ 2 * pairSeq x y (i + 1) ^ 2 := by
+    calc ((Nat.card (LinExt β) : ℝ) / m.factorial) ^ 2 * (pairSeq x y i * pairSeq x y (i + 2))
+        = (Nat.card (LinExt β) : ℝ) * pairSeq x y i / m.factorial *
+            ((Nat.card (LinExt β) : ℝ) * pairSeq x y (i + 1 + 1) / m.factorial) := by ring
+      _ ≤ ((Nat.card (LinExt β) : ℝ) * pairSeq x y (i + 1) / m.factorial) ^ 2 := hWi
+      _ = ((Nat.card (LinExt β) : ℝ) / m.factorial) ^ 2 * pairSeq x y (i + 1) ^ 2 := by ring
   exact le_of_mul_le_mul_left hsq (by positivity)
 
 /-- **The Kahn–Saks inequality** ([KS84, Thm 2.5]; `KSLogConcave`, [FT93, Thm 2.4]) from the
-Alexandrov–Fenchel inequality for two convex bodies. -/
-theorem ksLogConcave_of_alexandrovFenchel (hAF : AlexandrovFenchelTwoBodies) : KSLogConcave :=
+Alexandrov–Fenchel inequality for two strongly isomorphic polytopes. -/
+theorem ksLogConcave_of_alexandrovFenchelStronglyIsomorphic
+    (hAF : AlexandrovFenchelStronglyIsomorphic) : KSLogConcave :=
   fun _ _ _ _ _ hxy _ hi => ⟨pairSeq_mul_le_sq hAF hxy hi, pairSeq_mul_le_sq hAF hxy.symm hi⟩
+
+/-- **The Kahn–Saks inequality** from the Alexandrov–Fenchel inequality for two convex bodies,
+through `alexandrovFenchelStronglyIsomorphic_of_twoBodies`. -/
+theorem ksLogConcave_of_alexandrovFenchel (hAF : AlexandrovFenchelTwoBodies) : KSLogConcave :=
+  ksLogConcave_of_alexandrovFenchelStronglyIsomorphic
+    (alexandrovFenchelStronglyIsomorphic_of_twoBodies hAF)
 
 end PosetSharedMiddle

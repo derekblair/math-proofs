@@ -63,21 +63,28 @@ The statements are in `Statement.lean`.
   through a bound for log-concave sequences (`sum_le_one_sub_exp_mul`,
   `ACPP/KahnLinialSeq.lean`): with `A = P[f(x) < f(y)]` and `d = a₁/A`, log-concavity gives
   `b_i ≤ b₁(1 + d)^{i-1}` and `∑ i a_i ≤ A/d`, and `h(x) ≤ h(y)` then forces `A ≥ e⁻¹`.
-* `headline_of_alexandrovFenchel`: `AlexandrovFenchelTwoBodies → Headline`. The Kahn–Saks
-  inequality is proved from Minkowski's theorem on mixed volumes and the Alexandrov–Fenchel
-  inequality, for two convex bodies (`ksLogConcave_of_alexandrovFenchel`, `ACPP/KahnSaks.lean`),
-  following the account of the proof of [KS84] in [vHYZ, §3.1]: the slices `t_y - t_x = c` of
-  the order polytope are the Minkowski combinations `(1 - c) K + c L` of the slices at `0` and
-  `1` (`orderSlice_minkowski`, `ACPP/OrderSlice.lean`), their volume is a polynomial in `c` whose
-  coefficients are the probabilities `P[f(y) - f(x) = k]` (`volume_orderSlice`,
+* `headline_of_alexandrovFenchelStronglyIsomorphic`:
+  `AlexandrovFenchelStronglyIsomorphic → Headline`. The Kahn–Saks inequality is proved from the
+  Alexandrov–Fenchel inequality for two strongly isomorphic polytopes with nonempty interior
+  (`ksLogConcave_of_alexandrovFenchelStronglyIsomorphic`, `ACPP/KahnSaks.lean`), following the
+  account of the proof of [KS84] in [vHYZ, §3.1]: the slices `t_y - t_x = c` of the order
+  polytope are the Minkowski combinations `(1 - c) K + c L` of the slices at `0` and `1`
+  (`orderSlice_minkowski`, `ACPP/OrderSlice.lean`), and their volume is a polynomial in `c`
+  whose coefficients are the probabilities `P[f(y) - f(x) = k]` (`volume_orderSlice`,
   `ACPP/SliceVolume.lean`; with Minkowski's theorem this gives [vHYZ, Lemma 3.2], cf. [KS84,
-  (2.14)]), and comparing coefficients turns the Alexandrov–Fenchel inequality into the
-  Kahn–Saks inequality.
+  (2.14)]). The inequality is applied to the slices at `ε` and `1 - ε` for `0 < ε < 1`, which
+  are polytopes with nonempty interior and strongly isomorphic (`ACPP/SlicePolytope.lean`, by
+  the Krein–Milman theorem and [CP22, Lemma 6.18]), and the limit `ε → 0`
+  (`ACPP/Subdivision.lean`) gives the Kahn–Saks inequality.
+* `headline_of_alexandrovFenchel`: `AlexandrovFenchelTwoBodies → Headline`, since Minkowski's
+  theorem on mixed volumes and the Alexandrov–Fenchel inequality, for two convex bodies, imply
+  `AlexandrovFenchelStronglyIsomorphic` (`alexandrovFenchelStronglyIsomorphic_of_twoBodies`,
+  `ACPP/StronglyIsomorphic.lean`).
 
 `Headline` itself is not proved here. What remains is classical convex geometry that the proof
-of the Kahn–Saks inequality uses and that Mathlib does not have: Minkowski's theorem on mixed
-volumes and the Alexandrov–Fenchel inequality, for two convex bodies
-(`AlexandrovFenchelTwoBodies`, `ACPP/AlexandrovFenchel.lean`, [CP22, Thms 6.1, 6.2]).
+of the Kahn–Saks inequality uses and that Mathlib does not have: the Alexandrov–Fenchel
+inequality for two strongly isomorphic polytopes with nonempty interior
+(`AlexandrovFenchelStronglyIsomorphic`, `ACPP/StronglyIsomorphic.lean`, [CP22, Thm 6.2]).
 
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
 `0 < δ(P) ≤ 1/2` for a non-chain, and `headline_bound_lt_half` shows that the claimed
@@ -154,12 +161,23 @@ of Kahn and Saks for posets and [BFT95, Thm 4.2]. -/
 theorem headline_of_logConcave (hLC : KSLogConcave) : Headline :=
   headline_of_kahnLinial_logConcave (kahnLinial_of_logConcave hLC) hLC
 
+/-- **PR #318's headline from the Alexandrov–Fenchel inequality for two strongly isomorphic
+polytopes with nonempty interior** (`AlexandrovFenchelStronglyIsomorphic`, [CP22, Thm 6.2]).
+The Kahn–Saks inequality is proved from it
+(`ksLogConcave_of_alexandrovFenchelStronglyIsomorphic`, `ACPP/KahnSaks.lean`), by the proof of
+[KS84] as [vHYZ, §3.1] recalls it, applied to the slices of the order polytope at `ε` and
+`1 - ε` and followed by the limit `ε → 0`. -/
+theorem headline_of_alexandrovFenchelStronglyIsomorphic
+    (hAF : AlexandrovFenchelStronglyIsomorphic) : Headline :=
+  headline_of_logConcave (ksLogConcave_of_alexandrovFenchelStronglyIsomorphic hAF)
+
 /-- **PR #318's headline from Minkowski's theorem on mixed volumes and the Alexandrov–Fenchel
-inequality, for two convex bodies** (`AlexandrovFenchelTwoBodies`, [CP22, Thms 6.1, 6.2]).
-The Kahn–Saks inequality is proved from it (`ksLogConcave_of_alexandrovFenchel`,
-`ACPP/KahnSaks.lean`), by the proof of [KS84] as [vHYZ, §3.1] recalls it. -/
+inequality, for two convex bodies** (`AlexandrovFenchelTwoBodies`, [CP22, Thms 6.1, 6.2]),
+which imply `AlexandrovFenchelStronglyIsomorphic`
+(`alexandrovFenchelStronglyIsomorphic_of_twoBodies`). -/
 theorem headline_of_alexandrovFenchel (hAF : AlexandrovFenchelTwoBodies) : Headline :=
-  headline_of_logConcave (ksLogConcave_of_alexandrovFenchel hAF)
+  headline_of_alexandrovFenchelStronglyIsomorphic
+    (alexandrovFenchelStronglyIsomorphic_of_twoBodies hAF)
 
 /-- The bound claimed by the headline is below the universal upper bound `δ(P) ≤ 1/2`
 (`balance_le_half`). -/

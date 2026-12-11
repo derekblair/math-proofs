@@ -6,11 +6,11 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 `AlexandrovFenchelTwoBodies` states Minkowski's theorem on mixed volumes and the
 Alexandrov–Fenchel inequality, for two convex bodies in `ℝ^n`. Mathlib has neither mixed
 volumes nor the Alexandrov–Fenchel inequality, so this is an explicit hypothesis. It is the
-input of the proof of the Kahn–Saks inequality in [KS84] ([vHYZ, §3.1]), which
-`ksLogConcave_of_alexandrovFenchel` (`KahnSaks.lean`) formalizes.
-
-`AlexandrovFenchelTwoBodies.of_fintype` transfers the statement from `Fin n → ℝ` to `ι → ℝ`
-for a finite type `ι` with `n ≥ 1` elements.
+input of the proof of the Kahn–Saks inequality in [KS84] ([vHYZ, §3.1]). The formalization of
+that proof (`KahnSaks.lean`) uses only a special case, the Alexandrov–Fenchel inequality for
+two strongly isomorphic polytopes with nonempty interior (`AlexandrovFenchelStronglyIsomorphic`,
+`StronglyIsomorphic.lean`), which `alexandrovFenchelStronglyIsomorphic_of_twoBodies` derives
+from `AlexandrovFenchelTwoBodies`.
 
 ## Sources
 
@@ -70,54 +70,5 @@ def AlexandrovFenchelTwoBodies : Prop :=
           ENNReal.ofReal (∑ i ∈ Finset.range (n + 1),
             (n.choose i : ℝ) * a ^ (n - i) * b ^ i * V i)) ∧
       ∀ i, 1 ≤ i → i + 1 ≤ n → V (i - 1) * V (i + 1) ≤ V i ^ 2
-
-/-- A linear map takes Minkowski combinations to Minkowski combinations. -/
-theorem image_smul_add_smul {E E' : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup E']
-    [Module ℝ E'] (F : E →ₗ[ℝ] E') (a b : ℝ) (K L : Set E) :
-    F '' (a • K + b • L) = a • F '' K + b • F '' L := by
-  ext g
-  simp only [Set.mem_image, Set.mem_add, Set.mem_smul_set]
-  constructor
-  · rintro ⟨_, ⟨_, ⟨k, hk, rfl⟩, _, ⟨l, hl, rfl⟩, rfl⟩, rfl⟩
-    exact ⟨_, ⟨F k, ⟨k, hk, rfl⟩, rfl⟩, _, ⟨F l, ⟨l, hl, rfl⟩, rfl⟩, by simp⟩
-  · rintro ⟨_, ⟨_, ⟨k, hk, rfl⟩, rfl⟩, _, ⟨_, ⟨l, hl, rfl⟩, rfl⟩, rfl⟩
-    exact ⟨a • k + b • l, ⟨a • k, ⟨k, hk, rfl⟩, b • l, ⟨l, hl, rfl⟩, rfl⟩, by simp⟩
-
-/-- `AlexandrovFenchelTwoBodies` for convex bodies in `ι → ℝ`, `ι` a finite type with `n ≥ 1`
-elements: transport along the linear, volume-preserving bijection `(ι → ℝ) ≃ (Fin n → ℝ)`. -/
-theorem AlexandrovFenchelTwoBodies.of_fintype (hAF : AlexandrovFenchelTwoBodies) {ι : Type*}
-    [Fintype ι] (hι : 1 ≤ Fintype.card ι) {K L : Set (ι → ℝ)} (hK : IsConvexBody K)
-    (hL : IsConvexBody L) :
-    ∃ V : ℕ → ℝ,
-      (∀ a b : ℝ, 0 < a → 0 < b →
-        volume (a • K + b • L) =
-          ENNReal.ofReal (∑ i ∈ Finset.range (Fintype.card ι + 1),
-            ((Fintype.card ι).choose i : ℝ) * a ^ (Fintype.card ι - i) * b ^ i * V i)) ∧
-      ∀ i, 1 ≤ i → i + 1 ≤ Fintype.card ι → V (i - 1) * V (i + 1) ≤ V i ^ 2 := by
-  classical
-  let e : Fin (Fintype.card ι) ≃ ι := (Fintype.equivFin ι).symm
-  let F : (ι → ℝ) ≃ₗ[ℝ] (Fin (Fintype.card ι) → ℝ) := LinearEquiv.funCongrLeft ℝ ℝ e
-  let φ : (ι → ℝ) ≃ᵐ (Fin (Fintype.card ι) → ℝ) :=
-    MeasurableEquiv.piCongrLeft (fun _ => ℝ) e.symm
-  have hφF : ∀ g, φ g = F g := by
-    intro g
-    funext i
-    simp [φ, F, MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply,
-      LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
-  have hφ : MeasurePreserving φ volume volume :=
-    volume_measurePreserving_piCongrLeft (fun _ => ℝ) e.symm
-  have hvol : ∀ X : Set (ι → ℝ), volume (F '' X) = volume X := by
-    intro X
-    have hX : F '' X = φ '' X := Set.image_congr fun g _ => (hφF g).symm
-    rw [hX, MeasurableEquiv.image_eq_preimage_symm, hφ.symm.measure_preimage_equiv]
-  have hbody : ∀ X : Set (ι → ℝ), IsConvexBody X → IsConvexBody (F '' X) := by
-    rintro X ⟨hne, hc, hcv⟩
-    exact ⟨hne.image _,
-      hc.image (LinearMap.continuous_of_finiteDimensional F.toLinearMap),
-      hcv.linear_image F.toLinearMap⟩
-  obtain ⟨V, hV, hLC⟩ := hAF _ hι (F '' K) (F '' L) (hbody K hK) (hbody L hL)
-  refine ⟨V, fun a b ha hb => ?_, hLC⟩
-  rw [← hV a b ha hb, ← hvol (a • K + b • L)]
-  exact congrArg volume (image_smul_add_smul F.toLinearMap a b K L)
 
 end PosetSharedMiddle

@@ -55,15 +55,19 @@ for their sequences, (2.6), and so is `KahnLinial`:
 
 `KSLogConcave` is a published theorem, proved in [KS84] by the Alexandrov–Fenchel
 inequality. That proof is formalized here as [vHYZ, §3.1] recalls it
-(`ksLogConcave_of_alexandrovFenchel`, `KahnSaks.lean`; [KS84] itself was not consulted), from:
+(`ksLogConcave_of_alexandrovFenchelStronglyIsomorphic`, `KahnSaks.lean`; [KS84] itself was not
+consulted), from:
 
-* `AlexandrovFenchelTwoBodies` (`AlexandrovFenchel.lean`) — Minkowski's theorem on mixed
-  volumes and the Alexandrov–Fenchel inequality, for two convex bodies, as [CP22, Thms. 6.1,
-  6.2] state them. Neither is in Mathlib.
+* `AlexandrovFenchelStronglyIsomorphic` (`StronglyIsomorphic.lean`) — the Alexandrov–Fenchel
+  inequality for two strongly isomorphic polytopes with nonempty interior ([CP22, Thm. 6.2]
+  for such polytopes). It is not in Mathlib. It follows from `AlexandrovFenchelTwoBodies`
+  (`AlexandrovFenchel.lean`), Minkowski's theorem on mixed volumes and the Alexandrov–Fenchel
+  inequality, for two convex bodies, as [CP22, Thms. 6.1, 6.2] state them
+  (`alexandrovFenchelStronglyIsomorphic_of_twoBodies`).
 
-This is the one remaining hypothesis (`headline_of_alexandrovFenchel`, `Main.lean`). [KL91]
-proves Lemma 2.1 by the Brunn–Minkowski inequality; the proof of `KahnLinial` here does not
-follow it, and [KL91] was not consulted.
+This is the one remaining hypothesis (`headline_of_alexandrovFenchelStronglyIsomorphic`,
+`Main.lean`). [KL91] proves Lemma 2.1 by the Brunn–Minkowski inequality; the proof of
+`KahnLinial` here does not follow it, and [KL91] was not consulted.
 
 ## ACPP's own results, stated exactly
 
@@ -250,8 +254,9 @@ Saks: "Kahn and Saks also derive in [7] the following nonlinear inequality" ([7]
 `L.1` from `0`; differences agree. It is a hypothesis of `bftCaseB_of_logConcave`
 (`CaseB.lean`), `ksPacking_of_logConcave` (`Packing.lean`) and `kahnLinial_of_logConcave`
 (`KahnLinial.lean`), which prove `BFTCaseB`, `KSPacking` and `KahnLinial` from it. It is
-proved here from `AlexandrovFenchelTwoBodies` (`ksLogConcave_of_alexandrovFenchel`,
-`KahnSaks.lean`). -/
+proved here from `AlexandrovFenchelStronglyIsomorphic`
+(`ksLogConcave_of_alexandrovFenchelStronglyIsomorphic`, `KahnSaks.lean`), and so from
+`AlexandrovFenchelTwoBodies` (`ksLogConcave_of_alexandrovFenchel`). -/
 def KSLogConcave : Prop :=
   ∀ (β : Type) [PartialOrder β] [Fintype β] (x y : β), Incomp x y → ∀ i : ℕ, 1 ≤ i →
     (prob fun L : LinExt β => (L.1 y : ℕ) = L.1 x + i) *
