@@ -65,9 +65,10 @@ With `V_i = V(K[n - i], L[i])` (`AlexandrovFenchel.lean`), `V_0 V_2 ≤ V_1²` i
 to Minkowski combinations of `K` and `L`; in place of the difference of the quadratics (6.13)
 and (6.14), it compares the low-order coefficients of the volume polynomial with those of powers
 of linear functions, which works for every `n ≥ 2`. `mul_le_sq_of_le_three` is the case of two
-bodies of the first sentence quoted from [SvH19], for bodies with nonempty interior. The mixed
-volumes are not defined in Lean: as in `AlexandrovFenchelStronglyIsomorphic`, `V` is any sequence
-whose polynomial is the volume of `aK + bL`.
+bodies of the first sentence quoted from [SvH19], for bodies with nonempty interior. As in
+`AlexandrovFenchelStronglyIsomorphic`, `V` is any sequence whose polynomial is the volume of
+`aK + bL`. `MixedVolume.lean` defines the mixed volumes of two polytopes and identifies such a
+sequence with them.
 -/
 
 namespace PosetSharedMiddle
