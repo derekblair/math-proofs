@@ -1,12 +1,15 @@
-// research/eg-diameter-four-hubs/two-degree-four/lean-certificate/certgen.cpp -- refutation
-// certificates for the kernel-checked completion checker of
-// lean/MathProofs/ErdosGyarfas/DiameterFour/Completion.lean (PR #140), written as the modules
-// lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/Chart*/{Rows*,All}.lean.
+// research/eg-diameter-four-hubs/lean-certificate/certgen.cpp -- refutation certificates for the
+// kernel-checked completion checker of lean/MathProofs/ErdosGyarfas/DiameterFour/Completion.lean
+// (PR #140), written as the modules
+//     lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44/Chart*/{Rows*,All}.lean  and
+//     lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub44/Chart*/{Rows*,All}.lean.
 //
 // A chart fixes the edges near a root (E) and the vertices whose neighbourhood is complete
-// (closed). For each row (a set of degree exceptions, e.g. the two hub labels) this program
-// searches for a refutation of the chart's initial state
-//     P = edgesMask E,  A = {hub pair},  S = closed vertices
+// (closed). For each row (a set of degree exceptions: the two hub labels of degree four, or the
+// label and the degree of a single hub) this program searches for a refutation of the chart's
+// initial state
+//     P = edgesMask E,  A = {the pair p q of the two hubs, or p p for a single hub p},
+//     S = closed vertices
 // under the rules of `Completion.check`:
 //   split i j Y N   -- ij is an edge (Y) or not (N)
 //   sat u l C       -- l lists deg(u) distinct P-neighbours of u
@@ -22,8 +25,9 @@
 // Lean kernel checks them.
 //
 // Usage: certgen CHART OUTDIR [ROWS_PER_FILE] [PIECE_LIMIT] [VARIANTS]
-//   CHART is A, B1h, B1s, B2s or B2c (the charts of TwoDegreeFour44/Charts.lean); the committed
-//   modules are `certgen CHART OUTDIR 24 4000 32` (README.md in this folder).
+//   CHART is A, B1h, B1s, B2s or B2c (the charts of TwoDegreeFour44/Charts.lean) or S44-AB,
+//   S44-AC, S44-Cs, S44-Cn or S44-F (the charts of SingleHub44/Charts.lean); the committed modules
+//   are `certgen CHART OUTDIR 24 4000 32` (README.md in this folder).
 #include <bits/stdc++.h>
 using namespace std;
 typedef uint64_t U;
@@ -40,7 +44,21 @@ struct Chart {
   vector<pair<int, int>> E;         // known edges
   vector<int> closed;               // vertices with complete neighbourhoods
   vector<vector<pair<int, int>>> rows;  // degree exceptions per row
+  bool singleHub = false;           // rows {(p, D)}: one hub p of degree D, initial non-edge p p
 };
+
+// The initial non-edge of a row: the two hubs, or the pair p p of a single hub p (a vertex is not
+// its own neighbour, so this pair says nothing; `Completion.init` takes a pair).
+pair<int, int> nonEdge(const Chart& c, const vector<pair<int, int>>& ex) {
+  if (c.singleHub) return {ex[0].first, ex[0].first};
+  return {ex[0].first, ex[1].first};
+}
+// The Lean name of a row: r_p_q for two hubs, r_p_D for a single hub p of degree D.
+string rowName(const Chart& c, const vector<pair<int, int>>& ex) {
+  string rn = "r";
+  for (auto [u, dg] : ex) { rn += "_" + to_string(u); if (c.singleHub) rn += "_" + to_string(dg); }
+  return rn;
+}
 
 Chart chartT44a() {
   Chart c; c.name = "A"; c.n = 44;
@@ -89,7 +107,50 @@ Chart chartTree(const string& name, const vector<pair<int, int>>& hor, const vec
   c.rows = rows;
   return c;
 }
+// The order-44 charts of a single hub (single-hub/44.cpp, `init`): the tree below the far root 0
+// (far neighbours 1, 2; third neighbour 3), the edge inside layer three of the charts AB (10 14),
+// AC (10 18), Cs (18 19) and Cn (18 20), and the rim slots in the order of their layer-three
+// parents. Chart F has no edge inside layer three and two folds: the two slots of 18 are reused as
+// the first slots of 20 and 21. The rows put the hub at a rim label of branch C (below 18-21,
+// owner 2 in 44.cpp) with an odd degree 5, 7, ..., 21.
+Chart chartS44(const string& name) {
+  int type = name == "Cn" ? 0 : name == "AB" ? 1 : name == "AC" ? 2 : name == "F" ? 3 : name == "Cs" ? 4 : -1;
+  if (type < 0) { fprintf(stderr, "unknown chart\n"); exit(2); }
+  Chart c; c.name = "S44-" + name; c.n = 44; c.singleHub = true;
+  c.module = "MathProofs.ErdosGyarfas.DiameterFour.SingleHub44.Chart" + name;
+  c.ns = c.module;
+  c.data = "MathProofs.ErdosGyarfas.DiameterFour.SingleHub44.Charts";
+  vector<int> deg(44, 0);
+  auto add = [&](int a, int b) { c.E.push_back({a, b}); deg[a]++; deg[b]++; };
+  for (int i = 1; i <= 3; i++) add(0, i);
+  for (int i = 4; i <= 9; i++) add(1 + (i - 4) / 2, i);
+  for (int i = 10; i <= 21; i++) add(4 + (i - 10) / 2, i);
+  if (type == 0) add(18, 20);
+  if (type == 4) add(18, 19);
+  if (type == 1) add(10, 14);
+  if (type == 2) add(10, 18);
+  int fresh = 22, merges[2] = {-1, -1};
+  vector<int> owner(44, -1);
+  for (int i = 10; i <= 21; i++) {
+    int ns = 3 - deg[i];
+    for (int j = 0; j < ns; j++) {
+      if (type == 3 && j == 0 && (i == 20 || i == 21)) { assert(merges[i - 20] >= 22); add(i, merges[i - 20]); }
+      else {
+        if (type == 3 && i == 18) merges[j] = fresh;
+        owner[fresh] = (i - 10) / 4;
+        add(i, fresh++);
+      }
+    }
+  }
+  assert(fresh == 44);
+  for (int i = 0; i < 22; i++) c.closed.push_back(i);
+  for (int p = 22; p < 44; p++) if (owner[p] == 2)
+    for (int D = 5; D <= 21; D += 2) c.rows.push_back({{p, D}});
+  return c;
+}
+
 Chart chartByName(const string& nm) {
+  if (nm.rfind("S44-", 0) == 0) return chartS44(nm.substr(4));
   vector<int> ex(44, 0);
   if (nm == "B1h" || nm == "B1s") {
     ex[18] = 1;  // the hub of layer three
@@ -414,7 +475,7 @@ int main(int argc, char** argv) {
     char fn[512]; snprintf(fn, sizeof fn, "%s/Rows%02d.lean", outdir.c_str(), fileNo); fileNames.push_back(fn);
     FILE* f = fopen(fn, "w");
     fprintf(f, "import %s\n\n", C.data.c_str());
-    fprintf(f, "/-!\n# Certificates for `%s`, file %02d\n\nGenerated by\n`research/eg-diameter-four-hubs/two-degree-four/lean-certificate/certgen.cpp`;\ndo not edit by hand. The certificates are untrusted data: the kernel checks every row\nthrough `Completion.check_sound`.\n-/\n\n", C.ns.c_str(), fileNo);
+    fprintf(f, "/-!\n# Certificates for `%s`, file %02d\n\nGenerated by\n`research/eg-diameter-four-hubs/lean-certificate/certgen.cpp`;\ndo not edit by hand. The certificates are untrusted data: the kernel checks every row\nthrough `Completion.check_sound`.\n-/\n\n", C.ns.c_str(), fileNo);
     fprintf(f, "namespace %s\n\nopen MathProofs.ErdosGyarfas.DiameterFour.Completion\n\n", C.ns.c_str());
     fputs(file.c_str(), f);
     fprintf(f, "end %s\n", C.ns.c_str());
@@ -422,11 +483,11 @@ int main(int argc, char** argv) {
   };
   const char* only = getenv("ONLY");  // e.g. ONLY=24,30 to emit a single row
   for (auto& ex : C.rows) {
-    if (only) { string t; for (size_t k = 0; k < ex.size(); k++) { if (k) t += ","; t += to_string(ex[k].first); } if (t != only) continue; }
+    if (only) { string t; for (size_t k = 0; k < ex.size(); k++) { if (k) t += ","; t += to_string(ex[k].first); if (C.singleHub) t += "," + to_string(ex[k].second); } if (t != only) continue; }
     for (int i = 0; i < N; i++) delta[i] = 3;
     for (auto [u, dg] : ex) delta[u] = dg;
     State s = S0;
-    if (ex.size() == 2) addA(s, ex[0].first, ex[1].first);
+    { auto [a, b] = nonEdge(C, ex); addA(s, a, b); }
     pool.clear(); pieces.clear(); holeStates.clear();
     // solve the row as given and under `variants` random chart automorphisms; keep the smallest
     // certificate that replays
@@ -434,7 +495,7 @@ int main(int argc, char** argv) {
       for (int i = 0; i < N; i++) delta[i] = 3;
       for (auto [u, dg] : rex) delta[u] = dg;
       State r = S0;
-      if (rex.size() == 2) addA(r, rex[0].first, rex[1].first);
+      { auto [a, b] = nonEdge(C, rex); addA(r, a, b); }
       vector<pair<pair<int, int>, vector<int>>> us;
       for (auto& e : unsafe) if (!(r.A[e.first.first] & bit(e.first.second))) us.push_back(e);
       State rx = r; for (auto& e : us) addA(rx, e.first.first, e.first.second);
@@ -472,13 +533,14 @@ int main(int argc, char** argv) {
     for (size_t k = 0; k < pieces.size(); k++) if (!replay(pieces[k].first, pieces[k].second)) { fprintf(stderr, "piece replay failed\n"); return 1; }
     if (!replay(root, s)) { fprintf(stderr, "root replay failed\n"); return 1; }
     // name and emit
-    string rn = "r"; for (auto [u, dg] : ex) rn += "_" + to_string(u);
+    string rn = rowName(C, ex);
     string exs = "["; for (size_t k = 0; k < ex.size(); k++) { if (k) exs += ", "; exs += "(" + to_string(ex[k].first) + ", " + to_string(ex[k].second) + ")"; } exs += "]";
-    string args; for (auto [u, dg] : ex) args += " " + to_string(u);
+    auto [na, nb] = nonEdge(C, ex);
+    string args = " " + to_string(na) + " " + to_string(nb);
     for (size_t k = 0; k < pieces.size(); k++) {
       string t; emitTerm(t, pieces[k].first);
       file += "/-- Piece " + to_string(k) + " of row `" + rn + "`. -/\nnoncomputable def " + rn + "_c" + to_string(k) + " : Cert :=\n  " + t + "\n\n";
-      file += "theorem " + rn + "_p" + to_string(k) + " :\n    Refuted 44 " + exs + "\n      " + stateLit(pieces[k].second) + " :=\n";
+      file += "theorem " + rn + "_p" + to_string(k) + " :\n    Refuted " + to_string(N) + " " + exs + "\n      " + stateLit(pieces[k].second) + " :=\n";
       string rl = "[";
       // holes inside piece k refer to earlier pieces only (pieces are cut bottom-up)
       for (size_t j = 0; j < k; j++) { if (j) rl += ", "; rl += stateLit(pieces[j].second); }
@@ -492,7 +554,7 @@ int main(int argc, char** argv) {
     string rl = "["; for (size_t j = 0; j < pieces.size(); j++) { if (j) rl += ", "; rl += stateLit(pieces[j].second); } rl += "]";
     string hr = "refuted_nil";
     for (int j = (int)pieces.size() - 1; j >= 0; j--) hr = "(refuted_cons " + rn + "_p" + to_string(j) + " " + hr + ")";
-    file += "theorem " + rn + " : Refuted 44 " + exs + " (init 44 E cl" + args + ") :=\n";
+    file += "theorem " + rn + " : Refuted " + to_string(N) + " " + exs + " (init " + to_string(N) + " E cl" + args + ") :=\n";
     file += "  check_sound (R := " + rl + ") " + hr + " " + rn + "_c _ _ _ (by decide +kernel)\n\n";
     rowNames.push_back(rn);
     fprintf(stderr, "row %s: %d nodes, %zu pieces\n", rn.c_str(), total, pieces.size());
@@ -505,11 +567,27 @@ int main(int argc, char** argv) {
     FILE* f = fopen(fn, "w");
     fprintf(f, "import Mathlib.Tactic.IntervalCases\n");
     for (int k = 0; k < fileNo; k++) fprintf(f, "import %s.Rows%02d\n", C.module.c_str(), k);
-    fprintf(f, "\n/-!\n# All rows of `%s`\n\nGenerated by\n`research/eg-diameter-four-hubs/two-degree-four/lean-certificate/certgen.cpp`;\ndo not edit by hand. The rows of the chart, one for each placement of the hubs.\n-/\n\n", C.ns.c_str());
+    fprintf(f, "\n/-!\n# All rows of `%s`\n\nGenerated by\n`research/eg-diameter-four-hubs/lean-certificate/certgen.cpp`;\ndo not edit by hand. The rows of the chart, one for each %s.\n-/\n\n", C.ns.c_str(),
+            C.singleHub ? "placement and degree of the hub" : "placement of the hubs");
     fprintf(f, "namespace %s\n\nopen MathProofs.ErdosGyarfas.DiameterFour.Completion\n\n", C.ns.c_str());
     bool fixedFirst = true;
     for (auto& r : C.rows) if (r[0].first != C.rows[0][0].first) fixedFirst = false;
-    if (C.rows.size() == 1) {
+    if (C.singleHub) {
+      // the rows are all pairs (p, D) with lo <= p < N and D in the list `degrees` of the chart data
+      int lo = N; vector<int> degs;
+      for (auto& r : C.rows) { lo = min(lo, r[0].first); if (find(degs.begin(), degs.end(), r[0].second) == degs.end()) degs.push_back(r[0].second); }
+      assert(C.rows.size() == (size_t)(N - lo) * degs.size());
+      for (size_t k = 0; k < C.rows.size(); k++) assert(C.rows[k][0].first == lo + (int)(k / degs.size()) && C.rows[k][0].second == degs[k % degs.size()]);
+      fprintf(f, "/-- Every row of the chart is refuted: the hub at a label `p` from `%d`, with a degree `D` of\n`degrees`. -/\n", lo);
+      fprintf(f, "theorem refuted (p D : ℕ) (hp : %d ≤ p) (hp' : p < %d) (hD : D ∈ degrees) :\n"
+                 "    Refuted %d [(p, D)] (init %d E cl p p) := by\n", lo, N, N, N);
+      fprintf(f, "  simp only [degrees, List.mem_cons, List.mem_nil_iff, or_false] at hD\n  interval_cases p <;> rcases hD with");
+      for (size_t k = 0; k < degs.size(); k++) fprintf(f, "%s rfl", k ? " |" : "");
+      fprintf(f, "\n  exacts [");
+      for (size_t k = 0; k < C.rows.size(); k++)
+        fprintf(f, "%s%s", k == 0 ? "" : (k % 6 == 0 ? ",\n    " : ", "), rowName(C, C.rows[k]).c_str());
+      fprintf(f, "]\n");
+    } else if (C.rows.size() == 1) {
       auto& r = C.rows[0];
       fprintf(f, "/-- The row of the chart is refuted. -/\ntheorem refuted : Refuted %d [(%d, 4), (%d, 4)] (init %d E cl %d %d) :=\n  r_%d_%d\n",
               N, r[0].first, r[1].first, N, r[0].first, r[1].first, r[0].first, r[1].first);

@@ -1,20 +1,14 @@
+import MathProofs.ErdosGyarfas.DiameterFour.ChartTree
 import MathProofs.ErdosGyarfas.DiameterFour.Completion
 
 /-!
 # Order 44: the charts (`two-degree-four/N42-N44-PROOF.md`)
 
 Every chart is rooted at a W-root `x` with unique parents in layers two and three and no edge
-inside layers one and two, so its layers `0` to `3` form the same rooted tree:
-
-* `0` is the root `x`, and `1, 2, 3` are its neighbours;
-* `4, 5` are the children of `1`, `6, 7` those of `2` and `8, 9` those of `3`;
-* `10, 11` are the children of `4`, `12, 13` of `5`, `14, 15` of `6`, `16, 17` of `7`,
-  `18, 19` of `8` and `20, 21` of `9`.
-
-The vertices `0, …, 21` are closed: their neighbourhoods are the chart's. A chart adds the edges
-inside layer three and the rim (layer four), labelled `22, …, 43` by parent slots in the order of
-the parents. Each chart refutes its rows (the placements of the two hubs) in
-`TwoDegreeFour44.Chart*.All`:
+inside layers one and two, so its layers `0` to `3` form the tree of `ChartTree`, with the closed
+labels `0, …, 21`. A chart adds the edges inside layer three and the rim (layer four), labelled
+`22, …, 43` by parent slots in the order of the parents. Each chart refutes its rows (the
+placements of the two hubs) in `TwoDegreeFour44.Chart*.All`:
 
 * chart A (case (a), no hub at distance three from `x`): the edge `10 14`; both hubs on the rim;
 * charts B1h and B1s (case (b), one hub at distance three): the hub `18`, the edge `14 18` and one
@@ -25,19 +19,6 @@ the parents. Each chart refutes its rows (the placements of the two hubs) in
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour44
-
-/-- The closed vertices of every chart: layers `0` to `3`. -/
-def cl : List ℕ := List.range 22
-
-/-- The layer of a label: its distance from the root `0`. -/
-def chartLayer (i : ℕ) : ℕ :=
-  if i = 0 then 0 else if i < 4 then 1 else if i < 10 then 2 else if i < 22 then 3 else 4
-
-/-- The edges of the rooted tree of layers `0` to `3`. -/
-def tree : List (ℕ × ℕ) :=
-  [(0, 1), (0, 2), (0, 3), (1, 4), (1, 5), (2, 6), (2, 7), (3, 8), (3, 9),
-   (4, 10), (4, 11), (5, 12), (5, 13), (6, 14), (6, 15), (7, 16), (7, 17), (8, 18), (8, 19),
-   (9, 20), (9, 21)]
 
 namespace ChartA
 

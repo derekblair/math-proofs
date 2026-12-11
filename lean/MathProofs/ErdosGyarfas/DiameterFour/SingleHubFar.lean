@@ -8,19 +8,21 @@ four with one vertex `h` of degree `D > 3`, all other vertices cubic, and a vert
 four from `h`. If `G` has no `C₄` and no `C₈`, its order is at most `44`.
 
 This is the "saturation, without a search" part of `single-hub/PROOF.md`. Call a vertex at
-distance four from `h` *far*. Assume no `C₄` and no `C₈` and order `n ≥ 45`.
+distance four from `h` *far*. Assume no `C₄` and no `C₈` and order `n ≥ 43` (`Hyp`; steps 1 and
+2 serve the charts of orders `43` and `44` in `SingleHubCharts` too).
 
 1. `Hyp.far_identity`: at a far root `x` the hub is not within distance three, so the deficit
    count of `Deficit` reads `n + 7 horiz₁ + 3 horiz₂ + horiz₃ + 10 b₂ + 4 b₃ + b₄ = 46`. Hence
-   (`Hyp.far_tight`) no edge lies inside layers `1, 2, 3` of `x`, layers `2, 3` have unique
-   parents, and `b₄ = 46 - n ≤ 1`.
+   (`Hyp.far_tight`) no edge lies inside layers `1, 2` of `x`, layers `2, 3` have unique
+   parents and `horiz₃ + b₄ = 46 - n ≤ 3`; at order `n ≥ 45` (`Hyp.far_tight₄₅`) no edge lies
+   inside layer `3` either, and `b₄ = 46 - n ≤ 1`.
 2. `Hyp.far_parent_unique`: a far vertex has exactly one neighbour at distance three from `h`:
    two would close a `C₄`, a `C₆` through the far vertex (`no_hexagon`) or a `C₈`. So a far
    vertex `x` has two far neighbours `y ≠ z` (`Hyp.exists_far_nbrs`).
-3. `Hyp.no_far_rim_nbr` and `Hyp.degree_le_sum`: every neighbour of `h` is at distance three from
-   `x`, from `y` or from `z`. A neighbour `r` at distance four from all three would be cubic with
-   a parent towards `x`, a neighbour at distance three from `y` and one from `z`
-   (`exists_cone_nbr`, distinct by `eq_of_cone`), and `h`: four neighbours. So
+3. `Hyp.no_far_rim_nbr` and `Hyp.degree_le_sum` (order `n ≥ 45`): every neighbour of `h` is at
+   distance three from `x`, from `y` or from `z`. A neighbour `r` at distance four from all
+   three would be cubic with a parent towards `x`, a neighbour at distance three from `y` and one
+   from `z` (`exists_cone_nbr`, distinct by `eq_of_cone`), and `h`: four neighbours. So
    `D ≤ nbrAt x h 3 + nbrAt y h 3 + nbrAt z h 3`.
 4. **Order 46** (`Hyp.false_of_46`): `b₄ = 0` at every far root, so each term is at most one and
    `D ≤ 3`.
@@ -45,7 +47,7 @@ namespace SingleHubFar
 
 variable {V : Type u} {G : SimpleGraph V}
 
-/-- The hypotheses of `SingleHubGap` at orders at least `45`, with the negation of its
+/-- The hypotheses of `SingleHubGap` at orders at least `43`, with the negation of its
 conclusion. -/
 structure Hyp (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (h : V) : Prop where
   diam : DiamLE G 4
@@ -53,7 +55,7 @@ structure Hyp (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (h : V) : Pro
   cubic : ∀ v, v ≠ h → G.degree v = 3
   no4 : ¬HasCycleOfLength G 4
   no8 : ¬HasCycleOfLength G 8
-  big : 45 ≤ Fintype.card V
+  big : 43 ≤ Fintype.card V
 
 variable [Fintype V] [DecidableRel G.Adj] {h : V}
 
@@ -81,19 +83,33 @@ theorem far_identity {x : V} (hx : G.dist h x = 4) :
       rw [H.cubic u (H.ne_of_far hx (by rw [mem_layer.mp hu])), Nat.sub_self]
   omega
 
-/-- At a far root the deficits other than `b₄` vanish, and `b₄ = 46 - n ≤ 1`. -/
+/-- At a far root the deficits other than `horiz₃` and `b₄` vanish, and
+`horiz₃ + b₄ = 46 - n ≤ 3`. -/
 theorem far_tight {x : V} (hx : G.dist h x = 4) :
-    horiz G x 1 = 0 ∧ horiz G x 2 = 0 ∧ horiz G x 3 = 0 ∧ surplus G x 2 = 0 ∧
-      surplus G x 3 = 0 ∧ Fintype.card V + surplus G x 4 = 46 := by
+    horiz G x 1 = 0 ∧ horiz G x 2 = 0 ∧ surplus G x 2 = 0 ∧ surplus G x 3 = 0 ∧
+      Fintype.card V + horiz G x 3 + surplus G x 4 = 46 := by
   have := H.far_identity hx
   have := H.big
+  have := horiz_ne_one (G := G) x 2
+  have h1 : horiz G x 1 = 0 := by omega
+  have b2 : surplus G x 2 = 0 := by omega
+  have b3 : surplus G x 3 = 0 := by omega
+  have h2 : horiz G x 2 = 0 := by omega
+  exact ⟨h1, h2, b2, b3, by omega⟩
+
+/-- At order `n ≥ 45` every deficit at a far root other than `b₄` vanishes, and
+`b₄ = 46 - n ≤ 1`. -/
+theorem far_tight₄₅ (hn : 45 ≤ Fintype.card V) {x : V} (hx : G.dist h x = 4) :
+    horiz G x 1 = 0 ∧ horiz G x 2 = 0 ∧ horiz G x 3 = 0 ∧ surplus G x 2 = 0 ∧
+      surplus G x 3 = 0 ∧ Fintype.card V + surplus G x 4 = 46 := by
+  obtain ⟨h1, h2, b2, b3, e⟩ := H.far_tight hx
   have := horiz_ne_one (G := G) x 3
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+  exact ⟨h1, h2, by omega, b2, b3, by omega⟩
 
 /-- **Step 2.** A far vertex has at most one neighbour at distance three from `h`. -/
 theorem far_parent_unique {x p q : V} (hx : G.dist h x = 4) (hxp : G.Adj x p)
     (hxq : G.Adj x q) (hp : G.dist h p = 3) (hq : G.dist h q = 3) : p = q := by
-  obtain ⟨h1, h2, -, b2, b3, -⟩ := H.far_tight hx
+  obtain ⟨h1, h2, b2, b3, -⟩ := H.far_tight hx
   by_contra hpq
   obtain ⟨p₁, hp₁, ep₁⟩ := exists_parent H.conn h (v := p) (by omega)
   obtain ⟨q₁, hq₁, eq₁⟩ := exists_parent H.conn h (v := q) (by omega)
@@ -136,10 +152,11 @@ theorem exists_far_nbrs {x : V} (hx : G.dist h x = 4) :
 
 /-- **Step 3.** At a far root `x` with far neighbours `y ≠ z`, no neighbour of `h` is at
 distance four from each of `x`, `y` and `z`. -/
-theorem no_far_rim_nbr {x y z r : V} (hx : G.dist h x = 4) (hy : G.dist h y = 4)
-    (hz : G.dist h z = 4) (hxy : G.Adj x y) (hxz : G.Adj x z) (hyz : y ≠ z) (hhr : G.Adj h r)
-    (hxr : G.dist x r = 4) (hyr : G.dist y r = 4) (hzr : G.dist z r = 4) : False := by
-  obtain ⟨h1, h2, h3, b2, b3, -⟩ := H.far_tight hx
+theorem no_far_rim_nbr (hn : 45 ≤ Fintype.card V) {x y z r : V} (hx : G.dist h x = 4)
+    (hy : G.dist h y = 4) (hz : G.dist h z = 4) (hxy : G.Adj x y) (hxz : G.Adj x z) (hyz : y ≠ z)
+    (hhr : G.Adj h r) (hxr : G.dist x r = 4) (hyr : G.dist y r = 4) (hzr : G.dist z r = 4) :
+    False := by
+  obtain ⟨h1, h2, h3, b2, b3, -⟩ := H.far_tight₄₅ hn hx
   have dy : G.dist x y = 1 := SimpleGraph.dist_eq_one_iff_adj.mpr hxy
   have dz : G.dist x z = 1 := SimpleGraph.dist_eq_one_iff_adj.mpr hxz
   rw [SimpleGraph.dist_comm] at hx hy hz
@@ -153,8 +170,9 @@ theorem no_far_rim_nbr {x y z r : V} (hx : G.dist h x = 4) (hy : G.dist h y = 4)
     (by nodup_by first | neq_at (G.dist x) | neq_at (G.dist y) | neq_at (G.dist z))
 
 /-- Every neighbour of `h` is at distance three from `x`, `y` or `z`. -/
-theorem degree_le_sum {x y z : V} (hx : G.dist h x = 4) (hy : G.dist h y = 4)
-    (hz : G.dist h z = 4) (hxy : G.Adj x y) (hxz : G.Adj x z) (hyz : y ≠ z) :
+theorem degree_le_sum (hn : 45 ≤ Fintype.card V) {x y z : V} (hx : G.dist h x = 4)
+    (hy : G.dist h y = 4) (hz : G.dist h z = 4) (hxy : G.Adj x y) (hxz : G.Adj x z)
+    (hyz : y ≠ z) :
     G.degree h ≤ nbrAt G x h 3 + nbrAt G y h 3 + nbrAt G z h 3 := by
   classical
   have dy : G.dist x y = 1 := SimpleGraph.dist_eq_one_iff_adj.mpr hxy
@@ -177,7 +195,7 @@ theorem degree_le_sum {x y z : V} (hx : G.dist h x = 4) (hy : G.dist h y = 4)
     · exact Or.inl (Or.inr ⟨ey, hr⟩)
     by_cases ez : G.dist z r = 3
     · exact Or.inr ⟨ez, hr⟩
-    exact absurd (H.no_far_rim_nbr hx hy hz hxy hxz hyz hr (by omega) (by omega) (by omega))
+    exact absurd (H.no_far_rim_nbr hn hx hy hz hxy hxz hyz hr (by omega) (by omega) (by omega))
       not_false
   have := card_le_card hsub
   have u1 := card_union_le (((layer G x 3).filter (G.Adj h) ∪
@@ -190,7 +208,7 @@ theorem degree_le_sum {x y z : V} (hx : G.dist h x = 4) (hy : G.dist h y = 4)
 /-- At a far root `w`, the hub has at most `b₄(w) + 1` neighbours at distance three from `w`. -/
 theorem nbrAt_hub_le {w : V} (hw : G.dist h w = 4) :
     Fintype.card V + nbrAt G w h 3 ≤ 47 := by
-  have := (H.far_tight hw).2.2.2.2.2
+  have := (H.far_tight hw).2.2.2.2
   have hwh : G.dist w h = 4 := by rw [SimpleGraph.dist_comm]; exact hw
   have := nbrAt_le_surplus_add_one (G := G) (x := w) (i := 3) (j := 4) rfl hwh
   omega
@@ -198,7 +216,7 @@ theorem nbrAt_hub_le {w : V} (hw : G.dist h w = 4) :
 /-- **Step 4: order 46.** -/
 theorem false_of_46 (hn : Fintype.card V = 46) {x : V} (hx : G.dist h x = 4) : False := by
   obtain ⟨y, z, hyz, hxy, hxz, hy, hz⟩ := H.exists_far_nbrs hx
-  have := H.degree_le_sum hx hy hz hxy hxz hyz
+  have := H.degree_le_sum (by omega) hx hy hz hxy hxz hyz
   have := H.nbrAt_hub_le hx
   have := H.nbrAt_hub_le hy
   have := H.nbrAt_hub_le hz
@@ -210,8 +228,8 @@ far neighbour `w` of `x`. -/
 theorem dist_nbr_eq_four {x w r p q : V} (hx : G.dist h x = 4) (hw : G.dist h w = 4)
     (hxw : G.Adj x w) (hxr : G.dist x r = 4) (hp : G.dist x p = 3) (hq : G.dist x q = 3)
     (hpr : G.Adj r p) (hqr : G.Adj r q) (hpq : p ≠ q) : G.dist w r = 4 := by
-  obtain ⟨-, -, -, b2, b3, -⟩ := H.far_tight hx
-  obtain ⟨wh1, wh2, -, wb2, wb3, -⟩ := H.far_tight hw
+  obtain ⟨-, -, b2, b3, -⟩ := H.far_tight hx
+  obtain ⟨wh1, wh2, wb2, wb3, -⟩ := H.far_tight hw
   have dw : G.dist x w = 1 := SimpleGraph.dist_eq_one_iff_adj.mpr hxw
   have tw := dist_le_dist_add H.conn x w r
   have := H.diam.2 w r
@@ -245,7 +263,7 @@ theorem dist_nbr_eq_four {x w r p q : V} (hx : G.dist h x = 4) (hw : G.dist h w 
 root. -/
 theorem two_le_nbrAt_hub (hn : Fintype.card V = 45) {x : V} (hx : G.dist h x = 4) :
     2 ≤ nbrAt G x h 3 := by
-  obtain ⟨h1, h2, h3, b2, b3, b4⟩ := H.far_tight hx
+  obtain ⟨h1, h2, h3, b2, b3, b4⟩ := H.far_tight₄₅ (by omega) hx
   obtain ⟨r, hr, hr2⟩ := exists_two_le_nbrAt (G := G) (x := x) (i := 3) (j := 4) rfl (by omega)
   by_cases hrh : r = h
   · rw [← hrh]; exact hr2
@@ -268,7 +286,7 @@ theorem two_le_nbrAt_hub (hn : Fintype.card V = 45) {x : V} (hx : G.dist h x = 4
 three from `h` with two neighbours at distance two from `h`. -/
 theorem exists_fork (hn : Fintype.card V = 45) {x : V} (hx : G.dist h x = 4) :
     ∃ p, G.Adj x p ∧ G.dist h p = 3 ∧ 2 ≤ nbrAt G h p 2 := by
-  obtain ⟨-, -, -, b2, -, -⟩ := H.far_tight hx
+  obtain ⟨-, -, b2, -, -⟩ := H.far_tight hx
   have hxh : G.dist x h = 4 := by rw [SimpleGraph.dist_comm]; exact hx
   obtain ⟨q₁, q₂, hq, eq₁, eq₂, hq₁, hq₂⟩ := exists_two_nbrAt (H.two_le_nbrAt_hub hn hx)
   obtain ⟨b₁, hb₁, eb₁⟩ := exists_parent H.conn x (v := q₁) (by omega)
@@ -304,7 +322,7 @@ theorem false_of_45 (hn : Fintype.card V = 45) {x : V} (hx : G.dist h x = 4) : F
   classical
   -- the hub has degree at most six
   obtain ⟨y, z, hyz, hxy, hxz, hy, hz⟩ := H.exists_far_nbrs hx
-  have hd := H.degree_le_sum hx hy hz hxy hxz hyz
+  have hd := H.degree_le_sum (by omega) hx hy hz hxy hxz hyz
   have := H.nbrAt_hub_le hx
   have := H.nbrAt_hub_le hy
   have := H.nbrAt_hub_le hz

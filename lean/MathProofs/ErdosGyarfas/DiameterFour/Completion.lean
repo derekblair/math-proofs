@@ -803,6 +803,15 @@ theorem degOf_nil (u : ℕ) : degOf [] u = 3 := rfl
 theorem degOf_cons (e : ℕ × ℕ) (ex : List (ℕ × ℕ)) (u : ℕ) :
     degOf (e :: ex) u = cond (Nat.beq u e.1) e.2 (degOf ex u) := rfl
 
+/-- The degrees of a chart with one hub `p` of degree `D`. -/
+theorem degOf_one (p D u : ℕ) : degOf [(p, D)] u = if u = p then D else 3 := by
+  rw [degOf_cons, degOf_nil]
+  cases h1 : Nat.beq u p
+  · rw [beq_false_iff] at h1
+    simp [h1]
+  · rw [Nat.beq_eq] at h1
+    simp [h1]
+
 /-- The degrees of a chart with two hubs `p, q` of degree four. -/
 theorem degOf_two (p q u : ℕ) : degOf [(p, 4), (q, 4)] u = if u = p ∨ u = q then 4 else 3 := by
   rw [degOf_cons, degOf_cons, degOf_nil]
