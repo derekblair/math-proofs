@@ -47,6 +47,9 @@ Umbrella module for the Lean formalization of PR #138
   (`N10 = N01 = n + k - 1`, `N00 = n + 1`, two members besides the staircase containing `x` and
   `y`) with the local caps: averaging with the caps shows that some cross union is large, and,
   for `k = 3, 4` and `n ≥ 13`, that not only one is (`TwoZero.two_large`).
+* `FranklHeightSix.Band.NestedGap.Scalar`, `FranklHeightSix.Band.NestedGap`: nested extra members
+  with a gap of at least five are impossible (`TwoZero.nested_gap_five_absurd`), so every pair is
+  incomparable or has gap at most four (`TwoZero.nestedGapSmall`).
 * `FranklHeightSix.ThirdBand.Scalar`, `FranklHeightSix.ThirdBand`: the third band (`k = 1`),
   `|F| ≥ 4n + 4`.
 * `FranklHeightSix.FourthBand.Scalar`, `FranklHeightSix.FourthBand`: the fourth band (`k = 2`),
@@ -67,5 +70,7 @@ Umbrella module for the Lean formalization of PR #138
   (with `VaughanThree`, to `BandRest 3` and `BandRest 4`), `headline_of_atMostOneExtra` (with
   `VaughanThree`, to `AtMostOneExtra 3` and `AtMostOneExtra 4`, the case `(2, 0)`) and
   `headline_of_twoLargeCrossRest` (with `VaughanThree`, to `TwoLargeCrossRest 3` and
-  `TwoLargeCrossRest 4`, the case `(2, 0)` with two large cross unions).
+  `TwoLargeCrossRest 4`, the case `(2, 0)` with two large cross unions), and
+  `headline_of_residualLargeCrossRest` (to `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest
+  4`, the incomparable and small-gap configurations left after `TwoZero.nestedGapSmall`).
 -/

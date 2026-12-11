@@ -35,8 +35,9 @@ trimmed fibre size and `e(z) = [z ∉ E] + [z ∉ E']`. A *cross union* is a uni
   Otherwise one of the chains `E ⊂ C_a ⊂ C_z ⊂ U` (`LargeCross.split`) and `E ⊂ E' ⊂ C_a ⊂ U`
   (`TwoZero.heightLE_of_subset`) gives `u + v + b ≤ n` and `d ≤ 1`.
 
-So two distinct cross unions are large (`TwoZero.two_large`), and these are `E` and `E'`. That case
-is not formalized here.
+So two distinct cross unions are large (`TwoZero.two_large`), and these are `E` and `E'`. Nested
+gaps of at least five are excluded in `Band/NestedGap.lean`; incomparable pairs and nested gaps of
+at most four are not formalized here.
 -/
 
 namespace FranklHeightSix

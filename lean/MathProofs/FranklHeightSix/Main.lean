@@ -1,4 +1,5 @@
 import MathProofs.FranklHeightSix.LastBands
+import MathProofs.FranklHeightSix.Band.NestedGap
 
 /-!
 # Main results for PR #138
@@ -33,17 +34,23 @@ points has `|F| ≥ 4n + 10`. Writing `|F| = 2t`, it excludes six size bands abo
   `VaughanThree`, `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4`. In the case `(2, 0)` the
   configurations with at most one large cross union are proved impossible
   (`CriticalPair.two_large_crosses`), so `AtMostOneExtra k` is equivalent to
-  `TwoLargeCrossRest k`, the configurations with two (`atMostOneExtra_iff_twoLargeCrossRest`).
+  `TwoLargeCrossRest k`, the configurations with two (`atMostOneExtra_iff_twoLargeCrossRest`);
+* `headline_of_residualLargeCrossRest`: the same headline follows from the smaller hypotheses
+  `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4`. Nested gaps of at least five are
+  excluded (`TwoZero.nested_gap_five_absurd`), so every remaining pair is incomparable or has
+  nested gap at most four (`TwoZero.nestedGapSmall`).
 
-`TwoLargeCrossRest 3` and `TwoLargeCrossRest 4` are the exact remaining gap, beside the three cited
-theorems. They are stated for the critical pairs of the proof (`CriticalPair`): `x` critical and
-`y` in more than half of the members avoiding `x`. A *cross union* is the union of a member
-containing `x` but not `y` and a member containing `y` but not `x`, and it is *large* if it
-leaves at least three points uncovered. `TwoLargeCrossRest k` asks that a critical pair with two
-distinct large cross unions have at most `n` members containing both `x` and `y`. The PR argues
-this case on paper (`s4/INCOMPARABLE.md`, `ASYMPTOTIC.md`, `FINITE-METHOD.md`, `NESTED-BOTH.md`;
-`s5/S5-INCOMPARABLE.md`, `S5-NESTED-AND-ONE.md`), with exact C++ censuses as further inputs. None
-of that is formalized here. `TwoLargeCrossRest k` asks no more than `AtMostOneExtra k`
+`ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4` are the exact remaining gap, beside the
+three cited theorems. They are stated for the critical pairs of the proof (`CriticalPair`): `x`
+critical and `y` in more than half of the members avoiding `x`. A *cross union* is the union of a
+member containing `x` but not `y` and a member containing `y` but not `x`, and it is *large* if it
+leaves at least three points uncovered. The two extra members of a `TwoZero` pair are either
+incomparable or nested with gap at most four (`TwoZero.NestedGapSmall`). The PR argues these
+configurations on paper (`s4/INCOMPARABLE.md`, `ASYMPTOTIC.md`, `FINITE-METHOD.md`,
+`NESTED-BOTH.md`; `s5/S5-INCOMPARABLE.md`, `S5-NESTED-AND-ONE.md`), with exact C++ censuses as
+further inputs. Those arguments are not formalized here. The previous hypothesis
+`TwoLargeCrossRest k` is equivalent to the residual one
+(`twoLargeCrossRest_iff_residualLargeCrossRest`), and asks no more than `AtMostOneExtra k`
 (`twoLargeCrossRest_of_atMostOneExtra`), the third tranche's gap. That in turn asks no more than
 `BandRest k` (`atMostOneExtra_of_bandRest`), the second tranche's gap; `BandRest 4` asks less than
 `SixthBandRest` (`bandRest_four_of_sixthBandRest`). `bandRests_of_lastTwoBandsExcluded` shows these
@@ -240,16 +247,17 @@ theorem headline_of_atMostOneExtra (H5 : HeightFive) (VZ : FranklTwelve) (VT : V
   headline_of_bandRest H5 VZ VT (bandRest_of_atMostOneExtra VZ VT le_rfl (by norm_num) h5)
     (bandRest_of_atMostOneExtra VZ VT (by norm_num) le_rfl h6)
 
-/-- The case `(p, q) = (2, 0)` with two large cross unions, not formalized here. Take a critical
-pair of the band `|F| = 4n + 2k` with two distinct unions `X₁ ∪ Y₁ ≠ X₂ ∪ Y₂` (`Xᵢ ∈ F10`,
-`Yᵢ ∈ F01`), each leaving at least three points uncovered. Then it has `N11 ≤ n`. In the case
-`(2, 0)` these two unions are the two members besides the staircase that contain `x` and `y`
-(`TwoZero`). The dossier treats them as incomparable (`s4/INCOMPARABLE.md`, `ASYMPTOTIC.md`,
-`FINITE-METHOD.md`; `s5/S5-INCOMPARABLE.md`) or nested (`s4/ONE-LARGE-REALIZED.md`,
-`NESTED-BOTH.md`; `s5/S5-NESTED-AND-ONE.md`), with exact censuses. For `k = 3, 4` every critical
-pair has two large cross unions (`CriticalPair.two_large_crosses`), given the Vučković–Živković
-and Vaughan theorems; so `TwoLargeCrossRest k` is then equivalent to `AtMostOneExtra k`
-(`atMostOneExtra_iff_twoLargeCrossRest`). Without them it asks no more
+/-- The case `(p, q) = (2, 0)` with two large cross unions. Take a critical pair of the band
+`|F| = 4n + 2k` with two distinct unions `X₁ ∪ Y₁ ≠ X₂ ∪ Y₂` (`Xᵢ ∈ F10`, `Yᵢ ∈ F01`), each
+leaving at least three points uncovered. Then it has `N11 ≤ n`. In the case `(2, 0)` these two
+unions are the two members besides the staircase that contain `x` and `y` (`TwoZero`). Nested gaps
+of at least five are excluded (`TwoZero.nested_gap_five_absurd`); the dossier treats the remaining
+incomparable pairs (`s4/INCOMPARABLE.md`, `ASYMPTOTIC.md`, `FINITE-METHOD.md`;
+`s5/S5-INCOMPARABLE.md`) and small nested gaps (`s4/ONE-LARGE-REALIZED.md`, `NESTED-BOTH.md`;
+`s5/S5-NESTED-AND-ONE.md`), with exact censuses. Those are not formalized here. For `k = 3, 4`
+every critical pair has two large cross unions (`CriticalPair.two_large_crosses`), given the
+Vučković–Živković and Vaughan theorems; so `TwoLargeCrossRest k` is then equivalent to
+`AtMostOneExtra k` (`atMostOneExtra_iff_twoLargeCrossRest`). Without them it asks no more
 (`twoLargeCrossRest_of_atMostOneExtra`). -/
 def TwoLargeCrossRest (k : ℕ) : Prop :=
   ∀ F : Finset (Finset ℕ), IsMinimum 6 F → ∀ x y, CriticalPair F x y k →
@@ -289,6 +297,58 @@ theorem headline_of_twoLargeCrossRest (H5 : HeightFive) (VZ : FranklTwelve) (VT 
   headline_of_atMostOneExtra H5 VZ VT
     (atMostOneExtra_of_twoLargeCrossRest VZ VT le_rfl (by norm_num) h5)
     (atMostOneExtra_of_twoLargeCrossRest VZ VT (by norm_num) le_rfl h6)
+
+/-- The remaining case after `nestedGapSmall`: a `TwoZero` pair that is incomparable or has
+nested gap at most four. `TwoZero.nestedGapSmall` proves that every pair has this form after
+excluding nested gaps of at least five. -/
+def ResidualLargeCrossRest (k : ℕ) : Prop :=
+  ∀ F : Finset (Finset ℕ), IsMinimum 6 F → ∀ x y, CriticalPair F x y k →
+    ∀ E E', TwoZero F x y E E' k → TwoZero.NestedGapSmall E E' →
+      (F.filter (fun A => x ∈ A ∧ y ∈ A)).card ≤ (ground F).card
+
+/-- With the Vučković–Živković and Vaughan theorems, `TwoLargeCrossRest` implies the residual
+case, because every critical pair has two large cross unions. -/
+theorem residualLargeCrossRest_of_twoLargeCrossRest (VZ : FranklTwelve)
+    {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4) (h : TwoLargeCrossRest k) :
+    ResidualLargeCrossRest k := by
+  intro F hF x y hc E E' ht _
+  obtain ⟨X₁, hX₁, Y₁, hY₁, X₂, hX₂, Y₂, hY₂, hne, h1, h2⟩ :=
+    ht.two_large hF hk3 hk4 (hF.counterexample.thirteen_le_ground VZ)
+  exact h F hF x y hc X₁ hX₁ Y₁ hY₁ X₂ hX₂ Y₂ hY₂ hne h1 h2
+
+/-- The residual hypothesis implies `TwoLargeCrossRest`: `nestedGapSmall` supplies its side
+condition for every `TwoZero` pair. -/
+theorem twoLargeCrossRest_of_residualLargeCrossRest (VZ : FranklTwelve) (VT : VaughanThree)
+    {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4) (h : ResidualLargeCrossRest k) :
+    TwoLargeCrossRest k := by
+  intro F hF x y hc _ _ _ _ _ _ _ _ _ _ _
+  obtain ⟨E, E', ht⟩ := hc.exists_twoZero hF hk3 hk4
+    (hF.counterexample.thirteen_le_ground VZ) (hF.counterexample.card_triples_le_two VT)
+  exact h F hF x y hc E E' ht (ht.nestedGapSmall hF hk3 hk4
+    (hF.counterexample.thirteen_le_ground VZ))
+
+/-- The exact residual gap after the nested gap-five exclusion. -/
+theorem twoLargeCrossRest_iff_residualLargeCrossRest (VZ : FranklTwelve) (VT : VaughanThree)
+    {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4) :
+    TwoLargeCrossRest k ↔ ResidualLargeCrossRest k :=
+  ⟨residualLargeCrossRest_of_twoLargeCrossRest VZ hk3 hk4,
+    twoLargeCrossRest_of_residualLargeCrossRest VZ VT hk3 hk4⟩
+
+/-- The residual hypothesis gives `AtMostOneExtra` for `k = 3, 4`. -/
+theorem atMostOneExtra_of_residualLargeCrossRest (VZ : FranklTwelve) (VT : VaughanThree)
+    {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4) (h : ResidualLargeCrossRest k) :
+    AtMostOneExtra k :=
+  atMostOneExtra_of_twoLargeCrossRest VZ VT hk3 hk4
+    (twoLargeCrossRest_of_residualLargeCrossRest VZ VT hk3 hk4 h)
+
+/-- **The headline after the nested gap-five exclusion**: the residual incomparable and small-gap
+configurations, together with the three named published inputs, imply `Headline`. -/
+theorem headline_of_residualLargeCrossRest (H5 : HeightFive) (VZ : FranklTwelve)
+    (VT : VaughanThree) (h5 : ResidualLargeCrossRest 3) (h6 : ResidualLargeCrossRest 4) :
+    Headline :=
+  headline_of_twoLargeCrossRest H5 VZ VT
+    (twoLargeCrossRest_of_residualLargeCrossRest VZ VT le_rfl (by norm_num) h5)
+    (twoLargeCrossRest_of_residualLargeCrossRest VZ VT (by norm_num) le_rfl h6)
 
 /-- The remaining cases are implied by the gap after the fourth band: a critical pair of the band
 `k` has `|F| = 4n + 2k`, which `LastTwoBandsExcluded` rules out for `k = 3, 4`. -/
