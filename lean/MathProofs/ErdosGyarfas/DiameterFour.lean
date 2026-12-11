@@ -23,14 +23,23 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   (`false_of_sub_two`); mixed hubs at order `47` force a `C₈` (`false_of_mixed_47`).
 * `DiameterFour.TwoDegreeFour46`: two nonadjacent degree-four hubs at order `46` force a `C₄` or
   a `C₈` (`TwoDegreeFour46.false_of_46`).
+* `DiameterFour.Completion`: a checker for refutation certificates of chart completions, proved
+  sound (`Completion.check_sound`) and evaluated by the kernel (`decide +kernel`).
+* `DiameterFour.TwoDegreeFour44`: two nonadjacent degree-four hubs at order `44` force a `C₄` or
+  a `C₈` (`TwoDegreeFour44.false_of_44`), with the charts of `TwoDegreeFour44.Charts`, the
+  case analysis of `TwoDegreeFour44.Basic`, `TwoDegreeFour44.CaseA` and `TwoDegreeFour44.CaseB`,
+  and generated certificates in `TwoDegreeFour44.Chart*`.
 * `DiameterFour.Statements`: the three headline theorems, Ducoffe–Dumitru Theorem 5.1 (1) and
   (3) and their restrictions to the three profiles, the finite-order gap cases and their
-  residual (enumeration-only) parts, as propositions.
+  residual (enumeration-only) parts, as propositions, and `TwoDegreeFourResidualGap42`, the
+  order-42 part of `TwoDegreeFourResidualGap`.
 * `DiameterFour.Reduction`: each headline theorem from Theorem 5.1 (through its restrictions)
   and its gap proposition (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`,
   `mixedHubTheorem_of`, and the `_of_small` forms).
-* `DiameterFour.Residual`: the unconditional order bounds `44`, `44`, `45`, each gap
-  proposition from its residual part, and each headline theorem from Theorem 5.1 and the
-  residual part (`singleHubTheorem_of_residual`, `twoDegreeFourTheorem_of_residual`,
-  `mixedHubTheorem_of_residual`, and the `_of_small_residual` forms).
+* `DiameterFour.Residual`: the unconditional order bounds `44`, `42`, `45`, each gap
+  proposition from its residual part, `TwoDegreeFourResidualGap` from its order-42 part, and
+  each headline theorem from Theorem 5.1 and the residual part
+  (`singleHubTheorem_of_residual`, `twoDegreeFourTheorem_of_residual`,
+  `mixedHubTheorem_of_residual`, the `_of_small_residual` forms, and
+  `twoDegreeFourTheorem_of_residual42`, `twoDegreeFourTheorem_of_small_residual42`).
 -/
