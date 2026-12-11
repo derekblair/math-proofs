@@ -1,0 +1,7 @@
+# 192 inherited prefix orbits replayed at width 22
+
+The width-23 prefix certificates only prove that the listed residual pairs survived a retained-only test. The 192 selected keys are in different, previously open width-22 symmetry orbits and have identical current retained-key definitions. The inherited terminal prefix shards cover each paired atlas span without gaps. Exact raw totals sum to 5,722,031,662 retained pair records and 10,154 residual identities.
+
+Fresh literal and bitmap checks applied the **width-22** hidden completion to every listed residual. Both agree on 8,215,091 compatibility combinations and 254,499,885 classified records, with none unresolved. Together with the previous certificates, this covers 847 of 12,080 no-11 orbits, representing 2,102 of 27,300 keys. Counts are search records, not distinct full admissible arrays. The separate size-11 case and the full width-22 statement remain open; cutoff 64 is unchanged. This is not Lean verification.
+
+Archive SHA-256: `c7d8f7bcae36431d89c3b8d32b85f3608e7bcc473c47509d0f089e0638bf37db`. Extract alongside the previous pinned atlases, no-11 symmetry input archive, and first width-22 pilot sources. Run `sha256sum -c SOURCE.sha256` and `bash toku22-orbit-warm-combined/replay.sh`. The optional `CHECK_ORIGIN=1` mode checks each hashed inherited width-23 prefix shard and reconstructs the raw residual list using the original corpus. The frozen record and pinned-atlas audit passed from a fresh extraction.
