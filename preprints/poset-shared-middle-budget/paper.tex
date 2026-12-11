@@ -10,7 +10,7 @@
 \hypersetup{
   pdftitle={A Shared Middle-Anchor Budget for Linear Extensions of Posets of Bounded Range},
   pdfauthor={Derek Blair},
-  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, and of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality; conditional margin}
+  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality, and of the Kahn-Saks inequality from the Alexandrov-Fenchel inequality; conditional margin}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -59,15 +59,19 @@ of Aires, Chan, Pak and Panova, are formally verified in Lean~4 with Mathlib,
 using only the standard axioms. So is that argument itself, in a parametric
 form, together with its Appendix~A and the parts of the case analysis of
 Brightwell, Felsner and Trotter that it uses, including their cross product
-inequality (their Theorem~3.2) and Fishburn's inequality, except for one
-published theorem that these proofs cite: the log-concavity inequality of Kahn
-and Saks. From it we prove the packing lemma of Kahn and Saks, Theorem~4.2 of
-Brightwell, Felsner and Trotter, whose published proof is a sketch, and the
-bound of Kahn and Linial, by an argument on the distance sequences of a pair
-that uses no geometry. Substituted into the argument, our
+inequality (their Theorem~3.2) and Fishburn's inequality. The results that
+these proofs cite reduce to the log-concavity inequality of Kahn and Saks: from
+it we prove the packing lemma of Kahn and Saks, Theorem~4.2 of Brightwell,
+Felsner and Trotter, whose published proof is a sketch, and the bound of Kahn
+and Linial, by an argument on the distance sequences of a pair that uses no
+geometry. We also formalize the proof of Kahn and Saks, which derives their
+inequality from Minkowski's theorem on mixed volumes and the
+Alexandrov--Fenchel inequality through the volumes of slices of the order
+polytope. Substituted into the argument, our
 bounds give $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when
-$D\ge 4$. Lean proves this bound only \emph{conditionally}, from the Kahn--Saks
-inequality, which is not formalized. We do not claim a formal proof of the bound.
+$D\ge 4$. Lean proves this bound only \emph{conditionally}, from these two
+classical theorems for two convex bodies, which are not formalized. We do not
+claim a formal proof of the bound.
 We also observe that Lemma~2.2 of Brightwell, Felsner and Trotter is false as
 printed, and prove its comparison of heights for finitely supported sequences
 when two of its conditions are required in the stronger form in which they hold
@@ -139,6 +143,11 @@ lies in it.
 \item \textbf{Lemma~2.1 of~\cite{ACPP}} (Theorem~\ref{thm:kl}). The bound of
   Kahn and Linial~\cite{KL} also follows from the Kahn--Saks inequality. So the
   margin follows from this inequality alone (Corollary~\ref{cor:ksonly}).
+\item \textbf{The Kahn--Saks inequality} (Theorem~\ref{thm:ksaf}). It follows
+  from Minkowski's theorem on mixed volumes and the Alexandrov--Fenchel
+  inequality for two convex bodies, by the proof of Kahn and Saks~\cite{KS}.
+  So the margin follows from these two classical theorems
+  (Corollary~\ref{cor:af}).
 \end{itemize}
 
 \paragraph{What Lean proves.}
@@ -165,8 +174,12 @@ corrected form of~\cite[Lemma~2.2]{BFT} proved outright; so
 \lean{headline\_of\_kahnLinial\_logConcave} gives the margin from Lemma~2.1 and
 the Kahn--Saks inequality. The tenth proves Lemma~2.1 from the Kahn--Saks
 inequality, so \lean{headline\_of\_logConcave} gives the margin from the
-Kahn--Saks inequality alone. That inequality is a published theorem, but it is
-not formalized, so \lean{Headline}, the margin itself, is \emph{not} formally
+Kahn--Saks inequality alone. The eleventh proves the Kahn--Saks inequality
+from Minkowski's theorem and the Alexandrov--Fenchel inequality for two convex
+bodies (Definition~\ref{def:af}), so \lean{headline\_of\_alexandrovFenchel}
+gives the margin from these. They are classical theorems, but the version of
+Mathlib used here has neither mixed volumes nor the Alexandrov--Fenchel
+inequality, so \lean{Headline}, the margin itself, is \emph{not} formally
 proved. All proofs
 use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound};
 none uses \lean{sorry} or \lean{native\_decide}.
@@ -798,8 +811,8 @@ $a_i\,a_{i+2}\le a_{i+1}^2$ and $b_i\,b_{i+2}\le b_{i+1}^2$.
 \end{definition}
 
 This is~\cite[Theorem~2.4]{FT}, which attributes it to Kahn and
-Saks~\cite{KS}, who prove it with the Aleksandrov--Fenchel inequalities;
-\cite[(2.6)]{BFT} prints it for $i\ge2$ only. It is the only hypothesis of this
+Saks~\cite{KS}, who prove it with the Alexandrov--Fenchel inequality
+(Section~\ref{sec:af}); \cite[(2.6)]{BFT} prints it for $i\ge2$ only. It is the only hypothesis of this
 section. The other conditions of~\cite[Lemma~2.1]{BFT} are proved outright.
 
 \begin{lemma}[Lean \lean{prob\_succ\_eq\_prob\_succ}, \lean{pairSeq\_one\_pos},
@@ -1130,10 +1143,202 @@ Corollary~\ref{cor:ks} and Theorem~\ref{thm:kl}.
 Corollary~\ref{cor:ksonly} has one hypothesis where Corollary~\ref{cor:ks} has
 two. By Theorem~\ref{thm:kl} the two hypotheses are equivalent as statements;
 what is smaller is what remains unformalized, one published theorem instead of
-two. Kahn and Saks~\cite{KS} prove it with the Aleksandrov--Fenchel
-inequalities for mixed volumes, which the version of Mathlib used here does not
-contain. A formal
-proof of the Kahn--Saks inequality would give a formal proof of the margin.
+two. Kahn and Saks~\cite{KS} prove it with the Alexandrov--Fenchel inequality
+for mixed volumes; Section~\ref{sec:af} formalizes their proof.
+\end{remark}
+
+\section{The Kahn--Saks inequality from mixed volumes}\label{sec:af}
+
+This section proves the Kahn--Saks inequality (Definition~\ref{def:ks}) from
+two classical theorems of convex geometry, by the proof of Kahn and
+Saks~\cite{KS} as van Handel, Yan and Zeng recall it~\cite[\S3.1]{vHYZ}. We did
+not consult~\cite{KS}. For sets $A,B\subseteq\mathbb{R}^m$ and reals $a,b$
+write $aA+bB=\{au+bv:u\in A,\ v\in B\}$. A \emph{convex body} is a nonempty
+compact convex set~\cite[\S1.1]{SvH}, and $\mathrm{vol}$ is Lebesgue measure.
+
+\begin{definition}[Two convex bodies; Lean \lean{AlexandrovFenchelTwoBodies}]\label{def:af}
+For every $m\ge1$ and all convex bodies $K,L\subseteq\mathbb{R}^m$ there are
+reals $V_0,\dots,V_m$ such that
+\[
+  \mathrm{vol}(aK+bL)=\sum_{j=0}^{m}\binom{m}{j}a^{m-j}b^{j}\,V_j
+  \qquad\text{for all }a,b>0,
+\]
+and $V_{j-1}V_{j+1}\le V_j^2$ for $1\le j\le m-1$.
+\end{definition}
+
+This is the case of two bodies of Minkowski's theorem on mixed volumes and of
+the Alexandrov--Fenchel inequality, as Chan and Pak state
+them~\cite[Theorems~6.1 and~6.2]{CP}. Theorem~6.1 with $r=2$ gives the
+expansion with $V_j=V(K[m-j],L[j])$, the mixed volume in which $K$ appears
+$m-j$ times and $L$ appears $j$ times: mixed volumes are symmetric, and
+$\binom mj$ of the index tuples contain $L$ exactly $j$ times. Theorem~6.2 with
+$A=K$, $B=L$ and $K_1,\dots,K_{m-2}$ equal to $K[m-j-1],L[j-1]$ gives the
+inequalities. The nonnegativity of mixed volumes is not used and not assumed.
+The $V_j$ are determined by the volumes (Lemma~\ref{lem:bern} below, with
+$a=1-c$ and $b=c$), so they are these mixed volumes. The version of Mathlib
+used here has neither theorem, so Definition~\ref{def:af} is a hypothesis. Lean
+transfers it to $\mathbb{R}^Y$ for every finite set $Y$ with $|Y|=m\ge1$
+(\lean{AlexandrovFenchelTwoBodies.of\_fintype}): a bijection
+$Y\to\{1,\dots,m\}$ induces a linear isomorphism that preserves volume, convex
+bodies and Minkowski combinations.
+
+\paragraph{Slices of the order polytope.}
+Let $x\ne y$ be elements of $P$, and let $X'=X\setminus\{y\}$. The order
+polytope of $P$ is
+\[
+  O_P=\{t\in[0,1]^X: t(z)\le t(w)\text{ whenever }z<w\}.
+\]
+For $s\in\mathbb{R}^{X'}$ and $c\in\mathbb{R}$ let $s^c\in\mathbb{R}^X$ extend
+$s$ by $s^c(y)=s(x)+c$, and let
+\[
+  S_c=\{s\in\mathbb{R}^{X'}: s^c\in O_P\}.
+\]
+So $S_c$ records the slice $\{t\in O_P: t(y)-t(x)=c\}$ by its coordinates
+in~$X'$, and $S_0$ and $S_1$ are the polytopes $K$ and $L$
+of~\cite[Definition~3.1]{vHYZ} in these coordinates. (\cite{vHYZ} measures the
+slices by the Euclidean volume of the hyperplane $t(y)-t(x)=c$, which is
+$\sqrt2$ times the volume in these coordinates; a constant factor does not
+matter below.)
+
+\begin{lemma}[Lean \lean{isCompact\_orderSlice}, \lean{convex\_orderSlice},
+  \lean{zero\_mem\_orderSlice\_zero}, \lean{upperIndicator\_mem\_orderSlice\_one},
+  \lean{orderSlice\_minkowski}]\label{lem:slice}
+Each $S_c$ is compact and convex, and $0\in S_0$. If $y\not\le x$, then $S_1$
+is nonempty. For $0<c<1$,
+\[
+  (1-c)\,S_0+c\,S_1=S_c .
+\]
+\end{lemma}
+
+\begin{proof}
+The map $s\mapsto s^c$ is affine and continuous, and $O_P$ is closed and
+convex, so $S_c$ is closed and convex; it lies in $[0,1]^{X'}$, so it is
+compact. The zero vector lies in $S_0$. If $y\not\le x$, the indicator function
+of $\{z: y\le z\}$ is non-decreasing, vanishes at $x$ and equals $1$ at $y$, so
+its restriction to $X'$ lies in $S_1$. Since $(s,c)\mapsto s^c$ is affine,
+$(1-c)u^0+cv^1=((1-c)u+cv)^c$, so $(1-c)S_0+cS_1\subseteq S_c$ by the
+convexity of $O_P$. Conversely, let $s\in S_c$, $t=s^c$ and $\tau=t(x)$, and
+let $\varphi(r)=\max(0,\min(r-\tau,c))$. Both $\varphi(r)$ and $r-\varphi(r)$
+are non-decreasing in $r$, and for $r\in[0,1]$ they lie in $[0,c]$ and
+$[0,1-c]$, since $\tau+c=t(y)\le1$. At $r=t(x)$ and $r=t(y)$, $\varphi$ takes
+the values $0$ and $c$. So $v=(\varphi\circ t)/c$ and
+$u=(t-\varphi\circ t)/(1-c)$ lie in $O_P$, with $v(y)-v(x)=1$ and
+$u(y)-u(x)=0$, and $s$ is $1-c$ times the restriction of $u$ to $X'$ plus $c$
+times that of $v$.
+\end{proof}
+
+\begin{lemma}[Lean \lean{volume\_chainSet}]\label{lem:chainvol}
+Let $Y$ be a finite set with $m$ elements, $p\colon Y\to\mathbb{N}$ injective
+and $I\subseteq\mathbb{R}$ measurable. The set of $s\in I^Y$ with $s(z)<s(w)$
+whenever $p(z)<p(w)$ has volume $\mathrm{vol}(I)^m/m!$.
+\end{lemma}
+
+\begin{proof}
+For a bijection $\rho\colon Y\to\{1,\dots,m\}$ let $C_\rho$ be the set of
+$s\in I^Y$ with $s(z)<s(w)$ whenever $\rho(z)<\rho(w)$. A permutation of the
+coordinates maps $C_\rho$ onto $C_{\rho'}$ and preserves volume, so the $m!$
+sets $C_\rho$ have the same volume. They are disjoint, and they cover $I^Y$
+except for points with two equal coordinates, which lie in finitely many
+hyperplanes. The set of the lemma is $C_\rho$ for the $\rho$ that orders $Y$
+by~$p$.
+\end{proof}
+
+\begin{theorem}[cf.~{\cite[(2.14)]{KS}}, {\cite[Lemma~3.2]{vHYZ}}; Lean
+  \lean{volume\_orderSlice}]\label{thm:slicevol}
+Let $x\ne y$ and $0<c<1$, and let $a_k=\Prob[f(y)-f(x)=k]$. Then
+\[
+  \mathrm{vol}(S_c)=\ext(P)\sum_{k=1}^{n-1}\frac{c^{k-1}}{(k-1)!}\,
+  \frac{(1-c)^{n-k}}{(n-k)!}\,a_k .
+\]
+\end{theorem}
+
+\begin{proof}
+For a linear extension $L$ let the \emph{cell} $C_L$ be the set of
+$s\in\mathbb{R}^{X'}$ such that $s^c$ takes values in $[0,1]$ and
+$s^c(z)<s^c(w)$ whenever $L(z)<L(w)$. The cells lie in $S_c$ and are pairwise
+disjoint. If $s\in S_c$ and the coordinates of $s^c$ are distinct, ordering $X$
+by them gives a linear extension $L$ with $s\in C_L$. The other points of $S_c$
+satisfy $s(z)=s(w)$ or $s(w)=s(x)+c$ for some $z\ne w$ in $X'$, and form a
+null set. So $\mathrm{vol}(S_c)$ is the sum of the volumes of the cells.
+
+If $y$ precedes $x$ in $L$, then $C_L$ is empty, since
+$s^c(y)=s^c(x)+c>s^c(x)$. Let $L(y)-L(x)=k\ge1$, let $B$ be the set of the
+$k-1$ elements strictly between $x$ and $y$ in $L$, and let $R=X'\setminus B$,
+which has $n-k$ elements. For $\gamma\in\mathbb{R}$ let $D(\gamma)\in
+\mathbb{R}^{X'}$ be $\gamma$ on $B$, $c$ on the elements after $y$ and $0$
+elsewhere. The map $s\mapsto s-D(s(x))$ preserves volume: it fixes the
+coordinate $s(x)$ and translates the others by an amount that depends only on
+$s(x)$ (Lean \lean{measurePreserving\_shear}). It maps $C_L$ onto the set of
+$s$ whose restriction to $B$ increases strictly along $L$ with values in
+$(0,c)$ and whose restriction to $R$ increases strictly along $L$ with values
+in $[0,1-c]$ (\lean{sliceCell\_eq\_preimage}). By Lemma~\ref{lem:chainvol},
+applied to each block (\lean{volume\_subtype\_prod}),
+\[
+  \mathrm{vol}(C_L)=\frac{c^{k-1}}{(k-1)!}\,\frac{(1-c)^{n-k}}{(n-k)!} .
+\]
+Exactly $\ext(P)\,a_k$ linear extensions have $L(y)-L(x)=k$.
+\end{proof}
+
+\begin{lemma}[Lean \lean{bernstein\_coeff\_eq}]\label{lem:bern}
+If $\sum_{j=0}^m\binom mj(1-c)^{m-j}c^jV_j=\sum_{j=0}^m\binom mj(1-c)^{m-j}c^jW_j$
+for all $0<c<1$, then $V_j=W_j$ for all $j\le m$.
+\end{lemma}
+
+\begin{proof}
+Divide by $(1-c)^m$ and substitute $\mu=c/(1-c)$: the polynomial
+$\sum_j\binom mj(V_j-W_j)\mu^j$ vanishes at every $\mu>0$, so it is zero.
+\end{proof}
+
+\begin{theorem}[{\cite{KS}}; Lean \lean{ksLogConcave\_of\_alexandrovFenchel},
+  \lean{pairSeq\_mul\_le\_sq}]\label{thm:ksaf}
+Definition~\ref{def:af} implies the Kahn--Saks inequality
+(Definition~\ref{def:ks}).
+\end{theorem}
+
+\begin{proof}
+Let $x\inc y$ and $i\ge1$. The inequality for $b$ is the inequality for $a$ for
+the pair $(y,x)$, so it suffices to show $a_ia_{i+2}\le a_{i+1}^2$. If
+$i+2\ge n$, then $a_{i+2}=0$. Otherwise let $m=n-1$, so that $m\ge i+2$. By
+Lemma~\ref{lem:slice}, $S_0$ and $S_1$ are convex bodies in
+$\mathbb{R}^{X'}$, and Definition~\ref{def:af} gives reals
+$V_0,\dots,V_m$. For $0<c<1$, Lemma~\ref{lem:slice},
+Theorem~\ref{thm:slicevol}, $\binom mj/m!=1/(j!\,(m-j)!)$ and $a_n=0$ give
+\[
+  \sum_{j=0}^m\binom mj(1-c)^{m-j}c^jV_j=\mathrm{vol}\bigl((1-c)S_0+cS_1\bigr)
+  =\mathrm{vol}(S_c)=\sum_{j=0}^{m}\binom mj(1-c)^{m-j}c^j\,
+  \frac{\ext(P)\,a_{j+1}}{m!}.
+\]
+(In Lean volumes are extended non-negative reals; the right-hand side is
+positive since $a_1>0$ by Lemma~\ref{lem:seqcond}, so the two real sums agree.)
+By Lemma~\ref{lem:bern}, $V_j=\ext(P)\,a_{j+1}/m!$ for $j\le m$; in these
+coordinates this is~\cite[Lemma~3.2]{vHYZ}, $N_k=(n-1)!\,V_{k-1}$ with
+$N_k=\ext(P)\,a_k$. Since
+$1\le i\le m-1$, the inequality $V_{i-1}V_{i+1}\le V_i^2$ holds, and it is
+$a_ia_{i+2}\le a_{i+1}^2$ multiplied by $(\ext(P)/m!)^2>0$.
+\end{proof}
+
+\begin{corollary}[Lean \lean{headline\_of\_alexandrovFenchel}]\label{cor:af}
+Assume Definition~\ref{def:af}. Then for $D\ge4$ every finite non-chain poset
+of range at most $D$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+Corollary~\ref{cor:ksonly} and Theorem~\ref{thm:ksaf}.
+\end{proof}
+
+\begin{remark}\label{rem:gap2}
+As a statement, Definition~\ref{def:af} is not weaker than the Kahn--Saks
+inequality, which it implies. What is smaller is what remains unformalized: the
+argument of Kahn and Saks is now kernel-checked, and what remains are two
+classical theorems of convex geometry, for two bodies. Chan and Pak prove the
+Alexandrov--Fenchel inequality for polytopes and extend it to convex bodies by
+approximation, using standard facts about mixed volumes~\cite[\S6]{CP}; they do
+not prove Minkowski's theorem, ``which is elementary and well presented in a
+number of textbooks''~\cite[\S6.1]{CP}. We know of no proof of the Kahn--Saks inequality that avoids the
+Alexandrov--Fenchel inequality: it ``does not have a combinatorial atlas
+proof''~\cite[\S7.2]{CP}, and ``no other method appears as of yet to be able
+to recover the Kahn-Saks inequality''~\cite[\S1]{vHYZ}. A formal proof of
+Definition~\ref{def:af} would give a formal proof of the margin.
 \end{remark}
 
 \section{The Lean formalization}\label{sec:lean}
@@ -1258,6 +1463,21 @@ Lemmas~\ref{lem:expJ}, \ref{lem:klseq} & \lean{one\_add\_pow\_le\_exp\_mul},
   \lean{sum\_mul\_ge\_of\_le\_geom} (\lean{ACPP.LogConcave})\\
 Theorem~\ref{thm:kl} & \lean{kahnLinial\_of\_logConcave} (\lean{ACPP.KahnLinial})\\
 Corollary~\ref{cor:ksonly} & \lean{headline\_of\_logConcave} (\lean{Main})\\
+\midrule
+Definition~\ref{def:af} & \lean{IsConvexBody}, \lean{AlexandrovFenchelTwoBodies},
+  \lean{AlexandrovFenchelTwoBodies.of\_fintype} (\lean{ACPP.AlexandrovFenchel})\\
+Lemma~\ref{lem:slice} & \lean{orderPolytope}, \lean{orderSlice},
+  \lean{isCompact\_orderSlice}, \lean{convex\_orderSlice},
+  \lean{orderSlice\_minkowski} (\lean{ACPP.OrderSlice})\\
+Lemma~\ref{lem:chainvol} & \lean{chainSet}, \lean{volume\_chainSet},
+  \lean{measurePreserving\_shear}, \lean{volume\_subtype\_prod}
+  (\lean{ACPP.ChainVolume})\\
+Theorem~\ref{thm:slicevol} & \lean{sliceCell}, \lean{sliceCell\_eq\_preimage},
+  \lean{volume\_sliceCell}, \lean{volume\_orderSlice} (\lean{ACPP.SliceVolume})\\
+Lemma~\ref{lem:bern}, Theorem~\ref{thm:ksaf} & \lean{bernstein\_coeff\_eq},
+  \lean{pairSeq\_mul\_le\_sq}, \lean{ksLogConcave\_of\_alexandrovFenchel}
+  (\lean{ACPP.KahnSaks})\\
+Corollary~\ref{cor:af} & \lean{headline\_of\_alexandrovFenchel} (\lean{Main})\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1291,10 +1511,13 @@ Lean proves each of them in general.
 
 \begin{itemize}
 \item The margin $\delta(P)>\cz+1/(12F(D))$ is not formally proved. It is
-  proved conditionally on the Kahn--Saks inequality
-  (Corollary~\ref{cor:ksonly}), which is not formalized. The Kahn--Saks
-  inequality is transcribed from~\cite[Theorem~2.4]{FT} and was not compared
-  with~\cite{KS}. Input~1 of Definition~\ref{def:inputs}, now proved from it
+  proved conditionally on Definition~\ref{def:af} (Corollary~\ref{cor:af}),
+  Minkowski's theorem on mixed volumes and the Alexandrov--Fenchel inequality
+  for two convex bodies, which are not formalized. Definition~\ref{def:af} is
+  transcribed from~\cite[Theorems~6.1, 6.2]{CP}, with convex bodies as
+  in~\cite{SvH}. Section~\ref{sec:af} follows the account of the proof of Kahn
+  and Saks in~\cite[\S3.1]{vHYZ}. The Kahn--Saks inequality is transcribed
+  from~\cite[Theorem~2.4]{FT}; neither was compared with~\cite{KS}. Input~1 of Definition~\ref{def:inputs}, now proved from it
   (Theorem~\ref{thm:kl}), is transcribed from~\cite{ACPP} and was not compared
   with~\cite{KL}. The three cited results of
   Definition~\ref{def:bft}, and Theorem~3.4 and Lemma~3.5 of~\cite{BFT}, were
@@ -1347,6 +1570,21 @@ Z. Wahrscheinlichkeitstheorie verw. Gebiete \textbf{43} (1978), 183--185.
 S.~Felsner and W.~T.~Trotter,
 \emph{Balancing pairs in partially ordered sets},
 in: Combinatorics, Paul Erd\H{o}s is Eighty, Vol.~1, 1993, 145--157.
+
+\bibitem{CP}
+S.~H.~Chan and I.~Pak,
+\emph{Introduction to the combinatorial atlas},
+arXiv:2203.01533v1 [math.CO], March 3, 2022.
+
+\bibitem{SvH}
+Y.~Shenfeld and R.~van Handel,
+\emph{The extremals of the Alexandrov--Fenchel inequality for convex polytopes},
+Acta Math. \textbf{231} (2023), 89--204; arXiv:2011.04059v2.
+
+\bibitem{vHYZ}
+R.~van Handel, A.~Yan and X.~Zeng,
+\emph{The extremals of the Kahn--Saks inequality},\\
+arXiv:2309.13434v2 [math.CO], June 30, 2024.
 
 \bibitem{BW}
 G.~Brightwell and C.~Wright,
