@@ -1,0 +1,8 @@
+start cube ceiling 100000 jobs=74
+cube_ceiling=100000 screened=821 wheel=372 B=101 hits=0
+start cube ceiling 100000000000000 jobs=69033
+cube_ceiling=100000000000000 screened=28659687 wheel=13137855 B=398108 hits=0
+
+real	0m42.256s
+user	0m56.030s
+sys	0m0.064s

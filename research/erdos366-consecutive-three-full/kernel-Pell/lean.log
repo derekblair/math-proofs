@@ -1,0 +1,5 @@
+'Erdos366Structural.pell_x_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos366Structural.pell_from_square_cyclotomic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos366Structural.two_adic_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos366Structural.three_adic_square_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos366Structural.three_adic_cube_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
