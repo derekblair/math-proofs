@@ -1,0 +1,13 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+atlas0 stdout source SHA-256 5a58fddbefbbced6d88c732a3e7fc88fb9d3b62c68c4b6cbbf1233ef9765a4fa, exit 0.
+exception0 stdout source SHA-256 088ca8845e912d4ea4acb4ea34b2f6af98ed6b5fb4498f6966ce3e74acdbae78, exit 0.
+'C8Skeleton.ChartTree.lookup_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.certifiedTreePacked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.matching_four_bounds_of_charts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.support4ShardedCase0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.Early1Cap6.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.Early1Cap7.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.Early1Cap8.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.Early2Cap6.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.Early2Cap7.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.Early286Cap6.upper' depends on axioms: [propext, Classical.choice, Quot.sound]

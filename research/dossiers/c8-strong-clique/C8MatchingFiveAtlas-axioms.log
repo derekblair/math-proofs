@@ -1,0 +1,30 @@
+Lean 4.34.1 (arm64-apple-darwin24.6.0), Lean commit 5045d0056413266e57c625dcd7c365b10e377c52
+Mathlib commit d13f23b723b8a846827a245b89c10fc7d3f11612
+2026-11-29 UTC; Lean exit 0 on exact composed standard input.
+Reproduce with matching-support/replay-five-atlas-parts-lean.sh atlas
+Input SHA256: 7e79d961ea53b2f4207578f92cf6346c6cdc6940fc05f544f36ba766235ecfe9
+
+'C8Skeleton.support5ShardedCase18' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase0' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase1' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase2' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase3' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase4' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase5' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase6' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase7' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase8' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase9' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase10' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase11' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase12' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase13' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase14' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase15' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase16' depends on axioms: [propext]
+'C8Skeleton.support5ShardedCase17' depends on axioms: [propext]
+'C8Skeleton.support5_atlas_of_certificates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.normalized_support5_of_certificates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.choose_five_bank_certificate' depends on axioms: [propext, Quot.sound]
+'C8Skeleton.support5_certificates' depends on axioms: [propext, Quot.sound]
+'C8Skeleton.normalized_support5' depends on axioms: [propext, Classical.choice, Quot.sound]
