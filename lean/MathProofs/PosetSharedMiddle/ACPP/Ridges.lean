@@ -34,7 +34,7 @@ Lemma 6.8] uses when it applies the induction hypothesis to the facets. This fil
   facet. `normalFace_smul_add_smul_eq_inter`: the face in a positive combination of two
   directions is the shared face.
 * `finrank_vectorSpan_le_of_hyperplane`: a set in a hyperplane has an affine hull of dimension at
-  most `n − 1`; `vectorSpan_mono`, `vectorSpan_le`: the affine hull is monotone.
+  most `n − 1`; `vectorSpan_subset`, `vectorSpan_le`: the affine hull is monotone.
 * `mixedVolume_image`: a linear isomorphism multiplies the mixed volumes by the absolute value of
   its determinant. `mixedVolume_comp_smul_volume`: two linear identifications of a subspace with
   `ℝᵐ` change the mixed volumes and the volumes by the same factor. So the mixed volumes of the
@@ -281,7 +281,7 @@ theorem normalFace_smul_add_smul_eq_inter {K : Set (ι → ℝ)} (hK : IsCompact
 
 omit [Fintype ι] in
 /-- The affine hull is monotone. -/
-theorem vectorSpan_mono {s t : Set (ι → ℝ)} (h : s ⊆ t) : vectorSpan ℝ s ≤ vectorSpan ℝ t := by
+theorem vectorSpan_subset {s t : Set (ι → ℝ)} (h : s ⊆ t) : vectorSpan ℝ s ≤ vectorSpan ℝ t := by
   rw [vectorSpan_def, Submodule.span_le]
   rintro z ⟨p, hp, q, hq, rfl⟩
   exact Submodule.subset_span ⟨p, h hp, q, h hq, rfl⟩
@@ -289,7 +289,7 @@ theorem vectorSpan_mono {s t : Set (ι → ℝ)} (h : s ⊆ t) : vectorSpan ℝ 
 omit [Fintype ι] in
 /-- The affine hull of a set contained in a submodule is contained in the submodule. -/
 theorem vectorSpan_le {p : Submodule ℝ (ι → ℝ)} {s : Set (ι → ℝ)} (h : s ⊆ p) :
-    vectorSpan ℝ s ≤ p := le_trans (vectorSpan_mono h) (by
+    vectorSpan ℝ s ≤ p := le_trans (vectorSpan_subset h) (by
       rw [vectorSpan_def, Submodule.span_le]
       intro z hz
       obtain ⟨a, ha, b, hb, rfl⟩ := hz
@@ -380,7 +380,7 @@ theorem exists_second_facet {K : Set (ι → ℝ)} (hK : IsPolytope K) (hint : (
       by_cases hfa : a ∈ FA
       · exact hfa
       · exact absurd ⟨a, ha, hfa⟩ hcon
-    have hle : vectorSpan ℝ (convexHull ℝ A) ≤ vectorSpan ℝ F := vectorSpan_mono hsub
+    have hle : vectorSpan ℝ (convexHull ℝ A) ≤ vectorSpan ℝ F := vectorSpan_subset hsub
     have h5 := Submodule.finrank_mono hle
     omega
   -- a generator off the face is strictly below the supporting hyperplane
@@ -448,14 +448,14 @@ theorem exists_second_facet {K : Set (ι → ℝ)} (hK : IsPolytope K) (hint : (
       rw [eq_neg_iff_add_eq_zero.mpr h1]
       simp only [neg_dotProduct, smul_dotProduct, smul_eq_mul, huF w hwF, hzxK]
     have hFG : F ⊆ G := fun g hgF => ⟨hgF, fun w hwF => by rw [hv g hgF, hv w hwF]⟩
-    have hle := Submodule.finrank_mono (vectorSpan_mono hFG)
+    have hle := Submodule.finrank_mono (vectorSpan_subset hFG)
     omega
   -- the second facet is a facet: at most `n - 1`, since it lies in a hyperplane
   have hFz_le : Module.finrank ℝ (vectorSpan ℝ (normalFace (convexHull ℝ A) z)) ≤ n - 1 :=
     finrank_vectorSpan_le_of_hyperplane hz0 (fun g hg => support_eq_of_mem_normalFace hg)
   -- and at least `n - 1`: it contains the face `G` and the point `y` off the hyperplane of `F`
   set W := vectorSpan ℝ (normalFace (convexHull ℝ A) z) with hWdef
-  have hVW : vectorSpan ℝ G ≤ W := vectorSpan_mono hGz
+  have hVW : vectorSpan ℝ G ≤ W := vectorSpan_subset hGz
   have hdx : y - x ∈ W := by
     rw [hWdef, vectorSpan_def]
     exact Submodule.subset_span ⟨y, hyz, x, hGz hxG, rfl⟩
