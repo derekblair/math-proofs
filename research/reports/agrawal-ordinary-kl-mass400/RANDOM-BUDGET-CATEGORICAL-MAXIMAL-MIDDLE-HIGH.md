@@ -1,0 +1,55 @@
+# The middle high-tilt regime of the categorical KL running maximum
+
+Written proof, not Lean-verified or independently reviewed; no priority claim. Let H be the worst expected exp(s max D_t) for adapted simplex observations in d=h+1 fixed dimensions. Put T=(1−s)^−1. Uniformly for n≤T≤n^(3/2),
+```
+H(n,s) ≍_d sqrt(n) (nT)^(h/2).
+```
+It meets the [higher-tilt profile](RANDOM-BUDGET-CATEGORICAL-FULL-HIGH-TILT.md) at T=n^(3/2), and is a factor sqrt(n) larger than the sharp terminal or genuine-stopping value throughout this range. The key lower construction embeds a binary path into the categorical path without changing the binary clock or reference. Concatenation alone would not do this: its enlarged baseline budget can erase a substantial part of the binary score.
+
+Let Q=T/n∈[1,sqrt n], and U=n sqrt Q=sqrt(nT). The target is n sqrt T · U^(h−1). The binary case was already known, so take h≥2.
+
+## Upper: charge both the first-arrival budget and its time
+
+In the [sparse case](RANDOM-BUDGET-CATEGORICAL-SPARSE-HIGH-TILT.md), fix each positive rare count's dyadic block [K_i,2K_i), B=max K_i, and the order of rare appearances. Charge total rare hits as genuine stopping times; there are O_d(B) possible totals in the blocks. Use the same gamma correction, count shifts and damping. For the first rare arrival use not only the geometric penalty sum O(n²/B²), but also its own introductory integral cost O(T/K_first). Indeed, prior to the first appearance the ordinary weighted mass is at most one, the first expected masses w_j have sum O(T/K_first) by monotone budget quadrature, and w_j≤C individually. The first-time energy gives term exp(−c j B²/n²) up to a constant. Thus the same count-block term stands with first cost min(n,n²/B²,T/K_first) and with each other cost min(n,T/K_i).
+
+For a two-regular mixed sector, the only branch not covered by the easy estimates is where the first observed label b is regular and the other regular c appears at a budget at most one and is strongly overrepresented at evaluation. Use the [leading-ratio energy](RANDOM-BUDGET-CATEGORICAL-MIXED-RATIO-ENERGY.md) with the same fixed block-dependent shifts on the rare labels and now also the shift min(1/2,K_c/(4T)) on c. At c's appearance its budget was ≤1, so it has the very same first-appearance charge min(n,T/K_c). The terminal shift of c is safely absorbed: k_c≥8 a_c implies g(k_c,a_c)≥(k_c/2)log(k_c/a_c), whereas the sum of rare k_i log(k_i/a_i) is at most the sum of rare g contributions plus n. Thus the combined shift factors cost at most exp(D/(2T)+n/(4T)), absorbed by the damping. The energy and count-hit comparison hold unchanged with these offsets, including the e^r score-exponential comparison at fixed total non-b count. The earliest non-b time now has **both** the geometric mass cap and the appropriate integral cap, whether that first label is rare or c. This yields exactly the same block sum with all h non-b labels. Small bounded counts can instead use a deterministic-time sum costing O_d(n^h log(en)), lower order than the target.
+
+## Evaluate the block sum with Q≤sqrt n
+
+Write M_B=min(n,n²/B²). Any ordinary non-first factor summed over its dyadic blocks is O(U), since Σ sqrt(K)min(n,T/K)≤C U. If the first label attains the largest block B, its own factor after summing total count hits is
+```
+B^(3/2) min(M_B,T/B).
+```
+For B≤Q this is at most n B^(3/2), for Q≤B≤n/Q it is at most T sqrt B, and for B≥n/Q it is at most n²/sqrt B. These dyadic sums are O(n sqrt T) (use Q≤sqrt n). Multiply by O(U^(v−1)) for v positive counts; v≤h.
+
+If another label attains B, the summed first factor is at most C min(M_B sqrt B,sqrt(M_B T)), by splitting the dyadic K≤B at T/M_B. The largest non-first factor is sqrt B min(n,T/B). Include the extra B from count hits. The product is at most
+```
+ n² B²                      for B≤Q,
+ U T sqrt B                  for Q≤B≤sqrt n,
+ n T^(3/2) / sqrt B          for B≥sqrt n.
+```
+Its dyadic sum is O(n sqrt T · U) since Q≤sqrt n; for example at B=sqrt n the last two bounds give n^(9/4)Q^(3/2)≤n^(5/2)Q=n sqrt T · U. Multiply by O(U^(v−2)) for the remaining labels and sum the finite choices.
+
+In the other two-regular mixed cases the [easy-stage bound](RANDOM-BUDGET-CATEGORICAL-FULL-HIGH-TILT.md) gives O_d(sqrt n U^(h−1)) at each fixed t; summing adds n and fits the target. That proof's rare-first saving absorbs regular logarithms already when Q≥1. For c≥3 regular labels and r=h+1−c rare labels, the general bound O_d(n^((c+1)/2) U^r L^c) after summing t is also smaller: relative to sqrt(n) U^h it costs n^(c/2) U^(1−c) L^c≤n^(1−c/2)L^c. Bounded times and zero-count terms cause no change. Conditional vertex rounding applies only to the final untruncated maximum, not to its supporting events.
+
+## Lower: preserve an entire binary process and split some failures
+
+Use a binary path, independent of the added uniforms, whose restricted maximum over hits with t≥η n, K_b≥A_b and K_b≤C n/Q already contributes Ω(n sqrt T), as follows. For Q up to a fixed multiple of sqrt(log n), the [regular binary overlap construction](RANDOM-BUDGET-REGULAR-MAXIMAL-LOWER.md) with R≈Q² capped at log(n)/100 has targets K_b≈n/sqrt R, giving the required contribution and count bound. A change of its fixed thresholds covers overlap at the cap. For bounded Q, take the scale R to be a sufficiently large fixed constant instead of varying it: damping then still costs only a positive absolute factor, and the evaluated counts may be constrained below any prescribed fixed fraction of n by making R large. This only changes constants depending on d. For Q above that band, the [sparse binary lower](RANDOM-BUDGET-BINARY-MAXIMAL-CROSSOVER.md) uses targets of order n/Q and evaluates in a fixed late fraction of the horizon. Its retained disjoint paths prove the same restricted maximum lower. Choose η>0 below the lower time fractions of both constructions. For Q bounded or growing, we may further ensure that the count cap on paths with a hit is below a sufficiently small fraction of the length of the early phases below: for growing Q this follows from C n/Q, and for bounded Q use the fixed-large-scale construction just described.
+
+Keep its success label b. On each binary failure generate an additional independent trial: mostly use the common baseline, but within each of h−1 disjoint deterministic phases inside the first ηn/2 time slots one separate tiny label can also occur. Each phase has length Θ_d(n). Neither the binary probability nor its history changes: a categorical success of b gives a binary success, every other label a binary failure. In a phase write q_t for the tiny-label conditional rate on a binary failure, chosen predictably using only its own phase history. The added label's actual predictable budget is Σ(1−p_t)q_t≤B where B=Σ q_t on all phase slots, not just those where a binary failure happens. Make B≤1 by using tiny rates. After the phase its count and budget are frozen.
+
+For any fixed complete binary path with an eligible evaluation, the extra phase draws are conditionally independent across phases. At its chosen evaluation time split the KL by the binary partition {b} and its complement. The binary contribution is exactly D_bin, with the original A_b and t. In the conditional complement score each tiny-label reference is rescaled to
+```
+a_i^* = a_i (t−K_b)/(t−A_b) ≤ a_i ≤ B_i.
+```
+Use the nonnegative Poisson decomposition there. If a tiny label has a positive count k_i≥1, g(k_i,a_i^*)≥g(k_i,B_i), since a_i^*≤B_i≤1≤k_i. Discard the other nonnegative terms. In the lower bound below every selected tiny-phase event has positive count, so the categorical moment conditional on the binary path factors from below by the binary exp(sD_bin) times the product of the tiny-phase Poisson contributions. The binary evaluation may be chosen in hindsight using the binary path alone.
+
+## A phase with unavailable slots still yields Ω(U)
+
+Fix the complete binary word. In each tiny phase, every binary success is an unavailable trial, known only when doing this conditional analysis (not used in the policy). By the binary evaluated-hit constraint the total number of unavailable slots in any phase is at most C n/Q. Also for bounded Q it is at most a small fraction of the phase length by the preceding binary choice. In the first fixed third of the phase, while the tiny label is absent use prospective q growing geometrically by factor two. After its first occurrence run a transport for m_0=4K(K+1) slots with x=1/(Kk), where k is its current positive count, K=floor(ε_d Q) and q=B x/(1−x). Stop spending when k=K or the allotted window expires. Choose ε_d small so all windows fit in their phase. Define B as the sum of all prospective probabilities, including unavailable slots (which produce a no-rare observation even though B grows). A common exponential scale δ=2^(−C_d n) makes B≤2^(−c n), since on every path the ladder costs a geometric sum and each transport step increases B by a factor at most two. At an observed first success the accumulated B is at least δ.
+
+For large Q, a positive fraction of phase times are available candidates with at most C_d K unavailable slots in their following transport window. Indeed the sum of the unavailable-slot counts over all windows is at most (C n/Q)m_0; hence only O_d(n/Q · K²/(C_d K)) candidates exceed that cutoff, and a sufficiently large constant in the cutoff makes their fraction arbitrarily small. Discard the unavailable candidates themselves as well. For bounded Q (including K too small for this argument) just use target one and stop at the first arrival; there are Ω_d(n) available candidates, and U≈_d n.
+
+At a retained candidate the raw weighted first-jump mass q/B≥1/2. Conditional on the binary word, all original no-rare factors on available slots have product bounded below because B is tiny. Under the raw factorial normalization for each old step, factor P=(1−x)^k is common to both branches. On an available slot the ideal total factor is P(1+1/K), whose log is ≥−C/K²; the normalized increment probability is exactly 1/(K+1). On an unavailable slot only P remains, whose log is ≥−C/K. At most C_d K such slots give constant total loss. For K large enough there are at least m_0/2 available trials, so the normalized binomial accumulation reaches K with probability bounded below. Then exp(g(K,B)) relative to its factorial weight costs a gain Ω(sqrt K), by the elementary factorial comparison. The attenuation exp(−g/T) costs only a constant since g(K,B)≤C_d n K and K=O(Q). Likewise the one-count bounded-Q branch stays within O_d(n) score. Distinct first-hit events are disjoint. Thus the conditional phase expectation, restricted to its retained events, is at least c_d n sqrt Q uniformly on the evaluated binary paths.
+
+Taking the product over phases and integrating the restricted binary maximum gives Ω(n sqrt T U^(h−1)). The construction is one finite categorical policy per n,T; it does not observe the binary future. Only the lower-bound choice of time and the conditional analysis of unavailable slots use the full binary word.
