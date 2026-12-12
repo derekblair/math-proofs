@@ -48,27 +48,25 @@ points has `|F| ≥ 4n + 10`. Writing `|F| = 2t`, it excludes six size bands abo
   (`TwoZero.smallCrossFree`);
 * `headline_of_boundedResidualLargeCrossRest`: the same headline follows from the strictly smaller
   bounded hypotheses `BoundedResidualLargeCrossRest 3` and `BoundedResidualLargeCrossRest 4`. All
-  attached nested configurations (`TwoZero.nested_attached_absurd`, eliminating audit gap G1), all
-  incomparable configurations with an attached block of size at least five, both blocks attached, or
-  one attached paired with size three (`TwoZero.incomparable_attached_five_absurd`,
-  `TwoZero.incomparable_both_attached_absurd`, `TwoZero.incomparable_attached_three_absurd`), and
-  all remaining infinite tails (`TwoZero.nested_atomic_large_absurd` for `n ≥ 512`,
-  `TwoZero.incomparable_one_attached_large_absurd` for `n ≥ 64`, and
-  `TwoZero.incomparable_both_atomic_large_absurd` for `n ≥ 1024`) are proved impossible;
+  nested configurations are impossible (`TwoZero.nested_absurd`: an attached smaller complement
+  (`TwoZero.nested_attached_absurd`, eliminating audit gap G1) and an atomic one
+  (`TwoZero.nested_atomic_absurd`)), as are all incomparable configurations with an attached
+  complement (`TwoZero.incomparable_attached_five_absurd`,
+  `TwoZero.incomparable_both_attached_absurd`, `TwoZero.incomparable_attached_three_absurd`,
+  `TwoZero.incomparable_one_attached_absurd`), and an incomparable pair with two atomic
+  complements has `n < 1024` (`TwoZero.incomparable_both_atomic_large_absurd`);
 * `headline_of_large`: assuming only `VaughanThree`, every minimum counterexample of height at
   most six on `n ≥ 1024` points has `|F| ≥ 4n + 10` (neither `HeightFive` nor `FranklTwelve` is
   needed since `n ≥ 1024` already gives `n ≥ 8` and `n ≥ 13`).
 
 `BoundedResidualLargeCrossRest 3` and `BoundedResidualLargeCrossRest 4` are the exact remaining
-gap, beside the three cited theorems. They are purely bounded (`n < 1024`): nested pairs with gap
-at most four, an atomic smaller complement and `n < 512`; incomparable pairs with one attached
-complement of size at most four, one atomic complement of size at least four and `n < 64`; and
-incomparable pairs with two atomic complements (not both of size three) and `n < 1024`
-(`BoundedCrossFree`). Audit gap G1 (nested attached `B`) is completely discharged and no longer
-lies in the remaining gap. The PR handles these bounded ranges on paper and with exact C++ censuses
-(`s4/nested_both_final.cpp`, `s4/one_attached.cpp`, `s4/both_atomic.cpp`;
-`s5/nested_both_lambda1_joint.cpp`, `s5/one_attached.cpp`, `s5/both_atomic.cpp`), which are not
-formalized here. Given `FranklTwelve` and `VaughanThree`, `BoundedResidualLargeCrossRest k` is
+gap, beside the three cited theorems. They are purely bounded (`n < 1024`): incomparable pairs
+with two atomic complements (not both of size three) on `n < 1024` points (`BoundedCrossFree`).
+The nested and one-attached censuses of the PR (`s4/nested_both_final.cpp`, `s4/one_attached.cpp`;
+`s5/nested_both_lambda1_joint.cpp`, `s5/one_attached.cpp`) are completely replaced by analytic
+proofs; only the both-atomic range (`s4/both_atomic.cpp`, `s5/both_atomic.cpp`) is still handled on
+paper and by census, which is not formalized here. Given `FranklTwelve` and `VaughanThree`,
+`BoundedResidualLargeCrossRest k` is
 equivalent to `SmallResidualLargeCrossRest k`
 (`smallResidualLargeCrossRest_iff_boundedResidualLargeCrossRest`) and to
 `ResidualLargeCrossRest k` (`residualLargeCrossRest_iff_boundedResidualLargeCrossRest`), which in
@@ -417,10 +415,8 @@ theorem headline_of_smallResidualLargeCrossRest (H5 : HeightFive) (VZ : FranklTw
     (residualLargeCrossRest_of_smallResidualLargeCrossRest VZ VT le_rfl (by norm_num) h5)
     (residualLargeCrossRest_of_smallResidualLargeCrossRest VZ VT (by norm_num) le_rfl h6)
 
-/-- The remaining bounded case after `boundedCrossFree`: nested pairs have gap at most four, an
-atomic smaller complement and `n < 512`; incomparable pairs are not both of size three, have at
-least one atomic complement, have `n < 64` (with attached size `≤ 4` and atomic size `≥ 4`) if
-one is attached, and satisfy `n < 1024`. -/
+/-- The remaining bounded case after `boundedCrossFree`: incomparable pairs that are not both of
+size three, have two atomic complements, and satisfy `n < 1024`. -/
 def BoundedResidualLargeCrossRest (k : ℕ) : Prop :=
   ∀ F : Finset (Finset ℕ), IsMinimum 6 F → ∀ x y, CriticalPair F x y k →
     ∀ E E', TwoZero F x y E E' k → BoundedCrossFree F E E' →

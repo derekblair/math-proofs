@@ -21,6 +21,9 @@ Let `E, E'` be incomparable large realized extra members of a `TwoZero` pair in 
   three-cell incidence gives `15(u_C + v_C) > 22 r`, and for `c = 4` total mass gives
   `15 P_C > 8 r²`; either forces every `C`-active row of `F00` to meet `E'` in at least four
   points (`proj_incomparable`, `quota_sum_le_three_arith`), contradicting `W_out(C)`.
+
+The one-attached tail bound is superseded for all `n ≥ 13` by `Band/Incomparable/OneAttached.lean`
+(`TwoZero.incomparable_one_attached_absurd`), which builds on this module's incidence lemmas.
 -/
 
 namespace FranklHeightSix

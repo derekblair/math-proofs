@@ -21,6 +21,9 @@ Let `E' ⊂ E` be nested large realized extra members of a `TwoZero` pair in ban
   `Q`-sensitive projection bound (`proj_nested`) and the `Q`-full active count bound
   (`card_qfull_le`). Splitting into `b ≥ 5`, `b = 3` (`q ≤ 3` vs `q = 4`) and `b = 4` refutes
   every case for `n ≥ 512`.
+
+The atomic tail bound is superseded for all `n ≥ 13` by `Band/NestedSmall/Complete.lean`
+(`TwoZero.nested_atomic_absurd`), which builds on this module's `Q`-trace lemmas.
 -/
 
 namespace FranklHeightSix

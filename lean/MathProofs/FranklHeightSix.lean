@@ -67,8 +67,20 @@ Umbrella module for the Lean formalization of PR #138
   (`incomparable_attached_three_absurd`); one attached plus one atomic block forces `n < 64`
   (`incomparable_one_attached_large_absurd`), and two atomic blocks force `n < 1024`
   (`incomparable_both_atomic_large_absurd`).
-* `FranklHeightSix.Band.BoundedResidual`: `BoundedCrossFree`, `TwoZero.boundedCrossFree`,
-  `TwoZero.card_lt_1024`, and `CriticalPair.card_lt_1024`.
+* `FranklHeightSix.Band.Incomparable.OneAttachedScalar`, `FranklHeightSix.Band.TwoZero.Symmetry`,
+  `FranklHeightSix.Band.Incomparable.OneAttached`: symmetry in `x` and `y`, and sharpened `TwoZero`
+  weight bounds (`TwoZero.swap_xy`, the five-level projection quota `projQ`,
+  `TwoZero.wout_ge_max_sq_three`, `TwoZero.wout_ge_both_active`, `TwoZero.wout_incomparable_tight`,
+  `TwoZero.shared_y_bound`, `TwoZero.exclusive_avoid_quota_le`), and the complete exclusion of
+  incomparable pairs with one attached and one atomic complement for all `n ≥ 13`
+  (`TwoZero.incomparable_one_attached_absurd`).
+* `FranklHeightSix.Band.NestedSmall.CompleteScalar`, `FranklHeightSix.Band.NestedSmall.Complete`:
+  nested pairs with an atomic smaller complement are impossible for all `n ≥ 13`
+  (`TwoZero.nested_atomic_absurd`: `Q`-trace quotas and the three-cell bound at a gap point), so
+  no nested pair exists at all (`TwoZero.nested_absurd`).
+* `FranklHeightSix.Band.BoundedResidual`: `BoundedCrossFree` (incomparable, two atomic complements,
+  `n < 1024`), `TwoZero.boundedCrossFree`, `TwoZero.card_lt_1024`, and
+  `CriticalPair.card_lt_1024`.
 * `FranklHeightSix.ThirdBand.Scalar`, `FranklHeightSix.ThirdBand`: the third band (`k = 1`),
   `|F| ≥ 4n + 4`.
 * `FranklHeightSix.FourthBand.Scalar`, `FranklHeightSix.FourthBand`: the fourth band (`k = 2`),
