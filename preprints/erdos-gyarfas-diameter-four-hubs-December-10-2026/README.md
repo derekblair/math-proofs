@@ -2,8 +2,7 @@
 
 [`paper.tex`](paper.tex) and [`paper.pdf`](paper.pdf) record the results of pull request
 #140 (`research/eg-diameter-four-hubs/`) at the scope at which Lean establishes them. The
-verification receipt is [`VERIFY-140.md`](../../VERIFY-140.md) at the repository root (Parts I–IV
-and this revision, Part V).
+verification receipt is [`VERIFY-140.md`](../../VERIFY-140.md) at the repository root (Parts I–VII).
 
 ## The dossier's claims
 
@@ -57,39 +56,45 @@ The scope document is
   so it is at most 42 (`card_le_42_of_single_hub`). Three folds are eliminated by cycle arguments.
   One horizontal edge and one fold give 54 labelled charts, with 3,006 placement-and-degree rows
   and 1,509,451 certificate nodes. The generic slot-indexed labelling avoids a symmetry quotient.
-- **Order 42 in S, a far six-cycle** (`SingleHubHex42.false_of_42`). With no C4 or C8, no far
-  vertex lies on a C6 (`Residual.no_far_c6_of_42`). Equivalently at this order, no vertex of
-  layer three has two parents. One merged-tree chart with 21 rim labels covers every case;
-  all 168 placement-and-degree rows are kernel-checked. Before degree sharing, the searches
-  total 3,231,268 nodes and 1,051 cut pieces.
+- **Order 42 in S** (`SingleHub42.false_of_42`). Under the same hypotheses, the order is not
+  42, so it is at most 41 (`card_le_41_of_single_hub`). Four modules settle the order-42 cases:
+  - `SingleHubHex42`: no far vertex lies on a C6 (`Residual.no_far_c6_of_42`), using one
+    merged-tree chart with 21 rim labels and 168 kernel-checked rows (3,231,268 search nodes and
+    1,051 cut pieces before degree sharing);
+  - `SingleHubRim`: every far root is tight, has at most two folds, and therefore has an edge
+    inside layer three (`Residual.horiz_three_of_42`);
+  - `SingleHub42F`: one horizontal edge and two folds (`horiz₃ = 2, b₄ = 2`) give 86 feasible
+    charts and 3,648 kernel-checked rows (293,897 certificate nodes, no cut pieces), leaving only
+    two horizontal edges and no folds (`SingleHub42F.two_horiz_of_42`);
+  - `SingleHub42H`: two horizontal edges and no folds (`horiz₃ = 4, b₄ = 0`) normalize under
+    the 1,024 rooted-tree automorphisms preserving branch C (`SingleHub42H.Normalize`) to 29
+    orbit representatives with 1,400 rows (175 hub positions, each sharing one hub-independent
+    certificate across all eight odd degrees; 73 cut pieces below 8,000 nodes; 2,539,657 search
+    nodes before degree sharing).
 - **The certificates.** The untrusted generator is
   [`certgen.cpp`](../../research/eg-diameter-four-hubs/lean-certificate/certgen.cpp). It
-  regenerates all 335 committed certificate modules byte for byte. The certificates use only
-  `decide +kernel`, never `native_decide`. Order-44 rows use no holes; 44 order-43 pieces are
-  separately checked and referenced by holes. At order 42, identical certificates that never
+  regenerates all 578 committed certificate modules byte for byte. The certificates use only
+  `decide +kernel`, never `native_decide`. Order-44 rows and `SingleHub42F` rows use no holes;
+  44 order-43 pieces, 1,051 `SingleHubHex42` pieces (before sharing), and 73 `SingleHub42H`
+  pieces are separately checked and referenced by holes. At order 42, certificates that never
   mention the hub are shared across degrees via the proved `Completion.check_hub_degree` lemma.
 - **The reduction.** S, T and M each follow from two inputs that Lean does not prove:
   - Theorem 5.1 of Ducoffe–Dumitru (arXiv:2609.28594v1), parts (1) and (3). Only its
     restrictions to the three profiles are used: `SingleHubSmall`, `TwoDegreeFourSmall`,
     `TwoDegreeFourAdjacent` and `MixedHubSmall`. Lean proves each of them from Theorem 5.1.
   - One residual proposition per claim, the part the dossier settles only by enumeration:
-    - `SingleHubResidualGap42NoFarC6`: a hub of eccentricity four at orders 41–42, with no far
-      vertex on a C6 at order 42 as an additional hypothesis. It implies the unchanged
-      `SingleHubResidualGap42`, and hence `SingleHubResidualGap` at orders 41–44
-      (`singleHubResidualGap_of_no_far_c6`, `singleHubResidualGap_of_42` and
-      `singleHubResidualGap_of_43`);
-    - `SingleHubResidualGap42Horiz`: the same, with one more hypothesis: at
-      order 42 every far root has an edge inside its layer three, which is
-      proved (`Residual.horiz_three_of_42`: at most two rim folds). It implies
-      `SingleHubResidualGap42NoFarC6` (`singleHubResidualGap_no_far_c6_of_horiz`);
+    - `SingleHubResidualGap41`: a hub of eccentricity four at order 41. It implies
+      `SingleHubResidualGap42Horiz`, `SingleHubResidualGap42NoFarC6`, `SingleHubResidualGap42`,
+      `SingleHubResidualGap43` and `SingleHubResidualGap`
+      (`singleHubResidualGap_horiz_of_41`, `singleHubResidualGap_of_41`, and the earlier chain);
     - `TwoDegreeFourResidualGap42`: two nonadjacent hubs at order 42. The previous
       `TwoDegreeFourResidualGap`, at orders 42 and 44, follows from it
       (`twoDegreeFourResidualGap_of_42`);
     - `MixedHubResidualGap`: orders 41, 43 and 45.
 
-  The Lean theorems are `singleHubTheorem_of_no_far_c6`, `twoDegreeFourTheorem_of_residual42`
+  The Lean theorems are `singleHubTheorem_of_residual41`, `twoDegreeFourTheorem_of_residual42`
   and `mixedHubTheorem_of_residual`, which use Theorem 5.1. The
-  `singleHubTheorem_of_small_no_far_c6`, `twoDegreeFourTheorem_of_small_residual42` and
+  `singleHubTheorem_of_small_residual41`, `twoDegreeFourTheorem_of_small_residual42` and
   `mixedHubTheorem_of_small_residual` forms use only the restrictions. Every earlier theorem and
   proposition remains available with an unchanged statement.
 

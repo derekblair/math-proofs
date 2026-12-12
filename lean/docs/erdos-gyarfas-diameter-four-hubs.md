@@ -13,11 +13,15 @@
 
 **[PROVED]** Order 43 with a single hub of eccentricity four, likewise with no `C₄` and no `C₈`. `SingleHub43.false_of_43` is in [DiameterFour/SingleHub43.lean](../MathProofs/ErdosGyarfas/DiameterFour/SingleHub43.lean), and `card_le_42_of_single_hub` strengthens the order bound to 42. Three folds are excluded by cycle arguments. One horizontal edge and one fold give 54 labelled charts, with all 3,006 placement-and-degree rows refuted by certificates. The generic slot-indexed labelling is in `SingleHub43/Labelling.lean`.
 
-**[PROVED]** At order 42, no far vertex of a single-hub graph lies on a `C₆`. `SingleHubHex42.false_of_42` rules out a second parent in layer three, and `Residual.no_far_c6_of_42` gives the cycle formulation. The merged labelled tree has 21 rim slots; all 168 placement-and-degree rows are kernel-checked. Identical certificates that do not inspect the hub's degree are shared using `Completion.check_hub_degree`.
+**[PROVED]** Order 42 with a single hub of eccentricity four, likewise with no `C₄` and no `C₈`. `SingleHub42.false_of_42` is in [DiameterFour/SingleHub42.lean](../MathProofs/ErdosGyarfas/DiameterFour/SingleHub42.lean), and `card_le_41_of_single_hub` strengthens the order bound to 41. The proof combines four pieces:
+- `SingleHubHex42`: no far vertex lies on a `C₆` (`Residual.no_far_c6_of_42`), using one merged-tree chart with 21 rim slots and 168 kernel-checked rows;
+- `SingleHubRim`: every far root is tight, has at most two rim folds, and therefore has an edge inside layer three (`Residual.horiz_three_of_42`);
+- `SingleHub42F`: one edge inside layer three and two folds (`horiz₃ = 2, b₄ = 2`) yield 86 feasible charts and 3,648 kernel-checked rows, leaving only `horiz₃ = 4, b₄ = 0` (`SingleHub42F.two_horiz_of_42`);
+- `SingleHub42H`: two edges inside layer three and no folds normalize under the 1,024 rooted-tree automorphisms preserving branch `C` (`SingleHub42H.Normalize`) to 29 orbit representatives with 1,400 kernel-checked rows (each of the 175 hub positions shares one hub-independent certificate across all eight odd degrees via `Completion.check_hub_degree`).
 
 **[REDUCED]** The three headline claims are stated exactly but are not proved in Lean. [DiameterFour/Residual.lean](../MathProofs/ErdosGyarfas/DiameterFour/Residual.lean) proves each of them from two inputs that are not formalized:
 - Ducoffe–Dumitru Theorem 5.1, parts (1) and (3), an external computer verification used as a hypothesis. Only its restrictions to the three profiles are needed, and each is proved from it.
-- one residual proposition per claim, the cases the dossier settles only by exact C++17 enumeration: orders 41–42 in S with the absence of a far `C₆` at order 42 as an additional hypothesis (`SingleHubResidualGap42NoFarC6`), restated with an edge inside layer three of every far root at order 42 as one more hypothesis (`SingleHubResidualGap42Horiz`), order 42 in T, and orders 41, 43 and 45 in M.
+- one residual proposition per claim, the cases the dossier settles only by exact C++17 enumeration: order 41 in S (`SingleHubResidualGap41`), order 42 in T (`TwoDegreeFourResidualGap42`), and orders 41, 43 and 45 in M (`MixedHubResidualGap`).
 
 Every theorem here uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, no `admit` and no `native_decide`. The order-42, order-43 and order-44 certificate modules use `decide +kernel`; the kernel evaluates the checker on each certificate. Plain `decide` checks small finite facts about the charts.
 
@@ -48,6 +52,7 @@ Graphs are finite simple graphs (`SimpleGraph V` with `Fintype V`). The order is
 | `SingleHubResidualGap42` | `SingleHubGap` at orders 41–42. |
 | `SingleHubResidualGap42NoFarC6` | `SingleHubGap` at orders 41–42, plus the hypothesis that at order 42 no far vertex lies on a `C₆`. It implies `SingleHubResidualGap42`. |
 | `SingleHubResidualGap42Horiz` | `SingleHubGap` at orders 41–42, plus the hypotheses that at order 42 no far vertex lies on a `C₆` and every far root has an edge inside its layer three. It implies `SingleHubResidualGap42NoFarC6`. |
+| `SingleHubResidualGap41` | `SingleHubGap` at order 41. It implies `SingleHubResidualGap42Horiz` (and `SingleHubResidualGap42`). |
 | `TwoDegreeFourResidualGap` | `TwoDegreeFourGap` at orders 42 and 44. |
 | `TwoDegreeFourResidualGap42` | `TwoDegreeFourGap` at order 42. |
 | `MixedHubResidualGap` | `MixedHubGap` at orders 41, 43 and 45. |
@@ -108,9 +113,17 @@ Graphs are finite simple graphs (`SimpleGraph V` with `Fintype V`). The order is
 | `singleHubTheorem_of_small_no_far_c6` | `SingleHubSmall → SingleHubResidualGap42NoFarC6 → SingleHubTheorem`. |
 | `singleHubTheorem_of_no_far_c6` | `DucoffeDumitruOrder40 → SingleHubResidualGap42NoFarC6 → SingleHubTheorem`. |
 | `horiz_three_of_42` | At order 42, every far root has an edge inside its layer three and at most two vertices of layer four with two parents. |
+| `SingleHub42F.two_horiz_of_42` | At order 42, with no far `C₆`, every far root has two edges inside its layer three (`horiz₃ = 4`) and no folds (`b₄ = 0`). |
+| `SingleHub42H.false_of_two_horiz_tight` | At order 42, a tight far root cannot have `horiz₃ = 4`. |
+| `SingleHub42.false_of_42` | Under claim S's hypotheses with a vertex at distance four from the hub, no `C₄` and no `C₈`, the order is not 42. |
+| `card_le_41_of_single_hub` | Under claim S's hypotheses with no `C₄` and no `C₈`: a vertex is at distance four from the hub and the order is at most 41. |
 | `singleHubResidualGap_no_far_c6_of_horiz` | `SingleHubResidualGap42Horiz → SingleHubResidualGap42NoFarC6`. |
 | `singleHubTheorem_of_small_horiz` | `SingleHubSmall → SingleHubResidualGap42Horiz → SingleHubTheorem`. |
 | `singleHubTheorem_of_horiz` | `DucoffeDumitruOrder40 → SingleHubResidualGap42Horiz → SingleHubTheorem`. |
+| `singleHubResidualGap_horiz_of_41` | `SingleHubResidualGap41 → SingleHubResidualGap42Horiz`. |
+| `singleHubResidualGap_of_41` | `SingleHubResidualGap41 → SingleHubResidualGap42`. |
+| `singleHubTheorem_of_small_residual41` | `SingleHubSmall → SingleHubResidualGap41 → SingleHubTheorem`. |
+| `singleHubTheorem_of_residual41` | `DucoffeDumitruOrder40 → SingleHubResidualGap41 → SingleHubTheorem`. |
 
 ## Proof map
 
@@ -138,17 +151,20 @@ All modules are in `lean/MathProofs/ErdosGyarfas/DiameterFour/`. The default tar
 | `SingleHub43` | `SingleHub43.false_of_43`. `Folds` excludes three folds. `Labelling` assigns the rim slots for any eligible horizontal edge and the normalized fold; `Charts` and `Certificates` cover all 3,006 rows in 250 generated modules. |
 | `SingleHubHex42` | `SingleHubHex42.false_of_42` and the two directions between a far `C₆` and a second parent in layer three. `Labelling` assigns the merged-tree rim slots; 46 generated modules cover all 168 rows. |
 | `SingleHubRim` | Rim folds at a far root from the order-free hypotheses (`FarTight`): at most two folds, and at order 42 an edge inside layer three of every far root. |
-| `Residual` | The order bounds 42, 42 and 45; each gap proposition from its residual part, `SingleHubResidualGap` from its order-42 part and `TwoDegreeFourResidualGap` from its order-42 part; `SingleHubResidualGap42` from `SingleHubResidualGap42NoFarC6`; the headline claims from Theorem 5.1, or its restrictions, and the residual parts. |
+| `SingleHub42F` | Order 42, one edge inside layer three and two folds (`SingleHub42F.two_horiz_of_42`): `Chart`, `Charts`, `Labelling`, `Certificates`, and 172 generated modules covering 86 feasible charts (3,648 rows). |
+| `SingleHub42H` | Order 42, two edges inside layer three and no folds (`SingleHub42H.false_of_two_horiz_tight`): `Chart`, `Charts`, `Normalize` (1,024-element automorphism group reducing to 29 orbits), `Labelling`, `Certificates`, and 71 generated modules covering 1,400 rows. |
+| `SingleHub42` | `SingleHub42.false_of_42`, combining `SingleHubHex42`, `SingleHubRim`, `SingleHub42F` and `SingleHub42H`. |
+| `Residual` | The order bounds 41, 42 and 45; each gap proposition from its residual part, `SingleHubResidualGap` from `SingleHubResidualGap41` and `TwoDegreeFourResidualGap` from `TwoDegreeFourResidualGap42`; the headline claims from Theorem 5.1, or its restrictions, and the residual parts. |
 
 ## Scope
 
 - **External input.** Theorem 5.1 of Ducoffe–Dumitru is a SAT-modulo-symmetries computation. Neither the dossier nor this formalization replays it. It is stated for nonempty vertex sets, which the theorem's "graph of order `n`" with a minimum degree presupposes. The restrictions `SingleHubSmall`, `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent` and `MixedHubSmall` are the only forms the reduction uses.
 - **Gap cases.** The dossier settles the gap propositions by written proofs and exact C++17 enumerations:
-  - S: written proofs at orders 45 and 46; 4,904 enumerated cases at orders 41–44. Orders 43 and 44, and the far-`C₆` case at order 42, are proved here with kernel-checked certificates (`SingleHub43`, `SingleHub44`, `SingleHubHex42`).
+  - S: written proofs at orders 45 and 46; 4,904 enumerated cases at orders 41–44. Orders 42, 43 and 44 are proved here with kernel-checked certificates (`SingleHub42`, `SingleHub43`, `SingleHub44`).
   - T: written proofs at orders 46 and 48; enumerations at orders 42 and 44. Order 44 is proved here with kernel-checked certificates (`TwoDegreeFour44`).
   - M: written proofs at orders 47 and 49; enumerations at orders 45, 43 and 41.
 
-  The written proofs are formalized here (`SingleHubFar`, `TwoHubs`, `TwoDegreeFour46`); the Lean arguments follow the dossier's deficit count, cones and forks, and replace its boundary counts by local arguments at a root. `replay.sh` rebuilds the enumerations and checks their exact output. The unformalized residual propositions are `SingleHubResidualGap42Horiz` in S, `TwoDegreeFourResidualGap42` in T, and `MixedHubResidualGap` at orders 41, 43, 45 in M. The proved single-hub cases use their own case analyses and certificates rather than formalizing the original enumerators.
+  The written proofs are formalized here (`SingleHubFar`, `TwoHubs`, `TwoDegreeFour46`); the Lean arguments follow the dossier's deficit count, cones and forks, and replace its boundary counts by local arguments at a root. `replay.sh` rebuilds the enumerations and checks their exact output. The unformalized residual propositions are `SingleHubResidualGap41` at order 41 in S, `TwoDegreeFourResidualGap42` at order 42 in T, and `MixedHubResidualGap` at orders 41, 43, 45 in M. The proved single-hub cases use their own case analyses and certificates rather than formalizing the original enumerators.
 - **Dossier Lean files.** The dossier's `single-hub/Deficit.lean`, `two-degree-four/Deficit.lean` and `single-hub/RimSaturation.lean` target Lean 4.27.0. They stay outside the `lean/` package and are not used here. The module `Deficit` of this package derives the layer equations that the dossier's `Deficit.lean` takes as hypotheses.
 
-The preprint is [`preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/`](../../preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/). `VERIFY-140.md` at the repository root records the build, axiom and replay evidence (Parts I–IV) and this revision (Part V).
+The preprint is [`preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/`](../../preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/). `VERIFY-140.md` at the repository root records the build, axiom and replay evidence (Parts I–VII).
