@@ -27,8 +27,12 @@ Lemma 6.8] uses when it applies the induction hypothesis to the facets. This fil
   the faces that two facets share, the pairs `(i, j) ∈ J` of [CP22, §6.3], and the facets of a
   facet `F⟨i⟩` are the ridges `F⟨ij⟩`: this is what identifies the facets of `F⟨i⟩` with the
   ridges when the induction hypothesis of [CP22, Lemma 6.8] is applied to the facets.
+  `normalFace_eq_or_eq_of_subset_ridge`, `facet_of_facet_eq_or_eq`: the second facet is unique,
+  up to being the first: a ridge lies in exactly two facets, for any polytope with nonempty
+  interior, without simplicity.
   `normalFace_normalFace_eq_of_subset`: a face of `K` contained in a facet is a face of the
-  facet.
+  facet. `normalFace_smul_add_smul_eq_inter`: the face in a positive combination of two
+  directions is the shared face.
 * `finrank_vectorSpan_le_of_hyperplane`: a set in a hyperplane has an affine hull of dimension at
   most `n − 1`; `vectorSpan_mono`, `vectorSpan_le`: the affine hull is monotone.
 * `mixedVolume_image`: a linear isomorphism multiplies the mixed volumes by the absolute value of
@@ -61,13 +65,17 @@ In Lean the two equalities (6.3) and (6.4) are proved separately and for every r
 of `cot θ⟨ij⟩ / csc θ⟨ij⟩`: the direction `u⟨j⟩ − c u⟨i⟩` is any direction that agrees with
 `u⟨j⟩` on the hyperplane of the facet up to a multiple of its normal. [CP22] states them for
 unit normals and for the unit normal `u⟨ij⟩` of the ridge; the factor `sin θ⟨ij⟩` by which they
-differ is not needed here. `exists_second_facet` is the fact, implicit in the index set `J` and
-in the sum of (6.8), that the `(m − 2)`-dimensional faces are shared by two facets and are the
-facets of the facets; [CP22] takes the structure of the faces of a polytope in an a-type as
-known. It is proved for any polytope with nonempty interior, without simplicity: the second
-facet is `F(K, v + τ u)` for the largest `τ` for which the generators of `K` off `F(K, u)` stay
-below the supporting hyperplane of `F(K, u)` in direction `v + τ u`. The uniqueness of the
-second facet, which simplicity expresses, is not proved.
+differ is not needed here. `exists_second_facet` and `normalFace_eq_or_eq_of_subset_ridge` are
+the fact, implicit in the index set `J` and in the sum of (6.8), that the `(m − 2)`-dimensional
+faces are the facets of the facets and are shared by exactly two facets; [CP22] takes the
+structure of the faces of a polytope in an a-type as known. Both are proved for any polytope
+with nonempty interior, without simplicity. The second facet is `F(K, v + τ u)` for the largest
+`τ` for which the generators of `K` off `F(K, u)` stay below the supporting hyperplane of
+`F(K, u)` in direction `v + τ u`. The uniqueness compares the three facet directions, which all
+vanish on the direction space of the ridge, a space of codimension `2`: the third is a
+combination `a u + b v` of the other two, all three are strictly below the supporting
+hyperplanes at an interior point, and each sign of `a` and `b` makes one of the three facets the
+intersection of the other two, a face of dimension `m − 2`, or puts `K` into a hyperplane.
 
 [Sch14] R. Schneider, *Convex bodies: the Brunn–Minkowski theory*, 2nd ed., Cambridge University
 Press, 2014 (cited by [CP22]; not consulted).
@@ -224,6 +232,50 @@ theorem normalFace_add_eq_inter {K : Set (ι → ℝ)} {u v x : ι → ℝ}
     have h2 := hzv y hy
     rw [add_dotProduct, add_dotProduct]
     linarith
+
+/-- **The face in a positive combination of two directions is the shared face.** If `x` lies in
+`F(K, u)` and in `F(K, v)`, then for `a, b > 0`, `F(K, a u + b v) = F(K, u) ∩ F(K, v)`. -/
+theorem normalFace_smul_add_smul_eq_inter {K : Set (ι → ℝ)} (hK : IsCompact K) {u v x : ι → ℝ}
+    {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hxu : x ∈ normalFace K u) (hxv : x ∈ normalFace K v) :
+    normalFace K (a • u + b • v) = normalFace K u ∩ normalFace K v := by
+  have hval : ∀ y : ι → ℝ, (a • u + b • v) ⬝ᵥ y = a * (u ⬝ᵥ y) + b * (v ⬝ᵥ y) := by
+    intro y
+    rw [add_dotProduct, smul_dotProduct, smul_dotProduct, smul_eq_mul, smul_eq_mul]
+  have hux : u ⬝ᵥ x = support K u := support_eq_of_mem_normalFace hxu
+  have hvx : v ⬝ᵥ x = support K v := support_eq_of_mem_normalFace hxv
+  ext z
+  simp only [normalFace, Set.mem_inter_iff, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨hzK, hzmax⟩
+    have h1 := hzmax x hxu.1
+    rw [hval x, hval z] at h1
+    have h2 := le_support hK (u := u) hzK
+    have h3 := le_support hK (u := v) hzK
+    rw [← hux] at h2
+    rw [← hvx] at h3
+    have hz1 : u ⬝ᵥ z = u ⬝ᵥ x := by
+      by_contra hne
+      have hd1 : 0 < u ⬝ᵥ x - u ⬝ᵥ z := sub_pos.mpr (lt_of_le_of_ne h2 hne)
+      have hd2 : 0 ≤ v ⬝ᵥ x - v ⬝ᵥ z := by linarith
+      have hk := mul_pos ha hd1
+      nlinarith [mul_nonneg hb.le hd2]
+    have hz2 : v ⬝ᵥ z = v ⬝ᵥ x := by
+      by_contra hne
+      have hd1 : 0 ≤ u ⬝ᵥ x - u ⬝ᵥ z := by linarith
+      have hd2 : 0 < v ⬝ᵥ x - v ⬝ᵥ z := sub_pos.mpr (lt_of_le_of_ne h3 hne)
+      have hk := mul_pos hb hd2
+      nlinarith [mul_nonneg ha.le hd1]
+    exact ⟨⟨hzK, fun y hy => (le_support hK (u := u) hy).trans_eq hux.symm |>.trans_eq hz1.symm⟩,
+      hzK, fun y hy => (le_support hK (u := v) hy).trans_eq hvx.symm |>.trans_eq hz2.symm⟩
+  · rintro ⟨⟨hzK, hzu⟩, hzK', hzv⟩
+    refine ⟨hzK, fun y hy => ?_⟩
+    rw [hval y, hval z]
+    have e1 : u ⬝ᵥ z = u ⬝ᵥ x := dotProduct_eq_of_mem_normalFace ⟨hzK, hzu⟩ hxu
+    have e2 : v ⬝ᵥ z = v ⬝ᵥ x := dotProduct_eq_of_mem_normalFace ⟨hzK, hzv⟩ hxv
+    rw [e1, e2]
+    have c1 := hzu y hy
+    have c2 := hzv y hy
+    nlinarith [ha, hb]
 
 /-! ### Dimensions -/
 
@@ -460,6 +512,284 @@ theorem normalFace_normalFace_eq_of_subset {K : Set (ι → ℝ)} (hKc : IsCompa
   rw [normalFace_normalFace_eq_inter (hsub hx) hx]
   apply Subset.antisymm inter_subset_right
   exact fun y hy => ⟨hsub hy, hy⟩
+
+/-- **A ridge lies in exactly two facets.** Let `K` be a polytope with nonempty interior in
+`ℝⁿ`, `n ≥ 2`, let `F(K, u)` and `F(K, v)` be facets whose intersection `G` is nonempty and has
+affine dimension `n − 2`, and let `F(K, w)` be a facet containing `G`. Then `F(K, w)` is `F(K, u)`
+or `F(K, v)`. With `exists_second_facet`: the `(n − 2)`-faces of a polytope are shared by exactly
+two facets. -/
+theorem normalFace_eq_or_eq_of_subset_ridge {K : Set (ι → ℝ)} (hK : IsPolytope K)
+    (hint : (interior K).Nonempty) (hn : 2 ≤ Fintype.card ι) {u v w : ι → ℝ}
+    (hu : Module.finrank ℝ (vectorSpan ℝ (normalFace K u)) = Fintype.card ι - 1)
+    (hv : Module.finrank ℝ (vectorSpan ℝ (normalFace K v)) = Fintype.card ι - 1)
+    (hw : Module.finrank ℝ (vectorSpan ℝ (normalFace K w)) = Fintype.card ι - 1)
+    (hG : Module.finrank ℝ (vectorSpan ℝ (normalFace K u ∩ normalFace K v)) = Fintype.card ι - 2)
+    (hGne : (normalFace K u ∩ normalFace K v).Nonempty)
+    (hGw : normalFace K u ∩ normalFace K v ⊆ normalFace K w) :
+    normalFace K w = normalFace K u ∨ normalFace K w = normalFace K v := by
+  classical
+  obtain ⟨hKne, hKcpt, hKcvx⟩ := hK.isConvexBody
+  obtain ⟨x, hx⟩ := hGne
+  set n := Fintype.card ι with hndef
+  have hKfull : Module.finrank ℝ (vectorSpan ℝ K) = n := by
+    rw [(interior_nonempty_iff_finrank_vectorSpan hKcvx hKne).mp hint,
+      Module.finrank_fintype_fun_eq_card]
+  -- facet directions are nonzero, and constant on their facets
+  have hnz : ∀ z : ι → ℝ, Module.finrank ℝ (vectorSpan ℝ (normalFace K z)) = n - 1 → z ≠ 0 := by
+    intro z hz hz0
+    subst hz0
+    rw [normalFace_zero, hKfull] at hz
+    omega
+  have hu0 := hnz u hu
+  have hv0 := hnz v hv
+  have hw0 := hnz w hw
+  have hconst : ∀ z : ι → ℝ, ∀ y ∈ normalFace K z, z ⬝ᵥ y = support K z := fun z y hy =>
+    support_eq_of_mem_normalFace hy
+  -- a point of a face in a direction and in a negative multiple of it forces `K` into a
+  -- hyperplane
+  have hhyper : ∀ z : ι → ℝ, z ≠ 0 → ∀ c : ℝ, c < 0 →
+      x ∈ normalFace K z ∩ normalFace K (c • z) → False := by
+    intro z hz0 c hc hxc
+    have hconstK : ∀ y ∈ K, z ⬝ᵥ y = support K z := by
+      intro y hy
+      have h3 := hxc.2.2 y hy
+      have h4 : ∀ y : ι → ℝ, (c • z) ⬝ᵥ y = c * (z ⬝ᵥ y) := by
+        intro y
+        simp only [smul_dotProduct, smul_eq_mul]
+      rw [h4, h4, hconst z x hxc.1] at h3
+      have h5 : support K z ≤ z ⬝ᵥ y := (mul_le_mul_left_of_neg hc).mp h3
+      exact le_antisymm (le_support hKcpt (u := z) hy) h5
+    have hle := finrank_vectorSpan_le_of_hyperplane hz0 hconstK
+    omega
+  -- the facet directions of two facets meeting in a ridge are not parallel
+  have hnp : ¬ ∃ c : ℝ, v = c • u := by
+    rintro ⟨c, hc⟩
+    have hc0 : c ≠ 0 := by
+      rintro rfl
+      exact hv0 (by rw [hc]; simp)
+    rcases lt_or_gt_of_ne hc0 with hcneg | hcpos
+    · have hxc : x ∈ normalFace K u ∩ normalFace K (c • u) := by
+        refine ⟨hx.1, ?_⟩
+        rw [← hc]
+        exact hx.2
+      exact hhyper u hu0 c hcneg hxc
+    · have hFeq : normalFace K v = normalFace K u := by
+        rw [hc]
+        exact normalFace_smul K u hcpos
+      have hGeq : normalFace K u ∩ normalFace K v = normalFace K u := by
+        rw [hFeq, inter_self]
+      rw [hGeq, hu] at hG
+      omega
+  -- the directions orthogonal to the ridge form a plane
+  set G := normalFace K u ∩ normalFace K v with hGdef
+  set V := vectorSpan ℝ G with hVdef
+  set Φ : (ι → ℝ) →ₗ[ℝ] (V →ₗ[ℝ] ℝ) :=
+    { toFun := fun z => (dotProductBilin ℝ ℝ z).comp V.subtype
+      map_add' := by
+        intro z z'
+        ext y
+        show (z + z') ⬝ᵥ (y : ι → ℝ) = z ⬝ᵥ (y : ι → ℝ) + z' ⬝ᵥ (y : ι → ℝ)
+        rw [add_dotProduct]
+      map_smul' := by
+        intro c z
+        ext y
+        show (c • z) ⬝ᵥ (y : ι → ℝ) = c • (z ⬝ᵥ (y : ι → ℝ))
+        rw [smul_dotProduct, smul_eq_mul] } with hΦdef
+  have hsurj : Function.Surjective (Φ : (ι → ℝ) →ₗ[ℝ] (V →ₗ[ℝ] ℝ)) := by
+    intro f
+    obtain ⟨g, hg⟩ := LinearMap.exists_extend (V := ι → ℝ) (V' := ℝ) (p := V) f
+    have h1 : ∀ z : ι → ℝ, g z = (fun i => g (Pi.single i 1)) ⬝ᵥ z := by
+      intro z
+      have hz : z = ∑ i, Pi.single i (z i) := (Finset.univ_sum_single (fun i => z i)).symm
+      have h3 : g z = ∑ i, g (Pi.single i (z i)) := by
+        conv_lhs => rw [hz]
+        rw [map_sum]
+      rw [h3, dotProduct]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [show Pi.single i (z i) = z i • Pi.single i 1 from by
+        rw [← Pi.single_smul', smul_eq_mul, mul_one],
+        map_smul, smul_eq_mul, mul_comm]
+    refine ⟨fun i => g (Pi.single i 1), ?_⟩
+    ext z
+    show (fun i => g (Pi.single i 1)) ⬝ᵥ (z : ι → ℝ) = f z
+    rw [← h1, ← hg]
+    rfl
+  have hfr : Module.finrank ℝ (LinearMap.range Φ) = n - 2 := by
+    rw [LinearMap.range_eq_top.2 hsurj, finrank_top, Subspace.dual_finrank_eq, hG]
+  have hker : Module.finrank ℝ (LinearMap.ker Φ) = 2 := by
+    have h1 := LinearMap.finrank_range_add_finrank_ker Φ
+    rw [hfr, Module.finrank_fintype_fun_eq_card] at h1
+    omega
+  have hmemker : ∀ z : ι → ℝ, z ∈ LinearMap.ker Φ ↔ ∀ y ∈ V, z ⬝ᵥ (y : ι → ℝ) = 0 := by
+    intro z
+    constructor
+    · intro hz y hy
+      have h1 : (Φ : (ι → ℝ) →ₗ[ℝ] (V →ₗ[ℝ] ℝ)) z (⟨y, hy⟩) = 0 :=
+        congrArg (fun h : V →ₗ[ℝ] ℝ => h (⟨y, hy⟩ : ↥V)) (LinearMap.mem_ker.mp hz)
+      exact h1
+    · intro hz
+      rw [LinearMap.mem_ker, LinearMap.ext_iff]
+      intro y
+      exact hz y y.2
+  have hGsubu : G ⊆ normalFace K u := inter_subset_left
+  have hGsubv : G ⊆ normalFace K v := inter_subset_right
+  have huV : u ∈ LinearMap.ker Φ :=
+    (hmemker u).2 fun y hy => dotProduct_eq_zero_of_mem_vectorSpan (fun g hg => hconst u g (hGsubu hg)) y hy
+  have hvV : v ∈ LinearMap.ker Φ :=
+    (hmemker v).2 fun y hy => dotProduct_eq_zero_of_mem_vectorSpan (fun g hg => hconst v g (hGsubv hg)) y hy
+  have hwV : w ∈ LinearMap.ker Φ :=
+    (hmemker w).2 fun y hy =>
+      dotProduct_eq_zero_of_mem_vectorSpan (fun g hg => hconst w g (hGw hg)) y hy
+  have hli : LinearIndependent ℝ ![u, v] := by
+    rw [LinearIndependent.pair_iff]
+    intro a b hab
+    have key : b • v = -(a • u) := by rw [eq_neg_iff_add_eq_zero, add_comm]; exact hab
+    by_cases hb : b = 0
+    · rw [hb, zero_smul] at key
+      have key' : a • u = 0 := neg_eq_zero.mp key.symm
+      exact ⟨(smul_eq_zero.mp key').resolve_right hu0, hb⟩
+    · exfalso
+      apply hnp
+      have h2 : (b⁻¹ * b) • v = b⁻¹ • (b • v) := by rw [smul_smul]
+      rw [inv_mul_cancel₀ hb, one_smul, key] at h2
+      rw [smul_neg, smul_smul] at h2
+      exact ⟨-(b⁻¹ * a), by rw [neg_smul]; exact h2⟩
+  have hrange : Set.range ![u, v] = {u, v} := by
+    simp only [Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.insert_eq]
+  have hspan : Submodule.span ℝ {u, v} = LinearMap.ker Φ := by
+    rw [← hrange]
+    apply Submodule.eq_of_le_of_finrank_eq
+    · rw [hrange, Submodule.span_le]
+      intro z hz
+      rcases hz with rfl | rfl <;> simp [huV, hvV]
+    · rw [finrank_span_eq_card hli, hker, Fintype.card_fin]
+  have hwspan : w ∈ Submodule.span ℝ {u, v} := by
+    rw [hspan]
+    exact hwV
+  obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.mp hwspan
+  -- an interior point is strictly below every facet
+  obtain ⟨y₀, hy₀⟩ := hint
+  have hbelow : ∀ z : ι → ℝ, z ≠ 0 → z ⬝ᵥ y₀ < support K z := by
+    intro z hz0
+    have hc : Continuous fun t : ℝ => y₀ + t • z := by fun_prop
+    have hev : ∀ᶠ t in nhds (0 : ℝ), y₀ + t • z ∈ K :=
+      hc.continuousAt.preimage_mem_nhds (by
+        rw [zero_smul, add_zero]
+        exact mem_interior_iff_mem_nhds.mp hy₀)
+    have hev' : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0), y₀ + t • z ∈ K ∧ t ∈ Ioi 0 :=
+      (hev.filter_mono nhdsWithin_le_nhds).and self_mem_nhdsWithin
+    obtain ⟨t, ht, htpos⟩ := hev'.exists
+    have h1 := le_support hKcpt (u := z) ht
+    rw [dotProduct_add, dotProduct_smul, smul_eq_mul] at h1
+    have hzz : 0 < z ⬝ᵥ z := by
+      obtain ⟨i, hi⟩ : ∃ i, z i ≠ 0 := by
+        obtain ⟨i, hi⟩ := Function.ne_iff.mp hz0
+        exact ⟨i, by simpa using hi⟩
+      rw [dotProduct]
+      exact Finset.sum_pos' (fun j _ => mul_self_nonneg (z j))
+        ⟨i, Finset.mem_univ _, mul_self_pos.mpr hi⟩
+    have htzz : 0 < t * (z ⬝ᵥ z) := mul_pos htpos hzz
+    linarith
+  -- the facet directions all point to the same side of the ridge
+  have hxu : x ∈ normalFace K u := hx.1
+  have hxv : x ∈ normalFace K v := hx.2
+  have hxw : x ∈ normalFace K w := hGw hx
+  have hside : ∀ z : ι → ℝ, z ≠ 0 → x ∈ normalFace K z → z ⬝ᵥ (y₀ - x) < 0 := by
+    intro z hz0 hxz
+    have h1 := hbelow z hz0
+    rw [dotProduct_sub, hconst z x hxz]
+    linarith
+  have hlu := hside u hu0 hxu
+  have hlv := hside v hv0 hxv
+  have hlw := hside w hw0 hxw
+  -- the combination of `w` in terms of `u` and `v`
+  have hcomb : w ⬝ᵥ (y₀ - x) = a * (u ⬝ᵥ (y₀ - x)) + b * (v ⬝ᵥ (y₀ - x)) := by
+    rw [← hab, add_dotProduct, smul_dotProduct, smul_dotProduct, smul_eq_mul, smul_eq_mul]
+  -- the cases
+  have hwab : a • u + b • v = w := hab
+  rcases lt_trichotomy a 0 with ha | ha | ha
+  · rcases lt_trichotomy b 0 with hb | hb | hb
+    · nlinarith [hlu, hlv, hlw, hcomb]
+    · -- `w` is a negative multiple of `u`
+      have h1 : a • u = w := by rw [← hwab, hb, zero_smul, add_zero]
+      have hxc : x ∈ normalFace K u ∩ normalFace K (a • u) := ⟨hxu, by rw [h1]; exact hxw⟩
+      exact (hhyper u hu0 a ha hxc).elim
+    · -- `v` is a positive combination of `w` and `u`
+      have hvcombo : v = (b⁻¹) • w + (-(b⁻¹ * a)) • u := by
+        have h1 : b • v = w - a • u := by rw [sub_eq_add_neg, ← hwab]; ring
+        have h2 : (b⁻¹ * b) • v = b⁻¹ • (w - a • u) := by rw [← h1, smul_smul]
+        rw [inv_mul_cancel₀ hb.ne', one_smul, smul_sub, smul_smul] at h2
+        calc v = b⁻¹ • w - (b⁻¹ * a) • u := h2
+          _ = (b⁻¹) • w + (-(b⁻¹ * a)) • u := by rw [sub_eq_add_neg, neg_smul]
+      have hFv : normalFace K v = normalFace K w ∩ normalFace K u := by
+        rw [hvcombo]
+        exact normalFace_smul_add_smul_eq_inter hKcpt (inv_pos.2 hb) (by nlinarith [inv_pos.2 hb])
+          hxw hxu
+      have hsub : normalFace K v ⊆ normalFace K u := by rw [hFv]; exact fun y hy => hy.2
+      have hGeq : normalFace K u ∩ normalFace K v = normalFace K v :=
+        Subset.antisymm inter_subset_right (fun y hy => ⟨hsub hy, hy⟩)
+      rw [hVdef, hGdef, hGeq, hv] at hG
+      omega
+  · -- `w` is a multiple of `v`
+    have hwv : b • v = w := by rw [← hwab, ha, zero_smul, zero_add]
+    rcases lt_trichotomy b 0 with hb | hb | hb
+    · have hxc : x ∈ normalFace K v ∩ normalFace K (b • v) := ⟨hxv, by rw [hwv]; exact hxw⟩
+      exact (hhyper v hv0 b hb hxc).elim
+    · rw [hb, zero_smul] at hwv
+      exact absurd hwv.symm hw0
+    · exact Or.inr (by rw [← hwv]; exact normalFace_smul K v hb)
+  · rcases lt_trichotomy b 0 with hb | hb | hb
+    · -- `u` is a positive combination of `w` and `v`
+      have hucombo : u = (a⁻¹) • w + (-(a⁻¹ * b)) • v := by
+        have h1 : a • u = w - b • v := by rw [sub_eq_add_neg, ← hwab]; ring
+        have h2 : (a⁻¹ * a) • u = a⁻¹ • (w - b • v) := by rw [← h1, smul_smul]
+        rw [inv_mul_cancel₀ ha.ne', one_smul, smul_sub, smul_smul] at h2
+        calc u = a⁻¹ • w - (a⁻¹ * b) • v := h2
+          _ = (a⁻¹) • w + (-(a⁻¹ * b)) • v := by rw [sub_eq_add_neg, neg_smul]
+      have hFu : normalFace K u = normalFace K w ∩ normalFace K v := by
+        rw [hucombo]
+        exact normalFace_smul_add_smul_eq_inter hKcpt (inv_pos.2 ha) (by nlinarith [inv_pos.2 ha])
+          hxw hxv
+      have hsub : normalFace K u ⊆ normalFace K v := by rw [hFu]; exact fun y hy => hy.2
+      have hGeq : normalFace K u ∩ normalFace K v = normalFace K u :=
+        Subset.antisymm inter_subset_left (fun y hy => ⟨hy, hsub hy⟩)
+      rw [hVdef, hGdef, hGeq, hu] at hG
+      omega
+    · have h1 : a • u = w := by rw [← hwab, hb, zero_smul, add_zero]
+      exact Or.inl (by rw [← h1]; exact normalFace_smul K u ha)
+    · -- `w` is a positive combination of `u` and `v`
+      have hFw : normalFace K w = normalFace K u ∩ normalFace K v := by
+        rw [← hwab]
+        exact normalFace_smul_add_smul_eq_inter hKcpt (by positivity) (by positivity) hxu hxv
+      have hVeq : V = vectorSpan ℝ (normalFace K w) := by rw [hVdef, hGdef, hFw]
+      rw [← hVeq] at hw
+      omega
+
+/-- **A ridge lies in exactly two facets**: the form for a facet of a facet. Let `K` be a polytope
+with nonempty interior in `ℝⁿ`, `n ≥ 2`, `F(K, u)` a facet and `G = F(F(K, u), v)` a face of it
+of dimension `n − 2`. Then there is a facet `F(K, z)` with `G = F(K, u) ∩ F(K, z)`, and every
+facet containing `G` is `F(K, u)` or `F(K, z)`. -/
+theorem facet_of_facet_eq_or_eq {K : Set (ι → ℝ)} (hK : IsPolytope K)
+    (hint : (interior K).Nonempty) (hn : 2 ≤ Fintype.card ι) {u v : ι → ℝ}
+    (hF : Module.finrank ℝ (vectorSpan ℝ (normalFace K u)) = Fintype.card ι - 1)
+    (hG : Module.finrank ℝ (vectorSpan ℝ (normalFace (normalFace K u) v)) = Fintype.card ι - 2) :
+    ∃ z : ι → ℝ, Module.finrank ℝ (vectorSpan ℝ (normalFace K z)) = Fintype.card ι - 1 ∧
+      normalFace (normalFace K u) v = normalFace K u ∩ normalFace K z ∧
+      ∀ w : ι → ℝ, Module.finrank ℝ (vectorSpan ℝ (normalFace K w)) = Fintype.card ι - 1 →
+        normalFace (normalFace K u) v ⊆ normalFace K w →
+        normalFace K w = normalFace K u ∨ normalFace K w = normalFace K z := by
+  classical
+  obtain ⟨hKne, hKcpt, -⟩ := hK.isConvexBody
+  obtain ⟨z, hz0, hGeq, hzfac, hy, hyz, hyu⟩ := exists_second_facet hK hint hn hF hG
+  refine ⟨z, hzfac, hGeq, ?_⟩
+  intro w hw hGw
+  have hGne : (normalFace K u ∩ normalFace K z).Nonempty := by
+    rw [← hGeq]
+    exact normalFace_nonempty (isCompact_normalFace hKcpt u) (normalFace_nonempty hKcpt hKne u) v
+  have hGdim : Module.finrank ℝ (vectorSpan ℝ (normalFace K u ∩ normalFace K z)) =
+      Fintype.card ι - 2 := by rw [← hGeq]; exact hG
+  have hGw' : normalFace K u ∩ normalFace K z ⊆ normalFace K w := by rw [← hGeq]; exact hGw
+  exact normalFace_eq_or_eq_of_subset_ridge hK hint hn hF hzfac hw hGdim hGne hGw'
 
 /-! ### Mixed volumes under a linear isomorphism -/
 

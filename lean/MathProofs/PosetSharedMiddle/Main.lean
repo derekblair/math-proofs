@@ -162,9 +162,11 @@ the inequality: the support function; the faces of strongly isomorphic polytopes
 Lemma 6.5]), their projections and the existence of facets; for two polytopes, the mixed volumes
 through those of the facets ([CP22, Lemma 6.8], `mixedVolume_eq_sum_binomLift`) and their
 positivity ([CP22, Lemma 6.3], `mixedVolume_pos_of_stronglyIsomorphic`); the support of a facet
-toward a ridge ([CP22, Lemma 6.6]) and the second facet of a ridge (`exists_second_facet`), which
-identify the ridges with the facets of the facets. No theorem of these modules is used on the
-route to `Headline` either.
+toward a ridge ([CP22, Lemma 6.6]) and the two facets of a ridge (`exists_second_facet`,
+`normalFace_eq_or_eq_of_subset_ridge`), which identify the ridges with the facets of the facets;
+and the invariance of mixed volumes under a change of the linear identification of a subspace
+(`mixedVolume_image`, `mixedVolume_comp_smul_volume`). No theorem of these modules is used on
+the route to `Headline` either.
 
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
 `0 < δ(P) ≤ 1/2` for a non-chain, and `headline_bound_lt_half` shows that the claimed
