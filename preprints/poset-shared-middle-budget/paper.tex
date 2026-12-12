@@ -205,9 +205,12 @@ lies in it.
   polytope with the origin in its interior has a facet (Theorem~\ref{thm:facet}),
   the mixed volumes of two polytopes are expressed through those of their
   faces (\cite[Lemma~6.8]{CP}, Theorem~\ref{thm:recursion}) and are positive
-  (\cite[Lemma~6.3]{CP}, Theorem~\ref{thm:mvpos}). This too is not applied to the
-  inequality: the mixed volume matrices are not formalized, so it yields no new
-  case of the Alexandrov--Fenchel inequality.
+  (\cite[Lemma~6.3]{CP}, Theorem~\ref{thm:mvpos}); the support of a facet toward
+  a ridge (\cite[Lemma~6.6]{CP}, Lemma~\ref{lem:ridge}) and the fact that a ridge
+  lies in exactly two facets (Theorem~\ref{thm:ridges}), which is the index set of
+  the mixed volume matrix. This too is not applied to the inequality: the mixed
+  volume matrices are not formalized, so it yields no new case of the
+  Alexandrov--Fenchel inequality.
 \end{itemize}
 
 \paragraph{What Lean proves.}
@@ -259,9 +262,11 @@ connected to mixed volumes, and no theorem of it is used on any route to the
 margin. A fifteenth part, Section~\ref{sec:faces}, proves the facts about
 support vectors and faces of~\cite[\S6.2]{CP} and, for two polytopes, the
 expression of their mixed volumes through those of their
-faces~\cite[Lemma~6.8]{CP} and the positivity of mixed
-volumes~\cite[Lemma~6.3]{CP}. It too is not connected to the inequality, and no
-theorem of it is used on any route to the margin.
+faces~\cite[Lemma~6.8]{CP}, the positivity of mixed
+volumes~\cite[Lemma~6.3]{CP}, the support of a facet toward a
+ridge~\cite[Lemma~6.6]{CP} and the two facets of a ridge. It too is not
+connected to the inequality, and no theorem of it is used on any route to the
+margin.
 These are classical theorems, but the version of Mathlib used here has neither
 mixed volumes nor the Alexandrov--Fenchel inequality, and we formalize the mixed
 volumes of two polytopes but not that inequality, so \lean{Headline}, the margin
@@ -1629,7 +1634,8 @@ and $j=m-1$ of Definition~\ref{def:afsi}, Section~\ref{sec:mink} proves
 Minkowski's theorem for two polytopes, Section~\ref{sec:hyp} proves the
 algebraic engine of that induction, hyperbolic matrices and the
 local--global principle, and Section~\ref{sec:faces} proves the facts about
-faces and support vectors on which the induction of~\cite[\S6.2]{CP} rests. A formal proof of the other cases of
+faces, ridges and support vectors on which the induction of~\cite[\S6.2]{CP}
+rests. A formal proof of the other cases of
 Definition~\ref{def:afsi} would give a formal proof of the margin.
 \end{remark}
 
@@ -2268,10 +2274,11 @@ would be a weaker hypothesis. We do not state it, since deriving the full
 inequality from it would need that perturbation, which is not formalized.
 Section~\ref{sec:hyp} formalizes the algebraic ingredients of their induction,
 which are independent of mixed volumes, and Section~\ref{sec:faces} the facts
-about faces and support vectors that precede them: Lemmas 6.3, 6.5 and 6.8
-of~\cite{CP}, for two polytopes. Feeding the induction still needs the mixed
-volume matrix of~\cite[\S6.3]{CP}, its inheritance and pullback properties and
-the irreducibility of its facet graph~\cite[Lemmas~6.6, 6.9--6.14]{CP}. The
+about faces, ridges and support vectors that precede them: Lemmas 6.3, 6.5, 6.6
+and~6.8 of~\cite{CP}, the last three for two polytopes or in two parts. Feeding
+the induction still needs the mixed volume matrix of~\cite[\S6.3]{CP}, its
+inheritance and pullback properties and the irreducibility of its facet
+graph~\cite[Lemmas~6.9--6.14]{CP}. The
 hypothesis of Definition~\ref{def:afmvlower unit} is therefore not reduced
 further.
 \end{remark}
@@ -2718,10 +2725,136 @@ multiplies has an index at most $m'$.
 Chan and Pak prove Lemma 6.3 from the monotonicity of mixed volumes, for any
 $m$-dimensional polytopes~\cite[\S6.2]{CP}. Monotonicity is not formalized;
 the induction above needs the two polytopes to be strongly isomorphic, which
-is the form in which the proof of~\cite[\S6.4]{CP} uses the lemma. The
-induction of~\cite[\S6.4--6.5]{CP} also needs the mixed volume matrix
-of~\cite[\S6.3]{CP} and its properties, which are not formalized; so this
-section, too, yields no new case of the Alexandrov--Fenchel inequality.
+is the form in which the proof of\cite[\S6.4]{CP} uses the lemma.
+
+\paragraph{Ridges.}
+The mixed volume matrix of\cite[\S6.3]{CP} has one row for each facet of a
+polytope, and its entries are mixed volumes of the ridges, the faces shared by
+two facets, weighted by the cotangents and cosecants of the angles between the
+facet normals. Three facts about ridges are proved in \path{ACPP/Ridges.lean}.
+
+\begin{lemma}[Support toward a ridge]\label{lem:ridge}
+Let $K$ be compact and nonempty, $u, v$ directions and $c\in\mathbb{R}$.
+\textup{(1)} $h_{F(K,u)}(v-cu) = h_{F(K,u)}(v) - c\,h_K(u)$.
+\textup{(2)} If $F(K,u)\cap F(K,v)\ne\emptyset$, then $h_{F(K,u)}(v) = h_K(v)$.
+\end{lemma}
+
+\begin{proof}
+(1) On $F(K,u)$ the form $\langle u,\cdot\rangle$ equals $h_K(u)$. A point of
+the face maximizes $v-cu$ over the face if and only if it maximizes $v$, and at
+such a point the two forms differ by $c\,h_K(u)$.
+(2) The support of the face is at most that of $K$, the face being contained in
+$K$; and it is attained at a point of the shared face, where
+$\langle v,\cdot\rangle$ equals $h_K(v)$.
+\end{proof}
+
+In Lean, (1) is \lean{support\_normalFace\_sub\_smul} and (2) is
+\lean{support\_normalFace\_eq\_of\_mem}.
+This is Lemma 6.6 of\cite{CP} in its two parts, (6.3) and (6.4). Chan and Pak
+state it for unit normals and the unit normal $u^{\langle ij\rangle}$ of a
+ridge $F^{\langle ij\rangle}=F^{\langle i\rangle}\cap F^{\langle j\rangle}$:
+$(h_{F\langle i\rangle})_j = (h_P)_j\csc\theta_{\langle ij\rangle} -
+(h_P)_i\cot\theta_{\langle ij\rangle}$, where
+$u^{\langle j\rangle} = u^{\langle i\rangle}\cos\theta_{\langle ij\rangle} +
+u^{\langle ij\rangle}\sin\theta_{\langle ij\rangle}$. So
+$u^{\langle ij\rangle}$ is $u^{\langle j\rangle}-c\,u^{\langle i\rangle}$ up to
+the factor $\sin\theta_{\langle ij\rangle}$, which the matrix accounts for.
+
+\begin{lemma}[The shared face]\label{lem:sharedface}
+If $x\in F(K,u)\cap F(K,v)$, then
+$F(F(K,u),v) = F(K,u)\cap F(K,v) = F(K,u+v)$, and $F(K,au+bv) = F(K,u)\cap F(K,v)$
+for $a,b>0$.
+\end{lemma}
+
+In Lean, \lean{normalFace\_normalFace\_eq\_inter},
+\lean{normalFace\_add\_eq\_inter} and \lean{normalFace\_smul\_add\_smul\_eq\_inter}.
+
+\begin{proof}
+A point of $F(K,u)$ maximizes $v$ over the face exactly when
+$\langle v,\cdot\rangle$ takes there the value $h_K(v)$, which it does on
+$F(K,v)$. A point of $K$ maximizes $au+bv$ exactly when it maximizes both $u$
+and $v$, since each is at most its value at $x$.
+\end{proof}
+
+\begin{theorem}[Ridges lie in exactly two facets]\label{thm:ridges}
+Let $K\subset\mathbb{R}^n$ be a polytope with nonempty interior, $n\ge2$, and let
+$G$ be a face of dimension $n-2$ of a facet $F(K,u)$ of $K$.
+\textup{(1)} There is a facet $F(K,z)\ne F(K,u)$ with
+$G = F(K,u)\cap F(K,z)$.
+\textup{(2)} If $G$ is nonempty, lies in two facets $F(K,u)$, $F(K,v)$ and in a
+facet $F(K,w)$, then $F(K,w)$ is $F(K,u)$ or $F(K,v)$.
+\end{theorem}
+
+In Lean, (1) is \lean{exists\_second\_facet} and (2) is
+\lean{normalFace\_eq\_or\_eq\_of\_subset\_ridge}; \lean{facet\_of\_facet\_eq\_or\_eq}
+combines them for a facet of a facet.
+
+\begin{proof}
+Write $K=\mathrm{conv}(A)$. (1) Let $x\in G$. The generators of $K$ on the
+face stay below $x$ in the direction $v+\tau u$ for every $\tau\ge0$, since
+$\langle v,\cdot\rangle$ is maximized on the face at $G$, and a generator $a$
+off the face does so once $\tau$ is at least
+$(\langle v,a\rangle-\langle v,x\rangle)/(h_K(u)-\langle u,a\rangle)$, a
+quotient with positive denominator. Let $\tau$ be the largest of these
+quotients; it is attained, by a generator $y$ off the face. Then
+$G\subseteq F(K,v+\tau u)$ and $y\in F(K,v+\tau u)$, so this face contains $G$,
+of dimension $n-2$, and a point $y$ outside the hyperplane of $F(K,u)$, which
+contains $G$; its affine hull has dimension at least $n-1$. As it lies in a
+hyperplane, the dimension is at most $n-1$: it is a facet, and not $F(K,u)$. For
+$g\in F(K,u)\cap F(K,v+\tau u)$ the forms $v+\tau u$ and $v$ agree on $F(K,u)$
+up to $\tau h_K(u)$, so $g$ maximizes $v$ over the face, and $g\in G$.
+(2) The facet directions $u$, $v$, $w$ vanish on the differences of the points
+of $G$, a space of dimension $n-2$, since each is constant on its facet. The
+space of directions that vanish there has dimension $2$, and $u$ and $v$ are
+not parallel: a positive multiple would make $F(K,v)$ equal to $F(K,u)$, so
+that $G$ would have dimension $n-1$, and a negative one would put $K$ into a
+hyperplane, leaving the interior empty. So $w = au+bv$. An interior point $y_0$
+of $K$ is strictly below the three supporting hyperplanes, since
+$y_0+tz\in K$ for small $t>0$ and $z$ equal to $u$, $v$ or $w$. If $a,b\le0$,
+this contradicts $\langle w,y_0-x\rangle<0$. If $a,b\ge0$ and they are not both
+$0$, Lemma~\ref{lem:sharedface} gives $F(K,w) = F(K,u)\cap F(K,v)$, of dimension
+$n-2$. If $a>0>b$, then $u$ is a positive combination of $w$ and $v$, so
+$F(K,u) = F(K,w)\cap F(K,v)$ is contained in $F(K,v)$ and
+$F(K,u)\cap F(K,v) = F(K,u)$ has dimension $n-2$; and symmetrically if $b>0>a$.
+A facet has dimension $n-1$.
+\end{proof}
+
+So the faces of dimension $n-2$ are shared by exactly two facets, for any
+polytope with nonempty interior, and the facets of a facet $F^{\langle i\rangle}$
+are the ridges $F^{\langle ij\rangle}$. This is the structure that the index set
+$J=\{(i,j)\in[d]^2 : \dim F^{\langle ij\rangle} = m-2\}$ of the mixed volume
+matrix records, and that the proof of Lemma 6.8 of\cite{CP} uses when it applies
+the induction hypothesis to the facets; Chan and Pak take it from the structure
+of the faces of a polytope in an a-type. No simplicity is needed.
+
+\begin{lemma}[Mixed volumes and volumes scale alike]\label{lem:mvscale2}
+\textup{(1)} A linear isomorphism $F$ of $\mathbb{R}^n$ multiplies the mixed
+volumes by $|\det F|$: $V_i(FK,FL) = |\det F|\,V_i(K,L)$.
+\textup{(2)} Let a polytope $P$ and a set $Q$ lie in a subspace $V$ of
+$\mathbb{R}^n$, and let $\varphi,\psi:\mathbb{R}^n\to\mathbb{R}^m$ be linear and
+injective on $V$, with $\varphi P$ and $\psi P$ of nonempty interior. Then for
+every $k$, $V_k(\varphi P,\varphi Q)\,\mathrm{vol}(\psi P) =
+V_k(\psi P,\psi Q)\,\mathrm{vol}(\varphi P)$.
+\end{lemma}
+
+In Lean, (1) is \lean{mixedVolume\_image} and (2) is
+\lean{mixedVolume\_comp\_smul\_volume}.
+
+\begin{proof}
+(1) $\mathrm{vol}(a\,FK+b\,FL) = |\det F|\,\mathrm{vol}(aK+bL)$, so
+$|\det F|\,V_i(K,L)$ are coefficients of Minkowski's theorem for $FK$, $FL$,
+and the volumes determine them (Section~\ref{sec:mink}).
+(2) Restricted to $V$, the maps $\varphi$ and $\psi$ are bijections onto
+$\mathbb{R}^m$, because the image of $P$ has nonempty interior. So
+$\varphi = T\circ\psi$ on $V$ for a linear isomorphism $T$ of $\mathbb{R}^m$,
+and by (1) both the mixed volumes and the volumes are multiplied by $|\det T|$.
+\end{proof}
+
+So the facet recursion of Theorem~\ref{thm:recursion} can be iterated through
+the ridges without a dependence on the chosen projections. The induction
+of\cite[\S6.4--6.5]{CP} also needs the mixed volume matrix of\cite[\S6.3]{CP}
+and its properties, which are not formalized; so this section, too, yields no
+new case of the Alexandrov--Fenchel inequality.
 
 \section{The Lean formalization}\label{sec:lean}
 
@@ -3014,6 +3147,16 @@ Theorem~\ref{prop:pf} & \lean{eigenvalue\_le\_one\_of\_irreducible},
 After Theorem~\ref{prop:pf} & \lean{isHyperbolic\_of\_inh\_pull\_irreducible},
   \lean{isHyperbolic\_onesTwo} (\lean{ACPP.Hyperbolic}); used on no route to the
   margin\\
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
 Lemma~\ref{lem:support} & \lean{support}, \lean{mem\_normalFace\_iff\_support\_eq},
   \lean{exists\_support\_eq}, \lean{support\_add\_singleton},
   \lean{support\_smul\_add\_smul}, \lean{support\_pos\_of\_mem\_interior}
@@ -3039,6 +3182,21 @@ Theorem~\ref{thm:recursion} & \lean{volume\_smul\_add\_smul\_eq\_zero\_of\_span\
   \lean{mixedVolume\_eq\_sum\_binomLift} (\lean{ACPP.MixedVolumeRecursion})\\
 Theorem~\ref{thm:mvpos} & \lean{mixedVolume\_pos\_of\_stronglyIsomorphic}
   (\lean{ACPP.MixedVolumeRecursion}); used on no route to the margin\\
+Lemma~\ref{lem:ridge} & \lean{support\_normalFace\_sub\_smul},
+  \lean{support\_normalFace\_eq\_of\_mem},
+  \lean{support\_normalFace\_sub\_smul\_of\_mem},
+  \lean{support\_image\_removeNth} (\lean{ACPP.Ridges})\\
+Lemma~\ref{lem:sharedface} & \lean{normalFace\_normalFace\_eq\_inter},
+  \lean{normalFace\_add\_eq\_inter}, \lean{normalFace\_smul\_add\_smul\_eq\_inter},
+  \lean{normalFace\_normalFace\_eq\_of\_subset} (\lean{ACPP.Ridges})\\
+Theorem~\ref{thm:ridges} & \lean{exists\_second\_facet},
+  \lean{normalFace\_eq\_or\_eq\_of\_subset\_ridge},
+  \lean{facet\_of\_facet\_eq\_or\_eq},
+  \lean{finrank\_vectorSpan\_le\_of\_hyperplane} (\lean{ACPP.Ridges}); used on no
+  route to the margin\\
+Lemma~\ref{lem:mvscale2} & \lean{mixedVolume\_image},
+  \lean{mixedVolume\_comp\_smul\_volume},
+  \lean{mixedVolume\_comp\_smul\_volume'} (\lean{ACPP.Ridges})\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -3106,7 +3264,11 @@ Lean proves each of them in general.
   from~\cite[\S6.2]{CP}: Theorem~\ref{thm:recursion} and Theorem~\ref{thm:mvpos}
   are Lemmas~6.8 and~6.3 of~\cite{CP} for two polytopes, and the proof of
   Theorem~\ref{thm:mvpos} is an induction on the dimension, not the appeal to
-  the monotonicity of mixed volumes that~\cite{CP} makes. Section~\ref{sec:hyp}
+  the monotonicity of mixed volumes that~\cite{CP} makes. Lemma~\ref{lem:ridge}
+  is Lemma~6.6 of~\cite{CP} in its two parts, for directions in place of the unit
+  normals, and Theorem~\ref{thm:ridges} is the structure of the faces of
+  dimension $m-2$ that~\cite[\S6.2--6.3]{CP} takes as known; the mixed volume
+  matrix is not defined here. Section~\ref{sec:hyp}
   is transcribed from~\cite[\S3.2--3.4]{CP} and~\cite[Lemma~2.9]{SvH19};
   Theorem~\ref{prop:pf} proves, for the matrices to which~\cite{CP} applies it,
   the two consequences of the Perron--Frobenius theorem that the proof
@@ -3130,7 +3292,7 @@ Lean proves each of them in general.
 \item The algebraic engine of Section~\ref{sec:hyp} and the facts of
   Section~\ref{sec:faces} are not applied to the inequality. The mixed volume
   matrix of~\cite[\S6.3]{CP}, its relation to the support vectors of the
-  facets~\cite[Lemmas~6.6, 6.9--6.11, 6.14]{CP}, the irreducibility of its
+  facets~\cite[Lemmas~6.9--6.11, 6.14]{CP}, the irreducibility of its
   facet graph~\cite[Lemma~6.12]{CP} and the planar case~\cite[Lemma~6.17]{CP} are
   not formalized, nor are the perturbation of the support vector of a simple
   polytope~\cite[Lemma~6.4]{CP} and the passage from simple to general
