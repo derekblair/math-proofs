@@ -1,0 +1,24 @@
+1085439113785509702 1.0854391137855097
+512032887645010
+{
+  thetaCells: 1024,
+  pCells: 25,
+  tCells: 30,
+  upperPP: -0.04914746262349743,
+  upperTT: -0.055623077651209794
+}
+{
+  N: '32768',
+  Dleft: [ '290661415928700', '387946518044562' ],
+  Dright: [ '-994192103232053', '-896613668302704' ],
+  Bleft: [ '1085716060733797650', '1085774451120765648' ],
+  BstarUpper: '1085776390853355871',
+  scale: '1000000000000000000'
+}
+progress 30000 9 24
+progress 40000 9 24
+progress 50000 17 24
+done 61947 0 24 1085429959680035348
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'BinomialTwoSided.symmetric_center_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialTwoSided.improved_two_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
