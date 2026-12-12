@@ -1,0 +1,2 @@
+n=63: weights=[1, 1, 1, 2, 2, 2, 4, 4, 4], base_fields={7: 288, 9: 224}, mean=63/8, positives=163426623278020558848, negatives=127109595882904879104, lift_blocks=18
+n=67: weights=[2, 1, 1, 1, 2, 2, 2, 4, 4, 4], base_fields={7: 448, 9: 576}, mean=65/8, positives=2771623297074860130304, negatives=2172104114679299702784, lift_blocks=19
