@@ -1,0 +1,31 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+'HubEmbedding.mixed_star_embeds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.mixed_star_two_n_sub_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.one_satellite_two_n_sub_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.two_satellites_two_n_sub_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+@HubEmbedding.two_satellites_two_n_sub_five : ∀ {V : Type u_1} [DecidableEq V] (a : V → V → Prop) [DecidableRel a]
+  [inst : Fintype V],
+  HubEmbedding.IsTournament a →
+    ∀ {d k : ℕ},
+      3 ≤ d →
+        ∀ (b : Bool),
+          2 * Fintype.card (HubEmbedding.TwoSatelliteVertex d k) - 5 ≤ Fintype.card V →
+            ∃ f, ∀ {u v : HubEmbedding.TwoSatelliteVertex d k}, HubEmbedding.TwoSatelliteArc b u v → a (f u) (f v)
+def HubEmbedding.TwoSatelliteArc : {d k : ℕ} →
+  Bool → HubEmbedding.TwoSatelliteVertex d k → HubEmbedding.TwoSatelliteVertex d k → Prop :=
+fun {d k} b x x_1 =>
+  match x, x_1 with
+  | some (Sum.inl val), none => True
+  | none, some (Sum.inr (some (some val))) => True
+  | some (Sum.inr none), some (Sum.inr (some (some none))) => True
+  | some (Sum.inr (some none)), some (Sum.inr (some (some none))) => b = false
+  | some (Sum.inr (some none)), some (Sum.inr (some (some (some none)))) => b = true
+  | x, x_2 => False
+'HubEmbedding.two_satellites_two_n_sub_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.two_satellite_seats' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.low_side_cross_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+babe70104366d43ac644ca9f5433634a586e35fbc34026731f6e80d3ffbe9d35  Audit.lean
+29451ef1ad2636957a1f0c3c4d74a8a29d2ecbd55c673107cbc8dd3f5c76704d  MixedStar.lean
+7ba6ef27ed58e2b2d5f802c42d450ba137a5589670907ea1f4afaca164dada58  OneSatellite.lean
+58c753ac0d517fa9f17b3d298e8ea958faf48fa5a3b665f78480d299e711e8aa  TwoSatellites.lean

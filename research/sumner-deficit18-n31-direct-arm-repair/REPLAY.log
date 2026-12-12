@@ -1,0 +1,6 @@
+nibbles
+v24.21.0
+4d4d4bd7691e5b57ca07e3a405e90b20c02835bfccded226d76129f630286720  -
+{"n31":[[15,1,14,0]],"n30":[[13,3,13,0],[14,1,13,1],[14,2,13,0],[15,1,14,0]],"positivePartitions":907,"positiveExceptions":[[14,[15]],[15,[16]],[16,[17]],[16,[16,2]]]}
+D18-N31-TWO-LANE-RESTORATION-ARITHMETIC-PASS
+EXIT=0
