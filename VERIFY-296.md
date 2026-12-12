@@ -1,4 +1,4 @@
-# VERIFY-296 — PR #296 verification lane (math-verify-296) and formalization lanes (math-formalize-296, math-formalize2-296, math-formalize3-296, math-formalize3r-296)
+# VERIFY-296 — PR #296 verification lane (math-verify-296) and formalization lanes (math-formalize-296, math-formalize2-296, math-formalize3-296, math-formalize3r-296, math-formalize4-296)
 
 - **Lane:** `math-verify-296` on bakkie (batch 13 verify+PDF, math-orchestrator 2026-12-09). Run 2026-12-09 to 2026-12-10 (machine local time).
 - **PR:** derekblair/math-proofs#296, "Prove Tokushige’s k=7, k=8 and k=9 cases and determine eight Hamming burning numbers". State recorded by `gh pr view 296`: draft, OPEN, base `master`.
@@ -10,23 +10,26 @@
 - **Second formalization lane:** `math-formalize2-296` on bakkie, 2026-12-10, the successor to the PARTIAL verdict of `math-formalize-296`. It added Lean commits `350d611b5` (b(H(15,3)) = 12 and b(H(18,3)) = 14), `e33821114` (b(H(21,3)) = 16) and `23c1aa266` (`Statement 7` for 265 profile shapes) to the same branch, plus the commit that records this update. Before each push, `git fetch` confirmed that the remote branch was at the expected parent. The details are in §12.
 - **Third formalization lane:** `math-formalize3-296` on bakkie, 2026-12-10, the successor to the PARTIAL verdict of `math-formalize2-296`. It merged master (`68cfa271e`) and added Lean commits `10706d81f` (`Statement 7` for all 281 balanced shapes), `040e79fba` (b(H(24,3)) = 18 reduced to 1,452 mixed profiles) and `4359dccba` (b(H(24,3)) = 18 and `sixBurningNumbers`) to the same branch, plus the commit that records this update. Before each push, `git fetch` confirmed that the remote branch was at the expected parent. The details are in §13.
 - **Resumed third formalization lane:** `math-formalize3r-296` on bakkie, 2026-12-10. It merged master (`898005439`) and added Lean commit `f4386d558` (`Statement 7` reduced to 2,444 explicit residual profiles). The `math-verify-296-kimi` resume completed its interrupted verification and recording work. The details are in §14.
+- **Fourth formalization lane:** `math-formalize4-296` on bakkie, 2026-12-11. It adds exact joint-colour counting and certificate soundness, but its numerical residual certificates remain infeasible for the trusted kernel in this tranche. The details and exact gap are in §15.
 
-## Current verdict (math-formalize3r-296, 2026-12-10): PARTIAL
+## Current verdict (math-formalize4-296, 2026-12-11): PARTIAL
 
-The headline is stated in Lean in Tokushige's original form (§11). More of it is now proved, but not all of it. Nothing below claims more than the Lean kernel checked (§14).
+The headline is stated in Lean in Tokushige's original form (§11). More of it is now proved, but not all of it. Nothing below claims more than the Lean kernel checked (§15).
 
 - **Proved.** Each item is kernel-checked from a fresh 262-module build at `f4386d558`, depends only on `propext`, `Classical.choice` and `Quot.sound`, and passes a `leanchecker` replay (all 43 modules of this lane). GitHub CI also passed on `f4386d558`: push run 48726897845 and PR run 48726901887 (§14.11).
   - `Statement 7` for every centre list unless one of the 18 symmetric images of its type profile is among 2,444 explicitly listed residual profiles (`Tokushige7.statement7_of_not_residual`, new).
   - `Tokushige7.statement7_iff_residual : Statement 7 ↔ Residual7` (new), reducing the rest of k = 7 to the centre lists whose profiles are in that list.
   - `Statement 7` for every centre list whose first three centres have one of the 281 accepted profile shapes (`Tokushige7.statement7_accepted`, from §13).
+  - Exact two-colour block distributions, exact three-colour bad-word counts, and joint-certificate soundness (`TokushigeJointBlocks.count_total_bad_cols`, `TokushigeJointCheck.jointCert_sound` and `statement7_of_joint_cert`, new in §15).
+  - `Tokushige7.statement7_of_jointCertificates : JointShapeCertificates7 → Statement 7` and the corresponding implication for `Residual7` and `b(H(22,3)) = 16` (new in §15). The reduction and all 2,444 lookup and code checks are unconditional; only the 32 numerical certificate propositions remain.
   - b(H(24,3)) = 18 and `TokushigeProblem.sixBurningNumbers` (from §13). With n = 12 and 25 from the PR, **all 8 headline burning numbers are proved**, so C4 is complete.
   - Everything listed as proved in the previous verdicts.
-- **Stated but not proved: the exact remaining gap (§14.9).**
-  - `Tokushige7.Residual7`: `Statement 7` for the centre lists whose profile is one of the 2,444 residual entries. Their 18-image orbits contain 34,326 of the 5,852,925 profiles, a count made outside Lean. This strictly shrinks the previous `Remaining7` gap of 4,410,270 profiles.
+- **Stated but not proved: the exact remaining gap (§15.3).**
+  - `Tokushige7.JointShapeCertificates7`: exactly 32 numerical propositions `jointCertOK jointBankOf c = true`, one for each joint shape. The expanded search supplies certificates for all 2,444 residual rows, and Lean proves that these 32 checks imply `Residual7` and `Statement 7`; the checks themselves are not proved (§15.3). Thus unconditional `Statement 7` and `Residual7` remain open, with the previous 2,444-profile gap reduced to a finite list of 32 explicit numerical obligations. Their 18-image orbits contain 34,326 of the 5,852,925 profiles, a count made outside Lean.
   - `Statement 8` and `Statement 9`, with no reduction to a finite certificate. The next faithful increment requires the k-parametric refactor described in §14.9.
 - **Headline status.** C1 (k = 7) is partial; C2 and C3 (k = 8, 9) are open; C4 is complete: all eight burning numbers, including the six that the PR had only computer-assisted (n = 15, 18, 20, 21, 23, 24). The headline is not PASS.
-- **Paper.** The updated preprint is present as a reproducible 23-page PDF; its claims, verification figures and remaining gap agree with the Lean proof (§14.10).
-- **PR data used.** The proofs use the same three PR files as data only: `dimension-21/H21-CERT.tsv.gz.b64` (histograms `m`), `dimension-24/H24-CERT.tsv.gz` (histograms `m` and `cut`), and `GOOD-BALANCED-SHAPES.tsv`. The residual search uses the accepted shapes to propose certificate codes; Lean checks every code. The PR's C++, Node and Python replays were not rerun.
+- **Paper.** The updated preprint is present as a reproducible 23-page PDF; its claims, verification figures and remaining gap agree with the Lean proof (§15.6).
+- **PR data used.** The proofs use the same three PR files as data only: `dimension-21/H21-CERT.tsv.gz.b64` (histograms `m`), `dimension-24/H24-CERT.tsv.gz` (histograms `m` and `cut`), and `GOOD-BALANCED-SHAPES.tsv`. The residual search uses the accepted shapes to propose certificate codes; Lean checks every code. The PR's Node and Python replays were not rerun; the expanded `nfcert` and exact-joint C++ replays passed (§15.2).
 
 ## Verdict (math-formalize3-296, 2026-12-10): PARTIAL; superseded, kept for history
 
@@ -3216,6 +3219,64 @@ Other files:
 'Tokushige7.statement7_iff_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Tokushige7.statement7_of_not_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
+
+## 15. Fourth formalization lane (math-formalize4-296, 2026-12-11)
+
+### 15.1 Brief and outcome
+
+**Verdict: PARTIAL.** The lane adds eight modules. It proves exact two-colour block counting, the three-colour union bound, joint-certificate soundness, and the reduction of `Statement 7` to 32 explicit numerical certificate propositions. It does not prove those 32 propositions, so unconditional `Statement 7` and `Residual7` remain open. `Statement 8` and `Statement 9` also remain open. No headline hypothesis was weakened.
+
+The new modules are:
+
+- `TernaryTokushigeJoint`: joint difference distributions, packed products, grouped selections, and a threshold-bucket evaluator with its correctness proof;
+- `TernaryTokushigeJointBlocks`: exact joint coefficients and exact three-colour bad-word counts;
+- `TernaryTokushigeJointCheck`: the no-factor-of-three union bound, bank checks, and `statement7_of_joint_cert`;
+- `TernaryTokushige7JointBanks` and `TernaryTokushige7JointBankFacts`: the size-0-to-10 banks and their kernel checks;
+- `TernaryTokushige7JointShapes`: the 32 certificate definitions and `JointShapeCertificates7`;
+- `TernaryTokushige7JointResidualData`: the shape tree and all 2,444 residual certificate codes;
+- `TernaryTokushige7JointResidual`: lookup and code checks and the conditional residual and headline theorems.
+
+The main new implications are:
+
+```
+Tokushige7.statement7_residual_of_jointCertificates :
+  JointShapeCertificates7 → Residual7
+Tokushige7.statement7_of_jointCertificates :
+  JointShapeCertificates7 → Statement 7
+Tokushige7.burningNumber_22_of_jointCertificates :
+  JointShapeCertificates7 → BurningNumberIs 22 16
+```
+
+### 15.2 External certificates, transcription and prior art
+
+The expanded normal-form search was rerun with the 551 accepted shapes:
+
+```
+$ /tmp/kimi-296-4/nfcert .../joint/accepted551.txt /tmp/kimi-296-4/nfcerts551-fresh.tsv
+NF 379559 identity 316827 coalesced 62732 residual 0
+$ cmp /tmp/kimi-296-4/nfcerts551-fresh.tsv /tmp/kimi-296-4/nfcerts551.tsv
+# exit 0
+```
+
+A separate Python replay checked every stored residual row's block disjointness, sorted shape, and all nine first-three-band phase conditions: `RESIDUAL_CERTIFICATES rows=2444 shapes_and_phases_pass=1`. The replay can choose a different valid block witness from the stored one, so row validation checks the stored certificate itself rather than demanding identical witnesses. The 32 joint rows match `GOOD-JOINT-SHAPES.tsv` verbatim in shape, mass, and sum of bounds: `JOINT_TRANSCRIPTION rows=32 source_verbatim=1`.
+
+The exact-joint C++ program was rerun for every shape, comparing the leaf count, mass, sum of bounds, and all eleven bounds with `joint-bounds32.tsv`: `EXACT_JOINT_REPLAY shapes=32 leaves=8278488 all_pass=1`. These are external checks, not Lean proofs of the 32 numerical propositions.
+
+Mellino's independent `k = 6` work was checked at <https://hexagonmath.org/2611.01429v1>: it covers `n = 19`, not `k = 7`--`11`. It is cited in the preprint; no novelty claim is made.
+
+### 15.3 The exact remaining gap and the numerical limit
+
+`JointShapeCertificates7` is the finite proposition
+
+```
+∀ c ∈ jointCerts, jointCertOK jointBankOf c = true
+```
+
+with 32 certificate entries. The lookup, profile agreement, block, phase, shape-membership, and residual-code checks are proved without assuming this proposition. Thus the remaining gap is exactly these 32 numerical evaluations, rather than an informal appeal to the external search. Once they are proved, the conditional theorems in §15.1 give `Residual7`, `Statement 7`, and `b(H(22,3)) = 16` immediately.
+
+The grouped evaluator was necessary to avoid subsequence enumeration. For shape `[2,2,2,2,2,3,3,3,3]` it has 8,820 leaves, grouped as 252 selections from the size-2 bank and 35 from the size-3 bank. A generated 126-shard version, with at most 210 leaves per shard, was killed under `MemoryMax=12G`: `EXIT -9 SECONDS 108.1 PEAK_RSS_KIB 14022220`. Bitwise digit extraction, fused band evaluation, and threshold buckets improved the evaluator, but a 210-leaf trusted-kernel shard still took `155.2 s` and peaked at `4,680 MiB`; plain `decide` took `243.8 s` and `4,702 MiB`. All 32 shapes have 8,278,488 grouped leaves. Completing them in this tranche was therefore infeasible under the one-build-at-a-time rule. The generator retains `--shards` for emitting the numerical proof obligations, but no numerical shard theorem is claimed in this lane.
+
+No progress is claimed for `Statement 8` or `Statement 9`.
 
 ## Appendix A — `Probe296.lean` (verbatim)
 
