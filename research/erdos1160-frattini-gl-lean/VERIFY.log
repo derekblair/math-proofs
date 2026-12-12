@@ -1,0 +1,22 @@
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+FrattiniGL.quotient_aut_card.{u_1} {G : Type u_1} [Group G] [Finite G] {p s : ℕ} [pp : Fact (Nat.Prime p)]
+  (hp : IsPGroup p G) (hs : Nat.card (G ⧸ frattini G) = p ^ s) :
+  Nat.card (MulAut (G ⧸ frattini G)) = ∏ i, (p ^ s - p ^ ↑i)
+FrattiniGL.nilpotent_quotient_divisibility.{u_1} {G : Type u_1} [Group G] [Finite G] (F : Subgroup G) [F.Normal]
+  (hc : Subgroup.centralizer ↑F ≤ F) (hNil : Group.IsNilpotent ↥F)
+  (P : (i : ↥(Nat.card ↥F).primeFactors) → Sylow ↑i ↥F) :
+  ∃ h s,
+    (∀ (i : ↥(Nat.card ↥F).primeFactors), Nat.card ↥↑(P i) = ↑i ^ h i) ∧
+      (∀ (i : ↥(Nat.card ↥F).primeFactors), Nat.card (↥↑(P i) ⧸ frattini ↥↑(P i)) = ↑i ^ s i) ∧
+        Nat.card (G ⧸ F) ∣ ∏ i, ↑i ^ (s i * (h i - s i)) * ∏ j, (↑i ^ s i - ↑i ^ ↑j)
+'FrattiniGL.quotient_aut_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrattiniGL.aut_dvd_gl_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrattiniGL.quotient_card_dvd_aut_of_self_centralizing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrattiniGL.quotient_dvd_factor_gl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrattiniGL.nilpotent_quotient_divisibility' depends on axioms: [propext, Classical.choice, Quot.sound]
+940d43a28de590fb9894d3a77605495c8035afa8e90944c4e7faa81cfef96898  CentralFrattini.lean
+db5b5498d4a5fe7bb4f97ef7b2c7002f1d5d38c55466225f537dfb783f5435f7  FrattiniRank.lean
+1d6553b33ebb240038d3f7230741d6b3fe31743f5f2cbd6db04453eb9de2dffa  FrattiniAutKernel.lean
+1c251f76cd6bfe732e4d6bd9e570a52255e41e700baa09ca7f78fede604b4fb4  FrattiniGL.lean
+1166e15d26848d3054bb89911cca43a3bb73ecb7b4c0f3c7b8ba38f8ed69855b  Audit.lean

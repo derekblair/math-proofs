@@ -1,0 +1,24 @@
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+RankedTypeCount.prime_central_fiber_card.{u_1, u_2, u_3} {X : Type u_1} {I : Type u_2} (R : Set (FreeGroup X))
+  [Finite ↑R] (p : ℕ) [Fact (Nat.Prime p)] (G : I → Type u_3) [(i : I) → Group (G i)]
+  (different : ∀ {a b : I}, Nonempty (G a ≃* G b) → a = b)
+  (extn : ∀ (j : I), ∃ q, Function.Surjective ⇑q ∧ Nat.card ↥q.ker = p ∧ q.ker ≤ Subgroup.center (G j)) :
+  Finite I ∧ Nat.card I ≤ p ^ Nat.card ↑R
+RankedTypeCount.pgroup_types_card.{u_1, u_2} {p : ℕ} [pp : Fact (Nat.Prime p)] (a d : ℕ) {I : Type u_1}
+  (G : I → Type u_2) [(i : I) → Group (G i)] [∀ (i : I), Finite (G i)]
+  (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j) (hc : ∀ (i : I), Nat.card (G i) = p ^ a)
+  (hgen : ∀ (i : I), ∃ g, Subgroup.closure (Set.range g) = ⊤)
+  (hmin : ∀ (i : I) (k : ℕ), (∃ g, Subgroup.closure (Set.range g) = ⊤) → d ≤ k) :
+  Finite I ∧ Nat.card I ≤ p ^ (d * a * (a - d) / 2)
+'RankedTypeCount.central_fiber_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankedTypeCount.prime_central_fiber_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankedTypeCount.pgroup_types_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+56301813096e1b825460d5655da457b99e45cc7d247f96695c36a19c51e8f834  Audit.lean
+940d43a28de590fb9894d3a77605495c8035afa8e90944c4e7faa81cfef96898  CentralFrattini.lean
+95c80252fbc9b8e892b44a07a6a03325606737530038b7a526b9fb07e103ac03  CentralReverse.lean
+ce51561d0a8a35f305cba56d3ca47f528f23b0f9e83414518c90dcb6208b9639  FixedQuotient.lean
+a11a4f19d1bca4902358101a2ae9573e320f5ece78892e61f4ad53e4cd34725f  FixedQuotientCounting.lean
+db5b5498d4a5fe7bb4f97ef7b2c7002f1d5d38c55466225f537dfb783f5435f7  FrattiniRank.lean
+cd7a272b5ae1f40a2d2d2a4476bbee3d2a5ada390893c26f59fa4c911fcf5299  RankedPresentation.lean
+829975e6e8bc7c421d3acbae1f4c0cc95e98fdf874a6273aa0a90d93466bd25e  RankedTypeCount.lean

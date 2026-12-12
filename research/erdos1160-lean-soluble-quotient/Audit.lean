@@ -1,0 +1,11 @@
+import SolublePresentation
+#check SolublePresentation.extend
+#check SolublePresentation.extensionRels_card
+#check SolublePresentation.exists_prime_quotient
+#check SolublePresentation.bounded_soluble
+#check SolublePresentation.fixed_soluble_quotient_count
+#print axioms SolublePresentation.extend
+#print axioms SolublePresentation.extensionRels_card
+#print axioms SolublePresentation.exists_prime_quotient
+#print axioms SolublePresentation.bounded_soluble
+#print axioms SolublePresentation.fixed_soluble_quotient_count

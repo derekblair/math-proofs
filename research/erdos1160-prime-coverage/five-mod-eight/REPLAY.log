@@ -1,0 +1,3 @@
+{"slack":60,"at":[12,193,129,[12,129,129]],"bad":[],"count":29890,"mapRows":1422528,"fRows":21504672,"baseRows":92269184}
+uniform q=5 mod8 finite 12..255 PASS
+uniform q=5 mod8 analytic PASS 32591/307200 3645297/163840000

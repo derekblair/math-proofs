@@ -1,0 +1,9 @@
+import CoprimeFitting
+#check CoprimeFitting.split_type
+#check CoprimeFitting.split_fiber_soluble_quotient
+#check CoprimeFitting.fitting_fiber_general
+#check CoprimeFitting.fitting_partition_sylow_bound
+#print axioms CoprimeFitting.split_type
+#print axioms CoprimeFitting.split_fiber_soluble_quotient
+#print axioms CoprimeFitting.fitting_fiber_general
+#print axioms CoprimeFitting.fitting_partition_sylow_bound

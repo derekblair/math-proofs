@@ -1,0 +1,32 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+af5e323424ab0c3ea4579f109351b6c42a9393f1a6325a0a01b23ec5a9545be6  Audit.lean
+940d43a28de590fb9894d3a77605495c8035afa8e90944c4e7faa81cfef96898  CentralFrattini.lean
+95c80252fbc9b8e892b44a07a6a03325606737530038b7a526b9fb07e103ac03  CentralReverse.lean
+ce51561d0a8a35f305cba56d3ca47f528f23b0f9e83414518c90dcb6208b9639  FixedQuotient.lean
+a11a4f19d1bca4902358101a2ae9573e320f5ece78892e61f4ad53e4cd34725f  FixedQuotientCounting.lean
+db5b5498d4a5fe7bb4f97ef7b2c7002f1d5d38c55466225f537dfb783f5435f7  FrattiniRank.lean
+d7c0ed66443be9acbae8fafb8cd529c9e4dd51f6198859e6cf0fd00ee928fe9a  HigmanCocycle.lean
+24ce468716fd3fbe2aae260a4edb431294ce1587367d4d5024c5830d0842034c  HigmanOrbits.lean
+e005c8490008326169eaf46666723961f9217782ee1e6bd3218d7fa5bdb0106e  NilpotentOddComparison.lean
+1a92cb515985fb2ddceeb5f8549a3cc9c4eef7e3ee3b0c81cc817b52b51652c3  PrimePowerComparison.lean
+cd7a272b5ae1f40a2d2d2a4476bbee3d2a5ada390893c26f59fa4c911fcf5299  RankedPresentation.lean
+829975e6e8bc7c421d3acbae1f4c0cc95e98fdf874a6273aa0a90d93466bd25e  RankedTypeCount.lean
+NilpotentOddComparison.sylowProduct.{u_1} (n : ℕ) {G : Type u_1} [Group G] [Finite G] [Group.IsNilpotent G]
+  (hc : Nat.card G = n) : ((p : NilpotentOddComparison.Primes n) → ↥(NilpotentOddComparison.S n p)) ≃* G
+NilpotentOddComparison.sylowTypeBound.{u_1, u_2} (n : ℕ) {I : Type u_1} (G : I → Type u_2) [(i : I) → Group (G i)]
+  [∀ (i : I), Finite (G i)] [∀ (i : I), Group.IsNilpotent (G i)]
+  (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j) (hc : ∀ (i : I), Nat.card (G i) = n) :
+  Finite I ∧ Nat.card I ≤ ∏ p, (n.factorization ↑p + 1) * ↑p ^ (n.factorization ↑p ^ 3 / 8)
+NilpotentOddComparison.prod_power_upper {n m : ℕ} (h0 : n ≠ 0) (hn : ¬2 ∣ n) (hm : n ≤ 2 ^ m) :
+  (∏ p, (n.factorization ↑p + 1) * ↑p ^ (n.factorization ↑p ^ 3 / 8)) ^ 8 ≤
+    2 ^ (m * NilpotentOddComparison.omegaCount n ^ 2 + 8 * m)
+NilpotentOddComparison.oddNilpotentComparison.{u_1, u_2} {n m : ℕ} (hn : ¬2 ∣ n) (hm : n ≤ 2 ^ m) (h21 : 21 ≤ m)
+  {I : Type u_1} (G : I → Type u_2) [(i : I) → Group (G i)] [∀ (i : I), Finite (G i)]
+  [∀ (i : I), Group.IsNilpotent (G i)] (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j)
+  (hc : ∀ (i : I), Nat.card (G i) = n) : Finite I ∧ Nat.card I < Nat.card (PrimePowerComparison.DyadicTypes m)
+'NilpotentOddComparison.sylowProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NilpotentOddComparison.sylowTypeBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NilpotentOddComparison.prod_power_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NilpotentOddComparison.oddNilpotentComparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+COLD_PASS
