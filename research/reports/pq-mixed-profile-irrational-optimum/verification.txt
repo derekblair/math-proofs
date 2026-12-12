@@ -1,0 +1,3 @@
+130 exact bisection steps; 12 reduced positive candidates excluded; aggregate root ~0.57734397585603496702361103169259
+mod-37 exact Frobenius remainder and unit gcd verified
+Six Lean theorems checked; all axioms are subsets of propext, Classical.choice, Quot.sound.
