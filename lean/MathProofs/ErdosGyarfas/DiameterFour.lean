@@ -43,20 +43,29 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
 * `DiameterFour.SingleHubRim`: rim folds at a far root from the order-free hypotheses: at most two
   folds and, at order `42`, an edge inside layer three of every far root
   (`Residual.horiz_three_of_42`).
+* `DiameterFour.SingleHub42F`: at order `42`, one edge inside layer three and two folds give 86
+  feasible charts (`3,648` placement-and-degree rows in `SingleHub42F.Chart*`), leaving only two
+  edges inside layer three and no folds (`SingleHub42F.two_horiz_of_42`).
+* `DiameterFour.SingleHub42H`: at order `42`, two edges inside layer three and no folds normalize
+  under the `1,024` rooted-tree automorphisms preserving branch `C` (`SingleHub42H.Normalize`) to
+  `29` orbit representatives (`1,400` rows in `SingleHub42H.Chart*`).
+* `DiameterFour.SingleHub42`: one hub of eccentricity four at order `42` forces a `C₄` or a `C₈`
+  (`SingleHub42.false_of_42`), combining `SingleHubHex42`, `SingleHubRim`, `SingleHub42F` and
+  `SingleHub42H`.
 * `DiameterFour.SingleHub43`: one hub of eccentricity four at order `43` forces a `C₄` or a `C₈`
   (`SingleHub43.false_of_43`). Three folds are excluded; one horizontal edge and one fold give 54
   labelled charts, with all 3,006 placement-and-degree rows in `SingleHub43.Chart*`.
 * `DiameterFour.Statements`: the three headline theorems, Ducoffe–Dumitru Theorem 5.1 (1) and
   (3) and their restrictions to the three profiles, the finite-order gap cases and their residual
-  parts, including `SingleHubResidualGap42Horiz` and `TwoDegreeFourResidualGap42`.
+  parts, including `SingleHubResidualGap41`, `SingleHubResidualGap42Horiz` and
+  `TwoDegreeFourResidualGap42`.
 * `DiameterFour.Reduction`: each headline theorem from Theorem 5.1 (through its restrictions)
   and its gap proposition (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`,
   `mixedHubTheorem_of`, and the `_of_small` forms).
-* `DiameterFour.Residual`: the unconditional order bounds `42`, `42`, `45`, each gap
-  proposition from its residual part, `SingleHubResidualGap` from its order-42 part,
-  `TwoDegreeFourResidualGap` from its order-42 part, `SingleHubResidualGap42` from the absence
-  of a far `C₆` at order 42, and each headline theorem from Theorem 5.1 and the residual part
-  (`singleHubTheorem_of_residual42`, `singleHubTheorem_of_no_far_c6`,
-  `twoDegreeFourTheorem_of_residual42`, `mixedHubTheorem_of_residual`, and the
-  `_of_small_residual42` forms).
+* `DiameterFour.Residual`: the unconditional order bounds `41`, `42`, `45`, each gap
+  proposition from its residual part, `SingleHubResidualGap` from its order-41 part,
+  `TwoDegreeFourResidualGap` from its order-42 part, and each headline theorem from Theorem 5.1
+  and the residual part (`singleHubTheorem_of_residual41`,
+  `twoDegreeFourTheorem_of_residual42`, `mixedHubTheorem_of_residual`, and the `_of_small_*`
+  forms).
 -/

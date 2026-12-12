@@ -299,6 +299,42 @@ Chart chartS42F(int t, int a, int b) {
   return c;
 }
 
+// The order-42 charts of single-hub/PROOF.md with two edges inside layer three and no folds:
+// the full tree, the two distinct horizontal edges (a1, b1) and (a2, b2) (a1 < b1, a2 < b2),
+// and distinct rim slots below layer three. Closed labels 0-21, rim labels 22-41. The hub is
+// tried at every rim label of branch C, at the odd degrees 5, 7, ..., 19 (`S42H-a1-b1-a2-b2`).
+Chart chartS42H(int a1, int b1, int a2, int b2) {
+  Chart c;
+  c.name = "S42H-" + to_string(a1) + "-" + to_string(b1) + "-" + to_string(a2) + "-" + to_string(b2);
+  c.n = 42;
+  c.singleHub = true;
+  string suffix = to_string(a1) + "_" + to_string(b1) + "_" + to_string(a2) + "_" + to_string(b2);
+  c.module = "MathProofs.ErdosGyarfas.DiameterFour.SingleHub42H.Chart" + suffix;
+  c.ns = c.module;
+  c.data = "MathProofs.ErdosGyarfas.DiameterFour.SingleHub42H.Charts";
+  vector<int> deg(42, 0);
+  auto add = [&](int u, int v) { c.E.push_back({u, v}); deg[u]++; deg[v]++; };
+  for (int i = 1; i <= 3; i++) add(0, i);
+  for (int i = 4; i <= 9; i++) add(1 + (i - 4) / 2, i);
+  for (int i = 10; i <= 21; i++) add(4 + (i - 10) / 2, i);
+  add(a1, b1);
+  add(a2, b2);
+  int fresh = 22;
+  for (int l = 10; l <= 21; l++) {
+    int ns = 3 - deg[l];
+    for (int k = 0; k < ns; k++) {
+      if (l >= 18) {
+        c.hubs.push_back(fresh);
+        for (int D = 5; D <= 19; D += 2) c.rows.push_back({{fresh, D}});
+      }
+      add(l, fresh++);
+    }
+  }
+  assert(fresh == 42);
+  for (int i = 0; i < 22; i++) c.closed.push_back(i);
+  return c;
+}
+
 Chart chartByName(const string& nm) {
   if (nm == "S42") return chartS42();
   if (nm.rfind("S42F-", 0) == 0) {
@@ -306,6 +342,15 @@ Chart chartByName(const string& nm) {
     if (sscanf(nm.c_str() + 5, "%d-%d-%d", &t, &a, &b) == 3 && (t == 1 || t == 2) && 10 <= a && a < b && b <= 21 &&
         !((a < 14 && b < 14) || (a >= 14 && b < 18)))   // not inside one first branch
       return chartS42F(t, a, b);
+  }
+  if (nm.rfind("S42H-", 0) == 0) {
+    int a1, b1, a2, b2;
+    auto okEdge = [](int a, int b) {
+      return 10 <= a && a < b && b <= 21 && !((a < 14 && b < 14) || (a >= 14 && b < 18));
+    };
+    if (sscanf(nm.c_str() + 5, "%d-%d-%d-%d", &a1, &b1, &a2, &b2) == 4 &&
+        okEdge(a1, b1) && okEdge(a2, b2) && (a1 != a2 || b1 != b2))
+      return chartS42H(a1, b1, a2, b2);
   }
   if (nm.rfind("S41-", 0) == 0) {
     int u, v;
@@ -695,7 +740,23 @@ int main(int argc, char** argv) {
     for (int q = 0; q < j; q++) { if (q) t += ", "; t += r.pstate[q]; }
     return t + "]";
   };
+  const bool shareAny = getenv("SHARE_ALL_DEGREES") != nullptr;
   auto emitShared = [&]() {
+    // With SHARE_ALL_DEGREES set, if any degree of this hub has a certificate that does not
+    // mention the hub, the smallest such certificate refutes every degree of the hub at once
+    // through `Completion.check_hub_degree`.
+    if (shareAny && pending.size() >= 2) {
+      int best = -1;
+      size_t bestLen = ~size_t(0);
+      for (size_t k = 0; k < pending.size(); k++) {
+        if (!pending[k].nm) {
+          size_t len = pending[k].cert.size();
+          for (auto& pc : pending[k].pcert) len += pc.size();
+          if (len < bestLen) { bestLen = len; best = (int)k; }
+        }
+      }
+      if (best > 0) swap(pending[0], pending[best]);
+    }
     vector<char> used(pending.size(), 0);
     for (size_t k0 = 0; k0 < pending.size(); k0++) {
       if (used[k0]) continue;
@@ -703,8 +764,8 @@ int main(int argc, char** argv) {
       vector<size_t> grp;
       if (!rep.nm)
         for (size_t k = k0; k < pending.size(); k++)
-          if (!used[k] && !pending[k].nm && pending[k].cert == rep.cert &&
-              pending[k].pcert == rep.pcert) grp.push_back(k);
+          if (!used[k] && (shareAny || (!pending[k].nm && pending[k].cert == rep.cert &&
+              pending[k].pcert == rep.pcert))) grp.push_back(k);
       if (grp.size() < 2) {
         emitSolo(rep);
         used[k0] = 1;
