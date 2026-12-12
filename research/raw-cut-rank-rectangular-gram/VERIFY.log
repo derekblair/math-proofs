@@ -1,0 +1,4 @@
+PASS exact published and newer rectangular exponent comparisons
+PASS 288 exact rectangular Gram layouts including zero, sub-tile, full and partial widths
+PASS six explicit matched hierarchy parameter controls
+PASS exact 256-row distinct-support scheduled heavy and sub-tile fixture
