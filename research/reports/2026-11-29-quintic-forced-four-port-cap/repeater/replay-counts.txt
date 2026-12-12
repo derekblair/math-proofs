@@ -1,0 +1,7 @@
+5 20 Counter({'permutation cyclic pure4': 23688, 'permutation dead pure4': 4392, 'cross': 1917, 'no isolates': 1683, 'unit entries': 546, 'isolates': 234, 'no live': 34})
+3 4 Counter({'permutation cyclic pure4': 240, 'permutation dead pure4': 240, 'unit entries': 39, 'cross': 17, 'no isolates': 13, 'isolates': 4, 'no live': 2})
+10 dead 0 bounded 0 unbounded 0 primitive 4572
+10 dead 0 bounded 0 unbounded 0 primitive 4572
+8 dead 120 bounded 0 unbounded 0 primitive 120
+8 dead 120 bounded 0 unbounded 0 primitive 120
+four independent full 25-by-25 matrix checks
