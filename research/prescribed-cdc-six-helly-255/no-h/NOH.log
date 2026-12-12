@@ -1,0 +1,55 @@
+fixed permutations 24
+catalogue 12445 fixed-label 38806
+high-cut shapes 10153
+mode 0 i 3000 pairs 292230 sizepossible 292230 variants 4633554 disj 2 cutpossible 0
+mode 0 i 4000 pairs 567645 sizepossible 567645 variants 9144623 disj 2 cutpossible 0
+mode 0 i 9000 pairs 2710956 sizepossible 2408684 variants 41009808 disj 26 cutpossible 0
+mode 0 i 12000 pairs 5205151 sizepossible 4170116 variants 73444844 disj 26 cutpossible 0
+mode 0 i 19000 pairs 13330866 sizepossible 8365162 variants 152392267 disj 54 cutpossible 0
+mode 0 i 21000 pairs 16225056 sizepossible 10185176 variants 187690582 disj 54 cutpossible 0
+mode 0 i 22000 pairs 17817465 sizepossible 11361281 variants 210688209 disj 66 cutpossible 0
+mode 0 i 31000 pairs 33862335 sizepossible 21304208 variants 406958650 disj 261 cutpossible 0
+mode 0 i 32000 pairs 36529878 sizepossible 21973680 variants 419673527 disj 261 cutpossible 0
+mode 0 i 33000 pairs 39086061 sizepossible 22534819 variants 430339169 disj 261 cutpossible 0
+mode 0 i 37000 pairs 48024900 sizepossible 23825866 variants 454303170 disj 285 cutpossible 0
+END mode 0 pairs 51546781 sizepossible 24013848 variants 457470496 disj 285 cutpossible 0
+mode 1 i 0 pairs 10153 sizepossible 10069 variants 206379 disj 0 cutpossible 0
+mode 1 i 1000 pairs 10163153 sizepossible 9768545 variants 200422879 disj 1559 cutpossible 0
+mode 1 i 2000 pairs 20316153 sizepossible 18179898 variants 371894925 disj 1773 cutpossible 0
+mode 1 i 3000 pairs 30469153 sizepossible 25866506 variants 527718621 disj 1964 cutpossible 0
+mode 1 i 4000 pairs 40622153 sizepossible 33110638 variants 674159271 disj 1973 cutpossible 0
+mode 1 i 5000 pairs 50775153 sizepossible 39177732 variants 796229611 disj 2041 cutpossible 0
+mode 1 i 6000 pairs 60928153 sizepossible 44386847 variants 900493617 disj 2041 cutpossible 0
+mode 1 i 7000 pairs 71081153 sizepossible 48487319 variants 980885240 disj 2101 cutpossible 0
+mode 1 i 8000 pairs 81234153 sizepossible 50388698 variants 1015406349 disj 2101 cutpossible 0
+mode 1 i 9000 pairs 91387153 sizepossible 53540548 variants 1077962411 disj 2101 cutpossible 0
+mode 1 i 10000 pairs 101540153 sizepossible 57818634 variants 1162612106 disj 2254 cutpossible 0
+mode 1 i 11000 pairs 111693153 sizepossible 61642989 variants 1237972786 disj 2257 cutpossible 0
+mode 1 i 12000 pairs 121846153 sizepossible 64418518 variants 1292084257 disj 2257 cutpossible 0
+mode 1 i 13000 pairs 131999153 sizepossible 67019894 variants 1342489284 disj 2260 cutpossible 0
+mode 1 i 14000 pairs 142152153 sizepossible 69250173 variants 1385499516 disj 2278 cutpossible 0
+mode 1 i 15000 pairs 152305153 sizepossible 71695440 variants 1432866360 disj 2296 cutpossible 0
+mode 1 i 16000 pairs 162458153 sizepossible 73927118 variants 1475852385 disj 2299 cutpossible 0
+mode 1 i 17000 pairs 172611153 sizepossible 76709878 variants 1530772110 disj 2464 cutpossible 0
+mode 1 i 18000 pairs 182764153 sizepossible 81839087 variants 1633979828 disj 2624 cutpossible 0
+mode 1 i 19000 pairs 192917153 sizepossible 85686447 variants 1710404546 disj 2798 cutpossible 0
+mode 1 i 20000 pairs 203070153 sizepossible 89553803 variants 1787355554 disj 2798 cutpossible 0
+mode 1 i 21000 pairs 213223153 sizepossible 95222915 variants 1901257927 disj 2799 cutpossible 0
+mode 1 i 22000 pairs 223376153 sizepossible 99838963 variants 1992855495 disj 2964 cutpossible 0
+mode 1 i 23000 pairs 233529153 sizepossible 103815525 variants 2070933253 disj 2979 cutpossible 0
+mode 1 i 24000 pairs 243682153 sizepossible 108401783 variants 2161716696 disj 2985 cutpossible 0
+mode 1 i 25000 pairs 253835153 sizepossible 112785876 variants 2248268741 disj 2985 cutpossible 0
+mode 1 i 26000 pairs 263988153 sizepossible 116051899 variants 2311461798 disj 3201 cutpossible 0
+mode 1 i 27000 pairs 274141153 sizepossible 119235086 variants 2372961079 disj 3201 cutpossible 0
+mode 1 i 28000 pairs 284294153 sizepossible 122342128 variants 2433188479 disj 3207 cutpossible 0
+mode 1 i 29000 pairs 294447153 sizepossible 125258791 variants 2489476255 disj 3207 cutpossible 0
+mode 1 i 30000 pairs 304600153 sizepossible 127941291 variants 2541140942 disj 3207 cutpossible 0
+mode 1 i 31000 pairs 314753153 sizepossible 130017123 variants 2580305938 disj 3243 cutpossible 0
+mode 1 i 32000 pairs 324906153 sizepossible 131176416 variants 2601667323 disj 3243 cutpossible 0
+mode 1 i 33000 pairs 335059153 sizepossible 132260769 variants 2621450467 disj 3243 cutpossible 0
+mode 1 i 34000 pairs 345212153 sizepossible 133097252 variants 2636412880 disj 3243 cutpossible 0
+mode 1 i 35000 pairs 355365153 sizepossible 134030761 variants 2653205065 disj 3243 cutpossible 0
+mode 1 i 36000 pairs 365518153 sizepossible 134740594 variants 2665779276 disj 3279 cutpossible 0
+mode 1 i 37000 pairs 375671153 sizepossible 135106092 variants 2671852083 disj 3279 cutpossible 0
+mode 1 i 38000 pairs 385824153 sizepossible 135444482 variants 2677373729 disj 3279 cutpossible 0
+END mode 1 pairs 393997318 sizepossible 135608819 variants 2679980478 disj 3279 cutpossible 0

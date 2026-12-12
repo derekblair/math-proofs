@@ -1,0 +1,7 @@
+c4a7535d93f79584b546718190f51bb25b051961489d99ff4e099083ddedc74e  prescribed-cdc-residual-b2-words-census/DATA.sha256
+81c2cf2911d4daa916c24bd17ad96fe8e4a912194f1208274376b1f88cff21e6  prescribed-cdc-residual-b2-words-census/README.md
+079591af735c1868ebced189d91be12f3be6dd92a02b1d44057747a7ea6bd2c0  prescribed-cdc-residual-b2-words-census/SOURCE.sha256
+47afbaa295466e4503786382ce8737855d5edb450ba72d8c30e77d8e7921ca75  prescribed-cdc-residual-b2-words-census/base.cpp
+fa8059afce86007784281be638d2a80b240d9f6a5886b5d081dcde8c1e73f243  prescribed-cdc-residual-b2-words-census/independent.cpp
+907585cd0e241693d1be5e1ff68aa1a18b986de7efdac509f30c44336c47849d  prescribed-cdc-residual-b2-words-census/replay.sh
+717fc9c0a24e31a45a4a6c7650995b041f2da68d4556a5f6e36254a4cc5758fa  prescribed-cdc-residual-b2-words-census/residual.cpp

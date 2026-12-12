@@ -1,0 +1,46 @@
+README.md: OK
+solve.py: OK
+audit.py: OK
+colour4.cpp: OK
+caps4.cpp: OK
+audit4.cpp: OK
+stratified4.cpp: OK
+CoreClip.lean: OK
+replay.sh: OK
+count4.cpp: OK
+('proper cap4 complete', 12) ops 42 accepted ever 12
+no-common-edge mode complete ops 120 accepted ever 12
+('full complete', 3, 0, 57) ops 852 accepted ever 103
+path mode complete ops 909 accepted ever 103
+('full complete', 2, 3, 55) ops 2815 accepted ever 176
+TYPED DECISION COMPLETE; NO NOFLOW within the proven terminal types ops 4355 accepted ever 176
+Independent DAG witness, brute cuts, closed-coverage audit, and indexed/naive terminals agree.
+('UNKNOWN, budget exceeded', (('proper-fork', 201, 187),)) ops 201 accepted ever 187
+('proper cap4 complete', 262) ops 12042 accepted ever 330
+no-common-edge mode complete ops 46495 accepted ever 330
+('UNKNOWN, budget exceeded', (('first-full', 46496, 822),)) ops 46496 accepted ever 822
+no-common-edge mode complete ops 46495 accepted ever 330
+canonical classes 1 2 16 520  literal 4 18 232 9011 
+fork probes 2388805 admissible 4729 full 4660 distinct full triples 3372
+full support nonempty plateau marks 42 maximum charged J vertices 18 binary branching depth 2
+accepted rotation bases 4729 literal distinct colour recipes 81445 strict 80793
+caps products 122349 unary relaxations 6984
+size 1 exact joint states 4 max min vertices 1 representative 3
+size 2 exact joint states 18 max min vertices 5 representative (0,(3,0))
+size 3 exact joint states 424 max min vertices 19 representative ((((3,0),((3,(0,1)),(0,(3,1)))),1),1)
+size 4 exact joint states 37352 max min vertices 25 representative (1,(2,(2,((((3,1),((3,(0,1)),(1,(3,0)))),0),0))))
+independent colour joins 2433939 accepted 12285 literal recipes 81445
+independent all-cap combinations 126033 certified exact minima 37798 maximum 25
+literal typed cap recipes 172860 path3 17279 branch2 9269 by height 8919 346 4 0
+dominance path3 7207 branch2 2910
+exact path3 terminal joins 25974028 noflow 0
+exact branch2 terminal pair queries 4235505 color-hostile triples 582 noflow 0
+'CoreClip.pair_clip3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoreClip.triple_clip2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoreClip.general_unary_clip' depends on axioms: [propext, Quot.sound]
+'CoreClip.cap2_unary_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoreClip.cap2_binary_two' depends on axioms: [propext, Quot.sound]
+'CoreClip.fork_cap_commute' depends on axioms: [propext, Quot.sound]
+'CoreClip.edge_features' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoreClip.three_features' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXACT TYPED CORE PROCEDURE REPLAY COMPLETE (six remains unknown)

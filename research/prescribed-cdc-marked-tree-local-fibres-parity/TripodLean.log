@@ -1,0 +1,21 @@
+ordinary kernel chunk 0 passed
+ordinary kernel chunk 1 passed
+ordinary kernel chunk 2 passed
+ordinary kernel chunk 3 passed
+ordinary kernel chunk 4 passed
+ordinary kernel chunk 5 passed
+ordinary kernel chunk 6 passed
+ordinary kernel chunk 7 passed
+ordinary kernel chunk 8 passed
+ordinary kernel chunk 9 passed
+ordinary kernel chunk 10 passed
+ordinary kernel chunk 11 passed
+ordinary kernel chunk 12 passed
+ordinary kernel chunk 13 passed
+ordinary kernel chunk 14 passed
+ordinary kernel chunk 15 passed
+ordinary kernel chunk 16 passed
+'TripodFibres.rows_closed' depends on axioms: [propext, Quot.sound]
+'TripodFibres.eval_mem' depends on axioms: [propext, Quot.sound]
+'TripodFibres.large' depends on axioms: [propext, Quot.sound]
+'TripodFibres.opposite_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,62 @@
+caps.cpp: OK
+coverage.cpp: OK
+direct.cpp: OK
+early.cpp: OK
+helpers.cpp: OK
+owners.cpp: OK
+packed.cpp: OK
+rows.cpp: OK
+AffineMatching.lean: OK
+AffineSupport.lean: OK
+Dominance.lean: OK
+EarlyWitness.lean: OK
+OppositeArmPair.lean: OK
+README.md: OK
+replay.sh: OK
+FROZEN.sha256: OK
+/tmp/peter-five-closure/profiles.txt: OK
+disjoint paired arm cap-free 775 x 17595
+base leaves 105 relations 11025
+scanned 1000000 pass 749859 misses 250140/248891 inspected 701969011
+scanned 2000000 pass 1602799 misses 397200/393874 inspected 1196440003
+scanned 3000000 pass 2500571 misses 499428/495174 inspected 1555748465
+scanned 4000000 pass 3412975 misses 587024/582574 inspected 1894966094
+scanned 5000000 pass 4387214 misses 612785/608154 inspected 2013708960
+scanned 6000000 pass 5363206 misses 636793/631978 inspected 2122992942
+scanned 7000000 pass 6330232 misses 669767/664654 inspected 2259667174
+scanned 8000000 pass 7321886 misses 678113/672908 inspected 2306444755
+scanned 9000000 pass 8296056 misses 703943/698501 inspected 2418351017
+scanned 10000000 pass 9275576 misses 724423/718847 inspected 2514359782
+scanned 11000000 pass 10268114 misses 731885/726287 inspected 2559771061
+scanned 12000000 pass 11260897 misses 739102/733265 inspected 2601973925
+scanned 13000000 pass 12256553 misses 743446/737527 inspected 2629628009
+exact cap-free subset witnesses, pairs 13636125 proved 12883086 other 753039 distinct 747105
+source 17595 first 775 raw 13636125 all bad 753039 joint hard 285015
+original canonical 3257, lower used 17595 / 17595 cap envelope types 9295
+literal bad edges 14364072 bad+affine-isolation 5025612
+residual.txt: OK
+profiles.txt: OK
+owners.txt: OK
+caps.txt: OK
+rows.txt: OK
+literal bad edges 14364072 bad+affine-isolation 5025612
+small isolated tapes 670 threshold 1000000 exact quartets 158412880 expected 158412880 31-cap eligible 158412880 masks disjoint 0
+small isolated tapes 670 threshold 1000000 exact quartets 158412880 expected 158412880 31-cap eligible 158412880 masks disjoint 0
+literal bad edges 14364072 bad+affine-isolation 5025612
+tested 10719653, caps 10719653, early witness trials 31667281, misses 0
+tested 20178100, caps 20178100, early witness trials 61115617, misses 0
+tested 30237487, caps 30237487, early witness trials 86372043, misses 0
+tested 40116143, caps 40116143, early witness trials 106703181, misses 0
+tested 50756636, caps 50756636, early witness trials 125505224, misses 0
+tested 60363353, caps 60363353, early witness trials 157039891, misses 0
+tested 70145250, caps 70145250, early witness trials 175660077, misses 0
+tested 80550591, caps 80550591, early witness trials 207681039, misses 0
+tested 90370729, caps 90370729, early witness trials 238738730, misses 0
+tested 100359576, caps 100359576, early witness trials 267548158, misses 0
+tested 110404706, caps 110404706, early witness trials 305646102, misses 0
+tested 120720267, caps 120720267, early witness trials 335011319, misses 0
+tested 130078844, caps 130078844, early witness trials 355997178, misses 0
+tested 140453028, caps 140453028, early witness trials 376036957, misses 0
+tested 150080850, caps 150080850, early witness trials 393927253, misses 0
+small isolated tapes 670 threshold 1000000 exact quartets 158412880 expected 158412880 31-cap eligible 158412880 masks disjoint 0, early witness trials 409863639
+small isolated tapes 670 threshold 1000000 exact quartets 158412880 expected 158412880 31-cap eligible 158412880 masks disjoint 0, early witness trials 409863639

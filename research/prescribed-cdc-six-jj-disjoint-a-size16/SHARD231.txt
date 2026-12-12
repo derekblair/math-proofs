@@ -1,0 +1,1 @@
+General anchored rank-six head 231 ACD 76072700 bases 300 type pairs 259488, proofs with multiplicity 102503476, solves 23214375 residual 52858325

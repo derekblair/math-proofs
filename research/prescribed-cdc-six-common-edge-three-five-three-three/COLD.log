@@ -1,0 +1,72 @@
+EDGE-MONO-RICH-BACK.cpp: OK
+EDGE-OVERLAP-ONE.cpp: OK
+EDGE-SMALL-AUDIT.cpp: OK
+GB-audit.cpp: OK
+GB-exact.cpp: OK
+GB-thin-restore.cpp: OK
+backward.cpp: OK
+lower.cpp: OK
+screen.cpp: OK
+zero_h.cpp: OK
+EDGE-SMALL-DATA.py: OK
+literal.py: OK
+Geometries.lean: OK
+ReverseCut.lean: OK
+replay.sh: OK
+AUDIT.log: OK
+EXACT.log: OK
+GEOMETRIES.log: OK
+RICH.log: OK
+ReverseLean.log: OK
+THIN-RESTORE.log: OK
+README.md: OK
+INPUT.sha256: OK
+DATA.sha256: OK
+/tmp/peter-cdc-eff-replay-0038/profiles.txt: OK
+/tmp/peter-cdc-eff-replay-0038/four.txt: OK
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from GB-exact.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from GB-audit.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from EDGE-SMALL-AUDIT.cpp:2,
+                 from EDGE-OVERLAP-ONE.cpp:2,
+                 from GB-thin-restore.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from backward.cpp:2,
+                 from EDGE-MONO-RICH-BACK.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+In file included from zero_h.cpp:2,
+                 from lower.cpp:2:
+screen.cpp: In function ‘int screen_original_main(int, char**)’:
+screen.cpp:268:1: warning: control reaches end of non-void function [-Wreturn-type]
+  268 | }
+      | ^
+counts 3 58 9011
+profiles.txt: OK
+caps.txt: OK
+small.txt: OK
+literal thin placed 298615
+targets.txt: OK
+thin-lower-ghosts.txt: OK
+AUDIT.txt: OK
+B/G COMPLETE, three geometries and all literal and inherited cases

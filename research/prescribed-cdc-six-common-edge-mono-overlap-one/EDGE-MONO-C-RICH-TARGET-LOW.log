@@ -1,0 +1,5 @@
+lower 4-support stencils 201
+shape 7 57 endpoint 11658 eligible 11108 H 2324 V 5007 cuts 5253 scalar 5253
+shape 7 58 endpoint 11658 eligible 1809 H 243 V 243 cuts 243 scalar 243
+shape 14 51 endpoint 11658 eligible 6032 H 732 V 2090 cuts 2209 scalar 2195
+DONE literal targets 5040

@@ -1,0 +1,6 @@
+'CarryLines.vertical_meets' depends on axioms: [Quot.sound]
+'CarryLines.horizontal_meets' depends on axioms: [Quot.sound]
+'CarryLines.arbitrary_path' depends on axioms: [propext, Quot.sound]
+'CarryLines.h_at_step' depends on axioms: [Quot.sound]
+'CarryLines.v_at_step' depends on axioms: [Quot.sound]
+'CarryLines.slab_path' depends on axioms: [propext, Quot.sound]

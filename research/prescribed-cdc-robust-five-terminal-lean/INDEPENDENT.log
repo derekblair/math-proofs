@@ -1,0 +1,19 @@
+'TripodTerminal.literal_full' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'TripodTerminal.literal_gap' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+TripodTerminal.literal_full : TripodTerminal.trieShard terminalLines 0 120 = true
+TripodTerminal.literal_gap {rows : Array TripodTerminal.Row} (read : TripodTerminal.readRows terminalLines = some rows)
+  (p : Fin 5 → Fin 5) (pinj : ∀ ⦃i j : Fin 5⦄, p i = p j → i = j) {x y : TripodTerminal.Row} (hx : x ∈ rows)
+  (hy : y ∈ rows)
+  (hh :
+    have move := TripodTerminal.mkMove (TripodTerminal.injectiveTuple p);
+    TripodTerminal.robust x.s (TripodTerminal.permSig move.pm y.s) = true)
+  (hd : TripodTerminal.disj x.f ((TripodTerminal.mkMove (TripodTerminal.injectiveTuple p)).flux y.f) = true) :
+  TripodTerminal.good x.f ((TripodTerminal.mkMove (TripodTerminal.injectiveTuple p)).flux y.f) = true

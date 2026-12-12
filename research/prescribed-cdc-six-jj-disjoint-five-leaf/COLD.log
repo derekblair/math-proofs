@@ -1,0 +1,13 @@
+check.cpp: OK
+helpers.cpp: OK
+packed.cpp: OK
+OppositeArmPair.lean: OK
+independent.py: OK
+README.md: OK
+replay.sh: OK
+/tmp/peter-five-closure/profiles.txt: OK
+literal min16 105 canonical with a min16 stencil 2840 / 3257
+exact disjoint no-cut joins 121550625 misses 0
+literal min16 105 canonical with a min16 stencil 2840 / 3257
+exact disjoint no-cut joins 121550625 misses 0
+literal generated five-leaf profiles equal full cardinal-16 catalogue slice: 105

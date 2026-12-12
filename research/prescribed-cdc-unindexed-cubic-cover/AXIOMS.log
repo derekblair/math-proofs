@@ -1,0 +1,8 @@
+'PrescribedCoverAlgebra.pred_succ' depends on axioms: [propext, Quot.sound]
+'PrescribedCoverAlgebra.succ_pred' depends on axioms: [propext, Quot.sound]
+'PrescribedCoverAlgebra.succ_twice_not_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCoverAlgebra.chart_from_circular_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCoverAlgebra.cycleVertex_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCoverAlgebra.cycleVertex_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCoverAlgebra.cycleVertex_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCoverAlgebra.unindexed_cubic_to_prescribed_five' depends on axioms: [propext, Classical.choice, Quot.sound]

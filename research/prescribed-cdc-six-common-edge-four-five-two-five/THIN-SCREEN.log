@@ -1,0 +1,10 @@
+shape 15 roots 80 coarse exact thin candidates 284
+shape 29 roots 156 coarse exact thin candidates 1026
+shape 79 roots 153 coarse exact thin candidates 1082
+shape 94 roots 312 coarse exact thin candidates 4908
+shape 143 roots 41180 coarse exact thin candidates 187935
+shape 157 roots 129 coarse exact thin candidates 475
+shape 158 roots 62 coarse exact thin candidates 200
+shape 188 roots 318 coarse exact thin candidates 1856
+exact stencil trie checked 629 literal masks, 42390 raw rows remain, 8191 nodes, 629 independent linear scans
+thin canonical roots 217 literal orbit keys 629 rows 42390 P 298615 exact subset probes 52260615 color 303412 retained 197766

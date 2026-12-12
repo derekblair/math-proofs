@@ -1,0 +1,4 @@
+'ConditionedAxes.axis_controls' depends on axioms: [propext, Quot.sound]
+'MonoAttachment.step_involution' does not depend on any axioms
+'MonoAttachment.braid' does not depend on any axioms
+'MonoAttachment.cut_saturates' does not depend on any axioms

@@ -1,0 +1,14 @@
+lateral stencils 3 6 201
+shape 505 lower 1 cuts 1 arms 6 eligible 7236 width>=16 7236 scalar 6750 H 1008 V 1110 thin containment 14760 thin ghosts 1320
+shape 506 lower 1 cuts 1 arms 6 eligible 7236 width>=16 7236 scalar 6720 H 972 V 972 thin containment 14148 thin ghosts 972
+shape 757 lower 1 cuts 1 arms 6 eligible 7236 width>=16 6798 scalar 4746 H 238 V 618 thin containment 225 thin ghosts 95
+shape 758 lower 1 cuts 1 arms 6 eligible 7236 width>=16 6826 scalar 4886 H 138 V 452 thin containment 178 thin ghosts 63
+shape 764 lower 1 cuts 1 arms 6 eligible 7236 width>=16 6647 scalar 4034 H 132 V 260 thin containment 87 thin ghosts 44
+shape 947 lower 1 cuts 1 arms 6 eligible 6816 width>=16 6384 scalar 4380 H 156 V 486 thin containment 1258 thin ghosts 91
+shape 953 lower 1 cuts 1 arms 6 eligible 6816 width>=16 6218 scalar 3495 H 140 V 332 thin containment 1273 thin ghosts 79
+shape 1639 lower 1 cuts 1 arms 6 eligible 7236 width>=16 5841 scalar 4214 H 1284 V 1494 thin containment 2169 thin ghosts 730
+shape 1646 lower 1 cuts 1 arms 6 eligible 7236 width>=16 5845 scalar 3375 H 46 V 257 thin containment 59 thin ghosts 21
+shape 1703 lower 1 cuts 1 arms 6 eligible 6816 width>=16 5512 scalar 3987 H 1182 V 1276 thin containment 2080 thin ghosts 703
+shape 1709 lower 1 cuts 1 arms 6 eligible 6816 width>=16 5482 scalar 3131 H 65 V 231 thin containment 18 thin ghosts 12
+shape 3599 lower 1 cuts 1 arms 6 eligible 6816 width>=16 4599 scalar 3627 H 1182 V 1276 thin containment 64 thin ghosts 44
+unique rich target masks 2785; cached complete thin inverse masks 15589

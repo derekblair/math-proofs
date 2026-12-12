@@ -1,0 +1,4 @@
+'BackwardProfile.demand_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BackwardProfile.upper_twig_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BackwardProfile.fork_subset_exact' does not depend on any axioms
+'BackwardProfile.use_lower_twig' does not depend on any axioms

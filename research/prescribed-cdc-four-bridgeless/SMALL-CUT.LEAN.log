@@ -1,0 +1,4 @@
+'PrescribedCut.cubic_turns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCut.two_exceptional_atoms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCut.short_forest_shore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrescribedCut.cubic_core_small' depends on axioms: [propext, Quot.sound]

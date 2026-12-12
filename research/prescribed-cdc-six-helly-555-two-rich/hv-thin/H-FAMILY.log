@@ -1,0 +1,49 @@
+vertical subtree 1000 H0 24 H1 1412 absent 9265
+vertical subtree 2000 H0 24 H1 1443 absent 9265
+vertical subtree 3000 H0 24 H1 1456 absent 9265
+vertical subtree 4000 H0 24 H1 1467 absent 9265
+vertical subtree 5000 H0 24 H1 1474 absent 9265
+vertical subtree 6000 H0 24 H1 1474 absent 9265
+vertical subtree 7000 H0 24 H1 1476 absent 9265
+vertical subtree 8000 H0 24 H1 1476 absent 9265
+vertical subtree 9000 H0 24 H1 1482 absent 9265
+vertical subtree 10000 H0 24 H1 1488 absent 9265
+vertical subtree 11000 H0 24 H1 1495 absent 9265
+vertical subtree 12000 H0 24 H1 1508 absent 9265
+vertical subtree 13000 H0 24 H1 1556 absent 9265
+vertical subtree 14000 H0 24 H1 1606 absent 9265
+vertical subtree 15000 H0 24 H1 1644 absent 9265
+vertical subtree 16000 H0 30 H1 1685 absent 9265
+vertical subtree 17000 H0 30 H1 1733 absent 9265
+vertical subtree 18000 H0 30 H1 1767 absent 9265
+vertical subtree 19000 H0 30 H1 1778 absent 9265
+vertical subtree 20000 H0 30 H1 1798 absent 9265
+vertical subtree 21000 H0 30 H1 1803 absent 9265
+vertical subtree 22000 H0 30 H1 1805 absent 9265
+vertical subtree 23000 H0 30 H1 1811 absent 9265
+vertical subtree 24000 H0 30 H1 1821 absent 9265
+vertical subtree 25000 H0 30 H1 1830 absent 9265
+vertical subtree 26000 H0 30 H1 1842 absent 9265
+vertical subtree 27000 H0 30 H1 1860 absent 9265
+vertical subtree 28000 H0 30 H1 1870 absent 9265
+vertical subtree 29000 H0 30 H1 1880 absent 9265
+vertical subtree 30000 H0 30 H1 1898 absent 9265
+vertical subtree 31000 H0 30 H1 1906 absent 9265
+vertical subtree 32000 H0 30 H1 1915 absent 9265
+vertical subtree 33000 H0 30 H1 1917 absent 9265
+vertical subtree 34000 H0 30 H1 1918 absent 9265
+vertical subtree 35000 H0 30 H1 1920 absent 9265
+vertical subtree 36000 H0 30 H1 1921 absent 9265
+vertical subtree 37000 H0 30 H1 1923 absent 9265
+vertical subtree 38000 H0 30 H1 1924 absent 9265
+vertical subtree 39000 H0 30 H1 1925 absent 9265
+vertical subtree 40000 H0 30 H1 1925 absent 9265
+vertical subtree 41000 H0 30 H1 1926 absent 9265
+vertical subtree 42000 H0 30 H1 1928 absent 9265
+vertical subtree 43000 H0 30 H1 1930 absent 9265
+initial H0 30 H1 1930 BC 9265 absent 9265
+complete H1 1942
+h 0 hasV 0 cuts 0 0 28 2 0
+h 0 hasV 1 cuts 0 0 0 0 0
+h 1 hasV 0 cuts 0 32 4 7 0
+h 1 hasV 1 cuts 0 0 380 1387 132

@@ -1,0 +1,9 @@
+README.md: OK
+GrowthFixture.lean: OK
+check.py: OK
+replay.sh: OK
+cube dimension 2 unit-boundary subsets 8
+cube dimension 3 unit-boundary subsets 16
+cube dimension 4 unit-boundary subsets 32
+mono literal width 7 8 independent rooted states 70 accepted nonmono growth histogram [(2, 12), (3, 6), (5, 18), (6, 21), (7, 33), (8, 63), (9, 48), (10, 18), (11, 6), (12, 12), (13, 42), (14, 21)]
+'GrowthFixture.mono_can_grow_one' depends on axioms: [propext]
