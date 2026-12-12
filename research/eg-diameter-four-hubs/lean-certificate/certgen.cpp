@@ -244,8 +244,69 @@ Chart chartS41(int u, int v) {
   return c;
 }
 
+// The order-42 charts of single-hub/PROOF.md with one edge inside layer three and two folds:
+// the full tree, the horizontal edge (a, b), and folds of type t below parents
+//   1: {18, 20} and {18, 21}      2: {18, 20} and {19, 20}
+// (`S42F-t-a-b`). The first slot of 20 is the first slot of 18; the first slot of 21 (type 1)
+// or the second slot of 20 (type 2) is the second slot of 18 or the first slot of 19. Closed
+// labels 0-21, rim labels 22-41. The hub is tried at every rim label of branch C, at the odd
+// degrees 5, 7, ..., 19.
+Chart chartS42F(int t, int a, int b) {
+  Chart c; c.name = "S42F-" + to_string(t) + "-" + to_string(a) + "-" + to_string(b); c.n = 42;
+  c.singleHub = true;
+  string suffix = "T" + to_string(t) + "_" + to_string(a) + "_" + to_string(b);
+  c.module = "MathProofs.ErdosGyarfas.DiameterFour.SingleHub42F.Chart" + suffix;
+  c.ns = c.module;
+  c.data = "MathProofs.ErdosGyarfas.DiameterFour.SingleHub42F.Charts";
+  vector<int> deg(42, 0);
+  auto add = [&](int u, int v) { c.E.push_back({u, v}); deg[u]++; deg[v]++; };
+  for (int i = 1; i <= 3; i++) add(0, i);
+  for (int i = 4; i <= 9; i++) add(1 + (i - 4) / 2, i);
+  for (int i = 10; i <= 21; i++) add(4 + (i - 10) / 2, i);
+  add(a, b);
+  // A vertex that is a parent of both folds cannot also have a flat neighbour.
+  if ((t == 1 && deg[18] > 1) || (t == 2 && deg[20] > 1)) {
+    fprintf(stderr, "infeasible chart\n"); exit(2);
+  }
+  int fresh = 22;
+  map<pair<int, int>, int> label;  // slot (parent, index) -> rim label
+  // A fold's slot below one parent is a slot below another: the first fold is (20, 0) = (18, 0);
+  // the second is (21, 0) = (18, 1) in type 1 and (20, 1) = (19, 0) in type 2.
+  auto target = [&](int l, int k) -> pair<int, int> {
+    if (l == 20 && k == 0) return {18, 0};
+    if (t == 1 && l == 21 && k == 0) return {18, 1};
+    if (t == 2 && l == 20 && k == 1) return {19, 0};
+    return {l, k};
+  };
+  auto slot = [&](int l, int k) -> int {
+    pair<int, int> key = target(l, k);
+    if (!label.count(key)) label[key] = fresh++;
+    return label[key];
+  };
+  vector<int> nsOf(42, 0);
+  for (int l = 10; l <= 21; l++) nsOf[l] = 3 - deg[l];
+  for (int l = 10; l <= 21; l++) {
+    for (int k = 0; k < nsOf[l]; k++) add(l, slot(l, k));
+  }
+  // A fold below a parent without a free slot: its edge is still in the chart.
+  for (auto [l, k] : vector<pair<int, int>>{{20, 0}, {t == 1 ? 21 : 20, t == 1 ? 0 : 1}})
+    if (k >= nsOf[l]) add(l, label[target(l, k)]);
+  for (int i = 0; i < 22; i++) c.closed.push_back(i);
+  for (auto& [key, lab] : label) if (key.first >= 18) {
+    c.hubs.push_back(lab);
+    for (int D = 5; D <= 19; D += 2) c.rows.push_back({{lab, D}});
+  }
+  return c;
+}
+
 Chart chartByName(const string& nm) {
   if (nm == "S42") return chartS42();
+  if (nm.rfind("S42F-", 0) == 0) {
+    int t, a, b;
+    if (sscanf(nm.c_str() + 5, "%d-%d-%d", &t, &a, &b) == 3 && (t == 1 || t == 2) && 10 <= a && a < b && b <= 21 &&
+        !((a < 14 && b < 14) || (a >= 14 && b < 18)))   // not inside one first branch
+      return chartS42F(t, a, b);
+  }
   if (nm.rfind("S41-", 0) == 0) {
     int u, v;
     if (sscanf(nm.c_str() + 4, "%d-%d", &u, &v) == 2 && 10 <= u && u < v && v <= 20 && u != 10 && v != 10)
@@ -579,6 +640,7 @@ int main(int argc, char** argv) {
     }
     clauses.push_back(cl);
   }
+  if (C.singleHub && !C.hubs.empty()) { fprintf(stderr, "HUBS:"); for (int h : C.hubs) fprintf(stderr, " %d", h); fprintf(stderr, "\n"); }
   if (getenv("PRINT_E")) { fprintf(stderr, "E:"); for (auto [a, b] : C.E) fprintf(stderr, " (%d, %d),", a, b); fprintf(stderr, "\n"); }
   fprintf(stderr, "chart %s: n %d, %zu edges, %zu closed, %zu rows, %zu unsafe pairs, %zu clauses\n",
           C.name.c_str(), N, C.E.size(), C.closed.size(), C.rows.size(), unsafe.size(), clauses.size());
