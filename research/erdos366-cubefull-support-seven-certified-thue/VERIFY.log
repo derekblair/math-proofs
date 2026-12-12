@@ -1,0 +1,48 @@
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 0/16 fields 42 signed cases 306 shard SHA c6356a12470b9812700a8c5f4ec9b233ac5f59426a0c0ffc1e1f7adb85dfadb0
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|0|16 {'cases': 306, 'equation points': 120, 'fields': 42, 'positive model points': 2} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 1/16 fields 42 signed cases 300 shard SHA cd30bdb8f7c76408cad2751d9bcac08cb21249ae75dba3b7c0af3a3e7e809630
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|1|16 {'cases': 300, 'equation points': 118, 'fields': 42} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 2/16 fields 42 signed cases 322 shard SHA a97c580e4187bf986976fafa3b8a8ab19f2277921c49a7a8731cecbbca5abd70
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|2|16 {'cases': 322, 'equation points': 132, 'fields': 42} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 3/16 fields 42 signed cases 334 shard SHA 19301f32a497d5c087ac0f4028553a86b13c0c2c36201f8ba9d285c5b9b3951f
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|3|16 {'cases': 334, 'equation points': 124, 'fields': 42} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 4/16 fields 42 signed cases 310 shard SHA a523a8ba4afa56814b88afb2331feea5349e0d48e06e338a20ee1d641f67b3b8
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|4|16 {'cases': 310, 'equation points': 112, 'fields': 42, 'positive model points': 2} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 5/16 fields 42 signed cases 308 shard SHA 01bfd8cc60ef787c9cb96b441c020633f90258d54074ae57a4a149802a0746cd
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|5|16 {'cases': 308, 'equation points': 138, 'fields': 42, 'positive model points': 1} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 6/16 fields 42 signed cases 356 shard SHA 811ad42d7145663307aa86f76ad9b4882bf881528a81991f32240811a526e9d7
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|6|16 {'cases': 356, 'equation points': 124, 'fields': 42, 'positive model points': 1} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 7/16 fields 42 signed cases 332 shard SHA 84352741ae3ab1b461d325abe47f0f3840f9cfd4e71d822019760267c338d5de
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|7|16 {'cases': 332, 'equation points': 122, 'fields': 42} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 8/16 fields 42 signed cases 340 shard SHA 6ba37553cad3a10cd4827da737758a46dc805e724f295a5abf2fa30402872461
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|8|16 {'cases': 340, 'equation points': 112, 'positive model points': 2, 'fields': 42} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 9/16 fields 42 signed cases 382 shard SHA 8516598a1776d5740d24933370dca55ea5404d12b19e4b1486e4d1748279417b
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|9|16 {'cases': 382, 'equation points': 122, 'fields': 42, 'positive model points': 1} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 10/16 fields 42 signed cases 314 shard SHA 94f783ad7a83b4a1c7562789ee813eb1f9f4921c13e7cf39985d069dfd7acd86
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|10|16 {'cases': 314, 'equation points': 124, 'positive model points': 3, 'fields': 42} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 11/16 fields 42 signed cases 298 shard SHA 3aee9766aa68e528de91819ba78c3780150f5654c4c5c6cbabecfaa72d16781f
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|11|16 {'cases': 298, 'equation points': 142, 'fields': 42, 'positive model points': 1} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 12/16 fields 41 signed cases 348 shard SHA eaed77bfee1332b03b5073394737ff07dd71e3fdeaf384283109cb4b4b3c6cfc
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|12|16 {'cases': 348, 'equation points': 120, 'fields': 41, 'positive model points': 1} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 13/16 fields 41 signed cases 348 shard SHA 2fe27606869b9850ff3513d69d9c83fc9983fe4b0ce1fd24d865bf290713eced
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|13|16 {'cases': 348, 'equation points': 116, 'fields': 41, 'positive model points': 2} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 14/16 fields 41 signed cases 404 shard SHA ca151ae32a6711a96cf84fcec9902d4a42dfa785dc76d338691bd5e8f659ab67
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|14|16 {'cases': 404, 'equation points': 96, 'fields': 41, 'positive model points': 3} 3-full pairs []
+support7 {'prior certified subset': 7813, 'Mordell': 408, 'congruence': 27758, 'Thue': 2659, 'signed cube theorem': 425} moduli 61 case SHA 6ae367bee3210bde92aa6b0ff845e0023217bc3a91cbc682d28693dd653f9f85 elimination SHA b6df68923deef4c66145dce83d8b3509888b7d544981a4a6bf3c4fcc923b88ea
+Shard 15/16 fields 41 signed cases 316 shard SHA e8fa5e1837cca41343d3eed40e5fd55efab4f3468f77b00277ff4a3342febd58
+Verified transcript FULL-CUBE-NORMALIZED-END|support7|15|16 {'cases': 316, 'equation points': 134, 'fields': 41} 3-full pairs []
