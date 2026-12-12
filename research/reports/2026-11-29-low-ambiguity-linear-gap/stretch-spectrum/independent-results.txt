@@ -1,0 +1,6 @@
+depth 1 minimum counts at lengths 20, 40, 60: [(20, 1048576), (40, 1099511627776), (60, 1152921504606846976)]
+depth 2 minimum counts at lengths 20, 40, 60: [(20, 48), (40, 224), (60, 640)]
+depth 3 minimum counts at lengths 20, 40, 60: [(20, 24), (40, 56), (60, 96)]
+depth 4 minimum counts at lengths 20, 40, 60: [(20, 16), (40, 38), (60, 60)]
+depth 5 minimum counts at lengths 20, 40, 60: [(20, 18), (40, 28), (60, 46)]
+41920 literal binary vs recursive grammar, including exact short-length minima
