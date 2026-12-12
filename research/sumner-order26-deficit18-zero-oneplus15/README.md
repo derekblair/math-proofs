@@ -1,0 +1,5 @@
+# Complete actual host49: zero-inward 1+15 shape
+
+The [proof](PROOF.md) covers the full marked shape, with eight original incoming leaves and two original outgoing leaves at the hub, plus a single oriented branch of order 15. A 27-vertex sufficient test covers all but 41 canonical nonpure branch orientations, then both polarities at every attachment point of those are verified directly at actual host49. Pure-star endpoints and [signed double-stars](DOUBLE-STAR-PROOF.md) have separate proofs. No claim that all order-15 nonpure trees fit host27.
+
+Use `bash replay.sh` for the exact source roster, pure endpoint and actual host49 checks, or `bash replay.sh --deep` to regenerate the host27 finite evidence. The [older exact weighted ledger](../sumner-order26-deficit18-zero-structural/) and the [order-17 proper capacity](https://github.com/derekblair/math-proofs/pull/264) are independent prerequisites. This particular proof leaves 197,330,090 sole16 rooted literals unaddressed by the preceding ledger, not counterexamples or reversal classes. No arbitrary order 26, general Sumner, or Lean claim.
