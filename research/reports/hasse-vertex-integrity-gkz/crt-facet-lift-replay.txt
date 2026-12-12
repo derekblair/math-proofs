@@ -1,0 +1,2 @@
+44 exact facet transport fibres; 3 finite certificate refusals; 13 accepted cases with nonzero p-adic product valuation
+140 lifted grouped digit comparisons against literal multiply; exact integer poles absent

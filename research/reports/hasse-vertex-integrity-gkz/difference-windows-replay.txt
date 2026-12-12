@@ -1,0 +1,3 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'IntervalDifference.floor_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+difference windows 128 positive 78 prime checks 400 constructive paths 442

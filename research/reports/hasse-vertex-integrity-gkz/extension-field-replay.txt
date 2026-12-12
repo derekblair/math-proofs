@@ -1,0 +1,6 @@
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+'ExtensionFibre.factorial_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExtensionFibre.p_divisible_shift' depends on axioms: [propext]
+'ExtensionFibre.scalar_coordinate_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+48 exact matrix-transport matches; paired refusal, common-denominator interpolation and one saturation hole
+41 extension-field comparisons, including singular bivariate fixtures; forced one-point fibres in F4/F9/F25 and six selected ABC computations
