@@ -17,6 +17,7 @@ import MathProofs.PosetSharedMiddle.ACPP.Support
 import MathProofs.PosetSharedMiddle.ACPP.Faces
 import MathProofs.PosetSharedMiddle.ACPP.MixedVolume
 import MathProofs.PosetSharedMiddle.ACPP.MixedVolumeRecursion
+import MathProofs.PosetSharedMiddle.ACPP.Ridges
 import MathProofs.PosetSharedMiddle.ACPP.Hyperbolic
 
 /-!
@@ -154,6 +155,16 @@ Perron–Frobenius theorem (`eigenvalue_le_one_of_irreducible`,
 `eq_smul_of_eigenvalue_one`). Feeding it needs the mixed volume matrices of [CP22, §6.3], their
 inheritance and pullback properties and the irreducibility of the facet graph, none of which is
 formalized. No theorem of that module is used on the route to `Headline`.
+
+`ACPP/Support.lean`, `ACPP/Faces.lean`, `ACPP/MixedVolumeRecursion.lean` and `ACPP/Ridges.lean`
+prove the part of [CP22, §6.2] that precedes the mixed volume matrix, likewise not applied to
+the inequality: the support function; the faces of strongly isomorphic polytopes ([CP22,
+Lemma 6.5]), their projections and the existence of facets; for two polytopes, the mixed volumes
+through those of the facets ([CP22, Lemma 6.8], `mixedVolume_eq_sum_binomLift`) and their
+positivity ([CP22, Lemma 6.3], `mixedVolume_pos_of_stronglyIsomorphic`); the support of a facet
+toward a ridge ([CP22, Lemma 6.6]) and the second facet of a ridge (`exists_second_facet`), which
+identify the ridges with the facets of the facets. No theorem of these modules is used on the
+route to `Headline` either.
 
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
 `0 < δ(P) ≤ 1/2` for a non-chain, and `headline_bound_lt_half` shows that the claimed
