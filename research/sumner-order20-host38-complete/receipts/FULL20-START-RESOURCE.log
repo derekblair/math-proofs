@@ -1,0 +1,10 @@
+workers=4 wall_limit_s=5400
+Filesystem     1024-blocks    Used Available Capacity Mounted on
+/dev/vdb          20466256 5389448  14011848      28% <scratch-volume>
+               total        used        free      shared  buff/cache   available
+Mem:            9967        1002        8975          48         335        8964
+Swap:              0           0           0
+587 full20-data/SHARDS.tsv
+a8913dcbba932a657cb528712156d2194d206bcf53d59d284711f9dbb0a9139d  full20-data/INPUTS20.sha256
+b87e219cdb84aa23a083146ad82213ce11dee845a60964900b5af96a062c8b1b  full20-data/SHARDS.tsv
+729c8297f4b65da330b340d99bab27305b53444cc883154789387bbeb241e7b8  full20-source/SOURCE.sha256

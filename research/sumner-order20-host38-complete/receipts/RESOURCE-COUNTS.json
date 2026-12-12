@@ -1,0 +1,24 @@
+{
+  "adaptive_measurements_count_sum_s_max_s_max_KiB": [
+    590,
+    2918.274409,
+    201.597627,
+    269580
+  ],
+  "grouped_mass": 47151893896,
+  "max_manifest_allocated_output_bytes": 1028096,
+  "raw_rows": 728430004,
+  "raw_stream_bytes": 7798387208,
+  "retained_actual_allocated_file_bytes": 156262400,
+  "score_open_rows": 81289640,
+  "score_stream_bytes": 865614946,
+  "shape_count": 595174,
+  "shards": 587,
+  "stream_measurements_count_sum_s_max_s_max_KiB": [
+    587,
+    6712.623198,
+    51.825829,
+    11008
+  ],
+  "terminal_literal_rows": 357
+}
