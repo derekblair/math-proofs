@@ -48,12 +48,13 @@ on three-element members with a common point, we exclude a fifth case of $|\F|=4
 more cases of $|\F|=4n+8$. In the one remaining case of each value we show that two distinct
 members are each the union of a member containing the first of two chosen points but not the
 second and a member containing the second but not the first, and miss at least three points.
-Nested configurations with a gap of at least five points are excluded, as are all nested
-configurations whose smaller exceptional complement is attached, all incomparable configurations
-in which both complements have three points, are both attached, have an attached complement of
-size at least five, or pair an attached complement with a three-point complement, and all
-remaining infinite tails ($n\ge 64$ with one attached complement, $n\ge 512$ nested atomic, and
-$n\ge 1024$ incomparable both-atomic). In particular, assuming only Vaughan's three-sets theorem,
+Nested configurations are excluded: those with a gap of at least five points by direct incidence
+counting, and all others whether the smaller exceptional complement is attached or atomic. All
+incomparable configurations in which both complements have three points, are both attached, have
+an attached complement of size at least five, pair an attached complement with a three-point
+complement, or pair an attached complement with an atomic one, are excluded as well, as is the
+infinite tail ($n\ge 1024$) of the configurations with two atomic complements. In particular,
+assuming only Vaughan's three-sets theorem,
 $|\F|\ge 4n+10$ holds for every minimum counterexample on $n\ge 1024$ points. With the exclusion
 of the remaining purely bounded configurations ($n<1024$) as an explicit hypothesis, the full
 bound $|\F|\ge 4n+10$ claimed in pull request~\#138 of the math-proofs repository follows.
@@ -61,9 +62,10 @@ All of this is proved in Lean~4 with Mathlib, using only the standard axioms. Th
 published theorems enter as explicit hypotheses: the height-five theorem only to give $n\ge 8$,
 the twelve-element theorem only to give $n\ge 13$, and Vaughan's theorem wherever the
 sparse-triple weight bound is needed. The proofs do not use the computer censuses of the pull
-request, and audit gap~G1 (nested attached $B$) is completely discharged. The remaining bounded
-configurations ($n<1024$) are argued in the pull request with exact computer checks; they are
-neither formalized nor claimed here.
+request, and audit gap~G1 (nested attached $B$) is completely discharged. Four of the pull
+request's six censuses (the nested and the one-attached families) are thereby replaced by proofs.
+The one remaining bounded family ($n<1024$, incomparable with two atomic complements) is argued
+in the pull request with exact computer checks; it is neither formalized nor claimed here.
 \end{abstract}
 
 \section{Introduction and status of the claims}\label{sec:intro}
@@ -127,8 +129,9 @@ Proved in Lean from \lean{HeightFive}, \lean{FranklTwelve}, \lean{FifthBandRest}
 Theorem~\ref{thm:headline-large}: $|\F|\ge 4n+10$ for every $n\ge 1024$ & Proved in Lean,
 assuming only \lean{VaughanThree} (\lean{FranklHeightSix.headline\_of\_large}). \\
 $|\F|\ge 4n+10$ (headline, all $n$) & Stated exactly in Lean (\lean{FranklHeightSix.Headline}),
-not proved for $n<1024$. Remaining bounded cases ($n<1024$, audit gap~G1 discharged) are in the
-PR's C++ censuses (Section~\ref{sec:other}), not claimed here. \\
+not proved for $n<1024$. The remaining bounded cases ($n<1024$, incomparable with two atomic
+complements; audit gap~G1 and the nested and one-attached families discharged) are in the PR's
+C++ censuses (Section~\ref{sec:other}), not claimed here. \\
 \bottomrule
 \end{tabular}
 \caption{Status of the claims. ``Proved in Lean'' means kernel-checked with only the axioms
@@ -137,12 +140,13 @@ PR's C++ censuses (Section~\ref{sec:other}), not claimed here. \\
 
 In addition, Theorem~\ref{thm:nestedgap} proves the nested gap-five exclusion,
 Theorem~\ref{thm:incomparable-three} excludes incomparable pairs with two three-point complements,
-Theorem~\ref{thm:nested-bounded} excludes every attached nested configuration (eliminating audit
-gap~G1) and every atomic nested configuration with $n\ge 512$,
-Theorem~\ref{thm:incomparable-attached} excludes every incomparable attached configuration with
-size at least five, both attached, paired with size three, or one-attached with $n\ge 64$, and
+Theorem~\ref{thm:nested-bounded} excludes every nested configuration (eliminating audit gap~G1),
+Theorem~\ref{thm:incomparable-attached} excludes every incomparable configuration with an attached
+complement (of size at least five, both attached, paired with size three, or paired with an atomic
+complement), and
 Theorem~\ref{thm:both-atomic} excludes incomparable both-atomic configurations with $n\ge 1024$.
-Corollary~\ref{cor:bounded-residual} combines these into \lean{BoundedCrossFree} and $n<1024$.
+Corollary~\ref{cor:bounded-residual} combines these into \lean{BoundedCrossFree}: every pair is
+incomparable, has two atomic complements, and has $n<1024$.
 Theorem~\ref{thm:headline-large} derives $|\F|\ge 4n+10$ for all $n\ge 1024$ from
 \lean{VaughanThree} alone. Theorem~\ref{thm:headline-bounded-residual} gives the full headline
 from the purely bounded hypotheses \lean{BoundedResidualLargeCrossRest}~3 and~4 and the three
@@ -151,7 +155,7 @@ named published inputs. Propositions~\ref{prop:equiv-bounded-residual},
 \lean{SmallResidualLargeCrossRest}, \lean{ResidualLargeCrossRest} and \lean{TwoLargeCrossRest}.
 
 The Lean development is \path{lean/MathProofs/FranklHeightSix/} in the repository, at commit
-\lean{73f6860a3}. Section~\ref{sec:verify} records the build. The written proofs below
+\lean{ba36279f5}. Section~\ref{sec:verify} records the build. The written proofs below
 follow the Lean proofs step by step and give the Lean name of each step. They adapt Tian's
 Section~2 and the dossier's \path{EXCLUDE-FLOOR.md}, \path{EXCLUDE-NEXT.md},
 \path{EXCLUDE-S3.md}, \path{s4/EXCLUDE-S4.md} and \path{s5/EXCLUDE-S5.md}. Departures from the
@@ -175,9 +179,14 @@ with rectangle packing and averaging, again without a finite check
 (Theorem~\ref{thm:incomparable-three}). Every attached nested or incomparable branch uses the
 height-two chain $E\subset C_a\subset C_z\subset U$ directly to get $d_B\le 1$, eliminating
 attached nested pairs completely without audit gap~G1 or finite checks
-(Theorems~\ref{thm:nested-bounded} and~\ref{thm:incomparable-attached}). The three remaining
-infinite tails ($n\ge 64$, $n\ge 512$, $n\ge 1024$) are formalized directly
-(Theorems~\ref{thm:nested-bounded}, \ref{thm:incomparable-attached} and~\ref{thm:both-atomic}).
+(Theorems~\ref{thm:nested-bounded} and~\ref{thm:incomparable-attached}). The remaining infinite
+tail ($n\ge 1024$, both complements atomic) is formalized directly
+(Theorem~\ref{thm:both-atomic}). The nested and the one-attached incomparable configurations are
+then excluded completely, by arguments that keep both rectangle products on the left of the
+weight ceilings and combine the height-two bound $(d-1)^2\le W_{\mathrm{out}}$ with a five-level
+projection quota on the active rows (Theorems~\ref{thm:nested-bounded}
+and~\ref{thm:incomparable-attached}); this replaces four of the pull request's six computer
+censuses by proofs.
 
 \section{Definitions}\label{sec:defs}
 
@@ -1748,11 +1757,11 @@ gives both the three-cell incidence bound (\lean{TwoZero.incidence\_three\_cells
 two-cell incidence bounds (\lean{TwoZero.incidence\_two\_cells\_left},
 \lean{TwoZero.incidence\_two\_cells\_right}).
 
-\begin{theorem}[\lean{TwoZero.nested\_attached\_absurd},
-\lean{TwoZero.nested\_atomic\_large\_absurd},
-\lean{TwoZero.nested\_bounded}]\label{thm:nested-bounded}
+\begin{theorem}[\lean{TwoZero.nested\_attached\_absurd}, \lean{TwoZero.nested\_atomic\_absurd},
+\lean{TwoZero.nested\_absurd}]\label{thm:nested-bounded}
 Suppose $E'\subsetneq E$ in a \lean{TwoZero} pair of bands $k\in\{3,4\}$ on $n\ge 13$ points, with
-at most two three-element members through each point. Then $U\setminus E$ is atomic and $n<512$.
+at most two three-element members through each point. Then no such pair exists: $U\setminus E$ is
+neither attached nor atomic. Consequently no \lean{TwoZero} pair is nested.
 \end{theorem}
 
 \begin{proof}
@@ -1778,7 +1787,61 @@ RW+2UV\le bUV+quv+2R^2+R(2b+q)
 contradicts Vaughan's $3W\ge 12n+4$ for all $n\ge 13$, $b\in\{3,4\}$, $1\le q\le 4$
 (\lean{nested\_attached\_small\_arith}). Thus $U\setminus E$ must be atomic.
 
-Now suppose $U\setminus E$ is atomic and $n\ge 512$. Applying \lean{TwoZero.pair\_sum\_le\_nested}
+Now suppose $U\setminus E$ is atomic. Call a row of $\F_{00}$ \emph{$B$-active} if it is not
+inside $E$, and \emph{$Q$-full} if it contains all of $Q$; let $F_{\mathrm{full}}$ be the number
+of $Q$-full $B$-active rows. Every member $G$ of $\Dc_{00}(E)$ satisfies $G\subseteq E'$ or
+$Q\subseteq G$ (\lean{TwoZero.q\_trace\_empty\_or\_full\_00}): with a realization $E'=X_0\cup Y_0$
+the row $G\cup X_0$ lies in $\F_{10}$ inside $E$, and its union with $Y_0$ is $E$ or $E'$
+(\lean{TwoZero.union\_eq\_or\_nested}). Since at most one member of $\Dc_{00}(E)$ lies inside $E'$
+(\lean{TwoZero.card\_D00\_nested\_le\_one}), all members of $\Dc_{00}(E)$ but at most one contain
+a given point $z_0\in Q$, as do the $Q$-full $B$-active rows and the rectangle rows of $E$ outside
+$E'$ (the single-cell $Q$-trace lemma, \lean{TwoZero.q\_trace\_empty\_or\_full\_left} and
+\lean{TwoZero.q\_trace\_empty\_or\_full\_right}). Counting the rows through $z_0$, whose
+three-cell frequency is at most $r+2$, gives
+\[
+F_{\mathrm{full}}+(d-1)+U+V\le r+2+u+v
+\]
+(\lean{TwoZero.card\_qfull\_le\_three\_cell}).
+
+Let $g_U,g_V\in\{0,1,2,3,4\}$ be the projection quotas of the two rectangle sides of $E$ at level
+$r$ (\lean{projQ}: the least $g$ with $U\le(r-U)2^g$, so $g_U=0$ means $2U\le r$, $g_U=1$ means
+$2U>r$ and $3U\le2r$, and so on, \lean{projQ\_bounds}). A $B$-active row that is not $Q$-full
+meets $E$ in at least $g_U+g_V+(q-2)$ points, and a $Q$-full one in at least
+$(g_U-1)+(g_V-1)+q$, by the $Q$-sensitive projection bound (\lean{TwoZero.proj\_nested}).
+Together with $(d-1)^2\le W_{\mathrm{out}}(B)$ and $3d\le W_{\mathrm{out}}(B)$ this gives
+\[
+\max\bigl((d-1)^2,3d\bigr)+(n+1-d-F_{\mathrm{full}})\bigl(g_U+g_V+(q-2)\bigr)
+ +F_{\mathrm{full}}\bigl((g_U-1)+(g_V-1)+q\bigr)\le W_{\mathrm{out}}(B)
+\]
+(\lean{TwoZero.wout\_B\_nested\_ge}). On the other hand the nested pair-sum bound and uncapped
+averaging, applied to $V=E$, give the ceiling
+\[
+R\,W_{\mathrm{out}}(B)+2UV\le q\,uv+2R^2+qR
+\]
+(\lean{TwoZero.wout\_B\_nested\_le}), which keeps $2UV$ on the left. By symmetry in $x$ and $y$
+(\lean{TwoZero.swap\_xy}) we may assume $g_V\le g_U$. With $u+v+b+q\le n$, $4uv\le(n-b-q)^2$,
+$U,V\le r$, the atomic three-cell and two-cell incidence bounds
+\[
+(b-1)(2r-U-V+n+1-d)\le b(n+2+k),\qquad (b-1)(r-V+n+1-d)\le br,
+\]
+and Vaughan's $3W\ge 12n+4$, these inequalities are inconsistent for every $n\ge 13$, $b\ge 3$ and
+$1\le q\le 4$ (\lean{nested\_atomic\_dispatch}). If both row quotas are at least three,
+the second display gives $W_{\mathrm{out}}(B)\ge 3(n+1)$, which the two ceilings already
+contradict (\lean{nested\_min\_act\_three\_arith}). Otherwise $b=3$ and $b=4$ are refuted by the
+total-mass ceiling $RW+2UV\le bUV+quv+2R^2+R(2b+q)$, the ceiling on $W_{\mathrm{out}}(B)$ and
+Vaughan's bound, using the bounds on $UV$ that the quotas give (\lean{nested\_b3\_small\_arith},
+\lean{nested\_b4\_small\_arith}), and $b\ge 5$ by the product bound $(d-1)^2\le W_{\mathrm{out}}(B)$
+with $4uv\le(n-b-q)^2$ and the two displays, in the twelve cases $(q,g_U,g_V)$ with both quotas
+at most two (\lean{nested\_b5\_00}, \lean{nested\_b5\_10}, \lean{nested\_b5\_11\_q1},
+\lean{nested\_b5\_20} and~\lean{nested\_b5\_wb2}). Each case is a polynomial inequality in $n$,
+$k$ and $d$ that is valid for all $n\ge 13$; there is no finite check.
+\end{proof}
+
+\begin{remark}\label{rem:nested-tail}
+A weaker form of the second half was formalized first, following the dossier's analytic cutoffs
+(\path{s4/NESTED-BOTH.md}, \path{s5/S5-NESTED-AND-ONE.md}):
+\lean{TwoZero.nested\_atomic\_large\_absurd} gives $n<512$, and \lean{TwoZero.nested\_bounded}
+combines it with the first half. Applying \lean{TwoZero.pair\_sum\_le\_nested}
 and uncapped averaging to $V=E$ and $V=E'$ gives $W_{\mathrm{out}}(B)\le 3R+4$, hence
 $(d-1)^2\le 3R+4$ by \lean{TwoZero.sq\_le\_wout} and therefore $12d+24\le R$
 (\lean{nested\_atomic\_d\_ub}), together with $RW_{\mathrm{out}}(L)+2UV\le 2R^2$
@@ -1800,19 +1863,19 @@ incidence forces $3(U+V)>4r$ (\lean{nested\_atomic\_b4\_sum\_arith}), so non-$Q$
 meet $E'$ in at least three points (\lean{quota\_sum\_le\_two\_arith}) and $Q$-full ones in at
 least one, giving $3(n+1-d)\le W_{\mathrm{out}}(L)+2F_{\mathrm{full}}$, which contradicts the
 total-mass upper bound on $W_{\mathrm{out}}(L)$ (\lean{nested\_atomic\_b4\_finish\_arith}).
-\end{proof}
+\end{remark}
 
 \begin{theorem}[\lean{TwoZero.incomparable\_attached\_five\_absurd},
 \lean{TwoZero.incomparable\_both\_attached\_absurd},
 \lean{TwoZero.incomparable\_attached\_three\_absurd},
-\lean{TwoZero.incomparable\_one\_attached\_large\_absurd}]\label{thm:incomparable-attached}
+\lean{TwoZero.incomparable\_one\_attached\_absurd}]\label{thm:incomparable-attached}
 Suppose $E$ and $E'$ are incomparable in a \lean{TwoZero} pair of bands $k\in\{3,4\}$ on $n\ge 13$
 points, with at most two three-element members through each point. Then:
 \begin{enumerate}
 \item No attached complement block has size five or more.
 \item The two complement blocks cannot both be attached.
 \item An attached complement block cannot pair with a three-point complement.
-\item If one complement block is attached and the other is atomic, then $n<64$.
+\item One complement block attached and the other atomic is impossible.
 \end{enumerate}
 \end{theorem}
 
@@ -1834,8 +1897,49 @@ $4P_B\le(n-b)^2$, $4P_C\le(n-c)^2$ in the incomparable weight bound
 Since $|\F_{00}|=n+1\ge 14$, the ground set $T_{00}$ has at least five points
 (\lean{five\_le\_card\_ground}), so Vaughan gives $3W\ge 12n+5$, contradicting
 $4P_B\le(n-4)^2$ and $P_B+P_C\le R^2$ (\lean{incomparable\_attached\_three\_arith}).
-\item Suppose $B$ is attached, $C$ is atomic and $n\ge 64$. By items~1 and~3, $b\in\{3,4\}$ and
-$c\ge 4$. Set-sensitive pair summation (\lean{TwoZero.pair\_sum\_le\_incomparable\_set}) and
+\item Suppose $B$ is attached and $C$ is atomic. By items~1 and~3, $b\in\{3,4\}$ and $c\ge 4$.
+By symmetry in $x$ and $y$ (\lean{TwoZero.swap\_xy}) we may assume that the projection quota of
+$u_C$ is at most that of $v_C$. Set-sensitive pair summation
+(\lean{TwoZero.pair\_sum\_le\_incomparable\_set}) and uncapped averaging on $V=E'$ give the exact
+ceiling
+\[
+R\,W_{\mathrm{out}}(C)+2(P_B+P_C)\le|E'\setminus E|\,P_B+2R^2+R\,|E'\setminus E|
+ \le b\,P_B+2R^2+bR
+\]
+(\lean{TwoZero.wout\_incomparable\_tight}, using $E'\setminus E\subseteq B$), which keeps both
+products on the left; here $P_B=u_Bv_B$ with $u_B,v_B$ the rectangle side sizes of $E$, $P_C$
+those of $E'$, and $W_{\mathrm{out}}(C)=\sum_{z\in E'}f_{00}(z)$. Let $\gamma_1,\gamma_2$ be the
+projection quotas of the two rectangle sides of $E'$ at level $r$ (\lean{projQ}). Every
+$C$-active row $G$ of $\F_{00}$ meets $E'$ in at least $\gamma_1+\gamma_2$ points
+(\lean{TwoZero.projQ\_le\_inter\_incomparable}), so
+\[
+\max\bigl((d_C-1)^2,3d_C\bigr)+(n+1-d_C)(\gamma_1+\gamma_2)\le W_{\mathrm{out}}(C)
+\]
+(\lean{TwoZero.wout\_ge\_max\_sq\_three}). If $\gamma_1+\gamma_2\ge3$, then
+$W_{\mathrm{out}}(C)\ge3(n+1)$, which the ceiling contradicts for all $n\ge 13$
+(\lean{one\_attached\_g3\_arith}). Otherwise $(\gamma_1,\gamma_2)$ is one of $(0,0)$, $(0,1)$,
+$(0,2)$ and $(1,1)$, and each gives bounds on $u_C,v_C$ (\lean{projQ\_bounds}: $\gamma_1=0$ means
+$2u_C\le r$, $\gamma_1=1$ means $2u_C>r$ and $3u_C\le2r$, $\gamma_2=2$ means $3v_C>2r$ and
+$5v_C\le4r$), hence a lower bound on $P_C$ that the $2P_C$ on the left of the ceiling uses, with
+$4P_B\le(n-b)^2$ and $4R\,W_{\mathrm{out}}(C)+8P_C\le 8R^2+2(n-4)^2+16R$
+(\lean{one\_attached\_wout\_upper}). For $c\ge5$, atomic three-cell incidence on $C$ and the
+atomic two-cell cap give
+\[
+(c-1)(2r-u_C-v_C+n+1-d_C)\le c(n+1+k)+1,\qquad (c-1)(r-u_C+n+1-d_C)\le cr,
+\]
+and with $(d_C-1)^2\le W_{\mathrm{out}}(C)$ and $3d_C+2(n+1-d_C)\le W_{\mathrm{out}}(C)$ these
+refute all four pairs for every $n\ge 13$ (\lean{one\_attached\_c5\_arith}). For $c=4$, total
+mass gives $RW+2(P_B+P_C)\le bP_B+4P_C+2R^2+R(b+4)$ and Vaughan gives $3W\ge 12n+4$
+(\lean{TwoZero.incomparable\_weight\_le}, \lean{cell00\_triple\_weight}), which refute all four
+pairs as well (\lean{one\_attached\_c4\_arith}).\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{remark}\label{rem:one-attached-tail}
+A first form of item~4, formalized directly from the dossier (\path{s4/ASYMPTOTIC.md},
+\path{s5/S5-INCOMPARABLE.md}), gives $n<64$
+(\lean{TwoZero.incomparable\_one\_attached\_large\_absurd}). Assuming $n\ge 64$, it argues as
+follows. By items~1 and~3, $b\in\{3,4\}$ and $c\ge 4$. Set-sensitive pair summation (\lean{TwoZero.pair\_sum\_le\_incomparable\_set}) and
 uncapped averaging on $V=E'$ give $2W_{\mathrm{out}}(C)\le 5R+8$, and hence
 $2(d_C-1)^2\le 5R+8$. If $c\ge 5$, atomic three-cell incidence on $C$ forces
 $15(u_C+v_C)>22r$ (\lean{incomparable\_one\_attached\_c5\_arith}); if $c=4$, total mass and
@@ -1843,9 +1947,11 @@ Vaughan force $15P_C>8r^2$ (\lean{incomparable\_one\_attached\_c4\_arith}). By p
 (\lean{TwoZero.proj\_incomparable}) and \lean{quota\_sum\_le\_three\_arith}, either bound forces
 every $C$-active row of $\F_{00}$ to meet $E'$ in at least four points, so
 $3d_C+4(n+1-d_C)\le W_{\mathrm{out}}(C)$, contradicting $2W_{\mathrm{out}}(C)\le 5R+8$
-(\lean{incomparable\_one\_attached\_wout\_arith}).\qedhere
-\end{enumerate}
-\end{proof}
+(\lean{incomparable\_one\_attached\_wout\_arith}). The
+complete exclusion keeps the $2P_C$ term on the left of the ceiling instead of bounding
+$W_{\mathrm{out}}(C)$ by a linear function of $R$, and replaces the four-point row bound by the
+alternative between quota three and the four pairs of quotas at most two.
+\end{remark}
 
 \begin{theorem}[\lean{TwoZero.incomparable\_both\_atomic\_large\_absurd}]\label{thm:both-atomic}
 Suppose $E$ and $E'$ are incomparable in a \lean{TwoZero} pair of bands $k\in\{3,4\}$ with both
@@ -1885,20 +1991,23 @@ $n\ge 1024$ (\lean{both\_atomic\_finish\_arith}).
 \begin{corollary}[\lean{TwoZero.boundedCrossFree}, \lean{TwoZero.card\_lt\_1024},
 \lean{CriticalPair.card\_lt\_1024}]\label{cor:bounded-residual}
 Every \lean{TwoZero} pair in bands $k\in\{3,4\}$ on $n\ge 13$ points, with at most two
-three-element members through each point, satisfies \lean{BoundedCrossFree}:
-\begin{itemize}
-\item if nested ($E'\subseteq E$ or $E\subseteq E'$), the gap is at most four, the smaller
-complement is atomic, and $n<512$;
-\item if incomparable, not both complements have size three, at least one complement is atomic,
-any attached complement has size at most four paired with an atomic complement of size at least
-four and $n<64$, and $n<1024$.
-\end{itemize}
+three-element members through each point, satisfies \lean{BoundedCrossFree}: the two members are
+incomparable, both complements are atomic (so they are not both of size three), and $n<1024$.
 In particular, no critical pair of the fifth or sixth band exists for $n\ge 1024$.
 \end{corollary}
 
-The pull request treats the remaining purely bounded cases ($n<1024$) with exact C++ censuses
-(\path{s4/nested_both_final.cpp}, \path{s4/one_attached.cpp}, \path{s4/both_atomic.cpp} and
-their sixth-band counterparts); those finite searches are not formalized here.
+\begin{proof}
+No pair is nested, by Theorems~\ref{thm:nestedgap} and~\ref{thm:nested-bounded}. An incomparable
+pair with an attached complement is impossible, by Theorem~\ref{thm:incomparable-attached}. An
+incomparable pair with two atomic complements has $n<1024$, by Theorem~\ref{thm:both-atomic}.
+\end{proof}
+
+The pull request treats the remaining purely bounded cases ($n<1024$, incomparable with two
+atomic complements) with exact C++ censuses (\path{s4/both_atomic.cpp} and its sixth-band
+counterpart \path{s5/both_atomic.cpp}); those finite searches are not formalized here. Its four
+other censuses (\path{s4/nested_both_final.cpp}, \path{s4/one_attached.cpp},
+\path{s5/nested_both_lambda1_joint.cpp}, \path{s5/one_attached.cpp}) are replaced by
+Theorems~\ref{thm:nested-bounded} and~\ref{thm:incomparable-attached}.
 
 \begin{remark}\label{rem:twozero}
 For at most one large cross union the pull request (\path{s4/ONE-LARGE-REALIZED.md},
@@ -1954,7 +2063,8 @@ incomparable or have nested gap at most four; the fourth excludes exactly those 
 configurations. The fifth strengthens this side condition by excluding incomparable pairs with
 two three-point complements (Theorem~\ref{thm:incomparable-three}), and the sixth restricts
 further to \lean{BoundedCrossFree} (Corollary~\ref{cor:bounded-residual}), which is purely
-bounded ($n<1024$) and excludes every attached nested configuration (discharging audit gap~G1).
+bounded ($n<1024$: incomparable with two atomic complements) and excludes every nested
+configuration (discharging audit gap~G1) and every configuration with an attached complement.
 
 \begin{theorem}[\lean{FranklHeightSix.headline\_of\_bandRest}]\label{thm:reduction}
 Assume the three published theorems, as \lean{HeightFive}, \lean{FranklTwelve} and
@@ -2141,18 +2251,18 @@ from the old one. That reduction needed neither \lean{FranklTwelve} nor \lean{Va
 
 \subsection{Lean}\label{sec:lean}
 
-The development has forty-one files and 10{,}148 lines. Forty modules are under
+The development has forty-six files and 12{,}254 lines. Forty-five modules are under
 \path{lean/MathProofs/FranklHeightSix/}, with the umbrella module
 \path{lean/MathProofs/FranklHeightSix.lean}. It uses Lean~4.35.0 and Mathlib
 \lean{56a00585}~\cite{Lean4,Mathlib}. The repository's default target builds it through
-\path{lean/Mathproofs.lean}. The checks below were run at commit \lean{73f6860a3}:
+\path{lean/Mathproofs.lean}. The checks below were run at commit \lean{ba36279f5}:
 \begin{itemize}
 \item A fresh build of every module into an empty output directory, one module at a time in
 import order, with \lean{lean -DwarningAsError=true}. Every module exited with code~0, each
-in at most 8~s and under 2.1~GiB.
-\item \lean{leanchecker} replayed each of the forty modules in the kernel and exited with
+in at most 20~s and under 3.4~GiB.
+\item \lean{leanchecker} replayed each of the forty-five modules in the kernel and exited with
 code~0.
-\item An enumeration of every constant defined in the development found 1509 theorems and 136
+\item An enumeration of every constant defined in the development found 2070 theorems and 139
 other constants, including compiler-generated auxiliaries. Together they use exactly the
 axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. \lean{\#print axioms}
 for the main theorems prints the same three.
@@ -2190,9 +2300,8 @@ Theorems~\ref{thm:oneone}, \ref{thm:twozero}, \ref{thm:incomparable-three},
 Corollary~\ref{cor:bounded-residual} assume its consequence for $\F$. The Lean development does
 not check it against~\cite{Vaughan}.
 \item \lean{BoundedResidualLargeCrossRest}~3 and \lean{BoundedResidualLargeCrossRest}~4: the
-purely bounded residual configurations ($n<1024$: nested atomic with gap at most four and $n<512$,
-incomparable one-attached with $b\le 4$, $c\ge 4$ and $n<64$, and incomparable both-atomic not
-both size three with $n<1024$), assumed by Theorem~\ref{thm:headline-bounded-residual}.
+purely bounded residual configurations ($n<1024$: incomparable pairs with two atomic complements,
+not both of size three), assumed by Theorem~\ref{thm:headline-bounded-residual}.
 \item \lean{SmallResidualLargeCrossRest}~3 and \lean{SmallResidualLargeCrossRest}~4: assumed by
 Theorem~\ref{thm:headline-small-residual}, equivalent to the previous item by
 Proposition~\ref{prop:equiv-bounded-residual}.
@@ -2219,18 +2328,18 @@ band's case $(1,0)$.
 The dossier argues the bands above the third on paper:
 \begin{itemize}
 \item $t=2n+2$ in \path{EXCLUDE-S3.md}, formalized here in full (Section~\ref{sec:fourth});
-\item $t=2n+3$ in \path{s4/}, formalized here completely for $n\ge 1024$ and in all attached
-branches, leaving only the purely bounded configurations ($n<1024$) of
-Corollary~\ref{cor:bounded-residual} (Sections~\ref{sec:fifth}, \ref{sec:oneone}
-and~\ref{sec:twozero});
+\item $t=2n+3$ in \path{s4/}, formalized here completely for $n\ge 1024$, in all attached
+branches, and in all nested and one-attached configurations, leaving only the purely bounded
+both-atomic configurations ($n<1024$) of Corollary~\ref{cor:bounded-residual}
+(Sections~\ref{sec:fifth}, \ref{sec:oneone} and~\ref{sec:twozero});
 \item $t=2n+4$ in \path{s5/}, formalized here to the exact same purely bounded residual
-configurations ($n<1024$) (Sections~\ref{sec:sixth}, \ref{sec:oneone} and~\ref{sec:twozero}).
+configurations (Sections~\ref{sec:sixth}, \ref{sec:oneone} and~\ref{sec:twozero}).
 \end{itemize}
 These arguments rely on two published results: the Vu\v{c}kovi\'c--\v{Z}ivkovi\'c
 twelve-element theorem~\cite{VZ}, which gives $n\ge 13$, and Vaughan's bound on three-element
 members~\cite{Vaughan}. They further rely on exact computer checks: kernel checks for
 $13\le n\le 16$ in the band $t=2n+2$ (\path{S3Arithmetic.lean}) and for $13\le n\le 63$ in the
-cases $(1,0)$ and $(1,1)$ of the next two, and C++ censuses of scalar profiles in the case
+cases $(1,0)$ and $(1,1)$ of the next two, and six C++ censuses of scalar profiles in the case
 $(2,0)$.
 The formalized cases of the fifth and sixth bands use the first result, as
 \lean{FranklTwelve}, for $13\le n<1024$. The sixth band's case $(1,0)$, the case $(1,1)$ of both
@@ -2249,7 +2358,10 @@ lines 56--57) claimed $U+V\le n-b$ though the height-two argument gives only $U+
 (one larger when $k=1$). Theorem~\ref{thm:nested-bounded} (\lean{TwoZero.nested\_attached\_absurd})
 now proves every attached nested configuration impossible for all $n\ge 13$ directly from
 $d_B\le 1$ and $U+V+b\le n+q$, without collapsing $Q$ or running a census, so G1 is completely
-discharged and no longer lies inside the remaining gap. Second (G2), the dossier uses Vaughan's
+discharged and no longer lies inside the remaining gap. The complete exclusion of nested pairs
+(Theorem~\ref{thm:nested-bounded}) and of one-attached incomparable pairs
+(Theorem~\ref{thm:incomparable-attached}) replaces four of the six censuses. Second (G2), the
+dossier uses Vaughan's
 theorem through paraphrases, without a precise statement; \lean{VaughanThree}
 (Section~\ref{sec:defs}) is the form used here. Third (G3), the argument for $n\ge 64$ in the
 sixth band's cases $(1,0)$ and $(1,1)$ claims $17n/12>4(n+4)/3$ (\path{s5/S5-ONE-EXCEPTION.md},
