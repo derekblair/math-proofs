@@ -1,0 +1,6 @@
+'CapFreeEG.skewSumCancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapFreeEG.chargeBoundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapFreeEG.graphBoundaryBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapFreeEG.graphBudgetWithException' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapFreeEG.degreeCapFromGraphBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapFreeEG.diskBoundaryNonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]

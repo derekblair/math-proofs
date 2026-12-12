@@ -1,0 +1,32 @@
+ordinary P1 adjacency low tags [(0, 0, 0, 0, 0), (0, 0, 0, 0, 0, 0), (0, 0, 0, 0, 0, 0, 0), (0, 0, 0, 0, 1), (0, 0, 0, 1)]
+marked double contact low tags [(0, 0, 0, 0, 1), (0, 0, 0, 1, 1, 1), (0, 0, 0, 0, 0, 1, 1), (0, 0, 0, 1, 3, 3, 3)]
+ring2 templates 174
+omitted count 0 tested 1404 nonempty []
+omitted count 1 tested 5199 nonempty []
+omitted count 2 tested 6311 nonempty [((0, 3), 729, 1, [(1, (4, 0, 0, 0, 0, 7)), (2, (4, 0, 0, 0, 0, 7)), (4, (4, 0, 0, 0, 0, 7)), (5, (4, 0, 0, 0, 0, 7))])]
+core ring cycle templates 328
+omitted count 0 tested 880 nonempty []
+omitted count 1 tested 3138 nonempty []
+omitted count 2 tested 3777 nonempty []
+omitted count 3 tested 1856 nonempty [((0, 2, 4), 343, 131)]
+size-two extreme donor 0 8 survivors 0
+size-two extreme donor 0 9 survivors 0
+size-two extreme donor 0 10 survivors 0
+size-two extreme donor 0 11 survivors 0
+size-two extreme donor 0 12 survivors 0
+size-two extreme donor 0 13 survivors 0
+size-two extreme donor 0 14 survivors 0
+size-two extreme donor 3 8 survivors 0
+size-two extreme donor 3 9 survivors 0
+size-two extreme donor 3 10 survivors 0
+size-two extreme donor 3 11 survivors 0
+size-two extreme donor 3 12 survivors 0
+size-two extreme donor 3 13 survivors 0
+size-two extreme donor 3 14 survivors 0
+size-three extreme donor 8 []
+size-three extreme donor 9 []
+size-three extreme donor 10 []
+size-three extreme donor 11 []
+size-three extreme donor 12 []
+size-three extreme donor 13 [((6, 6, 6), 0, 0, (0, 0, 0, 0, 0, 0, 0, 0)), ((7, 7, 7), 0, 0, (0, 0, 0, 0, 0, 0, 0, 0))]
+maximum paired-block donor outflow: d13 ordinary 7, d14 general 8; d>=15 uses 3d/5
