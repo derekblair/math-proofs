@@ -662,8 +662,7 @@ theorem nested_atomic_dispatch {n k R r b q U V d u v Ffull pL W WB q₁ q₂ : 
       rcases (show q = 1 ∨ q = 2 ∨ q = 3 ∨ q = 4 by omega) with hq | hq | hq | hq
       · rcases (show q₁ = 0 ∨ q₁ = 1 ∨ q₁ = 2 by omega) with rfl | rfl | rfl
         · rcases (show q₂ = 0 ∨ q₂ = 1 ∨ q₂ = 2 by omega) with rfl | rfl | rfl
-          · exact 
-              Or.inl ⟨hq, rfl, rfl⟩
+          · exact Or.inl ⟨hq, rfl, rfl⟩
           · exact absurd hqle (by omega)
           · exact absurd hqle (by omega)
         · rcases (show q₂ = 0 ∨ q₂ = 1 ∨ q₂ = 2 by omega) with rfl | rfl | rfl
