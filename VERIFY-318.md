@@ -21,6 +21,7 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 | 2026-12-11 | `math-formalize12-318` | `a8e4560da` (Lean sources final; the report commit follows) | **PARTIAL.** Mixed volumes are translation invariant (`mixedVolume_add_singleton`), as are normal-face dimensions and strong isomorphism (`normalFace_add_singleton`, `StronglyIsomorphic.add_singleton`). Lean uses these to prove that the lower-half inner-index Alexandrov–Fenchel hypothesis is equivalent to its restriction `AlexandrovFenchelMixedVolumeInnerLowerCentered` to polytopes with `0` in their interiors (`alexandrovFenchelMixedVolumeInnerLower_of_centered`, `AlexandrovFenchelMixedVolumeInnerLower.centered`). This is a strictly smaller class of geometric instances. `Headline` follows from the centered lower half alone (`headline_of_alexandrovFenchelMixedVolumeInnerLowerCentered`). `Headline` itself is still **not** proved. Report: Part XII. |
 | 2026-12-11 | `math-formalize13-318` | `2546981be` (Lean sources final as of `285bb452c`; the report commit follows) | **PARTIAL.** Mixed volumes are homogeneous (`mixedVolume_smul`): scaling the two polytopes multiplies `V(K[n − i], L[i])` by `r^{n−i} s^i`. Lean uses this to prove that the centered lower-half hypothesis is equivalent to its restriction `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` to polytopes of volume one (`alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume`, `AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume`). This asserts strictly less: it adds that both polytopes have volume one. `Headline` follows from the volume-one hypothesis (`headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume`). The hypothesis was not discharged. As the increment that needs no mixed volumes, `ACPP/Hyperbolic.lean` proves the algebraic engine of the proof in [CP22]: hyperbolic matrices, with the three equivalent conditions of [CP22, Lem 3.5] and [SvH19, Lem 2.9]; the induction step of the local–global principle [CP22, Thm 3.4] for a vertex whose out-neighbors are sinks; and the two Perron–Frobenius facts that proof cites, which Mathlib does not have. It is not applied to mixed volumes and is on no route to `Headline`: the mixed volume matrix of [CP22, §6.3] and the perturbation and limit of [CP22, §6.5] are not formalized. 60 modules fresh-built and replayed, 256 axiom reports standard only, CI success ×3, paper 39 pages. `Headline` itself is still **not** proved. Report: Part XIII. |
 | 2026-12-11 | `math-formalize14-318` | `9986f963d` (Lean sources final as of `94cbfb5b4`; the report commit follows) | **PARTIAL.** The hypothesis `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` was neither discharged nor reduced: the restriction that the proof of [CP22] would suggest, to simple polytopes, is justified there only by a perturbation and a limit whose details it omits, which is not formalized, and no other proved reduction was found. As the largest proved increment, three new modules formalize the part of [CP22, §6.2] that concerns faces: the support function (`ACPP/Support.lean`); the face of a face, the faces of strongly isomorphic polytopes ([CP22, Lemma 6.5]), projections, interiors and the existence of facets (`ACPP/Faces.lean`); and, for two polytopes, the mixed volumes through those of their faces ([CP22, Lemma 6.8], `mixedVolume_eq_sum_binomLift`) and the positivity of mixed volumes ([CP22, Lemma 6.3], `mixedVolume_pos_of_stronglyIsomorphic`, by induction on the dimension, not by monotonicity) (`ACPP/MixedVolumeRecursion.lean`). The induction step of Minkowski's theorem is factored into `minkowski_succ_decomposition` to this end; its statement is unchanged. None of this is connected to the inequality: the mixed volume matrix of [CP22, §6.3] is not formalized, so no new Alexandrov–Fenchel case is proved. 63 modules fresh-built and replayed, 305 axiom reports standard only, CI success ×3, paper 43 pages. `Headline` itself is still **not** proved. Report: Part XIV. |
+| 2026-12-12 | `math-formalize15-318` | `2aa1f044e` (Lean sources final; the report commit follows) | **PARTIAL.** The hypothesis `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` was neither discharged nor reduced: the alternative route of the brief, through the perturbation passage of [CP22, §6.5], yields no smaller gap that is proved (§XIV.11), and no other proved reduction was found. As the largest proved increment, a new module `ACPP/Ridges.lean` formalizes the facts about ridges, the faces shared by two facets, on which the mixed volume matrix of [CP22, §6.3] is indexed: Lemma 6.6 of [CP22], the support of a facet toward a ridge (`support_normalFace_sub_smul`, `support_normalFace_eq_of_mem`); the fact that a ridge lies in exactly two facets, for any polytope with nonempty interior and without simplicity (`exists_second_facet`, `normalFace_eq_or_eq_of_subset_ridge`), which is the index set of the matrix; and that mixed volumes scale as volumes under a linear change of coordinates (`mixedVolume_image`, `mixedVolume_comp_smul_volume`). None of this is connected to the inequality: the matrix itself is not formalized, so no new Alexandrov–Fenchel case is proved. 64 modules fresh-built and replayed, 324 axiom reports standard only, CI success ×3 on the final sources, paper 46 pages. `Headline` itself is still **not** proved. Report: Part XV. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
 
@@ -49,6 +50,8 @@ Part XII supersedes Part XI where they differ. In particular, the remaining gap 
 Part XIII supersedes Part XII where they differ. In particular, the remaining gap of §XII.11 is now the strictly smaller hypothesis of §XIII.11, restricted to polytopes of volume one, and §XIII.2 reads [CP22, §§3.2–3.4, 6.1, 6.3] and [SvH19, Lemma 2.9].
 
 Part XIV supersedes Part XIII where they differ. In particular, the remaining gap of §XIII.11 is unchanged, and §XIV.2 reads [CP22, §6.2] and the end of its §6.5.
+
+Part XV supersedes Part XIV where they differ. In particular, the remaining gap of §XIV.11 is unchanged, §XV.2 reads [CP22, Lemmas 6.6 and 6.8] and §6.3 again, and §XV.6 adds a second declaration-name check, under `open PosetSharedMiddle`, and records a clash that it found and that was removed.
 
 # Part I: formalization lane `math-formalize-318` (nibbles), 2026-12-10
 
@@ -8692,3 +8695,454 @@ then `#check @` for the 48 of these that are theorems (all but the definition `s
 ## Appendix AM: `Neg318n.lean` (SHA-256 `4670ed3fafd385469d0d641f31ad58330c242c9bcea0543f6911741ecbbd3586`)
 
 `Neg318n.lean` is `Neg318m.lean` (Appendix AK) byte for byte; its SHA-256 is that of Appendix AK.
+
+# Part XV: formalization lane `math-formalize15-318` (nibbles), 2026-12-12
+
+- **Brief.** Tranche 15, after Part XIV's PARTIAL verdict, which recorded that the gap had not been reduced. Merge current `master` if it has moved, union-resolve and push, the WIP branch included; discharge `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`, or prove the largest increment toward it: the mixed volume matrix of [CP22, §6.3] and Lemmas 6.6, 6.9–6.14, then the irreducibility of the facet graph (6.12) and the planar case (6.17); or, alternatively, the perturbation passage of [CP22, §6.5] if it yields a genuinely smaller restated gap, never an unproved implication; transcription checked against the page images before proving; never weaken `Headline` or any earlier hypothesis. Make the paper claim exactly what Lean proves and add the `CONTENTS.md` entry; append this Part with the verdict, the commands, their exit codes and the axiom output. Merge nothing.
+- **Start.** PR #318 at `8b2ceb57e` (Part XIV's report commit), draft, MERGEABLE, with three successful CI runs (48875481888, 48875484941, 48875499461). The paper had 43 pages (SHA-256 `201a96f2c338558482d9118462d2383d23793b965a4baf36bde94d3e93d66d12`). The worktree was clean on `lane/math-verify-318-wip-20261210`. `origin/master` was `07cd3e281`, already an ancestor (§XV.1).
+- **Lane commits.**
+  - `b87d3a7e4`: adds `ACPP/Ridges.lean` with Lemma 6.6 of [CP22] in its two parts, the shared face, the second facet of a ridge, a set in a hyperplane has an affine hull of dimension at most `n − 1`, and the two lemmas on mixed volumes under linear maps (16 declarations); `Main.lean` imports it.
+  - `7bdde35dc`: adds the face in a positive combination of two directions, the uniqueness of the second facet (a ridge lies in exactly two facets), and the facet of a facet that combines the two (3 declarations).
+  - `867e35c1e`: module documentation, `lean/docs/poset-shared-middle-budget.md`, the paper and its PDF (46 pages), and `CONTENTS.md`. No Lean source changes.
+  - `2aa1f044e`: renames one declaration of `ACPP/Ridges.lean`, `vectorSpan_mono` as `vectorSpan_subset`, and the two mentions of it in the module table of `lean/docs/poset-shared-middle-budget.md` (§XV.6). The Lean sources are final as of this commit; the paper does not name the declaration and is unchanged.
+  - A last commit adds this Part XV and its CI evidence, with no Lean or paper change.
+- **Toolchain.** Unchanged: Lean 4.35.0 (commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`), Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` as pinned in `lean/lake-manifest.json`, and Tectonic 0.17.0 with its offline bundle cache. Nothing was installed. This lane ran in a sandbox in which `/tmp` itself is not writable; its scratch directory is `/tmp/fh-math-run-lvr3un5x/mf15`, written `$S` below. Only the oleans of the earlier lanes' package directory were compiled against. Builds and replays ran one at a time under the stated memory limits: each began only when no `lean`, `lake` or `leanchecker` process was running. Free disk stayed above 420 GB, above the 100 GB floor.
+
+## Verdict: PARTIAL
+
+**Proved in Lean** (namespace `PosetSharedMiddle`), with only the standard axioms:
+
+| Statement | Lean | Content |
+|---|---|---|
+| Monotonicity of the support | `support_mono`, `bddAbove_image_dotProduct` | On a nonempty subset of a set whose image is bounded, the support is monotone |
+| Support toward a ridge, (6.3) | `support_normalFace_sub_smul` | [CP22, Lemma 6.6]: `h_{F(K,u)}(v − c u) = h_{F(K,u)}(v) − c h_K(u)` for compact nonempty `K` and every `c` |
+| Support toward a neighboring facet, (6.4) | `support_normalFace_eq_of_mem` | [CP22, Lemma 6.6]: if `F(K, u)` meets `F(K, v)`, then `h_{F(K,u)}(v) = h_K(v)` |
+| Lemma 6.6 | `support_normalFace_sub_smul_of_mem` | The two together: `h_{F(K,u)}(v − c u) = h_K(v) − c h_K(u)` when the faces meet |
+| Support of a projection | `support_image_removeNth` | `h_{π_j F}(w) = h_F(w′)` for `w′` the vector `w` with a zero inserted at `j` |
+| The shared face | `normalFace_normalFace_eq_inter`, `normalFace_add_eq_inter`, `normalFace_smul_add_smul_eq_inter` | If `x ∈ F(K, u) ∩ F(K, v)`: `F(F(K,u), v) = F(K,u) ∩ F(K,v) = F(K,u+v) = F(K, a u + b v)` for `a, b > 0` |
+| Face of a face | `normalFace_normalFace_eq_of_subset` | For compact nonempty `K`: a face of `K` contained in a face is a face of that face |
+| The affine hull | `vectorSpan_subset`, `vectorSpan_le`, `finrank_vectorSpan_le_of_hyperplane` | Monotone; a set in a hyperplane has an affine hull of dimension at most `n − 1` |
+| The second facet | `exists_second_facet` | A facet of a facet of a polytope with nonempty interior lies in a second facet, which it meets in exactly that face |
+| Exactly two facets | `normalFace_eq_or_eq_of_subset_ridge`, `facet_of_facet_eq_or_eq` | A ridge lies in exactly two facets: a nonempty face of dimension `n − 2` that lies in the facets `F(K,u)`, `F(K,v)` and in the facet `F(K,w)` has `F(K,w) = F(K,u)` or `F(K,w) = F(K,v)`, for any polytope with nonempty interior, without simplicity |
+| Mixed volumes under a linear isomorphism | `mixedVolume_image` | `V_i(FK, FL) = |det F| · V_i(K, L)` |
+| Mixed volumes scale as volumes | `mixedVolume_comp_smul_volume`, `mixedVolume_comp_smul_volume'` | Two linear maps that are injective on a subspace `V` and send a polytope `P ⊆ V` to polytopes with nonempty interior multiply the mixed volumes and the volumes by the same factor; the second takes `V` to be the affine hull of `P ∪ Q`, for sets `P`, `Q` containing the origin |
+
+**The hypothesis was not reduced in this tranche.** The sufficient hypothesis is still `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`, word for word as in Parts XIII–XIV; no conditional headline theorem was added or changed. The brief's alternative route, a strictly smaller gap through the perturbation passage of [CP22, §6.5], was not taken: §XIV.11 records why that passage does not yield a genuinely smaller gap without an unproved implication, and nothing in this tranche changed that. No other reduction was found that is both smaller and proved. The verdict is PARTIAL on the brief's bar: `Headline` is not proved.
+
+The increment is the next layer of the proof of [CP22, Thm 6.2] after the facet recursion of Part XIV: the facts about ridges, the faces shared by two facets, on which the mixed volume matrix of [CP22, §6.3] is indexed: Lemma 6.6 of [CP22] and the fact that a ridge lies in exactly two facets, which is what the index set `J` of the matrix records and what the proof of [CP22, Lemma 6.8] uses when it applies the induction hypothesis to the facets; and the invariance that lets the facet recursion be iterated through the ridges. It is **not** connected to the Alexandrov–Fenchel inequality. None of its theorems is used on any route to `Headline`, and it yields no new case of the inequality: the matrix itself is not formalized.
+
+**Not proved:** `Headline`. The remaining hypothesis is the centered lower half of the inner-index Alexandrov–Fenchel inequality for the mixed volumes of two strongly isomorphic polytopes of volume one.
+
+`Headline`, `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`, `AlexandrovFenchelMixedVolumeInnerLowerCentered`, `AlexandrovFenchelMixedVolumeInnerLower`, `AlexandrovFenchelMixedVolumeInner`, `AlexandrovFenchelStronglyIsomorphicInner`, and every earlier hypothesis are unchanged. `git diff 8b2ceb57e..2aa1f044e -- lean/MathProofs/PosetSharedMiddle/Statement.lean lean/MathProofs/PosetSharedMiddle/Main.lean` shows, in `Main.lean`, one import line and documentation, and nothing in `Statement.lean`. No lakefile, toolchain, manifest or workflow file changes.
+
+## XV.1 `master` and branch synchronization
+
+At the start, `git fetch origin` left `origin/master = 07cd3e281292b9e13387a5982d4298a4bdfb8d5c`, and `git merge-base HEAD origin/master` returned that same hash, so current `master` was already an ancestor and there was nothing to merge. The commits above were pushed to `lane/math-verify-318-wip-20261210` as they were made, and to `brian/poset-shared-middle-budget-20261207` as fast-forwards, the first two together with the third (`8b2ceb57e..2aa1f044e`). The report commit is pushed to both branches. The PR remains draft and was not merged, un-drafted or commented on.
+
+## XV.2 Source transcription
+
+The source is the PDF of Part VII: [CP22] S. H. Chan and I. Pak, *Introduction to the combinatorial atlas*, arXiv:2203.01533v1 (SHA-256 `0a72f940f33f0812758568fc46361d6f7d1edb54ad43cdf1031caee4ef502921`), §6.2, on its `pdftotext -layout` text; pages 17, 18, 19, 20 and 24 were rendered at 80 dpi and read in Part XIV, and the passages quoted below were collated with them there. No other page of the source was consulted for this Part.
+
+- **Lemma 6.6.** "**Lemma 6.6** (cf. [Sch14, Eq. (5.4)]). Let m ≥ 2, let P ∈ A be an m-dimensional polytope. Then, for all (i, j) ∈ J, (h_{F⟨i⟩)_j = (h_P)_j csc θ⟨ij⟩ − (h_P)_i cot θ⟨ij⟩." Its proof: "Proof. Let u⟨ij⟩ ⊥ u⟨i⟩ be the unit normal vector of the (m − 1)-polytope F⟨i⟩ at its (m − 2)-face F⟨ij⟩. Note that u⟨j⟩ = u⟨i⟩ cos θ⟨ij⟩ + u⟨ij⟩ sin θ⟨ij⟩. This implies that (h_{F⟨i⟩)_j = sup_{x∈F⟨i⟩ ⟨u⟨ij⟩, x⟩ = sup_{x∈F⟨i⟩ ⟨u⟨j⟩, x⟩ csc θ⟨ij⟩ − ⟨u⟨i⟩, x⟩ cot θ⟨ij⟩. On the other hand, we have sup_{x∈F⟨i⟩ ⟨u⟨j⟩, x⟩ = (h_P)_j and ⟨u⟨i⟩, x⟩ = (h_P)_i for all x ∈ F⟨i⟩, where the first equality hold because we have F⟨i⟩ ∩ F⟨j⟩ ≠ ∅ by the assumption that (i, j) ∈ J. The lemma now follows by combining equations (6.3) and (6.4)."
+
+  In Lean, `support K u` is `sSup ((fun x => u ⬝ᵥ x) '' K)` for any set `K ⊂ ι → ℝ`, with no a-type and no list of unit facet normals: the support vector is the function `u ↦ support K u`. `support_normalFace_sub_smul` is (6.3) and `support_normalFace_eq_of_mem` is (6.4), for a compact nonempty set `K` and any directions `u`, `v`, and `support_normalFace_sub_smul_of_mem` is the lemma. They are stated for every real `c` in place of `cot θ⟨ij⟩ / csc θ⟨ij⟩`: the direction `v − c u` is any direction that agrees with `v` on the hyperplane of the face `F(K, u)` up to a multiple of its normal. [CP22] states the lemma for unit normals and for the unit normal `u⟨ij⟩` of the ridge; that differs from `v − c u` by the factor `sin θ⟨ij⟩`, which is not transcribed: the cotangents and cosecants belong to the matrix, which is not formalized. The premise `(i, j) ∈ J`, whose definition "J := {(i, j) ∈ [d]² s.t. dim F⟨ij⟩ = m − 2}" uses the dimension of the shared face, is replaced by its consequence that [CP22]'s proof uses, "F⟨i⟩ ∩ F⟨j⟩ ≠ ∅". The lemma holds for any compact nonempty set, with no polytope, interior or a-type hypothesis.
+- **The ridges.** The index set `J` and the proof of [CP22, Lemma 6.8] (quoted in §XIV.2) sum over the faces `F⟨ij⟩` of dimension `m − 2` shared by facets `F⟨i⟩`, `F⟨j⟩`, and identify them with the facets of the facet `F⟨i⟩`. [CP22] does not state or prove that each such face is shared by exactly two facets; it is a property of the face lattice of a polytope. `exists_second_facet` proves that a facet of a facet lies in a second facet and is the intersection of the two; `normalFace_eq_or_eq_of_subset_ridge` proves that there are at most two: any facet containing the ridge is one of them. So the `(m − 2)`-faces are the ridges, each in exactly two facets, and the facets of `F⟨i⟩` are the ridges through it, indexed by `j` with `(i, j) ∈ J`. In the other direction, `normalFace_normalFace_eq_inter` makes the shared face `F(K, u) ∩ F(K, v)` of two facets with a common point a face of `F(K, u)`; so the facets of a facet are exactly the ridges through it. No simplicity is needed. [CP22] defines `J` after "let P ∈ A be a simple polytope", and states §6.3, Lemmas 6.5 and 6.9–6.11, 6.14 and 6.17 and Theorem 6.15 for simple polytopes, which Lemma 6.4 needs and by which the facets of a simple polytope are simple (the proof of Lemma 6.5); Lemma 6.6, Theorem 6.16 and Lemma 6.18 are stated without simplicity. [CP22] also notes that `θ⟨ij⟩ ∉ {0, π}` for `(i, j) ∈ J`, so that the cosecant and cotangent of the matrix are defined; the proof of `normalFace_eq_or_eq_of_subset_ridge` shows, at the corresponding place, that two facets whose intersection has dimension `n − 2` have linearly independent directions. [Sch14], which [CP22] follows, was not consulted.
+- **What is not transcribed.** The mixed volume matrix of [CP22, §6.3], [CP22, Lemmas 6.4, 6.9–6.18] and Theorem 6.15; the monotonicity of mixed volumes.
+
+## XV.3 Proof architecture
+
+The new module is `lean/MathProofs/PosetSharedMiddle/ACPP/Ridges.lean` (968 lines, 19 declarations); the module table is in `lean/docs/poset-shared-middle-budget.md`. It imports `ACPP/MixedVolume.lean`, `ACPP/Faces.lean` and `Mathlib.LinearAlgebra.Matrix.ToLin`.
+
+- **Lemma 6.6.** `support_eq_of_isMax` of `Support.lean` computes the support from a maximizer. `support_normalFace_sub_smul`: a maximizer `z` of `v − c u` over the face `F(K, u)` is a maximizer of `v`, since `⟨u, ·⟩` equals `h_K(u)` on the face; the two values at `z` differ by `c h_K(u)`. `support_normalFace_eq_of_mem`: the support of the face is at most `h_K(v)` (`support_mono`, the face being contained in `K`) and is attained at the shared point, by (6.4) of `Faces.lean`. `support_image_removeNth` is the same for a projection that deletes a coordinate: the inserted zero gives `⟨w′, y⟩ = ⟨w, π_j y⟩`.
+- **The shared face.** If `x` lies in both faces, then every point of `F(K, u)` has `⟨u, ·⟩ = h_K(u)`; so the points of the face where `⟨v, ·⟩ is largest are those where it equals `h_K(v)`, which is `F(K, v)`; and a point of `K` maximizes `u + v` exactly when it maximizes both. `normalFace_smul_add_smul_eq_inter` is the same for `a u + b v`, `a, b > 0`: with `u ⬝ᵥ z ≤ u ⬝ᵥ x` and `v ⬝ᵥ z ≤ v ⬝ᵥ x`, the inequality `a u ⬝ᵥ x + b v ⬝ᵥ x ≤ a u ⬝ᵥ z + b v ⬝ᵥ z` forces both equalities.
+- **Dimensions.** `finrank_vectorSpan_le_of_hyperplane`: the functional `⟨z, ·⟩`, `z ≠ 0`, vanishes on the direction space of a set in the hyperplane, by `dotProduct_eq_zero_of_mem_vectorSpan` of `Faces.lean`; it is surjective onto `ℝ`, so its kernel has dimension `n − 1` by rank–nullity.
+- **The second facet.** `exists_second_facet` is the proof sketched in the paper (Theorem 20.11). `K = conv(A)`, `F = F(K, u)`, `G = F(F, v)`, `x ∈ G`. For `τ ≥ 0` the generators of `K` on the face stay below `x` in direction `v + τ u`; a generator `a` off the face, with `⟨u, a⟩ < h_K(u)`, does so once `τ` is at least `(⟨v, a⟩ − ⟨v, x⟩)/(h_K(u) − ⟨u, a⟩)`. `τ` is the largest of these quotients (`Set.exists_max_image`), attained at a generator `y` off the face. Then `G ⊆ F(K, z)` for `z = v + τ u`, by `convexHull_min`, and `y ∈ F(K, z)`. The face `F(K, z)` contains `G`, whose direction space has dimension `n − 2`, and the point `y`, which is outside the hyperplane of `F`; `z ≠ 0` (else `G = F`), so the face lies in a hyperplane and has dimension at most `n − 1`, and its direction space contains that of `G` and the vector `y − x`, on which `⟨u, ·⟩` is not zero: a rank–nullity argument with `u` gives dimension at least `n − 1`. Finally `F ∩ F(K, z) = G`, since `v + τ u` and `v` agree on `F` up to `τ h_K(u)`.
+- **Exactly two facets.** `normalFace_eq_or_eq_of_subset_ridge`. The facet directions `u`, `v`, `w` vanish on the direction space `V` of the ridge `G`, a space of dimension `n − 2`, since each is constant on its facet and `G` lies in all three. The map `z ↦ (y ∈ V ↦ ⟨z, y⟩)` from `ℝⁿ` to the dual of `V` is linear, surjective (`LinearMap.exists_extend`, and every functional on `ℝⁿ` is `⟨z, ·⟩`), so its kernel has dimension `n − (n − 2) = 2`. It contains `u`, `v` and `w`; `u` and `v` are linearly independent, since they are not parallel (`LinearIndependent.pair_iff`); so their span is the kernel and `w = a u + b v` (`Submodule.mem_span_pair`). An interior point `y₀` of `K` is strictly below every supporting hyperplane of a facet, since `y₀ + t z ∈ K` for small `t > 0`: `⟨z, y₀ − x⟩ < 0` for `z = u, v, w`. Then: if `a, b ≤ 0`, `⟨w, y₀ − x⟩ = a⟨u, y₀ − x⟩ + b⟨v, y₀ − x⟩ ≥ 0`, a contradiction. If `a, b ≥ 0`, `F(K, w) = F(K, u) ∩ F(K, v) = G` has dimension `n − 2`. If `a > 0 > b`, then `u` is a positive combination of `w` and `v`, so `F(K, u) = F(K, w) ∩ F(K, v) ⊆ F(K, v)` and `F(K, u) ∩ F(K, v) = F(K, u)` has dimension `n − 2`; symmetrically for `b > 0 > a`. A facet has dimension `n − 1`. `facet_of_facet_eq_or_eq` combines this with `exists_second_facet`.
+- **Mixed volumes and linear maps.** `mixedVolume_image`: `a F K + b F L = F (a K + b L)` and `vol(F S) = |det F| vol(S)`, so `|det F| V_i(K, L)` are coefficients of Minkowski's theorem for `F K`, `F L`, which determine them (`mixedVolume_unique`); when `K` or `L` is not a polytope nor `F K` nor `F L`, both sides are `0`. `mixedVolume_comp_smul_volume`: the restrictions of `φ` and `ψ` to `V` are bijections onto `ℝᵐ`, because the images of `P` have nonempty interior and so span; so `φ = T ∘ ψ` on `V` for a linear isomorphism `T` of `ℝᵐ`, and `mixedVolume_image` and the change-of-variables formula for the volume apply. `mixedVolume_comp_smul_volume'` is the same with `V` the affine hull of `P ∪ Q` for a polytope `P` and a set `Q` that contain the origin, so that the hypothesis is that `ψ` is injective on that affine hull.
+
+`Main.lean` only imports the module and documents it. No earlier proof is altered, and no headline theorem is added.
+
+## XV.4 Fresh build and independent kernel replay
+
+The 64-module import closure was compiled from `2aa1f044eb4282d50f1d77d6d6f0428b9e304094` into a new empty directory, with `dirty=0` for Lean sources outside `lean/docs`. Each compile used:
+
+```
+$ systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+    env LEAN_PATH=<toolchain lib>:<Mathlib and dependencies>:<fresh15> \
+    lean -DwarningAsError=true -R . -o <fresh15>/<module>.olean \
+       -i <fresh15>/<module>.ilean <source>.lean
+```
+
+The fresh log runs from `2026-12-12T07:12:08Z` to `2026-12-12T07:14:04Z` and records 64 oleans (SHA-256 `f3c183cd15d97a152a9aa35ca112cd39671f5a2bd648c73de8ee62b6b71c407c`). Every module was replayed with `leanchecker` under `MemoryMax=4G`, from `2026-12-12T07:14:44Z` to `2026-12-12T07:16:11Z` (log SHA-256 `f79a463593fe7cd5b5727f2f53b69aac1e46a7781faba5b15bc1dfb43d941f3f`). **B** is compile and **R** independent replay; times are seconds. Paths below abbreviate `MathProofs/PosetSharedMiddle/` except for `PosetPairShuffle`.
+
+| Module | B exit | R exit | B wall | R wall |
+|---|---:|---:|---:|---:|
+| `Statement` | 0 | 0 | 1.07 | 1.38 |
+| `PosetPairShuffle` | 0 | 0 | 1.66 | 1.49 |
+| `Extension` | 0 | 0 | 1.28 | 1.29 |
+| `Imposed` | 0 | 0 | 1.37 | 1.30 |
+| `Chain` | 0 | 0 | 1.78 | 1.34 |
+| `Binomial` | 0 | 0 | 1.30 | 1.18 |
+| `SharedMiddle` | 0 | 0 | 1.28 | 1.31 |
+| `MarkedPath` | 0 | 0 | 1.37 | 1.34 |
+| `FirstVertex` | 0 | 0 | 1.25 | 1.30 |
+| `Margin` | 0 | 0 | 1.02 | 1.07 |
+| `Balance` | 0 | 0 | 1.27 | 1.30 |
+| `ACPP/Expect` | 0 | 0 | 1.40 | 1.34 |
+| `ACPP/Packed` | 0 | 0 | 4.61 | 1.23 |
+| `ACPP/Defs` | 0 | 0 | 1.38 | 1.31 |
+| `ACPP/Swap` | 0 | 0 | 1.56 | 1.38 |
+| `ACPP/Component` | 0 | 0 | 1.53 | 1.41 |
+| `ACPP/CaseD` | 0 | 0 | 3.72 | 1.52 |
+| `ACPP/Dual` | 0 | 0 | 1.33 | 1.31 |
+| `ACPP/Structure` | 0 | 0 | 1.62 | 1.39 |
+| `ACPP/ChooseTriple` | 0 | 0 | 2.19 | 1.41 |
+| `ACPP/Displacement` | 0 | 0 | 2.69 | 1.55 |
+| `ACPP/Theorem13` | 0 | 0 | 1.45 | 1.34 |
+| `ACPP/CaseA` | 0 | 0 | 1.61 | 1.34 |
+| `ACPP/PackedMono` | 0 | 0 | 3.43 | 1.40 |
+| `ACPP/CaseC` | 0 | 0 | 2.61 | 1.41 |
+| `ACPP/CaseDIneq` | 0 | 0 | 3.97 | 2.20 |
+| `ACPP/ListExt` | 0 | 0 | 0.87 | 0.92 |
+| `ACPP/Fishburn` | 0 | 0 | 1.94 | 1.24 |
+| `ACPP/Positions` | 0 | 0 | 1.13 | 1.06 |
+| `ACPP/LinExtList` | 0 | 0 | 0.96 | 1.06 |
+| `ACPP/CrossProduct` | 0 | 0 | 1.57 | 1.31 |
+| `ACPP/LogConcave` | 0 | 0 | 1.12 | 1.04 |
+| `ACPP/CaseBIneq` | 0 | 0 | 3.64 | 1.27 |
+| `ACPP/Shift` | 0 | 0 | 1.49 | 1.42 |
+| `ACPP/PairSeq` | 0 | 0 | 1.80 | 1.60 |
+| `ACPP/Promotion` | 0 | 0 | 1.40 | 1.38 |
+| `ACPP/Lemma23` | 0 | 0 | 1.63 | 1.46 |
+| `ACPP/KSSeq` | 0 | 0 | 1.22 | 1.29 |
+| `ACPP/PackingSeq` | 0 | 0 | 2.49 | 1.21 |
+| `ACPP/Packing` | 0 | 0 | 1.35 | 1.31 |
+| `ACPP/CaseB` | 0 | 0 | 1.88 | 1.42 |
+| `ACPP/KahnLinialSeq` | 0 | 0 | 1.30 | 1.13 |
+| `ACPP/KahnLinial` | 0 | 0 | 1.25 | 1.29 |
+| `ACPP/AlexandrovFenchel` | 0 | 0 | 1.07 | 1.20 |
+| `ACPP/ChainVolume` | 0 | 0 | 1.50 | 1.23 |
+| `ACPP/OrderSlice` | 0 | 0 | 1.11 | 1.06 |
+| `ACPP/SliceVolume` | 0 | 0 | 2.03 | 1.44 |
+| `ACPP/Subdivision` | 0 | 0 | 1.20 | 1.13 |
+| `ACPP/StronglyIsomorphic` | 0 | 0 | 1.49 | 1.27 |
+| `ACPP/SlicePolytope` | 0 | 0 | 1.52 | 1.37 |
+| `ACPP/KahnSaks` | 0 | 0 | 1.80 | 1.40 |
+| `ACPP/PrekopaLeindler` | 0 | 0 | 1.47 | 1.26 |
+| `ACPP/Cavalieri` | 0 | 0 | 1.17 | 1.23 |
+| `ACPP/BrunnMinkowski` | 0 | 0 | 1.98 | 1.27 |
+| `ACPP/MinkowskiQuadratic` | 0 | 0 | 2.24 | 1.29 |
+| `ACPP/PolytopeFace` | 0 | 0 | 2.18 | 1.21 |
+| `ACPP/Pyramid` | 0 | 0 | 1.64 | 1.30 |
+| `ACPP/Support` | 0 | 0 | 1.21 | 1.26 |
+| `ACPP/Faces` | 0 | 0 | 2.31 | 1.35 |
+| `ACPP/MixedVolume` | 0 | 0 | 2.18 | 1.49 |
+| `ACPP/MixedVolumeRecursion` | 0 | 0 | 1.61 | 1.29 |
+| `ACPP/Ridges` | 0 | 0 | 4.69 | 2.79 |
+| `ACPP/Hyperbolic` | 0 | 0 | 2.26 | 1.34 |
+| `Main` | 0 | 0 | 1.40 | 1.39 |
+
+The largest fresh RSS was 3.76 GB (3762280 KB) and the largest replay RSS 3.32 GB (3319440 KB). Of the 64 module logs, 63 hold only the timing and the exit line, and `PosetPairShuffle.lean`'s holds also the two `info` lines that print the axioms of its two theorems, the standard three, as in every earlier Part; no log has a warning or an error. The scratch copy of `build.sh` deletes the previous output files before each compile, so that no stale olean or ilean of a rebuilt module survives. The development oleans of `$S/out` began as hard links to those of Part XIV, and each module recompiled in this tranche replaced its links; the fresh build does not use that directory. The nonexistent-module control exits 1 with `Could not find any oleans for: MathProofs.PosetSharedMiddle.NoSuchModule`.
+
+## XV.5 Axiom audit
+
+`Audit318o.lean` (Appendix AN, SHA-256 `30a5483095d6e297f2ba410a64cd3d641c63ab2fcca1a223d3b06ea9e200c1b0`) prints axioms for the 19 new declarations and the 305 of Parts XII–XIV, checks the new theorem types, and prints no new definition (all 19 are theorems). It ran against the fresh oleans with:
+
+```
+$ systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+    env LEAN_PATH=<toolchain lib>:<Mathlib and dependencies>:<fresh15> lean Audit318o.lean
+```
+
+Exit 0 (1.93 s, 3,756,984 KB). Full output SHA-256 `0b6292f20c3ffbbaaad13780fe1030d0144803955be1c0ccc8fcd64ea11f95e9`. All 324 reports have only `propext`, `Classical.choice` and `Quot.sound`. The other 305 reports are those printed in §§XII.5, XIII.5 and XIV.5. The 19 new axiom reports are:
+
+```
+'PosetSharedMiddle.bddAbove_image_dotProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_second_facet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.facet_of_facet_eq_or_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.finrank_vectorSpan_le_of_hyperplane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolume_comp_smul_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolume_comp_smul_volume'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolume_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_add_eq_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_eq_or_eq_of_subset_ridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_normalFace_eq_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_normalFace_eq_of_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.normalFace_smul_add_smul_eq_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_image_removeNth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_normalFace_eq_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_normalFace_sub_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_normalFace_sub_smul_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.vectorSpan_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.vectorSpan_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+The new type output is:
+
+```
+@bddAbove_image_dotProduct : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsCompact K → ∀ (u : ι → ℝ), BddAbove ((fun x => u ⬝ᵥ x) '' K)
+@exists_second_facet : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsPolytope K →
+    (interior K).Nonempty →
+      2 ≤ Fintype.card ι →
+        ∀ {u v : ι → ℝ},
+          Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K u)) = Fintype.card ι - 1 →
+            Module.finrank ℝ ↥(vectorSpan ℝ (normalFace (normalFace K u) v)) = Fintype.card ι - 2 →
+              ∃ z,
+                z ≠ 0 ∧
+                  normalFace (normalFace K u) v = normalFace K u ∩ normalFace K z ∧
+                    Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K z)) = Fintype.card ι - 1 ∧
+                      ∃ y ∈ normalFace K z, y ∉ normalFace K u
+@facet_of_facet_eq_or_eq : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsPolytope K →
+    (interior K).Nonempty →
+      2 ≤ Fintype.card ι →
+        ∀ {u v : ι → ℝ},
+          Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K u)) = Fintype.card ι - 1 →
+            Module.finrank ℝ ↥(vectorSpan ℝ (normalFace (normalFace K u) v)) = Fintype.card ι - 2 →
+              ∃ z,
+                Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K z)) = Fintype.card ι - 1 ∧
+                  normalFace (normalFace K u) v = normalFace K u ∩ normalFace K z ∧
+                    ∀ (w : ι → ℝ),
+                      Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K w)) = Fintype.card ι - 1 →
+                        normalFace (normalFace K u) v ⊆ normalFace K w →
+                          normalFace K w = normalFace K u ∨ normalFace K w = normalFace K z
+@finrank_vectorSpan_le_of_hyperplane : ∀ {ι : Type u_1} [inst : Fintype ι] {S : Set (ι → ℝ)} {z : ι → ℝ},
+  z ≠ 0 → ∀ {c : ℝ}, (∀ x ∈ S, z ⬝ᵥ x = c) → Module.finrank ℝ ↥(vectorSpan ℝ S) ≤ Fintype.card ι - 1
+@mixedVolume_comp_smul_volume : ∀ {n m : ℕ} (φ ψ : (Fin n → ℝ) →ₗ[ℝ] Fin m → ℝ) (V : Submodule ℝ (Fin n → ℝ))
+  {P Q : Set (Fin n → ℝ)},
+  IsPolytope P →
+    P ⊆ ↑V →
+      Q ⊆ ↑V →
+        (∀ x ∈ V, ψ x = 0 → x = 0) →
+          (interior (⇑φ '' P)).Nonempty →
+            (interior (⇑ψ '' P)).Nonempty →
+              ∀ (k : ℕ),
+                ENNReal.ofReal (mixedVolume (⇑φ '' P) (⇑φ '' Q) k) * MeasureTheory.volume (⇑ψ '' P) =
+                  ENNReal.ofReal (mixedVolume (⇑ψ '' P) (⇑ψ '' Q) k) * MeasureTheory.volume (⇑φ '' P)
+@mixedVolume_comp_smul_volume' : ∀ {n m : ℕ} (φ ψ : (Fin n → ℝ) →ₗ[ℝ] Fin m → ℝ) {P Q : Set (Fin n → ℝ)},
+  IsPolytope P →
+    0 ∈ P →
+      0 ∈ Q →
+        (∀ x ∈ vectorSpan ℝ P ⊔ vectorSpan ℝ Q, ψ x = 0 → x = 0) →
+          (interior (⇑φ '' P)).Nonempty →
+            (interior (⇑ψ '' P)).Nonempty →
+              ∀ (k : ℕ),
+                ENNReal.ofReal (mixedVolume (⇑φ '' P) (⇑φ '' Q) k) * MeasureTheory.volume (⇑ψ '' P) =
+                  ENNReal.ofReal (mixedVolume (⇑ψ '' P) (⇑ψ '' Q) k) * MeasureTheory.volume (⇑φ '' P)
+@mixedVolume_image : ∀ {n : ℕ} (F : (Fin n → ℝ) ≃ₗ[ℝ] Fin n → ℝ) (K L : Set (Fin n → ℝ)) (i : ℕ),
+  mixedVolume (⇑F '' K) (⇑F '' L) i = |LinearMap.det ↑F| * mixedVolume K L i
+@normalFace_add_eq_inter : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)} {u v x : ι → ℝ},
+  x ∈ normalFace K u → x ∈ normalFace K v → normalFace K (u + v) = normalFace K u ∩ normalFace K v
+@normalFace_eq_or_eq_of_subset_ridge : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsPolytope K →
+    (interior K).Nonempty →
+      2 ≤ Fintype.card ι →
+        ∀ {u v w : ι → ℝ},
+          Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K u)) = Fintype.card ι - 1 →
+            Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K v)) = Fintype.card ι - 1 →
+              Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K w)) = Fintype.card ι - 1 →
+                Module.finrank ℝ ↥(vectorSpan ℝ (normalFace K u ∩ normalFace K v)) = Fintype.card ι - 2 →
+                  (normalFace K u ∩ normalFace K v).Nonempty →
+                    normalFace K u ∩ normalFace K v ⊆ normalFace K w →
+                      normalFace K w = normalFace K u ∨ normalFace K w = normalFace K v
+@normalFace_normalFace_eq_inter : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)} {u v x : ι → ℝ},
+  x ∈ normalFace K u → x ∈ normalFace K v → normalFace (normalFace K u) v = normalFace K u ∩ normalFace K v
+@normalFace_normalFace_eq_of_subset : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsCompact K →
+    K.Nonempty → ∀ {u w : ι → ℝ}, normalFace K w ⊆ normalFace K u → normalFace (normalFace K u) w = normalFace K w
+@normalFace_smul_add_smul_eq_inter : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsCompact K →
+    ∀ {u v x : ι → ℝ} {a b : ℝ},
+      0 < a →
+        0 < b → x ∈ normalFace K u → x ∈ normalFace K v → normalFace K (a • u + b • v) = normalFace K u ∩ normalFace K v
+@support_image_removeNth : ∀ {m : ℕ} {j : Fin (m + 1)} {F : Set (Fin (m + 1) → ℝ)},
+  IsCompact F → F.Nonempty → ∀ (w : Fin m → ℝ), support (j.removeNth '' F) w = support F (j.insertNth 0 w)
+@support_mono : ∀ {ι : Type u_1} [inst : Fintype ι] {s t : Set (ι → ℝ)},
+  s.Nonempty → s ⊆ t → ∀ (u : ι → ℝ), BddAbove ((fun x => u ⬝ᵥ x) '' t) → support s u ≤ support t u
+@support_normalFace_eq_of_mem : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsCompact K → ∀ {u v x : ι → ℝ}, x ∈ normalFace K u → x ∈ normalFace K v → support (normalFace K u) v = support K v
+@support_normalFace_sub_smul : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsCompact K →
+    K.Nonempty →
+      ∀ (u v : ι → ℝ) (c : ℝ), support (normalFace K u) (v - c • u) = support (normalFace K u) v - c * support K u
+@support_normalFace_sub_smul_of_mem : ∀ {ι : Type u_1} [inst : Fintype ι] {K : Set (ι → ℝ)},
+  IsCompact K →
+    K.Nonempty →
+      ∀ {u v x : ι → ℝ},
+        x ∈ normalFace K u →
+          x ∈ normalFace K v → ∀ (c : ℝ), support (normalFace K u) (v - c • u) = support K v - c * support K u
+@vectorSpan_le : ∀ {ι : Type u_1} {p : Submodule ℝ (ι → ℝ)} {s : Set (ι → ℝ)}, s ⊆ ↑p → vectorSpan ℝ s ≤ p
+@vectorSpan_subset : ∀ {ι : Type u_1} {s t : Set (ι → ℝ)}, s ⊆ t → vectorSpan ℝ s ≤ vectorSpan ℝ t
+```
+
+## XV.6 Forbidden constructs and declaration names
+
+Searches on the final sources found no `sorry`, `admit` or `native_decide`, no declaration beginning `axiom`, `unsafe`, `@[implemented_by` or `@[extern`, and no `set_option` in `ACPP/Ridges.lean` or `Main.lean`. The same scans cover `PosetPairShuffle.lean` as in Part XII. For each of the three files, `grep -cE` with the patterns below returns:
+
+| File | `sorry` | `admit` | `native_decide` | declaration `axiom` | `unsafe` | `@[implemented_by` | `@[extern` | `set_option` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ACPP/Ridges.lean` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `Main.lean` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `PosetPairShuffle.lean` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+The patterns are `sorry`, `admit`, `native_decide`, `^[[:space:]]*(private[[:space:]]+|protected[[:space:]]+|noncomputable[[:space:]]+)*axiom[[:space:]]`, `(^|[[:space:]])unsafe`, `@\[implemented_by`, `@\[extern` and `set_option`; they search comments as well as code.
+
+Two name checks ran against the fresh oleans. `gen_names.py`, `gen_opencheck.py` and `Clash.lean` exit 0. `OpenCheck.lean` exits 1, on exactly the three lines accounted for below and on none for a new name. They print:
+
+```
+gen_names exit=0 lines=947 sha256=fc90d2c984b6653bdc20f0649aa1b1d9140afd010df7372bb76e4c777d3181f4
+ROOT CLASH: DependsOn Statement.lean
+checked 947 names
+wall=1.52 s maxrss=3721408 KB
+gen_opencheck exit=0 lines=949 sha256=f662ef2e29653a911c91940e56721e9ba2c802af54b1629a07949fe4056218ae
+opencheck exit=1 errors=3 ambiguous=1 unknown=2 ambiguous-names=DependsOn unknown-names=exists_pairSeq_one exists_moveRight_aux
+wall=2.55 s maxrss=3789504 KB
+```
+
+- **Root names.** `Clash.lean` asks of each of the 947 declarations whether the environment has a root declaration of the same name. The only match is the pre-existing `DependsOn`, as in every earlier tranche; none of the 19 new names clashes at root.
+- **Names under `open PosetSharedMiddle`.** New in this Part. `OpenCheck.lean` is `import MathProofs.PosetSharedMiddle.Main`, `open PosetSharedMiddle`, and `#check @name` for each of the 947 names (written `#check @PosetSharedMiddle.name` for the one name that ends in a prime, which is not a token boundary). Of the 947, 944 resolve without ambiguity. Two are not found, `exists_pairSeq_one` and `exists_moveRight_aux`: both are `private` declarations of Parts VII–IX and cannot be named from another file by design. One is ambiguous, `DependsOn`, the root clash above.
+
+**A clash found and removed.** The first full run of the checks in this tranche, on `867e35c1e`, failed: the axiom audit exited 1 at its `#check @vectorSpan_mono` line with "Ambiguous term", the candidates being the new `PosetSharedMiddle.vectorSpan_mono` and Mathlib's `_root_.vectorSpan_mono` (`Mathlib/LinearAlgebra/AffineSpace/AffineSubspace/Defs.lean`, line 75: `theorem vectorSpan_mono {s₁ s₂ : Set P} (h : s₁ ⊆ s₂) : vectorSpan k s₁ ≤ vectorSpan k s₂` for an `AddTorsor`). The root-name check does not see such a clash, because the new declaration is inside the namespace; but in any file with `open PosetSharedMiddle` the short name would have been unusable. The declaration is renamed `vectorSpan_subset` (commit `2aa1f044e`); Mathlib has no declaration of that name. The run's log, fresh-build log and audit output are kept in `$S/run1/` and none of its output is used in this Part; every number below is from the second run, on `2aa1f044e`. The check under `open` is kept in `clash.sh` for later tranches. Among the new names, `support_mono`, `vectorSpan_le`, `vectorSpan_subset` and `exists_second_facet` are short, and a later Mathlib could grow a namesake: the second check will report it.
+
+## XV.7 Negative control
+
+`Neg318o.lean` (Appendix AO, SHA-256 `4670ed3fafd385469d0d641f31ad58330c242c9bcea0543f6911741ecbbd3586`) is `Neg318n.lean` unchanged: it postulates the unit-volume hypothesis as an axiom and separately proves it with `sorry`, deriving `Headline` from each. Same command as §XV.5; exit 0 (1.33 s, 3,723,476 KB). Output SHA-256 `3510afc2c67de623c09c2fb56d29ae9491e2f1189f5ba344e2970e5524b24c95`:
+
+```
+Neg318o.lean:6:8: warning: declaration uses `sorry`
+'neg_headline' depends on axioms: [neg_alexandrovFenchelMVInnerLowerUnitVolume, propext, Classical.choice, Quot.sound]
+'neg_headline_sorry' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+```
+
+The conditional proof itself has neither the custom axiom nor `sorryAx`; either insertion is visible transitively in the headline.
+
+## XV.8 Continuous integration
+
+Each of `867e35c1e` (paper) and `2aa1f044e` (final Lean sources) has three runs: one for the push to each branch and one for the pull request. All six succeeded. The PR is draft and MERGEABLE at `2aa1f044e`.
+
+| Commit | Event | Run | Conclusion | Created → completed (UTC) |
+|---|---|---|---|---|
+| `867e35c1e` | push (WIP branch `lane/math-verify-318-wip-20261210`) | [48922876543](https://github.com/derekblair/math-proofs/actions/runs/48922876543) | success | 2026-12-12 03:03:40 → 03:05:49 |
+| `867e35c1e` | push (PR branch `brian/poset-shared-middle-budget-20261207`) | [48922878908](https://github.com/derekblair/math-proofs/actions/runs/48922878908) | success | 2026-12-12 03:03:41 → 03:24:13 |
+| `867e35c1e` | pull_request | [48922882838](https://github.com/derekblair/math-proofs/actions/runs/48922882838) | success | 2026-12-12 03:03:44 → 03:29:47 |
+| `2aa1f044e` | push (WIP branch `lane/math-verify-318-wip-20261210`) | [48945505611](https://github.com/derekblair/math-proofs/actions/runs/48945505611) | success | 2026-12-12 07:10:32 → 07:41:49 |
+| `2aa1f044e` | push (PR branch `brian/poset-shared-middle-budget-20261207`) | [48945770400](https://github.com/derekblair/math-proofs/actions/runs/48945770400) | success | 2026-12-12 07:13:29 → 07:47:33 |
+| `2aa1f044e` | pull_request | [48945774245](https://github.com/derekblair/math-proofs/actions/runs/48945774245) | success | 2026-12-12 07:13:32 → 07:15:42 |
+
+All six logs were downloaded and checked with `logcheck8.py` and `notice_check.py` (the scripts of the earlier Parts' appendices, unchanged). Each ended `Build completed successfully (18654 jobs).`, two jobs more than in Part XIV, one module more, and has no `declaration uses 'sorry'`, no `error:` and no unexpected message on a PR file. The only other PR-file messages are the two standard-axiom `info` lines of `PosetPairShuffle.lean` and the module-system notice on exactly the 34 PR modules that import Mathlib directly (`notice: 34; direct Mathlib importers: 34; equal: True`), one more than in Part XIV because `ACPP/Ridges.lean` imports `Mathlib.LinearAlgebra.Matrix.ToLin`.
+
+For `867e35c1e`, which changes no Lean source relative to `7bdde35dc`, the run for the push to the WIP branch restored a Lake cache and compiled nothing (`built: 0; replayed: 34; no line: 30`); the run for the push to the PR branch and the pull-request run compiled all 64 modules and replayed none (`built: 64; replayed: 0; no line: 0`).
+
+For `2aa1f044e`, the final Lean sources, the pull-request run restored a Lake cache: it compiled the two modules whose sources or imports had changed (`ACPP.Ridges` and `Main`), replayed 33 from the cache and listed no line for 29 (`built: 2; replayed: 33; no line: 29`). Its success alone would therefore not have shown that the other 62 modules still compile. The run for the push to the WIP branch and the run for the push to the PR branch found no cache and compiled all 64 modules (`built: 64; replayed: 0; no line: 0`), in 31 and 34 minutes. So the final sources have two complete CI passes, besides the fresh build and replay of §XV.4.
+
+The two earlier pushes to the WIP branch also succeeded and their logs were checked the same way: `b87d3a7e4` ([48920061402](https://github.com/derekblair/math-proofs/actions/runs/48920061402), `built: 64`) and `7bdde35dc` ([48922555618](https://github.com/derekblair/math-proofs/actions/runs/48922555618), `built: 2; replayed: 33; no line: 29`). They were not pushed to the PR branch. No workflow file differs from `8dbe8d2a6`.
+
+## XV.9 Mathlib
+
+The pinned Mathlib is unchanged. Its full source at commit `56a005855ea17e0b0958f73ec801ae140b0a1679` is the tarball of Part XIII (24,000,184 bytes). What the new module takes from Mathlib: `dotProductBilin` (`LinearAlgebra/Matrix/ToLin.lean`), `LinearMap.finrank_range_add_finrank_ker` (`LinearAlgebra/FiniteDimensional/Lemmas.lean`), `LinearMap.exists_extend` (`LinearAlgebra/Basis/VectorSpace.lean`), `Subspace.dual_finrank_eq` (`LinearAlgebra/Dual/Lemmas.lean`), `finrank_span_eq_card` (`LinearAlgebra/Dimension/Constructions.lean`), `LinearMap.finrank_range_of_inj` (`LinearAlgebra/Dimension/Finrank.lean`), `Submodule.eq_of_le_of_finrank_eq` (`LinearAlgebra/FiniteDimensional/Basic.lean`), `Submodule.mem_span_pair` (`LinearAlgebra/Span/Defs.lean`), `LinearMap.ker_eq_bot'` (`Algebra/Module/Submodule/Ker.lean`), `convexHull_min` (`Analysis/Convex/Hull.lean`), `Measure.addHaar_image_linearMap` (`MeasureTheory/Measure/Lebesgue/EqHaar.lean`), `Finset.univ_sum_single` (`Algebra/BigOperators/Finsupp/Basic.lean`), `Pi.single_smul'` (`Algebra/GroupWithZero/Action/Pi.lean`) and `LinearMap.funLeft` (`Algebra/Module/Equiv/Basic.lean`); and `Submodule.finrank_eq_zero`, `LinearIndependent.pair_iff`, `Set.exists_max_image`, `Matrix.range_cons` with `Matrix.range_empty`, `Fin.sum_univ_succAbove` and `Finset.sum_pos'`. The one new direct Mathlib import of the closure is `Mathlib.LinearAlgebra.Matrix.ToLin`. Mathlib still has no mixed volumes, no Alexandrov–Fenchel inequality, no support function of a set and no theory of faces or ridges of a polytope (§§VII.9, XII.9, XIII.9, XIV.9).
+
+The oleans compiled against are those of the earlier lanes' package directory (`LEAN_PATH` above), witnessed as in Parts XIII–XIV by the API and by CI (§XV.8).
+
+## XV.10 Paper and `CONTENTS.md`
+
+Section 20 gains a paragraph "Ridges" with Lemma 6.6 of [CP22] (Lemma 20.9), the shared face (Lemma 20.10), the two facets of a ridge (Theorem 20.11) and the scaling of mixed volumes (Lemma 20.12). The item of the list of results in the introduction, the remarks at the end of Sections 16 and 18, the theorem table of Section 21 (four new rows, in a seventh table split off from the sixth) and "What is not claimed" say that the facet recursion can now be iterated through the ridges, that the structure of the faces of dimension `m − 2` is proved without simplicity, and that none of it is applied to the inequality or used on any route to the margin. The bibliography is unchanged. `CONTENTS.md` names the new declarations.
+
+Built offline with Tectonic 0.17.0 as in Parts XIII–XIV:
+
+```
+$ SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs paper.tex
+```
+
+Exit 0, 46 pages. A first build had underfull lines in the headings of the three new statements, a duplicate label and a table that outgrew its page; the Lean names were moved into the text, the label renamed and the last table of Section 21 split. The final output has no `LaTeX Warning`, underfull or overfull box. A second build in a separate directory produced a byte-identical PDF (`cmp -s` exit 0). `paper.tex` SHA-256 `de8d5b2b160d8b318ee73852816e40ea21f34bf79af005282b81e9e7d3bac03b`; `paper.pdf` SHA-256 `9a04ff1a078e6081deeef592e9daf61c72d58c513556a39e03af3827586f7855`. The source is ASCII.
+
+Pages 3, 36, 37, 43 and 44 were rendered at 70 dpi and read. The amended item of the list of results is on p. 3, the new statements on pp. 36–37, the rows of the Lean table on p. 43 and "What is not claimed" on p. 44. No text runs into the margins.
+
+`paper_names.py` generated 322 checks (`Paper318o.lean`, SHA-256 `3597c2b3eec06b3c002eac2fba004fdf601aabea98af9d5a0d5c92154564e9d1`). Against the fresh oleans, exit 0 (1.57 s, 3,737,532 KB): 320 names report only `propext`, `Classical.choice` and `Quot.sound`, while `Imposed`, `F_four` report no axioms. Output SHA-256 `9e57809de8598db2dfc83ca129cea70e11090879da95762ff43f285852d15380`. The Mathlib names outside the namespace are set in `\texttt`, not `\lean`, as in Parts XIII–XIV.
+
+## XV.11 The exact remaining gap
+
+The sufficient hypothesis is unchanged, `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`: for every `n ≥ 1`, all strongly isomorphic polytopes `K, L ⊆ ℝⁿ` with `0 ∈ interior K`, `0 ∈ interior L`, `vol(K) = 1` and `vol(L) = 1`, and every `2 ≤ i` with `2i ≤ n`,
+
+```
+mixedVolume K L (i-1) * mixedVolume K L (i+1) ≤ mixedVolume K L i ^ 2.
+```
+
+The hypothesis was neither discharged nor reduced in this tranche. Of the parts of the proof of [CP22, §6.4–6.5] listed in §XIII.11:
+
+- proved in Parts XIII–XIV: the algebraic engine into which the first four feed; the facet formula ([CP22, Lemma 6.8]) for two polytopes, with the support vectors and the faces of strongly isomorphic polytopes ([CP22, Lemma 6.5]); the positivity of mixed volumes ([CP22, Lemma 6.3]) for two strongly isomorphic polytopes;
+- proved in this Part: the support of a facet toward a ridge ([CP22, Lemma 6.6]); the fact that a ridge lies in exactly two facets, which is the index set `J` of the matrix and the identification of the facets of a facet with the ridges; and that mixed volumes scale as volumes under a linear change of coordinates;
+- not formalized: the mixed volume matrix of [CP22, §6.3] and the identities that relate it to mixed volumes ([CP22, Lemmas 6.9–6.11, 6.14]), the irreducibility of its facet graph ([CP22, Lemma 6.12]), the case `m = 2` ([CP22, Lemma 6.17]), the perturbation of the support vector of a simple polytope ([CP22, Lemma 6.4]), and the passage from simple to general polytopes ([CP22, §6.5]).
+
+**What the matrix still needs, after this Part.** [CP22, §6.3] defines `M = M(W, A, P₁, …, P_{m−2})` for simple, strongly isomorphic `m`-dimensional polytopes by `M_ii = −(m−2)! ∑_{(i,j)∈J} cot θ⟨ij⟩ V(F₁^⟨ij⟩, …, F_{m−2}^⟨ij⟩)`, by `M_ij = (m−2)! csc θ⟨ij⟩ V(F₁^⟨ij⟩, …, F_{m−2}^⟨ij⟩)` for `(i, j) ∈ J`, and by `0` otherwise. Each step of [CP22, §§6.3–6.5] that concerns it, with what it uses and its status in Lean:
+
+| Step of [CP22] | Uses | In Lean |
+|---|---|---|
+| (6.9) `(M h_A)_i = (m−1)! V(F_A^⟨i⟩, F₁, …, F_{m−2})` | Lemma 6.6, then Lemma 6.8 for the `m − 1` polytopes of the hyperplane `W^⟨i⟩` | Lemma 6.6 is proved (`support_normalFace_sub_smul_of_mem`), and the facets of `F_A^⟨i⟩` are the ridges `(i, j) ∈ J` (`facet_of_facet_eq_or_eq`, `normalFace_normalFace_eq_inter`). The facet formula of Part XIV (`mixedVolume_eq_sum_binomLift`) is stated for two polytopes with multiplicities, in the ambient space and averaged over which polytope is distinguished, not with `F_A^⟨i⟩` distinguished among `m − 1` distinct polytopes in a hyperplane. |
+| (6.10) `⟨h_A, M h_B⟩ = m! V(A, B, P₁, …, P_{m−2})` | (6.9), then Lemma 6.8 for `m` distinct polytopes with `A` distinguished | the facet formula for distinct polytopes with one of them distinguished; not formalized |
+| (6.11) `⟨T^⟨i⟩ h_A, M^⟨i⟩ T^⟨i⟩ h_B⟩ = (m−1)! V(F_A^⟨i⟩, F_B^⟨i⟩, F₂, …, F_{m−2})` | Lemma 6.6, which gives `T^⟨i⟩ h_A = h_{F_A^⟨i⟩}`; then (6.10) for the matrix of the hyperplane `W^⟨i⟩` | Lemma 6.6 is proved. The polytopes of `W^⟨i⟩` are handled through a projection onto `ℝᵐ⁻¹`; `mixedVolume_comp_smul_volume` is the invariance such a step needs. (6.10) is not formalized. |
+| Lemma 6.11 (Inh) | Lemma 6.4, then (6.9) and Lemma 6.3 | Lemma 6.3 is proved for two polytopes (`mixedVolume_pos_of_stronglyIsomorphic`), not for the `m − 1` distinct polytopes of (6.9); Lemma 6.4 is not formalized |
+| Lemma 6.12 (`M` irreducible) | Lemma 6.3, so that `M_ij > 0` if and only if `(i, j) ∈ J`; and "G is the facet graph of every polytope A ∈ A, and thus connected" | not formalized. The connectivity of the facet graph is asserted by [CP22] as known. This Part proves what is local to a ridge, that each lies in exactly two facets; connectivity is a statement about all ridges at once and is not proved. |
+| Lemma 6.13 (`h_v` and `M h_v` positive) | (6.9) and Lemma 6.3 | as for Lemma 6.11, without Lemma 6.4 |
+| Lemma 6.14 (PullEq) | Lemma 6.4, (6.11), (6.9) and Lemma 6.8 | not formalized |
+| Lemma 6.17 (`m = 2`) | Brunn–Minkowski in the plane (Theorem 6.16), Lemma 6.4 and (6.10) | Brunn–Minkowski in the plane is proved (`brunnMinkowski_plane`, Part IX); the rest is not |
+| Theorem 6.15 | Lemmas 6.11, 6.12, 6.13 and 6.14, the induction on `m`, and Theorem 3.4 for a regular vertex | the step of Theorem 3.4 for a vertex with (Inh), (PullEq) and an irreducible matrix is `isHyperbolic_of_inh_pull_irreducible` (Part XIII); its hypotheses are not |
+
+Two obstacles come before any of these steps.
+
+- **The mixed volumes of distinct polytopes.** The entries of `M` and the identities (6.9)–(6.11) are mixed volumes `V(P₁, …, P_r)` of `r` pairwise distinct polytopes. Lean's `mixedVolume K L i` is defined for two polytopes with multiplicities, `V(K[n−i], L[i])`, from the volume of `a K + b L`. To state the matrix one needs mixed volumes of a list of distinct polytopes, defined in the same way from the volume of the Minkowski sum, or a proved reduction of them to the two-polytope volumes. Neither exists.
+- **The facet formula with a distinguished polytope, and in a hyperplane.** Part XIV's `mixedVolume_eq_sum_binomLift` is [CP22, Lemma 6.8] for two polytopes in the form in which the pyramid decomposition gives it at once: `(m + 1) V_i(K, L) = ∑_u κ_u ((m + 1 − i) h_K(u) W_u(i) + i h_L(u) W_u(i − 1))`, weighted by the numbers of copies of `K` and `L`, that is, averaged over which polytope is distinguished. The identities (6.9) and (6.10) use the lemma with one polytope distinguished, as `(m − 1)! V(F_A^⟨i⟩, F₁, …, F_{m−2}) = ∑_j h_{F_A^⟨i⟩, j} V(F₁^⟨ij⟩, …, F_{m−2}^⟨ij⟩)`. To pass from the averaged to the distinguished form is the symmetry by which [CP22] proves its Lemma 6.8: each sum is rearranged through the ridges into its expression (6.8), which is symmetric in the two polytopes, by Lemma 6.6, now proved, and by the induction hypothesis in dimension `m − 2` for the ridges. The two-facet theorem of this Part identifies the faces that (6.8) sums over with the ridges `(i, j) ∈ J`. The same has to be done for `m` distinct polytopes in place of two, and in the hyperplane `W^⟨i⟩` of a facet, through a projection, for which `mixedVolume_comp_smul_volume` is the invariance. This is the next target, and a plan, not a proof.
+
+None of these obstacles concerns simplicity. [CP22] needs simple polytopes for Lemma 6.4, by which Lemmas 6.11 and 6.14 pass from support vectors to arbitrary vectors and by which Lemma 6.17 handles an arbitrary vector orthogonal to `M g`; and for the passage from simple to general polytopes at the end of §6.5, which alone reaches the polytopes of the hypothesis. §XIV.11 records why that passage does not at present yield a smaller restated gap.
+
+Compared with §XIV.11:
+
+- `Headline` is proved from the same hypotheses as before, with the same statements: `headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume` and the twelve earlier conditional headlines listed in §XIII.11.
+- `ACPP/Ridges.lean` is new and is on no route to `Headline`. It is a prerequisite of the remaining geometric work, not a reduction of it.
+
+So no Alexandrov–Fenchel case is proved in this tranche beyond those of Parts VII–XII, and the verdict is PARTIAL, with the same explicit hypothesis as in Parts XIII–XIV.
+
+## XV.12 Files changed by this lane
+
+- `lean/MathProofs/PosetSharedMiddle/ACPP/Ridges.lean` (new): Lemma 6.6 of [CP22], the support of a projection, the shared face, the affine hull of a set in a hyperplane, the second facet of a ridge, the exactly two facets of a ridge, and mixed volumes under linear maps.
+- `lean/MathProofs/PosetSharedMiddle/Main.lean`: one import line, and the documentation paragraph that names the modules of Part XIV extended to name this one (13 added lines).
+- `lean/docs/poset-shared-middle-budget.md`, `preprints/poset-shared-middle-budget/paper.tex` and `paper.pdf`, and `CONTENTS.md`.
+- `VERIFY-318.md`: this Part XV, its verdict-history row and the Part XIV supersession note.
+
+The scratch scripts are the tranche-14 versions of those of Part XII, in `$S`: `fresh-build.sh`, `leanchecker-all.sh`, `audit.sh`, `clash.sh`, `paper-check.sh` and `run15.sh`, with fresh output and log paths; `clash.sh` gains the second name check (`gen_opencheck.py`, `OpenCheck.lean`), and its replay log is `leanchecker15.txt`. The module list gains `ACPP/Ridges.lean` after `ACPP/MixedVolumeRecursion.lean`; `build.sh` deletes its previous outputs before each compile; all other checks are unchanged.
+
+## Appendix AN: `Audit318o.lean` (SHA-256 `30a5483095d6e297f2ba410a64cd3d641c63ab2fcca1a223d3b06ea9e200c1b0`)
+
+`Audit318o.lean` is `Audit318n.lean` (Appendix AL) with exactly the following additions at its end, after a blank line and the comment line `-- Part XV: 19 new declarations`. In this order:
+
+```lean
+#print axioms bddAbove_image_dotProduct
+#print axioms exists_second_facet
+#print axioms facet_of_facet_eq_or_eq
+#print axioms finrank_vectorSpan_le_of_hyperplane
+#print axioms mixedVolume_comp_smul_volume
+#print axioms mixedVolume_comp_smul_volume'
+#print axioms mixedVolume_image
+#print axioms normalFace_add_eq_inter
+#print axioms normalFace_eq_or_eq_of_subset_ridge
+#print axioms normalFace_normalFace_eq_inter
+#print axioms normalFace_normalFace_eq_of_subset
+#print axioms normalFace_smul_add_smul_eq_inter
+#print axioms support_image_removeNth
+#print axioms support_mono
+#print axioms support_normalFace_eq_of_mem
+#print axioms support_normalFace_sub_smul
+#print axioms support_normalFace_sub_smul_of_mem
+#print axioms vectorSpan_le
+#print axioms vectorSpan_subset
+```
+
+then `#check @` for all 19 in the same order (`#check @PosetSharedMiddle.mixedVolume_comp_smul_volume'` for the primed name); there is no new definition to print. The resulting 552-line file has the SHA-256 in the heading and produces the output of §XV.5. This explicit delta avoids duplicating the 511 lines of Appendix AL while making the driver exactly reproducible.
+
+## Appendix AO: `Neg318o.lean` (SHA-256 `4670ed3fafd385469d0d641f31ad58330c242c9bcea0543f6911741ecbbd3586`)
+
+`Neg318o.lean` is `Neg318n.lean` (Appendix AM) byte for byte; its SHA-256 is that of Appendix AM.
