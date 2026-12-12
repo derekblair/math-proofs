@@ -1,0 +1,22 @@
+cyc [(1, 14), (2, 14), (4, 14), (5, 14), (7, 14)]
+elm [(12, 21), (13, 9), (14, 9), (15, 9), (16, 14), (17, 14), (28, 4)]
+C9 published exact indexed rows match 5 70
+C3sq published exact indexed rows match 7 80
+Lean (version 4.27.0, x86_64-unknown-linux-gnu, commit db93fe1608548721853390a10cd40580fe7d22ae, Release)
+CHECK Data
+CHECK Orbits
+CHECK Coverage
+'ImageNine.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImageNine.orbitCountCyc' does not depend on any axioms
+'ImageNine.orbitCountElm' does not depend on any axioms
+CHECK Linear
+'ImageNine.encodeAdditive' depends on axioms: [propext, Quot.sound]
+CHECK ActionLaws
+'ImageNine.encodedAdditive' depends on axioms: [propext, Quot.sound]
+'ImageNine.negCorrect' does not depend on any axioms
+CHECK Model
+'ImageNine.normalizeAdditive' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK Canonical
+'ImageNine.canonicalOrbitAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImageNine.canonicalOrbitPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS

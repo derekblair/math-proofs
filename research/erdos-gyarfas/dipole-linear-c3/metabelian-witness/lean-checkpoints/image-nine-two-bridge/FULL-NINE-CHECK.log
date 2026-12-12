@@ -1,0 +1,2 @@
+'NineAdapter.SlitCycleConversion.otherOutside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NineAdapter.SlitCycleConversion.full_odd_image_nine' depends on axioms: [propext, Classical.choice, Quot.sound]

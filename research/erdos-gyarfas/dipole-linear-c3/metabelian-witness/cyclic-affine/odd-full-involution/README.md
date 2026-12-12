@@ -1,0 +1,9 @@
+# The odd slope-three involution case
+
+In the affine strip with left-to-right level steps \(0,1,-2\), suppose \(M\) has no 2-torsion and \(T^2=I\). With arbitrary offsets, there is a simple cycle of length 8, 16 or 32. This includes every finite odd-order fiber. In the wrapped model the argument needs marked period \(N>9\). The slope-three statement follows by the usual relabeling; the literal words in this replay use slope minus two.
+
+This removes the displacement-image condition in the [smaller involution chart](../odd-involution/README.md). Start each word at fiber zero. Its prefixes are obtained by evaluating Laurent combinations of the offsets, with the exponents taken modulo 2. The closure checks return to the original integer level and shore and show the final combination belongs to the inherited lattice of vanishing relations. No assumption is made that an affine map itself has order two.
+
+For each possible same-shore, same-level equality of distinct prefixes, add its coefficient difference and its shift by \(T\) in the child relation lattice. The lattice is 2-saturated: if twice a relation evaluates to zero, the relation itself does, because doubling is injective on \(M\). The generator uses bit-level dependence provenance; the independent replay uses a kernel calculation over \(\mathbf F_2\) and integer Hermite form. Each child strictly grows the exact lattice. No accidental equality between different integer levels is possible within same-shore span 9 under the stated period condition.
+
+Run **bash replay.sh** with Python 3 and SymPy 1.14.0. It regenerates the chart and checks its exact digest, then independently replays all 38,279 nodes: 12,061 length-8 words, 16,936 length-16 words, and 9,282 length-32 words, maximum same-shore span 9. This is an exact computational theorem, not an end-to-end Lean formalization. The noninvolution cases are not asserted.
