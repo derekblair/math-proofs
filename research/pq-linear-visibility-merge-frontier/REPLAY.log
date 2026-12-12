@@ -1,0 +1,5 @@
+exact linear visibility families, plans, cuts, distinct unions checked: 108 790 6314 34752
+static ternary edge words, feasible, optimal paid: 59049 132 1
+one-coordinate frontier: [11,8,6,4,2,1,0]
+12 coordinates: protected words / extra wrapped words 96 96 separate bank protected words 156
+PASS abstract visibility, archive unions, merge certificates, and limits
