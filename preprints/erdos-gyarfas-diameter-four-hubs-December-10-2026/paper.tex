@@ -62,7 +62,8 @@ Theorem~5.1 of Ducoffe and Dumitru (for~T, also part~(3)); only its
 restriction to the profile is used. That theorem is a computer verification
 and enters only as a hypothesis. The second is an explicit residual family
 of cases: in~S, a hub of eccentricity four at orders $41$ and~$42$, with the
-proved absence of a far $6$-cycle at order~$42$ as an additional hypothesis;
+proved absence of a far $6$-cycle at order~$42$, and of a far root without an
+edge inside its layer three at order~$42$, as additional hypotheses;
 in~T, two nonadjacent hubs at order $42$; in~M, orders $41$, $43$ and $45$.
 The dossier settles the residual cases by exact C++17 enumerations, which
 are replayed but not formalized. So the three claims themselves are not
@@ -128,11 +129,12 @@ The rooted deficit identity (Theorem~\ref{thm:deficit}) & Proved in Lean. \\
 No $C_4$ and no $C_8$: order at most $44$ in~S and in~T with nonadjacent hubs. No $C_8$: order at most $45$ in~M. No order $48$ in~T and no order $49$ in~M (Sections~\ref{sec:single} and~\ref{sec:two}) & Proved in Lean, formalizing the dossier's written gap proofs. \\
 S with a far hub, no $C_4$ and no $C_8$: orders not $43$ or $44$, so at most $42$ (Sections~\ref{sec:s44} and~\ref{sec:s43}) & Proved in Lean: the dossier's case analysis, with kernel-checked certificates in place of its enumeration. \\
 At order~$42$ in~S, no far vertex lies on a $C_6$ (Section~\ref{sec:s42}) & Proved in Lean: one merged-tree chart, with $168$ kernel-checked rows. \\
+At order~$42$ in~S, every far root has an edge inside its layer three and at most two rim folds (Section~\ref{sec:rim}) & Proved in Lean: the dossier's three-folds argument, with no enumeration. \\
 T with nonadjacent hubs, no $C_4$ and no $C_8$: order not $44$, so at most $42$ (Section~\ref{sec:t44}) & Proved in Lean: the dossier's case analysis, with kernel-checked certificates in place of its enumeration. \\
-S, T, M follow from the restrictions of Theorem~\ref{thm:dd} (Definition~\ref{def:small}) and the residual cases (Definition~\ref{def:residual}); orders $41$ and~$42$ suffice in~S with no far $C_6$ at order~$42$, and order~$42$ suffices in~T (Theorem~\ref{thm:residual}) & Proved in Lean. \\
+S, T, M follow from the restrictions of Theorem~\ref{thm:dd} (Definition~\ref{def:small}) and the residual cases (Definition~\ref{def:residual}); orders $41$ and~$42$ suffice in~S with no far $C_6$ at order~$42$ and an edge inside layer three of every far root at order~$42$, and order~$42$ suffices in~T (Theorem~\ref{thm:residual}) & Proved in Lean. \\
 The restrictions of Theorem~\ref{thm:dd} & Proved in Lean from Theorem~\ref{thm:dd}(1),(3) (Proposition~\ref{prop:small}). \\
 Theorem~\ref{thm:dd}(1),(3) & External computation, used as a hypothesis. \\
-The residual cases (Definition~\ref{def:residual}); in~S orders $41$ and~$42$ with no far $C_6$ at order~$42$, and in~T only order~$42$ & Dossier: exact C++17 enumerations; replayed, not formalized. \\
+The residual cases (Definition~\ref{def:residual}); in~S orders $41$ and~$42$ with no far $C_6$ at order~$42$ and an edge inside layer three of every far root at order~$42$, and in~T only order~$42$ & Dossier: exact C++17 enumerations; replayed, not formalized. \\
 Claims S, T, M & Stated exactly in Lean; not proved there. \\
 \bottomrule
 \end{tabular}
@@ -267,6 +269,12 @@ restricted.
 $41\le n\le42$, with the further hypothesis that if $n=42$, no vertex at
 distance four from the hub lies on a $C_6$. Section~\ref{sec:s42} proves that
 further hypothesis, so this proposition implies \lean{SingleHubResidualGap42}.
+\item \lean{SingleHubResidualGap42Horiz}: \lean{SingleHubGap} for
+$41\le n\le42$, with the two further hypotheses that if $n=42$, no vertex at
+distance four from the hub lies on a $C_6$, and every vertex at distance
+four from the hub has an edge inside its layer three. Sections~\ref{sec:s42}
+and~\ref{sec:rim} prove these hypotheses, so this proposition implies
+\lean{SingleHubResidualGap42NoFarC6}.
 \item \lean{TwoDegreeFourResidualGap}: \lean{TwoDegreeFourGap} for
 $n\in\{42,44\}$.
 \item \lean{TwoDegreeFourResidualGap42}: \lean{TwoDegreeFourGap} for
@@ -279,7 +287,8 @@ $n\in\{41,43,45\}$.
 Since Sections~\ref{sec:s44} and~\ref{sec:s43} prove orders $43$ and~$44$ in~S,
 the residual proposition for $41\le n\le42$ is all that~S needs. By
 Section~\ref{sec:s42}, its stronger form with no far $C_6$ at order~$42$
-suffices. Likewise, since Section~\ref{sec:t44} proves order~$44$ in~T, the
+suffices, and by Section~\ref{sec:rim} the form with an edge inside layer
+three of every far root at order~$42$ suffices in turn. Likewise, since Section~\ref{sec:t44} proves order~$44$ in~T, the
 order-$42$ proposition is all that~T needs (Theorem~\ref{thm:residual}).
 
 \section{The radius-three theorem}\label{sec:radius}
@@ -1287,6 +1296,46 @@ the refutation. Both the sharing condition and the representative
 certificate are kernel-checked. Degree sharing changes only the emitted
 proof, not the rows covered or the soundness argument.
 
+\section{Rim folds at a far root}\label{sec:rim}
+
+Call a vertex of layer four with two parents in layer three a \emph{fold} of
+the far root. At order~$42$, a far root $x$ lies on no $C_6$
+(Proposition~\ref{prop:s42c6}), so no vertex of its layer three has two
+parents, and the count of Section~\ref{sec:deficit} leaves
+$\eta_3(x)+b_4(x)=4$: no edge inside layer three and four folds,
+one edge and two folds, or two edges and no fold. The dossier excludes the
+first profile by a written argument: the two parents of a fold lie in one
+branch, below different vertices of layer two; two folds of one root share a
+parent; so there are at most two. Its formalization at order~$43$
+(Section~\ref{sec:s43}) needed order at least $43$. The module
+\lean{SingleHubRim} derives the same facts from the order-free hypotheses
+and the data of the far roots, which at order~$42$ is available since no far
+vertex lies on a $C_6$.
+
+\begin{proposition}\label{prop:rim}
+Let $G$ have one vertex $h$ of degree greater than three and all other
+vertices cubic, with no $C_4$ and no $C_8$, and let $x$ be at distance four
+from $h$. If $n=42$, then $x$ has an edge inside its layer three and at most
+two folds: \lean{Residual.horiz\_three\_of\_42}.
+\end{proposition}
+
+{\raggedright
+So the residual proposition of S is restated once more.
+\lean{SingleHubResidualGap42Horiz} is \lean{SingleHubGap} at orders $41$
+and~$42$ with two further hypotheses: if $n=42$, no far vertex lies on a
+$C_6$, and every far vertex has an edge inside its layer three. It implies
+\lean{SingleHubResidualGap42NoFarC6}
+\textup{(\lean{singleHubResidualGap\_no\_far\_c6\_of\_horiz})}, and
+\lean{SingleHubTheorem} follows from it with \lean{SingleHubSmall} or with
+\lean{DucoffeDumitruOrder40}
+\textup{(\lean{singleHubTheorem\_of\_small\_horiz},
+\lean{singleHubTheorem\_of\_horiz})}.
+
+For S at order~$42$ without a far $C_6$, two profiles remain: one edge with
+two folds, and two edges without a fold. At order~$41$ nothing changes: the
+exclusion of three or more folds there would need every far root on no
+$C_6$, which is not known.\par}
+
 \section{The reduction}\label{sec:reduction}
 
 \begin{proposition}[\lean{singleHubSmall\_of}, \lean{twoDegreeFourSmall\_of},
@@ -1396,6 +1445,14 @@ $n\in\{41,43,45,47,49\}$.
 \textup{(\lean{singleHubTheorem\_of\_small\_no\_far\_c6})}, and so do
 \lean{DucoffeDumitruOrder40} and \lean{SingleHubResidualGap42NoFarC6}
 \textup{(\lean{singleHubTheorem\_of\_no\_far\_c6})}.
+\item \lean{SingleHubResidualGap42Horiz} implies
+\lean{SingleHubResidualGap42NoFarC6}
+\textup{(\lean{singleHubResidualGap\_no\_far\_c6\_of\_horiz})}. Hence
+\lean{SingleHubSmall} and \lean{SingleHubResidualGap42Horiz} imply
+\lean{SingleHubTheorem}
+\textup{(\lean{singleHubTheorem\_of\_small\_horiz})}, and so do
+\lean{DucoffeDumitruOrder40} and \lean{SingleHubResidualGap42Horiz}
+\textup{(\lean{singleHubTheorem\_of\_horiz})}.
 \end{enumerate}
 \par}
 \end{theorem}
@@ -1421,10 +1478,14 @@ Theorem~\ref{thm:s43}. For~(7), a counterexample to
 \lean{SingleHubResidualGap42} has no $C_4$ and no $C_8$, so at order~$42$
 Proposition~\ref{prop:s42c6} supplies the extra hypothesis of
 \lean{SingleHubResidualGap42NoFarC6}. The rest follows from~(2) and~(3).
+For~(8), a counterexample to \lean{SingleHubResidualGap42NoFarC6} has no
+$C_4$ and no $C_8$, so at order~$42$ Proposition~\ref{prop:rim} supplies
+the extra hypothesis of \lean{SingleHubResidualGap42Horiz}. The rest
+follows from~(7), (2) and~(3).
 \end{proof}
 
 {\raggedright
-So three residual propositions, \lean{SingleHubResidualGap42NoFarC6},
+So three residual propositions, \lean{SingleHubResidualGap42Horiz},
 \lean{TwoDegreeFourResidualGap42} and \lean{MixedHubResidualGap}, together
 with Theorem~\ref{thm:dd} restricted as in Definition~\ref{def:small}, are
 all that claims S, T and M still need. Each concerns graphs of order at

@@ -212,8 +212,45 @@ Chart chartS42() {
   return c;
 }
 
+// The order-41 chart of single-hub/odd.cpp with a far vertex on a C6: the merged tree, no edge
+// inside layer three, and one rim fold whose parents are the ordinary labels u < v
+// (`S41-u-v`): the first rim slot of v is the first rim slot of u. Closed labels 0-20, rim
+// labels 21-40. Every rim label is tried for the hub, at the even degrees 4, 6, ..., 20.
+Chart chartS41(int u, int v) {
+  Chart c; c.name = "S41-" + to_string(u) + "-" + to_string(v); c.n = 41; c.singleHub = true;
+  string suffix = to_string(u) + "_" + to_string(v);
+  c.module = "MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41.Chart" + suffix;
+  c.ns = c.module;
+  c.data = "MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41.Charts";
+  for (int i = 1; i <= 3; i++) c.E.push_back({0, i});
+  for (int i = 4; i <= 9; i++) c.E.push_back({1 + (i - 4) / 2, i});
+  c.E.push_back({4, 10}); c.E.push_back({6, 10}); c.E.push_back({4, 11}); c.E.push_back({5, 12});
+  c.E.push_back({5, 13}); c.E.push_back({6, 14}); c.E.push_back({7, 15}); c.E.push_back({7, 16});
+  c.E.push_back({8, 17}); c.E.push_back({8, 18}); c.E.push_back({9, 19}); c.E.push_back({9, 20});
+  int fresh = 21, fold = -1;
+  for (int l = 10; l <= 20; l++) {
+    int ns = (l == 10) ? 1 : 2;
+    for (int k = 0; k < ns; k++) {
+      if (l == v && k == 0) { assert(fold >= 21); c.E.push_back({l, fold}); }
+      else {
+        if (l == u && k == 0) fold = fresh;
+        c.E.push_back({l, fresh++});
+      }
+    }
+  }
+  assert(fresh == 41);
+  for (int i = 0; i < 21; i++) c.closed.push_back(i);
+  for (int p = 21; p < 41; p++) for (int D = 4; D <= 20; D += 2) c.rows.push_back({{p, D}});
+  return c;
+}
+
 Chart chartByName(const string& nm) {
   if (nm == "S42") return chartS42();
+  if (nm.rfind("S41-", 0) == 0) {
+    int u, v;
+    if (sscanf(nm.c_str() + 4, "%d-%d", &u, &v) == 2 && 10 <= u && u < v && v <= 20 && u != 10 && v != 10)
+      return chartS41(u, v);
+  }
   if (nm.rfind("S44-", 0) == 0) return chartS44(nm.substr(4));
   if (nm.rfind("S43-", 0) == 0) {
     int a, b;

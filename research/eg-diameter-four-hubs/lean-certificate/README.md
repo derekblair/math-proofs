@@ -68,10 +68,26 @@ The search is the dossier's branch-and-propagate scheme: degree-forced edges, di
 
 - `certgen.cpp`: the generator, sha256 `bf365d43f745231379220dd01bc9197c38b379b1e85b2ebd0827cf0365f60c0c`.
   - `certgen CHART OUTDIR [ROWS_PER_FILE] [PIECE_LIMIT] [VARIANTS]` writes `OUTDIR/Rows00.lean`, `OUTDIR/Rows01.lean`, … and the assembly `OUTDIR/All.lean`, which proves `Chart<CHART>.refuted` for every row.
-  - `CHART` is `A`, `B1h`, `B1s`, `B2s`, `B2c`, `S44-AB`, `S44-AC`, `S44-Cs`, `S44-Cn`, `S44-F`, `S42`, or `S43-a-b` for an eligible labelled horizontal edge.
+  - `CHART` is `A`, `B1h`, `B1s`, `B2s`, `B2c`, `S44-AB`, `S44-AC`, `S44-Cs`, `S44-Cn`, `S44-F`, `S42`, or `S43-a-b` for an eligible labelled horizontal edge, or `S41-u-v` for a feasibility probe (above).
   - It prints one line per row to standard error.
   - `PRINT_E=1` also prints the chart's edge list, for comparison with the Lean chart definitions.
   - `SHARE_DEGREES=1` enables the proved degree-sharing output optimization described above. The order-42 command uses it; the older commands are unchanged.
+
+## Feasibility probe: order 41
+
+`S41-u-v` (for ordinary labels `u < v` of layer three) is the merged tree with one rim fold
+below `u` and `v`: the chart of the order-41 case in which a far root lies on a `C₆`. No Lean
+module uses it. It measures the cost of that case with this search:
+
+| Fold below | Hub label, degree | Nodes in the certificate |
+|---|---|---|
+| `11, 12` (a branch incident to the merged vertex) | `21, 4`; `24, 6`; `30, 10` | 1,625 each |
+| `11, 12` | `36, 14`; `40, 20` | 373; 5 |
+| `17, 19` (the third branch) | `21, 4`; `28, 6` | 615,236 (239 pieces); 455,748 (139 pieces) |
+| `17, 19` | `40, 20` | 7 |
+
+With the fold in the third branch the certificates are far too large for the kernel; that case
+needs a different search or a symmetry argument before it can be formalized.
 
 ## Regenerating
 

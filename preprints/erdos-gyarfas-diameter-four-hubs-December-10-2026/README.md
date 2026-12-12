@@ -78,6 +78,10 @@ The scope document is
       `SingleHubResidualGap42`, and hence `SingleHubResidualGap` at orders 41–44
       (`singleHubResidualGap_of_no_far_c6`, `singleHubResidualGap_of_42` and
       `singleHubResidualGap_of_43`);
+    - `SingleHubResidualGap42Horiz`: the same, with one more hypothesis: at
+      order 42 every far root has an edge inside its layer three, which is
+      proved (`Residual.horiz_three_of_42`: at most two rim folds). It implies
+      `SingleHubResidualGap42NoFarC6` (`singleHubResidualGap_no_far_c6_of_horiz`);
     - `TwoDegreeFourResidualGap42`: two nonadjacent hubs at order 42. The previous
       `TwoDegreeFourResidualGap`, at orders 42 and 44, follows from it
       (`twoDegreeFourResidualGap_of_42`);

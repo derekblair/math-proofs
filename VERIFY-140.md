@@ -3144,3 +3144,290 @@ charts (30 MB); sharing certificates between degrees saved 61 files.
   42 with no far `C₆` at order 42, rather than orders 41–43. T and M are unchanged. The four
   Theorem-5.1 restrictions are untouched. No attempt is made to hide those gaps behind the new
   certificates or to treat the dossier's remaining C++ searches as Lean proofs.
+
+# Part VI: sixth formalization tranche (math-formalize5-140)
+
+**Verdict: PARTIAL (headline).** S, T and M are still not Lean theorems, and no residual
+proposition was discharged. This tranche proves in Lean the dossier's written bound on rim folds
+at the orders that remain: with no `C₄` and no `C₈`, at order `42` every far root has an edge
+inside its layer three and at most two vertices of layer four with two parents
+(`Residual.horiz_three_of_42`). The proof is the three-folds argument of `single-hub/PROOF.md`,
+formalized without certificates. It removes one of the three order-42 profiles of S, so S's
+residual proposition is restated with one more explicit hypothesis:
+`SingleHubResidualGap42Horiz` implies `SingleHubResidualGap42NoFarC6`.
+
+Nothing else moved. T at order 42 and M at orders 41, 43 and 45 were not attempted: each needs a
+new case analysis and labelling of the size of `TwoDegreeFour44`. The order-41 case of a far root
+on a `C₆` was measured and found out of reach of the certificate search (§VI.4). The four
+restrictions of Ducoffe–Dumitru Theorem 5.1 remain unproved inputs; they are an external
+computation and were not transcribed.
+
+| Bar item | Result |
+|---|---|
+| Headline S/T/M unconditional | **Not met.** They are proved from the four restrictions of Theorem 5.1 and the three residual propositions (§VI.1). |
+| Headline and prior hypotheses not weakened | **Met.** All 19 propositions of the tranche's start are byte-identical (§VI.3). |
+| Largest proved increment | `Residual.horiz_three_of_42`: at order 42 a far root has an edge inside its layer three and at most two folds (`SingleHubRim`). |
+| Gap restated as a strictly smaller explicit hypothesis | **Met.** `SingleHubResidualGap42Horiz`, verbatim in §VI.3. |
+| Fresh build, pinned toolchain, empty build directory | **Met.** 601 modules including `Main`, then `Main`, then the default target: all 603 invocations exit 0 from an empty build directory (§VI.5). |
+| No `sorry`, `admit` or `native_decide` | None in the 377 diameter-four files (§VI.7). |
+| `#print axioms` | Only `propext`, `Classical.choice` and `Quot.sound`: for the eight new theorems, and in the sweep over all 16,604 constants of the 377 modules (§VI.8). |
+| `leanchecker` replay | All 377 modules pass sequential `replayFromImports`; the negative control fails as intended (§VI.9). |
+| CI | Green on the final Lean commit `4de8f842e`, push and pull_request, a full build (§VI.11). |
+| Paper PDF | `paper.pdf`: 23 pages, sha256 `f5fbbf80…17c5` (§VI.12). |
+
+**Run details**
+- Lane: math-formalize5-140, on nibbles, sole writer, 2026-12-11 and 12. Start: PR head
+  `be443b3c3`, worktree clean.
+- Target 1: `origin/master` stayed at `07cd3e281`, the merge base, so no merge was needed; checked
+  again by `git ls-remote` before this receipt.
+- Lean commit: **`4de8f842e7b7598022bdc304fe1e4095959a214f`**, "WIP: at order 42 a far root has at most
+  two folds and an edge in layer three". It changes four Lean files and adds no certificate. The
+  receipt commit follows it with this file, the documentation, the preprint and a feasibility
+  probe in the generator; it changes no Lean file.
+- All checks of §§VI.5–VI.9 were run by this lane, in its own export and scratch directory.
+- Free disk stayed above 425 GB. The PR remains draft and was not merged.
+
+## VI.1 The exact remaining gap
+
+Lean proves, in `Residual.lean`:
+- `horiz_three_of_42`: at order 42, with no `C₄` and no `C₈`, a far root `x` has
+  `2 ≤ horiz G x 3` and `surplus G x 4 ≤ 2`;
+- `singleHubResidualGap_no_far_c6_of_horiz : SingleHubResidualGap42Horiz → SingleHubResidualGap42NoFarC6`;
+- `singleHubTheorem_of_small_horiz` and `singleHubTheorem_of_horiz`.
+
+The bridges of Parts III to V are unchanged. The unproved inputs are now:
+
+| Unproved input | Content | Settled outside Lean by |
+|---|---|---|
+| `SingleHubSmall`, `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent`, `MixedHubSmall` | The four restrictions of Theorem 5.1 used by the reductions | Theorem 5.1(1), and for adjacent hubs Theorem 5.1(3) |
+| `SingleHubResidualGap42Horiz` | Claim S with a far hub, orders 41–42, assuming no far `C₆` at order 42 and an edge inside layer three of every far root at order 42 | `single-hub/PROOF.md`: at 42, one edge with two folds, or two edges; at 41, a far root on a `C₆`, or two edges with one fold |
+| `TwoDegreeFourResidualGap42` | Claim T with nonadjacent hubs, order 42 | `two-degree-four/N42-N44-PROOF.md`: 1,253 search rows |
+| `MixedHubResidualGap` | Claim M, orders 41, 43 and 45 | `mixed-hubs/PROOF.md`, `N43-PROOF.md`, `N41-ENUMERATION.md` |
+
+Both extra hypotheses of `SingleHubResidualGap42Horiz` are theorems at order 42 under no `C₄` and
+no `C₈`; they record which cases are closed. The order-42 case without a far `C₆` now leaves two
+profiles. At order 41 the profiles with three or more folds are excluded by the dossier but not in
+Lean: that argument needs every far root on no `C₆`, which is known only at order 42.
+
+## VI.2 What is new in Lean
+
+All paths below are under `lean/MathProofs/ErdosGyarfas/DiameterFour/`.
+
+| Module | Lines | Content |
+|---|---:|---|
+| `SingleHubRim.lean` (new) | 328 | `FarTight`: every far root has no edge inside layers one and two and unique parents in layers two and three. `farTight_of_no_far_c6`: this holds at any order from 41 on which no far vertex lies on a `C₆`. The fold argument of `SingleHubTree`, `SingleHub44` and `SingleHub43` from `SingleHubCore.Core` and `FarTight`: `fold_labels_of_tight`, `false_of_shared_fold`, `false_of_disjoint_folds`, `nbrAt_le_two_of_fold`, `fold_parents`, `false_of_cross_folds`, `false_of_three_folds`, `surplus_four_le_two_of_tight`. Then `surplus_four_le_two` and `two_le_horiz_of_42`. |
+| `Statements.lean` | +14 | Adds `SingleHubResidualGap42Horiz` and an import of `Deficit` for `horiz`; the 19 earlier definitions are unchanged. |
+| `Residual.lean` | +36 | `horiz_three_of_42` and the three bridges of §VI.1. |
+| `DiameterFour.lean` | +3 | Overview entry for `SingleHubRim`. |
+
+The three-folds argument was already formalized for order 43 (`SingleHub43.false_of_three_folds`),
+but from `SingleHubFar.Hyp`, which fixes the order at 43 or more. The proofs use only: no `C₄`,
+no `C₈`, connectivity, and at each far root that appears the four facts of `FarTight`. `SingleHubRim`
+reproduces them with exactly those hypotheses. At order 42 a far root on a `C₆` would have a
+second parent in layer three (`SingleHubHex42.surplus_of_c6`), which `Residual.no_far_c6_of_42`
+rules out; so every far root is tight, has at most two folds, and the count
+`horiz₃ + b₄ = 4` leaves `horiz₃ ≥ 2`.
+
+## VI.3 Statement fidelity
+
+A script extracted each proposition of `Statements.lean` at `be443b3c3` and at `4de8f842e`: all
+19 comparisons `same=True`; one proposition added, none changed.
+
+The new proposition, verbatim:
+
+```text
+def MathProofs.ErdosGyarfas.DiameterFour.SingleHubResidualGap42Horiz.{u} : Prop :=
+∀ (V : Type u) [inst : Fintype V] (G : SimpleGraph V) [inst_1 : DecidableRel G.Adj] (h : V),
+  DiamLE G 4 →
+    3 < G.degree h →
+      (∀ (v : V), v ≠ h → G.degree v = 3) →
+        (∃ x, G.dist h x = 4) →
+          (Fintype.card V = 42 → ∀ (x : V), G.dist h x = 4 → ¬HasCycleOfLengthThrough G x 6) →
+            (Fintype.card V = 42 → ∀ (x : V), G.dist h x = 4 → 2 ≤ horiz G x 3) →
+              41 ≤ Fintype.card V → Fintype.card V ≤ 42 → HasCycleOfLength G 4 ∨ HasCycleOfLength G 8
+```
+
+The audit's three examples type-check with exactly the bridge types of §VI.1. No earlier
+proposition or bridge was weakened, and no certificate was added.
+
+## VI.4 Certificates, and the feasibility probe
+
+No chart or certificate changed: the tree still has 4,241 `decide +kernel` evaluations in 335
+generated modules, and all 65 charts are those of Part V.
+
+The generator `research/eg-diameter-four-hubs/lean-certificate/certgen.cpp`, sha256
+`b041687e58bc5ebc2b63cceb8a29e5e58f86d2f8543cb2b26aef09fbe21f8419`, gains one chart constructor, `S41-u-v`: the merged tree with one rim fold below the
+ordinary labels `u < v`, which is the chart of the order-41 case of a far root on a `C₆`. It
+compiles with `g++ -O2 -std=c++17 -Wall -Wextra` (exit 0, no warnings). No Lean module uses it.
+It was run on single rows (`ONLY=hub,degree`) to measure that case:
+
+```sh
+mkdir -p out && ONLY=21,4 ./certgen S41-17-19 out 24 4000 32
+```
+
+| Fold below | Hub label, degree | Nodes in the certificate |
+|---|---|---|
+| `11, 12` (a branch incident to the merged vertex) | `21, 4`; `24, 6`; `30, 10` | 1,625 each, no pieces |
+| `11, 12` | `36, 14`; `40, 20` | 373; 5 |
+| `17, 19` (the third branch) | `21, 4` | 615,236, in 239 pieces |
+| `17, 19` | `28, 6` | 455,748, in 139 pieces |
+| `17, 19` | `40, 20` | 7 |
+
+Every run exits 0: all rows are refuted. With the fold in the third branch a certificate is two
+orders of magnitude larger than the largest of Part V (35,753 nodes). The dossier's 360 rows of
+that case would be hundreds of megabytes of Lean, so it was not formalized; it needs a different
+search or a symmetry argument first. The generator's README records the probe.
+
+## VI.5 Fresh build (pinned toolchain, empty build directory)
+
+The tree is this lane's own `git archive` export of `lean/` at `4de8f842e`, in
+`/tmp/fh-math-run-0wsq64xo/math140-verify5/final/lean`: all 709 tracked files are those of the
+commit. The dependency packages were copied in at the revisions pinned in `lake-manifest.json`
+and used as prebuilt; Mathlib was not rebuilt (`56a005855ea1`, the revision of `lakefile.lean`).
+`.lake/build` was absent at the start. The toolchain is `leanprover/lean4:v4.35.0`.
+
+```sh
+cd /tmp/fh-math-run-0wsq64xo/math140-verify5/final/lean
+while read -r m; do lake build "+$m" || exit 1; done < ../final-order.txt
+lake build +Main
+lake build
+```
+
+The order is Part V's list with `SingleHubRim` inserted before `Residual`: 601 modules including
+`Main`, 377 of them diameter-four modules. **All 603 invocations exited 0** (2026-12-11T21:41:46Z →
+22:29:08Z; summed wall time 2,836.42 s). The peak resident set was 12,166,268 KB:
+
+```text
+start 2026-12-11T21:41:46Z; head 4de8f842e; build dir present: none
+ALL_EXIT=0 INVOCATIONS=603 end 2026-12-11T22:29:08Z
+Build completed successfully (19280 jobs).
+```
+
+A first launch of this build was wrong and was discarded: the copy of the packages had failed
+silently, so lake began fetching dependencies from the network. It was killed within a minute, the
+tree was deleted, and the build above was started from a new export. No other build was running.
+
+## VI.6 Warnings as errors
+
+In the export, the four Lean files changed by `4de8f842e` were elaborated with
+`lake env lean -DwarningAsError=true`: `SingleHubRim.lean`, `Residual.lean`, `Statements.lean` and
+`DiameterFour.lean`. **All four exited 0**, with no output. The other 373 diameter-four files are
+byte-identical to those that passed the 376-file run recorded in Part V.
+
+## VI.7 Forbidden-token scan
+
+On the 377 files of the committed tree, the two scans of Part IV:
+
+```sh
+grep -nwE "sorry|admit|native_decide|axiom|implemented_by|extern|unsafe|opaque|partial|elab|syntax|run_cmd|initialize|debug" <files>
+grep -nE "sorryAx|ofReduceBool|skipKernelTC|set_option|Lean\.Elab|Lean\.Meta|@\[" <files>
+```
+
+Both are empty.
+
+## VI.8 `#print axioms` and the constant sweep
+
+`AxiomAudit6.lean` imports the umbrella and checks the three bridges by examples; it exits 0.
+Eight theorems are printed, each `depends on axioms: [propext, Classical.choice, Quot.sound]`:
+`horiz_three_of_42`, `SingleHubRim.surplus_four_le_two`, `SingleHubRim.two_le_horiz_of_42`,
+`SingleHubRim.false_of_three_folds`, `SingleHubRim.farTight_of_no_far_c6`,
+`singleHubResidualGap_no_far_c6_of_horiz`, `singleHubTheorem_of_small_horiz` and
+`singleHubTheorem_of_horiz`. No `sorryAx`.
+
+The sweep walks every constant of the 377 modules with `Lean.collectAxioms`; it exits 0 and ends:
+
+```text
+total constants swept: 16604; axiom union = [Quot.sound, Classical.choice, propext]; non-standard = 0
+```
+
+Each of the 377 module lines reports `non-standard = 0`; `SingleHubRim` has 119 constants, all
+theorems but one definition, none unsafe or partial.
+
+**Correction to Part V.** The sweep file used there, which this one extends, contained the line
+`#print axioms Residual.no_far_c6_of_42`: a constant that does not exist under that name (it is
+`no_far_c6_of_42`, in the parent namespace). So that sweep process exited 1 after printing its
+totals. Part V quotes its last line correctly but does not say that the process failed. With the
+name corrected the same sweep exits 0.
+
+## VI.9 `leanchecker` replay
+
+`CheckAll6.lean` imports the toolchain's `LeanChecker` and calls `replayFromImports` on exactly
+the 377 named modules, sequentially. Run in the export:
+
+```sh
+timeout 1800 lake env lean ../CheckAll6.lean
+```
+
+It exits 0, with `WALL=977.56 RSS_KB=2806620`. All 377 lines read `replayed …: ok`, from `Basic`
+through `SingleHubRim`, `Residual` and `DiameterFour`. `CheckMissing6.lean`, which names
+`MathProofs.ErdosGyarfas.DiameterFour.DoesNotExist`, exits 1 as intended.
+
+## VI.10 Commands
+
+| Step | Command | Exit |
+|---|---|---:|
+| Worktree builds | `lake build …SingleHubRim`, `…Residual`, `…DiameterFour` | 0 |
+| Generator build | `g++ -O2 -std=c++17 -Wall -Wextra certgen.cpp` | 0, no warnings |
+| Feasibility probe | the eight `certgen S41-…` runs of §VI.4 | 0 each |
+| Statement fidelity | script comparing `Statements.lean` at `be443b3c3` and `4de8f842e` | 0; 19 same, 1 added |
+| Fresh export and build | `git archive 4de8f842e lean`, then `final_seq_build.sh` | 0 for all 603 invocations |
+| Warnings as errors | `lake env lean -DwarningAsError=true` on the four changed files | 0 |
+| Forbidden tokens | the two scans of §VI.7 | no matches |
+| Axiom audit and sweep | `lake env lean AxiomAudit6.lean`, `lake env lean AxiomSweep6.lean` | 0, 0 |
+| Exact kernel replay | the command of §VI.9 | 0 for all 377 modules |
+| Replay negative control | `lake env lean CheckMissing6.lean` | 1, as intended |
+| Paper | the command of §VI.12, twice into fresh directories | 0; PDFs byte-identical |
+
+## VI.11 CI
+
+The workflow is "Lean Action CI", as in §13.
+
+| Head | Event | Run | Result | Created → updated (UTC) |
+|---|---|---|---|---|
+| `be443b3c3` | push | 48845727800 | success | 2026-12-11 18:17:56 → 18:20:26 |
+| `be443b3c3` | pull_request | 48845738390 | success | 2026-12-11 18:18:00 → 18:20:31 |
+| `4de8f842e` | push | 48881328447 | success | 2026-12-11 21:39:02 → 22:30:54 |
+| `4de8f842e` | pull_request | 48881337109 | success | 2026-12-11 21:39:05 → 22:22:50 |
+
+The runs on `be443b3c3` are the receipt commit of Part V; they took under three minutes because a
+build cache was restored. The runs on `4de8f842e` built the tree in full, for 52 and 44 minutes.
+The receipt commit's CI is reported with the lane's final status.
+
+## VI.12 Paper
+
+The preprint keeps its folder, title and three files. It adds Section 12, "Rim folds at a far
+root": the three order-42 profiles, the three-folds argument, a proposition stating
+`Residual.horiz_three_of_42`, and the restated residual. The status table has a new row; its two
+rows on the residual cases, the residual definition, the list of implications (item 8 and its
+proof) and the final sentence now name `SingleHubResidualGap42Horiz`. The status table still says
+that S, T and M are stated exactly in Lean and not proved there.
+
+The PDF was rebuilt offline with Tectonic 0.17.0:
+
+```sh
+cd preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026
+SOURCE_DATE_EPOCH=1796860800 <tectonic> --only-cached --untrusted --keep-logs --outdir <dir> paper.tex
+```
+
+Two builds into fresh directories exited 0 and gave byte-identical PDFs. The log has no overfull
+or underfull box and no undefined reference or citation. The file has **23 pages**, made by
+`xdvipdfmx`, sha256 **`f5fbbf8025063284e4905bb6e5baf1b6251f2a5840d69140b668294e6c3817c5`**. All 20
+fonts are embedded Latin Modern Type 1C subsets. This lane read the new section and the status
+table as extracted text and did not inspect the rendered pages.
+
+`CONTENTS.md`, `lean/docs/erdos-gyarfas-diameter-four-hubs.md`, the preprint README and the
+generator README say the same.
+
+## VI.13 Files and remaining observations
+
+The Lean commit adds one module of 328 lines and changes three files, for 383 insertions and one
+deletion. Two unfinished drafts reached the working tree during this tranche and the last one,
+each with a `sorry`; both were corrected within minutes, before any build or commit, and the
+committed history contains none.
+
+- The smallest open case in S, a far root on a `C₆` at order 41, is blocked by certificate size
+  for one of its two chart types (§VI.4), not by mathematics.
+- The other open cases of S are large enumerations: two edges at order 42 run to hundreds of
+  labelled charts without a symmetry argument in Lean.
+- No attempt is made to hide the remaining gaps behind the new proposition or to treat the
+  dossier's C++ searches as Lean proofs.
