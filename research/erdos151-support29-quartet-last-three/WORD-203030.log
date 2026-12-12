@@ -1,0 +1,15 @@
+F-link types at degree 8 7 {"2,6":1,"2,4":1,"2,2":1,"0,4":2,"0,2":1,"0,0":1}
+F-link types at degree 9 4 {"2,1":2,"2,3":1,"3,0":1}
+F-link types at degree 10 19 {"3,1":4,"4,0":6,"10,0":1,"6,0":1,"4,2":6,"5,3":1}
+high caps [ 3, 3, 10, 10 ] ordinary grouped reciprocal shapes 18
+sketch 203030 0 196 299068
+9-9-10-10 statuses 203030 packet mode 0 raw 1641 {"d2/6/0,0,1c/0":64,"d2/4/0,1c/1":8,"d2/4/1,1c/0":168,"d1/2/1c/1":1664} unique 1904 sha256 f621c8f7e50aa6a40102626ccdbb86f465521a39c6c54a4c2e485c407d2d2edb
+sketch 203030 1 196 299068
+9-9-10-10 statuses 203030 packet mode 1 raw 1641 {"d2/6/0,0,1c/0":64,"d2/4/0,1c/1":8,"d2/4/1,1c/0":168,"d1/2/1c/1":1664} unique 1904 sha256 f621c8f7e50aa6a40102626ccdbb86f465521a39c6c54a4c2e485c407d2d2edb
+9-9-10-10 statuses 203030 fixed-exception signed-isomorphism reps 308
+9-9-10-10 statuses 203030 completion mode 0 {"nodes":308,"max":22,"cap":0,"whole":0}
+9-9-10-10 statuses 203030 completion mode 1 {"nodes":1612,"max":22,"cap":0,"whole":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS scoped packet and typed completion replay 9-9-10-10
+COLD_COMPLETE 203030

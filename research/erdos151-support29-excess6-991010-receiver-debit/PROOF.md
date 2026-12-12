@@ -1,0 +1,48 @@
+# Receiver-side low-arrow debit for the final quartet chambers
+
+This is a local structural narrowing for the support-29 profile (9,9,10,10,8^25), not elimination of a whole exceptional status word and not the full Erdős #151 theorem. A,B have F-degree nine, C,D degree ten. Edges and links below are those of the minimal triangle-Ramsey core F, not the ambient graph. Typing is absent 0, low 1 (two common neighbors), mid 2 (three), high 3 (four); edge-word order AB AC AD BC BD CD. Use the literal A=6 f8/f9/f10 rows of the [pinned support-29 sieve](https://github.com/derekblair/math-proofs/blob/eb77c6722ffe8bcb69d1424dd7a44ab41a8d5aef/research/erdos151-support29-local-sieve/PROOF.md).
+
+For the two projected-row modes, the baseline definitions are the unchanged forced-spare and Q-path packet. The Q-path packet manifest SHA is 3861f64fb96fc485791b16c8f51242c3af8340d627df7357fa3781c198db355f; its 112-word receipt SHA is cb06d5a5d55660823e9ef702010248cdd521075c02c924c624cd16c5b95a8e3e. This sidecar's input is the exact 28-word list in its manifest, not a claim that other work has or has not since passed.
+
+## Two kinds of ordinary receivers
+
+Every high-bearing ordinary vertex has two independent high slots and sends two lows, to its two common slots. Let P,Q,R count ordinary high-bearing vertices with two, one, or no exceptional high parents. Count d ordinary reciprocal edges, all in the one group with parent pair CD. Thus P sends exactly 2(P−d) nonreciprocal arrows. We upper-bound available receiver-side seats for those arrows.
+
+At a no-high ordinary receiver v, take the slots of all incoming P arrows. Each selected low slot has both witnesses in E={A,B,C,D}. Selected slots are pairwise nonadjacent: an adjacent selected slot would be an ordinary witness, impossible. Let a be their count and l the total number of lows in the receiver's link; each of the a can charge to a different nonselected low incidence as long as 2a≤l. The exact seven-row f8 check enumerates all independent low subsets exceeding half the lows by two methods. Every such subset uses all four exceptional witnesses, their induced subgraph is precisely 2K2, the receiver has a mid edge to each, and each e∈E is a witness to at least one selected arrow. If a=4, each e witnesses two. The only positive excesses 2a−l are two (a=2,l=2 or a=3,l=4) or four (a=4,l=4). For a matching E, in the chart at e such an uncharged receiver must be an ordinary mid slot adjacent to e's sole marked exceptional neighbor, and to at least one high ordinary slot; excess four needs at least two. Let U_i, for i=1,2, be the minimum over the four e of their respective counts of these candidate slots with at least i high ordinary neighbors. Thus the total number of uncharged P arrows at no-high receivers is at most 2U_1+2U_2. Set U_i=0 outside matching E. These are local capacity upper bounds, not assumed global realizations.
+
+At an ordinary high-bearing receiver v, a nonreciprocal P arrow arrives at a nonbridge low slot. Every such low slot attaches to exactly one of v's high slots. If source and receiver share high parent e, that parent has adjacent high slots (the source and receiver), so e must be C or D. This excludes R receivers entirely and allows only one side at Q receivers or P receivers with a degree-nine parent. In their charts, nonbridge lows split equally between the two sides, so each incoming P arrow can charge to a different other-side low incidence. At a P_CD receiver v, a P arrow on, say, the C-side has other exceptional witness e∈{A,B}. Because the source's high slots are independent, Ce is absent. Yet e is a nonhigh neighbor of v, so e must meet D: every nonhigh ordinary-link slot has a neighbor among the two highs. Two-sided receipt is thus possible only when one of A,B sees C but not D and the other sees D but not C. Under this condition the two e labels are individually unique and no side receives two P arrows: their nonbridge low witness pairs would be identical, disallowed by every ordinary high chart.
+
+There are two nonbridge low positions at an h2/l4 receiver, and their respective nonhigh witnesses must be adjacent in the exact row. Thus two P arrivals with no other-side charges in that row also require AB positive. In h2/l6 at most two of four nonbridge lows can be P arrivals in the two-sided case and so they can still both charge to other lows; h2/l2 has none. Therefore the only credit required is at most two per two-sided candidate P_CD receiver when AB is positive. In the actual chosen C chart and candidate P_CD subset, count vertices adjacent to the unique A/B marker that sees C not D; in the D chart count vertices adjacent to the other. Let K be their minimum, or zero if the edge/pair conditions fail. There are at most 2K uncharged P arrows here. Keeping the maximum K for identical projected records is safe and does not assume that the two parent charts glue.
+
+## Exceptional recipients and the debit
+
+For each e∈E and each of its ordinary low slots, mark whether the two witnesses are both exceptional and can be high parents of an ordinary source. Necessary: both witnessed positions are the actual marked vertices and no such witness of degree nine has a high edge to e (otherwise it would have adjacent high slots e/source). These are only eligibility tests. Sum eligible slots as T and other ordinary low slots as N. At most T ordinary P arrows terminate in E. Each of the N distinct E-to-ordinary edges is either sent by a Q/R source toward E or is a spare. In the first case it uses one of the 2(Q+R) Q/R sends unavailable for charge at ordinary receivers. In the second, its E incidence is one of the 2s spare incidences unavailable there. No N edge is counted twice, because it has exactly one exceptional endpoint. Thus there are at most 2s+2(Q+R)−N external supply incidences for all ordinary receiver charges. Within each receiver charge is injective by the count and opposite-side argument above. Distinct receiver incidences are distinct globally even for the two ends of a spare edge; a nonreciprocal Q/R send can supply at most the incidence at its given target. Also N≤2(Q+R)+s independently.
+
+Write x,k for high and low internal exceptional edges, b=x+d−k, and s0 for the prior exact forced-spare lower bound from the projected rows. The standard minimal-core ledger gives Q/2+R+s≤b. Therefore the final necessary inequalities are
+
+```text
+2(P−d)+N ≤ 2b + Q + T + 2K + 2U_1 + 2U_2,
+N ≤ 2b + Q − s0.
+```
+
+They are intersected with the previous Q-path concentration bound for the **same** height allocation, not with separately optimised extrema. Two independent finite traversals select compatible projected rows and evaluate all possible remaining seat pair allocations by pair-type counts or by removing any legal pair of seats. The latter memoizes residual seat vectors; both ledger inequalities depend only on the residual seat vector and fixed projected records. The prior exact reciprocal shapes, shared-witness tests, and marked-row checks are retained. No parent coloring or full propagation search is needed for this packet.
+
+## Direct checks in the zero-reciprocal slices
+
+In word 002200 the exceptional graph is the two mid edges AD,BC; when d=0, x=k=0 gives Q=R=s=0. Exceptional receivers cannot accept a P arrow (their E-degree is only one), and ordinary high-bearing vertices cannot provide uncharged seat credit because AB is absent. Hence all P arrows terminate at no-high receivers. With no spares and no Q/R arrows, their positive low patterns are h0/l2 consuming two complementary groups, or h0/l4 consuming all four. This last statement follows from the independent-low row's four selected witness pairs: each is a nonedge of E and they are the four distinct cross pairs of the two matched pairs; at h0/l2 the two witnessed pairs are disjoint. Thus total group sizes balance P_AB=P_CD and P_AC=P_BD, and all four exceptional high degrees are equal. The degree-nine atlas permits only 2 or 3 highs; the f10 atlas has at least three, so the common number is three. Each f10 h3 row has exactly one low. It is an ordinary low edge and cannot receive from P because there are not two exceptional neighbor witnesses. This contradicts s=Q=R=0.
+
+In word 200020 the two mid edges are AB,BD; C is isolated in E. Again d=0 forces Q=R=s=0. There is no ordinary-receiver credit of either type. The only possible exceptional P receiver is B, with both A,D mid witnesses. In the f9 rows this is the unique low slot with two mid witnesses and there is at most one. All sends would have to go to B, but a P origin sends to two distinct low neighbors and there is at least one origin (the f9 vertices have highs, all E-edges are mid, and Q=R=0). This is a contradiction. Neither argument considers the whole word when d>0.
+
+## Frozen exact overlap
+
+Compared to the prior Q-path receipt and restricted to the exact 28 words, **nine words are further clipped, 41 word-shape options removed, zero complete words removed**. The clipped words are 000030, 000230, 002030, 002200, 200020, 200030, 202300, 300000, 300020. The three matching cases (002200,002300,003300) and four eligible two-sided cases with AB positive (202300,203300,302300,303300) are declared and tested separately, not assumed away. The logs give literal per-word results and exact comparison.
+
+```sh
+set -euo pipefail
+sha256sum -c SOURCE.sha256
+node control.js roster.csv | diff -u REPLAY.log -
+printf '%s  %s\n' cb06d5a5d55660823e9ef702010248cdd521075c02c924c624cd16c5b95a8e3e "$OLD_LOG" | sha256sum -c
+node compare.js "$OLD_LOG" REPLAY.log | diff -u DELTA.log -
+```
+
+The checker is finite exact JavaScript plus written structural proofs; no end-to-end Lean claim.

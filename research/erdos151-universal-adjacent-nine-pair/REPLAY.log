@@ -1,0 +1,14 @@
+ordinary link 80,96,192,192,129,130,15,60
+ordinary link 112,96,192,192,129,131,15,60
+ordinary link 112,112,192,192,131,131,15,60
+ordinary link 48,144,96,192,67,133,28,42
+ordinary link 40,80,224,193,130,5,14,28
+ordinary link 168,112,224,65,130,7,14,21
+ordinary link 56,112,224,193,131,7,14,28
+over-four special link 7 160,192,192,384,384,257,262,31,120
+over-four special link 7 224,192,192,384,384,257,263,31,120
+over-four special link 7 224,160,192,384,384,259,261,31,120
+over-four special link 7 224,224,192,384,384,259,263,31,120
+over-four special link 6 96,96,448,448,448,387,31,60,60
+triangle-free unlabeled through nine 1,1,2,3,7,14,38,107,410,1897
+PASS universal adjacent two-degree-nine local inputs

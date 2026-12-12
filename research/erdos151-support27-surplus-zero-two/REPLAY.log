@@ -1,0 +1,12 @@
+same signed support-27/28 atlas at degree 8 delta 0 types 7
+same signed support-27/28 atlas at degree 8 delta 2 types 7
+same signed support-27/28 atlas at degree 9 delta 0 types 53
+ordinary and exceptional chart counts 7 53
+exact overlap leaves 3178 necessary placements 40
+4,2,0,4,4,11,11 8
+4,2,0,4,4,11,8 8
+4,2,1,4,4,12,12 8
+4,2,2,4,4,13,13 8
+4,2,3,4,4,14,14 8
+sole exceptional template 240,240,448,448,259,259,15,15,60
+PASS support28 A2 overlap and final local twin inputs

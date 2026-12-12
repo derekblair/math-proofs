@@ -1,0 +1,13 @@
+F-link types at degree 8 7 {"2,6":1,"2,4":1,"2,2":1,"0,4":2,"0,2":1,"0,0":1}
+F-link types at degree 10 19 {"3,1":4,"4,0":6,"10,0":1,"6,0":1,"4,2":6,"5,3":1}
+high caps [ 10, 10, 10 ] ordinary grouped reciprocal shapes 18
+sketch 000 0 1 16
+10-10-10-residual statuses 000 packet mode 0 raw 77043 {"3:2|3:2|3:2;0;;;cyc4;s2":14400} unique 14400 sha256 5f368e44cd051dc18c2f0ee31276f748c91d7abfe1faa1557bea399d4b794229
+sketch 000 1 1 16
+10-10-10-residual statuses 000 packet mode 1 raw 77043 {"3:2|3:2|3:2;0;;;cyc4;s2":14400} unique 14400 sha256 5f368e44cd051dc18c2f0ee31276f748c91d7abfe1faa1557bea399d4b794229
+10-10-10-residual statuses 000 fixed-exception signed-isomorphism reps 900
+10-10-10-residual statuses 000 completion mode 0 {"nodes":900,"max":25,"cap":0,"whole":0}
+10-10-10-residual statuses 000 completion mode 1 {"nodes":4050,"max":25,"cap":0,"whole":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS scoped packet and typed completion replay 10-10-10-residual
