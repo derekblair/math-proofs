@@ -1,0 +1,9 @@
+stage 2 4 1
+stage 3 16 4
+stage 4 256 19
+stage 5 774 57
+stage 6 0 0
+3 supports 72 no 19-edge strong clique visits 72
+4 supports 1439 no 19-edge strong clique visits 5412
+5 supports 187 no 19-edge strong clique visits 187
+circulant witness: 9 vertices, all 18 edges strong
