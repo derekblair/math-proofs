@@ -1,0 +1,3393 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={A Shared Middle-Anchor Budget for Linear Extensions of Posets of Bounded Range},
+  pdfauthor={Derek Blair},
+  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality, of the Kahn-Saks inequality from the Alexandrov-Fenchel inequality for two strongly isomorphic polytopes, and of the Brunn-Minkowski inequality, Minkowski's quadratic inequality and Minkowski's theorem for two polytopes, of homogeneity of mixed volumes, and of hyperbolic matrices and the local-global principle for them; conditional margin}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% A Lean name may break after an underscore, without a hyphen, when no other
+% line break is possible.
+\newcommand{\leanus}{\textunderscore\penalty5000\relax}
+\newcommand{\lean}[1]{{\let\_\leanus\texttt{#1}}}
+\newcommand{\Prob}{\mathbf{P}}
+\newcommand{\ext}{e}
+\newcommand{\pre}{\prec}
+\newcommand{\inc}{\parallel}
+\newcommand{\cz}{c_0}
+\setlength{\emergencystretch}{3em}
+\frenchspacing
+
+\title{A Shared Middle-Anchor Budget for Linear Extensions\\
+of Posets of Bounded Range, with a Lean Formalization}
+\author{Derek Blair}
+\date{December 10, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $P$ be a finite poset in which every element is incomparable with at most
+$D$ others, and choose a linear extension of $P$ uniformly at random. We show
+that every feasible order $a\pre b\pre c$ of three elements has probability at
+least $1/F(D)$, where
+$F(D)=\binom{D+\lfloor D/2\rfloor}{\lfloor D/2\rfloor}\binom{D+\lceil D/2\rceil}{\lceil D/2\rceil}$.
+The two comparisons are imposed one after the other, and a directional shuffle
+bound is applied at each step. The two blocker sets charged to the middle
+element are disjoint sets of elements incomparable with it, so they share a
+single budget of $D$. The same argument shows that a feasible event determined
+by the relative order of a set $S$ has probability at least
+$\prod_{x\in S}\binom{2\pi(x)}{\pi(x)}^{-1/2}$, where $\pi(x)$ is the number of
+elements incomparable with $x$. It also shows that at least $1/(D+1)$ elements
+are expected to precede a vertex of least expected height that is
+incomparable with some element.
+
+These results, and the arithmetic needed to substitute them into the argument
+of Aires, Chan, Pak and Panova, are formally verified in Lean~4 with Mathlib,
+using only the standard axioms. So is that argument itself, in a parametric
+form, together with its Appendix~A and the parts of the case analysis of
+Brightwell, Felsner and Trotter that it uses, including their cross product
+inequality (their Theorem~3.2) and Fishburn's inequality. The results that
+these proofs cite reduce to the log-concavity inequality of Kahn and Saks: from
+it we prove the packing lemma of Kahn and Saks, Theorem~4.2 of Brightwell,
+Felsner and Trotter, whose published proof is a sketch, and the bound of Kahn
+and Linial, by an argument on the distance sequences of a pair that uses no
+geometry. We also formalize the proof of Kahn and Saks, which derives their
+inequality from the Alexandrov--Fenchel inequality through the volumes of
+slices of the order polytope. Applied to slices near the two ends, it needs
+that inequality only for two strongly isomorphic polytopes with nonempty
+interior, and does not need Minkowski's theorem on mixed volumes. We prove
+the Brunn--Minkowski inequality, by Ball's proof, and from it the first and
+last of the inequalities that this case asserts, which are cases of Minkowski's
+quadratic inequality; in dimension at most~$3$ there are no others. We also
+prove Minkowski's theorem on mixed volumes for two polytopes, so the other
+inequalities are statements about mixed volumes. Symmetry reduces them to their
+lower half, $2\le j$ with $2j\le m$, translation invariance further
+reduces that to polytopes with the origin in their interiors, and homogeneity
+to polytopes of volume one. We also prove the algebraic engine of the proof of
+that inequality by Chan and Pak, namely hyperbolic matrices, the
+local--global principle for them, and the two facts it takes from the
+Perron--Frobenius theorem; we do not formalize the mixed volume matrices on
+which that engine runs.
+Substituted into the argument, our
+bounds give $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when
+$D\ge 4$. Lean proves this bound only \emph{conditionally}, from this lower
+half of the inner-index Alexandrov--Fenchel inequality for polytopes of
+volume one, which is not formalized. We do not claim a formal proof of the
+bound.
+We also observe that Lemma~2.2 of Brightwell, Felsner and Trotter is false as
+printed, and prove its comparison of heights for finitely supported sequences
+when two of its conditions are required in the stronger form in which they hold
+for posets;
+one of these is a lemma of Kahn and Saks, which we also prove.
+\end{abstract}
+
+\section{Introduction}
+
+Let $P=(X,<)$ be a finite poset and let $L$ be a uniformly random linear
+extension of $P$. For distinct $x,y\in X$ write $\Prob[x\pre y]$ for the
+probability that $x$ precedes $y$ in $L$. The balance constant is
+\[
+  \delta(P)=\max_{x\neq y}\ \min\bigl(\Prob[x\pre y],\Prob[y\pre x]\bigr).
+\]
+The $1/3$--$2/3$ conjecture asserts $\delta(P)\ge 1/3$ for every finite poset
+that is not a chain. Brightwell, Felsner and Trotter~\cite{BFT} proved
+$\delta(P)\ge\cz:=(5-\sqrt5)/10\approx 0.2764$. Write $\pi(x)$ for the number
+of elements incomparable with $x$, and say that $P$ has \emph{range at most $D$}
+if $\pi(x)\le D$ for all $x$. Aires, Chan, Pak and Panova~\cite{ACPP} proved
+that a non-chain of range at most $D\ge 2$ satisfies
+$\delta(P)>\cz+\eta_D$ with $\eta_D=(D+1)^{-3(D+1)}/12$
+\cite[Theorem~1.3]{ACPP}. For $D\le 5$, Brightwell and Wright~\cite{BW}
+proved $\delta(P)\ge 1/3$, and Peczarski~\cite{Pec} extended this to $D\le 6$.
+
+Pull request \#318 of the \texttt{math-proofs} repository~\cite{repo} proposes a larger
+margin, $1/(12F(D))$ for $D\ge4$. This paper gives the proofs of the new
+ingredients and states exactly what the accompanying Lean formalization proves.
+
+\paragraph{Results.}
+Let $f_D(s)=\binom{D+s}{s}$, $F(D)=f_D(\lfloor D/2\rfloor)\,f_D(\lceil D/2\rceil)$
+and $H(d)=\binom{2d}{d}$. An event is \emph{feasible} if some linear extension
+lies in it.
+
+\begin{itemize}
+\item \textbf{Shared middle anchor} (Theorem~\ref{thm:A}). If $P$ has range at
+  most $D$ and the order $a\pre b\pre c$ is feasible, then
+  $\Prob[a\pre b\pre c]\ge 1/F(D)$.
+\item \textbf{Marked path} (Theorem~\ref{thm:path}). If an event is feasible and
+  is determined by the relative order of a set $S$, its probability is at least
+  $\prod_{x\in S}H(\pi(x))^{-1/2}$.
+\item \textbf{First vertex} (Theorem~\ref{thm:first}). If $v$ has the least
+  expected height and is incomparable with some element, then
+  $\sum_{w}\Prob[w\pre v]\ge 1/(D+1)$.
+\item \textbf{Margin arithmetic} (Lemma~\ref{lem:margin}). For $D\ge4$ the
+  constant $\eta=1/(12F(D))$ satisfies the three inequalities needed to
+  substitute these bounds into~\cite{ACPP}.
+\item \textbf{Conditional margin} (Theorem~\ref{thm:cond}). For $D\ge 4$,
+  $\delta(P)>\cz+1/(12F(D))$ for every non-chain $P$ of range at most $D$,
+  \emph{provided} that the argument of~\cite[\S\S2--4]{ACPP} holds in the
+  parametric form stated in Definition~\ref{def:acpp}.
+\item \textbf{The argument of~\cite{ACPP}} (Theorem~\ref{thm:acpp}). That
+  parametric form follows from the four statements of
+  Definition~\ref{def:inputs}, so the margin does too
+  (Corollary~\ref{cor:headline}).
+\item \textbf{Three of the four inputs} (Theorem~\ref{thm:bft}). The inputs
+  other than Lemma~2.1 of~\cite{ACPP} follow from three results that their
+  proofs cite: the packing lemma of Kahn and Saks~\cite{KS}, and Theorems~3.2
+  and~4.2 of~\cite{BFT}. So the margin follows from Lemma~2.1 and these three
+  (Corollary~\ref{cor:bft}).
+\item \textbf{The cross product inequality} (Theorem~\ref{thm:cross}).
+  \cite[Theorem~3.2]{BFT} is proved as in~\cite{BFT}, with Fishburn's
+  inequality~\cite{Fish}. So the margin follows from Lemma~2.1, the
+  packing lemma and~\cite[Theorem~4.2]{BFT} (Corollary~\ref{cor:lit}).
+\item \textbf{The packing lemma and Case~B} (Theorems~\ref{thm:kspacking}
+  and~\ref{thm:caseB}). Both follow from the log-concavity inequality of Kahn
+  and Saks~\cite{KS}, \cite[Theorem~2.4]{FT}. So the margin follows from
+  Lemma~2.1 and this inequality (Corollary~\ref{cor:ks}).
+\item \textbf{Lemma~2.1 of~\cite{ACPP}} (Theorem~\ref{thm:kl}). The bound of
+  Kahn and Linial~\cite{KL} also follows from the Kahn--Saks inequality. So the
+  margin follows from this inequality alone (Corollary~\ref{cor:ksonly}).
+\item \textbf{The Kahn--Saks inequality} (Theorem~\ref{thm:ksaf}). It follows
+  from the Alexandrov--Fenchel inequality for two strongly isomorphic polytopes
+  with nonempty interior, by the proof of Kahn and Saks~\cite{KS} applied to
+  slices of the order polytope near its two ends. So the margin follows from
+  this case of the Alexandrov--Fenchel inequality, and so from Minkowski's
+  theorem on mixed volumes and the Alexandrov--Fenchel inequality for two
+  convex bodies (Corollary~\ref{cor:af}).
+\item \textbf{The first and last indices} (Theorems~\ref{thm:bm}
+  and~\ref{thm:mq}). The Brunn--Minkowski inequality~\cite[Theorem~5.2]{Ball}
+  implies the inequalities of this case of the Alexandrov--Fenchel inequality
+  for the first and last indices, which are cases of Minkowski's quadratic
+  inequality. So the margin follows from its inequalities for the other
+  indices (Corollary~\ref{cor:afinner}), of which there are none in dimension
+  at most~$3$.
+\item \textbf{Minkowski's theorem for two polytopes} (Theorem~\ref{thm:mink}).
+  For polytopes $K$ and $L$, $\mathrm{vol}(aK+bL)$ is a binomial form in
+  $a,b>0$ with nonnegative coefficients, the mixed volumes. Their symmetry
+  (Lemma~\ref{lem:mvsymm}) reduces the inner-index Alexandrov--Fenchel
+  inequality to its lower half, $2\le j$ with $2j\le m$. Translation invariance
+  (Lemma~\ref{lem:mvtrans}) further reduces this to polytopes with the origin
+  in their interiors, and homogeneity (Lemma~\ref{lem:mvscale}) to polytopes
+  of volume one. So the margin follows from that normalized lower half
+  (Corollary~\ref{cor:afmv2}), a strictly smaller hypothesis than that of
+  Corollary~\ref{cor:afinner}.
+\item \textbf{Hyperbolic matrices and the local--global principle}
+  (Section~\ref{sec:hyp}). The algebraic engine of the proof of the
+  Alexandrov--Fenchel inequality in~\cite[\S3, \S6.4--6.5]{CP} is formalized.
+  A real symmetric matrix is hyperbolic if and only if its form is negative
+  semidefinite in the complement of some vector, and if and only if any two of
+  its eigenvectors with positive eigenvalues are parallel (Theorem~\ref{thm:hyp}).
+  A matrix with the inheritance and pullback properties of a combinatorial
+  atlas whose out-neighbors are hyperbolic is hyperbolic, given the two
+  facts that~\cite{CP} takes from the Perron--Frobenius theorem
+  (Theorem~\ref{thm:lg} and Proposition~\ref{prop:pf}). This is not applied to
+  mixed volumes: the mixed volume matrices are not formalized, so it yields
+  no new case of the Alexandrov--Fenchel inequality.
+\item \textbf{Faces, facets and the mixed volume recursion}
+  (Section~\ref{sec:faces}). The facts about support vectors and faces
+  of~\cite[\S6.2]{CP} are formalized: the face of a face is a face
+  (Theorem~\ref{thm:faceface}), the faces of strongly isomorphic polytopes are
+  strongly isomorphic (\cite[Lemma~6.5]{CP}, Corollary~\ref{cor:faceiso}), a
+  polytope with the origin in its interior has a facet (Theorem~\ref{thm:facet}),
+  the mixed volumes of two polytopes are expressed through those of their
+  faces (\cite[Lemma~6.8]{CP}, Theorem~\ref{thm:recursion}) and are positive
+  (\cite[Lemma~6.3]{CP}, Theorem~\ref{thm:mvpos}); the support of a facet toward
+  a ridge (\cite[Lemma~6.6]{CP}, Lemma~\ref{lem:ridge}) and the fact that a ridge
+  lies in exactly two facets (Theorem~\ref{thm:ridges}), which is the index set of
+  the mixed volume matrix. This too is not applied to the inequality: the mixed
+  volume matrices are not formalized, so it yields no new case of the
+  Alexandrov--Fenchel inequality.
+\end{itemize}
+
+\paragraph{What Lean proves.}
+The first four items are kernel-checked theorems of Lean~4.35.0 with Mathlib
+(Section~\ref{sec:lean}). The fifth is kernel-checked as an implication
+\lean{ACPPParametric -> Headline}, and the sixth as an implication
+\lean{CitedInputs -> ACPPLemma23 -> ACPPParametric}. The sixth formalizes the
+argument of~\cite[\S\S2--4]{ACPP}: the reduction to a connected incomparability
+graph, Corollary~2.2, Lemmas~2.4, 3.1, 3.2, 4.1 and~4.2, and~\S4.3. Its
+hypotheses are the three results that~\cite{ACPP} cites without proof
+(Lemma~2.1, from~\cite{KL}; Theorems~4.1 and~4.2 of~\cite{BFT}; and the
+inequalities of~\cite{BFT} used in~\cite[(2.1)--(2.2)]{ACPP}) together
+with~\cite[Lemma~2.3]{ACPP}. The seventh formalizes the proof of Lemma~2.3
+in~\cite[Appendix~A]{ACPP}, and~\cite[Theorem~4.1, \S5, \S6]{BFT}. Together they
+give \lean{headline\_of\_bft}: the margin follows from Lemma~2.1, the packing
+lemma, and Theorems~3.2 and~4.2 of~\cite{BFT}. The eighth formalizes
+\cite[\S3]{BFT}: Theorem~3.2, with Fishburn's inequality and Lemma~3.5. So the
+inequalities of~\cite{BFT} used in~\cite[(2.1)--(2.2)]{ACPP} hold outright
+(\lean{bftCaseDIneq}), and \lean{headline\_of\_kahnLinial\_packing\_caseB}
+gives the margin from Lemma~2.1, the packing lemma and Theorem~4.2
+of~\cite{BFT}. The ninth proves the packing lemma and Theorem~4.2 from the
+Kahn--Saks inequality, with a lemma of Kahn and Saks~\cite[Lemma~2.3]{FT} and a
+corrected form of~\cite[Lemma~2.2]{BFT} proved outright; so
+\lean{headline\_of\_kahnLinial\_logConcave} gives the margin from Lemma~2.1 and
+the Kahn--Saks inequality. The tenth proves Lemma~2.1 from the Kahn--Saks
+inequality, so \lean{headline\_of\_logConcave} gives the margin from the
+Kahn--Saks inequality alone. The eleventh proves the Kahn--Saks inequality
+from the Alexandrov--Fenchel inequality for two strongly isomorphic polytopes
+with nonempty interior (Definition~\ref{def:afsi}), so
+\lean{headline\_of\_alexandrovFenchelStronglyIsomorphic} gives the margin
+from that case. Lean also derives Definition~\ref{def:afsi} from Minkowski's theorem and the
+Alexandrov--Fenchel inequality for two convex bodies
+(Definition~\ref{def:af}), so \lean{headline\_of\_alexandrovFenchel} gives the
+margin from these. The twelfth proves the Brunn--Minkowski inequality and the
+inequalities of Definition~\ref{def:afsi} for $j=1$ and $j=m-1$, so
+\lean{headline\_of\_alexandrovFenchelStronglyIsomorphicInner} gives the margin
+from its inequalities for $2\le j\le m-2$ (Definition~\ref{def:afsiinner}).
+The thirteenth proves Minkowski's theorem for two polytopes and the symmetry,
+the translation invariance and the homogeneity of their mixed volumes. It
+proves that the inner-index Alexandrov--Fenchel inequality for these mixed
+volumes is equivalent to its lower half, to the centered restriction of that
+lower half and to its restriction to polytopes of volume one, so that
+\lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLowerUnitVolume} gives
+the margin from the normalized hypothesis of
+Definition~\ref{def:afmvlower unit}. The earlier conditional forms are
+retained. A fourteenth part, Section~\ref{sec:hyp}, proves the
+algebraic engine of the proof of the inequality in~\cite[\S3]{CP}. It is not
+connected to mixed volumes, and no theorem of it is used on any route to the
+margin. A fifteenth part, Section~\ref{sec:faces}, proves the facts about
+support vectors and faces of~\cite[\S6.2]{CP} and, for two polytopes, the
+expression of their mixed volumes through those of their
+faces~\cite[Lemma~6.8]{CP}, the positivity of mixed
+volumes~\cite[Lemma~6.3]{CP}, the support of a facet toward a
+ridge~\cite[Lemma~6.6]{CP} and the two facets of a ridge. It too is not
+connected to the inequality, and no theorem of it is used on any route to the
+margin.
+These are classical theorems, but the version of Mathlib used here has neither
+mixed volumes nor the Alexandrov--Fenchel inequality, and we formalize the mixed
+volumes of two polytopes but not that inequality, so \lean{Headline}, the margin
+itself, is \emph{not} formally proved. All proofs
+use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound};
+none uses \lean{sorry} or \lean{native\_decide}.
+
+Since $F(D)\le 8^D<(D+1)^{3(D+1)}$, the margin $1/(12F(D))$ is larger than
+$\eta_D$ for every $D\ge1$ (Lemma~\ref{lem:Ffacts}). The theorems of Brightwell
+and Wright and of Peczarski already give $\delta(P)\ge1/3$ for $D\le6$, so the
+new margin matters for $D\ge7$.
+
+\section{Definitions}\label{sec:defs}
+
+Let $P=(X,\le)$ be a finite poset with $n=|X|$. A \emph{linear extension} is a
+bijection $L\colon X\to\{0,\dots,n-1\}$ with $L(x)<L(y)$ whenever $x<y$. Write
+$x\pre_L y$ if $L(x)<L(y)$. Let $\ext(P)$ be the number of linear extensions;
+it is positive. For a set $E$ of linear extensions (an \emph{event}) write
+$\ext(P;E)$ for its size and $\Prob[E]=\ext(P;E)/\ext(P)$.
+
+Elements $x,y$ are \emph{incomparable}, $x\inc y$, if neither $x\le y$ nor
+$y\le x$. Let $I(x)=\{y: y\inc x\}$ and $\pi(x)=|I(x)|$. The poset has
+\emph{range at most $D$} if $\pi(x)\le D$ for all $x$; this is ``$D$-thin''
+in~\cite{BW,Pec} and $\pi(P)\le D$ in~\cite{ACPP}. An event $E$ is
+\emph{determined by the relative order of} $S\subseteq X$ if any two linear
+extensions that order every pair of elements of $S$ in the same way are either
+both in $E$ or both outside it.
+
+The \emph{expected height} of $v$ is $h(v)=1+\sum_{w}\Prob[w\pre v]$, the
+expected position of $v$ counted from $1$. We write
+$d(v)=h(v)-1=\sum_w\Prob[w\pre v]$; for the vertex $v_1$ of least expected
+height this is $d_1$ of~\cite[\S4]{ACPP}.
+
+These definitions are the Lean definitions of Section~\ref{sec:lean}. Linear
+extensions are order-preserving bijections onto \lean{Fin n}, $\Prob$ is a
+ratio of cardinalities, and $\delta(P)$ is a supremum over ordered pairs of
+distinct elements. Lean also checks the expected sanity facts:
+$\Prob[x\pre y]+\Prob[y\pre x]=1$ for $x\ne y$, both orders of an incomparable
+pair have positive probability, and $0<\delta(P)\le1/2$ for a non-chain.
+
+\section{The directional bound and imposed comparisons}
+
+The basic tool is the directional shuffle bound of PR~\#122.
+
+\begin{theorem}[PR \#122]\label{thm:shuffle}
+Let $x,y\in X$ with $x\not\le y$. Put
+\[
+  A=\{x\}\cup\{z: x<z,\ y\not<z\},\qquad
+  B=\{y\}\cup\{z: z<y,\ z\not<x\}.
+\]
+Then $\ext(P)\le \ext(P;\,y\pre x)\cdot\binom{|A|+|B|}{|B|}$.
+\end{theorem}
+
+The Lean proof is \lean{PosetFiber.choose\_bound\_for\_rank\_extensions}, merged
+in PR~\#122. It is restated as \lean{card\_le\_before\_mul\_choose}.
+
+\begin{lemma}[Imposing a comparison]\label{lem:impose}
+Let $a,b\in X$ with $b\not\le a$. Define $z\le_Q w$ if $z\le w$, or $z\le a$ and
+$b\le w$. Then:
+\begin{enumerate}
+\item $Q=(X,\le_Q)$ is a partial order, and $a<_Q b$.
+\item The linear extensions of $Q$ are exactly the linear extensions of $P$ in
+  which $a$ precedes $b$. So $\ext(Q;E)=\ext(P;\,a\pre b\text{ and }E)$ for
+  every event $E$.
+\item $I_Q(z)\subseteq I_P(z)$ for every $z$.
+\item $\pi_Q(b)+|\{w\le a: w\inc_P b\}|\le\pi_P(b)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Reflexivity is clear. If $z\le_Q w\le_Q z$ and either step uses the second
+clause, then the two steps chain to $b\le a$, which is false. So both steps are
+$P$-comparisons, and $z=w$. Transitivity follows by the same case split.
+(2) A linear extension of $Q$ extends $P$ and puts $a$ before $b$. Conversely, if
+$L$ extends $P$ and $a\pre_L b$, then $z\le a$ and $b\le w$ give
+$L(z)\le L(a)<L(b)\le L(w)$. (3) $Q$ has more comparabilities than $P$.
+(4) If $w\le a$ then $w\le_Q b$, so the set $\{w\le a:w\inc_P b\}$ is disjoint
+from $I_Q(b)$. Both sets lie in $I_P(b)$, by~(3) for the second.
+\end{proof}
+
+\section{The charge bound for a chain of comparisons}
+
+\begin{lemma}[Chain charge bound]\label{lem:chain}
+Let $a_0,\dots,a_{m-1}$ be elements such that the order
+$a_0\pre a_1\pre\dots\pre a_{m-1}$ is feasible, and write $C$ for this event.
+Then there are integers $n_i,o_i\ge0$ $(0\le i<m)$ with
+$n_i+o_i\le\pi(a_i)$ and
+\[
+  \ext(P)\ \le\ \ext(P;C)\cdot\prod_{i=0}^{m-2}\binom{o_i+n_{i+1}}{n_{i+1}}.
+\]
+\end{lemma}
+
+The number $o_i$ is charged to $a_i$ by the comparison it makes with its
+successor (``out''), and $n_{i+1}$ is charged to $a_{i+1}$ by the comparison
+with its predecessor (``in'').
+
+\begin{proof}
+Induction on $m$. For $m\le1$ take all charges $0$; then $C$ is the whole
+space. Let $m\ge2$, $a=a_0$, $b=a_1$. The order $a\pre b$ is feasible, so
+$b\not\le a$.
+
+If $a<b$, the event $C$ is the event $a_1\pre\dots\pre a_{m-1}$. Apply the
+induction hypothesis to $a_1,\dots,a_{m-1}$ to get charges $n'_j,o'_j$, and
+set $n_0=o_0=n_1=0$, $o_1=o'_0$, $n_{j+1}=n'_j$ and $o_{j+1}=o'_j$ for
+$j\ge1$. The first factor is $\binom{0}{0}=1$, the remaining factors are those of
+the hypothesis, and $n_1+o_1=o'_0\le n'_0+o'_0\le\pi(b)$.
+
+Otherwise $a\inc b$. Theorem~\ref{thm:shuffle} with $x=b$, $y=a$ gives
+$\ext(P)\le\ext(P;a\pre b)\binom{|A|+|B|}{|B|}$ with
+$A=\{b\}\cup\{z:b<z,\ a\not<z\}$ and $B=\{a\}\cup\{z:z<a,\ z\not<b\}$. Every
+element of $A$ is incomparable with $a$: if $z\le a$ then $b<z\le a$, and $z=a$
+gives $b<a$. Every element of $B$ is $\le a$ and incomparable with $b$, for
+similar reasons. Let $Q$ be $P$ with $a\pre b$ imposed
+(Lemma~\ref{lem:impose}). By Lemma~\ref{lem:impose}(2),
+$\ext(P;a\pre b)=\ext(Q)$, and $C$ corresponds to the event
+$a_1\pre\dots\pre a_{m-1}$ in $Q$, which is feasible in $Q$. The induction
+hypothesis in $Q$ gives charges $n'_j,o'_j$ with $n'_j+o'_j\le\pi_Q(a_{j+1})$.
+Set $n_0=0$, $o_0=|A|$, $n_1=|B|$, $o_1=o'_0$, and $n_{j+1}=n'_j$,
+$o_{j+1}=o'_j$ for $j\ge1$. Then $n_0+o_0=|A|\le\pi(a)$. By
+Lemma~\ref{lem:impose}(4),
+$n_1+o_1\le|B|+\pi_Q(b)\le\pi_P(b)$. For $i\ge2$,
+$n_i+o_i\le\pi_Q(a_i)\le\pi_P(a_i)$ by Lemma~\ref{lem:impose}(3). Multiplying
+the two bounds gives the claim.
+\end{proof}
+
+\section{Binomial inequalities}
+
+\begin{lemma}[Exchange]\label{lem:exchange}
+If $s+t\le D$ then $f_D(s)f_D(t)\le F(D)$.
+\end{lemma}
+
+\begin{proof}
+From $(k+1)f_D(k+1)=(D+k+1)f_D(k)$, the ratio $f_D(k+1)/f_D(k)=1+D/(k+1)$ is
+nonincreasing in $k$, so $f_D(i)f_D(l+1)\le f_D(i+1)f_D(l)$ for $i\le l$. If
+$s\le t$, repeating this exchange gives $f_D(s)f_D(t)\le G_D(s+t)$, where
+$G_D(r)=f_D(\lfloor r/2\rfloor)f_D(\lceil r/2\rceil)$. The function $G_D$ is
+nondecreasing because $f_D$ is, and $G_D(D)=F(D)$.
+\end{proof}
+
+\begin{lemma}\label{lem:central}
+For all $s,t\ge0$: $\binom{s+t}{s}^2\le H(s)H(t)$, $H(s)H(t)\le H(s+t)$, and
+$H$ is nondecreasing.
+\end{lemma}
+
+\begin{proof}
+By Vandermonde's identity
+$\binom{s+t}{s}=\sum_j\binom{s}{j}\binom{t}{s-j}$, and by the
+Cauchy--Schwarz inequality its square is at most
+$\sum_j\binom sj^2\cdot\sum_j\binom{t}{s-j}^2\le H(s)H(t)$, since
+$\sum_j\binom dj^2=H(d)$. The product $H(s)H(t)$ is the term $j=s$ of
+$\binom{2s+2t}{s+t}=\sum_j\binom{2s}{j}\binom{2t}{s+t-j}$. Monotonicity follows
+because $H\ge1$.
+\end{proof}
+
+\begin{lemma}\label{lem:Ffacts}
+$F(4)=225$, $F$ is nondecreasing, $F(D)\ge D+1$ for $D\ge1$,
+$F(D)\le 8^D$, and $F(D)<(D+1)^{3(D+1)}$ for $D\ge1$.
+\end{lemma}
+
+\begin{proof}
+$F(4)=\binom62^2=225$. Since $f_D(s)\le f_{D+1}(s)$, we get
+$F(D)\le G_{D+1}(D)\le G_{D+1}(D+1)=F(D+1)$. Next,
+$F(D)\ge f_D(0)f_D(1)=D+1$, and $\binom{N}{k}\le2^N$ gives $F(D)\le2^{3D}$.
+Finally $8\le(D+1)^3$ for $D\ge1$.
+\end{proof}
+
+\section{The shared middle anchor}
+
+\begin{theorem}[Shared middle anchor]\label{thm:A}
+Let $P$ have range at most $D$, and let $a\pre b\pre c$ be feasible. Then
+$\Prob[a\pre b\pre c]\ge1/F(D)$.
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{lem:chain} with $m=3$ gives
+$\ext(P)\le\ext(P;a\pre b\pre c)\binom{o_0+n_1}{n_1}\binom{o_1+n_2}{n_2}$, with
+$o_0\le\pi(a)\le D$, $n_2\le\pi(c)\le D$ and $n_1+o_1\le\pi(b)\le D$. Hence
+$\binom{o_0+n_1}{n_1}\le\binom{D+n_1}{n_1}=f_D(n_1)$ and
+$\binom{o_1+n_2}{n_2}=\binom{o_1+n_2}{o_1}\le f_D(o_1)$.
+Lemma~\ref{lem:exchange} gives $f_D(n_1)f_D(o_1)\le F(D)$.
+\end{proof}
+
+The two charges $n_1$ and $o_1$ on the middle element are disjoint parts of
+$I(b)$, so they share one budget. Bounding each by $D$ separately would give
+the weaker denominator $f_D(D)^2$.
+
+\begin{remark}
+The PR notes a refinement in the case where $a\inc c$: the first step's
+opposing group then excludes $c$. This refinement is not used, and not
+formalized.
+\end{remark}
+
+\section{The marked-path bound}
+
+\begin{theorem}[Marked path]\label{thm:path}
+Let $P$ be any finite poset, $S\subseteq X$, and $E$ a feasible event determined
+by the relative order of $S$. Then
+$\Prob[E]\ge\bigl(\prod_{x\in S}H(\pi(x))\bigr)^{-1/2}$.
+\end{theorem}
+
+\begin{proof}
+Choose $L_0\in E$ and list $S$ in $L_0$-order as $a_0\pre\dots\pre a_{m-1}$.
+Every linear extension with this order agrees with $L_0$ on $S$, so it lies in
+$E$; let $C\subseteq E$ be this event. Lemma~\ref{lem:chain} gives
+$\ext(P)\le\ext(P;C)\,\Pi$ with $\Pi=\prod_{i=0}^{m-2}\binom{o_i+n_{i+1}}{n_{i+1}}$.
+By Lemma~\ref{lem:central},
+\[
+  \Pi^2\le\prod_{i=0}^{m-2}H(n_{i+1})H(o_i)\le\prod_{j=0}^{m-1}H(n_j)H(o_j)
+  \le\prod_{j=0}^{m-1}H(n_j+o_j)\le\prod_{j=0}^{m-1}H(\pi(a_j)),
+\]
+using $H\ge1$ for the factors $H(n_0)$ and $H(o_{m-1})$. So
+$\Prob[E]\ge\Prob[C]\ge1/\Pi$.
+\end{proof}
+
+\begin{corollary}\label{cor:path}
+If $P$ has range at most $D$, then $\Prob[E]^2\ge H(D)^{-|S|}$ and
+$\Prob[E]\ge(D+1)^{-|S|(D+1)}$. The second bound is the bound $q_{|S|}$
+of~\cite[Lemma~3.1]{ACPP}.
+\end{corollary}
+
+\begin{proof}
+$H$ is nondecreasing, and $H(D)\le 4^D\le(D+1)^{2(D+1)}$.
+\end{proof}
+
+The marked-path note in the PR also claims that $H(D)^{-|S|/2}$ is sharp for
+even $|S|$. That claim is not formalized.
+
+\section{The first-vertex bound}
+
+\begin{lemma}[Minimal pair]\label{lem:minpair}
+If $z\ne v$ are minimal elements of $P$, then
+$\Prob[z\pre v]\ge1/(\pi(z)+1)$.
+\end{lemma}
+
+\begin{proof}
+Apply Theorem~\ref{thm:shuffle} with $x=v$ and $y=z$; here $v\not\le z$ because
+$z$ is minimal and $v\ne z$. Since nothing lies below $z$, $B=\{z\}$. Every
+element of $A$ is incomparable with $z$. This holds for $v$. If $v<w$ and
+$z\not<w$, then $w\le z$ would give $v<z$, and $z\le w$ would force $z=w$,
+which again gives $v<z$. So
+$\ext(P)\le\ext(P;z\pre v)\,(|A|+1)\le\ext(P;z\pre v)(\pi(z)+1)$.
+\end{proof}
+
+\begin{theorem}[First vertex]\label{thm:first}
+Let $P$ have range at most $D$. Let $v$ minimize $d(v)=\sum_w\Prob[w\pre v]$,
+and let $v$ be incomparable with some $u$. Then $d(v)\ge1/(D+1)$.
+\end{theorem}
+
+\begin{proof}
+If $w<v$, then every element before $w$ is also before $v$, and $w$ itself is
+always before $v$. So $d(w)<d(v)$, and $v$ is minimal. Let $z\le u$ be minimal.
+Then $z\ne v$ because $v\not\le u$. By Lemma~\ref{lem:minpair},
+$d(v)\ge\Prob[z\pre v]\ge1/(D+1)$.
+\end{proof}
+
+In~\cite[\S4.3]{ACPP} the bound $d_1\ge q_2$ is used at this point, where
+$q_2=(D+1)^{-2(D+1)}$. Theorem~\ref{thm:first} replaces it by $d_1\ge1/(D+1)$.
+
+\section{The margin arithmetic}
+
+\begin{lemma}\label{lem:margin}
+Let $D\ge4$ and $\eta=1/(12F(D))$. Then
+\begin{enumerate}
+\item $\cz+\eta<67/242$;
+\item $(5+3\sqrt5)\,\eta<1/F(D)$;
+\item $\eta<M/6$ for every $M\ge1/(D+1)$.
+\end{enumerate}
+Moreover $\eta>\eta_D=(D+1)^{-3(D+1)}/12$ for every $D\ge1$.
+\end{lemma}
+
+\begin{proof}
+(1) $2.236^2<5$, so $\cz<0.2764$. Also $F(D)\ge F(4)=225$, so
+$\eta\le1/2700$, and $0.2764+1/2700<67/242$. (2) $\sqrt5<7/3$, so
+$5+3\sqrt5<12$. (3) $F(D)\ge D+1$, so $\eta<1/(6(D+1))\le M/6$. The last claim
+is $F(D)<(D+1)^{3(D+1)}$ (Lemma~\ref{lem:Ffacts}).
+\end{proof}
+
+These are the three places where the margin enters the argument
+of~\cite{ACPP}, as PR~\#318 reads it:
+\begin{itemize}
+\item Case~C of Lemma~2.3 gives $\delta(P)>67/242$;
+\item the correction bound~(3.7) needs $R\le(5+3\sqrt5)\eta<q_3$;
+\item \S4.3 needs $\eta<M/6$.
+\end{itemize}
+
+\section{The conditional margin}
+
+\begin{definition}[\lean{ACPPParametric}]\label{def:acpp}
+The \emph{parametric ACPP statement} asserts the following for every $D\ge2$
+and all reals $q,m,\eta$. Suppose that
+\begin{enumerate}
+\item every feasible order $a\pre b\pre c$ in every finite poset of range at
+  most $D$ has probability at least $q$;
+\item in every finite poset of range at most $D$, a vertex $v$ of least expected
+  height that is incomparable with some element has $d(v)\ge m$;
+\item $\eta>0$, $\cz+\eta<67/242$, $(5+3\sqrt5)\eta<q$ and $\eta<m/6$.
+\end{enumerate}
+Then every finite non-chain poset of range at most $D$ has
+$\delta(P)>\cz+\eta$.
+\end{definition}
+
+In~\cite{ACPP}, $q=q_3=(D+1)^{-3(D+1)}$ comes from Lemma~3.1 and is used in
+Lemma~3.2(iii) for the two events $y\pre w\pre x$ and $z\pre w\pre y$;
+$m=q_2$ is the bound $d_1\ge q_2$ of~\S4.3; and $\eta=\eta_D=q_3/12$. PR~\#318 reads the proof
+of~\cite[Theorem~1.3]{ACPP} as using these three quantities only through
+hypotheses~1--3. Section~\ref{sec:acpp} checks this reading in Lean, from the
+four statements of Definition~\ref{def:inputs}.
+
+\begin{theorem}[Conditional margin; Lean \lean{headline\_of\_acppParametric}]
+\label{thm:cond}
+Assume the parametric ACPP statement. Then for every $D\ge4$, every finite
+non-chain poset of range at most $D$ satisfies
+\[
+  \delta(P)>\cz+\frac1{12F(D)}.
+\]
+\end{theorem}
+
+\begin{proof}
+Take $q=1/F(D)$, $m=1/(D+1)$ and $\eta=1/(12F(D))$. Hypothesis~1 is
+Theorem~\ref{thm:A}, hypothesis~2 is Theorem~\ref{thm:first}, and
+hypothesis~3 is Lemma~\ref{lem:margin}.
+\end{proof}
+
+The statement \lean{ACPPParametric} quantifies hypotheses~1 and~2 over
+\emph{all} finite posets of range at most $D$. So it also covers the reduction
+in~\cite{ACPP} to a connected component of the incomparability graph: such a
+component, as a poset of its own, again has range at most~$D$.
+
+\section{The argument of Aires, Chan, Pak and Panova}\label{sec:acpp}
+
+Write $h(x)$ for the expected position of $x$ in a random linear extension $f$,
+numbered from~$1$, and $\delta(P;x,y)=\min(\Prob[x\pre y],\Prob[y\pre x])$.
+A \emph{BFT triple} is a triple of distinct elements that is not a chain and
+satisfies $h(x)\le h(y)\le h(z)\le h(x)+2$. Cases~A--D, the quantities
+$a_1,a_2,a_3,S,R$ and the displacements $d_i$ are as in~\cite[\S\S2,4]{ACPP}.
+Lean transcribes each of these definitions, and each statement below, with the
+wording of~\cite{ACPP}.
+
+\begin{definition}[\lean{CitedInputs}, \lean{ACPPLemma23}]\label{def:inputs}
+The \emph{four inputs} are the following statements, for all finite posets.
+\begin{enumerate}
+\item (\cite[Lemma~2.1]{ACPP}, from~\cite{KL}.) If $x\ne y$ and $h(x)\le h(y)$,
+  then $\Prob[f(y)<f(x)]\le 1-e^{-1}$.
+\item (\cite[Theorems~4.1, 4.2]{BFT}.) A BFT triple in Case~A or~B has
+  $\Prob[f(y)<f(x)]\ge 1/3$.
+\item (The inequalities~\cite[(5.2), (5.5), (5.7)--(5.8)]{BFT}, as used
+  in~\cite[(2.1)--(2.2)]{ACPP}.)
+  A BFT triple in Case~D has $2a_2+2a_3\le S$, $4a_1a_3\le a_2^2$ and
+  $7\le 9S+7a_1+3a_2+3a_3$.
+\item (\cite[Lemma~2.3]{ACPP}.) A BFT triple in Case~C has
+  $\max\{\delta(P;x,y),\delta(P;y,z)\}>67/242$.
+\end{enumerate}
+Items 1--3 form \lean{CitedInputs}: they are the results that~\cite{ACPP}
+uses without proof. Item~4 is \lean{ACPPLemma23}; \cite[Appendix~A]{ACPP}
+proves it by reproducing~\cite[\S6]{BFT}.
+\end{definition}
+
+The remaining inequality of~\cite[(2.1)]{ACPP}, $2a_1+a_2\le S$, is proved in
+Lean (\lean{bftR\_nonneg}). Section~\ref{sec:bft} derives inputs~2--4 from
+results that their proofs cite.
+
+\begin{theorem}[Lean \lean{acppParametric\_of\_cited}]\label{thm:acpp}
+The four inputs imply the parametric ACPP statement (Definition~\ref{def:acpp}).
+\end{theorem}
+
+\begin{corollary}[Lean \lean{headline\_of\_cited}, \lean{acppTheorem13}]
+\label{cor:headline}
+Assume the four inputs. Then for $D\ge4$ every finite non-chain poset of range at
+most $D$ has $\delta(P)>\cz+1/(12F(D))$; and for $D\ge2$ it has
+$\delta(P)>\cz+\eta_D$, which is~\cite[Theorem~1.3]{ACPP}.
+\end{corollary}
+
+\begin{proof}[Proof outline]
+The first claim is Theorem~\ref{thm:cond} with Theorem~\ref{thm:acpp}. For
+the second, take $q=q_3$, $m=q_2$ and $\eta=\eta_D$ in
+Definition~\ref{def:acpp}; \cite[Lemma~3.1]{ACPP}, proved in Lean from
+Corollary~\ref{cor:path}, gives hypotheses~1 and~2.
+
+Theorem~\ref{thm:acpp} follows~\cite[\S\S2--4]{ACPP} step by step. We record
+only where the formal proof is organized differently.
+\begin{itemize}
+\item \emph{Connected components.} A connected component $K$ of the
+  incomparability graph is a block: every element outside $K$ lies above all
+  of $K$ or below all of it. Every linear extension of $K$ extends to the same
+  number of linear extensions of $P$, so comparison probabilities within $K$ are
+  those of $P$, and $\delta(K)\le\delta(P)$ (\lean{acppParametric\_of\_connected}).
+\item \emph{Lemma~2.4.} Exchanging two adjacent incomparable elements gives the
+  identities $p(-1,j)=p(1,j-1)$ and $p(j,-1)=p(j-1,1)$. They give~(2.6), and
+  with it $2a_1+a_2\le S$. The duals of Cases~A and~B are handled by applying
+  input~2 to the dual poset.
+\item \emph{Lemma~4.2.} Instead of the factorization
+  $e(P)=e(P[L'])\,e(P[U'])\,(1+r+s)$ of Claim~4.3, the proof counts on the event
+  $A=\{x\pre y\pre z\}$. Let $X$ be the event that $x$ follows every element
+  of $L$, and $Z$ the event that $z$ precedes every element of $U$. Exchanging
+  the parts above $y$ of two extensions in $A$ shows
+  $\Prob[A\cap X\cap Z]\,\Prob[A]=\Prob[A\cap X]\,\Prob[A\cap Z]$. Adjacent
+  exchanges give $\Prob[A\cap X]=p$ and $\Prob[A\cap Z]=p'$. So
+  $t=\Prob[A\cap X\cap Z]$ satisfies $t(1-p-p')=pp'$. The union bound then
+  gives $\alpha\ge 1-\Prob[X]=1-2p-t$ and $\beta\ge1-2p'-t$, and both are at
+  least $V(a)$. This is Claim~4.3. Claim~4.4 is as in~\cite{ACPP}.
+\end{itemize}
+Lemma~3.2 and Lemma~4.2 are proved with $q$ and $\eta$ in place of $q_3$ and
+$\eta_D$; they use only $\cz+\eta<67/242$ and $(5+3\sqrt5)\eta<q$.
+\end{proof}
+
+\section{Three of the inputs from the results they cite}\label{sec:bft}
+
+The proofs of inputs~2--4 in~\cite{ACPP} and~\cite{BFT} rest on further
+results, which they cite. We formalize these proofs and take the cited results
+as hypotheses; Section~\ref{sec:cross} then proves one of them,
+\cite[Theorem~3.2]{BFT}, and Section~\ref{sec:ks} proves the other two from the
+Kahn--Saks inequality. Write
+$p(i,j)=\Prob[f(y)-f(x)=i,\ f(z)-f(y)=j]$.
+
+Following~\cite[\S2]{BFT} and~\cite[Appendix~A]{ACPP}, a pair of non-negative
+sequences $(a_i)_{i\ge1}$, $(b_i)_{i\ge1}$ is \emph{packed} with parameters
+$B>0$ and $\varepsilon\in(0,1]$ if, for some $k\ge1$,
+$b_i=B\varepsilon(1-\varepsilon)^{i-1}$ for all $i$,
+$a_i=B\varepsilon(1+\varepsilon)^{i-1}$ for $i\le k$,
+$a_{k+1}+a_{k+2}=1-B-\sum_{i\le k}a_i$, $a_i=0$ for $i>k+2$, and either
+(i) $k\ge2$, $a_{k+2}=0$ and $\varepsilon/(1+\varepsilon)\le a_{k+1}/a_k\le1$,
+or (ii) $a_{k+1}=a_k+a_{k+2}$ and $1\le a_{k+1}/a_k\le1+\varepsilon$. Its
+\emph{height} is $\sum_i i(a_i-b_i)$. By~\cite[(2.9)--(2.10)]{BFT} it depends
+only on $B$ and $\varepsilon$; write $H(B,\varepsilon)$.
+
+\begin{definition}[\lean{KSPacking}, \lean{BFTCaseB}, \lean{BFTCrossProduct}]
+\label{def:bft}
+The \emph{three cited results} are the following statements, for all finite
+posets.
+\begin{enumerate}
+\item (The packing lemma of Kahn and Saks~\cite[\S3]{KS}, \cite[Lemmas~2.1,
+  2.2]{BFT}, as~\cite[(A.5)]{ACPP} applies it.) If $x\inc y$ and
+  $B=\Prob[f(y)<f(x)]\le 67/242$, then some packed pair with parameters $B$ and
+  $\varepsilon=\Prob[f(x)=f(y)+1]/B$ has height at most $h(y)-h(x)$.
+\item (\cite[Theorem~4.2]{BFT}.) A BFT triple in Case~B has
+  $\Prob[f(y)<f(x)]\ge 1/3$.
+\item (\cite[Theorem~3.2]{BFT}.) For distinct $x,y,z$,
+  $p(1,1)\,p(2,2)\le p(1,2)\,p(2,1)$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Lean \lean{acppLemma23\_of\_packing}, \lean{bftCaseA},
+  \lean{bftCaseDIneq\_of\_crossProduct}]\label{thm:bft}
+\leavevmode
+\begin{enumerate}
+\item Input~1 and the packing lemma imply input~4, \cite[Lemma~2.3]{ACPP}.
+\item A BFT triple in Case~A has
+  $\Prob[f(y)<f(x)]\ge1/3$~\cite[Theorem~4.1]{BFT}. So
+  \cite[Theorem~4.2]{BFT} implies input~2.
+\item A BFT triple in Case~D has $2a_2+2a_3\le S$ and
+  $7\le9S+7a_1+3a_2+3a_3$. \cite[Theorem~3.2]{BFT} implies $4a_1a_3\le a_2^2$
+  for every BFT triple, and so input~3.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Lean \lean{headline\_of\_bft}]\label{cor:bft}
+Assume input~1 and the three cited results. Then for $D\ge4$ every finite
+non-chain poset of range at most $D$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}[Proof outline]
+The corollary is Corollary~\ref{cor:headline} with Theorem~\ref{thm:bft}. The
+theorem follows~\cite[Appendix~A]{ACPP} and~\cite{BFT}; we record the main
+steps.
+
+\emph{Packed pairs.} Summing geometric series gives the height
+formulas~\cite[(2.9)--(2.10)]{BFT}, which are~\cite[(A.2)]{ACPP}, and the
+ranges~\cite[(2.7)--(2.8)]{BFT} of the two cases. The monotonicity lemma
+\cite[Lemma~2.3]{BFT}, that $H(B,\varepsilon)$ does not increase with
+$\varepsilon$, is proved for $B\le67/242$, the range in which~\cite{ACPP} uses
+it: within each case by Bernoulli's inequality, and across cases by the
+intermediate value theorem, since adjacent cases agree on their common boundary.
+
+\emph{Lemma~2.3.} \cite[Lemma~6.1]{BFT} follows from the packing lemma, the
+monotonicity lemma and $H(B,1)>2$ for $B<3/22$. In~\cite[Lemma~6.2]{BFT},
+adjacent exchanges show that $z,y,x$ consecutive is as likely as $y,z,x$
+consecutive and as $z,x,y$ consecutive, and each of the latter two has a gap
+of~$2$. The rest is~\cite[Appendix~A]{ACPP}: (A.1) is Lemma~6.2, (A.5) is the
+packing lemma, and Claims~A.1 and~A.2 and~(A.7) are inequalities for $H$,
+proved as there.
+
+\emph{Case~A} is the argument of~\cite[Theorem~4.1]{BFT}: with
+$b=\Prob[f(y)=f(x)+1]$, which is at most $B=\Prob[f(y)<f(x)]$ by an adjacent
+exchange, $2\ge h(z)-h(x)\ge 3-2B-b\ge 3-3B$.
+
+\emph{Case~D} follows~\cite[\S5]{BFT}. Inequality~(5.1) is the expectation of
+a pointwise lower bound for $f(z)-f(x)$ by indicators of the events counted by
+$X$ and $x_1,\dots,x_6$, together with the exchange identities;
+\cite[Lemma~5.1]{BFT}, $p(2,3)\le p(1,3)+p(1,4)$, is BFT's injection; and
+(5.4) holds because the events are disjoint. (5.6)--(5.8) are sums of these,
+and (5.5) is Theorem~3.2 with $p(1,2)p(2,1)\le(p(1,2)+p(2,1))^2/4$.
+\end{proof}
+
+\begin{remark}[{\cite[Lemma~2.2]{BFT}} as printed]\label{rem:lemma22}
+\cite[Lemma~2.2]{BFT} states that a two-way sequence satisfying
+\cite[(2.1)--(2.6)]{BFT}, with $\sum b_i=B$ and $b_1/B=\varepsilon$, has height
+at least $H(B,\varepsilon)$. Conditions (2.5) and (2.6) are printed for $i\ge2$
+only, and then the lemma is false. Take $B=1/4$, $\varepsilon=1/2$, $b_1=1/8$,
+$b_2=\dots=b_{30}=1/232$, $(a_1,a_2,a_3,a_4)=(1/8,1/8,1/4,1/4)$, and all other
+terms~$0$. Conditions (2.1)--(2.6) hold as printed, but the height is~$0$,
+while $H(1/4,1/2)=47/32$. Both sequences fail log-concavity at $i=1$:
+$b_2^2<b_1b_3$ and $a_2^2<a_1a_3$. Requiring~(2.6) also at $i=1$ does not
+repair the lemma: $a=(1/4,1/2)$ and $b=(1/4)$, with all other terms~$0$,
+satisfy (2.1)--(2.6) as printed and (2.6) at $i=1$, with $B=1/4$ and
+$\varepsilon=1$, and have height $1<H(1/4,1)=9/8$; they fail~(2.5) at $i=1$,
+as $a_2>a_1+a_3$. For a pair of incomparable elements of a poset, (2.5)
+and~(2.6) hold from $i=1$~\cite[Lemma~2.3, Theorem~2.4]{FT}, after~\cite{KS},
+which excludes both examples. The packing lemma in
+Definition~\ref{def:bft} is therefore stated for posets, as~\cite{ACPP}
+and~\cite[\S6]{BFT} apply it. With (2.5) and~(2.6) required from $i=1$,
+Lemma~2.2 holds for finitely supported sequences with $B(1+2\varepsilon)\le1$,
+for instance with $B\le1/3$ (Lemma~\ref{lem:packseq}), and the packing lemma
+follows (Theorem~\ref{thm:kspacking}). No packed pair exists when
+$B(1+2\varepsilon)>1$, since a packed pair has
+$1-B=\sum_ia_i\ge a_1+a_2\ge2B\varepsilon$.
+\end{remark}
+
+\section{The cross product inequality}\label{sec:cross}
+
+The third cited result of Definition~\ref{def:bft} is proved in Lean, by the
+proof of~\cite[\S3]{BFT}. That proof uses Fishburn's inequality, which~\cite{BFT}
+state without proof; Lean proves it as outlined below. For a subset $C$ of the
+ground set, $L(C)$ denotes
+the number of linear extensions of the subposet induced on~$C$, and, for
+$x\in C$ and $i\ge1$, $S_i(C;x)$ the number of those in which $x$ is in
+position~$i$.
+
+\begin{theorem}[Fishburn~\cite{Fish}, {\cite[Theorem~3.4]{BFT}}; Lean
+  \lean{fishburn}, \lean{fishburn\_weak}]\label{thm:fishburn}
+If $V$ and $W$ are up-sets of a finite poset, then
+\[
+  \frac{L(V)\,L(W)}{L(V\cup W)\,L(V\cap W)}
+  \le\frac{|V|!\,|W|!}{|V\cup W|!\,|V\cap W|!}\le1 .
+\]
+\end{theorem}
+
+Lean proves the theorem, cross-multiplied, whenever $V$ and $W$ are up-sets of
+$V\cup W$.
+
+\begin{proof}[Proof outline]
+For $M\ge1$ let $N_M(Y)$ be the number of strictly order-preserving maps from
+$Y$ to $\{0,\dots,M-1\}$. Extend maps on $V$ and on $W$ by $0$. Since $V$ and
+$W$ are up-sets of $V\cup W$, the pointwise minimum of a map on $V$ and a map
+on $W$ is strictly order-preserving on $V\cap W$, and their pointwise maximum
+is strictly order-preserving on $V\cup W$. The four functions
+theorem~\cite{AD}, in the form
+$|\mathcal A|\,|\mathcal B|\le|\mathcal A\wedge\mathcal B|\,|\mathcal A\vee\mathcal B|$
+for families in a distributive lattice, gives
+$N_M(V)\,N_M(W)\le N_M(V\cap W)\,N_M(V\cup W)$. Counting by a minimal element
+that takes the least value gives
+$L(Y)\binom{M}{|Y|}\le N_M(Y)\le L(Y)\binom{M+|Y|-1}{|Y|}$. So
+$N_M(Y)\,|Y|!/M^{|Y|}\to L(Y)$ as $M\to\infty$, and the first inequality
+follows in the limit. The second holds because
+$|V\cap W|\le|V|,|W|\le|V\cup W|$ and $|V|+|W|=|V\cap W|+|V\cup W|$.
+\end{proof}
+
+\begin{lemma}[{\cite[Lemma~3.5]{BFT}}; Lean \lean{posCount\_ratio\_mono}]\label{lem:bft35}
+If $x$ is a minimal element of a finite poset $Y$ and $Z$ is an up-set of $Y$
+containing $x$, then $S_2(Z;x)/S_1(Z;x)\le S_2(Y;x)/S_1(Y;x)$.
+\end{lemma}
+
+\begin{proof}[Proof outline]
+As in~\cite{BFT}: $S_1(Z;x)-S_2(Z;x)=\sum_{v}L(Z\setminus\{x,v\})$, over the
+elements $v$ of $Z$ whose only lower element in $Z$ is $x$. These include the
+corresponding elements of $Y$, and Theorem~\ref{thm:fishburn} for
+$Z\setminus\{x\}$ and $Y\setminus\{x,v\}$ compares the terms.
+\end{proof}
+
+\begin{theorem}[{\cite[Theorem~3.2]{BFT}}; Lean \lean{crossCount\_mul\_le},
+  \lean{bftCrossProduct}]\label{thm:cross}
+Let $x,y,z$ be elements of a finite poset $P$, and let $L(i,j)$ be the number of
+linear extensions $f$ of $P$ with $f(y)-f(x)=i$ and $f(z)-f(y)=j$. Then
+$L(1,1)\,L(2,2)\le L(1,2)\,L(2,1)$, and so $p(1,1)\,p(2,2)\le p(1,2)\,p(2,1)$.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+The elements before $y$ in a linear extension form a set $S$ with $y\notin S$
+that is closed downward and contains every element below $y$; call such sets
+\emph{splits}. Conversely, a linear extension of a split $S$, then $y$, then a
+linear extension of $T(S)=X\setminus(S\cup\{y\})$ is a linear extension of~$P$.
+So $L(i,j)=\sum_S g_i(S)\,f_j(T(S))$, where $g_i(S)$ counts the linear
+extensions of $S$ with exactly $i-1$ elements after $x$, and
+$f_j(T)=S_j(T;z)$. The splits are closed under $\cap$ and $\cup$, and $T$
+exchanges the two. The four functions theorem, applied to the splits with
+$\alpha=g_1f_1$, $\beta=g_2f_2$, $\gamma=g_1f_2$ and $\delta=g_2f_1$ (each $f_j$
+evaluated at $T(S)$), gives the theorem once
+\begin{equation*}
+  f_1(A)\,f_2(B)\le f_2(A\cup B)\,f_1(A\cap B)\tag{$**$}
+\end{equation*}
+holds for up-sets $A,B$, together with the same inequality for $g$ and
+down-sets, which is~($**$) for the dual order. The left side of~($**$) is $0$
+unless $z$ is minimal in $A$ and $z\in B$. If two elements of $B$ lie below
+$z$, then $f_2(B)=0$. If exactly one does, say $v$, then each term of~($**$) is
+the number of linear extensions of its set with $z$, or $v$ and $z$, removed,
+and ($**$) is Theorem~\ref{thm:fishburn} for $A\setminus\{z\}$ and
+$B\setminus\{v,z\}$. If $z$ is minimal in $B$, then Lemma~\ref{lem:bft35} for
+$B\subseteq A\cup B$, together with
+$f_1(A)\,f_1(B)\le f_1(A\cup B)\,f_1(A\cap B)$, which is
+Theorem~\ref{thm:fishburn} for $A\setminus\{z\}$ and $B\setminus\{z\}$,
+gives~($**$).
+\end{proof}
+
+Unlike~\cite{BFT}, the proof does not first reduce to the case $x<y<z$ with $y$
+the only element between $x$ and $z$. The decomposition holds for all $x,y,z$,
+since $g_i(S)=0$ unless $x\in S$, and $f_j(T)=0$ unless $z\in T$.
+
+With Theorem~\ref{thm:bft}(3), Theorem~\ref{thm:cross} proves input~3 of
+Definition~\ref{def:inputs} outright; in Lean this is \lean{bftCaseDIneq}.
+
+\begin{corollary}[Lean \lean{headline\_of\_kahnLinial\_packing\_caseB}]\label{cor:lit}
+Assume input~1 of Definition~\ref{def:inputs}, the packing lemma
+and~\cite[Theorem~4.2]{BFT}. Then for $D\ge4$ every finite non-chain poset of
+range at most $D$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+Corollary~\ref{cor:bft} and Theorem~\ref{thm:cross}.
+\end{proof}
+
+\section{The packing lemma and Case~B from the Kahn--Saks inequality}\label{sec:ks}
+
+This section proves the first two cited results of Definition~\ref{def:bft}
+from one inequality of Kahn and Saks. For $x\inc y$ and $i\ge1$ write
+\[
+  a_i=\Prob[f(y)-f(x)=i],\qquad b_i=\Prob[f(x)-f(y)=i],
+\]
+the sequences of~\cite[\S2]{BFT} and~\cite[\S2]{FT}.
+
+\begin{definition}[The Kahn--Saks inequality; Lean \lean{KSLogConcave}]\label{def:ks}
+For every finite poset, all $x\inc y$ and all $i\ge1$,
+$a_i\,a_{i+2}\le a_{i+1}^2$ and $b_i\,b_{i+2}\le b_{i+1}^2$.
+\end{definition}
+
+This is~\cite[Theorem~2.4]{FT}, which attributes it to Kahn and
+Saks~\cite{KS}, who prove it with the Alexandrov--Fenchel inequality
+(Section~\ref{sec:af}); \cite[(2.6)]{BFT} prints it for $i\ge2$ only. It is the only hypothesis of this
+section. The other conditions of~\cite[Lemma~2.1]{BFT} are proved outright.
+
+\begin{lemma}[Lean \lean{prob\_succ\_eq\_prob\_succ}, \lean{pairSeq\_one\_pos},
+  \lean{pairSeq\_noGap}, \lean{sum\_pairSeq}, \lean{pairSeq\_two\_add\_le},
+  \lean{height\_sub\_eq\_sum}]\label{lem:seqcond}
+Let $x\inc y$. Then $a_1=b_1>0$; for $i\ge1$, $a_i=0$ implies $a_{i+1}=0$, and
+likewise for $b$; $\sum_ia_i+\sum_ib_i=1$; $a_2+b_2\le a_1+b_1$; and
+$h(y)-h(x)=\sum_i i\,(a_i-b_i)$.
+\end{lemma}
+
+\begin{proof}
+Exchanging $x$ and $y$ when they are adjacent gives $a_1=b_1$. Suppose that
+$f(y)-f(x)=i+1\ge2$ in some linear extension. If some element strictly between
+$x$ and $y$ lies above $x$, the last such element is incomparable to every
+later element up to $y$, and moves to the place of $y$; otherwise the element
+just after $x$ is incomparable to $x$ and is exchanged with it. Either way
+$f(y)-f(x)=i$ in the new extension. Since some linear extension has $x$ before
+$y$, this also gives $a_1>0$. For $a_2+b_2\le a_1+b_1$, let $x,m,y$ be
+consecutive. If $m\inc x$, two exchanges give $m,y,x$; otherwise $m$ lies above
+$x$, so $m\inc y$, and one exchange gives $x,y,m$. The case $y,m,x$ is
+symmetric, and the four images are disjoint: when $y$ directly follows $x$, the
+element after $y$ is above $x$ or incomparable to it, and when $x$ directly
+follows $y$, the element before $y$ is incomparable to $x$ or below it. The
+last two claims are $\Prob[x\pre y]+\Prob[y\pre x]=1$ and linearity of
+expectation.
+\end{proof}
+
+\begin{lemma}[{\cite[Lemma~2.3]{FT}}; Lean \lean{pairSeq\_succ\_le\_add}]\label{lem:ft23}
+Let $x\inc y$. For every $i\ge1$, $a_{i+1}\le a_i+a_{i+2}$.
+\end{lemma}
+
+\cite{FT} attributes this to~\cite{KS} and proves it in its \S4 by an
+injection with the same three cases as below. In the third case \cite{FT}
+shifts the elements above~$x$ (the map of the proof of \cite[Lemma~4.1]{FT});
+we use promotion instead. Applied to the pair $(y,x)$ the lemma gives
+$b_{i+1}\le b_i+b_{i+2}$.
+
+\begin{proof}
+Let $D_j$ be the set of linear extensions with $f(y)-f(x)=j$. Say that an
+element is \emph{free on the left} (\emph{on the right}) in an extension if the
+element just before (after) it is incomparable to it. Let $L\in D_{i+1}$; since
+$i\ge1$, the element just after $x$ lies strictly between $x$ and $y$.
+\begin{enumerate}
+\item If $x$ is free on the right, exchanging $x$ with its successor gives an
+  extension in $D_i$ in which $x$ is free on the left.
+\item If $x$ is free on the left but not on the right, exchanging $x$ with its
+  predecessor gives an extension in $D_{i+2}$ in which $x$ is free on the right.
+\item If $x$ is free on neither side, its successor $c$ lies above $x$.
+  \emph{Promote} from $c$ for $i-1$ steps: carry an element to the right, starting
+  with $c$; at each step, if the carried element and the next element are
+  incomparable, exchange them, and otherwise the next element, which lies above
+  the carried one, becomes the carried element. The carried element ends just
+  before $y$. It is $c$ or lies above $c$, so it lies above $x$, and hence it is
+  incomparable to $y$.
+  Promotion moves only the elements strictly between $x$ and $y$. Exchanging $y$
+  with its predecessor then gives an extension in $D_i$ in which $x$ is not free
+  on the left.
+\end{enumerate}
+Each map is injective: exchanges are invertible, and promotion is determined
+by its result and its starting position (Lean \lean{PromSteps.inj}). The images
+of the first and third maps are disjoint, according to whether $x$ is free on
+the left. Hence
+\[
+  a_{i+1}\le\Prob[D_i]+\Prob[D_{i+2},\ x\text{ free on the right}]\le a_i+a_{i+2}.
+  \qedhere
+\]
+\end{proof}
+
+For $B>0$ and $0<\varepsilon\le1$ let
+$\lambda_{2m}=(1+\varepsilon)^m(1+2\varepsilon)$ and
+$\lambda_{2m+1}=(1+\varepsilon)^m(1+2\varepsilon+2\varepsilon^2)$; this sequence
+increases to infinity. The pair $(B,\varepsilon)$ lies on \emph{level}~$l$ if
+$B\lambda_l\le1\le B\lambda_{l+1}$, as in~\cite[(2.7)--(2.8)]{BFT}.
+
+\begin{lemma}[The packing lemma for sequences]\label{lem:packseq}
+\leavevmode
+\begin{enumerate}
+\item (Lean \lean{exists\_packLevel}, \lean{exists\_isPacked}.) If $B>0$,
+  $0<\varepsilon\le1$ and $B(1+2\varepsilon)\le1$, then a packed pair with
+  parameters $B$ and $\varepsilon$ exists.
+\item (Lean \lean{IsPacked.seqHeight\_le\_of\_isLCSeq}.) Let $(a_i)_{i\ge1}$ and
+  $(b_i)_{i\ge1}$ be non-negative and finitely
+  supported, with no internal zeros, $a_1=b_1$, $\sum_ia_i+\sum_ib_i=1$ and
+  $a_2+b_2\le a_1+b_1$, and suppose that $a_{i+1}\le a_i+a_{i+2}$,
+  $a_ia_{i+2}\le a_{i+1}^2$ and $b_ib_{i+2}\le b_{i+1}^2$ for all $i\ge1$. Let
+  $B=\sum_ib_i$ and $\varepsilon=b_1/B$. Then every packed pair with parameters
+  $B$ and $\varepsilon$ has height at most $\sum_i i\,(a_i-b_i)$.
+\end{enumerate}
+\end{lemma}
+
+Part~2 is~\cite[Lemma~2.2]{BFT} with (2.5) and~(2.6) required from $i=1$, and
+(2.5) only for~$a$. \cite{BFT} takes Lemma~2.2 from~\cite{KS} without proof. We
+did not consult~\cite{KS}; the proof below was written without it.
+
+\begin{proof}
+1. Since $B\lambda_0\le1$, $(B,\varepsilon)$ lies on some level~$l$. Write
+$g_i=B\varepsilon(1+\varepsilon)^{i-1}$. If $l=2m$, take case~(ii) with
+$k=m+1$, $R=1-B(1+\varepsilon)^{m+1}$, $a_{k+1}=(R+g_k)/2$ and
+$a_{k+2}=(R-g_k)/2$; then $B\lambda_{2m}\le1$ is $g_k\le R$, which gives
+$a_{k+2}\ge0$ and $a_{k+1}\ge a_k$, and $B\lambda_{2m+1}\ge1$ is
+$R\le(1+2\varepsilon)g_k$, which gives $a_{k+1}\le(1+\varepsilon)a_k$. If
+$l=2m+1$, take case~(i) with $k=m+2$, $a_{k+1}=R=1-B(1+\varepsilon)^{m+2}$ and
+$a_{k+2}=0$; then $B\lambda_{2m+1}\le1$ is $\varepsilon g_k\le(1+\varepsilon)R$
+(so $R\ge0$) and $B\lambda_{2m+2}\ge1$ is $R\le g_k$. In both cases
+$\sum_{i\le k}g_i=B((1+\varepsilon)^k-1)$, so
+$a_{k+1}+a_{k+2}=1-B-\sum_{i\le k}a_i$.
+
+2. Let $(a',b')$ be packed with parameters $B,\varepsilon$ and index~$k$, and
+write $T_j(c)=\sum_{i\ge j}c_i$, so that $\sum_i i\,c_i=\sum_{j\ge1}T_j(c)$.
+First, $\sum_i i\,b_i\le B/\varepsilon=\sum_i i\,b'_i$. Indeed, let $T=B-b_1$
+and $s=b_2$. Log-concavity without internal zeros gives
+$b_1T_{2}(b)\le b_2T_1(b)$, that is $s\ge\varepsilon T$; and it makes
+$T_{j+1}(b)\le(1-s/T)\,T_j(b)$ for $j\ge2$, so that
+$\sum_i i\,b_i\le b_1+T+T^2/s\le b_1+T+TB/b_1=B^2/b_1$ when $s>0$. When $s=0$,
+$\sum_i i\,b_i=b_1\le B^2/b_1$.
+
+Second, $a_2\le a_1+b_1-b_2\le(1+\varepsilon)a_1$, since
+$b_2\ge\varepsilon T=(1-\varepsilon)b_1$. By log-concavity the ratios
+$a_{i+1}/a_i$ do not increase, so $a_i\le a_1(1+\varepsilon)^{i-1}=g_i$ for all
+$i\ge1$. Both $a$ and $a'$ have total $1-B$. For $j\le k+1$,
+$T_j(a')=1-B-\sum_{i<j}g_i\le1-B-\sum_{i<j}a_i=T_j(a)$. For $j=k+2$: in
+case~(i), $T_{k+2}(a')=0$; in case~(ii), $a'_{k+1}=a'_k+a'_{k+2}$ gives
+$2a'_{k+2}=T_{k+1}(a')-a'_k\le T_{k+1}(a)-a_k=a_{k+1}-a_k+T_{k+2}(a)$, and
+$a_{k+1}\le a_k+a_{k+2}$ bounds this by $2T_{k+2}(a)$. For $j\ge k+3$,
+$T_j(a')=0$. Summing over $j$, $\sum_i i\,a'_i\le\sum_i i\,a_i$, and so
+\[
+  \sum_i i\,(a'_i-b'_i)\le\sum_i i\,a_i-\frac{B}{\varepsilon}
+  \le\sum_i i\,(a_i-b_i).\qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Lean \lean{ksPacking\_of\_logConcave}]\label{thm:kspacking}
+The Kahn--Saks inequality implies the packing lemma, the first cited result of
+Definition~\ref{def:bft}.
+\end{theorem}
+
+\begin{proof}
+Let $x\inc y$ with $B=\Prob[f(y)<f(x)]\le67/242$, so that $B=\sum_ib_i$, and
+let $\varepsilon=b_1/B$. By Lemma~\ref{lem:seqcond}, $0<b_1\le B$, so
+$0<\varepsilon\le1$, and $B(1+2\varepsilon)=B+2b_1\le3B<1$.
+Lemma~\ref{lem:packseq}(1) gives a packed pair with parameters $B$
+and~$\varepsilon$. By Lemmas~\ref{lem:seqcond} and~\ref{lem:ft23} and the
+Kahn--Saks inequality, $a$ and $b$ satisfy the hypotheses of
+Lemma~\ref{lem:packseq}(2), so this pair has height at most
+$\sum_ii\,(a_i-b_i)=h(y)-h(x)$.
+\end{proof}
+
+\begin{theorem}[{\cite[Theorem~4.2]{BFT}}; Lean \lean{bftCaseB\_of\_logConcave}]
+\label{thm:caseB}
+The Kahn--Saks inequality implies that a BFT triple in Case~B has
+$\Prob[f(y)<f(x)]\ge1/3$.
+\end{theorem}
+
+The published proof derives $h(y)-h(x)\le1-3b_1+2b_2$ and then asserts that
+``the worst case occurs in Case~(ii) with $k=3$'', for which ``it may be
+verified that $B\ge0.335$''~\cite[p.~339]{BFT}; \cite[Theorem~6.2]{FT} gives
+the same sketch. Neither step is carried out. The proof below is complete. Its
+first half is the published height bound; the second half replaces the appeal to
+the techniques of~\cite{KS}, which we did not consult, by a direct estimate.
+
+\begin{proof}
+Case~B means $y<z$, $x\inc y$ and $x\inc z$. Let $W=f(z)-f(y)\ge1$. If $x$
+directly follows $y$, then $W\ge2$, and $W\ge3$ unless $z$ directly follows
+$x$. If $x$ directly precedes $y$, then $W\ge2$ unless $z$ directly follows $y$.
+So $W$ is at least $1$, plus $2$ on the first event and $1$ on the second, minus
+$1$ on each exception. Taking expectations,
+\[
+  h(z)-h(y)\ge1+2b_1+a_1-p(-1,2)-p(1,1).
+\]
+Exchanging $x$ and $y$ maps the extensions with $x,y,z$ consecutive into those
+with $y,x,z$ consecutive, and exchanging $x$ and $z$ maps the latter into those
+with $y,z,x$ consecutive. So $p(1,1)\le p(-1,2)\le b_2$, and since
+$h(z)-h(x)\le2$ and $a_1=b_1$,
+\begin{equation}\label{eq:caseBheight}
+  \sum_i i\,(a_i-b_i)=h(y)-h(x)\le1-3b_1+2b_2
+\end{equation}
+(Lean \lean{caseB\_height\_bound}).
+
+Let $B=\sum_ib_i$, $\beta=b_1=a_1$, $s=b_2$, $T=B-\beta$ and
+$\varepsilon=\beta/B$. As in the proof of Lemma~\ref{lem:packseq}(2),
+$\varepsilon T\le s\le T$, $\sum_ii\,b_i\le\beta+T+T^2/s$ (or $=\beta$ when
+$s=0$), and $a_i\le\beta(1+\varepsilon)^{i-1}$ for all $i$. As $\sum_ia_i=1-B$,
+for every $J\ge1$
+\[
+  \sum_ii\,a_i\ge J(1-B)-\sum_{i<J}(J-i)\,a_i
+  \ge J(1-B)-\beta\,\frac{(1+\varepsilon)^J-1-J\varepsilon}{\varepsilon^2}.
+\]
+Put these into~\eqref{eq:caseBheight}. The term $T^2/s+2s$ is convex in
+$s\in[\varepsilon T,T]$, so it is at most $T/\varepsilon+2\varepsilon T$ when
+$\varepsilon\le1/2$ and at most $3T$ when $\varepsilon\ge1/2$. With
+$\beta=\varepsilon B$ and $T=(1-\varepsilon)B$ this leaves
+\[
+  \varepsilon(J-1)\le B\bigl((1+\varepsilon)^J-\varepsilon^2-2\varepsilon^3\bigr)
+  \quad\text{for every }J\ge1\text{, if }\varepsilon\le1/2;
+\]
+and, with $J=3$, $2\le B(7-3\varepsilon+\varepsilon^2)\le6B$ if
+$\varepsilon\ge1/2$. In the second case $B\ge1/3$. In the first, take $J$ as
+in Lemma~\ref{lem:powlt}. The bracket is positive, so if $B<1/3$, then
+$3\varepsilon(J-1)<(1+\varepsilon)^J-\varepsilon^2-2\varepsilon^3
+<3\varepsilon(J-1)$, a contradiction (Lean \lean{one\_third\_le\_of\_isLCSeq}).
+\end{proof}
+
+\begin{lemma}[Lean \lean{exists\_one\_add\_pow\_lt}]\label{lem:powlt}
+For $0<\varepsilon\le1/2$ some $J\ge1$ has
+$(1+\varepsilon)^J<3(J-1)\varepsilon+\varepsilon^2+2\varepsilon^3$.
+\end{lemma}
+
+\begin{proof}
+For $\varepsilon\le1/25$, let $J$ be least with $(1+\varepsilon)^J>3$. Then
+$(1+\varepsilon)^J\le3(1+\varepsilon)$, and $J\varepsilon\ge1+2\varepsilon$,
+for otherwise $(1+\varepsilon)^J\le e^{J\varepsilon}<e^{27/25}<3$. So
+$(1+\varepsilon)^J\le3+3\varepsilon\le3(J-1)\varepsilon
+<3(J-1)\varepsilon+\varepsilon^2+2\varepsilon^3$. On $[1/25,1/2]$, eight
+intervals with fixed $J$ suffice, with endpoints $1/25$, $17/200$, $3/20$,
+$11/50$, $27/100$, $8/25$, $19/50$, $23/50$, $1/2$ and $J=18$, $10$, $7$, $5$, $5$,
+$4$, $4$, $3$. On each interval $[\ell,r]$, $(1+\varepsilon)^J$ lies below its
+chord and $\varepsilon^2+2\varepsilon^3$ above its tangent at~$r$, and at
+$\ell$ the function exceeds this tangent by $(r-\ell)^2(1+2\ell+4r)$. The
+resulting lower bound is affine in~$\varepsilon$, so two rational inequalities,
+at $\ell$ and at $r$, suffice, and they hold.
+\end{proof}
+
+\begin{corollary}[Lean \lean{headline\_of\_kahnLinial\_logConcave}]\label{cor:ks}
+Assume input~1 of Definition~\ref{def:inputs} and the Kahn--Saks inequality.
+Then for $D\ge4$ every finite non-chain poset of range at most $D$ has
+$\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+Corollary~\ref{cor:lit} with Theorems~\ref{thm:kspacking} and~\ref{thm:caseB}.
+\end{proof}
+
+\begin{remark}\label{rem:gap}
+The Kahn--Saks inequality implies the packing lemma and~\cite[Theorem~4.2]{BFT},
+so as a statement it is not weaker than these two. What is smaller is what
+remains unformalized: \cite[Theorem~4.2]{BFT} had only a sketch of proof, and
+the packing lemma rests on~\cite[Lemma~2.2]{BFT}, which is false as printed.
+Section~\ref{sec:kl} removes input~1 as a hypothesis as well.
+\end{remark}
+
+\section{Lemma~2.1 from the Kahn--Saks inequality}\label{sec:kl}
+
+This section proves input~1 of Definition~\ref{def:inputs}, the bound of Kahn
+and Linial~\cite{KL} in the form of~\cite[Lemma~2.1]{ACPP}, from the Kahn--Saks
+inequality (Definition~\ref{def:ks}). According to~\cite{FT} and~\cite{BFT},
+Kahn and Linial prove it with the Brunn--Minkowski inequality. We did not
+consult~\cite{KL}. The argument below works with the sequences $a$ and $b$ of
+Section~\ref{sec:ks} and uses no geometry; we make no claim about whether it
+appears in the literature.
+
+\begin{lemma}[Lean \lean{one\_add\_pow\_le\_exp\_mul},
+  \lean{exists\_one\_add\_pow\_le\_exp\_mul}]\label{lem:expJ}
+Let $d>0$ and $J=\lceil1/d\rceil$. Then $(1+d)^J\le e\,Jd$.
+\end{lemma}
+
+\begin{proof}
+We have $J\ge1$ and $(J-1)d<1\le Jd$. Let $u=Jd-1$, so that $0\le u<d$.
+Since $1+t\le e^t$ for all real $t$, and $(1+u)(1+d-u)=1+d+u(d-u)\ge1+d$,
+\[
+  (1+d)^J=(1+d)(1+d)^{J-1}\le(1+d)\,e^{(J-1)d}=e\,(1+d)\,e^{u-d}
+  \le e\,\frac{1+d}{1+d-u}\le e\,(1+u)=e\,Jd.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Lean \lean{sum\_le\_one\_sub\_exp\_mul}]\label{lem:klseq}
+Let $(a_i)_{i\ge1}$ and $(b_i)_{i\ge1}$ be non-negative and finitely supported,
+with no internal zeros, and with $a_ia_{i+2}\le a_{i+1}^2$ and
+$b_ib_{i+2}\le b_{i+1}^2$ for all $i\ge1$. Suppose that $a_1=b_1>0$,
+$a_2+b_2\le a_1+b_1$ and $\sum_ii\,b_i\le\sum_ii\,a_i$. Then, with
+$A=\sum_ia_i$ and $B=\sum_ib_i$,
+\[
+  B\le(1-e^{-1})(A+B).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $d=a_1/A$, which is positive. As in the proof of
+Lemma~\ref{lem:packseq}(2), log-concavity without internal zeros gives
+$a_1T_2(a)\le a_2T_1(a)$, that is $a_1(A-a_1)\le a_2A$, or
+$A(a_1-a_2)\le a_1^2$ (Lean \lean{IsLCSeq.mul\_sub\_le\_sq}). With
+$a_1=b_1$ and $a_2+b_2\le a_1+b_1$,
+\[
+  b_2\le2a_1-a_2\le a_1+a_1^2/A=(1+d)\,b_1 .
+\]
+The ratios $b_{i+1}/b_i$ do not increase, so $b_i\le b_1(1+d)^{i-1}$ for all
+$i\ge1$. Hence, for every $J\ge0$,
+\[
+  \sum_ii\,b_i\ \ge\ JB-\sum_{i<J}(J-i)\,b_i
+  \ \ge\ JB-b_1\,\frac{(1+d)^J-1-Jd}{d^2}
+\]
+(Lean \lean{sum\_mul\_ge\_of\_le\_geom}). Also as in the proof of
+Lemma~\ref{lem:packseq}(2), $\sum_ii\,a_i\le A^2/a_1=A/d$. With
+$\sum_ii\,b_i\le\sum_ii\,a_i$ and $b_1=dA$ this gives
+$d^2JB\le dA+dA\bigl((1+d)^J-1-Jd\bigr)$, that is,
+\[
+  Jd\,(A+B)\le A\,(1+d)^J\qquad\text{for every }J\ge0 .
+\]
+For $J=\lceil1/d\rceil$, Lemma~\ref{lem:expJ} gives $Jd\,(A+B)\le e\,JdA$,
+so $A+B\le eA$, which is the claim.
+\end{proof}
+
+\begin{theorem}[{\cite[Lemma~2.1]{ACPP}}; Lean \lean{kahnLinial\_of\_logConcave}]
+\label{thm:kl}
+The Kahn--Saks inequality implies input~1 of Definition~\ref{def:inputs}: if
+$x\ne y$ and $h(x)\le h(y)$, then $\Prob[f(y)<f(x)]\le1-e^{-1}$.
+\end{theorem}
+
+\begin{proof}
+If $x<y$, then $\Prob[f(y)<f(x)]=0$. If $y<x$, then $h(y)<h(x)$, which is
+excluded. So let $x\inc y$, with $a$ and $b$ as in Section~\ref{sec:ks}; they
+vanish from $i=n$ on. By Lemma~\ref{lem:seqcond}, $a_1=b_1>0$, neither
+sequence has internal zeros, $a_2+b_2\le a_1+b_1$, $A+B=1$ with
+$B=\Prob[f(y)<f(x)]$, and $\sum_ii\,a_i-\sum_ii\,b_i=h(y)-h(x)\ge0$. By the
+Kahn--Saks inequality both sequences are log-concave from $i=1$, so
+Lemma~\ref{lem:klseq} gives $B\le1-e^{-1}$.
+\end{proof}
+
+\begin{corollary}[Lean \lean{headline\_of\_logConcave}]\label{cor:ksonly}
+Assume the Kahn--Saks inequality. Then for $D\ge4$ every finite non-chain poset
+of range at most $D$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+Corollary~\ref{cor:ks} and Theorem~\ref{thm:kl}.
+\end{proof}
+
+\begin{remark}\label{rem:gap1}
+Corollary~\ref{cor:ksonly} has one hypothesis where Corollary~\ref{cor:ks} has
+two. By Theorem~\ref{thm:kl} the two hypotheses are equivalent as statements;
+what is smaller is what remains unformalized, one published theorem instead of
+two. Kahn and Saks~\cite{KS} prove it with the Alexandrov--Fenchel inequality
+for mixed volumes; Section~\ref{sec:af} formalizes their proof.
+\end{remark}
+
+\section{The Kahn--Saks inequality from the Alexandrov--Fenchel inequality}\label{sec:af}
+
+This section proves the Kahn--Saks inequality (Definition~\ref{def:ks}) from
+the Alexandrov--Fenchel inequality for two strongly isomorphic polytopes with
+nonempty interior (Definition~\ref{def:afsi}), by the proof of Kahn and
+Saks~\cite{KS} as van Handel, Yan and Zeng recall it~\cite[\S3.1]{vHYZ},
+applied to slices of the order polytope near its two ends. We did not
+consult~\cite{KS}. For sets $A,B\subseteq\mathbb{R}^m$ and reals $a,b$ write
+$aA+bB=\{au+bv:u\in A,\ v\in B\}$. A \emph{convex body} is a nonempty compact
+convex set~\cite[\S1.1]{SvH}, and $\mathrm{vol}$ is Lebesgue measure.
+
+\begin{definition}[Two convex bodies; Lean \lean{AlexandrovFenchelTwoBodies}]\label{def:af}
+For every $m\ge1$ and all convex bodies $K,L\subseteq\mathbb{R}^m$ there are
+reals $V_0,\dots,V_m$ such that
+\[
+  \mathrm{vol}(aK+bL)=\sum_{j=0}^{m}\binom{m}{j}a^{m-j}b^{j}\,V_j
+  \qquad\text{for all }a,b>0,
+\]
+and $V_{j-1}V_{j+1}\le V_j^2$ for $1\le j\le m-1$.
+\end{definition}
+
+This is the case of two bodies of Minkowski's theorem on mixed volumes and of
+the Alexandrov--Fenchel inequality, as Chan and Pak state
+them~\cite[Theorems~6.1 and~6.2]{CP}. Theorem~6.1 with $r=2$ gives the
+expansion with $V_j=V(K[m-j],L[j])$, the mixed volume in which $K$ appears
+$m-j$ times and $L$ appears $j$ times: mixed volumes are symmetric, and
+$\binom mj$ of the index tuples contain $L$ exactly $j$ times. Theorem~6.2 with
+$A=K$, $B=L$ and $K_1,\dots,K_{m-2}$ equal to $K[m-j-1],L[j-1]$ gives the
+inequalities. The nonnegativity of mixed volumes is not used and not assumed.
+The $V_j$ are determined by the volumes (Lemma~\ref{lem:bern}, with $a=1-c$
+and $b=c$), so they are these mixed volumes. The version of Mathlib used here
+has neither theorem; Section~\ref{sec:mink} proves Theorem~6.1 for two
+polytopes. The proof below needs less than Definition~\ref{def:af}.
+
+\begin{lemma}[Lean \lean{bernstein\_coeff\_eq}]\label{lem:bern}
+If $\sum_{j=0}^m\binom mj(1-c)^{m-j}c^jV_j=\sum_{j=0}^m\binom mj(1-c)^{m-j}c^jW_j$
+for all $0<c<1$, then $V_j=W_j$ for all $j\le m$.
+\end{lemma}
+
+\begin{proof}
+Divide by $(1-c)^m$ and substitute $\mu=c/(1-c)$: the polynomial
+$\sum_j\binom mj(V_j-W_j)\mu^j$ vanishes at every $\mu>0$, so it is zero.
+\end{proof}
+
+\paragraph{Strongly isomorphic polytopes.}
+A \emph{polytope} is the convex hull of a finite nonempty set of
+points~\cite[\S2.1.1]{SvH}. For $K\subseteq\mathbb{R}^m$ and
+$u\in\mathbb{R}^m$ let $F(K,u)$ be the set of points of $K$ at which
+$\langle u,\cdot\rangle$ is largest. For compact $K$ this is the face
+$\{x\in K:\langle u,x\rangle=h_K(u)\}$ of $K$ with outer normal direction $u$,
+where $h_K(u)=\sup_{y\in K}\langle y,u\rangle$~\cite[(2.2)]{SvH} (Lean
+\lean{normalFace\_eq\_sSup}), and it is nonempty if $K$ is
+(\lean{normalFace\_nonempty}). The \emph{dimension} of a set $F$ is that of
+the linear span of $F-F$, the centered affine hull of $F$~\cite[\S4]{vHYZ}.
+Two sets $K,L\subseteq\mathbb{R}^m$ are \emph{strongly isomorphic} if
+$\dim F(K,u)=\dim F(L,u)$ for every $u\ne0$~\cite[\S5]{SvH19},
+\cite[\S6.2]{CP}. (These sources take unit vectors $u$; $F(K,ru)=F(K,u)$ for
+$r>0$.)
+
+\begin{definition}[Two polytopes; Lean
+  \lean{AlexandrovFenchelStronglyIsomorphic}]\label{def:afsi}
+Let $m\ge1$, and let $K,L\subseteq\mathbb{R}^m$ be strongly isomorphic
+polytopes with nonempty interior. If $V_0,\dots,V_m$ are reals such that
+\[
+  \mathrm{vol}(aK+bL)=\sum_{j=0}^{m}\binom{m}{j}a^{m-j}b^{j}\,V_j
+  \qquad\text{for all }a,b>0,
+\]
+then $V_{j-1}V_{j+1}\le V_j^2$ for $1\le j\le m-1$.
+\end{definition}
+
+This is the Alexandrov--Fenchel inequality~\cite[Theorem~6.2]{CP} for two
+strongly isomorphic polytopes with nonempty interior, with $A$, $B$ and
+$K_1,\dots,K_{m-2}$ as above. It asks for less than Definition~\ref{def:af}:
+the bodies are such polytopes, and the existence of the $V_j$, which is
+Minkowski's theorem (proved for two polytopes in Section~\ref{sec:mink}), is
+not asserted. Chan and Pak prove their Theorem~6.2
+first for simple strongly isomorphic polytopes, by their Theorem~6.15; then
+for general polytopes, which their Lemma~6.18 makes strongly isomorphic and a
+further perturbation makes simple, with a limit whose details they omit; and
+then for convex bodies by approximation~\cite[\S6.5]{CP}.
+Definition~\ref{def:afsi} does not require the polytopes to be simple.
+
+In Lean, volumes are extended non-negative reals, and the identities of
+Definitions~\ref{def:af} and~\ref{def:afsi} read
+$\mathrm{vol}(aK+bL)=\max\bigl(0,\sum_j\binom mja^{m-j}b^jV_j\bigr)$. The
+identity displayed implies this. In Definition~\ref{def:afsi} the two are
+equivalent, since $\mathrm{vol}(aK+bL)>0$ when $K$ has nonempty interior and
+$L$ is nonempty (Lean \lean{volume\_smul\_add\_smul\_pos}): $aK+bL$ contains a
+translate of $aK$.
+
+\begin{lemma}[Lean \lean{alexandrovFenchelStronglyIsomorphic\_of\_twoBodies}]\label{lem:afsi}
+Definition~\ref{def:af} implies Definition~\ref{def:afsi}.
+\end{lemma}
+
+\begin{proof}
+Polytopes are convex bodies (Lean \lean{IsPolytope.isConvexBody}). Let $K$,
+$L$ and $V_0,\dots,V_m$ be as in Definition~\ref{def:afsi}, and let
+$V'_0,\dots,V'_m$ be the reals that Definition~\ref{def:af} gives for $K$ and
+$L$. For $0<c<1$ the volume of $(1-c)K+cL$ is positive, so its two expansions
+are equal. By Lemma~\ref{lem:bern}, $V_j=V'_j$ for $j\le m$.
+\end{proof}
+
+Lean states Definitions~\ref{def:af} and~\ref{def:afsi} in
+$\mathbb{R}^m=\mathbb{R}^{\{1,\dots,m\}}$, and applies
+Definition~\ref{def:afsi} in $\mathbb{R}^Y$ for every finite set $Y$ with
+$|Y|=m\ge1$ (\lean{AlexandrovFenchelStronglyIsomorphic.of\_fintype}): a
+bijection $Y\to\{1,\dots,m\}$ induces a linear isomorphism that preserves
+volume, the dot product, Minkowski combinations, polytopes, interiors and the
+dimensions of faces.
+
+\paragraph{Slices of the order polytope.}
+Let $x\ne y$ be elements of $P$, and let $X'=X\setminus\{y\}$. The order
+polytope of $P$ is
+\[
+  O_P=\{t\in[0,1]^X: t(z)\le t(w)\text{ whenever }z<w\}.
+\]
+For $s\in\mathbb{R}^{X'}$ and $c\in\mathbb{R}$ let $s^c\in\mathbb{R}^X$ extend
+$s$ by $s^c(y)=s(x)+c$, and let
+\[
+  S_c=\{s\in\mathbb{R}^{X'}: s^c\in O_P\}.
+\]
+So $S_c$ records the slice $\{t\in O_P: t(y)-t(x)=c\}$ by its coordinates
+in~$X'$, and $S_0$ and $S_1$ are the polytopes $K$ and $L$
+of~\cite[Definition~3.1]{vHYZ} in these coordinates. (\cite{vHYZ} measures the
+slices by the Euclidean volume of the hyperplane $t(y)-t(x)=c$, which is
+$\sqrt2$ times the volume in these coordinates; a constant factor does not
+matter below.)
+
+\begin{lemma}[Lean \lean{isCompact\_orderSlice}, \lean{convex\_orderSlice},
+  \lean{zero\_mem\_orderSlice\_zero}, \lean{upperIndicator\_mem\_orderSlice\_one},
+  \lean{orderSlice\_minkowski}]\label{lem:slice}
+Each $S_c$ is compact and convex, and $0\in S_0$. If $y\not\le x$, then $S_1$
+is nonempty. For $0<c<1$,
+\[
+  (1-c)\,S_0+c\,S_1=S_c .
+\]
+\end{lemma}
+
+\begin{proof}
+The map $s\mapsto s^c$ is affine and continuous, and $O_P$ is closed and
+convex, so $S_c$ is closed and convex; it lies in $[0,1]^{X'}$, so it is
+compact. The zero vector lies in $S_0$. If $y\not\le x$, the indicator function
+of $\{z: y\le z\}$ is non-decreasing, vanishes at $x$ and equals $1$ at $y$, so
+its restriction to $X'$ lies in $S_1$. Since $(s,c)\mapsto s^c$ is affine,
+$(1-c)u^0+cv^1=((1-c)u+cv)^c$, so $(1-c)S_0+cS_1\subseteq S_c$ by the
+convexity of $O_P$. Conversely, let $s\in S_c$, $t=s^c$ and $\tau=t(x)$, and
+let $\varphi(r)=\max(0,\min(r-\tau,c))$. Both $\varphi(r)$ and $r-\varphi(r)$
+are non-decreasing in $r$, and for $r\in[0,1]$ they lie in $[0,c]$ and
+$[0,1-c]$, since $\tau+c=t(y)\le1$. At $r=t(x)$ and $r=t(y)$, $\varphi$ takes
+the values $0$ and $c$. So $v=(\varphi\circ t)/c$ and
+$u=(t-\varphi\circ t)/(1-c)$ lie in $O_P$, with $v(y)-v(x)=1$ and
+$u(y)-u(x)=0$, and $s$ is $1-c$ times the restriction of $u$ to $X'$ plus $c$
+times that of $v$.
+\end{proof}
+
+\begin{lemma}[Lean \lean{volume\_chainSet}]\label{lem:chainvol}
+Let $Y$ be a finite set with $m$ elements, $p\colon Y\to\mathbb{N}$ injective
+and $I\subseteq\mathbb{R}$ measurable. The set of $s\in I^Y$ with $s(z)<s(w)$
+whenever $p(z)<p(w)$ has volume $\mathrm{vol}(I)^m/m!$.
+\end{lemma}
+
+\begin{proof}
+For a bijection $\rho\colon Y\to\{1,\dots,m\}$ let $C_\rho$ be the set of
+$s\in I^Y$ with $s(z)<s(w)$ whenever $\rho(z)<\rho(w)$. A permutation of the
+coordinates maps $C_\rho$ onto $C_{\rho'}$ and preserves volume, so the $m!$
+sets $C_\rho$ have the same volume. They are disjoint, and they cover $I^Y$
+except for points with two equal coordinates, which lie in finitely many
+hyperplanes. The set of the lemma is $C_\rho$ for the $\rho$ that orders $Y$
+by~$p$.
+\end{proof}
+
+\begin{theorem}[cf.~{\cite[(2.14)]{KS}}, {\cite[Lemma~3.2]{vHYZ}}; Lean
+  \lean{volume\_orderSlice}]\label{thm:slicevol}
+Let $x\ne y$ and $0<c<1$, and let $a_k=\Prob[f(y)-f(x)=k]$. Then
+\[
+  \mathrm{vol}(S_c)=\ext(P)\sum_{k=1}^{n-1}\frac{c^{k-1}}{(k-1)!}\,
+  \frac{(1-c)^{n-k}}{(n-k)!}\,a_k .
+\]
+\end{theorem}
+
+\begin{proof}
+For a linear extension $L$ let the \emph{cell} $C_L$ be the set of
+$s\in\mathbb{R}^{X'}$ such that $s^c$ takes values in $[0,1]$ and
+$s^c(z)<s^c(w)$ whenever $L(z)<L(w)$. The cells lie in $S_c$ and are pairwise
+disjoint. If $s\in S_c$ and the coordinates of $s^c$ are distinct, ordering $X$
+by them gives a linear extension $L$ with $s\in C_L$. The other points of $S_c$
+satisfy $s(z)=s(w)$ or $s(w)=s(x)+c$ for some $z\ne w$ in $X'$, and form a
+null set. So $\mathrm{vol}(S_c)$ is the sum of the volumes of the cells.
+
+If $y$ precedes $x$ in $L$, then $C_L$ is empty, since
+$s^c(y)=s^c(x)+c>s^c(x)$. Let $L(y)-L(x)=k\ge1$, let $B$ be the set of the
+$k-1$ elements strictly between $x$ and $y$ in $L$, and let $R=X'\setminus B$,
+which has $n-k$ elements. For $\gamma\in\mathbb{R}$ let $D(\gamma)\in
+\mathbb{R}^{X'}$ be $\gamma$ on $B$, $c$ on the elements after $y$ and $0$
+elsewhere. The map $s\mapsto s-D(s(x))$ preserves volume: it fixes the
+coordinate $s(x)$ and translates the others by an amount that depends only on
+$s(x)$ (Lean \lean{measurePreserving\_shear}). It maps $C_L$ onto the set of
+$s$ whose restriction to $B$ increases strictly along $L$ with values in
+$(0,c)$ and whose restriction to $R$ increases strictly along $L$ with values
+in $[0,1-c]$ (\lean{sliceCell\_eq\_preimage}). By Lemma~\ref{lem:chainvol},
+applied to each block (\lean{volume\_subtype\_prod}),
+\[
+  \mathrm{vol}(C_L)=\frac{c^{k-1}}{(k-1)!}\,\frac{(1-c)^{n-k}}{(n-k)!} .
+\]
+Exactly $\ext(P)\,a_k$ linear extensions have $L(y)-L(x)=k$.
+\end{proof}
+
+\paragraph{The slices near the two ends.}
+Kahn and Saks apply the Alexandrov--Fenchel inequality to $K=S_0$ and
+$L=S_1$~\cite[\S3.1]{vHYZ}. (By Theorem~\ref{thm:slicevol} and
+Lemma~\ref{lem:bern}, the reals that Definition~\ref{def:af} gives for them are
+the $W_j$ of Lemma~\ref{lem:slicecomb} below; in these coordinates this
+is~\cite[Lemma~3.2]{vHYZ}, $N_k=(n-1)!\,V_{k-1}$ with $N_k=\ext(P)\,a_k$.)
+Definition~\ref{def:afsi} does not apply to them: $S_1$ lies in the hyperplane
+$s(x)=0$, since $t(y)=t(x)+1\le1$ forces $t(x)=0$. We apply it to
+$S_\varepsilon$ and $S_{1-\varepsilon}$ instead, and let $\varepsilon\to0$.
+
+\begin{lemma}[Lean \lean{orderSlice\_eq\_convexHull},
+  \lean{isPolytope\_orderSlice}]\label{lem:slicepoly}
+For $c\in\{0,1\}$, $S_c$ is the convex hull of its points with all coordinates
+in $\{0,1\}$. If $y\not\le x$, then $S_c$ is a polytope for $0<c<1$.
+\end{lemma}
+
+\begin{proof}
+Let $c\in\{0,1\}$, and let $s\in S_c$ have a coordinate $v=s(z_0)$ in $(0,1)$.
+Let $t=s^c$, and let $d\in\mathbb{R}^{X'}$ be the indicator function of
+$\{z:s(z)=v\}$. Choose $\delta>0$ with $\delta\le v$, $\delta\le1-v$, and
+$\delta\le|t(z)-v|$ whenever $t(z)\ne v$. For $|\sigma|\le\delta$ the
+function $t+\sigma\mathbf{1}_{\{t=v\}}$ lies in $O_P$: it moves the values
+equal to $v$ together, keeps them in $[0,1]$, and keeps them on the same side
+of the other values (Lean \lean{exists\_levelShift\_mem}). It equals $(s+\sigma d)^c$. At $y$ this needs $t(y)=v$
+exactly when $s(x)=v$, which holds for $c=0$; for $c=1$ neither holds, since
+$t(y)=t(x)+1\le1$ forces $t(x)=0$ and $t(y)=1$. So $s\pm\delta d\in S_c$, and
+$s$ is their midpoint with $d\ne0$, so it is not an extreme point of $S_c$
+(\lean{mem\_zeroOneSet\_of\_mem\_extremePoints}).
+Since $S_c$ is compact and convex (Lemma~\ref{lem:slice}), the Krein--Milman
+theorem shows that it is the closure of the convex hull of its extreme points.
+These lie in the finite set $Z$ of points of $S_c$ with coordinates in
+$\{0,1\}$, whose convex hull is compact; so $S_c$ is the convex hull of $Z$.
+If $y\not\le x$, then $Z$ is nonempty for $c=0$ and for $c=1$
+(Lemma~\ref{lem:slice}). So $S_0$ and $S_1$ are polytopes, and so is
+$S_c=(1-c)S_0+cS_1$ for $0<c<1$: if $S_0$ and $S_1$ are the convex hulls of
+$A$ and $B$, it is the convex hull of $(1-c)A+cB$.
+\end{proof}
+
+\begin{lemma}[Lean \lean{interior\_orderSlice\_nonempty}]\label{lem:sliceint}
+If $x\inc y$ and $0<c<1$, then $S_c$ has nonempty interior.
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:slicevol},
+$\mathrm{vol}(S_c)\ge\ext(P)\,(1-c)^{n-1}a_1/(n-1)!>0$, since $a_1>0$
+(Lemma~\ref{lem:seqcond}). A proper affine subspace of $\mathbb{R}^{X'}$ is a
+null set, so the affine hull of $S_c$ is $\mathbb{R}^{X'}$, and a convex set
+with this affine hull has nonempty interior.
+\end{proof}
+
+\begin{lemma}[{\cite[Lemma~6.18]{CP}}; Lean \lean{normalFace\_smul\_add\_smul},
+  \lean{vectorSpan\_smul\_add\_smul}, \lean{stronglyIsomorphic\_smul\_add\_smul},
+  \lean{stronglyIsomorphic\_orderSlice}]\label{lem:sliceiso}
+Let $K,L\subseteq\mathbb{R}^m$ and $a,b>0$. Then
+$F(aK+bL,u)=aF(K,u)+bF(L,u)$ for every $u$, and $aK+bL$ and $a'K+b'L$ are
+strongly isomorphic for all $a',b'>0$. In particular, $S_c$ and $S_{c'}$ are
+strongly isomorphic for $0<c,c'<1$.
+\end{lemma}
+
+\begin{proof}
+A point $ak+bl$ with $k\in K$ and $l\in L$ maximizes $\langle u,\cdot\rangle$
+on $aK+bL$ exactly when $k$ maximizes it on $K$ and $l$ on $L$, since $a,b>0$.
+If $F(K,u)$ or $F(L,u)$ is empty, so are the faces of $aK+bL$ and $a'K+b'L$.
+Otherwise, for nonempty $F$, $G$ and $a,b\ne0$, the span of $(aF+bG)-(aF+bG)$
+is the sum of the spans of $F-F$ and $G-G$ (cf.~\cite[\S4]{vHYZ}), which does
+not depend on $a$ and $b$. The last claim follows, since $S_c=(1-c)S_0+cS_1$
+(Lemma~\ref{lem:slice}).
+\end{proof}
+
+\begin{lemma}[Lean \lean{sum\_subdivCoeff},
+  \lean{mul\_le\_sq\_of\_subdivCoeff}]\label{lem:subdiv}
+Let $W_0,\dots,W_m$ be reals. For each real $\varepsilon$ there are reals
+$V_0(\varepsilon),\dots,V_m(\varepsilon)$, polynomials in $\varepsilon$ with
+$V_i(0)=W_i$, such that
+\[
+  \sum_{i=0}^m\binom mi a^{m-i}b^i\,V_i(\varepsilon)
+  =\sum_{j=0}^m\binom mj\bigl((1-\varepsilon)a+\varepsilon b\bigr)^{m-j}
+  \bigl(\varepsilon a+(1-\varepsilon)b\bigr)^j\,W_j
+\]
+for all reals $a\ne0$ and $b$. If $1\le i\le m-1$ and
+$V_{i-1}(\varepsilon)V_{i+1}(\varepsilon)\le V_i(\varepsilon)^2$ for all
+$0<\varepsilon<1$, then $W_{i-1}W_{i+1}\le W_i^2$.
+\end{lemma}
+
+\begin{proof}
+The polynomial
+$Q_\varepsilon(\tau)=\sum_j\binom mjW_j\bigl((1-\varepsilon)+\varepsilon\tau\bigr)^{m-j}
+\bigl(\varepsilon+(1-\varepsilon)\tau\bigr)^j$ has degree at most $m$ in
+$\tau$, and its coefficients are polynomials in $\varepsilon$; let
+$\binom miV_i(\varepsilon)$ be the coefficient of $\tau^i$ (Lean
+\lean{subdivCoeff}). The right-hand side of the identity is
+$a^mQ_\varepsilon(b/a)$, which is the left-hand side. Since
+$Q_0(\tau)=\sum_j\binom mjW_j\tau^j$, $V_i(0)=W_i$
+(\lean{subdivCoeff\_zero}). The set of $\varepsilon$ with
+$V_{i-1}(\varepsilon)V_{i+1}(\varepsilon)\le V_i(\varepsilon)^2$ is closed
+(\lean{continuous\_subdivCoeff}) and contains $(0,1)$, so it contains~$0$.
+\end{proof}
+
+If the $W_j$ are the coefficients of the volume polynomial of two bodies $K$
+and $L$, the right-hand side is the volume polynomial of
+$(1-\varepsilon)K+\varepsilon L$ and $\varepsilon K+(1-\varepsilon)L$. For
+$K=S_0$ and $L=S_1$ these are $S_\varepsilon$ and $S_{1-\varepsilon}$:
+
+\begin{lemma}[Lean \lean{smul\_orderSlice\_add\_smul}, \lean{slice\_sum\_eq\_bernstein},
+  \lean{volume\_smul\_orderSlice\_add\_smul}]\label{lem:slicecomb}
+Let $x\ne y$, $m=n-1$ and $W_j=\ext(P)\,a_{j+1}/m!$. For $0<c,c'<1$ and
+$a,b>0$, $aS_c+bS_{c'}=(a+b)S_{c''}$ with $c''=(ac+bc')/(a+b)$. For
+$0<\varepsilon<1$ and $a,b>0$, with $V_i(\varepsilon)$ as in
+Lemma~\ref{lem:subdiv},
+\[
+  \mathrm{vol}\bigl(aS_\varepsilon+bS_{1-\varepsilon}\bigr)
+  =\sum_{i=0}^m\binom mi a^{m-i}b^i\,V_i(\varepsilon).
+\]
+\end{lemma}
+
+\begin{proof}
+Since $S_0$ and $S_1$ are convex, $pS_0+qS_0=(p+q)S_0$ and
+$pS_1+qS_1=(p+q)S_1$ for $p,q\ge0$. So, by Lemma~\ref{lem:slice},
+\[
+  aS_c+bS_{c'}=\bigl(a(1-c)+b(1-c')\bigr)S_0+(ac+bc')S_1
+  =(a+b)\bigl((1-c'')S_0+c''S_1\bigr)=(a+b)S_{c''},
+\]
+with $0<c''<1$. By Theorem~\ref{thm:slicevol}, $\binom mj/m!=1/(j!\,(m-j)!)$
+and $a_n=0$,
+$\mathrm{vol}(S_{c''})=\sum_{j=0}^m\binom mj(1-c'')^{m-j}(c'')^jW_j$. Take
+$c=\varepsilon$ and $c'=1-\varepsilon$. Then
+$\mathrm{vol}(aS_\varepsilon+bS_{1-\varepsilon})=(a+b)^m\,\mathrm{vol}(S_{c''})$,
+with $(a+b)(1-c'')=(1-\varepsilon)a+\varepsilon b$ and
+$(a+b)c''=\varepsilon a+(1-\varepsilon)b$, and Lemma~\ref{lem:subdiv} gives
+the claim.
+\end{proof}
+
+\begin{theorem}[{\cite{KS}}; Lean \lean{pairSeq\_mul\_le\_sq}]\label{thm:ksaf}
+Definition~\ref{def:afsi} implies the Kahn--Saks inequality
+(Definition~\ref{def:ks}).
+\end{theorem}
+
+\begin{proof}
+Let $x\inc y$ and $i\ge1$. The inequality for $b$ is the inequality for $a$ for
+the pair $(y,x)$, so it suffices to show $a_ia_{i+2}\le a_{i+1}^2$. If
+$i+2\ge n$, then $a_{i+2}=0$. Otherwise let $m=n-1$, so that $m\ge i+2$, and
+let $W_j$ and $V_j(\varepsilon)$ be as in Lemmas~\ref{lem:slicecomb}
+and~\ref{lem:subdiv}. Let $0<\varepsilon<1$. Since $y\not\le x$, the sets
+$S_\varepsilon$ and $S_{1-\varepsilon}$ are polytopes in $\mathbb{R}^{X'}$
+with nonempty interior, and they are strongly isomorphic
+(Lemmas~\ref{lem:slicepoly}--\ref{lem:sliceiso}). By
+Lemma~\ref{lem:slicecomb}, Definition~\ref{def:afsi} applies to them with
+$V_j=V_j(\varepsilon)$, and gives
+$V_{i-1}(\varepsilon)V_{i+1}(\varepsilon)\le V_i(\varepsilon)^2$, since
+$1\le i\le m-1$. By Lemma~\ref{lem:subdiv}, $W_{i-1}W_{i+1}\le W_i^2$, which
+is $a_ia_{i+2}\le a_{i+1}^2$ multiplied by $(\ext(P)/m!)^2>0$. Lean states
+the theorem as
+\lean{ksLogConcave\_of\_alexandrovFenchelStronglyIsomorphic}.
+\end{proof}
+
+\begin{corollary}[Lean \lean{headline\_of\_alexandrovFenchelStronglyIsomorphic},
+  \lean{headline\_of\_alexandrovFenchel}]\label{cor:af}
+Assume Definition~\ref{def:afsi}, or Definition~\ref{def:af}. Then for $D\ge4$
+every finite non-chain poset of range at most $D$ has
+$\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+Corollary~\ref{cor:ksonly}, Theorem~\ref{thm:ksaf} and Lemma~\ref{lem:afsi}.
+\end{proof}
+
+\begin{remark}\label{rem:gap2}
+As a statement, Definition~\ref{def:afsi} is not weaker than the Kahn--Saks
+inequality, which it implies. What is smaller is what remains unformalized:
+the argument of Kahn and Saks is kernel-checked, and what remains is the
+Alexandrov--Fenchel inequality for two strongly isomorphic polytopes with
+nonempty interior, for given coefficients. In the proof of Chan and
+Pak~\cite[\S6]{CP} this needs the mixed volumes of polytopes and their basic
+properties~\cite[\S6.2]{CP}; the hyperbolicity of the mixed volume matrix of
+simple strongly isomorphic polytopes~\cite[Theorem~6.15]{CP}, proved with the
+combinatorial atlas and the Brunn--Minkowski inequality in the
+plane~\cite[\S6.6]{CP}; and the perturbation that makes strongly isomorphic
+polytopes simple, whose details they omit. They do not prove Minkowski's
+theorem, ``which is elementary and well presented in a number of
+textbooks''~\cite[\S6.1]{CP}. Shenfeld and van
+Handel~\cite[Theorem~5.2]{SvH19} give another proof for simple strongly
+isomorphic polytopes. We know of no proof of the Kahn--Saks inequality that
+avoids the Alexandrov--Fenchel inequality: it ``does not have a combinatorial
+atlas proof''~\cite[\S7.2]{CP}, and ``no other method appears as of yet to be
+able to recover the Kahn-Saks inequality''~\cite[\S1]{vHYZ}.
+Section~\ref{sec:bm} proves the Brunn--Minkowski inequality and the cases $j=1$
+and $j=m-1$ of Definition~\ref{def:afsi}, Section~\ref{sec:mink} proves
+Minkowski's theorem for two polytopes, Section~\ref{sec:hyp} proves the
+algebraic engine of that induction, hyperbolic matrices and the
+local--global principle, and Section~\ref{sec:faces} proves the facts about
+faces, ridges and support vectors on which the induction of~\cite[\S6.2]{CP}
+rests. A formal proof of the other cases of
+Definition~\ref{def:afsi} would give a formal proof of the margin.
+\end{remark}
+
+\section{The Brunn--Minkowski inequality and the first and last indices}\label{sec:bm}
+
+This section proves the inequalities of Definition~\ref{def:afsi} for $j=1$
+and $j=m-1$, for any two convex bodies with nonempty interior. They are cases
+of Minkowski's quadratic inequality~\cite[\S14]{SvH}, and they follow from the
+Brunn--Minkowski inequality, as Chan and Pak derive the case $m=2$ in their
+proof of Lemma~6.17~\cite[\S6.5]{CP}. The Brunn--Minkowski inequality is proved
+here by Ball's proof~\cite[Lecture~5]{Ball}: the one-dimensional
+Brunn--Minkowski and Pr\'ekopa--Leindler inequalities, then induction on the
+dimension. So Definition~\ref{def:afsi} reduces to its inequalities for
+$2\le j\le m-2$, of which there are none when $m\le3$. Shenfeld and van Handel
+write that the cases $n=2,3$ of the Alexandrov--Fenchel inequality ``can be
+derived from the Brunn-Minkowski inequality, as was already shown by Minkowski
+himself [\dots]. However, this approach only yields special cases of
+Theorem~1.1 in higher dimension''~\cite[\S1]{SvH19}; their Theorem~1.1 is the
+Alexandrov--Fenchel inequality. Below, $\mathrm{vol}^*$ is Lebesgue outer
+measure, and integrals of functions with values in $[0,\infty]$ are Lebesgue
+integrals.
+
+\begin{lemma}[{\cite[proof of Theorem~5.4]{Ball}}; Lean
+  \lean{brunnMinkowski\_line}]\label{lem:bm1}
+Let $S,T\subseteq\mathbb{R}$ be nonempty and measurable, let
+$0\le\theta\le1$, and let $U$ contain $(1-\theta)x+\theta y$ for all $x\in S$
+and $y\in T$. Then
+$\mathrm{vol}^*(U)\ge(1-\theta)\,\mathrm{vol}(S)+\theta\,\mathrm{vol}(T)$.
+\end{lemma}
+
+\begin{proof}
+Let $S$ and $T$ first be compact, with $p=\max S$ and $q=\min T$. The sets
+$X=(1-\theta)S+\theta q$ and $Y=(1-\theta)p+\theta T$ lie in $U$. Every point
+of $X$ is at most $(1-\theta)p+\theta q$ and every point of $Y$ is at least
+this number, so $X\cap Y$ has at most one point, and
+$\mathrm{vol}^*(U)\ge\mathrm{vol}(X)+\mathrm{vol}(Y)
+=(1-\theta)\,\mathrm{vol}(S)+\theta\,\mathrm{vol}(T)$ (Lean
+\lean{brunnMinkowski\_line\_of\_isCompact}). In general, $\mathrm{vol}(S)$ and
+$\mathrm{vol}(T)$ are the suprema of the volumes of their compact subsets, which
+may be taken nonempty by adding a point, and the compact case applies to each
+pair of such subsets.
+\end{proof}
+
+\begin{lemma}[{\cite[Theorem~5.4]{Ball}} for $n=1$; Lean
+  \lean{prekopaLeindler\_line}]\label{lem:pl1}
+Let $f,g,h:\mathbb{R}\to[0,\infty]$ be measurable, with $f$ and $g$ bounded, and
+let $0<\theta<1$. If $h((1-\theta)x+\theta y)\ge f(x)^{1-\theta}g(y)^\theta$
+for all $x,y\in\mathbb{R}$, then
+\[
+  \int h\ \ge\ \Bigl(\int f\Bigr)^{1-\theta}\Bigl(\int g\Bigr)^{\theta}.
+\]
+\end{lemma}
+
+\begin{proof}
+This is Ball's proof. If $\sup f=0$ or $\sup g=0$, the right-hand side is $0$.
+Otherwise, dividing $f$, $g$ and $h$ by $\sup f$, $\sup g$ and
+$(\sup f)^{1-\theta}(\sup g)^\theta$, we may assume that $\sup f=\sup g=1$.
+Then $\int h\ge(1-\theta)\int f+\theta\int g$ (Lean
+\lean{prekopaLeindler\_line\_normalized}), and the inequality of the weighted
+arithmetic and geometric means gives the claim. To see this, let $0<t<1$. The
+sets $\{f>t\}$ and $\{g>t\}$ are nonempty, and if $f(x)>t$ and $g(y)>t$, then
+$h((1-\theta)x+\theta y)>t$. So, by Lemma~\ref{lem:bm1},
+\[
+  \mathrm{vol}\{h>t\}\ge(1-\theta)\,\mathrm{vol}\{f>t\}+\theta\,\mathrm{vol}\{g>t\}.
+\]
+For $t\ge1$ the sets $\{f>t\}$ and $\{g>t\}$ are empty. Integrating over
+$t>0$ with the layer-cake formula
+$\int f=\int_0^\infty\mathrm{vol}\{f>t\}\,dt$, for $f$, $g$ and $\min(h,1)$,
+gives $\int h\ge\int\min(h,1)\ge(1-\theta)\int f+\theta\int g$.
+\end{proof}
+
+\begin{theorem}[Brunn--Minkowski {\cite[Theorem~5.2, (5.1)]{Ball}}; Lean
+  \lean{brunnMinkowski}]\label{thm:bm}
+Let $A,B\subseteq\mathbb{R}^m$ be compact and $0<\theta<1$.
+\begin{enumerate}
+\item[(a)] If $C$ is measurable and contains $(1-\theta)A+\theta B$, then
+  $\mathrm{vol}(C)\ge\mathrm{vol}(A)^{1-\theta}\,\mathrm{vol}(B)^\theta$.
+\item[(b)] If $m\ge1$ and $A$ and $B$ are nonempty, then
+  \[
+    \mathrm{vol}\bigl((1-\theta)A+\theta B\bigr)^{1/m}\ge
+    (1-\theta)\,\mathrm{vol}(A)^{1/m}+\theta\,\mathrm{vol}(B)^{1/m}
+  \]
+  and $\mathrm{vol}(A+B)^{1/m}\ge\mathrm{vol}(A)^{1/m}+\mathrm{vol}(B)^{1/m}$.
+  In particular, $\sqrt{\mathrm{area}(A+B)}\ge\sqrt{\mathrm{area}(A)}
+  +\sqrt{\mathrm{area}(B)}$ for nonempty compact $A,B\subseteq\mathbb{R}^2$,
+  among them all convex polygons~\cite[Theorem~6.16]{CP}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) is (5.1) of~\cite{Ball} (Lean \lean{brunnMinkowski\_mul}), proved as there
+by induction on $m$. In $\mathbb{R}^0$, a single point of volume $1$, the
+right-hand side is $0$ if $A$ or $B$ is empty, and otherwise $C$ is the whole
+space. For the inductive step write the points of $\mathbb{R}^{m+1}$ as
+$(r,x)$ with $r\in\mathbb{R}$ and $x\in\mathbb{R}^m$, and let
+$A_r=\{x:(r,x)\in A\}$, and similarly $B_r$ and $C_r$. If $s=(1-\theta)r+\theta t$,
+then $C_s$ contains $(1-\theta)A_r+\theta B_t$; the slices $A_r$ and $B_t$
+are compact and $C_s$ is measurable, so
+$\mathrm{vol}(C_s)\ge\mathrm{vol}(A_r)^{1-\theta}\mathrm{vol}(B_t)^\theta$ by
+induction. The functions $f(r)=\mathrm{vol}(A_r)$, $g(t)=\mathrm{vol}(B_t)$ and
+$h(s)=\mathrm{vol}(C_s)$ are measurable, and $f$ and $g$ are bounded, since the
+slices of $A$ lie in the compact projection of $A$ to $\mathbb{R}^m$, and
+similarly for $B$. By Lemma~\ref{lem:pl1} and Fubini's theorem,
+$\mathrm{vol}(C)=\int h\ge(\int f)^{1-\theta}(\int g)^\theta
+=\mathrm{vol}(A)^{1-\theta}\mathrm{vol}(B)^\theta$.
+
+(b) If $\mathrm{vol}(A)=0$, take $a\in A$: the set $(1-\theta)A+\theta B$
+contains $(1-\theta)a+\theta B$, a translate of $\theta B$, of volume
+$\theta^m\mathrm{vol}(B)$, and the first inequality follows; similarly if
+$\mathrm{vol}(B)=0$. Otherwise let $\alpha=\mathrm{vol}(A)^{1/m}$ and
+$\beta=\mathrm{vol}(B)^{1/m}$, which are positive and finite,
+$\kappa=(1-\theta)\alpha+\theta\beta$ and $\mu=\theta\beta/\kappa\in(0,1)$.
+Then $(1-\theta)A+\theta B=\kappa\bigl((1-\mu)\alpha^{-1}A+\mu\beta^{-1}B\bigr)$,
+and (a), applied to $\alpha^{-1}A$ and $\beta^{-1}B$, which have volume $1$,
+gives $\mathrm{vol}((1-\theta)A+\theta B)\ge\kappa^m$. The second inequality
+is the first for $\theta=1/2$, since $A+B=2(\frac12A+\frac12B)$ (Lean
+\lean{brunnMinkowski\_add}), and the third is the second for $m=2$ (Lean
+\lean{brunnMinkowski\_plane}).
+\end{proof}
+
+\begin{lemma}[Lean \lean{binomPoly\_mul\_le\_sq}]\label{lem:quadpoly}
+Let $m\ge2$, and let $V_0,\dots,V_m$ be reals such that
+$P(t)=\sum_{j=0}^m\binom mjt^jV_j$ is positive for $t>0$ and $P^{1/m}$ is
+concave on $(0,\infty)$. Then $V_0V_2\le V_1^2$.
+\end{lemma}
+
+\begin{proof}
+We use one observation (Lean \lean{nonneg\_of\_binomPoly\_nonneg}): if
+$k\le m$, $W_j=0$ for $j<k$, and $\sum_j\binom mjt^jW_j\ge0$ for
+$0<t<\varepsilon$, then $W_k\ge0$, since dividing by $t^k$ and letting
+$t\to0^+$ gives $\binom mkW_k\ge0$.
+
+Letting $t\to0^+$ gives $V_0=P(0)\ge0$. If $V_0=0$, there is nothing to prove.
+Otherwise let $\alpha=V_0^{1/m}>0$ and $\varphi=P^{1/m}$, which is continuous on
+$[0,\infty)$ with $\varphi(0)=\alpha$. For $0<s<t<u$ concavity gives
+$\varphi(t)\ge\frac{u-t}{u-s}\varphi(s)+\frac{t-s}{u-s}\varphi(u)$, and letting
+$s\to0^+$,
+\[
+  \varphi(t)\ge(1-t/u)\,\alpha+(t/u)\,\varphi(u)\qquad(0<t<u).
+\]
+Fix $u>0$ and let $c=(\varphi(u)-\alpha)/u$. For $0<t<u$ this says that
+$0<\alpha+ct\le\varphi(t)$, so $(\alpha+ct)^m\le P(t)$. The coefficients of
+$P(t)-(\alpha+ct)^m=\sum_j\binom mjt^j(V_j-\alpha^{m-j}c^j)$ vanish at $j=0$,
+so the observation with $k=1$ gives $V_1\ge\alpha^{m-1}c$, that is,
+$c\le\gamma:=V_1/\alpha^{m-1}$. Hence $\varphi(u)=\alpha+cu\le\alpha+\gamma u$
+and $P(u)\le(\alpha+\gamma u)^m$, for every $u>0$. The coefficients of
+$(\alpha+\gamma u)^m-P(u)=\sum_j\binom mju^j(\alpha^{m-j}\gamma^j-V_j)$ vanish
+at $j=0$ and $j=1$, so the observation with $k=2$ gives
+$V_2\le\alpha^{m-2}\gamma^2$. Multiplying by $V_0=\alpha^m$ gives
+$V_0V_2\le\alpha^{2m-2}\gamma^2=V_1^2$.
+\end{proof}
+
+\begin{theorem}[Minkowski's quadratic inequality; Lean
+  \lean{minkowskiQuadratic}]\label{thm:mq}
+Let $m\ge2$, let $K,L\subseteq\mathbb{R}^m$ be convex bodies, and let
+$V_0,\dots,V_m$ be reals such that
+$\mathrm{vol}(aK+bL)=\sum_{j=0}^m\binom mja^{m-j}b^jV_j$ for all $a,b>0$.
+If $K$ has nonempty interior, then $V_0V_2\le V_1^2$. If $L$ has nonempty
+interior, then $V_{m-2}V_m\le V_{m-1}^2$. So if both have nonempty interior
+and $m\le3$, then $V_{j-1}V_{j+1}\le V_j^2$ for $1\le j\le m-1$.
+\end{theorem}
+
+With $V_j=V(K[m-j],L[j])$ as in Section~\ref{sec:af}, the first inequality is
+$V(K,L,K[m-2])^2\ge V(K,K,K[m-2])\,V(L,L,K[m-2])$, the case $M=K$ of
+Minkowski's quadratic inequality $V(K,L,M[m-2])^2\ge
+V(K,K,M[m-2])\,V(L,L,M[m-2])$, and the second is the case $M=L$. For $m=2$
+the first is~\cite[(6.15)]{CP}, which Chan and Pak obtain by subtracting
+$\bigl(\sqrt{\mathrm{area}(\lambda A)}+\sqrt{\mathrm{area}(\mu B)}\bigr)^2$
+from $\mathrm{area}(\lambda A+\mu B)$ and applying their Theorem~6.16. For
+every $m\ge2$, the proof below replaces this subtraction by a comparison of
+low-order coefficients. As in Section~\ref{sec:af}, Lean states the
+identity as $\mathrm{vol}(aK+bL)=\max\bigl(0,\sum_j\binom mja^{m-j}b^jV_j\bigr)$,
+which the identity displayed implies.
+
+\begin{proof}
+Let $K$ have nonempty interior, and let $P(t)=\sum_j\binom mjt^jV_j$, so that
+$\mathrm{vol}(K+tL)=P(t)$ for $t>0$. Then $P(t)>0$, since $K+tL$ contains a
+translate of $K$ (Lean \lean{volume\_smul\_add\_smul\_pos}). For $s,u>0$ and
+$0<\theta<1$, the convexity of $K$ and $L$ gives
+\[
+  (1-\theta)(K+sL)+\theta(K+uL)=K+\bigl((1-\theta)s+\theta u\bigr)L,
+\]
+and $K+sL$ and $K+uL$ are nonempty and compact. So, by
+Theorem~\ref{thm:bm}(b), $P^{1/m}$ is concave on $(0,\infty)$, and
+Lemma~\ref{lem:quadpoly} gives $V_0V_2\le V_1^2$. If $L$ has nonempty interior,
+apply this to $L$, $K$ and the reals $V_m,\dots,V_0$, since
+$\mathrm{vol}(aL+bK)=\sum_j\binom mja^{m-j}b^jV_{m-j}$ (Lean
+\lean{minkowskiQuadratic\_symm}). If $m\le3$, every $j$ with $1\le j\le m-1$ is
+$1$ or $m-1$ (Lean \lean{mul\_le\_sq\_of\_first\_or\_last},
+\lean{mul\_le\_sq\_of\_le\_three}).
+\end{proof}
+
+\begin{definition}[Lean
+  \lean{AlexandrovFenchelStronglyIsomorphicInner}]\label{def:afsiinner}
+Definition~\ref{def:afsi} for the indices $2\le j\le m-2$: let $m\ge1$, and
+let $K,L\subseteq\mathbb{R}^m$ be strongly isomorphic polytopes with nonempty
+interior. If $V_0,\dots,V_m$ are reals such that
+$\mathrm{vol}(aK+bL)=\sum_{j=0}^m\binom mja^{m-j}b^jV_j$ for all $a,b>0$,
+then $V_{j-1}V_{j+1}\le V_j^2$ for $2\le j\le m-2$.
+\end{definition}
+
+\begin{corollary}[Lean
+  \lean{headline\_of\_alexandrovFenchelStronglyIsomorphicInner}]\label{cor:afinner}
+Definitions~\ref{def:afsi} and~\ref{def:afsiinner} are equivalent. So, if
+Definition~\ref{def:afsiinner} holds, then for $D\ge4$ every finite non-chain
+poset of range at most $D$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+Definition~\ref{def:afsi} contains Definition~\ref{def:afsiinner}. Conversely, polytopes are
+convex bodies, and Theorem~\ref{thm:mq} gives the indices $j=1$ and $j=m-1$
+(Lean \lean{alexandrovFenchelStronglyIsomorphic\_of\_inner}). The margin then
+follows from Corollary~\ref{cor:af}.
+\end{proof}
+
+\begin{remark}\label{rem:gap3}
+Definition~\ref{def:afsiinner} asserts strictly less than
+Definition~\ref{def:afsi}: it consists of some of its inequalities, and it
+asserts nothing when $m\le3$, while for $m=2,3$ Definition~\ref{def:afsi}
+asserts that $V_0V_2\le V_1^2$ and $V_{m-2}V_m\le V_{m-1}^2$. Both are classical theorems,
+so this compares what they assert, not whether one could fail while the other
+holds. For $m\ge4$, Definition~\ref{def:afsiinner} asks for
+\[
+  V(K[m-j],L[j])^2\ge V(K[m-j+1],L[j-1])\,V(K[m-j-1],L[j+1])
+  \qquad(2\le j\le m-2),
+\]
+the Alexandrov--Fenchel inequality with $A=K$, $B=L$, and as the remaining
+$m-2$ bodies $m-j-1\ge1$ copies of $K$ and $j-1\ge1$ copies of $L$. The argument of
+this section does not reach these inequalities. In the proof of Chan and
+Pak~\cite[\S6.5]{CP} they come from the induction on the dimension in
+Theorem~6.15, through the hyperbolicity of the mixed volume matrices of simple
+strongly isomorphic polytopes, starting from Lemma~6.17. That needs the mixed
+volumes of polytopes and the steps listed in Remark~\ref{rem:gap2}, other than
+the Brunn--Minkowski inequality, which Theorem~\ref{thm:bm} proves.
+Section~\ref{sec:mink} provides the mixed volumes of two polytopes, which
+turns Definition~\ref{def:afsiinner} into an equivalent statement about them
+(Remark~\ref{rem:gap4}).
+\end{remark}
+
+\section{Minkowski's theorem for two polytopes}\label{sec:mink}
+
+This section proves Minkowski's theorem~\cite[Theorem~6.1]{CP} for two
+polytopes: for polytopes $K$ and $L$, $\mathrm{vol}(aK+bL)$ is a binomial form
+in $a,b>0$ with nonnegative coefficients (Theorem~\ref{thm:mink}). By
+Lemma~\ref{lem:bern} the coefficients are determined by the volumes, so they
+are the mixed volumes $V(K[m-j],L[j])$ of Section~\ref{sec:af}, and
+Definition~\ref{def:afsiinner} becomes the Alexandrov--Fenchel inequality for
+these mixed volumes (Definition~\ref{def:afmv}, Corollary~\ref{cor:afmv}). Chan and Pak do not prove Minkowski's theorem,
+``which is elementary and well presented in a number of textbooks, such as
+[Ale50, \S8.3], [BuZ88, \S19.1], [Sch14, \S5.1], and most recently in [HG20,
+\S3.3]''~\cite[\S6.1]{CP}; we did not consult these. The proof below is an
+induction on the dimension. It uses the decomposition by which Chan and Pak
+prove their Lemma~6.7, which expresses the volume of a polytope through its
+facets: ``we may assume that the origin 0 is contained in the interior of P.
+Then P is the union of the pyramids $\mathrm{conv}(F\langle i\rangle\cup\{0\})$,
+$1\le i\le d$, which have disjoint interiors''~\cite[\S6.2]{CP}. Below, the
+pyramids are taken over all the faces $F(P,u)$, $u\ne0$, which avoids
+identifying the facets.
+
+For $F\subseteq\mathbb{R}^m$, the \emph{pyramid} over $F$ is
+$\mathrm{pyr}(F)=\{tx:0\le t\le1,\ x\in F\}$ (Lean \lean{pyramid}), which is
+$\mathrm{conv}(F\cup\{0\})$ if $F$ is convex and nonempty. For $1\le j\le m$, the map
+$\pi_j:\mathbb{R}^m\to\mathbb{R}^{m-1}$ deletes the coordinate~$j$.
+
+\begin{lemma}[Lean \lean{normalFace\_convexHull},
+  \lean{normalFace\_eq\_of\_normalFace\_smul\_add\_smul\_eq}]\label{lem:faces}
+\textup{(1)} If $A\subseteq\mathbb{R}^m$ is finite, then
+$F(\mathrm{conv}(A),u)=\mathrm{conv}(F(A,u))$ for every $u$. So the faces of a
+polytope are polytopes, and a polytope has finitely many faces.
+\textup{(2)} Let $K,L\subseteq\mathbb{R}^m$ be nonempty and compact, and let
+$a,b>0$. If $F(aK+bL,u)=F(aK+bL,v)$, then $F(K,u)=F(K,v)$ and
+$F(L,u)=F(L,v)$.
+\end{lemma}
+
+\begin{proof}
+(1) Let $A$ be nonempty, and let $M$ be the largest value of
+$\langle u,\cdot\rangle$ on $A$. On $\mathrm{conv}(A)$, $\langle u,\cdot\rangle$
+is at most $M$; it is $M$ on $\mathrm{conv}(F(A,u))$, and less than $M$ on the
+convex hull of $A\setminus F(A,u)$. If the latter set is nonempty, a point of
+$\mathrm{conv}(A)$ is $sy+tz$ with $y\in\mathrm{conv}(F(A,u))$, $z$ in the
+convex hull of $A\setminus F(A,u)$, $s,t\ge0$ and $s+t=1$, and
+$\langle u,sy+tz\rangle=M$ forces $t=0$. So the faces of $\mathrm{conv}(A)$ are
+convex hulls of nonempty subsets of~$A$ (Lean \lean{isPolytope\_normalFace},
+\lean{finite\_range\_normalFace}). (2) By Lemma~\ref{lem:sliceiso},
+$F(aK+bL,u)=aF(K,u)+bF(L,u)$, and these faces are nonempty. If $x\in F(K,u)$
+and $y\in F(L,u)$, then $ax+by\in F(aK+bL,v)$. Comparing
+$\langle v,ax+by\rangle$ with $\langle v,ax'+by\rangle$ for $x'\in K$ gives
+$x\in F(K,v)$, and similarly $y\in F(L,v)$. Exchanging $u$ and $v$ gives the
+reverse inclusions.
+\end{proof}
+
+\begin{lemma}[Lean \lean{volume\_eq\_sum\_volume\_pyramid}]\label{lem:pyrdecomp}
+Let $P\subseteq\mathbb{R}^m$, $m\ge1$, be compact and convex with $0$ in its
+interior, and let $U$ be a finite set of nonzero vectors such that every face
+$F(P,v)$, $v\ne0$, is $F(P,u)$ for exactly one $u\in U$. Then
+$\mathrm{vol}(P)=\sum_{u\in U}\mathrm{vol}(\mathrm{pyr}(F(P,u)))$.
+\end{lemma}
+
+\begin{proof}
+The pyramids are compact, and they lie in $P$ because $P$ is convex and
+contains~$0$. Every $x\in P$ lies in one of them. This is clear for $x=0$. For
+$x\ne0$, let $g\in(0,1]$ be the gauge of $x$ with respect to~$P$, so that
+$y=x/g$ lies on the boundary of~$P$. A linear form that separates $y$ from the
+interior of $P$ is $\langle u,\cdot\rangle$ with $u\ne0$ and $y\in F(P,u)$, and
+$x=gy$ (Lean \lean{exists\_mem\_pyramid\_normalFace}). It remains to show that two pyramids over different faces
+$F(P,u)\ne F(P,v)$ meet in a null set. As $0$ is an interior point, the
+numbers $\alpha=h_P(u)$ and $\beta=h_P(v)$ are positive (Lean
+\lean{dotProduct\_pos\_of\_mem\_normalFace}). Let $x=sf=s'g$ with
+$f\in F(P,u)$, $g\in F(P,v)$ and $s,s'\in[0,1]$. Then
+$s\alpha=\langle u,x\rangle=s'\langle u,g\rangle\le s'\alpha$ and
+$s'\beta=\langle v,x\rangle=s\langle v,f\rangle\le s\beta$, so $s=s'$, and
+$\langle\beta u-\alpha v,x\rangle=0$. This hyperplane is proper, because
+$\beta u=\alpha v$ would give $F(P,u)=F(P,v)$ (Lean
+\lean{aedisjoint\_pyramid\_normalFace}).
+\end{proof}
+
+\begin{lemma}[Lean \lean{volume\_pyramid}, \lean{pyramidConst\_pos}]\label{lem:pyrvol}
+Let $u\in\mathbb{R}^m$, $m\ge1$, with $u_j\ne0$, let $c>0$, and let
+$F\subseteq\mathbb{R}^m$ be compact with $\langle u,x\rangle=c$ for all $x\in F$.
+Let $T(x)=(\langle u,x\rangle,\pi_j(x))$. Then
+$\mathrm{vol}(\mathrm{pyr}(F))=\kappa\,c\,\mathrm{vol}_{m-1}(\pi_j(F))$, where
+$\kappa=1/(m\,|\det T|)>0$.
+\end{lemma}
+
+\begin{proof}
+The linear map $T$ is injective because $u_j\ne0$. For $f\in F$ and
+$0\le t\le1$, $T(tf)=(tc,t\,\pi_j(f))$. So the slice of
+$T(\mathrm{pyr}(F))$ at height $s$ is $(s/c)\,\pi_j(F)$ for $0\le s\le c$, and
+it is empty for other $s$. By Cavalieri's principle (Lean
+\lean{volume\_eq\_lintegral\_volume\_slice}),
+\[
+  \mathrm{vol}\bigl(T(\mathrm{pyr}(F))\bigr)
+  =\int_0^c\Bigl(\frac sc\Bigr)^{m-1}ds\;\mathrm{vol}_{m-1}(\pi_j(F))
+  =\frac cm\,\mathrm{vol}_{m-1}(\pi_j(F)),
+\]
+and $\mathrm{vol}(T(X))=|\det T|\,\mathrm{vol}(X)$.
+\end{proof}
+
+\begin{lemma}[Lean \lean{IsPolytope.exists\_smul\_sub\_smul\_mem},
+  \lean{zero\_mem\_interior\_of\_neg\_smul\_mem}]\label{lem:center}
+\leavevmode
+\begin{enumerate}
+\item Every polytope $K$ contains a point $p$ such that, for some $c>0$,
+  $(1+c)p-cx\in K$ for all $x\in K$.
+\item If $P$ is convex with nonempty interior and $-cP\subseteq P$ for some
+  $c>0$, then $0$ is an interior point of~$P$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $K=\mathrm{conv}(A)$ with $A$ finite and $|A|=N\ge1$, let $p$ be the
+centroid of $A$, and let $c=1/N$. For $x\in A$, $(1+c)p-cx$ is the convex
+combination of the points of $A$ with weight $1/N^2$ at $x$ and $(N+1)/N^2$ at
+the others, and $x\mapsto(1+c)p-cx$ is affine. (2) Let $z$ be an interior point of~$P$. Then
+$0=\frac{c}{1+c}\,z+\frac{1}{1+c}\,(-cz)$ with $-cz\in P$, and a convex
+combination of points of $P$ with positive weight on an interior point is an
+interior point.
+\end{proof}
+
+\begin{theorem}[Minkowski's theorem for two polytopes {\cite[Theorem~6.1]{CP}},
+  $r=2$; Lean \lean{minkowski\_volume\_smul\_add\_smul}]\label{thm:mink}
+For all polytopes $K,L\subseteq\mathbb{R}^m$, $m\ge0$, there are reals
+$V_0,\dots,V_m\ge0$ such that
+\[
+  \mathrm{vol}(aK+bL)=\sum_{j=0}^{m}\binom{m}{j}a^{m-j}b^{j}\,V_j
+  \qquad\text{for all }a,b>0.
+\]
+\end{theorem}
+
+\begin{proof}
+By induction on $m$. For $m=0$, $\mathbb{R}^0$ is a point, $aK+bL$ is
+nonempty, and $V_0=1$. Let $m\ge1$. Translations change neither the volumes
+nor the expansion, since $a(K-p)+b(L-q)=aK+bL-(ap+bq)$ (Lean
+\lean{smul\_add\_singleton\_add\_smul\_add\_singleton},
+\lean{volume\_add\_singleton}). By Lemma~\ref{lem:center}(1), and since
+$-cK\subseteq K$ implies $-c'K\subseteq K$ for $0\le c'\le c$ when $K$ is
+convex and contains $0$ (Lean \lean{neg\_smul\_mem\_of\_le}), we may
+therefore assume that $0\in K$,
+$0\in L$, $-cK\subseteq K$ and $-cL\subseteq L$ for some $c>0$. If $K\cup L$
+lies in a proper subspace, then so does $aK+bL$, which therefore has volume
+$0$, and $V=0$ works. Otherwise, for $a,b>0$, $P=aK+bL$ contains $0$, $aK$ and
+$bL$, so it spans $\mathbb{R}^m$ and has nonempty interior (Lean
+\lean{interior\_nonempty\_of\_span\_eq\_top}); and $-cP\subseteq P$, so $0$ is
+an interior point of $P$ by Lemma~\ref{lem:center}(2).
+
+By Lemma~\ref{lem:sliceiso}, $F(P,u)=aF(K,u)+bF(L,u)$. By
+Lemma~\ref{lem:faces}, the pairs $(F(K,u),F(L,u))$ with $u\ne0$ are finitely
+many, and the face $F(P,u)$ determines the pair. Choosing one $u\ne0$ for
+each pair gives a finite set $U$ as in Lemma~\ref{lem:pyrdecomp}, independent
+of $a$ and $b$. For $u\in U$ choose $j$ with $u_j\ne0$, and let
+$\alpha_u=h_K(u)$ and $\beta_u=h_L(u)$, which are nonnegative because $0\in K$
+and $0\in L$. Then $\langle u,\cdot\rangle=a\alpha_u+b\beta_u$ on $F(P,u)$,
+and this number is positive because $0$ is an interior point of~$P$. By
+Lemmas~\ref{lem:pyrdecomp} and~\ref{lem:pyrvol},
+\[
+  \mathrm{vol}(P)=\sum_{u\in U}\kappa_u\,(a\alpha_u+b\beta_u)\,
+  \mathrm{vol}_{m-1}\bigl(a\,\pi_j(F(K,u))+b\,\pi_j(F(L,u))\bigr)
+\]
+with $\kappa_u>0$. The sets $\pi_j(F(K,u))$ and $\pi_j(F(L,u))$ are
+polytopes, so by induction the last volume is
+$\sum_{i=0}^{m-1}\binom{m-1}{i}a^{m-1-i}b^iW_{u,i}$ with $W_{u,i}\ge0$.
+Finally, for reals $\alpha$, $\beta$ and $W_0,\dots,W_{m-1}$,
+\[
+  (a\alpha+b\beta)\sum_{i=0}^{m-1}\binom{m-1}{i}a^{m-1-i}b^{i}W_i
+  =\sum_{j=0}^{m}\binom{m}{j}a^{m-j}b^{j}\,
+  \frac{(m-j)\,\alpha W_j+j\,\beta W_{j-1}}{m},
+\]
+where the terms with $W_m$ and $W_{-1}$ have coefficient $0$, by
+$\binom mj(m-j)=m\binom{m-1}j$ and $\binom mj\,j=m\binom{m-1}{j-1}$ (Lean
+\lean{mul\_binomForm}). So
+$V_j=\sum_{u\in U}\kappa_u\bigl((m-j)\,\alpha_uW_{u,j}+j\,\beta_uW_{u,j-1}\bigr)/m\ge0$
+works (Lean \lean{minkowski\_succ\_of\_centered}).
+\end{proof}
+
+\begin{definition}[Lean \lean{mixedVolume}]\label{def:mv}
+For polytopes $K,L\subseteq\mathbb{R}^m$ and $j\le m$, let $V(K[m-j],L[j])$ be
+the coefficient $V_j$ of Theorem~\ref{thm:mink}, for one choice of the $V_j$.
+\end{definition}
+
+As in Definitions~\ref{def:af} and~\ref{def:afsi}, Lean states the identity of
+Theorem~\ref{thm:mink} as
+$\mathrm{vol}(aK+bL)=\max\bigl(0,\sum_j\binom mja^{m-j}b^jV_j\bigr)$; since
+the $V_j$ are nonnegative, this is the identity displayed. For the
+coefficients of Definition~\ref{def:mv} it is the theorem
+\lean{volume\_smul\_add\_smul\_eq\_mixedVolume}. By Lemma~\ref{lem:bern}
+with $a=1-c$ and $b=c$, the identity determines the $V_j$ among nonnegative
+reals (Lean \lean{mixedVolume\_unique}), and among all reals when $K$ has
+nonempty interior, since the volumes are then positive
+(\lean{mixedVolume\_unique\_of\_interior}). So the choice does not matter,
+and these are the mixed volumes of~\cite[Theorem~6.1]{CP}
+(Section~\ref{sec:af}). Since $\mathrm{vol}(aK+bK)=(a+b)^m\,\mathrm{vol}(K)$
+for convex $K$, $V(K[m-j],K[j])=\mathrm{vol}(K)$ for every polytope $K$ and
+every $j\le m$ (Lean \lean{mixedVolume\_self}), as Chan and Pak note: ``$V(K,\dots,K)=\mathrm{Vol}_n(K)$
+for every convex body $K\subset\mathbb{R}^n$''~\cite[\S6.1]{CP}.
+
+\begin{lemma}[Translation invariance; Lean \lean{mixedVolume\_add\_singleton}]
+\label{lem:mvtrans}
+For polytopes $K,L\subseteq\mathbb{R}^m$, all $p,q\in\mathbb{R}^m$ and $j\le m$,
+\[
+  V((K+\{p\})[m-j],(L+\{q\})[j])=V(K[m-j],L[j]).
+\]
+\end{lemma}
+
+\begin{proof}
+The expansion for the translated polytopes is the expansion for $K,L$, since
+\[
+  a(K+\{p\})+b(L+\{q\})=(aK+bL)+\{ap+bq\}
+\]
+and translation preserves volume (Lean
+\lean{smul\_add\_singleton\_add\_smul\_add\_singleton},
+\lean{volume\_add\_singleton}). Uniqueness of the nonnegative coefficients
+identifies the two expansions. This is the translation invariance asserted
+in~\cite[\S6.1]{CP}.
+\end{proof}
+
+\begin{lemma}[Symmetry; Lean \lean{mixedVolume\_symm}]\label{lem:mvsymm}
+For polytopes $K,L\subseteq\mathbb{R}^m$ and $j\le m$,
+$V(K[m-j],L[j])=V(L[j],K[m-j])$.
+\end{lemma}
+
+\begin{proof}
+Exchanging $a$ and $b$ in Theorem~\ref{thm:mink} and reversing the sum shows
+that $W_j=V(K[m-j],L[j])$ satisfies the volume expansion for $L,K$. These
+coefficients are nonnegative, so they are the mixed volumes of $L,K$ by the
+uniqueness just proved. This is the symmetry asserted in~\cite[\S6.1]{CP}.
+\end{proof}
+
+\begin{definition}[Lean \lean{AlexandrovFenchelMixedVolumeInner}]\label{def:afmv}
+For every $m\ge1$ and all strongly isomorphic polytopes
+$K,L\subseteq\mathbb{R}^m$ with nonempty interior,
+\[
+  V(K[m-j+1],L[j-1])\,V(K[m-j-1],L[j+1])\le V(K[m-j],L[j])^2
+  \qquad(2\le j\le m-2).
+\]
+\end{definition}
+
+This is the Alexandrov--Fenchel inequality~\cite[Theorem~6.2]{CP} with $A=K$,
+$B=L$, and as the remaining $m-2$ bodies $m-j-1$ copies of $K$ and $j-1$
+copies of $L$, for the mixed volumes of Definition~\ref{def:mv}.
+
+\begin{definition}[Lean \lean{AlexandrovFenchelMixedVolumeInnerLower}]\label{def:afmvlower}
+For every $m\ge1$ and all strongly isomorphic polytopes
+$K,L\subseteq\mathbb{R}^m$ with nonempty interior, the inequality of
+Definition~\ref{def:afmv} holds for $2\le j$ with $2j\le m$.
+\end{definition}
+
+\begin{definition}[Lean \lean{AlexandrovFenchelMixedVolumeInnerLowerCentered}]
+\label{def:afmvlower centered}
+For every $m\ge1$ and all strongly isomorphic polytopes
+$K,L\subseteq\mathbb{R}^m$ with $0\in\operatorname{int}K$ and
+$0\in\operatorname{int}L$, the inequality of Definition~\ref{def:afmv} holds
+for $2\le j$ with $2j\le m$.
+\end{definition}
+
+\begin{corollary}[Centered lower-half form]\label{cor:afmv}
+All four Definitions~\ref{def:afsiinner}, \ref{def:afmv},
+\ref{def:afmvlower} and~\ref{def:afmvlower centered} are equivalent. Moreover,
+if Definition~\ref{def:afmvlower centered} holds, then every finite non-chain
+poset of range at most $D\ge4$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:mink}, the mixed volumes satisfy the hypothesis of
+Definition~\ref{def:afsiinner} (Lean
+\lean{volume\_smul\_add\_smul\_eq\_mixedVolume}), so
+Definition~\ref{def:afsiinner} implies Definition~\ref{def:afmv}. Conversely,
+if reals $V_0,\dots,V_m$ satisfy that hypothesis, then
+$V_j=V(K[m-j],L[j])$ for $j\le m$, because $K$ has nonempty interior (Lean
+\lean{mixedVolume\_unique\_of\_interior}), and Definition~\ref{def:afmv}
+gives their inequalities (Lean
+\lean{alexandrovFenchelStronglyIsomorphicInner\_iff}).
+
+Definition~\ref{def:afmvlower} is part of Definition~\ref{def:afmv}. For the
+converse, if $2j>m$, apply the lower-half hypothesis to $L,K$ at $m-j$, which
+satisfies $2\le m-j$ and $2(m-j)\le m$. Lemma~\ref{lem:mvsymm} at $j-1,j,j+1$
+then gives the inequality at $j$ (Lean
+\lean{alexandrovFenchelMixedVolumeInner\_of\_lower}; the reverse inclusion is
+\lean{AlexandrovFenchelMixedVolumeInner.lower}).
+
+Definition~\ref{def:afmvlower centered} is part of
+Definition~\ref{def:afmvlower}. Conversely, choose $p\in\operatorname{int}K$
+and $q\in\operatorname{int}L$. Then $0$ is interior to $K+\{-p\}$ and
+$L+\{-q\}$ (Lean \lean{zero\_mem\_interior\_add\_singleton}). Translation
+sends $F(K,u)$ to $F(K,u)+\{p\}$, hence preserves its affine dimension and
+strong isomorphism (Lean \lean{normalFace\_add\_singleton},
+\lean{StronglyIsomorphic.add\_singleton}).
+
+Apply the centered hypothesis to these translates and rewrite their mixed
+volumes by Lemma~\ref{lem:mvtrans}. The margin follows from
+Corollary~\ref{cor:afinner}.
+\end{proof}
+
+\begin{lemma}[Homogeneity; Lean \lean{mixedVolume\_smul}]\label{lem:mvscale}
+For polytopes $K,L\subseteq\mathbb{R}^m$, $r,s>0$ and $j\le m$,
+\[
+  V(rK[m-j],sL[j])=r^{m-j}s^j\,V(K[m-j],L[j]).
+\]
+\end{lemma}
+
+\begin{proof}
+A multiple of a polytope is a polytope (Lean \lean{IsPolytope.smul}), and for
+$a,b>0$, $a(rK)+b(sL)=(ar)K+(bs)L$. So the right-hand side is a nonnegative
+coefficient sequence for the volume expansion of $rK,sL$, and it is the mixed
+volumes of $rK,sL$ by the uniqueness of the nonnegative coefficients (Lean
+\lean{mixedVolume\_unique}). This is the multilinearity that~\cite[\S6.1]{CP}
+asserts, ``V($\lambda K+\lambda'K'$, $K_2,\dots,K_n$) = $\lambda$ V($K$, $K_2,\dots,K_n$)
++ $\lambda'$ V($K'$, $K_2,\dots,K_n$) for every $\lambda,\lambda'>0$'', applied in
+each argument; Chan and Pak do not single out the consequence.
+\end{proof}
+
+\begin{definition}[Lean \lean{AlexandrovFenchelMixedVolumeInnerLowerUnitVolume}]
+\label{def:afmvlower unit}
+For every $m\ge1$ and all strongly isomorphic polytopes
+$K,L\subseteq\mathbb{R}^m$ with $0\in\operatorname{int}K$, $0\in\operatorname{int}L$,
+$\mathrm{vol}(K)=1$ and $\mathrm{vol}(L)=1$, the inequality of
+Definition~\ref{def:afmv} holds for $2\le j$ with $2j\le m$.
+\end{definition}
+
+\begin{lemma}[Lean \lean{exists\_unitVolume\_smul}]\label{lem:unitvol}
+Let $m\ge1$ and let $P\subseteq\mathbb{R}^m$ be a polytope with
+$0\in\operatorname{int}P$. Then $\mathrm{vol}(P)>0$, and for
+$\alpha=\mathrm{vol}(P)^{1/m}$ the multiple $\alpha^{-1}P$ has volume one and
+$0$ in its interior.
+\end{lemma}
+
+\begin{proof}
+$P$ contains a ball about $0$, so $\mathrm{vol}(P)>0$ and $\alpha>0$. Volume is
+homogeneous of degree $m$, $\mathrm{vol}(tP)=|t|^m\mathrm{vol}(P)$, so
+$\mathrm{vol}(\alpha^{-1}P)=\alpha^{-m}\mathrm{vol}(P)=1$ because
+$\alpha^m=\mathrm{vol}(P)$. And $\operatorname{int}(tP)=t\operatorname{int}P$ for $t\ne0$,
+so $0\in\operatorname{int}(\alpha^{-1}P)$.
+\end{proof}
+
+\begin{corollary}[Normalized lower-half form]\label{cor:afmv2}
+Definition~\ref{def:afmvlower unit} is equivalent to
+Definition~\ref{def:afmvlower centered}, hence to
+Definitions~\ref{def:afsiinner}, \ref{def:afmv} and~\ref{def:afmvlower}.
+Moreover, if Definition~\ref{def:afmvlower unit} holds, then every finite
+non-chain poset of range at most $D\ge4$ has $\delta(P)>\cz+1/(12F(D))$.
+\end{corollary}
+
+\begin{proof}
+The inclusion of Definition~\ref{def:afmvlower unit} in
+Definition~\ref{def:afmvlower centered} is immediate; in Lean it is
+\[
+  \lean{AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume}
+\]
+Conversely, let $K,L$ be as in Definition~\ref{def:afmvlower centered} and
+let $j$ satisfy $2\le j$ and $2j\le m$. By Lemma~\ref{lem:unitvol} there
+are $r,s>0$ with $\mathrm{vol}(rK)=\mathrm{vol}(sL)=1$ and $0$ interior to
+$rK$ and $sL$. For $c>0$, $F(cK,u)=cF(K,u)$, so $rK$ and $sL$ are strongly
+isomorphic (Lean \lean{StronglyIsomorphic.smul}). Apply
+Definition~\ref{def:afmvlower unit} to them at $j$ and rewrite the three
+mixed volumes by Lemma~\ref{lem:mvscale}. With $c=r^{m-j}s^j$, the left-hand
+side acquires the factor
+\[
+  r^{m-j+1}s^{j-1}\,r^{m-j-1}s^{j+1}=r^{2(m-j)}s^{2j}=c^2,
+\]
+and so does the right-hand side, since $j\le m$. So the inequality for
+$K,L$ follows: this is
+\lean{alexandrovFenchelMixedVolumeInnerLowerCentered\_of\_unitVolume}. The
+margin follows from Corollary~\ref{cor:afmv}.
+\end{proof}
+
+\begin{remark}\label{rem:gap4}
+Definition~\ref{def:afmvlower unit} asserts strictly less than
+Definition~\ref{def:afmvlower centered}: it contains only instances with
+$\mathrm{vol}(K)=\mathrm{vol}(L)=1$. Restricting to volume one is a
+normalization of this formalization, which removes the freedom of scaling the
+two polytopes; it is not a step of~\cite{CP}. The two definitions are
+nevertheless equivalent:
+\lean{alexandrovFenchelMixedVolumeInnerLowerCentered\_iff\_unitVolume}.
+Definition~\ref{def:afmvlower centered} in turn is equivalent to
+Definitions~\ref{def:afmvlower}, \ref{def:afmv} and~\ref{def:afsiinner}, but
+asserts strictly less than Definition~\ref{def:afmvlower}: it contains only
+instances with the origin in both interiors. The lower-half form in turn omits
+the upper indices $2j>m$ of Definition~\ref{def:afmv} for $m\ge5$. The centered
+form asserts nothing for $m\le3$. The existence and identification of the mixed
+volumes are proved by Theorem~\ref{thm:mink}, the upper indices are recovered
+by symmetry, arbitrary interior points are moved to the origin by translation,
+and the volumes are normalized by scaling. What remains is the lower half of
+the inner-index Alexandrov--Fenchel inequality for two strongly isomorphic
+polytopes of volume one with the origin in their interiors. Chan and
+Pak derive the full inequality from the hyperbolicity of the mixed volume
+matrices of simple strongly isomorphic polytopes~\cite[Theorem~6.15]{CP},
+which they prove by induction on the dimension; the case of the plane rests on
+the Brunn--Minkowski inequality in the plane~\cite[Theorem~6.16,
+Lemma~6.17]{CP}, which Theorem~\ref{thm:bm} proves. Their argument uses the
+mixed volumes of $m$ polytopes and the facet formula~\cite[Lemma~6.8]{CP} for
+them, while Theorem~\ref{thm:mink} and Theorem~\ref{thm:recursion} give the mixed
+volumes of two polytopes and that formula for two polytopes only. They then
+pass from simple to general polytopes by a perturbation and a
+limit, of which they write ``We omit the details''~\cite[\S6.5]{CP}. The
+restriction of Definition~\ref{def:afmvlower unit} to simple polytopes
+would be a weaker hypothesis. We do not state it, since deriving the full
+inequality from it would need that perturbation, which is not formalized.
+Section~\ref{sec:hyp} formalizes the algebraic ingredients of their induction,
+which are independent of mixed volumes, and Section~\ref{sec:faces} the facts
+about faces, ridges and support vectors that precede them: Lemmas 6.3, 6.5, 6.6
+and~6.8 of~\cite{CP}, the last three for two polytopes or in two parts. Feeding
+the induction still needs the mixed volume matrix of~\cite[\S6.3]{CP}, its
+inheritance and pullback properties and the irreducibility of its facet
+graph~\cite[Lemmas~6.9--6.14]{CP}. The
+hypothesis of Definition~\ref{def:afmvlower unit} is therefore not reduced
+further.
+\end{remark}
+
+\section{Hyperbolic matrices and the local--global principle}\label{sec:hyp}
+
+This section formalizes the algebraic ingredients of the proof of the
+Alexandrov--Fenchel inequality in~\cite[\S3, \S6.4--6.5]{CP}: the lemma on
+hyperbolic quadratic forms~\cite[Lemma~3.5]{CP}, \cite[Lemma~2.9]{SvH19}; the
+step of the local--global principle for combinatorial
+atlases~\cite[Theorem~3.4]{CP} for a vertex whose out-neighbors are sinks,
+which is the shape of the atlas of~\cite[\S6.4]{CP}; and the two facts that the
+proof of that theorem takes from the Perron--Frobenius theorem. The version of
+Mathlib used here has the spectral theorem for Hermitian matrices and the
+irreducibility of nonnegative matrices, but no Perron--Frobenius theorem, so
+the two facts are proved. Nothing in this section is applied to mixed
+volumes: the mixed volume matrix of~\cite[\S6.3]{CP} is not formalized, so no
+Alexandrov--Fenchel inequality is derived here.
+
+For a real square matrix $M$, let $\langle v,w\rangle_M=v^{\top}Mw$ (Lean
+\lean{bform}). All matrices in this section are real and square, with rows and
+columns indexed by the same finite type.
+
+\begin{definition}[Lean \lean{IsHyperbolic}]\label{def:hyp}
+$M$ is \emph{hyperbolic} if
+$\langle v,w\rangle_M^2\ge\langle v,v\rangle_M\,\langle w,w\rangle_M$ for all $v,w$ with
+$\langle w,w\rangle_M>0$ (\cite[(Hyp)]{CP}, \cite[Lemma~2.9(1)]{SvH19}).
+\end{definition}
+
+\begin{theorem}[Hyperbolic matrices]\label{thm:hyp}
+Let $M$ be symmetric. The following are equivalent.
+\begin{enumerate}
+\item[(1)] $M$ is hyperbolic.
+\item[(2)] There is a $g$ such that $\langle v,g\rangle_M=0$ implies
+$\langle v,v\rangle_M\le0$ for all $v$ (\cite[(NDC)]{CP}).
+\item[(3)] Any two nonzero eigenvectors $v,w$ of $M$ with eigenvalues
+$\mu,\nu>0$ are parallel: $v=cw$ for some $c$ (\cite[(OPE)]{CP}; the positive
+eigenspace has dimension at most one, \cite[Lemma~2.9(3)]{SvH19}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(2) $\Rightarrow$ (1) (Lean \lean{isHyperbolic\_of\_complement}). Let
+$\langle w,w\rangle_M>0$. Then $\langle w,g\rangle_M\ne0$. With
+$a=\langle v,g\rangle_M/\langle w,g\rangle_M$, the vector $z=v-aw$ satisfies
+$\langle z,g\rangle_M=0$, so $\langle z,z\rangle_M\le0$. Since $M$ is symmetric,
+$\langle z,z\rangle_M=\langle v,v\rangle_M-2a\langle v,w\rangle_M+a^2\langle w,w\rangle_M$, and
+$2a\langle v,w\rangle_M-a^2\langle w,w\rangle_M\le\langle v,w\rangle_M^2/\langle w,w\rangle_M$
+because $(\langle v,w\rangle_M-a\langle w,w\rangle_M)^2\ge0$. Hence
+$\langle w,w\rangle_M\,\langle v,v\rangle_M\le\langle v,w\rangle_M^2$.
+
+(1) $\Rightarrow$ (3) (Lean \lean{IsHyperbolic.eigenvectors\_parallel}). Let
+$v,w\ne0$ be eigenvectors with eigenvalues $\mu,\nu>0$. Then
+$\langle w,w\rangle_M=\nu\|w\|^2>0$, so
+$\langle v,w\rangle_M^2\ge\mu\nu\|v\|^2\|w\|^2>0$. As
+$\langle v,w\rangle_M=\nu\langle v,w\rangle$ and, by symmetry,
+$\langle v,w\rangle_M=\langle w,v\rangle_M=\mu\langle v,w\rangle$, it follows that
+$\mu=\nu$. If $v$ were not a multiple of $w$, the component $u$ of $v$
+orthogonal to $w$ would be a nonzero eigenvector for $\mu$ with
+$\langle u,w\rangle_M=0$, and the inequality for the pair $(u,w)$ would read
+$0\ge\mu\nu\|u\|^2\|w\|^2>0$.
+
+(3) $\Rightarrow$ (2) (Lean \lean{complement\_of\_eigenvectors\_parallel}). By the
+spectral theorem, $\langle v,v\rangle_M=\sum_i\lambda_i\langle e_i,v\rangle^2$ for the
+eigenvalues $\lambda_i$ of $M$ and an orthonormal basis $(e_i)$ of eigenvectors
+(Lean \lean{rayleigh\_identity}). If no $\lambda_i$ is positive, take $g=0$.
+Otherwise take $g=e_{i_0}$ with $\lambda_{i_0}>0$:
+$\langle v,g\rangle_M=\lambda_{i_0}\langle e_{i_0},v\rangle$, so $\langle v,g\rangle_M=0$
+removes the term $i_0$; and for every other $i$ with $\lambda_i>0$, $e_i$ is a
+multiple of $g$ by (3), so that term vanishes too. The two equivalences are
+\lean{isHyperbolic\_iff\_complement} and
+\lean{isHyperbolic\_iff\_eigenvectors\_parallel}.
+\end{proof}
+
+Here is the step of~\cite[Theorem~3.4]{CP} for a vertex $v$ whose out-neighbors
+are sinks. A symmetric matrix $M$ is given with a vector $h$ with $h_i>0$ and
+$(Mh)_i>0$ for all $i$, and with a symmetric matrix $B_i$ for each index $i$,
+such that
+\[
+  (Mv)_i=\langle v,h\rangle_{B_i}\quad\text{and}\quad
+  \langle v,v\rangle_M\le\sum_i h_i\,\langle v,v\rangle_{B_i}
+\]
+for all $v$ (Lean \lean{bochner\_of\_inh\_pull}). In~\cite[\S3.2, (Inh) and
+(PullEq)]{CP}, $B_i=T_i^{\top}M_iT_i$ for the matrix $M_i$ of the
+out-neighbor $v_{\langle i\rangle}$ and the linear map $T_i$ of the edge, so $B_i$
+is hyperbolic if $M_i$ is (Lean \lean{IsHyperbolic.pullback}); only the
+inequality, not the equality, is used for the pullback. Let
+\[
+  N=\operatorname{diag}\bigl(h_i/(Mh)_i\bigr)\,M,
+\]
+so that $Nh=h$ (Lean \lean{normalized}, \lean{normalized\_mulVec\_self}).
+
+\begin{theorem}[Lean \lean{isHyperbolic\_of\_inh\_pull}]\label{thm:lg}
+Assume that each $B_i$ is hyperbolic, that every nonzero eigenvector of $N$
+has eigenvalue at most $1$, and that every eigenvector of $N$ for the
+eigenvalue $1$ is a multiple of $h$. Then $M$ is hyperbolic.
+\end{theorem}
+
+\begin{proof}
+The hyperbolicity of $B_i$ at the pair $(v,h)$ is legitimate, since
+$\langle h,h\rangle_{B_i}=(Mh)_i>0$, and gives
+$(Mv)_i^2\ge\langle v,v\rangle_{B_i}(Mh)_i$. Multiplying by $h_i/(Mh)_i$ and summing
+over $i$ gives the inequality (3.3) of~\cite{CP}:
+\[
+  \langle v,v\rangle_M\le\sum_i\frac{h_i}{(Mh)_i}(Mv)_i^2.
+\]
+From here on only this inequality is used; the theorem with this inequality in
+place of the two properties of the $B_i$ is
+\lean{isHyperbolic\_of\_localGlobal}. Let $\delta_i=\sqrt{(Mh)_i/h_i}$, let $E$ be the map $v\mapsto(\delta_iv_i)_i$, and
+let $S$ be the symmetric matrix $S_{ij}=M_{ij}/(\delta_i\delta_j)$. Then
+\[
+  \langle Ev,Ew\rangle_S=\langle v,w\rangle_M,\qquad (S\,Ev)_i=(Mv)_i/\delta_i=(E\,Nv)_i,
+\]
+the last equality because $(Mh)_i=\delta_i^2h_i$. So (3.3) reads
+$\langle x,x\rangle_S\le\|Sx\|^2$ for all $x$, the two conditions on the
+eigenvectors of $N$ carry over to $S$, and $Eh$ is an eigenvector of $S$
+for the eigenvalue $1$. For an eigenvector $e_i$ of $S$ with eigenvalue
+$\lambda_i$,
+\[
+  \lambda_i=\langle e_i,e_i\rangle_S\le\|Se_i\|^2=\lambda_i^2,
+\]
+and $\lambda_i\le1$, so $\lambda_i\le0$ or $\lambda_i=1$; in the second case $e_i$
+is a multiple of $Eh$, so $\langle e_i,x\rangle=0$ whenever $x\perp Eh$. Hence
+\[
+  \langle x,x\rangle_S=\sum_i\lambda_i\langle e_i,x\rangle^2\le0
+\]
+for $x\perp Eh$ (Lean \lean{nonpos\_of\_orthogonal}). If
+$\langle v,h\rangle_M=0$, then
+\[
+  \langle Ev,Eh\rangle=\sum_i\delta_i^2v_ih_i=\sum_i(Mh)_iv_i=\langle v,h\rangle_M=0,
+\]
+so $\langle v,v\rangle_M=\langle Ev,Ev\rangle_S\le0$. This is condition~(2) of
+Theorem~\ref{thm:hyp} for $M$ with $g=h$, and the theorem follows.
+\end{proof}
+
+\begin{theorem}[Lean \lean{eigenvalue\_le\_one\_of\_irreducible},
+\lean{eq\_smul\_of\_eigenvalue\_one}]\label{prop:pf}
+Let $N$ be a square real matrix with a vector $h$ such that $h_i>0$ for all
+$i$ and $Nh=h$. Suppose that for some real $c$ the matrix $P=cI+N$ is
+entrywise nonnegative and irreducible. Then every real eigenvalue of $N$ is
+at most $1$, and every eigenvector of $N$ for the eigenvalue $1$ is a multiple
+of $h$.
+\end{theorem}
+
+Here irreducible is as for nonnegative matrices: the directed graph on the
+indices with an edge $i\to j$ whenever $P_{ij}>0$ is strongly connected.
+Equivalently, for all indices $i,j$ there is a $k>0$ with $(P^k)_{ij}>0$; this
+is how Mathlib's \texttt{Matrix.IsIrreducible} is used (its lemma
+\texttt{Matrix.isIrreducible\_iff\_exists\_pow\_pos}). The matrix $N$ of
+Theorem~\ref{thm:lg} has nonnegative off-diagonal entries when the matrix
+$M$ of~\cite[\S6.3]{CP} is the mixed volume matrix, ``a symmetric matrix with
+nonnegative nondiagonal entries''~\cite[\S6.3]{CP}, and ``$M$ is an irreducible
+matrix'' by~\cite[Lemma~6.12]{CP}.
+
+\begin{proof}
+$Ph=(c+1)h$. Let $Nv=\mu v$ with $v\ne0$, so that $Pv=(c+\mu)v$. Choose $i_1$
+for which $|v_{i_1}|/h_{i_1}$ is largest; it is positive. Then
+$|v_j|\le(|v_{i_1}|/h_{i_1})h_j$ for all $j$, and
+\[
+  |c+\mu|\,|v_{i_1}|=\Bigl|\sum_jP_{i_1j}v_j\Bigr|
+  \le\sum_jP_{i_1j}|v_j|
+  \le\frac{|v_{i_1}|}{h_{i_1}}\sum_jP_{i_1j}h_j=(c+1)|v_{i_1}|,
+\]
+so $\mu\le|c+\mu|\le c+1$. For the second part, let $Nw=w$ and suppose that $w$
+is not a multiple of $h$. One of $w$, $-w$ has a negative coordinate;
+replacing $w$ by it if necessary, let $t$ be the least of the values
+$h_i/|w_i|$ over the indices $i$ with $w_i<0$, attained at $i_1$. Then
+$z=h+tw$ is nonnegative and nonzero, $z_{i_1}=0$, and $Pz=(c+1)z$. Choose
+$i_2$ with $z_{i_2}>0$. As $P$ is irreducible, $(P^k)_{i_1i_2}>0$ for some
+$k>0$, and $P^kz=(c+1)^kz$. But
+$(P^kz)_{i_1}=\sum_j(P^k)_{i_1j}z_j\ge(P^k)_{i_1i_2}z_{i_2}>0$, while
+$(P^kz)_{i_1}=(c+1)^kz_{i_1}=0$: a contradiction.
+\end{proof}
+
+With Theorem~\ref{prop:pf} in place of the two conditions on the eigenvectors
+of $N$, Theorem~\ref{thm:lg} reads: if some shift $cI+N$ is nonnegative and
+irreducible, then $M$ is hyperbolic (Lean
+\lean{isHyperbolic\_of\_inh\_pull\_irreducible}). The hypotheses of
+Theorem~\ref{thm:lg} can be met at once: for the all-ones $2\times2$ matrix $J$,
+$h=(1,1)$ and both $B_i=J/2$, the two properties above hold, the first by an
+equality, and $I+N$ has all its entries positive, where $N=J/2$; so $J$ is
+hyperbolic (Lean \lean{isHyperbolic\_onesTwo}). For the mixed volume matrices
+of~\cite[\S6.3]{CP}, the hyperbolicity of the out-neighbors' matrices is the
+induction hypothesis on the dimension in~\cite[proof of Theorem~6.15]{CP}, and
+the properties of the present section would give each step of that induction.
+
+\section{Faces, facets and the mixed volume recursion}\label{sec:faces}
+
+This section formalizes the facts about faces and support vectors
+of~\cite[\S6.2]{CP}: the support function; the face of a face; the faces of
+strongly isomorphic polytopes~\cite[Lemma~6.5]{CP}; the existence of facets;
+the expression of the mixed volumes of two polytopes through those of their
+faces~\cite[Lemma~6.8]{CP}; and the positivity of mixed
+volumes~\cite[Lemma~6.3]{CP}. Like Section~\ref{sec:hyp}, it is not connected
+to the Alexandrov--Fenchel inequality: the mixed volume matrix
+of~\cite[\S6.3]{CP} is not formalized. Chan and Pak state the last two lemmas
+for $m$ polytopes $P_1,\dots,P_m\subseteq W$; here they are stated for two
+polytopes, $V(K[m-j],L[j])$ in place of $V(P_1,\dots,P_m)$.
+
+Throughout, $K$ and $L$ are polytopes in $\mathbb{R}^m$, $F(K,u)$ is the face
+of Section~\ref{sec:af}, and $h_K(u)=\sup_{y\in K}\langle y,u\rangle$ is the
+support function (Lean \lean{support}). As in Definition~\ref{def:afsi}, the
+affine hull $\mathrm{aff}'C$ of a set $C$ is $\mathrm{span}(C-C)$ and its
+dimension is that of $\mathrm{aff}'C$.
+
+\begin{lemma}[Support function; Lean \lean{mem\_normalFace\_iff\_support\_eq},
+\lean{exists\_support\_eq}, \lean{support\_add\_singleton},
+\lean{support\_smul\_add\_smul}, \lean{support\_pos\_of\_mem\_interior}]\label{lem:support}
+\leavevmode
+\begin{enumerate}
+\item If $K$ is compact, then $F(K,u)=\{x\in K:\langle u,x\rangle=h_K(u)\}$
+for every $u$. So $h_K$ is attained on $K$ if $K$ is also nonempty.
+\item If $K$ is compact and nonempty, then $h_{K+\{p\}}(u)=h_K(u)+\langle u,p\rangle$.
+\item If $K,L$ are compact and nonempty and $a,b>0$, then
+$h_{aK+bL}(u)=a\,h_K(u)+b\,h_L(u)$.
+\item If $K$ is compact and nonempty, $0$ is an interior point of $K$ and
+$u\ne0$, then $h_K(u)>0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The form $\langle u,\cdot\rangle$ is continuous on the compact set $K$, so
+$h_K(u)$ is finite, and a point of $K$ has every value of $\langle u,\cdot\rangle$
+at most its own if and only if its value is the largest one. (2) A point $x\in K$
+with $\langle u,x\rangle=h_K(u)$ gives $x+p\in K+\{p\}$ with
+$\langle u,x+p\rangle=h_K(u)+\langle u,p\rangle$, and no point of $K+\{p\}$
+has a larger value. (3) By Lemma~\ref{lem:sliceiso},
+$F(aK+bL,u)=aF(K,u)+bF(L,u)$. With $x\in F(K,u)$ and $y\in F(L,u)$, the point
+$ax+by$ lies in $F(aK+bL,u)$, and $\langle u,ax+by\rangle=a\,h_K(u)+b\,h_L(u)$
+(Lean \lean{support\_eq\_of\_mem\_normalFace}). (4) For some $t>0$, $tu\in K$
+and $\langle u,tu\rangle=t\|u\|^2>0$ (Lean \lean{dotProduct\_pos\_of\_mem\_normalFace}).
+\end{proof}
+
+So of ``$h_P$ is strictly positive if and only if $0$ is contained in the
+interior of $P$'' and of ``support vectors convert Minkowski sum into scalar
+sum, i.e. $h_{aA+bB}=ah_A+bh_B$ for all $a,b\ge0$''~\cite[\S6.2]{CP}, the
+direction that~\cite{CP} uses and the case $a,b>0$ are proved.
+
+\begin{theorem}[The face of a face is a face; Lean \lean{normalFace\_normalFace},
+\lean{exists\_normalFace\_normalFace\_eq\_normalFace}]\label{thm:faceface}
+Let $K$ be a polytope and $u,v$ vectors. There is a $\tau\ge0$ such that
+$F(F(K,u),v)=F(K,v+\tau'u)$ for every $\tau'\ge\tau$.
+\end{theorem}
+
+\begin{proof}
+Let $h=\langle u,x\rangle$ for $x\in F(K,u)$, which does not depend on $x$, and
+let $M$ be the largest value of $\langle v,\cdot\rangle$ on $F(K,u)$; the face
+$F(K,u)$ is nonempty because $K$ is compact. Suppose that
+\begin{equation}\label{eq:tau}
+  \langle v,y\rangle-M<\tau'\,\bigl(h-\langle u,y\rangle\bigr)
+  \quad\text{for every }y\in K\text{ with }\langle u,y\rangle<h,
+\end{equation}
+and let $w=v+\tau'u$. A point $z\in F(F(K,u),v)$ lies in $F(K,u)$, so
+$\langle u,z\rangle=h$ and $\langle v,z\rangle=M$. For $y\in K$ with
+$\langle u,y\rangle=h$ also $y\in F(K,u)$ and $\langle v,y\rangle\le M$; for
+$y\in K$ with $\langle u,y\rangle<h$, \eqref{eq:tau} gives
+$\langle v,y\rangle+\tau'\langle u,y\rangle<M+\tau'h$. So
+$\langle w,y\rangle\le\langle w,z\rangle$ for all $y\in K$, and
+$z\in F(K,w)$. Conversely, let $z\in F(K,w)$. If $\langle u,z\rangle<h$,
+then \eqref{eq:tau} gives $\langle w,z\rangle<M+\tau'h$, which is the value of
+$w$ at a point of $F(K,u)$: a contradiction. So $z\in F(K,u)$, and for
+$x\in F(K,u)$, $\langle v,x\rangle+\tau'h=\langle w,x\rangle\le\langle w,z\rangle$;
+so $z\in F(F(K,u),v)$ (Lean \lean{normalFace\_normalFace}).
+
+It remains to find $\tau$. Let $K=\mathrm{conv}(A)$ with $A$ finite, and let $h$
+be the largest value of $\langle u,\cdot\rangle$ on $A$; by
+Lemma~\ref{lem:faces}, $F(K,u)=\mathrm{conv}(F(A,u))$, and $M$ is the largest
+value of $\langle v,\cdot\rangle$ on $F(A,u)$. If $A\setminus F(A,u)=\emptyset$,
+then \eqref{eq:tau} is empty for every $\tau'$. Otherwise let
+\[
+  \tau=1+\sum_{a\in A\setminus F(A,u)}\frac{|\langle v,a\rangle-M|}{h-\langle u,a\rangle},
+\]
+where the denominators are positive. For a generator $a\notin F(A,u)$,
+$\langle v,a\rangle-M\le|\langle v,a\rangle-M|<\tau(h-\langle u,a\rangle)$.
+Every point $y$ of $K$ is $sy_1+ty_2$ with $y_1\in\mathrm{conv}(F(A,u))$,
+$y_2\in\mathrm{conv}(A\setminus F(A,u))$ and $s,t\ge0$, $s+t=1$. If
+$\langle u,y\rangle<h$ then $t>0$, and the inequality just noted passes to the
+convex combination $y_2$; as $\langle v,y_1\rangle\le M$ and
+$h-\langle u,y\rangle=t\,(h-\langle u,y_2\rangle)$, it gives \eqref{eq:tau}
+(Lean \lean{exists\_normalFace\_normalFace\_eq\_normalFace}).
+\end{proof}
+
+\begin{lemma}[Projection]\label{lem:proj}
+Let $u\in\mathbb{R}^{m+1}$ with $u_j\ne0$ and $w\in\mathbb{R}^m$, and let
+$w'\in\mathbb{R}^{m+1}$ be $w$ with a zero inserted at the coordinate $j$, so
+that $\langle w',x\rangle=\langle w,\pi_j(x)\rangle$.
+\textup{(1)} For every $G\subseteq\mathbb{R}^{m+1}$,
+$F(\pi_j(G),w)=\pi_j(F(G,w'))$ (Lean \lean{normalFace\_removeNth\_image}).
+\textup{(2)} If $G\subseteq\mathbb{R}^{m+1}$ is nonempty and
+$\langle u,x\rangle=c$ for all $x\in G$, then $\pi_j(G)$ and $G$ have affine
+hulls of the same dimension (Lean \lean{finrank\_vectorSpan\_removeNth\_image}).
+\end{lemma}
+
+\begin{proof}
+(1) A point of $G$ has the largest value of $\langle w',\cdot\rangle$ if and
+only if its image has the largest value of $\langle w,\cdot\rangle$, since the
+two values agree. (2) The linear map $T(x)=(\langle u,x\rangle,\pi_j(x))$ is
+injective when $u_j\ne0$, as $|\det T|\ne0$ (Lean \lean{injective\_pyramidMap}).
+It agrees with $\pi_j$ on $G-G$, because $\langle u,y-y'\rangle=0$ for
+$y,y'\in G$. So $\pi_j$ is injective on the affine hull $\mathrm{aff}'G$ of $G$,
+and $\mathrm{aff}'(\pi_j(G))=\pi_j(\mathrm{aff}'G)$ has the dimension
+of $\mathrm{aff}'G$.
+\end{proof}
+
+\begin{corollary}[{\cite[Lemma~6.5]{CP}}]\label{cor:faceiso}
+\leavevmode
+\begin{enumerate}
+\item If $K$ and $L$ are strongly isomorphic polytopes, then so are the
+polytopes $F(K,u)$ and $F(L,u)$, for every $u$.
+\item Let $K,L\subseteq\mathbb{R}^{m+1}$ be strongly isomorphic polytopes and
+let $K$ have nonempty interior. Let $u$ be a direction for which $F(K,u)$ has
+affine dimension $m$, and let $j$ be a coordinate with $u_j\ne0$. Then
+$F(L,u)$ has affine dimension $m$, and $\pi_j(F(K,u))$ and $\pi_j(F(L,u))$ are
+strongly isomorphic polytopes with nonempty interior in $\mathbb{R}^m$ (Lean
+\lean{StronglyIsomorphic.face}, \lean{StronglyIsomorphic.removeNth\_image},
+\lean{StronglyIsomorphic.facet\_removeNth\_image}).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Let $v\ne0$; for $u=0$ there is nothing to prove. By Theorem~\ref{thm:faceface}
+there are $\tau_K$ and $\tau_L$ for $K$ and for $L$; let $\tau=\max(\tau_K,\tau_L)$,
+so that $F(F(K,u),v)=F(K,v+\tau u)$ and $F(F(L,u),v)=F(L,v+\tau u)$ by
+Theorem~\ref{thm:faceface} again, with $\tau'\ge\tau$. If $v+\tau u\ne0$, the
+two faces have the same affine dimension, since $K$ and $L$ are strongly
+isomorphic. If $v+\tau u=0$, then $F(F(K,u),v)=F(K,0)=K$, so $F(K,u)=K$;
+likewise $F(L,u)=L$; and the claim is that $K$ and $L$ have affine hulls of the
+same dimension. (2) The face $F(L,u)$ has affine dimension $m$ because $K$ and
+$L$ are strongly isomorphic, and $u\ne0$ because $K$ has nonempty interior.
+Let $w\ne0$ in $\mathbb{R}^m$ and let $w'$ be as in Lemma~\ref{lem:proj}. By
+Lemma~\ref{lem:proj}(1), $F(\pi_j(F(K,u)),w)=\pi_j(F(F(K,u),w'))$, and the same
+for $L$. By (1) the faces $F(F(K,u),w')$ and $F(F(L,u),w')$ have affine hulls
+of the same dimension; they are nonempty faces of polytopes in a hyperplane
+$\langle u,x\rangle=\mathrm{const}$, so Lemma~\ref{lem:proj}(2) applies to both,
+and the two faces in $\mathbb{R}^m$ have affine hulls of the same dimension.
+Finally $\pi_j(F(K,u))$ has an affine hull of dimension $m$ by
+Lemma~\ref{lem:proj}(2), and likewise $\pi_j(F(L,u))$; by
+Lemma~\ref{lem:interior} below, both have nonempty interior.
+\end{proof}
+
+\begin{lemma}[Lean \lean{interior\_nonempty\_iff\_finrank\_vectorSpan},
+\lean{interior\_nonempty\_of\_volume\_pos}]\label{lem:interior}
+A nonempty convex set $C\subseteq\mathbb{R}^m$ has nonempty interior if and
+only if its affine hull is $\mathbb{R}^m$. So a polytope of positive volume
+has nonempty interior.
+\end{lemma}
+
+\begin{proof}
+A nonempty convex set has nonempty interior if and only if its affine span is
+the whole space, and for a nonempty set the affine span is the whole space if
+and only if $\mathrm{span}(C-C)$ is; the affine hull has dimension $m$ if and
+only if it is $\mathbb{R}^m$. If $C$ is a polytope with empty interior, it lies
+in its affine span, a proper affine subspace, which has volume $0$.
+\end{proof}
+
+\begin{theorem}[Lean \lean{finrank\_vectorSpan\_normalFace\_le},
+\lean{exists\_facet\_of\_mem\_interior}]\label{thm:facet}
+Let $K\subseteq\mathbb{R}^m$, $m\ge1$, be a polytope.
+\textup{(1)} For $u\ne0$, the affine hull of $F(K,u)$ has dimension at most $m-1$.
+\textup{(2)} If $0$ is an interior point of $K$, then for some $u\ne0$ the face
+$F(K,u)$ has affine dimension $m-1$.
+\end{theorem}
+
+\begin{proof}
+(1) The face $F(K,u)$ lies in the hyperplane $\langle u,x\rangle=h_K(u)$, so
+Lemma~\ref{lem:proj}(2) applies to it with a coordinate $j$ with $u_j\ne0$: its
+affine hull has the dimension of that of $\pi_j(F(K,u))$, a subset of
+$\mathbb{R}^{m-1}$. (2) For $u\ne0$ the face $F(K,u)$ is not $K$, because
+$h_K(u)>0$ while $\langle u,0\rangle=0$ (Lemma~\ref{lem:support}). So the
+nonzero directions $u$ with $F(K,u)=F(K,u_0)$, one for each face $F(K,u_0)$
+other than $K$, form a finite set $U$ as in Lemma~\ref{lem:pyrdecomp}, and
+$\mathrm{vol}(K)=\sum_{u\in U}\mathrm{vol}(\mathrm{pyr}(F(K,u)))>0$. Suppose
+every face had an affine hull of dimension at most $m-2$. The linear span of
+$F(K,u)$ has dimension at most $m-1$: adding the origin to a set raises the
+dimension of its affine hull by at most one (Lean
+\lean{finrank\_span\_le\_finrank\_vectorSpan\_add\_one}). The pyramid
+$\mathrm{pyr}(F(K,u))=\{tx:0\le t\le1,\ x\in F(K,u)\}$ lies in that span, a
+proper linear subspace of $\mathbb{R}^m$, so it has volume $0$. Then
+$\mathrm{vol}(K)=0$, whereas $0\in\mathrm{int}(K)$ gives $\mathrm{vol}(K)>0$:
+a contradiction.
+\end{proof}
+
+\begin{theorem}[{\cite[Lemma~6.8]{CP}}, for two polytopes; Lean
+\lean{minkowski\_succ\_decomposition}, \lean{mixedVolume\_eq\_sum\_binomLift}]\label{thm:recursion}
+Let $K,L\subseteq\mathbb{R}^{m+1}$ be polytopes with $0$ in their interiors,
+and for each $u\ne0$ let $j(u)$ be a coordinate with $u_{j(u)}\ne0$. There is
+a finite set $U$ of nonzero directions, containing one direction for each
+pair of faces $(F(K,v),F(L,v))$ with $v\ne0$, such that for every $j$,
+\[
+  V_j(K,L)=\sum_{u\in U}\kappa_u\,
+  \frac{(m+1-j)\,h_K(u)\,W_u(j)+j\,h_L(u)\,W_u(j-1)}{m+1},
+\]
+where $W_u(i)=V_i(\pi_{j(u)}F(K,u),\pi_{j(u)}F(L,u))$ are the mixed volumes
+of the projected faces in $\mathbb{R}^m$, $\kappa_u=1/((m+1)|\det T_u|)$ with
+$T_u(x)=(\langle u,x\rangle,\pi_{j(u)}(x))$, and $V_j(K,L)=0$ for $j>m+1$.
+\end{theorem}
+
+\begin{proof}
+A polytope with $0$ in its interior contains $-cK$ for some $c>0$ (Lean
+\lean{exists\_neg\_smul\_subset\_of\_mem\_interior}), and it spans
+$\mathbb{R}^{m+1}$ (Lean \lean{span\_eq\_top\_of\_interior\_nonempty}). So the
+hypotheses of the induction step of Theorem~\ref{thm:mink} hold for $K$ and
+$L$, and its decomposition of the volume applies to them for every $a,b>0$: as
+in the proof of Theorem~\ref{thm:mink},
+\[
+  \mathrm{vol}(aK+bL)=\sum_{u\in U}\kappa_u\,(a\,h_K(u)+b\,h_L(u))\,
+  \mathrm{vol}_m\bigl(a\,\pi_{j(u)}F(K,u)+b\,\pi_{j(u)}F(L,u)\bigr),
+\]
+with $U$ chosen for the pairs of faces of $K$ and $L$; the step is stated for
+arbitrary nonnegative coefficients of the projected faces, without the
+induction hypothesis (Lean \lean{minkowski\_succ\_decomposition}). With the
+mixed volumes of the projected faces for these coefficients
+(Theorem~\ref{thm:mink}), the product in the sum is
+$\sum_{j=0}^{m+1}\binom{m+1}{j}a^{m+1-j}b^jV'_j$ with $V'_j$ the right side
+above (Lean \lean{mul\_binomForm}), as in the proof of Theorem~\ref{thm:mink}.
+As $K$ has nonempty interior, the volumes determine the coefficients among all
+reals (Lemma~\ref{lem:bern}); so $V_j(K,L)=V'_j$ for $j\le m+1$. For $j>m+1$
+both sides are $0$.
+\end{proof}
+
+\begin{theorem}[{\cite[Lemma~6.3]{CP}}, for two strongly isomorphic polytopes;
+Lean \lean{mixedVolume\_pos\_of\_stronglyIsomorphic}]\label{thm:mvpos}
+If $K,L\subseteq\mathbb{R}^m$ are strongly isomorphic polytopes with nonempty
+interior, then $V(K[m-j],L[j])>0$ for every $j\le m$.
+\end{theorem}
+
+\begin{proof}
+By induction on $m$. For $m=0$, $V_0(K,L)=1$. Let $m\ge1$ and write $m=m'+1$.
+Translations do not change the mixed volumes (Lemma~\ref{lem:mvtrans}) and
+preserve strong isomorphism, so we may assume that $0$ is in the interiors of
+$K$ and $L$. Let $U$ be as in Theorem~\ref{thm:recursion}. By
+Theorem~\ref{thm:facet}, $K$ has a face $F(K,u^*)$, $u^*\ne0$, of affine
+dimension $m'$, and $U$ contains a direction $u$ with $F(K,u)=F(K,u^*)$ and
+$F(L,u)=F(L,u^*)$. By Corollary~\ref{cor:faceiso}(2), the polytopes
+$\pi_{j(u)}F(K,u)$ and $\pi_{j(u)}F(L,u)$ are strongly isomorphic with
+nonempty interior in $\mathbb{R}^{m'}$, so their mixed volumes $W_u(i)$ are
+positive for $i\le m'$ by the induction hypothesis. In the sum of
+Theorem~\ref{thm:recursion} all terms are nonnegative, and the term of $u$ is
+positive: $\kappa_u>0$; $h_K(u),h_L(u)>0$ by Lemma~\ref{lem:support}(4); and
+for $j\le m$ one of $m+1-j$ and $j$ is positive, and the mixed volume that it
+multiplies has an index at most $m'$.
+\end{proof}
+
+Chan and Pak prove Lemma 6.3 from the monotonicity of mixed volumes, for any
+$m$-dimensional polytopes~\cite[\S6.2]{CP}. Monotonicity is not formalized;
+the induction above needs the two polytopes to be strongly isomorphic, which
+is the form in which the proof of\cite[\S6.4]{CP} uses the lemma.
+
+\paragraph{Ridges.}
+The mixed volume matrix of\cite[\S6.3]{CP} has one row for each facet of a
+polytope, and its entries are mixed volumes of the ridges, the faces shared by
+two facets, weighted by the cotangents and cosecants of the angles between the
+facet normals. Three facts about ridges are proved in \path{ACPP/Ridges.lean}.
+
+\begin{lemma}[Support toward a ridge]\label{lem:ridge}
+Let $K$ be compact and nonempty, $u, v$ directions and $c\in\mathbb{R}$.
+\textup{(1)} $h_{F(K,u)}(v-cu) = h_{F(K,u)}(v) - c\,h_K(u)$.
+\textup{(2)} If $F(K,u)\cap F(K,v)\ne\emptyset$, then $h_{F(K,u)}(v) = h_K(v)$.
+\end{lemma}
+
+\begin{proof}
+(1) On $F(K,u)$ the form $\langle u,\cdot\rangle$ equals $h_K(u)$. A point of
+the face maximizes $v-cu$ over the face if and only if it maximizes $v$, and at
+such a point the two forms differ by $c\,h_K(u)$.
+(2) The support of the face is at most that of $K$, the face being contained in
+$K$; and it is attained at a point of the shared face, where
+$\langle v,\cdot\rangle$ equals $h_K(v)$.
+\end{proof}
+
+In Lean, (1) is \lean{support\_normalFace\_sub\_smul} and (2) is
+\lean{support\_normalFace\_eq\_of\_mem}.
+This is Lemma 6.6 of\cite{CP} in its two parts, (6.3) and (6.4). Chan and Pak
+state it for unit normals and the unit normal $u^{\langle ij\rangle}$ of a
+ridge $F^{\langle ij\rangle}=F^{\langle i\rangle}\cap F^{\langle j\rangle}$:
+$(h_{F\langle i\rangle})_j = (h_P)_j\csc\theta_{\langle ij\rangle} -
+(h_P)_i\cot\theta_{\langle ij\rangle}$, where
+$u^{\langle j\rangle} = u^{\langle i\rangle}\cos\theta_{\langle ij\rangle} +
+u^{\langle ij\rangle}\sin\theta_{\langle ij\rangle}$. So
+$u^{\langle ij\rangle}$ is $u^{\langle j\rangle}-c\,u^{\langle i\rangle}$ up to
+the factor $\sin\theta_{\langle ij\rangle}$, which the matrix accounts for.
+
+\begin{lemma}[The shared face]\label{lem:sharedface}
+If $x\in F(K,u)\cap F(K,v)$, then
+$F(F(K,u),v) = F(K,u)\cap F(K,v) = F(K,u+v)$, and $F(K,au+bv) = F(K,u)\cap F(K,v)$
+for $a,b>0$.
+\end{lemma}
+
+In Lean, \lean{normalFace\_normalFace\_eq\_inter},
+\lean{normalFace\_add\_eq\_inter} and \lean{normalFace\_smul\_add\_smul\_eq\_inter}.
+
+\begin{proof}
+A point of $F(K,u)$ maximizes $v$ over the face exactly when
+$\langle v,\cdot\rangle$ takes there the value $h_K(v)$, which it does on
+$F(K,v)$. A point of $K$ maximizes $au+bv$ exactly when it maximizes both $u$
+and $v$, since each is at most its value at $x$.
+\end{proof}
+
+\begin{theorem}[Ridges lie in exactly two facets]\label{thm:ridges}
+Let $K\subset\mathbb{R}^n$ be a polytope with nonempty interior, $n\ge2$, and let
+$G$ be a face of dimension $n-2$ of a facet $F(K,u)$ of $K$.
+\textup{(1)} There is a facet $F(K,z)\ne F(K,u)$ with
+$G = F(K,u)\cap F(K,z)$.
+\textup{(2)} If $G$ is nonempty, lies in two facets $F(K,u)$, $F(K,v)$ and in a
+facet $F(K,w)$, then $F(K,w)$ is $F(K,u)$ or $F(K,v)$.
+\end{theorem}
+
+In Lean, (1) is \lean{exists\_second\_facet} and (2) is
+\lean{normalFace\_eq\_or\_eq\_of\_subset\_ridge}; \lean{facet\_of\_facet\_eq\_or\_eq}
+combines them for a facet of a facet.
+
+\begin{proof}
+Write $K=\mathrm{conv}(A)$. (1) Let $x\in G$. The generators of $K$ on the
+face stay below $x$ in the direction $v+\tau u$ for every $\tau\ge0$, since
+$\langle v,\cdot\rangle$ is maximized on the face at $G$, and a generator $a$
+off the face does so once $\tau$ is at least
+$(\langle v,a\rangle-\langle v,x\rangle)/(h_K(u)-\langle u,a\rangle)$, a
+quotient with positive denominator. Let $\tau$ be the largest of these
+quotients; it is attained, by a generator $y$ off the face. Then
+$G\subseteq F(K,v+\tau u)$ and $y\in F(K,v+\tau u)$, so this face contains $G$,
+of dimension $n-2$, and a point $y$ outside the hyperplane of $F(K,u)$, which
+contains $G$; its affine hull has dimension at least $n-1$. As it lies in a
+hyperplane, the dimension is at most $n-1$: it is a facet, and not $F(K,u)$. For
+$g\in F(K,u)\cap F(K,v+\tau u)$ the forms $v+\tau u$ and $v$ agree on $F(K,u)$
+up to $\tau h_K(u)$, so $g$ maximizes $v$ over the face, and $g\in G$.
+(2) The facet directions $u$, $v$, $w$ vanish on the differences of the points
+of $G$, a space of dimension $n-2$, since each is constant on its facet. The
+space of directions that vanish there has dimension $2$, and $u$ and $v$ are
+not parallel: a positive multiple would make $F(K,v)$ equal to $F(K,u)$, so
+that $G$ would have dimension $n-1$, and a negative one would put $K$ into a
+hyperplane, leaving the interior empty. So $w = au+bv$. An interior point $y_0$
+of $K$ is strictly below the three supporting hyperplanes, since
+$y_0+tz\in K$ for small $t>0$ and $z$ equal to $u$, $v$ or $w$. If $a,b\le0$,
+this contradicts $\langle w,y_0-x\rangle<0$. If $a,b\ge0$ and they are not both
+$0$, Lemma~\ref{lem:sharedface} gives $F(K,w) = F(K,u)\cap F(K,v)$, of dimension
+$n-2$. If $a>0>b$, then $u$ is a positive combination of $w$ and $v$, so
+$F(K,u) = F(K,w)\cap F(K,v)$ is contained in $F(K,v)$ and
+$F(K,u)\cap F(K,v) = F(K,u)$ has dimension $n-2$; and symmetrically if $b>0>a$.
+A facet has dimension $n-1$.
+\end{proof}
+
+So the faces of dimension $n-2$ are shared by exactly two facets, for any
+polytope with nonempty interior, and the facets of a facet $F^{\langle i\rangle}$
+are the ridges $F^{\langle ij\rangle}$. This is the structure that the index set
+$J=\{(i,j)\in[d]^2 : \dim F^{\langle ij\rangle} = m-2\}$ of the mixed volume
+matrix records, and that the proof of Lemma 6.8 of\cite{CP} uses when it applies
+the induction hypothesis to the facets; Chan and Pak take it from the structure
+of the faces of a polytope in an a-type. No simplicity is needed.
+
+\begin{lemma}[Mixed volumes and volumes scale alike]\label{lem:mvscale2}
+\textup{(1)} A linear isomorphism $F$ of $\mathbb{R}^n$ multiplies the mixed
+volumes by $|\det F|$: $V_i(FK,FL) = |\det F|\,V_i(K,L)$.
+\textup{(2)} Let a polytope $P$ and a set $Q$ lie in a subspace $V$ of
+$\mathbb{R}^n$, and let $\varphi,\psi:\mathbb{R}^n\to\mathbb{R}^m$ be linear and
+injective on $V$, with $\varphi P$ and $\psi P$ of nonempty interior. Then for
+every $k$, $V_k(\varphi P,\varphi Q)\,\mathrm{vol}(\psi P) =
+V_k(\psi P,\psi Q)\,\mathrm{vol}(\varphi P)$.
+\end{lemma}
+
+In Lean, (1) is \lean{mixedVolume\_image} and (2) is
+\lean{mixedVolume\_comp\_smul\_volume}.
+
+\begin{proof}
+(1) $\mathrm{vol}(a\,FK+b\,FL) = |\det F|\,\mathrm{vol}(aK+bL)$, so
+$|\det F|\,V_i(K,L)$ are coefficients of Minkowski's theorem for $FK$, $FL$,
+and the volumes determine them (Section~\ref{sec:mink}).
+(2) Restricted to $V$, the maps $\varphi$ and $\psi$ are bijections onto
+$\mathbb{R}^m$, because the image of $P$ has nonempty interior. So
+$\varphi = T\circ\psi$ on $V$ for a linear isomorphism $T$ of $\mathbb{R}^m$,
+and by (1) both the mixed volumes and the volumes are multiplied by $|\det T|$.
+\end{proof}
+
+So the facet recursion of Theorem~\ref{thm:recursion} can be iterated through
+the ridges without a dependence on the chosen projections. The induction
+of\cite[\S6.4--6.5]{CP} also needs the mixed volume matrix of\cite[\S6.3]{CP}
+and its properties, which are not formalized; so this section, too, yields no
+new case of the Alexandrov--Fenchel inequality.
+
+\section{The Lean formalization}\label{sec:lean}
+
+The development is in \path{lean/MathProofs/PosetSharedMiddle/} of the
+\texttt{math-proofs} repository. All names below are in the namespace
+\lean{PosetSharedMiddle}. The default build target imports the development
+through \path{lean/Mathproofs.lean}, so continuous integration checks it. The
+toolchain is Lean~4.35.0, with Mathlib at commit \texttt{56a005855ea1}. The
+directional bound of PR~\#122 is the module \lean{MathProofs.PosetPairShuffle},
+which was moved byte-identically from \path{research/dossiers/poset-pair-shuffle/}.
+
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
+Definitions; all statements & \lean{Statement}: \lean{LinExt}, \lean{prob},
+  \lean{incompDeg}, \lean{IsThin}, \lean{balance}, \lean{expBefore},
+  \lean{Headline}, \lean{ACPPParametric}, \dots\\
+Theorem~\ref{thm:shuffle} (PR \#122) & \lean{card\_le\_before\_mul\_choose}
+  (\lean{Extension})\\
+Lemma~\ref{lem:impose} & \lean{Imposed}, \lean{Imposed.card\_imposed\_eq},
+  \lean{Imposed.incompDeg\_up\_le}, \lean{Imposed.incompDeg\_up\_b\_add\_le}\\
+Lemma~\ref{lem:chain} & \lean{chain\_count} (\lean{Chain})\\
+Lemmas~\ref{lem:exchange}--\ref{lem:Ffacts} & \lean{f\_mul\_le\_F},
+  \lean{choose\_sq\_le\_H}, \lean{H\_mul\_le}, \lean{F\_four}, \lean{F\_lt\_acpp}
+  (\lean{Binomial})\\
+Theorem~\ref{thm:A} & \lean{shared\_middle}, \lean{sharedMiddleBound}\\
+Theorem~\ref{thm:path}, Corollary~\ref{cor:path} & \lean{marked\_path},
+  \lean{markedPathBound}, \lean{marked\_path\_thin}, \lean{marked\_path\_ge\_acpp}\\
+Lemma~\ref{lem:minpair}, Theorem~\ref{thm:first} & \lean{minimal\_pair},
+  \lean{first\_vertex}, \lean{firstVertexBound}\\
+Lemma~\ref{lem:margin} & \lean{marginArithmetic}, \lean{acpp\_margin\_lt}
+  (\lean{Margin})\\
+Sanity checks (Section~\ref{sec:defs}) & \lean{prob\_before\_add},
+  \lean{balance\_le\_half}, \lean{balance\_pos} (\lean{Balance})\\
+Theorem~\ref{thm:cond} & \lean{headline\_of\_acppParametric} (\lean{Main})\\
+\midrule
+Definition~\ref{def:inputs}; the statements of~\cite{ACPP} & \lean{CitedInputs},
+  \lean{ACPPLemma23}, \lean{ACPPLemma24}, \dots, \lean{ACPPTheorem13}
+  (\lean{ACPP.Defs})\\
+Reduction to a connected component & \lean{acppParametric\_of\_connected}
+  (\lean{ACPP.Component})\\
+\cite[Cor.~2.2, Lemma~2.4]{ACPP} & \lean{acppCorollary22}, \lean{acppLemma24},
+  \lean{bftR\_nonneg} (\lean{ACPP.CaseD})\\
+\cite[Lemmas~3.1, 3.2]{ACPP} & \lean{acppLemma31}, \lean{bft\_structure},
+  \lean{acppLemma32} (\lean{ACPP.Structure})\\
+\cite[Lemma~4.1]{ACPP} & \lean{acppLemma41} (\lean{ACPP.ChooseTriple})\\
+\cite[Lemma~4.2]{ACPP} & \lean{lemma42\_param}, \lean{acppLemma42}
+  (\lean{ACPP.Displacement})\\
+Theorem~\ref{thm:acpp}; \cite[Theorem~1.3]{ACPP} & \lean{acppParametric\_of\_cited},
+  \lean{acppTheorem13} (\lean{ACPP.Theorem13})\\
+Corollary~\ref{cor:headline} & \lean{headline\_of\_cited} (\lean{Main})\\
+\midrule
+Definition~\ref{def:bft}; packed pairs & \lean{KSPacking}, \lean{BFTCaseB},
+  \lean{BFTCrossProduct} (\lean{ACPP.Defs}); \lean{IsPacked},
+  \lean{seqHeight}, \lean{IsPacked.exists\_level} (\lean{ACPP.Packed})\\
+\cite[Lemma~2.3]{BFT}; \cite[Claims~A.1, A.2, (A.7)]{ACPP} &
+  \lean{packPhi\_anti}, \lean{claimA1}, \lean{claimA2},
+  \lean{packPhi\_ge\_of\_le\_vq} (\lean{ACPP.PackedMono})\\
+Theorem~\ref{thm:bft}(1); \cite[Lemmas~6.1, 6.2]{BFT} &
+  \lean{acppLemma23\_of\_packing}, \lean{bftLemma61}, \lean{bftLemma62}
+  (\lean{ACPP.CaseC})\\
+Theorem~\ref{thm:bft}(2) & \lean{bftCaseA}, \lean{bftCasesAB\_of\_caseB}
+  (\lean{ACPP.CaseA})\\
+Theorem~\ref{thm:bft}(3); \cite[\S5]{BFT} & \lean{bftIneq51},
+  \lean{bftLemma51}, \lean{bftIneq53}, \dots, \lean{bftIneq58},
+  \lean{bftCaseDIneq\_of\_crossProduct} (\lean{ACPP.CaseDIneq})\\
+Corollary~\ref{cor:bft} & \lean{citedInputs\_of\_bft},
+  \lean{headline\_of\_bft} (\lean{Main})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
+Theorem~\ref{thm:fishburn} & \lean{fishburn}, \lean{fishburn\_weak},
+  \lean{card\_strictMaps\_mul\_le} (\lean{ACPP.Fishburn}); \lean{listExts},
+  \lean{extCount} (\lean{ACPP.ListExt})\\
+Lemma~\ref{lem:bft35}; ($**$) & \lean{posCount\_ratio\_mono},
+  \lean{posCount\_cross}, \lean{rposCount\_cross} (\lean{ACPP.Positions})\\
+Theorem~\ref{thm:cross} & \lean{card\_filter\_listExts\_split}
+  (\lean{ACPP.ListExt}); \lean{linExtEquiv} (\lean{ACPP.LinExtList});
+  \lean{card\_bftEvent\_eq}, \lean{crossCount\_mul\_le},
+  \lean{bftCrossProduct} (\lean{ACPP.CrossProduct})\\
+Input~3; Corollary~\ref{cor:lit} & \lean{bftCaseDIneq},
+  \lean{headline\_of\_kahnLinial\_packing\_caseB} (\lean{Main})\\
+\midrule
+Definition~\ref{def:ks} & \lean{KSLogConcave} (\lean{ACPP.Defs})\\
+Lemma~\ref{lem:seqcond} & \lean{pairSeq}, \lean{pairSeq\_one\_pos},
+  \lean{pairSeq\_noGap}, \lean{sum\_pairSeq}, \lean{pairSeq\_two\_add\_le},
+  \lean{height\_sub\_eq\_sum} (\lean{ACPP.PairSeq});
+  \lean{prob\_succ\_eq\_prob\_succ} (\lean{ACPP.CaseA})\\
+Lemma~\ref{lem:ft23} & \lean{PromSteps}, \lean{PromSteps.inj}
+  (\lean{ACPP.Promotion}); \lean{prob\_promote}, \lean{pairSeq\_succ\_le\_add}
+  (\lean{ACPP.Lemma23})\\
+Lemma~\ref{lem:packseq} & \lean{IsLCSeq}, \lean{IsLCSeq.mul\_tail\_le},
+  \lean{IsLCSeq.sum\_mul\_le}, \lean{IsLCSeq.le\_geom} (\lean{ACPP.LogConcave});
+  \lean{exists\_packLevel} (\lean{ACPP.Packed}); \lean{exists\_isPacked},
+  \lean{IsPacked.seqHeight\_le\_of\_isLCSeq} (\lean{ACPP.PackingSeq})\\
+Theorem~\ref{thm:kspacking} & \lean{isLCSeq\_pairSeq} (\lean{ACPP.KSSeq});
+  \lean{ksPacking\_of\_logConcave} (\lean{ACPP.Packing})\\
+Theorem~\ref{thm:caseB}; Lemma~\ref{lem:powlt} & \lean{caseB\_height\_bound},
+  \lean{bftCaseB\_of\_logConcave} (\lean{ACPP.CaseB});
+  \lean{one\_third\_le\_of\_isLCSeq}, \lean{exists\_one\_add\_pow\_lt}
+  (\lean{ACPP.CaseBIneq})\\
+Corollary~\ref{cor:ks} &
+  \lean{headline\_of\_kahnLinial\_packing\_logConcave},
+  \lean{headline\_of\_kahnLinial\_logConcave} (\lean{Main})\\
+\midrule
+Lemmas~\ref{lem:expJ}, \ref{lem:klseq} & \lean{one\_add\_pow\_le\_exp\_mul},
+  \lean{exists\_one\_add\_pow\_le\_exp\_mul}, \lean{IsLCSeq.mul\_sub\_le\_sq},
+  \lean{sum\_le\_one\_sub\_exp\_mul} (\lean{ACPP.KahnLinialSeq});
+  \lean{sum\_mul\_ge\_of\_le\_geom} (\lean{ACPP.LogConcave})\\
+Theorem~\ref{thm:kl} & \lean{kahnLinial\_of\_logConcave} (\lean{ACPP.KahnLinial})\\
+Corollary~\ref{cor:ksonly} & \lean{headline\_of\_logConcave} (\lean{Main})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
+Definition~\ref{def:af}; Lemma~\ref{lem:bern} & \lean{IsConvexBody},
+  \lean{AlexandrovFenchelTwoBodies} (\lean{ACPP.AlexandrovFenchel});
+  \lean{bernstein\_coeff\_eq} (\lean{ACPP.Subdivision})\\
+Definition~\ref{def:afsi}; Lemma~\ref{lem:afsi} & \lean{IsPolytope},
+  \lean{normalFace}, \lean{StronglyIsomorphic},
+  \lean{AlexandrovFenchelStronglyIsomorphic},
+  \lean{AlexandrovFenchelStronglyIsomorphic.of\_fintype},
+  \lean{alexandrovFenchelStronglyIsomorphic\_of\_twoBodies}
+  (\lean{ACPP.StronglyIsomorphic})\\
+Lemma~\ref{lem:slice} & \lean{orderPolytope}, \lean{orderSlice},
+  \lean{isCompact\_orderSlice}, \lean{convex\_orderSlice},
+  \lean{orderSlice\_minkowski} (\lean{ACPP.OrderSlice})\\
+Lemma~\ref{lem:chainvol} & \lean{chainSet}, \lean{volume\_chainSet},
+  \lean{measurePreserving\_shear}, \lean{volume\_subtype\_prod}
+  (\lean{ACPP.ChainVolume})\\
+Theorem~\ref{thm:slicevol} & \lean{sliceCell}, \lean{sliceCell\_eq\_preimage},
+  \lean{volume\_sliceCell}, \lean{volume\_orderSlice} (\lean{ACPP.SliceVolume})\\
+Lemmas~\ref{lem:slicepoly}--\ref{lem:sliceiso} &
+  \lean{orderSlice\_eq\_convexHull}, \lean{isPolytope\_orderSlice},
+  \lean{interior\_orderSlice\_nonempty}, \lean{stronglyIsomorphic\_orderSlice}
+  (\lean{ACPP.SlicePolytope}); \lean{stronglyIsomorphic\_smul\_add\_smul}
+  (\lean{ACPP.StronglyIsomorphic})\\
+Lemmas~\ref{lem:subdiv}, \ref{lem:slicecomb} & \lean{subdivCoeff},
+  \lean{sum\_subdivCoeff}, \lean{mul\_le\_sq\_of\_subdivCoeff}
+  (\lean{ACPP.Subdivision}); \lean{smul\_orderSlice\_add\_smul}
+  (\lean{ACPP.SlicePolytope}); \lean{volume\_smul\_orderSlice\_add\_smul}
+  (\lean{ACPP.KahnSaks})\\
+Theorem~\ref{thm:ksaf} & \lean{pairSeq\_mul\_le\_sq},
+  \lean{ksLogConcave\_of\_alexandrovFenchelStronglyIsomorphic},
+  \lean{ksLogConcave\_of\_alexandrovFenchel} (\lean{ACPP.KahnSaks})\\
+Corollary~\ref{cor:af} & \lean{headline\_of\_alexandrovFenchelStronglyIsomorphic},
+  \lean{headline\_of\_alexandrovFenchel} (\lean{Main})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
+Lemma~\ref{lem:bm1} & \lean{brunnMinkowski\_line\_of\_isCompact},
+  \lean{brunnMinkowski\_line} (\lean{ACPP.PrekopaLeindler})\\
+Lemma~\ref{lem:pl1} & \lean{lintegral\_eq\_lintegral\_volume\_lt},
+  \lean{prekopaLeindler\_line\_normalized}, \lean{prekopaLeindler\_line}
+  (\lean{ACPP.PrekopaLeindler})\\
+Theorem~\ref{thm:bm} & \lean{brunnMinkowski\_mul}, \lean{brunnMinkowski},
+  \lean{brunnMinkowski\_add}, \lean{brunnMinkowski\_plane}
+  (\lean{ACPP.BrunnMinkowski})\\
+Lemma~\ref{lem:quadpoly} & \lean{binomPoly},
+  \lean{nonneg\_of\_binomPoly\_nonneg}, \lean{binomPoly\_mul\_le\_sq}
+  (\lean{ACPP.MinkowskiQuadratic})\\
+Theorem~\ref{thm:mq} & \lean{minkowskiQuadratic},
+  \lean{minkowskiQuadratic\_symm}, \lean{mul\_le\_sq\_of\_first\_or\_last},
+  \lean{mul\_le\_sq\_of\_le\_three} (\lean{ACPP.MinkowskiQuadratic})\\
+Definition~\ref{def:afsiinner}; Corollary~\ref{cor:afinner} &
+  \lean{AlexandrovFenchelStronglyIsomorphicInner},
+  \lean{AlexandrovFenchelStronglyIsomorphic.inner},
+  \lean{alexandrovFenchelStronglyIsomorphic\_of\_inner}
+  (\lean{ACPP.MinkowskiQuadratic});
+  \lean{headline\_of\_alexandrovFenchelStronglyIsomorphicInner} (\lean{Main})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
+Lemma~\ref{lem:faces} & \lean{normalFace\_convexHull},
+  \lean{isPolytope\_normalFace}, \lean{finite\_range\_normalFace},
+  \lean{normalFace\_eq\_of\_normalFace\_smul\_add\_smul\_eq}
+  (\lean{ACPP.PolytopeFace})\\
+Lemma~\ref{lem:pyrdecomp} & \lean{pyramid},
+  \lean{dotProduct\_pos\_of\_mem\_normalFace},
+  \lean{exists\_mem\_pyramid\_normalFace},
+  \lean{aedisjoint\_pyramid\_normalFace},
+  \lean{volume\_eq\_sum\_volume\_pyramid} (\lean{ACPP.Pyramid})\\
+Lemma~\ref{lem:pyrvol} & \lean{volume\_eq\_lintegral\_volume\_slice}
+  (\lean{ACPP.Cavalieri}); \lean{pyramidMap}, \lean{pyramidConst},
+  \lean{pyramidConst\_pos}, \lean{volume\_pyramid} (\lean{ACPP.Pyramid})\\
+Lemma~\ref{lem:center} & \lean{IsPolytope.exists\_smul\_sub\_smul\_mem},
+  \lean{neg\_smul\_mem\_of\_le}, \lean{zero\_mem\_interior\_of\_neg\_smul\_mem}
+  (\lean{ACPP.MixedVolume})\\
+Theorem~\ref{thm:mink} & \lean{binomForm}, \lean{mul\_binomForm},
+  \lean{minkowski\_succ\_of\_centered},
+  \lean{minkowski\_volume\_smul\_add\_smul} (\lean{ACPP.MixedVolume})\\
+Definition~\ref{def:mv}; Lemmas~\ref{lem:mvtrans}, \ref{lem:mvsymm} &
+  \lean{mixedVolume}, \lean{volume\_smul\_add\_smul\_eq\_mixedVolume},
+  \lean{mixedVolume\_unique}, \lean{mixedVolume\_unique\_of\_interior},
+  \lean{mixedVolume\_self}, \lean{mixedVolume\_symm},
+  \lean{mixedVolume\_add\_singleton}, \lean{normalFace\_add\_singleton},
+  \lean{StronglyIsomorphic.add\_singleton},
+  \lean{zero\_mem\_interior\_add\_singleton} (\lean{ACPP.MixedVolume})\\
+Definitions~\ref{def:afmv}, \ref{def:afmvlower}, \ref{def:afmvlower centered};
+  Corollary~\ref{cor:afmv} & \lean{AlexandrovFenchelMixedVolumeInner},
+  \lean{AlexandrovFenchelMixedVolumeInnerLower},
+  \lean{AlexandrovFenchelMixedVolumeInnerLowerCentered},
+  \lean{alexandrovFenchelStronglyIsomorphicInner\_iff},
+  \lean{alexandrovFenchelMixedVolumeInner\_of\_lower},
+  \lean{AlexandrovFenchelMixedVolumeInner.lower},
+  \lean{alexandrovFenchelMixedVolumeInner\_iff\_lower},
+  \lean{alexandrovFenchelMixedVolumeInnerLower\_of\_centered},
+  \lean{AlexandrovFenchelMixedVolumeInnerLower.centered},
+  \lean{alexandrovFenchelMixedVolumeInnerLower\_iff\_centered}
+  (\lean{ACPP.MixedVolume});
+  \lean{headline\_of\_alexandrovFenchelMixedVolumeInner},
+  \lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLower},
+  \lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLowerCentered}
+  (\lean{Main})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
+Lemma~\ref{lem:mvscale} & \lean{IsPolytope.smul},
+  \lean{zero\_mem\_interior\_smul}, \lean{StronglyIsomorphic.smul},
+  \lean{mixedVolume\_smul} (\lean{ACPP.MixedVolume})\\
+Definition~\ref{def:afmvlower unit}; Lemma~\ref{lem:unitvol};
+  Corollary~\ref{cor:afmv2} & \lean{AlexandrovFenchelMixedVolumeInnerLowerUnitVolume},
+  \lean{exists\_unitVolume\_smul},
+  \lean{alexandrovFenchelMixedVolumeInnerLowerCentered\_of\_unitVolume},
+  \lean{AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume},
+  \lean{alexandrovFenchelMixedVolumeInnerLowerCentered\_iff\_unitVolume}
+  (\lean{ACPP.MixedVolume});
+  \lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLowerUnitVolume}
+  (\lean{Main})\\
+The form $\langle\cdot,\cdot\rangle_M$ & \lean{bform}, \lean{bform\_comm},
+  \lean{bform\_mulVec\_self}, \lean{bform\_pullback} (\lean{ACPP.Hyperbolic})\\
+Definition~\ref{def:hyp} & \lean{IsHyperbolic},
+  \lean{isHyperbolic\_of\_nonpos}, \lean{IsHyperbolic.pullback}
+  (\lean{ACPP.Hyperbolic})\\
+Theorem~\ref{thm:hyp} & \lean{rayleigh\_identity},
+  \lean{isHyperbolic\_of\_complement},
+  \lean{IsHyperbolic.eigenvectors\_parallel},
+  \lean{complement\_of\_eigenvectors\_parallel},
+  \lean{isHyperbolic\_iff\_complement},
+  \lean{isHyperbolic\_iff\_eigenvectors\_parallel} (\lean{ACPP.Hyperbolic})\\
+Theorem~\ref{thm:lg} & \lean{normalized}, \lean{normalized\_mulVec\_self},
+  \lean{bochner\_of\_inh\_pull}, \lean{nonpos\_of\_orthogonal},
+  \lean{isHyperbolic\_of\_localGlobal}, \lean{isHyperbolic\_of\_inh\_pull}
+  (\lean{ACPP.Hyperbolic})\\
+Theorem~\ref{prop:pf} & \lean{eigenvalue\_le\_one\_of\_irreducible},
+  \lean{eq\_smul\_of\_eigenvalue\_one} (\lean{ACPP.Hyperbolic})\\
+After Theorem~\ref{prop:pf} & \lean{isHyperbolic\_of\_inh\_pull\_irreducible},
+  \lean{isHyperbolic\_onesTwo} (\lean{ACPP.Hyperbolic}); used on no route to the
+  margin\\
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
+Lemma~\ref{lem:support} & \lean{support}, \lean{mem\_normalFace\_iff\_support\_eq},
+  \lean{exists\_support\_eq}, \lean{support\_add\_singleton},
+  \lean{support\_smul\_add\_smul}, \lean{support\_pos\_of\_mem\_interior}
+  (\lean{ACPP.Support}); used on no route to the margin\\
+Theorem~\ref{thm:faceface} & \lean{normalFace\_normalFace},
+  \lean{exists\_normalFace\_normalFace\_eq\_normalFace} (\lean{ACPP.Faces})\\
+Lemma~\ref{lem:proj} & \lean{normalFace\_removeNth\_image},
+  \lean{finrank\_vectorSpan\_removeNth\_image}, \lean{injective\_pyramidMap}
+  (\lean{ACPP.Faces})\\
+Corollary~\ref{cor:faceiso} & \lean{StronglyIsomorphic.face},
+  \lean{StronglyIsomorphic.removeNth\_image},
+  \lean{StronglyIsomorphic.facet\_removeNth\_image} (\lean{ACPP.Faces});
+  \lean{StronglyIsomorphic.refl}, \lean{StronglyIsomorphic.symm},
+  \lean{StronglyIsomorphic.trans} (\lean{ACPP.StronglyIsomorphic})\\
+Lemma~\ref{lem:interior}, Theorem~\ref{thm:facet} &
+  \lean{interior\_nonempty\_iff\_finrank\_vectorSpan},
+  \lean{interior\_nonempty\_of\_volume\_pos},
+  \lean{finrank\_vectorSpan\_normalFace\_le},
+  \lean{exists\_facet\_of\_mem\_interior} (\lean{ACPP.Faces})\\
+Theorem~\ref{thm:recursion} & \lean{volume\_smul\_add\_smul\_eq\_zero\_of\_span\_ne\_top},
+  \lean{minkowski\_succ\_decomposition} (\lean{ACPP.MixedVolume});
+  \lean{exists\_neg\_smul\_subset\_of\_mem\_interior},
+  \lean{mixedVolume\_eq\_sum\_binomLift} (\lean{ACPP.MixedVolumeRecursion})\\
+Theorem~\ref{thm:mvpos} & \lean{mixedVolume\_pos\_of\_stronglyIsomorphic}
+  (\lean{ACPP.MixedVolumeRecursion}); used on no route to the margin\\
+Lemma~\ref{lem:ridge} & \lean{support\_normalFace\_sub\_smul},
+  \lean{support\_normalFace\_eq\_of\_mem},
+  \lean{support\_normalFace\_sub\_smul\_of\_mem},
+  \lean{support\_image\_removeNth} (\lean{ACPP.Ridges})\\
+Lemma~\ref{lem:sharedface} & \lean{normalFace\_normalFace\_eq\_inter},
+  \lean{normalFace\_add\_eq\_inter}, \lean{normalFace\_smul\_add\_smul\_eq\_inter},
+  \lean{normalFace\_normalFace\_eq\_of\_subset} (\lean{ACPP.Ridges})\\
+Theorem~\ref{thm:ridges} & \lean{exists\_second\_facet},
+  \lean{normalFace\_eq\_or\_eq\_of\_subset\_ridge},
+  \lean{facet\_of\_facet\_eq\_or\_eq},
+  \lean{finrank\_vectorSpan\_le\_of\_hyperplane} (\lean{ACPP.Ridges}); used on no
+  route to the margin\\
+Lemma~\ref{lem:mvscale2} & \lean{mixedVolume\_image},
+  \lean{mixedVolume\_comp\_smul\_volume},
+  \lean{mixedVolume\_comp\_smul\_volume'} (\lean{ACPP.Ridges})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sloppypar}
+The theorem \lean{components} bundles the four statements that are proved
+outright, namely \lean{SharedMiddleBound}, \lean{MarkedPathBound},
+\lean{FirstVertexBound} and \lean{MarginArithmetic}. For every name in the
+tables,
+\lean{\#print axioms}
+reports only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, or
+no axioms (\lean{F\_four} and \lean{Imposed}). The development contains no \lean{sorry},
+\lean{admit}, \lean{native\_decide} or \lean{axiom} declarations. Each module
+was built from scratch with warnings treated as errors and replayed by
+\lean{leanchecker}. The repository file \path{VERIFY-318.md} records the
+commands and outputs.
+\end{sloppypar}
+
+\paragraph{Finite regressions.}
+The exact replay in the PR checks finitely many instances of these theorems:
+\begin{itemize}
+\item $F(D)\cdot\ext(P;a\pre b\pre c)\ge\ext(P)$ for all feasible triples of all
+  labelled posets on $3$ to $6$ elements (Theorem~\ref{thm:A});
+\item the block conditions in Lemma~\ref{lem:chain};
+\item $5{,}151$ instances of Lemma~\ref{lem:exchange} with $D\le100$;
+\item the rational constants of Lemma~\ref{lem:margin}.
+\end{itemize}
+Lean proves each of them in general.
+
+\section{What is not claimed}
+
+\begin{itemize}
+\item The margin $\delta(P)>\cz+1/(12F(D))$ is not formally proved. It is
+  proved conditionally on Definition~\ref{def:afmvlower unit}
+  (Corollary~\ref{cor:afmv2}), the lower half $2\le j$, $2j\le m$ of the
+  inner-index Alexandrov--Fenchel inequality for the mixed volumes of two
+  strongly isomorphic polytopes of volume one with the origin in their
+  interiors, which is not formalized. This is
+  equivalent to Definitions~\ref{def:afmvlower centered}, \ref{def:afmvlower},
+  \ref{def:afmv} and~\ref{def:afsiinner}, and hence to
+  Definition~\ref{def:afsi}. The cases $j=1$ and $j=m-1$ are proved
+  (Theorem~\ref{thm:mq}), and the upper inner indices follow from the lower
+  ones by the symmetry of Lemma~\ref{lem:mvsymm}. Lean derives
+  Definition~\ref{def:afsi} from Definition~\ref{def:af}, Minkowski's theorem on
+  mixed volumes and the Alexandrov--Fenchel inequality for two convex bodies.
+  Minkowski's theorem is formalized only for two polytopes
+  (Theorem~\ref{thm:mink}), and the Alexandrov--Fenchel inequality only for
+  the indices $j=1$ and $j=m-1$ (Theorem~\ref{thm:mq}). Definition~\ref{def:af} is
+  transcribed from~\cite[Theorems~6.1, 6.2]{CP}, with convex bodies as
+  in~\cite{SvH}. Definition~\ref{def:afsi} is transcribed
+  from~\cite[Theorem~6.2]{CP}, with polytopes and faces as
+  in~\cite[\S2.1.1]{SvH}, strong isomorphism as in~\cite[\S5]{SvH19}
+  and~\cite[\S6.2]{CP}, and the dimension of a set as in~\cite[\S4]{vHYZ}.
+  Definition~\ref{def:afsiinner} restricts Definition~\ref{def:afsi} to the
+  indices $2\le j\le m-2$. Theorem~\ref{thm:mink} and the symmetry of
+  Lemma~\ref{lem:mvsymm} are transcribed from~\cite[Theorem~6.1, \S6.1]{CP},
+  the theorem for polytopes with $r=2$. Definitions~\ref{def:afmv}
+  and~\ref{def:afmvlower} are from~\cite[Theorem~6.2]{CP}, the latter retaining
+  only the indices $2\le j$, $2j\le m$.
+  Definitions~\ref{def:afmvlower centered} and~\ref{def:afmvlower unit} restrict
+  it further, to polytopes with the origin in their interiors and to polytopes
+  of volume one; the latter restriction is a normalization of this
+  formalization, and Lemma~\ref{lem:mvscale} is the multilinearity
+  of~\cite[\S6.1]{CP} in each argument. Section~\ref{sec:faces} is transcribed
+  from~\cite[\S6.2]{CP}: Theorem~\ref{thm:recursion} and Theorem~\ref{thm:mvpos}
+  are Lemmas~6.8 and~6.3 of~\cite{CP} for two polytopes, and the proof of
+  Theorem~\ref{thm:mvpos} is an induction on the dimension, not the appeal to
+  the monotonicity of mixed volumes that~\cite{CP} makes. Lemma~\ref{lem:ridge}
+  is Lemma~6.6 of~\cite{CP} in its two parts, for directions in place of the unit
+  normals, and Theorem~\ref{thm:ridges} is the structure of the faces of
+  dimension $m-2$ that~\cite[\S6.2--6.3]{CP} takes as known; the mixed volume
+  matrix is not defined here. Section~\ref{sec:hyp}
+  is transcribed from~\cite[\S3.2--3.4]{CP} and~\cite[Lemma~2.9]{SvH19};
+  Theorem~\ref{prop:pf} proves, for the matrices to which~\cite{CP} applies it,
+  the two consequences of the Perron--Frobenius theorem that the proof
+  of~\cite[Theorem~3.4]{CP} cites, and does not reprove that theorem in general.
+  The proof of Theorem~\ref{thm:mink} uses the
+  decomposition into pyramids from the proof of~\cite[Lemma~6.7]{CP}; the
+  textbook proofs of Minkowski's theorem that~\cite{CP} cites were not
+  consulted. Theorem~\ref{thm:bm} and Lemmas~\ref{lem:bm1}
+  and~\ref{lem:pl1} are transcribed from~\cite[Lecture~5]{Ball}, and the case
+  of the plane from~\cite[Theorem~6.16]{CP}; Lemma~\ref{lem:pl1} assumes $f$
+  and $g$ bounded, the case to which Ball reduces, and that reduction is not
+  formalized. Section~\ref{sec:af} follows the account of the proof of Kahn
+  and Saks in~\cite[\S3.1]{vHYZ}. The Kahn--Saks inequality is transcribed
+  from~\cite[Theorem~2.4]{FT}; neither was compared with~\cite{KS}. Input~1 of Definition~\ref{def:inputs}, now proved from it
+  (Theorem~\ref{thm:kl}), is transcribed from~\cite{ACPP} and was not compared
+  with~\cite{KL}. The three cited results of
+  Definition~\ref{def:bft}, and Theorem~3.4 and Lemma~3.5 of~\cite{BFT}, were
+  compared with the published~\cite{BFT}; for the packing lemma, see
+  Remark~\ref{rem:lemma22}. Theorem~\ref{thm:fishburn} was not compared
+  with~\cite{Fish}.
+\item The algebraic engine of Section~\ref{sec:hyp} and the facts of
+  Section~\ref{sec:faces} are not applied to the inequality. The mixed volume
+  matrix of~\cite[\S6.3]{CP}, its relation to the support vectors of the
+  facets~\cite[Lemmas~6.9--6.11, 6.14]{CP}, the irreducibility of its
+  facet graph~\cite[Lemma~6.12]{CP} and the planar case~\cite[Lemma~6.17]{CP} are
+  not formalized, nor are the perturbation of the support vector of a simple
+  polytope~\cite[Lemma~6.4]{CP} and the passage from simple to general
+  polytopes~\cite[\S6.5]{CP}. So neither section yields a new case of the
+  Alexandrov--Fenchel inequality beyond Theorem~\ref{thm:mq}, no theorem of
+  either is used on any route to the margin, and the hypothesis of
+  Definition~\ref{def:afmvlower unit} is not reduced further.
+\item The cross product conjecture~\cite[Conjecture~3.1]{BFT} is proved only in
+  the case $i=j=1$ of~\cite[Theorem~3.2]{BFT}.
+\item No new bound for posets of unbounded range is claimed, and the
+  $1/3$--$2/3$ conjecture is not addressed.
+\item The following claims made in the PR are not formalized: the sharpness of
+  the marked-path bound for an even number of marked elements; the refinement in
+  the case $a\inc c$; and the asymptotic $F(D)=\Theta((27/4)^D/D)$. Only
+  $F(D)\le8^D$ is proved.
+\end{itemize}
+
+\begin{thebibliography}{10}
+\bibitem{ACPP}
+M.~Aires, S.~H.~Chan, I.~Pak and G.~Panova,
+\emph{Breaking the infinite barrier in the $1/3$--$2/3$ conjecture},
+arXiv:2609.30888v2 [math.CO], October 28, 2026.
+
+\bibitem{BFT}
+G.~Brightwell, S.~Felsner and W.~T.~Trotter,
+\emph{Balancing pairs and the cross product conjecture},
+Order \textbf{12} (1995), 327--349.
+
+\bibitem{KL}
+J.~Kahn and N.~Linial,
+\emph{Balancing extensions via Brunn--Minkowski},
+Combinatorica \textbf{11} (1991), 363--368.
+
+\bibitem{KS}
+J.~Kahn and M.~Saks,
+\emph{Balancing poset extensions},
+Order \textbf{1} (1984), 113--126.
+
+\bibitem{Fish}
+P.~C.~Fishburn,
+\emph{A correlational inequality for linear extensions of a poset},
+Order \textbf{1} (1984), 127--137.
+
+\bibitem{AD}
+R.~Ahlswede and D.~E.~Daykin,
+\emph{An inequality for the weights of two families of sets, their unions and
+intersections},
+Z. Wahrscheinlichkeitstheorie verw. Gebiete \textbf{43} (1978), 183--185.
+
+\bibitem{FT}
+S.~Felsner and W.~T.~Trotter,
+\emph{Balancing pairs in partially ordered sets},
+in: Combinatorics, Paul Erd\H{o}s is Eighty, Vol.~1, 1993, 145--157.
+
+\bibitem{CP}
+S.~H.~Chan and I.~Pak,
+\emph{Introduction to the combinatorial atlas},
+arXiv:2203.01533v1 [math.CO], March 3, 2022.
+
+\bibitem{SvH}
+Y.~Shenfeld and R.~van Handel,
+\emph{The extremals of the Alexandrov--Fenchel inequality for convex polytopes},
+Acta Math. \textbf{231} (2023), 89--204; arXiv:2011.04059v2.
+
+\bibitem{Ball}
+K.~Ball,
+\emph{An elementary introduction to modern convex geometry},
+in: Flavors of Geometry, MSRI Publications \textbf{31} (1997), 1--58.
+
+\bibitem{SvH19}
+Y.~Shenfeld and R.~van Handel,
+\emph{Mixed volumes and the Bochner method},
+arXiv:1811.08710v4 [math.MG], March 5, 2019.
+
+\bibitem{vHYZ}
+R.~van Handel, A.~Yan and X.~Zeng,
+\emph{The extremals of the Kahn--Saks inequality},\\
+arXiv:2309.13434v2 [math.CO], June 30, 2024.
+
+\bibitem{BW}
+G.~Brightwell and C.~Wright,
+\emph{The $1/3$--$2/3$ conjecture for $5$-thin posets},
+SIAM J. Discrete Math. \textbf{5} (1992), 467--474.
+
+\bibitem{Pec}
+M.~Peczarski,
+\emph{The gold partition conjecture for $6$-thin posets},
+Order \textbf{25} (2008), 91--103.
+
+\bibitem{repo}
+The \texttt{math-proofs} repository.\\
+PR~\#122, directional shuffle bound:
+\lean{PosetFiber.choose\_bound\_for\_rank\_extensions}.\\
+PR~\#318, this work:
+\path{research/reports/2026-12-07-poset-shared-middle-budget/}.
+\end{thebibliography}
+
+\end{document}
