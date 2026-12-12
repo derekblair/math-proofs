@@ -51,6 +51,9 @@ import MathProofs.ErdosGyarfas.TorusHNF
 import MathProofs.ErdosGyarfas.TorusPatch
 import MathProofs.ErdosGyarfas.TorusWrap
 import MathProofs.ErdosGyarfas.Doubling
+-- Erdős–Gyárfás diameter-four hub dossier of PR #140: the radius-three theorem and the
+-- reduction of the three degree profiles to Ducoffe–Dumitru Theorem 5.1 and finite gap cases
+import MathProofs.ErdosGyarfas.DiameterFour
 -- Nested threshold site frontier of PR #137: exact capsule/site optimum for four domains
 import MathProofs.NestedThreshold
 

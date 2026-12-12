@@ -1,0 +1,1670 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{5em}
+\tolerance=1000
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\begingroup\ttfamily\def\_{\textunderscore\allowbreak}#1\endgroup}
+\newcommand{\lab}{\ell}
+\DeclareMathOperator{\dist}{dist}
+\title{Erd\H{o}s--Gy\'arf\'as in diameter four with one or two exceptional degrees:\\
+the radius-three theorem and order bounds in Lean,\\ and a reduction to finitely many enumerated cases}
+\author{}
+\date{Draft, 10 December 2026}
+\hypersetup{pdftitle={Erdos-Gyarfas in diameter four with one or two exceptional degrees: the radius-three theorem and order bounds in Lean, and a reduction to finitely many enumerated cases}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Erd\H{o}s--Gy\'arf\'as conjecture asserts that every finite simple graph
+of minimum degree at least three contains a cycle whose length is a power
+of two. A dossier in pull request \#140 of the math-proofs repository makes
+three claims about finite connected simple graphs of diameter at most four.
+(S)~If one vertex has degree greater than three and all others are cubic,
+the graph has such a cycle. (T)~The same holds with exactly two vertices of
+degree four. (M)~The same holds with one vertex of degree four and one of
+degree five. In cases S and M it has a $4$-cycle or an $8$-cycle once its
+order exceeds $40$. This note records what is proved in Lean~4 with Mathlib.
+The dossier's radius-three theorem is proved in full. Suppose every vertex
+other than $h$ is cubic, $h$ has a neighbour, and every vertex is within
+distance three of $h$. Then the graph contains a $4$-cycle or an $8$-cycle.
+No bound on the degree of $h$, on the diameter or on triangles is assumed.
+The dossier's written proofs at the largest orders are proved as well, from
+a rooted deficit identity that Lean derives from the graph. In diameter
+four, a graph with no $4$-cycle and no $8$-cycle has order at most $41$ in~S,
+and at most $42$ in~T when the two hubs are not adjacent. In~M, a graph with
+no $8$-cycle has order at most $45$. Without any cycle hypothesis, T~excludes
+order~$48$ and M~excludes order~$49$. Orders $42$, $43$ and~$44$ in~S and
+order~$44$ in~T, which the dossier settles by enumeration, are excluded by
+Lean proofs that follow its case analyses down to labelled charts. For each
+hub placement and degree that the case analyses leave on a chart, a
+certificate shows that the chart cannot be completed; the Lean kernel checks
+it by evaluating a checker that is proved sound. For each of S, T and M,
+Lean proves that the claim follows from two inputs. The first is part~(1) of
+Theorem~5.1 of Ducoffe and Dumitru (for~T, also part~(3)); only its
+restriction to the profile is used. That theorem is a computer verification
+and enters only as a hypothesis. The second is an explicit residual family
+of cases: in~S, a hub of eccentricity four at order~$41$; in~T, two
+nonadjacent hubs at order~$42$; in~M, orders $41$, $43$ and $45$.
+The dossier settles the residual cases by exact C++17 enumerations, which
+are replayed but not formalized. So the three claims themselves are not
+Lean theorems. The Lean results use only the axioms \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. The certificates are checked
+by the kernel (\lean{decide +kernel}), not by compiled code
+(\lean{native\_decide}).
+\end{abstract}
+
+\section{Introduction and status of the claims}\label{sec:intro}
+
+A cycle is \emph{dyadic} if its length is a power of two. The
+Erd\H{o}s--Gy\'arf\'as conjecture asserts that every finite simple graph of
+minimum degree at least three contains a dyadic cycle. Ducoffe and
+Dumitru~\cite{DD} verified it by computer for several classes of small
+graphs, which they state as follows.
+
+\begin{theorem}[{Ducoffe--Dumitru~\cite[Theorem~5.1]{DD}}]\label{thm:dd}
+Let $G$ be a graph of order $n$ and minimum degree at least three, such
+that at least one of the following conditions holds: \textup{(1)}
+$n\le 40$; \textup{(2)} $G$ is bipartite and $n\le 66$; \textup{(3)} $G$
+is cubic and $n\le 48$. Then $G$ contains a cycle whose length is a power
+of two.
+\end{theorem}
+
+Only parts~(1) and~(3) are used here. They are stated in Lean as the
+propositions \lean{DucoffeDumitruOrder40} and \lean{DucoffeDumitruCubic48}
+(Section~\ref{sec:statements}), for nonempty vertex sets, and are never
+proved. The reduction uses them only through four special cases, one for
+each way it applies them (Definition~\ref{def:small}).
+
+The dossier \path{research/eg-diameter-four-hubs/} of pull request \#140
+considers finite connected simple graphs of diameter at most four;
+triangles are allowed. A vertex is \emph{cubic} if it has degree three.
+It claims:
+
+\begin{description}
+\item[(S) Single hub.] If one vertex has degree greater than three and all
+others are cubic, then $G$ has a dyadic cycle, and if $n>40$ it has a
+$C_4$ or a $C_8$.
+\item[(T) Two degree-four hubs.] If exactly two vertices have degree four
+and all others are cubic, then $G$ has a dyadic cycle.
+\item[(M) Mixed hubs.] If one vertex has degree four, one has degree five
+and all others are cubic, then $G$ has a dyadic cycle, and if $n>40$ it
+has a $C_4$ or a $C_8$.
+\end{description}
+
+Its arguments combine Theorem~\ref{thm:dd}, written proofs, and exact
+C++17 enumerations. Table~\ref{tab:status} lists what this note proves in
+Lean.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.5\textwidth}p{0.45\textwidth}@{}}
+\toprule
+Statement & Status \\
+\midrule
+Radius-three theorem (Theorem~\ref{thm:radius}) & Proved in Lean (\lean{radius\_three}). \\
+Order at most $46$ for a hub of eccentricity four; at most $48$ and even in~T; at most $49$ and odd in~M (Theorem~\ref{thm:orders}) & Proved in Lean. \\
+Adjacent hubs in~T: deleting their edge leaves a cubic graph (Proposition~\ref{prop:adjacent}) & Proved in Lean. \\
+The rooted deficit identity (Theorem~\ref{thm:deficit}) & Proved in Lean. \\
+No $C_4$ and no $C_8$: order at most $44$ in~S and in~T with nonadjacent hubs. No $C_8$: order at most $45$ in~M. No order $48$ in~T and no order $49$ in~M (Sections~\ref{sec:single} and~\ref{sec:two}) & Proved in Lean, formalizing the dossier's written gap proofs. \\
+S with a far hub, no $C_4$ and no $C_8$: orders not $42$, $43$ or $44$, so at most $41$ (Sections~\ref{sec:s44}--\ref{sec:s42full}) & Proved in Lean: the dossier's case analyses, with kernel-checked certificates in place of its enumerations. \\
+T with nonadjacent hubs, no $C_4$ and no $C_8$: order not $44$, so at most $42$ (Section~\ref{sec:t44}) & Proved in Lean: the dossier's case analysis, with kernel-checked certificates in place of its enumeration. \\
+S, T, M follow from the restrictions of Theorem~\ref{thm:dd} (Definition~\ref{def:small}) and the residual cases (Definition~\ref{def:residual}); order~$41$ suffices in~S and order~$42$ suffices in~T (Theorem~\ref{thm:residual}) & Proved in Lean. \\
+The restrictions of Theorem~\ref{thm:dd} & Proved in Lean from Theorem~\ref{thm:dd}(1),(3) (Proposition~\ref{prop:small}). \\
+Theorem~\ref{thm:dd}(1),(3) & External computation, used as a hypothesis. \\
+The residual cases (Definition~\ref{def:residual}); in~S only order~$41$, in~T only order~$42$, in~M orders $41$, $43$ and $45$ & Dossier: exact C++17 enumerations; replayed, not formalized. \\
+Claims S, T, M & Stated exactly in Lean; not proved there. \\
+\bottomrule
+\end{tabular}
+\caption{What is proved in Lean.}\label{tab:status}
+\end{table}
+
+Of the dossier's arguments that produce a cycle, the radius-three theorem
+is the only one that works at every order without Theorem~\ref{thm:dd} or
+an enumeration; the others bound the order. In the single-hub profile it
+settles every hub of eccentricity at most three at every order. The
+remaining hubs have eccentricity four. Then the order is at most $46$, and
+at most $41$ if there is no $C_4$ and no $C_8$.
+
+\paragraph{Prior work.} We know of no earlier statement of these three
+profiles. The dossier makes no priority claim, and neither does this note.
+Nothing here proves or refutes the conjecture.
+
+\section{Definitions and Lean statements}\label{sec:statements}
+
+Graphs are finite simple graphs $G=(V,E)$, in Lean a Mathlib
+\lean{SimpleGraph V} with \lean{Fintype V}; the order is $n=|V|$. We write
+$\dist(u,v)$ for the graph distance and $\deg v$ for the degree.
+
+\begin{definition}\label{def:basic}
+A \emph{cycle of length $m$} is a closed walk of length $m$ that is a
+cycle in Mathlib's sense (\lean{Walk.IsCycle}): it is nonempty, repeats no
+edge, and repeats no vertex other than its base vertex. Thus $m\ge 3$.
+\begin{itemize}
+\item \lean{HasCycleOfLength G m}: $G$ has a cycle of length $m$; we say
+$G$ \emph{has a $C_m$}.
+\item \lean{HasCycleOfLengthThrough G v m}: $G$ has such a cycle whose base
+vertex is $v$; we say it is a $C_m$ \emph{through $v$}.
+\item \lean{HasDyadicCycle G}: $G$ has a cycle of length $2^k$ for some
+$k$.
+\item \lean{DiamLE G d}: $G$ is connected and $\dist(u,v)\le d$ for all
+$u,v$.
+\end{itemize}
+\end{definition}
+
+For a nonempty vertex set, \lean{DiamLE G d} is equivalent to Mathlib's
+\lean{G.ediam} $\le d$ (\lean{diamLE\_iff\_ediam\_le}).
+
+\begin{definition}[the claims]\label{def:claims}
+In each statement $G$ is a finite simple graph with \lean{DiamLE G 4}.
+\begin{itemize}
+\item \lean{SingleHubTheorem}: if $\deg h>3$ and $\deg v=3$ for every
+$v\ne h$, then $G$ has a dyadic cycle, and if $n>40$ then $G$ has a $C_4$
+or a $C_8$.
+\item \lean{TwoDegreeFourTheorem}: if $h\ne k$, $\deg h=\deg k=4$ and
+$\deg v=3$ for every $v\notin\{h,k\}$, then $G$ has a dyadic cycle.
+\item \lean{MixedHubTheorem}: if $\deg h=4$, $\deg k=5$ and $\deg v=3$ for
+every $v\notin\{h,k\}$, then $G$ has a dyadic cycle, and if $n>40$ then $G$
+has a $C_4$ or a $C_8$.
+\end{itemize}
+\end{definition}
+
+These are claims S, T and M. The distinctness $h\ne k$ in~T expresses
+``exactly two''; in~M it follows from the degrees.
+
+\begin{definition}[external input]\label{def:dd}
+The two parts of Theorem~\ref{thm:dd} used here are:
+\begin{itemize}
+\item \lean{DucoffeDumitruOrder40}: every graph on a nonempty finite vertex
+set with minimum degree at least three and $n\le 40$ has a dyadic cycle.
+\item \lean{DucoffeDumitruCubic48}: every cubic graph on a nonempty finite
+vertex set with $n\le 48$ has a dyadic cycle.
+\end{itemize}
+\end{definition}
+
+These are Theorem~\ref{thm:dd}(1) and~(3). Nonemptiness is implicit there:
+the empty graph has no cycle, and it is vacuously cubic.
+
+\begin{definition}[Theorem~\ref{thm:dd} on the three profiles]\label{def:small}
+In each statement $G$ satisfies \lean{DiamLE G 4}, and its hubs have the
+degrees of the corresponding claim with all other vertices cubic.
+\begin{itemize}
+\item \lean{SingleHubSmall}: in~S, if some vertex is at distance four
+from $h$ and $n\le40$, then $G$ has a dyadic cycle.
+\item \lean{TwoDegreeFourSmall}: in~T, if the hubs are not adjacent and
+$n\le40$, then $G$ has a dyadic cycle.
+\item \lean{TwoDegreeFourAdjacent}: in~T, if the hubs are adjacent, then
+$G$ has a dyadic cycle.
+\item \lean{MixedHubSmall}: in~M, if $n\le40$, then $G$ has a dyadic cycle.
+\end{itemize}
+\end{definition}
+
+Each is a special case of Theorem~\ref{thm:dd}(1) or~(3)
+(Proposition~\ref{prop:small}). So assuming them assumes no more than
+Theorem~\ref{thm:dd}, and only for the graphs to which the reduction
+applies it. None is proved here other than from Theorem~\ref{thm:dd}.
+
+\begin{definition}[the gap cases]\label{def:gaps}
+In each statement $G$ satisfies \lean{DiamLE G 4}.
+\begin{itemize}
+\item \lean{SingleHubGap}: if $\deg h>3$, $\deg v=3$ for every $v\ne h$,
+some vertex is at distance four from $h$, and $41\le n\le 46$, then $G$
+has a $C_4$ or a $C_8$.
+\item \lean{TwoDegreeFourGap}: if $h\ne k$ are nonadjacent,
+$\deg h=\deg k=4$, $\deg v=3$ for every $v\notin\{h,k\}$, and
+$n\in\{42,44,46,48\}$, then $G$ has a dyadic cycle.
+\item \lean{MixedHubGap}: if $\deg h=4$, $\deg k=5$, $\deg v=3$ for every
+$v\notin\{h,k\}$, and $n\in\{41,43,45,47,49\}$, then $G$ has a $C_4$ or a
+$C_8$.
+\end{itemize}
+\end{definition}
+
+Each proposition is exactly what the reduction of
+Theorem~\ref{thm:reduction} still needs after the order bounds. The
+dossier covers them as follows. In \lean{SingleHubGap}, orders $45$ and
+$46$ are written proofs and orders $41$ to $44$ are an exact enumeration of
+$4{,}904$ rooted chart cases (\path{single-hub/PROOF.md}); orders $43$ and~$44$ are
+proved in Lean in Sections~\ref{sec:s44} and~\ref{sec:s43}. In
+\lean{TwoDegreeFourGap}, orders $46$ and $48$ are written proofs
+(\path{two-degree-four/N46-PROOF.md}) and orders $42$ and $44$ are
+enumerations (\path{two-degree-four/N42-N44-PROOF.md}); order~$44$ is
+proved in Lean in Section~\ref{sec:t44}. In
+\lean{MixedHubGap}, orders $47$ and $49$ are written proofs, and orders
+$45$, $43$ and $41$ are enumerations (\path{mixed-hubs/PROOF.md},
+\path{N43-PROOF.md}, \path{N41-ENUMERATION.md}).
+
+Sections~\ref{sec:single} and~\ref{sec:two} prove the written cases in Lean.
+What remains of each gap proposition is its enumerated part:
+
+\begin{definition}[the residual cases]\label{def:residual}
+The hypotheses are those of Definition~\ref{def:gaps}, with the orders
+restricted.
+\begin{itemize}
+\item \lean{SingleHubResidualGap}: \lean{SingleHubGap} for $41\le n\le44$.
+\item \lean{SingleHubResidualGap43}: \lean{SingleHubGap} for $41\le n\le43$.
+\item \lean{SingleHubResidualGap42}: \lean{SingleHubGap} for $41\le n\le42$.
+\item \lean{SingleHubResidualGap42NoFarC6}: \lean{SingleHubGap} for
+$41\le n\le42$, with the further hypothesis that if $n=42$, no vertex at
+distance four from the hub lies on a $C_6$. Section~\ref{sec:s42} proves that
+further hypothesis, so this proposition implies \lean{SingleHubResidualGap42}.
+\item \lean{SingleHubResidualGap42Horiz}: \lean{SingleHubGap} for
+$41\le n\le42$, with the two further hypotheses that if $n=42$, no vertex at
+distance four from the hub lies on a $C_6$, and every vertex at distance
+four from the hub has an edge inside its layer three. Sections~\ref{sec:s42}
+and~\ref{sec:rim} prove these hypotheses, so this proposition implies
+\lean{SingleHubResidualGap42NoFarC6}.
+\item \lean{SingleHubResidualGap41}: \lean{SingleHubGap} for $n=41$.
+Section~\ref{sec:s42full} excludes order~$42$ completely, so this proposition
+implies \lean{SingleHubResidualGap42Horiz} and \lean{SingleHubResidualGap42}.
+\item \lean{TwoDegreeFourResidualGap}: \lean{TwoDegreeFourGap} for
+$n\in\{42,44\}$.
+\item \lean{TwoDegreeFourResidualGap42}: \lean{TwoDegreeFourGap} for
+$n=42$.
+\item \lean{MixedHubResidualGap}: \lean{MixedHubGap} for
+$n\in\{41,43,45\}$.
+\end{itemize}
+\end{definition}
+
+Since Sections~\ref{sec:s44}--\ref{sec:s42full} prove orders $42$, $43$
+and~$44$ in~S, the order-$41$ proposition \lean{SingleHubResidualGap41} is
+all that~S needs. Likewise, since Section~\ref{sec:t44} proves order~$44$
+in~T, the order-$42$ proposition is all that~T needs (Theorem~\ref{thm:residual}).
+
+\section{The radius-three theorem}\label{sec:radius}
+
+\begin{theorem}[\lean{radius\_three}]\label{thm:radius}
+Let $G$ be a finite connected simple graph and $h$ a vertex with at least
+one neighbour. Suppose that every vertex other than $h$ is cubic and that
+every vertex is within distance three of $h$. Then $G$ has a $C_4$ or a
+$C_8$.
+\end{theorem}
+
+This is \path{single-hub/RADIUS-THREE.md}. The proof below follows the
+Lean proof (module \lean{RadiusThree}). It differs from the dossier's
+text in arrangement, not in substance. Assume that $G$ has no $C_4$ and no
+$C_8$. Write $P$, $Q$ and $R$ for the sets of vertices at distance $1$, $2$
+and $3$ from $h$; every vertex is $h$ or lies in one of them. A vertex at
+distance $i\ge 1$ has a neighbour at distance $i-1$ (its \emph{parent}),
+and adjacent vertices have distances differing by at most one. Two
+distinct vertices have at most one common neighbour, since two would give
+a $C_4$.
+
+\subsection{Labels and the four-edge rule}
+
+Each $q\in Q$ has exactly one neighbour in $P$: a parent exists, and two
+would have the common neighbours $h$ and $q$. Call it the \emph{label}
+$\lab(q)$. A vertex of $P$ is cubic and adjacent to $h$, so it has at most
+two neighbours in $Q$:
+\begin{equation}\label{eq:labthree}
+\text{no three distinct vertices of $Q$ have the same label.}
+\end{equation}
+A vertex $p\in P$ has at most one neighbour in $P$, since two would have
+the common neighbours $h$ and $p$. A vertex $q\in Q$ has exactly two
+neighbours at distance at least two from $h$: its three neighbours are
+$\lab(q)$ and two vertices that are neither $h$ nor in $P$.
+
+\begin{lemma}[four-edge rule, \lean{Hyp.four\_edge}]\label{lem:four}
+Let $q_1,a,b,c,q_2$ be distinct vertices forming a path
+$q_1\,a\,b\,c\,q_2$, with $q_1,q_2\in Q$ and $a,b,c$ at distance at least
+two from $h$. Then $\lab(q_1)=\lab(q_2)$.
+\end{lemma}
+
+\begin{proof}
+Otherwise $h\,\lab(q_1)\,q_1\,a\,b\,c\,q_2\,\lab(q_2)$ is a $C_8$. Its
+vertices are distinct, because they are distinct within each of the
+layers $\{h\}$, $P$ and the vertices at distance at least two.
+\end{proof}
+
+\subsection{A cycle lemma}
+
+Let $S$ be a finite set and $\sim$ a symmetric irreflexive relation such
+that every $s\in S$ has exactly two $\sim$-neighbours in $S$. Starting
+from $s_0\sim s_1$ in $S$, let $f(i+2)$ be the neighbour of $f(i+1)$ other
+than $f(i)$. Then there is $L\ge 3$ with $f(i)=f(j)$ if and only if
+$i\equiv j\pmod L$ (\lean{exists\_cycle}). It is applied three times, each
+time to a set $S$ shown to be two-regular.
+
+\subsection{The third layer}
+
+A vertex $r\in R$ has neighbours only in $Q\cup R$, and at least one in
+$Q$. It has at most two neighbours in $R$, and if it has at most one,
+then it has two in $Q$.
+
+\begin{lemma}[\lean{Hyp.R2\_closed}]\label{lem:closed}
+If $r_0\,r_1\,r_2$ is a path in $R$ with $r_0\ne r_2$, then $r_0$ has two
+neighbours in $R$.
+\end{lemma}
+
+\begin{proof}
+Otherwise $r_0$ has two neighbours $q_0\ne q_0'$ in $Q$. Let $q_2\in Q$ be
+a neighbour of $r_2$. Then $q_0\ne q_2$, since otherwise $r_0$ and $r_2$
+would have the common neighbours $r_1$ and $q_0$; likewise $q_0'\ne q_2$.
+Lemma~\ref{lem:four} applied to $q_0\,r_0\,r_1\,r_2\,q_2$ and to
+$q_0'\,r_0\,r_1\,r_2\,q_2$ gives three distinct vertices of $Q$ with one
+label, contradicting~\eqref{eq:labthree}.
+\end{proof}
+
+\paragraph{Step 1: no vertex of $R$ has two neighbours in $R$
+(\lean{Hyp.no\_R2}).}
+Let $S$ be the set of such vertices. By Lemma~\ref{lem:closed} the two
+$R$-neighbours of a vertex of $S$ lie in $S$, so $S$ is two-regular. Take
+the cycle $f$ of the cycle lemma, of period $L$, and let $g(i)\in Q$ be a
+neighbour of $f(i)$. Then $g(i)\ne g(i+2)$, since otherwise $f(i)$ and
+$f(i+2)$ would have the two common neighbours $f(i+1)$ and $g(i)$. By Lemma~\ref{lem:four} on
+$g(i)\,f(i)\,f(i+1)\,f(i+2)\,g(i+2)$, all $g(2j)$ have the label of
+$g(0)$. With~\eqref{eq:labthree}, induction gives $g(4j)=g(0)$ and
+$g(4j+2)=g(2)$. So $g(0)$ is adjacent to $f(0)$, $f(4)$ and $f(8)$. It has
+only two neighbours outside $P$, so two of these coincide, and $L$ divides
+$4$ or $8$. Hence $L\in\{4,8\}$ and $f(0),\dots,f(L-1)$ is a $C_4$ or a
+$C_8$.
+
+Hence every vertex of $R$ has at most one neighbour in $R$. Call $r\in R$
+\emph{paired} if it has one. Call $q\in Q$ \emph{dual} if it has no
+neighbour in $Q$. A dual vertex has exactly two neighbours outside $P$,
+and both lie in $R$.
+
+\paragraph{Step 2 (\lean{Hyp.no\_QQ\_at\_paired}).}
+If $r\sim r'$ in $R$, every $Q$-neighbour $q_1$ of $r$ is dual. Suppose
+$q_1\sim q_2$ with $q_2\in Q$. The vertex $r'$ has two $Q$-neighbours
+$g_1\ne g_2$. Each $g_i$ differs from $q_1$, since $q_1$ has only two
+neighbours outside $P$. It differs from $q_2$, since otherwise $r$ and
+$q_2$ would have the common neighbours $r'$ and $q_1$. Lemma~\ref{lem:four}
+on $g_i\,r'\,r\,q_1\,q_2$ makes $g_1$, $g_2$ and $q_2$ share a label,
+contradicting~\eqref{eq:labthree}.
+
+\paragraph{Step 3: no vertex of $R$ is paired (\lean{Hyp.no\_paired}).}
+First, if $q$ is dual with $R$-neighbours $r\ne s$, then $r$ is paired
+(\lean{Hyp.paired\_of\_dual}). Otherwise all three neighbours of $r$ are
+in $Q$: $q$ and two others $a\ne b$. Let $x\ne q$ be a $Q$-neighbour of
+$s$. Then $x\notin\{a,b\}$, since otherwise $r$ and $s$ would have the
+common neighbours $q$ and $x$. Lemma~\ref{lem:four} on $a\,r\,q\,s\,x$ and
+$b\,r\,q\,s\,x$ makes $a$, $b$ and $x$ share a label.
+
+On the paired vertices, join $r$ and $s$ when $r\ne s$ and some dual
+vertex is adjacent to both. A paired vertex $r$ has two $Q$-neighbours
+$g_1\ne g_2$. Both are dual by Step~2. Each $g_i$ has one further
+$R$-neighbour $s_i$, which is paired, and $s_1\ne s_2$ since $r$ and $s_1$
+have at most one common neighbour. These are the only two joins at $r$,
+so the relation is two-regular. Take its cycle $f$, of period $L$. For each
+joined pair fix a dual vertex adjacent to both, and let $g(i)$ be the one
+fixed for $(f(i),f(i+1))$; then $g(i+L)=g(i)$. A vertex of
+$Q$ has only two neighbours outside $P$, so $g(i)\ne g(i+1)$ and
+$g(i)\ne g(i+2)$. Lemma~\ref{lem:four} on
+$g(i)\,f(i+1)\,g(i+1)\,f(i+2)\,g(i+2)$ gives
+$\lab(g(i))=\lab(g(i+2))$, and~\eqref{eq:labthree} gives $g(4)=g(0)$. Then
+$g(0)$ is adjacent to $f(0)$, $f(1)$ and $f(4)$, so $f(4)\in\{f(0),f(1)\}$.
+If $f(4)=f(0)$, then $L=4$ and
+$f(0)\,g(0)\,f(1)\,g(1)\,f(2)\,g(2)\,f(3)\,g(3)$ is a $C_8$. If $f(4)=f(1)$,
+then $L=3$, so $g(4)=g(1)$; hence $g(1)=g(0)$, a contradiction.
+
+\paragraph{Step 4: $R$ is empty (\lean{Hyp.no\_R}).}
+Every $q\in Q$ adjacent to some $r\in R$ has a $Q$-neighbour
+(\lean{Hyp.has\_mate}). Otherwise $q$ is dual, and the first paragraph of
+Step~3 makes $r$ paired, which Step~3 excludes. Let $r\in R$; its neighbours $a$,
+$b$, $c$ all lie in $Q$. If two of them are adjacent, say $a\sim b$, let
+$w$ be a $Q$-neighbour of $c$. Since $a$ and $b$ have only two neighbours
+outside $P$, $w\notin\{a,b\}$. Lemma~\ref{lem:four} on $a\,b\,r\,c\,w$ and
+$b\,a\,r\,c\,w$ makes $a$, $b$ and $w$ share a label. Otherwise let $w_a$,
+$w_b$, $w_c$ be $Q$-neighbours of $a$, $b$, $c$. They are distinct,
+because two vertices of $\{a,b,c\}$ have only the common neighbour $r$,
+and they avoid $\{a,b,c\}$. Lemma~\ref{lem:four} on $w_a\,a\,r\,b\,w_b$
+and $w_a\,a\,r\,c\,w_c$ makes them share a label.
+
+\subsection{Triangles and the closing eight-cycle}
+
+Every vertex is now within distance two of $h$. So every $q\in Q$ has
+exactly two neighbours in $Q$, and $Q$ is two-regular.
+
+\paragraph{Step 5 (\lean{Hyp.triangle}).}
+If $q\in Q$ has $Q$-neighbours $x\ne y$, then $x\sim y$. Take the cycle $f$
+through $f(0)=q$, $f(1)=x$, of period $L$. If $L\ge 5$, Lemma~\ref{lem:four}
+gives $\lab(f(i))=\lab(f(i+4))$. Then~\eqref{eq:labthree} forces two of
+$f(0)$, $f(4)$ and $f(8)$ to coincide, so $L=8$ and $f$ is a $C_8$. If
+$L=4$, then $f$ is a $C_4$. So $L=3$: $f(2)$ is a $Q$-neighbour of $q$
+other than $x$, hence $f(2)=y$, and $x\sim y$.
+
+In such a triangle $q\,x\,y$ the labels are distinct, since otherwise $q$
+and $x$ would have the common neighbours $\lab(q)$ and $y$
+(\lean{Hyp.tri\_lab}).
+
+Every $p\in P$ has a neighbour in $P$ (\lean{Hyp.P\_matched}). Suppose
+not. Then $p$ has two neighbours $c_1\ne c_2$ in $Q$, both labelled $p$.
+Let $c_i$ lie in the triangle $c_i\,x_i\,y_i$. Choose
+$X_1\in\{x_1,y_1\}$ with $\lab(X_1)\ne\lab(x_2)$. Then
+$h\,\lab(X_1)\,X_1\,c_1\,p\,c_2\,x_2\,\lab(x_2)$ is a $C_8$. Labels in a
+triangle differ, so $\lab(X_1)\ne p$ and $\lab(x_2)\ne p$, and
+$\lab(X_1)\ne\lab(x_2)$ by the choice of $X_1$. Hence the three vertices in
+$P$ are distinct. So are the four in $Q$: $X_1$ and $x_2$ have labels
+different from each other and from $p=\lab(c_1)=\lab(c_2)$.
+
+\paragraph{Step 6 (\lean{Hyp.false\_of\_hyp}).}
+Let $p$ be a neighbour of $h$. At most one neighbour of $p$ lies in $P$, so
+$p$ has a neighbour $q\in Q$. Let $q\,x\,y$ be the triangle of $q$; its
+labels are distinct. Since $\lab(q)$ has at most one neighbour in $P$,
+there are two vertices $a$ and $b$ of the triangle, with third vertex $c$,
+whose labels are not adjacent. Let $m_a$ and $m_b$ be the $P$-neighbours
+of $\lab(a)$ and $\lab(b)$. Then $m_a\ne\lab(b)$ and $m_b\ne\lab(a)$
+because those labels are not adjacent. Also $m_a\ne m_b$, since otherwise
+$m_a$ would have the two $P$-neighbours $\lab(a)$ and $\lab(b)$. So
+$h\,m_a\,\lab(a)\,a\,c\,b\,\lab(b)\,m_b$ is a $C_8$. This contradiction
+proves Theorem~\ref{thm:radius}. \qed
+
+\section{Order bounds and parity}\label{sec:orders}
+
+\begin{theorem}\label{thm:orders}
+Let $G$ satisfy \lean{DiamLE G 4}.
+\begin{enumerate}
+\item \textup{(\lean{card\_le\_46\_of\_far})} If every vertex other than $h$
+is cubic and some vertex is at distance four from $h$, then $n\le 46$.
+\item \textup{(\lean{card\_le\_48\_of\_two\_degree\_four},
+\lean{card\_even\_of\_two\_degree\_four})} Under the hypotheses of~T,
+$n\le 48$ and $n$ is even.
+\item \textup{(\lean{card\_le\_49\_of\_mixed}, \lean{card\_odd\_of\_mixed})}
+Under the hypotheses of~M, $n\le 49$ and $n$ is odd.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $L_i(x)$ be the set of vertices at distance $i$ from $x$. For
+$i\ge 1$, every vertex of $L_{i+1}(x)$ has a neighbour in $L_i(x)$, and
+every $u\in L_i(x)$ has a neighbour in $L_{i-1}(x)$, so
+\[
+|L_{i+1}(x)|\le\sum_{u\in L_i(x)}(\deg u-1)
+\qquad\text{(\lean{card\_layer\_succ\_le}).}
+\]
+Suppose every vertex is within distance four of $x$, the vertices within
+distance two of $x$ are cubic, and those at distance three have degree at
+least three. Then the layers have at most $1$, $3$, $6$, $12$ and
+$24+e$ vertices, where $e=\sum_{u\in L_3(x)}(\deg u-3)$. Hence
+$n\le 46+e$ (\lean{card\_le\_moore}).
+
+(1) Root at a vertex $x$ at distance four from $h$. Then $h$ lies at
+distance four from $x$, so every vertex within distance three of $x$ is
+cubic and $e=0$.
+
+(2), (3) With all degrees at least three, the ball of radius two around
+$v$ satisfies
+$|B_2(v)|+(\deg v-3)\le 1+3\deg v+\sum_w(\deg w-3)$
+(\lean{card\_ball\_two\_add\_le}). The total excess $\sum_w(\deg w-3)$ is
+$2$ in~T and $3$ in~M. So $|B_2(h)|+|B_2(k)|\le 14+14$ in~T and
+$\le 15+17$ in~M. If $n$ exceeds this sum, some vertex $x$ is at distance at
+least three from both hubs (\lean{exists\_far}). The vertices within
+distance two of $x$ are then cubic. Rooting there gives $e\le 2$ in~T and
+$e\le 3$ in~M, so $n\le 48$ and $n\le 49$. Otherwise $n\le 28$,
+respectively $n\le 32$. For the
+parity, the degree sum $3n+\sum_w(\deg w-3)$ is even, so $3n+2$ is even
+in~T and $3n+3$ is even in~M.
+\end{proof}
+
+\begin{proposition}[\lean{degree\_deleteEdges\_eq\_three}]\label{prop:adjacent}
+Under the hypotheses of~T, if $h\sim k$, then deleting the edge $hk$ leaves
+a cubic graph on the same vertex set.
+\end{proposition}
+
+
+\section{The rooted deficit count}\label{sec:deficit}
+
+\begin{definition}[deficits at a root]\label{def:deficits}
+Fix a vertex $x$ of a connected graph $G$, the \emph{root}, and write
+$L_i=L_i(x)$ for the set of vertices at distance $i$ from $x$. A vertex of
+$L_i$, $i\ge1$, has a neighbour in $L_{i-1}$, its \emph{parent}. For a
+vertex $v$ let $N_i(v)$ be the number of neighbours of $v$ in $L_i$
+(\lean{nbrAt G x v i}), and put
+\[
+\eta_i=\sum_{v\in L_i}N_i(v),\qquad
+b_j=\sum_{v\in L_j}\bigl(N_{j-1}(v)-1\bigr)\quad(j\ge1)
+\]
+(\lean{horiz}, \lean{surplus}). When the root matters we write
+$\eta_i(x)$ and $b_j(x)$.
+\end{definition}
+
+So $\eta_i$ is twice the number of edges inside $L_i$, and $b_j\ge0$
+counts the surplus edges into $L_j$ from $L_{j-1}$.
+
+\begin{theorem}[\lean{deficit\_identity}]\label{thm:deficit}
+Suppose every vertex is within distance four of $x$, every vertex within
+distance two of $x$ is cubic, and every vertex at distance three has degree
+at least three. Then
+\[
+n+7\eta_1+3\eta_2+\eta_3+10b_2+4b_3+b_4=46+t,\qquad
+t=\sum_{u\in L_3}(\deg u-3).
+\]
+\end{theorem}
+
+With $\eta_i=2a_i$, where $a_i$ is the number of edges inside $L_i$, this is
+the dossier's rooted cubic deficit count
+$n+14a_1+6a_2+2a_3+10b_2+4b_3+b_4=46+t$. The dossier's own
+\path{Deficit.lean} checks the arithmetic, taking the layer equations as
+hypotheses; here they are derived from the graph.
+
+\begin{proof}
+A vertex of $L_i$ has all its neighbours in $L_{i-1}\cup L_i\cup L_{i+1}$
+(\lean{degree\_eq\_nbrAt}). Let $e_i$ be the number of edges between
+$L_{i-1}$ and $L_i$; counting them from either side gives the same number
+(\lean{sum\_nbrAt\_comm}). Then
+$\sum_{v\in L_i}\deg v=e_i+\eta_i+e_{i+1}$ (\lean{sum\_degree\_layer}) and
+$e_j=|L_j|+b_j$ (\lean{card\_layer\_add\_surplus}). The degree sums over
+$L_1$, $L_2$, $L_3$ are $9$, $3|L_2|$ and $3|L_3|+t$, and $e_1=|L_1|=3$.
+Eliminating $e_2,e_3,e_4$ gives $|L_2|=6-\eta_1-b_2$,
+$|L_3|=12-2\eta_1-\eta_2-3b_2-b_3$ and $|L_4|=2|L_3|-\eta_3-b_3-b_4+t$.
+Summing $n=1+3+|L_2|+|L_3|+|L_4|$ gives the identity.
+\end{proof}
+
+The deficits control the local geometry around $x$.
+
+\begin{lemma}\label{lem:small}
+\leavevmode
+\begin{enumerate}
+\item $\eta_i\ne1$. If $\eta_i=0$, no edge lies inside $L_i$; if
+$\eta_i\le2$, at most one edge does (\lean{horiz\_ne\_one},
+\lean{not\_adj\_of\_horiz\_eq\_zero}, \lean{eq\_or\_eq\_of\_horiz\_le\_two}).
+\item A vertex of $L_j$ has at most $b_j+1$ neighbours in $L_{j-1}$. If
+$b_j=0$, parents in $L_j$ are unique; if $b_j\ge1$, some vertex of $L_j$
+has two neighbours in $L_{j-1}$ (\lean{nbrAt\_le\_surplus\_add\_one},
+\lean{eq\_of\_surplus\_eq\_zero}, \lean{exists\_two\_le\_nbrAt}).
+\end{enumerate}
+\end{lemma}
+
+\begin{lemma}[module \lean{Rooted}]\label{lem:rooted}
+Let $x$ be a root, $y,y'$ neighbours of $x$, $u,v\in L_3$ and $r\in L_4$.
+\begin{enumerate}
+\item \textup{(\lean{dist\_ne\_three})} If $\eta_1=\eta_2=\eta_3=0$, then
+$\dist(y,v)\ne3$.
+\item \textup{(\lean{eq\_of\_dist\_le\_two})} If $b_2=b_3=0$,
+$\dist(y,v)\le2$ and $\dist(y',v)\le2$, then $y=y'$: the vertex $v$ has at
+most one \emph{grandparent}.
+\item \textup{(\lean{no\_hexagon})} If $\eta_1=\eta_2=b_2=b_3=0$, no
+$6$-cycle passes through $x$.
+\item \textup{(\lean{exists\_cone}, \lean{eq\_of\_cone})} The vertex $r$ is
+at distance three from some neighbour of $x$. If $b_2=b_3=0$ and $G$ has
+no $C_8$, it is so for exactly one neighbour, the \emph{cone} of $r$.
+\item \textup{(\lean{exists\_cone\_nbr})} If every vertex is within
+distance four of $x$, $\eta_1=\eta_2=\eta_3=0$ and $\dist(y,r)=4$, then $r$
+has a neighbour in $L_4$ at distance three from $y$.
+\item \textup{(\lean{eq\_of\_dist\_three})} If $\eta_1=\eta_2=0$ and
+$\eta_3\le2$, then $y$ is at distance three from at most one vertex of
+$L_3$.
+\end{enumerate}
+Suppose now that all distances in $G$ are at most four, $x$ is cubic,
+$\eta_1=\eta_2=\eta_3=0$, $b_2=b_3=0$, and $G$ has no $C_8$.
+\begin{enumerate}\setcounter{enumi}{6}
+\item \textup{(\lean{exists\_nbr\_four\_four})} Some neighbour of $x$ is at
+distance four from both $u$ and $r$.
+\item \textup{(\lean{false\_of\_same\_cone})} If $r$ is cubic, no
+neighbour of $r$ in $L_4$ has the same cone as $r$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) A path of length three from $L_1$ to $L_3$ has an edge inside $L_1$,
+$L_2$ or $L_3$. (2) The middle vertices of paths $y\,c\,v$ and
+$y'\,c'\,v$ lie in $L_2$, so $c=c'$ is the parent of $v$, and $y=y'$ is the
+parent of $c$. (3) In a $6$-cycle $x\,v_1\cdots v_5$ the vertices
+$v_1,v_5$ lie in $L_1$ and $v_2,v_4$ in $L_2$. Then $v_3\in L_1$ would
+give $v_2$ two parents, $v_3\in L_2$ an edge inside $L_2$, and
+$v_3\in L_3$ two parents $v_2\ne v_4$. (4) Following parents from $r$
+reaches a neighbour of $x$ in three steps. If $r$ is at distance three
+from $y\ne z$, the climbing paths $y\,a\,b\,r$ and $z\,c\,d\,r$ have
+$a\ne c$ and $b\ne d$ by unique parents, and $x\,y\,a\,b\,r\,d\,c\,z$ is a
+$C_8$. (5) The neighbour of $r$ on a shortest path from $y$ is at distance
+three from $y$, so by~(1) it is not in $L_3$. (6) If $\dist(y,u)=3$, a
+shortest path $y\,a\,b\,u$ has $a\in L_2$ and $b\in L_3$, so $u$ has a
+neighbour in $L_3$ within distance two of $y$. If also $\dist(y,v)=3$ with
+$v\ne u$, the two edges so found inside $L_3$ coincide, so $v$ is that
+neighbour of $u$, within distance two of $y$, a contradiction. (7) Each
+neighbour $y$ of $x$ has $\dist(y,u)\in\{2,4\}$ by~(1), and
+$\dist(y,r)\in\{3,4\}$. At most one neighbour is at distance two from $u$,
+by~(2), and at most one is at distance three from $r$, by~(4); the third is
+at distance four from both. (8) Let $y$ be the cone of $r$ and $y',y''$ the other neighbours of
+$x$. By~(4) and~(5), $r$ has neighbours in $L_4$ with cones $y'$ and $y''$.
+With its parent and a neighbour in $L_4$ with cone $y$, $r$ would have four
+distinct neighbours.
+\end{proof}
+
+\section{A single hub at orders 45 and 46}\label{sec:single}
+
+\begin{theorem}[\lean{SingleHubFar.card\_le\_44}]\label{thm:single45}
+Let $G$ satisfy \lean{DiamLE G 4}, with $\deg h=D>3$, every other vertex
+cubic, and some vertex at distance four from $h$. If $G$ has no $C_4$ and
+no $C_8$, then $n\le44$.
+\end{theorem}
+
+\begin{corollary}[\lean{card\_le\_44\_of\_single\_hub}]\label{cor:single}
+Let $G$ satisfy \lean{DiamLE G 4}, with $\deg h>3$ and every other vertex
+cubic. If $G$ has no $C_4$ and no $C_8$, then some vertex is at distance
+four from $h$, and $n\le44$.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:radius} gives the far vertex, and
+Theorem~\ref{thm:single45} the bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:single45}]
+Suppose $n\ge45$. Call a vertex \emph{far} if it is at distance four from
+$h$.
+
+\emph{Step 1} (\lean{Hyp.far\_tight}). At a far root $x$, every vertex
+within distance three of $x$ is cubic, so Theorem~\ref{thm:deficit} gives
+$n+7\eta_1+3\eta_2+\eta_3+10b_2+4b_3+b_4=46$. As $n\ge45$ and
+$\eta_3\ne1$, all deficits vanish except $b_4=46-n\le1$.
+
+\emph{Step 2} (\lean{Hyp.far\_parent\_unique},
+\lean{Hyp.exists\_far\_nbrs}). A far vertex $x$ has at most one neighbour at
+distance three from $h$. For two such, $p\ne q$, follow parents towards
+$h$: $p_1,q_1$ at distance two and $p_2,q_2$ at distance one. If
+$p_1=q_1$, then $x\,p\,p_1\,q$ is a $C_4$. If $p_2=q_2$, then
+$x\,p\,p_1\,p_2\,q_1\,q$ is a $6$-cycle through the far root $x$, which
+Lemma~\ref{lem:rooted}(3) excludes. Otherwise
+$h\,p_2\,p_1\,p\,x\,q\,q_1\,q_2$ is a $C_8$. So $x$ has two far neighbours
+$y\ne z$.
+
+\emph{Step 3} (\lean{Hyp.no\_far\_rim\_nbr}, \lean{Hyp.degree\_le\_sum}).
+Every neighbour $r$ of $h$ is at distance three from $x$, $y$ or $z$.
+Otherwise it is at distance four from all three and is cubic. At the root
+$x$ it has a parent in $L_3(x)$. By Lemma~\ref{lem:rooted}(5) it also has
+neighbours in $L_4(x)$ at distance three from $y$ and from $z$, distinct by
+Lemma~\ref{lem:rooted}(4). Its fourth neighbour would be $h$. Hence
+$D\le N^x+N^y+N^z$, where $N^w$ is the number of neighbours of $h$ at
+distance three from $w$. Since $h\in L_4(w)$ for a far root $w$,
+Lemma~\ref{lem:small}(2) gives $N^w\le b_4(w)+1=47-n$
+(\lean{Hyp.nbrAt\_hub\_le}).
+
+\emph{Step 4: order $46$} (\lean{Hyp.false\_of\_46}). Each $N^w\le1$, so
+$D\le3$, a contradiction.
+
+\emph{Step 5: order $45$} (\lean{Hyp.false\_of\_45}). Each $N^w\le2$, so
+$D\le6$.
+
+(a) The vertex of $L_4(x)$ with two parents is $h$
+(\lean{Hyp.two\_le\_nbrAt\_hub}). Since $b_4(x)=1$, some $r\in L_4(x)$ has
+two parents. If $r\ne h$, then $r$ is cubic. It is also at distance four
+from $y$ (\lean{Hyp.dist\_nbr\_eq\_four}). Otherwise the climbing path
+$y\,u_1\,u_2\,r$ and a parent $p'\ne u_2$ of $r$, with its parents
+$c'\in L_2(x)$ and $y'\in L_1(x)$, close a $C_4$, a $6$-cycle through the
+far root $y$, or a $C_8$ through $x$. Likewise $r$ is at distance four
+from $z$. As in Step~3, $r$ then has two parents and two more neighbours in
+$L_4(x)$, which is impossible.
+
+(b) The fork (\lean{Hyp.exists\_fork}). Let $q_1\ne q_2$ be neighbours of
+$h$ in $L_3(x)$, with parents $c_1,c_2\in L_2(x)$ and grandparents
+$a_1,a_2\in L_1(x)$. If $a_1\ne a_2$, then $c_1\ne c_2$ and
+$x\,a_1\,c_1\,q_1\,h\,q_2\,c_2\,a_2$ is a $C_8$. So $a_1=a_2=:p$. Then
+$c_1\ne c_2$, since otherwise $q_1\,c_1\,q_2\,h$ is a $C_4$. So the
+neighbour $p$ of $x$ is at distance three from $h$ (as $x$ is far), with
+two neighbours $c_1,c_2$ at distance two from $h$.
+
+(c) The count. Let $L_i'$ be the layers of $h$ and $P$ the set of vertices
+of $L_3'$ with two neighbours in $L_2'$. Then $|L_1'|=D$ and
+$|L_2'|\le2D$. Each vertex of $L_2'$ has at most two neighbours in $L_3'$, so
+$|L_3'|+|P|\le2|L_2'|\le4D$. Every far vertex has a neighbour in $P$, by
+(b). Each vertex of $P$ has at most one far neighbour. Double counting the
+edges between the far vertices and $P$ gives $|L_4'|\le|P|$. Hence
+$n\le1+D+2D+4D\le43$, a contradiction.
+\end{proof}
+
+The argument is that of the dossier's section ``Orders 46 and 45:
+saturation, without a search''. It keeps the dossier's deficit count, its
+bound on $D$ at each order, and its fork and final count at order~$45$. The
+dossier's rim-saturation count is replaced by the local argument of
+Step~3.
+
+\section{Two hubs}\label{sec:two}
+
+Throughout this section $G$ satisfies \lean{DiamLE G 4}, $h\ne k$,
+$d_h=\deg h>3$, $d_k=\deg k>3$, and every other vertex is cubic. The total
+degree excess is $E=(d_h-3)+(d_k-3)$ (\lean{sum\_excess\_two}). A
+\emph{W-root} is a vertex at distance at least three from both hubs.
+
+\begin{lemma}\label{lem:wroot}
+\leavevmode
+\begin{enumerate}
+\item \textup{(\lean{wroot\_identity})} At a W-root $x$,
+Theorem~\ref{thm:deficit} holds with $t(x)$ the excess of the hubs in
+$L_3(x)$. So $t(x)\le E$; $t(x)\le d_k-3$ if $\dist(x,h)\ne3$; and
+$t(x)=0$ if neither hub is at distance three from $x$.
+\item \textup{(\lean{card\_ball\_two\_add\_le}, \lean{exists\_far})} The
+radius-two balls satisfy $|B_2(h)|\le1+3d_h+(d_k-3)$ and
+$|B_2(k)|\le1+3d_k+(d_h-3)$. So a W-root exists if
+$n>4(d_h+d_k)-4$.
+\item \textup{(\lean{exists\_nbr\_far\_from\_hubs})} Let $x$ be a cubic root
+with $b_2=b_3=0$ and both hubs in $L_3(x)$. Then some neighbour of $x$ is a
+W-root: each hub has at most one grandparent (Lemma~\ref{lem:rooted}(2)),
+and $x$ has three neighbours.
+\end{enumerate}
+\end{lemma}
+
+\begin{theorem}[\lean{false\_of\_top\_order}]\label{thm:top}
+If $d_h+d_k\le14$, then $n\ne46+E$. In particular, with two hubs of degree
+four $n\ne48$, and with hubs of degrees four and five $n\ne49$. No cycle
+hypothesis is needed.
+\end{theorem}
+
+\begin{proof}
+Suppose $n=46+E=40+d_h+d_k$. This exceeds $4(d_h+d_k)-4$, so there is a
+W-root $x$. Its identity reads
+$n+(\text{deficits})=46+t(x)\le46+E=n$. So all deficits vanish and
+$t(x)=E$, which puts both hubs in $L_3(x)$. By Lemma~\ref{lem:wroot}(3)
+some neighbour $y$ of $x$ is a W-root. By Lemma~\ref{lem:rooted}(1),
+$\dist(y,h)\ne3$, so $t(y)\le d_k-3<E$. Then the identity at $y$ gives
+$n\le46+t(y)<n$.
+\end{proof}
+
+This is the dossier's argument at order $48$ in~T and order $49$ in~M. The
+dossier obtains the W-neighbour $y$ from a count of the boundary of $W$; here
+it comes from Lemma~\ref{lem:wroot}(3).
+
+\begin{theorem}[\lean{false\_of\_sub\_two}]\label{thm:subtwo}
+Suppose $d_h+d_k\le13$, $G$ has no $C_8$, and every W-root is at distance
+three from $h$ or from $k$. Then $n\ne44+E$.
+\end{theorem}
+
+\begin{proof}
+Suppose $n=44+E$. As before a W-root exists, now because
+$3(d_h+d_k)<42$.
+
+First, every W-root $x$ is at distance three from both hubs. Suppose that
+$\dist(x,h)=3\ne\dist(x,k)$ (\lean{exists\_nbr\_four\_four\_of\_one}). Then
+$t(x)\le d_k-3\le E-1$, so the deficits at $x$ sum to at most $1$. Since
+$\eta_3\ne1$, every deficit but $b_4$ vanishes. Also $\dist(x,k)=4$, so
+Lemma~\ref{lem:rooted}(7), with $u=h$ and $r=k$, gives a neighbour of $x$
+at distance four from both hubs. That is a W-root at distance three from
+neither hub, contrary to the hypothesis. The case with $h$ and $k$
+exchanged is the same.
+
+Now let $x$ be a W-root. Its deficits sum to at most $46+E-n=2$, so
+$\eta_1=\eta_2=b_2=b_3=0$ and $\eta_3\le2$. By Lemma~\ref{lem:wroot}(3) a
+neighbour $c$ of $x$ is a W-root, so $c$ is at distance three from both
+hubs. Both hubs lie in $L_3(x)$, so Lemma~\ref{lem:rooted}(6) gives $h=k$.
+\end{proof}
+
+\begin{corollary}[\lean{false\_of\_mixed\_47}]\label{cor:m47}
+With hubs of degrees four and five and no $C_8$, $n\ne47$.
+\end{corollary}
+
+\begin{proof}
+At a W-root at distance three from neither hub, $t=0$, so $n\le46$. Hence
+at order $47=44+3$ every W-root sees a hub at distance three, and
+Theorem~\ref{thm:subtwo} applies.
+\end{proof}
+
+\begin{theorem}[\lean{TwoDegreeFour46.false\_of\_46}]\label{thm:t46}
+With two nonadjacent hubs of degree four, no $C_4$ and no $C_8$, $n\ne46$.
+\end{theorem}
+
+\begin{proof}
+Here $46=44+E$ and $d_h+d_k=8$. By Theorem~\ref{thm:subtwo} it suffices to
+exclude a W-root $x$ with $\dist(x,h)=\dist(x,k)=4$
+(\lean{Hyp.false\_of\_t0}). At any W-root at distance three from neither
+hub, $t=0$ and $n=46$, so every deficit vanishes (\lean{Hyp.wroot\_zero}).
+So Lemma~\ref{lem:rooted} applies at $x$, and both hubs lie in $L_4(x)$.
+\begin{itemize}
+\item A neighbour of $x$ other than the cone of $r\in L_4(x)$ is at
+distance four from $r$. So if no hub has cone $c'$, the neighbour $c'$ of
+$x$ is a W-root at distance three from neither hub, and each hub has at
+most $b_4(c')+1=1$ neighbour with cone $c'$.
+\item A hub has at most one parent in $L_3(x)$, so it has three neighbours
+in $L_4(x)$ (\lean{Hyp.three\_le\_nbrAt}). None of them has the cone of
+the hub: such a neighbour is cubic, since the hubs are not adjacent, and
+Lemma~\ref{lem:rooted}(8) applies (\lean{Hyp.nbr\_not\_in\_cone}).
+\end{itemize}
+\emph{Both hubs in one cone.} Then $h$ has three neighbours in the other two
+cones, at most one in each, a contradiction.
+
+\emph{Hubs in different cones}, $h$ in the cone $c_h$, $k$ in the cone $c_k$.
+The third cone holds no hub. So $k$ has two neighbours $a_1\ne a_2$ with
+cone $c_h$ (\lean{Hyp.two\_in\_cone}). Take the climbing paths
+$c_h\,p_i\,q_i\,a_i$. If $p_1\ne p_2$, then $q_1\ne q_2$ and
+$c_h\,p_1\,q_1\,a_1\,k\,a_2\,q_2\,p_2$ is a $C_8$; so $p_1=p_2=:p$. Then
+$q_1\ne q_2$, since otherwise $q_1\,a_1\,k\,a_2$ is a $C_4$. Now
+$p\,q_1\,a_1\,k\,a_2\,q_2$ is a $6$-cycle through $p$, and $p$ is at
+distance at least three from $k$. At every W-root the deficits sum to at
+most $46+E-n=2$, so $\eta_1=\eta_2=b_2=b_3=0$ there (\lean{Hyp.wroot}). If
+$p$ were a W-root, Lemma~\ref{lem:rooted}(3) would exclude the $6$-cycle.
+So $\dist(p,h)\le2$, hence $\dist(p,h)=2$. The vertex
+of a path $p\,q\,h$ is a neighbour of the cubic vertex $p$ in $L_3(x)$, so
+$q\in\{q_1,q_2\}$. This is the fork (\lean{Hyp.fork}): $p\,q\,h$ and
+$p\,q'\,a'\,k$ with $q\ne q'$ and $a'$ of cone $c_h$. Symmetrically there
+are $Q\in L_3(x)$ and $B\in L_4(x)$, with edges $Q\,k$, $Q\,B$ and
+$B\,h$, and with $B$ of cone $c_k$. Then
+\[
+p\;q\;h\;B\;Q\;k\;a'\;q'
+\]
+is a $C_8$. Its vertices are distinct: $p\in L_2(x)$; $q,q',Q\in L_3(x)$;
+$h,B,k,a'\in L_4(x)$. Also $q,q'\ne Q$, as otherwise that vertex would
+have the two grandparents $c_h$ and $c_k$. Next, $a'\ne h$ and $B\ne k$
+since the hubs are not adjacent, and $B\ne a'$ since their cones differ.
+\end{proof}
+
+The case of a W-root at distance three from neither hub follows the
+dossier's ``preliminary geometry'' at order~$46$: the cones, the fork and
+the closing $C_8$. Theorem~\ref{thm:subtwo} replaces the dossier's final
+case analysis at a W-root with two W-neighbours, and it needs no boundary
+count.
+
+\begin{corollary}[\lean{card\_le\_44\_of\_two\_degree\_four},
+\lean{card\_le\_45\_of\_mixed}]\label{cor:two}
+\leavevmode
+\begin{enumerate}
+\item Under the hypotheses of~T with nonadjacent hubs, if $G$ has no $C_4$
+and no $C_8$, then $n\le44$.
+\item Under the hypotheses of~M, if $G$ has no $C_8$, then $n\le45$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+In~T, $n$ is even and at most $48$ (Theorem~\ref{thm:orders}), not $48$
+(Theorem~\ref{thm:top}) and not $46$ (Theorem~\ref{thm:t46}). In~M, $n$ is
+odd and at most $49$, not $49$ and not $47$ (Corollary~\ref{cor:m47}).
+\end{proof}
+
+\section{Two degree-four hubs at order 44}\label{sec:t44}
+
+The dossier settles order $44$ in~T by an exact enumeration
+(\path{two-degree-four/N42-N44-PROOF.md}, with \path{n44-t0.cpp} and
+\path{n44-not0.cpp}). Here it is proved in Lean. The case analysis follows
+the dossier and ends in five labelled \emph{charts}. Certificates that the
+Lean kernel checks show that no chart can be completed with its hubs at any
+of the placements that the case analysis leaves.
+
+\begin{theorem}[\lean{TwoDegreeFour44.false\_of\_44}]\label{thm:t44}
+Under the hypotheses of~T, if the hubs are not adjacent and $G$ has no
+$C_4$ and no $C_8$, then $n\ne44$.
+\end{theorem}
+
+\begin{corollary}[\lean{card\_le\_42\_of\_two\_degree\_four}]\label{cor:t42}
+Under the hypotheses of~T with nonadjacent hubs, if $G$ has no $C_4$ and
+no $C_8$, then $n\le42$.
+\end{corollary}
+
+\begin{proof}
+By Corollary~\ref{cor:two}, $n\le44$. Also $n$ is even
+(Theorem~\ref{thm:orders}), and $n\ne44$ by Theorem~\ref{thm:t44}.
+\end{proof}
+
+\subsection{Charts and certificates}
+
+All five charts share a rooted tree on the labels $0,\dots,21$. Label $0$
+has the children $1,2,3$, and each label $i$ with $1\le i\le9$ has the
+children $2i+2$ and $2i+3$. So the labels $1$--$3$, $4$--$9$ and $10$--$21$
+form layers one to three. The labels $22$--$43$ form the \emph{rim}, layer
+four, numbered in the order of their parents. A chart adds the edges inside
+layer three and the edges from layer three to the rim. Its labels
+$0,\dots,21$ are \emph{closed}: their neighbourhoods are those of the chart
+(module \lean{TwoDegreeFour44.Charts}). A \emph{row} of a chart names two
+labels $p,q$ as the hubs.
+
+A \emph{completion} of a row is a graph on the $44$ labels in which $p$
+and $q$ have degree four and every other label has degree three, with no
+$C_4$, no $C_8$ and diameter at most four (\lean{Completion.IsCompletion}).
+A \emph{state} is a set $P$ of pairs known to be edges, a set $A$ of pairs
+known to be non-edges, and a set $S$ of labels known to have all their
+edges in $P$. It is \emph{refuted} if it is consistent with no completion
+(\lean{Completion.Refuted}). In the initial state of a row, $P$ holds the
+chart's edges, $A$ the pair $pq$ (the hubs are not adjacent) and $S$ the
+closed labels.
+
+A \emph{certificate} is a finite tree with six kinds of node:
+\begin{itemize}
+\item \lean{split}: branch on whether a pair is an edge;
+\item \lean{sat}: record that a label has all its edges;
+\item \lean{cyc4}, \lean{cyc8}: exhibit a $C_4$ or a $C_8$ inside $P$;
+\item \lean{deg}: list every possible neighbour of a label, too few for
+its degree;
+\item \lean{far}: show that two labels have disjoint radius-two balls in
+the graph of possible edges, so they are at distance more than four;
+\item \lean{hole}: refer to a state refuted separately.
+\end{itemize}
+The checker \lean{Completion.check} is a Lean function, and
+\lean{Completion.check\_sound} proves that every state it accepts is
+refuted. Each row is proved with \lean{decide +kernel}: the Lean kernel
+itself evaluates the checker on the row's certificate to \lean{true}. The
+certificates are data produced by a search program, \path{certgen.cpp}, in
+the dossier's common folder \path{lean-certificate/}. Neither that program
+nor any compiled code is trusted.
+
+To use a row, the vertices of $G$ are labelled by a map $g$ from the
+labels to $V$ with three properties. The chart's edges are edges of $G$.
+Every neighbour of a closed label is the image of a chart neighbour. The
+rim labels are at distance four from $g(0)$. Then $g$ is a bijection
+(\lean{Completion.bijective\_of\_labelling}): every vertex is within
+distance four of $g(0)$, and $|V|=44$. If moreover the hubs of $G$ are
+$g(p)$ and $g(q)$, then $G$, relabelled by $g$, is a completion consistent
+with the row's initial state. That contradicts the row's refutation
+(\lean{Hyp.false\_of\_chart\_labels}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+Chart & Case & Edges in layer three; fold & Rows (hubs) & Nodes \\
+\midrule
+A & $t(x)=0$ & $10\,14$ & $231$ (two rim labels) & $41{,}321$ \\
+B1h & $t(x)=1$ & $14\,18$; $37$ below $18$ and $20$ & $8$ ($18$ and $22$--$29$) & $18{,}680$ \\
+B1s & $t(x)=1$ & $14\,18$; $39$ below $19$ and $20$ & $8$ ($18$ and $22$--$29$) & $520$ \\
+B2s & $t(x)=2$ & $10\,18$, $14\,19$ & $1$ ($18$, $19$) & $611$ \\
+B2c & $t(x)=2$ & $10\,18$, $14\,20$ & $1$ ($18$, $20$) & $611$ \\
+\bottomrule
+\end{tabular}
+\caption{The charts at order $44$, with the number of rows and of
+certificate nodes. A \emph{fold} is a rim vertex with two parents.}\label{tab:charts}
+\end{table}
+
+\subsection{The case analysis}
+
+Assume the contrary. A vertex is \emph{far} if it is at distance at least
+three from both hubs. At a far vertex $x$ let $t(x)\in\{0,1,2\}$ be the
+number of hubs at distance three from $x$. Theorem~\ref{thm:deficit} at $x$
+reads (\lean{Hyp.identity})
+\[
+7\eta_1+3\eta_2+\eta_3+10b_2+4b_3+b_4=2+t(x).
+\]
+An edge inside $L_3(x)$ is counted twice in $\eta_3$, so $\eta_3$ is even
+(\lean{even\_horiz}).
+
+\emph{Step 1: two far neighbours} (\lean{Hyp.exists\_far\_two\_nbrs}). Some
+far vertex has two far neighbours. Each hub has at most eight vertices at
+distance two. Each of these has a neighbour nearer the hub, so it has at
+most two far neighbours. A neighbour of a far vertex that is not far is at
+distance two from a hub. So at most $32$ edges join a far vertex to a vertex
+that is not far. There are at least $44-2\cdot13=18$ far vertices. If each
+had at most one far neighbour, at least $36$ such edges would leave them.
+
+\emph{Step 2: case (a), $t(x)=0$} (\lean{Hyp.false\_of\_t0}). No far vertex
+$x$ is at distance four from both hubs. Otherwise the deficits at $x$ add
+up to two. So $\eta_1=\eta_2=b_2=b_3=0$, and either $b_4=2$ or $\eta_3=2$.
+\begin{itemize}
+\item If $b_4=2$, a rim vertex with two parents lies below one neighbour
+$y$ of $x$ (\lean{fold}). That gives $b_3(y)\ge1$, so $t(y)=2$ and both
+hubs are in the cone of~$y$. Three parents, or two such rim vertices
+(below the same $y$, since each hub has one cone), give $y$ surplus two,
+more than its deficit allows (\lean{Hyp.false\_of\_a1}).
+\item If $\eta_3=2$, one edge $uv$ lies inside $L_3(x)$, with $u$ and $v$
+below different neighbours of $x$. Labelling $x$, its tree and the rim in
+order gives chart~A, with both hubs on the rim (\lean{Hyp.false\_of\_a2}).
+\end{itemize}
+
+Hence every far vertex is at distance three from a hub
+(\lean{Hyp.sees\_hub}). Take $x$ from Step~1, with far neighbours $y\ne z$.
+At least one hub is at distance three from $x$.
+
+\emph{Step 3: one hub, $\dist(x,h)=3$ and $\dist(x,k)=4$}
+(\lean{Hyp.false\_of\_b1}). Now $t(x)=1$. The deficits give
+$\eta_1=\eta_2=b_2=b_3=0$ and $\eta_3+b_4=3$
+(\lean{Hyp.deficits\_of\_one}).
+\begin{itemize}
+\item Each of $y,z$ is at distance three from a hub, and not from the same
+one. Two paths to $h$ through layer three would close a $C_8$
+(\lean{false\_of\_common\_flat}). Two to $k$ would give $k$ two cones
+(Lemma~\ref{lem:rooted}(4)).
+\item Say $z$ is at distance three from $h$ and $y$ from $k$. Then $z$
+reaches $h$ through an edge $u\,h$ inside $L_3(x)$, with $u$ below $z$
+(\lean{exists\_flat\_nbr}). Since $\eta_3$ is even, $\eta_3=2$ and $b_4=1$.
+\item The rim vertex $r$ with two parents lies below one neighbour $w$ of
+$x$, with $b_3(w)\ge1$. If $w$ were $y$ or $z$, its identity would put both
+hubs at distance three from it (\lean{Hyp.both\_of\_excess}), which was
+just excluded. So $w$ is the third neighbour $c$ of $x$. The hub $h$ also
+lies below $c$, since $y$ and $z$ are far from~$h$.
+\item The two parents of $r$ lie below different children of $c$, as
+otherwise they close a $C_4$. The parent below the parent of $h$ is $h$
+itself or its sibling.
+\end{itemize}
+So $G$ is labelled by chart B1h or B1s, with $k$ at one of the eight rim
+labels below $y$ (\lean{Hyp.false\_of\_b1\_core}). The case
+$\dist(x,k)=3$, $\dist(x,h)=4$ is the same with the hubs exchanged.
+
+\emph{Step 4: both hubs at distance three} (\lean{Hyp.false\_of\_b2}). Now
+$t(x)=2$, and $\eta_1=\eta_2=b_2=b_3=0$ with $\eta_3+b_4\le4$
+(\lean{Hyp.deficits\_of\_both}).
+\begin{itemize}
+\item As before, $y$ and $z$ are at distance three from different hubs, say
+$y$ from $h$ and $z$ from $k$.
+\item They reach them through edges $u_1h$ and $u_2k$ inside $L_3(x)$, with
+$u_1$ below $y$ and $u_2$ below $z$. These edges are disjoint, so
+$\eta_3=4$ and $b_4=0$, and they are the only edges inside $L_3(x)$
+(\lean{eq\_of\_horiz\_four}).
+\item Both hubs lie below the third neighbour $c$ of $x$, as siblings or
+not.
+\end{itemize}
+This is chart B2s or B2c (\lean{Hyp.false\_of\_b2\_core}).
+
+In each case the Lean proof names the vertices of $G$ by their chart
+labels and checks the chart's edges and closed neighbourhoods one by one.
+The theorem combines the four steps (\lean{Hyp.false\_of\_44}).
+
+The dossier's order-$44$ search covers the same cases. At $t=1$ it has
+$16$ rows, the rows of charts B1h and B1s. At $t=2$ it has two rows,
+charts B2s and B2c. At $t=0$ the Lean proof uses all $231$ hub placements
+on chart~A, where \path{n44-t0.cpp} reduces the placements by the chart's
+symmetries.
+
+\section{A single hub at order 44}\label{sec:s44}
+
+The dossier settles order $44$ in~S by the exact enumeration of
+\path{single-hub/44.cpp}. Here it is proved in Lean, using the same five
+chart types and all $297$ of its rows, with certificates checked by the
+kernel.
+
+\begin{theorem}[\lean{SingleHub44.false\_of\_44}]\label{thm:s44}
+Under the hypotheses of~S, suppose some vertex is at distance four from $h$
+and $G$ has no $C_4$ and no $C_8$. Then $n\ne44$.
+\end{theorem}
+
+\begin{corollary}[\lean{card\_le\_43\_of\_single\_hub}]\label{cor:single43}
+Under the hypotheses of~S, if $G$ has no $C_4$ and no $C_8$, then some
+vertex is at distance four from $h$ and $n\le43$.
+\end{corollary}
+
+\begin{proof}
+Corollary~\ref{cor:single} gives the far vertex and $n\le44$;
+Theorem~\ref{thm:s44} excludes equality.
+\end{proof}
+
+\subsection{The rooted tree and the two cases}
+
+Assume the hypotheses of Theorem~\ref{thm:s44} and choose $x$ at distance
+four from $h$. At this far root, Theorem~\ref{thm:deficit} reads
+$n+7\eta_1+3\eta_2+\eta_3+10b_2+4b_3+b_4=46$
+(\lean{SingleHubFar.Hyp.far\_identity}). With $n=44$ this gives
+$\eta_1=\eta_2=b_2=b_3=0$ and $\eta_3+b_4=2$
+(\lean{SingleHubFar.Hyp.far\_tight}). The first three layers therefore form
+the same labelled tree as in Section~\ref{sec:t44}
+(\lean{RootedTree.IsTree}, constructed by
+\lean{SingleHubFar.Hyp.exists\_farTree}).
+
+Write A, B and C for the branches below labels $1$, $2$ and $3$. The first
+two neighbours of $x$ are themselves far from $h$, and the third is at
+distance three from $h$. No edge inside layer three can join two vertices
+of A or of B: its ends would be at distance two from the corresponding far
+neighbour of $x$, which has no edge inside its layer two
+(\lean{SingleHubFar.Hyp.not\_adj\_far\_branch}). A fold's parents lie in C,
+below different vertices of layer two: equal parents close a $C_4$, parents
+in one far branch close a $6$-cycle through a far vertex, and parents in
+different branches close a $C_8$ through $x$
+(\lean{SingleHubFar.Hyp.fold\_labels}).
+
+The hub is on the rim of C. Indeed, it has a parent towards $x$ in layer
+three; it cannot be in A or B, since such an edge would put $h$ within
+distance three of the far root of that branch
+(\lean{SingleHubFar.Hyp.not\_adj\_hub\_far}). Handshaking and the separate
+neighbours of the hub's neighbours give respectively that $3(n-1)+D$ is
+even and $1+2D\le n$ (\lean{SingleHubFar.Hyp.even\_hub\_degree},
+\lean{SingleHubFar.Hyp.one\_add\_two\_mul\_le}). At $n=44$ the degree of
+the hub is therefore one of $D=5,7,\dots,21$
+(\lean{SingleHub44.hub\_degree\_mem}).
+
+Since $\eta_3$ is even, there are two possibilities.
+\begin{itemize}
+\item \textbf{One horizontal edge: $\eta_3=2$ and $b_4=0$.} The unique edge
+inside layer three is between A and B, between a far branch and C, between
+siblings of C, or between nonsiblings of C. Swapping A and B, swapping
+children within a branch, and moving within a branch normalize these to the
+first four charts below (\lean{SingleHub44.normalize\_AB},
+\lean{SingleHub44.normalize\_AC}, \lean{SingleHub44.normalize\_Cs},
+\lean{SingleHub44.normalize\_Cn}). Uniqueness of the horizontal edge is
+proved by counting its incidences (\lean{SingleHub44.unique\_horizontal}).
+\item \textbf{Two folds: $\eta_3=0$ and $b_4=2$.} No rim vertex has three
+parents, since three parents in C would have to use only two layer-two
+parents (\lean{SingleHub44.nbrAt\_le\_two\_of\_fold}). There are therefore
+two folds. They cannot have the same two parents, which would close a
+$C_4$, nor complementary parent pairs, which would close a $C_8$
+(\lean{SingleHub44.false\_of\_same\_folds},
+\lean{SingleHub44.false\_of\_disjoint\_folds}). Hence they share exactly
+one parent. After a tree automorphism their parent pairs are $18,20$ and
+$18,21$: chart F (\lean{SingleHub44.false\_of\_F}).
+\end{itemize}
+
+\subsection{The five charts and their rows}
+
+The closed tree and the meaning of a completion are those of
+Section~\ref{sec:t44}. Now a row specifies one rim label $p$ in C and one of
+the nine degrees above; its degree-exception list is $[(p,D)]$. The initial
+non-edge is $pp$, which is simply irreflexivity. A labelling is again a
+bijection, and the graph is a completion of the row, contradicting its
+refutation (\lean{SingleHubFar.Hyp.false\_of\_chart\_labels},
+\lean{Completion.degOf\_one}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+Chart & Layer-three edge; folds & Rows & Hub labels & Nodes \\
+\midrule
+AB & $10\,14$ & $72$ & $36$--$43$ & $9{,}752$ \\
+AC & $10\,18$ & $63$ & $37$--$43$ & $6{,}741$ \\
+Cs & $18\,19$ & $54$ & $38$--$43$ & $10{,}534$ \\
+Cn & $18\,20$ & $54$ & $38$--$43$ & $17{,}390$ \\
+F & $38$ below $18,20$; $39$ below $18,21$ & $54$ & $38$--$43$ & $11{,}972$ \\
+\midrule
+Total & & $297$ & & $56{,}389$ \\
+\bottomrule
+\end{tabular}
+\caption{The single-hub charts at order $44$. Each row tries every degree
+$D=5,7,\dots,21$ at each indicated hub label.}\label{tab:s44charts}
+\end{table}
+
+The rim slots are numbered in parent order, exactly as in
+\path{single-hub/44.cpp}. Each row is refuted by a certificate evaluated by
+\lean{Completion.check} and checked with \lean{decide +kernel}; all $297$
+rows use \lean{check\_sound (R := [])}, with no \lean{hole}. The untrusted
+generator and its instructions are in
+\path{research/eg-diameter-four-hubs/lean-certificate/}. It regenerates all
+$20$ single-hub certificate modules byte for byte. The case analysis and
+chart labellings are in \lean{SingleHub44.Cases}, \lean{CaseAC},
+\lean{CaseCs}, \lean{CaseCn} and \lean{CaseFolds}; the top theorem is
+\lean{SingleHub44.false\_of\_44}.
+
+\section{A single hub at order 43}\label{sec:s43}
+
+The dossier's \path{single-hub/odd.cpp 43} uses seven symmetry orbits and
+$351$ rows. Here all labelled horizontal edges and hub positions are certified,
+without proving the quotient by tree symmetries.
+
+\begin{theorem}[\lean{SingleHub43.false\_of\_43}]\label{thm:s43}
+Under the hypotheses of~S, suppose some vertex is at distance four from $h$
+and $G$ has no $C_4$ and no $C_8$. Then $n\ne43$.
+\end{theorem}
+
+\begin{corollary}[\lean{card\_le\_42\_of\_single\_hub}]\label{cor:single42}
+Under the hypotheses of~S, if $G$ has no $C_4$ and no $C_8$, then some
+vertex is at distance four from $h$ and $n\le42$.
+\end{corollary}
+
+\begin{proof}[Proof of Theorem~\ref{thm:s43}]
+At a far root $x$, the deficit identity and parity give
+$\eta_1=\eta_2=b_2=b_3=0$ and $\eta_3+b_4=3$. Thus either there is no
+horizontal edge and $b_4=3$, or there is one horizontal edge and $b_4=1$.
+
+{\raggedright
+In the first case there are three distinct folds, each with exactly two
+parents (\lean{SingleHub43.exists\_third}). Normalize one parent pair to
+$18,20$. Every other fold has parent pair $\{18,20\}$, $\{18,21\}$ or
+$\{19,20\}$: the other pairs in~C give a $C_4$ or a $C_8$
+(\lean{SingleHub43.fold\_parents}). Three folds therefore repeat a pair,
+closing a $C_4$, or contain the crossed pairs $\{18,21\}$ and $\{19,20\}$,
+which become complementary after exchanging labels $20$ and~$21$, closing a
+$C_8$ (\lean{SingleHub43.false\_of\_three\_folds}).\par}
+
+In the second case, normalize the fold's parents to $18$ and~$20$, as in the
+proof at order~$44$. The horizontal edge either joins different first branches
+or lies in~C. After ordering its endpoints, there are $54$ eligible labelled
+pairs $(a,b)$. The hub has even degree $D=4,6,\dots,20$, by the same parity
+and bound as in Section~\ref{sec:s44}
+(\lean{SingleHub43.hub\_degree\_mem}).
+\end{proof}
+
+The generic construction \lean{SingleHub43.exists\_labels} enumerates the rim
+slots by parent. The first fresh slot of parent~$18$ is reused as the first
+slot of parent~$20$; the other slots receive fresh labels $22,\dots,42$. The
+ordinary, horizontal, fold, and fold-plus-horizontal cases use the known
+neighbours of each cubic parent to construct the labelling. Every layer-four
+neighbour of a layer-three parent is represented by its computed rim slot.
+The hub's parent belongs to~C, so its label is in the explicit hub list.
+
+For each of the $54$ charts and each eligible C-rim label, all nine degrees
+are refuted by \lean{Completion.check}. There are $334$ labelled hub
+positions, $3{,}006$ rows and $1{,}509{,}451$ certificate nodes. The generated
+files comprise $250$ modules, including the assemblies; $44$ pieces are
+referenced by holes and separately checked. No compiled evaluation is used.
+Corollary~\ref{cor:single42} then follows from
+Corollary~\ref{cor:single43} and Theorem~\ref{thm:s43}.
+
+\section{A far six-cycle at order 42}\label{sec:s42}
+
+The next result is the far-$C_6$ case of \path{single-hub/PROOF.md} at
+order~$42$, whose chart is initialized by \path{single-hub/42.cpp 0}.
+It does not by itself settle the no-far-$C_6$ cases at order~$42$ (which
+follow in Sections~\ref{sec:rim} and~\ref{sec:s42full}) or either case at
+order~$41$.
+
+\begin{theorem}[\lean{SingleHubHex42.false\_of\_42}]\label{thm:s42}
+Under the hypotheses of~S, suppose $n=42$, some vertex is at distance four
+from $h$, and $G$ has no $C_4$ and no $C_8$. If $x$ is at distance four from
+$h$, then no vertex at distance three from $x$ has two neighbours at distance
+two from $x$.
+\end{theorem}
+
+\begin{proposition}[\lean{Residual.no\_far\_c6\_of\_42}]\label{prop:s42c6}
+Under the same hypotheses, no vertex at distance four from $h$ lies on a
+$C_6$.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:s42} and
+Proposition~\ref{prop:s42c6}]
+If a layer-three vertex $D_0$ has distinct parents $p,p'$, their respective
+parents $q,q'$ in layer one are distinct, since a common parent would close a
+$C_4$. Then $x\,q\,p\,D_0\,p'\,q'\,x$ is a $C_6$ through $x$
+(\lean{SingleHubHex42.hasCycleOfLengthThrough\_six\_of\_surplus}).
+
+Conversely, the deficit identity at any far root $x$ of order at least~$41$
+gives $\eta_1=\eta_2=b_2=0$
+(\lean{SingleHubCore.Core.far\_tight}$_{41}$). Suppose
+$x\,v_1\,v_2\,v_3\,v_4\,v_5\,x$ is a simple $C_6$. Then $v_1,v_5$ are in
+layer one, $v_2,v_4$ in layer two, and $v_3$ in layer three: it cannot be in
+layer one because layer-two parents are unique, nor in layer two because
+$\eta_2=0$. Thus $v_3$ has the two parents $v_2,v_4$
+(\lean{SingleHubHex42.surplus\_of\_c6}). This proves the proposition from
+the theorem.
+
+At $n=42$ the remaining deficit equation is $\eta_3+4b_3+b_4=4$. A
+second parent in layer three gives $b_3=1$, hence $\eta_3=b_4=0$. Thus the
+radius-three ball is a full rooted cubic tree except for one merged vertex
+$D_0$, with parents in different first branches. After a rooted-tree
+permutation, its label is~$10$ and its parents are $4$ and~$6$.
+\lean{MergedTree.exists\_mtree} constructs this labelled tree, with labels
+$0,\dots,20$, and proves that it covers the radius-three ball.
+
+The merged vertex has one remaining slot and each of the other ten
+layer-three vertices has two, so the rim has labels $21,\dots,41$.
+\lean{SingleHubHex42.exists\_labels} assigns these slots and proves that the
+hub, being at distance four from $x$, occurs among them. Handshaking and
+$1+2D\le42$ give $D=5,7,\dots,19$. The resulting $21\cdot8=168$ rows are all
+refuted by \lean{SingleHubHex42.Chart.refuted}, using certificates evaluated
+by \lean{Completion.check} with \lean{decide +kernel}. There is no symmetry
+quotient. The generic chart-labelling argument
+\lean{SingleHubCore.Core.false\_of\_chart\_labels} then gives a
+contradiction.
+\end{proof}
+
+The order-$42$ generator can share an identical certificate between degrees
+when no \lean{sat} or \lean{deg} node mentions the hub.
+\lean{Completion.check\_ex\_congr} shows that the checker does not read an
+unmentioned degree target, and \lean{Completion.check\_hub\_degree} transfers
+the refutation. Both the sharing condition and the representative
+certificate are kernel-checked. Degree sharing changes only the emitted
+proof, not the rows covered or the soundness argument.
+
+\section{Rim folds at a far root}\label{sec:rim}
+
+Call a vertex of layer four with two parents in layer three a \emph{fold} of
+the far root. At order~$42$, a far root $x$ lies on no $C_6$
+(Proposition~\ref{prop:s42c6}), so no vertex of its layer three has two
+parents, and the count of Section~\ref{sec:deficit} leaves
+$\eta_3(x)+b_4(x)=4$: no edge inside layer three and four folds,
+one edge and two folds, or two edges and no fold. The dossier excludes the
+first profile by a written argument: the two parents of a fold lie in one
+branch, below different vertices of layer two; two folds of one root share a
+parent; so there are at most two. Its formalization at order~$43$
+(Section~\ref{sec:s43}) needed order at least $43$. The module
+\lean{SingleHubRim} derives the same facts from the order-free hypotheses
+and the data of the far roots, which at order~$42$ is available since no far
+vertex lies on a $C_6$.
+
+\begin{proposition}\label{prop:rim}
+Let $G$ have one vertex $h$ of degree greater than three and all other
+vertices cubic, with no $C_4$ and no $C_8$, and let $x$ be at distance four
+from $h$. If $n=42$, then $x$ has an edge inside its layer three and at most
+two folds: \lean{Residual.horiz\_three\_of\_42}.
+\end{proposition}
+
+{\raggedright
+So the residual proposition of S is restated once more.
+\lean{SingleHubResidualGap42Horiz} is \lean{SingleHubGap} at orders $41$
+and~$42$ with two further hypotheses: if $n=42$, no far vertex lies on a
+$C_6$, and every far vertex has an edge inside its layer three. It implies
+\lean{SingleHubResidualGap42NoFarC6}
+\textup{(\lean{singleHubResidualGap\_no\_far\_c6\_of\_horiz})}, and
+\lean{SingleHubTheorem} follows from it with \lean{SingleHubSmall} or with
+\lean{DucoffeDumitruOrder40}
+\textup{(\lean{singleHubTheorem\_of\_small\_horiz},
+\lean{singleHubTheorem\_of\_horiz})}.
+
+After this step, two order-$42$ profiles remain for S without a far $C_6$
+(one edge with two folds, and two edges without a fold), both settled in
+Section~\ref{sec:s42full}. At order~$41$ nothing changes: the exclusion of
+three or more folds there would need every far root on no $C_6$, which is
+not known.\par}
+
+\section{A single hub at order 42}\label{sec:s42full}
+
+Both remaining profiles of S at order~$42$ are refuted by labelled-chart
+proofs with kernel-checked certificates, eliminating order~$42$ altogether.
+
+\begin{theorem}[\lean{SingleHub42.false\_of\_42}]\label{thm:s42full}
+Under the hypotheses of~S, suppose that some vertex is at distance four from
+the hub $h$, and that $G$ has no $C_4$ and no $C_8$. Then $n\ne 42$.
+\end{theorem}
+
+\begin{corollary}[\lean{card\_le\_41\_of\_single\_hub}]\label{cor:single41}
+Under the hypotheses of~S, if $G$ has no $C_4$ and no $C_8$, then some vertex
+is at distance four from the hub and $n\le 41$.
+\end{corollary}
+
+\begin{proof}[Proof of Theorem~\ref{thm:s42full}]
+Let $x$ be at distance four from $h$. By Proposition~\ref{prop:s42c6}, no
+vertex at distance four from $h$ lies on a $C_6$, so every far root is tight
+(\lean{SingleHubRim.farTight\_of\_no\_far\_c6}) and satisfies
+$\eta_3(x)+b_4(x)=4$ with $\eta_3(x)$ even. By Proposition~\ref{prop:rim},
+$b_4(x)\le 2$ and $\eta_3(x)\ge 2$, leaving two profiles:
+$(\eta_3(x),b_4(x))=(2,2)$ and $(\eta_3(x),b_4(x))=(4,0)$. At order~$42$,
+handshaking and $1+2D\le 42$ restrict the hub degree to the eight odd values
+$D\in\{5,7,\dots,19\}$.
+
+\emph{One horizontal edge and two folds} ($\eta_3(x)=2$, $b_4(x)=2$;
+\lean{SingleHub42F}). Build a far tree $f$ at $x$
+(\lean{SingleHubRim.exists\_farTree\_of\_tight}). Normalize the first fold
+$r_1$ to parents $18$ and~$20$ (\lean{SingleHub44.normalize\_Cn}). By
+\lean{SingleHubRim.fold\_parents} and \lean{SingleHubRim.false\_of\_shared\_fold},
+the second fold $r_2\ne r_1$ has parents $\{18,21\}$ (type~$1$) or
+$\{19,20\}$ (type~$2$). The unique horizontal edge $(a,b)$ with
+$10\le a<b<22$ cannot lie inside a far branch, and it cannot meet the cubic
+vertex parenting both folds ($18$ in type~$1$, $20$ in type~$2$), which
+already has its tree parent and the two folds as three distinct neighbours
+(\lean{SingleHub42F.feasible\_of\_folds}). This excludes $22$ of the $108$
+ordered pairs $(t,a,b)$ and leaves $86$ feasible charts.
+\lean{SingleHub42F.exists\_labels} assigns the $20$ fresh rim labels
+$22,\dots,41$ (reusing the two alias slots for the folds) and places the hub
+on branch~C's rim. All $86$ charts, $456$ hub positions and $3{,}648$ rows
+($293{,}897$ certificate nodes, no holes, $172$ generated modules) are
+refuted by \lean{SingleHub42F.Certificates.refuted}. Hence
+\lean{SingleHub42F.two\_horiz\_of\_42} forces $\eta_3(x)=4$ and $b_4(x)=0$.
+
+\emph{Two horizontal edges and no folds} ($\eta_3(x)=4$, $b_4(x)=0$;
+\lean{SingleHub42H}). Since $\eta_3(x)=4$, layer three contains exactly two
+unordered horizontal edges (\lean{SingleHub42H.exists\_two\_horizontal},
+\lean{SingleHub42H.unique\_two\_horizontal}), neither inside a far branch.
+The $1{,}024$-element group of rooted-tree automorphisms fixing~$0$ and
+preserving $\{1,2\}$ as a set is realized in \lean{SingleHub42H.Normalize}
+by composing ten involutions (\lean{swapAB}, three \lean{swapSub} swaps and
+six \lean{swapLeaves} swaps). First normalizing one horizontal edge to
+$(10,14)$, $(10,18)$, $(18,19)$ or $(18,20)$ via
+\lean{SingleHub44.normalize\_*} leaves $98$ cases for the second edge,
+reduced by \lean{treeAut} to $29$ orbit representatives
+(\lean{SingleHub42H.orbitSpecs}). Every orbit has $20$ distinct rim slots
+($2-k$ below a layer-three label meeting $k\in\{0,1,2\}$ horizontal edges)
+and no folds; \lean{SingleHub42H.exists\_labels} constructs the chart
+labelling. All $29$ orbit charts, $175$ hub positions and $1{,}400$ rows
+($2{,}539{,}657$ search nodes before sharing) are refuted by
+\lean{SingleHub42H.Certificates.refuted} in $71$ generated modules. Every
+one of the $175$ hub positions admits a certificate that never mentions the
+hub, checked once and transferred to all eight odd degrees through
+\lean{Completion.check\_hub\_degree} ($73$ cut pieces below $8{,}000$ nodes).
+\end{proof}
+
+Corollary~\ref{cor:single41} follows from Corollary~\ref{cor:single42} and
+Theorem~\ref{thm:s42full}.
+
+\section{The reduction}\label{sec:reduction}
+
+\begin{proposition}[\lean{singleHubSmall\_of}, \lean{twoDegreeFourSmall\_of},
+\lean{twoDegreeFourAdjacent\_of}, \lean{mixedHubSmall\_of}]\label{prop:small}
+\lean{DucoffeDumitruOrder40} implies \lean{SingleHubSmall},
+\lean{TwoDegreeFourSmall} and \lean{MixedHubSmall}.
+\lean{DucoffeDumitruCubic48} implies \lean{TwoDegreeFourAdjacent}.
+\end{proposition}
+
+\begin{proof}
+In the three profiles the vertex set is nonempty and every degree is at
+least three. For adjacent hubs in~T, Proposition~\ref{prop:adjacent} and
+Theorem~\ref{thm:orders} give a cubic graph of order at most $48$ on the
+same vertex set. A dyadic cycle of that graph is one of~$G$.
+\end{proof}
+
+\begin{theorem}\label{thm:reduction}
+The following implications hold.
+{\raggedright
+\begin{enumerate}
+\item \lean{SingleHubSmall} and \lean{SingleHubGap} imply
+\lean{SingleHubTheorem} \textup{(\lean{singleHubTheorem\_of\_small})}.
+\item \lean{TwoDegreeFourSmall}, \lean{TwoDegreeFourAdjacent} and
+\lean{TwoDegreeFourGap} imply \lean{TwoDegreeFourTheorem}
+\textup{(\lean{twoDegreeFourTheorem\_of\_small})}.
+\item \lean{MixedHubSmall} and \lean{MixedHubGap} imply
+\lean{MixedHubTheorem} \textup{(\lean{mixedHubTheorem\_of\_small})}.
+\end{enumerate}
+With Proposition~\ref{prop:small}, the claims follow from
+Theorem~\ref{thm:dd} and the gap propositions
+\textup{(\lean{singleHubTheorem\_of}, \lean{twoDegreeFourTheorem\_of},
+\lean{mixedHubTheorem\_of})}, whose statements are unchanged from the first
+version of this note.\par}
+\end{theorem}
+
+\begin{proof}
+(1) If every vertex is within distance three of the hub,
+Theorem~\ref{thm:radius} gives a $C_4$ or a $C_8$ at every order.
+Otherwise the hub has eccentricity four, and $n\le 46$ by
+Theorem~\ref{thm:orders}. For $n\le 40$, \lean{SingleHubSmall} gives a
+dyadic cycle, and the second conclusion is vacuous. For $41\le n\le 46$,
+\lean{SingleHubGap} gives a $C_4$ or a $C_8$.
+
+(2) If the hubs are adjacent, \lean{TwoDegreeFourAdjacent} applies.
+Otherwise, by Theorem~\ref{thm:orders}, $n\le 48$ and $n$ is even;
+\lean{TwoDegreeFourSmall} handles $n\le 40$, and \lean{TwoDegreeFourGap}
+handles $n\in\{42,44,46,48\}$.
+
+(3) By Theorem~\ref{thm:orders}, $n\le 49$ and $n$ is odd.
+\lean{MixedHubSmall} handles $n\le 40$, and \lean{MixedHubGap} handles
+$n\in\{41,43,45,47,49\}$.
+\end{proof}
+
+\begin{theorem}\label{thm:residual}
+{\raggedright
+\begin{enumerate}
+\item \lean{SingleHubResidualGap} implies \lean{SingleHubGap},
+\lean{TwoDegreeFourResidualGap} implies \lean{TwoDegreeFourGap}, and
+\lean{MixedHubResidualGap} implies \lean{MixedHubGap}
+\textup{(\lean{singleHubGap\_of\_residual},
+\lean{twoDegreeFourGap\_of\_residual}, \lean{mixedHubGap\_of\_residual})}.
+\item Hence \lean{SingleHubSmall} and \lean{SingleHubResidualGap} imply
+\lean{SingleHubTheorem}; \lean{TwoDegreeFourSmall},
+\lean{TwoDegreeFourAdjacent} and \lean{TwoDegreeFourResidualGap} imply
+\lean{TwoDegreeFourTheorem}; and \lean{MixedHubSmall} and
+\lean{MixedHubResidualGap} imply \lean{MixedHubTheorem}
+\textup{(\lean{singleHubTheorem\_of\_small\_residual},
+\lean{twoDegreeFourTheorem\_of\_small\_residual},
+\lean{mixedHubTheorem\_of\_small\_residual})}.
+\item Likewise with Theorem~\ref{thm:dd} in place of the restrictions:
+\lean{DucoffeDumitruOrder40} and \lean{SingleHubResidualGap} imply
+\lean{SingleHubTheorem}; \lean{DucoffeDumitruOrder40},
+\lean{DucoffeDumitruCubic48} and \lean{TwoDegreeFourResidualGap} imply
+\lean{TwoDegreeFourTheorem}; \lean{DucoffeDumitruOrder40} and
+\lean{MixedHubResidualGap} imply \lean{MixedHubTheorem}
+\textup{(\lean{singleHubTheorem\_of\_residual},
+\lean{twoDegreeFourTheorem\_of\_residual},
+\lean{mixedHubTheorem\_of\_residual})}.
+\item \lean{TwoDegreeFourResidualGap42} implies
+\lean{TwoDegreeFourResidualGap}
+\textup{(\lean{twoDegreeFourResidualGap\_of\_42})}. Hence
+\lean{TwoDegreeFourSmall}, \lean{TwoDegreeFourAdjacent} and
+\lean{TwoDegreeFourResidualGap42} imply \lean{TwoDegreeFourTheorem}
+\textup{(\lean{twoDegreeFourTheorem\_of\_small\_residual42})}, and so do
+\lean{DucoffeDumitruOrder40}, \lean{DucoffeDumitruCubic48} and
+\lean{TwoDegreeFourResidualGap42}
+\textup{(\lean{twoDegreeFourTheorem\_of\_residual42})}.
+\item \lean{SingleHubResidualGap43} implies \lean{SingleHubResidualGap}
+\textup{(\lean{singleHubResidualGap\_of\_43})}. Hence
+\lean{SingleHubSmall} and \lean{SingleHubResidualGap43} imply
+\lean{SingleHubTheorem}
+\textup{(\lean{singleHubTheorem\_of\_small\_residual43})}, and so do
+\lean{DucoffeDumitruOrder40} and \lean{SingleHubResidualGap43}
+\textup{(\lean{singleHubTheorem\_of\_residual43})}.
+\item \lean{SingleHubResidualGap42} implies \lean{SingleHubResidualGap43}
+\textup{(\lean{singleHubResidualGap\_of\_42})}. Hence
+\lean{SingleHubSmall} and \lean{SingleHubResidualGap42} imply
+\lean{SingleHubTheorem}
+\textup{(\lean{singleHubTheorem\_of\_small\_residual42})}, and so do
+\lean{DucoffeDumitruOrder40} and \lean{SingleHubResidualGap42}
+\textup{(\lean{singleHubTheorem\_of\_residual42})}.
+\item \lean{SingleHubResidualGap42NoFarC6} implies
+\lean{SingleHubResidualGap42}
+\textup{(\lean{singleHubResidualGap\_of\_no\_far\_c6})}. Hence
+\lean{SingleHubSmall} and \lean{SingleHubResidualGap42NoFarC6} imply
+\lean{SingleHubTheorem}
+\textup{(\lean{singleHubTheorem\_of\_small\_no\_far\_c6})}, and so do
+\lean{DucoffeDumitruOrder40} and \lean{SingleHubResidualGap42NoFarC6}
+\textup{(\lean{singleHubTheorem\_of\_no\_far\_c6})}.
+\item \lean{SingleHubResidualGap42Horiz} implies
+\lean{SingleHubResidualGap42NoFarC6}
+\textup{(\lean{singleHubResidualGap\_no\_far\_c6\_of\_horiz})}. Hence
+\lean{SingleHubSmall} and \lean{SingleHubResidualGap42Horiz} imply
+\lean{SingleHubTheorem}
+\textup{(\lean{singleHubTheorem\_of\_small\_horiz})}, and so do
+\lean{DucoffeDumitruOrder40} and \lean{SingleHubResidualGap42Horiz}
+\textup{(\lean{singleHubTheorem\_of\_horiz})}.
+\item \lean{SingleHubResidualGap41} implies
+\lean{SingleHubResidualGap42Horiz} and \lean{SingleHubResidualGap42}
+\textup{(\lean{singleHubResidualGap\_horiz\_of\_41},
+\lean{singleHubResidualGap\_of\_41})}. Hence
+\lean{SingleHubSmall} and \lean{SingleHubResidualGap41} imply
+\lean{SingleHubTheorem}
+\textup{(\lean{singleHubTheorem\_of\_small\_residual41})}, and so do
+\lean{DucoffeDumitruOrder40} and \lean{SingleHubResidualGap41}
+\textup{(\lean{singleHubTheorem\_of\_residual41})}.
+\end{enumerate}
+\par}
+\end{theorem}
+
+\begin{proof}
+(1) Suppose a graph in \lean{SingleHubGap} has no $C_4$ and no $C_8$. Then
+$n\le44$ by Corollary~\ref{cor:single}, so \lean{SingleHubResidualGap}
+applies and gives one, a contradiction. In \lean{TwoDegreeFourGap}, a graph
+with no dyadic cycle has no $C_4$ and no $C_8$. So $n\le44$ by
+Corollary~\ref{cor:two}, $n\in\{42,44\}$, and
+\lean{TwoDegreeFourResidualGap} gives a dyadic cycle after all. In
+\lean{MixedHubGap}, a graph with no $C_4$ and no $C_8$ has $n\le45$, so
+$n\in\{41,43,45\}$, and \lean{MixedHubResidualGap} gives a contradiction
+in the same way. Parts~(2)
+and~(3) follow from~(1), Theorem~\ref{thm:reduction} and
+Proposition~\ref{prop:small}. For~(4), a graph in
+\lean{TwoDegreeFourResidualGap} of order $44$ with no dyadic cycle has no
+$C_4$ and no $C_8$, contrary to Theorem~\ref{thm:t44}; the rest follows
+from~(2) and~(3). For~(5), a graph in \lean{SingleHubResidualGap} of order
+$44$ with no $C_4$ and no $C_8$ is excluded by Theorem~\ref{thm:s44}. For~(6),
+a graph in \lean{SingleHubResidualGap43} of order $43$ is excluded by
+Theorem~\ref{thm:s43}. For~(7), a counterexample to
+\lean{SingleHubResidualGap42} has no $C_4$ and no $C_8$, so at order~$42$
+Proposition~\ref{prop:s42c6} supplies the extra hypothesis of
+\lean{SingleHubResidualGap42NoFarC6}. The rest follows from~(2) and~(3).
+For~(8), a counterexample to \lean{SingleHubResidualGap42NoFarC6} has no
+$C_4$ and no $C_8$, so at order~$42$ Proposition~\ref{prop:rim} supplies
+the extra hypothesis of \lean{SingleHubResidualGap42Horiz}. The rest
+follows from~(7), (2) and~(3). For~(9), a graph in
+\lean{SingleHubResidualGap42Horiz} of order~$42$ with no $C_4$ and no $C_8$
+is excluded by Theorem~\ref{thm:s42full}, leaving only order~$41$; the rest
+follows from~(8), (2) and~(3).
+\end{proof}
+
+{\raggedright
+So three residual propositions, \lean{SingleHubResidualGap41},
+\lean{TwoDegreeFourResidualGap42} and \lean{MixedHubResidualGap}, together
+with Theorem~\ref{thm:dd} restricted as in Definition~\ref{def:small}, are
+all that claims S, T and M still need. Each concerns graphs of order at
+most $45$.\par}
+
+\section{The Lean formalization}\label{sec:lean}
+
+The modules are in
+\path{lean/MathProofs/ErdosGyarfas/DiameterFour/}. The default target
+builds them, through \path{lean/Mathproofs.lean} and the umbrella module
+\path{MathProofs/ErdosGyarfas/DiameterFour.lean}.
+
+\begin{table}[p]
+\centering
+\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.75\textwidth}@{}}
+\toprule
+Module & Content \\
+\midrule
+\lean{Basic} & Cycles of a given length and through a given vertex, dyadic cycles, \lean{DiamLE} and its equivalence with \lean{ediam}; the $C_4$, $C_6$ and $C_8$ constructors; parents in breadth-first layers. \\
+\lean{NonBacktracking} & The cycle lemma \lean{exists\_cycle}. \\
+\lean{RadiusThree} & Theorem~\ref{thm:radius} (\lean{radius\_three}), Section~\ref{sec:radius}. \\
+\lean{Layers} & Layers, the Moore-type bound, radius-two balls, the handshake identity, the excess with two hubs. \\
+\lean{Statements} & Definitions~\ref{def:claims}--\ref{def:residual}, as propositions. \\
+\lean{Reduction} & Theorem~\ref{thm:orders}, Propositions~\ref{prop:adjacent} and~\ref{prop:small}, Theorem~\ref{thm:reduction}. \\
+\lean{Deficit} & Theorem~\ref{thm:deficit} and Lemma~\ref{lem:small}. \\
+\lean{Rooted} & Lemma~\ref{lem:rooted}; facts about cubic vertices. \\
+\lean{ChartTree} & The shared labelled tree and its edges. \\
+\lean{Climb} & Layer counting and climbing used by the chart arguments. \\
+\lean{RootedTree} & Tree construction, covers, rim neighbours and automorphisms. \\
+\lean{SingleHubCore} & The order-free single-hub hypotheses, far-root deficits, hub parity and degree bound, and chart transfer. \\
+\lean{SingleHubFar} & Theorem~\ref{thm:single45}. \\
+\lean{SingleHubTree} & Far trees, hub degrees, fold labels and chart transfer for one hub. \\
+\lean{MergedTree} & The radius-three tree with one merged layer-three vertex: its construction, covers and rim children. \\
+\lean{TwoHubs} & Lemma~\ref{lem:wroot}, Theorems~\ref{thm:top} and~\ref{thm:subtwo}, Corollary~\ref{cor:m47}. \\
+\lean{TwoDegreeFour46} & Theorem~\ref{thm:t46}. \\
+\lean{Completion} & Completions, states and certificates; the checker \lean{check}, its soundness \lean{check\_sound}, labellings (\lean{bijective\_of\_labelling}), and independence of unmentioned degree targets (\lean{check\_hub\_degree}). \\
+\lean{TwoDegreeFour44} & Theorem~\ref{thm:t44}, with the submodules \lean{Charts} (the five charts), \lean{Basic} (layer facts and the hypotheses), \lean{CaseA} (Step~2), \lean{CaseB} (Steps~1, 3 and~4), and the generated certificate modules \lean{Chart*.Rows*} and \lean{Chart*.All}. \\
+\lean{SingleHub44} & Theorem~\ref{thm:s44}, with \lean{Charts}, \lean{Cases}, \lean{CaseAC}, \lean{CaseCs}, \lean{CaseCn}, \lean{CaseFolds} and the generated certificate modules. \\
+\lean{SingleHub43} & Theorem~\ref{thm:s43}, with \lean{Folds}, \lean{Labelling}, \lean{Charts}, \lean{Certificates} and the generated certificate modules. \\
+\lean{SingleHubHex42} & Theorem~\ref{thm:s42}, Proposition~\ref{prop:s42c6}, the two directions between a far $C_6$ and a second parent in layer three, and $168$ rows in $46$ generated modules. \\
+\lean{SingleHubRim} & Proposition~\ref{prop:rim}: at most two rim folds and an edge inside layer three at order~$42$ from order-free hypotheses. \\
+\lean{SingleHub42F} & Order~$42$, one horizontal edge and two folds: \lean{Chart}, \lean{Charts}, \lean{Labelling}, \lean{Certificates}, and $3{,}648$ rows in $172$ generated modules. \\
+\lean{SingleHub42H} & Order~$42$, two horizontal edges and no folds: \lean{Chart}, \lean{Charts}, \lean{Normalize}, \lean{Labelling}, \lean{Certificates}, and $1{,}400$ rows across $29$ orbits in $71$ generated modules. \\
+\lean{SingleHub42} & Theorem~\ref{thm:s42full}, combining \lean{SingleHubHex42}, \lean{SingleHubRim}, \lean{SingleHub42F} and \lean{SingleHub42H}. \\
+\lean{Residual} & Corollaries~\ref{cor:single}, \ref{cor:single43}, \ref{cor:single42}, \ref{cor:single41}, \ref{cor:two} and~\ref{cor:t42}, Propositions~\ref{prop:s42c6} and~\ref{prop:rim}, Theorem~\ref{thm:residual}. \\
+\bottomrule
+\end{tabular}
+\caption{Modules of \texttt{lean/MathProofs/ErdosGyarfas/DiameterFour/}.}\label{tab:modules}
+\end{table}
+
+The toolchain is Lean~4.35.0~\cite{Lean4} with Mathlib~\cite{Mathlib} at
+revision \path{56a00585}
+(the full hash is pinned in \path{lean/lakefile.lean}). Every module compiles
+with warnings treated as errors. A sweep of all their constants finds no
+axioms other than \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. There is no \lean{sorry}, no \lean{admit} and no
+\lean{native\_decide}. The certificate rows of Sections~\ref{sec:t44},
+\ref{sec:s44}--\ref{sec:s42} and~\ref{sec:s42full} are checked by \lean{decide +kernel}, which the kernel
+evaluates. Small finite facts about the charts, such as membership of a pair
+in a chart, are checked by plain \lean{decide}. Every module passes the
+kernel replay of \lean{leanchecker}.
+The verification receipt \path{VERIFY-140.md} at the repository root
+records the commands and their outputs.
+
+\section{What is not proved}\label{sec:gap}
+
+The claims S, T and M are not Lean theorems. Lean proves them from two
+inputs that are not formalized.
+\begin{itemize}
+\item Theorem~\ref{thm:dd}(1) and~(3), through the restrictions of
+Definition~\ref{def:small}: a computer verification by Ducoffe and
+Dumitru~\cite{DD}, which neither the dossier nor this note replays.
+\item Three residual propositions of Definition~\ref{def:residual}. In~S,
+a hub of eccentricity four at order~$41$ (\lean{SingleHubResidualGap41});
+orders $42$, $43$ and~$44$ are proved
+(Sections~\ref{sec:s44}--\ref{sec:s42full}). In~T, two nonadjacent hubs at
+order~$42$ (\lean{TwoDegreeFourResidualGap42}); order~$44$ is proved
+(Section~\ref{sec:t44}). In~M, orders $41$, $43$ and $45$
+(\lean{MixedHubResidualGap}).
+The dossier settles them by exact C++17 enumerations, together with the
+written reductions that set those enumerations up. Its \path{replay.sh}
+rebuilds every enumeration and compares the complete output with recorded
+SHA-256 digests or, at order~$45$ in~M, with a committed log. That replay
+passed on 10 December 2026 (\path{VERIFY-140.md}). The enumerations and
+their written reductions are not formalized.
+\end{itemize}
+The dossier's auxiliary Lean files (\path{single-hub/Deficit.lean},
+\path{two-degree-four/Deficit.lean}, \path{single-hub/RimSaturation.lean})
+are outside the repository's \path{lean/} package and are not used here.
+
+\begin{thebibliography}{9}
+\bibitem{DD} G.~Ducoffe and B.~Dumitru, \emph{Towards a more structured
+search for Erd\H{o}s--Gy\'arf\'as counter-examples},
+arXiv:2609.28594v1 [math.CO], 23~September 2026.
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem
+prover and programming language}, in: Automated Deduction -- CADE~28,
+Lecture Notes in Computer Science 12699, Springer, 2021, 625--635.
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical
+library}, in: Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020), 367--381.
+\end{thebibliography}
+
+\end{document}
