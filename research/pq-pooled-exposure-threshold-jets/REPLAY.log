@@ -1,0 +1,10 @@
+rank checks 56202, by size [(0, 1), (1, 20), (2, 190), (3, 1136), (4, 4770), (5, 14850), (6, 35235)]
+local reconstruction checks 20
+16 contexts, 15 trustees/context, threshold 7, budget 24: determinant degree <= 104; bad epsilon probability <= 0.000199470622009
+128-bit common field: fresh masks 96 words (1536 B); pool 24 words (384 B); one ML-KEM envelope per cell unchanged
+DETERMINISTIC-EXACT-REPLAY-PASS
+Explicit common GF(2^128): 8×15, threshold 5, budget 8, 835534296675 exact size-eight rosters, D=24<32.
+Fresh masks: 32 field words (512 B); pooled: 8 (128 B). Identical share lengths and 130560 B raw ML-KEM-768 ciphertexts.
+IRREDUCIBILITY-AND-DETERMINISTIC-FIELD-CAP-PASS
+121×121 exhaustive toy adaptive transcript distributions matched; over-budget/repeat requests denied.
+11×11×1331 exact mixed qualified/subthreshold views: hidden context remains indistinguishable.

@@ -1,0 +1,5 @@
+race 378 54894 630
+negative certificates 322
+ramp exact images [(0, 1), (1, 7), (2, 49), (3, 343), (4, 2401)]
+16-trustee exact min raw bits, revoke, grant, privacy, bits/share (406, 14, 14, 5, 29)
+PASS

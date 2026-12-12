@@ -1,0 +1,11 @@
+Cold replay by rereading frozen notes and running set -e -o pipefail, exit 0.
+64-receiver explicit exposure witnesses for b ≤ 3: 2670528
+all fixed-minimal-track 4-receiver partition tuples, singleton-inclusive: 800
+exact adaptive branch/selector toy controls: 18
+PASS partition wire and independent exposure arithmetic
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+'affine_wire' does not depend on any axioms
+'xor_left_inverse' does not depend on any axioms
+'xor_two_masks' does not depend on any axioms
+'degenerate_singletons_fixture' does not depend on any axioms
+Proof and coin-simulation written only. No external AI use, deployment or target tests.

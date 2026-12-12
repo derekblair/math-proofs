@@ -1,0 +1,1 @@
+{"maximal_nonmatching": 8008, "all_literal_one_edge_extensions": 192192, "rectangle_types": 56, "small_grid_graphs": 65536, "small_grid_policies": 4, "finite_field_rank_cases": 1024, "independent_gates": 130, "state_words_each": 93, "total_records": 5952, "random_field_words": 613, "synthetic_roster_response_words": 7, "synthetic_value_mod17": 10, "exact_CNF_records": 192192}
