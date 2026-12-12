@@ -1,0 +1,7 @@
+This supplement replays the exhaustive independent enumeration and formalizes its finite terminal checks. KAB.lean checks the complete 81-by-81 zero compatibility matrix for a connected/connected representative; KAX.lean checks the complete 81-by-375 zero matrix for a connected/split representative. Their 135 transversal conflict rows and 81 resolution rows are checked in bounded groups for ordinary kernel reduction. Triangle.lean checks that the three computed split/split compatibility graphs are disjoint unions of six K3,3 components, that the three two-valued component label comparisons disagree in parity around the three lines, and propositionally that the three finite graphs contain no triangle. No native proof, opaque compiled checker, or unchecked proof placeholders.
+
+The Lean files do not formalize the completeness argument for the Python-exhaustive generation of their input tables, the equivalence of the coordinate model to the printed example, or the translation of computational orbit tables to a universal result about this fixed labelled geometric system. The README supplies those mathematical reductions. Exact numerical table generation and remaining pair types are independently checked by the Python replay. This is a scoped result about the concrete previously published Example 8.3, not a solution of an unsolved general conjecture.
+
+The linkage script compares the explicit KAB/KAX and split graph tables
+with freshly generated exact Python data. This is an external comparison,
+not a Lean theorem about the geometric semantics.

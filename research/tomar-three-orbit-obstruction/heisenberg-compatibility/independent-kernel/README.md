@@ -1,0 +1,19 @@
+# Orthogonal resolutions of the labelled Heisenberg Kirkman system
+
+Fixed model: Example 8.3 in Tejasvi Singh Tomar, *Subplanes of order 3 and maximal arcs in projective planes of order 12*, v1, https://hexagonmath.org/pdf/2611.00389v1 (Def. 3.3, §3; Example 8.3, §8). The underlying Steiner triple system is affine, but its base resolution is **not** the usual affine direction resolution. This is **not** a universal answer to a two-line or three-line conjecture and says nothing about general order-12 planes.
+
+Tomar already gives the 13 eligible projective lines, 135 transversal classes per line and 4 split / 9 connected graph types. The additional calculation is 375 orthogonal resolutions per split line and 81 per connected line; distinct lines admit 54 compatible resolution pairs if both are split and 0 otherwise. No three distinct lines admit compatible resolutions in this example, even without a concurrency restriction. The direct source does not state these three additional conclusions; no broader priority claim is made.
+
+## Reproducible exact reasoning
+
+Use symplectic coordinates (x,y,z)=(a,b,c+ab) on the given group, with product (v,z)*(w,t)=(v+w,z+t+2*det(v,w)). The thirteen subgroup directions are the nonzero triples modulo sign. For each direction choose its lexicographically first vector and group the left cosets with the lexicographically first free point first. Block numbers are 0 to 116, in 13 rows of 9. Every row partitions the 27 points and every point pair belongs to exactly one block. The first Python implementation checks these facts and the induced connected components. Source-compatible means that two classes from different resolutions share at most one block, not one free point.
+
+An exact search by direction picks one block from each remaining row, testing point disjointness; nine disjoint 3-element blocks cover all 27 points. Every valid transversal has exactly one path in the search. A second exact search for a partition of the 81 permitted blocks anchors at the least yet-uncovered block and branches over the transversals containing it whose nine blocks are all still available. Every partition occurs exactly once: which member covers the anchor is forced by the partition and deleting it leaves the same problem. There are no hash-based exclusions or random search. Case checking for all 715 candidate four-sets reproduces the paper's 13 lines: z=ell(v) for nine linear maps, or four lines through the central direction.
+
+For reducing pairs, all matrices (v,z) -> (Av, det(A)z + ell(v)) with A in GL(2,3) and ell linear preserve the multiplication (determinant covariance and linearity), hence the entire labelled block-resolution construction. Their induced maps on PG(2,3) are collineations. The transitive action on pairs of connected lines has 36 images; this also follows from the doubly transitive affine action on the nine linear ell parameters. The exact listing of three pair-orbits has sizes 6,36,36. On split lines the GL(2,3) map onto S4 (kernel the two scalar matrices); hence the four possible unordered split triples are conjugate. The pair checks explicitly include 54 positives so the negative conclusion is not an artefact of redefining compatibility too strictly.
+
+For the one all-split triple, make its three bipartite adjacency matrices on resolution indices. Enumerate intersection joins of the three compatible edge lists. No triangle exists. For a non-all-split triple, one involved pair has no edges and already prevents a triangle.
+
+## Replay
+
+Run python3 independent.py to check point-pair coverage, all omitted sets and the connected pair orbit; run python3 control_extras.py to generate all three pair types and the final all-split triangle check. Python 3 standard library only. Run python3 orbits.py to check all ten orbits on the 715 subsets.

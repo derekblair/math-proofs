@@ -1,0 +1,4 @@
+flip K13 cliques 9 each pair intersect True
+anchors 1 39 48 their class counts 4 4 common obstruction 4
+shift K13 cliques 0 each pair intersect True
+anchors 0 12 21 their class counts 4 4 common obstruction 1

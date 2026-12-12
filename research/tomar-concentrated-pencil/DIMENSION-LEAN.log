@@ -1,0 +1,5 @@
+'ConcentratedPencil.oneIncidence' does not depend on any axioms
+'ConcentratedPencil.twoIncidence' does not depend on any axioms
+'ConcentratedPencil.threeSpaces' does not depend on any axioms
+'ConcentratedPencil.censusUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConcentratedPencil.ambientCheck' does not depend on any axioms

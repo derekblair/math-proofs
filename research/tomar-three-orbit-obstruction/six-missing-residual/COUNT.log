@@ -1,0 +1,4 @@
+'SixCount.target_caps' does not depend on any axioms
+'SixCount.complete_caps' does not depend on any axioms
+'SixCount.direct_list_caps' does not depend on any axioms
+'SixCount.alternating_cycles' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,12 @@
+Independent integrity: 40474 retained-line alignments; 12090329 exact-cover nodes.
+040-3-4 chart-pair hits 6 aligned hits 6 raw valid controls 1
+041-3-4 chart-pair hits 6 aligned hits 6 raw valid controls 1
+266-3-0 chart-pair hits 6 aligned hits 12 raw valid controls 2
+294-3-4 chart-pair hits 12 aligned hits 12 raw valid controls 2
+295-3-4 chart-pair hits 6 aligned hits 6 raw valid controls 1
+040-3-4 literal positive substrates 1
+041-3-4 literal positive substrates 1
+266-3-0 literal positive substrates 2
+294-3-4 literal positive substrates 2
+295-3-4 literal positive substrates 1
+PASS: both 7420-chart searches; zero nonconcurrent triples, mixed triples, or relaxed quartets.
