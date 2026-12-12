@@ -113,24 +113,7 @@ theorem sum_packing_incomparable (ht : TwoZero F x y E E' k) (hF : IsMinimum 6 F
     rw [← eX2]; exact (card_le_card (filter_subset _ _)).trans_eq (ht.card_P10 hF hR)
   have hR01' : ((F₀₁).filter (fun A => A ⊆ E')).card ≤ R := by
     rw [← eY2]; exact (card_le_card (filter_subset _ _)).trans_eq (ht.card_P01 hF hR)
-  have hdisj : Disjoint ((P₁₀).filter (fun A => A ⊆ E)) ((P₁₀).filter (fun A => A ⊆ E')) ∨
-      Disjoint ((P₀₁).filter (fun A => A ⊆ E)) ((P₀₁).filter (fun A => A ⊆ E')) := by
-    by_cases hX : Disjoint ((P₁₀).filter (fun A => A ⊆ E)) ((P₁₀).filter (fun A => A ⊆ E'))
-    · exact Or.inl hX
-    · refine Or.inr ?_
-      by_contra hY
-      obtain ⟨A, hA, hA'⟩ : ∃ A, A ∈ (P₁₀).filter (fun A => A ⊆ E) ∧
-          A ∈ (P₁₀).filter (fun A => A ⊆ E') := by
-        by_contra hno; push Not at hno; exact hX (disjoint_left.2 fun A hA hA' => hno A hA hA')
-      obtain ⟨B, hB, hB'⟩ : ∃ B, B ∈ (P₀₁).filter (fun A => A ⊆ E) ∧
-          B ∈ (P₀₁).filter (fun A => A ⊆ E') := by
-        by_contra hno; push Not at hno; exact hY (disjoint_left.2 fun B hB hB' => hno B hB hB')
-      have hU := ht.union_eq_incomparable hF hinc hlarge (mem_of_mem_erase (mem_filter.1 hA).1)
-        (mem_of_mem_erase (mem_filter.1 hB).1) (mem_filter.1 hA).2 (mem_filter.1 hB).2
-      have hU' := ht.swap.union_eq_incomparable hF ⟨hinc.2, hinc.1⟩ hlarge'
-        (mem_of_mem_erase (mem_filter.1 hA').1) (mem_of_mem_erase (mem_filter.1 hB').1)
-        (mem_filter.1 hA').2 (mem_filter.1 hB').2
-      exact ht.ne_extra (hU.symm.trans hU')
+  have hdisj := ht.sides_disjoint_incomparable hF hinc hlarge hlarge'
   rcases hdisj with hX | hY
   · have hc := card_le_card (union_subset (filter_subset (fun A => A ⊆ E) P₁₀)
       (filter_subset (fun A => A ⊆ E') P₁₀))

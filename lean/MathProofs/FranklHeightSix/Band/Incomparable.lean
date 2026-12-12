@@ -49,36 +49,44 @@ theorem union_eq_incomparable (ht : TwoZero F x y E E' k) (hF : IsMinimum 6 F)
     have := card_le_card hmiss
     omega
 
+/-- In an incomparable pair, one pair of corresponding rectangle sides is disjoint: no member of
+`P₁₀` lies inside both `E` and `E'`, or no member of `P₀₁` does. A shared `X` and a shared `Y`
+would realize both `E` and `E'`. -/
+theorem sides_disjoint_incomparable (ht : TwoZero F x y E E' k) (hF : IsMinimum 6 F)
+    (hinc : ¬ E' ⊆ E ∧ ¬ E ⊆ E') (hlarge : 3 ≤ (ground F \ E).card)
+    (hlarge' : 3 ≤ (ground F \ E').card) :
+    Disjoint ((P₁₀).filter (fun A => A ⊆ E)) ((P₁₀).filter (fun A => A ⊆ E')) ∨
+      Disjoint ((P₀₁).filter (fun A => A ⊆ E)) ((P₀₁).filter (fun A => A ⊆ E')) := by
+  by_cases hX : Disjoint ((P₁₀).filter (fun A => A ⊆ E)) ((P₁₀).filter (fun A => A ⊆ E'))
+  · exact Or.inl hX
+  · refine Or.inr ?_
+    by_contra hY
+    have hsharedX : ∃ A, A ∈ (P₁₀).filter (fun A => A ⊆ E) ∧
+        A ∈ (P₁₀).filter (fun A => A ⊆ E') := by
+      by_contra hno
+      push Not at hno
+      exact hX (disjoint_left.2 fun A hA hA' => hno A hA hA')
+    have hsharedY : ∃ A, A ∈ (P₀₁).filter (fun A => A ⊆ E) ∧
+        A ∈ (P₀₁).filter (fun A => A ⊆ E') := by
+      by_contra hno
+      push Not at hno
+      exact hY (disjoint_left.2 fun A hA hA' => hno A hA hA')
+    obtain ⟨A, hA, hA'⟩ := hsharedX
+    obtain ⟨B, hB, hB'⟩ := hsharedY
+    have hU := ht.union_eq_incomparable hF hinc hlarge (mem_of_mem_erase (mem_filter.1 hA).1)
+      (mem_of_mem_erase (mem_filter.1 hB).1) (mem_filter.1 hA).2 (mem_filter.1 hB).2
+    have hU' := ht.swap.union_eq_incomparable hF ⟨hinc.2, hinc.1⟩ hlarge'
+      (mem_of_mem_erase (mem_filter.1 hA').1) (mem_of_mem_erase (mem_filter.1 hB').1)
+      (mem_filter.1 hA').2 (mem_filter.1 hB').2
+    exact ht.ne_extra (hU.symm.trans hU')
+
 /-- The product of the two rectangle sizes is at most `R²`. -/
 theorem packing_incomparable (ht : TwoZero F x y E E' k) (hF : IsMinimum 6 F)
     (hinc : ¬ E' ⊆ E ∧ ¬ E ⊆ E') (hlarge : 3 ≤ (ground F \ E).card)
     (hlarge' : 3 ≤ (ground F \ E').card) {R : ℕ} (hR : R + 2 = (ground F).card + k) :
     ((P₁₀).filter (fun A => A ⊆ E)).card * ((P₀₁).filter (fun A => A ⊆ E)).card +
       ((P₁₀).filter (fun A => A ⊆ E')).card * ((P₀₁).filter (fun A => A ⊆ E')).card ≤ R * R := by
-  have hdisj : Disjoint ((P₁₀).filter (fun A => A ⊆ E)) ((P₁₀).filter (fun A => A ⊆ E')) ∨
-      Disjoint ((P₀₁).filter (fun A => A ⊆ E)) ((P₀₁).filter (fun A => A ⊆ E')) := by
-    by_cases hX : Disjoint ((P₁₀).filter (fun A => A ⊆ E)) ((P₁₀).filter (fun A => A ⊆ E'))
-    · exact Or.inl hX
-    · refine Or.inr ?_
-      by_contra hY
-      have hsharedX : ∃ A, A ∈ (P₁₀).filter (fun A => A ⊆ E) ∧
-          A ∈ (P₁₀).filter (fun A => A ⊆ E') := by
-        by_contra hno
-        push Not at hno
-        exact hX (disjoint_left.2 fun A hA hA' => hno A hA hA')
-      have hsharedY : ∃ A, A ∈ (P₀₁).filter (fun A => A ⊆ E) ∧
-          A ∈ (P₀₁).filter (fun A => A ⊆ E') := by
-        by_contra hno
-        push Not at hno
-        exact hY (disjoint_left.2 fun A hA hA' => hno A hA hA')
-      obtain ⟨A, hA, hA'⟩ := hsharedX
-      obtain ⟨B, hB, hB'⟩ := hsharedY
-      have hU := ht.union_eq_incomparable hF hinc hlarge (mem_of_mem_erase (mem_filter.1 hA).1)
-        (mem_of_mem_erase (mem_filter.1 hB).1) (mem_filter.1 hA).2 (mem_filter.1 hB).2
-      have hU' := ht.swap.union_eq_incomparable hF ⟨hinc.2, hinc.1⟩ hlarge'
-        (mem_of_mem_erase (mem_filter.1 hA').1) (mem_of_mem_erase (mem_filter.1 hB').1)
-        (mem_filter.1 hA').2 (mem_filter.1 hB').2
-      exact ht.ne_extra (hU.symm.trans hU')
+  have hdisj := ht.sides_disjoint_incomparable hF hinc hlarge hlarge'
   have hpack : (((P₁₀).filter (fun A => A ⊆ E)) ×ˢ ((P₀₁).filter (fun A => A ⊆ E))).card +
       (((P₁₀).filter (fun A => A ⊆ E')) ×ˢ ((P₀₁).filter (fun A => A ⊆ E'))).card ≤
         (P₁₀ ×ˢ P₀₁).card := by
