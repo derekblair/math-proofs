@@ -1,0 +1,7 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Normalized replay stream SHA-256: a501cf4efd9ea796be60b9ce4cf180ae6862cb480f4f0d86a1c4468192ad9b21
+Kernel exit: 0; filtered axiom output:
+'StrongCliqueWeighted.density_sensitive_light_budget_pad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.density_sensitive_light_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.density_sensitive_choose_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.density_sensitive_upper' depends on axioms: [propext, Classical.choice, Quot.sound]

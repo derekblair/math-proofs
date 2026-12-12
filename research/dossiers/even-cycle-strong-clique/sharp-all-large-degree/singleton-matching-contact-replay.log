@@ -1,0 +1,6 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612.
+Concatenated stdin SHA256: 1b3909022b79cd921107864bf4e655b4527b7c70266f48d6ed4e3e8b4b1b174a.
+Kernel exit status: 0. Final axiom checks:
+'StrongCliqueWeighted.singleton_light_port_contact_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.small_window28_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.seven_twentieth_removed_lt' depends on axioms: [propext, Quot.sound]
