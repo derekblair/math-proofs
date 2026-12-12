@@ -1,26 +1,38 @@
 #!/usr/bin/env python3
-"""Generate the Lean joint-colour data for Tokushige's problem at k = 7 (PR #296).
+"""Generate the Lean hybrid certificates for Tokushige's problem at k = 7 (PR #296).
 
-The joint distribution of a block counts the differences of colours 0 and 1 together
-(`TokushigeJoint.distJ`); a packed block is `enc (2 ^ 24) (distJ m h)`. For each of the 32 block
-shapes that the residual profiles need, the generator writes a certificate with the eleven
-per-window bounds of `joint/joint-bounds32.tsv` and cuts the enumeration of all products of
-bank elements into shard tasks (`TokushigeJoint.JTask`): every task's leaves are checked by the
-kernel in one `decide`.
+The 2,444 residual profiles of `Tokushige7Walk.residual7` fall into 32 block shapes. For a
+shape, the sum of the eleven one-colour window bounds exceeds a third of the mass (so the
+one-colour certificate of `generate_tokushige7.py` fails), but it helps to bound some of the
+windows by the *joint* distribution of two colours instead: the joint distribution of a block
+counts the differences of colours 0 and 1 together (`TokushigeJoint.distJ`), and a packed block
+is `enc (2 ^ 24) (distJ m h)`.
+
+For each shape the generator writes a `JointCert` (`TokushigeJointCheck`): the sorted block
+sizes, the groups of equal sizes, a split `split` (1 to 5), the joint window bounds of the
+narrow windows `r < split`, the depth of the shard tasks, and the one-colour `Cert` whose
+window bounds cover the wide windows `r >= split` (three times each, once per colour). The
+split is the smallest one whose total bound is below the mass. Lean checks everything:
+
+* `jointCertOK` checks the cheap facts and the one-colour certificate (its pruned window
+  check, `PackedWindows.windowsOK`);
+* the joint bounds are checked by cutting the enumeration of all products of bank elements
+  into shard tasks (`TokushigeJoint.JTask`): every task's leaves are compared with the joint
+  bounds of the `split` narrow windows in one `decide`.
+
+A wrong bound makes the build fail; it cannot make it prove anything false.
 
     python3 generate_tokushige7_joint.py <repo>/lean            # all modules
     python3 generate_tokushige7_joint.py <repo>/lean --shapes 31 0
-    python3 generate_tokushige7_joint.py --plan                 # tasks and leaves per shape
-
-The script only produces data and chooses how the enumeration is cut. Lean checks every bound;
-a wrong bound makes the build fail, it cannot make it prove anything false.
+    python3 generate_tokushige7_joint.py --plan                 # splits and tasks per shape
 """
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import sys
 from functools import lru_cache
-from math import comb
+from math import comb, prod
 from pathlib import Path
 
 sys.set_int_max_str_digits(100000)
@@ -31,6 +43,20 @@ N = 22                      # the length of the words
 DATA = Path(__file__).resolve().parent / "joint"
 CHUNK_LEAVES = 4000         # leaves per kernel evaluation
 MAX_TASK_LEAVES = 6000      # choose the shard depth so that no task has more leaves
+NRESIDUAL = 2444
+
+
+def load_one_colour():
+    """`generate_tokushige7.py`, the one-colour certificates (its directory is not a package)."""
+    path = Path(__file__).resolve().parent / "generate_tokushige7.py"
+    spec = importlib.util.spec_from_file_location("generate_tokushige7", path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+# ---------------------------------------------------------------- joint blocks
 
 
 def comps(p: int) -> list[tuple[int, int, int]]:
@@ -97,10 +123,42 @@ def rstar(g: list[int]) -> int:
     return enc(list(reversed(g)))
 
 
+# ---------------------------------------------------------------- shapes
+
+
+class Shape:
+    """One block shape with its joint bounds, its one-colour certificate and its shard plan."""
+
+    def __init__(self, k: int, shape: list[int], joint_bounds: list[int], one_colour):
+        self.k = k
+        self.shape = shape
+        self.joint_bounds = joint_bounds
+        self.mass = prod(tau(s) for s in shape)
+        self.desc, self.steps, self.marg_bounds, mass, self.mults, self.wevals = (
+            one_colour.certificate(shape))
+        assert mass == self.mass
+        self.split = None
+        for r0 in range(0, 12):
+            total = (sum(joint_bounds[:r0]) + 3 * sum(self.marg_bounds[r0:]))
+            if total < self.mass:
+                self.split, self.total = r0, total
+                break
+        if self.split is None:
+            raise SystemExit(f"shape {shape}: no split brings the bound below the mass")
+        assert 3 * sum(self.marg_bounds) >= self.mass, "one-colour certificate would do"
+        self.groups = groups_of(shape)
+        self.depth, self.ntasks, self.max_leaves, self.per_chunk = plan(self.groups)
+        self.nchunks = (self.ntasks + self.per_chunk - 1) // self.per_chunk
+
+    @property
+    def name(self) -> str:
+        return "_".join(map(str, self.shape))
+
+
 def shape_rows() -> list[tuple[list[int], list[int]]]:
     rows = []
     for line in (DATA / "joint-bounds32.tsv").read_text().splitlines():
-        shape, _leaves, mass, _bound, bounds = line.split("\t")
+        shape, _leaves, _mass, _bound, bounds = line.split("\t")
         rows.append(([int(x) for x in shape.split(",")], [int(x) for x in bounds.split(",")]))
     return rows
 
@@ -159,12 +217,12 @@ def task_shards(depth: int, t) -> list:
     return cur
 
 
-def plan(shape: list[int]) -> tuple[int, int, int, int]:
+def plan(groups: list[tuple[int, int]]) -> tuple[int, int, int, int]:
     """Shard depth, tasks at that depth, the most leaves of a task, the tasks per chunk."""
-    groups = tuple((c, bank(s)) for s, c in groups_of(shape))
+    banks = tuple((c, bank(s)) for s, c in groups)
     depth = 0
     while True:
-        tasks = task_shards(depth, start(groups))
+        tasks = task_shards(depth, start(banks))
         maxleaves = max(leaves_count(t[0], t[1], t[3]) for t in tasks)
         if maxleaves <= MAX_TASK_LEAVES or depth >= sum(c for c, _ in groups):
             break
@@ -196,13 +254,25 @@ open TokushigeJoint TokushigeJointCheck TokushigeJointBlocks
 """
 
 
-def cert_name(shape: list[int]) -> str:
-    return "jointCert_" + "_".join(map(str, shape))
-
-
 def write(path: Path, text: str) -> None:
     path.write_text(text)
     print(f"wrote {path} ({path.stat().st_size} bytes)")
+
+
+def generate_kernels(root: Path) -> None:
+    out = [header("TernaryTokushigeJointCheck",
+                  "# The packed reversed window weights for the k = 7 certificates")]
+    out.append("/-- The eleven packed reversed weight vectors `RstarOf JB (winW r)`. -/\n")
+    out.append("def winKernels : List Nat :=\n")
+    for r in range(11):
+        k = rstar(win_w(r))
+        out.append(f"  {'[' if r == 0 else ' '}{k},\n" if r < 10 else f"   {k}]\n")
+    out.append("\n/-- The constants are the packed reversed weights of the eleven windows. -/\n")
+    out.append("theorem winKernels_eq : ∀ r < 11, winKernels.getD r 0 = RstarOf JB (winW r)\n")
+    for r in range(11):
+        out.append(f"  | {r}, _ => by decide +kernel\n")
+    out.append("\nend Tokushige7\n")
+    write(root / "TernaryTokushige7JointKernels.lean", "".join(out))
 
 
 def generate_banks(root: Path) -> None:
@@ -237,53 +307,48 @@ def generate_banks(root: Path) -> None:
     write(root / "TernaryTokushige7JointBankFacts.lean", "".join(out))
 
 
-def generate_kernels(root: Path) -> None:
-    out = [header("TernaryTokushigeJointCheck",
-                  "# The packed reversed window weights for the k = 7 certificates")]
-    out.append("/-- The eleven packed reversed weight vectors `RstarOf JB (winW r)`. -/\n")
-    out.append("def winKernels : List Nat :=\n")
-    for r in range(11):
-        k = rstar(win_w(r))
-        out.append(f"  {'[' if r == 0 else ' '}{k},\n" if r < 10 else f"   {k}]\n")
-    out.append("\n/-- The constants are the packed reversed weights of the eleven windows. -/\n")
-    out.append("/-- The constants are the packed reversed weights of the eleven windows. -/\n")
-    out.append("theorem winKernels_eq : ∀ r < 11, winKernels.getD r 0 = RstarOf JB (winW r)\n")
-    for r in range(11):
-        out.append(f"  | {r}, _ => by decide +kernel\n")
-    out.append("\nend Tokushige7\n")
-    write(root / "TernaryTokushige7JointKernels.lean", "".join(out))
-
-
-def generate_cert(k: int, shape: list[int], bounds: list[int], root: Path, info: dict) -> None:
-    name = cert_name(shape)
-    depth, ntasks, maxleaves, per_chunk = info["plan"]
-    groups = groups_of(shape)
+def generate_cert(sh: Shape, root: Path) -> None:
+    k, name = sh.k, f"jointCert_{sh.name}"
     out = [header("TernaryTokushige7JointBankFacts",
-                  f"# The joint-colour certificate for the block shape {lean_list(shape)}",
+                  f"# The hybrid certificate for the block shape {lean_list(sh.shape)}",
                   ("TernaryTokushige7JointKernels",))]
-    mass = 1
-    for s in shape:
-        mass *= tau(s)
-    out.append(f"/-- Shape {lean_list(shape)}: mass {mass}; the sum of the bounds "
-               f"{sum(bounds)}; the shard depth {depth}. -/\n")
+    out.append(f"/-- The one-colour certificate of the shape: {sh.mults} products, {sh.wevals} "
+               "witness window comparisons. Its bounds exceed a third of the mass, so it does\n"
+               "not prove the statement on its own; the wide windows use its bounds. -/\n")
+    out.append(f"def margCert_{sh.name} : Cert where\n")
+    out.append(f"  shape := {lean_list(sh.shape)}\n")
+    out.append(f"  desc := {'true' if sh.desc else 'false'}\n")
+    out.append("  steps := " + lean_list([f"⟨{m}, {w}, {D}⟩" for m, w, D in sh.steps]) + "\n")
+    out.append(f"  bounds := {lean_list(sh.marg_bounds)}\n\n")
+    out.append(f"/-- Shape {lean_list(sh.shape)}: mass {sh.mass}; the joint bounds of the "
+               f"{sh.split} narrow windows; three times the one-colour bounds of the others; "
+               f"their sum {sh.total}; the shard depth {sh.depth}. -/\n")
     out.append(f"def {name} : JointCert where\n")
-    out.append(f"  shape := {lean_list(shape)}\n")
-    out.append("  groups := " + lean_list([f"({s}, {c})" for s, c in groups]) + "\n")
-    out.append(f"  bounds := {lean_list(bounds)}\n")
-    out.append(f"  depth := {depth}\n\n")
+    out.append(f"  shape := {lean_list(sh.shape)}\n")
+    out.append("  groups := " + lean_list([f"({s}, {c})" for s, c in sh.groups]) + "\n")
+    out.append(f"  split := {sh.split}\n")
+    out.append(f"  bounds := {lean_list(sh.joint_bounds[:sh.split])}\n")
+    out.append(f"  depth := {sh.depth}\n")
+    out.append(f"  marg := margCert_{sh.name}\n\n")
     out.append(f"def tasks{k} : List JTask := JointCert.tasks jointBankOf {name}\n\n")
-    out.append(f"/-- The cheap checks of the certificate. -/\n")
-    out.append(f"theorem certOK{k} : jointCertOK jointBankOf {name} = true := by decide +kernel\n\n")
-    nchunks = (ntasks + per_chunk - 1) // per_chunk
-    out.append(f"/-- The window bounds on the leaves of the tasks, in {nchunks} chunks of at most "
-               f"{per_chunk} tasks. -/\n")
+    out.append("/-- The one-colour certificate passes the pruned window check. -/\n")
+    out.append(f"theorem margOK{k} : margCertOK bankOf7 {name}.marg = true := by decide +kernel\n\n")
+    out.append("/-- The cheap checks of the certificate. -/\n")
+    out.append(f"theorem certOK{k} : jointCertOK jointBankOf {name} = true := by\n")
+    out.append("  unfold jointCertOK\n")
+    out.append(f"  rw [margOK{k}]\n")
+    out.append("  decide +kernel\n\n")
+    per, nchunks = sh.per_chunk, sh.nchunks
+    out.append(f"/-- The joint window bounds on the leaves of the tasks, in {nchunks} chunks of at "
+               f"most {per} tasks. -/\n")
     for j in range(nchunks):
-        out.append(f"theorem shards{k}_{j} : (tasks{k}.drop ({per_chunk} * {j}) |>.take {per_chunk})"
+        out.append(f"theorem shards{k}_{j} : (tasks{k}.drop ({per} * {j}) |>.take {per})"
                    f".all (taskOK jointW winKernels {name}.bounds) = true := by decide +kernel\n")
-    out.append(f"\ntheorem tasksLength{k} : tasks{k}.length = {ntasks} := by decide\n\n")
-    out.append(f"/-- Every shard task of the certificate has all its leaves within the bounds. -/\n")
+    out.append(f"\ntheorem tasksLength{k} : tasks{k}.length = {sh.ntasks} := by decide\n\n")
+    out.append("/-- Every shard task of the certificate has all its leaves within the joint "
+               "bounds. -/\n")
     out.append(f"theorem allShards{k} : tasks{k}.all (taskOK jointW winKernels {name}.bounds) = true := by\n")
-    out.append(f"  apply all_of_chunks _ {per_chunk} {nchunks} (by rw [tasksLength{k}]; omega)\n")
+    out.append(f"  apply all_of_chunks _ {per} {nchunks} (by rw [tasksLength{k}]; omega)\n")
     out.append("  intro j hj\n")
     if nchunks == 1:
         out.append(f"  simpa only [Nat.mul_zero, List.drop_zero] using shards{k}_0\n")
@@ -292,19 +357,20 @@ def generate_cert(k: int, shape: list[int], bounds: list[int], root: Path, info:
                    + " by omega) with " + " | ".join(["rfl"] * nchunks) + "\n")
         for jj in range(nchunks):
             out.append(f"  · simpa only [Nat.mul_zero, List.drop_zero, Nat.reduceMul] using shards{k}_{jj}\n")
-    out.append(f"\n/-- **The certificate is checked.** -/\n")
+    out.append("\n/-- **The certificate is checked.** -/\n")
     out.append(f"theorem checked{k} : JointCertChecked jointBankOf winKernels {name} :=\n")
-    out.append(f"  ⟨certOK{k}, winKernels_eq, allShards{k}⟩\n\nend Tokushige7\n")
+    out.append(f"  ⟨certOK{k}, fun r hr => winKernels_eq r (Nat.lt_of_lt_of_le hr (jointCertOK_facts certOK{k}).le),\n"
+               f"    allShards{k}⟩\n\nend Tokushige7\n")
     write(root / f"TernaryTokushige7JointCert{k}.lean", "".join(out))
 
 
-def generate_shapes(rows, root: Path) -> None:
+def generate_shapes(shapes: list[Shape], root: Path) -> None:
     out = ["import Mathproofs.Combinatorics.TernaryTokushige7JointKernels\n"]
-    for k in range(len(rows)):
-        out.append(f"import Mathproofs.Combinatorics.TernaryTokushige7JointCert{k}\n")
-    out.append("""
+    for sh in shapes:
+        out.append(f"import Mathproofs.Combinatorics.TernaryTokushige7JointCert{sh.k}\n")
+    out.append(f"""
 /-!
-# The 32 joint-colour shape certificates and their kernel checks
+# The 32 hybrid shape certificates and their kernel checks
 
 Generated by research/ternary-hamming-burning-12/tokushige7-lean/generate_tokushige7_joint.py.
 -/
@@ -313,56 +379,126 @@ namespace Tokushige7
 
 open TokushigeJoint TokushigeJointCheck TokushigeJointBlocks
 
-/-- The 32 block shapes that the 2,444 residual profiles need, with their window bounds. -/
+/-- The 32 block shapes that the {NRESIDUAL:,} residual profiles need. -/
 def jointCerts : List JointCert :=
   [""")
-    for k, (shape, _) in enumerate(rows):
-        out.append(("  " if k == 0 else "   ") + cert_name(shape) + (",\n" if k < len(rows) - 1 else "]\n"))
-    out.append("""
+    for sh in shapes:
+        out.append(("  " if sh.k == 0 else "   ") + f"jointCert_{sh.name}"
+                   + (",\n" if sh.k < len(shapes) - 1 else "]\n"))
+    out.append(f"""
 /-- **Every certificate is checked by the kernel.** -/
 theorem jointCerts_checked : ∀ c ∈ jointCerts, JointCertChecked jointBankOf winKernels c := by
   intro c hc
   simp only [jointCerts, List.mem_cons, List.not_mem_nil, or_false] at hc
-  rcases hc with """ + " | ".join(["rfl"] * len(rows)) + "\n")
-    for k in range(len(rows)):
-        out.append(f"  · exact checked{k}\n")
+  rcases hc with """ + " | ".join(["rfl"] * len(shapes)) + "\n")
+    for sh in shapes:
+        out.append(f"  · exact checked{sh.k}\n")
     out.append("""
+/-- Every block of every certificate has a bank. -/
 theorem jointCert_sizes : ∀ c ∈ jointCerts, ∀ s ∈ c.shape, 1 ≤ s ∧ s ≤ 10 := by decide
 
-end Tokushige7
-""")
+end Tokushige7\n""")
     write(root / "TernaryTokushige7JointShapes.lean", "".join(out))
+
+
+# ---------------------------------------------------------------- residual profiles
+
+
+def pack9(p: list[int]) -> int:
+    return sum(x << (5 * i) for i, x in enumerate(p))
+
+
+def stree(rows: list[tuple[int, list[int]]]) -> str:
+    """A balanced search tree (`Tokushige7Walk.ST`), as Lean text."""
+    if not rows:
+        return ".leaf"
+    mid = len(rows) // 2
+    key, value = rows[mid]
+    return f"(.node {stree(rows[:mid])} {key} {lean_list(value)} {stree(rows[mid + 1:])})"
+
+
+def residual_codes(shapes: list[Shape]) -> list[tuple[int, list[int]]]:
+    """`(key, code)` of every residual profile: the code is `[NP, LB, G, PH, tag, idx]` with
+    the packed profile `NP`, the coalescing `(LB, G, PH)` and the index of the shape."""
+    accepted = [[int(x) for x in line.split(",")]
+                for line in (DATA / "accepted551.txt").read_text().splitlines()]
+    joint_index = {tuple(sh.shape): sh.k for sh in shapes}
+    out = []
+    for line in (DATA / "residual-certificates551.tsv").read_text().splitlines():
+        profile_text, index_text, blocks_text = line.split("\t")
+        p = [int(x) for x in profile_text.split(",")]
+        index = int(index_text)
+        assert index >= 281, "a residual profile of an accepted shape"
+        lb, g, ph = 0, 0, 0
+        covered = 0
+        sizes = []
+        for label, item in enumerate(blocks_text.split("|")):
+            mask_text, phase_text = item.split(":")
+            mask, phase = int(mask_text), int(phase_text)
+            assert covered & mask == 0
+            covered |= mask
+            sizes.append(sum(p[t] for t in range(9) if mask & (1 << t)))
+            g |= 1 << label
+            ph += phase * 3 ** label
+            for t in range(9):
+                if mask & (1 << t):
+                    lb += label * 9 ** t
+        assert covered == sum(1 << t for t in range(9) if p[t])
+        assert sorted(sizes) == accepted[index]
+        out.append((pack9(p[::-1]), [pack9(p), lb, g, ph, 1, joint_index[tuple(accepted[index])]]))
+    assert len(out) == NRESIDUAL and len({key for key, _ in out}) == NRESIDUAL
+    return sorted(out)
+
+
+def generate_residual_data(shapes: list[Shape], root: Path) -> None:
+    out = [header("TernaryTokushige7JointShapes",
+                  f"# Lookup trees for the {NRESIDUAL:,} residual profiles",
+                  ("TernaryTokushige7Walk",))]
+    out = [out[0].replace("open TokushigeJoint TokushigeJointCheck TokushigeJointBlocks\n\n",
+                          "open TokushigeJoint TokushigeJointCheck TokushigeJointBlocks\n"
+                          "open Tokushige7Walk\n\n")]
+    out.append("/-- The 32 block shapes, by their index in `jointCerts`. -/\n")
+    out.append("def jointShapeT : ST :=\n  ")
+    out.append(stree([(sh.k, sh.shape) for sh in shapes]))
+    out.append("\n\n/-- Under the key of every residual profile: the packed profile, the coalescing\n"
+               "`[LB, G, PH]`, the tag `1` of a joint certificate and the index of its shape. -/\n")
+    out.append("def residualJT : ST :=\n  ")
+    out.append(stree(residual_codes(shapes)))
+    out.append("\n\nend Tokushige7\n")
+    write(root / "TernaryTokushige7JointResidualData.lean", "".join(out))
+
+
+# ---------------------------------------------------------------- main
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("lean", nargs="?", help="the repository's lean directory")
     parser.add_argument("--shapes", type=int, nargs="*", help="certificate indices to write")
-    parser.add_argument("--plan", action="store_true", help="print the shard plan only")
-    parser.add_argument("--kernels-only", action="store_true")
+    parser.add_argument("--plan", action="store_true", help="print the splits and shard plans")
+    parser.add_argument("--data-only", action="store_true", help="the lookup trees only")
     args = parser.parse_args()
-    rows = shape_rows()
-    infos = []
-    for k, (shape, bounds) in enumerate(rows):
-        depth, ntasks, maxleaves, per_chunk = plan(shape)
-        infos.append({"plan": (depth, ntasks, maxleaves, per_chunk)})
-        nchunks = (ntasks + per_chunk - 1) // per_chunk
-        print(f"{k:2d} {shape} depth {depth} tasks {ntasks} max leaves/task {maxleaves} "
-              f"tasks/chunk {per_chunk} chunks {nchunks} leaves {sum(1 for _ in []) or ntasks * maxleaves}",
-              flush=True)
+    one_colour = load_one_colour()
+    shapes = []
+    for k, (shape, bounds) in enumerate(shape_rows()):
+        sh = Shape(k, shape, bounds, one_colour)
+        shapes.append(sh)
+        print(f"{k:2d} {shape} mass {sh.mass} split {sh.split} total {sh.total} "
+              f"depth {sh.depth} tasks {sh.ntasks} max leaves/task {sh.max_leaves} "
+              f"tasks/chunk {sh.per_chunk} chunks {sh.nchunks}", flush=True)
     if args.plan or args.lean is None:
         return
     root = Path(args.lean) / "Mathproofs" / "Combinatorics"
-    generate_kernels(root)
-    if args.kernels_only:
-        return
-    generate_banks(root)
-    for k, (shape, bounds) in enumerate(rows):
-        if args.shapes and k not in args.shapes:
-            continue
-        generate_cert(k, shape, bounds, root, infos[k])
+    if not args.data_only:
+        generate_kernels(root)
+        generate_banks(root)
+        for sh in shapes:
+            if not args.shapes or sh.k in args.shapes:
+                generate_cert(sh, root)
+        if not args.shapes:
+            generate_shapes(shapes, root)
     if not args.shapes:
-        generate_shapes(rows, root)
+        generate_residual_data(shapes, root)
 
 
 if __name__ == "__main__":
