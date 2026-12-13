@@ -58,3 +58,7 @@ import MathProofs.NestedThreshold
 import Mathproofs.JacobiStirling
 
 import Mathproofs.MatrixExponent
+
+-- Erdős–Gyárfás linear C₃ lifts of K₃,₃ and Q₃, plus terminal-residue lemmas (PR #144)
+import MathProofs.ErdosGyarfas.TerminalResidues
+import MathProofs.ErdosGyarfas.LinearC3

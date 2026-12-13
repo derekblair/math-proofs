@@ -213,26 +213,6 @@ private theorem scalarAction_pow_eq {p ω : ℕ} {A : Type*} [AddCommGroup A]
     change ω • (ω • a) = ((ω * ω) % p) • a
     rw [← mul_nsmul', nsmul_mod_eq htor]
 
-private theorem evalFp_addAtFp {p r : ℕ} {A : Type*} [AddCommGroup A]
-    (htor : ∀ a : A, p • a = 0) (l : List ℕ) (idx v : ℕ)
-    (hlen : l.length = r) (hidx : idx < r) (x : Fin r → A) :
-    evalFp (addAtFp p l idx v) x = evalFp l x + v • x ⟨idx, hidx⟩ := by
-  unfold evalFp
-  have hterm : ∀ j : Fin r,
-      getFp (addAtFp p l idx v) j.val • x j =
-      getFp l j.val • x j + if j = ⟨idx, hidx⟩ then v • x j else 0 := by
-    intro j
-    rw [getFp_addAtFp p l idx v j.val (hlen ▸ hidx)]
-    by_cases hj : j = ⟨idx, hidx⟩
-    · subst hj
-      simp only [ite_true]
-      rw [nsmul_mod_eq htor, add_nsmul]
-    · have hne : j.val ≠ idx := Fin.val_ne_of_ne hj
-      simp [hj, hne]
-  simp_rw [hterm]
-  rw [Finset.sum_add_distrib, Finset.sum_ite_eq']
-  simp
-
 private theorem liftedGroup_trans_triple (B : BaseKind) {p : ℕ}
     (hp0 : 0 < p) {A : Type*} [AddCommGroup A] (htor : ∀ a : A, p • a = 0)
     (hcube1 : (splitOmega p * splitOmega p * splitOmega p) % p = 1)
