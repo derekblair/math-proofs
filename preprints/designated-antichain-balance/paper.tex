@@ -1,13 +1,23 @@
 \documentclass[11pt]{article}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{\renewcommand{\labelitemi}{\ensuremath{\bullet}}}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
+\IfFileExists{booktabs.sty}{\usepackage{booktabs}}{%
+  \newcommand{\toprule}{\noalign{\vskip 2pt\hrule height 0.8pt\vskip 3pt}}%
+  \newcommand{\midrule}{\noalign{\vskip 2pt\hrule height 0.45pt\vskip 3pt}}%
+  \newcommand{\bottomrule}{\noalign{\vskip 2pt\hrule height 0.8pt\vskip 2pt}}%
+}
 \usepackage{array}
 \usepackage[hyphens]{url}
 \urlstyle{tt}
-\usepackage[hidelinks]{hyperref}
+\IfFileExists{etoolbox.sty}{%
+  \usepackage[hidelinks]{hyperref}%
+  \hypersetup{pdftitle={Strict Balance Inside Designated Antichains: Machine-Checked Perimeter Bounds, Order-Polytope Marked-Gap Inequalities, and Split-Six Regimes}}%
+}{%
+  \ifdefined\pdfinfo
+    \pdfinfo{/Title (Strict Balance Inside Designated Antichains: Machine-Checked Perimeter Bounds, Order-Polytope Marked-Gap Inequalities, and Split-Six Regimes)}%
+  \fi
+}
 \setlength{\emergencystretch}{5em}
 \tolerance=1000
 
@@ -23,7 +33,16 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\DeclareRobustCommand{\lean}[1]{\ifmmode\text{\ttfamily\def\_{\textunderscore\allowbreak}#1}\else\begingroup\ttfamily\def\_{\textunderscore\allowbreak}#1\endgroup\fi}
+\makeatletter
+\def\lean@dots#1.#2\lean@end{%
+  #1%
+  \ifx\relax#2\relax\else.\allowbreak\lean@dots#2\lean@end\fi
+}
+\DeclareRobustCommand{\lean}[1]{%
+  \ifmmode\text{\normalfont\ttfamily\def\_{\textunderscore\allowbreak}\lean@dots#1.\lean@end}%
+  \else\begingroup\normalfont\ttfamily\def\_{\textunderscore\allowbreak}\lean@dots#1.\lean@end\endgroup\fi
+}
+\makeatother
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\Q}{\mathbb{Q}}
@@ -32,11 +51,10 @@
 \newcommand{\Prob}{\mathbb{P}}
 
 \title{Strict Balance Inside Designated Antichains:\\
-Machine-Checked Perimeter Bounds, Order-Polytope Marked-Gap Inequalities,\\
-and Split-Six Regimes}
+Machine-Checked Perimeter Bounds, Order-Polytope\\
+Marked-Gap Inequalities, and Split-Six Regimes}
 \author{}
 \date{Draft, 13 December 2026}
-\hypersetup{pdftitle={Strict Balance Inside Designated Antichains: Machine-Checked Perimeter Bounds, Order-Polytope Marked-Gap Inequalities, and Split-Six Regimes}}
 
 \begin{document}
 \maketitle
@@ -137,7 +155,7 @@ extensions, equipped with the uniform probability measure $\Prob$
   $x, y \in T$ with $\Prob[x \prec y] > 1/3$ and $\Prob[y \prec x] > 1/3$.
 \end{itemize}
 
-In the original 72-file dossier of PR~\#146, twenty standalone Lean~4.34.1 files
+In the original 72-file dossier of PR~\#146, twenty-one standalone Lean~4.34.1 files
 checked finite algebraic inequalities, integer DP recurrences, or branch-and-bound
 certificate matrices, while the poset-level reductions, order-polytope geometry,
 Pr\'ekopa log-concavity, FKG/Holley association, and split-six transfers were
@@ -208,13 +226,14 @@ The canonical unbiased event for a designated antichain $T$ is the
   (\forall u \in U(T),\, \forall t \in T,\, t \prec_L u).
 \]
 Conditional on $\mathrm{IsBaseline}(T)$, all permutations of $T$ occur with equal
-multiplicity (\lean{DesignatedAntichainBalance.unbiasedOn\_baseline}). Under side
-caps $(\ell, r)$ with $\ell + r < |T|$, the baseline probability $\beta(T) = \Prob(\mathrm{IsBaseline}(T))$
-is strictly positive with explicit polynomial and binomial lower bounds
+multiplicity (\lean{DesignatedAntichainBalance.unbiasedOn\_baseline}). The baseline
+probability $\beta(T) = \Prob(\mathrm{IsBaseline}(T))$ is strictly positive with
+the unconditional binomial lower bound
+$\beta(T) \ge \bigl(\binom{|P|}{|T|}\binom{|P|-|T|}{\lfloor(|P|-|T|)/2\rfloor}\bigr)^{-1}$
+(\lean{DesignatedAntichainBalance.baseline\_prob\_ge\_choose}), and under side
+caps $(\ell, r)$ with $\ell + r < |T|$ satisfies the polynomial lower bound
 $\beta(T) \ge |P|^{-(\ell+r)}$
-(\lean{DesignatedAntichainBalance.baseline\_prob\_ge\_pow}) and
-$\beta(T) \ge \binom{|P|}{\ell+r}^{-1}$
-(\lean{DesignatedAntichainBalance.baseline\_prob\_ge\_choose}).
+(\lean{DesignatedAntichainBalance.baseline\_prob\_ge\_pow}).
 
 \subsection{Weighted perimeter, sparse perimeter, and explicit cap thresholds}
 
@@ -313,15 +332,17 @@ kernel-checked witnesses proved in \texttt{Witnesses.lean}.
 
 \begin{table}[t]
 \centering
-\small
+\footnotesize
 \caption{Kernel-verified exact finite counterexample posets in \texttt{Witnesses.lean}.
-Each theorem constructs an explicit finite poset $(\alpha,\le)$ and designated
-antichain $T \subseteq \alpha$ with $\neg\lean{HasStrictBalance}\ T$.}
+Each theorem proves the exact sizes $|\alpha|, |T|$, \lean{IsDesignatedAntichain},
+\lean{HasSideCaps}, $|\mathrm{LinExt}(\alpha)|$, and $\neg\lean{HasStrictBalance}\ T$
+(plus \lean{HasDisjointOmissions}\ $T$ for \lean{witness\_n7\_k0}); the Role column
+summarizes the overlap/uniformity structure of the explicit witnessing DAG.}
 \label{tab:witnesses}
 \smallskip
-\begin{tabular}{@{}lrrccrl@{}}
+\begin{tabular}{@{}lrrccr>{\raggedright\arraybackslash}p{4.6cm}@{}}
 \toprule
-Lean theorem & $|\alpha|$ & $|T|$ & Side caps & Disjoint? & $|\mathrm{LinExt}(\alpha)|$ & Role \\
+Lean theorem & $|\alpha|$ & $|T|$ & Caps & Disj.? & $|\mathrm{LinExt}(\alpha)|$ & Role \\
 \midrule
 \lean{witness\_n7\_k0} & 7 & 3 & $(1,1)$ & Yes & 18 & Sharp $k=0$ / cap-$(1,1)$ lower bound \\
 \lean{witness\_n11\_k1} & 11 & 4 & $(2,1)$ & No & 154 & Sharp $k=1$ overlap lower bound \\
@@ -342,9 +363,11 @@ continuous order-polytope marked-gap framework. Given a finite poset $Q$, its
 order polytope $\mathcal{O}(Q) \subseteq [0,1]^Q$ has Lebesgue volume
 $|\mathrm{LinExt}(Q)| / |Q|!$
 (\lean{DesignatedAntichainBalance.volume\_orderPolytope}; cf.~\cite{Sta86}).
-For a distinguished element $m_0 \in Q$ and a subset $E \subseteq \{d \in Q : d < m_0\}$,
-define the \emph{marked gap} $G_E(x) = x(m_0) - \max_{d \in \{d < m_0\} \setminus E} x(d)$
-(with the empty maximum taken as $0$), its survival function
+For a distinguished element $m_0 \in Q$ and a lower constraint subset
+$E \subseteq \{d \in Q : d < m_0\}$, define the \emph{marked gap}
+$G_E(x) = x(m_0) - \max_{d \in E} x(d)$
+(with the empty maximum taken as $0$, so larger $E$ yields a smaller gap and
+$G_{E_1 \cup E_2} = \min(G_{E_1}, G_{E_2})$), its survival function
 $S_E(t) = \Prob_{\mathcal{O}(Q)}[G_E \ge t]$, and its uniform order-polytope
 expectation $\E[f] = \lean{DesignatedAntichainBalance.polyExpect}(f)$.
 
@@ -358,18 +381,20 @@ expectation $\E[f] = \lean{DesignatedAntichainBalance.polyExpect}(f)$.
 \label{thm:polytope}
 Let $Q$ be a finite poset and $m_0 \in Q$.
 \begin{enumerate}
-\item \emph{One-slot insertion:} Adjoining a new element below $m_0$ and above
-  all $\{d < m_0\} \setminus E$ (\lean{DesignatedAntichainBalance.AddSlot1})
-  multiplies $|\mathrm{LinExt}(Q)|$ by $(|Q|+1)\,\E[G_E]$.
+\item \emph{One-slot insertion:} For $E \subseteq \{d < m_0\}$, adjoining a new
+  element below $m_0$ and above all $d \in E$
+  (\lean{DesignatedAntichainBalance.AddSlot1}) multiplies $|\mathrm{LinExt}(Q)|$
+  by $(|Q|+1)\,\E[G_E]$.
 \item \emph{Two-slot ordered insertion:} For $E_1 \subseteq E_2 \subseteq \{d < m_0\}$,
-  adjoining two ordered slots below $m_0$ omitting $E_1$ and $E_2$ respectively
-  (\lean{DesignatedAntichainBalance.AddSlot2}) multiplies $|\mathrm{LinExt}(Q)|$ by
+  adjoining two ordered slots $s_1 < s_2 < m_0$ enforcing $E_1 < s_1$ and
+  $E_2 < s_2$ respectively (\lean{DesignatedAntichainBalance.AddSlot2})
+  multiplies $|\mathrm{LinExt}(Q)|$ by
   $(|Q|+2)(|Q|+1)\,\E[G_{E_1} G_{E_2} - G_{E_2}^2/2]$.
 \item \emph{Pr\'ekopa log-concavity:} For every $E \subseteq Q$, the survival
   function $t \mapsto S_E(t)$ is log-concave on $\R$:
   $S_E(t_1)^{1-\theta} S_E(t_2)^{\theta} \le S_E((1-\theta)t_1 + \theta t_2)$
   for all $\theta \in (0,1)$ (proved via the Brunn--Minkowski / Pr\'ekopa--Leindler
-  infrastructure of \texttt{PosetSharedMiddle.ACPP}~\cite{Pre73}).
+  infrastructure of \textup{\texttt{PosetSharedMiddle.ACPP}}~\cite{Pre73}).
 \item \emph{FKG / Holley positive association:} For any family
   $E_1, \dots, E_k \subseteq \{d < m_0\}$ and thresholds $t_1, \dots, t_k \in \R$,
   $\prod_{i=1}^k S_{E_i}(t_i) \le \Prob_{\mathcal{O}(Q)}[\forall i,\, G_{E_i} \ge t_i]$,
@@ -516,7 +541,7 @@ omissions at $4$) are bundled in
 
 For cap-$(2,2)$ antichains with $|T| \ge 5$, write
 $\mathrm{endProb}(T,i,j,k,l)$ for the probability that a random linear extension
-opens on $T$ with $(i,j)$ and closes with $(l,k)$. Using
+opens on $T$ with $(i,j)$ and closes with $(k,l)$ ($k$ penultimate, $l$ last). Using
 \lean{card\_linExt\_addSlot2} and the two-slot competition inequality
 \lean{DesignatedAntichainBalance.marked\_gap\_addSlot2\_competition},
 \texttt{MarkedNine.lean} establishes three poset-level necessary conditions:
@@ -528,8 +553,10 @@ opens on $T$ with $(i,j)$ and closes with $(l,k)$. Using
 \item \emph{Reverse-moment bound} (\lean{DesignatedAntichainBalance.reverse\_moment\_bound}):
   $\mathrm{endProb}(i,j,k,l)^2 \cdot C \le 4(C + B_i)^2 \cdot \mathrm{endProb}(j,i,k,l)$.
 \item \emph{Heavy-first budget} (\lean{DesignatedAntichainBalance.heavy\_first\_budget\_le\_two}):
-  for fixed closing pair $(k,l)$, at most two distinct opening labels $i_1, i_2$
-  can satisfy $\mathrm{endProb}(i,j,k,l) > 18 C$.
+  for fixed closing pair $(k,l)$, at most two distinct opening labels
+  $i_1, i_2 \in T \setminus \{k,l\}$ can admit respective second choices
+  $j_1, j_2 \in T \setminus \{k,l\}$ ($j_r \neq i_r$) satisfying
+  $\mathrm{endProb}(i_r,j_r,k,l) > 18 C$.
 \end{itemize}
 
 \begin{theorem}[Non-realizability of $M_9$ and $S_9$;
@@ -548,9 +575,10 @@ $S_9$ at $\beta = 1/20$).
 
 \subsection{Exact hammock combinatorics and regular hammock balance}
 
-In \texttt{RegularHammock.lean}, a \emph{hammock}
-(\lean{DesignatedAntichainBalance.IsHammock}) satisfies $D(T) < N(T) < U(T)$
-with each side decomposing as a disjoint sum of constant-omission posets.
+In \texttt{RegularHammock.lean}, a $(p,r)$-\emph{hammock}
+(\lean{DesignatedAntichainBalance.IsHammock}) has side caps $(p,r)$ with
+$p+r < |T|$, strict block separation $D(T) < N(T) < U(T)$ and $D(T) < U(T)$,
+and constant omission sets along comparable pairs inside $D(T)$ and inside $U(T)$.
 For arbitrary lower cap $p$, the exact side opening factor on a prefix poset
 is proved in closed form
 (\lean{DesignatedAntichainBalance.card\_linExt\_prefixPoset\_exact}):
@@ -571,6 +599,7 @@ Under equal omission incidences on each side
 \lean{DesignatedAntichainBalance.six\_product\_weight\_obstruction},
 \lean{DesignatedAntichainBalance.six\_product\_weight\_not\_realizable}]
 \label{thm:hammock}
+The following unconditional hammock and non-realizability statements hold:
 \begin{enumerate}
 \item Every regular cap-$(2,2)$ hammock $T$ with $|T| \ge 5$ satisfies
   \lean{HasBalanceMargin}\ $T\ (51/151)$; if $|T| \ge 6$, it satisfies
@@ -638,7 +667,7 @@ $\beta = \Prob(\mathrm{IsBaseline}(T))$ and $p_2 = \mathrm{pinProb}(T, \sigma(2)
 \item \emph{Private cohorts with common gate:} Under
   \lean{DesignatedAntichainBalance.HasPrivateCohortsCommonGate}\ $T$,
   $p_2 \le 8/45$ at every baseline $\beta$ (proved via order-polytope Fubini
-  conditioning and pure polynomial inequalities in \texttt{SplitSix.lean}).
+  conditioning and pure polynomial inequalities in \textup{\texttt{SplitSix.lean}}).
 \end{enumerate}
 \end{theorem}
 
@@ -726,12 +755,12 @@ imported by default via \texttt{lean/Mathproofs.lean}.
 
 \begin{table}[t]
 \centering
-\small
+\footnotesize
 \caption{Module map of \texttt{lean/MathProofs/DesignatedAntichainBalance/}
 (17~files, 35{,}720~lines).}
 \label{tab:modules}
 \smallskip
-\begin{tabular}{@{}lrl@{}}
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{9.8cm}@{}}
 \toprule
 Module & Lines & Contents \\
 \midrule
@@ -762,9 +791,11 @@ All 17~files were certified from a clean \texttt{git archive} export at
 Lean~4.35.0 with Mathlib~\texttt{56a005855} under \texttt{-DwarningAsError=true}
 (zero errors, zero warnings, zero \texttt{sorry}, zero \texttt{admit}, zero
 \texttt{native\_decide}, zero \texttt{decide +kernel}, and zero
-\texttt{set\_option} overrides), independently replayed twice per module through
-\texttt{leanchecker} plus a full \texttt{leanchecker --fresh} transitive kernel
-replay, and exhaustively checked across all 2{,}532 declarations in
+\texttt{set\_option} overrides), independently replayed twice per leaf module
+(all 16~submodules) through \texttt{leanchecker} plus a full
+\texttt{leanchecker --fresh} transitive kernel replay of the umbrella module
+\texttt{MathProofs.DesignatedAntichainBalance}, and exhaustively checked across
+all 2{,}532 declarations in
 \texttt{DesignatedAntichainBalance.*} for standard axioms (\lean{propext},
 \lean{Classical.choice}, \lean{Quot.sound}) only. The original 72-file dossier
 under \texttt{research/reports/2026-11-29-designated-antichain-balance/} is
@@ -776,7 +807,7 @@ in \texttt{VERIFY-146.md}.
 
 \bibitem{ACPP26}
 M.~Aires, S.~H.~Chan, I.~Pak, and G.~Panova.
-\newblock New lower bounds for the $1/3$--$2/3$ conjecture.
+\newblock Breaking the infinite barrier in the $1/3$--$2/3$ conjecture.
 \newblock Preprint, 2026.
 \newblock \url{https://arxiv.org/abs/2609.30888v2}.
 

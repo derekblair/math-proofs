@@ -68,12 +68,15 @@ zero `set_option` overrides):
 - `paper.tex` — pure-ASCII LaTeX manuscript claiming strictly what the 17 Lean
   files prove (100% of `\lean{...}` declarations verified against fresh
   Lean 4.35.0 `.olean` constant dumps).
-- `paper.pdf` — **PENDING compilation on a TeX-equipped host**: the verification
-  host (`dominic`) has only plain TeX (`texlive-base` / `texlive-binaries`) and
-  lacks LaTeX (`pdflatex`, `xelatex`, `lualatex`, `article.cls`, `pdflatex.fmt`)
-  and `tectonic`. Rebuild on any LaTeX or Tectonic host with:
+- `paper.pdf` — compiled 12-page PDF matching `paper.tex` (SHA-256
+  `a329fbe8ca88fc46b566a2f004b40159fa3c9e334a9e5f8bf0852176c90a188f`, built
+  deterministically with `SOURCE_DATE_EPOCH=1797120000` via `pdflatex`
+  TeX Live 2023/Debian; byte-identical across two clean builds, zero warnings,
+  zero overfull boxes, 24/24 embedded Type 1 fonts, all 12 pages visually
+  inspected). Rebuild with:
   ```sh
-  pdflatex -interaction=nonstopmode paper.tex && pdflatex -interaction=nonstopmode paper.tex
+  SOURCE_DATE_EPOCH=1797120000 pdflatex -interaction=nonstopmode -halt-on-error paper.tex && \
+  SOURCE_DATE_EPOCH=1797120000 pdflatex -interaction=nonstopmode -halt-on-error paper.tex
   ```
 - Verification receipt: [`../../VERIFY-146.md`](../../VERIFY-146.md).
 - Lean family documentation: [`../../lean/docs/designated-antichain-balance.md`](../../lean/docs/designated-antichain-balance.md).
