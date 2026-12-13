@@ -5,7 +5,7 @@ import MathProofs.Sheehan.EightCutCensus.Search
 
 The two children of a fork take and skip the next diagonal, respectively.
 The proof tree checks 29 path certificates, 70 improving symmetries,
-2 excessive degrees, 1 closed components and 13 length bounds.
+2 excessive degrees, 1 closed component and 13 length bounds.
 -/
 
 namespace Sheehan.EightCutCensus
