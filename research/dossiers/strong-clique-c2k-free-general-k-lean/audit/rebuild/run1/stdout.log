@@ -1,0 +1,47 @@
+[1/33] KGen.CCKP43M.Defs_A ok peak=901.8MiB
+[2/33] KGen.CCKP43M.Defs_B ok peak=902.8MiB WARN:'KGen.CCKP43M.StrongAdj' depends on axioms: [propext, Quot.sound]
+'KGen.CCKP43M.IsStrongCliqueSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.IsMatchingSet' depends on ax
+[3/33] KGen.CCKP43M.BipartitePath ok peak=910.5MiB WARN:'KGen.CCKP43M.insertChain_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.redei_hamiltonian_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43
+[4/33] KGen.CCKP43M.Special_A ok peak=912.3MiB
+[5/33] KGen.CCKP43M.Special_B ok peak=912.7MiB WARN:'KGen.CCKP43M.IsXMPath.end_mate_not_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.IsXMPath.end_ne_start_and_mate' depends on axioms: [propext, Classical.choice, Quot.so
+[6/33] KGen.CCKP43M.PathLemma_A ok peak=910.4MiB
+[7/33] KGen.CCKP43M.PathLemma_B ok peak=945.7MiB WARN:'KGen.CCKP43M.xmPath_prepend_nonM' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.xmPath_lift_from_mate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP
+[8/33] KGen.CCKP43M.Claims44_Helpers ok peak=914.2MiB
+[9/33] KGen.CCKP43M.Claim44 ok peak=923.8MiB
+[10/33] KGen.CCKP43M.Claim45 ok peak=913.6MiB WARN:'KGen.CCKP43M.IsTransversal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.claim44_P3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.claim44_trian
+[11/33] KGen.CCKP43M.Claim46_Sub1 ok peak=912.9MiB
+[12/33] KGen.CCKP43M.Claim46_Sub2 ok peak=923.8MiB
+[13/33] KGen.CCKP43M.Main ok peak=910.3MiB WARN:'KGen.CCKP43M.claim46_edge_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.claim46_transversal_indep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.
+[14/33] KGen.CycleInterp_Perm ok peak=889.7MiB
+[15/33] KGen.CycleInterp_Main ok peak=902.1MiB
+[16/33] KGen.Defs ok peak=896.6MiB WARN:'KGen.matchingNumber_le_two_k_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+[17/33] KGen.HamAvg ok peak=900.4MiB
+[18/33] KGen.TutteBergeEasy ok peak=910.2MiB
+[19/33] KGen.TutteBerge ok peak=926.7MiB WARN:'KGen.tutte_berge_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+[20/33] KGen.UnifiedAccounting ok peak=918.0MiB
+[21/33] KGen.LargeD_Step3 ok peak=911.0MiB
+[22/33] KGen.SmallD_Bounds ok peak=1041.8MiB
+[23/33] KGen.SmallD_T0Bounds ok peak=1043.9MiB
+[24/33] KGen.Step5Bipartite ok peak=910.4MiB
+[25/33] KGen.SmallD_Realize ok peak=928.3MiB
+[26/33] KGen.SmallD_Closure ok peak=907.7MiB
+[27/33] KGen.SmallD_Forest ok peak=931.3MiB
+[28/33] KGen.SmallD_PermLift ok peak=910.8MiB
+[29/33] KGen.SmallD_Refute ok peak=920.5MiB
+[30/33] KGen.Main ok peak=896.8MiB
+[31/33] KGen.Sanity_HairyK ok peak=929.7MiB
+[32/33] KGen.Stability ok peak=920.4MiB
+[33/33] KGen.StabilityUnique ok peak=940.0MiB
+audit CheckAxioms ok peak=870.1MiB
+audit AuditTypes ok peak=881.7MiB
+REPLAY OK

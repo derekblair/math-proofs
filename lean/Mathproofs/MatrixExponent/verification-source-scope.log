@@ -1,0 +1,24 @@
+COMMAND git diff --name-only --diff-filter=AM origin/master...HEAD
+Scanned every new/changed Lean source in the PR (17 family files, Mathproofs.lean, lakefile.lean).
+lean/Mathproofs.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/Acceptance.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/AdjacentAcceptance.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/ComparatorBridge.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/CompareExchange.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/IndexedLayer.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/LayerComposition.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/LayerNetwork.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/LayerOutput.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/LayeredSorting.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/Network.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/Regression.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/ScheduledLayer.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/Sorting.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/UpperBound.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/WordComparator.lean: 0 placeholder tokens
+lean/Mathproofs/MatrixExponent/WordSwap.lean: 0 placeholder tokens
+lean/lakefile.lean: 0 placeholder tokens
+PASS 19 new/changed Lean source files; zero placeholder tokens
+COMMAND git diff --exit-code 8d5e8eb692176f7b7e3fd799a03989b680fde214 -- lean/Mathproofs/MatrixExponent.lean lean/Mathproofs/MatrixExponent/*.lean
+EXIT 0
