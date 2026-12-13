@@ -175,13 +175,13 @@ The paper makes no claim about the general conjecture and no priority claim.
 
 ## Build
 
-`paper.tex` has been updated to match the complete tranche-9r Lean formalization (`DucoffeDumitru`
-Sections 2–4, analytical `n ≤ 9`, unconditional Royle `n ≤ 15`, `SingleHub40`, `SingleHub39`,
-`card_le_38_of_single_hub`, `card_le_39_of_mixed`, and tightened reductions `allThreeTheorems_of_ddMin40`
-/ `allThreeTheorems_of_reduced`). The committed `paper.pdf` (24 pages, sha256
-`a21a8b3b98ff240220aa51cb9d4a0c1bae18e94461d22e35f049f716cbbfe382`) is the verified Tectonic 0.17.0
-build from commit `274d17a59` (through `SingleHub42`) and is pending Tectonic regeneration on a
-TeX-equipped machine (no TeX or Tectonic binary is installed on `dominic`):
+`paper.tex` (sha256 `05dafb7512fb9efd9d20a7aecddc89d719e744348e2ba9ce902d4b582e4a33a8`) matches
+the complete tranche-9r Lean formalization (`DucoffeDumitru` Sections 2–4, analytical `n ≤ 9`,
+unconditional Royle `n ≤ 15`, `SingleHub40`, `SingleHub39`, `card_le_38_of_single_hub`,
+`card_le_39_of_mixed`, and tightened reductions `allThreeTheorems_of_ddMin40` /
+`allThreeTheorems_of_reduced`). The committed `paper.pdf` (**34 pages**, `505,115` bytes, sha256
+`d8497c16b62fa8edcaa92ffd1379ef1015c9677376d71fb3c5f5441271dd5d83`) is the verified coordinator
+TinyTeX build compiled directly from this `paper.tex` (reproducible via Tectonic or TinyTeX):
 
 ```sh
 SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs --outdir <dir> paper.tex
