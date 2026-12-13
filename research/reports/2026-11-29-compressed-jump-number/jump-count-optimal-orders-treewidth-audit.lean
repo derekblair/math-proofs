@@ -46,7 +46,7 @@ theorem signed_covering_domain {α : Type*} [DecidableEq α] (U A : Finset α)
   · simp [h]
   · have hn : (U \ A).Nonempty := Finset.nonempty_iff_ne_empty.mpr fun e =>
       h (hA.antisymm (Finset.sdiff_eq_empty_iff_subset.mp e))
-    rw [if_neg h]
+    rw [ite_eq_right h]
     exact Finset.sum_powerset_neg_one_pow_card_of_nonempty hn
 
 /-- The exact integer identity behind factorial-normalized gap shuffles. -/

@@ -61,7 +61,7 @@ theorem twoPlaceAtom (a b : ℚ)
   nlinarith
 
 theorem endpointWeight (u w a p L : ℚ)
-    (hu : 0 ≤ u) (hu' : u ≤ 1/3) (hw : w ≤ 1-u)
+    (_hu : 0 ≤ u) (hu' : u ≤ 1/3) (hw : w ≤ 1-u)
     (hp : 0 ≤ p) (hp' : p < 1/2) (hL : 0 ≤ L) (hL' : L < 1-2*p)
     (ha : a ≤ p*w+L*u) : u+a < 2/3 := by
   have A := mul_le_mul_of_nonneg_left hw hp
