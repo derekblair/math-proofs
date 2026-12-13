@@ -1,0 +1,7 @@
+# Order-65 clean ears: upper-tier exact replays conditional on the no-ear base
+
+The earlier bounded packet closes all 130 order-65 ear orbit representatives with t=0 without transfers. This separate packet covers all remaining 428 orbit representatives with t=1,2,3. Exact split-path and literal path variants produce identical disjoint fixed-prefix receipts. No witness, cap or skipped frontier occurs. The exact census and audit lock the ordinal for every orbit seed.
+
+The proof uses the already checked strict port-upper-bound transfer rule from order 63 on the new 65-label engine. At any accepted transfer choose a saturated clean six-cycle whose complete first shell is fixed and avoids the ports. Count already adjacent and every conservatively possible future distance-two port. This upper count is smaller than the original t, hence a genuine completion would either have a clean hexagon without an ear or belong to a strictly lower ear tier. The high-label path and mask controls are separate in this packet. Jointly the upper tiers are excluded by induction only after the entire no-ear order-65 base is closed. That base is not claimed by this ear packet.
+
+Compile suffix65-bidir.cc with C++20 with and without -DMITM. Supply five arguments for each upper-tier roster row, then 1800000 0 0 1. The last three enter the bidirectional completion exactly at the fixed prefix. No broader order or conjecture result is claimed.

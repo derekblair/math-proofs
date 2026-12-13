@@ -1,0 +1,23 @@
+{
+  "run": 2,
+  "command": [
+    "python3",
+    "lean/replay_kg.py",
+    "--lean",
+    "/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean",
+    "--mathlib-path",
+    "/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/plausible/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/importGraph/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/proofwidgets/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/aesop/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/Qq/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/batteries/.lake/build/lib/lean:/home/derekblair/projects/math/tasks/neon-verify-alpoge-rh-bakkie-20261120/alpoge-rh/.lake/packages/mathlib/.lake/build/lib/lean:/home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/lib/lean",
+    "--src",
+    "lean",
+    "--out",
+    "/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2",
+    "--audit",
+    "lean/audit/CheckAxioms.lean",
+    "lean/audit/AuditTypes.lean"
+  ],
+  "cwd": "/home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/strong-clique-c2k-free-general-k-lean",
+  "started_utc": "2026-12-05T03:55:05.017875+00:00",
+  "tmpdir": "/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/tmp",
+  "exit_code": 0,
+  "finished_utc": "2026-12-05T03:56:13.262763+00:00"
+}

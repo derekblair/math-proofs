@@ -1,0 +1,483 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{5em}
+\tolerance=1000
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\text{\ttfamily\def\_{\textunderscore\allowbreak}#1}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\sprod}{\boxtimes}
+
+\title{Three Machine-Checked Combinatorics Results:\\
+Five-Cycle Ramsey Bounds, Ordered $r$-Full Progressions,\\
+and the 40-Anchor $C_{19}$ Wide Strip Repair}
+\author{}
+\date{Draft, 13 December 2026}
+\hypersetup{pdftitle={Three Machine-Checked Combinatorics Results}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present complete, unconditional Lean~4 formalizations (Lean~4.35.0 with
+Mathlib, using only the standard axioms \lean{propext},
+\lean{Classical.choice}, and \lean{Quot.sound}, with zero \lean{sorry} and
+zero \lean{native\_decide}) of all three dossiers preserved in pull request
+\#142 of the \path{math-proofs} repository.
+First, for every finite $C_5$-free simple graph $G$ we prove the sharp
+edge-independence bound $e(G) \le 6\alpha(G)^2$ (tight at $K_4$), the
+asymptotically sharper bound $5e(G) \le 27\alpha(G)^2 + 15\alpha(G)$, and the
+resulting multicolor five-cycle Ramsey upper bound
+$R_K(C_5) \le 5\sqrt{(54/5)^{K-1} K!}$ for every $K \ge 1$
+(\lean{MathProofs.FiveCycleRamsey}, 14 modules).
+Second, letting $T_r(X; a, M)$ count \emph{ordered} $r$-tuples of positive
+$r$-full integers with sum at most $X$ and congruent to $a \pmod M$, we prove
+that for every fixed $r \ge 4$ there exist uniform constants $c_r > 0$ and
+$C_r \in \N_{>0}$ (independent of $a, M, X$) such that
+$T_r(X; a, M) \ge c_r X / M$ whenever $M \ge 1$, $\gcd(a, M) = 1$, and
+$X \ge C_r M^r$; for $r \ge 5$ the coprimality condition on $a$ is removed
+(\lean{MathProofs.Erdos940}, 9 modules). This statement concerns ordered
+representation counts only and makes no claim on the density of distinct
+sums in Erd\H{o}s \#940.
+Third, in the strong product $G \sprod (G \sprod C_{19})$ with
+$G = \mathrm{Circ}(\Z/21\Z; \pm 1, \pm 2, \pm 3)$, we prove via pure
+Lean-kernel reduction of $24$ explicit box covers and $12$ sparse integer
+OBBT certificates that every independent set extending the $35$ frozen
+vertices of the $40$-anchor repair of the explicit $235$-word product seed
+has size at most $235$ (local size at most $200$), matching the seed
+(\lean{MathProofs.C19StripRepair}, 4 modules). This establishes the exact
+local repair optimum and makes no global claim on $\alpha(G^2 \sprod C_{19})$.
+\end{abstract}
+
+\section{Overview and Formalization Scope}\label{sec:overview}
+
+Pull request \#142 of \path{math-proofs} preserves three research dossiers
+under \path{research/verified-combinatorics-frontiers/}:
+\path{c5-ramsey/}, \path{erdos-940/}, and \path{c19-strip-repair/}.
+In the original dossiers, \path{c5-ramsey/} supplied Lean~4.27.0 files for
+the $C_5$ Ramsey bound, \path{erdos-940/} supplied two helper Lean lemmas
+(\path{LocalLift.lean} and \path{LocalProduct.lean}) alongside a written
+proof of the full analytic theorem, and \path{c19-strip-repair/} supplied an
+exact Python certificate verifier.
+
+In this work all three dossiers are formalized completely and unconditionally
+in the main \path{lean/} package at the repository pin (Lean~4.35.0, Mathlib
+commit \path{56a005855ea17e0b0958f73ec801ae140b0a1679}), totaling $27$ Lean
+modules imported by default via \path{lean/Mathproofs.lean}. Every module
+builds cleanly from scratch under \texttt{-DwarningAsError=true}, passes
+independent \texttt{leanchecker} replay (including full \texttt{--fresh}
+transitive kernel replay on all three root barrels), and depends solely on
+the standard axioms \lean{propext}, \lean{Classical.choice}, and
+\lean{Quot.sound}. Table~\ref{tab:summary} summarizes the proved headline
+theorems and their exact scope boundaries.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
+\toprule
+Family (modules) & Headline Lean theorems & Explicit scope caveat \\
+\midrule
+Five-cycle Ramsey (\lean{FiveCycleRamsey}, 14) &
+\lean{C5Radius.c5free\_finite\_sharp\_six},
+\lean{C5Radius.sharp\_six\_tight\_K4},
+\lean{C5Radius.c5free\_finite\_global},
+\lean{FiveCycleBound.multicolor\_five\_cycle\_upper},
+\lean{FiveCycleBound.fiveCycleRamseyNum\_upper\_nat},
+\lean{FiveCycleBound.fiveCycleRamseyNum\_upper\_real} &
+Upper bounds only; no Ramsey lower bound or improvement on the $O(\sqrt{K!})$ growth order. \\
+\addlinespace
+Ordered $r$-full progressions (\lean{Erdos940}, 9) &
+\lean{Erdos940.uniform\_solCount\_lower},
+\lean{Erdos940.orderedRFullCount\_lower\_general},
+\lean{Erdos940.erdos940\_ordered\_progression\_coprime} ($r \ge 4$),
+\lean{Erdos940.erdos940\_ordered\_progression} ($r \ge 5$) &
+Counts ordered $r$-tuples $T_r(X;a,M)$ only; no density theorem for distinct sums in Erd\H{o}s \#940. \\
+\addlinespace
+$C_{19}$ 40-anchor strip repair (\lean{C19StripRepair}, 4) &
+\lean{C19StripRepair.alpha\_circ21\_le\_five},
+\lean{C19StripRepair.box\_load\_le\_five},
+\lean{C19StripRepair.c19\_no\_local\_201},
+\lean{C19StripRepair.c19\_strip\_repair\_upper},
+\lean{C19StripRepair.c19\_strip\_repair\_exact\_optimum} &
+Local repair optimum holding $35$ frozen vertices fixed; no global bound on $\alpha(G^2 \sprod C_{19})$. \\
+\bottomrule
+\end{tabular}
+\caption{Summary of all three unconditionally formalized families in PR \#142.}
+\label{tab:summary}
+\end{table}
+
+The preserved dossier files under
+\path{research/verified-combinatorics-frontiers/} are untouched and retain
+their original \path{SHA256SUMS} / \path{MANIFEST.sha256} digests. Full
+verification logs, fresh build timings, \texttt{leanchecker} outputs,
+environment-wide axiom audits, namespace clash checks, and negative controls
+are recorded in \path{VERIFY-142.md}.
+
+\section{Five-Cycle-Free Edge Bounds and Multicolor $R_K(C_5)$}\label{sec:c5}
+
+All definitions and theorems of this section live in
+\path{lean/MathProofs/FiveCycleRamsey/} (namespaces \lean{C5Radius} and
+\lean{FiveCycleBound}).
+
+\subsection{Local radius-2 structure and layer packing}
+
+A simple graph $G = (V, E)$ is $C_5$-free if no closed walk of length $5$ is
+a cycle; \lean{C5Radius.fiveFree\_of\_no\_walk} translates this walk condition
+to the elementary predicate \lean{C5Radius.FiveFree}. Fix a root vertex
+$r \in V$, let $A = N_G(r)$ be the first layer (\lean{C5Radius.layerA}), and
+let $L_2(r)$ be the set of vertices at distance $2$ from $r$
+(\lean{C5Radius.LayerTwo}).
+
+\begin{lemma}[Induced $P_4$-freeness and unique common parents]\label{lem:c5-local}
+If $G$ is $C_5$-free, then:
+\begin{enumerate}
+\item Both $G[A]$ and $G[L_2(r)]$ are $P_4$-free
+  (\lean{C5Radius.first\_noP4}, \lean{C5Radius.second\_noP4}).
+\item Every adjacent pair $x, y \in L_2(r)$ has a unique common neighbor in
+  $A$ (\lean{C5Radius.unique\_common\_parent}, \lean{C5Radius.parents\_eq}).
+\item Every finite $P_4$-free graph on $n$ vertices has at most $n$ edges and
+  is $3$-colorable (\lean{C5Radius.p4\_edges\_le},
+  \lean{C5Radius.colorP4\_proper}, \lean{C5Radius.colorP4\_lt}).
+\end{enumerate}
+\end{lemma}
+
+Gluing proper colorings of $\{r\}$, $A$, and $L_2(r)$ yields proper
+$4$-colorings of every closed radius-$2$ ball in a finite $C_5$-free graph
+(\lean{C5Radius.radius2\_colorable\_four\_finite}), sharpening to $3$ colors
+for $K_4$-free graphs (\lean{C5Radius.radius2\_colorable\_three\_finite}) and
+$2$ colors for triangle-free graphs (\lean{C5Radius.radius2\_colorable\_two}).
+
+Let $B = \{r\} \cup L_2(r)$ (\lean{C5Radius.layerB}), partitioned into
+isolated vertices $B_0$ of $G[B]$ and non-isolated vertices $B_1$ of
+$G[L_2(r)]$. Taking a maximum independent set $T$ of $G[B_1]$ and combining
+the $3$-colorability of $G[B_1]$ with the unique-parent packing lemma
+(\lean{C5Radius.pack\_unique\_parents}) yields the two-inequality ball ledger:
+
+\begin{proposition}[Ball ledger, \lean{C5Radius.ball\_charge}]\label{prop:c5-ledger}
+For every vertex $r$ of a finite $C_5$-free graph $G$ with independence
+number $\alpha(G) = \lean{G.indepNum}$,
+\[
+|B| \le 3\alpha(G)
+\qquad\text{and}\qquad
+|B| + |A| \le 4\alpha(G).
+\]
+\end{proposition}
+
+\subsection{Global edge bounds and $K_4$ tightness}
+
+Choosing $r$ of maximum degree $d = \Delta(G)$ and deleting $A \cup B$ leaves
+$R = V \setminus (A \cup B)$ separated from $A$. By
+\lean{C5Radius.split\_edge\_charge}, \lean{C5Radius.p4\_edges\_le}, and
+\lean{C5Radius.separated\_indep},
+\[
+e(G) \le e(G[R]) + d \cdot \min(3\alpha(G),\, 4\alpha(G) - d) + d
+\qquad\text{and}\qquad
+\alpha(G[R]) \le \alpha(G) - \frac{d}{3}.
+\]
+Strong induction on $|V|$ (\lean{C5Radius.global\_by\_size}), coupled with
+the rational step inequalities \lean{FiveCycleBound.step\_asymptotic} and
+\lean{FiveCycleBound.step\_sharp}, proves both global bounds simultaneously:
+
+\begin{theorem}[Global edge bounds for $C_5$-free graphs]\label{thm:c5-global}
+For every finite $C_5$-free simple graph $G$ with edge count
+$e(G) = \lean{Nat.card G.edgeSet}$ and independence number
+$\alpha(G) = \lean{G.indepNum}$:
+\begin{enumerate}
+\item $5\,e(G) \le 27\,\alpha(G)^2 + 15\,\alpha(G)$
+  (\lean{C5Radius.c5free\_finite\_global}).
+\item $e(G) \le 6\,\alpha(G)^2$
+  (\lean{C5Radius.c5free\_finite\_sharp\_six}), and this bound is tight at
+  $K_4$, which is $C_5$-free with $\alpha(K_4) = 1$ and $e(K_4) = 6 = 6 \cdot 1^2$
+  (\lean{C5Radius.sharp\_six\_tight\_K4}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Multicolor five-cycle Ramsey upper bound}
+
+For a symmetric $(k+1)$-edge-coloring $c : V \times V \to \mathrm{Fin}(k+1)$
+avoiding monochromatic $5$-cycles, each color class $G_i =
+\lean{FiveCycleBound.colorGraph}\ c\ \mathrm{sym}\ i$ satisfies
+$\alpha(G_i) \le R_k(C_5) - 1$ (\lean{FiveCycleBound.indepNum\_bound\_of\_fewer\_colors}).
+Summing Theorem~\ref{thm:c5-global}(1) across all $k+1$ colors via
+\lean{FiveCycleBound.edge\_partition} and \lean{FiveCycleBound.aggregate}
+yields the explicit recurrence \lean{FiveCycleBound.recurrence}, which is
+bounded in closed form by \lean{FiveCycleBound.recurrence\_closed}.
+
+Defining \lean{FiveCycleBound.fiveCycleRamseyNum}\ $k$ as the least order
+$N \in \N$ such that every symmetric $(k+1)$-edge-coloring of $K_N$ contains
+a monochromatic $5$-cycle (\lean{FiveCycleBound.ForcesFiveCycle},
+\lean{FiveCycleBound.fiveCycleRamseyNum\_forces},
+\lean{FiveCycleBound.fiveCycleRamseyNum\_min}), we obtain:
+
+\begin{theorem}[Multicolor five-cycle Ramsey upper bound]\label{thm:c5-ramsey}
+For every $k \in \N$ (so $K = k + 1 \ge 1$ colors):
+\begin{enumerate}
+\item Every finite symmetric $(k+1)$-edge-coloring on $V$ avoiding
+  monochromatic $5$-cycles satisfies
+  \[
+  5^k (|V| + 1)^2 \le 25 \cdot 54^k \cdot (k + 1)!
+  \]
+  (\lean{FiveCycleBound.multicolor\_five\_cycle\_upper}).
+\item The multicolor Ramsey number $R_{k+1}(C_5) = \lean{FiveCycleBound.fiveCycleRamseyNum}\ k$
+  satisfies $R_{k+1}(C_5) \ge 5$ (\lean{FiveCycleBound.fiveCycleRamseyNum\_ge\_five}),
+  \[
+  5^k \, R_{k+1}(C_5)^2 \le 25 \cdot 54^k \cdot (k + 1)!
+  \]
+  (\lean{FiveCycleBound.fiveCycleRamseyNum\_upper\_nat}), and in $\R$,
+  \[
+  R_{k+1}(C_5) \le 5 \sqrt{\left(\frac{54}{5}\right)^k (k + 1)!}
+  \]
+  (\lean{FiveCycleBound.fiveCycleRamseyNum\_upper\_real}).
+\end{enumerate}
+\end{theorem}
+
+\section{Uniform Progression Lower Bound for Ordered $r$-Full Representations}\label{sec:e940}
+
+All definitions and theorems of this section live in
+\path{lean/MathProofs/Erdos940/} (namespaces \lean{LocalObstruction} and
+\lean{Erdos940}).
+
+\begin{definition}[$r$-full integers and ordered representation count]\label{def:rfull}
+A natural number $n$ is \emph{$r$-full} (\lean{Erdos940.IsRFull}) if $n > 0$
+and every prime $p \mid n$ satisfies $p^r \mid n$. For $r, X, a, M \in \N$,
+let $T_r(X; a, M) = \lean{Erdos940.orderedRFullCount}\ r\ X\ a\ M$ denote the
+cardinality of the finite set (\lean{Erdos940.orderedRFullFinset},
+\lean{Erdos940.mem\_orderedRFullFinset})
+\[
+\Bigl\{ x : \mathrm{Fin}\ r \to \N \;\Big|\;
+(\forall j,\; \mathrm{IsRFull}(r, x_j)) \;\wedge\;
+\sum_{j=0}^{r-1} x_j \le X \;\wedge\;
+\sum_{j=0}^{r-1} x_j \equiv a \pmod M \Bigr\}.
+\]
+\end{definition}
+
+\begin{theorem}[Uniform progression lower bound for ordered $r$-full sums]\label{thm:e940}
+\begin{enumerate}
+\item For every fixed $r \ge 4$, there exist constants $c_r \in \R_{>0}$ and
+  $C_r \in \N_{>0}$ (depending only on $r$) such that for all $X, a, M \in \N$
+  with $M \ge 1$, $\gcd(a, M) = 1$, and $X \ge C_r M^r$,
+  \[
+  T_r(X; a, M) \ge c_r \frac{X}{M}
+  \]
+  (\lean{Erdos940.erdos940\_ordered\_progression\_coprime}).
+\item For every fixed $r \ge 5$, there exist constants $c_r \in \R_{>0}$ and
+  $C_r \in \N_{>0}$ (depending only on $r$) such that for all $X, a, M \in \N$
+  with $M \ge 1$ and $X \ge C_r M^r$ (with no coprimality assumption on $a$),
+  \[
+  T_r(X; a, M) \ge c_r \frac{X}{M}
+  \]
+  (\lean{Erdos940.erdos940\_ordered\_progression}).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope]
+Theorem~\ref{thm:e940} counts \emph{ordered} representations $T_r(X; a, M)$,
+not distinct represented values. It gives no lower density theorem for the
+set of distinct sums in Erd\H{o}s \#940 and does not refute any
+distinct-value claim for cube-full sums.
+\end{remark}
+
+\subsection{Architecture of the Lean proof}
+
+The proof follows the three-stage structure of
+\path{research/verified-combinatorics-frontiers/erdos-940/PROOF.md},
+eliminating fractional powers \texttt{Real.rpow} completely in favor of exact
+integer roots and powers of $\sqrt{p}$:
+
+\begin{enumerate}
+\item \emph{Finite coefficient family} (\path{FiniteFamily.lean}).
+  Set $C = (r-1)^r + 1$ (\lean{Erdos940.constC}),
+  $P_0 = (8C)^2 + 2r$ (\lean{Erdos940.primeCutoff}),
+  $J_p = 2 v_p(r) + 1$ (\lean{Erdos940.liftExp}),
+  $Q = \prod_{p \le P_0} p^{J_p}$ (\lean{Erdos940.smallModulus}), and
+  $L = r\varphi(Q) + 1 \ge r$ (\lean{Erdos940.powerExp}).
+  For each $A \in \mathrm{Fin}\ Q$, repeated Chinese Remainder Theorem
+  (\lean{Erdos940.exists\_crt\_finset},
+  \lean{Erdos940.exists\_disjoint\_bases}) produces positive bases
+  $t_0, \dots, t_{r-1}$ whose large prime divisors ($p > P_0$) are pairwise
+  disjoint and whose residues modulo $p^{J_p}$ ($p \le P_0$) satisfy
+  $p \nmid t_0$ and $\sum_j t_j \equiv A \pmod{p^{J_p}}$, with each coordinate
+  a unit or $0 \pmod{p^{J_p}}$. Setting $d_j = t_j^L$
+  (\lean{Erdos940.coeffVec}) preserves all prescribed unit/zero classes by
+  Euler's theorem (\lean{Erdos940.pow\_powerExp\_modEq\_of\_unit\_or\_zero}),
+  ensures $\mathrm{IsRFull}(r, d_j)$ (\lean{Erdos940.coeffVec\_isRFull}),
+  and keeps large prime factors pairwise disjoint
+  (\lean{Erdos940.coeffVec\_large\_prime\_disjoint}). Because $A$ ranges over
+  the finite set $\mathrm{Fin}\ Q$, both the maximum coefficient
+  $D = \lean{Erdos940.maxCoeff}\ r$ and the maximum number of large bad
+  primes $\lean{Erdos940.maxBadPrimes}\ r$ depend only on $r$.
+
+\item \emph{Small-prime Hensel lifting} (\path{LocalLift.lean},
+  \path{SmallPrimeLift.lean}).
+  For every small prime $p \le P_0$ and every $k \ge 1$,
+  \lean{Erdos940.small\_prime\_solCount\_lower} invokes the ported dossier
+  identities \lean{LocalObstruction.binomial\_first\_lift} and
+  \lean{LocalObstruction.normalized\_binomial\_permutation} to prove
+  \[
+  \frac{N(p^k)}{p^{k(r-1)}} \ge p^{-J_p(r-1)},
+  \]
+  where $N(M) = \lean{Erdos940.solCount}\ r\ d\ a\ M$ counts solutions to
+  $\sum_j d_j x_j^r \equiv a \pmod M$.
+
+\item \emph{Large-prime Gauss sums and Hensel lifting} (\path{GaussSum.lean},
+  \path{LargePrimeLift.lean}).
+  For prime $p$ and $g = \gcd(r, p-1)$, we construct the additive character
+  $\psi(x) = e^{2\pi i x / p}$ (\lean{Erdos940.addCharP}), a cyclic discrete
+  logarithm on $(\Z/p\Z)^\times$ (\lean{Erdos940.unitPowEquiv}), and the $g$
+  multiplicative characters $\chi_\ell$ of order dividing $g$
+  (\lean{Erdos940.mulCharP}). We prove $|\tau(\chi_\ell)| = \sqrt{p}$ for
+  $\ell \ne 0$ (\lean{Erdos940.gaussSumP\_norm}), the power-sum expansion
+  $\sum_{x} \psi(m x^r) = \sum_{\ell \ne 0} \overline{\chi_\ell(m)} \tau(\chi_\ell)$
+  (\lean{Erdos940.power\_exp\_sum\_eq}), and Fourier inversion
+  (\lean{Erdos940.fourier\_solCount\_prime}), giving both the general error
+  bound (\lean{Erdos940.solCount\_prime\_error\_general}) and the improved
+  bound when $p \nmid a$ (\lean{Erdos940.solCount\_prime\_error\_nonzero}).
+  Reusing \lean{LocalObstruction.lifting\_permutation},
+  \lean{Erdos940.large\_prime\_hensel\_lift} lifts every primitive mod-$p$
+  solution to at least $p^{(k-1)(r-1)}$ solutions mod $p^k$. For $p > P_0$
+  (and either $r \ge 4, p \nmid a$ or $r \ge 5$), this yields
+  $N(p^k)/p^{k(r-1)} \ge 1 - C/(p\sqrt{p})$ at good primes
+  (\lean{Erdos940.large\_good\_prime\_lower}) and
+  $N(p^k)/p^{k(r-1)} \ge 1/2$ at bad primes
+  (\lean{Erdos940.large\_bad\_prime\_lower}).
+
+\item \emph{CRT product and box counting} (\path{LocalProduct.lean},
+  \path{GlobalCount.lean}).
+  By Chinese Remainder Theorem (\lean{Erdos940.solCount\_eq\_prod\_primeFactors}),
+  $N(M)/M^{r-1}$ factors over $p \mid M$. Applying the ported dossier lemma
+  \lean{LocalObstruction.product\_lower} on $\Q$ to the good-prime deficits
+  $\delta_p = \max(0, 1 - N(p^{e_p})/p^{e_p(r-1)})$ and comparing with the
+  telescoping bound
+  $\sum_{p > P_0} (p\sqrt{p})^{-1} \le 2/\sqrt{P_0}$
+  (\lean{Erdos940.sum\_inv\_mul\_sqrt\_tail}) gives a good-prime product
+  $\ge 3/4$, hence the uniform local density bound
+  \[
+  \frac{N(M)}{M^{r-1}} \ge c'_r := \frac{3}{4} \cdot 2^{-\mathrm{maxBadPrimes}(r)} Q^{-(r-1)}
+  \]
+  (\lean{Erdos940.uniform\_solCount\_lower}).
+  Finally, for $X \ge C_r M^r$ with $C_r = r D 2^r$
+  (\lean{Erdos940.thresholdConst}), taking $L$ maximal with
+  $L^r \le \lfloor X/(rD) \rfloor$ gives $L \ge 2M$ and at least
+  $q = \lfloor L/M \rfloor$ positive integers per residue class mod $M$ in
+  $[1, L]$ satisfying $(2qM)^r rD \ge X$. The map
+  $(u, t) \mapsto (d_j x_j^r)_j$ is injective into
+  \lean{Erdos940.orderedRFullFinset}\ $r\ X\ a\ M$, proving
+  \lean{Erdos940.orderedRFullCount\_lower\_general} and both parts of
+  Theorem~\ref{thm:e940}.
+\end{enumerate}
+
+\section{Exact Optimum of the 40-Anchor $C_{19}$ Wide Strip Repair}\label{sec:c19}
+
+All definitions and theorems of this section live in
+\path{lean/MathProofs/C19StripRepair/} (namespace \lean{C19StripRepair}).
+
+Let $G = \mathrm{Circ}(\Z/21\Z; \pm 1, \pm 2, \pm 3)$
+(\lean{C19StripRepair.circ21}), let $H = G \sprod C_{19}$ on
+$\mathrm{Fin}\ 21 \times \mathrm{Fin}\ 19$ with closed-conflict relation
+\lean{C19StripRepair.confH}, and let $G \sprod H$ be the ambient strong
+product graph \lean{C19StripRepair.graphGH}. Let $I = \lean{C19StripRepair.strip47}$
+be the explicit $47$-word independent strip in $H$ from \path{strip47.txt}
+(\lean{C19StripRepair.strip47\_card}), let
+$R = \lean{C19StripRepair.repairAnchors}$ be the $40$ anchors with
+$(x - 11) \bmod 21 < 18$ (\lean{C19StripRepair.repairAnchors\_card}), and let
+$I_{\mathrm{fr}} = I \setminus R$ be the $7$ frozen anchors
+(\lean{C19StripRepair.frozenAnchors\_card}). Setting
+$X_0 = \{0, 4, 8, 12, 16\}$ (\lean{C19StripRepair.seedX}), the product seed
+$\mathrm{seedSet} = X_0 \times I$ is an independent set of size $235$
+(\lean{C19StripRepair.seedSet\_isIndepSet}, \lean{C19StripRepair.seedSet\_card})
+containing the $35$-vertex frozen set
+$\mathrm{frozenVerts} = X_0 \times I_{\mathrm{fr}}$
+(\lean{C19StripRepair.frozenVerts\_card}) and $200$ local vertices outside
+$\mathrm{frozenVerts}$ (\lean{C19StripRepair.seedSet\_local\_card}).
+
+\begin{lemma}[Graph reduction to box-bounded multiplicities on $K$]\label{lem:c19-graph}
+\begin{enumerate}
+\item Every independent set in $G = \mathrm{Circ}(\Z/21\Z; \pm 1, \pm 2, \pm 3)$
+  has size at most $5$ (\lean{C19StripRepair.alpha\_circ21\_le\_five}).
+\item For every independent set $S$ in $G \sprod H$ and every $4 \times 2$
+  closed-conflict box $Q(x, t)$, the fiber multiplicity sum
+  $\lean{C19StripRepair.boxLoad}\ (\lean{C19StripRepair.fiberMult}\ S)\ x\ t$
+  is at most $5$ (\lean{C19StripRepair.box\_load\_le\_five}).
+\item Let $K = \{p \in H \mid \forall q \in I_{\mathrm{fr}},\; \neg\mathrm{confH}(p, q)\}$
+  be the $277$-point unfrozen support (\lean{C19StripRepair.inK},
+  \lean{C19StripRepair.supportK\_card}). Because every $x \in \Z/21\Z$
+  conflicts in $G$ with $X_0$, any independent set $S$ in $G \sprod H$ with
+  $\mathrm{frozenVerts} \subseteq S$ has zero local multiplicity outside $K$
+  (\lean{C19StripRepair.repair\_outside\_K\_zero}).
+\end{enumerate}
+\end{lemma}
+
+To exclude a local size of $201$ (and hence any local size $\ge 201$, by
+passing to a size-$201$ subset $T \subseteq S \setminus \mathrm{frozenVerts}$),
+\path{CertEngine.lean} encodes $21 \times 19$ nonnegative weight tables as
+depth-$5$ binary trees of base-$64$-packed rows (\lean{C19StripRepair.RowTree}),
+proves exact double-counting (\lean{C19StripRepair.double\_count\_rowTree}),
+proves cover-slack forcing of zero fibers
+(\lean{C19StripRepair.cover\_forces\_zero},
+\lean{C19StripRepair.checkForbTree\_sound}) and saturated boxes
+(\lean{C19StripRepair.cover\_forces\_sat},
+\lean{C19StripRepair.isForcedSatByCovers\_sound}), and proves soundness of
+sequential integer linear combinations with upward ceiling rounding
+(\lean{C19StripRepair.obbt\_main\_ineq},
+\lean{C19StripRepair.checkOBBTChain\_sound}).
+
+\path{CertData.lean} embeds verbatim the $24$ active covers from
+\path{FACE-COVERS.in} (sufficient to force all $48$ forbidden fibers entering
+the OBBT combinations together with the two saturated boxes $(12, 0)$ and
+$(17, 9)$) and all $12$ sparse integer OBBT certificates from
+\path{OBBT-CERTS.in}, discharging every finite check inside Lean's kernel by
+definitional equality \lean{rfl} with zero \lean{native\_decide}
+(\lean{C19StripRepair.activeCovers\_valid},
+\lean{C19StripRepair.forbTree\_valid},
+\lean{C19StripRepair.satBox29\_valid},
+\lean{C19StripRepair.satBox46\_valid},
+\lean{C19StripRepair.obbtCerts\_valid}).
+
+\begin{theorem}[Exact optimum of the 40-anchor $C_{19}$ wide strip repair]\label{thm:c19-main}
+In $G \sprod (G \sprod C_{19})$:
+\begin{enumerate}
+\item Every independent set $S$ with $\mathrm{frozenVerts} \subseteq S$
+  satisfies $|S \setminus \mathrm{frozenVerts}| \le 200$ and $|S| \le 235$
+  (\lean{C19StripRepair.c19\_no\_local\_201},
+  \lean{C19StripRepair.c19\_strip\_repair\_upper}).
+\item The product seed $\mathrm{seedSet}$ is an independent set with
+  $\mathrm{frozenVerts} \subseteq \mathrm{seedSet}$,
+  $|\mathrm{seedSet}| = 235$, and
+  $|\mathrm{seedSet} \setminus \mathrm{frozenVerts}| = 200$, so $235$ (local
+  optimum $200$) is exact
+  (\lean{C19StripRepair.c19\_strip\_repair\_exact\_optimum}).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope]
+Theorem~\ref{thm:c19-main} determines the exact optimum of repairs holding
+$\mathrm{frozenVerts}$ fixed. It does not prove a global upper bound on
+$\alpha(G^2 \sprod C_{19})$ and does not narrow the global interval
+$235\text{--}245$.
+\end{remark}
+
+\end{document}

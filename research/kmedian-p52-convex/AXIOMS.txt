@@ -1,0 +1,10 @@
+# lean v4.35.0, Mathlib 56a0058, fresh build into empty dir 2026-12-07 13:59-14:02 PST
+'P52.problem_5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P52.Fin.problem_5_2_fin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P52.IsQ.card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P52.IsK23.card' depends on axioms: [propext, Classical.choice, Quot.sound]
+# lean v4.33.1, Mathlib 0df444a, fresh build into empty dir 2026-12-07 13:56-13:59 PST
+'P52.problem_5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P52.Fin.problem_5_2_fin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P52.IsQ.card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P52.IsK23.card' depends on axioms: [propext, Classical.choice, Quot.sound]

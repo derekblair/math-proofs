@@ -1,0 +1,105 @@
+shard 6 0 0 2 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 217660, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 2 4 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 171580, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 4 6 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 508006, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 6 8 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 141628, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 8 10 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 349333, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 10 12 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 51340, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 12 14 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 362896, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 14 16 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 298852, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 16 18 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 1447614, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 18 20 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 507616, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 20 22 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 318574, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 22 24 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 335221, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 24 26 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 350737, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 26 28 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 336913, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 28 30 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 47560, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 30 32 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 133564, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 32 34 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 447652, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 34 36 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 301990, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 36 38 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 1348170, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 38 40 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 416596, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 40 42 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 294310, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 42 44 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 1296138, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 44 46 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 2119832, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 46 48 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 399532, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 48 50 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 386266, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 50 52 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 127480, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 52 54 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 322837, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 54 56 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 538738, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 56 58 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 353752, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 58 60 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 573471, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 60 62 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 83206, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 62 64 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 47560, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 0 64 65 {'iso': 1, 'typed': 1, 'bags': 65, 'shortBase': 0, 'route': 23780, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 0 2 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 10947, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 2 4 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 57952, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 4 6 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 10947, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 6 8 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 161725, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 8 10 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 161725, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 10 12 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 179779, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 12 14 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 57952, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 14 16 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 39898, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 16 18 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 10947, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 18 20 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 166261, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 20 22 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 166261, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 22 24 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 313462, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 24 26 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 312070, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 26 28 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 39898, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 28 30 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 179779, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 30 32 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 307294, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 32 34 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 59320, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 34 36 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 60904, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 36 38 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 21844, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 38 40 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 10947, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 40 42 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 169657, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 42 44 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 169657, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 44 46 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 308914, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 46 48 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 313666, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 48 50 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 169947, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 50 52 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 317846, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 52 54 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 313954, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 54 56 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 169539, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 56 58 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 179779, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 58 60 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 183235, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 60 62 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 181219, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 62 64 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 309238, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 64 66 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 179235, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 66 68 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 59512, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 68 70 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 59512, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 70 72 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 21844, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 72 74 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 21844, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+shard 6 1 74 75 {'iso': 1, 'typed': 1, 'bags': 75, 'shortBase': 0, 'route': 25, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 2 {'iso': 1, 'typed': 1, 'bags': 15, 'shortBase': 0, 'route': 278825, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 3 {'iso': 1, 'typed': 1, 'bags': 33, 'shortBase': 0, 'route': 153986, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 4 {'iso': 1, 'typed': 1, 'bags': 25, 'shortBase': 0, 'route': 36457, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 5 {'iso': 1, 'typed': 1, 'bags': 15, 'shortBase': 0, 'route': 48947, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 6 {'iso': 1, 'typed': 1, 'bags': 5, 'shortBase': 0, 'route': 1649, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 7 {'iso': 1, 'typed': 1, 'bags': 5, 'shortBase': 0, 'route': 6899, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 8 {'iso': 1, 'typed': 1, 'bags': 5, 'shortBase': 0, 'route': 6899, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 9 {'iso': 2, 'typed': 2, 'bags': 29, 'shortBase': 0, 'route': 8382, 'ordinary': 3600, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 10 {'iso': 2, 'typed': 2, 'bags': 10, 'shortBase': 0, 'route': 320, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 11 {'iso': 2, 'typed': 2, 'bags': 10, 'shortBase': 0, 'route': 1641, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 12 {'iso': 2, 'typed': 2, 'bags': 2, 'shortBase': 0, 'route': 438, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 13 {'iso': 2, 'typed': 2, 'bags': 2, 'shortBase': 0, 'route': 438, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 14 {'iso': 3, 'typed': 3, 'bags': 14, 'shortBase': 0, 'route': 69, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 15 {'iso': 3, 'typed': 3, 'bags': 3, 'shortBase': 0, 'route': 14, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 16 {'iso': 2, 'typed': 2, 'bags': 2, 'shortBase': 0, 'route': 28, 'ordinary': 88, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 17 {'iso': 1, 'typed': 1, 'bags': 13, 'shortBase': 0, 'route': 181258, 'ordinary': 26496, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 18 {'iso': 1, 'typed': 1, 'bags': 13, 'shortBase': 0, 'route': 84982, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 19 {'iso': 1, 'typed': 1, 'bags': 5, 'shortBase': 0, 'route': 37220, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 20 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 1444, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 21 {'iso': 1, 'typed': 1, 'bags': 2, 'shortBase': 0, 'route': 11234, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 22 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 11401, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 23 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 11401, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 24 {'iso': 1, 'typed': 1, 'bags': 0, 'shortBase': 0, 'route': 0, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 25 {'iso': 1, 'typed': 1, 'bags': 0, 'shortBase': 0, 'route': 0, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 26 {'iso': 2, 'typed': 4, 'bags': 18, 'shortBase': 0, 'route': 9660, 'ordinary': 3504, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 27 {'iso': 2, 'typed': 4, 'bags': 8, 'shortBase': 0, 'route': 1584, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 28 {'iso': 2, 'typed': 4, 'bags': 4, 'shortBase': 0, 'route': 2640, 'ordinary': 4032, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 29 {'iso': 2, 'typed': 4, 'bags': 0, 'shortBase': 0, 'route': 0, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 30 {'iso': 3, 'typed': 9, 'bags': 6, 'shortBase': 0, 'route': 423, 'ordinary': 708, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 31 {'iso': 3, 'typed': 9, 'bags': 0, 'shortBase': 0, 'route': 0, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 32 {'iso': 2, 'typed': 2, 'bags': 1, 'shortBase': 0, 'route': 1064, 'ordinary': 1356, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 33 {'iso': 2, 'typed': 2, 'bags': 1, 'shortBase': 0, 'route': 97, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+whole 6 34 {'iso': 2, 'typed': 2, 'bags': 0, 'shortBase': 0, 'route': 0, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+[5, 16, 4, 0]: all 35 signatures excluded; 71 disjoint exact shards
