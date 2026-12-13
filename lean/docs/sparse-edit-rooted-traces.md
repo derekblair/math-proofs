@@ -40,7 +40,7 @@ The arrows from the sparse arithmetic and search arguments meet in [Headline](..
 | [Modal](../MathProofs/SparseEditRootedTraces/Modal.lean), [Locality](../MathProofs/SparseEditRootedTraces/Locality.lean) | Majority cancellation and a bound on the observable shortlist using balls in the observed graph alone |
 | [Balls](../MathProofs/SparseEditRootedTraces/Balls.lean), [Detours](../MathProofs/SparseEditRootedTraces/Detours.lean), [Cycles](../MathProofs/SparseEditRootedTraces/Cycles.lean) | Pruning reversals, meeting of half balls, a recovered hitting set and equivalence to simple path closures |
 | [Witness](../MathProofs/SparseEditRootedTraces/Witness.lean), [Independent](../MathProofs/SparseEditRootedTraces/Independent.lean) | Anchored and recursive searches, their sizes and inclusion of the true insertion set |
-| [Tables](../MathProofs/SparseEditRootedTraces/Tables.lean), [Schedule](../MathProofs/SparseEditRootedTraces/Schedule.lean) | Actual table domains, agreement with walk powers and bounds for the two tables, slots, scans and queries |
+| [Tables](../MathProofs/SparseEditRootedTraces/Tables.lean), [Schedule](../MathProofs/SparseEditRootedTraces/Schedule.lean), [Lookups](../MathProofs/SparseEditRootedTraces/Lookups.lean) | Actual table domains, agreement with walk powers and bounds for the two tables, slots, scans and queries |
 | [Words](../MathProofs/SparseEditRootedTraces/Words.lean), [Screen](../MathProofs/SparseEditRootedTraces/Screen.lean), [Complexity](../MathProofs/SparseEditRootedTraces/Complexity.lean) | Signed magnitudes, visit counts, bit charges and a discrete proof that logarithmic powers are dominated by $n$ |
 
 ## Interpreting time
