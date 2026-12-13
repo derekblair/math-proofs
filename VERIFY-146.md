@@ -1,6 +1,6 @@
 # Verification of PR #146 · Strict balance inside designated antichains
 
-**Lean verification complete. Manuscript update pending.** Lean proves the full finite-poset statement below at the repository pin. The fresh scoped build, kernel replay and declaration audit succeeded. The two independent paper builds produced the same PDF.
+**PASS for the designated-antichain headline.** Lean proves the full finite-poset statement below at the repository pin. The fresh scoped build, kernel replay and declaration audit succeeded. The two independent paper builds produced the same PDF.
 
 [Draft PR](https://github.com/derekblair/math-proofs/pull/146) · [Preprint](preprints/designated-antichain-balance/paper.pdf) · [Proof map](lean/docs/designated-antichain-balance.md) · [Lean umbrella](lean/MathProofs/DesignatedAntichainBalance.lean) · [Original dossier](research/reports/2026-11-29-designated-antichain-balance/)
 
@@ -505,7 +505,34 @@ replaying MathProofs.DesignatedAntichainBalance
 
 ### Paper
 
-The revised manuscript has passed two identical pdfLaTeX builds. A layout revision and its matching PDF and hashes will follow in the final receipt.
+Two independent directories each received only the [TeX source](preprints/designated-antichain-balance/paper.tex). Both used the installed `alexgshaw/overfull-hbox:20251031` image (ID `sha256:67fe0ccc0ff2305d6fcb3652977d377b901bb7bd96904b6765835935574992e1`), without pulling, network access or shell escape. The following equivalent recipe uses a new scratch directory for each run.
+
+```bash
+# From the repository root, in the shared build slot
+df -h / "$WORKSHOP"
+root=$(mktemp -d "$WORKSHOP/pdf.XXXXXX")
+for run in a b; do
+  mkdir "$root/$run"
+  cp preprints/designated-antichain-balance/paper.tex "$root/$run/"
+  docker run --pull=never --rm --network=none --cap-drop=ALL \
+    -v "$(realpath "$root/$run"):/work" -w /work -e SOURCE_DATE_EPOCH=1797120000 \
+    alexgshaw/overfull-hbox:20251031 sh -ec \
+    'for pass in 1 2; do pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex >pass$pass.txt; done'
+done
+cmp "$root/a/paper.pdf" "$root/b/paper.pdf"
+cmp "$root/a/paper.pdf" preprints/designated-antichain-balance/paper.pdf
+sha256sum preprints/designated-antichain-balance/paper.{tex,pdf}
+pdfinfo "$root/a/paper.pdf"
+pdffonts "$root/a/paper.pdf"
+pdftoppm -scale-to 720 -png "$root/a/paper.pdf" "$root/page"
+```
+
+All four pdfLaTeX passes, both comparisons and the metadata and rendering commands exited 0. 12 pages were inspected. Each final log reported 11 underfull horizontal boxes from loose line spacing, with no overfull boxes, missing references or LaTeX warnings. All 23 fonts were embedded Type 1 fonts. The 100 distinct family identifiers typeset with `\lean` resolve in the fresh declaration list. The other references are `PosetSharedMiddle.prob` and the three standard axioms.
+
+| File | SHA-256 |
+|---|---|
+| `paper.tex` | `6429caea8efaab3652340e0428a7a60eb43dd9bf5f54ba623242be5895875873` |
+| `paper.pdf` | `f18cdaa3a3b08a877c7a63d858555f3a55109b295bd0d5c717246635336ccdb3` |
 
 ## Limits of the result
 
