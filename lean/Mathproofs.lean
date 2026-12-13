@@ -89,5 +89,8 @@ import MathProofs.FranklHeightSixRestrictions
 -- theorems, unilateral cap-two pin bounds, private-cohort 8/45, and split-six balance
 import MathProofs.DesignatedAntichainBalance
 
+-- Exact jump support and succinct chain-substitution witnesses (PR #150)
+import MathProofs.CompressedJump.Elementary
+
 -- A 2k-edge matching in a strong clique forces a 2k-cycle for k ≥ 3 (CCKP 4.3, PR #153).
 import MathProofs.StrongCliqueMatching
