@@ -56,7 +56,7 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   of eccentricity four at order `41` forces a `C₄` or a `C₈` (`SingleHub41.false_of_41`).
   `SingleHubHex41` excludes a far `C₆` via 5 hub-independent merged-tree certificates (33,206
   nodes, 10 cut pieces, covering all 360 placement-and-degree rows across both fold orbits via
-  `Completion.check_nonhub_set`); `SingleHub41H` excludes two horizontal edges and one fold via 49
+  `Completion.check_ex_of_nil` / `check_one_of_nil`); `SingleHub41H` excludes two horizontal edges and one fold via 49
   orbit representatives (5,974 nodes, no cut pieces). Together with `SingleHub42`–`SingleHub44`
   and `SingleHubFar`, this proves `SingleHubGap` unconditionally (`singleHubGap`).
 * `DiameterFour.TreeChart`, `DiameterFour.MergedChart`: shared parameterized full-tree and

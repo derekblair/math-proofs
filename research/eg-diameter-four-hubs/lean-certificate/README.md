@@ -9,7 +9,7 @@ This tool produces the kernel-checked certificates used in Lean for ten cases:
 - `SingleHub42F.two_horiz_of_42`, replacing the one-horizontal-edge, two-fold enumeration `single-hub/42.cpp 1` at order 42;
 - `SingleHub42H.false_of_two_horiz_tight`, replacing the two-horizontal-edge, zero-fold enumeration `single-hub/42.cpp 2` at order 42 (together with the two preceding modules, this completes `SingleHub42.false_of_42`);
 - `SingleHubHex41.false_of_41`, replacing the far-C6 enumeration at order 41;
-- `SingleHub41H.false_of_41`, replacing the two-horizontal-edge, one-fold enumeration at order 41 (together with `SingleHubHex41` and `SingleHubRim`, this completes `SingleHub41.false_of_41` and `SingleHubGap`);
+- `SingleHub41H.false_of_two_horiz_fold`, replacing the two-horizontal-edge, one-fold enumeration at order 41 (together with `SingleHubHex41` and `SingleHubRim`, this completes `SingleHub41.false_of_41` and `SingleHubGap`);
 - `MixedHub45.false_of_45`, replacing the order-45 enumeration `mixed-hubs/n45.cpp`.
 
 **Nothing in this folder is trusted.** `certgen.cpp` is an untrusted oracle. Lean re-checks every certificate:
@@ -70,7 +70,7 @@ With `SHARE_DEGREES=1`, rows at one hub label are emitted together. When identic
 
 ### Universal hub-free certificates (`U-S41Hex`, `U-S41H`, `U-T42`, `U-M45`)
 
-For `SingleHub41`, `TwoDegreeFour42` and `MixedHub45`, `certgen.cpp` searches directly with `ex = []` (no hub degree targets assumed) while forbidding `sat`/`deg` references to any vertex in a set `S` of possible hub positions (`Completion.check_nonhub_set`). A single hub-free certificate then refutes every hub placement inside `S` and every hub degree simultaneously, avoiding per-row blowup:
+For `SingleHub41`, `TwoDegreeFour42` and `MixedHub45`, `certgen.cpp` searches directly with `ex = []` (no hub degree targets assumed) while forbidding `sat`/`deg` references to any vertex in a set `S` of possible hub positions (`Completion.check_ex_of_nil`, `check_one_of_nil`, `check_two_of_nil`, `check_add_second`). A single hub-free certificate then refutes every hub placement inside `S` and every hub degree simultaneously, avoiding per-row blowup:
 
 - **`U-S41Hex`** (`SingleHubHex41`, 5 generated modules): excludes a far `C₆` at order 41 across both fold orbits (`(11, 12)` and `(17, 19)`), covering all 360 placement-and-degree rows in **5 certificates** and **33,206 nodes** (10 cut pieces: fold `(11, 12)` bulk `58` + hub `22` `189`; fold `(17, 19)` bulk `106` + hub `21` `14,552` [3 cut pieces] + hub `34` `18,301` [7 cut pieces]). This overcomes the 615k-node single-row blowup measured by the legacy `S41-17-19` probe below.
 - **`U-S41H`** (`SingleHub41H`, 3 generated modules): covers all **49** feasible two-horizontal-edge, one-fold orbits at order 41 in **5,974 nodes** (0 cut pieces), refuting every C-rim hub position and every even degree `D ∈ {4, 6, …, 20}` simultaneously.

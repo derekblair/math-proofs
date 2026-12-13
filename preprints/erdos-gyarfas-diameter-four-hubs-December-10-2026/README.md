@@ -73,7 +73,7 @@ The scope document is
     nodes before degree sharing).
 - **Order 41 in S — `SingleHubGap` proved unconditionally** (`SingleHub41.false_of_41`,
   `card_le_40_of_single_hub`, `singleHubGap`). Using hub-independent universal certificates
-  (`Completion.check_nonhub_set`), `SingleHubHex41` excludes a far C6 across both fold orbits in
+  (`Completion.check_ex_of_nil`, `Completion.check_one_of_nil`), `SingleHubHex41` excludes a far C6 across both fold orbits in
   5 certificates (33,206 nodes, 10 cut pieces, covering all 360 rows), and `SingleHub41H` refutes
   all 49 feasible two-edge, one-fold orbits (5,974 nodes, no cut pieces). Thus every gap order
   41–46 of S is now proved in Lean (`singleHub_four_or_eight_of_gt_40`).

@@ -19,7 +19,7 @@
 - `SingleHub42F`: one edge inside layer three and two folds (`horiz₃ = 2, b₄ = 2`) yield 86 feasible charts and 3,648 kernel-checked rows, leaving only `horiz₃ = 4, b₄ = 0` (`SingleHub42F.two_horiz_of_42`);
 - `SingleHub42H`: two edges inside layer three and no folds normalize under the 1,024 rooted-tree automorphisms preserving branch `C` (`SingleHub42H.Normalize`) to 29 orbit representatives with 1,400 kernel-checked rows (each of the 175 hub positions shares one hub-independent certificate across all eight odd degrees via `Completion.check_hub_degree`).
 
-**[PROVED]** Order 41 with a single hub of eccentricity four, completing **all** gap orders `41`–`46` of Claim S unconditionally. `SingleHub41.false_of_41` is in [DiameterFour/SingleHub41.lean](../MathProofs/ErdosGyarfas/DiameterFour/SingleHub41.lean); [DiameterFour/Residual.lean](../MathProofs/ErdosGyarfas/DiameterFour/Residual.lean) derives `card_le_40_of_single_hub`, `singleHub_four_or_eight_of_gt_40`, `singleHubResidualGap41`, `singleHubResidualGap`, and `singleHubGap`. The proof uses hub-independent universal certificates (`Completion.check_nonhub_set`):
+**[PROVED]** Order 41 with a single hub of eccentricity four, completing **all** gap orders `41`–`46` of Claim S unconditionally. `SingleHub41.false_of_41` is in [DiameterFour/SingleHub41.lean](../MathProofs/ErdosGyarfas/DiameterFour/SingleHub41.lean); [DiameterFour/Residual.lean](../MathProofs/ErdosGyarfas/DiameterFour/Residual.lean) derives `card_le_40_of_single_hub`, `singleHub_four_or_eight_of_gt_40`, `singleHubResidualGap41`, `singleHubResidualGap`, and `singleHubGap`. The proof uses hub-independent universal certificates (`Completion.check_ex_of_nil`, `Completion.check_one_of_nil`):
 - `SingleHubHex41`: excludes a far `C₆` at order 41 via two fold orbits `(11, 12)` and `(17, 19)` in 5 certificates (33,206 nodes, 10 cut pieces, covering all 360 placement-and-degree rows);
 - `SingleHub41H`: with no far `C₆`, every far root is tight with `horiz₃ = 4` and `b₄ = 1`, which normalizes to 49 feasible orbits refuted by 49 universal certificates (5,974 nodes, no cut pieces).
 
@@ -134,9 +134,9 @@ Graphs are finite simple graphs (`SimpleGraph V` with `Fintype V`). The order is
 | `singleHubResidualGap_of_41` | `SingleHubResidualGap41 → SingleHubResidualGap42`. |
 | `singleHubTheorem_of_small_residual41` | `SingleHubSmall → SingleHubResidualGap41 → SingleHubTheorem`. |
 | `singleHubTheorem_of_residual41` | `DucoffeDumitruOrder40 → SingleHubResidualGap41 → SingleHubTheorem`. |
-| `Completion.check_nonhub_set` | A certificate that mentions no vertex in a set `S` (and checked with `ex = []`) refutes every completion whose hub(s) lie inside `S`, regardless of their degrees. |
+| `Completion.check_ex_of_nil`, `check_one_of_nil`, `check_two_of_nil`, `check_add_second` | A certificate checked with `ex = []` (or a single hub) that never mentions the hub label(s) in any `sat` or `deg` node refutes every completion with those hubs at arbitrary degrees. |
 | `SingleHubHex41.false_of_41` | Under claim S's hypotheses with a far hub at order 41, no `C₄` and no `C₈`, no far vertex lies on a `C₆`. |
-| `SingleHub41H.false_of_41` | Under the same hypotheses at order 41 with no far `C₆`, contradiction (49 universal orbit certificates). |
+| `SingleHub41H.false_of_two_horiz_fold` | Under the same hypotheses at order 41 with a tight far root, `horiz₃ = 4` and `b₄ = 1` gives a contradiction (49 universal orbit certificates). |
 | `SingleHub41.false_of_41` | Under claim S's hypotheses with a far hub, no `C₄` and no `C₈`, the order is not 41. |
 | `card_le_40_of_single_hub`, `singleHub_four_or_eight_of_gt_40` | Under claim S's hypotheses, no `C₄` and no `C₈` forces `n ≤ 40`; equivalently `n > 40` forces a `C₄` or `C₈`. |
 | `singleHubResidualGap41`, `singleHubResidualGap`, `singleHubGap` | Complete unconditional proofs of `SingleHubResidualGap41`, `SingleHubResidualGap`, and `SingleHubGap`. |
@@ -180,7 +180,7 @@ All modules are in `lean/MathProofs/ErdosGyarfas/DiameterFour/`. The default tar
 | `SingleHub42H` | Order 42, two edges inside layer three and no folds (`SingleHub42H.false_of_two_horiz_tight`): `Chart`, `Charts`, `Normalize` (1,024-element automorphism group reducing to 29 orbits), `Labelling`, `Certificates`, and 71 generated modules covering 1,400 rows. |
 | `SingleHub42` | `SingleHub42.false_of_42`, combining `SingleHubHex42`, `SingleHubRim`, `SingleHub42F` and `SingleHub42H`. |
 | `SingleHubHex41` | Order 41, far `C₆` (`SingleHubHex41.false_of_41`): `Chart`, `Labelling`, and 5 generated certificate modules (`Certs11_12`, `Certs17_19_Bulk`, `Certs17_19_P21`, `Certs17_19_P34`, `Certs`; 33,206 nodes, 10 cut pieces). |
-| `SingleHub41H` | Order 41, no far `C₆` (`SingleHub41H.false_of_41`): `Chart`, `Labelling`, `Normalize`, and 3 generated certificate modules (`Certs00`, `Certs01`, `Certificates`; 49 orbits, 5,974 nodes). |
+| `SingleHub41H` | Order 41, no far `C₆` (`SingleHub41H.false_of_two_horiz_fold`): `Chart`, `Labelling`, `Normalize`, and 3 generated certificate modules (`Certs00`, `Certs01`, `Certificates`; 49 orbits, 5,974 nodes). |
 | `SingleHub41` | `SingleHub41.false_of_41`, combining `SingleHubHex41`, `SingleHubRim`, and `SingleHub41H`. |
 | `TreeChart`, `MergedChart` | Generic parameterized full-tree and merged-tree chart builders, labellings, and hub-free refutation transfers for arbitrary layer-three hub excesses, horizontal edges, and folds. |
 | `TwoDegreeFour42` | `TwoDegreeFour42.false_of_42`: `Basic`, `CaseT0`, `CaseNot0Mixed`, `CaseNot0Tree`, and 7 generated modules (`Normalize`, `CertsT0`, `CertsMixed`, `CertsT1_00`, `CertsT1_01`, `CertsT1`, `CertsT2`; 294 orbits/charts, 38,463 nodes, 1 cut piece). |

@@ -1412,10 +1412,11 @@ Theorem~\ref{thm:s42full}.
 To avoid per-row certificate blowup at order~$41$ (where the legacy search
 produced $>6\times 10^5$ nodes for a single row of a far $C_6$), we extend
 \lean{Completion} with universal hub-free refutation
-(\lean{Completion.check\_nonhub\_set}): a certificate checked with
-\lean{ex = []} that never mentions any label in a set $S$ in a \lean{sat} or
-\lean{deg} node simultaneously refutes every completion whose hub(s) lie in
-$S$, regardless of their degrees.
+(\lean{Completion.check\_ex\_of\_nil}, \lean{Completion.check\_one\_of\_nil},
+\lean{Completion.check\_two\_of\_nil}, \lean{Completion.check\_add\_second}): a
+certificate checked with \lean{ex = []} (or a single hub) that never mentions
+any label in a set $S$ in a \lean{sat} or \lean{deg} node simultaneously refutes
+every completion whose hub(s) lie in $S$, regardless of their degrees.
 
 \begin{theorem}[\lean{SingleHub41.false\_of\_41}]\label{thm:s41}
 Under the hypotheses of~S, suppose that some vertex is at distance four from
