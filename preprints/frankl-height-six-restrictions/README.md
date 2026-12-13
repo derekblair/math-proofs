@@ -70,16 +70,14 @@ were audited as text only and never executed.
 
 ## Files and PDF status
 
-- `paper.tex` — **updated tranche-2 pure-ASCII LaTeX manuscript** claiming strictly what
-  all 18 Lean files prove (100% of `\lean{...}` declarations verified against fresh
-  Lean 4.35.0 `.olean` constant dumps). This file governs.
-- `paper.pdf` — **historical tranche-1 PDF** (**10 pages**, 423,920 bytes, SHA-256
-  `4c3f69748a3dc41c4fe6cfc1bcfa477dea46c774a0a4847d49a8256386d5d44a`), built on the
-  coordinator desk from pre-extension tranche-1 `paper.tex` (SHA-256
-  `512ed40ce5fbc09be3915251f836e4b5c55200caa7c3327d594ca471fee36af4`). **PDF rebuild
-  pending on a TeX-equipped host** (`dominic` has no LaTeX installation) to reflect the
-  tranche-2 `paper.tex` additions (high-mass bridge `t <= 19n`, kernel-verified projected
-  quartic/cubic certificates, and unconditional `n < 23,000` cutoff). Rebuild with:
+- `paper.tex` — pure-ASCII LaTeX manuscript (708 lines, 41,344 bytes, SHA-256
+  `2a4627c3b3fcaef5067def8317c76099299e1a2bbeb4245bc07b5be93df50f87`) claiming strictly
+  what all 18 Lean files prove (150/150 unique `\lean{...}` declarations verified against
+  fresh Lean 4.35.0 `.olean` constant dumps).
+- `paper.pdf` — compiled Tranche-2 PDF (**11 pages**, 406,281 bytes, SHA-256
+  `369db1ea62ebd003f90e8777ed6565dda174434408c5524c984b4b4c8e41c62a`) matching `paper.tex`
+  (`2a4627c3b3fcaef5067def8317c76099299e1a2bbeb4245bc07b5be93df50f87`). Rebuild on any
+  LaTeX or Tectonic host with:
   ```sh
   pdflatex -interaction=nonstopmode paper.tex && pdflatex -interaction=nonstopmode paper.tex
   ```
