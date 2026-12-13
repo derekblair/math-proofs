@@ -1,6 +1,6 @@
 import MathProofs.SchreierDipole.Odd
 import MathProofs.SchreierDipole.Two
-import MathProofs.SchreierDipole.Radius
+import MathProofs.SchreierDipole.Palette
 
 /-! Precise remaining cases of the finite-index theorem. The
 equivalence below leaves the restricted assertion open. -/
@@ -15,13 +15,13 @@ def Headline : Prop :=
     [Finite (Coset H)] (x y : G), Subgroup.closure ({x,y} : Set G) = ⊤ →
       Proper H x y → Dyadic (Edge H x y)
 
-/-- There are eighteen possible nonzero displacements up to sign.
+/-- Five marked relations suffice after permuting the matchings.
 Only odd, nontrivial derived actions without a smaller arm contraction are needed. -/
 def Residual : Prop :=
   ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
     (H : Subgroup G) (x y : G), Subgroup.closure ({x,y} : Set G) = ⊤ →
       Proper H x y → ¬2 ∣ Nat.card (commutator G) → ¬commutator G ≤ H → ¬Contractible H x y →
-      (∃ d : Site, d ≠ 0 ∧ Flat.radius d ≤ 3 ∧ d ∈ periods H x y) → Dyadic (Edge H x y)
+      Palette.Normalized H x y → Dyadic (Edge H x y)
 
 theorem odd_case (rest : Residual.{u}) (n : ℕ) :
     ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
@@ -33,19 +33,19 @@ theorem odd_case (rest : Residual.{u}) (n : ℕ) :
     intro G _ _ _ H x y size gen proper odd
     by_cases ab : commutator G ≤ H
     · exact abelian_case H x y ab proper
-    by_cases hc : Contractible H x y
-    · obtain ⟨K,a,b,k,hk,hg,lt,⟨p⟩⟩ := hc
+    have descend (s t : G) (hc : Contractible H s t) : Dyadic (Edge H s t) := by
+      obtain ⟨K,a,b,k,hk,hg,lt,⟨p⟩⟩ := hc
       rw [size] at lt
       have := subgroup_meta K
-      apply compress _ a b (fun _ _ => edge_symm H x y) hk p
+      apply compress _ a b (fun _ _ => edge_symm H s t) hk p
       exact fun hp => ih _ lt K _ a b rfl hg hp (subgroup_odd K odd)
     by_cases h : Flat.free (periods H x y) 3
-    · exact (Radius.dichotomy H x y h).resolve_right hc
-    apply rest G H x y gen proper odd ab hc
-    unfold Flat.free at h
-    push Not at h
-    obtain ⟨d, hd, hm, hn⟩ := h
-    exact ⟨d, hn, hm, hd⟩
+    · exact (Radius.dichotomy H x y h).elim id (descend x y)
+    apply Palette.reduce gen proper h
+    intro s t hg hp form
+    by_cases hc : Contractible H s t
+    · exact descend s t hc
+    exact rest G H s t hg hp odd ab hc form
 
 /-- In the finite case first project through the 2-primary derived subgroup,
 then divide it out. A projected parallel pair is handled by the lift itself. -/

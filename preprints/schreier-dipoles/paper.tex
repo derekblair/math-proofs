@@ -77,7 +77,9 @@ holds when $A$ itself is a $2$-group.
 
 \head{Theorem 3}
 The question is equivalent to its restriction to finite $G$ with
-$|A|$ odd, $A\not\le H$, and a nonzero relation of radius at most three.
+$|A|$ odd, $A\not\le H$, and at least one of the relations
+$\bar y=1$, $\bar y^2=1$, $\bar y^3=1$,
+$\bar y=\bar x^2$ or $\bar y=\bar x^3$.
 We may further restrict to graphs without a contraction as defined
 in Section 6. Stabilizers need not be normal.
 \finish{headline\_iff\enspace (in namespace SchreierDipole)}
@@ -417,7 +419,17 @@ Their left endpoints after four steps have common code $(4,0)$.
 The three interior left codes are $(5,0),(3,1),(0,1)$ respectively.
 The six interior right codes are $(0,0),(5,0)$, then $(1,0),(4,1)$,
 then $(0,1),(4,0)$. This proves the required contraction directly.
-\finish{Radius.transfer\quad Radius.classify\quad Radius.dichotomy}
+
+\head{Five forms}
+Exchanging $x,y$ and changing the identity as above generate all
+six label permutations. They preserve properness and generation.
+On relations they act by swapping the two coordinates or by
+$(i,j)\mapsto(-i-j,j)$. Thus they permute the three numbers
+$i,j,-i-j$. Up to sign, a nonzero triple of sum zero and radius
+at most three is a permutation of $(0,d,-d)$ for $1\le d\le3$,
+$(-2,1,1)$ or $(-3,1,2)$. These give the five relations in
+Theorem 3.
+\finish{Radius.classify\quad Radius.dichotomy\quad Palette.reduce}
 
 \section{08}{Reduction and scope}
 \noindent
@@ -456,14 +468,16 @@ For the odd case argue by strong induction on the shore size. A
 contraction reduces the problem by Section 6, since $K'\le G'$ is
 abelian of odd order. Without a contraction, Section 7 gives a
 cycle unless there is a nonzero relation of radius at most three.
-The restricted assertion covers precisely this last case.
+In that case permute the labels as in Section 7. Apply descent if
+the resulting marking admits a contraction, and the restricted
+assertion otherwise.
 Lift the resulting cycle using Section 5. This proves the nontrivial
 direction of Theorem 3. The converse is restriction.
 
 \head{Verification boundary}
 The formal equivalence leaves open the finite odd-derived case with
-a marked relation of radius one to three, nontrivial derived action
-and no contraction. The separate
+one of five marked relations, nontrivial derived action and no
+contraction. The separate
 affine and enumeration arguments in the research dossier would need
 to be connected to the coset graph and proved exhaustive to complete
 that route. No conclusion about all cubic bipartite graphs follows.
