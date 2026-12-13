@@ -2,8 +2,7 @@
 
 [`paper.tex`](paper.tex) records pull request #138 at the scope at which it is established
 (the updated `paper.tex` governs tranche 9 — the **unconditional** Lean proof of `Headline`;
-[`paper.pdf`](paper.pdf) is the historical 36-page tranche-7 PDF pending regeneration on a machine
-with Tectonic/LaTeX). The verification receipt is [`VERIFY-138.md`](../../VERIFY-138.md) at the
+[`paper.pdf`](paper.pdf) is the 40-page tranche-9 PDF built from it). The verification receipt is [`VERIFY-138.md`](../../VERIFY-138.md) at the
 repository root.
 
 ## Result
@@ -90,11 +89,11 @@ The paper makes no claim of a solution of the height-six case and no claim of pr
 
 ## Build
 
-The historical 36-page tranche-7 PDF (`paper.pdf`, sha256
-`9ae125fd3dfa9b66bc88554cd3f052c27c2153c2e8026dc9d26ced13384bd442`) was built offline with
-Tectonic 0.17.0 and its cached bundle. `paper.tex` has since been updated for tranche 9
-(unconditional `FranklHeightSix.headline : Headline`, 62 Lean files, 30,223 lines, commit
-`ef635da14`); `paper.pdf` awaits regeneration on a machine with Tectonic or LaTeX installed:
+`paper.pdf` (40 pages, sha256
+`a31fbb01990e69bebd20d8d5c5d22958c7f44ebf1662ba6cf0c44197df3dcde8`) was built from the
+tranche-9 `paper.tex` (unconditional `FranklHeightSix.headline : Headline`, 62 Lean files,
+30,223 lines, commit `ef635da14`) with pdflatex (TinyTeX), two passes, no undefined
+references. It can also be rebuilt offline with Tectonic:
 
 ```sh
 SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --keep-logs --outdir <dir> paper.tex
