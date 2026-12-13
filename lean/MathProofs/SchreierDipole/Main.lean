@@ -1,6 +1,7 @@
 import MathProofs.SchreierDipole.Odd
 import MathProofs.SchreierDipole.Two
 import MathProofs.SchreierDipole.Cases
+import MathProofs.SchreierDipole.Band
 
 /-! Precise remaining cases of the finite-index theorem. The
 equivalence below leaves the restricted assertion open. -/
@@ -15,13 +16,13 @@ def Headline : Prop :=
     [Finite (Coset H)] (x y : G), Subgroup.closure ({x,y} : Set G) = ⊤ →
       Proper H x y → Dyadic (Edge H x y)
 
-/-- Five long strips and seven small markings suffice.
+/-- Three long strips and seven small markings suffice.
 Only odd, nontrivial derived actions without a smaller arm contraction are needed. -/
 def Residual : Prop :=
   ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
     (H : Subgroup G) (x y : G), Subgroup.closure ({x,y} : Set G) = ⊤ →
       Proper H x y → ¬2 ∣ Nat.card (commutator G) → ¬commutator G ≤ H → ¬Contractible H x y →
-      Strip.Long (periods H x y) ∨ Strip.Small (periods H x y) → Dyadic (Edge H x y)
+      Strip.Remaining (periods H x y) ∨ Strip.Small (periods H x y) → Dyadic (Edge H x y)
 
 theorem odd_case (rest : Residual.{u}) (n : ℕ) :
     ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
@@ -40,14 +41,18 @@ theorem odd_case (rest : Residual.{u}) (n : ℕ) :
       apply compress _ a b (fun _ _ => edge_symm H s t) hk p
       exact fun hp => ih _ lt K _ a b rfl hg hp (subgroup_odd K odd)
     by_cases h : Flat.free (periods H x y) 3
-    · exact (Radius.dichotomy H x y h).elim id (descend x y)
+    · exact (Strip.free_three H x y h).dyadic
     apply Palette.reduce gen proper h
     intro s t hg hp form
     apply Strip.classify hg hp form
     intro a b ha hb split
     by_cases hc : Contractible H a b
     · exact descend a b hc
-    exact rest G H a b ha hb odd ab hc (split.resolve_left hc)
+    rcases split.resolve_left hc with long | sm
+    · rcases Strip.narrow H a b long with done | more
+      · exact done.dyadic
+      · exact rest G H a b ha hb odd ab hc (.inl more)
+    · exact rest G H a b ha hb odd ab hc (.inr sm)
 
 /-- In the finite case first project through the 2-primary derived subgroup,
 then divide it out. A projected parallel pair is handled by the lift itself. -/

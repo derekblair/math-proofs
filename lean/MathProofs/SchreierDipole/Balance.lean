@@ -55,7 +55,7 @@ private theorem sum_face (f : Site → F) (l : List Site) :
   | cons p l ih => simp only [List.map_cons, List.sum_cons, ih]; abel
 
 theorem eval_expand {S : Type*} {E : Vertex S → Vertex S → Prop}
-    (g : Grid S F E) (r : SumRow) : r.expand.eval g.lamp = r.eval g.face := by
+    {safe : Site → Prop} (g : Grid S F E safe) (r : SumRow) : r.expand.eval g.lamp = r.eval g.face := by
   unfold Grid.face
   simp only [eval, expand, List.map_append, List.sum_append,
     List.map_map, Function.comp_def, sum_face]

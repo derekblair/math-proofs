@@ -32,19 +32,19 @@ def finish (s : State) : List ℕ → State
   | c :: w => (s.step c).finish w
 
 /-- Candidate rows are compared up to sign by exact cancellation. -/
-def separated (rows : List SumRow) (s t : State) : Bool :=
+def separated (safe : Site → Prop) [DecidablePred safe] (rows : List SumRow) (s t : State) : Bool :=
   (s.right != t.right) ||
-  (decide (Near (s.site - t.site)) &&
+  (decide (safe (s.site - t.site)) &&
     (s.site != t.site || rows.any fun r =>
       let d := s.flow.plus t.flow.minus
       d.matchesRow r.expand || d.matchesRow r.expand.minus))
 
-def pairs (rows : List SumRow) : List State → Bool
+def pairs (safe : Site → Prop) [DecidablePred safe] (rows : List SumRow) : List State → Bool
   | [] => true
-  | s :: l => l.all (separated rows s) && pairs rows l
+  | s :: l => l.all (separated safe rows s) && pairs safe rows l
 
 variable {S F : Type*} [AddCommGroup F] {E : Vertex S → Vertex S → Prop}
-    (g : Grid S F E)
+    {safe : Site → Prop} (g : Grid S F E safe)
 
 def read (s : State) : Vertex S := (s.right, g.sheet s.site (s.flow.eval g.lamp))
 
@@ -76,11 +76,11 @@ theorem walk (s : State) (w : List ℕ) :
 @[simp] theorem length_trace (s : State) (w : List ℕ) : (s.trace w).length = w.length := by
   induction w generalizing s <;> simp [trace, *]
 
-variable {rows : List SumRow}
+variable [DecidablePred safe] {rows : List SumRow}
     (hr : ∀ r ∈ rows, r.eval g.face ≠ 0)
 
 include hr in
-theorem separated_ne {s t : State} (h : separated rows s t) : s.read g ≠ t.read g := by
+theorem separated_ne {s t : State} (h : separated safe rows s t) : s.read g ≠ t.read g := by
   intro he
   obtain ⟨hb, hs⟩ := Prod.mk.inj he
   simp only [separated, hb, bne_self_eq_false, Bool.false_or, Bool.and_eq_true,
@@ -97,7 +97,7 @@ theorem separated_ne {s t : State} (h : separated rows s t) : s.read g ≠ t.rea
     simpa [hf, SumRow.eval_expand] using ha'.symm
 
 include hr in
-theorem nodup {l : List State} (h : pairs rows l) : (l.map (read g)).Nodup := by
+theorem nodup {l : List State} (h : pairs safe rows l) : (l.map (read g)).Nodup := by
   induction l with
   | nil => exact List.nodup_nil
   | cons s l ih =>
@@ -114,15 +114,17 @@ structure Tape where
   close : SumRow
   rows : List SumRow
 
-def Tape.valid (t : Tape) (n : ℕ) : Bool :=
+def Tape.validOn (t : Tape) (safe : Site → Prop) [DecidablePred safe] (n : ℕ) : Bool :=
   let z := State.initial.finish t.word
   t.word.length == n && !z.right && z.site == (0, 0) &&
-    z.flow.matchesRow t.close.expand && State.pairs t.rows (State.initial.trace t.word)
+    z.flow.matchesRow t.close.expand && State.pairs safe t.rows (State.initial.trace t.word)
+
+def Tape.valid (t : Tape) (n : ℕ) := t.validOn Near n
 
 theorem Tape.sound {S F : Type*} [AddCommGroup F] {E : Vertex S → Vertex S → Prop}
-    (g : Grid S F E) {n : ℕ} {t : Tape} (h : t.valid n)
+    {safe : Site → Prop} [DecidablePred safe] (g : Grid S F E safe) {n : ℕ} {t : Tape} (h : t.validOn safe n)
     (hc : t.close.eval g.face = 0) (hr : ∀ r ∈ t.rows, r.eval g.face ≠ 0) : Simple E n := by
-  simp only [valid, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
+  simp only [validOn, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨hl, hb⟩, hp⟩, he⟩, hd⟩ := h
   have hw := State.walk g .initial t.word
   have hf := SumRow.eval_of_match g.lamp he

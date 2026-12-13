@@ -102,8 +102,9 @@ theorem coord_surj (u : Fiber H) : ∃ a, coord H a = u :=
 @[simp] theorem sheet_coord (p : Site) (a : commutator G) :
     sheet H x y p (coord H a) = coset H ((a : G) * rep x y p) := rfl
 
-theorem separation (clear : Clear H x y) {p q : Site} {u v : Fiber H}
-    (near : Near (p - q)) (he : sheet H x y p u = sheet H x y q v) :
+theorem separation {safe : Site → Prop}
+    (clear : ∀ d, safe d → marked x y d ∈ stabilizerImage H → d = 0) {p q : Site} {u v : Fiber H}
+    (near : safe (p - q)) (he : sheet H x y p u = sheet H x y q v) :
     p = q ∧ u = v := by
   obtain ⟨a, rfl⟩ := coord_surj H u
   obtain ⟨b, rfl⟩ := coord_surj H v
@@ -122,7 +123,9 @@ theorem separation (clear : Clear H x y) {p q : Site} {u v : Fiber H}
 /-- A grid in the actual graph. The vertical correction is inserted
 on the left of the new representative, so no translate of a vanishing
 relation in the fiber has to vanish. -/
-def grid (clear : Clear H x y) : Grid (Coset H) (Fiber H) (Edge H x y) where
+def chart (safe : Site → Prop)
+    (clear : ∀ d, safe d → marked x y d ∈ stabilizerImage H → d = 0) :
+    Grid (Coset H) (Fiber H) (Edge H x y) safe where
   sheet := sheet H x y
   lamp p := coord H (correction x y p)
   separate := separation H x y clear
@@ -140,5 +143,8 @@ def grid (clear : Clear H x y) : Grid (Coset H) (Fiber H) (Edge H x y) where
       coset H ((a : G) * (rep x y p * y * (rep x y (p + (0, 1)))⁻¹) * rep x y (p + (0, 1)))
     congr 1
     group
+
+def grid (clear : Clear H x y) : Grid (Coset H) (Fiber H) (Edge H x y) :=
+  chart H x y Near clear
 
 end SchreierDipole

@@ -13,28 +13,29 @@ def Short (E : Vertex S → Vertex S → Prop) : Prop := Simple E 16 ∨ Simple 
 
 namespace Short
 
-variable (g : Grid S F E) (h : ¬ Short E)
+section
+variable {safe : Site → Prop} [DecidablePred safe] (g : Grid S F E safe) (h : ¬ Short E)
 
 include h in
-theorem block16 {t : Tape} (ht : t.valid 16) :
+theorem block16 {t : Tape} (ht : t.validOn safe 16) :
     t.close.eval g.face = 0 → ∃ r ∈ t.rows, r.eval g.face = 0 := by
   intro hc
   by_contra! hn
-  exact h (.inl (Tape.sound g ht hc hn))
+  exact h (.inl (Tape.sound (t := t) g ht hc hn))
 
 include h in
-theorem block32 {t : Tape} (ht : t.valid 32) :
+theorem block32 {t : Tape} (ht : t.validOn safe 32) :
     t.close.eval g.face = 0 → ∃ r ∈ t.rows, r.eval g.face = 0 := by
   intro hc
   by_contra! hn
-  exact h (.inr (Tape.sound g ht hc hn))
+  exact h (.inr (Tape.sound (t := t) g ht hc hn))
 
-include h
-
-theorem east : g.face (0, 0) = 0 ∨ g.face (2, 0) = 0 := by
-  have s := block16 (g.shift (2, 0)) h eastSame_valid
-  have o := block16 (g.shift (3, 0)) h eastOpp_valid
-  have b := block32 (g.shift (0, 1)) h eastBoth_valid
+include h in
+theorem east_of_valid (hs : eastSame.validOn safe 16) (ho : eastOpp.validOn safe 16)
+    (hb : eastBoth.validOn safe 32) : g.face (0, 0) = 0 ∨ g.face (2, 0) = 0 := by
+  have s := block16 (g.shift (2, 0)) h hs
+  have o := block16 (g.shift (3, 0)) h ho
+  have b := block32 (g.shift (0, 1)) h hb
   simp [eastSame, eastOpp, eastBoth, SumRow.eval, Grid.shift_face, sub_eq_zero] at s o b
   change g.face (2, 0) = g.face (0, 0) → g.face (0, 0) = 0 at s
   rw [← neg_add_rev, neg_eq_zero] at o
@@ -46,6 +47,14 @@ theorem east : g.face (0, 0) = 0 ∨ g.face (2, 0) = 0 := by
   · exact .inl (s e.symm)
   · exact .inl (o e)
   · exact .inr e
+
+end
+
+variable (g : Grid S F E) (h : ¬ Short E)
+include h
+
+theorem east : g.face (0, 0) = 0 ∨ g.face (2, 0) = 0 :=
+  east_of_valid g h eastSame_valid eastOpp_valid eastBoth_valid
 
 theorem north : g.face (0, 0) = 0 ∨ g.face (0, 2) = 0 := by
   have s := block16 (g.shift (0, 2)) h northSame_valid

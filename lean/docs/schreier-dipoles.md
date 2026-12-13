@@ -13,14 +13,14 @@ Import `MathProofs.SchreierDipole.Main`. The names below are in `SchreierDipole`
 [Main](../MathProofs/SchreierDipole/Main.lean) proves **`headline_iff : Headline ↔ Residual`**. The missing proposition `Residual` retains the same graph, generating pair and properness requirement, and imposes all the following conditions.
 
 * $G$ is finite, $|A|$ is odd and $A$ is not contained in $H$.
-* The period lattice $L$ of the marking satisfies `Strip.Long` or `Strip.Small`, described below. A period $(i,j)$ means $\bar y^j\bar x^i=1$ in $G/(HA)$.
+* The period lattice $L$ of the marking satisfies `Strip.Remaining` or `Strip.Small`, described below. A period $(i,j)$ means $\bar y^j\bar x^i=1$ in $G/(HA)$.
 * There is no `Contractible` witness. A witness embeds a subdivision of a smaller marked subgroup action with three paths of the same positive power-of-two length at every source, as in Section 6 of the paper. Its input consists of paths and disjointness facts.
 
 Neither side of the equivalence has an unconditional proof here.
 
 ## Remaining implications
 
-For a **long model** $(k,d,w)$, the lattice contains $(-k,d)$, contains no $(0,j)$ for $0<j<d$, and contains no $(i,j)$ for $1\le i\le w$ and $0\le j<d$. The five models are $(0,1,2)$, $(2,1,7)$, $(3,1,9)$, $(0,2,3)$ and $(0,3,4)$. These are the three cyclic strips and the bands with two or three rows.
+For a **long model** $(k,d,w)$, the lattice contains $(-k,d)$, contains no $(0,j)$ for $0<j<d$, and contains no $(i,j)$ for $1\le i\le w$ and $0\le j<d$. The three models still required are $(0,1,2)$, $(2,1,7)$ and $(0,2,3)$. These are the cyclic strips of slopes zero and two and the band with two rows. The three-row and slope-three models are proved.
 
 A **small marking** $(a,b,d)$ requires that two sites represent the same point modulo $L$ exactly when their codes agree. The code of $(i,j)$ is $((i-b\lfloor j/d\rfloor)\bmod a,j\bmod d)$. The seven possibilities are $(1,0,1)$, $(1,0,2)$, $(2,0,2)$, $(2,1,2)$, $(5,1,1)$, $(2,0,3)$ and $(7,2,1)$. They have orders 1, 2, 4, 4, 5, 6 and 7.
 
@@ -41,6 +41,7 @@ These conditions can overlap after relabelling. The split proves coverage. No le
 | Removing radius four | [Radius](../MathProofs/SchreierDipole/Radius.lean) proves `Radius.dichotomy`. Changing the identity matching gives a second local test. If both fail and radius three is clear, the lattice has basis $(6,0),(2,2)$ and one of the 27 contractions applies. |
 | Changing labels | [Palette](../MathProofs/SchreierDipole/Palette.lean) proves `Palette.reduce`. The six choices of matching labels preserve the group and the graph up to isomorphism. They reduce the 18 short directions up to sign to the five strip directions. |
 | First returns and small quotients | [Strip](../MathProofs/SchreierDipole/Strip.lean) proves `Strip.split`. [Markings](../MathProofs/SchreierDipole/Markings.lean) checks all 36 first-return parameters, using the first eight entries of the roster. [Cases](../MathProofs/SchreierDipole/Cases.lean) proves `Strip.classify` on the marked action. This avoids assuming the correctness of the larger census in the dossier. |
+| Fourteen exclusions | [Ribbon](../MathProofs/SchreierDipole/Ribbon.lean) proves a contradiction from seven face values. [Three](../MathProofs/SchreierDipole/Three.lean) checks the three horizontal words and nine further words with $|i|, |i+j| \le 3$ and $|j| \le 2$. [Band](../MathProofs/SchreierDipole/Band.lean) gives the stronger local bound `Strip.fourteen` and its two consequences `Strip.three_rows` and `Strip.slope_three` for arbitrary stabilizers, including at infinite index. |
 
 ## Checking
 

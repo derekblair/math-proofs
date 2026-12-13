@@ -67,7 +67,9 @@ $$
 If $A$ is abelian and $\bar x^i\bar y^j\ne1$ on $D$, the graph has
 a $16$- or $32$-cycle. This works for arbitrary $H$ and arbitrary
 index. It suffices to exclude nonzero relations with $|i|+|j|\le6$.
-Only twenty differences up to sign actually need testing.
+The proof in Sections 1--3 uses twenty differences up to sign.
+Section 9 sharpens this to fourteen, namely $0<r(i,j)\le3$ with
+$|j|\le2$.
 
 \head{Theorem 2}
 For a proper graph, $A\le H$ implies the existence of a $4$-, $8$- or
@@ -78,7 +80,8 @@ holds when $A$ itself is a $2$-group.
 \head{Theorem 3}
 The question is equivalent to its restriction to finite $G$ with
 $|A|$ odd, $A\not\le H$, no contraction as defined in Section 6, and
-one of the five long models or seven small markings of Section 8.
+one of the first, second or fourth long models or seven small
+markings of Section 8.
 Stabilizers need not be normal.
 \finish{headline\_iff\enspace (in namespace SchreierDipole)}
 
@@ -373,7 +376,7 @@ We use no claim that the list exhausts small quotients.
 
 \section{07}{Eliminating the two longer differences}
 \noindent
-Assume $[G:H]$ finite and $G'$ abelian. We prove that if there is
+Assume $[G:H]$ finite and $G'$ abelian. We first prove that if there is
 no nonzero marked relation of radius at most three, the graph has a
 dyadic cycle or admits a contraction. Write $L$ for the lattice
 of relations in $G/(HG')$.
@@ -448,7 +451,7 @@ $$
  0&2&3&0&0&6\cr
  0&3&4&8&2&2\cr}}
 $$
-The three counts on each row classify its failures of longness,
+The three counts on each row classify the models with a short return,
 counted with their parameters. In particular the table needs
 only $36$ tests, with possible duplication among models.
 
@@ -481,7 +484,65 @@ $$
 $$
 \finish{Strip.split\quad Strip.exact\_of\_check\quad Strip.table\quad Strip.classify}
 
-\section{09}{Reduction and scope}
+\section{09}{A sharper bound and two strip cases}
+\noindent
+For these words it suffices to exclude the fourteen differences
+of Theorem 1. All same-shore differences have radius at most three
+and second component of absolute value at most two. Thus Section 1
+still applies. This argument also bypasses the radius-four test.
+Assume neither length occurs. Use the following seven face values,
+starting at the origin along the bottom row.
+$$
+\matrix{e&f&g&\cr a&b&c&d\cr}
+$$
+The three horizontal words of Section 2 still apply, giving at
+least one zero in each of $(a,c),(b,d),(e,g)$. Here are nine more
+words. A star means also run the word one column to the right.
+\begingroup\parskip=0pt\baselineskip=12.4pt
+\row{A$^*$, $(0,0)$}{1010102101210202}
+\row{B, $(0,1)$}{2010101201020121}
+\row{C, $(0,1)$}{1012102021010102}
+\row{D$^*$, $(0,0)$}{2010201212010101}
+\row{E$^*$, $(0,0)$}{20101021020210102101201212010101}
+\row{F, $(0,0)$}{20101012012021010212101021020101}
+\row{G$^*$, $(0,0)$}{20201012021021012102101012010101}
+\row{H, $(0,0)$}{20101021010202101021012012120101}
+\row{I$^*$, $(0,0)$}{20101021010202102120101212010101}
+\endgroup
+
+\noindent
+Write juxtaposition for addition here. Up to signs, A through D
+give the nonzero sums $abce,befg,cefg,abcf$. For E through I the
+first column must be nonzero if every entry in the second is nonzero.
+These are the return and collision rows computed as in Section 1.
+$$
+\matrix{
+ a&bcf,\ bc,\ f\cr
+ ef-a&bef,\ bcef,\ ef-c,\ c\cr
+ abf&e,\ ce,\ f-c,\ c\cr
+ f&abef,\ ab,\ abf,\ e,\ ef\cr
+ bc&a,\ aef,\ bcef,\ ef\cr}
+$$
+For a direct check, take each of the $3^3\cdot2=54$ choices of
+support. Erase its zero letters in all fourteen tests and identify
+forms up to sign. Initially mark the surviving single letters.
+In each simultaneous round mark each return whose collision rows
+were all marked, including returns with no collision rows. The empty
+sum gets marked in round one for 21 choices and in round two for the
+remaining 33. This is impossible. The formal proof checks the same
+contradiction by reasoning directly with the sums.
+
+\head{Two consequences}
+In the long model $(0,3,4)$, reduce $j$ modulo three after choosing
+the sign to make $i\ge0$. If $i>0$ the width condition excludes the
+relation. If $i=0$ use the order of the second mark. In the long
+model $(3,1,9)$ exchange the marks. A tested vector then gives the
+power $3i+j$ of the original first mark. Its absolute value is at
+most $2|i|+|i+j|\le9$ and it is nonzero since $|j|\le2$.
+Both models therefore have a simple $16$- or $32$-cycle.
+\finish{Ribbon.impossible\quad Strip.fourteen\quad Strip.three\_rows\quad Strip.slope\_three}
+
+\section{10}{Reduction and scope}
 \noindent
 Assume the restricted assertion of Theorem 3. The right action on
 $\Hq$ gives a homomorphism to a finite permutation group by sending
@@ -516,18 +577,19 @@ subgroup has odd order. If it lies in the new stabilizer, Section 4
 applies.
 For the odd case argue by strong induction on the shore size. A
 contraction reduces the problem by Section 6, since $K'\le G'$ is
-abelian of odd order. Without a contraction, Section 7 gives a
+abelian of odd order. Without a contraction, Section 9 gives a
 cycle unless there is a nonzero relation of radius at most three.
 In that case permute the labels and apply Section 8. Each change
 of identity gives an isomorphic graph with the same group and
 stabilizer. Use descent if a contraction is available in the new
-marking, and the restricted assertion otherwise.
+marking. Section 9 settles the long three-row and slope-three cases. The restricted
+assertion applies in the remaining cases.
 Lift the resulting cycle using Section 5. This proves the nontrivial
 direction of Theorem 3. The converse is restriction.
 
 \head{Verification boundary}
 The formal equivalence leaves open the finite odd-derived case with
-one of the twelve indicated conditions, nontrivial derived action
+one of the ten indicated conditions, nontrivial derived action
 and no contraction. The separate
 affine and enumeration arguments in the research dossier would need
 to be connected to the coset graph and proved exhaustive to complete

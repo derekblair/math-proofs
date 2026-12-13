@@ -31,18 +31,19 @@ instance (d : Site) : Decidable (Near d) := by unfold Near; infer_instance
 
 /-- The vertical increments are completely arbitrary. In particular
 they need not be equivariant under a shift of the integer grid. -/
-structure Grid (S F : Type*) [AddCommGroup F] (E : Vertex S → Vertex S → Prop) where
+structure Grid (S F : Type*) [AddCommGroup F] (E : Vertex S → Vertex S → Prop)
+    (safe : Site → Prop := Near) where
   sheet : Site → F → S
   lamp : Site → F
-  separate : ∀ {p q a b}, Near (p - q) → sheet p a = sheet q b → p = q ∧ a = b
+  separate : ∀ {p q a b}, safe (p - q) → sheet p a = sheet q b → p = q ∧ a = b
   symm : ∀ {x y}, E x y → E y x
   stay : ∀ p a, E (false, sheet p a) (true, sheet p a)
   east : ∀ p a, E (false, sheet p a) (true, sheet (p + (1, 0)) a)
   north : ∀ p a, E (false, sheet p a) (true, sheet (p + (0, 1)) (a + lamp p))
 
-variable {E : Vertex S → Vertex S → Prop}
+variable {E : Vertex S → Vertex S → Prop} {safe : Site → Prop}
 
-def Grid.shift (g : Grid S F E) (v : Site) : Grid S F E where
+def Grid.shift (g : Grid S F E safe) (v : Site) : Grid S F E safe where
   sheet p := g.sheet (v + p)
   lamp p := g.lamp (v + p)
   separate := by
@@ -54,10 +55,10 @@ def Grid.shift (g : Grid S F E) (v : Site) : Grid S F E where
   east p a := by simpa only [add_assoc] using g.east (v + p) a
   north p a := by simpa only [add_assoc] using g.north (v + p) a
 
-def Grid.face (g : Grid S F E) (v : Site) : F :=
+def Grid.face (g : Grid S F E safe) (v : Site) : F :=
   g.lamp (v + (1, 0)) - g.lamp v
 
-theorem Grid.shift_face (g : Grid S F E) (v p : Site) :
+theorem Grid.shift_face (g : Grid S F E safe) (v p : Site) :
     (g.shift v).face p = g.face (v + p) := by
   simp only [Grid.face, Grid.shift, add_assoc]
 
