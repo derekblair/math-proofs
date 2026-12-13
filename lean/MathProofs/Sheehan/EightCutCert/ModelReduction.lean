@@ -2551,4 +2551,3 @@ theorem checkOrigRange_sound {rx ry : Nat} (v : Valid448Row rx ry) {db : Oct4 (L
 
 end EightCutCert
 end Sheehan
-
