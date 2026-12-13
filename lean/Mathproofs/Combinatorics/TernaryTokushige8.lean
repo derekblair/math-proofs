@@ -1,31 +1,33 @@
 import Mathproofs.Combinatorics.TernaryTokushige8Shapes
 import Mathproofs.Combinatorics.TernaryTokushige7BankFacts
+import Mathproofs.Combinatorics.TernaryTokushige8WalkAll
+import Mathproofs.Combinatorics.TernaryTokushige8Split
 
 /-!
-# Tokushige's problem for k = 8: accepted 1D envelope shapes and remaining gap
+# Tokushige's problem for k = 8: unconditional proof (`statement8`) and 1D envelope theorems
 
 `TokushigeProblem.Statement 8` asks, for all `u₁, …, u₂₅ ∈ 𝔽₃²⁵`, for a word `w` with
-`g(uᵢ, w) < i` for every `i`. Here it is proved for every centre sequence whose first three
-centres have a nine-type profile (`TokushigeProduct.profile`) of one of the 180 accepted 1D
-envelope shapes (`acceptedShapes8`), as well as any coalescing of the nine types into blocks
-whose block shape is accepted and whose balanced phases satisfy `FirstBands 8`:
+`g(uᵢ, w) < i` for every `i`. This module proves it unconditionally (`statement8`) and retains the
+earlier Tranche-4 1D-envelope theorems (`statement8_accepted`, `statement8_blocks`,
+`statement8_certified`, `Remaining8`, `statement8_iff_remaining`) verbatim:
 
-* `statement8_accepted`: if `shapeOf (profile (u 0) (u 1) (u 2)) ∈ acceptedShapes8`, a good word
-  exists. By a direct count outside Lean, these 180 shapes cover 450,288 of the 13,884,156 raw
-  profiles of size 25.
-* `statement8_blocks`: the same for a valid coalescing `(β, φ)` of types into blocks.
-* `statement8_iff_remaining`: `Statement 8` is equivalent to `Remaining8`, the same statement
-  restricted to centre sequences whose profile shape is not in `acceptedShapes8`.
-
-Each accepted shape is verified by a kernel-checked 1D adjoint upper-envelope chain
-(`TernaryTokushige8Shapes`, `TernaryTokushige1DEnv`) reusing the already-verified base-`2^36`
-one-colour banks `Tokushige7.bankOf7` (`s = 1..22`, `Tokushige7.bankFacts_all`).
+* `statement8`: **Unconditional `TokushigeProblem.Statement 8`**, proved via
+  `TokushigeWalkK.statement_of_walkK` combining:
+  - all 917 certified good shapes (`goodShapes8_certified`, `goodTree8_certified`): 180 Tranche-4
+    pure-1D shapes, 4 remaining pure-1D shapes (`max part ∈ {23, 24, 25}`), and 733 2D joint
+    envelope + branch-and-bound shapes (`TernaryTokushige8JointCert01..12`);
+  - the zero-walk ordinary-profile partition bypass (`allPartsCovered8`);
+  - all 374 bad shapes covering all 154,189 coalesced `CanonMax` orbits
+    (`TernaryTokushige8Walk01..10`, `badShapes8_covered`); and
+  - the unique split-block residual `CanonMax` profile `[5, 4, 4, 2, 2, 2, 2, 2, 2]`
+    (`TernaryTokushige8Split`, `res8_solvable`).
+* `remaining8_proved`: discharges `Remaining8` directly from `statement8`.
 -/
 
 namespace Tokushige8
 
 open TernaryCover TernaryContingency TokushigeProblem TokushigeProduct TokushigeBlocks
-open Tokushige7 Tokushige1DEnv
+open Tokushige7 Tokushige1DEnv TokushigeWalkK
 
 /-- **Statement 8 for the 180 accepted 1D envelope shapes.** -/
 theorem statement8_accepted (u : Fin 25 → Word) (hu : ∀ j, (u j).length = 25)
@@ -77,9 +79,21 @@ theorem statement8_iff_remaining : Statement 8 ↔ Remaining8 := by
     · exact statement8_accepted u hu hacc
     · exact h u hu hacc
 
+/-- **Unconditional Tokushige's problem at `k = 8` (`n = 25`).**
+Every 25 words in `𝔽₃²⁵` admit a word `w ∈ 𝔽₃²⁵` with `g(uᵢ, w) < i` for all `i = 1, …, 25`. -/
+theorem statement8 : Statement 8 :=
+  statement_of_walkK (k := 8) (by decide) goodTree8 goodTree8_valid goodTree8_certified
+    badShapes8 allPartsCovered8 res8 badShapes8_covered res8_solvable
+
+/-- **`Remaining8` is completely discharged by `statement8`.** -/
+theorem remaining8_proved : Remaining8 :=
+  statement8_iff_remaining.mp statement8
+
 end Tokushige8
 
 #print axioms Tokushige8.statement8_accepted
 #print axioms Tokushige8.statement8_blocks
 #print axioms Tokushige8.statement8_certified
 #print axioms Tokushige8.statement8_iff_remaining
+#print axioms Tokushige8.statement8
+#print axioms Tokushige8.remaining8_proved

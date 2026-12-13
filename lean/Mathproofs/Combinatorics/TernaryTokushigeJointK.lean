@@ -119,13 +119,41 @@ theorem distJK_sum {stride : Nat} (hs : 1 ≤ stride) (m h : ColorCounts) :
 
 /-! ## Fast clipped single-pass accumulators (`jointDistFast` and `dist1DFast`) -/
 
+/-- Unrolled lookup table for `TernaryMultinomial.fact` (`0..28`, fallback recursive) to avoid
+repeated Peano recursion inside `sumSimplexClip`. -/
+def factFast : Nat → Nat
+  | 0 => 1 | 1 => 1 | 2 => 2 | 3 => 6 | 4 => 24 | 5 => 120 | 6 => 720 | 7 => 5040
+  | 8 => 40320 | 9 => 362880 | 10 => 3628800 | 11 => 39916800 | 12 => 479001600
+  | 13 => 6227020800 | 14 => 87178291200 | 15 => 1307674368000 | 16 => 20922789888000
+  | 17 => 355687428096000 | 18 => 6402373705728000 | 19 => 121645100408832000
+  | 20 => 2432902008176640000 | 21 => 51090942171709440000 | 22 => 1124000727777607680000
+  | 23 => 25852016738884976640000 | 24 => 620448401733239439360000
+  | 25 => 15511210043330985984000000 | 26 => 403291461126605635584000000
+  | 27 => 10888869450418352160768000000 | 28 => 304888344611713860501504000000
+  | n + 1 => (n + 1) * factFast n
+
+theorem factFast_eq : ∀ n : Nat, factFast n = TernaryMultinomial.fact n
+  | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14
+  | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 => by decide
+  | n + 29 => by
+    show (n + 29) * factFast (n + 28) = (n + 29) * TernaryMultinomial.fact (n + 28)
+    rw [factFast_eq (n + 28)]
+
+/-- Fast multinomial coefficient using `factFast`. -/
+def multFast (n a b c : Nat) : Nat := factFast n / (factFast a * factFast b * factFast c)
+
+theorem multFast_eq {n a b c : Nat} (h : a + b + c = n) :
+    multFast n a b c = TernaryMultinomial.multinomial n a b c := by
+  unfold multFast TernaryMultinomial.multinomial TernaryMultinomial.denominator
+  rw [ite_eq_left h, factFast_eq, factFast_eq, factFast_eq, factFast_eq, Nat.mul_assoc]
+
 /-- Sum `multinomial n a b c * f a b c` over `(a, b, c) ∈ simplex n` clipped to `a ≤ c0, b ≤ c1, c ≤ c2`. -/
 def sumSimplexClip (n c0 c1 c2 : Nat) (f : Nat → Nat → Nat → Nat) : Nat :=
   sumTo (fun a =>
     let r := n - a
     sumTo (fun b =>
       let c := r - b
-      if c ≤ c2 then TernaryMultinomial.multinomial n a b c * f a b c else 0)
+      if c ≤ c2 then multFast n a b c * f a b c else 0)
       (min r c1 + 1))
     (min n c0 + 1)
 
@@ -178,7 +206,7 @@ theorem dot_numericHistogram_eq_clip (n c0 c1 c2 : Nat) (f : ColorCounts → Nat
   apply sumTo_congr
   intro b hb
   by_cases hc : n - a - b ≤ c2
-  · simp [hc]
+  · simp [hc, multFast_eq (by omega : a + b + (n - a - b) = n)]
   · simp only [hc, ite_false]
     rw [hzero a b (n - a - b) (by omega) (Or.inr (Or.inr (by omega))), Nat.mul_zero]
 
@@ -294,7 +322,7 @@ def jointDistFast (stride w : Nat) (m h : ColorCounts) : Nat :=
       sumSimplexClip h.2.1 r0 r1 r2 fun y0 y1 y2 =>
         let z0 := r0 - y0; let z1 := r1 - y1; let z2 := r2 - y2
         let code := stride * (x0 + y1 + z2) + (x1 + y2 + z0)
-        TernaryMultinomial.multinomial h.2.2 z0 z1 z2 <<< (w * code)
+        multFast h.2.2 z0 z1 z2 <<< (w * code)
   else 0
 
 theorem shiftLeft_mul_eq_pow (v w code : Nat) : v <<< (w * code) = v * (2 ^ w) ^ code := by
@@ -349,7 +377,7 @@ theorem jointDistFast_eq_enc {stride : Nat} (hs : 1 ≤ stride) (w : Nat) (m h :
         have hok : x0 + y0 ≤ m1 ∧ x1 + y1 ≤ m2 ∧ (h1 - x0 - x1) + (h2 - y0 - y1) ≤ m3 ∧
             (m1 - x0 - y0) + (m2 - x1 - y1) + (m3 - (h1 - x0 - x1) - (h2 - y0 - y1)) = h3 := by
           omega
-        simp only [hok, and_self, ite_true, shiftLeft_mul_eq_pow]
+        simp only [hok, and_self, ite_true, shiftLeft_mul_eq_pow, multFast_eq hok.2.2.2]
       · simp [hy2]
     · simp [hx2]
   · simp only [htot, ite_false]
@@ -371,7 +399,7 @@ def dist1DFast (w : Nat) (m h : ColorCounts) : Nat :=
       let r0 := m.1 - x0; let r1 := m.2.1 - x1; let r2 := m.2.2 - x2
       sumSimplexClip h.2.1 r0 r1 r2 fun y0 y1 y2 =>
         let z0 := r0 - y0; let z1 := r1 - y1; let z2 := r2 - y2
-        TernaryMultinomial.multinomial h.2.2 z0 z1 z2 <<< (w * (x0 + y1 + z2))
+        multFast h.2.2 z0 z1 z2 <<< (w * (x0 + y1 + z2))
   else 0
 
 theorem dist1DFast_eq_enc (w : Nat) (m h : ColorCounts) :
@@ -414,7 +442,7 @@ theorem dist1DFast_eq_enc (w : Nat) (m h : ColorCounts) :
         have hok : x0 + y0 ≤ m1 ∧ x1 + y1 ≤ m2 ∧ (h1 - x0 - x1) + (h2 - y0 - y1) ≤ m3 ∧
             (m1 - x0 - y0) + (m2 - x1 - y1) + (m3 - (h1 - x0 - x1) - (h2 - y0 - y1)) = h3 := by
           omega
-        simp only [hok, and_self, ite_true, shiftLeft_mul_eq_pow]
+        simp only [hok, and_self, ite_true, shiftLeft_mul_eq_pow, multFast_eq hok.2.2.2]
       · simp [hy2]
     · simp [hx2]
   · simp only [htot, ite_false]
@@ -707,106 +735,324 @@ structure JointBankFactsK (stride w : Nat) (bankS3 bankOf : Nat → List Nat) (s
   valid : JointBankValid (2 ^ w) (stride * s) (tauOf s) (bankOf s)
   validS3 : JointBankValid (2 ^ w) (stride * s) (tauOf s) (bankS3 s)
 
-/-- All packed 2D joint distributions of `balanced0 s` across `simplex s`. -/
-def allJointDists (stride w s : Nat) : List Nat :=
-  let m := balanced0 s
-  (simplex s).map fun h => jointDistFast stride w m h
+theorem shiftCounts_add (d1 d2 : Digit) (h : ColorCounts) :
+    shiftCounts d1 (shiftCounts d2 h) = shiftCounts (addDigit d1 d2) h := by
+  rcases h with ⟨x, y, z⟩; cases d1 <;> cases d2 <;> rfl
 
-/-- Single-pass kernel check verifying BOTH `JointBankForK`, `JointBankS3ForK`, AND `JointBankValid`
-for both `bank` and `bankS3` of size `s`! -/
+theorem shiftCounts_inv' (d : Digit) (h : ColorCounts) :
+    shiftCounts d (shiftCounts (negDigit d) h) = h := by
+  rcases h with ⟨x, y, z⟩; cases d <;> rfl
+
+theorem negCounts_balanced0 (s : Nat) :
+    negCounts (balanced0 s) = shiftCounts (if s % 3 = 2 then .c else .a) (balanced0 s) := by
+  have hr : s % 3 < 3 := Nat.mod_lt _ (by decide)
+  unfold balanced0 negCounts shiftCounts
+  rcases (show s % 3 = 0 ∨ s % 3 = 1 ∨ s % 3 = 2 by omega) with h | h | h <;> simp [h]
+
+theorem shiftCounts_balanced0_mod3 {s : Nat} (h0 : s % 3 = 0) (d : Digit) :
+    shiftCounts d (balanced0 s) = balanced0 s := by
+  unfold balanced0 shiftCounts
+  cases d <;> simp [h0]
+
+theorem agreeW_negWord : ∀ c u : Word, agreeW (negWord c) (negWord u) = agreeW c u
+  | [], _ => rfl
+  | _ :: _, [] => rfl
+  | x :: xs, y :: ys => by
+    show bit (negDigit x == negDigit y) + agreeW (negWord xs) (negWord ys) =
+      bit (x == y) + agreeW xs ys
+    rw [agreeW_negWord xs ys]
+    congr 1; cases x <;> cases y <;> rfl
+
+theorem distL_neg (m h : ColorCounts) : distL (negCounts m) (negCounts h) = distL m h := by
+  have h1 := distL_wordCounts (negCounts m) (negWord (wordOf h))
+  have h2 := distL_wordCounts m (wordOf h)
+  rw [wordCounts_neg, wordCounts_wordOf, negWord_length, length_wordOf] at h1
+  have hnh : (h.1, h.2.2, h.2.1) = negCounts h := by rcases h with ⟨a, b, c⟩; rfl
+  rw [hnh] at h1
+  rw [wordCounts_wordOf, length_wordOf] at h2
+  rw [h1, h2]
+  congr 1
+  funext k
+  rw [← count_map_digit_words negDigit (fun F => by simp [negDigit]; omega)]
+  apply count_congr_mem
+  intro u _
+  have hn : u.map negDigit = negWord u := rfl
+  have hwu : ((wordCounts u).1, (wordCounts u).2.2, (wordCounts u).2.1) = negCounts (wordCounts u) := by
+    rcases wordCounts u with ⟨a, b, c⟩; rfl
+  rw [hn, wordCounts_neg, hwu, agreeW_negWord]
+  have hwc : (negCounts (wordCounts u) = negCounts m) ↔ (wordCounts u = m) :=
+    ⟨fun e => by rw [← negCounts_negCounts (wordCounts u), ← negCounts_negCounts m, e],
+     fun e => e ▸ rfl⟩
+  simp only [decide_eq_decide.mpr hwc]
+
+/-- Fundamental `S₃` domain of `simplex s`: all `(a, b, c)` with `a + b + c = s` and `c ≤ b ≤ a`. -/
+def fundDomain (s : Nat) : List ColorCounts :=
+  (List.range (s + 1)).flatMap fun a =>
+    (List.range (min a (s - a) + 1)).filterMap fun b =>
+      let c := s - a - b
+      if c ≤ b then some (a, b, c) else none
+
+theorem mem_fundDomain_iff (s a b c : Nat) :
+    (a, b, c) ∈ fundDomain s ↔ a + b + c = s ∧ b ≤ a ∧ c ≤ b := by
+  unfold fundDomain
+  simp only [List.mem_flatMap, List.mem_range, List.mem_filterMap]
+  constructor
+  · rintro ⟨a', ha', b', hb', hc⟩
+    by_cases hcb : s - a' - b' ≤ b'
+    · simp only [hcb, ite_true, Option.some.injEq, Prod.mk.injEq] at hc
+      rcases hc with ⟨rfl, rfl, rfl⟩
+      omega
+    · simp [hcb] at hc
+  · rintro ⟨htot, hba, hcb⟩
+    refine ⟨a, by omega, b, by omega, ?_⟩
+    simp [show s - a - b = c by omega, hcb]
+
+/-- Deduplicated `S₃` orbit of `(a, b, c)` in `simplex s`. -/
+def orb6 (a b c : Nat) : List ColorCounts :=
+  [(a, b, c), (c, a, b), (b, c, a), (a, c, b), (b, a, c), (c, b, a)].eraseDups
+
+/-- Single-pass 1×-evaluation kernel check verifying `JointBankForK`, `JointBankS3ForK`, AND
+`JointBankValid` for BOTH `bank` and `bankS3` of size `s`!
+* For `s % 3 = 0`, exploits `C₃` invariance of `balanced0 s = (q, q, q)` to evaluate only 2 triples per
+  `fundDomain` point (`21×` faster than naive 7× evaluation!).
+* For `s % 3 ≠ 0`, evaluates each `simplex s` point strictly once across `orb6` (`7×` faster!). -/
 def jointBankAllOK (stride w s : Nat) (bank bankS3 : List Nat) : Bool :=
   let m := balanced0 s
-  let mn := negCounts m
-  let allD := allJointDists stride w s
-  allD.all (fun x => bank.contains x) &&
-  bank.all (fun x => allD.contains x) &&
-  bankS3.all (fun x => bank.contains x) &&
-  (simplex s).all fun h =>
-    let (a, b, c) := h
-    bankS3.contains (jointDistFast stride w m (a, b, c)) ||
-    bankS3.contains (jointDistFast stride w m (c, a, b)) ||
-    bankS3.contains (jointDistFast stride w m (b, c, a)) ||
-    bankS3.contains (jointDistFast stride w mn (a, c, b)) ||
-    bankS3.contains (jointDistFast stride w mn (b, a, c)) ||
-    bankS3.contains (jointDistFast stride w mn (c, b, a))
+  let fd := fundDomain s
+  if s % 3 = 0 then
+    let pairs := fd.map fun h =>
+      let d1 := jointDistFast stride w m h
+      let d2 := jointDistFast stride w m (negCounts h)
+      (d1, d2)
+    let allD := pairs.flatMap fun p => [p.1, p.2]
+    pairs.all (fun p => bank.contains p.1 && bank.contains p.2 &&
+      (bankS3.contains p.1 || bankS3.contains p.2)) &&
+    bank.all (fun x => allD.contains x) &&
+    bankS3.all (fun x => bank.contains x)
+  else
+    let groups := fd.map fun (a, b, c) => (orb6 a b c).map (jointDistFast stride w m)
+    let allD := groups.flatMap id
+    groups.all (fun ds => ds.all (fun x => bank.contains x) && ds.any (fun x => bankS3.contains x)) &&
+    bank.all (fun x => allD.contains x) &&
+    bankS3.all (fun x => bank.contains x)
+
+theorem mem_orb6_of_perm (a b c : Nat) :
+    ∀ h : ColorCounts,
+      h ∈ [(a, b, c), (c, a, b), (b, c, a), (a, c, b), (b, a, c), (c, b, a)] →
+      h ∈ orb6 a b c := by
+  intro h hh
+  unfold orb6
+  exact List.mem_eraseDups.mpr hh
+
+theorem exists_fundDomain_of_simplex {s : Nat} {h : ColorCounts} (hh : h ∈ simplex s) :
+    ∃ h0 ∈ fundDomain s,
+      (∃ δ : Digit, h = shiftCounts δ h0) ∨ (∃ δ : Digit, h = shiftCounts δ (negCounts h0)) := by
+  rcases h with ⟨x, y, z⟩
+  have htot : x + y + z = s := (mem_simplex s x y z).mp hh
+  by_cases hxy : y ≤ x
+  · by_cases hyz : z ≤ y
+    · exact ⟨(x, y, z), (mem_fundDomain_iff s x y z).mpr ⟨by omega, hxy, hyz⟩, Or.inl ⟨.a, rfl⟩⟩
+    · by_cases hxz : z ≤ x
+      · exact ⟨(x, z, y), (mem_fundDomain_iff s x z y).mpr ⟨by omega, hxz, by omega⟩, Or.inr ⟨.a, rfl⟩⟩
+      · exact ⟨(z, x, y), (mem_fundDomain_iff s z x y).mpr ⟨by omega, by omega, hxy⟩, Or.inl ⟨.c, rfl⟩⟩
+  · by_cases hxz : z ≤ x
+    · exact ⟨(y, x, z), (mem_fundDomain_iff s y x z).mpr ⟨by omega, by omega, hxz⟩, Or.inr ⟨.b, rfl⟩⟩
+    · by_cases hyz : z ≤ y
+      · exact ⟨(y, z, x), (mem_fundDomain_iff s y z x).mpr ⟨by omega, hyz, by omega⟩, Or.inl ⟨.b, rfl⟩⟩
+      · exact ⟨(z, y, x), (mem_fundDomain_iff s z y x).mpr ⟨by omega, by omega, by omega⟩, Or.inr ⟨.c, rfl⟩⟩
 
 theorem jointBankFactsK_of_allOK {stride w s : Nat} (hs : 1 ≤ stride)
     {bankS3 bankOf : Nat → List Nat}
     (hok : jointBankAllOK stride w s (bankOf s) (bankS3 s) = true) :
     JointBankFactsK stride w bankS3 bankOf s := by
-  simp only [jointBankAllOK, allJointDists, Bool.and_eq_true, List.all_eq_true,
-    List.mem_map, List.elem_iff] at hok
-  obtain ⟨⟨⟨hsub, hsup⟩, hs3sub⟩, hs3cov⟩ := hok
-  have hmem : JointBankForK stride w bankOf s := by
-    intro m hm h hh
-    obtain ⟨d, rfl⟩ := exists_shift_of_mem_balancedOf hm
-    let h0 := shiftCounts (negDigit d) h
-    have hh0 : h0 ∈ simplex s := mem_simplex_shiftCounts (negDigit d) hh
-    have hshift : shiftCounts d h0 = h := by
-      simp only [h0]
-      have hnn : negDigit (negDigit d) = d := by cases d <;> rfl
-      have := shiftCounts_inv (negDigit d) h
-      rwa [hnn] at this
-    rw [← hshift, distJK_shift, ← jointDistFast_eq_enc hs w]
-    exact hsub _ ⟨h0, hh0, rfl⟩
-  have hvalid : JointBankValid (2 ^ w) (stride * s) (tauOf s) (bankOf s) := by
-    intro x hx
-    obtain ⟨h, hh, rfl⟩ := hsup x hx
-    have hhtot : h.1 + h.2.1 + h.2.2 = s := (mem_simplex s h.1 h.2.1 h.2.2).mp hh
-    refine ⟨distJK stride (balanced0 s) h, jointDistFast_eq_enc hs w _ _, ?_, ?_⟩
-    · rw [distJK_sum hs, hhtot, balanced0_multinomial]
-    · rw [distJK_length, hhtot]
-  have hvalidS3 : JointBankValid (2 ^ w) (stride * s) (tauOf s) (bankS3 s) :=
-    fun x hx => hvalid x (hs3sub x hx)
-  have hs3 : JointBankS3ForK stride w bankS3 s := by
-    intro m hm h hh
-    obtain ⟨d, rfl⟩ := exists_shift_of_mem_balancedOf hm
-    let h0 := shiftCounts (negDigit d) h
-    have hh0 : h0 ∈ simplex s := mem_simplex_shiftCounts (negDigit d) hh
-    have hshift : shiftCounts d h0 = h := by
-      simp only [h0]
-      have hnn : negDigit (negDigit d) = d := by cases d <;> rfl
-      have := shiftCounts_inv (negDigit d) h
-      rwa [hnn] at this
-    rcases h0_eq : h0 with ⟨a, b, c⟩
-    have h1 := hs3cov (a, b, c) (h0_eq ▸ hh0)
-    simp only [Bool.or_eq_true, List.elem_iff] at h1
-    have hpos : ∀ δ : Digit,
-        jointDistFast stride w (balanced0 s) (shiftCounts δ (a, b, c)) ∈ bankS3 s →
-        ∃ (sgn : Bool) (δ' : Digit),
-          enc (2 ^ w) (distJK stride
-            (if sgn then negCounts (shiftCounts d (balanced0 s)) else shiftCounts d (balanced0 s))
-            (shiftCounts δ' (if sgn then negCounts h else h))) ∈ bankS3 s := by
-      intro δ hmem'
-      refine ⟨false, δ, ?_⟩
-      simp only [Bool.false_eq_true, ite_false]
-      rw [← hshift, h0_eq, shiftCounts_comm δ d, distJK_shift, ← jointDistFast_eq_enc hs w]
-      exact hmem'
-    have hneg : ∀ δ : Digit,
-        jointDistFast stride w (negCounts (balanced0 s)) (shiftCounts δ (negCounts (a, b, c))) ∈ bankS3 s →
-        ∃ (sgn : Bool) (δ' : Digit),
-          enc (2 ^ w) (distJK stride
-            (if sgn then negCounts (shiftCounts d (balanced0 s)) else shiftCounts d (balanced0 s))
-            (shiftCounts δ' (if sgn then negCounts h else h))) ∈ bankS3 s := by
-      intro δ hmem'
-      refine ⟨true, δ, ?_⟩
-      simp only [ite_true]
-      rw [← hshift, h0_eq, negCounts_shiftCounts, negCounts_shiftCounts,
-        shiftCounts_comm δ (negDigit d), distJK_shift, ← jointDistFast_eq_enc hs w]
-      exact hmem'
-    rcases h1 with (((((hA | hB) | hC) | hNA) | hNB) | hNC)
-    · exact hpos .a hA
-    · exact hpos .b hB
-    · exact hpos .c hC
-    · exact hneg .a hNA
-    · exact hneg .b hNB
-    · exact hneg .c hNC
-  exact ⟨hmem, hs3, hvalid, hvalidS3⟩
+  have hpos_lift : ∀ (d δ : Digit) (h0 : ColorCounts),
+      jointDistFast stride w (balanced0 s) (shiftCounts δ h0) ∈ bankS3 s →
+      ∃ (sgn : Bool) (δ' : Digit),
+        enc (2 ^ w) (distJK stride
+          (if sgn then negCounts (shiftCounts d (balanced0 s)) else shiftCounts d (balanced0 s))
+          (shiftCounts δ' (if sgn then negCounts (shiftCounts d h0) else shiftCounts d h0))) ∈ bankS3 s := by
+    intro d δ h0 hmem'
+    refine ⟨false, δ, ?_⟩
+    simp only [Bool.false_eq_true, ite_false]
+    rw [shiftCounts_comm δ d, distJK_shift, ← jointDistFast_eq_enc hs w]
+    exact hmem'
+  have hneg_lift : ∀ (d δ : Digit) (h0 : ColorCounts),
+      jointDistFast stride w (balanced0 s) (shiftCounts δ (negCounts h0)) ∈ bankS3 s →
+      ∃ (sgn : Bool) (δ' : Digit),
+        enc (2 ^ w) (distJK stride
+          (if sgn then negCounts (shiftCounts d (balanced0 s)) else shiftCounts d (balanced0 s))
+          (shiftCounts δ' (if sgn then negCounts (shiftCounts d h0) else shiftCounts d h0))) ∈ bankS3 s := by
+    intro d δ h0 hmem'
+    let δ₀ : Digit := if s % 3 = 2 then .c else .a
+    refine ⟨true, addDigit δ₀ δ, ?_⟩
+    simp only [ite_true]
+    rw [negCounts_shiftCounts, negCounts_shiftCounts, negCounts_balanced0]
+    change enc (2 ^ w) (distJK stride
+      (shiftCounts (negDigit d) (shiftCounts δ₀ (balanced0 s)))
+      (shiftCounts (addDigit δ₀ δ) (shiftCounts (negDigit d) (negCounts h0)))) ∈ bankS3 s
+    rw [shiftCounts_add, shiftCounts_add]
+    have h1 : addDigit (addDigit δ₀ δ) (negDigit d) = addDigit (addDigit (negDigit d) δ₀) δ := by
+      cases δ <;> cases δ₀ <;> cases d <;> rfl
+    have h2 : shiftCounts (addDigit (addDigit (negDigit d) δ₀) δ) (negCounts h0) =
+        shiftCounts (addDigit (negDigit d) δ₀) (shiftCounts δ (negCounts h0)) :=
+      (shiftCounts_add _ _ _).symm
+    rw [h1, h2, distJK_shift, ← jointDistFast_eq_enc hs w]
+    exact hmem'
+  unfold jointBankAllOK at hok
+  by_cases hm3 : s % 3 = 0
+  · simp only [hm3, ite_true, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true,
+      List.mem_flatMap, List.mem_map, List.elem_iff] at hok
+    obtain ⟨⟨hfd_ok, hbank_sub⟩, hs3_sub⟩ := hok
+    have hmem : JointBankForK stride w bankOf s := by
+      intro m hm h hh
+      obtain ⟨d, rfl⟩ := exists_shift_of_mem_balancedOf hm
+      let h0 := shiftCounts (negDigit d) h
+      have hh0 : h0 ∈ simplex s := mem_simplex_shiftCounts (negDigit d) hh
+      have hshift : shiftCounts d h0 = h := by
+        simp only [h0]; have hnn : negDigit (negDigit d) = d := by cases d <;> rfl
+        have := shiftCounts_inv (negDigit d) h; rwa [hnn] at this
+      rw [← hshift, distJK_shift]
+      obtain ⟨hf, hfm, ⟨δ, hfeq⟩ | ⟨δ, hfeq⟩⟩ := exists_fundDomain_of_simplex hh0
+      · rw [hfeq, ← shiftCounts_balanced0_mod3 hm3 δ, distJK_shift, ← jointDistFast_eq_enc hs w]
+        exact (hfd_ok _ ⟨hf, hfm, rfl⟩).1.1
+      · rw [hfeq, ← shiftCounts_balanced0_mod3 hm3 δ, distJK_shift, ← jointDistFast_eq_enc hs w]
+        exact (hfd_ok _ ⟨hf, hfm, rfl⟩).1.2
+    have hvalid : JointBankValid (2 ^ w) (stride * s) (tauOf s) (bankOf s) := by
+      intro x hx
+      obtain ⟨p, ⟨hf, hfm, rfl⟩, hxp⟩ := hbank_sub x hx
+      rcases hf with ⟨a, b, c⟩
+      have htot := ((mem_fundDomain_iff s a b c).mp hfm).1
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hxp
+      rcases hxp with rfl | rfl
+      · refine ⟨distJK stride (balanced0 s) (a, b, c), jointDistFast_eq_enc hs w _ _, ?_, ?_⟩
+        · rw [distJK_sum hs, htot, balanced0_multinomial]
+        · rw [distJK_length, htot]
+      · refine ⟨distJK stride (balanced0 s) (negCounts (a, b, c)), jointDistFast_eq_enc hs w _ _, ?_, ?_⟩
+        · rw [distJK_sum hs, show (negCounts (a, b, c)).1 + (negCounts (a, b, c)).2.1 +
+            (negCounts (a, b, c)).2.2 = s by simp [negCounts]; omega, balanced0_multinomial]
+        · rw [distJK_length, show (negCounts (a, b, c)).1 + (negCounts (a, b, c)).2.1 +
+            (negCounts (a, b, c)).2.2 = s by simp [negCounts]; omega]
+    have hvalidS3 : JointBankValid (2 ^ w) (stride * s) (tauOf s) (bankS3 s) :=
+      fun x hx => hvalid x (hs3_sub x hx)
+    have hs3 : JointBankS3ForK stride w bankS3 s := by
+      intro m hm h hh
+      obtain ⟨d, rfl⟩ := exists_shift_of_mem_balancedOf hm
+      let h0 := shiftCounts (negDigit d) h
+      have hh0 : h0 ∈ simplex s := mem_simplex_shiftCounts (negDigit d) hh
+      have hshift : shiftCounts d h0 = h := by
+        simp only [h0]; have hnn : negDigit (negDigit d) = d := by cases d <;> rfl
+        have := shiftCounts_inv (negDigit d) h; rwa [hnn] at this
+      rw [← hshift]
+      obtain ⟨hf, hfm, ⟨δ, hfeq⟩ | ⟨δ, hfeq⟩⟩ := exists_fundDomain_of_simplex hh0
+      · rcases (hfd_ok _ ⟨hf, hfm, rfl⟩).2 with h1 | h2
+        · have h1' : jointDistFast stride w (balanced0 s) (shiftCounts (negDigit δ) h0) ∈ bankS3 s := by
+            rw [hfeq, shiftCounts_inv]; exact h1
+          exact hpos_lift d (negDigit δ) h0 h1'
+        · have h2' : jointDistFast stride w (balanced0 s) (shiftCounts δ (negCounts h0)) ∈ bankS3 s := by
+            rw [hfeq, negCounts_shiftCounts, shiftCounts_inv']
+            exact h2
+          exact hneg_lift d δ h0 h2'
+      · rcases (hfd_ok _ ⟨hf, hfm, rfl⟩).2 with h1 | h2
+        · have h1' : jointDistFast stride w (balanced0 s) (shiftCounts δ (negCounts h0)) ∈ bankS3 s := by
+            rw [hfeq, negCounts_shiftCounts, shiftCounts_inv', negCounts_negCounts]
+            exact h1
+          exact hneg_lift d δ h0 h1'
+        · have h2' : jointDistFast stride w (balanced0 s) (shiftCounts (negDigit δ) h0) ∈ bankS3 s := by
+            rw [hfeq, shiftCounts_inv]; exact h2
+          exact hpos_lift d (negDigit δ) h0 h2'
+    exact ⟨hmem, hs3, hvalid, hvalidS3⟩
+  · simp only [hm3, ite_false, Bool.and_eq_true, List.all_eq_true, List.any_eq_true,
+      List.mem_flatMap, List.mem_map, id_eq, List.elem_iff] at hok
+    obtain ⟨⟨hgrp_ok, hbank_sub⟩, hs3_sub⟩ := hok
+    have horb_mem_simplex : ∀ (a b c : Nat), a + b + c = s → ∀ q ∈ orb6 a b c, q ∈ simplex s := by
+      intro a b c htot q hq
+      have hq' := List.mem_eraseDups.mp hq
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hq'
+      rcases hq' with rfl | rfl | rfl | rfl | rfl | rfl <;>
+        exact (mem_simplex s _ _ _).mpr (by omega)
+    have hmem : JointBankForK stride w bankOf s := by
+      intro m hm h hh
+      obtain ⟨d, rfl⟩ := exists_shift_of_mem_balancedOf hm
+      let h0 := shiftCounts (negDigit d) h
+      have hh0 : h0 ∈ simplex s := mem_simplex_shiftCounts (negDigit d) hh
+      have hshift : shiftCounts d h0 = h := by
+        simp only [h0]; have hnn : negDigit (negDigit d) = d := by cases d <;> rfl
+        have := shiftCounts_inv (negDigit d) h; rwa [hnn] at this
+      rw [← hshift, distJK_shift, ← jointDistFast_eq_enc hs w]
+      obtain ⟨⟨a, b, c⟩, hfm, horb⟩ := exists_fundDomain_of_simplex hh0
+      have h0_in : h0 ∈ orb6 a b c := by
+        apply mem_orb6_of_perm
+        rcases horb with ⟨δ, hfeq⟩ | ⟨δ, hfeq⟩ <;> rw [hfeq] <;> cases δ <;> simp [shiftCounts, negCounts]
+      exact (hgrp_ok _ ⟨(a, b, c), hfm, rfl⟩).1 _ (List.mem_map.mpr ⟨h0, h0_in, rfl⟩)
+    have hvalid : JointBankValid (2 ^ w) (stride * s) (tauOf s) (bankOf s) := by
+      intro x hx
+      obtain ⟨ds, ⟨⟨a, b, c⟩, hfm, rfl⟩, hxds⟩ := hbank_sub x hx
+      obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hxds
+      have hqs := horb_mem_simplex a b c ((mem_fundDomain_iff s a b c).mp hfm).1 q hq
+      have hqtot : q.1 + q.2.1 + q.2.2 = s := (mem_simplex s q.1 q.2.1 q.2.2).mp hqs
+      refine ⟨distJK stride (balanced0 s) q, jointDistFast_eq_enc hs w _ _, ?_, ?_⟩
+      · rw [distJK_sum hs, hqtot, balanced0_multinomial]
+      · rw [distJK_length, hqtot]
+    have hvalidS3 : JointBankValid (2 ^ w) (stride * s) (tauOf s) (bankS3 s) :=
+      fun x hx => hvalid x (hs3_sub x hx)
+    have hs3 : JointBankS3ForK stride w bankS3 s := by
+      intro m hm h hh
+      obtain ⟨d, rfl⟩ := exists_shift_of_mem_balancedOf hm
+      let h0 := shiftCounts (negDigit d) h
+      have hh0 : h0 ∈ simplex s := mem_simplex_shiftCounts (negDigit d) hh
+      have hshift : shiftCounts d h0 = h := by
+        simp only [h0]; have hnn : negDigit (negDigit d) = d := by cases d <;> rfl
+        have := shiftCounts_inv (negDigit d) h; rwa [hnn] at this
+      rw [← hshift]
+      obtain ⟨⟨a, b, c⟩, hfm, horb⟩ := exists_fundDomain_of_simplex hh0
+      obtain ⟨x, hxds, hxs3⟩ := (hgrp_ok _ ⟨(a, b, c), hfm, rfl⟩).2
+      obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hxds
+      have hq' := List.mem_eraseDups.mp hq
+      have hq_rel : (∃ δ : Digit, q = shiftCounts δ h0) ∨ (∃ δ : Digit, q = shiftCounts δ (negCounts h0)) := by
+        have hq_from_f : (∃ δ' : Digit, q = shiftCounts δ' (a, b, c)) ∨
+            (∃ δ' : Digit, q = shiftCounts δ' (negCounts (a, b, c))) := by
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hq'
+          rcases hq' with rfl | rfl | rfl | rfl | rfl | rfl
+          · exact Or.inl ⟨.a, rfl⟩
+          · exact Or.inl ⟨.b, rfl⟩
+          · exact Or.inl ⟨.c, rfl⟩
+          · exact Or.inr ⟨.a, rfl⟩
+          · exact Or.inr ⟨.b, rfl⟩
+          · exact Or.inr ⟨.c, rfl⟩
+        rcases horb with ⟨δ1, h1⟩ | ⟨δ1, h1⟩ <;> rcases hq_from_f with ⟨δ2, h2⟩ | ⟨δ2, h2⟩
+        · refine Or.inl ⟨addDigit δ2 (negDigit δ1), ?_⟩
+          rw [h2, h1, shiftCounts_add]; congr 1; cases δ1 <;> cases δ2 <;> rfl
+        · refine Or.inr ⟨addDigit δ2 δ1, ?_⟩
+          rw [h2, h1, negCounts_shiftCounts, shiftCounts_add]; congr 1; cases δ1 <;> cases δ2 <;> rfl
+        · refine Or.inr ⟨addDigit δ2 δ1, ?_⟩
+          rw [h2, h1, negCounts_shiftCounts, negCounts_negCounts, shiftCounts_add]
+          congr 1; cases δ1 <;> cases δ2 <;> rfl
+        · refine Or.inl ⟨addDigit δ2 (negDigit δ1), ?_⟩
+          rw [h2, h1, shiftCounts_add]; congr 1; cases δ1 <;> cases δ2 <;> rfl
+      rcases hq_rel with ⟨δ, rfl⟩ | ⟨δ, rfl⟩
+      · exact hpos_lift d δ h0 hxs3
+      · exact hneg_lift d δ h0 hxs3
+    exact ⟨hmem, hs3, hvalid, hvalidS3⟩
 
-/-- All packed 1D distributions of `balanced0 s` across `simplex s` in base `2 ^ w`. -/
+/-- Symmetry-reduced 1D domain of `simplex s` exploiting `distL_neg` + `distL_shift`:
+* `s % 3 = 0`: `S₃`-invariant (`fundDomain s`, 6× smaller);
+* `s % 3 = 1`: `b ↔ c` swap-invariant (`c ≤ b`, 2× smaller);
+* `s % 3 = 2`: `a ↔ b` swap-invariant (`b ≤ a`, 2× smaller). -/
+def sym1DDomain (s : Nat) : List ColorCounts :=
+  if s % 3 = 0 then fundDomain s
+  else if s % 3 = 1 then
+    (List.range (s + 1)).flatMap fun a =>
+      (List.range (s - a + 1)).filterMap fun b =>
+        let c := s - a - b
+        if c ≤ b then some (a, b, c) else none
+  else
+    (List.range (s + 1)).flatMap fun a =>
+      (List.range (min a (s - a) + 1)).map fun b => (a, b, s - a - b)
+
+/-- All symmetry-reduced packed 1D distributions of `balanced0 s` in base `2 ^ w`. -/
 def all1DDists (w s : Nat) : List Nat :=
   let m := balanced0 s
-  (simplex s).map fun h => dist1DFast w m h
+  (sym1DDomain s).map fun h => dist1DFast w m h
 
 /-- Single-pass kernel check verifying BOTH 1D `BankFor` and `JointBankValid` for `bank` of size `s`! -/
 def bank1DAllOK (w s : Nat) (bank : List Nat) : Bool :=
@@ -824,6 +1070,61 @@ theorem bank1DFactsK_of_allOK {w s : Nat} {bankOf : Nat → List Nat}
   simp only [bank1DAllOK, all1DDists, Bool.and_eq_true, List.all_eq_true,
     List.mem_map, List.elem_iff] at hok
   obtain ⟨hsub, hsup⟩ := hok
+  have hdom_sub : ∀ h ∈ sym1DDomain s, h ∈ simplex s := by
+    intro h hh
+    rcases h with ⟨a, b, c⟩
+    unfold sym1DDomain at hh
+    split at hh
+    · exact (mem_simplex s a b c).mpr ((mem_fundDomain_iff s a b c).mp hh).1
+    · split at hh
+      · simp only [List.mem_flatMap, List.mem_range, List.mem_filterMap] at hh
+        rcases hh with ⟨a', ha', b', hb', hc⟩
+        by_cases hcb : s - a' - b' ≤ b'
+        · simp only [hcb, ite_true, Option.some.injEq, Prod.mk.injEq] at hc
+          rcases hc with ⟨rfl, rfl, rfl⟩
+          exact (mem_simplex s a' b' (s - a' - b')).mpr (by omega)
+        · simp [hcb] at hc
+      · simp only [List.mem_flatMap, List.mem_range, List.mem_map, Prod.mk.injEq] at hh
+        rcases hh with ⟨a', ha', b', hb', rfl, rfl, rfl⟩
+        exact (mem_simplex s a' b' (s - a' - b')).mpr (by omega)
+  have hrep : ∀ h ∈ simplex s, ∃ h' ∈ sym1DDomain s, distL (balanced0 s) h = distL (balanced0 s) h' := by
+    intro h hh
+    have hhr : s % 3 < 3 := Nat.mod_lt _ (by decide)
+    rcases (show s % 3 = 0 ∨ s % 3 = 1 ∨ s % 3 = 2 by omega) with hm | hm | hm
+    · obtain ⟨hf, hfm, ⟨δ, hfeq⟩ | ⟨δ, hfeq⟩⟩ := exists_fundDomain_of_simplex hh
+      · refine ⟨hf, by simp [sym1DDomain, hm, hfm], ?_⟩
+        rw [hfeq, ← distL_shift (negDigit δ), shiftCounts_inv, shiftCounts_balanced0_mod3 hm]
+      · refine ⟨hf, by simp [sym1DDomain, hm, hfm], ?_⟩
+        have hnb : negCounts (balanced0 s) = balanced0 s := by simp [negCounts_balanced0, hm, shiftCounts]
+        rw [hfeq, ← distL_shift (negDigit δ), shiftCounts_inv, shiftCounts_balanced0_mod3 hm,
+          ← hnb, distL_neg, hnb]
+    · rcases h with ⟨a, b, c⟩
+      have htot : a + b + c = s := (mem_simplex s a b c).mp hh
+      have hnb : negCounts (balanced0 s) = balanced0 s := by simp [negCounts_balanced0, hm, shiftCounts]
+      by_cases hcb : c ≤ b
+      · refine ⟨(a, b, c), ?_, rfl⟩
+        simp only [sym1DDomain, hm, show (1 : Nat) ≠ 0 by decide, ite_false, ite_true,
+          List.mem_flatMap, List.mem_range, List.mem_filterMap]
+        exact ⟨a, by omega, b, by omega, by simp [show s - a - b = c by omega, hcb]⟩
+      · refine ⟨(a, c, b), ?_, ?_⟩
+        · simp only [sym1DDomain, hm, show (1 : Nat) ≠ 0 by decide, ite_false, ite_true,
+            List.mem_flatMap, List.mem_range, List.mem_filterMap]
+          exact ⟨a, by omega, c, by omega, by simp [show s - a - c = b by omega, show b ≤ c by omega]⟩
+        · rw [← distL_neg, hnb]; rfl
+    · rcases h with ⟨a, b, c⟩
+      have htot : a + b + c = s := (mem_simplex s a b c).mp hh
+      have hsw : shiftCounts .b (negCounts (balanced0 s)) = balanced0 s := by
+        simp [balanced0, negCounts, shiftCounts, hm]
+      by_cases hba : b ≤ a
+      · refine ⟨(a, b, c), ?_, rfl⟩
+        simp only [sym1DDomain, hm, show (2 : Nat) ≠ 0 by decide, show (2 : Nat) ≠ 1 by decide,
+          ite_false, List.mem_flatMap, List.mem_range, List.mem_map, Prod.mk.injEq]
+        exact ⟨a, by omega, b, by omega, rfl, rfl, by omega⟩
+      · refine ⟨(b, a, c), ?_, ?_⟩
+        · simp only [sym1DDomain, hm, show (2 : Nat) ≠ 0 by decide, show (2 : Nat) ≠ 1 by decide,
+            ite_false, List.mem_flatMap, List.mem_range, List.mem_map, Prod.mk.injEq]
+          exact ⟨b, by omega, a, by omega, rfl, rfl, by omega⟩
+        · rw [← distL_neg, ← distL_shift .b, hsw]; rfl
   refine ⟨?_, ?_⟩
   · intro m hm h hh
     obtain ⟨d, rfl⟩ := exists_shift_of_mem_balancedOf hm
@@ -834,11 +1135,13 @@ theorem bank1DFactsK_of_allOK {w s : Nat} {bankOf : Nat → List Nat}
       have hnn : negDigit (negDigit d) = d := by cases d <;> rfl
       have := shiftCounts_inv (negDigit d) h
       rwa [hnn] at this
-    rw [← hshift, distL_shift, ← dist1DFast_eq_enc w]
-    exact hsub _ ⟨h0, hh0, rfl⟩
+    obtain ⟨h', hh', heq⟩ := hrep h0 hh0
+    rw [← hshift, distL_shift, heq, ← dist1DFast_eq_enc w]
+    exact hsub _ ⟨h', hh', rfl⟩
   · intro x hx
     obtain ⟨h, hh, rfl⟩ := hsup x hx
-    have hhtot : h.1 + h.2.1 + h.2.2 = s := (mem_simplex s h.1 h.2.1 h.2.2).mp hh
+    have hhs := hdom_sub h hh
+    have hhtot : h.1 + h.2.1 + h.2.2 = s := (mem_simplex s h.1 h.2.1 h.2.2).mp hhs
     refine ⟨distL (balanced0 s) h, dist1DFast_eq_enc w _ _, ?_, ?_⟩
     · rw [distL_sum, hhtot, balanced0_multinomial]
     · rw [distL_length, hhtot]
@@ -1040,6 +1343,55 @@ theorem winWK_lt (k stride r w : Nat) (hw : 1 ≤ w) : ∀ x ∈ winWK k stride 
 
 /-- Reversed packed window kernel for 2D window `r`. -/
 def win2DKernel (k stride w r : Nat) : Nat := RstarOf (2 ^ w) (winWK k stride r)
+
+/-- Linear-time `O(L)` evaluator for `RstarOf (2 ^ w) G` avoiding `O(L^2)` `List.getD`. -/
+def encRevFast (w : Nat) : List Nat → Nat → Nat
+  | [], acc => acc
+  | d :: ds, acc => encRevFast w ds ((acc <<< w) + d)
+
+theorem enc_append (B : Nat) : ∀ (A C : List Nat), enc B (A ++ C) = enc B A + enc B C * B ^ A.length
+  | [], C => by simp [enc]
+  | a :: as, C => by
+    simp only [List.cons_append, enc, enc_append B as C, List.length_cons, Nat.pow_succ',
+      Nat.mul_add, Nat.mul_left_comm B _ (B ^ as.length)]
+    omega
+
+theorem encRevFast_eq (w : Nat) : ∀ (G : List Nat) (acc : Nat),
+    encRevFast w G acc = enc (2 ^ w) G.reverse + acc * (2 ^ w) ^ G.length
+  | [], acc => by simp [encRevFast, enc]
+  | d :: ds, acc => by
+    simp only [encRevFast, encRevFast_eq w ds, List.reverse_cons, enc_append, enc,
+      Nat.mul_zero, Nat.add_zero, List.length_reverse, List.length_cons, Nat.pow_succ',
+      Nat.shiftLeft_eq, Nat.add_mul, Nat.mul_assoc]
+    omega
+
+theorem reverse_eq_range_getD (G : List Nat) :
+    G.reverse = (List.range G.length).map fun u => G.getD (G.length - 1 - u) 0 := by
+  apply List.ext_getElem
+  · simp
+  · intro i hi1 hi2
+    simp only [List.getElem_reverse, List.getElem_map, List.getElem_range]
+    have hlt : G.length - 1 - i < G.length := by simp at hi1; omega
+    simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt]
+
+theorem encRevFast_zero_eq_RstarOf (w : Nat) (G : List Nat) :
+    encRevFast w G 0 = RstarOf (2 ^ w) G := by
+  rw [encRevFast_eq, Nat.zero_mul, Nat.add_zero, reverse_eq_range_getD]
+  rfl
+
+/-- Direct `O(L)` evaluator for `win2DKernel k stride w r`. -/
+def win2DKernelFast (k stride w r : Nat) : Nat := encRevFast w (winWK k stride r) 0
+
+theorem win2DKernelFast_eq (k stride w r : Nat) :
+    win2DKernelFast k stride w r = win2DKernel k stride w r :=
+  encRevFast_zero_eq_RstarOf w (winWK k stride r)
+
+/-- Direct `O(N)` evaluator for `RstarOf (2 ^ w) (win1DKernel k r)`. -/
+def win1DKernelFast (k w r : Nat) : Nat := encRevFast w (win1DKernel k r) 0
+
+theorem win1DKernelFast_eq (k w r : Nat) :
+    win1DKernelFast k w r = RstarOf (2 ^ w) (win1DKernel k r) :=
+  encRevFast_zero_eq_RstarOf w (win1DKernel k r)
 
 theorem bad_diffCodeK (k stride i : Nat) (hstr : 3 * k + 1 < stride) (e w : Word)
     (hew : e.length = w.length) (he : e.length = 3 * k + 1) :
