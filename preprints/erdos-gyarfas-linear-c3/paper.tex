@@ -179,7 +179,7 @@ trivial and shifts chord $i$ by $a_i \mapsto a_i + t - T^{e_i} t$
 (\lean{EGLinearC3.hasSmallDyadicCycle\_of\_gauged\_conj}). Depending on the
 characteristic $p = \mathrm{char}(K)$ (or torsion assumptions on $A$), we
 embed $(A, T)$ equivariantly into one of four explicit models
-(\lean{EGLinearC3.Algebra}):
+(\lean{LinearC3/Algebra.lean}):
 \begin{enumerate}
   \item \textbf{Generic / coprime case ($\mathrm{MulBij}(A, 3)$):}
   Writing $p_0(a) = 3^{-1}(a + Ta + T^2 a)$ and $p_1(a) = a - p_0(a)$ gives an
@@ -341,19 +341,25 @@ $a = [15, 75, 0, 98, 41]$):
 The companion module \lean{MathProofs.ErdosGyarfas.TerminalResidues}
 (namespace \lean{EGTerminalResidues}) ports the three algebraic residue lemmas
 \lean{three\_arcs}, \lean{theta\_same\_arc}, and \lean{theta\_distinct\_arcs}
-(showing that two vertices joined by three internally disjoint paths with
-residues $a, b, c$ modulo $M$ force either an un-divisible cycle or $2a = 2b = 2c$
-in $\Z/M\Z$) and proves the longest-path chorded-cycle obstruction
-\lean{exists\_theta\_cycles\_of\_minDegree\_ge\_three} and
-\lean{exists\_simple\_cycle\_not\_dvd\_of\_minDegree\_ge\_three}: in any finite
-simple graph with minimum degree at least~$3$ and any modulus $M \ge 3$, there
-is a simple cycle whose length is not divisible by~$M$.
+(showing that over any commutative ring $R$ in which multiplication by~$2$ is
+injective---verified for $\Z/m\Z$ with $m$ odd by
+\lean{two\_mul\_eq\_zero\_zmod}---the pair-path residue congruences for three
+terminals on a cycle or on a theta graph force every arc residue to vanish)
+and proves the longest-path chorded-cycle obstruction
+\lean{exists\_theta\_cycles\_of\_minDegree\_ge\_three},
+\lean{theta\_unit\_branch\_not\_all\_dvd}, and
+\lean{exists\_simple\_cycle\_not\_dvd\_of\_minDegree\_ge\_three}: in any
+nonempty finite simple graph with minimum degree at least~$3$, there are three
+simple cycles of lengths $a + b$, $a + 1$, and $b + 1$ ($a, b \ge 2$), and
+consequently for every odd integer $m > 1$ there is a simple cycle whose length
+is not divisible by~$m$.
 
 \paragraph{Scope boundaries.}
 The formalization proves the entire headline of the research dossier
 unconditionally: Theorem~\ref{thm:linear}, Theorem~\ref{thm:abelian}, the
 scalar-translation corollary, Theorem~\ref{thm:sharp}, and the terminal-residue
-obstruction for graphs of minimum degree at least~$3$. Companion notes in
+obstruction for nonempty finite simple graphs of minimum degree at least~$3$
+and odd moduli $m > 1$. Companion notes in
 \lean{research/erdos-gyarfas/modular-covers/} that are \emph{not} formalized
 in Lean include the Menger $2$-fan reduction for general $2$-connected graphs
 in \lean{terminal-residues/}, the auxiliary per-prime $\le 16$ scans in

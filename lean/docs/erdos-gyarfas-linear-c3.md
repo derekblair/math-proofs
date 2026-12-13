@@ -15,7 +15,7 @@ All public theorems live in namespace `EGLinearC3` (built by the default target 
 - **`k33_sharpness_32` / `q3_sharpness_32`**:
   Explicit connected regular voltage lifts `sharpK33Graph` (`K₃,₃` lifted by `𝔽₁₃₉ ⋊₄₂ C₃`, `2,502` vertices) and `sharpQ3Graph` (`Q₃` lifted by `𝔽₁₀₃ ⋊₄₆ C₃`, `2,472` vertices) are proved `SimpleGraph.Connected`, proved to contain no simple cycle of length `4`, `8`, or `16`, and proved to contain a simple cycle of length `32`.
 - **Companion module `MathProofs.ErdosGyarfas.TerminalResidues`** (namespace `EGTerminalResidues`):
-  Ports the three algebraic residue lemmas (`three_arcs`, `theta_same_arc`, `theta_distinct_arcs`) from `research/erdos-gyarfas/modular-covers/terminal-residues/TerminalResidues.lean`, together with the minimum-degree-3 longest-path chorded-cycle obstruction (`exists_theta_cycles_of_minDegree_ge_three`, `exists_simple_cycle_not_dvd_of_minDegree_ge_three`).
+  Ports the three algebraic residue lemmas (`three_arcs`, `theta_same_arc`, `theta_distinct_arcs`, plus `two_mul_eq_zero_zmod`) from `research/erdos-gyarfas/modular-covers/terminal-residues/TerminalResidues.lean`, together with the longest-path chorded-cycle obstruction (`exists_theta_cycles_of_minDegree_ge_three`, `theta_unit_branch_not_all_dvd`, `exists_simple_cycle_not_dvd_of_minDegree_ge_three`) proving that every nonempty finite simple graph of minimum degree at least `3` has a simple cycle whose length is not divisible by any given odd integer `m > 1`.
 
 ## Proof map
 

@@ -5,7 +5,7 @@ Formalized preprint accompanying PR #144 (`MathProofs.ErdosGyarfas.LinearC3` and
 ## Files
 
 - [`paper.tex`](paper.tex): pure-ASCII LaTeX source matching all verified Lean 4 theorems in [`lean/MathProofs/ErdosGyarfas/LinearC3/Main.lean`](../../lean/MathProofs/ErdosGyarfas/LinearC3/Main.lean) and [`lean/MathProofs/ErdosGyarfas/TerminalResidues.lean`](../../lean/MathProofs/ErdosGyarfas/TerminalResidues.lean).
-- `paper.pdf`: pending compilation on a TeX-equipped host (no LaTeX/Tectonic installation is present on the verification host `dominic`).
+- `paper.pdf`: pending compilation on a TeX-equipped host (the verification host `dominic` has only plain `texlive-base`/`texlive-binaries` without `pdflatex`, `xelatex`, `lualatex`, `tectonic`, `latexmk`, or `article.cls`).
 
 ## Build
 
