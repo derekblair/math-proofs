@@ -56,8 +56,8 @@ another Hamilton cycle uses all six or at least nine different pairs
 occur as exact crossing sets. For eight edges, a second Hamilton cycle
 using two, four or eight crossings exists if a singleton support graph
 or its complement on either shore lacks a perfect matching. The same
-conclusion holds without the support hypothesis when one shore has four
-vertices. The proofs permit coincident cut endpoints.
+conclusion holds without the support hypothesis when one shore has at most
+five vertices. The proofs permit coincident cut endpoints.
 
 We formalize these results in Lean~4. The eight-cut support argument
 reduces the graph problem to thirteen finite cases. The kernel checks
@@ -483,35 +483,43 @@ Applying it to the graph reduction proves Theorem~\ref{thm:eight-support}
 (\lean{Sheehan.EightCutParity.eightCut\_support\_second\_hamilton},
 \lean{Sheehan.eightCut\_support\_headline}). No solver result is a hypothesis.
 
-\subsection{A short shore without a support assumption}
+\subsection{Short shores without a support assumption}
 \begin{theorem}\label{thm:short}
-In the same eight-cut setting, if one blue cycle has four vertices,
+In the same eight-cut setting, if one blue cycle has at most five vertices,
 a second Hamilton cycle uses two, four or eight cut edges, regardless of
 the two support graphs.
 \end{theorem}
 \begin{proof}
-Take $|X|=4$. Its four red paths are singletons, so the pairs of $P$
-are the two labels at each vertex. Choose two opposite blue edges
-$ab,cd$ of this square. For each edge there are two ways to match the
-two labels at one endpoint with the two at the other. Choosing independently
-gives four completions. In each take one label pair over $ab$ and one
-over $cd$.
+Suppose $|X|\le 5$. The four red paths on $X$ have $|X|-4$ internal
+edges altogether. We pair up these paths so that \emph{every} choice of
+one end from each path in a pair gives a blue edge. Two ends of a
+singleton stand for distinct labels at the same vertex.
 
-Each selected pair belongs to $S_X$. Deleting its blue edge leaves a
-spanning path, and the unused edge together with two singletons forms
-the complementary three-cover. Thus both corresponding singleton bits
-on $Y$ vanish if no two-crossing splice exists. If this completion is
-odd on $Y$, equation~\eqref{eq:eight-split} forces the split grouping
-the selected pairs together. This gives a two-cover on $Y$ different
-from the selected pairing. The edges $ab,cd$ themselves realize the
-selected pairing on $X$, yielding a four-crossing splice
+For $|X|=4$, take opposite edges of the blue square. For $|X|=5$, the
+unique red edge $ab$ is a chord of the blue pentagon by simplicity.
+Four blue edges meet $a$ or $b$. Write $cd$ for the remaining edge.
+The fifth vertex is a common blue neighbor of $a$ and $b$. Pair its
+singleton with the path $ab$, and pair the singletons at $c$ and $d$.
+
+For each pair of paths there are two bijections of their two sets of end
+labels. Choosing independently gives four completions. In each select
+one label pair over each pair of paths. Both selected pairs belong to
+$S_X$. Deleting the corresponding blue edge leaves a spanning path.
+The unused edge joins two red paths, leaving a three-cover with exactly
+the remaining labels. Moreover $X$ has a two-cover realizing the two
+selected pairs together. Join the red paths at the opposite ends in each
+pair, using the blue edges guaranteed above.
+
+Thus both corresponding singleton bits on $Y$ vanish if no two-crossing
+splice exists. If the completion is odd on $Y$, equation~\eqref{eq:eight-split}
+forces the split grouping the selected pairs together. This gives a
+two-cover on $Y$ different from the selected pairing and hence a
+four-crossing splice
 (\lean{Sheehan.EightCutShort.supported\_split\_forbidden}).
-
-Finally $A_Y(P)=1$ forces at least one of the four completions to be
-odd. Lean checks this implication for the 256 coordinate words and all
-three possible pairings of the four vertices. This contradicts the
-assumed absence of an alternate
-(\lean{Sheehan.eightCut\_four\_vertex\_shore\_headline}).
+But $A_Y(P)=1$ forces at least one of the four completions to be odd.
+Lean checks this implication for all 256 coordinate words and all three
+pairings of the four paths. This proves the claim
+(\lean{Sheehan.eightCut\_short\_shore\_headline}).
 \end{proof}
 
 \section{Exponential weak-domination obstructions and preserved finite certificates}\label{sec:weakdom}
@@ -632,7 +640,7 @@ for the build, replay and audit results, and
 
 The dossier reports an additional support-free census of shores through
 order twelve in \path{sheehan-eight-short-side.md}. Theorem~\ref{thm:short}
-treats order four. The remaining orders five through twelve are outside
+treats orders four and five. The remaining orders six through twelve are outside
 the present short-shore proof. In particular, no lower bound of thirteen
 on the shore orders in a counterexample follows from this formalization.
 

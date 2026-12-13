@@ -8,7 +8,7 @@ Suppose the edges left after removing a Hamilton cycle from a finite simple 4-re
 |---|---|
 | Six | Another Hamilton cycle uses all six, or at least nine distinct pairs are realized as exact crossing sets. |
 | Eight | Another Hamilton cycle uses two, four or eight if either singleton support graph or either of their complements has no perfect matching. |
-| Eight, with a four-vertex shore | The same conclusion holds without any support hypothesis. The other shore can have any size. |
+| Eight, with a shore of order at most five | The same conclusion holds without any support hypothesis. The other shore can have any size. |
 
 A singleton support edge requires a spanning path on the shore **and** a complementary three-path cover on the other six labels. The support theorem includes a kernel proof that the parity model is empty. Its 13 cases use reverse unit propagation with initial clauses derived from the graph constraints. Neither a solver result nor a certificate-validity assumption appears in the graph theorem.
 
@@ -24,13 +24,13 @@ import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 
 #check Sheehan.sixCut_twoCycle_headline
 #check Sheehan.eightCut_support_headline
-#check Sheehan.eightCut_four_vertex_shore_headline
+#check Sheehan.eightCut_short_shore_headline
 #check Sheehan.EightCutParity.eightCutParityModel_isEmpty
 #check Sheehan.WeakDomination.connected_exp_weak_dom_obstructions
 #check SheehanBothFixedMatchings.fixture_fourVertexConnected
 ```
 
-The [dossier](../../research/reports/2026-11-29-sheehan-three-cut/) reports a support-free census through order twelve. The short-shore argument here covers order four. Orders five through twelve, a lift for arbitrary quartic skeletons, and the full graph interpretation of the fixed-matching enumeration are outside the formalization. The unrestricted eight-cut case and Sheehan's conjecture remain open.
+The [dossier](../../research/reports/2026-11-29-sheehan-three-cut/) reports a support-free census through order twelve. The short-shore argument here covers orders four and five. Orders six through twelve, a lift for arbitrary quartic skeletons, and the full graph interpretation of the fixed-matching enumeration are outside the formalization. The unrestricted eight-cut case and Sheehan's conjecture remain open.
 
 ## Reproducing the paper
 
@@ -38,8 +38,8 @@ In this directory, run `pdflatex -no-shell-escape -halt-on-error -interaction=no
 
 | Artifact | SHA-256 |
 |---|---|
-| `paper.tex` | `3820c4d69002c33b7362f3391da6c036cdcbd39422a87d3f84f281ba3a110968` |
-| `paper.pdf` | `64c7956aea27b1fdc4d2097b771a25e3683bf2cc0f8db353554eafcdd4fbbde1` |
+| `paper.tex` | `2db2e1a6bcb63d605987e90b4d6cc1f37ec781964f00c04115c8c2df3ee9c7b3` |
+| `paper.pdf` | `55be9bf4ded1860e6125b445658ab9f3a67d56ee4323f6151a7855e43791d0c9` |
 
 ## Citation
 

@@ -23,6 +23,7 @@ import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 #print axioms Sheehan.EightCutParity.eightCut_support_second_hamilton
 #print axioms Sheehan.eightCut_support_headline
 #print axioms Sheehan.EightCutShort.supported_split_forbidden
+#print axioms Sheehan.eightCut_short_shore_headline
 #print axioms Sheehan.eightCut_four_vertex_shore_headline
 #print axioms Sheehan.weakDomination_exponential_headline
 #print axioms Sheehan.WeakDomination.packing_lower

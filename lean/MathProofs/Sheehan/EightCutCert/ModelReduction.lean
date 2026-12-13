@@ -1022,7 +1022,7 @@ theorem pairing_eq_pair8 (xX xY : PerfMatch 8 → Bool) :
     rw [card_filter, sum_product]
     refine sum_congr rfl fun i _ => ?_
     by_cases hx : xX (match105 i) = true
-    · simp [hx, card_filter]
+    · simp only [hx, ↓reduceIte, true_and, card_filter]
     · simp [hx]
   have hodd_sum : ∀ (s : Finset (Fin 105)) (f : Fin 105 → ℕ),
       decide (Odd (∑ i ∈ s, f i)) = decide (Odd (s.filter fun i => Odd (f i)).card) := by

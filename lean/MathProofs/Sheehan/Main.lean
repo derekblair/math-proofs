@@ -44,8 +44,8 @@ Bundles the Lean 4 formalization of the major theorems in pull request #149
    `eightCut_support_second_hamilton` / `eightCut_support_headline`
    (preserving `eightCut_support_second_hamilton_of_unsat` and
    `eightCut_parity_reduction_headline`).
-6. **Four-vertex shore** (`EightCutShort.lean`):
-   `EightCutShort.four_vertex_shore` needs no support assumption.
+6. **Shores of order at most five** (`EightCutShort.lean`):
+   `EightCutShort.short_shore` needs no support assumption.
 7. **Unconditional Exponential Weak-Domination Obstruction Family** (`WeakDomination.lean`):
    `port_packing_no_weak_dom`, `weakObsGraph_isFourRegular`, `obsCycleEdges_isHamilton`,
    `obsCycleEdges_injective`, `obsCycleEdges_no_weak_dom`, and
@@ -203,6 +203,28 @@ theorem eightCut_support_headline {V : Type*} [Fintype V] [DecidableEq V]
         H ∩ cutEdges G X = cutEdges G X) :=
   eightCut_support_second_hamilton G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY eCut hnoPM
 
+/-- In the two-cycle setting a shore of order at most five on either side suffices,
+regardless of the size of the other shore or the singleton support graphs. -/
+theorem eightCut_short_shore_headline {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) (hreg : IsFourRegularSimple G)
+    (R B_X B_Y : Finset (Sym2 V)) (X : Finset V)
+    (hR : IsHamiltonCycleEdges G R)
+    (hBX : IsCycleOn G X B_X) (hBY : IsCycleOn G Xᶜ B_Y)
+    (hdisjX : Disjoint R B_X) (hdisjY : Disjoint R B_Y)
+    (hcut : (cutEdges G X).card = 8) (hn : X.card ≤ 5 ∨ Xᶜ.card ≤ 5) :
+    ∃ H : Finset (Sym2 V), IsHamiltonCycleEdges G H ∧ H ≠ R ∧
+      ((H ∩ cutEdges G X).card = 2 ∨ (H ∩ cutEdges G X).card = 4 ∨
+        H ∩ cutEdges G X = cutEdges G X) := by
+  rcases hn with h | h
+  · exact EightCutShort.short_shore G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY hcut h
+  · have hsymm : cutEdges G Xᶜ = cutEdges G X := by
+      ext e
+      simp only [cutEdges, mem_filter, compl_compl]
+      exact ⟨fun ⟨h1, h2, h3⟩ => ⟨h1, h3, h2⟩, fun ⟨h1, h2, h3⟩ => ⟨h1, h3, h2⟩⟩
+    have h' := EightCutShort.short_shore G hreg R B_Y B_X Xᶜ hR hBY
+      (by rwa [compl_compl]) hdisjY hdisjX (by rwa [hsymm]) h
+    rwa [hsymm] at h'
+
 /-- In the two-cycle setting a four-vertex shore on either side suffices,
 regardless of the size of the other shore or the singleton support graphs. -/
 theorem eightCut_four_vertex_shore_headline {V : Type*} [Fintype V] [DecidableEq V]
@@ -215,15 +237,8 @@ theorem eightCut_four_vertex_shore_headline {V : Type*} [Fintype V] [DecidableEq
     ∃ H : Finset (Sym2 V), IsHamiltonCycleEdges G H ∧ H ≠ R ∧
       ((H ∩ cutEdges G X).card = 2 ∨ (H ∩ cutEdges G X).card = 4 ∨
         H ∩ cutEdges G X = cutEdges G X) := by
-  rcases hn with h | h
-  · exact EightCutShort.four_vertex_shore G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY hcut h
-  · have hsymm : cutEdges G Xᶜ = cutEdges G X := by
-      ext e
-      simp only [cutEdges, mem_filter, compl_compl]
-      exact ⟨fun ⟨h1, h2, h3⟩ => ⟨h1, h3, h2⟩, fun ⟨h1, h2, h3⟩ => ⟨h1, h3, h2⟩⟩
-    have h' := EightCutShort.four_vertex_shore G hreg R B_Y B_X Xᶜ hR hBY
-      (by rwa [compl_compl]) hdisjY hdisjX (by rwa [hsymm]) h
-    rwa [hsymm] at h'
+  exact eightCut_short_shore_headline G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY hcut
+    (by omega)
 
 /-- **Unconditional Exponential Weak-Domination Obstruction Headline**:
 for every `k ≥ 1`, there exists a simple 4-regular graph of order `40 * k` possessing at
