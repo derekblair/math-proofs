@@ -1,0 +1,3 @@
+# Both repairs for one parity state excluded
+
+For the first ID62 u2 literal parity mask, the prior exact sizing found two repairs of weight nine and none smaller. This packet closes repair index 0: 824 visible fields, 2 certified empty domains and 822 complete exact solver negatives, with no skipped field, cap, or feasible candidate. The separate repair-1 terminal packet closes the other repair. Thus the first u2 state and its two lifted crossings are excluded in the stated W16/B12, parity-5/7, mixed E41, focal-c9 slice. The other three ID62 parity states and unrestricted ex(Q8,C4) remain open. This is not a Lean graph proof.

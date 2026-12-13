@@ -1,0 +1,14 @@
+post-test adaptive GF7 row openings: 343 real paths, 2401 independent-test paths, exact scaled measures agree
+nonzero adaptive-full toy branch gap multiplied exactly by 1/5
+tight synthetic static/adaptive total variation: 1/10 1/2
+q/f/helper/whole-batched/whole-independent/guess-loss: 29 4 1888 82109 106397 635376
+q/f/helper/whole-batched/whole-independent/guess-loss: 36 11 1664 99357 113789 105896/55
+q/f/helper/whole-batched/whole-independent/guess-loss: 42 17 1472 114141 120125 22692/85
+q/f/helper/whole-batched/whole-independent/guess-loss: 46 21 1344 123997 124349 30256/285
+four extra fresh opening calls, with raw replies: 92221 vs 110877
+Lean (version 4.27.0, x86_64-unknown-linux-gnu, commit db93fe1608548721853390a10cd40580fe7d22ae, Release)
+'AdaptiveProjection.four_additional_unicasts' does not depend on any axioms
+'AdaptiveProjection.counts' does not depend on any axioms
+'AdaptiveProjection.wire' does not depend on any axioms
+'AdaptiveProjection.strict_matched_winner_cap' depends on axioms: [propext, Quot.sound]
+'AdaptiveProjection.compare_reduction_loss' does not depend on any axioms

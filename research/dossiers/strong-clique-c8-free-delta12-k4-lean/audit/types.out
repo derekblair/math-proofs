@@ -1,0 +1,36 @@
+@K4D12.c8free_strongClique_le_d12 : ∀ {V : Type u_1} [inst : Fintype V] (G : SimpleGraph V)
+  [inst_1 : DecidableRel G.Adj] {Δ : ℕ},
+  12 ≤ Δ →
+    G.maxDegree ≤ Δ →
+      (¬∃ u p, p.IsCycle ∧ p.length = 8) →
+        ∀ (C : Finset (Sym2 V)),
+          (∀ e ∈ C, e ∈ G.edgeSet) →
+            (∀ e₁ ∈ C,
+                ∀ e₂ ∈ C, ∀ (he₁ : e₁ ∈ G.edgeSet) (he₂ : e₂ ∈ G.edgeSet), G.lineGraph.edist ⟨e₁, he₁⟩ ⟨e₂, he₂⟩ ≤ 2) →
+              C.card ≤ 7 * (Δ - 3)
+@K4D12.c8free_strongClique_le_maxDegree_d12 : ∀ {V : Type u_1} [inst : Fintype V] (G : SimpleGraph V)
+  [inst_1 : DecidableRel G.Adj],
+  12 ≤ G.maxDegree →
+    (¬∃ u p, p.IsCycle ∧ p.length = 8) →
+      ∀ (C : Finset (Sym2 V)),
+        (∀ e ∈ C, e ∈ G.edgeSet) →
+          (∀ e₁ ∈ C,
+              ∀ e₂ ∈ C, ∀ (he₁ : e₁ ∈ G.edgeSet) (he₂ : e₂ ∈ G.edgeSet), G.lineGraph.edist ⟨e₁, he₁⟩ ⟨e₂, he₂⟩ ≤ 2) →
+            C.card ≤ 7 * (G.maxDegree - 3)
+@K4D12.c8free_strongClique_le_fin_d12 : ∀ {N Δ : ℕ} (G : SimpleGraph (Fin N)) [inst : DecidableRel G.Adj],
+  12 ≤ Δ →
+    G.maxDegree ≤ Δ →
+      (¬∃ u p, p.IsCycle ∧ p.length = 8) →
+        ∀ (C : Finset (Sym2 (Fin N))),
+          (∀ e ∈ C, e ∈ G.edgeSet) →
+            (∀ e₁ ∈ C,
+                ∀ e₂ ∈ C, ∀ (he₁ : e₁ ∈ G.edgeSet) (he₂ : e₂ ∈ G.edgeSet), G.lineGraph.edist ⟨e₁, he₁⟩ ⟨e₂, he₂⟩ ≤ 2) →
+              C.card ≤ 7 * (Δ - 3)
+K4D12.boundary_k4_d12 : (KGLow.hairyKDelta 4 12).edgeFinset.card = 63 ∧
+  (KGLow.hairyKDelta 4 12).maxDegree = 12 ∧
+    (KGLow.hairyKDelta 4 12).edgeFinset.card ≤ 7 * ((KGLow.hairyKDelta 4 12).maxDegree - 3)
+K4D12.hairyKDelta_attains_d12 : ∀ (Δ : ℕ),
+  12 ≤ Δ →
+    (KGLow.hairyKDelta 4 Δ).edgeFinset.card = 7 * (Δ - 3) ∧
+      (KGLow.hairyKDelta 4 Δ).maxDegree = Δ ∧
+        (KGLow.hairyKDelta 4 Δ).edgeFinset.card ≤ 7 * ((KGLow.hairyKDelta 4 Δ).maxDegree - 3)
