@@ -140,11 +140,13 @@ private theorem pair_invariant {M : ℕ} (e : Equiv.Perm (Fin n))
     rw [sym i j, f j i hj, sym (e j) (e i)]
   rw [he, he, fixed hi, fixed hj]
 
-/-- A permuted completion would contradict the positive child for the representative. -/
-theorem exclude_permutation [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G P A S)
+/-- It suffices to refute completions isomorphic to the given graph. This form
+also transports additional hypotheses such as a bound on distances. -/
+theorem exclude_permutation_of_iso [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G P A S)
     (hA : SymmetricMask n A) {u v w : Fin n} (h : preserves n D P A S s = true)
     (hu : relabel s u = u) (hv : relabel s v = w)
-    (hy : Refuted n D (addPair n P u v, A, S)) : ¬G.Adj u w := by
+    (hy : ∀ (H : SimpleGraph (Fin n)) [DecidableRel H.Adj], Candidate D H →
+      Inv H (addPair n P u v) A S → (H ≃g G) → False) : ¬G.Adj u w := by
   have hc (i : ℕ) (hi : Touched s i) := checked h hi
   simp only [checkRow, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, beq_iff_eq] at hc
   obtain ⟨e,he⟩ := perm_of_bounds (n := n) (s := s) (fun i hi => (hc i hi).1.1.1.1)
@@ -174,6 +176,13 @@ theorem exclude_permutation [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv 
   have hadj : H.Adj u v := by
     change G.Adj (e u) (e v)
     rwa [show e u = u from Fin.ext ((he u).trans hu), show e v = w from Fin.ext ((he v).trans hv)]
-  exact hy H hH (hJ.addPair_pos hadj) hA
+  exact hy H hH (hJ.addPair_pos hadj) iso
+
+/-- A permuted completion would contradict the positive child for the representative. -/
+theorem exclude_permutation [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G P A S)
+    (hA : SymmetricMask n A) {u v w : Fin n} (h : preserves n D P A S s = true)
+    (hu : relabel s u = u) (hv : relabel s v = w)
+    (hy : Refuted n D (addPair n P u v, A, S)) : ¬G.Adj u w := by
+  exact exclude_permutation_of_iso hG hI hA h hu hv fun H _ hH hJ _ => hy H hH hJ hA
 
 end MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric
