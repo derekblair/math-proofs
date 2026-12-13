@@ -46,28 +46,36 @@ distance three of $h$. Then the graph contains a $4$-cycle or an $8$-cycle.
 No bound on the degree of $h$, on the diameter or on triangles is assumed.
 The dossier's written proofs at the largest orders are proved as well, from
 a rooted deficit identity that Lean derives from the graph. In diameter
-four, a graph with no $4$-cycle and no $8$-cycle has order at most $40$ in~S,
-at most $40$ in~T (whether the two hubs are adjacent or not), and at most $40$
-in~M (and at most $45$ with no $8$-cycle alone). Without any cycle
-hypothesis, T~excludes order~$48$ and M~excludes order~$49$. Every finite-order
-gap case across all three profiles---in~S (orders $41$--$44$), in~T
-(nonadjacent hubs at orders $42$ and~$44$, and adjacent hubs at orders $42$,
-$44$ and~$46$), and in~M (orders $45$, $43$ and~$41$)---is
-excluded by Lean proofs down to labelled charts whose completions are refuted by
-kernel-checked certificates (\lean{decide +kernel}) through a checker proved
+four, a graph with no $4$-cycle and no $8$-cycle has order at most $38$ in~S
+(pushing two orders below $40$ via \lean{SingleHub40} and \lean{SingleHub39}),
+at most $40$ in~T (whether the two hubs are adjacent or not), and at most $39$
+in~M (from order $40$ and parity; and at most $45$ with no $8$-cycle alone).
+Without any cycle hypothesis, T~excludes order~$48$ and M~excludes order~$49$.
+Every finite-order gap case across all three profiles---in~S (orders
+$39$--$44$), in~T (nonadjacent hubs at orders $42$ and~$44$, and adjacent hubs
+at orders $42$, $44$ and~$46$), and in~M (orders $45$, $43$ and~$41$)---is
+excluded by Lean proofs down to labelled charts whose completions are refuted
+by kernel-checked certificates (\lean{decide +kernel}) through a checker proved
 sound. Consequently \lean{SingleHubGap}, \lean{TwoDegreeFourGap} and
 \lean{MixedHubGap} all hold unconditionally in Lean, every graph of order
-$n>40$ in any of the three profiles is proved unconditionally to contain a
+$n>38$ in~S, $n>39$ in~M, or $n>40$ in~T is proved unconditionally to contain a
 $4$-cycle or an $8$-cycle, and part~(3) of Theorem~5.1 of Ducoffe and Dumitru
-(\lean{DucoffeDumitruCubic48}) is eliminated completely. All three headline
-claims S, T and~M therefore follow in Lean from part~(1) of Theorem~5.1 alone
-(\lean{DucoffeDumitruOrder40}, $n\le 40$, \lean{allThreeTheorems\_of\_dd40}),
-with zero remaining finite-order residual cases. Theorem~5.1(1) is an external
-computer verification and enters only as a hypothesis, so the three headline
-claims themselves are not unconditional Lean theorems. The
-Lean results use only the axioms \lean{propext}, \lean{Classical.choice} and
-\lean{Quot.sound}. The certificates are checked by the kernel
-(\lean{decide +kernel}), not by compiled code (\lean{native\_decide}).
+(\lean{DucoffeDumitruCubic48}) is eliminated completely. At the low-order end,
+we formalize Sections~2--4 of Ducoffe and Dumitru (arXiv:2609.28594v1) in full,
+prove $n\le 9$ analytically (\lean{hasCycleOfLength\_four\_of\_le\_9}), and
+prove Royle's theorem $n\le 15$ unconditionally for every graph of minimum
+degree at least three (\lean{hasDyadicCycle\_of\_le\_15}, $115$ degree-sequence
+cases, $720{,}972$ certificate nodes). All three headline claims S, T and~M
+therefore follow in Lean from the tightened minimal-counterexample residual
+\lean{DucoffeDumitruMin 15 40} (specifically $16\le n\le 38$ for~S,
+$16\le n\le 39$ for~M, and $16\le n\le 40$ for~T;
+\lean{allThreeTheorems\_of\_ddMin40} and \lean{allThreeTheorems\_of\_reduced}),
+with zero remaining finite-order gap propositions. The $16\le n\le 40$ range of
+Theorem~5.1(1) is an external computer verification and enters only as a
+hypothesis, so the three headline claims themselves are not unconditional Lean
+theorems. The Lean results use only the axioms \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. The certificates are checked by
+the kernel (\lean{decide +kernel}), not by compiled code (\lean{native\_decide}).
 \end{abstract}
 
 \section{Introduction and status of the claims}\label{sec:intro}
@@ -86,14 +94,17 @@ is cubic and $n\le 48$. Then $G$ contains a cycle whose length is a power
 of two.
 \end{theorem}
 
-Only part~(1) is now needed for the three headline claims. Both parts~(1)
-and~(3) are stated in Lean as the propositions \lean{DucoffeDumitruOrder40} and
-\lean{DucoffeDumitruCubic48} (Section~\ref{sec:statements}), for nonempty
-vertex sets, and are never proved. The earlier reduction used them through four
-profile restrictions (Definition~\ref{def:small}); Section~\ref{sec:tadj}
+Only the $16\le n\le 40$ range of part~(1) is now needed for the three
+headline claims (specifically $16\le n\le 38$ for~S, $16\le n\le 39$ for~M,
+and $16\le n\le 40$ for~T). Both parts~(1) and~(3) are stated in Lean as the
+propositions \lean{DucoffeDumitruOrder40} and \lean{DucoffeDumitruCubic48}
+(Section~\ref{sec:statements}), for nonempty vertex sets. Section~\ref{sec:tadj}
 discharges adjacent degree-four hubs at all orders $n>40$ directly in Lean,
-eliminating \lean{DucoffeDumitruCubic48} and reducing all three claims to
-\lean{DucoffeDumitruOrder40} alone.
+eliminating \lean{DucoffeDumitruCubic48}; Section~\ref{sec:s4039} pushes S down
+to $n>38$ and M down to $n>39$; and Section~\ref{sec:dd} formalizes
+Sections~2--4 of~\cite{DD} together with Royle's theorem ($n\le 15$)
+unconditionally, reducing all three claims to minimal counterexamples on
+$16\le n\le 40$ (\lean{DucoffeDumitruMin 15 40}).
 
 The dossier \path{research/eg-diameter-four-hubs/} of pull request \#140
 considers finite connected simple graphs of diameter at most four;
@@ -132,9 +143,12 @@ T with nonadjacent hubs, no $C_4$ and no $C_8$: orders $42$ and~$44$ excluded, s
 T with adjacent hubs, no $C_4$ and no $C_8$: orders $42$, $44$, $46$ and~$48$ excluded, so $n\le 40$ and Theorem~\ref{thm:dd}(3) is eliminated (Section~\ref{sec:tadj}) & Proved in Lean, with kernel-checked certificates (\lean{TwoDegreeFourAdj.card\_le\_40\_of\_two\_degree\_four\_adj}, \lean{twoDegreeFourAdjacent\_of\_dd40}). \\
 M with no $C_4$ and no $C_8$: orders $45$, $43$ and~$41$ excluded, so $n\le 40$ and \lean{MixedHubGap} holds unconditionally (Sections~\ref{sec:m45}--\ref{sec:m41}) & Proved in Lean, with kernel-checked certificates (\lean{mixedHubGap}, \lean{MixedHub41.false\_of\_41}). \\
 All three claims S, T and~M follow from \lean{DucoffeDumitruOrder40} (Theorem~\ref{thm:dd}(1)) alone, with zero residual gap and without Theorem~\ref{thm:dd}(3) (Theorem~\ref{thm:residual}) & Proved in Lean (\lean{allThreeTheorems\_of\_dd40}). \\
+S with a far hub, no $C_4$ and no $C_8$: orders $40$ and~$39$ excluded, so $n\le 38$; M by parity has $n\le 39$ (Section~\ref{sec:s4039}) & Proved in Lean (\lean{card\_le\_38\_of\_single\_hub}, \lean{card\_le\_39\_of\_mixed}). \\
+Ducoffe--Dumitru~\cite{DD} Sections~2--4, analytical $n\le 9$, and Royle's theorem $n\le 15$ for all graphs with $\delta\ge 3$ (Section~\ref{sec:dd}) & Proved in Lean (\lean{DucoffeDumitru.hasDyadicCycle\_of\_le\_15}, \lean{IsMinCounterexample.sixteen\_le\_card}). \\
+Tightened reduction of S, M, T to minimal counterexamples on $16\le n\le 38$, $16\le n\le 39$, $16\le n\le 40$ (Theorem~\ref{thm:residual}) & Proved in Lean (\lean{singleHubTheorem\_of\_ddMin38}, \lean{mixedHubTheorem\_of\_ddMin39}, \lean{allThreeTheorems\_of\_ddMin40}, \lean{allThreeTheorems\_of\_reduced}). \\
 The restrictions of Theorem~\ref{thm:dd} & Proved in Lean from Theorem~\ref{thm:dd}(1),(3) (Proposition~\ref{prop:small}); \lean{TwoDegreeFourAdjacent} also follows from Theorem~\ref{thm:dd}(1) alone (Corollary~\ref{cor:tadj}). \\
-Theorem~\ref{thm:dd}(1) (\lean{DucoffeDumitruOrder40}, $n\le 40$) & External computation, sole remaining hypothesis. \\
-Claims S, T, M & Stated exactly in Lean; conditional on Theorem~\ref{thm:dd}(1) alone (every order $n>40$ proved unconditionally). \\
+Minimal counterexamples on $16\le n\le 40$ (\lean{DucoffeDumitruMin 15 40}) & External SMS computation~\cite[Section~5]{DD}, sole remaining hypothesis. \\
+Claims S, T, M & Stated exactly in Lean; unconditional for $n\le 15$ and for $n>38$ (S), $n>39$ (M), $n>40$ (T); conditional on \lean{DucoffeDumitruMin 15 40} on the middle band. \\
 \bottomrule
 \end{tabular}
 \caption{What is proved in Lean.}\label{tab:status}
@@ -145,7 +159,7 @@ is the only one that works at every order without Theorem~\ref{thm:dd} or
 an enumeration; the others bound the order. In the single-hub profile it
 settles every hub of eccentricity at most three at every order. The
 remaining hubs have eccentricity four. Then the order is at most $46$, and
-at most $40$ if there is no $C_4$ and no $C_8$.
+at most $38$ if there is no $C_4$ and no $C_8$.
 
 \paragraph{Prior work.} We know of no earlier statement of these three
 profiles. The dossier makes no priority claim, and neither does this note.
@@ -1781,6 +1795,184 @@ Theorem~\ref{thm:tadj}: for adjacent hubs, orders $n>40$ yield a $C_4$ or a
 $C_8$ (hence a dyadic cycle) unconditionally, while orders $n\le 40$ fall
 directly under \lean{DucoffeDumitruOrder40}.
 
+\section{Single hub at orders 40 and 39, and parity at order 40 in M}\label{sec:s4039}
+
+Beyond discharging all finite-order gap propositions of the dossier, the same
+universal certificate architecture pushes the unconditional $\{C_4,C_8\}$
+threshold below~$40$ in both S and~M.
+
+\begin{theorem}[\lean{SingleHub40.false\_of\_40},
+\lean{SingleHub39.false\_of\_39}]\label{thm:s4039}
+Under the hypotheses of~S, suppose some vertex is at distance four from the hub
+and $G$ has no $C_4$ and no $C_8$. Then $n\ne 40$ and $n\ne 39$.
+\end{theorem}
+
+\begin{corollary}[\lean{card\_le\_39\_of\_single\_hub},
+\lean{card\_le\_38\_of\_single\_hub},
+\lean{singleHub\_four\_or\_eight\_of\_gt\_38},
+\lean{card\_le\_39\_of\_mixed},
+\lean{mixedHub\_four\_or\_eight\_of\_gt\_39}]\label{cor:s38m39}
+Let $G$ satisfy \lean{DiamLE G 4}.
+\begin{enumerate}
+\item Under the hypotheses of~S, no $C_4$ and no $C_8$ forces a vertex at
+distance four from the hub and $n\le 38$; equivalently every graph of order
+$n>38$ in~S contains a $C_4$ or a $C_8$.
+\item Under the hypotheses of~M, parity (Theorem~\ref{thm:orders}) and
+Corollary~\ref{cor:m40} force $n\le 39$ when $G$ has no $C_4$ and no $C_8$;
+equivalently every graph of order $n>39$ in~M contains a $C_4$ or a $C_8$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}[Proof of Theorem~\ref{thm:s4039}]
+At any far root $x$, Theorem~\ref{thm:deficit} gives
+$7\eta_1+3\eta_2+\eta_3+10b_2+4b_3+b_4=46-n$. Thus $\eta_1=b_2=0$ at both
+$n=40$ and $n=39$, and $\eta_2\in\{0,2\}$, $b_3\in\{0,1\}$.
+\begin{itemize}
+\item \emph{Order $40$} (\lean{SingleHub40}): here
+$3\eta_2+\eta_3+4b_3+b_4=6$.
+\begin{itemize}
+\item If $\eta_2=2$ then $b_3=\eta_3=b_4=0$: the two \lean{L2Chart} modes
+(\lean{m = false}, sibling $L_2$ edge, $1$ bucket; \lean{m = true},
+cross-branch $L_2$ edge, $6$ hub-placement buckets) are refuted across all
+valid rim hub labels and all odd degrees by $7$ bucketed universal certificates
+($126{,}847$ nodes, $34$ \lean{.hole} cut pieces across $5$ shards in
+\lean{SingleHub40.CertsA2*}).
+\item Otherwise $\eta_2=0$ at every far root. If $b_3=1$, then $\eta_3+b_4=2$,
+normalizing via \lean{SingleHub40.NormalizeB3} to $17$ merged-tree orbits
+($12$ with one horizontal edge and no folds, $5$ with no horizontal edge and
+two folds), all refuted in \lean{SingleHub40.CertsB3*} ($17{,}998$ nodes, $2$
+\lean{.hole} cut pieces).
+\item Otherwise every far root is tight (\lean{SingleHubRim.FarTight}), so
+$b_4\le 2$ and $(\eta_3,b_4)\in\{(4,2),(6,0)\}$. Normalizing via
+\lean{SingleHub40.NormalizeTight} leaves $28$ orbits at $(4,2)$ ($6{,}384$
+nodes, $1$ \lean{.hole} cut piece) and $160$ orbits at $(6,0)$ ($4{,}270$
+nodes, zero cut pieces), all refuted in \lean{SingleHub40.CertsTight}.
+\end{itemize}
+In total, \lean{SingleHub40} uses $155{,}499$ certificate nodes across $11$
+generated modules.
+\item \emph{Order $39$} (\lean{SingleHub39}): here
+$3\eta_2+\eta_3+4b_3+b_4=7$.
+\begin{itemize}
+\item If $\eta_2=2$ then $b_3=\eta_3=0$ and $b_4=1$: normalizing via
+\lean{SingleHub39.NormalizeA2} leaves $4$ \lean{L2Chart} orbits refuted in
+\lean{SingleHub39.CertsA2*} ($590$ nodes, zero cut pieces).
+\item Otherwise $\eta_2=0$ at every far root. If $b_3=1$, then $\eta_3+b_4=3$,
+normalizing via \lean{SingleHub39.NormalizeB3} to $47$ merged-tree orbits
+($41$ with one horizontal edge and one fold, $6$ with no horizontal edge and
+three folds), all refuted in \lean{SingleHub39.CertsB3*} ($22{,}037$ nodes,
+$1$ \lean{.hole} cut piece).
+\item Otherwise every far root is tight (\lean{SingleHubRim.FarTight}), forcing
+$b_4\le 2$ and hence $(\eta_3,b_4)=(6,1)$. Normalizing via
+\lean{SingleHub39.NormalizeTight} leaves $290$ orbits, all refuted in
+\lean{SingleHub39.CertsTight} ($10{,}209$ nodes, zero cut pieces).
+\end{itemize}
+In total, \lean{SingleHub39} uses $32{,}836$ certificate nodes across $8$
+generated modules.
+\end{itemize}
+All $188{,}335$ nodes across both orders are kernel-checked with
+\lean{decide +kernel}.
+\end{proof}
+
+\section{Ducoffe--Dumitru structural theory and Royle's theorem ($n\le 15$)}\label{sec:dd}
+
+At the low-order end, the module hierarchy \lean{DucoffeDumitru} formalizes all
+of Sections~2--4 of Ducoffe and Dumitru~\cite{DD} together with an analytical
+proof for $n\le 9$ and an unconditional kernel-checked proof of Royle's theorem
+$n\le 15$ for every finite simple graph of minimum degree at least three.
+
+A finite simple graph $G$ is an Erd\H{o}s--Gy\'arf\'as \emph{counterexample}
+(\lean{DucoffeDumitru.IsCounterexample}) if it is nonempty, has minimum degree
+at least three, and has no dyadic cycle; it is a \emph{minimal counterexample}
+(\lean{DucoffeDumitru.IsMinCounterexample}) if it minimizes $(|V|,|E|)$
+lexicographically among all counterexamples. Every counterexample yields a
+minimal counterexample of no greater order on \lean{Fin k}
+(\lean{DucoffeDumitru.exists\_min\_counterexample}). Write $L$ for the
+degree-$3$ vertices (\lean{lowVerts}), $H$ for the vertices of degree at least
+$4$ (\lean{highVerts}), $h=|H|$, and $L_i$ for the vertices of $L$ with
+exactly $i$ neighbours in $H$ (\lean{lowVertsOf}).
+
+\begin{theorem}[Ducoffe--Dumitru~\cite[Sections~2--4]{DD}, formalized in
+\lean{DucoffeDumitru}]\label{thm:dd24}
+Let $G$ be a minimal counterexample of order $n$.
+\begin{enumerate}
+\item \emph{Connectivity} (\lean{DucoffeDumitru.Connectivity}): every edge of
+$G$ lies on a cycle of length $2^k+1$ for some $k\ge 1$
+\textup{(\lean{IsMinCounterexample.edge\_in\_dyadic\_plus\_one\_cycle},
+Lemma~2.1)}; $G$ is connected, bridgeless, and $2$-edge-connected
+\textup{(\lean{connected}, \lean{not\_isBridge}, \lean{isEdgeConnected\_two},
+Corollary~2.2)}; every cut vertex satisfies all seven structural properties of
+Theorem~2.3 \textup{(\lean{cut\_vertex\_structure})}; and if $n$ is even then
+$G$ is $2$-connected \textup{(\lean{biconnected\_of\_even}, Corollary~2.4)}.
+\item \emph{Royle reductions and sparsity} (\lean{DucoffeDumitru.Basic}):
+every $2$-degenerate graph on $n\ge 2$ vertices has at most $2n-3$ edges
+\textup{(\lean{edges\_le\_of\_two\_degenerate}, Lemma~3.1)}; $G$ satisfies all
+five Royle reductions---no edge inside $H$, no proper subgraph of minimum
+degree $\ge 3$, every vertex of $L$ has a neighbour in $L$, deleting any vertex
+leaves a $2$-degenerate graph, and $L\ne\emptyset$
+\textup{(\lean{no\_high\_high\_adj}, \lean{no\_proper\_subgraph\_min\_deg\_three},
+\lean{exists\_low\_adj\_of\_low}, \lean{two\_degenerate\_induce\_compl},
+\lean{exists\_low\_vertex}, Lemma~3.2)}; $|E(G)|\le 2n-2$
+\textup{(\lean{edges\_le\_two\_mul\_sub\_two}, Theorem~3.3)}; and
+$2n\le 3|L|$ \textup{(\lean{two\_mul\_card\_le\_three\_mul\_low},
+Proposition~3.4)}.
+\item \emph{Doubling graph and subdivisions} (\lean{DucoffeDumitru.Doubling}):
+the doubling graph on $H$ (joining two high vertices sharing a neighbour in
+$L_2$, \lean{doublingGraph}) is dyadic-cycle-free and $2$-degenerate, whence
+$|L_2|\le 2h-3$ for $h\ge 2$ \textup{(\lean{card\_lowVertsOf\_two\_le},
+Lemma~3.5)} and $|L_2|\le 4$ for $h=4$
+\textup{(\lean{card\_lowVertsOf\_two\_le\_four\_of\_high\_eq\_four})};
+$L\ne L_2$ \textup{(\lean{lowVerts\_ne\_lowVertsOf\_two}, Corollary~3.6)};
+$3h+3\le n$ \textup{(\lean{three\_mul\_high\_add\_three\_le}, Theorem~3.7)};
+and $G$ contains no subdivision of a multigraph of minimum degree at least
+three whose path lengths are all equal to a single power of two
+\textup{(\lean{no\_dyadic\_subdivision}, Theorem~3.8)}.
+\item \emph{Equivalent conjectures} (\lean{DucoffeDumitru.Conjectures}):
+Conjecture~4.1 is equivalent to the Erd\H{o}s--Gy\'arf\'as conjecture
+\textup{(\lean{conjecture41\_iff\_erdosGyarfas}, Theorem~4.2)}, and
+Conjecture~4.3 (rainbow dyadic cycles in bipartite graphs) is equivalent to the
+bipartite Erd\H{o}s--Gy\'arf\'as conjecture
+\textup{(\lean{conjecture43\_iff\_bipartite\_erdosGyarfas}, Theorem~4.4)}.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Small orders and Royle's theorem $n\le 15$]\label{thm:royle15}
+Let $G$ be a finite simple graph on a nonempty vertex set with minimum degree
+at least three.
+\begin{enumerate}
+\item \textup{(\lean{DucoffeDumitru.hasCycleOfLength\_four\_of\_le\_9})} If
+$n\le 9$, then $G$ contains a $C_4$ (proved purely analytically in
+\lean{SmallOrders}).
+\item \textup{(\lean{DucoffeDumitru.hasDyadicCycle\_of\_le\_15},
+\lean{IsMinCounterexample.sixteen\_le\_card})} If $n\le 15$, then $G$ contains
+a dyadic cycle; equivalently every minimal counterexample has order $n\ge 16$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline for Theorem~\ref{thm:royle15}(2)]
+By Theorem~\ref{thm:royle15}(1) it suffices to exclude minimal counterexamples
+on $10\le n\le 15$. By Theorem~\ref{thm:dd24}(2)--(3), $3h+3\le n$ leaves
+$h\in\{0,1,2,3\}$ (and $h=4$ at $n=15$ is ruled out directly by
+\lean{IsMinCounterexample.high\_le\_three\_of\_le\_15} using the $h=4$
+sharpening $|L_2|\le 4$ together with $1+2\deg u\le n$ and parity
+$2+2\deg u\le n$ for odd degrees from \lean{SmallOrders}). Every remaining
+feasible degree sequence on $10\le n\le 15$---$115$ cases in all ($6$ with
+$h=0$, $14$ with $h=1$, $80$ with $h=2$, and $15$ with $h=3$)---is refuted by a
+dedicated sound certificate checker (\lean{DucoffeDumitru.Cert}) enforcing
+target degrees, $C_4$/$C_8$-freeness, independence of $H$, and existence of a
+low neighbour for every low vertex, evaluated by \lean{decide +kernel} across
+$17$ generated shards (\lean{DucoffeDumitru.Royle15.Certs00}--\lean{Certs16},
+$720{,}972$ certificate nodes total).
+\end{proof}
+
+Define \lean{DucoffeDumitruMin lo hi} to mean that no minimal counterexample
+exists on \lean{Fin n} for $\text{lo}<n\le\text{hi}$, and let
+\lean{DucoffeDumitru.IsReducedMinCounterexample} bundle a minimal
+counterexample together with all structural bounds of Theorems~\ref{thm:dd24}
+and~\ref{thm:royle15}. Then \lean{DucoffeDumitru.ducoffeDumitruOrder40\_of\_min15}
+and \lean{DucoffeDumitru.ducoffeDumitruOrder40\_of\_reduced} reduce
+\lean{DucoffeDumitruOrder40} to \lean{DucoffeDumitruMin 15 40} (and to
+structurally reduced minimal counterexamples on $16\le n\le 40$).
+
 \section{The reduction}\label{sec:reduction}
 
 \begin{proposition}[\lean{singleHubSmall\_of}, \lean{twoDegreeFourSmall\_of},
@@ -1950,6 +2142,16 @@ alone implies \lean{MixedHubTheorem}
 and therefore all three headline claims simultaneously
 \textup{(\lean{allThreeTheorems\_of\_dd40})}, without
 \lean{DucoffeDumitruCubic48}.
+\item Combining Theorem~\ref{thm:s4039}, Corollary~\ref{cor:s38m39} and
+Theorem~\ref{thm:royle15}: \lean{DucoffeDumitruMin 15 38} implies
+\lean{SingleHubTheorem} \textup{(\lean{singleHubTheorem\_of\_ddMin38})},
+\lean{DucoffeDumitruMin 15 39} implies \lean{MixedHubTheorem}
+\textup{(\lean{mixedHubTheorem\_of\_ddMin39})}, and
+\lean{DucoffeDumitruMin 15 40} implies \lean{TwoDegreeFourTheorem}
+\textup{(\lean{twoDegreeFourTheorem\_of\_ddMin40})} and all three headline
+claims simultaneously \textup{(\lean{allThreeTheorems\_of\_ddMin40})}, as does
+excluding \lean{DucoffeDumitru.IsReducedMinCounterexample} on $16\le n\le 40$
+\textup{(\lean{allThreeTheorems\_of\_reduced})}.
 \end{enumerate}
 \par}
 \end{theorem}
@@ -1992,14 +2194,21 @@ order~$43$ from \lean{MixedHubResidualGap43}, leaving
 \lean{MixedHubResidualGap41}, discharging \lean{MixedHubGap} unconditionally.
 For~(15), Corollary~\ref{cor:tadj} derives \lean{TwoDegreeFourAdjacent} from
 \lean{DucoffeDumitruOrder40} alone, which together with~(10), (11) and~(14)
-proves all three headline claims from \lean{DucoffeDumitruOrder40}.
+proves all three headline claims from \lean{DucoffeDumitruOrder40}. For~(16),
+\lean{DucoffeDumitru.hasDyadicCycle\_of\_ddMin} combines
+Theorem~\ref{thm:royle15}(2) with \lean{DucoffeDumitruMin 15 hi} for
+$\text{hi}\in\{38,39,40\}$, while Corollary~\ref{cor:s38m39} and
+Corollary~\ref{cor:tadj} handle all orders $n>38$ (S), $n>39$ (M), and
+$n>40$ (T) unconditionally.
 \end{proof}
 
 {\raggedright
 So every finite-order gap case across all three claims~S, T (both nonadjacent
-and adjacent hubs) and~M is proved unconditionally in Lean, with zero remaining
-residual propositions. Only Theorem~\ref{thm:dd}(1)
-(\lean{DucoffeDumitruOrder40}, $n\le 40$) remains unformalized.\par}
+and adjacent hubs) and~M, together with orders $n\le 15$ (any $\delta\ge 3$),
+$n\in\{39,40\}$ in~S, and $n=40$ in~M, is proved unconditionally in Lean, with
+zero remaining gap propositions. Only the middle minimal-counterexample band
+\lean{DucoffeDumitruMin 15 40} ($16\le n\le 38$ for~S, $16\le n\le 39$ for~M,
+and $16\le n\le 40$ for~T) remains unformalized.\par}
 
 \section{The Lean formalization}\label{sec:lean}
 
@@ -2049,7 +2258,10 @@ Module & Content \\
 \lean{MixedHub43} & Theorem~\ref{thm:m43}: \lean{Defs}, \lean{Basic}, \lean{CaseT0}, \lean{CaseB3}, \lean{CaseT2}, \lean{CaseT3}, and $12$ generated modules (\lean{Certs*}, \lean{Normalize*}; $1{,}507$ orbits/charts, $121{,}263$ nodes, $1$ cut-piece orbit). \\
 \lean{L2Chart} & Shared parameterized layer-two-edge ($\eta_2=2$, $b_2=b_3=0$) chart engine for sibling and cross-branch $L_2$ edges ($256$- and $64$-element automorphism groups). \\
 \lean{MixedHub41} & Theorem~\ref{thm:m41}: \lean{Defs}, \lean{Basic}, \lean{CaseT0}, \lean{CaseA2}, \lean{CaseB3T2}, \lean{CaseT2}, \lean{CaseB3T13}, \lean{CaseT3}, and $24$ generated modules ($15$ \lean{Certs*}, $9$ \lean{Normalize*}; $3{,}585$ orbits, $3{,}592$ certificates, $26$ cut pieces, $236{,}092$ nodes). \\
-\lean{Residual} & Corollaries~\ref{cor:single}--\ref{cor:tadj}, Propositions~\ref{prop:s42c6} and~\ref{prop:rim}, unconditional \lean{singleHubGap}, \lean{twoDegreeFourGap} and \lean{mixedHubGap}, \lean{allThreeTheorems\_of\_dd40}, Theorem~\ref{thm:residual}. \\
+\lean{SingleHub40} & Order~$40$ of Theorem~\ref{thm:s4039}: \lean{Defs} and $11$ generated modules (\lean{CertsA2*}, \lean{CertsB3*}, \lean{NormalizeB3}, \lean{CertsTight}, \lean{NormalizeTight}; $155{,}499$ nodes, $37$ \lean{.hole} cut pieces). \\
+\lean{SingleHub39} & Order~$39$ of Theorem~\ref{thm:s4039}: \lean{Defs} and $8$ generated modules (\lean{CertsA2*}, \lean{NormalizeA2}, \lean{CertsB3*}, \lean{NormalizeB3}, \lean{CertsTight}, \lean{NormalizeTight}; $341$ orbits, $32{,}836$ nodes, $1$ \lean{.hole} cut piece). \\
+\lean{DucoffeDumitru} & Theorems~\ref{thm:dd24} and~\ref{thm:royle15}: \lean{Basic}, \lean{Doubling}, \lean{Connectivity}, \lean{Conjectures}, \lean{SmallOrders}, \lean{Cert}, \lean{Royle15} ($18$ generated modules, $115$ cases, $720{,}972$ nodes), and umbrella \lean{DucoffeDumitru.lean} (\lean{DucoffeDumitruMin}, \lean{IsReducedMinCounterexample}). \\
+\lean{Residual} & Corollaries~\ref{cor:single}--\ref{cor:s38m39}, Propositions~\ref{prop:s42c6} and~\ref{prop:rim}, unconditional \lean{singleHubGap}, \lean{twoDegreeFourGap} and \lean{mixedHubGap}, \lean{allThreeTheorems\_of\_dd40}, \lean{allThreeTheorems\_of\_ddMin40}, \lean{allThreeTheorems\_of\_reduced}, Theorem~\ref{thm:residual}. \\
 \bottomrule
 \end{tabular}
 \caption{Modules of \texttt{lean/MathProofs/ErdosGyarfas/DiameterFour/}.}\label{tab:modules}
@@ -2062,7 +2274,7 @@ with warnings treated as errors. A sweep of all their constants finds no
 axioms other than \lean{propext}, \lean{Classical.choice} and
 \lean{Quot.sound}. There is no \lean{sorry}, no \lean{admit} and no
 \lean{native\_decide}. The certificate rows of Sections~\ref{sec:t44},
-\ref{sec:s44}--\ref{sec:tadj} are checked by \lean{decide +kernel}, which the kernel
+\ref{sec:s44}--\ref{sec:dd} are checked by \lean{decide +kernel}, which the kernel
 evaluates. Small finite facts about the charts, such as membership of a pair
 in a chart, are checked by plain \lean{decide}. Every module passes the
 kernel replay of \lean{leanchecker}.
@@ -2073,20 +2285,29 @@ records the commands and their outputs.
 
 The claims S, T and M are not unconditional Lean theorems. Every finite-order
 gap case across all three profiles---\lean{singleHubGap},
-\lean{twoDegreeFourGap}, \lean{mixedHubGap}, and adjacent degree-four hubs at
-all orders $n>40$ (\lean{TwoDegreeFourAdj.twoDegreeFour\_four\_or\_eight\_of\_gt\_40\_adj})---is
-proved unconditionally in Lean, eliminating every residual enumeration
-proposition and removing Theorem~\ref{thm:dd}(3) (\lean{DucoffeDumitruCubic48})
-from the formalization. Lean proves S, T and~M from a single remaining
-unformalized input:
+\lean{twoDegreeFourGap}, \lean{mixedHubGap}, adjacent degree-four hubs at all
+orders $n>40$ (\lean{TwoDegreeFourAdj.twoDegreeFour\_four\_or\_eight\_of\_gt\_40\_adj}),
+single hubs at orders $39$ and~$40$ (\lean{SingleHub40}, \lean{SingleHub39}),
+mixed hubs at order~$40$ by parity (\lean{card\_le\_39\_of\_mixed}), and all
+graphs of minimum degree at least three of order $n\le 15$
+(\lean{DucoffeDumitru.hasDyadicCycle\_of\_le\_15}, together with Sections~2--4
+of~\cite{DD})---is proved unconditionally in Lean, eliminating every residual
+gap proposition and removing Theorem~\ref{thm:dd}(3)
+(\lean{DucoffeDumitruCubic48}) from the formalization. Lean proves S, T and~M
+from a single remaining unformalized input:
 \begin{itemize}
-\item Theorem~\ref{thm:dd}(1) (\lean{DucoffeDumitruOrder40}: every nonempty
-graph of order $n\le 40$ and minimum degree at least three has a dyadic cycle),
-an external SAT-modulo-symmetries computer verification by Ducoffe and
-Dumitru~\cite{DD}, which neither the dossier nor this note replays. Note that
-at orders $n\le 40$, $\{C_4,C_8\}$-freeness alone does not yield a
-contradiction (for example, the $28$-vertex Coxeter graph is cubic, of diameter
-four, and $\{C_4,C_8\}$-free, requiring a $C_{16}$).
+\item \lean{DucoffeDumitruMin 15 40} (specifically \lean{DucoffeDumitruMin 15 38}
+for~S, \lean{DucoffeDumitruMin 15 39} for~M, and \lean{DucoffeDumitruMin 15 40}
+for~T): the nonexistence of a lexicographically minimal Erd\H{o}s--Gy\'arf\'as
+counterexample of order $16\le n\le 40$ (already constrained by all Sections~2--3
+structural properties bundled in
+\lean{DucoffeDumitru.IsReducedMinCounterexample}). This range corresponds to
+the external SAT-modulo-symmetries computation of Ducoffe and
+Dumitru~\cite[Section~5]{DD} (approximately $5.2$ core-days of CaDiCaL,
+Glasgow and SMS without emitted proof logs), which neither the dossier nor this
+note replays. Note that at orders $16\le n\le 38$, $\{C_4,C_8\}$-freeness alone
+does not yield a contradiction (for example, the $28$-vertex Coxeter graph is
+cubic, of diameter four, and $\{C_4,C_8\}$-free, requiring a $C_{16}$).
 \end{itemize}
 The dossier's auxiliary Lean files (\path{single-hub/Deficit.lean},
 \path{two-degree-four/Deficit.lean}, \path{single-hub/RimSaturation.lean})

@@ -99,10 +99,11 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
 * `DiameterFour.SingleHub40`, `DiameterFour.SingleHub39`: push the unconditional single-hub order
   bound down from `40` to `38` (`SingleHub40.false_of_40`, `SingleHub39.false_of_39`), backed by
   kernel-checked refutation certificates (`SingleHub40/{Defs,CertsA2*,CertsB3*,NormalizeB3,
-  CertsTight,NormalizeTight}`, 155,499 nodes across 192 `a₂` orbits, 40 `b₃` orbits, 28 `2h2f`
-  orbits with 1 cut piece, and 160 `3h0f` orbits; `SingleHub39/{Defs,CertsA2*,NormalizeA2,
-  CertsB3*,NormalizeB3,CertsTight,NormalizeTight}`, 32,836 nodes across 25 `a₂` orbits, 13 `b₃`
-  orbits, and 290 `3h1f` orbits, zero cut pieces; 188,335 nodes total).
+  CertsTight,NormalizeTight}`, 155,499 nodes across 7 bucketed `a₂ = 1` universal certificates,
+  17 `b₃ = 1` orbits [`12` `1h0f` + `5` `0h2f`], 28 `2h2f` orbits, and 160 `3h0f` orbits;
+  `SingleHub39/{Defs,CertsA2*,NormalizeA2,CertsB3*,NormalizeB3,CertsTight,NormalizeTight}`,
+  32,836 nodes across 4 `a₂ = 1` orbits, 47 `b₃ = 1` orbits [`41` `1h1f` + `6` `0h3f`], and 290
+  `3h1f` orbits; 188,335 nodes total).
 * `DiameterFour.DucoffeDumitru`: full formalization of Sections 2–4 of Ducoffe–Dumitru
   (arXiv:2609.28594v1) and unconditional Royle's theorem (`n ≤ 15`), via `Basic`, `Doubling`,
   `Connectivity`, `Conjectures`, `SmallOrders` (analytical `n ≤ 9`), `Cert`, and `Royle15` (115

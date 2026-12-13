@@ -2,7 +2,7 @@
 
 [`paper.tex`](paper.tex) and [`paper.pdf`](paper.pdf) record the results of pull request
 #140 (`research/eg-diameter-four-hubs/`) at the scope at which Lean establishes them. The
-verification receipt is [`VERIFY-140.md`](../../VERIFY-140.md) at the repository root (Parts I–IX).
+verification receipt is [`VERIFY-140.md`](../../VERIFY-140.md) at the repository root (Parts I–X).
 
 ## The dossier's claims
 
@@ -119,29 +119,53 @@ The scope document is
   orbits, `7,973` nodes), and `b₃ = 0, t = 3` (`2,479` orbits, `48,174` nodes) — 3,585 orbits
   (3,592 certificates, 26 cut pieces) and 236,092 nodes across 24 generated modules. Thus every
   gap order 41, 43, 45, 47, 49 of M is proved unconditionally in Lean.
+- **Orders 40 and 39 in S — unconditional threshold lowered to `n > 38`**
+  (`SingleHub40.false_of_40`, `SingleHub39.false_of_39`, `card_le_39_of_single_hub`,
+  `card_le_38_of_single_hub`, `singleHub_four_or_eight_of_gt_38`). Built on `L2Chart`,
+  `MergedChart`, and `TreeChart`, `SingleHub40` (11 generated modules, 155,499 nodes, 37 `.hole`
+  cut pieces: 7 bucketed `a₂ = 1` certs, 17 `b₃ = 1` orbits, 28 `2h2f` + 160 `3h0f` orbits) and
+  `SingleHub39` (8 generated modules, 32,836 nodes, 1 `.hole` cut piece: 4 `a₂ = 1`, 47 `b₃ = 1`,
+  and 290 `3h1f` orbits) exclude orders 40 and 39 in S. Parity (`card_odd_of_mixed`) likewise
+  lowers Claim M's unconditional threshold to **`n > 39`** (`card_le_39_of_mixed`,
+  `mixedHub_four_or_eight_of_gt_39`).
+- **Ducoffe–Dumitru Sections 2–4 and Royle's theorem (`n ≤ 15`) unconditionally**
+  (`DucoffeDumitru/{Basic,Doubling,Connectivity,Conjectures,SmallOrders,Cert,Royle15}.lean`,
+  `DucoffeDumitru.lean`). Formalizes all structural theorems of Sections 2–4 of Ducoffe–Dumitru
+  (arXiv:2609.28594v1: Lemma 2.1, Corollary 2.2, Theorem 2.3 [7 parts], Corollary 2.4, Lemma 3.1,
+  Lemma 3.2 [5 Royle reductions], Theorem 3.3, Proposition 3.4, Lemma 3.5 + `h = 4` sharpening,
+  Corollary 3.6, Theorem 3.7 `3h + 3 ≤ n`, Theorem 3.8, Theorems 4.2 and 4.4), proves `n ≤ 9`
+  analytically (`hasCycleOfLength_four_of_le_9`), and proves Royle's theorem `n ≤ 15`
+  unconditionally for every graph of minimum degree `≥ 3` (`hasDyadicCycle_of_le_15`,
+  `IsMinCounterexample.sixteen_le_card`, 115 degree-sequence cases across 17 certificate shards,
+  720,972 nodes).
 - **The certificates.** The untrusted generator is
   [`certgen.cpp`](../../research/eg-diameter-four-hubs/lean-certificate/certgen.cpp). It
-  regenerates all 633 committed generated modules byte for byte (578 legacy per-row modules plus
-  55 universal hub-free/hub-anchored modules for `SingleHubHex41`, `SingleHub41H`,
-  `TwoDegreeFour42`, `TwoDegreeFourAdj`, `MixedHub45`, `MixedHub43`, and `MixedHub41`). The
-  certificates use only `decide +kernel`, never `native_decide`.
+  regenerates all 670 committed generated modules byte for byte (578 legacy per-row modules plus
+  92 universal modules for `SingleHubHex41`, `SingleHub41H`, `TwoDegreeFour42`,
+  `TwoDegreeFourAdj`, `MixedHub45`, `MixedHub43`, `MixedHub41`, `SingleHub40`, `SingleHub39`, and
+  `DucoffeDumitru/Royle15`). The certificates use only `decide +kernel`, never `native_decide`.
 - **The reduction.** Every finite-order gap order in S, T (both nonadjacent and adjacent hubs) and
-  M is completely discharged in Lean, leaving **zero** finite-order residual gaps and eliminating
+  M, plus S at orders 39–40, M at order 40 (parity), and all `δ ≥ 3` graphs at `n ≤ 15`, is
+  completely discharged in Lean, leaving **zero** finite-order gap propositions and eliminating
   `DucoffeDumitruCubic48` (Theorem 5.1(3)):
-  - The sole remaining unformalized input across all three headline theorems is Theorem 5.1(1) of
-    Ducoffe–Dumitru (arXiv:2609.28594v1): `DucoffeDumitruOrder40` (`n ≤ 40`, minimum degree ≥ 3).
+  - The sole remaining unformalized input across all three headline theorems is the tightened
+    minimal-counterexample residual **`DucoffeDumitruMin 15 40`** (specifically `16 ≤ n ≤ 38` for
+    S, `16 ≤ n ≤ 39` for M, and `16 ≤ n ≤ 40` for T), on minimal counterexamples satisfying all
+    Sections 2–3 constraints (`DucoffeDumitru.IsReducedMinCounterexample`).
 
-  The Lean theorems are `singleHubTheorem_of_dd`, `twoDegreeFourAdjacent_of_dd40`,
-  `twoDegreeFourTheorem_of_dd40`, `mixedHubTheorem_of_dd`, and `allThreeTheorems_of_dd40` (all
-  from `DucoffeDumitruOrder40` alone), together with `singleHubTheorem_of_singleHubSmall` and
-  `mixedHubTheorem_of_mixedHubSmall`. Every earlier theorem and proposition remains available with
-  an unchanged statement.
+  The Lean theorems are `singleHubTheorem_of_ddMin38`, `mixedHubTheorem_of_ddMin39`,
+  `twoDegreeFourTheorem_of_ddMin40`, `allThreeTheorems_of_ddMin40`, `allThreeTheorems_of_reduced`,
+  and `allThreeTheorems_of_dd40` (as well as `singleHubTheorem_of_dd`, `twoDegreeFourAdjacent_of_dd40`,
+  `twoDegreeFourTheorem_of_dd40`, `mixedHubTheorem_of_dd`, `singleHubTheorem_of_singleHubSmall`,
+  and `mixedHubTheorem_of_mixedHubSmall`). Every earlier theorem and proposition remains available
+  with an unchanged statement.
 
 The claims themselves are stated exactly in Lean (`SingleHubTheorem`, `TwoDegreeFourTheorem`,
-`MixedHubTheorem`) but are **not proved unconditionally there** because `DucoffeDumitruOrder40`
-(Theorem 5.1(1), `n ≤ 40`) is an external computer verification and enters only as a hypothesis.
-Every case of order `n > 40` across S, T (adjacent or nonadjacent) and M is proved unconditionally
-in Lean (`C₄` or `C₈`).
+`MixedHubTheorem`) but are **not proved unconditionally there** because `DucoffeDumitruMin 15 40`
+(the `16 ≤ n ≤ 40` part of Ducoffe–Dumitru Theorem 5.1(1)) is an external computer verification
+and enters only as a hypothesis. Every case of order `n ≤ 15` (any `δ ≥ 3`), every `n > 38` in S,
+every `n > 39` in M, and every `n > 40` in T (adjacent or nonadjacent) is proved unconditionally
+in Lean.
 
 The Lean proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. They have
 no `sorry`, no `admit` and no `native_decide`. All certificates are checked by `decide +kernel`,
@@ -151,10 +175,10 @@ The paper makes no claim about the general conjecture and no priority claim.
 
 ## Build
 
-`paper.tex` has been updated to match the complete tranche-8r Lean formalization (`SingleHub41`,
-`TwoDegreeFour42`, `TwoDegreeFourAdj`, `MixedHub45`, `MixedHub43`, `MixedHub41`, unconditional
-`SingleHubGap`, `TwoDegreeFourGap`, and `MixedHubGap`, and elimination of `DucoffeDumitruCubic48`
-via `allThreeTheorems_of_dd40`). The committed `paper.pdf` (24 pages, sha256
+`paper.tex` has been updated to match the complete tranche-9r Lean formalization (`DucoffeDumitru`
+Sections 2–4, analytical `n ≤ 9`, unconditional Royle `n ≤ 15`, `SingleHub40`, `SingleHub39`,
+`card_le_38_of_single_hub`, `card_le_39_of_mixed`, and tightened reductions `allThreeTheorems_of_ddMin40`
+/ `allThreeTheorems_of_reduced`). The committed `paper.pdf` (24 pages, sha256
 `a21a8b3b98ff240220aa51cb9d4a0c1bae18e94461d22e35f049f716cbbfe382`) is the verified Tectonic 0.17.0
 build from commit `274d17a59` (through `SingleHub42`) and is pending Tectonic regeneration on a
 TeX-equipped machine (no TeX or Tectonic binary is installed on `dominic`):
