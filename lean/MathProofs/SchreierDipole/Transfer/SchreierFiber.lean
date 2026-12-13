@@ -1,4 +1,4 @@
-import Mathlib.GroupTheory.QuotientGroup.Basic
+import MathProofs.SchreierDipole.Cosets
 import Mathlib.GroupTheory.Commutator.Basic
 import Mathlib.Tactic.Group
 import Mathlib.Logic.Equiv.Sum
@@ -13,14 +13,11 @@ namespace MetabelianSchreier
 
 variable {G : Type*} [Group G]
 
-def RC (H : Subgroup G) := Quotient (QuotientGroup.rightRel H)
-
-def mk (H : Subgroup G) (g : G) : RC H :=
-  Quotient.mk (QuotientGroup.rightRel H) g
+abbrev RC (H : Subgroup G) := Coset H
+abbrev mk (H : Subgroup G) := coset H
 
 theorem mk_eq (H : Subgroup G) (a b : G) :
-    mk H a = mk H b ↔ b * a⁻¹ ∈ H := by
-  exact Quotient.eq.trans QuotientGroup.rightRel_apply
+    mk H a = mk H b ↔ b * a⁻¹ ∈ H := coset_eq H a b
 
 def proj (H B : Subgroup G) (hHB : H ≤ B) : RC H → RC B :=
   Quotient.map id (fun _ _ h =>
@@ -29,12 +26,7 @@ def proj (H B : Subgroup G) (hHB : H ≤ B) : RC H → RC B :=
 @[simp] theorem proj_mk (H B : Subgroup G) (hHB : H ≤ B) (x : G) :
     proj H B hHB (mk H x) = mk B x := rfl
 
-def right (H : Subgroup G) (g : G) : RC H → RC H :=
-  Quotient.map (fun x => x * g) (fun x y h => by
-    apply (QuotientGroup.rightRel_apply).mpr
-    have he : (y*g) * (x*g)⁻¹ = y*x⁻¹ := by group
-    rw [he]
-    exact (QuotientGroup.rightRel_apply).mp h)
+abbrev right (H : Subgroup G) := move H
 
 @[simp] theorem right_mk (H : Subgroup G) (g x : G) :
     right H g (mk H x) = mk H (x*g) := rfl
