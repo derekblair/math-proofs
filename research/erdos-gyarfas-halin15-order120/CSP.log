@@ -1,0 +1,7 @@
+{"Smax":83,"sol":null,"Lcount":18,"Dcount":0,"patterns":10}
+{"Smax":85,"sol":null,"Lcount":18,"Dcount":0,"patterns":10}
+{"Smax":87,"sol":null,"Lcount":18,"Dcount":0,"patterns":10}
+{"Smax":89,"sol":null,"Lcount":18,"Dcount":0,"patterns":10}
+{"Smax":91,"sol":null,"Lcount":331,"Dcount":6,"patterns":19}
+{"Smax":93,"sol":null,"Lcount":331,"Dcount":12,"patterns":19}
+{"Smax":95,"sol":{"q":[4,32,32],"r":[8,32,32],"H":[{"x":2,"y":6,"p":8,"s":25},{"x":28,"y":4,"p":32,"s":33},{"x":28,"y":4,"p":32,"s":33}],"d":[8,4,32],"s":[25,35,35],"window":[[2,6,8,10],[28,26,26],[28,30,32,34]],"owner":1},"Lcount":43,"Dcount":6,"patterns":19}

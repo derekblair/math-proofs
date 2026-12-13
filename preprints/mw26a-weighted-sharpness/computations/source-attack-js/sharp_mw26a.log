@@ -1,0 +1,19 @@
+=== 1. Check i = k - 3 (retaining 3 barred letters) for k = 7 .. 50 ===
+  i=k-3 FIRST FAIL at k=28, i=25 (deg 30, c1=2, c2=4 at u=-14415/2^14)
+    EXPLICIT WITNESS: 3*A_{28,Smin} + 800*A_{28,Smax} has 28/30 real roots!
+
+=== 2. Check ALL (k, i) with 7 <= k <= 15, 4 <= i <= k-3 for (S_min, S_max) common interlacer ===
+  NO CI at (k=13, i=7, deg=18): c1=1, c2=3 at u=-919/2^10
+  NO CI at (k=14, i=6, deg=21): c1=1, c2=3 at u=-237/2^8
+  NO CI at (k=14, i=7, deg=20): c1=0, c2=2 at u=-123/2^7
+  NO CI at (k=14, i=8, deg=19): c1=0, c2=2 at u=-489/2^9
+  NO CI at (k=14, i=9, deg=18): c1=0, c2=2 at u=-3885/2^12
+  NO CI at (k=15, i=6, deg=23): c1=0, c2=2 at u=-995/2^10
+  NO CI at (k=15, i=7, deg=22): c1=0, c2=2 at u=-495/2^9
+  NO CI at (k=15, i=8, deg=21): c1=0, c2=2 at u=-493/2^9
+  NO CI at (k=15, i=9, deg=20): c1=0, c2=2 at u=-245/2^8
+  NO CI at (k=15, i=10, deg=19): c1=0, c2=2 at u=-487/2^9
+  NO CI at (k=15, i=11, deg=18): c1=1, c2=3 at u=-28771/2^15
+
+=== 3. Explicit non-real-rooted integer combination witness for i=4, k=31 ===
+  At t = -3977/119, |A_{31,Smin}(t) / A_{31,Smax}(t)| ~ 8799

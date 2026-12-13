@@ -1,0 +1,102 @@
+{
+ "A_main_11to10": {
+  "rc": 1,
+  "failed_at": "K4D11.Main_D11",
+  "verdict": "REJECTED"
+ },
+ "B_fin_11to10": {
+  "rc": 1,
+  "failed_at": "K4D11.Main_D11",
+  "verdict": "REJECTED"
+ },
+ "C_bound_minus1": {
+  "rc": 1,
+  "failed_at": "K4D11.Main_D11",
+  "verdict": "REJECTED"
+ },
+ "D_cycle8to9": {
+  "rc": 1,
+  "failed_at": "K4D11.Main_D11",
+  "verdict": "REJECTED"
+ },
+ "E_maxdeg_plus1": {
+  "rc": 1,
+  "failed_at": "K4D11.Main_D11",
+  "verdict": "REJECTED"
+ },
+ "F_hD11_34to33": {
+  "rc": 1,
+  "failed_at": "K4D11.Wall1_D11",
+  "verdict": "REJECTED"
+ },
+ "G_l8_23to22": {
+  "rc": 1,
+  "failed_at": "K4D11.Ex9_24",
+  "verdict": "REJECTED"
+ },
+ "H_lemmaB_24to23": {
+  "rc": 1,
+  "failed_at": "K4D11.Ex9_24",
+  "verdict": "REJECTED"
+ },
+ "I_ex11_34to33": {
+  "rc": 1,
+  "failed_at": "K4D11.Ex11_34",
+  "verdict": "REJECTED"
+ },
+ "J_miss4_18to17": {
+  "rc": 1,
+  "failed_at": "K4D11.HC7Base",
+  "verdict": "REJECTED"
+ },
+ "K_qp3_8to7": {
+  "rc": 1,
+  "failed_at": "K4D11.QFin",
+  "verdict": "REJECTED"
+ },
+ "L_drop_hC8": {
+  "rc": 1,
+  "failed_at": "K4D11.Main_D11",
+  "verdict": "REJECTED"
+ },
+ "M_drop_hmax": {
+  "rc": 1,
+  "failed_at": "K4D11.Main_D11",
+  "verdict": "REJECTED"
+ },
+ "N_edist_3": {
+  "rc": 1,
+  "failed_at": "K4D11.Main_D11",
+  "verdict": "REJECTED"
+ },
+ "O_w5_7to8": {
+  "rc": 1,
+  "failed_at": "K4D11.Acct",
+  "verdict": "REJECTED"
+ },
+ "P_sparse43_15to16": {
+  "rc": 1,
+  "failed_at": "K4D11.Cell43S",
+  "verdict": "REJECTED"
+ },
+ "Q_lemmaQ_n3to2": {
+  "rc": 1,
+  "failed_at": "K4D11.LemmaQ",
+  "verdict": "REJECTED"
+ },
+ "S_sorry_lemmaQ": {
+  "chain_ok": true,
+  "sorryAx_in_main": true,
+  "verdict": "PROPAGATED"
+ },
+ "S_sorry_hc7": {
+  "chain_ok": true,
+  "sorryAx_in_main": true,
+  "verdict": "PROPAGATED"
+ },
+ "S_sorry_w70": {
+  "chain_ok": true,
+  "sorryAx_in_main": true,
+  "verdict": "PROPAGATED"
+ }
+}

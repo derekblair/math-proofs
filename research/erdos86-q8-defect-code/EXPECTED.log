@@ -1,0 +1,2 @@
+first-half<=6: weights 0/8/12 1/64/1120; full distinct 1921; columns 128; near-pair sums 1792; spanning-set identities passed
+observed 34048 expected triples 34048 extra 0; first-half-scan 8:128 16:17024

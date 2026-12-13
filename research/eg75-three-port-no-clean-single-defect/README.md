@@ -1,0 +1,5 @@
+# Order-75 no-clean core: 22 numeric cases and the single-defect boundary
+
+The order-75 port deletion retains 31 untouched minus vertices (at least 31 exist), all 35 non-port plus vertices, and 93 incidences. Stripping vertices of degree at most one leaves excess at least 27, girth at least ten, and no C16. The exact Hoory screen retains 34 triples and the walk-moment screen retains 33. The inherited typed port-count relaxation exhausts 22 of the 24 nonpure triples; see the reproducible output of scan75.js. It does not claim exclusion from an unsuccessful relaxation. The single-defect remaining core (34,31,92) is excluded analytically in single-d75.md; the exact final mixed-incidence gaps are replayed by single-d75-control.py. The two-defect core (33,31,91) is not closed. The pure and clean cases and the full conjecture remain separate, and this extension is not Lean-verified.
+
+Run `node grid75.js`, `node scan75.js | cmp - SCAN75.log`, then `python3 single-d75-control.py | cmp - single-d75-control.log`. The second program intentionally retains the two numeric escapes before applying the new graph argument.

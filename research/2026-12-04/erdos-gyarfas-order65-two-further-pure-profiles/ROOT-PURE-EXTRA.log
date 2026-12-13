@@ -1,0 +1,11 @@
+small shard 0 0 2 {'iso': 1, 'typed': 1, 'bags': 3, 'shortBase': 0, 'route': 1729, 'ordinary': 110142, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+small shard 0 2 3 {'iso': 1, 'typed': 1, 'bags': 3, 'shortBase': 0, 'route': 860, 'ordinary': 57744, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+small shard 1 0 1 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 904, 'ordinary': 444771, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+small whole 2 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 45, 'ordinary': 2304, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+small whole 3 {'iso': 1, 'typed': 1, 'bags': 3, 'shortBase': 0, 'route': 116, 'ordinary': 3230, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+small whole 4 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 34, 'ordinary': 6585, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+small whole 5 {'iso': 1, 'typed': 2, 'bags': 2, 'shortBase': 0, 'route': 2, 'ordinary': 262, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+small whole 6 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 1, 'ordinary': 100, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+large whole 0 {'iso': 34, 'typed': 4284, 'bags': 149, 'shortBase': 8, 'route': 144, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+large whole 1 {'iso': 34, 'typed': 4284, 'bags': 65, 'shortBase': 3, 'route': 67, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+all 7 signatures of (3,22,1,0) and all 2 signatures of (9,11,5,1) excluded

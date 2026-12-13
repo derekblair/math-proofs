@@ -1,0 +1,10 @@
+'Mathproofs.MatrixExponent.Batcher.execute_scheduled_comparator' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_scheduled_idle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_layer_at' depends on axioms: [propext]
+'Mathproofs.MatrixExponent.Batcher.execute_layer_idle' depends on axioms: [propext]
+'Mathproofs.MatrixExponent.Batcher.volume_scheduledLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.occupiedWire_injective' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.scheduledWords_occupied' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.scheduledWords_idle' depends on axioms: [propext, Classical.choice, Quot.sound]
