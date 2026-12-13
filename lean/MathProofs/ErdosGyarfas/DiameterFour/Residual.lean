@@ -13,42 +13,45 @@ import MathProofs.ErdosGyarfas.DiameterFour.MixedHub45
 import MathProofs.ErdosGyarfas.DiameterFour.MixedHub43
 import MathProofs.ErdosGyarfas.DiameterFour.MixedHub41
 import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFourAdj
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru
+import MathProofs.ErdosGyarfas.DiameterFour.SingleHub40
+import MathProofs.ErdosGyarfas.DiameterFour.SingleHub39
 
 /-!
-# All finite-order gap cases discharged unconditionally (S, T, M) (PR #140)
+# All finite-order gap cases discharged unconditionally, plus S ≤ 38, M ≤ 39, and Ducoffe–Dumitru §§2–4 + Royle `n ≤ 15` (PR #140)
 
 The dossier settles each gap proposition of `Statements` by written proofs at its top orders and
 by exact C++17 enumeration below them. All written proofs (`SingleHubFar`, `TwoHubs`,
 `TwoDegreeFour46`), all single-hub gap orders 41–44 (`SingleHub41`–`SingleHub44`), all
 two-degree-four gap orders 42 and 44 (`TwoDegreeFour42`, `TwoDegreeFour44`), and all mixed-hub
 gap orders 41, 43, and 45 (`MixedHub41`, `MixedHub43`, `MixedHub45`) are formalized in Lean with
-kernel-checked certificates.
+kernel-checked certificates. In addition, `SingleHub40` (`n = 40`) and `SingleHub39` (`n = 39`)
+push the unconditional single-hub threshold down to `n > 38`, parity pushes the unconditional
+mixed-hub threshold to `n > 39`, and `DucoffeDumitru` formalizes Sections 2–4 of Ducoffe–Dumitru
+(arXiv:2609.28594v1) together with the analytical `n ≤ 9` proof (`SmallOrders`) and unconditional
+Royle's theorem `n ≤ 15` (`Royle15`).
 
 **Order bounds, unconditional.** For a graph of diameter at most four,
 
 * one hub, others cubic, no `C₄` and no `C₈`: the hub has eccentricity four and the order is at
-  most `40` (`card_le_40_of_single_hub`; `radius_three`, `SingleHubFar.card_le_44`,
-  `SingleHub44.false_of_44`, `SingleHub43.false_of_43`, `SingleHub42.false_of_42`,
-  `SingleHub41.false_of_41`);
-* two nonadjacent degree-four hubs, others cubic, no `C₄` and no `C₈`: the order is at most `40`
-  (`card_le_40_of_two_degree_four`; it is even, at most `48`, not `48` by `false_of_top_order`,
-  not `46` by `TwoDegreeFour46.false_of_46`, not `44` by `TwoDegreeFour44.false_of_44`, and not
-  `42` by `TwoDegreeFour42.false_of_42`);
-* hubs of degrees four and five, others cubic, no `C₄` and no `C₈`: the order is at most `40`
-  (`card_le_40_of_mixed`; it is odd, at most `49`, not `49` by `false_of_top_order`, not `47`
-  by `false_of_mixed_47`, not `45` by `MixedHub45.false_of_45`, not `43` by
-  `MixedHub43.false_of_43`, and not `41` by `MixedHub41.false_of_41`).
+  most `38` (`card_le_38_of_single_hub`, strengthening `card_le_40_of_single_hub` via
+  `SingleHub40.false_of_40` and `SingleHub39.false_of_39`);
+* two nonadjacent or adjacent degree-four hubs, others cubic, no `C₄` and no `C₈`: the order is at
+  most `40` (`card_le_40_of_two_degree_four`, `card_le_40_of_two_degree_four_all`);
+* hubs of degrees four and five, others cubic, no `C₄` and no `C₈`: the order is odd and at most
+  `39` (`card_le_39_of_mixed`, strengthening `card_le_40_of_mixed` via `card_odd_of_mixed`).
 
-**The gap cases and adjacent hubs.** All three gap propositions — `SingleHubGap` (`singleHubGap`),
-`TwoDegreeFourGap` (`twoDegreeFourGap`), and `MixedHubGap` (`mixedHubGap`) — together with the
-order-`> 40` part of `TwoDegreeFourAdjacent` (`TwoDegreeFourAdj`) are proved unconditionally in
-Lean. In particular, `DucoffeDumitruCubic48` (Theorem 5.1(3)) is eliminated completely: every
-graph of diameter at most four and order `> 40` across all three profiles (including adjacent
-degree-four hubs) contains a `C₄` or a `C₈` (`singleHub_four_or_eight_of_gt_40`,
-`twoDegreeFour_four_or_eight_of_gt_40_all`, `mixedHub_four_or_eight_of_gt_40`), and all three
-headline theorems follow from `DucoffeDumitruOrder40` (`n ≤ 40`) alone
-(`twoDegreeFourAdjacent_of_dd40`, `twoDegreeFourTheorem_of_dd40`, `allThreeTheorems_of_dd40`).
-All earlier bridge theorems are preserved unchanged.
+**The gap cases, adjacent hubs, and minimal-counterexample residual.** All three gap propositions —
+`SingleHubGap` (`singleHubGap`), `TwoDegreeFourGap` (`twoDegreeFourGap`), and `MixedHubGap`
+(`mixedHubGap`) — together with the order-`> 40` part of `TwoDegreeFourAdjacent`
+(`TwoDegreeFourAdj`) are proved unconditionally in Lean, eliminating `DucoffeDumitruCubic48`
+completely. Moreover, Royle's theorem (`DucoffeDumitru.hasDyadicCycle_of_le_15`) eliminates all
+orders `n ≤ 15` unconditionally for every graph of minimum degree `≥ 3`, reducing the three
+headline theorems to the exact minimal-counterexample residuals `DucoffeDumitruMin 15 38` (single
+hub, `singleHubTheorem_of_ddMin38`), `DucoffeDumitruMin 15 39` (mixed hubs,
+`mixedHubTheorem_of_ddMin39`), and `DucoffeDumitruMin 15 40` (two degree-four hubs and all three
+together, `twoDegreeFourTheorem_of_ddMin40`, `allThreeTheorems_of_ddMin40`, and the structurally
+reduced form `allThreeTheorems_of_reduced`). All earlier bridge theorems are preserved unchanged.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour
@@ -653,5 +656,113 @@ nonadjacent), and mixed hubs — is proved unconditionally in Lean (`C₄` or `C
 theorem allThreeTheorems_of_dd40 (dd40 : DucoffeDumitruOrder40.{u}) :
     SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
   ⟨singleHubTheorem_of_dd dd40, twoDegreeFourTheorem_of_dd40 dd40, mixedHubTheorem_of_dd dd40⟩
+
+/-! ### Tightened bounds (`S ≤ 38`, `M ≤ 39`) and Ducoffe–Dumitru minimal-counterexample residual -/
+
+/-- **Single hub.** With no `C₄` and no `C₈`, the hub has eccentricity four and the order is at
+most `39`: order `40` is `SingleHub40.false_of_40`. -/
+theorem card_le_39_of_single_hub (hdiam : DiamLE G 4) {h : V} (hdeg : 3 < G.degree h)
+    (hcub : ∀ v, v ≠ h → G.degree v = 3) (no4 : ¬HasCycleOfLength G 4)
+    (no8 : ¬HasCycleOfLength G 8) : (∃ x, G.dist h x = 4) ∧ Fintype.card V ≤ 39 := by
+  obtain ⟨hx, hle⟩ := card_le_40_of_single_hub hdiam hdeg hcub no4 no8
+  refine ⟨hx, ?_⟩
+  by_contra hn
+  have h40 : Fintype.card V = 40 := by omega
+  exact SingleHub40.false_of_40 hdiam hdeg hcub no4 no8 hx h40
+
+/-- **Single hub.** With no `C₄` and no `C₈`, the hub has eccentricity four and the order is at
+most `38`: orders `40` and `39` are `SingleHub40.false_of_40` and `SingleHub39.false_of_39`. -/
+theorem card_le_38_of_single_hub (hdiam : DiamLE G 4) {h : V} (hdeg : 3 < G.degree h)
+    (hcub : ∀ v, v ≠ h → G.degree v = 3) (no4 : ¬HasCycleOfLength G 4)
+    (no8 : ¬HasCycleOfLength G 8) : (∃ x, G.dist h x = 4) ∧ Fintype.card V ≤ 38 := by
+  obtain ⟨hx, hle⟩ := card_le_39_of_single_hub hdiam hdeg hcub no4 no8
+  refine ⟨hx, ?_⟩
+  by_contra hn
+  have h39 : Fintype.card V = 39 := by omega
+  exact SingleHub39.false_of_39 hdiam hdeg hcub no4 no8 hx h39
+
+/-- **Single hub, order `> 38` (unconditional).** Every single-hub graph of diameter at most four
+and order greater than `38` contains a `C₄` or a `C₈`. -/
+theorem singleHub_four_or_eight_of_gt_38 (hdiam : DiamLE G 4) {h : V} (hdeg : 3 < G.degree h)
+    (hcub : ∀ v, v ≠ h → G.degree v = 3) (h38 : 38 < Fintype.card V) :
+    HasCycleOfLength G 4 ∨ HasCycleOfLength G 8 := by
+  by_contra hc
+  rw [not_or] at hc
+  have := (card_le_38_of_single_hub hdiam hdeg hcub hc.1 hc.2).2
+  omega
+
+/-- **Mixed hubs.** With no `C₄` and no `C₈`, the order is at most `39`: it is odd
+(`card_odd_of_mixed`) and at most `40` (`card_le_40_of_mixed`). -/
+theorem card_le_39_of_mixed (hdiam : DiamLE G 4) {h k : V} (dh : G.degree h = 4)
+    (dk : G.degree k = 5) (hcub : ∀ v, v ≠ h → v ≠ k → G.degree v = 3)
+    (no4 : ¬HasCycleOfLength G 4) (no8 : ¬HasCycleOfLength G 8) : Fintype.card V ≤ 39 := by
+  have hn := card_le_40_of_mixed hdiam dh dk hcub no4 no8
+  have hpar := card_odd_of_mixed dh dk hcub
+  omega
+
+/-- **Mixed hubs, order `> 39` (unconditional).** Every mixed-hub graph of diameter at most four
+and order greater than `39` contains a `C₄` or a `C₈`. -/
+theorem mixedHub_four_or_eight_of_gt_39 (hdiam : DiamLE G 4) {h k : V} (dh : G.degree h = 4)
+    (dk : G.degree k = 5) (hcub : ∀ v, v ≠ h → v ≠ k → G.degree v = 3)
+    (h39 : 39 < Fintype.card V) : HasCycleOfLength G 4 ∨ HasCycleOfLength G 8 := by
+  by_contra hc
+  rw [not_or] at hc
+  have := card_le_39_of_mixed hdiam dh dk hcub hc.1 hc.2
+  omega
+
+/-- **Single hub from minimal counterexamples on `16 ≤ n ≤ 38`.** Orders `≤ 15` are proved
+unconditionally by `DucoffeDumitru.hasDyadicCycle_of_le_15` and orders `> 38` force a `C₄` or a
+`C₈` unconditionally by `singleHub_four_or_eight_of_gt_38`. -/
+theorem singleHubTheorem_of_ddMin38 (hDD : DucoffeDumitruMin 15 38) : SingleHubTheorem.{u} := by
+  intro V _ G _ h hdiam hdeg hcub
+  refine ⟨?_, fun h40 => singleHub_four_or_eight_of_gt_38 hdiam hdeg hcub (by omega)⟩
+  by_cases h38 : Fintype.card V ≤ 38
+  · have : Nonempty V := ⟨h⟩
+    have hmin : ∀ v : V, 3 ≤ G.degree v := fun v => by
+      by_cases hv : v = h
+      · rw [hv]; omega
+      · rw [hcub v hv]
+    exact DucoffeDumitru.hasDyadicCycle_of_ddMin hDD hmin h38
+  · exact hasDyadicCycle_of_four_or_eight
+      (singleHub_four_or_eight_of_gt_38 hdiam hdeg hcub (by omega))
+
+/-- **Mixed hubs from minimal counterexamples on `16 ≤ n ≤ 39`.** Orders `≤ 15` are proved
+unconditionally by `DucoffeDumitru.hasDyadicCycle_of_le_15` and orders `> 39` force a `C₄` or a
+`C₈` unconditionally by `mixedHub_four_or_eight_of_gt_39`. -/
+theorem mixedHubTheorem_of_ddMin39 (hDD : DucoffeDumitruMin 15 39) : MixedHubTheorem.{u} := by
+  intro V _ G _ h k hdiam dh dk hcub
+  refine ⟨?_, fun h40 => mixedHub_four_or_eight_of_gt_39 hdiam dh dk hcub (by omega)⟩
+  by_cases h39 : Fintype.card V ≤ 39
+  · have : Nonempty V := ⟨h⟩
+    exact DucoffeDumitru.hasDyadicCycle_of_ddMin hDD
+      (min_degree_of_two_hubs (by omega) (by omega) hcub) h39
+  · exact hasDyadicCycle_of_four_or_eight
+      (mixedHub_four_or_eight_of_gt_39 hdiam dh dk hcub (by omega))
+
+/-- **Two degree-four hubs from minimal counterexamples on `16 ≤ n ≤ 40`.** Orders `≤ 15` are
+proved unconditionally by `DucoffeDumitru.hasDyadicCycle_of_le_15` and orders `> 40` (adjacent or
+nonadjacent) force a `C₄` or a `C₈` unconditionally by
+`twoDegreeFour_four_or_eight_of_gt_40_all`. -/
+theorem twoDegreeFourTheorem_of_ddMin40 (hDD : DucoffeDumitruMin 15 40) :
+    TwoDegreeFourTheorem.{u} :=
+  twoDegreeFourTheorem_of_dd40 (DucoffeDumitru.ducoffeDumitruOrder40_of_min15 hDD)
+
+/-- **All three headline theorems from minimal counterexamples on `16 ≤ n ≤ 40`** (tightening to
+`16 ≤ n ≤ 38` for single hubs and `16 ≤ n ≤ 39` for mixed hubs). -/
+theorem allThreeTheorems_of_ddMin40 (hDD : DucoffeDumitruMin 15 40) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  ⟨singleHubTheorem_of_ddMin38 (ducoffeDumitruMin_mono (by omega) hDD),
+   twoDegreeFourTheorem_of_ddMin40 hDD,
+   mixedHubTheorem_of_ddMin39 (ducoffeDumitruMin_mono (by omega) hDD)⟩
+
+/-- **All three headline theorems from structurally reduced minimal counterexamples on
+`16 ≤ n ≤ 40`.** Every candidate minimal counterexample automatically satisfies all Sections 2–3
+and `n ≤ 15` constraints bundled in `DucoffeDumitru.IsReducedMinCounterexample`. -/
+theorem allThreeTheorems_of_reduced
+    (hRed : ∀ n, 15 < n → n ≤ 40 →
+      ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+        ¬DucoffeDumitru.IsReducedMinCounterexample G) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  allThreeTheorems_of_ddMin40 fun n h15 h40 G _ hG => hRed n h15 h40 G hG.isReduced
 
 end MathProofs.ErdosGyarfas.DiameterFour

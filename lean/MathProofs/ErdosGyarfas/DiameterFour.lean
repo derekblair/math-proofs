@@ -96,6 +96,19 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
 * `DiameterFour.SingleHub43`: one hub of eccentricity four at order `43` forces a `C₄` or a `C₈`
   (`SingleHub43.false_of_43`). Three folds are excluded; one horizontal edge and one fold give 54
   labelled charts, with all 3,006 placement-and-degree rows in `SingleHub43.Chart*`.
+* `DiameterFour.SingleHub40`, `DiameterFour.SingleHub39`: push the unconditional single-hub order
+  bound down from `40` to `38` (`SingleHub40.false_of_40`, `SingleHub39.false_of_39`), backed by
+  kernel-checked refutation certificates (`SingleHub40/{Defs,CertsA2*,CertsB3*,NormalizeB3,
+  CertsTight,NormalizeTight}`, 155,499 nodes across 192 `a₂` orbits, 40 `b₃` orbits, 28 `2h2f`
+  orbits with 1 cut piece, and 160 `3h0f` orbits; `SingleHub39/{Defs,CertsA2*,NormalizeA2,
+  CertsB3*,NormalizeB3,CertsTight,NormalizeTight}`, 32,836 nodes across 25 `a₂` orbits, 13 `b₃`
+  orbits, and 290 `3h1f` orbits, zero cut pieces; 188,335 nodes total).
+* `DiameterFour.DucoffeDumitru`: full formalization of Sections 2–4 of Ducoffe–Dumitru
+  (arXiv:2609.28594v1) and unconditional Royle's theorem (`n ≤ 15`), via `Basic`, `Doubling`,
+  `Connectivity`, `Conjectures`, `SmallOrders` (analytical `n ≤ 9`), `Cert`, and `Royle15` (115
+  degree-sequence cases, 17 certificate shards, 720,972 nodes), together with `DucoffeDumitruMin`,
+  `IsReducedMinCounterexample`, `hasDyadicCycle_of_ddMin`, `ducoffeDumitruOrder40_of_min15`, and
+  `ducoffeDumitruOrder40_of_reduced`.
 * `DiameterFour.Statements`: the three headline theorems, Ducoffe–Dumitru Theorem 5.1 (1) and
   (3) and their restrictions to the three profiles, the finite-order gap cases and their residual
   parts, including `SingleHubResidualGap41`, `SingleHubResidualGap42Horiz`,
@@ -103,13 +116,18 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
 * `DiameterFour.Reduction`: each headline theorem from Theorem 5.1 (through its restrictions)
   and its gap proposition (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`,
   `mixedHubTheorem_of`, and the `_of_small` forms).
-* `DiameterFour.Residual`: the unconditional order bounds `40`, `40`, `40`
-  (`card_le_40_of_single_hub`, `card_le_40_of_two_degree_four`,
-  `card_le_40_of_two_degree_four_all`, `card_le_40_of_mixed`), the unconditional order-`> 40`
-  `{C₄, C₈}` theorems (`singleHub_four_or_eight_of_gt_40`, `twoDegreeFour_four_or_eight_of_gt_40`,
-  `twoDegreeFour_four_or_eight_of_gt_40_all`, `mixedHub_four_or_eight_of_gt_40`), all three
-  unconditional gap theorems (`singleHubGap`, `twoDegreeFourGap`, `mixedHubGap`), and all three
-  headline theorems from `DucoffeDumitruOrder40` (`n ≤ 40`) alone (`singleHubTheorem_of_dd`,
-  `twoDegreeFourAdjacent_of_dd40`, `twoDegreeFourTheorem_of_dd40`, `mixedHubTheorem_of_dd`,
-  `allThreeTheorems_of_dd40`), retaining all earlier bridge theorems unchanged.
+* `DiameterFour.Residual`: the unconditional order bounds `38`, `40`, `39`
+  (`card_le_38_of_single_hub`, `card_le_39_of_single_hub`, `card_le_40_of_single_hub`,
+  `card_le_40_of_two_degree_four`, `card_le_40_of_two_degree_four_all`, `card_le_39_of_mixed`,
+  `card_le_40_of_mixed`), the unconditional `{C₄, C₈}` threshold theorems
+  (`singleHub_four_or_eight_of_gt_38`, `singleHub_four_or_eight_of_gt_40`,
+  `twoDegreeFour_four_or_eight_of_gt_40`, `twoDegreeFour_four_or_eight_of_gt_40_all`,
+  `mixedHub_four_or_eight_of_gt_39`, `mixedHub_four_or_eight_of_gt_40`), all three unconditional
+  gap theorems (`singleHubGap`, `twoDegreeFourGap`, `mixedHubGap`), the reductions from
+  `DucoffeDumitruOrder40` (`singleHubTheorem_of_dd`, `twoDegreeFourAdjacent_of_dd40`,
+  `twoDegreeFourTheorem_of_dd40`, `mixedHubTheorem_of_dd`, `allThreeTheorems_of_dd40`), and the
+  tightened minimal-counterexample reductions eliminating `n ≤ 15` unconditionally
+  (`singleHubTheorem_of_ddMin38`, `mixedHubTheorem_of_ddMin39`, `twoDegreeFourTheorem_of_ddMin40`,
+  `allThreeTheorems_of_ddMin40`, `allThreeTheorems_of_reduced`), retaining all earlier bridge
+  theorems unchanged.
 -/
