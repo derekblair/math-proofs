@@ -23,6 +23,30 @@ theorem exact_two {n : ℕ} {r : ℤ} (hr : 5 ≤ r)
   have := ht x
   omega
 
+/-- If a fully frustrated leaf attains the parity bound, doubling it is
+optimal for the star. In fact every maximizing star has zero holes. -/
+theorem star_of_mean {n : ℕ} {r : ℤ} (hr : 5 ≤ r) (hp : (n : ℤ) % 2 ≠ r % 2)
+    {A : Signing (Fin n)} (hA : Fully A)
+    (hm : 2 * r * score A = ((n : ℤ) + r ^ 2 - 1) * 2 ^ n) :
+    IsGreatest (Set.range (StarSigning.count (ι := Fin n)))
+      (2 * ((n : ℤ) * 2 ^ (n - 1) - negative A)) ∧
+    ∀ S : StarSigning (Fin n), 2 * positive A ≤ S.count → S.holes = 0 := by
+  have hp' : (Fintype.card (Fin n) : ℤ) % 2 ≠ r % 2 := by simpa using hp
+  have ht := (hA.score_eq_iff hp').mp (by simpa using hm)
+  have hv := positive_add_negative A
+  rw [Fintype.card_fin] at hv
+  rw [← hv, add_sub_cancel_right]
+  refine ⟨star_two_max hr hp' hA ht, ?_⟩
+  intro S hS
+  have hl := S.two_field_loss (by omega : 0 < r) hp' hA ht
+  have hc : 0 < r ^ 2 - 1 - 4 * r := by nlinarith
+  have hh : 0 ≤ S.holes := Finset.sum_nonneg fun _ _ => by split <;> norm_num
+  have h₁ : 0 ≤ 4 * r * (S.count - 2 * positive A) :=
+    mul_nonneg (by omega) (sub_nonneg.mpr hS)
+  by_contra hn
+  have := mul_pos hc (lt_of_le_of_ne hh (Ne.symm hn))
+  omega
+
 /-- Both perturbation families. The scale d may be any positive integer.
 The last alternative uses the Hamming code on 2^(k+1) - 1 coordinates. -/
 theorem weighted_family {k d a n : ℕ} {ε : ℤ}

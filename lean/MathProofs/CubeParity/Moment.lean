@@ -183,4 +183,31 @@ theorem Fully.score_eq (hA : Fully A) {r : ℤ} (ht : Two A r) :
   rw [hc]
   ring
 
+/-- Equality in the parity bound forces membership in the two allowed levels. -/
+theorem Fully.score_eq_iff (hA : Fully A) {r : ℤ}
+    (hp : (Fintype.card ι : ℤ) % 2 ≠ r % 2) :
+    2 * r * score A = ((Fintype.card ι : ℤ) + r ^ 2 - 1) * (2 : ℤ) ^ Fintype.card ι ↔
+      Two A r := by
+  refine ⟨?_, hA.score_eq⟩
+  intro he
+  let gap (x : Vertex ι) := degree A x ^ 2 + (r ^ 2 - 1) - 2 * r * degree A x
+  have hg (x) : 0 ≤ gap x := by
+    have hn : degree A x ≠ r := fun e => hp ((degree_mod_two A x).symm.trans (by rw [e]))
+    have h := sq_pos_of_ne_zero (sub_ne_zero.mpr hn)
+    unfold gap
+    nlinarith only [show 1 ≤ (degree A x - r) ^ 2 by omega]
+  have ht : ∑ x, gap x = 0 := by
+    unfold gap
+    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, hA.degree_sq, ← Finset.mul_sum]
+    have hc : (∑ _x : Vertex ι, (r ^ 2 - 1)) = (2 : ℤ) ^ Fintype.card ι * (r ^ 2 - 1) := by
+      simp [Vertex, mul_sub]
+    rw [hc]
+    unfold score at he
+    linarith only [he]
+  intro x
+  have hx := (Finset.sum_eq_zero_iff_of_nonneg (fun y _ => hg y)).mp ht x (Finset.mem_univ _)
+  unfold gap at hx
+  have e : (degree A x - r) ^ 2 = 1 := by linarith only [hx]
+  rcases sq_eq_one_iff.mp e with h|h <;> omega
+
 end CubeParity
