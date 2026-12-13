@@ -28,8 +28,9 @@ noncomputable def orbitOK (n D P A S u v : ℕ) (m : Moves) : Bool :=
     (Nat.blt p.1 n && Nat.beq (relabel p.2 u) u && Nat.beq (relabel p.2 v) p.1 &&
       preserves n D P A S p.2) && b) m
 
-private theorem orbit_spec [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G P A S)
-    (hA : SymmetricMask n A) {u v : Fin n} (hy : Refuted n D (addPair n P u v, A, S))
+theorem orbit_spec_of_iso [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G P A S)
+    (hA : SymmetricMask n A) {u v : Fin n} (hy : ∀ (H : SimpleGraph (Fin n)) [DecidableRel H.Adj],
+      Candidate D H → Inv H (addPair n P u v) A S → (H ≃g G) → False)
     {m : Moves} (h : orbitOK n D P A S u v m = true) :
     ∀ w ∈ targets m, ∃ hw : w < n, ¬G.Adj u ⟨w,hw⟩ := by
   induction m with
@@ -39,7 +40,7 @@ private theorem orbit_spec [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G
       preserves n D P A S p.2) && orbitOK n D P A S u v m) = true at h
     simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
     obtain ⟨⟨⟨⟨hw,hu⟩,hv⟩,hp⟩,hm⟩ := h
-    exact List.forall_mem_cons.mpr ⟨⟨hw, exclude_permutation (w := ⟨p.1,hw⟩)
+    exact List.forall_mem_cons.mpr ⟨⟨hw, exclude_permutation_of_iso (w := ⟨p.1,hw⟩)
       hG hI hA hp hu hv hy⟩, ih hm⟩
 
 inductive Tree where
@@ -97,7 +98,7 @@ private theorem twins_spec {v : ℕ} {xs : List ℕ} (h : twins n D P A S v xs =
     rw [Bool.and_eq_true] at h
     exact List.forall_mem_cons.mpr ⟨h.1, ih h.2⟩
 
-private theorem forbid_spec (hI : Inv G P A S) (hA : SymmetricMask n A)
+theorem forbid_spec (hI : Inv G P A S) (hA : SymmetricMask n A)
     (u : Fin n) (xs : List ℕ)
     (h : ∀ w ∈ xs, ∃ hw : w < n, ¬G.Adj u ⟨w, hw⟩) :
     Inv G P (forbid n u A xs) S ∧ SymmetricMask n (forbid n u A xs) := by
@@ -155,7 +156,8 @@ theorem check_sound {R : List State} (hR : ∀ st ∈ R, Refuted n D st) :
     let b : Fin n := ⟨v,hv⟩
     have hneg : ∀ w ∈ v :: targets m, ∃ hw : w < n, ¬G.Adj a ⟨w,hw⟩ :=
       List.forall_mem_cons.mpr ⟨⟨hv,fun hab => iy _ _ _ hy G hG (hI.addPair_pos hab) hA⟩,
-        orbit_spec (u := a) (v := b) hG hI hA (iy _ _ _ hy) hm⟩
+        orbit_spec_of_iso (u := a) (v := b) hG hI hA
+          (fun H _ hH hJ _ => iy _ _ _ hy H hH hJ hA) hm⟩
     obtain ⟨hJ,hB⟩ := forbid_spec hI hA a _ hneg
     exact iz _ _ _ hz G hG hJ hB
   | close u l c ih =>
