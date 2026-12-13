@@ -1,4 +1,4 @@
-# VERIFY-296 — PR #296 verification lane (math-verify-296) and formalization lanes (math-formalize-296, math-formalize2-296, math-formalize3-296, math-formalize3r-296)
+# VERIFY-296 — PR #296 verification lane (math-verify-296) and formalization lanes (math-formalize-296, math-formalize2-296, math-formalize3-296, math-formalize3r-296, math-formalize4r-296)
 
 - **Lane:** `math-verify-296` on bakkie (batch 13 verify+PDF, math-orchestrator 2026-12-09). Run 2026-12-09 to 2026-12-10 (machine local time).
 - **PR:** derekblair/math-proofs#296, "Prove Tokushige’s k=7, k=8 and k=9 cases and determine eight Hamming burning numbers". State recorded by `gh pr view 296`: draft, OPEN, base `master`.
@@ -9,9 +9,28 @@
 - **Formalization lane:** `math-formalize-296` on bakkie, 2026-12-10, the successor to the FAIL-headline verdict below. It added Lean commits `8843345dc` (Tokushige-form statements and reductions) and `dfcd6cad0` (b(H(20,3)) = 15 and b(H(23,3)) = 17) to the same branch, plus the commit that records this update. Before each push, `git fetch` confirmed that the remote branch was at the expected parent. The details are in §11.
 - **Second formalization lane:** `math-formalize2-296` on bakkie, 2026-12-10, the successor to the PARTIAL verdict of `math-formalize-296`. It added Lean commits `350d611b5` (b(H(15,3)) = 12 and b(H(18,3)) = 14), `e33821114` (b(H(21,3)) = 16) and `23c1aa266` (`Statement 7` for 265 profile shapes) to the same branch, plus the commit that records this update. Before each push, `git fetch` confirmed that the remote branch was at the expected parent. The details are in §12.
 - **Third formalization lane:** `math-formalize3-296` on bakkie, 2026-12-10, the successor to the PARTIAL verdict of `math-formalize2-296`. It merged master (`68cfa271e`) and added Lean commits `10706d81f` (`Statement 7` for all 281 balanced shapes), `040e79fba` (b(H(24,3)) = 18 reduced to 1,452 mixed profiles) and `4359dccba` (b(H(24,3)) = 18 and `sixBurningNumbers`) to the same branch, plus the commit that records this update. Before each push, `git fetch` confirmed that the remote branch was at the expected parent. The details are in §13.
-- **Resumed third formalization lane:** `math-formalize3r-296` on bakkie, 2026-12-10. It merged master (`898005439`) and added Lean commit `f4386d558` (`Statement 7` reduced to 2,444 explicit residual profiles). The `math-verify-296-kimi` resume completed its interrupted verification and recording work. The details are in §14.
+- **Resumed third formalization lane:** `math-formalize3r-296` on bakkie, 2026-12-10. It merged master (`898005439`) and added Lean commit `f4386d558` (`Statement 7` reduced to 2,444 explicit residual profiles). The `math-verify-296-kimi` resume completed its interrupted verification and recording work (`e9845fd6a`). The details are in §14.
+- **Resumed fourth formalization lane:** `math-formalize4r-296` on dominic, 2026-12-12 to 2026-12-13. Resumed from WIP preservation head `84fc2819b` (on top of `4e00cdd3a` / `e9845fd6a`, with `origin/master` @ `07cd3e281` already an ancestor), replaced infeasible 8.28M-leaf brute-force sharding with SWAR adjoint upper-envelope branch-and-bound + `C₃` cyclic shift symmetry, proved **unconditional `Statement 7`** (`Tokushige7.statement7`) and **unconditional `b(H(22,3)) = 16`** (`TokushigeProblem.burningNumber_22`) in commit `ee08bb859`, and added `k`-parametric 1D adjoint upper-envelope reductions for **`Statement 8`** (180 shapes, 450,288 / 13,884,156 raw profiles) and **`Statement 9`** (136 shapes, 253,638 / 30,260,340 raw profiles) in commit `10ac8d707`. The details are in §15.
 
-## Current verdict (math-formalize3r-296, 2026-12-10): PARTIAL
+## Current verdict (math-formalize4r-296, 2026-12-13): PARTIAL
+
+The headline is stated in Lean in Tokushige's original form (§11). **C1 (`Statement 7`, unconditionally) and C4 (all 8 headline burning numbers, plus `b(H(22,3)) = 16`) are now completely proved**, and **C2 (`Statement 8`) and C3 (`Statement 9`) now have `k`-parametric 1D envelope reductions** (`Statement 8 ↔ Remaining8`, `Statement 9 ↔ Remaining9`), but full `Statement 8` and `Statement 9` remain open and `paper.pdf` awaits TeX regeneration on a TeX-equipped host (§15.10). Nothing below claims more than the Lean kernel checked (§15).
+
+- **Proved.** Every new/changed module (24 modules added by tranche 4, bringing PR #296 to 278 `Combinatorics` modules) is kernel-checked from a fresh clean rebuild (`lean --trust=0`, 366.1s total, 0 warnings), depends only on `propext`, `Classical.choice` and `Quot.sound` (2,616 constants swept, 0 axiom/opaque declarations, 0 non-standard axioms), and passes `leanchecker` replay (24/24 `rc=0`, 342.3s total). GitHub CI runs for `ee08bb859` and `10ac8d707` are recorded in §15.11.
+  - **Unconditional `Statement 7`** (`Tokushige7.statement7`, new): discharges all 2,444 residual profiles (`Tokushige7.residual7_proved : Residual7`) using 32 kernel-verified hybrid two-colour joint shape certificates (`TernaryTokushige7JointCertA`–`H`, `41,499` packed SWAR multiplications total) and tree-recursive residual verification (`TernaryTokushige7JointResidual`). **Headline C1 (`k = 7`) is complete.**
+  - **Unconditional `b(H(22,3)) = 16`** (`Tokushige7.burningNumber_22`, `TokushigeProblem.burningNumber_22`, new): derived from `Tokushige7.statement7` via `burningNumber_22_of_statement7`. Together with `n = 12, 15, 18, 20, 21, 23, 24, 25`, **nine exact ternary Hamming burning numbers** (all 8 headline burning numbers + `n = 22`) are now unconditionally proved. **Headline C4 is complete.**
+  - **`Statement 8` for 180 accepted 1D envelope shapes and valid coalescings** (`Tokushige8.statement8_accepted`, `statement8_blocks`, `statement8_certified`, new) and exact gap equivalence **`Tokushige8.statement8_iff_remaining : Statement 8 ↔ Remaining8`** (`TernaryTokushige1DEnv`, `TernaryTokushige8Shapes`, `TernaryTokushige8`). These 180 shapes cover 450,288 of the 13,884,156 raw profiles of size 25 (3.24%, count outside Lean); all 180 appear in `K8-GOOD-SHAPES.tsv`.
+  - **`Statement 9` for 136 accepted 1D envelope shapes and valid coalescings** (`Tokushige9.statement9_accepted`, `statement9_blocks`, `statement9_certified`, new) and exact gap equivalence **`Tokushige9.statement9_iff_remaining : Statement 9 ↔ Remaining9`** (`TernaryTokushige1DEnv`, `TernaryTokushige9Shapes`, `TernaryTokushige9`). These 136 shapes cover 253,638 of the 30,260,340 raw profiles of size 28 (0.84%, count outside Lean); all 136 appear in `K9-GOOD-SHAPES.tsv`.
+  - Everything listed as proved in the previous verdicts (all Tranche 1–3r theorems remain intact without weakening).
+- **Stated but not proved: the exact remaining gap (§15.9).**
+  - `Tokushige8.Remaining8`: `Statement 8` for centre sequences whose profile shape is not among `acceptedShapes8` (13,433,868 of 13,884,156 raw profiles, count outside Lean).
+  - `Tokushige9.Remaining9`: `Statement 9` for centre sequences whose profile shape is not among `acceptedShapes9` (30,006,702 of 30,260,340 raw profiles, count outside Lean).
+- **Headline status.** **C1 (`k = 7`) COMPLETE; C4 (all 8 burning numbers + `n = 22`) COMPLETE;** C2 (`k = 8`) partial (180 shapes); C3 (`k = 9`) partial (136 shapes). Overall headline verdict: **PARTIAL**.
+- **Prior art.** A. Mellino (*Tokushige's Problem 12 at k = 6: an exact computational proof*, `arXiv:2611.01429v1` / `https://hexagonmath.org/2611.01429v1`) covers `k = 6` independently (`k = 7..11` not covered); cited in `paper.tex` and `README.md` with no priority claim.
+- **Paper.** `preprints/ternary-hamming-burning-December-9-2026/paper.tex` is updated so every claim, count, Lean name (32/32 verified in environment), and remaining gap matches Lean verbatim. `paper.pdf` (23 pages, sha256 `aeb08c57f686d580060295b80df451cfc04b3baf0aaa58f77a29a6c0a7ae147c`) remains the historical December 10 tranche-3r build because `dominic` lacks a LaTeX engine (`pdflatex`/`tectonic`/`latex.ltx`); `README.md` and `CONTENTS.md` document the historical-PDF notice pending TeX rebuild (§15.10).
+- **PR data used.** For `k = 7` joint certificates, `research/ternary-hamming-burning-12/tokushige7-lean/joint/{joint-bounds32.tsv,needed-joint-shapes.tsv,residual-certificates551.tsv}` were transcription-verified verbatim against `GOOD-JOINT-SHAPES.tsv` (32/32 exact match, 0 mismatches); Lean checks every bank, envelope, branch-and-bound bound, coalescing, and band condition directly in the kernel. For `k = 8` and `k = 9`, Lean proves the 180 and 136 1D envelope shapes from first principles reusing `Tokushige7.bankOf7` (`s = 1..22`).
+
+## Verdict (math-formalize3r-296, 2026-12-10): PARTIAL; superseded, kept for history
 
 The headline is stated in Lean in Tokushige's original form (§11). More of it is now proved, but not all of it. Nothing below claims more than the Lean kernel checked (§14).
 
@@ -3217,6 +3236,170 @@ Other files:
 'Tokushige7.statement7_of_not_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
+## 15. Fourth formalization lane (math-formalize4r-296, 2026-12-12 to 2026-12-13)
+
+### 15.1 Brief and outcome
+
+Resumed tranche 4 on `dominic` from the preserved WIP branch `origin/lane/math-verify-296-wip-20261210` @ `84fc2819b` (two commits ahead of PR #296 head `origin/peter/hamming-burning-12-ternary-20261204` @ `e9845fd6a`). Verified `origin/master` (`07cd3e281292b9e13387a5982d4298a4bdfb8d5c`) is already an ancestor of both `e9845fd6a` and `HEAD`.
+
+The prior WIP commit (`4e00cdd3a` / `84fc2819b`) had built the exact two-colour contingency encoding (`TernaryPackedCoeff`, `TernaryTokushigeJoint`, `TernaryTokushigeJointBlocks`) and generated 32 shape modules using brute-force leaf sharding (`8,282,272` leaves across 32 shapes), which was computationally infeasible inside the Lean kernel (~20+ CPU-days). Tranche 4 replaced brute-force sharding with a **`k`-parametric SWAR adjoint upper-envelope branch-and-bound** framework (`TernaryTokushigeJointEnv`) plus **`C₃` cyclic-shift symmetry** on the first block (`TernaryTokushigeJointCheck`) and **O(1) SWAR bank validity checking**, cutting the entire 32-shape verification to **41,499 packed multiplications** (`~3.5 min` sequential kernel time) and discharging all 2,444 residual profiles of `Residual7` unconditionally.
+
+Tranche 4 then instantiated the same `k`-parametric SWAR envelope-chain theorem (`TernaryTokushigeJointEnv.ip_convNest_le_of_envChain`) in one dimension (`TernaryTokushige1DEnv`), reusing the already-verified base-`2^36` banks `Tokushige7.bankOf7` (`1 ≤ s ≤ 22`) with zero new bank checks, to certify **180 shapes for `Statement 8`** (450,288 / 13,884,156 raw profiles) and **136 shapes for `Statement 9`** (253,638 / 30,260,340 raw profiles) in ~44 seconds total.
+
+### 15.2 Transcription check
+
+Before proving, verified all tranche-4 data tables verbatim against source:
+- `research/ternary-hamming-burning-12/tokushige7-lean/joint/joint-bounds32.tsv` vs `needed-joint-shapes.tsv` and `GOOD-JOINT-SHAPES.tsv`: **32/32 shapes exact match, 0 mismatches**.
+- `joint/accepted551.txt` vs `TWO-COLOR-PLUS-ONE-COLOR-SHAPES.tsv`: exact match.
+- `joint/residual-certificates551.tsv` (2,444 rows): every row verified in Python to satisfy exact Lean `vOK`, `bands 7`, and `jointShape` checks before Lean generation.
+- All 180 `k = 8` shapes in `TernaryTokushige8Shapes.lean` verified present in `method-limits/problem12-k8/K8-GOOD-SHAPES.tsv` (180/180); all 136 `k = 9` shapes in `TernaryTokushige9Shapes.lean` verified present in `method-limits/problem12-k9/K9-GOOD-SHAPES.tsv` (136/136).
+
+### 15.3 How unconditional `Statement 7`, `b(H(22,3)) = 16`, and `Statement 8`/`9` 1D reductions are proved
+
+1. **`TernaryTokushigeJointEnv.lean` (953 lines):** Pure `k`-parametric SWAR arithmetic (`swarLeMask`, `envValid`, `envStepOK`, `bankValidFastOK`, `envChainOK`, `bnbOK`) with soundness theorems `envStepOK_sound`, `ip_convNest_le_of_envChain`, `bnbOK_sound`, and `jointBankValid_of_fastCheck`.
+2. **`TernaryTokushigeJointCheck.lean` (1,120 lines):** `C₃` cyclic shift invariance (`shiftCounts`, `badWord_shiftWord`, `JointBankC3For`, `JointBankAllFacts`), `mkEnvLevels`, `WinChecked`, `JointCertChecked`, `jointCert_sound_c3`, and `statement7_of_joint_cert`.
+3. **Generated `k = 7` joint data & certificates (13 modules by `generate_tokushige7_joint.py`):**
+   - `TernaryTokushige7JointKernels`: 11 individual `winKernel_eq_0..10` theorems assembled into `winKernels_eq`.
+   - `TernaryTokushige7JointBanks` + `TernaryTokushige7JointBankFacts`: `C₃` orbit representatives for sizes 1–2, full banks for sizes 3–10, verified by fast SWAR `bankValidFastOK` in 12.4s.
+   - `TernaryTokushige7JointCertA`–`H` + `TernaryTokushige7JointShapes`: 8 balanced buckets proving all 32 joint shape certificates (`41,499` packed multiplications, `41,659` DFS calls total) → `Tokushige7.jointCerts_checked`.
+   - `TernaryTokushige7JointResidualData`: 16 balanced subtrees (`≤ 255` entries / `≤ 8` levels each) assembled into `residualJT` (2,444 residual codes) + `jointShapeT`.
+4. **`TernaryTokushige7JointResidual.lean` (197 lines):** Tree-recursive `stAllVals` checks (`residualLookupTree` and `residualValidTree`, 38.1s combined) verify coverage and validity of all 2,444 residual profiles → **`Tokushige7.residual7_proved : Residual7`**, **`Tokushige7.statement7 : Statement 7`**, **`Tokushige7.burningNumber_22 : BurningNumberIs 22 16`**, and **`TokushigeProblem.burningNumber_22 : BurningNumberIs 22 16`**.
+5. **`TernaryTokushige1DEnv.lean` (475 lines):** `k`-parametric 1D adjoint upper-envelope verifier instantiating `TernaryTokushigeJointEnv.ip_convNest_le_of_envChain` at `w = 36`, `L = 3k + 1` with `winVal_eq_ip`, reusing `Tokushige7.bankOf7` (`1 ≤ s ≤ 22`) via `Tokushige7.bankFacts_all` to prove `statement_of_env1DCerts` and `statement_of_env1DBlocks` for arbitrary `k ≥ 2`.
+6. **`TernaryTokushige8Shapes`, `TernaryTokushige8`, `TernaryTokushige9Shapes`, `TernaryTokushige9`:** Certify 180 shapes for `k = 8` (`acceptedShapes8`, 450,288 / 13,884,156 raw profiles) and 136 shapes for `k = 9` (`acceptedShapes9`, 253,638 / 30,260,340 raw profiles), proving `statement8_accepted`, `statement8_blocks`, `statement8_certified`, `statement8_iff_remaining : Statement 8 ↔ Remaining8`, and the exact `k = 9` counterparts.
+
+### 15.4 Definitions and statements as printed by Lean
+
+From `Probe296L.lean` compiled under `lean --trust=0` against the freshly built `.olean`s:
+
+```lean
+def TokushigeProblem.Statement : Nat → Prop :=
+fun k =>
+  ∀ (u : Fin (3 * k + 1) → List Digit),
+    (∀ (j : Fin (3 * k + 1)), (u j).length = 3 * k + 1) →
+      ∃ w, w.length = 3 * k + 1 ∧ ∀ (j : Fin (3 * k + 1)), g3 (3 * k + 1) (u j) w < 3 * (↑j + 1)
+def TokushigeProblem.BurningNumberIs : Nat → Nat → Prop :=
+fun n b => HasHammingBurningCover n b ∧ ∀ (l : Nat), l < b → ¬HasHammingBurningCover n l
+theorem Tokushige7.statement7 : Statement 7 :=
+statement7_iff_residual.mpr residual7_proved
+theorem TokushigeProblem.burningNumber_22 : BurningNumberIs 22 16 :=
+Tokushige7.burningNumber_22
+def Tokushige8.Remaining8 : Prop :=
+∀ (u : Fin 25 → Word),
+  (∀ (j : Fin 25), List.length (u j) = 25) →
+    ¬shapeOf (profile (u 0) (u 1) (u 2)) ∈ acceptedShapes8 →
+      ∃ w, List.length w = 25 ∧ ∀ (j : Fin 25), g3 25 (u j) w < 3 * (↑j + 1)
+def Tokushige9.Remaining9 : Prop :=
+∀ (u : Fin 28 → Word),
+  (∀ (j : Fin 28), List.length (u j) = 28) →
+    ¬shapeOf (profile (u 0) (u 1) (u 2)) ∈ acceptedShapes9 →
+      ∃ w, List.length w = 28 ∧ ∀ (j : Fin 28), g3 28 (u j) w < 3 * (↑j + 1)
+```
+
+### 15.5 Fresh build at `10ac8d707`
+
+Built with Lean `v4.35.0` (`lean --trust=0`) on `dominic` into `/root/projects/math/scratch/verify-296-cache/out/` (with the full pre-existing `k = 7` dependency chain of 90 modules freshly compiled from an empty output directory earlier in the same session, and all 24 tranche-4 modules deleted and freshly rebuilt cleanly in a single sequential pass). All 24 tranche-4 compilations exited with status `0` and **zero warnings** (`ZERO_WARNINGS_24_OF_24`), total `366.1s`:
+
+| Module | `lean --trust=0` | `leanchecker` | Exit | Warnings |
+|---|---:|---:|---:|---:|
+| `Mathproofs.Combinatorics.TernaryPackedCoeff` | 1.3s | 1.36s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushigeJoint` | 2.2s | 1.80s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushigeJointBlocks` | 2.1s | 1.41s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushigeJointEnv` | 3.0s | 2.01s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushigeJointCheck` | 2.8s | 1.93s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointKernels` | 57.3s | 57.91s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointBanks` | 1.4s | 1.24s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointBankFacts` | 12.4s | 11.77s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointCertA` | 9.0s | 9.10s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointCertB` | 5.5s | 5.54s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointCertC` | 19.9s | 19.77s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointCertD` | 15.3s | 14.36s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointCertE` | 45.1s | 44.98s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointCertF` | 34.0s | 32.88s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointCertG` | 31.1s | 29.67s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointCertH` | 29.4s | 27.09s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointShapes` | 1.2s | 1.27s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointResidualData` | 4.5s | 1.34s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige7JointResidual` | 38.1s | 36.17s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige1DEnv` | 4.2s | 1.54s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige8Shapes` | 22.9s | 18.92s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige8` | 1.1s | 1.30s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige9Shapes` | 21.3s | 18.61s | 0 / 0 | 0 |
+| `Mathproofs.Combinatorics.TernaryTokushige9` | 1.1s | 1.30s | 0 / 0 | 0 |
+| **Total (24 tranche-4 modules)** | **366.1s** | **342.27s** | **24/24** | **0** |
+
+**Generator determinism checks (exit code `0` for both):**
+- `generate_tokushige7_joint.py` regenerated into `/root/projects/math/scratch/verify-296-cache/regen-test`: **13/13** generated `.lean` files byte-for-byte `IDENTICAL` (`cmp -s`).
+- `generate_tokushige_1d_env.py` regenerated into `/root/projects/math/scratch/verify-296-cache/regen-1d-test`: **2/2** generated `.lean` files (`TernaryTokushige8Shapes.lean`, `TernaryTokushige9Shapes.lean`) byte-for-byte `IDENTICAL` (`cmp -s`).
+
+### 15.6 Source scan (24 tranche-4 `.lean` modules + `Combinatorics.lean`)
+
+Command:
+```sh
+grep -nE '\b(sorry|admit|native_decide|axiom|unsafe|implemented_by|extern|ofReduceBool|#eval)\b' \
+  lean/Mathproofs/Combinatorics.lean <all 24 tranche-4 .lean files>
+```
+Result: **0 matches** (`CLEAN_0_MATCHES`, exit code `1` from grep = no matches).
+
+`set_option` scan across the same 25 files: only 4 local `set_option ... in` directives in the preserved WIP foundation modules `TernaryTokushigeJoint.lean` (lines 281, 383, 401: `exponentiation.threshold 1000`, `maxRecDepth 4000`) and `TernaryTokushigeJointBlocks.lean` (line 221: `maxRecDepth 10000`). **Zero `set_option`** in all other 22 tranche-4 modules.
+
+### 15.7 Axioms
+
+Direct `#print axioms` output from fresh compilation of `TernaryTokushige7JointResidual`, `TernaryTokushige8`, and `TernaryTokushige9`:
+
+```
+'Tokushige7.residual7_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.statement7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige7.burningNumber_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige8.statement8_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige8.statement8_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige8.statement8_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige8.statement8_iff_remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige9.statement9_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige9.statement9_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige9.statement9_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige9.statement9_iff_remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+### 15.8 Replay with `leanchecker`, axiom sweep and statement probes
+
+- **`leanchecker` (v4.35.0):** Ran individually on all 24 tranche-4 modules against `/root/projects/math/scratch/verify-296-cache/out`; **24/24 exited with status `0`** (`342.27s` total; per-module table in §15.5).
+- **Axiom sweep (`Sweep296L.lean`, Appendix F.2, `SWEEP_RC=0`):**
+  - `SWEEP: 2616 constants (1644 theorems, 948 definitions, 24 other) in 24 lane modules`
+  - `SWEEP: axiom declarations in lane modules: []`
+  - `SWEEP: opaque constants in lane modules: []`
+  - `SWEEP: union of axioms used by all lane constants: [Classical.choice, Quot.sound, propext]`
+  - `SWEEP: constants depending on a non-standard axiom: 0 []`
+- **Statement fidelity and non-vacuity probes (`Probe296L.lean`, Appendix F.1, `PROBE_RC=0`):**
+  - Unfolds `Statement 7` (`probe_statement7_def`, `probe_statement7_unconditional`) and `BurningNumberIs 22 16` (`probe_burningNumber22_def`, `probe_burningNumber22_unconditional`).
+  - Verifies `jointCerts` has 32 distinct shapes summing to 22 with parts in `[1, 10]` (`probe_jointCerts_32`), applies unconditional `Tokushige7.statement7` to `uZero22` (`probe_nonvacuous_statement7`), and confirms `statement7_iff_residual`, `statement7_iff_remaining`, and `statement7_iff_uncertified` remain intact (`probe_preserved_k7`).
+  - Verifies `acceptedShapes8` (180 distinct sorted positive partitions of 25 of length `≤ 9`) and `acceptedShapes9` (136 distinct sorted positive partitions of 28 of length `≤ 9`), demonstrates non-vacuity of `statement8_accepted` on shape `[3, 22]`, `Remaining8` on shape `[25]`, `statement9_accepted` on shape `[9, 9, 10]`, and `Remaining9` on shape `[28]`, and verifies `statement8_iff_remaining` and `statement9_iff_remaining`.
+  - All 13 probe theorems depend only on `[propext, Classical.choice, Quot.sound]` (or no axioms).
+
+### 15.9 The exact remaining gap
+
+- **C1 (`Statement 7`) and C4 (all 8 headline burning numbers + `b(H(22,3)) = 16`):** **CLOSED unconditionally.**
+- **C2 (`Statement 8`):** Reduced by `Tokushige8.statement8_iff_remaining` to `Tokushige8.Remaining8`, covering the 13,433,868 of 13,884,156 raw profiles whose uncoalesced shape is not among the 180 shapes of `acceptedShapes8`. Closing full `Statement 8` requires extending the 2-colour joint encoding (`TernaryTokushigeJoint`/`JointBlocks`/`JointCheck`) parametrically to `D = 26`, `W = 36` for the remaining 737 shapes of `K8-GOOD-SHAPES.tsv` (plus `bank23..25` for the 4 shapes with parts > 22), formalizing the 885,793-profile normal-form walk, and proving the single split-block profile `(2,2,2,2,2,2,4,4,5)`.
+- **C3 (`Statement 9`):** Reduced by `Tokushige9.statement9_iff_remaining` to `Tokushige9.Remaining9`, covering the 30,006,702 of 30,260,340 raw profiles whose uncoalesced shape is not among the 136 shapes of `acceptedShapes9`. Closing full `Statement 9` requires the `k`-parametric 2-colour joint encoding at `D = 29`, `W ≥ 40` for the 1,463 shapes of `K9-GOOD-SHAPES.tsv`, the normal-form walk over 30,260,340 raw profiles, and the 9 split-block profiles.
+
+### 15.10 Paper
+
+- Updated `preprints/ternary-hamming-burning-December-9-2026/paper.tex` with Theorems 11 (`thm:k7full`, unconditional `Statement 7` and `b(H(22,3)) = 16`) and 12 (`thm:k89`, `Statement 8` 180 shapes and `Statement 9` 136 shapes), Sections 11 (`sec:k7joint`) and 12 (`sec:k89`), updated module counts (278 modules), updated Table 1, updated Section 13 (`sec:verification`), updated Section 14 (`sec:notcovered`), and Mellino `k = 6` prior-art citation (`\bibitem{mellino}`, `arXiv:2611.01429v1` / `https://hexagonmath.org/2611.01429v1`).
+- Verified all 32 newly cited Lean declaration names in `paper.tex` against the compiled Lean environment (`CheckPaperNames.lean`, `CHECK_RC=0`).
+- **Historical PDF notice:** `dominic` has only bare `texlive-base`/`texlive-binaries` (`pdftex`/`xetex`/`luatex` plain TeX) and lacks `pdflatex`, `latex.ltx`, `article.cls`, `tectonic`, `latexmk`, or any TeX Docker image; standing rules prohibit unauthorized fresh software installs. Following `math-proofs` precedent (`CONTENTS.md`, `preprints/erdos-straus-identity-217mod264-October-3-2026/README.md`), the committed 23-page PDF (`preprints/ternary-hamming-burning-December-9-2026/paper.pdf`, sha256 `aeb08c57f686d580060295b80df451cfc04b3baf0aaa58f77a29a6c0a7ae147c`) is preserved intact as the historical December 10 tranche-3r build, and `preprints/ternary-hamming-burning-December-9-2026/README.md` and `CONTENTS.md` clearly mark it historical pending PDF regeneration on a TeX-equipped host (e.g., `bakkie`).
+
+### 15.11 Files, commits and CI
+
+Tranche-4 commits on `peter/hamming-burning-12-ternary-20261204` (and mirrored on `lane/math-verify-296-wip-20261210`):
+- `4e00cdd3a` / `84fc2819b`: preserved prior WIP (`TernaryPackedCoeff`, `TernaryTokushigeJoint`, `TernaryTokushigeJointBlocks`, joint data tables).
+- `e474b626c` / `ee08bb859`: SWAR adjoint upper-envelope BnB framework, all 32 `k = 7` joint shape certs, unconditional `Tokushige7.statement7` and `TokushigeProblem.burningNumber_22` (removed infeasible `JointCert0..31` and stray `Bench296L.lean`).
+- `10ac8d707`: `k`-parametric `TernaryTokushige1DEnv`, `TernaryTokushige8Shapes`, `TernaryTokushige8`, `TernaryTokushige9Shapes`, `TernaryTokushige9`, `generate_tokushige_1d_env.py`, and `Mathproofs/Combinatorics.lean` (79 imports, 278 PR #296 modules).
+- Recording commit: updates `preprints/ternary-hamming-burning-December-9-2026/{paper.tex,README.md}`, `CONTENTS.md`, and `VERIFY-296.md` (§15 and Appendix F).
+
+**GitHub Actions `Lean Action CI`:**
+- At `ee08bb859`: push run `49054459354`, pull-request run `49054464419` (status recorded below upon completion).
+- At `10ac8d707`: push run `49056892489`, pull-request run `49056895647` (status recorded below upon completion).
+
 ## Appendix A — `Probe296.lean` (verbatim)
 
 ```lean
@@ -4688,4 +4871,237 @@ open Lean Elab Command in
   logInfo m!"SWEEP: opaque constants in lane modules: {opaques}"
   logInfo m!"SWEEP: union of axioms used by all lane constants: {used.qsort (·.toString < ·.toString)}"
   logInfo m!"SWEEP: constants depending on a non-standard axiom: {nonstd.size} {nonstd.toList.take 20}"
+```
+
+
+## Appendix F — `Probe296L.lean` and `Sweep296L.lean` (verbatim)
+
+Scratch files of `math-formalize4r-296`, compiled against the fresh build of §15.5 (`PROBE_RC=0`, `SWEEP_RC=0`). Not part of the repository's Lean library.
+
+### F.1 `Probe296L.lean`
+
+```lean
+import Mathproofs.Combinatorics.TernaryTokushige7JointResidual
+import Mathproofs.Combinatorics.TernaryTokushige8
+import Mathproofs.Combinatorics.TernaryTokushige9
+
+/-! Formalization lane math-formalize4r-296: statement fidelity and non-vacuity probes for
+unconditional Statement 7, unconditional b(H(22,3)) = 16, Statement 8 (180 1D shapes), and
+Statement 9 (136 1D shapes). Not part of the repository's Lean library. -/
+
+open TernaryCover TernaryContingency TokushigeProblem TokushigeProduct TokushigeBlocks
+open TokushigeSymmetry Tokushige7 Tokushige7Walk TokushigeJointCheck Tokushige1DEnv
+open Tokushige8 Tokushige9
+
+#print TokushigeProblem.Statement
+#print TokushigeProblem.BurningNumberIs
+#print Tokushige7.statement7
+#print TokushigeProblem.burningNumber_22
+#print Tokushige8.Remaining8
+#print Tokushige9.Remaining9
+
+/-! ## Unconditional Statement 7 and b(H(22, 3)) = 16 -/
+
+theorem probe_statement7_def :
+    Statement 7 ↔
+      ∀ u : Fin 22 → List Digit, (∀ j, (u j).length = 22) →
+        ∃ w : List Digit, w.length = 22 ∧
+          ∀ j : Fin 22, g3 22 (u j) w < 3 * (j.val + 1) := Iff.rfl
+
+theorem probe_statement7_unconditional :
+    ∀ u : Fin 22 → List Digit, (∀ j, (u j).length = 22) →
+      ∃ w : List Digit, w.length = 22 ∧
+        ∀ j : Fin 22, g3 22 (u j) w < 3 * (j.val + 1) :=
+  Tokushige7.statement7
+
+theorem probe_burningNumber22_def :
+    BurningNumberIs 22 16 ↔
+      HasHammingBurningCover 22 16 ∧ ∀ l < 16, ¬ HasHammingBurningCover 22 l := Iff.rfl
+
+theorem probe_burningNumber22_unconditional :
+    HasHammingBurningCover 22 16 ∧ ∀ l < 16, ¬ HasHammingBurningCover 22 l :=
+  TokushigeProblem.burningNumber_22
+
+theorem probe_jointCerts_32 :
+    jointCerts.length = 32 ∧
+      (jointCerts.map JointCert.shape).Nodup ∧
+      ∀ c ∈ jointCerts, c.shape.sum = 22 ∧ (c.shape.all (fun s => decide (1 ≤ s ∧ s ≤ 10))) = true := by
+  refine ⟨by decide, by decide +kernel, ?_⟩
+  exact fun c hc => of_decide_eq_true (List.all_eq_true.mp (by decide +kernel :
+    jointCerts.all (fun c => decide (c.shape.sum = 22 ∧
+      (c.shape.all (fun s => decide (1 ≤ s ∧ s ≤ 10))) = true)) = true) c hc)
+
+-- Non-vacuity: applying unconditional statement7 directly to the all-zero centre list
+def uZero22 : Fin 22 → Word := fun _ => List.replicate 22 Digit.a
+
+theorem probe_nonvacuous_statement7 :
+    ∃ w : Word, w.length = 22 ∧
+      ∀ j : Fin 22, g3 22 (uZero22 j) w < 3 * (j.val + 1) :=
+  Tokushige7.statement7 uZero22 (fun _ => by simp [uZero22])
+
+-- Preserved Tranche 3r theorems remain intact
+theorem probe_preserved_k7 :
+    (Statement 7 ↔ Residual7) ∧ (Statement 7 ↔ Remaining7) ∧ (Statement 7 ↔ Uncertified7) :=
+  ⟨statement7_iff_residual, statement7_iff_remaining, statement7_iff_uncertified⟩
+
+/-! ## Statement 8 (180 accepted 1D shapes) -/
+
+def sortedPos (l : List Nat) : Bool :=
+  match l with
+  | [] => true
+  | x :: xs => decide (1 ≤ x) && go x xs
+where
+  go (prev : Nat) : List Nat → Bool
+    | [] => true
+    | y :: ys => decide (prev ≤ y) && go y ys
+
+theorem probe_shapes8_props :
+    acceptedShapes8.length = 180 ∧ acceptedShapes8.Nodup ∧
+      (acceptedShapes8.all fun s => decide (s.sum = 25 ∧ s.length ≤ 9) && sortedPos s) = true :=
+  ⟨acceptedShapes8_length, by decide +kernel, by decide +kernel⟩
+
+-- Concrete centre list for k = 8 with shape [3, 22] ∈ acceptedShapes8 (non-vacuity of statement8_accepted)
+def uAcc8 (j : Fin 25) : Word :=
+  if j.val = 1 then List.replicate 3 Digit.b ++ List.replicate 22 Digit.a
+  else List.replicate 25 Digit.a
+
+theorem probe_uAcc8_shape : shapeOf (profile (uAcc8 0) (uAcc8 1) (uAcc8 2)) = [3, 22] := by
+  decide +kernel
+
+theorem probe_uAcc8_solved :
+    ∃ w : Word, w.length = 25 ∧ ∀ j : Fin 25, g3 25 (uAcc8 j) w < 3 * (j.val + 1) :=
+  statement8_accepted uAcc8 (fun j => by unfold uAcc8; split <;> simp)
+    (by rw [probe_uAcc8_shape]; decide +kernel)
+
+-- Concrete centre list for k = 8 with shape [25] ∉ acceptedShapes8 (non-vacuity of Remaining8)
+def uRem8 : Fin 25 → Word := fun _ => List.replicate 25 Digit.a
+
+theorem probe_uRem8_not_acc : shapeOf (profile (uRem8 0) (uRem8 1) (uRem8 2)) ∉ acceptedShapes8 := by
+  have hs : shapeOf (profile (uRem8 0) (uRem8 1) (uRem8 2)) = [25] := by decide +kernel
+  rw [hs]
+  decide +kernel
+
+theorem probe_statement8_iff : Statement 8 ↔ Remaining8 := statement8_iff_remaining
+
+/-! ## Statement 9 (136 accepted 1D shapes) -/
+
+theorem probe_shapes9_props :
+    acceptedShapes9.length = 136 ∧ acceptedShapes9.Nodup ∧
+      (acceptedShapes9.all fun s => decide (s.sum = 28 ∧ s.length ≤ 9) && sortedPos s) = true :=
+  ⟨acceptedShapes9_length, by decide +kernel, by decide +kernel⟩
+
+-- Concrete centre list for k = 9 with shape [9, 9, 10] ∈ acceptedShapes9 (non-vacuity of statement9_accepted)
+def uAcc9 (j : Fin 28) : Word :=
+  if j.val = 1 then List.replicate 9 Digit.b ++ List.replicate 19 Digit.a
+  else if j.val = 2 then List.replicate 9 Digit.a ++ List.replicate 9 Digit.b ++ List.replicate 10 Digit.a
+  else List.replicate 28 Digit.a
+
+theorem probe_uAcc9_shape : shapeOf (profile (uAcc9 0) (uAcc9 1) (uAcc9 2)) = [9, 9, 10] := by
+  decide +kernel
+
+theorem probe_uAcc9_solved :
+    ∃ w : Word, w.length = 28 ∧ ∀ j : Fin 28, g3 28 (uAcc9 j) w < 3 * (j.val + 1) :=
+  statement9_accepted uAcc9 (fun j => by unfold uAcc9; split <;> (try split) <;> simp)
+    (by rw [probe_uAcc9_shape]; decide +kernel)
+
+-- Concrete centre list for k = 9 with shape [28] ∉ acceptedShapes9 (non-vacuity of Remaining9)
+def uRem9 : Fin 28 → Word := fun _ => List.replicate 28 Digit.a
+
+theorem probe_uRem9_not_acc : shapeOf (profile (uRem9 0) (uRem9 1) (uRem9 2)) ∉ acceptedShapes9 := by
+  have hs : shapeOf (profile (uRem9 0) (uRem9 1) (uRem9 2)) = [28] := by decide +kernel
+  rw [hs]
+  decide +kernel
+
+theorem probe_statement9_iff : Statement 9 ↔ Remaining9 := statement9_iff_remaining
+
+#print axioms probe_statement7_unconditional
+#print axioms probe_burningNumber22_unconditional
+#print axioms probe_nonvacuous_statement7
+#print axioms probe_jointCerts_32
+#print axioms probe_preserved_k7
+#print axioms probe_shapes8_props
+#print axioms probe_uAcc8_solved
+#print axioms probe_uRem8_not_acc
+#print axioms probe_statement8_iff
+#print axioms probe_shapes9_props
+#print axioms probe_uAcc9_solved
+#print axioms probe_uRem9_not_acc
+#print axioms probe_statement9_iff
+```
+
+### F.2 `Sweep296L.lean`
+
+```lean
+import Lean
+import Mathproofs.Combinatorics.TernaryTokushige7JointResidual
+import Mathproofs.Combinatorics.TernaryTokushige8
+import Mathproofs.Combinatorics.TernaryTokushige9
+
+/-! Formalization lane math-formalize4r-296: axiom sweep over every constant declared in all
+24 modules added by tranche 4. Not part of the repository's Lean library. -/
+
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let laneMods : Array Name := #[
+    `Mathproofs.Combinatorics.TernaryPackedCoeff,
+    `Mathproofs.Combinatorics.TernaryTokushigeJoint,
+    `Mathproofs.Combinatorics.TernaryTokushigeJointBlocks,
+    `Mathproofs.Combinatorics.TernaryTokushigeJointEnv,
+    `Mathproofs.Combinatorics.TernaryTokushigeJointCheck,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointKernels,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointBanks,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointBankFacts,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointCertA,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointCertB,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointCertC,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointCertD,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointCertE,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointCertF,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointCertG,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointCertH,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointShapes,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointResidualData,
+    `Mathproofs.Combinatorics.TernaryTokushige7JointResidual,
+    `Mathproofs.Combinatorics.TernaryTokushige1DEnv,
+    `Mathproofs.Combinatorics.TernaryTokushige8Shapes,
+    `Mathproofs.Combinatorics.TernaryTokushige8,
+    `Mathproofs.Combinatorics.TernaryTokushige9Shapes,
+    `Mathproofs.Combinatorics.TernaryTokushige9]
+  let std : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
+  let mut perMod : Array (Name × Nat) := laneMods.map (·, 0)
+  let mut total := 0
+  let mut thms := 0
+  let mut defs := 0
+  let mut others := 0
+  let mut axiomDecls : Array Name := #[]
+  let mut opaques : Array Name := #[]
+  let mut nonstd : Array (Name × Array Name) := #[]
+  let mut used : Array Name := #[]
+  for (n, ci) in env.constants.map₁.toList do
+    let some idx := env.getModuleIdxFor? n | continue
+    let modName := env.header.moduleNames[idx.toNat]!
+    let some k := laneMods.findIdx? (· == modName) | continue
+    total := total + 1
+    perMod := perMod.modify k (fun (m, c) => (m, c + 1))
+    match ci with
+    | .thmInfo _ => thms := thms + 1
+    | .defnInfo _ => defs := defs + 1
+    | .axiomInfo _ => axiomDecls := axiomDecls.push n
+    | .opaqueInfo _ => opaques := opaques.push n
+    | _ => others := others + 1
+    let axs ← Lean.collectAxioms n
+    for a in axs do
+      unless used.contains a do used := used.push a
+    let bad := axs.filter (fun a => !std.contains a)
+    unless bad.isEmpty do nonstd := nonstd.push (n, bad)
+  for (m, c) in perMod do
+    logInfo m!"constants in {m}: {c}"
+  logInfo m!"SWEEP: {total} constants ({thms} theorems, {defs} definitions, {others} other) in {laneMods.size} lane modules"
+  logInfo m!"SWEEP: axiom declarations in lane modules: {axiomDecls}"
+  logInfo m!"SWEEP: opaque constants in lane modules: {opaques}"
+  logInfo m!"SWEEP: union of axioms used by all lane constants: {used.qsort (·.toString < ·.toString)}"
+  logInfo m!"SWEEP: constants depending on a non-standard axiom: {nonstd.size} {nonstd.toList.take 20}"
+  if !nonstd.isEmpty || !axiomDecls.isEmpty || !opaques.isEmpty then
+    throwError "Axiom sweep failed!"
 ```
