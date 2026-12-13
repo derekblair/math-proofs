@@ -110,16 +110,17 @@ theorem Live.peel (l : Live s A r x u z) (ne : w ≠ [])
       refine ⟨v,y,by rw [h];rfl,e,?_⟩
       rw [show a :: w = [a] ++ w by rfl,spend_append];exact t
 
+theorem walk_perm (p : Option α) {f : α → Int} {R : α → α → Prop}
+    (h : Walk R true A p f u) (e : A.Perm B) : Walk R true B p f u := by
+  induction u generalizing p f with
+  | nil => trivial
+  | cons a u ih =>
+    rw [Walk] at h ⊢
+    exact ⟨⟨e.subset h.1.1,h.1.2.1,fun _ m => h.1.2.2 _ (e.symm.subset m)⟩,ih _ h.2⟩
+
 theorem Live.reindex (l : Live s A r x u z) (e : A.Perm B) : Live s B r x u z := by
   refine ⟨l.ok,e.nodup_iff.mp l.nd,e.length_eq ▸ l.size,e.subset l.prev,l.cap,
     fun a m => l.left _ (e.symm.subset m),?_,l.lastOne⟩
-  have move (w : List α) (p) (f) (h : Walk s.key.tie true A p f w) :
-      Walk s.key.tie true B p f w := by
-    induction w generalizing p f with
-    | nil => trivial
-    | cons a w ih =>
-      rw [Walk] at h ⊢
-      exact ⟨⟨e.subset h.1.1,h.1.2.1,fun a m => h.1.2.2 _ (e.symm.subset m)⟩,ih _ _ h.2⟩
-  exact move _ _ _ l.walk
+  exact walk_perm _ l.walk e
 
 end CompressedJump.Scheduler.Fast
