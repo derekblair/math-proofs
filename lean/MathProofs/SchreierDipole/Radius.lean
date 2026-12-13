@@ -2,7 +2,7 @@ import MathProofs.SchreierDipole.Roster
 import MathProofs.SchreierDipole.Wide
 
 /-! Use two choices of the identity matching. The only simultaneous
-radius-four obstruction admits an arm contraction. -/
+radius-four obstruction has an arm contraction. -/
 namespace SchreierDipole
 namespace Radius
 
@@ -101,8 +101,8 @@ theorem classify (L : AddSubgroup Site) (small : free L 3)
     omega
   exact ⟨fun h => eq.mp (small _ h hr), fun h => (eq.mpr h).symm ▸ L.zero_mem⟩
 
-theorem contraction [Finite (Coset H)] (small : free (periods H x y) 3)
-    (one : ((2,2) : Site) ∈ periods H x y) (two : ((6,0) : Site) ∈ periods H x y) :
+theorem from_roster [Finite (Coset H)] {r : Projected.Pattern} (hr : r ∈ Projected.roster)
+    (codes : ∀ p q, q - p ∈ periods H x y ↔ r.code p = r.code q) :
     Contractible H x y := by
   let B := (stabilizerImage H).comap Abelianization.of
   have sub : H ≤ B := fun g hg => ⟨g,hg,rfl⟩
@@ -116,14 +116,19 @@ theorem contraction [Finite (Coset H)] (small : free (periods H x y) 3)
     rintro _ ⟨g,hg,rfl⟩
     exact hg
   apply Projected.roster_contracts H B x y sub ab
+  refine ⟨r, hr, ?_⟩
+  intro p q
+  rw [point_eq B x y ab, ← codes]
+  change marked x y (q - p) ∈ stabilizerImage B ↔ marked x y (q - p) ∈ stabilizerImage H
+  rw [same]
+
+theorem contraction [Finite (Coset H)] (small : free (periods H x y) 3)
+    (one : ((2,2) : Site) ∈ periods H x y) (two : ((6,0) : Site) ∈ periods H x y) :
+    Contractible H x y := by
   have member : twelve ∈ Projected.roster := by
     unfold Projected.roster
     repeat first | exact List.Mem.head _ | apply List.Mem.tail
-  refine ⟨twelve, member, ?_⟩
-  intro p q
-  rw [point_eq B x y ab, ← classify _ small one two]
-  change marked x y (q - p) ∈ stabilizerImage B ↔ marked x y (q - p) ∈ stabilizerImage H
-  rw [same]
+  exact from_roster H x y member (classify _ small one two)
 
 theorem dichotomy [Finite (Coset H)] [IsMulCommutative (commutator G)]
     (small : free (periods H x y) 3) : Dyadic (Edge H x y) ∨ Contractible H x y := by
