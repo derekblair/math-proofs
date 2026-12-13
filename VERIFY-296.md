@@ -15,7 +15,7 @@
 
 ## Current verdict (math-formalize5r-296, 2026-12-13): PASS
 
-**Every mathematical headline claim and every bar requirement of PR #296 is unconditionally proved and verified:** C1 (`Statement 7`), C2 (`Statement 8`), C3 (`Statement 9`), and C4 (all 8 headline burning numbers — plus `b(H(22,3)) = 16` and `b(H(28,3)) = 20`) are proved unconditionally in Lean 4.35.0 with fresh `--trust=0` build, zero `sorry`, zero `admit`, zero `native_decide`, zero warnings, standard axioms `[propext, Classical.choice, Quot.sound]` only, `134/134` `leanchecker` replay, green GitHub Actions CI (`19,696` jobs), and freshly rebuilt 29-page `paper.pdf` matching `paper.tex` verbatim (§16).
+**Every mathematical headline claim and every bar requirement of PR #296 is unconditionally proved and verified:** C1 (`Statement 7`), C2 (`Statement 8`), C3 (`Statement 9`), and C4 (all 8 headline burning numbers — plus `b(H(22,3)) = 16` and `b(H(28,3)) = 20`) are proved unconditionally in Lean 4.35.0 with fresh `--trust=0` build, zero `sorry`, zero `admit`, zero `native_decide`, zero warnings in the tranche-5 modules, standard axioms `[propext, Classical.choice, Quot.sound]` only, `134/134` `leanchecker` replay, a green merge build (`19,750` jobs) and a rebuilt 29-page `paper.pdf` matching `paper.tex` (§17).
 
 - **Proved (Lean 100% complete).** Every one of the 134 new/changed Tranche-5 modules (132 new + `TernaryTokushige8` + `TernaryTokushige9`, bringing PR #296 to **410** ternary/Hamming `Combinatorics` modules) and the umbrella `Mathproofs.Combinatorics` compiled cleanly with `lean --trust=0` (0 warnings), passes full source hygiene (`0` code hits for `sorry`/`admit`/`native_decide`/`axiom`/`unsafe`/`implemented_by`/`extern`/`ofReduceBool`/`#eval`/`set_option`), depends only on `[propext, Classical.choice, Quot.sound]` (`Sweep296M.lean`: **256,218 constants**, `178,550` theorems, `77,642` definitions, `26` other, `0` axiom/opaque declarations, `0` non-standard dependencies), passes v4.35.0 `leanchecker` replay (`134/134` declaration-bearing Tranche-5 modules `rc=0`, `4,749.21s` total; import-only umbrella `Mathproofs.Combinatorics` has 0 declarations), passes byte-for-byte generator determinism (`128/128` generated Lean files match via `cmp -s` from fresh C++ planner compilation + Python generation), and passes GitHub Actions `Lean Action CI` (`19,696` jobs, PR run `49106360527` and WIP push run `49106356223` both `SUCCESS` on `ff4443e98`).
   - **Unconditional `Statement 8` (`k = 8, n = 25`)** (`Tokushige8.statement8`, `Tokushige8.remaining8_proved`, new): certifies all **917 good shapes** (`180` Tranche-4 1D + `4` new pure-1D + `498` 0-branch 2D + `235` BnB 2D; `1,674,504` BnB mults; `10,044` 1D and `12,309` 2D non-root DAG steps), proves partition completeness over all **1,291** partitions of 25 into `≤ 9` parts (`allPartsCovered8`), covers all **374 bad shapes** across **154,190 `CanonMax` profiles** (`134,915` `merge2` + `19,274` `coalU` across `10` walk shards / `1,032` theorems + `1` residual), and discharges the unique split-block residual profile `[5,4,4,2,2,2,2,2,2]` (`Tokushige8.res8_solvable`). **Headline C2 (`k = 8`) is complete.**
@@ -23,10 +23,10 @@
   - **Full `ProblemCases789` conjunction** (`TokushigeProblem.problemCases789_proved : Statement 7 ∧ Statement 8 ∧ Statement 9`, new).
   - **Everything listed as proved in prior verdicts** remains intact verbatim with zero weakening of any statement or hypothesis (`Tokushige7.statement7`, `TokushigeProblem.burningNumber_22`, `TokushigeProblem.sixBurningNumbers`, `Tokushige8.statement8_iff_remaining`, `Tokushige9.statement9_iff_remaining`, etc.).
 - **Exact remaining gap.**
-  - **NONE.** All PR #296 headline claims C1, C2, C3, and C4 are proved unconditionally in Lean, and `preprints/ternary-hamming-burning-December-9-2026/paper.pdf` is freshly compiled from `paper.tex` with zero warnings and matches Lean verbatim (§16.10). (`k = 6` [Mellino `arXiv:2611.01429v1`, independent computational proof; no priority claim], `k ≥ 10`, and general `n` remain outside PR #296 scope.)
+  - **NONE.** All PR #296 headline claims C1, C2, C3, and C4 are proved unconditionally in Lean, and `preprints/ternary-hamming-burning-December-9-2026/paper.pdf` is freshly compiled from `paper.tex` with zero warnings and matches the verified results (§17.4). (`k = 6` [Mellino `arXiv:2611.01429v1`, independent computational proof; no priority claim], `k ≥ 10`, and general `n` remain outside PR #296 scope.)
 - **Headline status.** **C1 (`k = 7`) COMPLETE; C2 (`k = 8`) COMPLETE; C3 (`k = 9` + `b(H(28,3)) = 20`) COMPLETE; C4 (all 8 burning numbers + `n = 22, 28`) COMPLETE.** Strict tranche verdict: **PASS**.
 - **Prior art.** A. Mellino (*Tokushige's Problem 12 at k = 6: an exact computational proof*, `arXiv:2611.01429v1` / `https://hexagonmath.org/2611.01429v1`) covers `k = 6` independently (`k = 7..11` not covered); cited in `paper.tex`, `README.md`, and `CONTENTS.md` with no priority claim.
-- **Paper.** `preprints/ternary-hamming-burning-December-9-2026/paper.tex` is updated so every theorem, count, Lean identifier (`211/211` `\lean{...}` declarations verified in the compiled `Mathproofs.Combinatorics` environment via `CheckPaperNames5.lean`), and scope boundary matches Lean verbatim. `preprints/ternary-hamming-burning-December-9-2026/paper.pdf` is freshly compiled (29 pages, sha256 `9c83fc8d9c11cf8a113ea17e58e969a400946a2b5b53ea115e09682e445be37a`, 0 warnings, 0 overfull boxes, 25/25 embedded Type 1 fonts; §16.10).
+- **Paper.** `preprints/ternary-hamming-burning-December-9-2026/paper.tex` is updated so every theorem, count, Lean identifier (`211/211` `\lean{...}` declarations verified in the compiled `Mathproofs.Combinatorics` environment via `CheckPaperNames5.lean`), and scope boundary agrees with the checked declarations. `preprints/ternary-hamming-burning-December-9-2026/paper.pdf` is freshly compiled (29 pages, sha256 `5d4003261d8b37d8e15f350b90deaefab28650424a49a1f29d3439169a690cf8`, 0 warnings, 0 overfull boxes, 25/25 embedded Type 1 fonts, §17.4).
 - **PR data used.** The generators read the shape/profile lists (`K8-GOOD-SHAPES.tsv`, `K9-GOOD-SHAPES.tsv`, `CHUNK-*.tsv.{gz,xz}`) purely as untrusted hints to plan DAG envelopes, BnB certificates, walk codes, and split matrices. Lean checks every single bank, DAG step, BnB pruning step, partition completeness check, walk certificate, and split-block matrix directly inside its kernel.
 
 ## Verdict (math-formalize4r-296, 2026-12-13): PARTIAL; superseded, kept for history
@@ -3441,14 +3441,14 @@ Executed Tranche 5 (`math-formalize5r-296`) on `dominic` in worktree `/root/proj
    - `TernaryTokushigeJointK.lean` (`3,125` lines): `k`-parametric two-colour joint encoding (`diffCodeK`, `jointDistFast_eq_enc`), full and `S₃`-reduced symmetry banks (`JointBankFactsK`, `jointBankFactsK_of_allOK`), memory-bounded chunked verification for large banks (`jointBankChunkOK`, `jointBankFactsK_of_chunks`), and general `ShapeCertified` soundness (`statement_of_shapeCertified_ordinary`, `statement_of_shapeCertified_blocks`).
    - `TernaryTokushigeSliceBnB.lean` (`1,374` lines): tail-passing polynomial-slice branch-and-bound (`SliceDAGChain`, `SelTail`, `exists_perm_chain_suffix`, `bnbSliceTail_sound`, `win2D_bound_of_bnbSliceTail`, `win2D_bound_of_bnbSliceTail_sym`), eliminating redundant full-polynomial multiplications and equal-size ordering work in the Lean kernel.
    - `TernaryTokushigeSplitBlocks.lean` (`394` lines): `9 × 9` transport-matrix coordinate splitting (`FirstBandsSplit`, `firstBandsSplit_of_ok`, `exists_relabel_of_split`, `statement_of_shapeCertified_split`) for profiles that cannot be solved by whole-type coalescing alone.
-   - `TernaryTokushigeWalkK.lean` (`2,309` lines): balanced `KeyTree` lookup for both good and bad shapes, `O(N log N)` zero-walk partition completeness check (`allPartsCoveredTree`, `sortByKey`), 48-bit packed `CanonMax` walk certificates (`checkMerge2_sound`, `checkCoalU_sound`, `leafOK_sound`), per-slot-1 splitting (`walk7`, `badShapeCovered_of_picks`) bounding every single `decide +kernel` call to `≤ 800` profiles, and top-level assembly (`statement_of_walkK_tree`).
+   - `TernaryTokushigeWalkK.lean` (`2,309` lines): balanced `KeyTree` lookup for both good and bad shapes, `O(N log N)` zero-walk partition completeness check (`allPartsCoveredTree`, `sortByKey`), 48-bit packed `CanonMax` walk certificates (`checkMerge2_sound`, `checkCoalU_sound`, `leafOK_sound`), per-slot-1 splitting (`walk7`, `badShapeCovered_of_picks`) for shapes with more than 800 profiles (group sizes in §17.2), and top-level assembly (`statement_of_walkK_tree`).
 2. **Unconditional `Statement 8` (`k = 8, n = 25`, `14c792eb5`, optimized in `2be267f0f`):**
    - `48` new generated modules (`TernaryTokushige8Banks`, `BankChecksA..D`, `BankFacts`, `Env1DA..B`, `Env2D00..12`, `Shapes1D`, `JointCert01..12`, `AllShapes`, `WalkData`, `Walk01..10`, `WalkAll`, `Split`) + extended `TernaryTokushige8.lean`.
-   - Certifies all **917 good shapes** (`180` Tranche-4 1D + `4` new pure-1D using `bank1D8_23..25` + `498` 0-branch 2D + `235` BnB 2D at `(stride, w) = (26, 36)`, `1,674,504` BnB mults; `10,044` 1D and `12,309` 2D non-root DAG steps).
+   - Certifies all **917 good shapes** (`180` Tranche-4 1D + `4` new pure-1D using `bank1D8_23..25` + `498` 0-branch 2D + `235` BnB 2D at `(stride, w) = (26, 30)`, `1,674,504` BnB mults; `10,044` 1D and `12,309` 2D non-root DAG steps).
    - Proves `allPartsCovered8` over all **1,291** partitions of 25 into `≤ 9` parts, walks all **374 bad shapes** across **154,190 `CanonMax` profiles** (`134,915` `merge2` + `19,274` `coalU` + `1` residual across `10` walk shards / `1,032` theorems), and proves `res8_solvable` for `[5, 4, 4, 2, 2, 2, 2, 2, 2]` (transported to certified shape `[1, 2, 2, 2, 3, 3, 3, 4, 5]`) → **`Tokushige8.statement8`** and **`Tokushige8.remaining8_proved`**.
 3. **Unconditional `Statement 9` (`k = 9, n = 28`), `b(H(28,3)) = 20`, and `ProblemCases789` (`2be267f0f`):**
    - `80` new generated modules (`TernaryTokushige9Banks`, `BankChecksA..I`, `BankFacts`, `BankSyms`, `Env1DA..C`, `Env1DHi`, `Env2D00..14`, `Shapes1D`, `JointCert01..24`, `AllShapes`, `WalkData`, `Walk01..20`, `WalkAll`, `Split`) + extended `TernaryTokushige9.lean`.
-   - Certifies all **1,463 good shapes** (`136` Tranche-4 1D + `27` new pure-1D [4 at `w = 36`, 23 high-mass at `w = 41` in `Env1DHi` with `330` DAG steps] + `708` 0-branch 2D + `592` BnB 2D at `(stride, w) = (29, 40)`, `11,481,684` BnB mults across 24 buckets; `14,996` `w = 36` 1D and `25,866` 2D non-root DAG steps).
+   - Certifies all **1,463 good shapes** (`136` Tranche-4 1D + `27` new pure-1D [4 at `w = 36`, 23 high-mass at `w = 41` in `Env1DHi` with `330` DAG steps] + `708` 0-branch 2D + `592` BnB 2D at `(stride, w) = (29, 36)`, `11,481,684` BnB mults across 24 buckets; `14,996` `w = 36` 1D and `25,866` 2D non-root DAG steps).
    - `TernaryTokushige9BankSyms.lean` defines **3,194 named bank entry constants** (`2,555` `b9_*_*` + `639` `s9_*_*`, linked to `bank2D9` / `bankS3_9` by `rfl`), avoiding the Lean 4.35 kernel big-`Nat`-literal `expr_hash` cliff and speeding up `9JointCert01..24` by **>11×** (`39–60s` per bucket, ~18.5 min sequential total vs ~3.4 hours unoptimized).
    - Proves `allPartsCovered9` over all **2,194** partitions of 28 into `≤ 9` parts, walks all **731 bad shapes** across **420,206 `CanonMax` profiles** (`369,286` `merge2` + `50,911` `coalU` + `9` residuals across `20` walk shards / `2,288` theorems), and proves `res9_solvable` for all 9 split-block residual profiles → **`Tokushige9.statement9`**, **`Tokushige9.remaining9_proved`**, **`Tokushige9.burningNumber_28`**, **`TokushigeProblem.burningNumber_28`**, and **`TokushigeProblem.problemCases789_proved`**.
 4. **CI memory-footprint engineering (`2be267f0f`):**
@@ -3549,7 +3549,7 @@ Ran `leanchecker` (Lean v4.35.0, `LEAN_SYSROOT=/root/projects/math/scratch/verif
 - Mechanically verified **all `211` unique `\lean{...}` declarations** (`156` namespaced + `55` short) across the entire `paper.tex` against the compiled `Mathproofs.Combinatorics` environment (`CheckPaperNames5.lean`, `rc=0`, `100.08s`).
 - Updated `preprints/ternary-hamming-burning-December-9-2026/README.md` and `CONTENTS.md` (strictly preserving all merged `origin/master` entries, including PR #144).
 
-### 16.10 Compiled PDF (`paper.pdf`)
+### 16.10 Compiled PDF at the merged PR head (superseded by §17.4)
 
 - Rebuilt `preprints/ternary-hamming-burning-December-9-2026/paper.pdf` directly from `paper.tex` using the pre-installed local TeX Live 2023 container (`alexgshaw/overfull-hbox:20251031`, `pdflatex -interaction=nonstopmode -halt-on-error paper.tex` × 3 passes, exit code `0`, zero fresh software installs):
   - **Pages:** `29` (Letter `612 x 792 pts`; Table 1 on page 6, Table 6 on page 21, Fifth formalization lane on pages 26–27, References on page 29).
@@ -3574,6 +3574,180 @@ Tranche-5 commits on `peter/hamming-burning-12-ternary-20261204` (and mirrored o
   - WIP branch `push` run **`49106356223`**: **SUCCESS** (`Build completed successfully (19696 jobs).`, `11:54:36Z` → `13:50:19Z`, `1h 55m 43s`).
   - PR branch `push` run **`49106357344`**: running on identical commit `ff4443e98` at recording time (full repository build already green via PR run `49106360527` and WIP run `49106356223`).
 - Final recording commit (docs + rebuilt `paper.pdf` on top of `8f251dc1a` merging PR #144): CI confirmed after push.
+
+## 17. Resumed verification and corrections to the paper (2026-12-13)
+
+**Verdict — PASS.** Statements 7, 8 and 9 are unconditional. Both remaining-case propositions follow without an additional hypothesis. All eight headline burning numbers and the values at 22 and 28 are proved. The changes in this follow-up concern the presentation and verification of the existing proofs.
+
+### 17.1 Source and build provenance
+
+When work resumed, GitHub showed that #296 had already been merged on 2026-12-13 at 14:54:55 UTC. The PR head `7e3180d7e8aa373bc8ff6989263e96ded63082dc` and the merge `26614aa2e35533e467bae91d7a1f137b60ab1ac0` have the same tree, `f01e6568f9306748be36f76e26d8cb42238ad791`. The worktree was clean. The follow-up is on `lane/math-verify-296-wip-20261210`.
+
+- `git diff --exit-code 7e3180d7e 26614aa2e` and `git diff --exit-code ff4443e98 7e3180d7e -- 'lean/Mathproofs/Combinatorics*'` both exited 0.
+- `gh run view 49106357344 -R derekblair/math-proofs --json conclusion` exited 0. This last outstanding run from §16.11 succeeded.
+- `gh run list -R derekblair/math-proofs --commit 7e3180d7e8aa373bc8ff6989263e96ded63082dc` exited 0. Runs [49119315074](https://github.com/derekblair/math-proofs/actions/runs/49119315074), [49119310833](https://github.com/derekblair/math-proofs/actions/runs/49119310833) and [49119310807](https://github.com/derekblair/math-proofs/actions/runs/49119310807) succeeded.
+- `gh run view 49124365486 -R derekblair/math-proofs --log` exited 0. The [merge build](https://github.com/derekblair/math-proofs/actions/runs/49124365486) recorded `Built` for each of the 410 modules and the umbrella in the PR diff, with zero of those modules marked `Replayed`. Lean 4.35.0 reported `Build completed successfully (19750 jobs).`
+- Before edits, all 418 modules in the local import closure had up-to-date outputs. The 134 distinct entries with `rc=0` in the saved `leanchecker_tranche5.log` matched the complete set of declaration-bearing modules changed in tranche 5. All 135 tranche-5 build logs were present and contained no warnings or errors. The wider merge build reported 68 linter and deprecation warnings in 13 earlier modules.
+
+### 17.2 Certificate counts
+
+The corrections below supersede the descriptions in §16 where they differ. The 2D width is the exponent in the packing base. The shape lookup key uses base 16, with the multiplicity of part size `d` in digit `d - 1`. The walk generator splits a shape with more than 800 canonical profiles by its second count. The threshold applies to the whole shape. A single group can be larger.
+
+| k | Partitions into at most nine parts | 2D stride and width | Direct shapes | Walked shapes | Largest group | Single-pair merges | General coalescings | Split profiles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 1,291 | 26, 30 | 917 | 374 | 1,620 | 134,915 | 19,274 | 1 |
+| 9 | 2,194 | 29, 36 | 1,463 | 731 | 2,340 | 369,286 | 50,911 | 9 |
+
+For k = 7, there are 732 partitions of 22 into at most nine parts. The proof walks normal-form profiles directly. The first row of Table 6 now uses the same partition convention for all three values of k. The paper describes the split witnesses without claiming that every alternative coalescing must fail.
+
+Independent enumeration found that the two lookup trees for each of k = 8, 9 are disjoint and cover exactly the partitions. The key stored at every node agrees with the sum of `16 ** (d - 1)` over the parts. Each pair of stride and width arguments in the joint certificates agrees with the corresponding bank theorem (4,178 uses for k = 8 and 10,474 for k = 9). Decoding the 48-bit words in the 648 and 1,537 walk checks gave the counts in the table. The following check of those streams exited 0 from the repository root.
+
+```python
+import re
+from collections import Counter
+from pathlib import Path
+
+root = Path("lean/Mathproofs/Combinatorics")
+for k, expected in [(8, (648, 1620, 134915, 19274, 1)),
+                    (9, (1537, 2340, 369286, 50911, 9))]:
+    lengths, tags = [], Counter()
+    for path in root.glob(f"TernaryTokushige{k}Walk[0-9][0-9].lean"):
+        for group in re.findall(r"unpackChunks \[(.*?)\]", path.read_text()):
+            count = 0
+            for size, data in re.findall(r"\((\d+), (0x[0-9a-f]+)\)", group):
+                count += int(size)
+                x = int(data, 16)
+                for _ in range(int(size)):
+                    code = x % (1 << 48)
+                    tags["split" if code == 0 else "merge" if code % 2 else "coal"] += 1
+                    x >>= 48
+                assert x == 0
+            lengths.append(count)
+    assert (len(lengths), max(lengths), tags["merge"], tags["coal"], tags["split"]) == expected
+```
+
+With `out` set to a fresh workshop directory, both generators and all comparisons exited 0. The search exited 1 (no matches), so the final test exited 0. The two generators reproduced all 36 files. Compared with the merged tree, only comment lines 6 and 7 changed in 30 shards. The other six files were byte-identical. The two top-level modules also have updated comments about the now-proved remainders. All 32 changed Lean files are byte-identical to the merge outside documentation comments. The source scan found no prohibited tokens in any of the 411 scoped files, including comments.
+
+```bash
+for k in 8 9; do
+  python3 "research/ternary-hamming-burning-12/tokushige${k}-lean/generate_tokushige${k}_walk.py" --out-dir "$out" || exit 1
+done
+for f in "$out"/*.lean; do
+  cmp -s "$f" "lean/Mathproofs/Combinatorics/${f##*/}" || exit 1
+done
+git diff --name-only 26614aa2e^1 HEAD -- 'lean/*.lean' > "$out/scope"
+test "$(wc -l < "$out/scope")" -eq 411
+mapfile -t files < "$out/scope"
+rc=0
+rg -n '\b(sorry|admit|native_decide|axiom|implemented_by|ofReduceBool|extern)\b' "${files[@]}" || rc=$?
+test "$rc" -eq 1
+```
+
+### 17.3 Lean recheck
+
+The Lean tree at [`d23c730020cef7e5971f5a58fea6a47a6a27b063`](https://github.com/derekblair/math-proofs/actions/runs/49154825692) differs from the merge only in the comments described above. Under the shared build lock, the three modules below were freshly compiled on the workshop volume in dependency order with Lean 4.35.0. Each command exited 0. The three builds took 64.0, 2.4 and 3.6 seconds, respectively, and the combined probe took 11.4 seconds. The isolated output directory used the earlier build's unchanged declarations for dependencies, including the comment-only walk shards. The root filesystem remained above the 100 GiB floor.
+
+```bash
+# LEAN_PATH points to the isolated output tree and the pinned dependency libraries.
+for part in 7JointResidual 8 9; do
+  m="Mathproofs/Combinatorics/TernaryTokushige$part"
+  lean --trust=0 -R lean -o "$out/$m.olean" -i "$out/$m.ilean" "lean/$m.lean" || exit 1
+done
+lean --trust=0 Recheck296.lean
+```
+
+`Recheck296.lean` consists of Appendix G.1 followed by these checks. The original probes test the literal quantifiers, the old equivalences, the burning numbers and non-vacuity. The additional theorems check the corrected partition counts, bank parameters and shape key.
+
+```lean
+#check @Tokushige7.statement7
+#check @Tokushige8.statement8
+#check @Tokushige9.statement9
+#check @TokushigeProblem.problemCases789_proved
+#check @TokushigeProblem.burningNumber_28
+#print axioms Tokushige7.statement7
+#print axioms Tokushige8.statement8
+#print axioms Tokushige9.statement9
+#print axioms Tokushige8.remaining8_proved
+#print axioms Tokushige9.remaining9_proved
+#print axioms TokushigeProblem.problemCases789_proved
+#print axioms TokushigeProblem.burningNumber_22
+#print axioms TokushigeProblem.burningNumber_28
+#print axioms TokushigeProblem.sixBurningNumbers
+
+#print axioms TernaryCover.ternaryHamming12_burningNumber_ten
+#print axioms TernaryCover.ternaryHamming25_burningNumber_eighteen
+
+theorem paper_partition_counts :
+    (enumParts 9 22 1).length = 732 ∧
+    (enumParts 9 25 1).length = 1291 ∧
+    (enumParts 9 28 1).length = 2194 := by decide +kernel
+
+theorem paper_packing8 (s : Nat) (h : 1 ≤ s) (h' : s ≤ 21) :
+    JointBankFactsK 26 30 bankS3_8 bank2D8 s := jointBankFacts8_all s h h'
+
+theorem paper_packing9 (s : Nat) (h : 1 ≤ s) (h' : s ≤ 25) :
+    JointBankFactsK 29 36 bankS3_9 bank2D9 s := jointBankFacts9_all s h h'
+
+theorem paper_shape_key (l : List Nat) (hl : l.length ≤ 9) (d : Nat) (hd : 1 ≤ d) :
+    (shapeKey l / 16 ^ (d - 1)) % 16 = l.count d := shapeKey_digit_eq hl hd
+
+#print axioms paper_partition_counts
+#print axioms paper_packing8
+#print axioms paper_packing9
+#print axioms paper_shape_key
+```
+
+Output of the recheck (exit 0)
+
+```text
+'probe_statement7_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_statement8_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_statement9_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_problemCases789' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_burningNumber22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_burningNumber25_from_stmt8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_burningNumber28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_sixBurningNumbers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_remaining8_discharged' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_remaining9_discharged' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_preserved_tranche4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_k8_counts' does not depend on any axioms
+'probe_k9_counts' does not depend on any axioms
+'probe_nonvacuous_stmt8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_nonvacuous_stmt9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'probe_uSplit8_solved' depends on axioms: [propext, Classical.choice, Quot.sound]
+statement7 : Statement 7
+statement8 : Statement 8
+statement9 : Statement 9
+problemCases789_proved : ProblemCases789
+TokushigeProblem.burningNumber_28 : BurningNumberIs 28 20
+'Tokushige7.statement7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige8.statement8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige9.statement9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige8.remaining8_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tokushige9.remaining9_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.problemCases789_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.burningNumber_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeProblem.sixBurningNumbers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TernaryCover.ternaryHamming12_burningNumber_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TernaryCover.ternaryHamming25_burningNumber_eighteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'paper_partition_counts' does not depend on any axioms
+'paper_packing8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'paper_packing9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'paper_shape_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+### 17.4 Corrected preprint
+
+The original §16.10 checksum identifies the PDF at the merged PR head. The corrected copy in this branch replaces that PDF. The set of 211 distinct Lean names referenced by the TeX source is unchanged. Rendered pages 21–23 and 27 were inspected for legibility after the edits.
+
+Three runs of `pdflatex -interaction=nonstopmode -halt-on-error -no-shell-escape paper.tex` exited 0 using the existing `alexgshaw/overfull-hbox:20251031` image (TeX Live 2023, working directory `/paper`, `SOURCE_DATE_EPOCH=1797190894`). Pass three had no warnings, undefined references or overfull boxes. `pdfinfo`, `pdffonts`, `pdftotext -layout` and `sha256sum paper.tex paper.pdf` exited 0. The PDF has 29 Letter pages, 455,124 bytes and 25 embedded Type 1 fonts.
+
+```text
+c464cd947cc4a8fbb9d4d8bef1e2cd5823f98c33bffbde34ecf6fbabcbab61f0  paper.tex
+5d4003261d8b37d8e15f350b90deaefab28650424a49a1f29d3439169a690cf8  paper.pdf
+```
 
 ## Appendix A — `Probe296.lean` (verbatim)
 
