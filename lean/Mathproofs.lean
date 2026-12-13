@@ -75,7 +75,11 @@ import MathProofs.C19StripRepair.Main
 -- Uniquely restricted matching on bounded treewidth (PR #145): weighted/cardinality DP,
 -- exact signed counting DP, and bipartite DFVS-to-URM treewidth-preserving reduction
 import MathProofs.URMTreewidth
-
 -- Erdős–Gyárfás linear C₃ lifts of K₃,₃ and Q₃, plus terminal-residue lemmas (PR #144)
 import MathProofs.ErdosGyarfas.TerminalResidues
 import MathProofs.ErdosGyarfas.LinearC3
+-- Density and structural restrictions for height-six Frankl counterexamples (PR #147):
+-- Sauer-Shelah VC bound, universal and strong rank-3 plane caps, three-pair-planes bound,
+-- point-witness deletion dichotomy, conditional linear propagation, ambient third-intersection
+-- long rank-2 lines at n >= 23,000, and sharp three-term cubic star-moment asymptotics with PG(2,q)
+import MathProofs.FranklHeightSixRestrictions
