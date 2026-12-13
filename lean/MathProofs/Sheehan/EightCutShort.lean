@@ -120,7 +120,7 @@ variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
   {G : Multigraph V E} {p : Fin 8 → V} {S : Finset E}
 
 omit [Fintype E] [DecidableEq E] in
-private lemma cover_order (hp : G.IsPathCover (m := 4) p P_canon8 S) :
+lemma cover_order (hp : G.IsPathCover (m := 4) p P_canon8 S) :
     S.card + 4 = Fintype.card V := by
   have h := sum_congr (s₁ := (univ : Finset V)) rfl (fun v _ => hp.1 v)
   rw [sum_add_distrib, G.sum_deg_eq_two_mul_card, sum_portMult, sum_const, card_univ,
@@ -624,7 +624,7 @@ theorem singleton_of_blue (hG : G.IsHamiltonCycle Sᶜ)
 
 end LocalCovers
 
-private lemma shore_simple {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+lemma shore_simple {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (X : Finset V) (v₀ : {v // v ∈ X}) :
     Function.Injective (sideMultigraph G X (internalEdges G X) (Subset.refl _) v₀).ends := by
   let GX := sideMultigraph G X (internalEdges G X) (Subset.refl _) v₀
