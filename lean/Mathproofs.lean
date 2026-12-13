@@ -24,6 +24,7 @@ import SeamC.A363166.Statement
 import SeamC.A401496
 import SeamC.A381494
 import SeamC.A401673
+import MathProofs.PosetSharedMiddle.Main
 import MathProofs.SeamB.C049_A372556
 import MathProofs.SeamB.C042.Solution
 import MathProofs.SeamB.C018.Solution
