@@ -508,6 +508,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Matchings in strong cliques and even cycles](preprints/strong-clique-matching/) ([PDF](preprints/strong-clique-matching/paper.pdf), [source](preprints/strong-clique-matching/paper.tex), PR #153). **[PROVED]** A corrected proof of Cho–Choi–Kim–Park, Lemma 4.3. For `k ≥ 3`, any ordinary matching of `2k` edges inside a strong clique forces a simple cycle of length `2k`. In a host with no such cycle the sharp matching bound is `2k − 1`. The extension to `k = 2` fails. [Lean](lean/MathProofs/StrongCliqueMatching.lean) · [Proof map](lean/docs/strong-clique-matching.md) · [Verification](VERIFY-153.md) · [Dossier](research/dossiers/strong-clique-cckp-lemma43-corrected/)
 
+- [Exact strong-clique profile of $C_8$-free graphs](preprints/c8-strong-clique/) ([PDF](preprints/c8-strong-clique/paper.pdf), [source](preprints/c8-strong-clique/paper.tex), [Lean](lean/MathProofs/C8StrongClique/Final.lean), [verification](VERIFY-157.md)). The maximum at degree caps zero through six is respectively $0,1,5,10,14,19,23$. At every cap $d \ge 7$ it is $7d-21$. The host may contain chords of a cycle and may supply joining edges outside the clique.
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.

@@ -133,6 +133,7 @@ variable {V : Type*} [DecidableEq V]
 def Apart (e f : V × V) : Prop :=
   e.1 ≠ f.1 ∧ e.1 ≠ f.2 ∧ e.2 ≠ f.1 ∧ e.2 ≠ f.2
 
+omit [DecidableEq V] in
 theorem Apart.symm {e f : V × V} (h : Apart e f) : Apart f e :=
   ⟨h.1.symm, h.2.2.1.symm, h.2.1.symm, h.2.2.2.symm⟩
 
