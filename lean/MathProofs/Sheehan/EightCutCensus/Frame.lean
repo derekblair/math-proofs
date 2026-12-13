@@ -136,7 +136,7 @@ private lemma blue_order (hi : Function.Injective G.ends) (hG : G.IsHamiltonCycl
   obtain ⟨_, h, c, hc⟩ := exists_cycleOrder_of_isHamiltonCycleEdges H hR
   exact ⟨h,c,hc⟩
 
-private lemma make_frame (hi : Function.Injective G.ends) (hG : G.IsHamiltonCycle Sᶜ)
+lemma make_frame (hi : Function.Injective G.ends) (hG : G.IsHamiltonCycle Sᶜ)
     (hn : Fintype.card V = n) : ∃ v : Nat → V, Frame G S n v := by
   subst n
   obtain ⟨hz,c,hc⟩ := blue_order hi hG
@@ -185,11 +185,11 @@ private lemma edge_chord (h : Frame G S n v) (hi : Function.Injective G.ends)
   · exact (hxy (congrArg v heq')).elim
   · exact aux b a hb ha hlt (heq.trans Sym2.eq_swap)
 
+omit [Fintype V] in
 /-- All short shores occur in the finite sublist search. -/
-theorem enumerate_frame (hi : Function.Injective G.ends) (hG : G.IsHamiltonCycle Sᶜ)
-    (hn : Fintype.card V = n) (hs : S.card + 4 = n) :
-    ∃ v F, Frame G S n v ∧ Represents G S v F ∧ F.Sublist (chords n) ∧ F.length = n-4 := by
-  obtain ⟨v, h⟩ := make_frame hi hG hn
+theorem represent_in_frame (hi : Function.Injective G.ends) (h : Frame G S n v)
+    (hs : S.card + 4 = n) :
+    ∃ F, Represents G S v F ∧ F.Sublist (chords n) ∧ F.length = n-4 ∧ simple n F = true := by
   let F := ((chords n).filter fun t => decide (edgeAt v t ∈ S.image G.ends)).dedup
   have hsub : F.Sublist (chords n) := (List.dedup_sublist _).trans List.filter_sublist
   have ht : Represents G S v F := by
@@ -209,6 +209,6 @@ theorem enumerate_frame (hi : Function.Injective G.ends) (hG : G.IsHamiltonCycle
     exact decide_eq_true ⟨Nat.lt_of_succ_lt hc.1,hc.2.1⟩
   have hlen := List.toFinset_card_of_nodup (h.nodup hf)
   rw [show (F.map (edgeAt v)).toFinset = _ from ht, card_image_of_injective _ hi, List.length_map] at hlen
-  exact ⟨v,F,h,ht,hsub,by omega⟩
+  exact ⟨F,ht,hsub,by omega,hf⟩
 
 end Sheehan.EightCutCensus
