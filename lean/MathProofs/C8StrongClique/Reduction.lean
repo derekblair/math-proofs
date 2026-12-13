@@ -1,6 +1,4 @@
 import MathProofs.C8StrongClique.Counting
-import MathProofs.C8StrongClique.MatchingThreeAtlasCore
-import MathProofs.C8StrongClique.C8MatchingFourAtlasCore
 import MathProofs.C8StrongClique.C8MatchingFiveAtlas
 import MathProofs.C8StrongClique.C8MatchingSixCount
 
@@ -69,7 +67,7 @@ theorem Family.three (F : Family G H d 3) (charts : List Graph)
     (cert : ∀ i : Fin bank3.length, Certifies charts bank3[i.val]! (missingEdges bank3[i.val]!))
     (all : ∀ j, j < charts.length → Closed 3 charts[j]! d) : H.edgeFinset.card ≤ target d := by
   obtain ⟨s,inj,edges⟩ := F.number (by decide : 0 < 3) le_rfl
-  obtain ⟨j,hj,c,amb,pr,_⟩ :=
+  obtain ⟨j,hj,c,amb,pr⟩ :=
     normalized_support3_of_certificates G H s charts cert inj edges F.sub F.strong F.free
   exact all j hj G H c ⟨amb,pr,F.sub,F.strong,F.free,F.cap,F.maximum⟩
 
@@ -77,7 +75,7 @@ theorem Family.four (F : Family G H d 4) (charts : List Graph)
     (cert : ∀ i : Fin bank4.length, Certifies charts bank4[i.val]! (missingEdges bank4[i.val]!))
     (all : ∀ j, j < charts.length → Closed 4 charts[j]! d) : H.edgeFinset.card ≤ target d := by
   obtain ⟨s,inj,edges⟩ := F.number (by decide : 0 < 4) le_rfl
-  obtain ⟨j,hj,c,amb,pr,_⟩ :=
+  obtain ⟨j,hj,c,amb,pr⟩ :=
     normalized_support4_of_certificates G H s charts cert inj edges F.sub F.strong F.free
   exact all j hj G H c ⟨amb,pr,F.sub,F.strong,F.free,F.cap,F.maximum⟩
 
@@ -85,7 +83,7 @@ theorem Family.five (F : Family G H d 5)
     (all : ∀ j, j < supportBank5.length → Closed 5 supportBank5[j]! d) :
     H.edgeFinset.card ≤ target d := by
   obtain ⟨s,inj,edges⟩ := F.number (by decide : 0 < 5) le_rfl
-  obtain ⟨j,hj,c,amb,pr,_⟩ := normalized_support5 G H s inj edges F.sub F.strong F.free
+  obtain ⟨j,hj,c,amb,pr⟩ := normalized_support5 G H s inj edges F.sub F.strong F.free
   exact all j hj G H c ⟨amb,pr,F.sub,F.strong,F.free,F.cap,F.maximum⟩
 
 end C8Profile
