@@ -66,6 +66,10 @@ fibers itself can be large.
 
 - PosetPairShuffle.lean proves the full cardinality inequality for
   arbitrary finite partial orders (PosetFiber.choose_bound_for_rank_extensions).
+  The file now lives at lean/MathProofs/PosetPairShuffle.lean, unchanged
+  (SHA-256 00b4895d1f46c3ff0a56cff61f25488f8b391dca23c547a8b9008b20f55c53ed,
+  the hash that earlier verification records give for its old path in this
+  directory), so that the default build checks it; PR #318 builds on it.
   A linear extension is an order-respecting bijection onto Fin (Fintype.card α);
   the counted subset is exactly those with \(y\) earlier than \(x\).
   The hypothesis “not \(x\leq_P y\)” slightly generalizes incomparability:
