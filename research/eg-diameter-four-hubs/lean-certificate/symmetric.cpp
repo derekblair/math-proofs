@@ -9,6 +9,7 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <map>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -74,7 +75,9 @@ struct Piece {
 };
 struct Result {
   string label, state;
-  int shard;
+  int shard, depth, weight;
+  string declaration;
+  vector<int> refs;
 };
 
 // Keep only immediate dependencies in each checked list of cuts.
@@ -82,7 +85,8 @@ class Writer {
   int n, threshold, shard = 0, weight = 0;
   string folder, prefix, body;
   vector<Result> results;
-  vector<string> roots;
+  map<int, vector<int>> cases;
+  int roots = 0;
   set<int> imports;
   void write(const string& name, const string& text, const set<int>& deps) {
     ofstream out(folder + "/" + name + ".lean");
@@ -106,65 +110,89 @@ class Writer {
     prefix(ns + ".Orders" + to_string(n)) {}
   Piece emit(Piece p, const State& s, int d, int t = -1) {
     if (t < 0 && p.weight < threshold) return p;
-    if (weight + p.weight > 28000) flush();
-    number(p, 0);
+    number(p);
+    int depth = 0;
     const int id = int(results.size());
     const string name = t < 0 ? "piece" + to_string(id) :
       "root_" + to_string(d) + "_" + to_string(t);
     const string state = t < 0 ? render(s,n) : "(ddInit " + to_string(n) +
       " (ddEdgesH1 " + to_string(d) + " " + to_string(t) + ") [])";
-    if (t >= 0) roots.push_back(name);
+    if (t >= 0) { cases[d].push_back(t); ++roots; }
     string cuts = "[", proof = "cut_nil";
     for (int ref : p.refs) {
       const auto& r = results.at(ref);
-      if (r.shard != shard) imports.insert(r.shard);
+      depth = max(depth, r.depth + 1);
       if (cuts.size() > 1) cuts += ",";
       cuts += r.state;
     }
     cuts += "]";
     for (auto it = p.refs.rbegin(); it != p.refs.rend(); ++it)
       proof = "(cut_cons " + results.at(*it).label + " " + proof + ")";
-    body += "private noncomputable def " + name + "Data : Tree :=\n  " + p.term +
+    string declaration = "private noncomputable def " + name + "Data : Tree :=\n  " + p.term +
       "\n\ntheorem " + name + " : Refuted " + to_string(n) + " " + to_string(d) +
       " " + state + " :=\n  check_sound (R := " + cuts + ") " + proof +
       " " + name + "Data _ _ _ (by decide +kernel)\n\n";
-    results.push_back({name, state, shard});
-    weight += p.weight;
+    results.push_back({name, state, -1, depth, p.weight, move(declaration), move(p.refs)});
     // The placeholder is replaced when this piece is joined to its sibling.
     return {"(.cut @)", 1, {id}};
   }
-  static void number(Piece& p, int offset) {
+  static void number(Piece& p) {
     size_t pos = 0;
     for (size_t i = 0; i < p.refs.size(); ++i) {
       pos = p.term.find('@', pos);
       if (pos == string::npos) throw logic_error("missing cut");
-      p.term.replace(pos, 1, to_string(i + offset));
+      p.term.replace(pos, 1, to_string(i));
     }
   }
   void finish() {
-    flush();
+    // Group independent proofs together. Writing pieces in traversal order
+    // would serialize a long chain of otherwise independent Lake jobs.
+    vector<vector<int>> levels;
+    for (int id = 0; id < int(results.size()); ++id) {
+      int depth = results[id].depth;
+      if (depth >= int(levels.size())) levels.resize(depth+1);
+      levels[depth].push_back(id);
+    }
+    for (auto& level : levels) {
+      for (int id : level) {
+        auto& r = results[id];
+        if (weight + r.weight > 28000) flush();
+        for (int ref : r.refs) imports.insert(results.at(ref).shard);
+        body += r.declaration;
+        r.shard = shard;
+        weight += r.weight;
+      }
+      flush();
+    }
+    cerr << "depth=" << levels.size() << " ";
     set<int> all;
     for (int i = 0; i < shard; ++i) all.insert(i);
     string N = to_string(n);
     string text = "theorem covered (D t : ℕ) (hd : 3 ≤ D) (ht : 2 * t ≤ D)\n"
       "    (hb : 1 + 3 * D - 2 * t ≤ " + N + ") :\n"
       "    Refuted " + N + " D (ddInit " + N + " (ddEdgesH1 D t) []) := by\n"
-      "  have cases : ";
-    for (size_t i = 0; i < roots.size(); ++i) {
-      string r = roots[i].substr(5);
-      auto sep = r.find('_');
-      if (i) text += " ∨\n      ";
-      text += "(D = " + r.substr(0, sep) + " ∧ t = " + r.substr(sep+1) + ")";
+      "  have ds : ";
+    string split;
+    for (const auto& entry : cases) {
+      if (!split.empty()) { text += " ∨ "; split += " | "; }
+      text += "D = " + to_string(entry.first);
+      split += "rfl";
     }
-    text += " := by omega\n  rcases cases with ";
-    for (size_t i = 0; i < roots.size(); ++i) {
-      if (i) text += " | ";
-      text += "⟨rfl, rfl⟩";
+    text += " := by omega\n  rcases ds with " + split + "\n";
+    for (const auto& [d, ts] : cases) {
+      text += "  · have hs : ";
+      split.clear();
+      for (int t : ts) {
+        if (!split.empty()) { text += " ∨ "; split += " | "; }
+        text += "t = " + to_string(t);
+        split += "rfl";
+      }
+      text += " := by omega\n    rcases hs with " + split + "\n";
+      for (int t : ts)
+        text += "    · exact root_" + to_string(d) + "_" + to_string(t) + "\n";
     }
-    text += "\n";
-    for (auto& r : roots) text += "  · exact " + r + "\n";
     write("All", text + "\n", all);
-    cerr << "roots=" << roots.size() << " pieces_including_roots=" << results.size()
+    cerr << "roots=" << roots << " pieces_including_roots=" << results.size()
          << " shards=" << shard << "\n";
   }
 };
@@ -172,7 +200,7 @@ class Writer {
 // Each open edge is either explored up to interchangeability or excluded
 // by a witnessed path of length 3, 7 or 15. No diameter assumption is used.
 class Search {
-  int n, d;
+  int n, d, limit;
   Mask full;
   Writer& writer;
   int cap(int i) const { return i > 0 && i <= d ? 3 : d; }
@@ -307,10 +335,9 @@ class Search {
     return p;
   }
  public:
-  int limit;
   long branches = 0, shorts = 0, skipped = 0, closes = 0;
   array<long,17> bans{};
-  Search(int n, Writer& writer, int limit) : n(n), full(bit(n)-1), writer(writer), limit(limit) {}
+  Search(int n, Writer& writer, int limit) : n(n), limit(limit), full(bit(n)-1), writer(writer) {}
   void run() {
     for (d=3; 1+2*d<=n; ++d) for (int t=0; 2*t<=d; ++t) {
       if (1+3*d-2*t > n) continue;
