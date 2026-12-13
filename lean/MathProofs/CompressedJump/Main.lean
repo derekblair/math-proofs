@@ -1,5 +1,6 @@
 import Mathlib.Data.Nat.Find
 import MathProofs.CompressedJump.Accounting
+import MathProofs.CompressedJump.Direct
 import MathProofs.CompressedJump.CheckTrace
 import MathProofs.CompressedJump.Compression
 import MathProofs.CompressedJump.Expansion
