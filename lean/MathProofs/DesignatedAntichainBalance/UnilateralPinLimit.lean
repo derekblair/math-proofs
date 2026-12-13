@@ -15,9 +15,16 @@ finite posets with arbitrary neutral outsiders, as an explicit quantitative rate
 - `unilateral_pin_limsup_le_one_ninth`: for every `ε > 0` there is a uniform `β₀ > 0` (independent
   of the poset) such that every unilateral cap-two triple with canonical `≥ 2 / 3` ordering and
   `β ≤ β₀` satisfies `pinProb T (σ 2) ≤ 1 / 9 + ε`,
+- `prob_le_two_mul_prob_before_of_unbiased`, `twoStar_baseline_prob_le`,
+  `twoStar_baseline_tendsto_zero`, `twoStar_canonical_majorities`: the two-star family has
+  baseline probability `β ≤ 2 / (b + 2) → 0` and canonical `≥ 2 / 3` ordering,
 - `unilateral_pin_sharp_limit_one_ninth`: the uniform `limsup ≤ 1 / 9` bound bundled with the
   `TwoStar` family (`twoStar_pin_tendsto_one_ninth`, `twoStar_not_strictBalance`), whose
-  canonical-last pin probabilities converge to `1 / 9`.
+  baseline probabilities tend to `0` while canonical-last pin probabilities converge to `1 / 9`.
+
+The explicit rate here, `O(M^{-1/5})` after optimizing `t`, is weaker than the dossier's
+`max {2 / M + 24 η, 1 / 9 + 32 η²}` with `η = M^{-1/8}` at `M ≥ 2^64`; that specific rate is not
+formalized.
 
 The proof is a parametric version of the dossier's `2^24` cutoff argument
 (`unilateral_pin_high_M_2pow24`): split at pure-pair moment `Q_ij ≥ t⁴`; in that branch the
@@ -320,6 +327,84 @@ theorem unilateral_pin_le_ninth_add_rate {T : Finset α} (hU : IsUnilateralTripl
 
 end UnilateralPinLimit
 
+section TwoStarBaseline
+
+variable {α : Type*} [PartialOrder α] [Fintype α]
+
+/-- If `E` is unbiased on `T` and `x ≠ y` lie in `T`, then `prob E ≤ 2 · P[y ≺ x]`: inside `E`
+both orientations of `{x, y}` are equally frequent. -/
+lemma prob_le_two_mul_prob_before_of_unbiased {T : Finset α} {E : LinExt α → Prop}
+    (hunb : UnbiasedOn T E) {x y : α} (hx : x ∈ T) (hy : y ∈ T) (hne : x ≠ y) :
+    prob E ≤ 2 * prob (fun L : LinExt α => L.Before y x) := by
+  classical
+  let _ : Fintype (LinExt α) := Fintype.ofFinite _
+  have hcard := hunb x hx y hy hne
+  have hsplit : Nat.card {L : LinExt α // E L} ≤
+      Nat.card {L : LinExt α // E L ∧ L.Before x y} +
+        Nat.card {L : LinExt α // E L ∧ L.Before y x} := by
+    simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
+    calc (univ.filter E).card ≤ (univ.filter (fun L : LinExt α => E L ∧ L.Before x y) ∪
+          univ.filter (fun L : LinExt α => E L ∧ L.Before y x)).card := by
+          apply card_le_card
+          intro L hL
+          simp only [mem_filter, mem_univ, true_and, mem_union] at hL ⊢
+          rcases L.before_or_before hne with h | h
+          · exact Or.inl ⟨hL, h⟩
+          · exact Or.inr ⟨hL, h⟩
+      _ ≤ _ := card_union_le _ _
+  have hsub : Nat.card {L : LinExt α // E L ∧ L.Before y x} ≤
+      Nat.card {L : LinExt α // L.Before y x} := by
+    simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
+    exact card_le_card fun L hL => by
+      simp only [mem_filter, mem_univ, true_and] at hL ⊢; exact hL.2
+  have hall : (0 : ℝ) < Nat.card (LinExt α) := by exact_mod_cast card_linExt_pos
+  have hnat : Nat.card {L : LinExt α // E L} ≤ 2 * Nat.card {L : LinExt α // L.Before y x} := by
+    omega
+  have hreal : (Nat.card {L : LinExt α // E L} : ℝ) ≤
+      2 * (Nat.card {L : LinExt α // L.Before y x} : ℝ) := by exact_mod_cast hnat
+  unfold prob
+  rw [mul_div_assoc']
+  exact div_le_div_of_nonneg_right hreal hall.le
+
+/-- Baseline probability of the two-star family: `prob (IsBaseline (twoStarT b)) ≤ 2 / (b + 2)`. -/
+theorem twoStar_baseline_prob_le (b : ℕ) :
+    prob (IsBaseline (twoStarT b)) ≤ 2 / ((b : ℝ) + 2) := by
+  have hT := (twoStar_isUnilateralTriple b).1
+  have hne : twoStar0 b ≠ twoStar1 b := by
+    intro h; cases congrArg SumDisjoint.val h
+  have h := prob_le_two_mul_prob_before_of_unbiased (unbiasedOn_baseline hT)
+    (x := twoStar0 b) (y := twoStar1 b) (by simp [twoStarT]) (by simp [twoStarT]) hne
+  have hsum := prob_before_add (α := TwoStar b) hne
+  rw [twoStar_prob_01] at hsum
+  have hb : (0 : ℝ) < (b : ℝ) + 2 := by positivity
+  have h10 : prob (fun L : LinExt (TwoStar b) => L.Before (twoStar1 b) (twoStar0 b)) =
+      1 / ((b : ℝ) + 2) := by
+    have h' : ((b : ℝ) + 1) / ((b : ℝ) + 2) = 1 - 1 / ((b : ℝ) + 2) := by
+      field_simp; ring
+    linarith
+  rw [h10] at h
+  calc prob (IsBaseline (twoStarT b)) ≤ 2 * (1 / ((b : ℝ) + 2)) := h
+    _ = 2 / ((b : ℝ) + 2) := by ring
+
+/-- The two-star baseline probabilities tend to `0`. -/
+theorem twoStar_baseline_tendsto_zero :
+    Filter.Tendsto (fun b : ℕ => prob (IsBaseline (twoStarT b))) Filter.atTop (nhds 0) := by
+  have hzero : Filter.Tendsto (fun b : ℕ => (2 : ℝ) / ((b : ℝ) + 2)) Filter.atTop (nhds 0) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    obtain ⟨N, hN⟩ := exists_nat_gt (2 / ε)
+    refine ⟨N, fun n hn => ?_⟩
+    rw [Real.dist_eq, sub_zero, abs_of_pos (by positivity)]
+    have hnR : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+    have h1 : 2 / ε < (n : ℝ) := lt_of_lt_of_le hN hnR
+    have h2 : 2 < (n : ℝ) * ε := (div_lt_iff₀ hε).1 h1
+    rw [div_lt_iff₀ (by positivity : (0 : ℝ) < (n : ℝ) + 2)]
+    nlinarith
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hzero
+    (fun b => prob_nonneg _) (fun b => twoStar_baseline_prob_le b)
+
+end TwoStarBaseline
+
 universe u
 
 /-- **Uniform limiting unilateral pin bound `limsup ≤ 1 / 9`** (`balance-unilateral-pin-asymptotic.md`,
@@ -357,10 +442,23 @@ theorem unilateral_pin_limsup_le_one_ninth {ε : ℝ} (hε : 0 < ε) :
   rw [← hFs_def] at hrate
   linarith
 
-/-- **Sharp limiting unilateral pin value `1 / 9`.** The uniform `limsup ≤ 1 / 9` bound of
-`unilateral_pin_limsup_le_one_ninth`, together with the `TwoStar b` family: each `twoStarT b`
-(`1 ≤ b`) is a unilateral cap-two triple without strict balance, and its canonical-last pin
-probabilities converge to `1 / 9`. -/
+/-- Canonical `≥ 2 / 3` ordering `twoStar0 ≺ twoStar1 ≺ twoStar2` of the two-star triple
+(`1 ≤ b`), so `twoStar2 b` is its canonical-last label. -/
+theorem twoStar_canonical_majorities {b : ℕ} (hb : 1 ≤ b) :
+    (2 : ℝ) / 3 ≤ prob (fun L : LinExt (TwoStar b) => L.Before (twoStar0 b) (twoStar1 b)) ∧
+    (2 : ℝ) / 3 ≤ prob (fun L : LinExt (TwoStar b) => L.Before (twoStar0 b) (twoStar2 b)) ∧
+    (2 : ℝ) / 3 ≤ prob (fun L : LinExt (TwoStar b) => L.Before (twoStar1 b) (twoStar2 b)) := by
+  have hbR : (1 : ℝ) ≤ (b : ℝ) := by exact_mod_cast hb
+  refine ⟨?_, ?_, ?_⟩
+  · rw [twoStar_prob_01, div_le_div_iff₀ (by norm_num) (by positivity)]; linarith
+  · rw [twoStar_prob_02, div_le_div_iff₀ (by norm_num) (by positivity)]; linarith
+  · rw [twoStar_prob_12, div_le_div_iff₀ (by norm_num) (by positivity)]; linarith
+
+/-- **Sharp limiting unilateral pin value `1 / 9` as `β → 0`.** The uniform `limsup ≤ 1 / 9`
+bound of `unilateral_pin_limsup_le_one_ninth`, together with the `TwoStar b` family: each
+`twoStarT b` (`1 ≤ b`) is a unilateral cap-two triple without strict balance, with canonical
+`≥ 2 / 3` ordering `twoStar0 ≺ twoStar1 ≺ twoStar2`, baseline probability `β → 0`, and
+canonical-last pin probability `→ 1 / 9`. -/
 theorem unilateral_pin_sharp_limit_one_ninth :
     (∀ ε : ℝ, 0 < ε → ∃ β₀ : ℝ, 0 < β₀ ∧
       ∀ {α : Type u} [PartialOrder α] [Fintype α] [DecidableEq α] {T : Finset α},
@@ -368,11 +466,16 @@ theorem unilateral_pin_sharp_limit_one_ninth :
         (∀ i j : Fin 3, i < j →
           (2 : ℝ) / 3 ≤ prob (fun L : LinExt α => L.Before (σ i).1 (σ j).1)) →
         prob (IsBaseline T) ≤ β₀ → pinProb T (σ 2).1 ≤ 1 / 9 + ε) ∧
-    (∀ b : ℕ, 1 ≤ b → IsUnilateralTriple (twoStarT b) ∧ ¬ HasStrictBalance (twoStarT b)) ∧
+    (∀ b : ℕ, 1 ≤ b → IsUnilateralTriple (twoStarT b) ∧ ¬ HasStrictBalance (twoStarT b) ∧
+      (2 : ℝ) / 3 ≤ prob (fun L : LinExt (TwoStar b) => L.Before (twoStar0 b) (twoStar1 b)) ∧
+      (2 : ℝ) / 3 ≤ prob (fun L : LinExt (TwoStar b) => L.Before (twoStar0 b) (twoStar2 b)) ∧
+      (2 : ℝ) / 3 ≤ prob (fun L : LinExt (TwoStar b) => L.Before (twoStar1 b) (twoStar2 b))) ∧
+    Filter.Tendsto (fun b : ℕ => prob (IsBaseline (twoStarT b))) Filter.atTop (nhds 0) ∧
     Filter.Tendsto (fun b : ℕ => pinProb (twoStarT b) (twoStar2 b))
       Filter.atTop (nhds ((1 : ℝ) / 9)) :=
   ⟨fun _ hε => unilateral_pin_limsup_le_one_ninth hε,
-    fun b hb => ⟨twoStar_isUnilateralTriple b, twoStar_not_strictBalance hb⟩,
-    twoStar_pin_tendsto_one_ninth⟩
+    fun b hb => ⟨twoStar_isUnilateralTriple b, twoStar_not_strictBalance hb,
+      twoStar_canonical_majorities hb⟩,
+    twoStar_baseline_tendsto_zero, twoStar_pin_tendsto_one_ninth⟩
 
 end DesignatedAntichainBalance
