@@ -1,4 +1,4 @@
--- Root module for `Mathproofs.Combinatorics` (74 modules).
+-- Root module for `Mathproofs.Combinatorics` (79 modules).
 import Mathproofs.Combinatorics.Girth5Extremal
 import Mathproofs.Combinatorics.Girth5Floor3v
 import Mathproofs.Combinatorics.Girth5Floor3vRegression
@@ -73,3 +73,8 @@ import Mathproofs.Combinatorics.TernaryTokushige7JointBankFacts
 import Mathproofs.Combinatorics.TernaryTokushige7JointShapes
 import Mathproofs.Combinatorics.TernaryTokushige7JointResidualData
 import Mathproofs.Combinatorics.TernaryTokushige7JointResidual
+import Mathproofs.Combinatorics.TernaryTokushige1DEnv
+import Mathproofs.Combinatorics.TernaryTokushige8Shapes
+import Mathproofs.Combinatorics.TernaryTokushige8
+import Mathproofs.Combinatorics.TernaryTokushige9Shapes
+import Mathproofs.Combinatorics.TernaryTokushige9
