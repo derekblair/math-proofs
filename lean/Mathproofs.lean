@@ -94,3 +94,6 @@ import MathProofs.StrongCliqueMatching
 
 -- Sharp dyadic bounds and the exceptional cube assignments in regular A₅ lifts (PR #154).
 import MathProofs.A5Lifts
+
+-- Weighted hypercube families and prescribed-star maxima (PR #164).
+import MathProofs.CubeParity.Main
