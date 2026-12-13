@@ -1,0 +1,474 @@
+% Plain pdfTeX. No external class, figures or bibliography files.
+\pdfoutput=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pdfpagewidth=8.5in \pdfpageheight=11in
+\pdfinfo{/Title (Short witnesses for jump numbers of chain substitutions)
+ /Subject (Exact support, compression, and certificates for finite posets)}
+\hsize=6.05in \vsize=8.6in \hoffset=.225in \voffset=.16in
+\font\titlefont=cmbx12 scaled \magstep2
+\font\secfont=cmssbx10 scaled \magstep1
+\font\label=cmssbx10 at 9pt
+\font\meta=cmss10 at 9pt
+\font\code=cmtt9
+\font\small=cmr9
+\baselineskip=12.7pt \parindent=14pt \parskip=3pt
+\abovedisplayskip=7pt plus2pt minus2pt
+\belowdisplayskip=7pt plus2pt minus2pt
+\tolerance=1500 \emergencystretch=1em
+\def\navy{\pdfliteral{0.07 0.19 0.30 rg 0.07 0.19 0.30 RG}}
+\def\green{\pdfliteral{0.00 0.38 0.36 rg 0.00 0.38 0.36 RG}}
+\def\black{\pdfliteral{0 g 0 G}}
+\headline={\ifnum\pageno=1\hfil\else
+  \green\label DISCRETE MATHEMATICS\hfil\meta Short jump witnesses\black\fi}
+\footline={\navy\meta Chain substitutions\hfil December 2026\qquad
+  \label\folio\black}
+\def\section#1#2{\noindent\green{\label #1}\quad\navy{\secfont #2}\black
+  \par\vskip3pt\hrule height.45pt\vskip9pt}
+\def\head#1{\par\vskip5pt\noindent\navy{\bf #1.}\black\enspace}
+\def\finish#1{\par\vfill\noindent\green\vrule width 2pt\hskip 7pt
+  \vbox{\hsize=5.8in\noindent\meta Formalization\quad\black\code #1}\black\eject}
+\def\pow#1#2{(#1)^{#2}}
+\def\ind#1{[\,#1\,]}
+\def\jj{J}
+\def\inc{\mathrel{\Vert}}
+\def\card#1{|#1|}
+\def\sub#1{_{\rm #1}}
+\def\bfline#1{\noindent{\bf #1}\par}
+\def\jump#1#2{\delta(#1,#2)}
+\noindent\green{\label COMBINATORICS}\quad\meta Finite partially ordered sets\black
+\vskip16pt
+\noindent\navy{\titlefont Short witnesses for jump numbers}\par
+\noindent{\titlefont of chain substitutions}\black
+\vskip12pt
+\hrule height.6pt
+\vskip9pt
+\noindent
+For a finite poset on $q$ types, replace each type by a nonempty chain
+of a prescribed binary length. We prove that every attainable jump count
+has a witness of at most $5q^2+4q$ powers of words of length at most two.
+The construction preserves the counts of all types and the score. It can
+change the order. We also give an interval proof with a fixed incoming
+edge, a separate reduction from a supplied high witness to a target, and
+a checkable upper bound that certifies some maxima. A second theorem
+reduces checking a GreedLex trace to at most four copies per power.
+
+\head{Model} Let $Q$ be the type poset and let $L_x>0$ for each $x\in Q$.
+The expansion has $N=\sum_x L_x$ elements. Every copy of $x$ must
+precede every copy of $y$ when $x<y$. Read a word $w$ from left to
+right, assigning each copy the next unused position in its chain.
+Thus an extension is exactly a word with the prescribed multiplicities
+and no pair of positions $i<j$ with $w_j<w_i$. Call such an order
+{\it legal}. The variable $q$ can be zero, giving just the empty word.
+
+A jump joins two incomparable consecutive labels. Write
+$\jump xy=\ind{x\not\le y}$ and $\jump\bot y=0$ for a missing previous
+letter $\bot$. On a legal adjacency the first indicator measures
+incomparability, including the convention that equal types cost zero.
+Let $J_p(w)$ sum all edges starting with predecessor $p$, and put
+$J(w)=J_\bot(w)$. A flat code concatenates factors $W^e$ with natural
+exponent $e$.
+
+\head{Theorem 1} The support is the integer interval $[m,M]$. Its
+lower endpoint is the minimum on $Q$ with one copy per type. A maximizing
+extension and an extension at each integer in this interval have codes
+satisfying all three bounds below.
+$$ \#\hbox{factors}\le (5q+4)q,\qquad |W|\le2,\qquad 0\le e\le N. $$
+With indexed types this takes
+$O(q^2(\log(q+1)+\log(N+1)))$ bits for nonempty inputs.
+The size assertion alone gives no running time for finding an optimum.
+
+\head{Example} With $a<b$ and $z$ incomparable to both, take lengths
+$k,k+1,2k$ for $k>0$ in the order $a,b,z$. The word $(az)^k(bz)^k b$ has
+$4k$ jumps, the most possible in $4k+1$ positions. The order $abz$
+expanded in constant blocks has just one jump. Thus even when $k=10^{100}$,
+every integer from $1$ to $4k$ occurs.
+
+\finish{CompressedJump.spectrum, Witness, expanded\string_optimum}
+
+\section{01}{Why the score interval has no gaps}
+\noindent
+We prove the stronger statement that if $u,v$ are legal permutations of
+one another, any integer between $J_p(u)$ and $J_p(v)$ is realized by
+a legal permutation with the same incoming letter $p$. Here $p$ may
+also be absent. Whenever the input words share a legal fixed prefix,
+permuting their suffix cannot create an inversion with that prefix.
+
+\head{Minimum} Transitivity gives
+$\jump pz\le\jump px+\jump xz$. Deleting a letter therefore never
+raises the score, even at either end. Keep a single occurrence of each
+type in an arbitrary extension. This gives a quotient order of no
+greater score. Conversely, replacing each letter of a quotient order
+by its constant block preserves all bridges and adds zero within each
+block. This proves equality of the minima.
+
+\head{A repair with one moving pair} Suppose $xzR$ is legal,
+$x\inc z$, $p\not\le x$ and $p\le z$. There is a legal permutation
+$V$ of $xzR$ satisfying
+$$ J_p(V)=1+J_z(R). $$
+If $R$ is empty use $zx$. If $R=aS$ and $\jump xa=\jump za$,
+use $zxR$. Otherwise exactly one of $x,z$ is below or equal to $a$.
+If $x\le a$, output $x$ and recurse on $zaS$ with predecessor $x$.
+The new cost is $1+(1+J_a(S))$. If $z\le a$, output $z$ and recurse
+on $xaS$ with predecessor $z$. This costs $0+(1+J_a(S))$. Both totals
+are as required. Legality excludes a reverse strict comparison between
+the new moving pair, and the fixed letter is legal before every remaining
+one. Each recursion consumes one letter.
+
+\head{Induction on the remaining length} Let $J_p(u)\le t\le J_p(v)$.
+Equal initial letters reduce to the shorter problem after subtracting
+the incoming cost. Otherwise let $x,y$ be the two initial letters.
+Both are minimal in the remaining support and they are incomparable.
+Delete the initial $x$ from $u$ and one occurrence of $y$ from its tail,
+calling the remainder $R$. Both $xyR$ and $yxR$ are legal.
+
+If $J_p(xyR)\ge t$, recurse between $u$ and $xyR$ with $x$ fixed.
+If $J_p(yxR)\le t$, recurse between $yxR$ and $v$ with $y$ fixed.
+The only other possibility is
+$$ J_p(xyR)<t<J_p(yxR). $$
+The middle edge costs one in both words, so both outer edges must
+increase by one. In particular $R=zS$, $y\le z$, $x\inc z$, and
+$\jump py=1$. Keep $y$ and use the repair on $xzS$ with predecessor
+$y$. The result costs $2+J_z(S)$, exactly $t$. This proves interpolation.
+Finiteness and existence of a legal order now give the interval.
+
+\finish{minimum\string_iff, repair, bridge, interval, support\string_interval}
+
+\section{02}{Pair powers with two prescribed neighbors}
+\noindent
+The next problem has no poset constraints. A word is {\it clean} if
+each adjacent pair has distinct letters. Given a clean word $aWb$, we
+will permute $W$ while keeping the boundaries clean. The endpoints
+$a,b$ may coincide. Let $d$ be the number of different letters in $W$.
+
+\head{Even interior} Suppose $|W|=2n$. For a letter $x$ let $m_x$
+denote its multiplicity in $W$. Since neighbors differ, counting the
+edge incidences of $x$ along $aWb$ gives
+$$ 2m_x+\ind{a=x}+\ind{b=x}\le 2n+1. $$
+Consequently $m_x\le n$, and $m_a<n$ when $a=b$. These two inequalities
+will guarantee a pairing and a choice of initial pair.
+
+Sort $W$ by any fixed ordering of its alphabet, for instance by the
+positions in a list of representatives. Zip the first half with the second
+half. If one pair had identical entries, all entries between them would
+be identical as well. This would put $n+1$ equal letters in the sorted
+word, a contradiction.
+
+Both coordinates of the pairs are nondecreasing. Replace the letters
+by their indices $0,\ldots,d-1$. A change of pair strictly increases
+the sum of its two indices, which is always less than $2d$. There are
+at most $2d$ distinct ordered pairs. Gather all occurrences of each
+pair together and regard them as one power with positive exponent.
+
+\head{Orienting a power} Let $p$ be the current left neighbor and let
+$b$ be the required right neighbor. When $p\ne b$, any distinct pair
+$x,y$ can be oriented to start away from $p$ and end away from $b$.
+Indeed if $x=p$, use $yx$. Otherwise use $xy$ unless $y=b$, in which
+case use $yx$. Repeating this orientation is clean and leaves the same
+condition for the next power. If initially $a=b$, some pair avoids
+$a$ in both coordinates since $m_a<n$. Use it first. For $n=0$ the
+initial endpoints necessarily differ and the empty code suffices.
+
+\head{Odd interior and full segments} If $|W|$ is odd, keep its first
+letter as one singleton factor. Apply the even case to the remaining
+interior with this new left endpoint. Including both original endpoints
+in the code costs at most $2d+3$ factors. Empty and one-letter segments
+are immediate. The reordering preserves both endpoints, the multiset,
+and every internal jump of a clean word over an antichain.
+
+\head{Example} For boundaries $a=b$ and interior $bcacbc$, sorting
+gives $abb\,ccc$. The pairs $ac,bc,bc$ may be emitted as $(bc)^2ac$.
+Neither the junction between powers nor either boundary stutters.
+
+\finish{Pairs.pair\string_up, Pairs.emit, Pairs.reassemble, pack\string_clean}
+
+\section{03}{From local pairs to the whole poset}
+\noindent
+A piece of a word has two effects on its context. It changes the score
+by $J_p$ and updates $p$ to the last letter, or leaves $p$ unchanged
+when the piece is empty. Equality of both effects for every $p$ is
+preserved under concatenation, including at empty pieces.
+
+\head{Reinstating repeated letters} Consider a word on $d$ mutually
+incomparable types. Shrink each constant run to one occurrence. Neither
+effect changes. The clean representative word can be packed by Section~2
+in at most $2d+3$ powers. For each type $x$, restore its total deficit
+$k$ at any one occurrence. More precisely, write the factor containing
+that occurrence as $(AxB)^{n+1}$. Replace it by
+$$ A^1\quad x^{k+1}\quad B^1\quad (AxB)^n. $$
+Reading a whole power starting at a different copy is unnecessary.
+This insertion preserves both effects. The number of factors rises by
+at most three per type, for a total of at most $5d+3$. Every base has
+length at most two.
+
+\head{First exhaustion} In a nonempty legal word, stop just before the
+first position which is the last occurrence of its type. Write the word
+as $UxV$. Thus $x$ is absent from $V$, and every type in $U$ also
+occurs in $xV$. If $a<b$ both occurred in $U$, the occurrence of $b$
+in $U$ would precede a copy of $a$ in $xV$. This contradicts legality.
+Consequently $U$ is a word on an antichain.
+
+Pack $U$ as above, keep one singleton power for $x$, then apply the
+same construction recursively to $V$. The pieces retain their individual
+multisets, so no cross-piece inversion is introduced. Equality of both
+effects preserves the total score, including the bridges at $x$.
+There are at most $q$ exhaustion steps. Each contributes at most $5q+4$
+factors. Remove empty bases. For any remaining factor, $e\le e|W|\le N$.
+This finishes the compression part of Theorem~1.
+
+\head{What the bound certifies} The argument applies to {\it any}
+legal input word. At either extremum it supplies a code for a word
+of that extremal score. Given the explicit word, the argument may read
+all $N$ letters. A bound on the length of the resulting code does not
+bound the work needed to find the original word.
+
+\head{A distinction about labels} Internal chain labels are assigned
+afresh by occurrence order. A permutation of the type word within a
+free piece need not preserve the names of the old labels in that piece.
+The new label order is valid because the type multiplicities agree and
+each chain is read in its prescribed order.
+
+\finish{shrink, pad\string_one, restore, pack\string_free, first\string_final, compress}
+
+\section{04}{Checking a code and aiming for a target}
+\noindent
+For a positive power $W^e$, let $p'$ be the predecessor after one copy.
+The complete contribution and the outgoing predecessor are
+$$ J_p(W)+(e-1)J_{p'}(W),\qquad p'. $$
+This includes the incoming bridge exactly once. Zero powers are skipped.
+Multiplying the multiplicity vector of each base by its exponent and
+adding gives all type counts. To check legality replace every exponent
+by $\min(e,2)$. This preserves the presence of each ordered pair of
+positions within a factor, since witnesses use at most two copies.
+It also preserves every cross-factor pair. These checks are polynomial
+in the written size of the code and input under ordinary binary arithmetic.
+
+\head{A second target bound} Suppose a supplied quotient extension has
+score at most $T$ and a supplied high code has score at least $T$. Let
+the high code have $F$ factors of maximum base length $b\ge1$.
+There is a target code with at most $F+1+2q$ factors and maximum
+base length $b$. This bound can retain a long prefix of the high order.
+
+If $T\le q$, keep the empty prefix. Otherwise keep a prefix ending
+when its score reaches $T-q$. Such a cut exists since increments are
+zero or one. A cut inside a power needs only the complete copies and one
+partial base, hence at most one additional factor. In the remaining
+suffix the target inclusive of its incoming edge is $t=\min(T,q)$.
+For the empty prefix use the given low order in constant blocks.
+After a positive cut, group the remaining types in last-occurrence order.
+Its cost including the incoming edge is at most $q$. Section~1 now
+gives the desired suffix. Each change of type there is either a jump or
+a strict rise. A strict rise exhausts its earlier type, so there are at
+most $q$ such rises, and for a nonempty suffix at least its last type
+is never exhausted by a rise. Thus at most $t+q$ constant runs suffice.
+
+\head{A small explicit interpolation problem} For a paper algorithm
+one may retain just the endpoints of the first $t$ jumping edges of the
+remaining high suffix and one position per remaining type. Keep the
+incoming predecessor outside this sample. These at most $2t+q$ positions
+preserve the selected adjacencies and their score contribution. Score
+the low order with the sample multiplicities and interpolate on these
+short words. Restore missing copies in constant runs as in Section~3.
+This refinement uses the same interval argument. The formal target
+theorem uses the entire mathematical suffix.
+
+Jump positions and one occurrence per type can be found by scanning
+bases and using the displayed power formula to skip copies, treating
+zero cyclic scores separately. Only $O(q)$ positions must be selected.
+This gives polynomial bit time given the two input brackets. The Lean
+results here concern the formula, the cut and the size guarantee.
+
+\finish{verify\string_iff, split\string_code, run\string_bound, short\string_suffix, quotient\string_target}
+
+\section{05}{A greedy rule on distinct labels}
+\noindent
+Section~1 did not prescribe how to get a high order. We next prove a
+version of the explicit greedy rule. Let $r$ assign natural ranks to
+the distinct labels. Require $r(y)<r(x)$ when $x<y$. For incomparable
+$a,b$ with $r(a)\ge r(b)$ require also the implication
+$$ b<z,\ a\not\le z\quad\Longrightarrow\quad
+   \exists c\quad a<c,\quad b\not\le c,\quad r(c)\ge r(z). $$
+Both conditions survive removal of a minimal label, since a required
+witness $c$ lies strictly above $a$.
+
+\head{Existence} Let $B=N+2$ and assign distinct digits $0\le i_a<N$.
+In reverse extension order set $r(a)=i_a+B\sum_{a<x} B^{r(x)}$.
+The low digit makes ranks distinct. A successor $x$ contributes more than
+$r(x)$. In the displayed implication, cancel the successors common to
+$a$ and $b$ in the sums, whose order is preserved by the digits.
+If every remaining successor of $a$ had rank below $r(z)$,
+their contributions together would be less than $B^{r(z)}$, even
+allowing ties. For $r(z)=0$ this sum would be empty. This contradicts
+$r(a)\ge r(b)$. These ranks can grow extremely large.
+
+\head{Exchange} In a legal order beginning with $b$, another minimum
+$a$ of at least its rank can be made first without decreasing the number
+of jumps. Induct on length. The case $a=b$ is immediate. Otherwise,
+after $b$, keep scanning labels of rank greater than $r(a)$ until reaching
+the first label of rank at most $r(a)$. Such a label exists because $a$
+is still present. The scanned word $U$ is incomparable to both minima,
+by rank decrease and minimality. Apply induction on the remaining suffix
+to start it with $a$. The bridge into $a$ is a jump, so this gives
+$bUaV$ with no loss.
+
+Exchange $a$ and $b$. The only possible loss is the edge to the first
+label $z$ of $V$, when $b<z$ and $a\inc z$. Take the promised $c$,
+which belongs to $V$ since $a<c$. A minimum $d$ of $V$ below or equal
+to $c$ still has rank at least $r(z)$ and is incomparable to $b$.
+Induction on $V$ makes $d$ first, restoring the missing jump. This
+proves the exchange claim.
+
+\head{Greedy optimality} Among current minima maximize the incoming
+jump, breaking ties by greatest rank. Compare with any legal order.
+Equal incoming costs permit the exchange above. A strict improvement
+of the incoming edge permits pulling the chosen minimum straight to
+the front. Deletion loses at most two jumps, and the new edge from
+that minimum to the former first label supplies one more. Induction
+on the remainder proves optimality. Numbering copies by the number of
+later copies in reverse natural order identifies these labelled orders
+with the type-word model and preserves all scores.
+
+\finish{Priority.yank, Priority.literal\string_optimum, expanded\string_optimum}
+
+\section{06}{Comparing GreedLex priorities on the quotient}
+\noindent
+A label's signature lists the ranks of its immediate successors in
+strictly decreasing order. A sequential labelling assigns distinct
+reverse ranks, preferring the lexicographically larger signature.
+An extension of a list is larger than its proper prefix. Equal lists
+allow either order. Only comparisons matter, so gaps between ranks
+are harmless.
+
+\head{Why the exchange rule applies} For distinct reverse ranks the
+condition of Section~5 is equivalent to signature order. Indeed, for
+two decreasing lists, the largest rank present in only one list
+determines their order. For incomparable $a,b$, this largest difference
+is the same whether we use covers or all strict successors. To see this,
+a highest-ranked private successor must be a cover, since any intervening
+label would be private and ranked higher. If a cover of $a$ is above
+$b$ but fails to cover $b$, some intervening label above $b$ has
+higher rank and is private to $b$. The other direction is symmetric.
+For comparable labels the lower label has the larger signature, since
+its first step towards the upper one outranks all successors of that
+upper one. Thus the ranks constructed in Section~5 give a sequential
+labelling, and every sequential labelling works for the exchange proof.
+
+\head{Depth} Let $h_a$ be the largest $h_b+L_b$ over quotient covers
+$b$ of $a$, taking zero for an empty set. Reverse extension order defines
+these offsets. Allowing all strict successors gives the same maximum,
+because each intervening type adds positive length. A copy labelled
+$(a,i)$ with $i$ later copies has depth $h_a+i$. Every step to a cover
+decreases depth, and at positive depth some cover decreases it by one.
+
+Greater depth implies greater rank. Otherwise a shallower label of
+higher rank could match the deepest cover of the deeper label by a
+cover of at least that rank, by comparing the first entries of their
+signatures. Its matching cover is still shallower. Iteration gives an
+impossibility at depth zero.
+
+\head{One comparison per pair} When $i>0$ the only cover of $(a,i)$
+is $(a,i-1)$. For distinct types at equal depth above both offsets,
+comparison therefore reduces to the preceding depth. Throughout the
+overlap the comparison equals that at depth $\max(h_a,h_b)$, namely
+$$ r(b,\max(0,h_a-h_b))\le r(a,\max(0,h_b-h_a)) $$
+for the test that $a$ wins. In a remaining inventory $R$, the next
+label of an active type $a$ has depth $h_a+R_a-1$. After the incoming
+edge test, compare $h_a+R_a$, then the fixed pair comparison.
+
+\finish{Priority.exists\string_sequential, Batch.same\string_depth, Batch.Offsets.depth}
+
+\section{07}{Testing an entire power with four copies}
+\noindent
+A type is active if its remaining count is positive and all strictly
+smaller types have count zero. A proposed step must be active and
+maximize, in order, the incoming jump, the depth and the fixed pair
+priority of Section~6. Subtract one from the chosen count and update
+the predecessor. The first step after an exhaustion uses the actual
+incoming edge, even if some new active types are comparable to the
+previous one.
+
+\head{Theorem 2} Given sequential ranks on the expansion, store the
+offset and comparison data of Section~6. For any legal code with the
+required counts, the following tests are equivalent to every labelled
+step being a GreedLex choice. In particular an accepted code is optimal.
+
+For each factor $W^e$, index the copies from zero. Test copies with
+indices in $\{0,1,e-2,e-1\}\cap[0,e-1]$. Use the initial predecessor
+for copy zero and the predecessor after one copy for all later copies.
+At the beginning of copy $k$ take counts
+$$ R_x-k\,c_x,\qquad c_x=\#\{i:W_i=x\}, $$
+where $R$ is the inventory just before the factor. Within a tested copy,
+simulate one step per letter. Advance to the next factor by subtracting
+$e\,c_x$ for each type. A zero exponent leaves the predecessor unchanged,
+as does an empty base.
+
+\head{Proof} Correct multiplicities imply $e\,c_x\le R_x$ for every
+type. At a fixed position of the copies $1$ through $e-2$, every
+type used in the base has at least a final copy in reserve. Other
+types have constant counts. Both the active set and the incoming
+edge comparisons are therefore independent of the copy index there.
+The difference between any two depth keys is affine in $k$. The
+required sign is either strict or weak according to the fixed tie rule.
+Either inequality holds throughout the integer interval if it holds
+at its two ends. The first copy handles the incoming bridge and the
+last handles possible exhaustions. Short powers have no untested copies.
+This proves the test for a factor. The inventory and predecessor updates
+prove the assertion for a concatenation.
+
+\head{What this test needs} The comparison data exist for every input.
+The proof constructs them using the expanded labels. It also gives an
+accepted word by literal greedy choice. It gives no guarantee that this
+particular word has a short code. The compression in Theorem~1 can
+change the sequence of greedy choices.
+
+\finish{Batch.test\string_iff, Batch.tests\string_iff, Batch.trace\string_iff, Batch.exact\string_traces}
+
+\section{08}{Upper certificates and scope}
+\noindent
+Mark each type deleted, isolated, or assigned a group. The local
+check requires every incomparable pair of surviving types to have
+the same group. In particular, no isolated type has an incomparable
+survivor. A valid assignment need not list graph components explicitly.
+
+\head{Theorem 3} Let $D$ count deleted labels, $I$ count isolated
+labels, and $g$ count distinct groups present. Every extension satisfies
+$$ J(w)+g\le N+D-I. $$
+If a checked code attains equality, its score is the maximum over all
+extensions. Assigning all types to one group recovers $J\le N-1$
+on nonempty inputs.
+
+\head{Proof} Give each deleted label credit two, each isolated label
+zero, and each grouped label one. Their sum is $N+D-I$. Charge a unit
+for each jump incident to a deleted label to one of its deleted endpoints.
+There are at most two such charges per deleted label. All other jumps
+are within a group. Among $k$ letters of a fixed group there are at most
+$k-1$ within-group adjacencies in the whole word. This leaves at least
+one unit per group. The Lean proof makes the same accounting from right
+to left with a reserved credit when the first letter is deleted.
+
+\head{Two chains} Suppose the two incomparable types have lengths
+$l\ge s>0$. The word $(xy)^s x^{l-s}$ is optimal. For equal lengths
+it attains the single-group bound $2s-1$. Otherwise deleting the
+shorter type and isolating the longer gives the matching bound $2s$.
+This calculation holds for all lengths, with no finite cutoff.
+
+\head{Scope of the proof} The formal results include all three theorems.
+They leave open the verification of the draft's efficient construction
+of the comparison table, the batched scheduler that produces the exact
+GreedLex word and the bounds on events and arithmetic operations.
+The cut bound supplies one direction of the alternate maximum formula.
+Universal attainment by cuts, the algorithms using tree decompositions
+and the separate counting results are outside the formal statements.
+
+\head{Source and context} The explicit GreedLex rule and the exchange
+argument are due to earlier work. See Lalla Mouatadid, {\it Efficient
+Algorithms on Cocomparability Graphs via Vertex Orderings}, Ph.D. thesis,
+University of Toronto, 2018, Chapter~4, in particular Lemma~4.8 and
+Theorem~4.12. The present formulation uses local comparisons of strict
+successor sets. The motivating algorithmic claims and alternate endpoint
+formulas are in the repository's compressed jump-number dossier of
+29 November 2026. We make no priority claim.
+
+\finish{Cut.upper, certify\string_sound, certified\string_targets, alternating\string_maximum}
+\end
