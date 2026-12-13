@@ -18,7 +18,7 @@ import MathProofs.ErdosGyarfas.DiameterFour.SingleHub40
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHub39
 
 /-!
-# All finite-order gap cases discharged unconditionally, plus S ≤ 38, M ≤ 39, and all orders through 26 (PR #140)
+# All finite-order gap cases discharged unconditionally, plus S ≤ 38, M ≤ 39, and all orders through 31 (PR #140)
 
 The dossier settles each gap proposition of `Statements` by written proofs at its top orders and
 by exact C++17 enumeration below them. All written proofs (`SingleHubFar`, `TwoHubs`,
@@ -45,10 +45,11 @@ Royle's theorem `n ≤ 15` (`Royle15`).
 `SingleHubGap` (`singleHubGap`), `TwoDegreeFourGap` (`twoDegreeFourGap`), and `MixedHubGap`
 (`mixedHubGap`) — together with the order-`> 40` part of `TwoDegreeFourAdjacent`
 (`TwoDegreeFourAdj`) are proved unconditionally in Lean, eliminating `DucoffeDumitruCubic48`
-completely. The general theorem `DucoffeDumitru.hasDyadicCycle_of_le_26` leaves
-`DucoffeDumitruMin 26 38` for S, `DucoffeDumitruMin 26 39` for M, and
-`DucoffeDumitruMin 26 40` for T and the joint conclusion. The Section 5 alternative
-`allThreeTheorems_of_sms26` requires semantic zero-counts on orders 27 through 40.
+completely. The general theorem `DucoffeDumitru.hasDyadicCycle_of_le_31` leaves
+`DucoffeDumitruMin 31 38` for S, `DucoffeDumitruMin 31 39` for M and
+`DucoffeDumitruMin 31 40` for T and the joint conclusion. `allThreeTheorems_of_tableOne31`
+requires a refutation of either E₁ or E₂ at each order from 32 to 40.
+`singleHub_of_degree_ge_nine` settles all orders at hub degrees at least nine.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour
@@ -840,5 +841,79 @@ theorem allThreeTheorems_of_tableOne
     SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
   allThreeTheorems_of_sms26 (fun n h hn => refutation_e0.mp (hE0 n h hn))
     (fun n h hn => (hE12 n h hn).imp refutation_e1.mp (refutation_e2 (by omega)).mp)
+
+/-! ### Residual after the order-31 proof and the higher-degree searches -/
+
+theorem singleHubTheorem_of_ddMin31_38 (h : DucoffeDumitruMin 31 38) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of_ddMin38 (DucoffeDumitru.ducoffeDumitruMin_15_of_31 h)
+
+theorem mixedHubTheorem_of_ddMin31_39 (h : DucoffeDumitruMin 31 39) : MixedHubTheorem.{u} :=
+  mixedHubTheorem_of_ddMin39 (DucoffeDumitru.ducoffeDumitruMin_15_of_31 h)
+
+theorem twoDegreeFourTheorem_of_ddMin31_40 (h : DucoffeDumitruMin 31 40) :
+    TwoDegreeFourTheorem.{u} :=
+  twoDegreeFourTheorem_of_ddMin40 (DucoffeDumitru.ducoffeDumitruMin_15_of_31 h)
+
+theorem allThreeTheorems_of_ddMin31_40 (h : DucoffeDumitruMin 31 40) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  allThreeTheorems_of_ddMin40 (DucoffeDumitru.ducoffeDumitruMin_15_of_31 h)
+
+open DucoffeDumitru in
+theorem allThreeTheorems_of_bounded31
+    (h : ∀ n, 31 < n → n ≤ 40 → ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+      G.maxDegree < degreeCutoff n → ¬IsReducedMinCounterexample G) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  allThreeTheorems_of_ddMin31_40 (ducoffeDumitruMin_31_of_bounded le_rfl h)
+
+open DucoffeDumitru in
+theorem allThreeTheorems_of_sms31
+    (h : ∀ n, 31 < n → n ≤ 40 →
+      SMSRefuted n (fun G _ => SatE1 G) ∨ SMSRefuted n (fun G _ => SatE2 G)) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  allThreeTheorems_of_dd40 (theorem51_part1_of_sms31 h)
+
+open DucoffeDumitru.TableOne in
+theorem allThreeTheorems_of_tableOne31
+    (h : ∀ n, 31 < n → n ≤ 40 → Refutation (e1 n) ∨ Refutation (e2 n)) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  allThreeTheorems_of_ddMin31_40 (DucoffeDumitru.ducoffeDumitruMin_31_of_tableOne h)
+
+/-- The single-hub conclusion for every order when the hub degree is at least nine. -/
+theorem singleHub_of_degree_ge_nine {V : Type u} [Fintype V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] {h : V} (hdiam : DiamLE G 4) (hd : 9 ≤ G.degree h)
+    (hcub : ∀ v, v ≠ h → G.degree v = 3) : HasDyadicCycle G := by
+  by_cases hn : Fintype.card V ≤ 38
+  · apply DucoffeDumitru.hasDyadicCycle_of_large_hub (h := h) hcub (by omega)
+    unfold DucoffeDumitru.degreeCutoff
+    split_ifs <;> omega
+  exact hasDyadicCycle_of_four_or_eight
+    (singleHub_four_or_eight_of_gt_38 hdiam (h := h) (by omega) hcub (by omega))
+
+/-- A direct alternative to the general minimal-counterexample reduction. The original hub
+survives, so its parity and degree can both be used in the remaining cases. -/
+theorem singleHubTheorem_of_bounded31
+    (small : ∀ (V : Type u) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (h : V),
+      SingleHubCore.Core G h → 31 < Fintype.card V → Fintype.card V ≤ 38 →
+      G.degree h < DucoffeDumitru.degreeCutoff (Fintype.card V) →
+      Even (3 * (Fintype.card V - 1) + G.degree h) → HasDyadicCycle G) :
+    SingleHubTheorem.{u} := by
+  intro V _ G _ h hdiam hd hcub
+  refine ⟨?_, fun h40 => singleHub_four_or_eight_of_gt_38 hdiam hd hcub (by omega)⟩
+  by_contra hno
+  have no4 : ¬HasCycleOfLength G 4 := fun h4 => hno h4.hasDyadicCycle_of_four
+  have no8 : ¬HasCycleOfLength G 8 := fun h8 => hno (hasDyadicCycle_of_four_or_eight (Or.inr h8))
+  have C : SingleHubCore.Core G h := ⟨hdiam,hd,hcub,no4,no8⟩
+  have hn := (card_le_38_of_single_hub hdiam hd hcub no4 no8).2
+  by_cases h31 : Fintype.card V ≤ 31
+  · let _ : Nonempty V := ⟨h⟩
+    apply hno
+    refine DucoffeDumitru.hasDyadicCycle_of_le_31 ?_ h31
+    intro v
+    by_cases hv : v = h
+    · rw [hv]; omega
+    · rw [hcub v hv]
+  by_cases hcut : G.degree h < DucoffeDumitru.degreeCutoff (Fintype.card V)
+  · exact hno (small V G h C (by omega) hn hcut C.even_hub_degree)
+  exact hno (DucoffeDumitru.hasDyadicCycle_of_large_hub hcub (by omega) (by omega))
 
 end MathProofs.ErdosGyarfas.DiameterFour

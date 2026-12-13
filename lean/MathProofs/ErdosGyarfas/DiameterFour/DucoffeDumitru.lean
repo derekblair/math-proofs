@@ -7,13 +7,15 @@ import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.SmallOrders
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Royle15
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders17
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders26
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders31
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.DegreeBounds
 
 /-!
 # Ducoffe–Dumitru structural theory, small orders and SMS coverage (PR #140)
 
 Umbrella module assembling the complete formalization of Sections 2–4 of Ducoffe–Dumitru,
 *Towards a more structured search for Erdős–Gyárfás counter-examples*, arXiv:2609.28594v1,
-together with the proof through order 26 and the Section 5 reduction.
+together with the proof through order 31 and the Section 5 reduction.
 
 * **Section 2 (`Connectivity.lean`):** Lemma 2.1 (`edge_in_dyadic_plus_one_cycle`),
   Corollary 2.2 (`connected`, `not_isBridge`, `isEdgeConnected_two`),
@@ -31,11 +33,13 @@ together with the proof through order 26 and the Section 5 reduction.
   (`hasDyadicCycle_of_le_15`, `IsMinCounterexample.sixteen_le_card`);
 * **Orders 16 and 17** (`Orders17.lean`) use `Cert16` to include 16-cycles.
 * **Section 5** (`Section5.lean`) proves the reduction to semantic SMS zero-counts.
-* **Orders through 26** (`Orders26.lean`) follow from local symmetry and isolated padding.
-  Table 1 zero-counts for orders 27 through 40 remain hypotheses in `theorem51_part1_of_sms26`.
+* **Orders through 31** (`Orders31.lean`) follow from checked permutations, path covers
+  and isolated padding. `Orders26` shares the larger certificates. `DegreeBounds` gives
+  stronger maximum-degree restrictions through order 40. Only the Table 1 rows at orders
+  32 through 40 remain hypotheses in `theorem51_part1_of_sms31`.
 * **Exact residual reduction:** `DucoffeDumitruMin lo hi` asserts that no lexicographically minimal
   Erdős–Gyárfás counterexample exists on `Fin n` for `lo < n ≤ hi`. In particular,
-  `ducoffeDumitruOrder40_of_min26` requires only `DucoffeDumitruMin 26 40`.
+  `ducoffeDumitruOrder40_of_min31` requires only `DucoffeDumitruMin 31 40`.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour
@@ -203,6 +207,58 @@ theorem theorem51_part1_of_sms26
   by_cases h26 : 26 < n
   · exact hE0 n h26 h30
   · exact smsRefuted_E0_of_le_26 (by omega) (by omega)
+
+/-! ### General orders through 31 and the remaining Table 1 rows -/
+
+theorem ducoffeDumitruMin_15_31 : DucoffeDumitruMin 15 31 := by
+  intro n _ hn G _ hG
+  have h32 := hG.thirtytwo_le_card
+  rw [Fintype.card_fin] at h32
+  omega
+
+theorem ducoffeDumitruMin_15_of_31 {hi : ℕ} (h : DucoffeDumitruMin 31 hi) :
+    DucoffeDumitruMin 15 hi := fun n h15 hhi G _ => by
+  by_cases h31 : 31 < n
+  · exact h n h31 hhi G
+  · exact ducoffeDumitruMin_15_31 n h15 (by omega) G
+
+theorem ducoffeDumitruOrder40_of_min31 (h : DucoffeDumitruMin 31 40) :
+    DucoffeDumitruOrder40 :=
+  ducoffeDumitruOrder40_of_min15 (ducoffeDumitruMin_15_of_31 h)
+
+/-- Either Section 5 encoding suffices at each remaining order, independently. -/
+theorem ducoffeDumitruMin_31_of_sms {hi : ℕ}
+    (h : ∀ n, 31 < n → n ≤ hi →
+      SMSRefuted n (fun G _ => SatE1 G) ∨ SMSRefuted n (fun G _ => SatE2 G)) :
+    DucoffeDumitruMin 31 hi := by
+  intro n hn hl G _ hG
+  rcases h n hn hl with h1 | h2
+  · exact sms_complete (fun _ _ _ _ e hp => hp.of_iso e) h1 G hG.satE1 hG.no_dyadic
+  · exact sms_complete (fun _ _ _ _ e hp => hp.of_iso e) h2 G hG.satE2 hG.no_dyadic
+
+theorem theorem51_part1_of_sms31
+    (h : ∀ n, 31 < n → n ≤ 40 →
+      SMSRefuted n (fun G _ => SatE1 G) ∨ SMSRefuted n (fun G _ => SatE2 G)) :
+    DucoffeDumitruOrder40.{u} :=
+  ducoffeDumitruOrder40_of_min31 (ducoffeDumitruMin_31_of_sms h)
+
+open TableOne in
+theorem ducoffeDumitruMin_31_of_tableOne {hi : ℕ}
+    (h : ∀ n, 31 < n → n ≤ hi → Refutation (e1 n) ∨ Refutation (e2 n)) :
+    DucoffeDumitruMin 31 hi :=
+  ducoffeDumitruMin_31_of_sms fun n hn hl =>
+    (h n hn hl).imp refutation_e1.mp (refutation_e2 (by omega)).mp
+
+/-- A smaller graph-level target. The cap applies to the minimal counterexample,
+whose degree profile may differ from the original graph's. -/
+theorem ducoffeDumitruMin_31_of_bounded {hi : ℕ} (hhi : hi ≤ 40)
+    (h : ∀ n, 31 < n → n ≤ hi → ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+      G.maxDegree < degreeCutoff n → ¬IsReducedMinCounterexample G) :
+    DucoffeDumitruMin 31 hi := by
+  intro n hn hl G _ hG
+  have hd := hG.maxDegree_lt_cutoff (by rw [Fintype.card_fin]; omega)
+  rw [Fintype.card_fin] at hd
+  exact h n hn hl G hd hG.isReduced
 
 end DucoffeDumitru
 
