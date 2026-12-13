@@ -111,7 +111,8 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   `IsReducedMinCounterexample`, `hasDyadicCycle_of_ddMin`, `ducoffeDumitruOrder40_of_min15`, and
   `ducoffeDumitruOrder40_of_reduced`. `Orders17` adds 16-cycle certificates. `Orders25` uses
   `Symmetric` and 29 rooted cases to prove `hasDyadicCycle_of_le_25` and `smsRefuted_E0_of_le_25`.
-  `Section5` supplies the SMS completeness and encoding arguments.
+  `Section5` supplies the SMS coverage and invariance proofs. `Threshold`, `TableOne` and
+  `Search` compose sequential counters into CNFs and prove the refutation rules complete.
 * `DiameterFour.Statements`: the three headline theorems, Ducoffe–Dumitru Theorem 5.1 (1) and
   (3) and their restrictions to the three profiles, the finite-order gap cases and their residual
   parts, including `SingleHubResidualGap41`, `SingleHubResidualGap42Horiz`,
@@ -135,5 +136,6 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   theorems unchanged. The strongest reductions `singleHubTheorem_of_ddMin25_38`,
   `mixedHubTheorem_of_ddMin25_39`, `twoDegreeFourTheorem_of_ddMin25_40`,
   `allThreeTheorems_of_ddMin25_40`, `allThreeTheorems_of_reduced25` and `allThreeTheorems_of_sms25`
-  leave only the indicated orders above 25.
+  leave only the indicated orders above 25. `allThreeTheorems_of_tableOne` states the
+  remaining search obligations directly for the CNFs.
 -/

@@ -1,4 +1,4 @@
-import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Section5
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Search
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Coverage
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Orders25.All
 
@@ -36,5 +36,10 @@ theorem smsRefuted_E0_of_le_25 {n : ℕ} (hn : 0 < n) (hle : n ≤ 25) :
   intro G _ _ hD hno
   exact (avoidsRealizableDyadicCycles_iff_not_hasDyadicCycle G).mp hno
     (hasDyadicCycle_of_le_25 hD (by rwa [Fintype.card_fin]))
+
+/-- Existence of a finite search refutation follows from the independent graph certificates. -/
+theorem TableOne.refutation_e0_of_le_25 {n : ℕ} (hn : 0 < n) (hle : n ≤ 25) :
+    TableOne.Refutation (TableOne.e0 n) :=
+  TableOne.refutation_e0.mpr (smsRefuted_E0_of_le_25 hn hle)
 
 end MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru

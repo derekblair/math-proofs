@@ -831,4 +831,14 @@ theorem allThreeTheorems_of_sms25
     SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
   allThreeTheorems_of_dd40 (DucoffeDumitru.theorem51_part1_of_sms25 hE0 hE12)
 
+open DucoffeDumitru.TableOne in
+/-- The concrete Table 1 CNFs and a closed search at each remaining order suffice.
+A graph-level refutation can also enter through the equivalences in `Search`. -/
+theorem allThreeTheorems_of_tableOne
+    (hE0 : ∀ n, 25 < n → n ≤ 30 → Refutation (e0 n))
+    (hE12 : ∀ n, 31 ≤ n → n ≤ 40 → Refutation (e1 n) ∨ Refutation (e2 n)) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  allThreeTheorems_of_sms25 (fun n h hn => refutation_e0.mp (hE0 n h hn))
+    (fun n h hn => (hE12 n h hn).imp refutation_e1.mp (refutation_e2 (by omega)).mp)
+
 end MathProofs.ErdosGyarfas.DiameterFour
