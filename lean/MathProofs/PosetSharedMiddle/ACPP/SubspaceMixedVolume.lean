@@ -462,19 +462,23 @@ end OrthonormalFrame
 
 section SubspaceMeasure
 
-/-- **Intrinsic `m`-dimensional Euclidean volume** of a set `K ⊆ Fin n → ℝ` projected onto an
-`m`-dimensional linear subspace `W ≤ (Fin n → ℝ)`. Independent of the orthonormal frame
+/-- **Intrinsic Euclidean volume** of a set `K ⊆ Fin n → ℝ` projected onto a linear subspace
+`W ≤ (Fin n → ℝ)` (of dimension `finrank ℝ W`). Independent of the orthonormal frame
 (`subspaceVolume_eq_of_frame`). -/
-noncomputable def subspaceVolume {n m : ℕ} (W : Submodule ℝ (Fin n → ℝ))
-    (hm : Module.finrank ℝ W = m) (K : Set (Fin n → ℝ)) : ℝ :=
-  (volume ((exists_orthonormalFrame W hm).some.coord '' K)).toReal
+noncomputable def subspaceVolume {n : ℕ} (W : Submodule ℝ (Fin n → ℝ))
+    (K : Set (Fin n → ℝ)) : ℝ :=
+  (volume ((exists_orthonormalFrame W rfl).some.coord '' K)).toReal
 
-/-- **Intrinsic `m`-dimensional Euclidean mixed volume** `V_W(P_1, …, P_m)` on an `m`-dimensional
-subspace `W ≤ (Fin n → ℝ)`. Independent of the orthonormal frame
-(`subspaceMixedVolume_eq_of_frame`). -/
-noncomputable def subspaceMixedVolume {n m : ℕ} (W : Submodule ℝ (Fin n → ℝ))
-    (hm : Module.finrank ℝ W = m) (P : Fin m → Set (Fin n → ℝ)) : ℝ :=
-  multiMixedVolume (fun k => (exists_orthonormalFrame W hm).some.coord '' P k)
+/-- **Intrinsic `m`-dimensional Euclidean mixed volume** `V_W(P_1, …, P_m)` on a subspace
+`W ≤ (Fin n → ℝ)` (returns `0` when `Module.finrank ℝ W ≠ m`). Independent of the orthonormal
+frame (`subspaceMixedVolume_eq_of_frame`). -/
+noncomputable def subspaceMixedVolume {n : ℕ} (W : Submodule ℝ (Fin n → ℝ)) (m : ℕ)
+    (P : Fin m → Set (Fin n → ℝ)) : ℝ :=
+  by
+    classical
+    exact if h : Module.finrank ℝ W = m then
+      multiMixedVolume (fun k => (exists_orthonormalFrame W h).some.coord '' P k)
+    else 0
 
 theorem volume_coord_eq_of_frame {n m : ℕ} {W : Submodule ℝ (Fin n → ℝ)}
     (f g : OrthonormalFrame (m := m) W) (K : Set (Fin n → ℝ)) :
@@ -483,16 +487,20 @@ theorem volume_coord_eq_of_frame {n m : ℕ} {W : Submodule ℝ (Fin n → ℝ)}
     f.abs_det_changeEquiv g, ENNReal.ofReal_one, one_mul]
 
 theorem subspaceVolume_eq_of_frame {n m : ℕ} {W : Submodule ℝ (Fin n → ℝ)}
-    (hm : Module.finrank ℝ W = m) (f : OrthonormalFrame (m := m) W) (K : Set (Fin n → ℝ)) :
-    subspaceVolume W hm K = (volume (f.coord '' K)).toReal := by
+    (f : OrthonormalFrame (m := m) W) (K : Set (Fin n → ℝ)) :
+    subspaceVolume W K = (volume (f.coord '' K)).toReal := by
   unfold subspaceVolume
+  have hm : Module.finrank ℝ W = m := f.finrank_eq
+  subst hm
   rw [volume_coord_eq_of_frame _ f K]
 
 theorem subspaceMixedVolume_eq_of_frame {n m : ℕ} {W : Submodule ℝ (Fin n → ℝ)}
-    (hm : Module.finrank ℝ W = m) (f : OrthonormalFrame (m := m) W)
-    (P : Fin m → Set (Fin n → ℝ)) :
-    subspaceMixedVolume W hm P = multiMixedVolume (fun k => f.coord '' P k) := by
+    (f : OrthonormalFrame (m := m) W) (P : Fin m → Set (Fin n → ℝ)) :
+    subspaceMixedVolume W m P = multiMixedVolume (fun k => f.coord '' P k) := by
+  classical
   unfold subspaceMixedVolume
+  have hm : Module.finrank ℝ W = m := f.finrank_eq
+  simp only [hm, dite_true]
   set g := (exists_orthonormalFrame W hm).some
   have h : (fun k => g.coord '' P k) =
       fun k => (f.changeEquiv g) '' (f.coord '' P k) := by
@@ -500,15 +508,13 @@ theorem subspaceMixedVolume_eq_of_frame {n m : ℕ} {W : Submodule ℝ (Fin n �
     exact (f.changeEquiv_image g (P k)).symm
   rw [h, multiMixedVolume_image (f.changeEquiv g), f.abs_det_changeEquiv g, one_mul]
 
-theorem subspaceVolume_nonneg {n m : ℕ} (W : Submodule ℝ (Fin n → ℝ))
-    (hm : Module.finrank ℝ W = m) (K : Set (Fin n → ℝ)) :
-    0 ≤ subspaceVolume W hm K :=
+theorem subspaceVolume_nonneg {n : ℕ} (W : Submodule ℝ (Fin n → ℝ)) (K : Set (Fin n → ℝ)) :
+    0 ≤ subspaceVolume W K :=
   ENNReal.toReal_nonneg
 
 theorem subspaceVolume_top {n : ℕ} (K : Set (Fin n → ℝ)) :
-    subspaceVolume (⊤ : Submodule ℝ (Fin n → ℝ)) (by rw [finrank_top, finrank_fin_fun]) K =
-      (volume K).toReal := by
-  rw [subspaceVolume_eq_of_frame _ (OrthonormalFrame.std n)]
+    subspaceVolume (⊤ : Submodule ℝ (Fin n → ℝ)) K = (volume K).toReal := by
+  rw [subspaceVolume_eq_of_frame (OrthonormalFrame.std n)]
   have himg : (OrthonormalFrame.std n).coord '' K = K := by
     ext y
     simp [OrthonormalFrame.std_coord]
@@ -516,20 +522,20 @@ theorem subspaceVolume_top {n : ℕ} (K : Set (Fin n → ℝ)) :
 
 theorem subspaceVolume_zero_dim {n : ℕ} (W : Submodule ℝ (Fin n → ℝ))
     (hm : Module.finrank ℝ W = 0) {K : Set (Fin n → ℝ)} (hK : K.Nonempty) :
-    subspaceVolume W hm K = 1 := by
+    subspaceVolume W K = 1 := by
   obtain ⟨f⟩ := exists_orthonormalFrame W hm
-  rw [subspaceVolume_eq_of_frame hm f]
+  rw [subspaceVolume_eq_of_frame f]
   obtain ⟨x, hx⟩ := hK
   have huniv : f.coord '' K = univ :=
     eq_univ_of_forall fun y => Subsingleton.elim (f.coord x) y ▸ ⟨x, hx, rfl⟩
   rw [huniv]
   simp [volume_pi]
 
-theorem subspaceVolume_add_singleton {n m : ℕ} (W : Submodule ℝ (Fin n → ℝ))
-    (hm : Module.finrank ℝ W = m) (K : Set (Fin n → ℝ)) (p : Fin n → ℝ) :
-    subspaceVolume W hm (K + {p}) = subspaceVolume W hm K := by
-  obtain ⟨f⟩ := exists_orthonormalFrame W hm
-  rw [subspaceVolume_eq_of_frame hm f, subspaceVolume_eq_of_frame hm f]
+theorem subspaceVolume_add_singleton {n : ℕ} (W : Submodule ℝ (Fin n → ℝ))
+    (K : Set (Fin n → ℝ)) (p : Fin n → ℝ) :
+    subspaceVolume W (K + {p}) = subspaceVolume W K := by
+  obtain ⟨f⟩ := exists_orthonormalFrame W rfl
+  rw [subspaceVolume_eq_of_frame f, subspaceVolume_eq_of_frame f]
   have himg : f.coord '' (K + {p}) = f.coord '' K + {f.coord p} := by
     simpa using image_smul_add_smul f.coord 1 1 K {p}
   rw [himg, volume_add_singleton]
@@ -537,9 +543,9 @@ theorem subspaceVolume_add_singleton {n m : ℕ} (W : Submodule ℝ (Fin n → �
 theorem subspaceVolume_pos_of_finrank {n m : ℕ} (W : Submodule ℝ (Fin n → ℝ))
     (hm : Module.finrank ℝ W = m) {K : Set (Fin n → ℝ)} (hK : IsPolytope K)
     (hKW : vectorSpan ℝ K ≤ W) (hdim : Module.finrank ℝ (vectorSpan ℝ K) = m) :
-    0 < subspaceVolume W hm K := by
+    0 < subspaceVolume W K := by
   obtain ⟨f⟩ := exists_orthonormalFrame W hm
-  rw [subspaceVolume_eq_of_frame hm f]
+  rw [subspaceVolume_eq_of_frame f]
   have hint : (interior (f.coord '' K)).Nonempty :=
     (f.interior_coord_nonempty_iff hK.isConvexBody.2.2 hK.isConvexBody.1 hKW).mpr hdim
   have hpos : 0 < volume (f.coord '' K) := Measure.measure_pos_of_nonempty_interior volume hint
@@ -548,77 +554,91 @@ theorem subspaceVolume_pos_of_finrank {n m : ℕ} (W : Submodule ℝ (Fin n → 
 
 theorem subspaceMixedVolume_zero_dim {n : ℕ} (W : Submodule ℝ (Fin n → ℝ))
     (hm : Module.finrank ℝ W = 0) (P : Fin 0 → Set (Fin n → ℝ)) :
-    subspaceMixedVolume W hm P = 1 := by
+    subspaceMixedVolume W 0 P = 1 := by
   obtain ⟨f⟩ := exists_orthonormalFrame W hm
-  rw [subspaceMixedVolume_eq_of_frame hm f, multiMixedVolume_zero_dim]
+  rw [subspaceMixedVolume_eq_of_frame f, multiMixedVolume_zero_dim]
 
 theorem subspaceMixedVolume_top {n : ℕ} (P : Fin n → Set (Fin n → ℝ)) :
-    subspaceMixedVolume (⊤ : Submodule ℝ (Fin n → ℝ))
-        (by rw [finrank_top, finrank_fin_fun]) P =
-      multiMixedVolume P := by
-  rw [subspaceMixedVolume_eq_of_frame _ (OrthonormalFrame.std n)]
+    subspaceMixedVolume (⊤ : Submodule ℝ (Fin n → ℝ)) n P = multiMixedVolume P := by
+  rw [subspaceMixedVolume_eq_of_frame (OrthonormalFrame.std n)]
   congr 1
   funext k
   ext y
   simp [OrthonormalFrame.std_coord]
 
 theorem subspaceMixedVolume_comp_equiv {n m : ℕ} (W : Submodule ℝ (Fin n → ℝ))
-    (hm : Module.finrank ℝ W = m) (P : Fin m → Set (Fin n → ℝ)) (σ : Equiv.Perm (Fin m)) :
-    subspaceMixedVolume W hm (P ∘ σ) = subspaceMixedVolume W hm P := by
-  obtain ⟨f⟩ := exists_orthonormalFrame W hm
-  rw [subspaceMixedVolume_eq_of_frame hm f, subspaceMixedVolume_eq_of_frame hm f]
-  exact multiMixedVolume_comp_equiv (fun k => f.coord '' P k) σ
+    (P : Fin m → Set (Fin n → ℝ)) (σ : Equiv.Perm (Fin m)) :
+    subspaceMixedVolume W m (P ∘ σ) = subspaceMixedVolume W m P := by
+  classical
+  by_cases hm : Module.finrank ℝ W = m
+  · obtain ⟨f⟩ := exists_orthonormalFrame W hm
+    rw [subspaceMixedVolume_eq_of_frame f, subspaceMixedVolume_eq_of_frame f]
+    exact multiMixedVolume_comp_equiv (fun k => f.coord '' P k) σ
+  · unfold subspaceMixedVolume
+    simp [hm]
 
 theorem subspaceMixedVolume_add_singleton {n m : ℕ} (W : Submodule ℝ (Fin n → ℝ))
-    (hm : Module.finrank ℝ W = m) (P : Fin m → Set (Fin n → ℝ)) (p : Fin m → Fin n → ℝ) :
-    subspaceMixedVolume W hm (fun k => P k + {p k}) = subspaceMixedVolume W hm P := by
-  obtain ⟨f⟩ := exists_orthonormalFrame W hm
-  rw [subspaceMixedVolume_eq_of_frame hm f, subspaceMixedVolume_eq_of_frame hm f]
-  have himg : (fun k => f.coord '' (P k + {p k})) =
-      fun k => f.coord '' P k + {f.coord (p k)} := by
-    funext k
-    simpa using image_smul_add_smul f.coord 1 1 (P k) {p k}
-  rw [himg, multiMixedVolume_add_singleton]
+    (P : Fin m → Set (Fin n → ℝ)) (p : Fin m → Fin n → ℝ) :
+    subspaceMixedVolume W m (fun k => P k + {p k}) = subspaceMixedVolume W m P := by
+  classical
+  by_cases hm : Module.finrank ℝ W = m
+  · obtain ⟨f⟩ := exists_orthonormalFrame W hm
+    rw [subspaceMixedVolume_eq_of_frame f, subspaceMixedVolume_eq_of_frame f]
+    have himg : (fun k => f.coord '' (P k + {p k})) =
+        fun k => f.coord '' P k + {f.coord (p k)} := by
+      funext k
+      simpa using image_smul_add_smul f.coord 1 1 (P k) {p k}
+    rw [himg, multiMixedVolume_add_singleton]
+  · unfold subspaceMixedVolume
+    simp [hm]
 
 theorem subspaceMixedVolume_nonneg {n m : ℕ} (W : Submodule ℝ (Fin n → ℝ))
-    (hm : Module.finrank ℝ W = m) {P : Fin m → Set (Fin n → ℝ)}
-    (hP : ∀ k, IsPolytope (P k)) : 0 ≤ subspaceMixedVolume W hm P := by
-  obtain ⟨f⟩ := exists_orthonormalFrame W hm
-  rw [subspaceMixedVolume_eq_of_frame hm f]
-  exact multiMixedVolume_nonneg fun k => (hP k).image f.coord
+    {P : Fin m → Set (Fin n → ℝ)} (hP : ∀ k, IsPolytope (P k)) :
+    0 ≤ subspaceMixedVolume W m P := by
+  classical
+  by_cases hm : Module.finrank ℝ W = m
+  · obtain ⟨f⟩ := exists_orthonormalFrame W hm
+    rw [subspaceMixedVolume_eq_of_frame f]
+    exact multiMixedVolume_nonneg fun k => (hP k).image f.coord
+  · unfold subspaceMixedVolume
+    simp [hm]
 
 theorem subspaceMixedVolume_const {n m : ℕ} (W : Submodule ℝ (Fin n → ℝ))
     (hm : Module.finrank ℝ W = m) {K : Set (Fin n → ℝ)} (hK : IsPolytope K) :
-    subspaceMixedVolume W hm (fun _ => K) = subspaceVolume W hm K := by
+    subspaceMixedVolume W m (fun _ => K) = subspaceVolume W K := by
   obtain ⟨f⟩ := exists_orthonormalFrame W hm
-  rw [subspaceMixedVolume_eq_of_frame hm f, subspaceVolume_eq_of_frame hm f]
+  rw [subspaceMixedVolume_eq_of_frame f, subspaceVolume_eq_of_frame f]
   exact multiMixedVolume_const (hK.image f.coord)
 
 theorem subspaceMixedVolume_cons_smul_add_smul {n m : ℕ} (W : Submodule ℝ (Fin n → ℝ))
-    (hm : Module.finrank ℝ W = m + 1) {A B : Set (Fin n → ℝ)}
-    {Q : Fin m → Set (Fin n → ℝ)} (hA : IsPolytope A) (hB : IsPolytope B)
-    (hQ : ∀ k, IsPolytope (Q k)) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    subspaceMixedVolume W hm (Fin.cons (a • A + b • B) Q) =
-      a * subspaceMixedVolume W hm (Fin.cons A Q) +
-        b * subspaceMixedVolume W hm (Fin.cons B Q) := by
-  obtain ⟨f⟩ := exists_orthonormalFrame W hm
-  rw [subspaceMixedVolume_eq_of_frame hm f, subspaceMixedVolume_eq_of_frame hm f,
-    subspaceMixedVolume_eq_of_frame hm f]
-  have h1 : (fun k => f.coord '' (Fin.cons (a • A + b • B) Q : Fin (m + 1) → Set (Fin n → ℝ)) k) =
-      Fin.cons (a • (f.coord '' A) + b • (f.coord '' B)) (fun k => f.coord '' Q k) := by
-    funext k
-    refine Fin.cases ?_ (fun t => ?_) k
-    · simpa using image_smul_add_smul f.coord a b A B
-    · simp
-  have h2 : (fun k => f.coord '' (Fin.cons A Q : Fin (m + 1) → Set (Fin n → ℝ)) k) =
-      Fin.cons (f.coord '' A) (fun k => f.coord '' Q k) := by
-    funext k; refine Fin.cases ?_ (fun t => ?_) k <;> simp
-  have h3 : (fun k => f.coord '' (Fin.cons B Q : Fin (m + 1) → Set (Fin n → ℝ)) k) =
-      Fin.cons (f.coord '' B) (fun k => f.coord '' Q k) := by
-    funext k; refine Fin.cases ?_ (fun t => ?_) k <;> simp
-  rw [h1, h2, h3]
-  exact multiMixedVolume_cons_smul_add_smul (hA.image f.coord) (hB.image f.coord)
-    (fun k => (hQ k).image f.coord) ha hb
+    {A B : Set (Fin n → ℝ)} {Q : Fin m → Set (Fin n → ℝ)}
+    (hA : IsPolytope A) (hB : IsPolytope B) (hQ : ∀ k, IsPolytope (Q k))
+    {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    subspaceMixedVolume W (m + 1) (Fin.cons (a • A + b • B) Q) =
+      a * subspaceMixedVolume W (m + 1) (Fin.cons A Q) +
+        b * subspaceMixedVolume W (m + 1) (Fin.cons B Q) := by
+  classical
+  by_cases hm : Module.finrank ℝ W = m + 1
+  · obtain ⟨f⟩ := exists_orthonormalFrame W hm
+    rw [subspaceMixedVolume_eq_of_frame f, subspaceMixedVolume_eq_of_frame f,
+      subspaceMixedVolume_eq_of_frame f]
+    have h1 : (fun k => f.coord '' (Fin.cons (a • A + b • B) Q : Fin (m + 1) → Set (Fin n → ℝ)) k) =
+        Fin.cons (a • (f.coord '' A) + b • (f.coord '' B)) (fun k => f.coord '' Q k) := by
+      funext k
+      refine Fin.cases ?_ (fun t => ?_) k
+      · simpa using image_smul_add_smul f.coord a b A B
+      · simp
+    have h2 : (fun k => f.coord '' (Fin.cons A Q : Fin (m + 1) → Set (Fin n → ℝ)) k) =
+        Fin.cons (f.coord '' A) (fun k => f.coord '' Q k) := by
+      funext k; refine Fin.cases ?_ (fun t => ?_) k <;> simp
+    have h3 : (fun k => f.coord '' (Fin.cons B Q : Fin (m + 1) → Set (Fin n → ℝ)) k) =
+        Fin.cons (f.coord '' B) (fun k => f.coord '' Q k) := by
+      funext k; refine Fin.cases ?_ (fun t => ?_) k <;> simp
+    rw [h1, h2, h3]
+    exact multiMixedVolume_cons_smul_add_smul (hA.image f.coord) (hB.image f.coord)
+      (fun k => (hQ k).image f.coord) ha hb
+  · unfold subspaceMixedVolume
+    simp [hm]
 
 /-- **Minkowski's theorem on an `m`-dimensional subspace `W`**: for polytopes `P_1, …, P_r ⊂ ℝⁿ`
 and nonnegative scalars `λ_1, …, λ_r ≥ 0`,
@@ -627,10 +647,10 @@ theorem subspaceVolume_finsetSum_smul_eq_subspaceMixedVolume {n m r : ℕ}
     (W : Submodule ℝ (Fin n → ℝ)) (hm : Module.finrank ℝ W = m)
     {P : Fin r → Set (Fin n → ℝ)} (hP : ∀ k, IsPolytope (P k))
     {lam : Fin r → ℝ} (hlam : ∀ k, 0 ≤ lam k) :
-    subspaceVolume W hm (∑ k : Fin r, lam k • P k) =
-      multiForm m r (fun α => subspaceMixedVolume W hm (P ∘ α)) lam := by
+    subspaceVolume W (∑ k : Fin r, lam k • P k) =
+      multiForm m r (fun α => subspaceMixedVolume W m (P ∘ α)) lam := by
   obtain ⟨f⟩ := exists_orthonormalFrame W hm
-  rw [subspaceVolume_eq_of_frame hm f]
+  rw [subspaceVolume_eq_of_frame f]
   have himg : f.coord '' (∑ k : Fin r, lam k • P k) =
       ∑ k : Fin r, lam k • (f.coord '' P k) := by
     rw [image_finsetSum_linear]
@@ -649,7 +669,7 @@ theorem subspaceVolume_finsetSum_smul_eq_subspaceMixedVolume {n m r : ℕ}
   unfold multiForm
   refine Finset.sum_congr rfl fun α _ => ?_
   dsimp only
-  rw [subspaceMixedVolume_eq_of_frame hm f]
+  rw [subspaceMixedVolume_eq_of_frame f]
   rfl
 
 /-- `pyramidConst (Pi.single 0 1) 0 = 1 / (m + 1)`: `pyramidMap (Pi.single 0 1) 0` is the
@@ -665,17 +685,15 @@ theorem pyramidConst_single_zero (m : ℕ) :
   rw [pyramidConst, hid, LinearMap.det_id, abs_one, mul_one]
 
 /-- **Intrinsic pyramid volume for a unit normal**: if `u ∈ W` is a unit vector, `F` is compact
-and lies in `{x | ⟨u, x⟩ = c}` with `c > 0`, and `W_u = W ⊓ ker(⟨u, ·⟩)` has dimension `m`, then
-`Vol_W(pyramid F) = (c / (m + 1)) · Vol_{W_u}(F)`. -/
+and lies in `{x | ⟨u, x⟩ = c}` with `c > 0`, and `W` has dimension `m + 1`, then
+`Vol_W(pyramid F) = (c / (m + 1)) · Vol_{W ⊓ ker ⟨u, ·⟩}(F)`. -/
 theorem subspaceVolume_pyramid_unit {n m : ℕ} (W : Submodule ℝ (Fin n → ℝ))
     (hm : Module.finrank ℝ W = m + 1) {u : Fin n → ℝ} (huW : u ∈ W) (hu1 : u ⬝ᵥ u = 1)
     {F : Set (Fin n → ℝ)} (hF : IsCompact F) {c : ℝ} (hc : 0 < c)
     (hFc : ∀ x ∈ F, u ⬝ᵥ x = c) :
-    subspaceVolume W hm (pyramid F) =
+    subspaceVolume W (pyramid F) =
       (c / (m + 1 : ℝ)) *
-        subspaceVolume (W ⊓ LinearMap.ker (dotProductBilin ℝ ℝ u))
-          (by rw [finrank_inf_ker_dotProduct W huW (fun h => by rw [h, dotProduct_zero] at hu1; norm_num at hu1), hm])
-          F := by
+        subspaceVolume (W ⊓ LinearMap.ker (dotProductBilin ℝ ℝ u)) F := by
   have hu0 : u ≠ 0 := fun h => by rw [h, dotProduct_zero] at hu1; norm_num at hu1
   have hm' : Module.finrank ℝ
       (W ⊓ LinearMap.ker (dotProductBilin ℝ ℝ u) : Submodule ℝ (Fin n → ℝ)) = m := by
@@ -683,7 +701,7 @@ theorem subspaceVolume_pyramid_unit {n m : ℕ} (W : Submodule ℝ (Fin n → �
     simp
   obtain ⟨f'⟩ := exists_orthonormalFrame _ hm'
   set f := f'.cons huW hu1 with hf_def
-  rw [subspaceVolume_eq_of_frame hm f, subspaceVolume_eq_of_frame hm' f']
+  rw [subspaceVolume_eq_of_frame f, subspaceVolume_eq_of_frame f']
   have hpyr : f.coord '' pyramid F = pyramid (f.coord '' F) := by
     ext y
     simp only [Set.mem_image, pyramid]
