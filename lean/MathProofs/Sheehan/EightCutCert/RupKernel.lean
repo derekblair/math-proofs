@@ -1,14 +1,13 @@
 /-!
 # Pure-Kernel Static-`Oct4` RUP Refutation Checker (`EightCutCert.RupKernel`)
 
-A zero-dependency, zero-axiom reflective checker for pure Reverse Unit Propagation (RUP)
+A Lean core reflective checker for pure Reverse Unit Propagation (RUP)
 refutations over up to 512 Boolean variables (`Oct3 Tri`) and up to 4,096 clauses stored in
 a static depth-4 8-ary tree (`Oct4 (List Nat)`).
 
 Because the entire clause table (core clauses followed by derived RUP clauses) is static,
 every derived step `idx` is checked independently with `O(1)` tree lookups (`get3`/`get4`)
-and zero mutation of the clause database, allowing pure Lean kernel reduction (`rfl`) with
-zero `native_decide` and zero `set_option` overrides.
+without mutating the clause database. Lean checks the resulting equalities by reduction (`rfl`).
 -/
 
 namespace Sheehan

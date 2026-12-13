@@ -11,8 +11,7 @@ edge-subset degrees, the handshaking lemma, connected-component counting, spanni
 fundamental cycles of unicyclic subgraphs, Hamilton cycles, unordered Hamilton decompositions,
 and a bridge from Mathlib's `SimpleGraph`.
 
-The entire API is kept purely on `Finset E` with zero `sorry`, zero `native_decide`, and zero
-non-standard axioms.
+Edge sets are represented by `Finset E`, so parallel edges retain their distinct labels.
 -/
 
 namespace Sheehan

@@ -6,8 +6,8 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes the complete graph-theoretic reduction of `sheehan-eight-support.md`
 unconditionally on finite simple 4-regular graphs `SimpleGraph V` (coincident cut-edge endpoints
-natively supported), and isolates the exact finite GF(2)/matching-support incompatibility
-(`IsEmpty EightCutParityModel`) refuted externally by the 737,806-step CaDiCaL LRAT proof:
+allowed). The resulting finite obstruction is ruled out in `EightCutCert.Unsat` by
+`eightCutParityModel_isEmpty`. The reduction has four parts.
 
 1. **Canonical 8-port relabeling (`exists_perm_canonical_fin8`)**: any connected pair `(μ, ν)` of
    perfect matchings on `Fin 8` conjugates by a permutation `σ : Equiv.Perm (Fin 8)` to
@@ -15,23 +15,23 @@ natively supported), and isolates the exact finite GF(2)/matching-support incomp
 2. **Local closure & Thomason split-parity identities**: on any 4-regular 8-port side multigraph
    `(G, p)` with `|V| ≥ 3` and any loop-free artificial completion `M : PerfMatch 8`,
    - `closureParity8_of_not_loopFree`: non-loop-free matchings automatically have `A(M) = false`;
-   - `closureParity8_eq_all4Parity`: `A(M)` equals the parity of unordered Hamilton decompositions
+   - `all4Decomps_odd_iff_closureParity8`: `A(M)` equals the parity of unordered Hamilton decompositions
      of `completeSide G p M` keeping all 4 artificial edges in one cycle;
    - `eightCut_split_parity_pair`: `A(M) ⊕ s_{e₁} ⊕ s_{e₂} ⊕ y_{e₁,e₂} = false` from
      `Multigraph.thomason_even_same`;
    - `eightCut_split_parity_sum_s`: `s_{e₁} ⊕ s_{e₂} ⊕ s_{e₃} ⊕ s_{e₄} = false`.
 3. **Literal 1-path & 2-path extraction and global 2- and 4-crossing splicing**:
-   - `singletonSplit_true_implies_support`: nonzero `s_e` implies literal singleton support (a
+   - `singletonSplit_nonempty_implies_support`: nonzero `s_e` implies literal singleton support (a
      spanning 1-path cover on the two ports of `e` whose complement is a spanning 3-path cover on
      the other 6 ports);
-   - `twoTwoSplit_true_implies_twoCover`: nonzero `y_{e₁,e₂}` implies a spanning 2-path cover on
+   - `twoTwoSplit_nonempty_implies_twoCover`: nonzero `y_{e₁,e₂}` implies a spanning 2-path cover on
      the 4-label block of `{e₁, e₂}` with matching `μ ≠ M_L`;
    - `eightCut_twoCrossing_splice` and `eightCut_fourCrossing_splice`: literal Hamilton cycles
      crossing the cut in 2 or 4 edges;
    - `eightCut_complement_implies_other_side`: disjointness of singleton supports when no 2-crossing
      Hamilton cycle exists, reducing the complement criterion to the primal side criterion.
 4. **Graph-to-parity reduction and conditional bridge**:
-   - `eightCut_parity_of_unique_all8`: establishes reference filtering and the bilinear GF(2)
+   - `eightCut_parity_model_from_sideY`: establishes reference filtering and the bilinear GF(2)
      pairing identity `x_X^T H x_Y = 1` when `R` is the unique all-8 Hamilton cycle;
    - `eightCut_to_parity_model`: unconditionally constructs a witness of `EightCutParityModel` from
      any counterexample to the 8-cut support / complement-support theorem;
@@ -1188,8 +1188,8 @@ end LocalEightCut
 /-- Exact finite GF(2) parity and support system extracted in `sheehan-eight-support.md` §§1–2
 (with canonical reference pair `(P_canon8, Q_canon8)` and side `Y` lacking a perfect matching in
 its singleton support graph). Every condition is unconditionally proved necessary for any simple
-4-regular counterexample in `eightCut_to_parity_model` below; the finite UNSAT statement
-`IsEmpty EightCutParityModel` is the exact certificate boundary checked externally by CaDiCaL/LRAT. -/
+4-regular counterexample in `eightCut_to_parity_model` below. The separate certificate modules
+prove `IsEmpty EightCutParityModel` directly. -/
 structure EightCutParityModel where
   xX : PerfMatch 8 → Bool
   xY : PerfMatch 8 → Bool
@@ -1997,8 +1997,7 @@ theorem eightCut_to_parity_model (G : SimpleGraph V) (hreg : IsFourRegularSimple
 
 /-- **Conditional Eight-Cut Support & Complement-Support Bridge Theorem**:
 Given the finite parity-incompatibility certificate `hunsat : IsEmpty EightCutParityModel`
-(whose concrete 3,770-variable / 12,694-clause CNF is refuted externally by the 737,806-step
-CaDiCaL LRAT proof), let `G` be ANY finite simple 4-regular graph with a Hamilton cycle `R` whose
+(proved in `EightCutCert.Unsat`), let `G` be a finite simple 4-regular graph with a Hamilton cycle `R` whose
 complement decomposes into two cycles `B_X` on `X` and `B_Y` on `Xᶜ` joined by 8 cut edges `eCut`.
 If either singleton support graph or its complement on `Fin 8` lacks a perfect matching, then `G`
 possesses a second Hamilton cycle `H ≠ R` crossing `cutEdges G X` in 2, 4, or 8 edges! -/

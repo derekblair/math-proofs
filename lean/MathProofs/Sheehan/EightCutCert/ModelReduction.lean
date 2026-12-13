@@ -8,7 +8,7 @@ import MathProofs.Sheehan.EightCutCert.Tables
 Connects `Sheehan.EightCutParity.EightCutParityModel` to the pure-kernel finite tables in
 `Tables.lean` and the RUP refutation checker in `RupKernel.lean`:
 
-1. Establishes the exact bijection `match105 : Fin 105 ≃ PerfMatch 8` and proves
+1. Establishes the exact bijection `equivMatch105 : Fin 105 ≃ PerfMatch 8` and proves
    `hConn i j = true ↔ PerfMatch.MatchConnected (match105 i) (match105 j)`.
 2. Extracts the 8-bit GF(2) row-space coordinates `(rx, ry)` of any `(xX, xY)` with
    `x_X^T H x_Y = 1`, proving `pair8 rx ry = true` and `rx ≠ 0`.

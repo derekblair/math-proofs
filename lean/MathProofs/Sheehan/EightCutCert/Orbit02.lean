@@ -5,7 +5,7 @@ import MathProofs.Sheehan.EightCutCert.ModelReduction
 
 Canonical `S_8`-orbit representative `orbRep 2 = (1, 132)`:
 912 core clauses, 332 pure-RUP derivation steps, 5043 hints.
-Verified strictly inside the Lean kernel (`rfl`, zero `native_decide`, zero `set_option`).
+Lean checks the clause and propagation tables by reduction (`rfl`).
 -/
 
 namespace Sheehan

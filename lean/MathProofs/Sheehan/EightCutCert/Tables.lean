@@ -3,8 +3,7 @@ import MathProofs.Sheehan.EightCutCert.RupKernel
 /-!
 # Finite Tables, 8-Dimensional Row Code, and 2-Stage `S_8`-Orbit Collapse (`EightCutCert.Tables`)
 
-Pure Lean-core finite tables and kernel-checked identities (`rfl`, zero `native_decide`,
-zero `set_option` overrides, zero axioms) for the 105 perfect matchings of `Fin 8`, the
+Finite tables and kernel-checked identities (`rfl`) for the 105 perfect matchings of `Fin 8`, the
 28 unordered pairs, the 70 four-element blocks, the 8-dimensional GF(2) row space of the
 matching-connectivity matrix `H`, the 2-stage `S_8`-orbit collapse into 13 canonical orbits,
 and the structured original-clause generator `origClause`.

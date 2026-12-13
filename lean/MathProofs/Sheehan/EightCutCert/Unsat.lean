@@ -17,9 +17,9 @@ import MathProofs.Sheehan.EightCutCert.Orbit12
 # Unconditional Eight-Cut Support Theorem (`EightCutCert.Unsat`)
 
 Assembles the 13 pure-kernel `S_8`-orbit refutation certificates (`Orbit00`..`Orbit12`)
-with the exact 2-stage orbit reduction (`ModelReduction.parityModel_to_canonical_orbit`) to
+with the exact 2-stage orbit reduction (`EightCutCert.parityModel_to_canonical_orbit`) to
 discharge `IsEmpty Sheehan.EightCutParity.EightCutParityModel` completely inside the Lean
-kernel (zero `sorry`, zero `native_decide`, zero `set_option` overrides, standard axioms only).
+kernel using only standard axioms.
 
 This yields the **unconditional** eight-cut support second-Hamilton-cycle theorem
 `Sheehan.EightCutParity.eightCut_support_second_hamilton`.
@@ -56,7 +56,7 @@ theorem eightCutParityModel_isEmpty : IsEmpty EightCutParityModel := by
 Let `G` be a finite simple 4-regular graph with a Hamilton cycle `R` and a vertex subset `X`
 whose edge boundary `cutEdges G X` has cardinality 8 (`eCut`), such that the complementary
 edges on `X` and `Xᶜ` form spanning cycles `B_X` and `B_Y` edge-disjoint from `R`.
-If at least one of the four 8-port side singleton-support graphs (or their complements)
+If at least one of the two singleton-support graphs or one of their complements
 contains no perfect matching on the 8 cut edges, then `G` admits a second Hamilton cycle
 `H ≠ R` crossing the 8-cut in 2, 4, or 8 edges. -/
 theorem eightCut_support_second_hamilton
