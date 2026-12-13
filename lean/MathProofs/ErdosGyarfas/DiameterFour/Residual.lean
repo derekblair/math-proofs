@@ -18,7 +18,7 @@ import MathProofs.ErdosGyarfas.DiameterFour.SingleHub40
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHub39
 
 /-!
-# All finite-order gap cases discharged unconditionally, plus S ≤ 38, M ≤ 39, and Ducoffe–Dumitru §§2–4 + Royle `n ≤ 15` (PR #140)
+# All finite-order gap cases discharged unconditionally, plus S ≤ 38, M ≤ 39, and all orders through 25 (PR #140)
 
 The dossier settles each gap proposition of `Statements` by written proofs at its top orders and
 by exact C++17 enumeration below them. All written proofs (`SingleHubFar`, `TwoHubs`,
@@ -45,13 +45,10 @@ Royle's theorem `n ≤ 15` (`Royle15`).
 `SingleHubGap` (`singleHubGap`), `TwoDegreeFourGap` (`twoDegreeFourGap`), and `MixedHubGap`
 (`mixedHubGap`) — together with the order-`> 40` part of `TwoDegreeFourAdjacent`
 (`TwoDegreeFourAdj`) are proved unconditionally in Lean, eliminating `DucoffeDumitruCubic48`
-completely. Moreover, Royle's theorem (`DucoffeDumitru.hasDyadicCycle_of_le_15`) eliminates all
-orders `n ≤ 15` unconditionally for every graph of minimum degree `≥ 3`, reducing the three
-headline theorems to the exact minimal-counterexample residuals `DucoffeDumitruMin 15 38` (single
-hub, `singleHubTheorem_of_ddMin38`), `DucoffeDumitruMin 15 39` (mixed hubs,
-`mixedHubTheorem_of_ddMin39`), and `DucoffeDumitruMin 15 40` (two degree-four hubs and all three
-together, `twoDegreeFourTheorem_of_ddMin40`, `allThreeTheorems_of_ddMin40`, and the structurally
-reduced form `allThreeTheorems_of_reduced`). All earlier bridge theorems are preserved unchanged.
+completely. The general theorem `DucoffeDumitru.hasDyadicCycle_of_le_25` leaves
+`DucoffeDumitruMin 25 38` for S, `DucoffeDumitruMin 25 39` for M, and
+`DucoffeDumitruMin 25 40` for T and the joint conclusion. The Section 5 alternative
+`allThreeTheorems_of_sms25` requires semantic zero-counts on orders 26 through 40.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour
@@ -801,5 +798,37 @@ theorem allThreeTheorems_of_sms
         DucoffeDumitru.SMSRefuted n (fun G _ => DucoffeDumitru.SatE2 G)) :
     SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
   allThreeTheorems_of_ddMin17_40 (DucoffeDumitru.ducoffeDumitruMin_17_40_of_sms hE0 hE12)
+
+/-! ### Residual after the padded order-25 certificates -/
+
+theorem singleHubTheorem_of_ddMin25_38 (h : DucoffeDumitruMin 25 38) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of_ddMin38 (DucoffeDumitru.ducoffeDumitruMin_15_of_25 h)
+
+theorem mixedHubTheorem_of_ddMin25_39 (h : DucoffeDumitruMin 25 39) : MixedHubTheorem.{u} :=
+  mixedHubTheorem_of_ddMin39 (DucoffeDumitru.ducoffeDumitruMin_15_of_25 h)
+
+theorem twoDegreeFourTheorem_of_ddMin25_40 (h : DucoffeDumitruMin 25 40) :
+    TwoDegreeFourTheorem.{u} :=
+  twoDegreeFourTheorem_of_ddMin40 (DucoffeDumitru.ducoffeDumitruMin_15_of_25 h)
+
+theorem allThreeTheorems_of_ddMin25_40 (h : DucoffeDumitruMin 25 40) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  allThreeTheorems_of_ddMin40 (DucoffeDumitru.ducoffeDumitruMin_15_of_25 h)
+
+theorem allThreeTheorems_of_reduced25
+    (h : ∀ n, 25 < n → n ≤ 40 →
+      ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+        ¬DucoffeDumitru.IsReducedMinCounterexample G) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  allThreeTheorems_of_ddMin25_40 fun n h25 h40 G _ hG => h n h25 h40 G hG.isReduced
+
+theorem allThreeTheorems_of_sms25
+    (hE0 : ∀ n, 25 < n → n ≤ 30 →
+      DucoffeDumitru.SMSRefuted n (fun G _ => DucoffeDumitru.SatE0 G))
+    (hE12 : ∀ n, 31 ≤ n → n ≤ 40 →
+      DucoffeDumitru.SMSRefuted n (fun G _ => DucoffeDumitru.SatE1 G) ∨
+        DucoffeDumitru.SMSRefuted n (fun G _ => DucoffeDumitru.SatE2 G)) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  allThreeTheorems_of_dd40 (DucoffeDumitru.theorem51_part1_of_sms25 hE0 hE12)
 
 end MathProofs.ErdosGyarfas.DiameterFour
