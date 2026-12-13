@@ -2,9 +2,9 @@
 
 [Preprint](../../preprints/compressed-jump-number/paper.pdf) · [Source](../../preprints/compressed-jump-number/paper.tex) · [Module directory](../MathProofs/CompressedJump/) · [Verification record](../../VERIFY-150.md) · [Research dossier](../../research/reports/2026-11-29-compressed-jump-number/)
 
-**Partial verification of the algorithmic headline of PR #150.** The compact witness and support theorems hold for every finite poset of types and all positive lengths. The executable generator now has unconditional correctness and size proofs. The draft's elementary operation count remains open.
+**The indexed elementary operation bound is proved in Lean.** The direct generator and the longest-prefix generator both recover the unchanged GreedLex maximum. They may split the word differently into powers. The faster bound concerns the direct generator.
 
-Import `MathProofs.CompressedJump.Main`. All names below are in `CompressedJump`. The repository umbrella [Mathproofs.lean](../Mathproofs.lean) imports this family.
+Import `MathProofs.CompressedJump.Elementary`. It includes `MathProofs.CompressedJump.Main` and all the earlier results. All names below are in `CompressedJump`. The repository umbrella [Mathproofs.lean](../Mathproofs.lean) imports this family.
 
 ## Input and result
 
@@ -18,6 +18,21 @@ Let `types : List α` enumerate a partial order without duplicates and cover all
 - **[Proved]** [`greedy_generation`](../MathProofs/CompressedJump/Main.lean) states that `Scheduler.produce types L` is feasible, is the projection of a sequential GreedLex order and attains the maximum against every feasible word. The output is `Small q N`, with at most `2(4q+10)q` powers of width at most `2q` and exponents at most `N`. Equal strict successor sets use the larger position in the input list. `Scheduler.produce_eq` gives equality with **every** literal greedy word obeying this convention. The width-2 construction in `spectrum` allows rearrangement.
 - **[Proved]** `Scheduler.Work.measured_spec` gives the same code with an audit log. With `B = 2q` and `f = 2(4q+10)q`, it bounds the log by `fB` queries, scheduling at most `3fB` power tests, `12fB²` literal test letters and `fB(B+1)q` division rows. Zero divisors skip the division. Positive divisors are at most `B`, dividends at most `N+B` and trial multiplicity products at most `(N+1)B`.
 - **[Proved]** `certify_sound` is independent of the ranks. If a feasible code matches a checked weighted cut bound, it is optimal. `certified_targets` then decides targets above the supplied quotient score by comparison and gives a size bound. `alternating_maximum` covers two incomparable chains of arbitrary positive lengths.
+
+## Indexed elementary operations
+
+The [headline theorems](../MathProofs/CompressedJump/Elementary.lean) are `Scheduler.Fast.RAM.elementary` and `graph_elementary`. Set `ℓ(t) = 1 + Nat.log2 t`, with `ℓ(0) = 1`. The input is the type enumeration and the length table. For a partial order with indexed comparisons, `RAM.compute types L` pairs the code and optimum with a schedule of at most **`10000(q+1)³ℓ(q)`** instruction slots. For an adjacency matrix whose nonempty paths present the strict order, `fromGraph` constructs the order tests and covers in at most **`100(q+1)³`** additional slots. The empty input yields the empty code and score zero.
+
+The [machine model](../MathProofs/CompressedJump/Machine.lean) uses single-word indices, comparison, arithmetic, Boolean and control operations, allocation, and individual reads and writes. Tables are dense. A two-dimensional lookup reads a row and a cell. A pass pays for the head and next pointer, tests and control, and the specified work on each entry. Straight-line charges are explicit lists of instructions. Their composition uses sequential addition and multiplication by repetition counts. Conditional slots may be padded. The plans are annotations of the indexed algorithm. They are not obtained by profiling or compiling Lean functions. In particular, the function-valued arrays in the specification represent the current contents of indexed memory. Repeated evaluation of nested functional updates by a Lean interpreter has no such runtime guarantee.
+
+| Part of the computation | Key definitions and results |
+| --- | --- |
+| Priority and order | [Quotient](../MathProofs/CompressedJump/Quotient.lean) closes paths pivot by pivot and tests for strict intermediates. [SortCost](../MathProofs/CompressedJump/SortCost.lean) bounds the merge-sort recursion by `4 + nh(64+c)` for `n ≤ 2^h` and comparator cost `c`. [TableJobs](../MathProofs/CompressedJump/TableJobs.lean) and [TableCost](../MathProofs/CompressedJump/TableCost.lean) include the sort keys, allocation, initialization, comparison rows, candidate lists and tournaments. Together the priority tables and total cost at most `700(q+1)³` slots. |
+| A live phase | [PriorityOrder](../MathProofs/CompressedJump/PriorityOrder.lean) and [TopOrder](../MathProofs/CompressedJump/TopOrder.lean) give winner selection and the sorted group with a possible first swap. [Engine](../MathProofs/CompressedJump/Engine.lean), [PhaseState](../MathProofs/CompressedJump/PhaseState.lean) and [PowerMove](../MathProofs/CompressedJump/PowerMove.lean) maintain a prefix with a final exhausting literal. |
+| Linear moves | [TiePhase](../MathProofs/CompressedJump/TiePhase.lean) spends two units per missing member plus one exceptional round. [NearPhase](../MathProofs/CompressedJump/NearPhase.lean), [LeaderMove](../MathProofs/CompressedJump/LeaderMove.lean) and [LeaderPhase](../MathProofs/CompressedJump/LeaderPhase.lean) bound the initial blocked choice, growing runner groups, terminal literals and the switch to a tie. `Live.complete` gives `8q+8` iterations after entry. |
+| All phases | [Entry](../MathProofs/CompressedJump/Entry.lean), [Stage](../MathProofs/CompressedJump/Stage.lean), [Stages](../MathProofs/CompressedJump/Stages.lean) and [FastGeneration](../MathProofs/CompressedJump/FastGeneration.lean) prove the singleton case and full incoming-edge comparison, carry the exit letter and debit each base, and iterate at most `q` stages. `Fast.direct_eq` applies to every GreedLex trace with the prescribed tie break. |
+| All charges | [MoveJobs](../MathProofs/CompressedJump/MoveJobs.lean), [LoopJobs](../MathProofs/CompressedJump/LoopJobs.lean), [StageJobs](../MathProofs/CompressedJump/StageJobs.lean), [TraceJobs](../MathProofs/CompressedJump/TraceJobs.lean) and [Compute](../MathProofs/CompressedJump/Compute.lean) cover selection, sorting, guards, updates, copies, phase transitions, trimming and scoring. `compute_val` recovers the exact direct code and its score. `compute_cost` bounds the complete schedule. |
+| Integer sizes | [Ranges](../MathProofs/CompressedJump/Ranges.lean), [Balances](../MathProofs/CompressedJump/Balances.lean) and [AuditStages](../MathProofs/CompressedJump/AuditStages.lean) check all states and all partial debits. Positive batch divisors are at most `q`, dividends at most `N`. [TableRanges](../MathProofs/CompressedJump/TableRanges.lean) covers partial offsets, candidate depths and score contributions. [Words](../MathProofs/CompressedJump/Words.lean) allows `16+4ℓ(N)` magnitude bits plus a sign, including indices and the work counter. `payload_bound` bounds the code fields, apart from framing. |
 
 ## Proof map
 
@@ -41,12 +56,12 @@ Let `types : List α` enumerate a partial order without duplicates and cover all
 
 ## Using the generator
 
-For example, take the order on four types `a,b,c,d` with only `a < d` and `c < d` as strict comparisons. In that enumeration give the lengths `3n,2n,3n,2n`. With `n = 10^100`, the executable example in the verification record produces `(ca)^(3n) (bd)^(2n)` and scores `10n−1`. The bridge after the last `a` goes to `b` even though `d` is now available.
+For example, take the order on four types `a,b,c,d` with only `a < d` and `c < d` as strict comparisons. In that enumeration give the lengths `3n,2n,3n,2n`. With `n = 10^100`, the longest-prefix example in the verification record produces `(ca)^(3n) (bd)^(2n)` and scores `10n−1`. The bridge after the last `a` goes to `b` even though `d` is now available.
 
 For a list of types with decidable comparisons, the following Lean definitions give the code, its score and a replay using the computed table. Only the proof refers to the expanded labels.
 
 ```lean
-import MathProofs.CompressedJump.Main
+import MathProofs.CompressedJump.Elementary
 open CompressedJump CompressedJump.Scheduler
 
 variable {α : Type*} [PartialOrder α] [DecidableEq α] [DecidableLE α] [DecidableLT α]
@@ -55,7 +70,7 @@ attribute [local instance] Scheduler.labelLT
 def generateAndCheck (types : List α) (L : α → Nat) :=
   let h := heights types L
   let t := bits types L h
-  let c := produce types L
+  let c := Fast.direct types L
   let value := scan none c
   (c, value, Batch.check types h (fun x y => t (x,y)) L value c)
 ```
@@ -68,7 +83,7 @@ def generateAndCheck (types : List α) (L : α → Nat) :=
 
 ## Remaining algorithmic scope
 
-The [draft](../../research/reports/2026-11-29-compressed-jump-number/jump-compressed-greedlex.md) groups whole rounds. The direct lemmas validate a proposed group and its repeat limit given the current active set and round order. They bound the nonexhausting tail after a terminal guard by at most `2m` steps before exhaustion or entry into a tie, for `m` leading competitors. A global implementation of these rules with a proof charging every sort, lookup, phase update and literal choice at the claimed `O(q³ log(q+1))` cost remains open. The verified longest-prefix implementation tries every preview width. Its resource counts include up to quintic division rows and do not count all elementary operations. This does not disprove the faster algorithm.
+The [direct schedule](../../research/reports/2026-11-29-compressed-jump-number/jump-compressed-greedlex.md) uses the phase structure to avoid testing each preview width. The earlier longest-prefix implementation still has its own counts, including a quintic upper bound on division rows. The new arithmetic bound does not apply to that implementation or to a separate run of the trace checker.
 
 The interpolation proof uses a different reduction from the draft's direct-pull procedure. Searching the written powers for the cuts and samples in polynomial bit time is argued in the preprint and has no formal cost proof here.
 
