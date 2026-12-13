@@ -1,0 +1,123 @@
+import MathProofs.ErdosGyarfas.DiameterFour.Statements
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Basic
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Doubling
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Connectivity
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Conjectures
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.SmallOrders
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Royle15
+
+/-!
+# Ducoffe–Dumitru structural theory and Royle (`n ≤ 15`) reduction (PR #140)
+
+Umbrella module assembling the complete formalization of Sections 2–4 of Ducoffe–Dumitru,
+*Towards a more structured search for Erdős–Gyárfás counter-examples*, arXiv:2609.28594v1,
+together with the unconditional proof of Royle's theorem (`n ≤ 15`) and the exact residual
+proposition `DucoffeDumitruMin`:
+
+* **Section 2 (`Connectivity.lean`):** Lemma 2.1 (`edge_in_dyadic_plus_one_cycle`),
+  Corollary 2.2 (`connected`, `not_isBridge`, `isEdgeConnected_two`),
+  Theorem 2.3 (`cut_vertex_structure`), Corollary 2.4 (`biconnected_of_even`);
+* **Section 3 (`Basic.lean`, `Doubling.lean`):** Lemma 3.1 (`edges_le_of_two_degenerate`),
+  Lemma 3.2 (all five Royle reductions), Theorem 3.3 (`edges_le_two_mul_sub_two`),
+  Proposition 3.4 (`two_mul_card_le_three_mul_low`), Lemma 3.5 (doubling graph `M` on `H`,
+  `|L₂| ≤ 2h - 3` for `h ≥ 2`, plus the `h = 4` sharpening `|L₂| ≤ 4`),
+  Corollary 3.6 (`lowVerts_ne_lowVertsOf_two`), Theorem 3.7 (`3h + 3 ≤ n`),
+  Theorem 3.8 (`no_dyadic_subdivision`);
+* **Section 4 (`Conjectures.lean`):** Theorem 4.2 (`conjecture41_iff_erdosGyarfas`),
+  Theorem 4.4 (`conjecture43_iff_bipartite_erdosGyarfas`);
+* **Small orders (`SmallOrders.lean`, `Royle15.lean`):** pure analytical `C₄` proof for `n ≤ 9`
+  (`hasCycleOfLength_four_of_le_9`), and full unconditional Royle theorem `n ≤ 15`
+  (`hasDyadicCycle_of_le_15`, `IsMinCounterexample.sixteen_le_card`);
+* **Exact residual reduction:** `DucoffeDumitruMin lo hi` asserts that no lexicographically minimal
+  Erdős–Gyárfás counterexample exists on `Fin n` for `lo < n ≤ hi`. In particular,
+  `ducoffeDumitruOrder40_of_min15 : DucoffeDumitruMin 15 40 → DucoffeDumitruOrder40`, and
+  `ducoffeDumitruOrder40_of_reduced` exposes all proved Sections 2–3 structural constraints on
+  every candidate minimal counterexample of order `16 ≤ n ≤ 40`.
+-/
+
+namespace MathProofs.ErdosGyarfas.DiameterFour
+
+open SimpleGraph Finset DucoffeDumitru
+
+universe u
+
+/-- **Exact minimal-counterexample residual on `(lo, hi]`.** No lexicographically minimal
+Erdős–Gyárfás counterexample exists on `Fin n` for `lo < n ≤ hi`. -/
+def DucoffeDumitruMin (lo hi : ℕ) : Prop :=
+  ∀ (n : ℕ), lo < n → n ≤ hi →
+    ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], ¬IsMinCounterexample G
+
+theorem ducoffeDumitruMin_mono {lo hi₁ hi₂ : ℕ} (hle : hi₁ ≤ hi₂)
+    (h : DucoffeDumitruMin lo hi₂) : DucoffeDumitruMin lo hi₁ :=
+  fun n hlo hhi G _ => h n hlo (le_trans hhi hle) G
+
+namespace DucoffeDumitru
+
+/-- **Structurally reduced minimal counterexample.** Packages a minimal counterexample together
+with all structural constraints proved in `Basic.lean`, `Doubling.lean`, `Connectivity.lean`,
+`SmallOrders.lean`, and `Royle15.lean`. -/
+structure IsReducedMinCounterexample {V : Type u} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] : Prop where
+  min : IsMinCounterexample G
+  sixteen_le_card : 16 ≤ Fintype.card V
+  edgeConnected_two : G.IsEdgeConnected 2
+  biconnected_of_even : Even (Fintype.card V) → IsBiconnected G
+  no_high_high_adj : ∀ u ∈ highVerts G, ∀ v ∈ highVerts G, ¬G.Adj u v
+  exists_low_adj_of_low : ∀ v ∈ lowVerts G, ∃ u ∈ lowVerts G, G.Adj v u
+  edges_le : #G.edgeFinset ≤ 2 * Fintype.card V - 2
+  three_mul_high_add_three_le : 3 * #(highVerts G) + 3 ≤ Fintype.card V
+  card_lowVertsOf_two_le : 2 ≤ #(highVerts G) → #(lowVertsOf G 2) ≤ 2 * #(highVerts G) - 3
+  card_lowVertsOf_two_le_four : #(highVerts G) = 4 → #(lowVertsOf G 2) ≤ 4
+  edge_in_dyadic_plus_one_cycle : ∀ u v : V, G.Adj u v →
+    ∃ (k : ℕ) (c : G.Walk u u), 1 ≤ k ∧ c.IsCycle ∧ c.length = 2 ^ k + 1 ∧ s(u, v) ∈ c.edges
+  one_add_two_mul_degree_le : ∀ u : V, 1 + 2 * G.degree u ≤ Fintype.card V
+  two_add_two_mul_degree_le_of_odd : ∀ u : V, Odd (G.degree u) → 2 + 2 * G.degree u ≤ Fintype.card V
+
+/-- Every minimal counterexample automatically satisfies all proved Sections 2–3 and `n ≤ 15`
+structural constraints. -/
+theorem IsMinCounterexample.isReduced {V : Type u} [Fintype V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] (hG : IsMinCounterexample G) : IsReducedMinCounterexample G where
+  min := hG
+  sixteen_le_card := hG.sixteen_le_card
+  edgeConnected_two := hG.isEdgeConnected_two
+  biconnected_of_even := hG.biconnected_of_even
+  no_high_high_adj _ hu _ hv := hG.no_high_high_adj hu hv
+  exists_low_adj_of_low _ hv := hG.exists_low_adj_of_low hv
+  edges_le := hG.edges_le_two_mul_sub_two
+  three_mul_high_add_three_le := hG.three_mul_high_add_three_le
+  card_lowVertsOf_two_le hh := hG.card_lowVertsOf_two_le hh
+  card_lowVertsOf_two_le_four hh := hG.card_lowVertsOf_two_le_four_of_high_eq_four hh
+  edge_in_dyadic_plus_one_cycle _ _ huv := hG.edge_in_dyadic_plus_one_cycle huv
+  one_add_two_mul_degree_le u :=
+    one_add_two_mul_degree_le hG.min_deg (fun h => hG.no_dyadic h.hasDyadicCycle_of_four) u
+  two_add_two_mul_degree_le_of_odd _ hodd :=
+    two_add_two_mul_degree_le_of_odd hG.min_deg
+      (fun h => hG.no_dyadic h.hasDyadicCycle_of_four) hodd
+
+/-- Given no minimal counterexample of order `16 ≤ n ≤ hi`, every nonempty finite simple graph of
+order `≤ hi` and minimum degree at least three contains a dyadic cycle. -/
+theorem hasDyadicCycle_of_ddMin {hi : ℕ} (hDD : DucoffeDumitruMin 15 hi)
+    {V : Type u} [Fintype V] [Nonempty V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hmin : ∀ v : V, 3 ≤ G.degree v) (hle : Fintype.card V ≤ hi) : HasDyadicCycle G := by
+  by_contra hno
+  obtain ⟨k, H, _, hk_le, hH⟩ := exists_min_counterexample ⟨‹Nonempty V›, hmin, hno⟩
+  have h16 := hH.sixteen_le_card
+  rw [Fintype.card_fin] at h16
+  exact hDD k (by omega) (le_trans hk_le hle) H hH
+
+/-- **Reduction of `DucoffeDumitruOrder40` to `16 ≤ n ≤ 40` minimal counterexamples.** -/
+theorem ducoffeDumitruOrder40_of_min15 (hDD : DucoffeDumitruMin 15 40) :
+    DucoffeDumitruOrder40 :=
+  fun _ _ _ _ _ hmin hle => hasDyadicCycle_of_ddMin hDD hmin hle
+
+/-- **Reduction of `DucoffeDumitruOrder40` to structurally reduced minimal counterexamples on
+`16 ≤ n ≤ 40`.** -/
+theorem ducoffeDumitruOrder40_of_reduced
+    (hRed : ∀ n, 15 < n → n ≤ 40 →
+      ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], ¬IsReducedMinCounterexample G) :
+    DucoffeDumitruOrder40 :=
+  ducoffeDumitruOrder40_of_min15 fun n h15 h40 G _ hG => hRed n h15 h40 G hG.isReduced
+
+end DucoffeDumitru
+
+end MathProofs.ErdosGyarfas.DiameterFour

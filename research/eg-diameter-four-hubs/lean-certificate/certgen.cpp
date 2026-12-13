@@ -5835,6 +5835,522 @@ static void runUTAdj(const string& outdir) {
   fprintf(stderr, "U-TAdj GRAND TOTAL: %lld nodes\n", totalNodes);
 }
 
+// ---------------------------------------------------------------- U-DD15 (Royle n <= 15, diameter-free)
+static bool hasFarNode(int id) {
+  const Node& nd = pool[id];
+  if (nd.t == FAR) return true;
+  if (nd.t == SPLIT) return hasFarNode(nd.y) || hasFarNode(nd.z);
+  if (nd.t == SAT) return hasFarNode(nd.y);
+  return false;
+}
+
+static void computeCycDeadDD(const State& s, U cycDead[64]) {
+  memset(cycDead, 0, 64 * sizeof(U));
+  for (int u = 0; u < N; u++) {
+    if (s.S & bit(u)) continue;
+    U cand = poss(s, u) & ~s.P[u];
+    for (U z = cand; z;) {
+      int v = take(z);
+      if (v <= u) continue;
+      vector<int> cyc;
+      if (cycleWith(s, u, v, cyc)) { cycDead[u] |= bit(v); cycDead[v] |= bit(u); }
+    }
+  }
+}
+
+static int lazyDegLeafDD(const State& s, int u, U cycDeadU) {
+  U needWrap = (poss(s, u) & ~s.P[u]) & cycDeadU;
+  vector<pair<int, vector<int>>> steps;
+  State cur = s;
+  for (U z = needWrap; z;) {
+    int v = take(z);
+    vector<int> cyc;
+    if (!cycleWith(cur, u, v, cyc)) { fprintf(stderr, "lazyDegLeafDD: no cyc (%d,%d)\n", u, v); exit(1); }
+    steps.push_back({v, cyc});
+    addA(cur, u, v);
+  }
+  int tail = degLeaf(cur, u);
+  for (int k = (int)steps.size() - 1; k >= 0; k--) {
+    int v = steps[k].first;
+    auto& cyc = steps[k].second;
+    int y = mkl(cyc.size() == 4 ? CYC4 : CYC8, 0, cyc);
+    tail = mk(SPLIT, u, v, y, tail);
+  }
+  return tail;
+}
+
+static int tryQuickFailDD(const State& s, int u, int v) {
+  vector<int> cyc;
+  if (cycleWith(s, u, v, cyc)) return mkl(cyc.size() == 4 ? CYC4 : CYC8, 0, cyc);
+  State ty = s; addE(ty, u, v);
+  vector<int> sv;
+  for (int w : {u, v})
+    if (pc(ty.P[w]) == delta[w] && !(ty.S & bit(w))) { ty.S |= bit(w); sv.push_back(w); }
+  int failU = -1, bestWrap = 1000;
+  U failMask = 0;
+  for (int x = 0; x < N; x++) {
+    if (ty.S & bit(x)) continue;
+    int need = delta[x] - pc(ty.P[x]);
+    U c = poss(ty, x) & ~ty.P[x];
+    if (pc(c) < need) { failU = x; failMask = 0; bestWrap = 0; break; }
+    if (pc(c) <= need + 5) {
+      U cd = 0; int live = 0;
+      for (U z = c; z;) {
+        int y = take(z);
+        vector<int> c2;
+        if (cycleWith(ty, x, y, c2)) cd |= bit(y);
+        else live++;
+      }
+      if (live < need && pc(cd) < bestWrap) { failU = x; failMask = cd; bestWrap = pc(cd); }
+    }
+  }
+  if (failU < 0) return -1;
+  int leaf = lazyDegLeafDD(ty, failU, failMask);
+  for (int k = (int)sv.size() - 1; k >= 0; k--) {
+    int w = sv[k]; vector<int> nb; for (U z = ty.P[w]; z;) nb.push_back(take(z));
+    leaf = mkl(SAT, w, nb, leaf);
+  }
+  return leaf;
+}
+
+static int solveLazyDD(State s);
+
+static int forceEdgeLazyDD(const State& s, int u, int v, int noLeaf) {
+  vector<int> cyc; int y;
+  State t = s; addE(t, u, v);
+  if (cycleWith(s, u, v, cyc)) y = mkl(cyc.size() == 4 ? CYC4 : CYC8, 0, cyc);
+  else {
+    vector<int> sv;
+    for (int w : {u, v})
+      if (pc(t.P[w]) == delta[w] && !(t.S & bit(w))) { t.S |= bit(w); sv.push_back(w); }
+    y = solveLazyDD(t);
+    for (int k = (int)sv.size() - 1; k >= 0; k--) {
+      int w = sv[k]; vector<int> nb; for (U z = t.P[w]; z;) nb.push_back(take(z));
+      y = mkl(SAT, w, nb, y);
+    }
+  }
+  return mk(SPLIT, u, v, y, noLeaf);
+}
+
+static int wrapQuickDeadDD(const State& s, const vector<pair<int, int>>& quickDead,
+                           function<int(const State&)> cont) {
+  vector<tuple<State, int, int>> steps;
+  State cur = s;
+  for (auto [a, b] : quickDead) {
+    if ((cur.P[a] & bit(b)) || (cur.A[a] & bit(b)) || (cur.S & bit(a)) || (cur.S & bit(b))) continue;
+    steps.push_back({cur, a, b});
+    addA(cur, a, b);
+  }
+  int tail = cont(cur);
+  for (int k = (int)steps.size() - 1; k >= 0; k--) {
+    auto& [st, a, b] = steps[k];
+    int y = tryQuickFailDD(st, a, b);
+    if (y < 0) { fprintf(stderr, "wrapQuickDeadDD fail\n"); exit(1); }
+    tail = mk(SPLIT, a, b, y, tail);
+  }
+  return tail;
+}
+
+static int solveLazyDD(State s) {
+  U cycDead[64];
+  computeCycDeadDD(s, cycDead);
+  int bestFailU = -1, bestFailW = 1000;
+  int bestForceU = -1, bestForceW = 1000, bestForceV = -1;
+  for (int u = 0; u < N; u++) {
+    if (s.S & bit(u)) continue;
+    int need = delta[u] - pc(s.P[u]);
+    U c = poss(s, u) & ~s.P[u];
+    U d = c & cycDead[u];
+    U live = c & ~d;
+    int kl = pc(live);
+    if (kl < need) {
+      if (pc(d) < bestFailW) { bestFailW = pc(d); bestFailU = u; }
+    } else if (kl == need) {
+      if (pc(d) < bestForceW) {
+        bestForceW = pc(d); bestForceU = u;
+        int bv = -1, bvc = 1000;
+        for (U z = live; z;) {
+          int v = take(z);
+          int vc = pc(poss(s, v) & ~s.P[v] & ~cycDead[v]);
+          if (vc < bvc) { bvc = vc; bv = v; }
+        }
+        bestForceV = bv;
+      }
+    }
+  }
+  if (bestFailU >= 0) return lazyDegLeafDD(s, bestFailU, cycDead[bestFailU]);
+  if (bestForceU >= 0) {
+    State tn = s; addA(tn, bestForceU, bestForceV);
+    return forceEdgeLazyDD(s, bestForceU, bestForceV, lazyDegLeafDD(tn, bestForceU, cycDead[bestForceU]));
+  }
+  U qDead[64] = {};
+  for (int u = 0; u < N; u++) {
+    if (s.S & bit(u)) continue;
+    U live = poss(s, u) & ~s.P[u] & ~cycDead[u];
+    for (U z = live; z;) {
+      int v = take(z);
+      if (v <= u) continue;
+      size_t mark = pool.size();
+      int q = tryQuickFailDD(s, u, v);
+      pool.resize(mark);
+      if (q >= 0) { qDead[u] |= bit(v); qDead[v] |= bit(u); }
+    }
+  }
+  int bestU = -1, bestBr = 1000, bestNeed = -1, bestDead = 1000;
+  for (int u = 0; u < N; u++) {
+    if (s.S & bit(u)) continue;
+    int need = delta[u] - pc(s.P[u]);
+    U c = poss(s, u) & ~s.P[u];
+    U d = c & (cycDead[u] | qDead[u]);
+    U live = c & ~d;
+    int kl = pc(live);
+    if (kl < need) {
+      vector<pair<int, int>> qd; for (U z = d; z;) qd.push_back({u, take(z)});
+      return wrapQuickDeadDD(s, qd, [&](const State& st) { return degLeaf(st, u); });
+    }
+    if (kl == need) {
+      vector<pair<int, int>> qd; for (U z = d; z;) qd.push_back({u, take(z)});
+      int bv = __builtin_ctzll(live);
+      State tn = s; addA(tn, u, bv);
+      int noLeaf = wrapQuickDeadDD(tn, qd, [&](const State& st) { return degLeaf(st, u); });
+      return forceEdgeLazyDD(s, u, bv, noLeaf);
+    }
+    int br = kl - need + 1;
+    int nd = pc(d);
+    if (br < bestBr || (br == bestBr && need > bestNeed) || (br == bestBr && need == bestNeed && nd < bestDead)) {
+      bestBr = br; bestNeed = need; bestDead = nd; bestU = u;
+    }
+  }
+  if (bestU < 0) { openLeaf = true; return 0; }
+  int need = delta[bestU] - pc(s.P[bestU]);
+  U c = poss(s, bestU) & ~s.P[bestU];
+  U d = c & (cycDead[bestU] | qDead[bestU]);
+  vector<pair<int, int>> cands, qd;
+  for (U z = d; z;) qd.push_back({bestU, take(z)});
+  for (U z = c & ~d; z;) cands.push_back({bestU, take(z)});
+  sort(cands.begin(), cands.end(), [&](auto a, auto b) {
+    int va = a.second, vb = b.second;
+    int ca = pc(poss(s, va) & ~s.P[va] & ~(cycDead[va] | qDead[va])) - (delta[va] - pc(s.P[va]));
+    int cb = pc(poss(s, vb) & ~s.P[vb] & ~(cycDead[vb] | qDead[vb])) - (delta[vb] - pc(s.P[vb]));
+    if (ca != cb) return ca < cb;
+    return va < vb;
+  });
+  int kTake = (int)cands.size() - need + 1;
+  cands.resize(kTake);
+  vector<State> states; State cur = s;
+  for (auto [i, j] : cands) { states.push_back(cur); addA(cur, i, j); }
+  int tail = wrapQuickDeadDD(cur, qd, [&](const State& st) { return degLeaf(st, bestU); });
+  for (int k = (int)cands.size() - 1; k >= 0; k--)
+    tail = forceEdgeLazyDD(states[k], cands[k].first, cands[k].second, tail);
+  return tail;
+}
+
+static int solveDDCase(int nVerts, const vector<pair<int, int>>& ex,
+                       const vector<pair<int, int>>& E, const vector<pair<int, int>>& NonE,
+                       int& totalNodesOut) {
+  N = nVerts; FULL = (N == 64) ? ~0ULL : bit(N) - 1;
+  for (int i = 0; i < N; i++) delta[i] = 3;
+  for (auto [u, dg] : ex) delta[u] = dg;
+  State S0{};
+  for (auto [a, b] : E) addE(S0, a, b);
+  for (auto [a, b] : NonE) addA(S0, a, b);
+  pool.clear(); pieces.clear(); holeStates.clear();
+  int rt = -1;
+  vector<int> bc;
+  if (baseCycleU(S0, bc)) {
+    rt = mkl(bc.size() == 4 ? CYC4 : CYC8, 0, bc);
+  } else {
+    State S1 = S0;
+    vector<int> initSat;
+    for (int u = 0; u < N; u++)
+      if (pc(S1.P[u]) == delta[u]) { S1.S |= bit(u); initSat.push_back(u); }
+    openLeaf = false;
+    rt = solveLazyDD(S1);
+    if (openLeaf) { fprintf(stderr, "OPEN leaf in solveDDCase n=%d!\n", nVerts); exit(1); }
+    for (int k = (int)initSat.size() - 1; k >= 0; k--) {
+      int w = initSat[k]; vector<int> nb; for (U z = S1.P[w]; z;) nb.push_back(take(z));
+      rt = mkl(SAT, w, nb, rt);
+    }
+  }
+  totalNodesOut = nodeCount(rt);
+  if (hasFarNode(rt)) { fprintf(stderr, "FAR node in solveDDCase!\n"); exit(1); }
+  if (!replay(rt, S0)) { fprintf(stderr, "DD pre-cut replay failed!\n"); exit(1); }
+  cut(rt, S0);
+  for (auto& p : pieces) holeStates.push_back(p.second);
+  for (size_t k = 0; k < pieces.size(); k++) {
+    if (hasFarNode(pieces[k].first)) { fprintf(stderr, "FAR node in DD piece %zu!\n", k); exit(1); }
+    if (!replay(pieces[k].first, pieces[k].second)) { fprintf(stderr, "DD piece %zu replay failed!\n", k); exit(1); }
+  }
+  if (hasFarNode(rt) || !replay(rt, S0)) { fprintf(stderr, "DD post-cut replay failed!\n"); exit(1); }
+  return rt;
+}
+
+static void emitDDBlock(string& out, const string& tag, int nVerts, const string& exExpr,
+                        const string& initExpr, int rt) {
+  int np = (int)pieces.size();
+  auto rList = [&](int k) {
+    string t = "[";
+    for (int j = 0; j < k; j++) { if (j) t += ", "; t += stateLit(pieces[j].second); }
+    return t + "]";
+  };
+  for (int k = 0; k < np; k++) {
+    string pcStr; emitTerm(pcStr, pieces[k].first);
+    string hr = "refutedNoDiam_nil";
+    for (int j = k - 1; j >= 0; j--) hr = "(refutedNoDiam_cons " + tag + "_p" + to_string(j) + " " + hr + ")";
+    out += "private noncomputable def " + tag + "_c" + to_string(k) + " : Cert :=\n  " + pcStr + "\n\n";
+    out += "private theorem " + tag + "_p" + to_string(k) + " : RefutedNoDiam " + to_string(nVerts) + " " + exExpr +
+           "\n    " + stateLit(pieces[k].second) + " :=\n"
+           "  check_sound_no_diam (R := " + rList(k) + ") " + hr + " " + tag + "_c" + to_string(k) +
+           " _ _ _ (by decide +kernel) (by decide +kernel)\n\n";
+  }
+  string rtStr; emitTerm(rtStr, rt);
+  string hr = "refutedNoDiam_nil";
+  for (int j = np - 1; j >= 0; j--) hr = "(refutedNoDiam_cons " + tag + "_p" + to_string(j) + " " + hr + ")";
+  out += "private noncomputable def " + tag + "_c : Cert :=\n  " + rtStr + "\n\n";
+  out += "theorem " + tag + " : RefutedNoDiam " + to_string(nVerts) + " " + exExpr + " " + initExpr + " :=\n"
+         "  check_sound_no_diam (R := " + rList(np) + ") " + hr + " " + tag + "_c _ _ _ (by decide +kernel) (by decide +kernel)\n\n";
+}
+
+static void runUDD15(const string& outdir) {
+  struct DDCase {
+    int kind; // 0, 1, 2, 3
+    string tag;
+    string specTuple;
+    int n;
+    vector<pair<int, int>> ex, E, NonE;
+    string exExpr, initExpr;
+  };
+  vector<DDCase> all;
+  for (int n = 10; n <= 15; n++) {
+    int maxH = (n == 15) ? 3 : (n / 3 - 1);
+    for (int h = 0; h <= maxH; h++) {
+      if (h == 0) {
+        if (n % 2 == 1) continue;
+        for (int t = 0; t <= 1; t++) {
+          DDCase c; c.kind = 0; c.n = n;
+          c.tag = "h0_" + to_string(n) + "_" + to_string(t);
+          c.specTuple = "(" + to_string(n) + ", " + to_string(t) + ")";
+          c.exExpr = "[]";
+          c.initExpr = "(ddInit " + to_string(n) + " (ddEdgesH0 " + to_string(t) + ") [])";
+          c.E = {{0, 1}, {0, 2}, {0, 3}};
+          if (t == 0) c.E.insert(c.E.end(), {{1, 4}, {1, 5}, {2, 6}, {2, 7}, {3, 8}, {3, 9}});
+          else c.E.insert(c.E.end(), {{1, 2}, {1, 4}, {2, 5}, {3, 6}, {3, 7}});
+          all.push_back(c);
+        }
+      } else if (h == 1) {
+        for (int D = 4; 1 + 2 * D <= n; D++) {
+          if ((3 * (n - 1) + D) % 2 != 0) continue;
+          if (D % 2 == 1 && 2 + 2 * D > n) continue;
+          for (int t = 0; 2 * t <= D; t++) {
+            if (1 + 3 * D - 2 * t > n) continue;
+            DDCase c; c.kind = 1; c.n = n;
+            c.tag = "h1_" + to_string(n) + "_" + to_string(D) + "_" + to_string(t);
+            c.specTuple = "(" + to_string(n) + ", " + to_string(D) + ", " + to_string(t) + ")";
+            c.ex = {{0, D}};
+            c.exExpr = "[(0, " + to_string(D) + ")]";
+            c.initExpr = "(ddInit " + to_string(n) + " (ddEdgesH1 " + to_string(D) + " " + to_string(t) + ") [])";
+            for (int i = 1; i <= D; i++) c.E.push_back({0, i});
+            for (int i = 0; i < t; i++) c.E.push_back({2 * i + 1, 2 * i + 2});
+            int cur = D + 1;
+            for (int i = 1; i <= 2 * t; i++) c.E.push_back({i, cur++});
+            for (int i = 2 * t + 1; i <= D; i++) { c.E.push_back({i, cur++}); c.E.push_back({i, cur++}); }
+            all.push_back(c);
+          }
+        }
+      } else if (h == 2) {
+        for (int D0 = 4; 1 + 2 * D0 <= n; D0++) {
+          if (D0 % 2 == 1 && 2 + 2 * D0 > n) continue;
+          for (int D1 = 4; D1 <= D0; D1++) {
+            if (D1 % 2 == 1 && 2 + 2 * D1 > n) continue;
+            if ((3 * (n - 2) + D0 + D1) % 2 != 0) continue;
+            for (int cc = 0; cc <= 1; cc++) {
+              if (2 + D0 + D1 - cc > n) continue;
+              for (int m2 = 0; m2 <= cc; m2++) {
+                int rem0 = D0 - (cc == 1 ? (m2 ? 2 : 1) : 0);
+                int base0 = 2 + (cc == 1 ? (m2 ? 2 : 1) : 0);
+                for (int t0 = 0; 2 * t0 <= rem0; t0++) {
+                  if (1 + 3 * D0 - 2 * (t0 + m2) > n) continue;
+                  int rem1 = D1 - cc;
+                  int base1 = 2 + D0;
+                  for (int m21 = 0; m21 <= ((cc == 1 && m2 == 0) ? 1 : 0); m21++) {
+                    for (int t1 = 0; 2 * t1 <= rem1 - m21; t1++) {
+                      if (1 + 3 * D1 - 2 * (t1 + m21) > n) continue;
+                      if (D0 == D1) {
+                        if (cc == 0 && t0 < t1) continue;
+                        if (cc == 1 && m21 == 1) continue;
+                        if (cc == 1 && m2 == 0 && m21 == 0 && t0 < t1) continue;
+                      }
+                      DDCase c; c.kind = 2; c.n = n;
+                      c.tag = "h2_" + to_string(n) + "_" + to_string(D0) + "_" + to_string(D1) + "_" +
+                              to_string(cc) + "_" + to_string(m2) + "_" + to_string(t0) + "_" +
+                              to_string(m21) + "_" + to_string(t1);
+                      c.specTuple = "(" + to_string(n) + ", " + to_string(D0) + ", " + to_string(D1) + ", " +
+                                    to_string(cc) + ", " + to_string(m2) + ", " + to_string(t0) + ", " +
+                                    to_string(m21) + ", " + to_string(t1) + ")";
+                      c.ex = {{0, D0}, {1, D1}};
+                      c.exExpr = "[(0, " + to_string(D0) + "), (1, " + to_string(D1) + ")]";
+                      string args = to_string(D0) + " " + to_string(D1) + " " + to_string(cc) + " " +
+                                    to_string(m2) + " " + to_string(t0) + " " + to_string(m21) + " " + to_string(t1);
+                      c.initExpr = "(ddInit " + to_string(n) + " (ddEdgesH2 " + args + ") (ddNonEdgesH2 " + args + "))";
+                      for (int i = 0; i < D0; i++) c.E.push_back({0, 2 + i});
+                      if (cc == 1) c.E.push_back({1, 2});
+                      for (int i = 0; i < rem1; i++) c.E.push_back({1, base1 + i});
+                      set<pair<int, int>> m0edges, m1edges;
+                      if (m2) { c.E.push_back({2, 3}); m0edges.insert({2, 3}); }
+                      for (int k = 0; k < t0; k++) { c.E.push_back({base0 + 2 * k, base0 + 2 * k + 1}); m0edges.insert({base0 + 2 * k, base0 + 2 * k + 1}); }
+                      for (int a = 2; a < 2 + D0; a++) for (int b = a + 1; b < 2 + D0; b++)
+                        if (!m0edges.count({a, b})) c.NonE.push_back({a, b});
+                      int b1start = base1;
+                      if (m21) { c.E.push_back({2, base1}); m1edges.insert({2, base1}); b1start++; }
+                      for (int k = 0; k < t1; k++) { c.E.push_back({b1start + 2 * k, b1start + 2 * k + 1}); m1edges.insert({b1start + 2 * k, b1start + 2 * k + 1}); }
+                      vector<int> n1v; if (cc == 1) n1v.push_back(2);
+                      for (int i = 0; i < rem1; i++) n1v.push_back(base1 + i);
+                      for (size_t i = 0; i < n1v.size(); i++) for (size_t j = i + 1; j < n1v.size(); j++)
+                        if (!m1edges.count({n1v[i], n1v[j]})) c.NonE.push_back({n1v[i], n1v[j]});
+                      all.push_back(c);
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      } else if (h == 3) {
+        for (int eM = 0; eM <= 3; eM++) {
+          vector<pair<int, int>> mE;
+          if (eM >= 1) mE.push_back({0, 1});
+          if (eM >= 2) mE.push_back({0, 2});
+          if (eM >= 3) mE.push_back({1, 2});
+          for (int D0 = 4; 1 + 2 * D0 <= n; D0++) {
+            if (D0 % 2 == 1 && 2 + 2 * D0 > n) continue;
+            for (int D1 = 4; 1 + 2 * D1 <= n; D1++) {
+              if (D1 % 2 == 1 && 2 + 2 * D1 > n) continue;
+              for (int D2 = 4; 1 + 2 * D2 <= n; D2++) {
+                if (D2 % 2 == 1 && 2 + 2 * D2 > n) continue;
+                if (D0 + D1 + D2 > n - 3 + eM) continue;
+                if ((3 * (n - 3) + D0 + D1 + D2) % 2 != 0) continue;
+                if (eM == 0 && !(D0 >= D1 && D1 >= D2)) continue;
+                if (eM == 1 && !(D0 >= D1)) continue;
+                if (eM == 2 && !(D1 >= D2)) continue;
+                if (eM == 3 && !(D0 >= D1 && D1 >= D2)) continue;
+                DDCase c; c.kind = 3; c.n = n;
+                c.tag = "h3_" + to_string(n) + "_" + to_string(eM) + "_" + to_string(D0) + "_" +
+                        to_string(D1) + "_" + to_string(D2);
+                c.specTuple = "(" + to_string(n) + ", " + to_string(eM) + ", " + to_string(D0) + ", " +
+                              to_string(D1) + ", " + to_string(D2) + ")";
+                c.ex = {{0, D0}, {1, D1}, {2, D2}};
+                c.exExpr = "[(0, " + to_string(D0) + "), (1, " + to_string(D1) + "), (2, " + to_string(D2) + ")]";
+                c.initExpr = "(ddInit " + to_string(n) + " (ddEdgesH3 " + to_string(eM) + " " +
+                             to_string(D0) + " " + to_string(D1) + " " + to_string(D2) + ") [])";
+                int D[3] = {D0, D1, D2};
+                int cur = 3, dcur[3] = {};
+                for (auto [a, b] : mE) {
+                  int v = cur++; c.E.push_back({a, v}); c.E.push_back({b, v});
+                  dcur[a]++; dcur[b]++;
+                }
+                for (int a = 0; a < 3; a++)
+                  for (int k = dcur[a]; k < D[a]; k++) c.E.push_back({a, cur++});
+                all.push_back(c);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  int fileNo = 0;
+  long long grandNodes = 0;
+  int curFileNodes = 0;
+  string curBody;
+  auto flushFile = [&]() {
+    if (curBody.empty()) return;
+    char fn[512], mod[64];
+    snprintf(mod, sizeof mod, "Certs%02d", fileNo);
+    snprintf(fn, sizeof fn, "%s/%s.lean", outdir.c_str(), mod);
+    string out =
+      "import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Royle15.Defs\n\n"
+      "/-!\n# Diameter-free refutation certificates for Royle `n ≤ 15`, shard " + string(mod) + "\n\n"
+      "Generated by `research/eg-diameter-four-hubs/lean-certificate/certgen.cpp` (`U-DD15`);\n"
+      "do not edit by hand. Every certificate is `.far`-free and kernel-checked via `check_sound_no_diam`.\n-/\n\n"
+      "namespace MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Royle15\n\n"
+      "open MathProofs.ErdosGyarfas.DiameterFour.Completion\n"
+      "open MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru\n\n";
+    out += curBody;
+    out += "end MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Royle15\n";
+    writeFile(fn, out);
+    fprintf(stderr, "U-DD15 %s: %d nodes\n", mod, curFileNodes);
+    curBody.clear(); curFileNodes = 0; fileNo++;
+  };
+
+  vector<pair<string, string>> lists[4]; // (specTuple, tag)
+  for (auto& c : all) {
+    int nc = 0;
+    int rt = solveDDCase(c.n, c.ex, c.E, c.NonE, nc);
+    if (curFileNodes > 0 && curFileNodes + nc > 55000) flushFile();
+    emitDDBlock(curBody, c.tag, c.n, c.exExpr, c.initExpr, rt);
+    curFileNodes += nc;
+    grandNodes += nc;
+    lists[c.kind].push_back({c.specTuple, c.tag});
+    if (curFileNodes >= 45000) flushFile();
+  }
+  flushFile();
+
+  // Emit All.lean assembly module
+  string out;
+  for (int k = 0; k < fileNo; k++) {
+    char buf[128];
+    snprintf(buf, sizeof buf, "import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Royle15.Certs%02d\n", k);
+    out += buf;
+  }
+  out += "\n/-!\n# Assembly of all diameter-free refutation certificates for Royle `n ≤ 15`\n\n"
+         "Generated by `research/eg-diameter-four-hubs/lean-certificate/certgen.cpp` (`U-DD15`);\n"
+         "do not edit by hand.\n-/\n\n"
+         "namespace MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Royle15\n\n"
+         "open MathProofs.ErdosGyarfas.DiameterFour.Completion\n"
+         "open MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru\n\n";
+
+  auto emitDispatch = [&](int kind, const string& listName, const string& typeStr,
+                          const string& thmName, const string& binders, const string& tupExpr,
+                          const string& goalExpr, const string& rflPat) {
+    out += "def " + listName + " : List (" + typeStr + ") := [\n";
+    for (size_t i = 0; i < lists[kind].size(); i++)
+      out += "  " + lists[kind][i].first + (i + 1 < lists[kind].size() ? ",\n" : "]\n\n");
+    out += "theorem " + thmName + " " + binders + " (h : " + tupExpr + " ∈ " + listName + ") :\n"
+           "    " + goalExpr + " := by\n"
+           "  simp only [" + listName + ", List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h\n"
+           "  rcases h with ";
+    for (size_t i = 0; i < lists[kind].size(); i++) {
+      if (i) out += " | ";
+      out += rflPat;
+    }
+    out += "\n  exacts [";
+    for (size_t i = 0; i < lists[kind].size(); i++) {
+      if (i) out += (i % 4 == 0 ? ",\n    " : ", ");
+      out += lists[kind][i].second;
+    }
+    out += "]\n\n";
+  };
+
+  emitDispatch(0, "specsH0", "ℕ × ℕ", "refuted_h0", "(n t : ℕ)", "(n, t)",
+               "RefutedNoDiam n [] (ddInit n (ddEdgesH0 t) [])", "⟨rfl, rfl⟩");
+  emitDispatch(1, "specsH1", "ℕ × ℕ × ℕ", "refuted_h1", "(n D t : ℕ)", "(n, D, t)",
+               "RefutedNoDiam n [(0, D)] (ddInit n (ddEdgesH1 D t) [])", "⟨rfl, rfl, rfl⟩");
+  emitDispatch(2, "specsH2", "ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ", "refuted_h2",
+               "(n D0 D1 c m2 t0 m21 t1 : ℕ)", "(n, D0, D1, c, m2, t0, m21, t1)",
+               "RefutedNoDiam n [(0, D0), (1, D1)] (ddInit n (ddEdgesH2 D0 D1 c m2 t0 m21 t1) (ddNonEdgesH2 D0 D1 c m2 t0 m21 t1))",
+               "⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩");
+  emitDispatch(3, "specsH3", "ℕ × ℕ × ℕ × ℕ × ℕ", "refuted_h3", "(n eM D0 D1 D2 : ℕ)",
+               "(n, eM, D0, D1, D2)",
+               "RefutedNoDiam n [(0, D0), (1, D1), (2, D2)] (ddInit n (ddEdgesH3 eM D0 D1 D2) [])",
+               "⟨rfl, rfl, rfl, rfl, rfl⟩");
+
+  out += "end MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Royle15\n";
+  writeFile(outdir + "/All.lean", out);
+  fprintf(stderr, "U-DD15 GRAND TOTAL: %zu cases (%zu h0, %zu h1, %zu h2, %zu h3), %lld nodes, %d files\n",
+          all.size(), lists[0].size(), lists[1].size(), lists[2].size(), lists[3].size(), grandNodes, fileNo);
+}
+
 int main(int argc, char** argv) {
   if (argc < 3) { fprintf(stderr, "usage: certgen CHART OUTDIR [ROWS_PER_FILE] [PIECE_LIMIT] [VARIANTS]\n"); return 2; }
   string chartName = argv[1], outdir = argv[2];
@@ -5845,6 +6361,7 @@ int main(int argc, char** argv) {
   if (chartName == "U-M43") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUM43(outdir); return 0; }
   if (chartName == "U-M41") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUM41(outdir); return 0; }
   if (chartName == "U-TAdj") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUTAdj(outdir); return 0; }
+  if (chartName == "U-DD15") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUDD15(outdir); return 0; }
   int rowsPerFile = argc > 3 ? atoi(argv[3]) : 16;
   limit = argc > 4 ? atoi(argv[4]) : 4000;
   variants = argc > 5 ? atoi(argv[5]) : 16;
