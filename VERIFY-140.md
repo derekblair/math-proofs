@@ -4530,3 +4530,54 @@ wrapping normalized, follows.
 'allThreeTheorems_of_sms26' depends on axioms: [propext, Classical.choice, Quot.sound]
 'allThreeTheorems_of_tableOne' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
+
+## XI.7 Independent replay on one core
+
+The local verification driver `Replay.lean` (SHA-256
+`6c779a905addd6ba188e2dc406cb35cde86c00235084a9bb4da195c2f08c86d3`)
+imported `LeanChecker` and called its `replayFromImports` sequentially
+on exact module names, as in Appendix D. The first list excluded the three
+parent modules that the final build replaced. The second list contained
+those parents and all new modules. The first pass started as completed
+modules became available in the fresh tree. A module was eligible only
+after Lake wrote its trace. The second pass ran after the first finished.
+Both used CPU 0.
+
+```sh
+# In the fresh lean/ directory, once for each of group1 and group2
+export CHECK_LIST="$T/$group"
+/usr/bin/time -v taskset -c 0 lake -f lakefile.strict.lean env lean -j1 "$T/Replay.lean"
+# Compare the exact multisets of names
+LC_ALL=C sort "$T/group1.ok" "$T/group2.ok" | diff -u "$T/all.txt" -
+awk '/^Checked /{print $2}' "$T/audit.log" | LC_ALL=C sort | diff -u "$T/all.txt" -
+```
+
+| Pass | LeanChecker output | Wall time | Peak RSS (KiB) | Exit |
+|---|---|---:|---:|---:|
+| Identical modules | `Replayed 861 of 861 modules` | 1h 45m 36s | 5,055,360 | 0 |
+| Added or rebuilt modules | `Replayed 585 of 585 modules` | 35m 31.35s | 3,525,748 | 0 |
+| Combined replay list against the source list | 1,446/1,446, no differences | | | 0 |
+| Axiom audit list against the source list | 1,446/1,446, no differences | | | 0 |
+
+The negative control `taskset -c 0 lake -f lakefile.strict.lean env lean -j1 "$T/negative.lean"`
+exited 1 as expected. `replayFromImports` rejected the missing object file for
+`MathProofs.ErdosGyarfas.DiameterFour.DoesNotExist`.
+
+## XI.8 Integration and CI
+
+The later `master` update `1e49bb4800d2efe1569c6ae631a5e3ba70af9b4e`
+was integrated into the feature branch at `415b80606d2ccac89bec7bfbfa900feb1fc1f450`.
+The designated-antichain and diameter-four entries and imports are both present.
+`git diff --exit-code 852e51ff7 415b80606` on the scoped Lean tree and umbrella,
+toolchain, Lake configuration, dependency manifest, paper source and PDF exited 0.
+The re-export matched 2,438/2,438 blobs. The same strict Lake target completed
+successfully (2,724 jobs, exit 0, 3.54s with the unchanged proof artifacts).
+
+Section XI.1 records all three successful CI runs for the paper update. At
+22:11 UTC on 2026-12-13, the [feature push](https://github.com/derekblair/math-proofs/actions/runs/49157396540)
+for the final proof tree `852e51ff7` was running. The
+[PR run](https://github.com/derekblair/math-proofs/actions/runs/49157401956)
+and [WIP push](https://github.com/derekblair/math-proofs/actions/runs/49157396511)
+were queued. The build, axiom and replay results above are local results for
+the complete scoped tree. The three headline claims remain conditional on
+the orders in the first table of Part XI.
