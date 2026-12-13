@@ -72,3 +72,6 @@ import MathProofs.FiveCycleRamsey.Main
 import MathProofs.Erdos940.Main
 -- C19 40-anchor wide strip repair exact optimum (local 200, total 235)
 import MathProofs.C19StripRepair.Main
+-- Uniquely restricted matching on bounded treewidth (PR #145): weighted/cardinality DP,
+-- exact signed counting DP, and bipartite DFVS-to-URM treewidth-preserving reduction
+import MathProofs.URMTreewidth
