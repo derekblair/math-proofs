@@ -10,7 +10,7 @@ Euclidean volumes and mixed volumes on any `m`-dimensional linear subspace `W �
 * `OrthonormalFrame W`: an orthonormal basis `vec : Fin m → (Fin n → ℝ)` of `W` with respect to
   `dotProduct`, giving coordinate projection `coord : (Fin n → ℝ) →ₗ[ℝ] (Fin m → ℝ)` and isometric
   embedding `embed : (Fin m → ℝ) →ₗ[ℝ] (Fin n → ℝ)`.
-* `exists_orthonormalFrame`: every `m`-dimensional subspace `W ≤ (Fin n → ℝ)` admits an
+* `exists_orthonormalFrame`: every `m`-dimensional subspace `W ≤ (Fin n → ℝ)` has an
   orthonormal frame (by Gram–Schmidt induction on `m`).
 * `OrthonormalFrame.changeEquiv`: two orthonormal frames of `W` differ by an orthogonal linear
   equivalence of `Fin m → ℝ` of determinant `±1` (`abs_det_changeEquiv`), so the volumes and

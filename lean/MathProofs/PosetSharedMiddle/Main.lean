@@ -19,6 +19,13 @@ import MathProofs.PosetSharedMiddle.ACPP.MixedVolume
 import MathProofs.PosetSharedMiddle.ACPP.MixedVolumeRecursion
 import MathProofs.PosetSharedMiddle.ACPP.Ridges
 import MathProofs.PosetSharedMiddle.ACPP.Hyperbolic
+import MathProofs.PosetSharedMiddle.ACPP.MultiMixedVolume
+import MathProofs.PosetSharedMiddle.ACPP.SubspaceMixedVolume
+import MathProofs.PosetSharedMiddle.ACPP.FacetSystem
+import MathProofs.PosetSharedMiddle.ACPP.FacetRecursion
+import MathProofs.PosetSharedMiddle.ACPP.SimplePolytope
+import MathProofs.PosetSharedMiddle.ACPP.MixedVolumeMatrix
+import MathProofs.PosetSharedMiddle.ACPP.SimpleApproximation
 
 /-!
 # PR #318: what Lean proves
@@ -137,36 +144,45 @@ The statements are in `Statement.lean`.
   class of geometric instances; the centered hypothesis implies it
   (`AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume`).
 
-`Headline` itself is not proved here. What remains is classical convex geometry that the proof
-of the Kahn–Saks inequality uses and that Mathlib does not have: the centered lower half of the
-inner-index Alexandrov–Fenchel inequality for the mixed volumes of two strongly isomorphic
-polytopes, now for polytopes of volume one (`AlexandrovFenchelMixedVolumeInnerLowerUnitVolume`,
-`ACPP/MixedVolume.lean`, [CP22, Thm 6.2]). The earlier centered, lower-half and full inner
-hypotheses remain sufficient. By [SvH19, §1], the derivation from the Brunn–Minkowski inequality
-"only yields special cases" of the Alexandrov–Fenchel inequality in higher dimension.
-
-`ACPP/Hyperbolic.lean` proves the algebraic engine of the proof of the inequality in [CP22, §3,
-§6.4–6.5], which is not yet applied to mixed volumes: hyperbolic matrices, with the three
-equivalent conditions of [CP22, Lem 3.5] and [SvH19, Lem 2.9]
-(`isHyperbolic_iff_complement`, `isHyperbolic_iff_eigenvectors_parallel`); the induction step of
-the local–global principle [CP22, Thm 3.4] for a vertex whose out-neighbors are sinks
-(`isHyperbolic_of_inh_pull_irreducible`); and the two facts that [CP22] takes from the
-Perron–Frobenius theorem (`eigenvalue_le_one_of_irreducible`,
-`eq_smul_of_eigenvalue_one`). Feeding it needs the mixed volume matrices of [CP22, §6.3], their
-inheritance and pullback properties and the irreducibility of the facet graph, none of which is
-formalized. No theorem of that module is used on the route to `Headline`.
+* `headline`: **unconditional proof of `Headline`**, discharging
+  `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` via the combinatorial-atlas proof of
+  [CP22, §§3, 6] and simple-refinement smoothing:
+  - `ACPP/MultiMixedVolume.lean`: Minkowski's theorem for `n` polytopes
+    (`minkowski_volume_finsetSum_smul`), multilinear symmetric mixed volumes
+    `multiMixedVolume`, and exact agreement with two-polytope `mixedVolume`
+    (`multiMixedVolume_eq_mixedVolume`).
+  - `ACPP/SubspaceMixedVolume.lean`: orthonormal frames of linear subspaces (`OrthonormalFrame`),
+    frame-independent subspace volumes (`subspaceVolume`) and subspace mixed volumes
+    (`subspaceMixedVolume`), and unit-normal pyramid volumes (`subspaceVolume_pyramid_unit`).
+  - `ACPP/FacetSystem.lean`: full polytopes in a subspace (`IsFullPolytopeIn`), relative interior
+    (`MemRelInt`), canonical unit facet normals (`facetNormals`), [CP22, Lemma 6.7]
+    (`subspaceVolume_eq_sum_facets`), and the H-representation (`mem_iff_forall_facetNormals`).
+  - `ACPP/FacetRecursion.lean`: dihedral angles and ridge normals, [CP22, Lemma 6.6]
+    (`support_normalFace_ridgeNormal`), ridge–facet bijection
+    (`facetNormals_facet_eq_image_ridgeNormal`), [CP22, Lemma 6.8] for `m` distinct polytopes
+    (`subspaceMixedVolume_eq_sum_facets`, `subspaceMixedVolume_eq_sum_ridges`), [CP22, Lemma 6.3]
+    (`subspaceMixedVolume_pos_of_stronglyIsomorphicIn`), and facet-graph connectivity
+    (`facetGraph_connected`, for [CP22, Lemma 6.12]).
+  - `ACPP/SimplePolytope.lean`: simple polytopes in a subspace (`IsSimpleIn`), face inheritance
+    [CP22, Lemma 6.5] (`IsSimpleIn.facet`), and the open support-vector perturbation theorem
+    [CP22, Lemma 6.4] (`exists_stronglyIsomorphicIn_support_add`).
+  - `ACPP/Hyperbolic.lean` and `ACPP/MixedVolumeMatrix.lean`: hyperbolic matrices and the
+    local–global principle [CP22, Thm 3.4] (`isHyperbolic_of_inh_pull_irreducible`) with the
+    two Perron–Frobenius ingredients (`eigenvalue_le_one_of_irreducible`,
+    `eq_smul_of_eigenvalue_one`); the mixed volume matrix [CP22, §6.3] (`mixedVolumeMatrix`),
+    [CP22, Lemmas 6.9–6.14 and 6.17], [CP22, Thm 6.15] (`isHyperbolic_mixedVolumeMatrix`),
+    and the Alexandrov–Fenchel inequality for simple strongly isomorphic polytopes
+    (`alexandrovFenchel_simple`, `mixedVolume_mul_le_sq_of_simple`).
+  - `ACPP/SimpleApproximation.lean`: facet-span duality (`span_faceFacets_eq_orth`), generic
+    H-representation simple refinement (`exists_simple_refinement`), simultaneous Minkowski
+    smoothing `K + t • S`, `L + t • S` with right-continuity as `t → 0⁺`
+    (`tendsto_mixedVolume_add_smul`), the Alexandrov–Fenchel inequality for general centered
+    strongly isomorphic polytopes (`mixedVolume_mul_le_sq_of_stronglyIsomorphic_centered`), and
+    `alexandrovFenchelMixedVolumeInnerLowerUnitVolume`.
 
 `ACPP/Support.lean`, `ACPP/Faces.lean`, `ACPP/MixedVolumeRecursion.lean` and `ACPP/Ridges.lean`
-prove the part of [CP22, §6.2] that precedes the mixed volume matrix, likewise not applied to
-the inequality: the support function; the faces of strongly isomorphic polytopes ([CP22,
-Lemma 6.5]), their projections and the existence of facets; for two polytopes, the mixed volumes
-through those of the facets ([CP22, Lemma 6.8], `mixedVolume_eq_sum_binomLift`) and their
-positivity ([CP22, Lemma 6.3], `mixedVolume_pos_of_stronglyIsomorphic`); the support of a facet
-toward a ridge ([CP22, Lemma 6.6]) and the two facets of a ridge (`exists_second_facet`,
-`normalFace_eq_or_eq_of_subset_ridge`), which identify the ridges with the facets of the facets;
-and the invariance of mixed volumes under a change of the linear identification of a subspace
-(`mixedVolume_image`, `mixedVolume_comp_smul_volume`). No theorem of these modules is used on
-the route to `Headline` either.
+establish the underlying support-function, face, projection, and ridge infrastructure used by
+the modules above.
 
 `Balance.lean` checks that the definitions behave as intended: `P[x ≺ y] + P[y ≺ x] = 1`,
 `0 < δ(P) ≤ 1/2` for a non-chain, and `headline_bound_lt_half` shows that the claimed
@@ -306,6 +322,66 @@ theorem headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume
     (hAF : AlexandrovFenchelMixedVolumeInnerLowerUnitVolume) : Headline :=
   headline_of_alexandrovFenchelMixedVolumeInnerLowerCentered
     (alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume hAF)
+
+/-- **Unconditional Alexandrov–Fenchel inequality** for two strongly isomorphic polytopes with
+nonempty interior ([CP22, Thm 6.2]). -/
+theorem alexandrovFenchelMixedVolumeInnerLowerCentered :
+    AlexandrovFenchelMixedVolumeInnerLowerCentered :=
+  alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume
+    alexandrovFenchelMixedVolumeInnerLowerUnitVolume
+
+/-- Unconditional lower-half inner-index Alexandrov–Fenchel inequality for strongly isomorphic
+polytopes. -/
+theorem alexandrovFenchelMixedVolumeInnerLower : AlexandrovFenchelMixedVolumeInnerLower :=
+  alexandrovFenchelMixedVolumeInnerLower_of_centered
+    alexandrovFenchelMixedVolumeInnerLowerCentered
+
+/-- Unconditional inner-index Alexandrov–Fenchel inequality for strongly isomorphic polytopes. -/
+theorem alexandrovFenchelMixedVolumeInner : AlexandrovFenchelMixedVolumeInner :=
+  alexandrovFenchelMixedVolumeInner_of_lower alexandrovFenchelMixedVolumeInnerLower
+
+/-- Unconditional inner-index Alexandrov–Fenchel inequality in polynomial-coefficient form. -/
+theorem alexandrovFenchelStronglyIsomorphicInner : AlexandrovFenchelStronglyIsomorphicInner :=
+  alexandrovFenchelStronglyIsomorphicInner_iff.mpr alexandrovFenchelMixedVolumeInner
+
+/-- Unconditional Alexandrov–Fenchel inequality for two strongly isomorphic polytopes with
+nonempty interior (`AlexandrovFenchelStronglyIsomorphic`). -/
+theorem alexandrovFenchelStronglyIsomorphic : AlexandrovFenchelStronglyIsomorphic :=
+  alexandrovFenchelStronglyIsomorphic_of_inner alexandrovFenchelStronglyIsomorphicInner
+
+/-- **Unconditional Kahn–Saks log-concavity inequality** ([KS84]; [FT93, Thm 2.4]). -/
+theorem ksLogConcave : KSLogConcave :=
+  ksLogConcave_of_alexandrovFenchelStronglyIsomorphic alexandrovFenchelStronglyIsomorphic
+
+/-- **Unconditional Kahn–Linial bound** (ACPP v2, Lemma 2.1; [KL91]). -/
+theorem kahnLinial : KahnLinial :=
+  kahnLinial_of_logConcave ksLogConcave
+
+/-- **Unconditional Kahn–Saks packing lemma** ([KS84]; [BFT95, Lems 2.1–2.2]; ACPP v2, (A.5)). -/
+theorem ksPacking : KSPacking :=
+  ksPacking_of_logConcave ksLogConcave
+
+/-- **Unconditional Case B theorem** ([BFT95, Thm 4.2]). -/
+theorem bftCaseB : BFTCaseB :=
+  bftCaseB_of_logConcave ksLogConcave
+
+/-- **Unconditional ACPP v2, Lemma 2.3** (Case C). -/
+theorem acppLemma23 : ACPPLemma23 :=
+  acppLemma23_of_packing kahnLinial ksPacking
+
+/-- **Unconditional `CitedInputs`** (Kahn–Linial, BFT Cases A–B, BFT Case D inequalities). -/
+theorem citedInputs : CitedInputs :=
+  citedInputs_of_bft kahnLinial bftCaseB bftCrossProduct
+
+/-- **Unconditional parametric theorem of ACPP v2, §§2–4** (`ACPPParametric`). -/
+theorem acppParametric : ACPPParametric :=
+  acppParametric_of_cited citedInputs acppLemma23
+
+/-- **Unconditional headline of PR #318**: for every `D ≥ 4` and every finite non-chain poset
+of range at most `D`, `δ(P) > (5 - √5)/10 + 1/(12 F(D))`. -/
+theorem headline : Headline :=
+  headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume
+    alexandrovFenchelMixedVolumeInnerLowerUnitVolume
 
 /-- The bound claimed by the headline is below the universal upper bound `δ(P) ≤ 1/2`
 (`balance_le_half`). -/

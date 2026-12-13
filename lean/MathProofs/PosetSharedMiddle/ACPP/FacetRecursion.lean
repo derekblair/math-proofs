@@ -1091,7 +1091,7 @@ end FacetFormula
 
 section FacetConnectivity
 
-/-- Every proper submodule of `ℝᵐ` admits a nonzero orthogonal vector. -/
+/-- Every proper submodule of `ℝᵐ` has a nonzero orthogonal vector. -/
 private theorem exists_orth_ne_zero_of_finrank_lt {m : ℕ} {S : Submodule ℝ (Fin m → ℝ)}
     (hS : Module.finrank ℝ S < m) :
     ∃ z : Fin m → ℝ, z ≠ 0 ∧ ∀ x ∈ S, z ⬝ᵥ x = 0 := by
@@ -1251,7 +1251,7 @@ private theorem exists_mem_facet_not_mem_subspaces {m : ℕ} {K : Set (Fin m →
     hF0_sub ⟨x, hxF, -x₀, rfl, rfl⟩
   have hxeq : x₀ + f.embed y = x := by
     rw [← hwy, f.embed_coord hxmem]
-    abel
+    ext i; simp
   refine ⟨x, hxF, fun S hS hxS => ?_⟩
   have h1 : y ∈ G S := Set.mem_iInter₂.mp hyG S hS
   rw [show G S = {y | z S ⬝ᵥ (x₀ + f.embed y) ≠ 0} from rfl, Set.mem_ofPred_eq, hxeq] at h1
@@ -1428,7 +1428,7 @@ private theorem facetGraph_connected_top {m : ℕ} {K : Set (Fin m → ℝ)}
       exact hpAvoid _ (Finset.mem_image_of_mem _ hB) hmem'
     · apply hqAvoid (Submodule.span ℝ (insert p (B : Set (Fin m → ℝ))))
         (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hB))
-      have h1 : t • q = ((1 - t) • p + t • q) - (1 - t) • p := by abel
+      have h1 : t • q = ((1 - t) • p + t • q) - (1 - t) • p := (add_sub_cancel_left _ _).symm
       have h2 : t • q ∈ Submodule.span ℝ (insert p (B : Set (Fin m → ℝ))) := by
         rw [h1]
         exact Submodule.sub_mem _
@@ -1566,7 +1566,7 @@ private theorem facetGraph_connected_top {m : ℕ} {K : Set (Fin m → ℝ)}
         have hxE : x ∈ E := by
           rw [hEconv]
           exact subset_convexHull ℝ _ (hBcoe ▸ hxB)
-        have hdecomp : x = γ t + (x - γ t) := by abel
+        have hdecomp : x = γ t + (x - γ t) := (add_sub_cancel _ _).symm
         rw [hdecomp]
         exact Submodule.add_mem _
           (Submodule.mem_sup_left (Submodule.subset_span (Set.mem_singleton _)))
@@ -1658,7 +1658,7 @@ theorem facetGraph_connected {n m : ℕ} {W : Submodule ℝ (Fin n → ℝ)} {P 
   obtain ⟨p, hpP, hpint⟩ := exists_memRelInt hP
   set Q : Set (Fin n → ℝ) := P + {-p} with hQ_def
   have hQ : IsFullPolytopeIn W m Q := hP.add_singleton (-p)
-  have h0Q : (0 : Fin n → ℝ) ∈ Q := ⟨p, hpP, -p, rfl, by abel⟩
+  have h0Q : (0 : Fin n → ℝ) ∈ Q := ⟨p, hpP, -p, rfl, add_neg_cancel p⟩
   have h0Qint : MemRelInt W hQ.2.2 Q 0 := by
     simpa [hQ_def] using memRelInt_add_singleton hP.2.2 hpint
   obtain ⟨f⟩ := exists_orthonormalFrame W hQ.2.2
