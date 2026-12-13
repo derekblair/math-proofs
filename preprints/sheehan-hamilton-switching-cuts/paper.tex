@@ -1,0 +1,626 @@
+\documentclass[11pt]{article}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{\renewcommand{\labelitemi}{$\bullet$}}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\IfFileExists{booktabs.sty}{\usepackage{booktabs}}{%
+  \newcommand{\toprule}{\noalign{\vskip 2pt}\noalign{\hrule height 0.08em}\noalign{\vskip 3pt}}%
+  \newcommand{\midrule}{\noalign{\vskip 2pt}\noalign{\hrule height 0.05em}\noalign{\vskip 3pt}}%
+  \newcommand{\bottomrule}{\noalign{\vskip 2pt}\noalign{\hrule height 0.08em}\noalign{\vskip 2pt}}%
+}
+\usepackage{array}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\IfFileExists{etoolbox.sty}{%
+  \usepackage[hidelinks]{hyperref}
+  \hypersetup{pdftitle={Hamilton-Cycle Switching, Small-Cut Parity, and Weak-Domination Obstructions Around Sheehan's Conjecture: A Machine-Checked Lean 4 Formalization}}
+}{%
+  \pdfinfo{/Title (Hamilton-Cycle Switching, Small-Cut Parity, and Weak-Domination Obstructions Around Sheehan's Conjecture: A Machine-Checked Lean 4 Formalization)}%
+}
+\setlength{\emergencystretch}{5em}
+\tolerance=1000
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\makeatletter
+\def\lean@us{\_}
+\def\lean@dot{.}
+\DeclareRobustCommand{\lean}[1]{%
+  \begingroup\upshape\ttfamily\footnotesize
+  \@tfor\lean@c:=#1\do{%
+    \ifx\lean@c\lean@us\char95\allowbreak\else
+    \ifx\lean@c\lean@dot.\allowbreak\else
+    \lean@c\fi\fi}%
+  \endgroup}
+\makeatother
+\def\UrlBreaks{\do\/\do\-\do\.\do\_}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+
+\title{Hamilton-Cycle Switching, Small-Cut Parity, and\\
+Weak-Domination Obstructions Around Sheehan's Conjecture:\\
+A Machine-Checked Lean~4 Formalization}
+\author{}
+\date{Draft, 13 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a modular Lean~4 formalization (Lean~4.35.0 with Mathlib
+\texttt{56a005855}, 9~submodules plus umbrella under
+\path{lean/MathProofs/Sheehan/}, 14{,}756~lines, together with 2~preserved
+finite certificate modules totaling 116~lines; 12~scoped files, 14{,}872~lines,
+all 2{,}243 declarations checked for standard axioms \lean{propext},
+\lean{Classical.choice}, and \lean{Quot.sound} only, zero \texttt{sorry},
+zero \texttt{native\_decide}) of the major graph-theoretic theorems developed in
+pull request~\#149 of the \texttt{math-proofs} repository around Sheehan's
+conjecture for $4$-regular graphs:
+(1)~Berman's Theorem~5 (\lean{Sheehan.Multigraph.berman\_even\_spanningTree\_decomps})
+and all four of Thomason's 1978 $4$-regular loopless multigraph
+Hamilton-decomposition parity laws
+(\lean{Sheehan.thomason\_fourRegular\_parity\_headline});
+(2)~the unconditional six-cut two-cycle dichotomy
+(\lean{Sheehan.sixCut\_twoCycle\_headline}): if a finite simple $4$-regular
+graph has a Hamilton cycle~$R$ whose complement consists of two cycles joined by
+six cut edges (allowing coincident cut ports), then either there is another
+all-six Hamilton cycle or at least nine distinct $2$-element subsets of the cut
+occur as the exact cut-edge set of a Hamilton cycle;
+(3)~four unconditional marked-edge four-cut switching theorems on arbitrary
+arm orders allowing coincident ports
+(\lean{Sheehan.fourCut\_unconditional\_headline},
+\lean{Sheehan.FourCut.fourCut\_aligned\_two\_one\_second\_hamilton},
+\lean{Sheehan.FourCut.fourCut\_repeated\_ports\_two\_one\_second\_hamilton});
+(4)~the size-free eight-cut alternating-rectangle switching criteria, the exact
+disjoint-pool ear-lemma characterization
+(\lean{Sheehan.eightCut\_rectangles\_pool\_headline}), and an explicit unbounded
+odd-length shore family of order $2k+15$
+(\lean{Sheehan.EightCutRectangles.oddShore\_realization\_second\_hamilton});
+(5)~the unconditional eight-cut graph-to-parity reduction
+(\lean{Sheehan.EightCutParity.eightCut\_to\_parity\_model}) together with the
+conditional eight-cut support bridge
+(\lean{Sheehan.EightCutParity.eightCut\_support\_second\_hamilton\_of\_unsat})
+modulo \lean{IsEmpty} \lean{Sheehan.EightCutParity.EightCutParityModel}; and
+(6)~an unconditional exponential family of $40k$-vertex simple $4$-regular
+graphs, each possessing $7^k$ distinct Hamilton cycles that all defeat
+Thomassen's weak blue-domination criterion
+(\lean{Sheehan.weakDomination\_exponential\_headline}).
+This manuscript claims strictly what is kernel-checked in Lean~4; the overall
+PR verification verdict is \texttt{PARTIAL} because the external
+737{,}806-step CaDiCaL LRAT refutation of
+\lean{Sheehan.EightCutParity.EightCutParityModel}, the 4{,}521{,}361-orbit
+short-side census for shore length $n\le 12$, and secondary exploratory notes
+in the preserved dossier remain outside the Lean kernel. Sheehan's conjecture
+itself remains open.
+\end{abstract}
+
+\section{Introduction and verification scope}\label{sec:intro}
+
+Sheehan's conjecture~\cite{She75} asserts that every finite simple $4$-regular
+graph containing a Hamilton cycle contains at least two distinct Hamilton
+cycles. While Thomason~\cite{Tho78} proved that every $4$-regular multigraph
+whose edges decompose into two edge-disjoint Hamilton cycles admits a second
+Hamilton decomposition (and hence a second Hamilton cycle), the general case
+in which the complementary $2$-factor of a given Hamilton cycle~$R$ splits into
+two or more cycles remains open.
+
+Pull request~\#149 of the \texttt{math-proofs} repository
+(\path{research/reports/2026-11-29-sheehan-three-cut/}) collects an extensive
+body of work on Hamilton-cycle switching across small cuts ($4$-, \mbox{$6$-,} and
+$8$-edge cuts), alternating-rectangle switches, parity reductions, and
+obstructions to domination and fixed-matching proof strategies. In the original
+pull request, the repository \texttt{lean/} package contained only two small
+finite-certificate modules totaling 116~lines:
+\path{SheehanOddGuardModule.lean} (49~lines, a 512-mask check on a $9$-vertex
+local module) and \path{SheehanBothFixedMatchings.lean} (67~lines, a finite
+matching enumeration on a single $22$-vertex quartic graph). All unbounded
+graph-theoretic arguments---Berman and Thomason multigraph parities, coincident-port
+completions and path-cover splicing, six-cut and four-cut switching,
+alternating-rectangle switching and the ear lemma, the eight-cut graph-to-parity
+reduction, and the $40k$-vertex $7^k$-cycle weak-domination obstruction
+family---existed only as prose reports accompanied by finite standalone scripts.
+
+The present formalization brings these unbounded graph-theoretic theorems into
+the repository \texttt{lean/} package under \path{lean/MathProofs/Sheehan/}
+(9~submodules plus umbrella \path{lean/MathProofs/Sheehan.lean}, wired into
+\path{lean/Mathproofs.lean} alongside the two preserved pre-existing modules).
+Every theorem stated as proved in Sections~\ref{sec:thomason}--\ref{sec:weakdom}
+holds unconditionally in Lean~4.35.0 on arbitrary finite types, except for
+Theorem~\ref{thm:eight-support-cond} which explicitly takes
+\lean{IsEmpty} \lean{Sheehan.EightCutParity.EightCutParityModel} as a
+hypothesis.
+
+\subsection*{Honest scope boundaries (\texttt{PARTIAL} verdict)}
+
+The overall PR~\#149 verification verdict is \texttt{PARTIAL}. Specifically,
+the following components of the preserved dossier remain outside Lean~4:
+\begin{enumerate}
+  \item \emph{SAT/LRAT refutation of the eight-cut parity model.}
+    In \path{sheehan-eight-support.md}, the emptiness of the finite model
+    \lean{Sheehan.EightCutParity.EightCutParityModel} is discharged externally
+    by generating a 3{,}770-variable, 12{,}694-clause CNF and running CaDiCaL
+    to obtain a 737{,}806-step binary LRAT certificate. Per safety rules, no
+    dossier script was executed, and this certificate is not replayed inside
+    the Lean~4 kernel; instead Lean proves unconditionally that any
+    counterexample yields an inhabitant of
+    \lean{Sheehan.EightCutParity.EightCutParityModel}
+    (Theorem~\ref{thm:eight-model}).
+  \item \emph{Short-side eight-cut census for shore length $n\le 12$.}
+    In \path{sheehan-eight-short-side.md}, 4{,}521{,}361 dihedral orbits of
+    spanning red $4$-path forests on cycles $C_n$ ($4\le n\le 12$, including
+    4{,}182{,}205 orbits at $n=12$) are eliminated via external Python and C++
+    transfer-matrix enumerations. This finite orbit census is outside Lean.
+  \item \emph{Secondary dossier notes and connectivity/packing supplements.}
+    The dossier contains 145~Markdown notes, 88~standalone Lean sketches, and
+    200~script files preserved byte-for-byte unmodified under
+    \path{research/reports/2026-11-29-sheehan-three-cut/}. Items outside
+    Lean include $4$-vertex-connectivity of the $40k$-vertex weak-domination
+    graph and the $22$-vertex fixed-matching graph, the greedy $\lceil m/17\rceil$
+    packing bound on arbitrary $4$-edge-connected skeletons, the $n\le 10$
+    four-cut arm census, nonaligned same-blue repeated-port cases, Harris
+    degree-$16$ load bounds, and three-cut signature barrier fixtures.
+  \item \emph{Open problems.} Neither the unrestricted eight-cut two-cycle
+    problem nor Sheehan's conjecture is resolved.
+\end{enumerate}
+
+\section{Loopless multigraphs, Berman's Theorem~5, and Thomason's parities}\label{sec:thomason}
+
+Artificial port-closure completions of a cut side routinely introduce parallel
+edges between endpoints that are already adjacent inside the side, while
+forbidding loops. To formalize completion arguments cleanly without restricting
+to simple graphs, \texttt{Multigraph.lean} introduces finite loopless labeled
+multigraphs \lean{Sheehan.Multigraph} on vertex type~$V$ and edge-label
+type~$E$: an edge map assigning each $e\in E$ an unordered pair of distinct
+vertices in $\mathrm{Sym}^2(V)$.
+
+For $H\subseteq E$, \lean{Sheehan.Multigraph.deg} gives vertex degrees, with
+the handshaking identity
+(\lean{Sheehan.Multigraph.sum\_deg\_eq\_two\_mul\_card}) and cut-degree parity
+(\lean{Sheehan.Multigraph.even\_sum\_deg\_of\_closed}). Spanning trees
+(\lean{Sheehan.Multigraph.IsSpanningTree}) support fundamental-cycle edge
+extraction (\lean{Sheehan.Multigraph.fundCycle\_deg\_endpoints},
+\lean{Sheehan.Multigraph.fundCycle\_existsUnique\_other\_inc}). A subset
+$C\subseteq E$ is a Hamilton cycle (\lean{Sheehan.Multigraph.IsHamiltonCycle})
+if every vertex has degree~$2$ in~$C$ and the induced simple graph
+\lean{Sheehan.Multigraph.toSimpleGraph} is connected; erasing any edge yields a
+spanning tree (\lean{Sheehan.Multigraph.IsHamiltonCycle.erase\_isSpanningTree}),
+and inserting an edge joining the two leaves of a spanning path recovers a
+Hamilton cycle (\lean{Sheehan.Multigraph.IsSpanningTree.insert\_isHamiltonCycle}).
+A $4$-regular multigraph (\lean{Sheehan.Multigraph.IsFourRegular}) admits
+ordered Hamilton decompositions (\lean{Sheehan.Multigraph.IsOrderedHamDecomp})
+and unordered Hamilton decompositions (\lean{Sheehan.Multigraph.IsHamDecomp}).
+
+In \texttt{Thomason.lean}, fixed-point-free involution parity yields Berman's
+Theorem~5~\cite{Ber86} on spanning-tree decompositions with prescribed degrees
+and all four of Thomason's~\cite{Tho78} (Cameron--Edmonds~\cite{CE99})
+$4$-regular multigraph parity laws.
+
+\begin{theorem}[Berman's Theorem~5]\label{thm:berman}
+(\lean{Sheehan.Multigraph.berman\_even\_spanningTree\_decomps}.) Let $G=(V,E)$ be a finite loopless multigraph, $h:V\to\N$ a degree
+prescription, and $w\in V$ a vertex with $h(w)=1$. Then the number of edge sets
+$H\subseteq E$ such that both $H$ and $H^c$ are spanning trees of~$G$ and
+$\deg_H(v)=h(v)$ for all $v\in V$ is even.
+\end{theorem}
+
+\begin{theorem}[Thomason's $4$-regular multigraph parities]\label{thm:thomason}
+(\lean{Sheehan.thomason\_fourRegular\_parity\_headline}.) Let $G=(V,E)$ be a finite loopless $4$-regular multigraph with $|V|\ge 3$, and
+let $e_1\ne e_2$ be distinct edge labels in~$E$. Then:
+\begin{enumerate}
+  \item the number of unordered Hamilton decompositions $\{C_1,C_2\}$ of~$G$
+    with $e_1\in C_1$ and $e_2\in C_2$ is even
+    (\lean{Sheehan.Multigraph.thomason\_even\_diff},
+    ordered version \lean{Sheehan.Multigraph.thomason\_even\_diff\_ordered});
+  \item the total number of unordered Hamilton decompositions of~$G$ is even
+    (\lean{Sheehan.Multigraph.thomason\_even\_total}, proved via vertex
+    splitting \lean{Sheehan.Multigraph.thomason\_even\_vertexSplit});
+  \item the number of unordered Hamilton decompositions $\{C_1,C_2\}$ of~$G$
+    with $e_1,e_2\in C_1$ is even
+    (\lean{Sheehan.Multigraph.thomason\_even\_same}).
+\end{enumerate}
+Consequently, every Hamilton decomposition of a $4$-regular loopless multigraph
+on $|V|\ge 3$ vertices has a second distinct Hamilton decomposition
+(\lean{Sheehan.Multigraph.exists\_second\_hamDecomp},
+\lean{Sheehan.Multigraph.exists\_second\_hamDecomp\_diff},
+\lean{Sheehan.Multigraph.exists\_second\_hamDecomp\_same}).
+\end{theorem}
+
+\section{Port-cut completions and the unconditional six-cut two-cycle theorem}\label{sec:sixcut}
+
+To bridge simple graphs and multigraph completions across $2m$-edge cuts,
+\texttt{PortCut.lean} formalizes Hamilton cycles on a \texttt{SimpleGraph V}
+via edge sets (\lean{Sheehan.IsHamiltonCycleEdges},
+\lean{Sheehan.IsFourRegularSimple},
+\lean{Sheehan.card\_ge\_three\_of\_isHamiltonCycleEdges}) and perfect matchings
+\lean{Sheehan.PerfMatch} on $\mathrm{Fin}\,2m$ together with alternating-union
+connectivity (\lean{Sheehan.PerfMatch.MatchConnected}). On $4$ labels, two
+matchings have connected alternating union if and only if they are unequal
+(\lean{Sheehan.PerfMatch.matchConnected\_fin4\_iff}); on $6$ labels, if and
+only if they share no pair (\lean{Sheehan.PerfMatch.matchConnected\_fin6\_iff}),
+and every connected pair on $\mathrm{Fin}\,6$ is conjugate to the canonical
+pair $\{01,23,45\}$ and $\{02,14,35\}$
+(\lean{Sheehan.PerfMatch.exists\_perm\_canonical\_fin6}).
+
+Crucially, \lean{Sheehan.Multigraph.IsPathCover} natively handles
+\emph{coincident ports}: a vertex incident with two cut edges is represented as
+a singleton path pairing its two assigned port labels
+(\lean{Sheehan.Multigraph.IsPathCover.pair\_of\_coincident},
+\lean{Sheehan.Multigraph.IsPathCover.unique\_matching}). Given a loop-free
+closure matching~$M$ (\lean{Sheehan.Multigraph.IsLoopFree}),
+\lean{Sheehan.Multigraph.completeSide} adjoins $m$ freshly labeled artificial
+edges to the side multigraph \lean{Sheehan.sideMultigraph}. A subset containing
+all artificial edges is a Hamilton cycle of the completion if and only if its
+internal part is a spanning path cover whose induced port matching has
+connected alternating union with~$M$
+(\lean{Sheehan.Multigraph.completeSide\_isHamiltonCycle\_iff}). Globally,
+restricting a Hamilton cycle to both sides yields compatible spanning path
+covers (\lean{Sheehan.restrict\_isHamiltonCycleEdges}), and conversely splicing
+compatible path covers through the cut recovers a global Hamilton cycle
+(\lean{Sheehan.splice\_pathCovers}).
+
+In \texttt{SixCut.lean}, a $6$-edge cut separates a $4$-regular simple graph
+with Hamilton cycle~$R$ whose complement consists of two cycles
+$B_X$ on~$X$ and $B_Y$ on~$X^c$ (\lean{Sheehan.IsCycleOn}). Assuming $R$ is the
+unique all-six Hamilton cycle, each side~$Z\in\{X,X^c\}$ carries a binary
+closure-parity vector $x_Z[P]\in\Ftwo$ over the 15 perfect matchings of
+$\mathrm{Fin}\,6$, forced to $1$ at its reference matching and $0$ at all other
+matchings compatible with the opposite reference matching, leaving 7~free bits
+($2^7=128$ states). For any closure~$M$ with odd all-three completion parity
+$A(M)=1$, $M$ is automatically loop-free, and Thomason's pair parity
+(Theorem~\ref{thm:thomason}) applied to any two of the three artificial edges
+forces a spanning path supported between the endpoints of the third edge
+(\lean{Sheehan.sixCut\_odd\_A\_implies\_path\_support}). Kernel evaluation of
+all 128 states proves that every side supports at least 12 of the 15 label
+pairs (\lean{Sheehan.SixCutTable.all\_128\_support\_eq\_12},
+\lean{Sheehan.SixCutTable.canonical\_support\_card\_ge\_twelve},
+\lean{Sheehan.SixCutTable.any\_ref\_support\_card\_ge\_twelve}). By
+pigeonhole on the 15 pairs, at least $12+12-15=9$ pairs are supported on both
+sides, each splicing through its two cut edges to a distinct $2$-cut Hamilton
+cycle.
+
+\begin{theorem}[Unconditional six-cut two-cycle dichotomy]\label{thm:sixcut}
+(\lean{Sheehan.sixCut\_twoCycle\_headline}.) Let $G$ be a finite simple $4$-regular graph with Hamilton cycle~$R$, and let
+$X\subseteq V(G)$ be a vertex subset such that $B_X$ is a cycle spanning~$X$,
+$B_Y$ is a cycle spanning~$X^c$, $R$ is disjoint from both $B_X$ and $B_Y$, and
+$|\partial_G(X)|=6$ (coincident cut ports allowed). Then either:
+\begin{enumerate}
+  \item there exists a Hamilton cycle $R'\ne R$ of~$G$ using all six cut edges
+    ($R'\cap \partial_G(X)=\partial_G(X)$); or
+  \item at least $9$ distinct $2$-element subsets $K\subseteq \partial_G(X)$
+    satisfy $H\cap \partial_G(X)=K$ for some Hamilton cycle~$H$ of~$G$
+    (\lean{Sheehan.sixCut\_twoCycle\_second\_hamilton}).
+\end{enumerate}
+In particular, $G$ possesses a second Hamilton cycle $H\ne R$
+(\lean{Sheehan.sixCut\_twoCycle\_exists\_second}).
+\end{theorem}
+
+\section{Unconditional four-cut marked-edge switching}\label{sec:fourcut}
+
+In \texttt{FourCutSwitching.lean}, a finite simple $4$-regular graph~$G$ is
+decomposed into two edge-disjoint Hamilton cycles $(R,B)$, separated by a
+$4$-edge cut $\partial_G(X)$ with $|X|,|X^c|\ge 2$. Exactly two cut edges
+belong to~$R$ and two to~$B$, defining three port matchings
+\lean{Sheehan.FourCut.matchI} (red $|$ blue),
+\lean{Sheehan.FourCut.matchII}, and \lean{Sheehan.FourCut.matchIII} on
+$\mathrm{Fin}\,4$ packaged in \lean{Sheehan.FourCut.FourCutSetup}. Coincident
+ports are permitted: a vertex shared by a red and a blue cut edge simply makes
+one of the cross matchings non-loop-free, where split counts and cover counts
+automatically vanish without invoking any theorem on looped multigraphs.
+
+Applying Theorem~\ref{thm:thomason} to the loop-free completions of a side
+establishes the exact mod-$2$ arm parity identities for single-mark parities
+\lean{Sheehan.FourCut.D1}, \lean{Sheehan.FourCut.P1}
+(\lean{Sheehan.FourCut.singleMark\_parity\_eq},
+\lean{Sheehan.FourCut.singleMark\_sum\_zero}) and double-mark parities
+\lean{Sheehan.FourCut.DStar}, \lean{Sheehan.FourCut.PStar}
+(\lean{Sheehan.FourCut.doubleMark\_parity\_eq},
+\lean{Sheehan.FourCut.doubleMark\_sum\_zero}). Combining these identities with
+$2$-edge and $4$-edge splicing yields all four unconditional marked-switching
+theorems of the dossier, with no upper bound on arm order.
+
+\begin{theorem}[Unconditional four-cut marked-edge switching]\label{thm:fourcut}
+Let $G$ be a finite simple $4$-regular graph with edge-disjoint Hamilton cycles
+$R$ and~$B$, and let $X\subseteq V(G)$ satisfy $|X|\ge 2$, $|X^c|\ge 2$, and
+$|\partial_G(X)|=4$ (coincident ports allowed).
+\begin{enumerate}
+  \item \emph{Mark-free side}
+    (\lean{Sheehan.FourCut.fourCut\_markFreeSide\_second\_hamilton}): there
+    exists a Hamilton cycle $H\ne R$ containing every cut edge of~$R$ and every
+    internal edge of~$R$ on~$X^c$.
+  \item \emph{Universal $(1,1,1)$ three-mark switching}
+    (\lean{Sheehan.FourCut.fourCut\_one\_one\_cut\_second\_hamilton}, bundled
+    with~(1) in \lean{Sheehan.fourCut\_unconditional\_headline}): for every
+    $m_X\in R\cap E(X)$, $m_Y\in R\cap E(X^c)$, and $m_{\mathrm{cut}}\in
+    R\cap \partial_G(X)$, there exists a Hamilton cycle $H\ne R$ containing
+    $m_X$, $m_Y$, and $m_{\mathrm{cut}}$.
+  \item \emph{Aligned $(2,1)$ switching}
+    (\lean{Sheehan.FourCut.fourCut\_aligned\_two\_one\_second\_hamilton}): for
+    any $m_1,m_2\in R\cap E(X)$ and $m_Y\in R\cap E(X^c)$, if some cross
+    matching $T$ in $\{\text{\lean{Sheehan.FourCut.matchII}}, \text{\lean{Sheehan.FourCut.matchIII}}\}$ satisfies
+    \lean{Sheehan.FourCut.PStar}~$= \mathrm{false}$ on~$X$ and
+    \lean{Sheehan.FourCut.P1}~$= \mathrm{false}$ on~$X^c$ at~$T$, then there
+    exists a Hamilton cycle $H\ne R$ containing $m_1$, $m_2$, and $m_Y$.
+  \item \emph{Aligned repeated-port $(2,1)$ corollary}
+    (\lean{Sheehan.FourCut.fourCut\_repeated\_ports\_two\_one\_second\_hamilton}):
+    if both sides have a coincident port pair forcing a non-loop-free
+    completion ($\neg\text{\lean{Sheehan.Multigraph.IsLoopFree}}$) at the same
+    cross matching $T$ in $\{\text{\lean{Sheehan.FourCut.matchII}},
+    \text{\lean{Sheehan.FourCut.matchIII}}\}$, then there exists a Hamilton
+    cycle $H\ne R$ containing $m_1$, $m_2$, and $m_Y$.
+\end{enumerate}
+\end{theorem}
+
+\section{Eight-cut alternating-rectangle switching and the odd-shore family}\label{sec:rects}
+
+In \texttt{EightCutRectangles.lean}, a Hamilton cycle~$R$ of a finite simple
+graph~$G$ is parameterized by a cyclic vertex ordering $c:\mathrm{Fin}\,n\simeq V$
+(\lean{Sheehan.EightCutRectangles.isHamiltonCycleEdges\_of\_cycleOrder},
+\lean{Sheehan.EightCutRectangles.exists\_cycleOrder\_of\_isHamiltonCycleEdges}).
+An \emph{alternating rectangle} (\lean{Sheehan.EightCutRectangles.AltRect})
+consists of two vertex-disjoint red edges $e_i,e_j$ along~$c$ together with a
+blue matching of their four endpoints in $E(G)\setminus R$. Depending on the
+relative orientation along~$c$, a rectangle is either \emph{twisted} (merging
+the two deleted red arcs into a single cycle) or \emph{separating} (closing
+each arc individually). Replacing the red edges of~$r$ by its blue edges is
+denoted \lean{Sheehan.EightCutRectangles.switchRect}, and simultaneous
+switching of a disjoint pool~$Q$ by
+\lean{Sheehan.EightCutRectangles.multiSwitch}.
+
+\begin{theorem}[Alternating-rectangle switching and exact ear lemma]\label{thm:rects}
+Let $G$ be a finite simple graph with Hamilton cycle~$R$ given by cyclic
+ordering $c:\mathrm{Fin}\,n\simeq V$.
+\begin{enumerate}
+  \item \emph{Single switch} (\lean{Sheehan.EightCutRectangles.single\_switch\_iff}):
+    for every alternating rectangle~$r$, \lean{Sheehan.EightCutRectangles.switchRect}~$c\,r$
+    is a Hamilton cycle if and only if $r$ is twisted.
+  \item \emph{Signed cycles and opposite-sign pairs}
+    (\lean{Sheehan.EightCutRectangles.signed\_cycle\_second\_hamilton},
+    \lean{Sheehan.EightCutRectangles.opposite\_sign\_pair\_second\_hamilton}):
+    relative to arbitrary reference orientations $\varepsilon:\iota\to\mathrm{Bool}$
+    on path segments, any closed walk of reference-signed rectangles
+    (\lean{Sheehan.EightCutRectangles.RefWalk}) of odd total sign---in
+    particular, any two oppositely signed rectangles between the same pair of
+    segments---contains a twisted rectangle yielding a second Hamilton cycle
+    preserving all edges of~$R$ outside that rectangle.
+  \item \emph{Double switch, order correlation, and complete six-pair criteria}:
+    any two vertex-disjoint interlacing rectangles yield a second Hamilton
+    cycle via a single or double switch
+    (\lean{Sheehan.EightCutRectangles.double\_switch\_interlacing\_hamilton},
+    \lean{Sheehan.EightCutRectangles.double\_switch\_interlacing\_second\_hamilton});
+    two same-pair disjoint rectangles with correlated order force a second
+    Hamilton cycle
+    (\lean{Sheehan.EightCutRectangles.same\_pair\_order\_correlation\_second\_hamilton});
+    and if every pair among four disjoint cyclic blocks admits a rectangle,
+    there exists a second Hamilton cycle differing from~$R$ on at most two
+    rectangles
+    (\lean{Sheehan.EightCutRectangles.complete\_six\_pairs\_second\_hamilton}).
+  \item \emph{Exact disjoint-pool characterization (ear lemma)}
+    (\lean{Sheehan.EightCutRectangles.disjoint\_pool\_switch\_iff}, bundled
+    with~(1) in \lean{Sheehan.eightCut\_rectangles\_pool\_headline}):
+    for any pairwise vertex-disjoint pool~$P$ of alternating rectangles, there
+    exists a nonempty subset $Q\subseteq P$ whose simultaneous switch is a
+    Hamilton cycle if and only if $P$ contains a twisted rectangle or an
+    interlacing pair.
+  \item \emph{Explicit unbounded odd-length shore family}:
+    for every $k\in\N$, there is an explicit blue cycle on
+    \lean{Sheehan.EightCutRectangles.oddShoreOrder}~$k = 2k+15$ vertices
+    disjoint from four reference red paths
+    (\lean{Sheehan.EightCutRectangles.oddShore\_blue\_disjoint\_red}) and
+    containing two oppositely signed rectangles; every simple graph realizing
+    this shore on a Hamilton cycle~$c$ admits a second Hamilton cycle
+    preserving every edge of~$R$ outside those four red shore edges
+    (\lean{Sheehan.EightCutRectangles.oddShore\_realization\_second\_hamilton}).
+\end{enumerate}
+\end{theorem}
+
+\section{Eight-cut graph-to-parity reduction and conditional support theorem}\label{sec:eightparity}
+
+In \texttt{EightCutParity.lean}, we formalize the complete graph-to-parity
+reduction of \path{sheehan-eight-support.md} for a finite simple $4$-regular
+graph~$G$ with Hamilton cycle~$R$, two-cycle blue complement $(B_X,B_Y)$ on
+$(X,X^c)$, and $8$ cut edges labeled by $e_{\mathrm{cut}}:\mathrm{Fin}\,8\simeq
+\partial_G(X)$. Every connected pair of perfect matchings on $\mathrm{Fin}\,8$
+is conjugate to the canonical alternating $8$-cycle pair
+\lean{Sheehan.EightCutParity.P\_canon8} and
+\lean{Sheehan.EightCutParity.Q\_canon8}
+(\lean{Sheehan.EightCutParity.exists\_perm\_canonical\_fin8}).
+
+For any side multigraph with $8$ ports and any loop-free $8$-port completion
+$M$ in \lean{Sheehan.PerfMatch}~$8$, let $A(M)$ be the parity of Hamilton
+decompositions putting all four artificial edges in one cycle
+(\lean{Sheehan.EightCutParity.all4Decomps\_odd\_iff\_closureParity8}), let
+$s_i$ be the parity putting artificial edge~$e_i$ alone on one cycle, and let
+$y_{ij|kl}$ be the parity splitting the four artificial edges $2+2$.
+Theorem~\ref{thm:thomason} yields the two exact $\Ftwo$ split-parity laws:
+\begin{equation}\label{eq:eight-split}
+  A(M)\oplus s_i\oplus s_j\oplus y_{ij|kl}=0,
+  \qquad
+  s_0\oplus s_1\oplus s_2\oplus s_3=0
+\end{equation}
+(\lean{Sheehan.EightCutParity.eightCut\_split\_parity\_pair},
+\lean{Sheehan.EightCutParity.eightCut\_split\_parity\_sum\_s}). Any odd
+singleton split supplies a literal spanning path support
+(\lean{Sheehan.EightCutParity.singletonSplit\_nonempty\_implies\_support}), and
+any odd $2+2$ split supplies spanning $2$-path covers on both $4$-label blocks
+(\lean{Sheehan.EightCutParity.twoTwoSplit\_nonempty\_implies\_twoCover}).
+Common singleton supports splice across $2$ cut edges
+(\lean{Sheehan.EightCutParity.eightCut\_twoCrossing\_splice}), and unequal
+$2$-cover matchings on a common $4$-label block splice across $4$ cut edges
+(\lean{Sheehan.EightCutParity.eightCut\_fourCrossing\_splice}). Moreover, when
+no $2$-crossing splice exists, the complement of one side's singleton support
+graph contains the opposite side's support graph
+(\lean{Sheehan.EightCutParity.eightCut\_complement\_implies\_other\_side}).
+
+Collecting the resulting algebraic constraints over the 105 matchings of
+$\mathrm{Fin}\,8$, the 28 port pairs, and the 70 four-element blocks defines the
+finite parity model \lean{Sheehan.EightCutParity.EightCutParityModel}.
+
+\begin{theorem}[Unconditional graph-to-parity reduction]\label{thm:eight-model}
+(\lean{Sheehan.EightCutParity.eightCut\_to\_parity\_model}.) Let $G$ be a finite simple $4$-regular graph with Hamilton cycle~$R$, two-cycle
+blue complement $(B_X,B_Y)$ on $(X,X^c)$, and $8$ cut edges~$e_{\mathrm{cut}}$
+such that at least one of the two sides' singleton support graphs or their
+complements lacks a perfect matching (\lean{Sheehan.EightCutParity.HasPerfMatch8}).
+If $G$ has no second all-eight Hamilton cycle, no $2$-crossing Hamilton cycle,
+and no $4$-crossing Hamilton cycle, then
+\lean{Sheehan.EightCutParity.EightCutParityModel} is nonempty.
+\end{theorem}
+
+\begin{theorem}[Conditional eight-cut support theorem]\label{thm:eight-support-cond}
+(\lean{Sheehan.EightCutParity.eightCut\_support\_second\_hamilton\_of\_unsat}.) Assuming \lean{IsEmpty} \lean{Sheehan.EightCutParity.EightCutParityModel}, every
+graph satisfying the hypotheses of Theorem~\ref{thm:eight-model} admits a
+second Hamilton cycle $H\ne R$ crossing $\partial_G(X)$ in $2$, $4$, or $8$
+edges (bundled with Theorem~\ref{thm:eight-model} in
+\lean{Sheehan.eightCut\_parity\_reduction\_headline}).
+\end{theorem}
+
+\begin{remark}
+In the preserved PR~\#149 dossier (\path{sheehan-eight-support.md}), the
+emptiness of \lean{Sheehan.EightCutParity.EightCutParityModel} is established
+externally via a 3{,}770-variable, 12{,}694-clause CNF and a 737{,}806-step
+CaDiCaL binary LRAT proof. That external SAT refutation is not internalized in
+Lean~4, and Theorem~\ref{thm:eight-support-cond} records this boundary
+explicitly in its type signature.
+\end{remark}
+
+\section{Exponential weak-domination obstructions and preserved finite certificates}\label{sec:weakdom}
+
+A vertex subset $S\subseteq V(G)$ is a \emph{weakly blue-dominating
+red-independent set} relative to a Hamilton cycle~$R$
+(\lean{Sheehan.WeakDomination.IsWeakBlueDomSet}) if $S$ is nonempty,
+independent in~$R$, and every vertex outside~$S$ with an $R$-neighbor in~$S$
+has a blue neighbor ($E(G)\setminus R$) in~$S$; Thomassen's criterion produces
+a second Hamilton cycle whenever such a set exists.
+
+In \texttt{WeakDomination.lean}, we first prove the abstract port-packing
+obstruction theorem (\lean{Sheehan.WeakDomination.port\_packing\_no\_weak\_dom}):
+if four-port blocks are joined by red matching seams along a simple skeleton
+graph with all blue edges internal to blocks, and a distance-$3$ packing of
+modified blocks requires $\ge 1$ selected port in every nonempty local weak
+state while every ordinary block requires $\ge 3$ selected ports, then no
+nonempty global weak state exists.
+
+Next, we formalize the fixed $8$-vertex four-port block and its 7~distinct
+spanning two-path covers
+(\lean{Sheehan.WeakDomination.variantRedBool\_injective}), verifying by pure
+Lean kernel computation across all $2^8=256$ local states per variant that the
+ordinary cover requires $\ge 3$ selected ports
+(\lean{Sheehan.WeakDomination.ordinary\_bool8\_three\_ports}) and all 7~covers
+require $\ge 1$ selected port
+(\lean{Sheehan.WeakDomination.modified\_bool8\_one\_port}). Lifting these
+blocks along the squared cycle $C_{5k}^2$ for any $k\ge 1$ yields the explicit
+simple $4$-regular graph \lean{Sheehan.WeakDomination.weakObsGraph} on
+$\mathrm{Fin}\,(5k)\times\mathrm{Fin}\,8$ ($40k$ vertices,
+\lean{Sheehan.WeakDomination.weakObsGraph\_isFourRegular}). Independently
+selecting one of the 7~variants at each of the $k$ distance-$3$ packed blocks
+$0,5,\dots,5(k-1)$ produces $7^k$ distinct Hamilton cycles
+(\lean{Sheehan.WeakDomination.obsCycleEdges\_isHamilton},
+\lean{Sheehan.WeakDomination.obsCycleEdges\_injective}), none of which admits
+a weak blue-dominating set
+(\lean{Sheehan.WeakDomination.obsCycleEdges\_no\_weak\_dom}).
+
+\begin{theorem}[Exponential weak-domination obstructions]\label{thm:weakdom}
+(\lean{Sheehan.weakDomination\_exponential\_headline}.) For every integer $k\ge 1$, there exists a finite simple $4$-regular graph~$G$
+on $40k$ vertices and a family $\mathcal{C}$ of $7^k$ distinct Hamilton cycles
+of~$G$ such that for every $R\in\mathcal{C}$ and every vertex subset $S$, $S$
+fails \lean{Sheehan.WeakDomination.IsWeakBlueDomSet}~$G\,R\,S$
+(\lean{Sheehan.WeakDomination.exists\_exp\_weak\_dom\_obstructions}).
+\end{theorem}
+
+\subsection*{Preserved pre-existing PR~\#149 finite certificates}
+
+Two pre-existing Lean modules from PR~\#149 remain unmodified in
+\path{lean/Mathproofs/Combinatorics/} and are re-verified at Lean~4.35.0:
+\begin{itemize}
+  \item \lean{SheehanOddGuardModule.module\_certificate} and
+    \lean{SheehanOddGuardModule.no\_nonempty\_local\_guard} exhaust all
+    $512$ bitmasks of a $9$-vertex odd guard module, proving no nonempty
+    locally admissible weak guard exists.
+  \item On an explicit $22$-vertex $4$-regular graph,
+    \lean{SheehanBothFixedMatchings.fixed\_matchings\_certificate} and
+    \lean{SheehanBothFixedMatchings.alternate\_certificate} verify that each
+    of the two alternating perfect matchings of the planted Hamilton cycle has
+    $22$ complementary perfect matchings and exactly $1$ connected extension
+    (the planted cycle itself), while an explicit alternate Hamilton cycle
+    exists.
+\end{itemize}
+
+\newpage
+\section{Architecture and verification summary}\label{sec:verify}
+
+Table~\ref{tab:modules} lists all 12~scoped Lean modules compiled under
+Lean~4.35.0 and Mathlib \texttt{56a005855} with \texttt{--trust=0} and
+\texttt{-DwarningAsError=true}.
+
+\begin{table}[h!]
+\centering
+\caption{Scoped PR~\#149 Lean~4 modules (12~files, 14{,}872~lines).}
+\label{tab:modules}
+\footnotesize
+\begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{8.0cm}@{}}
+\toprule
+Module & Lines & Primary content \\
+\midrule
+\texttt{MathProofs/Sheehan/Multigraph} & 955 & Loopless multigraphs, trees, fundamental cycles, Hamilton decompositions \\
+\texttt{MathProofs/Sheehan/Thomason} & 1{,}754 & Berman Theorem~5 and all four Thomason 1978 parity theorems \\
+\texttt{MathProofs/Sheehan/PortCut} & 1{,}851 & Simple-graph cycles, \texttt{PerfMatch}, coincident-port path covers, splicing \\
+\texttt{MathProofs/Sheehan/SixCut} & 1{,}587 & 15-matching / 128-state table and unconditional six-cut dichotomy \\
+\texttt{MathProofs/Sheehan/FourCutSwitching} & 2{,}481 & Single/double-mark parities and four unconditional four-cut theorems \\
+\texttt{MathProofs/Sheehan/EightCutRectangles} & 2{,}546 & Rectangle switching, ear lemma, and $2k+15$ odd-shore family \\
+\texttt{MathProofs/Sheehan/EightCutParity} & 2{,}048 & Split parities, 2/4-splicing, graph-to-parity reduction, conditional bridge \\
+\texttt{MathProofs/Sheehan/WeakDomination} & 1{,}340 & Port-packing obstruction and $40k$-vertex, $7^k$-cycle family \\
+\texttt{MathProofs/Sheehan/Main} & 185 & Bundled headline entry points \\
+\texttt{MathProofs/Sheehan} & 9 & Umbrella import module \\
+\texttt{Combinatorics/SheehanOddGuardModule} & 49 & Preserved $9$-vertex 512-mask local guard certificate \\
+\texttt{Combinatorics/SheehanBothFixedMatchings} & 67 & Preserved $22$-vertex both-fixed-matchings certificate \\
+\midrule
+\textbf{Total (12 files)} & \textbf{14{,}872} & \textbf{2{,}243 declarations; standard axioms only; 0 \texttt{sorry}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Exhaustive \texttt{\footnotesize Lean.collectAxioms} verification over all
+2{,}243 constants across namespaces \texttt{\footnotesize Sheehan},
+\texttt{\footnotesize SheehanOddGuardModule}, and
+\texttt{\footnotesize SheehanBothFixedMatchings} confirms that every constant
+depends exclusively on subsets of \{\lean{propext}, \lean{Classical.choice},
+\lean{Quot.sound}\}, with zero occurrences of \texttt{\footnotesize sorryAx},
+\texttt{\footnotesize Lean.ofReduceBool}, or
+\texttt{\footnotesize Lean.trustCompiler}. Full clean-archive builds,
+independent \texttt{\footnotesize leanchecker} replays on all 12~modules,
+source hygiene scans, and CI run records are documented in
+\texttt{\footnotesize VERIFY-149.md}.
+
+\begin{thebibliography}{9}
+
+\bibitem{Ber86}
+K.~A. Berman,
+\emph{Hamiltonian decompositions of $4$-regular graphs},
+J.~Graph Theory \textbf{10} (1986), 547--553.
+
+\bibitem{CE99}
+K.~Cameron and J.~Edmonds,
+\emph{Some graphic uses of an even number of odd nodes},
+Ann.\ Inst.\ Fourier (Grenoble) \textbf{49} (1999), 815--827.
+
+\bibitem{She75}
+J.~Sheehan,
+\emph{The multiplicity of Hamiltonian circuits in a graph},
+in \emph{Recent Advances in Graph Theory} (Proc.\ Second Czechoslovak Sympos.,
+Prague, 1974), Academia, Prague, 1975, pp.~477--480.
+
+\bibitem{Tho78}
+A.~G. Thomason,
+\emph{Hamiltonian cycles and uniquely edge colourable graphs},
+Ann.\ Discrete Math.\ \textbf{3} (1978), 259--268.
+
+\end{thebibliography}
+
+\end{document}
