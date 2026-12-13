@@ -41,7 +41,7 @@ Let `n` denote the cached active-set length and `b` a written base length. A pas
 | `continueTick b` | `17+15b` | Read the move, debit every base position, find the exit and emit the factor. |
 | `scoreFactor b` | `12+30b` | Handle exponent zero, otherwise find the exit and compute both edge sums and the repeated contribution. |
 
-These are separate blocks. A move also charges mode and shape tests and the actual height-group sort, twice in the singleton-top branch. Termination, the last output cell, factor traversal, copying and the outer control are charged in their enclosing plans. A repeated leader is debited at each occurrence in its written base. No loop traverses the exponent. The `row_cost` theorem verifies the first entry. The remaining rows expand the block definitions used in the bounds.
+These are separate blocks. A move also charges mode and shape tests and the actual height-group sort, twice in the singleton-top branch. Termination, the last output cell, factor traversal, copying and the outer control are charged in their enclosing plans. A repeated leader is debited at each occurrence in its written base. No loop traverses the exponent. The `row_cost` theorem and the seven additional symbolic equalities in the example file check the table above.
 
 </details>
 
@@ -58,17 +58,41 @@ The verification used the repository pin Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d
 | Full sweep by declaration origin and 113 individual `#print axioms` reports | 2,558 declarations, including 1,732 theorems. Union `[Classical.choice, Quot.sound, propext]`. Zero disallowed axioms |
 | Missing-module negative control | Exit 1, no object for `MathProofs.CompressedJump.NoSuchModule` |
 | `taskset -c 0 leanchecker --fresh -v MathProofs.CompressedJump.Elementary` | Exit 0. CPU affinity list observed as `0` |
-| Supplemental examples | Corrections queued for a separate run after the completed kernel replay |
+| Supplemental `Examples.lean` in Lean’s editor, warnings fatal | No errors or warnings, 44 guards, theorem-map example and seven symbolic block cost identities |
 | Shared lock and space | `flock /tmp/dominic-lean-build.lock` during builds. Minimum observed root availability in the final run was 122,176,430,080 bytes, above the 100 GiB guard |
 
 The first archive run was interrupted by signal 15 after 38 successful modules. On resumption the separate-module compiler exposed a proof relying on simultaneous splitting of two matches in `StageJobs.stage_val`. Splitting explicitly on the common selected letter fixed this. The final revision was rebuilt from the beginning in a new output directory.
 
-The initial supplemental file needed constructor names qualified and the proposed leader charge corrected by one slot. The proof sources and the overall bound were unaffected.
+The first scratch example run found unqualified constructors, shadowed constructor names and a one-slot omission in a proposed check for the leader block. The corrected check is `58+50n`. Only the example file and its table above needed that correction. The bound and the separately compiled source remained unchanged. Two subsequent command-line attempts ended with signal 15 while waiting for the shared build lock, before the compiler started. I withdrew a third wait and used an in-memory editor check for this supplementary file. The full 85-module build, axiom audit and kernel replay above were separate command-line checks.
+
+I checked the exact listing below (SHA-256 `1dd1d8f621b579fd5f480115ac7ce7c563102f04b6c52cad96e39d6738916c20`, including its final newline) against the fresh objects with `LEAN_NUM_THREADS=1 lean -DwarningAsError=true --server`. The editor request `textDocument/waitForDiagnostics` yielded only three information messages. The client saved diagnostics before server shutdown, rejected any errors or warnings and checked both slot totals. The server and client exited 0. No objects were built by that check. The last command in the reproduction recipe is the standalone equivalent for the examples.
+
+The guards include the empty quotient, a total order, the cover test for a three-vertex path, two incomparable types, a change of active set after exhausting a predecessor and four incomparable types. The latter test includes all 256 vectors in `{1,2,4,7}⁴` plus large mixed, dominant and tied inputs. The four-type phase example recovers `cacacabdbd` at scale 1. It checks score `10n−1` and the compressed GreedLex trace at both scales `n=1` and `n=10^100`.
+
+The three `#eval` commands returned the following two scheduled costs in that order, followed by the large example's code and score.
+
+```text
+20632
+21201
+([([PhaseTrial.T.c], 1),
+  ([PhaseTrial.T.a], 1),
+  ([PhaseTrial.T.c, PhaseTrial.T.a],
+   29999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999998),
+  ([PhaseTrial.T.c], 1),
+  ([PhaseTrial.T.a], 1),
+  ([PhaseTrial.T.b], 1),
+  ([PhaseTrial.T.d], 1),
+  ([PhaseTrial.T.b, PhaseTrial.T.d],
+   19999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999998),
+  ([PhaseTrial.T.b], 1),
+  ([PhaseTrial.T.d], 1)],
+ 99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999)
+```
 
 <details>
-<summary>Reproduce the elementary-bound build, audit and kernel replay</summary>
+<summary>Reproduce the elementary-bound build, audit, kernel replay and examples</summary>
 
-Start at the worktree root and choose a fresh, empty workshop directory `S`. Save the Lean audit listing as `Axioms.lean` in it. The commands below use the local pinned dependency cache and serialize the run with other builds on dominic.
+Start at the worktree root and choose a fresh, empty workshop directory `S`. Save the two Lean listings as `Axioms.lean` and `Examples.lean` in it. The commands below use the local pinned dependency cache and serialize the run with other builds on dominic.
 
 ```bash
 set -euo pipefail
@@ -103,6 +127,8 @@ test "$control" = 1
 space_guard
 taskset -c 0 leanchecker --fresh -v MathProofs.CompressedJump.Elementary
 
+space_guard
+lean -DwarningAsError=true "$S/Examples.lean"
 ```
 
 `Axioms.lean`
@@ -255,6 +281,218 @@ open Lean
 #check @CompressedJump.spectrum
 #check @CompressedJump.Batch.checked_traces
 ```
+
+`Examples.lean`
+
+```lean
+import MathProofs.CompressedJump.Elementary
+
+open CompressedJump
+namespace Trial
+inductive T where
+  | x | y
+  deriving DecidableEq
+open T
+instance : PartialOrder T where
+  le := Eq
+  le_refl := fun _ => rfl
+  le_trans := fun _ _ _ => Eq.trans
+  le_antisymm := fun _ _ h _ => h
+instance : DecidableLE T := fun a b => inferInstanceAs (Decidable (a = b))
+instance : DecidableLT T := fun a b =>
+  isFalse (fun h => h.2 (Eq.symm (show a = b from h.1)))
+
+def n : Nat := 10^100
+def L (a : T) := if a = x then n+2 else n
+def u := [x,y]
+def h (_ : T) := 0
+def tie (b a : T) := decide (a = x ∨ b = y)
+def good : Code T := [([x,y],n),([x],2)]
+def zeroes : Code T := [([],n),([x],0)] ++ good
+def other : Code T := [([y,x],n),([x],2)]
+def cut : Cut T := ⟨fun a => decide (a = y),fun _ => none⟩
+
+#guard verify u L (2*n) good
+#guard !verify u L (2*n-1) good
+#guard verify u L (2*n-1) other
+#guard Batch.check u h tie L (2*n) good
+#guard Batch.check u h tie L (2*n) zeroes
+#guard !Batch.check u h tie L (2*n-1) other
+#guard certify u L good cut
+#guard !certify u L other cut
+#guard !verify u L (2*n) [([x,y],n),([x],1)]
+#guard verify u (fun _ => 0) 0 []
+
+open Scheduler
+attribute [local instance] Scheduler.labelLT
+#guard produce u L == good
+#guard scan none (produce u L) == 2*n
+#guard verify u L (2*n) (produce u L)
+#guard let o := heights u L
+       let t := bits u L o
+       Batch.check u o (fun a b => t (a,b)) L (2*n) (produce u L)
+#guard produce u (fun _ => n) == [([y,x],n)]
+#guard produce [y,x] (fun _ => n) == [([x,y],n)]
+#guard produce ([] : List Nat) (fun _ => 1) == []
+#guard verify [1,2,3] (fun _ => n) 0 (produce [1,2,3] (fun _ => n))
+end Trial
+namespace PhaseTrial
+inductive T where
+  | a | b | c | d
+  deriving DecidableEq, Repr
+open T
+def le (x y : T) := x = y ∨ (x = a ∨ x = c) ∧ y = d
+instance : PartialOrder T where
+  le := le
+  le_refl := fun _ => .inl rfl
+  le_trans := by
+    intro x y z h k
+    change le x y at h
+    change le y z at k
+    unfold le at *
+    grind
+  le_antisymm := by
+    intro x y h k
+    change le x y at h
+    change le y x at k
+    unfold le at *
+    grind
+instance : DecidableLE T := fun x y =>
+  inferInstanceAs (Decidable (x = y ∨ (x = a ∨ x = c) ∧ y = d))
+instance : DecidableLT T := fun x y =>
+  decidable_of_iff (x ≤ y ∧ ¬y ≤ x) lt_iff_le_not_ge.symm
+open Scheduler
+def u := [a,b,c,d]
+def lengths (n : Nat) (x : T) := if x = a ∨ x = c then 3*n else 2*n
+def code (n : Nat) := produce u (lengths n)
+attribute [local instance] Scheduler.labelLT
+def good (n : Nat) :=
+  let h := heights u (lengths n)
+  let t := bits u (lengths n) h
+  Batch.check u h (fun x y => t (x,y)) (lengths n) (scan none (code n)) (code n)
+#guard good 1
+#guard good Trial.n
+#guard decode (code 1) == [c,a,c,a,c,a,b,d,b,d]
+#guard code Trial.n == [([c,a],3*Trial.n),([b,d],2*Trial.n)]
+#guard scan none (code Trial.n) == 10*Trial.n - 1
+#guard (Work.measured u (lengths Trial.n)).1 == code Trial.n
+#guard Bulk.gapLimit Trial.n 3 9 == 3
+#guard Bulk.gapLimit Trial.n 1 2 == Trial.n
+#guard Bulk.gapLimit Trial.n 1 1 == 0
+end PhaseTrial
+
+open CompressedJump CompressedJump.Scheduler
+
+variable {α : Type*} [PartialOrder α] [DecidableEq α] [DecidableLE α] [DecidableLT α]
+attribute [local instance] Scheduler.labelLT
+
+def generateAndCheck (types : List α) (L : α → Nat) :=
+  let h := heights types L
+  let t := bits types L h
+  let c := Fast.direct types L
+  let value := scan none c
+  (c, value, Batch.check types h (fun x y => t (x,y)) L value c)
+
+open CompressedJump.Scheduler.Fast
+namespace Trial
+#guard (RAM.compute u L).val.2 == 2*n
+#guard (RAM.compute u L).work ≤ RAM.bound u.length
+#guard (RAM.compute u (fun _ => n)).val.1 == direct u (fun _ => n)
+#guard (RAM.compute ([] : List Nat) (fun _ => 1)).val == ([],0)
+#guard verify u L (2*n) (direct u L)
+#guard scan none (direct [T.x,T.y] (fun _ => n)) == 2*n-1
+#guard scan none (direct [T.x,T.y] (fun a => if a = T.x then 9*n else n)) == 2*n
+#guard (RAM.compute [1,2,3] (fun _ => n)).val.2 == 0
+#guard (RAM.orders [0,1,2] (fun a b => a+1 == b)).val.lt 0 2
+#guard !(RAM.orders [0,1,2] (fun a b => a+1 == b)).val.covers 0 2
+end Trial
+
+namespace PhaseTrial
+def fastCheck (n : Nat) :=
+  let L := lengths n
+  let h := heights u L
+  let t := bits u L h
+  let j := RAM.compute u L
+  (j.val.1 == direct u L) && (j.val.2 == 10*n-1) && decide (j.work ≤ RAM.bound u.length) &&
+    Batch.check u h (fun x y => t (x,y)) L j.val.2 j.val.1
+#guard fastCheck 1
+#guard fastCheck Trial.n
+#guard decode (direct u (lengths 1)) == [T.c,T.a,T.c,T.a,T.c,T.a,T.b,T.d,T.b,T.d]
+#eval (RAM.compute u (lengths 1)).work
+#eval (RAM.compute u (lengths Trial.n)).work
+#eval (RAM.compute u (lengths Trial.n)).val
+end PhaseTrial
+
+namespace WideTrial
+inductive T where
+  | a | b | c | d
+  deriving DecidableEq, Repr
+open T
+instance : PartialOrder T where
+  le := Eq
+  le_refl := fun _ => rfl
+  le_trans := fun _ _ _ => Eq.trans
+  le_antisymm := fun _ _ h _ => h
+instance : DecidableLE T := fun x y => inferInstanceAs (Decidable (x = y))
+instance : DecidableLT T := fun x y =>
+  isFalse (fun h => h.2 (Eq.symm (show x = y from h.1)))
+def u := [a,b,c,d]
+def trial (i j k m : Nat) :=
+  let L : T → Nat := fun x => match x with
+    | a => i
+    | b => j
+    | c => k
+    | d => m
+  let t := RAM.compute u L
+  let h := heights u L
+  let cmp := bits u L h
+  decide (t.work ≤ RAM.bound u.length) &&
+    Batch.check u h (fun x y => cmp (x,y)) L t.val.2 t.val.1
+def samples := [1,2,4,7]
+#guard samples.all fun i => samples.all fun j => samples.all fun k =>
+       samples.all fun m => trial i j k m
+#guard trial (9*Trial.n) (3*Trial.n) (3*Trial.n) (2*Trial.n)
+#guard trial (4*Trial.n) (3*Trial.n) (3*Trial.n) (2*Trial.n)
+#guard trial Trial.n Trial.n Trial.n Trial.n
+end WideTrial
+
+namespace CompressedJump.Scheduler.Fast.RAM
+example (n : Nat) : cost (activePlan n) = 2+14*n+12*(n*n) := by
+  simp only [activePlan,select,relation,cons,cost,pass_cost,List.length_cons,List.length_nil]
+  grind
+
+example (n : Nat) : cost (entryPlan n) = 36+46*n := by
+  simp only [entryPlan,edgeRead,relation,tournament,compareValues,heightRead,lengthOf,
+    outputFactor,cons,payBase,update,cost,pass_cost,List.length_cons,List.length_nil]
+  omega
+
+example (n : Nat) : cost (testTick n) = 20+34*n := by
+  simp only [testTick,nextLetter,eraseOne,tournament,compareValues,heightRead,relation,
+    cons,literal,makeMove,cost,pass_cost,List.length_cons,List.length_nil]
+  omega
+
+example (n : Nat) : cost (tiedPlan n) = 53+34*n := by
+  simp only [tiedPlan,roundLimit,heightRead,exitBase,swapFirst,literal,makeMove,
+    cons,cost,pass_cost,List.length_cons,List.length_nil]
+  omega
+
+example (n : Nat) : cost (leaderPlan n) = 58+50*n := by
+  simp only [leaderPlan,pairedLimit,lengthOf,roundLimit,weavePlan,eraseOne,heightRead,
+    literal,makeMove,cons,cost,pass_cost,List.length_cons,List.length_nil]
+  omega
+
+example (b : Nat) : cost (continueTick b) = 17+15*b := by
+  simp only [continueTick,payBase,exitBase,update,outputFactor,cons,cost,pass_cost,
+    List.length_cons,List.length_nil]
+  omega
+
+example (b : Nat) : cost (scoreFactor b) = 12+30*b := by
+  simp only [scoreFactor,scoreBase,exitBase,edgeRead,relation,pass_cost,
+    cost,List.length_cons,List.length_nil]
+  omega
+end CompressedJump.Scheduler.Fast.RAM
+```
+
 </details>
 
 ### Paper
