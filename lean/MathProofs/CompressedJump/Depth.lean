@@ -71,23 +71,25 @@ theorem exists_offsets (w : List α) (ok : Legal w) :
   · simpa only [List.mem_dedup] using o.above
   · simpa only [List.mem_dedup] using o.attains
 
+theorem Offsets.drop (o : Offsets (fun a => w.count a) h w)
+    (x) (hx : x ∈ number w) (y) (hy : y ∈ number w) (lt : x < y) :
+    Batch.depth h y < Batch.depth h x := by
+  obtain ⟨a,i,rfl⟩ := all_labels x
+  obtain ⟨b,j,rfl⟩ := all_labels y
+  have hi := (mem_number _ _ _).mp hx
+  have hj := (mem_number _ _ _).mp hy
+  change h b + j < h a + i
+  rcases Prod.Lex.lt_iff.mp lt with ab | ⟨e,ji⟩
+  · have := o.above _ (List.count_pos_iff.mp (by omega : 0 < w.count a))
+      _ (List.count_pos_iff.mp (by omega : 0 < w.count b)) ab
+    omega
+  · change a = b at e
+    change j < i at ji
+    subst b; omega
+
 theorem Offsets.depth (o : Offsets (fun a => w.count a) h w) :
     Depth (Batch.depth h) (number w) := by
-  have drop (x) (hx : x ∈ number w) (y) (hy : y ∈ number w) (lt : x < y) :
-      Batch.depth h y < Batch.depth h x := by
-    obtain ⟨a,i,rfl⟩ := all_labels x
-    obtain ⟨b,j,rfl⟩ := all_labels y
-    have hi := (mem_number _ _ _).mp hx
-    have hj := (mem_number _ _ _).mp hy
-    change h b + j < h a + i
-    rcases Prod.Lex.lt_iff.mp lt with ab | ⟨e,ji⟩
-    · have := o.above _ (List.count_pos_iff.mp (by omega : 0 < w.count a))
-        _ (List.count_pos_iff.mp (by omega : 0 < w.count b)) ab
-      omega
-    · change a = b at e
-      change j < i at ji
-      subst b; omega
-  refine ⟨fun x hx y hy => drop x hx y hy.1 hy.2.1,?_⟩
+  refine ⟨fun x hx y hy => o.drop x hx y hy.1 hy.2.1,?_⟩
   intro x hx pos
   obtain ⟨a,i,rfl⟩ := all_labels x
   have hi := (mem_number _ _ _).mp hx
@@ -103,8 +105,8 @@ theorem Offsets.depth (o : Offsets (fun a => w.count a) h w) :
       change h a + 0 = h b + (w.count b - 1) + 1; omega
     refine ⟨y,⟨mem,Prod.Lex.lt_iff.mpr (.inl lt),?_⟩,eq⟩
     intro z hz az zy
-    have := drop _ hx _ hz az
-    have := drop _ hz _ mem zy
+    have := o.drop _ hx _ hz az
+    have := o.drop _ hz _ mem zy
     omega
 
 omit [DecidableEq α] in

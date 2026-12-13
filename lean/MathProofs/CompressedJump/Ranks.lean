@@ -93,29 +93,43 @@ theorem mass_compare [DecidableEq α] (B : Nat) (pos : 1 < B) (r : α → Nat) (
       · simp [eq]
     omega
 
-theorem exists_injective (s : List α) (h : Legal s) :
-    ∃ r, Ranking r s ∧ ∀ x ∈ s, ∀ y ∈ s, r x = r y → x = y := by
+theorem mass_same (B : Nat) (r : α → Nat) (x y : α) (s : List α)
+    (eq : ∀ z ∈ s, x < z ↔ y < z) : mass B r x s = mass B r y s := by
+  induction s with
+  | nil => rfl
+  | cons a s ih =>
+    simp only [mass,eq a (by simp),ih (fun z hz => eq z (List.mem_cons_of_mem _ hz))]
+
+/-- A key need only distinguish incomparable labels. It resolves equal
+successor sets without ever taking precedence over a private successor. -/
+theorem rank_by (s : List α) (h : Legal s) (key : α → Nat) (K : Nat)
+    (bounded : ∀ x ∈ s, key x ≤ K)
+    (sep : ∀ x ∈ s, ∀ y ∈ s, key x = key y → x ≤ y ∨ y ≤ x) :
+    ∃ r, Ranking r s ∧ (∀ x ∈ s, ∀ y ∈ s, r x = r y → x = y) ∧
+      ∀ x ∈ s, ∀ y ∈ s, (∀ z ∈ s, x < z ↔ y < z) → (r x ≤ r y ↔ key x ≤ key y) := by
   classical
-  let B := s.length + 2
+  let B := s.length + K + 2
   have base : 1 < B := by unfold B; omega
   have large : s.length < B := by unfold B; omega
-  obtain ⟨r,eq⟩ := realize B (fun a => s.idxOf a) s h
+  obtain ⟨r,eq⟩ := realize B key s h
   have mono (x) (hx : x ∈ s) (y) (hy : y ∈ s) (le : r x ≤ r y) :
       mass B r x s ≤ mass B r y s := by
     by_contra! gt
     have e := Nat.mul_le_mul_right B (show mass B r y s + 1 ≤ mass B r x s from gt)
     rw [Nat.succ_mul] at e
-    have := List.idxOf_lt_length_iff.mpr hy
+    have := bounded y hy
+    have : K < B := by unfold B; omega
     rw [eq x hx,eq y hy] at le
     omega
-  refine ⟨r,⟨?_,?_⟩,?_⟩
-  · intro x hx y hy lt
+  have rev : ∀ x ∈ s, ∀ y ∈ s, x < y → r y < r x := by
+    intro x hx y hy lt
     have first : r y < 2 ^ r y := Nat.lt_two_pow_self
     have second : 2 ^ r y ≤ B ^ r y := Nat.pow_le_pow_left base _
     have small := first.trans_le (second.trans (mass_ge B r lt hy))
     have mul := Nat.mul_le_mul_left (mass B r x s) base.le
     rw [Nat.mul_one] at mul
     rw [eq x hx]; omega
+  refine ⟨r,⟨rev,?_⟩,?_,?_⟩
   · intro a ha b hb z hz ab _ rank bz az
     by_contra fail
     have low (c : α) (hc : c ∈ s) (ac : a < c) (bc : ¬ b ≤ c) : r c < r z :=
@@ -127,8 +141,21 @@ theorem exists_injective (s : List α) (h : Legal s) :
     omega
   · intro x hx y hy e
     have m := Nat.le_antisymm (mono x hx y hy e.le) (mono y hy x hx e.ge)
+    have ep := e
     rw [eq x hx,eq y hy,m] at e
-    exact (List.idxOf_inj hx).mp (Nat.add_left_cancel e)
+    rcases sep x hx y hy (Nat.add_left_cancel e) with le | le
+    · exact le.eq_or_lt.resolve_right (fun lt => (rev x hx y hy lt).ne ep.symm)
+    · exact (le.eq_or_lt.resolve_right (fun lt => (rev y hy x hx lt).ne ep)).symm
+  · intro x hx y hy same
+    rw [eq x hx,eq y hy,mass_same B r x y s same,Nat.add_le_add_iff_left]
+
+theorem exists_injective (s : List α) (h : Legal s) :
+    ∃ r, Ranking r s ∧ ∀ x ∈ s, ∀ y ∈ s, r x = r y → x = y := by
+  classical
+  obtain ⟨r,hr,inj,_⟩ := rank_by s h s.idxOf s.length
+    (fun _ hx => (List.idxOf_lt_length_iff.mpr hx).le)
+    (fun _ hx _ _ eq => Or.inl ((List.idxOf_inj hx).mp eq).le)
+  exact ⟨r,hr,inj⟩
 
 theorem exists_ranking (s : List α) (h : Legal s) : ∃ r, Ranking r s := by
   obtain ⟨r,hr,_⟩ := exists_injective s h
