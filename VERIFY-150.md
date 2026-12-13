@@ -1,10 +1,276 @@
 # PR #150 verification
 
-**PARTIAL · math-formalize-150 · 13 December 2026.** Lean now proves that the executable `Scheduler.produce types L` generates the unchanged, maximizing GreedLex word from the quotient and lengths alone, within the claimed **output size**. The remaining headline gap is the full **elementary operation bound** for the direct scheduler.
+**PASS · math-formalize2-150 · 13 December 2026.** Lean proves the direct indexed schedule generates and scores the unchanged maximizing GreedLex word in **`O(q³ log(q+1))` elementary operations on `O(log(N+1))`-bit integers** for nonempty inputs, plus at most cubic preprocessing for a graph presentation. The empty input has a constant bound.
 
-[Preprint](preprints/compressed-jump-number/paper.pdf) · [TeX](preprints/compressed-jump-number/paper.tex) · [Theorem map](lean/docs/compressed-jump-number.md) · [Lean entry point](lean/MathProofs/CompressedJump/Main.lean) · [Research dossier](research/reports/2026-11-29-compressed-jump-number/)
+[Preprint](preprints/compressed-jump-number/paper.pdf) · [TeX](preprints/compressed-jump-number/paper.tex) · [Theorem map](lean/docs/compressed-jump-number.md) · [Lean entry point](lean/MathProofs/CompressedJump/Elementary.lean) · [Research dossier](research/reports/2026-11-29-compressed-jump-number/)
 
-## Successor result
+## Elementary operation bound · math-formalize2-150
+
+The [headline theorems](lean/MathProofs/CompressedJump/Elementary.lean) are `CompressedJump.Scheduler.Fast.RAM.elementary` and `graph_elementary`. The source is [`651395795277263539c6a1f53773e6c6df6e9cac`](https://github.com/derekblair/math-proofs/commit/651395795277263539c6a1f53773e6c6df6e9cac). The repository umbrella imports this entry point, which reaches the original 56 modules and 29 new modules. The results below supersede the operation-count gap in the previous reports.
+
+### Input, output and work
+
+Take a duplicate-free, exhaustive list of types of a finite partial order and a positive length for each type. Write `q` for the number of types, `N` for their total length, and `ℓ(t) = 1 + Nat.log2 t`, including `ℓ(0) = 1`. The input order of the list breaks the final ties. The graph interface accepts any adjacency matrix whose nonempty paths present the strict order. This is a specification of valid inputs. The executable does not ask for an expanded extension, ranking, factorization, score or runtime certificate.
+
+| Lean result | Guarantee |
+| --- | --- |
+| [`Fast.direct_eq` and `maximizing`](lean/MathProofs/CompressedJump/FastGeneration.lean) | The direct generator produces the same word as every indexed sequential GreedLex trace. It is feasible and optimal against every feasible word. Its at most `2(4q+10)q` powers have width at most `2q` and exponents at most `N`. The earlier `produce` generator may use different factor boundaries. |
+| [`Live.complete`](lean/MathProofs/CompressedJump/LeaderPhase.lean) and [`stages_eq`](lean/MathProofs/CompressedJump/Stages.lean) | A stage uses one full entry comparison or a singleton power, then at most `8q+8` moves through the first exhaustion. Only an exceptional round can avoid both growth and a terminal guard on a fixed tied set. Its successor is stable. A free leader grows its runner group or reaches a terminal guard. From there at most `2m` further nonexhausting choices precede a tie or the end, for `m` top competitors. The suffix loses a distinct type each time. |
+| [`sort_cost`](lean/MathProofs/CompressedJump/SortCost.lean) and [`tables_cost`](lean/MathProofs/CompressedJump/TableCost.lean) | Sorting `n ≤ 2^h` items costs at most `4 + nh(64+c)` slots with comparator charge `c`. The offset and pair tables and total length use at most `700(q+1)³` slots, including the work inside both kinds of comparator and both private maxima per pair. |
+| [`compute_val` and `compute_cost`](lean/MathProofs/CompressedJump/Compute.lean) | The job returns the direct code and its compressed score in at most **`10000(q+1)³ℓ(q)`** slots. This includes the active tests, entry comparisons, two possible sorts per move, all repeat guards, updates, copies, factor writes, trimming and scoring. |
+| [`closure`, `order_spec` and `closure_cost`](lean/MathProofs/CompressedJump/Quotient.lean) | The graph adapter constructs indexed strict and weak comparisons and the cover table for at most **`100(q+1)³`** extra slots. The adapter supplies the computed comparisons to the generator. |
+| [`compute_ranges`](lean/MathProofs/CompressedJump/AuditStages.lean), [`table_range` and `score_ranges`](lean/MathProofs/CompressedJump/TableRanges.lean), [`word_bound` and `payload_bound`](lean/MathProofs/CompressedJump/Words.lean) | Every stage and iteration respects the residual bounds, including every partial base debit. Batch divisions use divisors from 1 to `q`, dividends at most `N`, with zero divisor slots skipped. A separate sign and `16+4ℓ(N)` magnitude bits suffice, even for the full work counter. The code payload is `O(q³ log(q+1)+q² log(N+1))` bits plus framing. |
+
+**Cost convention.** [Machine](lean/MathProofs/CompressedJump/Machine.lean) defines the indexed model. A job has a mathematical value and an explicit, compositional instruction schedule. Straight-line charges are lists of elementary slots. A scan includes its end check, control, head and next-pointer reads and the specified body for each cell. Pair-table lookups take two reads. Allocation and initialization are charged separately. Conditional paths can reserve unused slots. Schedules recurse on the actual merge-sort halves, moves, stages and output factors. Their work counts include repeated bodies in full. See [the theorem map](lean/docs/compressed-jump-number.md#indexed-elementary-operations) for the component proofs.
+
+The elementary costs of the primitive blocks are part of this model. Lean checks the scheduled values, their agreement with the literal rule and the bounds on these explicit plans. The statements concern the indexed algorithm. They do not analyze compiler output, evaluation of a persistent function as a chain of closures, construction of the audit object itself, or wall time. No bound here applies to the earlier longest-prefix generator, a separate run of the optional verifier or the minimum and counting algorithms in the dossier.
+
+<details>
+<summary>How the elementary charges add up</summary>
+
+Let `n` denote the cached active-set length and `b` a written base length. A pass of length `m` with body charge `c` costs `2+m(5+c)`. A fresh list cell costs one allocation and two writes. Thus a filter costs `2+m(9+c)` with predicate charge `c` and a tournament costs `2+m(10+c)` with comparator charge `c`. Predicate failures and unused comparisons may leave reserved slots idle. Loaded register values such as the two heights of a comparison can be shared. The inventory table at stage entry is preserved in a second buffer. Each further stage receives the exit letter and the debited table. The residual and copy tables can be reused.
+
+| Block | Slots | Work included |
+| --- | ---: | --- |
+| `pairRow q` | `54+168q` | Construct the two labels, test overlap, locate input indices, generate and filter private candidates, compare depths with pair reads, decide the winner. |
+| `activePlan q` | `2+14q+12q²` | Read stocks and scan possible predecessors once per type. |
+| `entryPlan n` | `36+46n` | Compare both incoming edges and heights, handle a singleton or exhaustion, create a literal and initialize the loop. |
+| `testTick n` | `20+34n` | Check fuel, remove the last type, select a winner and check for exhaustion. |
+| `tiedPlan n` | `53+34n` | Scan limits, handle both first-letter choices, find the exit, compare the lists and construct the move. |
+| `leaderPlan n` | `58+50n` | Check mode and predecessor, remove the leader, scan limits, reserve both guarded divisions and construct the interleaving. |
+| `continueTick b` | `17+15b` | Read the move, debit every base position, find the exit and emit the factor. |
+| `scoreFactor b` | `12+30b` | Handle exponent zero, otherwise find the exit and compute both edge sums and the repeated contribution. |
+
+These are separate blocks. A move also charges mode and shape tests and the actual height-group sort, twice in the singleton-top branch. Termination, the last output cell, factor traversal, copying and the outer control are charged in their enclosing plans. A repeated leader is debited at each occurrence in its written base. No loop traverses the exponent. The `row_cost` theorem verifies the first entry. The remaining rows expand the block definitions used in the bounds.
+
+</details>
+
+### Revision and checks
+
+The original [run 49167661777](https://github.com/derekblair/math-proofs/actions/runs/49167661777) and [run 49167657857](https://github.com/derekblair/math-proofs/actions/runs/49167657857) on `cb30f97ed49731e3d879b34992ba8e291c0ac615` were queued at initial inspection. Both were still queued at 22:27 UTC, as were the [first](https://github.com/derekblair/math-proofs/actions/runs/49171974348) and [second](https://github.com/derekblair/math-proofs/actions/runs/49171968389) hosted runs for the final Lean revision. The verdict rests on local checks. Master `1e49bb4800d2efe1569c6ae631a5e3ba70af9b4e` was integrated at `761bbc5258f9c35bbb4a649c1515823b94ed93de`, retaining both proof families in the umbrella and contents. After #153 landed, master `99a35a27571248e3ccaf5b97cd7a66b1d5fb9e48` was integrated at `aef9010335c4748c3c34479ba3d5266412bddb81` with the same union policy. The 85 scoped files, pins and paper were unchanged by that integration. Git hooks remained disabled. The research dossier was unchanged. None of its programs was compiled or executed. This work left PR #150 draft and unmerged.
+
+The verification used the repository pin Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`). The nine dependency checkouts matched the manifest, including mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The archived project source matched the worktree. The search path used an initially empty project output directory and only the external package cache. The scope is the transitive import closure of `MathProofs.CompressedJump.Elementary`. The repository-wide umbrella was outside this local build.
+
+| Check on the final source | Result |
+| --- | --- |
+| Fresh archive, separate empty output directory, `-DwarningAsError=true` | 85 of 85 modules exited 0 |
+| Source scan of all 85 modules for `sorry`, `admit`, `native_decide`, explicit axioms and unsafe declarations | Zero matches |
+| Full sweep by declaration origin and 113 individual `#print axioms` reports | 2,558 declarations, including 1,732 theorems. Union `[Classical.choice, Quot.sound, propext]`. Zero disallowed axioms |
+| Missing-module negative control | Exit 1, no object for `MathProofs.CompressedJump.NoSuchModule` |
+| `taskset -c 0 leanchecker --fresh -v MathProofs.CompressedJump.Elementary` | Exit 0. CPU affinity list observed as `0` |
+| Supplemental examples | Corrections queued for a separate run after the completed kernel replay |
+| Shared lock and space | `flock /tmp/dominic-lean-build.lock` during builds. Minimum observed root availability in the final run was 122,176,430,080 bytes, above the 100 GiB guard |
+
+The first archive run was interrupted by signal 15 after 38 successful modules. On resumption the separate-module compiler exposed a proof relying on simultaneous splitting of two matches in `StageJobs.stage_val`. Splitting explicitly on the common selected letter fixed this. The final revision was rebuilt from the beginning in a new output directory.
+
+The initial supplemental file needed constructor names qualified and the proposed leader charge corrected by one slot. The proof sources and the overall bound were unaffected.
+
+<details>
+<summary>Reproduce the elementary-bound build, audit and kernel replay</summary>
+
+Start at the worktree root and choose a fresh, empty workshop directory `S`. Save the Lean audit listing as `Axioms.lean` in it. The commands below use the local pinned dependency cache and serialize the run with other builds on dominic.
+
+```bash
+set -euo pipefail
+git_safe() { command git -c core.hooksPath=/dev/null "$@"; }
+exec 9>/tmp/dominic-lean-build.lock
+flock 9
+space_guard() {
+  df -B1 --output=avail / "$S"
+  test "$(df -B1 --output=avail / | tail -1)" -gt 107374182400
+}
+space_guard
+P=$(realpath ../math-verify-138-agy/lean/.lake/packages)
+D=MathProofs/CompressedJump
+mkdir -p "$S/tree" "$S/out/$D"
+git_safe archive 651395795277263539c6a1f53773e6c6df6e9cac lean/MathProofs/CompressedJump \
+  lean/lean-toolchain lean/lakefile.lean lean/lake-manifest.json | tar -xf - -C "$S/tree"
+diff -r "$S/tree/lean/$D" "lean/$D"
+BASE=$(printf '%s:' "$P"/*/.lake/build/lib/lean)
+export TMPDIR="$S" LEAN_NUM_THREADS=2
+export LEAN_PATH="$S/out:${BASE%:}"
+cd "$S/tree/lean"
+for m in Basic Interval Power Runs Pairs Alternate Blocks Priority Sample Target Cut Certified TwoChains Ranks Greedy Signatures Literal Expansion Padding Compression Batch Sequential Trace Depth CheckTrace Round Layer Rounds Dominant Phase Exact Preview Limit Frontier Longest Parse Generate Schedule Solve Private Pool Compare Produce Order Magnitudes Division Query Ledger Checks Accounting Bulk Stride Direct Events Terminal Main PriorityOrder TopOrder Engine PhaseState PowerMove TiePhase NearPhase LeaderMove LeaderPhase Entry Stage Stages FastGeneration Machine SortCost TableJobs TableCost MoveJobs LoopJobs StageJobs TraceJobs Compute Ranges Balances AuditStages TableRanges Quotient Words Elementary; do
+  space_guard
+  lean -DwarningAsError=true -o "$S/out/$D/$m.olean" "$D/$m.lean"
+done
+space_guard
+lean -DwarningAsError=true "$S/Axioms.lean"
+export LEAN_NUM_THREADS=1
+control=0
+taskset -c 0 leanchecker MathProofs.CompressedJump.NoSuchModule || control=$?
+test "$control" = 1
+space_guard
+taskset -c 0 leanchecker --fresh -v MathProofs.CompressedJump.Elementary
+
+```
+
+`Axioms.lean`
+
+```lean
+import Lean
+import MathProofs.CompressedJump.Elementary
+
+open Lean
+#eval show MetaM Unit from do
+  let env ← getEnv
+  let mut mods : Std.HashSet Name := {}
+  let mut checked := 0
+  let mut theorems := 0
+  let mut used : Std.HashSet Name := {}
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for (n, ci) in env.constants.map₁.toList do
+    let some idx := env.getModuleIdxFor? n | continue
+    let m := env.header.moduleNames[idx]!
+    unless (`MathProofs.CompressedJump).isPrefixOf m do continue
+    mods := mods.insert m
+    checked := checked + 1
+    if let .thmInfo _ := ci then theorems := theorems + 1
+    for a in ← Lean.collectAxioms n do
+      unless allowed.contains a do throwError "unexpected axiom {a} in {n}"
+      used := used.insert a
+  IO.println s!"{mods.size} modules, {checked} declarations, {theorems} theorems"
+  IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
+  unless mods.size == 85 do throwError "unexpected module count"
+  IO.println "Disallowed axioms 0"
+
+#print axioms CompressedJump.spectrum
+#print axioms CompressedJump.bounded_witness
+#print axioms CompressedJump.minimum_iff
+#print axioms CompressedJump.support_interval
+#print axioms CompressedJump.interval
+#print axioms CompressedJump.repair
+#print axioms CompressedJump.compress
+#print axioms CompressedJump.compact_iff
+#print axioms CompressedJump.pack_free
+#print axioms CompressedJump.Pairs.pair_up
+#print axioms CompressedJump.Pairs.reassemble
+#print axioms CompressedJump.verify_iff
+#print axioms CompressedJump.scan_eq
+#print axioms CompressedJump.sample
+#print axioms CompressedJump.small_bracket
+#print axioms CompressedJump.small_target
+#print axioms CompressedJump.target_code
+#print axioms CompressedJump.quotient_target
+#print axioms CompressedJump.Cut.upper
+#print axioms CompressedJump.certify_sound
+#print axioms CompressedJump.certified_targets
+#print axioms CompressedJump.alternating_maximum
+#print axioms CompressedJump.Priority.yank
+#print axioms CompressedJump.Priority.greedy_maximum
+#print axioms CompressedJump.Priority.exists_ranking
+#print axioms CompressedJump.Priority.literal_optimum
+#print axioms CompressedJump.expanded_optimum
+#print axioms CompressedJump.Priority.lex_maximum
+#print axioms CompressedJump.Priority.Sequential.depth_order
+#print axioms CompressedJump.Priority.Sequential.overlap
+#print axioms CompressedJump.Priority.exists_sequential
+#print axioms CompressedJump.Batch.Offsets.cover
+#print axioms CompressedJump.Batch.exists_offsets
+#print axioms CompressedJump.Batch.same_depth
+#print axioms CompressedJump.Batch.test_iff
+#print axioms CompressedJump.Batch.tests_iff
+#print axioms CompressedJump.Batch.trace_iff
+#print axioms CompressedJump.Batch.trace_maximum
+#print axioms CompressedJump.Batch.exact_traces
+#print axioms CompressedJump.Batch.check_correct
+#print axioms CompressedJump.Batch.checked_traces
+#print axioms CompressedJump.greedy_generation
+#print axioms CompressedJump.Scheduler.stable
+#print axioms CompressedJump.Scheduler.extract
+#print axioms CompressedJump.Scheduler.layers
+#print axioms CompressedJump.Scheduler.split_leader
+#print axioms CompressedJump.Scheduler.pack_walk
+#print axioms CompressedJump.Scheduler.pack_run
+#print axioms CompressedJump.Scheduler.exact_code
+#print axioms CompressedJump.Scheduler.prefix_run
+#print axioms CompressedJump.Scheduler.preview_eq
+#print axioms CompressedJump.Scheduler.accepts_iff
+#print axioms CompressedJump.Scheduler.deadline_divisor
+#print axioms CompressedJump.Scheduler.bound_upper
+#print axioms CompressedJump.Scheduler.bound_lower
+#print axioms CompressedJump.Scheduler.exponent_spec
+#print axioms CompressedJump.Scheduler.longest_spec
+#print axioms CompressedJump.Scheduler.emit_suffix
+#print axioms CompressedJump.Scheduler.generate_eq
+#print axioms CompressedJump.Scheduler.solve_eq
+#print axioms CompressedJump.Scheduler.heights_eq
+#print axioms CompressedJump.Scheduler.duel_spec
+#print axioms CompressedJump.Scheduler.winner
+#print axioms CompressedJump.Scheduler.bits_eq
+#print axioms CompressedJump.Scheduler.indexed_greedy
+#print axioms CompressedJump.Scheduler.produce_eq
+#check @CompressedJump.greedy_generation
+#check @CompressedJump.Scheduler.produce
+#print axioms CompressedJump.Scheduler.input_bounds
+#print axioms CompressedJump.Scheduler.Work.stock_eq
+#print axioms CompressedJump.Scheduler.Work.comparisons_eq
+#print axioms CompressedJump.Scheduler.Work.comparisons_bound
+#print axioms CompressedJump.Scheduler.Work.rows_bound
+#print axioms CompressedJump.Scheduler.Work.evaluate_eq
+#print axioms CompressedJump.Scheduler.Work.preserves
+#print axioms CompressedJump.Scheduler.Work.audit_eq
+#print axioms CompressedJump.Scheduler.Work.audit_budget
+#print axioms CompressedJump.Scheduler.Work.check_indices
+#print axioms CompressedJump.Scheduler.Work.letters_le
+#print axioms CompressedJump.Scheduler.Work.trial_product
+#print axioms CompressedJump.Scheduler.Work.accounting
+#print axioms CompressedJump.Scheduler.Work.measured_spec
+#check @CompressedJump.Scheduler.Work.measured_spec
+#print axioms CompressedJump.Scheduler.Bulk.rounds_iff
+#print axioms CompressedJump.Scheduler.Bulk.repeat_round
+#print axioms CompressedJump.Scheduler.Bulk.gap_exact
+#print axioms CompressedJump.Scheduler.Bulk.gap_divisor
+#print axioms CompressedJump.Scheduler.Bulk.dominant
+#print axioms CompressedJump.Scheduler.Bulk.paired_iff
+#print axioms CompressedJump.Scheduler.Bulk.leaves_paired
+#print axioms CompressedJump.Scheduler.Bulk.to_run
+#print axioms CompressedJump.Scheduler.Bulk.tied_prefix
+#print axioms CompressedJump.Scheduler.Bulk.paired_prefix
+#print axioms CompressedJump.Scheduler.Bulk.tied_end
+#print axioms CompressedJump.Scheduler.Bulk.paired_end
+#print axioms CompressedJump.Scheduler.Bulk.growth
+#print axioms CompressedJump.Scheduler.Bulk.tied_short
+#print axioms CompressedJump.Scheduler.Bulk.dominant_short
+#print axioms CompressedJump.Scheduler.Fast.direct_eq
+#print axioms CompressedJump.Scheduler.Fast.maximizing
+#print axioms CompressedJump.Scheduler.Fast.Live.complete
+#print axioms CompressedJump.Scheduler.Fast.Live.tied
+#print axioms CompressedJump.Scheduler.Fast.Live.leader
+#print axioms CompressedJump.Scheduler.Fast.stage_eq
+#print axioms CompressedJump.Scheduler.Fast.stages_eq
+#print axioms CompressedJump.Scheduler.Fast.RAM.sort_cost
+#print axioms CompressedJump.Scheduler.Fast.RAM.tables_cost
+#print axioms CompressedJump.Scheduler.Fast.RAM.loop_cost
+#print axioms CompressedJump.Scheduler.Fast.RAM.compute_cost
+#print axioms CompressedJump.Scheduler.Fast.RAM.compute_val
+#print axioms CompressedJump.Scheduler.Fast.RAM.order_spec
+#print axioms CompressedJump.Scheduler.Fast.RAM.closure_cost
+#print axioms CompressedJump.Scheduler.Fast.RAM.word_bound
+#print axioms CompressedJump.Scheduler.Fast.RAM.compute_ranges
+#print axioms CompressedJump.Scheduler.Fast.RAM.elementary
+#print axioms CompressedJump.Scheduler.Fast.RAM.graph_elementary
+#check @CompressedJump.Scheduler.Fast.RAM.elementary
+#check @CompressedJump.Scheduler.Fast.RAM.graph_elementary
+#check @CompressedJump.spectrum
+#check @CompressedJump.Batch.checked_traces
+```
+</details>
+
+### Paper
+
+[Revision `eea22a70939a93f3651b6b8d72fe79dfde2ec390`](https://github.com/derekblair/math-proofs/commit/eea22a70939a93f3651b6b8d72fe79dfde2ec390) contains the matching source and PDF. Theorem 4 and Sections 13–15 give the stopping argument, cost model and elementary operation proof. The previous cut certificate is now Theorem 5. Two runs of plain pdfTeX 1.40.28 with `-no-shell-escape -interaction=nonstopmode -halt-on-error` reproduced both hashes. There were no overfull or underfull boxes, missing characters or TeX errors. The PDF has 17 US Letter pages and 240,887 bytes. I inspected the text and all 17 rendered pages.
+
+```text
+539ed8a254901a22e55854395719a735cc7292948e3f1878bcb7c3dff0385a60  paper.tex
+59cd79f965f3c0ebfb50daa4af6a34d6059ddaeed72998ada21e517d1ba06a2e  paper.pdf
+```
+
+---
+
+## Historical verification at cb30f97ed
+
+The following report records the previous generator and its 56-module verification. Its verdict and paper hashes apply to that revision.
 
 Source revision [`d76c1058dd1ad005f4ca7af8224c809b221bf0a4`](https://github.com/derekblair/math-proofs/commit/d76c1058dd1ad005f4ca7af8224c809b221bf0a4) on `research/compressed-jump-number` contains the 56 scoped modules. The starting revision was `fb53634285d5f0f03aceccd91840dfbc26179ad7`. Both hosted checks on that revision were queued on the first inspection. [Run 49161847790](https://github.com/derekblair/math-proofs/actions/runs/49161847790) and [run 49161850347](https://github.com/derekblair/math-proofs/actions/runs/49161850347) were still queued at 21:41 UTC. The local build below is independent of those runs. Master `f0a66022fe9b7eec848bc0075aabe561c883d7dc` was already an ancestor. No further integration was needed. Git hooks remained disabled. There are no successor changes in the research dossier. None of its programs was executed or compiled. PR #150 remains a draft and unmerged.
 
