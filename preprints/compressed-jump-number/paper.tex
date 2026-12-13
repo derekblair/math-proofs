@@ -439,7 +439,7 @@ without giving the algorithm any expanded labels, ranks or certificates.
 
 \head{Theorem 3} On the quotient and positive lengths alone, the Lean
 function {\code Scheduler.produce} returns a code $C$ such that
-$ \#C\le 2(4q+10)q,\qquad |W|\le 2q,\qquad e\le N $
+$$ \#C\le 2(4q+10)q,\qquad |W|\le 2q,\qquad e\le N $$
 for each factor $W^e$. Its expansion agrees letter by letter with the
 GreedLex order under the convention above. In particular its score
 is the maximum. The empty input returns the empty code.
@@ -474,6 +474,15 @@ using already computed entries at equality. The side with the
 greater private maximum wins by the exchange rule. A nonempty side
 beats an empty one. Two empty sides use the index rule. Induction on
 $D$ gives exactly the required comparisons.
+
+\head{Example} Enumerate $a,b,c,d$ with only $a<d$ and $c<d$.
+Take lengths $3n,2n,3n,2n$. The offsets of $a,c$ are $2n$, the
+other offsets zero. The index rule gives $c$ priority over $a$ at
+equal depth. Together they stay above $b$ until their last copies.
+After $a$ is exhausted, both $b$ and $d$ have height $2n$, but only
+$b$ gives a jump from $a$. Thus the word is $(ca)^{3n}(bd)^{2n}$,
+with $10n-1$ jumps. For $n=10^{100}$ the executable returns exactly
+these two factors.
 \finish{Priority.rank\string_by, Scheduler.heights\string_eq, winner, bits\string_eq}
 
 \section{09}{A size bound without changing the word}
@@ -542,11 +551,11 @@ of this base, starting at $R$. Use the predecessor at a repeat seam
 for the first position. Consider each type $y$ active at $S$ with
 the same incoming edge score. Set $\epsilon=0$ if $x$ wins a tie
 against $y$, and $1$ otherwise. In copy $i$ its comparison requires
-$ i(c_x-c_y)\le M,\qquad M=h_x+S_x-h_y-S_y-\epsilon. $
+$$ i(c_x-c_y)\le M,\qquad M=h_x+S_x-h_y-S_y-\epsilon. $$
 For $c_x>c_y$ record $\lfloor\max(0,M)/(c_x-c_y)\rfloor$.
 Let $F$ be the minimum recorded value capped by $N$, or $N$ with
 none recorded. Form the trial bound
-$ m=\min\left(N,\ \min_{c_x>0}\lfloor R_x/c_x\rfloor,\ F+2\right). $
+$$ m=\min\left(N,\ \min_{c_x>0}\lfloor R_x/c_x\rfloor,\ F+2\right). $$
 A valid power of exponent $e\ge3$ satisfies the inequalities at
 $i=e-2$ with a copy in reserve. Hence $e\le m$, also immediate for
 $e\le2$ under the capacity restriction.
@@ -590,8 +599,8 @@ three trial exponents and schedules at most four literal copies per
 trial. The initial previews cost at most $fb$ further literal steps.
 For the exponent calculation each query uses $q$ capacity rows and
 one comparison row per base position and type. Thus the bounds are
-$ 3fb\ \hbox{power trials},\qquad 12fb^2\ \hbox{test letters},
-   \qquad fb(b+1)q\ \hbox{division rows}. $
+$$ 3fb\ \hbox{power trials},\qquad 12fb^2\ \hbox{test letters},
+   \qquad fb(b+1)q\ \hbox{division rows}. $$
 These totals count skipped tests and inactive rows as well. A zero
 divisor skips the division. Each actual divisor lies between $1$ and
 $b$, and each dividend is at most $N+b$. Even a speculative product
@@ -604,11 +613,58 @@ bound specific loops, leaving their internal work separate. In
 particular the quintic row bound does not establish the dossier's
 $O(q^3\log(q+1))$ elementary operation count for its direct round
 scheduler. The longest-prefix implementation makes a different
-choice of batches. The bounds here give no lower bound against the
-direct method.
+choice of batches. Section~12 gives local bounds for the direct
+method.
 \finish{greedy\string_generation, Scheduler.produce\string_eq, Work.measured\string_spec}
 
-\section{12}{Upper certificates and scope}
+\section{12}{Direct batches at a fixed active set}
+\noindent
+The dossier proposes grouping the rounds of Section~9 directly.
+The following local results are proved in Lean independently of the
+longest-prefix implementation. They apply after the entry comparison,
+while the previous letter still belongs to the active antichain.
+
+\head{A common limit} Write $f_x=h_x+R_x$. In the tied case take
+$A$ to be the active set. In the dominant case remove the unblocked
+leader $d$ from the active set to form $A$. Let $T$ list the $m>0$
+members of $A$ attaining its largest height $H$. Write them in round
+order. For a tied batch require the order to be valid both on entry
+and at its own repeat seam. In the dominant case order the competitors
+without a blocked letter. Compute
+$$ K=\min\left(N,\ \min_{x\in T}(R_x-1),\
+                         \min_{y\in A\setminus T}(H-f_y)\right), $$
+ignoring an empty minimum. Any $k\le K$ whole rounds leave all
+members of $T$ live. No lower type catches up before the final
+boundary. In the tied case these $k$ copies of $T$ are a prefix
+of the actual greedy word. A single scan distinguishes the two
+terms of the minimum by testing $f_x=H$.
+
+\head{Interleaving a leader} Set $G=f_d-H$. Insert $d$ before
+each competitor, and further restrict $k$ by $\lfloor(R_d-1)/m\rfloor$.
+Before round $i$, indexed from zero, the advantage is $G-i(m-1)$.
+Insist that this exceed $m$ so that the leader remains strictly
+ahead even after its last decrement in this round. Thus the additional
+limit is zero for $G\le m$, vacuous for $m=1$ and $G>1$, and otherwise
+$$ 1+\left\lfloor {G-m-1\over m-1}\right\rfloor . $$
+This is exact for the stated strict guard. Every allowed interleaving
+is a greedy prefix. At each competitor pick the leader is blocked.
+The competitors then follow precisely the unblocked walk on $A$.
+For example, with $G=9$ and $m=3$, the gaps at successive round
+starts are $9,7,5,3$. The guard allows three complete rounds.
+
+\head{End of a maximal batch} Either a new type joins the top
+set, or some member has just one copy left, or in the interleaved
+case the leader has at most $m$ copies left or advantage at most
+$m$. In the tied case a last copy prevents even one more complete
+nonexhausting round. In the dominant case induction on the remaining
+top competitors gives at most $2m$ further steps until the nonexhausting
+prefix ends or a tie occurs. Each continuing pair removes one of
+those competitors and preserves a terminal condition on the smaller
+set. These local bounds leave the global implementation and elementary
+cost of the direct method to be verified.
+\finish{Bulk.tied\string_prefix, paired\string_prefix, paired\string_end, growth, dominant\string_short}
+
+\section{13}{Upper certificates and scope}
 \noindent
 Mark each type deleted, isolated, or assigned a group. The local
 check requires every incomparable pair of surviving types to have
