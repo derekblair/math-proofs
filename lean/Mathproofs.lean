@@ -91,3 +91,6 @@ import MathProofs.CompressedJump.Elementary
 
 -- A 2k-edge matching in a strong clique forces a 2k-cycle for k ≥ 3 (CCKP 4.3, PR #153).
 import MathProofs.StrongCliqueMatching
+
+-- Exact rooted cyclically nonbacktracking traces after sparse edits (PR #156).
+import MathProofs.SparseEditRootedTraces
