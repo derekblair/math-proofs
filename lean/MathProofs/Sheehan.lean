@@ -23,4 +23,8 @@ import MathProofs.Sheehan.EightCutCert.Orbit11
 import MathProofs.Sheehan.EightCutCert.Orbit12
 import MathProofs.Sheehan.EightCutCert.Unsat
 import MathProofs.Sheehan.WeakDomination
+import MathProofs.Sheehan.QuarticPacking
+import MathProofs.Sheehan.EightCutShort
+import MathProofs.Sheehan.VertexConnectivity
+import MathProofs.Sheehan.WeakConnectivity
 import MathProofs.Sheehan.Main
