@@ -62,11 +62,18 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
 * `DiameterFour.TreeChart`, `DiameterFour.MergedChart`: shared parameterized full-tree and
   merged-tree chart builders and labellings supporting arbitrary degree-excess hubs in layer three,
   horizontal edges, and rim folds, with hub-free refutation transfers.
-* `DiameterFour.TwoDegreeFour42`: two nonadjacent degree-four hubs at order `42` force a `C₄` or
-  a `C₈` (`TwoDegreeFour42.false_of_42`), with `Basic`, `CaseT0`, `CaseNot0Mixed`, `CaseNot0Tree`,
-  `Normalize`, and `Certs*` (294 orbits/charts, 38,463 certificate nodes, 1 cut piece). Together
-  with `TwoDegreeFour44`, `TwoDegreeFour46` and `TwoHubs`, this proves `TwoDegreeFourGap`
-  unconditionally (`twoDegreeFourGap`).
+* `DiameterFour.TwoDegreeFour42`: two degree-four hubs (adjacent or nonadjacent) at order `42`
+  force a `C₄` or a `C₈` (`TwoDegreeFour42.false_of_42`, `TwoDegreeFour42.false_of_42_any`), with
+  `Basic`, `CaseT0`, `CaseNot0Mixed`, `CaseNot0Tree`, `Normalize`, and `Certs*` (294 nonadjacent
+  orbits/charts, 38,463 certificate nodes, 1 cut piece, plus 2 adjacent-hub charts in
+  `TwoDegreeFourAdj.Certs42`). Together with `TwoDegreeFour44`, `TwoDegreeFour46` and `TwoHubs`,
+  this proves `TwoDegreeFourGap` unconditionally (`twoDegreeFourGap`).
+* `DiameterFour.TwoDegreeFourAdj`: two adjacent degree-four hubs at all orders `> 40` (`42, 44,
+  46, 48`) force a `C₄` or a `C₈` (`TwoDegreeFourAdj.card_le_40_of_two_degree_four_adj`,
+  `TwoDegreeFourAdj.twoDegreeFour_four_or_eight_of_gt_40_adj`), via `Order46`, `Order44`,
+  `TwoDegreeFour42.false_of_42_any`, and `TwoHubs.false_of_top_order`, backed by 70 zero-cut
+  kernel-checked certificates across `Certs42`, `Certs44`, and `Certs46` (11,547 nodes total).
+  This eliminates `DucoffeDumitruCubic48` (Theorem 5.1(3)) from `TwoDegreeFourTheorem`.
 * `DiameterFour.MixedHub45`: hubs of degrees four and five at order `45` force a `C₄` or a `C₈`
   (`MixedHub45.false_of_45`), via six universal hub-free certificates (`MixedHub45.Certs`, 10,894
   nodes, 2 cut pieces) covering `t ∈ {0, 1, 2, 3}` and excluding `b₃ = 1`.
@@ -96,12 +103,12 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   and its gap proposition (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`,
   `mixedHubTheorem_of`, and the `_of_small` forms).
 * `DiameterFour.Residual`: the unconditional order bounds `40`, `40`, `40`
-  (`card_le_40_of_single_hub`, `card_le_40_of_two_degree_four`, `card_le_40_of_mixed`), the
-  unconditional order-`> 40` `{C₄, C₈}` theorems (`singleHub_four_or_eight_of_gt_40`,
-  `twoDegreeFour_four_or_eight_of_gt_40`, `mixedHub_four_or_eight_of_gt_40`), all three
+  (`card_le_40_of_single_hub`, `card_le_40_of_two_degree_four`,
+  `card_le_40_of_two_degree_four_all`, `card_le_40_of_mixed`), the unconditional order-`> 40`
+  `{C₄, C₈}` theorems (`singleHub_four_or_eight_of_gt_40`, `twoDegreeFour_four_or_eight_of_gt_40`,
+  `twoDegreeFour_four_or_eight_of_gt_40_all`, `mixedHub_four_or_eight_of_gt_40`), all three
   unconditional gap theorems (`singleHubGap`, `twoDegreeFourGap`, `mixedHubGap`), and all three
-  headline theorems from Ducoffe–Dumitru Theorem 5.1 (or its four profile restrictions) alone
-  (`singleHubTheorem_of_dd`, `singleHubTheorem_of_singleHubSmall`, `twoDegreeFourTheorem_of_dd`,
-  `twoDegreeFourTheorem_of_small_adj`, `mixedHubTheorem_of_dd`,
-  `mixedHubTheorem_of_mixedHubSmall`), retaining all earlier bridge theorems unchanged.
+  headline theorems from `DucoffeDumitruOrder40` (`n ≤ 40`) alone (`singleHubTheorem_of_dd`,
+  `twoDegreeFourAdjacent_of_dd40`, `twoDegreeFourTheorem_of_dd40`, `mixedHubTheorem_of_dd`,
+  `allThreeTheorems_of_dd40`), retaining all earlier bridge theorems unchanged.
 -/

@@ -5429,6 +5429,412 @@ static void runUM41(const string& outdir) {
   fprintf(stderr, "U-M41 GRAND TOTAL: %lld nodes\n", totalNodes);
 }
 
+// Universal solver variant that pre-saturates any open vertex (`>= nClosed`) already at its
+// target degree in `E`, wrapping explicit `Cert.sat` nodes at the root so the certificate still
+// replays against the standard initial state `init nVerts E (List.range nClosed) 0 0`.
+static int solveUniversalChartPreSat(int nVerts, const vector<pair<int, int>>& E, int nClosed,
+                                     const vector<pair<int, int>>& baseEx, U ignoreMask,
+                                     int maxVar, int& totalNodesOut) {
+  N = nVerts; FULL = (N == 64) ? ~0ULL : bit(N) - 1;
+  State S0{};
+  for (auto [a, b] : E) addE(S0, a, b);
+  for (int i = 0; i < nClosed; i++) S0.S |= bit(i);
+  for (int i = 0; i < N; i++) delta[i] = 3;
+  for (auto [u, dg] : baseEx) delta[u] = dg;
+
+  vector<int> preSat;
+  State Ssat = S0;
+  for (int i = nClosed; i < N; i++) {
+    int dg = pc(S0.P[i]);
+    if (dg > delta[i]) { fprintf(stderr, "U-TAdj vertex %d exceeds target deg\n", i); exit(1); }
+    if (dg == delta[i]) {
+      assert(!(ignoreMask & bit(i)));
+      preSat.push_back(i);
+      Ssat.S |= bit(i);
+    }
+  }
+  uOpenV.clear();
+  for (int i = nClosed; i < N; i++) if (!(Ssat.S & bit(i))) uOpenV.push_back(i);
+
+  pool.clear(); pieces.clear(); holeStates.clear();
+  int rt = -1;
+  vector<int> bc;
+  if (baseCycleU(S0, bc)) {
+    rt = mkl(bc.size() == 4 ? CYC4 : CYC8, 0, bc);
+  } else {
+    int d[64][64];
+    for (int s = 0; s < N; s++) {
+      fill(d[s], d[s] + N, 99); d[s][s] = 0;
+      queue<int> q; q.push(s);
+      while (!q.empty()) {
+        int x = q.front(); q.pop();
+        for (U z = S0.P[x]; z;) { int y = take(z); if (d[s][y] == 99) { d[s][y] = d[s][x] + 1; q.push(y); } }
+      }
+    }
+    vector<pair<pair<int, int>, vector<int>>> unsafe;
+    for (size_t a = 0; a < uOpenV.size(); a++)
+      for (size_t b = a + 1; b < uOpenV.size(); b++) {
+        int u = uOpenV[a], v = uOpenV[b];
+        if (Ssat.P[u] & bit(v)) continue;
+        vector<int> cyc;
+        if (cycleWith(Ssat, u, v, cyc)) unsafe.push_back({{u, v}, cyc});
+      }
+    State S1 = Ssat;
+    for (auto& e : unsafe) addA(S1, e.first.first, e.first.second);
+    vector<Clause> baseClauses;
+    for (int a = 0; a < N; a++) for (int b = a + 1; b < N; b++) if (d[a][b] > 4) {
+      int da = 99, db = 99;
+      for (int r : uOpenV) { da = min(da, d[a][r]); db = min(db, d[b][r]); }
+      if (da + db < 3) continue;
+      Clause cl{a, b, {}};
+      for (size_t x = 0; x < uOpenV.size(); x++) for (size_t y = x + 1; y < uOpenV.size(); y++) {
+        int i = uOpenV[x], j = uOpenV[y];
+        if (!(S1.A[i] & bit(j)) && (d[a][i] + d[b][j] <= 3 || d[a][j] + d[b][i] <= 3)) cl.pr.push_back({i, j});
+      }
+      baseClauses.push_back(cl);
+    }
+    vector<int> baseOpen = uOpenV;
+    vector<Node> bestPool;
+    int bestRt = -1, bestNc = 1e9;
+    uint64_t rng = 0x123456789abcdefULL;
+    for (int v = 0; v < maxVar; v++) {
+      uOpenV = baseOpen;
+      clauses = baseClauses;
+      if (v > 0) {
+        for (size_t i = uOpenV.size(); i > 1; i--) {
+          rng = rng * 6364136223846793005ULL + 1442695040888963407ULL;
+          swap(uOpenV[i - 1], uOpenV[(rng >> 33) % i]);
+        }
+        for (size_t i = clauses.size(); i > 1; i--) {
+          rng = rng * 6364136223846793005ULL + 1442695040888963407ULL;
+          swap(clauses[i - 1], clauses[(rng >> 33) % i]);
+        }
+      }
+      pool.clear(); openLeaf = false;
+      int r = solveFastU(S1, ignoreMask);
+      if (openLeaf) { fprintf(stderr, "OPEN leaf in U-TAdj solver!\n"); exit(1); }
+      for (int k = (int)unsafe.size() - 1; k >= 0; k--) {
+        int y = mkl(unsafe[k].second.size() == 4 ? CYC4 : CYC8, 0, unsafe[k].second);
+        r = mk(SPLIT, unsafe[k].first.first, unsafe[k].first.second, y, r);
+      }
+      for (int k = (int)preSat.size() - 1; k >= 0; k--) {
+        int u = preSat[k];
+        vector<int> nbrs;
+        for (U z = S0.P[u]; z;) nbrs.push_back(take(z));
+        r = mkl(SAT, u, nbrs, r);
+      }
+      int nc = nodeCount(r);
+      if (nc < bestNc) { bestNc = nc; bestRt = r; bestPool = pool; }
+      if (bestNc <= 2000) break;
+    }
+    pool = move(bestPool);
+    rt = bestRt;
+  }
+  totalNodesOut = nodeCount(rt);
+  if (!replay(rt, S0)) { fprintf(stderr, "U-TAdj replay failed\n"); exit(1); }
+  for (int i = 0; i < N; i++) if ((ignoreMask & bit(i)) && mentionsHub(rt, i)) {
+    fprintf(stderr, "U-TAdj cert mentions ignored vertex %d\n", i); exit(1);
+  }
+  cut(rt, S0);
+  for (auto& p : pieces) holeStates.push_back(p.second);
+  for (size_t k = 0; k < pieces.size(); k++) {
+    if (!replay(pieces[k].first, pieces[k].second)) { fprintf(stderr, "U-TAdj piece %zu replay failed\n", k); exit(1); }
+    for (int i = 0; i < N; i++) if ((ignoreMask & bit(i)) && mentionsHub(pieces[k].first, i)) {
+      fprintf(stderr, "U-TAdj piece %zu mentions ignored vertex %d\n", k, i); exit(1);
+    }
+  }
+  if (!replay(rt, S0)) { fprintf(stderr, "U-TAdj post-cut root replay failed\n"); exit(1); }
+  return rt;
+}
+
+static void runUTAdj(const string& outdir) {
+  auto writeFile = [&](const string& fname, const string& body) {
+    FILE* f = fopen(fname.c_str(), "w");
+    if (!f) { perror(fname.c_str()); exit(1); }
+    fputs(body.c_str(), f);
+    fclose(f);
+  };
+  long long totalNodes = 0;
+
+  // ==================== 1. Certs42.lean ====================
+  // Two missing adjacent-hub t=2 (3h0f) charts at order 42: hor = [(10, 18), (14, hb), (18, hb)]
+  // for hb in {19, 20}.
+  {
+    string out = "import MathProofs.ErdosGyarfas.DiameterFour.TreeChart\n"
+                 "import MathProofs.ErdosGyarfas.DiameterFour.Completion\n\n"
+                 "/-!\n# Kernel-checked certificates for adjacent degree-four hubs at order `42`\n\n"
+                 "Generated by `certgen.cpp U-TAdj`; do not edit by hand.\n-/\n\n"
+                 "namespace MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFourAdj.Certs42\n\n"
+                 "open Completion TreeChart\n\n";
+    long long sNodes = 0;
+    for (int hb : {19, 20}) {
+      vector<pair<int, int>> E; vector<int> br;
+      bool ok = buildTreeChart(42, {{18, 1}, {hb, 1}}, {{10, 18}, {14, hb}, {18, hb}}, {}, E, br);
+      assert(ok);
+      int nc = 0;
+      int rt = solveUniversalChartPreSat(42, E, 22, {{18, 4}, {hb, 4}}, 0ULL, 8, nc);
+      assert(pieces.empty());
+      sNodes += nc; totalNodes += nc;
+      string tag = "ref_42_" + to_string(hb);
+      string initExpr = "(init 42 (TreeChart.E [(18, 1), (" + to_string(hb) +
+                        ", 1)] [(10, 18), (14, " + to_string(hb) + "), (18, " + to_string(hb) +
+                        ")] []) cl 0 0)";
+      emitConcreteTwoHub(out, tag, 42, 18, 4, hb, 4, initExpr, rt);
+    }
+    out += "end MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFourAdj.Certs42\n";
+    writeFile(outdir + "/Certs42.lean", out);
+    fprintf(stderr, "U-TAdj 42: 2 certs, %lld nodes\n", sNodes);
+  }
+
+  // ==================== 2. Certs44.lean ====================
+  // Universal hub-independent order-44 Chart A (`t = 0`, `hor = [(10, 14)]`, `folds = []`).
+  // Works for ALL pairs `p, q in allRim 44`, adjacent or nonadjacent!
+  {
+    string out = "import MathProofs.ErdosGyarfas.DiameterFour.TreeChart\n"
+                 "import MathProofs.ErdosGyarfas.DiameterFour.Completion\n\n"
+                 "/-!\n# Kernel-checked universal certificate for adjacent degree-four hubs at order `44`\n\n"
+                 "Generated by `certgen.cpp U-TAdj`; do not edit by hand.\n-/\n\n"
+                 "namespace MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFourAdj.Certs44\n\n"
+                 "open Completion TreeChart\n\n";
+    vector<pair<int, int>> E; vector<int> br;
+    bool ok = buildTreeChart(44, {}, {{10, 14}}, {}, E, br);
+    assert(ok);
+    U ignAll = 0; for (int v = 22; v < 44; v++) ignAll |= bit(v);
+    int nc = 0;
+    int rt = solveUniversalChartPreSat(44, E, 22, {}, ignAll, 16, nc);
+    assert(pieces.empty());
+    totalNodes += nc;
+    emitTwoHubUniversal(out, "ref_44_t0", 44, 4, 4,
+                        "(init 44 (TreeChart.E [] [(10, 14)] []) cl 0 0)", "(allRim 44)", 0, 0, rt);
+    out += "end MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFourAdj.Certs44\n";
+    writeFile(outdir + "/Certs44.lean", out);
+    fprintf(stderr, "U-TAdj 44: 1 universal cert, %d nodes\n", nc);
+  }
+
+  // ==================== 3. Certs46.lean ====================
+  // Order 46 adjacent degree-four hubs:
+  //   1a. Different branches of `c₁`: 1 cert (`ref_46_diff`)
+  //   1b. Same branch of `c₁`: 13 direct certs (`refuted_same_direct`) + 40 split certs (`refuted_same_ext`)
+  //   2.  Different cones `ch ≠ ck` fork: 1 (`s₂ = 24`) + 12 (`s₂ ∈ {25, 27, 28, 38}`, `w ∈ {34, 35, 36}`)
+  {
+    string out = "import MathProofs.ErdosGyarfas.DiameterFour.TreeChart\n"
+                 "import MathProofs.ErdosGyarfas.DiameterFour.Completion\n\n"
+                 "/-!\n# Kernel-checked certificates for adjacent degree-four hubs at order `46`\n\n"
+                 "Generated by `certgen.cpp U-TAdj`; do not edit by hand.\n-/\n\n"
+                 "namespace MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFourAdj.Certs46\n\n"
+                 "open Completion TreeChart\n\n";
+    long long sNodes = 0;
+
+    // 1a. Different branches of `c₁`
+    {
+      vector<pair<int, int>> E; vector<int> br;
+      bool ok = buildTreeChart(46, {{10, 1}, {14, 1}}, {{10, 14}}, {}, E, br);
+      assert(ok);
+      int nc = 0;
+      int rt = solveUniversalChartPreSat(46, E, 22, {{10, 4}, {14, 4}}, 0ULL, 8, nc);
+      assert(pieces.empty());
+      sNodes += nc; totalNodes += nc;
+      emitConcreteTwoHub(out, "ref_46_diff", 46, 10, 4, 14, 4,
+                         "(init 46 (TreeChart.E [(10, 1), (14, 1)] [(10, 14)] []) cl 0 0)", rt);
+    }
+
+    // Helper definition shared by 1b direct and 1b extended
+    out += "def extraSameBase (k w₁ w₂ : ℕ) : List (ℕ × ℕ) :=\n"
+           "  let ck0 := if k = 11 then 24 else 26\n"
+           "  let ck1 := if k = 11 then 25 else 27\n"
+           "  [(22, 30), (23, 34), (ck0, w₁), (ck1, w₂)]\n\n";
+
+    // 1b direct (13 tuples) and 1b extended (40 tuples)
+    set<tuple<int, int, int>> splitSet = {
+      {11, 32, 36}, {12, 31, 35}, {12, 31, 36}, {12, 32, 35}, {12, 32, 36}
+    };
+    struct DirectItem { int k, w1, w2; string cs; int nc; };
+    vector<DirectItem> directItems;
+    for (int k : {11, 12}) for (int w1 : {30, 31, 32}) for (int w2 : {34, 35, 36}) {
+      if (splitSet.count({k, w1, w2})) continue;
+      vector<pair<int, int>> E; vector<int> br;
+      bool ok = buildTreeChart(46, {{10, 1}, {k, 1}}, {{10, k}}, {}, E, br);
+      assert(ok);
+      int ck0 = (k == 11) ? 24 : 26, ck1 = (k == 11) ? 25 : 27;
+      E.push_back({22, 30}); E.push_back({23, 34});
+      E.push_back({ck0, w1}); E.push_back({ck1, w2});
+      int nc = 0;
+      int rt = solveUniversalChartPreSat(46, E, 22, {{10, 4}, {k, 4}}, 0ULL, 8, nc);
+      assert(pieces.empty());
+      sNodes += nc; totalNodes += nc;
+      string cs; emitTerm(cs, rt);
+      directItems.push_back({k, w1, w2, cs, nc});
+    }
+
+    out += "abbrev DirectSpec := ℕ × ℕ × ℕ\n\n"
+           "noncomputable def checkDirectEntry (entry : DirectSpec × Cert) : Bool :=\n"
+           "  let (k, w₁, w₂) := entry.1\n"
+           "  let st := init 46 (TreeChart.E [(10, 1), (k, 1)] [(10, k)] [] ++ extraSameBase k w₁ w₂) cl 0 0\n"
+           "  check 46 [] [(10, 4), (k, 4)] entry.2 st.1 st.2.1 st.2.2\n\n"
+           "noncomputable def directChunk : List (DirectSpec × Cert) := [\n";
+    for (size_t i = 0; i < directItems.size(); i++) {
+      auto& it = directItems[i];
+      out += "  ((" + to_string(it.k) + ", " + to_string(it.w1) + ", " + to_string(it.w2) + "),\n   " +
+             it.cs + ")" + (i + 1 < directItems.size() ? ",\n" : "]\n\n");
+    }
+    out += "def directSameSpecs : List DirectSpec := [\n";
+    for (size_t i = 0; i < directItems.size(); i++) {
+      auto& it = directItems[i];
+      out += "  (" + to_string(it.k) + ", " + to_string(it.w1) + ", " + to_string(it.w2) + ")" +
+             (i + 1 < directItems.size() ? ",\n" : "]\n\n");
+    }
+    out += "private theorem directSameSpecs_eq : directSameSpecs = directChunk.map Prod.fst := rfl\n"
+           "theorem directChunk_ok : directChunk.all checkDirectEntry = true := by decide +kernel\n\n"
+           "theorem refuted_same_direct (k w₁ w₂ : ℕ) (h : (k, w₁, w₂) ∈ directSameSpecs) :\n"
+           "    Refuted 46 [(10, 4), (k, 4)]\n"
+           "      (init 46 (TreeChart.E [(10, 1), (k, 1)] [(10, k)] [] ++ extraSameBase k w₁ w₂) cl 0 0) := by\n"
+           "  rw [directSameSpecs_eq] at h\n"
+           "  obtain ⟨⟨s', c⟩, hmem, heq⟩ := List.mem_map.mp h\n"
+           "  subst heq\n"
+           "  have he := List.all_eq_true.mp directChunk_ok _ hmem\n"
+           "  dsimp only [checkDirectEntry, init] at he\n"
+           "  exact check_sound (R := []) refuted_nil c _ _ _ he\n\n";
+
+    // 1b extended (5 * 8 = 40 tuples), chunked into <= 3000 nodes per chunk
+    struct ExtItem { int k, w1, w2, v; string cs; int nc; };
+    vector<ExtItem> extItems;
+    for (auto [k, w1, w2] : splitSet) {
+      int ck0 = (k == 11) ? 24 : 26, ck1 = (k == 11) ? 25 : 27;
+      for (int v : {23, 24, 25, 26, 27, 28, 29, 38}) {
+        vector<pair<int, int>> E; vector<int> br;
+        bool ok = buildTreeChart(46, {{10, 1}, {k, 1}}, {{10, k}}, {}, E, br);
+        assert(ok);
+        E.push_back({22, 30}); E.push_back({23, 34});
+        E.push_back({ck0, w1}); E.push_back({ck1, w2});
+        E.push_back({22, v});
+        int nc = 0;
+        int rt = solveUniversalChartPreSat(46, E, 22, {{10, 4}, {k, 4}}, 0ULL, 8, nc);
+        assert(pieces.empty());
+        sNodes += nc; totalNodes += nc;
+        string cs; emitTerm(cs, rt);
+        extItems.push_back({k, w1, w2, v, cs, nc});
+      }
+    }
+
+    out += "abbrev ExtSpec := ℕ × ℕ × ℕ × ℕ\n\n"
+           "noncomputable def checkExtEntry (entry : ExtSpec × Cert) : Bool :=\n"
+           "  let (k, w₁, w₂, v) := entry.1\n"
+           "  let st := init 46 (TreeChart.E [(10, 1), (k, 1)] [(10, k)] [] ++ extraSameBase k w₁ w₂ ++ [(22, v)]) cl 0 0\n"
+           "  check 46 [] [(10, 4), (k, 4)] entry.2 st.1 st.2.1 st.2.2\n\n";
+    int nExtChunks = 0;
+    size_t pos = 0;
+    while (pos < extItems.size()) {
+      int acc = 0; size_t start = pos;
+      while (pos < extItems.size() && (pos == start || (acc + extItems[pos].nc <= 3000 && pos - start < 20))) {
+        acc += extItems[pos].nc; pos++;
+      }
+      string cn = "extChunk" + to_string(nExtChunks);
+      out += "noncomputable def " + cn + " : List (ExtSpec × Cert) := [\n";
+      for (size_t i = start; i < pos; i++) {
+        auto& it = extItems[i];
+        out += "  ((" + to_string(it.k) + ", " + to_string(it.w1) + ", " + to_string(it.w2) + ", " +
+               to_string(it.v) + "),\n   " + it.cs + ")" + (i + 1 < pos ? ",\n" : "]\n\n");
+      }
+      out += "def " + cn + "Specs : List ExtSpec := [\n";
+      for (size_t i = start; i < pos; i++) {
+        auto& it = extItems[i];
+        out += "  (" + to_string(it.k) + ", " + to_string(it.w1) + ", " + to_string(it.w2) + ", " +
+               to_string(it.v) + ")" + (i + 1 < pos ? ",\n" : "]\n\n");
+      }
+      out += "private theorem " + cn + "Specs_eq : " + cn + "Specs = " + cn + ".map Prod.fst := rfl\n";
+      out += "theorem " + cn + "_ok : " + cn + ".all checkExtEntry = true := by decide +kernel\n\n";
+      nExtChunks++;
+    }
+    out += "def extSameSpecs : List ExtSpec :=\n  ";
+    for (int k = 0; k < nExtChunks; k++) out += (k ? " ++ " : "") + string("extChunk") + to_string(k) + "Specs";
+    out += "\n\n";
+    out += "private theorem refuted_ext_of_chunk {xs : List (ExtSpec × Cert)}\n"
+           "    (hok : xs.all checkExtEntry = true) {s : ExtSpec} (hs : s ∈ xs.map Prod.fst) :\n"
+           "    Refuted 46 [(10, 4), (s.1, 4)]\n"
+           "      (init 46 (TreeChart.E [(10, 1), (s.1, 1)] [(10, s.1)] [] ++ extraSameBase s.1 s.2.1 s.2.2.1 ++ [(22, s.2.2.2)]) cl 0 0) := by\n"
+           "  obtain ⟨⟨s', c⟩, hmem, rfl⟩ := List.mem_map.mp hs\n"
+           "  have he := List.all_eq_true.mp hok _ hmem\n"
+           "  dsimp only [checkExtEntry, init] at he\n"
+           "  exact check_sound (R := []) refuted_nil c _ _ _ he\n\n";
+    out += "theorem refuted_same_ext (k w₁ w₂ v : ℕ) (h : (k, w₁, w₂, v) ∈ extSameSpecs) :\n"
+           "    Refuted 46 [(10, 4), (k, 4)]\n"
+           "      (init 46 (TreeChart.E [(10, 1), (k, 1)] [(10, k)] [] ++ extraSameBase k w₁ w₂ ++ [(22, v)]) cl 0 0) := by\n"
+           "  simp only [extSameSpecs, List.mem_append] at h\n";
+    string pat = "h0";
+    for (int k = 1; k < nExtChunks; k++) pat = "(" + pat + " | h" + to_string(k) + ")";
+    out += "  rcases h with " + pat + "\n";
+    for (int k = 0; k < nExtChunks; k++)
+      out += "  · rw [extChunk" + to_string(k) + "Specs_eq] at h" + to_string(k) +
+             "; exact refuted_ext_of_chunk extChunk" + to_string(k) + "_ok h" + to_string(k) + "\n";
+    out += "\n";
+
+    // 2. Different cones `ch ≠ ck` fork
+    // 2a. `s₂ = 24`
+    {
+      vector<pair<int, int>> E; vector<int> br;
+      bool ok = buildTreeChart(46, {{10, 1}}, {}, {{10, 12}}, E, br);
+      assert(ok);
+      E.push_back({22, 30}); E.push_back({23, 31}); E.push_back({24, 34}); E.push_back({22, 24});
+      int nc = 0;
+      int rt = solveUniversalChartPreSat(46, E, 22, {{10, 4}, {22, 4}}, 0ULL, 8, nc);
+      assert(pieces.empty());
+      sNodes += nc; totalNodes += nc;
+      emitConcreteTwoHub(out, "ref_46_fork_24", 46, 10, 4, 22, 4,
+                         "(init 46 (TreeChart.E [(10, 1)] [] [(10, 12)] ++ [(22, 30), (23, 31), (24, 34), (22, 24)]) cl 0 0)", rt);
+    }
+    // 2b. `s₂ ∈ {25, 27, 28, 38}`, `w ∈ {34, 35, 36}` (12 tuples)
+    struct ForkItem { int s2, w; string cs; int nc; };
+    vector<ForkItem> forkItems;
+    for (int s2 : {25, 27, 28, 38}) for (int w : {34, 35, 36}) {
+      vector<pair<int, int>> E; vector<int> br;
+      bool ok = buildTreeChart(46, {{10, 1}}, {}, {{10, 12}}, E, br);
+      assert(ok);
+      E.push_back({22, 30}); E.push_back({23, 31}); E.push_back({24, 34});
+      E.push_back({22, s2}); E.push_back({s2, w});
+      int nc = 0;
+      int rt = solveUniversalChartPreSat(46, E, 22, {{10, 4}, {22, 4}}, 0ULL, 8, nc);
+      assert(pieces.empty());
+      sNodes += nc; totalNodes += nc;
+      string cs; emitTerm(cs, rt);
+      forkItems.push_back({s2, w, cs, nc});
+    }
+    out += "abbrev ForkSpec := ℕ × ℕ\n\n"
+           "noncomputable def checkForkEntry (entry : ForkSpec × Cert) : Bool :=\n"
+           "  let (s₂, w) := entry.1\n"
+           "  let st := init 46 (TreeChart.E [(10, 1)] [] [(10, 12)] ++ [(22, 30), (23, 31), (24, 34), (22, s₂), (s₂, w)]) cl 0 0\n"
+           "  check 46 [] [(10, 4), (22, 4)] entry.2 st.1 st.2.1 st.2.2\n\n"
+           "noncomputable def forkChunk : List (ForkSpec × Cert) := [\n";
+    for (size_t i = 0; i < forkItems.size(); i++) {
+      auto& it = forkItems[i];
+      out += "  ((" + to_string(it.s2) + ", " + to_string(it.w) + "),\n   " + it.cs + ")" +
+             (i + 1 < forkItems.size() ? ",\n" : "]\n\n");
+    }
+    out += "def forkExtSpecs : List ForkSpec := [\n";
+    for (size_t i = 0; i < forkItems.size(); i++) {
+      auto& it = forkItems[i];
+      out += "  (" + to_string(it.s2) + ", " + to_string(it.w) + ")" +
+             (i + 1 < forkItems.size() ? ",\n" : "]\n\n");
+    }
+    out += "private theorem forkExtSpecs_eq : forkExtSpecs = forkChunk.map Prod.fst := rfl\n"
+           "theorem forkChunk_ok : forkChunk.all checkForkEntry = true := by decide +kernel\n\n"
+           "theorem refuted_fork_ext (s₂ w : ℕ) (h : (s₂, w) ∈ forkExtSpecs) :\n"
+           "    Refuted 46 [(10, 4), (22, 4)]\n"
+           "      (init 46 (TreeChart.E [(10, 1)] [] [(10, 12)] ++ [(22, 30), (23, 31), (24, 34), (22, s₂), (s₂, w)]) cl 0 0) := by\n"
+           "  rw [forkExtSpecs_eq] at h\n"
+           "  obtain ⟨⟨s', c⟩, hmem, heq⟩ := List.mem_map.mp h\n"
+           "  subst heq\n"
+           "  have he := List.all_eq_true.mp forkChunk_ok _ hmem\n"
+           "  dsimp only [checkForkEntry, init] at he\n"
+           "  exact check_sound (R := []) refuted_nil c _ _ _ he\n\n";
+
+    out += "end MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFourAdj.Certs46\n";
+    writeFile(outdir + "/Certs46.lean", out);
+    fprintf(stderr, "U-TAdj 46: 1 diff + 13 direct + 40 ext (%d chunks) + 13 fork, %lld nodes\n",
+            nExtChunks, sNodes);
+  }
+  fprintf(stderr, "U-TAdj GRAND TOTAL: %lld nodes\n", totalNodes);
+}
+
 int main(int argc, char** argv) {
   if (argc < 3) { fprintf(stderr, "usage: certgen CHART OUTDIR [ROWS_PER_FILE] [PIECE_LIMIT] [VARIANTS]\n"); return 2; }
   string chartName = argv[1], outdir = argv[2];
@@ -5438,6 +5844,7 @@ int main(int argc, char** argv) {
   if (chartName == "U-T42") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUT42(outdir); return 0; }
   if (chartName == "U-M43") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUM43(outdir); return 0; }
   if (chartName == "U-M41") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUM41(outdir); return 0; }
+  if (chartName == "U-TAdj") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUTAdj(outdir); return 0; }
   int rowsPerFile = argc > 3 ? atoi(argv[3]) : 16;
   limit = argc > 4 ? atoi(argv[4]) : 4000;
   variants = argc > 5 ? atoi(argv[5]) : 16;

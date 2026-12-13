@@ -1,6 +1,7 @@
 import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour42.Basic
 import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour42.CaseT0
 import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour42.CaseNot0Mixed
+import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFourAdj.Certs42
 
 /-!
 # Two degree-four hubs at order 42: `t > 0`, rooted-tree case (`b₃ = 0`)
@@ -474,9 +475,42 @@ theorem false_of_not0_tree (ht : ∀ w, 3 ≤ G.dist h w → 3 ≤ G.dist k w �
                 · exact ⟨by omega, by omega, by omega, ha10_18⟩
                 · exact ⟨by omega, by omega, by omega, ha14_hb⟩) (by simp; omega)
         simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hnm
-        have hne_18hb : (a, b) ≠ (18, hb) := fun heq => by
-          rcases Prod.mk.inj heq with ⟨rfl, rfl⟩
-          exact H'.nadj (by rw [← hf1_18, ← hf1_hb]; exact ha_ab)
+        by_cases h18hb : (a, b) = (18, hb)
+        · -- Adjacent-hub subcase `(a, b) = (18, hb)`: refuted directly by `TwoDegreeFourAdj.Certs42`.
+          obtain ⟨ha18, hbhb⟩ := Prod.mk.inj h18hb
+          rw [ha18, hbhb] at ha_ab
+          have hh1_all := all_horiz_of_eq hc hT₁ (es := [(10, 18), (14, hb), (18, hb)])
+            (by rcases hhb_or with rfl | rfl <;> decide)
+            (by intro e he; simp at he; rcases he with rfl | rfl | rfl
+                · exact ⟨by omega, by omega, by omega, ha10_18⟩
+                · exact ⟨by omega, by omega, by omega, ha14_hb⟩
+                · exact ⟨by omega, by omega, by omega, ha_ab⟩) (by simp; omega)
+          have hlen42 : 22 + ([] : List (V × ℕ × ℕ)).length +
+              (freshSlots [(18, 1), (hb, 1)] [(10, 18), (14, hb), (18, hb)]
+                (([] : List (V × ℕ × ℕ)).map Prod.snd)).length = 42 := by
+            rcases hhb_or with rfl | rfl <;> (simp; decide)
+          obtain ⟨-, g, hgt, hErange, hE, hCl, hfar, -⟩ :=
+            TreeChart.exists_labels hc hT₁ (n := 42) (near := [(18, 1), (hb, 1)])
+              (hor := [(10, 18), (14, hb), (18, hb)]) (rlist := []) hdeg₁
+              (by rcases hhb_or with rfl | rfl <;> decide)
+              (by rcases hhb_or with rfl | rfl <;> decide)
+              (by intro e he; simp at he; rcases he with rfl | rfl | rfl
+                  · exact ha10_18
+                  · exact ha14_hb
+                  · exact ha_ab)
+              hh1_all (by simp) (fun _ hm => by cases hm)
+              (fun r dr => nbrAt_le_two_of_tree hc hT₁ H'.no4 H'.no8 dr)
+              (fun r dr nr => by
+                have := sub_one_le_surplus (G := G) (y := x) (i := 3) (j := 4) rfl dr; omega)
+              hlen42
+          rcases hhb_or with rfl | rfl
+          · exact H'.false_of_chart_labels_init0 g hErange hE hCl hfar (by decide) (by decide)
+              ((hgt 18 (by decide)).trans hf1_18) ((hgt 19 (by decide)).trans hf1_hb)
+              TwoDegreeFourAdj.Certs42.ref_42_19
+          · exact H'.false_of_chart_labels_init0 g hErange hE hCl hfar (by decide) (by decide)
+              ((hgt 18 (by decide)).trans hf1_18) ((hgt 20 (by decide)).trans hf1_hb)
+              TwoDegreeFourAdj.Certs42.ref_42_20
+        have hne_18hb : (a, b) ≠ (18, hb) := h18hb
         have hfeas : isFeas [(18, 1), (hb, 1)] [(10, 18), (14, hb), (a, b)] [] = true :=
           isFeas_of_tree hT₁ (rlist := []) hdeg₁
             (by simp [Ne.symm hnm.1, Ne.symm hnm.2])

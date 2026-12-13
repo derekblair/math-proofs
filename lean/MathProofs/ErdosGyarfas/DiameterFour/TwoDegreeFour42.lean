@@ -25,12 +25,12 @@ universe u
 
 variable {V : Type u} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
 
-/-- **Order `42` with two non-adjacent degree-four hubs has a `C₄` or a `C₈`.** -/
-theorem false_of_42 {h k : V} (hdiam : DiamLE G 4) (hne : h ≠ k) (dh : G.degree h = 4)
+/-- **Order `42` with two degree-four hubs (adjacent or nonadjacent) has a `C₄` or a `C₈`.** -/
+theorem false_of_42_any {h k : V} (hdiam : DiamLE G 4) (hne : h ≠ k) (dh : G.degree h = 4)
     (dk : G.degree k = 4) (hcubic : ∀ v, v ≠ h → v ≠ k → G.degree v = 3)
-    (hnadj : ¬G.Adj h k) (no4 : ¬HasCycleOfLength G 4) (no8 : ¬HasCycleOfLength G 8)
+    (no4 : ¬HasCycleOfLength G 4) (no8 : ¬HasCycleOfLength G 8)
     (hcard : Fintype.card V = 42) : False := by
-  let H : Hyp G h k := ⟨hdiam, hne, dh, dk, hcubic, hnadj, no4, no8, hcard⟩
+  let H : Hyp G h k := ⟨hdiam, hne, dh, dk, hcubic, no4, no8, hcard⟩
   have ht : ∀ w, 3 ≤ G.dist h w → 3 ≤ G.dist k w → G.dist w h = 3 ∨ G.dist w k = 3 := by
     intro w hwh hwk
     by_contra hnot
@@ -42,5 +42,12 @@ theorem false_of_42 {h k : V} (hdiam : DiamLE G 4) (hne : h ≠ k) (dh : G.degre
     exact H.false_of_t0 dh4 dk4
   obtain ⟨x, y, z, hyz, hxy, hxz, hxh, hxk, hyh, hyk, hzh, hzk⟩ := H.exists_far_two_nbrs
   exact H.false_of_not0_tree ht hyz hxy hxz hxh hxk hyh hyk hzh hzk
+
+/-- **Order `42` with two non-adjacent degree-four hubs has a `C₄` or a `C₈`.** -/
+theorem false_of_42 {h k : V} (hdiam : DiamLE G 4) (hne : h ≠ k) (dh : G.degree h = 4)
+    (dk : G.degree k = 4) (hcubic : ∀ v, v ≠ h → v ≠ k → G.degree v = 3)
+    (_hnadj : ¬G.Adj h k) (no4 : ¬HasCycleOfLength G 4) (no8 : ¬HasCycleOfLength G 8)
+    (hcard : Fintype.card V = 42) : False :=
+  false_of_42_any hdiam hne dh dk hcubic no4 no8 hcard
 
 end MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour42
