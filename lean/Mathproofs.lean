@@ -79,4 +79,5 @@ import MathProofs.ErdosGyarfas.LinearC3
 -- Hamilton-cycle switching and Sheehan cut/obstruction modules (PR #149)
 import Mathproofs.Combinatorics.SheehanOddGuardModule
 import Mathproofs.Combinatorics.SheehanBothFixedMatchings
+import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 import MathProofs.Sheehan

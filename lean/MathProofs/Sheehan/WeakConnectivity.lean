@@ -1,4 +1,5 @@
 import MathProofs.Sheehan.WeakDomination
+import MathProofs.Sheehan.VertexConnectivity
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.ZMod.Defs
@@ -238,11 +239,6 @@ private lemma hits_every_block (D A : Finset (Vertex k)) (hd : D.card ≤ 3)
   omega
 
 end Lift
-
-/-- A finite graph is four-vertex-connected if it has at least five vertices
-and deleting any set of at most three vertices leaves a connected graph. -/
-def FourVertexConnected {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
-  5 ≤ Fintype.card V ∧ ∀ D : Finset V, D.card ≤ 3 → (G.induce {x | x ∉ D}).Connected
 
 /-- The fixed graph supporting the exponential family is four-vertex-connected. -/
 theorem weakObsGraph_fourVertexConnected (k : ℕ) (hk : 1 ≤ k) :
