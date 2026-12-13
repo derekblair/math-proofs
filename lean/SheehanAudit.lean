@@ -43,8 +43,8 @@ open Lean
 #eval show CoreM Unit from do
   let allowed := [`propext, `Classical.choice, `Quot.sound]
   let env ← getEnv
-  let mut checked := 0
-  let mut modules := 0
+  let mut checked : Nat := 0
+  let mut modules : Nat := 0
   for m in env.header.moduleNames, data in env.header.moduleData do
     if (`MathProofs.Sheehan).isPrefixOf m ||
         m == `Mathproofs.Combinatorics.SheehanOddGuardModule ||
