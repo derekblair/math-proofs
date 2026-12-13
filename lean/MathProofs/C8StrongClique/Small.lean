@@ -107,15 +107,18 @@ theorem attained (d : ℕ) : target d ∈ sizes d := by
   | 0 =>
     let G := (⊥ : SimpleGraph (Fin 1))
     exact ⟨Fin 1,inferInstance,G,G,inferInstance,inferInstance,le_rfl,
-      by unfold StrongEdges; decide +kernel +revert, few_free (by decide) G,by decide +kernel,by decide +kernel⟩
+      by unfold StrongEdges; dsimp only [G]; decide +kernel, few_free (by decide) G,
+      by dsimp only [G]; decide +kernel,by dsimp only [G]; decide +kernel⟩
   | 1 =>
     let G := (⊤ : SimpleGraph (Fin 2))
     exact ⟨Fin 2,inferInstance,G,G,inferInstance,inferInstance,le_rfl,
-      by unfold StrongEdges; decide +kernel +revert, few_free (by decide) G,by decide +kernel,by decide +kernel⟩
+      by unfold StrongEdges; dsimp only [G]; decide +kernel, few_free (by decide) G,
+      by dsimp only [G]; decide +kernel,by dsimp only [G]; decide +kernel⟩
   | 2 =>
     let G := cycleGraph 5
     exact ⟨Fin 5,inferInstance,G,G,inferInstance,inferInstance,le_rfl,
-      by unfold StrongEdges; decide +kernel +revert, few_free (by decide) G,by decide +kernel,by decide +kernel⟩
+      by unfold StrongEdges; dsimp only [G]; decide +kernel, few_free (by decide) G,
+      by dsimp only [G]; decide +kernel,by dsimp only [G]; decide +kernel⟩
   | 3 =>
     exact ⟨Fin 7,inferInstance,C8DegreeThreeWitness.G,C8DegreeThreeWitness.H,inferInstance,inferInstance,C8DegreeThreeWitness.sub,
       fun a b c d => C8DegreeThreeWitness.pairwise_strong a b c d,C8DegreeThreeWitness.c8_free,

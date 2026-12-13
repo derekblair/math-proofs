@@ -8,7 +8,6 @@ import MathProofs.C8StrongClique.Rows5
 import MathProofs.C8StrongClique.Exceptions3
 import MathProofs.C8StrongClique.Exceptions4
 import MathProofs.C8StrongClique.Exceptions5
-import MathProofs.C8StrongClique.C8MatchingFiveCount
 
 namespace C8Profile
 open C8Skeleton C8MaxMatching
@@ -51,10 +50,13 @@ theorem Family.bound {V : Type} [Fintype V] [DecidableEq V] {G H : SimpleGraph V
     rw [show (4 : ℕ).choose 2 = 6 by decide] at h
     rw [tail_eq (by omega)]
     omega
-  · by_cases le : d ≤ 5
-    · exact F.five (checkedApply rows5_0_471 special5 lo le (fun _ => rfl) rfl)
-    exact fromSix (by omega) (matching_five_bounds G H F.e F.inj F.edges F.maximum F.sub
-      F.strong F.free d F.cap)
+  · by_cases le : d ≤ 17
+    · exact F.five (checkedApply (charts := supportBank5) rows5_0_471 special5 lo le
+        (fun _ => rfl) rfl)
+    have h := edge_count_of_maximum G H 5 d F.e F.sub F.cap F.inj F.edges F.maximum
+    rw [show (5 : ℕ).choose 2 = 10 by decide] at h
+    rw [tail_eq (by omega)]
+    omega
   · exact fromSix (hs le_rfl) (matching_six_bounds G H F.e F.inj F.edges F.maximum F.sub
       F.strong F.free d F.cap)
   · have b := card_edges_le_of_matching_seven G H F.sub F.strong F.free F.e F.inj F.edges d

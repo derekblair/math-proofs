@@ -1,6 +1,7 @@
+import MathProofs.C8StrongClique.C8GenericPorts
 import MathProofs.C8StrongClique.C8HairyFive
 import MathProofs.C8StrongClique.C8MatchingFiveAtlasPilot
-import MathProofs.C8StrongClique.C8ContactDualTable
+import MathProofs.C8StrongClique.Profile
 
 namespace C8Skeleton.ContactMask
 open Ports

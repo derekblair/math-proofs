@@ -1,4 +1,4 @@
-import MathProofs.C8StrongClique.C8ContactDualTable
+import MathProofs.C8StrongClique.Profile
 import MathProofs.C8StrongClique.C8OneShortRow
 import MathProofs.C8StrongClique.C8MatchingFiveGeometry
 

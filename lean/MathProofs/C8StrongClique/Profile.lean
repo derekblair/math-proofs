@@ -30,3 +30,10 @@ def sizes (d : ℕ) : Set ℕ :=
     H ≤ G ∧ StrongEdges G H ∧ Free G ∧ (∀ v, G.degree v ≤ d) ∧ H.edgeFinset.card = n}
 
 end C8Profile
+
+namespace C8Skeleton.ContactMask
+
+/-- A convenient form of the target when the cap is at least six. -/
+def capTarget (d : ℕ) : ℕ := if d = 6 then 23 else 7*d-21
+
+end C8Skeleton.ContactMask
