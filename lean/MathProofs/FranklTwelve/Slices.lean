@@ -54,6 +54,8 @@ structure Cube (F : Finset (Finset ℕ)) (k : ℕ) (B : Finset ℕ) : Prop where
   stable : ∀ x ∈ B, ∀ a ∈ r.gens, Nat.lor x a ∈ B
   sizes : ∀ x ∈ B, ∃ S ∈ F, ∃ A ∈ F, S.card = r.m ∧ A.card = k + r.size x ∧
     (S ∪ A).card = k + r.m
+  withGen : ∀ x ∈ B, ∀ a ∈ r.gens, ∃ D ∈ F, ∃ A ∈ F,
+    D.card = r.size a ∧ A.card = k + r.size x ∧ (A ∪ D).card = k + r.size (Nat.lor x a)
   realization : ∃ f : ℕ → Finset ℕ, Set.InjOn f (B : Set ℕ) ∧
     (∀ x ∈ B, f x ∈ F ∧ (f x).card = k + r.size x) ∧
     ∀ x ∈ B, ∀ y ∈ B, f x ∪ f y = f (Nat.lor x y)
@@ -140,7 +142,7 @@ theorem make_cube (v : r.Valid) {e : Fin r.m → ℕ} (he : Function.Injective e
   let code := fun X => encFin (pullFin e X)
   have hi : ∀ X ⊆ S, ∀ Y ⊆ S, code X = code Y → X = Y :=
     fun _ hx _ hy hxy => pullFin_injOn hx hy (encFin_inj hxy)
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro x hx
     obtain ⟨X, -, rfl⟩ := mem_image.1 hx
     exact encFin_lt _
@@ -169,6 +171,15 @@ theorem make_cube (v : r.Valid) {e : Fin r.m → ℕ} (he : Function.Injective e
     · rw [card_union_of_disjoint (hdis.symm.mono_left hs), size_code v he hs, add_comm]
     · rw [← union_assoc, union_eq_left.mpr hs, card_union_of_disjoint hdis.symm,
         hcard, add_comm]
+  · intro x hx a ha
+    obtain ⟨X, hX, rfl⟩ := mem_image.mp hx
+    obtain ⟨Y, hY, hy, rfl⟩ := hg _ ha
+    obtain ⟨hs, hm⟩ := (BM11.mem_slice_iff_union hdis).mp hX
+    refine ⟨Y, hY, X ∪ K, hm, (size_code v he hy).symm, ?_, ?_⟩
+    · rw [card_union_of_disjoint (hdis.symm.mono_left hs), size_code v he hs, add_comm]
+    · have sub := union_subset hs hy
+      rw [union_right_comm, card_union_of_disjoint (hdis.symm.mono_left sub), ← encFin_union,
+        ← pullFin_union, size_code v he sub, add_comm]
   · have rep : ∀ x, ∃ X, x ∈ r.codes e F K → X ∈ slice F S K ∧ code X = x := by
       intro x
       by_cases hx : x ∈ r.codes e F K

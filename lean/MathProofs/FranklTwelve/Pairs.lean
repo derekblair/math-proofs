@@ -50,6 +50,35 @@ def pairCheck (k d : ℕ) (xs : List ℕ) :=
 
 variable {r} {k d : ℕ} {B : Finset ℕ}
 
+theorem Cube.split (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A.card)
+    {tp tn : ℕ} {xs : List ℕ}
+    (hconf : ∀ x ∈ xs, x ∈ B → ∀ y ∈ r.conflicts k x, y ∉ B) :
+    ∀ ban req, r.splitCheck k d tp tn xs ban req = true →
+      (∀ x ∈ ban, x ∉ B) → (∀ x ∈ req, x ∈ B) → (tp : ℤ) - tn ≤ r.share k B := by
+  induction xs with
+  | nil => exact fun _ _ => c.lowerAt v hd
+  | cons x xs ih =>
+    have hcurr := hconf x (List.mem_cons_self ..)
+    have next := ih (fun y hy => hconf y (List.mem_cons_of_mem _ hy))
+    intro ban req good hn hi
+    rw [splitCheck, Bool.and_eq_true] at good
+    by_cases hx : x ∈ B
+    · have ha : x ∉ ban := fun hm => hn _ hm hx
+      have ht := good.2
+      simp only [List.contains_eq_mem, decide_eq_false ha, Bool.false_or] at ht
+      refine next _ _ ht ?_ ?_
+      · intro y hy
+        exact (List.mem_append.mp hy).elim (hcurr hx y) (hn y)
+      · intro y hy
+        rcases List.mem_cons.mp hy with rfl | h
+        · exact hx
+        · exact hi _ h
+    · refine next _ _ good.1 ?_ hi
+      intro y hy
+      rcases List.mem_cons.mp hy with rfl | h
+      · exact hx
+      · exact hn _ h
+
 theorem Cube.pairsAt (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A.card)
     (none : ¬HasPair F) {tp tn : ℕ} {xs extra : List ℕ}
     (test : r.splitCheck k d tp tn xs (r.initial k ++ extra) [] = true)
@@ -68,31 +97,8 @@ theorem Cube.pairsAt (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A
     refine ⟨_, (hf x hx).1, _, (hf y hyB).1, ?_⟩
     rw [(hf x hx).2, (hf y hyB).2, hun x hx y hyB, (hf _ (c.unions x hx y hyB)).2]
     exact (List.mem_filter.mp hy).2
-  suffices aux : ∀ ban req, r.splitCheck k d tp tn xs ban req = true →
-      (∀ x ∈ ban, x ∉ B) → (∀ x ∈ req, x ∈ B) → (tp : ℤ) - tn ≤ r.share k B from
-    aux _ _ test (fun x hx => (List.mem_append.mp hx).elim (hstart x) (forbid x)) (by simp)
-  clear test
-  induction xs with
-  | nil => exact fun _ _ => c.lowerAt v hd
-  | cons x xs ih =>
-    intro ban req good hn hi
-    rw [splitCheck, Bool.and_eq_true] at good
-    by_cases hx : x ∈ B
-    · have ha : x ∉ ban := fun hm => hn _ hm hx
-      have ht := good.2
-      simp only [List.contains_eq_mem, decide_eq_false ha, Bool.false_or] at ht
-      refine ih _ _ ht ?_ ?_
-      · intro y hy
-        exact (List.mem_append.mp hy).elim (hconf _ hx y) (hn y)
-      · intro y hy
-        rcases List.mem_cons.mp hy with rfl | h
-        · exact hx
-        · exact hi _ h
-    · refine ih _ _ good.1 ?_ hi
-      intro y hy
-      rcases List.mem_cons.mp hy with rfl | h
-      · exact hx
-      · exact hn _ h
+  exact c.split v hd (xs := xs) (fun x _ => hconf x) _ _ test
+    (fun x hx => (List.mem_append.mp hx).elim (hstart x) (forbid x)) (by simp)
 
 theorem Cube.pairs (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A.card)
     (none : ¬HasPair F) {xs : List ℕ} (test : r.pairCheck k d xs = true) :

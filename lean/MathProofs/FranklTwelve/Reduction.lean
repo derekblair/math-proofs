@@ -1,4 +1,4 @@
-import MathProofs.FranklTwelve.Pairs
+import MathProofs.FranklTwelve.Triples
 import MathProofs.FranklHeightSix.Main
 
 /-!
@@ -7,7 +7,7 @@ import MathProofs.FranklHeightSix.Main
 The proof of the height-six headline does not use this reduction. Here height ten
 is automatic for a possible counterexample on twelve points. Remove the empty set,
 minimize the number of remaining members, and use the independent eleven-element
-theorem and the weighted five-set exclusions.
+theorem and the weighted-slice exclusions.
 -/
 
 namespace FranklHeightSix
@@ -73,12 +73,12 @@ theorem irreducible_below (hc : Counterexample h F) :
 
 end VZ
 
-/-- The two open minimum sizes in the twelve-point problem, after deletion of ∅.
+/-- The twelve-point problem on families containing configuration 30, after deletion of ∅.
 The families to exclude are inclusion-minimal, have an even number of members,
 and every coordinate deletion causes a collision. -/
 def TwelveResidual : Prop :=
   ∀ F : Finset (Finset ℕ), Counterexample 10 F → (ground F).card = 12 →
-    VZ.SmallObstruction F →
+    VZ.NestedFourFive F →
     46 ≤ F.card → (HeightLE F 6 → 58 ≤ F.card) → 2 * (F.card / 2) = F.card →
     (∀ x ∈ ground F, ¬ Set.InjOn (·.erase x) (F : Set (Finset ℕ))) →
     (∀ x, (F.filter (fun A => A.card = 3 ∧ x ∈ A)).card ≤ 2) →
@@ -127,7 +127,7 @@ theorem franklTwelve_iff_residual : FranklTwelve ↔ TwelveResidual := by
       exact mem_ground.mpr ⟨A, hs ha, hx⟩
     exact le_antisymm ((card_le_card hsub).trans hleE) hc.twelve_le_ground
   obtain ⟨hl, hl6⟩ := VZ.lower_bounds hc
-  refine residual F hc hn (VZ.obstruction hc hn) hl hl6 ?_ (VZ.collision hc hn)
+  refine residual F hc hn (VZ.nested hc hn) hl hl6 ?_ (VZ.collision hc hn)
     (hc.card_triples_le_two vaughanThree) hmin
   obtain ⟨A, ha, hm⟩ := exists_min_image F card hc.nonempty
   have hcard := card_erase_of_mem ha
