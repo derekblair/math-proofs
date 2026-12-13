@@ -4275,3 +4275,258 @@ The master-merge commit `adbf0924a` (PR #296, `0` diff lines in `DiameterFour/`)
 - Structural checks passed: pure ASCII (`0` non-ASCII bytes), `2,328` lines, balanced braces and environments, `83` `\label`s, `69` unique `\ref`s, `3` `\cite`s, `0` missing references, and all `54` newly cited Lean identifiers verified by Lean `#check`.
 - **PDF status:** `dominic` has no TeX or Tectonic installation and standing rules forbid fresh software installs without owner permission. Therefore `paper.pdf` was **not** regenerated on `dominic`; the committed `paper.pdf` remains the verified **24-page** Tectonic 0.17.0 build from `274d17a59` (through `SingleHub42`), `184,501` bytes, sha256 **`a21a8b3b98ff240220aa51cb9d4a0c1bae18e94461d22e35f049f716cbbfe382`**, pending Tectonic regeneration (`SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs --outdir <dir> paper.tex`) on a TeX-equipped host.
 - **PDF addendum (tranche 10r Step 1, 2026-12-13 UTC):** The coordinator rebuilt `paper.pdf` on the desk TinyTeX toolchain directly from `paper.tex` (sha256 `05dafb7512fb9efd9d20a7aecddc89d719e744348e2ba9ce902d4b582e4a33a8`), yielding a **34-page** PDF (`505,115` bytes, sha256 **`d8497c16b62fa8edcaa92ffd1379ef1015c9677376d71fb3c5f5441271dd5d83`**, verified by `sha256sum` and `pdfinfo`). Committed to `preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/paper.pdf`, matching `paper.tex` exactly.
+
+---
+
+# Part XI — Tranche 10r, Section 5 and general orders through 26
+
+**Verdict — PARTIAL.** The three full diameter-four statements remain conditional.
+At the previous head `c169114826f1f69bb5ead4d85caccce05b2797d7` the common
+small-order bound was 15. The unconditional Lean bound is now **26** for every
+nonempty finite simple graph with minimum degree at least three. No diameter,
+connectedness or hub restriction is required for this result. The separate
+unconditional `C₄` or `C₈` bounds from Part X remain unchanged.
+
+| Claim | Unconditional in Lean | Remaining minimal orders | Reduction |
+|---|---|---|---|
+| S, single hub | `n ≤ 26` or `n > 38` | 27–38 | `singleHubTheorem_of_ddMin26_38` |
+| M, degrees four and five | `n ≤ 26` or `n > 39` | 27–39 | `mixedHubTheorem_of_ddMin26_39` |
+| T, two degree-four hubs | `n ≤ 26` or `n > 40` | 27–40 | `twoDegreeFourTheorem_of_ddMin26_40` |
+
+The sufficient input in the third column concerns **general** counterexamples
+minimal in the pair (order, number of edges). The search also minimizes the
+adjacency word among labellings of a fixed graph. These two uses of minimality
+are distinct. `ducoffeDumitruMin_15_26` discharges the first eleven orders of
+Part X's residual. `allThreeTheorems_of_ddMin26_40` takes `DucoffeDumitruMin 26 40`.
+`allThreeTheorems_of_reduced26` makes the additional proved structural restrictions
+available. No hub gap proposition or cubic order-48 result is required.
+
+## XI.1 Paper and provenance
+
+The coordinator supplied the TinyTeX build from the Part X source. Commit
+`72e774a30214e3dd8be15ea30b15595350a70a4a` put the PDF, README, catalogue
+entry and Part X addendum on both branches. The following checks were repeated
+on the worktree in `preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/`.
+
+| Command | Exit | Result |
+|---|---:|---|
+| `sha256sum paper.tex` | 0 | `05dafb7512fb9efd9d20a7aecddc89d719e744348e2ba9ce902d4b582e4a33a8` |
+| `sha256sum /tmp/paper-140.pdf paper.pdf` | 0 | Both `d8497c16b62fa8edcaa92ffd1379ef1015c9677376d71fb3c5f5441271dd5d83` |
+| `pdfinfo paper.pdf` | 0 | 34 pages, 505,115 bytes, pdfTeX 1.40.29 |
+
+All three Lean Action CI runs at the paper commit completed successfully.
+See the [PR run](https://github.com/derekblair/math-proofs/actions/runs/49134063719),
+[feature push](https://github.com/derekblair/math-proofs/actions/runs/49134060435)
+and [WIP push](https://github.com/derekblair/math-proofs/actions/runs/49134059918).
+The matching TeX/PDF pair records the previous order-15 result. The stronger
+order-26 and Section 5 results are in the [Lean proof map](lean/docs/erdos-gyarfas-diameter-four-hubs.md)
+and [preprint README](preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/README.md).
+
+## XI.2 Exactly what Section 5 establishes
+
+All modules below are in [`DiameterFour/DucoffeDumitru`](lean/MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/).
+The reference is [Ducoffe–Dumitru, §5, arXiv:2609.28594v1](https://arxiv.org/html/2609.28594v1#S5).
+
+- **§5.1.** `Section5.lean` proves equivalence of the realizable forbidden lengths
+  with absence of a dyadic cycle, the adjacency-word lexicographic order, and
+  existence of a least representative. `sms_complete` allows any filter retaining
+  every such representative, including a filter retaining inconclusive branches.
+- **§5.2.** The nine graph constraints and all six predicates E₀–E₅ have relabelling
+  invariance and the required structural implications. The CNF layer proves both
+  directions of the sequential counters and cardinality encodings, and the
+  two-colour encoding with one colour fixed. `Threshold.lean` composes counters
+  with disjoint cells indexed by gate, row and column. `TableOne.lean` proves
+  `e0_equisat`, `e1_equisat`, `e2_equisat` (for `n ≥ 3`) and `e4_equisat`.
+  For the bound on the number of vertices with two high neighbours, all possible
+  upper bounds on the high count are tested, including 0 and 1.
+- **Search.** `Search.lean` proves `Closed.sound` and `closed_iff_noModel`.
+  A refutation can split a Boolean variable, detect a clash or a falsified clause,
+  exhibit a cycle among forced edges, or exhibit a permutation making the graph
+  of all possible edges smaller than the forced graph. If neither propagator
+  suffices, one may continue splitting. Completeness needs only the finitely many
+  variables of the formula and edge projection. Colours and counters do not
+  participate in the isomorphism test.
+- **§5.3.** `theorem51_part1_of_sms26` requires E₀ zero-counts for 27–30 and
+  E₁ or E₂ zero-counts for each of 31–40. `allThreeTheorems_of_tableOne`
+  gives the equivalent route through finite search trees for those CNFs.
+  `theorem51_part2_of_sms` and `theorem51_part3_of_sms` are conditional coverage
+  implications for bipartite and cubic graphs. Their remaining counts are not
+  needed for the hub claims.
+
+The independent graph certificates establish `smsRefuted_E0_of_le_26`
+and `TableOne.refutation_e0_of_le_26` for every positive order through 26.
+The latter is an existence theorem. No execution of the authors' software,
+printed zero-count, binary CNF format or particular solver trace is assumed
+to be correct by Lean.
+
+## XI.3 Kernel-checked graph searches
+
+1. `Cert16.lean` extends the diameter-free checker with 16-cycle witnesses.
+   `Orders17.lean` proves `hasDyadicCycle_of_le_17` from 129 degree-profile
+   cases (7, 20, 51, 47 and 4 cases with 0 through 4 high vertices).
+   There are 2,446,842 nodes in 83 shards and an assembly module.
+   Section 5.3 cites Balaji [2] for the two general orders 16 and 17.
+2. `Symmetric/State.lean`, `Checker.lean` and `Coverage.lean` provide a second
+   route. In a minimal counterexample, the neighbours of a maximum-degree
+   vertex are cubic. Excluding a square makes their internal edges a matching.
+   With maximum degree `D` and matching size `t`, the radius-two pattern uses
+   `1 + 3D − 2t` labels. Lean proves coverage of all 31 pairs satisfying
+   `3 ≤ D`, `2t ≤ D` and `1 + 3D − 2t ≤ 26`.
+3. Padding by isolated vertices gives one search for every order up to 26.
+   The lower degree bound applies only to vertices incident to a present edge.
+   A shortage leaf must witness such an edge. The symmetry rule proves a
+   swap preserves the required, forbidden and saturated masks and degree caps.
+   The negative branch can then exclude the whole interchangeable set after
+   the positive representative has been refuted. Every proposed cycle is
+   checked on explicit distinct vertices. Cuts match previously proved states.
+4. The 574 shards plus `All.lean` contain 6,400 proofs with `decide +kernel`,
+   including 31 roots. There are 363,018 branches, 70,869 saturation steps,
+   363,049 shortage leaves and 4,311,375 cycle bans (694,125 squares,
+   3,039,252 octagons, 577,998 cycles of length 16). The total is 5,108,311
+   nodes plus 6,369 cut references.
+
+Of the C++ sources, only the programme’s [certificate generators](research/eg-diameter-four-hubs/lean-certificate/)
+were compiled or executed. The dossier replay programs were excluded.
+The following commands ran from the generator directory with fresh output
+directories on the workshop volume. Each command exited 0.
+
+```sh
+D=../../../lean/MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru
+g++ -O2 -std=c++17 -Wall -Wextra certgen.cpp -o "$T/generator"
+"$T/generator" U-DD17 "$T/regen"
+diff -ru --exclude=Helpers.lean --exclude=Defs.lean --exclude=Case012.lean \
+  --exclude=Case34.lean "$D/Orders17" "$T/regen"
+g++ -O3 -std=c++17 -Wall -Wextra symmetric.cpp -o "$T/symmetric"
+"$T/symmetric" 26 "$T/final26"
+diff -ru "$D/Symmetric/Orders26" "$T/final26"
+```
+
+Both diffs were empty over 84 and 575 generated files respectively. SHA-256
+is `375cf9c2f45a5ff9d9970599e3c9b5fc933334c6f649d2d80b29f2c47d2e4361`
+for `certgen.cpp` and `9193b3ba0b4af1cf18532a383234e962c0a9a82e60060bc82968b70db554a132`
+for `symmetric.cpp`.
+
+## XI.4 Source integrity and scope
+
+The proof head is `852e51ff77b51d392809b3c642818f9944b081cd`. The Git tree
+`lean/MathProofs/ErdosGyarfas/DiameterFour` is
+`57128e56e57381b7b035b62d7162eab4367eb8ce` and its sibling umbrella blob is
+`9beb08418244acdbcc501b66cda953d458045722`. The feature branch integrated
+`master` at `f0a66022fe9b7eec848bc0075aabe561c883d7dc` with both catalogue
+entries and both import sets preserved. All Git commands used
+`git -c core.hooksPath=/dev/null`.
+
+- `git diff --exit-code c16911482..HEAD` on `Statements.lean`, `lean-toolchain`,
+  `lakefile.lean`, `lake-manifest.json` and the dossier outside `lean-certificate/`
+  exited 0. Source comparison also found all 83 earlier declaration blocks
+  in `Residual.lean` and all seven in `DucoffeDumitru.lean` unchanged, including
+  their proofs. `git diff --check` on the scoped Lean and generator changes exited 0.
+- The two strict scans from §X.7 ran over all 1,446 scoped `.lean` files including
+  the umbrella. Both returned 1 with no matches. A separate scan after removing
+  comments found zero forbidden tokens (exit 0). There are 1,329 generated files.
+- As a negative control on the symmetry checker, a preliminary order-25 root
+  `(D,t) = (10,5)` passed (exit 0). Changing a shortage witness to the loop
+  `(0,0)` made `decide +kernel` reject it (exit 1). These diagnostic files were
+  kept outside the repository. The final data cover order 26 and subsume that
+  earlier search.
+
+```sh
+d=lean/MathProofs/ErdosGyarfas/DiameterFour
+grep -rnwE 'sorry|admit|native_decide|axiom|implemented_by|extern|unsafe|opaque|partial|elab|syntax|run_cmd|initialize|debug' "$d" "$d.lean"
+grep -rnE 'sorryAx|ofReduceBool|skipKernelTC|set_option|Lean\.Elab|Lean\.Meta|@\[' "$d" "$d.lean"
+```
+
+## XI.5 Fresh build with warnings as errors
+
+The pinned toolchain was `leanprover/lean4:v4.35.0` (Lean commit
+`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`). The mathlib dependency was
+`56a005855ea17e0b0958f73ec801ae140b0a1679`. The verification export on the
+workshop volume started without a `.lake/build` tree. Only the pinned packages
+were linked from the worktree. The shared build lock serialized both stages.
+`df -h / .` and a check for at least 100 GiB free on root passed before each
+build. Root had 114 GiB available.
+
+While the first stage rebuilt the resumed sources, the new checker, search
+calculus and certificate family were developed separately. The second stage
+used the same fresh tree. It rebuilt precisely the 585 changed or added modules
+including the umbrella and both affected reductions. The other 861 modules were
+built from identical source blobs in the first stage. The sorted lists of
+changed modules and the second stage's `Built` lines agreed exactly (diff exit 0).
+The combined 1,446 names agree with both Git and the axiom audit (diff exit 0).
+
+Commands below show the two exports from the repository root. `T` denotes the
+verification directory. The strict Lake file differs only in the Lean flag
+on the `MathProofs` library. No package settings in the repository changed.
+
+```sh
+git -c core.hooksPath=/dev/null archive 0473d28d3339baab44a164d60ddc7640bbaa2474 lean | tar -x -C "$T/fresh"
+# In the exported lean/ directory, with the pinned .lake/packages link in place
+sed '/^lean_lib MathProofs where$/a\  moreLeanArgs := #["-DwarningAsError=true"]' lakefile.lean > lakefile.strict.lean
+/usr/bin/time -v lake -f lakefile.strict.lean build MathProofs.ErdosGyarfas.DiameterFour
+# From the repository root, followed by the same build in the exported lean/ directory
+git -c core.hooksPath=/dev/null archive 852e51ff77b51d392809b3c642818f9944b081cd lean | tar -x -C "$T/fresh"
+/usr/bin/time -v lake -f lakefile.strict.lean build MathProofs.ErdosGyarfas.DiameterFour
+```
+
+| Stage | Exact exported blobs | Lake jobs | Wall time | Exit |
+|---|---:|---:|---:|---:|
+| Resumed sources, through 17 | 1,815/1,815 | 2,142 | 32m 11.47s | 0 |
+| Final proof tree, through 26 | 2,416/2,416 | 2,724 | 31m 30.49s | 0 |
+
+The blob check recomputed Git object hashes over the exported files against
+`git ls-tree -r <commit> lean` (exit 0 twice). Each Lake log had 32 import-style
+advisories about mathlib's module system. Lean produced no warnings or errors.
+All 574 order-26 certificate shards, `All`, `Orders26`, `DucoffeDumitru`,
+`Residual` and `DiameterFour` compiled.
+
+## XI.6 Axiom audit
+
+`lake -f lakefile.strict.lean env lean -j1 -DwarningAsError=true "$T/AxiomAudit11.lean"`
+exited 0 in the final export. This local audit (SHA-256
+`9cc82bce3f63c29567a6fdb11613946b89e8d0ef555e6333c7d3ba10d21fbbfc`)
+imported the umbrella, enumerated every scoped module's `constNames` and ran
+`Lean.collectAxioms` on each constant, rejecting unexpected axioms, direct
+axiom declarations, opaque declarations and missing constants. It recorded zero
+unsafe definitions and 11 compiler-generated definitions marked partial, all
+with the suffix `._unsafe_rec`. They are generated recursion helpers. No scoped
+source declares a partial definition.
+
+```text
+Modules 1446, constants 69517, theorems 50696, axiom union [Quot.sound, Classical.choice, propext], nonstandard 0
+```
+
+All 29 `#print axioms` commands gave the same list. Output, with
+the common namespace `MathProofs.ErdosGyarfas.DiameterFour` omitted and line
+wrapping normalized, follows.
+
+```text
+'radius_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'singleHub_four_or_eight_of_gt_38' depends on axioms: [propext, Classical.choice, Quot.sound]
+'mixedHub_four_or_eight_of_gt_39' depends on axioms: [propext, Classical.choice, Quot.sound]
+'twoDegreeFour_four_or_eight_of_gt_40_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.checkDD_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.hasDyadicCycle_of_le_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.Symmetric.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.Symmetric.Orders26.covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.Symmetric.exclude_minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.hasDyadicCycle_of_le_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.IsMinCounterexample.twentyseven_le_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.ducoffeDumitruMin_15_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.sms_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.Gate.equisat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.TableOne.e0_equisat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.TableOne.e1_equisat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.TableOne.e2_equisat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.TableOne.closed_iff_noModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.TableOne.refutation_e0_of_le_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.theorem51_part1_of_sms26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.theorem51_part2_of_sms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DucoffeDumitru.theorem51_part3_of_sms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'singleHubTheorem_of_ddMin26_38' depends on axioms: [propext, Classical.choice, Quot.sound]
+'mixedHubTheorem_of_ddMin26_39' depends on axioms: [propext, Classical.choice, Quot.sound]
+'twoDegreeFourTheorem_of_ddMin26_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+'allThreeTheorems_of_ddMin26_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+'allThreeTheorems_of_reduced26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'allThreeTheorems_of_sms26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'allThreeTheorems_of_tableOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+```

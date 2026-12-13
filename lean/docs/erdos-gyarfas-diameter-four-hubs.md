@@ -41,11 +41,68 @@
 - Section 4 (`Conjectures.lean`): Theorem 4.2 (`conjecture41_iff_erdosGyarfas`) and Theorem 4.4 (`conjecture43_iff_bipartite_erdosGyarfas`);
 - Analytical `n ≤ 9` (`SmallOrders.lean`: `hasCycleOfLength_four_of_le_9`) and unconditional Royle's theorem `n ≤ 15` (`Cert.lean`, `Royle15.lean`, `Royle15/{Defs,Certs00..Certs16,All}.lean`: 115 degree-sequence cases — 6 `h = 0`, 14 `h = 1`, 80 `h = 2`, 15 `h = 3` — across 17 certificate shards totalling 720,972 nodes, proving `DucoffeDumitru.hasDyadicCycle_of_le_15` and `IsMinCounterexample.sixteen_le_card`).
 
-**[REDUCED]** The three headline claims are stated exactly, and **every order `n ≤ 15` (unconditionally for any graph with `δ ≥ 3`), every order `n > 38` in S, every order `n > 39` in M, and every order `n > 40` in T (adjacent or nonadjacent)** is now proved unconditionally in Lean (`singleHubGap`, `twoDegreeFourGap`, `mixedHubGap`, `singleHub_four_or_eight_of_gt_38`, `mixedHub_four_or_eight_of_gt_39`, `twoDegreeFour_four_or_eight_of_gt_40_all`, `DucoffeDumitru.hasDyadicCycle_of_le_15`). [DiameterFour/Residual.lean](../MathProofs/ErdosGyarfas/DiameterFour/Residual.lean) reduces all three headline claims to the exact minimal-counterexample residual `DucoffeDumitruMin` (no lexicographically minimal Erdős–Gyárfás counterexample on `Fin n`) — with zero remaining finite-order gap propositions and without `DucoffeDumitruCubic48` (Theorem 5.1(3)):
-- Claim S from `DucoffeDumitruMin 15 38` (`singleHubTheorem_of_ddMin38`), as well as `SingleHubSmall` (`singleHubTheorem_of_singleHubSmall`) and `DucoffeDumitruOrder40` (`singleHubTheorem_of_dd`);
-- Claim M from `DucoffeDumitruMin 15 39` (`mixedHubTheorem_of_ddMin39`), as well as `MixedHubSmall` (`mixedHubTheorem_of_mixedHubSmall`) and `DucoffeDumitruOrder40` (`mixedHubTheorem_of_dd`);
-- Claim T from `DucoffeDumitruMin 15 40` (`twoDegreeFourTheorem_of_ddMin40`), as well as `DucoffeDumitruOrder40` (`twoDegreeFourAdjacent_of_dd40`, `twoDegreeFourTheorem_of_dd40`) and the earlier bridges;
-- All three bundled together: `allThreeTheorems_of_ddMin40 : DucoffeDumitruMin 15 40 → SingleHubTheorem ∧ TwoDegreeFourTheorem ∧ MixedHubTheorem`, its structurally reduced form `allThreeTheorems_of_reduced` exposing `DucoffeDumitru.IsReducedMinCounterexample` (all Sections 2–3 and `n ≤ 15` constraints), and `allThreeTheorems_of_dd40`.
+### General graphs through order 26
+
+**[PROVED]** Every nonempty finite simple graph of order at most 26 with minimum degree
+at least three contains a dyadic cycle. [Orders26.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Orders26.lean)
+works without a diameter or connectedness assumption.
+
+1. Minimize a hypothetical counterexample by the pair (vertices, edges). Let `D` be its
+   maximum degree and root it at a vertex of that degree. Its neighbours are cubic, by
+   maximality when `D = 3` and by independence of high vertices otherwise.
+2. Excluding a square makes the edges among these neighbours a matching of size `t`.
+   The labelled ball uses `1 + 3D − 2t` vertices. Pad the graph to 26 with isolates.
+   A cycle cannot use a padding vertex. Only vertices incident to a present edge must
+   reach degree three. There are 31 feasible pairs `(D,t)`.
+3. The [symmetric checker](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric/Checker.lean)
+   tests whether a transposition preserves the masks for required edges, forbidden
+   edges and saturation, and the degree caps. One positive branch then covers the
+   entire interchangeable set. The negative branch excludes all those edges.
+   The checker verifies every proposed forbidden edge using a 4-, 8- or 16-cycle
+   and every degree shortage using an actual incident edge. A cut must match a
+   separately refuted state.
+4. The 31 root proofs and 6,369 supporting proofs are evaluated by `decide +kernel`.
+   [Orders17.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Orders17.lean)
+   also proves the bound through 17 independently by degree profiles.
+
+### Section 5 and the remaining input
+
+**[PROVED]** [Section5.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Section5.lean)
+formalizes the coverage arguments of [Ducoffe–Dumitru §5](https://arxiv.org/html/2609.28594v1#S5).
+It proves that a relabelling-invariant search loses no class if it retains every
+lexicographically least adjacency word. It gives the predicates E₀–E₅, their invariance,
+the structural conditions justifying them, and the three implications to Theorem 5.1
+from the relevant smaller-order results and zero-counts.
+
+For Table 1, [Threshold.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Threshold.lean)
+and [TableOne.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/TableOne.lean)
+compose the bidirectional sequential counters. For each graph the edge assignment
+extends to a CNF model exactly when the corresponding predicate holds (E₂ uses `n ≥ 3`).
+[Search.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Search.lean)
+proves a finite closed splitting tree exists exactly when the semantic zero-count holds.
+A branch may close on conflicting assignments, a falsified clause, a dyadic cycle of
+forced edges, or a permutation taking the upper graph below the lower graph in
+adjacency-word order. If the symmetry test gives no witness, splitting is still possible.
+Only the edge projection enters either graph test. The search calculus does not certify
+the execution of CaDiCaL, Glasgow or the authors' propagators.
+
+**[REDUCED]** [Residual.lean](../MathProofs/ErdosGyarfas/DiameterFour/Residual.lean)
+retains every earlier bridge. The strongest common bound is now 26. The unresolved
+input excludes *general* minimal counterexamples in the indicated ranges. The upper
+thresholds already force a `C₄` or `C₈` for the specified diameter-four profile.
+
+| Claim | Upper threshold | Remaining orders | Lean reduction |
+|---|---|---|---|
+| S | `n > 38` | 27–38 | `singleHubTheorem_of_ddMin26_38` |
+| M | `n > 39` | 27–39 | `mixedHubTheorem_of_ddMin26_39` |
+| T, including adjacent hubs | `n > 40` | 27–40 | `twoDegreeFourTheorem_of_ddMin26_40` |
+
+`allThreeTheorems_of_ddMin26_40` takes `DucoffeDumitruMin 26 40`.
+`allThreeTheorems_of_reduced26` exposes the established structural restrictions.
+The alternative `allThreeTheorems_of_tableOne` requires closed searches for E₀ on
+27–30 and for E₁ or E₂ on each of 31–40. The graph certificates independently imply
+the existence of E₀ refutations for every positive order through 26. No invocation
+of the cubic part of Theorem 5.1 is needed by these reductions.
 
 Every theorem here uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, no `admit` and no `native_decide`. The certificate modules use `decide +kernel`; the kernel evaluates the checker on each certificate. Plain `decide` checks small finite facts about the charts.
 
@@ -186,7 +243,12 @@ Graphs are finite simple graphs (`SimpleGraph V` with `Fintype V`). The order is
 | `DucoffeDumitru.hasDyadicCycle_of_le_15`, `IsMinCounterexample.sixteen_le_card` | Unconditional Royle's theorem: every nonempty graph of order `n ≤ 15` and minimum degree `≥ 3` contains a dyadic cycle; every minimal counterexample has `n ≥ 16`. |
 | `DucoffeDumitru.IsMinCounterexample.cut_vertex_structure`, `biconnected_of_even`, `edges_le_two_mul_sub_two`, `three_mul_high_add_three_le`, `no_dyadic_subdivision`, `conjecture41_iff_erdosGyarfas`, `conjecture43_iff_bipartite_erdosGyarfas` | Complete formalization of Ducoffe–Dumitru (arXiv:2609.28594v1) Sections 2–4. |
 | `DucoffeDumitruMin`, `DucoffeDumitru.IsReducedMinCounterexample`, `ducoffeDumitruOrder40_of_min15`, `ducoffeDumitruOrder40_of_reduced` | Exact minimal-counterexample residual on `(lo, hi]` and reduction of `DucoffeDumitruOrder40` to structurally reduced minimal counterexamples on `16 ≤ n ≤ 40`. |
-| `singleHubTheorem_of_ddMin38`, `mixedHubTheorem_of_ddMin39`, `twoDegreeFourTheorem_of_ddMin40`, `allThreeTheorems_of_ddMin40`, `allThreeTheorems_of_reduced` | Tightened reductions of all three headline theorems to minimal counterexamples on `16 ≤ n ≤ 38` (S), `16 ≤ n ≤ 39` (M), and `16 ≤ n ≤ 40` (T). |
+| `singleHubTheorem_of_ddMin38`, `mixedHubTheorem_of_ddMin39`, `twoDegreeFourTheorem_of_ddMin40`, `allThreeTheorems_of_ddMin40`, `allThreeTheorems_of_reduced` | Earlier reductions of all three headline theorems to minimal counterexamples on `16 ≤ n ≤ 38` (S), `16 ≤ n ≤ 39` (M), and `16 ≤ n ≤ 40` (T). |
+| `Symmetric.check_sound`, `Symmetric.exclude_minimal`, `hasDyadicCycle_of_le_26` | Padded rooted search and the general theorem through order 26. |
+| `Gate.equisat`, `TableOne.e0_equisat`, `TableOne.e1_equisat`, `TableOne.e2_equisat` | Correct CNFs on shared edge bits, with existential counter variables. |
+| `TableOne.closed_iff_noModel`, `refutation_e0`, `refutation_e1`, `refutation_e2` | Search refutations and semantic zero-counts agree. |
+| `ducoffeDumitruMin_15_26`, `ducoffeDumitruOrder40_of_min26`, `theorem51_part1_of_sms26` | Orders 16–26 discharged, with conditional reductions for orders 27–40. |
+| `allThreeTheorems_of_ddMin26_40`, `allThreeTheorems_of_reduced26`, `allThreeTheorems_of_sms26`, `allThreeTheorems_of_tableOne` | Joint reductions to the remaining general minimal graphs or Table 1 outcomes. |
 
 ## Proof map
 
@@ -230,19 +292,22 @@ All modules are in `lean/MathProofs/ErdosGyarfas/DiameterFour/`. The default tar
 | `SingleHub40` | `SingleHub40.false_of_40`: `Defs`, and 11 generated modules (`CertsA2_00..04`, `CertsA2`, `CertsB3_00`, `CertsB3`, `NormalizeB3`, `CertsTight`, `NormalizeTight`; 7 bucketed `a₂ = 1` certs + 17 `b₃ = 1` orbits + 28 `2h2f` + 160 `3h0f` orbits, 155,499 nodes, 37 `.hole` cut pieces). |
 | `SingleHub39` | `SingleHub39.false_of_39`: `Defs`, and 8 generated modules (`CertsA2_00`, `CertsA2`, `NormalizeA2`, `CertsB3_00`, `CertsB3`, `NormalizeB3`, `CertsTight`, `NormalizeTight`; 4 `a₂ = 1` + 47 `b₃ = 1` + 290 `3h1f` orbits, 32,836 nodes, 1 `.hole` cut piece). |
 | `DucoffeDumitru` | Full formalization of Ducoffe–Dumitru §§2–4 and Royle's theorem `n ≤ 15`: `Basic`, `Doubling`, `Connectivity`, `Conjectures`, `SmallOrders`, `Cert`, `Royle15`, `Royle15/Defs`, and 18 generated modules (`Royle15/Certs00..Certs16`, `Royle15/All`; 115 degree-sequence cases, 720,972 nodes), plus umbrella `DucoffeDumitru.lean` (`DucoffeDumitruMin`, `IsReducedMinCounterexample`). |
-| `Residual` | The unconditional order bounds `38` (S), `39` (M), and `40` (T, adjacent and nonadjacent); unconditional proofs of `SingleHubGap`, `TwoDegreeFourGap`, and `MixedHubGap`; reductions from `DucoffeDumitruMin 15 38/39/40` and `IsReducedMinCounterexample` (`singleHubTheorem_of_ddMin38`, `mixedHubTheorem_of_ddMin39`, `twoDegreeFourTheorem_of_ddMin40`, `allThreeTheorems_of_ddMin40`, `allThreeTheorems_of_reduced`) as well as `allThreeTheorems_of_dd40` and all earlier bridge theorems unchanged. |
+| `DucoffeDumitru/Cert16`, `Orders17` | Diameter-free checker with 16-cycles and 129 degree-profile cases in 83 shards and one assembly module. |
+| `DucoffeDumitru/Symmetric`, `Orders26` | `State`, `Checker`, `Coverage`, 574 generated shards and one assembly module. |
+| `DucoffeDumitru/Section5`, `Threshold`, `TableOne`, `Search` | SMS semantics, Section 5 coverage, sequential-counter composition, concrete CNFs and partial assignments. |
+| `Residual` | Unconditional upper bounds 38 (S), 39 (M), 40 (T), the three gap propositions, and reductions to general orders above 26. |
 
 ## Scope
 
-- **External input.** Theorem 5.1(1) of Ducoffe–Dumitru (`DucoffeDumitruOrder40`, `n ≤ 40` with minimum degree `≥ 3`) is a SAT-modulo-symmetries computation (~5.2 core-days of CaDiCaL+Glasgow+SMS without emitted proof logs). This formalization proves all of Ducoffe–Dumitru Sections 2–4 (`DucoffeDumitru/{Basic,Doubling,Connectivity,Conjectures}.lean`), proves `n ≤ 9` analytically (`SmallOrders.lean`), and proves Royle's theorem `n ≤ 15` unconditionally (`Royle15.lean`), while also pushing S down to `n > 38` (`SingleHub40`, `SingleHub39`) and M down to `n > 39` (by parity). Thus `DucoffeDumitruCubic48` (Theorem 5.1(3)) is eliminated completely, and the sole remaining unformalized input is **`DucoffeDumitruMin 15 40`** (specifically `16 ≤ n ≤ 38` for S, `16 ≤ n ≤ 39` for M, and `16 ≤ n ≤ 40` for T), on minimal counterexamples already constrained by all Sections 2–3 structural theorems (`IsReducedMinCounterexample`).
-- **Gap cases and tightened thresholds.** Every finite-order gap case of the dossier across all three profiles — plus S at orders `39`–`40`, M at order `40` (by parity), adjacent hubs in T at orders `42, 44, 46, 48`, and all minimum-degree-`≥ 3` graphs at `n ≤ 15` — is **completely proved unconditionally in Lean**:
-  - General `δ ≥ 3`: orders `1`–`15` (`DucoffeDumitru.SmallOrders`, `DucoffeDumitru.Royle15`) → `DucoffeDumitru.hasDyadicCycle_of_le_15`.
+- **External input.** The general part of Theorem 5.1 through order 40 remains open in Lean on 27–40. The other two parts have conditional coverage theorems for bipartite graphs through 66 and cubic graphs through 48.
+- **Unconditional results** include all the dossier’s gap orders, S at 39 and 40, parity for M, and the following general and profile-specific cases.
+  - General `δ ≥ 3` on 1–26 by `DucoffeDumitru.hasDyadicCycle_of_le_26`.
   - S: orders `n > 38` (`SingleHubFar`, `SingleHub44`–`SingleHub39`) → `singleHubGap`, `card_le_38_of_single_hub`, `singleHub_four_or_eight_of_gt_38`.
   - T (nonadjacent hubs): orders `n > 40` (`TwoHubs`, `TwoDegreeFour46`, `TwoDegreeFour44`, `TwoDegreeFour42`) → `twoDegreeFourGap`, `card_le_40_of_two_degree_four`, `twoDegreeFour_four_or_eight_of_gt_40`.
   - T (adjacent hubs): orders `n > 40` (`TwoHubs`, `TwoDegreeFourAdj/Order46`, `TwoDegreeFourAdj/Order44`, `TwoDegreeFour42.false_of_42_any`) → `TwoDegreeFourAdj.card_le_40_of_two_degree_four_adj`, `card_le_40_of_two_degree_four_all`, `twoDegreeFour_four_or_eight_of_gt_40_all`.
   - M: orders `n > 39` (`TwoHubs`, `MixedHub45`, `MixedHub43`, `MixedHub41`, `card_odd_of_mixed`) → `mixedHubGap`, `card_le_39_of_mixed`, `mixedHub_four_or_eight_of_gt_39`.
 
-  The written proofs are formalized here (`SingleHubFar`, `TwoHubs`, `TwoDegreeFour46`, `DucoffeDumitru/{Basic,Doubling,Connectivity,Conjectures,SmallOrders}`), and all enumerated orders (`39`–`45`, adjacent-hub `42, 44, 46`, and Royle `10`–`15`) are proved by self-contained Lean case analyses and kernel-checked certificates rather than formalizing external C++/SAT tools. Zero finite-order residual gaps remain; the sole unformalized input is `DucoffeDumitruMin 15 40` (`16 ≤ n ≤ 38` for S, `16 ≤ n ≤ 39` for M, `16 ≤ n ≤ 40` for T).
+The [certificate directory](../../research/eg-diameter-four-hubs/lean-certificate/) describes both generators and the kernel checks.
 - **Dossier Lean files.** The dossier's `single-hub/Deficit.lean`, `two-degree-four/Deficit.lean` and `single-hub/RimSaturation.lean` target Lean 4.27.0. They stay outside the `lean/` package and are not used here. The module `Deficit` of this package derives the layer equations that the dossier's `Deficit.lean` takes as hypotheses.
 
-The preprint is [`preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/`](../../preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/). `VERIFY-140.md` at the repository root records the build, axiom and replay evidence (Parts I–X).
+The [34-page preprint](../../preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/) describes the results through tranche 9r. The subsequent order-26 and Section 5 results are recorded in [Part XI of the verification receipt](../../VERIFY-140.md).

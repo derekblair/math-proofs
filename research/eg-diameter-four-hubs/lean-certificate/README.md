@@ -1,6 +1,6 @@
-# Lean certificates for the hub cases (orders 39–46) and Royle's theorem (`n ≤ 15`)
+# Lean certificates for the hub cases (orders 39–46) and general graphs through order 26
 
-This tool produces the kernel-checked certificates used in Lean for sixteen cases:
+The two generators supply certificates for the following Lean results.
 - `TwoDegreeFour44.false_of_44`, replacing the enumeration in `two-degree-four/n44-t0.cpp` and `n44-not0.cpp`;
 - `TwoDegreeFour42.false_of_42`, replacing the enumeration in `two-degree-four/n42-t0.cpp` and `n42-not0.cpp` (completing `TwoDegreeFourGap`);
 - `TwoDegreeFourAdj` (`TwoDegreeFour42.false_of_42_any`, `TwoDegreeFourAdj.false_of_44`, `TwoDegreeFourAdj.false_of_46`), refuting adjacent degree-four hubs at all orders `> 40` (`42, 44, 46`, with `48` proved analytically in `TwoHubs`) and eliminating `DucoffeDumitruCubic48` (Theorem 5.1(3)) from `TwoDegreeFourTheorem`;
@@ -17,7 +17,10 @@ This tool produces the kernel-checked certificates used in Lean for sixteen case
 - `MixedHub41.false_of_41`, replacing the order-41 enumeration `mixed-hubs/n41-final.cpp` (completing `MixedHubGap`);
 - `DucoffeDumitru.Royle15`, refuting all 115 degree-sequence cases of minimal Erdős–Gyárfás counterexamples on `10 ≤ n ≤ 15` (proving Royle's theorem `n ≤ 15` unconditionally via `DucoffeDumitru/Cert.lean`).
 
-**Nothing in this folder is trusted.** `certgen.cpp` is an untrusted oracle. Lean re-checks every certificate:
+- `DucoffeDumitru.Orders17` gives a second degree-profile search for the next two orders, 16 and 17.
+- `DucoffeDumitru.Orders26` proves the general theorem through order 26 using local symmetry and isolated padding.
+
+**Trust boundary.** Lean rechecks the output of both generators. The hub cases use the following checker.
 - The checker `Completion.check` (in `DiameterFour/Completion.lean`) is evaluated by `decide +kernel`, never `native_decide`.
 - `Completion.check_sound` proves that an accepted certificate rules out every completion.
 
@@ -73,7 +76,7 @@ With `SHARE_DEGREES=1`, rows at one hub label are emitted together. When identic
 
 `S42H-a1-b1-a2-b2` denotes the full-tree chart with two distinct horizontal edges `(a1, b1)` and `(a2, b2)` outside a far branch and 20 distinct rim slots (`22`–`41`). Under the `1,024` rooted-tree automorphisms preserving branch `C` (`SingleHub42H.Normalize`), the `1,431` pairs of distinct eligible horizontal edges fall into **29** orbits. Across all 29 orbit representatives there are **175** C-rim hub positions and **1,400** rows (odd degrees `5, 7, …, 19`), totalling **2,539,657** search nodes before degree sharing. With `SHARE_DEGREES=1 SHARE_ALL_DEGREES=1`, every one of the 175 hub positions has a hub-independent certificate shared across all eight odd degrees (`175` main certificates and `73` separately checked cut pieces below the 8,000-node limit), in **71** generated modules (`SingleHub42H/Chart*`).
 
-### Universal hub-free certificates (`U-S41Hex`, `U-S41H`, `U-T42`, `U-M45`, `U-M43`, `U-M41`, `U-TAdj`, `U-S40`, `U-S39`, `U-DD15`)
+### Universal hub-free certificates (`U-S41Hex`, `U-S41H`, `U-T42`, `U-M45`, `U-M43`, `U-M41`, `U-TAdj`, `U-S40`, `U-S39`, `U-DD15`, `U-DD17`)
 
 For `SingleHub41`, `TwoDegreeFour42`, `MixedHub45`, `MixedHub43`, `MixedHub41`, and `TwoDegreeFourAdj`, `certgen.cpp` searches directly with `ex = []` (or a single anchored hub, or pre-saturated fixed-degree hubs) while forbidding `sat`/`deg` references to any vertex in a set `S` of possible hub positions (`Completion.check_ex_of_nil`, `check_one_of_nil`, `check_two_of_nil`, `check_add_second`). A single hub-free certificate then refutes every hub placement inside `S` and every hub degree simultaneously, avoiding per-row blowup:
 
@@ -112,7 +115,9 @@ For `SingleHub41`, `TwoDegreeFour42`, `MixedHub45`, `MixedHub43`, `MixedHub41`, 
   - `FarTight` (`3h1f`, `CertsTight`, `NormalizeTight`): `290` orbits, `10,209` nodes.
 - **`U-DD15`** (`DucoffeDumitru/Royle15`, 18 generated modules: `Certs00.lean`–`Certs16.lean` + `All.lean`): uses the minimal-counterexample checker `DucoffeDumitru/Cert.lean` (`{C₄, C₈}` + `H`-independent + no-low-isolated + degree-target refutations) to refute all **115** surviving degree-sequence cases on `10 ≤ n ≤ 15` (`6` `h = 0`, `14` `h = 1`, `80` `h = 2`, `15` `h = 3`) in **720,972 nodes** across 17 shards.
 
-A certificate is a tree:
+- **`U-DD17`** (`DucoffeDumitru/Orders17`) covers 129 cases with 0, 1, 2, 3 or 4 high vertices (7, 20, 51, 47, 4 cases respectively). The checker is `DucoffeDumitru.checkDD` in `Cert16.lean`. It checks witnesses for cycles of length 4, 8 and 16. The 83 shards plus `All.lean` account for 2,446,842 nodes.
+
+The original hub certificates use these tree constructors.
 - `split` branches on whether a pair of vertices is an edge;
 - `sat` records that a vertex has all its edges;
 - `cyc4` and `cyc8` close a forbidden cycle;
@@ -124,9 +129,9 @@ The search is the dossier's branch-and-propagate scheme: degree-forced edges, di
 
 ## Files
 
-- `certgen.cpp`: the generator, sha256 `106dee5eda26e0531506c78ab546159b9211d5aa66e14b19493a52d2580178ab`.
+- `certgen.cpp`: the generator, sha256 `375cf9c2f45a5ff9d9970599e3c9b5fc933334c6f649d2d80b29f2c47d2e4361`.
   - `certgen CHART OUTDIR [ROWS_PER_FILE] [PIECE_LIMIT] [VARIANTS]` writes `OUTDIR/Rows00.lean`, `OUTDIR/Rows01.lean`, … and the assembly `OUTDIR/All.lean`, which proves `Chart<CHART>.refuted` for every row.
-  - `CHART` is `A`, `B1h`, `B1s`, `B2s`, `B2c`, `S44-AB`, `S44-AC`, `S44-Cs`, `S44-Cn`, `S44-F`, `S42`, `S42F-t-a-b`, `S42H-a1-b1-a2-b2`, `S43-a-b`, `S41-u-v` (legacy feasibility probe), or the universal generators `U-S41Hex`, `U-S41H`, `U-T42`, `U-M45`, `U-M43`, `U-M41`, `U-TAdj`, `U-S40`, `U-S39`, `U-DD15` (`certgen U-<MODE> OUTDIR [PIECE_LIMIT]`).
+  - `CHART` is `A`, `B1h`, `B1s`, `B2s`, `B2c`, `S44-AB`, `S44-AC`, `S44-Cs`, `S44-Cn`, `S44-F`, `S42`, `S42F-t-a-b`, `S42H-a1-b1-a2-b2`, `S43-a-b`, `S41-u-v` (legacy feasibility probe), or the universal generators `U-S41Hex`, `U-S41H`, `U-T42`, `U-M45`, `U-M43`, `U-M41`, `U-TAdj`, `U-S40`, `U-S39`, `U-DD15`, `U-DD17` (`certgen U-<MODE> OUTDIR [PIECE_LIMIT]`).
   - It prints one line per row to standard error.
   - `PRINT_E=1` also prints the chart's edge list, for comparison with the Lean chart definitions.
   - `SHARE_DEGREES=1` enables the proved degree-sharing output optimization described above (`S42`). `SHARE_ALL_DEGREES=1` additionally reuses a single unmentioned certificate across all degrees of that hub (`S42H`). The older commands are unchanged.
@@ -152,11 +157,11 @@ From this folder (C++17; built and checked with g++ 13.3.0, `-Wall -Wextra`):
 
 ```sh
 g++ -O2 -std=c++17 -Wall -Wextra certgen.cpp -o certgen
-T=../../../../lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44
+T=../../../lean/MathProofs/ErdosGyarfas/DiameterFour/TwoDegreeFour44
 for c in A B1h B1s B2s B2c; do ./certgen $c $T/Chart$c 24 4000 32; done
-S=../../../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub44
+S=../../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub44
 for c in AB AC Cs Cn F; do ./certgen S44-$c $S/Chart$c 24 4000 32; done
-O=../../../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub43
+O=../../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub43
 for a in $(seq 0 11); do
   for b in $(seq $((a+1)) 11); do
     if test $((a/4)) -ne $((b/4)) || test $((a/4)) -eq 2; then
@@ -164,9 +169,9 @@ for a in $(seq 0 11); do
     fi
   done
 done
-H=../../../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHubHex42
+H=../../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHubHex42
 SHARE_DEGREES=1 ./certgen S42 $H/Chart 24 4000 32
-F=../../../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub42F
+F=../../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub42F
 for t in 1 2; do
   for a in $(seq 10 21); do
     for b in $(seq $((a+1)) 21); do
@@ -176,7 +181,7 @@ for t in 1 2; do
     done
   done
 done
-G2=../../../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub42H
+G2=../../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub42H
 for spec in \
   10_14_10_15 10_14_10_16 10_14_10_18 10_14_11_15 10_14_11_16 \
   10_14_11_18 10_14_12_16 10_14_12_18 10_14_18_19 10_14_18_20 \
@@ -186,7 +191,7 @@ for spec in \
   18_19_18_20 18_19_20_21 18_20_18_21 18_20_19_21; do
   SHARE_DEGREES=1 SHARE_ALL_DEGREES=1 ./certgen S42H-${spec//_/-} $G2/Chart$spec 400 8000 32
 done
-D=../../../../lean/MathProofs/ErdosGyarfas/DiameterFour
+D=../../../lean/MathProofs/ErdosGyarfas/DiameterFour
 ./certgen U-S41Hex $D/SingleHubHex41 4000
 ./certgen U-S41H   $D/SingleHub41H   4000
 ./certgen U-T42    $D/TwoDegreeFour42 4000
@@ -197,6 +202,51 @@ D=../../../../lean/MathProofs/ErdosGyarfas/DiameterFour
 ./certgen U-S40    $D/SingleHub40    4000
 ./certgen U-S39    $D/SingleHub39    4000
 ./certgen U-DD15   $D/DucoffeDumitru/Royle15 4000
+./certgen U-DD17   $D/DucoffeDumitru/Orders17 4000
 ```
 
-This rewrites all 670 generated modules byte for byte: 19 order-44 two-hub modules, 20 order-44 single-hub modules, 250 order-43 modules, 46 order-42 far-`C₆` modules, 172 order-42 one-edge two-fold modules, 71 order-42 two-edge modules, 5 order-41 far-`C₆` modules, 3 order-41 two-edge one-fold modules, 7 order-42 two-hub modules (including `Normalize.lean`), 1 order-45 mixed-hub module, 12 order-43 mixed-hub modules (7 `Certs*` and 5 `Normalize*`), 24 order-41 mixed-hub modules (15 `Certs*` and 9 `Normalize*`), 3 adjacent degree-four hub modules (`Certs42`, `Certs44`, `Certs46`), 11 order-40 single-hub modules, 8 order-39 single-hub modules, and 18 Royle `n ≤ 15` modules (`Certs00`–`Certs16` and `All`). The search is deterministic; the ten `U-*` runs together take about 65 seconds. The complete proof builds with `lake build MathProofs.ErdosGyarfas.DiameterFour`.
+The `certgen.cpp` commands cover 754 generated modules, including the 84 for orders 16 and 17.
+
+## Rooted search through order 26
+
+`symmetric.cpp` (SHA-256 `9193b3ba0b4af1cf18532a383234e962c0a9a82e60060bc82968b70db554a132`)
+writes a separate family. To regenerate and compare without replacing the checked-in files,
+run these commands from this directory with scratch space on the build volume.
+
+```sh
+D=../../../lean/MathProofs/ErdosGyarfas/DiameterFour
+out=$(mktemp -d)
+mkdir "$out/Orders26"
+g++ -O3 -std=c++17 -Wall -Wextra symmetric.cpp -o "$out/symmetric"
+"$out/symmetric" 26 "$out/Orders26" 3000
+diff -ru "$D/DucoffeDumitru/Symmetric/Orders26" "$out/Orders26"
+```
+
+For maximum degree `D` and `t` edges inside the neighbourhood of a maximum-degree
+vertex, the radius-two pattern uses `1 + 3D − 2t` labels. The 31 pairs satisfy
+`D ≥ 3`, `2t ≤ D` and `1 + 3D − 2t ≤ 26`. The generated `All.lean` proves coverage.
+Each non-isolated vertex must reach degree three. This permits smaller graphs to be
+mapped into the same 26 labels by adding isolated vertices.
+
+The search chooses a vertex whose degree is still one or two. At a branch, a single
+positive child can cover several possible neighbours if swapping them preserves all
+present and forbidden edges, degree caps and saturation flags. The negative child
+excludes exactly those alternatives. Every banned edge has a cycle witness, and
+every insufficient-degree leaf must exhibit an existing incident edge. This last
+condition prevents an isolated padding vertex from closing a branch.
+
+| Constructor | Occurrences |
+|---|---:|
+| `branch` | 363,018 |
+| `close` | 70,869 |
+| `short` | 363,049 |
+| `ban` with a 4-cycle | 694,125 |
+| `ban` with an 8-cycle | 3,039,252 |
+| `ban` with a 16-cycle | 577,998 |
+| `cut` | 6,369 |
+
+There are 5,108,311 nodes before cut references. The 6,400 proofs include the
+31 roots. Each cut refers to an earlier proved state with matching masks.
+The generator schedules independent proofs together in 574 shards and one assembly
+module. Together the two generators cover 1,329 Lean files. From `lean/`, build
+`lake build MathProofs.ErdosGyarfas.DiameterFour` to run the kernel checks.

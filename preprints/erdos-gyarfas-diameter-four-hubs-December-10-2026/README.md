@@ -1,8 +1,10 @@
 # Erdős–Gyárfás in diameter four with one or two exceptional degrees: the radius-three theorem and order bounds in Lean, and a reduction to finitely many enumerated cases
 
-[`paper.tex`](paper.tex) and [`paper.pdf`](paper.pdf) record the results of pull request
-#140 (`research/eg-diameter-four-hubs/`) at the scope at which Lean establishes them. The
-verification receipt is [`VERIFY-140.md`](../../VERIFY-140.md) at the repository root (Parts I–X).
+[`paper.tex`](paper.tex) and the [34-page PDF](paper.pdf) record the results through
+tranche 9r of [PR #140](https://github.com/derekblair/math-proofs/pull/140). The Lean
+development now extends the general small-order theorem from 15 to 26. This README
+and [Part XI of the verification receipt](../../VERIFY-140.md) describe that extension.
+The paper still states the earlier, weaker bound.
 
 ## The dossier's claims
 
@@ -138,34 +140,36 @@ The scope document is
   unconditionally for every graph of minimum degree `≥ 3` (`hasDyadicCycle_of_le_15`,
   `IsMinCounterexample.sixteen_le_card`, 115 degree-sequence cases across 17 certificate shards,
   720,972 nodes).
-- **The certificates.** The untrusted generator is
-  [`certgen.cpp`](../../research/eg-diameter-four-hubs/lean-certificate/certgen.cpp). It
-  regenerates all 670 committed generated modules byte for byte (578 legacy per-row modules plus
-  92 universal modules for `SingleHubHex41`, `SingleHub41H`, `TwoDegreeFour42`,
-  `TwoDegreeFourAdj`, `MixedHub45`, `MixedHub43`, `MixedHub41`, `SingleHub40`, `SingleHub39`, and
-  `DucoffeDumitru/Royle15`). The certificates use only `decide +kernel`, never `native_decide`.
-- **The reduction.** Every finite-order gap order in S, T (both nonadjacent and adjacent hubs) and
-  M, plus S at orders 39–40, M at order 40 (parity), and all `δ ≥ 3` graphs at `n ≤ 15`, is
-  completely discharged in Lean, leaving **zero** finite-order gap propositions and eliminating
-  `DucoffeDumitruCubic48` (Theorem 5.1(3)):
-  - The sole remaining unformalized input across all three headline theorems is the tightened
-    minimal-counterexample residual **`DucoffeDumitruMin 15 40`** (specifically `16 ≤ n ≤ 38` for
-    S, `16 ≤ n ≤ 39` for M, and `16 ≤ n ≤ 40` for T), on minimal counterexamples satisfying all
-    Sections 2–3 constraints (`DucoffeDumitru.IsReducedMinCounterexample`).
+- **General orders through 26.** `DucoffeDumitru.hasDyadicCycle_of_le_26` proves that every
+  nonempty finite simple graph with at most 26 vertices and minimum degree at least three
+  has a dyadic cycle. It requires no diameter bound. A separate degree-profile proof
+  covers 16 and 17. The stronger proof checks 31 rooted cases at order 26 and allows
+  isolated padding vertices to cover every smaller order.
+- **Ducoffe–Dumitru Section 5.** Lean proves the coverage implications for all three parts
+  of Theorem 5.1, and the concrete CNF equivalences and search rules for the general-graph
+  encodings E₀, E₁ and E₂. The order-26 theorem supplies the E₀ zero-counts through 26.
+  The verification concerns the mathematics of the search. It does not validate the
+  external SAT solver, its propagators or its reported counts.
+- **The certificates.** The [two C++ generators](../../research/eg-diameter-four-hubs/lean-certificate/)
+  write 1,329 Lean modules. The kernel checks each refutation using `decide +kernel`.
+  The proof does not assume the generators are correct.
 
-  The Lean theorems are `singleHubTheorem_of_ddMin38`, `mixedHubTheorem_of_ddMin39`,
-  `twoDegreeFourTheorem_of_ddMin40`, `allThreeTheorems_of_ddMin40`, `allThreeTheorems_of_reduced`,
-  and `allThreeTheorems_of_dd40` (as well as `singleHubTheorem_of_dd`, `twoDegreeFourAdjacent_of_dd40`,
-  `twoDegreeFourTheorem_of_dd40`, `mixedHubTheorem_of_dd`, `singleHubTheorem_of_singleHubSmall`,
-  and `mixedHubTheorem_of_mixedHubSmall`). Every earlier theorem and proposition remains available
-  with an unchanged statement.
+## What remains conditional
 
-The claims themselves are stated exactly in Lean (`SingleHubTheorem`, `TwoDegreeFourTheorem`,
-`MixedHubTheorem`) but are **not proved unconditionally there** because `DucoffeDumitruMin 15 40`
-(the `16 ≤ n ≤ 40` part of Ducoffe–Dumitru Theorem 5.1(1)) is an external computer verification
-and enters only as a hypothesis. Every case of order `n ≤ 15` (any `δ ≥ 3`), every `n > 38` in S,
-every `n > 39` in M, and every `n > 40` in T (adjacent or nonadjacent) is proved unconditionally
-in Lean.
+The [reductions](../../lean/MathProofs/ErdosGyarfas/DiameterFour/Residual.lean) require
+the absence of general Erdős–Gyárfás counterexamples minimal in the pair
+(number of vertices, number of edges) on the following intervals.
+
+| Claim | Unconditional orders | Remaining input | Lean reduction |
+|---|---|---|---|
+| S | `n ≤ 26` or `n > 38` | `DucoffeDumitruMin 26 38` | `singleHubTheorem_of_ddMin26_38` |
+| M | `n ≤ 26` or `n > 39` | `DucoffeDumitruMin 26 39` | `mixedHubTheorem_of_ddMin26_39` |
+| T | `n ≤ 26` or `n > 40` | `DucoffeDumitruMin 26 40` | `twoDegreeFourTheorem_of_ddMin26_40` |
+
+`allThreeTheorems_of_ddMin26_40` gives the joint reduction. Alternatively,
+`allThreeTheorems_of_tableOne` needs a closed search for E₀ on each order 27–30
+and for either E₁ or E₂ on each order 31–40. Neither route assumes any unproved
+hub-specific gap case or the cubic part of Theorem 5.1.
 
 The Lean proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. They have
 no `sorry`, no `admit` and no `native_decide`. All certificates are checked by `decide +kernel`,
@@ -181,11 +185,5 @@ unconditional Royle `n ≤ 15`, `SingleHub40`, `SingleHub39`, `card_le_38_of_sin
 `card_le_39_of_mixed`, and tightened reductions `allThreeTheorems_of_ddMin40` /
 `allThreeTheorems_of_reduced`). The committed `paper.pdf` (**34 pages**, `505,115` bytes, sha256
 `d8497c16b62fa8edcaa92ffd1379ef1015c9677376d71fb3c5f5441271dd5d83`) is the verified coordinator
-TinyTeX build compiled directly from this `paper.tex` (reproducible via Tectonic or TinyTeX):
-
-```sh
-SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs --outdir <dir> paper.tex
-```
-
-That `SOURCE_DATE_EPOCH` is 2026-12-10T00:00:00Z. With it, repeated builds are byte-identical.
-`VERIFY-140.md` records the page count, the fonts and the digest.
+TinyTeX build from this source (pdfTeX 1.40.29). The digest identifies that particular
+build. TeX engines, packages and build metadata may change the bytes of a local rebuild.
