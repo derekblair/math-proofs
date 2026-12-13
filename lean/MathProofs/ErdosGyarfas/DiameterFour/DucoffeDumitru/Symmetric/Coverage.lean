@@ -40,9 +40,12 @@ theorem avoids_map {V W : Type*} {G : SimpleGraph V} (f : V ↪ W)
 
 /-- A fixed-order search must exclude every feasible pair of maximum degree
 and number of edges between neighbours of the root. -/
-def Covered (n : ℕ) : Prop :=
-  ∀ D t : ℕ, 3 ≤ D → 2 * t ≤ D → 1 + 3 * D - 2 * t ≤ n →
+def CoveredFrom (n lo : ℕ) : Prop :=
+  ∀ D t : ℕ, lo ≤ D → 2 * t ≤ D → 1 + 3 * D - 2 * t ≤ n →
     Refuted n D (ddInit n (ddEdgesH1 D t) [])
+
+/-- The full set of rooted cases at order `n`. -/
+abbrev Covered (n : ℕ) : Prop := CoveredFrom n 3
 
 private theorem padded {m n D : ℕ} {H : SimpleGraph (Fin m)} [DecidableRel H.Adj]
     (h : Candidate D H) (hle : m ≤ n) [DecidableRel (H.map (Fin.castLEEmb hle)).Adj] :
@@ -61,31 +64,59 @@ private theorem padded {m n D : ℕ} {H : SimpleGraph (Fin m)} [DecidableRel H.A
       exact h.upper u
     · exact (Nat.eq_zero_of_not_pos ha).le.trans (Nat.zero_le _)
 
-/-- The same refutation works at every smaller order. -/
-theorem exclude_minimal {n : ℕ} (proofs : Covered n) {V : Type u} [Fintype V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] (hG : IsMinCounterexample G)
-    (hle : Fintype.card V ≤ n) : False := by
+/-- Refuting a rooted prefix at a larger order suffices at every smaller
+order where its labels fit. All additional vertices remain isolated. -/
+theorem CoveredFrom.mono {m n lo : ℕ} (proofs : CoveredFrom n lo) (hle : m ≤ n) :
+    CoveredFrom m lo := by
   classical
-  let _ := hG.nonempty
-  obtain ⟨r, hr⟩ := G.exists_maximal_degree_vertex
-  have hmax (v : V) : G.degree v ≤ G.degree r := (G.degree_le_maxDegree v).trans_eq hr
-  have hnear (v : V) (hv : v ∈ G.neighborFinset r) : G.degree v = 3 := by
-    by_cases h : 4 ≤ G.degree r
-    · exact mem_lowVerts.mp (hG.adj_high_mem_low (mem_highVerts.mpr h)
-        ((G.mem_neighborFinset _ _).mp hv))
-    have := hmax v
-    have := hG.min_deg v
-    omega
-  have no4 : ¬HasCycleOfLength G 4 := fun h => hG.no_dyadic h.hasDyadicCycle_of_four
+  intro D t hd ht hb G _ hG hI _
+  have hr : ∀ p ∈ ddEdgesH1 D t, p.1 < m ∧ p.2 < m := by
+    intro p hp
+    simp only [ddEdgesH1, List.mem_append, List.mem_map, List.mem_range, List.mem_flatMap,
+      List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with (((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨j, hj, rfl | rfl⟩) <;>
+      dsimp only <;> omega
+  let f := Fin.castLEEmb hle
+  apply proofs D t hd ht (hb.trans hle) (G.map f) (padded hG hle)
+  · refine ddInit_inv (fun p hp => ⟨(hr p hp).1.trans_le hle, (hr p hp).2.trans_le hle⟩)
+      (fun _ h => nomatch h) ?_ (fun _ h => nomatch h)
+    intro p hp _ _
+    have ha : G.Adj ⟨p.1,(hr p hp).1⟩ ⟨p.2,(hr p hp).2⟩ :=
+      hI.pos _ _ ((pb_pairListMask _ hr (hr p hp).1 (hr p hp).2).mpr (Or.inl hp))
+    exact (map_adj_apply (f := f)).mpr ha
+  · intro i j h
+    change pb n 0 i j = true at h
+    rw [pb_zero] at h
+    contradiction
+
+/-- Attach a further interval of degrees to a proof for all higher degrees. -/
+theorem CoveredFrom.extend {m n lo hi : ℕ} (proofs : CoveredFrom n hi) (hle : m ≤ n)
+    (extra : ∀ D t : ℕ, lo ≤ D → D < hi → 2 * t ≤ D → 1 + 3 * D - 2 * t ≤ m →
+      Refuted m D (ddInit m (ddEdgesH1 D t) [])) : CoveredFrom m lo := by
+  intro D t hd ht hb
+  by_cases h : D < hi
+  · exact extra D t hd h ht hb
+  · exact proofs.mono hle D t (by omega) ht hb
+
+/-- Only the root and its neighbourhood need the degree hypotheses used by the labelling.
+In particular, a single hub can be treated directly without passing to a minimal graph. -/
+theorem CoveredFrom.cycle {n lo : ℕ} (proofs : CoveredFrom n lo) {V : Type u} [Fintype V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hmin : ∀ v, 3 ≤ G.degree v)
+    (r : V) (hd : lo ≤ G.degree r) (hmax : ∀ v, G.degree v ≤ G.degree r)
+    (hnear : ∀ v ∈ G.neighborFinset r, G.degree v = 3)
+    (hle : Fintype.card V ≤ n) : HasDyadicCycle G := by
+  classical
+  by_contra hno
+  have no4 : ¬HasCycleOfLength G 4 := fun h => hno h.hasDyadicCycle_of_four
   obtain ⟨t, e, ht, hb, _, he, hEr, hE⟩ :=
-    Orders17.m17_exists_star_outside_equiv hG.min_deg no4 r hnear
+    Orders17.m17_exists_star_outside_equiv hmin no4 r hnear
   let H := G.comap e
   let iso : H ≃g G := comapIso G e
   have hH : Candidate (G.degree r) H := by
-    refine ⟨fun u _ _ => ?_, fun u => ?_, fun h => hG.no_dyadic
+    refine ⟨fun u _ _ => ?_, fun u => ?_, fun h => hno
       ((hasDyadicCycle_iff_of_iso iso).mp h)⟩
     · rw [← iso.degree_eq]
-      exact hG.min_deg _
+      exact hmin _
     rw [← iso.degree_eq]
     change G.degree (e u) ≤ cap (G.degree r) u
     unfold cap
@@ -102,7 +133,7 @@ theorem exclude_minimal {n : ℕ} (proofs : Covered n) {V : Type u} [Fintype V]
   let f := Fin.castLEEmb hle
   let K := H.map f
   have hK : Candidate (G.degree r) K := padded hH hle
-  apply proofs _ _ (hG.min_deg r) ht (hb.trans hle) K hK
+  apply proofs _ _ hd ht (hb.trans hle) K hK
   · refine ddInit_inv (fun p hp => ⟨(hEr p hp).1.trans_le hle, (hEr p hp).2.trans_le hle⟩)
       (fun _ h => nomatch h) ?_ (fun _ h => nomatch h)
     intro p hp _ _
@@ -113,6 +144,32 @@ theorem exclude_minimal {n : ℕ} (proofs : Covered n) {V : Type u} [Fintype V]
     change pb n 0 i j = true at h
     rw [pb_zero] at h
     contradiction
+
+/-- A surviving minimal counterexample has maximum degree below the checked range. -/
+theorem CoveredFrom.maxDegree_lt {n lo : ℕ} (proofs : CoveredFrom n lo)
+    {V : Type u} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hG : IsMinCounterexample G) (hle : Fintype.card V ≤ n) : G.maxDegree < lo := by
+  classical
+  let _ := hG.nonempty
+  obtain ⟨r, hr⟩ := G.exists_maximal_degree_vertex
+  have hmax (v : V) : G.degree v ≤ G.degree r := (G.degree_le_maxDegree v).trans_eq hr
+  have hnear (v : V) (hv : v ∈ G.neighborFinset r) : G.degree v = 3 := by
+    by_cases h : 4 ≤ G.degree r
+    · exact mem_lowVerts.mp (hG.adj_high_mem_low (mem_highVerts.mpr h)
+        ((G.mem_neighborFinset _ _).mp hv))
+    have := hmax v
+    have := hG.min_deg v
+    omega
+  by_contra! hd
+  exact hG.no_dyadic (proofs.cycle hG.min_deg r (hd.trans_eq hr) hmax hnear hle)
+
+/-- The same refutation works at every smaller order. -/
+theorem exclude_minimal {n : ℕ} (proofs : Covered n) {V : Type u} [Fintype V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hG : IsMinCounterexample G)
+    (hle : Fintype.card V ≤ n) : False := by
+  let _ := hG.nonempty
+  obtain ⟨r, hr⟩ := G.exists_maximal_degree_vertex
+  exact Nat.not_lt_of_le ((hG.min_deg r).trans_eq hr.symm) (proofs.maxDegree_lt hG hle)
 
 /-- No connectedness, diameter or degree-profile restriction on the original graph. -/
 theorem hasDyadicCycle_of_covered {n : ℕ} (proofs : Covered n) {V : Type u}

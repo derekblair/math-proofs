@@ -1,3 +1,4 @@
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Permutations
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Endpoints
 
 /-!
@@ -13,8 +14,37 @@ namespace MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric
 
 open SimpleGraph Completion
 
+variable {n D P A S : ℕ} {G : SimpleGraph (Fin n)}
+
+/-- One checked permutation for each extra neighbour. The representative
+itself is handled by the positive child. -/
+abbrev Moves := List (ℕ × Swaps)
+
+noncomputable def targets (m : Moves) : List ℕ :=
+  List.rec (motive := fun _ => List ℕ) [] (fun p _ xs => p.1 :: xs) m
+
+noncomputable def orbitOK (n D P A S u v : ℕ) (m : Moves) : Bool :=
+  List.rec (motive := fun _ => Bool) true (fun p _ b =>
+    (Nat.blt p.1 n && Nat.beq (relabel p.2 u) u && Nat.beq (relabel p.2 v) p.1 &&
+      preserves n D P A S p.2) && b) m
+
+private theorem orbit_spec [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G P A S)
+    (hA : SymmetricMask n A) {u v : Fin n} (hy : Refuted n D (addPair n P u v, A, S))
+    {m : Moves} (h : orbitOK n D P A S u v m = true) :
+    ∀ w ∈ targets m, ∃ hw : w < n, ¬G.Adj u ⟨w,hw⟩ := by
+  induction m with
+  | nil => exact fun _ h => nomatch h
+  | cons p m ih =>
+    change ((Nat.blt p.1 n && Nat.beq (relabel p.2 u) u && Nat.beq (relabel p.2 v) p.1 &&
+      preserves n D P A S p.2) && orbitOK n D P A S u v m) = true at h
+    simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+    obtain ⟨⟨⟨⟨hw,hu⟩,hv⟩,hp⟩,hm⟩ := h
+    exact List.forall_mem_cons.mpr ⟨⟨hw, exclude_permutation (w := ⟨p.1,hw⟩)
+      hG hI hA hp hu hv hy⟩, ih hm⟩
+
 inductive Tree where
   | branch (u v : ℕ) (others : List ℕ) (yes no : Tree)
+  | orbit (u v : ℕ) (moves : Moves) (yes no : Tree)
   | close (u : ℕ) (neighbours : List ℕ) (next : Tree)
   | ban (u v : ℕ) (path : List ℕ) (next : Tree)
   | short (u w : ℕ) (possible : List ℕ)
@@ -41,6 +71,9 @@ noncomputable def check (n D : ℕ) (R : List State) : Tree → ℕ → ℕ → 
     (fun u v xs _ _ y z P A S =>
       (Nat.blt u n && Nat.blt v n && !(Nat.beq u v) && twins n D P A S v xs) &&
         (y (addPair n P u v) A S && z P (forbid n u A (v :: xs)) S))
+    (fun u v m _ _ y z P A S =>
+      (Nat.blt u n && Nat.blt v n && orbitOK n D P A S u v m) &&
+        (y (addPair n P u v) A S && z P (forbid n u A (v :: targets m)) S))
     (fun u l _ c P A S =>
       (Nat.blt u n && allLt n l && nodupB l && allNbr n P u l && Nat.beq (lenB l) (cap D u)) &&
         c P A (Nat.lor S (Nat.shiftLeft 1 u)))
@@ -54,8 +87,6 @@ noncomputable def check (n D : ℕ) (R : List State) : Tree → ℕ → ℕ → 
     (fun k P A S =>
       Nat.blt k (lenR R) && (Nat.beq P (nth R k).1 &&
         (Nat.beq A (nth R k).2.1 && Nat.beq S (nth R k).2.2)))
-
-variable {n D P A S : ℕ} {G : SimpleGraph (Fin n)}
 
 private theorem twins_spec {v : ℕ} {xs : List ℕ} (h : twins n D P A S v xs = true) :
     ∀ w ∈ xs, twin n D P A S v w = true := by
@@ -112,6 +143,20 @@ theorem check_sound {R : List State} (hR : ∀ st ∈ R, Refuted n D st) :
       obtain ⟨hlt, hc, hp, ha, hs⟩ := h
       exact ⟨hlt, exclude_swap hG hI hA hne hc hp ha hs (iy _ _ _ hy)⟩
     obtain ⟨hJ, hB⟩ := forbid_spec hI hA a _ hneg
+    exact iz _ _ _ hz G hG hJ hB
+  | orbit u v m y z iy iz =>
+    intro P A S hc G _ hG hI hA
+    change ((Nat.blt u n && Nat.blt v n && orbitOK n D P A S u v m) &&
+      (check n D R y (addPair n P u v) A S &&
+        check n D R z P (forbid n u A (v :: targets m)) S)) = true at hc
+    simp only [Bool.and_eq_true, Nat.blt_eq] at hc
+    obtain ⟨⟨⟨hu,hv⟩,hm⟩,hy,hz⟩ := hc
+    let a : Fin n := ⟨u,hu⟩
+    let b : Fin n := ⟨v,hv⟩
+    have hneg : ∀ w ∈ v :: targets m, ∃ hw : w < n, ¬G.Adj a ⟨w,hw⟩ :=
+      List.forall_mem_cons.mpr ⟨⟨hv,fun hab => iy _ _ _ hy G hG (hI.addPair_pos hab) hA⟩,
+        orbit_spec (u := a) (v := b) hG hI hA (iy _ _ _ hy) hm⟩
+    obtain ⟨hJ,hB⟩ := forbid_spec hI hA a _ hneg
     exact iz _ _ _ hz G hG hJ hB
   | close u l c ih =>
     intro P A S hc G _ hG hI hA

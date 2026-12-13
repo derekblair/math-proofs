@@ -1,6 +1,6 @@
 // Untrusted certificate generator for DucoffeDumitru/Symmetric/Checker.lean.
 // Build with g++ -O3 -std=c++17 -Wall -Wextra symmetric.cpp -o symmetric
-// Run as symmetric N OUTDIR [piece weight] in an empty output directory.
+// Run as symmetric N OUTDIR [weight [firstD [stopD]]] in an empty output directory.
 // Vertices without edges need no lower bound, so one search covers orders <= N.
 #include <algorithm>
 #include <array>
@@ -144,7 +144,8 @@ class Writer {
       p.term.replace(pos, 1, to_string(i));
     }
   }
-  void finish() {
+  void finish(int lo, int stop) {
+    if (cases.empty()) throw logic_error("empty degree interval");
     // Group independent proofs together. Writing pieces in traversal order
     // would serialize a long chain of otherwise independent Lake jobs.
     vector<vector<int>> levels;
@@ -156,7 +157,7 @@ class Writer {
     for (auto& level : levels) {
       for (int id : level) {
         auto& r = results[id];
-        if (weight + r.weight > 28000) flush();
+        if (weight + r.weight > (n <= 26 ? 28000 : 42000)) flush();
         for (int ref : r.refs) imports.insert(results.at(ref).shard);
         body += r.declaration;
         r.shard = shard;
@@ -168,7 +169,9 @@ class Writer {
     set<int> all;
     for (int i = 0; i < shard; ++i) all.insert(i);
     string N = to_string(n);
-    string text = "theorem covered (D t : ℕ) (hd : 3 ≤ D) (ht : 2 * t ≤ D)\n"
+    string upper = stop ? " (hu : D < " + to_string(stop) + ")" : "";
+    string text = "theorem covered (D t : ℕ) (hd : " + to_string(lo) + " ≤ D)" +
+      upper + " (ht : 2 * t ≤ D)\n"
       "    (hb : 1 + 3 * D - 2 * t ≤ " + N + ") :\n"
       "    Refuted " + N + " D (ddInit " + N + " (ddEdgesH1 D t) []) := by\n"
       "  have ds : ";
@@ -216,6 +219,76 @@ class Search {
     }
     return same;
   }
+  // Find an involution fixing u and swapping v with w. Propagate it
+  // along forced edges of the moved vertices, with a bounded effort.
+  using Swaps = vector<pair<int,int>>;
+  bool findSwap(const State& s, int u, int v, int w, Swaps& perm) const {
+    if (cap(v)!=cap(w) || count(s.edges[v]) != count(s.edges[w]) ||
+        count(s.absent[v]) != count(s.absent[w])) return false;
+    perm.emplace_back(v,w);
+    Mask moved = bit(v)|bit(w);
+    for (size_t j=0; j<perm.size(); ++j) {
+      auto [x,y] = perm[j];
+      for (const Rows *r : {&s.edges,&s.absent}) {
+        Mask a = (*r)[x], b = (*r)[y];
+        for (auto [p,q] : perm) {
+          if (bool(a&bit(p)) != bool(b&bit(q)) || bool(a&bit(q)) != bool(b&bit(p)))
+            return false;
+        }
+        Mask left = a & ~b & ~moved, right = b & ~a & ~moved;
+        if (((left|right)&bit(u)) || count(left)!=count(right)) return false;
+        while (left) {
+          int p=pop(left), q=pop(right);
+          if (cap(p)!=cap(q) || bool(s.sealed&bit(p))!=bool(s.sealed&bit(q)) ||
+              count(s.edges[p])!=count(s.edges[q]) || count(s.absent[p])!=count(s.absent[q]))
+            return false;
+          perm.emplace_back(p,q);
+          moved |= bit(p)|bit(q);
+        }
+      }
+    }
+    for (auto [x,y] : perm) for (auto [p,q] : perm)
+      for (const Rows *r : {&s.edges,&s.absent})
+        if (bool((*r)[x]&bit(p)) != bool((*r)[y]&bit(q)) ||
+            bool((*r)[x]&bit(q)) != bool((*r)[y]&bit(p))) return false;
+    return true;
+  }
+
+  // Group candidates under permutations of this state fixing u. Keep the
+  // smaller twin encoding unless a nontrivial permutation is actually used.
+  Mask alternatives(const State& s, int u, int v, Mask rest,
+                    map<int,Swaps>* witnesses = nullptr) const {
+    Mask same = twins(s,v,rest);
+    if (n <= 26) return same;
+    for (rest &= ~same; rest;) {
+      int w = pop(rest);
+      Swaps perm;
+      if (findSwap(s,u,v,w,perm)) {
+        same |= bit(w);
+        if (witnesses) witnesses->emplace(w,move(perm));
+      }
+    }
+    return same;
+  }
+
+  static string moves(int v, Mask same, const map<int,Swaps>& witnesses) {
+    string text = "[";
+    while (same) {
+      int w = pop(same);
+      text += "(" + to_string(w) + ",[";
+      auto it = witnesses.find(w);
+      auto append = [&](int x, int y) {
+        if (text.back() != '[') text += ",";
+        text += "(" + to_string(x) + "," + to_string(y) + ")";
+      };
+      if (it == witnesses.end()) append(v,w);
+      else for (auto [x,y] : it->second) append(x,y);
+      text += "])";
+      if (same) text += ",";
+    }
+    return text + "]";
+  }
+
   bool path(const Rows& edges, int u, int v, int len, Mask used, vector<int>* back) const {
     if (len == 1) return edges[u] & bit(v);
     for (Mask next = edges[u] & ~used; next;) {
@@ -233,6 +306,62 @@ class Search {
       if (path(s.edges,u,v,len,bit(u)|bit(v),back)) return len+1;
     }
     return 0;
+  }
+
+  // Store a count followed by fixed-size prefixes in little-endian six-bit fields.
+  static string encode(const vector<vector<int>>& paths) {
+    if (paths.empty()) return "0";
+    if (paths.size() >= 64) throw logic_error("block too large");
+    string out;
+    int carry = 0, bits = 0;
+    auto append = [&](int x) {
+      carry |= x << bits;
+      bits += 6;
+      while (bits >= 4) {
+        out += "0123456789abcdef"[carry & 15];
+        carry >>= 4;
+        bits -= 4;
+      }
+    };
+    append(int(paths.size()));
+    for (const auto& p : paths) for (int x : p) append(x);
+    if (carry) out += "0123456789abcdef"[carry];
+    while (out.back() == '0') out.pop_back();
+    reverse(out.begin(), out.end());
+    return "0x" + out;
+  }
+
+  Piece coverRow(const State& s, int u, Mask live) {
+    const Mask keep = s.edges[u] | live;
+    if (!s.edges[u] || count(keep) >= 3) throw logic_error("invalid cover row");
+    Mask rest = candidates(s,u) & ~live;
+    const int slack = 2-count(keep);
+    array<vector<vector<int>>,17> blocks;
+    int weight = 2;
+    // A single prefix can cover several endpoints. Prefer shorter witnesses.
+    for (int len : {4,8,16}) {
+      for (Mask options = rest; options && count(rest) > slack;) {
+        int v = pop(options);
+        vector<int> back;
+        if (!path(s.edges,u,v,len-1,bit(u)|bit(v),&back)) continue;
+        reverse(back.begin(),back.end());
+        Mask seen = bit(u);
+        for (int x : back) seen |= bit(x);
+        rest &= ~(s.edges[back.back()] & ~seen);
+        options &= rest;
+        blocks[len].push_back(move(back));
+        ++bans[len];
+        weight += len == 16 ? 5 : len == 8 ? 2 : 1;
+      }
+    }
+    if (count(rest) > slack) throw logic_error("missing prefix");
+    ++shorts;
+    const int x = first(s.edges[u]);
+    Mask left = (rest | keep) & ~bit(x);
+    const int y = left ? first(left) : x;
+    string text = "(.cover " + to_string(u) + " " + to_string(x) + " " + to_string(y) +
+      " " + encode(blocks[4]) + " " + encode(blocks[8]) + " " + encode(blocks[16]) + ")";
+    return {move(text),weight,{}};
   }
 
   Piece finishRow(const State& s, int u, Mask live) {
@@ -269,9 +398,12 @@ class Search {
     return {move(text),weight,{}};
   }
   Piece row(State s, int u, Mask live) {
-    if (count(live) + count(s.edges[u]) < 3) return finishRow(s,u,live);
+    if (count(live) + count(s.edges[u]) < 3) return n <= 26 ? finishRow(s,u,live) : coverRow(s,u,live);
     int v = pop(live);
-    Mask others = twins(s,v,live);
+    map<int,Swaps> witnesses;
+    Mask others = alternatives(s,u,v,live,&witnesses);
+    if (!witnesses.empty()) ++orbits;
+    permutations += witnesses.size();
     ++branches;
     skipped += count(others);
     State y = s;
@@ -284,8 +416,10 @@ class Search {
       if (yes.weight >= no.weight) yes = writer.emit(move(yes),y,d);
       else no = writer.emit(move(no),z,d);
     }
-    Piece out{"(.branch " + to_string(u) + " " + to_string(v) + " " + indices(others) +
-      " " + yes.term + " " + no.term + ")", yes.weight+no.weight+2, move(yes.refs)};
+    string op = witnesses.empty() ? "(.branch " : "(.orbit ";
+    string rest = witnesses.empty() ? indices(others) : moves(v,others,witnesses);
+    Piece out{op + to_string(u) + " " + to_string(v) + " " + rest +
+      " " + yes.term + " " + no.term + ")", yes.weight+no.weight+2+int(witnesses.size())*6, move(yes.refs)};
     out.refs.insert(out.refs.end(),no.refs.begin(),no.refs.end());
     return out;
   }
@@ -322,10 +456,12 @@ class Search {
       for (Mask rest = live[u]; rest;) {
         int v = pop(rest);
         ++groups;
-        rest &= ~twins(s,v,rest);
+        rest &= ~alternatives(s,u,v,rest);
       }
       int score = k < need ? count(avail)-need-100 :
         (k == need ? 0 : (groups+1)*100) + 2*k - need;
+      // Avoid splitting a large class of indistinguishable active vertices.
+      if (n > 26 && k > need) score += 100*count(twins(s,u,active & ~bit(u)));
       if (score < bestScore) { bestScore = score; best = u; }
     }
     if (best < 0) throw logic_error("open graph, no unsatisfied non-isolated vertex");
@@ -335,11 +471,12 @@ class Search {
     return p;
   }
  public:
+  long orbits = 0, permutations = 0;
   long branches = 0, shorts = 0, skipped = 0, closes = 0;
   array<long,17> bans{};
   Search(int n, Writer& writer, int limit) : n(n), limit(limit), full(bit(n)-1), writer(writer) {}
-  void run() {
-    for (d=3; 1+2*d<=n; ++d) for (int t=0; 2*t<=d; ++t) {
+  void run(int lo, int stop) {
+    for (d=lo; 1+2*d<=n && (!stop || d<stop); ++d) for (int t=0; 2*t<=d; ++t) {
       if (1+3*d-2*t > n) continue;
       State s;
       for (int i=1; i<=d; ++i) insert(s.edges,0,i);
@@ -352,19 +489,24 @@ class Search {
       writer.emit(solve(s),s,d,t);
       cerr << "D=" << d << " t=" << t << " cumulative branches=" << branches << "\n";
     }
+    cerr << "orbit_nodes=" << orbits << " nontrivial_permutations=" << permutations << "\n";
+    const char* kind = n <= 26 ? "ban" : "prefix";
     cerr << "branches=" << branches << " alternatives=" << skipped << " close=" << closes
-         << " short=" << shorts << " ban4=" << bans[4] << " ban8=" << bans[8]
-         << " ban16=" << bans[16] << "\n";
+         << (n <= 26 ? " short=" : " cover=") << shorts << " " << kind << "4=" << bans[4]
+         << " " << kind << "8=" << bans[8] << " " << kind << "16=" << bans[16] << "\n";
   }
 };
 } // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 3 && argc != 4) throw invalid_argument("symmetric N OUTDIR [piece weight]");
-  int n = stoi(argv[1]), limit = argc == 4 ? stoi(argv[3]) : 3000;
-  if (n < 10 || n > 31 || limit < 100) throw invalid_argument("out of bounds");
+  if (argc < 3 || argc > 6)
+    throw invalid_argument("symmetric N OUTDIR [weight [firstD [stopD]]]");
+  int n = stoi(argv[1]), limit = argc >= 4 ? stoi(argv[3]) : 3000;
+  int lo = argc >= 5 ? stoi(argv[4]) : 3, stop = argc == 6 ? stoi(argv[5]) : 0;
+  if (lo < 3 || lo > n || (stop && stop <= lo)) throw invalid_argument("degree interval");
+  if (n < 10 || n > 63 || limit < 100) throw invalid_argument("out of bounds");
   Writer writer(n,argv[2],limit/2);
   Search search(n,writer,limit);
-  search.run();
-  writer.finish();
+  search.run(lo,stop);
+  writer.finish(lo,stop);
 }
