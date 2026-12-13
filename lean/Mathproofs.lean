@@ -58,3 +58,7 @@ import MathProofs.NestedThreshold
 import Mathproofs.JacobiStirling
 
 import Mathproofs.MatrixExponent
+
+-- Verified combinatorics frontiers (PR #142):
+-- Five-cycle Ramsey upper bound (C5-free edge/independence bounds and R_K(C5))
+import MathProofs.FiveCycleRamsey.Main
