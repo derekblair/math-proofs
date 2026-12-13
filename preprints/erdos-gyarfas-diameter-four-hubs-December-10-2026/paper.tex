@@ -48,20 +48,20 @@ The dossier's written proofs at the largest orders are proved as well, from
 a rooted deficit identity that Lean derives from the graph. In diameter
 four, a graph with no $4$-cycle and no $8$-cycle has order at most $40$ in~S,
 and at most $40$ in~T when the two hubs are not adjacent; in~M it has order at
-most $43$ (and at most $45$ with no $8$-cycle alone). Without any cycle
+most $41$ (and at most $45$ with no $8$-cycle alone). Without any cycle
 hypothesis, T~excludes order~$48$ and M~excludes order~$49$. Every finite-order
 gap case that the dossier settles by enumeration in~S (orders $41$--$44$) and
-in~T (orders $42$ and~$44$), together with order~$45$ in~M, is excluded by Lean
-proofs down to labelled charts whose completions are refuted by kernel-checked
-certificates (\lean{decide +kernel}) through a checker proved sound.
-Consequently \lean{SingleHubGap} and \lean{TwoDegreeFourGap} are proved
+in~T (orders $42$ and~$44$), together with orders~$45$ and~$43$ in~M, is
+excluded by Lean proofs down to labelled charts whose completions are refuted by
+kernel-checked certificates (\lean{decide +kernel}) through a checker proved
+sound. Consequently \lean{SingleHubGap} and \lean{TwoDegreeFourGap} are proved
 unconditionally in Lean: claims~S and~T follow directly from Theorem~5.1 of
 Ducoffe and Dumitru (restricted to each profile) with no remaining residual
 case. Claim~M follows from part~(1) of Theorem~5.1 (restricted to~M) together
-with a single remaining residual proposition covering orders $41$ and~$43$
-(\lean{MixedHubResidualGap43}). Theorem~5.1 is a computer verification and
-enters only as a hypothesis; orders $41$ and~$43$ in~M are settled by the
-dossier's exact C++17 enumerations, which are replayed but not formalized. So
+with a single remaining residual proposition covering order~$41$
+(\lean{MixedHubResidualGap41}). Theorem~5.1 is a computer verification and
+enters only as a hypothesis; order~$41$ in~M is settled by the dossier's exact
+C++17 enumeration, which is replayed but not formalized. So
 the three headline claims themselves are not unconditional Lean theorems. The
 Lean results use only the axioms \lean{propext}, \lean{Classical.choice} and
 \lean{Quot.sound}. The certificates are checked by the kernel
@@ -124,12 +124,12 @@ The rooted deficit identity (Theorem~\ref{thm:deficit}) & Proved in Lean. \\
 No $C_4$ and no $C_8$: order at most $44$ in~S and in~T with nonadjacent hubs. No $C_8$: order at most $45$ in~M. No order $48$ in~T and no order $49$ in~M (Sections~\ref{sec:single} and~\ref{sec:two}) & Proved in Lean, formalizing the dossier's written gap proofs. \\
 S with a far hub, no $C_4$ and no $C_8$: orders $41$--$44$ excluded, so $n\le 40$ and \lean{SingleHubGap} holds unconditionally (Sections~\ref{sec:s44}--\ref{sec:s41}) & Proved in Lean, with kernel-checked certificates (\lean{singleHubGap}). \\
 T with nonadjacent hubs, no $C_4$ and no $C_8$: orders $42$ and~$44$ excluded, so $n\le 40$ and \lean{TwoDegreeFourGap} holds unconditionally (Sections~\ref{sec:t44} and~\ref{sec:t42}) & Proved in Lean, with kernel-checked certificates (\lean{twoDegreeFourGap}). \\
-M with no $C_4$ and no $C_8$: order not $45$, so $n\le 43$ (Section~\ref{sec:m45}) & Proved in Lean, with universal kernel-checked certificates (\lean{MixedHub45.false\_of\_45}). \\
-S and T follow from the restrictions of Theorem~\ref{thm:dd} alone (zero residual gap); M follows from \lean{MixedHubSmall} and \lean{MixedHubResidualGap43} (Theorem~\ref{thm:residual}) & Proved in Lean. \\
+M with no $C_4$ and no $C_8$: orders $45$ and~$43$ excluded, so $n\le 41$ (Sections~\ref{sec:m45} and~\ref{sec:m43}) & Proved in Lean, with kernel-checked certificates (\lean{MixedHub45.false\_of\_45}, \lean{MixedHub43.false\_of\_43}). \\
+S and T follow from the restrictions of Theorem~\ref{thm:dd} alone (zero residual gap); M follows from \lean{MixedHubSmall} and \lean{MixedHubResidualGap41} (Theorem~\ref{thm:residual}) & Proved in Lean. \\
 The restrictions of Theorem~\ref{thm:dd} & Proved in Lean from Theorem~\ref{thm:dd}(1),(3) (Proposition~\ref{prop:small}). \\
 Theorem~\ref{thm:dd}(1),(3) & External computation, used as a hypothesis. \\
-\lean{MixedHubResidualGap43}: claim~M at orders $41$ and~$43$ & Dossier: exact C++17 enumerations; replayed, not formalized. \\
-Claims S, T, M & Stated exactly in Lean; conditional on Theorem~\ref{thm:dd} (and \lean{MixedHubResidualGap43} for~M). \\
+\lean{MixedHubResidualGap41}: claim~M at order~$41$ & Dossier: exact C++17 enumeration; replayed, not formalized. \\
+Claims S, T, M & Stated exactly in Lean; conditional on Theorem~\ref{thm:dd} (and \lean{MixedHubResidualGap41} for~M). \\
 \bottomrule
 \end{tabular}
 \caption{What is proved in Lean.}\label{tab:status}
@@ -239,15 +239,16 @@ Each proposition is exactly what the reduction of
 Theorem~\ref{thm:reduction} still needs after the order bounds. The
 dossier covers them as follows. In \lean{SingleHubGap}, orders $45$ and
 $46$ are written proofs and orders $41$ to $44$ are an exact enumeration of
-$4{,}904$ rooted chart cases (\path{single-hub/PROOF.md}); orders $43$ and~$44$ are
-proved in Lean in Sections~\ref{sec:s44} and~\ref{sec:s43}. In
+$4{,}904$ rooted chart cases (\path{single-hub/PROOF.md}); all orders $41$--$44$
+are proved in Lean in Sections~\ref{sec:s44}--\ref{sec:s41}. In
 \lean{TwoDegreeFourGap}, orders $46$ and $48$ are written proofs
 (\path{two-degree-four/N46-PROOF.md}) and orders $42$ and $44$ are
-enumerations (\path{two-degree-four/N42-N44-PROOF.md}); order~$44$ is
-proved in Lean in Section~\ref{sec:t44}. In
+enumerations (\path{two-degree-four/N42-N44-PROOF.md}); both orders $44$
+and~$42$ are proved in Lean in Sections~\ref{sec:t44} and~\ref{sec:t42}. In
 \lean{MixedHubGap}, orders $47$ and $49$ are written proofs, and orders
 $45$, $43$ and $41$ are enumerations (\path{mixed-hubs/PROOF.md},
-\path{N43-PROOF.md}, \path{N41-ENUMERATION.md}).
+\path{N43-PROOF.md}, \path{N41-ENUMERATION.md}); orders $45$ and~$43$ are proved
+in Lean in Sections~\ref{sec:m45} and~\ref{sec:m43}.
 
 Sections~\ref{sec:single} and~\ref{sec:two} prove the written cases in Lean.
 What remains of each gap proposition is its enumerated part:
@@ -281,14 +282,17 @@ $n\in\{41,43,45\}$.
 \item \lean{MixedHubResidualGap43}: \lean{MixedHubGap} for
 $n\in\{41,43\}$. Section~\ref{sec:m45} excludes order~$45$, so this
 proposition implies \lean{MixedHubResidualGap}.
+\item \lean{MixedHubResidualGap41}: \lean{MixedHubGap} for $n=41$.
+Section~\ref{sec:m43} excludes order~$43$, so this proposition implies
+\lean{MixedHubResidualGap43} and \lean{MixedHubResidualGap}.
 \end{itemize}
 \end{definition}
 
 Since Sections~\ref{sec:s44}--\ref{sec:s41} prove orders $41$--$44$ in~S and
 Sections~\ref{sec:t44} and~\ref{sec:t42} prove orders $42$ and~$44$ in~T, both
 \lean{SingleHubGap} and \lean{TwoDegreeFourGap} hold unconditionally in Lean.
-Section~\ref{sec:m45} proves order~$45$ in~M, leaving
-\lean{MixedHubResidualGap43} as the sole remaining residual proposition
+Sections~\ref{sec:m45} and~\ref{sec:m43} prove orders~$45$ and~$43$ in~M,
+leaving \lean{MixedHubResidualGap41} as the sole remaining residual proposition
 (Theorem~\ref{thm:residual}).
 
 \section{The radius-three theorem}\label{sec:radius}
@@ -1517,6 +1521,83 @@ All six charts ($10{,}894$ nodes total) are kernel-checked in
 \lean{MixedHub45.Certs}.
 \end{proof}
 
+\section{Mixed hubs at order 43}\label{sec:m43}
+
+\begin{theorem}[\lean{MixedHub43.false\_of\_43}]\label{thm:m43}
+Under the hypotheses of~M, if $G$ has no $C_4$ and no $C_8$, then $n\ne 43$.
+\end{theorem}
+
+\begin{corollary}[\lean{card\_le\_41\_of\_mixed}]\label{cor:m41}
+Under the hypotheses of~M, if $G$ has no $C_4$ and no $C_8$, then $n\le 41$.
+\end{corollary}
+
+\begin{proof}[Proof of Theorem~\ref{thm:m43}]
+At order~$43$, the radius-two ball bounds $|B_2(h)|\le 15$ and
+$|B_2(k)|\le 17$ leave at least $43-32=11$ W-roots
+(\lean{MixedHub43.Hyp.exists\_w\_root}), without requiring a W-edge count. At
+every W-root $x$, Theorem~\ref{thm:deficit} reads
+\[
+7\eta_1(x)+3\eta_2(x)+\eta_3(x)+10b_2(x)+4b_3(x)+b_4(x)=3+t(x)
+\qquad(\lean{MixedHub43.Hyp.identity}),
+\]
+where $t(x)=[\dist(x,h)=3]+2[\dist(x,k)=3]\in\{0,1,2,3\}$. In particular
+$\eta_1(x)=b_2(x)=0$, $\eta_2(x)\in\{0,2\}$ and $b_3(x)\in\{0,1\}$. The Lean
+proof (\lean{MixedHub43}) eliminates all W-root types in a non-circular
+nine-step order:
+\begin{enumerate}
+\item \emph{$t(w)\ge 1$ at every W-root} (\lean{MixedHub43.Hyp.no\_t0},
+\lean{MixedHub43.CaseT0}). If $t(w)=0$, then $\eta_2=b_3=0$ and
+$(\eta_3,b_4)\in\{(0,3),(2,1)\}$; normalizing via \lean{NormalizeT0} leaves
+$12$ universal hub-free charts ($3$ for $(0,3)$, $9$ for $(2,1)$), all refuted
+in \lean{MixedHub43.CertsT0} ($1{,}948$ nodes).
+\item \emph{$\eta_2(w)=0$ at every W-root} (\lean{MixedHub43.Hyp.no\_a2},
+pure graph theory from Step~1). If $\eta_2(w)=2$, the deficit equation forces
+$t(w)=3$ and $b_3=\eta_3=b_4=0$, giving a W-neighbour of~$w$ with $t=0$,
+contradicting Step~1.
+\item \emph{No W-root has $b_3=1$ and $t\in\{2,3\}$}
+(\lean{MixedHub43.Hyp.no\_b3\_t2}, \lean{MixedHub43.Hyp.no\_b3\_t3},
+\lean{MixedHub43.CaseB3}, from Steps~1--2). At $t=2$, $\eta_3=0$ and $b_4=1$
+normalize to $5$ merged-tree charts (with the third placement class excluded
+analytically); at $t=3$, $\eta_3+b_4=2$ and branch coverage from Step~1
+normalize via \lean{NormalizeB3} to $100$ orbits ($1$ cut-piece orbit split
+into $3$ sub-pieces plus $99$ chunked orbits), all refuted in
+\lean{MixedHub43.CertsB3} ($40{,}060$ nodes).
+\item \emph{No W-root has $b_3=0$ and $t=2$}
+(\lean{MixedHub43.Hyp.no\_b3\_eq\_0\_t2}, \lean{MixedHub43.CaseT2}, from
+Steps~1--2). Here $\eta_3+b_4=5$; Step~1 excludes $\eta_3=0$ and constrains
+branch coverage, normalizing via \lean{NormalizeT2} to $181$ orbits refuted in
+\lean{MixedHub43.CertsT2} ($16{,}049$ nodes).
+\item \emph{Combining Steps~3--4 gives $t(w)\ne 2$ at every W-root.} Together
+with Step~1 ($t(w)\ge 1$), every W-root therefore satisfies $\dist(w,h)=3$
+(\lean{MixedHub43.Hyp.dist\_h\_eq\_three\_of\_no\_t0\_no\_t2}).
+\item \emph{No W-root has $b_3=1$ and $t=1$}
+(\lean{MixedHub43.Hyp.no\_b3\_t1}, pure graph theory from Steps~1, 2 and~5).
+Since $b_3=1$ and $t=1$ force $\eta_3=b_4=0$, the merged tree yields a
+W-neighbour of~$w$ at distance four from~$h$, contradicting Step~5 (eliminating
+this branch analytically without certificate search).
+\item \emph{Combining Steps~1, 3 and~6 gives $b_3(w)=0$ at every W-root.}
+\item \emph{No W-root has $b_3=0$ and $t=1$}
+(\lean{MixedHub43.Hyp.no\_t1\_b3\_eq\_0}, pure $C_8$ exclusion from Steps~1, 2
+and~5).
+\item \emph{No W-root has $b_3=0$ and $t=3$}
+(\lean{MixedHub43.Hyp.no\_b3\_eq\_0\_t3}, \lean{MixedHub43.CaseT3}, from
+Steps~1, 2, 5 and~7). Here $\eta_3+b_4=6$ with both hubs on layer three;
+Steps~5 and~7 anchor a horizontal edge $(10,14)$ and exclude layer-three edges
+and folds inside W-branches (\lean{MixedHub43.Hyp.no\_l3\_edge\_in\_w\_branch},
+\lean{MixedHub43.Hyp.no\_fold\_in\_w\_branch}), normalizing via
+\lean{NormalizeT3\_A} and \lean{NormalizeT3\_B} to $1{,}209$ orbits across
+\lean{CertsT3\_Base} ($747$ orbits), \lean{CertsT3\_00} ($231$ orbits) and
+\lean{CertsT3\_01} ($231$ orbits), totalling $63{,}206$ nodes.
+\end{enumerate}
+Every W-root is thereby excluded, contradicting the existence of a W-root. All
+$1{,}507$ orbit/chart certificates ($121{,}263$ nodes total, $1$ cut-piece
+orbit) across $12$ generated modules are kernel-checked with
+\lean{decide +kernel}.
+\end{proof}
+
+Corollary~\ref{cor:m41} follows from Corollary~\ref{cor:m43}, parity
+(Theorem~\ref{thm:orders}), and Theorem~\ref{thm:m43}.
+
 \section{The reduction}\label{sec:reduction}
 
 \begin{proposition}[\lean{singleHubSmall\_of}, \lean{twoDegreeFourSmall\_of},
@@ -1664,6 +1745,14 @@ and \lean{DucoffeDumitruOrder40} alone implies \lean{SingleHubTheorem}
 \textup{(\lean{mixedHubTheorem\_of\_small\_residual43})}, and so do
 \lean{DucoffeDumitruOrder40} and \lean{MixedHubResidualGap43}
 \textup{(\lean{mixedHubTheorem\_of\_residual43})}.
+\item \lean{MixedHubResidualGap41} implies \lean{MixedHubResidualGap43} and
+\lean{MixedHubResidualGap}
+\textup{(\lean{mixedHubResidualGap43\_of\_41},
+\lean{mixedHubResidualGap\_of\_41})}. Hence \lean{MixedHubSmall} and
+\lean{MixedHubResidualGap41} imply \lean{MixedHubTheorem}
+\textup{(\lean{mixedHubTheorem\_of\_small\_residual41})}, and so do
+\lean{DucoffeDumitruOrder40} and \lean{MixedHubResidualGap41}
+\textup{(\lean{mixedHubTheorem\_of\_residual41})}.
 \end{enumerate}
 \par}
 \end{theorem}
@@ -1700,13 +1789,15 @@ follows from~(8), (2) and~(3). For~(10), Theorem~\ref{thm:s41} proves
 For~(11), Theorem~\ref{thm:t42} proves \lean{TwoDegreeFourResidualGap42},
 discharging \lean{TwoDegreeFourGap} unconditionally. For~(12),
 Theorem~\ref{thm:m45} excludes order~$45$ from \lean{MixedHubResidualGap},
-leaving \lean{MixedHubResidualGap43}.
+leaving \lean{MixedHubResidualGap43}. For~(13), Theorem~\ref{thm:m43} excludes
+order~$43$ from \lean{MixedHubResidualGap43}, leaving
+\lean{MixedHubResidualGap41}.
 \end{proof}
 
 {\raggedright
 So all finite-order gap cases of claims~S and~T are proved unconditionally in
-Lean. Only one residual proposition, \lean{MixedHubResidualGap43} (orders $41$
-and~$43$ in~M), together with Theorem~\ref{thm:dd} restricted as in
+Lean. Only one residual proposition, \lean{MixedHubResidualGap41} (order~$41$
+in~M), together with Theorem~\ref{thm:dd} restricted as in
 Definition~\ref{def:small}, remains unformalized.\par}
 
 \section{The Lean formalization}\label{sec:lean}
@@ -1753,7 +1844,8 @@ Module & Content \\
 \lean{TreeChart}, \lean{MergedChart} & Shared parameterized full-tree and merged-tree chart engines with universal hub-free refutation transfers. \\
 \lean{TwoDegreeFour42} & Theorem~\ref{thm:t42}: \lean{Basic}, \lean{CaseT0}, \lean{CaseNot0Mixed}, \lean{CaseNot0Tree}, and $7$ generated modules (\lean{Normalize}, \lean{Certs*}; $294$ orbits/charts, $38{,}463$ nodes, $1$ cut piece). \\
 \lean{MixedHub45} & Theorem~\ref{thm:m45} and \lean{MixedHub45.Certs} ($6$ universal charts, $10{,}894$ nodes, $2$ cut pieces). \\
-\lean{Residual} & Corollaries~\ref{cor:single}--\ref{cor:m43}, Propositions~\ref{prop:s42c6} and~\ref{prop:rim}, unconditional \lean{singleHubGap} and \lean{twoDegreeFourGap}, Theorem~\ref{thm:residual}. \\
+\lean{MixedHub43} & Theorem~\ref{thm:m43}: \lean{Defs}, \lean{Basic}, \lean{CaseT0}, \lean{CaseB3}, \lean{CaseT2}, \lean{CaseT3}, and $12$ generated modules (\lean{Certs*}, \lean{Normalize*}; $1{,}507$ orbits/charts, $121{,}263$ nodes, $1$ cut-piece orbit). \\
+\lean{Residual} & Corollaries~\ref{cor:single}--\ref{cor:m41}, Propositions~\ref{prop:s42c6} and~\ref{prop:rim}, unconditional \lean{singleHubGap} and \lean{twoDegreeFourGap}, Theorem~\ref{thm:residual}. \\
 \bottomrule
 \end{tabular}
 \caption{Modules of \texttt{lean/MathProofs/ErdosGyarfas/DiameterFour/}.}\label{tab:modules}
@@ -1766,7 +1858,7 @@ with warnings treated as errors. A sweep of all their constants finds no
 axioms other than \lean{propext}, \lean{Classical.choice} and
 \lean{Quot.sound}. There is no \lean{sorry}, no \lean{admit} and no
 \lean{native\_decide}. The certificate rows of Sections~\ref{sec:t44},
-\ref{sec:s44}--\ref{sec:m45} are checked by \lean{decide +kernel}, which the kernel
+\ref{sec:s44}--\ref{sec:m43} are checked by \lean{decide +kernel}, which the kernel
 evaluates. Small finite facts about the charts, such as membership of a pair
 in a chart, are checked by plain \lean{decide}. Every module passes the
 kernel replay of \lean{leanchecker}.
@@ -1784,14 +1876,16 @@ inputs.
 Definition~\ref{def:small}: a computer verification by Ducoffe and
 Dumitru~\cite{DD}, which neither the dossier nor this note replays. For~S and~T
 this is the sole unformalized input.
-\item One residual proposition of Definition~\ref{def:residual}: in~M, orders
-$41$ and~$43$ (\lean{MixedHubResidualGap43}); order~$45$ is proved
-(Section~\ref{sec:m45}).
-The dossier settles orders $41$ and~$43$ in~M by exact C++17 enumerations,
-together with the written reductions that set those enumerations up. Its
+\item One residual proposition of Definition~\ref{def:residual}: in~M, order~$41$
+(\lean{MixedHubResidualGap41}); orders~$45$ and~$43$ are proved
+(Sections~\ref{sec:m45} and~\ref{sec:m43}).
+The dossier settles order~$41$ in~M by an exact C++17 enumeration
+(\path{mixed-hubs/n41-final.cpp}: $26{,}443$ base patches, $34{,}115$ ordered
+hub placements, $10{,}853{,}633$ recursive states), together with the written
+reduction (\path{N41-ENUMERATION.md}) that sets it up. Its
 \path{replay.sh} rebuilds every enumeration and compares the complete output
 with recorded SHA-256 digests. That replay passed on 10 December 2026
-(\path{VERIFY-140.md}). Those two enumerations and their written reductions
+(\path{VERIFY-140.md}). That order-$41$ enumeration and its written reduction
 are not formalized.
 \end{itemize}
 The dossier's auxiliary Lean files (\path{single-hub/Deficit.lean},
