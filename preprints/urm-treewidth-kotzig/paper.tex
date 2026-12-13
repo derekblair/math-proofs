@@ -1,0 +1,588 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{5em}
+\tolerance=1000
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareRobustCommand{\lean}[1]{\ifmmode\text{\ttfamily\def\_{\textunderscore\allowbreak}#1}\else\begingroup\ttfamily\def\_{\textunderscore\allowbreak}#1\endgroup\fi}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Uniquely Restricted Matching on Bounded Treewidth:\\
+Machine-Checked Optimization, Exact Signed Counting,\\
+and Bipartite DFVS Reduction}
+\author{}
+\date{Draft, 13 December 2026}
+\hypersetup{pdftitle={Uniquely Restricted Matching on Bounded Treewidth: Machine-Checked Optimization, Exact Signed Counting, and Bipartite DFVS Reduction}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a complete, unconditional Lean~4 formalization (Lean~4.35.0 with
+Mathlib \texttt{56a005855}, 14~submodules plus umbrella, 14{,}789~lines,
+standard axioms \lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound}
+only, zero \texttt{sorry}, zero \texttt{native\_decide}) of the full
+mathematical and algorithmic headline of pull request~\#145 of the
+\texttt{math-proofs} repository:
+(1)~Kotzig's bridge theorem for unique perfect matchings
+(\lean{URMTreewidth.kotzig\_bridge}) and the exact equivalence between uniquely
+restricted matchings (URMs) and rational bridge-peeling rank certificates
+(\lean{URMTreewidth.exists\_rankCert\_iff\_isUniquelyRestricted});
+(2)~a deterministic symbolic weak-order treewidth dynamic program
+(\lean{URMTreewidth.urmOptimizer}) that computes the maximum edge-weighted URM
+and maximum-cardinality URM on any finite simple graph given a valid width-$t$
+nice tree decomposition (\lean{URMTreewidth.urmOptimizer\_eq\_maxWeightURM},
+\lean{URMTreewidth.urmOptimizer\_eq\_maxCardURM}), with explicit state-space
+bound $2^{(b+1)(6\lfloor\log_2(b+1)\rfloor+15)}$
+(\lean{URMTreewidth.card\_bagState\_le}) and deterministic transition-work bound
+$|T|\cdot 2^{(t+2)(18\lfloor\log_2(t+2)\rfloor+72)}$
+(\lean{URMTreewidth.dpWork\_le});
+(3)~the companion signed integer treewidth dynamic programs
+(\lean{URMTreewidth.urmCounter}, \lean{URMTreewidth.urmSpectrum},
+\lean{URMTreewidth.urmMaxCount}) over the exact same canonical bag state space
+and $2^{O(t\log(t+1))}\cdot |T|$ transition structure, unconditionally proved
+to compute the exact total URM count, exact $k$-edge URM spectrum for all
+$k\in\N$, and exact count of maximum-cardinality URMs
+(\lean{URMTreewidth.urmCounter\_eq\_card\_urm},
+\lean{URMTreewidth.urmSpectrum\_eq\_card\_urm\_size},
+\lean{URMTreewidth.urmMaxCount\_eq\_card\_max\_urm}); and
+(4)~the treewidth-preserving reduction from Directed Feedback Vertex Set
+(DFVS) on any finite loopless digraph $D=(V,A)$ to unweighted URM on a
+bipartite $4$-cycle gadget graph $G_D$ on $2|V|+2|A|$ vertices
+(\lean{URMTreewidth.gadgetGraph\_bipartite}, \lean{URMTreewidth.card\_gadgetVert}),
+satisfying $\mathrm{maxCardURM}(G_D)=|A|+\mathrm{maxInducedDAG}(D)=|A|+|V|-\mathrm{dfvs}(D)$
+(\lean{URMTreewidth.maxCardURM\_gadgetGraph\_eq},
+\lean{URMTreewidth.maxCardURM\_gadgetGraph\_add\_dfvs}) and lifting any
+width-$t$ tree decomposition of the underlying undirected graph of $D$ to an
+explicit tree decomposition of $G_D$ of width at most $\max(2t+1,2)$
+(\lean{URMTreewidth.liftedTreeDecomp},
+\lean{URMTreewidth.liftedTreeDecomp\_width\_le}).
+This manuscript claims strictly what is kernel-checked in Lean~4; complexity
+assumptions (ETH), machine-model runtime details, and auxiliary decomposition
+preprocessing remain explicitly outside the formal scope.
+\end{abstract}
+
+\section{Introduction and verification scope}\label{sec:intro}
+
+A matching $M$ in a finite simple undirected graph $G=(V,E)$ is \emph{uniquely
+restricted} (Golumbic--Hirst--Lewenstein~\cite{GHL01}) if $M$ is the unique
+perfect matching of the subgraph induced on the set $S(M)$ of vertices
+saturated by $M$. On bipartite graphs, uniquely restricted matchings correspond
+to acyclic orientations of contracted matching edges, yielding $2^{O(t\log t)}n$
+treewidth algorithms; on general graphs, Chaudhary--Sau--Zehavi~\cite{CSZ25}
+obtained a $2^{O(t^2)}n$ treewidth algorithm and Philip--Vagset~\cite{PV26}
+explicitly asked whether $2^{O(t\log t)}n$ is achievable on arbitrary graphs.
+
+Pull request~\#145 of the \texttt{math-proofs} repository
+(\texttt{research/reports/2026-11-29-urm-treewidth/}) develops three results:
+(a)~a symbolic weak-order treewidth dynamic program for maximum weighted and
+unweighted URM on arbitrary simple graphs via Kotzig's bridge theorem~\cite{Gab76,Nen14}
+and max-min boundary bottleneck tables;
+(b)~a companion signed treewidth counting dynamic program using alternating
+signs on bridge-peeling weak orders to compute the exact total count, full
+cardinality spectrum, and maximum-cardinality count of URMs over the same
+$2^{O(t\log(t+1))}$ state factor; and
+(c)~a direct $4$-cycle gadget reduction from loopless Directed Feedback Vertex
+Set (DFVS) to unweighted bipartite URM preserving treewidth within a factor of
+two, aligning with the DFVS ETH lower bound of
+Bonamy--Kowalik--Nederlof--Pilipczuk--Socala--Wrochna~\cite{BKNPSW18}.
+
+In the original pull request dossier, four standalone Lean files
+(\texttt{Boundary.lean}, \texttt{Forest.lean}, \texttt{Glue.lean}, and
+\texttt{counting/Audit.lean}) checked five algebraic primitives without graph
+semantics, Kotzig's theorem, nice tree decomposition DP, counting bijections,
+or the DFVS reduction. The present formalization brings the entire mathematical
+and algorithmic architecture into the repository \texttt{lean/} package under
+\texttt{lean/MathProofs/URMTreewidth/} (14~submodules plus umbrella
+\texttt{lean/MathProofs/URMTreewidth.lean}, imported by default via
+\texttt{lean/Mathproofs.lean}). Every headline theorem is proved unconditionally
+in Lean~4.35.0 with Mathlib~\texttt{56a005855}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\toprule
+Result & Lean declaration & Status \\
+\midrule
+Kotzig's bridge theorem & \lean{URMTreewidth.kotzig\_bridge} & Proved unconditionally \\
+Rank-certificate equivalence & \lean{URMTreewidth.exists\_rankCert\_iff\_isUniquelyRestricted} & Proved unconditionally \\
+Sparse parent-forest bound & \lean{URMTreewidth.card\_mmTable\_le} & Proved unconditionally \\
+Bag state bound $2^{O(b\log(b+1))}$ & \lean{URMTreewidth.card\_bagState\_le} & Proved unconditionally \\
+Transition-work bound & \lean{URMTreewidth.dpWork\_le} & Proved unconditionally \\
+Exact weighted URM optimizer & \lean{URMTreewidth.urmOptimizer\_eq\_maxWeightURM} & Proved unconditionally \\
+Exact unweighted URM optimizer & \lean{URMTreewidth.urmOptimizer\_eq\_maxCardURM} & Proved unconditionally \\
+Pinned signed gluing identity & \lean{URMTreewidth.signed\_sum\_jointOrder2\_pinned} & Proved unconditionally \\
+Sheet-level weak-order gluing & \lean{URMTreewidth.signedGlue\_weakOrder} & Proved unconditionally \\
+Signed peeling URM indicator & \lean{URMTreewidth.signedPeel\_urm\_indicator} & Proved unconditionally \\
+Exact total URM counter & \lean{URMTreewidth.urmCounter\_eq\_card\_urm} & Proved unconditionally \\
+Exact $k$-edge URM spectrum & \lean{URMTreewidth.urmSpectrum\_eq\_card\_urm\_size} & Proved unconditionally \\
+Exact maximum-URM counter & \lean{URMTreewidth.urmMaxCount\_eq\_card\_max\_urm} & Proved unconditionally \\
+Bipartite DFVS gadget transfer & \lean{URMTreewidth.maxCardURM\_gadgetGraph\_eq}, \lean{URMTreewidth.maxCardURM\_gadgetGraph\_add\_dfvs} & Proved unconditionally \\
+Lifted treewidth $\le\max(2t+1,2)$ & \lean{URMTreewidth.liftedTreeDecomp}, \lean{URMTreewidth.liftedTreeDecomp\_width\_le} & Proved unconditionally \\
+Bundled treewidth headline & \lean{URMTreewidth.urm\_treewidth\_headline} & Proved unconditionally \\
+Bundled DFVS reduction headline & \lean{URMTreewidth.urm\_dfvs\_bipartite\_reduction\_headline} & Proved unconditionally \\
+\bottomrule
+\end{tabular}
+\caption{Summary of unconditionally kernel-checked theorems in
+\texttt{lean/MathProofs/URMTreewidth/}. All declarations depend only on
+\lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound}
+(\lean{URMTreewidth.thresholdJoin} uses no axioms).}
+\label{tab:summary}
+\end{table}
+
+\subsection{Explicit scope boundaries}\label{sec:scope}
+
+To prevent any gap between prose and formal verification, we explicitly separate
+what is proved in Lean~4 from what remains external to the formalization:
+\begin{itemize}
+\item \emph{Complexity hypotheses and machine models.} The Exponential Time
+Hypothesis (ETH) and the $2^{o(t\log t)}\mathrm{poly}(n)$ DFVS lower bound
+of~\cite{BKNPSW18} are external complexity-theoretic results; Lean proves the
+combinatorial, bipartite, exact-value, and treewidth-lifting reduction
+unconditionally. Similarly, the formalized efficiency bound is the exact
+deterministic transition-evaluation count \lean{URMTreewidth.dpWork}
+($\le |T|\cdot \lean{URMTreewidth.dpStepBound}(t)$), rather than a word-RAM or
+Turing-machine bit-cost model.
+\item \emph{Decomposition preprocessing and fast arithmetic.} Construction of a
+width-$(2t+1)$ nice tree decomposition (e.g., via Korhonen's 2-approximation),
+logarithmic-depth balancing (Bodlaender--Hagerup), and fast Kronecker or
+polynomial-convolution integer arithmetic are not formalized; every algorithm
+theorem takes a valid nice tree decomposition satisfying
+\lean{URMTreewidth.NiceTD.RootValid} as input.
+\item \emph{Ancillary prose remarks.} The height-two poset jump-number phrasing
+and forced/forbidden-edge counting filters discussed in the original report are
+not part of the formalized Lean headline.
+\end{itemize}
+
+\section{Kotzig's bridge theorem and rank certificates}\label{sec:kotzig}
+
+Let $G=(V,E)$ be a finite simple graph (\texttt{SimpleGraph V} on a finite type
+$V$). A finite edge set $M\subseteq E(G)$ is a matching
+(\lean{URMTreewidth.IsMatching}) if its elements are pairwise vertex-disjoint
+edges of $G$. Write $S(M)=\lean{URMTreewidth.satVerts}(M)$ for the set of
+vertices incident to an edge of $M$. A matching $M$ is a perfect matching on
+$S\subseteq V$ (\lean{URMTreewidth.IsPerfectMatchingOn}) if $S(M)=S$, and is
+\emph{uniquely restricted} (\lean{URMTreewidth.IsUniquelyRestricted}) if $M$ is
+a matching and every perfect matching $M'$ on $S(M)$ equals $M$. We write
+$\lean{URMTreewidth.urmFamily}(G)$ for the finset of all URMs of $G$,
+$\lean{URMTreewidth.maxWeightURM}(G,w)$ for the maximum of
+$\lean{URMTreewidth.matchWeight}(w,M)=\sum_{e\in M}w(e)$ over
+$M\in\lean{URMTreewidth.urmFamily}(G)$, and
+$\lean{URMTreewidth.maxCardURM}(G)=\lean{URMTreewidth.maxWeightURM}(G,1)$.
+
+An edge $e=uv\in E(G)$ with $u,v\in S$ is a \emph{bridge in $G[S]$}
+(\lean{URMTreewidth.IsBridgeIn}) if $u$ and $v$ are not connected by any walk
+in $G[S]\setminus\{e\}$.
+
+\begin{theorem}[Kotzig's bridge theorem; \lean{URMTreewidth.kotzig\_bridge}]
+\label{thm:kotzig}
+Let $G$ be a finite simple graph, $S\subseteq V$ a nonempty finite vertex set,
+and $M$ the unique perfect matching of $G[S]$. Then there exists a matched edge
+$e\in M$ that is a bridge in $G[S]$.
+\end{theorem}
+
+The Lean proof in \texttt{Kotzig.lean} proceeds by contradiction via maximal
+alternating paths starting at a vertex of $S$, showing that any closed even
+alternating cycle yields a second perfect matching on $S$ and using parity of
+odd-cycle deletion to force a matched bridge.
+
+To localize uniqueness along a tree decomposition, define threshold
+reachability $\lean{URMTreewidth.ReachAt}(G,E,S,r,\tau,x,y)$ for a rank
+function $r:V\to\Q$ and threshold $\tau\in\Q$ as reachability from $x$ to $y$
+using only edges in $E$ whose endpoints lie in $S$ and have rank at least
+$\tau$. A \emph{rank certificate} for $M$ (\lean{URMTreewidth.IsRankCert}) is a
+function $r:V\to\Q$ such that $M$ is a matching, every matched edge $uv\in M$
+satisfies $r(u)=r(v)$, and no matched edge $uv\in M$ has
+$\lean{URMTreewidth.ReachAt}(G,E(G)\setminus\{uv\},S(M),r,r(u),u,v)$.
+
+\begin{theorem}[Rank-certificate equivalence;
+\lean{URMTreewidth.exists\_rankCert\_iff\_isUniquelyRestricted}]
+\label{thm:rankcert}
+For every finite simple graph $G$ and finite edge set $M$,
+\[
+  \lean{URMTreewidth.IsUniquelyRestricted}(G,M)
+  \;\Longleftrightarrow\;
+  \exists\, r:V\to\Q,\; \lean{URMTreewidth.IsRankCert}(G,M,r).
+\]
+\end{theorem}
+
+Necessity peels matched bridges repeatedly using Theorem~\ref{thm:kotzig} and
+assigns strictly increasing integer ranks by peeling step. Sufficiency inducts
+on $|M|$: a minimum-rank edge $uv\in M$ is a bridge in $G[S(M)]$, so every
+perfect matching on $S(M)$ must contain $uv$ by component-size parity; deleting
+$\{u,v\}$ preserves the rank certificate on $M\setminus\{uv\}$. Note that ties
+$r(u)=r(v)=r(x)=r(y)$ across distinct matched pairs are explicitly permitted
+because the bridge test at threshold $\tau=r(u)$ includes all same-rank
+vertices, ensuring that the exact same certificate class governs both the
+optimizer and the signed counting DP of Section~\ref{sec:counting}.
+
+\section{Boundary bottleneck tables, sparse forests, and order gluing}
+\label{sec:boundary}
+
+Given an edge set $E\subseteq E(G)$, a vertex set $S\subseteq V$, and a rank
+function $r:V\to\Q$, define the rational bottleneck value
+$\lean{URMTreewidth.bottleneckVal}(G,E,S,r,x,y)\in\mathrm{WithBot}(\Q)$ as
+$\bot$ when $x=y$ or $x,y$ are disconnected in $G[S]\cap E$, and otherwise the
+maximum threshold $\tau\in r(S)$ for which
+$\lean{URMTreewidth.ReachAt}(G,E,S,r,\tau,x,y)$ holds.
+
+\begin{proposition}[Boundary composition and max-min closure;
+\lean{URMTreewidth.thresholdJoin}, \lean{URMTreewidth.bottleneckVal\_union\_eq\_mmJoinList}]
+\label{prop:boundary}
+Let $E_1,E_2\subseteq E(G)$ be two edge sets that only share vertices inside a
+separator bag $B\subseteq V$. Then for all $x,y\in B$, the bottleneck value on
+$E_1\cup E_2$ equals the computable Floyd--Warshall max-min transitive closure
+(\lean{URMTreewidth.mmCloseList}, \lean{URMTreewidth.mmJoinList}) of the
+pointwise maximum of the bottleneck tables on $E_1$ and $E_2$ restricted to $B$.
+\end{proposition}
+
+Crucially, every symmetric, irreflexive, max-min transitive table on $b$
+terminals with values in $\mathrm{WithBot}(\mathrm{Fin}\,L)$
+(\lean{URMTreewidth.MMTable}) is uniquely determined by a spanning parent
+forest of at most $b-1$ weighted edges: for each index $i>0$, choose a parent
+$p(i)<i$ maximizing the table entry $m(i,p(i))$
+(\lean{URMTreewidth.exists\_parent\_forest},
+\lean{URMTreewidth.forest\_closure\_iff}).
+
+\begin{theorem}[Sparse parent-forest state count;
+\lean{URMTreewidth.card\_mmTable\_le}]
+\label{thm:forest}
+For all $b,L\in\N$,
+\[
+  \bigl|\lean{URMTreewidth.MMTable}(b,L)\bigr| \;\le\; \bigl(b\,(L+1)\bigr)^{b-1}.
+\]
+\end{theorem}
+
+Because the dynamic program compares ranks and bottleneck entries solely by
+their relative weak order inside each bag, it never stores unbounded numeric
+ranks. Each canonical bag state $s\in\lean{URMTreewidth.BagState}(B)$ on a bag
+$B$ of size $b=|B|$ records: (i)~a saturation bit and an inside-matching-degree
+bit per vertex of $B$; (ii)~an integer $L\le 3b$ of distinct active rank levels
+appearing in the bag's vertex ranks, inside table $I$, and outside table $O$;
+(iii)~a local rank map $B\to\mathrm{WithBot}(\mathrm{Fin}\,L)$; and
+(iv)~two symmetric irreflexive max-min transitive tables
+$I,O:B\times B\to\mathrm{WithBot}(\mathrm{Fin}\,L)$ whose union of values with
+the bag ranks covers all of $\mathrm{Fin}\,L$. Combining
+Theorem~\ref{thm:forest} for $I$ and $O$ with the surjectivity bound $L\le 3b$
+yields the explicit $2^{O(b\log(b+1))}$ bound:
+
+\begin{theorem}[Canonical bag state space bound;
+\lean{URMTreewidth.card\_bagState\_le},
+\lean{URMTreewidth.urm\_kotzig\_certificate\_headline}]
+\label{thm:bagstate}
+For every finite bag $B$ of size $b=|B|$,
+\[
+  \bigl|\lean{URMTreewidth.BagState}(B)\bigr|
+  \;\le\; 2^{(b+1)\,(6\lfloor\log_2(b+1)\rfloor + 15)}.
+\]
+\end{theorem}
+
+At introduce-edge and join nodes, local transitions enumerate consistent
+2-way and 3-way joint weak orders
+(\lean{URMTreewidth.JointOrder2}, \lean{URMTreewidth.JointOrder3}), which are
+counted explicitly by
+$|\lean{URMTreewidth.JointOrder2}(L_1,L_2)|\le 3^{L_1+L_2}$
+(\lean{URMTreewidth.card\_jointOrder2\_le}) and
+$|\lean{URMTreewidth.JointOrder3}(L_1,L_2,L_3)|\le 8^{L_1+L_2+L_3}$
+(\lean{URMTreewidth.card\_jointOrder3\_le}). To reconstruct a global rational
+rank function from a tree of consistent local weak orders, \texttt{Glue.lean}
+proves finite rational order amalgamation (\lean{URMTreewidth.glue},
+\lean{URMTreewidth.extendFinite}): any order-preserving injection on a finite
+subset of $\Q$ extends strictly monotonically to any larger finite subset of
+$\Q$.
+
+\section{Weighted and unweighted treewidth optimizer}\label{sec:dp}
+
+We formalize inductive nice tree decompositions (\lean{URMTreewidth.NiceTD})
+with constructors \texttt{leaf} (empty bag), \texttt{introV}, \texttt{forgetV},
+\texttt{introE} (explicit edge introduction), and \texttt{join}. A valid
+width-$t$ root decomposition (\lean{URMTreewidth.NiceTD.RootValid}) satisfies
+subtree validity (\lean{URMTreewidth.NiceTD.SubtreeValid}: every bag has size
+at most $t+1$, every graph edge is introduced at most once per subtree, and
+running intersection holds across subtrees), empty root bag, and exact edge
+coverage of $E(G)$.
+
+For each node constructor, \texttt{State.lean} defines decidable local
+transition predicates \lean{URMTreewidth.IntroVStep},
+\lean{URMTreewidth.ForgetVStep}, \lean{URMTreewidth.IntroEStep}, and
+\lean{URMTreewidth.JoinStep} implementing the exact inside/outside max-min
+table equations, matching-degree conservation, and local bridge test
+$\mathrm{Join}(I_c,O_x)[u,v]<r(u)$ on selected edges. From these transitions,
+\texttt{DP.lean} defines the computable weighted table
+\lean{URMTreewidth.dpTable}, the root optimizer
+\lean{URMTreewidth.urmOptimizer}, and the exact transition-evaluation counter
+\lean{URMTreewidth.dpWork}.
+
+\begin{theorem}[Weighted and unweighted treewidth optimizer;
+\lean{URMTreewidth.urmOptimizer\_eq\_maxWeightURM},
+\lean{URMTreewidth.urmOptimizer\_eq\_maxCardURM},
+\lean{URMTreewidth.dpWork\_le},
+\lean{URMTreewidth.urm\_optimizer\_treewidth\_headline}]
+\label{thm:optimizer}
+Let $G=(V,E)$ be a finite simple graph, $w:\mathrm{Sym}^2(V)\to\N$ an edge
+weight function, and $T$ a valid width-$t$ nice tree decomposition of $G$
+(\lean{URMTreewidth.NiceTD.RootValid}). Then:
+\begin{enumerate}
+\item $\lean{URMTreewidth.urmOptimizer}(w,T) = \lean{URMTreewidth.maxWeightURM}(G,w)$,
+\item $\lean{URMTreewidth.urmOptimizer}(1,T) = \lean{URMTreewidth.maxCardURM}(G)$, and
+\item $\lean{URMTreewidth.dpWork}(T) \le |T|\cdot \lean{URMTreewidth.dpStepBound}(t)$,
+where $\lean{URMTreewidth.dpStepBound}(t) = 2^{(t+2)(18\lfloor\log_2(t+2)\rfloor + 72)}$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof architecture.} Soundness (\lean{URMTreewidth.dpTable\_sound}) is
+proved in \texttt{Realize.lean} via an inductive realization invariant
+(\lean{URMTreewidth.Realizes}) parametrized by virtual outside-summary
+reachability (\lean{URMTreewidth.VirtReach}): along any DP witness subtree,
+rational order amalgamation (\lean{URMTreewidth.glue}) constructs a single
+global rank function $r:V\to\Q$ agreeing with all local tables, inside tables
+are verified bottom-up, and outside tables are discharged top-down at the empty
+root, yielding a valid rank certificate and hence a URM by
+Theorem~\ref{thm:rankcert}. Completeness (\lean{URMTreewidth.dpTable\_complete})
+starts from an optimal URM $M$ and its rank certificate $r$ from
+Theorem~\ref{thm:rankcert}, projects $(M,r)$ canonically into
+\lean{URMTreewidth.BagState} at every node, and verifies every local transition
+predicate directly.
+
+\section{Companion exact signed treewidth counting}\label{sec:counting}
+
+The optimizer in Section~\ref{sec:dp} takes maxima over candidate transitions
+and does not prevent a single URM from having multiple valid bridge-peeling
+weak orders. To count distinct URMs \emph{exactly} without enlarging the bag
+state space, \texttt{Counting.lean} and \texttt{CountDP.lean} implement the
+signed bridge-peeling inclusion--exclusion method.
+
+Let $\lean{URMTreewidth.WeakOrder}(M)$ denote the finite type of surjective
+ordered partitions $\omega:M\to\mathrm{Fin}\,k$ (with $k=\omega.\mathrm{numLevels}$
+nonempty rank batches), and call $\omega$ valid for $G$
+(\lean{URMTreewidth.IsValidPeelingOrder}) if its induced vertex rank function
+is a rank certificate for $M$. Define the signed peeling sum
+\[
+  \lean{URMTreewidth.peelSum}(G,M)
+  \;=\; \sum_{\substack{\omega\in\lean{URMTreewidth.WeakOrder}(M) \\
+              \lean{URMTreewidth.IsValidPeelingOrder}(G,M,\omega)}}
+        (-1)^{|M| - \omega.\mathrm{numLevels}}.
+\]
+
+\begin{theorem}[Signed peeling indicator;
+\lean{URMTreewidth.signedPeel\_urm\_indicator},
+\lean{URMTreewidth.sum\_peelSum\_eq\_card\_urm},
+\lean{URMTreewidth.sum\_peelSum\_size\_eq\_card\_urm}]
+\label{thm:signedpeel}
+For every finite simple graph $G$ and every matching $M$ of $G$,
+\[
+  \lean{URMTreewidth.peelSum}(G,M) \;=\;
+  \begin{cases}
+    1 & \text{if }\lean{URMTreewidth.IsUniquelyRestricted}(G,M),\\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+Consequently, summing $\lean{URMTreewidth.peelSum}(G,M)$ over all matchings
+(respectively all $k$-edge matchings) of $G$ equals the exact total number
+$|\lean{URMTreewidth.urmFamily}(G)|$ (respectively the exact count of $k$-edge
+URMs).
+\end{theorem}
+
+The proof combines Kotzig's bridge theorem (Theorem~\ref{thm:kotzig}) with the
+alternating-subset identity \lean{URMTreewidth.signedPeelMass}: for any
+nonempty URM $M$, the set $R\subseteq M$ of matched bridges of $G[S(M)]$ is
+nonempty, the admissible lowest-rank batches are precisely all nonempty subsets
+$A\subseteq R$, and summing $(-1)^{|A|-1}$ over $\emptyset\ne A\subseteq R$
+equals $1-(1-1)^{|R|}=1$.
+
+To evaluate the signed peeling sum locally on a nice tree decomposition,
+\texttt{Counting.lean} establishes the pinned Delannoy signed gluing identity:
+given two finite weak orders of lengths $a,b$ agreeing on $c$ shared anchor
+levels ($\alpha:\mathrm{Fin}\,c\hookrightarrow\mathrm{Fin}\,a$,
+$\beta:\mathrm{Fin}\,c\hookrightarrow\mathrm{Fin}\,b$), the signed sum of
+$(-1)^L$ over all pinned 2-way joint weak orders $j\in\lean{URMTreewidth.JointOrder2}(a,b)$
+identifying $\alpha$ with $\beta$ collapses to $(-1)^{a+b-c}$
+(\lean{URMTreewidth.signed\_sum\_jointOrder2\_pinned}, with base recurrences
+\lean{URMTreewidth.delannoyMass} and
+\lean{URMTreewidth.signed\_sum\_jointOrder2}, and sheet-level formulation
+\lean{URMTreewidth.signedGlue\_weakOrder}).
+
+Using the exact same \lean{URMTreewidth.BagState} and transition predicates as
+\lean{URMTreewidth.dpTable}, \texttt{CountDP.lean} defines the computable
+signed integer DP tables \lean{URMTreewidth.dpCountTable} and
+\lean{URMTreewidth.dpSpectrumTable}: at each parent-child transition with joint
+order length $\ell$, parent level count $\ell_p$, and edge-selection bit
+$d\in\{0,1\}$, child contributions are multiplied by $(-1)^{\ell-\ell_p+d}$
+and summed over all valid local transitions. At the empty root this yields
+\lean{URMTreewidth.urmCounter}, \lean{URMTreewidth.urmSpectrum}, and
+$\lean{URMTreewidth.urmMaxCount}(T) =
+\lean{URMTreewidth.urmSpectrum}(T,\lean{URMTreewidth.urmOptimizer}(1,T))$.
+
+\begin{theorem}[Exact signed treewidth counting;
+\lean{URMTreewidth.urmCounter\_eq\_card\_urm},
+\lean{URMTreewidth.urmSpectrum\_eq\_card\_urm\_size},
+\lean{URMTreewidth.urmMaxCount\_eq\_card\_max\_urm},
+\lean{URMTreewidth.urm\_counting\_treewidth\_headline},
+\lean{URMTreewidth.urm\_treewidth\_headline}]
+\label{thm:counting}
+For every finite simple graph $G$ and every valid width-$t$ nice tree
+decomposition $T$ of $G$ (\lean{URMTreewidth.NiceTD.RootValid}):
+\begin{enumerate}
+\item $\lean{URMTreewidth.urmCounter}(T) = \bigl|\lean{URMTreewidth.urmFamily}(G)\bigr|$,
+\item for every $k\in\N$,
+$\lean{URMTreewidth.urmSpectrum}(T,k) = \bigl|\{M\in\lean{URMTreewidth.urmFamily}(G) : |M|=k\}\bigr|$,
+\item $\lean{URMTreewidth.urmMaxCount}(T) =
+\bigl|\{M\in\lean{URMTreewidth.urmFamily}(G) : |M|=\lean{URMTreewidth.maxCardURM}(G)\}\bigr|$, and
+\item these recurrences traverse the exact same transitions bounded by
+$\lean{URMTreewidth.dpWork}(T) \le |T|\cdot\lean{URMTreewidth.dpStepBound}(t)$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof of Theorem~\ref{thm:counting}.} Expanding
+\lean{URMTreewidth.dpCountTable} and \lean{URMTreewidth.dpSpectrumTable} over
+all explicit derivation trees (\lean{URMTreewidth.Deriv}) and applying
+\lean{URMTreewidth.signed\_sum\_jointOrder2\_pinned} inductively along each
+derivation (\lean{URMTreewidth.sum\_ordWitness\_eq\_derivSign}) converts the
+DP value into a signed sum over pairs $(d,w)$ consisting of a root derivation
+$d$ and a pinned global weak-order witness $w\in\lean{URMTreewidth.ordSpace}(T,d)$.
+We then construct an explicit bijection \lean{URMTreewidth.rootToPeeling}
+between root pairs $(d,w)$ and valid bridge-peeling pairs $(M,\omega)$
+preserving both $|M|$ and $\omega.\mathrm{numLevels}$, using canonical bag
+uniqueness (since every bottleneck value is an existing vertex rank, no extra
+levels are created and every valid pair $(M,\omega)$ has a unique projection
+derivation and witness). Theorem~\ref{thm:signedpeel} completes the proof.
+
+\section{Bipartite DFVS-to-URM reduction and treewidth lifting}\label{sec:reduction}
+
+Let $D=(V,A)$ be a finite loopless directed graph (\lean{URMTreewidth.Digraph}),
+write $\lean{URMTreewidth.maxInducedDAG}(D)$ for the maximum cardinality of a
+vertex subset $U\subseteq V$ inducing an acyclic subdigraph, and define
+$\lean{URMTreewidth.dfvs}(D)=|V|-\lean{URMTreewidth.maxInducedDAG}(D)$.
+Define the gadget vertex type \lean{URMTreewidth.GadgetVert} with two copies
+$a_v,b_v$ per vertex $v\in V$ and two copies $s_e,t_e$ per arc $e=(u,v)\in A$,
+and define the undirected gadget graph $G_D=\lean{URMTreewidth.gadgetGraph}(D)$
+with edges $a_vb_v$ for $v\in V$ and the $4$-cycle $a_u b_v s_e t_e a_u$ for
+each arc $e=(u,v)\in A$.
+
+\begin{theorem}[Bipartite DFVS-to-URM reduction and treewidth lifting;
+\lean{URMTreewidth.gadgetGraph\_bipartite},
+\lean{URMTreewidth.card\_gadgetVert},
+\lean{URMTreewidth.maxCardURM\_gadgetGraph\_eq},
+\lean{URMTreewidth.maxCardURM\_gadgetGraph\_add\_dfvs},
+\lean{URMTreewidth.liftedTreeDecomp},
+\lean{URMTreewidth.liftedTreeDecomp\_width\_le},
+\lean{URMTreewidth.urm\_dfvs\_bipartite\_reduction\_headline}]
+\label{thm:reduction}
+For every finite loopless digraph $D=(V,A)$:
+\begin{enumerate}
+\item $G_D$ is bipartite with $|V(G_D)| = 2|V| + 2|A|$;
+\item $\lean{URMTreewidth.maxCardURM}(G_D) = |A| + \lean{URMTreewidth.maxInducedDAG}(D)$,
+equivalently
+$\lean{URMTreewidth.maxCardURM}(G_D) + \lean{URMTreewidth.dfvs}(D) = |A| + |V|$; and
+\item for every undirected tree decomposition $\tau$
+(\lean{URMTreewidth.TreeDecomp}) of the underlying undirected graph of $D$
+whose bags have size at most $t+1$, the explicit lifted tree decomposition
+$\lean{URMTreewidth.liftedTreeDecomp}(\tau)$ of $G_D$ is a valid tree
+decomposition (acyclic host tree, vertex cover, edge cover, and running
+intersection) whose bags all have size at most $\max(2t+1,2)+1$.
+\end{enumerate}
+\end{theorem}
+
+The upper bound in~(2) shows that each arc $4$-cycle contributes at most one
+edge to any URM and that the vertex-gadget edges selected by a URM must index
+an acyclic vertex subset of $D$. For the matching lower bound, given a largest
+induced DAG $U\subseteq V$ with topological ordering $f:U\to\N$, selecting all
+middle edges $s_e t_e$ together with $\{a_v b_v : v\in U\}$ yields a matching
+of size $|A|+|U|$ admitting an explicit rank certificate ($2f(v)+1$ on
+$a_v,b_v$ for $v\in U$, $2f(u)+2$ on $s_e,t_e$ when $u,v\in U$, and $0$ on
+$s_e,t_e$ otherwise), which is uniquely restricted by Theorem~\ref{thm:rankcert}.
+For~(3), each original bag $B_i$ is doubled to $\{a_v,b_v:v\in B_i\}$, and for
+each arc $e=(u,v)$ a two-node pendant chain $\{a_u,b_v,t_e\} - \{b_v,t_e,s_e\}$
+is attached to an original bag containing $\{u,v\}$. Combined externally with
+the DFVS lower bound of~\cite{BKNPSW18}, Theorem~\ref{thm:reduction} matches
+the $2^{O(t\log(t+1))}$ exponent of Theorems~\ref{thm:optimizer}
+and~\ref{thm:counting} already on bipartite graphs.
+
+\section{Formal verification architecture and audit}\label{sec:verify}
+
+The entire formalization is organized into 14 submodules plus umbrella under
+\texttt{lean/MathProofs/URMTreewidth/}: \texttt{Basic} (267~lines),
+\texttt{Kotzig} (832), \texttt{Certificate} (271), \texttt{Boundary} (762),
+\texttt{Forest} (423), \texttt{Glue} (206), \texttt{NiceTD} (258),
+\texttt{State} (750), \texttt{Realize} (1{,}829), \texttt{DP} (1{,}430),
+\texttt{Reduction} (1{,}551), \texttt{Counting} (2{,}045),
+\texttt{CountDP} (4{,}030), \texttt{Main} (121), and umbrella
+\texttt{URMTreewidth} (14), totaling 14{,}789~lines.
+
+All 15 files were certified from a clean \texttt{git archive} export at
+Lean~4.35.0 with Mathlib~\texttt{56a005855} under \texttt{-DwarningAsError=true}
+(zero errors, zero warnings, zero \texttt{sorry}, zero \texttt{native\_decide},
+zero \texttt{set\_option maxHeartbeats} overrides), independently replayed twice
+per module through \texttt{leanchecker} plus a full \texttt{leanchecker --fresh}
+transitive kernel replay, and exhaustively checked across all 1{,}388 declarations in
+\texttt{URMTreewidth.*} for standard axioms (\lean{propext},
+\lean{Classical.choice}, \lean{Quot.sound}) only. The original dossier under
+\texttt{research/reports/2026-11-29-urm-treewidth/} is preserved byte-for-byte
+unmodified; all 11~executable replay scripts and all 4~original helper Lean
+files pass at the repository pin. Complete logs, timings, and SHA-256 digests
+are recorded in \texttt{VERIFY-145.md}.
+
+\begin{thebibliography}{9}
+
+\bibitem{BKNPSW18}
+M.~Bonamy, L.~Kowalik, J.~Nederlof, M.~Pilipczuk, A.~Socala, and M.~Wrochna.
+\newblock On directed feedback vertex set parameterized by treewidth.
+\newblock In \emph{Proceedings of WG~2018}, LNCS~11159, pp.~65--78, 2018.
+\newblock \url{https://arxiv.org/abs/1707.01470}.
+
+\bibitem{CSZ25}
+J.~Chaudhary, I.~Sau, and M.~Zehavi.
+\newblock Uniquely restricted matching parameterized by treewidth.
+\newblock Preprint, 2025.
+\newblock \url{https://arxiv.org/abs/2508.12004}.
+
+\bibitem{Gab76}
+H.~N.~Gabow.
+\newblock Two results on matchings.
+\newblock Technical report, University of Colorado, 1976.
+
+\bibitem{GHL01}
+M.~C.~Golumbic, T.~Hirst, and M.~Lewenstein.
+\newblock Uniquely restricted matchings.
+\newblock \emph{Algorithmica}, 31(2):139--154, 2001.
+
+\bibitem{Nen14}
+G.~Nenashev.
+\newblock A short proof of Kotzig's theorem on graphs with a unique perfect matching.
+\newblock Preprint, 2014.
+\newblock \url{https://arxiv.org/abs/1402.0949}.
+
+\bibitem{PV26}
+G.~Philip and M.~Vagset.
+\newblock Uniquely restricted matching and treewidth.
+\newblock In \emph{Proceedings of SoCG~2026}, LIPIcs, 2026.
+\newblock \url{https://arxiv.org/abs/2603.05406}.
+
+\end{thebibliography}
+
+\end{document}
