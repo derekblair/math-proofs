@@ -1,4 +1,4 @@
-# Lean certificates for the hub cases (orders 39–46) and general graphs through order 26
+# Lean certificates for the hub cases (orders 39–46) and general graphs through order 31
 
 The two generators supply certificates for the following Lean results.
 - `TwoDegreeFour44.false_of_44`, replacing the enumeration in `two-degree-four/n44-t0.cpp` and `n44-not0.cpp`;
@@ -18,7 +18,7 @@ The two generators supply certificates for the following Lean results.
 - `DucoffeDumitru.Royle15`, refuting all 115 degree-sequence cases of minimal Erdős–Gyárfás counterexamples on `10 ≤ n ≤ 15` (proving Royle's theorem `n ≤ 15` unconditionally via `DucoffeDumitru/Cert.lean`).
 
 - `DucoffeDumitru.Orders17` gives a second degree-profile search for the next two orders, 16 and 17.
-- `DucoffeDumitru.Orders26` proves the general theorem through order 26 using local symmetry and isolated padding.
+- `DucoffeDumitru.Orders31` covers all graphs through 31. `DegreeBounds` and `BoundedSearch` cover high maximum degrees through 40.
 
 **Trust boundary.** Lean rechecks the output of both generators. The hub cases use the following checker.
 - The checker `Completion.check` (in `DiameterFour/Completion.lean`) is evaluated by `decide +kernel`, never `native_decide`.
@@ -207,46 +207,58 @@ D=../../../lean/MathProofs/ErdosGyarfas/DiameterFour
 
 The `certgen.cpp` commands cover 754 generated modules, including the 84 for orders 16 and 17.
 
-## Rooted search through order 26
+## Rooted searches through 31 and high maximum degrees through 40
 
-`symmetric.cpp` (SHA-256 `9193b3ba0b4af1cf18532a383234e962c0a9a82e60060bc82968b70db554a132`)
-writes a separate family. To regenerate and compare without replacing the checked-in files,
-run these commands from this directory with scratch space on the build volume.
+`symmetric.cpp` (SHA-256 `a813d97b85cc07d1d042a05f5b86b760d8e664cf70f23121f1e7d694bc4bbc58`)
+writes the six families below. To regenerate under a scratch directory on the build
+volume, run from this directory with `TMPDIR` pointing to that volume.
 
 ```sh
-D=../../../lean/MathProofs/ErdosGyarfas/DiameterFour
+set -eu
+D=../../../lean/MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric
 out=$(mktemp -d)
-mkdir "$out/Orders26"
 g++ -O3 -std=c++17 -Wall -Wextra symmetric.cpp -o "$out/symmetric"
-"$out/symmetric" 26 "$out/Orders26" 3000
-diff -ru "$D/DucoffeDumitru/Symmetric/Orders26" "$out/Orders26"
+for spec in '31' '33 6 7' '34 7 8' '36 8 9' '38 9 10' '40 10'; do
+  set -- $spec
+  n=$1
+  shift
+  mkdir "$out/Orders$n"
+  "$out/symmetric" "$n" "$out/Orders$n" 3400 "$@"
+  diff -ru "$D/Orders$n" "$out/Orders$n"
+done
 ```
 
-For maximum degree `D` and `t` edges inside the neighbourhood of a maximum-degree
-vertex, the radius-two pattern uses `1 + 3D − 2t` labels. The 31 pairs satisfy
-`D ≥ 3`, `2t ≤ D` and `1 + 3D − 2t ≤ 26`. The generated `All.lean` proves coverage.
-Each non-isolated vertex must reach degree three. This permits smaller graphs to be
-mapped into the same 26 labels by adding isolated vertices.
+After the piece weight, the optional first and stop degrees select a half-open
+interval. Without them the generator uses all feasible degrees from three on.
+The initial ball uses `1 + 3D − 2t` labels for maximum degree `D` and a matching of
+size `t` among the root's neighbours. Each assembly theorem proves coverage from
+the stated degree interval, `2t ≤ D` and the ball size. Smaller orders embed by
+adding isolates. `Orders26/All.lean` derives all 31 earlier roots by restriction.
 
-The search chooses a vertex whose degree is still one or two. At a branch, a single
-positive child can cover several possible neighbours if swapping them preserves all
-present and forbidden edges, degree caps and saturation flags. The negative child
-excludes exactly those alternatives. Every banned edge has a cycle witness, and
-every insufficient-degree leaf must exhibit an existing incident edge. This last
-condition prevents an isolated padding vertex from closing a branch.
+| Order | New maximum degrees | Roots | Split nodes | Proofs including roots | Shards |
+|---:|---:|---:|---:|---:|---:|
+| 31 | all | 44 | 1,614,432 | 18,261 | 1,240 |
+| 33 | 6 | 4 | 164,019 | 1,995 | 140 |
+| 34 | 7 | 4 | 68,988 | 824 | 61 |
+| 36 | 8 | 5 | 66,604 | 851 | 62 |
+| 38 | 9 | 5 | 68,815 | 917 | 69 |
+| 40 | ≥10 | 47 | 119,889 | 1,687 | 121 |
+| Total | | 109 | 2,102,747 | 24,535 | 1,693 |
 
-| Constructor | Occurrences |
-|---|---:|
-| `branch` | 363,018 |
-| `close` | 70,869 |
-| `short` | 363,049 |
-| `ban` with a 4-cycle | 694,125 |
-| `ban` with an 8-cycle | 3,039,252 |
-| `ban` with a 16-cycle | 577,998 |
-| `cut` | 6,369 |
+A branch tests one neighbour. Simple twins have identical rows, saturation and
+degree caps. An `orbit` branch supplies products of swaps, which Lean verifies on the
+affected rows. Each permutation must fix the branching vertex and send the chosen
+neighbour to the alternative. The negative child excludes all verified alternatives.
 
-There are 5,108,311 nodes before cut references. The 6,400 proofs include the
-31 roots. Each cut refers to an earlier proved state with matching masks.
-The generator schedules independent proofs together in 574 shards and one assembly
-module. Together the two generators cover 1,329 Lean files. From `lean/`, build
-`lake build MathProofs.ErdosGyarfas.DiameterFour` to run the kernel checks.
+A `cover` leaf gives a vertex, an actual neighbour, a second permitted label and
+three packed blocks. Each block starts with a six-bit count, followed by that many
+paths of 2, 6 or 14 six-bit labels respectively, low field first. Each verified
+simple prefix excludes all neighbours of its last vertex outside the prefix.
+Adding an edge back to the start would close a 4-, 8- or 16-cycle. Invalid paths
+contribute no endpoints. The two allowed labels and the computed endpoints must
+cover every remaining possible neighbour.
+
+There are 2,020,462 `branch`, 82,285 `orbit`, 313,359 `close` and 2,102,856 `cover`
+nodes, plus 24,426 checked cuts. The 1,693 shards and six assembly modules bring
+the total with `certgen.cpp` to 2,453 generated modules. From `lean/`, run
+`lake build MathProofs.ErdosGyarfas.DiameterFour` for the kernel checks.
