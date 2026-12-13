@@ -1,0 +1,24 @@
+0 801 {'paths': 1295060, 'ord': 20454, 'roots': 8, 'pairs': 0, 'mask': 121619, 'outer': 24916, 'Ouniq': 21019, 'base': 801}
+1 133 {'paths': 134805, 'ord': 954, 'roots': 0, 'pairs': 0, 'mask': 17901, 'outer': 2794, 'Ouniq': 2431, 'base': 133}
+2 252 {'paths': 1111642, 'ord': 13475, 'roots': 8, 'pairs': 4, 'mask': 164683, 'outer': 20044, 'Ouniq': 18463, 'base': 252}
+3 12 {'paths': 45021, 'ord': 195, 'roots': 0, 'pairs': 0, 'mask': 5496, 'outer': 648, 'Ouniq': 612, 'base': 12}
+4 47 {'paths': 270250, 'ord': 2164, 'roots': 0, 'pairs': 0, 'mask': 17531, 'outer': 3243, 'Ouniq': 3243, 'base': 47}
+5 47 {'paths': 57713, 'ord': 181, 'roots': 0, 'pairs': 0, 'mask': 5170, 'outer': 846, 'Ouniq': 846, 'base': 47}
+6 9 {'paths': 25214, 'ord': 199, 'roots': 0, 'pairs': 0, 'mask': 315, 'outer': 198, 'Ouniq': 198, 'base': 9}
+7 9 {'paths': 22922, 'ord': 77, 'roots': 0, 'pairs': 0, 'mask': 432, 'outer': 216, 'Ouniq': 216, 'base': 9}
+8 9 {'paths': 701, 'ord': 3, 'roots': 0, 'pairs': 0, 'mask': 9, 'outer': 9, 'Ouniq': 9, 'base': 9}
+9 173 {'paths': 632417, 'ord': 12271, 'roots': 0, 'pairs': 0, 'mask': 19162, 'outer': 25340, 'Ouniq': 14752, 'base': 173}
+10 6 {'paths': 13876, 'ord': 148, 'roots': 0, 'pairs': 0, 'mask': 399, 'outer': 498, 'Ouniq': 240, 'base': 6}
+11 32 {'paths': 503941, 'ord': 6981, 'roots': 0, 'pairs': 0, 'mask': 25698, 'outer': 17252, 'Ouniq': 12835, 'base': 32}
+12 6 {'paths': 169469, 'ord': 1803, 'roots': 0, 'pairs': 0, 'mask': 8130, 'outer': 4404, 'Ouniq': 3684, 'base': 6}
+13 6 {'paths': 31011, 'ord': 136, 'roots': 0, 'pairs': 0, 'mask': 1836, 'outer': 846, 'Ouniq': 726, 'base': 6}
+14 11 {'paths': 138982, 'ord': 2599, 'roots': 0, 'pairs': 0, 'mask': 895, 'outer': 5094, 'Ouniq': 1873, 'base': 11}
+15 3 {'paths': 225148, 'ord': 2819, 'roots': 0, 'pairs': 0, 'mask': 1959, 'outer': 5960, 'Ouniq': 3315, 'base': 3}
+16 2 {'paths': 90015, 'ord': 6333, 'roots': 0, 'pairs': 0, 'mask': 150, 'outer': 2671, 'Ouniq': 640, 'base': 2}
+17 35 {'paths': 136131, 'ord': 3559, 'roots': 0, 'pairs': 0, 'mask': 4354, 'outer': 3511, 'Ouniq': 2279, 'base': 35}
+18 0 {'paths': 0, 'ord': 0, 'roots': 0, 'pairs': 0, 'mask': 0, 'outer': 0, 'Ouniq': 0, 'base': 0}
+19 7 {'paths': 105842, 'ord': 1426, 'roots': 0, 'pairs': 0, 'mask': 5642, 'outer': 1141, 'Ouniq': 987, 'base': 7}
+20 0 {'paths': 0, 'ord': 0, 'roots': 0, 'pairs': 0, 'mask': 0, 'outer': 0, 'Ouniq': 0, 'base': 0}
+21 4 {'paths': 47405, 'ord': 878, 'roots': 0, 'pairs': 0, 'mask': 363, 'outer': 1819, 'Ouniq': 725, 'base': 4}
+22 0 {'paths': 0, 'ord': 0, 'roots': 0, 'pairs': 0, 'mask': 0, 'outer': 0, 'Ouniq': 0, 'base': 0}
+{'paths': 5057565, 'ord': 76655, 'roots': 16, 'pairs': 4, 'mask': 401744, 'outer': 121450, 'Ouniq': 89093, 'base': 1604}

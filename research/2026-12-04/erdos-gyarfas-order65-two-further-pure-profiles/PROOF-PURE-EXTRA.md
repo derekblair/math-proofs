@@ -1,0 +1,7 @@
+# Two further pure order-65 residual line profiles excluded
+
+Scope: conditional pure (30,26,78) girth-ten port-deletion residual, line profiles (3,22,1,0) and (9,11,5,1) only. Apply the already checked 65-stage positive-only radius envelope and literal ordinary insertion rules. The first profile contains all seven necessary point signatures. Five whole searches and three disjoint small typed-bag shards for the remaining two complete, and each split-path run exactly matches the separate literal depth-first path variant. No ordinary skeleton survives. The two signatures of the second profile likewise finish uncapped at the visible stage.
+
+For nine zero lines the pair masks require 36 bits, so the zero-pair occupancy, set subtraction and omit recursion use BigInt masks, while the distinct zero-overlap graph still uses small integer vertex masks. The two implementations use the same exact typed occupancy/ordinary capacity bounds, but independent literal cycle-path oracles. Use audit-extra.py for exhaustive input and shard coverage. The node entry points pure65-visible-ordinary.js and pure65-large.js and their cold variants take respectively (1,row) and (0,row) for these two profiles; the three typed-bag shards are provided in pure65-shards.roster, using pure65-shard.js and its cold variant with all four integers. Bag-only counts use the cold shard engine with two final zeros.
+
+Exact results concern only these profiles and are computer-assisted, not Lean; other profiles present in the input rosters are not included.

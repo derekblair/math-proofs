@@ -1,0 +1,34 @@
+INPUT-CONTROL.log: OK
+PROOF.md: OK
+REPAIR-EQUIVALENCE.log: OK
+REPAIR-EQUIVALENCE.md: OK
+RESULT.log: OK
+audit.py: OK
+domain-bounded.cpp: OK
+domain-controls.log: OK
+exceptional-list.txt: OK
+fixed-inputs.json: OK
+full1.log: OK
+full1.out: OK
+gen.py: OK
+gram-control.py: OK
+gram-controls.log: OK
+independent.log: OK
+input-control.py: OK
+launch-solve.sh: OK
+pack.py: OK
+prepare-stream.py: OK
+remaining-gauges.json: OK
+repair-equivalence.py: OK
+repairs.json: OK
+replay.sh: OK
+solve-exceptional.sh: OK
+solve.py: OK
+star-control.py: OK
+star-controls.log: OK
+sweep.cpp: OK
+terminal-receipt.tsv: OK
+visible-independent.py: OK
+visible 256 gauges 2231 exact visited nodes 608 profiles {7: 128, 8: 364, 9: 116}
+halo 608 candidates 0 generator drops 608 fully solved UNSAT visits 731479 maximum 118756
+model byte digest 446c24334e075aed7c48721f131a127426c412bf635677cb5d6b8c0ba0e82c6d

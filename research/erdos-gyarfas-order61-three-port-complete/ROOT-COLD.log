@@ -1,0 +1,7 @@
+ear independent cold matching searches 304
+Independent literal residual checks: positive 15 negative 23 (includes pooled untouched labels)
+ear: 558 normalized seeds; 304 complete searches and 254 strict static transfers
+t 0 seeds, nodes, path checks, dynamic transfers [130, 132726, 7567909, 0]
+t 1 seeds, nodes, path checks, dynamic transfers [128, 81698, 4783945, 1480]
+t 2 seeds, nodes, path checks, dynamic transfers [33, 37925, 1913083, 753]
+t 3 seeds, nodes, path checks, dynamic transfers [13, 13172, 616301, 418]

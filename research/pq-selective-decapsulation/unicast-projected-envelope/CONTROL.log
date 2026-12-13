@@ -1,0 +1,14 @@
+wire min q=29: 82109 106397 saving: 24288/106397
+batched full unicast wins for exactly q=29..46
+mandatory56: 147653 133925 header only lower: 137984
+full-unicast roster crossover: 14 records
+actual GF256 synthetic checks: 256 length-29 decodes, including 96 at radius 12; 768 exhaustive high-coefficient completions
+Lean (version 4.27.0, x86_64-unknown-linux-gnu, commit db93fe1608548721853390a10cd40580fe7d22ae, Release)
+'UnicastProjected.unicast_roster_crossover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnicastProjected.mandatory56_header_only' does not depend on any axioms
+'UnicastProjected.min_queries_arithmetic' depends on axioms: [propext, Quot.sound]
+'UnicastProjected.fixtures' does not depend on any axioms
+'UnicastProjected.crossover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnicastProjected.batch_above29' depends on axioms: [propext, Quot.sound]
+'UnicastProjected.independent_above30' depends on axioms: [propext, Quot.sound]
+'UnicastProjected.mandatory56_floor' depends on axioms: [propext, Quot.sound]

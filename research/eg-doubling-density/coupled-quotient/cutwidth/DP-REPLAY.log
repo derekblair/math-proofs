@@ -1,0 +1,6 @@
+1100 independent literal simple-cycle comparisons
+ladder 4 vertices; peak 7 states
+ladder 14 vertices; peak 7 states
+ladder 66 vertices; peak 7 states
+ladder 500 vertices; peak 7 states
+ladder 4096 vertices; peak 7 states
