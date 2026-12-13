@@ -1,0 +1,3 @@
+Both ordinary repairs have the identical 41-square coboundary in common coordinates; verified all 1792 squares.
+Repairs differ by the exact vertex cut of [1] ; verified all 1024 edges.
+Both affine normalizations transport the same common mask exactly.

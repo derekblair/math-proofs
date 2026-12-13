@@ -1,0 +1,135 @@
+rc=0 0.9s peak=902.4MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_Defs_A.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/stro
+
+rc=0 1.1s peak=902.9MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_Defs_B.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/stro
+'KGen.CCKP43M.StrongAdj' depends on axioms: [propext, Quot.sound]
+'KGen.CCKP43M.IsStrongCliqueSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.IsMatchingSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.strongAdj_iff_lineGraph_edist_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.isMatchingSet_of_subgraph_isMatching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.exists_subgraph_isMatching_of_isMatchingSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.list_to_isCycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.glue_path_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.isCycle_exists_two_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+rc=0 1.5s peak=912.5MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_BipartitePath.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossie
+'KGen.CCKP43M.insertChain_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.redei_hamiltonian_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.altList_length' depends on axioms: [propext, Quot.sound]
+'KGen.CCKP43M.altList_isChain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.altList_nodup' depends on axioms: [propext, Quot.sound]
+'KGen.CCKP43M.bipartite_matching_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+rc=0 1.1s peak=912.2MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_Special_A.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/s
+
+rc=0 1.1s peak=904.4MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_Special_B.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/s
+'KGen.CCKP43M.IsXMPath.end_mate_not_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.IsXMPath.end_ne_start_and_mate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.IsXMPath.end_edge_ne_start_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.specialA_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.specialA_disjoint_mates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.obs41_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.obs41_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.special_card4_has_C6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.special_card5_has_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+rc=0 1.2s peak=908.9MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_PathLemma_A.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers
+
+rc=0 2.4s peak=945.7MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_PathLemma_B.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers
+'KGen.CCKP43M.xmPath_prepend_nonM' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.xmPath_lift_from_mate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.mate_has_nbr_of_isolated_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.mate_has_nbr_of_isolated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.lem_path1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.xmPath_failure_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+rc=0 1.4s peak=914.2MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_Claims44_Helpers.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dos
+
+rc=0 2.4s peak=923.9MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_Claim44.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/str
+
+rc=0 1.6s peak=921.8MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_Claim45.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/str
+'KGen.CCKP43M.IsTransversal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.claim44_P3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.claim44_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.claim44_transversal_indep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.claim45_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.claim45_P3_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.claim45_transversal_no_P3' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+rc=0 1.5s peak=912.9MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_Claim46_Sub1.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossier
+
+rc=0 2.0s peak=931.1MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_Claim46_Sub2.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossier
+
+rc=0 1.1s peak=901.7MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CCKP43M_Main.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/strong
+'KGen.CCKP43M.claim46_edge_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.claim46_transversal_indep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.exists_large_transversal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.cckp_lemma43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.cckp_lemma43_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.cckp_lemma43_mathlib' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.cckp_lemma43_fin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.cckp_lemma43_subgraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+rc=0 3.7s peak=889.7MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CycleInterp_Perm.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/st
+
+rc=0 3.9s peak=897.1MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_CycleInterp_Main.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/st
+
+rc=0 0.8s peak=896.6MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_Defs.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/strong-clique-
+'KGen.matchingNumber_le_two_k_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+rc=0 1.3s peak=900.4MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_HamAvg.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/strong-cliqu
+
+rc=0 1.6s peak=910.7MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_TutteBergeEasy.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/stro
+
+rc=0 1.6s peak=937.3MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_TutteBerge.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/strong-c
+'KGen.tutte_berge_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+rc=0 1.8s peak=926.3MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_UnifiedAccounting.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/s
+
+rc=0 1.2s peak=911.0MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_LargeD_Step3.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/strong
+
+rc=0 4.2s peak=1031.7MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_SmallD_Bounds.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/stron
+
+rc=0 3.8s peak=1044.2MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_SmallD_T0Bounds.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/str
+
+rc=0 1.2s peak=923.1MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_Step5Bipartite.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/stro
+
+rc=0 1.4s peak=921.5MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_SmallD_Realize.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/stro
+
+rc=0 1.1s peak=907.6MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_SmallD_Closure.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/stro
+
+rc=0 2.1s peak=926.5MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_SmallD_Forest.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/stron
+
+rc=0 1.4s peak=910.8MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_SmallD_PermLift.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/str
+
+rc=0 1.6s peak=920.4MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_SmallD_Refute.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/stron
+
+rc=0 0.6s peak=888.7MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_Main.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/strong-clique-
+
+rc=0 1.8s peak=929.6MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_Sanity_HairyK.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/stron
+
+rc=0 1.3s peak=910.7MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_Stability.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/strong-cl
+
+rc=0 2.0s peak=933.5MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/KGen_StabilityUnique.setup.json -j1 -M 1400 -s 65536 -DElab.async=false -R /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/str
+
+rc=0 0.5s peak=871.1MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/audit_CheckAxioms.setup.json -j1 -M 1400 -s 65536 -DElab.async=false /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/strong-cl
+'KGen.CCKP43M.cckp_lemma43_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.CCKP43M.cckp_lemma43_mathlib' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.matchingNumber_le_two_k_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.tutte_berge_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.even_weight_cycle_interpolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.weighted_cycle_ham_avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.complete_bipartite_isCycle_two_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.common_neighbors_ge_of_nonadj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.c2kfree_strongClique_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.c2kfree_strongClique_le_maxDegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.c2kfree_strongClique_le_fin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.hairyKDelta_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.hairyKDelta_attains_theoremA1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.boundary_k3_d13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.boundary_k4_d18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.empty_graph_nonvacuity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.c2kfree_strongClique_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KGen.c2kfree_strongClique_unique_extremal' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+rc=0 0.6s peak=881.6MiB /home/derekblair/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean --setup=/home/derekblair/projects/math-proofs-pr220-fix/.pr220-fix/replay-run2/setup/audit_AuditTypes.setup.json -j1 -M 1400 -s 65536 -DElab.async=false /home/derekblair/projects/math-proofs-pr220-fix/research/dossiers/strong-cli
+

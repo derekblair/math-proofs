@@ -1,0 +1,325 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array}
+\usepackage[hyphens]{url}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\IfFileExists{etoolbox.sty}{%
+  \usepackage[hidelinks]{hyperref}%
+  \hypersetup{pdftitle={Sharp dyadic cycle bounds in regular A5 lifts}}%
+}{%
+  \ifdefined\pdfinfo\pdfinfo{/Title (Sharp dyadic cycle bounds in regular A5 lifts)}\fi
+}
+\pagestyle{myheadings}
+\markright{\normalfont\small\textsc{Dyadic cycles in regular $A_5$ lifts}\hspace{1em}$\cdot$\hspace{1em}$K_{3,3}$ and $Q_3$}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\code}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad\ignorespaces}
+\newcommand{\A}{A_5}
+\newcommand{\K}{K_{3,3}}
+\newcommand{\Q}{Q_3}
+\newcommand{\inv}{^{-1}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.15}
+\linespread{1.04}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Sharp dyadic cycle bounds in regular\\[3pt]
+$\boldsymbol{A_5}$ lifts of $\boldsymbol{K_{3,3}}$ and the cube\par}
+\vspace{6pt}
+{\small Math Proofs project \enspace$\cdot$\enspace 13 December 2026}
+\end{center}
+
+\begin{abstract}
+For two cubic base graphs we determine the largest possible first
+power-of-two cycle length among all regular lifts by the alternating
+group on five letters. The maxima are 16 and 32. Exactly 960 of the
+$60^5$ cube assignments in tree gauge attain 32. We give a finite proof
+in Lean using short cycles on partially labelled graphs. A single such
+cycle can certify millions of completions.
+\end{abstract}
+
+\section{The result}
+Let $B$ be a simple graph. Assign a label $\alpha_{uv}\in\A$ to each
+oriented edge, subject only to $\alpha_{vu}=\alpha_{uv}\inv$. The regular
+voltage lift $L(B,\alpha)$ has vertex set $V(B)\times\A$ and edges
+\[
+             (u,s)\ \sim\ (v,s\alpha_{uv})\qquad (uv\in E(B)).
+\]
+Each fibre has 60 vertices. We allow disconnected lifts. For any simple
+graph $G$, let $d(G)$ be the least $2^k$, $k\ge 2$, for which $G$ has
+a simple cycle of that length, with value $\infty$ if none exists.
+
+\begin{theorem}\label{thm:main}
+For every choice of labels,
+\[
+ d(L(\K,\alpha))\in\{4,8,16\},\qquad
+ d(L(\Q,\alpha))\in\{4,8,16,32\}.
+\]
+Both upper bounds are attained by connected lifts. In the tree gauge
+of Section~\ref{sec:gauge}, exactly 960 cube assignments attain 32.
+They comprise sixteen free orbits under simultaneous $\A$ conjugation.
+Every one of their lifts is connected.
+\end{theorem}
+
+A simple cycle visits distinct \emph{lifted} vertices before returning
+to its start. Its projection can repeat vertices and edges. For example,
+if the product around a base square has order two, going around twice
+gives a simple 8-cycle. Testing base cycles alone would miss longer
+walks that use several different base cycles.
+
+The orbit count distinguishes ordered label tuples on a fixed base.
+Different orbits may yield isomorphic graphs. The theorem addresses
+these two families in the Erd\H{o}s--Gy\'arf\'as cycle problem. It makes
+no assertion about arbitrary cubic graphs.
+
+\newpage
+\section{Coordinates and partial assignments}\label{sec:gauge}
+Number the parts of $\K$ by $\{0,1,2\}$ and $\{3,4,5\}$. Number the
+vertices of $\Q$ by $0,\ldots,7$, with adjacency given by changing
+one binary digit. Write $ij$ for an edge directed from $i$ to $j$. Use
+these trees and the indicated order of the remaining edges (chords).
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Base & Tree & Ordered chords\\ \hline
+$\K$ & $03,04,05,13,23$ & $14,15,24,25$\\
+$\Q$ & $01,02,04,13,15,26,37$ & $23,45,46,57,67$\\ \hline
+\end{tabular}
+\end{center}
+Root each tree at 0. Let $h_v$ be the product of the labels along the
+unique tree path from 0 to $v$, in traversal order. Put
+$\beta_{uv}=h_u\alpha_{uv}h_v\inv$. Then every tree edge has label 1,
+and $(v,s)\mapsto (v,sh_v\inv)$ is an isomorphism to the lift labelled
+by $\beta$. Conversely every assignment of chord labels extends by 1
+on the tree. Thus there are $60^4$ or $60^5$ tuples to consider.
+
+Write $gcg\inv$ for componentwise conjugation of a tuple $c$.
+The map $(v,s)\mapsto(v,sg\inv)$ identifies the lifts for $c$ and
+$gcg\inv$. Also, left multiplication on all sheets by a fixed element
+preserves every lift. These identities use the side of multiplication
+in the definition of adjacency.
+
+\head{Group coordinates.}
+Index the even permutations $a_0,\ldots,a_{59}$ in lexicographic order
+of their images on $0,\ldots,4$. Products act rightmost factor first,
+and $a_0=1$. To check the finite tables in Lean we give, for each
+index, a permutation of the five letters whose square is the specified
+element. Checking inverse maps establishes that the roots are
+permutations. Their squares are even. Pointwise comparison separates
+the 60 elements, so $|\A|=5!/2$ proves exhaustiveness. We check
+multiplication on all five letters and verify the inverse table against
+multiplication.
+
+\head{A useful subgraph.}
+For a prefix $x$ of the chord tuple keep only tree edges and the
+chords already labelled. Call a cycle \emph{short} if it has length 4,
+8 or 16. A short cycle in this partial lift survives every choice of
+the missing labels. For example, if the first cube label is $a_0$,
+the square $0,2,3,1,0$ on the identity sheet already certifies all
+$60^4=12\,960\,000$ completions.
+
+\newpage
+\section{Certifying the upper bounds}
+Fix a list $R$ of full tuples. Say a prefix $x$ is \emph{covered} if
+every completion has a short cycle or is a simultaneous $\A$ conjugate
+of a member of $R$. We use $R=\varnothing$ for $\K$ and the sixteen
+tuples in Section~\ref{sec:sharp} for $\Q$.
+
+\begin{lemma}\label{lem:row}
+Let $x$ be a proper prefix and let $Y$ be a list of next labels such
+that $xy$ is covered for each $y\in Y$. Suppose that for every
+$a\in\A$ we exhibit either
+\begin{enumerate}
+\item a short cycle on the partial lift for $xa$, or
+\item an element $g\in\A$ centralizing every entry of $x$ and
+satisfying $gag\inv\in Y$.
+\end{enumerate}
+Then $x$ is covered.
+\end{lemma}
+\begin{proof}
+Take a completion $xaz$. In the first case its lift contains the given
+cycle. In the second case conjugate \emph{the entire tuple}, including
+$z$, by $g$. The result extends one of the covered children. Transfer
+its cycle back by the inverse isomorphism, or compose the two
+conjugations if the result is conjugate to a member of $R$.
+\end{proof}
+
+The certificate has a row of 60 entries at each branching prefix.
+For case 1 each vertex $(u,a_t)$ occupies a nine-bit field $64u+t$.
+The checker tests ranges, distinctness and every cyclic edge,
+including the last edge back to the start. Traversing an unavailable
+chord fails the test. In case 2 it checks both conditions on $g$.
+The identity can direct an entry to its own child.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\hline
+ & Rows & 4-cycles & 8-cycles & 16-cycles & Conjugations\\ \hline
+$\K$ & 32 & 99 & 1,343 & 382 & 96\\
+$\Q$ & 137 & 153 & 2,658 & 5,124 & 285\\ \hline
+\end{tabular}
+\end{center}
+These counts describe certificate entries. They carry no orbit
+weights. By depth, the numbers of branching prefixes are
+$(1,3,8,20)$ and $(1,3,25,84,24)$. There are no full children on
+$\K$. On $\Q$ the sixteen full children belong to $R$, so are covered
+by definition. Applying Lemma~\ref{lem:row} from the bottom up proves
+coverage at both empty prefixes. The argument needs no correctness
+assumption about how the table was found.
+
+\newpage
+\section{Sharpness and connectedness}\label{sec:sharp}
+The following table lists the members of $R$ for the cube. Each entry
+is an index $i$ denoting $a_i$. We verify the first row in each half
+directly and transport the result to the other seven rows in that half.
+\begin{center}
+\begin{tabular}{r|rrrrr@{\hspace{2.5em}}r|rrrrr}
+\hline
+ & 23 & 45 & 46 & 57 & 67 && 23 & 45 & 46 & 57 & 67\\ \hline
+$0$ &16&16&18&23&26 & $8$  &17&17&20&32&50\\
+$1$ &16&16&26&38&38 & $9$  &17&17&25&50&50\\
+$2$ &16&18&18&16&26 & $10$ &17&20&20&17&50\\
+$3$ &16&18&48&26&26 & $11$ &17&20&36&50&50\\
+$4$ &16&26&26&38& 0 & $12$ &17&25&25&50& 0\\
+$5$ &16&26&42&16&51 & $13$ &17&25&36&50&39\\
+$6$ &16&26&42&18& 0 & $14$ &17&25&54&17&39\\
+$7$ &16&26&48&38&51 & $15$ &17&25&54&21& 0\\ \hline
+\end{tabular}
+\end{center}
+
+\head{Positive witnesses.}
+On $\K$ take the tuple $(1,4,4,15)$. Starting on sheet $a_0$, the
+following base sequences lift to simple cycles of lengths 16 and 32
+on this example and cube row 0, respectively. Each digit denotes one
+vertex. Return to vertex 0 after the last digit.
+\[
+\begin{array}{rl}
+ \K & \mathtt{0314\ 0314\ 0314\ 2315}\\
+ \Q & \mathtt{0231\ 0231\ 0231\ 0231\ 0457\ 3204\ 5104\ 6231}
+\end{array}
+\]
+The same vertex check as in Section~3 verifies a 32-cycle for each
+of the sixteen rows. For the three direct examples a parent and
+integer height are given for each vertex other than $(0,a_0)$.
+The checker requires an adjacent parent of strictly smaller height.
+Descent reaches the root from every vertex, proving connectedness.
+
+\head{Excluding smaller powers.}
+For a hypothetical simple cycle of length $2h$, start at a minimum
+projected vertex $m$ and translate its sheet to $a_0$. The two arcs
+to the opposite vertex give simple paths of length $h$ in the part
+over vertices at least $m$. They have a common endpoint and disjoint
+interiors. Enumerate paths by extending to every allowed neighbor
+outside the path so far. Induction on length includes both arcs.
+Group paths by the five low bits of the final sheet index, which keeps
+equal endpoints together. For each $m$ every pair with equal endpoint
+in each group shares an interior vertex. This check succeeds for
+$h=2,4$ on $\K$ and $h=2,4,8$ on cube rows 0 and 8. Hence the
+displayed powers are minimal.
+
+\newpage
+\section{Counting the exceptions}
+\head{Transport between rows.}
+For assignments $a,b$ in the table, let $a_{uv},b_{uv}$ denote the
+corresponding edge labels. Given a base automorphism $f$ and
+$t_u\in\A$ satisfying
+\[
+                a_{uv}t_v=t_u b_{f(u)f(v)}\quad (uv\in E(\Q)),
+\]
+the bijection $(u,s)\mapsto(f(u),st_u)$ preserves adjacency in both
+directions. For instance, row 1 maps to row 0 by interchanging 2 with
+4 and 3 with 5, with translation indices $(0,0,0,0,0,0,18,23)$.
+Lean checks fourteen such maps, establishing connectedness and
+minimality throughout the table.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Coverage, the verified examples and gauge reduction give the two
+bounds and their attainment. Write $r_i$ for row $i$. The cube
+assignments without a short cycle are precisely the image of
+\[
+       (i,g)\longmapsto g r_i g\inv,\qquad 0\le i<16,\quad g\in\A .
+\]
+Indeed coverage gives one inclusion and the short-cycle exclusions
+give the reverse. Comparing five coordinates for each of the
+$16^2\cdot60$ triples $(i,j,g)$ verifies that $g r_i g\inv=r_j$ forces
+$i=j$ and $g=1$. Applying this test to the quotient of two conjugators
+proves injectivity. This gives sixteen free orbits, hence $16\cdot60=960$
+assignments. Conjugation preserves connectedness.
+\end{proof}
+
+\head{Formal proof.}
+The accompanying Lean module \code{MathProofs.A5Lifts} uses
+Mathlib's alternating group and simple graph cycles. The proof map
+and verification commands are in \path{lean/docs/a5-lifts.md} and
+\path{VERIFY-154.md} in the Math Proofs repository.
+
+\head{Where to look.}
+In the namespace \code{A5Lifts}, the universal results are
+\code{k33\_bound} and \code{cube\_bound}. Each supplies a closed walk
+satisfying \code{IsCycle} with its length in the indicated list.
+The connected examples appear in \code{k33\_attained} and
+\code{cube\_attained}. The count and connectedness are combined in
+\code{cube\_sharp}. The description by free orbits is
+\code{cube\_orbits}. The finite reductions in the proof are checked
+by the Lean kernel.
+
+\newpage
+\section{Independent numerical checks}
+A separate enumeration gives the following counts of gauge tuples
+by least dyadic length. The first three columns are supplemental
+computations outside the Lean theorem.
+\begin{center}
+\begin{tabular}{lrrrr}
+\hline
+Base & 4 & 8 & 16 & 32\\ \hline
+$\K$ & 1,838,500 & 10,750,220 & 371,280 & 0\\
+$\Q$ & 74,591,105 & 620,120,215 & 82,887,720 & 960\\ \hline
+\end{tabular}
+\end{center}
+A simple lifted cycle projects to a closed walk with no immediate
+reversal, including at the join. Up to rotation and reversal the
+numbers of candidates for lengths $4,8,16$ are $(9,45,4185)$ and
+$(6,24,4194)$. Starting at the identity sheet, test closure and distinctness of
+the lifted vertices. Conjugation by $S_5$ preserves these tests, so
+we visit one representative of each next-label orbit under the
+stabilizer of the prefix. At a full tuple with stabilizer $H$, its
+weight is $120/|H|$. A 4-cycle already present on a prefix permits
+counting all suffixes at once. The row sums are $60^4$ and $60^5$.
+
+\head{Checking the first column without a search.}
+The projection of a 4-cycle must be a square, since a repeated vertex
+before the return on a length-four base walk would force an immediate
+reversal. A square lifts to a 4-cycle precisely when its product is 1.
+Let $a,b,c,d$ (and $e$ on the cube) be chord labels in the order of
+Section~\ref{sec:gauge}.
+
+On $\K$ the nine square tests exclude a 4-cycle exactly when
+\[
+ a\ne 1,\quad b,c\notin\{1,a\},\qquad
+ d\notin\{1,b,c,ca\inv b\}.
+\]
+For fixed $a,b$ the 58 choices of $c$ give at least 56 choices of
+$d$ each. There are two extra choices in the sum. One arises when
+$c=b$ and the other when $ca\inv b=1$, or $c=b\inv a$.
+Both values of $c$ are admissible. If they coincide we gain two
+choices at that single value. The last forbidden element cannot be
+$b$ or $c$ since that would force $c=a$ or $b=a$. Thus
+\[
+             60^4-59\cdot58(58\cdot56+2)=1\,838\,500.
+\]
+
+On $\Q$ the six square tests require $a,b,c,d\ne1$ and
+$e\notin\{a,c\inv bd\}$ to avoid a 4-cycle. There are 58 options for
+$e$, with one more when $a=c\inv bd$. Among the $59^3$ triples
+$(b,c,d)$, exactly $59\cdot58$ have $c=bd$, making this extra option
+impossible because $a$ would be 1. Indeed, for each $b$ all but
+$d=b\inv$ give a nonidentity product. The first column therefore has
+\[
+             60^5-(58\cdot59^4+59^3-59\cdot58)=74\,591\,105
+\]
+cube assignments.
+\end{document}

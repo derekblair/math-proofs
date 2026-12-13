@@ -1,0 +1,6 @@
+0 {'iso': 29, 'typed': 382, 'bags': 382, 'shortBase': 295, 'route': 129, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+1 {'iso': 29, 'typed': 638, 'bags': 543, 'shortBase': 407, 'route': 136, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+2 {'iso': 7, 'typed': 21, 'bags': 21, 'shortBase': 21, 'route': 0, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+3 {'iso': 29, 'typed': 197, 'bags': 96, 'shortBase': 71, 'route': 25, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+4 {'iso': 29, 'typed': 197, 'bags': 0, 'shortBase': 0, 'route': 0, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+all 5 integer signatures of (10,8,8,0) exact negative

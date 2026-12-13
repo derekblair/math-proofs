@@ -1,0 +1,21 @@
+Lean 4.35.0, Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+Source SHA-256: f0ae66878f48a47b8f80522912010a3b4f92d2b5f188383bbb3bd3503e1e92fa
+Command: lake env lean --trust=0 -DwarningAsError=true <path-to-Network.lean>
+Exit: 0
+
+The three-copy fan-out is an actual finite-slot network: two ternary splitters joined by one internal wire. It has four exterior wires and total volume seven. The checker proves its exact Boolean-indicator semantics over any commutative coefficient semiring and that the internal bit is uniquely forced in any accepting assignment. Arbitrary fan-out and assembly still need proof.
+
+'Mathproofs.MatrixExponent.Network.eval_binaryGate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_notGate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_singleGate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_splitter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.splitter_pin_contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.fork3_full_assignment' depends on axioms: [propext]
+'Mathproofs.MatrixExponent.Network.eval_fork3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_fork3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.twice_volume_le_five_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_substitute' depends on axioms: [propext, Classical.choice, Quot.sound]

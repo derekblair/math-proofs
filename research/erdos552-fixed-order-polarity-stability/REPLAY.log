@@ -1,0 +1,10 @@
+q 4 r 3 subsets 1330 max 1 equality patterns 10
+q 4 r 4 subsets 5985 max 2 equality patterns 10
+q 8 r 3 subsets 62196 max 1 equality patterns 36
+q 8 r 4 subsets 1088430 max 2 equality patterns 84
+{
+  integerRegimes: 613731,
+  helperVectors: 19599,
+  triples: 63526,
+  quadruples: 1094415
+}

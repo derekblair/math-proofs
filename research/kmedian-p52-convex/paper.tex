@@ -1,0 +1,649 @@
+% paper.tex -- preprint for research/kmedian-p52-convex (math-proofs PR #322, head 085098a3)
+% Build: tectonic --only-cached paper.tex   (XeTeX; uses only article/11pt, AMS, geometry,
+% array, booktabs, url, hyperref and Latin Modern T1 fonts). ASCII-only source.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Qm}{Q_3^-}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\adj}{\sim}
+\newcommand{\nadj}{\not\sim}
+\newenvironment{leancode}{\par\smallskip\begin{flushleft}\small\ttfamily}{\end{flushleft}\smallskip}
+\newcommand{\ind}{\hspace*{2em}}
+\setlength{\emergencystretch}{3em}
+
+\hypersetup{pdftitle={Convex K23 or convex Q3- in non-median K24-free k-median graphs},
+  pdfauthor={Derek Blair}}
+
+\title{Convex $K_{2,3}$ or convex $Q_3^-$ in non-median $K_{2,4}$-free $k$-median graphs\\[4pt]
+\large An affirmative, Lean-verified answer to Problem 5.2 of Yan, Xie, Huang and Xu}
+\author{Derek Blair}
+\date{Draft preprint, 9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Yan, Xie, Huang and Xu (arXiv:2612.06800, Problem 5.2) asked whether every non-median
+$K_{2,4}$-free $k$-median graph contains a convex $Q_3^-$ or a convex $K_{2,3}$. We answer this
+affirmatively for every $k\ge 1$. In fact a single medico vertex suffices and finiteness is not
+needed: every connected graph, finite or infinite, that has at least one medico vertex, is not
+median, and has no induced $K_{2,4}$ contains an induced $K_{2,3}$ or an induced $Q_3^-$ whose
+vertex set is convex. Both this general statement and the finite statement (which is Problem 5.2
+under the source paper's convention that all graphs are finite) are formalized in Lean~4 with
+Mathlib. In a fresh build against the repository's pinned toolchain (Lean 4.35.0, Mathlib
+\texttt{56a0058}), the eight modules of the formalization compile with no errors and no
+\texttt{sorry}, and both main theorems depend only on the standard axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. This is a draft: the argument has not yet been
+reviewed by an independent human expert.
+\end{abstract}
+
+\section{Introduction and statement}\label{sec:intro}
+
+All graphs are simple and undirected. For vertices $u,v$ of a connected graph $G$ with graph
+metric $d$, the \emph{interval} $I(u,v)$ is the set of vertices lying on shortest $u,v$-paths,
+i.e.\ $I(u,v)=\{w : d(u,w)+d(w,v)=d(u,v)\}$. For vertices $x,y,z$ put
+$I(x,y,z):=I(x,y)\cap I(x,z)\cap I(y,z)$; its elements are the \emph{medians} of the triple, and
+$G$ is \emph{median} if $|I(x,y,z)|=1$ for all $x,y,z$. Following Hellmuth and Thekkumpadan
+Puthiyaveedu~\cite{HTP}, a vertex $\mu$ is \emph{medico} if $|I(\mu,u,v)|=1$ for all
+$u,v\in V(G)$, and $G$ is a \emph{$k$-median graph} ($1\le k\le |V(G)|$) if it has at least $k$
+medico vertices; the median graphs are exactly the $|V(G)|$-median graphs. A set $S\subseteq V(G)$
+is \emph{convex} if $I(u,v)\subseteq S$ for all $u,v\in S$, and an induced subgraph $G[S]$ is
+convex if $S$ is. A graph is \emph{$H$-free} if it has no induced subgraph isomorphic to $H$.
+$Q_3^-$ is the cube $Q_3$ with one vertex deleted. These are the definitions of
+Yan, Xie, Huang and Xu~\cite{YXHX}, who also adopt the convention that all graphs are finite
+unless otherwise stated, and note that every $k$-median graph is connected~\cite[Sec.~2]{YXHX}.
+
+Yan, Xie, Huang and Xu prove that every $Q_3^-$-free $k$-median graph is modular, and hence that
+every non-median $k$-median graph contains an induced $Q_3^-$ or an induced
+$K_{2,3}$~\cite[Theorem~1.2]{YXHX}, answering a question of~\cite{HTP}. In their concluding
+section they ask whether the forbidden induced subgraphs can be required to be convex, observing
+that the distinction is essential ($Q_3$ contains an induced but no convex $Q_3^-$), and they
+pose:
+
+\begin{problem}[{\cite[Problem 5.2]{YXHX}}]
+Does every non-median $K_{2,4}$-free $k$-median graph contain a convex $Q_3^-$ or a convex
+$K_{2,3}$?
+\end{problem}
+
+\begin{theorem}[main theorem]\label{thm:main}
+Let $G$ be a connected graph, finite or infinite, with at least one medico vertex. If $G$ is not
+median and has no induced $K_{2,4}$, then $G$ contains an induced $K_{2,3}$ whose vertex set is
+convex, or an induced $Q_3^-$ whose vertex set is convex.
+\end{theorem}
+
+\begin{corollary}[answer to Problem 5.2]\label{cor:p52}
+For every $k\ge 1$, every non-median $K_{2,4}$-free $k$-median graph contains a convex $Q_3^-$ or
+a convex $K_{2,3}$.
+\end{corollary}
+
+\begin{proof}
+A $k$-median graph with $k\ge1$ is connected and has a medico vertex; apply
+Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{remark}[scope]\label{rem:scope}
+(1) The Lean formalization (Section~\ref{sec:lean}) proves exactly Theorem~\ref{thm:main}
+(\lean{P52.problem\_5\_2}, arbitrary vertex type) and its finite form
+(\lean{P52.Fin.problem\_5\_2\_fin}, a finite vertex type), the latter being Problem~5.2 as posed
+under the finiteness convention of~\cite{YXHX}. Only one medico vertex is used, so the answer is
+uniform in $k\ge1$; finiteness is never used.
+(2) Medico graphs are bipartite (Lemma~\ref{lem:layers}), so every $K_{2,3}$ or $K_{2,4}$
+subgraph is automatically induced; the hypothesis may equally be read with subgraphs.
+(3) The $K_{2,4}$-free hypothesis cannot simply be dropped: $K_{2,4}$ itself is a non-median
+$2$-median graph (its two vertices of degree $4$ are medico) that contains neither a convex
+$K_{2,3}$ nor any $Q_3^-$.
+(4) Both alternatives occur: $K_{2,3}$ is a non-median $K_{2,4}$-free $2$-median graph without a
+$Q_3^-$, and $Q_3^-$ is a non-median $K_{2,3}$-free $4$-median graph. In particular the hypotheses
+of Theorem~\ref{thm:main} are satisfiable. The facts in (3) and (4) were checked by computer
+(Section~\ref{sec:checks}); they are not part of the formalization.
+\end{remark}
+
+\paragraph{Outline.} Section~\ref{sec:prelim} collects consequences of a medico vertex.
+Section~\ref{sec:k23} shows that, in the presence of a medico vertex and without induced
+$K_{2,4}$, every $K_{2,3}$ is convex (Lemma~A). So we may assume $G$ is $K_{2,3}$-free.
+Section~\ref{sec:L1} shows that then every \emph{incomplete} induced $Q_3^-$ (one whose three
+degree-$2$ vertices have no common neighbour) is convex. Section~\ref{sec:L2} shows that if every
+induced $Q_3^-$ is complete, then $G$ satisfies the quadrangle condition at every root and is
+therefore median. Section~\ref{sec:proof} combines these; Section~\ref{sec:lean} describes the Lean
+formalization and the verification run, Section~\ref{sec:checks} computational consistency checks,
+and Section~\ref{sec:status} the status of the work. Lean names are given in brackets.
+
+\section{Consequences of a medico vertex}\label{sec:prelim}
+
+In Sections~\ref{sec:prelim}--\ref{sec:proof}, $G$ is a connected graph (finite or infinite)
+with graph metric $d$, $\mu$ is a fixed medico vertex, and $\ell(x):=d(\mu,x)$ is the \emph{layer}
+of $x$. We write $a\adj b$ for adjacency, $N(x)$ for the neighbourhood of $x$, and
+$N(a,b):=N(a)\cap N(b)$.
+
+\begin{lemma}[layers; \lean{layer\_adj}, \lean{dist\_parity}, \lean{adjr}, \lean{noTri}]
+\label{lem:layers}
+\textup{(a)} For every edge $uv$, $|\ell(u)-\ell(v)|=1$.
+\textup{(b)} For all $u,v$, $d(u,v)\equiv \ell(u)+\ell(v)\pmod 2$; in particular $G$ is
+bipartite and triangle-free.
+\textup{(c)} For every vertex $r$ and every edge $ab$, $|d(r,a)-d(r,b)|=1$.
+\end{lemma}
+
+\begin{proof}
+(a) Always $|\ell(u)-\ell(v)|\le1$. Suppose $\ell(u)=\ell(v)$; then $u,v\ne\mu$. Let $m$ be the
+unique element of $I(\mu,u,v)$. As $I(u,v)=\{u,v\}$, we have $m\in\{u,v\}$; if $m=u$ then
+$u\in I(\mu,v)$, so $\ell(v)=\ell(u)+1$, a contradiction, and symmetrically if $m=v$.
+(b) By (a) every step of a walk changes $\ell$ by exactly one, so every $u,v$-walk has length
+$\equiv\ell(u)+\ell(v)\pmod 2$; apply this to a shortest path.
+(c) Always $|d(r,a)-d(r,b)|\le1$, and by (b) $d(r,a)-d(r,b)\equiv \ell(a)-\ell(b)\equiv1\pmod2$.
+\end{proof}
+
+\begin{lemma}[meets; \lean{Meet}, \lean{meetEx}, \lean{meetUn}, \lean{qual}]\label{lem:meet}
+For all $u,v$ there is exactly one vertex $m$, the \emph{meet} of $u$ and $v$, with
+\[\ell(m)+d(m,u)=\ell(u),\qquad \ell(m)+d(m,v)=\ell(v),\qquad d(u,m)+d(m,v)=d(u,v).\]
+Moreover, if $d(u,v)=\alpha+\beta$ and a vertex $m$ satisfies $\ell(m)+\alpha=\ell(u)$,
+$\ell(m)+\beta=\ell(v)$, $d(m,u)\le\alpha$ and $d(m,v)\le\beta$, then $m$ is the meet of $u$ and
+$v$. We then say that $m$ \emph{qualifies} for the meet of $u$ and $v$; two vertices that qualify
+for the same meet are equal.
+\end{lemma}
+
+\begin{proof}
+The three equalities say $m\in I(\mu,u,v)$, so for distinct $u,v\ne\mu$ this is the medico
+property; if $u=v$ the meet is $u$, and if $\mu\in\{u,v\}$ it is $\mu$. For the second claim,
+$\ell(u)\le\ell(m)+d(m,u)\le\ell(m)+\alpha=\ell(u)$ forces $d(m,u)=\alpha$; likewise
+$d(m,v)=\beta$, and then $d(u,m)+d(m,v)=d(u,v)$.
+\end{proof}
+
+\begin{lemma}[down- and up-neighbours; \lean{downEx}, \lean{downUn}, \lean{upUn}]
+\label{lem:down}
+Let $x\ne z$ with $\ell(x)=\ell(z)$ have a common neighbour. Then $d(x,z)=2$; $x$ and $z$ have
+exactly one common neighbour $w$ with $\ell(w)=\ell(x)-1$ (their \emph{down-neighbour}); and they
+have at most one common neighbour $w$ with $\ell(w)=\ell(x)+1$.
+\end{lemma}
+
+\begin{proof}
+$d(x,z)\le 2$ is even and nonzero. Let $m$ be the meet of $x$ and $z$. If $m=x$ then
+$\ell(z)=\ell(x)+d(x,z)=\ell(x)+2$, which is false; similarly $m\ne z$. Hence
+$d(x,m)=d(m,z)=1$ and $\ell(m)=\ell(x)-1$. Every common neighbour one layer down qualifies for the
+meet (with $\alpha=\beta=1$), so it equals $m$. If $a\ne b$ were two common neighbours of $x,z$
+one layer up, then $x\ne z$ would be two common down-neighbours of $a$ and $b$, which we have just
+excluded.
+\end{proof}
+
+\begin{lemma}[\lean{cn}]\label{lem:cn}
+If $G$ is $K_{2,3}$-free and $a\ne b$ have two distinct common neighbours $c_1,c_2$, then
+$N(a,b)=\{c_1,c_2\}$.
+\end{lemma}
+
+\section{Every $K_{2,3}$ is convex (Lemma A)}\label{sec:k23}
+
+\begin{lemma}[Lemma A; \lean{kLay}, \lean{convK23o}, \lean{convK23}]\label{lem:A}
+Suppose $G$ has no induced $K_{2,4}$. If $a\ne b$ and distinct $c_1,c_2,c_3$ satisfy
+$a,b\adj c_i$ for all $i$, then $\{a,b,c_1,c_2,c_3\}$ induces a $K_{2,3}$ and is convex.
+\end{lemma}
+
+\begin{proof}
+The subgraph is induced because $G$ is bipartite (Lemma~\ref{lem:layers}). If $\ell(a)=\ell(b)$,
+then two of the $c_i$ lie on the same side of the layer of $a$, giving two common up-neighbours or
+two common down-neighbours of $a$ and $b$, contrary to Lemma~\ref{lem:down}. As $d(a,b)=2$, we may
+assume $\ell(b)=\ell(a)+2$, so $\ell(c_i)=\ell(a)+1$ for all $i$. Intervals of adjacent pairs are
+trivial. For $i\ne j$, $d(c_i,c_j)=2$ and every common neighbour of $c_i,c_j$ is a down-neighbour
+(hence equals $a$) or an up-neighbour (hence equals $b$), by Lemma~\ref{lem:down}; so
+$I(c_i,c_j)=\{c_i,c_j,a,b\}$. Finally, a common neighbour $w\notin\{c_1,c_2,c_3\}$ of $a$ and $b$
+would give a $K_{2,4}$ on $\{a,b,c_1,c_2,c_3,w\}$, induced by bipartiteness; hence
+$I(a,b)=\{a,b,c_1,c_2,c_3\}$.
+\end{proof}
+
+\section{Incomplete induced $Q_3^-$ are convex (L1)}\label{sec:L1}
+
+We label an induced $Q_3^-$ as $Q=\{t;\,x_1,x_2,x_3;\,y_{12},y_{13},y_{23}\}$ with the nine edges
+$tx_i$, $x_iy_{ij}$, $x_jy_{ij}$ (this is $Q_3-\{111\}$ with $t=000$, $x_1=100$, \dots,
+$y_{23}=011$) and the twelve remaining pairs non-adjacent. $Q$ is \emph{complete} if some vertex of
+$G$ is adjacent to $y_{12},y_{13},y_{23}$, and \emph{incomplete} otherwise.
+Throughout, $\{i,j,k\}=\{1,2,3\}$.
+
+\begin{lemma}[L1; \lean{L1}]\label{lem:L1}
+Let $G$ be $K_{2,3}$-free, and let $Q$ be an incomplete induced $Q_3^-$ in $G$. Then $V(Q)$ is
+convex.
+\end{lemma}
+
+\begin{proof}
+\emph{Reduction} [\lean{conv\_of\_facts}]. By Lemma~\ref{lem:layers},
+$d(x_i,x_j)=d(t,y_{ij})=d(y_{ij},y_{ik})=2$ and $d(x_i,y_{jk})=3$. By Lemma~\ref{lem:cn},
+$N(x_i,x_j)=\{t,y_{ij}\}$ and $N(t,y_{ij})=\{x_i,x_j\}$, so $I(x_i,x_j)$ and $I(t,y_{ij})$ lie in
+$V(Q)$; intervals of adjacent pairs are trivial. Hence $V(Q)$ is convex once we show
+\begin{itemize}
+\item[(Y)] $N(y_{ij},y_{ik})=\{x_i\}$ for each $i$ (so $I(y_{ij},y_{ik})=\{y_{ij},y_{ik},x_i\}$),
+and
+\item[($\Gamma$)] for every path $x_i\,a\,b\,y_{jk}$ of length $3$, $a,b\in V(Q)$ (so
+$I(x_i,y_{jk})\subseteq V(Q)$).
+\end{itemize}
+
+\emph{Layers} [\lean{yDown}, \lean{yUp}, \lean{yMix}]. Put $\lambda(v):=\ell(v)-\ell(t)$, so
+$\lambda(x_i)=\pm1$. If $\lambda(x_i)=\lambda(x_j)=-1$, the down-neighbour of $x_i,x_j$ lies in
+$N(x_i,x_j)=\{t,y_{ij}\}$ and is not $t$, so $\lambda(y_{ij})=-2$. If $\lambda(x_i)=\lambda(x_j)=1$
+then $\lambda(y_{ij})=2$, since otherwise $t$ and $y_{ij}$ would be two common down-neighbours of
+$x_i,x_j$. If $\lambda(x_i)\ne\lambda(x_j)$ then $\lambda(y_{ij})=0$. Let $\kappa$ be the number of
+$i$ with $\lambda(x_i)=-1$. Up to relabelling there are four cases; all distances to meets below
+are computed with Lemma~\ref{lem:meet}.
+
+\emph{Case $\kappa=3$ is impossible} [\lean{noK3}]. Here $\lambda(y_{ij})=-2$. Let $d_1,d_2,d_3$
+be the down-neighbours of the pairs $(y_{12},y_{13})$, $(y_{12},y_{23})$, $(y_{13},y_{23})$, at
+$\lambda=-3$. The meet of $x_1$ and $y_{23}$ lies at $\lambda=-3$, and both $d_2$ (via $y_{12}$)
+and $d_3$ (via $y_{13}$) qualify, so $d_2=d_3$; the meet of $x_2$ and $y_{13}$ gives $d_1=d_3$.
+Then $d_1$ is adjacent to $y_{12},y_{13},y_{23}$, so $Q$ is complete: a contradiction.
+
+\emph{Case $\kappa=2$ is impossible} [\lean{noK2}]. Say $\lambda(x_1)=\lambda(x_2)=-1$ and
+$\lambda(x_3)=1$; then $\lambda(y_{12})=-2$ and $\lambda(y_{13})=\lambda(y_{23})=0$. Let $e$ be the
+down-neighbour of $y_{13},y_{23}$ (at $\lambda=-1$); $e\ne x_1$ because $x_1\nadj y_{23}$. Let $f$
+be the down-neighbour of $e$ and $x_1$ (common neighbour $y_{13}$), at $\lambda=-2$. The meet of
+$x_1$ and $y_{23}$ lies at $\lambda=-2$; both $y_{12}$ and $f$ qualify, so $f=y_{12}$ and
+$e\adj y_{12}$. Then $e$ completes $Q$: a contradiction.
+
+\emph{Case $\kappa=0$ (type A)} [\lean{tA\_yy}, \lean{tA\_geo}, \lean{convA}]. Here
+$\lambda(x_i)=1$ and $\lambda(y_{ij})=2$; by symmetry it suffices to treat one instance of (Y) and
+of ($\Gamma$).
+(Y): let $w\in N(y_{12},y_{13})$. If $\lambda(w)=1$ then $w=x_1$ by Lemma~\ref{lem:down}. If
+$\lambda(w)=3$ then $w\nadj y_{23}$ by incompleteness, so $d(w,y_{23})=3$ and the meet of $w$ and
+$y_{23}$ lies at $\lambda=1$; both $x_2$ and $x_3$ qualify, a contradiction.
+($\Gamma$): let $x_1\,a\,b\,y_{23}$ be a path; the meet of $x_1$ and $y_{23}$ is $t$. If
+$\lambda(a)=0$ then $a$ qualifies, so $a=t$ and $b\in N(t,y_{23})=\{x_2,x_3\}$. If $\lambda(a)=2$
+and $\lambda(b)=3$, then $b\nadj y_{12}$ (otherwise $b\in N(y_{12},y_{23})=\{x_2\}$ by (Y)), so
+$d(b,y_{12})=3$, the meet of $b$ and $y_{12}$ lies at $\lambda=1$, and both $x_1$ and $x_2$
+qualify: a contradiction. If $\lambda(a)=2$ and $\lambda(b)=1$, then $b\ne x_1$; the
+down-neighbour $u$ of $b$ and $x_1$ (common neighbour $a$) qualifies for the meet of $x_1$ and
+$y_{23}$, so $u=t$, whence $b\in N(t,y_{23})=\{x_2,x_3\}$, and $a$, a common up-neighbour of $x_1$
+and $b$, is $y_{12}$ or $y_{13}$ by Lemma~\ref{lem:down}.
+
+\emph{Case $\kappa=1$ (type B)} [\lean{tB\_y1}, \lean{tB\_y2}, \lean{tB\_g1}, \lean{tB\_g2},
+\lean{convB}]. Say $\lambda(x_1)=-1$, $\lambda(x_2)=\lambda(x_3)=1$, so
+$\lambda(y_{12})=\lambda(y_{13})=0$ and $\lambda(y_{23})=2$. Indices $2,3$ play symmetric roles.
+
+(Y1) $N(y_{12},y_{13})=\{x_1\}$. A common neighbour $w$ with $\lambda(w)=-1$ is $x_1$ by
+Lemma~\ref{lem:down}. If $\lambda(w)=1$, then $w\nadj y_{23}$, $d(w,y_{23})=3$, the meet of $w$ and
+$y_{23}$ lies at $\lambda=0$, and both $y_{12}$ and $y_{13}$ qualify: a contradiction.
+
+(Y2) $N(y_{12},y_{23})=\{x_2\}$ (and symmetrically $N(y_{13},y_{23})=\{x_3\}$). Let
+$u\in N(y_{12},y_{23})$, $u\ne x_2$; then $\lambda(u)=1$ and $u\ne x_3$. Also $t\nadj u$, since
+otherwise $u\in N(t,y_{12})=\{x_1,x_2\}$. Hence $d(u,t)=3$ and the meet of $u$ and $t$ is $x_1$.
+Let $e$ be the down-neighbour of $u$ and $x_3$ (common neighbour $y_{23}$); $\lambda(e)=0$ and
+$e\ne t$. The down-neighbour $f$ of $e$ and $t$ (common neighbour $x_3$) qualifies for the meet of
+$u$ and $t$, so $f=x_1$. Thus $e\in N(x_1,x_3)=\{t,y_{13}\}$, so $e=y_{13}$, and $u$ is adjacent to
+$y_{12},y_{13},y_{23}$: a contradiction with incompleteness.
+
+($\Gamma$1) Paths $x_1\,a\,b\,y_{23}$ ascend: $\lambda(a)=0$, $\lambda(b)=1$. If
+$b\notin\{x_2,x_3\}$, then $t\nadj b$, $d(b,t)=3$ and the meet of $b$ and $t$ is $x_1$; let $e$ be
+the down-neighbour of $b$ and $x_2$ (common neighbour $y_{23}$), so $e\ne t$; the down-neighbour of
+$e$ and $t$ qualifies, so it is $x_1$, whence $e\in N(x_1,x_2)=\{t,y_{12}\}$, $e=y_{12}$, and
+$b\in N(y_{12},y_{23})=\{x_2\}$ by (Y2): a contradiction. So $b\in\{x_2,x_3\}$ and
+$a\in N(x_1,b)\subseteq V(Q)$.
+
+($\Gamma$2) Paths $x_2\,a\,b\,y_{13}$ (paths $x_3\,a\,b\,y_{12}$ are symmetric). The meet of
+$x_2$ and $y_{13}$ is $x_1$. \emph{Claim:} there are no $b,e$ with $\lambda(b)=1$, $b\adj y_{13}$,
+$b\ne x_3$, $\lambda(e)=0$ and $e\in N(b,x_2)$. Indeed, $t\nadj b$ (otherwise
+$b\in N(t,y_{13})=\{x_1,x_3\}$), so $d(b,t)=3$ and the meet of $b$ and $t$ is $x_1$; $e\ne t$, and
+the down-neighbour of $e$ and $t$ (common neighbour $x_2$) qualifies, so it is $x_1$; then
+$e\in N(x_1,x_2)=\{t,y_{12}\}$, $e=y_{12}$ and $b\in N(y_{12},y_{13})=\{x_1\}$ by (Y1),
+contradicting $\lambda(b)=1$. Now if $\lambda(a)=2$, then $\lambda(b)=1$; if $b=x_3$ then
+$a=y_{23}$ by Lemma~\ref{lem:down}, and otherwise the down-neighbour of $b$ and $x_2$ (common
+neighbour $a$) contradicts the claim. If $\lambda(a)=0$ and $\lambda(b)=1$, then either $b=x_3$
+and $a\in N(x_2,x_3)=\{t,y_{23}\}$, or $(b,a)$ contradicts the claim. If $\lambda(a)=0$ and
+$\lambda(b)=-1$, then $b$ qualifies for the meet of $x_2$ and $y_{13}$, so $b=x_1$ and
+$a\in N(x_1,x_2)=\{t,y_{12}\}$.
+
+In every case (Y) and ($\Gamma$) hold, so $V(Q)$ is convex. (The Lean proof enumerates the eight
+sign patterns of $(\lambda(x_1),\lambda(x_2),\lambda(x_3))$ and reduces them to the four cases by
+relabelling.)
+\end{proof}
+
+\section{If every induced $Q_3^-$ is complete, $G$ is median (L2 and Lemma M)}\label{sec:L2}
+
+\begin{definition}[\lean{QC}, \lean{Cube}]
+$G$ satisfies the \emph{quadrangle condition at $v$}, written $\mathrm{QC}(v)$, if for all
+$x\ne z$ and $y$ with $x\adj y\adj z$, $d(v,x)=d(v,z)$ and $d(v,y)=d(v,x)+1$, there is a common
+neighbour $u$ of $x$ and $z$ with $d(v,u)=d(v,x)-1$.
+\end{definition}
+
+\begin{lemma}[L2; \lean{QC\_mu}, \lean{mixed}, \lean{inward}, \lean{prop33}, \lean{QC\_all}]
+\label{lem:L2}
+If every induced $Q_3^-$ of $G$ is complete, then $\mathrm{QC}(v)$ holds for every vertex $v$.
+\end{lemma}
+
+\begin{proof}
+$\mathrm{QC}(\mu)$ is Lemma~\ref{lem:down}. By connectivity it suffices to show that
+$\mathrm{QC}(w)$ and $w\adj v$ imply $\mathrm{QC}(v)$. By Lemma~\ref{lem:layers}(c),
+$d(w,p)=d(v,p)\pm1$ for every vertex $p$. Let $x\ne z$ have a common neighbour $y$ with
+$d(v,x)=d(v,z)=s$ and $d(v,y)=s+1$; we need a common neighbour $u$ of $x,z$ with $d(v,u)=s-1$
+(a \emph{suitable} $u$). Two configurations carry the weight; both are proved by strong induction
+on $s$, assuming that no suitable $u$ exists.
+
+\emph{Mixed:} $d(w,x)=s-1$, $d(w,z)=s+1$, $d(w,y)=s$. Pick $q\adj z$ with $d(v,q)=s-1$ (so
+$d(w,q)=s$). $\mathrm{QC}(w)$ for $q,y$ (common neighbour $z$) gives $b\adj q,y$ with
+$d(w,b)=s-1$, hence $d(v,b)=s$; $b\ne x$, since otherwise $q$ would be suitable.
+$\mathrm{QC}(w)$ for $x,b$ (common neighbour $y$) gives $c\adj x,b$ with $d(w,c)=s-2$, hence
+$d(v,c)=s-1$. The induction hypothesis (mixed, at $s-1$) for $c,q$ (common neighbour $b$) gives
+$p\adj c,q$ with $d(v,p)=s-2$. Then $\{b;\,y,c,q;\,x,z,p\}$ is an induced $Q_3^-$ with centre $b$
+and degree-$2$ vertices $x,z,p$ (here $c\nadj z$ and $q\nadj x$ because $c$, $q$ are not suitable,
+and $y\nadj p$ by distance). A vertex completing it is adjacent to $x$ and $p$, hence lies at
+$v$-distance $s-1$, and is adjacent to $z$: it is suitable, a contradiction.
+
+\emph{Inward:} $d(w,x)=d(w,z)=s+1$, $d(w,y)=s$. Pick $p\adj x$ with $d(v,p)=s-1$ (so
+$d(w,p)=s$). $\mathrm{QC}(w)$ for $p,y$ (common neighbour $x$) gives $a\adj p,y$ with
+$d(w,a)=s-1$, hence $d(v,a)=s$. The mixed case for $a,z$ (common neighbour $y$) gives $t\adj a,z$
+with $d(v,t)=s-1$, and $p\ne t$ since $p$ is not suitable. The induction hypothesis (inward, at
+$s-1$) for $p,t$ (common neighbour $a$) gives $b\adj p,t$ with $d(v,b)=s-2$. Then
+$\{a;\,p,t,y;\,b,x,z\}$ is an induced $Q_3^-$ with centre $a$ and degree-$2$ vertices $b,x,z$, and
+its completing vertex is suitable: a contradiction.
+
+The remaining cases are direct. If $d(w,y)=s+2$, then $d(w,x)=d(w,z)=s+1$ and $\mathrm{QC}(w)$
+gives $u\adj x,z$ with $d(w,u)=s$; either $d(v,u)=s-1$, or $d(v,u)=s+1$ and the inward case
+applies to $x,z$ with common neighbour $u$. If $d(w,y)=s$ and $d(w,x)=d(w,z)=s-1$,
+$\mathrm{QC}(w)$ gives $u$ with $d(w,u)=s-2$, hence $d(v,u)=s-1$. The other sign patterns are the
+mixed case (in either orientation) or the inward case.
+\end{proof}
+
+This follows the route of~\cite[Sec.~3]{YXHX} (Lemmas 3.1, 3.2 and Propositions 3.3, 3.4 there),
+with the hypothesis ``$Q_3^-$-free'' weakened to ``every induced $Q_3^-$ is complete''; the
+formalization re-derives the argument from scratch rather than importing any result of~\cite{YXHX}.
+
+\begin{lemma}[Lemma M; \lean{stepM}, \lean{medEx}, \lean{medUn}, \lean{isMedian}]\label{lem:M}
+If $G$ is $K_{2,3}$-free and $\mathrm{QC}(r)$ holds for every vertex $r$, then $G$ is median.
+\end{lemma}
+
+\begin{proof}
+\emph{Descent} [\lean{stepM}]. If $u\notin I(v,w)$, then $u$ has a neighbour $u'$ with
+$d(v,u')=d(v,u)-1$ and $d(w,u')=d(w,u)-1$. By induction on $d(v,u)$: pick $a\adj u$ with
+$d(v,a)=d(v,u)-1$. If $d(w,a)=d(w,u)-1$, take $u'=a$. Otherwise $d(w,a)=d(w,u)+1$, so
+$a\notin I(v,w)$, and by induction $a$ has a neighbour $b$ with $d(v,b)=d(v,a)-1$ and
+$d(w,b)=d(w,a)-1=d(w,u)$. Then $u\ne b$, and $\mathrm{QC}(w)$ for $u,b$ (common neighbour $a$)
+gives $c\adj u,b$ with $d(w,c)=d(w,u)-1$; as $c\adj b$, $d(v,c)=d(v,u)-1$. Take $u'=c$.
+
+\emph{Existence} [\lean{medEx}], by induction on $d(v,x)$: if $x\in I(v,y)$ then $x$ is a median
+of $(v,x,y)$; otherwise take $x'$ from the descent step for $u=x$, $w=y$; a median of $(v,x',y)$
+is a median of $(v,x,y)$, because $x'\in I(v,x)\cap I(x,y)$.
+
+\emph{Uniqueness} [\lean{medUn}], by induction on $D=d(x,y)$. Let $m_1,m_2$ be medians of
+$(v,x,y)$. Then $d(x,m_1)=d(x,m_2)$; if this is $0$, $m_1=x=m_2$. Otherwise let $x_i$ be the
+neighbour of $x$ on a shortest path from $x$ to $m_i$; then $d(v,x_i)=d(v,x)-1$,
+$d(x_i,y)=D-1$, and $m_i$ is a median of $(v,x_i,y)$. If $x_1=x_2$ we are done by induction.
+Otherwise $\mathrm{QC}(v)$ for $x_1,x_2$ (common neighbour $x$) gives $c\adj x_1,x_2$ with
+$d(v,c)=d(v,x)-2$. If $d(c,y)=D-2$, a median of $(v,c,y)$ is a median of both $(v,x_1,y)$ and
+$(v,x_2,y)$, so $m_1=m_2$ by induction. Otherwise $d(c,y)=D$, and $\mathrm{QC}(y)$ for $x_1,x_2$
+(common neighbour $x$) gives $e\adj x_1,x_2$ with $d(y,e)=D-2$. Then $x,c,e$ are three distinct
+common neighbours of $x_1$ and $x_2$, a $K_{2,3}$: a contradiction.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+[\lean{main}, \lean{problem\_5\_2}, \lean{problem\_5\_2\_fin}] Fix a medico vertex $\mu$. If $G$
+contains vertices $a\ne b$ with three distinct common neighbours, Lemma~\ref{lem:A} gives an
+induced $K_{2,3}$ with convex vertex set. Otherwise $G$ is $K_{2,3}$-free. If every induced
+$Q_3^-$ of $G$ were complete, Lemmas~\ref{lem:L2} and~\ref{lem:M} would make $G$ median, contrary
+to the hypothesis. Hence $G$ has an incomplete induced $Q_3^-$, and its vertex set is convex by
+Lemma~\ref{lem:L1}. \qed
+
+\medskip
+No step uses finiteness: all inductions are on distances, which are finite in a connected graph.
+The finite statement is obtained from the general one by translating \lean{Finset} intervals and
+cardinality-one conditions (Section~\ref{sec:lean}).
+
+\section{Lean formalization and verification}\label{sec:lean}
+
+\subsection{The development}
+
+The formalization consists of eight Lean~4 modules in \path{research/kmedian-p52-convex/P52/} of
+the \texttt{math-proofs} repository (pull request \#322, commit \texttt{085098a3}), importing only
+Mathlib (1602 lines in total). They are not wired into the repository's \texttt{lakefile}; they
+are compiled module by module (Section~\ref{sec:run}).
+
+\begin{center}\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Module & Lines & Contents (paper reference)\\
+\midrule
+\lean{Base} & 319 & definitions \lean{I}, \lean{Medico}, \lean{K23free}, \lean{IsQ}; Lemmas
+\ref{lem:layers}--\ref{lem:cn}\\
+\lean{Conv} & 194 & symmetries of \lean{IsQ}; the reduction to (Y) and ($\Gamma$) in
+Lemma~\ref{lem:L1}\\
+\lean{L1} & 417 & types A and B, the impossible patterns, theorem \lean{L1}\\
+\lean{L2} & 179 & \lean{QC}, \lean{Cube}, \lean{mixed}, \lean{inward}, \lean{prop33},
+\lean{QC\_all} (Lemma~\ref{lem:L2})\\
+\lean{LM} & 135 & \lean{stepM}, \lean{medEx}, \lean{medUn} (Lemma~\ref{lem:M})\\
+\lean{Main} & 227 & \lean{IsMedian}, \lean{Convex}, \lean{K24free}, \lean{IsK23}, Lemma A,
+\lean{main}, \lean{problem\_5\_2}\\
+\lean{Fin} & 63 & finite definitions, \lean{card\_one\_iff}, \lean{problem\_5\_2\_fin}\\
+\lean{Distinct} & 68 & witnesses have $7$ resp.\ $5$ distinct vertices\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Definitions and statement fidelity}
+
+The formal definitions match those of~\cite{YXHX} as follows ($V$ is the vertex type, \lean{G} a
+\lean{SimpleGraph V}, and \lean{G.dist} Mathlib's graph distance).
+\begin{itemize}
+\item \emph{Interval:} \lean{I G a b := \{w | G.dist a w + G.dist w b = G.dist a b\}} (a set);
+in the finite file \lean{IF G a b} is the same set as a \lean{Finset}.
+\item \emph{Medico vertex:} \lean{Medico G $\mu$} requires, for all distinct $u,v\ne\mu$, a unique
+element of $I(\mu,u)\cap I(\mu,v)\cap I(u,v)$ (finite form: cardinality $1$). The source
+quantifies over all $u,v$; the omitted cases hold automatically in a connected graph, so the formal
+hypothesis is formally weaker, which can only strengthen the theorem.
+\item \emph{$k$-median graph:} the hypothesis \lean{$\exists\,\mu$, Medico G $\mu$} together with
+\lean{G.Connected} (every $k$-median graph is connected, as noted in~\cite[Sec.~2]{YXHX}); this
+covers every $k\ge1$.
+\item \emph{Median graph:} \lean{IsMedian G}: every triple $u,v,w$ has exactly one element in
+$I(u,v)\cap I(v,w)\cap I(u,w)$ (finite form: cardinality $1$).
+\item \emph{$K_{2,4}$-free:} \lean{K24free G} excludes $a\ne b$ and pairwise distinct
+$c_1,\dots,c_4$ with the $8$ edges and the $7$ non-edges of an induced $K_{2,4}$, matching
+``$H$-free'' (no induced $H$) in~\cite{YXHX}.
+\item \emph{Induced $Q_3^-$ and $K_{2,3}$:} \lean{IsQ G t x1 x2 x3 y12 y13 y23} lists the $9$ edges
+of $Q_3-\{111\}$ and the $12$ non-edges, i.e.\ all $21$ vertex pairs; \lean{IsK23 G a b c1 c2 c3}
+lists $a\ne b$, the distinctness of the $c_i$, the $6$ edges and the $4$ non-edges. The lemmas
+\lean{IsQ.card} and \lean{IsK23.card} show that the witnesses have $7$ and $5$ distinct vertices.
+\item \emph{Convex:} \lean{Convex G S := $\forall$ a $\in$ S, $\forall$ b $\in$ S, I G a b
+$\subseteq$ S} (finite form \lean{ConvexF} on a \lean{Finset}), as in~\cite{YXHX}.
+\end{itemize}
+The finite statement, in \lean{P52/Fin.lean}, reads:
+
+\begin{leancode}
+theorem P52.Fin.problem\_5\_2\_fin \{V : Type*\} [Fintype V] [DecidableEq V]\\
+\ind\{G : SimpleGraph V\} (hc : G.Connected) (hk : $\exists\,\mu$, MedicoF G $\mu$)\\
+\ind(hnm : $\lnot$ IsMedianF G) (hK24 : K24free G) :\\
+\ind($\exists$ t x1 x2 x3 y12 y13 y23, IsQ G t x1 x2 x3 y12 y13 y23 $\land$\\
+\ind\ind ConvexF G \{t, x1, x2, x3, y12, y13, y23\}) $\lor$\\
+\ind($\exists$ a b c1 c2 c3, IsK23 G a b c1 c2 c3 $\land$ ConvexF G \{a, b, c1, c2, c3\})
+\end{leancode}
+
+\noindent where
+\begin{leancode}
+IF G a b := univ.filter (fun w => G.dist a w + G.dist w b = G.dist a b)\\
+MedicoF G $\mu$ := $\forall$ u v, u $\ne$ $\mu$ $\to$ v $\ne$ $\mu$ $\to$ u $\ne$ v $\to$\\
+\ind(IF G $\mu$ u $\cap$ IF G $\mu$ v $\cap$ IF G u v).card = 1\\
+IsMedianF G := $\forall$ u v w, (IF G u v $\cap$ IF G v w $\cap$ IF G u w).card = 1\\
+ConvexF G S := $\forall$ a $\in$ S, $\forall$ b $\in$ S, IF G a b $\subseteq$ S
+\end{leancode}
+
+\noindent The general theorem \lean{P52.problem\_5\_2} in \lean{P52/Main.lean} has the same shape
+with \lean{Medico}, \lean{IsMedian} and \lean{Convex} (set intervals and $\exists!$) and no
+finiteness assumption on $V$; \lean{problem\_5\_2\_fin} is derived from it.
+No hypothesis is vacuous: by Remark~\ref{rem:scope}, $K_{2,3}$ and $Q_3^-$ satisfy all hypotheses.
+The \lean{[DecidableEq V]} argument is a harmless instance argument.
+
+\subsection{Verification run for this preprint}\label{sec:run}
+
+On 9 December 2026 the dossier at commit \texttt{085098a36ea7} was rebuilt from a clean state on
+an x86-64 Linux machine:
+\begin{itemize}
+\item toolchain pinned by the repository (\path{lean/lean-toolchain}): Lean 4.35.0 (commit
+\texttt{eb6cafb7}), Lake 5.0.0; Mathlib \texttt{56a005855ea1} as pinned in
+\path{lean/lake-manifest.json};
+\item Mathlib build products obtained with \texttt{lake exe cache get} (8643 Mathlib
+\texttt{.olean} files, exit code 0); Mathlib itself was not rebuilt;
+\item no stale \texttt{P52} build products existed; output went to a fresh empty directory
+\texttt{OUT}; the SHA-256 sums of the eight sources matched the dossier's \texttt{SHA256SUMS};
+\item each module \texttt{m}, in dependency order \lean{Base}, \lean{Conv}, \lean{L1}, \lean{L2},
+\lean{LM}, \lean{Main}, \lean{Fin}, \lean{Distinct}, was compiled from \path{lean/} with the
+command below, where \texttt{R} is the dossier directory.
+\end{itemize}
+\begin{leancode}
+lake env bash -c "LEAN\_PATH=\$LEAN\_PATH:\$OUT lean -{}-root=\$R \textbackslash\\
+\ind -o \$OUT/P52/\$m.olean -i \$OUT/P52/\$m.ilean \$R/P52/\$m.lean"
+\end{leancode}
+
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Module & exit code & wall time (s) & errors & warnings & \texttt{sorry}\\
+\midrule
+\lean{Base} & 0 & 26.2 & 0 & 0 & 0\\
+\lean{Conv} & 0 & 4.8 & 0 & 12 & 0\\
+\lean{L1} & 0 & 6.9 & 0 & 8 & 0\\
+\lean{L2} & 0 & 6.9 & 0 & 0 & 0\\
+\lean{LM} & 0 & 5.2 & 0 & 0 & 0\\
+\lean{Main} & 0 & 4.0 & 0 & 7 & 0\\
+\lean{Fin} & 0 & 4.1 & 0 & 0 & 0\\
+\lean{Distinct} & 0 & 5.3 & 0 & 2 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The $29$ warnings are style lints only: $27$ come from the unused-simp-argument linter
+(\texttt{linter.\allowbreak unusedSimpArgs}) and $2$ from the unused-section-variable linter
+(\texttt{linter.\allowbreak unusedSectionVars}). The \texttt{\#print axioms} commands in the
+dossier files printed:
+
+\begin{leancode}
+\textquotesingle P52.problem\_5\_2\textquotesingle{} depends on axioms: [propext, Classical.choice, Quot.sound]\\
+\textquotesingle P52.Fin.problem\_5\_2\_fin\textquotesingle{} depends on axioms: [propext, Classical.choice, Quot.sound]\\
+\textquotesingle P52.IsQ.card\textquotesingle{} depends on axioms: [propext, Classical.choice, Quot.sound]\\
+\textquotesingle P52.IsK23.card\textquotesingle{} depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{leancode}
+
+\noindent Further checks, run against the freshly built \texttt{.olean} files:
+\begin{itemize}
+\item \emph{Source scan.} The eight sources contain no \texttt{sorry}, \texttt{admit},
+\texttt{native\_decide}, \texttt{decide}, \texttt{axiom} declaration, \texttt{opaque},
+\texttt{unsafe}, \texttt{partial}, \texttt{implemented\_by} or \texttt{extern}; the only
+occurrences of ``axioms'' are the \texttt{\#print axioms} lines.
+\item \emph{Axiom audit.} A separate file importing \lean{P52.Main}, \lean{P52.Fin} and
+\lean{P52.Distinct} printed the axioms of $17$ declarations (both main theorems, \lean{main},
+\lean{L1}, \lean{convK23}, \lean{isMedian}, \lean{QC\_all}, \lean{prop33}, \lean{medEx},
+\lean{medUn}, \lean{card\_one\_iff} and the six witness lemmas); each depends on a subset of
+\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}. A scan of all $482$
+constants defined in the eight modules ($453$ theorems, $23$ definitions) found no axiom
+declarations, no unsafe or partial definitions and no dependence on \texttt{sorryAx}; the union of
+their axioms is exactly \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}.
+\item \emph{Kernel replay.} \texttt{leanchecker P52.$m$} exited with code $0$ for each of the eight
+modules (control: a non-existent module name exits with code $1$).
+\end{itemize}
+The dossier also records earlier fresh builds (7 December 2026) under Lean 4.35.0 with Mathlib
+\texttt{56a0058} and under Lean 4.33.1 with Mathlib \texttt{0df444a}, with the same axiom output;
+those were not repeated here.
+
+\section{Computational consistency checks}\label{sec:checks}
+
+These checks are not part of the proof; the Lean development is the certificate.
+\begin{itemize}
+\item The dossier reports an exhaustive search over connected bipartite graphs generated by
+\texttt{geng}~\cite{nauty} for graphs with a medico vertex that are non-median and
+$K_{2,4}$-free but have neither a convex $K_{2,3}$ nor a convex induced $Q_3^-$: none for
+$n\le15$ vertices (for $n=15$, $1{,}508{,}722$ graphs satisfy the hypotheses). This search was not
+repeated here.
+\item An independent Python checker, written for this verification, enumerated all bipartite
+graphs on $n\le 9$ labelled vertices with a fixed bipartition (this covers every connected
+bipartite graph up to isomorphism, with repetitions; medico graphs are bipartite). It found no
+counterexample (for $n\le4$ no graph satisfies the hypotheses):
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & graphs scanned & connected & hypotheses hold & convex $K_{2,3}$ & only convex $Q_3^-$\\
+\midrule
+5 & 80 & 20 & 1 & 1 & 0\\
+6 & 800 & 271 & 26 & 26 & 0\\
+7 & 5{,}184 & 2{,}007 & 322 & 298 & 24\\
+8 & 102{,}528 & 51{,}204 & 9{,}994 & 8{,}866 & 1{,}128\\
+9 & 1{,}327{,}360 & 745{,}210 & 152{,}935 & 132{,}415 & 20{,}520\\
+\bottomrule
+\end{tabular}
+\end{center}
+The same checker confirmed the examples of Remark~\ref{rem:scope}: $K_{2,3}$ (medico vertices: the
+two vertices of degree $3$), $Q_3^-$ (medico vertices: $t,x_1,x_2,x_3$) and $K_{2,4}$ (medico
+vertices: the two vertices of degree $4$; no convex $K_{2,3}$, no $Q_3^-$).
+
+\section{Status, review and disclosure}\label{sec:status}
+
+\begin{itemize}
+\item \emph{Status.} Draft preprint. No external submission, contact with the authors
+of~\cite{YXHX}, or announcement has been made.
+\item \emph{Review.} Internal reviews of the statement, of L1, L2 and Lemma M, and an independent
+Lean replay are recorded in the dossier. No adversarial model review has been run, and an
+independent human expert review is pending. The main fidelity risk is the formal statement; it
+should be checked against~\cite[Sec.~5]{YXHX}.
+\item \emph{Prior work.} A search on 7 December 2026 (arXiv, Semantic Scholar, GitHub and
+problem-tracking sites) found no prior resolution of Problem~5.2 or competing claim. A search
+cannot establish priority. The proof avoids the CAT(0) cube-complex characterization of median
+graphs~\cite{Chepoi} and the characterizations of median graphs via modularity and
+$K_{2,3}$-freeness used in~\cite{YXHX}; for background on median and modular graphs
+see~\cite{Mulder,BC}.
+\item \emph{AI and tool disclosure.} The proof, the dossier write-up and the Lean formalization
+were produced by an AI agent (Grok Bot, a Cursor agent) in the author's research workspace, with
+\texttt{geng}~\cite{nauty} and small C and Python checkers. The formal check is by the Lean
+kernel~\cite{Lean4} with Mathlib~\cite{Mathlib}. This preprint (exposition of the proof from the
+dossier and the Lean sources) and the verification run of Sections~\ref{sec:lean}
+and~\ref{sec:checks} were prepared by Claude Opus 5.5 (Anthropic) on 9 December 2026.
+Accountability: Derek Blair.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{YXHX}
+M.~Yan, Y.-T. Xie, Z.~Huang and S.-J. Xu,
+\emph{Modularity and hypercube characterizations for $k$-median graphs},
+arXiv:2612.06800v1 [math.CO], 4 December 2026.
+
+\bibitem{HTP}
+M.~Hellmuth and S.~Thekkumpadan Puthiyaveedu,
+\emph{On a generalization of median graphs: $k$-median graphs},
+Ars Math.\ Contemp.\ \textbf{25} (2025), no.~3, Paper No.~P3.06;
+arXiv:2304.06453.
+
+\bibitem{Chepoi}
+V.~Chepoi, \emph{Graphs of some CAT(0) complexes},
+Adv.\ in Appl.\ Math.\ \textbf{24} (2000), 125--179.
+
+\bibitem{Mulder}
+H.~M. Mulder, \emph{The Interval Function of a Graph},
+Mathematical Centre Tracts 132, Mathematisch Centrum, Amsterdam, 1980.
+
+\bibitem{BC}
+H.-J. Bandelt and V.~Chepoi, \emph{Metric graph theory and geometry: a survey},
+in: Surveys on Discrete and Computational Geometry: Twenty Years Later,
+Contemp.\ Math.\ \textbf{453}, Amer.\ Math.\ Soc., Providence, RI, 2008, pp.~49--86.
+
+\bibitem{nauty}
+B.~D. McKay and A.~Piperno, \emph{Practical graph isomorphism, II},
+J.\ Symbolic Comput.\ \textbf{60} (2014), 94--112.
+
+\bibitem{Lean4}
+L.~de Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language},
+in: Automated Deduction -- CADE 28, Lecture Notes in Comput.\ Sci.\ \textbf{12699}, Springer,
+2021, pp.~625--635.
+
+\bibitem{Mathlib}
+The mathlib Community, \emph{The Lean mathematical library},
+in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs
+(CPP 2020), ACM, 2020, pp.~367--381.
+
+\end{thebibliography}
+
+\end{document}
