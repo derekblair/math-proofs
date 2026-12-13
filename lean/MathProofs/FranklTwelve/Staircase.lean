@@ -88,6 +88,24 @@ private theorem lower_missing (hc : Counterexample h F) (hn : (ground F).card = 
     rw [sum_insert hnot]
     exact add_le_add (lb K hk _ (card_le_card sub)) step
 
+/-- The union of the family gives one final base containing every outside point. -/
+theorem staircase (hc : Counterexample h F) (hn : (ground F).card = 12)
+    (S : Finset ℕ) (paid : Finset ℕ → ℤ) (price : ℕ → ℤ)
+    (lb : ∀ K ∈ F.image (· \ S), ∀ i ≤ K.card, price i ≤ paid K) (h0 : 0 ≤ price 0) :
+    ∑ i ∈ range ((ground F \ S).card + 1), price i ≤ ∑ K ∈ F.image (· \ S), paid K := by
+  let R := ground F \ S
+  let bases := F.image (· \ S)
+  have ht : R ∈ bases := mem_image.mpr ⟨_, hc.closed.ground_mem hc.nonempty, rfl⟩
+  have pos : ∀ K ∈ bases, 0 ≤ paid K := fun K hk => h0.trans (lb K hk 0 (Nat.zero_le _))
+  have sub : bases.filter (fun K => ¬ R ⊆ K) ⊆ bases.erase R := by
+    intro K hk
+    exact mem_erase.mpr ⟨fun he => (mem_filter.mp hk).2 (he ▸ subset_rfl), (mem_filter.mp hk).1⟩
+  have hl := lower_missing hc hn S paid price pos lb R subset_rfl
+  rw [sum_range_succ, add_comm]
+  rw [← add_sum_erase bases paid ht]
+  exact add_le_add (lb R ht _ le_rfl) (hl.trans (sum_le_sum_of_subset_of_nonneg sub
+    fun K hk _ => pos K (mem_of_mem_erase hk)))
+
 /-- Compare the staircase credit with the maximum loss from exceptional bases. -/
 theorem budget (hc : Counterexample h F) (hn : (ground F).card = 12)
     (S : Finset ℕ) (gain : Finset ℕ → ℤ) (price : ℕ → ℤ)
@@ -97,23 +115,9 @@ theorem budget (hc : Counterexample h F) (hn : (ground F).card = 12)
     (h0 : 0 ≤ price 0) (hu : ∑ K ∈ F.image (· \ S), gain K ≤ 0) :
     ∑ i ∈ range ((ground F \ S).card + 1), price i ≤
       ((F.image (· \ S)).filter bad).card * cost := by
-  let R := ground F \ S
-  let bases := F.image (· \ S)
   let paid := fun K => gain K + (if bad K then cost else 0)
-  have ht : R ∈ bases := mem_image.mpr ⟨_, hc.closed.ground_mem hc.nonempty, rfl⟩
-  have pos : ∀ K ∈ bases, 0 ≤ paid K := fun K hk => h0.trans (lb K hk 0 (Nat.zero_le _))
-  have sub : bases.filter (fun K => ¬ R ⊆ K) ⊆ bases.erase R := by
-    intro K hk
-    exact mem_erase.mpr ⟨fun he => (mem_filter.mp hk).2 (he ▸ subset_rfl), (mem_filter.mp hk).1⟩
-  have hl := lower_missing hc hn S paid price pos lb R subset_rfl
-  rw [sum_range_succ, add_comm]
-  calc
-    _ ≤ ∑ K ∈ bases, paid K := by
-      rw [← add_sum_erase bases paid ht]
-      exact add_le_add (lb R ht _ le_rfl) (hl.trans (sum_le_sum_of_subset_of_nonneg sub
-        fun K hk _ => pos K (mem_of_mem_erase hk)))
-    _ ≤ _ := by
-      simp only [paid, sum_add_distrib, ← sum_filter, sum_const, nsmul_eq_mul]
-      exact add_le_of_nonpos_left hu
+  refine (staircase hc hn S paid price lb h0).trans ?_
+  simp only [paid, sum_add_distrib, ← sum_filter, sum_const, nsmul_eq_mul]
+  exact add_le_of_nonpos_left hu
 
 end FranklHeightSix.VZ

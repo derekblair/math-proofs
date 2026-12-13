@@ -1,4 +1,4 @@
-import MathProofs.FranklTwelve.Triples
+import MathProofs.FranklTwelve.Deficit
 import MathProofs.FranklHeightSix.Main
 
 /-!
@@ -71,28 +71,11 @@ theorem irreducible_below (hc : Counterexample h F) :
     ⟨mem_powerset.2 (hd.trans (mem_powerset.1 hs)), hdne, fun A ha => hg.members A (hd ha),
       hdcl, hg.height.mono hd, hno⟩))
 
-end VZ
-
-/-- The twelve-point problem on families containing configuration 30, after deletion of ∅.
-The families to exclude are inclusion-minimal, have an even number of members,
-and every coordinate deletion causes a collision. -/
-def TwelveResidual : Prop :=
-  ∀ F : Finset (Finset ℕ), Counterexample 10 F → (ground F).card = 12 →
-    VZ.NestedFourFive F →
-    46 ≤ F.card → (HeightLE F 6 → 58 ≤ F.card) → 2 * (F.card / 2) = F.card →
-    (∀ x ∈ ground F, ¬ Set.InjOn (·.erase x) (F : Set (Finset ℕ))) →
-    (∀ x, (F.filter (fun A => A.card = 3 ∧ x ∈ A)).card ≤ 2) →
-    (∀ D ⊆ F, D.Nonempty → UnionClosed D → D.card < F.card →
-      ∃ x, D.card < 2 * freq D x) → False
-
-theorem franklTwelve_iff_residual : FranklTwelve ↔ TwelveResidual := by
-  constructor
-  · intro vz F hc hn
-    have := hc.thirteen_le_ground vz
-    omega
-  intro residual G hcl hne hle
-  by_contra hno
-  push Not at hno
+/-- Translate a failure of the usual half-frequency statement, including the
+case where the original family contains the empty set. -/
+theorem erase_empty {G : Finset (Finset ℕ)} (hcl : UnionClosed G)
+    (hne : ∃ A ∈ G, A.Nonempty) (hle : (ground G).card ≤ 12)
+    (hno : ∀ x, 2 * freq G x < G.card) : Counterexample 10 (G.erase ∅) := by
   let E := G.erase ∅
   have he : Counterexample E.card E := by
     refine ⟨?_, fun A hA => nonempty_iff_ne_empty.mpr (mem_erase.mp hA).1, ?_,
@@ -116,9 +99,67 @@ theorem franklTwelve_iff_residual : FranklTwelve ↔ TwelveResidual := by
       omega
   have hleE : (ground E).card ≤ 12 :=
     (card_le_card (biUnion_subset_biUnion_of_subset_left id (erase_subset ∅ G))).trans hle
-  have h10 : Counterexample 10 E :=
+  exact
     ⟨he.nonempty, he.members, he.closed,
       fun C hs hch => (he.heightLE_ground C hs hch).trans (by omega), he.noMajority⟩
+
+end VZ
+
+/-- The usual Frankl conclusion holds on at most twelve points whenever there
+is no four-element member contained in a five-element member. -/
+theorem franklTwelve_of_no_nested {G : Finset (Finset ℕ)} (hcl : UnionClosed G)
+    (hne : ∃ A ∈ G, A.Nonempty) (hle : (ground G).card ≤ 12) (hn : ¬VZ.NestedFourFive G) :
+    ∃ x, G.card ≤ 2 * freq G x := by
+  by_contra hno
+  push Not at hno
+  have hc := VZ.erase_empty hcl hne hle hno
+  have hu : (ground (G.erase ∅)).card ≤ 12 :=
+    (card_le_card (biUnion_subset_biUnion_of_subset_left id (erase_subset ∅ G))).trans hle
+  obtain ⟨A, ha, D, hd, h⟩ := VZ.nested hc (le_antisymm hu hc.twelve_le_ground)
+  exact hn ⟨_, mem_of_mem_erase ha, _, mem_of_mem_erase hd, h⟩
+
+/-- An independent sufficient condition in the original half-frequency formulation. -/
+theorem franklTwelve_of_few_small {G : Finset (Finset ℕ)} (hcl : UnionClosed G)
+    (hne : ∃ A ∈ G, A.Nonempty) (hle : (ground G).card ≤ 12)
+    (few : 11 * (G.filter (fun A => A.card = 3)).card +
+      7 * (G.filter (fun A => A.card = 4)).card < 51) : ∃ x, G.card ≤ 2 * freq G x := by
+  by_contra hno
+  push Not at hno
+  have hc := VZ.erase_empty hcl hne hle hno
+  have hu : (ground (G.erase ∅)).card ≤ 12 :=
+    (card_le_card (biUnion_subset_biUnion_of_subset_left id (erase_subset ∅ G))).trans hle
+  have lb := VZ.small_count hc (le_antisymm hu hc.twelve_le_ground)
+  have mono := fun k : ℕ => card_le_card
+    (filter_subset_filter (fun A : Finset ℕ => A.card = k) (erase_subset ∅ G))
+  have := mono 3
+  have := mono 4
+  omega
+
+/-- The twelve-point problem on families containing configuration 30, after deletion of ∅.
+The families to exclude are inclusion-minimal, have an even number of members,
+and every coordinate deletion causes a collision. -/
+def TwelveResidual : Prop :=
+  ∀ F : Finset (Finset ℕ), Counterexample 10 F → (ground F).card = 12 →
+    VZ.NestedFourFive F →
+    51 ≤ 11 * (F.filter (fun A => A.card = 3)).card + 7 * (F.filter (fun A => A.card = 4)).card →
+    46 ≤ F.card → (HeightLE F 6 → 58 ≤ F.card) → 2 * (F.card / 2) = F.card →
+    (∀ x ∈ ground F, ¬ Set.InjOn (·.erase x) (F : Set (Finset ℕ))) →
+    (∀ x, (F.filter (fun A => A.card = 3 ∧ x ∈ A)).card ≤ 2) →
+    (∀ D ⊆ F, D.Nonempty → UnionClosed D → D.card < F.card →
+      ∃ x, D.card < 2 * freq D x) → False
+
+theorem franklTwelve_iff_residual : FranklTwelve ↔ TwelveResidual := by
+  constructor
+  · intro vz F hc hn
+    have := hc.thirteen_le_ground vz
+    omega
+  intro residual G hcl hne hle
+  by_contra hno
+  push Not at hno
+  have h10 := VZ.erase_empty hcl hne hle hno
+  let E := G.erase ∅
+  have hleE : (ground E).card ≤ 12 :=
+    (card_le_card (biUnion_subset_biUnion_of_subset_left id (erase_subset ∅ G))).trans hle
   obtain ⟨F, hs, hc, hmin⟩ := VZ.irreducible_below h10
   have hn : (ground F).card = 12 := by
     have hsub : ground F ⊆ ground E := by
@@ -127,7 +168,8 @@ theorem franklTwelve_iff_residual : FranklTwelve ↔ TwelveResidual := by
       exact mem_ground.mpr ⟨A, hs ha, hx⟩
     exact le_antisymm ((card_le_card hsub).trans hleE) hc.twelve_le_ground
   obtain ⟨hl, hl6⟩ := VZ.lower_bounds hc
-  refine residual F hc hn (VZ.nested hc hn) hl hl6 ?_ (VZ.collision hc hn)
+  refine residual F hc hn (VZ.nested hc hn) (VZ.small_count hc hn) hl hl6 ?_
+    (VZ.collision hc hn)
     (hc.card_triples_le_two vaughanThree) hmin
   obtain ⟨A, ha, hm⟩ := exists_min_image F card hc.nonempty
   have hcard := card_erase_of_mem ha

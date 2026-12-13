@@ -64,21 +64,25 @@ structure Cube (F : Finset (Finset ℕ)) (k : ℕ) (B : Finset ℕ) : Prop where
 def mask (k d : ℕ) (extra : List ℕ) : ℕ :=
   forbMask (extra ++ r.order.filter fun x => Nat.blt (k + r.size x) d)
 
-def checkAt (k d tp tn : ℕ) (extra forced : List ℕ) : Bool :=
+def checkFor (wt : ℕ → ℕ) (k d tp tn : ℕ) (extra forced : List ℕ) : Bool :=
   let ban := r.mask k d extra
-  let neg := shNeg (r.value k) r.total
-  checkSSN r.gens (shPos (r.value k) r.total) neg ((2 ^ r.m - 1) :: forced)
+  let neg := shNeg wt r.total
+  checkSSN r.gens (shPos wt r.total) neg ((2 ^ r.m - 1) :: forced)
     ban tp tn (mkNegF neg ban r.order)
+
+def checkAt (k d tp tn : ℕ) (extra forced : List ℕ) : Bool :=
+  r.checkFor (r.value k) k d tp tn extra forced
 
 def check (k d : ℕ) (extra : List ℕ := []) (forced : List ℕ := []) : Bool :=
   r.checkAt k d (r.target k) 0 extra forced
 
 variable {r} {k d : ℕ} {B : Finset ℕ}
 
-theorem Cube.lowerAt {tp tn : ℕ} (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A.card)
-    {extra forced : List ℕ} (test : r.checkAt k d tp tn extra forced = true)
+theorem Cube.lowerFor {wt : ℕ → ℕ} {tp tn : ℕ}
+    (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A.card)
+    {extra forced : List ℕ} (test : r.checkFor wt k d tp tn extra forced = true)
     (ban : ∀ x ∈ extra, x ∉ B) (req : ∀ x ∈ forced, x ∈ B) :
-    (tp : ℤ) - tn ≤ r.share k B := by
+    (tp : ℤ) - tn ≤ ∑ x ∈ B, ((wt x : ℤ) - (r.total : ℤ)) := by
   obtain ⟨f, -, hf, -⟩ := c.realization
   have hn : ∀ x ∈ B, (r.mask k d extra).testBit x = false := by
     intro x hx
@@ -95,10 +99,16 @@ theorem Cube.lowerAt {tp tn : ℕ} (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A 
     rcases List.mem_cons.mp hx with rfl | h
     · exact c.top
     · exact req _ h
-  exact sum_wt_sub_ge_of_checkSSN (m := r.m) (wt := r.value k) (thr := r.total)
+  exact sum_wt_sub_ge_of_checkSSN (m := r.m) (wt := wt) (thr := r.total)
     (init := (2 ^ r.m - 1) :: forced) (forbid := r.mask k d extra)
     (tp := tp) (tn := tn) v.closed v.order test c.bound ⟨_, c.top⟩ c.unions
     c.stable hi hn
+
+theorem Cube.lowerAt {tp tn : ℕ} (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A.card)
+    {extra forced : List ℕ} (test : r.checkAt k d tp tn extra forced = true)
+    (ban : ∀ x ∈ extra, x ∉ B) (req : ∀ x ∈ forced, x ∈ B) :
+    (tp : ℤ) - tn ≤ r.share k B := by
+  exact c.lowerFor (wt := r.value k) v hd test ban req
 
 theorem Cube.lower (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A.card)
     {extra forced : List ℕ} (test : r.check k d extra forced = true)
@@ -237,6 +247,35 @@ private theorem incidences (hc : Counterexample h F) (S : Finset ℕ) :
       omega
     _ = _ := by rw [sum_const, nsmul_eq_mul, mul_comm]
 
+/-- Sum any function of the outside and inside cardinalities by first
+partitioning the family according to the outside trace. -/
+theorem sum_codes (v : r.Valid) {e : Fin r.m → ℕ} (he : Function.Injective e)
+    (F : Finset (Finset ℕ)) (g : ℕ → ℕ → ℤ) :
+    ∑ A ∈ F, g (A \ univ.image e).card (A ∩ univ.image e).card =
+      ∑ K ∈ F.image (· \ univ.image e), ∑ x ∈ r.codes e F K, g K.card (r.size x) := by
+  let S := univ.image e
+  let bases := F.image (· \ S)
+  rw [← sum_fiberwise_of_maps_to (g := (· \ S)) (t := bases) fun A hA =>
+    mem_image_of_mem _ hA]
+  refine sum_congr rfl fun K _ => ?_
+  have hI : Set.InjOn (· ∩ S) ((F.filter fun A => A \ S = K) : Set (Finset ℕ)) := by
+    intro A hA D hD had
+    have hout := (mem_filter.1 hA).2.trans (mem_filter.1 hD).2.symm
+    ext x
+    have h1 := Finset.ext_iff.mp had x
+    have h2 := Finset.ext_iff.mp hout x
+    simp only [mem_inter, mem_sdiff] at h1 h2
+    tauto
+  have hJ : Set.InjOn (fun X => encFin (pullFin e X)) (slice F S K : Set (Finset ℕ)) :=
+    fun _ hx _ hy hxy => pullFin_injOn (mem_powerset.1 (slice_subset_powerset _ _ _ hx))
+      (mem_powerset.1 (slice_subset_powerset _ _ _ hy)) (encFin_inj hxy)
+  unfold codes
+  rw [sum_image hJ]
+  unfold slice
+  rw [sum_image hI]
+  refine sum_congr rfl fun A hA => ?_
+  rw [size_code v he (inter_subset_right (s₁ := A) (s₂ := S)), (mem_filter.mp hA).2]
+
 theorem sum_nonpos (v : r.Valid) (hc : Counterexample h F) (h12 : (ground F).card = 12)
     {e : Fin r.m → ℕ} (he : Function.Injective e) (hS : univ.image e ∈ F) :
     ∑ K ∈ F.image (· \ univ.image e), r.share K.card (r.codes e F K) ≤ 0 := by
@@ -265,30 +304,13 @@ theorem sum_nonpos (v : r.Valid) (hc : Counterexample h F) (h12 : (ground F).car
     simp only [gain, sum_sub_distrib, ← mul_sum, sum_add_distrib, sum_const, nsmul_eq_mul,
       total, Nat.cast_add, Nat.cast_mul, hout']
     linarith
-  let bases := F.image (· \ S)
-  have hsum : ∑ A ∈ F, gain A = ∑ K ∈ bases, r.share K.card (r.codes e F K) := by
-    rw [← sum_fiberwise_of_maps_to (g := (· \ S)) (t := bases) fun A hA =>
-      mem_image_of_mem _ hA]
-    refine sum_congr rfl fun K _ => ?_
-    have hI : Set.InjOn (· ∩ S) ((F.filter fun A => A \ S = K) : Set (Finset ℕ)) := by
-      intro A hA D hD had
-      have hout := (mem_filter.1 hA).2.trans (mem_filter.1 hD).2.symm
-      ext x
-      have h1 := Finset.ext_iff.mp had x
-      have h2 := Finset.ext_iff.mp hout x
-      simp only [mem_inter, mem_sdiff] at h1 h2
-      tauto
-    have hJ : Set.InjOn (fun X => encFin (pullFin e X)) (slice F S K : Set (Finset ℕ)) :=
-      fun _ hx _ hy hxy => pullFin_injOn (mem_powerset.1 (slice_subset_powerset _ _ _ hx))
-        (mem_powerset.1 (slice_subset_powerset _ _ _ hy)) (encFin_inj hxy)
-    unfold share codes
-    rw [sum_image hJ]
-    unfold slice
-    rw [sum_image hI]
-    refine sum_congr rfl fun A hA => ?_
-    simp only [gain, value, size_code v he (inter_subset_right (s₁ := A) (s₂ := S)),
-      (mem_filter.mp hA).2, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_add, S]
-  exact hsum ▸ hnonpos
+  let g := fun k i : ℕ =>
+    2 * ((r.inside : ℤ) * i + (r.outside : ℤ) * k) - r.total
+  have hsum := sum_codes v he F g
+  unfold share
+  simp only [value, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_add]
+  rw [← hsum]
+  exact hnonpos
 
 theorem exclude (v : r.Valid) (hc : Counterexample h F) (h12 : (ground F).card = 12)
     {e : Fin r.m → ℕ} (he : Function.Injective e) (hS : univ.image e ∈ F)
