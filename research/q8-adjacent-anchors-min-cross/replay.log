@@ -1,0 +1,10 @@
+nodes 7890 minimal-candidate 485
+0 36 3 [(0, 1, 2), (0, 3, 4), (0, 5, 6)]
+1 32 6 [(0, 3, 4), (0, 3, 5), (0, 3, 6), (0, 4, 5), (0, 4, 6), (0, 5, 6)]
+2 20 1 [(0, 5, 6)]
+3 0 0 []
+k1 feasible support equations 0 []
+k2 complete overlap supports 444
+k2 with parity 0 Counter()
+independent candidate counts [(1, 1), (4, 20), (5, 20), (6, 444)]
+independent same full solution supports through weight7 970

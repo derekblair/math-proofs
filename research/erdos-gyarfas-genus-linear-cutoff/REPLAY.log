@@ -1,0 +1,4 @@
+short disk 4 interior bound 2
+short disk 6 interior bound 4
+short disk 8 interior bound 9
+maximum genus-two cap order 1008 ; no graph enumeration

@@ -1,0 +1,12 @@
+0 {'iso': 1, 'typed': 1, 'bags': 6, 'shortBase': 0, 'route': 3558, 'ordinary': 101325, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+1 {'iso': 1, 'typed': 1, 'bags': 3, 'shortBase': 0, 'route': 777, 'ordinary': 12312, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+2 {'iso': 1, 'typed': 1, 'bags': 3, 'shortBase': 0, 'route': 1767, 'ordinary': 279216, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+3 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 631, 'ordinary': 301239, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+4 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 631, 'ordinary': 54864, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+5 {'iso': 1, 'typed': 1, 'bags': 3, 'shortBase': 0, 'route': 93, 'ordinary': 1776, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+6 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 31, 'ordinary': 3672, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+7 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 1, 'ordinary': 142, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+8 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 34, 'ordinary': 228, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+9 {'iso': 1, 'typed': 1, 'bags': 0, 'shortBase': 0, 'route': 0, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+weakened ordinary witness has exact C16 [0, 3, 20, 6, 1, 7, 22, 10, 2, 9, 25, 14, 30, 17, 35, 5]
+all ten pure (3,20,2,0) point signatures close before deficient matching

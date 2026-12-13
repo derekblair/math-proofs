@@ -1,0 +1,3 @@
+complete visible stats {'total': 1, 'E41': 1, 'baseMasks': 256, 'chordMasks': 256, 'degreeChecks': 7883, 'survivors': 3024, 'sat': 256, 'recursion': 520093} all-visible digest 712395f906710b874f525850d51ede986ec58685872f7c35016536a5ad22ae01 full-field digest 9df461feced9e32440236fbf4c960e644a8ddc016f307ff413ad2d85d8e365f4
+608 generated model aggregate SHA256 d72b1ac7a483339fa4a275855b42b9f1433f21fe2d16a0e139962be227371ef4
+terminal count 608 total exact visits 731479 largest model visits 118756 input/output checks pass

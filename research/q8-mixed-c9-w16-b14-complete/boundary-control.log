@@ -1,0 +1,2 @@
+parallel cap 7 unique profile (4, 3, 2) odd>=5 cap 4
+boundary cap 14 degree-five forced in boundary=14 odd>=5 profiles 15
