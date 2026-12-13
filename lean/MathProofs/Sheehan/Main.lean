@@ -5,6 +5,7 @@ import MathProofs.Sheehan.SixCut
 import MathProofs.Sheehan.FourCutSwitching
 import MathProofs.Sheehan.EightCutRectangles
 import MathProofs.Sheehan.EightCutParity
+import MathProofs.Sheehan.EightCutCert.Unsat
 import MathProofs.Sheehan.WeakDomination
 
 /-!
@@ -31,11 +32,17 @@ Bundles the Lean 4 formalization of the major theorems in pull request #149
    `opposite_sign_pair_second_hamilton`, `double_switch_interlacing_second_hamilton`,
    `same_pair_order_correlation_second_hamilton`, `complete_six_pairs_second_hamilton`,
    `disjoint_pool_switch_iff`, and `oddShore_realization_second_hamilton`.
-5. **Unconditional Eight-Cut Graph-to-Parity Reduction & Conditional Support Bridge**
-   (`EightCutParity.lean`): `eightCut_split_parity_pair`, `eightCut_split_parity_sum_s`,
+5. **Unconditional Eight-Cut Support & Complement-Support Theorem**
+   (`EightCutParity.lean`, `EightCutCert/RupKernel.lean`, `EightCutCert/Tables.lean`,
+   `EightCutCert/ModelReduction.lean`, `EightCutCert/Orbit00.lean`..`Orbit12.lean`,
+   `EightCutCert/Unsat.lean`): `eightCut_split_parity_pair`, `eightCut_split_parity_sum_s`,
    `eightCut_twoCrossing_splice`, `eightCut_fourCrossing_splice`,
-   `eightCut_complement_implies_other_side`, `eightCut_to_parity_model`, and
-   `eightCut_support_second_hamilton_of_unsat` (conditional on `IsEmpty EightCutParityModel`).
+   `eightCut_complement_implies_other_side`, `eightCut_to_parity_model`,
+   `eightCutParityModel_isEmpty` (pure-kernel 13-orbit RUP refutation discharging
+   `IsEmpty EightCutParityModel`), and the unconditional
+   `eightCut_support_second_hamilton` / `eightCut_support_headline`
+   (preserving `eightCut_support_second_hamilton_of_unsat` and
+   `eightCut_parity_reduction_headline`).
 6. **Unconditional Exponential Weak-Domination Obstruction Family** (`WeakDomination.lean`):
    `port_packing_no_weak_dom`, `weakObsGraph_isFourRegular`, `obsCycleEdges_isHamilton`,
    `obsCycleEdges_injective`, `obsCycleEdges_no_weak_dom`, and
@@ -167,6 +174,30 @@ theorem eightCut_parity_reduction_headline {V : Type*} [Fintype V] [DecidableEq 
    fun hunsat =>
      eightCut_support_second_hamilton_of_unsat hunsat G hreg R B_X B_Y X hR hBX hBY
        hdisjX hdisjY eCut hnoPM⟩
+
+/-- **Unconditional Eight-Cut Support & Complement-Support Headline**:
+for every finite simple 4-regular graph with a Hamilton cycle `R` whose complementary
+2-factor consists of two cycles `B_X` on `X` and `B_Y` on `Xᶜ` joined by 8 cut edges such
+that at least one side's singleton support graph or its complement lacks a perfect matching,
+`G` unconditionally admits a second Hamilton cycle `H ≠ R` crossing the 8-cut in 2, 4, or 8
+edges. Discharges `IsEmpty EightCutParityModel` internally via the pure-kernel 13-orbit RUP
+refutation (`EightCutParity.eightCutParityModel_isEmpty`). -/
+theorem eightCut_support_headline {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) (hreg : IsFourRegularSimple G)
+    (R B_X B_Y : Finset (Sym2 V)) (X : Finset V)
+    (hR : IsHamiltonCycleEdges G R)
+    (hBX : IsCycleOn G X B_X) (hBY : IsCycleOn G Xᶜ B_Y)
+    (hdisjX : Disjoint R B_X) (hdisjY : Disjoint R B_Y)
+    (eCut : Fin 8 ≃ {e : Sym2 V // e ∈ cutEdges G X})
+    (hnoPM :
+      ¬ HasPerfMatch8 (sideSingletonSupportGraph G X hBX.1 eCut) ∨
+      ¬ HasPerfMatch8 (otherSideSingletonSupportGraph G X hBY.1 eCut) ∨
+      ¬ HasPerfMatch8 (allPairs8 \ sideSingletonSupportGraph G X hBX.1 eCut) ∨
+      ¬ HasPerfMatch8 (allPairs8 \ otherSideSingletonSupportGraph G X hBY.1 eCut)) :
+    ∃ H : Finset (Sym2 V), IsHamiltonCycleEdges G H ∧ H ≠ R ∧
+      ((H ∩ cutEdges G X).card = 2 ∨ (H ∩ cutEdges G X).card = 4 ∨
+        H ∩ cutEdges G X = cutEdges G X) :=
+  eightCut_support_second_hamilton G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY eCut hnoPM
 
 /-- **Unconditional Exponential Weak-Domination Obstruction Headline**:
 for every `k ≥ 1`, there exists a simple 4-regular graph of order `40 * k` possessing at
