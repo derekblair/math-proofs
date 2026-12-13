@@ -627,9 +627,574 @@ void emitTerm(string& o, int id) {
   }
 }
 
+// ---------------------------------------------------------------- universal hub-free fast solver
+// Dispatched only for `U-*` chart families; all legacy chart commands above are unchanged.
+static vector<int> uOpenV;
+
+static bool baseCycleU(const State& s, vector<int>& cyc) {
+  for (int a = 0; a < N; a++)
+    for (int b = a + 1; b < N; b++)
+      if (s.P[a] & bit(b)) {
+        State tmp = s; tmp.P[a] ^= bit(b); tmp.P[b] ^= bit(a);
+        if (cycleWith(tmp, a, b, cyc)) return true;
+      }
+  return false;
+}
+
+static int immediateFailLeafU(const State& s, U ignoreMask) {
+  U b2[64];
+  for (int i = 0; i < N; i++) b2[i] = ball2(s, i);
+  for (int i = 0; i < N; i++)
+    for (int j = i + 1; j < N; j++)
+      if ((b2[i] & b2[j]) == 0) return mk(FAR, i, j);
+  for (int u : uOpenV) {
+    if ((s.S & bit(u)) || (ignoreMask & bit(u))) continue;
+    int need = delta[u] - pc(s.P[u]);
+    U c = poss(s, u) & ~s.P[u];
+    if (pc(c) < need) return degLeaf(s, u);
+  }
+  return -1;
+}
+
+static int mkDeadYesU(const State& s, int u, int v, U ignoreMask) {
+  vector<int> cyc;
+  if (cycleWith(s, u, v, cyc)) return mkl(cyc.size() == 4 ? CYC4 : CYC8, 0, cyc);
+  State ty = s; addE(ty, u, v);
+  vector<int> sv;
+  for (int w : {u, v})
+    if (!(ignoreMask & bit(w)) && pc(ty.P[w]) == delta[w] && !(ty.S & bit(w))) {
+      ty.S |= bit(w); sv.push_back(w);
+    }
+  int leaf = immediateFailLeafU(ty, ignoreMask);
+  if (leaf < 0) { fprintf(stderr, "mkDeadYesU failed for (%d,%d)\n", u, v); exit(1); }
+  for (int k = (int)sv.size() - 1; k >= 0; k--) {
+    int w = sv[k]; vector<int> nb; for (U z = ty.P[w]; z;) nb.push_back(take(z));
+    leaf = mkl(SAT, w, nb, leaf);
+  }
+  return leaf;
+}
+
+static int solveFastU(State s, U ignoreMask);
+
+static int forceEdgeFastU(const State& s, int u, int v, int noLeaf, U ignoreMask) {
+  if ((s.A[u] & bit(v)) || (s.P[u] & bit(v)) || u == v) { fprintf(stderr, "bad split %d %d\n", u, v); exit(1); }
+  vector<int> cyc; int y;
+  State t = s; addE(t, u, v);
+  if (cycleWith(s, u, v, cyc)) y = mkl(cyc.size() == 4 ? CYC4 : CYC8, 0, cyc);
+  else {
+    vector<int> sv;
+    for (int w : {u, v})
+      if (!(ignoreMask & bit(w)) && pc(t.P[w]) == delta[w] && !(t.S & bit(w))) {
+        t.S |= bit(w); sv.push_back(w);
+      }
+    y = solveFastU(t, ignoreMask);
+    for (int k = (int)sv.size() - 1; k >= 0; k--) {
+      int w = sv[k]; vector<int> nb; for (U z = t.P[w]; z;) nb.push_back(take(z));
+      y = mkl(SAT, w, nb, y);
+    }
+  }
+  return mk(SPLIT, u, v, y, noLeaf);
+}
+
+static int wrapDeadU(const State& s, const vector<pair<int, int>>& deadPr, U ignoreMask,
+                     function<int(const State&)> cont) {
+  vector<tuple<State, int, int>> steps;
+  State cur = s;
+  for (auto [u, v] : deadPr) {
+    if ((cur.P[u] & bit(v)) || (cur.A[u] & bit(v)) || (cur.S & bit(u)) || (cur.S & bit(v))) continue;
+    steps.push_back({cur, u, v});
+    addA(cur, u, v);
+  }
+  int tail = cont(cur);
+  for (int k = (int)steps.size() - 1; k >= 0; k--) {
+    auto& [st, u, v] = steps[k];
+    int y = mkDeadYesU(st, u, v, ignoreMask);
+    tail = mk(SPLIT, u, v, y, tail);
+  }
+  return tail;
+}
+
+static int solveFastU(State s, U ignoreMask) {
+  {
+    U b2[64];
+    for (int i = 0; i < N; i++) b2[i] = ball2(s, i);
+    for (int i = 0; i < N; i++)
+      for (int j = i + 1; j < N; j++)
+        if ((b2[i] & b2[j]) == 0) return mk(FAR, i, j);
+  }
+  U dead[64] = {};
+  for (size_t a = 0; a < uOpenV.size(); a++) {
+    int u = uOpenV[a];
+    if (s.S & bit(u)) continue;
+    U cand = poss(s, u) & ~s.P[u];
+    for (U z = cand; z;) {
+      int v = take(z);
+      if (v <= u) continue;
+      vector<int> cyc;
+      if (cycleWith(s, u, v, cyc)) {
+        dead[u] |= bit(v); dead[v] |= bit(u);
+      } else {
+        State ty = s; addE(ty, u, v);
+        bool satAny = false;
+        for (int w : {u, v})
+          if (!(ignoreMask & bit(w)) && pc(ty.P[w]) == delta[w] && !(ty.S & bit(w))) {
+            ty.S |= bit(w); satAny = true;
+          }
+        if (satAny && immediateFailLeafU(ty, ignoreMask) >= 0) {
+          dead[u] |= bit(v); dead[v] |= bit(u);
+        }
+      }
+    }
+  }
+  int bestU = -1; size_t bestK = 1000;
+  for (int u : uOpenV) {
+    if ((s.S & bit(u)) || (ignoreMask & bit(u))) continue;
+    int need = delta[u] - pc(s.P[u]);
+    if (need <= 0) { fprintf(stderr, "unsaturated full vertex %d\n", u); exit(1); }
+    U c = poss(s, u) & ~s.P[u];
+    U d = c & dead[u];
+    U live = c & ~d;
+    int kl = pc(live);
+    if (kl < need) {
+      vector<pair<int, int>> dpr; for (U z = d; z;) dpr.push_back({u, take(z)});
+      return wrapDeadU(s, dpr, ignoreMask, [&](const State& st) { return degLeaf(st, u); });
+    }
+    if (kl == need) {
+      vector<pair<int, int>> dpr; for (U z = d; z;) dpr.push_back({u, take(z)});
+      int v = __builtin_ctzll(live);
+      return wrapDeadU(s, dpr, ignoreMask, [&](const State& st) {
+        State tn = st; addA(tn, u, v);
+        return forceEdgeFastU(st, u, v, degLeaf(tn, u), ignoreMask);
+      });
+    }
+    if ((size_t)kl < bestK) { bestK = kl; bestU = u; }
+  }
+  int bestC = -1; vector<pair<int, int>> bestLive, bestDeadPr;
+  for (size_t ci = 0; ci < clauses.size(); ci++) {
+    const Clause& C = clauses[ci];
+    bool sat = false;
+    vector<pair<int, int>> live, deadPr;
+    for (auto [i, j] : C.pr) {
+      if (s.P[i] & bit(j)) { sat = true; break; }
+      if ((poss(s, i) & ~s.P[i]) & bit(j)) {
+        if (dead[i] & bit(j)) deadPr.push_back({i, j});
+        else live.push_back({i, j});
+      }
+    }
+    if (sat) continue;
+    if (live.empty()) {
+      return wrapDeadU(s, deadPr, ignoreMask, [&](const State& st) {
+        if (!farOK(st, C.u, C.v)) { fprintf(stderr, "far leaf fail\n"); exit(1); }
+        return mk(FAR, C.u, C.v);
+      });
+    }
+    if (live.size() == 1) {
+      auto [i, j] = live[0];
+      return wrapDeadU(s, deadPr, ignoreMask, [&](const State& st) {
+        State tn = st; addA(tn, i, j);
+        if (!farOK(tn, C.u, C.v)) { fprintf(stderr, "unit far fail\n"); exit(1); }
+        return forceEdgeFastU(st, i, j, mk(FAR, C.u, C.v), ignoreMask);
+      });
+    }
+    if (live.size() < bestK) {
+      bestK = live.size(); bestC = ci; bestLive = live; bestDeadPr = deadPr; bestU = -1;
+    }
+  }
+  if (bestU < 0 && bestC < 0) { openLeaf = true; return mk(FAR, 0, 0); }
+
+  bool byVertex = bestU >= 0;
+  vector<pair<int, int>> cands, deadPr;
+  int fu = 0, fv = 0;
+  if (byVertex) {
+    U c = poss(s, bestU) & ~s.P[bestU];
+    for (U z = c & dead[bestU]; z;) deadPr.push_back({bestU, take(z)});
+    for (U z = c & ~dead[bestU]; z;) cands.push_back({bestU, take(z)});
+    fu = bestU;
+  } else {
+    cands = bestLive; deadPr = bestDeadPr;
+    fu = clauses[bestC].u; fv = clauses[bestC].v;
+  }
+  return wrapDeadU(s, deadPr, ignoreMask, [&](const State& st0) {
+    vector<State> states; State cur = st0;
+    for (auto [i, j] : cands) { states.push_back(cur); addA(cur, i, j); }
+    int tail;
+    if (byVertex) tail = degLeaf(cur, fu);
+    else { if (!farOK(cur, fu, fv)) { fprintf(stderr, "final far fail\n"); exit(1); } tail = mk(FAR, fu, fv); }
+    for (int k = (int)cands.size() - 1; k >= 0; k--)
+      tail = forceEdgeFastU(states[k], cands[k].first, cands[k].second, tail, ignoreMask);
+    return tail;
+  });
+}
+
+// Solve a chart on N vertices with initial state `init N E (List.range nClosed) initA initB`,
+// degree targets `baseEx` (usually empty = all cubic), ignoring vertices in `ignoreMask`.
+// Returns root id in `pool`, populates `pieces`, verifies exact replay and `mentions = false`.
+static int solveUniversalChart(int nVerts, const vector<pair<int, int>>& E, int nClosed,
+                               int initA, int initB, const vector<pair<int, int>>& baseEx,
+                               U ignoreMask, int& totalNodesOut) {
+  N = nVerts; FULL = (N == 64) ? ~0ULL : bit(N) - 1;
+  State S0{};
+  for (auto [a, b] : E) addE(S0, a, b);
+  for (int i = 0; i < nClosed; i++) S0.S |= bit(i);
+  addA(S0, initA, initB);
+  uOpenV.clear(); for (int i = nClosed; i < N; i++) uOpenV.push_back(i);
+  for (int i = 0; i < N; i++) delta[i] = 3;
+  for (auto [u, dg] : baseEx) delta[u] = dg;
+
+  pool.clear(); pieces.clear(); holeStates.clear();
+  int rt = -1;
+  vector<int> bc;
+  if (baseCycleU(S0, bc)) {
+    rt = mkl(bc.size() == 4 ? CYC4 : CYC8, 0, bc);
+  } else {
+    int d[64][64];
+    for (int s = 0; s < N; s++) {
+      fill(d[s], d[s] + N, 99); d[s][s] = 0;
+      queue<int> q; q.push(s);
+      while (!q.empty()) {
+        int x = q.front(); q.pop();
+        for (U z = S0.P[x]; z;) { int y = take(z); if (d[s][y] == 99) { d[s][y] = d[s][x] + 1; q.push(y); } }
+      }
+    }
+    vector<pair<pair<int, int>, vector<int>>> unsafe;
+    for (size_t a = 0; a < uOpenV.size(); a++)
+      for (size_t b = a + 1; b < uOpenV.size(); b++) {
+        vector<int> cyc;
+        if (cycleWith(S0, uOpenV[a], uOpenV[b], cyc)) unsafe.push_back({{uOpenV[a], uOpenV[b]}, cyc});
+      }
+    State S1 = S0;
+    for (auto& e : unsafe) addA(S1, e.first.first, e.first.second);
+    clauses.clear();
+    for (int a = 0; a < N; a++) for (int b = a + 1; b < N; b++) if (d[a][b] > 4) {
+      int da = 99, db = 99;
+      for (int r : uOpenV) { da = min(da, d[a][r]); db = min(db, d[b][r]); }
+      if (da + db < 3) continue;
+      Clause cl{a, b, {}};
+      for (size_t x = 0; x < uOpenV.size(); x++) for (size_t y = x + 1; y < uOpenV.size(); y++) {
+        int i = uOpenV[x], j = uOpenV[y];
+        if (!(S1.A[i] & bit(j)) && (d[a][i] + d[b][j] <= 3 || d[a][j] + d[b][i] <= 3)) cl.pr.push_back({i, j});
+      }
+      clauses.push_back(cl);
+    }
+    openLeaf = false;
+    rt = solveFastU(S1, ignoreMask);
+    if (openLeaf) { fprintf(stderr, "OPEN leaf in universal solver!\n"); exit(1); }
+    for (int k = (int)unsafe.size() - 1; k >= 0; k--) {
+      int y = mkl(unsafe[k].second.size() == 4 ? CYC4 : CYC8, 0, unsafe[k].second);
+      rt = mk(SPLIT, unsafe[k].first.first, unsafe[k].first.second, y, rt);
+    }
+  }
+  totalNodesOut = nodeCount(rt);
+  if (!replay(rt, S0)) { fprintf(stderr, "universal replay failed\n"); exit(1); }
+  for (int i = 0; i < N; i++) if ((ignoreMask & bit(i)) && mentionsHub(rt, i)) {
+    fprintf(stderr, "universal cert mentions ignored vertex %d\n", i); exit(1);
+  }
+  cut(rt, S0);
+  for (auto& p : pieces) holeStates.push_back(p.second);
+  for (size_t k = 0; k < pieces.size(); k++) {
+    if (!replay(pieces[k].first, pieces[k].second)) { fprintf(stderr, "piece %zu replay failed\n", k); exit(1); }
+    for (int i = 0; i < N; i++) if ((ignoreMask & bit(i)) && mentionsHub(pieces[k].first, i)) {
+      fprintf(stderr, "piece %zu mentions ignored vertex %d\n", k, i); exit(1);
+    }
+  }
+  if (!replay(rt, S0)) { fprintf(stderr, "post-cut root replay failed\n"); exit(1); }
+  return rt;
+}
+
+static string listLit(const vector<int>& xs) {
+  string s = "[";
+  for (size_t k = 0; k < xs.size(); k++) { if (k) s += ", "; s += to_string(xs[k]); }
+  return s + "]";
+}
+
+static void emitUniversalBlock(string& out, const string& tag, int nVerts,
+                               const string& initExpr, const string& hubSetExpr,
+                               int rt, bool singleHubTarget, int singleP) {
+  int np = (int)pieces.size();
+  auto rList = [&](int k) {
+    string t = "[";
+    for (int j = 0; j < k; j++) { if (j) t += ", "; t += stateLit(pieces[j].second); }
+    return t + "]";
+  };
+  for (int k = 0; k < np; k++) {
+    string pcStr; emitTerm(pcStr, pieces[k].first);
+    string st = stateLit(pieces[k].second);
+    out += "noncomputable def " + tag + "_c" + to_string(k) + " : Cert :=\n  " + pcStr + "\n\n";
+    out += "theorem " + tag + "_chk" + to_string(k) + " : check " + to_string(nVerts) + " " + rList(k) +
+           " [] " + tag + "_c" + to_string(k) + " " + st + ".1 " + st + ".2.1 " + st + ".2.2 = true := by decide +kernel\n";
+    if (singleHubTarget) {
+      out += "theorem " + tag + "_nm" + to_string(k) + " : mentions " + tag + "_c" + to_string(k) +
+             " " + to_string(singleP) + " = false := by decide +kernel\n\n";
+    } else {
+      out += "theorem " + tag + "_nm" + to_string(k) + " : ((" + hubSetExpr + ").all fun p => !mentions " +
+             tag + "_c" + to_string(k) + " p) = true := by decide +kernel\n\n";
+    }
+  }
+  string rtStr; emitTerm(rtStr, rt);
+  out += "noncomputable def " + tag + "_c : Cert :=\n  " + rtStr + "\n\n";
+  out += "theorem " + tag + "_chk : check " + to_string(nVerts) + " " + rList(np) + " [] " + tag +
+         "_c " + initExpr + ".1 " + initExpr + ".2.1 " + initExpr + ".2.2 = true := by decide +kernel\n";
+  if (singleHubTarget) {
+    out += "theorem " + tag + "_nm : mentions " + tag + "_c " + to_string(singleP) + " = false := by decide +kernel\n\n";
+    out += "theorem " + tag + " (D : ℕ) : Refuted " + to_string(nVerts) + " [(" + to_string(singleP) +
+           ", D)] " + initExpr + " := by\n";
+  } else {
+    out += "theorem " + tag + "_nm : ((" + hubSetExpr + ").all fun p => !mentions " + tag +
+           "_c p) = true := by decide +kernel\n\n";
+    out += "theorem " + tag + " (p D : ℕ) (hp : p ∈ " + hubSetExpr + ") : Refuted " + to_string(nVerts) +
+           " [(p, D)] " + initExpr + " := by\n";
+  }
+  for (int k = 0; k < np; k++) {
+    string hr = "refuted_nil";
+    for (int j = k - 1; j >= 0; j--) hr = "(refuted_cons hp" + to_string(j) + " " + hr + ")";
+    string hm = singleHubTarget ? (tag + "_nm" + to_string(k))
+                                : ("(by simpa using List.all_eq_true.mp " + tag + "_nm" + to_string(k) + " p hp)");
+    out += "  have hp" + to_string(k) + " : Refuted " + to_string(nVerts) + " [(" +
+           (singleHubTarget ? to_string(singleP) : "p") + ", D)] " + stateLit(pieces[k].second) + " :=\n";
+    out += "    check_sound (R := " + rList(k) + ") " + hr + " " + tag + "_c" + to_string(k) +
+           " _ _ _ (check_one_of_nil _ _ _ " + hm + " " + tag + "_chk" + to_string(k) + ")\n";
+  }
+  string hr = "refuted_nil";
+  for (int j = np - 1; j >= 0; j--) hr = "(refuted_cons hp" + to_string(j) + " " + hr + ")";
+  string hm = singleHubTarget ? (tag + "_nm")
+                              : ("(by simpa using List.all_eq_true.mp " + tag + "_nm p hp)");
+  out += "  exact check_sound (R := " + rList(np) + ") " + hr + " " + tag + "_c _ _ _ (check_one_of_nil _ _ _ " +
+         hm + " " + tag + "_chk)\n\n";
+}
+
+static void runUS41Hex(const string& outdir) {
+  auto buildHexE = [&](int u, int v) {
+    vector<pair<int, int>> E;
+    auto add = [&](int a, int b) { E.push_back({a, b}); };
+    for (int i = 1; i <= 3; i++) add(0, i);
+    for (int i = 4; i <= 9; i++) add(1 + (i - 4) / 2, i);
+    add(4,10); add(6,10); add(4,11); add(5,12); add(5,13); add(6,14);
+    add(7,15); add(7,16); add(8,17); add(8,18); add(9,19); add(9,20);
+    int fresh = 21, fold = -1;
+    for (int l = 10; l <= 20; l++) {
+      int ns = (l == 10) ? 1 : 2;
+      for (int k = 0; k < ns; k++) {
+        if (l == v && k == 0) add(l, fold);
+        else { if (l == u && k == 0) fold = fresh; add(l, fresh++); }
+      }
+    }
+    assert(fresh == 41);
+    return E;
+  };
+  auto writeFile = [&](const string& fname, const string& body) {
+    FILE* f = fopen(fname.c_str(), "w");
+    if (!f) { perror(fname.c_str()); exit(1); }
+    fputs(body.c_str(), f);
+    fclose(f);
+  };
+  // 1. Certs11_12.lean
+  {
+    auto E = buildHexE(11, 12);
+    vector<int> bulk; U bulkMask = 0;
+    for (int p = 21; p < 41; p++) if (p != 22) { bulk.push_back(p); bulkMask |= bit(p); }
+    string out = "import MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41.Chart\n\n"
+                 "/-!\n# Certificates for `SingleHubHex41`, fold `(11, 12)`\n\nGenerated by `certgen.cpp U-S41Hex`; do not edit by hand.\n-/\n\n"
+                 "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41\n\nopen Completion\n\n";
+    out += "def bulk11_12 : List ℕ := " + listLit(bulk) + "\n\n";
+    int n1 = 0, n2 = 0;
+    int rt1 = solveUniversalChart(41, E, 21, 0, 0, {}, bulkMask, n1);
+    emitUniversalBlock(out, "ref11_12_bulk", 41, "(init 41 (E 11 12) cl 0 0)", "bulk11_12", rt1, false, 0);
+    int rt2 = solveUniversalChart(41, E, 21, 0, 0, {}, bit(22), n2);
+    emitUniversalBlock(out, "ref11_12_22", 41, "(init 41 (E 11 12) cl 0 0)", "", rt2, true, 22);
+    out += "theorem refuted_11_12 (p D : ℕ) (hp : 21 ≤ p) (hp' : p < 41) :\n"
+           "    Refuted 41 [(p, D)] (init 41 (E 11 12) cl 0 0) := by\n"
+           "  by_cases h22 : p = 22\n"
+           "  · subst h22; exact ref11_12_22 D\n"
+           "  · refine ref11_12_bulk p D ?_\n"
+           "    interval_cases p <;> first | exact absurd rfl h22 | decide\n\n"
+           "end MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41\n";
+    writeFile(outdir + "/Certs11_12.lean", out);
+    fprintf(stderr, "U-S41Hex 11-12: bulk=%d nodes, p22=%d nodes\n", n1, n2);
+  }
+  // 2. Certs17_19_Bulk.lean, Certs17_19_P21.lean, Certs17_19_P34.lean, Certs.lean
+  {
+    auto E = buildHexE(17, 19);
+    vector<int> bulk; U bulkMask = 0;
+    for (int p = 21; p < 41; p++) if (p != 21 && p != 34) { bulk.push_back(p); bulkMask |= bit(p); }
+    int nB = 0, n21 = 0, n34 = 0;
+    {
+      string out = "import MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41.Chart\n\n"
+                   "/-!\n# Certificates for `SingleHubHex41`, fold `(17, 19)`, 18 bulk hubs\n\nGenerated by `certgen.cpp U-S41Hex`; do not edit by hand.\n-/\n\n"
+                   "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41\n\nopen Completion\n\n";
+      out += "def bulk17_19 : List ℕ := " + listLit(bulk) + "\n\n";
+      int rt = solveUniversalChart(41, E, 21, 0, 0, {}, bulkMask, nB);
+      emitUniversalBlock(out, "ref17_19_bulk", 41, "(init 41 (E 17 19) cl 0 0)", "bulk17_19", rt, false, 0);
+      out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41\n";
+      writeFile(outdir + "/Certs17_19_Bulk.lean", out);
+    }
+    {
+      string out = "import MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41.Chart\n\n"
+                   "/-!\n# Certificates for `SingleHubHex41`, fold `(17, 19)`, hub `21`\n\nGenerated by `certgen.cpp U-S41Hex`; do not edit by hand.\n-/\n\n"
+                   "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41\n\nopen Completion\n\n";
+      int rt = solveUniversalChart(41, E, 21, 0, 0, {}, bit(21), n21);
+      emitUniversalBlock(out, "ref17_19_21", 41, "(init 41 (E 17 19) cl 0 0)", "", rt, true, 21);
+      out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41\n";
+      writeFile(outdir + "/Certs17_19_P21.lean", out);
+    }
+    {
+      string out = "import MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41.Chart\n\n"
+                   "/-!\n# Certificates for `SingleHubHex41`, fold `(17, 19)`, hub `34`\n\nGenerated by `certgen.cpp U-S41Hex`; do not edit by hand.\n-/\n\n"
+                   "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41\n\nopen Completion\n\n";
+      int rt = solveUniversalChart(41, E, 21, 0, 0, {}, bit(34), n34);
+      emitUniversalBlock(out, "ref17_19_34", 41, "(init 41 (E 17 19) cl 0 0)", "", rt, true, 34);
+      out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41\n";
+      writeFile(outdir + "/Certs17_19_P34.lean", out);
+    }
+    {
+      string out = "import MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41.Certs11_12\n"
+                   "import MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41.Certs17_19_Bulk\n"
+                   "import MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41.Certs17_19_P21\n"
+                   "import MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41.Certs17_19_P34\n\n"
+                   "/-!\n# Assembly of `SingleHubHex41` certificates\n\nGenerated by `certgen.cpp U-S41Hex`; do not edit by hand.\n-/\n\n"
+                   "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41\n\nopen Completion\n\n"
+                   "theorem refuted_17_19 (p D : ℕ) (hp : 21 ≤ p) (hp' : p < 41) :\n"
+                   "    Refuted 41 [(p, D)] (init 41 (E 17 19) cl 0 0) := by\n"
+                   "  by_cases h21 : p = 21\n"
+                   "  · subst h21; exact ref17_19_21 D\n"
+                   "  by_cases h34 : p = 34\n"
+                   "  · subst h34; exact ref17_19_34 D\n"
+                   "  refine ref17_19_bulk p D ?_\n"
+                   "  interval_cases p <;> first | exact absurd rfl h21 | exact absurd rfl h34 | decide\n\n"
+                   "end MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex41\n";
+      writeFile(outdir + "/Certs.lean", out);
+    }
+    fprintf(stderr, "U-S41Hex 17-19: bulk=%d, p21=%d, p34=%d nodes\n", nB, n21, n34);
+  }
+}
+
+static void runUS41H(const string& outdir) {
+  // 256-element stabilizer of {18, 20} inside treeAut
+  vector<array<int, 12>> stab;
+  for (int sw = 0; sw < 2; sw++) for (int t = 0; t < 128; t++) {
+    array<int, 12> p;
+    for (int b = 0; b < 2; b++) {
+      int k = (t >> (3 * b)) & 7;
+      for (int v = 0; v < 4; v++) {
+        int i = v / 2, j = v % 2;
+        int u = i ^ (k & 1), w = j ^ ((k >> (1 + i)) & 1);
+        int B = sw ? 1 - b : b;
+        p[4 * b + v] = 4 * B + 2 * u + w;
+      }
+    }
+    int s2 = (t >> 6) & 1;
+    for (int v = 0; v < 4; v++) p[8 + v] = 8 + (s2 ? (v ^ 2) : v);
+    stab.push_back(p);
+  }
+  vector<pair<int, int>> elig;
+  for (int a = 0; a < 12; a++) for (int b = a + 1; b < 12; b++)
+    if (a / 4 != b / 4 || a / 4 == 2) elig.push_back({a, b});
+  set<vector<pair<int, int>>> seen;
+  vector<tuple<int, int, int, int>> orbits;
+  for (size_t i = 0; i < elig.size(); i++) for (size_t j = i + 1; j < elig.size(); j++) {
+    vector<pair<int, int>> h = {elig[i], elig[j]};
+    sort(h.begin(), h.end());
+    if (seen.count(h)) continue;
+    for (auto& p : stab) {
+      vector<pair<int, int>> e;
+      for (auto [a, b] : h) e.push_back(minmax(p[a], p[b]));
+      sort(e.begin(), e.end());
+      seen.insert(e);
+    }
+    int a1 = h[0].first + 10, b1 = h[0].second + 10, a2 = h[1].first + 10, b2 = h[1].second + 10;
+    int d18 = (18 == a1 || 18 == b1) + (18 == a2 || 18 == b2);
+    int d20 = (20 == a1 || 20 == b1) + (20 == a2 || 20 == b2);
+    if (d18 >= 2 || d20 >= 2) continue;
+    orbits.push_back({a1, b1, a2, b2});
+  }
+  fprintf(stderr, "U-S41H: %zu feasible orbits\n", orbits.size());
+  auto writeFile = [&](const string& fname, const string& body) {
+    FILE* f = fopen(fname.c_str(), "w");
+    if (!f) { perror(fname.c_str()); exit(1); }
+    fputs(body.c_str(), f);
+    fclose(f);
+  };
+  int splitAt = (int)orbits.size() / 2;
+  long long totalNodes = 0;
+  for (int part = 0; part < 2; part++) {
+    int lo = part == 0 ? 0 : splitAt;
+    int hi = part == 0 ? splitAt : (int)orbits.size();
+    string out = "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub41H.Chart\n\n"
+                 "/-!\n# Certificates for `SingleHub41H`, part " + to_string(part) +
+                 "\n\nGenerated by `certgen.cpp U-S41H`; do not edit by hand.\n-/\n\n"
+                 "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub41H\n\nopen Completion\n\n";
+    for (int idx = lo; idx < hi; idx++) {
+      auto [a1, b1, a2, b2] = orbits[idx];
+      vector<pair<int, int>> E;
+      int deg[41] = {};
+      auto add = [&](int u, int v) { E.push_back({u, v}); deg[u]++; deg[v]++; };
+      for (int i = 1; i <= 3; i++) add(0, i);
+      for (int i = 4; i <= 9; i++) add(1 + (i - 4) / 2, i);
+      for (int i = 10; i <= 21; i++) add(4 + (i - 10) / 2, i);
+      add(a1, b1); add(a2, b2);
+      int fresh = 22, fold = -1;
+      U hubMask = 0;
+      for (int l = 10; l <= 21; l++) {
+        int ns = 3 - deg[l];
+        for (int k = 0; k < ns; k++) {
+          if (l == 20 && k == 0) add(l, fold);
+          else {
+            if (l == 18 && k == 0) fold = fresh;
+            if (l >= 18) hubMask |= bit(fresh);
+            add(l, fresh++);
+          }
+        }
+      }
+      assert(fresh == 41);
+      int nc = 0;
+      int rt = solveUniversalChart(41, E, 22, 0, 0, {}, hubMask, nc);
+      totalNodes += nc;
+      string sp = to_string(a1) + "_" + to_string(b1) + "_" + to_string(a2) + "_" + to_string(b2);
+      string args = to_string(a1) + " " + to_string(b1) + " " + to_string(a2) + " " + to_string(b2);
+      emitUniversalBlock(out, "ref_" + sp, 41, "(init 41 (E " + args + ") cl 0 0)",
+                         "(hubs " + args + ")", rt, false, 0);
+    }
+    out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub41H\n";
+    writeFile(outdir + "/Certs0" + to_string(part) + ".lean", out);
+  }
+  // Assembly Certificates.lean
+  {
+    string out = "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub41H.Certs00\n"
+                 "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub41H.Certs01\n\n"
+                 "/-!\n# Assembly of all 49 feasible `SingleHub41H` orbit certificates\n\n"
+                 "Generated by `certgen.cpp U-S41H`; do not edit by hand.\n-/\n\n"
+                 "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub41H\n\nopen Completion\n\n"
+                 "def orbitSpecs : List ((ℕ × ℕ) × (ℕ × ℕ)) := [\n";
+    for (size_t k = 0; k < orbits.size(); k++) {
+      auto [a1, b1, a2, b2] = orbits[k];
+      out += "  ((" + to_string(a1) + ", " + to_string(b1) + "), (" + to_string(a2) + ", " + to_string(b2) + "))";
+      out += (k + 1 < orbits.size()) ? ",\n" : "]\n\n";
+    }
+    out += "theorem refuted (a₁ b₁ a₂ b₂ p D : ℕ) (hspec : ((a₁, b₁), (a₂, b₂)) ∈ orbitSpecs)\n"
+           "    (hp : p ∈ hubs a₁ b₁ a₂ b₂) :\n"
+           "    Refuted 41 [(p, D)] (init 41 (E a₁ b₁ a₂ b₂) cl 0 0) := by\n"
+           "  simp only [orbitSpecs, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hspec\n"
+           "  rcases hspec with";
+    for (size_t k = 0; k < orbits.size(); k++) {
+      out += (k == 0 ? " " : " |\n    ");
+      out += "⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩";
+    }
+    out += "\n  exacts [\n";
+    for (size_t k = 0; k < orbits.size(); k++) {
+      auto [a1, b1, a2, b2] = orbits[k];
+      string sp = to_string(a1) + "_" + to_string(b1) + "_" + to_string(a2) + "_" + to_string(b2);
+      out += "    ref_" + sp + " p D hp" + (k + 1 < orbits.size() ? ",\n" : "]\n\n");
+    }
+    out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub41H\n";
+    writeFile(outdir + "/Certificates.lean", out);
+  }
+  fprintf(stderr, "U-S41H: total %lld nodes across %zu orbits (2 files)\n", totalNodes, orbits.size());
+}
+
 int main(int argc, char** argv) {
   if (argc < 3) { fprintf(stderr, "usage: certgen CHART OUTDIR [ROWS_PER_FILE] [PIECE_LIMIT] [VARIANTS]\n"); return 2; }
   string chartName = argv[1], outdir = argv[2];
+  if (chartName == "U-S41Hex") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUS41Hex(outdir); return 0; }
+  if (chartName == "U-S41H") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUS41H(outdir); return 0; }
   int rowsPerFile = argc > 3 ? atoi(argv[3]) : 16;
   limit = argc > 4 ? atoi(argv[4]) : 4000;
   variants = argc > 5 ? atoi(argv[5]) : 16;

@@ -150,6 +150,25 @@ theorem false_of_chart_labels {n : ℕ} (hn : Fintype.card V = n) (g : ℕ → V
   · exact C.cubic _ fun e =>
       hip (congrArg Fin.val (hb.1 (a₁ := ⟨i, hi⟩) (a₂ := ⟨p, hp⟩) (e.trans hgp.symm)))
 
+/-- **Refuting a chart with hub-independent initial state `init n E cl 0 0`.** Using the loopless
+pair `(0, 0)` avoids varying the initial non-edge mask with the hub label `p`, allowing one
+certificate checked with `ex = []` to refute many hub placements and all degrees at once. -/
+theorem false_of_chart_labels_init0 {n : ℕ} (hn : Fintype.card V = n) (g : ℕ → V)
+    {E : List (ℕ × ℕ)} (hErange : ∀ e ∈ E, e.1 < n ∧ e.2 < n)
+    (hE : ∀ e ∈ E, G.Adj (g e.1) (g e.2))
+    (hCl : ∀ i ∈ cl, ∀ w, G.Adj (g i) w → ∃ j, ((i, j) ∈ E ∨ (j, i) ∈ E) ∧ w = g j)
+    (hfar : ∀ i < n, i ∉ cl → 4 ≤ G.dist (g 0) (g i)) {p : ℕ} (hp : p < n) (hgp : g p = h)
+    (href : Completion.Refuted n [(p, G.degree h)] (Completion.init n E cl 0 0)) : False := by
+  have h0 : 0 < n := by omega
+  have hb := Completion.bijective_of_labelling g hErange hCl hfar h0 C.diam hn
+  refine Completion.false_of_labelling g hErange hE hCl hfar h0 hn h0 h0
+    G.irrefl (fun i hi => ?_) C.no4 C.no8 C.diam href
+  rw [Completion.degOf_one]
+  split_ifs with hip
+  · rw [hip, hgp]
+  · exact C.cubic _ fun e =>
+      hip (congrArg Fin.val (hb.1 (a₁ := ⟨i, hi⟩) (a₂ := ⟨p, hp⟩) (e.trans hgp.symm)))
+
 end Core
 
 end SingleHubCore

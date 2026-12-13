@@ -7,6 +7,7 @@ import MathProofs.ErdosGyarfas.DiameterFour.SingleHub43
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHubHex42
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHubRim
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHub42
+import MathProofs.ErdosGyarfas.DiameterFour.SingleHub41
 
 /-!
 # The gap cases reduced to their enumeration parts (PR #140)
@@ -96,6 +97,28 @@ theorem card_le_41_of_single_hub (hdiam : DiamLE G 4) {h : V} (hdeg : 3 < G.degr
   by_contra hn
   have h42 : Fintype.card V = 42 := by omega
   exact SingleHub42.false_of_42 hdiam hdeg hcub no4 no8 hx h42
+
+/-- **Single hub.** With no `C₄` and no `C₈`, the hub has eccentricity four and the order is at
+most `40`: orders `44`, `43`, `42` and `41` are `SingleHub44.false_of_44`,
+`SingleHub43.false_of_43`, `SingleHub42.false_of_42` and `SingleHub41.false_of_41`. -/
+theorem card_le_40_of_single_hub (hdiam : DiamLE G 4) {h : V} (hdeg : 3 < G.degree h)
+    (hcub : ∀ v, v ≠ h → G.degree v = 3) (no4 : ¬HasCycleOfLength G 4)
+    (no8 : ¬HasCycleOfLength G 8) : (∃ x, G.dist h x = 4) ∧ Fintype.card V ≤ 40 := by
+  obtain ⟨hx, hle⟩ := card_le_41_of_single_hub hdiam hdeg hcub no4 no8
+  refine ⟨hx, ?_⟩
+  by_contra hn
+  have h41 : Fintype.card V = 41 := by omega
+  exact SingleHub41.false_of_41 hdiam hdeg hcub no4 no8 hx h41
+
+/-- **Single hub, order > 40 (unconditional).** Every single-hub graph of diameter at most four
+and order greater than `40` contains a `C₄` or a `C₈`. -/
+theorem singleHub_four_or_eight_of_gt_40 (hdiam : DiamLE G 4) {h : V} (hdeg : 3 < G.degree h)
+    (hcub : ∀ v, v ≠ h → G.degree v = 3) (h40 : 40 < Fintype.card V) :
+    HasCycleOfLength G 4 ∨ HasCycleOfLength G 8 := by
+  by_contra hc
+  rw [not_or] at hc
+  have := (card_le_40_of_single_hub hdiam hdeg hcub hc.1 hc.2).2
+  omega
 
 /-- **Two nonadjacent degree-four hubs.** With no `C₄` and no `C₈`, the order is at most
 `44`. -/
@@ -334,6 +357,31 @@ theorem singleHubTheorem_of_small_residual41 (small : SingleHubSmall.{u})
 theorem singleHubTheorem_of_residual41 (dd : DucoffeDumitruOrder40.{u})
     (gap : SingleHubResidualGap41.{u}) : SingleHubTheorem.{u} :=
   singleHubTheorem_of_horiz dd (singleHubResidualGap_horiz_of_41 gap)
+
+/-- **Single hub, order 41 (proved).** `SingleHub41.false_of_41` discharges
+`SingleHubResidualGap41` unconditionally. -/
+theorem singleHubResidualGap41 : SingleHubResidualGap41.{u} := by
+  intro V _ G _ h hdiam hdeg hcub hx hn
+  by_contra hc
+  exact SingleHub41.false_of_41 hdiam hdeg hcub (fun c => hc (Or.inl c))
+    (fun c => hc (Or.inr c)) hx hn
+
+/-- **Single hub, orders 41–44 (proved).** Discharges `SingleHubResidualGap` unconditionally. -/
+theorem singleHubResidualGap : SingleHubResidualGap.{u} :=
+  singleHubResidualGap_of_43
+    (singleHubResidualGap_of_42 (singleHubResidualGap_of_41 singleHubResidualGap41))
+
+/-- **Single hub, orders 41–46 (proved).** Discharges `SingleHubGap` unconditionally. -/
+theorem singleHubGap : SingleHubGap.{u} :=
+  singleHubGap_of_residual singleHubResidualGap
+
+/-- **Single hub.** `SingleHubSmall` alone implies `SingleHubTheorem`. -/
+theorem singleHubTheorem_of_singleHubSmall (small : SingleHubSmall.{u}) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of_small small singleHubGap
+
+/-- **Single hub.** Theorem 5.1(1) alone implies `SingleHubTheorem`. -/
+theorem singleHubTheorem_of_dd (dd : DucoffeDumitruOrder40.{u}) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of dd singleHubGap
 
 /-- **Two degree-four hubs.** `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent` and
 `TwoDegreeFourResidualGap` imply `TwoDegreeFourTheorem`. -/

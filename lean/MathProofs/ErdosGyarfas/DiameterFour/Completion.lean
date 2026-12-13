@@ -855,6 +855,63 @@ theorem check_hub_degree {n : ℕ} {c : Cert} {p D D' : ℕ} {R : List (ℕ × �
     exact Bool.noConfusion hu
   simp only [degOf_one, hup, ite_false]
 
+/-- **Universal degree independence.** A certificate checked against all-cubic targets (`ex = []`)
+that mentions no vertex listed in `ex` checks identically for `ex`. -/
+theorem check_ex_of_nil {n : ℕ} {c : Cert} {ex : List (ℕ × ℕ)} {R : List (ℕ × ℕ × ℕ)}
+    (P A S : ℕ) (hm : ∀ e ∈ ex, mentions c e.1 = false)
+    (h : check n R [] c P A S = true) :
+    check n R ex c P A S = true := by
+  refine (check_ex_congr n c (fun u hu => ?_) P A S).trans h
+  induction ex with
+  | nil => rfl
+  | cons e r ih =>
+    rw [degOf_cons]
+    have hne : u ≠ e.1 := by
+      intro heq
+      rw [heq, hm e List.mem_cons_self] at hu
+      exact Bool.noConfusion hu
+    rw [beq_false_iff.mpr hne, Bool.cond_false]
+    exact ih (fun e' he' => hm e' (List.mem_cons_of_mem e he'))
+
+/-- **Single-hub degree independence from an all-cubic check.** A certificate checked with `ex = []`
+that does not mention `p` checks for `[(p, D)]` for every `D`. -/
+theorem check_one_of_nil {n : ℕ} {c : Cert} {p D : ℕ} {R : List (ℕ × ℕ × ℕ)} (P A S : ℕ)
+    (hm : mentions c p = false) (h : check n R [] c P A S = true) :
+    check n R [(p, D)] c P A S = true :=
+  check_ex_of_nil P A S (by simpa using hm) h
+
+/-- **Two-hub degree independence from an all-cubic check.** A certificate checked with `ex = []`
+that mentions neither `p` nor `q` checks for `[(p, D₁), (q, D₂)]` for every `D₁, D₂`. -/
+theorem check_two_of_nil {n : ℕ} {c : Cert} {p q D₁ D₂ : ℕ} {R : List (ℕ × ℕ × ℕ)} (P A S : ℕ)
+    (hmp : mentions c p = false) (hmq : mentions c q = false)
+    (h : check n R [] c P A S = true) :
+    check n R [(p, D₁), (q, D₂)] c P A S = true :=
+  check_ex_of_nil P A S (by simp [hmp, hmq]) h
+
+/-- **Fixed-first, arbitrary-second degree independence.** A certificate checked for `[(p, D₁)]`
+that does not mention `q` checks identically for `[(p, D₁), (q, D₂)]` for every `D₂`. -/
+theorem check_add_second {n : ℕ} {c : Cert} {p q D₁ D₂ : ℕ} {R : List (ℕ × ℕ × ℕ)} (P A S : ℕ)
+    (hmq : mentions c q = false) (h : check n R [(p, D₁)] c P A S = true) :
+    check n R [(p, D₁), (q, D₂)] c P A S = true := by
+  refine (check_ex_congr n c (fun u hu => ?_) P A S).trans h
+  rw [degOf_cons, degOf_cons, degOf_cons, degOf_nil]
+  have huq : u ≠ q := by
+    intro heq
+    rw [heq, hmq] at hu
+    exact Bool.noConfusion hu
+  rw [beq_false_iff.mpr huq, Bool.cond_false]
+
+/-- The degrees of a chart with two hubs `p, q` of degrees `D₁, D₂`. -/
+theorem degOf_two_gen (p q D₁ D₂ u : ℕ) (hpq : p ≠ q) :
+    degOf [(p, D₁), (q, D₂)] u = if u = p then D₁ else if u = q then D₂ else 3 := by
+  rw [degOf_cons, degOf_cons, degOf_nil]
+  cases h1 : Nat.beq u p <;> cases h2 : Nat.beq u q <;>
+    simp only [Bool.cond_false, Bool.cond_true]
+  · rw [beq_false_iff] at h1 h2; simp [h1, h2]
+  · rw [beq_false_iff] at h1; rw [Nat.beq_eq] at h2; subst h2; simp [hpq.symm]
+  · rw [Nat.beq_eq] at h1; simp [h1]
+  · rw [Nat.beq_eq] at h1 h2; exact absurd (h1.symm.trans h2) hpq
+
 /-- The degrees of a chart with two hubs `p, q` of degree four. -/
 theorem degOf_two (p q u : ℕ) : degOf [(p, 4), (q, 4)] u = if u = p ∨ u = q then 4 else 3 := by
   rw [degOf_cons, degOf_cons, degOf_nil]
