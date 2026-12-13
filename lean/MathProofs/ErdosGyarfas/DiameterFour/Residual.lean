@@ -878,6 +878,15 @@ theorem allThreeTheorems_of_tableOne31
     SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
   allThreeTheorems_of_ddMin31_40 (DucoffeDumitru.ducoffeDumitruMin_31_of_tableOne h)
 
+open DucoffeDumitru.Gate DucoffeDumitru.TableOne in
+/-- Only the low-degree half of either encoding is needed on each remaining order. -/
+theorem allThreeTheorems_of_boundedTableOne31
+    (h : ∀ n, 31 < n → n ≤ 40 →
+      Refutation (both (e1 n) (below n)) ∨ Refutation (both (e2 n) (below n))) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  allThreeTheorems_of_tableOne31 fun n hn hl =>
+    (h n hn hl).imp (split_e1 hl).2.mp (split_e2 (by omega) hl).2.mp
+
 /-- The single-hub conclusion for every order when the hub degree is at least nine. -/
 theorem singleHub_of_degree_ge_nine {V : Type u} [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {h : V} (hdiam : DiamLE G 4) (hd : 9 ≤ G.degree h)

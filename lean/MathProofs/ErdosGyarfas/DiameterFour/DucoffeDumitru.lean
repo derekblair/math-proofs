@@ -9,6 +9,7 @@ import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders17
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders26
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders31
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.DegreeBounds
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.BoundedSearch
 
 /-!
 # Ducoffe–Dumitru structural theory, small orders and SMS coverage (PR #140)
