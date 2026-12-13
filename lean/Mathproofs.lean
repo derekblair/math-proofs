@@ -85,3 +85,6 @@ import MathProofs.FranklHeightSixRestrictions
 -- order-polytope engine, cap-(1,1) and disjoint-omission 4-label balance, marked-nine & hammock
 -- theorems, unilateral cap-two pin bounds, private-cohort 8/45, and split-six balance
 import MathProofs.DesignatedAntichainBalance
+
+-- A 2k-edge matching in a strong clique forces a 2k-cycle for k ≥ 3 (CCKP 4.3, PR #153).
+import MathProofs.StrongCliqueMatching
