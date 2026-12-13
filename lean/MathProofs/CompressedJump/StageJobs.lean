@@ -31,14 +31,15 @@ def stageJob : Job (Code α) :=
       ⟨([a],1) :: t.val,check ▷ t.plan⟩
 
 theorem stage_val : (stageJob s q A p r).val = stage s q A p r := by
-  simp only [stageJob,stage]
-  split
-  · rfl
-  split
-  · rfl
-  split
-  · rfl
-  · rw [loop_val]
+  cases e : best (compareEntry s r p) A with
+  | none => simp only [stageJob,stage,e]
+  | some a =>
+    simp only [stageJob,stage,e]
+    split
+    · rfl
+    split
+    · rfl
+    · rw [loop_val]
 
 def phaseRate (q : Nat) := (q+1)*rate q
 
