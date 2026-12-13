@@ -36,10 +36,85 @@ private theorem orbitsB3T2_spec : ∀ o ∈ orbitsB3T2,
     21 + o.2.2.length + (MergedChart.freshSlots [(o.1, 2)] o.2.1 o.2.2).length = 41 := by
   decide +kernel
 
+private theorem orbitsB3T2_fold_mask : ∀ o ∈ orbitsB3T2,
+    ∀ f ∈ o.2.2, mLabelMask f.1 = mLabelMask f.2 := by decide +kernel
+
+private theorem mtree_lt_21 : ∀ e ∈ mtree, e.1 < 21 ∧ e.2 < 21 := by decide
+
+private theorem mRimMask_of_mem_E {near hor folds : List (ℕ × ℕ)}
+    (hhor : ∀ e ∈ hor, e.1 < 21 ∧ e.2 < 21)
+    (hfold_m : ∀ f ∈ folds, mLabelMask f.1 = mLabelMask f.2)
+    {l q : ℕ} (hl : l < 21) (hq : 21 ≤ q)
+    (he : (l, q) ∈ MergedChart.E near hor folds ∨ (q, l) ∈ MergedChart.E near hor folds) :
+    mLabelMask l = mRimMask near hor folds q := by
+  have hmem_E : ∀ e ∈ MergedChart.E near hor folds,
+      (e.1 < 21 ∧ e.2 < 21) ∨
+      (∃ (k : ℕ) (hk : k < folds.length), e.2 = 21 + k ∧
+        (e.1 = (folds[k]'hk).1 ∨ e.1 = (folds[k]'hk).2)) ∨
+      (∃ (k : ℕ) (hk : k < (MergedChart.freshSlots near hor folds).length),
+        e.2 = 21 + folds.length + k ∧
+        e.1 = ((MergedChart.freshSlots near hor folds)[k]'hk).1) := by
+    intro e heE
+    simp only [MergedChart.E, List.mem_append] at heE
+    rcases heE with ((hm | hh) | hfd) | hfr
+    · exact Or.inl (mtree_lt_21 e hm)
+    · exact Or.inl (hhor e hh)
+    · right; left
+      simp only [MergedChart.foldEdges, List.mem_flatMap, List.mem_cons, List.not_mem_nil,
+        or_false] at hfd
+      obtain ⟨⟨⟨u, v⟩, k⟩, hk, hEq⟩ := hfd
+      have hzk := List.mem_zipIdx hk
+      simp only [Nat.zero_add, Nat.sub_zero] at hzk
+      obtain ⟨_, hk', hfk⟩ := hzk
+      refine ⟨k, hk', ?_, ?_⟩
+      · rcases hEq with rfl | rfl <;> rfl
+      · rcases hEq with rfl | rfl
+        · left; simp [← hfk]
+        · right; simp [← hfk]
+    · right; right
+      simp only [MergedChart.freshEdges, List.mem_map] at hfr
+      obtain ⟨⟨⟨p, j⟩, k⟩, hk, hEq⟩ := hfr
+      have hzk := List.mem_zipIdx hk
+      simp only [Nat.zero_add, Nat.sub_zero] at hzk
+      obtain ⟨_, hk', hfk⟩ := hzk
+      subst hEq
+      exact ⟨k, hk', rfl, by simp [← hfk]⟩
+  have hlq : (l, q) ∈ MergedChart.E near hor folds := by
+    rcases he with h1 | h2
+    · exact h1
+    · rcases hmem_E (q, l) h2 with ⟨h1, _⟩ | ⟨k, _, h2', _⟩ | ⟨k, _, h2', _⟩ <;> omega
+  rcases hmem_E (l, q) hlq with ⟨_, hlt⟩ | ⟨k, hk, hqk, hlu⟩ | ⟨k, hk, hqk, hlp⟩
+  · omega
+  · unfold mRimMask
+    have h1 : ¬(q < 21) := by omega
+    have hsub : q - 21 = k := by omega
+    simp only [h1, ↓reduceIte, hsub, hk, List.getD_eq_getElem?_getD,
+      List.getElem?_eq_getElem hk, Option.getD_some]
+    dsimp only at hlu
+    rcases hlu with rfl | rfl
+    · rfl
+    · exact (hfold_m (folds[k]'hk) (List.getElem_mem hk)).symm
+  · unfold mRimMask
+    have h1 : ¬(q < 21) := by omega
+    have h2 : ¬(q - 21 < folds.length) := by omega
+    have hsub : q - 21 - folds.length = k := by omega
+    simp only [h1, ↓reduceIte, h2, hsub, List.getD_eq_getElem?_getD,
+      List.getElem?_eq_getElem hk, Option.getD_some]
+    dsimp only at hlp
+    rw [hlp]
+
 private theorem orbitsB3T2_edge_mask : ∀ o ∈ orbitsB3T2,
     ∀ l ∈ mparents, ∀ q ∈ mAllRim 41,
       ((l, q) ∈ MergedChart.E [(o.1, 2)] o.2.1 o.2.2 ∨ (q, l) ∈ MergedChart.E [(o.1, 2)] o.2.1 o.2.2) →
-      mLabelMask l = mRimMask [(o.1, 2)] o.2.1 o.2.2 q := by decide +kernel
+      mLabelMask l = mRimMask [(o.1, 2)] o.2.1 o.2.2 q := by
+  intro o ho l hl q hq he
+  obtain ⟨_, _, _, hhor, _, _, _⟩ := orbitsB3T2_spec o ho
+  have hl' := mem_mparents_iff.mp hl
+  have hq' : 21 ≤ q := by
+    simp only [mAllRim, List.mem_map, List.mem_range] at hq
+    obtain ⟨a, _, rfl⟩ := hq; omega
+  exact mRimMask_of_mem_E (fun e he' => let v := hhor e he'; ⟨by omega, v.2.2⟩)
+    (orbitsB3T2_fold_mask o ho) hl'.2 hq' he
 
 private theorem sublist_idx_lt_b3t2 {α : Type*} [DecidableEq α] {xs : List α} (hnd : xs.Nodup)
     {a b : α} (hsub : [a, b].Sublist xs) : xs.idxOf a < xs.idxOf b := by
