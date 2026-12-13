@@ -6,10 +6,10 @@ import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Orders38.Al
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Orders40.All
 
 /-!
-# Further exclusions at large maximum degree
+# General coverage through 33, with higher maximum degrees through 40
 
-Each additional search covers just the next degree, except the top search at
-order 40. At a smaller order we can reuse every result for higher degrees.
+At each smaller order we can reuse every result for higher degrees.
+At 33 the last four degree cases complete the general coverage.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru
@@ -23,11 +23,11 @@ theorem covered40 : CoveredFrom 40 10 := Orders40.covered
 theorem covered38 : CoveredFrom 38 9 := covered40.extend (by decide) Orders38.covered
 theorem covered36 : CoveredFrom 36 8 := covered38.extend (by decide) Orders36.covered
 theorem covered34 : CoveredFrom 34 7 := covered36.extend (by decide) Orders34.covered
-theorem covered33 : CoveredFrom 33 6 := covered34.extend (by decide) Orders33.covered
+theorem covered33 : Covered 33 := covered34.extend (by decide) Orders33.covered
 
 /-- First maximum degree excluded by the additional searches for orders up to 40. -/
 def degreeCutoff (n : ℕ) : ℕ :=
-  if n ≤ 33 then 6 else if n ≤ 34 then 7 else if n ≤ 36 then 8 else if n ≤ 38 then 9 else 10
+  if n ≤ 33 then 3 else if n ≤ 34 then 7 else if n ≤ 36 then 8 else if n ≤ 38 then 9 else 10
 
 theorem covered_of_le_40 {n : ℕ} (hn : n ≤ 40) : CoveredFrom n (degreeCutoff n) := by
   unfold degreeCutoff

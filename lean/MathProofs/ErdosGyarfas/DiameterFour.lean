@@ -109,9 +109,9 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   `Connectivity`, `Conjectures`, `SmallOrders` (analytical `n ≤ 9`), `Cert`, and `Royle15` (115
   degree-sequence cases, 17 certificate shards, 720,972 nodes), together with `DucoffeDumitruMin`,
   `IsReducedMinCounterexample`, `hasDyadicCycle_of_ddMin`, `ducoffeDumitruOrder40_of_min15`, and
-  `ducoffeDumitruOrder40_of_reduced`. `Orders17` adds 16-cycle certificates. `Orders31` uses
-  `Symmetric` and 44 rooted cases to prove `hasDyadicCycle_of_le_31` and the E₀, E₁ and E₂
-  refutations through 31. `Orders26` follows by restriction. `DegreeBounds` covers additional
+  `ducoffeDumitruOrder40_of_reduced`. `Orders17` adds 16-cycle certificates. `Orders33` uses
+  `Symmetric` and 12 roots and the higher-degree exclusions to prove `hasDyadicCycle_of_le_33` and the E₀, E₁ and E₂
+  refutations through 33. `Orders26` follows by restriction. `DegreeBounds` covers additional
   maximum degrees through 40.
   `Section5` supplies the SMS coverage and invariance proofs. `Threshold`, `TableOne` and
   `Search` compose sequential counters into CNFs and prove the refutation rules complete.
@@ -135,11 +135,11 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   tightened minimal-counterexample reductions eliminating `n ≤ 15` unconditionally
   (`singleHubTheorem_of_ddMin38`, `mixedHubTheorem_of_ddMin39`, `twoDegreeFourTheorem_of_ddMin40`,
   `allThreeTheorems_of_ddMin40`, `allThreeTheorems_of_reduced`), retaining all earlier bridge
-  theorems unchanged. The strongest general order reductions `singleHubTheorem_of_ddMin31_38`,
-  `mixedHubTheorem_of_ddMin31_39` and `twoDegreeFourTheorem_of_ddMin31_40` start at order 32.
-  `allThreeTheorems_of_bounded31` uses the extra degree bounds, and `allThreeTheorems_of_tableOne31`
+  theorems unchanged. The strongest general order reductions `singleHubTheorem_of_ddMin33_38`,
+  `mixedHubTheorem_of_ddMin33_39` and `twoDegreeFourTheorem_of_ddMin33_40` start at order 34.
+  `allThreeTheorems_of_bounded33` uses the extra degree bounds, and `allThreeTheorems_of_tableOne33`
   states the remaining CNF obligations. `singleHub_of_degree_ge_nine` and
-  `singleHubTheorem_of_bounded31` use the original hub directly.
+  `singleHubTheorem_of_bounded33` use the original hub directly.
 * `DiameterFour.SingleHub`: the direct theorem `singleHubTheorem` at every order.
   The remaining degrees use `DucoffeDumitru.Symmetric.Hub` and its five families of
   diameter certificates for the original graph.

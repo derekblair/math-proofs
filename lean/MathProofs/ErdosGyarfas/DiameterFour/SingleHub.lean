@@ -30,7 +30,7 @@ private theorem eight : Covered 37 8 := fun t => Degree8.covered 8 t (by decide)
 graph of diameter at most four forces a dyadic cycle. Above order 40 one
 can require a cycle of length four or eight. -/
 theorem singleHubTheorem : SingleHubTheorem.{u} := by
-  apply singleHubTheorem_of_bounded31
+  apply singleHubTheorem_of_bounded33
   intro V _ G _ h C hn h38 hcut heven
   obtain ⟨k,hk⟩ := heven
   have hlo := C.deg

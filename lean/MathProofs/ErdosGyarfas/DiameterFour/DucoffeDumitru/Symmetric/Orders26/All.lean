@@ -1,5 +1,5 @@
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Coverage
-import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Orders31.All
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.DegreeBounds
 
 /-!
 # The previous order-26 roots by restriction
@@ -14,7 +14,7 @@ open Royle15
 
 theorem covered (D t : ℕ) (hd : 3 ≤ D) (ht : 2 * t ≤ D) (hb : 1 + 3 * D - 2 * t ≤ 26) :
     Refuted 26 D (ddInit 26 (ddEdgesH1 D t) []) :=
-  CoveredFrom.mono (n := 31) (m := 26) (lo := 3) Orders31.covered (by decide) D t hd ht hb
+  CoveredFrom.mono (n := 33) (m := 26) (lo := 3) covered33 (by decide) D t hd ht hb
 
 theorem root_3_0 : Refuted 26 3 (ddInit 26 (ddEdgesH1 3 0) []) :=
   covered 3 0 (by decide) (by decide) (by decide)

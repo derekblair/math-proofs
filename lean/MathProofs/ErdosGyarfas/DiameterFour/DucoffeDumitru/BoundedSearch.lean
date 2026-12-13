@@ -35,14 +35,12 @@ theorem below_of_avoids {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
   have hmax (w : Fin n) : G.degree w ≤ G.degree r := (G.degree_le_maxDegree w).trans_eq hr
   by_contra! h
   have hd := h.trans (hmax v)
-  have hh : 4 ≤ G.degree r := by
-    unfold degreeCutoff at hd
-    split_ifs at hd <;> omega
   apply (avoidsRealizableDyadicCycles_iff_not_hasDyadicCycle G).mp hno
   refine (covered_of_le_40 hn).cycle hD r hd hmax ?_ (Fintype.card_fin n).le
   intro w hw
   have hlt : ¬4 ≤ G.degree w := fun h4 =>
-    hR r (mem_highVerts.mpr hh) w (mem_highVerts.mpr h4) ((G.mem_neighborFinset _ _).mp hw)
+    hR r (mem_highVerts.mpr (h4.trans (hmax w))) w (mem_highVerts.mpr h4)
+      ((G.mem_neighborFinset _ _).mp hw)
   have := hD w
   omega
 
