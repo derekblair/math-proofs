@@ -5,16 +5,15 @@ import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Connectivity
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Conjectures
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.SmallOrders
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Royle15
-import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Markstrom17
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders17
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Section5
 
 /-!
-# Ducoffe–Dumitru structural theory and Royle (`n ≤ 15`) reduction (PR #140)
+# Ducoffe–Dumitru structural theory, small orders and SMS coverage (PR #140)
 
 Umbrella module assembling the complete formalization of Sections 2–4 of Ducoffe–Dumitru,
 *Towards a more structured search for Erdős–Gyárfás counter-examples*, arXiv:2609.28594v1,
-together with the unconditional proof of Royle's theorem (`n ≤ 15`) and the exact residual
-proposition `DucoffeDumitruMin`:
+together with the proof through order 17 and the Section 5 reduction.
 
 * **Section 2 (`Connectivity.lean`):** Lemma 2.1 (`edge_in_dyadic_plus_one_cycle`),
   Corollary 2.2 (`connected`, `not_isBridge`, `isEdgeConnected_two`),
@@ -30,6 +29,9 @@ proposition `DucoffeDumitruMin`:
 * **Small orders (`SmallOrders.lean`, `Royle15.lean`):** pure analytical `C₄` proof for `n ≤ 9`
   (`hasCycleOfLength_four_of_le_9`), and full unconditional Royle theorem `n ≤ 15`
   (`hasDyadicCycle_of_le_15`, `IsMinCounterexample.sixteen_le_card`);
+* **Orders 16 and 17** (`Orders17.lean`) use `Cert16` to include 16-cycles.
+* **Section 5** (`Section5.lean`) proves the reduction to semantic SMS zero-counts.
+  The counts themselves for orders 18 through 40 remain hypotheses.
 * **Exact residual reduction:** `DucoffeDumitruMin lo hi` asserts that no lexicographically minimal
   Erdős–Gyárfás counterexample exists on `Fin n` for `lo < n ≤ hi`. In particular,
   `ducoffeDumitruOrder40_of_min15 : DucoffeDumitruMin 15 40 → DucoffeDumitruOrder40`, and
@@ -120,9 +122,9 @@ theorem ducoffeDumitruOrder40_of_reduced
     DucoffeDumitruOrder40 :=
   ducoffeDumitruOrder40_of_min15 fun n h15 h40 G _ hG => hRed n h15 h40 G hG.isReduced
 
-/-! ### Markström (`n ≤ 17`) and Section 5 coverage (tranche 10r) -/
+/-! ### Orders through 17 and Section 5 coverage (tranche 10r) -/
 
-/-- No minimal counterexample has order `≤ 17` (Markström's theorem, `Markstrom17.lean`). -/
+/-- No minimal counterexample has order `≤ 17` (see `Orders17.lean`). -/
 theorem not_isMinCounterexample_of_le_17 {n : ℕ} (hn : n ≤ 17) (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] : ¬IsMinCounterexample G := fun hG => by
   have h18 := hG.eighteen_le_card
@@ -149,7 +151,7 @@ theorem ducoffeDumitruOrder40_of_min17 (hDD : DucoffeDumitruMin 17 40) :
 /-- **Ducoffe–Dumitru Theorem 5.1(1), Section 5.3 argument, with the `n ≤ 17` input proved.**
 The only hypotheses are the Table 1 search outcomes, stated as `SMSRefuted` zero-counts: `E₀` on
 each order `18 ≤ n ≤ 30`, and `E₁` or `E₂` on each order `31 ≤ n ≤ 40`. The orders `n ≤ 15`
-(Royle) and `n ∈ {16, 17}` (Markström) are discharged in Lean. -/
+(Royle) and `n ∈ {16, 17}` are discharged in Lean. -/
 theorem theorem51_part1_of_sms
     (hE0 : ∀ n, 17 < n → n ≤ 30 → SMSRefuted n (fun G _ => SatE0 G))
     (hE12 : ∀ n, 31 ≤ n → n ≤ 40 →

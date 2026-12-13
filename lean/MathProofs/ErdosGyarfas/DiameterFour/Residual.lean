@@ -765,7 +765,7 @@ theorem allThreeTheorems_of_reduced
     SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
   allThreeTheorems_of_ddMin40 fun n h15 h40 G _ hG => hRed n h15 h40 G hG.isReduced
 
-/-! ### Markström (`n ≤ 17`): residual lower end raised to `18` (tranche 10r) -/
+/-! ### Orders through 17: residual lower end raised to `18` (tranche 10r) -/
 
 /-- **Single hub from minimal counterexamples on `18 ≤ n ≤ 38`.** Orders `≤ 17` are proved
 unconditionally (`DucoffeDumitru.hasDyadicCycle_of_le_17`) and orders `> 38` force a `C₄` or a `C₈`
@@ -791,7 +791,7 @@ theorem allThreeTheorems_of_ddMin17_40 (hDD : DucoffeDumitruMin 17 40) :
 /-- **All three headline theorems from the Ducoffe–Dumitru Table 1 search outcomes.** The only
 hypotheses are the `SMSRefuted` zero-counts of Section 5 (`E₀` on each order `18 ≤ n ≤ 30`, `E₁` or
 `E₂` on each order `31 ≤ n ≤ 40`); encoding soundness (`IsMinCounterexample.satE0/satE1/satE2`),
-search completeness (`DucoffeDumitru.sms_complete`), Royle (`n ≤ 15`), and Markström
+search completeness (`DucoffeDumitru.sms_complete`), Royle (`n ≤ 15`), and the cases
 (`n ∈ {16, 17}`) are proved in Lean. -/
 theorem allThreeTheorems_of_sms
     (hE0 : ∀ n, 17 < n → n ≤ 30 →

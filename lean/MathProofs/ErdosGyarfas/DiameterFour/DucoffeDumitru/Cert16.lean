@@ -15,7 +15,7 @@ certificate modules completely untouched:
   `degOf ex` (no diameter hypothesis);
 * `checkDD_sound` and `false_of_dd16Init`: soundness of `checkDD` against `IsDD16Completion`.
 
-Used by `Markstrom17` to certify minimal-counterexample orders `n = 16` and `n = 17`
+Used by `Orders17` to certify minimal-counterexample orders `n = 16` and `n = 17`
 unconditionally.
 -/
 

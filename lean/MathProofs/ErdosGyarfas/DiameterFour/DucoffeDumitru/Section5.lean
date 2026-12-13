@@ -6,7 +6,7 @@ import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Conjectures
 /-!
 # Ducoffe–Dumitru Section 5: SMS encodings, sequential counters, and Theorem 5.1 coverage (PR #140)
 
-Formalizes the full mathematical framework of Section 5 of Ducoffe–Dumitru,
+Formalizes the search model and coverage implications of Section 5 of Ducoffe–Dumitru,
 *Towards a more structured search for Erdős–Gyárfás counter-examples*, arXiv:2609.28594v1:
 
 * **§5.1 Search model (`AvoidsRealizableDyadicCycles`, `IsLexMin`, `sms_complete`):**
@@ -188,8 +188,7 @@ theorem adjWord_eq_of_eq {n : ℕ} {G H : SimpleGraph (Fin n)}
   subst h; exact adjWord_congr G instG instH
 
 /-- Explicit `DecidableRel` instance on `G.comap σ` induced by `[DecidableRel G.Adj]`. -/
-@[instance_reducible]
-def comapDec {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (σ : Equiv.Perm (Fin n)) :
+abbrev comapDec {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (σ : Equiv.Perm (Fin n)) :
     DecidableRel (G.comap σ).Adj :=
   fun u v => inferInstanceAs (Decidable (G.Adj (σ u) (σ v)))
 
@@ -217,7 +216,7 @@ theorem exists_lexMin_iso {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Ad
   rw [hσ₀, heq]
   exact Nat.find_min' hex ⟨τ.trans σ₀, rfl⟩
 
-/-- An **SMS zero-count certificate** for predicate `P` on `Fin n` (Ducoffe–Dumitru §5.1):
+/-- The **semantic SMS zero-count condition** for predicate `P` on `Fin n` (Ducoffe–Dumitru §5.1):
 there exists an inconclusive-retaining minimality filter `F` (retaining every lexicographically
 minimal graph, and possibly non-minimal inconclusive branches) such that no graph on `Fin n`
 retained by `F` simultaneously satisfies `P` and avoids all realizable dyadic cycles. -/
@@ -523,19 +522,27 @@ def evalLit {α : Type*} (σ : α → Bool) : Lit α → Bool
   | .pos v => σ v
   | .neg v => !(σ v)
 
-@[simp] theorem evalLit_pos {α : Type*} (σ : α → Bool) (v : α) :
+theorem evalLit_pos {α : Type*} (σ : α → Bool) (v : α) :
     evalLit σ (.pos v) = σ v := rfl
 
-@[simp] theorem evalLit_neg {α : Type*} (σ : α → Bool) (v : α) :
+attribute [local simp] evalLit_pos
+
+theorem evalLit_neg {α : Type*} (σ : α → Bool) (v : α) :
     evalLit σ (.neg v) = !(σ v) := rfl
 
-@[simp] theorem evalLit_negate {α : Type*} (σ : α → Bool) (l : Lit α) :
+attribute [local simp] evalLit_neg
+
+theorem evalLit_negate {α : Type*} (σ : α → Bool) (l : Lit α) :
     evalLit σ l.negate = !(evalLit σ l) := by
   cases l <;> simp [Lit.negate]
 
-@[simp] theorem evalLit_map {α β : Type*} (σ : β → Bool) (f : α → β) (l : Lit α) :
+attribute [local simp] evalLit_negate
+
+theorem evalLit_map {α β : Type*} (σ : β → Bool) (f : α → β) (l : Lit α) :
     evalLit σ (l.map f) = evalLit (σ ∘ f) l := by
   cases l <;> rfl
+
+attribute [local simp] evalLit_map
 
 /-- Evaluate a clause (true iff at least one literal evaluates to `true`). -/
 def evalClause {α : Type*} (σ : α → Bool) (c : Clause α) : Bool :=
