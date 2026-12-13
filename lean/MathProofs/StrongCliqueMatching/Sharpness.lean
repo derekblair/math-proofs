@@ -456,4 +456,19 @@ theorem subgraph_nonvacuity_k3 :
     cckp_lemma43_subgraph hairyK5 (by omega) hnocyc M5 hedges hstrong S hSm hsub
   exact ⟨S, hSm, hsub, hcard, hbound⟩
 
+/-- Among all hosts with no cycle of length `2 * k`, the largest possible size of a
+matching that is itself a strong clique is exactly `2 * k - 1`. -/
+theorem sharp_matching_bound (k : ℕ) (hk : 3 ≤ k) :
+    IsGreatest {n : ℕ | ∃ (V : Type) (G : SimpleGraph V) (M : Finset (Sym2 V)),
+      (¬ ∃ (u : V) (p : G.Walk u u), p.IsCycle ∧ p.length = 2 * k) ∧
+      IsMatchingSet G M ∧ IsStrongCliqueSet G M ∧ M.card = n} (2 * k - 1) := by
+  constructor
+  · obtain ⟨hc, he, hs, hd, hfree⟩ := hairyK_tight k hk
+    refine ⟨_, hairyK k, hairyKMatching k, hfree, ⟨he, hd⟩, ⟨he, ?_⟩, hc⟩
+    intro e he' f hf'
+    exact (strongAdj_iff_lineGraph_edist_le_two (hairyK k)
+      ⟨e, he e he'⟩ ⟨f, he f hf'⟩).mpr (hs e he' f hf' _ _)
+  · rintro _ ⟨V, G, M, hfree, hm, hs, rfl⟩
+    exact cckp_lemma43_card_le G hk hfree M M hs (Finset.Subset.refl M) hm
+
 end CCKP43

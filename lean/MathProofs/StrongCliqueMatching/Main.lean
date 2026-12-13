@@ -1,3 +1,4 @@
+import Mathlib.Data.Set.Card
 import MathProofs.StrongCliqueMatching.Cycle
 import MathProofs.StrongCliqueMatching.AlternatingPath
 
@@ -44,6 +45,24 @@ theorem cckp_lemma43_card_le {V : Type*} (G : SimpleGraph V) {k : ℕ} (hk : 3 �
   obtain ⟨M₀, hM₀_sub, hM₀_card⟩ := Finset.exists_subset_card_eq hge
   exact hC2k (cckp_lemma43 hk (hM.subset hM₀_sub) (hC.subset (hM₀_sub.trans hMC)) hM₀_card)
 
+/-- The direct cycle theorem in Mathlib terminology. The matching may be larger than
+the required cycle. Distances are in the line graph of the entire host graph. -/
+theorem cckp_lemma43_cycle {V : Type*} (G : SimpleGraph V) {k : ℕ} (hk : 3 ≤ k)
+    (M : Finset (Sym2 V))
+    (hE : ∀ e ∈ M, e ∈ G.edgeSet)
+    (hclose : ∀ (e : Sym2 V) (he : e ∈ M) (f : Sym2 V) (hf : f ∈ M),
+      G.lineGraph.edist ⟨e, hE e he⟩ ⟨f, hE f hf⟩ ≤ 2)
+    (hdisj : ∀ e ∈ M, ∀ f ∈ M, ∀ v : V, v ∈ e → v ∈ f → e = f)
+    (hsize : 2 * k ≤ M.card) :
+    ∃ (u : V) (p : G.Walk u u), p.IsCycle ∧ p.length = 2 * k := by
+  have hM : IsMatchingSet G M := ⟨hE, hdisj⟩
+  have hS : IsStrongCliqueSet G M :=
+    ⟨hE, fun e he f hf =>
+      (strongAdj_iff_lineGraph_edist_le_two G ⟨e, hE e he⟩ ⟨f, hE f hf⟩).mpr
+        (hclose e he f hf)⟩
+  obtain ⟨T, hT, ht⟩ := Finset.exists_subset_card_eq hsize
+  exact cckp_lemma43 hk (hM.subset hT) (hS.subset hT) ht
+
 /-- **Headline Pure-Mathlib Statement (general vertex type `V`, `lineGraph.edist ≤ 2`):**
     The matching condition is spelled out as pairwise disjointness of edges in `M`. -/
 theorem cckp_lemma43_mathlib {V : Type*} (G : SimpleGraph V) {k : ℕ} (hk : 3 ≤ k)
@@ -56,13 +75,9 @@ theorem cckp_lemma43_mathlib {V : Type*} (G : SimpleGraph V) {k : ℕ} (hk : 3 �
     (hMC : M ⊆ C)
     (hM_disj : ∀ e₁ ∈ M, ∀ e₂ ∈ M, ∀ v : V, v ∈ e₁ → v ∈ e₂ → e₁ = e₂) :
     M.card ≤ 2 * k - 1 := by
-  have hC_sc : IsStrongCliqueSet G C := by
-    refine ⟨hC_edges, fun e₁ he₁ e₂ he₂ => ?_⟩
-    exact (strongAdj_iff_lineGraph_edist_le_two G
-      ⟨e₁, hC_edges e₁ he₁⟩ ⟨e₂, hC_edges e₂ he₂⟩).mpr
-      (hC_strong e₁ he₁ e₂ he₂ (hC_edges e₁ he₁) (hC_edges e₂ he₂))
-  have hM_set : IsMatchingSet G M := ⟨fun e he => hC_edges e (hMC he), hM_disj⟩
-  exact cckp_lemma43_card_le G hk hC2k C M hC_sc hMC hM_set
+  by_contra hlt
+  exact hC2k (cckp_lemma43_cycle G hk M (fun e he => hC_edges e (hMC he))
+    (fun e he f hf => hC_strong e (hMC he) f (hMC hf) _ _) hM_disj (by omega))
 
 /-- The bound for a graph on `Fin N`. -/
 theorem cckp_lemma43_fin {N k : ℕ} (G : SimpleGraph (Fin N)) (hk : 3 ≤ k)
@@ -77,6 +92,29 @@ theorem cckp_lemma43_fin {N k : ℕ} (G : SimpleGraph (Fin N)) (hk : 3 ≤ k)
     M.card ≤ 2 * k - 1 :=
   cckp_lemma43_mathlib G hk hC2k C M hC_edges hC_strong hMC hM_disj
 
+/-- The cardinal bound on the edge set itself. Neither the strong clique nor the
+matching subgraph is assumed finite. In particular the conclusion forces finiteness. -/
+theorem cckp_lemma43_subgraph_encard {V : Type*} (G : SimpleGraph V) {k : ℕ} (hk : 3 ≤ k)
+    (hC2k : ¬ ∃ (u : V) (p : G.Walk u u), p.IsCycle ∧ p.length = 2 * k)
+    (C : Set (Sym2 V)) (hE : C ⊆ G.edgeSet)
+    (hclose : ∀ (e : Sym2 V) (he : e ∈ C) (f : Sym2 V) (hf : f ∈ C),
+      G.lineGraph.edist ⟨e, hE he⟩ ⟨f, hE hf⟩ ≤ 2)
+    (S : G.Subgraph) (hS : S.IsMatching) (hSC : S.edgeSet ⊆ C) :
+    S.edgeSet.encard ≤ ↑(2 * k - 1) := by
+  have bound (T : Finset (Sym2 V)) (hT : (T : Set (Sym2 V)) ⊆ S.edgeSet) :
+      T.card ≤ 2 * k - 1 := by
+    have ht : IsMatchingSet G T := isMatchingSet_of_subgraph_isMatching hS (fun _ h => hT h)
+    by_contra hlt
+    exact hC2k (cckp_lemma43_cycle G hk T ht.1
+      (fun e he f hf => hclose e (hSC (hT he)) f (hSC (hT hf))) ht.2 (by omega))
+  rcases S.edgeSet.finite_or_infinite with h | h
+  · refine Set.encard_le_coe_iff_finite_ncard_le.mpr ⟨h, ?_⟩
+    rw [Set.ncard_eq_toFinset_card _ h]
+    exact bound h.toFinset (by simp)
+  · obtain ⟨T, hT, ht⟩ := h.exists_subset_card_eq (2 * k)
+    have := bound T hT
+    omega
+
 /-- **Mathlib `SimpleGraph.Subgraph.IsMatching` Form:**
     Any matching subgraph `S` whose edge set is contained in a strong clique `C` of a `C_{2k}`-free
     graph (`k ≥ 3`) has at most `2 * k - 1` edges. -/
@@ -90,16 +128,12 @@ theorem cckp_lemma43_subgraph {V : Type*} (G : SimpleGraph V) {k : ℕ} (hk : 3 
     (S : G.Subgraph) (hS : S.IsMatching)
     (hSC : S.edgeSet ⊆ (C : Set (Sym2 V))) :
     (C.filter fun e => e ∈ S.edgeSet).card ≤ 2 * k - 1 := by
-  let _ := hSC
-  let M := C.filter fun e => e ∈ S.edgeSet
-  have hMC : M ⊆ C := Finset.filter_subset _ C
-  have hM_set : IsMatchingSet G M :=
-    isMatchingSet_of_subgraph_isMatching hS (fun e he => (Finset.mem_filter.mp he).2)
-  have hC_sc : IsStrongCliqueSet G C := by
-    refine ⟨hC_edges, fun e₁ he₁ e₂ he₂ => ?_⟩
-    exact (strongAdj_iff_lineGraph_edist_le_two G
-      ⟨e₁, hC_edges e₁ he₁⟩ ⟨e₂, hC_edges e₂ he₂⟩).mpr
-      (hC_strong e₁ he₁ e₂ he₂ (hC_edges e₁ he₁) (hC_edges e₂ he₂))
-  exact cckp_lemma43_card_le G hk hC2k C M hC_sc hMC hM_set
+  have bound := cckp_lemma43_subgraph_encard G hk hC2k C
+    (fun {_} he => hC_edges _ he) (fun e he f hf => hC_strong e he f hf _ _) S hS hSC
+  have heq : (↑(C.filter fun e => e ∈ S.edgeSet) : Set (Sym2 V)) = S.edgeSet := by
+    ext e
+    exact Finset.mem_filter.trans (and_iff_right_of_imp (fun h => hSC h))
+  rw [← heq, Set.encard_coe_eq_coe_finsetCard] at bound
+  exact Nat.cast_le.mp bound
 
 end CCKP43
