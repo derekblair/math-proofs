@@ -1,0 +1,19 @@
+bases.py: OK
+decoder.py: OK
+id80.py: OK
+literal80.py: OK
+parity57.py: OK
+pilot.py: OK
+pilot80.py: OK
+rooted.py: OK
+sizing.py: OK
+markers.in: OK
+even16-pair.out: OK
+design.log: OK
+literal.log: OK
+pilot.log: OK
+PROOF.md: OK
+replay.sh: OK
+summary 48 1 834 10008
+lifted totals [('raw', 10008)]
+literal independent degree (4,2) permutations [(0, 114), (1, 720)] actual 0

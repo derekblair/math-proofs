@@ -1,0 +1,7 @@
+1 operations: 1 expression trees; 2 state/request checks
+2 operations: 2 expression trees; 14 state/request checks
+3 operations: 8 expression trees; 138 state/request checks
+4 operations: 40 expression trees; 1460 state/request checks
+5 operations: 224 expression trees; 15890 state/request checks
+6 operations: 1344 expression trees; 175644 state/request checks
+7 operations: 8448 expression trees; 1961652 state/request checks

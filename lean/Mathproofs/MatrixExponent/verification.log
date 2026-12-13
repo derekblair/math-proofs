@@ -1,0 +1,214 @@
+MATHLIB 56a005855ea17e0b0958f73ec801ae140b0a1679
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+SOURCE fda36ad26e76fcfd47c708a010ebfb279a29ca48 Mathproofs/MatrixExponent.lean
+SOURCE 477a42366d9770fde41b958b4f178a062c8e44c2 Mathproofs/MatrixExponent/Acceptance.lean
+SOURCE dbbf11dbb7c32a08a8639b1226a445f7dfbb3948 Mathproofs/MatrixExponent/AdjacentAcceptance.lean
+SOURCE 73ffcd45cec7050e0f4cafb9a70a483f05bec7e7 Mathproofs/MatrixExponent/ComparatorBridge.lean
+SOURCE c782ef0abee1339122f0acd50d77f0b624476511 Mathproofs/MatrixExponent/CompareExchange.lean
+SOURCE 828551a08727b13baff7bfd82a0c92ba1a3327b9 Mathproofs/MatrixExponent/IndexedLayer.lean
+SOURCE 852ac87eee2d485ee7161406b536524ff333e776 Mathproofs/MatrixExponent/LayerComposition.lean
+SOURCE e12bd1b85e2a834969b6bb58cbe02dd19233e7ec Mathproofs/MatrixExponent/LayerNetwork.lean
+SOURCE df36d346b953dd8f4549b726d5040398ac143455 Mathproofs/MatrixExponent/LayerOutput.lean
+SOURCE 248ba2429c44f18fd3a747e0b870109f96966411 Mathproofs/MatrixExponent/LayeredSorting.lean
+SOURCE 3190e97fbd8ee0a2e23db158609ab3029b4a058a Mathproofs/MatrixExponent/Network.lean
+SOURCE 67e6f628c82c903b9735342f5ceec9a9f1f43b93 Mathproofs/MatrixExponent/Regression.lean
+SOURCE 943a743c6b992d45404fed501f85132fe48e85fe Mathproofs/MatrixExponent/ScheduledLayer.lean
+SOURCE 58c537474e8427b67bae181c54eebedeade41be1 Mathproofs/MatrixExponent/Sorting.lean
+SOURCE bc8e38126b8c2ff51183e973b0ad411020cc42b3 Mathproofs/MatrixExponent/UpperBound.lean
+SOURCE dfd822deee8ef7861c6a8508142d9601d204828d Mathproofs/MatrixExponent/WordComparator.lean
+SOURCE dc636a8f522e8843effb80a075db1a9f67b9a391 Mathproofs/MatrixExponent/WordSwap.lean
+BUILD Mathproofs.MatrixExponent.Sorting
+'Mathproofs.MatrixExponent.Batcher.merge_count' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.sort_count' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.merge_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.sort_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_map' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_sorted_of_bools' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.antipode_offsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.antipode_zero_arc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.antipode_mod' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.split_cyclic_zero_arc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_shift_at' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_keeps_above' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.layerPrefix_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_merge_succ' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_layer_split_zero_arc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_merge_bool_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.opposite_halves_cyclic_zeros' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_sort_bool_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_sort_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT Mathproofs.MatrixExponent.Sorting 0
+BUILD Mathproofs.MatrixExponent.LayeredSorting
+'Mathproofs.MatrixExponent.Batcher.execute_sortLayers_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_sortLayers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.sortLayers_depth' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.sortLayers_valid' depends on axioms: [propext, Quot.sound]
+EXIT Mathproofs.MatrixExponent.LayeredSorting 0
+BUILD Mathproofs.MatrixExponent.Network
+'Mathproofs.MatrixExponent.Network.eval_binaryGate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_notGate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_singleGate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_splitter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.splitter_pin_contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.fork3_full_assignment' depends on axioms: [propext]
+'Mathproofs.MatrixExponent.Network.eval_fork3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_fork3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.chainLayout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.chain_assignment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.mux_assignment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_muxCore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_muxCore_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_muxCore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_selectFork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_selectFork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_mux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_mux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.mux_internal_assignment' depends on axioms: [propext]
+'Mathproofs.MatrixExponent.Network.bitSwapPins_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_bitSwap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_bitSwap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.compareCell_unique_connections' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Network.comparePins_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_compareCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_compareCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_cmpExtend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_cmpExtend_indicator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_cmpExtend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_cmpWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_cmpWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.twice_volume_le_five_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_substitute' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT Mathproofs.MatrixExponent.Network 0
+BUILD Mathproofs.MatrixExponent.WordComparator
+'Mathproofs.MatrixExponent.WordComparator.carry_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.WordComparator.carry_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.WordComparator.trace_iff' depends on axioms: [propext]
+'Mathproofs.MatrixExponent.WordComparator.accepted_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.WordComparator.acceptance_unique' depends on axioms: [propext]
+'Mathproofs.MatrixExponent.WordComparator.gateCount_eq' depends on axioms: [propext]
+'Mathproofs.MatrixExponent.WordComparator.valid_swapTrace_iff' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.WordComparator.swapOutputs_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.WordComparator.swapGateCount_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT Mathproofs.MatrixExponent.WordComparator 0
+BUILD Mathproofs.MatrixExponent.ComparatorBridge
+'Mathproofs.MatrixExponent.Network.cmpCarry_eq_wordCarry' depends on axioms: [propext]
+'Mathproofs.MatrixExponent.Network.eval_cmpWord_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_cmpWord_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT Mathproofs.MatrixExponent.ComparatorBridge 0
+BUILD Mathproofs.MatrixExponent.WordSwap
+'Mathproofs.MatrixExponent.Network.eval_swapExtend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_swapExtend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_swapWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_swapWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT Mathproofs.MatrixExponent.WordSwap 0
+BUILD Mathproofs.MatrixExponent.CompareExchange
+'Mathproofs.MatrixExponent.Network.exchangeAccept_min_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.exchangeWires_unique' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_exchangeWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_exchangeWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.exchangeSelector_eq_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT Mathproofs.MatrixExponent.CompareExchange 0
+BUILD Mathproofs.MatrixExponent.LayerNetwork
+'Mathproofs.MatrixExponent.Network.eval_layerNetwork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_layerNetwork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_layer_width_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT Mathproofs.MatrixExponent.LayerNetwork 0
+BUILD Mathproofs.MatrixExponent.IndexedLayer
+'Mathproofs.MatrixExponent.Network.indexedLayer_wordCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_indexedLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_indexedLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT Mathproofs.MatrixExponent.IndexedLayer 0
+BUILD Mathproofs.MatrixExponent.ScheduledLayer
+'Mathproofs.MatrixExponent.Batcher.execute_scheduled_comparator' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_scheduled_idle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_layer_at' depends on axioms: [propext]
+'Mathproofs.MatrixExponent.Batcher.execute_layer_idle' depends on axioms: [propext]
+'Mathproofs.MatrixExponent.Batcher.volume_scheduledLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.occupiedWire_injective' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.scheduledWords_occupied' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.scheduledWords_idle' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT Mathproofs.MatrixExponent.ScheduledLayer 0
+BUILD Mathproofs.MatrixExponent.LayerOutput
+'Mathproofs.MatrixExponent.Network.indexedLayerAccept_iff_output' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_indexedLayer_boundary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.eval_scheduledLayer_boundary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.scheduledOutput_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.WordComparator.value_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT Mathproofs.MatrixExponent.LayerOutput 0
+BUILD Mathproofs.MatrixExponent.LayerComposition
+'Mathproofs.MatrixExponent.Network.eval_serial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_serial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_serial_deterministic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.eval_serial_scheduledLayers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.eval_levelNetwork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.volume_levelNetwork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.wiredSorting_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT Mathproofs.MatrixExponent.LayerComposition 0
+BUILD Mathproofs.MatrixExponent.AdjacentAcceptance
+'Mathproofs.MatrixExponent.Network.eval_strictWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_strictWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.adjacentStrict_iff_strictMono' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.adjacentStrict_iff_injective_of_monotone' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.comparator_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_injective_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.wiredSorting_adjacent_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_terminal_deterministic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT Mathproofs.MatrixExponent.AdjacentAcceptance 0
+BUILD Mathproofs.MatrixExponent.Acceptance
+'Mathproofs.MatrixExponent.Network.checker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_checker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_checker' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT Mathproofs.MatrixExponent.Acceptance 0
+BUILD Mathproofs.MatrixExponent.UpperBound
+'Mathproofs.MatrixExponent.Network.eval_checkerAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_checkerAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_distinctNetwork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_distinctNetwork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.distinctNetwork_upperBound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT Mathproofs.MatrixExponent.UpperBound 0
+BUILD Mathproofs.MatrixExponent.Regression
+'Mathproofs.MatrixExponent.Network.distinctPair_characteristicTwo' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Network.repeatedPair_characteristicTwo' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Network.distinctPair_reindexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT Mathproofs.MatrixExponent.Regression 0
+BUILD Mathproofs.MatrixExponent
+EXIT Mathproofs.MatrixExponent 0
+terminal 17 strict Lean module checks

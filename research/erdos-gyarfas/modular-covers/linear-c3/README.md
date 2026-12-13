@@ -1,0 +1,24 @@
+# Dyadic cycles in K₃,₃ and Q₃ lifts with any linear C₃ action
+
+**Theorem.** Let (V) be a finite-dimensional vector space over a finite field, and let (T) be a linear map with (T^3=I). Every regular voltage lift of (K_{3,3}) or (Q_3) by (V\rtimes_T C_3) contains a simple cycle of length 4, 8, 16, or 32. The uniform bound is sharp by the connected examples in [the scalar case](../affine-prime/ALL-SCALAR-TRANSLATIONS.md). This covers the trivial action, mixtures of distinct irreducible summands, and characteristic-three nonsemisimple actions. Disconnected lifts are included. It does not settle the full Erdős–Gyárfás conjecture.
+
+There is also a coprime-order extension: replace (V) by any finite abelian group (A) whose order has no prime factors in ({2,3,5,7,13,19,31}), and let (T) be any automorphism with (T^3=I). The same bound holds.
+
+## Proof ingredients
+
+Normalize the tree labels to identity and enumerate the 81 or 243 quotient-exponent choices. For each choice maintain independent equations for the components of the translation labels. A root covers all labels after the stated conjugation normalization. Each node gives a formal closed dyadic walk. If two actual lifted vertices on the walk coincide, the prefixes have equal base vertex and quotient exponent, and their translation differences vanish **in every component simultaneously**. Intersect the parent with these equations, use that child, and decrease total remaining dimension. The certificate includes every such pair. This is the semantic rule in the standalone Lean file `CollisionCertificate.lean`.
+
+- **Generic proof and coprime order.** Use the two blocks (mathbb Q) and (mathbb Q[z]/(z^2+z+1)). Where 3 acts invertibly, ((I+T+T^2)/3) projects to the (T)-fixed part. Its complement is killed by (I+T+T^2), so multiplication by (z) there denotes (T). On the complement an Eisenstein pivot (a+bT) has inverse obtained using norm (a^2-ab+b^2), because ((a+bT)(a+bT^2)=(a^2-ab+b^2)I). All identities, row operations and root normalization are valid in finite abelian groups of the stated coprime order; (1-T^b) is invertible on the complement when (b=1,2), so conjugate away that part of the first nontrivial quotient label. The fixed part is not normalized away. Exact rational verification visits 1,762 and 5,061 nodes; the complete list of excluded primes is the list above (including 3 for the projector).
+- **Characteristics 2 and 5.** The trivial and nontrivial blocks use (mathbf F_4) or (mathbf F_{25}) as coefficient field. The trivial summand can be extended to that field: its original vectors inject into the extended vector space, and the original lift is one of the specialized assignments. The nontrivial module is already a vector space over the quadratic field through the action of (T).
+- **Characteristics 7, 13, 19 and 31.** Use three simultaneous row spaces over the prime field, with multipliers (1,z,z^2) respectively; (X^3-1) splits into three distinct linear factors. All potential collisions impose the rows in all three blocks. The certificate covers arbitrary dimensions of the three eigenspaces, not merely three scalars.
+- **Characteristic 3.** On the underlying (mathbf F_3)-space, ((T-I)^3=0). Every finite module embeds equivariantly in finitely many copies of the regular three-dimensional Jordan block: the shorter blocks are invariant subspaces of the length-three block. Thus it suffices to prove the statement for the direct sum of arbitrary copies. Each voltage has three entries in a common vector space. For the first nonzero quotient exponent, conjugation can zero the first two coordinates of its translation, since (operatorname{im}(T^b-I)) is precisely those first two coordinates; the last coordinate is retained. Each collision imposes all three row equations on the combined space of (3r) label coordinates. The separate exact verifier checks 838 and 1,970 certificate nodes. Embedding the voltage group again preserves the component containing the identity sheet, so a witnessed cycle there has all its vertices in the original smaller lift. In all characteristics the checked walks start at the identity sheet.
+
+## Replay and limitations
+
+```sh
+bash replay.sh
+# In a Lean 4.27 + matching Mathlib project, optional standalone kernel:
+lake env lean CollisionCertificate.lean
+```
+
+The replay regenerates witnesses and verifies every root, lifted-walk closure, potential repeated vertex, and lower-dimensional child with independent arithmetic. The certificate generators use an auxiliary prime only for the generic search; the corresponding verification is exact over the rational fields. The Lean theorem checks the semantic kernel and its axiom list, **not** the concrete graph certificates, the arithmetic implementation, or the representation-theoretic reductions. This is a reproducible computer-assisted scoped theorem, not an assertion of priority.

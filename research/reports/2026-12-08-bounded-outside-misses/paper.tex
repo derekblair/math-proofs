@@ -1,0 +1,293 @@
+\documentclass[11pt]{article}
+% Use cached Latin Modern Type 1 fonts.
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\C}{\mathrm{C}}
+\newcommand{\LL}{\mathrm{L}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\Ex}{\mathbb{E}}
+\title{Bounded Outside Misses and Balanced Antichain Pairs}
+\author{Derek Blair}
+\date{December 9, 2026\\[3pt]\small Preprint: a restricted theorem with partial Lean formalization}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $A$ be an antichain of $k$ marked elements of a finite poset. Suppose
+each outside element below some mark is incomparable to at most $r$ marks,
+and each outside element above some mark is incomparable to at most $s$
+marks. A written argument gives a $1/3$-balanced pair in $A$ when
+$r,s\geq1$ and $k\geq3(r+s)-1$, with one-sided thresholds $k\geq3r$
+or $k\geq3s$. The formalized part consists of ternary-word score bounds
+of arbitrary admissible length, a finite real-weight mixture contradiction,
+and the threshold arithmetic. The poset conditioning, exchangeability,
+and translation to those scores remain written mathematics. This is a
+restricted result and a partial formalization, with no claim to resolve
+the unrestricted $1/3$--$2/3$ conjecture or to establish priority.
+\end{abstract}
+
+\section{Statement and scope}
+
+For distinct elements $a,b$ of a finite poset $P$, write $a\prec b$ when
+$a$ occurs before $b$ in a uniformly chosen linear extension of $P$.
+The pair is \emph{$1/3$-balanced} if
+\[
+  \frac13\leq\Prb(a\prec b)\leq\frac23.
+\]
+The probability refers to all linear extensions, with equal weight.
+
+\begin{theorem}[Bounded outside misses; written theorem]\label{thm:poset}
+Let $P$ be a finite poset and $A\subseteq P$ an antichain of size $k\geq2$.
+Let $r,s$ be nonnegative integers. Assume that every $v\in P\setminus A$ below at least
+one member of $A$ is incomparable to at most $r$ members of $A$, and every
+$v\in P\setminus A$ above at least one member of $A$ is incomparable to
+at most $s$ members of $A$. There is a $1/3$-balanced pair in $A$ in each
+of the following cases:
+\begin{enumerate}
+\item $r,s\geq1$ and $k\geq3(r+s)-1$;
+\item $r\geq1$, $s=0$, and $k\geq3r$;
+\item $r=0$, $s\geq1$, and $k\geq3s$.
+\end{enumerate}
+If $r=s=0$, every two distinct marks have comparison probability $1/2$.
+\end{theorem}
+
+An outside element incomparable to every mark imposes no restriction.
+No outside element can be below one mark and above another, by
+transitivity and the antichain property. The miss budgets apply to each
+outside element separately; the sets of missed marks may overlap.
+Theorem~\ref{thm:poset} is not itself an exported Lean theorem.
+
+\section{Conditioning and the majority order}
+
+Condition first on the order induced on the outside elements. Its slots
+are the gaps before, between, and after those elements. Each mark has a
+release slot after its last outside predecessor and a deadline slot
+before its first outside successor; absent predecessors or successors
+give the respective boundary slot. Let $R$ be the largest release and
+$S$ the smallest deadline.
+
+If $R$ is not the initial slot, the outside predecessor witnessing $R$
+is below some mark and misses at most $r$ marks. Any mark with release
+strictly before $R$ must be one of these misses. Thus at most $r$ releases
+are earlier than $R$. The statement is immediate when $R$ is the initial
+slot. Dually, at most $s$ deadlines are later than $S$. In the three
+positive-budget cases of the theorem, $k>r+s$, so some mark has release
+$R$ and deadline $S$. Its feasible slot implies $R\leq S$.
+
+In a linear extension, let $E$ be the ordered list of marks occupying
+slots strictly before $R$, and $L$ the ordered list occupying slots
+strictly after $S$. Then $|E|\leq r$ and $|L|\leq s$. Further condition
+on these exact ordered lists. The remaining, central marks occupy the
+common interval of slots $[R,S]$. Permuting central labels in their
+positions preserves all order constraints: every mark is permitted in
+every such slot, and marks are mutually incomparable. This permutation
+action preserves the uniform conditional distribution. Consequently,
+the conditional signed comparison of two central marks has expectation
+zero. The argument also applies when $R=S$.
+
+Suppose, for contradiction, that no marked pair is balanced. Orient each
+pair toward the order having probability strictly larger than $2/3$.
+A directed triangle is impossible: at most two of its three directed
+comparisons can be satisfied by a total order, whereas their expected
+number would exceed two. A tournament without directed triangles is
+transitive, so label the marks $1,\ldots,k$ in its order. Each adjacent
+signed margin
+\[
+ d_i=\Prb(i\prec i+1)-\Prb(i+1\prec i),\qquad 1\leq i<k,
+\]
+is strictly greater than $1/3$.
+
+\section{The formal score certificates}
+
+For a conditional pattern, record the categories $\E,\C,\LL$ along the
+majority-label order. Define the integer score function $\sigma$ by
+\[
+\begin{array}{c|rrr}
+\sigma&\E&\C&\LL\\\hline
+\E&1&1&1\\
+\C&-1&0&1\\
+\LL&-1&-1&1
+\end{array}
+\]
+Rows are left categories and columns are right categories. Category
+increases force the forward comparison, category decreases force the
+backward comparison, and two central marks have zero conditional signed
+margin. Equal noncentral categories have signed margin at most one.
+Thus $\sigma$ upper-bounds each conditional adjacent signed margin.
+
+For a word $c=(c_1,\ldots,c_n)$, let
+$a(c)=|\{i:c_i\ne\C\}|$. For $n\geq3$ put
+\[
+ W_2(c)=\sigma(c_1,c_2)
+       +2\sum_{i=2}^{n-2}\sigma(c_i,c_{i+1})
+       +\sigma(c_{n-1},c_n).
+\]
+For $n\geq2$ put
+\[
+ W_1(c)=\sigma(c_1,c_2)
+       +2\sum_{i=2}^{n-1}\sigma(c_i,c_{i+1}).
+\]
+Empty sums are zero.
+
+\begin{lemma}[Ternary score bounds]\label{lem:scores}
+For every word of length $n\geq3$, $W_2(c)\leq2a(c)$. If the word
+contains both $\E$ and $\LL$, then $W_2(c)\leq2a(c)-2$.
+For every word of length $n\geq2$ containing $\E$ and no $\LL$,
+$W_1(c)\leq2a(c)-1$.
+\end{lemma}
+
+The corresponding declarations in the \texttt{TernaryScore} namespace are:
+\begin{quote}\ttfamily
+unrestricted\_score\_bound,\\
+two\_score\_bound,\\
+early\_score\_bound.
+\end{quote}
+The first two encode words as an initial pair, an arbitrary middle list,
+and a final letter; the last encodes an initial pair and arbitrary tail.
+There is no finite length cutoff. Their lower length limits suffice for
+the applications, where $k\geq5$ in the two-sided case and $k\geq3$
+in the one-sided cases.
+
+\paragraph{Proof mechanism.}
+The Lean proof uses a finite potential depending on whether $\E$ and
+$\LL$ have already occurred and on the last category. Constructor case
+analysis and kernel \texttt{decide} prove the initial, transition, and
+terminal inequalities. List induction propagates the potential over an
+arbitrary middle list. The identity \texttt{inner\_eq} identifies the
+recursive cost as twice the number of active letters minus the internal
+score. The terminal inequalities then give deficits of two, one, or zero,
+as required in Lemma~\ref{lem:scores}.
+
+The corresponding written charging argument assigns every positive edge
+to an eligible endpoint: its left early mark or its right late mark.
+The assigned budget is at most twice the number of active marks. When
+both types occur, the first early mark either lies at the first position
+and saves one boundary unit, or has a negative incoming edge. The last
+late mark gives the dual saving. Distinct negative edges save at least
+two units. If these edges coincide internally, their weight is two;
+if they coincide at a boundary, a late mark at the first position or an
+early mark at the last position already has zero incident budget of the
+eligible kind, saving two. With only early marks, the first early mark
+saves at least one unit for the one-sided weighting.
+
+\begin{lemma}[Finite mixture contradiction]\label{lem:mixture}
+Let $\Omega$ and $I$ be finite sets with $I\ne\varnothing$. Let
+$m_x\geq0$, $w_i>0$, $q_{xi}\in\mathbb R$, and $B\in\mathbb R$.
+The following three conditions cannot hold simultaneously:
+\begin{align*}
+ \sum_{i\in I}w_iq_{xi}&\leq B &&(x\in\Omega),\\
+ B&\leq\frac13\sum_{i\in I}w_i,\\
+ \frac13\sum_{x\in\Omega}m_x&<\sum_{x\in\Omega}m_xq_{xi}
+ &&(i\in I).
+\end{align*}
+\end{lemma}
+
+This is \texttt{mixture\_contradiction} in the \texttt{BoundedMissScore}
+namespace. It requires no normalization of the masses. To prove it, multiply the pointwise bound
+by $m_x$ and sum. Multiply each strict margin inequality by $w_i$ and
+sum over the nonempty set $I$. Commuting the finite sums gives an upper
+and a strictly incompatible lower bound, using the threshold inequality
+and $\sum_xm_x\geq0$.
+
+The two arithmetic certificates, valid for arbitrary integers $k,r,s$,
+are
+\begin{align*}
+ 3(r+s)-1\leq k&\ \Longrightarrow\ 3(2(r+s)-2)\leq2k-4,\\
+ 3r\leq k&\ \Longrightarrow\ 3(2r-1)\leq2k-3.
+\end{align*}
+Their names are \texttt{two\_sided\_threshold} and
+\texttt{one\_sided\_threshold} in the same namespace. No positivity
+hypotheses are needed for these arithmetic implications alone.
+
+\section{Completing the written argument}
+
+In the two-sided case use the weights defining $W_2$, of total $2k-4$.
+If both noncentral lists occur, Lemma~\ref{lem:scores} bounds the pattern
+score by $2(r+s)-2$. If either list is empty, its unrestricted bound is
+at most $2\max(r,s)\leq2(r+s)-2$, since $r,s\geq1$.
+Every conditional weighted signed score is therefore at most
+$B=2(r+s)-2$. Mixing over the finite conditional patterns gives
+\[
+ \sum_{i=1}^{k-1}w_i d_i\leq B.
+\]
+But all $d_i>1/3$, so the left side is greater than $(2k-4)/3$, which
+is at least $B$ by the threshold arithmetic. This is exactly the
+contradiction isolated in Lemma~\ref{lem:mixture}, once the written
+conditioning and score domination have supplied its hypotheses.
+
+If $s=0$ and $r\geq1$, late marks are absent. The $W_1$ bound is at most
+$2r-1$ whenever an early mark occurs; otherwise the word is entirely
+central and has score zero. The total weight is $2k-3$, so $k\geq3r$
+gives the same contradiction. The case $r=0<s$ follows by duality,
+reversing the order and exchanging early and late. This duality is a
+written step, not a separate Lean certificate in this dossier.
+Finally, if $r=s=0$, each outside element is below all marks, above all
+marks, or incomparable to all marks. Any permutation of marked labels
+therefore preserves linear extensions. Swapping two distinct labels
+proves comparison probability $1/2$.
+
+\section{Lean verification and limitations}
+
+The formal sources are \texttt{TernaryScore.lean} and
+\texttt{BoundedMissScore.lean}. The checked-in repository pin for this
+verification is Lean 4.35.0 with Mathlib revision
+\begin{center}
+\texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+\end{center}
+The dossier README's Lean 4.34.1 and older Mathlib revision describe a
+different environment and do not override those pins.
+
+\paragraph{Fresh verification results.}
+Both original source files were freshly compiled with the pinned
+toolchain and matching cached Mathlib dependencies, using
+\begin{center}
+\texttt{lean -j1 --trust=0 -DwarningAsError=true FILE.lean}.
+\end{center}
+Both commands exited with code zero and no warnings. A source scan found
+zero occurrences of \texttt{sorry}, \texttt{admit},
+\texttt{native\_decide}, or \texttt{axiom}. An additional audit printed
+axiom dependencies for all 15 theorem declarations and exited with code
+zero. Every reported dependency belonged to
+$\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$.
+The real-mixture theorem uses all three; the threshold and principal
+score inequalities use only \texttt{propext} and \texttt{Quot.sound}.
+The identity \texttt{inner\_eq} and finite constructor checks use only
+\texttt{propext}. Full commands, exit codes, and axiom output are recorded
+in the accompanying \texttt{VERIFY-338.md}.
+
+The exported formal statements concern category lists, finite sums of
+real numbers, and integer inequalities. They do not quantify over posets
+or linear extensions. In particular, the slot model, the conditional
+exchangeability argument, the majority tournament, the domination by
+category scores, and their assembly into Theorem~\ref{thm:poset} remain
+unformalized. The earlier finite computational sweep is not used by the
+arbitrary-length Lean proofs. Background references
+\cite{olson-sagan,aires,chan-pak} place the subject in context; this note
+does not establish that its particular bounded-miss criterion is new.
+
+\begin{thebibliography}{9}
+\bibitem{olson-sagan}
+Emily J. Olson and Bruce E. Sagan,
+\emph{On the $1/3$--$2/3$ Conjecture},
+arXiv:1706.04985, 2017, revised 2018.
+\url{https://arxiv.org/abs/1706.04985}.
+
+\bibitem{aires}
+Max Aires,
+\emph{Proof of the Kahn Saks Conjecture},
+arXiv:2609.30895, 2026.
+\url{https://arxiv.org/abs/2609.30895}.
+
+\bibitem{chan-pak}
+Swee Hong Chan and Igor Pak,
+\emph{Linear extensions of finite posets},
+EMS Surveys in Mathematical Sciences, published online 2025.
+\url{https://doi.org/10.4171/EMSS/97}.
+\end{thebibliography}
+\end{document}

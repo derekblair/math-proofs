@@ -1,0 +1,17 @@
+T1 done
+T2 identity done
+T2a done
+  t=1  R2=3/14 ~ 0.2143
+  t=1/2  R2=27/110 ~ 0.2455
+  t=1/5  R2=3/14 ~ 0.2143
+  t=1/10  R2=39/230 ~ 0.1696
+  t=1/100  R2=2181/20210 ~ 0.1079
+  t=1/10000  R2=20018001/200020010 ~ 0.1001
+T2b done
+T3 done
+  CoT pressure t=1: hack rate=0.5000 recall=0.9000 undetected=0.0500
+  CoT pressure t=1/10: hack rate=0.1597 recall=0.4737 undetected=0.0840
+  CoT pressure t=1/1000: hack rate=0.0917 recall=0.0089 undetected=0.0908
+T4 done
+  T5 hack rate vs pressure: [0.3, 0.3235, 0.3571, 0.4231, 0.4767, 0.4995]
+ALL OK
