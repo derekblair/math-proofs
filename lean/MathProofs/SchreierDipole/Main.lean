@@ -1,5 +1,6 @@
 import MathProofs.SchreierDipole.Odd
 import MathProofs.SchreierDipole.Two
+import MathProofs.SchreierDipole.Theta
 import MathProofs.SchreierDipole.Wide
 
 /-! Precise remaining cases of the finite-index theorem. Neither
@@ -16,25 +17,36 @@ def Headline : Prop :=
       Proper H x y → Dyadic (Edge H x y)
 
 /-- There are twenty possible nonzero displacements up to sign.
-Only odd, nontrivial derived actions are needed. -/
+Only odd, nontrivial derived actions without a smaller arm contraction are needed. -/
 def Residual : Prop :=
   ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
     (H : Subgroup G) (x y : G), Subgroup.closure ({x,y} : Set G) = ⊤ →
-      Proper H x y → ¬2 ∣ Nat.card (commutator G) → ¬commutator G ≤ H →
+      Proper H x y → ¬2 ∣ Nat.card (commutator G) → ¬commutator G ≤ H → ¬Contractible H x y →
       (∃ d : Site, d ≠ 0 ∧ Near d ∧ d ∈ periods H x y) → Dyadic (Edge H x y)
 
-theorem odd_case [Finite G] [IsMulCommutative (commutator G)]
-    (rest : Residual.{u}) (gen : Subgroup.closure ({x,y} : Set G) = ⊤)
-    (proper : Proper H x y) (odd : ¬2 ∣ Nat.card (commutator G)) : Dyadic (Edge H x y) := by
-  by_cases ab : commutator G ≤ H
-  · exact abelian_case H x y ab proper
-  by_cases h : Clear H x y
-  · exact (clear_short H x y h).dyadic
-  apply rest G H x y gen proper odd ab
-  unfold Clear at h
-  push Not at h
-  obtain ⟨d, hd, hm, hn⟩ := h
-  exact ⟨d, hn, hd, hm⟩
+theorem odd_case (rest : Residual.{u}) (n : ℕ) :
+    ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
+      (H : Subgroup G) (x y : G), Nat.card (Coset H) = n →
+      Subgroup.closure ({x,y} : Set G) = ⊤ → Proper H x y →
+      ¬2 ∣ Nat.card (commutator G) → Dyadic (Edge H x y) := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    intro G _ _ _ H x y size gen proper odd
+    by_cases ab : commutator G ≤ H
+    · exact abelian_case H x y ab proper
+    by_cases h : Clear H x y
+    · exact (clear_short H x y h).dyadic
+    by_cases hc : Contractible H x y
+    · obtain ⟨K,a,b,k,hk,hg,lt,⟨p⟩⟩ := hc
+      rw [size] at lt
+      have := subgroup_meta K
+      apply compress _ a b (fun _ _ => edge_symm H x y) hk p
+      exact fun hp => ih _ lt K _ a b rfl hg hp (subgroup_odd K odd)
+    apply rest G H x y gen proper odd ab hc
+    unfold Clear at h
+    push Not at h
+    obtain ⟨d, hd, hm, hn⟩ := h
+    exact ⟨d, hn, hd, hm⟩
 
 /-- In the finite case first project through the 2-primary derived subgroup,
 then divide it out. A projected parallel pair is handled by the lift itself. -/
@@ -49,7 +61,7 @@ theorem finite_case [Finite G] [IsMulCommutative (commutator G)]
     rw [show f.ker = primary G from QuotientGroup.ker_mk' _]
     exact le_sup_right
   have := meta_image f onto
-  exact pullback _ f onto ker (odd_case _ _ _ rest (generated_image f onto gen)
+  exact pullback _ f onto ker (odd_case rest _ _ _ _ _ rfl (generated_image f onto gen)
     (proper_image _ f onto ker h) (derived_odd G))
 
 /-- The inverse in the right permutation representation makes this a
@@ -71,7 +83,7 @@ theorem finite_image [Finite (Coset H)] [IsMulCommutative (commutator G)]
 
 theorem headline_iff : Headline.{u} ↔ Residual.{u} := by
   constructor
-  · intro h G _ _ _ H x y gen proper _ _ _
+  · intro h G _ _ _ H x y gen proper _ _ _ _
     exact h G H x y gen proper
   · intro h G _ _ H _ x y gen proper
     exact finite_image H x y h gen proper

@@ -1,3 +1,4 @@
+import Mathlib.Tactic.Push
 import MathProofs.SchreierDipole.Catalogue
 
 /-! A local contradiction around one nonzero face. Horizontal, vertical
