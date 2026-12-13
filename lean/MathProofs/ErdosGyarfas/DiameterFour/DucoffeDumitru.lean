@@ -6,14 +6,14 @@ import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Conjectures
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.SmallOrders
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Royle15
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders17
-import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders25
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders26
 
 /-!
 # Ducoffe–Dumitru structural theory, small orders and SMS coverage (PR #140)
 
 Umbrella module assembling the complete formalization of Sections 2–4 of Ducoffe–Dumitru,
 *Towards a more structured search for Erdős–Gyárfás counter-examples*, arXiv:2609.28594v1,
-together with the proof through order 25 and the Section 5 reduction.
+together with the proof through order 26 and the Section 5 reduction.
 
 * **Section 2 (`Connectivity.lean`):** Lemma 2.1 (`edge_in_dyadic_plus_one_cycle`),
   Corollary 2.2 (`connected`, `not_isBridge`, `isEdgeConnected_two`),
@@ -31,11 +31,11 @@ together with the proof through order 25 and the Section 5 reduction.
   (`hasDyadicCycle_of_le_15`, `IsMinCounterexample.sixteen_le_card`);
 * **Orders 16 and 17** (`Orders17.lean`) use `Cert16` to include 16-cycles.
 * **Section 5** (`Section5.lean`) proves the reduction to semantic SMS zero-counts.
-* **Orders through 25** (`Orders25.lean`) follow from local symmetry and isolated padding.
-  Table 1 zero-counts for orders 26 through 40 remain hypotheses in `theorem51_part1_of_sms25`.
+* **Orders through 26** (`Orders26.lean`) follow from local symmetry and isolated padding.
+  Table 1 zero-counts for orders 27 through 40 remain hypotheses in `theorem51_part1_of_sms26`.
 * **Exact residual reduction:** `DucoffeDumitruMin lo hi` asserts that no lexicographically minimal
   Erdős–Gyárfás counterexample exists on `Fin n` for `lo < n ≤ hi`. In particular,
-  `ducoffeDumitruOrder40_of_min25` requires only `DucoffeDumitruMin 25 40`.
+  `ducoffeDumitruOrder40_of_min26` requires only `DucoffeDumitruMin 26 40`.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour
@@ -172,37 +172,37 @@ theorem ducoffeDumitruMin_17_40_of_sms
     · exact sms_complete (fun _ _ _ _ e h => h.of_iso e) h1 G hG.satE1 hG.no_dyadic
     · exact sms_complete (fun _ _ _ _ e h => h.of_iso e) h2 G hG.satE2 hG.no_dyadic
 
-/-! ### General orders through 25 -/
+/-! ### General orders through 26 -/
 
-/-- The first ten orders of the former residual are now unconditional. -/
-theorem ducoffeDumitruMin_15_25 : DucoffeDumitruMin 15 25 := by
+/-- The first eleven orders of the former residual are now unconditional. -/
+theorem ducoffeDumitruMin_15_26 : DucoffeDumitruMin 15 26 := by
   intro n _ hn G _ hG
-  have h26 := hG.twentysix_le_card
-  rw [Fintype.card_fin] at h26
+  have h27 := hG.twentyseven_le_card
+  rw [Fintype.card_fin] at h27
   omega
 
-theorem ducoffeDumitruMin_15_of_25 {hi : ℕ} (h : DucoffeDumitruMin 25 hi) :
+theorem ducoffeDumitruMin_15_of_26 {hi : ℕ} (h : DucoffeDumitruMin 26 hi) :
     DucoffeDumitruMin 15 hi := fun n h15 hhi G _ => by
-  by_cases h25 : 25 < n
-  · exact h n h25 hhi G
-  · exact ducoffeDumitruMin_15_25 n h15 (by omega) G
+  by_cases h26 : 26 < n
+  · exact h n h26 hhi G
+  · exact ducoffeDumitruMin_15_26 n h15 (by omega) G
 
-theorem ducoffeDumitruOrder40_of_min25 (h : DucoffeDumitruMin 25 40) :
+theorem ducoffeDumitruOrder40_of_min26 (h : DucoffeDumitruMin 26 40) :
     DucoffeDumitruOrder40 :=
-  ducoffeDumitruOrder40_of_min15 (ducoffeDumitruMin_15_of_25 h)
+  ducoffeDumitruOrder40_of_min15 (ducoffeDumitruMin_15_of_26 h)
 
-/-- Only the five E₀ orders 26–30 and the ten E₁/E₂ orders 31–40 are hypotheses.
+/-- Only the four E₀ orders 27–30 and the ten E₁/E₂ orders 31–40 are hypotheses.
 The remaining positive E₀ orders are independently discharged by the symmetric checker. -/
-theorem theorem51_part1_of_sms25
-    (hE0 : ∀ n, 25 < n → n ≤ 30 → SMSRefuted n (fun G _ => SatE0 G))
+theorem theorem51_part1_of_sms26
+    (hE0 : ∀ n, 26 < n → n ≤ 30 → SMSRefuted n (fun G _ => SatE0 G))
     (hE12 : ∀ n, 31 ≤ n → n ≤ 40 →
       SMSRefuted n (fun G _ => SatE1 G) ∨ SMSRefuted n (fun G _ => SatE2 G)) :
     DucoffeDumitruOrder40.{u} := by
   refine theorem51_part1_of_sms ?_ hE12
   intro n h17 h30
-  by_cases h25 : 25 < n
-  · exact hE0 n h25 h30
-  · exact smsRefuted_E0_of_le_25 (by omega) (by omega)
+  by_cases h26 : 26 < n
+  · exact hE0 n h26 h30
+  · exact smsRefuted_E0_of_le_26 (by omega) (by omega)
 
 end DucoffeDumitru
 

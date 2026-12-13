@@ -109,8 +109,8 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   `Connectivity`, `Conjectures`, `SmallOrders` (analytical `n ≤ 9`), `Cert`, and `Royle15` (115
   degree-sequence cases, 17 certificate shards, 720,972 nodes), together with `DucoffeDumitruMin`,
   `IsReducedMinCounterexample`, `hasDyadicCycle_of_ddMin`, `ducoffeDumitruOrder40_of_min15`, and
-  `ducoffeDumitruOrder40_of_reduced`. `Orders17` adds 16-cycle certificates. `Orders25` uses
-  `Symmetric` and 29 rooted cases to prove `hasDyadicCycle_of_le_25` and `smsRefuted_E0_of_le_25`.
+  `ducoffeDumitruOrder40_of_reduced`. `Orders17` adds 16-cycle certificates. `Orders26` uses
+  `Symmetric` and 31 rooted cases to prove `hasDyadicCycle_of_le_26` and `smsRefuted_E0_of_le_26`.
   `Section5` supplies the SMS coverage and invariance proofs. `Threshold`, `TableOne` and
   `Search` compose sequential counters into CNFs and prove the refutation rules complete.
 * `DiameterFour.Statements`: the three headline theorems, Ducoffe–Dumitru Theorem 5.1 (1) and
@@ -133,9 +133,9 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   tightened minimal-counterexample reductions eliminating `n ≤ 15` unconditionally
   (`singleHubTheorem_of_ddMin38`, `mixedHubTheorem_of_ddMin39`, `twoDegreeFourTheorem_of_ddMin40`,
   `allThreeTheorems_of_ddMin40`, `allThreeTheorems_of_reduced`), retaining all earlier bridge
-  theorems unchanged. The strongest reductions `singleHubTheorem_of_ddMin25_38`,
-  `mixedHubTheorem_of_ddMin25_39`, `twoDegreeFourTheorem_of_ddMin25_40`,
-  `allThreeTheorems_of_ddMin25_40`, `allThreeTheorems_of_reduced25` and `allThreeTheorems_of_sms25`
-  leave only the indicated orders above 25. `allThreeTheorems_of_tableOne` states the
+  theorems unchanged. The strongest reductions `singleHubTheorem_of_ddMin26_38`,
+  `mixedHubTheorem_of_ddMin26_39`, `twoDegreeFourTheorem_of_ddMin26_40`,
+  `allThreeTheorems_of_ddMin26_40`, `allThreeTheorems_of_reduced26` and `allThreeTheorems_of_sms26`
+  leave only the indicated orders above 26. `allThreeTheorems_of_tableOne` states the
   remaining search obligations directly for the CNFs.
 -/
