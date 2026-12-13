@@ -255,31 +255,38 @@ when its score reaches $T-q$. Such a cut exists since increments are
 zero or one. A cut inside a power needs only the complete copies and one
 partial base, hence at most one additional factor. In the remaining
 suffix the target inclusive of its incoming edge is $t=\min(T,q)$.
-For the empty prefix use the given low order in constant blocks.
-After a positive cut, group the remaining types in last-occurrence order.
-Its cost including the incoming edge is at most $q$. Section~1 now
-gives the desired suffix. Each change of type there is either a jump or
-a strict rise. A strict rise exhausts its earlier type, so there are at
-most $q$ such rises, and for a nonempty suffix at least its last type
-is never exhausted by a rise. Thus at most $t+q$ constant runs suffice.
+For the empty prefix use the given quotient order as a low order.
+After a positive cut, use last-occurrence order of the remaining types.
+Its cost including the incoming edge is at most $q$. In either case
+we have a low order with one copy per remaining type.
 
-\head{A small explicit interpolation problem} For a paper algorithm
-one may retain just the endpoints of the first $t$ jumping edges of the
-remaining high suffix and one position per remaining type. Keep the
-incoming predecessor outside this sample. These at most $2t+q$ positions
-preserve the selected adjacencies and their score contribution. Score
-the low order with the sample multiplicities and interpolate on these
-short words. Restore missing copies in constant runs as in Section~3.
-This refinement uses the same interval argument. The formal target
-theorem uses the entire mathematical suffix.
+\head{Interpolation on at most $2q$ letters} Within the high suffix
+stop just after the $t$-th jump, counting the incoming edge. Use the
+empty segment for $t=0$. Retain one letter per constant run of this
+segment. Every change between runs is a jump or a strict rise.
+A strict rise exhausts its earlier type, and the last type never
+makes such a rise in the segment. Thus the retained length is at most
+$t+d$, where $d$ counts types seen so far. Append one representative
+of each still missing type in last-occurrence order in the tail.
+This subword has length at most $t+q\le 2q$ and score at least $t$.
 
-Jump positions and one occurrence per type can be found by scanning
-bases and using the displayed power formula to skip copies, treating
-zero cyclic scores separately. Only $O(q)$ positions must be selected.
-This gives polynomial bit time given the two input brackets. The Lean
-results here concern the formula, the cut and the size guarantee.
+Give the low order these new sample counts by forming constant runs.
+Its cost is unchanged. Section~1 produces an interpolant on just these
+sample letters. At the final occurrence of each type emit its missing
+copies in the same constant run. This preserves legality, score and the
+bound of $2q$ singleton powers, one per sample position.
 
-\finish{verify\string_iff, split\string_code, run\string_bound, short\string_suffix, quotient\string_target}
+\head{Finding the sample} On paper, locating each score cut needs a
+scan of factors, division by the cyclic score when positive and a scan
+of one base. Skip constant powers while collecting runs. A nonconstant
+base has positive cyclic score, so only $O(q)$ complete nonconstant
+copies can precede the residual threshold. Last occurrences in the
+tail can be found by reading one final copy per positive power. The
+interval recursion takes a single shorter branch at each step. This
+gives polynomial bit time from the two brackets. Lean proves the
+sample reduction and the lift, without a machine cost model.
+
+\finish{verify\string_iff, small\string_bracket, small\string_target, short\string_suffix, quotient\string_target}
 
 \section{05}{A greedy rule on distinct labels}
 \noindent
@@ -422,7 +429,7 @@ accepted word by literal greedy choice. It gives no guarantee that this
 particular word has a short code. The compression in Theorem~1 can
 change the sequence of greedy choices.
 
-\finish{Batch.test\string_iff, Batch.tests\string_iff, Batch.trace\string_iff, Batch.exact\string_traces}
+\finish{Batch.test\string_iff, Batch.trace\string_iff, Batch.checked\string_traces}
 
 \section{08}{Upper certificates and scope}
 \noindent
