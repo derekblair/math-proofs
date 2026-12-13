@@ -1,0 +1,303 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array}
+\usepackage[hyphens]{url}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\IfFileExists{etoolbox.sty}{%
+  \usepackage[hidelinks]{hyperref}%
+  \hypersetup{pdftitle={Adaptive and static bounds for ideal rotating shares}}%
+}{%
+  \ifdefined\pdfinfo\pdfinfo{/Title (Adaptive and static bounds for ideal rotating shares)}\fi
+}
+\pagestyle{myheadings}
+\markright{\normalfont\small\textsc{Ideal rotating shares}\hspace{1em}$\cdot$\hspace{1em}Four Boolean views}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\code}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad\ignorespaces}
+\newcommand{\bits}{\{0,1\}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\linespread{1.05}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Adaptive and static bounds\\[3pt] for ideal rotating shares\par}
+\vspace{7pt}
+{\small Math Proofs project \enspace$\cdot$\enspace 13 December 2026}
+\end{center}
+\begin{abstract}
+Four one-bit observations of a rotating pair of additive shares give
+an exact separation between adaptive and fixed Boolean functions.
+The optimal probability of guessing both target bits is $5/8$ in the
+adaptive game and $1/2$ in the fixed game. For independent copies,
+each observation restricted to one view of one copy, the ratio grows
+as $(5/4)^r$. We prove the upper bounds even for interleaved queries
+and a joint decoder. Globally chronological strategies attain them.
+\end{abstract}
+
+\section{A finite decision problem}
+Let $S,T,U,V,A,B,C$ be independent fair bits, with addition written
+$\oplus$. The target is $(S,T)$. The first holder's two masks at four
+successive times are $(U,A),(U,B),(V,B),(V,C)$. At each time the
+second holder's pair is the first holder's pair plus the target.
+Only the following four views are available.
+\begin{center}
+\begin{tabular}{ccll}
+\hline
+Time & Holder & Local input & Name \\ \hline
+0 & 2 & $(U\oplus S,A\oplus T)$ & start\\
+1 & 1 & $(U,B)$ & left\\
+2 & 2 & $(V\oplus S,B\oplus T)$ & right\\
+3 & 1 & $(V,C)$ & finish\\ \hline
+\end{tabular}
+\end{center}
+
+Each view may be queried once. A query chooses a Boolean function
+of its two local bits and reports only the resulting bit. An adaptive
+decision tree can use all earlier replies to select the next view and
+function. A static tree commits to all functions in advance. We allow
+even a static tree to choose the next unused view from the transcript.
+A chronological tree must use nondecreasing times. Stopping early is
+allowed. A decoder at a leaf makes one guess for the entire target.
+
+\begin{theorem}\label{thm:main}
+Take $r\ge 0$ independent copies. Each query reads one view in one
+copy. For either arbitrary interleaving or globally chronological
+order, the greatest probability of guessing all $r$ targets correctly is
+\[
+           P_{\rm adaptive}(r)=(5/8)^r,\qquad
+           P_{\rm static}(r)=(1/2)^r .
+\]
+\end{theorem}
+The experiment has no observations of other state or refresh inputs.
+It is a finite probability model. The theorem makes no assertion about
+a deployed system or about queries combining raw inputs across copies.
+
+\newpage
+\section{The adaptive optimum}
+Set $X=S$, $Y=B$, $Z=B\oplus T$, $R=U\oplus S$, $Q=V$ and
+$D=A\oplus T$. The four views in order now read
+\[
+     (R,D),\quad (X\oplus R,Y),\quad (X\oplus Q,Z),\quad (Q,C).
+\]
+The seven coordinates $(R,Q,D,C,X,T,Y)$ are independent fair bits.
+Indeed the inverse recovers $U=X\oplus R$, $V=Q$, $A=D\oplus T$
+and $B=Y$. In particular, after fixing the two endpoint views there
+are eight equally likely worlds, which we may index by $(X,Y,Z)$.
+Their target is $(X,Y\oplus Z)$.
+
+\head{An upper bound with extra information.}
+Give the endpoint inputs to the decision tree for free. An endpoint
+reply, even one requested late, can then be simulated from the
+transcript. The middle views amount to one bit from $(X,Y)$ and
+one from $(X,Z)$ since the row flips $R,Q$ are known. Missing
+queries can be filled in by constants. If the second of these views
+comes first, exchange $Y$ and $Z$, preserving the target and uniform
+law. It suffices to study a first table $f(X,Y)$ followed by
+$g_b(X,Z)$ for $b=f(X,Y)$.
+
+\begin{lemma}\label{lem:cap}
+If exactly $k$ of the four entries of $f$ have value $b$, the
+number of correct worlds in that branch is at most
+\[
+\begin{array}{c|ccccc}
+k &0&1&2&3&4\\ \hline
+\text{upper bound} &0&2&2&3&4 .
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+For $k=0,1$ use the branch size $2k$. For $k=4$ each target has
+only two worlds and the last reply has two bins. For $k=2$ the
+selected entries may form a full row. Then $Y$ is still free at each
+$Z$, so at most half the four worlds can be correct. Otherwise there
+is one entry per row and four different targets. Two guesses can
+cover at most two of them.
+
+For $k=3$ there is one full row and one singleton row. Within the
+singleton row each target occurs once. Within the full row, each
+target occurs once at each value of $Z$. To get both copies of such
+a target in one bin requires $g_b$ to be constant in $Z$ on that
+row. Then the entire row goes to just one bin. At most one bin
+can contribute two, and the other contributes at most one.
+\end{proof}
+The two branches have sizes indexed by $k$ and $4-k$. Their bounds
+sum to at most five, whatever the endpoint values.
+
+\head{Attainment without the extra information.}
+Return $R$, then the indicator of $U=R$ and $B=0$. On a yes, return
+$Z$ and then $Q$, guessing $(0,Z)$. Both worlds are correct. On a no,
+return $V\oplus S$ and then $Q$, guessing $(X,0)$. This gives one
+correct world in the sparse row and two in the full row. All four
+queries respect the clock, so the exact optimum is $5/8$.
+
+\newpage
+\section{Why fixed tables lose one correct world}
+Fix the middle tables $f$ and $g$ \emph{before} sampling the endpoint
+bits. Give the decoder the endpoint inputs. It can reconstruct every
+fixed-table transcript, including its order, from these inputs and
+the two replies
+\[
+        f(X\oplus R,Y),\qquad g(X\oplus Q,Z).
+\]
+Thus the best decoder for this larger observation gives an upper
+bound. We must average over $R,Q$ with the same $f,g$ throughout.
+
+Call a table row split if changing its second input changes the
+answer. For given flips and a given $X$, consider the four worlds
+in that row. In each reply bin count the largest multiplicity of a
+single target from the row. The possibilities are as follows.
+\begin{center}
+\begin{tabular}{lcc}
+\hline
+Behavior on this row & Occupied bins & Maximum per occupied bin\\ \hline
+Both split & 4 & 1 \\
+Exactly one splits & 2 & 1 \\
+Neither splits & 1 & 2 \\ \hline
+\end{tabular}
+\end{center}
+When exactly one splits, one of $Y,Z$ is known and the other is
+free, giving opposite parities. When neither splits both parities
+occur twice. Since a target specifies $X$, the two row contributions
+to a bin combine by taking their \emph{maximum}. Only one guess
+can be made there.
+
+\head{The easy cases.}
+If either table splits both its rows, every bin contributes at most
+one. If one table splits no rows and the other splits at most one,
+each row alone contributes two in total. Taking maxima over the
+rows can only decrease their combined sum of four.
+
+\head{One split row in each table.}
+The split rows are aligned for two of the four equally likely flip
+pairs. In that event the split row uses all four bins, and the
+constant row raises one bin's contribution from one to two. The
+total is five. For the other two flip pairs the occupied bins are a
+horizontal pair and a vertical pair in the two-by-two reply array.
+They intersect once. Each occupied bin contributes one, for a total
+of three. Consequently the average optimum in this case is
+\[
+                     \frac{5+3}{2}=4.
+\]
+In particular a pointwise bound of four after fixing the flips would
+be false. The constancy of the two tables across flip pairs is
+essential to this argument.
+
+\head{Attainment.}
+All four views can simply report their first coordinate. From the
+first two replies the decoder obtains $S=R\oplus U$. Guessing zero
+for $T$ succeeds on exactly 64 of the 128 raw worlds. The preceding
+upper bound is four out of eight, so this chronological plan is
+optimal even in the class allowing any order.
+
+\newpage
+\section{An upper bound for every interleaving}
+Let $\Omega=\bits^7$ be the set of raw worlds and $K(w)$ its
+two-bit target. Fix the rule in each copy $i$. This rule either
+allows every table or permits only the table already assigned to
+each site of that copy. Allow arbitrary query order for the upper
+bound. For a set $E$ of available sites and a weight
+$u:\Omega\to\mathbb N$, define
+\[
+ V_i(E,u)=\max_g \sum_{w\in\Omega} u(w)\,\mathbf{1}\{g(w)=K(w)\},
+\]
+where $g$ ranges over the local decision trees allowed by the rule
+using sites in $E$. A constant guess is always available. The possible
+scores are integers between zero and $\sum_w u(w)$, so a maximizer
+exists.
+
+For an allowed query at $s\in E$, write $a(w)$ for its reply and
+$u_b(w)=u(w)\mathbf{1}\{a(w)=b\}$. Then
+\begin{equation}\label{eq:step}
+       \sum_{b=0}^1 V_i(E\setminus\{s\},u_b)\ \le\ V_i(E,u).
+\end{equation}
+Indeed we can ask this query and continue in each branch with a
+local maximizer for the indicated weights. In the static case those
+two continuations obey the same precommitted table assignment.
+
+\begin{lemma}
+Give a tuple of worlds $(w_i)_i$ weight $\prod_i u_i(w_i)$. If
+the sites still available are $E_i$, the total weight of tuples on
+which an interleaved decision tree guesses every target correctly is
+at most $\prod_i V_i(E_i,u_i)$.
+\end{lemma}
+\begin{proof}
+At a leaf the guess is a fixed vector. The indicator of complete
+success is the product of the corresponding local indicators, so the
+weighted sum factors and satisfies the bound. At an internal node the
+query reads one copy $i$. Splitting by its reply replaces $u_i$ by
+$u_{i,b}$ and deletes one site of that copy. All other factors stay
+unchanged. Apply induction to both subtrees and take the common
+factors outside the sum. Equation~\eqref{eq:step} gives the claim.
+The two subtrees may use entirely different interleavings.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use unit weights and all sites. Sections 2 and 3 bound the factors by
+80 and 64 respectively. Divide the resulting products by $128^r$.
+To attain both bounds, run the appropriate one-copy plan in parallel,
+completing each time in every copy before advancing the clock.
+Independent inputs make the success events independent. The empty
+product is one. Finally, independent random choices cannot improve
+the bounds, since fixing the coins gives a deterministic tree and
+averaging preserves the upper bound.
+\end{proof}
+
+\newpage
+\section{Checks and interpretation}
+\head{A check on the original worlds.}
+We independently enumerated all $16^4=65\,536$ fixed assignments
+of Boolean tables to views. For each transcript we counted the four
+possible targets and retained the largest count. The following table shows
+how often each total occurs.
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrrrr}
+\hline
+Correct & 32 & 40 & 48 & 49 & 52 & 54 & 56 & 60 & 64\\
+Tuples & 14,336 & 11,264 & 19,584 & 2,048 & 2,816 & 2,048 & 6,656 & 2,048 & 4,736\\ \hline
+\end{tabular}
+\end{center}
+For the adaptive game the enumeration records a subset of the 128
+worlds and the set of unused sites. At a terminal state take the
+largest target count. Otherwise maximize the sum of the two child
+values over the next site and its 16 tables. Restricting to the first
+unused site gives the chronological value. Both root values were 80.
+This computation uses the untransformed inputs. The Lean proof
+does not need its output.
+
+\head{What a coordinate count misses.}
+If a plan can only read matching coordinates and cancel their common
+mask, the first coordinate has eligible pairs of times $\{0,1\}$ and
+$\{2,3\}$. The second coordinate has only $\{1,2\}$. Either way to
+obtain the first conflicts with obtaining the second. This routing
+rule delivers one target bit, giving success $1/2$. Conversely, label
+each eligible pair by its coordinate and allow a cover to select
+times or labels. No single time or label covers all three pairs.
+The two labels cover them, giving cost two. These two counts leave
+room for the exact adaptive answer $5/8$. The gain over fixed tables
+is $(5/4)^r$ for complete success, even though both probabilities
+decrease with $r$.
+
+\head{Formal verification.}
+The accompanying Lean development starts with the seven original
+bits. In \code{MathProofs.IdealRefresh}, the theorem
+\code{IdealRefresh.headline} states the two greatest achievable
+probabilities for every $r$ and both settings of the clock.
+The row certificate checks the four-flip sum for a fixed pair of
+tables and a separate bound for each adaptive branch. The latter
+allows a different second table for each first reply. The
+interleaving induction and the construction of chronological
+repetitions are formalized separately.
+
+The proof map is in \path{lean/docs/ideal-refresh.md}. The
+verification receipt \path{VERIFY-160.md} includes the independent
+enumeration and the commands for rebuilding and replaying the proof.
+The original model and investigation are preserved in
+\path{research/reports/2026-11-29-ideal-adaptive-refresh/README.md}
+in the Math Proofs repository. No priority claim is intended.
+\end{document}
