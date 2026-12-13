@@ -16,7 +16,7 @@
 
 The headline is stated in Lean in Tokushige's original form (§11). **C1 (`Statement 7`, unconditionally) and C4 (all 8 headline burning numbers, plus `b(H(22,3)) = 16`) are now completely proved**, and **C2 (`Statement 8`) and C3 (`Statement 9`) now have `k`-parametric 1D envelope reductions** (`Statement 8 ↔ Remaining8`, `Statement 9 ↔ Remaining9`), but full `Statement 8` and `Statement 9` remain open and `paper.pdf` awaits TeX regeneration on a TeX-equipped host (§15.10). Nothing below claims more than the Lean kernel checked (§15).
 
-- **Proved.** Every new/changed module (24 modules added by tranche 4, bringing PR #296 to 278 `Combinatorics` modules) is kernel-checked from a fresh clean rebuild (`lean --trust=0`, 366.1s total, 0 warnings), depends only on `propext`, `Classical.choice` and `Quot.sound` (2,616 constants swept, 0 axiom/opaque declarations, 0 non-standard axioms), and passes `leanchecker` replay (24/24 `rc=0`, 342.3s total). GitHub CI runs for `ee08bb859` and `10ac8d707` are recorded in §15.11.
+- **Proved.** Every new/changed module (24 modules added by tranche 4, bringing PR #296 to 278 `Combinatorics` modules) is kernel-checked from a fresh clean rebuild (`lean --trust=0`, 366.1s total, 0 warnings), depends only on `propext`, `Classical.choice` and `Quot.sound` (2,616 constants swept, 0 axiom/opaque declarations, 0 non-standard axioms), and passes `leanchecker` replay (24/24 `rc=0`, 342.3s total). GitHub Actions `Lean Action CI` passed full-repository builds (`19,082 jobs`) on both `ee08bb859` (push `49054459354`, PR `49054464419`) and `10ac8d707` (push `49056892489`, PR `49056895647`, WIP push `49055445541`) (§15.11).
   - **Unconditional `Statement 7`** (`Tokushige7.statement7`, new): discharges all 2,444 residual profiles (`Tokushige7.residual7_proved : Residual7`) using 32 kernel-verified hybrid two-colour joint shape certificates (`TernaryTokushige7JointCertA`–`H`, `41,499` packed SWAR multiplications total) and tree-recursive residual verification (`TernaryTokushige7JointResidual`). **Headline C1 (`k = 7`) is complete.**
   - **Unconditional `b(H(22,3)) = 16`** (`Tokushige7.burningNumber_22`, `TokushigeProblem.burningNumber_22`, new): derived from `Tokushige7.statement7` via `burningNumber_22_of_statement7`. Together with `n = 12, 15, 18, 20, 21, 23, 24, 25`, **nine exact ternary Hamming burning numbers** (all 8 headline burning numbers + `n = 22`) are now unconditionally proved. **Headline C4 is complete.**
   - **`Statement 8` for 180 accepted 1D envelope shapes and valid coalescings** (`Tokushige8.statement8_accepted`, `statement8_blocks`, `statement8_certified`, new) and exact gap equivalence **`Tokushige8.statement8_iff_remaining : Statement 8 ↔ Remaining8`** (`TernaryTokushige1DEnv`, `TernaryTokushige8Shapes`, `TernaryTokushige8`). These 180 shapes cover 450,288 of the 13,884,156 raw profiles of size 25 (3.24%, count outside Lean); all 180 appear in `K8-GOOD-SHAPES.tsv`.
@@ -3397,8 +3397,22 @@ Tranche-4 commits on `peter/hamming-burning-12-ternary-20261204` (and mirrored o
 - Recording commit: updates `preprints/ternary-hamming-burning-December-9-2026/{paper.tex,README.md}`, `CONTENTS.md`, and `VERIFY-296.md` (§15 and Appendix F).
 
 **GitHub Actions `Lean Action CI`:**
-- At `ee08bb859`: push run `49054459354`, pull-request run `49054464419` (status recorded below upon completion).
-- At `10ac8d707`: push run `49056892489`, pull-request run `49056895647` (status recorded below upon completion).
+- **At `ee08bb859`** (unconditional `Statement 7` and `b(H(22,3)) = 16`):
+  - Push run `49054459354`: **SUCCESS** (2026-12-13 02:05:00–03:09:27 UTC).
+  - Pull-request run `49054464419`: **SUCCESS** (2026-12-13 02:05:03–03:09:21 UTC).
+- **At `10ac8d707`** (adds `Statement 8` 180 shapes and `Statement 9` 136 shapes; full repository build, `Build completed successfully (19082 jobs)`):
+  - Push run `49056892489`: **SUCCESS** (2026-12-13 02:32:40–04:05:28 UTC).
+  - Pull-request run `49056895647`: **SUCCESS** (2026-12-13 02:32:42–03:50:40 UTC).
+  - WIP branch push run `49055445541`: **SUCCESS** (2026-12-13 02:16:09–03:22:30 UTC).
+- Excerpt from CI log `49056892489`:
+  ```
+  'Tokushige8.statement8_iff_remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'Tokushige9.statement9_iff_remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'Tokushige7.statement7' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'Tokushige7.burningNumber_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'TokushigeProblem.burningNumber_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+  Build completed successfully (19082 jobs).
+  ```
 
 ## Appendix A — `Probe296.lean` (verbatim)
 
