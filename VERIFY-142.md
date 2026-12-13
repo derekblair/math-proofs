@@ -188,3 +188,16 @@ All three dossiers under `research/verified-combinatorics-frontiers/` remain unm
 | `49072230086` | `pull_request` | `b42a0abb4` | `success` | `Build completed successfully (18722 jobs).` Zero errors, zero non-module-system warnings across all 27 PR #142 files. |
 
 *(Final CI runs on the docs/preprint/`VERIFY-142.md` tip commits are confirmed green after push.)*
+
+## Coordinator addendum (2026-12-12 ~22:23 PST)
+
+`paper.pdf` built on the coordinator desk with TinyTeX pdflatex (two passes,
+exit 0): 7 pages, 379,112 bytes, SHA-256
+`62a8f66e33e22db6547e69555ec1a9b10d12f566612757f1c3b3b2808353e739`, from
+`paper.tex` SHA-256
+`072f39f27009b962fea207e8e0f8551330f6362f49796748d623764eff596306`
+(one-line `\lean` macro fix: `\text{...}` wrapper so it is valid in math
+mode; no claim text changed). With the PDF present, the tranche meets the
+Dec 9 bar: Lean headlines unconditional, fresh build, zero
+sorry/admit/native_decide in scoped modules (coordinator grep clean),
+standard axioms only, paper PDF present matching tex.

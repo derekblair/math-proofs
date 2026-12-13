@@ -21,10 +21,11 @@ three dossiers in pull request `#142` (`research/verified-combinatorics-frontier
 - `paper.tex` — pure-ASCII LaTeX manuscript claiming strictly what the 27 Lean
   modules prove (every `\lean{...}` identifier is checked against fresh
   Lean 4.35.0 `.olean` builds).
-- `paper.pdf` — **pending regeneration on a TeX-equipped host**. The verification
-  host (`dominic`) does not have a LaTeX engine (`pdflatex`/`tectonic`) or
-  `article.cls` installed, and fresh software installations are prohibited by
-  standing operational rules. Build with:
+- `paper.pdf` — built on the coordinator desk (TinyTeX pdflatex, 7 pages,
+  SHA-256 `62a8f66e33e22db6547e69555ec1a9b10d12f566612757f1c3b3b2808353e739`)
+  from `paper.tex` SHA-256
+  `072f39f27009b962fea207e8e0f8551330f6362f49796748d623764eff596306`
+  (one-line `\lean` macro fix for math mode; claims unchanged). Rebuild with:
   ```bash
   pdflatex -interaction=nonstopmode paper.tex && pdflatex -interaction=nonstopmode paper.tex
   ```
