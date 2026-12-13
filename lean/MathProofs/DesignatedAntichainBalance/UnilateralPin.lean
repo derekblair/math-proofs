@@ -3864,7 +3864,7 @@ theorem unilateral_pin_medium_M21 {T : Finset α} (hU : IsUnilateralTriple T)
 
 /-- Normalized `C = 1` moment helper bundle for high-`M` unilateral pin bounds (`M ≥ 2500` and
 `M ≥ 2^24`). -/
-private structure UniNorm where
+structure UniNorm where
   L : Fin 3 → ℝ
   D : Fin 3 → Fin 3 → ℝ
   P : Fin 3 → Fin 3 → ℝ
@@ -3903,7 +3903,7 @@ private def UniNorm.F_def (N : UniNorm) : Fin 3 → ℝ
   | 1 => (1 + N.L 1 + N.D 1 0) + (1 + N.L 1 + N.D 1 2)
   | 2 => (1 + N.L 2 + N.D 2 0) + (1 + N.L 2 + N.D 2 1)
 
-private noncomputable def mkUniNorm {T : Finset α} (hU : IsUnilateralTriple T)
+noncomputable def mkUniNorm {T : Finset α} (hU : IsUnilateralTriple T)
     (σ : Fin 3 ≃ T)
     (hmaj : ∀ i j : Fin 3, i < j →
       (2 : ℝ) / 3 ≤ prob (fun L : LinExt α => L.Before (σ i).1 (σ j).1)) : UniNorm := by
@@ -4006,7 +4006,7 @@ private noncomputable def mkUniNorm {T : Finset α} (hU : IsUnilateralTriple T)
         simpa [div_self hC.ne'] using hd }
 
 /-- Basic derived inequalities on a normalized `UniNorm` moment bundle. -/
-private lemma uniNorm_basic (N : UniNorm) :
+lemma uniNorm_basic (N : UniNorm) :
     (∀ i : Fin 3, 1 ≤ Real.sqrt (1 + N.L i + N.A i)) ∧
     (∀ i : Fin 3, 1 + N.L i ≤ 2 * Real.sqrt (1 + N.L i + N.A i) - 1) ∧
     (∀ i : Fin 3, N.A i ≤ (2 + N.L i) ^ 2) ∧
@@ -4069,7 +4069,7 @@ private lemma harm_star_inv {a b r : ℝ} (ha : 0 < a) (hb : 0 < b) (hr : 0 < r)
   linarith
 
 /-- Helper: if `N.Q2_def i j ≥ R^2` (`R > 1`), bound complementary star `k` and off-pair `K`. -/
-private lemma uniNorm_high_pair_bounds (N : UniNorm) {i j k : Fin 3}
+lemma uniNorm_high_pair_bounds (N : UniNorm) {i j k : Fin 3}
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) {R : ℝ} (hR : 1 < R)
     (hQij : R ≤ Real.sqrt (1 + N.P i j + N.K i j)) :
     1 + N.L k + N.A k ≤ (R / (R - 1)) ^ 2 ∧

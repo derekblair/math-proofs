@@ -13,6 +13,7 @@ import MathProofs.DesignatedAntichainBalance.MarkedNine
 import MathProofs.DesignatedAntichainBalance.RegularHammock
 import MathProofs.DesignatedAntichainBalance.UnilateralPin
 import MathProofs.DesignatedAntichainBalance.SplitSix
+import MathProofs.DesignatedAntichainBalance.UnilateralPinLimit
 import MathProofs.DesignatedAntichainBalance.Main
 
 /-!
@@ -57,6 +58,10 @@ Umbrella module for the Lean 4 formalization of PR #146
 * `DesignatedAntichainBalance.SplitSix`: sharp `TwoStar` `1 / 9` unilateral family, private-cohort
   common-gate `≤ 8 / 45`, exact split-six cross-bias identity, and all unconditional split-six
   balance theorems.
+* `DesignatedAntichainBalance.UnilateralPinLimit`: explicit rate
+  `pinProb ≤ 1 / 9 + 3 / t + (2 + 4 t²)² β / 2` (`unilateral_pin_le_ninth_add_rate`), the uniform
+  limiting bound `limsup_{β → 0} pinProb ≤ 1 / 9` (`unilateral_pin_limsup_le_one_ninth`), and its
+  sharpness bundle with the `TwoStar` family (`unilateral_pin_sharp_limit_one_ninth`).
 * `DesignatedAntichainBalance.Main`: bundled headline theorems (`headline_balance_thresholds`,
   `headline_unilateral_pin_bounds`).
 -/
