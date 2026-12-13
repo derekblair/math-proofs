@@ -23,6 +23,7 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 | 2026-12-11 | `math-formalize14-318` | `9986f963d` (Lean sources final as of `94cbfb5b4`; the report commit follows) | **PARTIAL.** The hypothesis `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` was neither discharged nor reduced: the restriction that the proof of [CP22] would suggest, to simple polytopes, is justified there only by a perturbation and a limit whose details it omits, which is not formalized, and no other proved reduction was found. As the largest proved increment, three new modules formalize the part of [CP22, §6.2] that concerns faces: the support function (`ACPP/Support.lean`); the face of a face, the faces of strongly isomorphic polytopes ([CP22, Lemma 6.5]), projections, interiors and the existence of facets (`ACPP/Faces.lean`); and, for two polytopes, the mixed volumes through those of their faces ([CP22, Lemma 6.8], `mixedVolume_eq_sum_binomLift`) and the positivity of mixed volumes ([CP22, Lemma 6.3], `mixedVolume_pos_of_stronglyIsomorphic`, by induction on the dimension, not by monotonicity) (`ACPP/MixedVolumeRecursion.lean`). The induction step of Minkowski's theorem is factored into `minkowski_succ_decomposition` to this end; its statement is unchanged. None of this is connected to the inequality: the mixed volume matrix of [CP22, §6.3] is not formalized, so no new Alexandrov–Fenchel case is proved. 63 modules fresh-built and replayed, 305 axiom reports standard only, CI success ×3, paper 43 pages. `Headline` itself is still **not** proved. Report: Part XIV. |
 | 2026-12-12 | `math-formalize15-318` | `2aa1f044e` (Lean sources final; the report commit follows) | **PARTIAL.** The hypothesis `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` was neither discharged nor reduced: the alternative route of the brief, through the perturbation passage of [CP22, §6.5], yields no smaller gap that is proved (§XIV.11), and no other proved reduction was found. As the largest proved increment, a new module `ACPP/Ridges.lean` formalizes the facts about ridges, the faces shared by two facets, on which the mixed volume matrix of [CP22, §6.3] is indexed: Lemma 6.6 of [CP22], the support of a facet toward a ridge (`support_normalFace_sub_smul`, `support_normalFace_eq_of_mem`); the fact that a ridge lies in exactly two facets, for any polytope with nonempty interior and without simplicity (`exists_second_facet`, `normalFace_eq_or_eq_of_subset_ridge`), which is the index set of the matrix; and that mixed volumes scale as volumes under a linear change of coordinates (`mixedVolume_image`, `mixedVolume_comp_smul_volume`). None of this is connected to the inequality: the matrix itself is not formalized, so no new Alexandrov–Fenchel case is proved. 64 modules fresh-built and replayed, 324 axiom reports standard only, CI success ×3 on the final sources, paper 46 pages. `Headline` itself is still **not** proved. Report: Part XV. |
 | 2026-12-13 | `math-formalize16r-318` | `40e229dd0` (Lean sources final as of `666716c03`; the report commit follows) | **PARTIAL (Lean / mathematical bar: PASS — `Headline` proved unconditionally; sole remaining mechanical step: regenerate `paper.pdf` from updated `paper.tex` on a TeX-equipped host).** Discharges `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` completely and proves **`PosetSharedMiddle.headline : Headline` unconditionally** via seven new modules (`ACPP/MultiMixedVolume`, `SubspaceMixedVolume`, `FacetSystem`, `FacetRecursion`, `SimplePolytope`, `MixedVolumeMatrix`, `SimpleApproximation`): multi-polytope Minkowski's theorem & multilinear mixed volumes, frame-independent subspace mixed volumes, canonical unit facet normals & H-representations ([CP22, Lemma 6.7]), distinguished-polytope facet recursion & positivity ([CP22, Lemmas 6.3, 6.6, 6.8]) and proved facet-graph connectivity (`facetGraph_connected`), simple polytopes & open support perturbations ([CP22, Lemmas 6.4, 6.5]), the mixed volume matrix & hyperbolicity induction ([CP22, §6.3, Lemmas 6.9–6.14, 6.17, Thm 6.15], feeding `ACPP/Hyperbolic`), and generic H-representation simple refinement with simultaneous Minkowski smoothing (`exists_simple_refinement`, `tendsto_mixedVolume_add_smul`). All 71 modules fresh-built (`-DwarningAsError=true`) and independently replayed with `leanchecker` (exit 0; nonexistent-module control exit 1), 1,219 `#print axioms` reports (and 1,230 environment-wide `collectAxioms` checks) standard axioms `[propext, Classical.choice, Quot.sound]` only, zero forbidden constructs across all 71 files, zero new root or `open PosetSharedMiddle` name clashes across 994 public declarations, CI green (including two complete 71/71 from-scratch CI builds). `paper.tex` updated and all 401 `\lean{...}` names verified against fresh oleans; committed 46-page `paper.pdf` (`9a04ff1a…`) preserved as historical because `dominic` lacks LaTeX/Tectonic and standing rules prohibit unauthorized fresh installs. Report: Part XVI. |
+| 2026-12-13 | `math-formalize16r-318` (resume, independent re-verification) | `1c8dcf34e` (PR #318 head, merged into `master` as `bf871a338`; Lean sources byte-identical to `666716c03` and to `master` `26614aa2e`) | **PASS.** `PosetSharedMiddle.headline : Headline` is unconditional. All 71 modules of the import closure of `Main.lean` were rebuilt in a new empty directory (`-DwarningAsError=true`, all exit 0) and replayed by `leanchecker` (71/71 exit 0; control exit 1). `#print axioms PosetSharedMiddle.headline` gives `[propext, Classical.choice, Quot.sound]`; an environment sweep of 1,312 `PosetSharedMiddle.*`/`PosetPairShuffle.*` declarations found 0 nonstandard axioms. `Headline` is checked by `rfl` against the `master` statement, which is unchanged since `212e94b78`. 0 forbidden constructs. All 401 `\lean{...}` names in the paper check out. The paper PDF is 49 pages (SHA-256 `9f9f893f…`), built from the tranche-16 `paper.tex`. This closes the only Part XVI gap, so the Part XVI PARTIAL becomes PASS. `CONTENTS.md` no longer calls the PDF historical. Report: Part XVII. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
 
@@ -55,6 +56,8 @@ Part XIV supersedes Part XIII where they differ. In particular, the remaining ga
 Part XV supersedes Part XIV where they differ. In particular, the remaining gap of §XIV.11 is unchanged, §XV.2 reads [CP22, Lemmas 6.6 and 6.8] and §6.3 again, and §XV.6 adds a second declaration-name check, under `open PosetSharedMiddle`, and records a clash that it found and that was removed.
 
 Part XVI supersedes Part XV where they differ. In particular, `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` is now proved unconditionally, `PosetSharedMiddle.headline : Headline` is proved unconditionally with zero mathematical or Lean gap, and the sole remaining mechanical step is regenerating `paper.pdf` from the updated `paper.tex` on a TeX-equipped host.
+
+Part XVII supersedes Part XVI where they differ. In particular, the PDF step of §XVI.11 is done (coordinator build, 49 pages), and an independent fresh build, replay and axiom audit confirm the Part XVI Lean result, so the verdict is PASS.
 
 # Part I: formalization lane `math-formalize-318` (nibbles), 2026-12-10
 
@@ -9433,3 +9436,75 @@ The pinned Mathlib (`56a005855ea17e0b0958f73ec801ae140b0a1679`) is unchanged. Th
 - `lean/MathProofs/PosetSharedMiddle/Main.lean` (imports 7 new modules; proves unconditional `headline` and 12 intermediate unconditional theorems; preserves all earlier conditional theorems)
 - `lean/docs/poset-shared-middle-budget.md`, `preprints/poset-shared-middle-budget/paper.tex`, `preprints/poset-shared-middle-budget/README.md` (new), `CONTENTS.md`
 - `VERIFY-318.md` (this Part XVI, verdict-history row, and supersession note)
+
+# Part XVII: independent re-verification, lane `math-formalize16r-318` resume (dominic), 2026-12-13
+
+- **Brief.** Resume tranche 16 after a model switch and check the worktree state first-hand before continuing. Bar: PASS only if `Headline` is unconditional, from a fresh build, with zero `sorry`/`admit`/`native_decide`, `#print axioms` showing only standard axioms, and the paper PDF present.
+- **State found.** The worktree was at `88f4c5ea8` (Part XVI report commit). `origin/brian/poset-shared-middle-budget-20261207` was one commit ahead at `1c8dcf34e` ("Regenerate paper.pdf from tranche-16 paper.tex (49pp, coordinator TinyTeX build)"). **PR #318 is already MERGED**: Derek Blair merged it at 2026-12-13T04:58:39Z, head `1c8dcf34e`, merge commit `bf871a338`. Since then `origin/master` has moved to `26614aa2e` (merge of PR #296), and `1c8dcf34e` is an ancestor of it. This lane merged nothing, did not un-draft, and posted no PR comment.
+- **Master sync.** `git diff --name-only 1c8dcf34e...origin/master` touches none of the 71 closure modules, `lakefile.lean`, `lake-manifest.json` or `lean-toolchain`. In the paper directory and `VERIFY-318.md` it changes nothing; in `CONTENTS.md` it adds other entries only. The local trial merge of `origin/master` gave a tree byte-identical to `origin/master` (`git diff --quiet` exit 0), so this Part's commit sits directly on `origin/master` `26614aa2e`.
+- **Toolchain.** Lean 4.35.0 (`verify-138-cache/elan`), Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`; the package checkout used for prebuilt Mathlib is at that revision and has an identical `lake-manifest.json`. Nothing was installed or removed. Builds ran one at a time on the workshop volume, under `nice -n 10 taskset -c 8-15`, with a 105 GiB free-space guard on `/` and `/mnt/HC_Volume_107098187`. Free space: `/` 117 → 114 GiB, workshop 535 → 530 GiB.
+
+## Verdict: PASS
+
+`PosetSharedMiddle.headline : PosetSharedMiddle.Headline` is proved unconditionally from a fresh build, using only `propext`, `Classical.choice` and `Quot.sound`, with zero `sorry`/`admit`/`native_decide`, and the paper PDF (49 pages) is committed and states that result. The single remaining gap of Part XVI (§XVI.11, the PDF) is closed.
+
+## XVII.1 Sources examined
+
+The Lean sources at `1c8dcf34e` and at `master` `26614aa2e` are identical to `666716c03`. The Part XVI SHA-256 values hold, for example `Main.lean` `8df181dfa1a0…` and `ACPP/SimpleApproximation.lean` `3d2b6e79e553…`. `Statement.lean` has one commit in its history (`212e94b78`), and `git diff 728efcb20 HEAD -- Statement.lean ACPP/MixedVolume.lean` is empty.
+
+## XVII.2 Fresh build and replay
+
+Driver `rebuild16r.py` (SHA-256 `b617cc7e0925239b82733bdc8b36f04208ee9071ffb972e47a34035da869234f`) computes the transitive `MathProofs.*` import closure of `MathProofs.PosetSharedMiddle.Main` (71 modules). It builds them into a new empty directory `verify-318-cache/fresh16r/` with `lean -DwarningAsError=true -R . -o … -i …`, then runs `leanchecker <module>` on each.
+
+```
+closure: 71 modules; start 2026-12-13T18:38:45Z
+[build 70/71] exit=0  23.12s MathProofs.PosetSharedMiddle.ACPP.SimpleApproximation ''
+[build 71/71] exit=0  86.85s MathProofs.PosetSharedMiddle.Main ''
+[replay 71/71] exit=0   3.75s MathProofs.PosetSharedMiddle.Main ''
+end 2026-12-13T18:50:23Z replay_fails=0
+EXIT=0
+```
+
+All 142 steps (71 builds, 71 replays) exited 0. Output was empty except for the two expected standard-axiom info lines from `PosetPairShuffle`. Control: `leanchecker MathProofs.PosetSharedMiddle.NoSuchModule` exited 1 (`Could not find any oleans for: MathProofs.PosetSharedMiddle.NoSuchModule`).
+
+## XVII.3 Statement and axiom audit
+
+`Audit16r.lean` (SHA-256 `9e7408e04fabbd15db8dec97b229d238279ceb7d504aebbb9d4052790587d39c`, exit 0, output SHA-256 `18fcaf65e522f0e9f78df066eab23d1f96e789575d0a733985a33725ff0ee7f1`) does three things. It prints `Headline`. It checks `(headline : Headline)`. It checks by `rfl` that `Headline` equals the explicit formula `∀ D, 4 ≤ D → ∀ (α : Type) [PartialOrder α] [Fintype α], (∃ x y, Incomp x y) → IsThin α D → c0 + 1/(12 F D) < balance α`. Then it sweeps `collectAxioms` over every non-internal `PosetSharedMiddle.*`/`PosetPairShuffle.*` constant:
+
+```
+PosetSharedMiddle.headline : PosetSharedMiddle.Headline
+'PosetSharedMiddle.headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelMixedVolumeInnerLowerUnitVolume' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelStronglyIsomorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.ksLogConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppParametric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.alexandrovFenchel_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_simple_refinement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.facetGraph_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isHyperbolic_mixedVolumeMatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.multiMixedVolume_eq_mixedVolume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_bound_lt_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+swept 1312 declarations, nonstandard=0
+```
+
+Negative control `Neg16r.lean` (SHA-256 `b361ce5f8ca80299b2faede63fc50d0789313dbe7cd11349c4aed277bcf70c4f`, exit 0): `negH`, proved from a custom axiom, reports `[negAx, propext, Classical.choice, Quot.sound]`; `negS`, proved by `sorry`, reports `[propext, sorryAx, Classical.choice, Quot.sound]`; `PosetSharedMiddle.headline` reports `[propext, Classical.choice, Quot.sound]`.
+
+## XVII.4 Forbidden constructs
+
+`grep -rlE "sorry|admit|native_decide|^\s*axiom |implemented_by|@\[extern|unsafe|set_option|ofReduceBool|addDecl|run_cmd"` over `lean/MathProofs/PosetSharedMiddle/` and `lean/MathProofs/PosetPairShuffle.lean` (71 files) matched **0 files**.
+
+## XVII.5 Paper and `CONTENTS.md`
+
+- `preprints/poset-shared-middle-budget/paper.pdf`: 49 pages, SHA-256 `9f9f893f62ee96c4e485e5bf63cd2827f824ba464aea5398b680e7be19ca2627`, pdfTeX-1.40.29, created 2026-12-13T04:29:13Z by the coordinator from `paper.tex` (SHA-256 `8c6b2b4773ef0ec4e3bb3c7bde784ab979e0d806f9a49992ee4a5fa6e36413cf`). The `pdftotext` output contains the abstract's unconditional claim, Section 21 and Theorem 21.8 ("Unconditional headline margin; Lean headline"). It has no `??` unresolved references.
+- The Part XVI name checker was re-run against `fresh16r/` (`check_paper_names16r.py`): 401 `\lean{...}` names, exit 0. The output is byte-identical to Part XVI's (`Paper16r.lean` SHA-256 `5ca00cab8dc7…`, output SHA-256 `8da76ba069bc…`).
+- `CONTENTS.md`: the "PDF (historical)" link label and the sentence calling the committed PDF the historical 46-page build pending regeneration are replaced by a plain PDF link and the 49-page build. This is the only non-report change in this Part.
+
+## XVII.6 Continuous integration
+
+On PR head `1c8dcf34e`, `Lean Action CI` succeeded in run `49067017692` (pull_request, 04:31:27 → 04:34:02Z) and run `49067013246` (push, 04:31:23 → 04:57:35Z). The three most recent `master` push runs (through `26614aa2e`) also succeeded. The CI for this Part's commit is recorded after the push, in the lane's final report.
+
+## XVII.7 Exact remaining gap
+
+None. The Lean, mathematical and paper gaps are all closed. This Part's commit (receipt plus the `CONTENTS.md` wording) sits on `master` `26614aa2e` and was pushed as a fast-forward to `brian/poset-shared-middle-budget-20261207` and `lane/math-verify-318-wip-20261210`. PR #318 is already merged, so landing this commit on `master` needs a follow-up merge by the coordinator.
